@@ -4,13 +4,16 @@ import SwiftUI
 struct ChannelsView: View {
     @EnvironmentObject var store: AppStore
     @State private var newTitle = ""
+    @State private var showSetup = false
+    @State private var browser: BrowserLink?
+    @AppStorage("googleClientId") private var clientId = ""
 
     var body: some View {
         NavigationStack {
             List {
                 Section {
                     Button {
-                        Task { await store.connectChannel() }
+                        if clientId.isEmpty { showSetup = true } else { Task { await store.connectChannel() } }
                     } label: {
                         Label("Collega un canale YouTube", systemImage: "person.crop.circle.badge.plus")
                     }
@@ -24,6 +27,18 @@ struct ChannelsView: View {
                 } footer: {
                     Text("Ogni accesso collega un canale: Google ti chiede quale account e quale canale usare. Ripeti per collegarne altri.")
                 }
+
+                Section {
+                    Button { browser = BrowserLink(url: URL(string: "https://studio.youtube.com")!) } label: {
+                        Label("YouTube Studio (accedi con i tuoi account)", systemImage: "safari")
+                    }
+                    Button { browser = BrowserLink(url: URL(string: "https://m.youtube.com")!) } label: {
+                        Label("YouTube", systemImage: "play.rectangle")
+                    }
+                    Button { showSetup = true } label: {
+                        Label(clientId.isEmpty ? "Configura YouTube (una volta sola)" : "Configurazione Google", systemImage: "key")
+                    }
+                } header: { Text("Browser") }
 
                 Section("I tuoi canali") {
                     if store.channels.isEmpty { Text("Nessun canale").foregroundStyle(.secondary) }
@@ -48,6 +63,8 @@ struct ChannelsView: View {
                 }
             }
             .navigationTitle("Canali")
+            .sheet(isPresented: $showSetup) { GoogleSetupView() }
+            .sheet(item: $browser) { WebBrowser(url: $0.url).ignoresSafeArea() }
             .navigationDestination(for: UUID.self) { id in ChannelSettingsView(channelId: id) }
         }
     }
