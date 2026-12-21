@@ -82,44 +82,41 @@ struct SettingsView: View {
         NavigationStack {
             Form {
                 Section {
-                    Picker("Motore", selection: $store.engineKind) {
-                        ForEach(EngineKind.available) { Text($0.label).tag($0) }
-                    }
-                    .pickerStyle(.inline)
-                } header: { Text("Motore AI degli agenti") } footer: {
-                    Text("Apple Intelligence: nessun download, richiede iOS 26 e Apple Intelligence attiva. MLX: scarica una volta Qwen3-4B (~2,3 GB) e poi lavora offline. Server di casa: un Mac con colibri (`coli serve`), Ollama o LM Studio sulla stessa Wi-Fi.")
-                }
-                PCSection()
-                if store.engineKind == .mlx {
-                    Section {
-                        Picker("Modello", selection: $mlxModel) {
-                            ForEach(MLXEngine.localModels(), id: \.self) { Text("Sul telefono: " + $0.dropFirst(6)).tag($0) }
-                            ForEach(MLXEngine.presets, id: \.id) { Text($0.label).tag($0.id) }
-                            if !MLXEngine.presets.contains(where: { $0.id == mlxModel }) && !MLXEngine.localModels().contains(mlxModel) {
-                                Text(mlxModel).tag(mlxModel)
-                            }
-                        }
-                        TextField("Oppure ID Hugging Face (es. tuonome/canaliai-qwen3-4b)", text: $mlxModel)
-                            .textInputAutocapitalization(.never).autocorrectionDisabled()
+                    LabeledContent("AI degli agenti", value: "sull'iPhone, offline")
+                    LabeledContent("Modello", value: MLXEngine.modelId.hasPrefix("local:")
+                                   ? "Il tuo (addestrato sul PC): " + MLXEngine.modelId.dropFirst(6)
+                                   : "Qwen3 1.7B base")
+                    if !MLXEngine.modelId.hasPrefix("local:") {
                         Button {
                             Task {
-                                store.busy = "Scarico il modello \(mlxModel)"
-                                do { try await MLXEngine.shared.preload(); store.log("Modello", "pronto: \(mlxModel)") }
+                                store.busy = "Scarico Qwen3 1.7B (~1 GB)"
+                                do { try await MLXEngine.shared.preload(); store.log("Modello", "pronto") }
                                 catch { store.errorMessage = error.localizedDescription }
                                 store.busy = nil
                             }
-                        } label: { Label("Scarica ora (Wi-Fi)", systemImage: "arrow.down.circle") }
+                        } label: { Label("Scarica il modello base ora (Wi-Fi)", systemImage: "arrow.down.circle") }
                         .disabled(store.busy != nil)
-                    } header: { Text("Modello MLX") } footer: {
-                        Text("Il modello si scarica la prima volta (serve Wi-Fi), poi funziona offline. Il tuo modello specializzato con training/train.sh si mette qui.")
                     }
+                } header: { Text("Intelligenza artificiale") } footer: {
+                    Text("Addestri il modello sul PC (sezione qui sotto) e lo scarichi sul telefono: da quel momento gli agenti usano il TUO modello.")
                 }
-                if store.engineKind == .lan {
-                    Section("Server sulla rete di casa") {
-                        TextField("URL base", text: $store.lanURL).keyboardType(.URL).textInputAutocapitalization(.never)
-                        TextField("Modello", text: $store.lanModel).textInputAutocapitalization(.never)
-                        SecureField("Chiave API (facoltativa)", text: $store.lanKey)
-                        Text("colibri: http://IP-DEL-MAC:8000/v1 · Ollama: :11434/v1 · LM Studio: :1234/v1").font(.caption).foregroundStyle(.secondary)
+                PCSection()
+                Section {
+                    DisclosureGroup("Avanzate") {
+                        Picker("Motore", selection: $store.engineKind) {
+                            ForEach(EngineKind.available) { Text($0.label).tag($0) }
+                        }
+                        if store.engineKind == .mlx {
+                            Picker("Modello", selection: $mlxModel) {
+                                ForEach(MLXEngine.localModels(), id: \.self) { Text("Sul telefono: " + $0.dropFirst(6)).tag($0) }
+                                ForEach(MLXEngine.presets, id: \.id) { Text($0.label).tag($0.id) }
+                            }
+                        }
+                        if store.engineKind == .lan {
+                            TextField("URL base", text: $store.lanURL).keyboardType(.URL).textInputAutocapitalization(.never)
+                            TextField("Modello", text: $store.lanModel).textInputAutocapitalization(.never)
+                            SecureField("Chiave API (facoltativa)", text: $store.lanKey)
+                        }
                     }
                 }
                 Section {

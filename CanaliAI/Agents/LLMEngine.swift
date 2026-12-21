@@ -35,7 +35,8 @@ enum EngineKind: String, Codable, CaseIterable, Identifiable {
         #endif
         return out + [.lan, .templates]
     }
-    static var defaultKind: EngineKind { available.first ?? .templates }
+    /// Sempre l'AI sull'iPhone con MLX (Apple Intelligence richiede iOS 26 e non si addestra).
+    static var defaultKind: EngineKind { available.contains(.mlx) ? .mlx : (available.first ?? .templates) }
     var label: String {
         switch self {
         case .apple: "Apple Intelligence (on-device)"
@@ -82,14 +83,21 @@ actor MLXEngine: LLMEngine {
 
     /// Modelli consigliati per iPhone 15 Pro Max (8 GB). Gli 8B servono l'entitlement "increased memory limit"
     /// (account sviluppatore a pagamento, vedi setup.sh). Puoi anche indicare il tuo modello addestrato su Hugging Face.
+    /// Una sola scelta: Qwen3 1.7B. E' il migliore che un Mac Intel riesce ad addestrare (~30 min)
+    /// e gira comodo sull'iPhone 15 Pro Max anche con LiveContainer (~1 GB).
+    /// Prima del training si usa la versione base; dopo, il modello addestrato sul PC (local:canaliai-qwen3-1.7b).
     static let presets: [(id: String, label: String)] = [
-        ("mlx-community/Qwen3-4B-4bit", "Qwen3 4B · 2,3 GB · consigliato"),
-        ("mlx-community/gemma-4-e4b-it-4bit", "Gemma 4 E4B · ~3 GB · ottimo in italiano"),
-        ("mlx-community/Qwen3-8B-4bit", "Qwen3 8B · 4,6 GB · piu' bravo, piu' lento"),
-        ("mlx-community/Qwen3-1.7B-4bit", "Qwen3 1.7B · 1 GB · veloce, meno preciso"),
+        ("mlx-community/Qwen3-1.7B-4bit", "Qwen3 1.7B base (finche' non hai addestrato il tuo)"),
     ]
     static var modelId: String {
-        get { UserDefaults.standard.string(forKey: "mlxModel") ?? presets[0].id }
+        get {
+            // il modello addestrato sul PC, se c'e', vince sempre
+            let saved = UserDefaults.standard.string(forKey: "mlxModel") ?? ""
+            let local = localModels()
+            if local.contains(saved) { return saved }
+            if let trained = local.last { return trained }
+            return presets.contains(where: { $0.id == saved }) ? saved : presets[0].id
+        }
         set { UserDefaults.standard.set(newValue, forKey: "mlxModel") }
     }
 

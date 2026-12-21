@@ -53,6 +53,11 @@ final class AppStore: ObservableObject {
         try? FileManager.default.createDirectory(at: docs.appendingPathComponent("Models", isDirectory: true),
                                                  withIntermediateDirectories: true)
         load()
+        // v2: l'AI degli agenti sta sempre sull'iPhone (le versioni prima usavano il PC dopo l'abbinamento)
+        if !UserDefaults.standard.bool(forKey: "migratedOnDeviceAI") {
+            engineKind = EngineKind.defaultKind
+            UserDefaults.standard.set(true, forKey: "migratedOnDeviceAI")
+        }
         applySetupFile()
         if !FileManager.default.fileExists(atPath: dbURL.path) { save() }  // cosi' il Mac (USB) trova l'app
     }
