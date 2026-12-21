@@ -1,3 +1,16 @@
+# CanaliAI training
+
+**Per il tuo Mac (anche Intel): usa `pc/CanaliAI-PC.command`, con un doppio clic. Le istruzioni sono in [`pc/README.md`](pc/README.md).**
+Lo script installa, parte dal modello iniziale gia' addestrato (`modello-iniziale/`), addestra, fa l'esame e scrive
+`CanaliAI-risultato.txt` sulla Scrivania, da mandare a Claude.
+
+Esempi pronti: `data/seed-claude-*.jsonl` (84, con i prompt esatti dell'app: Short e video lunghi sull'AI, regia,
+idee, critiche, chat e brand) + `data/seed-*.jsonl` (32 iniziali).
+
+Il resto di questa pagina (distillazione con un modello grande su Mac con chip Apple, Colab) e' una strada alternativa.
+
+---
+
 # Specializzare i modelli locali (sul Mac)
 
 I modelli piccoli che girano sull'iPhone (Qwen3 4B, Gemma 4 E4B) di base sono generici. Qui li specializziamo sui

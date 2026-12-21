@@ -78,11 +78,14 @@ def load_templates():
     return writer, director, channels
 
 
-def writer_prompt(tpl, topic, channel_line):
+def writer_prompt(tpl, topic, channel_line, facts=""):
     lines = tpl[1]["content"].split("\n")
     lines[0] = f"Argomento: {topic}"
     lines[1] = channel_line
-    return [{"role": "system", "content": tpl[0]["content"]}, {"role": "user", "content": "\n".join(lines)}]
+    body = "\n".join(lines)
+    if "\n\nFATTI VERIFICATI" in body:  # l'esempio aveva gia' i suoi fatti: si tolgono
+        body = body[:body.index("\n\nFATTI VERIFICATI")]
+    return [{"role": "system", "content": tpl[0]["content"]}, {"role": "user", "content": body + facts}]
 
 
 def director_prompt(tpl, narr):
@@ -92,6 +95,38 @@ def director_prompt(tpl, narr):
     rest = re.sub(r"esattamente \d+ scene", f"esattamente {len(narr)} scene", rest)
     body = "\n".join(f"{i + 1}. {t}" for i, t in enumerate(narr))
     return [{"role": "system", "content": tpl[0]["content"]}, {"role": "user", "content": head + body + rest}]
+
+
+# ---------------------------------------------------------------- ricerca (come il Ricercatore dell'app)
+
+def research(topic, lang="it"):
+    """Fatti da Wikipedia, stesso blocco che l'app aggiunge ai prompt (Research.swift). Senza rete: ""."""
+    import urllib.parse, urllib.request
+    def get(url):
+        req = urllib.request.Request(url, headers={"User-Agent": "CanaliAI/1.0 (palestra; divulgazione)"})
+        with urllib.request.urlopen(req, timeout=8) as r:
+            return json.loads(r.read().decode("utf-8"))
+    for l in ([lang, "en"] if lang != "en" else ["en"]):
+        try:
+            q = urllib.parse.urlencode({"action": "query", "list": "search", "srsearch": topic[:200], "srlimit": 3, "format": "json", "utf8": 1})
+            hits = get(f"https://{l}.wikipedia.org/w/api.php?{q}")["query"]["search"]
+            facts = []
+            for h in hits[:3]:
+                path = urllib.parse.quote(h["title"].replace(" ", "_"), safe="")
+                d = get(f"https://{l}.wikipedia.org/api/rest_v1/page/summary/{path}")
+                if len(d.get("extract") or "") > 40:
+                    facts.append((d["title"], d["extract"][:600]))
+        except Exception:  # noqa: BLE001
+            facts = []
+        if facts:
+            text = "\n\nFATTI VERIFICATI (da Wikipedia): usali per non sbagliare, riscrivili con parole tue, non inventare altro.\n"
+            for t, e in facts:
+                line = f"- {t}: {e}\n"
+                if len(text) + len(line) > 1500:
+                    break
+                text += line
+            return text
+    return ""
 
 
 # ---------------------------------------------------------------- controlli (regole dell'app)
@@ -139,6 +174,14 @@ def check_writer(obj):
         errs.append("tag mancanti (3-10)")
     if len(set(l.strip().lower() for l in lines)) < len(lines):
         errs.append("frasi ripetute")
+    else:
+        ws = [set(re.findall(r"\w+", l.lower())) for l in lines]
+        for i in range(len(ws)):
+            for j in range(i + 1, len(ws)):
+                if len(ws[i]) >= 5 and len(ws[i] & ws[j]) / max(1, min(len(ws[i]), len(ws[j]))) > 0.7:
+                    errs.append(f"frasi {i + 1} e {j + 1} quasi uguali")
+    if any(re.search(r"\w'e'", l) for l in lines + [title if isinstance(title, str) else ""]):
+        errs.append("accento sbagliato (perch'e' invece di perche')")
     return errs
 
 
@@ -212,7 +255,7 @@ def compact(o):
 
 
 def one_video(model, wtpl, dtpl, topic, channel_line, verbose):
-    wmsg = writer_prompt(wtpl, topic, channel_line)
+    wmsg = writer_prompt(wtpl, topic, channel_line, research(topic))
     t0 = time.time()
     w = parse_json(model.chat(wmsg))
     werr = check_writer(w)
@@ -333,11 +376,12 @@ def cmd_esame(a):
         ch = chans.get(c) or next(iter(chans.values()))
         log(f"esame: {topic}")
         t0 = time.time()
-        wmsg = writer_prompt(wtpl, topic, ch)
+        facts = research(topic)
+        wmsg = writer_prompt(wtpl, topic, ch, facts)
         wtext = model.chat(wmsg, temperature=0.3)
         w = parse_json(wtext)
         werr = check_writer(w)
-        v = {"topic": topic, "writer_ok": not werr, "writer_errors": werr, "writer": wtext[:2500]}
+        v = {"topic": topic, "research": bool(facts), "writer_ok": not werr, "writer_errors": werr, "writer": wtext[:2500]}
         if not werr:
             dtext = model.chat(director_prompt(dtpl, w["lines"]), temperature=0.3)
             derr = check_director(parse_json(dtext), len(w["lines"]))
