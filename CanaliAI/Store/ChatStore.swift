@@ -107,8 +107,7 @@ final class ChatStore: ObservableObject {
             }
             await perform(action, store: store)
         } else if !urls.isEmpty, store.engine == nil, let pg = pages.first {
-            post("Ho letto "\(pg.title)": \(pg.text.prefix(400))…
-Vuoi che ci faccia uno Short o un video lungo?")
+            post("Ho letto \"\(pg.title)\": \(pg.text.prefix(400))…\nVuoi che ci faccia uno Short o un video lungo?")
         }
     }
 
