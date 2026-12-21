@@ -21,6 +21,33 @@ HOME = Path(os.environ.get("CANALIAI_HOME", Path.home() / "CanaliAI-PC"))
 DATA = HOME / "dati"
 MODELS = HOME / "modelli"
 TRAINED = MODELS / "canaliai" / "merged"
+PHONE = MODELS / "canaliai-mlx"          # versione MLX 4-bit che l'iPhone scarica e usa offline
+
+
+def phone_model_name(base):
+    return "canaliai-" + base.split("/")[-1].lower()
+
+
+def phone_files():
+    if not (PHONE / "config.json").exists():
+        return []
+    return [{"name": f.name, "size": f.stat().st_size} for f in sorted(PHONE.iterdir()) if f.is_file()]
+
+
+def export_for_phone():
+    """merged (Hugging Face) -> MLX 4-bit per l'iPhone, con mlx_export.py (niente MLX richiesto)."""
+    log("converto il modello per l'iPhone (MLX 4-bit)…")
+    tmp = PHONE.with_name("canaliai-mlx-nuovo")
+    shutil.rmtree(tmp, ignore_errors=True)
+    r = subprocess.run([sys.executable, str(HERE / "mlx_export.py"), str(TRAINED), str(tmp)],
+                       stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT)
+    if r.returncode != 0 or not (tmp / "config.json").exists():
+        log("conversione per l'iPhone fallita")
+        return False
+    shutil.rmtree(PHONE, ignore_errors=True)
+    tmp.rename(PHONE)
+    log(f"modello per l'iPhone pronto: {sum(f['size'] for f in phone_files()) / 2**30:.2f} GB")
+    return True
 MAX_BODY = 64 * 1024 * 1024
 
 
@@ -128,7 +155,14 @@ class Trainer:
     def status(self):
         return {"state": self.state, "base": self.base, "log": self.lines[-40:],
                 "started": self.started, "trained": TRAINED.exists(),
-                "examples": count_examples()}
+                "examples": count_examples(), "mlx_ready": bool(phone_files()),
+                "model_name": phone_model_name(self.trained_base())}
+
+    def trained_base(self):
+        try:
+            return json.loads((TRAINED / "canaliai.json").read_text()).get("base", self.base)
+        except Exception:  # noqa: BLE001
+            return self.base
 
     def start(self, server, base=None, epochs=None):
         if self.state == "running":
@@ -157,8 +191,10 @@ class Trainer:
                 shutil.rmtree(TRAINED.parent, ignore_errors=True)
                 tmp.rename(TRAINED.parent)
                 server.model = LocalModel(TRAINED)
+                self.state = "converting"
+                export_for_phone()
                 self.state = "done"
-                log("training finito: ora rispondo con il modello addestrato")
+                log("training finito: sull'iPhone tocca 'Scarica il modello addestrato sul telefono'")
             else:
                 self.state = "error"
                 server.model = LocalModel(server.model.path)
@@ -222,7 +258,24 @@ def make_handler(app):
                 return self.send_json(200, {"object": "list", "data": [{"id": app.model_name(), "object": "model"}]})
             if path == "/train/status":
                 return self.send_json(200, app.trainer.status())
+            if path == "/model/files":
+                return self.send_json(200, {"name": phone_model_name(app.trainer.trained_base()), "files": phone_files()})
+            if path.startswith("/model/file/"):
+                return self.send_model_file(path[len("/model/file/"):])
             self.send_json(404, {"error": {"message": "non trovato"}})
+
+        def send_model_file(self, name):
+            allowed = {f["name"] for f in phone_files()}
+            if name not in allowed:
+                return self.send_json(404, {"error": {"message": "file non trovato"}})
+            f = PHONE / name
+            self.send_response(200)
+            self.send_header("Content-Type", "application/octet-stream")
+            self.send_header("Content-Length", str(f.stat().st_size))
+            self.end_headers()
+            with open(f, "rb") as fh:
+                shutil.copyfileobj(fh, self.wfile, 4 * 1024 * 1024)
+            log(f"inviato all'iPhone: {name}")
 
         def do_POST(self):
             path = self.path.split("?")[0].rstrip("/")
@@ -340,6 +393,8 @@ def main():
 
     seed_data()
     app = App(a)
+    if TRAINED.exists() and not phone_files():  # training finito con la versione precedente
+        threading.Thread(target=export_for_phone, daemon=True).start()
     ip = lan_ip()
     srv = Server(("0.0.0.0", a.port), make_handler(app))
     zc = advertise(a.port, ip)
@@ -350,6 +405,7 @@ def main():
     print(f"  Modello:    {app.model_name()}")
     print(f"  Cartella:   {HOME}")
     print("  Sull'iPhone: Impostazioni > PC collegato > scegli questo PC")
+    print("  Il PC addestra soltanto: l'AI gira sull'iPhone.")
     print("  Lascia questa finestra aperta. Ctrl+C per spegnere.")
     print("=" * 56 + "\n", flush=True)
     if a.preload and not a.backend:

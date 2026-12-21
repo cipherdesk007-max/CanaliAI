@@ -1,4 +1,7 @@
 import Foundation
+#if os(iOS)
+import os
+#endif
 #if canImport(FoundationModels)
 import FoundationModels
 #endif
@@ -98,6 +101,35 @@ actor MLXEngine: LLMEngine {
         return names.filter { FileManager.default.fileExists(atPath: modelsDir.appendingPathComponent($0).appendingPathComponent("config.json").path) }
             .sorted().map { "local:" + $0 }
     }
+    /// GB di RAM che il modello occupa (pesi + margine per il contesto).
+    static func estimatedGB(_ id: String) -> Double {
+        if id.hasPrefix("local:") {
+            let dir = modelsDir.appendingPathComponent(String(id.dropFirst(6)))
+            let files = (try? FileManager.default.contentsOfDirectory(at: dir, includingPropertiesForKeys: [.fileSizeKey])) ?? []
+            let bytes = files.reduce(0) { $0 + ((try? $1.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0) }
+            return Double(bytes) / 1_073_741_824 + 0.6
+        }
+        let l = id.lowercased()
+        if l.contains("8b") { return 5.3 }
+        if l.contains("e4b") { return 3.8 }
+        if l.contains("4b") { return 3.0 }
+        if l.contains("1.7b") { return 1.6 }
+        if l.contains("0.6b") { return 0.9 }
+        return 3.0
+    }
+
+    /// Evita la chiusura forzata di iOS: se il modello non entra nella memoria concessa all'app
+    /// (meno del solito con LiveContainer o senza l'entitlement "increased memory limit"), avvisa.
+    static func checkMemory(for id: String) throws {
+        #if os(iOS)
+        let free = Double(os_proc_available_memory()) / 1_073_741_824
+        let need = estimatedGB(id)
+        if free > 0 && need > free * 0.9 {
+            throw LLMError.unavailable(String(format: "il modello richiede ~%.1f GB ma iOS concede all'app solo %.1f GB liberi. Scegli Qwen3 1.7B (o il tuo modello addestrato) in Impostazioni > MLX.", need, free))
+        }
+        #endif
+    }
+
     static func isQwen3(_ id: String) -> Bool {
         if id.localizedCaseInsensitiveContains("qwen3") { return true }
         guard id.hasPrefix("local:"),
@@ -125,6 +157,7 @@ actor MLXEngine: LLMEngine {
         let id = Self.modelId
         if container == nil || loadedId != id {
             container = nil
+            try Self.checkMemory(for: id)
             let config: ModelConfiguration
             if id.hasPrefix("local:") {
                 let dir = Self.modelsDir.appendingPathComponent(String(id.dropFirst(6)), isDirectory: true)

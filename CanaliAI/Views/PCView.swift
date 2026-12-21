@@ -30,6 +30,14 @@ struct PCSection: View {
                     LabeledContent("Training", value: label(s.state))
                     LabeledContent("Esempi sul PC", value: "\(s.examples)")
                     if let last = s.log.last { Text(last).font(.caption.monospaced()).foregroundStyle(.secondary) }
+                    if s.mlx_ready == true {
+                        Button { Task { await downloadModel() } } label: {
+                            Label("Scarica il modello addestrato sul telefono", systemImage: "iphone.and.arrow.forward")
+                        }.disabled(working)
+                    }
+                }
+                if let p = link.downloadProgress {
+                    ProgressView(value: p) { Text("Scarico il modello… \(Int(p * 100))% (tieni l'app aperta)") }
                 }
                 Button("Scollega", role: .destructive) { pcURL = ""; pcName = ""; pcCode = "" }
             }
@@ -50,7 +58,7 @@ struct PCSection: View {
             }
             if let m = link.message { Text(m).font(.caption).foregroundStyle(.red) }
         } header: { Text("PC collegato") } footer: {
-            Text("Sul computer apri training/pc/CanaliAI-PC.command (doppio clic). Il PC compare qui da solo: toccalo e scrivi il codice di 6 cifre che mostra. Poi gli agenti usano il modello del PC, e il PC addestra il modello con i tuoi video migliori.")
+            Text("Sul computer apri training/pc/CanaliAI-PC.command (doppio clic). Il PC compare qui da solo: toccalo e scrivi il codice di 6 cifre che mostra. Il PC serve solo ad addestrare: addestra il modello con i tuoi video migliori, poi lo scarichi qui e gli agenti lo usano sull'iPhone, offline.")
         }
         .onAppear { link.startBrowsing() }
         .onDisappear { link.stopBrowsing() }
@@ -64,7 +72,8 @@ struct PCSection: View {
     private func label(_ s: String) -> String {
         switch s {
         case "running": "in corso…"
-        case "done": "finito: il PC usa il modello nuovo"
+        case "converting": "converto per l'iPhone…"
+        case "done": "finito: scaricalo sul telefono"
         case "error": "errore (guarda la finestra sul PC)"
         default: "fermo"
         }
@@ -83,11 +92,11 @@ struct PCSection: View {
         await run("Abbinamento") {
             let model = try await link.pair(base: base, code: c)
             pcURL = base; pcName = pc.name; pcCode = c
+            // il PC serve solo per addestrare: l'AI degli agenti resta sull'iPhone (motore invariato)
             store.lanURL = base + "/v1"
             store.lanKey = c
             store.lanModel = model
-            store.engineKind = .lan
-            store.log("PC", "collegato a \(pc.name): gli agenti usano \(model)")
+            store.log("PC", "collegato a \(pc.name) per l'addestramento")
             try? await link.refresh(base: base, code: c)
         }
         choosing = nil
@@ -108,6 +117,17 @@ struct PCSection: View {
             _ = try await link.sendTrainingData(base: pcURL, code: pcCode, file: file)
             try await link.startTraining(base: pcURL, code: pcCode)
             store.log("PC", "training avviato sul PC")
+        }
+    }
+
+    private func downloadModel() async {
+        await run("Download modello") {
+            let id = try await link.downloadModel(base: pcURL, code: pcCode)
+            MLXEngine.modelId = id
+            UserDefaults.standard.set(id, forKey: "mlxModel")
+            await MLXEngine.shared.unload()
+            if EngineKind.available.contains(.mlx) { store.engineKind = .mlx }
+            store.log("PC", "modello addestrato sul telefono: \(id.dropFirst(6)) (offline)")
         }
     }
 

@@ -37,4 +37,4 @@ if [ -z "$BASE" ]; then
 fi
 export BASE
 echo "Se macOS chiede di accettare connessioni in entrata, scegli CONSENTI (serve all'iPhone)."
-exec "$VENV/bin/python" canaliai_pc.py --base "$BASE" --preload "$@"
+exec "$VENV/bin/python" canaliai_pc.py --base "$BASE" "$@"

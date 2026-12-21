@@ -16,7 +16,15 @@ final class PCLink: ObservableObject {
         let log: [String]
         let trained: Bool
         let examples: Int
+        let mlx_ready: Bool?
+        let model_name: String?
     }
+    struct ModelFiles: Decodable {
+        struct F: Decodable { let name: String; let size: Int64 }
+        let name: String
+        let files: [F]
+    }
+    @Published var downloadProgress: Double?
 
     @Published var found: [FoundPC] = []
     @Published var searching = false
@@ -103,6 +111,41 @@ final class PCLink: ObservableObject {
     func startTraining(base: String, code: String) async throws {
         _ = try await request(base, "/train/start", code: code, method: "POST", body: Data("{}".utf8))
         try await refresh(base: base, code: code)
+    }
+
+    /// Scarica dal PC il modello addestrato (MLX 4-bit) in File > CanaliAI > Models/<nome>.
+    /// Restituisce l'ID da usare nel motore MLX ("local:<nome>").
+    func downloadModel(base: String, code: String) async throws -> String {
+        let info = try JSONDecoder().decode(ModelFiles.self, from: try await request(base, "/model/files", code: code))
+        guard !info.files.isEmpty else { throw LLMError.unavailable("il PC non ha ancora un modello pronto per l'iPhone") }
+        let total = max(1, info.files.reduce(0) { $0 + $1.size })
+        let tmp = MLXEngine.modelsDir.appendingPathComponent(".\(info.name)-download", isDirectory: true)
+        let dest = MLXEngine.modelsDir.appendingPathComponent(info.name, isDirectory: true)
+        let fm = FileManager.default
+        try? fm.removeItem(at: tmp)
+        try fm.createDirectory(at: tmp, withIntermediateDirectories: true)
+        var done: Int64 = 0
+        downloadProgress = 0
+        defer { downloadProgress = nil }
+        for f in info.files {
+            guard let enc = f.name.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed),
+                  let url = URL(string: base + "/model/file/" + enc) else { continue }
+            var req = URLRequest(url: url, timeoutInterval: 3600)
+            req.setValue("Bearer \(code)", forHTTPHeaderField: "Authorization")
+            let (file, resp) = try await URLSession.shared.download(for: req)
+            guard (resp as? HTTPURLResponse)?.statusCode == 200 else {
+                throw LLMError.badResponse("download di \(f.name) non riuscito")
+            }
+            try fm.moveItem(at: file, to: tmp.appendingPathComponent(f.name))
+            done += f.size
+            downloadProgress = Double(done) / Double(total)
+        }
+        try? fm.removeItem(at: dest)
+        try fm.moveItem(at: tmp, to: dest)
+        // il modello resta solo sul telefono: niente backup iCloud di gigabyte
+        var rv = URLResourceValues(); rv.isExcludedFromBackup = true
+        var d = dest; try? d.setResourceValues(rv)
+        return "local:" + info.name
     }
 
     func refresh(base: String, code: String) async throws {
