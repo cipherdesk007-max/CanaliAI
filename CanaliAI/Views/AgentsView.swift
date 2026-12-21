@@ -89,6 +89,7 @@ struct SettingsView: View {
                 } header: { Text("Motore AI degli agenti") } footer: {
                     Text("Apple Intelligence: nessun download, richiede iOS 26 e Apple Intelligence attiva. MLX: scarica una volta Qwen3-4B (~2,3 GB) e poi lavora offline. Server di casa: un Mac con colibri (`coli serve`), Ollama o LM Studio sulla stessa Wi-Fi.")
                 }
+                PCSection()
                 if store.engineKind == .mlx {
                     Section {
                         Picker("Modello", selection: $mlxModel) {

@@ -52,6 +52,7 @@ struct EditorView: View {
     let projectId: UUID
     @State private var p = VideoProject(channelId: UUID(), topic: "")
     @State private var showPreview = false
+    @State private var browser: BrowserLink?
     @State private var player: AVPlayer?
 
     var body: some View {
@@ -107,8 +108,13 @@ struct EditorView: View {
                     } label: { Label("Carica su YouTube", systemImage: "icloud.and.arrow.up") }
                     .disabled(store.busy != nil || !(store.channel(p.channelId)?.isConnected ?? false))
                 }
-                if let id = p.youtubeVideoId, let u = URL(string: "https://youtu.be/\(id)") {
-                    Link("Apri su YouTube", destination: u)
+                if let id = p.youtubeVideoId {
+                    Button { browser = BrowserLink(url: YouTubeLinks.video(id)) } label: {
+                        Label("Apri su YouTube", systemImage: "play.rectangle")
+                    }
+                    Button { browser = BrowserLink(url: URL(string: "https://studio.youtube.com/video/\(id)/edit")!) } label: {
+                        Label("Modifica in YouTube Studio", systemImage: "slider.horizontal.3")
+                    }
                     if let v = p.views { LabeledContent("Visualizzazioni", value: "\(v) · \(p.likes ?? 0) like") }
                 }
                 if let e = p.lastError { Text(e).font(.caption).foregroundStyle(.red) }
@@ -123,6 +129,7 @@ struct EditorView: View {
         .navigationBarTitleDisplayMode(.inline)
         .onAppear(perform: reload)
         .onDisappear(perform: save)
+        .sheet(item: $browser) { WebBrowser(url: $0.url).ignoresSafeArea() }
         .sheet(isPresented: $showPreview) {
             ScenePreview(spec: SceneSpec(project: p), format: p.format)
                 .ignoresSafeArea()

@@ -53,12 +53,14 @@ targets:
         INFOPLIST_KEY_CFBundleDisplayName: CanaliAI
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
-        INFOPLIST_KEY_NSLocalNetworkUsageDescription: "Per usare un modello AI su un Mac della tua rete (colibri, Ollama, LM Studio)."
         INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription: "Per salvare i video creati nel rullino."
     info:
       path: CanaliAI/Info.plist
       properties:
         UIFileSharingEnabled: true          # video visibili in File > CanaliAI
         LSSupportsOpeningDocumentsInPlace: true
+        NSLocalNetworkUsageDescription: "CanaliAI cerca il tuo computer (CanaliAI PC) sulla Wi-Fi per usare e addestrare il modello AI."
+        NSBonjourServices:
+          - _canaliai._tcp
         NSAppTransportSecurity:             # http verso il server sulla rete di casa
           NSAllowsLocalNetworking: true

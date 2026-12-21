@@ -12,11 +12,17 @@ BASE=${BASE:-mlx-community/Qwen3-4B-4bit}
 ITERS=${ITERS:-800}
 OUT=${OUT:-out}
 
-[ "$(uname -m)" = "arm64" ] || { echo "Serve un Mac con chip Apple (M1 o successivo)."; exit 1; }
+[ "$(uname -m)" = "arm64" ] || { echo "MLX funziona solo sui chip Apple (M1 o successivo)."; echo "Mac Intel: usa training/pc/CanaliAI-PC.command (PyTorch) oppure training/colab/ (GPU gratuita)."; exit 1; }
+MACOS_MAJOR=$(sw_vers -productVersion | cut -d. -f1)
 if [ ! -d .venv ]; then
   python3 -m venv .venv
   .venv/bin/pip install -q --upgrade pip
-  .venv/bin/pip install -q "mlx-lm>=0.32" huggingface_hub
+  if [ "$MACOS_MAJOR" -lt 15 ]; then
+    # macOS 13-14: le ultime versioni con pacchetti per questi sistemi (provate)
+    .venv/bin/pip install -q "mlx==0.29.3" "mlx-lm==0.30.2" huggingface_hub
+  else
+    .venv/bin/pip install -q "mlx-lm>=0.32" huggingface_hub
+  fi
 fi
 PY=.venv/bin
 
@@ -52,7 +58,7 @@ $PY/mlx_lm.generate --model "$BASE" --adapter-path "$OUT/adapters" --max-tokens 
 
 # 4) fonde l'adapter nel modello (pronto per l'iPhone) e, se richiesto, lo carica su Hugging Face
 if [ -n "$HF_REPO" ]; then
-  $PY/hf auth whoami >/dev/null 2>&1 || $PY/hf auth login
+  if [ -x $PY/hf ]; then $PY/hf auth whoami >/dev/null 2>&1 || $PY/hf auth login; else $PY/huggingface-cli whoami >/dev/null 2>&1 || $PY/huggingface-cli login; fi
   $PY/mlx_lm.fuse --model "$BASE" --adapter-path "$OUT/adapters" --save-path "$OUT/fused" \
     --upload-repo "$HF_REPO"
   echo "Caricato: $HF_REPO  ->  mettilo nell'app in Impostazioni > MLX > ID Hugging Face"

@@ -60,6 +60,7 @@ struct ChannelSettingsView: View {
     @State private var topic = ""
     @State private var voices: [AVSpeechSynthesisVoice] = []
     @State private var openProject: VideoProject?
+    @State private var browser: BrowserLink?
 
     var body: some View {
         Form {
@@ -102,6 +103,17 @@ struct ChannelSettingsView: View {
             } header: { Text("Memoria del canale (\(c.lessons.count))") } footer: {
                 Text("Lezioni imparate dal Critico, dal QA e dalle visualizzazioni: gli agenti le rileggono a ogni video. Scorri per cancellarne una.")
             }
+            Section("YouTube (browser interno)") {
+                Button { browser = BrowserLink(url: YouTubeLinks.studio(c.youtubeChannelId)) } label: {
+                    Label("Apri YouTube Studio", systemImage: "slider.horizontal.3")
+                }
+                Button { browser = BrowserLink(url: YouTubeLinks.analytics(c.youtubeChannelId)) } label: {
+                    Label("Statistiche in Studio", systemImage: "chart.bar")
+                }
+                Button { browser = BrowserLink(url: YouTubeLinks.channel(c.youtubeChannelId)) } label: {
+                    Label("Guarda il canale", systemImage: "play.rectangle")
+                }
+            }
             Section("Autopilota") {
                 Toggle("Attivo", isOn: $c.autopilot)
                 Stepper("Video per esecuzione: \(c.videosPerDay)", value: $c.videosPerDay, in: 1...6)
@@ -120,6 +132,7 @@ struct ChannelSettingsView: View {
             }
         }
         .navigationTitle(c.title)
+        .sheet(item: $browser) { WebBrowser(url: $0.url).ignoresSafeArea() }
         .onAppear {
             if let ch = store.channel(channelId) { c = ch }
             reloadVoices()

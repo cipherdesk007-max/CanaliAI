@@ -116,3 +116,8 @@ CanaliAI/
 
 Per provare il motore 3D su un computer: `node render.mjs CanaliAI/Resources/Scene/index.html --stills 2,6,10 --sheet`
 (con `render.mjs` di cinematic-3d-video), oppure apri la pagina con `?live` da un server locale.
+
+## Novità: PC collegato, training su Mac Intel, browser YouTube
+- **CanaliAI PC** (`training/pc/`): doppio clic sul Mac, l'iPhone lo trova da solo sulla Wi-Fi (Bonjour) e si abbina con un codice di 6 cifre. Il PC risponde agli agenti e addestra il modello con PyTorch, anche su **Mac Intel con macOS 13**. Guida: `training/pc/README.md`.
+- **Modello dentro l'iPhone**: il notebook Colab `training/colab/CanaliAI_training_iPhone.ipynb` addestra il modello sulla GPU gratuita, lo converte in MLX 4-bit e lo carica su Hugging Face.
+- **Browser interno**: in ogni canale ci sono "Apri YouTube Studio", le statistiche e il canale; nell'editor "Modifica in YouTube Studio". Usa Safari, quindi gli accessi a Google restano validi.
