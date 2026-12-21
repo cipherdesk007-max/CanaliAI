@@ -1,0 +1,244 @@
+import Foundation
+import SwiftUI
+
+/// Un messaggio della chat. `projectId` = un video allegato (anteprima, play, condividi, pubblica).
+struct ChatMessage: Identifiable, Codable, Hashable {
+    var id = UUID()
+    var fromUser: Bool
+    var text: String
+    var projectId: UUID? = nil
+    var date = Date()
+    /// Domanda fatta al modello e sua risposta JSON: con 👍 (o azione riuscita e mai corretta) diventa un esempio di training.
+    var record: PromptRecord? = nil
+    var answer: String? = nil
+    /// +1 = 👍, -1 = 👎, nil = nessun voto
+    var rating: Int? = nil
+}
+
+/// La chat: parli con l'AI del telefono, lei lavora nell'app e ti manda qui i video.
+@MainActor
+final class ChatStore: ObservableObject {
+    @Published var messages: [ChatMessage] = []
+    @Published var thinking = false
+    static let shared = ChatStore()
+    /// Le pagine dei link dell'ultimo messaggio: servono se poi chiedi "fai un video su questo".
+    private var pages: [LinkReader.Page] = []
+    private let url = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("canaliai-chat.json")
+
+    init() {
+        if let d = try? Data(contentsOf: url), let m = try? JSONDecoder().decode([ChatMessage].self, from: d) { messages = m }
+        if messages.isEmpty {
+            messages = [ChatMessage(fromUser: false, text: """
+            Ciao! Sono l'AI di CanaliAI, gira tutta sul tuo telefono. Scrivimi come a una persona, per esempio:
+            • "fammi uno Short sull'intelligenza artificiale"
+            • "video lungo su come funziona ChatGPT"
+            • "pubblica l'ultimo" · "come vanno i video?"
+            • "i titoli sono troppo lunghi" (lo imparo e non lo rifaccio)
+            Con 👍 e 👎 sotto le mie risposte mi insegni cosa va bene: diventa allenamento per il modello sul PC.
+            """)]
+        }
+    }
+
+    func save() {
+        let keep = Array(messages.suffix(400))
+        if let d = try? JSONEncoder().encode(keep) { try? d.write(to: url, options: .atomic) }
+    }
+
+    func rate(_ m: ChatMessage, _ value: Int, store: AppStore) {
+        guard let i = messages.firstIndex(where: { $0.id == m.id }) else { return }
+        messages[i].rating = messages[i].rating == value ? nil : value
+        save()
+        if value < 0, messages[i].rating == -1 {
+            post("Ok, dimmi cosa cambiare e lo imparo per i prossimi video.")
+        }
+    }
+
+    private func post(_ text: String, projectId: UUID? = nil, record: PromptRecord? = nil, answer: String? = nil) {
+        messages.append(ChatMessage(fromUser: false, text: text, projectId: projectId, record: record, answer: answer))
+        save()
+    }
+
+    func send(_ raw: String, store: AppStore) async {
+        let text = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty, !thinking else { return }
+        let history = messages.suffix(8).map { ($0.fromUser, $0.text) }
+        messages.append(ChatMessage(fromUser: true, text: text))
+        save()
+        thinking = true
+        defer { thinking = false }
+        let urls = LinkReader.links(in: text)
+        if !urls.isEmpty {
+            var read: [LinkReader.Page] = []
+            for u in urls.prefix(2) { if let pg = await LinkReader.read(u) { read.append(pg) } }
+            if read.isEmpty { post("Non riesco ad aprire il link (sito bloccato o niente rete). Puoi aprirlo tu nel browser qui sopra.") }
+            else { pages = read }
+        }
+        let linkContext = urls.isEmpty ? "" : LinkReader.block(pages)
+
+        var reply: ChatBrain.Reply
+        var record: PromptRecord?
+        var answer: String?
+        let quick = ChatBrain.quickIntent(text)
+        if let engine = store.engine {
+            let system = ChatBrain.system(state: store.chatState())
+            let prompt = ChatBrain.prompt(history: history, message: text) + linkContext
+            record = PromptRecord(system: system, prompt: prompt)
+            do {
+                let out = try await engine.complete(system: system, prompt: prompt)
+                reply = ChatBrain.parse(out)
+                // il comando chiaro dell'utente vince su un'azione dimenticata dal modello
+                if reply.action == nil, let quick { reply.action = quick }
+            } catch {
+                reply = ChatBrain.Reply(reply: quick == nil ? "Il modello non risponde (\(error.localizedDescription)). I comandi semplici li capisco lo stesso: \"fai uno Short\", \"pubblica\", \"stato\"." : "Ok!", action: quick)
+                record = nil
+            }
+            // la chat non deve tenere il modello in RAM mentre poi si fa il 3D
+            if reply.action?.name == "crea_short" || reply.action?.name == "crea_lungo" { await MLXEngine.shared.unload() }
+        } else {
+            reply = ChatBrain.Reply(reply: quick == nil ? "Senza modello AI capisco solo i comandi semplici: \"fai uno Short\", \"video lungo su…\", \"pubblica\", \"stato\", \"mostra\". Scaricalo in Impostazioni." : "Ok!", action: quick)
+        }
+        if let record, let enc = try? JSONEncoder.sorted.encode(reply) { answer = String(data: enc, encoding: .utf8) }
+        post(reply.reply, record: record, answer: answer)
+        if var action = reply.action {
+            // "fai un video su questo (link)": l'argomento e' la pagina letta
+            if let pg = pages.first, action.name.hasPrefix("crea"),
+               action.topic == nil || action.topic!.lowercased().contains("quest") || action.topic!.lowercased().contains("link") || !urls.isEmpty {
+                action.topic = action.topic.flatMap { $0.lowercased().contains("quest") || $0.lowercased().contains("link") ? nil : $0 } ?? pg.title
+            }
+            await perform(action, store: store)
+        } else if !urls.isEmpty, store.engine == nil, let pg = pages.first {
+            post("Ho letto "\(pg.title)": \(pg.text.prefix(400))…
+Vuoi che ci faccia uno Short o un video lungo?")
+        }
+    }
+
+    // MARK: azioni
+
+    private func perform(_ a: ChatBrain.Action, store: AppStore) async {
+        func channel() -> Channel? {
+            if let name = a.channel?.lowercased(), !name.isEmpty,
+               let c = store.channels.first(where: { $0.title.lowercased().contains(name) || name.contains($0.title.lowercased()) }) { return c }
+            return store.channels.first { $0.contentMix != .shorts } ?? store.channels.first
+        }
+        switch a.name {
+        case "crea_short", "crea_lungo":
+            if store.working { post("Sto gia' lavorando (\(store.busy ?? "autopilota")): appena finisco puoi chiedermelo di nuovo."); return }
+            var c = channel()
+            if c == nil { let ai = Channel.aiPreset(); store.update(ai); c = ai; post("Non avevi canali: ho creato \"AI Spiegata\".") }
+            guard let c else { return }
+            let long = a.name == "crea_lungo"
+            let extra = pages.isEmpty ? "" : "\n\nFONTE MANDATA DALL'UTENTE:\n" + pages.map { "[\($0.title)] \($0.text.prefix(1200))" }.joined(separator: "\n")
+            var p = await store.createProject(channel: c, topic: a.topic, kind: long ? .long : .short, extraResearch: extra)
+            pages = []
+            post("Scritto: \"\(p.youtubeTitle)\" (\(p.shots.count) scene\(long ? ", \(p.chapters?.count ?? 0) capitoli" : "")). Ora voce e 3D…", projectId: p.id)
+            await store.render(p)
+            p = store.projects.first { $0.id == p.id } ?? p
+            if p.status == .rendered {
+                post(String(format: "Pronto! %d:%02d min. Guardalo qui sotto: se ti piace tocca Pubblica, se no dimmi cosa cambiare.",
+                            Int(p.totalDuration) / 60, Int(p.totalDuration) % 60), projectId: p.id)
+            } else {
+                post("Il rendering non e' riuscito: \(p.lastError ?? "errore sconosciuto"). Riprovo se me lo chiedi; il registro e' in File > CanaliAI.")
+            }
+        case "pubblica":
+            let ready = store.projects.filter { $0.status == .rendered && (a.channel == nil || $0.channelId == channel()?.id) }
+                .max { $0.createdAt < $1.createdAt }
+            guard let ready else { post("Non c'e' nessun video pronto da pubblicare."); return }
+            guard store.channel(ready.channelId)?.isConnected == true else {
+                post("Il canale non e' collegato a YouTube: vai in Canali > \(store.channel(ready.channelId)?.title ?? "canale") e collegalo, poi dimmi \"pubblica\"."); return
+            }
+            await store.upload(ready)
+            let p = store.projects.first { $0.id == ready.id } ?? ready
+            post(p.status == .uploaded ? "Pubblicato: https://youtu.be/\(p.youtubeVideoId ?? "")" : "Non sono riuscita a caricarlo: \(p.lastError ?? "riprovo piu' tardi").", projectId: p.id)
+        case "mostra":
+            let last = store.projects.sorted { $0.createdAt > $1.createdAt }.prefix(3)
+            if last.isEmpty { post("Ancora nessun video. Vuoi che ne faccia uno?") }
+            for p in last { post("\(p.youtubeTitle) · \(p.status.label)\(p.views.map { " · \($0) visualizzazioni" } ?? "")", projectId: p.id) }
+        case "stato":
+            post(store.chatState())
+        case "statistiche":
+            await store.refreshStats()
+            let seen = store.projects.filter { $0.views != nil }.sorted { ($0.views ?? 0) > ($1.views ?? 0) }
+            if seen.isEmpty { post("Non ho ancora statistiche: servono video pubblicati su un canale collegato.") }
+            else {
+                post("I migliori:\n" + seen.prefix(5).map { "• \($0.youtubeTitle): \($0.views ?? 0) visualizzazioni" }.joined(separator: "\n")
+                     + "\nGli agenti usano questi risultati per scegliere i prossimi argomenti.")
+            }
+        case "impara":
+            guard var c = channel(), let lesson = a.value, !lesson.isEmpty else { post("Dimmi cosa vuoi che impari."); return }
+            c.learn(lesson)
+            store.update(c)
+            post("Salvato nella memoria di \(c.title): \"\(lesson)\". Lo seguo da ora in ogni video.")
+        case "imposta":
+            guard var c = channel(), let field = a.field, let v = a.value else { post("Cosa vuoi cambiare?"); return }
+            switch field.lowercased() {
+            case "niche", "nicchia": c.niche = v
+            case "tone", "tono": c.tone = v
+            case "mix", "tipo":
+                let l = v.lowercased()
+                c.mix = l.contains("entramb") || l.contains("both") || l.contains("+") ? .both : (l.contains("lung") || l.contains("long") ? .long : .shorts)
+            case "videosperday", "video": if let n = Int(v.filter(\.isNumber)) { c.videosPerDay = max(1, min(6, n)) }
+            case "autopilot", "autopilota": c.autopilot = ["on", "si", "sì", "true", "attivo"].contains(v.lowercased())
+            case "privacy", "visibilita":
+                let l = v.lowercased()
+                c.privacy = l.contains("pubbl") || l.contains("public") ? .public : (l.contains("elenco") || l.contains("unlisted") ? .unlisted : .private)
+            default: post("Questo non lo so cambiare da qui: guarda in Canali > \(c.title)."); return
+            }
+            store.update(c)
+            post("Fatto: \(c.title) aggiornato (\(field) = \(v)).")
+        case "autopilota":
+            if a.value?.lowercased() == "off" { store.stopAutopilot(); post("Autopilota fermato.") }
+            else {
+                var any = false
+                if !store.channels.contains(where: \.autopilot), var c = channel() { c.autopilot = true; store.update(c); any = true }
+                if !store.channels.contains(where: \.autopilot) { post("Non hai ancora canali: dimmi \"crea il canale AI\"."); return }
+                store.runAutopilot()
+                post("Autopilota avviato\(any ? " (l'ho attivato sul canale)" : ""): preparo, renderizzo e pubblico da sola. Tieni l'app aperta e il telefono in carica.")
+            }
+        case "nuovo_canale_ai":
+            store.update(Channel.aiPreset())
+            post("Creato \"AI Spiegata\": Shorts + video lunghi in italiano, gli argomenti li scelgo io. Collegalo a YouTube da Canali quando vuoi.")
+        case "addestra":
+            do {
+                _ = try store.exportTrainingData()
+                post("Dati pronti (anche le chat con 👍). Collega il telefono al Mac col cavo con CanaliAI-USB aperto in automatico, oppure vai in Impostazioni > PC e tocca Addestra.")
+            } catch { post("Non riesco a preparare i dati: \(error.localizedDescription)") }
+        default:
+            break
+        }
+    }
+
+    /// Esempi di training dalla chat: risposte con 👍, oppure con azione e senza 👎. Mai quelle con 👎.
+    func trainingExamples() -> [(PromptRecord, String)] {
+        messages.compactMap { m in
+            guard let r = m.record, let a = m.answer, m.rating != -1 else { return nil }
+            let good = m.rating == 1 || ((try? JSONDecoder().decode(ChatBrain.Reply.self, from: Data(a.utf8)))?.action != nil)
+            return good ? (r, a) : nil
+        }
+    }
+}
+
+extension JSONEncoder {
+    static var sorted: JSONEncoder {
+        let e = JSONEncoder()
+        e.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]
+        return e
+    }
+}
+
+extension AppStore {
+    /// Riassunto per la chat: canali, ultimi video, cosa sta facendo. Corto: il contesto del telefono e' prezioso.
+    func chatState() -> String {
+        var s = "Adesso: \(busy ?? (autopilotRunning ? "autopilota in corso" : "libera"))\n"
+        if channels.isEmpty { s += "Nessun canale.\n" }
+        for c in channels {
+            let mine = projects.filter { $0.channelId == c.id }
+            s += "Canale \"\(c.title)\" (\(c.contentMix.label), \(c.isConnected ? "collegato a YouTube" : "non collegato"), autopilota \(c.autopilot ? "on" : "off")): "
+            s += "\(mine.filter { $0.status == .rendered }.count) pronti, \(mine.filter { $0.status == .uploaded }.count) pubblicati\n"
+        }
+        let last = projects.sorted { $0.createdAt > $1.createdAt }.prefix(5)
+        if !last.isEmpty {
+            s += "Ultimi video: " + last.map { "\"\($0.youtubeTitle)\" (\($0.isLong ? "lungo" : "Short"), \($0.status.label)\($0.views.map { ", \($0) visual." } ?? ""))" }.joined(separator: "; ")
+        }
+        return s
+    }
+}

@@ -27,6 +27,8 @@ struct AgentTeam {
         var bestScript: String? = nil
         var bestDirection: String? = nil
         var bestViews: Int = 0
+        /// Fatti trovati dal Ricercatore sul web per l'argomento di questo video.
+        var research: String = ""
 
         var lessonsBlock: String {
             lessons.isEmpty ? "" : "\nLEZIONI IMPARATE SU QUESTO CANALE (rispettale sempre):\n" + lessons.suffix(10).map { "- \($0)" }.joined(separator: "\n")
@@ -88,8 +90,8 @@ struct AgentTeam {
     }
 
     // 1. STRATEGA: argomenti nuovi e specifici, mai ripetuti
-    func strategist(channel: Channel, history: [String], count: Int, performance: [(String, Int)] = []) async -> [String] {
-        await log("Stratega", "cerco \(count) idee per \(channel.title)")
+    func strategist(channel: Channel, history: [String], count: Int, performance: [(String, Int)] = [], long: Bool = false) async -> [String] {
+        await log("Stratega", "cerco \(count) idee \(long ? "per un video lungo" : "per uno Short") per \(channel.title)")
         struct Ideas: Decodable { let topics: [String] }
         let system = "Sei lo stratega editoriale di un canale YouTube di video brevi. Trovi argomenti che fanno fermare lo scorrimento. " + Self.jsonOnly + "\n" + RuleBook.writerRules
         let prompt = """
@@ -107,7 +109,23 @@ struct AgentTeam {
         Esempio di risposta per un canale di astronomia:
         {"topics": ["Perche' su Venere un giorno dura piu' di un anno", "La stella che si e' spenta prima che la vedessimo"]}
         """
-        if let r = await ask(Ideas.self, agent: "Stratega", system: system, prompt: prompt), !r.topics.isEmpty {
+        let longPrompt = """
+        Canale: \(channel.title)
+        Nicchia: \(channel.niche)
+        Tono: \(channel.tone)
+        Lingua delle risposte: \(channel.language)
+        Argomenti gia' fatti (NON ripeterli e non fare varianti troppo simili): \(history.suffix(60).joined(separator: "; "))
+        \(Self.performanceNote(performance))
+
+        Proponi \(count) argomenti nuovi per un VIDEO LUNGO (4-6 minuti) che spiega bene, a capitoli, a chi parte da zero. Ogni argomento deve essere:
+        - una domanda o un tema che la gente si chiede davvero ("come funziona…", "perche'…", "cosa succede se…")
+        - abbastanza ricco per 4-6 capitoli, ma su un solo tema
+        - vero e verificabile, senza notizie del momento che potresti non conoscere
+        Esempio di risposta per un canale sull'intelligenza artificiale:
+        {"topics": ["Come fa ChatGPT a scrivere: spiegato da zero", "Perche' l'AI a volte inventa le cose"]}
+        """
+        if let r = await ask(Ideas.self, agent: long ? "Stratega lungo" : "Stratega", system: long ? system.replacingOccurrences(of: "di video brevi", with: "") : system,
+                             prompt: long ? longPrompt : prompt), !r.topics.isEmpty {
             let fresh = r.topics.filter { t in !history.contains { $0.caseInsensitiveCompare(t) == .orderedSame } }
             if !fresh.isEmpty { return Array(fresh.prefix(count)) }
         }
@@ -153,7 +171,7 @@ struct AgentTeam {
         if let best = memory.bestScript {
             prompt += "\n\nIl video piu' visto di questo canale (\(memory.bestViews) visualizzazioni) aveva questo copione: imitane ritmo e stile, NON l'argomento:\n\(best)"
         }
-        prompt += memory.lessonsBlock
+        prompt += memory.research + memory.lessonsBlock
         if let feedback { prompt += "\n\nConsigli del Critico da applicare: \(feedback)" }
         if let s = await ask(Script.self, agent: "Sceneggiatore", system: system, prompt: prompt), s.lines.count >= 3 {
             return s
@@ -183,7 +201,7 @@ struct AgentTeam {
         \(script.lines.enumerated().map { "\($0.offset + 1). \($0.element)" }.joined(separator: "\n"))
 
         Criteri: 1) il gancio ferma lo scorrimento nei primi 2 secondi? 2) ogni frase aggiunge un fatto concreto?
-        3) i fatti sono corretti? 4) frasi brevi e facili da dire? 5) chiusura chiara?\(memory.lessonsBlock)
+        3) i fatti sono corretti? 4) frasi brevi e facili da dire? 5) chiusura chiara?\(memory.research)\(memory.lessonsBlock)
         Dai un voto da 1 a 10 e, se e' sotto 8, scrivi in una frase cosa cambiare.
         Esempio: {"score": 6, "feedback": "Il gancio e' debole: apri con il numero dei 243 giorni."}
         """
@@ -196,7 +214,14 @@ struct AgentTeam {
     struct DirectedShot: Decodable { let style: String; let hero: String?; let title: String?; let subtitle: String? }
     struct Direction: Decodable { let shots: [DirectedShot] }
     func director(script: Script, channel: Channel) async -> [Shot] {
-        await log("Regista", "scelgo scene, camera e testi a schermo")
+        await direct(lines: script.lines, openTitle: script.youtubeTitle, openSubtitle: channel.title, channel: channel,
+                     agent: "Regista", best: memory.bestDirection)
+    }
+
+    /// Regia di un gruppo di frasi: tutto lo Short, oppure un capitolo di un video lungo (agent "Regia N").
+    func direct(lines: [String], openTitle: String, openSubtitle: String, channel: Channel, agent: String, best: String?) async -> [Shot] {
+        await log("Regista", agent == "Regista" ? "scelgo scene, camera e testi a schermo" : "\(agent.replacingOccurrences(of: "Regia", with: "capitolo")): scene e testi a schermo")
+        let script = (lines: lines, count: lines.count)
         let system = "Sei il regista di animazioni 3D cinematografiche per video brevi. " + Self.jsonOnly + "\n" + RuleBook.directorRules
         let numbered = script.lines.enumerated().map { "\($0.offset + 1). \($0.element)" }.joined(separator: "\n")
         let prompt = """
@@ -209,13 +234,13 @@ struct AgentTeam {
         - hero (solo per reveal e turntable): knot, sphere, crystal, cube, torus, capsule
         - title: la parola chiave della scena, max 6 parole, oppure "" (non tutte le scene hanno un titolo)
         - subtitle: facoltativo, max 5 parole
-        Devono esserci esattamente \(script.lines.count) scene.\(memory.bestDirection.map { "\nRegia del video piu' visto del canale (prendila come riferimento di stile): \($0)" } ?? "")
+        Devono esserci esattamente \(script.lines.count) scene.\(best.map { "\nRegia del video piu' visto del canale (prendila come riferimento di stile): \($0)" } ?? "")
 
         Esempio per 3 righe:
         {"shots": [{"style": "reveal", "hero": "sphere", "title": "Un giorno su Venere", "subtitle": "dura piu' di un anno"}, {"style": "flythrough", "title": "", "subtitle": ""}, {"style": "orbs", "title": "Iscriviti", "subtitle": ""}]}
         """
         var directed: [DirectedShot] = []
-        if let d = await ask(Direction.self, agent: "Regista", system: system, prompt: prompt) {
+        if let d = await ask(Direction.self, agent: agent, system: system, prompt: prompt) {
             directed = d.shots
         } else {
             await log("Regista", "uso la regia predefinita")
@@ -229,9 +254,91 @@ struct AgentTeam {
                 style: d.flatMap { ShotStyle(rawValue: $0.style) } ?? (isLast ? .orbs : cycle[i % cycle.count]),
                 hero: d?.hero.flatMap(HeroShape.init(rawValue:)) ?? heroes[i % heroes.count],
                 narration: line,
-                title: d?.title ?? (i == 0 ? script.youtubeTitle : (isLast ? "Iscriviti" : "")),
-                subtitle: d?.subtitle ?? (i == 0 ? channel.title : ""))
+                title: d?.title ?? (i == 0 ? openTitle : (isLast && agent == "Regista" ? "Iscriviti" : "")),
+                subtitle: d?.subtitle ?? (i == 0 ? openSubtitle : ""))
         }
+    }
+
+    // 2L. VIDEO LUNGHI: Scaletta (capitoli) -> un capitolo alla volta (frasi brevi, come negli Shorts).
+    // Un pezzo alla volta perche' un modello piccolo sul telefono scrive bene 6-8 frasi, non 40 di fila.
+    struct Outline: Decodable {
+        let youtubeTitle: String
+        let description: String
+        let tags: [String]
+        let chapters: [String]
+    }
+    func outliner(topic: String, channel: Channel) async -> Outline {
+        await log("Sceneggiatore", "preparo la scaletta del video lungo: \(topic)")
+        let system = "Sei l'autore di video YouTube divulgativi che spiegano le cose bene, passo per passo, a chi parte da zero. " + Self.jsonOnly + "\n" + RuleBook.writerRules
+        let prompt = """
+        Argomento: \(topic)
+        Canale: \(channel.title) · nicchia: \(channel.niche) · tono: \(channel.tone) · lingua: \(channel.language)
+
+        Prepara la scaletta di un video lungo (4-6 minuti) che spiega bene l'argomento.
+        - chapters: da 4 a 6 capitoli in ordine logico: perche' ti riguarda, come funziona, un esempio concreto, limiti o errori comuni, cosa significa per te. Titoli di massimo 5 parole.
+        - youtubeTitle: max 70 caratteri, chiaro e incuriosente, vero (niente clickbait falso)
+        - description: 3-4 frasi su cosa si impara nel video + 3 hashtag pertinenti
+        - tags: 8-12 parole chiave
+        Non inventare notizie, date o numeri che non conosci con certezza.
+
+        Esempio di risposta:
+        {"youtubeTitle": "Come fa ChatGPT a scrivere? Spiegato da zero", "description": "Cosa succede davvero quando scrivi a ChatGPT: parole, probabilita' e allenamento, senza formule. #intelligenzaartificiale #chatgpt #tecnologia", "tags": ["chatgpt", "intelligenza artificiale", "come funziona", "modelli linguistici", "AI spiegata", "reti neurali", "tecnologia", "divulgazione"], "chapters": ["Una parola alla volta", "Il gioco delle probabilita'", "Come si allena", "Perche' a volte sbaglia", "Usarlo nel modo giusto"]}
+        """ + memory.research + memory.lessonsBlock
+        if let o = await ask(Outline.self, agent: "Scaletta", system: system, prompt: prompt) {
+            let ch = o.chapters.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }
+            if ch.count >= 3 {
+                return Outline(youtubeTitle: o.youtubeTitle, description: o.description, tags: o.tags, chapters: Array(ch.prefix(6)))
+            }
+        }
+        await log("Sceneggiatore", "uso la scaletta predefinita")
+        return Outline(youtubeTitle: topic, description: "\(topic): spiegato da zero, passo per passo.", tags: [channel.niche, "spiegato", "3d"],
+                       chapters: ["Perche' ti riguarda", "Come funziona", "Un esempio concreto", "Errori comuni", "Cosa significa per te"])
+    }
+
+    struct ChapterLines: Decodable { let lines: [String] }
+    func chapterWriter(topic: String, outline: Outline, index: Int, previous: String?, channel: Channel) async -> [String] {
+        let n = outline.chapters.count
+        let chapter = outline.chapters[index]
+        await log("Sceneggiatore", "capitolo \(index + 1)/\(n): \(chapter)")
+        let system = "Sei l'autore di video YouTube divulgativi. Scrivi testi da leggere ad alta voce: frasi corte, un concetto alla volta, esempi di tutti i giorni. " + Self.jsonOnly + "\n" + RuleBook.writerRules
+        let first = index == 0
+            ? "prima frase: un gancio forte su tutto il video (una domanda o un fatto sorprendente), max 14 parole"
+            : "prima frase: collega in modo naturale al capitolo prima e presenta questo"
+        let last = index == n - 1
+            ? "ultima frase: riassumi il video in una frase e invita a iscriversi al canale"
+            : "ultima frase: crea curiosita' per il capitolo dopo (\(outline.chapters[index + 1]))"
+        let prompt = """
+        Video: \(outline.youtubeTitle)
+        Argomento: \(topic)
+        Canale: \(channel.title) · nicchia: \(channel.niche) · tono: \(channel.tone) · lingua: \(channel.language)
+        Capitoli: \(outline.chapters.enumerated().map { "\($0.offset + 1). \($0.element)" }.joined(separator: " | "))
+        \(previous.map { "Il capitolo prima finiva con: \"\($0)\"\n" } ?? "")
+        Scrivi SOLO il capitolo \(index + 1): \(chapter)
+        Struttura (6-8 frasi, una per scena, circa 45-60 secondi):
+        - \(first)
+        - poi un concetto per frase, con un esempio concreto; ogni termine tecnico spiegato con parole semplici
+        - \(last)
+        Massimo 22 parole per frase. Non inventare notizie, date o numeri che non conosci con certezza.
+
+        Esempio di risposta:
+        {"lines": ["Quando scrivi a ChatGPT, lui non cerca la risposta in un archivio.", "Indovina la parola successiva, una alla volta, come il completamento del telefono.", "Solo che ha letto una quantita' enorme di testi.", "Cosi' ha imparato quali parole stanno bene insieme.", "Ogni parola nuova dipende da tutte quelle prima.", "Ma come fa a scegliere proprio quella giusta?"]}
+        """ + memory.research + memory.lessonsBlock
+        if let r = await ask(ChapterLines.self, agent: "Capitolo \(index + 1)", system: system, prompt: prompt) {
+            let lines = r.lines.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }
+            if lines.count >= 3 { return Array(lines.prefix(10)) }
+        }
+        await log("Sceneggiatore", "capitolo \(index + 1): uso il testo predefinito")
+        return ["\(chapter).", "Ecco il punto che quasi nessuno spiega.", "Guardiamolo con un esempio concreto.",
+                index == n - 1 ? "Se ti e' stato utile, iscriviti al canale." : "E adesso il passo successivo."]
+    }
+
+    // 0b. RICERCATORE: fatti veri dal web sull'argomento (Wikipedia), prima di scrivere
+    func researcher(topic: String, channel: Channel) async -> String {
+        guard WebResearch.enabled else { return "" }
+        let facts = await WebResearch.facts(topic: topic, language: channel.language)
+        await log("Ricercatore", facts.isEmpty ? "nessuna fonte trovata (o niente rete): scrivo con quello che so"
+                  : "letto su Wikipedia: " + facts.map(\.title).joined(separator: ", "))
+        return WebResearch.block(facts)
     }
 
     // 4. QA: controlli deterministici del RuleBook (sempre)

@@ -34,7 +34,41 @@ struct Channel: Identifiable, Codable, Hashable {
         if lessons.count > 15 { lessons.removeFirst(lessons.count - 15) }
     }
     var autopilot: Bool = false
+    /// Che video fa il canale: solo Shorts, solo video lunghi spiegati a capitoli, o entrambi (nil = solo Shorts).
+    var mix: ContentMix? = nil
+    var contentMix: ContentMix { mix ?? .shorts }
     var isConnected: Bool { !youtubeChannelId.isEmpty }
+
+    /// Canale pronto sull'intelligenza artificiale: Shorts 3D + video lunghi che spiegano, in italiano.
+    /// Gli argomenti li sceglie lo Stratega da solo.
+    static func aiPreset() -> Channel {
+        var c = Channel(title: "AI Spiegata")
+        c.niche = "intelligenza artificiale spiegata semplice: come funzionano davvero ChatGPT, i modelli linguistici, le reti neurali, le immagini e le voci generate, l'AI sul telefono, rischi, limiti e trucchi per usarla bene"
+        c.tone = "chiaro, appassionato e concreto, esempi di tutti i giorni, niente hype e niente gergo senza spiegarlo"
+        c.language = "it-IT"
+        c.palette = .neon
+        c.format = .vertical
+        c.mix = .both
+        c.music = true
+        c.videosPerDay = 1
+        return c
+    }
+}
+
+enum ContentMix: String, Codable, CaseIterable, Identifiable {
+    case shorts, long, both
+    var id: String { rawValue }
+    var label: String {
+        switch self {
+        case .shorts: "Solo Shorts (30-45 s, verticali)"
+        case .long: "Solo video lunghi (4-6 min, a capitoli)"
+        case .both: "Shorts + video lunghi (1 lungo ogni 3)"
+        }
+    }
+}
+
+enum VideoKind: String, Codable {
+    case short, long
 }
 
 enum VideoFormat: String, Codable, CaseIterable, Identifiable {
@@ -95,6 +129,8 @@ struct Shot: Identifiable, Codable, Hashable {
     var duration: Double = 4
     /// Secondi di voce effettiva nella scena (per i sottotitoli parola per parola); 0 = stima.
     var speech: Double = 0
+    /// Nei video lunghi: indice del capitolo (0, 1, 2…). nil negli Shorts.
+    var chapter: Int? = nil
 }
 
 enum ProjectStatus: String, Codable {
@@ -128,6 +164,17 @@ struct VideoProject: Identifiable, Codable, Hashable {
     var likes: Int? = nil
     /// Istruzioni e domande fatte a ogni agente per questo video: diventano dati di addestramento LoRA.
     var prompts: [String: PromptRecord] = [:]
+    /// nil = Short (i video creati prima dei video lunghi).
+    var kind: VideoKind? = nil
+    /// Titoli dei capitoli (solo video lunghi): diventano i capitoli di YouTube nella descrizione.
+    var chapters: [String]? = nil
+    var isLong: Bool { kind == .long }
+
+    /// Separa la descrizione scritta dagli agenti dall'elenco dei capitoli con i minuti (aggiunto dopo la voce).
+    static let chaptersMarker = "\n\nCapitoli:\n"
+    var descriptionWithoutChapters: String {
+        description.components(separatedBy: Self.chaptersMarker).first ?? description
+    }
 
     var totalDuration: Double { shots.reduce(0) { $0 + $1.duration } }
 }

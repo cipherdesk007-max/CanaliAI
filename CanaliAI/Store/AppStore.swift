@@ -237,7 +237,18 @@ final class AppStore: ObservableObject {
     // MARK: pipeline
 
     /// Gli agenti scrivono e dirigono un video nuovo (senza renderizzarlo).
-    func createProject(channel: Channel, topic: String?, slot: Int = 0) async -> VideoProject {
+    /// Short o video lungo? Con "Shorts + lunghi" ne fa uno lungo ogni tre (dopo due Shorts).
+    func nextKind(for channel: Channel) -> VideoKind {
+        switch channel.contentMix {
+        case .shorts: return .short
+        case .long: return .long
+        case .both:
+            let recent = projects.filter { $0.channelId == channel.id }.sorted { $0.createdAt > $1.createdAt }.prefix(2)
+            return recent.count == 2 && recent.allSatisfy { !$0.isLong } ? .long : .short
+        }
+    }
+
+    func createProject(channel: Channel, topic: String?, slot: Int = 0, kind: VideoKind? = nil, extraResearch: String = "") async -> VideoProject {
         let ownsBusy = busy == nil
         if ownsBusy { busy = "Gli agenti scrivono il video" }
         defer { if ownsBusy { busy = nil } }
@@ -245,29 +256,62 @@ final class AppStore: ObservableObject {
         var team = self.team
         team.record = { agent, rec in await collector.add(agent, rec) }
         var channel = self.channel(channel.id) ?? channel // sempre la versione piu' recente (lezioni comprese)
+        let kind = kind ?? nextKind(for: channel)
+        let long = kind == .long
         let mine = projects.filter { $0.channelId == channel.id }
-        team.memory = memory(for: channel, projects: mine)
+        // il video da imitare e' dello stesso tipo (uno Short insegna agli Short, un lungo ai lunghi)
+        team.memory = memory(for: channel, projects: mine.filter { $0.isLong == long })
         let history = mine.map(\.topic)
         let performance = mine.compactMap { p in p.views.map { (p.youtubeTitle, $0) } }
         let chosen: String
         if let topic, !topic.isEmpty { chosen = topic }
-        else { chosen = await team.strategist(channel: channel, history: history, count: 1, performance: performance).first ?? channel.niche }
-        var script = await team.screenwriter(topic: chosen, channel: channel)
-        if let review = await team.critic(script: script, topic: chosen, channel: channel), review.score < 8 {
-            // memoria: il consiglio del Critico diventa una regola del canale per i prossimi video
-            channel.learn(review.feedback)
-            if review.score < 7 {
-                script = await team.screenwriter(topic: chosen, channel: channel, feedback: review.feedback)
-            }
-        }
+        else { chosen = await team.strategist(channel: channel, history: history, count: 1, performance: performance, long: long).first ?? channel.niche }
+        if ownsBusy { busy = "Il Ricercatore legge le fonti" }
+        team.memory.research = await team.researcher(topic: chosen, channel: channel) + extraResearch
+        if ownsBusy { busy = "Gli agenti scrivono il video" }
+
         var p = VideoProject(channelId: channel.id, topic: chosen)
-        p.youtubeTitle = script.youtubeTitle
-        p.description = script.description
-        p.tags = script.tags
+        p.kind = kind
         p.palette = channel.palette
-        p.format = channel.format
         p.seed = Int.random(in: 1...9999)
-        p.shots = await team.director(script: script, channel: channel)
+        if long {
+            // video lungo: scaletta -> un capitolo alla volta -> regia per capitolo (16:9, capitoli YouTube)
+            let outline = await team.outliner(topic: chosen, channel: channel)
+            p.youtubeTitle = outline.youtubeTitle
+            p.description = outline.description
+            p.tags = outline.tags
+            p.chapters = outline.chapters
+            p.format = .horizontal
+            var previous: String?
+            for (i, title) in outline.chapters.enumerated() {
+                if Task.isCancelled { break }
+                if ownsBusy { busy = "Capitolo \(i + 1) di \(outline.chapters.count): \(title)" }
+                let lines = await team.chapterWriter(topic: chosen, outline: outline, index: i, previous: previous, channel: channel)
+                var shots = await team.direct(lines: lines, openTitle: title, openSubtitle: i == 0 ? channel.title : "Capitolo \(i + 1)",
+                                              channel: channel, agent: "Regia \(i + 1)", best: nil)
+                if !shots.isEmpty {
+                    shots[0].style = .reveal   // ogni capitolo si apre con il suo titolo
+                    shots[0].title = title.split(separator: " ").prefix(RuleBook.maxTitleWords).joined(separator: " ")
+                }
+                for k in shots.indices { shots[k].chapter = i }
+                p.shots += shots
+                previous = lines.last
+            }
+        } else {
+            var script = await team.screenwriter(topic: chosen, channel: channel)
+            if let review = await team.critic(script: script, topic: chosen, channel: channel), review.score < 8 {
+                // memoria: il consiglio del Critico diventa una regola del canale per i prossimi video
+                channel.learn(review.feedback)
+                if review.score < 7 {
+                    script = await team.screenwriter(topic: chosen, channel: channel, feedback: review.feedback)
+                }
+            }
+            p.youtubeTitle = script.youtubeTitle
+            p.description = script.description
+            p.tags = script.tags
+            p.format = channel.contentMix == .both ? .vertical : channel.format
+            p.shots = await team.director(script: script, channel: channel)
+        }
         var probe = p
         let issues = RuleBook.enforce(&probe, channel: channel)
         await team.qa(&p, channel: channel)
@@ -280,6 +324,11 @@ final class AppStore: ObservableObject {
         // "quello che serve quando serve": finita la scrittura, il modello esce dalla memoria
         await MLXEngine.shared.unload()
         return p
+    }
+
+    /// La descrizione come la scrive l'agente (senza la nota fissa e senza i minuti dei capitoli, aggiunti dall'app).
+    static func agentDescription(_ p: VideoProject) -> String {
+        p.descriptionWithoutChapters.replacingOccurrences(of: "\n\nVideo creato con animazioni 3D generate e voce sintetica.", with: "")
     }
 
     /// Costruisce la memoria per gli agenti: lezioni del canale + il video piu' visto come esempio da imitare.
@@ -334,6 +383,7 @@ final class AppStore: ObservableObject {
                 p.shots[i].speech = narration.speechDurations[i]
             }
             RuleBook.enforce(&p, channel: channel)
+            if p.isLong { p.description = RuleBook.withChapters(p) }
             log("Rendering", String(format: "%.1f s a 30 fps, %@", p.totalDuration, p.format.label))
             let silent = base.appendingPathExtension("video.mp4")
             let thumb = base.appendingPathExtension("jpg")
@@ -473,14 +523,36 @@ final class AppStore: ObservableObject {
                     lines.append(try msg(rec, S(youtubeTitle: p.youtubeTitle, description: p.description, tags: p.tags,
                                                 lines: p.shots.map(\.narration))))
                 }
+                struct D: Encodable { let style: String; let hero: String; let title: String; let subtitle: String }
+                struct Dir: Encodable { let shots: [D] }
+                func direction(_ shots: [Shot]) -> Dir {
+                    Dir(shots: shots.map { D(style: $0.style.rawValue, hero: $0.hero.rawValue, title: $0.title, subtitle: $0.subtitle) })
+                }
                 if let rec = p.prompts["Regista"] {
-                    struct D: Encodable { let style: String; let hero: String; let title: String; let subtitle: String }
-                    struct Dir: Encodable { let shots: [D] }
-                    lines.append(try msg(rec, Dir(shots: p.shots.map {
-                        D(style: $0.style.rawValue, hero: $0.hero.rawValue, title: $0.title, subtitle: $0.subtitle)
-                    })))
+                    lines.append(try msg(rec, direction(p.shots)))
+                }
+                // video lunghi: scaletta + ogni capitolo (testo e regia) diventano esempi separati
+                if p.isLong, let titles = p.chapters {
+                    if let rec = p.prompts["Scaletta"] {
+                        struct O: Encodable { let youtubeTitle: String; let description: String; let tags: [String]; let chapters: [String] }
+                        lines.append(try msg(rec, O(youtubeTitle: p.youtubeTitle, description: Self.agentDescription(p),
+                                                    tags: p.tags, chapters: titles)))
+                    }
+                    for i in titles.indices {
+                        let shots = p.shots.filter { $0.chapter == i }
+                        guard !shots.isEmpty else { continue }
+                        struct L: Encodable { let lines: [String] }
+                        if let rec = p.prompts["Capitolo \(i + 1)"] { lines.append(try msg(rec, L(lines: shots.map(\.narration)))) }
+                        if let rec = p.prompts["Regia \(i + 1)"] { lines.append(try msg(rec, direction(shots))) }
+                    }
                 }
             }
+        }
+        // chat: risposte con 👍 (o con un'azione riuscita e mai bocciata)
+        for (rec, answer) in ChatStore.shared.trainingExamples() {
+            let obj: [String: Any] = ["messages": [["role": "system", "content": rec.system], ["role": "user", "content": rec.prompt],
+                                                   ["role": "assistant", "content": answer]]]
+            lines.append(String(data: try JSONSerialization.data(withJSONObject: obj, options: [.withoutEscapingSlashes]), encoding: .utf8)!)
         }
         let url = docs.appendingPathComponent("canaliai-training.jsonl")
         try (lines.joined(separator: "\n") + "\n").write(to: url, atomically: true, encoding: .utf8)

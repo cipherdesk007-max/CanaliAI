@@ -24,8 +24,13 @@ struct ChannelsView: View {
                             newTitle = ""
                         }.disabled(newTitle.isEmpty)
                     }
+                    Button {
+                        store.update(Channel.aiPreset())
+                    } label: {
+                        Label("Canale pronto: AI Spiegata (Shorts + video lunghi, in italiano)", systemImage: "brain.head.profile")
+                    }
                 } footer: {
-                    Text("Ogni accesso collega un canale: Google ti chiede quale account e quale canale usare. Ripeti per collegarne altri.")
+                    Text("Ogni accesso collega un canale: Google ti chiede quale account e quale canale usare. Ripeti per collegarne altri. Il canale pronto sceglie da solo gli argomenti sull'intelligenza artificiale: poi collegalo a YouTube dalle sue impostazioni.")
                 }
 
                 Section {
@@ -106,13 +111,20 @@ struct ChannelSettingsView: View {
                 Text("Voci migliori: Impostazioni iPhone > Accessibilita' > Contenuto letto > Voci, scarica quelle \"Premium\".")
                     .font(.caption).foregroundStyle(.secondary)
             }
-            Section("Stile video") {
-                Picker("Formato", selection: $c.format) { ForEach(VideoFormat.allCases) { Text($0.label).tag($0) } }
+            Section {
+                Picker("Che video fa", selection: Binding(get: { c.contentMix }, set: { c.mix = $0 })) {
+                    ForEach(ContentMix.allCases) { Text($0.label).tag($0) }
+                }
+                if c.contentMix == .shorts {
+                    Picker("Formato", selection: $c.format) { ForEach(VideoFormat.allCases) { Text($0.label).tag($0) } }
+                }
                 Picker("Palette", selection: $c.palette) {
                     ForEach(Palette.all, id: \.0) { Text($0.0).tag($0.1) }
                 }
                 Toggle("Musica di sottofondo generata", isOn: $c.music)
                 Picker("Visibilita'", selection: $c.privacy) { ForEach(Privacy.allCases) { Text($0.label).tag($0) } }
+            } header: { Text("Stile video") } footer: {
+                Text("Video lunghi: 4-6 minuti in 16:9, spiegati a capitoli (con i capitoli di YouTube nella descrizione). Gli Shorts sono sempre 9:16 quando il canale fa entrambi.")
             }
             Section {
                 if c.lessons.isEmpty { Text("Ancora nessuna lezione: si riempie da sola con i video.").foregroundStyle(.secondary) }
@@ -140,11 +152,13 @@ struct ChannelSettingsView: View {
                 TextField("Argomento (vuoto = lo sceglie lo Stratega)", text: $topic)
                 Button {
                     saveSettings()
-                    Task {
-                        let p = await store.createProject(channel: c, topic: topic)
-                        openProject = p
-                    }
-                } label: { Label("Crea con gli agenti", systemImage: "wand.and.stars") }
+                    Task { openProject = await store.createProject(channel: c, topic: topic, kind: .short) }
+                } label: { Label("Crea uno Short", systemImage: "wand.and.stars") }
+                .disabled(store.working)
+                Button {
+                    saveSettings()
+                    Task { openProject = await store.createProject(channel: c, topic: topic, kind: .long) }
+                } label: { Label("Crea un video lungo (4-6 min, a capitoli)", systemImage: "film.stack") }
                 .disabled(store.working)
             }
         }
@@ -172,6 +186,7 @@ extension ChannelSettingsView {
         latest.title = c.title; latest.niche = c.niche; latest.tone = c.tone; latest.language = c.language
         latest.voiceIdentifier = c.voiceIdentifier; latest.format = c.format; latest.palette = c.palette
         latest.music = c.music; latest.privacy = c.privacy; latest.autopilot = c.autopilot; latest.videosPerDay = c.videosPerDay
+        latest.mix = c.mix
         let removed = Set(initialLessons).subtracting(c.lessons)
         latest.lessons.removeAll { removed.contains($0) }
         store.update(latest)

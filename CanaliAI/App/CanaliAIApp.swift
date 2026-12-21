@@ -17,6 +17,7 @@ struct RootView: View {
     @EnvironmentObject var store: AppStore
     var body: some View {
         TabView {
+            ChatView().tabItem { Label("Chat", systemImage: "bubble.left.and.text.bubble.right") }
             ChannelsView().tabItem { Label("Canali", systemImage: "play.rectangle.on.rectangle") }
             ProjectsView().tabItem { Label("Editor", systemImage: "film.stack") }
             AgentsView().tabItem { Label("Agenti", systemImage: "cpu") }

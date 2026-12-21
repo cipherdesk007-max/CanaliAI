@@ -83,11 +83,11 @@ actor MLXEngine: LLMEngine {
 
     /// Modelli consigliati per iPhone 15 Pro Max (8 GB). Gli 8B servono l'entitlement "increased memory limit"
     /// (account sviluppatore a pagamento, vedi setup.sh). Puoi anche indicare il tuo modello addestrato su Hugging Face.
-    /// Una sola scelta: Qwen3 1.7B. E' il migliore che un Mac Intel riesce ad addestrare (~30 min)
-    /// e gira comodo sull'iPhone 15 Pro Max anche con LiveContainer (~1 GB).
-    /// Prima del training si usa la versione base; dopo, il modello addestrato sul PC (local:canaliai-qwen3-1.7b).
+    /// Una sola scelta: Qwen3.5 2B (la generazione nuova di Qwen, supportata ufficialmente da mlx-swift-lm).
+    /// ~1.6 GB a 4 bit: gira comodo sull'iPhone 15 Pro Max anche con LiveContainer.
+    /// Prima del training si usa la versione base; dopo, il modello addestrato sul PC (local:canaliai-…).
     static let presets: [(id: String, label: String)] = [
-        ("mlx-community/Qwen3-1.7B-4bit", "Qwen3 1.7B base (finche' non hai addestrato il tuo)"),
+        ("mlx-community/Qwen3.5-2B-4bit", "Qwen3.5 2B base (finche' non hai addestrato il tuo)"),
     ]
     static var modelId: String {
         get {
@@ -123,6 +123,7 @@ actor MLXEngine: LLMEngine {
         if l.contains("e4b") { return 3.8 }
         if l.contains("4b") { return 3.0 }
         if l.contains("1.7b") { return 1.6 }
+        if l.contains("2b") { return 2.0 }
         if l.contains("0.6b") { return 0.9 }
         return 3.0
     }
@@ -134,9 +135,16 @@ actor MLXEngine: LLMEngine {
         let free = Double(os_proc_available_memory()) / 1_073_741_824
         let need = estimatedGB(id)
         if free > 0 && need > free * 0.9 {
-            throw LLMError.unavailable(String(format: "il modello richiede ~%.1f GB ma iOS concede all'app solo %.1f GB liberi. Scegli Qwen3 1.7B (o il tuo modello addestrato) in Impostazioni > MLX.", need, free))
+            throw LLMError.unavailable(String(format: "il modello richiede ~%.1f GB ma iOS concede all'app solo %.1f GB liberi. Chiudi le altre app o usa il modello consigliato in Impostazioni > MLX.", need, free))
         }
         #endif
+    }
+
+    static func isQwen35Local(_ id: String) -> Bool {
+        guard id.hasPrefix("local:"),
+              let d = try? Data(contentsOf: modelsDir.appendingPathComponent(String(id.dropFirst(6))).appendingPathComponent("config.json")),
+              let j = (try? JSONSerialization.jsonObject(with: d)) as? [String: Any] else { return false }
+        return (j["model_type"] as? String ?? "").hasPrefix("qwen3_5")
     }
 
     static func isQwen3(_ id: String) -> Bool {
@@ -144,7 +152,7 @@ actor MLXEngine: LLMEngine {
         guard id.hasPrefix("local:"),
               let d = try? Data(contentsOf: modelsDir.appendingPathComponent(String(id.dropFirst(6))).appendingPathComponent("config.json")),
               let j = (try? JSONSerialization.jsonObject(with: d)) as? [String: Any] else { return false }
-        return (j["model_type"] as? String) == "qwen3"
+        return ["qwen3", "qwen3_5", "qwen3_5_text"].contains(j["model_type"] as? String ?? "")
     }
 
     #if canImport(MLXLLM)
@@ -196,8 +204,10 @@ actor MLXEngine: LLMEngine {
         var params = GenerateParameters(maxTokens: 1500, temperature: 0.7)
         params.kvBits = 8
         let session = ChatSession(container, instructions: system, generateParameters: params)
-        // "/no_think" disattiva il ragionamento lungo di Qwen3: piu' veloce e JSON piu' pulito.
-        let suffix = Self.isQwen3(id) ? "\n/no_think" : ""
+        // niente ragionamento lungo: piu' veloce e JSON piu' pulito. Qwen3.5 lo spegne dal modello di chat
+        // (enable_thinking = false), Qwen3 anche con "/no_think" in fondo alla domanda.
+        if Self.isQwen3(id) { session.additionalContext = ["enable_thinking": false] }
+        let suffix = Self.isQwen3(id) && !id.localizedCaseInsensitiveContains("3.5") && !Self.isQwen35Local(id) ? "\n/no_think" : ""
         return try await session.respond(to: prompt + suffix)
         #else
         throw LLMError.unavailable("pacchetto mlx-swift-lm non incluso nella build")

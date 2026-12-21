@@ -102,7 +102,7 @@ final class SceneRenderer: NSObject {
         try await Self.waitReady(wv)
         let fallback = max(1, spec.shots.reduce(0) { $0 + $1.duration })
         var duration = (try? await wv.evaluateJavaScript("window.__duration")) as? Double ?? fallback
-        if !duration.isFinite || duration <= 0 || duration > 600 { duration = fallback }
+        if !duration.isFinite || duration <= 0 || duration > 900 { duration = fallback }
 
         try? FileManager.default.removeItem(at: videoURL)
         let writer = try AVAssetWriter(outputURL: videoURL, fileType: .mp4)

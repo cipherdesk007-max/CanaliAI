@@ -51,10 +51,45 @@ def training_lines(db):
                        "tags": p.get("tags", []), "youtubeTitle": p.get("youtubeTitle", "")}
                 lines.append(msg(prompts["Sceneggiatore"], ans))
             if "Regista" in prompts:
-                ans = {"shots": [{"hero": s.get("hero"), "style": s.get("style"), "subtitle": s.get("subtitle", ""),
-                                  "title": s.get("title", "")} for s in shots]}
-                lines.append(msg(prompts["Regista"], ans))
+                lines.append(msg(prompts["Regista"], direction(shots)))
+            titles = p.get("chapters") or []
+            if p.get("kind") == "long" and titles:
+                if "Scaletta" in prompts:
+                    desc = p.get("description", "").split("\n\nCapitoli:\n")[0]
+                    desc = desc.replace("\n\nVideo creato con animazioni 3D generate e voce sintetica.", "")
+                    lines.append(msg(prompts["Scaletta"], {"chapters": titles, "description": desc,
+                                                           "tags": p.get("tags", []), "youtubeTitle": p.get("youtubeTitle", "")}))
+                for i in range(len(titles)):
+                    part = [s for s in shots if s.get("chapter") == i]
+                    if not part:
+                        continue
+                    if f"Capitolo {i + 1}" in prompts:
+                        lines.append(msg(prompts[f"Capitolo {i + 1}"], {"lines": [s.get("narration", "") for s in part]}))
+                    if f"Regia {i + 1}" in prompts:
+                        lines.append(msg(prompts[f"Regia {i + 1}"], direction(part)))
     return lines
+
+
+def chat_lines(messages):
+    out = []
+    for m in messages:
+        rec, ans = m.get("record"), m.get("answer")
+        if not rec or not ans or m.get("rating") == -1:
+            continue
+        try:
+            has_action = json.loads(ans).get("action") is not None
+        except ValueError:
+            continue
+        if m.get("rating") == 1 or has_action:
+            out.append(json.dumps({"messages": [{"role": "system", "content": rec.get("system", "")},
+                                                {"role": "user", "content": rec.get("prompt", "")},
+                                                {"role": "assistant", "content": ans}]}, ensure_ascii=False))
+    return out
+
+
+def direction(shots):
+    return {"shots": [{"hero": s.get("hero"), "style": s.get("style"), "subtitle": s.get("subtitle", ""),
+                       "title": s.get("title", "")} for s in shots]}
 
 
 def msg(rec, answer):
@@ -288,6 +323,10 @@ async def sync_once(a, p, quiet=False):
     except Exception:  # noqa: BLE001
         db = {}
     lines = training_lines(db)
+    try:  # la chat: risposte con 👍, o con un'azione e mai bocciate (come ChatStore.trainingExamples)
+        lines += chat_lines(json.loads(await p.read("canaliai-chat.json")))
+    except Exception:  # noqa: BLE001
+        pass
     DATA.mkdir(parents=True, exist_ok=True)
     f = DATA / "canaliai-training.jsonl"
     old = f.read_text(encoding="utf-8") if f.exists() else ""

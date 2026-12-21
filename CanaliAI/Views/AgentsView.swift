@@ -76,6 +76,7 @@ struct AgentsView: View {
 struct SettingsView: View {
     @EnvironmentObject var store: AppStore
     @AppStorage("googleClientId") private var clientId = ""
+    @AppStorage("webResearch") private var webResearch = true
     @AppStorage("mlxModel") private var mlxModel = MLXEngine.presets[0].id
 
     var body: some View {
@@ -85,11 +86,11 @@ struct SettingsView: View {
                     LabeledContent("AI degli agenti", value: "sull'iPhone, offline")
                     LabeledContent("Modello", value: MLXEngine.modelId.hasPrefix("local:")
                                    ? "Il tuo (addestrato sul PC): " + MLXEngine.modelId.dropFirst(6)
-                                   : "Qwen3 1.7B base")
+                                   : "Qwen3.5 2B base")
                     if !MLXEngine.modelId.hasPrefix("local:") {
                         Button {
                             Task {
-                                store.busy = "Scarico Qwen3 1.7B (~1 GB)"
+                                store.busy = "Scarico Qwen3.5 2B (~1.6 GB)"
                                 do { try await MLXEngine.shared.preload(); store.log("Modello", "pronto") }
                                 catch { store.errorMessage = error.localizedDescription }
                                 store.busy = nil
@@ -99,6 +100,11 @@ struct SettingsView: View {
                     }
                 } header: { Text("Intelligenza artificiale") } footer: {
                     Text("Addestri il modello sul PC (sezione qui sotto) e lo scarichi sul telefono: da quel momento gli agenti usano il TUO modello.")
+                }
+                Section {
+                    Toggle("Ricerche sul web prima di scrivere", isOn: $webResearch)
+                } footer: {
+                    Text("Il Ricercatore legge su Wikipedia i fatti dell'argomento (gratis, senza chiavi) e li passa agli autori: il modello sbaglia molto meno. Senza rete il video si fa lo stesso.")
                 }
                 PCSection()
                 Section {
