@@ -6,7 +6,6 @@ struct ChannelsView: View {
     @State private var newTitle = ""
     @State private var showSetup = false
     @State private var browser: BrowserLink?
-    @State private var initialLessons: [String] = []
     @AppStorage("googleClientId") private var clientId = ""
 
     var body: some View {
@@ -78,6 +77,7 @@ struct ChannelSettingsView: View {
     @State private var topic = ""
     @State private var voices: [AVSpeechSynthesisVoice] = []
     @State private var openProject: VideoProject?
+    @State private var initialLessons: [String] = []
     @State private var browser: BrowserLink?
 
     var body: some View {

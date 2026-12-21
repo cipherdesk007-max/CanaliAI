@@ -4,3 +4,4 @@ Payload/
 *.ipa
 .DS_Store
 Local.xcconfig
+__pycache__/
