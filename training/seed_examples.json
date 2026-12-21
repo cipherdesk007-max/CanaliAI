@@ -1,0 +1,366 @@
+[
+  {
+    "channel": {"title": "Cosmo in 30 secondi", "niche": "astronomia per curiosi", "tone": "stupito e chiaro", "language": "it-IT"},
+    "topic": "Perche' su Venere un giorno dura piu' di un anno",
+    "youtubeTitle": "Su Venere un giorno dura piu' di un anno",
+    "description": "Venere ruota su se stessa piu' lentamente di quanto giri intorno al Sole. E lo fa al contrario. #spazio #venere #astronomia",
+    "tags": ["venere", "pianeti", "sistema solare", "astronomia", "spazio"],
+    "lines": [
+      "Su Venere un giorno dura piu' di un anno. Sembra impossibile, vero?",
+      "Venere impiega circa 243 giorni terrestri per fare un giro su se stessa.",
+      "Ma per girare intorno al Sole gliene bastano 225.",
+      "E ruota al contrario rispetto alla Terra: li' il Sole sorge a ovest.",
+      "Segui il canale per altri segreti del sistema solare."
+    ],
+    "shots": [
+      {"style": "reveal", "hero": "sphere", "title": "Un giorno su Venere", "subtitle": "dura piu' di un anno"},
+      {"style": "turntable", "hero": "sphere", "title": "243 giorni", "subtitle": "per un giro su se stessa"},
+      {"style": "flythrough", "title": "225 giorni", "subtitle": "per girare intorno al Sole"},
+      {"style": "orbs", "title": "Il Sole sorge a ovest", "subtitle": ""},
+      {"style": "city", "title": "Iscriviti", "subtitle": "un segreto al giorno"}
+    ]
+  },
+  {
+    "channel": {"title": "Cosmo in 30 secondi", "niche": "astronomia per curiosi", "tone": "stupito e chiaro", "language": "it-IT"},
+    "topic": "Il Sole che vedi e' il Sole di otto minuti fa",
+    "youtubeTitle": "Il Sole che vedi ha 8 minuti di ritardo",
+    "description": "La luce del Sole impiega circa 8 minuti e 20 secondi per arrivare fino a noi. Guardare il cielo e' guardare il passato. #sole #luce #spazio",
+    "tags": ["sole", "velocita' della luce", "astronomia", "spazio", "curiosita'"],
+    "lines": [
+      "Il Sole che vedi adesso non e' il Sole di adesso.",
+      "La sua luce viaggia a circa 300 mila chilometri al secondo.",
+      "Eppure impiega circa 8 minuti e 20 secondi per arrivare fino a noi.",
+      "Se il Sole sparisse, per otto minuti non ce ne accorgeremmo.",
+      "Guardare il cielo significa guardare il passato.",
+      "Iscriviti per viaggiare ancora piu' lontano."
+    ],
+    "shots": [
+      {"style": "reveal", "hero": "sphere", "title": "Il Sole di 8 minuti fa", "subtitle": ""},
+      {"style": "flythrough", "title": "300.000 km al secondo", "subtitle": ""},
+      {"style": "orbs", "title": "8 minuti e 20 secondi", "subtitle": ""},
+      {"style": "turntable", "hero": "sphere", "title": "", "subtitle": ""},
+      {"style": "flythrough", "title": "Il cielo e' il passato", "subtitle": ""},
+      {"style": "orbs", "title": "Iscriviti", "subtitle": ""}
+    ]
+  },
+  {
+    "channel": {"title": "Cosmo in 30 secondi", "niche": "astronomia per curiosi", "tone": "stupito e chiaro", "language": "it-IT"},
+    "topic": "Su Marte i tramonti sono blu",
+    "youtubeTitle": "Su Marte il tramonto e' blu",
+    "description": "La polvere finissima di Marte diffonde la luce in modo opposto alla nostra aria: di giorno il cielo e' color caramello, al tramonto diventa blu. #marte #tramonto #spazio",
+    "tags": ["marte", "tramonto", "pianeti", "rover", "astronomia"],
+    "lines": [
+      "Sulla Terra i tramonti sono rossi. Su Marte sono blu.",
+      "Il merito e' della polvere finissima sospesa nella sua atmosfera.",
+      "Di giorno colora il cielo marziano di un arancio caramello.",
+      "Ma al tramonto lascia passare soprattutto la luce blu intorno al Sole.",
+      "I rover della NASA l'hanno fotografato davvero.",
+      "Iscriviti per altri cieli alieni."
+    ],
+    "shots": [
+      {"style": "reveal", "hero": "sphere", "title": "Il tramonto blu", "subtitle": "di Marte"},
+      {"style": "orbs", "title": "Polvere finissima", "subtitle": ""},
+      {"style": "turntable", "hero": "sphere", "title": "Cielo color caramello", "subtitle": ""},
+      {"style": "flythrough", "title": "Luce blu", "subtitle": "intorno al Sole"},
+      {"style": "city", "title": "Fotografato dai rover", "subtitle": ""},
+      {"style": "orbs", "title": "Iscriviti", "subtitle": ""}
+    ]
+  },
+  {
+    "channel": {"title": "Cosmo in 30 secondi", "niche": "astronomia per curiosi", "tone": "stupito e chiaro", "language": "it-IT"},
+    "topic": "Quanto pesa un cucchiaino di stella di neutroni",
+    "youtubeTitle": "Un cucchiaino di stella che pesa un miliardo di tonnellate",
+    "description": "Le stelle di neutroni sono cosi' dense che un cucchiaino della loro materia peserebbe circa un miliardo di tonnellate. #stelle #neutroni #universo",
+    "tags": ["stella di neutroni", "densita'", "universo", "astrofisica", "stelle"],
+    "lines": [
+      "Un cucchiaino di questa stella pesa circa un miliardo di tonnellate.",
+      "E' una stella di neutroni: cio' che resta di una stella esplosa.",
+      "Contiene piu' massa del nostro Sole in una sfera larga una ventina di chilometri.",
+      "Gli atomi sono schiacciati finche' resta quasi solo materia di neutroni.",
+      "E alcune ruotano su se stesse centinaia di volte al secondo.",
+      "Iscriviti per gli oggetti piu' estremi dell'universo."
+    ],
+    "shots": [
+      {"style": "reveal", "hero": "crystal", "title": "Un miliardo di tonnellate", "subtitle": "in un cucchiaino"},
+      {"style": "orbs", "title": "Stella di neutroni", "subtitle": ""},
+      {"style": "turntable", "hero": "sphere", "title": "Venti chilometri", "subtitle": "piu' massa del Sole"},
+      {"style": "city", "title": "Atomi schiacciati", "subtitle": ""},
+      {"style": "flythrough", "title": "Centinaia di giri al secondo", "subtitle": ""},
+      {"style": "orbs", "title": "Iscriviti", "subtitle": ""}
+    ]
+  },
+  {
+    "channel": {"title": "Cosmo in 30 secondi", "niche": "astronomia per curiosi", "tone": "stupito e chiaro", "language": "it-IT"},
+    "topic": "Saturno galleggerebbe nell'acqua",
+    "youtubeTitle": "Saturno galleggerebbe in una vasca d'acqua",
+    "description": "Saturno e' meno denso dell'acqua: in una vasca abbastanza grande, galleggerebbe. #saturno #pianeti #spazio",
+    "tags": ["saturno", "densita'", "pianeti", "sistema solare", "curiosita'"],
+    "lines": [
+      "Se trovassi una vasca abbastanza grande, Saturno ci galleggerebbe.",
+      "E' il pianeta meno denso del sistema solare.",
+      "In media e' meno denso dell'acqua, perche' e' fatto soprattutto di idrogeno ed elio.",
+      "Eppure e' quasi cento volte piu' massiccio della Terra.",
+      "Iscriviti per scoprire gli altri record dei pianeti."
+    ],
+    "shots": [
+      {"style": "reveal", "hero": "torus", "title": "Saturno galleggia", "subtitle": ""},
+      {"style": "turntable", "hero": "torus", "title": "Il meno denso", "subtitle": "del sistema solare"},
+      {"style": "orbs", "title": "Idrogeno ed elio", "subtitle": ""},
+      {"style": "flythrough", "title": "Cento volte la Terra", "subtitle": ""},
+      {"style": "orbs", "title": "Iscriviti", "subtitle": ""}
+    ]
+  },
+  {
+    "channel": {"title": "Storia Nascosta", "niche": "curiosita' di storia antica", "tone": "narrativo e coinvolgente", "language": "it-IT"},
+    "topic": "Cleopatra e' vissuta piu' vicina a noi che alle piramidi",
+    "youtubeTitle": "Cleopatra e' piu' vicina a noi che alle piramidi",
+    "description": "La Grande Piramide era gia' antichissima ai tempi di Cleopatra: tra le due ci sono piu' anni che tra Cleopatra e l'allunaggio. #storia #egitto #cleopatra",
+    "tags": ["cleopatra", "piramidi", "antico egitto", "storia", "curiosita'"],
+    "lines": [
+      "Cleopatra e' vissuta piu' vicina all'allunaggio che alla costruzione delle piramidi.",
+      "La Grande Piramide di Giza fu costruita intorno al 2560 avanti Cristo.",
+      "Cleopatra mori' nel 30 avanti Cristo: circa 2500 anni dopo.",
+      "Dalla sua morte al primo uomo sulla Luna ne sono passati circa duemila.",
+      "Per lei le piramidi erano gia' rovine antichissime.",
+      "Iscriviti per altri viaggi nel tempo."
+    ],
+    "shots": [
+      {"style": "reveal", "hero": "crystal", "title": "Cleopatra e la Luna", "subtitle": ""},
+      {"style": "city", "title": "2560 a.C.", "subtitle": "la Grande Piramide"},
+      {"style": "turntable", "hero": "crystal", "title": "30 a.C.", "subtitle": "la morte di Cleopatra"},
+      {"style": "flythrough", "title": "1969", "subtitle": "l'uomo sulla Luna"},
+      {"style": "city", "title": "Rovine gia' antiche", "subtitle": ""},
+      {"style": "orbs", "title": "Iscriviti", "subtitle": ""}
+    ]
+  },
+  {
+    "channel": {"title": "Storia Nascosta", "niche": "curiosita' di storia antica", "tone": "narrativo e coinvolgente", "language": "it-IT"},
+    "topic": "Napoleone non era basso",
+    "youtubeTitle": "Napoleone non era basso: ecco l'equivoco",
+    "description": "Napoleone era alto circa un metro e sessantanove, nella media del suo tempo. Il mito nasce da unita' di misura diverse e dalla propaganda. #napoleone #storia #miti",
+    "tags": ["napoleone", "storia", "miti", "francia", "curiosita'"],
+    "lines": [
+      "Napoleone era basso? E' uno dei miti piu' famosi della storia.",
+      "Era alto circa un metro e sessantanove, nella media dei francesi del suo tempo.",
+      "L'equivoco nasce dai pollici francesi, piu' lunghi di quelli inglesi.",
+      "E la propaganda britannica lo disegnava minuscolo e capriccioso.",
+      "Anche il soprannome 'piccolo caporale' era affettuoso, non una misura.",
+      "Iscriviti per smontare altri miti."
+    ],
+    "shots": [
+      {"style": "reveal", "hero": "cube", "title": "Napoleone era basso?", "subtitle": ""},
+      {"style": "turntable", "hero": "capsule", "title": "1,69 metri", "subtitle": "nella media"},
+      {"style": "city", "title": "Pollici diversi", "subtitle": ""},
+      {"style": "orbs", "title": "Propaganda", "subtitle": ""},
+      {"style": "flythrough", "title": "Il piccolo caporale", "subtitle": ""},
+      {"style": "orbs", "title": "Iscriviti", "subtitle": ""}
+    ]
+  },
+  {
+    "channel": {"title": "Storia Nascosta", "niche": "curiosita' di storia antica", "tone": "narrativo e coinvolgente", "language": "it-IT"},
+    "topic": "Il cemento romano che diventa piu' forte nel mare",
+    "youtubeTitle": "Il cemento romano che il mare rende piu' forte",
+    "description": "I porti romani resistono da duemila anni: il loro calcestruzzo reagisce con l'acqua di mare e forma nuovi cristalli. #romani #ingegneria #storia",
+    "tags": ["antica roma", "calcestruzzo", "ingegneria", "storia", "scienza"],
+    "lines": [
+      "I nostri moli si rovinano in pochi decenni. Quelli romani resistono da duemila anni.",
+      "Il segreto e' nel loro calcestruzzo, fatto con cenere vulcanica e calce.",
+      "Quando l'acqua di mare ci entra, reagisce e fa crescere nuovi cristalli.",
+      "Cosi' invece di sgretolarsi, col tempo diventa piu' compatto.",
+      "Oggi gli scienziati lo studiano per costruire opere piu' durature.",
+      "Iscriviti per altri segreti degli antichi."
+    ],
+    "shots": [
+      {"style": "reveal", "hero": "cube", "title": "Duemila anni nel mare", "subtitle": ""},
+      {"style": "turntable", "hero": "cube", "title": "Cenere vulcanica", "subtitle": "e calce"},
+      {"style": "orbs", "title": "Nuovi cristalli", "subtitle": ""},
+      {"style": "city", "title": "Piu' forte col tempo", "subtitle": ""},
+      {"style": "flythrough", "title": "", "subtitle": ""},
+      {"style": "orbs", "title": "Iscriviti", "subtitle": ""}
+    ]
+  },
+  {
+    "channel": {"title": "Storia Nascosta", "niche": "curiosita' di storia antica", "tone": "narrativo e coinvolgente", "language": "it-IT"},
+    "topic": "Il tetto mobile del Colosseo",
+    "youtubeTitle": "Il Colosseo aveva un tetto mobile",
+    "description": "Il velarium era un enorme tendone manovrato da marinai per riparare dal sole circa cinquantamila spettatori. #colosseo #roma #storia",
+    "tags": ["colosseo", "velarium", "antica roma", "storia", "ingegneria"],
+    "lines": [
+      "Il Colosseo aveva un tetto. E si apriva e chiudeva come una vela.",
+      "Si chiamava velarium: un enorme tendone di stoffa sopra le gradinate.",
+      "Lo manovravano marinai esperti, con funi e pali lungo il bordo.",
+      "Proteggeva dal sole circa cinquantamila spettatori.",
+      "Sulla cima dell'anfiteatro si vedono ancora le mensole che reggevano i pali.",
+      "Iscriviti per scoprire altri segreti di Roma."
+    ],
+    "shots": [
+      {"style": "reveal", "hero": "torus", "title": "Il tetto del Colosseo", "subtitle": ""},
+      {"style": "orbs", "title": "Il velarium", "subtitle": ""},
+      {"style": "turntable", "hero": "torus", "title": "Manovrato dai marinai", "subtitle": ""},
+      {"style": "city", "title": "50.000 spettatori", "subtitle": ""},
+      {"style": "flythrough", "title": "", "subtitle": ""},
+      {"style": "orbs", "title": "Iscriviti", "subtitle": ""}
+    ]
+  },
+  {
+    "channel": {"title": "Corpo Umano Pazzesco", "niche": "curiosita' sul corpo umano", "tone": "divertente e semplice", "language": "it-IT"},
+    "topic": "Lo stomaco si rinnova ogni pochi giorni",
+    "youtubeTitle": "Il tuo stomaco si rinnova ogni pochi giorni",
+    "description": "L'acido dello stomaco e' fortissimo, per questo le cellule che lo rivestono vengono sostituite di continuo. #corpoumano #stomaco #scienza",
+    "tags": ["stomaco", "corpo umano", "biologia", "salute", "scienza"],
+    "lines": [
+      "Il tuo stomaco contiene un acido capace di sciogliere un pezzo di carne.",
+      "E allora perche' non digerisce se stesso?",
+      "Perche' e' protetto da uno strato di muco che si rigenera di continuo.",
+      "E le cellule del suo rivestimento vengono sostituite ogni pochi giorni.",
+      "In pratica hai sempre uno stomaco quasi nuovo.",
+      "Iscriviti per altre stranezze del tuo corpo."
+    ],
+    "shots": [
+      {"style": "reveal", "hero": "capsule", "title": "Un acido potentissimo", "subtitle": ""},
+      {"style": "orbs", "title": "Perche' non si digerisce?", "subtitle": ""},
+      {"style": "turntable", "hero": "capsule", "title": "Muco protettivo", "subtitle": ""},
+      {"style": "city", "title": "Nuove cellule", "subtitle": "ogni pochi giorni"},
+      {"style": "flythrough", "title": "Uno stomaco nuovo", "subtitle": ""},
+      {"style": "orbs", "title": "Iscriviti", "subtitle": ""}
+    ]
+  },
+  {
+    "channel": {"title": "Corpo Umano Pazzesco", "niche": "curiosita' sul corpo umano", "tone": "divertente e semplice", "language": "it-IT"},
+    "topic": "Nasciamo con circa 300 ossa",
+    "youtubeTitle": "Nasciamo con 300 ossa, ma ne teniamo 206",
+    "description": "Alla nascita lo scheletro ha circa 300 pezzi: crescendo molte ossa si saldano tra loro. #ossa #corpoumano #scienza",
+    "tags": ["ossa", "scheletro", "corpo umano", "neonati", "biologia"],
+    "lines": [
+      "Un neonato ha circa 300 ossa. Tu ne hai 206.",
+      "Dove sono finite le altre? Non le hai perse.",
+      "Molte ossa del neonato sono separate da cartilagine, per crescere in fretta.",
+      "Con gli anni si saldano tra loro, come quelle del cranio.",
+      "Il processo finisce solo verso i venticinque anni.",
+      "Iscriviti per altri segreti del corpo umano."
+    ],
+    "shots": [
+      {"style": "reveal", "hero": "capsule", "title": "300 ossa", "subtitle": "alla nascita"},
+      {"style": "orbs", "title": "Dove sono finite?", "subtitle": ""},
+      {"style": "turntable", "hero": "capsule", "title": "Cartilagine", "subtitle": ""},
+      {"style": "city", "title": "Ossa che si saldano", "subtitle": ""},
+      {"style": "flythrough", "title": "Fino a 25 anni", "subtitle": ""},
+      {"style": "orbs", "title": "Iscriviti", "subtitle": ""}
+    ]
+  },
+  {
+    "channel": {"title": "Corpo Umano Pazzesco", "niche": "curiosita' sul corpo umano", "tone": "divertente e semplice", "language": "it-IT"},
+    "topic": "Quante volte batte il cuore in un giorno",
+    "youtubeTitle": "Il tuo cuore batte 100.000 volte al giorno",
+    "description": "Circa centomila battiti al giorno, miliardi in una vita, senza mai fermarsi. #cuore #corpoumano #salute",
+    "tags": ["cuore", "battito", "corpo umano", "salute", "biologia"],
+    "lines": [
+      "Mentre guardi questo video, il tuo cuore batte senza che tu ci pensi.",
+      "In un giorno fa circa centomila battiti.",
+      "In una vita intera supera i due miliardi e mezzo.",
+      "E ogni giorno pompa migliaia di litri di sangue in tutto il corpo.",
+      "Il tutto con un muscolo grande piu' o meno quanto un pugno.",
+      "Iscriviti se il tuo cuore ha appena accelerato."
+    ],
+    "shots": [
+      {"style": "reveal", "hero": "sphere", "title": "Il tuo cuore", "subtitle": ""},
+      {"style": "orbs", "title": "100.000 battiti", "subtitle": "al giorno"},
+      {"style": "flythrough", "title": "2,5 miliardi", "subtitle": "in una vita"},
+      {"style": "city", "title": "Migliaia di litri", "subtitle": ""},
+      {"style": "turntable", "hero": "sphere", "title": "Grande come un pugno", "subtitle": ""},
+      {"style": "orbs", "title": "Iscriviti", "subtitle": ""}
+    ]
+  },
+  {
+    "channel": {"title": "Corpo Umano Pazzesco", "niche": "curiosita' sul corpo umano", "tone": "divertente e semplice", "language": "it-IT"},
+    "topic": "Il cervello consuma un quinto della tua energia",
+    "youtubeTitle": "Il cervello pesa poco ma mangia tantissimo",
+    "description": "Il cervello e' circa il 2% del peso del corpo, ma usa circa il 20% dell'energia a riposo. #cervello #energia #scienza",
+    "tags": ["cervello", "energia", "neuroscienze", "corpo umano", "scienza"],
+    "lines": [
+      "Il tuo cervello e' il piu' grande divoratore di energia del corpo.",
+      "Pesa circa il due per cento del tuo peso.",
+      "Ma a riposo consuma circa il venti per cento della tua energia.",
+      "Anche mentre dormi resta acceso e lavora.",
+      "Per questo dopo una giornata di studio ti senti cosi' stanco.",
+      "Iscriviti e dai al tuo cervello qualcosa di nuovo ogni giorno."
+    ],
+    "shots": [
+      {"style": "reveal", "hero": "knot", "title": "Il cervello", "subtitle": "divoratore di energia"},
+      {"style": "turntable", "hero": "knot", "title": "2% del peso", "subtitle": ""},
+      {"style": "orbs", "title": "20% dell'energia", "subtitle": ""},
+      {"style": "flythrough", "title": "Acceso anche di notte", "subtitle": ""},
+      {"style": "city", "title": "", "subtitle": ""},
+      {"style": "orbs", "title": "Iscriviti", "subtitle": ""}
+    ]
+  },
+  {
+    "channel": {"title": "Tech Spiegata", "niche": "storia e segreti della tecnologia", "tone": "veloce e ironico", "language": "it-IT"},
+    "topic": "Il primo bug era una falena vera",
+    "youtubeTitle": "Il primo bug informatico era una falena vera",
+    "description": "Nel 1947 i tecnici del computer Harvard Mark II trovarono una falena incastrata in un rele'. La attaccarono al registro. #informatica #bug #storia",
+    "tags": ["bug", "informatica", "grace hopper", "storia della tecnologia", "computer"],
+    "lines": [
+      "Perche' gli errori dei computer si chiamano bug? Colpa di un insetto vero.",
+      "Nel 1947 il computer Harvard Mark II smise di funzionare bene.",
+      "I tecnici aprirono la macchina e trovarono una falena incastrata in un rele'.",
+      "La attaccarono al registro con scritto: primo caso di bug trovato davvero.",
+      "Quel foglio con la falena e' conservato ancora oggi in un museo.",
+      "Iscriviti per altre storie vere della tecnologia."
+    ],
+    "shots": [
+      {"style": "reveal", "hero": "cube", "title": "Il primo bug", "subtitle": ""},
+      {"style": "city", "title": "1947", "subtitle": "Harvard Mark II"},
+      {"style": "turntable", "hero": "cube", "title": "Una falena nel rele'", "subtitle": ""},
+      {"style": "orbs", "title": "Bug trovato davvero", "subtitle": ""},
+      {"style": "flythrough", "title": "Ancora in un museo", "subtitle": ""},
+      {"style": "orbs", "title": "Iscriviti", "subtitle": ""}
+    ]
+  },
+  {
+    "channel": {"title": "Tech Spiegata", "niche": "storia e segreti della tecnologia", "tone": "veloce e ironico", "language": "it-IT"},
+    "topic": "Il GPS funziona grazie a Einstein",
+    "youtubeTitle": "Senza Einstein il GPS ti perderebbe",
+    "description": "Gli orologi dei satelliti GPS vanno avanti di circa 38 microsecondi al giorno: senza la correzione della relativita', l'errore crescerebbe di chilometri ogni giorno. #gps #einstein #relativita",
+    "tags": ["gps", "einstein", "relativita'", "satelliti", "tecnologia"],
+    "lines": [
+      "Ogni volta che usi il navigatore, stai usando la relativita' di Einstein.",
+      "I satelliti GPS hanno orologi precisissimi a bordo.",
+      "Lassu' il tempo scorre in modo diverso: guadagnano circa 38 microsecondi al giorno.",
+      "Sembra niente, ma senza correzione l'errore crescerebbe di chilometri al giorno.",
+      "Per questo i satelliti vengono regolati tenendo conto di Einstein.",
+      "Iscriviti per scoprire la fisica nascosta nel tuo telefono."
+    ],
+    "shots": [
+      {"style": "reveal", "hero": "sphere", "title": "GPS ed Einstein", "subtitle": ""},
+      {"style": "orbs", "title": "Orologi atomici", "subtitle": "in orbita"},
+      {"style": "flythrough", "title": "38 microsecondi", "subtitle": "al giorno"},
+      {"style": "city", "title": "Chilometri di errore", "subtitle": ""},
+      {"style": "turntable", "hero": "sphere", "title": "Corretti con la relativita'", "subtitle": ""},
+      {"style": "orbs", "title": "Iscriviti", "subtitle": ""}
+    ]
+  },
+  {
+    "channel": {"title": "Tech Spiegata", "niche": "storia e segreti della tecnologia", "tone": "veloce e ironico", "language": "it-IT"},
+    "topic": "Perche' la tastiera e' QWERTY",
+    "youtubeTitle": "Perche' la tastiera non e' in ordine alfabetico",
+    "description": "La disposizione QWERTY nasce con le macchine da scrivere dell'Ottocento. La spiegazione piu' diffusa: separare le lettere usate insieme per evitare inceppamenti. #tastiera #qwerty #tecnologia",
+    "tags": ["tastiera", "qwerty", "macchina da scrivere", "storia della tecnologia", "curiosita'"],
+    "lines": [
+      "Perche' le lettere della tastiera sono in un ordine cosi' strano?",
+      "Tutto nasce dalle macchine da scrivere dell'Ottocento.",
+      "Se battevi due lettere vicine troppo in fretta, i martelletti si incastravano.",
+      "Secondo la spiegazione piu' diffusa, QWERTY separa le coppie di lettere piu' usate.",
+      "Le macchine sono sparite, ma quell'ordine ce lo teniamo ancora oggi.",
+      "Iscriviti per altri misteri degli oggetti di tutti i giorni."
+    ],
+    "shots": [
+      {"style": "reveal", "hero": "cube", "title": "Perche' QWERTY?", "subtitle": ""},
+      {"style": "turntable", "hero": "cube", "title": "Macchine da scrivere", "subtitle": "dell'Ottocento"},
+      {"style": "city", "title": "Martelletti incastrati", "subtitle": ""},
+      {"style": "orbs", "title": "Lettere separate", "subtitle": ""},
+      {"style": "flythrough", "title": "Un ordine rimasto", "subtitle": ""},
+      {"style": "orbs", "title": "Iscriviti", "subtitle": ""}
+    ]
+  }
+]

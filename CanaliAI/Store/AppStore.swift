@@ -1,0 +1,397 @@
+import Foundation
+import SwiftUI
+import UIKit
+
+/// Stato dell'app + orchestrazione: Agenti -> Voce -> Rendering 3D -> Mux -> Caricamento.
+@MainActor
+final class AppStore: ObservableObject {
+    @Published var channels: [Channel] = []
+    @Published var projects: [VideoProject] = []
+    @Published var logs: [AgentLog] = []
+    @Published var busy: String? = nil
+    @Published var progress: Double = 0
+    @Published var previewFrame: UIImage? = nil
+    @Published var errorMessage: String? = nil
+
+    // Preferenze salvate in UserDefaults (@Published, cosi' l'interfaccia si aggiorna subito)
+    @Published var engineKind: EngineKind = EngineKind(rawValue: UserDefaults.standard.string(forKey: "engine") ?? "").flatMap { EngineKind.available.contains($0) ? $0 : nil } ?? EngineKind.defaultKind {
+        didSet { UserDefaults.standard.set(engineKind.rawValue, forKey: "engine") }
+    }
+    @Published var lanURL: String = UserDefaults.standard.string(forKey: "lanURL") ?? "http://192.168.1.10:8000/v1" {
+        didSet { UserDefaults.standard.set(lanURL, forKey: "lanURL") }
+    }
+    @Published var lanModel: String = UserDefaults.standard.string(forKey: "lanModel") ?? "qwen3.6" {
+        didSet { UserDefaults.standard.set(lanModel, forKey: "lanModel") }
+    }
+    /// Chiave facoltativa del server locale (resta solo su questo iPhone).
+    @Published var lanKey: String = UserDefaults.standard.string(forKey: "lanKey") ?? "" {
+        didSet { UserDefaults.standard.set(lanKey, forKey: "lanKey") }
+    }
+    @Published var autoUpload: Bool = UserDefaults.standard.object(forKey: "autoUpload") as? Bool ?? true {
+        didSet { UserDefaults.standard.set(autoUpload, forKey: "autoUpload") }
+    }
+    /// Collegato un canale, parte subito da solo (Analista + primo video).
+    @Published var fullAuto: Bool = UserDefaults.standard.object(forKey: "fullAuto") as? Bool ?? true {
+        didSet { UserDefaults.standard.set(fullAuto, forKey: "fullAuto") }
+    }
+    /// L'autopilota ricomincia da solo ogni `everyHours` ore finche' l'app resta aperta.
+    @Published var continuous: Bool = UserDefaults.standard.bool(forKey: "continuous") {
+        didSet { UserDefaults.standard.set(continuous, forKey: "continuous") }
+    }
+    @Published var everyHours: Int = max(1, UserDefaults.standard.integer(forKey: "everyHours")) {
+        didSet { UserDefaults.standard.set(everyHours, forKey: "everyHours") }
+    }
+
+    private let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+    var videosDir: URL { docs.appendingPathComponent("Videos", isDirectory: true) }
+    private var dbURL: URL { docs.appendingPathComponent("canaliai.json") }
+    private var runningTask: Task<Void, Never>?
+
+    init() {
+        try? FileManager.default.createDirectory(at: videosDir, withIntermediateDirectories: true)
+        load()
+    }
+
+    // MARK: persistenza (un file JSON in Documents: visibile anche nell'app File)
+
+    private struct DB: Codable { var channels: [Channel]; var projects: [VideoProject] }
+    func load() {
+        guard let d = try? Data(contentsOf: dbURL), let db = try? JSONDecoder().decode(DB.self, from: d) else { return }
+        channels = db.channels
+        projects = db.projects
+    }
+    func save() {
+        if let d = try? JSONEncoder().encode(DB(channels: channels, projects: projects)) { try? d.write(to: dbURL, options: .atomic) }
+    }
+
+    func update(_ p: VideoProject) {
+        if let i = projects.firstIndex(where: { $0.id == p.id }) { projects[i] = p } else { projects.insert(p, at: 0) }
+        save()
+    }
+    func update(_ c: Channel) {
+        if let i = channels.firstIndex(where: { $0.id == c.id }) { channels[i] = c } else { channels.append(c) }
+        save()
+    }
+    func channel(_ id: UUID) -> Channel? { channels.first { $0.id == id } }
+    func videoURL(_ p: VideoProject) -> URL? { p.videoFile.map { videosDir.appendingPathComponent($0) } }
+
+    func log(_ agent: String, _ msg: String) { logs.append(AgentLog(agent: agent, message: msg)) }
+
+    var engine: (any LLMEngine)? {
+        switch engineKind {
+        case .apple: return AppleEngine()
+        case .mlx: return MLXEngine.shared
+        case .lan: return LANEngine(baseURL: lanURL, model: lanModel, apiKey: lanKey)
+        case .templates: return nil
+        }
+    }
+    var team: AgentTeam {
+        AgentTeam(engine: engine) { [weak self] a, m in await MainActor.run { self?.log(a, m) } }
+    }
+
+    // MARK: canali
+
+    /// Collega un canale e lo mette subito al lavoro: l'Analista studia il canale, poi parte l'autopilota.
+    func connectChannel() async {
+        do {
+            let tokens = try await GoogleAuth.shared.signIn()
+            let info = try await YouTubeAPI.myChannel(token: tokens.accessToken)
+            let isNew = !channels.contains { $0.youtubeChannelId == info.id }
+            var c = channels.first { $0.youtubeChannelId == info.id } ?? Channel(title: info.title)
+            c.youtubeChannelId = info.id
+            c.title = info.title
+            c.thumbnailURL = info.thumbnail
+            c.accountEmail = tokens.email
+            Keychain.save(tokens, for: c.id)
+            log("Account", "collegato \(info.title) (\(tokens.email))")
+            if isNew {
+                let titles = await YouTubeAPI.recentTitles(playlist: info.uploadsPlaylist, token: tokens.accessToken)
+                if let prof = await team.analyst(title: info.title, description: info.description, recentTitles: titles) {
+                    c.niche = prof.niche
+                    c.tone = prof.tone
+                    if let l = prof.language, l.count >= 2 { c.language = l }
+                    switch prof.palette { case "sunset": c.palette = .sunset; case "royal": c.palette = .royal
+                    case "forest": c.palette = .forest; default: c.palette = .neon }
+                    c.format = prof.format == "horizontal" ? .horizontal : .vertical
+                    log("Analista", "nicchia: \(c.niche) · tono: \(c.tone) · \(c.language)")
+                } else if !info.description.isEmpty {
+                    c.niche = String(info.description.prefix(80))
+                }
+                c.voiceIdentifier = VoiceEngine.voices(language: c.language).first?.identifier ?? ""
+                c.autopilot = true
+                c.privacy = .public // con pubblicazione programmata dall'Editore
+            }
+            update(c)
+            if isNew, fullAuto {
+                log("Autopilota", "\(c.title) e' pronto: parto con il primo video")
+                runAutopilot(only: c.id)
+            }
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    func removeChannel(_ c: Channel) {
+        Keychain.delete(c.id)
+        channels.removeAll { $0.id == c.id }
+        projects.removeAll { $0.channelId == c.id }
+        save()
+    }
+
+    // MARK: pipeline
+
+    /// Gli agenti scrivono e dirigono un video nuovo (senza renderizzarlo).
+    func createProject(channel: Channel, topic: String?, slot: Int = 0) async -> VideoProject {
+        let collector = PromptCollector()
+        var team = self.team
+        team.record = { agent, rec in await collector.add(agent, rec) }
+        var channel = self.channel(channel.id) ?? channel // sempre la versione piu' recente (lezioni comprese)
+        let mine = projects.filter { $0.channelId == channel.id }
+        team.memory = memory(for: channel, projects: mine)
+        let history = mine.map(\.topic)
+        let performance = mine.compactMap { p in p.views.map { (p.youtubeTitle, $0) } }
+        let chosen: String
+        if let topic, !topic.isEmpty { chosen = topic }
+        else { chosen = await team.strategist(channel: channel, history: history, count: 1, performance: performance).first ?? channel.niche }
+        var script = await team.screenwriter(topic: chosen, channel: channel)
+        if let review = await team.critic(script: script, topic: chosen, channel: channel), review.score < 8 {
+            // memoria: il consiglio del Critico diventa una regola del canale per i prossimi video
+            channel.learn(review.feedback)
+            if review.score < 7 {
+                script = await team.screenwriter(topic: chosen, channel: channel, feedback: review.feedback)
+            }
+        }
+        var p = VideoProject(channelId: channel.id, topic: chosen)
+        p.youtubeTitle = script.youtubeTitle
+        p.description = script.description
+        p.tags = script.tags
+        p.palette = channel.palette
+        p.format = channel.format
+        p.seed = Int.random(in: 1...9999)
+        p.shots = await team.director(script: script, channel: channel)
+        var probe = p
+        let issues = RuleBook.enforce(&probe, channel: channel)
+        await team.qa(&p, channel: channel)
+        for lesson in Self.lessons(fromQA: issues) { channel.learn(lesson) }
+        // salva solo la memoria, senza sovrascrivere altre modifiche fatte nel frattempo al canale
+        if var latest = self.channel(channel.id) { latest.lessons = channel.lessons; update(latest) }
+        await team.publisher(&p, channel: channel, slot: slot)
+        p.prompts = await collector.all()
+        update(p)
+        return p
+    }
+
+    /// Costruisce la memoria per gli agenti: lezioni del canale + il video piu' visto come esempio da imitare.
+    func memory(for channel: Channel, projects mine: [VideoProject]) -> AgentTeam.AgentMemory {
+        var m = AgentTeam.AgentMemory(lessons: channel.lessons)
+        if let best = mine.filter({ ($0.views ?? 0) > 0 }).max(by: { ($0.views ?? 0) < ($1.views ?? 0) }) {
+            let enc = JSONEncoder()
+            enc.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]
+            struct S: Encodable { let youtubeTitle: String; let lines: [String] }
+            struct D: Encodable { let style: String; let title: String }
+            m.bestScript = (try? enc.encode(S(youtubeTitle: best.youtubeTitle, lines: best.shots.map(\.narration)))).flatMap { String(data: $0, encoding: .utf8) }
+            m.bestDirection = (try? enc.encode(best.shots.map { D(style: $0.style.rawValue, title: $0.title) })).flatMap { String(data: $0, encoding: .utf8) }
+            m.bestViews = best.views ?? 0
+        }
+        return m
+    }
+
+    /// Le correzioni del QA si trasformano in lezioni scritte per gli agenti.
+    static func lessons(fromQA issues: [String]) -> [String] {
+        issues.compactMap { i in
+            if i.contains("titolo oltre") { return "Testo a schermo: massimo \(RuleBook.maxTitleWords) parole per scena." }
+            if i.contains("stile ripetuto") { return "Non usare lo stesso stile 3D in due scene consecutive." }
+            if i.contains("rivelazione") { return "La prima scena deve sempre essere di stile reveal." }
+            if i.contains("narrazione troppo lunga") { return "Frasi di narrazione brevi: massimo \(RuleBook.maxNarrationWords) parole." }
+            if i.contains("troppi shot") { return "Massimo \(RuleBook.maxShots) scene per video." }
+            return nil
+        }
+    }
+
+    /// Voce + rendering 3D + mux. Libera il modello MLX prima, per lasciare la RAM al rendering.
+    func render(_ project: VideoProject) async {
+        guard let channel = channel(project.channelId) else { return }
+        var p = project
+        p.status = .rendering
+        p.lastError = nil
+        update(p)
+        busy = "Rendering \(p.youtubeTitle)"
+        progress = 0
+        defer { busy = nil; previewFrame = nil }
+        await MLXEngine.shared.unload()
+        do {
+            let base = videosDir.appendingPathComponent(p.id.uuidString)
+            log("Voce", "sintetizzo \(p.shots.count) frasi")
+            let narration = try await VoiceEngine().buildNarration(
+                lines: p.shots.map(\.narration),
+                voiceId: channel.voiceIdentifier.isEmpty ? (VoiceEngine.voices(language: channel.language).first?.identifier ?? "") : channel.voiceIdentifier, language: channel.language,
+                music: channel.music ? 0.18 : 0, seed: p.seed,
+                to: base.appendingPathExtension("caf"))
+            for i in p.shots.indices where i < narration.shotDurations.count {
+                p.shots[i].duration = narration.shotDurations[i]
+                p.shots[i].speech = narration.speechDurations[i]
+            }
+            RuleBook.enforce(&p, channel: channel)
+            log("Rendering", String(format: "%.1f s a 30 fps, %@", p.totalDuration, p.format.label))
+            let silent = base.appendingPathExtension("video.mp4")
+            let thumb = base.appendingPathExtension("jpg")
+            try await SceneRenderer().render(spec: SceneSpec(project: p), rms: narration.rms, format: p.format, to: silent,
+                                             thumbnail: thumb) { [weak self] f, img in
+                self?.progress = f * 0.95
+                if let img { self?.previewFrame = img }
+            }
+            let final = base.appendingPathExtension("mp4")
+            try await Muxer.mux(video: silent, narration: narration.url, to: final)
+            try? FileManager.default.removeItem(at: silent)
+            progress = 1
+            p.videoFile = final.lastPathComponent
+            if FileManager.default.fileExists(atPath: thumb.path) { p.thumbnailFile = thumb.lastPathComponent }
+            p.status = .rendered
+            log("Rendering", "pronto: \(p.youtubeTitle)")
+        } catch {
+            p.status = .failed
+            p.lastError = error.localizedDescription
+            log("Rendering", "errore: \(error.localizedDescription)")
+        }
+        update(p)
+    }
+
+    func upload(_ project: VideoProject) async {
+        guard let channel = channel(project.channelId), let file = videoURL(project) else { return }
+        guard channel.isConnected else { errorMessage = "Collega prima il canale YouTube."; return }
+        var p = project
+        p.status = .uploading
+        update(p)
+        busy = "Caricamento su \(channel.title)"
+        progress = 0
+        defer { busy = nil }
+        do {
+            let token = try await GoogleAuth.shared.accessToken(for: channel)
+            let id = try await YouTubeAPI.upload(file: file, project: p, channel: channel, token: token) { f in
+                Task { @MainActor [weak self] in self?.progress = f }
+            }
+            p.youtubeVideoId = id
+            p.status = .uploaded
+            if let t = p.thumbnailFile {
+                do { try await YouTubeAPI.setThumbnail(videoId: id, file: videosDir.appendingPathComponent(t), token: token) }
+                catch { log("Editore", "miniatura non impostata (verifica il canale su youtube.com/verify): \(error.localizedDescription)") }
+            }
+            log("Editore", "pubblicato su \(channel.title): https://youtu.be/\(id)")
+        } catch {
+            p.status = .failed
+            p.lastError = error.localizedDescription
+            log("Editore", "errore: \(error.localizedDescription)")
+        }
+        update(p)
+    }
+
+    /// Aggiorna visualizzazioni e like dei video pubblicati: lo Stratega li usa per capire cosa funziona.
+    func refreshStats() async {
+        for channel in channels where channel.isConnected {
+            let ids = projects.filter { $0.channelId == channel.id }.compactMap(\.youtubeVideoId)
+            guard !ids.isEmpty, let token = try? await GoogleAuth.shared.accessToken(for: channel),
+                  let stats = try? await YouTubeAPI.statistics(ids: ids, token: token) else { continue }
+            for i in projects.indices {
+                if let id = projects[i].youtubeVideoId, let st = stats[id] {
+                    projects[i].views = st.views
+                    projects[i].likes = st.likes
+                }
+            }
+            log("Analista", "statistiche aggiornate per \(channel.title)")
+            let ranked = projects.filter { $0.channelId == channel.id && $0.views != nil }.sorted { ($0.views ?? 0) > ($1.views ?? 0) }
+            if ranked.count >= 4, let top = ranked.first, let low = ranked.last, (top.views ?? 0) > 2 * max(1, low.views ?? 0) {
+                var c = channel
+                c.learn("Il pubblico preferisce video come \"\(top.youtubeTitle)\" (\(top.views ?? 0) visualizzazioni) a video come \"\(low.youtubeTitle)\" (\(low.views ?? 0)).")
+                update(c)
+            }
+        }
+        save()
+    }
+
+    /// Esporta i dati per specializzare il modello sul Mac (training/train.sh).
+    /// Usa la versione FINALE di ogni video (con le tue correzioni nell'editor), e solo i video
+    /// pubblicati che sono andati almeno come la mediana del loro canale (o tutti, se non ci sono statistiche).
+    func exportTrainingData() throws -> URL {
+        var lines: [String] = []
+        let enc = JSONEncoder()
+        enc.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]
+        func msg(_ rec: PromptRecord, _ answer: Encodable) throws -> String {
+            let a = String(data: try enc.encode(AnyEncodable(answer)), encoding: .utf8)!
+            let obj: [String: Any] = ["messages": [
+                ["role": "system", "content": rec.system],
+                ["role": "user", "content": rec.prompt],
+                ["role": "assistant", "content": a],
+            ]]
+            return String(data: try JSONSerialization.data(withJSONObject: obj, options: [.withoutEscapingSlashes]), encoding: .utf8)!
+        }
+        for channel in channels {
+            let mine = projects.filter { $0.channelId == channel.id && ($0.status == .uploaded || $0.status == .rendered) }
+            let viewsList = mine.compactMap(\.views).sorted()
+            let median = viewsList.isEmpty ? 0 : viewsList[viewsList.count / 2]
+            for p in mine where (p.views ?? median) >= median {
+                if let rec = p.prompts["Sceneggiatore"] {
+                    struct S: Encodable { let youtubeTitle: String; let description: String; let tags: [String]; let lines: [String] }
+                    lines.append(try msg(rec, S(youtubeTitle: p.youtubeTitle, description: p.description, tags: p.tags,
+                                                lines: p.shots.map(\.narration))))
+                }
+                if let rec = p.prompts["Regista"] {
+                    struct D: Encodable { let style: String; let hero: String; let title: String; let subtitle: String }
+                    struct Dir: Encodable { let shots: [D] }
+                    lines.append(try msg(rec, Dir(shots: p.shots.map {
+                        D(style: $0.style.rawValue, hero: $0.hero.rawValue, title: $0.title, subtitle: $0.subtitle)
+                    })))
+                }
+            }
+        }
+        let url = docs.appendingPathComponent("canaliai-training.jsonl")
+        try (lines.joined(separator: "\n") + "\n").write(to: url, atomically: true, encoding: .utf8)
+        log("Addestramento", "esportati \(lines.count) esempi in File > CanaliAI > canaliai-training.jsonl")
+        return url
+    }
+
+    /// Autopilota: per ogni canale con autopilota attivo, gli agenti preparano N video,
+    /// li renderizzano e (se abilitato) li caricano. Con "Modalita' continua" ricomincia ogni `everyHours` ore.
+    /// Va tenuto in primo piano: iOS sospende le app in background, quindi lascia l'iPhone in carica con l'app aperta.
+    @Published var autopilotRunning = false
+    func runAutopilot(only: UUID? = nil) {
+        runningTask?.cancel()
+        autopilotRunning = true
+        runningTask = Task {
+            repeat {
+                log("Autopilota", "avvio giro")
+                await refreshStats()
+                for channel in channels where channel.autopilot && (only == nil || channel.id == only) {
+                    let done = projects.filter { $0.channelId == channel.id && $0.createdAt > Date().addingTimeInterval(-20 * 3600) }.count
+                    for slot in done..<(done + max(1, channel.videosPerDay)) {
+                        if Task.isCancelled { break }
+                        let p = await createProject(channel: channel, topic: nil, slot: slot)
+                        if Task.isCancelled { break }
+                        await render(p)
+                        if autoUpload, let ready = projects.first(where: { $0.id == p.id }), ready.status == .rendered {
+                            await upload(ready)
+                        }
+                    }
+                }
+                if !continuous || only != nil || Task.isCancelled { break }
+                log("Autopilota", "prossimo giro tra \(everyHours) ore (tieni l'app aperta)")
+                try? await Task.sleep(nanoseconds: UInt64(everyHours) * 3_600_000_000_000)
+            } while !Task.isCancelled
+            log("Autopilota", Task.isCancelled ? "fermato" : "completato")
+            autopilotRunning = false
+        }
+    }
+    func stopAutopilot() { runningTask?.cancel(); autopilotRunning = false }
+}
+
+/// Raccoglie le domande fatte agli agenti durante la creazione di un video.
+actor PromptCollector {
+    private var records: [String: PromptRecord] = [:]
+    func add(_ agent: String, _ rec: PromptRecord) { records[agent] = rec }
+    func all() -> [String: PromptRecord] { records }
+}
+
+struct AnyEncodable: Encodable {
+    let value: Encodable
+    init(_ v: Encodable) { value = v }
+    func encode(to encoder: Encoder) throws { try value.encode(to: encoder) }
+}

@@ -1,0 +1,183 @@
+import Foundation
+#if canImport(FoundationModels)
+import FoundationModels
+#endif
+#if canImport(MLXLLM)
+import MLXLLM
+import MLXLMCommon
+import MLXHuggingFace
+import HuggingFace
+import Tokenizers
+#endif
+
+/// Un motore di testo che gira in locale. Gli agenti chiedono sempre JSON.
+protocol LLMEngine: Sendable {
+    var name: String { get }
+    func complete(system: String, prompt: String) async throws -> String
+}
+
+enum EngineKind: String, Codable, CaseIterable, Identifiable {
+    case apple, mlx, lan, templates
+    var id: String { rawValue }
+
+    /// I motori compilati in questa build (la versione lite per Xcode 16 non ha MLX ne' Apple Intelligence).
+    static var available: [EngineKind] {
+        var out: [EngineKind] = []
+        #if canImport(FoundationModels)
+        out.append(.apple)
+        #endif
+        #if canImport(MLXLLM)
+        out.append(.mlx)
+        #endif
+        return out + [.lan, .templates]
+    }
+    static var defaultKind: EngineKind { available.first ?? .templates }
+    var label: String {
+        switch self {
+        case .apple: "Apple Intelligence (on-device)"
+        case .mlx: "MLX sull'iPhone (Qwen3, Gemma 4 o il tuo modello)"
+        case .lan: "Server sulla rete di casa (colibri / Ollama / LM Studio)"
+        case .templates: "Solo modelli predefiniti (nessuna AI)"
+        }
+    }
+}
+
+enum LLMError: LocalizedError {
+    case unavailable(String), badResponse(String)
+    var errorDescription: String? {
+        switch self {
+        case .unavailable(let s): "Motore non disponibile: \(s)"
+        case .badResponse(let s): "Risposta non valida: \(s)"
+        }
+    }
+}
+
+// MARK: - Apple Foundation Models (iOS 26+, iPhone 15 Pro / Pro Max con Apple Intelligence)
+
+struct AppleEngine: LLMEngine {
+    let name = "Apple Intelligence"
+    func complete(system: String, prompt: String) async throws -> String {
+        #if canImport(FoundationModels)
+        if #available(iOS 26.0, macOS 26.0, *) {
+            guard case .available = SystemLanguageModel.default.availability else {
+                throw LLMError.unavailable("attiva Apple Intelligence in Impostazioni > Apple Intelligence e Siri")
+            }
+            let session = LanguageModelSession(instructions: system)
+            return try await session.respond(to: prompt).content
+        }
+        #endif
+        throw LLMError.unavailable("serve iOS 26 o successivo")
+    }
+}
+
+// MARK: - MLX (modello scaricato una volta da Hugging Face, poi offline)
+
+actor MLXEngine: LLMEngine {
+    nonisolated let name = "MLX"
+    static let shared = MLXEngine()
+
+    /// Modelli consigliati per iPhone 15 Pro Max (8 GB). Gli 8B servono l'entitlement "increased memory limit"
+    /// (account sviluppatore a pagamento, vedi setup.sh). Puoi anche indicare il tuo modello addestrato su Hugging Face.
+    static let presets: [(id: String, label: String)] = [
+        ("mlx-community/Qwen3-4B-4bit", "Qwen3 4B · 2,3 GB · consigliato"),
+        ("mlx-community/gemma-4-e4b-it-4bit", "Gemma 4 E4B · ~3 GB · ottimo in italiano"),
+        ("mlx-community/Qwen3-8B-4bit", "Qwen3 8B · 4,6 GB · piu' bravo, piu' lento"),
+        ("mlx-community/Qwen3-1.7B-4bit", "Qwen3 1.7B · 1 GB · veloce, meno preciso"),
+    ]
+    static var modelId: String {
+        get { UserDefaults.standard.string(forKey: "mlxModel") ?? presets[0].id }
+        set { UserDefaults.standard.set(newValue, forKey: "mlxModel") }
+    }
+
+    #if canImport(MLXLLM)
+    private var container: ModelContainer?
+    #endif
+    private var loadedId = ""
+
+    /// Politica "Lean" (come Off Grid AI): un solo modello in memoria; si libera prima del rendering 3D.
+    func unload() {
+        #if canImport(MLXLLM)
+        container = nil
+        #endif
+        loadedId = ""
+    }
+
+    /// Scarica (la prima volta) e carica il modello scelto. Usato anche dal pulsante "Scarica ora" nelle Impostazioni.
+    func preload() async throws {
+        #if canImport(MLXLLM)
+        let id = Self.modelId
+        if container == nil || loadedId != id {
+            container = nil
+            container = try await #huggingFaceLoadModelContainer(configuration: ModelConfiguration(id: id))
+            loadedId = id
+        }
+        #else
+        throw LLMError.unavailable("pacchetto mlx-swift-lm non incluso nella build")
+        #endif
+    }
+
+    func complete(system: String, prompt: String) async throws -> String {
+        #if canImport(MLXLLM)
+        let id = Self.modelId
+        try await preload()
+        guard let container else { throw LLMError.unavailable("modello non caricato") }
+        let session = ChatSession(container, instructions: system,
+                                  generateParameters: GenerateParameters(maxTokens: 1500, temperature: 0.7))
+        // "/no_think" disattiva il ragionamento lungo di Qwen3: piu' veloce e JSON piu' pulito.
+        let suffix = id.localizedCaseInsensitiveContains("qwen3") ? "\n/no_think" : ""
+        return try await session.respond(to: prompt + suffix)
+        #else
+        throw LLMError.unavailable("pacchetto mlx-swift-lm non incluso nella build")
+        #endif
+    }
+}
+
+// MARK: - Server OpenAI-compatibile sulla rete locale
+// colibri (`coli serve`, http://<ip-del-mac>:8000/v1), Ollama (:11434/v1) o LM Studio (:1234/v1)
+// Utile per modelli molto piu' grandi che girano su un Mac di casa, sempre senza cloud.
+
+struct LANEngine: LLMEngine {
+    var baseURL: String
+    var model: String
+    var apiKey: String
+    var name: String { "Server locale \(model)" }
+
+    func complete(system: String, prompt: String) async throws -> String {
+        guard let url = URL(string: baseURL.trimmingCharacters(in: .whitespaces) + "/chat/completions") else {
+            throw LLMError.unavailable("indirizzo del server non valido")
+        }
+        var req = URLRequest(url: url, timeoutInterval: 600)
+        req.httpMethod = "POST"
+        req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        if !apiKey.isEmpty { req.setValue("Bearer \(apiKey)", forHTTPHeaderField: "Authorization") }
+        let body: [String: Any] = [
+            "model": model,
+            "temperature": 0.7,
+            "messages": [["role": "system", "content": system], ["role": "user", "content": prompt]],
+        ]
+        req.httpBody = try JSONSerialization.data(withJSONObject: body)
+        let (data, resp) = try await URLSession.shared.data(for: req)
+        guard (resp as? HTTPURLResponse)?.statusCode == 200,
+              let json = try JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let choices = json["choices"] as? [[String: Any]],
+              let msg = choices.first?["message"] as? [String: Any],
+              let content = msg["content"] as? String
+        else { throw LLMError.badResponse(String(data: data, encoding: .utf8) ?? "") }
+        return content
+    }
+}
+
+// MARK: - Utility JSON: i modelli piccoli a volte aggiungono testo o ```json intorno
+
+enum JSONExtract {
+    static func object<T: Decodable>(_ type: T.Type, from text: String) throws -> T {
+        var s = text
+        if let r = s.range(of: "</think>") { s = String(s[r.upperBound...]) }
+        guard let start = s.firstIndex(where: { $0 == "{" || $0 == "[" }),
+              let end = s.lastIndex(where: { $0 == "}" || $0 == "]" }), start <= end
+        else { throw LLMError.badResponse(String(text.prefix(300))) }
+        let slice = String(s[start...end])
+        do { return try JSONDecoder().decode(T.self, from: Data(slice.utf8)) }
+        catch { throw LLMError.badResponse("\(error.localizedDescription): \(slice.prefix(300))") }
+    }
+}

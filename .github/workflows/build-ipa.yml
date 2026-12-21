@@ -1,0 +1,37 @@
+# Compila un .ipa NON firmato su un Mac di GitHub (gratis per repository pubblici, minuti inclusi per i privati).
+# Poi lo firmi e installi sull'iPhone con Sideloadly / AltStore usando il tuo Apple ID.
+name: Build IPA
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+jobs:
+  build:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+      - name: Scegli Xcode 26
+        run: |
+          X=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          [ -n "$X" ] && sudo xcode-select -s "$X/Contents/Developer"
+          xcodebuild -version
+      - name: XcodeGen
+        run: |
+          printf 'DEVELOPMENT_TEAM =\nPRODUCT_BUNDLE_IDENTIFIER = com.canaliai.app.ci\n' > Local.xcconfig
+          brew install xcodegen && xcodegen generate
+      - name: Build (senza firma)
+        run: |
+          xcodebuild -project CanaliAI.xcodeproj -scheme CanaliAI -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build \
+            -skipMacroValidation -skipPackagePluginValidation \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+      - name: Crea IPA
+        run: |
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/CanaliAI.app Payload/
+          zip -qry CanaliAI-unsigned.ipa Payload
+          ls -la CanaliAI-unsigned.ipa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CanaliAI-unsigned-ipa
+          path: CanaliAI-unsigned.ipa

@@ -1,0 +1,135 @@
+import AVFoundation
+import SwiftUI
+
+struct ChannelsView: View {
+    @EnvironmentObject var store: AppStore
+    @State private var newTitle = ""
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Section {
+                    Button {
+                        Task { await store.connectChannel() }
+                    } label: {
+                        Label("Collega un canale YouTube", systemImage: "person.crop.circle.badge.plus")
+                    }
+                    HStack {
+                        TextField("Canale locale (senza YouTube)", text: $newTitle)
+                        Button("Aggiungi") {
+                            store.update(Channel(title: newTitle))
+                            newTitle = ""
+                        }.disabled(newTitle.isEmpty)
+                    }
+                } footer: {
+                    Text("Ogni accesso collega un canale: Google ti chiede quale account e quale canale usare. Ripeti per collegarne altri.")
+                }
+
+                Section("I tuoi canali") {
+                    if store.channels.isEmpty { Text("Nessun canale").foregroundStyle(.secondary) }
+                    ForEach(store.channels) { c in
+                        NavigationLink(value: c.id) {
+                            HStack(spacing: 12) {
+                                AsyncImage(url: URL(string: c.thumbnailURL)) { $0.resizable() } placeholder: {
+                                    Image(systemName: "sparkles.tv").resizable().scaledToFit().padding(8)
+                                }
+                                .frame(width: 44, height: 44).clipShape(Circle())
+                                VStack(alignment: .leading) {
+                                    Text(c.title).font(.headline)
+                                    Text(c.isConnected ? c.accountEmail : "non collegato a YouTube")
+                                        .font(.caption).foregroundStyle(.secondary)
+                                }
+                                Spacer()
+                                if c.autopilot { Image(systemName: "bolt.fill").foregroundStyle(.yellow) }
+                            }
+                        }
+                    }
+                    .onDelete { idx in idx.map { store.channels[$0] }.forEach(store.removeChannel) }
+                }
+            }
+            .navigationTitle("Canali")
+            .navigationDestination(for: UUID.self) { id in ChannelSettingsView(channelId: id) }
+        }
+    }
+}
+
+struct ChannelSettingsView: View {
+    @EnvironmentObject var store: AppStore
+    let channelId: UUID
+    @State private var c = Channel(title: "")
+    @State private var topic = ""
+    @State private var voices: [AVSpeechSynthesisVoice] = []
+    @State private var openProject: VideoProject?
+
+    var body: some View {
+        Form {
+            Section("Regole del canale (le seguono gli agenti)") {
+                TextField("Nome", text: $c.title)
+                TextField("Nicchia / argomento", text: $c.niche, axis: .vertical)
+                TextField("Tono di voce", text: $c.tone)
+                Picker("Lingua", selection: $c.language) {
+                    ForEach(["it-IT", "en-US", "es-ES", "fr-FR", "de-DE", "pt-BR"], id: \.self) { Text($0) }
+                }
+            }
+            Section("Voce") {
+                Picker("Voce", selection: $c.voiceIdentifier) {
+                    Text("Predefinita").tag("")
+                    ForEach(voices, id: \.identifier) { v in
+                        Text("\(v.name) · \(v.quality == .premium ? "Premium" : v.quality == .enhanced ? "Migliorata" : "Base")").tag(v.identifier)
+                    }
+                }
+                Button("Prova la voce") {
+                    let u = AVSpeechUtterance(string: "Ciao, questa e' la voce di \(c.title).")
+                    u.voice = AVSpeechSynthesisVoice(identifier: c.voiceIdentifier) ?? AVSpeechSynthesisVoice(language: c.language)
+                    VoicePreview.synth.speak(u)
+                }
+                Button("Usa la mia Voce personale") { Task { await VoiceEngine.requestPersonalVoice(); reloadVoices() } }
+                Text("Voci migliori: Impostazioni iPhone > Accessibilita' > Contenuto letto > Voci, scarica quelle \"Premium\".")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+            Section("Stile video") {
+                Picker("Formato", selection: $c.format) { ForEach(VideoFormat.allCases) { Text($0.label).tag($0) } }
+                Picker("Palette", selection: $c.palette) {
+                    ForEach(Palette.all, id: \.0) { Text($0.0).tag($0.1) }
+                }
+                Toggle("Musica di sottofondo generata", isOn: $c.music)
+                Picker("Visibilita'", selection: $c.privacy) { ForEach(Privacy.allCases) { Text($0.label).tag($0) } }
+            }
+            Section {
+                if c.lessons.isEmpty { Text("Ancora nessuna lezione: si riempie da sola con i video.").foregroundStyle(.secondary) }
+                ForEach(c.lessons, id: \.self) { Text($0).font(.caption) }
+                    .onDelete { c.lessons.remove(atOffsets: $0) }
+            } header: { Text("Memoria del canale (\(c.lessons.count))") } footer: {
+                Text("Lezioni imparate dal Critico, dal QA e dalle visualizzazioni: gli agenti le rileggono a ogni video. Scorri per cancellarne una.")
+            }
+            Section("Autopilota") {
+                Toggle("Attivo", isOn: $c.autopilot)
+                Stepper("Video per esecuzione: \(c.videosPerDay)", value: $c.videosPerDay, in: 1...6)
+            }
+            Section("Nuovo video") {
+                TextField("Argomento (vuoto = lo sceglie lo Stratega)", text: $topic)
+                Button {
+                    store.update(c)
+                    Task {
+                        store.busy = "Gli agenti scrivono il video"
+                        let p = await store.createProject(channel: c, topic: topic)
+                        store.busy = nil
+                        openProject = p
+                    }
+                } label: { Label("Crea con gli agenti", systemImage: "wand.and.stars") }
+            }
+        }
+        .navigationTitle(c.title)
+        .onAppear {
+            if let ch = store.channel(channelId) { c = ch }
+            reloadVoices()
+        }
+        .onChange(of: c.language) { reloadVoices() }
+        .onDisappear { if store.channel(channelId) != nil { store.update(c) } }
+        .navigationDestination(item: $openProject) { p in EditorView(projectId: p.id) }
+    }
+
+    private func reloadVoices() { voices = VoiceEngine.voices(language: c.language) }
+}
+
+@MainActor enum VoicePreview { static let synth = AVSpeechSynthesizer() }
