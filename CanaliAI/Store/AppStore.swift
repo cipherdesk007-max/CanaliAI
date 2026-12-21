@@ -39,6 +39,11 @@ final class AppStore: ObservableObject {
     @Published var continuous: Bool = UserDefaults.standard.bool(forKey: "continuous") {
         didSet { UserDefaults.standard.set(continuous, forKey: "continuous") }
     }
+    /// Tiene sul telefono solo quello che serve: i video gia' pubblicati su YouTube da piu' di 3 giorni
+    /// vengono tolti dal telefono (restano su YouTube; titolo, copione e statistiche restano nell'app).
+    @Published var keepOnlyNeeded: Bool = UserDefaults.standard.object(forKey: "keepOnlyNeeded") as? Bool ?? true {
+        didSet { UserDefaults.standard.set(keepOnlyNeeded, forKey: "keepOnlyNeeded"); if keepOnlyNeeded { cleanStorage() } }
+    }
     @Published var everyHours: Int = max(1, UserDefaults.standard.integer(forKey: "everyHours")) {
         didSet { UserDefaults.standard.set(everyHours, forKey: "everyHours") }
     }
@@ -59,11 +64,43 @@ final class AppStore: ObservableObject {
             UserDefaults.standard.set(true, forKey: "migratedOnDeviceAI")
         }
         applySetupFile()
+        cleanStorage()
+        NotificationCenter.default.addObserver(forName: UIApplication.didReceiveMemoryWarningNotification, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.handleMemoryWarning() }
+        }
         if !FileManager.default.fileExists(atPath: dbURL.path) { save() }  // cosi' il Mac (USB) trova l'app
     }
 
     /// Impostazioni preparate dal Mac via USB (training/pc/usb_sync.py) o messe a mano in File > CanaliAI.
     /// Si applicano una volta, poi il file viene rinominato in canaliai-setup.applied.json.
+    func cleanStorage() {
+        guard keepOnlyNeeded else { return }
+        let fm = FileManager.default
+        var freed: Int64 = 0
+        for i in projects.indices where projects[i].status == .uploaded && projects[i].youtubeVideoId != nil
+            && (projects[i].publishAt ?? projects[i].createdAt) < Date().addingTimeInterval(-3 * 86400) {
+            for name in [projects[i].videoFile, projects[i].thumbnailFile].compactMap({ $0 }) {
+                let u = videosDir.appendingPathComponent(name)
+                freed += (try? fm.attributesOfItem(atPath: u.path)[.size] as? Int64) ?? 0
+                try? fm.removeItem(at: u)
+            }
+            projects[i].videoFile = nil
+            projects[i].thumbnailFile = nil
+        }
+        // avanzi di rendering interrotti
+        for f in (try? fm.contentsOfDirectory(at: videosDir, includingPropertiesForKeys: nil)) ?? []
+        where f.lastPathComponent.hasSuffix(".video.mp4") || ["caf", "m4a"].contains(f.pathExtension) {
+            if busy == nil { try? fm.removeItem(at: f) }
+        }
+        if freed > 0 { save(); log("Spazio", String(format: "liberati %.0f MB (video gia' su YouTube)", Double(freed) / 1_048_576)) }
+    }
+
+    /// iOS chiede memoria: libera subito il modello AI (si ricarica da solo quando serve).
+    func handleMemoryWarning() {
+        AppStore.diary("iOS: avviso memoria bassa, libero il modello AI")
+        Task { await MLXEngine.shared.unload() }
+    }
+
     func applySetupFile() {
         let url = docs.appendingPathComponent("canaliai-setup.json")
         guard let data = try? Data(contentsOf: url),
@@ -233,6 +270,8 @@ final class AppStore: ObservableObject {
         await team.publisher(&p, channel: channel, slot: slot)
         p.prompts = await collector.all()
         update(p)
+        // "quello che serve quando serve": finita la scrittura, il modello esce dalla memoria
+        await MLXEngine.shared.unload()
         return p
     }
 
@@ -301,6 +340,8 @@ final class AppStore: ObservableObject {
             let final = base.appendingPathExtension("mp4")
             try await Muxer.mux(video: silent, narration: narration.url, to: final)
             try? FileManager.default.removeItem(at: silent)
+            // file temporanei: servono solo per unire audio e video
+            for ext in ["caf", "m4a"] { try? FileManager.default.removeItem(at: base.appendingPathExtension(ext)) }
             progress = 1
             p.videoFile = final.lastPathComponent
             if FileManager.default.fileExists(atPath: thumb.path) { p.thumbnailFile = thumb.lastPathComponent }
@@ -330,6 +371,7 @@ final class AppStore: ObservableObject {
             }
             p.youtubeVideoId = id
             p.status = .uploaded
+            cleanStorage()
             if let t = p.thumbnailFile {
                 do { try await YouTubeAPI.setThumbnail(videoId: id, file: videosDir.appendingPathComponent(t), token: token) }
                 catch { log("Editore", "miniatura non impostata (verifica il canale su youtube.com/verify): \(error.localizedDescription)") }

@@ -102,6 +102,11 @@ struct SettingsView: View {
                 }
                 PCSection()
                 Section {
+                    Toggle("Tieni sul telefono solo cio' che serve", isOn: $store.keepOnlyNeeded)
+                } footer: {
+                    Text("Il modello AI si carica solo mentre gli agenti scrivono e si libera subito dopo e prima del 3D. I file temporanei si cancellano da soli. I video pubblicati su YouTube da piu' di 3 giorni escono dal telefono: restano su YouTube.")
+                }
+                Section {
                     DisclosureGroup("Avanzate") {
                         Picker("Motore", selection: $store.engineKind) {
                             ForEach(EngineKind.available) { Text($0.label).tag($0) }

@@ -192,8 +192,10 @@ actor MLXEngine: LLMEngine {
         let id = Self.modelId
         try await preload()
         guard let container else { throw LLMError.unavailable("modello non caricato") }
-        let session = ChatSession(container, instructions: system,
-                                  generateParameters: GenerateParameters(maxTokens: 1500, temperature: 0.7))
+        // memoria del contesto (KV cache) a 8 bit: circa meta' RAM, stessa qualita' per testi brevi come i nostri
+        var params = GenerateParameters(maxTokens: 1500, temperature: 0.7)
+        params.kvBits = 8
+        let session = ChatSession(container, instructions: system, generateParameters: params)
         // "/no_think" disattiva il ragionamento lungo di Qwen3: piu' veloce e JSON piu' pulito.
         let suffix = Self.isQwen3(id) ? "\n/no_think" : ""
         return try await session.respond(to: prompt + suffix)
