@@ -1,0 +1,62 @@
+import Foundation
+
+/// STUDIO DEGLI ORARI: quando pubblicare per avere piu' visualizzazioni.
+/// Parte da fasce sensate per l'Italia (pausa pranzo e sera; i video lunghi meglio la sera) e poi impara
+/// dai video del canale: media delle visualizzazioni per ora di uscita, pesata con le fasce di partenza
+/// finche' i dati sono pochi. I canali non escono mai tutti insieme (almeno 40 minuti di distanza).
+enum ScheduleStudy {
+    static let shortPrior: [Int: Double] = [12: 1.0, 13: 0.95, 18: 0.9, 19: 0.95, 20: 1.0, 21: 0.95, 14: 0.8, 17: 0.8, 22: 0.75, 9: 0.6, 8: 0.55, 23: 0.5]
+    static let longPrior: [Int: Double] = [18: 1.0, 19: 1.0, 20: 0.95, 17: 0.9, 21: 0.85, 14: 0.75, 15: 0.7, 16: 0.75, 12: 0.6, 10: 0.5]
+
+    struct HourScore: Hashable { let hour: Int; let score: Double; let samples: Int }
+
+    /// Classifica delle ore per un canale e un tipo di video (le migliori prima).
+    static func ranking(_ projects: [VideoProject], long: Bool, calendar: Calendar = .current) -> [HourScore] {
+        let prior = long ? longPrior : shortPrior
+        let seen = projects.filter { $0.isLong == long && $0.status == .uploaded && $0.views != nil }
+        let mean = seen.isEmpty ? 1.0 : max(1.0, Double(seen.compactMap(\.views).reduce(0, +)) / Double(seen.count))
+        var byHour: [Int: [Double]] = [:]
+        for p in seen {
+            let h = calendar.component(.hour, from: p.publishAt ?? p.createdAt)
+            byHour[h, default: []].append(Double(p.views ?? 0) / mean)   // 1.0 = nella media del canale
+        }
+        let k = 3.0  // "peso" delle fasce di partenza: servono ~3 video in un'ora per contare quanto loro
+        return Set(prior.keys).union(byHour.keys).map { h in
+            let v = byHour[h] ?? []
+            let p = prior[h] ?? 0.4
+            return HourScore(hour: h, score: (v.reduce(0, +) + p * k) / (Double(v.count) + k), samples: v.count)
+        }.sorted { $0.score > $1.score || ($0.score == $1.score && $0.hour < $1.hour) }
+    }
+
+    /// La prossima uscita libera per questo canale: dal giorno dopo, nelle ore migliori, al massimo
+    /// `perDay` video al giorno per canale e mai a meno di 40 minuti da un'altra uscita (di qualsiasi canale).
+    static func nextSlot(channel: Channel, long: Bool, all: [VideoProject], now: Date = Date(), calendar: Calendar = .current) -> Date {
+        let mine = all.filter { $0.channelId == channel.id }
+        let hours = ranking(mine, long: long, calendar: calendar).prefix(6).map(\.hour)
+        let taken = all.compactMap { $0.status == .uploaded || $0.status == .rendered || $0.status == .draft || $0.status == .uploading ? $0.publishAt : nil }
+            .filter { $0 > now }
+        let perDay = max(1, channel.videosPerDay)
+        let offset = channel.id.uuidString.unicodeScalars.reduce(0) { $0 + Int($1.value) } % 4 * 10   // ogni canale ha i suoi minuti (0, 10, 20, 30), sempre uguali
+        for day in 1...60 {
+            guard let d = calendar.date(byAdding: .day, value: day, to: calendar.startOfDay(for: now)) else { continue }
+            let today = mine.compactMap(\.publishAt).filter { calendar.isDate($0, inSameDayAs: d) }
+            if today.count >= perDay { continue }
+            for h in hours {
+                guard let slot = calendar.date(bySettingHour: h, minute: offset, second: 0, of: d) else { continue }
+                if today.contains(where: { abs($0.timeIntervalSince(slot)) < 3 * 3600 }) { continue }   // stesso canale: almeno 3 ore
+                if taken.contains(where: { abs($0.timeIntervalSince(slot)) < 40 * 60 }) { continue }
+                return slot
+            }
+        }
+        return calendar.date(byAdding: .day, value: 1, to: now) ?? now
+    }
+
+    /// Testo per lo studio del canale e per la chat.
+    static func report(_ mine: [VideoProject]) -> String {
+        func line(_ long: Bool) -> String {
+            let r = ranking(mine, long: long).prefix(4)
+            return r.map { "\($0.hour):00" + ($0.samples > 0 ? " (\($0.samples) video)" : "") }.joined(separator: ", ")
+        }
+        return "Orari migliori Shorts: \(line(false))\nOrari migliori video lunghi: \(line(true))"
+    }
+}

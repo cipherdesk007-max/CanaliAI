@@ -50,7 +50,7 @@ final class AppStore: ObservableObject {
         didSet { UserDefaults.standard.set(everyHours, forKey: "everyHours") }
     }
 
-    private let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+    let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
     var videosDir: URL { docs.appendingPathComponent("Videos", isDirectory: true) }
     private var dbURL: URL { docs.appendingPathComponent("canaliai.json") }
     private var runningTask: Task<Void, Never>?
@@ -186,12 +186,17 @@ final class AppStore: ObservableObject {
     // MARK: canali
 
     /// Collega un canale e lo mette subito al lavoro: l'Analista studia il canale, poi parte l'autopilota.
-    func connectChannel() async {
+    /// `into`: un canale creato nell'app (es. "AI Spiegata") a cui collegare l'account YouTube, tenendo le sue regole.
+    func connectChannel(into localId: UUID? = nil) async {
         do {
             let tokens = try await GoogleAuth.shared.signIn()
             let info = try await YouTubeAPI.myChannel(token: tokens.accessToken)
-            let isNew = !channels.contains { $0.youtubeChannelId == info.id }
-            var c = channels.first { $0.youtubeChannelId == info.id } ?? Channel(title: info.title)
+            let local = localId.flatMap { id in channels.first { $0.id == id && !$0.isConnected } }
+            let isNew = local == nil && !channels.contains { $0.youtubeChannelId == info.id }
+            var c = channels.first { $0.youtubeChannelId == info.id } ?? local ?? Channel(title: info.title)
+            if let local, local.title != info.title {
+                log("Account", "il canale su YouTube si chiama \"\(info.title)\": il nome si cambia da YouTube Studio > Personalizzazione")
+            }
             c.youtubeChannelId = info.id
             c.title = info.title
             c.thumbnailURL = info.thumbnail
@@ -263,6 +268,15 @@ final class AppStore: ObservableObject {
         }
     }
 
+    /// Nel calendario i video lunghi hanno il prefisso "Lungo: ".
+    static let longPrefix = "Lungo: "
+    static func takePlanned(_ channel: inout Channel, long: Bool) -> String? {
+        guard var plan = channel.plan, let i = plan.firstIndex(where: { $0.hasPrefix(longPrefix) == long }) else { return nil }
+        let item = plan.remove(at: i)
+        channel.plan = plan
+        return long ? String(item.dropFirst(longPrefix.count)) : item
+    }
+
     func createProject(channel: Channel, topic: String?, slot: Int = 0, kind: VideoKind? = nil, extraResearch: String = "") async -> VideoProject {
         let ownsBusy = busy == nil
         if ownsBusy { busy = "Gli agenti scrivono il video" }
@@ -279,8 +293,12 @@ final class AppStore: ObservableObject {
         let history = mine.map(\.topic)
         let performance = mine.compactMap { p in p.views.map { (p.youtubeTitle, $0) } }
         let chosen: String
-        if topic?.isEmpty ?? true { team.memory.trending = await trending(for: channel).map(\.title) }
+        // calendario editoriale: se c'e' un argomento gia' deciso per questo tipo di video, si usa quello (e si toglie)
+        let planned = (topic?.isEmpty ?? true) ? Self.takePlanned(&channel, long: long) : nil
+        if let planned, var latest = self.channel(channel.id) { latest.plan = channel.plan; update(latest) }
+        if (topic?.isEmpty ?? true) && planned == nil { team.memory.trending = await trending(for: channel).map(\.title) }
         if let topic, !topic.isEmpty { chosen = topic }
+        else if let planned { chosen = planned }
         else { chosen = await team.strategist(channel: channel, history: history, count: 1, performance: performance, long: long).first ?? channel.niche }
         if ownsBusy { busy = "Il Ricercatore legge le fonti" }
         team.memory.research = await team.researcher(topic: chosen, channel: channel) + extraResearch
@@ -334,9 +352,10 @@ final class AppStore: ObservableObject {
         for lesson in Self.lessons(fromQA: issues) { channel.learn(lesson) }
         // salva solo la memoria, senza sovrascrivere altre modifiche fatte nel frattempo al canale
         if var latest = self.channel(channel.id) { latest.lessons = channel.lessons; update(latest) }
-        await team.publisher(&p, channel: channel, slot: slot)
+        await team.publisher(&p, channel: channel, all: projects)
         p.prompts = await collector.all()
         update(p)
+        if let latest = self.channel(channel.id) { writeChannelFolder(latest) }
         // "quello che serve quando serve": finita la scrittura, il modello esce dalla memoria
         await MLXEngine.shared.unload()
         return p
@@ -503,6 +522,7 @@ final class AppStore: ObservableObject {
                 }
             }
             log("Analista", "statistiche aggiornate per \(channel.title)")
+            writeChannelFolder(self.channel(channel.id) ?? channel)
             let ranked = projects.filter { $0.channelId == channel.id && $0.views != nil }.sorted { ($0.views ?? 0) > ($1.views ?? 0) }
             if ranked.count >= 4, let top = ranked.first, let low = ranked.last, (top.views ?? 0) > 2 * max(1, low.views ?? 0) {
                 var c = channel

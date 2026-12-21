@@ -23,6 +23,8 @@ final class GoogleAuth: NSObject, ASWebAuthenticationPresentationContextProvidin
 
     static let scopes = [
         "https://www.googleapis.com/auth/youtube.upload",
+        // gestione del canale (descrizione, parole chiave, copertina): con account collegati prima va ricollegato l'account
+        "https://www.googleapis.com/auth/youtube",
         "https://www.googleapis.com/auth/youtube.readonly",
         "openid", "email",
     ]

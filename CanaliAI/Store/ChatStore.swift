@@ -9,6 +9,8 @@ struct ChatMessage: Identifiable, Codable, Hashable {
     var projectId: UUID? = nil
     /// Anteprima di una pagina o di un video (quello che l'AI sta guardando).
     var link: String? = nil
+    /// Immagine allegata (es. la copertina del canale): percorso dentro Documents.
+    var image: String? = nil
     var date = Date()
     /// Domanda fatta al modello e sua risposta JSON: con 👍 (o azione riuscita e mai corretta) diventa un esempio di training.
     var record: PromptRecord? = nil
@@ -55,8 +57,8 @@ final class ChatStore: ObservableObject {
         }
     }
 
-    private func post(_ text: String, projectId: UUID? = nil, link: String? = nil, record: PromptRecord? = nil, answer: String? = nil) {
-        messages.append(ChatMessage(fromUser: false, text: text, projectId: projectId, link: link, record: record, answer: answer))
+    private func post(_ text: String, projectId: UUID? = nil, link: String? = nil, image: String? = nil, record: PromptRecord? = nil, answer: String? = nil) {
+        messages.append(ChatMessage(fromUser: false, text: text, projectId: projectId, link: link, image: image, record: record, answer: answer))
         save()
     }
 
@@ -111,7 +113,7 @@ final class ChatStore: ObservableObject {
                action.topic == nil || action.topic!.lowercased().contains("quest") || action.topic!.lowercased().contains("link") || !urls.isEmpty {
                 action.topic = action.topic.flatMap { $0.lowercased().contains("quest") || $0.lowercased().contains("link") ? nil : $0 } ?? pg.title
             }
-            await perform(action, store: store)
+            await perform(action, store: store, said: text)
         } else if !urls.isEmpty, store.engine == nil, let pg = pages.first {
             post("Ho letto \"\(pg.title)\": \(pg.text.prefix(400))…\nVuoi che ci faccia uno Short o un video lungo?")
         }
@@ -119,10 +121,13 @@ final class ChatStore: ObservableObject {
 
     // MARK: azioni
 
-    private func perform(_ a: ChatBrain.Action, store: AppStore) async {
+    private func perform(_ a: ChatBrain.Action, store: AppStore, said: String = "") async {
         func channel() -> Channel? {
             if let name = a.channel?.lowercased(), !name.isEmpty,
                let c = store.channels.first(where: { $0.title.lowercased().contains(name) || name.contains($0.title.lowercased()) }) { return c }
+            // il nome del canale scritto nel messaggio ("collega Cucina Lampo")
+            let msg = said.lowercased()
+            if let c = store.channels.filter({ msg.contains($0.title.lowercased()) }).max(by: { $0.title.count < $1.title.count }) { return c }
             return store.channels.first { $0.contentMix != .shorts } ?? store.channels.first
         }
         switch a.name {
@@ -160,6 +165,37 @@ final class ChatStore: ObservableObject {
             for p in last { post("\(p.youtubeTitle) · \(p.status.label)\(p.views.map { " · \($0) visualizzazioni" } ?? "")", projectId: p.id) }
         case "stato":
             post(store.chatState())
+        case "cerca":
+            let q = (a.topic ?? a.value).flatMap { $0.isEmpty ? nil : $0 } ?? said
+            post("Cerco su internet: **\(q)**")
+            let results = await WebFinder.search(q)
+            guard !results.isEmpty else { post("Non trovo risultati (niente rete o ricerca bloccata). Prova a mandarmi direttamente un link."); return }
+            var read: [LinkReader.Page] = []
+            for r in results.prefix(2) {
+                AgentBrowser.shared.show(r.url)
+                if let pg = await LinkReader.read(r.url) { read.append(pg) }
+            }
+            pages = read
+            if let engine = store.engine {
+                let system = "Sei l'assistente di CanaliAI. Rispondi in italiano, breve e chiaro, usando SOLO le fonti qui sotto. Cita le fonti con [1], [2]. Se le fonti non bastano, dillo."
+                let answer = (try? await engine.complete(system: system, prompt: "Domanda: \(q)\n\n" + WebFinder.block(results, pages: read))) ?? ""
+                let clean = ChatBrain.parse(answer).reply
+                post(clean.isEmpty ? "Ecco cosa ho trovato:" : clean)
+            } else {
+                post("Ecco cosa ho trovato:")
+            }
+            for (i, r) in results.prefix(3).enumerated() { post("[\(i + 1)] **\(r.title)**\n\(r.snippet)", link: r.url.absoluteString) }
+            post("Vuoi che ci faccia uno Short o un video lungo? Uso queste pagine come fonti.")
+        case "apri":
+            guard let s = a.value ?? a.topic, let u = LinkReader.links(in: s).first ?? URL(string: s), u.host != nil else {
+                post("Mandami l'indirizzo da aprire."); return
+            }
+            post("Apro e leggo la pagina…", link: u.absoluteString)
+            AgentBrowser.shared.show(u)
+            if let pg = await LinkReader.read(u) {
+                pages = [pg]
+                post("**\(pg.title)**\n\(pg.text.prefix(500))…\nVuoi che ne parli o che ci faccia un video?")
+            } else { post("Non riesco ad aprirla (sito bloccato o niente rete).") }
         case "tendenze":
             guard let c = channel() else { post("Prima crea un canale (dimmi \"crea il canale AI\")."); return }
             guard c.isConnected else { post("Per guardare i video piu' visti uso l'API di YouTube: collega \(c.title) a YouTube in Canali."); return }
@@ -192,6 +228,7 @@ final class ChatStore: ObservableObject {
                 c.mix = l.contains("entramb") || l.contains("both") || l.contains("+") ? .both : (l.contains("lung") || l.contains("long") ? .long : .shorts)
             case "videosperday", "video": if let n = Int(v.filter(\.isNumber)) { c.videosPerDay = max(1, min(6, n)) }
             case "autopilot", "autopilota": c.autopilot = ["on", "si", "sì", "true", "attivo"].contains(v.lowercased())
+            case "brief", "obiettivo", "descrizione": c.brief = v
             case "privacy", "visibilita":
                 let l = v.lowercased()
                 c.privacy = l.contains("pubbl") || l.contains("public") ? .public : (l.contains("elenco") || l.contains("unlisted") ? .unlisted : .private)
@@ -208,6 +245,42 @@ final class ChatStore: ObservableObject {
                 store.runAutopilot()
                 post("Autopilota avviato\(any ? " (l'ho attivato sul canale)" : ""): preparo, renderizzo e pubblico da sola. Tieni l'app aperta e il telefono in carica.")
             }
+        case "aggiorna_canale":
+            guard let c = channel() else { post("Prima crea un canale (dimmi \"crea il canale AI\")."); return }
+            post("Scrivo descrizione e parole chiave di \(c.title) guardando i video che vanno…")
+            post(await store.refreshBranding(c))
+        case "copertina":
+            guard let c = channel() else { post("Prima crea un canale."); return }
+            let (file, msg) = await store.applyBanner(c, tagline: a.value)
+            post(msg, image: file.map { String($0.path.dropFirst(store.docs.path.count + 1)) })
+        case "calendario":
+            guard let c = channel() else { post("Prima crea un canale (dimmi \"crea il canale AI\")."); return }
+            if store.working { post("Sto lavorando (\(store.busy ?? "autopilota")): faccio il calendario appena finisco."); return }
+            let days = Int((a.value ?? "").filter(\.isNumber)).map { max(1, min(14, $0)) } ?? 7
+            post("Lo Stratega pianifica \(days) giorni di \(c.title) (argomenti nuovi, orari studiati)…")
+            post(await store.makeCalendar(c, days: days) + "\nL'autopilota li fa in quest'ordine e li programma su YouTube. Vuoi cambiare qualcosa? Dimmelo.")
+        case "orari":
+            guard let c = channel() else { post("Prima crea un canale."); return }
+            let mine = store.projects.filter { $0.channelId == c.id }
+            let next = ScheduleStudy.nextSlot(channel: c, long: store.nextKind(for: c) == .long, all: store.projects)
+            post("**Orari di \(c.title)**\n" + ScheduleStudy.report(mine)
+                 + "\nProssima uscita: \(ChannelFolder.dateFormat.string(from: next)).\n"
+                 + "All'inizio uso gli orari che rendono di piu' in Italia; con le visualizzazioni dei tuoi video li correggo da sola. Canali diversi non escono mai insieme.")
+            store.writeChannelFolder(c)
+        case "nuovo_canale":
+            let title = (a.channel ?? a.topic ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+            let brief = (a.value ?? said).trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !title.isEmpty else { post("Come si chiama il canale e di cosa parla?"); return }
+            let c = store.newChannel(title: title, brief: brief)
+            post("Creato \"\(c.title)\" (\(c.contentMix.label)). La sua memoria e' in File > CanaliAI > Canali > \(ChannelFolder.name(c)). Ora dimmi \"collega \(c.title)\" per collegarlo al tuo account YouTube, poi \"fai il calendario\".")
+        case "collega":
+            let target = channel().flatMap { $0.isConnected ? nil : $0 }
+            post("Apro l'accesso Google\(target.map { " per \($0.title)" } ?? ""): scegli l'account del canale.")
+            let before = Set(store.channels.filter(\.isConnected).map(\.id))
+            await store.connectChannel(into: target?.id)
+            if let c = store.channels.first(where: { $0.isConnected && !before.contains($0.id) }) {
+                post("Collegato **\(c.title)**. Da ora posso pubblicare e programmare i video, e aggiornare descrizione e copertina.")
+            } else if let e = store.errorMessage { post("Non collegato: \(e)"); store.errorMessage = nil }
         case "nuovo_canale_ai":
             store.update(Channel.aiPreset())
             post("Creato \"AI Spiegata\": Shorts + video lunghi in italiano, gli argomenti li scelgo io. Collegalo a YouTube da Canali quando vuoi.")

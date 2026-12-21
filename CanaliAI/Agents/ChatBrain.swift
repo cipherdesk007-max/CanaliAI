@@ -23,10 +23,18 @@ enum ChatBrain {
         ("pubblica", "carica su YouTube l'ultimo video pronto (channel facoltativo)"),
         ("mostra", "mostra in chat gli ultimi video"),
         ("stato", "cosa sta facendo l'app, video pronti e pubblicati"),
+        ("cerca", "cerca su internet e risponde con le fonti (topic = cosa cercare): per notizie, fatti, idee, video da guardare"),
+        ("apri", "apre e legge una pagina o un video (value = indirizzo)"),
         ("tendenze", "guarda su YouTube i video piu' visti del mese nella nicchia del canale (channel facoltativo)"),
+        ("calendario", "pianifica i prossimi video del canale con gli orari studiati (channel, value = quanti giorni, di solito 7)"),
+        ("orari", "spiega gli orari migliori per pubblicare sul canale e la prossima uscita (channel)"),
+        ("aggiorna_canale", "scrive e mette su YouTube descrizione e parole chiave del canale (channel)"),
+        ("copertina", "crea la copertina del canale con i suoi colori e la mette su YouTube (channel, value = frase sotto il nome, facoltativa)"),
+        ("nuovo_canale", "crea un nuovo canale (channel = nome, value = di cosa parla e cosa vuole l'utente, con parole sue)"),
+        ("collega", "collega un canale al suo account YouTube (channel)"),
         ("statistiche", "legge da YouTube le visualizzazioni e dice cosa funziona"),
         ("impara", "salva una lezione nella memoria del canale (channel, value = la lezione): usala quando l'utente dice cosa non gli piace o cosa vuole"),
-        ("imposta", "cambia una regola del canale (channel, field: niche | tone | mix | videosPerDay | autopilot | privacy, value)"),
+        ("imposta", "cambia una regola del canale (channel, field: niche | tone | mix | videosPerDay | autopilot | privacy | brief, value)"),
         ("autopilota", "avvia o ferma l'autopilota (value: on | off)"),
         ("nuovo_canale_ai", "crea il canale pronto AI Spiegata"),
         ("addestra", "prepara i dati per addestrare il modello sul PC"),
@@ -46,6 +54,10 @@ enum ChatBrain {
         {"reply": "Ci penso io: scaletta, capitoli e 3D. Te lo mando qui appena e' pronto.", "action": {"name": "crea_lungo", "channel": "AI Spiegata", "topic": "Come funziona ChatGPT"}}
         Utente: i ganci sono troppo lenti
         {"reply": "Ricevuto: da ora apro con la frase piu' forte nei primi due secondi.", "action": {"name": "impara", "channel": "AI Spiegata", "value": "Il gancio deve colpire nei primi due secondi: apri con il fatto piu' sorprendente."}}
+        Utente: apri un canale di ricette veloci, si chiama Cucina Lampo, solo short simpatici
+        {"reply": "Creo Cucina Lampo: Shorts di ricette veloci con tono simpatico. Poi lo colleghiamo a YouTube.", "action": {"name": "nuovo_canale", "channel": "Cucina Lampo", "value": "ricette veloci, solo Shorts, tono simpatico"}}
+        Utente: organizza la settimana di AI Spiegata
+        {"reply": "Preparo il calendario di 7 giorni con gli orari migliori.", "action": {"name": "calendario", "channel": "AI Spiegata", "value": "7"}}
         Utente: ciao come va?
         {"reply": "Tutto bene! Vuoi che prepari uno Short o un video lungo?", "action": null}
 
@@ -77,6 +89,28 @@ enum ChatBrain {
         let t = text.lowercased().folding(options: .diacriticInsensitive, locale: Locale(identifier: "it_IT"))
         func has(_ words: String...) -> Bool { words.contains { t.contains($0) } }
         let topic = extractTopic(text)
+        if has("cerca su internet", "cerca online", "cerca sul web", "cercami", "googla", "cerca in rete", "cerca su google") || t.hasPrefix("cerca ") {
+            var q = text
+            for k in ["cerca su internet", "cerca online", "cerca sul web", "cercami", "googla", "cerca in rete", "cerca su google", "cerca"] {
+                if let r = q.range(of: k, options: .caseInsensitive) { q.removeSubrange(r); break }
+            }
+            q = q.trimmingCharacters(in: .whitespacesAndNewlines.union(.punctuationCharacters))
+            return Action(name: "cerca", topic: q.isEmpty ? nil : q)
+        }
+        if has("calendario", "programma la settimana", "pianifica", "organizza la settimana", "piano editoriale", "programmazione") {
+            return Action(name: "calendario", channel: channelName(text))
+        }
+        if has("orari", "a che ora", "quando pubblic", "che ora") { return Action(name: "orari", channel: channelName(text)) }
+        if has("copertina", "banner") { return Action(name: "copertina", channel: channelName(text)) }
+        if has("descrizione del canale", "aggiorna il canale", "parole chiave", " seo", "sistema il canale", "migliora il canale") {
+            return Action(name: "aggiorna_canale", channel: channelName(text))
+        }
+        if has("collega", "connetti", "accedi a youtube", "login") && !has("telefono", "pc", "mac", "cavo") {
+            return Action(name: "collega", channel: channelName(text))
+        }
+        if has("nuovo canale", "crea un canale", "apri un canale", "fai un canale") && !has("canale ai", "canale sull'ai", "canale di intelligenza", "canale intelligenza") {
+            return Action(name: "nuovo_canale", channel: quotedOrCalled(text), value: text)
+        }
         if has("tendenz", "piu' visti", "più visti", "top video", "video top", "cosa va forte", "virali") { return Action(name: "tendenze") }
         if has("statistic", "visualizzazioni", "quante view", "come vanno") { return Action(name: "statistiche") }
         if has("mostra", "fammi vedere", "ultimi video", "fammeli vedere") { return Action(name: "mostra") }
@@ -91,6 +125,32 @@ enum ChatBrain {
         }
         if has("addestra", "allena", "training") { return Action(name: "addestra") }
         if has("stato", "cosa stai facendo", "a che punto") { return Action(name: "stato") }
+        return nil
+    }
+
+    /// Nome del canale citato nel messaggio ("…di AI Spiegata", "…per Cucina Lampo"): lo risolve ChatStore sui canali veri.
+    static func channelName(_ text: String) -> String? {
+        for key in [" di ", " per ", " del canale ", " canale "] {
+            if let r = text.range(of: key, options: [.caseInsensitive, .backwards]) {
+                let s = String(text[r.upperBound...]).trimmingCharacters(in: .whitespacesAndNewlines.union(.punctuationCharacters))
+                if !s.isEmpty, s.split(separator: " ").count <= 4 { return s }
+            }
+        }
+        return nil
+    }
+
+    /// "…si chiama Cucina Lampo, …" o "…canale \"Cucina Lampo\"" -> "Cucina Lampo"
+    static func quotedOrCalled(_ text: String) -> String? {
+        if let m = text.range(of: #"["“«]([^"”»]{2,40})["”»]"#, options: .regularExpression) {
+            return String(text[m]).trimmingCharacters(in: CharacterSet(charactersIn: "\"“”«» "))
+        }
+        for key in ["si chiama ", "chiamato ", "chiamalo ", "nome "] {
+            if let r = text.range(of: key, options: .caseInsensitive) {
+                let rest = text[r.upperBound...].prefix { !",.;:!?\n".contains($0) }
+                let name = rest.split(separator: " ").prefix(4).joined(separator: " ")
+                if !name.isEmpty { return name }
+            }
+        }
         return nil
     }
 

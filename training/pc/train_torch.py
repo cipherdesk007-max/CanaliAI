@@ -78,6 +78,14 @@ def encode(tok, msgs, max_len):
     return f_ids, labels
 
 
+def targets(model):
+    """Livelli lineari da adattare: attenzione + MLP (Qwen3), e anche l'attenzione lineare di Qwen3.5."""
+    want = {"q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj",
+            "in_proj_qkv", "in_proj_z", "out_proj"}
+    have = {n.split(".")[-1] for n, m in model.named_modules() if isinstance(m, torch.nn.Linear)}
+    return sorted(want & have)
+
+
 def pick_device(want):
     if want != "auto":
         return want
@@ -165,14 +173,17 @@ def main():
     if not train:
         sys.exit("Nessun esempio utilizzabile.")
 
-    model = AutoModelForCausalLM.from_pretrained(a.model, torch_dtype=dtype)
+    try:  # transformers 5: "dtype"; versioni vecchie: "torch_dtype"
+        model = AutoModelForCausalLM.from_pretrained(a.model, dtype=dtype)
+    except TypeError:
+        model = AutoModelForCausalLM.from_pretrained(a.model, torch_dtype=dtype)
     model.to(device)
     model.config.use_cache = False
     if hasattr(model, "gradient_checkpointing_enable"):
         model.gradient_checkpointing_enable()
         model.enable_input_require_grads()
     cfg = LoraConfig(r=a.rank, lora_alpha=a.rank * 2, lora_dropout=0.05, task_type="CAUSAL_LM",
-                     target_modules=["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"])
+                     target_modules=targets(model))
     model = get_peft_model(model, cfg)
     for p in model.parameters():  # adattatori in fp32 anche con modello fp16
         if p.requires_grad:
@@ -234,7 +245,8 @@ def main():
     log("unisco l'adattatore al modello…")
     merged = model.merge_and_unload()
     merged.config.use_cache = True
-    merged = merged.to(torch.float16 if device == "cuda" else torch.float32)
+    # bfloat16 = meta' spazio su disco (2B: ~4 GB invece di 8); mlx_export.py e il server lo leggono
+    merged = merged.to(torch.float16 if device == "cuda" else torch.bfloat16)
     merged.save_pretrained(out / "merged", safe_serialization=True)
     tok.save_pretrained(out / "merged")
     (out / "merged" / "canaliai.json").write_text(json.dumps(

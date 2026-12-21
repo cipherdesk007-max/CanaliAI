@@ -37,6 +37,10 @@ struct Channel: Identifiable, Codable, Hashable {
     /// Che video fa il canale: solo Shorts, solo video lunghi spiegati a capitoli, o entrambi (nil = solo Shorts).
     var mix: ContentMix? = nil
     var contentMix: ContentMix { mix ?? .shorts }
+    /// Calendario editoriale: i prossimi argomenti decisi dallo Stratega (l'autopilota li usa in ordine).
+    var plan: [String]? = nil
+    /// Cosa vuoi da questo canale, con parole tue (dalla chat): gli agenti lo rileggono sempre.
+    var brief: String? = nil
     var isConnected: Bool { !youtubeChannelId.isEmpty }
 
     /// Canale pronto sull'intelligenza artificiale: Shorts 3D + video lunghi che spiegano, in italiano.

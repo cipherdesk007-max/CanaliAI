@@ -103,7 +103,7 @@ struct AgentTeam {
         Canale: \(channel.title)
         Nicchia: \(channel.niche)
         Tono: \(channel.tone)
-        Lingua delle risposte: \(channel.language)
+        Lingua delle risposte: \(channel.language)\(channel.brief.map { "\nCosa vuole il proprietario del canale: \($0)" } ?? "")
         Argomenti gia' fatti (NON ripeterli e non fare varianti troppo simili): \(history.suffix(60).joined(separator: "; "))
         \(Self.performanceNote(performance))\(memory.trendingBlock)
 
@@ -161,7 +161,7 @@ struct AgentTeam {
         let system = "Sei uno sceneggiatore di YouTube Shorts di successo. Scrivi testi da leggere ad alta voce: ritmo, frasi corte, nessuna parola inutile. " + Self.jsonOnly + "\n" + RuleBook.writerRules
         var prompt = """
         Argomento: \(topic)
-        Canale: \(channel.title) · nicchia: \(channel.niche) · tono: \(channel.tone) · lingua: \(channel.language)
+        Canale: \(channel.title) · nicchia: \(channel.niche) · tono: \(channel.tone) · lingua: \(channel.language)\(channel.brief.map { "\nCosa vuole il proprietario del canale: \($0)" } ?? "")
 
         Struttura (5-7 frasi, una per scena, 25-45 secondi in tutto):
         1. gancio: una domanda o un fatto sorprendente, max 12 parole
@@ -346,6 +346,26 @@ struct AgentTeam {
         return WebResearch.block(facts)
     }
 
+    // 6. BRAND: descrizione del canale e parole chiave per YouTube (SEO), dal tema e dai video che vanno
+    struct Brand: Decodable { let description: String; let keywords: [String] }
+    func brand(channel: Channel, bestTitles: [String], trending: [String]) async -> Brand? {
+        await log("Brand", "scrivo descrizione e parole chiave di \(channel.title)")
+        let system = "Sei un esperto di crescita di canali YouTube (SEO e community). " + Self.jsonOnly
+        let prompt = """
+        Canale: \(channel.title)
+        Nicchia: \(channel.niche)
+        Tono: \(channel.tone) · lingua: \(channel.language)
+        \(channel.brief.map { "Cosa vuole il proprietario: \($0)\n" } ?? "")Video migliori del canale: \(bestTitles.prefix(5).joined(separator: "; "))
+        Video che vanno forte nella nicchia: \(trending.prefix(5).joined(separator: "; "))
+
+        Scrivi:
+        - description: 3-5 frasi (max 900 caratteri). Prima frase: cosa trova chi arriva e perche' iscriversi. Poi ogni quanto escono i video (Shorts e video lunghi), le parole chiave della nicchia in modo naturale, e un invito a commentare con le domande per i prossimi video. Niente promesse false.
+        - keywords: 10-15 parole chiave o frasi brevi per cui il canale deve essere trovato
+        Esempio: {"description": "L'intelligenza artificiale spiegata semplice...", "keywords": ["intelligenza artificiale", "AI spiegata", "ChatGPT"]}
+        """
+        return await ask(Brand.self, agent: "Brand", system: system, prompt: prompt)
+    }
+
     // 4. QA: controlli deterministici del RuleBook (sempre)
     func qa(_ project: inout VideoProject, channel: Channel) async {
         let issues = RuleBook.enforce(&project, channel: channel)
@@ -354,13 +374,9 @@ struct AgentTeam {
     }
 
     // 5. EDITORE: programma le uscite nelle fasce orarie migliori, a partire da domani
-    func publisher(_ project: inout VideoProject, channel: Channel, slot: Int) async {
-        let hours = [12, 18, 21, 15, 9, 23]
-        let dayOffset = 1 + slot / hours.count
-        var comps = Calendar.current.dateComponents([.year, .month, .day], from: Date().addingTimeInterval(Double(dayOffset) * 86400))
-        comps.hour = hours[slot % hours.count]
-        comps.minute = [0, 15, 30, 45][slot % 4]
-        project.publishAt = channel.privacy == .public ? Calendar.current.date(from: comps) : nil
+    func publisher(_ project: inout VideoProject, channel: Channel, all: [VideoProject]) async {
+        // studio degli orari: le ore che rendono di piu' su questo canale, senza sovrapporsi agli altri canali
+        project.publishAt = channel.privacy == .public ? ScheduleStudy.nextSlot(channel: channel, long: project.isLong, all: all) : nil
         await log("Editore", project.publishAt.map { "programmato per \($0.formatted(date: .abbreviated, time: .shortened))" }
                   ?? "caricamento come \(channel.privacy.label.lowercased())")
     }

@@ -19,6 +19,9 @@ enum YouTubeAPI {
             case .http(let c, let b):
                 if b.contains("quotaExceeded") { return "Quota giornaliera dell'API YouTube esaurita: riprova domani." }
                 if b.contains("uploadLimitExceeded") { return "Limite di caricamenti del canale raggiunto." }
+                if b.contains("insufficientPermissions") || b.contains("SCOPE_INSUFFICIENT") {
+                    return "Serve il permesso di gestire il canale: in Canali tocca l'account e ricollegalo (Google chiedera' il nuovo permesso)."
+                }
                 return "YouTube ha risposto \(c): \(b.prefix(300))"
             }
         }
@@ -209,6 +212,63 @@ enum YouTubeAPI {
         }
         let stats = (try? await statistics(ids: found.map(\.0), token: token)) ?? [:]
         return found.map { TopVideo(id: $0.0, title: $0.1, channel: $0.2, views: stats[$0.0]?.views ?? 0) }.sorted { $0.views > $1.views }
+    }
+
+    // MARK: - Gestione del canale (descrizione, parole chiave, copertina)
+    // Il NOME del canale non si puo' cambiare con l'API YouTube: si cambia da YouTube Studio (Personalizzazione).
+
+    /// Parole chiave nel formato di YouTube: separate da spazi, quelle con piu' parole tra virgolette.
+    static func keywordString(_ keywords: [String]) -> String {
+        var out: [String] = []
+        for k in keywords {
+            let w = k.replacingOccurrences(of: "\"", with: "").trimmingCharacters(in: .whitespaces)
+            guard !w.isEmpty else { continue }
+            out.append(w.contains(" ") ? "\"\(w)\"" : w)
+            if out.joined(separator: " ").count > 480 { out.removeLast(); break }   // YouTube: max 500 caratteri
+        }
+        return out.joined(separator: " ")
+    }
+
+    /// Cambia descrizione, parole chiave e/o copertina del canale. Legge le impostazioni attuali e le riscrive tutte
+    /// (channels.update sostituisce l'intero brandingSettings: cosi' non si perde niente). 50 + 1 unita' di quota.
+    static func updateBranding(channelId: String, description: String?, keywords: [String]?, bannerURL: String?, token: String) async throws {
+        var get = URLRequest(url: URL(string: "https://www.googleapis.com/youtube/v3/channels?part=brandingSettings&id=\(channelId)")!)
+        get.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        let (data, resp) = try await URLSession.shared.data(for: get)
+        try check(resp, data)
+        let items = (try JSONSerialization.jsonObject(with: data) as? [String: Any])?["items"] as? [[String: Any]] ?? []
+        var branding = items.first?["brandingSettings"] as? [String: Any] ?? [:]
+        var ch = branding["channel"] as? [String: Any] ?? [:]
+        if let description { ch["description"] = String(description.prefix(1000)) }
+        if let keywords { ch["keywords"] = keywordString(keywords) }
+        branding["channel"] = ch
+        if let bannerURL {
+            var image = branding["image"] as? [String: Any] ?? [:]
+            image["bannerExternalUrl"] = bannerURL
+            branding["image"] = image
+        }
+        branding.removeValue(forKey: "hints")   // campo deprecato: se torna indietro l'API lo rifiuta
+        var put = URLRequest(url: URL(string: "https://www.googleapis.com/youtube/v3/channels?part=brandingSettings")!)
+        put.httpMethod = "PUT"
+        put.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        put.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        put.httpBody = try JSONSerialization.data(withJSONObject: ["id": channelId, "brandingSettings": branding])
+        let (d2, r2) = try await URLSession.shared.data(for: put)
+        try check(r2, d2)
+    }
+
+    /// Carica l'immagine della copertina (16:9, almeno 2048x1152, max 6 MB) e restituisce l'URL da mettere nel canale.
+    static func uploadBanner(file: URL, token: String) async throws -> String {
+        var req = URLRequest(url: URL(string: "https://www.googleapis.com/upload/youtube/v3/channelBanners/insert")!)
+        req.httpMethod = "POST"
+        req.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        req.setValue(file.pathExtension.lowercased() == "png" ? "image/png" : "image/jpeg", forHTTPHeaderField: "Content-Type")
+        let (data, resp) = try await URLSession.shared.upload(for: req, fromFile: file)
+        try check(resp, data)
+        guard let url = (try JSONSerialization.jsonObject(with: data) as? [String: Any])?["url"] as? String else {
+            throw APIError.http(500, "YouTube non ha restituito l'indirizzo della copertina")
+        }
+        return url
     }
 
     private static func check(_ resp: URLResponse, _ data: Data) throws {

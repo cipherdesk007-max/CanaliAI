@@ -109,6 +109,11 @@ private struct MessageRow: View {
                 if let l = message.link, let u = URL(string: l) {
                     LinkPreview(url: u) { browser = BrowserLink(url: u) }
                 }
+                if let path = message.image, let img = UIImage(contentsOfFile: store.docs.appendingPathComponent(path).path) {
+                    Image(uiImage: img).resizable().scaledToFit()
+                        .clipShape(RoundedRectangle(cornerRadius: 14))
+                        .contextMenu { ShareLink(item: store.docs.appendingPathComponent(path)) }
+                }
                 if let id = message.projectId, let p = store.projects.first(where: { $0.id == id }) {
                     VideoCard(project: p)
                 }
