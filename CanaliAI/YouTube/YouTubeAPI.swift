@@ -184,6 +184,33 @@ enum YouTubeAPI {
         return out
     }
 
+    struct TopVideo: Codable, Hashable { let id: String; let title: String; let channel: String; let views: Int }
+
+    /// I video piu' visti dell'ultimo mese su un argomento (search.list costa 100 unita' di quota: max 1 volta al giorno per canale).
+    static func topVideos(query: String, language: String, token: String) async throws -> [TopVideo] {
+        let lang = String(language.prefix(2)).lowercased()
+        let region = language.count >= 5 ? String(language.suffix(2)).uppercased() : "IT"
+        let after = ISO8601DateFormatter().string(from: Date().addingTimeInterval(-30 * 86400))
+        var c = URLComponents(string: "https://www.googleapis.com/youtube/v3/search")!
+        c.queryItems = [.init(name: "part", value: "snippet"), .init(name: "type", value: "video"), .init(name: "order", value: "viewCount"),
+                        .init(name: "q", value: String(query.prefix(100))), .init(name: "maxResults", value: "10"),
+                        .init(name: "relevanceLanguage", value: lang), .init(name: "regionCode", value: region),
+                        .init(name: "publishedAfter", value: after)]
+        var req = URLRequest(url: c.url!)
+        req.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        let (data, resp) = try await URLSession.shared.data(for: req)
+        try check(resp, data)
+        let items = (try JSONSerialization.jsonObject(with: data) as? [String: Any])?["items"] as? [[String: Any]] ?? []
+        let found: [(String, String, String)] = items.compactMap { it in
+            guard let id = (it["id"] as? [String: Any])?["videoId"] as? String, let sn = it["snippet"] as? [String: Any],
+                  let title = sn["title"] as? String else { return nil }
+            return (id, title.replacingOccurrences(of: "&quot;", with: "\"").replacingOccurrences(of: "&#39;", with: "'").replacingOccurrences(of: "&amp;", with: "&"),
+                    sn["channelTitle"] as? String ?? "")
+        }
+        let stats = (try? await statistics(ids: found.map(\.0), token: token)) ?? [:]
+        return found.map { TopVideo(id: $0.0, title: $0.1, channel: $0.2, views: stats[$0.0]?.views ?? 0) }.sorted { $0.views > $1.views }
+    }
+
     private static func check(_ resp: URLResponse, _ data: Data) throws {
         let code = (resp as? HTTPURLResponse)?.statusCode ?? 0
         guard (200..<300).contains(code) else { throw APIError.http(code, String(data: data, encoding: .utf8) ?? "") }

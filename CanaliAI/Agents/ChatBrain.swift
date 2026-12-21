@@ -23,6 +23,7 @@ enum ChatBrain {
         ("pubblica", "carica su YouTube l'ultimo video pronto (channel facoltativo)"),
         ("mostra", "mostra in chat gli ultimi video"),
         ("stato", "cosa sta facendo l'app, video pronti e pubblicati"),
+        ("tendenze", "guarda su YouTube i video piu' visti del mese nella nicchia del canale (channel facoltativo)"),
         ("statistiche", "legge da YouTube le visualizzazioni e dice cosa funziona"),
         ("impara", "salva una lezione nella memoria del canale (channel, value = la lezione): usala quando l'utente dice cosa non gli piace o cosa vuole"),
         ("imposta", "cambia una regola del canale (channel, field: niche | tone | mix | videosPerDay | autopilot | privacy, value)"),
@@ -76,6 +77,7 @@ enum ChatBrain {
         let t = text.lowercased().folding(options: .diacriticInsensitive, locale: Locale(identifier: "it_IT"))
         func has(_ words: String...) -> Bool { words.contains { t.contains($0) } }
         let topic = extractTopic(text)
+        if has("tendenz", "piu' visti", "più visti", "top video", "video top", "cosa va forte", "virali") { return Action(name: "tendenze") }
         if has("statistic", "visualizzazioni", "quante view", "come vanno") { return Action(name: "statistiche") }
         if has("mostra", "fammi vedere", "ultimi video", "fammeli vedere") { return Action(name: "mostra") }
         let wantsMaking = has("fai", "crea", "prepara", "genera", "fammi", "realizza", "nuovo video", "un video")

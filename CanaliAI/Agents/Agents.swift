@@ -29,6 +29,11 @@ struct AgentTeam {
         var bestViews: Int = 0
         /// Fatti trovati dal Ricercatore sul web per l'argomento di questo video.
         var research: String = ""
+        /// I video piu' visti dell'ultimo mese nella nicchia (YouTube): ispirazione per lo Stratega, mai da copiare.
+        var trending: [String] = []
+        var trendingBlock: String {
+            trending.isEmpty ? "" : "\nSu YouTube nell'ultimo mese, in questa nicchia, vanno forte questi video (prendi ispirazione dal tipo di curiosita', NON copiarli): " + trending.prefix(8).joined(separator: "; ")
+        }
 
         var lessonsBlock: String {
             lessons.isEmpty ? "" : "\nLEZIONI IMPARATE SU QUESTO CANALE (rispettale sempre):\n" + lessons.suffix(10).map { "- \($0)" }.joined(separator: "\n")
@@ -100,7 +105,7 @@ struct AgentTeam {
         Tono: \(channel.tone)
         Lingua delle risposte: \(channel.language)
         Argomenti gia' fatti (NON ripeterli e non fare varianti troppo simili): \(history.suffix(60).joined(separator: "; "))
-        \(Self.performanceNote(performance))
+        \(Self.performanceNote(performance))\(memory.trendingBlock)
 
         Proponi \(count) argomenti nuovi. Ogni argomento deve essere:
         - specifico (un fatto, un caso, una domanda precisa), non generico
@@ -115,7 +120,7 @@ struct AgentTeam {
         Tono: \(channel.tone)
         Lingua delle risposte: \(channel.language)
         Argomenti gia' fatti (NON ripeterli e non fare varianti troppo simili): \(history.suffix(60).joined(separator: "; "))
-        \(Self.performanceNote(performance))
+        \(Self.performanceNote(performance))\(memory.trendingBlock)
 
         Proponi \(count) argomenti nuovi per un VIDEO LUNGO (4-6 minuti) che spiega bene, a capitoli, a chi parte da zero. Ogni argomento deve essere:
         - una domanda o un tema che la gente si chiede davvero ("come funziona…", "perche'…", "cosa succede se…")

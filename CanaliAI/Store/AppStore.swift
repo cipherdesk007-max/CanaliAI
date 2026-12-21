@@ -237,6 +237,21 @@ final class AppStore: ObservableObject {
     // MARK: pipeline
 
     /// Gli agenti scrivono e dirigono un video nuovo (senza renderizzarlo).
+    /// I video piu' visti del mese nella nicchia del canale (una ricerca al giorno per canale: costa quota YouTube).
+    func trending(for channel: Channel, force: Bool = false) async -> [YouTubeAPI.TopVideo] {
+        let key = "trending-\(channel.id.uuidString)"
+        struct Cache: Codable { let date: Date; let videos: [YouTubeAPI.TopVideo] }
+        if !force, let d = UserDefaults.standard.data(forKey: key), let c = try? JSONDecoder().decode(Cache.self, from: d),
+           Date().timeIntervalSince(c.date) < 20 * 3600 { return c.videos }
+        guard channel.isConnected, quotaBlockedUntil.map({ $0 < Date() }) ?? true,
+              let token = try? await GoogleAuth.shared.accessToken(for: channel) else { return [] }
+        let query = channel.niche.components(separatedBy: CharacterSet(charactersIn: ":,;")).first ?? channel.niche
+        guard let videos = try? await YouTubeAPI.topVideos(query: query, language: channel.language, token: token) else { return [] }
+        if let d = try? JSONEncoder().encode(Cache(date: Date(), videos: videos)) { UserDefaults.standard.set(d, forKey: key) }
+        log("Analista", "video piu' visti del mese su \"\(query)\": \(videos.prefix(3).map(\.title).joined(separator: " · "))")
+        return videos
+    }
+
     /// Short o video lungo? Con "Shorts + lunghi" ne fa uno lungo ogni tre (dopo due Shorts).
     func nextKind(for channel: Channel) -> VideoKind {
         switch channel.contentMix {
@@ -264,6 +279,7 @@ final class AppStore: ObservableObject {
         let history = mine.map(\.topic)
         let performance = mine.compactMap { p in p.views.map { (p.youtubeTitle, $0) } }
         let chosen: String
+        if topic?.isEmpty ?? true { team.memory.trending = await trending(for: channel).map(\.title) }
         if let topic, !topic.isEmpty { chosen = topic }
         else { chosen = await team.strategist(channel: channel, history: history, count: 1, performance: performance, long: long).first ?? channel.niche }
         if ownsBusy { busy = "Il Ricercatore legge le fonti" }

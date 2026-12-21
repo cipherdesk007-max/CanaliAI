@@ -7,6 +7,8 @@ struct ChatMessage: Identifiable, Codable, Hashable {
     var fromUser: Bool
     var text: String
     var projectId: UUID? = nil
+    /// Anteprima di una pagina o di un video (quello che l'AI sta guardando).
+    var link: String? = nil
     var date = Date()
     /// Domanda fatta al modello e sua risposta JSON: con 👍 (o azione riuscita e mai corretta) diventa un esempio di training.
     var record: PromptRecord? = nil
@@ -53,8 +55,8 @@ final class ChatStore: ObservableObject {
         }
     }
 
-    private func post(_ text: String, projectId: UUID? = nil, record: PromptRecord? = nil, answer: String? = nil) {
-        messages.append(ChatMessage(fromUser: false, text: text, projectId: projectId, record: record, answer: answer))
+    private func post(_ text: String, projectId: UUID? = nil, link: String? = nil, record: PromptRecord? = nil, answer: String? = nil) {
+        messages.append(ChatMessage(fromUser: false, text: text, projectId: projectId, link: link, record: record, answer: answer))
         save()
     }
 
@@ -69,7 +71,11 @@ final class ChatStore: ObservableObject {
         let urls = LinkReader.links(in: text)
         if !urls.isEmpty {
             var read: [LinkReader.Page] = []
-            for u in urls.prefix(2) { if let pg = await LinkReader.read(u) { read.append(pg) } }
+            for u in urls.prefix(2) {
+                post("Apro e leggo la pagina…", link: u.absoluteString)
+                AgentBrowser.shared.show(u)
+                if let pg = await LinkReader.read(u) { read.append(pg) }
+            }
             if read.isEmpty { post("Non riesco ad aprire il link (sito bloccato o niente rete). Puoi aprirlo tu nel browser qui sopra.") }
             else { pages = read }
         }
@@ -154,6 +160,15 @@ final class ChatStore: ObservableObject {
             for p in last { post("\(p.youtubeTitle) · \(p.status.label)\(p.views.map { " · \($0) visualizzazioni" } ?? "")", projectId: p.id) }
         case "stato":
             post(store.chatState())
+        case "tendenze":
+            guard let c = channel() else { post("Prima crea un canale (dimmi \"crea il canale AI\")."); return }
+            guard c.isConnected else { post("Per guardare i video piu' visti uso l'API di YouTube: collega \(c.title) a YouTube in Canali."); return }
+            let top = await store.trending(for: c, force: true)
+            if top.isEmpty { post("Non sono riuscita a leggere le tendenze (quota YouTube o rete). Riprovo piu' tardi."); return }
+            post("I piu' visti del mese su \"\(c.niche.components(separatedBy: ":").first ?? c.niche)\". Li uso come ispirazione per i prossimi argomenti (mai copiati):")
+            for v in top.prefix(5) {
+                post("**\(v.title)** · \(v.channel) · \(v.views.formatted()) visualizzazioni", link: "https://www.youtube.com/watch?v=\(v.id)")
+            }
         case "statistiche":
             await store.refreshStats()
             let seen = store.projects.filter { $0.views != nil }.sorted { ($0.views ?? 0) > ($1.views ?? 0) }

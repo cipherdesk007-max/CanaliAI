@@ -1,11 +1,13 @@
 import AVKit
 import SwiftUI
+import WebKit
 
 /// Chat con l'AI del telefono, nello stile di una chat con un assistente: i tuoi messaggi in bolla a destra,
 /// le risposte a tutta larghezza con il testo formattato, i passi di lavoro dal vivo, i video come schede.
 struct ChatView: View {
     @EnvironmentObject var store: AppStore
     @ObservedObject var chat = ChatStore.shared
+    @ObservedObject var eye = AgentBrowser.shared
     @State private var text = ""
     @State private var sentAt = Date()
     @State private var browser: BrowserLink?
@@ -17,6 +19,7 @@ struct ChatView: View {
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
+                if eye.url != nil { LivePreviewPanel() }
                 ScrollViewReader { proxy in
                     ScrollView {
                         LazyVStack(alignment: .leading, spacing: 18) {
@@ -103,6 +106,9 @@ private struct MessageRow: View {
         } else {
             VStack(alignment: .leading, spacing: 10) {
                 Text(Self.markdown(message.text)).textSelection(.enabled)
+                if let l = message.link, let u = URL(string: l) {
+                    LinkPreview(url: u) { browser = BrowserLink(url: u) }
+                }
                 if let id = message.projectId, let p = store.projects.first(where: { $0.id == id }) {
                     VideoCard(project: p)
                 }
@@ -205,4 +211,158 @@ private struct WorkingSteps: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
+}
+
+/// Anteprima di quello che l'AI sta guardando: miniatura per i video YouTube, pagina vera (ridotta) per i siti.
+/// Tocca "Apri" per navigarla tu nel browser dell'app.
+private struct LinkPreview: View {
+    let url: URL
+    let open: () -> Void
+
+    private var youTubeId: String? {
+        guard LinkReader.isYouTube(url) else { return nil }
+        if url.host?.contains("youtu.be") == true { return url.pathComponents.dropFirst().first }
+        return URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first { $0.name == "v" }?.value
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            ZStack(alignment: .topTrailing) {
+                if let id = youTubeId, let thumb = URL(string: "https://i.ytimg.com/vi/\(id)/hqdefault.jpg") {
+                    AsyncImage(url: thumb) { $0.resizable().scaledToFill() } placeholder: { Color.white.opacity(0.06) }
+                        .frame(height: 180).clipped()
+                        .overlay(Image(systemName: "play.circle.fill").font(.system(size: 44)).foregroundStyle(.white.opacity(0.9)))
+                } else {
+                    WebSnapshot(url: url).frame(height: 220).allowsHitTesting(false)
+                }
+                Text("Anteprima").font(.caption2.bold()).padding(.horizontal, 8).padding(.vertical, 4)
+                    .background(.ultraThinMaterial, in: Capsule()).padding(8)
+            }
+            HStack {
+                Image(systemName: youTubeId == nil ? "safari" : "play.rectangle")
+                Text(url.host ?? url.absoluteString).lineLimit(1)
+                Spacer()
+                Button("Apri", action: open)
+            }
+            .font(.caption).padding(10)
+        }
+        .background(Color.white.opacity(0.06))
+        .clipShape(RoundedRectangle(cornerRadius: 14))
+        .contentShape(Rectangle())
+        .onTapGesture(perform: open)
+    }
+}
+
+/// La pagina vera, caricata in un WKWebView senza interazione (come un'anteprima dal vivo).
+private struct WebSnapshot: UIViewRepresentable {
+    let url: URL
+    func makeUIView(context: Context) -> WKWebView {
+        let cfg = WKWebViewConfiguration()
+        cfg.websiteDataStore = .nonPersistent()
+        cfg.mediaTypesRequiringUserActionForPlayback = .all
+        let v = WKWebView(frame: .zero, configuration: cfg)
+        v.scrollView.isScrollEnabled = false
+        v.isUserInteractionEnabled = false
+        v.load(URLRequest(url: url, timeoutInterval: 15))
+        return v
+    }
+    func updateUIView(_ v: WKWebView, context: Context) {}
+}
+
+/// Il "browser dell'AI": quando l'AI legge una pagina la vedi qui dal vivo, che scorre come se la stesse leggendo,
+/// con un cursore che segue la lettura. Solo lettura di pagine pubbliche: niente accessi ai tuoi account,
+/// niente clic su YouTube (quello passa solo dall'API ufficiale).
+@MainActor
+final class AgentBrowser: NSObject, ObservableObject, WKNavigationDelegate {
+    static let shared = AgentBrowser()
+    @Published var url: URL?
+    @Published var title = ""
+    @Published var cursor = CGPoint(x: 0.5, y: 0.3)
+    @Published var expanded = true
+    let web: WKWebView
+    private var reading: Task<Void, Never>?
+
+    override init() {
+        let cfg = WKWebViewConfiguration()
+        cfg.websiteDataStore = .nonPersistent()
+        cfg.mediaTypesRequiringUserActionForPlayback = .all
+        web = WKWebView(frame: .zero, configuration: cfg)
+        super.init()
+        web.navigationDelegate = self
+        web.isUserInteractionEnabled = false
+    }
+
+    /// Mostra la pagina e la "legge": scorre piano fino in fondo (massimo ~25 s).
+    func show(_ u: URL) {
+        url = u
+        title = u.host ?? u.absoluteString
+        expanded = true
+        reading?.cancel()
+        web.load(URLRequest(url: u, timeoutInterval: 20))
+    }
+
+    func close() { reading?.cancel(); web.stopLoading(); url = nil }
+
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        if let t = webView.title, !t.isEmpty { title = t }
+        read()
+    }
+
+    private func read() {
+        reading?.cancel()
+        reading = Task { @MainActor in
+            for step in 0..<50 {
+                if Task.isCancelled { return }
+                let h = (try? await web.evaluateJavaScript("document.body.scrollHeight - window.innerHeight")) as? Double ?? 0
+                let y = (try? await web.evaluateJavaScript("window.scrollY")) as? Double ?? 0
+                if h <= 0 || y >= h - 2 { break }
+                _ = try? await web.evaluateJavaScript("window.scrollBy({top: window.innerHeight * 0.18, behavior: 'smooth'})")
+                withAnimation(.easeInOut(duration: 0.45)) {
+                    cursor = CGPoint(x: 0.2 + 0.6 * Double((step * 37) % 10) / 10, y: 0.3 + 0.4 * Double(step % 4) / 4)
+                }
+                try? await Task.sleep(nanoseconds: 500_000_000)
+            }
+        }
+    }
+}
+
+/// Il pannello "Anteprima" in cima alla chat (si chiude o si riduce).
+private struct LivePreviewPanel: View {
+    @ObservedObject var eye = AgentBrowser.shared
+    @State private var browser: BrowserLink?
+
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack(spacing: 8) {
+                Circle().fill(.green).frame(width: 7, height: 7)
+                Text("Anteprima").font(.caption.bold())
+                Text(eye.title).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                Spacer()
+                if let u = eye.url { Button { browser = BrowserLink(url: u) } label: { Image(systemName: "arrow.up.right.square") } }
+                Button { withAnimation { eye.expanded.toggle() } } label: { Image(systemName: eye.expanded ? "chevron.up" : "chevron.down") }
+                Button { eye.close() } label: { Image(systemName: "xmark") }
+            }
+            .padding(.horizontal, 12).padding(.vertical, 8)
+            if eye.expanded {
+                GeometryReader { g in
+                    ZStack(alignment: .topLeading) {
+                        WebHost(web: eye.web)
+                        Image(systemName: "cursorarrow").font(.title3).foregroundStyle(.white).shadow(radius: 2)
+                            .position(x: g.size.width * eye.cursor.x, y: g.size.height * eye.cursor.y)
+                    }
+                }
+                .frame(height: 260)
+                .clipShape(RoundedRectangle(cornerRadius: 12))
+                .padding(.horizontal, 10).padding(.bottom, 8)
+            }
+        }
+        .background(Color.white.opacity(0.05))
+        .sheet(item: $browser) { WebBrowser(url: $0.url).ignoresSafeArea() }
+    }
+}
+
+private struct WebHost: UIViewRepresentable {
+    let web: WKWebView
+    func makeUIView(context: Context) -> WKWebView { web }
+    func updateUIView(_ v: WKWebView, context: Context) {}
 }
