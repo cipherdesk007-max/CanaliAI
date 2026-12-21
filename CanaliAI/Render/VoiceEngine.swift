@@ -27,36 +27,56 @@ final class VoiceEngine {
         utt.rate = AVSpeechUtteranceDefaultSpeechRate * 1.02
         utt.postUtteranceDelay = 0
 
-        var chunks: [AVAudioPCMBuffer] = []
-        await withCheckedContinuation { (cont: CheckedContinuation<Void, Never>) in
-            var finished = false
-            synth.write(utt) { buffer in
-                guard let pcm = buffer as? AVAudioPCMBuffer else { return }
-                if pcm.frameLength == 0 {
-                    if !finished { finished = true; cont.resume() }
-                } else {
-                    chunks.append(pcm)
-                }
+        // frase senza nulla da leggere (solo emoji o punteggiatura): mezzo secondo di silenzio
+        guard text.contains(where: { $0.isLetter || $0.isNumber }) else { return Self.silence(seconds: 0.5) }
+        final class Box: @unchecked Sendable {
+            let lock = NSLock(); var chunks: [AVAudioPCMBuffer] = []; var finished = false
+            func finish(_ cont: CheckedContinuation<Void, Never>) {
+                lock.lock(); defer { lock.unlock() }
+                if !finished { finished = true; cont.resume() }
             }
         }
+        let box = Box()
+        // tempo massimo: alcune voci non mandano il buffer vuoto finale, senza limite si resterebbe fermi
+        let words = text.split(separator: " ").count
+        let timeout = UInt64(max(10, words * 2)) * 1_000_000_000
+        await withCheckedContinuation { (cont: CheckedContinuation<Void, Never>) in
+            synth.write(utt) { buffer in
+                guard let pcm = buffer as? AVAudioPCMBuffer else { return }
+                if pcm.frameLength == 0 { box.finish(cont) }
+                else { box.lock.lock(); if !box.finished { box.chunks.append(pcm) }; box.lock.unlock() }
+            }
+            Task { try? await Task.sleep(nanoseconds: timeout); box.finish(cont) }
+        }
+        box.lock.lock(); let chunks = box.chunks; box.lock.unlock()
+        if chunks.isEmpty { return Self.silence(seconds: 0.5) }
         return try Self.convertAndJoin(chunks)
     }
 
+    static func silence(seconds: Double) -> AVAudioPCMBuffer {
+        let n = AVAudioFrameCount(seconds * sampleRate)
+        let b = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: n)!
+        b.frameLength = n
+        if let p = b.floatChannelData?[0] { p.update(repeating: 0, count: Int(n)) }
+        return b
+    }
+
+    /// Un solo convertitore per tutti i pezzi della frase (stesso formato), con fine flusso esplicita:
+    /// niente sillabe tagliate quando la voce non e' a 44.1 kHz.
     private static func convertAndJoin(_ chunks: [AVAudioPCMBuffer]) throws -> AVAudioPCMBuffer {
         var samples: [Float] = []
-        for c in chunks {
-            guard let conv = AVAudioConverter(from: c.format, to: format) else { continue }
-            let cap = AVAudioFrameCount(Double(c.frameLength) * sampleRate / c.format.sampleRate) + 1024
-            guard let out = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: cap) else { continue }
-            var fed = false
-            var err: NSError?
-            conv.convert(to: out, error: &err) { _, status in
-                if fed { status.pointee = .noDataNow; return nil }
-                fed = true; status.pointee = .haveData; return c
-            }
-            if let err { throw err }
-            if let p = out.floatChannelData?[0] { samples.append(contentsOf: UnsafeBufferPointer(start: p, count: Int(out.frameLength))) }
+        guard let first = chunks.first, let conv = AVAudioConverter(from: first.format, to: format) else { return silence(seconds: 0.5) }
+        let totalIn = chunks.reduce(0) { $0 + Int($1.frameLength) }
+        let cap = AVAudioFrameCount(Double(totalIn) * sampleRate / first.format.sampleRate) + 4096
+        guard let out = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: cap) else { return silence(seconds: 0.5) }
+        var idx = 0
+        var err: NSError?
+        let status = conv.convert(to: out, error: &err) { _, st in
+            if idx < chunks.count { st.pointee = .haveData; idx += 1; return chunks[idx - 1] }
+            st.pointee = .endOfStream; return nil
         }
+        if status == .error, let err { throw err }
+        if let p = out.floatChannelData?[0] { samples.append(contentsOf: UnsafeBufferPointer(start: p, count: Int(out.frameLength))) }
         let buf = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: AVAudioFrameCount(max(1, samples.count)))!
         buf.frameLength = AVAudioFrameCount(samples.count)
         if !samples.isEmpty {

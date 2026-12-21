@@ -92,17 +92,69 @@ enum YouTubeAPI {
             throw APIError.http(0, "URL di caricamento mancante")
         }
 
-        var put = URLRequest(url: uploadURL)
-        put.httpMethod = "PUT"
-        put.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
-        put.setValue("video/mp4", forHTTPHeaderField: "Content-Type")
-        let delegate = ProgressDelegate(progress)
-        let (d1, r1) = try await URLSession.shared.upload(for: put, fromFile: file, delegate: delegate)
-        try check(r1, d1)
-        guard let id = (try JSONSerialization.jsonObject(with: d1) as? [String: Any])?["id"] as? String else {
-            throw APIError.http(0, "ID video mancante")
+        // Caricamento a pezzi da 8 MB (multipli di 256 KB, come chiede Google): se la rete cade
+        // (dati mobili, galleria) si chiede a YouTube dove era arrivato e si riparte da li', fino a 8 tentativi.
+        let chunk = 8 * 1024 * 1024
+        let handle = try FileHandle(forReadingFrom: file)
+        defer { try? handle.close() }
+        var offset = 0
+        var failures = 0
+        while true {
+            let end = min(size, offset + chunk)
+            try handle.seek(toOffset: UInt64(offset))
+            let body = try handle.read(upToCount: end - offset) ?? Data()
+            var put = URLRequest(url: uploadURL, timeoutInterval: 120)
+            put.httpMethod = "PUT"
+            put.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+            put.setValue("video/mp4", forHTTPHeaderField: "Content-Type")
+            put.setValue(size == 0 ? "bytes */0" : "bytes \(offset)-\(end - 1)/\(size)", forHTTPHeaderField: "Content-Range")
+            do {
+                let (d, r) = try await URLSession.shared.upload(for: put, from: body)
+                let code = (r as? HTTPURLResponse)?.statusCode ?? 0
+                if code == 308 {  // pezzo ricevuto: YouTube dice fin dove ha i dati
+                    offset = Self.nextOffset(r) ?? end
+                    failures = 0
+                    progress(Double(offset) / Double(max(1, size)))
+                    continue
+                }
+                if (200..<300).contains(code) {
+                    progress(1)
+                    guard let id = (try JSONSerialization.jsonObject(with: d) as? [String: Any])?["id"] as? String else {
+                        throw APIError.http(0, "ID video mancante")
+                    }
+                    return id
+                }
+                if code >= 500 || code == 0 { throw URLError(.networkConnectionLost) }
+                try check(r, d)  // 4xx: errore vero (quota, permessi): niente nuovi tentativi
+                throw APIError.http(code, "")
+            } catch let e as APIError {
+                throw e
+            } catch {
+                failures += 1
+                if failures > 8 { throw error }
+                AppStore.diary("Caricamento: rete interrotta (\(error.localizedDescription)), riprovo \(failures)/8")
+                try await Task.sleep(nanoseconds: UInt64(min(60, 1 << failures)) * 1_000_000_000)
+                offset = (try? await Self.uploadedBytes(uploadURL, size: size, token: token)) ?? offset
+            }
         }
-        return id
+    }
+
+    private static func nextOffset(_ r: URLResponse) -> Int? {
+        // "Range: bytes=0-8388607" -> 8388608
+        guard let range = (r as? HTTPURLResponse)?.value(forHTTPHeaderField: "Range"),
+              let last = range.split(separator: "-").last, let n = Int(last) else { return nil }
+        return n + 1
+    }
+
+    /// Chiede a YouTube quanti byte ha gia' ricevuto (per riprendere dopo un'interruzione).
+    private static func uploadedBytes(_ url: URL, size: Int, token: String) async throws -> Int {
+        var q = URLRequest(url: url, timeoutInterval: 30)
+        q.httpMethod = "PUT"
+        q.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        q.setValue("bytes */\(size)", forHTTPHeaderField: "Content-Range")
+        let (_, r) = try await URLSession.shared.upload(for: q, from: Data())
+        if (r as? HTTPURLResponse)?.statusCode == 308 { return nextOffset(r) ?? 0 }
+        return 0
     }
 
     /// Imposta la miniatura (serve un canale verificato col telefono su youtube.com/verify).

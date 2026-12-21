@@ -89,6 +89,7 @@ struct EditorView: View {
                 Picker("Palette", selection: $p.palette) { ForEach(Palette.all, id: \.0) { Text($0.0).tag($0.1) } }
                 Stepper("Variante casuale: \(p.seed)", value: $p.seed, in: 1...9999)
                 Button { save(); showPreview = true } label: { Label("Anteprima 3D dal vivo", systemImage: "eye") }
+                    .disabled(store.working)
             }
 
             Section("Produzione") {
@@ -96,7 +97,7 @@ struct EditorView: View {
                     save()
                     Task { await store.render(p); reload() }
                 } label: { Label("Renderizza video (voce + 3D)", systemImage: "film") }
-                .disabled(store.busy != nil || p.shots.isEmpty)
+                .disabled(store.working || p.shots.isEmpty)
 
                 if let url = store.videoURL(p), FileManager.default.fileExists(atPath: url.path) {
                     VideoPlayer(player: player).frame(height: p.format == .vertical ? 420 : 220)
@@ -106,7 +107,7 @@ struct EditorView: View {
                         save()
                         Task { await store.upload(p); reload() }
                     } label: { Label("Carica su YouTube", systemImage: "icloud.and.arrow.up") }
-                    .disabled(store.busy != nil || !(store.channel(p.channelId)?.isConnected ?? false))
+                    .disabled(store.working || !(store.channel(p.channelId)?.isConnected ?? false))
                 }
                 if let id = p.youtubeVideoId {
                     Button { browser = BrowserLink(url: YouTubeLinks.video(id)) } label: {
@@ -139,8 +140,12 @@ struct EditorView: View {
 
     private func reload() { if let x = store.projects.first(where: { $0.id == projectId }) { p = x } }
     private func save() {
-        guard store.projects.contains(where: { $0.id == projectId }), let ch = store.channel(p.channelId) else { return }
-        var copy = p
+        guard let latest = store.projects.first(where: { $0.id == projectId }), let ch = store.channel(p.channelId) else { return }
+        // parte dalla versione salvata (l'autopilota puo' averla caricata o renderizzata nel frattempo)
+        // e applica solo i campi che si modificano qui
+        var copy = latest
+        copy.topic = p.topic; copy.youtubeTitle = p.youtubeTitle; copy.description = p.description; copy.tags = p.tags
+        copy.shots = p.shots; copy.palette = p.palette; copy.format = p.format; copy.seed = p.seed; copy.publishAt = p.publishAt
         RuleBook.enforce(&copy, channel: ch)
         copy.status = copy.status == .uploaded ? .uploaded : (copy.videoFile == nil ? .draft : copy.status)
         p = copy

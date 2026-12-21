@@ -95,7 +95,7 @@ struct SettingsView: View {
                                 store.busy = nil
                             }
                         } label: { Label("Scarica il modello base ora (Wi-Fi)", systemImage: "arrow.down.circle") }
-                        .disabled(store.busy != nil)
+                        .disabled(store.working)
                     }
                 } header: { Text("Intelligenza artificiale") } footer: {
                     Text("Addestri il modello sul PC (sezione qui sotto) e lo scarichi sul telefono: da quel momento gli agenti usano il TUO modello.")

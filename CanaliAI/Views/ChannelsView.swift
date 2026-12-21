@@ -6,6 +6,7 @@ struct ChannelsView: View {
     @State private var newTitle = ""
     @State private var showSetup = false
     @State private var browser: BrowserLink?
+    @State private var initialLessons: [String] = []
     @AppStorage("googleClientId") private var clientId = ""
 
     var body: some View {
@@ -138,24 +139,23 @@ struct ChannelSettingsView: View {
             Section("Nuovo video") {
                 TextField("Argomento (vuoto = lo sceglie lo Stratega)", text: $topic)
                 Button {
-                    store.update(c)
+                    saveSettings()
                     Task {
-                        store.busy = "Gli agenti scrivono il video"
                         let p = await store.createProject(channel: c, topic: topic)
-                        store.busy = nil
                         openProject = p
                     }
                 } label: { Label("Crea con gli agenti", systemImage: "wand.and.stars") }
+                .disabled(store.working)
             }
         }
         .navigationTitle(c.title)
         .sheet(item: $browser) { WebBrowser(url: $0.url).ignoresSafeArea() }
         .onAppear {
-            if let ch = store.channel(channelId) { c = ch }
+            if let ch = store.channel(channelId) { c = ch; initialLessons = ch.lessons }
             reloadVoices()
         }
         .onChange(of: c.language) { reloadVoices() }
-        .onDisappear { if store.channel(channelId) != nil { store.update(c) } }
+        .onDisappear { saveSettings() }
         .navigationDestination(item: $openProject) { p in EditorView(projectId: p.id) }
     }
 
@@ -163,3 +163,17 @@ struct ChannelSettingsView: View {
 }
 
 @MainActor enum VoicePreview { static let synth = AVSpeechSynthesizer() }
+
+
+extension ChannelSettingsView {
+    /// Salva solo le impostazioni toccate qui: le lezioni imparate dagli agenti nel frattempo restano.
+    func saveSettings() {
+        guard var latest = store.channel(channelId) else { return }
+        latest.title = c.title; latest.niche = c.niche; latest.tone = c.tone; latest.language = c.language
+        latest.voiceIdentifier = c.voiceIdentifier; latest.format = c.format; latest.palette = c.palette
+        latest.music = c.music; latest.privacy = c.privacy; latest.autopilot = c.autopilot; latest.videosPerDay = c.videosPerDay
+        let removed = Set(initialLessons).subtracting(c.lessons)
+        latest.lessons.removeAll { removed.contains($0) }
+        store.update(latest)
+    }
+}

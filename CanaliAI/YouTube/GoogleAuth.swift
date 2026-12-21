@@ -77,7 +77,9 @@ final class GoogleAuth: NSObject, ASWebAuthenticationPresentationContextProvidin
             session.presentationContextProvider = self
             session.prefersEphemeralWebBrowserSession = true // nessun cookie condiviso: facile cambiare account
             self.authSession = session
-            session.start()
+            if !session.start() {
+                cont.resume(throwing: AuthError.failed("il login Google non si e' aperto: riprova con l'app in primo piano"))
+            }
         }
         authSession = nil
         let items = URLComponents(url: callback, resolvingAgainstBaseURL: false)?.queryItems ?? []
@@ -120,7 +122,12 @@ final class GoogleAuth: NSObject, ASWebAuthenticationPresentationContextProvidin
             .joined(separator: "&").data(using: .utf8)
         let (data, _) = try await URLSession.shared.data(for: req)
         guard let json = try JSONSerialization.jsonObject(with: data) as? [String: Any] else { throw AuthError.failed("risposta token") }
-        if let err = json["error"] as? String { throw AuthError.failed(err) }
+        if let err = json["error"] as? String {
+            if err == "invalid_grant" {
+                throw AuthError.failed("accesso Google scaduto o revocato: ricollega il canale (Canali > Collega un canale YouTube). Per non farlo scadere ogni 7 giorni metti l'app Google in produzione (vedi Configura YouTube).")
+            }
+            throw AuthError.failed(err)
+        }
         return json
     }
 
@@ -151,19 +158,47 @@ enum Keychain {
     private static func query(_ id: UUID) -> [String: Any] {
         [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: "CanaliAI.youtube", kSecAttrAccount as String: id.uuidString]
     }
-    static func save(_ t: GoogleAuth.Tokens, for id: UUID) {
+    @discardableResult
+    static func save(_ t: GoogleAuth.Tokens, for id: UUID) -> Bool {
         SecItemDelete(query(id) as CFDictionary)
         var q = query(id)
         q[kSecValueData as String] = try? JSONEncoder().encode(t)
         q[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
-        SecItemAdd(q as CFDictionary, nil)
+        let status = SecItemAdd(q as CFDictionary, nil)
+        if status != errSecSuccess {
+            // Portachiavi non disponibile (succede in alcune installazioni con LiveContainer): file protetto nell'app
+            AppStore.diary("Portachiavi non disponibile (\(status)): uso il file protetto")
+            return FileTokens.save(t, for: id)
+        }
+        return true
     }
     static func load(_ id: UUID) -> GoogleAuth.Tokens? {
         var q = query(id)
         q[kSecReturnData as String] = true
         var out: AnyObject?
-        guard SecItemCopyMatching(q as CFDictionary, &out) == errSecSuccess, let d = out as? Data else { return nil }
+        guard SecItemCopyMatching(q as CFDictionary, &out) == errSecSuccess, let d = out as? Data else { return FileTokens.load(id) }
         return try? JSONDecoder().decode(GoogleAuth.Tokens.self, from: d)
     }
-    static func delete(_ id: UUID) { SecItemDelete(query(id) as CFDictionary) }
+    static func delete(_ id: UUID) { SecItemDelete(query(id) as CFDictionary); FileTokens.delete(id) }
+}
+
+/// Riserva se il Portachiavi non e' disponibile: file nell'app con protezione completa di iOS
+/// (cifrato finche' il telefono e' bloccato), escluso dai backup.
+enum FileTokens {
+    private static func url(_ id: UUID) -> URL {
+        let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("tokens", isDirectory: true)
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        var d = dir; var rv = URLResourceValues(); rv.isExcludedFromBackup = true; try? d.setResourceValues(rv)
+        return dir.appendingPathComponent(id.uuidString + ".json")
+    }
+    static func save(_ t: GoogleAuth.Tokens, for id: UUID) -> Bool {
+        guard let d = try? JSONEncoder().encode(t) else { return false }
+        return (try? d.write(to: url(id), options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])) != nil
+    }
+    static func load(_ id: UUID) -> GoogleAuth.Tokens? {
+        guard let d = try? Data(contentsOf: url(id)) else { return nil }
+        return try? JSONDecoder().decode(GoogleAuth.Tokens.self, from: d)
+    }
+    static func delete(_ id: UUID) { try? FileManager.default.removeItem(at: url(id)) }
 }

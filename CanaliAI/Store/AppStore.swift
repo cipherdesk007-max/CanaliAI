@@ -10,6 +10,8 @@ final class AppStore: ObservableObject {
     @Published var projects: [VideoProject] = []
     @Published var logs: [AgentLog] = []
     @Published var busy: String? = nil
+    /// Un solo lavoro pesante alla volta (AI, 3D, caricamento): mai modello AI e WebGL in memoria insieme.
+    var working: Bool { busy != nil || autopilotRunning }
     @Published var progress: Double = 0
     @Published var previewFrame: UIImage? = nil
     @Published var errorMessage: String? = nil
@@ -194,7 +196,9 @@ final class AppStore: ObservableObject {
             c.title = info.title
             c.thumbnailURL = info.thumbnail
             c.accountEmail = tokens.email
-            Keychain.save(tokens, for: c.id)
+            guard Keychain.save(tokens, for: c.id) else {
+                throw GoogleAuth.AuthError.failed("impossibile salvare l'accesso sul telefono")
+            }
             log("Account", "collegato \(info.title) (\(tokens.email))")
             if isNew {
                 let titles = await YouTubeAPI.recentTitles(playlist: info.uploadsPlaylist, token: tokens.accessToken)
@@ -234,6 +238,9 @@ final class AppStore: ObservableObject {
 
     /// Gli agenti scrivono e dirigono un video nuovo (senza renderizzarlo).
     func createProject(channel: Channel, topic: String?, slot: Int = 0) async -> VideoProject {
+        let ownsBusy = busy == nil
+        if ownsBusy { busy = "Gli agenti scrivono il video" }
+        defer { if ownsBusy { busy = nil } }
         let collector = PromptCollector()
         var team = self.team
         team.record = { agent, rec in await collector.add(agent, rec) }
@@ -358,6 +365,10 @@ final class AppStore: ObservableObject {
     func upload(_ project: VideoProject) async {
         guard let channel = channel(project.channelId), let file = videoURL(project) else { return }
         guard channel.isConnected else { errorMessage = "Collega prima il canale YouTube."; return }
+        if let until = quotaBlockedUntil, until > Date() {
+            log("Editore", "quota YouTube del giorno finita: \(project.youtubeTitle) resta pronto e parte dopo le \(Self.hourFormatter.string(from: until))")
+            return
+        }
         var p = project
         p.status = .uploading
         update(p)
@@ -378,11 +389,39 @@ final class AppStore: ObservableObject {
             }
             log("Editore", "pubblicato su \(channel.title): https://youtu.be/\(id)")
         } catch {
-            p.status = .failed
+            // il video resta pronto: si ritenta al prossimo giro dell'autopilota (o a mano)
+            p.status = .rendered
             p.lastError = error.localizedDescription
-            log("Editore", "errore: \(error.localizedDescription)")
+            if "\(error)".contains("quotaExceeded") || error.localizedDescription.contains("Quota") {
+                quotaBlockedUntil = Self.nextQuotaReset()
+            }
+            log("Editore", "caricamento non riuscito: \(error.localizedDescription)")
         }
         update(p)
+    }
+
+    /// La quota gratuita di YouTube (10.000 unita' al giorno, un video ne usa ~1.650) si azzera
+    /// a mezzanotte ora del Pacifico (le 9:00 in Italia).
+    var quotaBlockedUntil: Date? {
+        get { UserDefaults.standard.object(forKey: "quotaBlockedUntil") as? Date }
+        set { UserDefaults.standard.set(newValue, forKey: "quotaBlockedUntil") }
+    }
+    static func nextQuotaReset() -> Date {
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = TimeZone(identifier: "America/Los_Angeles") ?? .current
+        let tomorrow = cal.date(byAdding: .day, value: 1, to: Date()) ?? Date().addingTimeInterval(86400)
+        return cal.startOfDay(for: tomorrow).addingTimeInterval(120)
+    }
+    static let hourFormatter: DateFormatter = { let f = DateFormatter(); f.dateFormat = "HH:mm"; return f }()
+
+    /// Video gia' pronti ma non ancora caricati (rete assente, quota finita): l'autopilota li carica per primi.
+    func uploadPending(channel: Channel) async {
+        let pending = projects.filter { $0.channelId == channel.id && $0.status == .rendered && $0.youtubeVideoId == nil && $0.videoFile != nil }
+        for p in pending {
+            if Task.isCancelled { return }
+            if let until = quotaBlockedUntil, until > Date() { return }
+            await upload(p)
+        }
     }
 
     /// Aggiorna visualizzazioni e like dei video pubblicati: lo Stratega li usa per capire cosa funziona.
@@ -461,6 +500,7 @@ final class AppStore: ObservableObject {
                 log("Autopilota", "avvio giro")
                 await refreshStats()
                 for channel in channels where channel.autopilot && (only == nil || channel.id == only) {
+                    if autoUpload && channel.isConnected { await uploadPending(channel: channel) }
                     let done = projects.filter { $0.channelId == channel.id && $0.createdAt > Date().addingTimeInterval(-20 * 3600) }.count
                     for slot in done..<(done + max(1, channel.videosPerDay)) {
                         if Task.isCancelled { break }

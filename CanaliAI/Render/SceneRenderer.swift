@@ -86,18 +86,23 @@ final class SceneRenderer: NSObject {
         webView = wv
         // La WebView deve essere visibile per disegnare WebGL: la mostriamo a schermo intero durante il rendering.
         let overlay = RenderOverlay(webView: wv, format: format)
-        if let window = UIApplication.shared.connectedScenes.compactMap({ ($0 as? UIWindowScene)?.keyWindow }).first {
-            overlay.frame = window.bounds
-            overlay.autoresizingMask = [.flexibleWidth, .flexibleHeight]
-            window.addSubview(overlay)
+        let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+        guard let window = scenes.compactMap(\.keyWindow).first ?? scenes.flatMap(\.windows).first else {
+            AppStore.diary("Rendering: nessuna finestra (app non in primo piano?)")
+            throw RenderError.writer("tieni l'app aperta in primo piano durante il rendering")
         }
+        overlay.frame = window.bounds
+        overlay.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        window.addSubview(overlay)
         defer { overlay.removeFromSuperview(); webView = nil }
         UIApplication.shared.isIdleTimerDisabled = true
         defer { UIApplication.shared.isIdleTimerDisabled = false }
 
         wv.load(URLRequest(url: URL(string: "\(SceneSchemeHandler.scheme)://scene/index.html")!))
         try await Self.waitReady(wv)
-        let duration = (try? await wv.evaluateJavaScript("window.__duration")) as? Double ?? spec.shots.reduce(0) { $0 + $1.duration }
+        let fallback = max(1, spec.shots.reduce(0) { $0 + $1.duration })
+        var duration = (try? await wv.evaluateJavaScript("window.__duration")) as? Double ?? fallback
+        if !duration.isFinite || duration <= 0 || duration > 600 { duration = fallback }
 
         try? FileManager.default.removeItem(at: videoURL)
         let writer = try AVAssetWriter(outputURL: videoURL, fileType: .mp4)
@@ -135,7 +140,9 @@ final class SceneRenderer: NSObject {
         let total = Int((duration * Double(fps)).rounded())
         // miniatura: il fotogramma in cui il titolo della prima scena e' gia' entrato del tutto
         let thumbFrame = min(total - 1, Int(min(2.2, (spec.shots.first?.duration ?? 3) - 1) * Double(fps)))
-        for i in 0..<total {
+        var writerDone = false
+        defer { if !writerDone { writer.cancelWriting() } }  // niente file a meta' se qualcosa va storto
+        for i in 0..<max(1, total) {
             try Task.checkCancellation()
             let t = Double(i) / Double(fps)
             _ = try await wv.callAsyncJavaScript(
@@ -162,6 +169,7 @@ final class SceneRenderer: NSObject {
         }
         input.markAsFinished()
         await writer.finishWriting()
+        writerDone = true
         if writer.status != .completed { throw RenderError.writer(writer.error?.localizedDescription ?? "finish") }
         onFrame(1, nil)
     }
