@@ -5,6 +5,8 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
+permissions:
+  contents: write   # per pubblicare l'IPA nella release "ultima"
 jobs:
   build:
     runs-on: macos-26
@@ -35,3 +37,10 @@ jobs:
         with:
           name: CanaliAI-unsigned-ipa
           path: CanaliAI-unsigned.ipa
+      - name: Pubblica nella release "ultima" (IPA diretto, senza zip)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp CanaliAI-unsigned.ipa CanaliAI.ipa
+          gh release view ultima >/dev/null 2>&1 || gh release create ultima --title "CanaliAI (ultima build)" --notes "IPA non firmato: installalo con Sideloadly, AltStore o LiveContainer."
+          gh release upload ultima CanaliAI.ipa --clobber
