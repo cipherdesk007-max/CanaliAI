@@ -7,7 +7,7 @@ risposte degli agenti (il prompt viene mascherato, come --mask-prompt di mlx-lm)
 poi unisce l'adattatore al modello e salva una cartella Hugging Face completa.
 
 Esempio:
-  python train_torch.py --model Qwen/Qwen3-1.7B --data ../data --out ./modelli/canaliai
+  python train_torch.py --model Qwen/Qwen3.5-2B --data ../data --out ./modelli/canaliai
 """
 import argparse, json, math, os, random, sys, time
 from pathlib import Path
@@ -134,13 +134,13 @@ def evaluate(model, items, pad_id, device, amp):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--model", default=os.environ.get("BASE", "Qwen/Qwen3-1.7B"))
+    ap.add_argument("--model", default=os.environ.get("BASE", "Qwen/Qwen3.5-2B"))
     ap.add_argument("--data", default=str(Path(__file__).resolve().parent.parent / "data"))
     ap.add_argument("--out", default="./modelli/canaliai")
     ap.add_argument("--epochs", type=float, default=3)
     ap.add_argument("--lr", type=float, default=1e-4)
     ap.add_argument("--rank", type=int, default=16)
-    ap.add_argument("--max-len", type=int, default=2048)
+    ap.add_argument("--max-len", type=int, default=1536)
     ap.add_argument("--grad-accum", type=int, default=4)
     ap.add_argument("--device", default="auto", help="auto | cuda | mps | cpu")
     ap.add_argument("--dtype", default="auto", help="auto | float16 | bfloat16 | float32")
@@ -156,7 +156,8 @@ def main():
     elif device == "mps":
         dtype = torch.float16  # le GPU dei Mac (anche AMD sugli Intel) hanno poca memoria: meta' spazio
     else:
-        dtype = torch.float32
+        # bfloat16 anche su CPU: meta' RAM (Qwen3.5 2B: ~7 GB invece di >15) e piu' veloce; gli adattatori LoRA restano fp32
+        dtype = torch.bfloat16
     if a.dtype != "auto":
         dtype = getattr(torch, a.dtype)
     if device == "cpu":
@@ -267,5 +268,5 @@ if __name__ == "__main__":
         if "out of memory" in str(e).lower() and not os.environ.get("CANALIAI_CPU_RETRY"):
             log("memoria della scheda video insufficiente: riparto sulla CPU (piu' lento)")
             os.environ["CANALIAI_CPU_RETRY"] = "1"
-            os.execv(sys.executable, [sys.executable] + sys.argv + ["--device", "cpu", "--dtype", "float32"])
+            os.execv(sys.executable, [sys.executable] + sys.argv + ["--device", "cpu", "--dtype", "bfloat16"])
         raise

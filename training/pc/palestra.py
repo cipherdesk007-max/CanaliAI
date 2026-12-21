@@ -189,10 +189,10 @@ class Model:
         elif getattr(torch.backends, "mps", None) and torch.backends.mps.is_available():
             self.dev, dt = "mps", torch.float16
         else:
-            self.dev, dt = "cpu", torch.float32
+            self.dev, dt = "cpu", torch.bfloat16
         log(f"carico {path} su {self.dev}…")
         self.tok = AutoTokenizer.from_pretrained(path)
-        self.m = AutoModelForCausalLM.from_pretrained(path, torch_dtype=dt).to(self.dev).eval()
+        self.m = AutoModelForCausalLM.from_pretrained(path, dtype=dt).to(self.dev).eval()
 
     def chat(self, messages, max_tokens=700, temperature=0.7):
         try:
@@ -318,19 +318,56 @@ def cmd_esercizi(a):
             log(f"CanaliAI PC non risponde ({e}): avvialo e tocca 'Addestra il modello sul PC' sull'iPhone")
 
 
+# Esame fisso: sempre gli stessi argomenti (mai usati per addestrare), cosi' i voti di oggi e di domani si confrontano.
+EXAM = [("Cosmo", "Perche' Marte e' rosso"), ("Corpo", "Perche' sbadigliamo quando altri sbadigliano"),
+        ("Tech", "Come fa il telefono a sapere dove sei senza internet"), ("Storia", "Come si scriveva prima della carta"),
+        ("Cosmo", "Perche' le stelle brillano a intermittenza"), ("Tech", "Perche' la batteria si consuma di piu' al freddo")]
+
+
+def cmd_esame(a):
+    """Esame del modello: stessi argomenti ogni volta, risultato in JSON (lo legge report.py)."""
+    wtpl, dtpl, chans = load_templates()
+    model = Model(a.modello)
+    res = {"model": a.modello, "date": time.strftime("%Y-%m-%d %H:%M"), "videos": []}
+    for c, topic in EXAM[: a.n]:
+        ch = chans.get(c) or next(iter(chans.values()))
+        log(f"esame: {topic}")
+        t0 = time.time()
+        wmsg = writer_prompt(wtpl, topic, ch)
+        wtext = model.chat(wmsg, temperature=0.3)
+        w = parse_json(wtext)
+        werr = check_writer(w)
+        v = {"topic": topic, "writer_ok": not werr, "writer_errors": werr, "writer": wtext[:2500]}
+        if not werr:
+            dtext = model.chat(director_prompt(dtpl, w["lines"]), temperature=0.3)
+            derr = check_director(parse_json(dtext), len(w["lines"]))
+            v.update({"director_ok": not derr, "director_errors": derr, "director": dtext[:2000]})
+        v["secs"] = round(time.time() - t0)
+        log("  ", "PERFETTO" if not werr and not v.get("director_errors") else "; ".join((werr or v.get("director_errors") or [])[:3]))
+        res["videos"].append(v)
+    ok = sum(1 for v in res["videos"] if v["writer_ok"] and v.get("director_ok"))
+    res["score"] = f"{ok}/{len(res['videos'])}"
+    Path(a.json).parent.mkdir(parents=True, exist_ok=True)
+    Path(a.json).write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
+    log(f"esame: {res['score']} perfetti · risultato in {a.json}")
+
+
 def main():
     ap = argparse.ArgumentParser(description="Palestra del modello CanaliAI")
     sub = ap.add_subparsers(dest="cmd", required=True)
-    for name in ("parla", "esercizi"):
+    for name in ("parla", "esercizi", "esame"):
         sp = sub.add_parser(name)
-        sp.add_argument("--modello", default=str(TRAINED) if TRAINED.exists() else os.environ.get("BASE", "Qwen/Qwen3-1.7B"))
+        sp.add_argument("--modello", default=str(TRAINED) if TRAINED.exists() else os.environ.get("BASE", "Qwen/Qwen3.5-2B"))
         if name == "esercizi":
             sp.add_argument("-n", type=int, default=12, help="quanti video di prova")
             sp.add_argument("--argomenti", default="", help="file con un argomento per riga (facoltativo)")
             sp.add_argument("--addestra", action="store_true")
             sp.add_argument("-v", "--verbose", action="store_true")
+        if name == "esame":
+            sp.add_argument("-n", type=int, default=3, help="quanti video d'esame (max 6)")
+            sp.add_argument("--json", default=str(HOME / "risultati" / "esame.json"))
     a = ap.parse_args()
-    {"parla": cmd_parla, "esercizi": cmd_esercizi}[a.cmd](a)
+    {"parla": cmd_parla, "esercizi": cmd_esercizi, "esame": cmd_esame}[a.cmd](a)
 
 
 if __name__ == "__main__":

@@ -1,93 +1,50 @@
-# CanaliAI PC — il computer fa da cervello e da palestra
+# CanaliAI PC — il computer addestra, l'iPhone fa girare l'AI
 
-Funziona su **Mac Intel con macOS 13** (provato con Python 3.9–3.12, PyTorch 2.2.2,
-transformers 4.51.3, peft 0.15.2), ma anche su Mac con chip Apple, Linux e Windows.
+Un solo modello: **Qwen3.5 2B** (Alibaba Qwen, 2026), lo stesso sul PC e sull'iPhone.
+Sul PC si addestra; sull'iPhone gira offline in formato MLX 4-bit (~1 GB).
 
-## Avvio
-1. Copia la cartella `training` sul Mac.
+## Avvio: un doppio clic
+1. Copia la cartella `training` sul Mac (va bene la Scrivania).
 2. Doppio clic su `training/pc/CanaliAI-PC.command`. Se macOS lo blocca: tasto destro → Apri.
-   - La prima volta installa tutto in `~/CanaliAI-PC` (5–10 minuti) e scarica il modello base:
-     Qwen3-1.7B con 16 GB di RAM o più, altrimenti Qwen3-0.6B.
-   - Quando macOS chiede "accettare connessioni in entrata?", rispondi **Consenti**.
-3. Nella finestra compare il **codice di abbinamento** (6 cifre).
-4. Sull'iPhone: **Impostazioni → PC collegato**. Il PC compare da solo: toccalo e scrivi il codice.
 
-Da quel momento gli agenti dell'app usano il modello del PC.
+Fa tutto da solo, in quest'ordine:
+1. **Installa** (solo la prima volta, 15-25 minuti) un Python suo con PyTorch recente, in `~/CanaliAI-PC`.
+   Usa Miniforge da conda-forge, perché il PyTorch di pip per Mac Intel è fermo alla versione 2.2, troppo vecchia per Qwen3.5.
+   Il Python di sistema non viene toccato.
+2. **Modello di partenza**: scarica Qwen3.5 2B (~4.5 GB) e ci aggiunge l'addestramento già fatto da Claude
+   (cartella `modello-iniziale`: Short e video lunghi sull'AI, regia 3D, calendario, chat).
+3. **Addestra** se ci sono esempi nuovi, cioè i tuoi video con 👍 e le chat. Impara solo quelli che non ha ancora visto.
+4. **Esame**: 3 video di prova, sempre sugli stessi argomenti, controllati con le regole dell'app. Così i voti si confrontano tra un giro e l'altro.
+5. **Converte** il modello per l'iPhone (MLX 4-bit).
+6. **Scrive `CanaliAI-risultato.txt` sulla Scrivania.** Dentro trovi computer, versioni, curva della loss, voti dell'esame con le risposte vere del modello, errori e registro.
+   **Mandalo a Claude in chat**: lui migliora esempi, prompt e script, e ti manda la versione nuova. Si ripete finché il modello non fa video perfetti.
+7. Resta acceso. L'iPhone lo trova in Wi-Fi (**Impostazioni → PC collegato**, con il codice a 6 cifre), oppure usi il cavo.
 
-## Addestramento dal telefono
-Nell'app, **Impostazioni → PC collegato → Addestra il modello sul PC**:
-- l'app manda al PC i tuoi video migliori (le versioni finali, con le tue correzioni);
-- il PC li aggiunge agli esempi iniziali e fa l'addestramento LoRA;
-- a fine training risponde da solo con il modello nuovo.
+Tutto quello che succede finisce anche in `~/CanaliAI-PC/risultati/`: registri, risultati e `storico.json` con i voti di ogni giro.
+Se qualcosa va storto, il file risultato viene scritto lo stesso, con l'errore.
 
-Lo stato lo vedi con **Aggiorna stato training**.
-
-Tempi sul Mac Intel, stimati da un primo addestramento in corso con la GPU AMD (non ancora finito):
-- **la prima volta**: 1 passata, circa 30 minuti con 1.7B o circa 10 minuti con 0.6B;
-- **le volte dopo**: parte dal modello già addestrato e impara solo i video nuovi, quindi pochi minuti.
-
-Per la modalità più veloce, con il modello 0.6B, avvia così: `BASE=Qwen/Qwen3-0.6B ./CanaliAI-PC.command`.
-Mentre addestra, il PC non risponde agli agenti.
-
-## Opzioni
-```
-python canaliai_pc.py --base Qwen/Qwen3-0.6B         # modello base diverso
-python canaliai_pc.py --backend http://localhost:8080/v1  # usa llama.cpp/altro server per rispondere
-python train_torch.py --model Qwen/Qwen3-1.7B --data ~/CanaliAI-PC/dati --out ./out   # training a mano
-```
-
-## Modello DENTRO l'iPhone (MLX, offline)
-Il Mac Intel non può creare modelli MLX: MLX funziona solo sui chip Apple.
-Usa il notebook `training/colab/CanaliAI_training_iPhone.ipynb` su Google Colab, con la GPU T4 gratuita:
-- addestra Qwen3-4B;
-- lo converte in MLX 4-bit;
-- lo carica su Hugging Face.
-
-Poi nell'app vai in **Impostazioni → Motore MLX → ID Hugging Face**.
-
-## Via cavo USB (senza Wi-Fi): `CanaliAI-USB.command`
-Collega l'iPhone al Mac, sbloccalo e tocca **Autorizza**. Poi fai doppio clic su `CanaliAI-USB.command` e scegli:
-1. **Controlla**: trova l'iPhone e l'app, anche se l'hai installata con LiveContainer.
-2. **Configura**: scrive nell'app le impostazioni pronte, cioè il Client ID Google, l'autopilota e il caricamento automatico. Alla prossima apertura l'app le applica da sola.
-3. **Una volta**: lo script fa questi passi in fila:
-   1. legge dall'iPhone i tuoi video migliori (e salva il registro dell'app in `~/CanaliAI-PC/registro-iphone.txt`);
-   2. addestra il modello con LoRA sul Mac, anche Intel. La prima volta parte dal modello base (1 passata,
-      circa 30 minuti con 1.7B su Mac Intel); dopo impara **solo gli esempi nuovi** (pochi minuti);
-   3. lo converte nel formato MLX 4-bit con `mlx_export.py`, che non richiede MLX e dà pesi identici a quelli di `mlx_lm.convert`;
-   4. lo copia nell'app in `File > CanaliAI > Models`: prima in una cartella temporanea e poi lo scambia,
-      così se il cavo si stacca a metà il modello vecchio resta intatto;
-   5. imposta il motore "MLX · Sul telefono" (le altre impostazioni dell'app non vengono toccate).
-
-   Se il modello sull'iPhone è già l'ultimo, non ricopia niente.
-6. **Automatico** (consigliato): lascia la finestra aperta. Ogni volta che colleghi l'iPhone fa da solo il punto 3,
-   solo se c'è qualcosa di nuovo. Durante il training puoi staccare il telefono: il modello nuovo
-   lo copia la prossima volta che lo ricolleghi.
-
-Dopo, l'iPhone lavora offline con il **tuo** modello. Il server Wi-Fi e il cavo usano le stesse cartelle
-e non addestrano mai insieme.
-
-Da terminale:
-```
-python usb_sync.py stato | registro | dati | configura --client-id ID | modello CARTELLA | tutto | auto
-python mlx_export.py CARTELLA_HF CARTELLA_MLX
-```
-Puoi anche mettere a mano in File > CanaliAI un file `canaliai-setup.json`, con campi come
-`{"engine":"mlx","mlxModel":"local:NOME","googleClientId":"…","fullAuto":true}`.
+## Via cavo USB: `CanaliAI-USB.command` (scegli 6, AUTOMATICO)
+Ogni volta che colleghi l'iPhone, lo script:
+1. prende i dati nuovi;
+2. addestra solo quelli;
+3. fa l'esame;
+4. aggiorna il file risultato;
+5. mette il modello nuovo dentro l'app, in `File > CanaliAI > Models`. Lo scambio è sicuro: se il cavo si stacca, il modello vecchio resta.
 
 ## Palestra: `CanaliAI-Palestra.command`
-Serve a far diventare il modello sempre più preciso nel formato dell'app.
-- **Parla**: scrivi un argomento. Il modello scrive copione e regia con gli stessi prompt dell'app
-  e lo script controlla ogni regola: JSON valido, 5-7 frasi, gancio corto, chiusura con invito a iscriversi,
-  titolo, hashtag, tag, stili e oggetti 3D validi, prima scena "reveal".
-- **Esercizi**: fa N video di prova su argomenti nuovi per i 4 canali. Tiene **solo** quelli che passano
-  tutte le regole e li salva in `~/CanaliAI-PC/dati/esercizi-train.jsonl`. Alla fine ti dice quali errori fa più spesso.
-- **Esercizi + addestra**: dopo gli esercizi chiede a CanaliAI PC (che deve essere aperto) di ripassare
-  solo gli esempi nuovi.
+- **Parla**: scrivi un argomento e vedi copione, regia e voto.
+- **Esercizi**: genera video di prova e tiene solo quelli perfetti come nuovi esempi.
+- **Esame**: genera il file risultato da mandare a Claude.
 
-```
-python palestra.py parla
-python palestra.py esercizi -n 20 [--argomenti miei.txt] [--addestra] [-v]
-```
-I video veri che fai con l'app restano gli esempi più importanti. Gli esercizi servono a fissare il formato.
-Non usare la palestra mentre il Mac sta addestrando: la RAM serve al training.
+## Tempi (misurati su Linux, CPU a 4 core, bfloat16)
+- Un esempio di training richiede circa 8 secondi e 7 GB di RAM. Con 116 esempi e 2 passate fa circa 35 minuti.
+- Su un Mac Intel servono probabilmente 2-4 volte di più. Il tempo vero lo trovi nel file risultato.
+- Le volte dopo impara solo gli esempi nuovi: pochi minuti.
 
+## A mano
+```
+~/CanaliAI-PC/env/bin/python canaliai_pc.py --auto        # quello che fa il doppio clic
+~/CanaliAI-PC/env/bin/python palestra.py esame -n 6       # esame piu' lungo
+~/CanaliAI-PC/env/bin/python report.py                    # riscrive il file risultato
+CANALIAI_ESAME=0 ./CanaliAI-PC.command                    # salta l'esame
+```

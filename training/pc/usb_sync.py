@@ -272,7 +272,7 @@ def phone_name():
         base = json.loads((pc.TRAINED / "canaliai.json").read_text()).get("base")
     except Exception:  # noqa: BLE001
         base = None
-    return pc.phone_model_name(base or os.environ.get("BASE", "Qwen/Qwen3-1.7B"))
+    return pc.phone_model_name(base or os.environ.get("BASE", "Qwen/Qwen3.5-2B"))
 
 
 def local_version():
@@ -342,10 +342,14 @@ async def sync_once(a, p, quiet=False):
 
     if not pc.TRAINED.exists() or pc.new_lines():
         log("addestro il modello (lascia il Mac acceso; il telefono puoi staccarlo e ricollegarlo dopo)…")
-        res = pc.train_once(a.base, a.epochs)
+        pc.bootstrap(a.base)
+        res = pc.train_once(a.base, a.epochs) if (not pc.TRAINED.exists() or pc.new_lines()) else "niente"
         if res not in ("nuovo", "niente"):
             log(res)
+            subprocess.run([sys.executable, str(pc.HERE / "report.py"), "--errore", res])
             return False
+        if res == "nuovo":
+            pc.after_training()
     elif not quiet:
         log("nessun esempio nuovo: il modello e' gia' aggiornato")
     if not (pc.PHONE / "config.json").exists() and pc.TRAINED.exists():
@@ -417,7 +421,7 @@ def main():
             sp.add_argument("cartella")
             sp.add_argument("--nome", default="")
         if name in ("tutto", "auto"):
-            sp.add_argument("--base", default=os.environ.get("BASE", "Qwen/Qwen3-1.7B"))
+            sp.add_argument("--base", default=os.environ.get("BASE", "Qwen/Qwen3.5-2B"))
             sp.add_argument("--epochs", type=float, default=None, help="di solito automatico: 1 la prima volta, 2 dopo")
             sp.add_argument("--nome", default="")
             sp.add_argument("--ogni", type=int, default=60, help="(auto) secondi tra un controllo e l'altro")

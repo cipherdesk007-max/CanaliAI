@@ -101,11 +101,11 @@ class LocalModel:
         elif getattr(torch.backends, "mps", None) and torch.backends.mps.is_available():
             self.device, dtype = "mps", torch.float16
         else:
-            self.device, dtype = "cpu", torch.float32
+            self.device, dtype = "cpu", torch.bfloat16
             torch.set_num_threads(max(1, os.cpu_count() or 1))
         log(f"carico il modello {self.path} su {self.device}… (la prima volta lo scarica)")
         self.tok = AutoTokenizer.from_pretrained(self.path)
-        self.model = AutoModelForCausalLM.from_pretrained(self.path, torch_dtype=dtype).to(self.device).eval()
+        self.model = AutoModelForCausalLM.from_pretrained(self.path, dtype=dtype).to(self.device).eval()
         log("modello pronto")
 
     def unload(self):
@@ -191,6 +191,7 @@ class Trainer:
                 server.model = LocalModel(TRAINED)
                 self.state = "done"
                 log("training finito: sull'iPhone tocca 'Scarica il modello addestrato sul telefono'")
+                threading.Thread(target=after_training, daemon=True).start()
             elif res == "niente":
                 self.state = "done"
                 self.lines.append("nessun esempio nuovo: il modello e' gia' aggiornato")
@@ -284,6 +285,67 @@ def train_once(base, epochs=None, full=False, on_line=None, on_state=None):
         return "nuovo"
     finally:
         _unlock()
+
+
+START = HERE.parent / "modello-iniziale"   # addestramento gia' fatto da Claude (adattatore LoRA, pochi MB)
+
+
+def bootstrap(base):
+    """Prima volta: modello base + addestramento iniziale gia' fatto -> si parte da un modello migliore.
+    Ritorna True se ha creato il modello addestrato."""
+    adapter = START / "adapter"
+    if TRAINED.exists() or not (adapter / "adapter_config.json").exists():
+        return False
+    try:
+        want = json.loads((adapter / "adapter_config.json").read_text()).get("base_model_name_or_path", "")
+    except Exception:  # noqa: BLE001
+        want = ""
+    if want and want.split("/")[-1].lower() != base.split("/")[-1].lower():
+        log(f"addestramento iniziale fatto per {want}, il base e' {base}: lo salto")
+        return False
+    if not _lock():
+        return False
+    try:
+        log(f"preparo il modello di partenza: {base} + addestramento iniziale (la prima volta scarica ~4.5 GB)…")
+        import torch
+        from peft import PeftModel
+        from transformers import AutoModelForCausalLM, AutoTokenizer
+        tok = AutoTokenizer.from_pretrained(base)
+        model = AutoModelForCausalLM.from_pretrained(base, dtype=torch.bfloat16)
+        model = PeftModel.from_pretrained(model, str(adapter)).merge_and_unload()
+        tmp = TRAINED.parent.with_name("canaliai-nuovo")
+        shutil.rmtree(tmp, ignore_errors=True)
+        model.save_pretrained(tmp / "merged", safe_serialization=True)
+        tok.save_pretrained(tmp / "merged")
+        info = {}
+        try:
+            info = json.loads((START / "info.json").read_text())
+        except Exception:  # noqa: BLE001
+            pass
+        (tmp / "merged" / "canaliai.json").write_text(json.dumps(
+            {"base": base, "examples": info.get("examples"), "valid_loss": info.get("valid_loss"),
+             "date": info.get("date", time.strftime("%Y-%m-%d %H:%M")), "start": "modello-iniziale"}))
+        # gli esempi gia' imparati dall'addestramento iniziale non si rifanno
+        known = info.get("learned", [])
+        (tmp / "imparati.json").write_text(json.dumps(sorted(set(known))))
+        del model
+        shutil.rmtree(TRAINED.parent, ignore_errors=True)
+        tmp.rename(TRAINED.parent)
+        log("modello di partenza pronto")
+    except Exception as e:  # noqa: BLE001
+        log(f"modello di partenza non riuscito ({e}): si addestra dal modello base")
+        return False
+    finally:
+        _unlock()
+    return export_for_phone() or True
+
+
+def after_training(exam=3):
+    """Dopo ogni training: esame del modello (stessi argomenti ogni volta) e file risultato sulla Scrivania."""
+    if exam and TRAINED.exists():
+        log(f"esame del modello ({exam} video, stessi argomenti ogni volta)…")
+        subprocess.run([sys.executable, str(HERE / "palestra.py"), "esame", "-n", str(exam), "--modello", str(TRAINED)])
+    subprocess.run([sys.executable, str(HERE / "report.py")])
 
 
 def _lines():
@@ -493,15 +555,34 @@ def advertise(port, ip):
 def main():
     ap = argparse.ArgumentParser(description="CanaliAI PC")
     ap.add_argument("--port", type=int, default=8765)
-    ap.add_argument("--base", default=os.environ.get("BASE", "Qwen/Qwen3-1.7B"),
-                    help="modello base Hugging Face (Mac Intel: Qwen/Qwen3-0.6B o Qwen/Qwen3-1.7B)")
+    ap.add_argument("--base", default=os.environ.get("BASE", "Qwen/Qwen3.5-2B"),
+                    help="modello base Hugging Face (uno solo: Qwen/Qwen3.5-2B, lo stesso che gira sull iPhone)")
     ap.add_argument("--base-only", action="store_true", help="ignora il modello addestrato")
     ap.add_argument("--backend", default="", help="inoltra le risposte a un altro server, es. http://localhost:8080/v1 (llama.cpp)")
     ap.add_argument("--backend-model", default="")
     ap.add_argument("--preload", action="store_true", help="carica subito il modello invece che alla prima richiesta")
+    ap.add_argument("--auto", action="store_true",
+                    help="all'avvio: modello di partenza, training se ci sono esempi nuovi, esame e file risultato")
+    ap.add_argument("--esame", type=int, default=int(os.environ.get("CANALIAI_ESAME", "3")), help="video d'esame dopo il training (0 = niente)")
     a = ap.parse_args()
 
     seed_data()
+    if a.auto and not a.backend:
+        made = bootstrap(a.base)
+        if not TRAINED.exists() or new_lines():
+            n = len(new_lines()) if TRAINED.exists() else count_examples()
+            log(f"{n} esempi da imparare: addestro adesso (puoi lasciare il Mac da solo; finito, scrivo il risultato)")
+            res = train_once(a.base)
+            if res not in ("nuovo", "niente"):
+                log(res)
+                subprocess.run([sys.executable, str(HERE / "report.py"), "--errore", res])
+            else:
+                after_training(a.esame)
+        elif made or not (HOME / "risultati" / "esame.json").exists():
+            after_training(a.esame)
+        else:
+            log("modello gia' aggiornato: niente da addestrare")
+            subprocess.run([sys.executable, str(HERE / "report.py")])
     app = App(a)
     if TRAINED.exists() and not phone_files():  # training finito con la versione precedente
         threading.Thread(target=export_for_phone, daemon=True).start()

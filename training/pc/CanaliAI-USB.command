@@ -1,11 +1,13 @@
 #!/bin/bash
 # CanaliAI via cavo USB — doppio clic. Collega l'iPhone, sbloccalo, tocca "Autorizza".
 cd "$(dirname "$0")" || exit 1
-VENV="$HOME/CanaliAI-PC/venv"
+VENV="$HOME/CanaliAI-PC/env"
 if [ ! -x "$VENV/bin/python" ]; then
   echo "Prima avvia una volta CanaliAI-PC.command (installa tutto), poi riapri questo."; read -r -p "Invio per chiudere"; exit 1
 fi
 "$VENV/bin/python" -c "import pymobiledevice3" 2>/dev/null || "$VENV/bin/python" -m pip install -q "pymobiledevice3>=4.0"
+LOG="$HOME/CanaliAI-PC/risultati/registro-$(date +%Y%m%d-%H%M)-usb.txt"; mkdir -p "$(dirname "$LOG")"; export CANALIAI_LOG="$LOG"
+exec > >(tee -a "$LOG") 2>&1
 PY="$VENV/bin/python"
 echo ""
 echo "  1) Controlla iPhone e app"
@@ -28,9 +30,9 @@ case "$C" in
   4) "$PY" usb_sync.py dati ;;
   5) "$PY" usb_sync.py registro ;;
   *) CMD=tutto; [ "$C" = 6 ] && CMD=auto
-     MEM=$(( $(sysctl -n hw.memsize 2>/dev/null || echo 17179869184) / 1073741824 ))
-     BASE=${BASE:-Qwen/Qwen3-1.7B}; [ "$MEM" -lt 16 ] && BASE=${BASE_SMALL:-Qwen/Qwen3-0.6B}
-     echo "Modello base: $BASE (RAM ${MEM} GB). Su Mac Intel ci vuole tempo: lascia il Mac acceso e collegato."
-     "$PY" usb_sync.py "$CMD" --base "$BASE" "${ARGS[@]}" ;;
+     BASE=${BASE:-Qwen/Qwen3.5-2B}
+     echo "Modello: $BASE (lo stesso che gira sull'iPhone). Dopo ogni training scrivo CanaliAI-risultato.txt sulla Scrivania."
+     KEEP=(); command -v caffeinate >/dev/null && KEEP=(caffeinate -i)
+     "${KEEP[@]}" "$PY" usb_sync.py "$CMD" --base "$BASE" "${ARGS[@]}" ;;
 esac
 read -r -p "Finito. Invio per chiudere"
