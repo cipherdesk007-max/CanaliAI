@@ -44,6 +44,7 @@ def export_for_phone():
     if r.returncode != 0 or not (tmp / "config.json").exists():
         log("conversione per l'iPhone fallita")
         return False
+    (tmp / "canaliai-versione.txt").write_text(time.strftime("%Y%m%d-%H%M%S") + "\n")
     shutil.rmtree(PHONE, ignore_errors=True)
     tmp.rename(PHONE)
     log(f"modello per l'iPhone pronto: {sum(f['size'] for f in phone_files()) / 2**30:.2f} GB")
@@ -168,63 +169,121 @@ class Trainer:
         """Veloce per i Mac senza GPU NVIDIA:
         - prima volta: 1 passata sugli esempi (circa 30 min con 1.7B su Mac Intel);
         - volte successive: parte dal modello gia' addestrato e impara SOLO gli esempi nuovi (pochi minuti)."""
-        if self.state == "running":
+        if self.state in ("running", "converting"):
             return False
         self.base = base or self.base
-        data_dir = DATA
-        start_from = self.base
-        self.pending_hashes = all_hashes()
-        if TRAINED.exists() and not full and not base:
+        if TRAINED.exists() and not full and not base and not new_lines():
+            self.state, self.lines = "done", ["nessun esempio nuovo: il modello e' gia' aggiornato"]
+            return True
+        self.lines, self.state, self.started = [], "running", time.strftime("%Y-%m-%d %H:%M")
+        server.model.unload()  # libera la RAM per l'addestramento
+
+        def on_line(line):
+            self.lines.append(line)
+            self.lines = self.lines[-400:]
+
+        def on_state(st):
+            self.state = st
+
+        def run():
+            res = train_once(self.base, epochs, full or bool(base), on_line, on_state)
+            if res == "nuovo":
+                server.model = LocalModel(TRAINED)
+                self.state = "done"
+                log("training finito: sull'iPhone tocca 'Scarica il modello addestrato sul telefono'")
+            elif res == "niente":
+                self.state = "done"
+                self.lines.append("nessun esempio nuovo: il modello e' gia' aggiornato")
+            else:
+                self.state = "error"
+                self.lines.append(res)
+                server.model = LocalModel(server.model.path)
+                log("training fallito:", res)
+        threading.Thread(target=run, daemon=True).start()
+        return True
+
+
+LOCK = HOME / "addestramento.lock"
+
+
+def _lock():
+    """Un solo addestramento alla volta sul Mac (server Wi-Fi e cavo USB usano le stesse cartelle)."""
+    HOME.mkdir(parents=True, exist_ok=True)
+    try:
+        pid = int(LOCK.read_text().strip())
+        os.kill(pid, 0)
+        if pid != os.getpid():
+            return False
+    except (OSError, ValueError):
+        pass
+    LOCK.write_text(str(os.getpid()))
+    return True
+
+
+def _unlock():
+    try:
+        if LOCK.read_text().strip() == str(os.getpid()):
+            LOCK.unlink()
+    except OSError:
+        pass
+
+
+def train_once(base, epochs=None, full=False, on_line=None, on_state=None):
+    """Addestra e prepara il modello per l'iPhone. Ritorna "nuovo", "niente" o un messaggio d'errore.
+    - nessun modello addestrato (o full): da `base` su tutti gli esempi, 1 passata;
+    - altrimenti: dal modello gia' addestrato, SOLO sugli esempi mai visti, 2 passate."""
+    if not _lock():
+        return "un altro addestramento e' gia' in corso su questo Mac"
+    try:
+        pending = all_hashes()
+        data_dir, start_from, old_base = DATA, base, None
+        if TRAINED.exists() and not full:
             new = new_lines()
             if not new:
-                self.state, self.lines = "done", ["nessun esempio nuovo: il modello e' gia' aggiornato"]
-                return True
+                return "niente"
+            try:
+                old_base = json.loads((TRAINED / "canaliai.json").read_text()).get("base")
+            except Exception:  # noqa: BLE001
+                old_base = None
             data_dir = HOME / "dati-nuovi"
             shutil.rmtree(data_dir, ignore_errors=True)
             data_dir.mkdir(parents=True)
             (data_dir / "canaliai-training.jsonl").write_text("\n".join(new) + "\n", encoding="utf-8")
             start_from = str(TRAINED)
             log(f"training incrementale: {len(new)} esempi nuovi sul modello gia' addestrato")
+        elif count_examples() == 0:
+            return "nessun esempio da imparare"
+        tmp = TRAINED.parent.with_name("canaliai-nuovo")
+        shutil.rmtree(tmp, ignore_errors=True)
         cmd = [sys.executable, "-u", str(HERE / "train_torch.py"), "--model", start_from,
-               "--data", str(data_dir), "--out", str(TRAINED.parent),
-               "--epochs", str(epochs or (2 if start_from != self.base else 1))]
-        self.lines, self.state, self.started = [], "running", time.strftime("%Y-%m-%d %H:%M")
-        server.model.unload()  # libera la RAM per l'addestramento
-
-        def run():
-            log("training avviato:", " ".join(cmd))
-            tmp = TRAINED.parent.with_name("canaliai-nuovo")
-            shutil.rmtree(tmp, ignore_errors=True)
-            cmd[cmd.index("--out") + 1] = str(tmp)
-            self.proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1)
-            for line in self.proc.stdout:
-                line = line.rstrip()
-                self.lines.append(line)
-                self.lines = self.lines[-400:]
-                print("   train>", line, flush=True)
-            ok = self.proc.wait() == 0 and (tmp / "merged" / "config.json").exists()
-            if ok:
-                if start_from != self.base:  # incrementale: mantieni il nome del modello base originale
-                    try:
-                        meta = json.loads((tmp / "merged" / "canaliai.json").read_text())
-                        meta["base"] = self.trained_base()
-                        (tmp / "merged" / "canaliai.json").write_text(json.dumps(meta))
-                    except Exception:  # noqa: BLE001
-                        pass
-                shutil.rmtree(TRAINED.parent, ignore_errors=True)
-                tmp.rename(TRAINED.parent)
-                (TRAINED.parent / "imparati.json").write_text(json.dumps(sorted(self.pending_hashes)))
-                server.model = LocalModel(TRAINED)
-                self.state = "converting"
-                export_for_phone()
-                self.state = "done"
-                log("training finito: sull'iPhone tocca 'Scarica il modello addestrato sul telefono'")
-            else:
-                self.state = "error"
-                server.model = LocalModel(server.model.path)
-                log("training fallito: guarda il log sopra")
-        threading.Thread(target=run, daemon=True).start()
-        return True
+               "--data", str(data_dir), "--out", str(tmp),
+               "--epochs", str(epochs or (2 if start_from != base else 1))]
+        log("training avviato:", " ".join(cmd))
+        proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1)
+        for line in proc.stdout:
+            line = line.rstrip()
+            if on_line:
+                on_line(line)
+            print("   train>", line, flush=True)
+        if proc.wait() != 0 or not (tmp / "merged" / "config.json").exists():
+            return "training fallito: guarda il log sopra"
+        if old_base:  # incrementale: mantieni il nome del modello base originale
+            try:
+                meta = json.loads((tmp / "merged" / "canaliai.json").read_text())
+                meta["base"] = old_base
+                (tmp / "merged" / "canaliai.json").write_text(json.dumps(meta))
+            except Exception:  # noqa: BLE001
+                pass
+        shutil.rmtree(TRAINED.parent, ignore_errors=True)
+        tmp.rename(TRAINED.parent)
+        (TRAINED.parent / "imparati.json").write_text(json.dumps(sorted(pending)))
+        if on_state:
+            on_state("converting")
+        if not export_for_phone():
+            return "conversione per l'iPhone fallita"
+        return "nuovo"
+    finally:
+        _unlock()
 
 
 def _lines():

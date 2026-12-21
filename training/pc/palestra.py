@@ -169,8 +169,18 @@ def check_director(obj, n):
 
 # ---------------------------------------------------------------- modello
 
+def training_running():
+    try:
+        os.kill(int((HOME / "addestramento.lock").read_text().strip()), 0)
+        return True
+    except (OSError, ValueError):
+        return False
+
+
 class Model:
     def __init__(self, path):
+        if training_running():
+            sys.exit("Il Mac sta addestrando il modello: aspetta che finisca (la RAM serve al training), poi riapri la palestra.")
         import torch
         from transformers import AutoModelForCausalLM, AutoTokenizer
         self.torch = torch

@@ -238,7 +238,7 @@ def main():
     merged.save_pretrained(out / "merged", safe_serialization=True)
     tok.save_pretrained(out / "merged")
     (out / "merged" / "canaliai.json").write_text(json.dumps(
-        {"base": a.model, "examples": len(train), "valid_loss": best, "date": time.strftime("%Y-%m-%d %H:%M")}))
+        {"base": a.model, "examples": len(train), "valid_loss": best if best != float("inf") else None, "date": time.strftime("%Y-%m-%d %H:%M")}))
     log(f"modello pronto: {out / 'merged'}")
     if a.upload_repo:
         from huggingface_hub import HfApi

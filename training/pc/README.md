@@ -49,19 +49,45 @@ Poi nell'app vai in **Impostazioni → Motore MLX → ID Hugging Face**.
 Collega l'iPhone al Mac, sbloccalo e tocca **Autorizza**. Poi fai doppio clic su `CanaliAI-USB.command` e scegli:
 1. **Controlla**: trova l'iPhone e l'app, anche se l'hai installata con LiveContainer.
 2. **Configura**: scrive nell'app le impostazioni pronte, cioè il Client ID Google, l'autopilota e il caricamento automatico. Alla prossima apertura l'app le applica da sola.
-3. **TUTTO**: lo script fa questi passi in fila:
-   1. legge dall'iPhone i tuoi video migliori;
-   2. addestra il modello con LoRA sul Mac, anche Intel;
+3. **Una volta**: lo script fa questi passi in fila:
+   1. legge dall'iPhone i tuoi video migliori (e salva il registro dell'app in `~/CanaliAI-PC/registro-iphone.txt`);
+   2. addestra il modello con LoRA sul Mac, anche Intel. La prima volta parte dal modello base (1 passata,
+      circa 30 minuti con 1.7B su Mac Intel); dopo impara **solo gli esempi nuovi** (pochi minuti);
    3. lo converte nel formato MLX 4-bit con `mlx_export.py`, che non richiede MLX e dà pesi identici a quelli di `mlx_lm.convert`;
-   4. lo copia nell'app in `File > CanaliAI > Models`;
-   5. imposta il motore "MLX · Sul telefono".
+   4. lo copia nell'app in `File > CanaliAI > Models`: prima in una cartella temporanea e poi lo scambia,
+      così se il cavo si stacca a metà il modello vecchio resta intatto;
+   5. imposta il motore "MLX · Sul telefono" (le altre impostazioni dell'app non vengono toccate).
 
-   Dopo, l'iPhone lavora offline con il **tuo** modello.
+   Se il modello sull'iPhone è già l'ultimo, non ricopia niente.
+6. **Automatico** (consigliato): lascia la finestra aperta. Ogni volta che colleghi l'iPhone fa da solo il punto 3,
+   solo se c'è qualcosa di nuovo. Durante il training puoi staccare il telefono: il modello nuovo
+   lo copia la prossima volta che lo ricolleghi.
+
+Dopo, l'iPhone lavora offline con il **tuo** modello. Il server Wi-Fi e il cavo usano le stesse cartelle
+e non addestrano mai insieme.
 
 Da terminale:
 ```
-python usb_sync.py stato | dati | configura --client-id ID | modello CARTELLA | tutto --base Qwen/Qwen3-1.7B
+python usb_sync.py stato | registro | dati | configura --client-id ID | modello CARTELLA | tutto | auto
 python mlx_export.py CARTELLA_HF CARTELLA_MLX
 ```
 Puoi anche mettere a mano in File > CanaliAI un file `canaliai-setup.json`, con campi come
 `{"engine":"mlx","mlxModel":"local:NOME","googleClientId":"…","fullAuto":true}`.
+
+## Palestra: `CanaliAI-Palestra.command`
+Serve a far diventare il modello sempre più preciso nel formato dell'app.
+- **Parla**: scrivi un argomento. Il modello scrive copione e regia con gli stessi prompt dell'app
+  e lo script controlla ogni regola: JSON valido, 5-7 frasi, gancio corto, chiusura con invito a iscriversi,
+  titolo, hashtag, tag, stili e oggetti 3D validi, prima scena "reveal".
+- **Esercizi**: fa N video di prova su argomenti nuovi per i 4 canali. Tiene **solo** quelli che passano
+  tutte le regole e li salva in `~/CanaliAI-PC/dati/esercizi-train.jsonl`. Alla fine ti dice quali errori fa più spesso.
+- **Esercizi + addestra**: dopo gli esercizi chiede a CanaliAI PC (che deve essere aperto) di ripassare
+  solo gli esempi nuovi.
+
+```
+python palestra.py parla
+python palestra.py esercizi -n 20 [--argomenti miei.txt] [--addestra] [-v]
+```
+I video veri che fai con l'app restano gli esempi più importanti. Gli esercizi servono a fissare il formato.
+Non usare la palestra mentre il Mac sta addestrando: la RAM serve al training.
+

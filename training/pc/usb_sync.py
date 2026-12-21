@@ -5,7 +5,8 @@
   python usb_sync.py dati                  # copia sul Mac i dati di training (dai tuoi video migliori)
   python usb_sync.py configura [--client-id ID]   # scrive le impostazioni pronte nell'app
   python usb_sync.py modello CARTELLA_MLX  # copia un modello MLX dentro l'app (Documents/Models)
-  python usb_sync.py tutto                 # dati -> training -> conversione MLX -> modello + impostazioni nell'iPhone
+  python usb_sync.py tutto                 # dati -> training (solo esempi nuovi) -> MLX -> modello + impostazioni nell'iPhone
+  python usb_sync.py auto                  # resta acceso: ogni volta che colleghi l'iPhone fa "tutto" da solo
 
 Prima volta: collega l'iPhone col cavo, sbloccalo e tocca "Autorizza" su "Vuoi autorizzare questo computer?".
 Funziona con l'app installata con Sideloadly/AltStore (anche con LiveContainer, cercando dentro i suoi dati).
@@ -14,6 +15,7 @@ import argparse, asyncio, json, os, subprocess, sys, time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
 HOME = Path(os.environ.get("CANALIAI_HOME", Path.home() / "CanaliAI-PC"))
 DATA = HOME / "dati"
 MODELS = HOME / "modelli"
@@ -64,7 +66,8 @@ def msg(rec, answer):
 # ---------------------------------------------------------------- iPhone via USB
 
 class Phone:
-    def __init__(self):
+    def __init__(self, quiet=False):
+        self.quiet = quiet
         self.lockdown = None
         self.bundle = None
         self.root = None        # percorso della cartella Documents dell'app dentro il servizio AFC
@@ -82,7 +85,8 @@ class Phone:
             sys.exit(f"iPhone non trovato via USB ({e}). Collega il cavo, sblocca il telefono e tocca 'Autorizza'.")
         name = self.lockdown.all_values.get("DeviceName", "iPhone")
         ver = self.lockdown.all_values.get("ProductVersion", "?")
-        log(f"collegato: {name} (iOS {ver})")
+        if not self.quiet:
+            log(f"collegato: {name} (iOS {ver})")
         apps = await InstallationProxyService(lockdown=self.lockdown).get_apps(application_type="User")
         canali = [b for b, info in apps.items() if info.get("CFBundleExecutable") == "CanaliAI"
                   or "canaliai" in b.lower()]
@@ -107,7 +111,8 @@ class Phone:
                     continue
                 base = found
             self.afc, self.bundle, self.root = afc, bundle, base.rstrip("/") or "/"
-            log(f"cartella dell'app: {bundle} {self.root}{' (LiveContainer)' if inside_live else ''}")
+            if not self.quiet:
+                log(f"cartella dell'app: {bundle} {self.root}{' (LiveContainer)' if inside_live else ''}")
             return True
         return False
 
@@ -226,26 +231,143 @@ async def cmd_model(a):
     await cmd_setup(a, f"local:{name}")
 
 
+def phone_name():
+    import canaliai_pc as pc
+    try:
+        base = json.loads((pc.TRAINED / "canaliai.json").read_text()).get("base")
+    except Exception:  # noqa: BLE001
+        base = None
+    return pc.phone_model_name(base or os.environ.get("BASE", "Qwen/Qwen3-1.7B"))
+
+
+def local_version():
+    import canaliai_pc as pc
+    try:
+        return (pc.PHONE / "canaliai-versione.txt").read_text().strip()
+    except OSError:
+        return ""
+
+
+async def push_model(p, name):
+    """Copia il modello MLX nell'app in modo sicuro: prima in una cartella temporanea, config.json per ultimo,
+    poi lo scambio. Se il cavo si stacca a meta', il modello vecchio resta intatto e funzionante."""
+    import canaliai_pc as pc
+    tmp = f"Models/.{name}-usb"
+    try:
+        await p.afc.rm(p.path(tmp), force=True)
+    except Exception:  # noqa: BLE001
+        pass
+    await p.afc.makedirs(p.path(tmp))
+    files = sorted((f for f in pc.PHONE.iterdir() if f.is_file()), key=lambda f: (f.name == "config.json", f.name))
+    total = sum(f.stat().st_size for f in files)
+    log(f"copio il modello {name} nell'iPhone ({total / 2**30:.2f} GB, qualche minuto)…")
+    for f in files:
+        log(f"  invio {f.name} ({f.stat().st_size / 2**20:.0f} MB)")
+        await p.afc.push(str(f), p.path(f"{tmp}/{f.name}"))
+    try:
+        await p.afc.rm(p.path(f"Models/{name}"), force=True)
+    except Exception:  # noqa: BLE001
+        pass
+    await p.afc.rename(p.path(tmp), p.path(f"Models/{name}"))
+    log("modello copiato nell'iPhone")
+
+
+async def phone_version(p, name):
+    try:
+        return (await p.read(f"Models/{name}/canaliai-versione.txt")).decode().strip()
+    except Exception:  # noqa: BLE001
+        return ""
+
+
+async def sync_once(a, p, quiet=False):
+    """Un giro completo col telefono collegato: dati -> (se ci sono esempi nuovi) training -> modello nell'iPhone."""
+    import canaliai_pc as pc
+    pc.seed_data()  # gli esempi iniziali (formato perfetto) restano sempre nel mix
+    try:
+        db = json.loads(await p.read("canaliai.json"))
+    except Exception:  # noqa: BLE001
+        db = {}
+    lines = training_lines(db)
+    DATA.mkdir(parents=True, exist_ok=True)
+    f = DATA / "canaliai-training.jsonl"
+    old = f.read_text(encoding="utf-8") if f.exists() else ""
+    text = "\n".join(lines) + ("\n" if lines else "")
+    if lines and text != old:
+        f.write_text(text, encoding="utf-8")
+        log(f"{len(lines)} esempi dai tuoi video copiati sul Mac")
+    try:  # il registro dell'app, utile se qualcosa va storto
+        (HOME / "registro-iphone.txt").write_bytes(await p.read("canaliai-log.txt"))
+    except Exception:  # noqa: BLE001
+        pass
+    await p.close()  # durante il training il telefono puo' anche essere staccato
+
+    if not pc.TRAINED.exists() or pc.new_lines():
+        log("addestro il modello (lascia il Mac acceso; il telefono puoi staccarlo e ricollegarlo dopo)…")
+        res = pc.train_once(a.base, a.epochs)
+        if res not in ("nuovo", "niente"):
+            log(res)
+            return False
+    elif not quiet:
+        log("nessun esempio nuovo: il modello e' gia' aggiornato")
+    if not (pc.PHONE / "config.json").exists() and pc.TRAINED.exists():
+        pc.export_for_phone()
+    if not (pc.PHONE / "config.json").exists():
+        return False
+
+    name = a.nome or phone_name()
+    p = await Phone(quiet=quiet).connect()
+    if await phone_version(p, name) != local_version():
+        await push_model(p, name)
+        # solo il modello (e cio' che hai scelto adesso): le altre impostazioni dell'app restano come le hai lasciate
+        s = {"version": 1, "engine": "mlx", "mlxModel": f"local:{name}"}
+        if a.client_id:
+            s["googleClientId"] = a.client_id
+        if a.continuous:
+            s.update({"continuous": True, "everyHours": a.every_hours})
+        await p.write("canaliai-setup.json", json.dumps(s, indent=2, ensure_ascii=False).encode())
+        log("fatto: chiudi e riapri CanaliAI sull'iPhone, usa il modello nuovo da sola (offline)")
+    elif not quiet:
+        log("sull'iPhone c'e' gia' l'ultimo modello")
+    await p.close()
+    return True
+
+
 async def cmd_all(a):
-    n = await cmd_data(a)
-    log(f"addestro {a.base} con {n} esempi tuoi + gli esempi iniziali…")
-    out = MODELS / "canaliai"
-    r = subprocess.run([sys.executable, str(HERE / "train_torch.py"), "--model", a.base, "--data", str(DATA),
-                        "--out", str(out), "--epochs", str(a.epochs)])
-    if r.returncode != 0:
-        sys.exit("training fallito")
-    mlx = MODELS / "canaliai-mlx"
-    r = subprocess.run([sys.executable, str(HERE / "mlx_export.py"), str(out / "merged"), str(mlx)])
-    if r.returncode != 0:
-        sys.exit("conversione MLX fallita")
-    a.cartella, a.nome = str(mlx), "canaliai-" + a.base.split("/")[-1].lower()
-    await cmd_model(a)
+    p = await Phone().connect()
+    await sync_once(a, p)
+
+
+async def cmd_auto(a):
+    """Resta acceso: ogni volta che colleghi l'iPhone col cavo prende i dati nuovi, addestra solo quelli
+    e rimette il modello aggiornato nell'app. Ctrl+C per fermare."""
+    log("modalita' automatica: collega l'iPhone col cavo quando vuoi (Ctrl+C per fermare)")
+    seen = False
+    while True:
+        try:
+            p = await Phone(quiet=seen).connect()
+        except SystemExit as e:  # telefono non collegato / non autorizzato: riprova
+            if seen:
+                log("iPhone scollegato: aspetto che lo ricolleghi…")
+                seen = False
+            elif not getattr(cmd_auto, "said", False):
+                log(str(e))
+                cmd_auto.said = True
+            await asyncio.sleep(10)
+            continue
+        if not seen:
+            log("iPhone collegato: controllo dati e modello…")
+        try:
+            await sync_once(a, p, quiet=seen)
+        except Exception as e:  # noqa: BLE001 - cavo staccato a meta' ecc.: si riprova al prossimo giro
+            log(f"interrotto ({e}): riprovo tra poco")
+        seen = True
+        await asyncio.sleep(a.ogni)
 
 
 def main():
     ap = argparse.ArgumentParser(description="CanaliAI via USB")
     sub = ap.add_subparsers(dest="cmd", required=True)
-    for name in ("stato", "registro", "dati", "configura", "modello", "tutto"):
+    for name in ("stato", "registro", "dati", "configura", "modello", "tutto", "auto"):
         sp = sub.add_parser(name)
         sp.add_argument("--client-id", default="", help="Client ID Google (iOS) da mettere nell'app")
         sp.add_argument("--pc-url", default="", help="es. http://192.168.1.5:8765 (usa il PC come motore AI)")
@@ -255,12 +377,13 @@ def main():
         if name == "modello":
             sp.add_argument("cartella")
             sp.add_argument("--nome", default="")
-        if name == "tutto":
+        if name in ("tutto", "auto"):
             sp.add_argument("--base", default=os.environ.get("BASE", "Qwen/Qwen3-1.7B"))
-            sp.add_argument("--epochs", type=float, default=1)
+            sp.add_argument("--epochs", type=float, default=None, help="di solito automatico: 1 la prima volta, 2 dopo")
             sp.add_argument("--nome", default="")
+            sp.add_argument("--ogni", type=int, default=60, help="(auto) secondi tra un controllo e l'altro")
     a = ap.parse_args()
-    fn = {"stato": cmd_status, "registro": cmd_log, "dati": cmd_data, "configura": cmd_setup, "modello": cmd_model, "tutto": cmd_all}[a.cmd]
+    fn = {"stato": cmd_status, "registro": cmd_log, "dati": cmd_data, "configura": cmd_setup, "modello": cmd_model, "tutto": cmd_all, "auto": cmd_auto}[a.cmd]
     asyncio.run(fn(a))
 
 
