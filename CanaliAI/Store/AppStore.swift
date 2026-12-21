@@ -49,7 +49,33 @@ final class AppStore: ObservableObject {
 
     init() {
         try? FileManager.default.createDirectory(at: videosDir, withIntermediateDirectories: true)
+        try? FileManager.default.createDirectory(at: docs.appendingPathComponent("Models", isDirectory: true),
+                                                 withIntermediateDirectories: true)
         load()
+        applySetupFile()
+        if !FileManager.default.fileExists(atPath: dbURL.path) { save() }  // cosi' il Mac (USB) trova l'app
+    }
+
+    /// Impostazioni preparate dal Mac via USB (training/pc/usb_sync.py) o messe a mano in File > CanaliAI.
+    /// Si applicano una volta, poi il file viene rinominato in canaliai-setup.applied.json.
+    func applySetupFile() {
+        let url = docs.appendingPathComponent("canaliai-setup.json")
+        guard let data = try? Data(contentsOf: url),
+              let s = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else { return }
+        if let e = s["engine"] as? String, let k = EngineKind(rawValue: e), EngineKind.available.contains(k) { engineKind = k }
+        if let m = s["mlxModel"] as? String, !m.isEmpty { MLXEngine.modelId = m }
+        if let c = s["googleClientId"] as? String, !c.isEmpty { UserDefaults.standard.set(c, forKey: "googleClientId") }
+        if let v = s["lanURL"] as? String { lanURL = v }
+        if let v = s["lanModel"] as? String { lanModel = v }
+        if let v = s["lanKey"] as? String { lanKey = v }
+        if let v = s["fullAuto"] as? Bool { fullAuto = v }
+        if let v = s["autoUpload"] as? Bool { autoUpload = v }
+        if let v = s["continuous"] as? Bool { continuous = v }
+        if let v = s["everyHours"] as? Int, v > 0 { everyHours = v }
+        let done = docs.appendingPathComponent("canaliai-setup.applied.json")
+        try? FileManager.default.removeItem(at: done)
+        try? FileManager.default.moveItem(at: url, to: done)
+        log("Impostazioni", "configurazione dal Mac applicata (motore: \(engineKind.label))")
     }
 
     // MARK: persistenza (un file JSON in Documents: visibile anche nell'app File)

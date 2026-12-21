@@ -40,3 +40,24 @@ Usa il notebook `training/colab/CanaliAI_training_iPhone.ipynb` su Google Colab,
 - lo carica su Hugging Face.
 
 Poi nell'app vai in **Impostazioni → Motore MLX → ID Hugging Face**.
+
+## Via cavo USB (senza Wi-Fi): `CanaliAI-USB.command`
+Collega l'iPhone al Mac, sbloccalo e tocca **Autorizza**. Poi fai doppio clic su `CanaliAI-USB.command` e scegli:
+1. **Controlla**: trova l'iPhone e l'app, anche se l'hai installata con LiveContainer.
+2. **Configura**: scrive nell'app le impostazioni pronte, cioè il Client ID Google, l'autopilota e il caricamento automatico. Alla prossima apertura l'app le applica da sola.
+3. **TUTTO**: lo script fa questi passi in fila:
+   1. legge dall'iPhone i tuoi video migliori;
+   2. addestra il modello con LoRA sul Mac, anche Intel;
+   3. lo converte nel formato MLX 4-bit con `mlx_export.py`, che non richiede MLX e dà pesi identici a quelli di `mlx_lm.convert`;
+   4. lo copia nell'app in `File > CanaliAI > Models`;
+   5. imposta il motore "MLX · Sul telefono".
+
+   Dopo, l'iPhone lavora offline con il **tuo** modello.
+
+Da terminale:
+```
+python usb_sync.py stato | dati | configura --client-id ID | modello CARTELLA | tutto --base Qwen/Qwen3-1.7B
+python mlx_export.py CARTELLA_HF CARTELLA_MLX
+```
+Puoi anche mettere a mano in File > CanaliAI un file `canaliai-setup.json`, con campi come
+`{"engine":"mlx","mlxModel":"local:NOME","googleClientId":"…","fullAuto":true}`.

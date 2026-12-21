@@ -89,6 +89,23 @@ actor MLXEngine: LLMEngine {
         set { UserDefaults.standard.set(newValue, forKey: "mlxModel") }
     }
 
+    /// Modelli copiati dal Mac (USB) in File > CanaliAI > Models/<nome>: si scelgono come "local:<nome>".
+    static var modelsDir: URL {
+        FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("Models", isDirectory: true)
+    }
+    static func localModels() -> [String] {
+        let names = (try? FileManager.default.contentsOfDirectory(atPath: modelsDir.path)) ?? []
+        return names.filter { FileManager.default.fileExists(atPath: modelsDir.appendingPathComponent($0).appendingPathComponent("config.json").path) }
+            .sorted().map { "local:" + $0 }
+    }
+    static func isQwen3(_ id: String) -> Bool {
+        if id.localizedCaseInsensitiveContains("qwen3") { return true }
+        guard id.hasPrefix("local:"),
+              let d = try? Data(contentsOf: modelsDir.appendingPathComponent(String(id.dropFirst(6))).appendingPathComponent("config.json")),
+              let j = (try? JSONSerialization.jsonObject(with: d)) as? [String: Any] else { return false }
+        return (j["model_type"] as? String) == "qwen3"
+    }
+
     #if canImport(MLXLLM)
     private var container: ModelContainer?
     #endif
@@ -108,7 +125,17 @@ actor MLXEngine: LLMEngine {
         let id = Self.modelId
         if container == nil || loadedId != id {
             container = nil
-            container = try await #huggingFaceLoadModelContainer(configuration: ModelConfiguration(id: id))
+            let config: ModelConfiguration
+            if id.hasPrefix("local:") {
+                let dir = Self.modelsDir.appendingPathComponent(String(id.dropFirst(6)), isDirectory: true)
+                guard FileManager.default.fileExists(atPath: dir.appendingPathComponent("config.json").path) else {
+                    throw LLMError.unavailable("modello locale non trovato in File > CanaliAI > Models")
+                }
+                config = ModelConfiguration(directory: dir)
+            } else {
+                config = ModelConfiguration(id: id)
+            }
+            container = try await #huggingFaceLoadModelContainer(configuration: config)
             loadedId = id
         }
         #else
@@ -124,7 +151,7 @@ actor MLXEngine: LLMEngine {
         let session = ChatSession(container, instructions: system,
                                   generateParameters: GenerateParameters(maxTokens: 1500, temperature: 0.7))
         // "/no_think" disattiva il ragionamento lungo di Qwen3: piu' veloce e JSON piu' pulito.
-        let suffix = id.localizedCaseInsensitiveContains("qwen3") ? "\n/no_think" : ""
+        let suffix = Self.isQwen3(id) ? "\n/no_think" : ""
         return try await session.respond(to: prompt + suffix)
         #else
         throw LLMError.unavailable("pacchetto mlx-swift-lm non incluso nella build")

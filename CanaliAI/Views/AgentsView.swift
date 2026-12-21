@@ -93,8 +93,11 @@ struct SettingsView: View {
                 if store.engineKind == .mlx {
                     Section {
                         Picker("Modello", selection: $mlxModel) {
+                            ForEach(MLXEngine.localModels(), id: \.self) { Text("Sul telefono: " + $0.dropFirst(6)).tag($0) }
                             ForEach(MLXEngine.presets, id: \.id) { Text($0.label).tag($0.id) }
-                            if !MLXEngine.presets.contains(where: { $0.id == mlxModel }) { Text(mlxModel).tag(mlxModel) }
+                            if !MLXEngine.presets.contains(where: { $0.id == mlxModel }) && !MLXEngine.localModels().contains(mlxModel) {
+                                Text(mlxModel).tag(mlxModel)
+                            }
                         }
                         TextField("Oppure ID Hugging Face (es. tuonome/canaliai-qwen3-4b)", text: $mlxModel)
                             .textInputAutocapitalization(.never).autocorrectionDisabled()
