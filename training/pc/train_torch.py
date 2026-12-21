@@ -135,6 +135,7 @@ def main():
     ap.add_argument("--max-len", type=int, default=2048)
     ap.add_argument("--grad-accum", type=int, default=4)
     ap.add_argument("--device", default="auto", help="auto | cuda | mps | cpu")
+    ap.add_argument("--dtype", default="auto", help="auto | float16 | bfloat16 | float32")
     ap.add_argument("--no-merge", action="store_true", help="salva solo l'adattatore LoRA")
     ap.add_argument("--upload-repo", default="", help="utente/nome su Hugging Face (opzionale)")
     a = ap.parse_args()
@@ -144,8 +145,12 @@ def main():
     # cuda: fp16 (T4 di Colab) o bf16 (A100); cpu/mps: fp32, piu' lento ma stabile
     if device == "cuda":
         dtype = torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16
+    elif device == "mps":
+        dtype = torch.float16  # le GPU dei Mac (anche AMD sugli Intel) hanno poca memoria: meta' spazio
     else:
         dtype = torch.float32
+    if a.dtype != "auto":
+        dtype = getattr(torch, a.dtype)
     if device == "cpu":
         torch.set_num_threads(max(1, os.cpu_count() or 1))
     log(f"modello {a.model} · dispositivo {device} · {dtype}")
@@ -243,4 +248,12 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except RuntimeError as e:
+        # memoria della GPU finita (es. Mac Intel con AMD): riparte da solo sulla CPU, piu' lento ma sicuro
+        if "out of memory" in str(e).lower() and not os.environ.get("CANALIAI_CPU_RETRY"):
+            log("memoria della scheda video insufficiente: riparto sulla CPU (piu' lento)")
+            os.environ["CANALIAI_CPU_RETRY"] = "1"
+            os.execv(sys.executable, [sys.executable] + sys.argv + ["--device", "cpu", "--dtype", "float32"])
+        raise

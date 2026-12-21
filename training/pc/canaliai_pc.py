@@ -85,6 +85,14 @@ class LocalModel:
             self.model = self.tok = None
             import gc
             gc.collect()
+            try:
+                import torch
+                if torch.cuda.is_available():
+                    torch.cuda.empty_cache()
+                if getattr(torch.backends, "mps", None) and torch.backends.mps.is_available():
+                    torch.mps.empty_cache()
+            except Exception:  # noqa: BLE001
+                pass
 
     def chat(self, messages, temperature=0.7, max_tokens=1200):
         import torch
@@ -126,7 +134,7 @@ class Trainer:
         if self.state == "running":
             return False
         self.base = base or self.base
-        cmd = [sys.executable, str(HERE / "train_torch.py"), "--model", self.base,
+        cmd = [sys.executable, "-u", str(HERE / "train_torch.py"), "--model", self.base,
                "--data", str(DATA), "--out", str(TRAINED.parent)]
         if epochs:
             cmd += ["--epochs", str(epochs)]
