@@ -6,6 +6,7 @@ import os
 import FoundationModels
 #endif
 #if canImport(MLXLLM)
+import MLX
 import MLXLLM
 import MLXLMCommon
 import MLXHuggingFace
@@ -147,6 +148,7 @@ actor MLXEngine: LLMEngine {
     func unload() {
         #if canImport(MLXLLM)
         container = nil
+        Memory.clearCache()  // restituisce a iOS la memoria GPU tenuta in cache da MLX
         #endif
         loadedId = ""
     }
@@ -157,6 +159,7 @@ actor MLXEngine: LLMEngine {
         let id = Self.modelId
         if container == nil || loadedId != id {
             container = nil
+            Memory.cacheLimit = 64 * 1024 * 1024  // cache piccola: su iPhone la RAM serve anche al rendering
             try Self.checkMemory(for: id)
             let config: ModelConfiguration
             if id.hasPrefix("local:") {

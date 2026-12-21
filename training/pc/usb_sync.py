@@ -165,6 +165,20 @@ async def cmd_status(_):
     await p.close()
 
 
+async def cmd_log(_):
+    p = await Phone().connect()
+    try:
+        text = (await p.read("canaliai-log.txt")).decode("utf-8", "replace")
+        print("\n".join(text.splitlines()[-60:]))
+        out = HOME / "registro-iphone.txt"
+        HOME.mkdir(parents=True, exist_ok=True)
+        out.write_text(text, encoding="utf-8")
+        log(f"registro completo salvato in {out}")
+    except Exception:  # noqa: BLE001
+        log("nessun registro nell'app (canaliai-log.txt)")
+    await p.close()
+
+
 async def cmd_data(_):
     p = await Phone().connect()
     try:
@@ -231,7 +245,7 @@ async def cmd_all(a):
 def main():
     ap = argparse.ArgumentParser(description="CanaliAI via USB")
     sub = ap.add_subparsers(dest="cmd", required=True)
-    for name in ("stato", "dati", "configura", "modello", "tutto"):
+    for name in ("stato", "registro", "dati", "configura", "modello", "tutto"):
         sp = sub.add_parser(name)
         sp.add_argument("--client-id", default="", help="Client ID Google (iOS) da mettere nell'app")
         sp.add_argument("--pc-url", default="", help="es. http://192.168.1.5:8765 (usa il PC come motore AI)")
@@ -246,7 +260,7 @@ def main():
             sp.add_argument("--epochs", type=float, default=1)
             sp.add_argument("--nome", default="")
     a = ap.parse_args()
-    fn = {"stato": cmd_status, "dati": cmd_data, "configura": cmd_setup, "modello": cmd_model, "tutto": cmd_all}[a.cmd]
+    fn = {"stato": cmd_status, "registro": cmd_log, "dati": cmd_data, "configura": cmd_setup, "modello": cmd_model, "tutto": cmd_all}[a.cmd]
     asyncio.run(fn(a))
 
 

@@ -9,10 +9,10 @@ import WebKit
 @MainActor
 final class SceneRenderer: NSObject {
     enum RenderError: LocalizedError {
-        case notReady, snapshot, writer(String)
+        case notReady(String), snapshot, writer(String)
         var errorDescription: String? {
             switch self {
-            case .notReady: "La scena 3D non si e' caricata (window.__ready mai impostato)."
+            case .notReady(let why): "La scena 3D non si e' caricata: \(why)"
             case .snapshot: "Impossibile catturare il fotogramma."
             case .writer(let s): "Errore di codifica video: \(s)"
             }
@@ -33,12 +33,43 @@ final class SceneRenderer: NSObject {
         (function(){ var r = \(rmsJSON); window.__audio = { rate: 60, rms: r, low: r, mid: r, high: r }; })();
         """
         config.userContentController.addUserScript(WKUserScript(source: boot, injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        // raccoglie gli errori JavaScript: se la scena non parte, sappiamo perche'
+        let errs = """
+        window.__errors = [];
+        window.addEventListener('error', function(e){ window.__errors.push(String(e.message || e.type) + ' @ ' + (e.filename||'').split('/').pop() + ':' + (e.lineno||'')); }, true);
+        window.addEventListener('unhandledrejection', function(e){ window.__errors.push('promise: ' + String(e.reason)); });
+        """
+        config.userContentController.addUserScript(WKUserScript(source: errs, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         config.suppressesIncrementalRendering = false
         let wv = WKWebView(frame: CGRect(origin: .zero, size: format.points), configuration: config)
         wv.isOpaque = true
         wv.scrollView.isScrollEnabled = false
         wv.backgroundColor = .black
         return wv
+    }
+
+    /// Aspetta window.__ready (fino a 60 s). Se la scena e' caricata e window.seek esiste ma __ready
+    /// non e' stato impostato, lo imposta l'app e prosegue. Altrimenti spiega il motivo (anche nel registro).
+    static func waitReady(_ wv: WKWebView) async throws {
+        for i in 0..<600 {
+            try await Task.sleep(nanoseconds: 100_000_000)
+            if (try? await wv.evaluateJavaScript("window.__ready === true")) as? Bool == true { return }
+            if i == 150 || i == 599 {  // dopo 15 s e alla fine: se la scena c'e', imposta __ready
+                let forced = (try? await wv.evaluateJavaScript(
+                    "(document.readyState === 'complete' && typeof window.seek === 'function') ? (window.__ready = true, true) : false"
+                )) as? Bool ?? false
+                if forced {
+                    AppStore.diary("Scena 3D: window.__ready impostato dall'app")
+                    return
+                }
+            }
+        }
+        let state = (try? await wv.evaluateJavaScript(
+            "JSON.stringify({stato: document.readyState, seek: typeof window.seek, three: typeof window.THREE, errori: (window.__errors||[]).slice(0,5)})"
+        )) as? String ?? "pagina non caricata"
+        let why = SceneSchemeHandler.root == nil ? "cartella Scene non trovata nell'app" : state
+        AppStore.diary("Scena 3D NON pronta: \(why)")
+        throw RenderError.notReady(why)
     }
 
     /// Anteprima dal vivo (?live): usata nell'editor.
@@ -65,12 +96,7 @@ final class SceneRenderer: NSObject {
         defer { UIApplication.shared.isIdleTimerDisabled = false }
 
         wv.load(URLRequest(url: URL(string: "\(SceneSchemeHandler.scheme)://scene/index.html")!))
-        var ready = false
-        for _ in 0..<300 { // fino a 30 s
-            try await Task.sleep(nanoseconds: 100_000_000)
-            if (try? await wv.evaluateJavaScript("window.__ready === true")) as? Bool == true { ready = true; break }
-        }
-        guard ready else { throw RenderError.notReady }
+        try await Self.waitReady(wv)
         let duration = (try? await wv.evaluateJavaScript("window.__duration")) as? Double ?? spec.shots.reduce(0) { $0 + $1.duration }
 
         try? FileManager.default.removeItem(at: videoURL)
@@ -115,20 +141,23 @@ final class SceneRenderer: NSObject {
             _ = try await wv.callAsyncJavaScript(
                 "window.seek(t); await new Promise(r => requestAnimationFrame(() => r())); return 1;",
                 arguments: ["t": t], in: nil, contentWorld: .page)
-            let image = try await wv.takeSnapshot(configuration: snapConfig)
-            guard let pool = adaptor.pixelBufferPool, let buffer = Self.pixelBuffer(from: image, pool: pool, size: px) else {
-                throw RenderError.snapshot
-            }
             while !input.isReadyForMoreMediaData { try await Task.sleep(nanoseconds: 5_000_000) }
-            if !adaptor.append(buffer, withPresentationTime: CMTime(value: CMTimeValue(i), timescale: fps)) {
-                throw RenderError.writer(writer.error?.localizedDescription ?? "append")
+            let image = try await wv.takeSnapshot(configuration: snapConfig)
+            // autoreleasepool: ogni fotogramma 1080x1920 pesa ~8 MB, senza svuotare la memoria cresce fino al crash
+            let ok: Bool = autoreleasepool {
+                guard let pool = adaptor.pixelBufferPool, let buffer = Self.pixelBuffer(from: image, pool: pool, size: px) else {
+                    return false
+                }
+                if !adaptor.append(buffer, withPresentationTime: CMTime(value: CMTimeValue(i), timescale: fps)) { return false }
+                if i == thumbFrame, let thumbnail, let jpg = image.jpegData(compressionQuality: 0.9) {
+                    try? jpg.write(to: thumbnail)
+                }
+                return true
             }
-            if i == thumbFrame, let thumbnail, let jpg = image.jpegData(compressionQuality: 0.9) {
-                try? jpg.write(to: thumbnail)
-            }
-            if i % 6 == 0 {
+            if !ok { throw RenderError.writer(writer.error?.localizedDescription ?? "fotogramma \(i)") }
+            if i % 15 == 0 {
                 overlay.setProgress(Double(i + 1) / Double(total))
-                onFrame(Double(i + 1) / Double(total), image)
+                onFrame(Double(i + 1) / Double(total), i % 60 == 0 ? image : nil)
             }
         }
         input.markAsFinished()
@@ -197,14 +226,30 @@ final class RenderOverlay: UIView {
 /// Serve i file di Resources/Scene con lo schema scene:// (i moduli ES non si caricano da file://).
 final class SceneSchemeHandler: NSObject, WKURLSchemeHandler {
     static let scheme = "scene"
-    private let root = Bundle.main.resourceURL!.appendingPathComponent("Scene")
+    /// La cartella Scene dentro l'app. Con LiveContainer Bundle.main puo' non essere l'app stessa,
+    /// quindi si prova anche il bundle dell'eseguibile.
+    static let root: URL? = {
+        var candidates: [URL] = []
+        if let r = Bundle.main.resourceURL { candidates.append(r) }
+        if let r = Bundle(for: SceneSchemeHandler.self).resourceURL { candidates.append(r) }
+        if let exe = Bundle.main.executableURL { candidates.append(exe.deletingLastPathComponent()) }
+        if let p = ProcessInfo.processInfo.arguments.first { candidates.append(URL(fileURLWithPath: p).deletingLastPathComponent()) }
+        for c in candidates {
+            let dir = c.appendingPathComponent("Scene", isDirectory: true)
+            if FileManager.default.fileExists(atPath: dir.appendingPathComponent("index.html").path) { return dir }
+        }
+        AppStore.diary("Scene/index.html non trovato in: \(candidates.map(\.path))")
+        return nil
+    }()
 
     func webView(_ webView: WKWebView, start task: WKURLSchemeTask) {
         guard let url = task.request.url else { return }
+        guard let root = Self.root else { task.didFailWithError(URLError(.fileDoesNotExist)); return }
         let rel = url.path.hasPrefix("/") ? String(url.path.dropFirst()) : url.path
         let file = root.appendingPathComponent(rel.isEmpty ? "index.html" : rel)
         guard file.standardizedFileURL.path.hasPrefix(root.standardizedFileURL.path),
               let data = try? Data(contentsOf: file) else {
+            AppStore.diary("Scena 3D: file mancante \(rel)")
             task.didFailWithError(URLError(.fileDoesNotExist)); return
         }
         let mime: String = switch file.pathExtension.lowercased() {

@@ -1,6 +1,7 @@
 import Foundation
 import SwiftUI
 import UIKit
+import os
 
 /// Stato dell'app + orchestrazione: Agenti -> Voce -> Rendering 3D -> Mux -> Caricamento.
 @MainActor
@@ -101,7 +102,30 @@ final class AppStore: ObservableObject {
     func channel(_ id: UUID) -> Channel? { channels.first { $0.id == id } }
     func videoURL(_ p: VideoProject) -> URL? { p.videoFile.map { videosDir.appendingPathComponent($0) } }
 
-    func log(_ agent: String, _ msg: String) { logs.append(AgentLog(agent: agent, message: msg)) }
+    func log(_ agent: String, _ msg: String) {
+        logs.append(AgentLog(agent: agent, message: msg))
+        Self.diary("\(agent): \(msg)")
+    }
+
+    /// Registro su file (File > CanaliAI > canaliai-log.txt): resta anche se l'app si chiude di colpo,
+    /// cosi' si vede l'ultimo passo prima di un crash. Lo legge anche `usb_sync.py registro`.
+    nonisolated static func diary(_ line: String) {
+        let url = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("canaliai-log.txt")
+        let f = DateFormatter(); f.dateFormat = "dd/MM HH:mm:ss"
+        var mem = ""
+        #if os(iOS)
+        mem = String(format: " [RAM libera %.1f GB]", Double(os_proc_available_memory()) / 1_073_741_824)
+        #endif
+        let text = "\(f.string(from: Date()))\(mem) \(line)\n"
+        if let h = try? FileHandle(forWritingTo: url) {
+            h.seekToEndOfFile(); h.write(Data(text.utf8)); try? h.close()
+            if let size = try? FileManager.default.attributesOfItem(atPath: url.path)[.size] as? Int, size > 2_000_000 {
+                try? FileManager.default.removeItem(at: url)
+            }
+        } else {
+            try? Data(text.utf8).write(to: url)
+        }
+    }
 
     var engine: (any LLMEngine)? {
         switch engineKind {
@@ -245,6 +269,7 @@ final class AppStore: ObservableObject {
         progress = 0
         defer { busy = nil; previewFrame = nil }
         await MLXEngine.shared.unload()
+        log("Rendering", "inizio: \(p.youtubeTitle)")
         do {
             let base = videosDir.appendingPathComponent(p.id.uuidString)
             log("Voce", "sintetizzo \(p.shots.count) frasi")
@@ -265,7 +290,9 @@ final class AppStore: ObservableObject {
                                              thumbnail: thumb) { [weak self] f, img in
                 self?.progress = f * 0.95
                 if let img { self?.previewFrame = img }
+                AppStore.diary(String(format: "Rendering: %.0f%%", f * 100))
             }
+            log("Rendering", "unisco video, voce e musica")
             let final = base.appendingPathExtension("mp4")
             try await Muxer.mux(video: silent, narration: narration.url, to: final)
             try? FileManager.default.removeItem(at: silent)

@@ -9,6 +9,9 @@ packages:
   MLXSwiftLM:
     url: https://github.com/ml-explore/mlx-swift-lm
     from: "3.32.3"
+  MLXSwift:
+    url: https://github.com/ml-explore/mlx-swift
+    from: "0.33.0"
   SwiftHuggingFace:
     url: https://github.com/huggingface/swift-huggingface
     from: "0.9.0"
@@ -28,6 +31,8 @@ targets:
         type: folder
         buildPhase: resources
     dependencies:
+      - package: MLXSwift
+        product: MLX
       - package: MLXSwiftLM
         product: MLXLLM
       - package: MLXSwiftLM

@@ -12,6 +12,7 @@ echo "  1) Controlla iPhone e app"
 echo "  2) Configura l'app (Client ID Google, autopilota)"
 echo "  3) TUTTO: dati dall'iPhone -> addestra -> modello dentro l'iPhone"
 echo "  4) Copia solo i dati di training sul Mac"
+echo "  5) Leggi il registro dell'app (per capire un crash)"
 read -r -p "Scelta [3]: " C; C=${C:-3}
 ARGS=()
 if [ "$C" = 2 ] || [ "$C" = 3 ]; then
@@ -24,6 +25,7 @@ case "$C" in
   1) "$PY" usb_sync.py stato ;;
   2) "$PY" usb_sync.py configura "${ARGS[@]}" ;;
   4) "$PY" usb_sync.py dati ;;
+  5) "$PY" usb_sync.py registro ;;
   *) MEM=$(( $(sysctl -n hw.memsize 2>/dev/null || echo 17179869184) / 1073741824 ))
      BASE=${BASE:-Qwen/Qwen3-1.7B}; [ "$MEM" -lt 16 ] && BASE=${BASE_SMALL:-Qwen/Qwen3-0.6B}
      echo "Modello base: $BASE (RAM ${MEM} GB). Su Mac Intel ci vuole tempo: lascia il Mac acceso e collegato."
