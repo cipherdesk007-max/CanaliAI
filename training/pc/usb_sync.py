@@ -243,7 +243,7 @@ def main():
             sp.add_argument("--nome", default="")
         if name == "tutto":
             sp.add_argument("--base", default=os.environ.get("BASE", "Qwen/Qwen3-1.7B"))
-            sp.add_argument("--epochs", type=float, default=3)
+            sp.add_argument("--epochs", type=float, default=1)
             sp.add_argument("--nome", default="")
     a = ap.parse_args()
     fn = {"stato": cmd_status, "dati": cmd_data, "configura": cmd_setup, "modello": cmd_model, "tutto": cmd_all}[a.cmd]

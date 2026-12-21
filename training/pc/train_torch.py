@@ -44,7 +44,7 @@ def collect(data):
         random.Random(0).shuffle(rows)
         n = max(1, len(rows) // 10) if len(rows) >= 10 else 0
         return rows[n:], rows[:n]
-    train = sorted(p.glob("*train*.jsonl")) + sorted(p.glob("canaliai-training*.jsonl"))
+    train = sorted(set(p.glob("*train*.jsonl")))  # include seed-train.jsonl e canaliai-training.jsonl, una volta
     valid = sorted(p.glob("*valid*.jsonl"))
     if not train:
         sys.exit(f"Nessun file *train*.jsonl in {p}")

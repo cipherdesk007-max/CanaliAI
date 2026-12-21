@@ -22,7 +22,11 @@ Nell'app, **Impostazioni → PC collegato → Addestra il modello sul PC**:
 
 Lo stato lo vedi con **Aggiorna stato training**.
 
-Su un Intel senza GPU il training è lento: circa 15–40 minuti con 0.6B e 1–3 ore con 1.7B.
+Tempi sul Mac Intel, stimati da un primo addestramento in corso con la GPU AMD (non ancora finito):
+- **la prima volta**: 1 passata, circa 30 minuti con 1.7B o circa 10 minuti con 0.6B;
+- **le volte dopo**: parte dal modello già addestrato e impara solo i video nuovi, quindi pochi minuti.
+
+Per la modalità più veloce, con il modello 0.6B, avvia così: `BASE=Qwen/Qwen3-0.6B ./CanaliAI-PC.command`.
 Mentre addestra, il PC non risponde agli agenti.
 
 ## Opzioni

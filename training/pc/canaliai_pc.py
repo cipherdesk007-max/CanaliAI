@@ -164,14 +164,30 @@ class Trainer:
         except Exception:  # noqa: BLE001
             return self.base
 
-    def start(self, server, base=None, epochs=None):
+    def start(self, server, base=None, epochs=None, full=False):
+        """Veloce per i Mac senza GPU NVIDIA:
+        - prima volta: 1 passata sugli esempi (circa 30 min con 1.7B su Mac Intel);
+        - volte successive: parte dal modello gia' addestrato e impara SOLO gli esempi nuovi (pochi minuti)."""
         if self.state == "running":
             return False
         self.base = base or self.base
-        cmd = [sys.executable, "-u", str(HERE / "train_torch.py"), "--model", self.base,
-               "--data", str(DATA), "--out", str(TRAINED.parent)]
-        if epochs:
-            cmd += ["--epochs", str(epochs)]
+        data_dir = DATA
+        start_from = self.base
+        self.pending_hashes = all_hashes()
+        if TRAINED.exists() and not full and not base:
+            new = new_lines()
+            if not new:
+                self.state, self.lines = "done", ["nessun esempio nuovo: il modello e' gia' aggiornato"]
+                return True
+            data_dir = HOME / "dati-nuovi"
+            shutil.rmtree(data_dir, ignore_errors=True)
+            data_dir.mkdir(parents=True)
+            (data_dir / "canaliai-training.jsonl").write_text("\n".join(new) + "\n", encoding="utf-8")
+            start_from = str(TRAINED)
+            log(f"training incrementale: {len(new)} esempi nuovi sul modello gia' addestrato")
+        cmd = [sys.executable, "-u", str(HERE / "train_torch.py"), "--model", start_from,
+               "--data", str(data_dir), "--out", str(TRAINED.parent),
+               "--epochs", str(epochs or (2 if start_from != self.base else 1))]
         self.lines, self.state, self.started = [], "running", time.strftime("%Y-%m-%d %H:%M")
         server.model.unload()  # libera la RAM per l'addestramento
 
@@ -188,8 +204,16 @@ class Trainer:
                 print("   train>", line, flush=True)
             ok = self.proc.wait() == 0 and (tmp / "merged" / "config.json").exists()
             if ok:
+                if start_from != self.base:  # incrementale: mantieni il nome del modello base originale
+                    try:
+                        meta = json.loads((tmp / "merged" / "canaliai.json").read_text())
+                        meta["base"] = self.trained_base()
+                        (tmp / "merged" / "canaliai.json").write_text(json.dumps(meta))
+                    except Exception:  # noqa: BLE001
+                        pass
                 shutil.rmtree(TRAINED.parent, ignore_errors=True)
                 tmp.rename(TRAINED.parent)
+                (TRAINED.parent / "imparati.json").write_text(json.dumps(sorted(self.pending_hashes)))
                 server.model = LocalModel(TRAINED)
                 self.state = "converting"
                 export_for_phone()
@@ -201,6 +225,33 @@ class Trainer:
                 log("training fallito: guarda il log sopra")
         threading.Thread(target=run, daemon=True).start()
         return True
+
+
+def _lines():
+    out = []
+    for f in sorted(DATA.glob("*.jsonl")):
+        with open(f, encoding="utf-8") as fh:
+            out += [l.strip() for l in fh if l.strip()]
+    return out
+
+
+def _h(line):
+    import hashlib
+    return hashlib.sha1(line.encode()).hexdigest()
+
+
+def all_hashes():
+    return {_h(l) for l in _lines()}
+
+
+def new_lines():
+    try:
+        known = set(json.loads((TRAINED.parent / "imparati.json").read_text()))
+    except Exception:  # noqa: BLE001
+        known = set()
+        # primo modello addestrato con la versione precedente: aveva visto gli esempi iniziali
+        known |= {_h(l) for f in DATA.glob("seed-*.jsonl") for l in open(f, encoding="utf-8") if l.strip()}
+    return [l for l in _lines() if _h(l) not in known]
 
 
 def count_examples():
@@ -293,7 +344,7 @@ def make_handler(app):
                         return self.send_json(409, {"error": {"message": "training gia' in corso"}})
                     if count_examples() == 0:
                         return self.send_json(400, {"error": {"message": "nessun dato: invia prima i dati dall'app"}})
-                    app.trainer.start(app, opts.get("base"), opts.get("epochs"))
+                    app.trainer.start(app, opts.get("base"), opts.get("epochs"), bool(opts.get("full")))
                     return self.send_json(200, app.trainer.status())
                 self.send_json(404, {"error": {"message": "non trovato"}})
             except Exception as e:  # noqa: BLE001 - l'app deve sempre ricevere JSON
