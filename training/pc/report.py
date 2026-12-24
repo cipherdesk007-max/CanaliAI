@@ -196,7 +196,11 @@ def main():
     text = re.sub(r"(?i)(bearer|token|client[_ ]?id)[\"':= ]+[A-Za-z0-9._\-]{12,}", r"\1 ******", text)
     desk = Path.home() / "Desktop"
     target = desk if desk.exists() else HOME
-    (target / "CanaliAI-risultato.txt").write_text(text, encoding="utf-8")
+    try:
+        (target / "CanaliAI-risultato.txt").write_text(text, encoding="utf-8")
+    except OSError:  # il servizio USB automatico non puo' scrivere sulla Scrivania (permessi di macOS)
+        target = HOME
+        (target / "CanaliAI-risultato.txt").write_text(text, encoding="utf-8")
     (RES / time.strftime("risultato-%Y%m%d-%H%M.txt")).write_text(text, encoding="utf-8")
     print(f"Risultato scritto in {target / 'CanaliAI-risultato.txt'} — mandalo a Claude.")
 

@@ -33,12 +33,16 @@
   #caption { font-size: 5.4vmin; font-weight: 900; text-transform: uppercase; letter-spacing: .01em;
     -webkit-text-stroke: .35vmin rgba(0,0,0,.85); paint-order: stroke fill; }
   body.landscape #caption { bottom: 7vh; font-size: 4.4vmin; }
+  /* barra di avanzamento in alto: chi guarda sa quanto manca (resta di piu' fino alla fine) */
+  #progress { position: fixed; left: 0; top: 0; height: .55vh; width: 0; background: var(--accent, #2de2ff);
+              box-shadow: 0 0 1.2vh var(--accent, #2de2ff); z-index: 5; }
 </style>
 
 </head>
 <body>
 <div id="title" class="card"></div>
 <div id="caption" class="card"></div>
+<div id="progress"></div>
 
 <script src="scene.bundle.js"></script>
 </body>

@@ -55,7 +55,11 @@ final class AppStore: ObservableObject {
     private var dbURL: URL { docs.appendingPathComponent("canaliai.json") }
     private var runningTask: Task<Void, Never>?
 
+    /// L'unico store dell'app (per la modalita' cavo USB).
+    static weak var sharedForUSB: AppStore?
+
     init() {
+        Self.sharedForUSB = self
         try? FileManager.default.createDirectory(at: videosDir, withIntermediateDirectories: true)
         try? FileManager.default.createDirectory(at: docs.appendingPathComponent("Models", isDirectory: true),
                                                  withIntermediateDirectories: true)
@@ -553,7 +557,9 @@ final class AppStore: ObservableObject {
             let mine = projects.filter { $0.channelId == channel.id && ($0.status == .uploaded || $0.status == .rendered) }
             let viewsList = mine.compactMap(\.views).sorted()
             let median = viewsList.isEmpty ? 0 : viewsList[viewsList.count / 2]
-            for p in mine where (p.views ?? median) >= median {
+            // solo video giudicati dal pubblico: pubblicati da almeno 3 giorni, con le visualizzazioni lette,
+            // e almeno alla mediana del canale (i video mai pubblicati non insegnano niente)
+            for p in mine where p.views.map({ $0 >= median }) ?? false && p.createdAt < Date().addingTimeInterval(-3 * 86_400) {
                 if let rec = p.prompts["Sceneggiatore"] {
                     struct S: Encodable { let youtubeTitle: String; let description: String; let tags: [String]; let lines: [String] }
                     lines.append(try msg(rec, S(youtubeTitle: p.youtubeTitle, description: p.description, tags: p.tags,

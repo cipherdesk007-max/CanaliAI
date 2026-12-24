@@ -287,7 +287,8 @@ final class ChatStore: ObservableObject {
         case "addestra":
             do {
                 _ = try store.exportTrainingData()
-                post("Dati pronti (anche le chat con 👍). Collega il telefono al Mac col cavo con CanaliAI-USB aperto in automatico, oppure vai in Impostazioni > PC e tocca Addestra.")
+                USBLink.shared.request(full: false)
+                post("Richiesta pronta (anche le chat con 👍). Collega l'iPhone al Mac col cavo: il Mac addestra da solo con LoRA, fa l'esame e mi rimette il modello nuovo. Lo stato lo vedi in Agenti > Col cavo USB.")
             } catch { post("Non riesco a preparare i dati: \(error.localizedDescription)") }
         default:
             break
@@ -298,7 +299,7 @@ final class ChatStore: ObservableObject {
     func trainingExamples() -> [(PromptRecord, String)] {
         messages.compactMap { m in
             guard let r = m.record, let a = m.answer, m.rating != -1 else { return nil }
-            let good = m.rating == 1 || ((try? JSONDecoder().decode(ChatBrain.Reply.self, from: Data(a.utf8)))?.action != nil)
+            let good = m.rating == 1  // solo le risposte che hai approvato con 👍: il modello non impara dai suoi errori
             return good ? (r, a) : nil
         }
     }

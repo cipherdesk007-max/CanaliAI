@@ -48,8 +48,39 @@ if [ ! -x "$PY" ] || ! "$PY" -c "import torch, transformers, peft" 2>/dev/null; 
 fi
 "$PY" -c "import torch, transformers; print('PyTorch', torch.__version__, '· transformers', transformers.__version__)"
 
-# ---- 2-5. tutto il resto lo fa canaliai_pc.py --auto
 export BASE="${BASE:-Qwen/Qwen3.5-2B}"
+
+# ---- cavo USB sempre pronto: un servizio del Mac (parte da solo all'accesso) aspetta l'iPhone.
+#      Colleghi il telefono -> legge dati e richieste dell'app -> addestra con LoRA -> rimette il modello nell'app.
+#      Il programma viene copiato in ~/CanaliAI-PC/programma: macOS non lascia leggere la Scrivania ai servizi.
+if [ "$(uname -s)" = Darwin ] && [ -z "$CANALIAI_NO_USB_SERVICE" ]; then
+  PROG="$HOME_DIR/programma"; mkdir -p "$PROG"
+  rsync -a --delete --exclude __pycache__ "$(cd .. && pwd)/" "$PROG/"
+  PLIST="$HOME/Library/LaunchAgents/com.canaliai.usb.plist"; mkdir -p "$HOME/Library/LaunchAgents"
+  cat > "$PLIST" <<PL
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>Label</key><string>com.canaliai.usb</string>
+  <key>ProgramArguments</key><array>
+    <string>/usr/bin/caffeinate</string><string>-i</string>
+    <string>$PY</string><string>$PROG/pc/usb_sync.py</string><string>auto</string><string>--base</string><string>$BASE</string>
+  </array>
+  <key>WorkingDirectory</key><string>$PROG/pc</string>
+  <key>EnvironmentVariables</key><dict><key>CANALIAI_LOG</key><string>$HOME_DIR/risultati/usb-automatico.txt</string></dict>
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key><true/>
+  <key>ThrottleInterval</key><integer>30</integer>
+  <key>StandardOutPath</key><string>$HOME_DIR/risultati/usb-automatico.txt</string>
+  <key>StandardErrorPath</key><string>$HOME_DIR/risultati/usb-automatico.txt</string>
+</dict></plist>
+PL
+  launchctl unload "$PLIST" 2>/dev/null; launchctl load "$PLIST" \
+    && echo "Cavo USB pronto: da ora basta collegare l'iPhone (anche senza aprire questo file). Per toglierlo: ./CanaliAI-USB.command e scegli 7." \
+    || echo "Servizio USB non attivato (usa CanaliAI-USB.command a mano)"
+fi
+
+# ---- 2-5. tutto il resto lo fa canaliai_pc.py --auto
 echo "Se macOS chiede di accettare connessioni in entrata, scegli CONSENTI (serve all'iPhone)."
 KEEP=(); command -v caffeinate >/dev/null && KEEP=(caffeinate -i)   # il Mac non va in stop mentre addestra
 "${KEEP[@]}" "$PY" canaliai_pc.py --auto --base "$BASE" "$@" || fail "CanaliAI PC si e' fermato con un errore"

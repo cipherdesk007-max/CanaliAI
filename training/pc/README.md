@@ -48,3 +48,11 @@ Ogni volta che colleghi l'iPhone, lo script:
 ~/CanaliAI-PC/env/bin/python report.py                    # riscrive il file risultato
 CANALIAI_ESAME=0 ./CanaliAI-PC.command                    # salta l'esame
 ```
+
+
+## Modalita' cavo USB dall'app
+
+Dopo il primo avvio di `CanaliAI-PC.command` il Mac ha un servizio che aspetta l'iPhone (parte da solo a ogni accesso).
+Nell'app: **Agenti > Col cavo USB > Addestra col cavo**, poi collega il telefono. Il Mac legge dati e richiesta,
+addestra con LoRA (esempi nuovi + ripasso dei vecchi, cosi' non dimentica), fa l'esame, scrive `CanaliAI-risultato.txt`
+e rimette il modello nell'app. L'avanzamento si vede dal vivo nell'app. Per togliere il servizio: `CanaliAI-USB.command`, scelta 7.

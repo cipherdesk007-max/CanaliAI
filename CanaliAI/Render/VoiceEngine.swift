@@ -23,8 +23,10 @@ final class VoiceEngine {
     /// Sintetizza una frase in un buffer PCM a 44.1 kHz mono.
     func synthesize(_ text: String, voiceId: String, language: String) async throws -> AVAudioPCMBuffer {
         let utt = AVSpeechUtterance(string: text)
-        utt.voice = AVSpeechSynthesisVoice(identifier: voiceId) ?? AVSpeechSynthesisVoice(language: language)
-        utt.rate = AVSpeechUtteranceDefaultSpeechRate * 1.02
+        // senza scelta: la voce italiana di qualita' piu' alta installata (Premium/Avanzata), non quella compatta
+        utt.voice = AVSpeechSynthesisVoice(identifier: voiceId) ?? Self.voices(language: language).first
+            ?? AVSpeechSynthesisVoice(language: language)
+        utt.rate = AVSpeechUtteranceDefaultSpeechRate * 1.08
         utt.postUtteranceDelay = 0
 
         // frase senza nulla da leggere (solo emoji o punteggiatura): mezzo secondo di silenzio
@@ -100,7 +102,7 @@ final class VoiceEngine {
         var all: [Float] = []
         var durations: [Double] = []
         var speech: [Double] = []
-        let lead = Int(0.25 * Self.sampleRate) // piccola pausa prima di ogni frase
+        let lead = Int(RuleBook.speechLead * Self.sampleRate) // piccola pausa prima di ogni frase
         for line in lines {
             let text = line.trimmingCharacters(in: .whitespacesAndNewlines)
             var shotSamples = [Float](repeating: 0, count: lead)
@@ -109,7 +111,7 @@ final class VoiceEngine {
                 shotSamples.append(contentsOf: UnsafeBufferPointer(start: b.floatChannelData![0], count: Int(b.frameLength)))
             }
             speech.append(Double(shotSamples.count - lead) / Self.sampleRate)
-            let seconds = max(RuleBook.minShot, Double(shotSamples.count) / Self.sampleRate + 0.6)
+            let seconds = max(RuleBook.minShot, Double(shotSamples.count) / Self.sampleRate + 0.35)
             // arrotonda a un multiplo di 1/30 s, cosi' audio e fotogrammi restano allineati
             let rounded = (seconds * 30).rounded(.up) / 30
             shotSamples.append(contentsOf: [Float](repeating: 0, count: max(0, Int(rounded * Self.sampleRate) - shotSamples.count)))

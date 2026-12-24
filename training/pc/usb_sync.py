@@ -40,9 +40,10 @@ def training_lines(db):
                 and p.get("status") in ("uploaded", "rendered")]
         views = sorted(p["views"] for p in mine if p.get("views") is not None)
         median = views[len(views) // 2] if views else 0
+        old = time.time() - 3 * 86400
         for p in mine:
             v = p.get("views")
-            if (v if v is not None else median) < median:
+            if v is None or v < median or _date(p.get("createdAt")) > old:
                 continue
             prompts = p.get("prompts") or {}
             shots = p.get("shots") or []
@@ -70,6 +71,17 @@ def training_lines(db):
     return lines
 
 
+def _date(v):
+    """createdAt dell'app: secondi dal 2001 (JSONEncoder di default) o testo ISO."""
+    if isinstance(v, (int, float)):
+        return v + 978307200
+    try:
+        from datetime import datetime
+        return datetime.fromisoformat(str(v).replace("Z", "+00:00")).timestamp()
+    except ValueError:
+        return time.time()
+
+
 def chat_lines(messages):
     out = []
     for m in messages:
@@ -80,7 +92,7 @@ def chat_lines(messages):
             has_action = json.loads(ans).get("action") is not None
         except ValueError:
             continue
-        if m.get("rating") == 1 or has_action:
+        if m.get("rating") == 1 and has_action is not None:
             out.append(json.dumps({"messages": [{"role": "system", "content": rec.get("system", "")},
                                                 {"role": "user", "content": rec.get("prompt", "")},
                                                 {"role": "assistant", "content": ans}]}, ensure_ascii=False))
@@ -314,6 +326,70 @@ async def phone_version(p, name):
         return ""
 
 
+# ---------------------------------------------------------------- dialogo con l'app (file nella cartella dell'app)
+# L'app scrive canaliai-richiesta.json ("addestra"); il Mac risponde in canaliai-pc-stato.json e l'app lo mostra dal vivo.
+DONE = HOME / "richieste-fatte.json"
+
+
+async def read_request(p):
+    try:
+        r = json.loads(await p.read("canaliai-richiesta.json"))
+    except Exception:  # noqa: BLE001
+        return None
+    done = set(json.loads(DONE.read_text())) if DONE.exists() else set()
+    return None if r.get("id") in done else r
+
+
+def mark_done(req):
+    if not req:
+        return
+    done = json.loads(DONE.read_text()) if DONE.exists() else []
+    DONE.write_text(json.dumps((done + [req.get("id")])[-50:]))
+
+
+async def tell(state, p=None):
+    """Scrive lo stato nell'app. Col telefono staccato non fa niente (l'app mostrera' l'ultimo stato)."""
+    state = dict(state, aggiornato=time.strftime("%Y-%m-%dT%H:%M:%S"))
+    own = p is None
+    try:
+        if own:
+            p = await Phone(quiet=True).connect()
+        await p.write("canaliai-pc-stato.json", json.dumps(state, ensure_ascii=False).encode())
+    except BaseException:  # noqa: BLE001 - anche SystemExit di Phone.connect: telefono non collegato
+        pass
+    finally:
+        if own and p is not None:
+            try:
+                await p.close()
+            except Exception:  # noqa: BLE001
+                pass
+
+
+async def train_with_status(a, req, full):
+    """Training LoRA in un thread; ogni minuto l'app riceve passo, loss e tempo che manca."""
+    import canaliai_pc as pc
+    import re as _re
+    prog = {"fase": "addestro", "dettaglio": "preparo il training…", "progresso": 0.0, "id": (req or {}).get("id")}
+
+    def on_line(line):
+        m = _re.search(r"passo (\d+)/(\d+) · loss ([\d.]+) · mancano ~(\d+) min", line)
+        if m:
+            k, n = int(m.group(1)), int(m.group(2))
+            prog.update(progresso=round(k / n, 3), dettaglio=f"passo {k}/{n} · loss {m.group(3)} · mancano ~{m.group(4)} min")
+        elif "loss valid" in line or "esempi:" in line:
+            prog["dettaglio"] = line.split("] ", 1)[-1][:160]
+
+    def on_state(st):
+        if st == "converting":
+            prog.update(fase="converto", dettaglio="preparo il modello per l'iPhone (MLX 4-bit)", progresso=1.0)
+
+    task = asyncio.create_task(asyncio.to_thread(pc.train_once, a.base, a.epochs, full, on_line, on_state))
+    while not task.done():
+        await tell(prog)
+        await asyncio.wait({task}, timeout=60)
+    return task.result()
+
+
 async def sync_once(a, p, quiet=False):
     """Un giro completo col telefono collegato: dati -> (se ci sono esempi nuovi) training -> modello nell'iPhone."""
     import canaliai_pc as pc
@@ -338,23 +414,37 @@ async def sync_once(a, p, quiet=False):
         (HOME / "registro-iphone.txt").write_bytes(await p.read("canaliai-log.txt"))
     except Exception:  # noqa: BLE001
         pass
+    req = await read_request(p)   # l'utente ha toccato "Addestra col cavo" nell'app?
+    full = bool(req and req.get("completo"))
+    if req:
+        log(f"richiesta dall'app: {req.get('azione', 'addestra')}{' (da zero)' if full else ''}")
+    if req or not quiet:  # in automatico, ogni minuto: non sovrascrivere lo stato finale
+        await tell({"fase": "collegato", "dettaglio": f"dati letti: {len(lines)} esempi dai tuoi video e dalla chat", "id": (req or {}).get("id")}, p)
     await p.close()  # durante il training il telefono puo' anche essere staccato
 
-    if not pc.TRAINED.exists() or pc.new_lines():
-        log("addestro il modello (lascia il Mac acceso; il telefono puoi staccarlo e ricollegarlo dopo)…")
-        pc.bootstrap(a.base)
-        res = pc.train_once(a.base, a.epochs) if (not pc.TRAINED.exists() or pc.new_lines()) else "niente"
+    if full or not pc.TRAINED.exists() or pc.new_lines():
+        log("addestro il modello con LoRA (lascia il Mac acceso; il telefono puoi staccarlo e ricollegarlo dopo)…")
+        if pc.bootstrap(a.base):
+            await tell({"fase": "pronto", "dettaglio": "modello di partenza pronto", "id": (req or {}).get("id")})
+        res = await train_with_status(a, req, full) if (full or not pc.TRAINED.exists() or pc.new_lines()) else "niente"
         if res not in ("nuovo", "niente"):
             log(res)
             subprocess.run([sys.executable, str(pc.HERE / "report.py"), "--errore", res])
+            await tell({"fase": "errore", "dettaglio": res, "id": (req or {}).get("id")})
+            mark_done(req)
             return False
         if res == "nuovo":
-            pc.after_training()
-    elif not quiet:
+            await tell({"fase": "esame", "dettaglio": "esame del modello e file risultato", "progresso": 1.0, "id": (req or {}).get("id")})
+            await asyncio.to_thread(pc.after_training)
+    elif not quiet or req:
         log("nessun esempio nuovo: il modello e' gia' aggiornato")
     if not (pc.PHONE / "config.json").exists() and pc.TRAINED.exists():
         pc.export_for_phone()
     if not (pc.PHONE / "config.json").exists():
+        if req or pc.TRAINED.exists():
+            await tell({"fase": "errore", "dettaglio": "conversione per l'iPhone non riuscita: guarda CanaliAI-risultato.txt", "id": (req or {}).get("id")})
+            subprocess.run([sys.executable, str(pc.HERE / "report.py"), "--errore", "conversione per l'iPhone non riuscita"])
+        mark_done(req)
         return False
 
     name = a.nome or phone_name()
@@ -369,10 +459,30 @@ async def sync_once(a, p, quiet=False):
             s.update({"continuous": True, "everyHours": a.every_hours})
         await p.write("canaliai-setup.json", json.dumps(s, indent=2, ensure_ascii=False).encode())
         log("fatto: chiudi e riapri CanaliAI sull'iPhone, usa il modello nuovo da sola (offline)")
-    elif not quiet:
-        log("sull'iPhone c'e' gia' l'ultimo modello")
+        await tell(dict(final_state(pc), fase="fatto", dettaglio="modello nuovo nell'iPhone: chiudi e riapri l'app", id=(req or {}).get("id")), p)
+    else:
+        if not quiet:
+            log("sull'iPhone c'e' gia' l'ultimo modello")
+        if req:
+            await tell(dict(final_state(pc), fase="fatto", dettaglio="nessun esempio nuovo: il modello e' gia' l'ultimo", id=req.get("id")), p)
+    mark_done(req)
     await p.close()
     return True
+
+
+def final_state(pc):
+    out = {"progresso": 1.0}
+    try:
+        meta = json.loads((pc.TRAINED / "canaliai.json").read_text())
+        out["loss"] = meta.get("valid_loss")
+        out["esempi"] = meta.get("examples")
+    except Exception:  # noqa: BLE001
+        pass
+    try:
+        out["esame"] = json.loads((HOME / "risultati" / "esame.json").read_text()).get("score")
+    except Exception:  # noqa: BLE001
+        pass
+    return out
 
 
 async def cmd_all(a):

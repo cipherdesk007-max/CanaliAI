@@ -27,6 +27,7 @@ enum RuleBook {
 
     static let maxTitleWords = 6
     static let maxNarrationWords = 22
+    static let speechLead = 0.12  // pausa prima di ogni frase (s): breve, ritmo da Short
     static let minShot: Double = 2
     static let maxShots = 12
     static let maxLongShots = 60

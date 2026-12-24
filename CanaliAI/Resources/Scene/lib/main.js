@@ -134,7 +134,9 @@ const STYLES = {
     const cam = [[0, [0, 1.0, 12]], [D * 0.45, [4.6, 1.8, 7.2]], [D, [1.2, 1.2, 6.6]]];
     return (lt) => {
       const { rms } = audio(s.start + lt);
-      hero.scale.setScalar(Math.max(1e-4, seg(lt, 0.15, 1.3, ease.outBack)) * (1 + rms * 0.06));
+      // primo shot: l'eroe e' gia' quasi in scena al fotogramma 0 (gancio: niente secondi vuoti all'inizio)
+      const grow = s.index === 0 ? 0.6 + 0.4 * seg(lt, 0, 0.5, ease.outBack) : seg(lt, 0.15, 1.3, ease.outBack);
+      hero.scale.setScalar(Math.max(1e-4, grow) * (1 + rms * 0.06));
       hero.rotation.set(lt * 0.35, lt * 0.6, 0);
       rings.forEach((r, i) => {
         r.rotation.z = lt * (0.25 + i * 0.12) * (i % 2 ? -1 : 1);
@@ -276,6 +278,7 @@ const built = shots.map((s) => {
 
 const titleEl = document.getElementById('title');
 const captionEl = document.getElementById('caption');
+const progressEl = document.getElementById('progress');
 let shownIndex = -1;
 const esc = (x) => String(x || '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -318,16 +321,20 @@ function update(t) {
     });
   }
   // titolo: entra 0.6 s dopo l'eroe, esce prima della fine dello shot
-  const ta = seg(lt, 0.6, 0.8, ease.outCubic), tb = 1 - seg(lt, s.duration - 0.9, 0.6, ease.inOutSine);
+  const ta = seg(lt, s.index === 0 ? 0.1 : 0.6, s.index === 0 ? 0.35 : 0.8, ease.outCubic), tb = 1 - seg(lt, s.duration - 0.9, 0.6, ease.inOutSine);
   titleEl.style.opacity = String(s.title ? clamp01(ta * tb) : 0);
   titleEl.style.transform = `translateY(${(1 - ta) * 2.5}vh)`;
-  const ca = seg(lt, 0.15, 0.35, ease.outCubic), cb = 1 - seg(lt, s.duration - 0.35, 0.3, ease.linear);
+  const ca = seg(lt, 0.05, 0.2, ease.outCubic), cb = 1 - seg(lt, s.duration - 0.35, 0.3, ease.linear);
   captionEl.style.opacity = String(s.caption ? clamp01(ca * cb) : 0);
 
-  // dissolvenza attraverso il nero tra uno shot e l'altro, fade-in iniziale e uscita finale
-  const fadeIn = seg(lt, 0, s.index === 0 ? 0.8 : 0.35, ease.outCubic);
-  const fadeOut = 1 - seg(lt, s.duration - (s.index === built.length - 1 ? 0.7 : 0.3), s.index === built.length - 1 ? 0.7 : 0.3, ease.inOutSine);
-  renderer.toneMappingExposure = 0.05 + 0.95 * clamp01(fadeIn * fadeOut);
+  // stacchi netti con un lampo di 4 fotogrammi (ritmo da Short, niente secondi al buio tra le scene);
+  // primo fotogramma gia' acceso (gancio); dissolvenza finale solo nei video lunghi: gli Short ripartono in loop
+  const last = s.index === built.length - 1, long = document.body.classList.contains('landscape');
+  const flash = s.index === 0 ? 0 : 0.6 * (1 - seg(lt, 0, 0.14, ease.outCubic));
+  const fadeIn = s.index === 0 ? 0.55 + 0.45 * seg(lt, 0, 0.25, ease.outCubic) : 1;
+  const fadeOut = last && long ? 1 - seg(lt, s.duration - 0.7, 0.7, ease.inOutSine) : 1;
+  renderer.toneMappingExposure = (0.05 + 0.95 * clamp01(fadeIn * fadeOut)) * (1 + flash);
+  progressEl.style.width = `${(100 * clamp01(t / DURATION)).toFixed(2)}%`;
 }
 
 installTimeline({ duration: DURATION, update, render: stage.render });

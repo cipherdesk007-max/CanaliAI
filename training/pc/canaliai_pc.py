@@ -249,9 +249,19 @@ def train_once(base, epochs=None, full=False, on_line=None, on_state=None):
             data_dir = HOME / "dati-nuovi"
             shutil.rmtree(data_dir, ignore_errors=True)
             data_dir.mkdir(parents=True)
-            (data_dir / "canaliai-training.jsonl").write_text("\n".join(new) + "\n", encoding="utf-8")
+            # ripasso: insieme ai nuovi, una parte degli esempi gia' imparati (anche gli iniziali, formato perfetto),
+            # cosi' il modello non dimentica cio' che sapeva fare; valid fisso per confrontare le loss tra un giro e l'altro
+            import random
+            fresh = set(new)
+            old = [l for f in sorted(DATA.glob("*.jsonl")) if "valid" not in f.name
+                   for l in open(f, encoding="utf-8") if l.strip() and l.strip() not in fresh]
+            replay = random.Random(len(new)).sample(old, min(len(old), max(8, 2 * len(new)), 60))
+            (data_dir / "canaliai-train.jsonl").write_text("\n".join(new + replay) + "\n", encoding="utf-8")
+            for f in DATA.glob("*valid*.jsonl"):
+                shutil.copy(f, data_dir / f.name)
             start_from = str(TRAINED)
-            log(f"training incrementale: {len(new)} esempi nuovi sul modello gia' addestrato")
+            epochs = epochs or 1
+            log(f"training incrementale: {len(new)} esempi nuovi + {len(replay)} di ripasso sul modello gia' addestrato")
         elif count_examples() == 0:
             return "nessun esempio da imparare"
         tmp = TRAINED.parent.with_name("canaliai-nuovo")

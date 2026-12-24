@@ -31,7 +31,7 @@ export function createStage({
   const w = window.innerWidth, h = window.innerHeight, dpr = window.devicePixelRatio || 1;
 
   const renderer = new THREE.WebGLRenderer({
-    antialias: true,
+    antialias: false, // l'antialiasing lo fa gia' il render target MSAA del composer: farlo due volte costa solo tempo
     preserveDrawingBuffer: true,
     powerPreference: 'high-performance',
     alpha: transparent,
@@ -46,7 +46,7 @@ export function createStage({
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = exposure;
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = THREE.PCFShadowMap; // ombre morbide a vista, molto piu' leggere sul telefono
   document.body.appendChild(renderer.domElement);
 
   const scene = new THREE.Scene();

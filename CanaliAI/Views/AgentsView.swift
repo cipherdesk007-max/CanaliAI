@@ -107,6 +107,7 @@ struct SettingsView: View {
                     Text("Il Ricercatore legge su Wikipedia i fatti dell'argomento (gratis, senza chiavi) e li passa agli autori: il modello sbaglia molto meno. Senza rete il video si fa lo stesso.")
                 }
                 PCSection()
+                USBSection()
                 Section {
                     Toggle("Tieni sul telefono solo cio' che serve", isOn: $store.keepOnlyNeeded)
                 } footer: {

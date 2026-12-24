@@ -16,6 +16,7 @@ echo "  3) Una volta: dati dall'iPhone -> addestra (solo esempi nuovi) -> modell
 echo "  4) Copia solo i dati di training sul Mac"
 echo "  5) Leggi il registro dell'app (per capire un crash)"
 echo "  6) AUTOMATICO: resta acceso, ogni volta che colleghi l'iPhone aggiorna dati e modello"
+echo "  7) Togli il servizio USB automatico (quello che parte da solo all'accesso)"
 read -r -p "Scelta [6]: " C; C=${C:-6}
 ARGS=()
 if [ "$C" = 2 ] || [ "$C" = 3 ] || [ "$C" = 6 ]; then
@@ -29,7 +30,9 @@ case "$C" in
   2) "$PY" usb_sync.py configura "${ARGS[@]}" ;;
   4) "$PY" usb_sync.py dati ;;
   5) "$PY" usb_sync.py registro ;;
+  7) launchctl unload "$HOME/Library/LaunchAgents/com.canaliai.usb.plist" 2>/dev/null; rm -f "$HOME/Library/LaunchAgents/com.canaliai.usb.plist"; echo "Servizio USB tolto." ;;
   *) CMD=tutto; [ "$C" = 6 ] && CMD=auto
+     [ "$C" = 6 ] && launchctl list 2>/dev/null | grep -q com.canaliai.usb && { echo "Il servizio USB automatico e' gia' acceso: basta collegare l'iPhone."; read -r -p "Invio per chiudere"; exit 0; }
      BASE=${BASE:-Qwen/Qwen3.5-2B}
      echo "Modello: $BASE (lo stesso che gira sull'iPhone). Dopo ogni training scrivo CanaliAI-risultato.txt sulla Scrivania."
      KEEP=(); command -v caffeinate >/dev/null && KEEP=(caffeinate -i)

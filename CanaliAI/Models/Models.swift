@@ -210,7 +210,7 @@ struct SceneSpec: Codable {
         shots = project.shots.map {
             SpecShot(style: $0.style.rawValue, hero: $0.hero.rawValue, duration: $0.duration,
                      title: $0.title, subtitle: $0.subtitle, caption: $0.narration,
-                     speechStart: 0.25, speechDur: $0.speech)
+                     speechStart: RuleBook.speechLead, speechDur: $0.speech)
         }
     }
 }
