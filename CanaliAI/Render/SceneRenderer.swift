@@ -270,7 +270,9 @@ final class SceneSchemeHandler: NSObject, WKURLSchemeHandler {
         default: "application/octet-stream"
         }
         let resp = HTTPURLResponse(url: url, statusCode: 200, httpVersion: "HTTP/1.1",
-                                   headerFields: ["Content-Type": mime, "Content-Length": "\(data.count)"])!
+                                   headerFields: ["Content-Type": mime, "Content-Length": "\(data.count)",
+                                                  // senza questo WebKit tratta i file di scene:// come di un altro sito e li blocca
+                                                  "Access-Control-Allow-Origin": "*", "Cache-Control": "no-store"])!
         task.didReceive(resp)
         task.didReceive(data)
         task.didFinish()
