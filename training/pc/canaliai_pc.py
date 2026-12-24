@@ -13,6 +13,11 @@ Avvio:  python canaliai_pc.py            (oppure doppio clic su CanaliAI-PC.comm
 import argparse, json, os, secrets, shutil, socket, subprocess, sys, threading, time, uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+if __name__ == "__main__":
+    import _python_giusto
+    _python_giusto.assicura()
 from urllib import request as urlreq
 
 if __name__ == "__main__":  # un solo modulo anche per gui.py (che fa "import canaliai_pc"): stesso lucchetto, stesso stato

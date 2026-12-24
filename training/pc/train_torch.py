@@ -12,6 +12,11 @@ Esempio:
 import argparse, json, math, os, random, sys, time
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+if __name__ == "__main__":
+    import _python_giusto
+    _python_giusto.assicura()
+
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
 from peft import LoraConfig, get_peft_model

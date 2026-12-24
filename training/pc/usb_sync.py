@@ -14,6 +14,11 @@ Funziona con l'app installata con Sideloadly/AltStore (anche con LiveContainer, 
 import argparse, asyncio, json, os, subprocess, sys, time
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+if __name__ == "__main__":
+    import _python_giusto
+    _python_giusto.assicura()
+
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 HOME = Path(os.environ.get("CANALIAI_HOME", Path.home() / "CanaliAI-PC"))

@@ -16,6 +16,11 @@ I dati veri dei tuoi video (dall'app) restano i piu' importanti: gli esercizi se
 import argparse, json, os, random, re, subprocess, sys, time
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+if __name__ == "__main__":
+    import _python_giusto
+    _python_giusto.assicura()
+
 HERE = Path(__file__).resolve().parent
 HOME = Path(os.environ.get("CANALIAI_HOME", Path.home() / "CanaliAI-PC"))
 DATA = HOME / "dati"
