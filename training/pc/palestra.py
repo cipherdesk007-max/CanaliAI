@@ -213,10 +213,15 @@ def check_director(obj, n):
 # ---------------------------------------------------------------- modello
 
 def training_running():
+    """Un altro processo sta addestrando (lucchetto flock di canaliai_pc). L'esame lanciato dal training stesso
+    (CANALIAI_LUCCHETTO_MIO=1) puo' partire: il lucchetto e' del processo che l'ha avviato."""
+    if os.environ.get("CANALIAI_LUCCHETTO_MIO") == "1":
+        return False
     try:
-        os.kill(int((HOME / "addestramento.lock").read_text().strip()), 0)
-        return True
-    except (OSError, ValueError):
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import canaliai_pc
+        return canaliai_pc.lock_owner() is not None
+    except Exception:  # noqa: BLE001
         return False
 
 

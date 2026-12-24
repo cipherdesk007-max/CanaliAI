@@ -54,6 +54,53 @@ final class USBLink: ObservableObject {
     }
 
     var waiting: Bool { pendingId != nil && state?.id != pendingId }
+
+    /// Il Mac sta lavorando adesso (stato aggiornato da poco e non ancora finito).
+    var active: Bool {
+        guard let s = state, ["preparo", "addestro", "converto", "esame"].contains(s.fase) || (s.fase == "collegato" && s.id != nil && s.id == pendingId) else { return false }
+        return (age ?? .infinity) < 15 * 60
+    }
+
+    /// Secondi dall'ultimo aggiornamento scritto dal Mac (l'app lo riceve solo col cavo collegato).
+    var age: TimeInterval? {
+        guard let t = state?.aggiornato else { return nil }
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.dateFormat = "yyyy-MM-dd'T'HH:mm:ss"
+        return f.date(from: t).map { Date().timeIntervalSince($0) }
+    }
+}
+
+/// Striscia in cima alla chat: mentre il Mac addestra si vede sempre, con fase, passo e tempo che manca.
+struct USBBanner: View {
+    @StateObject private var usb = USBLink.shared
+
+    var body: some View {
+        Group {
+            if usb.active, let s = usb.state {
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack {
+                        Image(systemName: "cable.connector").foregroundStyle(.tint)
+                        Text("Mac: \(USBSection.phase(s.fase))").font(.subheadline.weight(.semibold))
+                        Spacer()
+                        if let a = usb.age { Text(a < 90 ? "ora" : "\(Int(a / 60)) min fa").font(.caption2).foregroundStyle(.secondary) }
+                    }
+                    if let p = s.progresso, s.fase == "addestro" { ProgressView(value: p) }
+                    if let d = s.dettaglio { Text(d).font(.caption.monospaced()).foregroundStyle(.secondary).lineLimit(2) }
+                    if (usb.age ?? 0) > 120 {
+                        Text("Si aggiorna solo col cavo collegato: il Mac intanto continua.").font(.caption2).foregroundStyle(.orange)
+                    }
+                }
+                .padding(10)
+                .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 12))
+                .padding(.horizontal).padding(.top, 6)
+            } else if usb.waiting {
+                Label("Collega l'iPhone al Mac col cavo: l'addestramento parte da solo", systemImage: "cable.connector")
+                    .font(.caption).foregroundStyle(.orange).padding(.top, 6)
+            }
+        }
+        .onAppear { usb.start() }
+    }
 }
 
 struct USBSection: View {
@@ -74,6 +121,10 @@ struct USBSection: View {
             if let s = usb.state {
                 LabeledContent("Mac", value: Self.phase(s.fase))
                 if let p = s.progresso, s.fase == "addestro" || s.fase == "converto" { ProgressView(value: p) }
+                if let a = usb.age, a > 120, usb.active {
+                    Text("Ultimo aggiornamento \(Int(a / 60)) min fa: col cavo staccato l'app non riceve novita', ma il Mac continua.")
+                        .font(.caption2).foregroundStyle(.orange)
+                }
                 if let d = s.dettaglio { Text(d).font(.caption.monospaced()).foregroundStyle(.secondary) }
                 if let e = s.esame { LabeledContent("Esame del modello", value: "\(e) video perfetti") }
                 if let l = s.loss { LabeledContent("Loss", value: String(format: "%.3f", l)) }
@@ -83,12 +134,12 @@ struct USBSection: View {
             Text("Sul Mac basta aver aperto una volta CanaliAI-PC.command: installa un servizio che aspetta l'iPhone. Tocca qui, collega il cavo e lascia fare: dati, addestramento LoRA, esame e modello nuovo nell'app. Durante il training puoi staccare il telefono; ricollegalo per ricevere il modello. Il file risultato per Claude e' in ~/CanaliAI-PC sul Mac.")
         }
         .onAppear { usb.start() }
-        .onDisappear { usb.stop() }
     }
 
     static func phase(_ f: String) -> String {
         switch f {
         case "collegato": "collegato, dati letti"
+        case "preparo": "prepara il modello di partenza…"
         case "pronto": "modello di partenza pronto"
         case "addestro": "addestra con LoRA…"
         case "converto": "prepara il modello per l'iPhone…"

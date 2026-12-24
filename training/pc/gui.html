@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CanaliAI PC</title>
+<style>
+  :root { --bg:#0b0f17; --card:#131a26; --line:#212b3b; --text:#e8edf5; --dim:#8b97ab; --accent:#2de2ff; --pink:#ff4fa3;
+          --ok:#38d39f; --warn:#ffb547; --err:#ff5d6c; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:14px/1.45 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+         -webkit-font-smoothing:antialiased; }
+  header { display:flex; align-items:center; gap:14px; padding:18px 24px 10px; }
+  .logo { width:38px; height:38px; border-radius:10px; background:linear-gradient(135deg,var(--accent),var(--pink)); display:grid; place-items:center;
+          font-weight:800; color:#06121a; font-size:17px; box-shadow:0 0 22px rgba(45,226,255,.25); }
+  h1 { font-size:19px; margin:0; letter-spacing:.2px; }
+  header .sub { color:var(--dim); font-size:12.5px; }
+  header .right { margin-left:auto; text-align:right; }
+  .code { font:600 22px/1 "SF Mono", Menlo, monospace; letter-spacing:4px; color:var(--accent); }
+  main { display:grid; grid-template-columns: 1.25fr 1fr; gap:16px; padding:8px 24px 24px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px 18px; }
+  .card h2 { margin:0 0 10px; font-size:12px; font-weight:700; color:var(--dim); text-transform:uppercase; letter-spacing:.12em; }
+  .span2 { grid-column: 1 / -1; }
+  .row { display:flex; align-items:center; gap:10px; margin:6px 0; }
+  .dot { width:10px; height:10px; border-radius:50%; background:var(--dim); flex:none; }
+  .dot.ok { background:var(--ok); box-shadow:0 0 10px var(--ok); } .dot.warn { background:var(--warn); } .dot.err { background:var(--err); }
+  .dot.live { background:var(--accent); animation:pulse 1.2s infinite; }
+  @keyframes pulse { 50% { box-shadow:0 0 0 6px rgba(45,226,255,.15); } }
+  .big { font-size:17px; font-weight:650; }
+  .dim { color:var(--dim); }
+  .kv { display:grid; grid-template-columns:auto 1fr; gap:4px 14px; font-size:13px; }
+  .kv b { font-weight:600; }
+  button { font:inherit; font-weight:600; color:var(--text); background:#1c2535; border:1px solid #2a3548; border-radius:9px; padding:9px 14px; cursor:pointer; }
+  button:hover { border-color:var(--accent); }
+  button.primary { background:linear-gradient(135deg,#1fb8d4,#2de2ff); color:#04121a; border:none; }
+  button:disabled { opacity:.45; cursor:default; }
+  .buttons { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+  .bar { height:10px; border-radius:6px; background:#0c121c; border:1px solid var(--line); overflow:hidden; margin:10px 0 6px; }
+  .bar > div { height:100%; width:0; background:linear-gradient(90deg,var(--accent),var(--pink)); transition:width .6s ease; }
+  .phase { font-size:20px; font-weight:700; }
+  pre { margin:0; background:#090d14; border:1px solid var(--line); border-radius:10px; padding:10px 12px; height:230px; overflow:auto;
+        font:11.5px/1.5 "SF Mono", Menlo, monospace; color:#b9c4d6; white-space:pre-wrap; }
+  pre.res { height:260px; }
+  .msg { min-height:20px; margin-top:8px; font-size:13px; }
+  .msg.ok { color:var(--ok); } .msg.err { color:var(--err); }
+  .exam { display:flex; flex-direction:column; gap:6px; }
+  .exam div { display:flex; gap:8px; align-items:baseline; font-size:13px; }
+  .tag { font-size:11px; font-weight:700; padding:2px 7px; border-radius:6px; }
+  .tag.ok { background:rgba(56,211,159,.15); color:var(--ok); } .tag.no { background:rgba(255,93,108,.15); color:var(--err); }
+  .hist { display:flex; gap:6px; align-items:flex-end; height:46px; margin-top:8px; }
+  .hist span { flex:1; background:linear-gradient(180deg,var(--accent),#1f6f86); border-radius:4px 4px 0 0; min-height:3px; position:relative; }
+  .steps { margin:4px 0 0; padding-left:18px; color:var(--dim); font-size:13px; }
+  .steps li { margin:3px 0; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">C</div>
+  <div>
+    <h1>CanaliAI PC</h1>
+    <div class="sub" id="mac">—</div>
+  </div>
+  <div class="right">
+    <div class="sub">Codice per l'iPhone (Wi-Fi)</div>
+    <div class="code" id="code">······</div>
+  </div>
+</header>
+
+<main>
+  <section class="card span2" id="trainCard">
+    <h2>Addestramento</h2>
+    <div class="row"><span class="dot" id="tDot"></span><span class="phase" id="tPhase">—</span>
+      <span class="dim" id="tWho" style="margin-left:auto"></span></div>
+    <div class="bar"><div id="tBar"></div></div>
+    <div class="row"><span id="tDetail" class="dim">—</span><span id="tAge" class="dim" style="margin-left:auto"></span></div>
+    <div class="buttons">
+      <button class="primary" id="bTrain" onclick="act('addestra')">Addestra ora (LoRA, esempi nuovi)</button>
+      <button id="bFull" onclick="act('da_zero')">Riaddestra da zero</button>
+      <button id="bPhone" onclick="act('iphone')">Aggiorna l'iPhone col cavo</button>
+      <button id="bExam" onclick="act('esame')">Fai l'esame</button>
+    </div>
+    <div class="msg" id="msg"></div>
+  </section>
+
+  <section class="card">
+    <h2>iPhone</h2>
+    <div class="row"><span class="dot" id="pDot"></span><span class="big" id="pText">—</span></div>
+    <div class="row"><span class="dot" id="sDot"></span><span id="sText">—</span>
+      <button style="margin-left:auto" id="bSvc" onclick="toggleSvc()">—</button></div>
+    <ol class="steps" id="howto">
+      <li>Nell'app: <b>Agenti › Col cavo USB › Addestra col cavo</b></li>
+      <li>Collega l'iPhone col cavo e sbloccalo (la prima volta tocca <b>Autorizza</b>)</li>
+      <li>L'avanzamento compare qui sopra e nell'app; a fine training il modello va nell'iPhone da solo</li>
+    </ol>
+  </section>
+
+  <section class="card">
+    <h2>Modello</h2>
+    <div class="kv" id="model"></div>
+    <div class="hist" id="hist" title="voti degli esami, dal piu' vecchio"></div>
+  </section>
+
+  <section class="card">
+    <h2>Registro dal vivo</h2>
+    <pre id="log">—</pre>
+  </section>
+
+  <section class="card">
+    <h2>Esame del modello</h2>
+    <div class="row"><span class="big" id="eScore">—</span><span class="dim" id="eDate" style="margin-left:auto"></span></div>
+    <div class="exam" id="exam"></div>
+  </section>
+
+  <section class="card span2">
+    <h2>Risultato da mandare a Claude</h2>
+    <pre class="res" id="res">Ancora nessun risultato: arriva da solo dopo ogni addestramento, o tocca "Scrivi risultato".</pre>
+    <div class="buttons">
+      <button class="primary" onclick="act('copia')">Copia il risultato</button>
+      <button onclick="act('risultato')">Scrivi risultato adesso</button>
+      <button onclick="act('apri_risultato')">Mostra il file nel Finder</button>
+      <button onclick="act('apri_cartella')">Apri la cartella CanaliAI-PC</button>
+    </div>
+  </section>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const PH = { preparo: "Preparo il modello di partenza", addestro: "Addestro con LoRA", converto: "Preparo il modello per l'iPhone",
+  esame: "Esame del modello", pronto: "Modello pronto", fatto: "Fatto", errore: "Errore", collegato: "iPhone collegato" };
+let last = null, svcOn = null;
+
+function esc(s) { return String(s ?? "").replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c])); }
+
+function ago(iso) {
+  if (!iso) return "";
+  const s = (Date.now() - new Date(iso).getTime()) / 1000;
+  return s < 60 ? "aggiornato ora" : `aggiornato ${Math.round(s / 60)} min fa`;
+}
+
+function render(d) {
+  $("mac").textContent = `${d.mac} · ${d.indirizzo}`;
+  $("code").textContent = d.codice;
+  const t = d.training || {};
+  const busy = !!t.attivo;
+  $("tDot").className = "dot " + (busy ? "live" : t.fase === "errore" ? "err" : t.fase ? "ok" : "");
+  const working = ["preparo", "addestro", "converto", "esame", "collegato"].includes(t.fase);
+  $("tPhase").textContent = busy ? (PH[t.fase] || "In corso") + "…"
+    : !t.fase ? "Fermo: niente in corso"
+    : working ? "Fermo (l'ultimo lavoro si e' interrotto: tocca Addestra per riprendere)" : (PH[t.fase] || t.fase);
+  if (!busy && working) $("tDot").className = "dot warn";
+  $("tWho").textContent = busy && t.chi ? `avviato da: ${t.chi}` : "";
+  $("tBar").style.width = `${Math.round(100 * (t.progresso || 0))}%`;
+  $("tDetail").textContent = t.dettaglio || (d.dati.nuovi ? `${d.dati.nuovi} esempi nuovi da imparare` : "nessun esempio nuovo");
+  $("tAge").textContent = busy ? ago(t.aggiornato) : "";
+  ["bTrain", "bFull", "bPhone", "bExam"].forEach((b) => ($(b).disabled = busy));
+
+  const ph = d.iphone || {};
+  $("pDot").className = "dot " + (ph.collegato ? "ok" : ph.collegato === null ? "warn" : "");
+  $("pText").textContent = ph.collegato ? `iPhone collegato col cavo${ph.nome ? " · " + ph.nome : ""}`
+    : ph.collegato === null ? "Non riesco a controllare il cavo (pymobiledevice3)" : "iPhone non collegato";
+  svcOn = d.servizio_usb;
+  $("sDot").className = "dot " + (svcOn ? "ok" : svcOn === false ? "warn" : "");
+  $("sText").textContent = svcOn ? "Servizio cavo USB acceso: parte da solo quando colleghi l'iPhone"
+    : svcOn === false ? "Servizio cavo USB spento" : "Servizio cavo USB: solo su Mac";
+  $("bSvc").textContent = svcOn ? "Spegni" : "Accendi";
+  $("bSvc").disabled = svcOn === null || busy;
+
+  const m = d.modello || {};
+  $("model").innerHTML = [
+    ["Stato", m.pronto ? "addestrato ✓" : "non ancora addestrato"],
+    ["Per l'iPhone", m.iphone_pronto ? "pronto (MLX 4-bit) ✓" : "da preparare"],
+    ["Base", m.base], ["Esempi imparati", m.esempi ?? "—"], ["Loss valid", m.loss != null ? Number(m.loss).toFixed(3) : "—"],
+    ["Ultimo training", m.data || "—"], ["Esempi sul Mac", `${d.dati.esempi} (${d.dati.nuovi} nuovi)`],
+  ].map(([k, v]) => `<span class="dim">${k}</span><b>${esc(v)}</b>`).join("");
+  const hs = (d.storico || []).map((h) => { const [a, b] = String(h.score || "0/1").split("/").map(Number); return b ? a / b : 0; });
+  $("hist").innerHTML = hs.map((v, i) => `<span style="height:${Math.max(6, v * 100)}%" title="${esc(d.storico[i].date)}: ${esc(d.storico[i].score)}"></span>`).join("");
+
+  const lines = (d.registro || []).concat(...Object.entries(d.azioni || {}).map(([k, v]) => [`— ${k}: ${v.stato}`, ...v.righe]));
+  const logEl = $("log"), stick = logEl.scrollTop + logEl.clientHeight >= logEl.scrollHeight - 30;
+  const text = lines.length ? lines.join("\n") : "Niente in corso. Quando addestra, qui vedi ogni passo.";
+  if (logEl.textContent !== text) { logEl.textContent = text; if (stick) logEl.scrollTop = logEl.scrollHeight; }
+
+  const e = d.esame || {};
+  $("eScore").textContent = e.voto ? `${e.voto} video perfetti` : "Nessun esame ancora";
+  $("eDate").textContent = e.data || "";
+  $("exam").innerHTML = (e.video || []).map((v) => `<div><span class="tag ${v.ok ? "ok" : "no"}">${v.ok ? "OK" : "NO"}</span>
+    <span>${esc(v.argomento)}</span><span class="dim">${v.ok ? "" : esc((v.problemi || []).join("; "))}</span></div>`).join("");
+  if (d.risultato && $("res").textContent !== d.risultato) $("res").textContent = d.risultato;
+}
+
+async function refresh() {
+  try {
+    const r = await fetch("/gui/stato", { cache: "no-store" });
+    last = await r.json();
+    render(last);
+  } catch (e) {
+    $("tPhase").textContent = "CanaliAI PC non risponde (riaprilo)";
+    $("tDot").className = "dot err";
+  }
+}
+
+async function act(name) {
+  $("msg").className = "msg"; $("msg").textContent = "…";
+  try {
+    const r = await fetch("/gui/azione/" + name, { method: "POST", body: "{}", headers: { "X-CanaliAI-GUI": "1", "Content-Type": "application/json" } });
+    const j = await r.json();
+    $("msg").className = "msg " + (j.ok ? "ok" : "err");
+    $("msg").textContent = j.messaggio || "";
+  } catch (e) { $("msg").className = "msg err"; $("msg").textContent = "Non riesco a parlare con CanaliAI PC"; }
+  refresh();
+}
+function toggleSvc() { act(svcOn ? "servizio_off" : "servizio_on"); }
+
+refresh();
+setInterval(refresh, 2000);
+</script>
+</body>
+</html>

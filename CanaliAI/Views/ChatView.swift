@@ -20,6 +20,7 @@ struct ChatView: View {
         NavigationStack {
             VStack(spacing: 0) {
                 if eye.url != nil { LivePreviewPanel() }
+                USBBanner()
                 ScrollViewReader { proxy in
                     ScrollView {
                         LazyVStack(alignment: .leading, spacing: 18) {

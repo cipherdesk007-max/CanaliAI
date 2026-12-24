@@ -56,3 +56,12 @@ Dopo il primo avvio di `CanaliAI-PC.command` il Mac ha un servizio che aspetta l
 Nell'app: **Agenti > Col cavo USB > Addestra col cavo**, poi collega il telefono. Il Mac legge dati e richiesta,
 addestra con LoRA (esempi nuovi + ripasso dei vecchi, cosi' non dimentica), fa l'esame, scrive `CanaliAI-risultato.txt`
 e rimette il modello nell'app. L'avanzamento si vede dal vivo nell'app. Per togliere il servizio: `CanaliAI-USB.command`, scelta 7.
+
+
+## L'app CanaliAI PC (finestra sul Mac)
+
+`CanaliAI-PC.command` la prima volta installa tutto, poi crea **CanaliAI PC** in Applicazioni (e sulla Scrivania) e la apre.
+Da quel momento basta aprire l'app: una finestra con iPhone collegato, servizio del cavo USB, pulsanti
+(Addestra, Riaddestra da zero, Aggiorna l'iPhone col cavo, Esame), **avanzamento dal vivo** (fase, passo, loss, minuti
+che mancano, registro) chiunque stia addestrando, esame del modello e il **risultato da mandare a Claude** (pulsante Copia).
+Se la finestra non si apre, la stessa pagina si apre nel browser (http://127.0.0.1:8765/gui). Senza finestra: `CANALIAI_NO_GUI=1`.

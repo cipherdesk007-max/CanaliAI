@@ -88,14 +88,11 @@ def chat_lines(messages):
         rec, ans = m.get("record"), m.get("answer")
         if not rec or not ans or m.get("rating") == -1:
             continue
-        try:
-            has_action = json.loads(ans).get("action") is not None
-        except ValueError:
+        if m.get("rating") != 1:  # come ChatStore.trainingExamples: solo le risposte approvate con 👍
             continue
-        if m.get("rating") == 1 and has_action is not None:
-            out.append(json.dumps({"messages": [{"role": "system", "content": rec.get("system", "")},
-                                                {"role": "user", "content": rec.get("prompt", "")},
-                                                {"role": "assistant", "content": ans}]}, ensure_ascii=False))
+        out.append(json.dumps({"messages": [{"role": "system", "content": rec.get("system", "")},
+                                            {"role": "user", "content": rec.get("prompt", "")},
+                                            {"role": "assistant", "content": ans}]}, ensure_ascii=False))
     return out
 
 
@@ -345,6 +342,43 @@ def mark_done(req):
         return
     done = json.loads(DONE.read_text()) if DONE.exists() else []
     DONE.write_text(json.dumps((done + [req.get("id")])[-50:]))
+    LAST_REQ.unlink(missing_ok=True)
+
+
+LAST_REQ = HOME / "richiesta-addestrata.json"   # richiesta gia' addestrata, il modello aspetta il cavo
+FAIL = HOME / "ultimo-errore.json"
+
+
+def trained_for(req):
+    try:
+        return bool(req) and json.loads(LAST_REQ.read_text()).get("id") == req.get("id")
+    except (OSError, ValueError):
+        return False
+
+
+def data_key(pc):
+    import hashlib
+    return hashlib.sha1("\n".join(sorted(pc.new_lines())).encode()).hexdigest()
+
+
+def failed_recently(pc):
+    """Dopo un errore non si riprova ogni minuto: solo con dati nuovi, una richiesta dall'app o dopo 6 ore."""
+    try:
+        f = json.loads(FAIL.read_text())
+        return f.get("dati") == data_key(pc) and time.time() - f.get("quando", 0) < 6 * 3600
+    except (OSError, ValueError):
+        return False
+
+
+def push_lock():
+    import fcntl
+    fd = os.open(HOME / "invio-iphone.lock", os.O_RDWR | os.O_CREAT, 0o644)
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        return fd
+    except OSError:
+        os.close(fd)
+        return None
 
 
 async def tell(state, p=None):
@@ -365,28 +399,34 @@ async def tell(state, p=None):
                 pass
 
 
-async def train_with_status(a, req, full):
-    """Training LoRA in un thread; ogni minuto l'app riceve passo, loss e tempo che manca."""
+async def mirror(req=None, until_done=True):
+    """Copia nell'app (se il telefono e' collegato) lo stato del training del Mac, ogni 20 s.
+    Funziona chiunque stia addestrando: questo servizio, la finestra CanaliAI PC o il Wi-Fi."""
     import canaliai_pc as pc
-    import re as _re
-    prog = {"fase": "addestro", "dettaglio": "preparo il training…", "progresso": 0.0, "id": (req or {}).get("id")}
+    last = None
+    while True:
+        st = pc.read_status()
+        if st and st != last:
+            await tell(dict({k: v for k, v in st.items() if k != "pid"}, id=(req or {}).get("id")))
+            last = st
+        if not until_done or pc.lock_owner() is None:
+            return st
+        await asyncio.sleep(20)
 
-    def on_line(line):
-        m = _re.search(r"passo (\d+)/(\d+) · loss ([\d.]+) · mancano ~(\d+) min", line)
-        if m:
-            k, n = int(m.group(1)), int(m.group(2))
-            prog.update(progresso=round(k / n, 3), dettaglio=f"passo {k}/{n} · loss {m.group(3)} · mancano ~{m.group(4)} min")
-        elif "loss valid" in line or "esempi:" in line:
-            prog["dettaglio"] = line.split("] ", 1)[-1][:160]
 
-    def on_state(st):
-        if st == "converting":
-            prog.update(fase="converto", dettaglio="preparo il modello per l'iPhone (MLX 4-bit)", progresso=1.0)
-
-    task = asyncio.create_task(asyncio.to_thread(pc.train_once, a.base, a.epochs, full, on_line, on_state))
+async def train_with_status(a, req, full):
+    """Training LoRA in un thread; intanto l'app riceve passo, loss e tempo che manca."""
+    import canaliai_pc as pc
+    if not pc.lock_held():
+        pc.write_status(fase="addestro", dettaglio="avvio il training (carico il modello: qualche minuto)…", progresso=0.0, chi="cavo USB")
+    task = asyncio.create_task(asyncio.to_thread(pc.train_once, a.base, a.epochs, full, None, None, "cavo USB"))
+    last = None
     while not task.done():
-        await tell(prog)
-        await asyncio.wait({task}, timeout=60)
+        st = pc.read_status()
+        if st != last:
+            await tell(dict({k: v for k, v in st.items() if k != "pid"}, id=(req or {}).get("id")))
+            last = st
+        await asyncio.wait({task}, timeout=20)
     return task.result()
 
 
@@ -415,32 +455,59 @@ async def sync_once(a, p, quiet=False):
     except Exception:  # noqa: BLE001
         pass
     req = await read_request(p)   # l'utente ha toccato "Addestra col cavo" nell'app?
-    full = bool(req and req.get("completo"))
+    if req is None and LAST_REQ.exists():  # addestrato col cavo staccato: ora consegno e chiudo quella richiesta
+        try:
+            req = json.loads(LAST_REQ.read_text())
+        except ValueError:
+            req = None
+    full = bool(req and req.get("completo")) and not trained_for(req)
     if req:
         log(f"richiesta dall'app: {req.get('azione', 'addestra')}{' (da zero)' if full else ''}")
-    if req or not quiet:  # in automatico, ogni minuto: non sovrascrivere lo stato finale
-        await tell({"fase": "collegato", "dettaglio": f"dati letti: {len(lines)} esempi dai tuoi video e dalla chat", "id": (req or {}).get("id")}, p)
+    if req and not pc.lock_held():  # stato nuovo per questa richiesta (niente "fatto" rimasto dal giro prima)
+        pc.write_status(fase="collegato", dettaglio=f"dati letti: {len(lines)} esempi dai tuoi video e dalla chat",
+                        progresso=0.0, chi="cavo USB", esame=None)
+    if req:
+        await tell({"fase": "collegato", "dettaglio": f"dati letti: {len(lines)} esempi dai tuoi video e dalla chat", "id": req.get("id")}, p)
     await p.close()  # durante il training il telefono puo' anche essere staccato
 
-    if full or not pc.TRAINED.exists() or pc.new_lines():
+    if pc.lock_owner() is not None:  # sta gia' addestrando la finestra CanaliAI PC: l'app vede quell'avanzamento
+        log("il Mac sta gia' addestrando (finestra CanaliAI PC): mando l'avanzamento all'app")
+        await mirror(req)
+    if not req and not full and failed_recently(pc):
+        if not quiet:
+            log("l'ultimo training con questi dati e' fallito: riprovo con dati nuovi, una richiesta dall'app o tra 6 ore")
+    elif full or not pc.TRAINED.exists() or (pc.new_lines() and not trained_for(req)):
         log("addestro il modello con LoRA (lascia il Mac acceso; il telefono puoi staccarlo e ricollegarlo dopo)…")
-        if pc.bootstrap(a.base):
-            await tell({"fase": "pronto", "dettaglio": "modello di partenza pronto", "id": (req or {}).get("id")})
+        boot = asyncio.create_task(asyncio.to_thread(pc.bootstrap, a.base))
+        while not boot.done():
+            await mirror(req, until_done=False)
+            await asyncio.wait({boot}, timeout=20)
         res = await train_with_status(a, req, full) if (full or not pc.TRAINED.exists() or pc.new_lines()) else "niente"
+        if res == pc.BUSY:  # l'ha preso la finestra un attimo prima: seguo quello, poi al prossimo giro ricontrollo
+            await mirror(req)
+            return False
         if res not in ("nuovo", "niente"):
             log(res)
+            FAIL.write_text(json.dumps({"dati": data_key(pc), "quando": time.time(), "errore": res}))
             subprocess.run([sys.executable, str(pc.HERE / "report.py"), "--errore", res])
             await tell({"fase": "errore", "dettaglio": res, "id": (req or {}).get("id")})
             mark_done(req)
             return False
         if res == "nuovo":
-            await tell({"fase": "esame", "dettaglio": "esame del modello e file risultato", "progresso": 1.0, "id": (req or {}).get("id")})
-            await asyncio.to_thread(pc.after_training)
+            exam = asyncio.create_task(asyncio.to_thread(pc.after_training))
+            while not exam.done():  # anche durante l'esame l'app riceve un aggiornamento ogni 20 s
+                await mirror(req, until_done=False)
+                await asyncio.wait({exam}, timeout=20)
+            if req:  # training fatto: se il cavo manca ora, al prossimo collegamento solo il modello (niente da rifare)
+                LAST_REQ.write_text(json.dumps(dict(req, completo=False)))
     elif not quiet or req:
         log("nessun esempio nuovo: il modello e' gia' aggiornato")
-    if not (pc.PHONE / "config.json").exists() and pc.TRAINED.exists():
-        pc.export_for_phone()
+    if not (pc.PHONE / "config.json").exists() and pc.TRAINED.exists() and not failed_recently(pc):
+        pc.export_locked()
     if not (pc.PHONE / "config.json").exists():
+        if not req and failed_recently(pc):
+            return False
+        FAIL.write_text(json.dumps({"dati": data_key(pc), "quando": time.time(), "errore": "conversione"}))
         if req or pc.TRAINED.exists():
             await tell({"fase": "errore", "dettaglio": "conversione per l'iPhone non riuscita: guarda CanaliAI-risultato.txt", "id": (req or {}).get("id")})
             subprocess.run([sys.executable, str(pc.HERE / "report.py"), "--errore", "conversione per l'iPhone non riuscita"])
@@ -448,25 +515,36 @@ async def sync_once(a, p, quiet=False):
         return False
 
     name = a.nome or phone_name()
-    p = await Phone(quiet=quiet).connect()
-    if await phone_version(p, name) != local_version():
-        await push_model(p, name)
-        # solo il modello (e cio' che hai scelto adesso): le altre impostazioni dell'app restano come le hai lasciate
-        s = {"version": 1, "engine": "mlx", "mlxModel": f"local:{name}"}
-        if a.client_id:
-            s["googleClientId"] = a.client_id
-        if a.continuous:
-            s.update({"continuous": True, "everyHours": a.every_hours})
-        await p.write("canaliai-setup.json", json.dumps(s, indent=2, ensure_ascii=False).encode())
-        log("fatto: chiudi e riapri CanaliAI sull'iPhone, usa il modello nuovo da sola (offline)")
-        await tell(dict(final_state(pc), fase="fatto", dettaglio="modello nuovo nell'iPhone: chiudi e riapri l'app", id=(req or {}).get("id")), p)
-    else:
-        if not quiet:
-            log("sull'iPhone c'e' gia' l'ultimo modello")
-        if req:
-            await tell(dict(final_state(pc), fase="fatto", dettaglio="nessun esempio nuovo: il modello e' gia' l'ultimo", id=req.get("id")), p)
-    mark_done(req)
-    await p.close()
+    try:
+        p = await Phone(quiet=True).connect()
+    except SystemExit:  # telefono staccato durante il training: il modello va nell'iPhone appena lo ricolleghi
+        log("modello pronto: ricollega l'iPhone per riceverlo")
+        return True
+    lk = push_lock()
+    if lk is None:  # un altro processo sta gia' copiando il modello nell'iPhone
+        await p.close()
+        return True
+    try:
+        if await phone_version(p, name) != local_version():
+            await push_model(p, name)
+            # solo il modello (e cio' che hai scelto adesso): le altre impostazioni dell'app restano come le hai lasciate
+            s = {"version": 1, "engine": "mlx", "mlxModel": f"local:{name}"}
+            if a.client_id:
+                s["googleClientId"] = a.client_id
+            if a.continuous:
+                s.update({"continuous": True, "everyHours": a.every_hours})
+            await p.write("canaliai-setup.json", json.dumps(s, indent=2, ensure_ascii=False).encode())
+            log("fatto: chiudi e riapri CanaliAI sull'iPhone, usa il modello nuovo da sola (offline)")
+            await tell(dict(final_state(pc), fase="fatto", dettaglio="modello nuovo nell'iPhone: chiudi e riapri l'app", id=(req or {}).get("id")), p)
+        else:
+            if not quiet:
+                log("sull'iPhone c'e' gia' l'ultimo modello")
+            if req:
+                await tell(dict(final_state(pc), fase="fatto", dettaglio="nessun esempio nuovo: il modello e' gia' l'ultimo", id=req.get("id")), p)
+        mark_done(req)
+        await p.close()
+    finally:
+        os.close(lk)
     return True
 
 
@@ -510,8 +588,12 @@ async def cmd_auto(a):
         if not seen:
             log("iPhone collegato: controllo dati e modello…")
         try:
+            try:
+                (HOME / "iphone.json").write_text(json.dumps({"nome": p.lockdown.display_name or "", "collegato": time.time()}))
+            except Exception:  # noqa: BLE001
+                pass
             await sync_once(a, p, quiet=seen)
-        except Exception as e:  # noqa: BLE001 - cavo staccato a meta' ecc.: si riprova al prossimo giro
+        except (Exception, SystemExit) as e:  # noqa: BLE001 - cavo staccato a meta' ecc.: si riprova al prossimo giro
             log(f"interrotto ({e}): riprovo tra poco")
         seen = True
         await asyncio.sleep(a.ogni)

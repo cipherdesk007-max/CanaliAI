@@ -8,3 +8,4 @@ safetensors==0.8.0
 tokenizers==0.23.3
 zeroconf>=0.131
 pymobiledevice3>=4.0
+pywebview==6.2.1; sys_platform == "darwin"   # la finestra dell'app CanaliAI PC (WebView di macOS, niente Xcode)

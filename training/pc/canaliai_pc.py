@@ -15,6 +15,9 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib import request as urlreq
 
+if __name__ == "__main__":  # un solo modulo anche per gui.py (che fa "import canaliai_pc"): stesso lucchetto, stesso stato
+    sys.modules["canaliai_pc"] = sys.modules[__name__]
+
 VERSION = "1.0"
 HERE = Path(__file__).resolve().parent
 HOME = Path(os.environ.get("CANALIAI_HOME", Path.home() / "CanaliAI-PC"))
@@ -207,34 +210,228 @@ class Trainer:
 LOCK = HOME / "addestramento.lock"
 
 
+_LOCK = {"fd": None, "depth": 0, "thread": None}
+_LOCK_GUARD = threading.Lock()
+BUSY = "un altro addestramento e' gia' in corso su questo Mac"
+
+
 def _lock():
-    """Un solo addestramento alla volta sul Mac (server Wi-Fi e cavo USB usano le stesse cartelle)."""
-    HOME.mkdir(parents=True, exist_ok=True)
-    try:
-        pid = int(LOCK.read_text().strip())
-        os.kill(pid, 0)
-        if pid != os.getpid():
+    """Un solo lavoro pesante alla volta sul Mac (training, conversione, esame), tra processi E tra thread.
+    flock del sistema: atomico, e se il processo muore (anche ucciso) il lucchetto si libera da solo.
+    Rientrante solo nello stesso thread. Mentre e' preso, un battito ogni 20 s tiene fresco lo stato condiviso."""
+    import fcntl
+    me = threading.get_ident()
+    with _LOCK_GUARD:
+        if _LOCK["fd"] is not None:
+            if _LOCK["thread"] != me:
+                return False
+            _LOCK["depth"] += 1
+            return True
+        HOME.mkdir(parents=True, exist_ok=True)
+        fd = os.open(LOCK, os.O_RDWR | os.O_CREAT, 0o644)
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
+            os.close(fd)
             return False
-    except (OSError, ValueError):
-        pass
-    LOCK.write_text(str(os.getpid()))
+        os.ftruncate(fd, 0)
+        os.write(fd, str(os.getpid()).encode())
+        _LOCK.update(fd=fd, depth=1, thread=me)
+    threading.Thread(target=_heartbeat, args=(fd,), daemon=True).start()
     return True
 
 
 def _unlock():
+    import fcntl
+    with _LOCK_GUARD:
+        if _LOCK["fd"] is None or _LOCK["thread"] != threading.get_ident():
+            return
+        _LOCK["depth"] -= 1
+        if _LOCK["depth"] > 0:
+            return
+        fd = _LOCK["fd"]
+        _LOCK.update(fd=None, depth=0, thread=None)
+        try:
+            os.ftruncate(fd, 0)  # niente pid vecchio nel file (lo leggevano le versioni precedenti)
+            fcntl.flock(fd, fcntl.LOCK_UN)
+        finally:
+            os.close(fd)
+
+
+def _heartbeat(fd):
+    while _LOCK["fd"] == fd:
+        time.sleep(20)
+        if _LOCK["fd"] == fd:
+            try:
+                write_status()
+            except OSError:
+                pass
+
+
+def lock_held():
+    """Qualcuno (anche questo processo) sta addestrando adesso."""
+    return _LOCK["fd"] is not None or lock_owner() is not None
+
+
+def lock_owner():
+    """pid di un ALTRO processo che tiene il lucchetto adesso, o None."""
+    import fcntl
+    if _LOCK["fd"] is not None or not LOCK.exists():
+        return None
     try:
-        if LOCK.read_text().strip() == str(os.getpid()):
-            LOCK.unlink()
+        fd = os.open(LOCK, os.O_RDWR)
+    except OSError:
+        return None
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        fcntl.flock(fd, fcntl.LOCK_UN)
+        return None  # libero
+    except OSError:
+        try:
+            return int(os.pread(fd, 32, 0).decode().strip() or -1)
+        except ValueError:
+            return -1
+    finally:
+        os.close(fd)
+
+
+# ---- avanzamento condiviso: chiunque addestri (finestra, servizio USB, Wi-Fi) scrive qui, e tutti lo mostrano
+LIVE = HOME / "risultati" / "training-in-corso.txt"
+STATUS = HOME / "stato-training.json"
+
+
+_STATUS_GUARD = threading.Lock()
+
+
+def write_status(**st):
+    with _STATUS_GUARD:
+        try:
+            _write_status(st)
+        except OSError:
+            pass
+
+
+def _write_status(st):
+    try:
+        old = json.loads(STATUS.read_text()) if STATUS.exists() else {}
+    except ValueError:
+        old = {}
+    if st.get("fase") not in (None, old.get("fase")) or (st.get("dettaglio") and st.get("dettaglio") != old.get("dettaglio")
+                                                      and not str(st.get("dettaglio")).startswith("passo ")):
+        try:  # cambi di fase nel registro dal vivo: chi guarda vede anche download, conversione ed esame
+            with open(LIVE, "a", encoding="utf-8") as fh:
+                fh.write(time.strftime("[%H:%M:%S] ") + "» " + str(st.get("dettaglio") or st.get("fase")) + "\n")
+        except OSError:
+            pass
+    old.update(st, aggiornato=time.strftime("%Y-%m-%dT%H:%M:%S"), pid=os.getpid())
+    tmp = STATUS.with_name(f".stato-{os.getpid()}-{threading.get_ident()}.tmp")
+    tmp.write_text(json.dumps(old, ensure_ascii=False))
+    tmp.replace(STATUS)
+
+
+def read_status():
+    try:
+        return json.loads(STATUS.read_text())
+    except (OSError, ValueError):
+        return {}
+
+
+def follow_other(prefix="   ", on_status=None, poll=2.0):
+    """Mostra dal vivo il training fatto da un altro processo (es. il servizio USB) finche' non finisce."""
+    pos = 0
+    last = None
+    try:
+        pos = LIVE.stat().st_size
+        for line in LIVE.read_text(encoding="utf-8", errors="replace").splitlines()[-15:]:
+            print(prefix + line, flush=True)  # le ultime righe, per capire a che punto e'
     except OSError:
         pass
+    while True:
+        try:
+            with open(LIVE, encoding="utf-8") as fh:
+                fh.seek(pos)
+                for line in fh:
+                    print(prefix + line.rstrip(), flush=True)
+                pos = fh.tell()
+        except OSError:
+            pass
+        st = read_status()
+        if on_status and st != last:
+            on_status(st)
+            last = st
+        if lock_owner() is None:
+            return st
+        time.sleep(poll)
 
 
-def train_once(base, epochs=None, full=False, on_line=None, on_state=None):
+def _progress_line(line, st):
+    import re
+    m = re.search(r"passo (\d+)/(\d+) · loss ([\d.]+) · mancano ~(\d+) min", line)
+    if m:
+        k, n = int(m.group(1)), int(m.group(2))
+        st.update(fase="addestro", progresso=round(k / n, 3), dettaglio=f"passo {k}/{n} · loss {m.group(3)} · mancano ~{m.group(4)} min")
+        return True
+    if "loss valid" in line or "esempi:" in line or "training incrementale" in line or "modello pronto" in line:
+        st["dettaglio"] = line.split("] ", 1)[-1][:160]
+        return True
+    return False
+
+
+def train_once(base, epochs=None, full=False, on_line=None, on_state=None, who="finestra"):
+    """Come _train_once, ma con l'avanzamento scritto per tutti (finestra del Mac, servizio USB, app)."""
+    if not _lock():
+        return BUSY
+    try:
+        return _train_logged(base, epochs, full, on_line, on_state, who)
+    finally:
+        _unlock()
+
+
+def _train_logged(base, epochs, full, on_line, on_state, who):
+    LIVE.parent.mkdir(parents=True, exist_ok=True)
+    LIVE.write_text("")
+    st = {"fase": "addestro", "dettaglio": "preparo il training (carico il modello: qualche minuto)…", "progresso": 0.0, "chi": who}
+    write_status(**st)
+    last = [0.0]
+
+    def line_cb(line):
+        try:
+            with open(LIVE, "a", encoding="utf-8") as fh:
+                fh.write(line + "\n")
+        except OSError:
+            pass
+        if _progress_line(line, st) and time.time() - last[0] > 5:
+            write_status(**st)
+            last[0] = time.time()
+        if on_line:
+            on_line(line)
+
+    def state_cb(state):
+        if state == "converting":
+            st.update(fase="converto", dettaglio="preparo il modello per l'iPhone (MLX 4-bit)", progresso=1.0)
+            write_status(**st)
+        if on_state:
+            on_state(state)
+
+    try:
+        res = _train_once(base, epochs, full, line_cb, state_cb)
+    except Exception as e:  # noqa: BLE001 - lo stato non deve restare "addestro" per sempre
+        res = f"training fallito: {e}"
+    if res == "nuovo":
+        write_status(fase="pronto", dettaglio="modello nuovo pronto: ricollega l'iPhone per riceverlo", progresso=1.0)
+    elif res == "niente":
+        write_status(fase="fatto", dettaglio="niente di nuovo da imparare", progresso=1.0)
+    else:
+        write_status(fase="errore", dettaglio=res)
+    return res
+
+
+def _train_once(base, epochs=None, full=False, on_line=None, on_state=None):
     """Addestra e prepara il modello per l'iPhone. Ritorna "nuovo", "niente" o un messaggio d'errore.
     - nessun modello addestrato (o full): da `base` su tutti gli esempi, 1 passata;
     - altrimenti: dal modello gia' addestrato, SOLO sugli esempi mai visti, 2 passate."""
     if not _lock():
-        return "un altro addestramento e' gia' in corso su questo Mac"
+        return BUSY
     try:
         pending = all_hashes()
         data_dir, start_from, old_base = DATA, base, None
@@ -271,11 +468,18 @@ def train_once(base, epochs=None, full=False, on_line=None, on_state=None):
                "--epochs", str(epochs or (2 if start_from != base else 1))]
         log("training avviato:", " ".join(cmd))
         proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1)
-        for line in proc.stdout:
-            line = line.rstrip()
-            if on_line:
-                on_line(line)
-            print("   train>", line, flush=True)
+        try:
+            for line in proc.stdout:
+                line = line.rstrip()
+                if on_line:
+                    try:
+                        on_line(line)
+                    except Exception:  # noqa: BLE001 - mai fermare il training per un problema di visualizzazione
+                        pass
+                print("   train>", line, flush=True)
+        finally:
+            if proc.poll() is None and sys.exc_info()[0] is not None:
+                proc.kill()
         if proc.wait() != 0 or not (tmp / "merged" / "config.json").exists():
             return "training fallito: guarda il log sopra"
         if old_base:  # incrementale: mantieni il nome del modello base originale
@@ -316,6 +520,9 @@ def bootstrap(base):
     if not _lock():
         return False
     try:
+        LIVE.parent.mkdir(parents=True, exist_ok=True)
+        LIVE.write_text("preparo il modello di partenza (la prima volta scarica ~4.5 GB)…\n")
+        write_status(fase="preparo", dettaglio="preparo il modello di partenza (la prima volta scarica ~4.5 GB)", progresso=0.0)
         log(f"preparo il modello di partenza: {base} + addestramento iniziale (la prima volta scarica ~4.5 GB)…")
         import torch
         from peft import PeftModel
@@ -342,20 +549,49 @@ def bootstrap(base):
         shutil.rmtree(TRAINED.parent, ignore_errors=True)
         tmp.rename(TRAINED.parent)
         log("modello di partenza pronto")
+        write_status(fase="converto", dettaglio="preparo il modello per l'iPhone (MLX 4-bit, qualche minuto)", progresso=1.0)
+        export_for_phone()
+        write_status(fase="pronto", dettaglio="modello di partenza pronto", progresso=1.0)
     except Exception as e:  # noqa: BLE001
         log(f"modello di partenza non riuscito ({e}): si addestra dal modello base")
         return False
     finally:
         _unlock()
-    return export_for_phone() or True
+    return True
 
 
 def after_training(exam=3):
-    """Dopo ogni training: esame del modello (stessi argomenti ogni volta) e file risultato sulla Scrivania."""
-    if exam and TRAINED.exists():
-        log(f"esame del modello ({exam} video, stessi argomenti ogni volta)…")
-        subprocess.run([sys.executable, str(HERE / "palestra.py"), "esame", "-n", str(exam), "--modello", str(TRAINED)])
-    subprocess.run([sys.executable, str(HERE / "report.py")])
+    """Dopo ogni training: esame del modello (stessi argomenti ogni volta) e file risultato sulla Scrivania.
+    Col lucchetto: se un altro processo sta gia' facendo esame o training, non ne parte un secondo."""
+    if not _lock():
+        log("esame gia' in corso da un altro processo: lo salto")
+        return False
+    try:
+        if exam and TRAINED.exists():
+            write_status(fase="esame", dettaglio=f"esame del modello: {exam} video di prova (qualche minuto)", progresso=1.0)
+            log(f"esame del modello ({exam} video, stessi argomenti ogni volta)…")
+            p = subprocess.Popen([sys.executable, "-u", str(HERE / "palestra.py"), "esame", "-n", str(exam), "--modello", str(TRAINED)],
+                                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1,
+                                 env=dict(os.environ, CANALIAI_LUCCHETTO_MIO="1"))
+            for line in p.stdout:
+                print(line, end="", flush=True)
+                try:
+                    with open(LIVE, "a", encoding="utf-8") as fh:
+                        fh.write(line)
+                except OSError:
+                    pass
+            p.wait()
+        subprocess.run([sys.executable, str(HERE / "report.py")])
+        score = ""
+        try:
+            score = json.loads((HOME / "risultati" / "esame.json").read_text()).get("score", "")
+        except (OSError, ValueError):
+            pass
+        write_status(fase="fatto", dettaglio=f"finito: esame {score} video perfetti, risultato scritto" if score else "finito: risultato scritto",
+                     progresso=1.0, esame=score or None)
+        return True
+    finally:
+        _unlock()
 
 
 def _lines():
@@ -431,6 +667,9 @@ def make_handler(app):
 
         def do_GET(self):
             path = self.path.split("?")[0].rstrip("/")
+            if path.startswith("/gui"):
+                import gui
+                return gui.handle(self, app, "GET", path)
             if path in ("", "/info"):
                 return self.send_json(200, {"app": "canaliai-pc", "version": VERSION, "name": socket.gethostname(),
                                             "model": app.model_name(), "training": app.trainer.state})
@@ -461,6 +700,9 @@ def make_handler(app):
 
         def do_POST(self):
             path = self.path.split("?")[0].rstrip("/")
+            if path.startswith("/gui"):
+                import gui
+                return gui.handle(self, app, "POST", path)
             if not self.authorized():
                 return
             try:
@@ -471,7 +713,7 @@ def make_handler(app):
                     return self.receive_data(raw)
                 if path == "/train/start":
                     opts = json.loads(raw or b"{}")
-                    if app.trainer.state == "running":
+                    if app.trainer.state == "running" or lock_held():
                         return self.send_json(409, {"error": {"message": "training gia' in corso"}})
                     if count_examples() == 0:
                         return self.send_json(400, {"error": {"message": "nessun dato: invia prima i dati dall'app"}})
@@ -562,27 +804,21 @@ def advertise(port, ip):
     return zc, info
 
 
-def main():
-    ap = argparse.ArgumentParser(description="CanaliAI PC")
-    ap.add_argument("--port", type=int, default=8765)
-    ap.add_argument("--base", default=os.environ.get("BASE", "Qwen/Qwen3.5-2B"),
-                    help="modello base Hugging Face (uno solo: Qwen/Qwen3.5-2B, lo stesso che gira sull iPhone)")
-    ap.add_argument("--base-only", action="store_true", help="ignora il modello addestrato")
-    ap.add_argument("--backend", default="", help="inoltra le risposte a un altro server, es. http://localhost:8080/v1 (llama.cpp)")
-    ap.add_argument("--backend-model", default="")
-    ap.add_argument("--preload", action="store_true", help="carica subito il modello invece che alla prima richiesta")
-    ap.add_argument("--auto", action="store_true",
-                    help="all'avvio: modello di partenza, training se ci sono esempi nuovi, esame e file risultato")
-    ap.add_argument("--esame", type=int, default=int(os.environ.get("CANALIAI_ESAME", "3")), help="video d'esame dopo il training (0 = niente)")
-    a = ap.parse_args()
-
-    seed_data()
-    if a.auto and not a.backend:
+def auto_train(a):
+    """--auto: modello di partenza, training degli esempi nuovi, esame e risultato (o segue il servizio USB)."""
+    for _ in range(3):
+        if lock_owner() is not None:
+            log("il servizio del cavo USB sta gia' lavorando: ti mostro qui l'avanzamento dal vivo")
+            follow_other()
+            log("il servizio USB ha finito")
         made = bootstrap(a.base)
+        res = None
         if not TRAINED.exists() or new_lines():
             n = len(new_lines()) if TRAINED.exists() else count_examples()
             log(f"{n} esempi da imparare: addestro adesso (puoi lasciare il Mac da solo; finito, scrivo il risultato)")
             res = train_once(a.base)
+            if res == BUSY:
+                continue  # l'ha preso il servizio USB un attimo prima: lo seguo e ricontrollo
             if res not in ("nuovo", "niente"):
                 log(res)
                 subprocess.run([sys.executable, str(HERE / "report.py"), "--errore", res])
@@ -593,9 +829,57 @@ def main():
         else:
             log("modello gia' aggiornato: niente da addestrare")
             subprocess.run([sys.executable, str(HERE / "report.py")])
+        break
+
+
+def export_locked():
+    """Conversione per l'iPhone col lucchetto (mai due insieme, mai mentre si addestra)."""
+    if not _lock():
+        return False
+    try:
+        write_status(fase="converto", dettaglio="preparo il modello per l'iPhone (MLX 4-bit, qualche minuto)", progresso=1.0)
+        ok = export_for_phone()
+        write_status(fase="pronto" if ok else "errore",
+                     dettaglio="modello per l'iPhone pronto" if ok else "conversione per l'iPhone non riuscita")
+        return ok
+    finally:
+        _unlock()
+
+
+def _already_running(port):
+    try:
+        with urlreq.urlopen(f"http://127.0.0.1:{port}/info", timeout=2) as r:
+            return json.loads(r.read()).get("app") == "canaliai-pc"
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def main():
+    ap = argparse.ArgumentParser(description="CanaliAI PC")
+    ap.add_argument("--port", type=int, default=8765)
+    ap.add_argument("--base", default=os.environ.get("BASE", "Qwen/Qwen3.5-2B"),
+                    help="modello base Hugging Face (uno solo: Qwen/Qwen3.5-2B, lo stesso che gira sull iPhone)")
+    ap.add_argument("--base-only", action="store_true", help="ignora il modello addestrato")
+    ap.add_argument("--backend", default="", help="inoltra le risposte a un altro server, es. http://localhost:8080/v1 (llama.cpp)")
+    ap.add_argument("--backend-model", default="")
+    ap.add_argument("--preload", action="store_true", help="carica subito il modello invece che alla prima richiesta")
+    ap.add_argument("--gui", action="store_true", help="apre la finestra dell'app CanaliAI PC (al posto del Terminale)")
+    ap.add_argument("--auto", action="store_true",
+                    help="all'avvio: modello di partenza, training se ci sono esempi nuovi, esame e file risultato")
+    ap.add_argument("--esame", type=int, default=int(os.environ.get("CANALIAI_ESAME", "3")), help="video d'esame dopo il training (0 = niente)")
+    a = ap.parse_args()
+
+    seed_data()
+    if a.gui and _already_running(a.port):  # e' gia' acceso: apro solo la finestra
+        import gui
+        gui.open_window(f"http://127.0.0.1:{a.port}/gui", keep_alive=False)
+        return
+    if a.auto and not a.backend and not a.gui:
+        auto_train(a)
     app = App(a)
+    app.port = a.port
     if TRAINED.exists() and not phone_files():  # training finito con la versione precedente
-        threading.Thread(target=export_for_phone, daemon=True).start()
+        threading.Thread(target=export_locked, daemon=True).start()
     ip = lan_ip()
     srv = Server(("0.0.0.0", a.port), make_handler(app))
     zc = advertise(a.port, ip)
@@ -611,6 +895,29 @@ def main():
     print("=" * 56 + "\n", flush=True)
     if a.preload and not a.backend:
         threading.Thread(target=app.model.load, daemon=True).start()
+    if not a.backend:  # se intanto addestra il servizio USB (iPhone collegato col cavo), lo vedi in questa finestra
+        def watch():
+            while True:
+                if lock_owner() is not None:
+                    log("iPhone col cavo: il servizio USB ha iniziato ad addestrare. Avanzamento:")
+                    st = follow_other(prefix="   [cavo] ")
+                    log(f"training col cavo finito: {st.get('dettaglio', '')}")
+                time.sleep(5)
+        threading.Thread(target=watch, daemon=True).start()
+    if a.gui:  # finestra nel thread principale (lo vuole macOS); server e training dietro
+        import gui
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        if a.auto and not a.backend:
+            def bg():
+                auto_train(a)
+                if TRAINED.exists():
+                    app.model = LocalModel(TRAINED)
+            threading.Thread(target=bg, daemon=True).start()
+        gui.start_phone_watch()
+        gui.open_window(f"http://127.0.0.1:{a.port}/gui")
+        if zc:
+            zc[0].unregister_service(zc[1])
+        return
     try:
         srv.serve_forever()
     except KeyboardInterrupt:

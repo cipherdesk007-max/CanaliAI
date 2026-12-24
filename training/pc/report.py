@@ -202,6 +202,7 @@ def main():
         target = HOME
         (target / "CanaliAI-risultato.txt").write_text(text, encoding="utf-8")
     (RES / time.strftime("risultato-%Y%m%d-%H%M.txt")).write_text(text, encoding="utf-8")
+    (RES / "ultimo-risultato.txt").write_text(text, encoding="utf-8")  # sempre qui: lo mostra l'app CanaliAI PC
     print(f"Risultato scritto in {target / 'CanaliAI-risultato.txt'} — mandalo a Claude.")
 
 
