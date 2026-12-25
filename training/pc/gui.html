@@ -5,219 +5,280 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CanaliAI PC</title>
 <style>
-  :root { --bg:#0b0f17; --card:#131a26; --line:#212b3b; --text:#e8edf5; --dim:#8b97ab; --accent:#2de2ff; --pink:#ff4fa3;
-          --ok:#38d39f; --warn:#ffb547; --err:#ff5d6c; }
-  * { box-sizing: border-box; }
-  body { margin:0; background:var(--bg); color:var(--text); font:14px/1.45 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
-         -webkit-font-smoothing:antialiased; }
-  header { display:flex; align-items:center; gap:14px; padding:18px 24px 10px; }
-  .logo { width:38px; height:38px; border-radius:10px; background:linear-gradient(135deg,var(--accent),var(--pink)); display:grid; place-items:center;
-          font-weight:800; color:#06121a; font-size:17px; box-shadow:0 0 22px rgba(45,226,255,.25); }
-  h1 { font-size:19px; margin:0; letter-spacing:.2px; }
-  header .sub { color:var(--dim); font-size:12.5px; }
-  header .right { margin-left:auto; text-align:right; }
-  .code { font:600 22px/1 "SF Mono", Menlo, monospace; letter-spacing:4px; color:var(--accent); }
-  main { display:grid; grid-template-columns: 1.25fr 1fr; gap:16px; padding:8px 24px 24px; }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px 18px; }
-  .card h2 { margin:0 0 10px; font-size:12px; font-weight:700; color:var(--dim); text-transform:uppercase; letter-spacing:.12em; }
-  .span2 { grid-column: 1 / -1; }
-  .row { display:flex; align-items:center; gap:10px; margin:6px 0; }
-  .dot { width:10px; height:10px; border-radius:50%; background:var(--dim); flex:none; }
-  .dot.ok { background:var(--ok); box-shadow:0 0 10px var(--ok); } .dot.warn { background:var(--warn); } .dot.err { background:var(--err); }
-  .dot.live { background:var(--accent); animation:pulse 1.2s infinite; }
-  @keyframes pulse { 50% { box-shadow:0 0 0 6px rgba(45,226,255,.15); } }
-  .big { font-size:17px; font-weight:650; }
-  .dim { color:var(--dim); }
-  .kv { display:grid; grid-template-columns:auto 1fr; gap:4px 14px; font-size:13px; }
-  .kv b { font-weight:600; }
-  button { font:inherit; font-weight:600; color:var(--text); background:#1c2535; border:1px solid #2a3548; border-radius:9px; padding:9px 14px; cursor:pointer; }
-  button:hover { border-color:var(--accent); }
-  button.primary { background:linear-gradient(135deg,#1fb8d4,#2de2ff); color:#04121a; border:none; }
-  button:disabled { opacity:.45; cursor:default; }
-  .buttons { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
-  .bar { height:10px; border-radius:6px; background:#0c121c; border:1px solid var(--line); overflow:hidden; margin:10px 0 6px; }
-  .bar > div { height:100%; width:0; background:linear-gradient(90deg,var(--accent),var(--pink)); transition:width .6s ease; }
-  .phase { font-size:20px; font-weight:700; }
-  pre { margin:0; background:#090d14; border:1px solid var(--line); border-radius:10px; padding:10px 12px; height:230px; overflow:auto;
-        font:11.5px/1.5 "SF Mono", Menlo, monospace; color:#b9c4d6; white-space:pre-wrap; }
-  pre.res { height:260px; }
-  .msg { min-height:20px; margin-top:8px; font-size:13px; }
-  .msg.ok { color:var(--ok); } .msg.err { color:var(--err); }
-  .exam { display:flex; flex-direction:column; gap:6px; }
-  .exam div { display:flex; gap:8px; align-items:baseline; font-size:13px; }
-  .tag { font-size:11px; font-weight:700; padding:2px 7px; border-radius:6px; }
-  .tag.ok { background:rgba(56,211,159,.15); color:var(--ok); } .tag.no { background:rgba(255,93,108,.15); color:var(--err); }
-  .hist { display:flex; gap:6px; align-items:flex-end; height:46px; margin-top:8px; }
-  .hist span { flex:1; background:linear-gradient(180deg,var(--accent),#1f6f86); border-radius:4px 4px 0 0; min-height:3px; position:relative; }
-  .steps { margin:4px 0 0; padding-left:18px; color:var(--dim); font-size:13px; }
-  .steps li { margin:3px 0; }
-  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+  :root { color-scheme: light dark; --bg:#f4f3ef; --card:#ffffff; --line:#dfdcd4; --text:#23221f; --dim:#6b675f; --accent:#1f5f4e;
+          --su:#ffffff; --soft:#eceae3; --ok:#2c7a4b; --warn:#94600a; --err:#b3372f; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#1b1b1a; --card:#262624; --line:#3a3936; --text:#ecebe6; --dim:#a5a199; --accent:#86c5ae;
+          --su:#12241e; --soft:#31302d; --ok:#7fc79a; --warn:#e0b060; --err:#ee8b82; } }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:15px/1.5 -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif; }
+  .pagina { max-width:960px; margin:0 auto; padding:22px 24px 48px; }
+  header { display:flex; align-items:center; gap:16px; flex-wrap:wrap; margin-bottom:20px; }
+  h1 { font-size:20px; margin:0; font-weight:650; }
+  .cavo { display:flex; align-items:center; gap:8px; color:var(--dim); font-size:14px; margin-left:auto; }
+  .punto { width:9px; height:9px; border-radius:50%; background:var(--dim); flex:none; }
+  .punto.ok { background:var(--ok); } .punto.warn { background:var(--warn); }
+  nav { display:flex; gap:4px; background:var(--soft); padding:4px; border-radius:10px; width:fit-content; max-width:100%; margin-bottom:18px; flex-wrap:wrap; }
+  nav button { border:0; background:none; padding:7px 16px; border-radius:7px; color:var(--dim); }
+  nav button[aria-selected=true] { background:var(--card); color:var(--text); box-shadow:0 1px 2px rgba(0,0,0,.12); }
+  section { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:20px 22px; margin-bottom:16px; }
+  h2 { font-size:16px; margin:0 0 4px; font-weight:650; }
+  p { margin:0 0 12px; max-width:68ch; } .dim { color:var(--dim); } .err { color:var(--err); }
+  button { font:inherit; font-size:14px; font-weight:550; color:var(--text); background:var(--soft); border:1px solid var(--line); border-radius:8px; padding:8px 14px; cursor:pointer; }
+  button:hover:not(:disabled) { border-color:var(--dim); } button:disabled { opacity:.45; cursor:default; }
+  button.pri { background:var(--accent); color:var(--su); border-color:var(--accent); }
+  button.link { background:none; border:0; padding:4px 0; color:var(--accent); text-align:left; }
+  :focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  .bottoni { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
+  .fase { font-size:24px; line-height:1.25; font-weight:650; margin:0 0 6px; }
+  progress { width:100%; height:8px; margin:12px 0 2px; accent-color:var(--accent); }
+  .numeri { display:flex; flex-wrap:wrap; gap:6px 28px; font-size:14px; color:var(--dim); font-variant-numeric:tabular-nums; } .numeri b { color:var(--text); font-weight:600; }
+  pre { margin:10px 0 0; max-height:280px; overflow:auto; font:12px/1.55 ui-monospace, Menlo, monospace; white-space:pre-wrap; overflow-wrap:anywhere; background:var(--bg); border-radius:8px; padding:12px; }
+  details > summary { cursor:pointer; font-weight:550; }
+  .riga { display:flex; gap:12px; align-items:flex-start; padding:13px 0; border-top:1px solid var(--line); }
+  .riga > input[type=checkbox] { margin-top:4px; width:16px; height:16px; accent-color:var(--accent); flex:none; }
+  .riga .testo { flex:1; min-width:0; } .riga .testo > div { overflow-wrap:anywhere; } .riga .nome { font-weight:600; } .piccolo { font-size:13px; }
+  .regola input[type=text] { flex:1; min-width:0; font:inherit; color:var(--text); background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:7px 10px; }
+  .regola { align-items:center; padding:8px 0; border:0; } .regola > input[type=checkbox] { margin-top:0; }
+  .idee { display:flex; flex-wrap:wrap; gap:6px; margin:8px 0 4px; } .idee button { font-size:13px; padding:5px 10px; font-weight:450; text-align:left; }
+  .esempio { border-top:1px solid var(--line); padding:12px 0; }
+  .ruolo { font-size:12px; font-weight:650; color:var(--dim); margin-top:10px; }
+  .esempio pre { margin-top:4px; }
+  #avviso { position:fixed; left:50%; bottom:22px; transform:translateX(-50%); background:var(--text); color:var(--bg); padding:10px 18px; border-radius:10px; font-size:14px; max-width:min(90vw,620px); }
+  #avviso.err { background:var(--err); color:var(--card); } [hidden] { display:none !important; }
 </style>
 </head>
 <body>
-<header>
-  <div class="logo">C</div>
-  <div>
+<div class="pagina">
+  <header>
     <h1>CanaliAI PC</h1>
-    <div class="sub" id="mac">—</div>
+    <div class="cavo"><span class="punto" id="cPunto"></span><span id="cTesto">Collegamento…</span></div>
+  </header>
+  <nav role="tablist">
+    <button role="tab" data-t="oggi" aria-selected="true">Addestramento</button>
+    <button role="tab" data-t="regole" aria-selected="false">Regole ed esempi</button>
+    <button role="tab" data-t="esame" aria-selected="false">Esame e risultati</button>
+  </nav>
+
+  <div id="t-oggi">
+    <section>
+      <p class="fase" id="fase">…</p>
+      <p id="dettaglio" class="dim"></p>
+      <progress id="barra" max="1" hidden></progress>
+      <div class="numeri" id="numeri"></div>
+      <div class="bottoni">
+        <button class="pri" id="bAddestra" data-a="addestra">Addestra adesso</button>
+        <button class="pri" id="bRiprendi" data-a="riprendi" hidden>Riprendi</button>
+        <button id="bFerma" data-a="ferma" hidden>Metti in pausa</button>
+      </div>
+    </section>
+    <section>
+      <h2>Modello in uso</h2>
+      <p id="modello" class="dim"></p>
+      <div class="numeri" id="mNumeri"></div>
+      <div class="bottoni">
+        <button id="bIndietro" data-a="indietro" data-c="Rimettere il modello di prima? Quello di adesso resta come precedente.">Torna al modello di prima</button>
+        <button id="bZero" data-a="da_zero" data-c="Ripartire dal modello iniziale e imparare di nuovo tutti i tuoi esempi? Puo' durare ore.">Riaddestra da zero</button>
+      </div>
+    </section>
+    <section>
+      <details><summary>Registro</summary><pre id="registro"></pre></details>
+    </section>
   </div>
-  <div class="right">
-    <div class="sub">Codice per l'iPhone (Wi-Fi)</div>
-    <div class="code" id="code">······</div>
+
+  <div id="t-regole" hidden>
+    <section>
+      <h2>Le tue regole</h2>
+      <p class="dim">Scrivi come vuoi i video, una regola per riga. Valgono sull'iPhone appena lo colleghi, e il modello le impara con gli esempi nuovi. Restano anche quando aggiorni il programma.</p>
+      <div id="regole"></div>
+      <button class="link" id="bAggiungi">+ Aggiungi una regola</button>
+      <div class="dim piccolo" id="ideeTitolo" style="margin-top:12px">Idee pronte da aggiungere:</div>
+      <div class="idee" id="idee"></div>
+      <div class="bottoni">
+        <button class="pri" id="bSalva" disabled>Salva le regole</button>
+        <button id="bAnnulla" disabled>Annulla modifiche</button>
+        <button id="bDefault">Togli tutte</button>
+      </div>
+      <details style="margin-top:14px" id="blocco"><summary class="piccolo">Cosa legge il modello</summary><pre id="testoRegole"></pre></details>
+    </section>
+    <section>
+      <h2>Da cosa impara</h2>
+      <p class="dim">Togli la spunta a un file per non usarlo. Quello che il modello ha gia' imparato non si cancella: per quello c'e' «Riaddestra da zero».</p>
+      <div id="file"></div>
+      <div class="bottoni"><button data-a="apri_dati">Apri la cartella degli esempi</button></div>
+    </section>
+    <section id="lettore" hidden>
+      <h2 id="lTitolo"></h2>
+      <p class="dim" id="lSotto"></p>
+      <div id="lEsempi"></div>
+      <div class="bottoni"><button id="lPrima">Precedenti</button><button id="lDopo">Successivi</button><button id="lChiudi">Chiudi</button></div>
+    </section>
   </div>
-</header>
 
-<main>
-  <section class="card span2" id="trainCard">
-    <h2>Addestramento</h2>
-    <div class="row"><span class="dot" id="tDot"></span><span class="phase" id="tPhase">—</span>
-      <span class="dim" id="tWho" style="margin-left:auto"></span></div>
-    <div class="bar"><div id="tBar"></div></div>
-    <div class="row"><span id="tDetail" class="dim">—</span><span id="tAge" class="dim" style="margin-left:auto"></span></div>
-    <div class="buttons">
-      <button class="primary" id="bTrain" onclick="act('addestra')">Addestra ora (LoRA, esempi nuovi)</button>
-      <button id="bFull" onclick="act('da_zero')">Riaddestra da zero</button>
-      <button id="bPhone" onclick="act('iphone')">Aggiorna l'iPhone col cavo</button>
-      <button id="bExam" onclick="act('esame')">Fai l'esame</button>
-    </div>
-    <div class="msg" id="msg"></div>
-  </section>
-
-  <section class="card">
-    <h2>iPhone</h2>
-    <div class="row"><span class="dot" id="pDot"></span><span class="big" id="pText">—</span></div>
-    <div class="row"><span class="dot" id="sDot"></span><span id="sText">—</span>
-      <button style="margin-left:auto" id="bSvc" onclick="toggleSvc()">—</button></div>
-    <ol class="steps" id="howto">
-      <li>Nell'app: <b>Agenti › Col cavo USB › Addestra col cavo</b></li>
-      <li>Collega l'iPhone col cavo e sbloccalo (la prima volta tocca <b>Autorizza</b>)</li>
-      <li>L'avanzamento compare qui sopra e nell'app; a fine training il modello va nell'iPhone da solo</li>
-    </ol>
-  </section>
-
-  <section class="card">
-    <h2>Modello</h2>
-    <div class="kv" id="model"></div>
-    <div class="hist" id="hist" title="voti degli esami, dal piu' vecchio"></div>
-  </section>
-
-  <section class="card">
-    <h2>Registro dal vivo</h2>
-    <pre id="log">—</pre>
-  </section>
-
-  <section class="card">
-    <h2>Esame del modello</h2>
-    <div class="row"><span class="big" id="eScore">—</span><span class="dim" id="eDate" style="margin-left:auto"></span></div>
-    <div class="exam" id="exam"></div>
-  </section>
-
-  <section class="card span2">
-    <h2>Risultato da mandare a Claude <span id="resWhen" style="text-transform:none;letter-spacing:0;font-weight:500"></span></h2>
-    <pre class="res" id="res">Ancora nessun risultato: arriva da solo dopo ogni addestramento, o tocca "Scrivi risultato".</pre>
-    <div class="buttons">
-      <button class="primary" onclick="act('pacchetto')">Prepara il modello per Claude (zip)</button>
-      <button onclick="act('copia')">Copia il risultato</button>
-      <button onclick="act('risultato')">Scrivi risultato adesso</button>
-      <button onclick="act('apri_risultato')">Mostra il file nel Finder</button>
-      <button onclick="act('apri_cartella')">Apri la cartella CanaliAI-PC</button>
-    </div>
-  </section>
-</main>
+  <div id="t-esame" hidden>
+    <section>
+      <h2>Esame</h2>
+      <p class="dim">Dopo ogni addestramento il modello scrive 3 video di prova, sempre sugli stessi argomenti, e il Mac controlla le regole dell'app.</p>
+      <p class="fase" id="voto"></p>
+      <div id="prove"></div>
+      <div class="numeri" id="storico" style="margin-top:10px"></div>
+      <div class="bottoni"><button id="bEsame" data-a="esame">Fai l'esame adesso</button></div>
+    </section>
+    <section>
+      <h2>Risultato per Claude</h2>
+      <p class="dim">Contiene versioni, tempi, esame ed errori: serve a migliorare il programma. Facoltativo.</p>
+      <div class="bottoni">
+        <button data-a="copia">Copia il risultato</button>
+        <button data-a="pacchetto">Crea lo zip per Claude</button>
+        <button data-a="apri_cartella">Apri la cartella CanaliAI-PC</button>
+      </div>
+    </section>
+  </div>
+</div>
+<div id="avviso" role="status" hidden></div>
 
 <script>
 const $ = (id) => document.getElementById(id);
-const PH = { preparo: "Preparo il modello di partenza", addestro: "Addestro con LoRA", converto: "Preparo il modello per l'iPhone",
-  esame: "Esame del modello", pronto: "Modello pronto", fatto: "Fatto", errore: "Errore", collegato: "iPhone collegato" };
-let last = null, svcOn = null;
+const FASI = { attesa: "Pronto", preparo: "Mi preparo", addestro: "Sto imparando", converto: "Preparo il modello per l'iPhone", invio: "Copio il modello nell'iPhone",
+  pronto: "Modello nuovo pronto", esame: "Provo il modello nuovo", fatto: "Tutto a posto", niente: "Niente di nuovo da imparare", errore: "C'e' un problema", pausa: "In pausa" };
+let S = null, mie = null, letto = null, chiudi = 0;
 
-function esc(s) { return String(s ?? "").replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c])); }
+function el(tag, props = {}, ...figli) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) k in e ? (e[k] = v) : e.setAttribute(k, v);
+  e.append(...figli.filter((x) => x != null));
+  return e;
+}
+const numero = (n, t) => el("span", {}, el("b", { textContent: n }), " " + t);
+const cifre = (x) => Number(x).toLocaleString("it-IT", { maximumFractionDigits: 2 });
+function durata(m) { return m < 1.5 ? "un minuto" : m < 90 ? `${Math.round(m)} minuti` : `${Math.floor(m / 60)} ore e ${Math.round(m % 60)} minuti`; }
 
-function ago(iso) {
-  if (!iso) return "";
-  const s = (Date.now() - new Date(iso).getTime()) / 1000;
-  return s < 60 ? "aggiornato ora" : `aggiornato ${Math.round(s / 60)} min fa`;
+function avvisa(testo, ok) {
+  $("avviso").textContent = testo; $("avviso").className = ok ? "" : "err"; $("avviso").hidden = false;
+  clearTimeout(chiudi); chiudi = setTimeout(() => ($("avviso").hidden = true), 6000);
+}
+async function comando(nome, dati = {}) {
+  try {
+    const r = await fetch("/gui/azione/" + nome, { method: "POST", body: JSON.stringify(dati), headers: { "X-CanaliAI-GUI": "1", "Content-Type": "application/json" } });
+    const j = await r.json();
+    avvisa(j.messaggio || j.errore, j.ok); aggiorna(); return j.ok;
+  } catch (e) { avvisa("Il programma non risponde: aspetta qualche secondo e riprova.", false); return false; }
 }
 
-function render(d) {
-  $("mac").textContent = `${d.mac} · ${d.indirizzo}`;
-  $("code").textContent = d.codice;
-  const t = d.training || {};
-  const busy = !!t.attivo;
-  $("tDot").className = "dot " + (busy ? "live" : t.fase === "errore" ? "err" : t.fase ? "ok" : "");
-  const working = ["preparo", "addestro", "converto", "esame", "collegato"].includes(t.fase);
-  $("tPhase").textContent = busy ? (PH[t.fase] || "In corso") + "…"
-    : !t.fase ? "Fermo: niente in corso"
-    : working ? "Fermo (l'ultimo lavoro si e' interrotto: tocca Addestra per riprendere)" : (PH[t.fase] || t.fase);
-  if (!busy && working) $("tDot").className = "dot warn";
-  $("tWho").textContent = busy && t.chi ? `avviato da: ${t.chi}` : "";
-  $("tBar").style.width = `${Math.round(100 * (t.progresso || 0))}%`;
-  $("tDetail").textContent = t.dettaglio || (d.dati.nuovi ? `${d.dati.nuovi} esempi nuovi da imparare` : "nessun esempio nuovo");
-  $("tAge").textContent = busy ? ago(t.aggiornato) : "";
-  ["bTrain", "bFull", "bPhone", "bExam"].forEach((b) => ($(b).disabled = busy));
+function disegna(d) {
+  const t = d.iphone, l = d.lavoro, m = d.modello;
+  $("cPunto").className = "punto " + (t.collegato ? "ok" : t.codice === "assente" ? "" : "warn");
+  $("cTesto").textContent = t.collegato ? `${t.nome} collegato col cavo` : t.messaggio;
+  $("fase").textContent = FASI[l.fase] || l.fase;
+  $("dettaglio").textContent = l.fase === "addestro" && l.passi ? "Puoi usare il Mac normalmente. Lascialo acceso e attaccato alla corrente." : l.dettaglio[0].toUpperCase() + l.dettaglio.slice(1);
+  $("dettaglio").className = l.fase === "errore" ? "err" : "dim";
+  $("barra").hidden = l.progresso == null || !l.attivo; $("barra").value = l.progresso || 0;
+  const n = [];
+  if (l.attivo && l.passi) {
+    n.push(numero(`${l.passo} di ${l.passi}`, "esempi"));
+    if (l.mancano_min != null) n.push(numero(durata(l.mancano_min), "alla fine, circa"));
+    if (l.loss != null) n.push(numero(cifre(l.loss), "errore (piu' basso e' meglio)"));
+  }
+  if (!l.attivo) n.push(numero(d.nuovi, d.nuovi === 1 ? "esempio nuovo da imparare" : "esempi nuovi da imparare"));
+  $("numeri").replaceChildren(...n);
+  $("bAddestra").hidden = l.attivo || l.pausa || l.in_coda.length > 0; $("bAddestra").disabled = !d.nuovi;
+  $("bRiprendi").hidden = !l.pausa && l.fase !== "pausa"; $("bFerma").hidden = !l.si_ferma || l.pausa;
+  for (const b of ["bIndietro", "bZero", "bEsame"]) $(b).disabled = l.attivo;
+  if (!m.precedente) $("bIndietro").disabled = true;
+  $("modello").textContent = m.iniziale ? "Quello iniziale, gia' dentro l'app. Migliora con i tuoi video e con i 👍 nella chat."
+    : (m.ripristino ? "Hai rimesso il modello di prima. " : "") + (m.sul_telefono ? "E' gia' nell'iPhone." : "Aspetta il cavo per andare nell'iPhone.");
+  $("mNumeri").replaceChildren(numero(m.esempi ?? "?", "esempi imparati"), ...(m.valid_loss != null ? [numero(cifre(m.valid_loss), "errore di verifica")] : []),
+    ...(m.data ? [el("span", { textContent: `del ${m.data}` })] : []));
+  if (d.app && d.app.adattatore_errore) $("modello").textContent += ` L'app dice: ${d.app.adattatore_errore}`;
+  const r = $("registro"), giu = r.scrollTop + r.clientHeight >= r.scrollHeight - 30, testo = d.registro.join("\n");
+  if (r.textContent !== testo) { r.textContent = testo; if (giu) r.scrollTop = r.scrollHeight; }
 
-  const ph = d.iphone || {};
-  $("pDot").className = "dot " + (ph.collegato ? "ok" : ph.collegato === null ? "warn" : "");
-  $("pText").textContent = ph.collegato ? `iPhone collegato col cavo${ph.nome ? " · " + ph.nome : ""}`
-    : ph.collegato === null ? "Non riesco a controllare il cavo (pymobiledevice3)" : "iPhone non collegato";
-  svcOn = d.servizio_usb;
-  $("sDot").className = "dot " + (svcOn ? "ok" : svcOn === false ? "warn" : "");
-  $("sText").textContent = svcOn ? "Servizio cavo USB acceso: parte da solo quando colleghi l'iPhone"
-    : svcOn === false ? "Servizio cavo USB spento" : "Servizio cavo USB: solo su Mac";
-  $("bSvc").textContent = svcOn ? "Spegni" : "Accendi";
-  $("bSvc").disabled = svcOn === null || busy;
+  if (!mie) disegnaRegole(d.regole.regole);
+  $("testoRegole").textContent = d.regole.testo; $("blocco").hidden = !d.regole.testo;
+  const f = JSON.stringify(d.file);
+  if ($("file").dataset.v !== f) { $("file").dataset.v = f; $("file").replaceChildren(...d.file.map(rigaFile)); }
 
-  const m = d.modello || {};
-  $("model").innerHTML = [
-    ["Stato", m.pronto ? "addestrato ✓" : "non ancora addestrato"],
-    ["Per l'iPhone", m.iphone_pronto ? "pronto (MLX 4-bit) ✓" : "da preparare"],
-    ["Base", m.base], ["Esempi imparati", m.esempi ?? "—"], ["Loss valid", m.loss != null ? Number(m.loss).toFixed(3) : "—"],
-    ["Ultimo training", m.data || "—"], ["Esempi sul Mac", `${d.dati.esempi} (${d.dati.nuovi} nuovi)`],
-  ].map(([k, v]) => `<span class="dim">${k}</span><b>${esc(v)}</b>`).join("");
-  const hs = (d.storico || []).map((h) => { const [a, b] = String(h.score || "0/1").split("/").map(Number); return b ? a / b : 0; });
-  $("hist").innerHTML = hs.map((v, i) => `<span style="height:${Math.max(6, v * 100)}%" title="${esc(d.storico[i].date)}: ${esc(d.storico[i].score)}"></span>`).join("");
-
-  const lines = (d.registro || []).concat(...Object.entries(d.azioni || {}).map(([k, v]) => [`— ${k}: ${v.stato}`, ...v.righe]));
-  const logEl = $("log"), stick = logEl.scrollTop + logEl.clientHeight >= logEl.scrollHeight - 30;
-  const text = lines.length ? lines.join("\n") : "Niente in corso. Quando addestra, qui vedi ogni passo.";
-  if (logEl.textContent !== text) { logEl.textContent = text; if (stick) logEl.scrollTop = logEl.scrollHeight; }
-
-  const e = d.esame || {};
-  $("eScore").textContent = e.voto ? `${e.voto} video perfetti` : "Nessun esame ancora";
-  $("eDate").textContent = e.data || "";
-  $("exam").innerHTML = (e.video || []).map((v) => `<div><span class="tag ${v.ok ? "ok" : "no"}">${v.ok ? "OK" : "NO"}</span>
-    <span>${esc(v.argomento)}</span><span class="dim">${v.ok ? "" : esc((v.problemi || []).join("; "))}</span></div>`).join("");
-  if (d.risultato && $("res").textContent !== d.risultato) $("res").textContent = d.risultato;
-  $("resWhen").textContent = d.risultato_ora ? (busy ? `· del ${d.risultato_ora} — VECCHIO: quello nuovo arriva quando il training in corso finisce`
-                                                     : `· del ${d.risultato_ora}`) : "";
-  $("resWhen").style.color = busy ? "var(--warn)" : "var(--dim)";
+  const e = d.esame;
+  $("voto").textContent = e.voto ? `${e.voto} video perfetti` : "Ancora nessun esame";
+  $("prove").replaceChildren(...(e.video || []).map((v) => el("div", { className: "riga" }, el("div", { className: "testo" },
+    el("div", { className: "nome", textContent: v.argomento }), el("div", { className: "dim piccolo", textContent: v.ok ? "Perfetto" : v.problemi.join("; ") })))));
+  $("storico").replaceChildren(...(d.storico.length > 1 ? d.storico.map((h) => numero(h.voto, `il ${h.data}`)) : []));
 }
 
-async function refresh() {
+function rigaFile(f) {
+  const c = el("input", { type: "checkbox", checked: f.usato && !f.controllo, disabled: f.controllo, ariaLabel: "Usa " + f.nome });
+  c.onchange = () => comando("file", { nome: f.nome, usa: c.checked });
+  const b = el("button", { className: "link", textContent: "Guarda gli esempi", onclick: () => mostra(f.nome, 0) });
+  return el("div", { className: "riga" }, c, el("div", { className: "testo" }, el("div", { className: "nome", textContent: f.nome }), el("div", { textContent: f.descrizione }),
+    el("div", { className: "dim piccolo", textContent: `${f.esempi} esempi: ` + f.tipi.map(([k, n]) => `${n} ${k}`).join(", ")
+      + (f.controllo ? "" : f.nuovi ? ` · ${f.nuovi} da imparare` : " · gia' imparati") }),
+    f.rotte ? el("div", { className: "err piccolo", textContent: `${f.rotte} righe scritte male: le salto` }) : null, b));
+}
+
+function disegnaRegole(lista) {
+  $("regole").replaceChildren(...lista.map((r, i) => {
+    const c = el("input", { type: "checkbox", checked: r.attiva !== false, ariaLabel: "Usa questa regola" });
+    const t = el("input", { type: "text", value: r.testo, maxLength: S.regole.lunghezza, placeholder: "Es. Parla piu' lentamente e con esempi concreti", ariaLabel: "Regola " + (i + 1) });
+    c.onchange = () => { modifica(); mie[i].attiva = c.checked; };
+    t.oninput = () => { modifica(); mie[i].testo = t.value; };
+    return el("div", { className: "riga regola" }, c, t, el("button", { textContent: "Togli", onclick: () => { modifica(); mie.splice(i, 1); disegnaRegole(mie); } }));
+  }));
+  if (!lista.length) $("regole").append(el("p", { className: "dim", textContent: "Nessuna regola tua: l'app usa le sue." }));
+  const usate = lista.map((r) => r.testo), idee = S.regole.idee.filter((x) => !usate.includes(x));
+  $("ideeTitolo").hidden = !idee.length;
+  $("idee").replaceChildren(...idee.map((x) => el("button", { textContent: x, onclick: () => aggiungi(x) })));
+  $("bSalva").disabled = $("bAnnulla").disabled = !mie; $("bDefault").disabled = !lista.length;
+}
+function modifica() { if (!mie) mie = structuredClone(S.regole.regole); $("bSalva").disabled = $("bAnnulla").disabled = false; }
+function aggiungi(testo) {
+  modifica();
+  if (mie.length >= S.regole.max) return avvisa(`Massimo ${S.regole.max} regole: poche regole chiare funzionano meglio.`, false);
+  mie.push({ testo, attiva: true }); disegnaRegole(mie);
+  if (!testo) $("regole").querySelector(".regola:last-child input[type=text]").focus();
+}
+$("bAggiungi").onclick = () => aggiungi("");
+$("bAnnulla").onclick = () => { mie = null; disegnaRegole(S.regole.regole); };
+$("bDefault").onclick = () => { mie = []; disegnaRegole(mie); avvisa("Tocca Salva per confermare.", true); };
+$("bSalva").onclick = async () => { if (await comando("regole", { regole: mie })) mie = null; };
+
+async function mostra(nome, da) {
+  const r = await fetch(`/gui/esempi?nome=${encodeURIComponent(nome)}&da=${da}`);
+  if (!r.ok) return avvisa("Non riesco a leggere il file.", false);
+  letto = await r.json();
+  $("lettore").hidden = false; $("lTitolo").textContent = letto.nome;
+  $("lSotto").textContent = letto.totale ? `Esempi da ${da + 1} a ${da + letto.esempi.length} di ${letto.totale}` : "Nessun esempio";
+  const RUOLI = { system: "Istruzioni", user: "Richiesta", assistant: "Risposta da imparare" };
+  $("lEsempi").replaceChildren(...letto.esempi.map((e) => el("details", { className: "esempio" },
+    el("summary", {}, `${e.n}. ${e.tipo}: ${(e.messaggi.find((m) => m.role === "user")?.content || "").split("\n")[0].slice(0, 90)}`),
+    ...e.messaggi.flatMap((m) => [el("div", { className: "ruolo", textContent: RUOLI[m.role] }), el("pre", { textContent: bello(m) })]),
+    letto.regole && !e.imparato ? el("p", { className: "dim piccolo", textContent: "Durante l'addestramento aggiungo in fondo alle istruzioni le tue regole." }) : null)));
+  $("lPrima").disabled = da === 0; $("lDopo").disabled = da + 10 >= letto.totale;
+  $("lettore").scrollIntoView({ behavior: "smooth" });
+}
+function bello(m) { try { return m.role === "assistant" ? JSON.stringify(JSON.parse(m.content), null, 1) : m.content; } catch (e) { return m.content; } }
+$("lPrima").onclick = () => mostra(letto.nome, letto.da - 10); $("lDopo").onclick = () => mostra(letto.nome, letto.da + 10);
+$("lChiudi").onclick = () => ($("lettore").hidden = true);
+
+document.querySelectorAll("[data-a]").forEach((b) => (b.onclick = () => {
+  if (b.dataset.c && b.dataset.sicuro !== "1") {          // conferma sul pulsante stesso: window.confirm non c'e' in tutte le WebView
+    const prima = b.textContent; b.dataset.sicuro = "1"; b.textContent = "Tocca ancora per confermare"; avvisa(b.dataset.c, true);
+    return setTimeout(() => { b.dataset.sicuro = ""; b.textContent = prima; }, 6000);
+  }
+  b.dataset.sicuro = ""; comando(b.dataset.a);
+}));
+document.querySelectorAll("nav button").forEach((b) => (b.onclick = () => {
+  document.querySelectorAll("nav button").forEach((x) => { x.setAttribute("aria-selected", x === b); $("t-" + x.dataset.t).hidden = x !== b; });
+}));
+
+async function aggiorna() {
   try {
     const r = await fetch("/gui/stato", { cache: "no-store" });
-    last = await r.json();
-    render(last);
+    if (!r.ok) throw 0;
+    S = await r.json(); disegna(S);
   } catch (e) {
-    $("tPhase").textContent = "CanaliAI PC non risponde (riaprilo)";
-    $("tDot").className = "dot err";
+    $("fase").textContent = "Il programma si sta riavviando…"; $("dettaglio").textContent = "Se resta cosi' per piu' di un minuto apri di nuovo CanaliAI-PC.command.";
   }
 }
-
-async function act(name) {
-  $("msg").className = "msg"; $("msg").textContent = "…";
-  try {
-    const r = await fetch("/gui/azione/" + name, { method: "POST", body: "{}", headers: { "X-CanaliAI-GUI": "1", "Content-Type": "application/json" } });
-    const j = await r.json();
-    $("msg").className = "msg " + (j.ok ? "ok" : "err");
-    $("msg").textContent = j.messaggio || "";
-  } catch (e) { $("msg").className = "msg err"; $("msg").textContent = "Non riesco a parlare con CanaliAI PC"; }
-  refresh();
-}
-function toggleSvc() { act(svcOn ? "servizio_off" : "servizio_on"); }
-
-refresh();
-setInterval(refresh, 2000);
+aggiorna(); setInterval(aggiorna, 2000);
 </script>
 </body>
 </html>
