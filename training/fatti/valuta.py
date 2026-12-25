@@ -1,8 +1,8 @@
 """Controlli automatici sulle risposte (gli stessi dell'app). python valuta.py risposte/a.json risposte/b.json ..."""
-import collections, json, re, sys
+import os, collections, json, re, sys
 import grounding as G, prompts as P
 import script_ref as S
-I = {(i['task'], i['id']): i for i in json.load(open('prova.json'))}
+I = {(i['task'], i['id']): i for i in json.load(open(os.environ.get('PROVA', 'prova.json')))}
 ECHO = ['fatti numerati', 'come usare i fatti', 'regole di scrittura', 'gancio (primi', 'ritmo:', 'struttura (', 'esempio di risposta', 'consigli del critico', 'copiati uguali', 'parentesi quadre', 'primi 3 secondi']
 IT = set('il lo la di e che un una per non con sono del della nel è si da al più come ha i le gli in dei delle questo'.split())
 EN = set('the of and is to in that it for was with on are this by from as'.split())

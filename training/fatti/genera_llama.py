@@ -1,7 +1,7 @@
 """Prova con llama-server: python lgen.py porta out.json posti [task,...] ; stessa temperatura dell'app, stessi tetti di genera.py"""
 import json,sys,time,urllib.request,concurrent.futures as cf
 port,out,np=sys.argv[1],sys.argv[2],int(sys.argv[3]); tasks=sys.argv[4].split(',') if len(sys.argv)>4 else None
-it=json.load(open('/home/user/canaliai/training/fatti/prova.json')); it=[i for i in it if not tasks or i['task'] in tasks]
+it=json.load(open(__import__('os').environ.get('PROVA','/home/user/canaliai/training/fatti/prova.json'))); it=[i for i in it if not tasks or i['task'] in tasks]
 if len(sys.argv)>5: q={tuple(x) for x in json.load(open(sys.argv[5]))}; it=[i for i in it if (i['task'],i['id']) in q]
 op=urllib.request.build_opener(urllib.request.ProxyHandler({}))
 import os; TP=float(os.environ.get('TP',1)); TK=int(os.environ.get('TK',0))

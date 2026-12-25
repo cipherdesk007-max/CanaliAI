@@ -35,8 +35,8 @@ for l in Path('scritti/mancano.txt').read_text().strip().split('\n'):
         add('mancano', x['topic'], P.chapter(x['topic'], t, ch, k, x['ch'], None, G.block(L.fatti(i, k), True)), J(dict(mancano=why)))
     else:
         x = T[int(i)]; add('mancano', x['topic'], P.screenwriter(x['topic'], x['ch'], G.block(studio.facts(x), True), x['hook']), J(dict(mancano=why)))
-for topic, i, ch in [("Come si addestra un cane guida", 53, 'natura'), ("La storia dell'ombrello", 11, 'storia2'), ("Perché il pane diventa duro", 82, 'cucina'), ("Come funziona l'ascensore", 26, 'oggetti'), ("Chi inventò gli occhiali", 105, 'storia2')]:  # la ricerca ha trovato voci che non c'entrano
-    add('mancano', topic, P.screenwriter(topic, studio.CH[ch], G.block(studio.facts(T[i]), True), 'domanda'), J(dict(mancano=f"i fatti parlano di {dict([(53, 'carte di credito'), (11, 'diamanti'), (82, 'vichinghi'), (26, 'api'), (105, 'barriere coralline')])[i]}, non di questo argomento")))
+for topic, i, ch in [("Come si addestra un cane guida", 53, 'natura'), ("La storia dell'ombrello", 11, 'storia2'), ("Perché il pane diventa duro", 82, 'cucina'), ("Come funziona l'ascensore", 26, 'oggetti'), ("Chi inventò gli occhiali", 105, 'storia2'), ("Come si accorda una chitarra", 0, 'oggetti'), ("Perché le cipolle fanno piangere", 110, 'cucina'), ("La storia del semaforo", 28, 'storia2')]:  # la ricerca ha trovato voci che non c'entrano
+    add('mancano', topic, P.screenwriter(topic, studio.CH[ch], G.block(studio.facts(T[i]), True), 'domanda'), J(dict(mancano=f"i fatti parlano di {dict([(53, 'carte di credito'), (11, 'diamanti'), (82, 'vichinghi'), (26, 'api'), (105, 'barriere coralline'), (0, 'anelli di Saturno'), (110, 'cifre e numeri'), (28, 'zanzare')])[i]}, non di questo argomento")))
 caps = E.chapters(); prev = {}
 for l in Path('scritti/scalette.txt').read_text().strip().split('\n'):
     i, d, tags = l.split('|'); i = int(i); t, ch, _ = L.LUNGHI[i]; x = T[i]

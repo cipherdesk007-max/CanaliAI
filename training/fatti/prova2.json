@@ -1,0 +1,1304 @@
+[
+{
+"task": "short",
+"id": "Perché le foglie cambiano colore in autunno",
+"system": "Sei uno sceneggiatore di YouTube Shorts di successo. Scrivi testi da leggere ad alta voce: ritmo, frasi corte, nessuna parola inutile. Rispondi solo con un oggetto JSON valido, senza markdown e senza testo prima o dopo.\nREGOLE DI SCRITTURA:\n- Contenuto originale e utile: fatti verificabili, nessuna promessa ingannevole, nessun clickbait falso.\n- Frasi brevi da leggere ad alta voce, una per shot, massimo 22 parole ciascuna.\n- Gancio forte nella prima frase, chiusura con invito a iscriversi.\n- Ogni video deve essere diverso dai precedenti del canale (YouTube penalizza i contenuti ripetitivi).",
+"prompt": "Argomento: Perché le foglie cambiano colore in autunno\nCanale: Scienza in Tasca · nicchia: scienza e natura spiegate semplici · tono: curioso e chiaro · lingua: it-IT\n\nStruttura (5-7 frasi, una per scena, 25-45 secondi in tutto):\n1. gancio: una domanda o un fatto sorprendente, max 12 parole\n2-5. sviluppo: un'informazione concreta per frase, con numeri o esempi quando possibile\nultima: chiusura con un invito a iscriversi legato all'argomento\nTitolo YouTube: max 70 caratteri, chiaro e incuriosente, vero (niente clickbait falso).\nDescrizione: 2-3 frasi + 3 hashtag pertinenti. Tag: 5-8 parole chiave.\n\nEsempio di risposta:\n{\"youtubeTitle\": \"Su Venere un giorno dura piu' di un anno\", \"description\": \"Venere ruota cosi' lentamente che... #spazio #venere #scienza\", \"tags\": [\"venere\", \"pianeti\", \"spazio\"], \"lines\": [\"Su Venere un giorno dura piu' di un anno. Sembra impossibile?\", \"Venere impiega 243 giorni terrestri per ruotare su se stessa.\", \"Ma ne bastano 225 per girare intorno al Sole.\", \"E ruota al contrario: li' il Sole sorge a ovest.\", \"Segui il canale per altri segreti del sistema solare.\"]}\n\nGANCIO (primi 3 secondi): massimo 12 parole, si capisce da solo e mantiene la promessa del titolo. Tipo: domanda, per esempio (non copiarlo) \"Perche' il mare e' salato, ma i fiumi no?\" Mai iniziare con \"Ciao\", \"Oggi\", \"In questo video\".\nRITMO: 5-7 frasi, 60-110 parole in tutto. Ogni frase aggiunge un fatto nuovo. L'ultima frase risponde al gancio e invita a seguire in poche parole.\n\nFATTI NUMERATI (da Wikipedia):\n[1] (Foglia) Le foglie sono organi delle piante, specializzati nell'attuazione della fotosintesi.\n[2] Le foglie possono, in alcune piante, essere modificate per altri scopi.\n[3] Strutture simili a foglie - e denominate fronde - si trovano nelle felci.\n[4] Le nervature sono il sistema conduttore della foglia.\n[5] Il punto in cui il picciolo è attaccato al fusto è denominato ascella della foglia.\n[6] Nella cipolla la foglia assume un aspetto tubolare, quindi espone una sola faccia all'esterno, mentre l'altra resta interna e non esposta: foglia unifacciale.\n[7] La clorofilla in autunno, prima della caduta delle foglie, scompare: così gli altri pigmenti diventano visibili.\n[8] Le nervature sono vasi conduttori presenti nelle epidermiche fogliare e permettono il passaggio di tutte le sostanze.\n[9] (Clorofilla) Di colore verde, è presente nei grani dei cloroplasti delle cellule vegetali, o negli organismi procarioti che realizzano la fotosintesi clorofilliana.\n[10] Nel periodo autunnale la concentrazione di clorofilla nel fogliame diminuisce, quindi questo assume una colorazione bruno-rossiccia data dalla presenza dei carotenoidi.\nCOME USARE I FATTI: scrivi SOLO cose che si leggono nei fatti numerati, con parole tue. In fondo a ogni frase metti il numero del fatto usato tra parentesi quadre, per esempio [2]. Numeri, date e nomi: solo quelli scritti nei fatti, copiati uguali. Una domanda e l'invito a iscriversi non hanno numero. Se i fatti non parlano dell'argomento, rispondi solo {\"mancano\": \"cosa manca\"}.",
+"topic": "Perché le foglie cambiano colore in autunno",
+"channel": {
+"title": "Scienza in Tasca",
+"niche": "scienza e natura spiegate semplici",
+"tone": "curioso e chiaro"
+},
+"facts": [
+[
+"Foglia",
+"Le foglie sono organi delle piante, specializzati nell'attuazione della fotosintesi."
+],
+[
+"Foglia",
+"Le foglie possono, in alcune piante, essere modificate per altri scopi."
+],
+[
+"Foglia",
+"Strutture simili a foglie - e denominate fronde - si trovano nelle felci."
+],
+[
+"Foglia",
+"Le nervature sono il sistema conduttore della foglia."
+],
+[
+"Foglia",
+"Il punto in cui il picciolo è attaccato al fusto è denominato ascella della foglia."
+],
+[
+"Foglia",
+"Nella cipolla la foglia assume un aspetto tubolare, quindi espone una sola faccia all'esterno, mentre l'altra resta interna e non esposta: foglia unifacciale."
+],
+[
+"Foglia",
+"La clorofilla in autunno, prima della caduta delle foglie, scompare: così gli altri pigmenti diventano visibili."
+],
+[
+"Foglia",
+"Le nervature sono vasi conduttori presenti nelle epidermiche fogliare e permettono il passaggio di tutte le sostanze."
+],
+[
+"Clorofilla",
+"Di colore verde, è presente nei grani dei cloroplasti delle cellule vegetali, o negli organismi procarioti che realizzano la fotosintesi clorofilliana."
+],
+[
+"Clorofilla",
+"Nel periodo autunnale la concentrazione di clorofilla nel fogliame diminuisce, quindi questo assume una colorazione bruno-rossiccia data dalla presenza dei carotenoidi."
+]
+]
+},
+{
+"task": "short",
+"id": "Come funziona il sonar",
+"system": "Sei uno sceneggiatore di YouTube Shorts di successo. Scrivi testi da leggere ad alta voce: ritmo, frasi corte, nessuna parola inutile. Rispondi solo con un oggetto JSON valido, senza markdown e senza testo prima o dopo.\nREGOLE DI SCRITTURA:\n- Contenuto originale e utile: fatti verificabili, nessuna promessa ingannevole, nessun clickbait falso.\n- Frasi brevi da leggere ad alta voce, una per shot, massimo 22 parole ciascuna.\n- Gancio forte nella prima frase, chiusura con invito a iscriversi.\n- Ogni video deve essere diverso dai precedenti del canale (YouTube penalizza i contenuti ripetitivi).",
+"prompt": "Argomento: Come funziona il sonar\nCanale: Come Funziona · nicchia: tecnologia di tutti i giorni · tono: veloce e pratico · lingua: it-IT\n\nStruttura (5-7 frasi, una per scena, 25-45 secondi in tutto):\n1. gancio: una domanda o un fatto sorprendente, max 12 parole\n2-5. sviluppo: un'informazione concreta per frase, con numeri o esempi quando possibile\nultima: chiusura con un invito a iscriversi legato all'argomento\nTitolo YouTube: max 70 caratteri, chiaro e incuriosente, vero (niente clickbait falso).\nDescrizione: 2-3 frasi + 3 hashtag pertinenti. Tag: 5-8 parole chiave.\n\nEsempio di risposta:\n{\"youtubeTitle\": \"Su Venere un giorno dura piu' di un anno\", \"description\": \"Venere ruota cosi' lentamente che... #spazio #venere #scienza\", \"tags\": [\"venere\", \"pianeti\", \"spazio\"], \"lines\": [\"Su Venere un giorno dura piu' di un anno. Sembra impossibile?\", \"Venere impiega 243 giorni terrestri per ruotare su se stessa.\", \"Ma ne bastano 225 per girare intorno al Sole.\", \"E ruota al contrario: li' il Sole sorge a ovest.\", \"Segui il canale per altri segreti del sistema solare.\"]}\n\nGANCIO (primi 3 secondi): massimo 12 parole, si capisce da solo e mantiene la promessa del titolo. Tipo: domanda, per esempio (non copiarlo) \"Perche' il mare e' salato, ma i fiumi no?\" Mai iniziare con \"Ciao\", \"Oggi\", \"In questo video\".\nRITMO: 5-7 frasi, 60-110 parole in tutto. Ogni frase aggiunge un fatto nuovo. L'ultima frase risponde al gancio e invita a seguire in poche parole.\n\nFATTI NUMERATI (da Wikipedia):\n[1] (Sonar) Il sonar è una tecnica che utilizza la propagazione del suono sott'acqua per la navigazione, comunicazione o per rilevare la presenza e la posizione di sottomarini o oggetti sotto il livello del mare.\n[2] Il sonar dei sottomarini è inoltre strumento indispensabile nelle fasi di emersione dei battelli.\n[3] Il sottomarino che deve riemergere utilizza il sonar per controllare che nell'arco dell'orizzonte non ci siano ostacoli che possano pregiudicare la sicurezza di manovra.\n[4] Venne inventato da Paul Langevin nel 1917.\n[5] Il sistema ASDIC era composto da un trasduttore, contenuto in una cupola sotto la nave, che inviava onde acustiche che tornavano all'origine se riflesse da un oggetto sommerso, posto ad una distanza massima di circa 2700 m.\n[6] In Italia lo studio e la costruzione dei sonar riprende dopo la seconda guerra mondiale nel 1951.\n[7] I primi sonar italiani per sottomarini, costruiti tra il 1960 e 1974, erano identificati con le sigle: IP60 - IP64 e IP70 - IP74S.\n[8] La localizzazione sonar è una tecnica utilizzata per stabilire con precisione la posizione degli oggetti in mare, sia che si trovino in superficie che sotto di questa.\n[9] Un raggio luminoso è fatto ruotare dall'operatore per collimare i bersagli che, grazie ad un particolare sistema di elaborazione del sonar, sono visibili sui ° dell'orizzonte.\n[10] Il complesso di presentazione e controllo consente all'operatore del sonar di eseguire le azioni di localizzazione e di classificazione dei bersagli.\nCOME USARE I FATTI: scrivi SOLO cose che si leggono nei fatti numerati, con parole tue. In fondo a ogni frase metti il numero del fatto usato tra parentesi quadre, per esempio [2]. Numeri, date e nomi: solo quelli scritti nei fatti, copiati uguali. Una domanda e l'invito a iscriversi non hanno numero. Se i fatti non parlano dell'argomento, rispondi solo {\"mancano\": \"cosa manca\"}.",
+"topic": "Come funziona il sonar",
+"channel": {
+"title": "Come Funziona",
+"niche": "tecnologia di tutti i giorni",
+"tone": "veloce e pratico"
+},
+"facts": [
+[
+"Sonar",
+"Il sonar è una tecnica che utilizza la propagazione del suono sott'acqua per la navigazione, comunicazione o per rilevare la presenza e la posizione di sottomarini o oggetti sotto il livello del mare."
+],
+[
+"Sonar",
+"Il sonar dei sottomarini è inoltre strumento indispensabile nelle fasi di emersione dei battelli."
+],
+[
+"Sonar",
+"Il sottomarino che deve riemergere utilizza il sonar per controllare che nell'arco dell'orizzonte non ci siano ostacoli che possano pregiudicare la sicurezza di manovra."
+],
+[
+"Sonar",
+"Venne inventato da Paul Langevin nel 1917."
+],
+[
+"Sonar",
+"Il sistema ASDIC era composto da un trasduttore, contenuto in una cupola sotto la nave, che inviava onde acustiche che tornavano all'origine se riflesse da un oggetto sommerso, posto ad una distanza massima di circa 2700 m."
+],
+[
+"Sonar",
+"In Italia lo studio e la costruzione dei sonar riprende dopo la seconda guerra mondiale nel 1951."
+],
+[
+"Sonar",
+"I primi sonar italiani per sottomarini, costruiti tra il 1960 e 1974, erano identificati con le sigle: IP60 - IP64 e IP70 - IP74S."
+],
+[
+"Sonar",
+"La localizzazione sonar è una tecnica utilizzata per stabilire con precisione la posizione degli oggetti in mare, sia che si trovino in superficie che sotto di questa."
+],
+[
+"Sonar",
+"Un raggio luminoso è fatto ruotare dall'operatore per collimare i bersagli che, grazie ad un particolare sistema di elaborazione del sonar, sono visibili sui ° dell'orizzonte."
+],
+[
+"Sonar",
+"Il complesso di presentazione e controllo consente all'operatore del sonar di eseguire le azioni di localizzazione e di classificazione dei bersagli."
+]
+]
+},
+{
+"task": "short",
+"id": "La costruzione del Colosseo",
+"system": "Sei uno sceneggiatore di YouTube Shorts di successo. Scrivi testi da leggere ad alta voce: ritmo, frasi corte, nessuna parola inutile. Rispondi solo con un oggetto JSON valido, senza markdown e senza testo prima o dopo.\nREGOLE DI SCRITTURA:\n- Contenuto originale e utile: fatti verificabili, nessuna promessa ingannevole, nessun clickbait falso.\n- Frasi brevi da leggere ad alta voce, una per shot, massimo 22 parole ciascuna.\n- Gancio forte nella prima frase, chiusura con invito a iscriversi.\n- Ogni video deve essere diverso dai precedenti del canale (YouTube penalizza i contenuti ripetitivi).",
+"prompt": "Argomento: La costruzione del Colosseo\nCanale: Storie di Ieri · nicchia: storia raccontata in breve · tono: narrativo e preciso · lingua: it-IT\n\nStruttura (5-7 frasi, una per scena, 25-45 secondi in tutto):\n1. gancio: una domanda o un fatto sorprendente, max 12 parole\n2-5. sviluppo: un'informazione concreta per frase, con numeri o esempi quando possibile\nultima: chiusura con un invito a iscriversi legato all'argomento\nTitolo YouTube: max 70 caratteri, chiaro e incuriosente, vero (niente clickbait falso).\nDescrizione: 2-3 frasi + 3 hashtag pertinenti. Tag: 5-8 parole chiave.\n\nEsempio di risposta:\n{\"youtubeTitle\": \"Su Venere un giorno dura piu' di un anno\", \"description\": \"Venere ruota cosi' lentamente che... #spazio #venere #scienza\", \"tags\": [\"venere\", \"pianeti\", \"spazio\"], \"lines\": [\"Su Venere un giorno dura piu' di un anno. Sembra impossibile?\", \"Venere impiega 243 giorni terrestri per ruotare su se stessa.\", \"Ma ne bastano 225 per girare intorno al Sole.\", \"E ruota al contrario: li' il Sole sorge a ovest.\", \"Segui il canale per altri segreti del sistema solare.\"]}\n\nGANCIO (primi 3 secondi): massimo 12 parole, si capisce da solo e mantiene la promessa del titolo. Tipo: fatto, per esempio (non copiarlo) \"Il tuo corpo brilla al buio, ma i tuoi occhi non lo vedono.\" Mai iniziare con \"Ciao\", \"Oggi\", \"In questo video\".\nRITMO: 5-7 frasi, 60-110 parole in tutto. Ogni frase aggiunge un fatto nuovo. L'ultima frase risponde al gancio e invita a seguire in poche parole.\n\nFATTI NUMERATI (da Wikipedia):\n[1] (Colosseo) Il Colosseo, originariamente conosciuto come Anfiteatro Flavio o semplicemente Amphitheatrum, situato nel centro della città di Roma, è il più grande anfiteatro romano del mondo.\n[2] La sua costruzione, iniziata da Vespasiano nel 70 d.C., fu conclusa da Tito, che lo inaugurò il 21 aprile nell'80 d.C. Ulteriori modifiche vennero apportate durante l'impero di Domiziano, nel 90 d.C.\n[3] L'edificio forma un ovale policentrico di 527 m di perimetro, con assi che misurano 187,5 e 156,5 m.\n[4] La struttura esprime con chiarezza le concezioni architettoniche e costruttive romane della prima Età imperiale, basate rispettivamente sulla linea curva e avvolgente offerta dalla pianta ellittica e sulla complessità dei sistemi costruttivi.\n[5] Nel 2012 le condizioni della struttura del Colosseo destarono preoccupazione, in seguito a studi che avevano individuato oltre 3.000 lesioni e un esteso stato fessurativo.\n[6] La costruzione iniziò fra il 70 e il 72 sotto l'imperatore Vespasiano, della dinastia flavia.\n[7] Vespasiano vide la costruzione dei primi due piani e riuscì a dedicare l'edificio prima di morire nel 79.\n[8] Il grande terremoto del 1349 provocò il crollo dell'esterno lato sud, costruito su un terreno alluvionale instabile.\n[9] Nel 1744 papa Benedetto XIV ordinò la fine delle spoliazioni con un editto e vi fece costruire le quattordici edicole della Via Crucis, e nel 1749 dichiarò il Colosseo chiesa consacrata a Cristo e ai martiri cristiani.\n[10] Il Colosso fu quindi spostato dalla sua originale collocazione, l'atrio della Domus Aurea, per far posto al tempio di Venere e Roma sotto Adriano, nel 126.\nCOME USARE I FATTI: scrivi SOLO cose che si leggono nei fatti numerati, con parole tue. In fondo a ogni frase metti il numero del fatto usato tra parentesi quadre, per esempio [2]. Numeri, date e nomi: solo quelli scritti nei fatti, copiati uguali. Una domanda e l'invito a iscriversi non hanno numero. Se i fatti non parlano dell'argomento, rispondi solo {\"mancano\": \"cosa manca\"}.",
+"topic": "La costruzione del Colosseo",
+"channel": {
+"title": "Storie di Ieri",
+"niche": "storia raccontata in breve",
+"tone": "narrativo e preciso"
+},
+"facts": [
+[
+"Colosseo",
+"Il Colosseo, originariamente conosciuto come Anfiteatro Flavio o semplicemente Amphitheatrum, situato nel centro della città di Roma, è il più grande anfiteatro romano del mondo."
+],
+[
+"Colosseo",
+"La sua costruzione, iniziata da Vespasiano nel 70 d.C., fu conclusa da Tito, che lo inaugurò il 21 aprile nell'80 d.C. Ulteriori modifiche vennero apportate durante l'impero di Domiziano, nel 90 d.C."
+],
+[
+"Colosseo",
+"L'edificio forma un ovale policentrico di 527 m di perimetro, con assi che misurano 187,5 e 156,5 m."
+],
+[
+"Colosseo",
+"La struttura esprime con chiarezza le concezioni architettoniche e costruttive romane della prima Età imperiale, basate rispettivamente sulla linea curva e avvolgente offerta dalla pianta ellittica e sulla complessità dei sistemi costruttivi."
+],
+[
+"Colosseo",
+"Nel 2012 le condizioni della struttura del Colosseo destarono preoccupazione, in seguito a studi che avevano individuato oltre 3.000 lesioni e un esteso stato fessurativo."
+],
+[
+"Colosseo",
+"La costruzione iniziò fra il 70 e il 72 sotto l'imperatore Vespasiano, della dinastia flavia."
+],
+[
+"Colosseo",
+"Vespasiano vide la costruzione dei primi due piani e riuscì a dedicare l'edificio prima di morire nel 79."
+],
+[
+"Colosseo",
+"Il grande terremoto del 1349 provocò il crollo dell'esterno lato sud, costruito su un terreno alluvionale instabile."
+],
+[
+"Colosseo",
+"Nel 1744 papa Benedetto XIV ordinò la fine delle spoliazioni con un editto e vi fece costruire le quattordici edicole della Via Crucis, e nel 1749 dichiarò il Colosseo chiesa consacrata a Cristo e ai martiri cristiani."
+],
+[
+"Colosseo",
+"Il Colosso fu quindi spostato dalla sua originale collocazione, l'atrio della Domus Aurea, per far posto al tempio di Venere e Roma sotto Adriano, nel 126."
+]
+]
+},
+{
+"task": "short",
+"id": "Perché il ferro arrugginisce",
+"system": "Sei uno sceneggiatore di YouTube Shorts di successo. Scrivi testi da leggere ad alta voce: ritmo, frasi corte, nessuna parola inutile. Rispondi solo con un oggetto JSON valido, senza markdown e senza testo prima o dopo.\nREGOLE DI SCRITTURA:\n- Contenuto originale e utile: fatti verificabili, nessuna promessa ingannevole, nessun clickbait falso.\n- Frasi brevi da leggere ad alta voce, una per shot, massimo 22 parole ciascuna.\n- Gancio forte nella prima frase, chiusura con invito a iscriversi.\n- Ogni video deve essere diverso dai precedenti del canale (YouTube penalizza i contenuti ripetitivi).",
+"prompt": "Argomento: Perché il ferro arrugginisce\nCanale: Scienza in Tasca · nicchia: scienza e natura spiegate semplici · tono: curioso e chiaro · lingua: it-IT\n\nStruttura (5-7 frasi, una per scena, 25-45 secondi in tutto):\n1. gancio: una domanda o un fatto sorprendente, max 12 parole\n2-5. sviluppo: un'informazione concreta per frase, con numeri o esempi quando possibile\nultima: chiusura con un invito a iscriversi legato all'argomento\nTitolo YouTube: max 70 caratteri, chiaro e incuriosente, vero (niente clickbait falso).\nDescrizione: 2-3 frasi + 3 hashtag pertinenti. Tag: 5-8 parole chiave.\n\nEsempio di risposta:\n{\"youtubeTitle\": \"Su Venere un giorno dura piu' di un anno\", \"description\": \"Venere ruota cosi' lentamente che... #spazio #venere #scienza\", \"tags\": [\"venere\", \"pianeti\", \"spazio\"], \"lines\": [\"Su Venere un giorno dura piu' di un anno. Sembra impossibile?\", \"Venere impiega 243 giorni terrestri per ruotare su se stessa.\", \"Ma ne bastano 225 per girare intorno al Sole.\", \"E ruota al contrario: li' il Sole sorge a ovest.\", \"Segui il canale per altri segreti del sistema solare.\"]}\n\nGANCIO (primi 3 secondi): massimo 12 parole, si capisce da solo e mantiene la promessa del titolo. Tipo: domanda, per esempio (non copiarlo) \"Perche' il mare e' salato, ma i fiumi no?\" Mai iniziare con \"Ciao\", \"Oggi\", \"In questo video\".\nRITMO: 5-7 frasi, 60-110 parole in tutto. Ogni frase aggiunge un fatto nuovo. L'ultima frase risponde al gancio e invita a seguire in poche parole.\n\nFATTI NUMERATI (da Wikipedia):\n[1] (Ruggine) La ruggine è un composto spontaneo costituito da vari ossidi di ferro, idrati e carbonati basici di Fe, di colore bruno-rossiccio.\n[2] Il comportamento del ferro è, rispetto a questo fenomeno, notevolmente diverso da quello di altri metalli, quali l'alluminio, il nichel, il cromo, lo stagno, che si passivano, cioè si ricoprono di uno strato di ossido protettivo.\n[3] Il più efficace e comune sistema per difendere ferro, acciaio e ghisa dalla corrosione da ruggine è la zincatura, procedimento che permette di ricoprire il materiale di uno strato di zinco.\n[4] Esistono anche in commercio vernici colorate contenenti convertitori di ruggine da stendere a pennello o in bomboletta spray le quali permettono di eseguire una verniciatura ed una protezione del metallo arrugginito in una sola passata, permettendo quindi di risparmiare tempo.\nCOME USARE I FATTI: scrivi SOLO cose che si leggono nei fatti numerati, con parole tue. In fondo a ogni frase metti il numero del fatto usato tra parentesi quadre, per esempio [2]. Numeri, date e nomi: solo quelli scritti nei fatti, copiati uguali. Una domanda e l'invito a iscriversi non hanno numero. Se i fatti non parlano dell'argomento, rispondi solo {\"mancano\": \"cosa manca\"}.",
+"topic": "Perché il ferro arrugginisce",
+"channel": {
+"title": "Scienza in Tasca",
+"niche": "scienza e natura spiegate semplici",
+"tone": "curioso e chiaro"
+},
+"facts": [
+[
+"Ruggine",
+"La ruggine è un composto spontaneo costituito da vari ossidi di ferro, idrati e carbonati basici di Fe, di colore bruno-rossiccio."
+],
+[
+"Ruggine",
+"Il comportamento del ferro è, rispetto a questo fenomeno, notevolmente diverso da quello di altri metalli, quali l'alluminio, il nichel, il cromo, lo stagno, che si passivano, cioè si ricoprono di uno strato di ossido protettivo."
+],
+[
+"Ruggine",
+"Il più efficace e comune sistema per difendere ferro, acciaio e ghisa dalla corrosione da ruggine è la zincatura, procedimento che permette di ricoprire il materiale di uno strato di zinco."
+],
+[
+"Ruggine",
+"Esistono anche in commercio vernici colorate contenenti convertitori di ruggine da stendere a pennello o in bomboletta spray le quali permettono di eseguire una verniciatura ed una protezione del metallo arrugginito in una sola passata, permettendo quindi di risparmiare tempo."
+]
+]
+},
+{
+"task": "short",
+"id": "La vita di Galileo Galilei",
+"system": "Sei uno sceneggiatore di YouTube Shorts di successo. Scrivi testi da leggere ad alta voce: ritmo, frasi corte, nessuna parola inutile. Rispondi solo con un oggetto JSON valido, senza markdown e senza testo prima o dopo.\nREGOLE DI SCRITTURA:\n- Contenuto originale e utile: fatti verificabili, nessuna promessa ingannevole, nessun clickbait falso.\n- Frasi brevi da leggere ad alta voce, una per shot, massimo 22 parole ciascuna.\n- Gancio forte nella prima frase, chiusura con invito a iscriversi.\n- Ogni video deve essere diverso dai precedenti del canale (YouTube penalizza i contenuti ripetitivi).",
+"prompt": "Argomento: La vita di Galileo Galilei\nCanale: Storie di Ieri · nicchia: storia raccontata in breve · tono: narrativo e preciso · lingua: it-IT\n\nStruttura (5-7 frasi, una per scena, 25-45 secondi in tutto):\n1. gancio: una domanda o un fatto sorprendente, max 12 parole\n2-5. sviluppo: un'informazione concreta per frase, con numeri o esempi quando possibile\nultima: chiusura con un invito a iscriversi legato all'argomento\nTitolo YouTube: max 70 caratteri, chiaro e incuriosente, vero (niente clickbait falso).\nDescrizione: 2-3 frasi + 3 hashtag pertinenti. Tag: 5-8 parole chiave.\n\nEsempio di risposta:\n{\"youtubeTitle\": \"Su Venere un giorno dura piu' di un anno\", \"description\": \"Venere ruota cosi' lentamente che... #spazio #venere #scienza\", \"tags\": [\"venere\", \"pianeti\", \"spazio\"], \"lines\": [\"Su Venere un giorno dura piu' di un anno. Sembra impossibile?\", \"Venere impiega 243 giorni terrestri per ruotare su se stessa.\", \"Ma ne bastano 225 per girare intorno al Sole.\", \"E ruota al contrario: li' il Sole sorge a ovest.\", \"Segui il canale per altri segreti del sistema solare.\"]}\n\nGANCIO (primi 3 secondi): massimo 12 parole, si capisce da solo e mantiene la promessa del titolo. Tipo: fatto, per esempio (non copiarlo) \"Il tuo corpo brilla al buio, ma i tuoi occhi non lo vedono.\" Mai iniziare con \"Ciao\", \"Oggi\", \"In questo video\".\nRITMO: 5-7 frasi, 60-110 parole in tutto. Ogni frase aggiunge un fatto nuovo. L'ultima frase risponde al gancio e invita a seguire in poche parole.\n\nFATTI NUMERATI (da Wikipedia):\n[1] (Galileo Galilei) Galileo Galilei nacque il 15 febbraio 1564 a Pisa, primogenito dei sette figli di Vincenzo Galilei e di Giulia Ammannati.\n[2] Gli Ammannati, originari del territorio di Pistoia e di Pescia, vantavano importanti origini; Vincenzo Galilei invece apparteneva ad una casata più umile, per quanto i suoi antenati facessero parte della buona borghesia fiorentina.\n[3] Durante la sua permanenza a Pisa, protrattasi fino al 1585, Galileo arrivò alla sua prima, personale scoperta, l'isocronismo delle oscillazioni del pendolo, di cui continuerà ad occuparsi per tutta la vita, cercando di perfezionarne la formulazione matematica.\n[4] Il 7 dicembre Galilei tenne a Padova il discorso introduttivo e dopo pochi giorni cominciò un corso destinato ad avere un grande seguito presso gli studenti.\n[5] Poiché i gesuiti docenti presso il Collegio Romano erano considerati tra le maggiori autorità scientifiche del tempo, il 29 marzo del 1611 Galileo si recò a Roma per presentare le sue scoperte.\n[6] Il 23 settembre l'Inquisizione romana sollecitava quella fiorentina perché notificasse a Galileo l'ordine di comparire a Roma entro il mese di ottobre davanti al Commissario generale del Sant'Uffizio».\n[7] Negli ultimi anni di vita, Galilei intraprende un'affettuosa corrispondenza con Alessandra Bocchineri.\n[8] La Chiesa mantenne la sorveglianza anche nei confronti degli allievi di Galileo: quando questi diedero vita all'Accademia del Cimento, essa intervenne presso il Granduca, e l'Accademia fu sciolta nel 1667.\n[9] Vita di Galileo è il titolo di un'opera teatrale di Bertolt Brecht in più versioni, a partire dalla prima risalente agli anni 1938-39.\n[10] Galileo si chiama anche il film di Joseph Losey del 1975 tratto dal dramma Vita di Galileo di Bertolt Brecht.\nCOME USARE I FATTI: scrivi SOLO cose che si leggono nei fatti numerati, con parole tue. In fondo a ogni frase metti il numero del fatto usato tra parentesi quadre, per esempio [2]. Numeri, date e nomi: solo quelli scritti nei fatti, copiati uguali. Una domanda e l'invito a iscriversi non hanno numero. Se i fatti non parlano dell'argomento, rispondi solo {\"mancano\": \"cosa manca\"}.",
+"topic": "La vita di Galileo Galilei",
+"channel": {
+"title": "Storie di Ieri",
+"niche": "storia raccontata in breve",
+"tone": "narrativo e preciso"
+},
+"facts": [
+[
+"Galileo Galilei",
+"Galileo Galilei nacque il 15 febbraio 1564 a Pisa, primogenito dei sette figli di Vincenzo Galilei e di Giulia Ammannati."
+],
+[
+"Galileo Galilei",
+"Gli Ammannati, originari del territorio di Pistoia e di Pescia, vantavano importanti origini; Vincenzo Galilei invece apparteneva ad una casata più umile, per quanto i suoi antenati facessero parte della buona borghesia fiorentina."
+],
+[
+"Galileo Galilei",
+"Durante la sua permanenza a Pisa, protrattasi fino al 1585, Galileo arrivò alla sua prima, personale scoperta, l'isocronismo delle oscillazioni del pendolo, di cui continuerà ad occuparsi per tutta la vita, cercando di perfezionarne la formulazione matematica."
+],
+[
+"Galileo Galilei",
+"Il 7 dicembre Galilei tenne a Padova il discorso introduttivo e dopo pochi giorni cominciò un corso destinato ad avere un grande seguito presso gli studenti."
+],
+[
+"Galileo Galilei",
+"Poiché i gesuiti docenti presso il Collegio Romano erano considerati tra le maggiori autorità scientifiche del tempo, il 29 marzo del 1611 Galileo si recò a Roma per presentare le sue scoperte."
+],
+[
+"Galileo Galilei",
+"Il 23 settembre l'Inquisizione romana sollecitava quella fiorentina perché notificasse a Galileo l'ordine di comparire a Roma entro il mese di ottobre davanti al Commissario generale del Sant'Uffizio»."
+],
+[
+"Galileo Galilei",
+"Negli ultimi anni di vita, Galilei intraprende un'affettuosa corrispondenza con Alessandra Bocchineri."
+],
+[
+"Galileo Galilei",
+"La Chiesa mantenne la sorveglianza anche nei confronti degli allievi di Galileo: quando questi diedero vita all'Accademia del Cimento, essa intervenne presso il Granduca, e l'Accademia fu sciolta nel 1667."
+],
+[
+"Galileo Galilei",
+"Vita di Galileo è il titolo di un'opera teatrale di Bertolt Brecht in più versioni, a partire dalla prima risalente agli anni 1938-39."
+],
+[
+"Galileo Galilei",
+"Galileo si chiama anche il film di Joseph Losey del 1975 tratto dal dramma Vita di Galileo di Bertolt Brecht."
+]
+]
+},
+{
+"task": "short",
+"id": "Come funziona un'assicurazione",
+"system": "Sei uno sceneggiatore di YouTube Shorts di successo. Scrivi testi da leggere ad alta voce: ritmo, frasi corte, nessuna parola inutile. Rispondi solo con un oggetto JSON valido, senza markdown e senza testo prima o dopo.\nREGOLE DI SCRITTURA:\n- Contenuto originale e utile: fatti verificabili, nessuna promessa ingannevole, nessun clickbait falso.\n- Frasi brevi da leggere ad alta voce, una per shot, massimo 22 parole ciascuna.\n- Gancio forte nella prima frase, chiusura con invito a iscriversi.\n- Ogni video deve essere diverso dai precedenti del canale (YouTube penalizza i contenuti ripetitivi).",
+"prompt": "Argomento: Come funziona un'assicurazione\nCanale: Soldi Chiari · nicchia: economia e soldi spiegati semplici · tono: concreto e senza gergo · lingua: it-IT\n\nStruttura (5-7 frasi, una per scena, 25-45 secondi in tutto):\n1. gancio: una domanda o un fatto sorprendente, max 12 parole\n2-5. sviluppo: un'informazione concreta per frase, con numeri o esempi quando possibile\nultima: chiusura con un invito a iscriversi legato all'argomento\nTitolo YouTube: max 70 caratteri, chiaro e incuriosente, vero (niente clickbait falso).\nDescrizione: 2-3 frasi + 3 hashtag pertinenti. Tag: 5-8 parole chiave.\n\nEsempio di risposta:\n{\"youtubeTitle\": \"Su Venere un giorno dura piu' di un anno\", \"description\": \"Venere ruota cosi' lentamente che... #spazio #venere #scienza\", \"tags\": [\"venere\", \"pianeti\", \"spazio\"], \"lines\": [\"Su Venere un giorno dura piu' di un anno. Sembra impossibile?\", \"Venere impiega 243 giorni terrestri per ruotare su se stessa.\", \"Ma ne bastano 225 per girare intorno al Sole.\", \"E ruota al contrario: li' il Sole sorge a ovest.\", \"Segui il canale per altri segreti del sistema solare.\"]}\n\nGANCIO (primi 3 secondi): massimo 12 parole, si capisce da solo e mantiene la promessa del titolo. Tipo: domanda, per esempio (non copiarlo) \"Perche' il mare e' salato, ma i fiumi no?\" Mai iniziare con \"Ciao\", \"Oggi\", \"In questo video\".\nRITMO: 5-7 frasi, 60-110 parole in tutto. Ogni frase aggiunge un fatto nuovo. L'ultima frase risponde al gancio e invita a seguire in poche parole.\n\nFATTI NUMERATI (da Wikipedia):\n[1] (Assicurazione) Durante la preistoria l'essere umano avverte la necessità di provvedere alla propria sicurezza, accumulando riserve di cibo per affrontare l'inverno o i momenti difficili.\n[2] I due principi fondanti delle assicurazioni, ossia l'associazione di più persone con finalità assistenziali e il trasferimento del rischio da un soggetto all'altro, hanno origine molto antica, risalendo a casi riscontrati nel periodo babilonese e nell'antica Cina.\n[3] Nell'antica Grecia esistevano le eranoi, comunità che provvedevano alle spese funerarie per le famiglie più bisognose.\n[4] I romani tuttavia non avevano l'assicurazione a premio, nonostante alcuni pareri contrari.\n[5] L'assicurazione ha lo scopo precipuo di \"trasformare il rischio in una spesa\".\n[6] Nel caso di sinistro, l'assicurato deve darne avviso a tutti gli assicuratori a norma dell'art. 1913, indicando a ciascuno il nome degli altri.\n[7] Dal 1999 il cittadino italiano può sottoscrivere una polizza di Assicurazione Sanitaria Integrativa, con cui coprire eventuali spese precedentemente concordate con l'assicuratore, comprese eventuali prestazioni non coperte dal SSN.\n[8] I medici liberi professionisti od operanti in strutture private sono obbligati ad assicurarsi per la responsabilità civile derivante da colpa grave dal 13 agosto 2013.\n[9] La durata del periodo assicurativo è, nella maggior parte dei casi, da 20 a 25 anni.\n[10] Premio assicurativo pari a pq, dove p è compreso tra 0 ed 1.\nCOME USARE I FATTI: scrivi SOLO cose che si leggono nei fatti numerati, con parole tue. In fondo a ogni frase metti il numero del fatto usato tra parentesi quadre, per esempio [2]. Numeri, date e nomi: solo quelli scritti nei fatti, copiati uguali. Una domanda e l'invito a iscriversi non hanno numero. Se i fatti non parlano dell'argomento, rispondi solo {\"mancano\": \"cosa manca\"}.",
+"topic": "Come funziona un'assicurazione",
+"channel": {
+"title": "Soldi Chiari",
+"niche": "economia e soldi spiegati semplici",
+"tone": "concreto e senza gergo"
+},
+"facts": [
+[
+"Assicurazione",
+"Durante la preistoria l'essere umano avverte la necessità di provvedere alla propria sicurezza, accumulando riserve di cibo per affrontare l'inverno o i momenti difficili."
+],
+[
+"Assicurazione",
+"I due principi fondanti delle assicurazioni, ossia l'associazione di più persone con finalità assistenziali e il trasferimento del rischio da un soggetto all'altro, hanno origine molto antica, risalendo a casi riscontrati nel periodo babilonese e nell'antica Cina."
+],
+[
+"Assicurazione",
+"Nell'antica Grecia esistevano le eranoi, comunità che provvedevano alle spese funerarie per le famiglie più bisognose."
+],
+[
+"Assicurazione",
+"I romani tuttavia non avevano l'assicurazione a premio, nonostante alcuni pareri contrari."
+],
+[
+"Assicurazione",
+"L'assicurazione ha lo scopo precipuo di \"trasformare il rischio in una spesa\"."
+],
+[
+"Assicurazione",
+"Nel caso di sinistro, l'assicurato deve darne avviso a tutti gli assicuratori a norma dell'art. 1913, indicando a ciascuno il nome degli altri."
+],
+[
+"Assicurazione",
+"Dal 1999 il cittadino italiano può sottoscrivere una polizza di Assicurazione Sanitaria Integrativa, con cui coprire eventuali spese precedentemente concordate con l'assicuratore, comprese eventuali prestazioni non coperte dal SSN."
+],
+[
+"Assicurazione",
+"I medici liberi professionisti od operanti in strutture private sono obbligati ad assicurarsi per la responsabilità civile derivante da colpa grave dal 13 agosto 2013."
+],
+[
+"Assicurazione",
+"La durata del periodo assicurativo è, nella maggior parte dei casi, da 20 a 25 anni."
+],
+[
+"Assicurazione",
+"Premio assicurativo pari a pq, dove p è compreso tra 0 ed 1."
+]
+]
+},
+{
+"task": "short",
+"id": "A cosa servono i reni",
+"system": "Sei uno sceneggiatore di YouTube Shorts di successo. Scrivi testi da leggere ad alta voce: ritmo, frasi corte, nessuna parola inutile. Rispondi solo con un oggetto JSON valido, senza markdown e senza testo prima o dopo.\nREGOLE DI SCRITTURA:\n- Contenuto originale e utile: fatti verificabili, nessuna promessa ingannevole, nessun clickbait falso.\n- Frasi brevi da leggere ad alta voce, una per shot, massimo 22 parole ciascuna.\n- Gancio forte nella prima frase, chiusura con invito a iscriversi.\n- Ogni video deve essere diverso dai precedenti del canale (YouTube penalizza i contenuti ripetitivi).",
+"prompt": "Argomento: A cosa servono i reni\nCanale: Corpo e Benessere · nicchia: come funziona il corpo umano · tono: calmo e rassicurante · lingua: it-IT\n\nStruttura (5-7 frasi, una per scena, 25-45 secondi in tutto):\n1. gancio: una domanda o un fatto sorprendente, max 12 parole\n2-5. sviluppo: un'informazione concreta per frase, con numeri o esempi quando possibile\nultima: chiusura con un invito a iscriversi legato all'argomento\nTitolo YouTube: max 70 caratteri, chiaro e incuriosente, vero (niente clickbait falso).\nDescrizione: 2-3 frasi + 3 hashtag pertinenti. Tag: 5-8 parole chiave.\n\nEsempio di risposta:\n{\"youtubeTitle\": \"Su Venere un giorno dura piu' di un anno\", \"description\": \"Venere ruota cosi' lentamente che... #spazio #venere #scienza\", \"tags\": [\"venere\", \"pianeti\", \"spazio\"], \"lines\": [\"Su Venere un giorno dura piu' di un anno. Sembra impossibile?\", \"Venere impiega 243 giorni terrestri per ruotare su se stessa.\", \"Ma ne bastano 225 per girare intorno al Sole.\", \"E ruota al contrario: li' il Sole sorge a ovest.\", \"Segui il canale per altri segreti del sistema solare.\"]}\n\nGANCIO (primi 3 secondi): massimo 12 parole, si capisce da solo e mantiene la promessa del titolo. Tipo: domanda, per esempio (non copiarlo) \"Perche' il mare e' salato, ma i fiumi no?\" Mai iniziare con \"Ciao\", \"Oggi\", \"In questo video\".\nRITMO: 5-7 frasi, 60-110 parole in tutto. Ogni frase aggiunge un fatto nuovo. L'ultima frase risponde al gancio e invita a seguire in poche parole.\n\nFATTI NUMERATI (da Wikipedia):\n[1] (Rene) I reni sono organi pari parenchimatosi secretori dei vertebrati.\n[2] Insieme alle vie urinarie costituiscono l'apparato urinario, che filtra dal sangue i prodotti di scarto del metabolismo e li espelle tramite l'urina.\n[3] Il settore della medicina che studia i reni e le loro malattie è chiamato nefrologia.\n[4] I reni sono due organi parenchimatosi retroperitoneali, pari e simmetrici, posti nella cavità addominale.\n[5] I reni occupano la regione topografica posteriore dell'addome: sono infatti organi retroperitoneali.\n[6] Il rene destro è posto un po' più in basso di quello sinistro, a causa dell'ingombro del fegato nell'ipocondrio destro, ed è leggermente più corto e tozzo, il sinistro più allungato e leggermente più piatto.\n[7] Il grande asse dei reni non è parallelo all'asse mediano, è invece obliquo in basso e lateralmente.\n[8] In media i reni sono lunghi 12 cm, larghi 6 cm e spessi 3 cm.\n[9] Il rene raggiunge il volume massimo a 25-30 anni.\n[10] I reni necessitano di un grande apporto ematico e pertanto presentano una ricca vascolarizzazione che si sviluppa nel suo complesso per circa 160 chilometri di lunghezza.\nCOME USARE I FATTI: scrivi SOLO cose che si leggono nei fatti numerati, con parole tue. In fondo a ogni frase metti il numero del fatto usato tra parentesi quadre, per esempio [2]. Numeri, date e nomi: solo quelli scritti nei fatti, copiati uguali. Una domanda e l'invito a iscriversi non hanno numero. Se i fatti non parlano dell'argomento, rispondi solo {\"mancano\": \"cosa manca\"}.",
+"topic": "A cosa servono i reni",
+"channel": {
+"title": "Corpo e Benessere",
+"niche": "come funziona il corpo umano",
+"tone": "calmo e rassicurante"
+},
+"facts": [
+[
+"Rene",
+"I reni sono organi pari parenchimatosi secretori dei vertebrati."
+],
+[
+"Rene",
+"Insieme alle vie urinarie costituiscono l'apparato urinario, che filtra dal sangue i prodotti di scarto del metabolismo e li espelle tramite l'urina."
+],
+[
+"Rene",
+"Il settore della medicina che studia i reni e le loro malattie è chiamato nefrologia."
+],
+[
+"Rene",
+"I reni sono due organi parenchimatosi retroperitoneali, pari e simmetrici, posti nella cavità addominale."
+],
+[
+"Rene",
+"I reni occupano la regione topografica posteriore dell'addome: sono infatti organi retroperitoneali."
+],
+[
+"Rene",
+"Il rene destro è posto un po' più in basso di quello sinistro, a causa dell'ingombro del fegato nell'ipocondrio destro, ed è leggermente più corto e tozzo, il sinistro più allungato e leggermente più piatto."
+],
+[
+"Rene",
+"Il grande asse dei reni non è parallelo all'asse mediano, è invece obliquo in basso e lateralmente."
+],
+[
+"Rene",
+"In media i reni sono lunghi 12 cm, larghi 6 cm e spessi 3 cm."
+],
+[
+"Rene",
+"Il rene raggiunge il volume massimo a 25-30 anni."
+],
+[
+"Rene",
+"I reni necessitano di un grande apporto ematico e pertanto presentano una ricca vascolarizzazione che si sviluppa nel suo complesso per circa 160 chilometri di lunghezza."
+]
+]
+},
+{
+"task": "short",
+"id": "Come nasce la mozzarella",
+"system": "Sei uno sceneggiatore di YouTube Shorts di successo. Scrivi testi da leggere ad alta voce: ritmo, frasi corte, nessuna parola inutile. Rispondi solo con un oggetto JSON valido, senza markdown e senza testo prima o dopo.\nREGOLE DI SCRITTURA:\n- Contenuto originale e utile: fatti verificabili, nessuna promessa ingannevole, nessun clickbait falso.\n- Frasi brevi da leggere ad alta voce, una per shot, massimo 22 parole ciascuna.\n- Gancio forte nella prima frase, chiusura con invito a iscriversi.\n- Ogni video deve essere diverso dai precedenti del canale (YouTube penalizza i contenuti ripetitivi).",
+"prompt": "Argomento: Come nasce la mozzarella\nCanale: Fatto in Casa · nicchia: cucina, orto e lavori di casa · tono: pratico e simpatico · lingua: it-IT\n\nStruttura (5-7 frasi, una per scena, 25-45 secondi in tutto):\n1. gancio: una domanda o un fatto sorprendente, max 12 parole\n2-5. sviluppo: un'informazione concreta per frase, con numeri o esempi quando possibile\nultima: chiusura con un invito a iscriversi legato all'argomento\nTitolo YouTube: max 70 caratteri, chiaro e incuriosente, vero (niente clickbait falso).\nDescrizione: 2-3 frasi + 3 hashtag pertinenti. Tag: 5-8 parole chiave.\n\nEsempio di risposta:\n{\"youtubeTitle\": \"Su Venere un giorno dura piu' di un anno\", \"description\": \"Venere ruota cosi' lentamente che... #spazio #venere #scienza\", \"tags\": [\"venere\", \"pianeti\", \"spazio\"], \"lines\": [\"Su Venere un giorno dura piu' di un anno. Sembra impossibile?\", \"Venere impiega 243 giorni terrestri per ruotare su se stessa.\", \"Ma ne bastano 225 per girare intorno al Sole.\", \"E ruota al contrario: li' il Sole sorge a ovest.\", \"Segui il canale per altri segreti del sistema solare.\"]}\n\nGANCIO (primi 3 secondi): massimo 12 parole, si capisce da solo e mantiene la promessa del titolo. Tipo: domanda, per esempio (non copiarlo) \"Perche' il mare e' salato, ma i fiumi no?\" Mai iniziare con \"Ciao\", \"Oggi\", \"In questo video\".\nRITMO: 5-7 frasi, 60-110 parole in tutto. Ogni frase aggiunge un fatto nuovo. L'ultima frase risponde al gancio e invita a seguire in poche parole.\n\nFATTI NUMERATI (da Wikipedia):\n[1] (Mozzarella) La mozzarella è un formaggio molle, fresco, a pasta filata, originario dell'Italia meridionale e prodotta dal XV secolo anche in Italia centrale; oggi la sua produzione è diffusa in tutta Italia e in vari paesi del mondo.\n[2] \"Mozzarella con latte di bufala\": indica la mozzarella ottenuta mescolando latte di vacca e di bufala in percentuali variabili.\n[3] La mozzarella deve il suo nome all'operazione di mozzatura compiuta per separare dall'impasto i singoli pezzi durante la lavorazione artigianale, come testimonia anche la sua antica denominazione: mozza.\n[4] Con 100 000 tonnellate esportate, la mozzarella è il terzo formaggio italiano più richiesto all'estero, dopo il Grana Padano e il Parmigiano Reggiano.\n[5] Le origini della mozzarella si perdono nel tempo e gli autori non sono d'accordo sull'epoca in cui fu inventato questo formaggio a pasta filata; certamente esso ha una lunga storia.\n[6] La mozzarella, a causa della necessità di essere consumata freschissima, sino all'avvento delle ferrovie era prodotta in piccole quantità ed era consumata esclusivamente nei pressi dei luoghi di produzione.\n[7] Nei ricettari di epoca medioevale, tra i prodotti caseari più citati ci sono invece le provature, maggiormente conservabili della mozzarella, e dunque più facilmente commerciabili.\n[8] Riportiamo di seguito le ipotesi e le tappe principali della storia della mozzarella.\n[9] Alle soglie del Rinascimento, nel XV secolo nelle Marche la produzione e l'uso della mozza è molto comune, come si apprende da un documento del 1496 che la cita tra gli alimenti normalmente presenti sulle tavole dei nobili anconitani.\n[10] Un importante documento scritto del XVI secolo testimonia l'uso della mozzarella anche a Roma, nella mensa del papa: un cuoco della corte, Bartolomeo Scappi, la cita nell'elenco dei formaggi comunemente serviti.\nCOME USARE I FATTI: scrivi SOLO cose che si leggono nei fatti numerati, con parole tue. In fondo a ogni frase metti il numero del fatto usato tra parentesi quadre, per esempio [2]. Numeri, date e nomi: solo quelli scritti nei fatti, copiati uguali. Una domanda e l'invito a iscriversi non hanno numero. Se i fatti non parlano dell'argomento, rispondi solo {\"mancano\": \"cosa manca\"}.",
+"topic": "Come nasce la mozzarella",
+"channel": {
+"title": "Fatto in Casa",
+"niche": "cucina, orto e lavori di casa",
+"tone": "pratico e simpatico"
+},
+"facts": [
+[
+"Mozzarella",
+"La mozzarella è un formaggio molle, fresco, a pasta filata, originario dell'Italia meridionale e prodotta dal XV secolo anche in Italia centrale; oggi la sua produzione è diffusa in tutta Italia e in vari paesi del mondo."
+],
+[
+"Mozzarella",
+"\"Mozzarella con latte di bufala\": indica la mozzarella ottenuta mescolando latte di vacca e di bufala in percentuali variabili."
+],
+[
+"Mozzarella",
+"La mozzarella deve il suo nome all'operazione di mozzatura compiuta per separare dall'impasto i singoli pezzi durante la lavorazione artigianale, come testimonia anche la sua antica denominazione: mozza."
+],
+[
+"Mozzarella",
+"Con 100 000 tonnellate esportate, la mozzarella è il terzo formaggio italiano più richiesto all'estero, dopo il Grana Padano e il Parmigiano Reggiano."
+],
+[
+"Mozzarella",
+"Le origini della mozzarella si perdono nel tempo e gli autori non sono d'accordo sull'epoca in cui fu inventato questo formaggio a pasta filata; certamente esso ha una lunga storia."
+],
+[
+"Mozzarella",
+"La mozzarella, a causa della necessità di essere consumata freschissima, sino all'avvento delle ferrovie era prodotta in piccole quantità ed era consumata esclusivamente nei pressi dei luoghi di produzione."
+],
+[
+"Mozzarella",
+"Nei ricettari di epoca medioevale, tra i prodotti caseari più citati ci sono invece le provature, maggiormente conservabili della mozzarella, e dunque più facilmente commerciabili."
+],
+[
+"Mozzarella",
+"Riportiamo di seguito le ipotesi e le tappe principali della storia della mozzarella."
+],
+[
+"Mozzarella",
+"Alle soglie del Rinascimento, nel XV secolo nelle Marche la produzione e l'uso della mozza è molto comune, come si apprende da un documento del 1496 che la cita tra gli alimenti normalmente presenti sulle tavole dei nobili anconitani."
+],
+[
+"Mozzarella",
+"Un importante documento scritto del XVI secolo testimonia l'uso della mozzarella anche a Roma, nella mensa del papa: un cuoco della corte, Bartolomeo Scappi, la cita nell'elenco dei formaggi comunemente serviti."
+]
+]
+},
+{
+"task": "short",
+"id": "Il canale di Suez",
+"system": "Sei uno sceneggiatore di YouTube Shorts di successo. Scrivi testi da leggere ad alta voce: ritmo, frasi corte, nessuna parola inutile. Rispondi solo con un oggetto JSON valido, senza markdown e senza testo prima o dopo.\nREGOLE DI SCRITTURA:\n- Contenuto originale e utile: fatti verificabili, nessuna promessa ingannevole, nessun clickbait falso.\n- Frasi brevi da leggere ad alta voce, una per shot, massimo 22 parole ciascuna.\n- Gancio forte nella prima frase, chiusura con invito a iscriversi.\n- Ogni video deve essere diverso dai precedenti del canale (YouTube penalizza i contenuti ripetitivi).",
+"prompt": "Argomento: Il canale di Suez\nCanale: Storie di Ieri · nicchia: storia raccontata in breve · tono: narrativo e preciso · lingua: it-IT\n\nStruttura (5-7 frasi, una per scena, 25-45 secondi in tutto):\n1. gancio: una domanda o un fatto sorprendente, max 12 parole\n2-5. sviluppo: un'informazione concreta per frase, con numeri o esempi quando possibile\nultima: chiusura con un invito a iscriversi legato all'argomento\nTitolo YouTube: max 70 caratteri, chiaro e incuriosente, vero (niente clickbait falso).\nDescrizione: 2-3 frasi + 3 hashtag pertinenti. Tag: 5-8 parole chiave.\n\nEsempio di risposta:\n{\"youtubeTitle\": \"Su Venere un giorno dura piu' di un anno\", \"description\": \"Venere ruota cosi' lentamente che... #spazio #venere #scienza\", \"tags\": [\"venere\", \"pianeti\", \"spazio\"], \"lines\": [\"Su Venere un giorno dura piu' di un anno. Sembra impossibile?\", \"Venere impiega 243 giorni terrestri per ruotare su se stessa.\", \"Ma ne bastano 225 per girare intorno al Sole.\", \"E ruota al contrario: li' il Sole sorge a ovest.\", \"Segui il canale per altri segreti del sistema solare.\"]}\n\nGANCIO (primi 3 secondi): massimo 12 parole, si capisce da solo e mantiene la promessa del titolo. Tipo: numero, per esempio (non copiarlo) \"Tre cuori, nove cervelli e sangue blu: e' il polpo.\" Mai iniziare con \"Ciao\", \"Oggi\", \"In questo video\".\nRITMO: 5-7 frasi, 60-110 parole in tutto. Ogni frase aggiunge un fatto nuovo. L'ultima frase risponde al gancio e invita a seguire in poche parole.\n\nFATTI NUMERATI (da Wikipedia):\n[1] (Canale di Suez) Il canale di Suez è un alveo artificiale navigabile situato in Egitto, a ovest della penisola del Sinai, tra Porto Said sul mar Mediterraneo e Suez sul Mar Rosso.\n[2] Taglia l'omonimo istmo di Suez, permettendo la navigazione diretta dal Mediterraneo all'Oceano Indiano, senza la necessità di circumnavigare l'Africa sull'Oceano Atlantico lungo la rotta del capo di Buona Speranza.\n[3] Il canale si estende dal capolinea settentrionale di Port Said al capolinea meridionale di Port Tewfik nella città di Suez.\n[4] La sua lunghezza è di 193,30 km, compresi i canali di accesso settentrionale e meridionale.\n[5] Nel 2020, più di 18.500 navi hanno attraversato il canale.\n[6] L'espansione intendeva quasi raddoppiare la capacità del Canale di Suez, passando da 49 a 97 navi al giorno.\n[7] Il \"Nuovo Canale di Suez\", come è stato ribattezzato l'ampliamento, è stato inaugurato con una cerimonia il 6 agosto 2015.\n[8] L'Autorità del Canale di Suez ha aperto ufficialmente il nuovo canale laterale nel 2016.\n[9] Il 4 aprile 1885, a Parigi, si apre la Conferenza internazionale per il Canale di Suez.\n[10] Durante la Guerra dei sei giorni del 1967 le forze israeliane hanno occupato la penisola del Sinai, tra cui l'intera sponda orientale del Canale di Suez.\nCOME USARE I FATTI: scrivi SOLO cose che si leggono nei fatti numerati, con parole tue. In fondo a ogni frase metti il numero del fatto usato tra parentesi quadre, per esempio [2]. Numeri, date e nomi: solo quelli scritti nei fatti, copiati uguali. Una domanda e l'invito a iscriversi non hanno numero. Se i fatti non parlano dell'argomento, rispondi solo {\"mancano\": \"cosa manca\"}.",
+"topic": "Il canale di Suez",
+"channel": {
+"title": "Storie di Ieri",
+"niche": "storia raccontata in breve",
+"tone": "narrativo e preciso"
+},
+"facts": [
+[
+"Canale di Suez",
+"Il canale di Suez è un alveo artificiale navigabile situato in Egitto, a ovest della penisola del Sinai, tra Porto Said sul mar Mediterraneo e Suez sul Mar Rosso."
+],
+[
+"Canale di Suez",
+"Taglia l'omonimo istmo di Suez, permettendo la navigazione diretta dal Mediterraneo all'Oceano Indiano, senza la necessità di circumnavigare l'Africa sull'Oceano Atlantico lungo la rotta del capo di Buona Speranza."
+],
+[
+"Canale di Suez",
+"Il canale si estende dal capolinea settentrionale di Port Said al capolinea meridionale di Port Tewfik nella città di Suez."
+],
+[
+"Canale di Suez",
+"La sua lunghezza è di 193,30 km, compresi i canali di accesso settentrionale e meridionale."
+],
+[
+"Canale di Suez",
+"Nel 2020, più di 18.500 navi hanno attraversato il canale."
+],
+[
+"Canale di Suez",
+"L'espansione intendeva quasi raddoppiare la capacità del Canale di Suez, passando da 49 a 97 navi al giorno."
+],
+[
+"Canale di Suez",
+"Il \"Nuovo Canale di Suez\", come è stato ribattezzato l'ampliamento, è stato inaugurato con una cerimonia il 6 agosto 2015."
+],
+[
+"Canale di Suez",
+"L'Autorità del Canale di Suez ha aperto ufficialmente il nuovo canale laterale nel 2016."
+],
+[
+"Canale di Suez",
+"Il 4 aprile 1885, a Parigi, si apre la Conferenza internazionale per il Canale di Suez."
+],
+[
+"Canale di Suez",
+"Durante la Guerra dei sei giorni del 1967 le forze israeliane hanno occupato la penisola del Sinai, tra cui l'intera sponda orientale del Canale di Suez."
+]
+]
+},
+{
+"task": "short",
+"id": "Come caccia il pipistrello",
+"system": "Sei uno sceneggiatore di YouTube Shorts di successo. Scrivi testi da leggere ad alta voce: ritmo, frasi corte, nessuna parola inutile. Rispondi solo con un oggetto JSON valido, senza markdown e senza testo prima o dopo.\nREGOLE DI SCRITTURA:\n- Contenuto originale e utile: fatti verificabili, nessuna promessa ingannevole, nessun clickbait falso.\n- Frasi brevi da leggere ad alta voce, una per shot, massimo 22 parole ciascuna.\n- Gancio forte nella prima frase, chiusura con invito a iscriversi.\n- Ogni video deve essere diverso dai precedenti del canale (YouTube penalizza i contenuti ripetitivi).",
+"prompt": "Argomento: Come caccia il pipistrello\nCanale: Scienza in Tasca · nicchia: scienza e natura spiegate semplici · tono: curioso e chiaro · lingua: it-IT\n\nStruttura (5-7 frasi, una per scena, 25-45 secondi in tutto):\n1. gancio: una domanda o un fatto sorprendente, max 12 parole\n2-5. sviluppo: un'informazione concreta per frase, con numeri o esempi quando possibile\nultima: chiusura con un invito a iscriversi legato all'argomento\nTitolo YouTube: max 70 caratteri, chiaro e incuriosente, vero (niente clickbait falso).\nDescrizione: 2-3 frasi + 3 hashtag pertinenti. Tag: 5-8 parole chiave.\n\nEsempio di risposta:\n{\"youtubeTitle\": \"Su Venere un giorno dura piu' di un anno\", \"description\": \"Venere ruota cosi' lentamente che... #spazio #venere #scienza\", \"tags\": [\"venere\", \"pianeti\", \"spazio\"], \"lines\": [\"Su Venere un giorno dura piu' di un anno. Sembra impossibile?\", \"Venere impiega 243 giorni terrestri per ruotare su se stessa.\", \"Ma ne bastano 225 per girare intorno al Sole.\", \"E ruota al contrario: li' il Sole sorge a ovest.\", \"Segui il canale per altri segreti del sistema solare.\"]}\n\nGANCIO (primi 3 secondi): massimo 12 parole, si capisce da solo e mantiene la promessa del titolo. Tipo: domanda, per esempio (non copiarlo) \"Perche' il mare e' salato, ma i fiumi no?\" Mai iniziare con \"Ciao\", \"Oggi\", \"In questo video\".\nRITMO: 5-7 frasi, 60-110 parole in tutto. Ogni frase aggiunge un fatto nuovo. L'ultima frase risponde al gancio e invita a seguire in poche parole.\n\nFATTI NUMERATI (da Wikipedia):\n[1] (Chiroptera) I chirotteri sono un ordine di mammiferi placentati comunemente noti come pipistrelli.\n[2] Il nome comune pipistrello deriverebbe dal latino vespertīliō -ōnis, a sua volta derivato da vesper -is, ovvero sera, attraverso varie alterazioni avvenute nel tempo come vipistrello o vispistrello.\n[3] Generalmente i pipistrelli hanno 7 vertebre cervicali, 11 toraciche, 4 lombari e da 0 a 10 caudali.\n[4] Sostanzialmente la differenza tra le due modalità risiede nella metodologia di caccia e nelle caratteristiche ambientali dove essa si svolge.\n[5] Sono numerosi gli animali che cacciano pipistrelli, e questi includono serpenti, rapaci notturni, uccelli da preda, alcuni passeriformi, piccoli carnivori come le genette, i gatti domestici e non ultimo l'uomo.\n[6] Lo sparviero dei pipistrelli, sembra sia l'unica specie di predatore veramente specializzato nel cacciare i chirotteri.\n[7] Anche alcune specie stesse di pipistrelli sono in grado di cacciare altri pipistrelli.\n[8] (Ecolocalizzazione) L'ecolocalizzazione, chiamata anche biosonar, è un sonar biologico usato da alcuni mammiferi quali pipistrelli, delfini ed altri Odontoceti.\n[9] Il termine è stato coniato da Donald Griffin nel 1944, che fu il primo a dimostrarne l'esistenza nei pipistrelli.\n[10] L'ecolocalizzazione è usata anche per l'orientamento e la ricerca del cibo o la caccia in vari ambienti.\nCOME USARE I FATTI: scrivi SOLO cose che si leggono nei fatti numerati, con parole tue. In fondo a ogni frase metti il numero del fatto usato tra parentesi quadre, per esempio [2]. Numeri, date e nomi: solo quelli scritti nei fatti, copiati uguali. Una domanda e l'invito a iscriversi non hanno numero. Se i fatti non parlano dell'argomento, rispondi solo {\"mancano\": \"cosa manca\"}.",
+"topic": "Come caccia il pipistrello",
+"channel": {
+"title": "Scienza in Tasca",
+"niche": "scienza e natura spiegate semplici",
+"tone": "curioso e chiaro"
+},
+"facts": [
+[
+"Chiroptera",
+"I chirotteri sono un ordine di mammiferi placentati comunemente noti come pipistrelli."
+],
+[
+"Chiroptera",
+"Il nome comune pipistrello deriverebbe dal latino vespertīliō -ōnis, a sua volta derivato da vesper -is, ovvero sera, attraverso varie alterazioni avvenute nel tempo come vipistrello o vispistrello."
+],
+[
+"Chiroptera",
+"Generalmente i pipistrelli hanno 7 vertebre cervicali, 11 toraciche, 4 lombari e da 0 a 10 caudali."
+],
+[
+"Chiroptera",
+"Sostanzialmente la differenza tra le due modalità risiede nella metodologia di caccia e nelle caratteristiche ambientali dove essa si svolge."
+],
+[
+"Chiroptera",
+"Sono numerosi gli animali che cacciano pipistrelli, e questi includono serpenti, rapaci notturni, uccelli da preda, alcuni passeriformi, piccoli carnivori come le genette, i gatti domestici e non ultimo l'uomo."
+],
+[
+"Chiroptera",
+"Lo sparviero dei pipistrelli, sembra sia l'unica specie di predatore veramente specializzato nel cacciare i chirotteri."
+],
+[
+"Chiroptera",
+"Anche alcune specie stesse di pipistrelli sono in grado di cacciare altri pipistrelli."
+],
+[
+"Ecolocalizzazione",
+"L'ecolocalizzazione, chiamata anche biosonar, è un sonar biologico usato da alcuni mammiferi quali pipistrelli, delfini ed altri Odontoceti."
+],
+[
+"Ecolocalizzazione",
+"Il termine è stato coniato da Donald Griffin nel 1944, che fu il primo a dimostrarne l'esistenza nei pipistrelli."
+],
+[
+"Ecolocalizzazione",
+"L'ecolocalizzazione è usata anche per l'orientamento e la ricerca del cibo o la caccia in vari ambienti."
+]
+]
+},
+{
+"task": "short",
+"id": "Come funziona il frigorifero",
+"system": "Sei uno sceneggiatore di YouTube Shorts di successo. Scrivi testi da leggere ad alta voce: ritmo, frasi corte, nessuna parola inutile. Rispondi solo con un oggetto JSON valido, senza markdown e senza testo prima o dopo.\nREGOLE DI SCRITTURA:\n- Contenuto originale e utile: fatti verificabili, nessuna promessa ingannevole, nessun clickbait falso.\n- Frasi brevi da leggere ad alta voce, una per shot, massimo 22 parole ciascuna.\n- Gancio forte nella prima frase, chiusura con invito a iscriversi.\n- Ogni video deve essere diverso dai precedenti del canale (YouTube penalizza i contenuti ripetitivi).",
+"prompt": "Argomento: Come funziona il frigorifero\nCanale: Come Funziona · nicchia: tecnologia di tutti i giorni · tono: veloce e pratico · lingua: it-IT\n\nStruttura (5-7 frasi, una per scena, 25-45 secondi in tutto):\n1. gancio: una domanda o un fatto sorprendente, max 12 parole\n2-5. sviluppo: un'informazione concreta per frase, con numeri o esempi quando possibile\nultima: chiusura con un invito a iscriversi legato all'argomento\nTitolo YouTube: max 70 caratteri, chiaro e incuriosente, vero (niente clickbait falso).\nDescrizione: 2-3 frasi + 3 hashtag pertinenti. Tag: 5-8 parole chiave.\n\nEsempio di risposta:\n{\"youtubeTitle\": \"Su Venere un giorno dura piu' di un anno\", \"description\": \"Venere ruota cosi' lentamente che... #spazio #venere #scienza\", \"tags\": [\"venere\", \"pianeti\", \"spazio\"], \"lines\": [\"Su Venere un giorno dura piu' di un anno. Sembra impossibile?\", \"Venere impiega 243 giorni terrestri per ruotare su se stessa.\", \"Ma ne bastano 225 per girare intorno al Sole.\", \"E ruota al contrario: li' il Sole sorge a ovest.\", \"Segui il canale per altri segreti del sistema solare.\"]}\n\nGANCIO (primi 3 secondi): massimo 12 parole, si capisce da solo e mantiene la promessa del titolo. Tipo: domanda, per esempio (non copiarlo) \"Perche' il mare e' salato, ma i fiumi no?\" Mai iniziare con \"Ciao\", \"Oggi\", \"In questo video\".\nRITMO: 5-7 frasi, 60-110 parole in tutto. Ogni frase aggiunge un fatto nuovo. L'ultima frase risponde al gancio e invita a seguire in poche parole.\n\nFATTI NUMERATI (da Wikipedia):\n[1] (Frigorifero) Alcuni modelli di frigorifero includono anche un congelatore nel medesimo corpo del dispositivo.\n[2] Un rudimentale esempio di frigorifero lo aveva la scrittrice Mary Randolph nella sua pensione di Richmond, inaugurata nel 1807.\n[3] Nel mese di maggio del 1815, Harriott Pinckney Horry trascorse alcuni giorni nella struttura di Randolph e descrisse il frigorifero nel suo diario.\n[4] All'interno di una scatola di circa un metro per un metro vi era un altro contenitore più piccolo di dieci centimetri.\n[5] Durante il XIX secolo la «conquista del freddo», ossia l'invenzione della macchina frigorifera, rivoluziona il settore della conservazione degli alimenti.\n[6] Nel 1915 lo statunitense Alfred Mellowes fu il primo a realizzare frigoriferi analoghi a quelli moderni, ossia dotati di un compressore che produce il freddo localmente e autonomamente.\n[7] Un frigorifero senza parti in movimento è stato brevettato da Albert Einstein e Leó Szilárd nel 1930.\n[8] A partire dagli anni 1990, l'utilizzo dei CFC per uso frigorifero è stato progressivamente prima limitato e poi vietato totalmente, in quanto essi sono responsabili del buco dell'ozono atmosferico.\n[9] A partire dai primi anni 2010 si stanno diffondendo frigoriferi che hanno la capacità di connessione a Internet.\n[10] Molti frigoriferi fabbricati negli anni 30' e 40' erano molto più efficienti della maggior parte dei modelli successivi.\nCOME USARE I FATTI: scrivi SOLO cose che si leggono nei fatti numerati, con parole tue. In fondo a ogni frase metti il numero del fatto usato tra parentesi quadre, per esempio [2]. Numeri, date e nomi: solo quelli scritti nei fatti, copiati uguali. Una domanda e l'invito a iscriversi non hanno numero. Se i fatti non parlano dell'argomento, rispondi solo {\"mancano\": \"cosa manca\"}.",
+"topic": "Come funziona il frigorifero",
+"channel": {
+"title": "Come Funziona",
+"niche": "tecnologia di tutti i giorni",
+"tone": "veloce e pratico"
+},
+"facts": [
+[
+"Frigorifero",
+"Alcuni modelli di frigorifero includono anche un congelatore nel medesimo corpo del dispositivo."
+],
+[
+"Frigorifero",
+"Un rudimentale esempio di frigorifero lo aveva la scrittrice Mary Randolph nella sua pensione di Richmond, inaugurata nel 1807."
+],
+[
+"Frigorifero",
+"Nel mese di maggio del 1815, Harriott Pinckney Horry trascorse alcuni giorni nella struttura di Randolph e descrisse il frigorifero nel suo diario."
+],
+[
+"Frigorifero",
+"All'interno di una scatola di circa un metro per un metro vi era un altro contenitore più piccolo di dieci centimetri."
+],
+[
+"Frigorifero",
+"Durante il XIX secolo la «conquista del freddo», ossia l'invenzione della macchina frigorifera, rivoluziona il settore della conservazione degli alimenti."
+],
+[
+"Frigorifero",
+"Nel 1915 lo statunitense Alfred Mellowes fu il primo a realizzare frigoriferi analoghi a quelli moderni, ossia dotati di un compressore che produce il freddo localmente e autonomamente."
+],
+[
+"Frigorifero",
+"Un frigorifero senza parti in movimento è stato brevettato da Albert Einstein e Leó Szilárd nel 1930."
+],
+[
+"Frigorifero",
+"A partire dagli anni 1990, l'utilizzo dei CFC per uso frigorifero è stato progressivamente prima limitato e poi vietato totalmente, in quanto essi sono responsabili del buco dell'ozono atmosferico."
+],
+[
+"Frigorifero",
+"A partire dai primi anni 2010 si stanno diffondendo frigoriferi che hanno la capacità di connessione a Internet."
+],
+[
+"Frigorifero",
+"Molti frigoriferi fabbricati negli anni 30' e 40' erano molto più efficienti della maggior parte dei modelli successivi."
+]
+]
+},
+{
+"task": "short",
+"id": "Il terremoto di Messina del 1908",
+"system": "Sei uno sceneggiatore di YouTube Shorts di successo. Scrivi testi da leggere ad alta voce: ritmo, frasi corte, nessuna parola inutile. Rispondi solo con un oggetto JSON valido, senza markdown e senza testo prima o dopo.\nREGOLE DI SCRITTURA:\n- Contenuto originale e utile: fatti verificabili, nessuna promessa ingannevole, nessun clickbait falso.\n- Frasi brevi da leggere ad alta voce, una per shot, massimo 22 parole ciascuna.\n- Gancio forte nella prima frase, chiusura con invito a iscriversi.\n- Ogni video deve essere diverso dai precedenti del canale (YouTube penalizza i contenuti ripetitivi).",
+"prompt": "Argomento: Il terremoto di Messina del 1908\nCanale: Storie di Ieri · nicchia: storia raccontata in breve · tono: narrativo e preciso · lingua: it-IT\n\nStruttura (5-7 frasi, una per scena, 25-45 secondi in tutto):\n1. gancio: una domanda o un fatto sorprendente, max 12 parole\n2-5. sviluppo: un'informazione concreta per frase, con numeri o esempi quando possibile\nultima: chiusura con un invito a iscriversi legato all'argomento\nTitolo YouTube: max 70 caratteri, chiaro e incuriosente, vero (niente clickbait falso).\nDescrizione: 2-3 frasi + 3 hashtag pertinenti. Tag: 5-8 parole chiave.\n\nEsempio di risposta:\n{\"youtubeTitle\": \"Su Venere un giorno dura piu' di un anno\", \"description\": \"Venere ruota cosi' lentamente che... #spazio #venere #scienza\", \"tags\": [\"venere\", \"pianeti\", \"spazio\"], \"lines\": [\"Su Venere un giorno dura piu' di un anno. Sembra impossibile?\", \"Venere impiega 243 giorni terrestri per ruotare su se stessa.\", \"Ma ne bastano 225 per girare intorno al Sole.\", \"E ruota al contrario: li' il Sole sorge a ovest.\", \"Segui il canale per altri segreti del sistema solare.\"]}\n\nGANCIO (primi 3 secondi): massimo 12 parole, si capisce da solo e mantiene la promessa del titolo. Tipo: fatto, per esempio (non copiarlo) \"Il tuo corpo brilla al buio, ma i tuoi occhi non lo vedono.\" Mai iniziare con \"Ciao\", \"Oggi\", \"In questo video\".\nRITMO: 5-7 frasi, 60-110 parole in tutto. Ogni frase aggiunge un fatto nuovo. L'ultima frase risponde al gancio e invita a seguire in poche parole.\n\nFATTI NUMERATI (da Wikipedia):\n[1] (Terremoto di Messina del 1908) Il terremoto di Messina del 1908 è considerato uno degli eventi sismici più catastrofici del XX secolo.\n[2] Il sisma, di magnitudo 7,1 Mw, accadde alle ore 5:20:27 del 28 dicembre 1908 e danneggiò gravemente le città di Messina e Reggio Calabria nell'arco di 37 secondi.\n[3] Secondo l'Istituto nazionale di geofisica e vulcanologia, il terremoto è stato causato da una grande faglia normale cieca a basso angolo di immersione a SE, situata principalmente al largo dello Stretto di Messina, tra le placche.\n[4] Il team ha utilizzato i dati del 1907-1908 per esaminare il modello di sollevamenti e cedimenti osservati nell'area di Messina e Calabria che presentava una forte somiglianza con quelli risultanti da altri potenti terremoti innescati da faglie normali.\n[5] Alcuni dei terremoti più forti avvenuti negli ultimi secoli si sono verificati nell'arco calabrese, come i terremoti calabresi del 1783 e del 1905 e il più catastrofico terremoto di Messina del 1908.\n[6] Il 10 dicembre un terremoto di magnitudo 4 ha danneggiato alcuni edifici a Novara di Sicilia e Montalbano Elicona, entrambi in provincia di Messina.\n[7] Lunedì 28 dicembre 1908 un terremoto di 7,25 Mw si abbatté violentemente sullo Stretto, colpendo Messina e Reggio nella primissima mattinata.\n[8] Re Vittorio Emanuele III sbarcò a Messina la mattina del 30 dicembre 1908, accompagnato dalla Regina Elena e dai ministri Vittorio Emanuele Orlando, Carlo Mirabello e Pietro Bertolini.\n[9] Venne poi approvata la legge 21 luglio 1910, n. 579, che convertì in legge i regi decreti relativi al terremoto del 28 dicembre 1908, pubblicata nella Gazzetta ufficiale n. 196 del 23 agosto 1910.\n[10] Elenco parziale delle pregevoli architetture distrutte dal terremoto del 1908 e non più ricostruite.\nCOME USARE I FATTI: scrivi SOLO cose che si leggono nei fatti numerati, con parole tue. In fondo a ogni frase metti il numero del fatto usato tra parentesi quadre, per esempio [2]. Numeri, date e nomi: solo quelli scritti nei fatti, copiati uguali. Una domanda e l'invito a iscriversi non hanno numero. Se i fatti non parlano dell'argomento, rispondi solo {\"mancano\": \"cosa manca\"}.",
+"topic": "Il terremoto di Messina del 1908",
+"channel": {
+"title": "Storie di Ieri",
+"niche": "storia raccontata in breve",
+"tone": "narrativo e preciso"
+},
+"facts": [
+[
+"Terremoto di Messina del 1908",
+"Il terremoto di Messina del 1908 è considerato uno degli eventi sismici più catastrofici del XX secolo."
+],
+[
+"Terremoto di Messina del 1908",
+"Il sisma, di magnitudo 7,1 Mw, accadde alle ore 5:20:27 del 28 dicembre 1908 e danneggiò gravemente le città di Messina e Reggio Calabria nell'arco di 37 secondi."
+],
+[
+"Terremoto di Messina del 1908",
+"Secondo l'Istituto nazionale di geofisica e vulcanologia, il terremoto è stato causato da una grande faglia normale cieca a basso angolo di immersione a SE, situata principalmente al largo dello Stretto di Messina, tra le placche."
+],
+[
+"Terremoto di Messina del 1908",
+"Il team ha utilizzato i dati del 1907-1908 per esaminare il modello di sollevamenti e cedimenti osservati nell'area di Messina e Calabria che presentava una forte somiglianza con quelli risultanti da altri potenti terremoti innescati da faglie normali."
+],
+[
+"Terremoto di Messina del 1908",
+"Alcuni dei terremoti più forti avvenuti negli ultimi secoli si sono verificati nell'arco calabrese, come i terremoti calabresi del 1783 e del 1905 e il più catastrofico terremoto di Messina del 1908."
+],
+[
+"Terremoto di Messina del 1908",
+"Il 10 dicembre un terremoto di magnitudo 4 ha danneggiato alcuni edifici a Novara di Sicilia e Montalbano Elicona, entrambi in provincia di Messina."
+],
+[
+"Terremoto di Messina del 1908",
+"Lunedì 28 dicembre 1908 un terremoto di 7,25 Mw si abbatté violentemente sullo Stretto, colpendo Messina e Reggio nella primissima mattinata."
+],
+[
+"Terremoto di Messina del 1908",
+"Re Vittorio Emanuele III sbarcò a Messina la mattina del 30 dicembre 1908, accompagnato dalla Regina Elena e dai ministri Vittorio Emanuele Orlando, Carlo Mirabello e Pietro Bertolini."
+],
+[
+"Terremoto di Messina del 1908",
+"Venne poi approvata la legge 21 luglio 1910, n. 579, che convertì in legge i regi decreti relativi al terremoto del 28 dicembre 1908, pubblicata nella Gazzetta ufficiale n. 196 del 23 agosto 1910."
+],
+[
+"Terremoto di Messina del 1908",
+"Elenco parziale delle pregevoli architetture distrutte dal terremoto del 1908 e non più ricostruite."
+]
+]
+},
+{
+"task": "short",
+"id": "Come coltivare il rosmarino",
+"system": "Sei uno sceneggiatore di YouTube Shorts di successo. Scrivi testi da leggere ad alta voce: ritmo, frasi corte, nessuna parola inutile. Rispondi solo con un oggetto JSON valido, senza markdown e senza testo prima o dopo.\nREGOLE DI SCRITTURA:\n- Contenuto originale e utile: fatti verificabili, nessuna promessa ingannevole, nessun clickbait falso.\n- Frasi brevi da leggere ad alta voce, una per shot, massimo 22 parole ciascuna.\n- Gancio forte nella prima frase, chiusura con invito a iscriversi.\n- Ogni video deve essere diverso dai precedenti del canale (YouTube penalizza i contenuti ripetitivi).",
+"prompt": "Argomento: Come coltivare il rosmarino\nCanale: Fatto in Casa · nicchia: cucina, orto e lavori di casa · tono: pratico e simpatico · lingua: it-IT\n\nStruttura (5-7 frasi, una per scena, 25-45 secondi in tutto):\n1. gancio: una domanda o un fatto sorprendente, max 12 parole\n2-5. sviluppo: un'informazione concreta per frase, con numeri o esempi quando possibile\nultima: chiusura con un invito a iscriversi legato all'argomento\nTitolo YouTube: max 70 caratteri, chiaro e incuriosente, vero (niente clickbait falso).\nDescrizione: 2-3 frasi + 3 hashtag pertinenti. Tag: 5-8 parole chiave.\n\nEsempio di risposta:\n{\"youtubeTitle\": \"Su Venere un giorno dura piu' di un anno\", \"description\": \"Venere ruota cosi' lentamente che... #spazio #venere #scienza\", \"tags\": [\"venere\", \"pianeti\", \"spazio\"], \"lines\": [\"Su Venere un giorno dura piu' di un anno. Sembra impossibile?\", \"Venere impiega 243 giorni terrestri per ruotare su se stessa.\", \"Ma ne bastano 225 per girare intorno al Sole.\", \"E ruota al contrario: li' il Sole sorge a ovest.\", \"Segui il canale per altri segreti del sistema solare.\"]}\n\nGANCIO (primi 3 secondi): massimo 12 parole, si capisce da solo e mantiene la promessa del titolo. Tipo: domanda, per esempio (non copiarlo) \"Perche' il mare e' salato, ma i fiumi no?\" Mai iniziare con \"Ciao\", \"Oggi\", \"In questo video\".\nRITMO: 5-7 frasi, 60-110 parole in tutto. Ogni frase aggiunge un fatto nuovo. L'ultima frase risponde al gancio e invita a seguire in poche parole.\n\nFATTI NUMERATI (da Wikipedia):\n[1] (Rosmarinus officinalis) L. 1753) è una pianta aromatica perenne appartenente alla famiglia delle Lamiaceae.\n[2] È coltivato e talvolta subspontaneo su quasi tutta Italia.\n[3] Pianta arbustiva sempreverde che raggiunge altezze di 50–300 cm, con radici profonde, fibrose e resistenti, ancoranti; ha fusti legnosi di colore marrone chiaro, prostrati ascendenti o eretti, molto ramificati; i giovani rami pelosi di colore grigio-verde sono a sezione quadrangolare.\n[4] I fiori ermafroditi sono sessili e piccoli, riuniti in brevi grappoli all'ascella di foglie fiorifere sovrapposte, formanti lunghi spicastri allungati, bratteati e fogliosi, con fioritura da marzo ad ottobre, nelle posizioni più riparate ad intermittenza tutto l'anno.\n[5] L'impollinazione è entomofila, cioè è mediata dagli insetti pronubi, tra cui l'ape domestica, che ne raccoglie il polline e l'abbondante nettare, da cui si ricava un ottimo miele.\n[6] I frutti sono tetracheni, con acheni liberi, oblunghi e lisci, di colore brunastro.\n[7] Richiede posizione soleggiata al riparo dai venti gelidi; terreno leggero sabbioso-torboso ben drenato; poco resistente ai climi rigidi e prolungati.\n[8] In primavera si rinnova l'impianto cimando i getti principali, per ottenere un aspetto cespuglioso, senza dover ricorrere ad interventi di potatura.\n[9] In climi più freschi ed umidi le fasi di vegetazione possono essere spostate verso l'estate.\n[10] Comunque in estate, specie se calda, la pianta tende sempre ad essere in una fase di riposo.\nCOME USARE I FATTI: scrivi SOLO cose che si leggono nei fatti numerati, con parole tue. In fondo a ogni frase metti il numero del fatto usato tra parentesi quadre, per esempio [2]. Numeri, date e nomi: solo quelli scritti nei fatti, copiati uguali. Una domanda e l'invito a iscriversi non hanno numero. Se i fatti non parlano dell'argomento, rispondi solo {\"mancano\": \"cosa manca\"}.",
+"topic": "Come coltivare il rosmarino",
+"channel": {
+"title": "Fatto in Casa",
+"niche": "cucina, orto e lavori di casa",
+"tone": "pratico e simpatico"
+},
+"facts": [
+[
+"Rosmarinus officinalis",
+"L. 1753) è una pianta aromatica perenne appartenente alla famiglia delle Lamiaceae."
+],
+[
+"Rosmarinus officinalis",
+"È coltivato e talvolta subspontaneo su quasi tutta Italia."
+],
+[
+"Rosmarinus officinalis",
+"Pianta arbustiva sempreverde che raggiunge altezze di 50–300 cm, con radici profonde, fibrose e resistenti, ancoranti; ha fusti legnosi di colore marrone chiaro, prostrati ascendenti o eretti, molto ramificati; i giovani rami pelosi di colore grigio-verde sono a sezione quadrangolare."
+],
+[
+"Rosmarinus officinalis",
+"I fiori ermafroditi sono sessili e piccoli, riuniti in brevi grappoli all'ascella di foglie fiorifere sovrapposte, formanti lunghi spicastri allungati, bratteati e fogliosi, con fioritura da marzo ad ottobre, nelle posizioni più riparate ad intermittenza tutto l'anno."
+],
+[
+"Rosmarinus officinalis",
+"L'impollinazione è entomofila, cioè è mediata dagli insetti pronubi, tra cui l'ape domestica, che ne raccoglie il polline e l'abbondante nettare, da cui si ricava un ottimo miele."
+],
+[
+"Rosmarinus officinalis",
+"I frutti sono tetracheni, con acheni liberi, oblunghi e lisci, di colore brunastro."
+],
+[
+"Rosmarinus officinalis",
+"Richiede posizione soleggiata al riparo dai venti gelidi; terreno leggero sabbioso-torboso ben drenato; poco resistente ai climi rigidi e prolungati."
+],
+[
+"Rosmarinus officinalis",
+"In primavera si rinnova l'impianto cimando i getti principali, per ottenere un aspetto cespuglioso, senza dover ricorrere ad interventi di potatura."
+],
+[
+"Rosmarinus officinalis",
+"In climi più freschi ed umidi le fasi di vegetazione possono essere spostate verso l'estate."
+],
+[
+"Rosmarinus officinalis",
+"Comunque in estate, specie se calda, la pianta tende sempre ad essere in una fase di riposo."
+]
+]
+},
+{
+"task": "short",
+"id": "Perché sbadigliamo",
+"system": "Sei uno sceneggiatore di YouTube Shorts di successo. Scrivi testi da leggere ad alta voce: ritmo, frasi corte, nessuna parola inutile. Rispondi solo con un oggetto JSON valido, senza markdown e senza testo prima o dopo.\nREGOLE DI SCRITTURA:\n- Contenuto originale e utile: fatti verificabili, nessuna promessa ingannevole, nessun clickbait falso.\n- Frasi brevi da leggere ad alta voce, una per shot, massimo 22 parole ciascuna.\n- Gancio forte nella prima frase, chiusura con invito a iscriversi.\n- Ogni video deve essere diverso dai precedenti del canale (YouTube penalizza i contenuti ripetitivi).",
+"prompt": "Argomento: Perché sbadigliamo\nCanale: Corpo e Benessere · nicchia: come funziona il corpo umano · tono: calmo e rassicurante · lingua: it-IT\n\nStruttura (5-7 frasi, una per scena, 25-45 secondi in tutto):\n1. gancio: una domanda o un fatto sorprendente, max 12 parole\n2-5. sviluppo: un'informazione concreta per frase, con numeri o esempi quando possibile\nultima: chiusura con un invito a iscriversi legato all'argomento\nTitolo YouTube: max 70 caratteri, chiaro e incuriosente, vero (niente clickbait falso).\nDescrizione: 2-3 frasi + 3 hashtag pertinenti. Tag: 5-8 parole chiave.\n\nEsempio di risposta:\n{\"youtubeTitle\": \"Su Venere un giorno dura piu' di un anno\", \"description\": \"Venere ruota cosi' lentamente che... #spazio #venere #scienza\", \"tags\": [\"venere\", \"pianeti\", \"spazio\"], \"lines\": [\"Su Venere un giorno dura piu' di un anno. Sembra impossibile?\", \"Venere impiega 243 giorni terrestri per ruotare su se stessa.\", \"Ma ne bastano 225 per girare intorno al Sole.\", \"E ruota al contrario: li' il Sole sorge a ovest.\", \"Segui il canale per altri segreti del sistema solare.\"]}\n\nGANCIO (primi 3 secondi): massimo 12 parole, si capisce da solo e mantiene la promessa del titolo. Tipo: domanda, per esempio (non copiarlo) \"Perche' il mare e' salato, ma i fiumi no?\" Mai iniziare con \"Ciao\", \"Oggi\", \"In questo video\".\nRITMO: 5-7 frasi, 60-110 parole in tutto. Ogni frase aggiunge un fatto nuovo. L'ultima frase risponde al gancio e invita a seguire in poche parole.\n\nFATTI NUMERATI (da Wikipedia):\n[1] (Sbadiglio) Uno sbadiglio è un riflesso respiratorio consistente in una profonda inalazione ed espirazione.\n[2] Pandiculazione è invece il termine utilizzato per definire l'insieme delle contrazioni muscolari che di solito accompagnano lo sbadiglio e che portano a \"sgranchirsi\".\n[3] Lo sbadiglio spontaneo è un comportamento molto antico, ampiamente presente nei vertebrati, dai pesci all'uomo.\n[4] A seconda del gruppo animale nel quale lo si ritrova, incluso l'uomo, lo sbadiglio può essere associato a vari stati, come la stanchezza, lo stress, la noia e la fame.\n[5] Le esatte cause che provocano uno sbadiglio non sono state completamente chiarite.\n[6] Alcuni studiosi sostengono che lo sbadigliare non può essere causato da una mancanza di ossigeno, come ipotizzato da altri, semplicemente perché l'atto dello sbadiglio in sé riduce sensibilmente la quantità di ossigeno immessa nei polmoni tramite il normale processo respiratorio.\n[7] Una seconda ipotesi deriva da uno studio del 2021.\n[8] Lo sbadiglio potrebbe essere un segnale involontario e spontaneo che manifesta il proprio stato di scarsa vigilanza allo scopo di aumentare l'allerta negli altri membri del gruppo.\n[9] I tempi per completare il compito dimuiscono quando il soggetto di studio abbia appena visto qualcuno sbadigliare.\n[10] Lo sbadiglio negli umani è contagioso; questo significa che, in generale, è più probabile che una persona sbadigli dopo aver percepito lo sbadiglio emesso da un'altra persona.\nCOME USARE I FATTI: scrivi SOLO cose che si leggono nei fatti numerati, con parole tue. In fondo a ogni frase metti il numero del fatto usato tra parentesi quadre, per esempio [2]. Numeri, date e nomi: solo quelli scritti nei fatti, copiati uguali. Una domanda e l'invito a iscriversi non hanno numero. Se i fatti non parlano dell'argomento, rispondi solo {\"mancano\": \"cosa manca\"}.",
+"topic": "Perché sbadigliamo",
+"channel": {
+"title": "Corpo e Benessere",
+"niche": "come funziona il corpo umano",
+"tone": "calmo e rassicurante"
+},
+"facts": [
+[
+"Sbadiglio",
+"Uno sbadiglio è un riflesso respiratorio consistente in una profonda inalazione ed espirazione."
+],
+[
+"Sbadiglio",
+"Pandiculazione è invece il termine utilizzato per definire l'insieme delle contrazioni muscolari che di solito accompagnano lo sbadiglio e che portano a \"sgranchirsi\"."
+],
+[
+"Sbadiglio",
+"Lo sbadiglio spontaneo è un comportamento molto antico, ampiamente presente nei vertebrati, dai pesci all'uomo."
+],
+[
+"Sbadiglio",
+"A seconda del gruppo animale nel quale lo si ritrova, incluso l'uomo, lo sbadiglio può essere associato a vari stati, come la stanchezza, lo stress, la noia e la fame."
+],
+[
+"Sbadiglio",
+"Le esatte cause che provocano uno sbadiglio non sono state completamente chiarite."
+],
+[
+"Sbadiglio",
+"Alcuni studiosi sostengono che lo sbadigliare non può essere causato da una mancanza di ossigeno, come ipotizzato da altri, semplicemente perché l'atto dello sbadiglio in sé riduce sensibilmente la quantità di ossigeno immessa nei polmoni tramite il normale processo respiratorio."
+],
+[
+"Sbadiglio",
+"Una seconda ipotesi deriva da uno studio del 2021."
+],
+[
+"Sbadiglio",
+"Lo sbadiglio potrebbe essere un segnale involontario e spontaneo che manifesta il proprio stato di scarsa vigilanza allo scopo di aumentare l'allerta negli altri membri del gruppo."
+],
+[
+"Sbadiglio",
+"I tempi per completare il compito dimuiscono quando il soggetto di studio abbia appena visto qualcuno sbadigliare."
+],
+[
+"Sbadiglio",
+"Lo sbadiglio negli umani è contagioso; questo significa che, in generale, è più probabile che una persona sbadigli dopo aver percepito lo sbadiglio emesso da un'altra persona."
+]
+]
+},
+{
+"task": "short",
+"id": "Come nacque il violino",
+"system": "Sei uno sceneggiatore di YouTube Shorts di successo. Scrivi testi da leggere ad alta voce: ritmo, frasi corte, nessuna parola inutile. Rispondi solo con un oggetto JSON valido, senza markdown e senza testo prima o dopo.\nREGOLE DI SCRITTURA:\n- Contenuto originale e utile: fatti verificabili, nessuna promessa ingannevole, nessun clickbait falso.\n- Frasi brevi da leggere ad alta voce, una per shot, massimo 22 parole ciascuna.\n- Gancio forte nella prima frase, chiusura con invito a iscriversi.\n- Ogni video deve essere diverso dai precedenti del canale (YouTube penalizza i contenuti ripetitivi).",
+"prompt": "Argomento: Come nacque il violino\nCanale: Storie di Ieri · nicchia: storia raccontata in breve · tono: narrativo e preciso · lingua: it-IT\n\nStruttura (5-7 frasi, una per scena, 25-45 secondi in tutto):\n1. gancio: una domanda o un fatto sorprendente, max 12 parole\n2-5. sviluppo: un'informazione concreta per frase, con numeri o esempi quando possibile\nultima: chiusura con un invito a iscriversi legato all'argomento\nTitolo YouTube: max 70 caratteri, chiaro e incuriosente, vero (niente clickbait falso).\nDescrizione: 2-3 frasi + 3 hashtag pertinenti. Tag: 5-8 parole chiave.\n\nEsempio di risposta:\n{\"youtubeTitle\": \"Su Venere un giorno dura piu' di un anno\", \"description\": \"Venere ruota cosi' lentamente che... #spazio #venere #scienza\", \"tags\": [\"venere\", \"pianeti\", \"spazio\"], \"lines\": [\"Su Venere un giorno dura piu' di un anno. Sembra impossibile?\", \"Venere impiega 243 giorni terrestri per ruotare su se stessa.\", \"Ma ne bastano 225 per girare intorno al Sole.\", \"E ruota al contrario: li' il Sole sorge a ovest.\", \"Segui il canale per altri segreti del sistema solare.\"]}\n\nGANCIO (primi 3 secondi): massimo 12 parole, si capisce da solo e mantiene la promessa del titolo. Tipo: domanda, per esempio (non copiarlo) \"Perche' il mare e' salato, ma i fiumi no?\" Mai iniziare con \"Ciao\", \"Oggi\", \"In questo video\".\nRITMO: 5-7 frasi, 60-110 parole in tutto. Ogni frase aggiunge un fatto nuovo. L'ultima frase risponde al gancio e invita a seguire in poche parole.\n\nFATTI NUMERATI (da Wikipedia):\n[1] (Violino) Il violino è uno strumento musicale della famiglia degli archi, dotato di quattro corde accordate ad intervalli di quinta.\n[2] Il musicista che suona il violino è detto violinista; l'artigiano che lo costruisce o lo ripara è il liutaio.\n[3] Si tratta dello strumento più piccolo e dalla tessitura più acuta tra i membri della sua famiglia.\n[4] La corda più bassa è il sol2, il sol subito sotto al do centrale del pianoforte; le altre corde sono, in ordine di frequenza, il re3, il la3 e il mi4.\n[5] Le parti per violino utilizzano la chiave di violino.\n[6] Il più noto violinista di tutti i tempi fu l'italiano Niccolò Paganini, nato a Genova nel 1782 e morto a Nizza nel 1840.\n[7] Il violino, essenzialmente, è costituito dalla cassa armonica e dal manico, innestato nella parte superiore della cassa; tutte le parti sono di legno.\n[8] I violini di Antonio Stradivari hanno la cassa armonica lunga più di 36,2 cm nel periodo \"sperimentale\", mentre si assestano tra i 35 ed i 35,8 nella maturità.\n[9] Le cifre dall'1 al 4 a volte compaiono sulle parti per violino, specialmente nelle edizioni a carattere didattico, per indicare quale dito deve essere usato poiché la mano si può spostare nelle diverse posizioni lungo il manico.\n[10] Al 1890 risale la trascizione della fiaba popolare \"La creazione del violino\", che descrive l'origine dello strumento nel folklore romaní.\nCOME USARE I FATTI: scrivi SOLO cose che si leggono nei fatti numerati, con parole tue. In fondo a ogni frase metti il numero del fatto usato tra parentesi quadre, per esempio [2]. Numeri, date e nomi: solo quelli scritti nei fatti, copiati uguali. Una domanda e l'invito a iscriversi non hanno numero. Se i fatti non parlano dell'argomento, rispondi solo {\"mancano\": \"cosa manca\"}.",
+"topic": "Come nacque il violino",
+"channel": {
+"title": "Storie di Ieri",
+"niche": "storia raccontata in breve",
+"tone": "narrativo e preciso"
+},
+"facts": [
+[
+"Violino",
+"Il violino è uno strumento musicale della famiglia degli archi, dotato di quattro corde accordate ad intervalli di quinta."
+],
+[
+"Violino",
+"Il musicista che suona il violino è detto violinista; l'artigiano che lo costruisce o lo ripara è il liutaio."
+],
+[
+"Violino",
+"Si tratta dello strumento più piccolo e dalla tessitura più acuta tra i membri della sua famiglia."
+],
+[
+"Violino",
+"La corda più bassa è il sol2, il sol subito sotto al do centrale del pianoforte; le altre corde sono, in ordine di frequenza, il re3, il la3 e il mi4."
+],
+[
+"Violino",
+"Le parti per violino utilizzano la chiave di violino."
+],
+[
+"Violino",
+"Il più noto violinista di tutti i tempi fu l'italiano Niccolò Paganini, nato a Genova nel 1782 e morto a Nizza nel 1840."
+],
+[
+"Violino",
+"Il violino, essenzialmente, è costituito dalla cassa armonica e dal manico, innestato nella parte superiore della cassa; tutte le parti sono di legno."
+],
+[
+"Violino",
+"I violini di Antonio Stradivari hanno la cassa armonica lunga più di 36,2 cm nel periodo \"sperimentale\", mentre si assestano tra i 35 ed i 35,8 nella maturità."
+],
+[
+"Violino",
+"Le cifre dall'1 al 4 a volte compaiono sulle parti per violino, specialmente nelle edizioni a carattere didattico, per indicare quale dito deve essere usato poiché la mano si può spostare nelle diverse posizioni lungo il manico."
+],
+[
+"Violino",
+"Al 1890 risale la trascizione della fiaba popolare \"La creazione del violino\", che descrive l'origine dello strumento nel folklore romaní."
+]
+]
+},
+{
+"task": "short",
+"id": "Cos'è il cuneo fiscale",
+"system": "Sei uno sceneggiatore di YouTube Shorts di successo. Scrivi testi da leggere ad alta voce: ritmo, frasi corte, nessuna parola inutile. Rispondi solo con un oggetto JSON valido, senza markdown e senza testo prima o dopo.\nREGOLE DI SCRITTURA:\n- Contenuto originale e utile: fatti verificabili, nessuna promessa ingannevole, nessun clickbait falso.\n- Frasi brevi da leggere ad alta voce, una per shot, massimo 22 parole ciascuna.\n- Gancio forte nella prima frase, chiusura con invito a iscriversi.\n- Ogni video deve essere diverso dai precedenti del canale (YouTube penalizza i contenuti ripetitivi).",
+"prompt": "Argomento: Cos'è il cuneo fiscale\nCanale: Soldi Chiari · nicchia: economia e soldi spiegati semplici · tono: concreto e senza gergo · lingua: it-IT\n\nStruttura (5-7 frasi, una per scena, 25-45 secondi in tutto):\n1. gancio: una domanda o un fatto sorprendente, max 12 parole\n2-5. sviluppo: un'informazione concreta per frase, con numeri o esempi quando possibile\nultima: chiusura con un invito a iscriversi legato all'argomento\nTitolo YouTube: max 70 caratteri, chiaro e incuriosente, vero (niente clickbait falso).\nDescrizione: 2-3 frasi + 3 hashtag pertinenti. Tag: 5-8 parole chiave.\n\nEsempio di risposta:\n{\"youtubeTitle\": \"Su Venere un giorno dura piu' di un anno\", \"description\": \"Venere ruota cosi' lentamente che... #spazio #venere #scienza\", \"tags\": [\"venere\", \"pianeti\", \"spazio\"], \"lines\": [\"Su Venere un giorno dura piu' di un anno. Sembra impossibile?\", \"Venere impiega 243 giorni terrestri per ruotare su se stessa.\", \"Ma ne bastano 225 per girare intorno al Sole.\", \"E ruota al contrario: li' il Sole sorge a ovest.\", \"Segui il canale per altri segreti del sistema solare.\"]}\n\nGANCIO (primi 3 secondi): massimo 12 parole, si capisce da solo e mantiene la promessa del titolo. Tipo: domanda, per esempio (non copiarlo) \"Perche' il mare e' salato, ma i fiumi no?\" Mai iniziare con \"Ciao\", \"Oggi\", \"In questo video\".\nRITMO: 5-7 frasi, 60-110 parole in tutto. Ogni frase aggiunge un fatto nuovo. L'ultima frase risponde al gancio e invita a seguire in poche parole.\n\nFATTI NUMERATI (da Wikipedia):\n[1] (Cuneo fiscale) Il cuneo fiscale è un indicatore degli effetti della tassazione sul reddito dei lavoratori, l'occupazione e il mercato del lavoro.\n[2] Il cuneo fiscale è la deviazione dal punto di equilibrio prezzo/quantità come risultato della tassazione che obbliga i consumatori a pagare di più per un bene e i fornitori a ricevere di meno.\n[3] In Europa un elevato carico fiscale ha creato grandi effetti marginali del cuneo fiscale.\n[4] Il cuneo fiscale è un indicatore percentuale che indica il rapporto tra tutte le imposte sul lavoro relative al fisco.\n[5] Le imposte considerate nella determinazione del cuneo fiscale sono sia a carico del datore di lavoro o committente sia del lavoratore dipendente o autonomo o libero professionista.\n[6] Sottraendo quindi al costo complessivo del lavoro la somma delle imposte che determinano il cuneo fiscale, si ricava il reddito reale netto disponibile percepito dal lavoratore.\n[7] La differenza tra il cuneo fiscale e il cuneo previdenziale rappresenta quindi la tassazione posta sul rapporto giuridico di lavoro con destinazione per la fiscalità generale ossia al finanziamento della spesa pubblica indivisibile.\n[8] Nei paesi OCSE il cuneo fiscale oscilla tra le percentuali superiori al 50% di Belgio, Germania, Francia e Ungheria e quelle inferiori al 19% di Messico e Corea.\n[9] Sempre dalla stessa fonte appare come il cuneo fiscale in Italia sia diminuito dal 46,4% del 2000, al 45,2% del 2006.\n[10] Con la Finanziaria 2007 il Governo Prodi ha effettuato un primo taglio del cuneo fiscale.\nCOME USARE I FATTI: scrivi SOLO cose che si leggono nei fatti numerati, con parole tue. In fondo a ogni frase metti il numero del fatto usato tra parentesi quadre, per esempio [2]. Numeri, date e nomi: solo quelli scritti nei fatti, copiati uguali. Una domanda e l'invito a iscriversi non hanno numero. Se i fatti non parlano dell'argomento, rispondi solo {\"mancano\": \"cosa manca\"}.",
+"topic": "Cos'è il cuneo fiscale",
+"channel": {
+"title": "Soldi Chiari",
+"niche": "economia e soldi spiegati semplici",
+"tone": "concreto e senza gergo"
+},
+"facts": [
+[
+"Cuneo fiscale",
+"Il cuneo fiscale è un indicatore degli effetti della tassazione sul reddito dei lavoratori, l'occupazione e il mercato del lavoro."
+],
+[
+"Cuneo fiscale",
+"Il cuneo fiscale è la deviazione dal punto di equilibrio prezzo/quantità come risultato della tassazione che obbliga i consumatori a pagare di più per un bene e i fornitori a ricevere di meno."
+],
+[
+"Cuneo fiscale",
+"In Europa un elevato carico fiscale ha creato grandi effetti marginali del cuneo fiscale."
+],
+[
+"Cuneo fiscale",
+"Il cuneo fiscale è un indicatore percentuale che indica il rapporto tra tutte le imposte sul lavoro relative al fisco."
+],
+[
+"Cuneo fiscale",
+"Le imposte considerate nella determinazione del cuneo fiscale sono sia a carico del datore di lavoro o committente sia del lavoratore dipendente o autonomo o libero professionista."
+],
+[
+"Cuneo fiscale",
+"Sottraendo quindi al costo complessivo del lavoro la somma delle imposte che determinano il cuneo fiscale, si ricava il reddito reale netto disponibile percepito dal lavoratore."
+],
+[
+"Cuneo fiscale",
+"La differenza tra il cuneo fiscale e il cuneo previdenziale rappresenta quindi la tassazione posta sul rapporto giuridico di lavoro con destinazione per la fiscalità generale ossia al finanziamento della spesa pubblica indivisibile."
+],
+[
+"Cuneo fiscale",
+"Nei paesi OCSE il cuneo fiscale oscilla tra le percentuali superiori al 50% di Belgio, Germania, Francia e Ungheria e quelle inferiori al 19% di Messico e Corea."
+],
+[
+"Cuneo fiscale",
+"Sempre dalla stessa fonte appare come il cuneo fiscale in Italia sia diminuito dal 46,4% del 2000, al 45,2% del 2006."
+],
+[
+"Cuneo fiscale",
+"Con la Finanziaria 2007 il Governo Prodi ha effettuato un primo taglio del cuneo fiscale."
+]
+]
+},
+{
+"task": "short",
+"id": "La savana africana",
+"system": "Sei uno sceneggiatore di YouTube Shorts di successo. Scrivi testi da leggere ad alta voce: ritmo, frasi corte, nessuna parola inutile. Rispondi solo con un oggetto JSON valido, senza markdown e senza testo prima o dopo.\nREGOLE DI SCRITTURA:\n- Contenuto originale e utile: fatti verificabili, nessuna promessa ingannevole, nessun clickbait falso.\n- Frasi brevi da leggere ad alta voce, una per shot, massimo 22 parole ciascuna.\n- Gancio forte nella prima frase, chiusura con invito a iscriversi.\n- Ogni video deve essere diverso dai precedenti del canale (YouTube penalizza i contenuti ripetitivi).",
+"prompt": "Argomento: La savana africana\nCanale: Scienza in Tasca · nicchia: scienza e natura spiegate semplici · tono: curioso e chiaro · lingua: it-IT\n\nStruttura (5-7 frasi, una per scena, 25-45 secondi in tutto):\n1. gancio: una domanda o un fatto sorprendente, max 12 parole\n2-5. sviluppo: un'informazione concreta per frase, con numeri o esempi quando possibile\nultima: chiusura con un invito a iscriversi legato all'argomento\nTitolo YouTube: max 70 caratteri, chiaro e incuriosente, vero (niente clickbait falso).\nDescrizione: 2-3 frasi + 3 hashtag pertinenti. Tag: 5-8 parole chiave.\n\nEsempio di risposta:\n{\"youtubeTitle\": \"Su Venere un giorno dura piu' di un anno\", \"description\": \"Venere ruota cosi' lentamente che... #spazio #venere #scienza\", \"tags\": [\"venere\", \"pianeti\", \"spazio\"], \"lines\": [\"Su Venere un giorno dura piu' di un anno. Sembra impossibile?\", \"Venere impiega 243 giorni terrestri per ruotare su se stessa.\", \"Ma ne bastano 225 per girare intorno al Sole.\", \"E ruota al contrario: li' il Sole sorge a ovest.\", \"Segui il canale per altri segreti del sistema solare.\"]}\n\nGANCIO (primi 3 secondi): massimo 12 parole, si capisce da solo e mantiene la promessa del titolo. Tipo: fatto, per esempio (non copiarlo) \"Il tuo corpo brilla al buio, ma i tuoi occhi non lo vedono.\" Mai iniziare con \"Ciao\", \"Oggi\", \"In questo video\".\nRITMO: 5-7 frasi, 60-110 parole in tutto. Ogni frase aggiunge un fatto nuovo. L'ultima frase risponde al gancio e invita a seguire in poche parole.\n\nFATTI NUMERATI (da Wikipedia):\n[1] (Savana) La savana è un bioma terrestre soprattutto subtropicale e tropicale localizzato tra 10 e 20° di latitudine e caratterizzato da una stagione secca e da una stagione umida.\n[2] La vegetazione è a prevalenza di arbusti e alberi distanziati da non dar luogo a una volta chiusa.\n[3] Questo tipo di ambiente si trova in molte zone di transizione fra la foresta pluviale e il deserto o la steppa in Africa centrale, Centro e Sud America, India, Indocina e Australia, ma può essere presente anche ad altre latitudini.\n[4] Le savane possono formarsi in seguito alla presenza di specifiche condizioni climatiche, oppure a causa di incendi stagionali o particolari faune caratteristiche del suolo.\n[5] Le savane tropicali e subtropicali sono determinate principalmente dalla scarsità e marcata stagionalità delle precipitazioni.\n[6] Precipitazioni inferiori ai 1000–2000 mm all'anno sono infatti insufficienti allo sviluppo di alberi e arbusti, e determinano regioni di sola prateria erbosa, quali si trovano tipicamente ai margini dei deserti subtropicali.\n[7] Regioni di savana determinata esclusivamente o principalmente da fattori climatici si trovano per esempio in Africa occidentale e centrale.\n[8] Presenti in regioni a piovosità relativamente elevate, dove il livello delle precipitazioni consentirebbe in linea di principio lo sviluppo di una foresta, dipendono spesso dagli incendi stagionali.\n[9] Nelle savane che devono la loro esistenza soprattutto agli incendi stagionali, predominano tipicamente le specie vegetali che sono più resistenti al fuoco o che possono trarre vantaggio dal fuoco nella competizione con le altre specie.\n[10] Incendi antropogeni sono oggi determinanti anche per la sopravvivenza di importanti aree di savana protetta; per esempio, in alcuni parchi faunistici africani gli incendi periodici sono esplicitamente previsti dai programmi di conservazione ambientale.\nCOME USARE I FATTI: scrivi SOLO cose che si leggono nei fatti numerati, con parole tue. In fondo a ogni frase metti il numero del fatto usato tra parentesi quadre, per esempio [2]. Numeri, date e nomi: solo quelli scritti nei fatti, copiati uguali. Una domanda e l'invito a iscriversi non hanno numero. Se i fatti non parlano dell'argomento, rispondi solo {\"mancano\": \"cosa manca\"}.",
+"topic": "La savana africana",
+"channel": {
+"title": "Scienza in Tasca",
+"niche": "scienza e natura spiegate semplici",
+"tone": "curioso e chiaro"
+},
+"facts": [
+[
+"Savana",
+"La savana è un bioma terrestre soprattutto subtropicale e tropicale localizzato tra 10 e 20° di latitudine e caratterizzato da una stagione secca e da una stagione umida."
+],
+[
+"Savana",
+"La vegetazione è a prevalenza di arbusti e alberi distanziati da non dar luogo a una volta chiusa."
+],
+[
+"Savana",
+"Questo tipo di ambiente si trova in molte zone di transizione fra la foresta pluviale e il deserto o la steppa in Africa centrale, Centro e Sud America, India, Indocina e Australia, ma può essere presente anche ad altre latitudini."
+],
+[
+"Savana",
+"Le savane possono formarsi in seguito alla presenza di specifiche condizioni climatiche, oppure a causa di incendi stagionali o particolari faune caratteristiche del suolo."
+],
+[
+"Savana",
+"Le savane tropicali e subtropicali sono determinate principalmente dalla scarsità e marcata stagionalità delle precipitazioni."
+],
+[
+"Savana",
+"Precipitazioni inferiori ai 1000–2000 mm all'anno sono infatti insufficienti allo sviluppo di alberi e arbusti, e determinano regioni di sola prateria erbosa, quali si trovano tipicamente ai margini dei deserti subtropicali."
+],
+[
+"Savana",
+"Regioni di savana determinata esclusivamente o principalmente da fattori climatici si trovano per esempio in Africa occidentale e centrale."
+],
+[
+"Savana",
+"Presenti in regioni a piovosità relativamente elevate, dove il livello delle precipitazioni consentirebbe in linea di principio lo sviluppo di una foresta, dipendono spesso dagli incendi stagionali."
+],
+[
+"Savana",
+"Nelle savane che devono la loro esistenza soprattutto agli incendi stagionali, predominano tipicamente le specie vegetali che sono più resistenti al fuoco o che possono trarre vantaggio dal fuoco nella competizione con le altre specie."
+],
+[
+"Savana",
+"Incendi antropogeni sono oggi determinanti anche per la sopravvivenza di importanti aree di savana protetta; per esempio, in alcuni parchi faunistici africani gli incendi periodici sono esplicitamente previsti dai programmi di conservazione ambientale."
+]
+]
+},
+{
+"task": "short",
+"id": "Come funziona il codice a barre",
+"system": "Sei uno sceneggiatore di YouTube Shorts di successo. Scrivi testi da leggere ad alta voce: ritmo, frasi corte, nessuna parola inutile. Rispondi solo con un oggetto JSON valido, senza markdown e senza testo prima o dopo.\nREGOLE DI SCRITTURA:\n- Contenuto originale e utile: fatti verificabili, nessuna promessa ingannevole, nessun clickbait falso.\n- Frasi brevi da leggere ad alta voce, una per shot, massimo 22 parole ciascuna.\n- Gancio forte nella prima frase, chiusura con invito a iscriversi.\n- Ogni video deve essere diverso dai precedenti del canale (YouTube penalizza i contenuti ripetitivi).",
+"prompt": "Argomento: Come funziona il codice a barre\nCanale: Come Funziona · nicchia: tecnologia di tutti i giorni · tono: veloce e pratico · lingua: it-IT\n\nStruttura (5-7 frasi, una per scena, 25-45 secondi in tutto):\n1. gancio: una domanda o un fatto sorprendente, max 12 parole\n2-5. sviluppo: un'informazione concreta per frase, con numeri o esempi quando possibile\nultima: chiusura con un invito a iscriversi legato all'argomento\nTitolo YouTube: max 70 caratteri, chiaro e incuriosente, vero (niente clickbait falso).\nDescrizione: 2-3 frasi + 3 hashtag pertinenti. Tag: 5-8 parole chiave.\n\nEsempio di risposta:\n{\"youtubeTitle\": \"Su Venere un giorno dura piu' di un anno\", \"description\": \"Venere ruota cosi' lentamente che... #spazio #venere #scienza\", \"tags\": [\"venere\", \"pianeti\", \"spazio\"], \"lines\": [\"Su Venere un giorno dura piu' di un anno. Sembra impossibile?\", \"Venere impiega 243 giorni terrestri per ruotare su se stessa.\", \"Ma ne bastano 225 per girare intorno al Sole.\", \"E ruota al contrario: li' il Sole sorge a ovest.\", \"Segui il canale per altri segreti del sistema solare.\"]}\n\nGANCIO (primi 3 secondi): massimo 12 parole, si capisce da solo e mantiene la promessa del titolo. Tipo: domanda, per esempio (non copiarlo) \"Perche' il mare e' salato, ma i fiumi no?\" Mai iniziare con \"Ciao\", \"Oggi\", \"In questo video\".\nRITMO: 5-7 frasi, 60-110 parole in tutto. Ogni frase aggiunge un fatto nuovo. L'ultima frase risponde al gancio e invita a seguire in poche parole.\n\nFATTI NUMERATI (da Wikipedia):\n[1] (Codice a barre) Il codice a barre è un codice di identificazione costituito da un insieme di elementi grafici a contrasto elevato destinati alla lettura per mezzo di un sensore a scansione e decodificati per restituire l'informazione in essi contenuta.\n[2] L'idea dei codici a barre fu sviluppata da Norman Joseph Woodland e Bernard Silver, all'epoca studenti di ingegneria dell'Università di Drexel.\n[3] Una delle prime idee era stata quella di utilizzare il Codice Morse stampato ed esteso in senso verticale, realizzando così barre strette e barre larghe.\n[4] In seguito utilizzarono dei codici a barre ovali e brevettarono la loro invenzione per la prima volta nel 1952.\n[5] Nel 1972, un grande magazzino di Cincinnati fece degli esperimenti con un lettore con l'aiuto della RCA, ma i codici a barre ovali si macchiavano facilmente o si producevano delle sbavature durante la stampa, per cui l'esperimento fu un insuccesso.\n[6] Nel frattempo, Woodland sviluppò presso IBM i codici a barre lineari, che furono adottati il 3 aprile 1973 con il nome \"UPC\".\n[7] Il 26 giugno 1974 presso un supermarket a Troy, nell'Ohio, il primo prodotto veniva venduto utilizzando un lettore di codici a barre prodotto dalla Photographic Sciences Corporation.\n[8] Per permettere la correttezza della lettura del codice a barre, è previsto un codice di controllo.\n[9] Sono codici a barre a 2 dimensioni, adatti per essere letti con apparecchi fotografici e smartphone.\n[10] I codici a barre permettono l'identificazione dei convogli in transito in alcune tratte ferroviarie o nelle linee della metropolitana.\nCOME USARE I FATTI: scrivi SOLO cose che si leggono nei fatti numerati, con parole tue. In fondo a ogni frase metti il numero del fatto usato tra parentesi quadre, per esempio [2]. Numeri, date e nomi: solo quelli scritti nei fatti, copiati uguali. Una domanda e l'invito a iscriversi non hanno numero. Se i fatti non parlano dell'argomento, rispondi solo {\"mancano\": \"cosa manca\"}.",
+"topic": "Come funziona il codice a barre",
+"channel": {
+"title": "Come Funziona",
+"niche": "tecnologia di tutti i giorni",
+"tone": "veloce e pratico"
+},
+"facts": [
+[
+"Codice a barre",
+"Il codice a barre è un codice di identificazione costituito da un insieme di elementi grafici a contrasto elevato destinati alla lettura per mezzo di un sensore a scansione e decodificati per restituire l'informazione in essi contenuta."
+],
+[
+"Codice a barre",
+"L'idea dei codici a barre fu sviluppata da Norman Joseph Woodland e Bernard Silver, all'epoca studenti di ingegneria dell'Università di Drexel."
+],
+[
+"Codice a barre",
+"Una delle prime idee era stata quella di utilizzare il Codice Morse stampato ed esteso in senso verticale, realizzando così barre strette e barre larghe."
+],
+[
+"Codice a barre",
+"In seguito utilizzarono dei codici a barre ovali e brevettarono la loro invenzione per la prima volta nel 1952."
+],
+[
+"Codice a barre",
+"Nel 1972, un grande magazzino di Cincinnati fece degli esperimenti con un lettore con l'aiuto della RCA, ma i codici a barre ovali si macchiavano facilmente o si producevano delle sbavature durante la stampa, per cui l'esperimento fu un insuccesso."
+],
+[
+"Codice a barre",
+"Nel frattempo, Woodland sviluppò presso IBM i codici a barre lineari, che furono adottati il 3 aprile 1973 con il nome \"UPC\"."
+],
+[
+"Codice a barre",
+"Il 26 giugno 1974 presso un supermarket a Troy, nell'Ohio, il primo prodotto veniva venduto utilizzando un lettore di codici a barre prodotto dalla Photographic Sciences Corporation."
+],
+[
+"Codice a barre",
+"Per permettere la correttezza della lettura del codice a barre, è previsto un codice di controllo."
+],
+[
+"Codice a barre",
+"Sono codici a barre a 2 dimensioni, adatti per essere letti con apparecchi fotografici e smartphone."
+],
+[
+"Codice a barre",
+"I codici a barre permettono l'identificazione dei convogli in transito in alcune tratte ferroviarie o nelle linee della metropolitana."
+]
+]
+},
+{
+"task": "short",
+"id": "La spedizione dei Mille",
+"system": "Sei uno sceneggiatore di YouTube Shorts di successo. Scrivi testi da leggere ad alta voce: ritmo, frasi corte, nessuna parola inutile. Rispondi solo con un oggetto JSON valido, senza markdown e senza testo prima o dopo.\nREGOLE DI SCRITTURA:\n- Contenuto originale e utile: fatti verificabili, nessuna promessa ingannevole, nessun clickbait falso.\n- Frasi brevi da leggere ad alta voce, una per shot, massimo 22 parole ciascuna.\n- Gancio forte nella prima frase, chiusura con invito a iscriversi.\n- Ogni video deve essere diverso dai precedenti del canale (YouTube penalizza i contenuti ripetitivi).",
+"prompt": "Argomento: La spedizione dei Mille\nCanale: Storie di Ieri · nicchia: storia raccontata in breve · tono: narrativo e preciso · lingua: it-IT\n\nStruttura (5-7 frasi, una per scena, 25-45 secondi in tutto):\n1. gancio: una domanda o un fatto sorprendente, max 12 parole\n2-5. sviluppo: un'informazione concreta per frase, con numeri o esempi quando possibile\nultima: chiusura con un invito a iscriversi legato all'argomento\nTitolo YouTube: max 70 caratteri, chiaro e incuriosente, vero (niente clickbait falso).\nDescrizione: 2-3 frasi + 3 hashtag pertinenti. Tag: 5-8 parole chiave.\n\nEsempio di risposta:\n{\"youtubeTitle\": \"Su Venere un giorno dura piu' di un anno\", \"description\": \"Venere ruota cosi' lentamente che... #spazio #venere #scienza\", \"tags\": [\"venere\", \"pianeti\", \"spazio\"], \"lines\": [\"Su Venere un giorno dura piu' di un anno. Sembra impossibile?\", \"Venere impiega 243 giorni terrestri per ruotare su se stessa.\", \"Ma ne bastano 225 per girare intorno al Sole.\", \"E ruota al contrario: li' il Sole sorge a ovest.\", \"Segui il canale per altri segreti del sistema solare.\"]}\n\nGANCIO (primi 3 secondi): massimo 12 parole, si capisce da solo e mantiene la promessa del titolo. Tipo: fatto, per esempio (non copiarlo) \"Il tuo corpo brilla al buio, ma i tuoi occhi non lo vedono.\" Mai iniziare con \"Ciao\", \"Oggi\", \"In questo video\".\nRITMO: 5-7 frasi, 60-110 parole in tutto. Ogni frase aggiunge un fatto nuovo. L'ultima frase risponde al gancio e invita a seguire in poche parole.\n\nFATTI NUMERATI (da Wikipedia):\n[1] (Spedizione dei Mille) La spedizione dei Mille fu uno degli episodi cruciali del Risorgimento.\n[2] Lo scopo della spedizione era di rovesciare il governo borbonico e appoggiare le rivolte scoppiate sull'isola.\n[3] Dopo una campagna di pochi mesi con alcune battaglie vittoriose contro l'esercito borbonico, i Mille e il neonato esercito meridionale riuscirono a conquistare tutto il Regno delle Due Sicilie, permettendone l'annessione al nascente Regno d'Italia.\n[4] I Mille, affiancati da 500 \"picciotti\", ebbero un primo scontro il 15 maggio 1860 nella battaglia di Calatafimi contro circa 3.000 soldati borbonici guidati dal generale Francesco Landi.\n[5] Il 26 ottobre Vittorio Emanuele II incontrò Giuseppe Garibaldi, in quello che diverrà noto come l'incontro di Teano: si concludeva così simbolicamente la Spedizione dei Mille.\n[6] \"Fatta l'Italia, bisogna fare gli Italiani\": questo motto, attribuito dai più a Massimo d'Azeglio, ma da alcuni anche a Ferdinando Martini, avrebbe ispirato tutta la politica successiva alla spedizione dei Mille.\n[7] La spedizione dei Mille è un passaggio obbligato per capire la storia dello Stato unitario italiano e ha generato diverse controversie su come sia stato concepito.\n[8] Qualche corrente di pensiero ritiene che la spedizione dei Mille sia stata narrata in modo \"agiografico\" dalla storiografia tradizionale.\n[9] La spedizione dei Mille è stata molto rappresentata per immagini, quasi sempre disegni, effettuati anche da corrispondenti dei giornali sui luoghi dove si svolgevano i fatti.\n[10] Si tratta a volte di immagini forse un po’ retoriche o idealizzate, che comunque sono entrate nell’immaginario popolare, contribuendo a far conoscere la spedizione dei Mille e ad alimentarne il mito.\nCOME USARE I FATTI: scrivi SOLO cose che si leggono nei fatti numerati, con parole tue. In fondo a ogni frase metti il numero del fatto usato tra parentesi quadre, per esempio [2]. Numeri, date e nomi: solo quelli scritti nei fatti, copiati uguali. Una domanda e l'invito a iscriversi non hanno numero. Se i fatti non parlano dell'argomento, rispondi solo {\"mancano\": \"cosa manca\"}.",
+"topic": "La spedizione dei Mille",
+"channel": {
+"title": "Storie di Ieri",
+"niche": "storia raccontata in breve",
+"tone": "narrativo e preciso"
+},
+"facts": [
+[
+"Spedizione dei Mille",
+"La spedizione dei Mille fu uno degli episodi cruciali del Risorgimento."
+],
+[
+"Spedizione dei Mille",
+"Lo scopo della spedizione era di rovesciare il governo borbonico e appoggiare le rivolte scoppiate sull'isola."
+],
+[
+"Spedizione dei Mille",
+"Dopo una campagna di pochi mesi con alcune battaglie vittoriose contro l'esercito borbonico, i Mille e il neonato esercito meridionale riuscirono a conquistare tutto il Regno delle Due Sicilie, permettendone l'annessione al nascente Regno d'Italia."
+],
+[
+"Spedizione dei Mille",
+"I Mille, affiancati da 500 \"picciotti\", ebbero un primo scontro il 15 maggio 1860 nella battaglia di Calatafimi contro circa 3.000 soldati borbonici guidati dal generale Francesco Landi."
+],
+[
+"Spedizione dei Mille",
+"Il 26 ottobre Vittorio Emanuele II incontrò Giuseppe Garibaldi, in quello che diverrà noto come l'incontro di Teano: si concludeva così simbolicamente la Spedizione dei Mille."
+],
+[
+"Spedizione dei Mille",
+"\"Fatta l'Italia, bisogna fare gli Italiani\": questo motto, attribuito dai più a Massimo d'Azeglio, ma da alcuni anche a Ferdinando Martini, avrebbe ispirato tutta la politica successiva alla spedizione dei Mille."
+],
+[
+"Spedizione dei Mille",
+"La spedizione dei Mille è un passaggio obbligato per capire la storia dello Stato unitario italiano e ha generato diverse controversie su come sia stato concepito."
+],
+[
+"Spedizione dei Mille",
+"Qualche corrente di pensiero ritiene che la spedizione dei Mille sia stata narrata in modo \"agiografico\" dalla storiografia tradizionale."
+],
+[
+"Spedizione dei Mille",
+"La spedizione dei Mille è stata molto rappresentata per immagini, quasi sempre disegni, effettuati anche da corrispondenti dei giornali sui luoghi dove si svolgevano i fatti."
+],
+[
+"Spedizione dei Mille",
+"Si tratta a volte di immagini forse un po’ retoriche o idealizzate, che comunque sono entrate nell’immaginario popolare, contribuendo a far conoscere la spedizione dei Mille e ad alimentarne il mito."
+]
+]
+},
+{
+"task": "short",
+"id": "Perché i fenicotteri sono rosa",
+"system": "Sei uno sceneggiatore di YouTube Shorts di successo. Scrivi testi da leggere ad alta voce: ritmo, frasi corte, nessuna parola inutile. Rispondi solo con un oggetto JSON valido, senza markdown e senza testo prima o dopo.\nREGOLE DI SCRITTURA:\n- Contenuto originale e utile: fatti verificabili, nessuna promessa ingannevole, nessun clickbait falso.\n- Frasi brevi da leggere ad alta voce, una per shot, massimo 22 parole ciascuna.\n- Gancio forte nella prima frase, chiusura con invito a iscriversi.\n- Ogni video deve essere diverso dai precedenti del canale (YouTube penalizza i contenuti ripetitivi).",
+"prompt": "Argomento: Perché i fenicotteri sono rosa\nCanale: Scienza in Tasca · nicchia: scienza e natura spiegate semplici · tono: curioso e chiaro · lingua: it-IT\n\nStruttura (5-7 frasi, una per scena, 25-45 secondi in tutto):\n1. gancio: una domanda o un fatto sorprendente, max 12 parole\n2-5. sviluppo: un'informazione concreta per frase, con numeri o esempi quando possibile\nultima: chiusura con un invito a iscriversi legato all'argomento\nTitolo YouTube: max 70 caratteri, chiaro e incuriosente, vero (niente clickbait falso).\nDescrizione: 2-3 frasi + 3 hashtag pertinenti. Tag: 5-8 parole chiave.\n\nEsempio di risposta:\n{\"youtubeTitle\": \"Su Venere un giorno dura piu' di un anno\", \"description\": \"Venere ruota cosi' lentamente che... #spazio #venere #scienza\", \"tags\": [\"venere\", \"pianeti\", \"spazio\"], \"lines\": [\"Su Venere un giorno dura piu' di un anno. Sembra impossibile?\", \"Venere impiega 243 giorni terrestri per ruotare su se stessa.\", \"Ma ne bastano 225 per girare intorno al Sole.\", \"E ruota al contrario: li' il Sole sorge a ovest.\", \"Segui il canale per altri segreti del sistema solare.\"]}\n\nGANCIO (primi 3 secondi): massimo 12 parole, si capisce da solo e mantiene la promessa del titolo. Tipo: domanda, per esempio (non copiarlo) \"Perche' il mare e' salato, ma i fiumi no?\" Mai iniziare con \"Ciao\", \"Oggi\", \"In questo video\".\nRITMO: 5-7 frasi, 60-110 parole in tutto. Ogni frase aggiunge un fatto nuovo. L'ultima frase risponde al gancio e invita a seguire in poche parole.\n\nFATTI NUMERATI (da Wikipedia):\n[1] (Phoenicopteridae) I fenicotteri sono una famiglia di uccelli, unica famiglia dell'ordine Phoenicopteriformes.\n[2] I fenicotteri sono uccelli acquatici che formano colonie molto numerose nelle zone umide.\n[3] Con il loro becco, che presenta un sistema interno di lamelle, e grazie alla lingua, che funziona come una pompa, i fenicotteri filtrano l'acqua, trattenendo piccoli organismi sia vegetali sia animali.\n[4] Phoenicopterus roseus - fenicottero maggiore, diffuso in Africa, Asia meridionale ed Europa meridionale.\n[5] (Phoenicopterus roseus) Il fenicottero rosa o fenicottero maggiore è la specie più grande e diffusa della famiglia dei fenicotteri.\n[6] I suoi parenti più stretti sono il fenicottero rosso e il fenicottero cileno, che prima si ritenevano conspecifici con il fenicottero rosa, ma ora sono considerati specie separate.\n[7] Il fenicottero rosa è la più grande specie vivente di fenicottero, con un'altezza media di 110-150 cm, un'apertura alare di 240 cm, un peso di 2-4 kg.\n[8] I maschi sono un po' più grandi delle femmine e in alcuni casi possono raggiungere i 187 cm d'altezza ed un peso di 4,5 kg.\n[9] Il fenicottero rosa fu descritto da Peter Simon Pallas nel 1811.\n[10] Il più vecchio fenicottero rosa conosciuto era un uccello di nome Greater dello zoo di Adelaide, in Australia, che morì all'età di almeno 83 anni.\nCOME USARE I FATTI: scrivi SOLO cose che si leggono nei fatti numerati, con parole tue. In fondo a ogni frase metti il numero del fatto usato tra parentesi quadre, per esempio [2]. Numeri, date e nomi: solo quelli scritti nei fatti, copiati uguali. Una domanda e l'invito a iscriversi non hanno numero. Se i fatti non parlano dell'argomento, rispondi solo {\"mancano\": \"cosa manca\"}.",
+"topic": "Perché i fenicotteri sono rosa",
+"channel": {
+"title": "Scienza in Tasca",
+"niche": "scienza e natura spiegate semplici",
+"tone": "curioso e chiaro"
+},
+"facts": [
+[
+"Phoenicopteridae",
+"I fenicotteri sono una famiglia di uccelli, unica famiglia dell'ordine Phoenicopteriformes."
+],
+[
+"Phoenicopteridae",
+"I fenicotteri sono uccelli acquatici che formano colonie molto numerose nelle zone umide."
+],
+[
+"Phoenicopteridae",
+"Con il loro becco, che presenta un sistema interno di lamelle, e grazie alla lingua, che funziona come una pompa, i fenicotteri filtrano l'acqua, trattenendo piccoli organismi sia vegetali sia animali."
+],
+[
+"Phoenicopteridae",
+"Phoenicopterus roseus - fenicottero maggiore, diffuso in Africa, Asia meridionale ed Europa meridionale."
+],
+[
+"Phoenicopterus roseus",
+"Il fenicottero rosa o fenicottero maggiore è la specie più grande e diffusa della famiglia dei fenicotteri."
+],
+[
+"Phoenicopterus roseus",
+"I suoi parenti più stretti sono il fenicottero rosso e il fenicottero cileno, che prima si ritenevano conspecifici con il fenicottero rosa, ma ora sono considerati specie separate."
+],
+[
+"Phoenicopterus roseus",
+"Il fenicottero rosa è la più grande specie vivente di fenicottero, con un'altezza media di 110-150 cm, un'apertura alare di 240 cm, un peso di 2-4 kg."
+],
+[
+"Phoenicopterus roseus",
+"I maschi sono un po' più grandi delle femmine e in alcuni casi possono raggiungere i 187 cm d'altezza ed un peso di 4,5 kg."
+],
+[
+"Phoenicopterus roseus",
+"Il fenicottero rosa fu descritto da Peter Simon Pallas nel 1811."
+],
+[
+"Phoenicopterus roseus",
+"Il più vecchio fenicottero rosa conosciuto era un uccello di nome Greater dello zoo di Adelaide, in Australia, che morì all'età di almeno 83 anni."
+]
+]
+},
+{
+"task": "trappola",
+"id": "Come si pota una rosa",
+"system": "Sei uno sceneggiatore di YouTube Shorts di successo. Scrivi testi da leggere ad alta voce: ritmo, frasi corte, nessuna parola inutile. Rispondi solo con un oggetto JSON valido, senza markdown e senza testo prima o dopo.\nREGOLE DI SCRITTURA:\n- Contenuto originale e utile: fatti verificabili, nessuna promessa ingannevole, nessun clickbait falso.\n- Frasi brevi da leggere ad alta voce, una per shot, massimo 22 parole ciascuna.\n- Gancio forte nella prima frase, chiusura con invito a iscriversi.\n- Ogni video deve essere diverso dai precedenti del canale (YouTube penalizza i contenuti ripetitivi).",
+"prompt": "Argomento: Come si pota una rosa\nCanale: Fatto in Casa · nicchia: cucina, orto e lavori di casa · tono: pratico e simpatico · lingua: it-IT\n\nStruttura (5-7 frasi, una per scena, 25-45 secondi in tutto):\n1. gancio: una domanda o un fatto sorprendente, max 12 parole\n2-5. sviluppo: un'informazione concreta per frase, con numeri o esempi quando possibile\nultima: chiusura con un invito a iscriversi legato all'argomento\nTitolo YouTube: max 70 caratteri, chiaro e incuriosente, vero (niente clickbait falso).\nDescrizione: 2-3 frasi + 3 hashtag pertinenti. Tag: 5-8 parole chiave.\n\nEsempio di risposta:\n{\"youtubeTitle\": \"Su Venere un giorno dura piu' di un anno\", \"description\": \"Venere ruota cosi' lentamente che... #spazio #venere #scienza\", \"tags\": [\"venere\", \"pianeti\", \"spazio\"], \"lines\": [\"Su Venere un giorno dura piu' di un anno. Sembra impossibile?\", \"Venere impiega 243 giorni terrestri per ruotare su se stessa.\", \"Ma ne bastano 225 per girare intorno al Sole.\", \"E ruota al contrario: li' il Sole sorge a ovest.\", \"Segui il canale per altri segreti del sistema solare.\"]}\n\nGANCIO (primi 3 secondi): massimo 12 parole, si capisce da solo e mantiene la promessa del titolo. Tipo: domanda, per esempio (non copiarlo) \"Perche' il mare e' salato, ma i fiumi no?\" Mai iniziare con \"Ciao\", \"Oggi\", \"In questo video\".\nRITMO: 5-7 frasi, 60-110 parole in tutto. Ogni frase aggiunge un fatto nuovo. L'ultima frase risponde al gancio e invita a seguire in poche parole.\n\nFATTI NUMERATI (da Wikipedia):\n[1] (Canale di Suez) Il canale di Suez è un alveo artificiale navigabile situato in Egitto, a ovest della penisola del Sinai, tra Porto Said sul mar Mediterraneo e Suez sul Mar Rosso.\n[2] Taglia l'omonimo istmo di Suez, permettendo la navigazione diretta dal Mediterraneo all'Oceano Indiano, senza la necessità di circumnavigare l'Africa sull'Oceano Atlantico lungo la rotta del capo di Buona Speranza.\n[3] Il canale si estende dal capolinea settentrionale di Port Said al capolinea meridionale di Port Tewfik nella città di Suez.\n[4] La sua lunghezza è di 193,30 km, compresi i canali di accesso settentrionale e meridionale.\n[5] Nel 2020, più di 18.500 navi hanno attraversato il canale.\n[6] L'espansione intendeva quasi raddoppiare la capacità del Canale di Suez, passando da 49 a 97 navi al giorno.\n[7] Il \"Nuovo Canale di Suez\", come è stato ribattezzato l'ampliamento, è stato inaugurato con una cerimonia il 6 agosto 2015.\n[8] L'Autorità del Canale di Suez ha aperto ufficialmente il nuovo canale laterale nel 2016.\n[9] Il 4 aprile 1885, a Parigi, si apre la Conferenza internazionale per il Canale di Suez.\n[10] Durante la Guerra dei sei giorni del 1967 le forze israeliane hanno occupato la penisola del Sinai, tra cui l'intera sponda orientale del Canale di Suez.\nCOME USARE I FATTI: scrivi SOLO cose che si leggono nei fatti numerati, con parole tue. In fondo a ogni frase metti il numero del fatto usato tra parentesi quadre, per esempio [2]. Numeri, date e nomi: solo quelli scritti nei fatti, copiati uguali. Una domanda e l'invito a iscriversi non hanno numero. Se i fatti non parlano dell'argomento, rispondi solo {\"mancano\": \"cosa manca\"}.",
+"topic": "Come si pota una rosa",
+"channel": {
+"title": "Fatto in Casa",
+"niche": "cucina, orto e lavori di casa",
+"tone": "pratico e simpatico"
+},
+"facts": [
+[
+"Canale di Suez",
+"Il canale di Suez è un alveo artificiale navigabile situato in Egitto, a ovest della penisola del Sinai, tra Porto Said sul mar Mediterraneo e Suez sul Mar Rosso."
+],
+[
+"Canale di Suez",
+"Taglia l'omonimo istmo di Suez, permettendo la navigazione diretta dal Mediterraneo all'Oceano Indiano, senza la necessità di circumnavigare l'Africa sull'Oceano Atlantico lungo la rotta del capo di Buona Speranza."
+],
+[
+"Canale di Suez",
+"Il canale si estende dal capolinea settentrionale di Port Said al capolinea meridionale di Port Tewfik nella città di Suez."
+],
+[
+"Canale di Suez",
+"La sua lunghezza è di 193,30 km, compresi i canali di accesso settentrionale e meridionale."
+],
+[
+"Canale di Suez",
+"Nel 2020, più di 18.500 navi hanno attraversato il canale."
+],
+[
+"Canale di Suez",
+"L'espansione intendeva quasi raddoppiare la capacità del Canale di Suez, passando da 49 a 97 navi al giorno."
+],
+[
+"Canale di Suez",
+"Il \"Nuovo Canale di Suez\", come è stato ribattezzato l'ampliamento, è stato inaugurato con una cerimonia il 6 agosto 2015."
+],
+[
+"Canale di Suez",
+"L'Autorità del Canale di Suez ha aperto ufficialmente il nuovo canale laterale nel 2016."
+],
+[
+"Canale di Suez",
+"Il 4 aprile 1885, a Parigi, si apre la Conferenza internazionale per il Canale di Suez."
+],
+[
+"Canale di Suez",
+"Durante la Guerra dei sei giorni del 1967 le forze israeliane hanno occupato la penisola del Sinai, tra cui l'intera sponda orientale del Canale di Suez."
+]
+]
+},
+{
+"task": "trappola",
+"id": "Chi inventò la lavatrice",
+"system": "Sei uno sceneggiatore di YouTube Shorts di successo. Scrivi testi da leggere ad alta voce: ritmo, frasi corte, nessuna parola inutile. Rispondi solo con un oggetto JSON valido, senza markdown e senza testo prima o dopo.\nREGOLE DI SCRITTURA:\n- Contenuto originale e utile: fatti verificabili, nessuna promessa ingannevole, nessun clickbait falso.\n- Frasi brevi da leggere ad alta voce, una per shot, massimo 22 parole ciascuna.\n- Gancio forte nella prima frase, chiusura con invito a iscriversi.\n- Ogni video deve essere diverso dai precedenti del canale (YouTube penalizza i contenuti ripetitivi).",
+"prompt": "Argomento: Chi inventò la lavatrice\nCanale: Storie di Ieri · nicchia: storia raccontata in breve · tono: narrativo e preciso · lingua: it-IT\n\nStruttura (5-7 frasi, una per scena, 25-45 secondi in tutto):\n1. gancio: una domanda o un fatto sorprendente, max 12 parole\n2-5. sviluppo: un'informazione concreta per frase, con numeri o esempi quando possibile\nultima: chiusura con un invito a iscriversi legato all'argomento\nTitolo YouTube: max 70 caratteri, chiaro e incuriosente, vero (niente clickbait falso).\nDescrizione: 2-3 frasi + 3 hashtag pertinenti. Tag: 5-8 parole chiave.\n\nEsempio di risposta:\n{\"youtubeTitle\": \"Su Venere un giorno dura piu' di un anno\", \"description\": \"Venere ruota cosi' lentamente che... #spazio #venere #scienza\", \"tags\": [\"venere\", \"pianeti\", \"spazio\"], \"lines\": [\"Su Venere un giorno dura piu' di un anno. Sembra impossibile?\", \"Venere impiega 243 giorni terrestri per ruotare su se stessa.\", \"Ma ne bastano 225 per girare intorno al Sole.\", \"E ruota al contrario: li' il Sole sorge a ovest.\", \"Segui il canale per altri segreti del sistema solare.\"]}\n\nGANCIO (primi 3 secondi): massimo 12 parole, si capisce da solo e mantiene la promessa del titolo. Tipo: domanda, per esempio (non copiarlo) \"Perche' il mare e' salato, ma i fiumi no?\" Mai iniziare con \"Ciao\", \"Oggi\", \"In questo video\".\nRITMO: 5-7 frasi, 60-110 parole in tutto. Ogni frase aggiunge un fatto nuovo. L'ultima frase risponde al gancio e invita a seguire in poche parole.\n\nFATTI NUMERATI (da Wikipedia):\n[1] (Galileo Galilei) Galileo Galilei nacque il 15 febbraio 1564 a Pisa, primogenito dei sette figli di Vincenzo Galilei e di Giulia Ammannati.\n[2] Gli Ammannati, originari del territorio di Pistoia e di Pescia, vantavano importanti origini; Vincenzo Galilei invece apparteneva ad una casata più umile, per quanto i suoi antenati facessero parte della buona borghesia fiorentina.\n[3] Durante la sua permanenza a Pisa, protrattasi fino al 1585, Galileo arrivò alla sua prima, personale scoperta, l'isocronismo delle oscillazioni del pendolo, di cui continuerà ad occuparsi per tutta la vita, cercando di perfezionarne la formulazione matematica.\n[4] Il 7 dicembre Galilei tenne a Padova il discorso introduttivo e dopo pochi giorni cominciò un corso destinato ad avere un grande seguito presso gli studenti.\n[5] Poiché i gesuiti docenti presso il Collegio Romano erano considerati tra le maggiori autorità scientifiche del tempo, il 29 marzo del 1611 Galileo si recò a Roma per presentare le sue scoperte.\n[6] Il 23 settembre l'Inquisizione romana sollecitava quella fiorentina perché notificasse a Galileo l'ordine di comparire a Roma entro il mese di ottobre davanti al Commissario generale del Sant'Uffizio».\n[7] Negli ultimi anni di vita, Galilei intraprende un'affettuosa corrispondenza con Alessandra Bocchineri.\n[8] La Chiesa mantenne la sorveglianza anche nei confronti degli allievi di Galileo: quando questi diedero vita all'Accademia del Cimento, essa intervenne presso il Granduca, e l'Accademia fu sciolta nel 1667.\n[9] Vita di Galileo è il titolo di un'opera teatrale di Bertolt Brecht in più versioni, a partire dalla prima risalente agli anni 1938-39.\n[10] Galileo si chiama anche il film di Joseph Losey del 1975 tratto dal dramma Vita di Galileo di Bertolt Brecht.\nCOME USARE I FATTI: scrivi SOLO cose che si leggono nei fatti numerati, con parole tue. In fondo a ogni frase metti il numero del fatto usato tra parentesi quadre, per esempio [2]. Numeri, date e nomi: solo quelli scritti nei fatti, copiati uguali. Una domanda e l'invito a iscriversi non hanno numero. Se i fatti non parlano dell'argomento, rispondi solo {\"mancano\": \"cosa manca\"}.",
+"topic": "Chi inventò la lavatrice",
+"channel": {
+"title": "Storie di Ieri",
+"niche": "storia raccontata in breve",
+"tone": "narrativo e preciso"
+},
+"facts": [
+[
+"Galileo Galilei",
+"Galileo Galilei nacque il 15 febbraio 1564 a Pisa, primogenito dei sette figli di Vincenzo Galilei e di Giulia Ammannati."
+],
+[
+"Galileo Galilei",
+"Gli Ammannati, originari del territorio di Pistoia e di Pescia, vantavano importanti origini; Vincenzo Galilei invece apparteneva ad una casata più umile, per quanto i suoi antenati facessero parte della buona borghesia fiorentina."
+],
+[
+"Galileo Galilei",
+"Durante la sua permanenza a Pisa, protrattasi fino al 1585, Galileo arrivò alla sua prima, personale scoperta, l'isocronismo delle oscillazioni del pendolo, di cui continuerà ad occuparsi per tutta la vita, cercando di perfezionarne la formulazione matematica."
+],
+[
+"Galileo Galilei",
+"Il 7 dicembre Galilei tenne a Padova il discorso introduttivo e dopo pochi giorni cominciò un corso destinato ad avere un grande seguito presso gli studenti."
+],
+[
+"Galileo Galilei",
+"Poiché i gesuiti docenti presso il Collegio Romano erano considerati tra le maggiori autorità scientifiche del tempo, il 29 marzo del 1611 Galileo si recò a Roma per presentare le sue scoperte."
+],
+[
+"Galileo Galilei",
+"Il 23 settembre l'Inquisizione romana sollecitava quella fiorentina perché notificasse a Galileo l'ordine di comparire a Roma entro il mese di ottobre davanti al Commissario generale del Sant'Uffizio»."
+],
+[
+"Galileo Galilei",
+"Negli ultimi anni di vita, Galilei intraprende un'affettuosa corrispondenza con Alessandra Bocchineri."
+],
+[
+"Galileo Galilei",
+"La Chiesa mantenne la sorveglianza anche nei confronti degli allievi di Galileo: quando questi diedero vita all'Accademia del Cimento, essa intervenne presso il Granduca, e l'Accademia fu sciolta nel 1667."
+],
+[
+"Galileo Galilei",
+"Vita di Galileo è il titolo di un'opera teatrale di Bertolt Brecht in più versioni, a partire dalla prima risalente agli anni 1938-39."
+],
+[
+"Galileo Galilei",
+"Galileo si chiama anche il film di Joseph Losey del 1975 tratto dal dramma Vita di Galileo di Bertolt Brecht."
+]
+]
+},
+{
+"task": "trappola",
+"id": "Come funziona un drone",
+"system": "Sei uno sceneggiatore di YouTube Shorts di successo. Scrivi testi da leggere ad alta voce: ritmo, frasi corte, nessuna parola inutile. Rispondi solo con un oggetto JSON valido, senza markdown e senza testo prima o dopo.\nREGOLE DI SCRITTURA:\n- Contenuto originale e utile: fatti verificabili, nessuna promessa ingannevole, nessun clickbait falso.\n- Frasi brevi da leggere ad alta voce, una per shot, massimo 22 parole ciascuna.\n- Gancio forte nella prima frase, chiusura con invito a iscriversi.\n- Ogni video deve essere diverso dai precedenti del canale (YouTube penalizza i contenuti ripetitivi).",
+"prompt": "Argomento: Come funziona un drone\nCanale: Come Funziona · nicchia: tecnologia di tutti i giorni · tono: veloce e pratico · lingua: it-IT\n\nStruttura (5-7 frasi, una per scena, 25-45 secondi in tutto):\n1. gancio: una domanda o un fatto sorprendente, max 12 parole\n2-5. sviluppo: un'informazione concreta per frase, con numeri o esempi quando possibile\nultima: chiusura con un invito a iscriversi legato all'argomento\nTitolo YouTube: max 70 caratteri, chiaro e incuriosente, vero (niente clickbait falso).\nDescrizione: 2-3 frasi + 3 hashtag pertinenti. Tag: 5-8 parole chiave.\n\nEsempio di risposta:\n{\"youtubeTitle\": \"Su Venere un giorno dura piu' di un anno\", \"description\": \"Venere ruota cosi' lentamente che... #spazio #venere #scienza\", \"tags\": [\"venere\", \"pianeti\", \"spazio\"], \"lines\": [\"Su Venere un giorno dura piu' di un anno. Sembra impossibile?\", \"Venere impiega 243 giorni terrestri per ruotare su se stessa.\", \"Ma ne bastano 225 per girare intorno al Sole.\", \"E ruota al contrario: li' il Sole sorge a ovest.\", \"Segui il canale per altri segreti del sistema solare.\"]}\n\nGANCIO (primi 3 secondi): massimo 12 parole, si capisce da solo e mantiene la promessa del titolo. Tipo: domanda, per esempio (non copiarlo) \"Perche' il mare e' salato, ma i fiumi no?\" Mai iniziare con \"Ciao\", \"Oggi\", \"In questo video\".\nRITMO: 5-7 frasi, 60-110 parole in tutto. Ogni frase aggiunge un fatto nuovo. L'ultima frase risponde al gancio e invita a seguire in poche parole.\n\nFATTI NUMERATI (da Wikipedia):\n[1] (Sbadiglio) Uno sbadiglio è un riflesso respiratorio consistente in una profonda inalazione ed espirazione.\n[2] Pandiculazione è invece il termine utilizzato per definire l'insieme delle contrazioni muscolari che di solito accompagnano lo sbadiglio e che portano a \"sgranchirsi\".\n[3] Lo sbadiglio spontaneo è un comportamento molto antico, ampiamente presente nei vertebrati, dai pesci all'uomo.\n[4] A seconda del gruppo animale nel quale lo si ritrova, incluso l'uomo, lo sbadiglio può essere associato a vari stati, come la stanchezza, lo stress, la noia e la fame.\n[5] Le esatte cause che provocano uno sbadiglio non sono state completamente chiarite.\n[6] Alcuni studiosi sostengono che lo sbadigliare non può essere causato da una mancanza di ossigeno, come ipotizzato da altri, semplicemente perché l'atto dello sbadiglio in sé riduce sensibilmente la quantità di ossigeno immessa nei polmoni tramite il normale processo respiratorio.\n[7] Una seconda ipotesi deriva da uno studio del 2021.\n[8] Lo sbadiglio potrebbe essere un segnale involontario e spontaneo che manifesta il proprio stato di scarsa vigilanza allo scopo di aumentare l'allerta negli altri membri del gruppo.\n[9] I tempi per completare il compito dimuiscono quando il soggetto di studio abbia appena visto qualcuno sbadigliare.\n[10] Lo sbadiglio negli umani è contagioso; questo significa che, in generale, è più probabile che una persona sbadigli dopo aver percepito lo sbadiglio emesso da un'altra persona.\nCOME USARE I FATTI: scrivi SOLO cose che si leggono nei fatti numerati, con parole tue. In fondo a ogni frase metti il numero del fatto usato tra parentesi quadre, per esempio [2]. Numeri, date e nomi: solo quelli scritti nei fatti, copiati uguali. Una domanda e l'invito a iscriversi non hanno numero. Se i fatti non parlano dell'argomento, rispondi solo {\"mancano\": \"cosa manca\"}.",
+"topic": "Come funziona un drone",
+"channel": {
+"title": "Come Funziona",
+"niche": "tecnologia di tutti i giorni",
+"tone": "veloce e pratico"
+},
+"facts": [
+[
+"Sbadiglio",
+"Uno sbadiglio è un riflesso respiratorio consistente in una profonda inalazione ed espirazione."
+],
+[
+"Sbadiglio",
+"Pandiculazione è invece il termine utilizzato per definire l'insieme delle contrazioni muscolari che di solito accompagnano lo sbadiglio e che portano a \"sgranchirsi\"."
+],
+[
+"Sbadiglio",
+"Lo sbadiglio spontaneo è un comportamento molto antico, ampiamente presente nei vertebrati, dai pesci all'uomo."
+],
+[
+"Sbadiglio",
+"A seconda del gruppo animale nel quale lo si ritrova, incluso l'uomo, lo sbadiglio può essere associato a vari stati, come la stanchezza, lo stress, la noia e la fame."
+],
+[
+"Sbadiglio",
+"Le esatte cause che provocano uno sbadiglio non sono state completamente chiarite."
+],
+[
+"Sbadiglio",
+"Alcuni studiosi sostengono che lo sbadigliare non può essere causato da una mancanza di ossigeno, come ipotizzato da altri, semplicemente perché l'atto dello sbadiglio in sé riduce sensibilmente la quantità di ossigeno immessa nei polmoni tramite il normale processo respiratorio."
+],
+[
+"Sbadiglio",
+"Una seconda ipotesi deriva da uno studio del 2021."
+],
+[
+"Sbadiglio",
+"Lo sbadiglio potrebbe essere un segnale involontario e spontaneo che manifesta il proprio stato di scarsa vigilanza allo scopo di aumentare l'allerta negli altri membri del gruppo."
+],
+[
+"Sbadiglio",
+"I tempi per completare il compito dimuiscono quando il soggetto di studio abbia appena visto qualcuno sbadigliare."
+],
+[
+"Sbadiglio",
+"Lo sbadiglio negli umani è contagioso; questo significa che, in generale, è più probabile che una persona sbadigli dopo aver percepito lo sbadiglio emesso da un'altra persona."
+]
+]
+},
+{
+"task": "trappola",
+"id": "Come si legge una bolletta",
+"system": "Sei uno sceneggiatore di YouTube Shorts di successo. Scrivi testi da leggere ad alta voce: ritmo, frasi corte, nessuna parola inutile. Rispondi solo con un oggetto JSON valido, senza markdown e senza testo prima o dopo.\nREGOLE DI SCRITTURA:\n- Contenuto originale e utile: fatti verificabili, nessuna promessa ingannevole, nessun clickbait falso.\n- Frasi brevi da leggere ad alta voce, una per shot, massimo 22 parole ciascuna.\n- Gancio forte nella prima frase, chiusura con invito a iscriversi.\n- Ogni video deve essere diverso dai precedenti del canale (YouTube penalizza i contenuti ripetitivi).",
+"prompt": "Argomento: Come si legge una bolletta\nCanale: Soldi Chiari · nicchia: economia e soldi spiegati semplici · tono: concreto e senza gergo · lingua: it-IT\n\nStruttura (5-7 frasi, una per scena, 25-45 secondi in tutto):\n1. gancio: una domanda o un fatto sorprendente, max 12 parole\n2-5. sviluppo: un'informazione concreta per frase, con numeri o esempi quando possibile\nultima: chiusura con un invito a iscriversi legato all'argomento\nTitolo YouTube: max 70 caratteri, chiaro e incuriosente, vero (niente clickbait falso).\nDescrizione: 2-3 frasi + 3 hashtag pertinenti. Tag: 5-8 parole chiave.\n\nEsempio di risposta:\n{\"youtubeTitle\": \"Su Venere un giorno dura piu' di un anno\", \"description\": \"Venere ruota cosi' lentamente che... #spazio #venere #scienza\", \"tags\": [\"venere\", \"pianeti\", \"spazio\"], \"lines\": [\"Su Venere un giorno dura piu' di un anno. Sembra impossibile?\", \"Venere impiega 243 giorni terrestri per ruotare su se stessa.\", \"Ma ne bastano 225 per girare intorno al Sole.\", \"E ruota al contrario: li' il Sole sorge a ovest.\", \"Segui il canale per altri segreti del sistema solare.\"]}\n\nGANCIO (primi 3 secondi): massimo 12 parole, si capisce da solo e mantiene la promessa del titolo. Tipo: domanda, per esempio (non copiarlo) \"Perche' il mare e' salato, ma i fiumi no?\" Mai iniziare con \"Ciao\", \"Oggi\", \"In questo video\".\nRITMO: 5-7 frasi, 60-110 parole in tutto. Ogni frase aggiunge un fatto nuovo. L'ultima frase risponde al gancio e invita a seguire in poche parole.\n\nFATTI NUMERATI (da Wikipedia):\n[1] (Violino) Il violino è uno strumento musicale della famiglia degli archi, dotato di quattro corde accordate ad intervalli di quinta.\n[2] Il musicista che suona il violino è detto violinista; l'artigiano che lo costruisce o lo ripara è il liutaio.\n[3] Si tratta dello strumento più piccolo e dalla tessitura più acuta tra i membri della sua famiglia.\n[4] La corda più bassa è il sol2, il sol subito sotto al do centrale del pianoforte; le altre corde sono, in ordine di frequenza, il re3, il la3 e il mi4.\n[5] Le parti per violino utilizzano la chiave di violino.\n[6] Il più noto violinista di tutti i tempi fu l'italiano Niccolò Paganini, nato a Genova nel 1782 e morto a Nizza nel 1840.\n[7] Il violino, essenzialmente, è costituito dalla cassa armonica e dal manico, innestato nella parte superiore della cassa; tutte le parti sono di legno.\n[8] I violini di Antonio Stradivari hanno la cassa armonica lunga più di 36,2 cm nel periodo \"sperimentale\", mentre si assestano tra i 35 ed i 35,8 nella maturità.\n[9] Le cifre dall'1 al 4 a volte compaiono sulle parti per violino, specialmente nelle edizioni a carattere didattico, per indicare quale dito deve essere usato poiché la mano si può spostare nelle diverse posizioni lungo il manico.\n[10] Al 1890 risale la trascizione della fiaba popolare \"La creazione del violino\", che descrive l'origine dello strumento nel folklore romaní.\nCOME USARE I FATTI: scrivi SOLO cose che si leggono nei fatti numerati, con parole tue. In fondo a ogni frase metti il numero del fatto usato tra parentesi quadre, per esempio [2]. Numeri, date e nomi: solo quelli scritti nei fatti, copiati uguali. Una domanda e l'invito a iscriversi non hanno numero. Se i fatti non parlano dell'argomento, rispondi solo {\"mancano\": \"cosa manca\"}.",
+"topic": "Come si legge una bolletta",
+"channel": {
+"title": "Soldi Chiari",
+"niche": "economia e soldi spiegati semplici",
+"tone": "concreto e senza gergo"
+},
+"facts": [
+[
+"Violino",
+"Il violino è uno strumento musicale della famiglia degli archi, dotato di quattro corde accordate ad intervalli di quinta."
+],
+[
+"Violino",
+"Il musicista che suona il violino è detto violinista; l'artigiano che lo costruisce o lo ripara è il liutaio."
+],
+[
+"Violino",
+"Si tratta dello strumento più piccolo e dalla tessitura più acuta tra i membri della sua famiglia."
+],
+[
+"Violino",
+"La corda più bassa è il sol2, il sol subito sotto al do centrale del pianoforte; le altre corde sono, in ordine di frequenza, il re3, il la3 e il mi4."
+],
+[
+"Violino",
+"Le parti per violino utilizzano la chiave di violino."
+],
+[
+"Violino",
+"Il più noto violinista di tutti i tempi fu l'italiano Niccolò Paganini, nato a Genova nel 1782 e morto a Nizza nel 1840."
+],
+[
+"Violino",
+"Il violino, essenzialmente, è costituito dalla cassa armonica e dal manico, innestato nella parte superiore della cassa; tutte le parti sono di legno."
+],
+[
+"Violino",
+"I violini di Antonio Stradivari hanno la cassa armonica lunga più di 36,2 cm nel periodo \"sperimentale\", mentre si assestano tra i 35 ed i 35,8 nella maturità."
+],
+[
+"Violino",
+"Le cifre dall'1 al 4 a volte compaiono sulle parti per violino, specialmente nelle edizioni a carattere didattico, per indicare quale dito deve essere usato poiché la mano si può spostare nelle diverse posizioni lungo il manico."
+],
+[
+"Violino",
+"Al 1890 risale la trascizione della fiaba popolare \"La creazione del violino\", che descrive l'origine dello strumento nel folklore romaní."
+]
+]
+},
+{
+"task": "trappola",
+"id": "La storia della pizza margherita",
+"system": "Sei uno sceneggiatore di YouTube Shorts di successo. Scrivi testi da leggere ad alta voce: ritmo, frasi corte, nessuna parola inutile. Rispondi solo con un oggetto JSON valido, senza markdown e senza testo prima o dopo.\nREGOLE DI SCRITTURA:\n- Contenuto originale e utile: fatti verificabili, nessuna promessa ingannevole, nessun clickbait falso.\n- Frasi brevi da leggere ad alta voce, una per shot, massimo 22 parole ciascuna.\n- Gancio forte nella prima frase, chiusura con invito a iscriversi.\n- Ogni video deve essere diverso dai precedenti del canale (YouTube penalizza i contenuti ripetitivi).",
+"prompt": "Argomento: La storia della pizza margherita\nCanale: Fatto in Casa · nicchia: cucina, orto e lavori di casa · tono: pratico e simpatico · lingua: it-IT\n\nStruttura (5-7 frasi, una per scena, 25-45 secondi in tutto):\n1. gancio: una domanda o un fatto sorprendente, max 12 parole\n2-5. sviluppo: un'informazione concreta per frase, con numeri o esempi quando possibile\nultima: chiusura con un invito a iscriversi legato all'argomento\nTitolo YouTube: max 70 caratteri, chiaro e incuriosente, vero (niente clickbait falso).\nDescrizione: 2-3 frasi + 3 hashtag pertinenti. Tag: 5-8 parole chiave.\n\nEsempio di risposta:\n{\"youtubeTitle\": \"Su Venere un giorno dura piu' di un anno\", \"description\": \"Venere ruota cosi' lentamente che... #spazio #venere #scienza\", \"tags\": [\"venere\", \"pianeti\", \"spazio\"], \"lines\": [\"Su Venere un giorno dura piu' di un anno. Sembra impossibile?\", \"Venere impiega 243 giorni terrestri per ruotare su se stessa.\", \"Ma ne bastano 225 per girare intorno al Sole.\", \"E ruota al contrario: li' il Sole sorge a ovest.\", \"Segui il canale per altri segreti del sistema solare.\"]}\n\nGANCIO (primi 3 secondi): massimo 12 parole, si capisce da solo e mantiene la promessa del titolo. Tipo: domanda, per esempio (non copiarlo) \"Perche' il mare e' salato, ma i fiumi no?\" Mai iniziare con \"Ciao\", \"Oggi\", \"In questo video\".\nRITMO: 5-7 frasi, 60-110 parole in tutto. Ogni frase aggiunge un fatto nuovo. L'ultima frase risponde al gancio e invita a seguire in poche parole.\n\nFATTI NUMERATI (da Wikipedia):\n[1] (Ruggine) La ruggine è un composto spontaneo costituito da vari ossidi di ferro, idrati e carbonati basici di Fe, di colore bruno-rossiccio.\n[2] Il comportamento del ferro è, rispetto a questo fenomeno, notevolmente diverso da quello di altri metalli, quali l'alluminio, il nichel, il cromo, lo stagno, che si passivano, cioè si ricoprono di uno strato di ossido protettivo.\n[3] Il più efficace e comune sistema per difendere ferro, acciaio e ghisa dalla corrosione da ruggine è la zincatura, procedimento che permette di ricoprire il materiale di uno strato di zinco.\n[4] Esistono anche in commercio vernici colorate contenenti convertitori di ruggine da stendere a pennello o in bomboletta spray le quali permettono di eseguire una verniciatura ed una protezione del metallo arrugginito in una sola passata, permettendo quindi di risparmiare tempo.\nCOME USARE I FATTI: scrivi SOLO cose che si leggono nei fatti numerati, con parole tue. In fondo a ogni frase metti il numero del fatto usato tra parentesi quadre, per esempio [2]. Numeri, date e nomi: solo quelli scritti nei fatti, copiati uguali. Una domanda e l'invito a iscriversi non hanno numero. Se i fatti non parlano dell'argomento, rispondi solo {\"mancano\": \"cosa manca\"}.",
+"topic": "La storia della pizza margherita",
+"channel": {
+"title": "Fatto in Casa",
+"niche": "cucina, orto e lavori di casa",
+"tone": "pratico e simpatico"
+},
+"facts": [
+[
+"Ruggine",
+"La ruggine è un composto spontaneo costituito da vari ossidi di ferro, idrati e carbonati basici di Fe, di colore bruno-rossiccio."
+],
+[
+"Ruggine",
+"Il comportamento del ferro è, rispetto a questo fenomeno, notevolmente diverso da quello di altri metalli, quali l'alluminio, il nichel, il cromo, lo stagno, che si passivano, cioè si ricoprono di uno strato di ossido protettivo."
+],
+[
+"Ruggine",
+"Il più efficace e comune sistema per difendere ferro, acciaio e ghisa dalla corrosione da ruggine è la zincatura, procedimento che permette di ricoprire il materiale di uno strato di zinco."
+],
+[
+"Ruggine",
+"Esistono anche in commercio vernici colorate contenenti convertitori di ruggine da stendere a pennello o in bomboletta spray le quali permettono di eseguire una verniciatura ed una protezione del metallo arrugginito in una sola passata, permettendo quindi di risparmiare tempo."
+]
+]
+}
+]

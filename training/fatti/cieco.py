@@ -4,7 +4,7 @@
 import argparse, collections, json, os, random
 import grounding as G, script_ref as S
 def sheet(a):
-    I = json.load(open('prova.json')); R = {f: {(o['task'], o['id']): o['out'] for o in json.load(open(f))} for f in a.files}
+    I = json.load(open(os.environ.get('PROVA', 'prova.json'))); R = {f: {(o['task'], o['id']): o['out'] for o in json.load(open(f))} for f in a.files}
     r = random.Random(a.seed); pick = r.sample([i for i in I if i['task'] == 'short'], a.short) + r.sample([i for i in I if i['task'] == 'capitolo'], a.capitoli)
     key = {}; txt = []; n = 0
     for i in pick:
