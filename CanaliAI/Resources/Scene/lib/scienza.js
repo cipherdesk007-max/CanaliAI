@@ -52,7 +52,7 @@ export const haScienza = (s) => Boolean(dati(s));
 // ---------------------------------------------------------------- luci e pagina
 let S = null, G = null, accesa = false, envSc = null;
 export function installaScienza(x) { // le due luci di taglio sono di questa scena: spente, non cambiano niente nelle altre
-  let hemi = null; x.stage.scene.traverse((o) => { if (o.isHemisphereLight) hemi = o; }); if (!hemi) { hemi = new THREE.HemisphereLight('#fff', '#fff', 0); x.stage.scene.add(hemi); } const ta = new THREE.PointLight('#bcd2ff', 30, 0, 2), tb = new THREE.PointLight('#ffd9b8', 14, 0, 2); ta.visible = tb.visible = false; x.stage.scene.add(ta, tb); S = { ...x, hemi, ta, tb }; }
+  let hemi = null; x.stage.scene.traverse((o) => { if (o.isHemisphereLight) hemi = o; }); if (!hemi) { hemi = new THREE.HemisphereLight('#fff', '#fff', 0); x.stage.scene.add(hemi); } const ta = new THREE.PointLight('#bcd2ff', 9, 0, 2), tb = new THREE.PointLight('#ffd9b8', 4.2, 0, 2); ta.visible = tb.visible = false; x.stage.scene.add(ta, tb); S = { ...x, hemi, ta, tb }; }
 function studioScuro() { // pannelli morbidi in una stanza nera: riflessi lunghi e puliti su pelle, vetro e sfere
   const sc = new THREE.Scene(), box = (w, h, x, y, z, k, c = '#ffffff') => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(k), side: THREE.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); sc.add(m); };
   sc.background = new THREE.Color('#07080b'); sc.add(new THREE.Mesh(new THREE.SphereGeometry(30, 24, 16), new THREE.MeshBasicMaterial({ color: '#0b0d12', side: THREE.BackSide })));

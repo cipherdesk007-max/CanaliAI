@@ -1,0 +1,4 @@
+Chiave: "Door key" di SusanKing, CC BY 4.0, https://sketchfab.com/3d-models/834f4e75590d432f96bc97be5065f6f6 (ridotta e ricompressa). Va citata nella descrizione del video.
+Carattere: Figtree, SIL Open Font License 1.1.
+Cielo e nuvole: calcolati da cielo/nuvole.c (settori nitidi e sfocato) e cielo/nuvole-env.c (riflessi, env.jpg); cuoci.py li converte. Nessuna foto.
+Musica: motore musicale dell'app (training/pc/studio/audio.js). Suoni: sintetizzati in suono/monta.py. Voce: Supertonic 3, M1.

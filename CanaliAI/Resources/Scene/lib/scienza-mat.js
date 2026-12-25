@@ -12,7 +12,7 @@ float vn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);vec2 e=vec2(0.,1.);
 float fbm(vec3 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*vn(p);p=p*2.03+7.1;a*=.5;}return s;}
 vec3 vor(vec2 p){vec2 i=floor(p),f=fract(p);float a=9.,b=9.,id=0.;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 g=vec2(x,y),c=i+g;vec2 o=vec2(h21(c),h21(c+57.3));float d=length(g+o-f);if(d<a){b=a;a=d;id=h21(c+9.7);}else if(d<b)b=d;}return vec3(a,b,id);}
 `;
-let serie = 0;
+let serie = 0; const SENZA = { value: 1e9 };
 /**
  * Materiale fisico con codice GLSL breve. Il codice puo' cambiare: col (colore), alt (rilievo, in unita' dell'oggetto), rug (ruvidita'), luce (emissione), alfa.
  * Ha a disposizione: vP posizione locale, vO normale locale, vU uv, vA attributo libero `aux`, uT tempo, e i rumori vn/fbm/vor.
@@ -28,17 +28,17 @@ export function creaM(liv) {
     if (alfa) { m.transparent = true; m.opacity = o.alfa ?? 1; m.depthWrite = o.scrive ?? false; }
     if (o.vivi) m.vertexColors = true;
     if (o.somma) { m.transparent = true; m.blending = THREE.AdditiveBlending; m.depthWrite = false; }
-    const defs = { ...(o.aux ? { AUX: 1 } : {}), ...(o.taglio === 'z' ? { TZ: 1 } : {}), ...(o.taglio === 'spicchio' ? { TA: 1 } : {}) }; m.defines = { ...m.defines, ...defs };
+    const defs = { ...(o.aux ? { AUX: 1 } : {}), ...(o.taglio === 'z' ? { TZ: 1 } : {}), ...(o.taglio === 'spicchio' ? { TA: 1 } : {}), ...(o.taglio === 'x' ? { TX: 1 } : {}) }; m.defines = { ...m.defines, ...defs };
     const extra = o.u || {}, testa = Object.keys(extra).map((k) => { const v = extra[k].value; return `uniform ${typeof v === 'number' ? 'float' : v.isTexture ? 'sampler2D' : v.isColor || v.isVector3 ? 'vec3' : v.isVector2 ? 'vec2' : 'vec4'} ${k};`; }).join('');
     const sss = o.sss ? new THREE.Color(o.sss) : null, v3 = (c) => `vec3(${c.r.toFixed(4)},${c.g.toFixed(4)},${c.b.toFixed(4)})`;
     const ril = Boolean(o.glsl && /\balt\s*[-+*]?=/.test(o.glsl)), deforma = o.vert || '';
     const frag = `#include <common>
-varying vec3 vP,vO;varying vec2 vU;varying float vA,vS;varying vec3 vII;uniform float uT,uDis,uSeme,uZ,uA;${testa}${RUMORE}${o.funz || ''}
+varying vec3 vP,vO;varying vec2 vU;varying float vA,vS;varying vec3 vII;uniform float uT,uDis,uSeme,uZ,uA,uX;${testa}${RUMORE}${o.funz || ''}
 ${o.glsl ? `void sup(vec3 vP,vec2 vU,inout vec3 col,inout float alt,inout float rug,inout vec3 luce,inout float alfa){${o.glsl}}` : ''}
 float IG(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}
 vec3 rilievo(vec3 sp,vec3 n,vec2 dh){vec3 a=dFdx(sp),b=dFdy(sp),r1=cross(b,n),r2=cross(n,a);float d=dot(a,r1);d*=float(gl_FrontFacing)*2.-1.;vec3 g=sign(d)*(dh.x*r1+dh.y*r2);return normalize(abs(d)*n-g);}`;
     m.onBeforeCompile = (sh) => {
-      Object.assign(sh.uniforms, { uT: liv.uT, uDis: liv.uDis, uSeme: liv.uSeme, uZ: liv.uZ, uA: liv.uA }, extra);
+      Object.assign(sh.uniforms, { uT: liv.uT, uDis: liv.uDis, uSeme: liv.uSeme, uZ: liv.uZ, uA: liv.uA, uX: liv.uX || SENZA }, extra);
       sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>
 varying vec3 vP,vO;varying vec2 vU;varying float vA,vS;varying vec3 vII;uniform float uT;${testa}
 #ifdef AUX
@@ -62,29 +62,54 @@ if(vP.z>uZ)discard;
 #ifdef TA
 if(abs(atan(vP.x,vP.z))<uA)discard;
 #endif
+#ifdef TX
+if(vP.x>uX)discard;
+#endif
 vec3 col=diffuseColor.rgb,luce=vec3(0.);float alt=0.,rug=roughness,alfa=diffuseColor.a;
 ${o.glsl ? 'sup(vP,vU,col,alt,rug,luce,alfa);' : ''}${ril ? `vec2 dAlt=vec2(0.);{vec3 c2=vec3(0.),l2=vec3(0.);float a1=0.,a2=0.,r2=0.,f2=1.;sup(vP+dFdx(vP),vU+dFdx(vU),c2,a1,r2,l2,f2);sup(vP+dFdy(vP),vU+dFdy(vU),c2,a2,r2,l2,f2);dAlt=vec2(a1,a2)-alt;}` : ''}
 diffuseColor=vec4(col,alfa);`)
         .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=clamp(rug,.03,1.);')
-        .replace('#include <normal_fragment_maps>', ril ? 'normal=rilievo(-vViewPosition,normal,dAlt*vS);' : '')
+        .replace('#include <normal_fragment_maps>', ril ? 'normal=rilievo(-vViewPosition,normal,dAlt*vS*' + (o.rilK ?? 0.5).toFixed(2) + ');' : '')
         .replace('#include <clearcoat_normal_fragment_begin>', '#include <clearcoat_normal_fragment_begin>\n#ifdef USE_CLEARCOAT\nclearcoatNormal=normalize(mix(nonPerturbedNormal,normal,' + (o.laccaN ?? 0.55).toFixed(2) + '));\n#endif')
         .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance+=luce;')
+        // la seconda luce (cupola) fa solo ombra morbida: niente riflesso tondo, che sul vetro sembrerebbe una lampadina
+        .replace('#include <lights_fragment_begin>', THREE.ShaderChunk.lights_fragment_begin.replace(/(NUM_DIR_LIGHTS; i \+\+ \) \{[\s\S]*?)(RE_Direct\( directLight[^;]*;)/, `$1
+#if UNROLLED_LOOP_INDEX == 1
+ vec3 spP=reflectedLight.directSpecular;
+ #ifdef USE_CLEARCOAT
+ vec3 spC=clearcoatSpecularDirect;
+ #endif
+#endif
+ $2
+#if UNROLLED_LOOP_INDEX == 1
+ reflectedLight.directSpecular=spP;
+ #ifdef USE_CLEARCOAT
+ clearcoatSpecularDirect=spC;
+ #endif
+#endif
+`))
+        .replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>
+{vec3 du=dFdx(normal),dv=dFdy(normal);float q=min(.5*(dot(du,du)+dot(dv,dv)),.22);material.roughness=clamp(pow(pow(material.roughness,4.)+q,.25),.045,1.);
+#ifdef USE_CLEARCOAT
+vec3 cu=dFdx(clearcoatNormal),cv=dFdy(clearcoatNormal);float qc=min(.5*(dot(cu,cu)+dot(cv,cv)),.22);material.clearcoatRoughness=clamp(pow(pow(material.clearcoatRoughness,4.)+qc,.25),.045,1.);
+#endif
+}`)
         .replace('#include <opaque_fragment>', `
 ${sss ? `{vec3 nn=normal;float nv=1.-abs(dot(nn,normalize(vViewPosition)));
 #if NUM_DIR_LIGHTS > 0
-float dl=dot(nn,directionalLights[0].direction);outgoingLight+=${v3(sss)}*(.12+.88*diffuseColor.rgb)*(max(0.,(dl+.75)/1.75)*.42*(1.-max(dl,0.))+pow(nv,3.)*.5)*${(o.sssK ?? 1).toFixed(2)}*directionalLights[0].color*.32;
+float dl=dot(nn,directionalLights[0].direction);outgoingLight+=${v3(sss)}*(.12+.88*diffuseColor.rgb)*(max(0.,(dl+.75)/1.75)*.42*(1.-max(dl,0.))+pow(nv,3.)*.5)*${((o.sssK ?? 1) * 0.25).toFixed(3)}*directionalLights[0].color*.32;
 #endif
 }` : ''}
 ${vetro ? `{vec3 V=normalize(vViewPosition);float nv=1.-abs(dot(normal,V));float a0=${(+o.vetro).toFixed(3)};
 #ifdef USE_ENVMAP
 vec3 rd=inverseTransformDirection(refract(-V,faceforward(normal,-V,normal),${(o.ior ?? 0.78).toFixed(2)}),viewMatrix);outgoingLight+=textureCubeUV(envMap,rd,.08).rgb*diffuseColor.rgb*${(o.rifra ?? 0.35).toFixed(2)};
 #endif
-diffuseColor.a=clamp(alfa*mix(a0,.92,pow(nv,2.2))+dot(reflectedLight.directSpecular+reflectedLight.indirectSpecular,vec3(.35)),0.,1.);}` : ''}
+diffuseColor.a=clamp(alfa*mix(a0,${(o.vetroMax ?? 0.92).toFixed(2)},pow(nv,2.2))+dot(reflectedLight.directSpecular+reflectedLight.indirectSpecular,vec3(.35)),0.,1.);}` : ''}
 ${o.fine || ''}
 outgoingLight*=smoothstep(0.,.45,uDis);
 #include <opaque_fragment>`);
     };
-    const id = JSON.stringify([o.glsl, o.funz, o.vert, o.vetro, o.sss, o.sssK, o.fine, o.ior, o.rifra, o.laccaN, Object.keys(defs), testa]); m.customProgramCacheKey = () => id;
+    const id = JSON.stringify([o.glsl, o.funz, o.vert, o.vetro, o.vetroMax, o.sss, o.sssK, o.fine, o.ior, o.rifra, o.laccaN, o.rilK, Object.keys(defs), testa]); m.customProgramCacheKey = () => id;
     m.name = 'sc' + (++serie);
     if (o.glsl2) m.userData.glsl2 = o.glsl2;
     return m;

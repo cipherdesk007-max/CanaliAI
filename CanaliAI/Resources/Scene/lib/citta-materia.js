@@ -18,7 +18,7 @@ vec3 conNebbia(vec3 c, vec3 w){
   vec3 r = w - cameraPosition; float d = length(r); vec3 dir = r / max(d, .001);
   // densita' che cala con la quota, integrata lungo il raggio: in basso la citta' svanisce, i tetti alti restano
   float b = uNeb.y, dy = dir.y * d * b, h = exp(-max(0., cameraPosition.y - uNeb.z) * b), q = abs(dy) > .001 ? (1. - exp(-dy)) / dy : 1.;
-  float f = min(uNeb.w, 1. - exp(-uNeb.x * d * clamp(h * q, .12, 1.6)));
+  float f = min(uNeb.w, 1. - exp(-uNeb.x * max(0., d - 180.) * clamp(h * q, .12, 1.6)));
   float s = pow(max(0., dot(dir, uSole)), 6.);
   return mix(c, mix(uNebbia, uNebbiaSole, s * .75), f);
 }`;
