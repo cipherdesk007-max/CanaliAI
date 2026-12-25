@@ -3,5 +3,5 @@
 set -e
 cd "$(dirname "$0")"; A=../../../CanaliAI; T=$(mktemp -d); python3 server.py > "$T/porta" & S=$!; trap 'kill $S; rm -rf "$T"' EXIT
 ${SWC:-swiftc} $A/Agents/{Agents,RuleBook,ScriptParser,LookPicker,LLMEngine,Research,Grounding,ScheduleStudy,Curatore,WebFinder,LinkReader,TestoCopertina,Traduttore}.swift $A/Agents/Fonti/*.swift $A/Models/{Models,Duello}.swift $A/Store/Diario.swift \
-  $A/Voice/{VoiceDisclosure,ItalianTextNormalizer}.swift $A/YouTube/{YouTubeAPI,YouTubeExtra,RipresaCaricamento}.swift ../../../training/distill/Sources/distill/Platform.swift main.swift -o "$T/prova"
+  $A/Voice/{VoiceDisclosure,ItalianTextNormalizer}.swift $A/YouTube/{Quota,YouTubeAPI,YouTubeExtra,RipresaCaricamento}.swift ../../../training/distill/Sources/distill/Platform.swift main.swift -o "$T/prova"
 "$T/prova" "$(cat "$T/porta")"

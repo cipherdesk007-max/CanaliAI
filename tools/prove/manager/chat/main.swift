@@ -131,5 +131,5 @@ await MLXEngine.shared.scegli { sistema, domanda in
     let salvato = try? JSONDecoder().decode([ChatMessage].self, from: JSONEncoder().encode(chat.messages)); prova("la chat si salva", salvato?.count == chat.messages.count)
     prova("la gestione si rilegge", { let x = Gestione(); return x.mandate == g.mandate && x.profili.count == g.profili.count }(), (Gestione().mandate, g.mandate, Gestione().profili.count, g.profili.count))
 }
-let fine = Task { @MainActor in await tutto(); await casi(); print("\(ok) prove della chat riuscite, \(ko) no"); exit(ko == 0 ? 0 : 1) }
+let fine = Task { @MainActor in await tutto(); await casi(); await incroci(); print("\(ok) prove della chat riuscite, \(ko) no"); exit(ko == 0 ? 0 : 1) }
 await fine.value

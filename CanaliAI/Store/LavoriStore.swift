@@ -13,14 +13,14 @@ final class LavoriStore: ObservableObject {
     /// Non e' fra le azioni del modello: parte solo da un "si'" o da un tocco dell'utente.
     static let azione = "lavoro_yt"
 
-    @Published private(set) var lavori: [LavoroYT] = []
+    @Published var lavori: [LavoroYT] = []
     /// La guida aperta sullo schermo: lavoro e voce (nil = canale nuovo).
     @Published var guida: GuidaAperta?
     struct GuidaAperta: Identifiable, Equatable { var lavoro: UUID; var voce: UUID?; var id: String { lavoro.uuidString + (voce?.uuidString ?? "") } }
 
     private weak var chat: ChatStore?
     private weak var store: AppStore?
-    private var attivo: UUID?
+    var attivo: UUID?
     private let file = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("canaliai-lavori.json")
 
     init() { if let d = try? Data(contentsOf: file) { lavori = LavoriYouTube.pulisci(ArchivioLavori.leggi(d)) } }

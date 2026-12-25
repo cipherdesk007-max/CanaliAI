@@ -249,7 +249,7 @@ enum ComandoYouTube: Equatable {
     enum Risposta: Equatable { case si, no, fatto, riprendi }
     /// Solo frasi intere: "si'" e "fatto" non si cercano dentro ad altro.
     static func risposta(_ s: String) -> Risposta? {
-        let t = piega(s).trimmingCharacters(in: .whitespaces)
+        let t = piega(s).trimmingCharacters(in: .whitespaces).replacingOccurrences(of: #"^si'(?= |$)"#, with: "si", options: .regularExpression)      // "si'", come lo scrive l'app
         func e(_ p: String) -> Bool { t.range(of: "^(?:\(p))$", options: .regularExpression) != nil }
         let ok = #"(?:ok|okay|si|sisi|dai|bene|perfetto|allora|certo)"#
         if e(#"(?:ok |si |ecco |allora |perfetto )*(?:fatto|fatta|ho fatto|ho finito|finito|tutto fatto|fatto tutto|(?:l' |li |le |gli )?ho (?:caricat[oaie]|mess[oaie]|creat[oa]|mandat[oaie]|aggiunt[oaie])(?: tutt[oaie])?|gia fatto|creato|caricati|caricato)(?: grazie| tutto| io)?"#) { return .fatto }

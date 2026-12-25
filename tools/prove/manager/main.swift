@@ -1,4 +1,5 @@
 import Foundation
+@testable import App
 
 var ok = 0, ko = 0
 func prova(_ nome: String, _ c: Bool, _ extra: @autoclosure () -> Any = "") { if c { ok += 1 } else { ko += 1; print("NO  \(nome)  \(extra())") } }
@@ -17,12 +18,12 @@ do {
             let atteso = ordine == .utente || (acceso && (idea == .approvata || (libero && (idea == nil || idea == .proposta))))
             prova("produrre \(String(describing: modo)) \(ordine) \(String(describing: idea)) \(acceso)", r.ok == atteso, r); n += 1
         } }
-        for m in 0..<512 {
+        for m in 0..<2048 {
             func b(_ i: Int) -> Bool { m >> i & 1 == 1 }
-            let u = Regia.Uscita(modo: modo, ordine: ordine, originale: b(7), pronto: b(0), testoVero: b(1), giaSu: b(2), collegato: b(3), daSolo: b(4), approvato: b(5), fatti: b(6), richieste: b(8))
+            let u = Regia.Uscita(modo: modo, ordine: ordine, originale: b(7), pronto: b(0), testoVero: b(1), giaSu: b(2), collegato: b(3), daSolo: b(4), approvato: b(5), fatti: b(6), richieste: b(8), fantasia: b(9), dubbio: b(10) ? "da guardare" : nil)
             let r = Regia.decidi(.caricare(u)), utente = ordine == .utente
             let puo = b(0) && b(1) && !b(2) && b(3) && (utente || b(4))
-            let fiducia = b(5) || (b(8) && (utente ? modo != .insieme : (modo == nil || modo == .lui) && b(6) && b(7)))
+            let fiducia = b(5) || (b(8) && (utente ? modo != .insieme : (modo == nil || modo == .lui) && b(6) && b(7) && !b(10)) && !b(9))
             prova("caricare \(String(describing: modo)) \(ordine) \(m)", r.ok == (puo && fiducia), r); n += 1
             if !r.ok { prova("motivo", !r.perche.isEmpty) }
             // quello che l'autopilota puo' caricare lo puo' caricare anche la persona: `upload` ricontrolla senza bloccarlo
@@ -285,7 +286,7 @@ do {
 
 // MARK: 11. chiamate vere contro un YouTube finto che applica le regole di quello vero (quello che ometti si cancella)
 let porta = CommandLine.arguments.dropFirst().first ?? "8765"
-YouTubeGestione.base = "http://127.0.0.1:\(porta)"
+YouTubeExtra.base = "http://127.0.0.1:\(porta)"
 let fine = DispatchSemaphore(value: 0)
 Task {
     do {

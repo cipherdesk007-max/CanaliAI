@@ -16,5 +16,5 @@ funz() { awk -v f="    $2" 'index($0,f)==1{s=1} s{print} s&&(/^    }$/||(index($
 $S -emit-module -emit-library -static -parse-as-library -enable-testing -module-name App -I $O -emit-module-path $O/App.swiftmodule -o $O/libApp.a $F/App.swift $O/{Vere,YouTubeAPI}.swift \
   $A/Store/{ChatStore,ChatCoda,ChatGestione,Gestione,Conversazioni,ChatMediaActions,LavoriStore,Sottotitoli,Diario,MediaScena,MemoriaCanale,StorieStore}.swift \
   $(ls $A/Agents/*.swift | grep -vE '/(AgentBrowser|BrowserPausa|MLXEngine|FastGeneration|ModelTier)\.swift') $A/Agents/Fonti/*.swift $A/Voice/{VoiceDisclosure,ItalianTextNormalizer}.swift \
-  $A/YouTube/{YouTubeExtra,YouTubeGestione,Profilo,Quota,Pubblicazione,Originalita,RipresaCaricamento,SchedaVideo,Rifacimento,LavoriYouTube}.swift \
+  $A/YouTube/{YouTubeExtra,YouTubeGestione,Profilo,Quota,Pubblicazione,Originalita,RipresaCaricamento,SchedaVideo,Rifacimento,LavoriYouTube,Partner,PartnerDati}.swift \
   $A/Models/{Models,Duello}.swift training/distill/Sources/distill/Platform.swift

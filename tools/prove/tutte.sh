@@ -10,7 +10,10 @@ giro pausa sola CanaliAI/Agents/{BrowserPilot,BrowserCompiti,BrowserPausa}.swift
 giro memoria sola CanaliAI/Agents/Curatore.swift tools/prove/memoria/main.swift
 giro pulizia sola CanaliAI/Store/StorageCleaner.swift tools/prove/pulizia/main.swift
 giro primo-piano sola CanaliAI/Store/PrimoPiano.swift tools/prove/primo-piano/main.swift
-for p in chat/prova.sh fonti/prova.sh sottofondo/prova.sh lingue/run.sh youtube/run.sh canale/prova.sh link/prova.sh; do giro "${p%/*}" bash tools/prove/$p; done
+# la chat vera e tutto quello che comanda, compilati una volta sola e provati da cinque parti
+mkdir "$T/app"; giro app bash tools/prove/chat/app.sh "$T/app"
+[ -f "$T/app/libApp.a" ] && export APP="$T/app"
+for p in chat/prova.sh link/prova.sh manager/run.sh manager/chat.sh canale/prova.sh fonti/prova.sh sottofondo/prova.sh lingue/run.sh youtube/run.sh; do giro "${p%.sh}" bash tools/prove/$p; done
 giro storie bash tools/tests/storie/run.sh
 giro agenti bash tools/tests/run_agents.sh
 [ ${#male[@]} = 0 ] && echo "TUTTE LE PROVE RIUSCITE" || { echo "FALLITE: ${male[*]}"; exit 1; }

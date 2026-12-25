@@ -1,7 +1,7 @@
 // Prove della pagina Monetizza, del controllo di originalita' e della ripresa dei caricamenti. Si lanciano con tools/prove/canale/prova.sh
 import Foundation
+@testable import App
 
-enum AppStore { static func diary(_ s: String) { print("   diario: \(s)") } }
 var errori = 0, fatte = 0
 func prova(_ ok: Bool, _ cosa: String) { fatte += 1; if !ok { errori += 1 }; print((ok ? "ok  " : "NO  ") + cosa) }
 
@@ -114,7 +114,8 @@ let R = RipresaCaricamento.self
 prova(R.punto(308, range: "bytes=0-8388607", corpo: Data()) == .da(8_388_608) && R.punto(308, range: nil, corpo: Data()) == .da(0), "308: dove era arrivato")
 prova(R.punto(201, range: nil, corpo: Data(#"{"id":"abc"}"#.utf8)) == .fatto("abc") && R.punto(404, range: nil, corpo: Data()) == .scaduta && R.punto(503, range: nil, corpo: Data()) == .riprova, "gia' finito, scaduto, da riprovare")
 if CommandLine.arguments.count > 2 {     // contro il finto YouTube di finto_youtube.py
-    let porta = CommandLine.arguments[2], file = FileManager.default.temporaryDirectory.appendingPathComponent("prova-carico-\(UUID().uuidString).mp4")
+    let porta = CommandLine.arguments[2]; YouTubeExtra.base = "http://127.0.0.1:\(porta)"
+    let file = FileManager.default.temporaryDirectory.appendingPathComponent("prova-carico-\(UUID().uuidString).mp4")
     let dati = Data((0..<20_000_000).map { UInt8(truncatingIfNeeded: $0 &* 31) }); try dati.write(to: file)
     defer { try? FileManager.default.removeItem(at: file) }
     func modo(_ m: String) async { _ = try? await URLSession.shared.data(from: URL(string: "http://127.0.0.1:\(porta)/modo/\(m)")!) }
@@ -137,25 +138,38 @@ if CommandLine.arguments.count > 2 {     // contro il finto YouTube di finto_you
     await modo("ultima"); p = video("Carico 6", ["ciao"], su: false); let f0 = await stato()["finiti"]!; r = await carica(p); s = await stato()
     prova((try? r.get()) != nil && s["finiti"] == f0 + 1, "persa solo l'ultima risposta: il video e' uno")
 }
-// ---- una sola decisione per il caricamento automatico
-do {
-    typealias P = Pubblicazione
+// ---- una sola decisione per tutte le strade: Regia.decidi, coi controlli presi dal video vero
+@MainActor func decisioni() {
+    let store = AppStore(); var k = canale; k.youtubeChannelId = "UC"; k.autopilot = true; k.decide = .lui; store.update(k)
     var c = video("Perche' il mare e' salato", ["Il mare sembra acqua e basta, e invece nasconde sale.", "Ogni pioggia porta via dalle rocce un po' di sale.", "Segui il canale per il prossimo."], su: false)
-    c.status = .rendered; c.factsChecked = true
-    prova(P.decidi(c, tutti: [], adesso: ora) == P.Decisione(), "fatti controllati e testo nuovo: va da solo")
-    var x = c; x.factsChecked = nil; prova(P.decidi(x, tutti: [], adesso: ora).fermo == .fatti, "fatti non controllati: aspetta te")
-    x = c; x.fiction = true; prova(P.decidi(x, tutti: [], adesso: ora).fermo == .fantasia, "finzione: mai da sola, anche con factsChecked")
-    x = c; x.shots[1].media = ["Esempi/a.jpg"]; prova(P.decidi(x, tutti: [], adesso: ora).fermo == .immagini, "immagini tue: aspetta te")
-    x = c; x.voto = -1; prova(P.decidi(x, tutti: [], adesso: ora).fermo == .bocciato && P.consiglio(x) != nil, "bocciato da te: fermo")
-    var gemello = c; gemello.id = UUID(); gemello.status = .uploaded; gemello.youtubeVideoId = "y"; gemello.createdAt = ora.addingTimeInterval(-3 * 86_400)
-    if case .simile? = P.decidi(c, tutti: [gemello], adesso: ora).fermo { prova(true, "copia di un video gia' uscito: fermo") } else { prova(false, "copia di un video gia' uscito: fermo") }
-    prova(P.consiglio(c) == nil, "niente da dire: l'editor non mostra avvisi")
+    c.createdAt = Date(); c.factsChecked = true; c = store.girato(c)
+    func sola(_ p: VideoProject) -> Regia.Esito { store.update(p); return store.decisione(p, .autopilota) }
+    prova(sola(c) == .si, "fatti controllati e testo nuovo: va da solo")
+    var x = c; x.factsChecked = nil; prova(!sola(x).ok && sola(x).perche.contains("fatti") && store.dubbi(x).contains { $0.contains("fatti") }, "fatti non controllati: aspetta te e lo dice")
+    x = c; x.fiction = true; prova(!sola(x).ok && !store.decisione(x, .utente).ok, "finzione: mai da sola, e la conferma sempre una persona")
+    x.approvato = store.impronta(x); prova(sola(x) == .si, "finzione confermata: si carica"); x.youtubeTitle += "!"; prova(!sola(x).ok, "finzione cambiata dopo la conferma: si richiede")
+    x = c; x.shots[1].media = ["Esempi/a.jpg"]; prova(sola(x).perche.contains("immagini"), "immagini tue: aspetta te")
+    x = c; x.voto = -1; prova(sola(x).perche.contains("pollice") && Pubblicazione.consiglio(x) != nil, "bocciato da te: fermo")
+    x = c; x.shots = ScriptParser.template.map { Shot(narration: $0) }; prova((!sola(x).ok && !store.decisione(x, .utente).ok), "frasi fisse: mai, nemmeno se lo chiedi")
+    _ = sola(c)
+    // un lavoro della chat lo sta rifacendo, o ha trovato qualcosa che somiglia al video di partenza
+    let l = LavoriStore.shared; l.collega(ChatStore.shared, store)
+    var j = LavoroYT(tipo: .rifai, titolo: "Rifaccio", conversazione: k.id); j.progetto = c.id; j.stato = .inCorso; l.lavori = [j]; l.attivo = j.id
+    prova(!store.decisione(c, .utente).ok, "la chat ci sta lavorando: nessuno lo carica")
+    l.attivo = nil; l.lavori[0].stato = .fatto; prova(sola(c) == .si, "finito il lavoro: di nuovo si'")
+    l.lavori[0].avviso = "Il titolo somiglia a quello di partenza"; prova(sola(c).perche.contains("somiglia") && store.dubbi(c).contains { $0.contains("somiglia") }, "somiglia al video di partenza: aspetta te")
+    l.lavori = []
+    try? FileManager.default.removeItem(at: store.videoURL(c)!); prova(!sola(c).ok && !store.decisione(c, .utente).ok, "senza il file non si carica"); c = store.girato(c)
+    var gemello = c; gemello.id = UUID(); gemello.status = .uploaded; gemello.youtubeVideoId = "y"; gemello.createdAt = Date().addingTimeInterval(-3 * 86_400); store.update(gemello)
+    prova(!sola(c).ok && !store.dubbi(c).isEmpty, "copia di un video gia' uscito: fermo")
+    prova(Pubblicazione.consiglio(c) == nil, "niente da dire: l'editor non mostra avvisi")
     // le fonti e la nota delle storie sono uguali in tanti video: non sono una copia
     var f1 = c, f2 = gemello
     f1.description = "Il sale arriva dalle rocce, piano piano, da milioni di anni.\n\nFonti:\n- Mare (Wikipedia, CC BY-SA): https://it.wikipedia.org/wiki/Mare"; f2.description = "Una passeggiata tra i vulcani spenti dell'isola.\n\nFonti:\n- Mare (Wikipedia, CC BY-SA): https://it.wikipedia.org/wiki/Mare"
     prova(Originalita.jaccard(Set(Originalita.descrizionePulita(f1)), Set(Originalita.descrizionePulita(f2))) < 0.2 && !Originalita.descrizionePulita(f1).contains("wikipedia"), "le fonti non contano come descrizione copiata")
     f1.description = "Chi e' piu' forte?\n\nVideo di fan, non ufficiale: A e B appartengono ai rispettivi titolari."; prova(Originalita.descrizionePulita(f1) == ["chi", "e", "piu", "forte"], "nota delle storie esclusa: \(Originalita.descrizionePulita(f1))")
 }
+await decisioni()
 R.segna(base.id, url: URL(string: "https://x")!, file: URL(fileURLWithPath: "/nessuno"), testi: ""); R.pulisci(tieni: []); prova(!R.aperto(base.id), "pulizia all'avvio")
 print(errori == 0 ? "TUTTO BENE (\(fatte) prove)" : "\(errori) PROVE FALLITE su \(fatte)")
 exit(errori == 0 ? 0 : 1)
