@@ -70,7 +70,7 @@ extension AgentTeam {
         "vince": a, b oppure pari.
         Esempio di formato (inventa altro):
         \(Self.esempio)
-        """ + memory.lessonsBlock
+        """ + memory.lessonsBlock(.copione)
         let semplice = """
         Idea: \(tema)
         \(regole)
@@ -93,7 +93,7 @@ extension AgentTeam {
         Tono: \(channel.tone) · lingua: \(channel.language)
         \(regole)
         Formato: {"titolo": "...", "descrizione": "2 frasi + 3 hashtag", "scene": [{"testo": "frase [1]"}]}
-        """ + Grounding.block(fatti, cite: true) + memory.lessonsBlock
+        """ + Grounding.block(fatti, cite: true) + memory.lessonsBlock(.copione)
         let semplice = "Argomento: \(tema)\nScrivi in lingua \(channel.language) un testo di 7 frasi numerate, una per riga. Prima riga: TITOLO: e il titolo.\n\(regole)" + Grounding.block(fatti, cite: true)
         var cites: [Grounding.Citation] = []
         var r = try await scelto("Autore", system, prompt, semplice, q, prima: { t in
