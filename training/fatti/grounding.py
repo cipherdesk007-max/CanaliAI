@@ -243,7 +243,7 @@ def support(line, source):
 def verify(line, facts, topic, extra='', first=False, last=False):
     """Problemi della frase; [] = tutto si ritrova nei fatti. `extra`: nome del canale, titolo dei capitoli."""
     source = ' '.join(f'{f.title}. {f.text}' for f in facts); out = []
-    have = numbers(source + ' ' + topic)
+    have = numbers(source + ' ' + topic + ' ' + extra)
     for n in numbers(line):
         if not isinstance(n[0], tuple) and n[0] <= 3 and not re.search(r'(?<![\d.,])[123](?![\d.,]*\d)', line): continue   # "due inventori", "tre passaggi": conteggi, non dati
         if not number_ok(n, have):

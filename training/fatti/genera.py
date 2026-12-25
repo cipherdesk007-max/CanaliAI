@@ -1,4 +1,4 @@
-"""Fa rispondere un modello a prova.json (pesi simulati a 4 bit come su iPhone, temperatura 0.7 e massimo 1500 token come nell'app; qui tetto 900).
+"""Fa rispondere un modello a prova.json (pesi simulati a 4 bit come su iPhone, temperatura 0.7 e massimo 1500 token come nell'app; qui tetto 600: un copione finito ne usa ~350).
   python genera.py --model Qwen/Qwen3.5-2B [--adapter cartella] --out risposte/nome.json [--tasks short,chat]"""
 import argparse, json, os, sys, time
 sys.path.insert(0, os.environ.get('GEN_DIR', '/home/user/work'))
@@ -10,7 +10,7 @@ m, tok = load(a.model, a.adapter, not a.noquant); t = time.time(); out = []
 for group in (['short_oggi', 'short', 'trappola', 'capitolo_oggi', 'capitolo', 'scaletta'], ['idee', 'regia', 'critica', 'chat']):
     g = [i for i in it if i['task'] in group]
     if not g: continue
-    r = generate(m, tok, [(i['system'], i['prompt']) for i in g], bs=a.bs, max_new=900 if 'short' in group else 450, seed=a.seed)
+    r = generate(m, tok, [(i['system'], i['prompt']) for i in g], bs=a.bs, max_new=600 if 'short' in group else 450, seed=a.seed)
     out += [dict(task=i['task'], id=i['id'], out=o) for i, o in zip(g, r)]
     json.dump(out, open(a.out, 'w'), ensure_ascii=False, indent=0)
 print('fatto in', round(time.time() - t), 's')
