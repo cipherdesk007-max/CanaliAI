@@ -136,6 +136,7 @@ Per provare il motore 3D su un computer: `node render.mjs CanaliAI/Resources/Sce
 - **Browser dell'AI** (mappamondo nella chat): si apre con un tocco e navighi tu (indirizzo o ricerca, avanti, indietro, ricarica). Poi scrivi in chat
   cosa fare ("lavoraci", "trova il prezzo qui"): l'AI prosegue da quella pagina con la freccia sempre visibile. Mentre lavora puoi aggiungere
   istruzioni, scrivere "ferma", oppure toccare, scorrere o usare la barra: si ferma subito
-  e riparte da sola dopo 6 secondi senza tocchi (si cambia con l'orologino, anche "mai"), con un conto alla rovescia che puoi fermare. Password, controlli "sei una persona" e azioni delicate restano a te.
+  e riparte da sola dopo 6 secondi senza tocchi (si cambia con l'orologino, anche "mai"), con un conto alla rovescia che puoi fermare.
+  Un invio partito in ritardo da un suo clic resta fermo (per 15 secondi) finche' non premi qualcosa tu. Password, controlli "sei una persona" e azioni delicate restano a te.
   File: `Agents/AgentBrowser.swift` (pagina), `Agents/BrowserPilot.swift` (passi), `Agents/BrowserCompiti.swift` (parole e imprevisti), `Agents/BrowserPausa.swift` (chi guida e quando riparte),
   `Resources/browser-agent.js` (freccia ed elementi). Prove: `tools/prove/browser/`, `tools/prove/pausa/`, `docs/progetti/browser-prove/`.

@@ -43,6 +43,7 @@ struct PausaAI {
         var conferma = false      // c'e' una domanda aperta
         var tastiera = false      // tastiera aperta, o barra dell'indirizzo in uso
         var scritto = false       // un campo scritto dall'utente e non inviato
+        var riquadro = false      // il cursore e' dentro un riquadro (iframe), dove non si vede cosa scrive
         var riservata = false     // accesso, password, pagamento, Studio
         var video = false         // video a schermo intero
         var coperto = false       // un'altra scheda o finestra sopra la pagina
@@ -64,6 +65,7 @@ struct PausaAI {
     private var solo = 0.0            // secondi passati ad aspettare senza un tocco, con l'app davanti
     private var ultimo: Double?       // ora dell'ultimo passo
     private var caricaDa: Double?
+    private var nelRiquadro = false   // ha usato la tastiera dentro un riquadro: vale come "scritto e non inviato"
 
     /// Il numero salvato nelle impostazioni: 0 = mai da sola, altrimenti fra 3 e 30.
     static func attesa(salvata n: Int) -> Double? { n <= 0 ? nil : Double(min(massimo, max(minimo, n))) }
@@ -79,6 +81,7 @@ struct PausaAI {
         solo = 0
         ultimo = nil
         caricaDa = nil
+        nelRiquadro = false
         da = ora
         fase = .utente
     }
@@ -103,8 +106,14 @@ struct PausaAI {
         guard inPausa else { return }
         ripartenze = daSola ? ripartenze + 1 : 0
         aspetta = false
+        nelRiquadro = false
         fase = .guidaAI
     }
+
+    /// E' arrivata un'altra pagina: quello che era scritto nel riquadro non c'e' piu'.
+    mutating func paginaNuova() { nelRiquadro = false }
+    /// L'utente ha scritto dentro un riquadro di questa pagina.
+    var scrittoNelRiquadro: Bool { nelRiquadro }
 
     /// Da chiamare qualche volta al secondo. `riparti` = si puo' riprendere adesso; `scaduta` = passati i 10 minuti.
     mutating func passo(_ ora: Double, _ m: Mondo) -> Esito {
@@ -115,6 +124,7 @@ struct PausaAI {
         // telefono bloccato o app sospesa: quel tempo non e' "non tocca lo schermo"
         if dt > 2.5 { da = ora }
         if m.dito { tocco(ora) }
+        if m.tastiera, m.riquadro { nelRiquadro = true }
         solo = m.davanti && !m.conferma ? solo + min(dt, 2.5) : 0
         caricaDa = m.carica ? (caricaDa ?? ora) : nil
         if solo >= Self.pazienza { return .scaduta }
@@ -143,14 +153,39 @@ struct PausaAI {
         // certe pagine "caricano" per sempre: dopo un po' conta quello che si vede
         if let c = caricaDa, ora - c < 15 { return .carica }
         if !m.leggibile { return .illeggibile }
-        if m.scritto { return .scritto }
+        if m.scritto || nelRiquadro { return .scritto }
         return nil
     }
 
     /// Accesso, registrazione, password, pagamenti: si capisce anche dall'indirizzo, prima di guardare i campi.
     static func riservata(_ u: URL) -> Bool {
         if NavPolicy.blocked(u) { return true }
-        if NavPolicy.matches(u.host ?? "", #"^(login|signin|auth|sso|idp|account|accounts|secure|pay|checkout|studio)\."#) { return true }
+        if NavPolicy.matches(u.host ?? "", #"^(login|signin|auth|sso|idp|account|accounts|secure|pay|checkout|studio|appleid|idmsa)\."#) { return true }
         return NavPolicy.matches(u.path, #"(^|[/_.-])(log-?in|sign-?in|sign-?up|accedi|accesso|registrati|register|auth|oauth2?|sso|2fa|mfa|otp|password|passwd|checkout|cassa|pagamento|pagamenti|payment|payments|billing)([/_.-]|$)"#)
+    }
+}
+
+/// Un clic dell'AI puo' far partire un invio o un'altra pagina con un po' di ritardo, quando la guida l'ha gia' presa
+/// l'utente (o dopo Stop). Finche' lui non sceglie qualcosa nella pagina, quello che parte e' ancora roba dell'AI: non passa.
+struct CodaAI {
+    static let salto = 5.0      // secondi dall'ultima azione dell'AI per un cambio pagina
+    static let invio = 15.0     // e per un invio: qui sbagliare costa di piu' (lo stesso numero sta in browser-agent.js)
+    private var clic: Double?
+    private var fermata = false
+
+    /// L'AI sta per cliccare o scrivere.
+    mutating func azione(_ ora: Double) { clic = ora; fermata = false }
+    /// La pagina ha risposto: il clic parte adesso. Se intanto l'utente ha gia' scelto lui, non conta piu'.
+    mutating func partita(_ ora: Double) { if clic != nil { clic = ora } }
+    /// L'utente ha toccato, o Stop.
+    mutating func ferma() { fermata = true }
+    /// Un clic o un Invio vero dell'utente nella pagina, o una pagina nuova: da qui e' roba sua.
+    mutating func chiudi() { clic = nil; fermata = false }
+
+    /// `principale`: tutta la pagina e non un riquadro. Nei riquadri la scelta dell'utente non si vede: vale il tempo corto.
+    func blocca(invio: Bool, principale: Bool, _ ora: Double) -> Bool {
+        guard let clic else { return false }
+        if invio { return ora - clic < (principale ? Self.invio : Self.salto) }
+        return principale && fermata && ora - clic < Self.salto
     }
 }

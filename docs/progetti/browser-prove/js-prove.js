@@ -360,6 +360,45 @@ const T = {
     const w2 = await open(b, PAGE('<p>x</p>')); await w2.js('__cai.stop()');
     check('Stop nasconde la freccia', await w2.page.evaluate(() => getComputedStyle(document.querySelector('[data-canaliai]')).display) === 'none');
   },
+  async invioInRitardo(b) {   // un clic dell'AI fa partire un invio dopo un po': toccare lo schermo non vale come conferma
+    const modulo = `<h1>Pagina</h1><form id=f method=post action="/ordine"><input name=n aria-label="Nota" value=1><button id=v>Ordina</button></form>
+      <button type=button id=x onclick="setTimeout(()=>f.requestSubmit(),900)">Avanti</button><button type=button id=m>Menu</button>`;
+    const prepara = async () => {
+      const w = await open(b, PAGE(modulo)); const r = await w.act({ azione: 'clicca', id: await w.id('Avanti') });
+      w.post = () => w.sent.filter(x => x.startsWith('POST')); w.di = async k => (await w.js('__msg')).filter(m => m.kind === k).length;
+      check('il clic parte', r.ok, r); await w.wait(150); return w;
+    };
+    let w = await prepara(); await w.wait(1100);
+    check('senza tocco: fermato', !w.post().length && await w.di('submitBlocked') === 1, w.sent);
+    w = await prepara(); await w.page.touchscreen.tap(200, 450); await w.wait(1100);
+    check('con un tocco: fermato lo stesso', !w.post().length && await w.di('submitBlocked') === 1 && await w.di('scelta') === 0, w.sent);
+    w = await prepara(); await w.page.tap('#m'); await w.wait(1100);
+    check('il tocco che ferma l\'AI non e\' una scelta, neanche su un bottone', !w.post().length && await w.di('scelta') === 0, w.sent);
+    w = await prepara(); await w.page.touchscreen.tap(200, 450); await w.page.touchscreen.tap(200, 460); await w.page.tap('[name=n]'); await w.page.keyboard.type('2'); await w.wait(1100);
+    check('toccare il vuoto o scrivere in un campo non basta', !w.post().length && await w.di('submitBlocked') === 1 && await w.di('scelta') === 0, w.sent);
+    w = await prepara(); await w.js('__cai.stop()'); await w.wait(1100);
+    check('dopo Stop: fermato', !w.post().length && await w.di('submitBlocked') === 1, w.sent);
+    w = await prepara(); await w.js('__cai.pausa()'); await w.page.tap('#m');
+    check('un bottone premuto da lui e\' una scelta', await w.di('scelta') === 1);
+    await w.page.tap('#v'); await w.wait(300);
+    check('e il suo invio parte subito', w.post().length === 1, w.sent);
+    w = await prepara(); await w.js('__cai.pausa()'); await w.page.tap('[name=n]'); await w.page.keyboard.press('Enter'); await w.wait(300);
+    check('anche con Invio dalla tastiera', w.post().length === 1, w.sent);
+  },
+  async scrittoInRiquadro(b) {
+    const w = await open(b, PAGE(`<p>ciao</p><button id=m>Menu</button><div id=o></div><iframe id=i style="width:300px;height:200px" srcdoc="<input id=a style='width:200px;height:40px'><input id=p type=password style='width:200px;height:40px'>"></iframe>`));
+    await w.js('__cai.pausa()'); await w.wait(300);
+    const st = async () => (await w.js('__cai.stato()')).riquadro;
+    check('riquadro non toccato', !(await st()));
+    const f = w.page.frameLocator('#i');
+    await f.locator('#a').click(); await w.page.keyboard.type('mio commento'); check('scrive in un riquadro', await st());
+    await f.locator('#p').click(); await w.page.keyboard.type('segreta'); check('password in un riquadro', await st());
+    await w.page.tap('#m'); check('uscito dal riquadro (il ricordo lo tiene Swift)', !(await st()));
+    await w.page.evaluate(() => { const r = o.attachShadow({ mode: 'open' }); r.innerHTML = '<iframe srcdoc="<input id=z>"></iframe>'; }); await w.wait(300);
+    await w.page.locator('#o iframe').contentFrame().locator('#z').click(); check('riquadro dentro una shadow root', await st());
+    await w.js('__cai.riparti(true); __cai.setActing(true)');
+    check('Riprendi: ora un bottone qualunque chiede conferma', (await w.snap()).els.find(e => e.t === 'Menu').k === 'invio_modulo');
+  },
   async rete(b) {
     if (!process.argv.includes('--rete')) return;
     const w = await open(b, 'https://it.wikipedia.org/wiki/Pagina_principale', { net: true });

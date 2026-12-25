@@ -10,6 +10,8 @@
   let banner = false;
   let run = 0;              // cambia a ogni stop(): le azioni in corso si accorgono e si fermano
   let allowUntil = 0;       // un solo invio confermato, valido 4 secondi
+  let codaFino = 0;         // dopo un'azione dell'AI: fin qui un invio e' roba sua anche se intanto guida l'utente
+  const CODA = 15000;       // come CodaAI.invio in Swift
   let dirty = false;        // l'agente ha scritto in un campo che non e' una ricerca
   let nextId = 1;
   let ids = new WeakMap();
@@ -517,6 +519,7 @@
   function later(me, confirmed, f) {     // dopo il ritorno a Swift: se la pagina cambia, la risposta e' gia' arrivata
     setTimeout(() => {
       if (me !== run) return;
+      codaFino = Date.now() + CODA;
       if (confirmed) { allowUntil = Date.now() + 4000; dirty = false; }
       try { f(); } catch (_) {}
     }, 40);
@@ -537,6 +540,7 @@
       }
       let e = find(a.id);
       if (!e || !shown(e)) return no('elemento non piu\' nella pagina');
+      codaFino = Date.now() + CODA;          // anche solo scrivere puo' far partire qualcosa in ritardo
       const l = label(e);
       if (e.disabled || e.getAttribute('aria-disabled') === 'true') return no('e\' spento: prima compila i campi che servono', { etichetta: l });
       // la pagina non puo' cambiare il bottone tra la domanda all'utente e il clic
@@ -594,7 +598,8 @@
   // ---------------------------------------------------------------- guardia sugli invii
 
   addEventListener('submit', ev => {
-    if (!acting) return;
+    // l'utente ha preso la guida ma non ha ancora scelto niente qui: questo invio viene da un clic dell'AI
+    if (!acting && Date.now() >= codaFino) return;
     const f = ev.target;
     if (f && f.tagName === 'FORM' && searchForm(f)) return;
     if (Date.now() < allowUntil) { allowUntil = 0; return; }
@@ -619,7 +624,8 @@
   }
   function frena() { try { const s = scroller(); s.scrollTo({ top: s.scrollTop, behavior: 'instant' }); } catch (_) {} }
   /** L'AI riprende: i numeri degli elementi di prima non valgono piu', si rilegge tutto da capo. */
-  function riparti() {
+  function riparti(riquadro) {
+    if (riquadro) dirty = true;          // ha scritto dentro un iframe: da qui non si vede cosa
     ids = new WeakMap(); byId.clear(); looks.clear();
     // quello che ha scritto l'utente puo' partire con un bottone qualunque: serve la conferma, come per quello scritto dall'AI
     for (const e of scritti) if (inSospeso(e) && !searchField(e)) dirty = true;
@@ -634,10 +640,13 @@
   const inSospeso = e => e.isConnected && shown(e) && !!squash(e.isContentEditable ? e.textContent : e.value);
   const bersaglio = ev => (ev.composedPath && ev.composedPath()[0]) || ev.target;
   let ultimoTocco = 0;
+  let toccoPausa = 0;                    // quando un tocco ha fermato l'AI: il clic di quello stesso tocco non e' una scelta
+  let gesto = true;
   function tocco(ev) {
     if (!ev.isTrusted) return;
     const guidava = acting && banner;    // `acting` da solo e' anche la guardia prudente di una pagina appena aperta
-    if (guidava) pausa();
+    if (guidava) { pausa(); toccoPausa = Date.now(); gesto = false; }
+    else if ((ev.type === 'pointerdown' || ev.type === 'keydown') && Date.now() - toccoPausa > 60) gesto = true;
     if (!guidava && Date.now() - ultimoTocco < 200) return;
     ultimoTocco = Date.now();
     tell({ kind: 'tocco' });
@@ -645,9 +654,12 @@
   for (const t of ['pointerdown', 'pointerup', 'touchstart', 'touchmove', 'touchend', 'wheel', 'keydown']) addEventListener(t, tocco, { capture: true, passive: true });
 
   const racconta = cosa => tell({ kind: 'utente', cosa: cosa.slice(0, 80) });
+  /** L'utente ha premuto qualcosa lui: da qui gli invii sono suoi. Toccare il vuoto o entrare in un campo non basta. */
+  function scelta() { if (!gesto) return; codaFino = 0; tell({ kind: 'scelta' }); }
   addEventListener('click', ev => {
     if (!ev.isTrusted || acting) return;
     const t = bersaglio(ev), e = t && t.closest ? closest(t, SELECTOR) : null;
+    if (e ? !isField(e) && e.tagName !== 'SELECT' : t && t.nodeType === 1 && getComputedStyle(t).cursor === 'pointer') scelta();
     if (e && !isField(e) && !isCheck(e) && label(e)) racconta('ha toccato "' + label(e).slice(0, 50) + '"');
   }, true);
   addEventListener('input', ev => {
@@ -658,26 +670,32 @@
   addEventListener('change', ev => {
     const e = bersaglio(ev);
     if (!ev.isTrusted || acting || !e || !e.matches || !(isField(e) || isCheck(e) || e.tagName === 'SELECT')) return;
+    if (!isField(e)) scelta();
     racconta(secret(e) ? 'ha compilato un campo riservato' : (isField(e) ? 'ha scritto in "' : 'ha cambiato "') + label(e).slice(0, 50) + '"');
   }, true);
   const inviato = f => { for (const e of [...scritti]) if (!f || (e.form || closest(e, 'form')) === f) scritti.delete(e); };
   addEventListener('submit', ev => { if (!acting) inviato(ev.target); }, true);
   addEventListener('keydown', ev => {    // Invio in una casella senza modulo (ricerche fatte dal sito)
     const e = bersaglio(ev);
-    if (!ev.isTrusted || ev.key !== 'Enter' || ev.isComposing || acting || !scritti.has(e) || e.tagName === 'TEXTAREA' || e.isContentEditable) return;
+    if (!ev.isTrusted || ev.key !== 'Enter' || ev.isComposing || acting || !e || e.tagName === 'TEXTAREA' || e.isContentEditable) return;
+    if (e.matches && e.matches('input,select,button,a[href],[role=button]')) scelta();
     scritti.delete(e);
   }, true);
 
   /** Cosa impedisce all'AI di ripartire da sola su questa pagina. */
   function stato() {
+    let qui = document.activeElement;
+    while (qui && qui.shadowRoot && qui.shadowRoot.activeElement) qui = qui.shadowRoot.activeElement;
     const campi = queryAll('input:not([type=hidden]),select,textarea');
     const chiave = e => /(?:^|\s)(?:username|webauthn)(?:\s|$)/i.test(e.getAttribute('autocomplete') || '');
-    const cassa = 'iframe[src*="js.stripe.com"],iframe[src*="paypal.com"],iframe[src*="braintree"],iframe[src*="adyen.com"],iframe[src*="accounts.google.com/"]';
+    const cassa = 'iframe[src*="js.stripe.com"],iframe[src*="paypal.com"],iframe[src*="braintree"],iframe[src*="adyen.com"],iframe[src*="accounts.google.com/"],iframe[src*="appleid.apple.com"],iframe[src*="idmsa.apple.com"]';
     const pieno = v => v.webkitDisplayingFullscreen === true || v.webkitPresentationMode === 'fullscreen';
     return {
       scritto: [...scritti].some(inSospeso),
       riservata: campi.some(e => (secret(e) || chiave(e)) && shown(e)) || queryAll(cassa).some(shown),
       video: !!(document.fullscreenElement || document.webkitFullscreenElement) || queryAll('video').some(pieno),
+      // il cursore e' in un riquadro: cosa ci scrive non si vede, con la tastiera aperta Swift lo conta come scritto
+      riquadro: !!qui && /^I?FRAME$/.test(qui.tagName),
     };
   }
 
