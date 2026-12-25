@@ -58,6 +58,7 @@ struct ArchivioLavori: Codable {
         struct A: Decodable { var lavori: [Tollerante<LavoroYT>] }
         return (try? JSONDecoder().decode(A.self, from: d))?.lavori.compactMap(\.valore) ?? []
     }
+    static func leggibile(_ d: Data) -> Bool { (try? JSONDecoder().decode(ArchivioLavori.self, from: d)) != nil }
 }
 
 enum LavoriYouTube {

@@ -61,7 +61,7 @@ final class ChatStore: ObservableObject {
     init() {
         if let d = try? Data(contentsOf: url) {
             if let m = [ChatMessage].leggi(d) { messages = m.senzaLavoriAppesi() }
-            else { try? d.write(to: url.deletingPathExtension().appendingPathExtension("rotta.json")) }   // illeggibile: non si sovrascrive e basta
+            else { Aggiornamento.rovinato(url.lastPathComponent) }   // illeggibile: non si sovrascrive e basta
         }
         leggiConversazioni()
         if messages.isEmpty {
@@ -74,6 +74,20 @@ final class ChatStore: ObservableObject {
             • con + mi mandi una foto o un video: ti dico cosa vedo e ne copio lo stile
             Con 👍 e 👎 sotto le mie risposte mi insegni cosa va bene: diventa allenamento quando colleghi il Mac col cavo.
             """)]
+        }
+    }
+
+    /// Chat e conversazioni appena rimesse dalla copia di riserva: i messaggi arrivati nel frattempo restano in fondo.
+    func riprendiDallaCopia(_ file: [String]) {
+        if file.contains(Migrazione.chat), let m = (try? Data(contentsOf: url)).flatMap([ChatMessage].leggi) {
+            let gia = Set(m.map(\.id))
+            messages = m.senzaLavoriAppesi() + messages.filter { !gia.contains($0.id) }
+            save()
+        }
+        if file.contains(Migrazione.conversazioni) {
+            leggiConversazioni()
+            if let s = negozio { conversazioni = conversazioni.allineate(canali: s.channels.map { ($0.id, $0.title) }) }
+            salvaConversazioni()
         }
     }
 

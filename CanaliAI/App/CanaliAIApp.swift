@@ -3,6 +3,7 @@ import SwiftUI
 @main
 struct CanaliAIApp: App {
     @StateObject private var store = AppStore()
+    init() { Aggiornamento.prepara() }   // prima di tutto: la copia di riserva, coi dati ancora com'erano
     var body: some Scene {
         WindowGroup {
             RootView()

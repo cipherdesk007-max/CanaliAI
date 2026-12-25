@@ -14,6 +14,8 @@ struct Adapter: Identifiable, Equatable, Sendable {
     let loss: Double?
     /// Il modello base per cui e' fatto; nil = un altro modello, non si usa mai.
     let livello: ModelTier?
+    /// Fatto per il modello nostro dentro l'app (ModelloIncluso), non per quello base dello stesso livello.
+    var nostro = false
 
     /// Identita' per "guasto" e "tolto": gli stessi pesi rimandati dal Mac con una data nuova contano come nuovi.
     var chiave: String { impronta + "|" + versione }
@@ -47,9 +49,10 @@ enum AdapterStore {
 
     /// Quello da usare col modello `l`: il piu' recente non escluso fatto proprio per lui. nil = si usa il modello base da
     /// solo. Gli adattatori del 2B e del 4B stanno insieme nella stessa cartella.
-    static func daUsare(per l: ModelTier) -> Adapter? {
+    static func daUsare(per l: ModelTier) -> Adapter? { daUsare(per: l, nostro: Livelli.nostro(l)) }
+    static func daUsare(per l: ModelTier, nostro: Bool) -> Adapter? {
         let no = esclusi
-        return tutti().first { $0.livello == l && no[$0.chiave] == nil }
+        return tutti().first { $0.livello == l && $0.nostro == nostro && no[$0.chiave] == nil }
     }
     static func daUsare() -> Adapter? { daUsare(per: Livelli.attuale) }
 
@@ -77,8 +80,9 @@ enum AdapterStore {
             let data = (try? d.appendingPathComponent(pesiFile).resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate
             v = timbro(data ?? .distantPast)
         }
+        let suo = ModelloIncluso.presente.flatMap { $0.suo(base: s?.base, revisione: s?.base_revisione) ? $0.livello : nil }
         return Adapter(nome: nome, versione: v, cartella: d, incluso: incluso, impronta: s?.id ?? nome, esempi: s?.esempi, loss: s?.valid_loss,
-                       livello: BaseAdattatore.livello(base: s?.base, revisione: s?.base_revisione))
+                       livello: suo ?? BaseAdattatore.livello(base: s?.base, revisione: s?.base_revisione), nostro: suo != nil)
     }
 
     // MARK: date
@@ -172,7 +176,7 @@ enum AdapterStore {
         u.removeObject(forKey: chiaveProva)
         u.removeObject(forKey: chiaveCadute)
         // funziona il piu' recente: l'avviso su uno vecchio non serve piu'
-        if tutti().first(where: { $0.livello == a.livello })?.chiave == a.chiave { u.removeObject(forKey: "adattatoreErrore") }
+        if tutti().first(where: { $0.livello == a.livello && $0.nostro == a.nostro })?.chiave == a.chiave { u.removeObject(forKey: "adattatoreErrore") }
     }
 
     /// Da chiamare una volta all'avvio dell'app.
@@ -254,8 +258,8 @@ enum AdapterStore {
     static func importa(cartella: URL, nome: String) throws -> Adapter {
         let fm = FileManager.default
         guard let a = leggi(cartella, incluso: false) else { throw Errore.rovinato("servono i file \(configFile) e \(pesiFile)") }
-        guard let l = a.livello else { throw Errore.rovinato("e' fatto per un altro modello") }
-        if Livelli.presente(l) { try verifica(a, base: Livelli.pesi(l)) } else { _ = try intestazione(cartella.appendingPathComponent(pesiFile)) }
+        guard a.livello != nil else { throw Errore.rovinato("e' fatto per un altro modello") }
+        if let base = Livelli.pesi(per: a) { try verifica(a, base: base) } else { _ = try intestazione(cartella.appendingPathComponent(pesiFile)) }
         try fm.createDirectory(at: dir, withIntermediateDirectories: true)
         let dest = dir.appendingPathComponent(nome, isDirectory: true)
         try? fm.removeItem(at: dest)

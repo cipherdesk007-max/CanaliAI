@@ -129,7 +129,13 @@ await MLXEngine.shared.scegli { sistema, domanda in
         g.metti(m); r = await store.applica(m); prova("due volte no", r.contains("gia' risposto"), r)
     } else { prova("commenti letti", false, r) }
     let salvato = try? JSONDecoder().decode([ChatMessage].self, from: JSONEncoder().encode(chat.messages)); prova("la chat si salva", salvato?.count == chat.messages.count)
+    do {   // una modifica rovinata non fa perdere le altre, e l'originale si mette da parte
+        let f = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("canaliai-gestione.json"), buono = try! Data(contentsOf: f)
+        var j = try! JSONSerialization.jsonObject(with: buono) as! [String: Any]; j["modifiche"] = (j["modifiche"] as! [Any]) + [["boh": 1]]
+        try! JSONSerialization.data(withJSONObject: j).write(to: f); Aggiornamento.rovinati = []; let x = Gestione()
+        prova("gestione rovinata a meta'", Aggiornamento.rovinati == ["canaliai-gestione.json"] && x.modifiche.count == g.modifiche.count && x.mandate == g.mandate, (Aggiornamento.rovinati, x.modifiche.count, g.modifiche.count)); try! buono.write(to: f)
+    }
     prova("la gestione si rilegge", { let x = Gestione(); return x.mandate == g.mandate && x.profili.count == g.profili.count }(), (Gestione().mandate, g.mandate, Gestione().profili.count, g.profili.count))
 }
-let fine = Task { @MainActor in await tutto(); await casi(); await incroci(); await ordini(); archivio(); print("\(ok) prove della chat riuscite, \(ko) no"); exit(ko == 0 ? 0 : 1) }
+let fine = Task { @MainActor in await tutto(); await casi(); await incroci(); await ordini(); print("\(ok) prove della chat riuscite, \(ko) no"); exit(ko == 0 ? 0 : 1) }
 await fine.value

@@ -9,6 +9,8 @@ giro browser sola CanaliAI/Agents/{BrowserPilot,BrowserCompiti}.swift tools/prov
 giro pausa sola CanaliAI/Agents/{BrowserPilot,BrowserCompiti,BrowserPausa}.swift tools/prove/pausa/main.swift
 giro memoria sola CanaliAI/Agents/Curatore.swift tools/prove/memoria/main.swift
 giro pulizia sola CanaliAI/Store/StorageCleaner.swift tools/prove/pulizia/main.swift
+giro aggiornamento bash tools/prove/aggiornamento/prova.sh
+giro inclusi bash tools/prove/inclusi/prova.sh
 giro primo-piano sola CanaliAI/Store/PrimoPiano.swift tools/prove/primo-piano/main.swift
 # la chat vera e tutto quello che comanda, compilati una volta sola e provati da cinque parti
 mkdir "$T/app"; giro app bash tools/prove/chat/app.sh "$T/app"

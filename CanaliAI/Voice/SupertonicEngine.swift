@@ -149,7 +149,9 @@ final class SupertonicEngine: SpeechEngine {
 
     // MARK: - Lavoro pesante, sempre sulla coda
 
-    #if canImport(OnnxRuntimeBindings)
+    #if !canImport(OnnxRuntimeBindings)
+    static func provaInclusa() async -> Bool? { nil }
+    #else
     private var model: SupertonicModel?
     private lazy var takesNow = settings.takes
     private static let nudge = [0, 0.03, -0.03, 0.015, -0.015]
@@ -177,16 +179,38 @@ final class SupertonicEngine: SpeechEngine {
         } onCancel: { flag.set() }
     }
 
+    private var soloInclusa = false, senzaMemoria = false
+
+    /// La voce dentro l'app si carica e parla? Si prova prima di togliere la copia scaricata, con l'AI fuori dalla memoria.
+    /// nil = adesso non si puo' provare.
+    static func provaInclusa() async -> Bool? {
+        guard VoiceModelStore.usaInclusa else { return false }
+        let e = SupertonicEngine(settings: .init(steps: 4, takes: 1))
+        e.soloInclusa = true
+        defer { e.finish() }
+        do { return try await e.perform { try !e.speak("Pronta a parlare.", SpeechOptions()).samples.isEmpty } } catch {
+            if e.senzaMemoria || error is CancellationError { return nil }
+            AppStore.diary("Voce: quella dentro l'app non si apre: \(error.localizedDescription)")
+            return false
+        }
+    }
+
     private func loaded(_ options: SpeechOptions) throws -> SupertonicModel {
         if model == nil {
             #if os(iOS)
             // il modello pesa 400 MB e lavorando ne usa altri; 0 = iOS non lo dice
             let free = Double(os_proc_available_memory()) / 1_048_576
             if free > 0, free < 800 {
+                senzaMemoria = true
                 throw EngineError(message: "Memoria insufficiente per la voce naturale (\(Int(free)) MB liberi, ne servono 800): uso la voce di sistema. Chiudi le altre app e riprova.")
             }
             #endif
-            model = try SupertonicModel(directory: VoiceModelStore.directory)
+            let d = VoiceModelStore.directory
+            do { model = try SupertonicModel(directory: d) } catch {
+                // quella dentro l'app non si apre: se c'e' anche la copia scaricata si usa quella
+                guard !soloInclusa, d != VoiceModelStore.scaricata, VoiceModelStore.intera(VoiceModelStore.scaricata) else { throw error }
+                model = try SupertonicModel(directory: VoiceModelStore.scaricata)
+            }
         }
         guard let m = model else { throw EngineError(message: "La voce naturale non si è caricata: uso la voce di sistema.") }
         try m.select(voice: Self.voice(for: options.voiceId))

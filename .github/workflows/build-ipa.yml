@@ -3,6 +3,10 @@
 name: Build IPA
 on:
   workflow_dispatch:
+    inputs:
+      modello:
+        description: "Modello AI da mettere dentro l'app: vuoto = nessuno, 2B = quello base, oppure un nome di modello/incluso"
+        default: ""
   push:
     branches: [main]
 permissions:
@@ -19,10 +23,24 @@ jobs:
           xcodebuild -version
       - name: Adattatore iniziale dentro l'app
         run: ./tools/adattatore_incluso.sh
+      - name: Voce gia' scaricata
+        id: chiave
+        run: echo "voce=$(python3 tools/inclusi.py chiave)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with:
+          path: .cache-inclusi/${{ steps.chiave.outputs.voce }}
+          key: ${{ steps.chiave.outputs.voce }}
+      - name: Voce naturale dentro l'app
+        run: ./tools/voce_inclusa.sh
+      - name: Modello AI dentro l'app
+        if: inputs.modello != ''
+        env:
+          MODELLO: ${{ inputs.modello }}
+        run: ./tools/modello_incluso.sh "$MODELLO"
       - name: XcodeGen
         run: |
           printf 'DEVELOPMENT_TEAM =\nPRODUCT_BUNDLE_IDENTIFIER = com.canaliai.app.ci\n' > Local.xcconfig
-          brew install xcodegen && xcodegen generate
+          brew install xcodegen && xcodegen generate --spec ${{ inputs.modello != '' && 'project-modello.yml' || 'project.yml' }}
       - name: Build (senza firma)
         run: |
           xcodebuild -project CanaliAI.xcodeproj -scheme CanaliAI -configuration Release \
@@ -34,10 +52,11 @@ jobs:
         run: |
           APP=build/Build/Products/Release-iphoneos/CanaliAI.app
           test -s "$APP/AdattatoreIncluso/adapters.safetensors" -a -s "$APP/AdattatoreIncluso/adapter_config.json" -a -d "$APP/Scene" -a -s "$APP/browser-agent.js"
+          python3 tools/inclusi.py controlla "$APP"
           mkdir -p Payload
-          cp -R build/Build/Products/Release-iphoneos/CanaliAI.app Payload/
+          mv "$APP" Payload/     # non cp: con un modello dentro il disco conta
           zip -qry CanaliAI-unsigned.ipa Payload
-          ls -la CanaliAI-unsigned.ipa
+          ./tools/peso_ipa.sh CanaliAI-unsigned.ipa
       - uses: actions/upload-artifact@v4
         with:
           name: CanaliAI-unsigned-ipa
@@ -45,7 +64,8 @@ jobs:
       - name: Pubblica nella release "ultima" (IPA diretto, senza zip)
         env:
           GH_TOKEN: ${{ github.token }}
+          IPA: ${{ inputs.modello != '' && 'CanaliAI-con-modello.ipa' || 'CanaliAI.ipa' }}
         run: |
-          cp CanaliAI-unsigned.ipa CanaliAI.ipa
+          mv CanaliAI-unsigned.ipa "$IPA"
           gh release view ultima >/dev/null 2>&1 || gh release create ultima --title "YT Manager AI (ultima build)" --notes "IPA non firmato: installalo con Sideloadly, AltStore o LiveContainer."
-          gh release upload ultima CanaliAI.ipa --clobber
+          gh release upload ultima "$IPA" --clobber

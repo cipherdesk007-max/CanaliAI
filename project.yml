@@ -27,12 +27,18 @@ targets:
         excludes:
           - Resources/Scene
           - Resources/AdattatoreIncluso
+          - Resources/VoceInclusa
+          - Resources/ModelloIncluso
       # la cartella della scena 3D va copiata intera (stessa struttura), come "folder reference"
       - path: CanaliAI/Resources/Scene
         type: folder
         buildPhase: resources
       # l'adattatore iniziale (30 MB): generato da tools/adattatore_incluso.sh prima di xcodegen (setup.sh e build-ipa.yml)
       - path: CanaliAI/Resources/AdattatoreIncluso
+        type: folder
+        buildPhase: resources
+      # la voce naturale (400 MB): ce la mette tools/voce_inclusa.sh
+      - path: CanaliAI/Resources/VoceInclusa
         type: folder
         buildPhase: resources
     dependencies:

@@ -116,7 +116,7 @@ final class PerformanceCenter: ObservableObject {
             "YT Manager AI \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "?") - Chip e prestazioni",
             "Telefono: \(Self.telefono), chip \(Self.chip), iOS \(UIDevice.current.systemVersion)",
             "RAM del telefono: \(g(Int64(ProcessInfo.processInfo.physicalMemory))); concessa all'app: \(g(concessi)); libera adesso: \(g(Livelli.liberiOra))",
-            "Modello: \(decisione.map { "\($0.livello.nome) - \($0.motivo)" } ?? "nessuno che entra")",
+            "Modello: \(decisione.map { "\(Livelli.nome($0.livello)) - \($0.motivo)" } ?? "nessuno che entra")",
             "Sul telefono: \(Livelli.sulTelefono.map(\.rawValue).sorted().joined(separator: ", ")); scelta: \(Livelli.aMano?.rawValue ?? "automatica"); modo: \(Livelli.modo.nome)",
             "Calore: \(calore.nome); risparmio energetico: \(risparmio ? "si'" : "no"); avvisi di memoria: \(Livelli.avvisiMemoria)",
         ]

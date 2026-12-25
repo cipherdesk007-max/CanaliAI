@@ -23,7 +23,19 @@ final class LavoriStore: ObservableObject {
     var attivo: UUID?
     private let file = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("canaliai-lavori.json")
 
-    init() { if let d = try? Data(contentsOf: file) { lavori = LavoriYouTube.pulisci(ArchivioLavori.leggi(d)) } }
+    init() {
+        guard FileManager.default.fileExists(atPath: file.path) else { return }
+        let d = try? Data(contentsOf: file)
+        if d.map(ArchivioLavori.leggibile) != true { Aggiornamento.rovinato(Migrazione.lavori) }     // originale da parte: si salva quello che si legge
+        if let d { lavori = LavoriYouTube.pulisci(ArchivioLavori.leggi(d)) }
+    }
+    /// Appena rimesso dalla copia di riserva: quelli di adesso vincono, gli altri tornano fermi.
+    func riprendiDallaCopia() {
+        guard let d = try? Data(contentsOf: file) else { return }
+        let gia = Set(lavori.map(\.id))
+        lavori = LavoriYouTube.pulisci(ArchivioLavori.leggi(d)).filter { !gia.contains($0.id) } + lavori
+        salva()
+    }
 
     func collega(_ c: ChatStore, _ s: AppStore) {
         let prima = chat == nil

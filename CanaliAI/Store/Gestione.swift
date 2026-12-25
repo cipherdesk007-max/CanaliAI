@@ -26,16 +26,35 @@ final class Gestione: ObservableObject {
     func fermaOrdini() { inCoda = []; sveglia = []; adesso = [] }
 
     struct DaVedere: Identifiable { let id: UUID }
-    private struct Disco: Codable { var modifiche: [ModificaPubblica]; var profili: [UUID: DatiCanale]; var domande: Domande?; var mandate: [String] }
+    fileprivate struct Disco: Codable { var modifiche: [ModificaPubblica]; var profili: [UUID: DatiCanale]; var domande: Domande?; var mandate: [String] }
     private let file = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("canaliai-gestione.json")
     private var pronto = false
 
     init() {
-        if let d = try? Data(contentsOf: file), let x = try? JSONDecoder().decode(Disco.self, from: d) {
+        if FileManager.default.fileExists(atPath: file.path) {
+            let d = try? Data(contentsOf: file)
+            if d.map(Self.leggibile) != true { Aggiornamento.rovinato(Migrazione.gestione) }     // originale da parte: si salva quello che si legge
+            let x = d.map(Self.leggi) ?? Disco(modifiche: [], profili: [:], domande: nil, mandate: [])
             modifiche = x.modifiche; domande = x.domande ?? Domande(); mandate = x.mandate
             profili = x.profili.filter { $0.value.letto > Date().addingTimeInterval(-30 * 86400) }     // regole di YouTube: niente dati vecchi di oltre 30 giorni
         }
         pronto = true
+    }
+    nonisolated static func leggibile(_ d: Data) -> Bool { (try? JSONDecoder().decode(Disco.self, from: d)) != nil }
+    /// Un pezzo rovinato non fa perdere gli altri.
+    nonisolated private static func leggi(_ d: Data) -> Disco {
+        if let x = try? JSONDecoder().decode(Disco.self, from: d) { return x }
+        struct Largo: Decodable { var modifiche: [Tollerante<ModificaPubblica>]?; var domande: Tollerante<Domande>?; var mandate: Tollerante<[String]>? }
+        let l = try? JSONDecoder().decode(Largo.self, from: d)
+        return Disco(modifiche: l?.modifiche?.compactMap(\.valore) ?? [], profili: [:], domande: l?.domande?.valore, mandate: l?.mandate?.valore ?? [])
+    }
+    /// Appena rimesso dalla copia di riserva: quello di adesso vince, il resto torna. Ogni modifica chiede comunque il tuo si'.
+    func riprendiDallaCopia() {
+        guard let x = (try? Data(contentsOf: file)).map(Self.leggi) else { return }
+        let ora = modifiche
+        x.modifiche.forEach(metti)
+        ora.forEach(metti)
+        mandate = x.mandate + mandate
     }
     private func salva() {
         guard pronto, let d = try? JSONEncoder().encode(Disco(modifiche: modifiche, profili: profili, domande: domande, mandate: Array(mandate.suffix(50)))) else { return }

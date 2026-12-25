@@ -163,7 +163,7 @@ struct AvanzateView: View {
                     ForEach(EngineKind.available) { Text($0.label).tag($0) }
                 }
                 Button("Elimina il modello base (libera 1,7 GB)", role: .destructive) { eliminaBase = true }
-                    .disabled(store.working)
+                    .disabled(store.working || !BaseModel.scaricato)
             }
             Section("Informazioni") {
                 LabeledContent("Versione", value: AppVersione.testo)
@@ -184,15 +184,17 @@ struct AvanzateView: View {
 }
 
 struct LicenzeView: View {
+    private func testo(_ nome: String, _ t: String) -> some View {
+        NavigationLink(nome) { ScrollView { Text(t).font(.caption.monospaced()).frame(maxWidth: .infinity, alignment: .leading).padding() } }
+    }
     var body: some View {
         List {
             Text(VoiceDisclosure.credits).font(.footnote)
             ForEach(VoiceDisclosure.licenseFiles, id: \.self) { f in
-                if let t = VoiceDisclosure.license(f) {
-                    NavigationLink(f.replacingOccurrences(of: "-", with: " ")) {
-                        ScrollView { Text(t).font(.caption.monospaced()).frame(maxWidth: .infinity, alignment: .leading).padding() }
-                    }
-                }
+                if let t = VoiceDisclosure.license(f) { testo(f.replacingOccurrences(of: "-", with: " "), t) }
+            }
+            if let m = ModelloIncluso.presente, let t = try? String(contentsOf: ModelloIncluso.cartella.appendingPathComponent("LICENSE"), encoding: .utf8) {
+                testo("Modello AI \(m.nome)" + (m.licenza.map { " (\($0))" } ?? ""), t)
             }
         }
         .navigationTitle("Crediti e licenze")

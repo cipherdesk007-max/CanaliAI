@@ -39,7 +39,6 @@ final class Pulizia: ObservableObject {
     @Published private(set) var conto = false
     @Published var esito: String?
     private weak var store: AppStore?
-    private static let chiave = "puliziaVersione"
 
     static func leggibile(_ b: Int64) -> String { ByteCountFormatter.string(fromByteCount: b, countStyle: .file) }
 
@@ -55,29 +54,23 @@ final class Pulizia: ObservableObject {
         return nil
     }
 
-    /// Una volta per versione, appena l'app e' libera.
+    /// Una volta per versione, appena l'app e' libera (vedi Aggiornamento.swift).
     func avvia(_ s: AppStore) {
         store = s
-        guard UserDefaults.standard.integer(forKey: Self.chiave) < StorageCleaner.versione else { return }
+        guard Aggiornamento.daFare else { return }
         Task { [weak self] in
+            var provati: Aggiornamento.Doppioni?
             while !Task.isCancelled {
                 try? await Task.sleep(nanoseconds: 20_000_000_000)   // prima si finisce di aprire l'app
                 guard let self else { return }
-                if self.impegno == nil { self.avanzi(); return }
+                guard self.impegno == nil else { continue }
+                if provati == nil { provati = await Aggiornamento.prova() }
+                // mentre si provava puo' essere cominciato un lavoro
+                guard self.impegno == nil, let provati, let store = self.store else { continue }
+                Aggiornamento.finisci(self.pulitore(doppioni: provati.sicuri), provati, store)
+                return
             }
         }
-    }
-
-    private func avanzi() {
-        // tutto nello stesso turno del MainActor: nessun lavoro puo' cominciare a meta'
-        let e = pulitore().togliAvanzi()
-        let u = UserDefaults.standard
-        if let store, databaseLetto(store) {
-            for k in StorageCleaner.chiaviMorte(Array(u.dictionaryRepresentation().keys), canali: Set(store.channels.map(\.id.uuidString))) { u.removeObject(forKey: k) }
-        }
-        u.set(StorageCleaner.versione, forKey: Self.chiave)
-        for c in store?.channels ?? [] { store?.curaMemoria(c.id) }   // le lezioni salvate prima del curatore
-        if !e.tolte.isEmpty { store?.log("Spazio", "tolti \(e.tolte.count) avanzi delle versioni vecchie (\(Self.leggibile(e.byte)))") }
     }
 
     func aggiorna() async {
@@ -85,6 +78,14 @@ final class Pulizia: ObservableObject {
         let p = pulitore()
         voci = await Task.detached(priority: .userInitiated) { p.inventario() }.value
         conto = false
+    }
+
+    /// Dati persi: rimette quelli della copia di riserva o va avanti cosi'.
+    func scegli(rimetti: Bool) {
+        if let perche = impegno { esito = "Adesso no: \(perche). Riprova appena finisco."; return }
+        guard let store else { return }
+        esito = Aggiornamento.scegli(rimetti: rimetti, store)
+        avvia(store)
     }
 
     /// Toglie quello che l'utente ha scelto e confermato.
@@ -129,7 +130,7 @@ final class Pulizia: ObservableObject {
         return Set(foto.filter(testo.contains).map { "Esempi/" + $0 })
     }
 
-    private func pulitore() -> StorageCleaner {
+    private func pulitore(doppioni: [String: String] = [:]) -> StorageCleaner {
         let fm = FileManager.default
         func u(_ d: FileManager.SearchPathDirectory) -> URL { fm.urls(for: d, in: .userDomainMask)[0] }
         var s = StatoPulizia()
@@ -143,10 +144,11 @@ final class Pulizia: ObservableObject {
             s.foto = Self.fotoCitate(u(.documentDirectory))
         }
         if case .importato(let n)? = MLXEngine.scelta() { s.modelloInUso = n }
-        s.adattatoriInUso = Set(ModelTier.allCases.compactMap { AdapterStore.daUsare(per: $0) }.filter { !$0.incluso }.map(\.cartella.lastPathComponent))
+        s.adattatoriInUso = Set(ModelTier.allCases.flatMap { [AdapterStore.daUsare(per: $0, nostro: false), AdapterStore.daUsare(per: $0, nostro: true)] }.compactMap { $0 }.filter { !$0.incluso }.map(\.cartella.lastPathComponent))
         for t in [ModelTier.q2b] + ModelTier.grandi { s.modelliApp[BigModel.dir(t).lastPathComponent] = "Modello AI \(t.rawValue)" }
         s.modelliApp[BaseModel.dir.lastPathComponent] = "Modello AI 2B"
         s.basePronto = BaseModel.pronto
+        s.doppioni = doppioni
         s.bundle = Bundle.main.bundleIdentifier ?? s.bundle
         return StorageCleaner(documenti: u(.documentDirectory), supporto: u(.applicationSupportDirectory), cache: u(.cachesDirectory), stato: s)
     }

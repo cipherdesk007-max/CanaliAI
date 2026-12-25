@@ -74,7 +74,7 @@ final class AppStore: ObservableObject {
         NotificationCenter.default.addObserver(forName: UIApplication.didReceiveMemoryWarningNotification, object: nil, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated { self?.handleMemoryWarning() }
         }
-        if !FileManager.default.fileExists(atPath: dbURL.path) { save() }  // cosi' il Mac (USB) trova l'app
+        if !FileManager.default.fileExists(atPath: dbURL.path), !Aggiornamento.daNonSvuotare { save() }  // cosi' il Mac (USB) trova l'app
         PrimoPiano.avvia()
         Sottofondo.shared.avvia(self)
         MacStudio.shared.avvia(self)
@@ -129,14 +129,23 @@ final class AppStore: ObservableObject {
 
     // MARK: persistenza (un file JSON in Documents: visibile anche nell'app File)
 
-    /// Il file dei canali non si e' letto: salvarci sopra lo cancellerebbe.
+    /// Il file dei canali non si e' letto (o non se ne riesce a fare una copia): salvarci sopra lo cancellerebbe.
     private var nonLetto = false
     func load() {
-        let l = Archivio.leggi(dbURL)
+        let l = Archivio.apri(dbURL) { Aggiornamento.recupera() }
         channels = l.dati.channels
         projects = l.dati.projects
         nonLetto = !l.siSalva
         if let a = l.avviso { errorMessage = a; log("Dati", a) }
+    }
+    /// L'elenco e' stato appena rimesso dalla copia di riserva: quello che c'e' in memoria e' piu' recente e vince, il resto torna.
+    func riprendiDallaCopia() {
+        guard let d = try? Data(contentsOf: dbURL) else { return }
+        let a = Archivio.unisci(Archivio(channels: channels, projects: projects), copia: Archivio.leggi(d).dati)
+        channels = a.channels
+        projects = a.projects
+        nonLetto = false
+        save()
     }
     func save() {
         guard !nonLetto else { return }

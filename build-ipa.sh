@@ -7,6 +7,7 @@ cd "$(dirname "$0")"
 XV=$(xcodebuild -version | head -1 | awk '{print $2}' | cut -d. -f1)
 if [ "${XV:-0}" -lt 26 ]; then xcodegen generate --spec project-lite.yml >/dev/null; else
   ./tools/adattatore_incluso.sh
+  ./tools/voce_inclusa.sh
   xcodegen generate >/dev/null
 fi
 TEAM=$(grep DEVELOPMENT_TEAM Local.xcconfig | cut -d= -f2 | tr -d ' ')

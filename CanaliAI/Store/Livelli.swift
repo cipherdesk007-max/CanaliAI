@@ -17,9 +17,27 @@ enum Livelli {
 
     // MARK: file
 
-    static func dir(_ t: ModelTier) -> URL { t == .q2b ? BaseModel.dir : BigModel.dir(t) }
+    /// Quello dentro l'app viene prima di quello scaricato.
+    static func dir(_ t: ModelTier) -> URL { ModelloIncluso.attivo(t) != nil ? ModelloIncluso.cartella : dirScaricato(t) }
+    static func dirScaricato(_ t: ModelTier) -> URL { t == .q2b ? BaseModel.dir : BigModel.dir(t) }
     static func pesi(_ t: ModelTier) -> URL { dir(t).appendingPathComponent("model.safetensors") }
-    static func presente(_ t: ModelTier) -> Bool { t == .q2b ? BaseModel.pronto : BigModel.pronto(t) }
+    static func scaricato(_ t: ModelTier) -> Bool { t == .q2b ? BaseModel.scaricato : BigModel.scaricato(t) }
+    static func presente(_ t: ModelTier) -> Bool { ModelloIncluso.attivo(t) != nil || scaricato(t) }
+    static func nome(_ t: ModelTier) -> String { ModelloIncluso.attivo(t)?.nome ?? t.nome }
+    static func pesiTesto(_ t: ModelTier) -> Int64 { ModelloIncluso.attivo(t)?.pesiTesto ?? t.pesiTesto }
+    /// A quel livello scrive un modello nostro: usa solo gli addestramenti fatti per lui.
+    static func nostro(_ t: ModelTier) -> Bool { ModelloIncluso.attivo(t)?.tipo == .specializzato }
+    /// I pesi per cui e' fatto un addestramento, se ci sono: servono a controllarne le misure.
+    static func pesi(per a: Adapter) -> URL? {
+        guard let l = a.livello else { return nil }
+        if a.nostro == nostro(l) { return presente(l) ? pesi(l) : nil }
+        return !a.nostro && scaricato(l) ? dirScaricato(l).appendingPathComponent("model.safetensors") : nil
+    }
+    /// Il modello che guarda foto e video.
+    static var dirImmagini: URL? {
+        if ModelloIncluso.attivo(.q2b)?.immagini == true { return ModelloIncluso.cartella }
+        return BaseModel.scaricato ? BaseModel.dir : nil
+    }
     static var sulTelefono: Set<ModelTier> { Set(ModelTier.allCases.filter(presente)) }
 
     // MARK: misure
@@ -99,13 +117,14 @@ enum Livelli {
         return SceltaModello.decidi(.init(
             liberi: l > 0 ? l + modelloInMemoria : 0, sulTelefono: sulTelefono, aMano: aMano, regime: regime,
             adattatori: Dictionary(uniqueKeysWithValues: ModelTier.allCases.map { ($0, AdapterStore.byte(per: $0)) }),
+            nostro: ModelTier.allCases.first(where: nostro), pesi: Dictionary(uniqueKeysWithValues: ModelTier.allCases.map { ($0, pesiTesto($0)) }),
             bloccato: inPausa, caricato: caricato))
     }
 
     /// Il modello in uso, o quello che si userebbe adesso (per le schermate e per gli adattatori).
     static var previsto: DecisioneModello? {
         let c = caricato
-        return decidi(modelloInMemoria: c.map { $0.pesiTesto } ?? 0)
+        return decidi(modelloInMemoria: c.map(pesiTesto) ?? 0)
     }
     static var attuale: ModelTier { caricato ?? previsto?.livello ?? .q2b }
 

@@ -123,19 +123,3 @@ import Foundation
     }
     do { let (s, c) = await nuovo(.insieme); _ = await scrivo("dammi 3 idee", s); let t = await scrivo("no", s); prova("un no secco chiede ancora quale", t.contains("Quale no") && Piano.proposte(s.channel(c.id)!).count == 3, t) }
 }
-
-/// canaliai.json rovinato: si salva il resto, l'originale resta e non ci si scrive sopra.
-@MainActor func archivio() {
-    let fm = FileManager.default, dir = fm.temporaryDirectory.appendingPathComponent("archivio-\(UUID())"), f = dir.appendingPathComponent("canaliai.json")
-    try! fm.createDirectory(at: dir, withIntermediateDirectories: true); defer { try? fm.removeItem(at: dir) }
-    func rotte() -> [String] { ((try? fm.contentsOfDirectory(atPath: dir.path)) ?? []).filter { $0.contains("rotta") }.sorted() }
-    prova("prima volta: vuoto e si salva", { let l = Archivio.leggi(f); return l.siSalva && l.avviso == nil && l.dati.channels.isEmpty }())
-    let c = Channel(title: "Animali"); var p = VideoProject(channelId: c.id, topic: "Ricci"); p.shots = [Shot(narration: "Uno.")]; let q = VideoProject(channelId: c.id, topic: "Lontre")
-    let buono = try! JSONEncoder().encode(Archivio(channels: [c], projects: [p, q])); try! buono.write(to: f)
-    var l = Archivio.leggi(f); prova("file buono", l.dati.projects.count == 2 && l.siSalva && l.avviso == nil && rotte().isEmpty)
-    let rotto = Data(String(data: buono, encoding: .utf8)!.replacingOccurrences(of: "\"style\":\"\(p.shots[0].style.rawValue)\"", with: "\"style\":\"boh\"").utf8); try! rotto.write(to: f)
-    l = Archivio.leggi(f); _ = Archivio.leggi(f)
-    prova("una scena sconosciuta: si perde solo quel video, l'originale e' da parte una volta sola", l.dati.channels.count == 1 && l.dati.projects.map(\.topic) == ["Lontre"] && l.siSalva && l.avviso?.contains("1 video") == true && rotte() == ["canaliai.rotta.json"] && (try? Data(contentsOf: dir.appendingPathComponent("canaliai.rotta.json"))) == rotto, (l.avviso as Any, rotte()))
-    try! Data(buono.prefix(buono.count / 2)).write(to: f); l = Archivio.leggi(f)
-    prova("tagliato a meta': non si salva sopra, la prima copia resta", !l.siSalva && l.avviso != nil && rotte().count == 2 && (try? Data(contentsOf: dir.appendingPathComponent("canaliai.rotta.json"))) == rotto, (l, rotte()))
-}

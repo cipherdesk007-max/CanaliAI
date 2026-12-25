@@ -95,6 +95,11 @@ enum Keychain {
     static func delete(_ id: UUID) { tolti += 1 }
 }
 
+@MainActor enum Aggiornamento {
+    static var rovinati: [String] = []
+    static func rovinato(_ n: String) { rovinati.append(n) }
+}
+
 @MainActor final class AppStore: ObservableObject {
     init() {}
     @Published var channels: [Channel] = []

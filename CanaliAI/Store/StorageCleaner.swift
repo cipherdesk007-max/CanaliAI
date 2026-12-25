@@ -43,6 +43,8 @@ struct StatoPulizia: Sendable {
     /// Cartelle dei modelli scaricati dall'app (in ModelloBase).
     var modelliApp: [String: String] = [:]
     var basePronto = false
+    /// File scaricati che adesso sono, identici e gia' provati, dentro l'app: percorso -> nome. Vale solo in ModelloBase e Voce.
+    var doppioni: [String: String] = [:]
     var bundle = "com.canaliai.app"
 }
 
@@ -52,12 +54,16 @@ struct StatoPulizia: Sendable {
 /// cancellare rifa' l'inventario; quello che non conosce non lo toglie senza chiedere.
 struct StorageCleaner: Sendable {
     /// Si alza quando la lista degli avanzi cambia: la pulizia automatica si fa una volta per numero.
-    static let versione = 1
+    static let versione = 2
 
+    /// Vedi Migrazione.swift.
+    static let riserva = "Riserva", aggiornamento = "aggiornamento.json"
     static let documenti = "Documents", supporto = "Library/Application Support", cache = "Library/Caches"
     let radici: [String: URL]
     var stato: StatoPulizia
     var adesso = Date()
+    /// Un attimo prima di togliere ogni cosa (serve alle prove).
+    var passo: (@Sendable (String) -> Void)?
     private var fm: FileManager { .default }
 
     init(documenti: URL, supporto: URL, cache: URL, stato: StatoPulizia) {
@@ -67,17 +73,44 @@ struct StorageCleaner: Sendable {
 
     // MARK: file nostri
 
-    /// File che non si cancellano mai, qualunque cosa dica l'inventario.
-    static let intoccabili: [String: String] = [
-        "Canali nuovi": "Foto e copertine dei canali nuovi", "canaliai-gestione.json": "Piano, domande aperte e modifiche da confermare", "canaliai-lavori.json": "Lavori su YouTube", "canaliai.json": "Canali, copioni e statistiche", "canaliai-chat.json": "Chat", "canaliai-chat.rotta.json": "Chat da recuperare", "canaliai-conversazioni.json": "Conversazioni e messaggi in attesa", "canaliai-training.jsonl": "Esempi per l'addestramento",
-        "canaliai-training.json": "Esempi per l'addestramento (controllo)", "canaliai-regole.json": "Le tue regole", "canaliai-setup.json": "Impostazioni dal Mac",
-        "canaliai-richiesta.json": "Richiesta per il Mac", "canaliai-app-stato.json": "Stato per il Mac", "canaliai-pc-stato.json": "Stato del Mac",
-        "canaliai-log.txt": "Registro",
+    /// Quanto vale un file nostro. `prezioso`: si copia prima di ogni aggiornamento e, se si rovina, si mette da parte, si dice e si puo' rimettere.
+    /// `copiato`: si copia soltanto. `resta`: non si cancella, ma non si copia (accessi, file per il Mac, cose rifatte di continuo).
+    enum Cura: Sendable { case prezioso, copiato, resta }
+    /// L'UNICO elenco dei dati che non si cancellano mai: lo usano la pulizia, la copia di riserva e il recupero (Migrazione).
+    /// Il piano sta nei canali (canaliai.json). In ordine d'importanza.
+    static let protetti: [(dove: String, nome: String, cosa: String, cura: Cura)] = [
+        (documenti, "canaliai.json", "Canali, copioni, piano e statistiche", .prezioso),
+        (documenti, "canaliai-chat.json", "Chat", .prezioso),
+        (documenti, "canaliai-conversazioni.json", "Conversazioni e messaggi in attesa", .prezioso),
+        (documenti, "canaliai-gestione.json", "Domande aperte e modifiche da confermare", .prezioso),
+        (documenti, "canaliai-lavori.json", "Lavori su YouTube", .prezioso),
+        (documenti, "canaliai-regole.json", "Le tue regole", .prezioso),
+        (documenti, "canaliai-training.jsonl", "Esempi per l'addestramento", .copiato),
+        (documenti, "canaliai-training.json", "Esempi per l'addestramento (controllo)", .copiato),
+        (documenti, "canaliai-setup.json", "Impostazioni dal Mac", .copiato),
+        (documenti, "Canali nuovi", "Foto e copertine dei canali nuovi", .resta),
+        (documenti, "canaliai-richiesta.json", "Richiesta per il Mac", .resta),
+        (documenti, "canaliai-app-stato.json", "Stato per il Mac", .resta),
+        (documenti, "canaliai-pc-stato.json", "Stato del Mac", .resta),
+        (documenti, "canaliai-log.txt", "Registro", .resta),
+        (supporto, "fatti.json", "Fatti gia' controllati, per quando manca la rete", .copiato),
+        (supporto, "diario-calore.json", "Diario del calore", .copiato),
+        (supporto, "tokens", "Accessi a YouTube", .resta),
+        (supporto, riserva, "Copia di riserva dell'ultimo aggiornamento", .resta),
+        (supporto, aggiornamento, "Diario dell'aggiornamento", .resta),
+        (supporto, "ai-al-lavoro.json", "Segno dell'AI al lavoro", .resta),
     ]
+    static func protetto(_ dove: String, _ nome: String) -> String? {
+        if let p = protetti.first(where: { $0.dove == dove && $0.nome == nome }) { return p.cosa }
+        return dove == documenti && dellApp(nome) ? daParte(nome) ? "Dati da recuperare" : "Dati dell'app" : nil
+    }
+    /// Copia di un file rovinato, messa da parte da Migrazione.
+    static func daParte(_ n: String) -> Bool { n.hasPrefix("canaliai") && n.contains("rott") }
+    static func nomi(_ dove: String, _ cura: Cura) -> [String] { protetti.filter { $0.dove == dove && $0.cura == cura }.map(\.nome) }
     private static let setupVecchio = "canaliai-setup.applied.json"
     /// I file "canaliai-….json" sono sempre nostri, anche se li aggiunge una versione che non e' in elenco.
     private static func dellApp(_ n: String) -> Bool {
-        n != setupVecchio && (intoccabili[n] != nil || n.hasPrefix("canaliai") && [".json", ".jsonl"].contains(where: n.hasSuffix))
+        n != setupVecchio && (protetti.contains { $0.dove == documenti && $0.nome == n } || n.hasPrefix("canaliai") && [".json", ".jsonl"].contains(where: n.hasSuffix))
     }
     private static let uuid = #"^[0-9A-Fa-f]{8}(-[0-9A-Fa-f]{4}){3}-[0-9A-Fa-f]{12}"#
     private static func comincia(_ nome: String, _ modello: String) -> Bool { nome.range(of: modello, options: .regularExpression) != nil }
@@ -124,9 +157,8 @@ struct StorageCleaner: Sendable {
         for n in nomi(Self.documenti) {
             let p = Self.documenti + "/" + n
             switch n {
-            case _ where Self.intoccabili[n] != nil: out.append(voce(p, .necessario, .dati, Self.intoccabili[n]!))
             case Self.setupVecchio: out.append(voce(p, .avanzo, .avanzi, "Impostazioni del Mac gia' applicate"))
-            case _ where Self.dellApp(n): out.append(voce(p, .necessario, .dati, "Dati dell'app", n))
+            case _ where Self.protetto(Self.documenti, n) != nil: out.append(voce(p, .necessario, .dati, Self.protetto(Self.documenti, n)!, Self.daParte(n) ? n : ""))
             case "Videos": out += video(p)
             case "Models": out += modelli(p)
             case "Adattatori": out += adattatori(p)
@@ -201,14 +233,12 @@ struct StorageCleaner: Sendable {
         for n in nomi(Self.supporto) {
             let p = Self.supporto + "/" + n
             switch n {
-            case "tokens": out.append(voce(p, .necessario, .dati, "Accessi a YouTube"))
-            case "fatti.json": out.append(voce(p, .necessario, .dati, "Fatti gia' controllati", "servono quando manca internet; i piu' vecchi se ne vanno da soli"))
-            case "ai-al-lavoro.json": out.append(voce(p, .necessario, .dati, "Segno dell'AI al lavoro"))
+            case _ where Self.protetto(Self.supporto, n) != nil: out.append(voce(p, .necessario, .dati, Self.protetto(Self.supporto, n)!))
             case "ModelloBase":
                 for f in nomi(p) {
                     let q = p + "/" + f
                     guard let nome = stato.modelliApp[f] else { out.append(voce(q, .chiedi, .modelli, f, "modello che l'app di adesso non usa")); continue }
-                    let doppi = giaFiniti(q)
+                    let doppi = giaFiniti(q) + copie(q)
                     out.append(voce(q, .necessario, .modelli, nome, "si toglie in Intelligenza artificiale o in Chip e prestazioni", meno: doppi))
                     out += doppi
                 }
@@ -216,7 +246,7 @@ struct StorageCleaner: Sendable {
                 for f in nomi(p) {
                     let q = p + "/" + f
                     guard f == "supertonic-3" else { out.append(voce(q, .chiedi, .voce, f, "voce che l'app di adesso non usa")); continue }
-                    let doppi = ["onnx", "voice_styles"].flatMap { giaFiniti(q + "/" + $0) }
+                    let doppi = ["onnx", "voice_styles"].flatMap { giaFiniti(q + "/" + $0) } + copie(q)
                     out.append(voce(q, .necessario, .voce, "Voce naturale", meno: doppi))
                     out += doppi
                 }
@@ -225,6 +255,13 @@ struct StorageCleaner: Sendable {
             }
         }
         return out
+    }
+
+    /// I doppioni di questa cartella che ci sono davvero (quelli a meta' con l'intero accanto li conta gia' `giaFiniti`).
+    private func copie(_ p: String) -> [VoceSpazio] {
+        stato.doppioni.filter { d in
+            d.key.hasPrefix(p + "/") && esiste(d.key) && !(d.key.hasSuffix(".parte") && giaFiniti((d.key as NSString).deletingLastPathComponent).contains { $0.percorso == d.key })
+        }.map { voce($0.key, .avanzo, .avanzi, $0.value, "adesso e' dentro l'app") }
     }
 
     /// File a meta' ("….parte") quando quello intero c'e' gia'. Senza quello intero e' un download da riprendere: resta.
@@ -245,6 +282,7 @@ struct StorageCleaner: Sendable {
                 for f in nomi(p + "/hub") { out.append(huggingFace(p + "/hub/" + f, f)) }
             } else if n == stato.bundle || n.hasPrefix("com.apple") || n.hasPrefix("Cache.db") || ["WebKit", "fsCachedData"].contains(n) || esiste(p + "/Cache.db") {
                 out.append(voce(p, .necessario, .altro, "Memoria di iOS e del browser", "la svuota iOS quando serve"))
+            } else if n == "fonti" { out.append(voce(p, .necessario, .altro, "Pagine lette da poco", "la svuota iOS quando serve"))
             } else { out.append(sconosciuta(p, n)) }
         }
         return out
@@ -318,6 +356,7 @@ struct StorageCleaner: Sendable {
         var e = Esito()
         let ora = Dictionary(inventario().map { ($0.percorso, $0) }, uniquingKeysWith: { a, _ in a })
         for p in percorsi.sorted() {
+            passo?("togli " + p)
             guard let v = ora[p], v.classe == .avanzo || confermate && v.classe == .chiedi, !Self.vietato(p),
                   let u = percorsoVero(p), (try? fm.removeItem(at: u)) != nil else { e.saltate.append(p); continue }
             e.tolte.append(p)
@@ -330,6 +369,6 @@ struct StorageCleaner: Sendable {
     static func vietato(_ p: String) -> Bool {
         if [documenti, supporto, cache].contains(p) || p.hasPrefix(documenti + "/") && dellApp(String(p.dropFirst(documenti.count + 1))) { return true }
         let cartelle = ["Videos", "Models", "Adattatori", "Esempi", "Canali", "lavori-mac"].map { documenti + "/" + $0 } + ["ModelloBase", "Voce", "Voce/supertonic-3"].map { supporto + "/" + $0 }
-        return cartelle.contains(p) || p == supporto + "/tokens" || p == supporto + "/fatti.json" || p.hasPrefix(supporto + "/tokens/")
+        return cartelle.contains(p) || protetti.map { $0.dove + "/" + $0.nome }.contains { p == $0 || p.hasPrefix($0 + "/") }
     }
 }

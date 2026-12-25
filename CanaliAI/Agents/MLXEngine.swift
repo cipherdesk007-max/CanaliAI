@@ -21,7 +21,7 @@ enum ModelChoice: Equatable, Sendable {
 
     var nome: String {
         switch self {
-        case .base: Livelli.attuale.nome
+        case .base: Livelli.nome(Livelli.attuale)
         case .importato(let n): n
         }
     }
@@ -78,7 +78,7 @@ actor MLXEngine: LLMEngine {
     /// GB che servono liberi per usare il modello con il testo.
     static func gbPerTesto(_ s: ModelChoice) -> Double {
         switch s {
-        case .base: return Double(BudgetMemoria.calcola(.q2b, regime: Livelli.regime, adattatore: AdapterStore.byte(per: .q2b)).minimo) / 1_073_741_824
+        case .base: return Double(BudgetMemoria.calcola(.q2b, regime: Livelli.regime, adattatore: AdapterStore.byte(per: .q2b), pesi: Livelli.pesiTesto(.q2b)).minimo) / 1_073_741_824
         case .importato(let n):
             let files = (try? FileManager.default.contentsOfDirectory(at: localDir(n), includingPropertiesForKeys: [.fileSizeKey])) ?? []
             let byte = files.filter { $0.pathExtension == "safetensors" }
@@ -223,13 +223,13 @@ actor MLXEngine: LLMEngine {
         try await entra()
         defer { esci() }
         try Task.checkCancellation()
-        guard BaseModel.pronto else {
+        guard let occhi = Livelli.dirImmagini else {
             throw LLMError.unavailable("Per guardare foto e video serve il modello Qwen3.5 2B: scaricalo una volta in Impostazioni > Intelligenza artificiale.")
         }
         libera()
         try Self.controllaMemoria(Self.gbPerImmagini)
         defer { libera() }
-        do { return try await guarda(images, prompt, maxTokens) } catch {
+        do { return try await guarda(occhi, images, prompt, maxTokens) } catch {
             if error is CancellationError || Task.isCancelled { throw CancellationError() }
             throw Self.spiega(error)
         }
@@ -278,7 +278,7 @@ actor MLXEngine: LLMEngine {
             let massimo = GPU.maxRecommendedWorkingSetBytes() ?? 0
             if r.regime.memoriaFissa, massimo > 0 {
                 // pesi e contesto restano pronti per il chip tra un passo e l'altro; mai oltre il limite di Metal
-                let quanto = min(massimo, Int(BudgetMemoria.calcola(l, regime: r.regime, adattatore: AdapterStore.byte(per: l)).minimo))
+                let quanto = min(massimo, Int(BudgetMemoria.calcola(l, regime: r.regime, adattatore: AdapterStore.byte(per: l), pesi: Livelli.pesiTesto(l)).minimo))
                 let biglietto = WiredMemoryTicket(size: quanto, policy: WiredFixedPolicy(limit: quanto))
                 _ = await biglietto.start()
                 do { out = try await GenerazioneVeloce.esegui(c, r, prefissi) } catch { _ = await biglietto.end(); throw error }
@@ -300,9 +300,9 @@ actor MLXEngine: LLMEngine {
         return t.contains("insufficient memory") || t.contains("outofmemory") || t.contains("unable to allocate") || t.contains("malloc")
     }
 
-    private func guarda(_ images: [URL], _ prompt: String, _ maxTokens: Int) async throws -> String {
+    private func guarda(_ dir: URL, _ images: [URL], _ prompt: String, _ maxTokens: Int) async throws -> String {
         Memory.cacheLimit = 64 * 1024 * 1024
-        let c = try await VLMModelFactory.shared.loadContainer(from: BaseModel.dir, using: #huggingFaceTokenizerLoader())
+        let c = try await VLMModelFactory.shared.loadContainer(from: dir, using: #huggingFaceTokenizerLoader())
         let session = ChatSession(c, generateParameters: GenerateParameters(maxTokens: maxTokens, temperature: 0.3),
                                   additionalContext: ["enable_thinking": false])
         return try await withError {
@@ -345,7 +345,7 @@ actor MLXEngine: LLMEngine {
             try Self.controllaMemoria(Self.gbPerTesto(.base))
             throw LLMError.unavailable("Il modello grande e' in pausa e quello piccolo non c'e': scaricalo in Impostazioni > Intelligenza artificiale, oppure tocca Riprova i modelli grandi in Chip e prestazioni.")
         }
-        if d.livello != livello { AppStore.diary("AI: uso \(d.livello.nome). \(d.motivo)") }
+        if d.livello != livello { AppStore.diary("AI: uso \(Livelli.nome(d.livello)). \(d.motivo)") }
         return d.livello
     }
 
@@ -366,7 +366,7 @@ actor MLXEngine: LLMEngine {
         let c = try await carica()
         p.secondiCaricamento = Date().timeIntervalSince(t)
         let l = livello ?? .q2b
-        p.modello = l.nome
+        p.modello = Livelli.nome(l)
         p.adattatore = adattatore?.scheda.nome
         let regole = "Sei uno sceneggiatore di YouTube Shorts. Scrivi testi da leggere ad alta voce.\n"
             + (1...24).map { "\($0). Regola numero \($0): frasi brevi, un fatto verificabile per scena, nessuna promessa ingannevole." }.joined(separator: "\n")
@@ -391,11 +391,37 @@ actor MLXEngine: LLMEngine {
         return p
     }
 
+    /// Il modello dentro l'app si apre e scrive? Si prova prima di togliere la copia scaricata. nil = adesso non si puo' provare.
+    func provaIncluso() async -> Bool? {
+        guard let m = ModelloIncluso.presente, (try? await entra()) != nil else { return nil }
+        defer { esci() }
+        libera()
+        defer { libera() }
+        let liberi = Livelli.liberiOra
+        guard PrimoPiano.davanti, liberi <= 0 || liberi >= BudgetMemoria.calcola(m.livello, regime: Livelli.regime, adattatore: 0, pesi: m.pesiTesto).minimo else { return nil }
+        do {
+            let c = try await LLMModelFactory.shared.loadContainer(from: ModelloIncluso.cartella, using: #huggingFaceTokenizerLoader())
+            let r = RichiestaVeloce(sistema: "Rispondi in italiano.", domanda: "Di' ciao.", tokenMassimi: 8, temperatura: 0,
+                                    regime: Livelli.regime, byteGia: 0, kvPerToken: m.livello.kvPerToken)
+            return try await !GenerazioneVeloce.esegui(c, r, prefissi).testo.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        } catch {
+            if error is CancellationError || Self.senzaMemoria(error) || PrimoPiano.colpa(error) || !PrimoPiano.davanti { return nil }
+            AppStore.diary("AI: il modello dentro l'app non si apre: \(error)")
+            return false
+        }
+    }
+
     private func leggi(_ s: ModelChoice, _ l: ModelTier?) async throws -> ModelContainer {
         switch s {
         case .base:
             // solo la parte del testo: le chiavi degli adattatori sono le stesse e si risparmiano 0,6 GB
-            return try await LLMModelFactory.shared.loadContainer(from: Livelli.dir(l ?? .q2b), using: #huggingFaceTokenizerLoader())
+            let l = l ?? .q2b
+            do { return try await LLMModelFactory.shared.loadContainer(from: Livelli.dir(l), using: #huggingFaceTokenizerLoader()) } catch {
+                // quello dentro l'app non si apre: se c'e' anche la copia scaricata, uguale, si usa quella
+                guard ModelloIncluso.base(l), Livelli.scaricato(l), !Self.senzaMemoria(error), !(error is CancellationError) else { throw error }
+                AppStore.diary("AI: il modello dentro l'app non si apre (\(error.localizedDescription)): uso quello scaricato")
+                return try await LLMModelFactory.shared.loadContainer(from: Livelli.dirScaricato(l), using: #huggingFaceTokenizerLoader())
+            }
         case .importato(let n):
             let dir = Self.localDir(n)
             do {
@@ -454,6 +480,7 @@ actor MLXEngine: LLMEngine {
 
     #if !canImport(MLXLLM)
     func misuraVelocita() async throws -> ProvaVelocita { throw LLMError.unavailable(Self.nonCompilato) }
+    func provaIncluso() async -> Bool? { nil }
     #endif
 
     private static let nonCompilato = "Questa versione dell'app e' senza AI (compilata con Xcode 16): serve la versione completa."

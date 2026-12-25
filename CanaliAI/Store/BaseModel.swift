@@ -38,7 +38,9 @@ final class BaseModel: ObservableObject {
 
     /// Un file prende il suo nome vero solo dopo il controllo: se c'e' ed e' lungo giusto, e' buono.
     nonisolated static func presente(_ p: Pezzo) -> Bool { misura(dir.appendingPathComponent(p.nome)) == p.byte }
-    nonisolated static var pronto: Bool { pezzi.allSatisfy { presente($0) } }
+    nonisolated static var scaricato: Bool { pezzi.allSatisfy { presente($0) } }
+    /// Scaricato, o gia' dentro l'app.
+    nonisolated static var pronto: Bool { ModelloIncluso.base(.q2b) || scaricato }
 
     nonisolated private static func misura(_ u: URL) -> Int64 {
         ((try? FileManager.default.attributesOfItem(atPath: u.path))?[.size] as? NSNumber)?.int64Value ?? -1
@@ -101,9 +103,9 @@ final class BaseModel: ObservableObject {
         return n
     }
 
-    /// Il modello base serve davvero: l'utente usa l'AI di CanaliAI e non ha scelto a mano un modello importato.
+    /// Il modello base serve davvero: l'utente usa l'AI di CanaliAI, non ha scelto a mano un modello importato e dentro l'app non ce n'e' gia' uno.
     var serve: Bool {
-        EngineKind.available.contains(.mlx) && (AppStore.sharedForUSB?.engineKind ?? .defaultKind) == .mlx && Self.importatoAMano == nil
+        ModelloIncluso.attivo == nil && EngineKind.available.contains(.mlx) && (AppStore.sharedForUSB?.engineKind ?? .defaultKind) == .mlx && Self.importatoAMano == nil
     }
 
     nonisolated private static func gia() -> Int64 {
@@ -152,7 +154,7 @@ final class BaseModel: ObservableObject {
             await MLXEngine.shared.unload()
             try? FileManager.default.removeItem(at: Self.dir)
             fatti = 0
-            fase = .manca
+            fase = Self.pronto ? .pronto : .manca
             AppStore.diary("Modello base: eliminato")
         }
     }
