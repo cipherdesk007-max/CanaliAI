@@ -113,7 +113,7 @@
   </section>
 
   <section class="card span2">
-    <h2>Risultato da mandare a Claude</h2>
+    <h2>Risultato da mandare a Claude <span id="resWhen" style="text-transform:none;letter-spacing:0;font-weight:500"></span></h2>
     <pre class="res" id="res">Ancora nessun risultato: arriva da solo dopo ogni addestramento, o tocca "Scrivi risultato".</pre>
     <div class="buttons">
       <button class="primary" onclick="act('copia')">Copia il risultato</button>
@@ -187,6 +187,9 @@ function render(d) {
   $("exam").innerHTML = (e.video || []).map((v) => `<div><span class="tag ${v.ok ? "ok" : "no"}">${v.ok ? "OK" : "NO"}</span>
     <span>${esc(v.argomento)}</span><span class="dim">${v.ok ? "" : esc((v.problemi || []).join("; "))}</span></div>`).join("");
   if (d.risultato && $("res").textContent !== d.risultato) $("res").textContent = d.risultato;
+  $("resWhen").textContent = d.risultato_ora ? (busy ? `· del ${d.risultato_ora} — VECCHIO: quello nuovo arriva quando il training in corso finisce`
+                                                     : `· del ${d.risultato_ora}`) : "";
+  $("resWhen").style.color = busy ? "var(--warn)" : "var(--dim)";
 }
 
 async function refresh() {

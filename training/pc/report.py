@@ -41,13 +41,18 @@ def system_info():
     for mod in ("torch", "transformers", "peft", "accelerate", "safetensors", "zeroconf", "pymobiledevice3"):
         try:
             m = __import__(mod)
-            out.append(f"  {mod} {getattr(m, '__version__', '?')}")
+            ver = getattr(m, "__version__", None)
+            if not ver:
+                from importlib.metadata import version
+                ver = version(mod)
+            out.append(f"  {mod} {ver}")
         except Exception as e:  # noqa: BLE001
             out.append(f"  {mod}: NON installato ({type(e).__name__})")
     try:
         import torch
         out.append(f"  torch: mps={getattr(torch.backends, 'mps', None) and torch.backends.mps.is_available()} "
-                   f"cuda={torch.cuda.is_available()} thread={torch.get_num_threads()}")
+                   f"cuda={torch.cuda.is_available()} thread={torch.get_num_threads()}"
+                   + (" (MPS non usata: Mac Intel, si addestra sulla CPU)" if platform.machine() != "arm64" else ""))
     except Exception:  # noqa: BLE001
         pass
     return out

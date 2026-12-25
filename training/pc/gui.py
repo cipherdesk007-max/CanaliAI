@@ -85,6 +85,7 @@ def state(app):
         hist = []
     res_file = RES / "ultimo-risultato.txt"
     risultato = res_file.read_text(encoding="utf-8")[:6000] if res_file.exists() else ""
+    risultato_ora = time.strftime("%d/%m %H:%M", time.localtime(res_file.stat().st_mtime)) if res_file.exists() else ""
     log = _tail(pc.LIVE, 60) if training or not app.trainer.lines else app.trainer.lines[-60:]
     return {
         "mac": pc.socket.gethostname(), "codice": app.code, "indirizzo": f"http://{pc.lan_ip()}:{app.port}",
@@ -102,7 +103,7 @@ def state(app):
                              "problemi": ((v.get("writer_errors") or []) + (v.get("director_errors") or []))[:3]}
                             for v in exam.get("videos", [])]},
         "storico": hist,
-        "risultato": risultato,
+        "risultato": risultato, "risultato_ora": risultato_ora,
         "azioni": {k: {"stato": v["stato"], "righe": v["righe"][-12:]} for k, v in _jobs.items()},
     }
 
