@@ -1,0 +1,19 @@
+# Risultati prima dell'addestramento
+
+Lettura alla cieca (`cieco/base`, rubrica in `RUBRICA.md`): 12 Shorts e 5 capitoli scelti a sorte prima di avere le risposte, un lettore, una risposta per domanda, stessi fatti numerati per tutti.
+
+| modello | letti | vero | italiano | filo | interesse | totale su 8 | con almeno un falso |
+|---|---|---|---|---|---|---|---|
+| Qwen3.5-4B 4 bit | 17 | 0.47 | 0.53 | 1.12 | 1.24 | 3.35 | 9 |
+| Bonsai 2 9B | 17 | 0.53 | 0.59 | 0.94 | 1.00 | 3.06 | 10 |
+| Bonsai 2 4B (solo Shorts) | 12 | 0.33 | 0.67 | 0.67 | 0.75 | 2.42 | 8 |
+| Qwen3.5-2B 4 bit | 17 | 0.18 | 0.29 | 0.29 | 0.41 | 1.18 | 14 |
+| 2B + adattatore attuale | 17 | 0.18 | 0.24 | 0.29 | 0.41 | 1.12 | 14 |
+
+Solo i 12 Shorts: 4B 3.42, Bonsai 9B 3.25, Bonsai 4B 2.42, 2B attuale 1.58, 2B 1.50.
+
+- Nessun modello, cosi' com'e', e' buono: anche il migliore sbaglia qualcosa in piu' di meta' dei copioni.
+- Fra 4B e Bonsai 9B la differenza e' troppo piccola per dire chi e' meglio; il distacco dal 2B e' netto.
+- L'adattatore attuale non migliora il 2B.
+- **Esempi copiati**: il prompt dell'app contiene un copione di esempio sul mare salato e uno su ChatGPT. Il 2B li ricopia al posto dell'argomento chiesto in 8 copioni su 86, con l'adattatore attuale in 10 su 86; 4B 0 su 46, Bonsai 9B 0 su 23, Bonsai 4B 0 su 12.
+- Bonsai gira con llama.cpp (file ufficiali Q2_0), i Qwen in PyTorch con pesi simulati a 4 bit: stessa temperatura e stessi limiti. Bonsai 4B e' stato fermato dopo i 12 Shorts; Bonsai 9B ha risposto a 44 domande su 95.

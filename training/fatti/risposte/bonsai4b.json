@@ -1,0 +1,74 @@
+[
+{
+"task": "short",
+"id": "La peste nera del Trecento",
+"out": "{\n  \"youtubeTitle\": \"Un terzo dell'Europa si è spento nel 1348\",\n  \"description\": \"La peste nera ha cambiato le vite di milioni in breve tempo. Seguilo per altri misteri storici.\",\n  \"tags\": [\"pesa nera\", \"storia\", \"trecento\", \"epidemia\", \"Europa\"],\n  \"lines\": [\n    \"Tre milioni di persone morirono nel 1348. [3]\",\n    \"Il contagio arrivò dall'Asia centrale e si diffuse velocemente. [2]\",\n    \"Le città di Roma e Londra si spopolarono in pochi mesi. [6]\",\n    \"L'arte del Medio non poté più raccontare più di una cosa. [9]\",\n    \"La danza macabra nacque per spaventare la gente. [10]\",\n    \"Il mondo cambiò per sempre dopo il 1348. [8]\"\n  ]\n}",
+"n": 209
+},
+{
+"task": "short",
+"id": "Perché il miele si conserva così a lungo",
+"out": "{\"youtubeTitle\": \"Il miele dura mila anni? Il segreto è l'umidità.\", \"description\": \"Il miele è quasi immutabile grazie all'alta concentrazione di zuccheri. Scopri come conservarlo a lungo. #cucina #ortofrutta #conservazione\", \"tags\": [\"miele\", \"conservazione\", \"api\", \"cucina\", \"ortofrutta\", \"ricette\", \"lavori\", \"casa\"], \"lines\": [\"Perché il miele dura millenni se è sempre dolce? [6] Il miele si conserva perché l'umidità è bassa, tra il 16 e il 23 percento. [8] Un barattolo egizio di 3300 anni è ancora sicuro da mangiare. [5] Nella cucina antica, il miele agiva come un potente conservante naturale. [9] Non mettere il miele in frigo, altrimenti assapora gli odori altrui. [2] L'apicolista usava il miele per nutrire le api in inverno senza nettare. [1] È una sostanza dolce prodotta dalle api e non dai fiori. [0] Volete sapere come preparare il meglio? Abbonati al canale Fatto in Casa.\"]}",
+"n": 266
+},
+{
+"task": "short",
+"id": "L'eruzione del Vesuvio del 79",
+"out": "{\n  \"youtubeTitle\": \"Pompei diede un ultimo respiro nel 79 d.C.\",\n  \"description\": \"L'eruzione del Vesuvio tolse le città antiche sotto pomici. Scopri la verità storica nei prossimi feu. #storia #vesuvio #pompei\",\n  \"tags\": [\n    \"vesuvio\",\n    \"pompei\",\n    \"storia\",\n    \"79dc\",\n    \"eruzione\",\n    \"antichità\",\n    \"narrativa\",\n    \"storie\"\n  ],\n  \"lines\": [\n    \"L'eruzione del Vesuvio nel 79 tolse a Ercolano la sua vita. [1]\",\n    \"Fu un evento che distrusse Pompei e Stabia. [2]\",\n    \"La data precisa è attestata in una lettera di Plinio. [3]\",\n    \"Ma alcuni dati archeologici oggi fanno discutere la data. [4]\",\n    \"I pomici hanno custodito le città per secoli. [8]\",\n    \"E se tu vuoi sapere quanto è vera la storia? [10]\",\n    \"Segui Storie di Ieri per altri segreti del passato.\"\n  ]\n}",
+"n": 275
+},
+{
+"task": "short",
+"id": "Chi ha inventato davvero il telefono",
+"out": "{\n  \"youtubeTitle\": \"Chi inventa il telefono? La verità è strana.\",\n  \"description\": \"La storia è complicata e non è solo di Bell. Scopri i veri nomi nei fatti. #storia #telefonico #curiosità\",\n  \"tags\": [\n    \"chi_inventa\",\n    \"telephone\",\n    \"tecnologia\",\n    \"storia\",\n    \"bell\",\n    \"meucci\",\n    \"invenzione\",\n    \"ricerca\"\n  ],\n  \"lines\": [\n    \"Chi ha davvero inventato il telefono?\",\n    \"[8] Nel 1879 Roma e Tivoli si unirono per la prima volta.\",\n    \"[6] La paternità è ancora oggi molto contestata.\",\n    \"[7] Molti hanno inventato il telefono elettrico insieme.\",\n    \"[1] Antonio Meucci propose anche molte altre innovazioni prima.\",\n    \"[9] La prima chiamata transatlantica avvenne nel 1927.\",\n    \"[5] In Cina il 968 esisteva una prefigurazione simile al thumstein.\"\n  ]\n}",
+"n": 251
+},
+{
+"task": "short",
+"id": "Cos'è l'inflazione",
+"out": "{\n  \"youtubeTitle\": \"La tua roba è progettata per chi non può comprare l'ultima perla\",\n  \"description\": \"L'economia non è una teoria. Impara a leggere i numeri. #economia #soldi #inflazione\",\n  \"tags\": [\n    \"inflazione\",\n    \"economia\",\n    \"poder d'acquisto\",\n    \"prezzi\",\n    \"moneta\",\n    \"spesa\",\n    \"inflazione\",\n    \"moneta\"\n  ],\n  \"lines\": [\n    \"La tua roba è progettata per chi non può comprare l'ultima perla.\",\n    \"Con inflazione, i prezzi salgono e il tuo reddito non lo fa.\",\n    \"Ogni euro comprerà meno beni, come dicono gli statistici [1].\",\n    \"Se i prezzi degli alimenti e delle materie prime aumentano, cresce l'inflazione [2].\",\n    \"Ogni volta che compri qualcosa, paghi con meno valore [3].\",\n    \"Questo significa che il tuo potere d'acquisto si erode nel tempo [4].\",\n    \"Segui il canale per capire come proteggere i tuoi soldi.\"\n  ]\n}",
+"n": 270
+},
+{
+"task": "short",
+"id": "Perché il polpo ha tre cuori",
+"out": "{\n  \"youtubeTitle\": \"Tre cuori e sangue blu: il polpo è speciale\",\n  \"description\": \"Immergiti nella scienza del mondo marino con questi secrets. #scienza #polpo #natura\",\n  \"tags\": [\n    \"polpo\",\n    \"tre cuori\",\n    \"scienza\",\n    \"natura\",\n    \"cefalopodi\",\n    \"polpo comune\",\n    \"biologia\",\n    \"mollusco\"\n  ],\n  \"lines\": [\n    \"Il polpo ha tre cuori e sangue blu. [3]\",\n    \"Uno pompa sangue ai polmoni, due ai bracci. [3]\",\n    \"Il sangue blu non è tossico, è ricco di ossigeno. [3]\",\n    \"Ogni beat del polpo è un'opera d'arte. [3]\",\n    \"Segui il canale per altri segreti biologici.\"\n  ]\n}",
+"n": 214
+},
+{
+"task": "short",
+"id": "Il segreto della stele di Rosetta",
+"out": "{\"youtubeTitle\": \"La stele di Rosetta ha tradotto l'Egitto [3]\", \"description\": \"Scoperta nel 1799, questa pietra ha permesso di leggere le scritte egizie. Scopri i segreti della storia. Abbonati per più storie.\", \"tags\": [\"stele di rosetta\", \"egizio\", \"storia antica\", \"traduzione\", \"napoleone\", \"bichard\"], \"lines\": [\"La stele di Rosetta ha tradotto l'Egitto. [3]\", \"Scoperta nel 1799, questa pietra ha permesso di leggere le scritte egizie. [8]\", \"Scoperta nel 1799, questa pietra ha permesso di leggere le scritte egizie. [8]\", \"La stele di Rosetta è un frammento di una stele più grande. [6]\", \"Oggi è conservata al British Museum a Londra. [4]\", \"Segui il canale per altre storie di ieri. [7]\"}",
+"n": 218
+},
+{
+"task": "short",
+"id": "Come funziona il Bitcoin",
+"out": "{\n  \"youtubeTitle\": \"Posso comprare Bitcoin senza banca?\",\n  \"description\": \"Impara come funziona la criptovaluta più famosa oggi. #bitcoin #economia #imparare\",\n  \"tags\": [\n    \"bitcoin\",\n    \"criptovaluta\",\n    \"pagamenti\",\n    \"economia\",\n    \"setores\",\n    \"moneta\",\n    \"crypto\",\n    \"Finanza\"\n  ],\n  \"lines\": [\n    \"Il Bitcoin è stato inventato nel 2009 da un anonimo.\",\n    \"È una tecnologia di rete che non richiede banche.\",\n    \"Per pagare devi solo avere un indirizzo digitale.\",\n    \"I prezzi saliscono e crollano in base all'offerta.\",\n    \"Segui il canale per capire come funzionano i soldi oggi.\"\n  ]\n}",
+"n": 188
+},
+{
+"task": "short",
+"id": "Il naufragio del Titanic",
+"out": "{\n  \"youtubeTitle\": \"Titanico non fu un incidente, ma un errore di gestione\",\n  \"description\": \"La tua idea di salvezza si è rovinata con il salvataggio sbagliato. Istitui il tuo canale qui.\",\n  \"tags\": [\n    \"titanico\",\n    \"storia\",\n    \"naufragio\",\n    \"storia_dell'acqua\",\n    \"1912\",\n    \"marittimo\",\n    \"ultimo_bastimento\",\n    \"ricordo_storico\"\n  ],\n  \"lines\": [\n    \"Quasi tre milioni morirono, ma solo 705 tornarono indietro.\",\n    \"Il Royal Mail Titanic fu un transatlantico britannico della classe Olympic.\",\n    \"Si affondò nel primo giorno di aprile del 1912 dopo un'urto con un ghiacciaio.\",\n    \"Costruito a Belfast con la massima tecnologia navale del tempo.\",\n    \"Solo i superstiti sulle lance, non su bordo, furono salvati dalla Carpathia.\",\n    \"Non fu un errore di navigazione, ma la mancanza di un plan di salvataggio efficace.\"\n  ]\n}",
+"n": 272
+},
+{
+"task": "short",
+"id": "Come coltivare il basilico",
+"out": "{\n  \"youtubeTitle\": \"Coltiva il basilico nei tuoi vasi senza fatica!\",\n  \"description\": \"Semplice come non pensi e richiedendo solo terra e amore. #ortico #basilico #giardino\",\n  \"tags\": [\n    \"basilico\",\n    \"cucina\",\n    \"orto\",\n    \"giardino\",\n    \"coltivazione\",\n    \"pianta\",\n    \"basilico casa\",\n    \"ortico\"\n  ],\n  \"lines\": [\n    \"Il basilico vive solo in vasi, non in terra.\",\n    \"Mettiamo la piantina in un terreno ricco di materia organica [9].\",\n    \"È una pianta erbacea alta fino a 60 centimetri [6].\",\n    \"Ci sono circa 60 varietà diverse, ognuna con aroma unico [7].\",\n    \"Fatto in casa! Iscriviti per scoprire altri segreti del tuo orto.\"\n  ]\n}",
+"n": 224
+},
+{
+"task": "short",
+"id": "Marie Curie e i due premi Nobel",
+"out": "{\n  \"youtubeTitle\": \"Due premi Nobel per una sola persona. Era lei.\",\n  \"description\": \"La sola a vincere in due campi diversi. Scopri i dettagli qui sotto. #Storia #MarieCurie #Nobel\",\n  \"tags\": [\n    \"Marie Curie\",\n    \"Premi Nobel\",\n    \"Storia\",\n    \"Femmine\",\n    \"Scienza\",\n    \"Radiazioni\",\n    \"Polonia\",\n    \"Paris\"\n  ],\n  \"lines\": [\n    \"Due Premi Nobel per una sola persona. Era lei.\",\n    \"La prima a vincere in due campi scientifici diversi.\",\n    \"Nel 1903 raggiunse la fama per la fisica.\",\n    \"Poi nel 1911 ottenne il Nobel in chimica.\",\n    \"Costruì polonio e radio con la sua famiglia.\",\n    \"La sola a vincere due premi Nobel in due discipline.\"\n  ]\n}",
+"n": 219
+},
+{
+"task": "short",
+"id": "La macchina Enigma",
+"out": "{\n  \"youtubeTitle\": \"Enigma: come la macchina tedesca cadde nel 1932\",\n  \"description\": \"I matematici polacchi hanno decifrato Enigma, cambiando la storia della guerra. Scopri come funziona questa invenzione vera. #storia #guerra #tecnologia\",\n  \"tags\": [\n    \"enigma\",\n    \"germania\",\n    \"seconda guerra mondiale\",\n    \"ciframento\",\n    \"polacchi\",\n    \"scienza\",\n    \"storia\",\n    \"tecnologia\"\n  ],\n  \"lines\": [\n    \"La macchina Enigma fu usata in massa dalla Germania nazista.\",\n    \"Fu inventata da Arthur Scherbius nel 1918.\",\n    \"I primi a romperla furono matematici polacchi nel 1932.\",\n    \"Scherbius aggiunse scambiatori per impedire la decodifica.\",\n    \"Le informazioni erano nascoste in un calendario pubblico.\",\n    \"Segui il canale per altri segreti della storia.\"\n  ]\n}",
+"n": 247
+}
+]
