@@ -163,6 +163,7 @@ final class AppStore: ObservableObject {
 
     func log(_ agent: String, _ msg: String) {
         logs.append(AgentLog(agent: agent, message: msg))
+        ChatStore.shared.passo(agente: agent, msg)   // si vede nella scheda del lavoro in corso
         Self.diary("\(agent): \(msg)")
     }
 
@@ -305,6 +306,10 @@ final class AppStore: ObservableObject {
     func createProject(channel: Channel, topic: String?, slot: Int = 0, kind: VideoKind? = nil, extraResearch: String = "") async -> VideoProject? {
         createFailure = ""
         provaAltroArgomento = false
+        let chat = ChatStore.shared
+        let scheda = chat.apri(.copione, topic.flatMap { $0.isEmpty ? nil : "Scrivo: \($0)" } ?? "Scrivo un video nuovo", canale: channel.id)
+        var scritto: UUID?
+        defer { chat.chiudi(scheda, ok: scritto != nil, nota: createFailure.isEmpty ? nil : createFailure, progetto: scritto) }
         let ownsBusy = busy == nil
         if ownsBusy { busy = "Gli agenti scrivono il video" }
         defer { if ownsBusy { busy = nil } }
@@ -337,8 +342,10 @@ final class AppStore: ObservableObject {
             }
         }
         if ownsBusy { busy = "Il Ricercatore legge le fonti" }
+        let ricerca = chat.apri(.ricerca, "Cerco fatti su: \(chosen)", canale: channel.id)
         team.memory.library = await team.researcher(topic: chosen, channel: channel)
         team.memory.facts = Grounding.pick(team.memory.library, topic: chosen)
+        chat.chiudi(ricerca, ok: !team.memory.facts.isEmpty || !WebResearch.enabled, nota: "\(team.memory.facts.count) fatti utili")
         team.memory.extraResearch = extraResearch
         team.memory.research = Grounding.block(team.memory.facts, cite: false) + extraResearch
         if WebResearch.enabled && team.memory.facts.count < Grounding.minFacts && extraResearch.isEmpty {
@@ -446,6 +453,7 @@ final class AppStore: ObservableObject {
         await team.publisher(&p, channel: channel, all: projects)
         p.prompts = await collector.all()
         update(p)
+        scritto = p.id
         if let latest = self.channel(channel.id) { writeChannelFolder(latest) }
         // "quello che serve quando serve": finita la scrittura, il modello esce dalla memoria
         await MLXEngine.shared.unload()
@@ -535,6 +543,20 @@ final class AppStore: ObservableObject {
 
     /// Voce + rendering 3D + mux. Libera il modello MLX prima, per lasciare la RAM al rendering.
     func render(_ project: VideoProject) async {
+        let t = Task { await rendi(project) }
+        inRendering = t
+        await withTaskCancellationHandler { await t.value } onCancel: { t.cancel() }
+        inRendering = nil
+    }
+    /// Il rendering in corso, chiunque l'abbia chiesto: cosi' si puo' fermare anche dalla chat.
+    private var inRendering: Task<Void, Never>?
+    func fermaRendering() -> Bool {
+        guard let t = inRendering, !t.isCancelled else { return false }
+        t.cancel()
+        return true
+    }
+
+    private func rendi(_ project: VideoProject) async {
         // se l'app e' uscita dal primo piano a meta' video (schermo bloccato, telefonata), al ritorno si rifa' da solo
         for _ in 0..<3 {
             let uscite = PrimoPiano.uscite
@@ -552,6 +574,12 @@ final class AppStore: ObservableObject {
             return
         }
         guard var p = prepared(project, channel: channel) else { return }
+        let chat = ChatStore.shared
+        let scheda = chat.apri(.rendering, "Video: \(p.youtubeTitle)", canale: channel.id, progetto: p.id)
+        defer {
+            let ora = projects.first { $0.id == project.id }
+            chat.chiudi(scheda, ok: ora?.status == .rendered, nota: ora?.lastError)
+        }
         if await MacStudio.shared.prova(p, canale: channel, store: self) { return }  // l'ha fatto il Mac
         p.status = .rendering
         p.lastError = nil
@@ -571,6 +599,8 @@ final class AppStore: ObservableObject {
                 try Task.checkCancellation()
                 busy = "Rendering \(p.youtubeTitle)"
             }
+            let voce = chat.apri(.voce, "Voce e musica", canale: channel.id, progetto: p.id)
+            defer { chat.chiudi(voce, ok: false) }   // se era gia' chiusa non cambia niente
             log("Voce", "sintetizzo \(p.shots.count) frasi")
             if let warn = VoiceEngine.notice(voiceId: channel.voiceIdentifier, language: channel.language) { log("Voce", warn) }
             let ask = narrationRequest(p, channel: channel)
@@ -585,6 +615,7 @@ final class AppStore: ObservableObject {
                 log("Audio", String(format: "%.1f LUFS, musica %@, %d effetti, sottotitoli: %d parole su %d con il tempo della voce", r.lufs,
                                     narration.signature ?? "spenta", narration.cues.count, narration.markedWords, narration.totalWords))
             }
+            chat.chiudi(voce, ok: true)
             if p.isLong { p.description = RuleBook.withChapters(p) }
             log("Rendering", String(format: "%.1f s a 30 fps, %@", p.totalDuration, p.format.label))
             let silent = base.appendingPathExtension("video.mp4")
@@ -610,6 +641,10 @@ final class AppStore: ObservableObject {
             if FileManager.default.fileExists(atPath: thumb.path) { p.thumbnailFile = thumb.lastPathComponent }
             p.status = .rendered
             log("Rendering", "pronto: \(p.youtubeTitle)")
+        } catch where error is CancellationError || Task.isCancelled {
+            p.status = .draft
+            p.lastError = "Fermato prima della fine: tocca Renderizza per rifarlo."
+            log("Rendering", "fermato: \(p.youtubeTitle)")
         } catch {
             p.status = .failed
             p.lastError = error.localizedDescription
@@ -629,13 +664,16 @@ final class AppStore: ObservableObject {
         var p = project
         p.status = .uploading
         update(p)
-        busy = "Caricamento su \(channel.title)"
-        progress = 0
-        defer { busy = nil }
+        // chiesto dalla chat durante un altro lavoro: barra e stato restano di quel lavoro
+        let mio = busy == nil
+        if mio { busy = "Caricamento su \(channel.title)"; progress = 0 }
+        defer { if mio { busy = nil } }
+        let scheda = ChatStore.shared.apri(.caricamento, "Carico: \(p.youtubeTitle)", canale: channel.id, progetto: p.id)
+        defer { ChatStore.shared.chiudi(scheda, ok: p.status == .uploaded, nota: p.status == .uploaded ? nil : p.lastError) }
         do {
             let token = try await GoogleAuth.shared.accessToken(for: channel)
             let id = try await YouTubeAPI.upload(file: file, project: p, channel: channel, token: token) { f in
-                Task { @MainActor [weak self] in self?.progress = f }
+                Task { @MainActor [weak self] in if mio { self?.progress = f } }
             }
             p.youtubeVideoId = id
             p.status = .uploaded
@@ -792,8 +830,13 @@ final class AppStore: ObservableObject {
     /// li renderizzano e (se abilitato) li caricano. Con "Modalita' continua" ricomincia ogni `everyHours` ore.
     /// Va tenuto in primo piano: iOS sospende le app in background, quindi lascia l'iPhone in carica con l'app aperta.
     @Published var autopilotRunning = false { didSet { SchermoAcceso.imposta("app", working) } }
+    /// Tra un giro e l'altro (Modalita' continua): la chat puo' lavorare.
+    @Published private(set) var autopilotRiposa = false
+    /// Nessun lavoro in corso, nemmeno dell'autopilota.
+    var libero: Bool { busy == nil && (!autopilotRunning || autopilotRiposa) }
     func runAutopilot(only: UUID? = nil) {
         runningTask?.cancel()
+        autopilotRiposa = false
         autopilotRunning = true
         runningTask = Task {
             repeat {
@@ -828,7 +871,11 @@ final class AppStore: ObservableObject {
                 }
                 if !continuous || only != nil || Task.isCancelled { break }
                 log("Autopilota", "prossimo giro tra \(everyHours) ore (tieni l'app aperta)")
+                autopilotRiposa = true
                 try? await Task.sleep(nanoseconds: UInt64(everyHours) * 3_600_000_000_000)
+                // nel frattempo la chat puo' aver iniziato un video: si aspetta che finisca
+                while (busy != nil || ChatStore.shared.thinking) && !Task.isCancelled { try? await Task.sleep(nanoseconds: 1_000_000_000) }
+                if !Task.isCancelled { autopilotRiposa = false }
             } while !Task.isCancelled
             log("Autopilota", Task.isCancelled ? "fermato" : "completato")
             autopilotRunning = false

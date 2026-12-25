@@ -15,15 +15,17 @@ struct CanaliAIApp: App {
 
 struct RootView: View {
     @EnvironmentObject var store: AppStore
+    @State private var pagina = 0
     var body: some View {
-        TabView {
-            ChatView().tabItem { Label("Chat", systemImage: "bubble.left.and.text.bubble.right") }
-            ChannelsView().tabItem { Label("Canali", systemImage: "play.rectangle.on.rectangle") }
-            ProjectsView().tabItem { Label("Editor", systemImage: "film.stack") }
-            AgentsView().tabItem { Label("Agenti", systemImage: "cpu") }
-            SettingsView().tabItem { Label("Impostazioni", systemImage: "gearshape") }
+        TabView(selection: $pagina) {
+            ChatView().tabItem { Label("Chat", systemImage: "bubble.left.and.text.bubble.right") }.tag(0)
+            ChannelsView().tabItem { Label("Canali", systemImage: "play.rectangle.on.rectangle") }.tag(1)
+            ProjectsView().tabItem { Label("Editor", systemImage: "film.stack") }.tag(2)
+            AgentsView().tabItem { Label("Agenti", systemImage: "cpu") }.tag(3)
+            SettingsView().tabItem { Label("Impostazioni", systemImage: "gearshape") }.tag(4)
         }
-        .overlay(alignment: .top) { BusyBanner() }
+        // in chat i lavori si vedono nella striscia e nelle schede: la barra coprirebbe il menu delle conversazioni
+        .overlay(alignment: .top) { if pagina != 0 { BusyBanner() } }
         .onAppear { PerformanceCenter.shared.avvia() }
         .alert("Attenzione", isPresented: Binding(get: { store.errorMessage != nil }, set: { if !$0 { store.errorMessage = nil } })) {
             Button("OK", role: .cancel) {}

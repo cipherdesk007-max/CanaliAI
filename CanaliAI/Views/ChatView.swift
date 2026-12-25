@@ -4,15 +4,18 @@ import SwiftUI
 import UniformTypeIdentifiers
 import WebKit
 
-/// Chat con l'AI del telefono, nello stile di una chat con un assistente: i tuoi messaggi in bolla a destra,
-/// le risposte a tutta larghezza con il testo formattato, i passi di lavoro dal vivo, i video come schede.
+/// Chat con l'AI del telefono, nello stile di una chat con un assistente: una conversazione per canale piu' quella generale,
+/// i tuoi messaggi in bolla a destra, le risposte a tutta larghezza, i lavori come schede vive (AttivitaView.swift).
 struct ChatView: View {
     @EnvironmentObject var store: AppStore
     @ObservedObject var chat = ChatStore.shared
     @ObservedObject var eye = AgentBrowser.shared
     @AppStorage("browserMode") private var browserMode = false
     @State private var text = ""
-    @State private var sentAt = Date()
+    /// Quello che stavi scrivendo nelle altre conversazioni.
+    @State private var bozze: [UUID: String] = [:]
+    @State private var elenco = false
+    @State private var scheda: SchedaAperta?
     @State private var browser: BrowserLink?
     @FocusState private var focused: Bool
     // foto e video da mandare
@@ -23,55 +26,88 @@ struct ChatView: View {
     @State private var preparo = false
     @State private var canale: UUID?
 
-    private let suggestions = ["Fammi uno Short sull'intelligenza artificiale", "Video lungo su come funziona ChatGPT",
-                               "Come vanno i video?", "Pubblica l'ultimo", "Crea il canale AI"]
+    private var qui: Conversazione? { chat.conversazione(chat.aperta) }
+    /// Il canale di questa conversazione (nil = generale).
+    private var canaleQui: Channel? { store.channel(chat.aperta) }
+    private var lavoraQui: Bool { chat.corrente?.conversazione == chat.aperta }
+    private var suggestions: [String] {
+        canaleQui == nil ? ["Fammi uno Short sull'intelligenza artificiale", "Video lungo su come funziona ChatGPT",
+                            "Come vanno i video?", "Pubblica l'ultimo", "Crea il canale AI"]
+            : ["Fai uno Short", "Fai un video lungo", "Organizza la settimana", "Come vanno i video?", "Pubblica l'ultimo"]
+    }
 
     var body: some View {
         NavigationStack {
-            VStack(spacing: 0) {
-                if eye.url != nil { LivePreviewPanel() }
-                ModelBanner()
-                USBBanner()
-                ScrollViewReader { proxy in
-                    ScrollView {
-                        LazyVStack(alignment: .leading, spacing: 18) {
-                            ForEach(chat.messages) { m in
-                                MessageRow(message: m, browser: $browser).id(m.id)
-                            }
-                            if chat.thinking || (store.busy != nil && chat.messages.last?.fromUser == false && Date().timeIntervalSince(sentAt) < 3600) {
-                                WorkingSteps(since: sentAt).id("working")
-                            }
-                        }
-                        .padding(.horizontal, 16).padding(.vertical, 12)
-                    }
-                    .scrollDismissesKeyboard(.interactively)
-                    .onChange(of: chat.messages.count) { withAnimation { proxy.scrollTo(chat.messages.last?.id, anchor: .bottom) } }
-                    .onChange(of: store.logs.count) { if chat.thinking || store.busy != nil { proxy.scrollTo("working", anchor: .bottom) } }
-                    .onAppear { proxy.scrollTo(chat.messages.last?.id, anchor: .bottom) }
-                }
-                if text.isEmpty && !chat.thinking && allegati.isEmpty {
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack {
-                            ForEach(suggestions, id: \.self) { s in
-                                Button(s) { send(s) }
-                                    .font(.footnote).padding(.horizontal, 12).padding(.vertical, 8)
-                                    .background(Color.white.opacity(0.08), in: Capsule())
-                            }
-                        }.padding(.horizontal, 16)
-                    }.padding(.bottom, 6)
-                }
-                if preparo || !allegati.isEmpty { vassoio }
-                inputBar
+            contenuto
+            .overlay { if elenco { ElencoConversazioni(aperto: $elenco) } }
+            .onAppear { USBLink.shared.start(); chat.collega(store) }
+            .onChange(of: eye.url == nil) { collegaPagina() }
+            .onChange(of: chat.aperta) { vecchia, nuova in
+                bozze[vecchia] = text
+                text = bozze[nuova] ?? ""
+                canale = nil
             }
-            .onAppear { USBLink.shared.start() }
             .photosPicker(isPresented: $apriFoto, selection: $scelti, maxSelectionCount: 5, matching: .any(of: [.images, .videos]))
             .onChange(of: scelti) { if !scelti.isEmpty { let s = scelti; scelti = []; Task { await dalRullino(s) } } }
             .sheet(isPresented: $apriFile) {
                 PartPicker(tipi: [.image, .movie, .video]) { u in apriFile = false; if !u.isEmpty { Task { await daFile(u) } } }.ignoresSafeArea()
             }
-            .navigationTitle("Chat")
+            .navigationTitle(qui?.titolo ?? "Chat")
             .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) { tastoElenco }
+            }
+            .sheet(item: $scheda) { AnteprimaAttivita(id: $0.id) }
             .sheet(item: $browser) { WebBrowser(url: $0.url).ignoresSafeArea() }
+        }
+    }
+
+    private var contenuto: some View {
+        VStack(spacing: 0) {
+            if eye.url != nil { LivePreviewPanel() }
+            ModelBanner()
+            USBBanner()
+            conversazione
+            CodaMessaggi { text = $0; focused = true }
+            if qui?.archiviata == nil && text.isEmpty && !lavoraQui && allegati.isEmpty {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack {
+                        ForEach(suggestions, id: \.self) { s in
+                            Button(s) { send(s) }
+                                .font(.footnote).padding(.horizontal, 12).padding(.vertical, 8)
+                                .background(Color.white.opacity(0.08), in: Capsule())
+                        }
+                    }.padding(.horizontal, 16)
+                }.padding(.bottom, 6)
+            }
+            if preparo || !allegati.isEmpty { vassoio }
+            if qui?.archiviata == nil { inputBar }
+            else { Text("Questo canale non c'e' piu': puoi rileggere la conversazione, non scriverci.").font(.footnote).foregroundStyle(.secondary).padding() }
+        }
+    }
+
+    /// Messaggi e schede della conversazione aperta.
+    private var conversazione: some View {
+        let messaggi = chat.messages.di(chat.aperta)
+        return ScrollViewReader { proxy in
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: 18) {
+                    if messaggi.isEmpty { ChatVuota(titolo: qui?.titolo ?? "Chat") }
+                    ForEach(messaggi) { m in
+                        if let a = m.attivita {
+                            SchedaAttivita(attivita: a) { tocca(m) }.id(m.id)
+                        } else {
+                            MessageRow(message: m, browser: $browser).id(m.id)
+                        }
+                    }
+                    if lavoraQui { StaPensando(attivita: messaggi.last { $0.attivita?.stato == .inCorso }?.attivita).id("working") }
+                }
+                .padding(.horizontal, 16).padding(.vertical, 12)
+            }
+            .scrollDismissesKeyboard(.interactively)
+            .onChange(of: messaggi.count) { withAnimation { proxy.scrollTo(messaggi.last?.id, anchor: .bottom) } }
+            .onChange(of: chat.aperta) { proxy.scrollTo(messaggi.last?.id, anchor: .bottom) }
+            .onAppear { proxy.scrollTo(messaggi.last?.id, anchor: .bottom) }
         }
     }
 
@@ -84,39 +120,64 @@ struct ChatView: View {
             } label: {
                 Image(systemName: "plus.circle.fill").font(.system(size: 30)).foregroundStyle(.secondary)
             }
-            .disabled(preparo || chat.thinking || allegati.count >= 5)
+            .disabled(preparo || allegati.count >= 5)
             .accessibilityLabel("Aggiungi foto o video")
             TextField(allegati.isEmpty ? (browserMode ? "Cosa cerco? O scrivi un sito" : "Scrivi a CanaliAI… (anche un link)") : "Vuoi dirmi qualcosa? (facoltativo)", text: $text, axis: .vertical)
                 .lineLimit(1...6)
                 .focused($focused)
                 .padding(.horizontal, 14).padding(.vertical, 10)
                 .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 20))
-            Button { send(text) } label: {
-                Image(systemName: chat.thinking ? "hourglass" : "arrow.up.circle.fill").font(.system(size: 32))
+            if lavoraQui {
+                Button { chat.fermaRisposta() } label: {
+                    Image(systemName: chat.fermando ? "hourglass.circle" : "stop.circle.fill").font(.system(size: 32)).foregroundStyle(.red)
+                }
+                .disabled(chat.fermando)
+                .accessibilityLabel("Ferma")
             }
-            .disabled((text.trimmingCharacters(in: .whitespaces).isEmpty && allegati.isEmpty) || chat.thinking || preparo)
-            .accessibilityLabel("Invia")
+            if !lavoraQui || !vuoto {
+                // si puo' sempre scrivere: se l'app lavora il messaggio va in coda
+                Button { send(text) } label: { Image(systemName: "arrow.up.circle.fill").font(.system(size: 32)) }
+                    .disabled(vuoto || preparo)
+                    .accessibilityLabel(chat.thinking || store.busy != nil ? "Metti in coda" : "Invia")
+            }
         }
         .padding(.horizontal, 12).padding(.vertical, 8)
         .background(.bar)
     }
 
-    private func send(_ s: String) {
-        let msg = s
-        text = ""
-        sentAt = Date()
-        if allegati.isEmpty {
-            Task { await chat.send(msg, store: store) }
-        } else {
-            let m = allegati, c = canaleScelto?.id
-            allegati = []
-            Task { await chat.sendMedia(msg, media: m, channelId: c, store: store) }
+    private var tastoElenco: some View {
+        Button { focused = false; withAnimation { elenco.toggle() } } label: {
+            Image(systemName: "sidebar.left").overlay(alignment: .topTrailing) {
+                if chat.conversazioni.contains(where: { chat.nonLetti($0) > 0 }) { Circle().fill(Color.red).frame(width: 8, height: 8).offset(x: 3, y: -3) }
+            }
         }
+        .accessibilityLabel("Conversazioni")
+    }
+
+    /// Una pagina aperta col mappamondo si collega alla conversazione che stai guardando.
+    private func collegaPagina() {
+        if eye.url == nil { eye.conversazione = nil } else if eye.conversazione == nil { eye.conversazione = chat.aperta }
+    }
+
+    private var vuoto: Bool { text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && allegati.isEmpty }
+
+    private func send(_ s: String) {
+        let m = allegati
+        text = ""
+        allegati = []
+        chat.invia(s, media: m, canale: m.isEmpty ? nil : canaleScelto?.id, store: store)
+    }
+
+    /// Browser: si apre il pannello con la freccia. Il resto: l'anteprima viva.
+    private func tocca(_ m: ChatMessage) {
+        guard let a = m.attivita else { return }
+        if a.tipo == .browser, chat.apriBrowser(a.link, store: store) { return }
+        scheda = SchedaAperta(id: m.id)
     }
 
     // MARK: foto e video
 
-    private var canaleScelto: Channel? { canale.flatMap { store.channel($0) } ?? store.channels.first }
+    private var canaleScelto: Channel? { canale.flatMap { store.channel($0) } ?? canaleQui ?? store.channels.first }
 
     /// Allegati pronti da mandare e canale a cui va lo stile.
     private var vassoio: some View {
@@ -282,8 +343,7 @@ private struct VideoCard: View {
                     ShareLink(item: url) { Label("Condividi", systemImage: "square.and.arrow.up") }
                     Spacer()
                     if project.status == .rendered {
-                        Button { Task { await chat.send("pubblica", store: store) } } label: { Label("Pubblica", systemImage: "arrow.up.to.line") }
-                            .disabled(store.working)
+                        Button { chat.pubblica(project, store: store) } label: { Label("Pubblica", systemImage: "arrow.up.to.line") }
                     }
                     if let id = project.youtubeVideoId, let u = URL(string: "https://youtu.be/\(id)") {
                         Link(destination: u) { Label("YouTube", systemImage: "play.rectangle") }
@@ -308,30 +368,6 @@ private struct VideoCard: View {
             RoundedRectangle(cornerRadius: 12).fill(Color.white.opacity(0.08)).frame(height: 120)
                 .overlay(Image(systemName: "film").font(.title))
         }
-    }
-}
-
-/// I passi di lavoro dal vivo (come gli strumenti che si vedono lavorare in una chat con un assistente).
-private struct WorkingSteps: View {
-    @EnvironmentObject var store: AppStore
-    @ObservedObject var chat = ChatStore.shared
-    let since: Date
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            ForEach(store.logs.filter { $0.date >= since }.suffix(8)) { l in
-                HStack(alignment: .top, spacing: 6) {
-                    Image(systemName: "checkmark.circle").font(.caption2).foregroundStyle(.green)
-                    Text("**\(l.agent)** \(l.message)").font(.caption).foregroundStyle(.secondary).lineLimit(2)
-                }
-            }
-            HStack(spacing: 8) {
-                ProgressView()
-                Text(store.busy ?? (chat.thinking ? "Sto pensando…" : "Lavoro…")).font(.caption.bold())
-                if store.busy != nil, store.progress > 0 { Text("\(Int(store.progress * 100))%").font(.caption).foregroundStyle(.secondary) }
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 

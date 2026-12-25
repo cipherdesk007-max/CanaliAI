@@ -4,20 +4,12 @@ import Foundation
 extension ChatStore {
     static let istruzioniStile = "Guarda con attenzione. Descrivi in italiano, in 4-6 frasi semplici, solo quello che si vede davvero: soggetto, colori, luce, inquadratura, movimento, scritte. Se una cosa non si vede bene, dillo invece di inventarla. Poi vai a capo e scrivi un'ultima riga che inizia con STILE: e in meno di 30 parole dice come rifare quello stile in un video (colori, luce, ritmo, atmosfera)."
 
+    /// La chiama la coda (vedi ChatCoda.swift): il messaggio e' gia' in conversazione e l'app e' libera.
     func sendMedia(_ raw: String, media: [ChatMedia], channelId: UUID?, store: AppStore) async {
         let testo = raw.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !media.isEmpty, !thinking else { return }
-        var mio = ChatMessage(fromUser: true, text: testo)
-        mio.media = media
-        messages.append(mio)
-        save()
-        if store.working {
-            post("Sto lavorando (\(store.busy ?? "autopilota")) e non posso guardare le immagini nello stesso momento. Rimandamele appena finisco.")
-            return
-        }
-        thinking = true
+        guard !media.isEmpty else { return }
         store.busy = "Guardo \(media.count == 1 ? media[0].descrizione : "\(media.count) allegati")"
-        defer { thinking = false; store.busy = nil }
+        defer { store.busy = nil }
 
         let scelte = MediaFiles.scelte(media)
         let elenco = scelte.map { s in
@@ -33,12 +25,13 @@ extension ChatStore {
             post("Non sono riuscita a guardare: \(error.localizedDescription)")
             return
         }
+        guard !Task.isCancelled else { return }
         let (descrizione, stile) = Self.separa(visto)
         guard !descrizione.isEmpty || !stile.isEmpty else {
             post("Ho guardato ma non sono riuscita a descriverlo. Prova con un'immagine piu' chiara o piu' vicina.")
             return
         }
-        guard var c = channelId.flatMap({ store.channel($0) }) ?? store.channels.first, !stile.isEmpty else {
+        guard var c = channelId.flatMap({ store.channel($0) }) ?? canaleDellaChat(detto: testo, store: store) ?? store.channels.first, !stile.isEmpty else {
             post(descrizione + (store.channels.isEmpty ? "\n\nQuando avrai un canale potro' salvare questo stile nella sua memoria." : ""))
             return
         }

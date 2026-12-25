@@ -1,0 +1,196 @@
+import Foundation
+// bash tools/prove/chat/prova.sh   (con SWC = il comando swiftc)
+var male = 0
+func prova(_ n: String, _ ok: Bool) { print(ok ? "ok  " : "NO  ", n); if !ok { male += 1 } }
+func ms(_ n: UInt64) async { try? await Task.sleep(nanoseconds: n * 1_000_000) }
+@MainActor func finche(_ s: Double = 5, _ f: () -> Bool) async -> Bool {
+    let t = Date(); while !f() { if Date().timeIntervalSince(t) > s { return false }; await ms(10) }; return true
+}
+
+// MARK: la fila del chip
+do {
+    let t = Turno(); try await t.entra()
+    let fermo = Task { try await t.entra() }
+    _ = await finche { t.inFila == 1 }
+    fermo.cancel()
+    let r = await fermo.result
+    prova("fila: chi e' fermato esce mentre un altro lavora", { if case .failure(let e) = r { return e is CancellationError }; return false }() && t.occupato && t.inFila == 0)
+    prova("fila: esci senza nessuno libera", !t.esci() && !t.occupato)
+    actor Conto { var dentro = 0, massimo = 0, fatti = 0; func su() { dentro += 1; massimo = max(massimo, dentro); fatti += 1 }; func giu() { dentro -= 1 } }
+    let c = Conto()
+    let tutti = (0..<3000).map { i in Task { () -> Bool in
+        do { try await t.entra() } catch { return false }
+        await c.su(); if i % 7 == 0 { await Task.yield() }; await c.giu(); t.esci(); return true } }
+    for (i, x) in tutti.enumerated() where i % 3 == 0 { x.cancel() }
+    var si = 0; for x in tutti where await x.value { si += 1 }
+    let massimo = await c.massimo, fatti = await c.fatti
+    prova("fila: 3000 lavori, un terzo annullati: mai due insieme, nessuno perso (\(fatti))", massimo == 1 && fatti == si && si >= 2000 && !t.occupato && t.inFila == 0)
+}
+
+// MARK: comandi, canali, salvataggio
+for (s, v) in [("stato", ComandoVeloce.stato), ("A che punto sei?", .stato), ("a che punto è il video", .stato), ("Stop!", .ferma(.risposta)), ("ferma il video", .ferma(.video)),
+               ("ferma tutto", .ferma(.tutto)), ("Ferma l'autopilota", .ferma(.autopilota)), ("spegni l’autopilota", .ferma(.autopilota)), ("pubblica", .pubblica), ("Pubblica l'ultimo", .pubblica), ("pubblicalo su YouTube per favore", .pubblica),
+               ("mostrami gli ultimi video", .mostra), ("svuota la coda", .svuotaCoda)] { prova("comando: \(s)", ComandoVeloce.leggi(s) == v) }
+for s in ["dimmi lo stato dell'arte dell'AI", "fai un video su come si ferma un treno", "pubblica un video su Naruto", "ferma il tempo: video su Einstein", "come stai?", "non pubblicare", "mostra come funziona un motore", "basta con i titoli lunghi"] {
+    prova("non e' un comando: \(s)", ComandoVeloce.leggi(s) == nil)
+}
+prova("\"non pubblicare\" non pubblica", ChatBrain.quickIntent("non pubblicare ancora") == nil && ChatBrain.quickIntent("pubblica l'ultimo")?.name == "pubblica")
+let k1 = UUID(), k2 = UUID(), k3 = UUID()
+let nomi = [(id: k1, titolo: "AI Spiegata"), (id: k2, titolo: "Cucina Lampo"), (id: k3, titolo: "Storia")]
+prova("canale: vale quello della chat", Smistamento.canale(k2, detto: "fai uno Short", canali: nomi) == k2)
+prova("canale: un argomento non cambia canale", Smistamento.canale(k2, detto: "fai uno short sulla storia della pizza", canali: nomi) == k2)
+prova("canale: nominato", Smistamento.canale(k2, detto: "fallo per AI Spiegata", canali: nomi) == k1 && Smistamento.canale(k2, detto: "sul canale Storia", canali: nomi) == k3 && Smistamento.canale(k2, detto: "fallo su “Storia”", canali: nomi) == k3)
+prova("canale: nella generale decide la vecchia strada", Smistamento.canale(nil, detto: "x", canali: nomi) == nil && Smistamento.canale(Conversazione.generale, detto: "x", canali: nomi) == nil)
+
+// file della vecchia chat: messaggi senza i campi nuovi, uno rovinato, 500 messaggi e un 👍 vecchissimo
+let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+try? FileManager.default.createDirectory(at: docs, withIntermediateDirectories: true)
+let vecchi = (0..<500).map { i -> String in
+    let voto = i == 3 ? #","rating":1"# : ""
+    return #"{"id":"\#(UUID().uuidString)","fromUser":\#(i % 2 == 0),"text":"m\#(i)","date":\#(700000000 + i),"record":{"system":"s","prompt":"p\#(i)"},"answer":"a\#(i)"\#(voto)}"#
+}
+let fileChat = docs.appendingPathComponent("canaliai-chat.json"), fileConv = docs.appendingPathComponent("canaliai-conversazioni.json")
+try ("[" + (vecchi + [#"{"id":"rovinato"}"#]).joined(separator: ",") + "]").write(to: fileChat, atomically: true, encoding: .utf8)
+try? FileManager.default.removeItem(at: fileConv)
+UserDefaults.standard.removeObject(forKey: "chatAperta")
+
+let chat = await MainActor.run { ChatStore.shared }
+let store = await MainActor.run { AppStore() }
+await MainActor.run {
+    prova("vecchia chat: tutta nella generale, si salta solo il pezzo rovinato", chat.messages.di(Conversazione.generale).count == 500)
+    chat.save()
+    let r = [ChatMessage].leggi(try! Data(contentsOf: fileChat))!
+    prova("salvata: ultimi 400 + il 👍 vecchio", r.count == 401 && r.first?.text == "m3" && r.first?.record != nil && r.last?.text == "m499")
+    prova("esempi col 👍 ancora li'", chat.trainingExamples().count == 1)
+    var tanti: [ChatMessage] = []
+    for i in 0..<900 { var m = ChatMessage(fromUser: false, text: "\(i)"); m.conversazione = i % 2 == 0 ? k1 : k2; m.record = PromptRecord(system: "", prompt: ""); tanti.append(m) }
+    let d = tanti.daTenere()
+    prova("ogni conversazione ha i suoi 400", d.di(k1).count == 400 && d.di(k2).count == 400 && d.filter { $0.record != nil }.count == 400 && d.last?.text == "899")
+    // formato letto dal Mac (training/pc/dati.py): una lista con record, answer, rating
+    let j = try! JSONSerialization.jsonObject(with: Data(contentsOf: fileChat)) as! [[String: Any]]
+    prova("il Mac legge ancora il file", j.filter { ($0["rating"] as? Int) == 1 && $0["record"] != nil && $0["answer"] != nil }.count == 1)
+}
+
+// MARK: la chat vera con app e modello finti
+@MainActor func testi(_ c: UUID) -> [String] { chat.messages.di(c).filter { $0.attivita == nil }.map(\.text) }
+@MainActor func calma() async -> Bool { await finche { chat.corrente == nil && chat.coda.isEmpty && store.busy == nil } }
+@MainActor func scene() async {
+    let ai = Channel(title: "AI Spiegata"), cucina = Channel(title: "Cucina Lampo")
+    store.channels = [ai, cucina]
+    chat.collega(store); await ms(30)
+    prova("una conversazione per canale piu' la generale", chat.conversazioni.map(\.titolo) == ["Generale", "AI Spiegata", "Cucina Lampo"])
+
+    // scrivere mentre pensa
+    await MLXEngine.shared.imposta(durata: 150)
+    chat.invia("ciao", store: store); chat.invia("secondo", store: store); chat.invia("terzo", store: store)
+    prova("mentre pensa gli altri vanno in coda", chat.thinking && chat.coda.map(\.testo) == ["secondo", "terzo"])
+    chat.togli(chat.coda[0].id)
+    _ = await calma()
+    prova("quello tolto non parte, gli altri si'", testi(Conversazione.generale).suffix(4) == ["ciao", "ok", "terzo", "ok"])
+
+    // conversazioni separate
+    chat.apriConversazione(cucina.id)
+    await MLXEngine.shared.imposta(risposta: #"{"reply":"Lo faccio","action":{"name":"crea_short","channel":"AI Spiegata","topic":"La carbonara"}}"#)
+    chat.invia("fai uno Short sulla carbonara", store: store)
+    _ = await finche { store.busy?.hasPrefix("Rendering") == true }
+    let domanda = await MLXEngine.shared.chiamate.last!
+    prova("memoria separata: al modello non arriva l'altra chat", !domanda.contains("terzo") && domanda.contains("conversazione del canale \"Cucina Lampo\""))
+    prova("il canale e' quello della chat anche se il modello ne scrive un altro", store.creati == ["Cucina Lampo"])
+    let schede = chat.messages.di(cucina.id).compactMap(\.attivita)
+    prova("schede vive: copione fatto coi passi, rendering in corso", schede.map(\.tipo) == [.copione, .rendering] && schede[0].stato == .fatta && schede[0].passi.map(\.testo) == ["copione pronto"] && schede[1].stato == .inCorso)
+
+    // durante il rendering
+    let prima = await MLXEngine.shared.chiamate.count
+    chat.invia("a che punto sei?", store: store); chat.invia("pubblica", store: store); chat.invia("come si fa la pasta?", store: store)
+    await ms(40)
+    prova("stato risponde subito con la percentuale", testi(cucina.id).contains { $0.contains("Rendering La carbonara (43%)") })
+    var chiamate = await MLXEngine.shared.chiamate.count
+    prova("senza caricare il modello; il resto aspetta", chiamate == prima && chat.coda.count == 2 && store.caricati.isEmpty)
+    if let i = store.channels.firstIndex(where: { $0.id == cucina.id }) { store.channels[i].youtubeChannelId = "UC1" }
+    await MLXEngine.shared.imposta()
+    _ = await calma(); await ms(80)
+    prova("finito il video: pubblica quello nuovo, poi risponde", store.caricati.count == 1 && store.projects[0].status == .uploaded && testi(cucina.id).last == "ok")
+
+    // pubblica durante un video che fallisce: quello vecchio non va online
+    var pronto = VideoProject(channelId: cucina.id, topic: "vecchio"); pronto.status = .rendered; pronto.createdAt = Date().addingTimeInterval(-60); store.projects.append(pronto)
+    store.rotto = true
+    await MLXEngine.shared.imposta(risposta: #"{"reply":"Vado","action":{"name":"crea_short","topic":"Il risotto"}}"#)
+    chat.invia("fai uno Short sul risotto", store: store); _ = await finche { store.busy != nil }
+    chat.invia("pubblica", store: store); _ = await calma()
+    prova("video fallito: non pubblica quello di prima", store.caricati.count == 1 && testi(cucina.id).last!.contains("non pubblico niente"))
+    store.rotto = false
+    // un rendering dell'Editor non impedisce di pubblicare subito
+    let editor = Task { await store.render(VideoProject(channelId: ai.id, topic: "editor")) }
+    _ = await finche { store.busy != nil }
+    chat.invia("pubblica", store: store); await ms(100)
+    prova("durante un rendering chiesto altrove pubblica subito", store.caricati.last == pronto.id && store.busy != nil)
+    prova("la scheda dell'Editor va nella chat del suo canale", chat.messages.di(ai.id).last?.attivita?.tipo == .rendering)
+    chat.invia("ferma il video", store: store); await editor.value
+    prova("ferma il video dell'Editor", chat.messages.di(ai.id).last?.attivita?.stato == .fermata)
+
+    // Stop
+    await MLXEngine.shared.imposta(durata: 3000, risposta: #"{"reply":"Vado","action":{"name":"crea_short"}}"#)
+    let video = store.creati.count, t = Date()
+    chat.invia("fai uno Short sul sushi", store: store); chat.invia("e poi dimmi ciao", store: store); await ms(30)
+    chat.fermaRisposta(); _ = await finche { chat.corrente == nil }
+    prova("Stop: si ferma subito, il video non parte, la coda resta in pausa", Date().timeIntervalSince(t) < 1 && store.creati.count == video && chat.codaInPausa && chat.coda.count == 1 && testi(cucina.id).last == "Fermato.")
+    await MLXEngine.shared.imposta(); chat.riprendiCoda(); _ = await calma()
+    prova("Riprendi", testi(cucina.id).suffix(2) == ["e poi dimmi ciao", "ok"])
+
+    // domanda ferma dietro un 3D: prima restava appesa
+    await MLXEngine.shared.turno.entraSempre()
+    chat.invia("ciao?", store: store); await ms(30); chat.invia("stop", store: store)
+    prova("Stop anche mentre aspetta il chip occupato dal 3D", await finche(1) { chat.corrente == nil })
+    MLXEngine.shared.turno.esci()
+
+    // un lavoro che non sente lo Stop
+    ChatStore.attesaStop = 200_000_000
+    await MLXEngine.shared.imposta(durata: 1200, sordo: true, risposta: #"{"reply":"in ritardo","action":null}"#)
+    chat.invia("domanda", store: store); await ms(30); chat.fermaRisposta()
+    prova("lavoro sordo: la chat si libera lo stesso", await finche(1) { chat.corrente == nil })
+    await MLXEngine.shared.imposta(); chat.invia("nuova", store: store); _ = await calma(); await ms(50)
+    prova("la risposta in ritardo si butta, quella nuova arriva", !testi(cucina.id).contains("in ritardo") && testi(cucina.id).last == "ok")
+
+    // autopilota
+    chat.invia("autopilota", store: store); _ = await calma()
+    await MLXEngine.shared.imposta(risposta: #"{"reply":"Parto","action":{"name":"autopilota","value":"on"}}"#)
+    chat.invia("accendi l'autopilota", store: store); _ = await finche { store.autopilotRunning }; _ = await finche { chat.corrente == nil }
+    prova("autopilota dalla chat di un canale: acceso su quel canale, le schede vanno a ogni canale", store.channel(cucina.id)!.autopilot && !store.channel(ai.id)!.autopilot && store.pilotaDa == .some(nil))
+    await MLXEngine.shared.imposta(risposta: #"{"reply":"Lo faccio","action":{"name":"crea_short","topic":"Gelato"}}"#)
+    let quanti = store.creati.count
+    chat.invia("fai uno Short sul gelato", store: store); _ = await finche { chat.coda.first?.azione != nil }
+    await MLXEngine.shared.imposta(); chat.invia("come stai?", store: store); _ = await finche { testi(cucina.id).last == "ok" }
+    prova("video richiesto con l'autopilota: aspetta in coda e la chat continua", store.creati.count == quanti && chat.coda.map(\.testo) == ["fai uno Short sul gelato"])
+    store.autopilotRiposa = true; _ = await finche { store.creati.count == quanti + 1 }; _ = await calma()
+    prova("parte tra un giro e l'altro, senza riscrivere la domanda", store.creati.count == quanti + 1 && testi(cucina.id).filter { $0 == "fai uno Short sul gelato" }.count == 1)
+    chat.invia("ferma l'autopilota", store: store); store.autopilotRiposa = false
+    prova("ferma l'autopilota", !store.autopilotRunning)
+
+    // browser
+    chat.invia("naviga su esempio.it", store: store); _ = await finche { AgentBrowser.shared.acting }
+    prova("browser: scheda e chat collegata", chat.messages.di(cucina.id).last { $0.attivita != nil }?.attivita?.tipo == .browser && AgentBrowser.shared.conversazione == cucina.id)
+    chat.invia("stop", store: store); _ = await calma()
+    prova("stop ferma anche il browser", AgentBrowser.shared.fermate == 1 && chat.messages.di(cucina.id).last { $0.attivita != nil }?.attivita?.stato == .fermata)
+
+    // foto, riavvio, canale eliminato
+    chat.invia("che ne dici?", media: [ChatMedia()], store: store); _ = await calma()
+    prova("foto: stile salvato nel canale della chat", store.channel(cucina.id)!.lessons.contains { $0.contains("rosso caldo") } && store.channel(ai.id)!.lessons.isEmpty)
+    store.busy = "Rendering"; chat.invia("dopo", store: store)
+    let a = try! JSONDecoder().decode(ArchivioConversazioni.self, from: Data(contentsOf: fileConv))
+    prova("la coda e' salvata", a.coda?.map(\.testo) == ["dopo"])
+    chat.leggiConversazioni(); store.busy = nil; await ms(50)
+    prova("dopo un riavvio la coda aspetta il tuo Riprendi", chat.codaInPausa && chat.corrente == nil && chat.coda.count == 1)
+    store.channels.removeAll { $0.id == cucina.id }; await ms(50)
+    let quante = chat.messages.count; chat.invia("ci sei?", store: store)
+    prova("canale eliminato: archiviata, si rilegge e non si scrive", chat.conversazione(cucina.id)?.archiviata != nil && chat.messages.count == quante && chat.coda.isEmpty && !chat.messages.di(cucina.id).isEmpty)
+    chat.apriConversazione(Conversazione.generale)
+    var m = ChatMessage(fromUser: false, text: "novita'"); m.conversazione = ai.id; chat.messages.append(m)
+    prova("messaggi non letti", chat.nonLetti(chat.conversazione(ai.id)!) >= 1 && chat.nonLetti(chat.conversazione(Conversazione.generale)!) == 0)
+    let id = chat.apri(.voce, "Voce"); chat.save()
+    let letti = [ChatMessage].leggi(try! Data(contentsOf: fileChat))!.senzaLavoriAppesi()
+    prova("lavoro rimasto a meta': fermato alla riapertura", letti.last { $0.id == id }?.attivita?.stato == .fermata)
+}
+await scene()
+if let f = ProcessInfo.processInfo.environment["COPIA_CHAT"] { try? FileManager.default.copyItem(atPath: fileChat.path, toPath: f) }
+print(male == 0 ? "tutto bene" : "\(male) prove fallite")
+exit(male == 0 ? 0 : 1)
