@@ -11,6 +11,8 @@ private let idChiusa = "00000000-0000-4000-8000-0000000000C3"
 final class ProvaTelefono: XCTestCase {
     /// Ogni guasto visto da XCTest passa di qui: cosi' il passo in corso non risulta riuscito.
     nonisolated override func record(_ issue: XCTIssue) {
+        // avviso di Xcode sulle priorita' dei thread: non e' un gesto fallito ne' un errore dell'app
+        if issue.compactDescription.contains("priority inversions") { print("AVVISO DI XCODE: \(issue.compactDescription)"); return }
         T.guastiXCTest.append(issue.compactDescription)
         super.record(issue)
     }
@@ -83,7 +85,10 @@ final class ProvaTelefono: XCTestCase {
             T.foto("11-impostazioni-versione")
             // secondo iOS nome e valore stanno in un elemento solo o in due
             let tutto = "\(voce.label) \(voce.value as? String ?? "")"
-            guard tutto.contains("3.0") || T.testo("3.0 (", inizio: true).exists else { throw Guasto("leggo \"\(tutto)\"") }
+            guard tutto.contains("3.0") || T.testo("3.0 (", inizio: true).exists else {
+                let vicini = T.app.staticTexts.allElementsBoundByIndex.suffix(14).map(\.label).joined(separator: " / ")
+                throw Guasto("leggo \"\(tutto)\"; testi in fondo: \(vicini)")
+            }
             return tutto.contains("3.0") ? tutto : "Versione " + T.testo("3.0 (", inizio: true).label
         }
     }
@@ -133,7 +138,8 @@ final class ProvaTelefono: XCTestCase {
             guard b.waitForExistence(timeout: 10) else { throw Guasto("mancano i suggerimenti") }
             // si trascina la riga, non un pulsante: dopo il primo giro quello sarebbe fuori dallo schermo
             let y = b.frame.midY / T.app.frame.height
-            for _ in 0..<4 where !b.isHittable { T.trascina(da: CGVector(dx: 0.85, dy: y), a: CGVector(dx: 0.35, dy: y)) }
+            // niente isHittable: su un pulsante fuori dallo schermo XCTest segna da solo un guasto
+            for _ in 0..<4 where b.frame.minX < 0 || b.frame.maxX > T.app.frame.width { T.trascina(da: CGVector(dx: 0.85, dy: y), a: CGVector(dx: 0.35, dy: y)) }
             return try risposta("Non ho ancora statistiche") { b.tap() }
         }
         T.foto("30-chat-risposte")

@@ -71,9 +71,22 @@ do {
         try NSBitmapImageRep(cgImage: cg).representation(using: .jpeg, properties: [.compressionFactor: 0.8])?
             .write(to: uscita.appendingPathComponent("fotogramma-\(i + 1).jpg"))
     }
-    let luce = tutti.map { $0.reduce(0, +) / Double($0.count) }
-    let contrasto = zip(tutti, luce).map { g, m in (g.reduce(0) { $0 + ($1 - m) * ($1 - m) } / Double(g.count)).squareRoot() }
-    let salto = zip(tutti, tutti.dropFirst()).map { a, b in zip(a, b).reduce(0) { $0 + abs($1.0 - $1.1) } / Double(a.count) }
+    // a piccoli passi: in una riga sola il compilatore non riesce a capire i tipi in tempo
+    func media(_ v: [Double]) -> Double { v.isEmpty ? 0 : v.reduce(0.0, +) / Double(v.count) }
+    func scarto(_ v: [Double]) -> Double {
+        let m = media(v)
+        let q: [Double] = v.map { (x: Double) -> Double in (x - m) * (x - m) }
+        return media(q).squareRoot()
+    }
+    func distanza(_ a: [Double], _ b: [Double]) -> Double {
+        var d = 0.0
+        for i in 0..<min(a.count, b.count) { d += abs(a[i] - b[i]) }
+        return d / Double(max(1, a.count))
+    }
+    let luce: [Double] = tutti.map(media)
+    let contrasto: [Double] = tutti.map(scarto)
+    var salto: [Double] = []
+    for i in 1..<tutti.count { salto.append(distanza(tutti[i - 1], tutti[i])) }
     let numeri: ([Double]) -> String = { $0.map { String(format: "%.0f", $0) }.joined(separator: " ") }
     riga(luce.allSatisfy { $0 > 5 } && contrasto.allSatisfy { $0 > 4 }, "Fotogrammi non neri", "luce \(numeri(luce)), contrasto \(numeri(contrasto)) (su 255)")
     riga(salto.allSatisfy { $0 > 0.5 }, "Fotogrammi diversi", "differenza tra uno e l'altro: " + salto.map { String(format: "%.1f", $0) }.joined(separator: " "))
