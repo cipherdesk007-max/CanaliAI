@@ -73,6 +73,7 @@ final class ChatStore: ObservableObject {
         save()
         thinking = true
         defer { thinking = false }
+        if Self.isBrowserTask(text) { pages = await browse(text, store: store); return }
         let urls = LinkReader.links(in: text)
         if !urls.isEmpty {
             var read: [LinkReader.Page] = []
@@ -199,6 +200,8 @@ final class ChatStore: ObservableObject {
                 pages = [pg]
                 post("**\(pg.title)**\n\(pg.text.prefix(500))…\nVuoi che ne parli o che ci faccia un video?")
             } else { post("Non riesco ad aprirla (sito bloccato o niente rete).") }
+        case "naviga":
+            pages = await browse(a.topic ?? said, said: said, hint: a.value, store: store)
         case "tendenze":
             guard let c = channel() else { post("Prima crea un canale (dimmi \"crea il canale AI\")."); return }
             guard c.isConnected else { post("Per guardare i video piu' visti uso l'API di YouTube: collega \(c.title) a YouTube in Canali."); return }
