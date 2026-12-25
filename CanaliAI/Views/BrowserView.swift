@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit.UIGestureRecognizerSubclass
 import WebKit
 
 /// Il pannello in cima alla chat con la pagina che l'AI sta usando: si vede chi guida, cosa fa, e Stop e' sempre li'.
@@ -68,7 +69,7 @@ private struct BrowserHeader: View {
             }
             if eye.userControl {
                 if eye.inCompito, eye.question == nil {
-                    Button("Guida l'AI") { eye.guidaAI() }.font(.caption.bold()).buttonStyle(.bordered).controlSize(.small)
+                    Button("Riprendi") { eye.guidaAI() }.font(.caption.bold()).buttonStyle(.bordered).controlSize(.small)
                 }
             } else if eye.question?.kind != .secret {
                 Button("Prendo io") { eye.takeOver() }.font(.caption)
@@ -88,20 +89,18 @@ private struct BrowserHeader: View {
     }
 }
 
-/// Avanti, indietro, indirizzo o ricerca, ricarica. Mentre guida l'AI si vede solo dov'e'.
+/// Avanti, indietro, indirizzo o ricerca, ricarica. Usarla mentre guida l'AI la mette in pausa.
 private struct BrowserBar: View {
     @ObservedObject var eye = AgentBrowser.shared
     @State private var testo = ""
     @FocusState private var scrive: Bool
 
-    private var bloccata: Bool { eye.acting && !eye.userControl }
-
     var body: some View {
         HStack(spacing: 10) {
             Button { eye.indietro() } label: { Image(systemName: "chevron.left").frame(width: 30, height: 34) }
-                .disabled(bloccata || !eye.puoIndietro).accessibilityLabel("Pagina prima")
+                .disabled(!eye.puoIndietro).accessibilityLabel("Pagina prima")
             Button { eye.avanti() } label: { Image(systemName: "chevron.right").frame(width: 30, height: 34) }
-                .disabled(bloccata || !eye.puoAvanti).accessibilityLabel("Pagina dopo")
+                .disabled(!eye.puoAvanti).accessibilityLabel("Pagina dopo")
             HStack(spacing: 6) {
                 if !scrive, eye.url?.scheme == "https" { Image(systemName: "lock.fill").font(.caption2).foregroundStyle(.secondary) }
                 TextField("Cerca o scrivi un indirizzo", text: $testo)
@@ -119,15 +118,55 @@ private struct BrowserBar: View {
             }
             .padding(.horizontal, 10).frame(height: 34)
             .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 10))
-            .disabled(bloccata)
             Button { eye.ricarica() } label: { Image(systemName: eye.carica ? "xmark" : "arrow.clockwise").frame(width: 30, height: 34) }
-                .disabled(bloccata).accessibilityLabel(eye.carica ? "Ferma il caricamento" : "Ricarica")
+                .accessibilityLabel(eye.carica ? "Ferma il caricamento" : "Ricarica")
         }
         .padding(.horizontal, 12).padding(.bottom, 6)
         .onAppear { testo = BrowserBarra.mostra(eye.url) }
         .onChange(of: eye.url) { if !scrive { testo = BrowserBarra.mostra(eye.url) } }
         // toccata: l'indirizzo intero, da correggere; lasciata: solo il sito
-        .onChange(of: scrive) { testo = scrive ? (eye.url?.absoluteString ?? "") : BrowserBarra.mostra(eye.url) }
+        .onChange(of: scrive) { testo = scrive ? (eye.url?.absoluteString ?? "") : BrowserBarra.mostra(eye.url); eye.usaBarra(scrive) }
+        .onChange(of: eye.userControl) { if !eye.userControl { scrive = false } }   // riprende l'AI: la barra si lascia
+        .onDisappear { if scrive { eye.usaBarra(false) } }
+    }
+}
+
+/// Guidi tu: dice se e fra quanto l'AI riparte da sola, e lascia scegliere.
+private struct BrowserPausaCard: View {
+    @ObservedObject var eye = AgentBrowser.shared
+    @AppStorage("browserRiparti") private var attesa = PausaAI.serie
+
+    private var testo: String {
+        switch eye.fasePausa {
+        case .guidaAI: return ""
+        case .utente: return "Guidi tu. Riparto da sola quando non tocchi lo schermo per \(PausaAI.attesa(salvata: attesa).map { Int($0) } ?? 0) secondi."
+        case .conto(let n): return "Riparto tra \(n)..."
+        case .ferma(let m): return m.testo
+        }
+    }
+    private var conta: Bool { if case .conto = eye.fasePausa { return true }; return false }
+
+    var body: some View {
+        if eye.userControl, eye.inCompito, eye.question == nil, eye.fasePausa != .guidaAI {
+            HStack(spacing: 10) {
+                Text(testo).font(conta ? .footnote.bold() : .caption).monospacedDigit()
+                Spacer(minLength: 4)
+                // c'e' anche prima del conto: il tocco azzera il conto, e un pulsante che sparisce sotto il dito non funziona
+                if conta || eye.fasePausa == .utente {
+                    Button("Aspetta") { eye.aspettami() }.font(.caption.bold()).buttonStyle(.borderedProminent).controlSize(.small)
+                }
+                Menu {
+                    Picker("Riparto da sola dopo", selection: $attesa) {
+                        ForEach([3, 6, 10, 15, 20, 30], id: \.self) { Text("dopo \($0) secondi").tag($0) }
+                        Text("non ripartire da sola").tag(0)
+                    }
+                } label: { Image(systemName: "timer").font(.footnote).frame(width: 30, height: 30) }
+                .accessibilityLabel("Quando riparto da sola")
+            }
+            .padding(.horizontal, 10).padding(.vertical, 6)
+            .background(Color.blue.opacity(conta ? 0.35 : 0.18), in: RoundedRectangle(cornerRadius: 12))
+            .padding(.horizontal, 10).padding(.bottom, 8)
+        }
     }
 }
 
@@ -157,6 +196,7 @@ private struct BrowserNotices: View {
             .background(Color.orange.opacity(0.18), in: RoundedRectangle(cornerRadius: 12))
             .padding(.horizontal, 10).padding(.bottom, 8)
         }
+        BrowserPausaCard()
         if let n = eye.notice {
             HStack(alignment: .top) {
                 Text(n).font(.caption)
@@ -188,11 +228,60 @@ private struct BrowserPage: View {
     }
 }
 
+/// Il riquadro della pagina. Mentre guida l'AI la pagina non riceve tocchi (cosi' un dito non preme per sbaglio un bottone
+/// che si sta muovendo): il tocco arriva qui, ferma l'AI subito e, se scorri, scorre la pagina. Dal tocco dopo e' tutto tuo.
+private final class PaginaBox: UIView {
+    private var ultimoY: CGFloat?
+
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+        if let window { SensoreTocchi.unico.ascolta(window) }
+    }
+    override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
+        ultimoY = touches.first?.location(in: self).y
+        AgentBrowser.shared.toccoPagina()
+    }
+    override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) {
+        guard let y = touches.first?.location(in: self).y, let prima = ultimoY else { return }
+        ultimoY = y
+        AgentBrowser.shared.scorri(di: prima - y)
+    }
+    override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) { ultimoY = nil }
+    override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) { ultimoY = nil }
+}
+
+/// Sa solo se c'e' un dito sullo schermo dell'app: non riconosce niente, non toglie e non ritarda i tocchi agli altri.
+private final class SensoreTocchi: UIGestureRecognizer {
+    static let unico = SensoreTocchi(target: nil, action: nil)
+
+    func ascolta(_ w: UIWindow) {
+        guard view !== w else { return }
+        cancelsTouchesInView = false
+        delaysTouchesBegan = false
+        delaysTouchesEnded = false
+        view?.removeGestureRecognizer(self)
+        w.addGestureRecognizer(self)
+        AgentBrowser.shared.ditoSulloSchermo(false)
+    }
+    private func conta(_ e: UIEvent) {
+        let giu = e.allTouches?.contains { $0.phase != .ended && $0.phase != .cancelled } ?? false
+        AgentBrowser.shared.ditoSulloSchermo(giu)
+        if !giu { state = .failed }     // pronto per il prossimo tocco
+    }
+    override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent) { conta(event) }
+    override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent) { conta(event) }
+    override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent) { conta(event) }
+    override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent) { conta(event) }
+    override func reset() { super.reset(); AgentBrowser.shared.ditoSulloSchermo(false) }
+    override func canPrevent(_ altro: UIGestureRecognizer) -> Bool { false }
+    override func canBePrevented(by altro: UIGestureRecognizer) -> Bool { false }
+}
+
 /// Una WKWebView sola per pannello e schermo intero: chi compare se la prende.
 private struct WebHost: UIViewRepresentable {
     let web: WKWebView
     func makeUIView(context: Context) -> UIView {
-        let box = UIView()
+        let box = PaginaBox()
         box.backgroundColor = .black
         web.removeFromSuperview()
         web.allowsBackForwardNavigationGestures = true   // scorri dal bordo, come in Safari (solo quando guidi tu)

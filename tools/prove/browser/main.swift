@@ -15,6 +15,10 @@ import Foundation
     init(_ p: [String: Pagina], su: String? = nil) { pagine = p; currentURL = su.flatMap(URL.init) }
     var guidaUtente: Bool { utente }
     var interruzioni: Int { usciteApp }
+    var prese = 0, fatto = ""
+    func novita() -> String { defer { fatto = "" }; return fatto }
+    /// L'utente tocca e poi l'AI riparte da sola prima che il passo in corso se ne accorga.
+    func toccaERiparte(_ cosa: String = "") { prese += 1; fatto = cosa }
     func turno() async { turni += 1; try? await Task.sleep(nanoseconds: 30_000_000); utente = false }
     func load(_ u: URL) async -> Bool {
         caricate.append(u.absoluteString)
@@ -187,6 +191,38 @@ let testo = "Il museo apre alle nove e chiude alle diciotto, il biglietto costa 
     m = Modello { n, _ in n <= 2 ? #"{"azione":"clicca","id":9}"# : fine }
     r = await pilota(s, u, m).run(task: "trova il telefono", start: URL(string: info)!)
     prova("pausa a meta' di un clic: non conta come errore", r.outcome == .done && s.azioni.count == 1)
+
+    // tocco e ripartenza da sola mentre il modello pensa: la scelta fatta sulla pagina di prima si butta
+    s = Sito(pag, su: info); u = Utente(); m = Modello { n, _ in
+        if n == 1 { s.pagine[info]!.els = [el(21, "link", "Contatti", h: contatti)]; s.toccaERiparte("ha toccato \"Menu\""); return #"{"azione":"clicca","id":9}"# }
+        return n == 2 ? #"{"azione":"clicca","id":21}"# : fine }
+    r = await pilota(s, u, m).run(task: "trova il telefono", start: URL(string: info)!)
+    prova("ripartita da sola: scelta vecchia buttata, pagina riletta", s.azioni.map(\.id) == [21] && m.passi[1].contains("[21]") && !m.passi[1].contains("[9]") && r.outcome == .done, s.azioni)
+    prova("sa cosa ha fatto l'utente", m.passi[1].contains("ha toccato \"Menu\""), m.passi[1])
+    // tocco durante un clic: non dice "fatto", non conta come errore ne' come passo
+    s = Sito(pag, su: info); var tocchi = 0; s.suAzione = { [unowned s] _ in if tocchi < 6 { tocchi += 1; s.toccaERiparte() } }
+    m = Modello { _, _ in s.currentURL?.absoluteString == contatti ? fine : #"{"azione":"clicca","id":9}"# }
+    r = await pilota(s, u, m, passi: 3).run(task: "trova il telefono", start: URL(string: info)!)
+    prova("clic interrotto: guarda se era gia' fatto", m.passi.contains { $0.contains("interrotto dall'utente (premere \"Contatti\")") } && r.outcome == .done, m.passi.last ?? "")
+    s = Sito([info: .init(testo: testo, els: [el(9, "bottone", "Avanti")])], su: info); tocchi = 0
+    s.suAzione = { [unowned s] _ in if tocchi < 6 { tocchi += 1; s.toccaERiparte() } }
+    m = Modello { n, _ in n <= 6 ? #"{"azione":"clicca","id":9}"# : fine }
+    r = await pilota(s, u, m, passi: 3).run(task: "trova il telefono", start: URL(string: info)!)
+    prova("sei interruzioni non consumano i passi", r.outcome == .done && m.passi.count == 7, (r.outcome, m.passi.count))
+    // la domanda caduta per un tocco non e' un si' e non e' un no, anche se poi e' ripartita
+    s = Sito(pag, su: info); u = Utente(); u.rispondi = { [unowned s] _ in s.toccaERiparte(); return false }
+    m = Modello { n, _ in n == 1 ? #"{"azione":"clicca","id":2}"# : fine }
+    r = await pilota(s, u, m).run(task: "compra il biglietto", start: URL(string: info)!)
+    prova("domanda caduta: niente clic, si va avanti", s.confermate == 0 && r.outcome == .done && m.passi.count == 2, r.outcome)
+    // il modello va in errore perche' intanto guidava l'utente: si rifa' il passo
+    s = Sito(pag, su: info); u = Utente(); m = Modello { n, _ in if n == 1 { s.toccaERiparte(); throw PilotError.timeout }; return fine }
+    r = await pilota(s, u, m).run(task: "trova il prezzo", start: URL(string: info)!)
+    prova("tempo del modello scaduto durante la pausa: si rifa'", r.outcome == .done && m.passi.count == 2, r.outcome)
+    // doveva solo leggere: rilegge la pagina dove l'ha lasciata l'utente
+    s = Sito(pag, su: info); s.suAzione = { [unowned s] _ in if s.prese == 0 { s.toccaERiparte(); s.currentURL = URL(string: contatti); s.scroll = 0 } }
+    m = Modello { _, _ in fine }
+    r = await pilota(s, u, m).run(task: "riassumi", start: URL(string: info)!)
+    prova("riassumi interrotto: legge la pagina nuova senza scelte del modello", r.outcome == .done && m.passi.isEmpty && r.sources.first?.url.absoluteString == contatti, r.sources.map(\.url))
 
     // app dietro: il passo si rifa'
     s = Sito(pag, su: info); m = Modello { n, _ in if n == 1 { s.usciteApp += 1; throw URLError(.unknown) }; return fine }

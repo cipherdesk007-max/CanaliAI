@@ -27,6 +27,7 @@ jobs:
           set -e
           swiftc CanaliAI/Agents/ModelTier.swift tools/prove/main.swift -o "$RUNNER_TEMP/prove" && "$RUNNER_TEMP/prove"
           swiftc -swift-version 5 CanaliAI/Agents/BrowserPilot.swift CanaliAI/Agents/BrowserCompiti.swift tools/prove/browser/main.swift -o "$RUNNER_TEMP/browser" && "$RUNNER_TEMP/browser"
+          swiftc -swift-version 5 CanaliAI/Agents/BrowserPilot.swift CanaliAI/Agents/BrowserCompiti.swift CanaliAI/Agents/BrowserPausa.swift tools/prove/pausa/main.swift -o "$RUNNER_TEMP/pausa" && "$RUNNER_TEMP/pausa"
           swiftc -swift-version 5 CanaliAI/Agents/Curatore.swift tools/prove/memoria/main.swift -o "$RUNNER_TEMP/memoria" && "$RUNNER_TEMP/memoria"
           swiftc -swift-version 5 CanaliAI/Store/StorageCleaner.swift tools/prove/pulizia/main.swift -o "$RUNNER_TEMP/pulizia" && "$RUNNER_TEMP/pulizia"
       - name: Adattatore iniziale dentro l'app

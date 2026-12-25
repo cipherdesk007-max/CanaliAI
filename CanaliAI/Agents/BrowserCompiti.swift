@@ -8,12 +8,14 @@ import Foundation
 
 enum BrowserIstruzione: Equatable {
     case ferma, si, no
+    case aspetta      // il compito resta li', ma guida l'utente
     case altro(String)
 
     static func leggi(_ testo: String) -> BrowserIstruzione {
         let t = BrowserIntent.fold(testo).trimmingCharacters(in: CharacterSet(charactersIn: " \n.,!…"))
         func e(_ p: String) -> Bool { NavPolicy.matches(t, "^(?:(?:ok|dai|no|adesso|ora)[ ,]+)?(?:\(p))$") }
         if e(#"ferma(ti|lo|la)?( (tutto|qui|adesso|ora|subito))?|fermo|stop|alt|basta( cosi)?|annulla( tutto)?|smetti(la)?|lascia (stare|perdere)|interrompi"#) { return .ferma }
+        if e(#"(aspett|attend)(a|i|ami|imi)( (un )?(attimo|momento|secondo|po'?|qui|li))?|un (attimo|momento|secondo)|non (ripartire|toccare)( (niente|nulla|da sola|da solo|ancora))?|(metti(ti)? in )?pausa|(lascia )?far?(e|ccio)? (a me|io)|(guido|ci penso|continuo) io"#) { return .aspetta }
         if NavPolicy.matches(t, #"^(si|ok|va bene|conferm\w+|procedi|certo)$"#) { return .si }
         if NavPolicy.matches(t, #"^(no|non farlo|no grazie|meglio di no)$"#) { return .no }
         return .altro(String(testo.trimmingCharacters(in: .whitespacesAndNewlines).prefix(300)))
