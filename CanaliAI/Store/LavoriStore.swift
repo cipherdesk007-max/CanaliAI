@@ -224,7 +224,8 @@ final class LavoriStore: ObservableObject {
         if let y = l.progetto, let gia = store.projects.first(where: { $0.id == y }) { await finisci(id, gia, p, nil, store); return }
         // fonti vere sull'argomento, lette nel pannello
         var pagine: [LinkReader.Page] = []
-        for r in await WebFinder.search(p.tema, language: c.language).filter({ !LinkReader.isYouTube($0.url) }).prefix(2) { if Task.isCancelled { return }; if let g = await chat.guarda(r.url) { pagine.append(g) } }
+        // per un video nostro no: con le pagine createProject lascerebbe da parte il vecchio testo
+        if !p.mio { for r in await WebFinder.search(p.tema, language: c.language).filter({ !LinkReader.isYouTube($0.url) }).prefix(2) { if Task.isCancelled { return }; if let g = await chat.guarda(r.url) { pagine.append(g) } } }
         // solo se il video e' nostro il vecchio testo entra nel lavoro nuovo
         var mioTesto = ""
         if p.mio {

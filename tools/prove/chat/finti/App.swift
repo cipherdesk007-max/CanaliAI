@@ -87,7 +87,7 @@ extension ChatStore {
         guard !Task.isCancelled else { ChatStore.shared.chiudi(s, ok: false); createFailure = "fermato"; return nil }
         log("Sceneggiatore", "copione pronto")
         var p = VideoProject(channelId: c.id, topic: topic ?? "x"); p.youtubeTitle = topic ?? "senza argomento"
-        ritocca?(&p); guide.append(guida)
+        ritocca?(&p); guide.append(guida); testi.append(extraResearch)
         projects.insert(p, at: 0); creati.append(c.title); ChatStore.shared.chiudi(s, ok: true, progetto: p.id)
         return p
     }
@@ -118,7 +118,7 @@ extension ChatStore {
     func makeCalendar(_ c: Channel, days: Int) async -> String { "calendario di \(c.title)" }
     func nextKind(for: Channel) -> VideoKind { .short }; func writeChannelFolder(_ c: Channel) {}
     func newChannel(title: String, brief: String) -> Channel { let c = Channel(title: title); update(c); return c }
-    var ritocca: ((inout VideoProject) -> Void)?, guide: [String] = [], scelto: (String, String)?   // per tools/prove/link
+    var ritocca: ((inout VideoProject) -> Void)?, guide: [String] = [], testi: [String] = [], scelto: (String, String)?   // per tools/prove/link
     func connectChannel(into: UUID?) async { if let s = scelto, let i = into, var c = channel(i) { c.youtubeChannelId = s.0; c.title = s.1; update(c) } }
     func exportTrainingData(quiet: Bool) throws -> URL { docs }
 }

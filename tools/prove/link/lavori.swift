@@ -103,7 +103,7 @@ func proveCanale() {
     store.ritocca = { p in p.shots = (0..<4).map { _ in var s = Shot(); s.narration = "Le monete valevano sempre meno e i soldati non venivano pagati da mesi."; return s } }
     let prima = store.projects.count; await di("rifallo https://youtu.be/altrui00001"); await di("si")
     prova("rifai: tutto copiato = buttato", l.stato == .fermato && store.projects.count == prima && ultima.contains("troppo simile"), ultima); L.annulla(l.id); store.ritocca = nil
-    await di("https://youtu.be/mio00000001"); prova("rifai: il mio si riconosce", l.piano?.mio == true && l.titolo == "Rifaccio il tuo video"); L.annulla(l.id)
+    await di("https://youtu.be/mio00000001"); prova("rifai: il mio si riconosce", l.piano?.mio == true && l.titolo == "Rifaccio il tuo video"); await di("si"); prova("rifai: il mio parte dal mio testo", l.stato == .fatto && store.testi.last?.contains("Frase 1 sui polpi") == true && store.testi.first == "", "\(store.testi)")
     for (s, t) in [("rifai https://www.youtube.com/playlist?list=PL1", "playlist"), ("rifai https://www.youtube.com/@x", "canale"), ("ricrea https://www.tiktok.com/@a/video/1", "rullino"), ("rifai https://youtu.be/diretta0001", "diretta"), ("rifai https://youtu.be/privato0001", "privato")] { await di(s); prova("rifai: \(t)", ultima.contains(t), ultima) }
 
     // canale nuovo, fino in fondo
