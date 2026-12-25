@@ -48,13 +48,13 @@ def render(tok, system, prompt):
     return tok.apply_chat_template([dict(role='system',content=system),dict(role='user',content=prompt)], tokenize=False, add_generation_prompt=True, enable_thinking=False)
 
 @torch.no_grad()
-def generate(m, tok, items, bs=8, max_new=700, temperature=0.7, seed=0, log=True):
+def generate(m, tok, items, bs=8, max_new=700, temperature=0.7, seed=0, log=True, top_p=1.0, top_k=0):
     """items: lista di (system, prompt). Ordina per lunghezza per ridurre il riempimento."""
     texts=[render(tok,s,p) for s,p in items]; order=sorted(range(len(texts)), key=lambda i: len(texts[i])); out=[None]*len(texts)
     for a in range(0,len(order),bs):
         idx=order[a:a+bs]; torch.manual_seed(seed+a); t=time.time()
         enc=tok([texts[i] for i in idx], return_tensors='pt', padding=True, add_special_tokens=False)
-        kw=dict(do_sample=True,temperature=temperature,top_p=1.0,top_k=0) if temperature>0 else dict(do_sample=False)
+        kw=dict(do_sample=True,temperature=temperature,top_p=top_p,top_k=top_k) if temperature>0 else dict(do_sample=False)
         g=m.generate(**enc,max_new_tokens=max_new,pad_token_id=tok.pad_token_id,**kw)[:,enc.input_ids.shape[1]:]
         for i,row in zip(idx,g): out[i]=tok.decode(row,skip_special_tokens=True)
         if log: print(f'gruppo {a//bs+1}: {enc.input_ids.shape} -> {g.shape[1]} token in {time.time()-t:.0f}s', flush=True)
