@@ -28,6 +28,8 @@ final class AgentBrowser: NSObject, ObservableObject {
     @Published private(set) var carica = false
     @Published private(set) var puoIndietro = false
     @Published private(set) var puoAvanti = false
+    /// In pausa: chi guida e se (e fra quanto) l'AI riparte da sola.
+    @Published private(set) var fasePausa = PausaAI.Fase.guidaAI
     /// Una pagina che non si e' aperta, o messa via per liberare memoria: "ricarica" la riapre.
     @Published private(set) var daRiaprire: URL?
 
@@ -53,6 +55,16 @@ final class AgentBrowser: NSObject, ObservableObject {
     private var crashes = 0
     private var arrow = CGPoint(x: -1, y: -1)
     private var localHosts: Set<String> = []       // indirizzi di casa scritti dall'utente
+    private var pausa = PausaAI()                  // le regole della ripartenza: vedi BrowserPausa
+    private var guardia: Task<Void, Never>?        // conta il silenzio mentre guida l'utente
+    private var volte = 0                          // quante volte l'utente ha preso la guida
+    private var fattoDaUtente: [String] = []       // cosa ha fatto intanto, da dire al modello
+    private var primaDellaPausa: URL?
+    private var coda = CodaAI()                    // quello che un clic dell'AI fa partire in ritardo: vedi BrowserPausa
+    private var dito = false                       // un dito e' sullo schermo
+    private var tastiera = false
+    private var barraInUso = false
+    private var provvisoria = false                // una pagina nuova e' stata chiesta ma non e' ancora arrivata
     private var busyWatch: AnyCancellable?
     private var memoryWatch: AnyCancellable?
     private var statoWatch: Set<AnyCancellable> = []
@@ -80,6 +92,9 @@ final class AgentBrowser: NSObject, ObservableObject {
             .sink { [weak self] _ in
                 Task { @MainActor in self?.alleggerisci() }
             }
+        for (nome, aperta) in [(UIResponder.keyboardWillShowNotification, true), (UIResponder.keyboardWillHideNotification, false)] {
+            NotificationCenter.default.publisher(for: nome).sink { [weak self] _ in Task { @MainActor in self?.tastiera = aperta; self?.toccoUtente() } }.store(in: &statoWatch)
+        }
         let aggiorna: () -> Void = { [weak self] in Task { @MainActor in self?.aggiornaBarra() } }
         web.publisher(for: \.isLoading).sink { _ in aggiorna() }.store(in: &statoWatch)
         web.publisher(for: \.canGoBack).sink { _ in aggiorna() }.store(in: &statoWatch)
@@ -179,7 +194,7 @@ final class AgentBrowser: NSObject, ObservableObject {
     }
 
     private func vai(_ u: URL) {
-        guard !acting || userControl else { return }
+        barraToccata()
         guida?.cancel()
         notice = nil
         sua = true
@@ -193,9 +208,10 @@ final class AgentBrowser: NSObject, ObservableObject {
 
     private func fermaGuida() { guida?.cancel(); guida = nil; richiesta = nil }
 
-    func indietro() { if puoIndietro { notice = nil; sua = true; web.goBack() } }
-    func avanti() { if puoAvanti { notice = nil; sua = true; web.goForward() } }
+    func indietro() { barraToccata(); if puoIndietro { notice = nil; sua = true; web.goBack() } }
+    func avanti() { barraToccata(); if puoAvanti { notice = nil; sua = true; web.goForward() } }
     func ricarica() {
+        barraToccata()
         if carica { fermaGuida(); web.stopLoading(); return }
         notice = nil
         if let u = daRiaprire ?? (pagina == nil ? url : nil) { let era = sua; vai(u); sua = era } else { web.reload() }
@@ -229,12 +245,14 @@ final class AgentBrowser: NSObject, ObservableObject {
     /// Stop: vale subito, anche a meta' di una parola. Quello che non e' ancora partito non parte.
     func stop() {
         job?.cancel()
+        fineGuardia()
         fermaGuida()
         reading?.cancel()
         reading = nil
         answer?.finish(.success(false))
         question = nil
         allowPostUntil = .distantPast
+        coda.ferma()
         web.stopLoading()
         web.callAsyncJavaScript("return window.__cai ? window.__cai.stop() : false", arguments: [:], in: nil, in: .defaultClient, completionHandler: nil)
         acting = false
@@ -242,20 +260,150 @@ final class AgentBrowser: NSObject, ObservableObject {
         if url != nil { lascia() }
     }
 
-    /// "Prendo io": la pagina passa all'utente cosi' com'e'. Se c'e' un compito resta in pausa e riprende con `guidaAI`.
+    /// L'utente prende la guida (tocco, barra o "Prendo io"): la pagina passa a lui cosi' com'e', la freccia resta ferma dov'era.
+    /// Se c'e' un compito resta in pausa: riprende da solo dopo un po' che non si tocca niente, o con "Riprendi".
     func takeOver() {
         guard inCompito, acting else { stop(); giveToUser(); return }
+        guard !userControl else { toccoUtente(); return }
+        volte += 1
+        primaDellaPausa = pagina
+        fattoDaUtente = []
         status = "in pausa: guidi tu"
         allowPostUntil = .distantPast
+        blockedSubmit = nil
+        userControl = true                    // da qui nessuna azione dell'AI parte piu' (vedi `act`)
+        coda.ferma()                          // e quello che i suoi clic fanno partire in ritardo non passa
+        web.callAsyncJavaScript("return window.__cai ? window.__cai.pausa() : false", arguments: [:], in: nil, in: .defaultClient, completionHandler: nil)
+        web.scrollView.setContentOffset(web.scrollView.contentOffset, animated: false)   // lo scorrimento dolce si ferma li'
+        // il clic aveva gia' chiesto un'altra pagina: non deve cambiare sotto le dita (un modulo gia' partito invece si lascia finire)
+        if provvisoria, metodo == "GET", let qui = web.backForwardList.currentItem, qui.url.absoluteString != "about:blank" { web.stopLoading() }
+        pausa.prendi(Self.ora)
         giveToUser()
-        web.callAsyncJavaScript("return window.__cai ? window.__cai.stop() : false", arguments: [:], in: nil, in: .defaultClient, completionHandler: nil)
         if question != nil { question = nil; answer?.finish(.success(false)) }   // la domanda cade: non si fa niente
     }
 
-    /// "Guida l'AI": riprende il compito dalla pagina com'e' adesso, senza ricaricarla.
-    func guidaAI() {
+    // MARK: tocchi dell'utente
+
+    /// Un tocco sulla pagina mentre guida l'AI (la pagina in quel momento non riceve tocchi: qui arrivano solo dita vere).
+    /// Con una domanda aperta la freccia e' gia' ferma: si puo' scorrere per guardare, ma si risponde li' o con "Prendo io".
+    func toccoPagina() {
+        guard acting, !userControl else { return }
+        if let q = question {
+            if q.kind == .secret { fillYourself(q) }
+            return
+        }
+        takeOver()
+    }
+
+    /// Mentre guida l'AI lo scorrimento del primo tocco lo porta avanti il pannello: cosi' chi scorre non deve ripetere.
+    func scorri(di dy: CGFloat, animato: Bool = false) {
+        let s = web.scrollView, alto = -s.adjustedContentInset.top
+        let basso = max(alto, s.contentSize.height - s.bounds.height + s.adjustedContentInset.bottom)
+        s.setContentOffset(CGPoint(x: s.contentOffset.x, y: min(basso, max(alto, s.contentOffset.y + dy))), animated: animato)
+    }
+
+    /// Qualunque dito sullo schermo dell'app (lo dice SensoreTocchi): mentre guida l'utente il silenzio ricomincia.
+    func ditoSulloSchermo(_ giu: Bool) { dito = giu; toccoUtente() }
+
+    /// La barra dell'indirizzo e' stata toccata (o lasciata).
+    func usaBarra(_ si: Bool) {
+        barraInUso = si
+        if si { barraToccata() } else { toccoUtente() }
+    }
+    private func barraToccata() { if acting, !userControl { takeOver() } else { toccoUtente() } }
+
+    private func toccoUtente() {
+        guard guidaUtente, inCompito else { return }
+        pausa.tocco(Self.ora)
+        mostraFase()
+    }
+
+    // MARK: quando l'AI riparte da sola
+
+    /// Secondi senza tocchi prima di ripartire; 0 = mai da sola.
+    static var attesaSalvata: Int { UserDefaults.standard.object(forKey: "browserRiparti") as? Int ?? PausaAI.serie }
+    private static var ora: Double { ProcessInfo.processInfo.systemUptime }
+
+    /// "Aspetta" sul conto alla rovescia: resta tutto fermo finche' non tocchi Riprendi.
+    func aspettami() { pausa.ferma(); mostraFase() }
+
+    private func mostraFase() { if fasePausa != pausa.fase { fasePausa = pausa.fase } }
+
+    private func avviaGuardia() {
+        guardia?.cancel()
+        guardia = Task { @MainActor [weak self] in
+            while let self, !Task.isCancelled, self.guidaUtente, self.inCompito {
+                let p = await self.statoPagina()
+                guard !Task.isCancelled, self.guidaUtente, self.inCompito else { return }
+                self.pausa.attesa = PausaAI.attesa(salvata: Self.attesaSalvata)
+                let esito = self.pausa.passo(Self.ora, self.mondo(p))
+                self.mostraFase()
+                switch esito {
+                case .riparti: self.riprendi(daSola: true); return
+                case .scaduta:
+                    self.stop()
+                    self.notice = "Ti ho aspettato 10 minuti e poi mi sono fermata. Scrivi \"continua\" per riprendere da qui."
+                    return
+                case .resta: break
+                }
+                try? await Task.sleep(nanoseconds: 200_000_000)
+            }
+        }
+    }
+
+    private func fineGuardia() {
+        guardia?.cancel()
+        guardia = nil
+        pausa.riprendi(daSola: false)
+        mostraFase()
+    }
+
+    private struct StatoPagina: Decodable { let scritto: Bool; let riservata: Bool; let video: Bool; let riquadro: Bool }
+    private func statoPagina() async -> StatoPagina? { decode(StatoPagina.self, await js("return JSON.stringify(window.__cai.stato())", timeout: 1.5)) }
+
+    private func mondo(_ p: StatoPagina?) -> PausaAI.Mondo {
+        var m = PausaAI.Mondo()
+        m.dito = dito
+        m.davanti = PrimoPiano.davanti
+        m.conferma = question != nil
+        m.tastiera = tastiera || barraInUso
+        m.scritto = p?.scritto ?? false
+        m.riquadro = (p?.riquadro ?? false) && !barraInUso
+        m.riservata = (p?.riservata ?? false) || pagina.map(PausaAI.riservata) == true
+        m.video = (p?.video ?? false) || web.fullscreenState != .notInFullscreen
+        m.coperto = coperta
+        m.carica = web.isLoading
+        m.leggibile = p != nil
+        return m
+    }
+
+    /// La pagina non si vede: un'altra sezione dell'app, una scheda aperta sopra, il video di un riquadro a tutto schermo.
+    private var coperta: Bool {
+        guard let w = web.window else { return true }
+        var sopra = 0, vc = w.rootViewController?.presentedViewController
+        while let v = vc { sopra += 1; vc = v.presentedViewController }
+        if sopra > (fullScreen ? 1 : 0) { return true }
+        if let k = w.windowScene?.keyWindow, k !== w {
+            let nome = String(describing: type(of: k))
+            return !nome.contains("Text") && !nome.contains("Keyboard")
+        }
+        return false
+    }
+
+    /// "Riprendi": l'AI va avanti dalla pagina com'e' adesso, senza ricaricarla.
+    func guidaAI() { riprendi(daSola: false) }
+
+    private func riprendi(daSola: Bool) {
         guard inCompito, acting, userControl, question == nil else { return }
+        guardia?.cancel()
+        guardia = nil
+        let riquadro = pausa.scrittoNelRiquadro
+        pausa.riprendi(daSola: daSola)
+        mostraFase()
+        fermaGuida()
         web.endEditing(true)
+        // i numeri degli elementi di prima non valgono piu': si rilegge tutto
+        web.callAsyncJavaScript("return window.__cai ? window.__cai.riparti(riquadro) : false", arguments: ["riquadro": riquadro], in: nil, in: .defaultClient, completionHandler: nil)
         userControl = false
         web.isUserInteractionEnabled = false
         notice = nil
@@ -270,6 +418,12 @@ final class AgentBrowser: NSObject, ObservableObject {
         let che = BrowserIstruzione.leggi(testo)
         if che == .ferma, acting || inCompito { stop(); return true }
         guard inCompito, acting, let pilota else { return false }
+        if che == .aspetta || (che == .no && userControl && question == nil) {
+            if !userControl || question != nil { takeOver() }
+            aspettami()
+            return true
+        }
+        if userControl, question == nil, BrowserIntent.continua(testo) { guidaAI(); return true }
         if let q = question {
             if che == .no { reply(q, yes: false); return true }
             // per le azioni delicate serve il tocco: un "si'" scritto puo' riferirsi ad altro
@@ -278,6 +432,8 @@ final class AgentBrowser: NSObject, ObservableObject {
         // un lavoro dell'app ("fai uno Short") non e' un passo del browser
         if let q = ChatBrain.quickIntent(testo)?.name, q.hasPrefix("crea_") || ["autopilota", "addestra"].contains(q) { return false }
         if case .altro(let t) = che { guard pilota.istruzione(t) else { return false } }
+        // "aspetta, prima ..." mentre guidi tu: l'istruzione resta, ma la guida non te la toglie
+        if userControl, BrowserIstruzione.iniziaConAspetta(testo) { aspettami(); return true }
         if let q = question { reply(q, yes: false) }     // la domanda di prima non vale piu'
         guidaAI()
         return true
@@ -294,6 +450,7 @@ final class AgentBrowser: NSObject, ObservableObject {
         userControl = true
         expanded = true
         web.isUserInteractionEnabled = true
+        if acting, inCompito { avviaGuardia() }
     }
 
     func close() {
@@ -347,6 +504,8 @@ final class AgentBrowser: NSObject, ObservableObject {
                 }
             }
         }
+        pausa.nuovoCompito()
+        fattoDaUtente = []
         acting = true
         inCompito = true
         pilota = pilot
@@ -359,6 +518,7 @@ final class AgentBrowser: NSObject, ObservableObject {
         let r = await t.value
         job = nil
         pilota = nil
+        fineGuardia()
         inCompito = false
         question = nil
         acting = false
@@ -387,16 +547,17 @@ final class AgentBrowser: NSObject, ObservableObject {
 
     private func ask(_ q: PilotQuestion) async -> Bool {
         guard acting, !userControl else { return false }
-        let once = OneShot<Bool>()
+        let once = OneShot<Bool>(), prima = volte
         answer = once
         expanded = true
         question = q
         // nessuna risposta = no
         let yes = (try? await once.value(timeout: q.kind == .secret ? 300 : 120)) ?? false
         if question?.id == q.id { question = nil }
-        if q.kind == .secret, userControl, acting {
+        if q.kind == .secret, userControl, acting, volte == prima {   // se l'utente ha preso la guida per altro, resta sua
             userControl = false
             web.isUserInteractionEnabled = false
+            fineGuardia()
             await sync()
         }
         return yes
@@ -411,6 +572,7 @@ final class AgentBrowser: NSObject, ObservableObject {
     /// Campo riservato: l'utente lo compila da solo, mentre il compito aspetta.
     func fillYourself(_ q: PilotQuestion) {
         guard question?.id == q.id, acting else { return }
+        pausa.prendi(Self.ora)
         giveToUser()
         web.callAsyncJavaScript("return window.__cai ? window.__cai.setActing(false) : false", arguments: [:], in: nil, in: .defaultClient, completionHandler: nil)
     }
@@ -431,7 +593,7 @@ final class AgentBrowser: NSObject, ObservableObject {
 
     /// Dice alla pagina chi guida adesso (guardia sugli invii, freccia, avviso).
     private func sync() async {
-        _ = await js("window.__cai.setActing(on, x, y); return 'ok'", ["on": acting && !userControl, "x": Double(arrow.x), "y": Double(arrow.y)], timeout: 2)
+        _ = await js("window.__cai.setActing(on, x, y, p); return 'ok'", ["on": acting && !userControl, "p": guidaUtente && inCompito && question == nil, "x": Double(arrow.x), "y": Double(arrow.y)], timeout: 2)
     }
 }
 
@@ -441,15 +603,21 @@ extension AgentBrowser: PilotBrowser {
     var currentURL: URL? { web.url }
 
     var guidaUtente: Bool { userControl && acting }
+    var prese: Int { volte }
+    func novita() -> String {
+        var x = Array(fattoDaUtente.suffix(5))
+        if let p = pagina, let prima = primaDellaPausa, !NavPolicy.same(p.absoluteString, prima.absoluteString) { x.append("ha cambiato pagina") }
+        fattoDaUtente = []
+        primaDellaPausa = nil
+        return x.joined(separator: ", ")
+    }
     var interruzioni: Int { PrimoPiano.uscite }
     var problema: String? { codice == 0 ? nil : BrowserErrori.testo(codice: codice, sito: (daRiaprire ?? web.url)?.host ?? "") }
 
-    /// Aspetta che l'utente ridia la guida (al massimo 10 minuti) e che l'app sia davanti.
+    /// Aspetta che la guida torni all'AI e che l'app sia davanti. I 10 minuti al massimo senza un tocco li conta la guardia.
     func turno() async {
-        var fine = Date().addingTimeInterval(600)
         while !Task.isCancelled, guidaUtente || !PrimoPiano.davanti {
-            if !PrimoPiano.davanti { fine = Date().addingTimeInterval(600) }
-            if Date() > fine { stop(); notice = "Ti ho aspettato 10 minuti e poi mi sono fermata. Scrivi \"continua\" per riprendere da qui."; return }
+            if guidaUtente, guardia == nil { avviaGuardia() }
             try? await Task.sleep(nanoseconds: 200_000_000)
         }
     }
@@ -467,6 +635,9 @@ extension AgentBrowser: PilotBrowser {
         if u.fragment != nil, let p = pagina, NavPolicy.same(p.absoluteString, u.absoluteString) {
             web.load(URLRequest(url: u)); await settle(); return true
         }
+        // la pagina la voleva l'AI: se intanto l'utente prende la guida non si insiste, decide lui dove andare
+        let dellAI = acting && !userControl
+        var presa: Bool { dellAI && userControl }
         var tentativo = 1
         while true {
             loadFailed = false
@@ -474,14 +645,14 @@ extension AgentBrowser: PilotBrowser {
             let prima = arrivi, scade = Date().addingTimeInterval(21)
             web.load(URLRequest(url: u, timeoutInterval: 20))
             await settle()
-            while arrivi == prima, !loadFailed, Date() < scade, !Task.isCancelled { try? await Task.sleep(nanoseconds: 150_000_000) }
-            if Task.isCancelled { return false }
+            while arrivi == prima, !loadFailed, Date() < scade, !Task.isCancelled, !presa { try? await Task.sleep(nanoseconds: 150_000_000) }
+            if Task.isCancelled || presa { return false }
             if arrivi == prima, !loadFailed { web.stopLoading(); loadFailed = true; codice = BrowserErrori.scaduto }
             guard let s = codice == 0 ? nil : BrowserErrori.attesa(codice: codice, tentativo: tentativo) else { break }
             tentativo += 1
             if acting { status = "la pagina non si apre: riprovo" } else { notice = "La pagina non si apre: riprovo…" }
             try? await Task.sleep(nanoseconds: UInt64(s * 1_000_000_000))
-            if Task.isCancelled { return false }
+            if Task.isCancelled || presa { return false }
         }
         if loadFailed {
             if codice != 0 { daRiaprire = u; notice = BrowserErrori.testo(codice: codice, sito: u.host ?? "") }
@@ -520,11 +691,13 @@ extension AgentBrowser: PilotBrowser {
         if let v = a.testo { args["testo"] = v }
         if let v = a.dir { args["dir"] = v }
         if confirmed, let label { args["etichetta"] = label }
+        if a.azione != "scorri" { coda.azione(Self.ora) }
         if confirmed { allowPostUntil = Date().addingTimeInterval(8) }   // la freccia ci mette un po' ad arrivare
         let out = await js("const r = await window.__cai.act(a); r.pos = window.__cai.where(); return JSON.stringify(r)", ["a": args], timeout: 20)
         struct Pos: Decodable { struct P: Decodable { let x: Double; let y: Double }; let pos: P }
         if let p = decode(Pos.self, out)?.pos { arrow = CGPoint(x: p.x, y: p.y) }
         let r = decode(ActResult.self, out) ?? ActResult(ok: false, err: "la pagina non risponde")
+        if a.azione != "scorri" { coda.partita(Self.ora) }
         if !r.ok { allowPostUntil = .distantPast }
         return r
     }
@@ -546,6 +719,8 @@ extension AgentBrowser: PilotBrowser {
         return blockedSubmit
     }
 
+    fileprivate static let invioTardivo = "Ho fermato un invio partito da un mio clic di prima. Se lo vuoi davvero, premi tu il pulsante."
+
     // MARK: permessi
 
     private func permitted(_ u: URL) -> Bool {
@@ -565,8 +740,16 @@ extension AgentBrowser: PilotBrowser {
         switch kind {
         case "ready":   // pagina nuova: la guardia parte accesa, qui si dice chi guida
             Task { await sync() }
+        case "tocco":   // un evento vero dell'utente dentro la pagina (mai uno fatto dall'AI)
+            if acting, !userControl { toccoPagina() } else { toccoUtente() }
+        case "scelta":  // un clic o un Invio vero su qualcosa della pagina: quello che parte adesso lo vuole l'utente
+            if !acting || userControl { coda.chiudi() }
+        case "utente":
+            guard guidaUtente, let c = m["cosa"] as? String else { return }
+            let pulita = c.filter { !"\n|<>{}".contains($0) }.prefix(80)
+            if fattoDaUtente.last != String(pulita), fattoDaUtente.count < 40 { fattoDaUtente.append(String(pulita)) }
         case "submitBlocked":
-            if acting { blockedSubmit = (m["action"] as? String) ?? "" }
+            if acting, !userControl { blockedSubmit = (m["action"] as? String) ?? "" } else { notice = Self.invioTardivo }
         default: break
         }
     }
@@ -579,6 +762,12 @@ extension AgentBrowser: WKNavigationDelegate, WKUIDelegate {
         guard let u = action.request.url else { decisionHandler(.cancel); return }
         let main = action.targetFrame?.isMainFrame ?? true
         let scheme = u.scheme?.lowercased() ?? ""
+        let invio = (action.request.httpMethod ?? "GET").uppercased() != "GET"
+        let daBarra = [.backForward, .reload].contains(action.navigationType)
+        // un clic dell'AI partito prima del tocco dell'utente (o di Stop): la pagina non cambia sotto le dita
+        // un modulo gia' partito si lascia finire, anche se il sito poi rimanda a un'altra pagina
+        let moduloInViaggio = provvisoria && metodo != "GET"
+        if !invio, !daBarra, !moduloInViaggio, guida == nil, caricamento == 0, u.absoluteString != "about:blank", coda.blocca(invio: false, principale: main, Self.ora) { decisionHandler(.cancel); return }
         if ["about", "blob", "data"].contains(scheme) {
             let ok = u.absoluteString == "about:blank" || !main
             if !ok { loadFailed = true; codice = 0 }
@@ -589,12 +778,13 @@ extension AgentBrowser: WKNavigationDelegate, WKUIDelegate {
             if main { loadFailed = true; codice = 0; notice = scheme.hasPrefix("http") ? BrowserPilot.blockedText : "Questo link apre un'altra app: non lo seguo." }
             decisionHandler(.cancel); return
         }
-        // un invio (POST) mentre guida l'AI passa solo se l'utente ha appena confermato, e una volta sola
-        if acting, !userControl, (action.request.httpMethod ?? "GET").uppercased() != "GET" {
+        // un invio (POST) mentre guida l'AI, o partito in ritardo da un suo clic, passa solo se l'utente ha appena confermato, e una volta sola
+        let guidaLei = acting && !userControl
+        if invio, guidaLei || (!daBarra && coda.blocca(invio: true, principale: main, Self.ora)) {
             if Date() < allowPostUntil {
                 if main { allowPostUntil = .distantPast }
             } else {
-                if main { blockedSubmit = u.absoluteString }
+                if guidaLei { if main { blockedSubmit = u.absoluteString } } else { notice = Self.invioTardivo }
                 decisionHandler(.cancel); return
             }
         }
@@ -626,7 +816,12 @@ extension AgentBrowser: WKNavigationDelegate, WKUIDelegate {
         return nil
     }
 
+    func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) { provvisoria = true }
+
     func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
+        provvisoria = false
+        coda.chiudi()
+        pausa.paginaNuova()
         guard url != nil, let u = webView.url, u.absoluteString != "about:blank" else { return }
         arrivi += 1
         loadFailed = false
@@ -644,6 +839,7 @@ extension AgentBrowser: WKNavigationDelegate, WKUIDelegate {
     func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) { failed(error) }
 
     private func failed(_ error: Error) {
+        provvisoria = false
         let e = error as NSError
         if e.code == NSURLErrorCancelled || (e.domain == "WebKitErrorDomain" && e.code == 102) { return }  // fermata da noi o sostituita
         loadFailed = true

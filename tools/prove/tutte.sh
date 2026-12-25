@@ -6,6 +6,7 @@ giro() { local n=$1; shift; echo "== $n"; if "$@" > "$T/uscita" 2>&1; then tail 
 sola() { $SWC "${@}" -o "$T/sola" && "$T/sola"; }
 giro modelli sola CanaliAI/Agents/ModelTier.swift tools/prove/main.swift
 giro browser sola CanaliAI/Agents/{BrowserPilot,BrowserCompiti}.swift tools/prove/browser/main.swift
+giro pausa sola CanaliAI/Agents/{BrowserPilot,BrowserCompiti,BrowserPausa}.swift tools/prove/pausa/main.swift
 giro memoria sola CanaliAI/Agents/Curatore.swift tools/prove/memoria/main.swift
 giro pulizia sola CanaliAI/Store/StorageCleaner.swift tools/prove/pulizia/main.swift
 giro primo-piano sola CanaliAI/Store/PrimoPiano.swift tools/prove/primo-piano/main.swift

@@ -8,15 +8,48 @@ import Foundation
 
 enum BrowserIstruzione: Equatable {
     case ferma, si, no
+    case aspetta      // il compito resta li', ma guida l'utente
     case altro(String)
 
     static func leggi(_ testo: String) -> BrowserIstruzione {
         let t = BrowserIntent.fold(testo).trimmingCharacters(in: CharacterSet(charactersIn: " \n.,!…"))
         func e(_ p: String) -> Bool { NavPolicy.matches(t, "^(?:(?:ok|dai|no|adesso|ora)[ ,]+)?(?:\(p))$") }
         if e(#"ferma(ti|lo|la)?( (tutto|qui|adesso|ora|subito))?|fermo|stop|alt|basta( cosi)?|annulla( tutto)?|smetti(la)?|lascia (stare|perdere)|interrompi"#) { return .ferma }
+        if e(#"(aspett|attend)(a|i|ami|imi)( (un )?(attimo|momento|secondo|po'?|qui|li))?|un (attimo|momento|secondo)|non (ripartire|toccare)( (niente|nulla|da sola|da solo|ancora))?|(metti(ti)? in )?pausa|(lascia )?far?(e|ccio)? (a me|io)|(guido|ci penso|continuo) io"#) { return .aspetta }
+        if chiedeDiAspettare(t) { return .aspetta }
+        if let r = dopoAspetta(t), !r.isEmpty, leggi(r) == .ferma { return .ferma }     // "aspetta, annulla tutto"
         if NavPolicy.matches(t, #"^(si|ok|va bene|conferm\w+|procedi|certo)$"#) { return .si }
         if NavPolicy.matches(t, #"^(no|non farlo|no grazie|meglio di no)$"#) { return .no }
         return .altro(String(testo.trimmingCharacters(in: .whitespacesAndNewlines).prefix(300)))
+    }
+
+    /// Comincia con "aspetta": anche se poi c'e' un'istruzione, chi sta guidando non va scavalcato.
+    static func iniziaConAspetta(_ testo: String) -> Bool { dopoAspetta(BrowserIntent.fold(testo)) != nil }
+
+    private static let avvio = #"^[\s.,!…]*((ok|dai|no|adesso|ora|ehi|si|per favore)[ ,.!]+)*"#
+    private static let tempo = #"((ancora|solo|almeno|circa|per) )*(mezz'?ora|((un'|un|uno|una|due|tre|quattro|cinque|dieci|qualche|pochi|mezzo|\d+) ?)(altr[oi] )?(attimo|attimino|momento|momentino|minut\w*|min|second\w*|sec|po'?|or[ae]))\b( (solo|ancora|per favore|di tempo))*"#
+    /// Quello che sta facendo l'utente: "faccio il login", "non ho finito", "che scrivo".
+    private static let faLui = #"(che (io )?((mi|ci|vi|lo|la|li|le) )?(?!(lo|uno|solo|sono|quello|questo)\b)\w+o\b|(perche |che |finche |fin quando |fino a (che|quando) |prima |ora |adesso |ancora |io |non |(mi|ci|lo|la|li|le) )*(faccio|finisco|scrivo|metto|inserisco|compilo|accedo|entro|devo|sto|vado|cerco|guardo|leggo|controllo|scelgo|prendo|penso|provo|arrivo|torno|ho (quasi|da|ancora|bisogno)|non (ho|sono|e|ancora|toccare|ripartire|fare|continuare|andare|muoverti)|abbia|ho finito|te lo dic\w*|ti dic\w*|dico io|dica io|decid\w*)\b)"#
+
+    /// Il testo dopo "aspetta" (ripetuto quante volte si vuole), o nil se non comincia cosi'.
+    private static func dopoAspetta(_ t: String) -> String? {
+        guard let r = t.range(of: avvio + #"((aspett(a|i|ami|ate|atemi)|attend(i|a|imi|ete))\b[\s.,;:!…]*)+"#, options: [.regularExpression, .caseInsensitive]) else { return nil }
+        return String(t[r.upperBound...]).trimmingCharacters(in: CharacterSet(charactersIn: " \n.,;:!…'"))
+    }
+
+    /// Tutti i modi normali di dire "resta li'". Se dentro c'e' un lavoro per l'AI ("aspetta, prima dimmi...") non lo e'.
+    private static func chiedeDiAspettare(_ t: String) -> Bool {
+        func intero(_ p: String) -> Bool { NavPolicy.matches(t, avvio + "(?:\(p))$") }
+        let coda = #"([ ,]+(qui|li|dove sei|cosi|adesso|ora|per ora|per adesso|per favore|ancora|da sola|da solo|\#(tempo)|((finche|fin quando|fino a|che|mentre|perche|prima)\b|\#(faLui)).*))*"#
+        if intero(#"non (ripartire|riprendere|continuare|proseguire|andare avanti|muoverti)\b.*"#) { return true }
+        if intero(#"non (fare|toccare|cliccare|scrivere|premere)( (piu|ancora))?( (niente|nulla))"# + coda) { return true }
+        if intero(#"((resta|rimani|stai|sta'?|tieniti) (\#(tempo) )?(ferm[ao]|in pausa|in attesa|buon[ao])|(resta|rimani) (li|qui|dove sei))"# + coda) { return true }
+        if intero(#"(ferma(ti)?|fermo|stop|alt|pausa)[ ,]+(li |qui )?\#(tempo)"# + coda) { return true }
+        if intero(#"((dammi|mi serv(e|ono)|lasciami) )?\#(tempo)"#) || intero(#"(non ho (ancora )?finito|ho quasi finito)( ancora)?"#) { return true }
+        guard var r = dopoAspetta(t) else { return false }
+        if let x = r.range(of: "^" + tempo + #"[\s.,;:!…]*"#, options: [.regularExpression, .caseInsensitive]) { r = String(r[x.upperBound...]) }
+        if r.isEmpty || NavPolicy.matches(r, #"^(no|ok|si|qui|li|per favore|grazie|ancora|me|a me|adesso|ora)$"#) { return true }
+        return NavPolicy.matches(r, "^(e |ma )?" + faLui) || chiedeDiAspettare(r)
     }
 }
 

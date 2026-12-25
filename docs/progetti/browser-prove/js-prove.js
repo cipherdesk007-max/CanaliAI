@@ -265,6 +265,140 @@ const T = {
     await w.act({ azione: 'clicca', id }); await w.wait(150);
     check('e lavora ancora', await w.page.title() === 'ok');
   },
+  // ---- l'utente tocca mentre guida l'AI. page.touchscreen/keyboard/mouse fanno eventi veri (isTrusted), come un dito.
+  async toccoFerma(b) {
+    const w = await open(b, PAGE(`<h1 style="height:300px">Pagina</h1><button id=b onclick="document.title='premuto'" style="position:absolute;left:20px;top:420px">Mostra altro</button>`));
+    const id = await w.id('Mostra altro'), tocchi = async () => (await w.js('__msg')).filter(m => m.kind === 'tocco').length;
+    const freccia = () => w.page.evaluate(() => { const h = document.querySelector('[data-canaliai]'); return !!h && getComputedStyle(h).display !== 'none'; });
+    const p = w.act({ azione: 'clicca', id });
+    await w.wait(150); await w.page.touchscreen.tap(200, 100);
+    const r = await p, dove = await w.js('__cai.where()');
+    await w.wait(400);
+    check('tocco vero: il clic in viaggio non arriva', !r.ok && await w.page.title() === 'Prova', r);
+    check('Swift lo viene a sapere', await tocchi() >= 1);
+    check('la freccia resta visibile, ferma dov\'era', await freccia() && JSON.stringify(await w.js('__cai.where()')) === JSON.stringify(dove) && dove.y > 0, dove);
+    check('in pausa nessun comando parte', !(await w.act({ azione: 'clicca', id })).ok && await w.page.title() === 'Prova');
+    await w.js('__cai.riparti(); __cai.setActing(true)');
+    check('elemento di prima: non vale piu\'', /non piu/.test((await w.act({ azione: 'clicca', id })).err));
+    const nuovo = await w.id('Mostra altro'); check('numeri nuovi', nuovo > id, [nuovo, id]);
+    const r2 = await w.act({ azione: 'clicca', id: nuovo }); await w.wait(150);
+    check('riletta la pagina, il clic va', r2.ok && await w.page.title() === 'premuto', r2);
+    // l'ultimo istante: act ha gia' risposto, il clic parte 40 ms dopo
+    await w.page.evaluate("document.title='Prova'");
+    const r3 = await w.js(`__cai.act({azione:'clicca',id:${nuovo}}).then(r => { __cai.pausa(); return r; })`); await w.wait(200);
+    check('pausa fra risposta e clic: il clic non arriva', r3.ok && await w.page.title() === 'Prova', r3);
+  },
+  async toccoAltro(b) {
+    const alto = PAGE('<input name=nota aria-label="Nota"><input name=q aria-label="Cerca qui">' + Array.from({ length: 90 }, (_, i) => `<p>Paragrafo numero ${i} con testo.</p>`).join(''));
+    let w = await open(b, alto);
+    let p = w.act({ azione: 'scrivi', id: await w.id('Cerca qui'), testo: 'una frase abbastanza lunga da interrompere', invio: true });
+    await w.wait(1300); await w.page.keyboard.press('Shift'); let r = await p; await w.wait(200);
+    const v = await w.page.evaluate("document.querySelector('[name=q]').value");
+    check('un tasto vero ferma la scrittura a meta\'', !r.ok && v.length > 0 && v.length < 42 && !w.sent.length, [r, v]);
+    w = await open(b, alto);
+    p = w.act({ azione: 'scorri', dir: 'giu' }); await w.wait(100); await w.page.mouse.wheel(0, 30); r = await p;
+    check('una rotella vera ferma lo scorrimento dell\'AI', !r.ok, r);
+    w = await open(b, alto);
+    p = w.js("setTimeout(function f() { scrollY > 5 ? __cai.pausa() : setTimeout(f, 4); }, 4); __cai.act({azione:'scorri',dir:'giu'})");
+    r = await p; await w.wait(150); const y = await w.page.evaluate('scrollY'); await w.wait(500);
+    // senza pausa arriverebbe a circa 416
+    check('scorrimento dolce fermato a meta\'', !r.ok && y > 0 && y < 380 && await w.page.evaluate('scrollY') === y, [r, y, await w.page.evaluate('scrollY')]);
+  },
+  async nonSonoTocchi(b) {   // quello che fa l'AI non deve sembrare l'utente
+    const w = await open(b, PAGE(`<input name=nota aria-label="Nota"><label><input type=checkbox aria-label="Opzione"> Opzione</label><button onclick="document.title='si';for(const t of ['pointerdown','touchstart','keydown','wheel'])document.body.dispatchEvent(new Event(t,{bubbles:true}))">Mostra</button><select aria-label="Citta"><option>Roma<option>Milano</select>` + '<p>testo di prova</p>'.repeat(80)));
+    const passi = [['scrivi', 'Nota', { testo: 'ciao' }], ['clicca', 'Opzione'], ['scrivi', 'Citta', { testo: 'milano' }], ['clicca', 'Mostra']];
+    for (const [azione, t, altro] of passi) { const id = await w.id(t); const a = { azione, id, ...altro }; let r = await w.act(a);
+      if (!r.ok && r.risk) r = await w.act({ ...a, confermato: true, etichetta: r.etichetta }); await w.wait(120); check('AI: ' + azione + ' ' + t, r.ok, r); }
+    check('scorri', (await w.act({ azione: 'scorri', dir: 'giu' })).ok);
+    check('nessuna azione dell\'AI (ne\' della pagina) sembra un tocco', !(await w.js('__msg')).some(m => m.kind === 'tocco' || m.kind === 'utente') && await w.page.title() === 'si', await w.js('__msg'));
+    check('e non risulta scritto dall\'utente', !(await w.js('__cai.stato()')).scritto);
+  },
+  async campoUtente(b) {   // campi scritti e non inviati, e cosa racconta all'AI
+    const w = await open(b, PAGE('<form action="/s"><input name=nota aria-label="Nota"></form><input id=x aria-label="Ricerca interna"><textarea aria-label="Messaggio"></textarea><button type=button>Continua</button><button type=button id=m>Menu</button><script>document.forms[0].onsubmit=e=>e.preventDefault()</script>'));
+    const st = async () => (await w.js('__cai.stato()')).scritto;
+    await w.js('__cai.pausa()');
+    check('niente scritto', !(await st()));
+    await w.page.tap('[name=nota]'); await w.page.keyboard.type('mio testo');
+    check('scritto dall\'utente e non inviato', await st());
+    await w.page.fill('[name=nota]', ''); check('cancellato', !(await st()));
+    await w.page.tap('[name=nota]'); await w.page.keyboard.type('ancora'); await w.page.keyboard.press('Enter');
+    check('inviato con Invio', !(await st()));
+    await w.page.tap('#x'); await w.page.keyboard.type('gatti'); check('casella senza modulo', await st());
+    await w.page.keyboard.press('Enter'); check('casella senza modulo: Invio', !(await st()));
+    await w.page.tap('textarea'); await w.page.keyboard.type('ciao'); await w.page.keyboard.press('Enter'); check('messaggio: Invio va solo a capo', await st());
+    await w.page.tap('#m');
+    const detto = (await w.js('__msg')).filter(m => m.kind === 'utente').map(m => m.cosa);
+    check('racconta tocchi e campi, senza valori', detto.includes('ha toccato "Menu"') && detto.includes('ha scritto in "Nota"') && !/mio testo|gatti|ciao/.test(detto.join()), detto);
+    await w.js('__cai.riparti(); __cai.setActing(true)');
+    const s = await w.snap();
+    check('Riprendi: rilegge quello che ha scritto l\'utente', s.els.find(e => e.t === 'Nota').line.includes('ancora') && !(await st()), s.els);
+    check('e un bottone qualunque ora chiede conferma', s.els.find(e => e.t === 'Continua').k === 'invio_modulo', s.els);
+  },
+  async paginaRiservata(b) {
+    const st = async h => { const w = await open(b, PAGE(h)); return w.js('__cai.stato()'); };
+    check('password', (await st('<input type=password>')).riservata);
+    check('password nascosta non conta', !(await st('<p>Ciao</p><div style="display:none"><input type=password></div>')).riservata);
+    check('numero di carta', (await st('<input name=cardNumber>')).riservata && (await st('<input autocomplete="cc-number">')).riservata);
+    check('nome utente', (await st('<input autocomplete="username webauthn">')).riservata);
+    check('riquadro di pagamento', (await st('<iframe src="https://js.stripe.com/v3/elements" width=300 height=60></iframe>')).riservata);
+    check('pagina normale', !(await st('<input name=q aria-label="Cerca"><p>Ciao</p>')).riservata);
+    const w = await open(b, PAGE('<div id=d>Video</div><button onclick="d.requestFullscreen()">Grande</button><video></video>'));
+    await w.js('__cai.pausa()'); check('niente schermo intero', !(await w.js('__cai.stato()')).video);
+    await w.page.tap('button'); await w.wait(400); check('schermo intero', (await w.js('__cai.stato()')).video);
+    await w.page.evaluate('document.exitFullscreen()'); await w.wait(300); check('schermo intero chiuso', !(await w.js('__cai.stato()')).video);
+    const w2 = await open(b, PAGE('<video></video>')); await w2.js("Object.defineProperty(document.querySelector('video'),'webkitDisplayingFullscreen',{value:true})");
+    check('video a schermo intero di iOS', (await w2.js('__cai.stato()')).video);
+  },
+  async paginaNuovaInPausa(b) {   // l'utente cambia pagina: la guardia parte accesa ma la freccia non spunta finche' Swift non risponde
+    const w = await open(b, PAGE('<form method=post action="/invia"><input name=nota aria-label="Nota"><button>Invia</button></form>'));
+    await w.js('__cai.setActing(false, 120, 200, true)');
+    const h = await w.page.evaluate(() => getComputedStyle(document.querySelector('[data-canaliai]')).display);
+    check('in pausa su una pagina nuova: freccia dov\'era', h === 'block' && (await w.js('__cai.where()')).x === 120, h);
+    if (process.env.SHOTP) await w.page.screenshot({ path: process.env.SHOTP });
+    await w.page.tap('[name=nota]'); await w.page.keyboard.type('a'); await w.page.tap('button'); await w.wait(400);
+    check('in pausa l\'utente invia i suoi moduli da solo', w.sent.some(x => x.startsWith('POST')), w.sent);
+    const w2 = await open(b, PAGE('<p>x</p>')); await w2.js('__cai.stop()');
+    check('Stop nasconde la freccia', await w2.page.evaluate(() => getComputedStyle(document.querySelector('[data-canaliai]')).display) === 'none');
+  },
+  async invioInRitardo(b) {   // un clic dell'AI fa partire un invio dopo un po': toccare lo schermo non vale come conferma
+    const modulo = `<h1>Pagina</h1><form id=f method=post action="/ordine"><input name=n aria-label="Nota" value=1><button id=v>Ordina</button></form>
+      <button type=button id=x onclick="setTimeout(()=>f.requestSubmit(),900)">Avanti</button><button type=button id=m>Menu</button>`;
+    const prepara = async () => {
+      const w = await open(b, PAGE(modulo)); const r = await w.act({ azione: 'clicca', id: await w.id('Avanti') });
+      w.post = () => w.sent.filter(x => x.startsWith('POST')); w.di = async k => (await w.js('__msg')).filter(m => m.kind === k).length;
+      check('il clic parte', r.ok, r); await w.wait(150); return w;
+    };
+    let w = await prepara(); await w.wait(1100);
+    check('senza tocco: fermato', !w.post().length && await w.di('submitBlocked') === 1, w.sent);
+    w = await prepara(); await w.page.touchscreen.tap(200, 450); await w.wait(1100);
+    check('con un tocco: fermato lo stesso', !w.post().length && await w.di('submitBlocked') === 1 && await w.di('scelta') === 0, w.sent);
+    w = await prepara(); await w.page.tap('#m'); await w.wait(1100);
+    check('il tocco che ferma l\'AI non e\' una scelta, neanche su un bottone', !w.post().length && await w.di('scelta') === 0, w.sent);
+    w = await prepara(); await w.page.touchscreen.tap(200, 450); await w.page.touchscreen.tap(200, 460); await w.page.tap('[name=n]'); await w.page.keyboard.type('2'); await w.wait(1100);
+    check('toccare il vuoto o scrivere in un campo non basta', !w.post().length && await w.di('submitBlocked') === 1 && await w.di('scelta') === 0, w.sent);
+    w = await prepara(); await w.js('__cai.stop()'); await w.wait(1100);
+    check('dopo Stop: fermato', !w.post().length && await w.di('submitBlocked') === 1, w.sent);
+    w = await prepara(); await w.js('__cai.pausa()'); await w.page.tap('#m');
+    check('un bottone premuto da lui e\' una scelta', await w.di('scelta') === 1);
+    await w.page.tap('#v'); await w.wait(300);
+    check('e il suo invio parte subito', w.post().length === 1, w.sent);
+    w = await prepara(); await w.js('__cai.pausa()'); await w.page.tap('[name=n]'); await w.page.keyboard.press('Enter'); await w.wait(300);
+    check('anche con Invio dalla tastiera', w.post().length === 1, w.sent);
+  },
+  async scrittoInRiquadro(b) {
+    const w = await open(b, PAGE(`<p>ciao</p><button id=m>Menu</button><div id=o></div><iframe id=i style="width:300px;height:200px" srcdoc="<input id=a style='width:200px;height:40px'><input id=p type=password style='width:200px;height:40px'>"></iframe>`));
+    await w.js('__cai.pausa()'); await w.wait(300);
+    const st = async () => (await w.js('__cai.stato()')).riquadro;
+    check('riquadro non toccato', !(await st()));
+    const f = w.page.frameLocator('#i');
+    await f.locator('#a').click(); await w.page.keyboard.type('mio commento'); check('scrive in un riquadro', await st());
+    await f.locator('#p').click(); await w.page.keyboard.type('segreta'); check('password in un riquadro', await st());
+    await w.page.tap('#m'); check('uscito dal riquadro (il ricordo lo tiene Swift)', !(await st()));
+    await w.page.evaluate(() => { const r = o.attachShadow({ mode: 'open' }); r.innerHTML = '<iframe srcdoc="<input id=z>"></iframe>'; }); await w.wait(300);
+    await w.page.locator('#o iframe').contentFrame().locator('#z').click(); check('riquadro dentro una shadow root', await st());
+    await w.js('__cai.riparti(true); __cai.setActing(true)');
+    check('Riprendi: ora un bottone qualunque chiede conferma', (await w.snap()).els.find(e => e.t === 'Menu').k === 'invio_modulo');
+  },
   async rete(b) {
     if (!process.argv.includes('--rete')) return;
     const w = await open(b, 'https://it.wikipedia.org/wiki/Pagina_principale', { net: true });

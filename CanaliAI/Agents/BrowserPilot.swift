@@ -98,6 +98,10 @@ struct PilotQuestion: Identifiable, Hashable {
     var guidaUtente: Bool { get }
     /// Aspetta che la guida torni all'AI e che l'app sia davanti.
     func turno() async
+    /// Quante volte l'utente ha preso la guida: se cambia durante un passo, quel passo e' vecchio anche se intanto l'AI e' ripartita.
+    var prese: Int { get }
+    /// Cosa ha fatto l'utente mentre guidava, in poche parole (si azzera leggendolo). "" = niente di particolare.
+    func novita() -> String
     /// Quante volte l'app e' uscita dallo schermo: se cambia durante un passo, quel passo si rifa'.
     var interruzioni: Int { get }
     /// Perche' l'ultima pagina non si e' aperta o cosa ha risposto il sito (404…). nil = tutto bene.
@@ -106,6 +110,8 @@ struct PilotQuestion: Identifiable, Hashable {
 extension PilotBrowser {
     var guidaUtente: Bool { false }
     func turno() async {}
+    var prese: Int { 0 }
+    func novita() -> String { "" }
     var interruzioni: Int { 0 }
     var problema: String? { nil }
 }
@@ -484,6 +490,7 @@ final class BrowserPilot {
     private var asking = 0.0        // secondi passati ad aspettare l'utente: non contano nel limite
     private var extra = 0           // passi in piu' per le istruzioni nuove
     private var umanoChiesto: Set<String> = []
+    private var viste = 0           // `browser.prese` all'inizio di questo passo
 
     init(browser: any PilotBrowser, user: any PilotUser, maxSteps: Int = 15, maxSeconds: Double = 180, model: @escaping Model) {
         self.browser = browser
@@ -492,6 +499,9 @@ final class BrowserPilot {
         self.maxSteps = maxSteps
         self.maxSeconds = maxSeconds
     }
+
+    /// L'utente ha preso la guida durante questo passo (anche se poi l'ha gia' ridata): quello che si sapeva della pagina non vale piu'.
+    private var interrotto: Bool { browser.guidaUtente || browser.prese != viste }
 
     private enum Next { case go(String), again(String), end(PilotResult) }
 
@@ -507,6 +517,7 @@ final class BrowserPilot {
     func run(task: String, said: String? = nil, start: URL) async -> PilotResult {
         compito = BrowserCompito(testo: task, parole: said ?? task)
         defer { chiuso = true }
+        viste = browser.prese
         do {
             var r = try await loop(start: start)
             // scritta mentre preparavo la risposta: si riparte da qui, senza ricaricare
@@ -546,7 +557,8 @@ final class BrowserPilot {
                 user.progress(step: 0, of: maxSteps, "apro \(start.host ?? start.absoluteString)")
                 let ok = await browser.load(start)
                 try Task.checkCancellation()
-                guard ok || browser.guidaUtente || !inArrivo.isEmpty else {
+                if !ok, interrotto { history.append("non avevo ancora aperto \(start.host ?? "la pagina")") }
+                guard ok || interrotto || !inArrivo.isEmpty else {
                     return PilotResult(outcome: .failed, text: "Non riesco ad aprire \(start.host ?? "la pagina"). \(browser.problema ?? "Sito bloccato o niente rete.")", sources: [])
                 }
             }
@@ -564,13 +576,18 @@ final class BrowserPilot {
         var step = 0
         while step < max(1, maxSteps) + extra {
             try Task.checkCancellation()
-            if browser.guidaUtente {
+            if interrotto {
                 let t = Date()
                 await browser.turno()
-                asking += Date().timeIntervalSince(t)
+                asking += Date().timeIntervalSince(t) + 20
                 try Task.checkCancellation()
-                history.append("l'utente ha usato la pagina da solo: riparti da quello che vedi adesso")
-                recent = []; prima = nil
+                viste = browser.prese
+                let n = browser.novita()
+                history.append("l'utente ha usato la pagina da solo\(n.isEmpty ? "" : " (\(n))"): riparti da quello che vedi adesso")
+                recent = []; prima = nil; fermi = 0; blind = 0
+                // doveva solo leggere: rilegge la pagina che c'e' adesso, senza far scegliere il modello
+                if BrowserIntent.vago(compito.parole) || BrowserIntent.soloLettura(compito.parole), inArrivo.isEmpty, let r = try await leggiTutto() { return r }
+                if interrotto { continue }
             }
             if await leggiIstruzioni() { bad = 0; fermi = 0; prima = nil }
             try Task.checkCancellation()
@@ -579,7 +596,7 @@ final class BrowserPilot {
             guard left() > 0 else { return try await finish(outcome: .limit, note: nil) }
             guard let foto = await browser.snapshot(task: compito.prompt) else {
                 try Task.checkCancellation()
-                if browser.guidaUtente { step -= 1; continue }
+                if interrotto { step -= 1; continue }
                 blind += 1
                 if blind >= 3 { return try await finish(outcome: .failed, note: nil) }
                 await browser.settle()
@@ -591,7 +608,7 @@ final class BrowserPilot {
                 // una volta per sito: se il controllo resta, ci si ferma e si spiega
                 guard umanoChiesto.insert(site).inserted else { return try await finish(outcome: .failed, note: "\(site) vuole verificare che ci sia una persona: apri tu la pagina e poi scrivimi \"continua\".") }
                 let ok = try await question(PilotQuestion(kind: .secret, title: "\(site) vuole essere sicuro che tu sia una persona", detail: "Questo controllo lo puoi fare solo tu. Tocca \"Compilo io\", poi \"Ho finito\"."))
-                if !ok, !browser.guidaUtente, inArrivo.isEmpty { return try await finish(outcome: .declined, note: "Senza quel controllo \(site) non mi fa vedere la pagina.") }
+                if !ok, !interrotto, inArrivo.isEmpty { return try await finish(outcome: .declined, note: "Senza quel controllo \(site) non mi fa vedere la pagina.") }
                 await browser.settle()
                 continue
             }
@@ -612,6 +629,7 @@ final class BrowserPilot {
             do { raw = try await ask(PilotPrompt.system, PilotPrompt.step(task: compito.prompt, history: history, snap: snap, left: tot - step + 1), tokens: 160, temperature: 0.2, seconds: min(60, left())) }
             catch is CancellationError { throw CancellationError() }
             catch {
+                if interrotto { step -= 1; continue }
                 if browser.interruzioni != uscite {   // l'app era dietro: si rifa' lo stesso passo appena torna
                     let t = Date()
                     await browser.turno()
@@ -626,7 +644,7 @@ final class BrowserPilot {
             }
             try Task.checkCancellation()
             // intanto l'utente ha scritto o preso la guida: quella scelta e' vecchia, si butta
-            if browser.guidaUtente || !inArrivo.isEmpty { step -= 1; continue }
+            if interrotto || !inArrivo.isEmpty { step -= 1; continue }
 
             guard let letta = PilotParser.parse(raw) else {
                 bad += 1
@@ -651,7 +669,12 @@ final class BrowserPilot {
                 bad = 0; prima = foto
                 history.append(what); fatti.append(what); user.progress(step: step, of: tot, what)
             case .again(let why):
-                if browser.guidaUtente || !inArrivo.isEmpty { continue }   // interrotto dall'utente: non e' un errore
+                if interrotto {     // interrotto dall'utente: non e' un errore, e il passo non conta
+                    step -= 1
+                    history.append("interrotto dall'utente (\(why)): guarda se era gia' fatto")
+                    continue
+                }
+                if !inArrivo.isEmpty { continue }
                 bad += 1
                 history.append(why); user.progress(step: step, of: tot, why)
                 if bad >= 4 { return try await finish(outcome: .failed, note: nil) }
@@ -672,7 +695,7 @@ final class BrowserPilot {
             guard s.more else { break }
             let r = await browser.act(PilotAction(azione: "scorri", dir: "giu"), confirmed: false, label: nil)
             try Task.checkCancellation()
-            if browser.guidaUtente || !inArrivo.isEmpty { return nil }
+            if interrotto || !inArrivo.isEmpty { return nil }
             if !r.ok { break }
             await browser.settle()
         }
@@ -743,10 +766,13 @@ final class BrowserPilot {
         var r = await browser.act(a, confirmed: false, label: nil)
         try Task.checkCancellation()
         let name = r.etichetta ?? snap.els.first { $0.id == a.id }?.t ?? "elemento"
+        let voleva = a.azione == "scrivi" ? "scrivere in \"\(name)\"" : "premere \"\(name)\""
+        if interrotto { return .again(voleva) }
 
         if r.ok {
             await browser.settle()
             try Task.checkCancellation()
+            if interrotto { return .again(voleva) }
             // un clic che sembrava innocuo ha fatto partire un invio: la guardia l'ha fermato, ora decide l'utente
             guard browser.takeBlocked() != nil else {
                 return .go(a.azione == "scrivi" ? "scritto \"\(a.testo ?? "")\" in \"\(name)\"" : "clic su \"\(name)\"")
@@ -773,6 +799,7 @@ final class BrowserPilot {
         if r.scritto == true { action = PilotAction(azione: "invia", id: a.id) }
         let done = await browser.act(action, confirmed: true, label: name)
         try Task.checkCancellation()
+        if interrotto { return .again(voleva) }
         guard done.ok else { return .again("non riuscito su \"\(name)\": \(done.err ?? "errore")") }
         await browser.settle()
         if browser.takeBlocked() != nil { return .again("l'invio di \"\(name)\" e' stato fermato") }
@@ -780,7 +807,7 @@ final class BrowserPilot {
     }
 
     /// La domanda e' caduta perche' l'utente ha scritto altro o preso la guida: non e' un "no", e non e' nemmeno un "si'".
-    private var cambioIdea: Bool { browser.guidaUtente || !inArrivo.isEmpty }
+    private var cambioIdea: Bool { interrotto || !inArrivo.isEmpty }
 
     private func declined() -> PilotResult { PilotResult(outcome: .declined, text: "Va bene, non lo faccio.", sources: sources) }
 
