@@ -102,4 +102,6 @@ jobs:
           retention-days: 14
       - name: Riassunto
         if: always()
+        env:
+          ESITO: ${{ steps.prova.outcome }}
         run: python3 tools/telefono/riassunto.py uscita

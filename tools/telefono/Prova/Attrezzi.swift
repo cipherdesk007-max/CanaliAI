@@ -34,19 +34,24 @@ enum T {
         if let h = try? FileHandle(forWritingTo: u) { h.seekToEndOfFile(); h.write(Data(r.utf8)); try? h.close() } else { try? Data(r.utf8).write(to: u) }
     }
 
+    /// I guasti che XCTest segna da solo (un tocco o una scrittura non riusciti non lanciano errori): li scrive ProvaTelefono.record.
+    nonisolated(unsafe) static var guastiXCTest: [String] = []
+
     /// Un passo: se va male lo scrive, fotografa lo schermo e si va avanti col prossimo.
     @discardableResult
     static func passo(_ nome: String, _ lavoro: () throws -> String) -> Bool {
-        let t = Date()
+        let t = Date(), prima = guastiXCTest.count
         do {
             guard resta > 5 else { throw Guasto("tempo finito prima di provarlo") }
             let testo = try lavoro()
+            guard guastiXCTest.count == prima else { throw Guasto("un gesto non e' riuscito") }
             riga("OK", nome, testo, Date().timeIntervalSince(t))
             return true
         } catch {
-            riga("NO", nome, "\(error)", Date().timeIntervalSince(t))
+            let perche = "\(error)" + (guastiXCTest.count > prima ? " [XCTest: \(guastiXCTest[prima])]" : "")
+            riga("NO", nome, perche, Date().timeIntervalSince(t))
             foto("errore-" + nome)
-            XCTFail("\(nome): \(error)")
+            XCTFail("\(nome): \(perche)")
             return false
         }
     }
@@ -87,6 +92,15 @@ enum T {
         guard scheda("Chat").waitForExistence(timeout: 60) else { throw Guasto("l'app non mostra le schede (stato \(app.state.rawValue))") }
     }
 
+    /// Riapre l'app sulla chat col mappamondo spento: l'app lo ricorda, e un passo andato male lo lascerebbe acceso ai successivi.
+    static func avviaChat() throws {
+        try avvia(semplice)
+        guard aspetta(10, { app.buttons["Browser spento"].exists || app.buttons["Browser acceso"].exists }) else { throw Guasto("manca il mappamondo") }
+        guard app.buttons["Browser acceso"].exists else { return }
+        app.buttons["Browser acceso"].tap()
+        guard app.buttons["Browser spento"].waitForExistence(timeout: 10) else { throw Guasto("il mappamondo non si spegne") }
+    }
+
     static func scheda(_ nome: String) -> XCUIElement {
         let b = app.tabBars.buttons[nome]
         return b.exists ? b : app.buttons[nome].firstMatch
@@ -116,9 +130,9 @@ enum T {
         throw Guasto("non trovo \(e) scorrendo la pagina")
     }
 
-    /// Dal bordo sinistro, dove non ci sono campi, interruttori o video che si prendono il gesto.
-    static func trascina() {
-        let da = app.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.7)), a = app.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.35))
+    /// Di suo dal bordo sinistro, dove non ci sono campi, interruttori o video che si prendono il gesto.
+    static func trascina(da inizio: CGVector = CGVector(dx: 0.02, dy: 0.7), a arrivo: CGVector = CGVector(dx: 0.02, dy: 0.35)) {
+        let da = app.coordinate(withNormalizedOffset: inizio), a = app.coordinate(withNormalizedOffset: arrivo)
         da.press(forDuration: 0.05, thenDragTo: a, withVelocity: .default, thenHoldForDuration: 0.1)
     }
 
