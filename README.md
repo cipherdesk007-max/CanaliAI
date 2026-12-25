@@ -150,3 +150,15 @@ Per provare il motore 3D su un computer: `node render.mjs CanaliAI/Resources/Sce
   Un invio partito in ritardo da un suo clic resta fermo (per 15 secondi) finche' non premi qualcosa tu. Password, controlli "sei una persona" e azioni delicate restano a te.
   File: `Agents/AgentBrowser.swift` (pagina), `Agents/BrowserPilot.swift` (passi), `Agents/BrowserCompiti.swift` (parole e imprevisti), `Agents/BrowserPausa.swift` (chi guida e quando riparte),
   `Resources/browser-agent.js` (freccia ed elementi). Prove: `tools/prove/browser/`, `tools/prove/pausa/`, `docs/progetti/browser-prove/`.
+
+## Chi decide, piano e profilo
+
+- **Chi decide**, canale per canale: *Decido io* (solo i video che chiedi), *Insieme* (propone, tu approvi, e prima di pubblicare ti mostra titolo, copertina e testo; e' la scelta per i canali nuovi), *Fa tutto lui*. I canali che c'erano gia' restano come prima finche' non scegli. La regola sta in un posto solo: `Regia.decidi`.
+- **Piano**: in chat "dammi 3 idee", "ok la 1 e la 3", "questa no", "domani fai uno short su...", "sposta la 2 a venerdi'", "facciamo una serie su...", "ogni venerdi' curiosita' su...". Funziona anche senza modello. Se una frase non e' chiara chiede, non indovina. Le stesse cose si fanno in Canali > canale > Piano. "Aggiungi al piano" segna e basta; un ordine fa solo quel video, senza accendere l'autopilota. Un'idea e' "fatta" solo quando il video c'e': se si rompe resta in Oggi come "Video da rifare".
+- **Un ok alla volta**: un "si'" risponde solo all'ultima domanda che vedi; gli altri video pronti aspettano in fila (`Agents/Domande.swift`). Se cambi titolo, testo o copertina dopo l'ok, lo richiede. Se la quota e' finita l'ok resta valido e il video riparte da solo quando l'app e' aperta.
+- **Richieste alla lettera**: "di 30 secondi, tono ironico, di' "frase", evita la politica". Le applica e le ricontrolla l'app, non il modello; quelle che non sa fare le dice prima di cominciare.
+- **Profilo YouTube**: "controlla il canale" dice cosa manca e prepara testi, copertina, playlist e testi dei video. Niente cambia finche' non confermi il prima/dopo. Foto profilo e nome si cambiano solo in YouTube Studio.
+- **Commenti**: serve un permesso Google in piu' (Canali > canale > Commenti). Riassunto, bozze, e ogni risposta parte solo col tuo tocco.
+- **Oggi**, in cima a Canali: cosa sta facendo, cosa aspetta te, cosa esce, quota usata.
+
+Prove: `SWC=swiftc bash tools/prove/manager/run.sh` (regole, piano, comandi, testi, quota, API contro un YouTube finto) e `chat.sh` (la chat, l'autopilota e la gestione veri, con modello, video e YouTube finti).

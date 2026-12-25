@@ -83,6 +83,7 @@ struct VideoPubblico: Codable, Hashable {
             r.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
             do {
                 let (d, resp) = try await URLSession.shared.data(for: r)
+                Quota.segna(resp)
                 if (resp as? HTTPURLResponse)?.statusCode == 200, let j = try? JSONSerialization.jsonObject(with: d) as? [String: Any], let items = j["items"] as? [[String: Any]] {
                     if let v = items.first.flatMap({ leggi($0, linkShort: short) }) {
                         if v.diretta != "none" { throw Problema.diretta }

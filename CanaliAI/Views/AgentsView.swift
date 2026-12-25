@@ -166,6 +166,7 @@ struct AvanzateView: View {
                     .disabled(store.working)
             }
             Section("Informazioni") {
+                LabeledContent("Versione", value: AppVersione.testo)
                 LabeledContent("Bundle ID", value: Bundle.main.bundleIdentifier ?? "")
                     .textSelection(.enabled)
                 LabeledContent("Motore 3D", value: "cinematic-3d-video (MIT) + Three.js r170")
@@ -196,5 +197,13 @@ struct LicenzeView: View {
         }
         .navigationTitle("Crediti e licenze")
         .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+/// Quella scritta nell'app da GitHub: serve a capire subito se e' installata l'ultima.
+enum AppVersione {
+    static var testo: String {
+        let i = Bundle.main.infoDictionary ?? [:]
+        return "\(i["CFBundleShortVersionString"] as? String ?? "?") (\(i["CFBundleVersion"] as? String ?? "?"))"
     }
 }

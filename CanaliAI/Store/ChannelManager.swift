@@ -17,7 +17,7 @@ extension AppStore {
         ChannelFolder.write(c, mine: projects.filter { $0.channelId == c.id }, all: projects, trending: cachedTrending(c), docs: docs)
     }
 
-    /// Brand: l'agente scrive descrizione + parole chiave, poi (se il canale e' collegato) le mette su YouTube.
+    /// Brand: l'agente scrive descrizione + parole chiave, poi (se il canale e' collegato) prepara il cambio da confermare.
     func refreshBranding(_ channel: Channel) async -> String {
         let c = self.channel(channel.id) ?? channel
         let mine = projects.filter { $0.channelId == c.id }
@@ -33,18 +33,16 @@ extension AppStore {
             .write(to: dir.appendingPathComponent("brand.md"), atomically: true, encoding: .utf8)
         var text = "**Descrizione**\n\(brand.description)\n\n**Parole chiave**: \(brand.keywords.joined(separator: ", "))"
         guard c.isConnected else { return text + "\n\nIl canale non e' collegato a YouTube: la metto online appena lo colleghi (dimmi \"collega \(c.title)\")." }
+        // si vede in pubblico: qui si prepara soltanto, va su YouTube col tuo si' (Gestione.applica)
         do {
-            let token = try await GoogleAuth.shared.accessToken(for: c)
-            try await YouTubeAPI.updateBranding(channelId: c.youtubeChannelId, description: brand.description, keywords: brand.keywords, bannerURL: nil, token: token)
-            log("Brand", "descrizione e parole chiave aggiornate su YouTube per \(c.title)")
-            text += "\n\nFatto: e' gia' online sul canale."
-        } catch {
-            text += "\n\nYouTube non l'ha accettata: \(error.localizedDescription)"
-        }
+            guard let m = try await preparaTesti(c, descrizione: brand.description, parole: brand.keywords) else { return text + "\n\nSul canale c'e' gia' questo: non cambio niente." }
+            Gestione.shared.metti(m)
+            text = "Ho preparato i nuovi testi di \(c.title). Non sono ancora online."
+        } catch { text += "\n\nNon riesco a leggere il canale: \(error.localizedDescription)" }
         return text
     }
 
-    /// Copertina 2560x1440 con i colori del canale: salvata nella cartella del canale e messa su YouTube.
+    /// Copertina 2560x1440 con i colori del canale: salvata nella cartella del canale e pronta da confermare.
     func applyBanner(_ channel: Channel, tagline: String? = nil) async -> (URL?, String) {
         let c = self.channel(channel.id) ?? channel
         let line = tagline ?? (c.contentMix == .shorts ? "Nuovi Shorts ogni giorno" : "Shorts e video spiegati, ogni settimana")
@@ -54,15 +52,9 @@ extension AppStore {
         let file = dir.appendingPathComponent("copertina.jpg")
         do { try data.write(to: file) } catch { return (nil, "Non riesco a salvare la copertina: \(error.localizedDescription)") }
         guard c.isConnected else { return (file, "Ecco la copertina (in File > CanaliAI > Canali > \(ChannelFolder.name(c))). La metto su YouTube appena colleghi il canale.") }
-        do {
-            let token = try await GoogleAuth.shared.accessToken(for: c)
-            let url = try await YouTubeAPI.uploadBanner(file: file, token: token)
-            try await YouTubeAPI.updateBranding(channelId: c.youtubeChannelId, description: nil, keywords: nil, bannerURL: url, token: token)
-            log("Brand", "copertina aggiornata su YouTube per \(c.title)")
-            return (file, "Copertina messa su \(c.title). YouTube puo' metterci qualche minuto a mostrarla.")
-        } catch {
-            return (file, "Copertina pronta, ma YouTube non l'ha accettata: \(error.localizedDescription)")
-        }
+        Gestione.shared.metti(ModificaPubblica(canale: c.id, titolo: "Copertina di \(c.title)", cosa: .copertina(file: String(file.path.dropFirst(docs.path.count + 1))),
+            righe: [.init(nome: "Copertina", prima: "quella che c'e' adesso (se c'e' viene sostituita)", dopo: "l'immagine qui sopra, con scritto \"\(line)\"")]))
+        return (file, "Ecco la copertina. Non e' ancora online.")
     }
 
     /// Calendario editoriale dei prossimi `days` giorni: lo Stratega sceglie gli argomenti (Shorts e lunghi secondo il mix),
@@ -88,10 +80,14 @@ extension AppStore {
             for _ in 0..<2 where si < s.count { plan.append(s[si]); si += 1 }
             if li < l.count { plan.append(Self.longPrefix + l[li]); li += 1 }
         }
-        c.plan = plan
+        c = self.channel(c.id) ?? c
+        Piano.allinea(&c, progetti: projects)
+        Piano.rifai(&c, con: plan)                  // le tue idee restano; dove si decide insieme queste sono proposte
+        if c.guidato { Piano.numera(&c) }
         update(c)
         writeChannelFolder(c)
         log("Stratega", "calendario di \(c.title): \(plan.count) video")
+        if c.guidato { return testoProposte(c.id) }
         return ChannelFolder.calendar(c, mine: mine, all: projects)
             .replacingOccurrences(of: "# \(c.title) — calendario\n\n", with: "")
     }

@@ -144,7 +144,10 @@ final class AppStore: ObservableObject {
         save()
     }
     func update(_ c: Channel) {
-        if let i = channels.firstIndex(where: { $0.id == c.id }) { channels[i] = c } else { channels.append(c) }
+        if let i = channels.firstIndex(where: { $0.id == c.id }) { channels[i] = c } else {
+            var n = c; n.decide = n.decide ?? .insieme     // canali nuovi: si decide insieme
+            channels.append(n)
+        }
         save()
     }
     func channel(_ id: UUID) -> Channel? { channels.first { $0.id == id } }
@@ -227,6 +230,7 @@ final class AppStore: ObservableObject {
                 c.autopilot = true
                 c.privacy = .public // con pubblicazione programmata dall'Editore
             }
+            if let ora = channel(c.id) { c.decide = ora.decide; c.piano = ora.piano; c.plan = ora.plan; c.rubriche = ora.rubriche }   // approvati durante l'accesso
             update(c)
             if isNew, fullAuto {
                 log("Autopilota", "\(c.title) e' pronto: parto con il primo video")
@@ -238,6 +242,7 @@ final class AppStore: ObservableObject {
     }
 
     func removeChannel(_ c: Channel) {
+        Gestione.shared.dimentica(c.id)
         Keychain.delete(c.id)
         channels.removeAll { $0.id == c.id }
         projects.removeAll { $0.channelId == c.id }
@@ -288,11 +293,9 @@ final class AppStore: ObservableObject {
     private var argomentiNo: [String] = []
     /// L'ultimo `createProject` e' fallito per colpa dell'argomento, non del motore.
     private(set) var provaAltroArgomento = false
-    /// Video gia' segnalati nel registro come "da caricare a mano": si dice una volta sola.
-    private var avvisati: Set<UUID> = []
 
     /// nil = il modello non ha scritto un testo vero: nessun video (il motivo e' in `createFailure` e in `errorMessage`).
-    func createProject(channel: Channel, topic: String?, slot: Int = 0, kind: VideoKind? = nil, extraResearch: String = "", pagine: [LinkReader.Page] = [], guida: String = "") async -> VideoProject? {
+    func createProject(channel: Channel, topic: String?, slot: Int = 0, kind: VideoKind? = nil, extraResearch: String = "", pagine: [LinkReader.Page] = [], guida: String = "", indicazioni: Indicazioni? = nil) async -> VideoProject? {
         createFailure = ""
         provaAltroArgomento = false
         let chat = ChatStore.shared
@@ -331,6 +334,9 @@ final class AppStore: ObservableObject {
                 return nil
             }
         }
+        // quello che hai chiesto tu: gli agenti lo leggono, e alla fine l'app lo applica alla lettera
+        let richieste = self.richieste(indicazioni, canale: channel.id, argomento: chosen)
+        if let richieste { team.memory.indicazioni = richieste.perIlModello; channel.tone = richieste.tono ?? channel.tone }
         if ownsBusy { busy = "Il Ricercatore legge le fonti" }
         let ricerca = chat.apri(.ricerca, "Cerco fatti su: \(chosen)", canale: channel.id)
         team.memory.library = await team.researcher(topic: chosen, channel: channel, pagine: pagine)
@@ -425,6 +431,7 @@ final class AppStore: ObservableObject {
             await MLXEngine.shared.unload()
             return nil
         }
+        richieste?.applica(&p)
         let choice = LookPicker.pick(topic: chosen, title: p.youtubeTitle, firstLine: p.shots.first?.narration ?? "", channel: channel,
                                      hint: hint.look, moodHint: hint.mood, recent: recent.map { $0.look ?? .neon }, seed: p.seed)
         p.brandPalette = channel.brandPalette
@@ -443,7 +450,7 @@ final class AppStore: ObservableObject {
         log("Controllo fatti", p.factsChecked == true ? "numeri e nomi ritrovati nelle fonti"
             : "testo da controllare: l'autopilota non lo carica da solo, puoi caricarlo tu dall'editor")
         imparaDa(p, consiglio: consiglio, qa: Self.lessons(fromQA: issues))
-        await team.publisher(&p, channel: channel, all: projects)
+        await rifinisci(&p, team: team, canale: channel, richieste: richieste)
         await team.copertinista(&p, channel: channel)
         await team.traduttore(&p, channel: self.channel(channel.id) ?? channel)
         p.prompts = await collector.all()
@@ -656,6 +663,7 @@ final class AppStore: ObservableObject {
         guard let channel = channel(project.channelId), let file = videoURL(project) else { return }
         guard channel.isConnected else { errorMessage = "Collega prima il canale YouTube."; return }
         guard !ScriptParser.isTemplateScript(project.shots.map(\.narration)) else { errorMessage = Self.templateMessage; return }
+        if fermaPubblicazione(project) { return }      // Regia.decidi: serve il tuo ok?
         if let until = quotaBlockedUntil, until > Date() {
             log("Editore", "quota YouTube del giorno finita: \(project.youtubeTitle) resta pronto e parte dopo le \(Self.hourFormatter.string(from: until))")
             return
@@ -711,13 +719,9 @@ final class AppStore: ObservableObject {
     }
     static let hourFormatter: DateFormatter = { let f = DateFormatter(); f.dateFormat = "HH:mm"; return f }()
 
-    /// Decide Pubblicazione, uguale per tutti; il perche' va nel registro una volta sola.
+    /// L'autopilota pubblica da solo soltanto quello che passa Regia.decidi: i fatti li raccoglie `decisione` (Gestione.swift).
     func caricaDaSolo(_ p: VideoProject) -> Bool {
-        let d = Pubblicazione.decidi(p, tutti: projects)
-        if let perche = d.fermo?.testo ?? d.avviso, avvisati.insert(p.id).inserted {
-            log("Editore", d.daSolo ? "\"\(p.youtubeTitle)\": \(perche)" : "\"\(p.youtubeTitle)\" non lo carico da solo: \(perche.trimmingCharacters(in: CharacterSet(charactersIn: "."))). Guardalo e, se va bene, caricalo tu dall'editor.")
-        }
-        return d.daSolo
+        decisioneTua(p)
     }
 
     /// Video gia' pronti ma non ancora caricati (rete assente, quota finita): l'autopilota li carica per primi.
@@ -747,7 +751,8 @@ final class AppStore: ObservableObject {
             writeChannelFolder(self.channel(channel.id) ?? channel)
             let ranked = projects.filter { $0.channelId == channel.id && $0.views != nil && $0.voto != -1 }.sorted { ($0.views ?? 0) > ($1.views ?? 0) }
             if ranked.count >= 4, let top = ranked.first, let low = ranked.last, (top.views ?? 0) > 2 * max(1, low.views ?? 0) {
-                var c = self.channel(channel.id) ?? channel
+                // il canale di adesso, non quello di prima della rete: intanto puoi aver approvato, dettato o cambiato chi decide
+                guard var c = self.channel(channel.id) else { continue }
                 c.learn("Il pubblico preferisce video come \"\(top.youtubeTitle)\" (\(top.views ?? 0) visualizzazioni) a video come \"\(low.youtubeTitle)\" (\(low.views ?? 0)).", da: .pubblico)
                 update(c)
             }
@@ -835,8 +840,8 @@ final class AppStore: ObservableObject {
     /// Va tenuto in primo piano: iOS sospende le app in background, quindi lascia l'iPhone in carica con l'app aperta.
     @Published var autopilotRunning = false { didSet { SchermoAcceso.imposta("app", working) } }
     /// Tra un giro e l'altro (Modalita' continua): la chat puo' lavorare.
-    @Published private(set) var autopilotRiposa = false
-    /// Nessun lavoro in corso, nemmeno dell'autopilota.
+    @Published var autopilotRiposa = false   // lo cambia anche `riposo` (Gestione.swift)
+    /// Nessun lavoro in corso, nemmeno dell'autopilota (`working` resta vero anche quando riposa: lo schermo non si deve spegnere).
     var libero: Bool { busy == nil && (!autopilotRunning || autopilotRiposa) }
     private var giroAutopilota = UUID()
     func runAutopilot(only: UUID? = nil) {
@@ -846,16 +851,28 @@ final class AppStore: ObservableObject {
         Sottofondo.autopilotaPartito(only)
         let giro = UUID()
         giroAutopilota = giro
-        runningTask = Task {
+        // ordinato dalla chat o no: ogni canale scrive nella sua conversazione, non in quella di chi l'ha acceso
+        runningTask = ContestoChat.$conversazione.withValue(nil) { Task {
             repeat {
                 log("Autopilota", "avvio giro")
                 await refreshStats()
-                for channel in channels where channel.autopilot && (only == nil || channel.id == only) {
+                for channel in channels where (channel.autopilot || haOrdini(channel.id)) && (only == nil || channel.id == only) {
+                    if self.channel(channel.id)?.guidato == true || !channel.autopilot { await giroGuidato(channel.id); continue }
+                    if haOrdini(channel.id) { await giroGuidato(channel.id); if only != nil { continue } }
                     if autoUpload && channel.isConnected { await uploadPending(channel: channel) }
                     let done = projects.filter { $0.channelId == channel.id && $0.createdAt > Date().addingTimeInterval(-20 * 3600) }.count
-                    for slot in done..<(done + max(1, channel.videosPerDay)) {
+                    giri: for slot in done..<(done + max(1, channel.videosPerDay)) {
                         if Task.isCancelled { break }
-                        var made = await createProject(channel: channel, topic: nil, slot: slot)
+                        // prima le idee approvate nel piano (tipo, data e richieste loro), poi quelle nuove
+                        var made: VideoProject?
+                        switch await scriviDalPiano(channel.id) {
+                        case .fatto(let p): made = p
+                        case .fermata: continue
+                        case .motoreFermo: break
+                        case .niente:
+                            guard puoProdurre(self.channel(channel.id) ?? channel, .autopilota) else { break giri }     // intanto hai cambiato chi decide
+                            made = await createProject(channel: channel, topic: nil, slot: slot)
+                        }
                         // argomento senza fonti: se ne provano al massimo altri due
                         for _ in 0..<2 where made == nil && provaAltroArgomento && !Task.isCancelled {
                             log("Autopilota", "provo un altro argomento")
@@ -870,6 +887,7 @@ final class AppStore: ObservableObject {
                         // col Mac collegato: lui fa questo video mentre l'iPhone passa al prossimo
                         if MacStudio.shared.affida(p, altri: done + max(1, channel.videosPerDay) - slot - 1, store: self) { continue }
                         await render(p)
+                        dopoIlVideo(p.id)
                         if autoUpload, let ready = projects.first(where: { $0.id == p.id }), ready.status == .rendered, caricaDaSolo(ready) {
                             await upload(ready)
                         }
@@ -884,17 +902,13 @@ final class AppStore: ObservableObject {
                 }
                 if !continuous || only != nil || Task.isCancelled { break }
                 log("Autopilota", "prossimo giro tra \(everyHours) ore (tieni l'app aperta)")
-                autopilotRiposa = true
-                try? await Task.sleep(nanoseconds: UInt64(everyHours) * 3_600_000_000_000)
-                // nel frattempo la chat puo' aver iniziato un video: si aspetta che finisca
-                while (busy != nil || ChatStore.shared.thinking) && !Task.isCancelled { try? await Task.sleep(nanoseconds: 1_000_000_000) }
-                if !Task.isCancelled { autopilotRiposa = false }
+                await riposo(fino: Date().addingTimeInterval(Double(everyHours) * 3600))
             } while !Task.isCancelled
             log("Autopilota", Task.isCancelled ? "fermato" : "completato")
             if giroAutopilota == giro { autopilotRunning = false; autopilotRiposa = false }   // un giro vecchio non spegne quello nuovo
-        }
+        } }
     }
-    func stopAutopilot() { runningTask?.cancel(); autopilotRunning = false }
+    func stopAutopilot() { runningTask?.cancel(); Gestione.shared.fermaOrdini(); autopilotRunning = false; autopilotRiposa = false }
 }
 
 /// Raccoglie le domande fatte agli agenti durante la creazione di un video.

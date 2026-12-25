@@ -38,6 +38,11 @@ struct Channel: Identifiable, Codable, Hashable {
     var contentMix: ContentMix { mix ?? .shorts }
     /// Calendario editoriale: i prossimi argomenti decisi dallo Stratega (l'autopilota li usa in ordine).
     var plan: [String]? = nil
+    /// Chi decide cosa si fa e cosa esce. nil = canale nato prima di questa scelta: tutto come prima, finche' non scegli.
+    var decide: ChiDecide? = nil
+    /// Il piano completo (idee proposte, approvate, fatte). `plan` ne resta la copia semplice per l'autopilota: vedi Piano.swift.
+    var piano: [IdeaPiano]? = nil
+    var rubriche: [Rubrica]? = nil
     /// Cosa vuoi da questo canale, con parole tue (dalla chat): gli agenti lo rileggono sempre.
     var brief: String? = nil
     /// Aspetto preferito del canale; nil = lo sceglie l'app per ogni video. Con `lookLocked` si usa sempre questo.
@@ -69,6 +74,67 @@ struct Channel: Identifiable, Codable, Hashable {
         c.videosPerDay = 1
         return c
     }
+}
+
+/// Chi decide su un canale. La regola che applica la scelta e' una sola: Regia.decidi.
+enum ChiDecide: String, Codable, CaseIterable, Identifiable {
+    case io, insieme, lui
+    var id: String { rawValue }
+    var label: String { ["io": "Decido io", "insieme": "Insieme", "lui": "Fa tutto lui"][rawValue]! }
+    var spiega: String {
+        switch self {
+        case .io: "Fa solo i video che chiedi tu, come li chiedi tu. Non propone e non pubblica niente senza il tuo ok."
+        case .insieme: "Propone poche idee e ti dice perche'. Fa solo quelle che approvi e, prima di pubblicare, ti mostra titolo, copertina e testo."
+        case .lui: "Sceglie, crea e pubblica da solo sul tuo canale, con tutti i controlli. Scegliendolo gli dai il permesso di pubblicare senza chiedere."
+        }
+    }
+}
+
+enum StatoIdea: String, Codable { case proposta, approvata, inCorso, fatta, scartata, ferma }
+
+struct IdeaPiano: Identifiable, Codable, Hashable {
+    var id = UUID()
+    var testo: String
+    var lungo = false
+    var stato = StatoIdea.proposta
+    /// L'ha dettata l'utente (non si butta quando si rifa' il calendario).
+    var tua = false
+    /// Motivi veri, con i dati da cui vengono. nil = nessuno.
+    var perche: [String]? = nil
+    /// Giorno e ora voluti; nil = li sceglie lo studio degli orari.
+    var quando: Date? = nil
+    /// Il numero con cui te l'ha mostrata ("ok la 1 e la 3").
+    var numero: Int? = nil
+    var serie: String? = nil
+    var puntata: Int? = nil
+    var video: UUID? = nil
+    var indicazioni: Indicazioni? = nil
+    /// Perche' e' ferma.
+    var nota: String? = nil
+    var creata = Date()
+}
+
+/// Serie (`giorno` nil) o appuntamento fisso ("ogni venerdi'"). Giorni come in Calendar: 1 = domenica.
+struct Rubrica: Identifiable, Codable, Hashable {
+    var id = UUID()
+    var nome: String
+    var giorno: Int? = nil
+    var puntate: Int? = nil
+    var lungo = false
+}
+
+/// Le richieste dell'utente per un video, prese alla lettera.
+struct Indicazioni: Codable, Hashable {
+    var argomento: String? = nil
+    var secondi: Int? = nil
+    var tono: String? = nil
+    var frasi: [String]? = nil
+    var inizio: String? = nil
+    var fine: String? = nil
+    var evita: [String]? = nil
+    /// Pezzi che sembrano richieste ma non si sono capiti: si dicono e si chiede.
+    var nonCapite: [String]? = nil
+    var vuote: Bool { secondi == nil && tono == nil && (frasi ?? []).isEmpty && inizio == nil && fine == nil && (evita ?? []).isEmpty }
 }
 
 enum ContentMix: String, Codable, CaseIterable, Identifiable {
@@ -336,6 +402,10 @@ struct VideoProject: Identifiable, Codable, Hashable {
     var tentativi: Int? = nil
     /// Sottotitoli che YouTube ha gia': lingua e firma del testo mandato.
     var sottotitoliSu: [String: String]? = nil
+    /// Quello che hai chiesto per questo video (durata, tono, frasi, cosa evitare): si ricontrolla prima di pubblicare.
+    var indicazioni: Indicazioni? = nil
+    /// Impronta di titolo, testo, tag e copertina quando hai detto "pubblica": se cambiano, serve un altro ok.
+    var approvato: String? = nil
 
     /// Cambia aspetto tenendo allineata la palette (la usano anche miniatura e video vecchi).
     mutating func setLook(_ l: VideoLook, variant: Int, brand: Palette? = nil) {

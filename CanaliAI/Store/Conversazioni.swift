@@ -4,6 +4,8 @@ import Foundation
 /// finisce li', anche se intanto l'utente ne guarda un'altra.
 enum ContestoChat {
     @TaskLocal static var conversazione: UUID?
+    /// Un messaggio che nessuno ha chiesto dalla chat (autopilota, Oggi, Editor) va nella conversazione del suo canale.
+    static func nelCanale<T>(_ c: UUID, _ f: () -> T) -> T { conversazione == nil ? $conversazione.withValue(c, operation: f) : f() }
 }
 
 /// Una conversazione per canale (stesso id del canale) piu' quella generale. I messaggi stanno tutti in canaliai-chat.json,
@@ -32,6 +34,8 @@ struct InAttesa: Codable, Identifiable, Hashable {
     var tuttoLibero: Bool? = nil
     /// "pubblica" detto mentre il video si sta facendo: vale solo per un video nato da qui in poi.
     var nuovoDopo: Date? = nil
+    /// L'ultima cosa detta dall'app quando l'hai scritto: un "si'" vale solo per quella, anche se intanto e' cambiata.
+    var vista: UUID? = nil
     var data = Date()
 }
 
@@ -202,7 +206,7 @@ enum Smistamento {
     }
 
     static func creaVideo(_ m: InAttesa) -> Bool {
-        (m.azione ?? ChatBrain.quickIntent(m.testo))?.name.hasPrefix("crea_") == true
+        (m.azione ?? ChatStore.comandoSicuro(m.testo))?.name.hasPrefix("crea_") == true
     }
 
     /// Nella conversazione di un canale i comandi valgono per quel canale, qualunque cosa scriva il modello. Un altro canale

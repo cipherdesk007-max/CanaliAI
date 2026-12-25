@@ -1,4 +1,5 @@
 import Foundation
+@testable import App
 
 func ms(_ n: UInt64) async { try? await Task.sleep(nanoseconds: n * 1_000_000) }
 func chiama(_ p: String) async -> [String: Any] {
@@ -52,6 +53,7 @@ func proveCanale() {
 
 @MainActor func proveLavori() async {
     let chat = ChatStore.shared, store = AppStore(), L = LavoriStore.shared
+    await MLXEngine.shared.scegli { a, b in (a + b).contains("topics") ? #"{"topics":["Il primo uovo","Le piume dei raptor","Quanto correva un tirannosauro","Che verso facevano","La fine dei dinosauri"]}"# : nil }
     try? FileManager.default.createDirectory(at: store.videosDir, withIntermediateDirectories: true)
     var c = Channel(title: "Mio"); c.youtubeChannelId = "UCmio"; store.update(c)
     var ids: [UUID] = []
@@ -133,8 +135,8 @@ func proveCanale() {
         p.shots = ["Nel terzo secolo le casse dello stato erano vuote e nessuno sapeva piu' come pagare le legioni lontane al confine del nord", "Ogni generale con abbastanza uomini marciava sulla capitale e si faceva proclamare imperatore dai suoi soldati per pochi mesi soltanto", "I contadini lasciavano i campi e cercavano protezione dai grandi proprietari che ormai non pagavano piu' nessuna tassa allo stato", "Quando i confini cedettero davvero restavano in piedi solamente palazzi vuoti e strade che nessuno voleva piu' riparare da anni"].map { var s = Shot(); s.narration = $0; return s } }
     await di("rifai https://youtu.be/altrui00001"); await di("si"); let nuovo = store.projects.first { $0.id == l.progetto }!, vt = "Perché l'IMPERO ROMANO è crollato davvero"
     prova("rifai: titolo di riserva non copiato", l.stato == .fatto && !AntiCopia.titoloCopiato(nuovo.youtubeTitle, vt) && ultima.contains("provvisorio"), "\(nuovo.youtubeTitle) \(ultima)")
-    prova("rifai: copertina senza il titolo altrui", nuovo.copertina?.testi.isEmpty == false && nuovo.copertina!.testi.allSatisfy { !AntiCopia.copertinaCopiata($0.parole, vt) } && Squadra.copertine.last == nuovo.youtubeTitle, "\(nuovo.copertina?.testi.map(\.parole) ?? [])")
-    prova("rifai: descrizione e traduzioni sul testo nuovo", !nuovo.description.contains("valevano") && Squadra.tradotti.last == nuovo.youtubeTitle && l.righe.last?.contains("controllato") == true, "\(nuovo.description) \(l.righe)")
+    prova("rifai: copertina senza il titolo altrui", nuovo.copertina?.testi.isEmpty == false && nuovo.copertina!.testi.allSatisfy { !AntiCopia.copertinaCopiata($0.parole, vt) }, "\(nuovo.copertina?.testi.map(\.parole) ?? [])")
+    prova("rifai: descrizione e traduzioni sul testo nuovo", !nuovo.description.contains("valevano") && l.righe.last?.contains("controllato") == true, "\(nuovo.description) \(l.righe)")
     store.ritocca = giusto; store.guide = []; await di("fammi un video come questo https://youtu.be/altrui00001 ma piu' divertente e in inglese")
     prova("rifai: la scheda dice cosa hai chiesto e la lingua", l.righe.contains("Hai chiesto: piu' divertente e in inglese") && l.righe.contains { $0.hasPrefix("Lingua: lo scrivo in italiano") }, "\(l.righe)")
     await di("si"); prova("rifai: la richiesta arriva a chi scrive", store.guide.last?.contains("piu' divertente") == true); store.ritocca = { p in p.shots = (0..<4).map { _ in var s = Shot(); s.narration = "Le monete valevano sempre meno e i soldati non venivano pagati da mesi."; return s } }

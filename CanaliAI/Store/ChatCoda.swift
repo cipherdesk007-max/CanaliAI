@@ -104,25 +104,45 @@ extension ChatStore {
         let c = conv ?? ContestoChat.conversazione ?? aperta
         guard conversazione(c)?.archiviata == nil else { return }
         if media.isEmpty {
-            if let v = ComandoVeloce.leggi(testo), lascia(v, testo, in: c, store: store) { return }
-            if let v = ComandoVeloce.leggi(testo) { ContestoChat.$conversazione.withValue(c) { veloce(v, testo, store: store) }; return }
+            // "si'" e "pubblica" sotto l'anteprima di un video: vale per quello, e subito (usa solo la rete)
+            let v = ComandoVeloce.leggi(testo), a = domanda(in: c)
+            if case .pubblica(let video)? = a?.cosa, corrente?.conversazione != c, !coda.contains(where: { $0.conversazione == c }), caricamenti[video] == nil,
+               v == .pubblica && !testo.lowercased().contains("ultim") || ComandoPiano.leggi(testo) == .si {
+                rispondi("si'", testo, a!, in: c, video: video, store: store); return
+            }
+            if let v, lascia(v, testo, in: c, store: store) { return }
+            if let v { ContestoChat.$conversazione.withValue(c) { veloce(v, testo, store: store) }; return }
             let b = AgentBrowser.shared
-            if b.acting || b.inCompito, (b.conversazione ?? c) == c, b.istruzione(testo) { scrivi(testo, in: c); return }
+            let app = Self.perLApp(testo) || a != nil && Self.risponde(testo) || LavoriStore.shared.inAttesa(c) != nil && ComandoYouTube.risposta(testo) != nil
+            if !app, b.acting || b.inCompito, (b.conversazione ?? c) == c, b.istruzione(testo) { scrivi(testo, in: c); return }
         }
         // foto e video usano lo stesso posto dei lavori dell'app: servono tutti fermi
-        coda.append(InAttesa(conversazione: c, testo: testo, media: media.isEmpty ? nil : media, canale: canale, tuttoLibero: media.isEmpty ? nil : true))
+        coda.append(InAttesa(conversazione: c, testo: testo, media: media.isEmpty ? nil : media, canale: canale, tuttoLibero: media.isEmpty ? nil : true, vista: ultimoDetto(c)))
         codaInPausa = false
         salvaConversazioni()
         avanti()
     }
 
-    /// "annulla" o "basta" quando l'ultima cosa detta qui e' una proposta su YouTube: si chiude quella. Se invece c'e' un lavoro in corso
+    /// Una risposta alla domanda aperta che non aspetta la coda.
+    private func rispondi(_ si: String, _ testo: String, _ a: Domande.Aperta, in c: UUID, video: UUID? = nil, store: AppStore) {
+        scrivi(testo, in: c)
+        let t = Task { () -> String? in
+            await ContestoChat.$conversazione.withValue(c) { _ = await gestisci(si, vista: a.messaggio, store: store) }
+            if let video { caricamenti[video] = nil }
+            return nil
+        }
+        if let video { caricamenti[video] = t }
+    }
+
+    /// "annulla" o "basta" quando l'ultima cosa detta qui e' una proposta: si chiude quella. Se invece c'e' un lavoro in corso
     /// si ferma il lavoro, come sempre.
     private func lascia(_ v: ComandoVeloce, _ testo: String, in c: UUID, store: AppStore) -> Bool {
         let b = AgentBrowser.shared
         guard v == .ferma(.risposta) || v == .ferma(.tutto), corrente == nil, !b.acting, !b.inCompito else { return false }
         let libera = store.busy == nil && !store.autopilotRunning && caricamenti.isEmpty && coda.isEmpty
-        guard libera || v == .ferma(.risposta) && testo.lowercased().hasPrefix("annulla"), LavoriStore.shared.inAttesa(c) != nil else { return false }
+        guard libera || v == .ferma(.risposta) && testo.lowercased().hasPrefix("annulla") else { return false }
+        if let a = domanda(in: c) { rispondi("no", testo, a, in: c, store: store); return true }
+        guard LavoriStore.shared.inAttesa(c) != nil else { return false }
         scrivi(testo, in: c)
         LavoriStore.shared.annullaDallaChat(c)
         return true
@@ -150,7 +170,7 @@ extension ChatStore {
             await ContestoChat.$conversazione.withValue(x.conversazione) {
                 if let a = x.azione { await perform(a, store: store, said: x.testo) }
                 else if let m = x.media { await sendMedia(x.testo, media: m, channelId: x.canale, store: store) }
-                else { await elabora(x.testo, store: store) }
+                else { await elabora(x.testo, vista: x.vista, store: store) }
             }
             finito(x.id)
         }
@@ -293,13 +313,12 @@ extension ChatStore {
         guard store.channel(ready.channelId)?.isConnected == true else {
             post("Il canale non e' collegato a YouTube: vai in Canali > \(store.channel(ready.channelId)?.title ?? "canale") e collegalo, poi dimmi \"pubblica\"."); return
         }
-        let t = Task { await store.upload(ready) }
+        let t = Task { await store.caricaEDici(ready) }     // Regia.decidi, e se serve il tuo ok lo chiede qui
         caricamenti[ready.id] = t
-        await withTaskCancellationHandler { await t.value } onCancel: { t.cancel() }
+        let esito = await withTaskCancellationHandler { await t.value } onCancel: { t.cancel() }
         caricamenti[ready.id] = nil
-        guard !t.isCancelled else { return }
-        let p = store.projects.first { $0.id == ready.id } ?? ready
-        post(p.status == .uploaded ? "Pubblicato: https://youtu.be/\(p.youtubeVideoId ?? "")" : "Non sono riuscita a caricarlo: \(p.lastError ?? "riprovo piu' tardi").", projectId: p.id)
+        guard !t.isCancelled, let esito else { return }
+        post(esito, projectId: ready.id)
     }
 
     // MARK: browser

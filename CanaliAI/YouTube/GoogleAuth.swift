@@ -62,7 +62,7 @@ final class GoogleAuth: NSObject, ASWebAuthenticationPresentationContextProvidin
         UIApplication.shared.connectedScenes.compactMap { ($0 as? UIWindowScene)?.keyWindow }.first ?? ASPresentationAnchor()
     }
 
-    /// Apre il login Google e restituisce i token del canale scelto. `inPiu`: permessi facoltativi (ore guardate, sottotitoli).
+    /// Apre il login Google e restituisce i token del canale scelto. `inPiu`: permessi facoltativi (ore guardate, sottotitoli e commenti).
     func signIn(inPiu: [String] = []) async throws -> Tokens {
         guard !clientId.isEmpty else { throw AuthError.missingClientId }
         let verifier = Self.randomURLSafe(64)

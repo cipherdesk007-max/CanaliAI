@@ -28,6 +28,7 @@ struct RootView: View {
         .overlay(alignment: .top) { if pagina != 0 { BusyBanner() } }
         .modifier(SottofondoUI())
         .onAppear { PerformanceCenter.shared.avvia() }
+        .modifier(GestioneFogli())
         .alert("Attenzione", isPresented: Binding(get: { store.errorMessage != nil }, set: { if !$0 { store.errorMessage = nil } })) {
             Button("OK", role: .cancel) {}
         } message: { Text(store.errorMessage ?? "") }

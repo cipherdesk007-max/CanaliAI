@@ -13,7 +13,7 @@ enum MediaFiles {
 }
 @MainActor final class USBLink { static let shared = USBLink(); func request(full: Bool) {} }
 enum ChannelFolder {
-    static let dateFormat = DateFormatter()
+    static let dateFormat: DateFormatter = { let f = DateFormatter(); f.dateFormat = "dd/MM HH:mm"; return f }()
     static func name(_ c: Channel) -> String { c.title }
     static func folder(_ c: Channel, docs: URL) -> URL { docs.appendingPathComponent(c.title) }
 }
@@ -21,15 +21,21 @@ enum ChannelFolder {
 actor MLXEngine: LLMEngine {
     static let shared = MLXEngine()
     nonisolated let name = "finto"
-    let turno = Turno()
+    nonisolated let turno = Turno()
     var chiamate: [String] = [], durata: UInt64 = 60, sordo = false
     var risposta = #"{"reply":"ok","action":null}"#
+    /// Risposte diverse secondo la domanda (idee, commenti...): se da' nil vale `risposta`.
+    var scelta: (@Sendable (String, String) -> String?)?
+    func scegli(_ f: @escaping @Sendable (String, String) -> String?) { scelta = f }
+    func cediAl3D() {}
+    nonisolated func fine3D() {}
     func imposta(durata d: UInt64 = 60, sordo s: Bool = false, risposta r: String = #"{"reply":"ok","action":null}"#) { durata = d; sordo = s; risposta = r }
     func complete(system: String, prompt: String) async throws -> String {
         try await turno.entra(); defer { turno.esci() }
         chiamate.append(system + "\n§\n" + prompt)
         // sordo: non sente l'annullamento, come una libreria bloccata
         if sordo { let d = durata; await Task.detached { try? await Task.sleep(nanoseconds: d * 1_000_000) }.value } else { try await Task.sleep(nanoseconds: durata * 1_000_000) }
+        if let r = scelta?(system, prompt) { return r }
         if system.contains("cortometraggi") { return Self.storia(prompt) }
         return risposta
     }
@@ -64,31 +70,77 @@ extension ChatStore {
     }
 }
 
+@MainActor final class MacStudio { static let shared = MacStudio(); var coda = false; func raccogli(_ s: AppStore) async {}; func affida(_ p: VideoProject, altri: Int, store: AppStore) -> Bool { false } }
+@MainActor final class VoiceModelStore { nonisolated(unsafe) static var isReady = true }
+final class TempoInPiu { init(_ s: String) {}; func fine() {} }
+enum FotoProfilo { static func fai(_ n: String, palette: Palette) -> Data? { Data("foto".utf8) } }
+enum BannerMaker { static func make(title: String, tagline: String, palette: Palette) -> Data? { Data("banner".utf8) } }
+enum YouTubeLinks { static func channel(_ c: String) -> URL { URL(string: "https://m.youtube.com/channel/\(c)")! } }
+enum Sottofondo { static func autopilotaPartito(_ u: UUID?) {} }
+final class GoogleAuth {
+    struct Tokens: Codable { var accessToken = "t"; var permessi: String? = nil; func ha(_ p: String) -> Bool { permessi?.contains(p) == true } }
+    enum AuthError: Error { case failed(String) }
+    @MainActor static let shared = GoogleAuth()
+    /// Quello che fa la persona mentre l'app aspetta la rete.
+    @MainActor static var intanto: (() -> Void)?
+    @MainActor func accessToken(for c: Channel) async throws -> String { Self.intanto?(); return "t" }
+    func signIn(inPiu: [String]) async throws -> Tokens { Tokens(permessi: inPiu.joined(separator: " ")) }
+    static func puoSottotitoli(_ c: Channel) -> Bool { Keychain.load(c.id)?.ha(YouTubeExtra.permessoSottotitoli) ?? false }
+    static func facoltativi(_ c: [Channel]) -> [String] { [] }
+}
+enum Keychain {
+    nonisolated(unsafe) static var t = GoogleAuth.Tokens(permessi: YouTubeExtra.permessoSottotitoli), tolti = 0
+    static func load(_ id: UUID) -> GoogleAuth.Tokens? { t }
+    static func save(_ x: GoogleAuth.Tokens, for: UUID) -> Bool { t = x; return true }
+    static func delete(_ id: UUID) { tolti += 1 }
+}
+
 @MainActor final class AppStore: ObservableObject {
+    init() {}
     @Published var channels: [Channel] = []
     @Published var projects: [VideoProject] = []
     @Published var busy: String? = nil
     @Published var autopilotRunning = false
     @Published var autopilotRiposa = false
+    var working: Bool { busy != nil || autopilotRunning }
     var libero: Bool { busy == nil && (!autopilotRunning || autopilotRiposa) }
-    var progress = 0.0, errorMessage: String?, createFailure = "", rotto = false, creati: [String] = [], caricati: [UUID] = [], pilotaDa: UUID?? = nil
+    var progress = 0.0, errorMessage: String?, createFailure = "", provaAltroArgomento = false, autoUpload = true, quotaBlockedUntil: Date?
+    var continuous = false, everyHours = 6, runningTask: Task<Void, Never>?, giroAutopilota = UUID()
+    // per le prove
+    var rotto = false, rompi: Set<String> = [], fallisci: Set<String> = [], creati: [String] = [], caricati: [UUID] = [], mandati: [String] = [], registro: [String] = []
+    var lento: UInt64 = 400, pilotaFinto = false, pilotaDa: UUID?? = nil, ritocca: ((inout VideoProject) -> Void)?, guide: [String] = [], testi: [String] = [], scelto: (String, String)?
+    var titoliCaricati: [String] { caricati.compactMap { i in projects.first { $0.id == i }?.youtubeTitle } }
     let docs = FileManager.default.temporaryDirectory
-    func save() {}
-    func update(_ p: VideoProject) { if let i = projects.firstIndex(where: { $0.id == p.id }) { projects[i] = p } else { projects.insert(p, at: 0) } }
+    var videosDir: URL { docs.appendingPathComponent("Videos") }
+    func videoURL(_ p: VideoProject) -> URL? { p.videoFile.map { videosDir.appendingPathComponent($0) } }
+    /// Un video col suo file, come dopo un rendering.
+    func girato(_ p: VideoProject) -> VideoProject {
+        var q = p; q.status = .rendered; q.videoFile = "\(p.id).mp4"
+        try? FileManager.default.createDirectory(at: videosDir, withIntermediateDirectories: true); try? Data("x".utf8).write(to: videoURL(q)!)
+        return q
+    }
     var engine: (any LLMEngine)? { MLXEngine.shared }
+    var team: AgentTeam { AgentTeam(engine: engine) { [weak self] a, m in await MainActor.run { self?.log(a, m) } } }
+    func save() {}
     nonisolated static func diary(_ s: String) {}
-    func log(_ a: String, _ m: String) { ChatStore.shared.passo(agente: a, m) }
+    func log(_ a: String, _ m: String) { registro.append("\(a): \(m)"); ChatStore.shared.passo(agente: a, m) }
     func channel(_ id: UUID) -> Channel? { channels.first { $0.id == id } }
-    func update(_ c: Channel) { if let i = channels.firstIndex(where: { $0.id == c.id }) { channels[i] = c } else { channels.append(c) } }
-    func createProject(channel c: Channel, topic: String?, kind: VideoKind?, extraResearch: String = "", pagine: [LinkReader.Page] = [], guida: String = "") async -> VideoProject? {
-        let s = ChatStore.shared.apri(.copione, "Scrivo", canale: c.id); busy = "Scrivo"
+    func update(_ p: VideoProject) { if let i = projects.firstIndex(where: { $0.id == p.id }) { projects[i] = p } else { projects.insert(p, at: 0) } }
+    func update(_ c: Channel) { if let i = channels.firstIndex(where: { $0.id == c.id }) { channels[i] = c } else { var n = c; n.decide = n.decide ?? .insieme; channels.append(n) } }
+    func createProject(channel c: Channel, topic: String?, slot: Int = 0, kind: VideoKind? = nil, extraResearch: String = "", pagine: [LinkReader.Page] = [], guida: String = "", indicazioni: Indicazioni? = nil) async -> VideoProject? {
+        createFailure = ""; provaAltroArgomento = false; creati.append(c.title)
+        let s = ChatStore.shared.apri(.copione, "Scrivo", canale: c.id), t = topic ?? "senza argomento"; busy = "Scrivo"
         defer { busy = nil }
+        if fallisci.contains(t) { ChatStore.shared.chiudi(s, ok: false); createFailure = "Non ho trovato fatti."; provaAltroArgomento = true; return nil }
         try? await Task.sleep(nanoseconds: 50_000_000)
         guard !Task.isCancelled else { ChatStore.shared.chiudi(s, ok: false); createFailure = "fermato"; return nil }
         log("Sceneggiatore", "copione pronto")
-        var p = VideoProject(channelId: c.id, topic: topic ?? "x"); p.youtubeTitle = topic ?? "senza argomento"
+        var p = VideoProject(channelId: c.id, topic: topic ?? "x"); p.youtubeTitle = t; p.kind = kind ?? .short
+        p.description = "Tutto su \(t.lowercased())."; p.shots = (1...5).map { Shot(narration: "\(t): cosa vera numero \($0) raccontata bene.") }; p.factsChecked = true
         ritocca?(&p); guide.append(guida); testi.append(extraResearch)
-        projects.insert(p, at: 0); creati.append(c.title); ChatStore.shared.chiudi(s, ok: true, progetto: p.id)
+        let r = richieste(indicazioni, canale: c.id, argomento: t); r?.applica(&p)
+        if ritocca == nil { await rifinisci(&p, team: team, canale: c, richieste: r) }
+        update(p); ChatStore.shared.chiudi(s, ok: true, progetto: p.id)
         return p
     }
     var inRendering: Task<Void, Never>?
@@ -101,25 +153,51 @@ extension ChatStore {
         let s = ChatStore.shared.apri(.rendering, "Video", canale: p.channelId, progetto: p.id)
         busy = "Rendering \(p.youtubeTitle)"; progress = 0.43; defer { busy = nil }
         await MLXEngine.shared.turno.entraSempre(); defer { MLXEngine.shared.turno.esci() }
-        try? await Task.sleep(nanoseconds: 400_000_000)
-        let ok = !Task.isCancelled && !rotto
-        if let i = projects.firstIndex(where: { $0.id == p.id }) { projects[i].status = ok ? .rendered : (rotto ? .failed : .draft) }
+        try? await Task.sleep(nanoseconds: lento * 1_000_000)
+        let male = rotto || rompi.contains(p.topic), ok = !Task.isCancelled && !male
+        var q = projects.first(where: { $0.id == p.id }) ?? p; do { q.lastError = male ? "si e' fermato" : nil; if ok { q = girato(q) } else { q.status = male ? .failed : .draft }; update(q) }
         ChatStore.shared.chiudi(s, ok: ok)
     }
+    // le stesse righe di guardia dell'app
     func upload(_ p: VideoProject) async {
+        if fermaPubblicazione(p) { return }
+        if let u = quotaBlockedUntil, u > Date() { return }
         try? await Task.sleep(nanoseconds: 50_000_000)
-        if let i = projects.firstIndex(where: { $0.id == p.id }) { projects[i].status = .uploaded; projects[i].youtubeVideoId = "abc" }; caricati.append(p.id)
+        if let i = projects.firstIndex(where: { $0.id == p.id }) { projects[i].status = .uploaded; projects[i].youtubeVideoId = "yt\(caricati.count)" }; caricati.append(p.id)
     }
-    func runAutopilot() { autopilotRunning = true; pilotaDa = .some(ContestoChat.conversazione) }
-    func stopAutopilot() { autopilotRunning = false }
-    func trending(for: Channel, force: Bool) async -> [YouTubeAPI.TopVideo] { [] }
-    func refreshStats() async {}; func refreshBranding(_ c: Channel) async -> String { "" }
-    func applyBanner(_ c: Channel, tagline: String?) async -> (URL?, String) { (nil, "") }
+    // caricaDaSolo, uploadPending, refreshStats, runAutopilotVero, stopAutopilot, modifica, finisciPubblicazione e tolta sono quelle vere (app.sh)
+    func runAutopilot(only: UUID? = nil) {
+        guard pilotaFinto else { runAutopilotVero(only: only); return }
+        autopilotRunning = true; pilotaDa = .some(ContestoChat.conversazione)
+    }
+    func manda(_ cosa: String, _ p: VideoProject, _ c: Channel, video: String, token: String) async throws -> Bool { mandati.append(cosa); return true }
+    func finisciTutte() async {}
+    func trending(for: Channel, force: Bool = false) async -> [YouTubeAPI.TopVideo] { [.init(id: "1", title: "I delfini piu' veloci", channel: "x", views: 12_000)] }
+    func refreshBranding(_ c: Channel) async -> String {
+        guard let m = try? await preparaTesti(c, descrizione: "Curiosita' vere sugli animali, spiegate semplici, ogni settimana. Guadagni sicuri garantiti!", parole: ["polpo", "mare"]) else { return "" }
+        Gestione.shared.metti(m); return "ok"
+    }
+    func applyBanner(_ c: Channel, tagline: String? = nil) async -> (URL?, String) { (nil, "niente disegno su Linux") }
     func makeCalendar(_ c: Channel, days: Int) async -> String { "calendario di \(c.title)" }
     func nextKind(for: Channel) -> VideoKind { .short }; func writeChannelFolder(_ c: Channel) {}
     func newChannel(title: String, brief: String) -> Channel { let c = Channel(title: title); update(c); return c }
-    var ritocca: ((inout VideoProject) -> Void)?, guide: [String] = [], testi: [String] = [], scelto: (String, String)?   // per tools/prove/link
     func connectChannel(into: UUID?) async { if let s = scelto, let i = into, var c = channel(i) { c.youtubeChannelId = s.0; c.title = s.1; update(c) } }
     func exportTrainingData(quiet: Bool) throws -> URL { docs }
+    func memory(for c: Channel, projects: [VideoProject]) -> AgentTeam.AgentMemory { AgentTeam.AgentMemory(lessons: []) }
+    static func agentDescription(_ p: VideoProject) -> String { p.description }
+    static func nomeCartella(_ p: VideoProject) -> String { "2026-12-25 \(p.youtubeTitle)" }
+    static func nextQuotaReset() -> Date { Date().addingTimeInterval(traQuanto) }
+    nonisolated(unsafe) static var traQuanto = 3600.0, traduzioniRotte = false, giriTraduzioni = 0
+    func copertineSeMancano(_ id: UUID) async {}
+    func rifaiTraduzioni(_ id: UUID) async {
+        guard let i = projects.firstIndex(where: { $0.id == id }), let c = channel(projects[i].channelId) else { return }
+        Self.giriTraduzioni += 1
+        projects[i].traduzioni = Traduttore.richieste(c).map { Traduzione(lingua: $0.id, titolo: "T \($0.id)", descrizione: "D", righe: projects[i].shots.map { _ in "x" }, impronta: Traduttore.impronta(projects[i]), problemi: Self.traduzioniRotte ? ["frase 1: riga vuota"] : []) }
+    }
+    func preparaAudio(_ id: UUID) async {
+        guard let i = projects.firstIndex(where: { $0.id == id }) else { return }
+        for j in (projects[i].traduzioni ?? []).indices { let f = "a-\(id)-\(j).m4a"; try? Data("a".utf8).write(to: docs.appendingPathComponent(f)); projects[i].traduzioni?[j].audio = f }
+    }
+    func accendiSottotitoli(_ id: UUID) async { if var c = channel(id) { c.sottotitoliSuYouTube = true; update(c) } }
 }
 actor PromptCollector { private var r: [String: PromptRecord] = [:]; func add(_ a: String, _ x: PromptRecord) { r[a] = x }; func all() -> [String: PromptRecord] { r } }

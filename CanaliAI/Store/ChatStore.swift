@@ -42,7 +42,7 @@ final class ChatStore: ObservableObject {
     @Published var corrente: InAttesa?
     @Published var fermando = false
     var lavoro: Task<Void, Never>?
-    var caricamenti: [UUID: Task<Void, Never>] = [:]
+    var caricamenti: [UUID: Task<String?, Never>] = [:]
     weak var negozio: AppStore?
     var ascolti: Set<AnyCancellable> = []
     var salvataggio: Task<Void, Never>?
@@ -98,13 +98,21 @@ final class ChatStore: ObservableObject {
     }
 
     /// Risponde a un messaggio (gia' in conversazione). La chiama la coda, uno alla volta: per mandarne uno si usa `invia`.
-    func elabora(_ text: String, store: AppStore) async {
-        let mia = ContestoChat.conversazione ?? Conversazione.generale
+    /// L'ordine conta: il primo che riconosce la frase se la prende. `vista` = l'ultima cosa detta dall'app quando l'hai scritta.
+    func elabora(_ text: String, vista: UUID? = nil, store: AppStore) async {
+        let mia = conversazioneOra
         let history = messages.di(mia).dropLast().filter { $0.attivita == nil && !$0.text.isEmpty }.suffix(8).map { ($0.fromUser, $0.text) }
-        if let r = MediaScena.shared.rispondi(text) { post(r); return }
-        if await LavoriStore.shared.prendi(text, store: store) { return }   // rifare un video, canale nuovo, copertine e lingue
-        if Self.isBrowserTask(text) { pages = await naviga(text, store: store); return }
         let urls = LinkReader.links(in: text)
+        // 1. si', no e scelte per la proposta aperta; poi i diritti sulle foto (servono parole esplicite)
+        if urls.isEmpty, await rispostaAperta(text, vista: vista, store: store) { return }
+        if let r = MediaScena.shared.rispondi(text) { post(r); return }
+        // 2. rifare un video, canale nuovo, copertine e lingue
+        if await LavoriStore.shared.prendi(text, vista: vista, store: store) { return }
+        // 3. piano, chi decide, profilo, commenti
+        if urls.isEmpty, await gestisci(text, vista: vista, store: store) { return }
+        // 4. browser
+        if Self.isBrowserTask(text) { pages = await naviga(text, store: store); return }
+        // 5. link e fonti; 6. il resto, col modello
         if !urls.isEmpty {
             var read: [LinkReader.Page] = []
             for u in urls.prefix(2) {
@@ -121,7 +129,8 @@ final class ChatStore: ObservableObject {
         var reply: ChatBrain.Reply
         var record: PromptRecord?
         var answer: String?
-        let quick = LavoriStore.soloInfo(text) ? nil : Storie.azione(text, titolo: urls.isEmpty && !qui ? nil : pages.first?.title) ?? ChatBrain.quickIntent(text)
+        // il "non" vale per tutti i modi di chiedere un video, storie comprese
+        let quick = LavoriStore.soloInfo(text) ? nil : (Self.vietaVideo(text) ? nil : Storie.azione(text, titolo: urls.isEmpty && !qui ? nil : pages.first?.title)) ?? Self.comandoSicuro(text)
         if let engine = store.engine {
             let system = ChatBrain.system(state: statoPerIlModello(store))
             let prompt = ChatBrain.prompt(history: history, message: text) + linkContext
@@ -142,6 +151,7 @@ final class ChatStore: ObservableObject {
             reply = ChatBrain.Reply(reply: quick == nil ? "Senza modello AI capisco solo i comandi semplici: \"fai uno Short\", \"video lungo su…\", \"pubblica\", \"stato\", \"mostra\". Scaricalo in Impostazioni." : "Ok!", action: quick)
         }
         guard !Task.isCancelled else { return }   // Stop: nemmeno l'azione parte
+        if reply.action?.name.hasPrefix("crea_") == true, Self.vietaVideo(text) { reply.action = nil }      // il modello puo' perdersi il "non"
         if let record, let enc = try? JSONEncoder.sorted.encode(reply) { answer = String(data: enc, encoding: .utf8) }
         post(reply.reply, record: record, answer: answer)
         if var action = reply.action {
@@ -178,10 +188,16 @@ final class ChatStore: ObservableObject {
             if !store.libero { rimanda(a, detto: said, "Sto lavorando (\(store.busy ?? "autopilota")): il video e' in coda, lo faccio appena finisco."); return }
             var c = channel()
             if c == nil { let ai = Channel.aiPreset(); store.update(ai); c = ai; post("Non avevi canali: ho creato \"AI Spiegata\".") }
-            guard let c else { return }
+            guard let c, store.puoProdurre(c, .utente) else { return }
             let long = a.name == "crea_lungo"
             let extra = pages.isEmpty ? "" : "\n\nFONTE MANDATA DALL'UTENTE:\n" + pages.map { "[\($0.title)] \($0.text.prefix(1200))" }.joined(separator: "\n")
-            guard var p = await store.createProject(channel: c, topic: a.topic, kind: long ? .long : .short, extraResearch: extra, pagine: pages) else {
+            let (ind, _) = Indicazioni.leggi(Self.senzaCanale(said, c))      // durata, tono, frasi, cosa evitare: alla lettera
+            if let no = ind.nonCapite {
+                let pulito = no.reduce(said) { $0.replacingOccurrences(of: $1, with: "") }
+                chiedi("Questo non so farlo o non l'ho capito: \(no.map { "\"\($0)\"" }.joined(separator: ", ")). Faccio lo stesso il video senza?", .crea(ChatBrain.Action(name: a.name, channel: c.title, topic: ind.argomento ?? a.topic), detto: pulito))
+                return
+            }
+            guard var p = await store.createProject(channel: c, topic: pages.isEmpty ? ind.argomento ?? a.topic : a.topic, kind: long ? .long : .short, extraResearch: extra, pagine: pages, indicazioni: ind) else {
                 store.errorMessage = nil
                 post("Non ho fatto il video. \(store.createFailure)")
                 return
@@ -192,7 +208,8 @@ final class ChatStore: ObservableObject {
             post("Scritto: \"\(p.youtubeTitle)\" (\(p.shots.count) scene\(long ? ", \(p.chapters?.count ?? 0) capitoli" : "")). Ora voce e 3D…", projectId: p.id)
             await store.render(p)
             p = store.projects.first { $0.id == p.id } ?? p
-            if p.status == .rendered {
+            if p.status == .rendered, case .chiedi = store.decisione(p, .utente) { chiediOk(p, store: store) }
+            else if p.status == .rendered {
                 post(String(format: "Pronto! %d:%02d min. Guardalo qui sotto: se ti piace tocca Pubblica, se no dimmi cosa cambiare.",
                             Int(p.totalDuration) / 60, Int(p.totalDuration) % 60), projectId: p.id)
             } else {
@@ -303,24 +320,28 @@ final class ChatStore: ObservableObject {
                 if !store.channels.contains(where: \.autopilot), var c = channel() { c.autopilot = true; store.update(c); any = true }
                 if !store.channels.contains(where: \.autopilot) { post("Non hai ancora canali: dimmi \"crea il canale AI\"."); return }
                 ContestoChat.$conversazione.withValue(nil) { store.runAutopilot() }   // ogni canale lavora nella sua conversazione
-                post("Autopilota avviato\(any ? " (l'ho attivato sul canale)" : ""): preparo, renderizzo e pubblico da sola. Tieni l'app aperta e il telefono in carica.")
+                post("Autopilota avviato\(any ? " (l'ho attivato sul canale)" : ""): dove fa tutto lui preparo e pubblico da sola, dove si decide insieme faccio le idee approvate e ti chiedo prima di pubblicare. Tieni l'app aperta e il telefono in carica.")
             }
         case "aggiorna_canale":
             guard let c = channel() else { post("Prima crea un canale (dimmi \"crea il canale AI\")."); return }
             post("Scrivo descrizione e parole chiave di \(c.title) guardando i video che vanno…")
             post(await store.refreshBranding(c))
+            chiediModifica(c.id)
         case "copertina":
             guard let c = channel() else { post("Prima crea un canale."); return }
             let scheda = apri(.copertina, "Copertina di \(c.title)")
             let (file, msg) = await store.applyBanner(c, tagline: a.value)
             chiudi(scheda, ok: file != nil, immagine: file.map { String($0.path.dropFirst(store.docs.path.count + 1)) })
             post(msg, image: file.map { String($0.path.dropFirst(store.docs.path.count + 1)) })
+            if let m = Gestione.shared.modifiche.last(where: { if case .copertina = $0.cosa { $0.canale == c.id } else { false } }), file != nil { chiedi(m.testo + "\n" + Gestione.domanda, .modifica(m.id)) }
         case "calendario":
             guard let c = channel() else { post("Prima crea un canale (dimmi \"crea il canale AI\")."); return }
             if !store.libero { rimanda(a, detto: said, "Sto lavorando (\(store.busy ?? "autopilota")): il calendario e' in coda, lo faccio appena finisco."); return }
             let days = Int((a.value ?? "").filter(\.isNumber)).map { max(1, min(14, $0)) } ?? 7
             post("Lo Stratega pianifica \(days) giorni di \(c.title) (argomenti nuovi, orari studiati)…")
-            post(await store.makeCalendar(c, days: days) + "\nL'autopilota li fa in quest'ordine e li programma su YouTube. Vuoi cambiare qualcosa? Dimmelo.")
+            let calendario = await store.makeCalendar(c, days: days)
+            if store.channel(c.id)?.guidato == true { mostraProposte(calendario, canale: c.id); return }
+            post(calendario + "\nL'autopilota li fa in quest'ordine e li programma su YouTube. Vuoi cambiare qualcosa? Dimmelo.")
         case "orari":
             guard let c = channel() else { post("Prima crea un canale."); return }
             let mine = store.projects.filter { $0.channelId == c.id }
@@ -345,7 +366,7 @@ final class ChatStore: ObservableObject {
             } else if let e = store.errorMessage { post("Non collegato: \(e)"); store.errorMessage = nil }
         case "nuovo_canale_ai":
             store.update(Channel.aiPreset())
-            post("Creato \"AI Spiegata\": Shorts + video lunghi in italiano, gli argomenti li scelgo io. Collegalo a YouTube da Canali quando vuoi.")
+            post("Creato \"AI Spiegata\": Shorts + video lunghi in italiano, le idee le propongo io e le approvi tu (o dimmi \"fai tutto tu\"). Collegalo a YouTube da Canali quando vuoi.")
         case "addestra":
             do {
                 _ = try store.exportTrainingData(quiet: true)
@@ -353,7 +374,7 @@ final class ChatStore: ObservableObject {
                 post("Richiesta pronta (anche le chat con 👍). Collega l'iPhone al Mac col cavo: il Mac addestra da solo con LoRA, fa l'esame e mi rimette il modello nuovo. Lo stato lo vedi qui in alto e in Impostazioni > Aiuto dal Mac.")
             } catch { post("Non riesco a preparare i dati: \(error.localizedDescription)") }
         default:
-            break
+            await azioneGestione(a, canale: channel(), said: said, store: store)
         }
     }
 
@@ -379,7 +400,7 @@ extension AppStore {
     /// Riassunto per la chat: canali, ultimi video, cosa sta facendo. Corto: il contesto del telefono e' prezioso.
     /// `solo`: un canale soltanto (la chat di quel canale).
     func chatState(solo: UUID? = nil) -> String {
-        var s = "Adesso: \(busy ?? (autopilotRunning ? "autopilota in corso" : "libera"))\n"
+        var s = "Adesso: \(busy ?? (libero ? "libera" : "autopilota in corso"))\n"
         if channels.isEmpty { s += "Nessun canale.\n" }
         for c in channels where solo == nil || c.id == solo {
             let mine = projects.filter { $0.channelId == c.id }

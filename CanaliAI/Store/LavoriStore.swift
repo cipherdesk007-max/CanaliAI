@@ -105,9 +105,13 @@ final class LavoriStore: ObservableObject {
 
     /// Il lavoro di cui parla l'ultima cosa detta dall'app: "si'", "no", "annulla" e le risposte valgono solo per quello.
     func inAttesa(_ c: UUID) -> UUID? {
-        guard let ultimo = chat?.messages.di(c).last(where: { !$0.fromUser && $0.attivita == nil })?.id else { return nil }
+        guard let ultimo = chat?.ultimoDetto(c) else { return nil }
         return lavori.last { $0.conversazione == c && $0.aperto && $0.messaggio == ultimo }?.id
     }
+    /// Ci si sta ancora lavorando: nessun altro lo carica.
+    func ciLavora(_ progetto: UUID) -> Bool { lavori.contains { $0.progetto == progetto && $0.id == attivo && $0.tipo == .rifai && $0.stato == .inCorso } }
+    /// Cosa guardare in un video rifatto da un link, prima di pubblicarlo.
+    func dubbio(_ progetto: UUID) -> String? { lavori.last { $0.progetto == progetto && $0.avviso != nil }?.avviso }
     func annullaDallaChat(_ c: UUID) {
         guard let id = inAttesa(c), let l = lavoro(id) else { return }
         ContestoChat.$conversazione.withValue(c) {
@@ -117,8 +121,8 @@ final class LavoriStore: ObservableObject {
         }
     }
 
-    /// true = la frase era per un lavoro su YouTube e ci pensa lui.
-    func prendi(_ testo: String, store: AppStore) async -> Bool {
+    /// true = la frase era per un lavoro su YouTube e ci pensa lui. `vista`: l'ultima cosa detta dall'app quando l'hai scritta.
+    func prendi(_ testo: String, vista: UUID? = nil, store: AppStore) async -> Bool {
         guard chat != nil else { return false }
         let c = qui, miei = lavori.filter { $0.conversazione == c && $0.aperto }
         // "si'", "fatto" e le risposte valgono solo se l'ultima cosa detta dall'app e' di questo lavoro
@@ -126,6 +130,11 @@ final class LavoriStore: ObservableObject {
         // "cambia nome: Miniature Magiche" corregge il canale guidato, non le copertine dei video online
         if let l = mio, l.stato == .proposto, l.nuovo != nil, CanaleGuidato.correzione(testo) != nil { await rispostaCanale(l.id, testo, store: store); return true }
         if let r = ComandoYouTube.risposta(testo) {
+            // la proposta e' arrivata dopo che avevi scritto: non si indovina, si richiede
+            if let l = mio, let vista, vista != l.messaggio, r == .si || r == .no {
+                if l.nuovo == nil { scheda(l.id) }
+                di(l.id, "Per non sbagliare te lo richiedo: " + (l.nuovo?.domanda ?? "guarda la proposta qui sopra. Va bene? \"si'\" o \"no\".")); return true
+            }
             switch r {
             case .fatto:
                 if let l = mio ?? miei.last(where: { $0.stato == .aspettaTe }), l.stato == .aspettaTe { await fatto(l.id, store: store); return true }
@@ -268,6 +277,7 @@ final class LavoriStore: ObservableObject {
     private func rifai(_ id: UUID, _ store: AppStore) async {
         guard let chat, let l = lavoro(id), let v = l.video, let p = l.piano else { return }
         guard let c = l.canaleId.flatMap({ store.channel($0) }) ?? store.channels.first else { di(id, "Prima serve un canale: dimmi \"creiamo un canale nuovo\"."); return }
+        guard store.puoProdurre(c, .utente) else { return }
         cambia(id) { $0.stato = .inCorso; $0.adesso = "Cerco le fonti" }
         chat.corrente?.azione = .init(name: p.lungo ? "crea_lungo" : "crea_short", topic: p.tema)   // "pubblica" detto adesso aspetta questo video
         func fallito(_ t: String) { cambia(id) { $0.stato = .fermato; $0.adesso = nil }; di(id, t) }
@@ -328,7 +338,7 @@ final class LavoriStore: ObservableObject {
         }
         guard let x = fatto else { return }
         store.update(x)
-        cambia(id) { $0.progetto = x.id; $0.adesso = "Voce, immagini 3D e copertina"; $0.righe.append("Copione nuovo: \"\(x.youtubeTitle)\"" + (p.mio || !pulito ? "" : " (controllato: titolo e frasi non sono copiati)")) }
+        cambia(id) { $0.progetto = x.id; $0.avviso = avviso; $0.adesso = "Voce, immagini 3D e copertina"; $0.righe.append("Copione nuovo: \"\(x.youtubeTitle)\"" + (p.mio || !pulito ? "" : " (controllato: titolo e frasi non sono copiati)")) }
         await finisci(id, x, p, avviso, store)
     }
     private func finisci(_ id: UUID, _ v: VideoProject, _ p: PianoRifacimento, _ avviso: String?, _ store: AppStore) async {
@@ -338,6 +348,7 @@ final class LavoriStore: ObservableObject {
         if Task.isCancelled { return }
         guard x.status == .rendered else { cambia(id) { $0.stato = .fermato; $0.adesso = nil }; di(id, "Il rendering non e' riuscito: \(x.lastError ?? "errore sconosciuto"). Il copione e' salvo nell'Editor."); return }
         cambia(id) { $0.stato = .fatto; $0.adesso = nil }
+        if let chat, case .chiedi = store.decisione(x, .utente) { chat.chiediOk(x, store: store); return }
         di(id, "Pronto. Se ti piace tocca Pubblica, se no dimmi cosa cambiare." + (avviso.map { " " + $0 } ?? "") + (x.factsChecked == true ? "" : " Ricontrolla i fatti prima di pubblicarlo."), progetto: x.id)
     }
 
@@ -510,14 +521,14 @@ final class LavoriStore: ObservableObject {
         do {
             let t = try await GoogleAuth.shared.accessToken(for: c)
             if !n.fatti.contains("testi") {
-                try await YouTubeAPI.updateBranding(channelId: c.youtubeChannelId, description: n.descrizione, keywords: n.parole, bannerURL: nil, lingua: String(n.lingua.prefix(2)), token: t)
+                // canale appena nato, i testi li hai confermati nel riassunto: non c'e' un "prima" da ricontrollare
+                try await YouTubeGestione.cambiaCanale(c.youtubeChannelId, descrizioneVista: nil, paroleViste: nil, descrizione: n.descrizione, parole: YouTubeAPI.keywordString(n.parole), lingua: String(n.lingua.prefix(2)), token: t)
                 cambia(id) { $0.nuovo?.fatti.append("testi"); $0.righe.append("YouTube ha accettato descrizione e parole chiave") }
             }
             try Task.checkCancellation()
             if !n.fatti.contains("copertina"), let f = n.copertina {
                 adesso(id, "Mando la copertina con l'API di YouTube")
-                let u = try await YouTubeAPI.uploadBanner(file: store.docs.appendingPathComponent(f), token: t)
-                try await YouTubeAPI.updateBranding(channelId: c.youtubeChannelId, description: nil, keywords: nil, bannerURL: u, lingua: String(n.lingua.prefix(2)), token: t)
+                _ = try await YouTubeAPI.uploadBanner(file: store.docs.appendingPathComponent(f), token: t)    // la carica e la mette
                 cambia(id) { $0.nuovo?.fatti.append("copertina"); $0.righe.append("YouTube ha accettato la copertina") }
             }
             cambia(id) { $0.stato = .fatto; $0.adesso = nil; $0.nuovo?.passo = .finito; $0.link = YouTubeLinks.channel(c.youtubeChannelId).absoluteString }

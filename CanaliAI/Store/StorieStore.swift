@@ -132,6 +132,8 @@ extension ChatStore {
             guard !Task.isCancelled else { return }
             await store.render(p)
             p = store.projects.first { $0.id == p.id } ?? p
+            // e' finzione: non parte mai da sola, si guarda e si conferma (Regia.decidi)
+            if p.status == .rendered, case .chiedi = store.decisione(p, .utente) { chiediOk(p, store: store); return }
             post(p.status == .rendered ? "Pronto! E' segnato come finzione: non lo carico mai da sola. Guardalo e, se ti piace, tocca Pubblica."
                  : "Il rendering non e' riuscito: \(p.lastError ?? "errore sconosciuto").", projectId: p.id)
         }

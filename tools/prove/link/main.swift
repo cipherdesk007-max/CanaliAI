@@ -1,4 +1,5 @@
 import Foundation
+@testable import App
 // SWC="swiftc ..." bash tools/prove/link/prova.sh
 setvbuf(stdout, nil, _IOLBF, 0)
 YouTubeExtra.base = "http://127.0.0.1:" + CommandLine.arguments[1]

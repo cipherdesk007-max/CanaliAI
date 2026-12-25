@@ -346,7 +346,9 @@ private struct VideoCard: View {
                     ShareLink(item: url) { Label("Condividi", systemImage: "square.and.arrow.up") }
                     Spacer()
                     if project.status == .rendered {
-                        Button { chat.pubblica(project, store: store) } label: { Label("Pubblica", systemImage: "arrow.up.to.line") }
+                        Button {
+                            if store.channel(project.channelId)?.guidato == true { Gestione.shared.daPubblicare = .init(id: project.id) } else { chat.pubblica(project, store: store) }
+                        } label: { Label("Pubblica", systemImage: "arrow.up.to.line") }
                     }
                     if let id = project.youtubeVideoId, let u = URL(string: "https://youtu.be/\(id)") {
                         Link(destination: u) { Label("YouTube", systemImage: "play.rectangle") }

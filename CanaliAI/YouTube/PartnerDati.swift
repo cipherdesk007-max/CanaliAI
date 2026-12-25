@@ -69,6 +69,7 @@ enum PartnerDati {
         var q = URLRequest(url: u, timeoutInterval: 30)
         q.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
         let (d, r) = try await URLSession.shared.data(for: q)
+        Quota.segna(r)
         return ((r as? HTTPURLResponse)?.statusCode ?? 0, d)
     }
 

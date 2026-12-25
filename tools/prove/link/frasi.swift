@@ -1,4 +1,5 @@
 import Foundation
+@testable import App
 var male = 0, fatte = 0
 func prova(_ n: String, _ ok: Bool, _ extra: @autoclosure () -> String = "") { fatte += 1; if !ok { male += 1; print("NO  ", n, extra()) } }
 let V = "https://youtu.be/dQw4w9WgXcQ"

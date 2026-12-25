@@ -212,6 +212,19 @@ extension AppStore {
         guard let p0 = projects.first(where: { $0.id == id }), let video = p0.youtubeVideoId, let c = channel(p0.channelId), c.isConnected,
               !(p0.daFinire ?? []).isEmpty, Self.inCorso.insert(id).inserted else { return }
         defer { Self.inCorso.remove(id) }
+        // copertina o traduzioni nate dopo il tuo ok: non le hai viste, quindi si chiede prima di mandarle
+        if p0.approvato != nil, !approvatoValido(p0) {
+            let base = "sottotitoli:" + String(c.language.prefix(2)).lowercased(), nuove = p0.daFinire!.filter { $0 != base }
+            if !nuove.isEmpty {
+                let testi = altriTesti(p0)
+                Gestione.shared.metti(ModificaPubblica(canale: c.id, titolo: "Completa \"\(p0.youtubeTitle)\"", cosa: .dopoOk(video: id, cose: nuove), righe: [
+                    .init(nome: "Da mandare su YouTube", prima: "", dopo: nuove.map { $0 == "lingue" ? "titolo e descrizione nelle altre lingue" : $0.replacingOccurrences(of: ":", with: " in ") }.joined(separator: ", "))]
+                    + testi.map { .init(nome: "Traduzione", prima: "", dopo: $0) }))
+                modifica(id) { $0.daFinire?.removeAll(where: nuove.contains); if $0.daFinire?.isEmpty ?? true { $0.daFinire = nil } }
+                log("Editore", "\"\(p0.youtubeTitle)\": copertina o traduzioni pronte dopo il tuo ok, le trovi in Oggi da confermare")
+                guard projects.first(where: { $0.id == id })?.daFinire != nil else { return }
+            }
+        }
         modifica(id) { $0.tentativi = ($0.tentativi ?? 0) + 1 }
         if (p0.tentativi ?? 0) >= 12 {
             log("Editore", "\"\(p0.youtubeTitle)\": non sono riuscita a mandare \(p0.daFinire!.joined(separator: ", ")). Riprova dall'editor.")
@@ -289,7 +302,7 @@ extension AppStore {
     /// "Aggiorna su YouTube" dall'Editor, su un video gia' online.
     func aggiornaSuYouTube(_ id: UUID, soloCopertina: Bool) {
         guard let p = projects.first(where: { $0.id == id }), let c = channel(p.channelId) else { return }
-        modifica(id) { $0.daFinire = soloCopertina ? Array(Set(($0.daFinire ?? []) + ["copertina"])).sorted() : YouTubeExtra.daFare(p, c).filter { $0 != "copertina" }; $0.tentativi = nil }
+        modifica(id) { if $0.approvato != nil { $0.approvato = impronta($0) }; $0.daFinire = soloCopertina ? Array(Set(($0.daFinire ?? []) + ["copertina"])).sorted() : YouTubeExtra.daFare(p, c).filter { $0 != "copertina" }; $0.tentativi = nil }
         Task { await finisciPubblicazione(id) }
     }
 

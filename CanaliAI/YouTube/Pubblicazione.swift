@@ -1,10 +1,9 @@
 import Foundation
 
-/// L'unico posto che decide se un video puo' andare su YouTube SENZA che una persona lo guardi (autopilota e video rimasti in attesa).
-/// Quando lo chiedi tu (Editor, chat) si carica sempre: qui si spiega solo cosa conviene guardare prima.
+/// Cosa c'e' da guardare in un video prima di metterlo su YouTube. Qui si elencano i motivi; chi decide e' solo Regia.decidi.
 enum Pubblicazione {
     enum Motivo: Equatable {
-        case modello, bocciato, fantasia, immagini, fatti, simile(String)
+        case modello, bocciato, fantasia, immagini, fatti
         var testo: String {
             switch self {
             case .modello: "il testo e' quello fisso di prova, non un copione vero"
@@ -12,33 +11,21 @@ enum Pubblicazione {
             case .fantasia: "e' una storia o un'ipotesi di fantasia"
             case .immagini: "contiene immagini tue"
             case .fatti: "i fatti non sono stati controllati"
-            case .simile(let s): s
             }
         }
     }
 
-    /// Quello che si sa dal video stesso, senza confrontarlo con gli altri.
-    static func daGuardare(_ p: VideoProject) -> Motivo? {
-        if ScriptParser.isTemplateScript(p.shots.map(\.narration)) { return .modello }
-        if p.voto == -1 { return .bocciato }
-        if p.fiction == true { return .fantasia }
-        if p.shots.contains(where: { $0.media != nil }) { return .immagini }
-        return p.factsChecked == true ? nil : .fatti
+    /// Quello che si sa dal video stesso, dal piu' importante. Una storia non ha fatti da controllare: basta dire che e' una storia.
+    static func motivi(_ p: VideoProject) -> [Motivo] {
+        var m: [Motivo] = []
+        if ScriptParser.isTemplateScript(p.shots.map(\.narration)) { m.append(.modello) }
+        if p.voto == -1 { m.append(.bocciato) }
+        if p.fiction == true { m.append(.fantasia) }
+        if p.shots.contains(where: { $0.media != nil }) { m.append(.immagini) }
+        if p.factsChecked != true, p.fiction != true { m.append(.fatti) }
+        return m
     }
-
-    struct Decisione: Equatable {
-        /// nil = si puo' caricare da solo.
-        var fermo: Motivo?
-        /// Si carica, ma vale la pena dirlo.
-        var avviso: String?
-        var daSolo: Bool { fermo == nil }
-    }
-    static func decidi(_ p: VideoProject, tutti: [VideoProject], adesso: Date = Date()) -> Decisione {
-        if let m = daGuardare(p) { return Decisione(fermo: m) }
-        let g = Originalita.valuta(p, tutti: tutti, adesso: adesso)
-        if !g.daSolo { return Decisione(fermo: .simile(g.testo)) }
-        return Decisione(avviso: g.livello > .bene ? g.testo : nil)
-    }
+    static func daGuardare(_ p: VideoProject) -> Motivo? { motivi(p).first }
 
     /// Per l'Editor. nil = niente da dire.
     static func consiglio(_ p: VideoProject) -> String? {

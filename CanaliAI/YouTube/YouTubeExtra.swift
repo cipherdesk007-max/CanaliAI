@@ -26,6 +26,7 @@ enum YouTubeExtra {
         r.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
         if let corpo { r.setValue(tipo, forHTTPHeaderField: "Content-Type"); r.httpBody = corpo }
         let (d, resp) = try await URLSession.shared.data(for: r)
+        Quota.segna(resp)
         let code = (resp as? HTTPURLResponse)?.statusCode ?? 0
         guard (200..<300).contains(code) else { throw YouTubeAPI.APIError.http(code, String(data: d, encoding: .utf8) ?? "") }
         return (try? JSONSerialization.jsonObject(with: d)) as? [String: Any] ?? [:]

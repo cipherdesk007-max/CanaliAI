@@ -11,6 +11,7 @@ struct ChannelsView: View {
     var body: some View {
         NavigationStack {
             List {
+                OggiSection()
                 Section {
                     Button {
                         if clientId.isEmpty { showSetup = true } else { Task { await store.connectChannel() } }
@@ -95,6 +96,7 @@ struct ChannelSettingsView: View {
                     ForEach(["it-IT", "en-US", "es-ES", "fr-FR", "de-DE", "pt-BR"], id: \.self) { Text($0) }
                 }
             }
+            GestioneSection(id: channelId)
             Section("Voce") {
                 Picker("Voce", selection: $c.voiceIdentifier) {
                     Text("Naturale (consigliata)").tag("")

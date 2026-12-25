@@ -37,6 +37,8 @@ struct LavoroYT: Codable, Identifiable, Hashable {
     var piano: PianoRifacimento? = nil
     var nuovo: CanaleGuidato? = nil
     var progetto: UUID? = nil
+    /// Video rifatto: cosa somiglia ancora a quello di partenza. Finche' non lo confermi tu non si pubblica.
+    var avviso: String? = nil
     /// Quello che sta facendo adesso.
     var adesso: String? = nil
     var link: String? = nil
@@ -106,6 +108,7 @@ enum LavoriYouTube {
     }
     private static func elementi(_ r: URLRequest) async throws -> [[String: Any]] {
         let (d, resp) = try await URLSession.shared.data(for: r)
+        Quota.segna(resp)
         let code = (resp as? HTTPURLResponse)?.statusCode ?? 0
         guard (200..<300).contains(code) else { throw YouTubeAPI.APIError.http(code, String(data: d, encoding: .utf8) ?? "") }
         return (try JSONSerialization.jsonObject(with: d) as? [String: Any])?["items"] as? [[String: Any]] ?? []
