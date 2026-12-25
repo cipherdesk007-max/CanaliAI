@@ -15,7 +15,9 @@ if c.get("errore"):
 while visti < n:
     time.sleep(c["pausa"])
     visti += 1
-    p.write_text(str(visti))
+    q = d / "punto.tmp"          # come quello vero: un cambio di nome, mai un file a meta'
+    q.write_text(str(visti))
+    os.replace(q, p)
     print("@" + json.dumps({"fase": "addestro", "dettaglio": f"esempio {visti} di {n}", "passo": visti, "passi": n,
                             "progresso": visti / n, "loss": 0.7, "mancano_min": 1.0}), flush=True)
 shutil.copytree(job["partenza"], d / "nuovo", dirs_exist_ok=True, ignore=shutil.ignore_patterns("mlx", "*.json.x", "imparati.json"))

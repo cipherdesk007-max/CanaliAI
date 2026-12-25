@@ -30,16 +30,16 @@ ricomincia ogni N ore.
 | Parte | Come funziona | File |
 |---|---|---|
 | **Agenti AI locali** | Cinque ruoli con istruzioni fisse. Rispondono in JSON; una risposta scritta male viene recuperata (`Agents/ScriptParser.swift`) o richiesta in un formato più semplice. Se il testo non arriva, il video non si fa e l'app dice perché: mai frasi già pronte. L'aspetto di ogni video lo sceglie `Agents/LookPicker.swift` (regole in `Resources/Rules/looks.json`). | `Agents/Agents.swift` |
-| **Motore AI** | 1) **Apple Intelligence** on-device (iOS 26, nessun download). 2) **MLX** con Qwen3-4B sull'iPhone (~2,3 GB scaricati una volta). 3) **Server di casa** compatibile OpenAI: un Mac con [colibri](https://github.com/JustVugg/colibri) (`coli serve`), Ollama o LM Studio sulla stessa Wi-Fi. 4) Solo modelli predefiniti. | `Agents/LLMEngine.swift` |
+| **Motore AI** | Il modello gira dentro l'iPhone con MLX, senza server: da 2, 4 o 9 miliardi di parametri secondo la memoria libera davvero (*Chip e prestazioni*). Quello da 2 miliardi usa gli adattatori imparati sul Mac. Dove c'è, si può usare Apple Intelligence. Vedi `docs/motore.md`. | `Agents/MLXEngine.swift`, `Agents/ModelTier.swift` |
 | **Regole** | Le regole di `cinematic-3d-video` (un eroe per scena, camera sempre in movimento, max 6 parole a schermo, scene ≥ 2 s, palette di 3 colori, area sicura degli Shorts) sono istruzioni per gli agenti **e** controlli automatici del QA. | `Agents/RuleBook.swift` |
 | **3D** | Motore Three.js costruito sul template di `cinematic-3d-video` (MIT), con 5 stili: rivelazione titolo, prodotto girevole, volo nel tunnel, città di cubi, sfere astratte. Gli agenti scrivono solo uno *spec* JSON e la pagina lo trasforma in scene. Le scene pulsano col volume della voce. | `Resources/Scene/index.html` |
 | **Rendering** | Come `render.mjs`, ma sull'iPhone: orologio virtuale, `window.seek(t)` fotogramma per fotogramma in una WKWebView, poi H.264 con AVAssetWriter. 1080×1920 o 1920×1080, 30 fps. | `Render/SceneRenderer.swift` |
-| **Voci** | AVSpeechSynthesizer offline: voci Premium di iOS o la tua **Voce personale**. Ogni frase decide la durata della sua scena. | `Render/VoiceEngine.swift` |
+| **Voci** | Voce naturale Supertonic 3 dentro l'iPhone (circa 400 MB, scaricati una volta): più prese per frase e si tiene la migliore. Riserva: voci di Apple o la tua **Voce personale**. Ogni frase decide la durata della sua scena. | `Voice/`, `Render/VoiceEngine.swift` |
 | **YouTube multi-account** | OAuth con PKCE, un login per canale (anche brand account), token nel Portachiavi. Caricamento "resumable", pubblicazione programmata, flag "contenuto sintetico" attivo. | `YouTube/` |
 | **Memoria che migliora** | Per ogni canale: lezioni del Critico, correzioni del QA, confronto tra video più e meno visti. Il copione del video più visto diventa l'esempio da imitare. Tutto torna nei prompt di ogni nuovo video. | `Store/AppStore.swift`, `Agents/Agents.swift` |
 | **Critico** | Dà un voto al copione (gancio, fatti, ritmo); sotto 7/10 lo fa riscrivere. Ogni agente riprova da solo se il JSON non è valido. | `Agents/Agents.swift` |
 | **Sottotitoli** | Parola per parola, a gruppi di 4, con animazione "pop" e la parola detta colorata: la tecnica dei migliori Shorts. | `Resources/Scene/index.html` |
-| **Musica** | Generata dall'app (accordi e battito, 4 progressioni), si abbassa quando parla la voce; nessun copyright. | `Render/VoiceEngine.swift` |
+| **Musica ed effetti** | Generati dall'app secondo stile e atmosfera, con i tagli sul battito; si abbassano quando parla la voce; nessun copyright. | `Render/MusicEngine.swift`, `Render/SFXEngine.swift`, `Render/AudioMaster.swift` |
 | **Miniatura** | Il fotogramma col titolo, caricato in automatico (serve il canale verificato su youtube.com/verify). | `Render/SceneRenderer.swift` |
 | **Addestramento** | Distillazione da un modello grande + LoRA sul Mac; esempi scritti a mano già pronti. Vedi `training/README.md`. | `training/` |
 | **Editor** | Titolo, descrizione, tag, data di uscita; scene modificabili (stile, forma, narrazione, testo), anteprima 3D dal vivo, rendering, condivisione, caricamento. | `Views/EditorView.swift` |
@@ -118,6 +118,6 @@ Per provare il motore 3D su un computer: `node render.mjs CanaliAI/Resources/Sce
 (con `render.mjs` di cinematic-3d-video), oppure apri la pagina con `?live` da un server locale.
 
 ## Novità: PC collegato, training su Mac Intel, browser YouTube
-- **CanaliAI PC** (`training/pc/`): doppio clic sul Mac, l'iPhone lo trova da solo sulla Wi-Fi (Bonjour) e si abbina con un codice di 6 cifre. Il PC risponde agli agenti e addestra il modello con PyTorch, anche su **Mac Intel con macOS 13**. Guida: `training/pc/README.md`.
+- **CanaliAI PC** (`training/pc/`): programma per il Mac, collegato solo col cavo USB. Addestra il modello e aiuta l'iPhone a fare i video. Guida: `training/pc/README.md`.
 - **Modello dentro l'iPhone**: il notebook Colab `training/colab/CanaliAI_training_iPhone.ipynb` addestra il modello sulla GPU gratuita, lo converte in MLX 4-bit e lo carica su Hugging Face.
 - **Browser interno**: in ogni canale ci sono "Apri YouTube Studio", le statistiche e il canale; nell'editor "Modifica in YouTube Studio". Usa Safari, quindi gli accessi a Google restano validi.
