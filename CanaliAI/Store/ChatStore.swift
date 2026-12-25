@@ -55,6 +55,7 @@ final class ChatStore: ObservableObject {
         guard let i = messages.firstIndex(where: { $0.id == m.id }) else { return }
         messages[i].rating = messages[i].rating == value ? nil : value
         save()
+        if let p = m.projectId { store.vota(p, messages[i].rating) }
         if value < 0, messages[i].rating == -1 {
             post("Ok, dimmi cosa cambiare e lo imparo per i prossimi video.")
         }
@@ -232,7 +233,8 @@ final class ChatStore: ObservableObject {
                      + "\nGli agenti usano questi risultati per scegliere i prossimi argomenti.")
             }
         case "impara":
-            guard var c = channel(), let lesson = a.value, !lesson.isEmpty else { post("Dimmi cosa vuoi che impari."); return }
+            // il modello puo' aver letto una pagina web: si impara solo quello che somiglia alle tue parole
+            guard var c = channel(), let v = a.value, !v.isEmpty, let lesson = Curatore.dettata(v, detto: said) else { post("Dimmi con parole tue cosa vuoi che impari."); return }
             c.learn(lesson)
             store.update(c)
             post("Salvato nella memoria di \(c.title): \"\(lesson)\". Lo seguo da ora in ogni video.")
@@ -315,11 +317,11 @@ final class ChatStore: ObservableObject {
 
     /// Esempi di training dalla chat: risposte con 👍, oppure con azione e senza 👎. Mai quelle con 👎.
     func trainingExamples() -> [(PromptRecord, String)] {
-        messages.compactMap { m in
-            guard let r = m.record, let a = m.answer, m.rating != -1 else { return nil }
+        MemoriaEsempi.unici(messages.compactMap { m in
+            guard let r = m.record, let a = m.answer, m.rating != -1, !MemoriaEsempi.daPagina(r) else { return nil }
             let good = m.rating == 1  // solo le risposte che hai approvato con 👍: il modello non impara dai suoi errori
             return good ? (r, a) : nil
-        }
+        })
     }
 }
 

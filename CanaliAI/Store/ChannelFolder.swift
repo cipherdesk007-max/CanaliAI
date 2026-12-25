@@ -25,8 +25,10 @@ enum ChannelFolder {
         var s = "# \(c.title) — memoria\n\n"
         s += "- Nicchia: \(c.niche)\n- Tono: \(c.tone)\n- Lingua: \(c.language)\n- Video: \(c.contentMix.label) · \(c.videosPerDay) al giorno\n"
         if let b = c.brief, !b.isEmpty { s += "\n## Cosa vuoi da questo canale\n\(b)\n" }
-        s += "\n## Lezioni imparate (gli agenti le rileggono a ogni video)\n"
-        s += c.lessons.isEmpty ? "Ancora nessuna.\n" : c.lessons.map { "- \($0)" }.joined(separator: "\n") + "\n"
+        s += "\n## Lezioni imparate (a ogni video gli agenti rileggono quelle che servono)\n"
+        s += c.lessons.isEmpty ? "Ancora nessuna.\n" : c.lessons.map { "- \($0)\(MemoriaTesti.nota($0, c).map { " _(\($0))_" } ?? "")" }.joined(separator: "\n") + "\n"
+        let tolte = c.quaderno?.tolte ?? []
+        if !tolte.isEmpty { s += "\n## Messe da parte\n" + tolte.map { "- \($0.testo) — \($0.motivo)" }.joined(separator: "\n") + "\n" }
         return s
     }
 

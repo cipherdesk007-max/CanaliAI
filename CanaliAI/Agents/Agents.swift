@@ -16,7 +16,7 @@ enum AgentError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .noModel:
-            "Nessun modello AI attivo, quindi non posso scrivere il video. Apri Agenti, scegli il motore \"MLX sull'iPhone\", scarica o importa il modello e riprova."
+            "Nessun modello AI attivo, quindi non posso scrivere il video. Scarica o importa il modello in Impostazioni > Intelligenza artificiale (il motore si sceglie in Impostazioni > Avanzate) e riprova."
         case .engine(let why): "Il modello AI non e' partito, il video non e' stato fatto. Motivo: \(why)"
         case .rejected(let why): why
         }
@@ -62,8 +62,11 @@ struct AgentTeam {
             trending.isEmpty ? "" : "\nSu YouTube nell'ultimo mese, in questa nicchia, vanno forte questi video (prendi ispirazione dal tipo di curiosita', NON copiarli): " + trending.prefix(8).joined(separator: "; ")
         }
 
-        var lessonsBlock: String {
-            lessons.isEmpty ? "" : "\nLEZIONI IMPARATE SU QUESTO CANALE (rispettale sempre):\n" + lessons.suffix(10).map { "- \($0)" }.joined(separator: "\n")
+        /// Quelle scelte per questo argomento, per ruolo (Curatore.scegli). Senza scelta decide il curatore dal solo testo.
+        var scelte: [RuoloLezione: [String]]? = nil
+        func lessonsBlock(_ r: RuoloLezione) -> String {
+            let l = scelte?[r] ?? Curatore.scegli(lessons, nil, ruolo: r)
+            return l.isEmpty ? "" : "\nLEZIONI IMPARATE SU QUESTO CANALE (rispettale sempre):\n" + l.map { "- \($0)" }.joined(separator: "\n")
         }
     }
 
@@ -176,7 +179,7 @@ struct AgentTeam {
         Tono: \(channel.tone)
         Lingua delle risposte: \(channel.language)\(channel.brief.map { "\nCosa vuole il proprietario del canale: \($0)" } ?? "")
         Argomenti gia' fatti (NON ripeterli e non fare varianti troppo simili): \(history.suffix(60).joined(separator: "; "))
-        \(Self.performanceNote(performance))\(memory.trendingBlock)
+        \(Self.performanceNote(performance))\(memory.trendingBlock)\(memory.lessonsBlock(.strategia))
 
         Proponi \(count) argomenti nuovi. Ogni argomento deve essere:
         - specifico (un fatto, un caso, una domanda precisa), non generico
@@ -191,7 +194,7 @@ struct AgentTeam {
         Tono: \(channel.tone)
         Lingua delle risposte: \(channel.language)
         Argomenti gia' fatti (NON ripeterli e non fare varianti troppo simili): \(history.suffix(60).joined(separator: "; "))
-        \(Self.performanceNote(performance))\(memory.trendingBlock)
+        \(Self.performanceNote(performance))\(memory.trendingBlock)\(memory.lessonsBlock(.strategia))
 
         Proponi \(count) argomenti nuovi per un VIDEO LUNGO (4-6 minuti) che spiega bene, a capitoli, a chi parte da zero. Ogni argomento deve essere:
         - una domanda o un tema che la gente si chiede davvero ("come funziona…", "perche'…", "cosa succede se…")
@@ -284,7 +287,7 @@ struct AgentTeam {
         if let best = memory.bestScript {
             prompt += "\n\nIl video piu' visto di questo canale (\(memory.bestViews) visualizzazioni) aveva questo copione: imitane ritmo e stile, NON l'argomento:\n\(best)"
         }
-        prompt += RuleBook.hookRules(memory.hook, long: false) + writingFacts(memory.facts) + memory.lessonsBlock
+        prompt += RuleBook.hookRules(memory.hook, long: false) + writingFacts(memory.facts) + memory.lessonsBlock(.copione)
         if let feedback { prompt += "\n\nConsigli del Critico da applicare: \(feedback)" }
         let plain = """
         Argomento: \(topic)
@@ -361,7 +364,7 @@ struct AgentTeam {
         \(script.lines.enumerated().map { "\($0.offset + 1). \($0.element)" }.joined(separator: "\n"))
 
         \(hookNote)Criteri: 1) il gancio ferma lo scorrimento nei primi 2 secondi? 2) ogni frase aggiunge un fatto concreto?
-        3) i fatti sono corretti? 4) frasi brevi e facili da dire? 5) chiusura chiara?\(memory.research)\(memory.lessonsBlock)
+        3) i fatti sono corretti? 4) frasi brevi e facili da dire? 5) chiusura chiara?\(memory.research)\(memory.lessonsBlock(.copione))
         Dai un voto da 1 a 10 e, se e' sotto 8, scrivi in una frase cosa cambiare.
         Esempio: {"score": 6, "feedback": "Il gancio e' debole: apri con il numero dei 243 giorni."}
         """
@@ -397,7 +400,7 @@ struct AgentTeam {
         - hero (solo per reveal e turntable): knot, sphere, crystal, cube, torus, capsule
         - title: la parola chiave della scena, max 6 parole, oppure "" (non tutte le scene hanno un titolo)
         - subtitle: facoltativo, max 5 parole
-        Devono esserci esattamente \(script.lines.count) scene.\(best.map { "\nRegia del video piu' visto del canale (prendila come riferimento di stile): \($0)" } ?? "")
+        Devono esserci esattamente \(script.lines.count) scene.\(best.map { "\nRegia del video piu' visto del canale (prendila come riferimento di stile): \($0)" } ?? "")\(memory.lessonsBlock(.regia))
 
         Esempio per 3 righe:
         {"shots": [{"style": "reveal", "hero": "sphere", "title": "Un giorno su Venere", "subtitle": "dura piu' di un anno"}, {"style": "flythrough", "title": "", "subtitle": ""}, {"style": "orbs", "title": "Iscriviti", "subtitle": ""}]}
@@ -477,7 +480,7 @@ struct AgentTeam {
 
         Esempio di risposta:
         {"youtubeTitle": "Come fa ChatGPT a scrivere? Spiegato da zero", "description": "Cosa succede davvero quando scrivi a ChatGPT: parole, probabilita' e allenamento, senza formule. #intelligenzaartificiale #chatgpt #tecnologia", "tags": ["chatgpt", "intelligenza artificiale", "come funziona", "modelli linguistici", "AI spiegata", "reti neurali", "tecnologia", "divulgazione"], "chapters": ["Una parola alla volta", "Il gioco delle probabilita'", "Come si allena", "Perche' a volte sbaglia", "Usarlo nel modo giusto"]}
-        """ + memory.research + memory.lessonsBlock
+        """ + memory.research + memory.lessonsBlock(.copione)
         let plain = """
         Argomento: \(topic)
         Nicchia: \(channel.niche)
@@ -547,7 +550,7 @@ struct AgentTeam {
 
         Esempio di risposta:
         {"lines": ["Quando scrivi a ChatGPT, lui non cerca la risposta in un archivio.", "Indovina la parola successiva, una alla volta, come il completamento del telefono.", "Solo che ha letto una quantita' enorme di testi.", "Cosi' ha imparato quali parole stanno bene insieme.", "Ogni parola nuova dipende da tutte quelle prima.", "Ma come fa a scegliere proprio quella giusta?"]}
-        """ + (index == 0 ? RuleBook.hookRules(memory.hook, long: true) : "") + writingFacts(facts) + memory.lessonsBlock
+        """ + (index == 0 ? RuleBook.hookRules(memory.hook, long: true) : "") + writingFacts(facts) + memory.lessonsBlock(.copione)
         let plain = """
         Video: \(outline.youtubeTitle)
         Capitolo \(index + 1) di \(n): \(chapter)

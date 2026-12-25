@@ -34,9 +34,9 @@ final class AppStore: ObservableObject {
     @Published var continuous: Bool = UserDefaults.standard.bool(forKey: "continuous") {
         didSet { UserDefaults.standard.set(continuous, forKey: "continuous") }
     }
-    /// Tiene sul telefono solo quello che serve: i video gia' pubblicati su YouTube da piu' di 3 giorni
-    /// vengono tolti dal telefono (restano su YouTube; titolo, copione e statistiche restano nell'app).
-    @Published var keepOnlyNeeded: Bool = UserDefaults.standard.object(forKey: "keepOnlyNeeded") as? Bool ?? true {
+    /// I video gia' pubblicati su YouTube da piu' di 3 giorni si tolgono da soli dal telefono (restano su YouTube; titolo, copione
+    /// e statistiche restano nell'app). Solo se l'hai acceso tu: altrimenti si propone in Impostazioni > Spazio e pulizia.
+    @Published var keepOnlyNeeded: Bool = UserDefaults.standard.object(forKey: "keepOnlyNeeded") as? Bool ?? false {
         didSet { UserDefaults.standard.set(keepOnlyNeeded, forKey: "keepOnlyNeeded"); if keepOnlyNeeded { cleanStorage() } }
     }
     @Published var everyHours: Int = max(1, UserDefaults.standard.integer(forKey: "everyHours")) {
@@ -77,30 +77,16 @@ final class AppStore: ObservableObject {
         if !FileManager.default.fileExists(atPath: dbURL.path) { save() }  // cosi' il Mac (USB) trova l'app
         PrimoPiano.avvia()
         MacStudio.shared.avvia(self)
+        Pulizia.shared.avvia(self)
     }
 
-    /// Impostazioni messe a mano in File > CanaliAI (canaliai-setup.json).
-    /// Si applicano una volta, poi il file viene rinominato in canaliai-setup.applied.json.
+    /// Pezzi di rendering interrotti e, se l'hai chiesto, i video gia' pubblicati. Il resto lo fa Pulizia, con la conferma.
     func cleanStorage() {
-        guard keepOnlyNeeded else { return }
-        let fm = FileManager.default
-        var freed: Int64 = 0
-        for i in projects.indices where projects[i].status == .uploaded && projects[i].youtubeVideoId != nil
-            && (projects[i].publishAt ?? projects[i].createdAt) < Date().addingTimeInterval(-3 * 86400) {
-            for name in [projects[i].videoFile, projects[i].thumbnailFile].compactMap({ $0 }) {
-                let u = videosDir.appendingPathComponent(name)
-                freed += (try? fm.attributesOfItem(atPath: u.path)[.size] as? Int64) ?? 0
-                try? fm.removeItem(at: u)
-            }
-            projects[i].videoFile = nil
-            projects[i].thumbnailFile = nil
+        if keepOnlyNeeded { togliPubblicati(Set(projects.filter(\.daTogliere).compactMap(\.videoFile))) }
+        guard !working else { return }
+        for n in (try? FileManager.default.contentsOfDirectory(atPath: videosDir.path)) ?? [] where StorageCleaner.diRendering(n) {
+            try? FileManager.default.removeItem(at: videosDir.appendingPathComponent(n))
         }
-        // avanzi di rendering interrotti
-        for f in (try? fm.contentsOfDirectory(at: videosDir, includingPropertiesForKeys: nil)) ?? []
-        where f.lastPathComponent.hasSuffix(".video.mp4") || ["caf", "m4a"].contains(f.pathExtension) {
-            if busy == nil { try? fm.removeItem(at: f) }
-        }
-        if freed > 0 { save(); log("Spazio", String(format: "liberati %.0f MB (video gia' su YouTube)", Double(freed) / 1_048_576)) }
     }
 
     /// Video rimasti "in rendering" perche' l'app si era chiusa a meta': tornano bozze, pronti da rifare con un tocco.
@@ -122,6 +108,8 @@ final class AppStore: ObservableObject {
         Task { await MLXEngine.shared.avvisoMemoria() }
     }
 
+    /// Impostazioni messe a mano in File > CanaliAI (canaliai-setup.json).
+    /// Si applicano una volta, poi il file viene rinominato in canaliai-setup.applied.json.
     func applySetupFile() {
         let url = docs.appendingPathComponent("canaliai-setup.json")
         guard let data = try? Data(contentsOf: url),
@@ -340,6 +328,7 @@ final class AppStore: ObservableObject {
         team.memory.library = await team.researcher(topic: chosen, channel: channel)
         team.memory.facts = Grounding.pick(team.memory.library, topic: chosen)
         team.memory.extraResearch = extraResearch
+        team.memory.scelte = lezioni(per: channel, argomento: chosen, lungo: long)
         team.memory.research = Grounding.block(team.memory.facts, cite: false) + extraResearch
         if WebResearch.enabled && team.memory.facts.count < Grounding.minFacts && extraResearch.isEmpty {
             // meglio nessun video che un video inventato
@@ -361,6 +350,8 @@ final class AppStore: ObservableObject {
         var p = VideoProject(channelId: channel.id, topic: chosen)
         p.kind = kind
         p.seed = Int.random(in: 1...9999)
+        p.lezioni = Set((team.memory.scelte ?? [:]).values.joined().map(Curatore.chiave)).sorted()
+        var consiglio: String?   // del Critico
         // ultimi video del canale, dal piu' nuovo: aspetto, gancio e forme non si ripetono
         let recent = mine.filter { !$0.shots.isEmpty }.sorted { $0.createdAt > $1.createdAt }
         let hint = await team.artDirector(topic: chosen, channel: channel)
@@ -396,8 +387,7 @@ final class AppStore: ObservableObject {
         } else {
             var script = try await team.screenwriter(topic: chosen, channel: channel)
             if let review = await team.critic(script: script, topic: chosen, channel: channel), review.score < 8 {
-                // memoria: il consiglio del Critico diventa una regola del canale per i prossimi video
-                channel.learn(review.feedback)
+                consiglio = review.feedback
                 if review.score < 7 {
                     // se la riscrittura non riesce resta il primo copione, che e' gia' valido
                     if let better = try? await team.screenwriter(topic: chosen, channel: channel, feedback: review.feedback) { script = better }
@@ -440,9 +430,7 @@ final class AppStore: ObservableObject {
                                            extra: [channel.title, channel.niche, extraResearch].joined(separator: " "))
         log("Controllo fatti", p.factsChecked == true ? "numeri e nomi ritrovati nelle fonti"
             : "testo da controllare: l'autopilota non lo carica da solo, puoi caricarlo tu dall'editor")
-        for lesson in Self.lessons(fromQA: issues) { channel.learn(lesson) }
-        // salva solo la memoria, senza sovrascrivere altre modifiche fatte nel frattempo al canale
-        if var latest = self.channel(channel.id) { latest.lessons = channel.lessons; update(latest) }
+        imparaDa(p, consiglio: consiglio, qa: Self.lessons(fromQA: issues))
         await team.publisher(&p, channel: channel, all: projects)
         p.prompts = await collector.all()
         update(p)
@@ -460,7 +448,8 @@ final class AppStore: ObservableObject {
     /// Costruisce la memoria per gli agenti: lezioni del canale + il video piu' visto come esempio da imitare.
     func memory(for channel: Channel, projects mine: [VideoProject]) -> AgentTeam.AgentMemory {
         var m = AgentTeam.AgentMemory(lessons: channel.lessons)
-        if let best = mine.filter({ ($0.views ?? 0) > 0 && !ScriptParser.isTemplateScript($0.shots.map(\.narration)) }).max(by: { ($0.views ?? 0) < ($1.views ?? 0) }) {
+        m.scelte = lezioni(per: channel)
+        if let best = mine.filter({ ($0.views ?? 0) > 0 && $0.insegna && !ScriptParser.isTemplateScript($0.shots.map(\.narration)) }).max(by: { ($0.views ?? 0) < ($1.views ?? 0) }) {
             let enc = JSONEncoder()
             enc.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]
             struct S: Encodable { let youtubeTitle: String; let lines: [String] }
@@ -707,12 +696,13 @@ final class AppStore: ObservableObject {
             }
             log("Analista", "statistiche aggiornate per \(channel.title)")
             writeChannelFolder(self.channel(channel.id) ?? channel)
-            let ranked = projects.filter { $0.channelId == channel.id && $0.views != nil }.sorted { ($0.views ?? 0) > ($1.views ?? 0) }
+            let ranked = projects.filter { $0.channelId == channel.id && $0.views != nil && $0.voto != -1 }.sorted { ($0.views ?? 0) > ($1.views ?? 0) }
             if ranked.count >= 4, let top = ranked.first, let low = ranked.last, (top.views ?? 0) > 2 * max(1, low.views ?? 0) {
-                var c = channel
-                c.learn("Il pubblico preferisce video come \"\(top.youtubeTitle)\" (\(top.views ?? 0) visualizzazioni) a video come \"\(low.youtubeTitle)\" (\(low.views ?? 0)).")
+                var c = self.channel(channel.id) ?? channel
+                c.learn("Il pubblico preferisce video come \"\(top.youtubeTitle)\" (\(top.views ?? 0) visualizzazioni) a video come \"\(low.youtubeTitle)\" (\(low.views ?? 0)).", da: .pubblico)
                 update(c)
             }
+            curaMemoria(channel.id)
         }
         save()
     }
@@ -745,9 +735,9 @@ final class AppStore: ObservableObject {
             let mine = projects.filter { $0.channelId == channel.id && ($0.status == .uploaded || $0.status == .rendered) }
             let viewsList = mine.compactMap(\.views).sorted()
             let median = viewsList.isEmpty ? 0 : viewsList[viewsList.count / 2]
-            // solo video giudicati dal pubblico: pubblicati da almeno 3 giorni, con le visualizzazioni lette,
+            // solo testi controllati sulle fonti e mai bocciati, giudicati dal pubblico: pubblicati da almeno 3 giorni, con le visualizzazioni lette,
             // e almeno alla mediana del canale (i video mai pubblicati non insegnano niente)
-            for p in mine where !ScriptParser.isTemplateScript(p.shots.map(\.narration)) && p.views.map({ $0 >= median }) ?? false && p.createdAt < Date().addingTimeInterval(-3 * 86_400) {
+            for p in mine where p.insegna && !ScriptParser.isTemplateScript(p.shots.map(\.narration)) && p.views.map({ $0 >= median }) ?? false && p.createdAt < Date().addingTimeInterval(-3 * 86_400) {
                 if let rec = p.prompts["Sceneggiatore"] {
                     struct S: Encodable { let youtubeTitle: String; let description: String; let tags: [String]; let lines: [String] }
                     lines.append(try msg(rec, S(youtubeTitle: p.youtubeTitle, description: p.description, tags: p.tags,

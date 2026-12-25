@@ -43,7 +43,7 @@ extension ChatStore {
             post(descrizione + (store.channels.isEmpty ? "\n\nQuando avrai un canale potro' salvare questo stile nella sua memoria." : ""))
             return
         }
-        c.learn("Stile da imitare (\(media.contains { $0.video } ? "da un tuo video" : "da una tua foto")): \(stile)")
+        c.learn("Stile da imitare (\(media.contains { $0.video } ? "da un tuo video" : "da una tua foto")): \(stile)", da: .stile)
         store.update(c)
         let salvato = Self.scriviStile(stile, descrizione, media, canale: c, docs: store.docs)
         store.writeChannelFolder(c)
@@ -87,7 +87,7 @@ extension ChatStore {
             try FileManager.default.createDirectory(at: cartella, withIntermediateDirectories: true)
             let prima = (try? String(contentsOf: f, encoding: .utf8)) ?? "# \(canale.title) — stili da imitare\n"
             let nuovo = "\n## \(Date().formatted(date: .numeric, time: .shortened))\n\(stile)\n\n\(descrizione)\n\nImmagini: \(media.map(\.anteprima).joined(separator: ", "))\n"
-            try (prima + nuovo).write(to: f, atomically: true, encoding: .utf8)
+            try Curatore.sfoltisci(diario: prima + nuovo).write(to: f, atomically: true, encoding: .utf8)
             return true
         } catch { return false }
     }
