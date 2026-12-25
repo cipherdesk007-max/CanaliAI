@@ -38,13 +38,13 @@ extension Scaletta {
     /// Movimento e campo scelgono la scena 3D, senza ripeterla due volte di fila.
     private func stile(_ s: Scena, prima: ShotStyle, _ i: Int) -> ShotStyle {
         let voglio: [ShotStyle] = switch (s.moto, s.campo) {
-        case (.rapido, .largo): [.flythrough, .city, .orbs]
+        case (.rapido, .largo): [.flythrough, .city]
         case (.rapido, _): [.flythrough, .turntable, .city]
-        case (_, .largo): [.city, .orbs, .flythrough]
-        case (_, .stretto): [.turntable, .orbs, .reveal]
-        case (_, .medio): i % 2 == 0 ? [.turntable, .orbs, .city] : [.orbs, .turntable, .city]
+        case (_, .largo): [.city, .flythrough]
+        case (_, .stretto): [.turntable, .reveal]
+        case (_, .medio): i % 2 == 0 ? [.turntable, .city] : [.reveal, .turntable]
         }
-        return voglio.first { $0 != prima } ?? .orbs
+        return voglio.first { $0 != prima } ?? .turntable
     }
 
     /// Tagli piu' fitti: le frasi lunghe si dividono dove c'e' una pausa vera. Piu' radi: due frasi corte stanno nella stessa scena.
@@ -157,14 +157,13 @@ extension Scaletta {
         if media > voluta * 1.6 || media < voluta * 0.5 { out.append(.init(scena: nil, cosa: String(format: "cambia scena ogni %.1f secondi, l'esempio ogni %.1f", media, voluta))) }
         for i in p.shots.indices {
             guard let s = pari(i, di: n) else { continue }
-            let x = p.shots[i], t = ScriptParser.fold(x.narration)
+            let x = p.shots[i]
             if s.funzione == .gancio, domanda, !x.narration.contains("?"), !x.title.contains("?") { out.append(.init(scena: i, cosa: "l'inizio non e' una domanda")) }
             if s.funzione == .gancio, ossatura != .duello, ScriptParser.spoken(x.narration).count > (p.isLong ? 16 : 14) { out.append(.init(scena: i, cosa: "l'inizio e' troppo lungo")) }
             if s.scritte, x.title.isEmpty, x.duel == nil { out.append(.init(scena: i, cosa: "manca la scritta")) }
             if s.da == .visto, !s.scritte, i > 0, !x.title.isEmpty, !(p.isLong && x.chapter != p.shots[i - 1].chapter) { out.append(.init(scena: i, cosa: "c'e' una scritta che l'esempio non ha")) }
-            if i > 0, x.duel == nil, x.media == nil, s.moto == .rapido, [.orbs, .turntable].contains(x.style), p.shots[i - 1].style != .flythrough { out.append(.init(scena: i, cosa: "e' troppo lenta")) }
+            if i > 0, x.duel == nil, x.media == nil, s.moto == .rapido, x.style == .turntable, p.shots[i - 1].style != .flythrough { out.append(.init(scena: i, cosa: "e' troppo lenta")) }
             if ossatura == .duello, x.duel == nil { out.append(.init(scena: i, cosa: "non e' una scena del duello")) }
-            if s.funzione == .finale, i == n - 1, ossatura != .duello, !Grounding.isInvite(x.narration), t.range(of: ScriptParser.callToAction, options: .regularExpression) == nil { out.append(.init(scena: i, cosa: "manca la chiusura")) }
         }
         if ossatura == .confronto, let v = p.topicDue {
             let testo = ScriptParser.fold(p.shots.map(\.narration).joined(separator: " "))

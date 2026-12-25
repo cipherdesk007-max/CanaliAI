@@ -208,10 +208,10 @@ enum Grounding {
         return taken.sorted().map { facts[$0] }
     }
 
-    // MARK: - Blocco per i prompt (parole identiche a quelle dell'addestramento: training/fatti/grounding.py)
+    // MARK: - Blocco per i prompt
 
     static let rules = "\nCOME USARE I FATTI: scrivi SOLO cose che si leggono nei fatti numerati, con parole tue. In fondo a ogni frase metti il numero del fatto usato tra parentesi quadre, per esempio [2]. "
-        + "Numeri, date e nomi: solo quelli scritti nei fatti, copiati uguali. Una domanda e l'invito a iscriversi non hanno numero. "
+        + "Numeri, date e nomi: solo quelli scritti nei fatti, copiati uguali. Una domanda non ha numero. "
         + "Se i fatti non parlano dell'argomento, rispondi solo {\"mancano\": \"cosa manca\"}."
 
     /// `cite`: true per chi scrive il copione o un capitolo, false per Critico e scaletta.

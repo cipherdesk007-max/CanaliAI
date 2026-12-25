@@ -74,7 +74,7 @@ func provaScalette() {
         return p
     }
     let testo = ["Il polpo ha tre cuori e due servono solo alle branchie.", "Il primo cuore spinge il sangue in tutto il corpo; gli altri due lo mandano alle branchie per l'ossigeno.", "Quando nuota il cuore principale si ferma, quindi preferisce camminare sul fondo del mare.",
-                 "Il suo sangue e' blu: dentro c'e' rame al posto del ferro.", "Con 9 cervelli ogni braccio decide da solo come muoversi.", "Un polpo su tre perde un braccio e poi gli ricresce. Iscriviti al canale."]
+                 "Il suo sangue e' blu: dentro c'e' rame al posto del ferro.", "Con 9 cervelli ogni braccio decide da solo come muoversi.", "Un polpo su tre perde un braccio e poi gli ricresce. Ecco perche' e' strano."]
     let veloce = Scaletta.fai(.init(titolo: "TOP 5 animali", secondi: 30, visione: pezzi(Array(repeating: 2.6, count: 12), mosso: 0.1, scritte: true)), tema: "i polpi", lungo: false)
     var p = progetto(testo); let prima = p
     prova(!veloce.differenze(p).isEmpty, "prima di sistemare non somiglia")
@@ -95,17 +95,17 @@ func provaScalette() {
     prova(l.mood == .mysterious, "atmosfera dalla luce: \(String(describing: l.mood))")
     // la domanda all'inizio
     let dom = Scaletta.fai(.init(titolo: "Perche' dormiamo?", secondi: 30), tema: "x", lungo: false)
-    var d = progetto(["Il polpo e' un animale strano davvero.", "Ma perche' ha tre cuori?", "Due servono alle branchie.", "Uno serve a tutto il corpo.", "Ecco la risposta. Iscriviti."])
+    var d = progetto(["Il polpo e' un animale strano davvero.", "Ma perche' ha tre cuori?", "Due servono alle branchie.", "Uno serve a tutto il corpo.", "Ecco la risposta."])
     dom.applica(&d); dom.correggi(&d, channel: canale)
     prova(d.shots[0].narration.hasSuffix("?") && d.shots[0].facts == [1], "domanda davanti: \(d.shots.map(\.narration))")
-    var dn = progetto(["Il polpo e' un animale strano davvero.", "Due servono alle branchie.", "Uno serve a tutto il corpo.", "Ecco la risposta. Iscriviti."])
+    var dn = progetto(["Il polpo e' un animale strano davvero.", "Due servono alle branchie.", "Uno serve a tutto il corpo.", "Ecco la risposta."])
     prova(dom.correggi(&dn, channel: canale).contains { $0.cosa.contains("domanda") }, "se una domanda non c'e' lo dice, non la inventa")
     // elenco numerato: solo se il conto torna
     let el = Scaletta.fai(.init(titolo: "TOP 3 cose", secondi: 30), tema: "x", lungo: false)
-    var e3 = progetto(["Tre fatti che non sai sul polpo.", "Ha tre cuori dentro al corpo.", "Ha il sangue di colore blu.", "Ha nove cervelli in tutto.", "Quale ti ha stupito? Iscriviti."])
+    var e3 = progetto(["Tre fatti che non sai sul polpo.", "Ha tre cuori dentro al corpo.", "Ha il sangue di colore blu.", "Ha nove cervelli in tutto.", "Quale ti ha stupito?"])
     el.applica(&e3)
     prova(e3.shots.filter { $0.title.first?.isNumber == true && $0.title.contains(". ") }.count >= 3 && e3.shots[1].title.hasPrefix("3."), "classifica alla rovescia: \(e3.shots.map(\.title))")
-    var e5 = progetto(["5 cose sul polpo.", "Ha tre cuori dentro al corpo.", "Ha il sangue di colore blu.", "Ha nove cervelli in tutto.", "Quale ti ha stupito? Iscriviti."])
+    var e5 = progetto(["5 cose sul polpo.", "Ha tre cuori dentro al corpo.", "Ha il sangue di colore blu.", "Ha nove cervelli in tutto.", "Quale ti ha stupito?"])
     el.applica(&e5)
     prova(!e5.shots.contains { $0.title.hasPrefix("1. ") || $0.title.hasPrefix("3. ") }, "promette 5 e sono 3: niente numeri falsi \(e5.shots.map(\.title))")
     // duello: stesso posto, campioni nostri, primo piano dove serve
@@ -116,10 +116,11 @@ func provaScalette() {
     prova(Set(dp.shots.compactMap { $0.duel?.arena }) == [.foresta] && dp.shots.contains { $0.duel?.beats.last?.mossa == .energia && $0.duel?.beats.last?.forte == true } && dp.mood == .epic, "duello: \(dp.shots.compactMap { $0.duel?.beats.last })")
     prova(!du.differenze(dp).contains { $0.cosa.contains("duello") }, "scene di duello")
     // un video lungo a capitoli non perde i capitoli
-    var lu = progetto((0..<24).map { "Questa e' la frase numero \($0) del capitolo sul polpo, che racconta una cosa vera e precisa." } + ["Iscriviti al canale."], lungo: true)
+    var lu = progetto((0..<24).map { "Questa e' la frase numero \($0) del capitolo sul polpo, che racconta una cosa vera e precisa." } + ["Ecco perche' e' strano."], lungo: true)
     for i in lu.shots.indices { lu.shots[i].chapter = min(3, i / 6) }; lu.chapters = ["a", "b", "c", "d"]
     let gu = Scaletta.fai(.init(titolo: casi[5].titolo, secondi: 620), tema: "x", lungo: true)
     gu.applica(&lu); gu.correggi(&lu, channel: canale)
+    prova((p.shots + l.shots + d.shots + lu.shots).allSatisfy { $0.style != .orbs && !Grounding.isInvite($0.narration) }, "sfere o inviti aggiunti dalla scaletta")
     prova(Set(lu.shots.compactMap(\.chapter)) == [0, 1, 2, 3] && lu.shots.count <= 60 && zip(lu.shots, lu.shots.dropFirst()).allSatisfy { ($0.chapter ?? 0) <= ($1.chapter ?? 0) }, "capitoli: \(lu.shots.map(\.chapter))")
     for s in ["Roma antica nacque nel 753 a.C. sulle rive del Tevere secondo la leggenda.", "Secondo lo studio del dott. Rossi il cuore batte centomila volte al giorno.", "Nel romanzo famoso di J. Verne il capitano vive sotto il mare.", "Nel 476 d.C. cadde l'impero romano sotto i colpi di Odoacre."] { prova(Scaletta.dividi(s) == nil, "abbreviazione tagliata: \(String(describing: Scaletta.dividi(s)))") }
     prova(Scaletta.dividi("Il polpo ha tre cuori. Due servono solo alle branchie.")?.0 == "Il polpo ha tre cuori.", "due frasi vere si dividono")

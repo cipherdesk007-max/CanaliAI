@@ -128,8 +128,6 @@ def check_writer(obj):
     for i, l in enumerate(lines):
         if words(l) > MAX_LINE_WORDS:
             errs.append(f"frase {i + 1} di {words(l)} parole (max {MAX_LINE_WORDS})")
-    if lines and not re.search(r"iscriv|segui|subscribe", lines[-1], re.I):
-        errs.append("l'ultima frase non invita a iscriversi")
     title = obj.get("youtubeTitle", "")
     if not isinstance(title, str) or not 10 <= len(title) <= 70:
         errs.append("titolo YouTube assente o oltre 70 caratteri")

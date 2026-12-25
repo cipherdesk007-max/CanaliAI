@@ -284,7 +284,7 @@ struct Scaletta: Codable, Hashable {
         case (.risultato, .risposta): "la risposta alla domanda dell'inizio"
         case (.risultato, _): "come va a finire"
         case (.finale, .flusso): "l'ultimo momento, il piu' forte"
-        case (.finale, _): "la chiusura, che riprende l'inizio, e un invito corto"
+        case (.finale, _): "la chiusura, che risponde all'inizio"
         }
     }
 
