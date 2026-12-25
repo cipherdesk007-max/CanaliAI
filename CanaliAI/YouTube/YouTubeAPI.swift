@@ -1,8 +1,7 @@
 import Foundation
 
 /// YouTube Data API v3: info del canale e caricamento "resumable".
-/// Quota predefinita: 10.000 unita'/giorno per progetto Google Cloud; un caricamento costa ~1.600 unita'
-/// (circa 6 video al giorno in totale su tutti i canali, finche' Google non aumenta la quota).
+/// Quota: i caricamenti hanno un conteggio a parte (di serie 100 al giorno); il resto usa 10.000 unita' al giorno per progetto.
 enum YouTubeAPI {
     struct ChannelInfo {
         let id: String

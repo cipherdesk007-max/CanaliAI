@@ -126,7 +126,7 @@ const lightAt = (x, y, z) => { key.target.position.set(x, y, z); keyBase.set(x +
 const lens = (k, focus) => { stage.accum.dof.aperture = L.lens * k; stage.accum.dof.focus = Math.max(0.5, focus); };
 const handheld = (lt, seed) => { if (!L.shake) return; const s = shake(lt, L.shake, seed); camera.rotateX(s.pitch); camera.rotateY(s.yaw); camera.rotateZ(s.roll); };
 /** Sposta l'inquadratura senza deformare: il soggetto sta sopra i sottotitoli (verticale) o a destra del titolo (orizzontale). */
-const frameShift = (x, y) => { camera.setViewOffset(innerWidth, innerHeight, x * innerWidth, y * innerHeight, innerWidth, innerHeight); };
+const frameShift = (x, y) => { const c = window.__taglio; /* copertina: inquadratura scelta da copertina.js */ if (c) return camera.setViewOffset(innerWidth, innerHeight, c.x * innerWidth, c.y * innerHeight, c.w * innerWidth, c.h * innerHeight); camera.setViewOffset(innerWidth, innerHeight, x * innerWidth, y * innerHeight, innerWidth, innerHeight); };
 
 // ---------------------------------------------------------------- etichette agganciate alla scena
 function labelFactory(host) {
@@ -164,7 +164,7 @@ function drawOn(hero, lt, first) {   // progetto tecnico: le linee si tracciano,
 
 /** Il soggetto: oggetto + riflesso nel pavimento lucido + eventuale didascalia tecnica. */
 function subject(group, s, size, base, mirror, label) {
-  const hero = buildObject(s.obj, mat, L, size), half = hero.userData.half; s.sees = () => (half * hero.getWorldScale(new THREE.Vector3()).y) / (camera.position.distanceTo(hero.getWorldPosition(new THREE.Vector3())) * Math.tan((camera.fov * Math.PI) / 360)); const known = hero.userData.known; group.add(hero);
+  const hero = buildObject(s.obj, mat, L, size), half = hero.userData.half; s.sees = () => (half * hero.getWorldScale(new THREE.Vector3()).y) / (camera.position.distanceTo(hero.getWorldPosition(new THREE.Vector3())) * Math.tan((camera.fov * Math.PI) / 360)); const known = hero.userData.known; group.add(hero); s.eroe = hero;
   let twin = null; if (mirror) { twin = new THREE.Group(); twin.scale.y = -1; const c = hero.clone(true); twin.add(c); twin.userData.c = c; group.add(twin); }
   const call = L.name === 'blueprint' && known && !s.dat ? label('call') : null;
   const float = L.name === 'documentary' || L.name === 'nature' || L.name === 'cinematic' ? 0.015 : 0.05, y0 = base + half + (float > 0.02 ? 0.12 : 0.02);
@@ -382,6 +382,8 @@ const range = (t) => { const s = shots[shotAt(t)]; return [s.start, s.end]; };
 installTimeline({ duration: DURATION, update, renderFrame: stage.renderFrame, range, live: LIVE });
 installQA({ canvas: renderer.domElement, shots, look: L, subjectSize: (i) => (shots[i].sees ? shots[i].sees() : null), setSamples: (n) => { const p = stage.accum.samples; stage.accum.setSamples(n); return p; }, seek: (t) => window.seek(t), changed: () => { shown = -1; } });
 window.__look = { name: L.name, variant: L.variant, objects: shots.map((s) => s.obj), data: shots.map((s) => (s.dat ? s.dat.type : null)) };
+// Per le copertine (copertina.js, caricato dall'app dopo la scena): soggetto, camera e colori, niente altro.
+window.__studio = { THREE, renderer, scene, camera, stage, shots, look: L };
 window.__setSamples = (n) => stage.accum.setSamples(n);
 /** Millisecondi per fotogramma (GPU compresa) in `n` punti del video. */
 window.__bench = (n = 5) => { const ms = []; for (let i = 0; i < n; i++) { const t = ((i + 0.5) / n) * DURATION; window.seek(t); stage.flush(); const a = performance.now(); window.seek(t + 1 / 30); stage.flush(); ms.push(performance.now() - a); } return { samples: stage.accum.samples, ms: ms.map((x) => Math.round(x)) }; };

@@ -127,6 +127,9 @@ struct EditorView: View {
                 if let e = p.lastError { Text(e).font(.caption).foregroundStyle(.red) }
             }
 
+            CopertineSection(projectId: projectId)
+            LingueVideoSection(projectId: projectId)
+
             Section {
                 Text("Su YouTube il video viene segnato come contenuto sintetico (voce AI), come richiesto dalle regole della piattaforma.")
                     .font(.caption).foregroundStyle(.secondary)
