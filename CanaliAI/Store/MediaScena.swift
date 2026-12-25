@@ -6,8 +6,10 @@ import Foundation
 final class MediaScena {
     static let shared = MediaScena()
     /// In attesa della conferma / confermati per il prossimo video.
-    private(set) var attesa: [ChatMedia] = []
-    private(set) var pronti: [ChatMedia] = []
+    /// Ogni conversazione ha le sue: un "no" scritto altrove non c'entra, e le foto di un canale non finiscono in un altro.
+    private(set) var attesa: [UUID: [ChatMedia]] = [:]
+    private(set) var pronti: [UUID: [ChatMedia]] = [:]
+    private var qui: UUID { ContestoChat.conversazione ?? Conversazione.generale }
 
     static let domanda = "Per metterli nel video devo sapere una cosa: li hai fatti tu, oppure hai il permesso di chi li ha fatti (e di chi si vede)? Rispondi \"ho i diritti\" per confermare, oppure \"no\" e non li uso. Immagini prese da internet, film o video di altri non vanno bene: possono portare reclami."
 
@@ -23,22 +25,21 @@ final class MediaScena {
         return ScriptParser.find(#"\b(?:ho|abbiamo|confermo) (?:i|tutti i) diritti\b|\bho (?:il|avuto il) permesso\b|\bl[ei] ho fatt[ei] io\b"#, in: f) != nil ? .si : nil
     }
 
-    func chiedi(_ m: [ChatMedia]) { attesa = m }
+    func chiedi(_ m: [ChatMedia]) { attesa[qui] = m }
     /// nil = il messaggio non riguarda le immagini.
     func rispondi(_ testo: String) -> String? {
-        guard !attesa.isEmpty, let r = Self.risposta(testo) else { return nil }
-        defer { attesa = [] }
+        guard let mie = attesa[qui], let r = Self.risposta(testo) else { return nil }
+        attesa[qui] = nil
         guard r == .si else { return "Va bene, non li uso." }
-        pronti = attesa
-        AppStore.diary("Diritti confermati dall'utente per \(attesa.count) allegati")
+        pronti[qui] = mie
+        AppStore.diary("Diritti confermati dall'utente per \(mie.count) allegati")
         return "Grazie, confermato. Li metto nel prossimo video che mi chiedi: dimmi cosa faccio."
     }
 
     /// Li distribuisce nelle scene centrali (mai la prima e l'ultima). true = ha cambiato il progetto.
     func monta(_ p: inout VideoProject) -> Bool {
-        guard !pronti.isEmpty else { return false }
-        defer { pronti = [] }
-        return Self.distribuisci(pronti.map { $0.video ? $0.fotogrammi : [$0.anteprima] }, in: &p)
+        guard let mie = pronti.removeValue(forKey: qui) else { return false }
+        return Self.distribuisci(mie.map { $0.video ? $0.fotogrammi : [$0.anteprima] }, in: &p)
     }
     nonisolated static func distribuisci(_ media: [[String]], in p: inout VideoProject) -> Bool {
         let posti = Array(p.shots.indices.dropFirst().dropLast())

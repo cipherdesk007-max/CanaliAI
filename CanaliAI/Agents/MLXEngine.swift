@@ -101,26 +101,26 @@ actor MLXEngine: LLMEngine {
 
     // MARK: un lavoro alla volta
 
-    private var occupato = false
-    private var coda: [CheckedContinuation<Void, Never>] = []
+    private let turno = Turno()
+    private var occupato: Bool { turno.occupato }
     private var daLiberare = false
 
-    private func entra() async {
-        if !occupato { occupato = true; Livelli.occupata = true; return }
-        await withCheckedContinuation { coda.append($0) }
+    /// Chi viene fermato mentre aspetta (per esempio dietro un video 3D) esce subito dalla fila.
+    private func entra() async throws {
+        try await turno.entra()
+        Livelli.occupata = true
     }
 
     private func esci() {
         if daLiberare { libera() }   // iOS vuole memoria: prima si libera, poi tocca al prossimo
-        if !coda.isEmpty { coda.removeFirst().resume(); return }   // il turno passa direttamente al prossimo
-        occupato = false
-        Livelli.occupata = false
+        if !turno.esci() { Livelli.occupata = false }
     }
 
     /// Prima del video 3D: aspetta che l'AI finisca, libera la memoria e tiene il turno. Finche' non si chiama fine3D()
     /// chi vuole l'AI aspetta: modello e 3D non lavorano mai insieme.
     func cediAl3D() async {
-        await entra()
+        await turno.entraSempre()
+        Livelli.occupata = true
         libera()
     }
     func fine3D() { esci() }
@@ -182,7 +182,7 @@ actor MLXEngine: LLMEngine {
 
     private func completa(system: String, prompt: String) async throws -> String {
         #if canImport(MLXLLM)
-        await entra()
+        try await entra()
         defer { esci() }
         try Task.checkCancellation()
         let c = try await carica()
@@ -220,7 +220,7 @@ actor MLXEngine: LLMEngine {
 
     private func osserva(images: [URL], prompt: String, maxTokens: Int) async throws -> String {
         #if canImport(MLXVLM)
-        await entra()
+        try await entra()
         defer { esci() }
         try Task.checkCancellation()
         guard BaseModel.pronto else {
@@ -352,7 +352,7 @@ actor MLXEngine: LLMEngine {
     /// La prova di velocita' della schermata Chip e prestazioni. Passa dalla stessa coda e dallo stesso codice delle
     /// risposte vere, col modello e l'adattatore che l'app userebbe.
     func misuraVelocita() async throws -> ProvaVelocita {
-        await entra()
+        try await entra()
         defer { esci() }
         guard Self.scelta() == .base else {
             throw LLMError.unavailable("La prova funziona col modello base: ora stai usando un modello importato.")

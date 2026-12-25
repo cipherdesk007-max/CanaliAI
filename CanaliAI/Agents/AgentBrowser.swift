@@ -276,7 +276,7 @@ final class AgentBrowser: NSObject, ObservableObject {
             if che == .si { notice = q.kind == .action ? "Per dare il permesso tocca \"Conferma\" qui sopra." : "Quando hai finito tocca \"Ho finito, continua\"."; return true }
         }
         // un lavoro dell'app ("fai uno Short") non e' un passo del browser
-        if let q = ChatBrain.quickIntent(testo)?.name, ["crea_short", "crea_lungo", "autopilota", "addestra"].contains(q) { return false }
+        if let q = ChatBrain.quickIntent(testo)?.name, q.hasPrefix("crea_") || ["autopilota", "addestra"].contains(q) { return false }
         if case .altro(let t) = che { guard pilota.istruzione(t) else { return false } }
         if let q = question { reply(q, yes: false) }     // la domanda di prima non vale piu'
         guidaAI()
@@ -687,10 +687,12 @@ private final class MessageRelay: NSObject, WKScriptMessageHandler {
 // MARK: - La chat
 
 extension ChatStore {
-    /// Il compito va al browser? (chiamata da `send` prima della lettura dei link)
+    /// La pagina aperta e' di questa conversazione (o di nessuna): "riassumi" detto altrove non parla di lei.
+    static var paginaMia: Bool { AgentBrowser.shared.conversazione.map { $0 == (ContestoChat.conversazione ?? Conversazione.generale) } ?? true }
+    /// Il compito va al browser? (chiamata da `elabora` prima della lettura dei link)
     static func isBrowserTask(_ text: String) -> Bool {
         BrowserIntent.wants(text, mode: UserDefaults.standard.bool(forKey: "browserMode"), quick: ChatBrain.quickIntent(text)?.name,
-                            aperta: AgentBrowser.shared.haPagina)
+                            aperta: AgentBrowser.shared.haPagina && paginaMia)
     }
 
     /// Usa il browser e scrive in chat cosa ha trovato, con le fonti. Restituisce le pagine lette ("fai un video su questo").
