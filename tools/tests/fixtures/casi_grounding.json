@@ -84,6 +84,16 @@
 "problemi": [
 "nome NASA"
 ]
+},
+{
+"frase": "Ha 8 braccia.",
+"problemi": []
+},
+{
+"frase": "Ne pescarono 1500.",
+"problemi": [
+"numero 1500 preso da un altro fatto"
+]
 }
 ]
 }

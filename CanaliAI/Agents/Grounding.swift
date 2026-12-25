@@ -377,11 +377,38 @@ enum Grounding {
         return Double(ws.filter { w in src.contains { ScriptParser.sameWord(w, $0) } }.count) / Double(ws.count)
     }
 
+    /// Un numero vale solo se UN fatto lo contiene e parla della stessa cosa: scelto su training/fatti/prova_p2.py.
+    static let minTie = 0.34
+    /// "2,8 kg" e "tre chili" sono la stessa misura.
+    private static func units(_ t: String) -> String {
+        [(#"(?<=\d)\s*(?:kg|chilogramm[oi])\b"#, " chili"), (#"(?<=\d)\s*km\b"#, " chilometri"), (#"(?<=\d)\s*cm\b"#, " centimetri"),
+         (#"(?<=\d)\s*mm\b"#, " millimetri"), (#"(?<=\d)\s*m\b"#, " metri")].reduce(t) { swap($1.0, $0, $1.1) }
+    }
+    /// Quota delle parole importanti della frase (tolte quelle del titolo della voce, comuni a tutti i fatti) che stanno in QUEL fatto.
+    static func tie(_ line: String, _ fact: Fact) -> Double {
+        let title = ScriptParser.content(fact.title)
+        let ws = ScriptParser.content(units(line)).filter { w in
+            !filler.contains(w) && !w.allSatisfy(\.isNumber) && !title.contains { ScriptParser.sameWord(w, $0) }
+        }
+        guard !ws.isEmpty else { return 1 }
+        let src = ScriptParser.content(units(fact.text))
+        return Double(ws.filter { w in src.contains { ScriptParser.sameWord(w, $0) } }.count) / Double(ws.count)
+    }
+    /// Il numero sta solo in fatti che c'entrano poco con la frase, e un altro fatto, senza quel numero, c'entra di piu'.
+    private static func swapped(_ n: (what: Quantity, about: Bool), _ line: String, _ facts: [Fact]) -> Bool {
+        var best = -1.0, other = 0.0
+        for f in facts {
+            let t = tie(line, f)
+            if numberOK(n, numbers("\(f.title). \(f.text)")) { best = max(best, t) } else { other = max(other, t) }
+        }
+        return best >= 0 && best < minTie && other > best
+    }
+
     /// Problemi della frase; [] = tutto si ritrova nei fatti. `extra`: nome e nicchia del canale, titoli dei capitoli.
     static func verify(_ line: String, facts: [Fact], topic: String, extra: String = "", last: Bool = false) -> [String] {
         let source = facts.map { "\($0.title). \($0.text)" + ($0.da.map { ". \($0.sito)" } ?? "") }.joined(separator: " ") + " " + topic
         var out: [String] = []
-        let have = numbers(source + " " + extra)
+        let have = numbers(source + " " + extra), free = numbers(topic + " " + extra)
         for n in numbers(line) {
             // "due inventori", "tre passaggi": conteggi, non dati
             if case .value(let v) = n.what, v <= 3, !matches(#"(?<![\d.,])[123](?![\d.,]*\d)"#, line) { continue }
@@ -389,6 +416,12 @@ enum Grounding {
                 switch n.what {
                 case .century(let c): out.append("numero \(c)° secolo")
                 case .value(let v): out.append("numero " + String(format: "%g", v))
+                }
+            } else if !numberOK(n, free), swapped(n, line, facts) {
+                // il numero esiste, ma nel fatto di un'altra cosa: "il polpo ha 8 cuori"
+                switch n.what {
+                case .century(let c): out.append("numero \(c)° secolo preso da un altro fatto")
+                case .value(let v): out.append("numero " + String(format: "%g", v) + " preso da un altro fatto")
                 }
             }
         }
