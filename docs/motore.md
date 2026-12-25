@@ -62,3 +62,14 @@ Pesi del testo sommati dalle intestazioni safetensors; la parte che guarda le im
 ## Provare la logica senza telefono
 
 `swiftc CanaliAI/Agents/ModelTier.swift tools/prove/main.swift -o /tmp/prove && /tmp/prove` (lo fa anche `verifica.yml`).
+
+## Leggere il rapporto della prova
+
+Riferimenti trovati, tutti su telefoni piu' nuovi (nessuno per A17 Pro): Qwen3.5 2B circa 61 token/s su iPhone 17 Pro con MLX
+([sviluppatore](https://dev.to/john-rocky/on-device-llm-on-iphone-which-runtime-is-fastest-mlx-vs-llamacpp-vs-litert-lm-vs-coreml-1b42)); Bonsai 2 9B "fino a" 34 token/s su
+iPhone 18 Pro Max (dichiarato da Prism ML). Su iPhone 15 Pro Max ci si aspetta meno; quanto, lo dice solo la prova.
+
+- **Concessa all'app** sotto 3,5 GB circa: il 9B non parte da solo. Sotto 3,2 GB neanche il 4B: conta la firma, non il telefono.
+- **Minimo libero** sotto 0,3 GB: il modello ci sta a stento, meglio quello piu' piccolo.
+- **Prima parola**, primo e secondo numero: la differenza e' il tempo risparmiato dalle istruzioni gia' lette.
+- **Temperatura** che sale a "caldo" gia' durante la prova: usare "Fresco e batteria" per i lavori lunghi.
