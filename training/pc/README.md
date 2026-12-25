@@ -19,6 +19,13 @@ Per togliere tutto: `Togli-CanaliAI-PC.command`.
 - **Regole ed esempi**: scrivi le tue regole, vedi ogni file da cui impara, leggi gli esempi, spegni i file che non vuoi.
 - **Esame e risultati**: 3 video di prova dopo ogni addestramento e il risultato facoltativo per Claude.
 
+- **Video**: il Mac aiuta l'iPhone. **Prepara il Mac** scarica una volta sola voce e modello per i testi.
+
+## I video
+L'iPhone sa fare tutto da solo. Col cavo collegato il Mac fa un video mentre l'iPhone ne fa un altro, oppure lo fa al suo posto se è
+almeno un quinto più veloce, se l'iPhone è caldo o scarico, o se tocchi **Fallo sul Mac**. Se stacchi il cavo il video torna all'iPhone.
+Voce, musica, scene e controlli sono gli stessi. Dettagli in `studio/PROTOCOLLO.md`.
+
 ## Come impara
 - Continua sempre lo stesso adattatore: esempi nuovi (massimo 60 per giro) più un piccolo ripasso di quelli vecchi.
 - Alla fine misura il modello su 7 esempi mai imparati. Se l'errore supera di oltre 0,10 quello del modello migliore avuto finora, lo scarta e lo dice.
@@ -36,6 +43,7 @@ Per togliere tutto: `Togli-CanaliAI-PC.command`.
 | `dati.py` | esempi, regole, cosa imparare |
 | `adattatori.py` / `converti_adattatore.py` | adattatore attuale e precedente, formato dell'iPhone (MLX) |
 | `gui.py` + `gui.html` / `finestra.py` | la pagina, solo su questo Mac, e la finestra che la mostra |
+| `studio/` | i video e i testi fatti dal Mac per l'iPhone |
 | `report.py` | risultato e zip per Claude |
 | `tests/` | prove con un iPhone finto e con un Mac finto |
 

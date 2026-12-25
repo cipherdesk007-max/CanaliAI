@@ -1,6 +1,6 @@
-# Agganci da mettere nei file esistenti
+# Agganci nei file esistenti
 
-Sono tutti in `agganci.patch`, preparata su `f4b539b`: `git apply training/pc/studio/agganci.patch`. Se i file sono cambiati, a mano:
+Già applicati: ecco dove sono, per non toglierli per sbaglio.
 
 | File | Punto | Riga |
 |---|---|---|
