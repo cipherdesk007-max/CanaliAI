@@ -73,6 +73,7 @@ struct SettingsView: View {
     @EnvironmentObject var store: AppStore
     @AppStorage("googleClientId") private var clientId = ""
     @AppStorage("webResearch") private var webResearch = true
+    @AppStorage("immaginiVere") private var immaginiVere = true
     @State private var eliminaBase = false
 
     var body: some View {
@@ -82,6 +83,7 @@ struct SettingsView: View {
                 PerformanceLink()
                 Section {
                     Toggle("Ricerche sul web prima di scrivere", isOn: $webResearch)
+                    Toggle("Foto e filmati veri da archivi liberi", isOn: $immaginiVere)
                 } footer: {
                     Text("Il Ricercatore legge su Wikipedia i fatti dell'argomento (gratis, senza chiavi) e li passa agli autori: ogni numero e ogni nome del copione viene ricontrollato li'. Se non trova abbastanza fatti il video non si fa. Se spegni le ricerche il video si fa, ma l'autopilota non lo carica da solo.")
                 }

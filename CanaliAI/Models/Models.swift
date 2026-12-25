@@ -253,6 +253,8 @@ struct Shot: Identifiable, Codable, Hashable {
     var duel: DuelScene? = nil
     /// Foto o fotogrammi dell'utente da mostrare qui (percorsi in Documents), solo dopo la conferma dei diritti.
     var media: [String]? = nil
+    /// Immagini vere del soggetto (Agents/Immagini), gia' controllate e scaricate; nil = scena 3D.
+    var reale: [ClipReale]? = nil
 
     /// Il testo messo da "Aggiungi scena" nelle versioni vecchie: non va letto ad alta voce.
     static let oldPlaceholder = "Nuova frase."
@@ -314,6 +316,8 @@ struct VideoProject: Identifiable, Codable, Hashable {
     var factsChecked: Bool? = nil
     /// true = storia inventata o confronto ipotetico (Agents/Storie.swift): non si carica mai da solo.
     var fiction: Bool? = nil
+    /// Provenienza e licenza delle immagini vere usate: finiscono nella descrizione.
+    var crediti: [CreditoImmagine]? = nil
 
     /// Cambia aspetto tenendo allineata la palette (la usano anche miniatura e video vecchi).
     mutating func setLook(_ l: VideoLook, variant: Int, brand: Palette? = nil) {
@@ -364,6 +368,8 @@ struct SceneSpec: Codable {
         var duel: DuelScene? = nil
         /// Immagini dell'utente come data URL (le aggiunge MediaScena subito prima del rendering).
         var media: [String]? = nil
+        /// Immagini vere (lib/reale.js): le aggiunge ImmaginiVere subito prima del rendering.
+        var reale: [SpecReale]? = nil
     }
     var seed: Int
     var palette: Palette

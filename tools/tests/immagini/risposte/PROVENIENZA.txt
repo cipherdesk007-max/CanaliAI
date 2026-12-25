@@ -1,0 +1,3 @@
+Risposte vere delle API pubbliche, salvate il 25/12/2026 per le prove (solo testo: nessuna foto e' nel progetto).
+wiki-titoli: it.wikipedia.org/w/api.php - commons-*: commons.wikimedia.org/w/api.php - nasa-*: images-api.nasa.gov
+openverse-SIMULATA: scritta a mano secondo il codice pubblico dell'API (github.com/WordPress/openverse), non e' una risposta vera.

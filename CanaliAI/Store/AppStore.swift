@@ -454,7 +454,7 @@ final class AppStore: ObservableObject {
 
     /// La descrizione come la scrive l'agente (senza la nota fissa e senza i minuti dei capitoli, aggiunti dall'app).
     static func agentDescription(_ p: VideoProject) -> String {
-        p.descriptionWithoutChapters.replacingOccurrences(of: "\n\nVideo creato con animazioni 3D generate e voce sintetica.", with: "")
+        Attribuzioni.togli(p.descriptionWithoutChapters).replacingOccurrences(of: "\n\nVideo creato con animazioni 3D generate e voce sintetica.", with: "")
     }
 
     /// Costruisce la memoria per gli agenti: lezioni del canale + il video piu' visto come esempio da imitare.
@@ -552,8 +552,11 @@ final class AppStore: ObservableObject {
             return
         }
         guard var p = prepared(project, channel: channel) else { return }
-        // le immagini dell'utente restano sul telefono: quei video li gira lui
-        if p.shots.allSatisfy({ $0.media == nil }), await MacStudio.shared.prova(p, canale: channel, store: self) { return }  // l'ha fatto il Mac
+        busy = "Cerco immagini vere per \(p.youtubeTitle)"
+        p = await ImmaginiVere(occhio: OcchioVision(), registro: { [weak self] m in Task { @MainActor in self?.log("Immagini", m) } }).prepara(p)
+        busy = nil
+        // le immagini (tue o cercate) restano sul telefono: quei video li gira lui
+        if p.shots.allSatisfy({ $0.media == nil && $0.reale == nil }), await MacStudio.shared.prova(p, canale: channel, store: self) { return }  // l'ha fatto il Mac
         p.status = .rendering
         p.lastError = nil
         update(p)
@@ -586,12 +589,13 @@ final class AppStore: ObservableObject {
                 log("Audio", String(format: "%.1f LUFS, musica %@, %d effetti, sottotitoli: %d parole su %d con il tempo della voce", r.lufs,
                                     narration.signature ?? "spenta", narration.cues.count, narration.markedWords, narration.totalWords))
             }
-            if p.isLong { p.description = RuleBook.withChapters(p) }
+            if p.isLong { p.description = Attribuzioni.unisci(RuleBook.withChapters(p), p.crediti ?? []) }
             log("Rendering", String(format: "%.1f s a 30 fps, %@", p.totalDuration, p.format.label))
             let silent = base.appendingPathExtension("video.mp4")
             let thumb = base.appendingPathExtension("jpg")
             var spec = SceneSpec(project: p)
             MediaScena.riempi(&spec, p)
+            ImmaginiVere.riempi(&spec, p)
             spec.beats = narration.beats
             spec.cues = narration.cues.map { SceneSpec.SpecCue(t: $0.t, kind: $0.kind.rawValue) }
             let checks = try await SceneRenderer().render(spec: spec, rms: narration.rms, low: narration.musicLow, format: p.format, to: silent,

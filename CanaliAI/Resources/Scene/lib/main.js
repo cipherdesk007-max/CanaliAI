@@ -7,6 +7,7 @@ import { cleanData, dataFromText, buildVisual, numberHTML, listHTML } from './vi
 import { installQA } from './frameqa.js';
 import { cleanDuel, duelShot } from './duel.js';
 import { mediaShot, loadMedia } from './media.js';
+import { realeShot, realeTesti, haReale, conReale, loadReale } from './reale.js';
 
 // ---------------------------------------------------------------------------------------------
 // Spec: iniettato dall'app (window.__spec), oppure ?spec=<base64 JSON> per i test, oppure demo.
@@ -268,7 +269,7 @@ function getShot(i) {
   if (built.has(i)) { const b = built.get(i); built.delete(i); built.set(i, b); return b; }
   const s = shots[i], group = new THREE.Group(), host = document.createElement('div'); host.userData = []; labelsEl.appendChild(host); scene.add(group);
   const ctx = { L, mat, esc, builder: () => new Builder(mat, L), label: labelFactory(host), big: (html, o, k) => { if (bigEl.innerHTML !== html) bigEl.innerHTML = html; bigEl.style.opacity = String(o); bigEl.style.transform = `scale(${k})`; } };
-  const env = { L, camera, landscape, lightAt, lens, frameShift, host, esc }, special = s.media.length ? mediaShot : s.duel ? duelShot : null;
+  const env = { L, camera, landscape, lightAt, lens, frameShift, host, esc }, special = s.media.length ? mediaShot : s.duel ? duelShot : haReale(s) ? (g, x, r, e) => realeShot(g, x, r, { ...ctx, ...e, shots }) : null;
   const update = special ? special(group, s, rng((Number(spec.seed) || 7) * 101 + s.index * 7 + 3), env) : (STYLES[s.style] || STYLES.reveal)(group, s, rng((Number(spec.seed) || 7) * 101 + s.index * 7 + 3), ctx);
   const b = { s, group, host, update, i }; built.set(i, b);
   while (built.size > 3) { const [k, o] = built.entries().next().value; built.delete(k); scene.remove(o.group); o.host.remove(); o.group.traverse((m) => { if (m.geometry) m.geometry.dispose(); if (m.material && !m.material.userData.shared) m.material.dispose(); }); }
@@ -279,6 +280,7 @@ function getShot(i) {
 const fitText = (el, max, minK) => { let k = 1; el.style.setProperty('--fit', 1); for (; k > minK; k -= 0.05) { el.style.setProperty('--fit', k.toFixed(2)); const lh = parseFloat(getComputedStyle(el).lineHeight) || 1, inner = el.firstElementChild || el; if (inner.getBoundingClientRect().height <= lh * max * 1.08 && el.scrollWidth <= el.clientWidth + 1) break; } };
 let shown = -1, words = [], times = [], groups = [];
 function setTexts(s) {
+  realeTesti(s, L);
   document.body.classList.toggle('duel', Boolean(s.duel && ['vs', 'azione', 'vittoria'].includes(s.duel.mode)));
   shown = s.index; bigEl.innerHTML = ''; bigEl.style.opacity = '0'; bigEl.className = 'card' + (s.dat && s.dat.type === 'list' ? ' list' : '');
   titleEl.className = 'card pos-' + (['top', 'center', 'low'].includes(s.titlePos) ? s.titlePos : 'top') + (s.titlePlate ? ' plated' : '');
@@ -347,7 +349,7 @@ function animTexts(s, lt) {
 // ---------------------------------------------------------------- stacchi: ogni look ha il suo, breve e mai al buio
 const wipeCol = (hex) => finish.u.wipeColor.value.set(hex).convertLinearToSRGB();
 function transition(s, lt) {
-  const u = finish.u; u.wipe.value = 0; u.rgb.value = 0; let gain = 1; if (s.index === 0) return 1;
+  const u = finish.u; u.wipe.value = 0; u.rgb.value = 0; let gain = 1; if (s.index === 0 || haReale(s)) return 1;
   const w = (mode, hex, dur, from = 1) => { u.mode.value = mode; wipeCol(hex); u.wipe.value = from * (1 - seg(lt, 0, dur, ease.inOutSine)); };
   switch (L.transition) {
     case 'flash': u.rgb.value = 0.5 * (1 - seg(lt, 0, 0.16, ease.outCubic)); gain = 1 + 0.25 * (1 - seg(lt, 0, 0.16, ease.outCubic)); break;
@@ -389,11 +391,11 @@ window.__bench = (n = 5) => { const ms = []; for (let i = 0; i < n; i++) { const
 // Il tempo per fotogramma arriva dall'app (nei video lunghi e' piu' stretto) e si misura sulla scena piu' pesante, non sulla prima.
 if (!LIVE && !fixedSamples) {
   const budget = num(spec.frameBudgetMs, 400, 40, 5000), time = (t) => { window.seek(t); stage.flush(); const a = performance.now(); window.seek(t + 1 / 30); stage.flush(); return performance.now() - a; };
-  const kinds = new Map(); shots.forEach((s) => { const k = s.media.length ? 'media' : s.duel ? 'duel' + s.duel.mode + s.duel.arena : s.style + (s.dat ? s.dat.type : ''); if (!kinds.has(k)) kinds.set(k, s.start + s.duration * 0.5); });
+  const kinds = new Map(); shots.forEach((s) => { const k = s.media.length ? 'media' : haReale(s) ? 'reale' : s.duel ? 'duel' + s.duel.mode + s.duel.arena : s.style + (s.dat ? s.dat.type : ''); if (!kinds.has(k)) kinds.set(k, s.start + s.duration * 0.5); });
   let at = 0, ms = 0; for (const t of [...kinds.values()].slice(0, 6)) { const x = time(t); if (x > ms) { ms = x; at = t; } }
   // sotto i 2 campioni spariscono sfocatura e scia: solo se si e' ancora molto oltre
   while (ms > budget && (stage.accum.samples > 2 || (stage.accum.samples === 2 && ms > budget * 1.5))) { stage.accum.setSamples(stage.accum.samples / 2); ms = time(at); }
   window.__pace = { samples: stage.accum.samples, ms: Math.round(ms), budget }; window.seek(0);
 }
-// immagini dell'utente: la scena e' pronta solo quando sono state lette tutte
-if (shots.some((s) => s.media.length)) { window.__ready = false; loadMedia(shots).then(() => { window.seek(0); window.__ready = true; }); }
+// immagini dell'utente e immagini vere: la scena e' pronta solo quando sono state lette tutte
+if (conReale(shots) || shots.some((s) => s.media.length)) { window.__ready = false; Promise.all([loadMedia(shots), loadReale(shots)]).then(() => { shown = -1; window.seek(0); window.__ready = true; }); }

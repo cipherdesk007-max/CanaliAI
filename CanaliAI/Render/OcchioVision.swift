@@ -1,0 +1,146 @@
+#if canImport(Vision)
+import AVFoundation
+import CoreGraphics
+import CoreVideo
+import Foundation
+import ImageIO
+import UniformTypeIdentifiers
+import Vision
+
+/// Il telefono guarda ogni foto con Vision (tutto sul dispositivo): scritte, volti, sagoma del soggetto, dove cade l'occhio, bellezza.
+/// Poi taglia la parte che serve e salva un JPEG leggero piu' la sagoma, che nella scena diventa lo strato davanti.
+struct OcchioVision: OcchioImmagini {
+    private static let altezza = 2160, larghezza = 2560
+
+    func foto(_ dati: Data, nome: String, soggetto: Soggetto, verticale: Bool, cassetto: CassettoImmagini) async -> (clip: ClipReale, voto: Double)? {
+        await Task.detached(priority: .userInitiated) {
+            autoreleasepool { () -> (clip: ClipReale, voto: Double)? in
+                guard let src = CGImageSourceCreateWithData(dati as CFData, nil), let grande = Self.ridotta(src, 3840), let piccola = Self.scala(grande, 1024) else { return nil }
+                let (o, sagoma) = Self.osserva(piccola, conSagoma: true)
+                guard let v = Giudizio.voto(o, soggetto) else { return nil }
+                let z = Giudizio.principale(o), t = Giudizio.taglio(larga: grande.width, alta: grande.height, soggetto: z, punto: o.punto, verticale: verticale)
+                guard let img = Self.taglia(grande, t, massimo: verticale ? Self.altezza : Self.larghezza, inAltezza: verticale), let j = Self.jpeg(img, 0.8), cassetto.scrivi("i-\(nome).jpg", j) else { return nil }
+                var c = ClipReale(file: "i-\(nome).jpg", credito: "")
+                c.box = z.map { Giudizio.dentro($0, t) }
+                c.punto = o.punto.map { p in let d = Giudizio.dentro(.init(x0: p[0], y0: p[1], x1: p[0], y1: p[1]), t); return [d[0], d[1]] }
+                if let s = sagoma, let m = Self.taglia(s, t, massimo: 640, inAltezza: verticale), let mj = Self.jpeg(m, 0.85), cassetto.scrivi("m-\(nome).jpg", mj) { c.maschera = "m-\(nome).jpg" }
+                return (c, v)
+            }
+        }.value
+    }
+
+    /// Filmato in rete: si leggono solo i pezzi che servono. Si cerca un tratto di tre secondi senza stacchi, scritte e volti.
+    func filmato(_ u: URL, nome: String, soggetto: Soggetto, verticale: Bool, cassetto: CassettoImmagini) async -> (clip: ClipReale, voto: Double)? {
+        let asset = AVURLAsset(url: u, options: [AVURLAssetAllowsConstrainedNetworkAccessKey: false])
+        guard let durata = try? await asset.load(.duration).seconds, durata.isFinite, durata > 6 else { return nil }
+        func gen(_ lato: CGFloat, _ tolleranza: Double) -> AVAssetImageGenerator {
+            let g = AVAssetImageGenerator(asset: asset); g.appliesPreferredTrackTransform = true; g.maximumSize = CGSize(width: lato, height: lato)
+            let t = CMTime(seconds: tolleranza, preferredTimescale: 600); g.requestedTimeToleranceBefore = t; g.requestedTimeToleranceAfter = t
+            return g
+        }
+        let prova = gen(640, 0.15)
+        for parte in [0.42, 0.6, 0.25, 0.75] {
+            if Task.isCancelled { return nil }
+            let da = min(durata - 4, durata * parte)
+            var viste: [CGImage] = []
+            for k in 0..<4 { if let i = try? await prova.image(at: CMTime(seconds: da + Double(k), preferredTimescale: 600)).image { viste.append(i) } }
+            guard viste.count == 4, Giudizio.continuo(viste.compactMap(Self.luci)) else { continue }
+            let o = Self.osserva(viste[1], conSagoma: false).0, u2 = Self.osserva(viste[3], conSagoma: false).0
+            guard let v = Giudizio.voto(o, soggetto), Giudizio.voto(u2, soggetto) != nil else { continue }
+            let z = Giudizio.principale(o), fermo = gen(1920, 0.02), fps = 12.0
+            var file: [String] = [], t: Osservazione.Zona?
+            for k in 0..<36 {
+                guard let i = try? await fermo.image(at: CMTime(seconds: da + Double(k) / fps, preferredTimescale: 600)).image else { break }
+                let taglio = t ?? Giudizio.taglio(larga: i.width, alta: i.height, soggetto: z, punto: o.punto, verticale: verticale); t = taglio
+                let f = "v-\(nome)-\(k).jpg"
+                guard let img = Self.taglia(i, taglio, massimo: verticale ? 1080 : 1600, inAltezza: verticale), let j = Self.jpeg(img, 0.7), cassetto.scrivi(f, j) else { break }
+                file.append(f)
+            }
+            guard file.count == 36, let t else { continue }
+            return (ClipReale(file: file[0], box: z.map { Giudizio.dentro($0, t) }, fotogrammi: file, fps: fps, credito: ""), v)
+        }
+        return nil
+    }
+
+    // MARK: - Vision
+
+    private static func zona(_ r: CGRect) -> Osservazione.Zona { .init(x0: r.minX, y0: 1 - r.maxY, x1: r.maxX, y1: 1 - r.minY) }   // Vision conta dal basso
+
+    /// Ogni domanda va per conto suo: se una non e' disponibile (simulatore, modello vecchio) le altre valgono lo stesso.
+    static func osserva(_ img: CGImage, conSagoma: Bool) -> (Osservazione, CGImage?) {
+        var o = Osservazione(), sagoma: CGImage?
+        let h = VNImageRequestHandler(cgImage: img, options: [:])
+        func fai(_ r: VNRequest) -> Bool { (try? h.perform([r])) != nil }
+        let testo = VNRecognizeTextRequest(); testo.recognitionLevel = .fast; testo.usesLanguageCorrection = false
+        if fai(testo) { o.testo = (testo.results ?? []).filter { $0.confidence > 0.4 }.reduce(0.0) { $0 + Double($1.boundingBox.width * $1.boundingBox.height) } }
+        let volti = VNDetectFaceRectanglesRequest(); if fai(volti) { o.volti = (volti.results ?? []).filter { $0.confidence > 0.6 }.map { zona($0.boundingBox) } }
+        let persone = VNDetectHumanRectanglesRequest(); persone.upperBodyOnly = false; if fai(persone) { o.persone = (persone.results ?? []).filter { $0.confidence > 0.6 }.map { zona($0.boundingBox) } }
+        let occhio = VNGenerateAttentionBasedSaliencyImageRequest()
+        if fai(occhio), let r = occhio.results?.first { o.attenzione = (r.salientObjects ?? []).map { zona($0.boundingBox) }; o.punto = picco(r.pixelBuffer) }
+        let etichette = VNClassifyImageRequest(); if fai(etichette) { for x in etichette.results ?? [] where x.confidence > 0.15 { o.etichette[x.identifier] = Double(x.confidence) } }
+        let bella = VNCalculateImageAestheticsScoresRequest(); if fai(bella), let r = bella.results?.first { o.estetica = Double(r.overallScore); o.utilita = r.isUtility }
+        if conSagoma {
+            let s = VNGenerateForegroundInstanceMaskRequest()
+            if fai(s), let r = s.results?.first, let b = try? r.generateScaledMaskForImage(forInstances: r.allInstances, from: h) { (sagoma, o.soggetti) = maschera(b) }
+        }
+        if let l = luci(img) { let m = l.reduce(0, +) / Double(l.count); o.luce = m / 255; o.contrasto = (l.reduce(0) { $0 + ($1 - m) * ($1 - m) } / Double(l.count)).squareRoot() / 255 }
+        return (o, sagoma)
+    }
+
+    private static func picco(_ b: CVPixelBuffer) -> [Double]? {
+        guard CVPixelBufferGetPixelFormatType(b) == kCVPixelFormatType_OneComponent32Float else { return nil }
+        CVPixelBufferLockBaseAddress(b, .readOnly); defer { CVPixelBufferUnlockBaseAddress(b, .readOnly) }
+        guard let base = CVPixelBufferGetBaseAddress(b) else { return nil }
+        let w = CVPixelBufferGetWidth(b), h = CVPixelBufferGetHeight(b), passo = CVPixelBufferGetBytesPerRow(b)
+        var max: Float = 0, x0 = w / 2, y0 = h / 2
+        for y in 0..<h { let r = (base + y * passo).assumingMemoryBound(to: Float.self); for x in 0..<w where r[x] > max { max = r[x]; x0 = x; y0 = y } }
+        return max > 0 ? [(Double(x0) + 0.5) / Double(w), (Double(y0) + 0.5) / Double(h)] : nil
+    }
+    /// Sagoma 0...1 -> immagine grigia e riquadro.
+    private static func maschera(_ b: CVPixelBuffer) -> (CGImage?, [Osservazione.Zona]) {
+        guard CVPixelBufferGetPixelFormatType(b) == kCVPixelFormatType_OneComponent32Float else { return (nil, []) }
+        CVPixelBufferLockBaseAddress(b, .readOnly); defer { CVPixelBufferUnlockBaseAddress(b, .readOnly) }
+        guard let base = CVPixelBufferGetBaseAddress(b) else { return (nil, []) }
+        let w = CVPixelBufferGetWidth(b), h = CVPixelBufferGetHeight(b), passo = CVPixelBufferGetBytesPerRow(b)
+        var g = [UInt8](repeating: 0, count: w * h), x0 = w, y0 = h, x1 = -1, y1 = -1
+        for y in 0..<h { let r = (base + y * passo).assumingMemoryBound(to: Float.self); for x in 0..<w { let v = min(1, max(0, r[x])); g[y * w + x] = UInt8(v * 255); if v > 0.5 { x0 = min(x0, x); x1 = max(x1, x); y0 = min(y0, y); y1 = max(y1, y) } } }
+        guard x1 >= 0, let p = CGDataProvider(data: Data(g) as CFData) else { return (nil, []) }
+        let i = CGImage(width: w, height: h, bitsPerComponent: 8, bitsPerPixel: 8, bytesPerRow: w, space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.none.rawValue), provider: p, decode: nil, shouldInterpolate: true, intent: .defaultIntent)
+        return (i, [.init(x0: Double(x0) / Double(w), y0: Double(y0) / Double(h), x1: Double(x1 + 1) / Double(w), y1: Double(y1 + 1) / Double(h))])
+    }
+
+    // MARK: - Immagini
+
+    private static func ridotta(_ s: CGImageSource, _ lato: Int) -> CGImage? {
+        CGImageSourceCreateThumbnailAtIndex(s, 0, [kCGImageSourceCreateThumbnailFromImageAlways: true, kCGImageSourceCreateThumbnailWithTransform: true, kCGImageSourceThumbnailMaxPixelSize: lato, kCGImageSourceShouldCacheImmediately: true] as CFDictionary)
+    }
+    private static func disegna(_ i: CGImage, _ w: Int, _ h: Int, grigio: Bool = false) -> CGImage? {
+        guard let c = CGContext(data: nil, width: max(1, w), height: max(1, h), bitsPerComponent: 8, bytesPerRow: 0, space: grigio ? CGColorSpaceCreateDeviceGray() : CGColorSpace(name: CGColorSpace.sRGB)!,
+                                bitmapInfo: grigio ? CGImageAlphaInfo.none.rawValue : CGImageAlphaInfo.noneSkipLast.rawValue) else { return nil }
+        c.interpolationQuality = .high
+        c.draw(i, in: CGRect(x: 0, y: 0, width: w, height: h))
+        return c.makeImage()
+    }
+    private static func scala(_ i: CGImage, _ lato: Int) -> CGImage? {
+        let k = min(1, Double(lato) / Double(max(i.width, i.height)))
+        return disegna(i, Int(Double(i.width) * k), Int(Double(i.height) * k))
+    }
+    private static func taglia(_ i: CGImage, _ t: Osservazione.Zona, massimo: Int, inAltezza: Bool) -> CGImage? {
+        let r = CGRect(x: t.x0 * Double(i.width), y: t.y0 * Double(i.height), width: (t.x1 - t.x0) * Double(i.width), height: (t.y1 - t.y0) * Double(i.height)).integral
+        guard let c = i.cropping(to: r) else { return nil }
+        let k = min(1, Double(massimo) / Double(inAltezza ? c.height : c.width))
+        return disegna(c, Int(Double(c.width) * k), Int(Double(c.height) * k), grigio: i.colorSpace?.model == .monochrome && massimo == 640)
+    }
+    private static func jpeg(_ i: CGImage, _ q: Double) -> Data? {
+        let d = NSMutableData()
+        guard let x = CGImageDestinationCreateWithData(d, UTType.jpeg.identifier as CFString, 1, nil) else { return nil }
+        CGImageDestinationAddImage(x, i, [kCGImageDestinationLossyCompressionQuality: q] as CFDictionary)
+        return CGImageDestinationFinalize(x) ? d as Data : nil
+    }
+    /// Luminanze 16x9.
+    private static func luci(_ i: CGImage) -> [Double]? {
+        guard let g = disegna(i, 16, 9, grigio: true), let d = g.dataProvider?.data as Data? else { return nil }
+        return (0..<9).flatMap { y in (0..<16).map { Double(d[y * g.bytesPerRow + $0]) } }
+    }
+}
+#endif

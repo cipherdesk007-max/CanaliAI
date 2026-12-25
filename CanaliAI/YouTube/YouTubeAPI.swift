@@ -73,7 +73,7 @@ enum YouTubeAPI {
         let meta: [String: Any] = [
             "snippet": [
                 "title": project.youtubeTitle,
-                "description": VoiceDisclosure.description(project.description, language: channel.language),
+                "description": VoiceDisclosure.description(Attribuzioni.unisci(project.description, project.crediti ?? []), language: channel.language),
                 "tags": project.tags,
                 "categoryId": "28",
                 "defaultLanguage": String(channel.language.prefix(2)),
