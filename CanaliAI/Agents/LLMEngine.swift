@@ -95,7 +95,7 @@ actor MLXEngine: LLMEngine {
             let saved = UserDefaults.standard.string(forKey: "mlxModel") ?? ""
             let local = localModels()
             if local.contains(saved) { return saved }
-            if let trained = local.last { return trained }
+            if let trained = newestLocal() { return trained }
             return presets.contains(where: { $0.id == saved }) ? saved : presets[0].id
         }
         set { UserDefaults.standard.set(newValue, forKey: "mlxModel") }
@@ -105,15 +105,44 @@ actor MLXEngine: LLMEngine {
     static var modelsDir: URL {
         FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("Models", isDirectory: true)
     }
+    /// Modello addestrato messo DENTRO l'app (IPA) da Claude: CanaliAI.app/ModelloIncluso/<nome>. Si usa da solo, offline.
+    static var bundledDir: URL { Bundle.main.bundleURL.appendingPathComponent("ModelloIncluso", isDirectory: true) }
+
+    /// Cartella di un modello "local:<nome>": prima quella in File > CanaliAI > Models (copiata dal Mac), poi quella nell'app.
+    static func localDir(_ id: String) -> URL {
+        let name = id.hasPrefix("local:") ? String(id.dropFirst(6)) : id
+        let docs = modelsDir.appendingPathComponent(name, isDirectory: true)
+        if FileManager.default.fileExists(atPath: docs.appendingPathComponent("config.json").path) { return docs }
+        return bundledDir.appendingPathComponent(name, isDirectory: true)
+    }
+
     static func localModels() -> [String] {
-        let names = (try? FileManager.default.contentsOfDirectory(atPath: modelsDir.path)) ?? []
-        return names.filter { FileManager.default.fileExists(atPath: modelsDir.appendingPathComponent($0).appendingPathComponent("config.json").path) }
-            .sorted().map { "local:" + $0 }
+        var names: Set<String> = []
+        for dir in [modelsDir, bundledDir] {
+            for n in (try? FileManager.default.contentsOfDirectory(atPath: dir.path)) ?? []
+            where FileManager.default.fileExists(atPath: dir.appendingPathComponent(n).appendingPathComponent("config.json").path) {
+                names.insert(n)
+            }
+        }
+        return names.sorted().map { "local:" + $0 }
+    }
+
+    /// Il modello addestrato piu' recente (data in canaliai-versione.txt, altrimenti data del config.json).
+    static func newestLocal() -> String? {
+        func stamp(_ id: String) -> String {
+            let dir = localDir(id)
+            if let v = try? String(contentsOf: dir.appendingPathComponent("canaliai-versione.txt"), encoding: .utf8) {
+                return v.trimmingCharacters(in: .whitespacesAndNewlines)
+            }
+            let d = (try? dir.appendingPathComponent("config.json").resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate
+            return d.map { ISO8601DateFormatter().string(from: $0) } ?? ""
+        }
+        return localModels().max { stamp($0) < stamp($1) }
     }
     /// GB di RAM che il modello occupa (pesi + margine per il contesto).
     static func estimatedGB(_ id: String) -> Double {
         if id.hasPrefix("local:") {
-            let dir = modelsDir.appendingPathComponent(String(id.dropFirst(6)))
+            let dir = localDir(id)
             let files = (try? FileManager.default.contentsOfDirectory(at: dir, includingPropertiesForKeys: [.fileSizeKey])) ?? []
             let bytes = files.reduce(0) { $0 + ((try? $1.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0) }
             return Double(bytes) / 1_073_741_824 + 0.6
@@ -142,7 +171,7 @@ actor MLXEngine: LLMEngine {
 
     static func isQwen35Local(_ id: String) -> Bool {
         guard id.hasPrefix("local:"),
-              let d = try? Data(contentsOf: modelsDir.appendingPathComponent(String(id.dropFirst(6))).appendingPathComponent("config.json")),
+              let d = try? Data(contentsOf: localDir(id).appendingPathComponent("config.json")),
               let j = (try? JSONSerialization.jsonObject(with: d)) as? [String: Any] else { return false }
         return (j["model_type"] as? String ?? "").hasPrefix("qwen3_5")
     }
@@ -150,7 +179,7 @@ actor MLXEngine: LLMEngine {
     static func isQwen3(_ id: String) -> Bool {
         if id.localizedCaseInsensitiveContains("qwen3") { return true }
         guard id.hasPrefix("local:"),
-              let d = try? Data(contentsOf: modelsDir.appendingPathComponent(String(id.dropFirst(6))).appendingPathComponent("config.json")),
+              let d = try? Data(contentsOf: localDir(id).appendingPathComponent("config.json")),
               let j = (try? JSONSerialization.jsonObject(with: d)) as? [String: Any] else { return false }
         return ["qwen3", "qwen3_5", "qwen3_5_text"].contains(j["model_type"] as? String ?? "")
     }
@@ -179,7 +208,7 @@ actor MLXEngine: LLMEngine {
             try Self.checkMemory(for: id)
             let config: ModelConfiguration
             if id.hasPrefix("local:") {
-                let dir = Self.modelsDir.appendingPathComponent(String(id.dropFirst(6)), isDirectory: true)
+                let dir = Self.localDir(id)
                 guard FileManager.default.fileExists(atPath: dir.appendingPathComponent("config.json").path) else {
                     throw LLMError.unavailable("modello locale non trovato in File > CanaliAI > Models")
                 }

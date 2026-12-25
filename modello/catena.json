@@ -1,0 +1,10 @@
+{
+ "base": "Qwen/Qwen3.5-2B",
+ "ordine": [
+  {
+   "nome": "01",
+   "data": "2026-12-25 00:44",
+   "nota": "modello iniziale: 109 esempi di Claude"
+  }
+ ]
+}

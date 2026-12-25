@@ -506,6 +506,7 @@ def _train_once(base, epochs=None, full=False, on_line=None, on_state=None):
         shutil.rmtree(TRAINED.parent, ignore_errors=True)
         tmp.rename(TRAINED.parent)
         (TRAINED.parent / "imparati.json").write_text(json.dumps(sorted(pending)))
+        add_adapter(TRAINED.parent / "adapter", fresh=(start_from == base), base=old_base or base)
         if on_state:
             on_state("converting")
         if not export_for_phone():
@@ -566,6 +567,7 @@ def bootstrap(base):
         del model
         shutil.rmtree(TRAINED.parent, ignore_errors=True)
         tmp.rename(TRAINED.parent)
+        add_adapter(adapter, fresh=True, base=base)
         log("modello di partenza pronto")
         write_status(fase="converto", dettaglio="preparo il modello per l'iPhone (MLX 4-bit, qualche minuto)", progresso=1.0)
         export_for_phone()
@@ -613,7 +615,12 @@ def after_training(exam=3):
             score = json.loads((HOME / "risultati" / "esame.json").read_text()).get("score", "")
         except (OSError, ValueError):
             pass
-        write_status(fase="fatto", dettaglio=f"finito: esame {score} video perfetti, risultato scritto" if score else "finito: risultato scritto",
+        try:
+            make_package()
+        except Exception as e:  # noqa: BLE001
+            log(f"pacchetto per Claude non creato ({e})")
+        write_status(fase="fatto", dettaglio=(f"finito: esame {score} video perfetti. " if score else "finito. ")
+                     + "Sulla Scrivania c'e' CanaliAI-per-Claude.zip: mandalo a Claude",
                      progresso=1.0, esame=score or None)
         return True
     finally:
@@ -856,6 +863,73 @@ def auto_train(a):
             log("modello gia' aggiornato: niente da addestrare")
             subprocess.run([sys.executable, str(HERE / "report.py")])
         break
+
+
+# ---- la catena degli adattatori LoRA: base + 01 + 02 + ... = il modello addestrato.
+#      Sono piccoli (~30 MB l'uno): li si manda a Claude, che li unisce al base e mette il modello dentro l'app.
+ADAPTERS = MODELS / "adattatori"
+
+
+def _chain():
+    try:
+        return json.loads((ADAPTERS / "catena.json").read_text())
+    except (OSError, ValueError):
+        return {"base": None, "ordine": []}
+
+
+def add_adapter(src, fresh, base):
+    try:
+        ch = {"base": base, "ordine": []} if fresh else _chain()
+        if fresh:
+            shutil.rmtree(ADAPTERS, ignore_errors=True)
+        ADAPTERS.mkdir(parents=True, exist_ok=True)
+        name = f"{len(ch['ordine']) + 1:02d}"
+        shutil.copytree(src, ADAPTERS / name, dirs_exist_ok=True)
+        ch["base"] = ch.get("base") or base
+        ch["ordine"].append({"nome": name, "data": time.strftime("%Y-%m-%d %H:%M"), "esempi": count_examples()})
+        (ADAPTERS / "catena.json").write_text(json.dumps(ch, indent=1))
+    except Exception as e:  # noqa: BLE001
+        log(f"adattatore non salvato nella catena ({e})")
+
+
+def make_package():
+    """~/Desktop/CanaliAI-per-Claude.zip: adattatori LoRA in ordine + risultato + esame. Pochi MB: si manda in chat."""
+    import zipfile
+    ch = _chain()
+    items = [(ADAPTERS / o["nome"], o["nome"]) for o in ch.get("ordine", []) if (ADAPTERS / o["nome"]).exists()]
+    if not items and (TRAINED.parent / "adapter" / "adapter_config.json").exists():
+        # addestrato con la versione di prima (senza catena): vale il suo adattatore, se e' partito dal modello base
+        try:
+            meta = json.loads((TRAINED / "canaliai.json").read_text())
+        except (OSError, ValueError):
+            meta = {}
+        if meta.get("start") != "modello-iniziale":
+            items = [(TRAINED.parent / "adapter", "01")]
+            ch = {"base": meta.get("base") or "Qwen/Qwen3.5-2B", "ordine": [{"nome": "01", "data": meta.get("date")}]}
+    if not items:
+        return None, "nessun modello addestrato da mandare (addestra prima)"
+    desk = Path.home() / "Desktop"
+    out = (desk if desk.exists() else HOME) / "CanaliAI-per-Claude.zip"
+    try:
+        out.unlink(missing_ok=True)
+        z = zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED)
+    except OSError:
+        out = HOME / "CanaliAI-per-Claude.zip"
+        z = zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED)
+    with z:
+        z.writestr("catena.json", json.dumps(ch, indent=1))
+        for d, name in items:
+            for f in sorted(d.iterdir()):
+                if f.is_file():
+                    z.write(f, f"adattatori/{name}/{f.name}")
+        for f, arc in ((TRAINED / "canaliai.json", "modello.json"), (HOME / "risultati" / "esame.json", "esame.json"),
+                       (HOME / "risultati" / "ultimo-risultato.txt", "risultato.txt"),
+                       (TRAINED.parent / "imparati.json", "imparati.json")):
+            if f.exists():
+                z.write(f, arc)
+    mb = out.stat().st_size / 2**20
+    log(f"pacchetto per Claude pronto: {out} ({mb:.0f} MB)")
+    return out, f"{out} ({mb:.0f} MB)"
 
 
 def export_locked():

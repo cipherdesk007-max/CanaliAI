@@ -104,6 +104,7 @@ def state(app):
                             for v in exam.get("videos", [])]},
         "storico": hist,
         "risultato": risultato, "risultato_ora": risultato_ora,
+        "pacchetto": next((str(p) for p in (Path.home() / "Desktop" / "CanaliAI-per-Claude.zip", HOME / "CanaliAI-per-Claude.zip") if p.exists()), ""),
         "azioni": {k: {"stato": v["stato"], "righe": v["righe"][-12:]} for k, v in _jobs.items()},
     }
 
@@ -161,6 +162,13 @@ def action(app, name, opts):
             return {"ok": True, "messaggio": "Lo fa gia' il servizio del cavo USB: collega l'iPhone (sbloccato) e parte da solo."}
         return {"ok": True, "messaggio": _job("iphone", [sys.executable, "-u", "usb_sync.py", "tutto", "--base", app.trainer.base])
                 + ": dati dall'iPhone, training se serve, modello nell'iPhone"}
+    if name == "pacchetto":
+        if _lock_held():
+            return {"ok": False, "messaggio": "Aspetta che finisca: il pacchetto si crea da solo alla fine del training."}
+        path, msg = pc.make_package()
+        if path and sys.platform == "darwin":
+            subprocess.Popen(["open", "-R", str(path)])
+        return {"ok": bool(path), "messaggio": ("Pronto: " + msg + ". Trascinalo nella chat con Claude.") if path else msg}
     if name == "copia":
         f = RES / "ultimo-risultato.txt"
         if not f.exists():
