@@ -12,6 +12,8 @@ struct Adapter: Identifiable, Equatable, Sendable {
     let impronta: String
     let esempi: Int?
     let loss: Double?
+    /// Il modello base per cui e' fatto; nil = un altro modello, non si usa mai.
+    let livello: ModelTier?
 
     /// Identita' per "guasto" e "tolto": gli stessi pesi rimandati dal Mac con una data nuova contano come nuovi.
     var chiave: String { impronta + "|" + versione }
@@ -43,14 +45,23 @@ enum AdapterStore {
         return out.sorted { ($0.versione, $0.nome) > ($1.versione, $1.nome) }
     }
 
-    /// Quello da usare adesso: il piu' recente non escluso. nil = si usa il modello base da solo.
-    static func daUsare() -> Adapter? {
+    /// Quello da usare col modello `l`: il piu' recente non escluso fatto proprio per lui. nil = si usa il modello base da
+    /// solo. Gli adattatori del 2B e del 4B stanno insieme nella stessa cartella.
+    static func daUsare(per l: ModelTier) -> Adapter? {
         let no = esclusi
-        return tutti().first { no[$0.chiave] == nil }
+        return tutti().first { $0.livello == l && no[$0.chiave] == nil }
+    }
+    static func daUsare() -> Adapter? { daUsare(per: Livelli.attuale) }
+
+    /// Memoria che occupa l'adattatore da usare col modello `l`.
+    static func byte(per l: ModelTier) -> Int64 {
+        guard let a = daUsare(per: l) else { return 0 }
+        return Int64((try? a.cartella.appendingPathComponent(pesiFile).resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? 0)
     }
 
     private struct Scheda: Decodable {
         var id: String?; var nome: String?; var versione: String?; var esempi: Int?; var valid_loss: Double?
+        var base: String?; var base_revisione: String?
     }
 
     private static func leggi(_ d: URL, incluso: Bool) -> Adapter? {
@@ -66,7 +77,8 @@ enum AdapterStore {
             let data = (try? d.appendingPathComponent(pesiFile).resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate
             v = timbro(data ?? .distantPast)
         }
-        return Adapter(nome: nome, versione: v, cartella: d, incluso: incluso, impronta: s?.id ?? nome, esempi: s?.esempi, loss: s?.valid_loss)
+        return Adapter(nome: nome, versione: v, cartella: d, incluso: incluso, impronta: s?.id ?? nome, esempi: s?.esempi, loss: s?.valid_loss,
+                       livello: BaseAdattatore.livello(base: s?.base, revisione: s?.base_revisione))
     }
 
     // MARK: date
@@ -113,7 +125,7 @@ enum AdapterStore {
         UserDefaults.standard.set(e, forKey: chiaveEsclusi)
         UserDefaults.standard.removeObject(forKey: chiaveProva)
         if motivo != toltoDaTe {
-            let ora = daUsare().map { "uso quello prima (\(leggibile($0.versione)))" } ?? "uso il modello base"
+            let ora = a.livello.flatMap { daUsare(per: $0) }.map { "uso quello prima (\(leggibile($0.versione)))" } ?? "uso il modello base"
             UserDefaults.standard.set("Il modello addestrato del \(leggibile(a.versione)) non funziona: \(motivo). Intanto \(ora).", forKey: "adattatoreErrore")
         }
         AppStore.diary("AI: escluso l'adattatore \(a.nome) (\(motivo))")
@@ -146,7 +158,7 @@ enum AdapterStore {
         u.removeObject(forKey: chiaveProva)
         u.removeObject(forKey: chiaveCadute)
         // funziona il piu' recente: l'avviso su uno vecchio non serve piu'
-        if tutti().first?.chiave == a.chiave { u.removeObject(forKey: "adattatoreErrore") }
+        if tutti().first(where: { $0.livello == a.livello })?.chiave == a.chiave { u.removeObject(forKey: "adattatoreErrore") }
     }
 
     /// Da chiamare una volta all'avvio dell'app.
@@ -227,7 +239,8 @@ enum AdapterStore {
     static func importa(cartella: URL, nome: String) throws -> Adapter {
         let fm = FileManager.default
         guard let a = leggi(cartella, incluso: false) else { throw Errore.rovinato("servono i file \(configFile) e \(pesiFile)") }
-        if BaseModel.pronto { try verifica(a, base: BaseModel.pesi) } else { _ = try intestazione(cartella.appendingPathComponent(pesiFile)) }
+        guard let l = a.livello else { throw Errore.rovinato("e' fatto per un altro modello") }
+        if Livelli.presente(l) { try verifica(a, base: Livelli.pesi(l)) } else { _ = try intestazione(cartella.appendingPathComponent(pesiFile)) }
         try fm.createDirectory(at: dir, withIntermediateDirectories: true)
         let dest = dir.appendingPathComponent(nome, isDirectory: true)
         try? fm.removeItem(at: dest)

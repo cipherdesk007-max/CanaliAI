@@ -24,6 +24,9 @@ from array import array
 from pathlib import Path
 
 CONFIG, PESI, SCHEDA, VERSIONE = "adapter_config.json", "adapters.safetensors", "canaliai.json", "canaliai-versione.txt"
+# modelli base dell'app (CanaliAI/Agents/ModelTier.swift): l'app usa un adattatore solo col modello per cui e' fatto
+BASI = {"qwen3.5-2b": ("mlx-community/Qwen3.5-2B-4bit", "674aaa7240b91e8012fcad5d791b7dfe5ba90207"),
+        "qwen3.5-4b": ("mlx-community/Qwen3.5-4B-MLX-4bit", "32f3e8ecf65426fc3306969496342d504bfa13f3")}
 PREFISSO = "language_model.model.layers."
 CHIAVE = re.compile(r"^(?:base_model\.model\.)?(?:model\.)?(?:language_model\.)?(?:model\.)?layers\.(\d+)\.(.+)\.lora_([AB])(?:\.default)?\.weight$")
 
@@ -103,6 +106,8 @@ def converti(src, dst, nome=None, versione=None, info=None):
     if cfg.get("use_rslora") or cfg.get("rank_pattern") or cfg.get("alpha_pattern") or cfg.get("modules_to_save") \
             or cfg.get("bias", "none") != "none" or cfg.get("fan_in_fan_out"):
         raise Errore("opzioni LoRA non previste nell'app (rslora, rank_pattern, alpha_pattern, modules_to_save, bias)")
+    grande = "qwen3.5-4b" in str(cfg.get("base_model_name_or_path") or "").lower()
+    base, revisione = BASI["qwen3.5-4b" if grande else "qwen3.5-2b"]
     r, alpha = int(cfg["r"]), float(cfg["lora_alpha"])
 
     pesi, moduli, strati, coppie = {}, set(), set(), {}
@@ -135,7 +140,7 @@ def converti(src, dst, nome=None, versione=None, info=None):
 
     v = versione_file(versione)
     scheda = {"id": hashlib.sha256(corpo).hexdigest()[:16], "nome": nome or src.name, "versione": v,
-              "tipo": "adattatore", "base": "mlx-community/Qwen3.5-2B-4bit", "byte": len(corpo)}
+              "tipo": "adattatore", "base": base, "base_revisione": revisione, "byte": len(corpo)}
     for a, b in (("esempi", "esempi"), ("examples", "esempi"), ("valid_loss", "valid_loss")):
         if info and info.get(a) is not None:
             scheda[b] = info[a]

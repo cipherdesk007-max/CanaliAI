@@ -79,6 +79,7 @@ struct SettingsView: View {
         NavigationStack {
             Form {
                 ModelSection()
+                PerformanceLink()
                 Section {
                     Toggle("Ricerche sul web prima di scrivere", isOn: $webResearch)
                 } footer: {

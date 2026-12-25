@@ -132,7 +132,7 @@ struct EditorView: View {
         .onDisappear(perform: save)
         .sheet(item: $browser) { WebBrowser(url: $0.url).ignoresSafeArea() }
         .sheet(isPresented: $showPreview) {
-            ScenePreview(spec: SceneSpec(project: p), format: p.format)
+            Anteprima3D(spec: SceneSpec(project: p), format: p.format)
                 .ignoresSafeArea()
                 .presentationDragIndicator(.visible)
         }

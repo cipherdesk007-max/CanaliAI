@@ -114,7 +114,7 @@ struct ModelSection: View {
         switch MLXEngine.scelta() {
         case nil: return "nessuna"
         case .importato(let n)?: return n
-        case .base?: return AdapterStore.daUsare().map { "Qwen3.5 2B addestrato il \(AdapterStore.leggibile($0.versione))" } ?? "Qwen3.5 2B di base"
+        case .base?: return Livelli.attuale.nome + (AdapterStore.daUsare().map { " addestrato il \(AdapterStore.leggibile($0.versione))" } ?? " di base")
         }
     }
 
@@ -127,7 +127,7 @@ struct ModelSection: View {
                 Spacer()
                 if attuale { Text("in uso").font(.caption.bold()).foregroundStyle(.green) }
             }
-            Text([a.esempi.map { "\($0) esempi" }, a.incluso ? "incluso nell'app" : "arrivato dal Mac", motivo].compactMap { $0 }.joined(separator: " · "))
+            Text([a.livello.map { "per il \($0.rawValue)" } ?? "per un altro modello", a.esempi.map { "\($0) esempi" }, a.incluso ? "incluso nell'app" : "arrivato dal Mac", motivo].compactMap { $0 }.joined(separator: " · "))
                 .font(.caption).foregroundStyle(motivo == nil ? Color.secondary : Color.orange)
             if attuale {
                 Button(altriBuoni(a) ? "Torna a quello di prima" : "Usa il modello base") {
@@ -142,6 +142,6 @@ struct ModelSection: View {
 
     private func altriBuoni(_ a: Adapter) -> Bool {
         let no = AdapterStore.esclusi
-        return usb.adattatori.contains { $0.chiave != a.chiave && no[$0.chiave] == nil }
+        return usb.adattatori.contains { $0.livello == a.livello && $0.chiave != a.chiave && no[$0.chiave] == nil }
     }
 }
