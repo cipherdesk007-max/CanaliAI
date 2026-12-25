@@ -131,7 +131,9 @@ final class ChatStore: ObservableObject {
         var answer: String?
         // il "non" vale per tutti i modi di chiedere un video, storie comprese
         let quick = LavoriStore.soloInfo(text) ? nil : (Self.vietaVideo(text) ? nil : Storie.azione(text, titolo: urls.isEmpty && !qui ? nil : pages.first?.title)) ?? Self.comandoSicuro(text)
-        if let engine = store.engine {
+        if let certo = linkContext.isEmpty && !LavoriStore.soloInfo(text) ? Self.comandoEsatto(text) : nil {
+            reply = ChatBrain.Reply(reply: certo.topic.map { "Va bene, preparo il video: \($0)." } ?? "", action: certo)      // detto cosi' e' chiarissimo: non serve svegliare il modello
+        } else if let engine = store.engine {
             let system = ChatBrain.system(state: statoPerIlModello(store))
             let prompt = ChatBrain.prompt(history: history, message: text) + linkContext
             record = PromptRecord(system: system, prompt: prompt)
@@ -145,15 +147,13 @@ final class ChatStore: ObservableObject {
                 reply = ChatBrain.Reply(reply: quick == nil ? "\(error.localizedDescription)\nI comandi semplici li capisco lo stesso: \"fai uno Short\", \"pubblica\", \"stato\"." : "Ok!", action: quick)
                 record = nil
             }
-            // la chat non deve tenere il modello in RAM mentre poi si fa il 3D
-            if reply.action?.name.hasPrefix("crea_") == true { await MLXEngine.shared.unload() }
         } else {
             reply = ChatBrain.Reply(reply: quick == nil ? "Senza modello AI capisco solo i comandi semplici: \"fai uno Short\", \"video lungo su…\", \"pubblica\", \"stato\", \"mostra\". Scaricalo in Impostazioni." : "Ok!", action: quick)
         }
         guard !Task.isCancelled else { return }   // Stop: nemmeno l'azione parte
         if reply.action?.name.hasPrefix("crea_") == true, Self.vietaVideo(text) { reply.action = nil }      // il modello puo' perdersi il "non"
         if let record, let enc = try? JSONEncoder.sorted.encode(reply) { answer = String(data: enc, encoding: .utf8) }
-        post(reply.reply, record: record, answer: answer)
+        if !reply.reply.isEmpty { post(reply.reply, record: record, answer: answer) }
         if var action = reply.action {
             // "fai un video su questa pagina": quella aperta nel browser
             if action.name.hasPrefix("crea"), pages.isEmpty, Self.paginaMia, text.lowercased().contains("questa pagina"), let u = AgentBrowser.shared.url.flatMap(ReteFonti.pubblico), let pg = await LinkReader.read(u) { pages = [pg] }

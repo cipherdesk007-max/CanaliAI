@@ -180,12 +180,41 @@ do {
     check(shots.count > 1 && shots[1].facts == [2], "fonti nelle scene")
     // una frase falsa: il modello la riscrive, o si toglie
     let falso = vero.replacingOccurrences(of: "circa 35 grammi", with: "circa 90 grammi")
-    let (t2, _) = fed([falso, falso, falso, "In ogni litro ci sono 35 grammi di sale."])
+    let (t2, f2) = fed([falso, "In ogni litro ci sono 35 grammi di sale."])
     let s2 = try await t2.screenwriter(topic: topic, channel: ch)
+    let n2 = await f2!.calls
+    check(n2 == 2, "una frase falsa si corregge da sola, senza rifare il copione: \(n2) chiamate")
     check(s2.lines.contains { $0.contains("35") } && !s2.lines.contains { $0.contains("90") }, "frase riscritta: \(s2.lines)")
     let (t3, _) = fed([falso])
     let s3 = try await t3.screenwriter(topic: topic, channel: ch)
     check(s3.lines.count == 5 && !s3.lines.contains { $0.contains("90") }, "frase tolta: \(s3.lines)")
+    // il ritocco cambia solo le frasi indicate; quelle false, copiate, troppo lunghe o senza numero restano com'erano
+    let (r1, f1) = fed(["1| Un litro di mare ha 35 grammi di sale: perche'?\n3| Mario Bianchi nel 1723 porto' 900 tonnellate di sale.\nciao\n99| Il mare e' salato."])
+    let rit = await r1.ritocca(s, consiglio: "apri con i 35 grammi", topic: topic, channel: ch), nr = await f1!.calls
+    check(nr == 1 && rit.lines.count == s.lines.count && rit.lines[0].contains("35") && Array(rit.lines.dropFirst()) == Array(s.lines.dropFirst()) && rit.sources?.count == s.sources?.count, "ritocco: \(rit.lines)")
+    check(rit.youtubeTitle == s.youtubeTitle && Grounding.trusted(rit.lines, facts: sale, topic: topic, extra: ""), "ritocco non controllato")
+    for risposta in ["non saprei", "SPENTO", "1| Ciao a tutti, oggi in questo video vi racconto una cosa lunghissima e bellissima che riguarda il mare e il sale e i fiumi"] {
+        let (rx, _) = fed([risposta]), x = await rx.ritocca(s, consiglio: "gancio", topic: topic, channel: ch)
+        check(x.lines == s.lines, "ritocco cattivo accettato: \(x.lines)")
+    }
+    let (r0, f0) = fed(["1| x"]); _ = await r0.ritocca(s, consiglio: " ", topic: topic, channel: ch)
+    let n0 = await f0!.calls; check(n0 == 0, "senza consiglio non si chiede niente")
+    // regia dal codice: nessuna chiamata, testi a schermo presi dalle frasi, mai due scene uguali di fila
+    var (d1, fd) = fed(["niente"]); d1.registaAI = false; d1.memory.seed = 3
+    let sd = await d1.director(script: s, channel: ch), nd = await fd!.calls
+    check(nd == 0 && sd.map(\.narration) == s.lines && sd.map(\.facts) == shots.map(\.facts), "regia dal codice: \(nd)")
+    check(sd[0].style == .reveal && zip(sd, sd.dropFirst()).allSatisfy { $0.style != $1.style }, "scene uguali di fila: \(sd.map(\.style.rawValue))")
+    check(sd.dropFirst().dropLast().allSatisfy { $0.title.isEmpty || ScriptParser.allFrom($0.title, $0.narration) } && sd.contains { $0.title.contains("35") }, "testi a schermo: \(sd.map(\.title))")
+    for seme in 0..<40 { let g = SceltaScene.scene(Array(repeating: ["Il viaggio nello spazio.", "La luce del Sole.", "I dati delle aziende."], count: 1 + seme % 4).flatMap { $0 }, seme: seme).map(\.style); check(!zip(g, g.dropFirst()).contains { $0 == $1 }, "scene uguali: \(g)") }
+    // con una lezione di regia decide ancora il modello
+    d1.memory.lessons = ["Stile da imitare: scene scure con luci neon"]; d1.memory.scelte = [.regia: d1.memory.lessons]
+    _ = await d1.director(script: s, channel: ch); let nl = await fd!.calls; check(nl > 0, "lezioni di regia ignorate")
+    // idee di scorta
+    var sc = ScorteIdee(); let ora = Date(), k = ScorteIdee.chiave(ch, lungo: false, lezioni: "")
+    sc.metti(["Come dormono i delfini", "Il polpo ha tre cuori", "Perche' il cielo e' blu"], k, adesso: ora)
+    check(sc.prendi(k, storia: ["Come dormono i delfini?"], adesso: ora) == "Il polpo ha tre cuori", "scorta: idea gia' fatta")
+    check(sc.prendi(ScorteIdee.chiave(ch, lungo: true, lezioni: ""), storia: [], adesso: ora) == nil && sc.prendi(ScorteIdee.chiave(ch, lungo: false, lezioni: "nuova"), storia: [], adesso: ora) == nil, "scorta di un altro tipo")
+    check(sc.prendi(k, storia: [], adesso: ora.addingTimeInterval(3 * 86_400)) == nil && sc.prendi(k, storia: [], adesso: ora) == nil, "scorta vecchia")
     // inventato quasi tutto: niente video
     let inventato = "{\"youtubeTitle\": \"Il mare\", \"lines\": [\"Perche' il mare e' salato?\", \"Nel 1723 Mario Bianchi verso' 900 tonnellate di sale.\", \"Il mare di Genova costa 40 milioni.\", \"La NASA ci mette 77 giorni.\", \"Segui il canale.\"]}"
     let (t4, _) = fed([inventato])

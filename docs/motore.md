@@ -54,7 +54,14 @@ Pesi del testo sommati dalle intestazioni safetensors; la parte che guarda le im
 
 ## Calore e sicurezza
 
-- Automatico passa al 2B e rallenta se il telefono e' caldo o in risparmio energetico; non cambia modello a meta' lavoro.
+- Calore, batteria e modo cambiano solo il **ritmo** (`Store/Ritmo.swift`), mai il modello. Un video va "regolare" dall'inizio; rallenta con il lavoro
+  degli ultimi minuti, la carica in corso, il calore e se sta salendo. Rallenta subito, riaccelera un passo ogni 3 minuti tranquilli. La chat risponde
+  senza pause se il telefono non e' caldo. A calore critico video e rendering aspettano (al massimo 10 minuti), poi vanno pianissimo.
+- Le pause sono scelte, non misure. Quanto aiutano lo dice il diario (`Store/DiarioCalore.swift`): Chip e prestazioni > Quanto scalda davvero.
+- Il 9B legge circa 2,5 GB di pesi per ogni token scritto, il 2B circa 1,06. Per questo contano i token: `tools/prove/fresco/conta.sh COMMIT` fa la
+  tabella prima/dopo di ogni domanda al modello. Ogni ruolo ha un tetto (`PassoAI.tetto`).
+- In automatico, coi due modelli presenti, solo le traduzioni lunghe (l'ultimo passo) vanno al 2B: un cambio solo. Scelto a mano: sempre quello.
+- Dopo 4 minuti senza domande il modello esce dalla memoria.
 - Il 3D prende il turno dell'AI (`cediAl3D`): non lavorano mai insieme. Anche l'anteprima dell'editor aspetta.
 - Sotto 120 MiB liberi la scrittura si ferma, il modello grande si scarica e la domanda si rifa' col 2B.
 - LiveContainer chiede piu' memoria a iOS, ma se la firma la conceda non si puo' sapere: l'app guarda solo `os_proc_available_memory()`.

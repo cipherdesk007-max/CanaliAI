@@ -37,6 +37,8 @@ struct AgentTeam {
     var record: (@Sendable (String, PromptRecord) async -> Void)? = nil
     /// Memoria del canale: lezioni imparate e il video migliore da prendere come modello.
     var memory = AgentMemory()
+    /// false = scene e testi a schermo li sceglie il codice (l'app); il modello serve solo se ci sono lezioni di regia da seguire.
+    var registaAI = true
 
     struct AgentMemory {
         var lessons: [String] = []
@@ -79,8 +81,8 @@ struct AgentTeam {
     }
 
     /// Prova i tentativi finche' `parse` accetta una risposta. nil = il modello ha risposto ma mai in modo utilizzabile.
-    /// Lancia solo se il motore non c'e' o non parte: ritentare non servirebbe.
-    func ask<R>(_ agent: String, _ attempts: [Attempt], parse: (String) -> R?) async throws -> R? {
+    /// Lancia solo se il motore non c'e' o non parte: ritentare non servirebbe. `tetto`: token al massimo per questo ruolo.
+    func ask<R>(_ agent: String, _ attempts: [Attempt], tetto: Int = 1000, parse: (String) -> R?) async throws -> R? {
         guard let first = attempts.first else { return nil }
         await record?(agent, PromptRecord(system: first.system, prompt: first.prompt))
         guard let engine else { throw AgentError.noModel }
@@ -88,7 +90,7 @@ struct AgentTeam {
         for (i, a) in attempts.enumerated() {
             try Task.checkCancellation()
             do {
-                let text = try await engine.complete(system: a.system, prompt: a.prompt)
+                let text = try await chiedi(engine, a.system, a.prompt, tetto: tetto)
                 answered = true
                 if let r = parse(text) {
                     if i > 0 { await log(agent, "risposta buona al tentativo \(i + 1)") }
@@ -110,13 +112,20 @@ struct AgentTeam {
         return nil
     }
 
+    /// Ogni domanda di un lavoro lungo passa di qui: tetto del ruolo e ritmo regolare.
+    func chiedi(_ engine: any LLMEngine, _ system: String, _ prompt: String, tetto: Int) async throws -> String {
+        try await PassoAI.$lungo.withValue(true) {
+            try await PassoAI.$tetto.withValue(tetto) { try await engine.complete(system: system, prompt: prompt) }
+        }
+    }
+
     /// Per gli agenti che non scrivono il testo del video: se non rispondono si va avanti senza (nil).
-    private func askOptional<R>(_ agent: String, system: String, prompt: String, tries: Int = 2, parse: (String) -> R?) async -> R? {
+    private func askOptional<R>(_ agent: String, system: String, prompt: String, tries: Int = 2, tetto: Int = 300, parse: (String) -> R?) async -> R? {
         var list = [Attempt(system: system, prompt: prompt)]
         if tries > 1 {
             list.append(Attempt(system: system, prompt: prompt + "\n\nRispondi SOLO con il JSON completo, come nell'esempio, senza testo prima o dopo."))
         }
-        do { return try await ask(agent, list, parse: parse) } catch {
+        do { return try await ask(agent, list, tetto: tetto, parse: parse) } catch {
             await log(agent, error.localizedDescription)
             return nil
         }
@@ -223,7 +232,7 @@ struct AgentTeam {
         """
         let main = Attempt(system: long ? system.replacingOccurrences(of: "di video brevi", with: "") : system, prompt: long ? longPrompt : prompt)
         let simple = Attempt(system: Self.plainSystem(channel), prompt: plain)
-        if let r = try await ask(long ? "Stratega lungo" : "Stratega", [main, simple, simple], parse: usable) { return r }
+        if let r = try await ask(long ? "Stratega lungo" : "Stratega", [main, simple, simple], tetto: 150 + 40 * count, parse: usable) { return r }
         throw AgentError.rejected("Lo Stratega non ha trovato un argomento nuovo per \(channel.title). Scrivi tu l'argomento, oppure descrivi meglio la nicchia del canale.")
     }
 
@@ -234,29 +243,6 @@ struct AgentTeam {
         let top = sorted.prefix(5).map { "\($0.0) (\($0.1) visualizzazioni)" }.joined(separator: "; ")
         let low = sorted.suffix(3).map { "\($0.0) (\($0.1))" }.joined(separator: "; ")
         return "I video che sono andati MEGLIO su questo canale: \(top). Proponi argomenti con lo stesso tipo di fascino.\nQuelli andati PEGGIO (evita quel genere): \(low)."
-    }
-
-    // 0c. ART DIRECTOR: un suggerimento su aspetto, atmosfera e gancio. Decidono le regole (LookPicker): se tace non succede niente.
-    struct ArtHint {
-        var look: String?
-        var mood: String?
-        var hook: String?
-    }
-    func artDirector(topic: String, channel: Channel) async -> ArtHint {
-        let system = "Sei l'art director. Scegli lo stile visivo, l'emozione e il tipo di gancio per il video. Rispondi solo JSON."
-        let prompt = """
-        Argomento: \(topic)
-        Nicchia: \(channel.niche)
-        look: \(VideoLook.allCases.map(\.rawValue).joined(separator: ", "))
-        mood: \(VideoMood.allCases.map(\.rawValue).joined(separator: ", "))
-        hook: \(HookType.allCases.map(\.rawValue).joined(separator: ", "))
-
-        Esempi:
-        Il segreto delle piramidi -> {"look": "cinematic", "mood": "mysterious", "hook": "domanda"}
-        Come funziona un motore -> {"look": "blueprint", "mood": "calm", "hook": "fatto"}
-        """
-        let r = await askOptional("Art director", system: system, prompt: prompt, tries: 1) { ScriptParser.loose($0)?.value }
-        return ArtHint(look: r?.get(["look"])?.string, mood: r?.get(["mood"])?.string, hook: r?.get(["hook"])?.string)
     }
 
     // 2. SCENEGGIATORE: narrazione per scena + metadati YouTube
@@ -306,9 +292,10 @@ struct AgentTeam {
         let facts = memory.facts, extra = [channel.title, channel.niche, memory.extraResearch].joined(separator: " ")
         let imitated = memory.bestScript.flatMap { ScriptParser.script($0)?.lines } ?? []
         var offTopic = false, copied = false
+        var daRitoccare: [String] = []
         var perfect: Bool?
         do {
-            perfect = try await ask("Sceneggiatore", [Attempt(system: system, prompt: prompt), simple, simple]) { text in
+            perfect = try await ask("Sceneggiatore", [Attempt(system: system, prompt: prompt), simple, simple], tetto: 700) { text in
                 if let m = Grounding.declined(text) { missing = m; return best == nil ? false : nil }
                 let c = Grounding.splitCitations(text)
                 let draft = ScriptParser.script(c.text)
@@ -318,11 +305,16 @@ struct AgentTeam {
                 // un copione che parla d'altro non e' "il meno peggio": non si usa mai
                 if r.problems.contains(RuleBook.offTopic) { offTopic = true; return nil }
                 // ogni frase con numeri o nomi inventati conta come un difetto: si preferisce il tentativo piu' vero
+                let forma = r.problems
+                var wrong = 0
                 if !facts.isEmpty {
-                    let wrong = Grounding.audit(r.script.lines, cites: c.cites, facts: facts, topic: topic, extra: extra).filter(\.isFalse).count
+                    wrong = Grounding.audit(r.script.lines, cites: c.cites, facts: facts, topic: topic, extra: extra).filter(\.isFalse).count
                     r.problems += Array(repeating: "frase non nei fatti", count: wrong)
                 }
                 if best.map({ r.problems.count < $0.problems.count }) ?? true { best = r; bestCites = c.cites }
+                // poche cose da sistemare in un copione buono: si riscrivono solo quelle frasi (ritocca e grounded), non tutto da capo
+                if wrong <= 2, r.script.lines.count - wrong >= 4, forma.allSatisfy(RuleBook.siRitocca) { daRitoccare = forma; return true }
+                daRitoccare = []
                 return r.problems.isEmpty ? true : nil
             }
         } catch {
@@ -349,7 +341,9 @@ struct AgentTeam {
         }
         d.title = Grounding.accents(d.title)
         d.description = Grounding.accents(d.description)
-        return Script(youtubeTitle: d.title, description: d.description, tags: d.tags, lines: d.lines, sources: sources)
+        let script = Script(youtubeTitle: d.title, description: d.description, tags: d.tags, lines: d.lines, sources: sources)
+        guard !daRitoccare.isEmpty else { return script }
+        return await ritocca(script, consiglio: "Sistema la frase 1: " + daRitoccare.joined(separator: ", ") + ". Massimo 12 parole.", topic: topic, channel: channel)
     }
 
     // 2b. CRITICO: giudica il copione; sotto 7/10 lo rimanda allo Sceneggiatore (una volta)
@@ -366,7 +360,7 @@ struct AgentTeam {
         \(script.lines.enumerated().map { "\($0.offset + 1). \($0.element)" }.joined(separator: "\n"))
 
         \(hookNote)Criteri: 1) il gancio ferma lo scorrimento nei primi 2 secondi? 2) ogni frase aggiunge un fatto concreto?
-        3) i fatti sono corretti? 4) frasi brevi e facili da dire? 5) chiusura chiara?\(memory.research)\(memory.lessonsBlock(.copione))
+        3) i fatti sono corretti? 4) frasi brevi e facili da dire? 5) chiusura chiara?\(fattiUsati(script, topic: topic))\(memory.lessonsBlock(.copione))
         Dai un voto da 1 a 10 e, se e' sotto 8, scrivi in una frase cosa cambiare.
         Esempio: {"score": 6, "feedback": "Il gancio e' debole: apri con il numero dei 243 giorni."}
         """
@@ -377,6 +371,64 @@ struct AgentTeam {
         }
         if let r { await log("Critico", "voto \(r.score)/10\(r.score < 8 ? ": \(r.feedback)" : "")") }
         return r
+    }
+
+    /// Solo i fatti che il copione usa (e quelli piu' vicini alle frasi senza fonte): per giudicarlo non serve rileggerli tutti.
+    private func fattiUsati(_ script: Script, topic: String) -> String {
+        guard !memory.facts.isEmpty, let fonti = script.sources else { return memory.research }
+        var usati = Set<Int>()
+        for (i, l) in script.lines.enumerated() {
+            let ids = (i < fonti.count ? fonti[i] : []).filter { memory.facts.indices.contains($0 - 1) }
+            if !ids.isEmpty { usati.formUnion(ids.map { $0 - 1 }) }
+            else if let f = Grounding.closest(l, ids: [], facts: memory.facts), let k = memory.facts.firstIndex(where: { $0.text == f.text }) { usati.insert(k) }
+        }
+        return Grounding.block(usati.sorted().map { memory.facts[$0] }, cite: false) + memory.extraResearch
+    }
+
+    /// Riscrive solo le frasi indicate dal consiglio, non tutto il copione. Ogni frase nuova passa gli stessi controlli; quella che non li passa
+    /// resta com'era. Se non cambia niente di buono torna il copione di prima.
+    func ritocca(_ script: Script, consiglio: String, topic: String, channel: Channel) async -> Script {
+        guard let engine, !consiglio.trimmingCharacters(in: .whitespaces).isEmpty else { return script }
+        await log("Sceneggiatore", "ritocco solo le frasi indicate: \(consiglio.prefix(160))")
+        let facts = memory.facts, extra = [channel.title, channel.niche, memory.extraResearch].joined(separator: " ")
+        let system = "Migliori un copione gia' scritto cambiando solo le frasi che servono. Rispondi solo con le righe richieste, senza commenti. Lingua: \(channel.language)."
+        let prompt = """
+        Argomento: \(topic)
+        Titolo: \(script.youtubeTitle)
+        Copione:
+        \(script.lines.enumerated().map { "\($0.offset + 1)| \($0.element)" }.joined(separator: "\n"))
+
+        Consiglio: \(consiglio)\(writingFacts(facts))\(memory.lessonsBlock(.copione))
+
+        Riscrivi solo le frasi da cambiare, al massimo 3, una per riga, con il loro numero: N| frase nuova. La frase 1 ha al massimo 12 parole, le altre 20.
+        """
+        guard let raw = try? await chiedi(engine, system, prompt, tetto: 200) else { return script }
+        var lines = script.lines, sources = script.sources, cambiate = 0
+        for riga in ScriptParser.stripNoise(raw).split(whereSeparator: \.isNewline) where cambiate < 3 {
+            guard let m = riga.range(of: #"^\s*\d+\s*[|.):]\s*"#, options: .regularExpression), let n = Int(riga[m].filter(\.isNumber)), lines.indices.contains(n - 1) else { continue }
+            let c = Grounding.splitCitations(String(riga[m.upperBound...]))
+            guard var nuova = ScriptParser.tidy([c.text], truncated: false, maximum: 1, minimum: 0).first, !ScriptParser.isExample(nuova) else { continue }
+            var prova = lines
+            if n == 1 { nuova = RuleBook.stripFillers(nuova) }
+            prova[n - 1] = nuova
+            var ids: [Int] = []
+            if !facts.isEmpty {
+                let a = Grounding.audit([nuova], cites: c.cites, facts: facts, topic: topic, extra: extra)[0]
+                if a.isFalse || Fiducia.copiata(nuova, fatti: facts) { continue }
+                ids = a.ids
+                prova = Fiducia.attribuisci(prova, fatti: facts, tema: topic, extra: extra)
+            }
+            // non deve ripetere un'altra frase, e il copione non deve avere piu' difetti di prima
+            if lines.enumerated().contains(where: { $0.offset != n - 1 && ScriptParser.similar($0.element, nuova) }) { continue }
+            func difetti(_ l: [String]) -> Int { RuleBook.hookProblems(lines: l, title: script.youtubeTitle, topic: topic).count }
+            if prova.count != lines.count || difetti(prova) > difetti(lines) { continue }
+            lines = prova
+            lines[n - 1] = Grounding.accents(lines[n - 1])
+            if sources?.indices.contains(n - 1) == true { sources?[n - 1] = ids }
+            cambiate += 1
+        }
+        await log("Sceneggiatore", cambiate == 0 ? "nessun ritocco migliore: resta il copione di prima" : "frasi ritoccate: \(cambiate)")
+        return Script(youtubeTitle: script.youtubeTitle, description: script.description, tags: script.tags, lines: lines, sources: sources)
     }
 
     // 3. REGISTA: trasforma le frasi in scene 3D seguendo le regole di cinematic-3d-video
@@ -408,7 +460,11 @@ struct AgentTeam {
         {"shots": [{"style": "reveal", "hero": "sphere", "title": "Un giorno su Venere", "subtitle": "dura piu' di un anno"}, {"style": "flythrough", "title": "", "subtitle": ""}, {"style": "orbs", "title": "Iscriviti", "subtitle": ""}]}
         """
         var directed: [DirectedShot] = []
-        let answer: [DirectedShot]? = await askOptional(agent, system: system, prompt: prompt) { text in
+        // le scelte sono poche e fisse: le fa il codice, tranne quando ci sono lezioni di regia da interpretare
+        guard registaAI || !memory.lessonsBlock(.regia).isEmpty else {
+            return monta(lines, SceltaScene.scene(lines, seme: abs(memory.seed)), openTitle, openSubtitle, channel, agent, sources)
+        }
+        let answer: [DirectedShot]? = await askOptional(agent, system: system, prompt: prompt, tetto: 150 + 60 * lines.count) { text in
             guard let v = ScriptParser.loose(text)?.value else { return nil }
             let list: [ScriptParser.Loose]
             if case .list(let xs) = v.get(["shots", "scene", "scenes", "inquadrature"]) ?? v { list = xs } else { return nil }
@@ -419,6 +475,12 @@ struct AgentTeam {
             return shots.filter { ShotStyle(rawValue: $0.style) != nil }.count * 2 >= max(2, lines.count) ? shots : nil
         }
         if let answer { directed = answer } else { await log("Regista", "scelgo io le scene (il testo resta quello scritto dal modello)") }
+        return monta(lines, directed, openTitle, openSubtitle, channel, agent, sources)
+    }
+
+    /// Dalle scelte (del modello o del codice) alle scene: forme mai ripetute, testi a schermo solo con parole che si sentono.
+    private func monta(_ lines: [String], _ directed: [DirectedShot], _ openTitle: String, _ openSubtitle: String, _ channel: Channel, _ agent: String, _ sources: [[Int]]?) -> [Shot] {
+        let script = (lines: lines, count: lines.count)
         let turn = abs(memory.seed)
         let middle: [ShotStyle] = [.flythrough, .turntable, .city, .orbs]
         let heroes: [HeroShape] = [.knot, .crystal, .sphere, .torus, .cube, .capsule]
@@ -457,6 +519,9 @@ struct AgentTeam {
         return shots
     }
 
+    /// Quante idee si chiedono insieme: leggere le istruzioni costa quasi uguale per una o per quattro, le altre servono ai prossimi video.
+    static let scortaIdee = 4
+
     // 2L. VIDEO LUNGHI: Scaletta (capitoli) -> un capitolo alla volta (frasi brevi, come negli Shorts).
     // Un pezzo alla volta perche' un modello piccolo sul telefono scrive bene 6-8 frasi, non 40 di fila.
     struct Outline: Decodable {
@@ -492,7 +557,7 @@ struct AgentTeam {
         """ + memory.research
         let simple = Attempt(system: Self.plainSystem(channel), prompt: plain)
         let copied = ["Una parola alla volta", "Il gioco delle probabilita'", "Come si allena", "Perche' a volte sbaglia", "Usarlo nel modo giusto"]
-        let found: ScriptParser.Draft? = try await ask("Scaletta", [Attempt(system: system, prompt: prompt), simple, simple]) { text in
+        let found: ScriptParser.Draft? = try await ask("Scaletta", [Attempt(system: system, prompt: prompt), simple, simple], tetto: 600) { text in
             var d = ScriptParser.chapters(text)
             let echo = d.lines.filter { c in copied.contains { ScriptParser.similar($0, c) } }.count
             if echo >= 3 && !ScriptParser.overlap(topic, "ChatGPT intelligenza artificiale modelli linguistici AI") { return nil }
@@ -565,7 +630,7 @@ struct AgentTeam {
         let simple = Attempt(system: Self.plainSystem(channel), prompt: plain)
         let context = topic + " " + outline.youtubeTitle + " " + chapter
         var problems: [String] = []
-        let found: [String]? = try await ask("Capitolo \(index + 1)", [Attempt(system: system, prompt: prompt), simple, simple]) { text in
+        let found: [String]? = try await ask("Capitolo \(index + 1)", [Attempt(system: system, prompt: prompt), simple, simple], tetto: 700) { text in
             if let m = Grounding.declined(text) { missing = m; return nil }
             let c = Grounding.splitCitations(text)
             guard let r = ScriptParser.accept(ScriptParser.script(c.text, maximum: 10), topic: context, long: true),
@@ -639,5 +704,54 @@ struct AgentTeam {
         project.publishAt = channel.privacy == .public ? ScheduleStudy.nextSlot(channel: channel, long: project.isLong, all: all) : nil
         await log("Editore", project.publishAt.map { "programmato per \($0.formatted(date: .abbreviated, time: .shortened))" }
                   ?? "caricamento come \(channel.privacy.label.lowercased())")
+    }
+}
+
+/// La regia fatta dal codice: stile della scena dalle parole della frase, testo a schermo con la parte piu' importante della frase.
+enum SceltaScene {
+    private static let citta = ["societ", "citta", "paes", "stat", "dat", "tecnolog", "internet", "rete", "comput", "telefon", "aziend", "sold", "mercat", "stor", "secol", "guerr", "persone", "case", "strad"]
+    private static let viaggio = ["viagg", "spazi", "fium", "mare", "fond", "ocean", "stell", "pianet", "corr", "vol", "veloc", "chilometr", "attravers", "arriv", "port", "strat", "profond", "tunnel", "vent"]
+    private static let astratto = ["energ", "luc", "calor", "idea", "pensier", "mente", "sogn", "emozion", "atom", "particell", "ond", "suon", "tempo", "mister", "eletric", "elettr"]
+    private static func stile(_ frase: String) -> ShotStyle? {
+        let p = ScriptParser.content(frase)
+        func quante(_ radici: [String]) -> Int { p.filter { w in radici.contains { w.hasPrefix($0) } }.count }
+        let voti: [(ShotStyle, Int)] = [(.flythrough, quante(viaggio)), (.city, quante(citta)), (.orbs, quante(astratto))]
+        guard let m = voti.max(by: { $0.1 < $1.1 }), m.1 > 0 else { return nil }
+        return m.0
+    }
+
+    static func scene(_ frasi: [String], seme: Int) -> [AgentTeam.DirectedShot] {
+        let giro: [ShotStyle] = [.flythrough, .turntable, .city, .orbs]
+        var ultimo = ShotStyle.reveal, vuoto = false, out: [AgentTeam.DirectedShot] = []
+        for (i, f) in frasi.enumerated() {
+            var s = i == 0 ? .reveal : i == frasi.count - 1 ? .orbs : stile(f) ?? giro[(i + seme) % giro.count]
+            // mai due scene uguali di fila (e la penultima lascia "orbs" alla chiusura)
+            if i > 0, i < frasi.count - 1, s == ultimo || (i == frasi.count - 2 && s == .orbs) {
+                s = giro.indices.map { giro[($0 + i + seme) % giro.count] }.first { $0 != ultimo && !(i == frasi.count - 2 && $0 == .orbs) } ?? s
+            }
+            // un testo a schermo dove c'e' un numero, altrimenti una scena si' e una no
+            let chiave = ScriptParser.keyPhrase(f), numero = chiave.contains(where: \.isNumber)
+            let titolo = i > 0 && i < frasi.count - 1 && (numero || vuoto || i == 1) ? chiave : ""
+            vuoto = titolo.isEmpty
+            out.append(.init(style: s.rawValue, hero: nil, title: i == 0 ? nil : titolo, subtitle: nil))
+            ultimo = s
+        }
+        return out
+    }
+}
+
+/// Le idee in piu' dello Stratega, tenute da parte per i prossimi video dello stesso canale. Solo in memoria e per due giorni: se cambia
+/// qualcosa nel canale (nicchia, richieste, lezioni) si chiedono di nuovo.
+struct ScorteIdee {
+    private var idee: [String: (quando: Date, lista: [String])] = [:]
+    static func chiave(_ c: Channel, lungo: Bool, lezioni: String) -> String { [c.id.uuidString, lungo ? "lungo" : "short", c.niche, c.tone, c.language, c.brief ?? "", lezioni].joined(separator: "\u{1}") }
+    mutating func metti(_ l: [String], _ chiave: String, adesso: Date = Date()) { idee[chiave] = l.isEmpty ? nil : (adesso, l) }
+    /// La prossima idea che non somiglia a niente di gia' fatto.
+    mutating func prendi(_ chiave: String, storia: [String], adesso: Date = Date()) -> String? {
+        guard var s = idee[chiave], adesso.timeIntervalSince(s.quando) < 2 * 86_400 else { idee[chiave] = nil; return nil }
+        s.lista.removeAll { t in storia.contains { ScriptParser.similar($0, t) } }
+        let prima = s.lista.isEmpty ? nil : s.lista.removeFirst()
+        idee[chiave] = s.lista.isEmpty ? nil : s
+        return prima
     }
 }

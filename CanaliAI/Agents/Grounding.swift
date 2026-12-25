@@ -492,7 +492,7 @@ extension AgentTeam {
             if c.isFalse || copia {
                 let why = (c.problems + (copia ? ["copiata da un articolo"] : [])).joined(separator: ", ")
                 guard let engine, let fact = Grounding.closest(c.line, ids: c.ids, facts: facts),
-                      let raw = try? await engine.complete(system: Grounding.rewriteSystem, prompt: Grounding.rewritePrompt(c.line, problems: c.problems + (copia ? ["parole uguali all'articolo, usa parole tue"] : []), fact: fact)),
+                      let raw = try? await chiedi(engine, Grounding.rewriteSystem, Grounding.rewritePrompt(c.line, problems: c.problems + (copia ? ["parole uguali all'articolo, usa parole tue"] : []), fact: fact), tetto: 100),
                       let new = ScriptParser.tidy([Grounding.splitCitations(ScriptParser.stripNoise(raw)).text], truncated: false, maximum: 1, minimum: 0).first,
                       !Grounding.audit([new], cites: [], facts: facts, topic: topic, extra: extra)[0].isFalse, !Fiducia.copiata(new, fatti: facts),
                       !(out.lines + lines.filter { $0 != c.line }).contains(where: { ScriptParser.similar($0, new) })

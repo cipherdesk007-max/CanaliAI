@@ -94,12 +94,12 @@ enum Livelli {
     // MARK: decisione
 
     /// `modelloInMemoria`: byte che si libererebbero togliendo il modello caricato adesso.
-    static func decidi(modelloInMemoria: Int64) -> DecisioneModello? {
+    static func decidi(modelloInMemoria: Int64, semplice: Bool = false) -> DecisioneModello? {
         let l = liberiOra
         return SceltaModello.decidi(.init(
             liberi: l > 0 ? l + modelloInMemoria : 0, sulTelefono: sulTelefono, aMano: aMano, regime: regime,
             adattatori: Dictionary(uniqueKeysWithValues: ModelTier.allCases.map { ($0, AdapterStore.byte(per: $0)) }),
-            bloccato: inPausa, caricato: caricato))
+            bloccato: inPausa, caricato: caricato, semplice: semplice))
     }
 
     /// Il modello in uso, o quello che si userebbe adesso (per le schermate e per gli adattatori).

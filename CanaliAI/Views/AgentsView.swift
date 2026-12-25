@@ -58,7 +58,7 @@ struct SquadraView: View {
             agent("Stratega", "lightbulb", "Sceglie argomenti nuovi, simili ai video andati meglio, senza ripetere quelli gia' fatti.")
             agent("Ricercatore", "globe", "Legge più fonti sul web e passa agli autori solo fatti ritrovati, con chi li dice.")
             agent("Sceneggiatore", "text.quote", "Scrive la narrazione, il titolo, la descrizione e i tag.")
-            agent("Critico", "star.leadinghalf.filled", "Dà un voto al copione; sotto 7/10 lo fa riscrivere.")
+            agent("Critico", "star.leadinghalf.filled", "Dà un voto al copione; sotto 7/10 fa riscrivere le frasi deboli.")
             agent("Regista", "video", "Sceglie scene 3D, forme e testi a schermo con le regole di cinematic-3d-video.")
             agent("QA", "checkmark.seal", "Controlla le regole (max 6 parole, scene >= 2 s, stili vari, area sicura).")
             agent("Autore", "theatermasks", "Scrive storie, duelli e confronti quando li chiedi in chat.")

@@ -36,6 +36,13 @@ for (s, v) in [("stato", ComandoVeloce.stato), ("A che punto sei?", .stato), ("a
 for s in ["dimmi lo stato dell'arte dell'AI", "fai un video su come si ferma un treno", "pubblica un video su Naruto", "ferma il tempo: video su Einstein", "come stai?", "non pubblicare", "mostra come funziona un motore", "basta con i titoli lunghi"] {
     prova("non e' un comando: \(s)", ComandoVeloce.leggi(s) == nil)
 }
+for (s, v) in [("statistiche", "statistiche"), ("Come vanno i miei video?", "statistiche"), ("tendenze", "tendenze"), ("fammi uno short sui vulcani", "crea_short"), ("Fai un video lungo su come funziona un motore", "crea_lungo")] {
+    prova("chiarissimo, senza modello: \(s)", ChatStore.comandoEsatto(s)?.name == v, ChatStore.comandoEsatto(s) as Any)
+}
+prova("l'argomento resta intero", ChatStore.comandoEsatto("fammi uno short sui vulcani")?.topic?.lowercased() == "vulcani", ChatStore.comandoEsatto("fammi uno short sui vulcani") as Any)
+for s in ["fammi uno short", "domani fai uno short sui gatti", "non fare un video sui gatti", "fai un video sui gatti ma senza musica", "fai un video su questo link", "le statistiche dicono che il video era lungo?", "perche' le tendenze cambiano?", "fai un video sui gatti, poi pubblicalo", "fai tre video sui gatti", "fai un video sul canale Storia"] {
+    prova("decide il modello: \(s)", ChatStore.comandoEsatto(s) == nil, ChatStore.comandoEsatto(s) as Any)
+}
 prova("\"non pubblicare\" non pubblica", ChatBrain.quickIntent("non pubblicare ancora") == nil && ChatBrain.quickIntent("pubblica l'ultimo")?.name == "pubblica")
 let k1 = UUID(), k2 = UUID(), k3 = UUID()
 let nomi = [(id: k1, titolo: "AI Spiegata"), (id: k2, titolo: "Cucina Lampo"), (id: k3, titolo: "Storia")]
@@ -93,7 +100,7 @@ await MainActor.run {
     // conversazioni separate
     chat.apriConversazione(cucina.id)
     await MLXEngine.shared.imposta(risposta: #"{"reply":"Lo faccio","action":{"name":"crea_short","channel":"AI Spiegata","topic":"La carbonara"}}"#)
-    chat.invia("fai uno Short sulla carbonara", store: store)
+    chat.invia("dai, fai uno Short sulla carbonara", store: store)
     _ = await finche { store.busy?.hasPrefix("Rendering") == true }
     let domanda = await MLXEngine.shared.chiamate.last!
     prova("memoria separata: al modello non arriva l'altra chat", !domanda.contains("terzo") && domanda.contains("conversazione del canale \"Cucina Lampo\""))
@@ -133,7 +140,7 @@ await MainActor.run {
     // Stop
     await MLXEngine.shared.imposta(durata: 3000, risposta: #"{"reply":"Vado","action":{"name":"crea_short"}}"#)
     let video = store.creati.count, t = Date()
-    chat.invia("fai uno Short sul sushi", store: store); chat.invia("e poi dimmi ciao", store: store); await ms(30)
+    chat.invia("dai, fai uno Short sul sushi", store: store); chat.invia("e poi dimmi ciao", store: store); await ms(30)
     chat.fermaRisposta(); _ = await finche { chat.corrente == nil }
     prova("Stop: si ferma subito, il video non parte, la coda resta in pausa", Date().timeIntervalSince(t) < 1 && store.creati.count == video && chat.codaInPausa && chat.coda.count == 1 && testi(cucina.id).last == "Fermato.")
     await MLXEngine.shared.imposta(); chat.riprendiCoda(); _ = await calma()

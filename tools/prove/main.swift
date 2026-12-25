@@ -41,10 +41,11 @@ prova(scegli(5, disco: [.q4b], blocco: "x") == nil, "bloccato e senza 2B: non si
 let medio = Double(b4.minimo + b4.comodo) / 2 / Double(GB)
 prova(scegli(medio) == .q2b && scegli(medio, mano: .q4b) == .q4b && scegli(medio, caricato: .q4b) == .q4b, "fascia di mezzo")
 let caldo = Regime.adesso(.automatico, .caldo, risparmio: false)
-prova(scegli(5, regime: caldo) == .q2b && scegli(5, regime: caldo, caricato: .q4b) == .q4b, "caldo: 2B, ma senza ricaricare")
+prova(scegli(5, regime: caldo) == .q4b && scegli(5, regime: caldo, caricato: .q4b) == .q4b, "caldo: rallenta, non cambia modello")
 prova(scegli(5, mano: .q4b, regime: caldo) == .q4b, "caldo ma 4B scelto a mano")
-prova(scegli(5, regime: .adesso(.automatico, .normale, risparmio: true)) == .q2b, "risparmio energetico")
-prova(scegli(5, regime: .adesso(.fresco, .normale, risparmio: false)) == .q2b, "fresco")
+prova(scegli(5, regime: .adesso(.automatico, .normale, risparmio: true)) == .q4b, "risparmio energetico: stesso modello")
+prova(scegli(5, regime: .adesso(.fresco, .normale, risparmio: false)) == .q4b, "fresco: stesso modello")
+prova(!ModoPrestazioni.fresco.spiegazione.contains("leggero"), "il testo di Fresco non promette un altro modello")
 prova(scegli(5, regime: .adesso(.massima, .caldo, risparmio: true)) == .q4b, "massima")
 prova(Regime.adesso(.massima, .caldo, risparmio: true).pausa == 0 && Regime.adesso(.massima, .critico, risparmio: false).pausa > 0, "pause")
 
@@ -63,7 +64,7 @@ prova(scegli(3.0, disco: tutti, mano: .q9b) == .q2b, "9B a mano ma non ci sta: 2
 prova(scegli(5, disco: tutti, caricato: .q4b) == .q4b, "quello in memoria non si cambia")
 prova(scegli(5, disco: tutti, blocco: "x") == .q2b, "bloccati tutti i grandi")
 prova(scegli(5, disco: [.q2b, .q9b], mano: .q4b) == .q9b, "scelto uno non scaricato: il migliore che c'e'")
-prova(scegli(5, disco: [.q2b, .q9b], regime: caldo) == .q2b, "caldo: 2B")
+prova(scegli(5, disco: [.q2b, .q9b], regime: caldo) == .q9b, "caldo: resta il 9B")
 
 // chiusure improvvise
 func segno(_ t: ModelTier, sfondo: Bool) -> SegnoLavoro { SegnoLavoro(livello: t, fase: "scriveva", quando: Date(), sfondo: sfondo) }

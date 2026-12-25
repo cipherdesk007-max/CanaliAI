@@ -97,6 +97,9 @@ enum RuleBook {
         lines[0] = shortenHook(stripFillers(lines[0]))
         lines[lines.count - 1] = shortenInvite(lines[lines.count - 1])
     }
+    /// Difetti che stanno solo nella prima frase: basta riscrivere quella.
+    static func siRitocca(_ difetto: String) -> Bool { difetto.contains("gancio") }
+
     /// Difetti che il codice non puo' correggere da solo: vanno al Critico e fanno ritentare lo Sceneggiatore.
     static func hookProblems(lines: [String], title: String, topic: String = "", long: Bool = false) -> [String] {
         guard let first = lines.first else { return [] }

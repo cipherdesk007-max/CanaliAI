@@ -176,6 +176,7 @@ final class SceneRenderer: NSObject {
         defer { if !writerDone { writer.cancelWriting() } }  // niente file a meta' se qualcosa va storto
         for i in 0..<max(1, total) {
             try Task.checkCancellation()
+            let partenza = Date()
             let t = Double(i) / Double(fps)
             _ = try await wv.callAsyncJavaScript(
                 "window.seek(t); if (qa && window.__qa) { try { window.__qa.sample(t); } catch (e) {} } await new Promise(r => requestAnimationFrame(() => r())); return 1;",
@@ -204,7 +205,17 @@ final class SceneRenderer: NSObject {
                 let left = Date().timeIntervalSince(started) / Double(i + 1) * Double(total - i)
                 if left > 90 { overlay.setText("Rendering 3D, mancano circa \(Int((left / 60).rounded(.up))) min: non chiudere l'app") }
             }
-            let respiro = Notte.respiro(Livelli.calore, notte: ModalitaNotte.shared.attiva)
+            // un respiro dopo ogni fotogramma, in proporzione a quanto e' costato; a calore critico ci si ferma finche' scende
+            if i % 30 == 0 {
+                RitmoVivo.leggiBatteria()
+                RitmoVivo.segna()
+                if Livelli.calore == .critico {
+                    overlay.setText("Telefono molto caldo: aspetto che si raffreddi, poi riprendo")
+                    try await RitmoVivo.aspettaFresco()
+                    overlay.setText("Rendering 3D, riprendo: non chiudere l'app")
+                }
+            }
+            let respiro = max(Notte.respiro(Livelli.calore, notte: ModalitaNotte.shared.attiva), RitmoVivo.fotogramma(Date().timeIntervalSince(partenza)))
             if respiro > 0 { try await Task.sleep(nanoseconds: UInt64(respiro * 1_000_000_000)) }
             if i % 15 == 0 {
                 overlay.setProgress(Double(i + 1) / Double(total))

@@ -9,6 +9,18 @@ protocol LLMEngine: Sendable {
     func complete(system: String, prompt: String) async throws -> String
 }
 
+/// Che passo sta chiedendo il lavoro in corso. Il motore ne tiene conto: tetto alla risposta, ritmo del chip, modello per i passi semplici.
+enum PassoAI {
+    /// Token al massimo per questa risposta: ogni ruolo ha il suo, cosi' una risposta che divaga si ferma presto.
+    @TaskLocal static var tetto = 1000
+    /// Fa parte di un lavoro lungo (un video): ritmo regolare fin dall'inizio. La chat no: deve rispondere subito.
+    @TaskLocal static var lungo = false
+    /// Gruppo di passi semplici in fondo al lavoro: in automatico li fa il 2B (vedi SceltaModello).
+    @TaskLocal static var semplice = false
+    /// Cambiare modello costa un caricamento: conviene solo con abbastanza testo da scrivere (circa 300 token).
+    static func conviene2B(caratteri: Int) -> Bool { caratteri >= 1000 }
+}
+
 /// Tutto gira sull'iPhone: nessun motore passa dalla rete. Il motore MLX sta in MLXEngine.swift.
 enum EngineKind: String, Codable, CaseIterable, Identifiable {
     case apple, mlx, templates

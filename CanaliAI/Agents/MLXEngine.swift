@@ -114,7 +114,17 @@ actor MLXEngine: LLMEngine {
     private func esci() {
         if daLiberare { libera() }   // iOS vuole memoria: prima si libera, poi tocca al prossimo
         if !turno.esci() { Livelli.occupata = false }
+        usi += 1
+        let ora = usi
+        Task { [weak self] in
+            try? await Task.sleep(nanoseconds: Self.fermoDopo)
+            await self?.liberaSeFermo(ora)
+        }
     }
+    /// Dopo 4 minuti senza domande il modello esce dalla memoria: la prossima volta si ricarica da solo.
+    private static let fermoDopo: UInt64 = 240_000_000_000
+    private var usi = 0
+    private func liberaSeFermo(_ quando: Int) { if quando == usi, !occupato { libera() } }
 
     /// Prima del video 3D: aspetta che l'AI finisca, libera la memoria e tiene il turno. Finche' non si chiama fine3D()
     /// chi vuole l'AI aspetta: modello e 3D non lavorano mai insieme.
@@ -182,12 +192,13 @@ actor MLXEngine: LLMEngine {
 
     private func completa(system: String, prompt: String) async throws -> String {
         #if canImport(MLXLLM)
+        try await RitmoVivo.riposa()   // prima del turno: se intanto scrivi in chat, passi davanti
         try await entra()
         defer { esci() }
         try Task.checkCancellation()
         let c = try await carica()
         if caricato == .base { return try await veloce(c, system, prompt) }
-        var params = GenerateParameters(maxTokens: EngineLimits.maxTokens, temperature: EngineLimits.temperature)
+        var params = GenerateParameters(maxTokens: min(PassoAI.tetto, EngineLimits.maxTokens), temperature: EngineLimits.temperature)
         var domanda = prompt
         // niente ragionamento lungo: piu' veloce e JSON piu' pulito
         var contesto: [String: any Sendable] = ["enable_thinking": false]
@@ -198,7 +209,8 @@ actor MLXEngine: LLMEngine {
         }
         let session = ChatSession(c, instructions: system, generateParameters: params, additionalContext: contesto)
         do {
-            let testo = domanda
+            let testo = domanda, inizio = Date()
+            defer { RitmoVivo.lavorato(da: inizio) }
             let out = try await withError { try await session.respond(to: testo) }
             return out
         } catch {
@@ -229,6 +241,8 @@ actor MLXEngine: LLMEngine {
         libera()
         try Self.controllaMemoria(Self.gbPerImmagini)
         defer { libera() }
+        let inizio = Date()
+        defer { RitmoVivo.lavorato(da: inizio) }
         do { return try await guarda(images, prompt, maxTokens) } catch {
             if error is CancellationError || Task.isCancelled { throw CancellationError() }
             throw Self.spiega(error)
@@ -251,12 +265,14 @@ actor MLXEngine: LLMEngine {
         var c = primo
         while true {
             let l = livello ?? .q2b
-            let regime = Livelli.regime
-            let r = RichiestaVeloce(sistema: system, domanda: prompt, tokenMassimi: min(1000, EngineLimits.maxTokens),
+            var regime = Livelli.regime
+            regime.pausa = RitmoVivo.passo.pausa
+            let r = RichiestaVeloce(sistema: system, domanda: prompt, tokenMassimi: min(PassoAI.tetto, EngineLimits.maxTokens),
                                     temperatura: EngineLimits.temperature, topP: l == .q9b ? 0.8 : 1, topK: l == .q9b ? 20 : 0,
                                     regime: regime, byteGia: regime.byteGia(l), kvPerToken: l.kvPerToken)
             do {
                 let out = try await genera(c, r, l)
+                RitmoVivo.risposta(out.misura, modello: l.nome)
                 if let a = adattatore { AdapterStore.provaRiuscita(a.scheda) }
                 return out.testo
             } catch {
@@ -330,6 +346,7 @@ actor MLXEngine: LLMEngine {
                 throw Self.spiega(error)
             }
             Guardia.finisce()
+            RitmoVivo.caricato()
             container = c
             caricato = s
             livello = l
@@ -341,7 +358,7 @@ actor MLXEngine: LLMEngine {
     /// Quale modello, con la memoria che iOS concede adesso (contando come libera quella del modello gia' caricato).
     private func decidi() throws -> ModelTier {
         let nostri = livello == nil ? 0 : Int64(Memory.activeMemory + Memory.cacheMemory)
-        guard let d = Livelli.decidi(modelloInMemoria: nostri) else {
+        guard let d = Livelli.decidi(modelloInMemoria: nostri, semplice: PassoAI.semplice) else {
             try Self.controllaMemoria(Self.gbPerTesto(.base))
             throw LLMError.unavailable("Il modello grande e' in pausa e quello piccolo non c'e': scaricalo in Impostazioni > Intelligenza artificiale, oppure tocca Riprova i modelli grandi in Chip e prestazioni.")
         }
@@ -363,6 +380,7 @@ actor MLXEngine: LLMEngine {
         p.calorePrima = Livelli.calore
         p.liberiPrima = Livelli.liberiOra
         let t = Date()
+        defer { RitmoVivo.lavorato(da: t) }
         let c = try await carica()
         p.secondiCaricamento = Date().timeIntervalSince(t)
         let l = livello ?? .q2b
