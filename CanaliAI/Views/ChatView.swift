@@ -96,6 +96,8 @@ struct ChatView: View {
                     ForEach(messaggi) { m in
                         if let a = m.attivita {
                             SchedaAttivita(attivita: a) { tocca(m) }.id(m.id)
+                        } else if let l = m.lavoro {
+                            SchedaLavoro(id: l, browser: $browser).id(m.id)
                         } else {
                             MessageRow(message: m, browser: $browser).id(m.id)
                         }
@@ -108,6 +110,7 @@ struct ChatView: View {
             .onChange(of: messaggi.count) { withAnimation { proxy.scrollTo(messaggi.last?.id, anchor: .bottom) } }
             .onChange(of: chat.aperta) { proxy.scrollTo(messaggi.last?.id, anchor: .bottom) }
             .onAppear { proxy.scrollTo(messaggi.last?.id, anchor: .bottom) }
+            .guidaLavori()
         }
     }
 

@@ -17,8 +17,6 @@ enum ChannelFolder {
     static func name(_ c: Channel) -> String { c.title }
     static func folder(_ c: Channel, docs: URL) -> URL { docs.appendingPathComponent(c.title) }
 }
-enum YouTubeAPI { struct TopVideo { let id, title, channel: String; let views: Int } }
-
 /// Il modello finto: usa la fila vera, risponde dopo `durata` e conta le chiamate.
 actor MLXEngine: LLMEngine {
     static let shared = MLXEngine()
@@ -49,11 +47,11 @@ actor MLXEngine: LLMEngine {
 
 @MainActor final class AgentBrowser {
     static let shared = AgentBrowser()
-    var url: URL?, acting = false, expanded = false, fermate = 0, conversazione: UUID?, inCompito = false, haPagina = false, dette: [String] = []
+    var url: URL?, acting = false, expanded = false, fermate = 0, conversazione: UUID?, inCompito = false, haPagina = false, dette: [String] = [], mostrate: [URL] = []
     /// Come quello vero: durante un compito prende le istruzioni, ma i lavori dell'app tornano alla chat.
     func istruzione(_ t: String) -> Bool { guard acting, ChatBrain.quickIntent(t) == nil, Storie.azione(t, titolo: nil) == nil else { return false }; dette.append(t); return true }
     func leggiAperta() async -> LinkReader.Page? { nil }
-    func show(_ u: URL) { url = u }
+    func show(_ u: URL) { url = u; mostrate.append(u) }
     func stop() { acting = false; fermate += 1 }
 }
 extension ChatStore {
@@ -75,7 +73,6 @@ extension ChatStore {
     var libero: Bool { busy == nil && (!autopilotRunning || autopilotRiposa) }
     var progress = 0.0, errorMessage: String?, createFailure = "", rotto = false, creati: [String] = [], caricati: [UUID] = [], pilotaDa: UUID?? = nil
     let docs = FileManager.default.temporaryDirectory
-    var team: AgentTeam { AgentTeam(engine: engine) { [weak self] a, m in await MainActor.run { self?.log(a, m) } } }
     func save() {}
     func update(_ p: VideoProject) { if let i = projects.firstIndex(where: { $0.id == p.id }) { projects[i] = p } else { projects.insert(p, at: 0) } }
     var engine: (any LLMEngine)? { MLXEngine.shared }
@@ -83,13 +80,14 @@ extension ChatStore {
     func log(_ a: String, _ m: String) { ChatStore.shared.passo(agente: a, m) }
     func channel(_ id: UUID) -> Channel? { channels.first { $0.id == id } }
     func update(_ c: Channel) { if let i = channels.firstIndex(where: { $0.id == c.id }) { channels[i] = c } else { channels.append(c) } }
-    func createProject(channel c: Channel, topic: String?, kind: VideoKind?, extraResearch: String, pagine: [LinkReader.Page] = []) async -> VideoProject? {
+    func createProject(channel c: Channel, topic: String?, kind: VideoKind?, extraResearch: String = "", pagine: [LinkReader.Page] = [], guida: String = "") async -> VideoProject? {
         let s = ChatStore.shared.apri(.copione, "Scrivo", canale: c.id); busy = "Scrivo"
         defer { busy = nil }
         try? await Task.sleep(nanoseconds: 50_000_000)
         guard !Task.isCancelled else { ChatStore.shared.chiudi(s, ok: false); createFailure = "fermato"; return nil }
         log("Sceneggiatore", "copione pronto")
         var p = VideoProject(channelId: c.id, topic: topic ?? "x"); p.youtubeTitle = topic ?? "senza argomento"
+        ritocca?(&p); guide.append(guida); testi.append(extraResearch)
         projects.insert(p, at: 0); creati.append(c.title); ChatStore.shared.chiudi(s, ok: true, progetto: p.id)
         return p
     }
@@ -120,7 +118,8 @@ extension ChatStore {
     func makeCalendar(_ c: Channel, days: Int) async -> String { "calendario di \(c.title)" }
     func nextKind(for: Channel) -> VideoKind { .short }; func writeChannelFolder(_ c: Channel) {}
     func newChannel(title: String, brief: String) -> Channel { let c = Channel(title: title); update(c); return c }
-    func connectChannel(into: UUID?) async {}
+    var ritocca: ((inout VideoProject) -> Void)?, guide: [String] = [], testi: [String] = [], scelto: (String, String)?   // per tools/prove/link
+    func connectChannel(into: UUID?) async { if let s = scelto, let i = into, var c = channel(i) { c.youtubeChannelId = s.0; c.title = s.1; update(c) } }
     func exportTrainingData(quiet: Bool) throws -> URL { docs }
 }
 actor PromptCollector { private var r: [String: PromptRecord] = [:]; func add(_ a: String, _ x: PromptRecord) { r[a] = x }; func all() -> [String: PromptRecord] { r } }

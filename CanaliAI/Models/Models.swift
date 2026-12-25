@@ -334,6 +334,8 @@ struct VideoProject: Identifiable, Codable, Hashable {
     /// Cose ancora da mandare su YouTube dopo il video ("copertina", "lingue", "sottotitoli:en"...) e tentativi fatti.
     var daFinire: [String]? = nil
     var tentativi: Int? = nil
+    /// Sottotitoli che YouTube ha gia': lingua e firma del testo mandato.
+    var sottotitoliSu: [String: String]? = nil
 
     /// Cambia aspetto tenendo allineata la palette (la usano anche miniatura e video vecchi).
     mutating func setLook(_ l: VideoLook, variant: Int, brand: Palette? = nil) {
