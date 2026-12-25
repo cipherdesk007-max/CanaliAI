@@ -1,0 +1,43 @@
+# Progetto SOLO per la prova sul telefono simulato (.github/workflows/telefono.yml): xcodegen generate --spec telefono.yml
+# Stessa app di project.yml, che qui non si tocca: IPA e Verifica non vedono ne' queste prove ne' PROVA_TELEFONO.
+# Senza MLX (nel simulatore non gira: lo dice la sua documentazione) e senza ONNX Runtime (nel progetto c'e' solo la parte per iPhone):
+# l'app ha gia' i suoi "#if canImport", e la compilazione dura pochi minuti.
+name: CanaliTelefono
+include:
+  - project.yml
+packages:REPLACE: {}
+targets:
+  CanaliAI:
+    dependencies:REPLACE: []
+    sources:
+      - path: tools/telefono/App
+    settings:
+      base:
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) PROVA_TELEFONO"
+  ProvaTelefono:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: tools/telefono/Prova
+    dependencies:
+      - target: CanaliAI
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.canaliai.app.ci.prova
+        GENERATE_INFOPLIST_FILE: YES
+        SWIFT_VERSION: "5.0"
+        TEST_TARGET_NAME: CanaliAI
+        TARGETED_DEVICE_FAMILY: "1"
+schemes:
+  ProvaTelefono:
+    build:
+      targets:
+        CanaliAI: all
+        ProvaTelefono: [test]
+    run:
+      config: Release
+    test:
+      config: Release        # come l'IPA; in Debug musica e mixaggio sarebbero lentissimi
+      gatherCoverageData: false
+      disableMainThreadChecker: true
+      targets: [ProvaTelefono]

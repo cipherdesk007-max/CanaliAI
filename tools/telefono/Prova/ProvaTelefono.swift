@@ -1,0 +1,272 @@
+import Foundation
+import XCTest
+
+private let idVideo = "00000000-0000-4000-8000-0000000000A1"
+private let idDietro = "00000000-0000-4000-8000-0000000000B2"
+private let idChiusa = "00000000-0000-4000-8000-0000000000C3"
+
+/// La prova sul telefono simulato. Ogni test riparte da solo: se uno fallisce (o l'app si chiude) gli altri si fanno lo stesso.
+/// I nomi dei passi sono gli stessi di tools/telefono/riassunto.py, che segnala quelli mai arrivati in fondo.
+@MainActor
+final class ProvaTelefono: XCTestCase {
+    /// Ogni guasto visto da XCTest passa di qui: cosi' il passo in corso non risulta riuscito.
+    nonisolated override func record(_ issue: XCTIssue) {
+        // avviso di Xcode sulle priorita' dei thread: non e' un gesto fallito ne' un errore dell'app
+        if issue.compactDescription.contains("priority inversions") { print("AVVISO DI XCODE: \(issue.compactDescription)"); return }
+        T.guastiXCTest.append(issue.compactDescription)
+        super.record(issue)
+    }
+
+    // MARK: 1. app pulita e schermate
+
+    func test1Schermate() {
+        T.passo("Primo avvio") {
+            try T.avvia()
+            guard T.testo("Sono l'AI di YT Manager AI").waitForExistence(timeout: 20) else { throw Guasto("manca il benvenuto in chat") }
+            T.foto("01-chat")
+            return "app pulita, senza chiusure"
+        }
+        T.passo("Schermata Canali") {
+            try T.apri("Canali")
+            guard T.pulsante("Collega un canale").waitForExistence(timeout: 10) else { throw Guasto("pagina vuota") }
+            T.foto("02-canali")
+            return "aperta"
+        }
+        T.passo("Guida YouTube") {
+            try T.tocca(try T.scorri(T.pulsante("Configura YouTube")), "Configura YouTube")
+            guard T.app.buttons["Chiudi"].waitForExistence(timeout: 10) else { throw Guasto("la guida non si apre") }
+            T.foto("03-canali-guida-youtube")
+            T.app.buttons["Chiudi"].firstMatch.tap()
+            guard T.aspetta(10, { !T.app.buttons["Chiudi"].exists }) else { throw Guasto("la guida non si chiude") }
+            return "aperta e chiusa"
+        }
+        T.passo("Impostazioni di un canale") {
+            try T.avvia()
+            try T.apri("Canali")
+            try T.tocca(T.pulsante("Canale pronto"), "Canale pronto")
+            try T.scorri(T.testo("AI Spiegata", inizio: true)).tap()
+            guard T.testo("Regole del canale").waitForExistence(timeout: 15) else { throw Guasto("la pagina del canale non si apre") }
+            T.foto("04-canale")
+            T.trascina()
+            T.trascina()
+            T.foto("05-canale-sotto")
+            return "canale creato e aperto"
+        }
+        T.passo("Schermata Editor") {
+            try T.apri("Editor")
+            guard T.testo("Nessun video").waitForExistence(timeout: 10) else { throw Guasto("pagina vuota") }
+            T.foto("06-editor")
+            return "aperta"
+        }
+        T.passo("Schermata Agenti") {
+            try T.apri("Agenti")
+            guard T.testo("Motore AI").waitForExistence(timeout: 10) else { throw Guasto("pagina vuota") }
+            T.foto("07-agenti")
+            _ = try T.scorri(T.testo("Registro"))
+            T.foto("08-agenti-sotto")
+            return "aperta"
+        }
+        T.passo("Schermata Impostazioni") {
+            try T.apri("Impostazioni")
+            guard T.testo("Intelligenza artificiale").waitForExistence(timeout: 10) else { throw Guasto("pagina vuota") }
+            T.foto("09-impostazioni")
+            return "aperta"
+        }
+        T.passo("Chip e prestazioni") {
+            try T.scorri(T.testo("Chip e prestazioni")).tap()
+            guard T.testo("Memoria del telefono").waitForExistence(timeout: 10) else { throw Guasto("la pagina non si apre") }
+            T.foto("10-chip-e-prestazioni")
+            return "aperta"
+        }
+        T.passo("Versione 3.0") {
+            try T.avvia()
+            try T.apri("Impostazioni")
+            try T.scorri(T.testo("Avanzate")).tap()
+            let voce = try T.scorri(T.testo("Versione", inizio: true))
+            T.foto("11-impostazioni-versione")
+            // secondo iOS nome e valore stanno in un elemento solo o in due
+            let tutto = "\(voce.label) \(voce.value as? String ?? "")"
+            guard tutto.contains("3.0") || T.testo("3.0 (", inizio: true).exists else {
+                let vicini = T.app.staticTexts.allElementsBoundByIndex.suffix(14).map(\.label).joined(separator: " / ")
+                throw Guasto("leggo \"\(tutto)\"; testi in fondo: \(vicini)")
+            }
+            return tutto.contains("3.0") ? tutto : "Versione " + T.testo("3.0 (", inizio: true).label
+        }
+    }
+
+    // MARK: 2. browser
+
+    func test2Browser() {
+        T.passo("Mappamondo apre il browser") {
+            try T.avviaChat()
+            try T.tocca(T.app.buttons["Browser spento"], "il mappamondo")
+            guard T.testo("Guidi tu").waitForExistence(timeout: 15) else { throw Guasto("il pannello non si apre") }
+            guard T.app.webViews.firstMatch.waitForExistence(timeout: 20) else { throw Guasto("nel pannello non c'e' la pagina") }
+            // il titolo vero arriva solo quando la pagina e' caricata; "duckduckgo.com" c'e' da subito
+            let carica = T.aspetta(40) { T.app.webViews.firstMatch.descendants(matching: .any).matching(NSPredicate(format: "label != ''")).count > 3 }
+            T.foto("20-browser")
+            // un sito che non risponde al Mac di GitHub non e' colpa dell'app: si dice, ma il passo riguarda il pannello
+            if !carica { T.avviso("Pagina del browser", "pannello aperto, ma la pagina non si e' vista in 40 secondi: guarda la foto 20-browser") }
+            return carica ? "pannello aperto, pagina caricata" : "pannello aperto"
+        }
+        T.passo("Browser si chiude") {
+            try T.tocca(T.app.buttons["Chiudi"].firstMatch, "Chiudi")
+            guard T.aspetta(10, { !T.testo("Guidi tu").exists && T.app.buttons["Browser spento"].exists }) else { throw Guasto("il pannello resta aperto") }
+            return "chiuso, mappamondo spento"
+        }
+        T.passo("Freccia che legge una pagina") {
+            try T.avviaChat()
+            try scrivi("https://it.wikipedia.org/wiki/Polpo")
+            guard T.aspetta(45, ogni: 0.2, { T.testo("L'AI sta navigando").exists }) else { throw Guasto("l'AI non apre la pagina del link") }
+            T.foto("21-freccia-1")
+            // la freccia e' disegnata dentro la pagina: qui si vede che l'AI scorre, la freccia si guarda nelle foto
+            RunLoop.current.run(until: Date().addingTimeInterval(1))
+            T.foto("22-freccia-2")
+            try T.tocca(T.app.buttons["Chiudi"].firstMatch, "Chiudi")
+            guard T.aspetta(10, { !T.testo("L'AI sta navigando").exists }) else { throw Guasto("il pannello resta aperto") }
+            return "la pagina si apre e l'AI la scorre: la freccia e' nelle foto 21 e 22"
+        }
+    }
+
+    // MARK: 3. chat
+
+    func test3Chat() {
+        T.passo("Chat: stato") { try chiedi("stato", aspetto: "Adesso: libera") }
+        T.passo("Chat: aiuto") { try chiedi("aiuto", aspetto: "capisco solo i comandi semplici") }
+        T.passo("Chat: suggerimento toccato") {
+            try T.avviaChat()
+            let b = T.app.buttons["Come vanno i video?"]
+            guard b.waitForExistence(timeout: 10) else { throw Guasto("mancano i suggerimenti") }
+            // si trascina la riga, non un pulsante: dopo il primo giro quello sarebbe fuori dallo schermo
+            let y = b.frame.midY / T.app.frame.height
+            // niente isHittable: su un pulsante fuori dallo schermo XCTest segna da solo un guasto
+            for _ in 0..<4 where b.frame.minX < 0 || b.frame.maxX > T.app.frame.width { T.trascina(da: CGVector(dx: 0.85, dy: y), a: CGVector(dx: 0.35, dy: y)) }
+            return try risposta("Non ho ancora statistiche") { b.tap() }
+        }
+        T.foto("30-chat-risposte")
+    }
+
+    private func chiedi(_ domanda: String, aspetto: String) throws -> String {
+        try T.avviaChat()
+        return try risposta(aspetto) { try scrivi(domanda) }
+    }
+
+    private func risposta(_ aspetto: String, _ manda: () throws -> Void) throws -> String {
+        let prima = T.risposte().count
+        try manda()
+        guard T.aspetta(25, { T.risposte().dropFirst(prima).contains { $0.contains(aspetto) } }) else {
+            throw Guasto("nessuna risposta con \"\(aspetto)\"; ultima: \(T.risposte().dropFirst(prima).last ?? "nessuna")")
+        }
+        guard T.testo(aspetto).waitForExistence(timeout: 5) else { throw Guasto("la risposta c'e' ma non si vede sullo schermo") }
+        return "risponde \"\(aspetto)…\""
+    }
+
+    private func scrivi(_ frase: String) throws {
+        let campo = T.app.descendants(matching: .any).matching(NSPredicate(format: "placeholderValue BEGINSWITH 'Scrivi a YT Manager AI'")).firstMatch
+        let c = campo.waitForExistence(timeout: 5) ? campo : (T.app.textViews.firstMatch.exists ? T.app.textViews.firstMatch : T.app.textFields.firstMatch)
+        try T.tocca(c, "il campo di testo")
+        c.typeText(frase)
+        guard T.aspetta(5, { T.app.buttons["Invia"].isEnabled }) else { throw Guasto("il pulsante Invia resta spento") }
+        T.app.buttons["Invia"].tap()
+        // la tastiera inglese del simulatore puo' correggere le parole: meglio saperlo
+        if !T.aspetta(5, { T.testo(frase).exists }) { T.avviso("Tastiera", "in chat non vedo esattamente \"\(frase)\"") }
+    }
+
+    // MARK: 4. un video vero
+
+    func test4Video() {
+        let titolo = "Il polpo ha tre cuori"
+        T.passo("Video completo") {
+            try T.semina(idVideo, titolo: titolo, look: "documentary",
+                         frasi: [("Il polpo ha tre cuori.", "Tre cuori"), ("E il suo sangue è blu.", "Sangue blu")])
+            let da = try T.gira(idVideo, titolo: titolo, foto: "40-editor-video"), t = Date()
+            var fotografato = false
+            T.aspetta(min(11 * 60, T.resta - 200), ogni: 2) {
+                if !fotografato, (T.percento(da) ?? 0) >= 20 { fotografato = true; T.foto("41-rendering") }
+                return !["rendering", "draft"].contains(T.stato(idVideo))
+            }
+            let r = T.nuove(da)
+            if r.contains("PROVA voce: finta") { T.avviso("Voce", "nel simulatore la voce di Apple non parla: l'audio del video ha musica e una voce finta a sillabe") }
+            guard T.stato(idVideo) == "rendered" else {
+                throw Guasto("stato \(T.stato(idVideo)) (\(T.punto(da))) dopo \(Int(Date().timeIntervalSince(t))) s. \(T.progetto(idVideo)?["lastError"] as? String ?? "")")
+            }
+            guard let docs = T.documenti(), let nome = T.progetto(idVideo)?["videoFile"] as? String else { throw Guasto("manca il nome del file") }
+            let file = docs.appendingPathComponent("Videos/" + nome), copia = T.uscita.appendingPathComponent("video.mp4")
+            try? FileManager.default.removeItem(at: copia)
+            try FileManager.default.copyItem(at: file, to: copia)
+            let mb = Double((try? Data(contentsOf: copia))?.count ?? 0) / 1_048_576
+            return String(format: "MP4 di %.1f MB in %d s", mb, Int(Date().timeIntervalSince(t)))
+        }
+        T.passo("Video pronto nell'editor") {
+            guard T.viva else { throw Guasto("l'app non e' aperta") }
+            guard T.stato(idVideo) == "rendered" else { throw Guasto("il video non c'e'") }
+            let b = try T.scorri(T.testo("Condividi / Salva"), volte: 8)
+            T.foto("42-video-pronto")
+            guard b.exists else { throw Guasto("manca Condividi") }
+            return "si vede il video con Condividi"
+        }
+    }
+
+    // MARK: 5. dietro e davanti
+
+    /// Una frase in piu' del minimo: il video non deve finire prima che l'app vada dietro.
+    private static let frasiApi = [("Le api ballano.", "Le api"), ("Così trovano i fiori.", "I fiori"), ("Il ballo indica la strada.", "La strada")]
+
+    func test5Dietro() {
+        T.passo("App dietro e riaperta") {
+            guard T.resta > 90 else { throw Guasto("tempo finito prima di provarlo") }
+            let titolo = "Le api ballano"
+            try T.semina(idDietro, titolo: titolo, look: "neon", frasi: Self.frasiApi)
+            let da = try T.gira(idDietro, titolo: titolo)
+            guard T.aspetta(min(120, T.resta), ogni: 0.3, { T.percento(da) != nil }) else { throw Guasto("il 3D non e' partito: \(T.nuove(da).suffix(200))") }
+            guard T.stato(idDietro) == "rendering" else { throw Guasto("il video non e' in lavorazione (\(T.stato(idDietro))): prova non valida") }
+            XCUIDevice.shared.press(.home)
+            guard T.aspetta(15, { !T.viva }) else { throw Guasto("l'app non va dietro") }
+            RunLoop.current.run(until: Date().addingTimeInterval(5))   // deve restare dietro davvero
+            // qui "failed" va bene: un fotogramma non riuscito mentre e' dietro, l'app lo rifa' al ritorno
+            guard T.stato(idDietro) != "rendered" else { throw Guasto("video finito prima di tornare davanti: prova non valida") }
+            let quando = T.punto(da)
+            T.app.activate()
+            guard T.aspetta(20, { T.viva }) else { throw Guasto("l'app non torna davanti") }
+            T.foto("50-tornata-davanti")
+            // l'app segna "failed" e circa un secondo dopo riparte da sola: e' la fine solo se resta cosi'
+            var fallito: Date?
+            T.aspetta(min(6 * 60, T.resta - 60), ogni: 1) {
+                guard T.viva else { return true }
+                let s = T.stato(idDietro)
+                if s == "failed" { fallito = fallito ?? Date() } else { fallito = nil }
+                return s == "rendered" || fallito.map { Date().timeIntervalSince($0) > 8 } == true
+            }
+            guard T.viva else { throw Guasto("l'app si e' chiusa dopo il ritorno") }
+            let rifatto = T.nuove(da).contains("rifaccio il video") ? "rifatto da capo" : "continuato"
+            guard T.stato(idDietro) == "rendered" else {
+                throw Guasto("stato \(T.stato(idDietro)), era a: \(quando), adesso: \(T.punto(da)). \(T.progetto(idDietro)?["lastError"] as? String ?? "")")
+            }
+            return "dietro a: \(quando), poi \(rifatto) e finito"
+        }
+    }
+
+    // MARK: 6. chiusura forzata
+
+    func test6Chiusura() {
+        T.passo("Chiusa a meta' e riaperta") {
+            let titolo = "La lumaca dorme tre anni"
+            try T.semina(idChiusa, titolo: titolo, look: "neon",
+                         frasi: [("La lumaca dorme tre anni.", "Tre anni"), ("Si chiude nel guscio.", "Nel guscio"), ("Poi aspetta la pioggia.", "La pioggia")])
+            _ = try T.gira(idChiusa, titolo: titolo)
+            guard T.stato(idChiusa) == "rendering" else { throw Guasto("il video non era in lavorazione (\(T.stato(idChiusa)))") }
+            T.app.terminate()
+            guard T.stato(idChiusa) == "rendering" else { throw Guasto("il video e' finito prima della chiusura: prova non valida") }
+            try T.avvia(T.semplice)
+            guard T.aspetta(15, { T.stato(idChiusa) == "draft" }) else { throw Guasto("progetto bloccato: stato \(T.stato(idChiusa))") }
+            try T.apri("Editor")
+            guard T.testo("Bozza").waitForExistence(timeout: 10) else { throw Guasto("nell'elenco non risulta Bozza") }
+            T.foto("60-riaperta")
+            try T.tocca(T.testo(titolo, inizio: true), "il progetto")
+            let b = try T.scorri(T.pulsante("Renderizza video"))
+            guard b.isEnabled else { throw Guasto("Renderizza resta spento") }
+            T.foto("61-pronta-da-rifare")
+            return "torna Bozza e si puo' rifare"
+        }
+    }
+}
