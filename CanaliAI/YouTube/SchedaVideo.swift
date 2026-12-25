@@ -116,6 +116,9 @@ struct PianoRifacimento: Codable, Hashable {
     /// Il video e' di un canale collegato: si puo' rifare fedelmente.
     var mio = false
     var nota = ""
+    /// Le richieste dell'utente oltre al link, e la lingua se l'ha detta.
+    var chiesto: String? = nil
+    var lingua: String? = nil
 
     private static let gancio: [(String, String)] = [(#"^(?:perche|why)\b|\bperche\b.*\?"#, "una domanda \"perche'\" con la risposta spiegata"), (#"^(?:come|how)\b"#, "spiega come si fa o come funziona, un passo alla volta"), (#"^(?:chi|cosa|quale|quando|dove|what|who)\b|\?$"#, "una domanda aperta all'inizio, la risposta alla fine"),
                                                      (#"\b(?:vs|contro|versus|differenz\w+|meglio)\b"#, "un confronto fra due cose"), (#"\b\d{1,3} (?:cose|modi|errori|motivi|trucchi|segreti|curiosita|consigli|fatti|migliori|things|ways|reasons|facts)\b|\btop \d+"#, "un elenco che va in crescendo"),
@@ -146,6 +149,11 @@ struct PianoRifacimento: Codable, Hashable {
     }
 
     static func fai(_ v: VideoPubblico, mio: Bool, nota: String = "") -> PianoRifacimento {
+        var p = base(v, mio: mio, nota: nota)
+        p.ascolta(nota)
+        return p
+    }
+    private static func base(_ v: VideoPubblico, mio: Bool, nota: String) -> PianoRifacimento {
         let n = ScriptParser.fold(nota)
         var lungo = !v.short && (v.secondi ?? 0) > 180
         if n.range(of: #"\b(?:short|shorts|corto|breve)\b"#, options: .regularExpression) != nil { lungo = false }
@@ -156,6 +164,7 @@ struct PianoRifacimento: Codable, Hashable {
         // "come questo ma sui cani": la forma e' quella, l'argomento lo dice l'utente
         if let r = nota.range(of: #"\b(?:ma|pero'?|però|invece) (?:che parl\w+ (?:di|dei|del|delle|della) |parlando di |su(?:i|l|lla|gli|lle|llo)? |sull')(.{3,80})$"#, options: [.regularExpression, .caseInsensitive]) {
             let x = nota[r].replacingOccurrences(of: #"^\w+'? (?:che parl\w+ (?:di|dei|del|delle|della) |parlando di |sull'|su\w* )"#, with: "", options: [.regularExpression, .caseInsensitive])
+                .replacingOccurrences(of: #"(?:,| e| ma)? (?:(?:piu|più|meno)'? |in (?:italiano|inglese|spagnolo|francese|tedesco|portoghese)\b|di \d+ (?:min|sec)).*$|,.*$"#, with: "", options: [.regularExpression, .caseInsensitive])
             return PianoRifacimento(tema: CanaleGuidato.bello(x), angolo: angolo(v.titolo), tono: tono(v), lungo: lungo, mio: false, nota: nota)
         }
         return PianoRifacimento(tema: tema, angolo: angolo(v.titolo), tono: tono(v), lungo: lungo, mio: mio, nota: nota)
@@ -165,6 +174,8 @@ struct PianoRifacimento: Codable, Hashable {
     func guida(_ v: VideoPubblico) -> String {
         var r = ["Forma da seguire: \(angolo).", "Tono: \(tono)."]
         if !v.capitoli.isEmpty { r.append("Dividi il video in parti: una per ogni idea, con titoli tuoi.") }
+        // sono parole dell'utente, non della pagina: contano piu' della forma presa dal video
+        if let chiesto { r.append("Il proprietario chiede: \"\(chiesto)\". Segui questa richiesta" + (lingua == nil ? "." : ", ma scrivi nella lingua del canale.")) }
         r.append("Scrivi un video nuovo, con parole, esempi e ordine tuoi. Non citare altri video o canali.")
         return "\n\nINDICAZIONI SULLA FORMA:\n" + r.joined(separator: "\n")
     }
@@ -175,6 +186,7 @@ struct PianoRifacimento: Codable, Hashable {
         let numeri = [v.secondi.map(durata), v.short ? "Short" : nil, v.viste.map { "\($0) visualizzazioni" }, v.piace.map { "\($0) mi piace" }, v.capitoli.isEmpty ? nil : "\(v.capitoli.count) capitoli"].compactMap { $0 }
         if !numeri.isEmpty { r.append("Dati: " + numeri.joined(separator: " · ")) }
         if v.parziale { r.append("Ho letto solo titolo e autore: con un canale collegato vedo anche durata, descrizione e numeri.") }
+        if let chiesto { r.append("Hai chiesto: \(chiesto)") }
         r.append("Tengo: l'argomento (\(tema)), \(angolo), tono \(tono)")
         r.append(mio ? "E' un video tuo: lo rifaccio fedele e lo miglioro (inizio, voce, immagini, copertina)" : "Cambio: parole, esempi, immagini, titolo e copertina. Controllo che niente sia copiato")
         r.append("Faccio: \(lungo ? "un video lungo a capitoli, orizzontale" : "uno Short verticale")")

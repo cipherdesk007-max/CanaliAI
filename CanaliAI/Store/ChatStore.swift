@@ -121,7 +121,7 @@ final class ChatStore: ObservableObject {
         var reply: ChatBrain.Reply
         var record: PromptRecord?
         var answer: String?
-        let quick = Storie.azione(text, titolo: urls.isEmpty && !qui ? nil : pages.first?.title) ?? ChatBrain.quickIntent(text)
+        let quick = LavoriStore.soloInfo(text) ? nil : Storie.azione(text, titolo: urls.isEmpty && !qui ? nil : pages.first?.title) ?? ChatBrain.quickIntent(text)
         if let engine = store.engine {
             let system = ChatBrain.system(state: statoPerIlModello(store))
             let prompt = ChatBrain.prompt(history: history, message: text) + linkContext
@@ -129,6 +129,7 @@ final class ChatStore: ObservableObject {
             do {
                 let out = try await engine.complete(system: system, prompt: prompt)
                 reply = ChatBrain.parse(out)
+                if LavoriStore.soloInfo(text) { reply.action = nil }   // ha chiesto di cosa parla un video: non se ne fa uno
                 // il comando chiaro dell'utente vince su un'azione dimenticata dal modello
                 if let quick, reply.action == nil || quick.name == "crea_storia" { reply.action = quick }
             } catch {

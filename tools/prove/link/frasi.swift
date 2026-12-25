@@ -2,22 +2,22 @@ import Foundation
 var male = 0, fatte = 0
 func prova(_ n: String, _ ok: Bool, _ extra: @autoclosure () -> String = "") { fatte += 1; if !ok { male += 1; print("NO  ", n, extra()) } }
 let V = "https://youtu.be/dQw4w9WgXcQ"
-enum K: String { case rifai, canale, copertine, lingue, audio, no }
-func tipo(_ x: ComandoYouTube?) -> K { switch x { case .rifai?: .rifai; case .canaleNuovo?: .canale; case .copertine?: .copertine; case .lingue?: .lingue; case .audio?: .audio; case nil: .no } }
+enum K: String { case rifai, canale, copertine, lingue, audio, no, spiega }
+func tipo(_ x: ComandoYouTube?) -> K { switch x { case .rifai?: .rifai; case .canaleNuovo?: .canale; case .copertine?: .copertine; case .lingue?: .lingue; case .audio?: .audio; case .spiega?: .spiega; case nil: .no } }
 
 func proveFrasi() {
     let frasi: [(K, [String])] = [
         (.rifai, ["fammi un video come questo \(V)", "rifai questo video \(V)", "ricrea \(V)", "Ricreami questo video qui \(V) ma piu' corto", "voglio un video simile a questo \(V)", "fanne uno cosi \(V)", "\(V)",
                   "copia questo video \(V)", "fai un video uguale a questo \(V)", "prendi spunto da questo https://www.youtube.com/shorts/abcdefghijk e fai uno short", "me lo rifai? \(V)", "fai uno short su questo \(V)",
                   "fammi un video tipo quello", "rifallo", "ricrealo", "ricrea il video che ti ho mandato", "fammi un video come questo", "mi rifai questo video per favore \(V)", "fami un vido come questo \(V)",
-                  "ispirandoti a questo \(V) facciamo un video", "puoi farmi un video come questo https://www.tiktok.com/@a/video/123", "fammi una versione nostra di questo \(V)"]),
+                  "ispirandoti a questo \(V) facciamo un video", "puoi farmi un video come questo https://www.tiktok.com/@a/video/123", "fammi una versione nostra di questo \(V)", "rifai questo video ma non voglio la musica \(V)", "rifai questo video e spiegami le scelte \(V)"]),
         (.canale, ["creiamo un canale nuovo su la storia di roma", "voglio aprire un canale di cucina", "apriamo un nuovo canale sui misteri", "crea un canale", "fammi un canale nuovo", "vorrei creare un altro canale che parla di calcio",
                    "voglio fare un secondo canale su youtube", "creiamo un canle nuovo sui gatti", "facciamo un nuovo canale youtube sulla finanza", "apri un canale di ricette veloci, si chiama Cucina Lampo, solo short simpatici", "mi serve un canale nuovo per i bambini",
                    "ok allora creiamo un canale nuovo", "dai apriamo un altro canale", "voglio un canale nuovo sugli animali"]),
         (.copertine, ["carica le copertine", "carica le copertine a tutti", "metti le copertine agli ultimi 3", "metti la copertina all'ultimo video", "carica le miniature su tutti i video", "aggiorna le copertine degli ultimi tre video",
                       "carica le copertne", "metimi le copertine", "cambia la miniatura del video sui gatti", "mettimi le copertine su youtube", "carica le thumbnail agli ultimi cinque", "caricami la copertina sull ultimo", "metti la copertina a questo \(V)", "sistema le copertine a tutti i video del canale"]),
         (.lingue, ["metti le altre lingue", "aggiungi le lingue a tutti", "carica i sottotitoli", "metti i sottotitoli in inglese agli ultimi 3", "traduci i titoli in inglese e spagnolo", "traduci tutti i video in francese", "metti le traduzioni",
-                   "aggiungi i sotottitoli all'ultimo video", "metti titolo e descrizione in tedesco", "carica le lingue agli ultimi due", "traduci l'ultimo video in inglese", "mettici le altre lingue a tutti i video", "traduci le descrizioni"]),
+                   "aggiungi i sotottitoli all'ultimo video", "metti titolo e descrizione in tedesco", "carica le lingue agli ultimi due", "fai i sottotitoli a questo video \(V)", "traduci l'ultimo video in inglese", "mettici le altre lingue a tutti i video", "traduci le descrizioni"]),
         (.audio, ["carica gli audio", "carica gli audio delle altre lingue", "metti l'audio in inglese all'ultimo video", "carica le tracce audio a tutti", "doppia l'ultimo video in spagnolo", "metti il doppiaggio agli ultimi 3", "prepara gli audio in altre lingue",
                   "carica gli audio di altre lingue", "aggiungi audio inglese e francese a tutti", "carica i doppiaggi"]),
         (.no, ["fai un video su come caricare le copertine", "come si caricano le copertine?", "non caricare le copertine", "fai uno short su questo argomento: le lingue morte", "crea la copertina del canale", "cambia la copertina del canale",
@@ -25,10 +25,19 @@ func proveFrasi() {
                "metti la musica", "carica il video", "pubblica l'ultimo", "di cosa parla questo video? \(V)", "riassumi \(V)", "fai un video su https://www.ansa.it/articolo", "guarda i sottotitoli", "le lingue piu' difficili del mondo", "fai un video sulla lingua inglese",
                "non rifare questo video \(V)", "quante copertine hai fatto?", "hai caricato gli audio?", "collega il canale", "apri il canale", "fai il calendario del canale", "metti un video sui canali di Venezia", "i titoli sono troppo lunghi", "stato", "ciao come va",
                "che lingue parla la gente in svizzera", "fammi un video sul canale di Suez", "vorrei un video per il canale nuovo", "crea un canale telegram", "fai un video sul doppiaggio dei film", "perche' i sottotitoli non si vedono?", "carica un vocale", "voglio imparare le lingue",
-               "fammi un video come si deve sui delfini", "fai una storia su un canale segreto", "non mettere i sottotitoli"]),
+               "fammi un video come si deve sui delfini", "fai una storia su un canale segreto", "non mettere i sottotitoli", "fammi un riassunto di questo video \(V)", "mi fai un riassunto di questo video \(V)", "fammi vedere questo video \(V)", "fammi capire questo video \(V)", "voglio sapere di cosa parla questo video \(V)",
+               "non voglio un video come questo \(V)", "non voglio che rifai questo video \(V)", "fammi capire come rifare questo video \(V)", "cambia i sottotitoli, sono troppo piccoli", "metti i sottotitoli gialli", "metti i sottotitoli piu' grandi", "metti i sottotitoli più grandi", "metti il titolo in inglese piu' corto"]),
+        (.spiega, ["cambia la copertina, non mi piace", "cambia la copertina dell'ultimo video, mettici un gatto", "metti la copertina con piu' colori", "metti un'altra copertina, questa e' brutta", "fammi la copertina per questo video \(V)", "rifai la copertina di questo video \(V)",
+                   "metti le copertine a tutti tranne l'ultimo", "carica i sottotitoli a tutti escluso il primo", "carica gli audio a tutti eccetto l'ultimo"]),
     ]
     for (k, l) in frasi { for f in l { let r = ComandoYouTube.leggi(f); prova("[\(k)] \(f)", tipo(r) == k, "-> \(String(describing: r))") } }
-    print("frasi provate: \(frasi.map(\.1.count).reduce(0, +)) (\(frasi.last!.1.count) da non scambiare)")
+    print("frasi provate: \(frasi.map(\.1.count).reduce(0, +)) (\(frasi.suffix(2).map(\.1.count).reduce(0, +)) da non scambiare)")
+
+    for f in ["fammi un riassunto di questo video \(V)", "voglio sapere di cosa parla questo video \(V)", "non voglio un video come questo \(V)"] { prova("solo una domanda: \(f)", ComandoYouTube.soloInfo(f)) }
+    for f in ["fammi un video come questo \(V)", "fammi un riassunto", "fai un video su https://www.ansa.it/articolo", "ciao"] { prova("non e' solo una domanda: \(f)", !ComandoYouTube.soloInfo(f)) }
+    for (f, r) in [("fammi un video come questo ma piu' divertente e in inglese", "piu' divertente e in inglese"), ("rifai questo video", nil), ("ricrea il video che ti ho mandato", nil), ("fammi uno short come questo, di 30 secondi, per favore", "30 secondi"), ("Ricreami questo video qui ma con piu' numeri", "con piu' numeri")] as [(String, String?)] {
+        prova("richiesta: \(f)", PianoRifacimento.richiesta(f) == r, "\(PianoRifacimento.richiesta(f) ?? "nil")")
+    }
 
     func q(_ s: String) -> Quali? { switch ComandoYouTube.leggi(s) { case .copertine(let x)?: x; case .lingue(let x, _, _)?: x; case .audio(let x, _)?: x; default: nil } }
     for (s, v) in [("carica le copertine a tutti", Quali.tutti), ("metti le copertine agli ultimi 3", .ultimi(3)), ("aggiorna le copertine degli ultimi tre video", .ultimi(3)), ("metti la copertina all'ultimo video", .ultimi(1)), ("carica le copertine", .daFare),

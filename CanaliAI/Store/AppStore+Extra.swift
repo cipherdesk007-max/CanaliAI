@@ -227,7 +227,9 @@ extension AppStore {
                 tolta(cosa, id)
             } catch {
                 switch YouTubeExtra.esito(error) {
-                case .fatto: tolta(cosa, id)
+                case .fatto:
+                    if cosa.hasPrefix("sottotitoli:") { segnaSottotitoli(id, String(cosa.dropFirst(12))) }
+                    tolta(cosa, id)
                 case .riprova: log("Editore", "\(cosa): riprovo piu' tardi (\(error.localizedDescription))")
                 case .quota: quotaSottotitoli = Self.nextQuotaReset(); log("Editore", "quota di YouTube finita per oggi: \(cosa) parte domani"); return
                 case .permesso:
@@ -278,6 +280,7 @@ extension AppStore {
             guard c.sottotitoliSuYouTube == true, l == base || t != nil else { return true }
             guard GoogleAuth.puoSottotitoli(c) else { throw YouTubeAPI.APIError.http(403, "insufficientPermissions") }   // senza sprecare quota
             try await YouTubeExtra.sottotitoli(video, srt: Sottotitoli.srt(Sottotitoli.pezzi(p.shots, tradotte: t?.righe, lingua: l)), lingua: l, nome: Traduttore.lingua(l)?.proprio ?? l, token: token)
+            segnaSottotitoli(p.id, l)
             log("Editore", "sottotitoli in \(Traduttore.lingua(l)?.nome.lowercased() ?? l)")
         }
         return true

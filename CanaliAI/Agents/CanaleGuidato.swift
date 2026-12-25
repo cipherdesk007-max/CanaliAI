@@ -76,6 +76,18 @@ struct CanaleGuidato: Codable, Hashable {
         }
     }
 
+    /// "cambia nome: Dino Facile" -> ("nome", "Dino Facile"). Le frasi sui video ("cambia la descrizione dell'ultimo video") non c'entrano.
+    static func correzione(_ s: String) -> (che: String, testo: String)? {
+        guard let m = try? NSRegularExpression(pattern: #"^\s*(?:no,?\s+)?(?:cambia|modifica|metti|correggi)\s+(?:il |la |i |gli )?(nome|descrizione|tono|colori|colore|pubblico|tema)(?=[\s:=]|$)\s*(:|=)?\s*(.*)$"#, options: [.caseInsensitive, .dotMatchesLineSeparators]).firstMatch(in: s, range: NSRange(s.startIndex..., in: s)),
+              let k = Range(m.range(at: 1), in: s), let v = Range(m.range(at: 3), in: s) else { return nil }
+        var x = s[v].trimmingCharacters(in: .whitespacesAndNewlines)
+        if m.range(at: 2).location == NSNotFound {
+            if ScriptParser.fold(x).range(of: #"^(?:d|a)(?:el|ell[aoe']|ei|egli|i|gli|l|ll[aoe']|d)?'? ?.*\b(?:video|short|shorts|tutti)\b"#, options: .regularExpression) != nil { return nil }
+            x = ScriptParser.replace(#"^(?:in|con)\s+"#, in: x, with: "")
+        }
+        return (s[k].lowercased(), x)
+    }
+
     enum Esito: Equatable { case avanti, altriNomi, aggiorna, annulla, chiedi(String) }
 
     /// La risposta dell'utente al passo di adesso.
@@ -87,6 +99,19 @@ struct CanaleGuidato: Codable, Hashable {
         if e(#"(?:torna )?indietro"#) {
             passo = passo == .riassunto ? .nome : passo == .nome ? .pubblico : .tema
             return .chiedi(domanda)
+        }
+        // le correzioni valgono a ogni passo, non solo davanti al riassunto
+        if [.pubblico, .nome, .riassunto].contains(passo), let (che, x) = Self.correzione(s) {
+            if che.hasPrefix("color") { colori += 1; return .aggiorna }
+            guard x.count >= 2 else { return .chiedi("Scrivi anche il testo nuovo, per esempio \"cambia \(che): …\".") }
+            switch che {
+            case "nome": nome = Self.nomePulito(x); if passo == .nome { passo = .riassunto }
+            case "descrizione": descrizione = String(x.prefix(1_000))
+            case "tono": tono = String(x.prefix(80)); descrizione = ""
+            case "pubblico": pubblico = String(x.prefix(80)); descrizione = ""; if passo == .pubblico { passo = nome.isEmpty ? .nome : .riassunto }
+            default: tema = String(Self.bello(x).prefix(120)); descrizione = ""; idee = []; proposte = []
+            }
+            return .aggiorna
         }
         switch passo {
         case .tema:
@@ -119,19 +144,7 @@ struct CanaleGuidato: Codable, Hashable {
             passo = .riassunto
             return .avanti
         case .riassunto:
-            guard let m = try? NSRegularExpression(pattern: #"^(?:no,? )?(?:cambia|modifica|metti|correggi)\s+(?:il |la |i |gli )?(nome|descrizione|tono|colori|colore|pubblico|tema)\s*(?:in |con |: ?|= ?)?\s*(.*)$"#, options: [.caseInsensitive, .dotMatchesLineSeparators]).firstMatch(in: s, range: NSRange(s.startIndex..., in: s)),
-                  let k = Range(m.range(at: 1), in: s), let v = Range(m.range(at: 2), in: s) else { return .chiedi(domanda) }
-            let x = s[v].trimmingCharacters(in: .whitespacesAndNewlines), che = s[k].lowercased()
-            if che.hasPrefix("color") { colori += 1; return .aggiorna }
-            guard x.count >= 2 else { return .chiedi("Scrivi anche il testo nuovo, per esempio \"cambia \(che): …\".") }
-            switch che {
-            case "nome": nome = Self.nomePulito(x)
-            case "descrizione": descrizione = String(x.prefix(1_000))
-            case "tono": tono = String(x.prefix(80)); descrizione = ""
-            case "pubblico": pubblico = String(x.prefix(80)); descrizione = ""
-            default: tema = String(Self.bello(x).prefix(120)); descrizione = ""; idee = []
-            }
-            return .aggiorna
+            return .chiedi(domanda)
         case .crea, .collega, .verifica, .applica, .finito: return .chiedi(domanda)
         }
     }

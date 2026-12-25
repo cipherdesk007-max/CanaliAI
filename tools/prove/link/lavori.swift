@@ -16,6 +16,11 @@ func proveSchede() async {
     prova("nelle indicazioni non passa il testo dell'altro video", !g.contains("invasioni") && !g.contains("monete") && !g.contains("Ignora") && !g.contains(v.titolo), g)
     let s = PianoRifacimento.fai(v, mio: false, nota: "come questo ma sui dinosauri"); prova("cambio di argomento", s.tema == "Dinosauri", s.tema)
     prova("formato chiesto", !PianoRifacimento.fai(v, mio: false, nota: "fammi uno short come questo").lungo)
+    let d = PianoRifacimento.fai(v, mio: false, nota: "fammi un video come questo ma piu' divertente e in inglese")
+    prova("le richieste arrivano a scheda e guida", d.tono == "divertente" && d.lingua == "en" && d.tema == p.tema && d.guida(v).contains("piu' divertente e in inglese") && d.scheda(v).contains("Hai chiesto: piu' divertente e in inglese"), "\(d) \(d.guida(v))")
+    let u = PianoRifacimento.fai(v, mio: false, nota: "come questo ma sui dinosauri e piu' corto"); prova("argomento e richiesta insieme", u.tema == "Dinosauri" && !u.lungo, u.tema)
+    prova("durata chiesta", PianoRifacimento.fai(v, mio: false, nota: "come questo di 40 secondi").lungo == false && PianoRifacimento.fai(v, mio: false, nota: "come questo di 8 minuti").lungo)
+    prova("riserva controllata", AntiCopia.titoloDiRiserva(["Perché l'impero romano è crollato davvero?"], canale: "Mio", numero: 4, non: v.titolo) == "Mio: video 4")
     let o = try! await VideoPubblico.prendi("altrui00001", short: false, token: nil); prova("senza canale: oEmbed", o.parziale && o.titolo == v.titolo && o.secondi == nil)
     func problema(_ id: String, _ t: String?) async -> VideoPubblico.Problema? { do { _ = try await VideoPubblico.prendi(id, short: false, token: t); return nil } catch { return error as? VideoPubblico.Problema } }
     var r = await problema("privato0001", nil); prova("privato", r == .privato); r = await problema("mancante001", "t"); prova("tolto", r == .privato); r = await problema("diretta0001", "t"); prova("diretta", r == .diretta)
@@ -85,6 +90,27 @@ func proveCanale() {
     _ = await chiama("/prova/quota?n=1000000"); await di("riprendi"); prova("riprende e finisce", l.stato == .fatto && l.voci.allSatisfy { $0.stato == .fatta }, "\(l.voci.map { ($0.cosa, $0.stato, $0.nota ?? "") })")
     prova("YouTube conferma le lingue", l.voci[0].nota == "YouTube conferma: inglese" && store.channel(c.id)?.lingueExtra == ["en"], l.voci[0].nota ?? "")
 
+    k = (await chiama("/prova/chiamate"))["c"] as! [String]; let prima0 = L.lavori.count
+    await di("metti le altre lingue agli ultimi 2"); prova("se lo chiede per nome si rimandano", l.voci.count == 6, "\(l.voci.count)"); await di("no")
+    await di("metti le altre lingue"); prova("restano solo quelle che mancano", l.voci.allSatisfy { $0.youtube == "mio00000003" } && l.voci.count == 3, "\(l.voci.map(\.testo))"); await di("si")
+    let quante = L.lavori.count; await di("metti le altre lingue"); prova("ci sono gia': niente proposta e niente quota", L.lavori.count == quante && ultima.contains("ci sono gia'") && quante == prima0 + 2, ultima)
+    store.projects[0].shots[0].narration = "Frase cambiata sui polpi"; store.projects[0].traduzioni = nil; await di("metti i sottotitoli"); prova("testo cambiato: tornano da fare", l.voci.count == 2 && l.voci.allSatisfy { $0.youtube == store.projects[0].youtubeVideoId }, "\(l.voci.map(\.testo))"); await di("annulla")
+    // la quota si azzera con l'app aperta
+    for daSolo in [true, false] {
+        AppStore.traQuanto = daSolo ? 2.5 : 0.3
+        await di("carica i sottotitoli all'ultimo video"); _ = await chiama("/prova/quota?n=300"); await di("si"); prova("quota finita di nuovo", l.stato == .fermato && ultima.contains("riparte da solo"), "\(l.stato) \(ultima)")
+        _ = await chiama("/prova/quota?n=1000000")
+        if daSolo { L.ripartiDaSoli(); await ms(300); prova("prima dell'ora non riparte", l.stato == .fermato); for _ in 0..<600 where l.stato != .fatto { await ms(10) } }
+        else { await ms(350); L.ripartiDaSoli(); L.ripartiDaSoli(); for _ in 0..<100 where l.stato != .fatto { await ms(10) } }
+        prova(daSolo ? "all'ora giusta riparte da solo" : "riparte al ritorno in primo piano", l.stato == .fatto && l.voci.allSatisfy { $0.stato == .fatta }, "\(l.stato) \(l.voci.map { $0.nota ?? "" })")
+    }
+    AppStore.traQuanto = 3600
+    // traduzione non riuscita: chiedere di nuovo la rifa', una volta per giro
+    store.projects[1].shots[0].narration = "Un'altra frase sui fulmini"; AppStore.traduzioniRotte = true; let g0 = AppStore.giriTraduzioni; let tit = store.projects[1].youtubeVideoId!
+    await di("metti le lingue in inglese a questo video https://youtu.be/\(tit)"); await di("si"); prova("traduzione non riuscita: lo dice", AppStore.giriTraduzioni == g0 + 1 && l.voci.contains { $0.nota?.contains("non riuscita") == true }, "\(AppStore.giriTraduzioni - g0) \(l.voci.map { $0.nota ?? "" })")
+    AppStore.traduzioniRotte = false; await di("metti le lingue in inglese a questo video https://youtu.be/\(tit)"); await di("si"); prova("di nuovo: rifatta e mandata", l.voci.allSatisfy { $0.stato == .fatta }, "\(l.voci.map { $0.nota ?? "" })")
+    await di("cambia la copertina, non mi piace"); prova("copertina diversa: lo spiega, niente proposta", ultima.contains("Ne vuoi una nuova") && l.tipo == .lingue, ultima)
+
     // audio: file pronti, guida, "fatto"
     k = (await chiama("/prova/chiamate"))["c"] as! [String]
     await di("carica gli audio agli ultimi 2"); await di("vai")
@@ -101,6 +127,18 @@ func proveCanale() {
     prova("rifai: titolo e frase copiati corretti", l.stato == .fatto && fatto?.youtubeTitle == "Le casse di Roma erano vuote da anni" && fatto?.shots.count == 5 && chat.messages.last?.projectId == l.progetto, "\(l.stato) \(fatto?.youtubeTitle ?? "") \(ultima)")
     prova("rifai: guida senza parole altrui", store.guide.last?.contains("Forma da seguire") == true && store.guide.last?.contains("monete") == false)
     store.ritocca = { p in p.shots = (0..<4).map { _ in var s = Shot(); s.narration = "Le monete valevano sempre meno e i soldati non venivano pagati da mesi."; return s } }
+    let giusto = store.ritocca
+    // niente frasi corte: titolo di riserva controllato, copertina e traduzioni rifatte, descrizione corretta
+    store.ritocca = { p in p.youtubeTitle = "Perché l'impero romano è crollato davvero"; p.copertina = Copertina(testi: [.init(parole: "L'impero romano è crollato", scena: 0)]); p.description = "Le monete valevano sempre meno e i soldati non venivano pagati da mesi."
+        p.shots = ["Nel terzo secolo le casse dello stato erano vuote e nessuno sapeva piu' come pagare le legioni lontane al confine del nord", "Ogni generale con abbastanza uomini marciava sulla capitale e si faceva proclamare imperatore dai suoi soldati per pochi mesi soltanto", "I contadini lasciavano i campi e cercavano protezione dai grandi proprietari che ormai non pagavano piu' nessuna tassa allo stato", "Quando i confini cedettero davvero restavano in piedi solamente palazzi vuoti e strade che nessuno voleva piu' riparare da anni"].map { var s = Shot(); s.narration = $0; return s } }
+    await di("rifai https://youtu.be/altrui00001"); await di("si"); let nuovo = store.projects.first { $0.id == l.progetto }!, vt = "Perché l'IMPERO ROMANO è crollato davvero"
+    prova("rifai: titolo di riserva non copiato", l.stato == .fatto && !AntiCopia.titoloCopiato(nuovo.youtubeTitle, vt) && ultima.contains("provvisorio"), "\(nuovo.youtubeTitle) \(ultima)")
+    prova("rifai: copertina senza il titolo altrui", nuovo.copertina?.testi.isEmpty == false && nuovo.copertina!.testi.allSatisfy { !AntiCopia.copertinaCopiata($0.parole, vt) } && Squadra.copertine.last == nuovo.youtubeTitle, "\(nuovo.copertina?.testi.map(\.parole) ?? [])")
+    prova("rifai: descrizione e traduzioni sul testo nuovo", !nuovo.description.contains("valevano") && Squadra.tradotti.last == nuovo.youtubeTitle && l.righe.last?.contains("controllato") == true, "\(nuovo.description) \(l.righe)")
+    store.ritocca = giusto; store.guide = []; await di("fammi un video come questo https://youtu.be/altrui00001 ma piu' divertente e in inglese")
+    prova("rifai: la scheda dice cosa hai chiesto e la lingua", l.righe.contains("Hai chiesto: piu' divertente e in inglese") && l.righe.contains { $0.hasPrefix("Lingua: lo scrivo in italiano") }, "\(l.righe)")
+    await di("si"); prova("rifai: la richiesta arriva a chi scrive", store.guide.last?.contains("piu' divertente") == true); store.ritocca = { p in p.shots = (0..<4).map { _ in var s = Shot(); s.narration = "Le monete valevano sempre meno e i soldati non venivano pagati da mesi."; return s } }
+    let fatti = store.creati.count; await di("fammi un riassunto di questo video https://youtu.be/altrui00001"); prova("un riassunto non fa partire un video", store.creati.count == fatti)
     let prima = store.projects.count; await di("rifallo https://youtu.be/altrui00001"); await di("si")
     prova("rifai: tutto copiato = buttato", l.stato == .fermato && store.projects.count == prima && ultima.contains("troppo simile"), ultima); L.annulla(l.id); store.ritocca = nil
     await di("https://youtu.be/mio00000001"); prova("rifai: il mio si riconosce", l.piano?.mio == true && l.titolo == "Rifaccio il tuo video"); await di("si"); prova("rifai: il mio parte dal mio testo", l.stato == .fatto && store.testi.last?.contains("Frase 1 sui polpi") == true && store.testi.first == "", "\(store.testi)")
@@ -109,10 +147,14 @@ func proveCanale() {
     // canale nuovo, fino in fondo
     await di("creiamo un canale nuovo sui dinosauri"); prova("canale: parte dal tema", l.nuovo?.passo == .pubblico && l.nuovo?.tema == "Dinosauri", ultima)
     await di("bambini, in italiano"); prova("canale: nomi", l.nuovo?.passo == .nome && ultima.contains("1. "), ultima)
-    await di("carica le copertine"); prova("canale: un altro comando non e' una risposta", l.tipo == .copertine); await di("annulla"); await di("riprendi il canale")
+    await di("carica le copertine"); prova("canale: un altro comando non e' una risposta", l.tipo == .copertine); await di("annulla"); prova("annulla chiude la proposta", l.stato == .annullato && ultima.contains("non faccio niente"), ultima); await di("riprendi il canale")
     let q = L.lavori.last { $0.nuovo != nil }!.id; var n: CanaleGuidato { L.lavoro(q)!.nuovo! }
+    let nomi1 = n.proposte; await di("no"); prova("canale: no ai nomi = altri nomi", L.lavoro(q)!.stato == .proposto && n.passo == .nome && n.proposte != nomi1 && ultima.contains("1. "), ultima)
     await di("Dino Facile"); prova("canale: riassunto con foto, copertina e 5 idee", n.passo == .riassunto && n.nome == "Dino Facile" && n.idee.count == 5 && n.foto != nil && n.copertina != nil, "\(n)")
-    await di("cambia tono: allegro"); prova("canale: corretto", n.tono == "allegro" && n.passo == .riassunto); let canali = store.channels.count
+    let online = L.lavori.count; await di("cambia nome: Miniature Magiche"); prova("canale: il nome nuovo non e' un comando", n.nome == "Miniature Magiche" && L.lavori.count == online, "\(n.nome) \(l.titolo)")
+    await di("cambia descrizione: Storie di Roma raccontate in inglese e italiano"); prova("canale: ne' la descrizione", n.descrizione == "Storie di Roma raccontate in inglese e italiano" && L.lavori.count == online, n.descrizione)
+    await di("no"); prova("canale: no = cosa cambio", L.lavoro(q)!.stato == .proposto && n.foto != nil && ultima.contains("Cosa cambio"), ultima)
+    await di("cambia nome: Dino Facile"); await di("cambia tono: allegro"); prova("canale: corretto", n.tono == "allegro" && n.passo == .riassunto); let canali = store.channels.count
     await di("si"); prova("canale: nell'app, tocca all'utente", n.passo == .crea && L.lavoro(q)!.stato == .aspettaTe && store.channels.count == canali + 1 && L.guida?.lavoro == q)
     store.scelto = nil; await di("fatto"); prova("canale: scelto uno vecchio", ultima.contains("gia' collegato") && n.passo == .collega, ultima)
     let ora = ISO8601DateFormatter().string(from: Date())
@@ -120,8 +162,23 @@ func proveCanale() {
     await di("no"); prova("canale: no scollega", store.channel(n.locale!)?.isConnected == false && n.passo == .crea)
     _ = await chiama("/prova/nasce?id=UCnuovo&t=Dino%20Facile&d=\(ora)"); store.scelto = ("UCnuovo", "Dino Facile"); await di("ho fatto"); prova("canale: riconosciuto, chiede prima di scrivere", n.passo == .applica, ultima)
     var b = (await chiama("/prova/canale?id=UCnuovo"))["channel"] as! [String: Any]; prova("canale: prima del si' online niente", b["description"] == nil)
+    store.channels[store.channels.firstIndex { $0.id == n.locale }!].youtubeChannelId = ""; await di("si"); prova("canale: scollegato, lo dice e torna indietro", n.passo == .crea && L.lavoro(q)!.stato == .aspettaTe && ultima.contains("non e' piu' collegato"), ultima)
+    await di("fatto"); prova("canale: ricollegato", n.passo == .applica && store.channel(n.locale!)?.isConnected == true, ultima)
     await di("si"); b = (await chiama("/prova/canale?id=UCnuovo"))["channel"] as! [String: Any]
     prova("canale: testi online", L.lavoro(q)!.stato == .fatto && b["description"] as? String == n.descrizione && b["defaultLanguage"] as? String == "it" && n.fatti == ["testi", "copertina"], "\(b) \(ultima)")
+
+    // canale tolto da Canali mentre aspetta; "annulla" e "basta" sul canale guidato
+    for (f, tolto) in [("si", true), ("no", true), ("fatto", true)] {
+        await di("creiamo un canale nuovo sui vulcani"); await di("decidi tu"); await di("Vulcani Oggi"); await di("si"); let v = l.id, loc = l.nuovo!.locale!
+        _ = await chiama("/prova/nasce?id=UCv\(f)&t=Vulcani%20Oggi&d=\(ora)"); store.scelto = ("UCv\(f)", "Vulcani Oggi"); await di("fatto"); let ok = l.nuovo?.passo == .applica
+        if tolto { store.channels.removeAll { $0.id == loc } }
+        await di(f); prova("canale eliminato, \"\(f)\": lo dice", ok && L.lavoro(v)!.stato == .annullato && ultima.contains("non c'e' piu'"), "\(ok) \(ultima)")
+    }
+    for f in ["annulla", "basta", "lascia perdere"] {
+        await di("creiamo un canale nuovo sui funghi"); await di("decidi tu"); await di("Funghi Oggi"); let a = l.id
+        await di(f); prova("canale guidato: \(f)", l.id == a && l.stato == .annullato && l.nuovo?.foto == nil, "\(l.stato) \(ultima)")
+    }
+    await di("creiamo un canale nuovo"); prova("dopo annulla si ricomincia", l.nuovo?.tema == "" && ultima.contains("Di cosa parla"), ultima); await di("annulla"); await di("annulla"); prova("annulla a vuoto", ultima == "Non sto facendo niente.", ultima)
 
     // vecchi dati e app chiusa a meta'
     var x = l; x.video = VideoPubblico(id: "a", titolo: "b", canale: "c"); x.creato = Date().addingTimeInterval(-31 * 86_400); x.stato = .proposto; var y = l; y.stato = .inCorso; y.adesso = "x"

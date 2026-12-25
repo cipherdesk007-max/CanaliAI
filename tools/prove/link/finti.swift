@@ -17,17 +17,22 @@ extension MLXEngine { func cediAl3D() async {}; func fine3D() {} }
 @MainActor struct Squadra {
     func brand(channel: Channel, bestTitles: [String], trending: [String]) async -> AgentTeam.Brand? { nil }
     func strategist(channel: Channel, history: [String], count: Int) async -> [String] { (1...count).map { "Idea \($0) su \(channel.niche)" } }
+    nonisolated(unsafe) static var copertine: [String] = [], tradotti: [String] = []
+    func copertinista(_ p: inout VideoProject, channel: Channel) async { Self.copertine.append(p.youtubeTitle); p.copertina = Copertina(testi: TestoCopertina.riserva(righe: p.shots.map(\.narration), titolo: p.youtubeTitle, argomento: p.topic)) }
+    func traduttore(_ p: inout VideoProject, channel: Channel) async { Self.tradotti.append(p.youtubeTitle) }
 }
 extension AppStore {
     var videosDir: URL { docs.appendingPathComponent("Videos") }
     var team: Squadra { Squadra() }
     static func agentDescription(_ p: VideoProject) -> String { p.description }
     static func nomeCartella(_ p: VideoProject) -> String { "2026-12-25 \(p.youtubeTitle)" }
-    static func nextQuotaReset() -> Date { Date().addingTimeInterval(3600) }
+    static func nextQuotaReset() -> Date { Date().addingTimeInterval(traQuanto) }
+    nonisolated(unsafe) static var traQuanto = 3600.0, traduzioniRotte = false, giriTraduzioni = 0
     func copertineSeMancano(_ id: UUID) async {}
     func rifaiTraduzioni(_ id: UUID) async {
         guard let i = projects.firstIndex(where: { $0.id == id }), let c = channel(projects[i].channelId) else { return }
-        projects[i].traduzioni = Traduttore.richieste(c).map { Traduzione(lingua: $0.id, titolo: "T \($0.id)", descrizione: "D", righe: projects[i].shots.map { _ in "x" }, impronta: Traduttore.impronta(projects[i])) }
+        Self.giriTraduzioni += 1
+        projects[i].traduzioni = Traduttore.richieste(c).map { Traduzione(lingua: $0.id, titolo: "T \($0.id)", descrizione: "D", righe: projects[i].shots.map { _ in "x" }, impronta: Traduttore.impronta(projects[i]), problemi: Self.traduzioniRotte ? ["frase 1: riga vuota"] : []) }
     }
     func preparaAudio(_ id: UUID) async {
         guard let i = projects.firstIndex(where: { $0.id == id }) else { return }

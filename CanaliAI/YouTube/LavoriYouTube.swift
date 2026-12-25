@@ -134,17 +134,24 @@ enum LavoriYouTube {
     static func copertine(_ v: [Online], _ q: Quali, stato: [String: Stato]) -> [LavoroYT.Voce] {
         v.filter { q != .daFare || stato[$0.youtube]?.copertina != true }.map { LavoroYT.Voce(testo: $0.titolo, video: $0.progetto, youtube: $0.youtube, cosa: "copertina") }
     }
-    static func lingue(_ v: [Online], _ q: Quali, cosa: Set<ComandoYouTube.Cosa>, lingue: (Online) -> [String], base: (Online) -> String, stato: [String: Stato]) -> [LavoroYT.Voce] {
+    static func lingue(_ v: [Online], _ q: Quali, cosa: Set<ComandoYouTube.Cosa>, lingue: (Online) -> [String], base: (Online) -> String, stato: [String: Stato], mandati: (Online, String) -> Bool = { _, _ in false }) -> [LavoroYT.Voce] {
         v.flatMap { o -> [LavoroYT.Voce] in
             let l = lingue(o).filter { $0 != base(o) }
             var out: [LavoroYT.Voce] = []
             func voce(_ t: String, _ c: String) { out.append(LavoroYT.Voce(testo: "\(o.titolo) · \(t)", video: o.progetto, youtube: o.youtube, cosa: c)) }
             if cosa.contains(.testi), !l.isEmpty, q != .daFare || !Set(l).isSubset(of: stato[o.youtube]?.lingue ?? []) { voce("titolo e descrizione", "testi") }
             // i sottotitoli nella lingua del video servono sempre: YouTube li usa anche per tradurre da solo
-            if cosa.contains(.sottotitoli) { for x in (l.isEmpty || cosa.contains(.testi) || q == .daFare ? [base(o)] : []) + l { voce("sottotitoli \(Traduttore.lingua(x)?.nome.lowercased() ?? x)", "sottotitoli:" + x) } }
+            if cosa.contains(.sottotitoli) { for x in (l.isEmpty || cosa.contains(.testi) || q == .daFare ? [base(o)] : []) + l where q != .daFare || !mandati(o, x) { voce("sottotitoli \(Traduttore.lingua(x)?.nome.lowercased() ?? x)", "sottotitoli:" + x) } }
             return out
         }
     }
+    /// Il testo dei sottotitoli in una lingua, com'e' adesso; nil = traduzione non pronta.
+    static func srt(_ p: VideoProject, _ c: Channel, _ lingua: String) -> String? {
+        if lingua == String(c.language.prefix(2)).lowercased() { return Sottotitoli.srt(Sottotitoli.pezzi(p.shots, lingua: lingua)) }
+        return Traduttore.buone(p, c).first { $0.lingua == lingua }.map { Sottotitoli.srt(Sottotitoli.pezzi(p.shots, tradotte: $0.righe, lingua: lingua)) }
+    }
+    static func firma(_ s: String) -> String { String(s.utf8.reduce(0xcbf2_9ce4_8422_2325 as UInt64) { ($0 ^ UInt64($1)) &* 0x100_0000_01b3 }, radix: 16) }
+    static func giaMandati(_ p: VideoProject, _ c: Channel, _ lingua: String) -> Bool { p.sottotitoliSu?[lingua].map { f in srt(p, c, lingua).map(firma) == f } ?? false }
     static func audio(_ v: [Online], lingue: (Online) -> [String], base: (Online) -> String) -> [LavoroYT.Voce] {
         v.flatMap { o in lingue(o).filter { $0 != base(o) }.map { LavoroYT.Voce(testo: "\(o.titolo) · \(Traduttore.lingua($0)?.nome.lowercased() ?? $0)", video: o.progetto, youtube: o.youtube, cosa: "audio:" + $0) } }
     }
@@ -178,5 +185,14 @@ enum LavoriYouTube {
             x.adesso = nil
             return x
         }
+    }
+}
+
+extension AppStore {
+    /// YouTube ha questi sottotitoli (accettati adesso o gia' li'): 400 unita' l'uno, non si rimandano finche' il testo e' lo stesso.
+    func segnaSottotitoli(_ id: UUID, _ lingua: String) {
+        guard var p = projects.first(where: { $0.id == id }), let c = channel(p.channelId), let s = LavoriYouTube.srt(p, c, lingua) else { return }
+        p.sottotitoliSu = (p.sottotitoliSu ?? [:]).merging([lingua: LavoriYouTube.firma(s)]) { $1 }
+        update(p)
     }
 }

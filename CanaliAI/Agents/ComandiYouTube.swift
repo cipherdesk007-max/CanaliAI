@@ -49,6 +49,8 @@ enum ComandoYouTube: Equatable {
     case copertine(Quali)
     case lingue(Quali, Set<Cosa>, lingue: [String])
     case audio(Quali, lingue: [String])
+    /// Si e' capito, ma cosi' non si puo' fare: si dice come.
+    case spiega(String)
 
     // MARK: parole
 
@@ -84,7 +86,7 @@ enum ComandoYouTube: Equatable {
         let t = s.replacingOccurrences(of: #"(https?://|www\.)\S+"#, with: " LINKLINK ", options: .regularExpression).replacingOccurrences(of: "\u{2019}", with: "'")
         let w = ScriptParser.fold(t).replacingOccurrences(of: "'", with: "' ").components(separatedBy: CharacterSet(charactersIn: " \n\t.,;:!?…\"“”«»()"))
             .filter { !$0.isEmpty }.map { $0 == "linklink" ? "link" : corretta($0) }
-        return " " + w.joined(separator: " ").replacingOccurrences(of: "you tube", with: "youtube").replacingOccurrences(of: "short s", with: "shorts") + " "
+        return " " + w.joined(separator: " ").replacingOccurrences(of: "you tube", with: "youtube").replacingOccurrences(of: #"\bshort s\b"#, with: "shorts", options: .regularExpression).replacingOccurrences(of: #"\b(piu|perche|pero|puo)' "#, with: "$1 ", options: .regularExpression) + " "
     }
     private static func c(_ p: String, _ t: String) -> Bool { t.range(of: p, options: .regularExpression) != nil }
 
@@ -103,6 +105,19 @@ enum ComandoYouTube: Equatable {
     // MARK: lettura
 
     static func leggi(_ messaggio: String) -> ComandoYouTube? {
+        guard let k = capisci(messaggio) else { return nil }
+        switch k {
+        case .copertine, .lingue, .audio:
+            // "a tutti tranne l'ultimo" non deve diventare "a tutti"
+            if c(" (?:tranne|eccetto|escluso|esclusa|esclusi|escluse|escludendo|salvo|fuorche|a parte|meno (?:il|l'|la|i|gli|le|quello|quelli|quella)) ", piega(messaggio)) {
+                return .spiega("Non so ancora lasciarne fuori qualcuno, e per sicurezza non li tocco tutti. Dimmi quali fare: \"agli ultimi 3\", oppure il titolo di un video fra virgolette.")
+            }
+        default: break
+        }
+        return k
+    }
+    private static let nuovaCopertina = "Quella che posso mandare a YouTube e' la copertina scelta nell'Editor: rimandarla non la cambia. Ne vuoi una nuova? Apri il video nell'Editor e in Copertina tocca \"Rifai le copertine\", scrivi altre parole o scegline un'altra delle tre. Poi scrivimi \"metti la copertina all'ultimo video\"."
+    private static func capisci(_ messaggio: String) -> ComandoYouTube? {
         guard messaggio.count <= 600 else { return nil }
         let link = LinkReader.links(in: messaggio), t = piega(messaggio)
         let yt = link.first { if case .video = LinkVideo.leggi($0) { return true }; return false }
@@ -113,6 +128,7 @@ enum ComandoYouTube: Equatable {
         let quali = yt.map { u -> Quali in if case .video(let id, _) = LinkVideo.leggi(u) { return .id(id) }; return .daFare } ?? Self.quali(t, messaggio)
         let l = codici(t)
         let cop = c(#" (?:copertin[ae]|miniatur[ae]|thumbnail|thumbnails|thumb) "#, t), delCanale = c(#" copertina (?:al|del|nel|sul) canale "#, t)
+        if cop, !delCanale, c(" \(manda) ", t) && copertinaDiversa(t) || yt != nil && c(" (?:\(chiedi.dropFirst(3).dropLast())|rif\\w+|ricre\\w+) (?:\\w+ ){0,3}(?:copertin[ae]|miniatur[ae]) ", t) { return .spiega(nuovaCopertina) }
         if cop, !delCanale, c(" \(manda) ", t), !c(#" (?:foto|immagine) (?:di|del) "#, t) {
             return .copertine(quali ?? (c(#" (?:copertina|miniatura|thumbnail) "#, t) ? .ultimi(1) : .daFare))
         }
@@ -126,14 +142,33 @@ enum ComandoYouTube: Equatable {
         let sotto = c(#" (?:sottotitoli|sottotitolo|sottotitola|sottotitolali|sottotitolalo|sub) "#, t), testi = c(#" (?:titoli|titolo|descrizioni|descrizione|testi) "#, t)
         let traduci = c(#" (?:traduci|traducili|traducilo|traducimi|tradurre|traduzion[ei]) "#, t)
         let dove = c(#" (?:video|videos|titol[io]|descrizion[ei]|sottotitoli|shorts?|tutti|ultim[oi]|youtube|canale) "#, t) || yt != nil
-        let mette = c(" \(manda) ", t)
+        let mette = c(" \(manda) ", t) || (yt != nil && sotto && c(" \(chiedi) (?:\\w+ ){0,3}sottotitoli ", t))
         if (mette && (sotto || c(#" (?:lingue|traduzion[ei]) "#, t) || (c(" lingua ", t) && c(" altr[ae] ", t)) || (testi && !l.isEmpty))) || (traduci && dove) || (sotto && c(" (?:sottotitola|sottotitolali|sottotitolalo) ", t)) {
             if c(#" (?:nel|nella|del|della) (?:tuo )?(?:copione|chat|impostazioni|telefono) "#, t) { return nil }
             // "metti il titolo in inglese piu' corto" cambia un titolo, non una traduzione
             if c(#" (?:piu|meno) \w+ $"#, t) { return nil }
+            // com'e' fatto il testo, non un file da mandare
+            if sotto, c(#" (?:(?:piu|meno|troppo|troppi) (?:grand|piccol|gross|luminos|chiar|scur|alt|bass|vicin|lent|veloc)\w*|grandi|piccoli|giall[oi]|bianch[io]|bianco|ner[oi]|ross[oi]|verd[ei]|blu|colorat[io]|color[ei]|font|carattere|caratteri|grassetto|sfondo|non mi piac\w+|brutt[io]) "#, t) { return nil }
             return .lingue(quali ?? .daFare, sotto && !testi && !c(" (?:lingue|traduzion[ei]) ", t) ? [.sottotitoli] : (testi && !sotto ? [.testi] : [.testi, .sottotitoli]), lingue: l)
         }
         return nil
+    }
+
+    /// Vuole un'altra copertina, non rimandare quella che c'e'.
+    private static func copertinaDiversa(_ t: String) -> Bool {
+        c(#" (?:non mi piac\w+|fa schifo|fanno schifo|brutt[ae]|divers[ae]|un' altra (?:copertina|miniatura)|una (?:copertina|miniatura) nuova|una nuova (?:copertina|miniatura)|un altro colore|altri colori|i colori|il colore|la scritta|le scritte|lo sfondo) "#, t)
+            || c(#" (?:metti|mettici|mettimi|mettendo|aggiungi|aggiungici) (?:dentro |sopra )?(?:un|uno|una|un'|dei|delle|degli|piu|meno) (?!copertin|miniatur|thumb)"#, t)
+            || c(#" con (?:un|uno|una|un'|dei|delle|degli|piu|meno|scritto) "#, t) || c(#" (?:piu|meno|troppo) (?:grand|piccol|scur|chiar|bell|colorat|luminos|accattivant|semplic|fort|divertent|viv)\w* "#, t)
+    }
+
+    /// Vuole sapere qualcosa del video, non rifarlo.
+    private static let informarsi = #" (?:riassunt\w*|riassum\w*|riepilogo|sintesi|trascri\w*|di cosa parla|cosa dice|che ne pensi|spiegami|dimmi|raccontami|(?:fammi|fami|mi fai|farmi|voglio|vorrei|puoi) (?:\w+ ){0,2}(?:vedere|capire|sapere|conoscere|leggere|ascoltare|sentire|guardare)) "#
+    private static let nonLoVoglio = #" non (?:lo |li |ne |mi |ti )?(?:voglio|vorrei|fare|farmi|farlo|farne|serve|rifare|ricreare|copiare|rifarlo|ricrearlo|copiarlo)(?: che)? (?:\w+ ){0,3}(?:video|short|shorts|uno|uguale|simile|cosi|come quest|rif\w+|ricre\w+|copi\w+) "#
+    /// Un link di YouTube con una domanda o un no: si risponde e basta, nemmeno il comando semplice "fammi un video" deve partire.
+    static func soloInfo(_ s: String) -> Bool {
+        let t = piega(s)
+        guard LinkReader.links(in: s).contains(where: LinkReader.isYouTube), capisci(s) == nil else { return false }
+        return c(informarsi, t) || c(nonLoVoglio, t)
     }
 
     private static func rifai(_ t: String, _ originale: String, _ link: [URL]) -> ComandoYouTube? {
@@ -141,11 +176,18 @@ enum ComandoYouTube: Equatable {
         let come = #"(?:come|tipo|uguale a|simile a|simili a|identico a|stile|sullo stile di|nello stile di|ispirato a|ispirandoti a|prendendo spunto da|prendi spunto da|partendo da|sulla base di|a partire da)"#
         let questo = #"(?:quest[oa]|quell[oa]|quel|lui|link)"#
         let verbo = #"(?:rifai|rifallo|rifammi|rifacciamo|rifare|rifaresti|ricrea|ricrealo|ricreami|ricreare|ricreiamo|ricrei|copia|copialo|copiami|clona|clonalo|imita|imitalo|replica|replicalo)"#
-        if c(#" non (?:lo )?(?:rifare|ricreare|copiare|rifarlo|ricrearlo|copiarlo) "#, t) || c(#"^ (?:come si|cosa|perche|di cosa|di che|cosa ne) "#, t) { return nil }
+        if c(nonLoVoglio, t) || c(#" non (?:lo )?(?:rifare|ricreare|copiare|rifarlo|ricrearlo|copiarlo) "#, t) || c(#"^ (?:come si|cosa|perche|di cosa|di che|cosa ne) "#, t) { return nil }
         let nota = String(originale.replacingOccurrences(of: #"(https?://|www\.)\S+"#, with: "", options: .regularExpression).trimmingCharacters(in: .whitespacesAndNewlines).prefix(300))
         if let u {
             let solo = t.trimmingCharacters(in: .whitespaces) == "link"
-            guard solo || c(" \(verbo) ", t) || c(" \(come) (?:\\w+ ){0,3}\(questo) ", t) || (c(" \(chiedi) ", t) && c(" (?:\(video.dropFirst(3).dropLast())|uno|uguale|simile|cosi|identico|versione) ", t)) else { return nil }
+            // "rifai la copertina di questo": un pezzo solo, non il video
+            if c(" \(verbo) (?:(?:mi|solo|soltanto|la|le|il|lo|i|gli|l'|una|un'|un|altra|altre) )*(?:copertin[ae]|miniatur[ae]|thumbnail|sottotitoli|audio|titolo|titoli|descrizion[ei]|musica) ", t) { return nil }
+            // la domanda vince, salvo che prima ci sia "rifai" ("rifai questo video e spiegami le scelte")
+            let rifa = t.range(of: " \(verbo) ", options: .regularExpression)
+            if let i = t.range(of: informarsi, options: .regularExpression), rifa.map({ i.lowerBound < $0.lowerBound }) ?? true { return nil }
+            let forma = "(?:\(video.dropFirst(3).dropLast())|uno|una|versione|fanne)"
+            guard solo || rifa != nil || c(" \(come) (?:\\w+ ){0,3}\(questo) ", t)
+                    || (c(" \(chiedi) ", t) && (c(" (?:uguale|simile|cosi|identico|versione) ", t) || c(" \(forma) (?:\\w+ ){0,2}(?:\(come.dropFirst(3).dropLast())|su|da|dal) (?:\\w+ ){0,2}(?:quest[oa]|quell[oa]|quel|link) ", t))) else { return nil }
             // i comandi sui propri video ("metti la copertina a questo <link>") non sono un rifacimento
             if c(" \(manda) ", t), c(#" (?:copertin[ae]|miniatur[ae]|sottotitoli|lingue|audio|traduzioni) "#, t) { return nil }
             switch LinkVideo.leggi(u) {
@@ -200,6 +242,9 @@ enum ComandoYouTube: Equatable {
     static func codici(_ t: String) -> [String] { nomiLingue.reduce(into: []) { out, x in if c(" (?:\(x.0)) ", t), !out.contains(x.1) { out.append(x.1) } } }
 
     // MARK: risposte a una domanda aperta
+
+    /// Un "no" che vuol dire proprio smettere.
+    static func lasciaStare(_ s: String) -> Bool { c(#" (?:annulla|lascia stare|lascia perdere|non farlo|fermati) "#, piega(s)) }
 
     enum Risposta: Equatable { case si, no, fatto, riprendi }
     /// Solo frasi intere: "si'" e "fatto" non si cercano dentro ad altro.

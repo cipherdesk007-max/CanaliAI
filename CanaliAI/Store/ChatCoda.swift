@@ -104,6 +104,7 @@ extension ChatStore {
         let c = conv ?? ContestoChat.conversazione ?? aperta
         guard conversazione(c)?.archiviata == nil else { return }
         if media.isEmpty {
+            if let v = ComandoVeloce.leggi(testo), lascia(v, testo, in: c, store: store) { return }
             if let v = ComandoVeloce.leggi(testo) { ContestoChat.$conversazione.withValue(c) { veloce(v, testo, store: store) }; return }
             let b = AgentBrowser.shared
             if b.acting || b.inCompito, (b.conversazione ?? c) == c, b.istruzione(testo) { scrivi(testo, in: c); return }
@@ -113,6 +114,18 @@ extension ChatStore {
         codaInPausa = false
         salvaConversazioni()
         avanti()
+    }
+
+    /// "annulla" o "basta" quando l'ultima cosa detta qui e' una proposta su YouTube: si chiude quella. Se invece c'e' un lavoro in corso
+    /// si ferma il lavoro, come sempre.
+    private func lascia(_ v: ComandoVeloce, _ testo: String, in c: UUID, store: AppStore) -> Bool {
+        let b = AgentBrowser.shared
+        guard v == .ferma(.risposta) || v == .ferma(.tutto), corrente == nil, !b.acting, !b.inCompito else { return false }
+        let libera = store.busy == nil && !store.autopilotRunning && caricamenti.isEmpty && coda.isEmpty
+        guard libera || v == .ferma(.risposta) && testo.lowercased().hasPrefix("annulla"), LavoriStore.shared.inAttesa(c) != nil else { return false }
+        scrivi(testo, in: c)
+        LavoriStore.shared.annullaDallaChat(c)
+        return true
     }
 
     private func scrivi(_ testo: String, media: [ChatMedia]? = nil, in c: UUID) {
