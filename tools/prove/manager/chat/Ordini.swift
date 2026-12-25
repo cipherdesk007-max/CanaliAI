@@ -67,7 +67,8 @@ import Foundation
     // ora gia' passata: mai fuori all'improvviso, per ogni strada
     do {
         let (s, c) = await nuovo(.lui); pronto("I ricci", s, c, gg: 3); s.projects[0].publishAt = Date().addingTimeInterval(-86_400)
-        let t = await scrivo("pubblica", s); await calma(s); prova("orario passato: spostato avanti", s.caricati.count == 1 && s.projects[0].publishAt! > Date(), t)
+        let t = await scrivo("pubblica", s); await calma(s); prova("orario passato: non carica, chiede quando", s.caricati.isEmpty && s.projects[0].publishAt == nil && s.projects[0].tenuto == true && t.contains("passata"), t)
+        _ = await scrivo("domani alle 18", s); await calma(s); prova("poi all'ora detta", s.caricati.count == 1 && s.projects[0].publishAt! > Date(), s.registro)
         let (z, d) = await nuovo(.lui); pronto("Le lontre", z, d, gg: 3); z.projects[0].publishAt = Date().addingTimeInterval(-86_400)
         await z.uploadPending(channel: z.channels[0]); prova("anche dal giro automatico", z.caricati.count == 1 && z.projects[0].publishAt! > Date(), z.registro)
     }

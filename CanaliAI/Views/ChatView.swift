@@ -241,6 +241,8 @@ private struct MessageRow: View {
     @EnvironmentObject var store: AppStore
     @ObservedObject var chat = ChatStore.shared
     let message: ChatMessage
+    @State private var chiediOra = false
+    @State private var ora = Date()
     @Binding var browser: BrowserLink?
 
     var body: some View {
@@ -276,7 +278,8 @@ private struct MessageRow: View {
                         .contextMenu { ShareLink(item: store.docs.appendingPathComponent(path)) }
                 }
                 if let id = message.projectId, let p = store.projects.first(where: { $0.id == id }) {
-                    VideoCard(project: p)
+                    VideoCard(project: p, sceglie: message.uscita != nil)
+                    if let x = message.uscita, p.status == .rendered, chat.caricamenti[p.id] == nil { sceltaUscita(x) }
                 }
                 if message.record != nil || message.projectId != nil {
                     HStack(spacing: 18) {
@@ -293,6 +296,31 @@ private struct MessageRow: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
+    }
+
+    /// Una scelta sola: quando esce.
+    private func sceltaUscita(_ x: SceltaUscita.Proposta) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Button("Programmo per \(SceltaUscita.detta(x.quando))") { chat.tastoUscita(.consigliato, message.id, store: store) }.buttonStyle(.borderedProminent)
+            HStack(spacing: 8) {
+                Button("Pubblico adesso") { chat.tastoUscita(.adesso, message.id, store: store) }
+                Button("Altro orario") { chiediOra = true }
+                Button("Lo tengo") { chat.tastoUscita(.tieni, message.id, store: store) }
+            }.buttonStyle(.bordered)
+        }
+        .font(.footnote).controlSize(.small)
+        .sheet(isPresented: $chiediOra) {
+            NavigationStack {
+                DatePicker("Quando esce", selection: $ora, in: Date().addingTimeInterval(SceltaUscita.anticipo + 60)...Date().addingTimeInterval(365 * 86_400))
+                    .datePickerStyle(.graphical).padding()
+                    .navigationTitle("Quando esce").navigationBarTitleDisplayMode(.inline)
+                    .toolbar {
+                        ToolbarItem(placement: .cancellationAction) { Button("Annulla") { chiediOra = false } }
+                        ToolbarItem(placement: .confirmationAction) { Button("Programma") { chiediOra = false; chat.tastoUscita(.programma(ora, nota: nil), message.id, store: store) } }
+                    }
+            }.presentationDetents([.large])
+        }
+        .onAppear { ora = x.quando }
     }
 
     static func markdown(_ s: String) -> AttributedString {
@@ -325,6 +353,8 @@ private struct VideoCard: View {
     @EnvironmentObject var store: AppStore
     @ObservedObject var chat = ChatStore.shared
     let project: VideoProject
+    /// Sotto ci sono gia' i tasti con la scelta di quando.
+    var sceglie = false
     @State private var player: AVPlayer?
 
     var body: some View {

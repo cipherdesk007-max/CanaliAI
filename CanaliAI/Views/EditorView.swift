@@ -114,6 +114,7 @@ struct EditorView: View {
                     ShareLink(item: url) { Label("Condividi / Salva nel rullino", systemImage: "square.and.arrow.up") }
                     Button {
                         save()
+                        if let d = p.publishAt, d < Date() { store.errorMessage = "L'ora di uscita e' gia' passata: scegline un'altra, oppure togli la programmazione."; return }
                         Task { await store.upload(p); reload() }
                     } label: { Label("Carica su YouTube", systemImage: "icloud.and.arrow.up") }
                     .disabled(store.working || p.youtubeVideoId != nil || store.inCaricamento.contains(p.id) || !(store.channel(p.channelId)?.isConnected ?? false))

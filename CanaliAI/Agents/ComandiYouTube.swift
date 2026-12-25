@@ -45,6 +45,8 @@ enum Quali: Codable, Hashable {
 enum ComandoYouTube: Equatable {
     enum Cosa: String, Codable, Hashable { case testi, sottotitoli }
     case rifai(URL?, nota: String)
+    /// Un video raccontato a parole, scena per scena.
+    case descritto([String])
     case canaleNuovo(tema: String?, nome: String?)
     case copertine(Quali)
     case lingue(Quali, Set<Cosa>, lingue: [String])
@@ -84,9 +86,9 @@ enum ComandoYouTube: Equatable {
     /// Minuscole, senza accenti, link e punteggiatura, con gli errori di battitura corretti; uno spazio ai bordi.
     static func piega(_ s: String) -> String {
         let t = s.replacingOccurrences(of: #"(https?://|www\.)\S+"#, with: " LINKLINK ", options: .regularExpression).replacingOccurrences(of: "\u{2019}", with: "'")
-        let w = ScriptParser.fold(t).replacingOccurrences(of: "'", with: "' ").components(separatedBy: CharacterSet(charactersIn: " \n\t.,;:!?…\"“”«»()"))
+        let w = ScriptParser.fold(t).replacingOccurrences(of: #"\b(piu|perche|pero|puo|cosi)'(?!\w)"#, with: "$1 ", options: .regularExpression).replacingOccurrences(of: "'", with: "' ").components(separatedBy: CharacterSet(charactersIn: " \n\t.,;:!?…\"“”«»()"))
             .filter { !$0.isEmpty }.map { $0 == "linklink" ? "link" : corretta($0) }
-        return " " + w.joined(separator: " ").replacingOccurrences(of: "you tube", with: "youtube").replacingOccurrences(of: #"\bshort s\b"#, with: "shorts", options: .regularExpression).replacingOccurrences(of: #"\b(piu|perche|pero|puo)' "#, with: "$1 ", options: .regularExpression) + " "
+        return " " + w.joined(separator: " ").replacingOccurrences(of: "you tube", with: "youtube").replacingOccurrences(of: #"\bshort s\b"#, with: "shorts", options: .regularExpression).replacingOccurrences(of: #"\b(piu|perche|pero|puo|cosi)' "#, with: "$1 ", options: .regularExpression) + " "
     }
     private static func c(_ p: String, _ t: String) -> Bool { t.range(of: p, options: .regularExpression) != nil }
 
@@ -121,7 +123,12 @@ enum ComandoYouTube: Equatable {
         guard messaggio.count <= 600 else { return nil }
         let link = LinkReader.links(in: messaggio), t = piega(messaggio)
         let yt = link.first { if case .video = LinkVideo.leggi($0) { return true }; return false }
+        // "guarda questo <link>": si propone di rifarlo e intanto lo si guarda davvero
+        if let u = yt, vuoleGuardare(messaggio), !c(" (?:\(manda.dropFirst(3).dropLast())|sottotitoli|commenti|statistiche) ", t), !c(nonLoVoglio, t), !c(informarsi, t) {
+            return .rifai(u, nota: rifai(t, messaggio, link).flatMap { if case .rifai(_, let n) = $0 { return n }; return nil } ?? "")
+        }
         if let r = rifai(t, messaggio, link) { return r }
+        if link.isEmpty, c(" \(chiedi) (?:\\w+ ){0,3}(?:\(video.dropFirst(3).dropLast())|uno) (?:(?:\\w+ ){0,2}(?:cosi|fatto cosi)|(?:[\\w']+ ){0,8}(?:dove|in cui)|(?:su\\w*'?) (?:[\\w']+ ){1,6}cosi) ", t), !siParla(messaggio), let p = passi(messaggio) { return .descritto(p) }
         if nonComando(t) { return nil }
         if let r = canale(t, messaggio) { return r }
         guard !c(" (?:canale|profilo|banner|sfondo) ", t.replacingOccurrences(of: #"(?:a|per|di|del|sul|nel) (?:tutto )?(?:il |mio )?canale "#, with: "", options: .regularExpression)) || c(" tutt[ie] i video ", t) else { return nil }
@@ -161,6 +168,47 @@ enum ComandoYouTube: Equatable {
             || c(#" con (?:un|uno|una|un'|dei|delle|degli|piu|meno|scritto) "#, t) || c(#" (?:piu|meno|troppo) (?:grand|piccol|scur|chiar|bell|colorat|luminos|accattivant|semplic|fort|divertent|viv)\w* "#, t)
     }
 
+    /// Chiede un discorso ("in cui spieghi…, poi…"), non delle scene da vedere: lo fa crea_short o crea_lungo. "Cosi':" dice sempre le scene.
+    private static func siParla(_ s: String) -> Bool {
+        let t = piega(s)
+        if s.range(of: #"cos[iì]'?\s*:"#, options: [.regularExpression, .caseInsensitive]) != nil || c(#" (?:si ved\w+|c' e'?|ci sono|compa\w+|appa\w+|inquadr\w+) "#, t) { return false }
+        return c(#" (?:dove|in cui) (?:(?:mi|ci|gli|gl'|si) )?(?:parl\w+|spieg\w+|dic[aie]\w*|dite|raccont\w+|\w{3,}i) "#, t)
+    }
+    /// "fammi un video sul Vesuvio in cui…" -> "Vesuvio".
+    static func argomento(_ s: String) -> String? {
+        let o = s.replacingOccurrences(of: "\u{2019}", with: "'")
+        guard let re = try? NSRegularExpression(pattern: #"\b(?:video|shorts?|filmato)\b(?: \w+){0,2}? (?:sull'|(?:su|sul|sullo|sulla|sui|sugli|sulle|riguardo) )(.{2,80}?)[, ]+(?:dove|in cui|(?:fatto )?cos[iì]'?\s*:)"#, options: .caseInsensitive),
+              let m = re.firstMatch(in: o, range: NSRange(o.startIndex..., in: o)), let r = Range(m.range(at: 1), in: o) else { return nil }
+        let t = CanaleGuidato.bello(String(o[r]))
+        return ScriptParser.content(t).isEmpty ? nil : t
+    }
+    /// "un video sul Vesuvio in cui parli dell'eruzione, poi di Pompei": l'argomento e le parti nell'ordine detto.
+    static func discorso(_ s: String) -> (tema: String, guida: String)? {
+        guard s.count <= 600, LinkReader.links(in: s).isEmpty, siParla(s), let p = passi(s) else { return nil }
+        let prima = p[0].replacingOccurrences(of: #"^(?:(?:mi|ci|gli) )?\w+i (?:di |del |dei |della |delle |dell')?"#, with: "", options: [.regularExpression, .caseInsensitive])
+        let t = argomento(s) ?? CanaleGuidato.bello(prima)
+        guard !ScriptParser.content(t).isEmpty else { return nil }
+        return (t, "\n\nORDINE CHIESTO DAL PROPRIETARIO (segui le parti in quest'ordine, con parole tue):\n" + p.enumerated().map { "\($0 + 1). \($1)" }.joined(separator: "\n"))
+    }
+
+    /// Con un file mandato dal rullino: "fanne uno cosi'", "rifallo", "fai un video come questo ma sui gatti".
+    static func rifaFile(_ s: String) -> Bool {
+        let t = piega(s)
+        return !c(" non (?:lo |ne |mi )?(?:\\w+ )?(?:rif\\w+|copi\\w+|voglio|fare|farmi) ", t)
+            && (c(#" (?:rifai|rifallo|rifammi|rifacciamo|rifammelo|ricrea|ricrealo|ricreami|copialo|imitalo|replica|replicalo|fanne|fammene|facciamone) "#, t)
+                || c(" \(chiedi) (?:\\w+ ){0,4}(?:\(video.dropFirst(3).dropLast())|uno|una versione) (?:\\w+ ){0,3}(?:cosi|uguale|simile|identico|(?:come|tipo) (?:quest[oaei]|quell[oaei]|(?:(?:il|la|nel|nella|in) )(?:video|foto|immagine|filmato|esempio))) ", t))
+    }
+    /// "guarda questo", "guardalo con me", "guardiamolo".
+    static func vuoleGuardare(_ s: String) -> Bool { c(#"^ (?:ok |dai |si |ora |prima |allora )*(?:guarda|guardalo|guardati|guardatelo|guardiamolo|guardiamo)(?: (?:con|me|insieme|un|attimo|po|bene|prima|questo|questa|quest'|quello|video|short|link|qui|e|poi|tutto|adesso|subito|per|favore|come|e'|fatto|filmato))*(?: | (?:rif|fa|fan|ricre|copi|imit|dim)\w* .*)$"#, piega(s)) }
+    /// "prima si vede un bosco, poi un lupo che corre, infine il tramonto": le scene dette dall'utente, in ordine.
+    static func passi(_ s: String) -> [String]? {
+        let t = s.replacingOccurrences(of: #"^.*?(?:cos[iì]'?\s*:|dove |in cui )"#, with: "", options: [.regularExpression, .caseInsensitive])
+        guard t.range(of: #"\b(?:poi|dopo|infine|alla fine|e infine)\b|\n\s*(?:\d+[.)]|-|•)"#, options: [.regularExpression, .caseInsensitive]) != nil else { return nil }
+        let segno = t.replacingOccurrences(of: #"(?:[,;.]\s*|\s+e\s+|\s+)?\b(?:e poi|poi|dopo di che|dopodiche'?|dopo|infine|alla fine|e infine)\b[ ,:]*|\n\s*(?:\d+[.)]|-|•)?\s*"#, with: "\u{1}", options: [.regularExpression, .caseInsensitive])
+        let p = segno.components(separatedBy: "\u{1}").map { $0.replacingOccurrences(of: #"^\s*(?:all'inizio|prima|\d+[.)]|-|•)[ ,:]*"#, with: "", options: [.regularExpression, .caseInsensitive]).trimmingCharacters(in: CharacterSet(charactersIn: " ,;.:\n")) }.filter { ScriptParser.content($0).count >= 1 }
+        return p.count >= 3 ? p.prefix(12).map { String($0.prefix(120)) } : nil
+    }
+
     /// Vuole sapere qualcosa del video, non rifarlo.
     private static let informarsi = #" (?:riassunt\w*|riassum\w*|riepilogo|sintesi|trascri\w*|di cosa parla|cosa dice|che ne pensi|spiegami|dimmi|raccontami|(?:fammi|fami|mi fai|farmi|voglio|vorrei|puoi) (?:\w+ ){0,2}(?:vedere|capire|sapere|conoscere|leggere|ascoltare|sentire|guardare)) "#
     private static let nonLoVoglio = #" non (?:lo |li |ne |mi |ti )?(?:voglio|vorrei|fare|farmi|farlo|farne|serve|rifare|ricreare|copiare|rifarlo|ricrearlo|copiarlo)(?: che)? (?:\w+ ){0,3}(?:video|short|shorts|uno|uguale|simile|cosi|come quest|rif\w+|ricre\w+|copi\w+) "#
@@ -186,7 +234,7 @@ enum ComandoYouTube: Equatable {
             let rifa = t.range(of: " \(verbo) ", options: .regularExpression)
             if let i = t.range(of: informarsi, options: .regularExpression), rifa.map({ i.lowerBound < $0.lowerBound }) ?? true { return nil }
             let forma = "(?:\(video.dropFirst(3).dropLast())|uno|una|versione|fanne)"
-            guard solo || rifa != nil || c(" \(come) (?:\\w+ ){0,3}\(questo) ", t)
+            guard solo || rifa != nil || c(#"^ (?:\w+ ){0,2}(?:uno|una|video|short) (?:fatto )?cosi "#, t) || c(" \(come) (?:\\w+ ){0,3}\(questo) ", t)
                     || (c(" \(chiedi) ", t) && (c(" (?:uguale|simile|cosi|identico|versione) ", t) || c(" \(forma) (?:\\w+ ){0,2}(?:\(come.dropFirst(3).dropLast())|su|da|dal) (?:\\w+ ){0,2}(?:quest[oa]|quell[oa]|quel|link) ", t))) else { return nil }
             // i comandi sui propri video ("metti la copertina a questo <link>") non sono un rifacimento
             if c(" \(manda) ", t), c(#" (?:copertin[ae]|miniatur[ae]|sottotitoli|lingue|audio|traduzioni) "#, t) { return nil }

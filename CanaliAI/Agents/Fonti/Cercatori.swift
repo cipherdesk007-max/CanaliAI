@@ -42,6 +42,22 @@ enum Cercatori {
         }
     }
 
+    // MARK: - Studi scientifici: Europe PMC (servizio pubblico, senza chiave)
+
+    static func scienza(_ parole: [String]) -> URL? {
+        guard parole.count >= 1 else { return nil }
+        return indirizzo("https://www.ebi.ac.uk/europepmc/webservices/rest/search", [("query", parole.prefix(5).joined(separator: " AND ") + " AND HAS_ABSTRACT:Y"), ("format", "json"), ("resultType", "core"), ("pageSize", "6")])
+    }
+    /// Riassunti degli studi: si usano come fatti da riscrivere, mai copiati.
+    static func leggiScienza(_ d: Data) -> [Trovata] {
+        struct R: Decodable { struct L: Decodable { let result: [P] }; struct P: Decodable { let id: String?; let source: String?; let title: String?; let journalTitle: String?; let abstractText: String?; let firstPublicationDate: String? }; let resultList: L? }
+        return ((try? JSONDecoder().decode(R.self, from: d))?.resultList?.result ?? []).compactMap { p in
+            guard let i = p.id, let s = p.source, let t = p.title, let a = p.abstractText, let u = URL(string: "https://europepmc.org/article/\(s)/\(i)") else { return nil }
+            let testo = Estrattore.entita(a.replacingOccurrences(of: #"<h4>.*?</h4>"#, with: " ", options: .regularExpression).replacingOccurrences(of: "<[^>]+>", with: "", options: .regularExpression)).trimmingCharacters(in: .whitespacesAndNewlines)
+            return testo.count < 120 ? nil : Trovata(url: u, titolo: t, data: p.firstPublicationDate.flatMap { Estrattore.giorno($0) }, testo: testo, sito: p.journalTitle ?? "Europe PMC")
+        }
+    }
+
     // MARK: - RSS e Atom
 
     static func leggiFeed(_ testo: String, base: URL) -> [Trovata] {

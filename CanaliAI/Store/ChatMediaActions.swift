@@ -23,11 +23,22 @@ extension ChatStore {
         do {
             visto = try await MLXEngine.shared.look(images: scelte.flatMap(\.file).map { MediaFiles.url($0) }, prompt: domanda)
         } catch is CancellationError { return } catch {
-            post("Non sono riuscita a guardare: \(error.localizedDescription)")
+            // il modello con vista non c'e': le misure del video bastano per rifarne le scene
+            if ComandoYouTube.rifaFile(testo), media.contains(where: { $0.visione?.utile == true }) {
+                store.busy = nil
+                LavoriStore.shared.proponiDaFile(media, detto: testo, descrizione: "", store)
+            } else { post("Non sono riuscita a guardare: \(error.localizedDescription)") }
             return
         }
         guard !Task.isCancelled else { return }
         let (descrizione, stile) = Self.separa(visto)
+        // "fanne uno cosi'": non si impara uno stile, si rifa' proprio quello, scena per scena
+        if ComandoYouTube.rifaFile(testo) {
+            store.busy = nil
+            if !descrizione.isEmpty { post(descrizione) }
+            LavoriStore.shared.proponiDaFile(media, detto: testo, descrizione: descrizione, store)
+            return
+        }
         guard !descrizione.isEmpty || !stile.isEmpty else {
             post("Ho guardato ma non sono riuscita a descriverlo. Prova con un'immagine piu' chiara o piu' vicina.")
             return

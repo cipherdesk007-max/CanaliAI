@@ -10,6 +10,8 @@ enum Fonti {
         /// Un sito ha chiesto di rallentare (429).
         var frenata = false
         var siti: [String] = []
+        /// Tutti i fatti vengono da Wikipedia (e sorelle): non si e' trovato nessun altro sito buono. Va detto.
+        var soloWikipedia: Bool { !fatti.isEmpty && fatti.allSatisfy { Fiducia.gruppo($0.da?.host ?? "wikipedia.org") == "wikipedia.org" } }
         /// Notizie trovate con GDELT: chiede di essere citato.
         var gdelt = false
         var scartate: [String] = []
@@ -19,6 +21,12 @@ enum Fonti {
         static let shared = Stato()
         private(set) var ultimo = Esito()
         func metti(_ e: Esito) { ultimo = e }
+    }
+
+    /// Cosa si e' letto, in una riga (registro e scheda attivita').
+    static func detto(_ e: Esito) -> String {
+        if e.fatti.isEmpty { return "non ho trovato abbastanza fatti" }
+        return (e.daMemoria ? "senza rete, uso i fatti in memoria: " : "letto su: ") + e.siti.prefix(8).joined(separator: ", ") + (e.soloWikipedia ? ". Attenzione: ho trovato solo su Wikipedia, nessun altro sito lo conferma" : "")
     }
 
     private struct Letto { var a: Articolo; var tipo: Provenienza.Tipo; var punti: Int }
@@ -65,6 +73,8 @@ enum Fonti {
             }
             if !s.date.isEmpty { n += 1 }
             ufficiali = Set(s.ufficiali.compactMap { $0.host.map(Fiducia.dominio) })
+            // il sito ufficiale del soggetto e' la fonte prima anche quando non c'e' niente di nuovo
+            if !attuale { candidate += s.ufficiali.prefix(1).map { Cercatori.Trovata(url: $0, titolo: s.nome, ufficiale: true) } }
             if attuale {
                 if let id = s.steam, let u = Cercatori.steam(id), case .success(let r) = await rete.prendi(u, modo: .api, durata: 6 * 3600) { candidate += Cercatori.leggiSteam(r.dati) }
                 if let home = s.ufficiali.first, tempo(), let a = await leggi(home, modo: .pagina, rete: rete, cassetto: cassetto) {
@@ -94,11 +104,23 @@ enum Fonti {
             }
         }
         if tempo() { candidate += await WebFinder.duck(tema, language: lingua, rete: rete).map { Cercatori.Trovata(url: $0.url, titolo: $0.title) } }
-        candidate += voci.flatMap(\.citate).filter { Fiducia.punti($0.host ?? "") >= 78 }.prefix(6).map { Cercatori.Trovata(url: $0, titolo: "") }
+        // per un tema senza attualita' i motori spesso non danno niente e si finiva solo su Wikipedia: si aprono anche i siti che lei cita
+        // (le istituzioni per prime, i forum mai), le notizie degli ultimi due anni e gli studi scientifici
+        let citati = voci.flatMap(\.citate).filter { Fiducia.punti($0.host ?? "") >= (attuale ? 78 : Fiducia.minimo) && !Self.nonFonte($0) }
+        candidate += citati.sorted { Fiducia.punti($0.host ?? "") > Fiducia.punti($1.host ?? "") }.prefix(attuale ? 6 : 10).map { Cercatori.Trovata(url: $0, titolo: "") }
+        if !attuale {
+            if tempo(), let u = Cercatori.gdelt(parole, lingua: l, tempo: "24m"), case .success(let r) = await rete.prendi(u, modo: .api, durata: 7 * 86_400) {
+                let t = Cercatori.leggiGdelt(r.dati)
+                if !t.isEmpty { e.gdelt = true }
+                candidate += t
+            }
+            if tempo(), Set(candidate.compactMap { $0.url.host.map(Fiducia.gruppo) }).count < 4, let inglese = voci.last(where: { $0.fatti.first?.da?.lingua == "en" })?.fatti.first?.title,
+               let u = Cercatori.scienza(Grounding.keywords(inglese)), case .success(let r) = await rete.prendi(u, modo: .api, durata: 7 * 86_400) { candidate += Cercatori.leggiScienza(r.dati) }
+        }
 
         // 5. si leggono poche pagine, le piu' affidabili, ognuna di un sito diverso; se troppe non vanno bene si prova un secondo giro
         var scelte = scegli(candidate, ufficiali: ufficiali, attuale: attuale, adesso: adesso)[...], buone = 0
-        for _ in 0..<2 where buone < 4 && !scelte.isEmpty && tempo() {
+        for giri in 0..<2 where buone < 4 && !scelte.isEmpty && tempo() {
             let giro = scelte.prefix(massimoPagine)
             scelte = scelte.dropFirst(giro.count)
             var lette: [(Int, Letto?, String?)] = []
@@ -108,6 +130,13 @@ enum Fonti {
             }
             for (_, x, no) in lette.sorted(by: { $0.0 < $1.0 }) {
                 if let x { aggiungi(x); buone += 1 } else if let no { e.scartate.append(no) }
+            }
+            // si risale alla fonte prima: istituzioni e siti ufficiali indicati dentro agli articoli appena letti
+            let prime = lette.compactMap(\.1).flatMap { $0.a.rimandi ?? [] }.filter { u in !Self.nonFonte(u) && Fiducia.punti(u.host ?? "", ufficiale: ufficiali.contains(Fiducia.dominio(u.host ?? ""))) >= 78 && !letti.contains { Fiducia.gruppo($0.a.url.host ?? "") == Fiducia.gruppo(u.host ?? "") } }
+            if giri == 0, tempo(), !prime.isEmpty {
+                let p = scegli(prime.map { .init(url: $0, titolo: "") }, ufficiali: ufficiali, attuale: false, adesso: adesso).prefix(2)
+                for (i, t) in p.enumerated() where tempo() { if let x = await apri(t, i, ufficiali: ufficiali, tema: tema, rete: rete, cassetto: cassetto).1 { aggiungi(x); buone += 1 } }
+                scelte = scelte.filter { s in !p.contains { Fiducia.gruppo($0.url.host ?? "") == Fiducia.gruppo(s.url.host ?? "") } }[...]
             }
         }
 
@@ -129,6 +158,13 @@ enum Fonti {
         for f in e.fatti { if let s = f.da?.sito, !e.siti.contains(s) { e.siti.append(s) } }
         await Stato.shared.metti(e)
         return e
+    }
+
+    /// Archivi di copie, cataloghi e negozi: non sono una fonte da leggere.
+    private static func nonFonte(_ u: URL) -> Bool {
+        let h = u.host ?? ""
+        return ["archive.org", "web.archive.org", "archive.is", "archive.ph", "webcitation.org", "worldcat.org", "viaf.org", "doi.org", "google.com", "books.google.com", "amazon.com", "amazon.it", "d-nb.info", "id.loc.gov", "isni.org", "geohack.toolforge.org"].contains { h == $0 || h.hasSuffix("." + $0) }
+            || (u.path.count <= 1 && u.query == nil)
     }
 
     /// Una pagina per sito, prima le piu' affidabili e recenti. Per i temi attuali niente pagine piu' vecchie di un anno.

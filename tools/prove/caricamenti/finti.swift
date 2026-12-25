@@ -14,7 +14,7 @@ enum YouTubeAPI {
 enum YouTubeExtra { static func daFare(_ p: VideoProject, _ c: Channel) -> [String] { [] } }
 actor MLXEngine { static let shared = MLXEngine(); let turno = Turno(); func cediAl3D() async { await turno.entraSempre() }; func fine3D() { turno.esci() } }
 enum Scheda { case caricamento }
-@MainActor final class ChatStore { static let shared = ChatStore(); func apri(_ t: Scheda, _ s: String, canale: UUID, progetto: UUID) -> UUID { UUID() }; func chiudi(_ u: UUID, ok: Bool, nota: String?) {} }
+@MainActor final class ChatStore { static let shared = ChatStore(); func apri(_ t: Scheda, _ s: String, canale: UUID, progetto: UUID) -> UUID { UUID() }; var aperte: Set<UUID> = []; func aspettaRisposta(_ v: UUID) -> Bool { aperte.contains(v) }; func chiudi(_ u: UUID, ok: Bool, nota: String?) {} }
 @MainActor final class AppStore {
     static let templateMessage = "", hourFormatter = DateFormatter()
     var projects: [VideoProject] = [], channels: [Channel] = [], busy: String?, progress = 0.0, errorMessage: String?, quotaBlockedUntil: Date?, avvisati: Set<UUID> = [], inCaricamento: Set<UUID> = []
@@ -29,7 +29,7 @@ enum Scheda { case caricamento }
     func fermaPubblicazione(_ p: VideoProject) -> Bool { ferma }
     func decisioneTua(_ p: VideoProject) -> Bool { true }
     func conOrarioBuono(_ p: VideoProject) -> VideoProject { guard let q = p.publishAt, q < Date() else { return p }; var p = p; p.publishAt = Date().addingTimeInterval(7200); return p }
-    func cleanStorage() {}
+    func cleanStorage() {}; @discardableResult func pulisciLavoro(_ id: UUID) -> String? { nil }
     func finisciPubblicazione(_ id: UUID) async {}
     func primaDiCaricare(_ p: inout VideoProject, channel: Channel, cartello: Cartello) async { cartello.scrivi("Traduco"); try? await Task.sleep(nanoseconds: UInt64(preparaSec * 1e9)) }
     func channel(_ id: UUID) -> Channel? { channels.first { $0.id == id } }

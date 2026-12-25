@@ -190,17 +190,18 @@ extension ChatStore {
         }
     }
     /// Il video e' pronto e si decide insieme: titolo, testo e copertina da guardare. Uno alla volta: gli altri aspettano in fila.
-    func chiediOk(_ p: VideoProject, store: AppStore, daSola: Bool = false) {
-        guard ContestoChat.conversazione != nil else { ContestoChat.nelCanale(p.channelId) { chiediOk(p, store: store, daSola: daSola) }; return }
+    /// `prima`: com'e' venuto il video, detto sopra l'anteprima.
+    func chiediOk(_ p: VideoProject, store: AppStore, daSola: Bool = false, prima: String? = nil) {
+        guard ContestoChat.conversazione != nil else { ContestoChat.nelCanale(p.channelId) { chiediOk(p, store: store, daSola: daSola, prima: prima) }; return }
         if daSola, let a = domandaAperta, Domande.delicata(a.cosa), a.cosa != .pubblica(p.id) { g.domande.inFila(p.id); return }
         let solito = store.channel(p.channelId)?.privacy ?? .private
         let esce = p.publishAt.map { "\nUscirebbe \(ChannelFolder.dateFormat.string(from: $0))." + (solito == .public ? "" : " A quell'ora diventa pubblico, anche se di solito il canale carica come \"\(solito.label.lowercased())\".") } ?? "\nVisibilita': \(store.channel(p.channelId)?.privacy.label ?? "")."
         let dubbi = store.dubbi(p), altri = store.altriTesti(p)
-        var t = "**Pronto da pubblicare**\nTitolo: \(p.youtubeTitle)\nTesto: \(p.descriptionWithoutChapters)\nTag: \(p.tags.joined(separator: ", "))"
+        var t = (prima.map { $0 + "\n\n" } ?? "") + "**Pronto da pubblicare**\nTitolo: \(p.youtubeTitle)\nTesto: \(p.descriptionWithoutChapters)\nTag: \(p.tags.joined(separator: ", "))"
         if !altri.isEmpty { t += "\nNelle altre lingue:\n" + altri.joined(separator: "\n") }
         t += esce
         if !dubbi.isEmpty { t += "\nDa guardare: " + dubbi.map { $0.trimmingCharacters(in: CharacterSet(charactersIn: ". ")) }.joined(separator: "; ") + "." }
-        chiedi(t + "\nVa bene cosi'? Scrivi \"si'\", oppure aprilo in Editor per cambiarlo.", .pubblica(p.id), projectId: p.id,
+        chiedi(t + "\nVa bene cosi'? Scrivi \"si'\", dimmi quando (\"domani alle 18\"), oppure aprilo in Editor per cambiarlo.", .pubblica(p.id), projectId: p.id,
                image: p.thumbnailFile.map { "\(store.videosDir.lastPathComponent)/\($0)" })
     }
     /// Il prossimo video in fila che aspetta l'ok.
@@ -260,7 +261,7 @@ extension ChatStore {
                 let c = store.projects.first { $0.id == id }.flatMap { store.channel($0.channelId) }
                 let vuoto = g.domande.video.isEmpty && c.map { $0.decide == .insieme && Piano.proposte($0).isEmpty && Piano.prossima($0) == nil } ?? false
                 post(t + (vuoto ? "\nQuando vuoi altre idee scrivi \"dammi 3 idee\"." : ""), projectId: id)
-            } else { post("Resta pronto, non lo pubblico. Dimmi cosa cambiare, oppure aprilo in Editor.") }
+            } else { store.tieni(id); post("Resta pronto, non lo pubblico. Dimmi cosa cambiare, oppure aprilo in Editor.") }
         case .tuttoLui(let id):
             guard let c = store.channel(id) else { return false }
             if si { store.scegliChiDecide(id, .lui); post("Da ora su \(c.title) faccio tutto io, con tutti i controlli. Quando vuoi dimmi \"decidiamo insieme\".") } else { post("Va bene, resta com'era.") }

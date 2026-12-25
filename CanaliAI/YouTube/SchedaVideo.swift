@@ -4,7 +4,8 @@ import FoundationNetworking
 #endif
 
 /// I dati PUBBLICI di un video di YouTube, letti con l'API ufficiale (videos.list, 1 unita') o, senza un canale collegato, con oEmbed
-/// (solo titolo e autore). Il video non si scarica e non si guarda: ritmo, tagli e colori si studiano solo dal file mandato dall'utente.
+/// (solo titolo e autore). Il video non si scarica e l'app non lo guarda: "Guardalo con me" lo apre per l'utente.
+/// Le scene si misurano solo dal file mandato da lui, o le racconta lui.
 /// Sono dati di altri: le regole di YouTube li fanno tenere al massimo 30 giorni (vedi LavoriYouTube.pulisci).
 struct VideoPubblico: Codable, Hashable {
     var id: String
@@ -149,12 +150,12 @@ struct PianoRifacimento: Codable, Hashable {
         return Fiducia.pulisci(String(s.prefix(120))).testo
     }
 
-    static func fai(_ v: VideoPubblico, mio: Bool, nota: String = "") -> PianoRifacimento {
-        var p = base(v, mio: mio, nota: nota)
+    static func fai(_ v: VideoPubblico, mio: Bool, nota: String = "", canali: [String] = []) -> PianoRifacimento {
+        var p = base(v, mio: mio, nota: nota, canali)
         p.ascolta(nota)
         return p
     }
-    private static func base(_ v: VideoPubblico, mio: Bool, nota: String) -> PianoRifacimento {
+    private static func base(_ v: VideoPubblico, mio: Bool, nota: String, _ canali: [String]) -> PianoRifacimento {
         let n = ScriptParser.fold(nota)
         var lungo = !v.short && (v.secondi ?? 0) > 180
         if n.range(of: #"\b(?:short|shorts|corto|breve)\b"#, options: .regularExpression) != nil { lungo = false }
@@ -163,12 +164,30 @@ struct PianoRifacimento: Codable, Hashable {
         // titolo fatto di niente ("Ep. 12"): si guarda la prima frase utile della descrizione
         let tema = ScriptParser.content(t).count >= 1 ? t : (ScriptParser.splitSentences(v.descrizione).first { ScriptParser.content($0).count >= 3 && !$0.contains("http") }.map { String($0.prefix(100)) } ?? t)
         // "come questo ma sui cani": la forma e' quella, l'argomento lo dice l'utente
-        if let r = nota.range(of: #"\b(?:ma|pero'?|però|invece) (?:che parl\w+ (?:di|dei|del|delle|della) |parlando di |su(?:i|l|lla|gli|lle|llo)? |sull')(.{3,80})$"#, options: [.regularExpression, .caseInsensitive]) {
-            let x = nota[r].replacingOccurrences(of: #"^\w+'? (?:che parl\w+ (?:di|dei|del|delle|della) |parlando di |sull'|su\w* )"#, with: "", options: [.regularExpression, .caseInsensitive])
-                .replacingOccurrences(of: #"(?:,| e| ma)? (?:(?:piu|più|meno)'? |in (?:italiano|inglese|spagnolo|francese|tedesco|portoghese)\b|di \d+ (?:min|sec)).*$|,.*$"#, with: "", options: [.regularExpression, .caseInsensitive])
-            return PianoRifacimento(tema: CanaleGuidato.bello(x), angolo: angolo(v.titolo), tono: tono(v), lungo: lungo, mio: false, nota: nota)
+        if let x = temaDetto(nota, canali: canali) {
+            return PianoRifacimento(tema: x, angolo: angolo(v.titolo), tono: tono(v), lungo: lungo, mio: false, nota: nota)
         }
         return PianoRifacimento(tema: tema, angolo: angolo(v.titolo), tono: tono(v), lungo: lungo, mio: mio, nota: nota)
+    }
+
+    /// "come questo ma sui cani", "uno cosi' su Marte": l'argomento detto dall'utente. `canali`: i nomi dei canali dell'app, che non sono argomenti.
+    static func temaDetto(_ nota: String, canali: [String] = []) -> String? {
+        var resto = nota.trimmingCharacters(in: .whitespacesAndNewlines)[...]
+        // "cosi' su questo canale ma sui vulcani": scartato il canale si cerca piu' avanti
+        while let r = resto.range(of: #"\b(?:ma|pero'?|però|invece|cos[iì]'?|come (?:questo|quello)|uguale)\s*,? (?:che parl\w+ (?:di|dei|del|delle|della) |parlando di |su(?:i|l|lla|gli|lle|llo)? |sull')(.{3,80})$"#, options: [.regularExpression, .caseInsensitive]) {
+            let x = resto[r].replacingOccurrences(of: #"^(?:come )?\w+'?\s*,? (?:che parl\w+ (?:di|dei|del|delle|della) |parlando di |sull'|su\w* )"#, with: "", options: [.regularExpression, .caseInsensitive])
+                .replacingOccurrences(of: #"(?:,| e| ma)? (?:(?:piu|più|meno)'? |in (?:italiano|inglese|spagnolo|francese|tedesco|portoghese)\b|di \d+ (?:min|sec)|(?:per|sul|nel|su) (?:(?:il|questo|mio|nostro|tuo) )*canale\b(?! (?:di|del|della|d')\b)).*$|,.*$"#, with: "", options: [.regularExpression, .caseInsensitive])
+            let t = CanaleGuidato.bello(x)
+            if !ScriptParser.content(t).isEmpty, !nonArgomento(t, canali) { return t }
+            resto = resto[resto.index(after: r.lowerBound)...]
+        }
+        return nil
+    }
+    /// Dove metterlo o come farlo, non di cosa parla. "Canale di Suez" invece e' un argomento.
+    private static func nonArgomento(_ t: String, _ canali: [String]) -> Bool {
+        let f = ScriptParser.fold(t)
+        return f.range(of: #"^(?:(?:il|lo|la|un|uno|una|questo|quello|stesso|mio|nostro|tuo|altro|nuovo) )*(?:canale(?! (?:di|del|della|d')\b)|you ?tube|tik ?tok|instagram|facebook|tono|stile|formato)\b|^(?:questo|quello|tutto|link|questo (?:link|video))$"#, options: .regularExpression) != nil
+            || canali.contains { ScriptParser.fold($0).trimmingCharacters(in: .whitespaces) == f }
     }
 
     /// Le indicazioni per chi scrive: solo la forma, mai le frasi dell'altro video.
@@ -191,7 +210,6 @@ struct PianoRifacimento: Codable, Hashable {
         r.append("Tengo: l'argomento (\(tema)), \(angolo), tono \(tono)")
         r.append(mio ? "E' un video tuo: lo rifaccio fedele e lo miglioro (inizio, voce, immagini, copertina)" : "Cambio: parole, esempi, immagini, titolo e copertina. Controllo che niente sia copiato")
         r.append("Faccio: \(lungo ? "un video lungo a capitoli, orizzontale" : "uno Short verticale")")
-        r.append("Non lo scarico e non lo guardo: per ritmo, tagli e colori mandami il file dal rullino con il tasto +")
         return r
     }
 }

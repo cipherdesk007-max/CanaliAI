@@ -171,11 +171,19 @@ extension AppStore {
         guard guai.isEmpty else { return "YouTube non accetterebbe questi testi: \(guai.joined(separator: "; ")). Correggili e riprova." }
         p = conOrarioBuono(p)
         p.approvato = impronta(p)
+        p.tenuto = nil
         update(p)
         Gestione.shared.domande.togli(video: id)
         guard Gestione.shared.caricando.insert(id).inserted else { return "Lo sto gia' caricando." }
         defer { Gestione.shared.caricando.remove(id) }
         return await caricaEDici(p) ?? "E' cambiato qualcosa dopo il tuo ok: guarda di nuovo l'anteprima."
+    }
+
+    /// "No" o "lo tengo": un ok di prima non vale piu' e nessuno lo carica da solo finche' non lo chiedi tu.
+    func tieni(_ id: UUID) {
+        guard var p = projects.first(where: { $0.id == id }) else { return }
+        p.tenuto = true; p.approvato = nil
+        update(p)
     }
 
     /// L'ora prevista e' passata (ok arrivato tardi, quota finita, niente rete): il prossimo posto buono, mai fuori all'improvviso.
@@ -196,7 +204,11 @@ extension AppStore {
         }
         await upload(p)
         let f = projects.first { $0.id == p.id } ?? p
-        if f.status == .uploaded, let y = f.youtubeVideoId { return "Fatto: https://youtu.be/\(y)" + (f.publishAt.map { " · esce \(ChannelFolder.dateFormat.string(from: $0))" } ?? "") }
+        if f.status == .uploaded, let y = f.youtubeVideoId {
+            // si dice quello che risponde YouTube, non quello che si e' chiesto
+            let vero = await visibilitaVera(f)
+            return SceltaUscita.esito(link: "https://youtu.be/\(y)", visibilita: vero?.visibilita, esce: vero?.esce, chiesto: f.publishAt.flatMap { $0 > Date() ? $0 : nil })
+        }
         let resta = approvatoValido(f) ? " Il tuo ok resta valido." : ""
         if let q = quotaBlockedUntil, q > Date() {
             if approvatoValido(f) { riprovaDopo(q) }

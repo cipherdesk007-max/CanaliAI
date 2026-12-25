@@ -21,9 +21,15 @@ enum WebFinder {
         if !found.isEmpty { return found }
         // riserve: prima le notizie (una per sito), poi Wikipedia
         var out: [Result] = []
-        if Fiducia.eAttuale(query), let u = Cercatori.gdelt(Grounding.keywords(query), lingua: String(language.prefix(2)).lowercased()),
+        let nuovo = Fiducia.eAttuale(query)
+        if let u = Cercatori.gdelt(Grounding.keywords(query), lingua: String(language.prefix(2)).lowercased(), tempo: nuovo ? "3m" : "24m"),
            case .success(let r) = await ReteFonti.shared.prendi(u, modo: .api, durata: 3 * 3600) {
-            out = Fonti.scegli(Cercatori.leggiGdelt(r.dati), ufficiali: [], attuale: true, adesso: Date()).prefix(4).map { Result(title: $0.titolo, url: $0.url, snippet: "Notizia trovata con GDELT Project") }
+            out = Fonti.scegli(Cercatori.leggiGdelt(r.dati), ufficiali: [], attuale: nuovo, adesso: Date()).prefix(4).map { Result(title: $0.titolo, url: $0.url, snippet: "Notizia trovata con GDELT Project") }
+        }
+        // i siti che Wikipedia cita: la voce resta, ma non da sola
+        if out.count < 3 {
+            let citati = await Grounding.read(query, lang: String(language.prefix(2)).lowercased()).flatMap(\.citate).map { Cercatori.Trovata(url: $0, titolo: $0.host ?? "") }
+            out += Fonti.scegli(citati, ufficiali: [], attuale: false, adesso: Date()).prefix(4).map { Result(title: $0.titolo, url: $0.url, snippet: "Fonte citata da Wikipedia") }
         }
         let facts = await WebResearch.facts(topic: query, language: language)
         return out + facts.compactMap { f in URL(string: f.url).map { Result(title: f.title, url: $0, snippet: String(f.extract.prefix(200))) } }

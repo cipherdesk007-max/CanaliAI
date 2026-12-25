@@ -3,6 +3,7 @@ import CoreTransferable
 import Foundation
 import ImageIO
 import UniformTypeIdentifiers
+import Vision
 
 /// Una foto o un video mandati in chat. Del video si tengono solo l'anteprima e pochi fotogrammi: e' quello che l'AI
 /// guarda, e l'originale resta dov'era senza occupare altro spazio. I percorsi sono dentro Documents.
@@ -12,6 +13,9 @@ struct ChatMedia: Codable, Hashable, Identifiable {
     var anteprima: String
     var fotogrammi: [String]
     var secondi: Double? = nil
+    /// Come sono fatte le sue scene (solo misure): serve per "fanne uno cosi'".
+    var visione: Visione? = nil
+    var verticale: Bool? = nil
 
     var descrizione: String {
         guard video else { return "una foto" }
@@ -88,7 +92,28 @@ enum MediaFiles {
             foto.append(f)
         }
         guard let prima = foto.first else { throw Errore.video }
-        return ChatMedia(id: id, video: true, anteprima: prima, fotogrammi: foto, secondi: durata)
+        let (v, alto) = await misura(asset, durata)
+        return ChatMedia(id: id, video: true, anteprima: prima, fotogrammi: foto, secondi: durata, visione: v, verticale: alto)
+    }
+
+    /// Guarda il TUO file: fotogrammi piccoli letti in memoria, misurati e buttati. Fino a 3 al secondo, al massimo 400.
+    private static func misura(_ asset: AVURLAsset, _ durata: Double) async -> (Visione?, Bool?) {
+        let g = AVAssetImageGenerator(asset: asset)
+        g.appliesPreferredTrackTransform = true
+        g.maximumSize = CGSize(width: 160, height: 160)
+        let passo = max(1 / 3, durata / 400), larga = CMTime(seconds: passo / 3, preferredTimescale: 600)
+        g.requestedTimeToleranceBefore = larga
+        g.requestedTimeToleranceAfter = larga
+        var o = Occhiata(), n = 0, alto: Bool?
+        for await r in g.images(for: stride(from: 0, to: durata, by: passo).map { CMTime(seconds: $0, preferredTimescale: 600) }) {
+            if Task.isCancelled { return (nil, alto) }
+            guard case .success(_, let img, let vero) = r, let q = Fotogramma.quadro(img, vero.seconds) else { continue }
+            alto = img.height > img.width
+            o.guarda(q)
+            if n % 6 == 0, let v = await Fotogramma.viso(img) { o.viso(v, t: vero.seconds) }
+            n += 1
+        }
+        return (n == 0 ? nil : o.esito(durata: durata), alto)
     }
 
     /// Sceglie quali immagini far guardare: tutte se sono poche, altrimenti alcune per ogni allegato.
@@ -131,5 +156,27 @@ struct VideoScelto: Transferable {
             try FileManager.default.copyItem(at: ricevuto.file, to: dest)
             return VideoScelto(url: dest)
         }
+    }
+}
+
+/// Misure di un fotogramma letto da un file tuo: quadro piccolo e altezza del viso. L'immagine non si salva.
+enum Fotogramma {
+    static func quadro(_ i: CGImage, _ t: Double) -> Quadro? {
+        let v = i.height > i.width, w = v ? 90 : 160, h = v ? 160 : 90
+        var b = [UInt8](repeating: 0, count: w * h * 4)
+        guard let c = CGContext(data: &b, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w * 4, space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue) else { return nil }
+        c.interpolationQuality = .medium
+        c.draw(i, in: CGRect(x: 0, y: 0, width: w, height: h))
+        var rgb = [UInt8](); rgb.reserveCapacity(w * h * 3)
+        for p in stride(from: 0, to: b.count, by: 4) { rgb += b[p..<(p + 3)] }
+        return Quadro(w: w, h: h, rgb: rgb, t: t)
+    }
+    /// Quanto e' alto il viso piu' grande (0 = nessuno). Solo la misura: non si riconosce chi e'.
+    static func viso(_ i: CGImage) async -> Double? {
+        await Task.detached(priority: .utility) {
+            let r = VNDetectFaceRectanglesRequest()
+            guard (try? VNImageRequestHandler(cgImage: i).perform([r])) != nil else { return nil }
+            return (r.results ?? []).map { Double($0.boundingBox.height) }.max() ?? 0
+        }.value
     }
 }

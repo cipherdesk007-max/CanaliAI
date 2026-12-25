@@ -24,6 +24,7 @@ struct SchedaLavoro: View {
                 }
             }
             ForEach(Array(l.righe.enumerated()), id: \.offset) { Text($0.element).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true).textSelection(.enabled) }
+            ForEach(Array(l.righeScaletta.enumerated()), id: \.offset) { Text($0.element).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true).textSelection(.enabled) }
             ForEach(l.voci.prefix(12)) { voce($0) }
             if l.voci.count > 12 { DisclosureGroup("Altre \(l.voci.count - 12)") { ForEach(l.voci.dropFirst(12)) { voce($0) } }.font(.caption) }
             if let a = l.adesso {
@@ -55,7 +56,10 @@ struct SchedaLavoro: View {
         HStack(spacing: 10) {
             switch l.stato {
             case .proposto where l.nuovo == nil || l.nuovo?.passo == .riassunto:
-                Button("Conferma") { lavori.accoda(id) }.buttonStyle(.borderedProminent)
+                if l.adesso == nil {
+                    if l.daGuardare { Button("Guardalo con me") { lavori.tastoGuarda(id, store: store) }.buttonStyle(.bordered) }
+                    if !lavori.temaManca(id) { Button("Conferma") { lavori.accoda(id) }.buttonStyle(.borderedProminent) }
+                }
                 Button("Annulla") { lavori.annulla(id) }.buttonStyle(.bordered)
             case .aspettaTe:
                 if l.nuovo == nil || [.crea, .collega].contains(l.nuovo?.passo) {

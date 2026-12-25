@@ -26,6 +26,8 @@ struct ChatMessage: Identifiable, Codable, Hashable {
     var attivita: Attivita? = nil
     /// Scheda di un lavoro su YouTube (Store/LavoriStore.swift).
     var lavoro: UUID? = nil
+    /// "Quando lo pubblico?" (Store/UscitaChat.swift).
+    var uscita: SceltaUscita.Proposta? = nil
 }
 
 /// La chat: parli con l'AI del telefono, lei lavora nell'app e ti manda qui i video.
@@ -122,6 +124,8 @@ final class ChatStore: ObservableObject {
         defer { if let guida { LavoriStore.shared.riproponi(guida, in: mia) } }
         let history = messages.di(mia).dropLast().filter { $0.attivita == nil && !$0.text.isEmpty }.suffix(8).map { ($0.fromUser, $0.text) }
         let urls = LinkReader.links(in: text)
+        // 0. "quando lo pubblico?": "domani alle 18", "lo tengo"
+        if urls.isEmpty, await rispostaUscita(text, vista: vista, store: store) { return }
         // 1. si', no e scelte per la proposta aperta; poi i diritti sulle foto (servono parole esplicite)
         if urls.isEmpty, await rispostaAperta(text, vista: vista, store: store) { return }
         if let r = MediaScena.shared.rispondi(text) { post(r); return }
@@ -217,7 +221,9 @@ final class ChatStore: ObservableObject {
                 chiedi("Questo non so farlo o non l'ho capito: \(no.map { "\"\($0)\"" }.joined(separator: ", ")). Faccio lo stesso il video senza?", .crea(ChatBrain.Action(name: a.name, channel: c.title, topic: ind.argomento ?? a.topic), detto: pulito))
                 return
             }
-            guard var p = await store.createProject(channel: c, topic: pages.isEmpty ? ind.argomento ?? a.topic : a.topic, kind: long ? .long : .short, extraResearch: extra, pagine: pages, indicazioni: ind) else {
+            // "in cui parli di…, poi di…, infine di…": l'argomento e' uno, le parti sono l'ordine
+            let parti = pages.isEmpty ? ComandoYouTube.discorso(said) : nil
+            guard var p = await store.createProject(channel: c, topic: parti?.tema ?? (pages.isEmpty ? ind.argomento ?? a.topic : a.topic), kind: long ? .long : .short, extraResearch: extra, pagine: pages, guida: parti?.guida ?? "", indicazioni: ind) else {
                 store.errorMessage = nil
                 post("Non ho fatto il video. \(store.createFailure)")
                 return
@@ -228,10 +234,8 @@ final class ChatStore: ObservableObject {
             post("Scritto: \"\(p.youtubeTitle)\" (\(p.shots.count) scene\(long ? ", \(p.chapters?.count ?? 0) capitoli" : "")). Ora voce e 3D…", projectId: p.id)
             await store.render(p)
             p = store.projects.first { $0.id == p.id } ?? p
-            if p.status == .rendered, case .chiedi = store.decisione(p, .utente) { chiediOk(p, store: store) }
-            else if p.status == .rendered {
-                post(String(format: "Pronto! %d:%02d min. Guardalo qui sotto: se ti piace tocca Pubblica, se no dimmi cosa cambiare.",
-                            Int(p.totalDuration) / 60, Int(p.totalDuration) % 60), projectId: p.id)
+            if p.status == .rendered {
+                chiediUscita(p, store: store, prima: String(format: "Pronto! %d:%02d min.", Int(p.totalDuration) / 60, Int(p.totalDuration) % 60) + (p.soloWikipedia ? " Attenzione: ho trovato i fatti solo su Wikipedia, ricontrollali." : ""))
             } else {
                 post("Il rendering non e' riuscito: \(p.lastError ?? "errore sconosciuto"). Riprovo se me lo chiedi; il registro e' in \(Cartella.inFile).")
             }
@@ -278,6 +282,8 @@ final class ChatStore: ObservableObject {
                 chiediOk(p, store: store)
                 return
             }
+            // "adesso" vuol dire adesso, anche se c'era un'ora segnata
+            if subito, p.publishAt != nil, said.range(of: #"\b(?:adesso|ora|subito)\b"#, options: [.regularExpression, .caseInsensitive]) != nil { p.publishAt = nil; store.update(p) }
             if subito { await carica(p, store: store) } else { chiediOk(p, store: store) }
         case "mostra":
             let mio = canaleDellaChat(detto: said, store: store)?.id

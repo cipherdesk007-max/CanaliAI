@@ -4,7 +4,7 @@
 import Foundation
 import SwiftUI
 // Finti con la stessa forma dei veri: l'app attorno alla chat.
-struct ChatMedia: Codable, Hashable, Identifiable { var id = UUID(); var video = false; var anteprima = "Esempi/a.jpg"; var fotogrammi: [String] = []; var secondi: Double? = nil; var descrizione: String { "una foto" } }
+struct ChatMedia: Codable, Hashable, Identifiable { var id = UUID(); var video = false; var anteprima = "Esempi/a.jpg"; var fotogrammi: [String] = []; var secondi: Double? = nil; var visione: Visione? = nil; var verticale: Bool? = nil; var descrizione: String { "una foto" } }
 enum MediaFiles {
     nonisolated(unsafe) static var eliminati = 0
     static func elimina(_ m: ChatMedia) { eliminati += 1 }
@@ -124,6 +124,10 @@ enum Keychain {
         try? FileManager.default.createDirectory(at: videosDir, withIntermediateDirectories: true); try? Data("x".utf8).write(to: videoURL(q)!)
         return q
     }
+    var vera: ((VideoProject) -> (visibilita: String, esce: Date?)?)?, puliti: [UUID] = []
+    func visibilitaVera(_ p: VideoProject) async -> (visibilita: String, esce: Date?)? { vera?(p) }
+    @discardableResult func pulisciLavoro(_ id: UUID) -> String? { puliti.append(id); return nil }
+    func riprendiPulizia() {}
     var engine: (any LLMEngine)? { MLXEngine.shared }
     var team: AgentTeam { AgentTeam(engine: engine) { [weak self] a, m in await MainActor.run { self?.log(a, m) } } }
     func save() {}

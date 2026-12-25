@@ -752,6 +752,13 @@ final class AppStore: ObservableObject {
                 p = ora
             }
             let token = try await GoogleAuth.shared.accessToken(for: channel)
+            // mai una data passata a YouTube: lo pubblicherebbe subito
+            if let d = p.publishAt, d < Date().addingTimeInterval(300) {
+                p.publishAt = channel.privacy == .public ? ScheduleStudy.nextSlot(channel: channel, long: p.isLong, all: projects.filter { $0.id != p.id }) : nil
+                let nuova = p.publishAt
+                modifica(p.id) { $0.publishAt = nuova }
+                log("Editore", "l'ora di uscita era passata: \(p.publishAt.map { "nuova uscita " + $0.formatted(date: .abbreviated, time: .shortened) } ?? "lo carico senza data")")
+            }
             let id = try await YouTubeAPI.upload(file: file, project: p, channel: channel, token: token) { f in
                 Task { @MainActor [weak self] in if cartello.nostro { self?.progress = f } }
             }
@@ -774,6 +781,7 @@ final class AppStore: ObservableObject {
         let esito = p
         modifica(p.id) { $0.status = esito.status; $0.youtubeVideoId = esito.youtubeVideoId; $0.lastError = esito.lastError; $0.daFinire = esito.daFinire; $0.tentativi = esito.tentativi }
         if p.youtubeVideoId != nil { RipresaCaricamento.dimentica(p.id) }   // solo ora che l'ID e' salvato
+        if p.status == .uploaded { pulisciLavoro(p.id) }
         if p.status == .uploaded { Task { await finisciPubblicazione(p.id) } }   // lingue, sottotitoli e copertina
     }
 
@@ -793,7 +801,8 @@ final class AppStore: ObservableObject {
 
     /// L'autopilota pubblica da solo soltanto quello che passa Regia.decidi: i fatti li raccoglie `decisione` (Gestione.swift).
     func caricaDaSolo(_ p: VideoProject) -> Bool {
-        decisioneTua(p)
+        if projects.first(where: { $0.id == p.id })?.tenuto == true || ChatStore.shared.aspettaRisposta(p.id) { return false }   // "lo tengo", o la domanda e' ancora aperta
+        return decisioneTua(p)
     }
 
     /// Video gia' pronti ma non ancora caricati (rete assente, quota finita): l'autopilota li carica per primi.

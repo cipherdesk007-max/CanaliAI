@@ -11,6 +11,8 @@ let adesso = Estrattore.data(2026, 12, 25)!
 let tmp = FileManager.default.temporaryDirectory.appendingPathComponent("prove-fonti-\(UUID().uuidString)")
 defer { try? FileManager.default.removeItem(at: tmp) }
 
+if CommandLine.arguments.contains("misura") { await provaLargo(tmp); exit(0) }
+
 // ---- estrazione
 let uno = Estrattore.leggi(testo("giornale-uno.html"), url: u("https://www.pixelgazzetta.example/aurora-3-data"), adesso: adesso)
 prova(uno.testo.contains("uscirà il 18 marzo 2027") && uno.testo.contains("120 chilometri"), "testo: \(uno.testo)")
@@ -206,6 +208,8 @@ for i in 0..<20 { piccolo.scrivi("k\(i)", Data(repeating: 1, count: 5000), tipo:
 let peso = try! FileManager.default.contentsOfDirectory(at: piccolo.cartella, includingPropertiesForKeys: [.fileSizeKey]).reduce(0) { $0 + (try! $1.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0) }
 prova(peso <= 40_000 && piccolo.leggi("k19") != nil && piccolo.leggi("k0") == nil, "tetto: \(peso)")
 prova(piccolo.leggi("k19", adesso: Date().addingTimeInterval(61)) == nil && piccolo.leggi("k19", scaduta: true, adesso: Date().addingTimeInterval(61)) != nil, "scadenza")
+
+await provaLargo(tmp)
 
 // ---- velocita': il confronto tra fonti non deve bloccare il telefono
 let tanti = (0..<1000).map { i in Grounding.Fact(title: "T", text: "Nel \(1500 + i % 500) la citta' di Nome\(i % 90) aveva \(i * 37) abitanti e un porto molto grande.", article: i / 120, index: i, url: "", da: Provenienza(sito: "s\(i / 120)", host: "s\(i / 120).it", tipo: .notizie, punti: 60)) }

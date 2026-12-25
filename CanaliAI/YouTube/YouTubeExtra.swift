@@ -34,6 +34,14 @@ enum YouTubeExtra {
 
     /// "processing", "succeeded", "failed", "terminated". La copertina degli Short si mette solo a elaborazione finita,
     /// altrimenti YouTube puo' ignorarla (guida di thumbnails.set).
+    /// "public", "unlisted", "private", e quando esce se e' programmato.
+    static func visibilita(_ id: String, token: String) async throws -> (visibilita: String, esce: Date?) {
+        let j = try await json("GET", "/youtube/v3/videos?part=status&id=\(id)", token: token)
+        guard let s = (j["items"] as? [[String: Any]])?.first?["status"] as? [String: Any], let v = s["privacyStatus"] as? String else { throw YouTubeAPI.APIError.http(404, "video non trovato su YouTube") }
+        let f = ISO8601DateFormatter(), g = ISO8601DateFormatter()
+        g.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        return (v, (s["publishAt"] as? String).flatMap { f.date(from: $0) ?? g.date(from: $0) })
+    }
     static func elaborazione(_ id: String, token: String) async throws -> String {
         let j = try await json("GET", "/youtube/v3/videos?part=processingDetails&id=\(id)", token: token)
         guard let v = (j["items"] as? [[String: Any]])?.first else { throw YouTubeAPI.APIError.http(404, "video non trovato su YouTube") }

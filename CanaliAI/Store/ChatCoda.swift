@@ -30,6 +30,7 @@ extension ChatStore {
         negozio = store
         allinea(store.channels)
         LavoriStore.shared.collega(self, store)
+        store.riprendiPulizia()
         ascolti = [
             store.$channels.sink { [weak self] c in Task { @MainActor in self?.allinea(c) } },
             // @Published avvisa prima di cambiare: si guarda un attimo dopo
@@ -111,10 +112,17 @@ extension ChatStore {
                v == .pubblica && !testo.lowercased().contains("ultim") || ComandoPiano.leggi(testo) == .si {
                 rispondi("si'", testo, a!, in: c, video: video, store: store); return
             }
+            // lo stesso sotto "quando lo pubblico?": quel video, adesso. "L'ultimo", o un video nuovo in lavorazione qui, no
+            if v == .pubblica, !testo.lowercased().contains("ultim"), corrente?.conversazione != c, let m = uscitaAperta(c, store: store),
+               Smistamento.pubblicaAspetta(inCorso: corrente, coda: coda, conversazione: c).nuovoDopo == nil {
+                scrivi(testo, in: c)
+                Task { await ContestoChat.$conversazione.withValue(c) { await scegliUscita(.adesso, m.id, store: store) } }
+                return
+            }
             if let v, lascia(v, testo, in: c, store: store) { return }
             if let v { ContestoChat.$conversazione.withValue(c) { veloce(v, testo, store: store) }; return }
             let b = AgentBrowser.shared
-            let app = Self.perLApp(testo) || a != nil && Self.risponde(testo) || LavoriStore.shared.inAttesa(c) != nil && ComandoYouTube.risposta(testo) != nil
+            let app = Self.perLApp(testo) || a != nil && Self.risponde(testo) || uscitaAperta(c, store: store)?.uscita.flatMap { SceltaUscita.leggi(testo, proposta: $0, ore: []) } != nil || LavoriStore.shared.inAttesa(c) != nil && ComandoYouTube.risposta(testo) != nil
             if !app, b.acting || b.inCompito, (b.conversazione ?? c) == c, b.istruzione(testo) { scrivi(testo, in: c); return }
         }
         // foto e video usano lo stesso posto dei lavori dell'app: servono tutti fermi
@@ -326,19 +334,30 @@ extension ChatStore {
     }
 
     /// Carica un video pronto e dice com'e' andata. Usa solo la rete: si puo' fare anche durante un rendering.
-    func carica(_ ready: VideoProject, store: AppStore) async {
-        guard !Task.isCancelled, let ora = store.projects.first(where: { $0.id == ready.id }) else { return }
-        if caricamenti[ready.id] != nil || ora.status == .uploading { post("\"\(ora.youtubeTitle)\" lo sto gia' caricando."); return }
+    /// Decide Regia (in `caricaEDici`), e se serve il tuo ok lo chiede li'. `per`: l'ora scelta adesso, se e' programmato.
+    func carica(_ ready: VideoProject, store: AppStore, per: Date? = nil) async {
+        guard !Task.isCancelled, var ora = store.projects.first(where: { $0.id == ready.id }) else { return }
+        if caricamenti[ora.id] != nil || ora.status == .uploading { post("\"\(ora.youtubeTitle)\" lo sto gia' caricando."); return }
         guard ora.status == .rendered, ora.youtubeVideoId == nil else { return }
-        guard store.channel(ready.channelId)?.isConnected == true else {
-            post("Il canale non e' collegato a YouTube: vai in Canali > \(store.channel(ready.channelId)?.title ?? "canale") e collegalo, poi dimmi \"pubblica\"."); return
+        guard store.channel(ora.channelId)?.isConnected == true else {
+            post("Il canale non e' collegato a YouTube: vai in Canali > \(store.channel(ora.channelId)?.title ?? "canale") e collegalo, poi dimmi \"pubblica\"."); return
         }
-        let t = Task { await store.caricaEDici(ready) }     // Regia.decidi, e se serve il tuo ok lo chiede qui
-        caricamenti[ready.id] = t
+        for i in messages.indices where messages[i].uscita?.video == ora.id { messages[i].uscita = nil }
+        if case .si = store.decisione(ora, .utente), !store.approvatoValido(ora) {
+            if per == nil, let d = ora.publishAt, d < Date().addingTimeInterval(SceltaUscita.anticipo / 2) { richiediUscita(ora, "L'ora segnata per \"\(ora.youtubeTitle)\" e' gia' passata o troppo vicina.", store: store); return }
+            // il si' c'e' stato: se adesso non si puo', ci pensa anche l'autopilota (con le sue regole)
+            if ora.tenuto != nil { ora.tenuto = nil; store.update(ora) }
+            if let q = store.quotaBlockedUntil, q > Date() {
+                post("La quota gratuita di YouTube per oggi e' finita: il video resta pronto\((per ?? ora.publishAt).map { ", con l'uscita segnata per \(SceltaUscita.detta($0))" } ?? ""). Si azzera \(SceltaUscita.detta(q)): da allora scrivimi \"pubblica\", oppure ci pensa l'autopilota se e' acceso.", projectId: ora.id); return
+            }
+        }
+        let t = Task { [ora] in await store.caricaEDici(ora) }
+        caricamenti[ora.id] = t
         let esito = await withTaskCancellationHandler { await t.value } onCancel: { t.cancel() }
-        caricamenti[ready.id] = nil
+        caricamenti[ora.id] = nil
         guard !t.isCancelled, let esito else { return }
-        post(esito, projectId: ready.id)
+        post(esito, projectId: ora.id)
+        store.riprendiPulizia()
     }
 
     // MARK: browser

@@ -21,6 +21,8 @@ struct Articolo: Codable, Hashable, Sendable {
     var riservata = false
     /// Feed RSS o Atom dichiarati dalla pagina.
     var feed: [URL] = []
+    /// Dove la pagina dice di aver preso le notizie: link dentro al testo dell'articolo verso altri siti (nil = copie salvate prima).
+    var rimandi: [URL]? = nil
 }
 
 /// Nodo di una pagina HTML o di un feed XML.
@@ -348,7 +350,18 @@ enum Estrattore {
         let host = url.host ?? ""
         return Articolo(url: url, titolo: stringi(entita(titolo ?? nudo)), testo: testo, sito: nomeSito(meta["og:site_name"], host: host), data: data,
                         autore: autore.map(stringi).flatMap { $0.isEmpty || $0.count > 80 || $0.contains("http") ? nil : $0 }, lingua: lingua, aPagamento: pagamento,
-                        nonConservare: robot.contains("noarchive"), riservata: meta["tdm-reservation"] == "1", feed: feed)
+                        nonConservare: robot.contains("noarchive"), riservata: meta["tdm-reservation"] == "1", feed: feed, rimandi: rimandi(r, url))
+    }
+    /// I link verso altri siti che stanno nei paragrafi del testo (non menu, non pubblicita'). Al massimo 12.
+    private static func rimandi(_ r: Nodo, _ url: URL) -> [URL] {
+        let casa = Fiducia.gruppo(url.host ?? ""), corpo = r.tutti(["article", "main"]).first ?? r
+        var out: [URL] = []
+        for p in corpo.tutti(["p", "li", "cite", "blockquote"]) { for a in p.tutti(["a"]) where out.count < 12 {
+            guard let h = a.attr["href"], !(a.attr["rel"] ?? "").contains("sponsored"), let u = URL(string: h, relativeTo: url)?.absoluteURL, let k = u.host, let b = ReteFonti.pubblico(u),
+                  Fiducia.gruppo(k) != casa, !out.contains(b) else { continue }
+            out.append(b)
+        } }
+        return out
     }
     private static func oggetti(_ j: Any, _ livello: Int = 0) -> [[String: Any]] {
         guard livello < 5 else { return [] }
