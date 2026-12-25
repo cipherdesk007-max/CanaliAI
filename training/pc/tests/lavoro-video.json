@@ -1,0 +1,293 @@
+{
+ "creato": 1798178647.9927404,
+ "id": "ID",
+ "tipo": "video",
+ "v": 1,
+ "video": {
+  "audio": {
+   "attacco": 0.12,
+   "battute": [
+    {
+     "parole": 9,
+     "pezzi": [
+      {
+       "parole": [
+        [
+         0,
+         0
+        ],
+        [
+         1,
+         7
+        ],
+        [
+         2,
+         10
+        ],
+        [
+         3,
+         15
+        ],
+        [
+         4,
+         17
+        ],
+        [
+         5,
+         25
+        ],
+        [
+         6,
+         28
+        ],
+        [
+         7,
+         30
+        ],
+        [
+         8,
+         36
+        ]
+       ],
+       "segno": "?",
+       "testo": "Perché il mare è salato, ma i fiumi no?"
+      }
+     ],
+     "ritmo": 166.4
+    },
+    {
+     "parole": 10,
+     "pezzi": [
+      {
+       "parole": [
+        [
+         0,
+         0
+        ],
+        [
+         1,
+         3
+        ],
+        [
+         2,
+         6
+        ],
+        [
+         3,
+         12
+        ],
+        [
+         4,
+         20
+        ],
+        [
+         5,
+         23
+        ],
+        [
+         6,
+         28
+        ],
+        [
+         7,
+         41
+        ],
+        [
+         8,
+         48
+        ],
+        [
+         9,
+         51
+        ]
+       ],
+       "segno": ".",
+       "testo": "In un litro d'acqua ci sono trentacinque grammi di sale."
+      }
+     ],
+     "ritmo": 160
+    },
+    {
+     "parole": 9,
+     "pezzi": [
+      {
+       "parole": [
+        [
+         0,
+         0
+        ],
+        [
+         1,
+         3
+        ],
+        [
+         2,
+         11
+        ],
+        [
+         3,
+         13
+        ],
+        [
+         4,
+         20
+        ],
+        [
+         5,
+         26
+        ]
+       ],
+       "segno": ".",
+       "testo": "Lo portano i fiumi, dalle rocce."
+      },
+      {
+       "parole": [
+        [
+         6,
+         0
+        ],
+        [
+         7,
+         10
+        ],
+        [
+         8,
+         14
+        ]
+       ],
+       "segno": ".",
+       "testo": "Iscriviti per altri."
+      }
+     ],
+     "ritmo": 155.2
+    }
+   ],
+   "capitoli": [
+    null,
+    null,
+    null
+   ],
+   "conTitolo": [
+    true,
+    true,
+    false
+   ],
+   "lingua": "it-IT",
+   "look": "documentary",
+   "minimo": 2,
+   "mood": "calm",
+   "musica": true,
+   "seme": 31,
+   "stili": [
+    "reveal",
+    "turntable",
+    "city"
+   ]
+  },
+  "canale": {
+   "lezioni": [],
+   "lingua": "it-IT",
+   "nicchia": "curiosita' scientifiche",
+   "titolo": "Canale di prova",
+   "tono": "entusiasta e chiaro"
+  },
+  "formato": "vertical",
+  "progetto": {
+   "channelId": "4D512689-D93B-42F0-8338-043FEFB07A1A",
+   "createdAt": 819871447.9921861,
+   "description": "",
+   "format": "vertical",
+   "id": "DA616473-F88B-4C59-92AD-53020EF33700",
+   "look": "documentary",
+   "lookVariant": 1,
+   "mood": "calm",
+   "palette": {
+    "a": "#0a6c9a",
+    "b": "#f0a03c",
+    "bg": "#dfe6ea"
+   },
+   "prompts": {},
+   "seed": 31,
+   "shots": [
+    {
+     "duration": 4,
+     "hero": "knot",
+     "id": "E837AAB7-92AB-4F9C-A1D5-B86D60D3E862",
+     "narration": "Perché il mare è salato, ma i fiumi no?",
+     "speech": 0,
+     "style": "reveal",
+     "subtitle": "scienza in breve",
+     "title": "Il mare è salato"
+    },
+    {
+     "duration": 4,
+     "hero": "knot",
+     "id": "8300E03B-7C12-4AB3-BAB2-C89ED7548251",
+     "narration": "In un litro d'acqua ci sono 35 grammi di sale.",
+     "speech": 0,
+     "style": "turntable",
+     "subtitle": "",
+     "title": "Quanto sale"
+    },
+    {
+     "duration": 4,
+     "hero": "knot",
+     "id": "0A23CB4B-B10F-4B4C-83C5-3996A021A21C",
+     "narration": "Lo portano i fiumi, dalle rocce. Iscriviti per altri.",
+     "speech": 0,
+     "style": "city",
+     "subtitle": "",
+     "title": ""
+    }
+   ],
+   "status": "draft",
+   "tags": [],
+   "topic": "Perché il mare è salato?",
+   "youtubeTitle": "Perché il mare è salato?"
+  },
+  "scena": "0000000000000000000000000000000000000000000000000000000000000000",
+  "spec": {
+   "look": "documentary",
+   "mood": "calm",
+   "palette": {
+    "a": "#0a6c9a",
+    "b": "#f0a03c",
+    "bg": "#dfe6ea"
+   },
+   "seed": 31,
+   "shots": [
+    {
+     "caption": "Perché il mare è salato, ma i fiumi no?",
+     "duration": 4,
+     "hero": "knot",
+     "speechDur": 0,
+     "speechStart": 0.12,
+     "style": "reveal",
+     "subtitle": "scienza in breve",
+     "title": "Il mare è salato"
+    },
+    {
+     "caption": "In un litro d'acqua ci sono 35 grammi di sale.",
+     "duration": 4,
+     "hero": "knot",
+     "speechDur": 0,
+     "speechStart": 0.12,
+     "style": "turntable",
+     "subtitle": "",
+     "title": "Quanto sale"
+    },
+    {
+     "caption": "Lo portano i fiumi, dalle rocce. Iscriviti per altri.",
+     "duration": 4,
+     "hero": "knot",
+     "speechDur": 0,
+     "speechStart": 0.12,
+     "style": "city",
+     "subtitle": "",
+     "title": ""
+    }
+   ],
+   "variant": 1
+  }
+ }
+}

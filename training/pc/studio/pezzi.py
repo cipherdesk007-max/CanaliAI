@@ -1,0 +1,262 @@
+"""I pezzi da scaricare una volta sola: voce neurale, modelli di testo, llama.cpp e, se sul Mac manca, Chrome.
+
+Ogni file ha dimensione e sha256 fissati qui (o letti da GitHub insieme al file, vedi llama); si riprende da dove era rimasto, si controlla
+lo spazio prima di cominciare e il file compare al suo posto solo quando e' intero e giusto.
+"""
+import hashlib, json, os, re, shutil, stat, subprocess, sys, tarfile, threading, time, urllib.error, urllib.request, zipfile
+
+from comune import HOME, log
+
+CARTELLA = HOME / "studio" / "pezzi"
+HF = "https://huggingface.co/{}/resolve/{}/{}"
+_ST = ("Supertone/supertonic-3", "3cadd1ee6394adea1bd021217a0e650ede09a323")
+LLAMA_TAG = "b13636"          # versione provata: per cambiarla basta questo numero
+MARGINE = 5e9                 # byte da lasciare sempre liberi sul Mac
+
+
+def _hf(repo, nome, byte, sha, locale=None):
+    return {"url": HF.format(*repo, nome), "nome": locale or nome, "byte": byte, "sha": sha}
+
+
+CATALOGO = {
+    "voce": {"titolo": "Voce italiana (Supertonic 3, F2)", "file": [
+        _hf(_ST, "onnx/duration_predictor.onnx", 3700147, "c3eb91414d5ff8a7a239b7fe9e34e7e2bf8a8140d8375ffb14718b1c639325db"),
+        _hf(_ST, "onnx/text_encoder.onnx", 36416150, "c7befd5ea8c3119769e8a6c1486c4edc6a3bc8365c67621c881bbb774b9902ff"),
+        _hf(_ST, "onnx/tts.json", 8253, "42078d3aef1cd43ab43021f3c54f47d2d75ceb4e75f627f118890128b06a0d09"),
+        _hf(_ST, "onnx/unicode_indexer.json", 277676, "9bf7346e43883a81f8645c81224f786d43c5b57f3641f6e7671a7d6c493cb24f"),
+        _hf(_ST, "onnx/vector_estimator.onnx", 256534781, "883ac868ea0275ef0e991524dc64f16b3c0376efd7c320af6b53f5b780d7c61c"),
+        _hf(_ST, "onnx/vocoder.onnx", 101424195, "085de76dd8e8d5836d6ca66826601f615939218f90e519f70ee8a36ed2a4c4ba"),
+        _hf(_ST, "voice_styles/F2.json", 292423, "7c722c6a72707b1a77f035d67f0d1351ba187738e06f7683e8c72b1df3477fc6")]},
+    "testo4b": {"titolo": "Testi: Qwen3.5 4B", "file": [
+        _hf(("unsloth/Qwen3.5-4B-GGUF", "e87f176479d0855a907a41277aca2f8ee7a09523"), "Qwen3.5-4B-Q4_K_M.gguf", 2740937888,
+            "00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4", "modello.gguf")]},
+    "testo9b": {"titolo": "Testi: Qwen3.5 9B", "file": [
+        _hf(("unsloth/Qwen3.5-9B-GGUF", "3885219b6810b007914f3a7950a8d1b469d598a5"), "Qwen3.5-9B-Q4_K_M.gguf", 5680522464,
+            "03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8", "modello.gguf")]},
+    "llama": {"titolo": "Programma per i testi (llama.cpp)", "file": []},
+    "chrome": {"titolo": "Chrome per i disegni", "file": []},
+}
+
+
+class Annullato(Exception):
+    pass
+
+
+def dove(nome):
+    return CARTELLA / nome
+
+
+def pronto(nome):
+    d = dove(nome)
+    if nome == "llama":
+        return bool(llama())
+    if nome == "chrome":
+        from . import browser
+        return browser.trova() is not None
+    return all((d / f["nome"]).is_file() and (d / f["nome"]).stat().st_size == f["byte"] for f in CATALOGO[nome]["file"])
+
+
+def llama():
+    """Il programma llama-server scaricato, o None. CANALIAI_LLAMA lo sostituisce nelle prove."""
+    if os.environ.get("CANALIAI_LLAMA"):
+        return os.environ["CANALIAI_LLAMA"]
+    return next((str(p) for p in sorted(dove("llama").rglob("llama-server")) if os.access(p, os.X_OK)), None)
+
+
+def _apri(url, da=0):
+    r = urllib.request.Request(url, headers={"User-Agent": "CanaliAI-PC", **({"Range": f"bytes={da}-"} if da else {})})
+    return urllib.request.urlopen(r, timeout=60)
+
+
+def _sha(p):
+    h = hashlib.sha256()
+    with open(p, "rb") as f:
+        while x := f.read(1 << 22):
+            h.update(x)
+    return h.hexdigest()
+
+
+def scarica_file(url, dest, byte, sha, su_byte, annulla):
+    """Un file, con ripresa e tre tentativi. `sha` None solo per Chrome, che poi si controlla con la firma di Google."""
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    parte = dest.with_name("." + dest.name + ".parte")
+    for giro in range(4):
+        da = parte.stat().st_size if parte.exists() else 0
+        if byte and da > byte:
+            parte.unlink()
+            da = 0
+        try:
+            if not byte or da < byte:
+                with _apri(url, da) as r, open(parte, "ab" if da and r.status == 206 else "wb") as f:
+                    fatti = f.tell()
+                    while x := r.read(1 << 20):
+                        f.write(x)
+                        fatti += len(x)
+                        su_byte(fatti)
+                        if annulla():
+                            raise Annullato()
+            if byte and parte.stat().st_size != byte:
+                raise OSError("scaricamento interrotto")
+            if sha and _sha(parte) != sha:
+                parte.unlink()
+                raise OSError("file arrivato rovinato")
+            os.replace(parte, dest)
+            return
+        except urllib.error.HTTPError as e:
+            if e.code == 416:
+                parte.unlink(missing_ok=True)
+            elif e.code in (401, 403, 404):
+                raise OSError(f"il file non c'e' piu' (errore {e.code})") from e
+            errore = e
+        except OSError as e:
+            errore = e
+        for _ in range(2 + 6 * giro):
+            if annulla():
+                raise Annullato()
+            time.sleep(1)
+    raise OSError(f"non riesco a scaricare: {errore}")
+
+
+def _asset_llama():
+    """Il file per Mac Intel dalla pagina ufficiale, con l'impronta sha256 che GitHub pubblica per ogni file."""
+    base = os.environ.get("CANALIAI_GITHUB", "https://api.github.com")
+    with _apri(f"{base}/repos/ggml-org/llama.cpp/releases/tags/{LLAMA_TAG}") as r:
+        file = json.load(r)["assets"]
+    a = next((x for x in file if re.fullmatch(r"llama-.*-bin-macos-x64\.(zip|tar\.gz)", x["name"])), None)
+    if not a or not str(a.get("digest", "")).startswith("sha256:"):
+        raise OSError("sul sito di llama.cpp non trovo il file per Mac Intel con la sua impronta")
+    return a["browser_download_url"], a["name"], a["size"], a["digest"][7:]
+
+
+def _estrai(archivio, dest):
+    """Estrae senza mai scrivere fuori da `dest`."""
+    tmp = dest.with_name("." + dest.name + ".nuovo")
+    shutil.rmtree(tmp, ignore_errors=True)
+    tmp.mkdir(parents=True)
+    if archivio.name.endswith(".zip"):
+        if sys.platform == "darwin":       # conserva permessi, collegamenti e firma delle app
+            subprocess.run(["/usr/bin/ditto", "-x", "-k", str(archivio), str(tmp)], check=True)
+        else:
+            with zipfile.ZipFile(archivio) as z:
+                z.extractall(tmp)
+                for i in z.infolist():
+                    if i.external_attr >> 16 & stat.S_IXUSR:
+                        os.chmod(tmp / i.filename, 0o755)
+    else:
+        with tarfile.open(archivio) as t:
+            t.extractall(tmp, filter="data")
+    shutil.rmtree(dest, ignore_errors=True)
+    os.replace(tmp, dest)
+
+
+def _chrome(su_byte, annulla):
+    with _apri("https://googlechromelabs.github.io/chrome-for-testing/last-known-good-versions-with-downloads.json") as r:
+        s = json.load(r)["channels"]["Stable"]
+    url = next(x["url"] for x in s["downloads"]["chrome"] if x["platform"] == "mac-x64")
+    if not url.startswith("https://storage.googleapis.com/chrome-for-testing-public/"):
+        raise OSError("indirizzo di Chrome inatteso")
+    z = dove("chrome").with_name("chrome.zip")
+    scarica_file(url, z, None, None, su_byte, annulla)
+    _estrai(z, dove("chrome"))
+    z.unlink()
+    app = next(dove("chrome").rglob("*.app"))
+    if subprocess.run(["/usr/bin/codesign", "--verify", "--deep", str(app)], capture_output=True).returncode:
+        shutil.rmtree(dove("chrome"))
+        raise OSError("Chrome scaricato male: installa Google Chrome dal suo sito")
+
+
+class Scarichi:
+    """Un file alla volta, in un filo suo. `stato` e' quello che mostra la finestra."""
+
+    def __init__(self, finito=lambda: None):
+        self.coda, self.stato, self.finito, self._stop, self._b, self._filo = [], {}, finito, False, threading.Lock(), None
+
+    def chiedi(self, nomi):
+        with self._b:
+            self._stop = False
+            for n in nomi:
+                if n in CATALOGO and n not in self.coda and not pronto(n):
+                    self.coda.append(n)
+                    self.stato[n] = {"fase": "in coda"}
+            if self.coda and not (self._filo and self._filo.is_alive()):
+                self._filo = threading.Thread(target=self._lavora, daemon=True)
+                self._filo.start()
+
+    def ferma(self):
+        with self._b:
+            self._stop = True
+            for n in self.coda:
+                self.stato[n] = {"fase": "fermato"}
+
+    def attivo(self):
+        return bool(self.coda)
+
+    def _lavora(self):
+        while True:
+            with self._b:
+                if not self.coda or self._stop:
+                    self.coda.clear()
+                    break
+                n = self.coda[0]
+            try:
+                self._uno(n)
+                self.stato.pop(n, None)
+                log(f"scaricato: {CATALOGO[n]['titolo']}")
+            except Annullato:
+                self.stato[n] = {"fase": "fermato"}
+            except Exception as e:  # noqa: BLE001 - lo mostra la finestra, si riprova col pulsante
+                self.stato[n] = {"fase": "errore", "errore": str(e)[:200] or type(e).__name__}
+                log(f"scaricamento non riuscito ({n}): {e}")
+            with self._b:
+                if self.coda and self.coda[0] == n:
+                    self.coda.pop(0)
+        self.finito()
+
+    def _uno(self, n):
+        ferma = lambda: self._stop  # noqa: E731
+        file = CATALOGO[n]["file"]
+        if n == "llama":
+            url, nome, byte, sha = _asset_llama()
+            file = [{"url": url, "nome": nome, "byte": byte, "sha": sha}]
+        manca = [f for f in file if not ((dove(n) / f["nome"]).is_file() and (dove(n) / f["nome"]).stat().st_size == f["byte"])]
+        totale = sum(f["byte"] for f in file) or 4e8
+        CARTELLA.mkdir(parents=True, exist_ok=True)
+        gia = sum(p.stat().st_size for p in dove(n).rglob(".*.parte")) if dove(n).exists() else 0
+        libero = shutil.disk_usage(CARTELLA).free
+        serve = sum(f["byte"] for f in manca) - gia + MARGINE if file else 2e9 + MARGINE
+        if libero < serve:
+            raise OSError(f"spazio insufficiente sul Mac: servono {serve / 1e9:.0f} GB liberi, ce ne sono {libero / 1e9:.1f}")
+        prima = totale - sum(f["byte"] for f in manca) if file else 0
+        t0, b0 = time.time(), None
+
+        def su_byte(fatti):
+            nonlocal b0
+            ora = prima + fatti
+            b0 = ora if b0 is None else b0
+            v = (ora - b0) / max(0.5, time.time() - t0)
+            self.stato[n] = {"fase": "scarico", "progresso": round(min(1, ora / totale), 4), "fatti_mb": int(ora / 1e6), "totale_mb": int(totale / 1e6),
+                             "mancano_s": int((totale - ora) / v) if v > 1e4 else None}
+        if n == "chrome":
+            return _chrome(su_byte, ferma)
+        for f in manca:
+            scarica_file(f["url"], dove(n) / f["nome"], f["byte"], f["sha"], su_byte, ferma)
+            prima += f["byte"]
+        if n == "llama":
+            a = dove(n) / file[0]["nome"]
+            fuori = a.with_name(a.name)
+            tmp = CARTELLA / a.name
+            os.replace(fuori, tmp)
+            _estrai(tmp, dove(n))
+            tmp.unlink()
+            exe = llama()
+            if not exe or subprocess.run([exe, "--version"], capture_output=True, timeout=60).returncode:
+                shutil.rmtree(dove(n), ignore_errors=True)
+                raise OSError("il programma per i testi non parte su questo Mac")
+
+
+def ffmpeg():
+    """ffmpeg gia' pronto dentro il pacchetto imageio-ffmpeg (nessuna installazione a parte)."""
+    if os.environ.get("CANALIAI_FFMPEG"):
+        return os.environ["CANALIAI_FFMPEG"]
+    import imageio_ffmpeg
+    return imageio_ffmpeg.get_ffmpeg_exe()

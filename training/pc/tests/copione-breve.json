@@ -1,0 +1,5 @@
+{"titolo": "Perché il mare è salato?", "formato": "vertical", "look": "documentary", "variante": 1, "mood": "calm", "seme": 31,
+ "scene": [
+  {"stile": "reveal", "titolo": "Il mare è salato", "sotto": "scienza in breve", "testo": "Perché il mare è salato, ma i fiumi no?"},
+  {"stile": "turntable", "titolo": "Quanto sale", "testo": "In un litro d'acqua ci sono 35 grammi di sale."},
+  {"stile": "city", "testo": "Lo portano i fiumi, dalle rocce. Iscriviti per altri."}]}
