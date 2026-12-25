@@ -40,7 +40,8 @@ ricomincia ogni N ore.
 | **Critico** | Dà un voto al copione (gancio, fatti, ritmo); sotto 7/10 lo fa riscrivere. Ogni agente riprova da solo se il JSON non è valido. | `Agents/Agents.swift` |
 | **Sottotitoli** | Parola per parola, a gruppi di 4, con animazione "pop" e la parola detta colorata: la tecnica dei migliori Shorts. | `Resources/Scene/index.html` |
 | **Musica ed effetti** | Generati dall'app secondo stile e atmosfera, con i tagli sul battito; si abbassano quando parla la voce; nessun copyright. | `Render/MusicEngine.swift`, `Render/SFXEngine.swift`, `Render/AudioMaster.swift` |
-| **Miniatura** | Il fotogramma col titolo, caricato in automatico (serve il canale verificato su youtube.com/verify). | `Render/SceneRenderer.swift` |
+| **Copertine** | Tre proposte per ogni video: soggetto 3D della scena e 2-4 parole enormi, prese dal copione. Il voto si misura sui pixel a 160 px. Short: anche 1080x1920, messa a elaborazione finita. Si scelgono e riscrivono nell'Editor (serve il canale verificato su youtube.com/verify). | `Resources/Scene/copertina.js`, `Render/CopertinaMaker.swift`, `Agents/TestoCopertina.swift` |
+| **Altre lingue** | Per canale: titolo, descrizione, sottotitoli .srt e, se vuoi, audio doppiato. Ogni riga tradotta passa i controlli (numeri, nomi, lingua) o non va online. L'audio si carica a mano da YouTube Studio: l'API non lo permette. | `Agents/Traduttore.swift`, `Store/Sottotitoli.swift`, `Render/Doppiaggio.swift`, `YouTube/YouTubeExtra.swift` |
 | **Addestramento** | Distillazione da un modello grande + LoRA sul Mac; esempi scritti a mano già pronti. Vedi `training/README.md`. | `training/` |
 | **Editor** | Titolo, descrizione, tag, data di uscita; scene modificabili (stile, forma, narrazione, testo), anteprima 3D dal vivo, rendering, condivisione, caricamento. | `Views/EditorView.swift` |
 
@@ -85,8 +86,8 @@ Sideloadly o AltStore, che lo firmano con il tuo Apple ID.
 
 ## Limiti da sapere
 
-- **Quota API:** 10.000 unità al giorno per progetto Google Cloud. Un caricamento costa circa 1.600 unità, quindi circa
-  **6 video al giorno in totale**. Per averne di più bisogna chiedere un aumento di quota a Google.
+- **Quota API:** i caricamenti hanno un conteggio a parte (di serie 100 al giorno). Il resto usa 10.000 unità al giorno per
+  progetto Google Cloud: copertina 50, titoli tradotti circa 50, **sottotitoli 400 per ogni lingua**.
 - **App non verificata:** finché Google non verifica il progetto, i video caricati tramite API possono restare **privati**.
   Per sbloccarli serve l'*audit* della YouTube API (modulo di Google).
 - **Regole di YouTube:** i canali fatti in serie con contenuti ripetitivi vengono demonetizzati ("contenuti non autentici/ripetitivi").

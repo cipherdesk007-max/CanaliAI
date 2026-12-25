@@ -132,6 +132,7 @@ struct ChannelSettingsView: View {
             } header: { Text("Stile video") } footer: {
                 Text("Aspetto automatico: lo decide l'argomento e non si ripete negli ultimi video. Lo puoi cambiare anche nel singolo video, nell'editor. Video lunghi: 4-6 minuti in 16:9, spiegati a capitoli (con i capitoli di YouTube nella descrizione). Gli Shorts sono sempre 9:16 quando il canale fa entrambi.")
             }
+            LingueSection(channelId: channelId)
             Section {
                 if c.lessons.isEmpty { Text("Ancora nessuna lezione: si riempie da sola con i video.").foregroundStyle(.secondary) }
                 ForEach(c.lessons, id: \.self) { Text($0).font(.caption) }

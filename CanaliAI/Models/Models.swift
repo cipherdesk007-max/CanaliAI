@@ -49,6 +49,12 @@ struct Channel: Identifiable, Codable, Hashable {
     /// Usa i colori della palette del canale al posto di quelli del look.
     var brandPalette: Bool? = nil
     var defaultMood: VideoMood? = nil
+    /// Altre lingue dei video ("en", "es"...): titolo, descrizione e sottotitoli tradotti (Agents/Traduttore.swift).
+    var lingueExtra: [String]? = nil
+    /// Carica i sottotitoli su YouTube: serve un permesso in piu' di Google, chiesto solo a chi lo accende.
+    var sottotitoliSuYouTube: Bool? = nil
+    /// Prepara anche i file audio doppiati (da caricare a mano: l'API di YouTube non lo permette).
+    var audioDoppiato: Bool? = nil
     var isConnected: Bool { !youtubeChannelId.isEmpty }
 
     /// Canale pronto sull'intelligenza artificiale: Shorts 3D + video lunghi che spiegano, in italiano.
@@ -309,6 +315,15 @@ struct VideoProject: Identifiable, Codable, Hashable {
     /// l'autopilota non lo carica da solo.
     var factsChecked: Bool? = nil
 
+    /// Le proposte di copertina e quella scelta (Render/CopertinaMaker.swift).
+    var copertina: Copertina? = nil
+    var traduzioni: [Traduzione]? = nil
+    /// Nome della cartella di questo video dentro a quella del canale (copertine e lingue).
+    var cartella: String? = nil
+    /// Cose ancora da mandare su YouTube dopo il video ("copertina", "lingue", "sottotitoli:en"...) e tentativi fatti.
+    var daFinire: [String]? = nil
+    var tentativi: Int? = nil
+
     /// Cambia aspetto tenendo allineata la palette (la usano anche miniatura e video vecchi).
     mutating func setLook(_ l: VideoLook, variant: Int, brand: Palette? = nil) {
         look = l
@@ -390,4 +405,46 @@ struct SceneSpec: Codable {
                      object: $0.object, data: $0.data)
         }
     }
+}
+
+/// Le copertine di un video: di solito tre proposte, piu' il testo scelto dall'agente per ognuna.
+struct Copertina: Codable, Hashable {
+    /// Parole della copertina e scena da cui viene il soggetto.
+    struct Testo: Codable, Hashable {
+        var parole: String
+        var scena: Int
+        /// Scritto da una persona nell'Editor: si usa cosi' com'e'.
+        var aMano: Bool? = nil
+    }
+    struct Proposta: Codable, Hashable, Identifiable {
+        var id: String { stile }
+        /// fianco, adesivo, targa (Resources/Scene/copertina.js).
+        var stile: String
+        var testo: Testo
+        var punti: Double
+        var difetti: [String]
+        /// Percorsi dentro Documents: 1280x720 e, per gli Short, 1080x1920.
+        var file: String
+        var verticale: String?
+    }
+    var testi: [Testo] = []
+    var proposte: [Proposta] = []
+    var scelta: String? = nil
+    /// Scelta con un tocco: le rigenerazioni non la cambiano piu' da sole.
+    var sceltaAMano: Bool? = nil
+}
+
+/// Titolo, descrizione e frasi di un video in un'altra lingua. Si usa solo se `problemi` e' vuoto e il testo di partenza e' ancora quello.
+struct Traduzione: Codable, Hashable, Identifiable {
+    var id: String { lingua }
+    var lingua: String
+    var titolo: String = ""
+    var descrizione: String = ""
+    var capitoli: [String] = []
+    /// Una riga per ogni scena, nello stesso ordine.
+    var righe: [String] = []
+    var impronta: String
+    var problemi: [String] = []
+    /// File audio doppiato (percorso dentro Documents).
+    var audio: String? = nil
 }

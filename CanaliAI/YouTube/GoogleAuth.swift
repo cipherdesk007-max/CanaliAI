@@ -34,7 +34,11 @@ final class GoogleAuth: NSObject, ASWebAuthenticationPresentationContextProvidin
         var refreshToken: String
         var expiry: Date
         var email: String
+        /// Permessi dati da Google (nil = accesso fatto con una versione vecchia).
+        var scope: String? = nil
     }
+    /// I sottotitoli chiedono un permesso in piu' (YouTubeExtra.permessoSottotitoli).
+    static func puoSottotitoli(_ c: Channel) -> Bool { Keychain.load(c.id)?.scope?.contains(YouTubeExtra.permessoSottotitoli) ?? false }
 
     enum AuthError: LocalizedError {
         case missingClientId, cancelled, failed(String)
@@ -52,7 +56,7 @@ final class GoogleAuth: NSObject, ASWebAuthenticationPresentationContextProvidin
     }
 
     /// Apre il login Google e restituisce i token del canale scelto.
-    func signIn() async throws -> Tokens {
+    func signIn(extra: [String] = []) async throws -> Tokens {
         guard !clientId.isEmpty else { throw AuthError.missingClientId }
         let verifier = Self.randomURLSafe(64)
         let challenge = Data(SHA256.hash(data: Data(verifier.utf8))).base64URL
@@ -62,7 +66,7 @@ final class GoogleAuth: NSObject, ASWebAuthenticationPresentationContextProvidin
             .init(name: "client_id", value: clientId),
             .init(name: "redirect_uri", value: redirectURI),
             .init(name: "response_type", value: "code"),
-            .init(name: "scope", value: Self.scopes.joined(separator: " ")),
+            .init(name: "scope", value: (Self.scopes + extra).joined(separator: " ")),
             .init(name: "code_challenge", value: challenge),
             .init(name: "code_challenge_method", value: "S256"),
             .init(name: "state", value: state),
@@ -98,7 +102,7 @@ final class GoogleAuth: NSObject, ASWebAuthenticationPresentationContextProvidin
         }
         let email = Self.emailFromIdToken(json["id_token"] as? String) ?? ""
         return Tokens(accessToken: access, refreshToken: refresh,
-                      expiry: Date().addingTimeInterval((json["expires_in"] as? Double ?? 3600) - 60), email: email)
+                      expiry: Date().addingTimeInterval((json["expires_in"] as? Double ?? 3600) - 60), email: email, scope: json["scope"] as? String)
     }
 
     /// Token valido per un canale: lo rinnova se scaduto.

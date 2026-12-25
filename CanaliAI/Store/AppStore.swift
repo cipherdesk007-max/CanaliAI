@@ -444,6 +444,8 @@ final class AppStore: ObservableObject {
         // salva solo la memoria, senza sovrascrivere altre modifiche fatte nel frattempo al canale
         if var latest = self.channel(channel.id) { latest.lessons = channel.lessons; update(latest) }
         await team.publisher(&p, channel: channel, all: projects)
+        await team.copertinista(&p, channel: channel)
+        await team.traduttore(&p, channel: self.channel(channel.id) ?? channel)
         p.prompts = await collector.all()
         update(p)
         if let latest = self.channel(channel.id) { writeChannelFolder(latest) }
@@ -609,6 +611,7 @@ final class AppStore: ObservableObject {
             p.videoFile = final.lastPathComponent
             if FileManager.default.fileExists(atPath: thumb.path) { p.thumbnailFile = thumb.lastPathComponent }
             p.status = .rendered
+            await dopoIlVideo(&p, channel: channel)   // copertine, sottotitoli, lingue
             log("Rendering", "pronto: \(p.youtubeTitle)")
         } catch {
             p.status = .failed
@@ -633,6 +636,8 @@ final class AppStore: ObservableObject {
         progress = 0
         defer { busy = nil }
         do {
+            await primaDiCaricare(&p, channel: channel)
+            busy = "Caricamento su \(channel.title)"
             let token = try await GoogleAuth.shared.accessToken(for: channel)
             let id = try await YouTubeAPI.upload(file: file, project: p, channel: channel, token: token) { f in
                 Task { @MainActor [weak self] in self?.progress = f }
@@ -640,10 +645,8 @@ final class AppStore: ObservableObject {
             p.youtubeVideoId = id
             p.status = .uploaded
             cleanStorage()
-            if let t = p.thumbnailFile {
-                do { try await YouTubeAPI.setThumbnail(videoId: id, file: videosDir.appendingPathComponent(t), token: token) }
-                catch { log("Editore", "miniatura non impostata (verifica il canale su youtube.com/verify): \(error.localizedDescription)") }
-            }
+            p.daFinire = YouTubeExtra.daFare(p, channel)
+            p.tentativi = nil
             log("Editore", "pubblicato su \(channel.title): https://youtu.be/\(id)")
         } catch {
             // il video resta pronto: si ritenta al prossimo giro dell'autopilota (o a mano)
@@ -655,9 +658,10 @@ final class AppStore: ObservableObject {
             log("Editore", "caricamento non riuscito: \(error.localizedDescription)")
         }
         update(p)
+        if p.status == .uploaded { Task { await finisciPubblicazione(p.id) } }   // lingue, sottotitoli e copertina
     }
 
-    /// La quota gratuita di YouTube (10.000 unita' al giorno, un video ne usa ~1.650) si azzera
+    /// La quota gratuita di YouTube (10.000 unita' al giorno) si azzera
     /// a mezzanotte ora del Pacifico (le 9:00 in Italia).
     var quotaBlockedUntil: Date? {
         get { UserDefaults.standard.object(forKey: "quotaBlockedUntil") as? Date }
@@ -713,6 +717,7 @@ final class AppStore: ObservableObject {
             }
         }
         save()
+        await finisciTutte()
     }
 
     /// Se la domanda chiedeva i numeri dei fatti, anche la risposta d'esempio li ha: altrimenti il modello impara a non citarli.

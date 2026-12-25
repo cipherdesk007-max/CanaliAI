@@ -255,6 +255,7 @@ final class MacStudio: ObservableObject {
         p.lastError = nil
         store.update(p)
         c.elimina(id)
+        await store.copertineSeMancano(p.id)
         store.log("Mac", String(format: "video pronto: %.0f s di video fatti in %.0f s%@", p.totalDuration, e.video?.secondi_lavoro ?? 0, e.video?.lufs.map { String(format: ", %.1f LUFS", $0) } ?? ""))
     }
 
