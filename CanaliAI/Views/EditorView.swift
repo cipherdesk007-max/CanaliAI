@@ -98,6 +98,8 @@ struct EditorView: View {
                     Task { await store.render(p); reload() }
                 } label: { Label("Renderizza video (voce + 3D)", systemImage: "film") }
                 .disabled(store.working || p.shots.isEmpty)
+                MacFalloButton(project: p, store: store, prima: save, dopo: reload)
+                    .disabled(store.working || p.shots.isEmpty)
 
                 if let url = store.videoURL(p), FileManager.default.fileExists(atPath: url.path) {
                     VideoPlayer(player: player).frame(height: p.format == .vertical ? 420 : 220)

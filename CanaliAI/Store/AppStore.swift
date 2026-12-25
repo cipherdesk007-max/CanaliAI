@@ -74,6 +74,7 @@ final class AppStore: ObservableObject {
             MainActor.assumeIsolated { self?.handleMemoryWarning() }
         }
         if !FileManager.default.fileExists(atPath: dbURL.path) { save() }  // cosi' il Mac (USB) trova l'app
+        MacStudio.shared.avvia(self)
     }
 
     /// Impostazioni messe a mano in File > CanaliAI (canaliai-setup.json).
@@ -179,7 +180,7 @@ final class AppStore: ObservableObject {
         }
     }
     var team: AgentTeam {
-        AgentTeam(engine: engine) { [weak self] a, m in await MainActor.run { self?.log(a, m) } }
+        AgentTeam(engine: MacStudio.shared.scrittore(engine)) { [weak self] a, m in await MainActor.run { self?.log(a, m) } }
     }
 
     // MARK: canali
@@ -451,17 +452,13 @@ final class AppStore: ObservableObject {
     /// Video fatti dalle versioni vecchie quando il modello non rispondeva: tutti uguali, non si rifanno e non si pubblicano.
     static let templateMessage = "Questo video usa le vecchie frasi fisse, uguali per tutti: crea un video nuovo oppure riscrivi le scene nell'editor."
 
-    /// Voce + rendering 3D + mux. Libera il modello MLX prima, per lasciare la RAM al rendering.
-    func render(_ project: VideoProject) async {
-        guard let channel = channel(project.channelId) else { return }
-        guard project.shots.contains(where: { !$0.narration.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }) else {
-            errorMessage = "Questo video non ha un copione: scrivi le scene nell'editor oppure crea un video nuovo."
-            return
-        }
+    /// Progetto pronto da girare, uguale se lo fa l'iPhone o il Mac. nil = vecchie frasi fisse, il video non si fa.
+    /// Regole prima della voce: tagli e cambi di stile dopo sposterebbero testi, musica ed effetti.
+    func prepared(_ project: VideoProject, channel: Channel) -> VideoProject? {
         guard !ScriptParser.isTemplateScript(project.shots.map(\.narration)) else {
             errorMessage = Self.templateMessage
             log("Rendering", "fermato: \(project.youtubeTitle) usa le vecchie frasi fisse")
-            return
+            return nil
         }
         var p = withLook(project)
         // scene aggiunte nell'editor e lasciate vuote: niente voce e niente titolo, non si mostrano
@@ -469,8 +466,34 @@ final class AppStore: ObservableObject {
         for i in p.shots.indices where p.shots[i].narration == Shot.oldPlaceholder { p.shots[i].narration = "" }
         p.shots.removeAll { $0.isBlank }
         if p.shots.count < count { log("Rendering", "tolte \(count - p.shots.count) scene vuote") }
-        // regole prima della voce: tagli e cambi di stile dopo sposterebbero testi, musica ed effetti
         RuleBook.enforce(&p, channel: channel)
+        return p
+    }
+
+    func narrationRequest(_ p: VideoProject, channel: Channel) -> NarrationRequest {
+        var ask = NarrationRequest(lines: p.shots.map(\.narration), styles: p.shots.map(\.style.rawValue),
+                                   hasTitle: p.shots.map { !$0.title.isEmpty }, chapters: p.shots.map(\.chapter))
+        ask.voiceId = channel.voiceIdentifier
+        ask.language = channel.language
+        ask.music = channel.music
+        ask.seed = p.seed
+        ask.look = p.look?.rawValue
+        ask.mood = (p.mood ?? channel.defaultMood)?.rawValue
+        // la musica non si ripete rispetto all'ultimo video fatto per questo canale
+        ask.avoidSignature = projects.filter { $0.channelId == p.channelId && $0.id != p.id && $0.audioSignature != nil }
+            .max { $0.createdAt < $1.createdAt }?.audioSignature
+        return ask
+    }
+
+    /// Voce + rendering 3D + mux. Libera il modello MLX prima, per lasciare la RAM al rendering.
+    func render(_ project: VideoProject) async {
+        guard let channel = channel(project.channelId) else { return }
+        guard project.shots.contains(where: { !$0.narration.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }) else {
+            errorMessage = "Questo video non ha un copione: scrivi le scene nell'editor oppure crea un video nuovo."
+            return
+        }
+        guard var p = prepared(project, channel: channel) else { return }
+        if await MacStudio.shared.prova(p, canale: channel, store: self) { return }  // l'ha fatto il Mac
         p.status = .rendering
         p.lastError = nil
         update(p)
@@ -491,17 +514,7 @@ final class AppStore: ObservableObject {
             }
             log("Voce", "sintetizzo \(p.shots.count) frasi")
             if let warn = VoiceEngine.notice(voiceId: channel.voiceIdentifier, language: channel.language) { log("Voce", warn) }
-            var ask = NarrationRequest(lines: p.shots.map(\.narration), styles: p.shots.map(\.style.rawValue),
-                                       hasTitle: p.shots.map { !$0.title.isEmpty }, chapters: p.shots.map(\.chapter))
-            ask.voiceId = channel.voiceIdentifier
-            ask.language = channel.language
-            ask.music = channel.music
-            ask.seed = p.seed
-            ask.look = p.look?.rawValue
-            ask.mood = (p.mood ?? channel.defaultMood)?.rawValue
-            // la musica non si ripete rispetto all'ultimo video fatto per questo canale
-            ask.avoidSignature = projects.filter { $0.channelId == p.channelId && $0.id != p.id && $0.audioSignature != nil }
-                .max { $0.createdAt < $1.createdAt }?.audioSignature
+            let ask = narrationRequest(p, channel: channel)
             let narration = try await VoiceEngine().buildNarration(ask, to: base.appendingPathExtension("caf"))
             for i in p.shots.indices where i < narration.shotDurations.count {
                 p.shots[i].duration = narration.shotDurations[i]
@@ -723,11 +736,15 @@ final class AppStore: ObservableObject {
                             break  // stesso modello, stesso problema: si riprova al prossimo giro
                         }
                         if Task.isCancelled { break }
+                        // col Mac collegato: lui fa questo video mentre l'iPhone passa al prossimo
+                        if MacStudio.shared.affida(p, altri: done + max(1, channel.videosPerDay) - slot - 1, store: self) { continue }
                         await render(p)
                         if autoUpload, let ready = projects.first(where: { $0.id == p.id }), ready.status == .rendered {
                             await upload(ready)
                         }
                     }
+                    await MacStudio.shared.raccogli(self)
+                    if autoUpload && channel.isConnected { await uploadPending(channel: channel) }
                 }
                 if !continuous || only != nil || Task.isCancelled { break }
                 log("Autopilota", "prossimo giro tra \(everyHours) ore (tieni l'app aperta)")

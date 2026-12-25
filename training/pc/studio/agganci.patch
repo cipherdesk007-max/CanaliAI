@@ -1,0 +1,106 @@
+diff --git a/CanaliAI/Store/AppStore.swift b/CanaliAI/Store/AppStore.swift
+index 53d001a..dda5198 100644
+--- a/CanaliAI/Store/AppStore.swift
++++ b/CanaliAI/Store/AppStore.swift
+@@ -75,6 +75,7 @@ final class AppStore: ObservableObject {
+             MainActor.assumeIsolated { self?.handleMemoryWarning() }
+         }
+         if !FileManager.default.fileExists(atPath: dbURL.path) { save() }  // cosi' il Mac (USB) trova l'app
++        MacStudio.shared.avvia(self)
+     }
+ 
+     /// Impostazioni preparate dal Mac via USB (training/pc/usb_sync.py) o messe a mano in File > CanaliAI.
+@@ -184,7 +185,7 @@ final class AppStore: ObservableObject {
+         }
+     }
+     var team: AgentTeam {
+-        AgentTeam(engine: engine) { [weak self] a, m in await MainActor.run { self?.log(a, m) } }
++        AgentTeam(engine: MacStudio.shared.scrittore(engine)) { [weak self] a, m in await MainActor.run { self?.log(a, m) } }
+     }
+ 
+     // MARK: canali
+@@ -448,6 +449,7 @@ final class AppStore: ObservableObject {
+             errorMessage = "Questo video non ha un copione: scrivi le scene nell'editor oppure crea un video nuovo."
+             return
+         }
++        if await MacStudio.shared.prova(project, canale: channel, store: self) { return }  // l'ha fatto il Mac
+         var p = project
+         p.status = .rendering
+         p.lastError = nil
+@@ -689,11 +691,15 @@ final class AppStore: ObservableObject {
+                             break  // stesso modello, stesso problema: si riprova al prossimo giro
+                         }
+                         if Task.isCancelled { break }
++                        // col Mac collegato: lui fa questo video mentre l'iPhone passa al prossimo
++                        if MacStudio.shared.affida(p, altri: done + max(1, channel.videosPerDay) - slot - 1, store: self) { continue }
+                         await render(p)
+                         if autoUpload, let ready = projects.first(where: { $0.id == p.id }), ready.status == .rendered {
+                             await upload(ready)
+                         }
+                     }
++                    await MacStudio.shared.raccogli(self)
++                    if autoUpload && channel.isConnected { await uploadPending(channel: channel) }
+                 }
+                 if !continuous || only != nil || Task.isCancelled { break }
+                 log("Autopilota", "prossimo giro tra \(everyHours) ore (tieni l'app aperta)")
+diff --git a/CanaliAI/Views/AgentsView.swift b/CanaliAI/Views/AgentsView.swift
+index 37a7601..79ddc68 100644
+--- a/CanaliAI/Views/AgentsView.swift
++++ b/CanaliAI/Views/AgentsView.swift
+@@ -108,6 +108,7 @@ struct SettingsView: View {
+                 }
+                 PCSection()
+                 USBSection()
++                MacStudioSection()
+                 ModelImportSection()
+                 Section {
+                     Toggle("Tieni sul telefono solo cio' che serve", isOn: $store.keepOnlyNeeded)
+diff --git a/CanaliAI/Views/EditorView.swift b/CanaliAI/Views/EditorView.swift
+index 8247cdd..9c56b9b 100644
+--- a/CanaliAI/Views/EditorView.swift
++++ b/CanaliAI/Views/EditorView.swift
+@@ -98,6 +98,8 @@ struct EditorView: View {
+                     Task { await store.render(p); reload() }
+                 } label: { Label("Renderizza video (voce + 3D)", systemImage: "film") }
+                 .disabled(store.working || p.shots.isEmpty)
++                MacFalloButton(project: p, store: store, prima: save, dopo: reload)
++                    .disabled(store.working || p.shots.isEmpty)
+ 
+                 if let url = store.videoURL(p), FileManager.default.fileExists(atPath: url.path) {
+                     VideoPlayer(player: player).frame(height: p.format == .vertical ? 420 : 220)
+diff --git a/training/pc/CanaliAI-PC.command b/training/pc/CanaliAI-PC.command
+index 4be935b..613971b 100755
+--- a/training/pc/CanaliAI-PC.command
++++ b/training/pc/CanaliAI-PC.command
+@@ -50,14 +50,14 @@ if [ ! -x "$PY" ] || ! "$PY" -c "import torch" 2>/dev/null; then
+ fi
+ 
+ # Librerie: solo versioni gia' pronte per questo Mac (mai compilare) e solo se l'elenco e' cambiato.
+-TIMBRO="$(cat requirements.txt vincoli-mac-intel.txt | shasum | cut -c1-40)"
++TIMBRO="$(cat requirements.txt vincoli-mac-intel.txt studio/requisiti.txt | shasum | cut -c1-40)"
+ if [ "$(cat "$ENV/.canaliai-librerie" 2>/dev/null)" != "$TIMBRO" ] \
+-   || ! "$PY" -c "import transformers, peft, pymobiledevice3, psutil, webview" 2>/dev/null; then
++   || ! "$PY" -c "import transformers, peft, pymobiledevice3, psutil, webview, onnxruntime, imageio_ffmpeg" 2>/dev/null; then
+   echo "Installo le librerie (qualche minuto)…"
+   if [ "$(uname -m)" = x86_64 ]; then
+-    "$PY" -m pip install -q --only-binary :all: --no-binary proxy_tools -c vincoli-mac-intel.txt -r requirements.txt
++    "$PY" -m pip install -q --only-binary :all: --no-binary proxy_tools -c vincoli-mac-intel.txt -r requirements.txt -r studio/requisiti.txt
+   else
+-    "$PY" -m pip install -q --prefer-binary -r requirements.txt
++    "$PY" -m pip install -q --prefer-binary -r requirements.txt -r studio/requisiti.txt
+   fi || fail "installazione delle librerie non riuscita"
+   echo "$TIMBRO" > "$ENV/.canaliai-librerie"
+ fi
+diff --git a/training/pc/motore.py b/training/pc/motore.py
+index 7a78572..968e56a 100644
+--- a/training/pc/motore.py
++++ b/training/pc/motore.py
+@@ -596,6 +596,8 @@ def main():
+     signal.signal(signal.SIGTERM, lambda *_: m.spegni())
+     signal.signal(signal.SIGINT, lambda *_: m.spegni())
+     import gui
++    from studio.innesto import innesta
++    innesta(m)                       # il Mac fa anche i video (studio/)
+     server = gui.avvia_server(m, int(os.environ.get("CANALIAI_PORTA", PORTA)))
+     m.avvio()
+     threading.Thread(target=m.ciclo_lavori, daemon=True).start()

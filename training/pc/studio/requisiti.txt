@@ -1,0 +1,11 @@
+# Librerie in piu' per i video sul Mac: solo pacchetti gia' pronti per Mac Intel con macOS 13, niente compilazioni.
+# Calcolate insieme a ../requirements.txt senza cambiare nessuna delle versioni di ../vincoli-mac-intel.txt:
+#   MACOSX_DEPLOYMENT_TARGET=13.0 uv pip compile --python-platform x86_64-apple-darwin --python-version 3.12 --only-binary :all: studio/requisiti.txt
+onnxruntime==1.23.2        # la voce; ultima versione con il pacchetto per Mac Intel (macosx_13_0_x86_64)
+imageio-ffmpeg==0.6.0      # porta con se' ffmpeg 7.1 con VideoToolbox e AAC di Apple
+coloredlogs==15.0.1
+flatbuffers==26.12.11
+humanfriendly==10.1
+mpmath==1.3.0
+protobuf==7.37.1
+sympy==1.14.0

@@ -85,6 +85,7 @@ struct SettingsView: View {
                 } footer: {
                     Text("Il Ricercatore legge su Wikipedia i fatti dell'argomento (gratis, senza chiavi) e li passa agli autori: il modello sbaglia molto meno. Senza rete il video si fa lo stesso.")
                 }
+                MacStudioSection()
                 ModelImportSection()
                 Section {
                     Toggle("Tieni sul telefono solo cio' che serve", isOn: $store.keepOnlyNeeded)

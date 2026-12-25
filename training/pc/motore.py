@@ -675,6 +675,8 @@ def main():
     signal.signal(signal.SIGTERM, lambda *_: m.spegni())
     signal.signal(signal.SIGINT, lambda *_: m.spegni())
     import gui
+    from studio.innesto import innesta
+    innesta(m)                       # il Mac fa anche i video (studio/)
     server = gui.avvia_server(m, int(os.environ.get("CANALIAI_PORTA", PORTA)))
     m.avvio()
     threading.Thread(target=m.ciclo_lavori, daemon=True).start()

@@ -50,14 +50,14 @@ if [ ! -x "$PY" ] || ! "$PY" -c "import torch" 2>/dev/null; then
 fi
 
 # Librerie: solo versioni già pronte per questo Mac (mai compilare) e solo se l'elenco è cambiato.
-TIMBRO="$(cat requirements.txt vincoli-mac-intel.txt | shasum | cut -c1-40)"
+TIMBRO="$(cat requirements.txt vincoli-mac-intel.txt studio/requisiti.txt | shasum | cut -c1-40)"
 if [ "$(cat "$ENV/.canaliai-librerie" 2>/dev/null)" != "$TIMBRO" ] \
-   || ! "$PY" -c "import transformers, peft, pymobiledevice3, psutil, webview" 2>/dev/null; then
+   || ! "$PY" -c "import transformers, peft, pymobiledevice3, psutil, webview, onnxruntime, imageio_ffmpeg" 2>/dev/null; then
   echo "Installo le librerie (qualche minuto)…"
   if [ "$(uname -m)" = x86_64 ]; then
-    "$PY" -m pip install -q --only-binary :all: --no-binary proxy_tools -c vincoli-mac-intel.txt -r requirements.txt
+    "$PY" -m pip install -q --only-binary :all: --no-binary proxy_tools -c vincoli-mac-intel.txt -r requirements.txt -r studio/requisiti.txt
   else
-    "$PY" -m pip install -q --prefer-binary -r requirements.txt
+    "$PY" -m pip install -q --prefer-binary -r requirements.txt -r studio/requisiti.txt
   fi || fail "installazione delle librerie non riuscita"
   echo "$TIMBRO" > "$ENV/.canaliai-librerie"
 fi
