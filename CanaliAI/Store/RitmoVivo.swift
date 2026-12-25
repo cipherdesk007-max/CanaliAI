@@ -64,13 +64,21 @@ enum RitmoVivo {
         con {
             $0.ritmo.lavorato(lavoro, Date())
             $0.ultimaRisposta = lavoro
-            if PassoAI.lungo { $0.diario.risposta(m, modello: modello) }
+            if PassoAI.lungo { $0.diario.risposta(m, modello: modello, semplice: PassoAI.semplice) }
         }
         segna()
         salva()
     }
-    /// Lavoro del chip senza il dettaglio dei token (modelli importati, foto, prove).
-    static func lavorato(da inizio: Date) { con { $0.ritmo.lavorato(Date().timeIntervalSince(inizio), Date()) } }
+    /// Lavoro del chip senza il dettaglio dei token (modelli importati, foto, prove). `modello`: ha risposto a una domanda, e nel diario va contata.
+    static func lavorato(da inizio: Date, modello: String? = nil) {
+        let s = max(0, Date().timeIntervalSince(inizio))
+        con {
+            $0.ritmo.lavorato(s, Date())
+            $0.ultimaRisposta = s
+            if PassoAI.lungo, let modello { $0.diario.risposta(secondi: s, modello: modello) }
+        }
+        if modello != nil { segna(); salva() }
+    }
     static func caricato() { con { $0.diario.caricato() } }
 
     /// Calore critico: si aspetta che scenda (al massimo 10 minuti), poi si riparte piano.

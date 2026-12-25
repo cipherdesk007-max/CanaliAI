@@ -205,6 +205,7 @@ final class SceneRenderer: NSObject {
                 let left = Date().timeIntervalSince(started) / Double(i + 1) * Double(total - i)
                 if left > 90 { overlay.setText("Rendering 3D, mancano circa \(Int((left / 60).rounded(.up))) min: non chiudere l'app") }
             }
+            let costo = Date().timeIntervalSince(partenza)     // prima dell'eventuale attesa: quella e' riposo, non lavoro
             // un respiro dopo ogni fotogramma, in proporzione a quanto e' costato; a calore critico ci si ferma finche' scende
             if i % 30 == 0 {
                 RitmoVivo.leggiBatteria()
@@ -215,7 +216,7 @@ final class SceneRenderer: NSObject {
                     overlay.setText("Rendering 3D, riprendo: non chiudere l'app")
                 }
             }
-            let respiro = max(Notte.respiro(Livelli.calore, notte: ModalitaNotte.shared.attiva), RitmoVivo.fotogramma(Date().timeIntervalSince(partenza)))
+            let respiro = max(Notte.respiro(Livelli.calore, notte: ModalitaNotte.shared.attiva), RitmoVivo.fotogramma(costo))
             if respiro > 0 { try await Task.sleep(nanoseconds: UInt64(respiro * 1_000_000_000)) }
             if i % 15 == 0 {
                 overlay.setProgress(Double(i + 1) / Double(total))

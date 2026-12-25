@@ -5,7 +5,7 @@ T=$(mktemp -d); trap 'rm -rf "$T"' EXIT; male=()
 giro() { local n=$1; shift; echo "== $n"; if "$@" > "$T/uscita" 2>&1; then tail -1 "$T/uscita"; else male+=("$n"); grep -E "error:|^ *NO |^KO" "$T/uscita" | head -20; tail -5 "$T/uscita"; fi; }
 sola() { $SWC "${@}" -o "$T/sola" && "$T/sola"; }
 giro modelli sola CanaliAI/Agents/ModelTier.swift tools/prove/main.swift
-giro fresco sola CanaliAI/Agents/{ModelTier,FastGeneration}.swift CanaliAI/Store/{Ritmo,DiarioCalore}.swift tools/prove/fresco/main.swift
+giro fresco env HOME="$T" CFFIXED_USER_HOME="$T" bash -c "\$SWC CanaliAI/Agents/{ModelTier,FastGeneration,LLMEngine}.swift CanaliAI/Store/{Ritmo,RitmoVivo,DiarioCalore}.swift training/distill/Sources/distill/Platform.swift tools/prove/fresco/main.swift -o $T/fresco && $T/fresco"
 giro browser sola CanaliAI/Agents/{BrowserPilot,BrowserCompiti}.swift tools/prove/browser/main.swift
 giro pausa sola CanaliAI/Agents/{BrowserPilot,BrowserCompiti,BrowserPausa}.swift tools/prove/pausa/main.swift
 giro memoria sola CanaliAI/Agents/Curatore.swift tools/prove/memoria/main.swift

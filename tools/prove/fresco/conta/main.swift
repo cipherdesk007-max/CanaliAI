@@ -15,7 +15,7 @@ func video(_ caso: String, lungo: Bool, intoppi: Bool, lingue: [String], quanti:
     #if !PRIMA
     scorte = ScorteIdee()
     #endif
-    for _ in 0..<quanti { try await unVideo(lungo: lungo, lingue: lingue) }
+    for _ in 0..<quanti { await motore.nuovoVideo(); try await unVideo(lungo: lungo, lingue: lingue) }
     fogli.append(.init(caso: caso, chiamate: await motore.fatte))
 }
 func unVideo(lungo: Bool, lingue: [String]) async throws {
@@ -69,7 +69,13 @@ func unVideo(lungo: Bool, lingue: [String]) async throws {
     let usate = Fonti.usate(p.shots.map(\.narration), fatti: Testi.fatti, tema: tema)
     p.description = Fonti.conFonti(p.description, usate)
     await team.copertinista(&p, channel: c)
+    #if PRIMA
     await team.traduttore(&p, channel: c)
+    #else
+    // come AppStore.traduci, coi due modelli sul telefono e la scelta automatica
+    let due = PassoAI.conviene2B(caratteri: Traduttore.mancanti(p, c).count * (p.descriptionWithoutChapters.count + p.shots.reduce(0) { $0 + $1.narration.count }))
+    await PassoAI.$semplice.withValue(due) { await team.traduttore(&p, channel: c) }
+    #endif
     let male = (p.traduzioni ?? []).flatMap(\.problemi)
     if !male.isEmpty { print("traduzione finta non valida: \(male)"); exit(1) }
 }

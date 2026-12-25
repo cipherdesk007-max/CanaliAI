@@ -30,7 +30,8 @@ def conta(chiamate):
     """Come GenerazioneVeloce: foto alla fine delle istruzioni e dove finisce la parte uguale a una domanda recente (2 foto circa)."""
     voci, recenti, out, modello = [], [], [], None
     for c in chiamate:
-        if c["modello"] != modello: voci, recenti, modello = [], [], c["modello"]     # modello cambiato: si ricomincia
+        carica = c["modello"] != modello or c.get("inizio", False)     # modello cambiato, o video nuovo (il modello era uscito dalla memoria)
+        if carica: voci, recenti, modello = [], [], c["modello"]
         p, fine = prompt(c)
         gia = max((len(v) for v in voci if len(v) < len(p) and p[:len(v)] == v), default=0)
         punti, ultimo = [], gia
@@ -38,15 +39,15 @@ def conta(chiamate):
             if x < len(p) and x - ultimo >= MINIMO: punti.append(x); ultimo = x
         voci = (voci + [p[:x] for x in punti])[-2:]
         recenti = ([p] + recenti)[:4]
-        out.append(dict(chi=c["chi"], letti=len(p), nuovi=len(p) - gia, riusati=gia, scritti=len(tok(c["risposta"])) + 1, tetto=c["tetto"], modello=c["modello"]))
+        out.append(dict(chi=c["chi"], letti=len(p), nuovi=len(p) - gia, riusati=gia, scritti=len(tok(c["risposta"])) + 1, tetto=c["tetto"], modello=c["modello"], carica=int(carica)))
     return out
 
 def righe(foglio):
     tot = {}
     for x in conta(foglio["chiamate"]):
-        r = tot.setdefault(x["chi"], dict(volte=0, nuovi=0, riusati=0, scritti=0, tetto=0, modello=x["modello"]))
+        r = tot.setdefault(x["chi"], dict(volte=0, nuovi=0, riusati=0, scritti=0, carica=0, tetto=0, modello=x["modello"]))
         r["volte"] += 1; r["tetto"] = max(r["tetto"], x["tetto"])
-        for k in ("nuovi", "riusati", "scritti"): r[k] += x[k]
+        for k in ("nuovi", "riusati", "scritti", "carica"): r[k] += x[k]
     return tot
 
 def chat(f):
@@ -71,10 +72,14 @@ def main():
         nomi = list(dict.fromkeys(k for g in gruppi for k in g))
         for n in nomi:
             print(f"  {n[:32]:32}" + "".join((lambda r: f"| {r['volte']:6} {r['nuovi']:6} {r['riusati']:7} {r['scritti']:7} {r['tetto']:5} " if r else "|" + " " * 36)(g.get(n)) for g in gruppi))
-        s = [{k: sum(r[k] for r in g.values()) for k in ("volte", "nuovi", "riusati", "scritti")} for g in gruppi]
+        s = [{k: sum(r[k] for r in g.values()) for k in ("volte", "nuovi", "riusati", "scritti", "carica")} for g in gruppi]
         print(f"  {'TOTALE':32}" + "".join(f"| {t['volte']:6} {t['nuovi']:6} {t['riusati']:7} {t['scritti']:7} {'':5} " for t in s))
         if len(s) == 2:
             print("  differenza: " + ", ".join(f"{n} {100 * (s[1][k] - s[0][k]) / max(1, s[0][k]):+.0f}%" for k, n in (("volte", "chiamate"), ("nuovi", "token letti da capo"), ("scritti", "token scritti"))))
-        # ogni token scritto rilegge tutti i pesi una volta (byte da ModelTier.pesiTesto): non e' una misura di calore
-        print("  pesi letti per scrivere: " + ", ".join(f"{m} " + " -> ".join(f"{t['scritti'] * b / 1e9:.0f} GB" for t in s) for m, b in (("Bonsai 9B", 2_549_958_656), ("2B", 1_059_315_904))))
+        print("  caricamenti del modello: " + " -> ".join(str(t["carica"]) for t in s))
+        semplici = [[(n, r["volte"]) for n, r in g.items() if r["modello"] == "2B"] for g in gruppi]
+        if any(semplici): print("  passi semplici al 2B: " + " -> ".join(", ".join(f"{n} {v}" for n, v in x) or "nessuno" for x in semplici))
+        # ogni token scritto rilegge tutti i pesi del SUO modello una volta (byte da ModelTier.pesiTesto): non e' una misura di calore
+        pesi = {"9B": 2_549_958_656, "2B": 1_059_315_904}
+        print("  pesi letti per scrivere (Bonsai 9B, 2B per i passi semplici): " + " -> ".join(f"{sum(r['scritti'] * pesi[r['modello']] for r in g.values()) / 1e9:.0f} GB" for g in gruppi))
 main()

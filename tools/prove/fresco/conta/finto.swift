@@ -4,15 +4,19 @@ import Foundation
 /// dell'app (le costruiscono i file veri); le RISPOSTE sono scritte a mano, lunghe come quelle attese dai formati richiesti.
 actor Registratore: LLMEngine {
     nonisolated let name = "conta"
-    struct Chiamata: Codable { var chi: String, sistema: String, domanda: String, risposta: String, tetto: Int, passo: String, modello: String }
+    struct Chiamata: Codable { var chi: String, sistema: String, domanda: String, risposta: String, tetto: Int, passo: String, modello: String, inizio: Bool }
     var fatte: [Chiamata] = []
     var intoppi = false                 // primo copione con una frase falsa e un voto basso del Critico
     private var volte: [String: Int] = [:]
+    private var nuovo = true
+    /// Tra un video e l'altro l'app toglie il modello dalla memoria (AppStore.createProject): si ricarica e rilegge tutto.
+    func nuovoVideo() { nuovo = true }
     func riparti(intoppi i: Bool) { fatte = []; volte = [:]; intoppi = i }
 
     func complete(system: String, prompt: String) async throws -> String {
         let (chi, r) = rispondi(system, prompt)
-        fatte.append(.init(chi: chi, sistema: system, domanda: prompt, risposta: r, tetto: Self.tetto, passo: Self.passo, modello: ""))
+        fatte.append(.init(chi: chi, sistema: system, domanda: prompt, risposta: r, tetto: Self.tetto, passo: Self.passo, modello: Self.passo.isEmpty ? "9B" : "2B", inizio: nuovo))
+        nuovo = false
         return r
     }
     #if PRIMA

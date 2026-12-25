@@ -306,15 +306,20 @@ struct AgentTeam {
                 if r.problems.contains(RuleBook.offTopic) { offTopic = true; return nil }
                 // ogni frase con numeri o nomi inventati conta come un difetto: si preferisce il tentativo piu' vero
                 let forma = r.problems
-                var wrong = 0
+                var sicure = r.script.lines   // quelle che restano anche se nessuna correzione riesce
                 if !facts.isEmpty {
-                    wrong = Grounding.audit(r.script.lines, cites: c.cites, facts: facts, topic: topic, extra: extra).filter(\.isFalse).count
-                    r.problems += Array(repeating: "frase non nei fatti", count: wrong)
+                    let a = Grounding.audit(r.script.lines, cites: c.cites, facts: facts, topic: topic, extra: extra)
+                    r.problems += Array(repeating: "frase non nei fatti", count: a.filter(\.isFalse).count)
+                    sicure = a.filter { !$0.isFalse && !Fiducia.copiata($0.line, fatti: facts) }.map(\.line)
+                }
+                // poche cose da sistemare in un copione buono: si riscrivono solo quelle frasi (ritocca e grounded), non tutto da capo.
+                // Vale solo se il gancio e' vero e se il testo regge anche senza le frasi da correggere: la correzione puo' non riuscire
+                if sicure.first == r.script.lines.first, r.script.lines.count - sicure.count <= 2, sicure.count >= 4,
+                   RuleBook.hookProblems(lines: sicure, title: r.script.title, topic: topic).allSatisfy(RuleBook.siRitocca), forma.allSatisfy(RuleBook.siRitocca) {
+                    best = r; bestCites = c.cites; daRitoccare = forma     // proprio questo, anche se quello di prima aveva gli stessi difetti
+                    return true
                 }
                 if best.map({ r.problems.count < $0.problems.count }) ?? true { best = r; bestCites = c.cites }
-                // poche cose da sistemare in un copione buono: si riscrivono solo quelle frasi (ritocca e grounded), non tutto da capo
-                if wrong <= 2, r.script.lines.count - wrong >= 4, forma.allSatisfy(RuleBook.siRitocca) { daRitoccare = forma; return true }
-                daRitoccare = []
                 return r.problems.isEmpty ? true : nil
             }
         } catch {
@@ -688,7 +693,7 @@ struct AgentTeam {
         - keywords: 10-15 parole chiave o frasi brevi per cui il canale deve essere trovato
         Esempio: {"description": "L'intelligenza artificiale spiegata semplice...", "keywords": ["intelligenza artificiale", "AI spiegata", "ChatGPT"]}
         """
-        return await askOptional("Brand", system: system, prompt: prompt) { ScriptParser.decode(Brand.self, $0) }
+        return await askOptional("Brand", system: system, prompt: prompt, tetto: 600) { ScriptParser.decode(Brand.self, $0) }
     }
 
     // 4. QA: controlli deterministici del RuleBook (sempre)

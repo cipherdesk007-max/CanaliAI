@@ -482,7 +482,9 @@ final class AppStore: ObservableObject {
             && PassoAI.conviene2B(caratteri: lingue * (p.descriptionWithoutChapters.count + p.shots.reduce(0) { $0 + $1.narration.count }))
         guard due else { await team.traduttore(&p, channel: canale); return }
         var q = p
+        Livelli.gruppoSemplice(inizia: true)     // se intanto scrivi in chat, risponde il 2B: niente cambi a ogni messaggio
         await PassoAI.$semplice.withValue(true) { await team.traduttore(&q, channel: canale) }
+        Livelli.gruppoSemplice(inizia: false)
         if (q.traduzioni ?? []).contains(where: { !$0.problemi.isEmpty }) {
             q.traduzioni = q.traduzioni?.filter(\.problemi.isEmpty)
             await team.traduttore(&q, channel: canale)

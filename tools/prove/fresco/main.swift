@@ -1,7 +1,13 @@
 import Foundation
 
 // Ritmo del chip, attesa a calore critico, diario del calore e scelta del modello, con orologio e temperature finti.
-// Compilare insieme a Agents/{ModelTier,FastGeneration}.swift e Store/{Ritmo,DiarioCalore}.swift.
+// Compilare insieme a Agents/{ModelTier,FastGeneration,LLMEngine}.swift e Store/{Ritmo,RitmoVivo,DiarioCalore}.swift.
+// Il telefono finto che serve a RitmoVivo.
+enum Livelli { nonisolated(unsafe) static var calore = Calore.normale; static let modo = ModoPrestazioni.automatico }
+enum AppStore { static func diary(_ s: String) {} }
+#if os(Linux)
+extension ProcessInfo { var isLowPowerModeEnabled: Bool { false } }
+#endif
 var male = 0, fatte = 0
 func prova(_ ok: Bool, _ cosa: String) { fatte += 1; if !ok { male += 1; print("KO   \(cosa)") } }
 let zero = Date(timeIntervalSince1970: 1_800_000_000)
@@ -102,14 +108,28 @@ d.risposta(risposta(500, 0, 100, 1, 10, nil), modello: "Qwen3.5 2B")
 d.segna(calore: .normale, batteria: nil, inCarica: true, ora: t(9030))
 var d2 = try JSONDecoder().decode(DiarioCalore.self, from: JSONEncoder().encode(d)); d2.riapre()
 prova(d2.aperto == nil && d2.video.last?.interrotto == true && d2.video.last?.scritti == 100 && d2.video.last?.fine == nil, "interrotto")
-prova(d2.confronto.count == 2 && !d2.confronto.contains { $0.contains("2B") }, "un interrotto non entra nel confronto: \(d2.confronto)")
+prova(d2.confronto.count == 3 && !d2.confronto.contains { $0.contains("2B") }, "un interrotto non entra nel confronto: \(d2.confronto)")
 prova(d2.video.last.map(DiarioCalore.riga)?.contains("in carica") == true && d2.video.last.map(DiarioCalore.riga)?.contains("interrotto") == true, "riga dell'interrotto")
 // due modelli
 let altro = UUID()
 d2.apri(altro, calore: .normale, batteria: 0.5, inCarica: false, ora: t(10_000))
 d2.risposta(risposta(900, 0, 220, 1, 11, nil), modello: "Qwen3.5 2B"); d2.segna(calore: .normale, batteria: 0.5, inCarica: false, ora: t(10_020))
 d2.chiudi(ora: t(10_020), riuscito: true, scritto: true)
-prova(d2.confronto.contains { $0.hasPrefix("Bonsai 2 9B, Short (1)") && $0.contains("9.6 token") } && d2.confronto.contains { $0.hasPrefix("Qwen3.5 2B, Short (1)") && $0.contains("20.0 token") && $0.contains("caldo in 0 su 1") } && !d2.confronto.contains { $0.contains("solo modello") }, "confronto: \(d2.confronto)")
+prova(d2.confronto.contains { $0.hasPrefix("Bonsai 2 9B, Short (1)") && $0.contains("AI 31 s") } && d2.confronto.contains { $0 == "Velocita' di Bonsai 2 9B: scrive 9.6 token al secondo (1 video)" } && d2.confronto.contains { $0.hasPrefix("Qwen3.5 2B, Short (1)") && $0.contains("AI 12 s") && $0.contains("caldo in 0 su 1") } && d2.confronto.contains { $0.hasPrefix("Velocita' di Qwen3.5 2B: scrive 20.0") } && !d2.confronto.contains { $0.contains("solo modello") }, "confronto: \(d2.confronto)")
+// canale in piu' lingue: copione al 9B e traduzioni al 2B. Il video conta, col nome giusto, e la velocita' resta divisa
+var misto = DiarioCalore()
+for i in 0..<5 {
+    let u = UUID(), o = Double(i) * 1000
+    misto.apri(u, calore: .normale, batteria: 0.8, inCarica: false, ora: t(o))
+    misto.risposta(risposta(900, 0, 200, 2, 20, nil), modello: "Bonsai 2 9B")
+    for _ in 0..<3 { misto.risposta(risposta(300, 0, 300, 1, 10, nil), modello: "Qwen3.5 2B", semplice: true) }   // piu' parole del copione
+    misto.segna(calore: .tiepido, batteria: 0.79, inCarica: false, ora: t(o + 60)); misto.chiudi(ora: t(o + 60), riuscito: true, scritto: true, girato: true)
+}
+prova(misto.confronto.contains { $0.hasPrefix("Bonsai 2 9B + Qwen3.5 2B per le traduzioni, Short (5)") && $0.contains("batteria -1%") } && misto.confronto.contains { $0.contains("Bonsai 2 9B: scrive 10.0 token") }
+      && misto.confronto.contains { $0.contains("Qwen3.5 2B: scrive 30.0 token") } && !misto.confronto.contains { $0.contains("prossimo") || $0.contains("solo modello") }, "video misti: \(misto.confronto)")
+// solo girato (scritto altrove): lo dice, senza promettere numeri
+var girato = DiarioCalore(); girato.apri(UUID(), calore: .normale, batteria: nil, inCarica: false, ora: t(0)); girato.rendering(3); girato.chiudi(ora: t(9), riuscito: true, girato: true)
+prova(girato.confronto.count == 1 && girato.confronto[0].contains("solo girati"), "solo girato: \(girato.confronto)")
 // app ferma per ore, tetto dei video, un altro video aperto sopra
 d2.apri(UUID(), calore: .normale, batteria: 0.9, inCarica: false, ora: t(20_000)); d2.segna(calore: .normale, batteria: 0.9, inCarica: false, ora: t(40_000))
 prova(d2.video.last?.minuti == 0, "le ore con l'app ferma non si contano")
@@ -126,5 +146,37 @@ prova(scegli(5, due) == .q9b && scegli(5, due, caricato: .q9b, semplice: true) =
 prova(scegli(5, due, caricato: .q2b) == .q9b, "poi il copione torna al 9B")
 prova(scegli(5, due, mano: .q9b, caricato: .q9b, semplice: true) == .q9b, "scelto a mano: sempre quello")
 prova(scegli(5, [.q9b], semplice: true) == .q9b && scegli(5, [.q2b], semplice: true) == .q2b && scegli(5, [.q2b]) == .q2b, "un modello solo: funziona uguale")
+func scegliInGruppo(_ c: ModelTier?, semplice: Bool = false, gruppo: Bool = true, mano: ModelTier? = nil) -> ModelTier? {
+    SceltaModello.decidi(.init(liberi: Int64(5 * GB), sulTelefono: due, aMano: mano, regime: .adesso(.automatico, .normale, risparmio: false), caricato: c, semplice: semplice, gruppoSemplice: gruppo))?.livello
+}
+var inMemoria: ModelTier? = .q9b, carichi = 0
+func chiede(semplice: Bool, gruppo: Bool = true) { let x = scegliInGruppo(inMemoria, semplice: semplice, gruppo: gruppo); if x != inMemoria { carichi += 1; inMemoria = x } }
+chiede(semplice: false)      // chat prima che il 2B sia caricato: risponde il 9B che c'e' gia'
+prova(carichi == 0, "gruppo appena iniziato: la chat non cambia modello")
+for _ in 0..<3 { chiede(semplice: true); chiede(semplice: false) }; chiede(semplice: true)
+prova(carichi == 1 && inMemoria == .q2b, "chat in mezzo alle traduzioni: un cambio solo, \(carichi)")
+chiede(semplice: false, gruppo: false)
+prova(carichi == 2 && inMemoria == .q9b, "finite le traduzioni torna il 9B")
+prova(scegliInGruppo(nil) == .q2b && scegliInGruppo(.q2b, mano: .q9b) == .q9b, "gruppo: memoria vuota al 2B, scelto a mano sempre quello")
+
+// ---- RitmoVivo vero, con telefono finto: modelli importati e attesa a calore critico
+RitmoVivo.apri(UUID())
+try await PassoAI.$lungo.withValue(true) {
+    RitmoVivo.lavorato(da: Date().addingTimeInterval(-2), modello: "Mio modello")
+    let prima = Date(); try await RitmoVivo.riposa()
+    prova(Date().timeIntervalSince(prima) >= 0.25, "modello importato: riposo tra le risposte")
+}
+let imp = RitmoVivo.diario.video.last!, rigaImp = DiarioCalore.riga(imp)
+prova(imp.chiamate == 1 && imp.secondiAI >= 2 && imp.modello == "Mio modello" && imp.secondiRiposo > 0.2, "modello importato nel diario: \(imp)")
+prova(rigaImp.contains("parole non misurate con questo modello, 1 domande") && !rigaImp.contains("scritti 0"), "riga: \(rigaImp)")
+RitmoVivo.lavorato(da: Date().addingTimeInterval(-2), modello: "Mio modello")      // in chat: non va nel diario del video
+prova(RitmoVivo.diario.video.last?.chiamate == 1, "la chat non entra nel diario")
+RitmoVivo.chiudi(riuscito: true, scritto: true)
+prova(RitmoVivo.diario.confronto.contains { $0.contains("Mio modello, Short (1)") } && RitmoVivo.diario.confronto.contains { $0.contains("non misurate") }, "confronto importato: \(RitmoVivo.diario.confronto)")
+// SceneRenderer: il costo del fotogramma si prende prima dell'attesa
+let disegno = (try? String(contentsOfFile: "CanaliAI/Render/SceneRenderer.swift", encoding: .utf8)) ?? ""
+if let a = disegno.range(of: "let costo = Date().timeIntervalSince(partenza)"), let b = disegno.range(of: "RitmoVivo.aspettaFresco()"), let c = disegno.range(of: "RitmoVivo.fotogramma(costo)") {
+    prova(a.upperBound < b.lowerBound && b.upperBound < c.lowerBound, "l'attesa non e' rendering")
+} else { prova(false, "SceneRenderer: costo del fotogramma") }
 print(male == 0 ? "fresco: tutte e \(fatte) le prove riuscite" : "fresco: \(male) male su \(fatte)")
 exit(male == 0 ? 0 : 1)

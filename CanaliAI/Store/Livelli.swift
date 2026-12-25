@@ -61,6 +61,7 @@ enum Livelli {
         var occupata = false
         var declassato: String?
         var avvisi = 0
+        var gruppiSemplici = 0
     }
     private static let lucchetto = NSLock()
     nonisolated(unsafe) private static var vivo = Vivo()
@@ -91,6 +92,9 @@ enum Livelli {
     static var avvisiMemoria: Int { conVivo { $0.avvisi } }
     static func contaAvviso() { conVivo { $0.avvisi += 1 } }
 
+    /// Mentre le traduzioni girano col 2B, anche la chat resta sul 2B; il modello grande torna alla fine del gruppo.
+    static func gruppoSemplice(inizia: Bool) { conVivo { $0.gruppiSemplici += inizia ? 1 : -1 } }
+
     // MARK: decisione
 
     /// `modelloInMemoria`: byte che si libererebbero togliendo il modello caricato adesso.
@@ -99,7 +103,7 @@ enum Livelli {
         return SceltaModello.decidi(.init(
             liberi: l > 0 ? l + modelloInMemoria : 0, sulTelefono: sulTelefono, aMano: aMano, regime: regime,
             adattatori: Dictionary(uniqueKeysWithValues: ModelTier.allCases.map { ($0, AdapterStore.byte(per: $0)) }),
-            bloccato: inPausa, caricato: caricato, semplice: semplice))
+            bloccato: inPausa, caricato: caricato, semplice: semplice, gruppoSemplice: conVivo { $0.gruppiSemplici > 0 }))
     }
 
     /// Il modello in uso, o quello che si userebbe adesso (per le schermate e per gli adattatori).

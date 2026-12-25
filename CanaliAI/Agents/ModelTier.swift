@@ -156,6 +156,8 @@ enum SceltaModello {
         var caricato: ModelTier?
         /// gruppo di passi semplici in fondo a un lavoro (PassoAI.semplice): in automatico lo fa il 2B
         var semplice = false
+        /// quel gruppo e' in corso: chi chiede altro nel frattempo (la chat) usa il modello gia' in memoria, senza due caricamenti a messaggio
+        var gruppoSemplice = false
     }
 
     /// nil = non c'e' nessun modello che entra (o nessuno sul telefono).
@@ -181,7 +183,7 @@ enum SceltaModello {
         let mano = d.aMano.flatMap { grandi.contains($0) ? $0 : nil }
         let inUso = d.caricato.flatMap { grandi.contains($0) ? $0 : nil }
         // il calore non cambia mai modello: rallenta e basta
-        if mano == nil, d.semplice, let l = leggero("Passi semplici (traduzioni): li fa il 2B, che lavora di meno.") { return l }
+        if mano == nil, d.semplice || (d.gruppoSemplice && inUso == nil), let l = leggero("Passi semplici (traduzioni): li fa il 2B, che lavora di meno.") { return l }
 
         // scelto a mano: solo quello. Altrimenti quello gia' in memoria (cambiarlo costa), poi dal migliore in giu'.
         let candidati: [ModelTier]

@@ -210,7 +210,7 @@ actor MLXEngine: LLMEngine {
         let session = ChatSession(c, instructions: system, generateParameters: params, additionalContext: contesto)
         do {
             let testo = domanda, inizio = Date()
-            defer { RitmoVivo.lavorato(da: inizio) }
+            defer { RitmoVivo.lavorato(da: inizio, modello: caricato?.nome) }
             let out = try await withError { try await session.respond(to: testo) }
             return out
         } catch {

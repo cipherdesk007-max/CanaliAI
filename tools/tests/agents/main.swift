@@ -188,6 +188,21 @@ do {
     let (t3, _) = fed([falso])
     let s3 = try await t3.screenwriter(topic: topic, channel: ch)
     check(s3.lines.count == 5 && !s3.lines.contains { $0.contains("90") }, "frase tolta: \(s3.lines)")
+    // la correzione puo' non riuscire: col gancio falso, o se senza le frasi false il testo e' troppo corto, si chiede un altro copione
+    let ganci = ["Nel 1723 Mario Bianchi scopri' il sale nel mare.", "Perche' il mare e' salato e i fiumi no?"]
+    let ganciofalso = vero.replacingOccurrences(of: ganci[1], with: ganci[0])
+    for (nome, primo) in [("gancio falso", ganciofalso), ("due frasi false", ganciofalso.replacingOccurrences(of: "circa 35 grammi", with: "circa 90 grammi")),
+                          ("due frasi false, gancio vero", falso.replacingOccurrences(of: "da milioni di anni", with: "da 1723 anni"))] {
+        let (g, fg) = fed([primo, vero, "niente"]), x = try await g.screenwriter(topic: topic, channel: ch), n = await fg!.calls
+        check(n == 2 && x.lines == s.lines, "\(nome): \(n) chiamate, \(x.lines)")
+    }
+    // il ritocco si fa sul copione appena letto, non su uno di prima con gli stessi difetti
+    let corto = "{\"youtubeTitle\": \"Perche' il mare e' salato\", \"lines\": [\"Perche' il mare e' salato?\", \"La pioggia scioglie i sali. [2]\", \"I fiumi portano i sali al mare. [3]\", \"Il sale resta nel mare. [4]\", \"Segui il canale.\"]}"
+    let lungo = vero.replacingOccurrences(of: ganci[1], with: "Perche' il mare che vediamo ogni giorno in vacanza e' salato mentre i fiumi e i laghi no?")
+    for (risposta, gancio) in [("1| Perche' il mare e' salato e i laghi no?", "laghi no"), ("non saprei", "in vacanza")] {
+        let (g, _) = fed([corto, lungo, risposta]), x = try await g.screenwriter(topic: topic, channel: ch)
+        check(x.lines.count == 6 && x.lines[0].contains(gancio) && Array(x.lines.dropFirst()) == Array(s.lines.dropFirst()), "ritocco sul copione giusto: \(x.lines)")
+    }
     // il ritocco cambia solo le frasi indicate; quelle false, copiate, troppo lunghe o senza numero restano com'erano
     let (r1, f1) = fed(["1| Un litro di mare ha 35 grammi di sale: perche'?\n3| Mario Bianchi nel 1723 porto' 900 tonnellate di sale.\nciao\n99| Il mare e' salato."])
     let rit = await r1.ritocca(s, consiglio: "apri con i 35 grammi", topic: topic, channel: ch), nr = await f1!.calls
