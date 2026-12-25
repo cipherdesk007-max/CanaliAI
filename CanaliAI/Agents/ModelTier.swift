@@ -67,8 +67,8 @@ struct BudgetMemoria: Equatable, Sendable {
     var comodo: Int64 { pesi + adattatore + contesto + lavoro + cacheMLX + prefissi + tokenizer + margine }
 
     /// `token`: domanda + risposta. Negli esempi del progetto: fino a 1.750 token di domanda e 220 di risposta.
-    static func calcola(_ t: ModelTier, regime r: Regime, adattatore: Int64, token: Int = 4096) -> BudgetMemoria {
-        BudgetMemoria(pesi: t.pesiTesto, adattatore: adattatore,
+    static func calcola(_ t: ModelTier, regime r: Regime, adattatore: Int64, token: Int = 4096, pesi: Int64? = nil) -> BudgetMemoria {
+        BudgetMemoria(pesi: pesi ?? t.pesiTesto, adattatore: adattatore,
                       contesto: Int64(token) * t.kvPerToken + t.statoFisso,
                       lavoro: Int64(r.passoLettura) * t.lavoroPerToken,
                       cacheMLX: Int64(r.cacheMB) * MiB, prefissi: r.byteGia(t),
@@ -152,6 +152,10 @@ enum SceltaModello {
         var regime: Regime
         /// peso degli adattatori da usare
         var adattatori: [ModelTier: Int64] = [:]
+        /// un modello nostro dentro l'app: in automatico scrive lui, anche se ce n'e' uno piu' grande
+        var nostro: ModelTier?
+        /// peso vero, se non e' quello del modello base (un modello nostro dentro l'app)
+        var pesi: [ModelTier: Int64] = [:]
         /// l'app si e' chiusa di colpo con un modello grande, o la memoria e' finita: si resta sul 2B
         var bloccato: String?
         /// modello gia' in memoria: non si cambia per il solo calore (ricaricare scalda di piu')
@@ -160,7 +164,7 @@ enum SceltaModello {
 
     /// nil = non c'e' nessun modello che entra (o nessuno sul telefono).
     static func decidi(_ d: Dati) -> DecisioneModello? {
-        func budget(_ t: ModelTier) -> BudgetMemoria { .calcola(t, regime: d.regime, adattatore: d.adattatori[t] ?? 0) }
+        func budget(_ t: ModelTier) -> BudgetMemoria { .calcola(t, regime: d.regime, adattatore: d.adattatori[t] ?? 0, pesi: d.pesi[t]) }
         func gb(_ b: Int64) -> String { String(format: "%.1f GB", Double(b) / 1_073_741_824) }
         let piccolo = d.sulTelefono.contains(.q2b)
         let grandi = ModelTier.grandi.filter(d.sulTelefono.contains)
@@ -172,6 +176,11 @@ enum SceltaModello {
             return DecisioneModello(livello: .q2b, motivo: perche)
         }
 
+        if d.aMano == nil, let n = d.nostro, d.sulTelefono.contains(n) {
+            let b = budget(n), perche = "E' il modello fatto apposta per i tuoi video, dentro l'app."
+            if n == .q2b { if let l = leggero(perche) { return l } }
+            else if d.bloccato == nil, d.liberi >= (d.caricato == n ? b.daCaricato : b.minimo) { return DecisioneModello(livello: n, motivo: perche) }
+        }
         if let m = d.aMano, !d.sulTelefono.contains(m), grandi.isEmpty { return leggero("Hai scelto il \(m.rawValue) ma non e' ancora scaricato: intanto uso il 2B.") }
         if grandi.isEmpty { return leggero("E' il modello scaricato sul telefono.") }
         if let b = d.bloccato { return leggero("Uso il 2B per sicurezza: \(b).") }

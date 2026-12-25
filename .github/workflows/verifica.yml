@@ -29,8 +29,19 @@ jobs:
           swiftc -swift-version 5 CanaliAI/Agents/BrowserPilot.swift CanaliAI/Agents/BrowserCompiti.swift tools/prove/browser/main.swift -o "$RUNNER_TEMP/browser" && "$RUNNER_TEMP/browser"
           swiftc -swift-version 5 CanaliAI/Agents/Curatore.swift tools/prove/memoria/main.swift -o "$RUNNER_TEMP/memoria" && "$RUNNER_TEMP/memoria"
           swiftc -swift-version 5 CanaliAI/Store/StorageCleaner.swift tools/prove/pulizia/main.swift -o "$RUNNER_TEMP/pulizia" && "$RUNNER_TEMP/pulizia"
+          bash tools/prove/aggiornamento/prova.sh
+          bash tools/prove/inclusi/prova.sh
       - name: Adattatore iniziale dentro l'app
         run: ./tools/adattatore_incluso.sh
+      - name: Voce gia' scaricata
+        id: chiave
+        run: echo "voce=$(python3 tools/inclusi.py chiave)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with:
+          path: .cache-inclusi/${{ steps.chiave.outputs.voce }}
+          key: ${{ steps.chiave.outputs.voce }}
+      - name: Voce naturale dentro l'app
+        run: ./tools/voce_inclusa.sh
       - name: XcodeGen
         run: |
           printf 'DEVELOPMENT_TEAM =\nPRODUCT_BUNDLE_IDENTIFIER = com.canaliai.app.ci\n' > Local.xcconfig
@@ -42,6 +53,7 @@ jobs:
             -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build \
             -skipMacroValidation -skipPackagePluginValidation \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build 2>&1 | tee build.log | tail -5
+          python3 tools/inclusi.py controlla build/Build/Products/Release-iphoneos/CanaliAI.app
       - name: Errori
         if: failure()
         run: grep -E "error:|fatal error" build.log | sort -u | head -60

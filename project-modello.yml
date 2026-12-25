@@ -1,0 +1,11 @@
+# L'app di project.yml con in piu' un modello AI gia' dentro: prima ./tools/modello_incluso.sh <nome>, poi
+# xcodegen generate --spec project-modello.yml   (su GitHub: Build IPA > Run workflow > modello)
+name: CanaliAI
+include:
+  - project.yml
+targets:
+  CanaliAI:
+    sources:
+      - path: CanaliAI/Resources/ModelloIncluso
+        type: folder
+        buildPhase: resources

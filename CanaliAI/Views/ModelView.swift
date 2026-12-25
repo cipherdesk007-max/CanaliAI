@@ -29,9 +29,11 @@ struct BaseModelRows: View {
 
     var body: some View {
         Group {
+            // con un modello nostro dentro l'app quello base serve solo a chi lo vuole
+            if let m = ModelloIncluso.attivo, m.tipo == .specializzato { LabeledContent(m.nome, value: "dentro l'app, funziona senza rete") }
             switch base.fase {
             case .pronto:
-                LabeledContent("Modello base", value: "pronto, funziona senza rete")
+                LabeledContent("Modello base", value: ModelloIncluso.base(.q2b) ? "dentro l'app, funziona senza rete" : "pronto, funziona senza rete")
             case .manca, .pausa:
                 Text(base.fatti > 0 ? "Download in pausa: \(quanto)." : "Il modello base (Qwen3.5 2B, 1,7 GB) non e' ancora sul telefono.")
                     .font(.caption).foregroundStyle(.secondary)
@@ -82,11 +84,17 @@ struct ModelSection: View {
     @ObservedObject private var base = BaseModel.shared
     @ObservedObject private var usb = USBLink.shared
     @AppStorage(MLXEngine.chiaveScelta) private var scelta = ""
+    @AppStorage(ModelloIncluso.chiaveSpento) private var inclusoSpento = false
 
     var body: some View {
         Section {
             LabeledContent("AI in uso", value: inUso)
             BaseModelRows()
+            if let m = ModelloIncluso.presente, m.tipo == .specializzato, Livelli.scaricato(m.livello) {
+                Toggle("Usa il modello base al posto di \(m.nome)", isOn: $inclusoSpento)
+                    .onChange(of: inclusoSpento) { Task { await MLXEngine.shared.unload() }; usb.cambiato() }
+                Text("Quello che il Mac ha insegnato al modello base vale solo per lui.").font(.caption).foregroundStyle(.secondary)
+            }
             if let e = AdapterStore.errore { Label(e, systemImage: "exclamationmark.triangle").font(.caption).foregroundStyle(.orange) }
         } header: { Text("Intelligenza artificiale") } footer: {
             Text("Gira tutta sull'iPhone. Il modello base si scarica una volta; quello che impara dai tuoi video e' un file piccolo (30 MB) che il Mac aggiorna col cavo.")
@@ -118,7 +126,7 @@ struct ModelSection: View {
         switch MLXEngine.scelta() {
         case nil: return "nessuna"
         case .importato(let n)?: return n
-        case .base?: return Livelli.attuale.nome + (AdapterStore.daUsare().map { " addestrato il \(AdapterStore.leggibile($0.versione))" } ?? " di base")
+        case .base?: return Livelli.nome(Livelli.attuale) + (AdapterStore.daUsare().map { " addestrato il \(AdapterStore.leggibile($0.versione))" } ?? " di base")
         }
     }
 
@@ -146,6 +154,6 @@ struct ModelSection: View {
 
     private func altriBuoni(_ a: Adapter) -> Bool {
         let no = AdapterStore.esclusi
-        return usb.adattatori.contains { $0.livello == a.livello && $0.chiave != a.chiave && no[$0.chiave] == nil }
+        return usb.adattatori.contains { $0.livello == a.livello && $0.nostro == a.nostro && $0.chiave != a.chiave && no[$0.chiave] == nil }
     }
 }

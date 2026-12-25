@@ -2,8 +2,9 @@ import Combine
 import CryptoKit
 import Foundation
 
-/// Scarica una volta sola il modello vocale da Hugging Face (circa 400 MB) e lo tiene nell'app.
-/// Riprende da dove si era fermato, controlla lo spazio libero e l'impronta SHA-256 di ogni file.
+/// Il modello vocale (circa 400 MB). E' gia' dentro l'app: ce lo mette tools/voce_inclusa.sh, con l'elenco di file qui sotto.
+/// Se nella build manca o e' rovinato si scarica una volta sola da Hugging Face, e in quel caso
+/// riprende da dove si era fermato, controlla lo spazio libero e l'impronta SHA-256 di ogni file.
 ///
 ///     @StateObject private var voce = VoiceModelStore.shared   // voce.state guida l'interfaccia
 ///     Button("Scarica la voce") { voce.download() }
@@ -25,7 +26,7 @@ final class VoiceModelStore: ObservableObject {
             case .missing: "Per una voce naturale scarico il modello vocale (circa \(VoiceModelStore.totalMB) MB, una sola volta). Poi funziona senza internet."
             case .downloading(let f, let d, let t): "Scarico la voce… \(Int(f * 100))% (\(d) di \(t) MB). Tieni aperta l'app: se si interrompe, riprende da qui."
             case .verifying: "Controllo che i file siano integri…"
-            case .ready: "Voce naturale pronta: funziona senza internet."
+            case .ready: VoiceModelStore.usaInclusa ? "Voce naturale dentro l'app: funziona senza internet." : "Voce naturale pronta: funziona senza internet."
             case .failed(let m): m
             }
         }
@@ -62,8 +63,8 @@ final class VoiceModelStore: ObservableObject {
     /// Cancella il modello e libera lo spazio.
     func delete() {
         task?.cancel()
-        try? FileManager.default.removeItem(at: Self.directory)
-        if task == nil { state = .missing }
+        try? FileManager.default.removeItem(at: Self.scaricata)
+        if task == nil { state = Self.isReady ? .ready : .missing }
     }
 
     private func show(_ s: State) {
@@ -106,14 +107,26 @@ final class VoiceModelStore: ObservableObject {
     nonisolated static var totalMB: Int { totalBytes / 1_000_000 }
 
     /// Application Support/Voce/supertonic-3: non finisce nei backup e non si vede nell'app File.
-    nonisolated static var directory: URL {
+    nonisolated static var scaricata: URL {
         FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("Voce/supertonic-3", isDirectory: true)
     }
 
-    nonisolated static func url(_ path: String) -> URL { directory.appendingPathComponent(path) }
+    /// Dentro l'app, in sola lettura: non si copia.
+    nonisolated static let inclusa = Bundle.main.bundleURL.appendingPathComponent("VoceInclusa", isDirectory: true)
+    nonisolated static let chiaveInclusa = "voce|" + revision
+    /// Il pacchetto non cambia mentre l'app gira: si guarda una volta.
+    nonisolated static let inclusaIntera = intera(inclusa)
+    nonisolated static var usaInclusa: Bool { inclusaIntera && !Inclusi.rovinato(chiaveInclusa) }
+    /// Da dove si legge: prima quella dentro l'app, poi quella scaricata.
+    nonisolated static var directory: URL { usaInclusa ? inclusa : scaricata }
+
+    nonisolated static func url(_ path: String) -> URL { scaricata.appendingPathComponent(path) }
 
     /// Tutti i file presenti con la dimensione giusta (l'impronta e' stata controllata alla fine del download).
-    nonisolated static var isReady: Bool { files.allSatisfy { size(url($0.path)) == $0.bytes } }
+    nonisolated static func intera(_ d: URL) -> Bool { files.allSatisfy { size(d.appendingPathComponent($0.path)) == $0.bytes } }
+    nonisolated static var isReady: Bool { usaInclusa || intera(scaricata) }
+    /// Rilegge tutto e confronta le impronte. Qualche secondo: mai sul thread delle schermate.
+    nonisolated static func inclusaBuona() -> Bool { inclusaIntera && files.allSatisfy { (try? sha256(inclusa.appendingPathComponent($0.path))) == $0.sha256 } }
 
     nonisolated private static func size(_ u: URL) -> Int {
         ((try? FileManager.default.attributesOfItem(atPath: u.path))?[.size] as? NSNumber)?.intValue ?? 0
@@ -152,7 +165,7 @@ final class VoiceModelStore: ObservableObject {
 
     nonisolated private static func fetchAll(wifiOnly: Bool, _ report: @escaping @Sendable (State) -> Void) async throws {
         let fm = FileManager.default
-        var dir = directory
+        var dir = scaricata
         for d in ["onnx", "voice_styles"] { try fm.createDirectory(at: dir.appendingPathComponent(d), withIntermediateDirectories: true) }
         var values = URLResourceValues()
         values.isExcludedFromBackup = true

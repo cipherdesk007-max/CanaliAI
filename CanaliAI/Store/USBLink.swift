@@ -160,9 +160,9 @@ final class USBLink: ObservableObject {
         AppStore.diary("USB: arrivato l'adattatore \(nuovo.nome)")
         Task {
             let problema = await Task.detached(priority: .utility) { () -> String? in
-                guard let l = nuovo.livello else { return "e' fatto per un altro modello" }
-                guard Livelli.presente(l) else { return nil }
-                do { try AdapterStore.verifica(nuovo, base: Livelli.pesi(l)); return nil } catch { return error.localizedDescription }
+                guard nuovo.livello != nil else { return "e' fatto per un altro modello" }
+                guard let base = Livelli.pesi(per: nuovo) else { return nil }
+                do { try AdapterStore.verifica(nuovo, base: base); return nil } catch { return error.localizedDescription }
             }.value
             if let problema {
                 AdapterStore.escludi(nuovo, motivo: problema)
@@ -170,7 +170,9 @@ final class USBLink: ObservableObject {
             } else {
                 let n = nuovo.esempi.map { " (\($0) esempi imparati)" } ?? ""
                 let l = nuovo.livello ?? .q2b
-                ChatStore.shared.post(Livelli.presente(l) && l != Livelli.attuale && BaseModel.importatoAMano == nil && (AppStore.sharedForUSB?.engineKind ?? .mlx) == .mlx
+                ChatStore.shared.post(nuovo.nostro != Livelli.nostro(l)
+                    ? "E' arrivato il modello nuovo dal Mac\(n), fatto per il modello base. Adesso scrive \(Livelli.nome(l)), che e' gia' addestrato: per usare quello del Mac cambia in Impostazioni > Intelligenza artificiale."
+                    : Livelli.presente(l) && l != Livelli.attuale && BaseModel.importatoAMano == nil && (AppStore.sharedForUSB?.engineKind ?? .mlx) == .mlx
                     ? "E' arrivato il modello nuovo dal Mac\(n), fatto per il \(l.rawValue): lo uso quando lavora il \(l.rawValue) (Impostazioni > Chip e prestazioni)."
                     : "E' arrivato il modello nuovo dal Mac\(n)" + quandoLoUso)
             }
@@ -252,6 +254,7 @@ final class USBLink: ObservableObject {
         case nil:
             s["modello"] = "nessuno"
         }
+        s["modello_incluso"] = ModelloIncluso.attivo?.nome
         s["adattatore_errore"] = AdapterStore.errore
         // si riscrive solo se e' cambiato qualcosa, cosi' il Mac non lo rilegge per niente
         guard let firma = try? JSONSerialization.data(withJSONObject: s, options: [.sortedKeys]), firma != ultimoStato else { return }

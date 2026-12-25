@@ -8,7 +8,7 @@ struct PerformanceLink: View {
         if EngineKind.available.contains(.mlx) {
             Section {
                 NavigationLink { PerformanceView() } label: {
-                    LabeledContent { Text(centro.decisione?.livello.nome ?? "") } label: { Label("Chip e prestazioni", systemImage: "gauge.with.dots.needle.67percent") }
+                    LabeledContent { Text(centro.decisione.map { Livelli.nome($0.livello) } ?? "") } label: { Label("Chip e prestazioni", systemImage: "gauge.with.dots.needle.67percent") }
                 }
             }
         }
@@ -36,7 +36,7 @@ struct PerformanceView: View {
             }
 
             Section {
-                LabeledContent("In uso", value: centro.decisione?.livello.nome ?? "nessuno")
+                LabeledContent("In uso", value: centro.decisione.map { Livelli.nome($0.livello) } ?? "nessuno")
                 Text(centro.decisione?.motivo ?? "Nessun modello entra nella memoria concessa, o non e' ancora scaricato.")
                     .font(.caption).foregroundStyle(.secondary)
                 Picker("Scelta", selection: $scelta) {
@@ -137,11 +137,11 @@ private struct ScaricaGrande: View {
     @ViewBuilder private var stato: some View {
         switch grande.fase {
         case .pronto:
-            LabeledContent("Stato", value: "pronto")
-            Button("Elimina (libera \(peso))", role: .destructive) { chiediElimina = true }.disabled(store.working || centro.inProva)
+            LabeledContent("Stato", value: ModelloIncluso.base(livello) ? "dentro l'app" : "pronto")
+            if BigModel.scaricato(livello) { Button("Elimina (libera \(peso))", role: .destructive) { chiediElimina = true }.disabled(store.working || centro.inProva) }
         case .manca, .pausa:
             if grande.fatti > 0 { Text("Download in pausa: \(quanto).").font(.caption).foregroundStyle(.secondary) }
-            if piccolo.fase != .pronto {
+            if !Livelli.presente(.q2b) {
                 Text("Prima finisce il download del 2B, che serve sempre.").font(.caption).foregroundStyle(.secondary)
             } else {
                 Text(consiglio).font(.caption).foregroundStyle(.secondary)
@@ -174,7 +174,7 @@ private struct ScaricaGrande: View {
     /// Conviene scaricarlo su questo telefono? Si guarda la memoria misurata, come se il modello caricato non ci fosse.
     private var consiglio: String {
         guard Livelli.liberiOra > 0 else { return "Non riesco a misurare la memoria concessa: per sicurezza l'app userebbe comunque il 2B." }
-        let liberi = Livelli.liberiOra + (Livelli.caricato?.pesiTesto ?? 0)
+        let liberi = Livelli.liberiOra + (Livelli.caricato.map(Livelli.pesiTesto) ?? 0)
         let serve = BudgetMemoria.calcola(livello, regime: Livelli.regime, adattatore: 0)
         let numeri = "(ne vuole circa \(PerformanceCenter.gb(serve.comodo)), iOS ne concede \(PerformanceCenter.gb(liberi)))"
         if liberi >= serve.comodo { return "Su questo telefono la memoria basta \(numeri)." }

@@ -45,11 +45,12 @@ final class BigModel: ObservableObject {
     ]
     nonisolated static func totale(_ t: ModelTier) -> Int64 { pezzi(t).reduce(0) { $0 + $1.byte } }
 
+    nonisolated static func cartella(_ t: ModelTier) -> String { t.repo.split(separator: "/").last.map(String.init) ?? t.rawValue }
     nonisolated static func dir(_ t: ModelTier) -> URL {
-        let nome = t.repo.split(separator: "/").last.map(String.init) ?? t.rawValue
-        return BaseModel.dir.deletingLastPathComponent().appendingPathComponent(nome, isDirectory: true)
+        BaseModel.dir.deletingLastPathComponent().appendingPathComponent(cartella(t), isDirectory: true)
     }
-    nonisolated static func pronto(_ t: ModelTier) -> Bool { pezzi(t).allSatisfy { presente(t, $0) } }
+    nonisolated static func scaricato(_ t: ModelTier) -> Bool { pezzi(t).allSatisfy { presente(t, $0) } }
+    nonisolated static func pronto(_ t: ModelTier) -> Bool { ModelloIncluso.base(t) || scaricato(t) }
     nonisolated private static func presente(_ t: ModelTier, _ p: Pezzo) -> Bool { misura(dir(t).appendingPathComponent(p.nome)) == p.byte }
     nonisolated private static func misura(_ u: URL) -> Int64 {
         ((try? FileManager.default.attributesOfItem(atPath: u.path))?[.size] as? NSNumber)?.int64Value ?? -1
@@ -80,7 +81,7 @@ final class BigModel: ObservableObject {
     /// Quando l'app torna davanti: riprende un download gia' chiesto. Non comincia mai da solo.
     func riprendi() {
         if Self.pronto(livello) { fase = .pronto; return }
-        guard UserDefaults.standard.bool(forKey: chiaveVoluto), !attivo, BaseModel.pronto else { return }
+        guard UserDefaults.standard.bool(forKey: chiaveVoluto), !attivo, Livelli.presente(.q2b) else { return }
         avvia(ancheCellulare: UserDefaults.standard.bool(forKey: chiaveCellulare))
     }
 
@@ -114,7 +115,7 @@ final class BigModel: ObservableObject {
             if Livelli.caricato == livello { await MLXEngine.shared.unload() }
             try? FileManager.default.removeItem(at: Self.dir(livello))
             fatti = 0
-            fase = .manca
+            fase = Self.pronto(livello) ? .pronto : .manca
             AppStore.diary("Modello \(livello.rawValue): eliminato")
             PerformanceCenter.shared.aggiorna()
         }
@@ -209,10 +210,10 @@ final class BigModel: ObservableObject {
     /// Il vocabolario e' identico a quello del 2B (stessa impronta, gia' controllata): si copia invece di riscaricarlo.
     nonisolated private static func copiaUguali(_ t: ModelTier) {
         for p in pezzi(t) where !presente(t, p) {
-            guard let q = BaseModel.pezzi.first(where: { $0.nome == p.nome && $0.sha == p.sha }), BaseModel.presente(q) else { continue }
+            guard let q = BaseModel.pezzi.first(where: { $0.nome == p.nome && $0.sha == p.sha }), BaseModel.presente(q) || ModelloIncluso.base(.q2b) else { continue }
             let parte = provvisorio(t, p)
             try? FileManager.default.removeItem(at: parte)
-            guard (try? FileManager.default.copyItem(at: BaseModel.dir.appendingPathComponent(q.nome), to: parte)) != nil else { continue }
+            guard (try? FileManager.default.copyItem(at: (BaseModel.presente(q) ? BaseModel.dir : ModelloIncluso.cartella).appendingPathComponent(q.nome), to: parte)) != nil else { continue }
             try? FileManager.default.moveItem(at: parte, to: dir(t).appendingPathComponent(p.nome))
         }
     }

@@ -4,6 +4,8 @@
 # cosi' il Mac sa che l'iPhone ce l'ha gia' e non lo rimanda.
 set -e
 cd "$(dirname "$0")/.."
+# project.yml vuole anche la cartella della voce: vuota va bene, l'app allora la scarica (voce_inclusa.sh la riempie)
+mkdir -p CanaliAI/Resources/VoceInclusa
 INFO=training/modello-iniziale/info.json
 DATA=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["date"])' "$INFO")
 NOME=canaliai-$(python3 -c 'import sys,time; print(time.strftime("%Y%m%d-%H%M%S", time.strptime(sys.argv[1], "%Y-%m-%d %H:%M")))' "$DATA")
