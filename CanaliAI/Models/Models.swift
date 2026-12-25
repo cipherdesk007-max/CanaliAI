@@ -247,6 +247,8 @@ struct Shot: Identifiable, Codable, Hashable {
     var object: String? = nil
     /// Dato da mostrare; nil = la scena mostra il numero detto nella frase, se c'e'.
     var data: SceneData? = nil
+    /// Numeri dei fatti usati dalla frase (quelli del prompt); nil = scritta senza fonti.
+    var facts: [Int]? = nil
 
     /// Il testo messo da "Aggiungi scena" nelle versioni vecchie: non va letto ad alta voce.
     static let oldPlaceholder = "Nuova frase."
@@ -303,6 +305,9 @@ struct VideoProject: Identifiable, Codable, Hashable {
     var lookReasons: [String]? = nil
     /// Firma della musica (tempo, tonalita', giro): il video dopo non la ripete.
     var audioSignature: String? = nil
+    /// true = numeri e nomi del testo sono nelle fonti lette. nil o false (video vecchi, ricerca spenta) = va guardato da una persona:
+    /// l'autopilota non lo carica da solo.
+    var factsChecked: Bool? = nil
 
     /// Cambia aspetto tenendo allineata la palette (la usano anche miniatura e video vecchi).
     mutating func setLook(_ l: VideoLook, variant: Int, brand: Palette? = nil) {

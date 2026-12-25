@@ -17,7 +17,7 @@ Per togliere tutto: `Togli-CanaliAI-PC.command`.
 ## La finestra
 - **Addestramento**: cosa sta facendo, quanto manca, pausa, ritorno al modello di prima.
 - **Regole ed esempi**: scrivi le tue regole, vedi ogni file da cui impara, leggi gli esempi, spegni i file che non vuoi.
-- **Esame e risultati**: 3 video di prova dopo ogni addestramento e il risultato facoltativo per Claude.
+- **Esame e risultati**: 3 video di prova dopo ogni addestramento (controlla il formato, non se i fatti sono veri) e il risultato facoltativo per Claude.
 
 - **Video**: il Mac aiuta l'iPhone. **Prepara il Mac** scarica una volta sola voce e modello per i testi.
 

@@ -61,9 +61,9 @@ def esame():
     r = leggi_json(ESAME)
     if not r or "video" not in r or "voto" not in r:
         return ["non ancora fatto"]
-    out = [f"{r.get('data')} · {r.get('modello', '')} · {r['voto']} video perfetti"]
+    out = [f"{r.get('data')} · {r.get('modello', '')} · {r['voto']} video col formato a posto", "(i fatti non sono controllati: leggi i copioni)"]
     for v in r["video"]:
-        out += [f"\n### {v['argomento']}: {'PERFETTO' if v['ok'] else 'da migliorare'} ({v['secondi']} s)", "; ".join(v["problemi"][:6]),
+        out += [f"\n### {v['argomento']}: {'formato a posto' if v['ok'] else 'da migliorare'} ({v['secondi']} s)", "; ".join(v["problemi"][:6]),
                 "copione: " + v["copione"], "regia: " + v["regia"]]
     return out
 

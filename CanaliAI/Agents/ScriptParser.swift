@@ -294,6 +294,30 @@ enum ScriptParser {
     static func isExample(_ line: String) -> Bool {
         example.contains { similar(line, $0) } || HookType.allCases.contains { similar(line, $0.example) }
     }
+    /// Gli esempi divisi per argomento: se il video parla proprio di quello, le stesse parole vanno bene.
+    static let exampleScripts: [(about: String, lines: [String])] = [
+        ("Venere pianeti", Array(example.prefix(7))),
+        ("ChatGPT chatbot intelligenza artificiale modelli linguistici reti neurali AI", Array(example.suffix(6))),
+    ] + HookType.allCases.map { ($0.example, [$0.example]) }
+    /// La frase dice la stessa cosa dell'esempio, anche con qualche parola cambiata.
+    static func echoes(_ line: String, _ example: String) -> Bool {
+        if similar(line, example) { return true }
+        let e = content(example), l = content(line)
+        let same = e.filter { w in l.contains { sameWord(w, $0) } }.count
+        return same >= 3 && same * 10 >= e.count * 7
+    }
+    /// Il modello ha ricopiato un esempio del prompt al posto dell'argomento: nel titolo, nel gancio o in almeno due frasi.
+    static func copiesExample(_ lines: [String], title: String, topic: String) -> Bool {
+        exampleScripts.contains { g in
+            if overlap(topic, g.about) { return false }
+            func copied(_ s: String) -> Bool { g.lines.contains { echoes(s, $0) } }
+            return copied(title) || lines.first.map(copied) == true || lines.filter(copied).count >= 2
+        }
+    }
+    /// Copione quasi uguale a uno gia' fatto (il video migliore del canale, dato come esempio).
+    static func repeats(_ lines: [String], _ old: [String]) -> Bool {
+        lines.filter { l in old.contains { similar(l, $0) } }.count >= 3
+    }
     /// Un video fatto con le frasi fisse delle versioni vecchie: non va usato come modello ne' per l'addestramento.
     static func isTemplateScript(_ lines: [String]) -> Bool { lines.filter { isTemplate($0) }.count >= 2 }
 
@@ -609,7 +633,7 @@ enum ScriptParser {
 
     /// Copione completo e controllato, oppure nil. `problems` = difetti non gravi (il Critico li corregge).
     static func accept(_ draft: Draft?, topic: String, minimum: Int = 4, long: Bool = false) -> (script: Draft, problems: [String])? {
-        guard var d = draft else { return nil }
+        guard var d = draft, !copiesExample(d.lines, title: d.title, topic: topic) else { return nil }
         d.lines = d.lines.filter { overlap($0, topic) || !isExample($0) }
         guard !d.lines.isEmpty else { return nil }
         if !long { RuleBook.fixHook(&d.lines) }

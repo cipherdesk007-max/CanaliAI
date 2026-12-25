@@ -154,6 +154,7 @@ final class AppStore: ObservableObject {
     /// Registro su file (File > CanaliAI > canaliai-log.txt): resta anche se l'app si chiude di colpo,
     /// cosi' si vede l'ultimo passo prima di un crash. Il Mac lo legge col cavo.
     nonisolated static func diary(_ line: String) {
+        let line = Diario.breve(line)
         let url = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("canaliai-log.txt")
         let f = DateFormatter(); f.dateFormat = "dd/MM HH:mm:ss"
         var mem = ""
@@ -278,10 +279,17 @@ final class AppStore: ObservableObject {
 
     /// Perche' l'ultimo `createProject` ha restituito nil (testo pronto per l'utente).
     private(set) var createFailure = ""
+    /// Argomenti senza fonti (o scritti male) in questa sessione: l'autopilota ne prova un altro invece di fermarsi.
+    private var argomentiNo: [String] = []
+    /// L'ultimo `createProject` e' fallito per colpa dell'argomento, non del motore.
+    private(set) var provaAltroArgomento = false
+    /// Video gia' segnalati nel registro come "da caricare a mano": si dice una volta sola.
+    private var avvisati: Set<UUID> = []
 
     /// nil = il modello non ha scritto un testo vero: nessun video (il motivo e' in `createFailure` e in `errorMessage`).
     func createProject(channel: Channel, topic: String?, slot: Int = 0, kind: VideoKind? = nil, extraResearch: String = "") async -> VideoProject? {
         createFailure = ""
+        provaAltroArgomento = false
         let ownsBusy = busy == nil
         if ownsBusy { busy = "Gli agenti scrivono il video" }
         defer { if ownsBusy { busy = nil } }
@@ -304,7 +312,7 @@ final class AppStore: ObservableObject {
         if let topic, !topic.isEmpty { chosen = topic }
         else if let planned { chosen = planned }
         else {
-            do { chosen = try await team.ideas(channel: channel, history: history, count: 1, performance: performance, long: long).first ?? channel.niche }
+            do { chosen = try await team.ideas(channel: channel, history: history + argomentiNo, count: 1, performance: performance, long: long).first ?? channel.niche }
             catch {
                 createFailure = error.localizedDescription
                 log("Agenti", error.localizedDescription)
@@ -314,7 +322,25 @@ final class AppStore: ObservableObject {
             }
         }
         if ownsBusy { busy = "Il Ricercatore legge le fonti" }
-        team.memory.research = await team.researcher(topic: chosen, channel: channel) + extraResearch
+        team.memory.library = await team.researcher(topic: chosen, channel: channel)
+        team.memory.facts = Grounding.pick(team.memory.library, topic: chosen)
+        team.memory.extraResearch = extraResearch
+        team.memory.research = Grounding.block(team.memory.facts, cite: false) + extraResearch
+        if WebResearch.enabled && team.memory.facts.count < Grounding.minFacts && extraResearch.isEmpty {
+            // meglio nessun video che un video inventato
+            provaAltroArgomento = true
+            argomentiNo.append(chosen)
+            createFailure = "Non ho trovato abbastanza fatti su \"\(chosen)\" (serve internet, oppure un argomento piu' preciso). Non ho fatto il video: niente cose inventate."
+            log("Ricercatore", createFailure)
+            if !Task.isCancelled && !autopilotRunning { errorMessage = createFailure }
+            // l'argomento del calendario va in fondo: resta da riprovare, ma non blocca gli altri
+            if let planned, var latest = self.channel(channel.id) {
+                latest.plan = (latest.plan ?? []) + [long ? Self.longPrefix + planned : planned]
+                update(latest)
+            }
+            await MLXEngine.shared.unload()
+            return nil
+        }
         if ownsBusy { busy = "Gli agenti scrivono il video" }
 
         var p = VideoProject(channelId: channel.id, topic: chosen)
@@ -340,9 +366,10 @@ final class AppStore: ObservableObject {
             for (i, title) in outline.chapters.enumerated() {
                 try Task.checkCancellation()
                 if ownsBusy { busy = "Capitolo \(i + 1) di \(outline.chapters.count): \(title)" }
-                let lines = try await team.chapterWriter(topic: chosen, outline: outline, index: i, previous: previous, channel: channel)
+                let text = try await team.chapterWriter(topic: chosen, outline: outline, index: i, previous: previous, channel: channel)
+                let lines = text.lines
                 var shots = await team.direct(lines: lines, openTitle: title, openSubtitle: i == 0 ? channel.title : "Capitolo \(i + 1)",
-                                              channel: channel, agent: "Regia \(i + 1)", best: nil)
+                                              channel: channel, agent: "Regia \(i + 1)", best: nil, sources: text.sources)
                 if !shots.isEmpty {
                     shots[0].style = .reveal   // ogni capitolo si apre con il suo titolo
                     shots[0].title = title.split(separator: " ").prefix(RuleBook.maxTitleWords).joined(separator: " ")
@@ -373,9 +400,11 @@ final class AppStore: ObservableObject {
             createFailure = why
             log("Agenti", why)
             if !(error is CancellationError) && !Task.isCancelled && !autopilotRunning { errorMessage = why }
-            // l'argomento del calendario torna al suo posto, per riprovare
+            // testo da scartare: si passa a un altro argomento; motore fermo: l'argomento del calendario torna al suo posto
+            if case AgentError.rejected = error { provaAltroArgomento = true; argomentiNo.append(chosen) }
             if let planned, var latest = self.channel(channel.id) {
-                latest.plan = [long ? Self.longPrefix + planned : planned] + (latest.plan ?? [])
+                let item = long ? Self.longPrefix + planned : planned
+                latest.plan = provaAltroArgomento ? (latest.plan ?? []) + [item] : [item] + (latest.plan ?? [])
                 update(latest)
             }
             await MLXEngine.shared.unload()
@@ -392,6 +421,10 @@ final class AppStore: ObservableObject {
         var probe = p
         let issues = RuleBook.enforce(&probe, channel: channel)
         await team.qa(&p, channel: channel)
+        p.factsChecked = Grounding.trusted([p.youtubeTitle] + p.shots.map(\.narration), facts: team.memory.library, topic: chosen,
+                                           extra: [channel.title, channel.niche, extraResearch].joined(separator: " "))
+        log("Controllo fatti", p.factsChecked == true ? "numeri e nomi ritrovati nelle fonti"
+            : "testo da controllare: l'autopilota non lo carica da solo, puoi caricarlo tu dall'editor")
         for lesson in Self.lessons(fromQA: issues) { channel.learn(lesson) }
         // salva solo la memoria, senza sovrascrivere altre modifiche fatte nel frattempo al canale
         if var latest = self.channel(channel.id) { latest.lessons = channel.lessons; update(latest) }
@@ -612,10 +645,19 @@ final class AppStore: ObservableObject {
     }
     static let hourFormatter: DateFormatter = { let f = DateFormatter(); f.dateFormat = "HH:mm"; return f }()
 
+    /// L'autopilota pubblica da solo soltanto i testi controllati sulle fonti; gli altri (anche i video vecchi) li carica una persona dall'editor.
+    func caricaDaSolo(_ p: VideoProject) -> Bool {
+        if p.factsChecked == true { return true }
+        if avvisati.insert(p.id).inserted {
+            log("Editore", "\"\(p.youtubeTitle)\" non lo carico da solo: i fatti non sono stati controllati. Leggilo e, se va bene, caricalo dall'editor.")
+        }
+        return false
+    }
+
     /// Video gia' pronti ma non ancora caricati (rete assente, quota finita): l'autopilota li carica per primi.
     func uploadPending(channel: Channel) async {
         let pending = projects.filter { $0.channelId == channel.id && $0.status == .rendered && $0.youtubeVideoId == nil && $0.videoFile != nil
-            && !ScriptParser.isTemplateScript($0.shots.map(\.narration)) }
+            && !ScriptParser.isTemplateScript($0.shots.map(\.narration)) && caricaDaSolo($0) }
         for p in pending {
             if Task.isCancelled { return }
             if let until = quotaBlockedUntil, until > Date() { return }
@@ -647,6 +689,12 @@ final class AppStore: ObservableObject {
         save()
     }
 
+    /// Se la domanda chiedeva i numeri dei fatti, anche la risposta d'esempio li ha: altrimenti il modello impara a non citarli.
+    static func withSource(_ s: Shot, _ rec: PromptRecord) -> String {
+        guard rec.prompt.contains(Grounding.rules), let n = s.facts, !n.isEmpty else { return s.narration }
+        return s.narration + " [\(n.map(String.init).joined(separator: ", "))]"
+    }
+
     /// Esporta i dati per specializzare il modello sul Mac (training/train.sh).
     /// Usa la versione FINALE di ogni video (con le tue correzioni nell'editor), e solo i video
     /// pubblicati che sono andati almeno come la mediana del loro canale (o tutti, se non ci sono statistiche).
@@ -675,7 +723,7 @@ final class AppStore: ObservableObject {
                 if let rec = p.prompts["Sceneggiatore"] {
                     struct S: Encodable { let youtubeTitle: String; let description: String; let tags: [String]; let lines: [String] }
                     lines.append(try msg(rec, S(youtubeTitle: p.youtubeTitle, description: p.description, tags: p.tags,
-                                                lines: p.shots.map(\.narration))))
+                                                lines: p.shots.map { Self.withSource($0, rec) })))
                 }
                 struct D: Encodable { let style: String; let hero: String; let title: String; let subtitle: String }
                 struct Dir: Encodable { let shots: [D] }
@@ -696,7 +744,7 @@ final class AppStore: ObservableObject {
                         let shots = p.shots.filter { $0.chapter == i }
                         guard !shots.isEmpty else { continue }
                         struct L: Encodable { let lines: [String] }
-                        if let rec = p.prompts["Capitolo \(i + 1)"] { lines.append(try msg(rec, L(lines: shots.map(\.narration)))) }
+                        if let rec = p.prompts["Capitolo \(i + 1)"] { lines.append(try msg(rec, L(lines: shots.map { Self.withSource($0, rec) }))) }
                         if let rec = p.prompts["Regia \(i + 1)"] { lines.append(try msg(rec, direction(shots))) }
                     }
                 }
@@ -730,7 +778,13 @@ final class AppStore: ObservableObject {
                     let done = projects.filter { $0.channelId == channel.id && $0.createdAt > Date().addingTimeInterval(-20 * 3600) }.count
                     for slot in done..<(done + max(1, channel.videosPerDay)) {
                         if Task.isCancelled { break }
-                        guard let p = await createProject(channel: channel, topic: nil, slot: slot) else {
+                        var made = await createProject(channel: channel, topic: nil, slot: slot)
+                        // argomento senza fonti: se ne provano al massimo altri due
+                        for _ in 0..<2 where made == nil && provaAltroArgomento && !Task.isCancelled {
+                            log("Autopilota", "provo un altro argomento")
+                            made = await createProject(channel: channel, topic: nil, slot: slot)
+                        }
+                        guard let p = made else {
                             if Task.isCancelled { break }
                             errorMessage = createFailure
                             break  // stesso modello, stesso problema: si riprova al prossimo giro
@@ -739,7 +793,7 @@ final class AppStore: ObservableObject {
                         // col Mac collegato: lui fa questo video mentre l'iPhone passa al prossimo
                         if MacStudio.shared.affida(p, altri: done + max(1, channel.videosPerDay) - slot - 1, store: self) { continue }
                         await render(p)
-                        if autoUpload, let ready = projects.first(where: { $0.id == p.id }), ready.status == .rendered {
+                        if autoUpload, let ready = projects.first(where: { $0.id == p.id }), ready.status == .rendered, caricaDaSolo(ready) {
                             await upload(ready)
                         }
                     }

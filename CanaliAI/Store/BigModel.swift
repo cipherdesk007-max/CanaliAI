@@ -153,7 +153,7 @@ final class BigModel: ObservableObject {
                 let prima = fatti
                 do { try await scaricaPezzo(p, mio, cellulare) } catch {
                     guard mio == giro, !Task.isCancelled else { return }
-                    AppStore.diary("Modello \(livello.rawValue): \(p.nome): \(error)")
+                    AppStore.diary("Modello \(livello.rawValue): \(p.nome): \(Diario.errore(error))")
                     if let m = (error as? URLError)?.networkUnavailableReason, m == .expensive || m == .cellular || m == .constrained {
                         passa(mio, .attesa("Il telefono usa la rete cellulare (o il risparmio dati): aspetto il Wi-Fi per non consumare \(totale / 1_000_000_000) GB."))
                         return

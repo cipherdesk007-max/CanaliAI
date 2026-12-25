@@ -83,7 +83,7 @@ struct SettingsView: View {
                 Section {
                     Toggle("Ricerche sul web prima di scrivere", isOn: $webResearch)
                 } footer: {
-                    Text("Il Ricercatore legge su Wikipedia i fatti dell'argomento (gratis, senza chiavi) e li passa agli autori: il modello sbaglia molto meno. Senza rete il video si fa lo stesso.")
+                    Text("Il Ricercatore legge su Wikipedia i fatti dell'argomento (gratis, senza chiavi) e li passa agli autori: ogni numero e ogni nome del copione viene ricontrollato li'. Se non trova abbastanza fatti il video non si fa. Se spegni le ricerche il video si fa, ma l'autopilota non lo carica da solo.")
                 }
                 MacStudioSection()
                 ModelImportSection()

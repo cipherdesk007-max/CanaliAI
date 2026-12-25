@@ -64,7 +64,7 @@ struct USBSection: View {
                 USBProgress(state: s)
                 if let n = s.nuovi, n > 0 { LabeledContent("Esempi nuovi da imparare", value: "\(n)") }
                 if let e = s.esempi { LabeledContent("Esempi imparati finora", value: "\(e)") }
-                if let e = s.esame { LabeledContent("Ultimo esame", value: e) }
+                if let e = s.esame { LabeledContent("Ultimo esame (solo formato)", value: e) }
             }
             if usb.waiting {
                 Label(usb.collegato ? "Richiesta inviata: il Mac sta per iniziare." : "Richiesta pronta: collega l'iPhone al Mac col cavo e sbloccalo.",

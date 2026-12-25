@@ -5,7 +5,7 @@ import FoundationNetworking
 
 /// RICERCATORE: prima di scrivere, cerca fatti veri sul web (Wikipedia, gratis e senza chiavi).
 /// Il modello sul telefono e' piccolo e puo' sbagliare i fatti: con un riassunto vero davanti sbaglia molto meno.
-/// Se non c'e' rete, la catena va avanti lo stesso (il video si fa comunque, senza fatti esterni).
+/// Il testo dei video lo leggono e controllano le funzioni di Grounding.swift; questi riassunti servono alla chat (WebFinder).
 enum WebResearch {
     struct Fact: Hashable {
         let title: String

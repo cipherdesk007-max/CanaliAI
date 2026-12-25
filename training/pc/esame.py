@@ -5,7 +5,8 @@ addestrare), e controlla ogni risposta con le regole dell'app. Lo lancia motore.
   python esame.py --adattatore ~/CanaliAI-PC/modelli/adattatori/<nome> -n 3
 
 Risultato in ~/CanaliAI-PC/risultati/esame.json: {"data", "voto": "2/3", "video": [{"argomento", "ok", "secondi",
-"problemi", "copione", "regia"}]}. Uscita: righe leggibili piu' righe "@{json}" con l'avanzamento.
+"problemi", "copione", "regia"}]}. "ok" e "voto" dicono solo che la FORMA e' giusta (JSON, lunghezze, stili): se quello che c'e' scritto
+e' vero non lo controlla nessuno, va letto. Uscita: righe leggibili piu' righe "@{json}" con l'avanzamento.
 """
 import argparse, json, re, sys, time
 
@@ -236,10 +237,10 @@ def main():
             problemi = check_director(parse_json(regia), len(w["lines"]))
         video.append({"argomento": argomento, "ok": not problemi, "secondi": round(time.monotonic() - t0), "problemi": problemi,
                       "copione": copione[:2500], "regia": regia[:2000]})
-        tt.log("  ", "PERFETTO" if not problemi else "; ".join(problemi[:3]), f"({video[-1]['secondi']} s)")
+        tt.log("  ", "formato a posto (i fatti non sono controllati)" if not problemi else "; ".join(problemi[:3]), f"({video[-1]['secondi']} s)")
     voto = f"{sum(v['ok'] for v in video)}/{len(video)}"
     scrivi_json(ESAME, {"data": time.strftime("%Y-%m-%d %H:%M"), "voto": voto, "video": video})
-    tt.log(f"esame: {voto} video perfetti · picco di memoria {tt.picco_gb():.1f} GB")
+    tt.log(f"esame: {voto} video col formato a posto · i fatti non sono controllati · picco di memoria {tt.picco_gb():.1f} GB")
 
 
 if __name__ == "__main__":

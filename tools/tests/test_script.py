@@ -137,6 +137,14 @@ check(accept(script(json.dumps({"youtubeTitle": "x", "lines": EXAMPLE[:6]})), "C
 for n, t in bad.items(): check(accept(script(t), topic) is None, 'accettato per sbaglio: ' + n)
 m = accept(script('\n'.join(L)), topic)[0]
 check(m['tags'] and m['description'] and m['title'], 'dati mancanti ricavati', m)
+# copie vere del modello da 2B (dalle prove del 25/12): cambia qualche parola ma parla dell'esempio, non dell'argomento
+COPIE = [("Cos'è l'inflazione", {"youtubeTitle": "Perché il mare è salato ma i fiumi no", "lines": ["Perché il mare è salato mentre i fiumi sono dolci?", "La risposta sta nell'acqua che entra nel mondo marino.", "L'inflazione è un po' come il sale.", "I prezzi salgono piano ogni anno.", "Segui il canale per altri segreti."]}),
+         ("Come nasce un arcobaleno", {"youtubeTitle": "Come nascono gli arcobaleni", "lines": ["Perche' il mare e' salato, ma i fiumi no?", "Il sole passa sopra le nuvole, creando le prime gocce.", "Tra queste goccioline, la luce si divide in colori.", "Come nasce il vero arcobaleno? Esplora il canale.", "Segui il canale per altri segreti del mondo naturale."]}),
+         ("Cos'è il debito pubblico", {"youtubeTitle": "Il debito", "lines": EXAMPLE[7:13] + ["Il debito pubblico è quanto lo Stato deve a chi gli presta soldi.", "Si tratta di titoli di Stato."]})]
+for to, d in COPIE: check(accept(script(json.dumps(d)), to) is None, 'copia accettata: ' + to)
+check(not copies_example(L, "Perche' il mare e' salato", topic), "l'argomento dell'esempio si puo' trattare")
+check(not copies_example(EXAMPLE[7:9], "", "Come funziona ChatGPT"), "ChatGPT si puo' trattare")
+check(not copies_example(["Marte e' rosso per la ruggine.", "Un giorno dura 24 ore e 37 minuti.", "Segui il canale per altri segreti del sistema solare."], "Marte", "Perche' Marte e' rosso"), 'una frase simile non basta')
 # risposte VERE di Qwen3.5-2B (base e addestrato): buone, o rifiutate con ragione
 import os
 real = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fixtures/risposte_vere.json')))

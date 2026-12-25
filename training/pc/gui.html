@@ -117,7 +117,7 @@
   <div id="t-esame" hidden>
     <section>
       <h2>Esame</h2>
-      <p class="dim">Dopo ogni addestramento il modello scrive 3 video di prova, sempre sugli stessi argomenti, e il Mac controlla le regole dell'app.</p>
+      <p class="dim">Dopo ogni addestramento il modello scrive 3 video di prova, sempre sugli stessi argomenti, e il Mac controlla solo la forma (lunghezze, stili, formato). Se quello che c'è scritto è vero non lo controlla: leggi i copioni nel risultato.</p>
       <p class="fase" id="voto"></p>
       <div id="prove"></div>
       <div class="numeri" id="storico" style="margin-top:10px"></div>
@@ -199,9 +199,9 @@ function disegna(d) {
   if ($("file").dataset.v !== f) { $("file").dataset.v = f; $("file").replaceChildren(...d.file.map(rigaFile)); }
 
   const e = d.esame;
-  $("voto").textContent = e.voto ? `${e.voto} video perfetti` : "Ancora nessun esame";
+  $("voto").textContent = e.voto ? `${e.voto} video col formato a posto` : "Ancora nessun esame";
   $("prove").replaceChildren(...(e.video || []).map((v) => el("div", { className: "riga" }, el("div", { className: "testo" },
-    el("div", { className: "nome", textContent: v.argomento }), el("div", { className: "dim piccolo", textContent: v.ok ? "Perfetto" : v.problemi.join("; ") })))));
+    el("div", { className: "nome", textContent: v.argomento }), el("div", { className: "dim piccolo", textContent: v.ok ? "Formato a posto: leggi se quello che dice è vero" : v.problemi.join("; ") })))));
   $("storico").replaceChildren(...(d.storico.length > 1 ? d.storico.map((h) => numero(h.voto, `il ${h.data}`)) : []));
 }
 

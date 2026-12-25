@@ -234,6 +234,21 @@ def is_template(line): return any(similar(line, t) for t in TEMPLATE)
 def is_example(l): return any(similar(l, e) for e in EXAMPLE)
 def echoes(lines): return sum(map(is_example, lines))
 
+# gli esempi divisi per argomento: se il video parla proprio di quello, le stesse parole vanno bene
+EXAMPLE_SCRIPTS = [("Venere pianeti", EXAMPLE[:7]), ("ChatGPT chatbot intelligenza artificiale modelli linguistici reti neurali AI", EXAMPLE[7:13])] + [(e, [e]) for e in EXAMPLE[13:]]
+def echoes_line(line, ex):
+    if similar(line, ex): return True
+    e, l = content(ex), content(line)
+    same = sum(any(same_word(w, x) for x in l) for w in e)
+    return same >= 3 and same * 10 >= len(e) * 7
+def copies_example(lines, title, topic):
+    """Il modello ha ricopiato un esempio del prompt al posto dell'argomento: nel titolo, nel gancio o in almeno due frasi."""
+    for about, ex in EXAMPLE_SCRIPTS:
+        if overlap(topic, about): continue
+        copied = lambda s: any(echoes_line(s, e) for e in ex)
+        if copied(title) or (lines and copied(lines[0])) or sum(map(copied, lines)) >= 2: return True
+    return False
+
 def tidy(raw, truncated=False, maximum=8, minimum=4):
     """Frasi pronte per la voce: pulite, senza doppioni, senza frasi fatte, della lunghezza giusta."""
     parts = []
@@ -467,7 +482,7 @@ def shorten_cta(s):
 # ---------------------------------------------------------------- accettazione
 def accept(s, topic, maximum=8, minimum=4, long=False):
     """Copione completo e controllato, oppure None (mai testo di riserva). -> (script, problemi)"""
-    if not s: return None
+    if not s or copies_example(s['lines'], s['title'], topic): return None
     lines = [l for l in s['lines'] if overlap(l, topic) or not is_example(l)]
     if not lines: return None
     if not long:

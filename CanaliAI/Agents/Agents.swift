@@ -46,6 +46,11 @@ struct AgentTeam {
         var bestViews: Int = 0
         /// Fatti trovati dal Ricercatore sul web per l'argomento di questo video.
         var research: String = ""
+        /// Tutte le frasi delle fonti (Grounding.library) e quelle numerate scelte per questo video.
+        var library: [Grounding.Fact] = []
+        var facts: [Grounding.Fact] = []
+        /// Testo di una pagina indicata dall'utente: vale come fonte insieme ai fatti.
+        var extraResearch: String = ""
         /// Tipo di gancio per questo video (nil = nessuna regola in piu', come nei dati di addestramento).
         var hook: HookType? = nil
         /// Forme d'apertura degli ultimi video (dal piu' nuovo) e seme: servono a non fare video tutti uguali.
@@ -255,6 +260,8 @@ struct AgentTeam {
         let description: String
         let tags: [String]
         let lines: [String]
+        /// Per ogni frase i numeri dei fatti usati (nil = scritto senza fonti).
+        var sources: [[Int]]? = nil
     }
     /// Lancia AgentError se il modello non scrive un copione vero: il video non si fa.
     func screenwriter(topic: String, channel: Channel, feedback: String? = nil) async throws -> Script {
@@ -277,7 +284,7 @@ struct AgentTeam {
         if let best = memory.bestScript {
             prompt += "\n\nIl video piu' visto di questo canale (\(memory.bestViews) visualizzazioni) aveva questo copione: imitane ritmo e stile, NON l'argomento:\n\(best)"
         }
-        prompt += RuleBook.hookRules(memory.hook, long: false) + memory.research + memory.lessonsBlock
+        prompt += RuleBook.hookRules(memory.hook, long: false) + writingFacts(memory.facts) + memory.lessonsBlock
         if let feedback { prompt += "\n\nConsigli del Critico da applicare: \(feedback)" }
         let plain = """
         Argomento: \(topic)
@@ -286,18 +293,31 @@ struct AgentTeam {
         Scrivi il testo di un video di 35 secondi su questo argomento: 6 frasi numerate, una per riga, tra 8 e 16 parole l'una.
         La frase 1 incuriosisce. Le frasi da 2 a 5 dicono ognuna un fatto diverso e concreto. La frase 6 conclude e invita a seguire il canale.
         Prima riga: TITOLO: e un titolo breve. Poi le frasi da 1. a 6. Nient'altro.
-        """ + memory.research
+        """ + writingFacts(memory.facts)
         let simple = Attempt(system: Self.plainSystem(channel), prompt: plain)
         // si tiene la risposta con meno difetti; una con difetti leggeri vale solo se non arriva di meglio
         var best: (script: ScriptParser.Draft, problems: [String])?
-        var offTopic = false
+        var bestCites: [Grounding.Citation] = [], missing: String?
+        let facts = memory.facts, extra = [channel.title, channel.niche, memory.extraResearch].joined(separator: " ")
+        let imitated = memory.bestScript.flatMap { ScriptParser.script($0)?.lines } ?? []
+        var offTopic = false, copied = false
         var perfect: Bool?
         do {
             perfect = try await ask("Sceneggiatore", [Attempt(system: system, prompt: prompt), simple, simple]) { text in
-                guard let r = ScriptParser.accept(ScriptParser.script(text), topic: topic) else { return nil }
+                if let m = Grounding.declined(text) { missing = m; return best == nil ? false : nil }
+                let c = Grounding.splitCitations(text)
+                let draft = ScriptParser.script(c.text)
+                // l'esempio del prompt (o il video migliore del canale) ricopiato al posto dell'argomento
+                if let d = draft, ScriptParser.copiesExample(d.lines, title: d.title, topic: topic) || ScriptParser.repeats(d.lines, imitated) { copied = true; return nil }
+                guard var r = ScriptParser.accept(draft, topic: topic) else { return nil }
                 // un copione che parla d'altro non e' "il meno peggio": non si usa mai
                 if r.problems.contains(RuleBook.offTopic) { offTopic = true; return nil }
-                if best.map({ r.problems.count < $0.problems.count }) ?? true { best = r }
+                // ogni frase con numeri o nomi inventati conta come un difetto: si preferisce il tentativo piu' vero
+                if !facts.isEmpty {
+                    let wrong = Grounding.audit(r.script.lines, cites: c.cites, facts: facts, topic: topic, extra: extra).filter(\.isFalse).count
+                    r.problems += Array(repeating: "frase non nei fatti", count: wrong)
+                }
+                if best.map({ r.problems.count < $0.problems.count }) ?? true { best = r; bestCites = c.cites }
                 return r.problems.isEmpty ? true : nil
             }
         } catch {
@@ -305,12 +325,26 @@ struct AgentTeam {
             if best == nil || error is CancellationError || Task.isCancelled { throw error }
             await log("Sceneggiatore", "il motore si e' fermato (\(error.localizedDescription)): uso la bozza gia' scritta")
         }
+        if best == nil, let missing { throw AgentError.rejected("Le fonti che ho trovato non bastano per \"\(topic)\": \(missing). Non invento: prova un argomento piu' preciso o cambia parole.") }
         guard let best else {
-            throw AgentError.rejected("Il modello AI non e' riuscito a scrivere un copione valido su \"\(topic)\" (3 tentativi\(offTopic ? ": il testo parlava d'altro" : "")). Non ho fatto il video: niente frasi gia' pronte. Riprova, oppure scrivi un argomento piu' preciso.")
+            throw AgentError.rejected("Il modello AI non e' riuscito a scrivere un copione valido su \"\(topic)\" (3 tentativi\(copied ? ": ricopiava un esempio" : offTopic ? ": il testo parlava d'altro" : "")). Non ho fatto il video: niente frasi gia' pronte. Riprova, oppure scrivi un argomento piu' preciso.")
         }
         if perfect == nil { await log("Sceneggiatore", "copione accettato con difetti: \(best.problems.joined(separator: ", "))") }
-        let d = best.script
-        return Script(youtubeTitle: d.title, description: d.description, tags: d.tags, lines: d.lines)
+        var d = best.script, sources: [[Int]]?
+        if !facts.isEmpty {
+            guard let g = await grounded(d.lines, cites: bestCites, facts: facts, topic: topic, extra: extra) else {
+                throw AgentError.rejected("Il copione su \"\(topic)\" conteneva troppe cose che non sono nelle fonti. Non ho fatto il video. Riprova, oppure scrivi un argomento piu' preciso.")
+            }
+            d.lines = g.lines
+            sources = g.sources
+            // titolo e descrizione si leggono su YouTube: anche loro solo cose vere
+            let library = memory.library.isEmpty ? facts : memory.library
+            if !Grounding.holds(d.title, facts: library, topic: topic, extra: extra) { d.title = ScriptParser.youtubeTitle("", lines: d.lines, topic: topic) }
+            d.description = Grounding.trueText(d.description, facts: library, topic: topic, extra: extra) ?? d.lines.prefix(2).joined(separator: " ")
+        }
+        d.title = Grounding.accents(d.title)
+        d.description = Grounding.accents(d.description)
+        return Script(youtubeTitle: d.title, description: d.description, tags: d.tags, lines: d.lines, sources: sources)
     }
 
     // 2b. CRITICO: giudica il copione; sotto 7/10 lo rimanda allo Sceneggiatore (una volta)
@@ -344,11 +378,11 @@ struct AgentTeam {
     struct DirectedShot { let style: String; let hero: String?; let title: String?; let subtitle: String? }
     func director(script: Script, channel: Channel) async -> [Shot] {
         await direct(lines: script.lines, openTitle: script.youtubeTitle, openSubtitle: channel.title, channel: channel,
-                     agent: "Regista", best: memory.bestDirection)
+                     agent: "Regista", best: memory.bestDirection, sources: script.sources)
     }
 
     /// Regia di un gruppo di frasi: tutto lo Short, oppure un capitolo di un video lungo (agent "Regia N").
-    func direct(lines: [String], openTitle: String, openSubtitle: String, channel: Channel, agent: String, best: String?) async -> [Shot] {
+    func direct(lines: [String], openTitle: String, openSubtitle: String, channel: Channel, agent: String, best: String?, sources: [[Int]]? = nil) async -> [Shot] {
         await log("Regista", agent == "Regista" ? "scelgo scene, camera e testi a schermo" : "\(agent.replacingOccurrences(of: "Regia", with: "capitolo")): scene e testi a schermo")
         let script = (lines: lines, count: lines.count)
         let system = "Sei il regista di animazioni 3D cinematografiche per video brevi. " + Self.jsonOnly + "\n" + RuleBook.directorRules
@@ -412,7 +446,8 @@ struct AgentTeam {
             }
             title = ScriptParser.spoken(title).prefix(RuleBook.maxTitleWords).joined(separator: " ")
             subtitle = ScriptParser.spoken(subtitle).prefix(6).joined(separator: " ")
-            shots.append(Shot(style: style, hero: hero, narration: line, title: title, subtitle: subtitle))
+            shots.append(Shot(style: style, hero: hero, narration: line, title: title, subtitle: subtitle,
+                              facts: sources.flatMap { i < $0.count ? $0[i] : nil }))
         }
         return shots
     }
@@ -460,8 +495,20 @@ struct AgentTeam {
             d.title = ScriptParser.youtubeTitle(d.title, lines: d.lines, topic: topic)
             return d
         }
-        guard let d = found else {
+        guard var d = found else {
             throw AgentError.rejected("Il modello AI non e' riuscito a preparare la scaletta su \"\(topic)\" (3 tentativi). Non ho fatto il video. Riprova, oppure scrivi un argomento piu' preciso.")
+        }
+        if !memory.library.isEmpty {
+            // numeri e nomi della scaletta devono stare nelle fonti: finiscono a schermo e su YouTube
+            let extra = [channel.title, channel.niche, memory.extraResearch].joined(separator: " ")
+            let good = d.lines.filter { Grounding.holds($0, facts: memory.library, topic: topic, extra: extra) }
+            guard good.count >= 3 else {
+                throw AgentError.rejected("La scaletta su \"\(topic)\" conteneva troppe cose che non sono nelle fonti. Non ho fatto il video. Riprova, oppure scrivi un argomento piu' preciso.")
+            }
+            d.lines = good.map(Grounding.accents)
+            if !Grounding.holds(d.title, facts: memory.library, topic: topic, extra: extra) { d.title = ScriptParser.youtubeTitle("", lines: d.lines, topic: topic) }
+            d.title = Grounding.accents(d.title)
+            d.description = Grounding.accents(Grounding.trueText(d.description, facts: memory.library, topic: topic, extra: extra) ?? "")
         }
         var tags: [String] = []
         for t in d.tags + ScriptParser.content(topic) where t.count <= 40 && !tags.contains(where: { $0.caseInsensitiveCompare(t) == .orderedSame }) { tags.append(t) }
@@ -471,9 +518,12 @@ struct AgentTeam {
     }
 
     /// Lancia AgentError se il capitolo non e' utilizzabile: un video lungo con un capitolo finto non si fa.
-    func chapterWriter(topic: String, outline: Outline, index: Int, previous: String?, channel: Channel) async throws -> [String] {
+    func chapterWriter(topic: String, outline: Outline, index: Int, previous: String?, channel: Channel) async throws -> Grounded {
         let n = outline.chapters.count
         let chapter = outline.chapters[index]
+        // fatti scelti apposta per questo capitolo
+        let facts = Grounding.pick(memory.library, topic: topic, focus: chapter)
+        var cites: [Grounding.Citation] = [], missing: String?
         await log("Sceneggiatore", "capitolo \(index + 1)/\(n): \(chapter)")
         let system = "Sei l'autore di video YouTube divulgativi. Scrivi testi da leggere ad alta voce: frasi corte, un concetto alla volta, esempi di tutti i giorni. " + Self.jsonOnly + "\n" + RuleBook.writerRules
         let first = index == 0
@@ -497,7 +547,7 @@ struct AgentTeam {
 
         Esempio di risposta:
         {"lines": ["Quando scrivi a ChatGPT, lui non cerca la risposta in un archivio.", "Indovina la parola successiva, una alla volta, come il completamento del telefono.", "Solo che ha letto una quantita' enorme di testi.", "Cosi' ha imparato quali parole stanno bene insieme.", "Ogni parola nuova dipende da tutte quelle prima.", "Ma come fa a scegliere proprio quella giusta?"]}
-        """ + (index == 0 ? RuleBook.hookRules(memory.hook, long: true) : "") + memory.research + memory.lessonsBlock
+        """ + (index == 0 ? RuleBook.hookRules(memory.hook, long: true) : "") + writingFacts(facts) + memory.lessonsBlock
         let plain = """
         Video: \(outline.youtubeTitle)
         Capitolo \(index + 1) di \(n): \(chapter)
@@ -506,32 +556,50 @@ struct AgentTeam {
         Scrivi il testo di questo capitolo: 7 frasi numerate, una per riga, tra 8 e 18 parole l'una. Ogni frase spiega un concetto diverso con parole semplici.
         \(first). \(last).
         Scrivi solo le righe numerate.
-        """ + memory.research
+        """ + writingFacts(facts)
         let simple = Attempt(system: Self.plainSystem(channel), prompt: plain)
         let context = topic + " " + outline.youtubeTitle + " " + chapter
         var problems: [String] = []
         let found: [String]? = try await ask("Capitolo \(index + 1)", [Attempt(system: system, prompt: prompt), simple, simple]) { text in
-            guard let r = ScriptParser.accept(ScriptParser.script(text, maximum: 10), topic: context, long: true),
+            if let m = Grounding.declined(text) { missing = m; return nil }
+            let c = Grounding.splitCitations(text)
+            guard let r = ScriptParser.accept(ScriptParser.script(c.text, maximum: 10), topic: context, long: true),
                   !r.problems.contains(RuleBook.offTopic) else { return nil }
             // gancio e titolo contano solo nel capitolo che apre il video
             problems = index == 0 ? r.problems : []
+            cites = c.cites
             return r.script.lines
         }
         if found != nil && !problems.isEmpty { await log("Sceneggiatore", "capitolo accettato con difetti: \(problems.joined(separator: ", "))") }
+        if found == nil, let missing { throw AgentError.rejected("Per il capitolo \"\(chapter)\" le fonti non bastano: \(missing). Non invento: prova un altro argomento.") }
         guard var lines = found else {
             throw AgentError.rejected("Il modello AI non e' riuscito a scrivere il capitolo \"\(chapter)\" (3 tentativi). Non ho fatto il video: niente frasi gia' pronte. Riprova.")
         }
         if index == 0 { lines[0] = RuleBook.stripFillers(lines[0]) }
-        return lines
+        // titolo e capitoli li ha scritti il modello: outliner li ha gia' controllati sulle fonti
+        let extra = [channel.title, channel.niche, memory.extraResearch, outline.youtubeTitle, chapter].joined(separator: " ")
+        guard let g = await grounded(lines, cites: cites, facts: facts, topic: topic, extra: extra) else {
+            throw AgentError.rejected("Il capitolo \"\(chapter)\" conteneva troppe cose che non sono nelle fonti. Non ho fatto il video. Riprova.")
+        }
+        return g
     }
 
-    // 0b. RICERCATORE: fatti veri dal web sull'argomento (Wikipedia), prima di scrivere
-    func researcher(topic: String, channel: Channel) async -> String {
-        guard WebResearch.enabled else { return "" }
-        let facts = await WebResearch.facts(topic: topic, language: channel.language)
-        await log("Ricercatore", facts.isEmpty ? "nessuna fonte trovata (o niente rete): scrivo con quello che so"
-                  : "letto su Wikipedia: " + facts.map(\.title).joined(separator: ", "))
-        return WebResearch.block(facts)
+    /// Blocco per chi scrive: fatti numerati + come citarli. Senza fatti (ricerca spenta) resta il testo passato in `research`.
+    private func writingFacts(_ facts: [Grounding.Fact]) -> String {
+        facts.isEmpty ? memory.research : Grounding.block(facts, cite: true) + memory.extraResearch
+    }
+
+    // 0b. RICERCATORE: legge le voci di Wikipedia sull'argomento e tiene solo frasi utili, prima di scrivere
+    func researcher(topic: String, channel: Channel) async -> [Grounding.Fact] {
+        guard WebResearch.enabled else {
+            await log("Ricercatore", "le ricerche sul web sono spente: scrivo senza fonti, il video resta da controllare")
+            return []
+        }
+        let all = await Grounding.library(topic: topic, language: channel.language)
+        var titles: [String] = []
+        for f in all where !titles.contains(f.title) { titles.append(f.title) }
+        await log("Ricercatore", all.isEmpty ? "non ho trovato abbastanza fatti" : "letto su Wikipedia: " + titles.joined(separator: ", "))
+        return all
     }
 
     // 6. BRAND: descrizione del canale e parole chiave per YouTube (SEO), dal tema e dai video che vanno

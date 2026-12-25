@@ -34,6 +34,10 @@ for c in data["offtopic"]! {
     let o = RuleBook.isOffTopic(lines: c["lines"] as! [String], title: c["title"] as! String, topic: c["topic"] as! String)
     check(o == c["out"] as! Bool, "fuori tema: \(c)")
 }
+for c in data["copies"]! {
+    let o = ScriptParser.copiesExample(c["lines"] as! [String], title: c["title"] as! String, topic: c["topic"] as! String)
+    check(o == c["out"] as! Bool, "copia dell'esempio: \(c)")
+}
 check(LookPicker.rules != nil, "looks.json non letto")
 for c in data["looks"]! {
     let i = c["input"] as! [String: Any]
@@ -149,5 +153,69 @@ do {
     let back = try! d.decode(VideoProject.self, from: e.encode(p))
     check(back.look == .luxury && back.lookVariant == 1 && back.palette.a == "#efc27e", "progetto nuovo")
 }
+// ---- controllo dei fatti: stessi casi di training/fatti/prova_grounding.py
+do {
+    let g = try! JSONSerialization.jsonObject(with: Data(contentsOf: URL(fileURLWithPath: CommandLine.arguments[1]).deletingLastPathComponent().appendingPathComponent("casi_grounding.json"))) as! [String: Any]
+    let facts = (g["fatti"] as! [[String]]).enumerated().map { Grounding.Fact(title: $0.element[0], text: $0.element[1], article: 0, index: $0.offset, url: "") }
+    for c in g["casi"] as! [[String: Any]] {
+        let l = c["frase"] as! String
+        let got = Grounding.verify(l, facts: facts, topic: "Il polpo").filter { !$0.hasPrefix("non si") }
+        check(got == c["problemi"] as! [String], "fatti: \(l) \(got)")
+    }
+    let sale = ["Il mare contiene in media 35 grammi di sale per ogni litro d'acqua.", "La pioggia scioglie i sali minerali delle rocce delle montagne.",
+                "I fiumi trasportano i sali disciolti fino al mare da milioni di anni.", "L'evaporazione toglie l'acqua dal mare ma lascia il sale."]
+        .enumerated().map { Grounding.Fact(title: "Acqua di mare", text: $0.element, article: 0, index: $0.offset, url: "") }
+    func fed(_ a: [String]) -> (AgentTeam, Fake?) { var (t, f) = team(a); t.memory.library = sale; t.memory.facts = sale; return (t, f) }
+    let vero = "{\"youtubeTitle\": \"Perche' il mare e' salato\", \"description\": \"Il sale arriva dalle rocce. Lo scopri' Mario Bianchi nel 1723. #mare #sale\", \"lines\": [\"Perche' il mare e' salato e i fiumi no?\", \"La pioggia scioglie i sali delle rocce delle montagne. [2]\", \"I fiumi portano i sali al mare da milioni di anni. [3]\", \"L'acqua evapora, ma il sale resta nel mare. [4]\", \"In ogni litro ci sono circa 35 grammi di sale. [1]\", \"Segui il canale per altri segreti del mare.\"]}"
+    let (t, _) = fed([vero])
+    let s = try await t.screenwriter(topic: topic, channel: ch)
+    check(s.lines.count == 6 && !s.lines.contains { $0.contains("[") }, "citazioni nel testo: \(s.lines)")
+    check(s.sources?[1] == [2] && s.sources?[4] == [1], "fonti: \(s.sources ?? [])")
+    check(s.youtubeTitle == "Perché il mare è salato", "accenti: \(s.youtubeTitle)")
+    check(!s.description.contains("1723") && s.description.contains("rocce") && s.description.contains("#mare"), "descrizione: \(s.description)")
+    check(Grounding.trusted(s.lines, facts: sale, topic: topic, extra: ""), "testo vero non accettato")
+    check(!Grounding.trusted(s.lines + ["Nel 1723 lo scopri' Mario Bianchi."], facts: sale, topic: topic, extra: ""), "testo falso accettato")
+    check(!Grounding.trusted(s.lines, facts: [], topic: topic, extra: ""), "senza fonti non e' controllato")
+    let shots = await t.director(script: s, channel: ch)
+    check(shots.count > 1 && shots[1].facts == [2], "fonti nelle scene")
+    // una frase falsa: il modello la riscrive, o si toglie
+    let falso = vero.replacingOccurrences(of: "circa 35 grammi", with: "circa 90 grammi")
+    let (t2, _) = fed([falso, falso, falso, "In ogni litro ci sono 35 grammi di sale."])
+    let s2 = try await t2.screenwriter(topic: topic, channel: ch)
+    check(s2.lines.contains { $0.contains("35") } && !s2.lines.contains { $0.contains("90") }, "frase riscritta: \(s2.lines)")
+    let (t3, _) = fed([falso])
+    let s3 = try await t3.screenwriter(topic: topic, channel: ch)
+    check(s3.lines.count == 5 && !s3.lines.contains { $0.contains("90") }, "frase tolta: \(s3.lines)")
+    // inventato quasi tutto: niente video
+    let inventato = "{\"youtubeTitle\": \"Il mare\", \"lines\": [\"Perche' il mare e' salato?\", \"Nel 1723 Mario Bianchi verso' 900 tonnellate di sale.\", \"Il mare di Genova costa 40 milioni.\", \"La NASA ci mette 77 giorni.\", \"Segui il canale.\"]}"
+    let (t4, _) = fed([inventato])
+    do { let x = try await t4.screenwriter(topic: topic, channel: ch); check(false, "copione inventato accettato: \(x.lines)") } catch { check(error is AgentError, "\(error)"); print("  inventato -> \(error.localizedDescription)") }
+    let (t5, _) = fed(["{\"mancano\": \"non parlano del mare\"}"])
+    do { _ = try await t5.screenwriter(topic: topic, channel: ch); check(false, "mancano ignorato") } catch { check(error.localizedDescription.contains("non bastano"), "\(error)") }
+    // esempio ricopiato: si ritenta, e se insiste niente video
+    let copia = "{\"youtubeTitle\": \"Inflazione\", \"lines\": [\"Perché il mare è salato mentre i fiumi sono dolci?\", \"L'inflazione alza i prezzi piano piano ogni anno.\", \"Con gli stessi soldi compri meno pane.\", \"Gli stipendi salgono dopo i prezzi.\", \"Segui il canale.\"]}"
+    let (t6, f6) = team([copia])
+    do { _ = try await t6.screenwriter(topic: "Cos'è l'inflazione", channel: ch); check(false, "copia accettata") } catch { let n = await f6!.calls; check(n == 3 && error.localizedDescription.contains("ricopiava"), "copia: \(n) \(error.localizedDescription)") }
+    var (t7, _) = team([good]); t7.memory.bestScript = good
+    do { _ = try await t7.screenwriter(topic: topic, channel: ch); check(false, "video migliore ricopiato") } catch {}
+    // capitoli
+    let (t8, _) = fed([vero])
+    let c = try await t8.chapterWriter(topic: topic, outline: .init(youtubeTitle: "Il mare", description: "", tags: [], chapters: ["Le rocce", "I fiumi", "Il sale"]), index: 1, previous: nil, channel: ch)
+    check(c.lines.count == c.sources.count && !c.lines.contains { $0.contains("[") }, "capitolo: \(c)")
+    // progetti vecchi: senza il segno restano da controllare
+    var p = VideoProject(channelId: ch.id, topic: "x"); p.shots = [Shot(narration: "a")]
+    var o = try! JSONSerialization.jsonObject(with: JSONEncoder().encode(p)) as! [String: Any]
+    check(o["factsChecked"] == nil, "campo assente")
+    o.removeValue(forKey: "factsChecked")
+    let old = try? JSONDecoder().decode(VideoProject.self, from: JSONSerialization.data(withJSONObject: o))
+    check(old != nil && old?.factsChecked == nil && old?.shots[0].facts == nil, "progetto vecchio")
+    p.factsChecked = true
+    check((try? JSONDecoder().decode(VideoProject.self, from: JSONEncoder().encode(p)))?.factsChecked == true, "progetto controllato")
+    // registro: mai l'indirizzo firmato
+    let r = Diario.breve("errore https://us.aws.cdn.hf.co/xet/abc?xip=IPSEGRETO&Signature=MEQC fine")
+    check(!r.contains("SEGRETO") && !r.contains("Signature") && r.hasSuffix("fine") && r.contains("us.aws.cdn.hf.co"), "registro: \(r)")
+    check(Diario.errore(URLError(.networkConnectionLost)) == "la connessione si e' interrotta", "errore di rete")
+    check(Diario.breve("Perche' il mare? https://it.wikipedia.org/wiki/Mare") == "Perche' il mare? https://it.wikipedia.org/wiki/Mare", "registro normale")
+} catch { check(false, "controllo dei fatti: \(error)") }
 print("controlli: \(checks), errori: \(errors)")
 exit(errors == 0 ? 0 : 1)

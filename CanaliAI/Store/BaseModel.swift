@@ -192,7 +192,7 @@ final class BaseModel: ObservableObject {
                 let prima = fatti
                 do { try await scaricaPezzo(p, mio, cellulare) } catch {
                     guard mio == giro, !Task.isCancelled else { return }
-                    AppStore.diary("Modello base: \(p.nome): \(error)")
+                    AppStore.diary("Modello base: \(p.nome): \(Diario.errore(error))")
                     if let motivo = (error as? URLError)?.networkUnavailableReason, motivo == .expensive || motivo == .cellular || motivo == .constrained {
                         passa(mio, .attesa("Il telefono usa la rete cellulare (o il risparmio dati): aspetto il Wi-Fi per non consumare 1,7 GB."))
                         aspettaRete = true
