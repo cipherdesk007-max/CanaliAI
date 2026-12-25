@@ -14,7 +14,7 @@ final class SceneRenderer: NSObject {
             switch self {
             case .notReady(let why): "La scena 3D non si e' caricata: \(why)"
             case .snapshot: "Impossibile catturare il fotogramma."
-            case .black: "La scena 3D esce nera. Chiudi le altre app, tieni CanaliAI in primo piano e riprova."
+            case .black: "La scena 3D esce nera. Chiudi le altre app, tieni YT Manager AI in primo piano e riprova."
             case .writer(let s): "Errore di codifica video: \(s)"
             }
         }

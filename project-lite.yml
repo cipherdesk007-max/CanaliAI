@@ -31,12 +31,13 @@ targets:
         SWIFT_VERSION: "5.0"
         TARGETED_DEVICE_FAMILY: "1"
         GENERATE_INFOPLIST_FILE: YES
-        INFOPLIST_KEY_CFBundleDisplayName: CanaliAI
+        INFOPLIST_KEY_CFBundleDisplayName: "YT Manager AI"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
         INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription: "Per salvare i video creati nel rullino."
     info:
       path: CanaliAI/Info.plist
       properties:
-        UIFileSharingEnabled: true          # video visibili in File > CanaliAI
+        UIFileSharingEnabled: true          # video visibili in File > YT Manager AI
         LSSupportsOpeningDocumentsInPlace: true

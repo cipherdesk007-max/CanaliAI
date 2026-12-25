@@ -45,7 +45,7 @@ def main():
             accendi_motore()
             aspetta(60)
         return subprocess.run(["open", url])
-    w = webview.create_window("CanaliAI PC", html=ATTESA_HTML % "Avvio CanaliAI PC…", width=1080, height=800, min_size=(760, 560))
+    w = webview.create_window("YT Manager AI", html=ATTESA_HTML % "Avvio YT Manager AI…", width=1080, height=800, min_size=(760, 560))
 
     def carica():
         if not motore_acceso():

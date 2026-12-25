@@ -31,6 +31,9 @@ struct OggiView: View {
                     }
                 }
             } header: { Text("Esce") } footer: { Text("Programmato = e' gia' su YouTube con l'orario. Previsto = idea approvata, il video e' ancora da fare.") }
+            if !store.channels.isEmpty {
+                Section("I tuoi canali") { ForEach(store.channels) { c in DisclosureGroup(c.title) { GestioneRighe(id: c.id) } } }
+            }
             Section { Text(Quota.spiega).font(.caption).foregroundStyle(.secondary) } header: { Text("Quota di YouTube") }
         }
         .navigationTitle("Oggi")

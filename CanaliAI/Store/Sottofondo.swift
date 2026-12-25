@@ -40,7 +40,7 @@ final class Avvisi: NSObject, ObservableObject, UNUserNotificationCenterDelegate
         Task {
             do {
                 if try await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { salva(true); avvia() }
-                else { salva(false); problema = "iOS non le permette. Con LiveContainer: Impostazioni > LiveContainer > Notifiche, e nelle opzioni di CanaliAI accendi \"Fix Local Notifications\"." }
+                else { salva(false); problema = "iOS non le permette. Con LiveContainer: Impostazioni > LiveContainer > Notifiche, e nelle opzioni di YT Manager AI accendi \"Fix Local Notifications\"." }
             } catch { salva(false); problema = error.localizedDescription }
         }
     }
@@ -136,9 +136,9 @@ final class Sottofondo: ObservableObject {
         let mac = MacStudio.shared
         if mac.quantiInCoda > 0 {
             let n = mac.quantiInCoda
-            Avvisi.shared.manda("Il Mac dovrebbe aver finito", "\(n == 1 ? "Un video" : "\(n) video"): apri CanaliAI per prenderli. Lascia il cavo collegato.", tra: (mac.fineCoda ?? 3_600) + 60, id: "mac")
+            Avvisi.shared.manda("Il Mac dovrebbe aver finito", "\(n == 1 ? "Un video" : "\(n) video"): apri YT Manager AI per prenderli. Lascia il cavo collegato.", tra: (mac.fineCoda ?? 3_600) + 60, id: "mac")
         } else if store.working {
-            Avvisi.shared.manda("Lavoro in pausa", "iOS non lascia fare i video alle app chiuse. Riapri CanaliAI: riprende da solo.", tra: 120, id: "pausa")
+            Avvisi.shared.manda("Lavoro in pausa", "iOS non lascia fare i video alle app chiuse. Riapri YT Manager AI: riprende da solo.", tra: 120, id: "pausa")
         }
     }
 }
@@ -166,7 +166,7 @@ struct SottofondoSection: View {
             Toggle("Avvisami quando un video è pronto", isOn: Binding(get: { a.accesi }, set: { a.accendi($0) }))
             if let p = a.problema { Text(p).font(.caption).foregroundStyle(.orange) }
         } header: { Text("Lavoro lungo e di notte") } footer: {
-            Text("iOS ferma l'AI e il 3D quando l'app non è davanti: non è un limite di CanaliAI. Modalità notte tiene l'app aperta con lo schermo nero: mettilo in carica, in un posto fresco, senza coprirlo. Per lavorare a telefono bloccato serve il Mac col cavo (Impostazioni > Aiuto dal Mac, Coda sul Mac). I caricamenti lasciati a metà ripartono da dove erano.")
+            Text("iOS ferma l'AI e il 3D quando l'app non è davanti: non è un limite di YT Manager AI. Modalità notte tiene l'app aperta con lo schermo nero: mettilo in carica, in un posto fresco, senza coprirlo. Per lavorare a telefono bloccato serve il Mac col cavo (Impostazioni > Aiuto dal Mac, Coda sul Mac). I caricamenti lasciati a metà ripartono da dove erano.")
         }
     }
 }

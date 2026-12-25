@@ -89,14 +89,7 @@ enum ModelImporter {
 
     static var docs: URL { FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0] }
 
-    /// Dove l'utente trova la cartella nell'app File (diversa se l'app gira dentro LiveContainer).
-    static var docsHint: String {
-        let p = docs.path
-        if p.contains("LiveContainer") || Bundle.main.bundlePath.contains("LiveContainer") {
-            return "File > Sul mio iPhone > LiveContainer > Data > Application > (cartella di CanaliAI) > Documents"
-        }
-        return "File > Sul mio iPhone > CanaliAI"
-    }
+    static var docsHint: String { Cartella.inFile }
 
     /// Parti .canaliai nella cartella dell'app (anche Inbox, dove finiscono i file aperti con "Apri in…").
     static func partsInDocuments() -> [URL] {
@@ -191,7 +184,7 @@ enum ModelImporter {
         case notPart, bad(String)
         var errorDescription: String? {
             switch self {
-            case .notPart: return "non e' un file di CanaliAI"
+            case .notPart: return "non e' un file di YT Manager AI"
             case .bad(let s): return s
             }
         }

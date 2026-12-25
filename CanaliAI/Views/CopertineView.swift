@@ -31,7 +31,7 @@ struct CopertineSection: View {
                         .disabled(p.daFinire?.contains("copertina") == true)
                 }
             } header: { Text("Copertina") } footer: {
-                Text("Il voto misura quanto si legge in piccolo. Le trovi anche in File > CanaliAI > Canali, cartella copertine.")
+                Text("Il voto misura quanto si legge in piccolo. Le trovi anche in \(Cartella.inFile) > Canali, cartella copertine.")
             }
         }
     }

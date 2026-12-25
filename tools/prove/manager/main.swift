@@ -35,6 +35,14 @@ do {
     prova("insieme mai da solo", !Regia.decidi(.caricare(.init(modo: .insieme, ordine: .autopilota, originale: true))).ok && !Regia.decidi(.caricare(.init(modo: .insieme, ordine: .utente, originale: true))).ok)
 }
 
+// La cartella nell'app File: il nome che si vede li'
+do {
+    let k = "3F2504E0-4F89-11D3-9A0C-0305E82C3301"
+    prova("File: app da sola", Cartella.leggi("/var/mobile/Containers/Data/Application/\(k)/Documents", app: "/var/containers/Bundle/Application/x/CanaliAI.app") == "File > Sul mio iPhone > YT Manager AI")
+    prova("File: LiveContainer", Cartella.leggi("/var/mobile/Containers/Data/Application/aa/Documents/Data/Application/\(k)/Documents", app: "/x/Documents/Applications/c.app") == "File > Sul mio iPhone > LiveContainer > Data > Application > \(k) > Documents")
+    prova("File: LiveContainer, percorso diverso", Cartella.leggi("/private/var/altro", app: "/x/LiveContainer/c.app").contains("la cartella di YT Manager AI"))
+}
+
 // MARK: 2. compatibilita' dei file salvati
 do {
     let vecchio = ##"{"id":"6F9619FF-8B86-D011-B42D-00CF4FC964FF","youtubeChannelId":"","title":"Vecchio","thumbnailURL":"","accountEmail":"","niche":"spazio","tone":"chiaro","language":"it-IT","voiceIdentifier":"","palette":{"bg":"#04050a","a":"#2de2ff","b":"#ff2d95"},"format":"vertical","privacy":"private","videosPerDay":1,"music":true,"lessons":[],"autopilot":true,"plan":["Perche' Marte e' rosso","Lungo: Come nascono le stelle"]}"##

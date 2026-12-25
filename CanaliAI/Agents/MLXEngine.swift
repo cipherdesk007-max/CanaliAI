@@ -172,7 +172,7 @@ actor MLXEngine: LLMEngine {
                 guard PrimoPiano.colpa(error) else { throw error }
                 volte += 1
                 guard volte < 6 else {
-                    throw LLMError.unavailable("L'AI si ferma quando l'app non e' davanti: lascia aperta CanaliAI con lo schermo acceso e riprova.")
+                    throw LLMError.unavailable("L'AI si ferma quando l'app non e' davanti: lascia aperta YT Manager AI con lo schermo acceso e riprova.")
                 }
                 AppStore.diary("AI: l'app non era davanti, riprendo appena torna")
                 try await Task.sleep(nanoseconds: 700_000_000)   // al ritorno iOS impiega un attimo a ridare la GPU

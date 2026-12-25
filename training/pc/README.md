@@ -1,4 +1,4 @@
-# CanaliAI PC: il Mac addestra, l'iPhone fa girare l'AI
+# YT Manager AI per Mac (CanaliAI PC): il Mac addestra, l'iPhone fa girare l'AI
 
 Serve solo il cavo USB. Sul Mac c'è un servizio che aspetta l'iPhone, prende gli esempi nuovi, addestra e rimette nell'app
 un **adattatore** di circa 30 MB. Il modello base (Qwen3.5 2B) sull'iPhone non cambia mai, quindi non si copiano gigabyte.

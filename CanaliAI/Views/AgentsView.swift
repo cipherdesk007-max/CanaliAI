@@ -170,7 +170,7 @@ struct AvanzateView: View {
                 LabeledContent("Bundle ID", value: Bundle.main.bundleIdentifier ?? "")
                     .textSelection(.enabled)
                 LabeledContent("Motore 3D", value: "cinematic-3d-video (MIT) + Three.js r170")
-                LabeledContent("Video salvati in", value: "File > CanaliAI")
+                LabeledContent("Video salvati in", value: Cartella.inFile)
                 NavigationLink("Crediti e licenze della voce") { LicenzeView() }
             }
         }

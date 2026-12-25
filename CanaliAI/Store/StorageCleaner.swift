@@ -69,7 +69,7 @@ struct StorageCleaner: Sendable {
 
     /// File che non si cancellano mai, qualunque cosa dica l'inventario.
     static let intoccabili: [String: String] = [
-        "Canali nuovi": "Foto e copertine dei canali nuovi", "canaliai.json": "Canali, copioni e statistiche", "canaliai-chat.json": "Chat", "canaliai-chat.rotta.json": "Chat da recuperare", "canaliai-conversazioni.json": "Conversazioni e messaggi in attesa", "canaliai-training.jsonl": "Esempi per l'addestramento",
+        "Canali nuovi": "Foto e copertine dei canali nuovi", "canaliai-gestione.json": "Piano, domande aperte e modifiche da confermare", "canaliai-lavori.json": "Lavori su YouTube", "canaliai.json": "Canali, copioni e statistiche", "canaliai-chat.json": "Chat", "canaliai-chat.rotta.json": "Chat da recuperare", "canaliai-conversazioni.json": "Conversazioni e messaggi in attesa", "canaliai-training.jsonl": "Esempi per l'addestramento",
         "canaliai-training.json": "Esempi per l'addestramento (controllo)", "canaliai-regole.json": "Le tue regole", "canaliai-setup.json": "Impostazioni dal Mac",
         "canaliai-richiesta.json": "Richiesta per il Mac", "canaliai-app-stato.json": "Stato per il Mac", "canaliai-pc-stato.json": "Stato del Mac",
         "canaliai-log.txt": "Registro",

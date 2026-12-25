@@ -77,7 +77,7 @@ struct USBSection: View {
                     .disabled(usb.active)
             }
         } header: { Text("Col cavo USB") } footer: {
-            Text("Sul Mac apri CanaliAI-PC una volta, poi basta il cavo: il Mac legge i video andati meglio e le risposte con il pollice in su, impara solo gli esempi nuovi e rimette qui il risultato. Mentre addestra puoi staccare il telefono; ricollegalo per ricevere il modello.")
+            Text("Sul Mac apri CanaliAI-PC una volta (la finestra si chiama YT Manager AI), poi basta il cavo: il Mac legge i video andati meglio e le risposte con il pollice in su, impara solo gli esempi nuovi e rimette qui il risultato. Mentre addestra puoi staccare il telefono; ricollegalo per ricevere il modello.")
         }
         .confirmationDialog("Riaddestrare da zero?", isPresented: $chiediDaZero, titleVisibility: .visible) {
             Button("Riaddestra da zero") { usb.request(full: true) }

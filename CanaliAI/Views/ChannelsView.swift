@@ -97,6 +97,10 @@ struct ChannelSettingsView: View {
                 }
             }
             GestioneSection(id: channelId)
+            Section("Autopilota") {
+                Toggle("Attivo", isOn: $c.autopilot)
+                Stepper("Video per esecuzione: \(c.videosPerDay)", value: $c.videosPerDay, in: 1...6)
+            }
             Section("Voce") {
                 Picker("Voce", selection: $c.voiceIdentifier) {
                     Text("Naturale (consigliata)").tag("")
@@ -133,14 +137,7 @@ struct ChannelSettingsView: View {
             } header: { Text("Stile video") } footer: {
                 Text("Aspetto automatico: lo decide l'argomento e non si ripete negli ultimi video. Lo puoi cambiare anche nel singolo video, nell'editor. Video lunghi: 4-6 minuti in 16:9, spiegati a capitoli (con i capitoli di YouTube nella descrizione). Gli Shorts sono sempre 9:16 quando il canale fa entrambi.")
             }
-            LingueSection(channelId: channelId)
-            Section {
-                NavigationLink { MemoriaCanaleView(channelId: channelId) } label: {
-                    LabeledContent { Text("\(store.channel(channelId)?.lessons.count ?? 0)") } label: { Label("Memoria", systemImage: "book.closed") }
-                }
-            } footer: { Text("Cosa ha imparato questo canale: puoi leggere, correggere e cancellare.") }
             Section("YouTube (browser interno)") {
-                NavigationLink { MonetizzaView(channelId: channelId) } label: { Label("Monetizza: a che punto sei", systemImage: "eurosign.circle") }
                 Button { browser = BrowserLink(url: YouTubeLinks.studio(c.youtubeChannelId)) } label: {
                     Label("Apri YouTube Studio", systemImage: "slider.horizontal.3")
                 }
@@ -150,10 +147,6 @@ struct ChannelSettingsView: View {
                 Button { browser = BrowserLink(url: YouTubeLinks.channel(c.youtubeChannelId)) } label: {
                     Label("Guarda il canale", systemImage: "play.rectangle")
                 }
-            }
-            Section("Autopilota") {
-                Toggle("Attivo", isOn: $c.autopilot)
-                Stepper("Video per esecuzione: \(c.videosPerDay)", value: $c.videosPerDay, in: 1...6)
             }
             Section("Nuovo video") {
                 TextField("Argomento (vuoto = lo sceglie lo Stratega)", text: $topic)

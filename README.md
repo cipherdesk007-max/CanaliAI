@@ -1,4 +1,6 @@
-# CanaliAI
+# YT Manager AI
+
+Prima si chiamava CanaliAI: progetto, cartelle, file, bundle ID e il programma `CanaliAI-PC` hanno ancora il vecchio nome, così aggiornando non si perde niente.
 
 App per iPhone (pensata per iPhone 15 Pro Max) che gestisce più canali YouTube. Agenti AI che girano in locale
 scrivono, dirigono e pubblicano video brevi con animazioni 3D e voce sintetica.
@@ -44,7 +46,7 @@ ricomincia ogni N ore.
 | **Sottotitoli** | Parola per parola, a gruppi di 4, con animazione "pop" e la parola detta colorata: la tecnica dei migliori Shorts. | `Resources/Scene/index.html` |
 | **Musica ed effetti** | Generati dall'app secondo stile e atmosfera, con i tagli sul battito; si abbassano quando parla la voce; nessun copyright. | `Render/MusicEngine.swift`, `Render/SFXEngine.swift`, `Render/AudioMaster.swift` |
 | **Storie e duelli** | "Un robot contro un drago", "inventa una storia su…": 8 campioni 3D originali, 4 arene, mosse, rallentatore, barre e suoni sull'impatto. Con personaggi famosi ("Naruto contro Iron Man") il video ne parla per nome con i fatti delle fonti e un finale dichiarato come ipotesi, ma in scena restano i campioni originali. Persone vere: solo fatti. Foto e video tuoi entrano dopo la conferma dei diritti. Finzione e immagini tue non si caricano mai da sole. | `Agents/Storie.swift`, `Agents/Racconti.swift`, `Store/StorieStore.swift`, `Store/MediaScena.swift`, `lib/duel.js` |
-| **Va online da solo?** | Decide un solo posto. Con *Carica automaticamente su YouTube* parte un video coi fatti controllati e diverso dagli altri; finzione, immagini tue, fatti non controllati, video bocciati o troppo simili ti aspettano nell'Editor col motivo. Se lo chiedi tu, si carica sempre. Prova: `tools/prove/canale/prova.sh`. | `YouTube/Pubblicazione.swift` |
+| **Va online da solo?** | Decide un solo posto. Con *Carica automaticamente su YouTube* parte un video coi fatti controllati e diverso dagli altri; finzione, immagini tue, fatti non controllati, video bocciati o troppo simili ti aspettano nell'Editor col motivo. Se lo chiedi tu bastano il video finito e il canale collegato, ma le storie e i canali decisi *Insieme* passano sempre dalla tua conferma. Prova: `tools/prove/canale/prova.sh`. | `Agents/Regia.swift`, `YouTube/Pubblicazione.swift` |
 | **Copertine** | Tre proposte per ogni video: soggetto 3D della scena e 2-4 parole enormi, prese dal copione. Il voto si misura sui pixel a 160 px. Short: anche 1080x1920, messa a elaborazione finita. Si scelgono e riscrivono nell'Editor (serve il canale verificato su youtube.com/verify). | `Resources/Scene/copertina.js`, `Render/CopertinaMaker.swift`, `Agents/TestoCopertina.swift` |
 | **Altre lingue** | Per canale: titolo, descrizione, sottotitoli .srt e, se vuoi, audio doppiato. Ogni riga tradotta passa i controlli (numeri, nomi, lingua) o non va online. L'audio si carica a mano da YouTube Studio: l'API non lo permette. | `Agents/Traduttore.swift`, `Store/Sottotitoli.swift`, `Render/Doppiaggio.swift`, `YouTube/YouTubeExtra.swift` |
 | **Addestramento** | Distillazione da un modello grande + LoRA sul Mac; esempi scritti a mano già pronti. Vedi `training/README.md`. | `training/` |
@@ -54,7 +56,7 @@ ricomincia ogni N ore.
 
 - **[Off Grid AI](https://github.com/off-grid-ai/OGAM)** (MIT, React Native + llama.cpp): da qui vengono la politica "un modello alla volta"
   (il modello MLX viene scaricato dalla memoria prima del rendering 3D).
-  Il codice non è copiato: Off Grid è in React Native, CanaliAI è Swift nativo.
+  Il codice non è copiato: Off Grid è in React Native, YT Manager AI è Swift nativo.
 - **[colibri](https://github.com/JustVugg/colibri)** gira su Mac/PC, non sull'iPhone: le idee riprese sono in `docs/motore.md`.
 
 ## Compilare il file .ipa (dettagli)
@@ -119,7 +121,7 @@ CanaliAI/
 ├── project.yml                  progetto XcodeGen (dipendenze MLX incluse)
 ├── .github/workflows/build-ipa.yml
 └── CanaliAI/
-    ├── App/CanaliAIApp.swift    schede Canali · Editor · Agenti · Impostazioni
+    ├── App/CanaliAIApp.swift    schede Chat · Canali · Editor · Agenti · Impostazioni
     ├── Models/Models.swift
     ├── Agents/                  RuleBook, motori AI, squadra di agenti
     ├── Render/                  voce, rendering 3D, mux audio/video
@@ -140,7 +142,7 @@ Per provare il motore 3D su un computer: `node render.mjs CanaliAI/Resources/Sce
 - Programma del Mac: `training/pc/tests/tutte_insieme.sh`, con `TELEFONO_FINTO` (da `training/pc/tests/telefono_swift/compila.sh`) confronta scena e audio col codice dell'app.
 
 ## Novità: PC collegato, training su Mac Intel, browser YouTube
-- **CanaliAI PC** (`training/pc/`): programma per il Mac, collegato solo col cavo USB. Addestra il modello e aiuta l'iPhone a fare i video. Sull'iPhone tutto sta in *Impostazioni > Aiuto dal Mac*. I video con foto o filmati tuoi si fanno sempre sul telefono. Guida: `training/pc/README.md`.
+- **CanaliAI PC** (`training/pc/`, la finestra si chiama YT Manager AI): programma per il Mac, collegato solo col cavo USB. Addestra il modello e aiuta l'iPhone a fare i video. Sull'iPhone tutto sta in *Impostazioni > Aiuto dal Mac*. I video con foto o filmati tuoi si fanno sempre sul telefono. Guida: `training/pc/README.md`.
 - **Modello dentro l'iPhone**: il notebook Colab `training/colab/CanaliAI_training_iPhone.ipynb` addestra il modello sulla GPU gratuita, lo converte in MLX 4-bit e lo carica su Hugging Face.
 - **Browser interno**: in ogni canale ci sono "Apri YouTube Studio", le statistiche e il canale; nell'editor "Modifica in YouTube Studio". Usa Safari, quindi gli accessi a Google restano validi.
 - **Browser dell'AI** (mappamondo nella chat): si apre con un tocco e navighi tu (indirizzo o ricerca, avanti, indietro, ricarica). Poi scrivi in chat
@@ -161,4 +163,4 @@ Per provare il motore 3D su un computer: `node render.mjs CanaliAI/Resources/Sce
 - **Commenti**: serve un permesso Google in piu' (Canali > canale > Commenti). Riassunto, bozze, e ogni risposta parte solo col tuo tocco.
 - **Oggi**, in cima a Canali: cosa sta facendo, cosa aspetta te, cosa esce, quota usata.
 
-Prove: `SWC=swiftc bash tools/prove/manager/run.sh` (regole, piano, comandi, testi, quota, API contro un YouTube finto) e `chat.sh` (la chat, l'autopilota e la gestione veri, con modello, video e YouTube finti).
+L'icona si ridisegna con `python3 tools/icona.py`. Prove: `SWC=swiftc bash tools/prove/manager/run.sh` (regole, piano, comandi, testi, quota, API contro un YouTube finto) e `chat.sh` (la chat, l'autopilota e la gestione veri, con modello, video e YouTube finti).

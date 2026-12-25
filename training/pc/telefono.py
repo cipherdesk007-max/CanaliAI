@@ -82,7 +82,7 @@ class Telefono:
             raise
         if t is None:
             await _chiudi(lock)
-            raise Aspetta("app", "Non trovo CanaliAI sull'iPhone: aprila una volta sul telefono e lascia il cavo collegato.")
+            raise Aspetta("app", "Non trovo YT Manager AI sull'iPhone: aprila una volta sul telefono e lascia il cavo collegato.")
         return t
 
     @classmethod

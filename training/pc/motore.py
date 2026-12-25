@@ -620,7 +620,7 @@ class Motore:
         volte = self.copia.get("volte", 0) + 1 if self.copia.get("nome") == a["nome"] else 1
         attesa = RICOPIA[min(volte, len(RICOPIA)) - 1]
         testo = str(e) if isinstance(e, Pieno) else (
-            "L'iPhone non ha accettato la copia del modello nuovo: sbloccalo, apri CanaliAI e stacca e riattacca il cavo.")
+            "L'iPhone non ha accettato la copia del modello nuovo: sbloccalo, apri YT Manager AI e stacca e riattacca il cavo.")
         quando = "un minuto" if attesa < 120 else f"{attesa // 60} minuti" if attesa < 3600 else f"{attesa // 3600} ore"
         self.copia = {"nome": a["nome"], "volte": volte, "fino": time.time() + attesa,
                       "errore": testo + f" Il modello è al sicuro sul Mac: riprovo da solo tra {quando}."}
@@ -664,13 +664,13 @@ def unico():
     try:
         fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
     except OSError:
-        sys.exit("CanaliAI PC è già acceso.")
+        sys.exit("YT Manager AI per Mac è già acceso.")
     return f
 
 
 def main():
     lock = unico()  # noqa: F841 - tenuto finché il processo vive
-    log(f"CanaliAI PC {VERSIONE} acceso (processo {os.getpid()})")
+    log(f"YT Manager AI per Mac {VERSIONE} acceso (processo {os.getpid()})")
     m = Motore(int(os.environ.get("CANALIAI_ESAME", "3")))
     signal.signal(signal.SIGTERM, lambda *_: m.spegni())
     signal.signal(signal.SIGINT, lambda *_: m.spegni())

@@ -113,7 +113,7 @@ final class PerformanceCenter: ObservableObject {
     var rapporto: String {
         let g = Self.gb
         var r: [String] = [
-            "CanaliAI \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "?") - Chip e prestazioni",
+            "YT Manager AI \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "?") - Chip e prestazioni",
             "Telefono: \(Self.telefono), chip \(Self.chip), iOS \(UIDevice.current.systemVersion)",
             "RAM del telefono: \(g(Int64(ProcessInfo.processInfo.physicalMemory))); concessa all'app: \(g(concessi)); libera adesso: \(g(Livelli.liberiOra))",
             "Modello: \(decisione.map { "\($0.livello.nome) - \($0.motivo)" } ?? "nessuno che entra")",

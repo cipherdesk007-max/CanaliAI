@@ -27,7 +27,7 @@ def _sh(*cmd):
 def computer():
     from importlib.metadata import PackageNotFoundError, version
     ram = _sh("sysctl", "-n", "hw.memsize")
-    out = [f"CanaliAI PC {VERSIONE} · {platform.system()} {platform.mac_ver()[0] or platform.release()} · {platform.machine()}",
+    out = [f"YT Manager AI per Mac {VERSIONE} · {platform.system()} {platform.mac_ver()[0] or platform.release()} · {platform.machine()}",
            f"CPU: {_sh('sysctl', '-n', 'machdep.cpu.brand_string') or platform.processor()} · core {os.cpu_count()}"
            + (f" · RAM {int(ram) // 2**30} GB" if ram.isdigit() else ""),
            f"Spazio libero: {shutil.disk_usage(HOME).free / 1e9:.0f} GB", f"Python {sys.version.split()[0]}"]
@@ -69,7 +69,7 @@ def esame():
 
 
 def scrivi_rapporto(errore=""):
-    parti = ["CanaliAI: RISULTATO DEL MAC", time.strftime("%Y-%m-%d %H:%M"), "ESITO: " + (f"PROBLEMA: {errore}" if errore else "tutto a posto")]
+    parti = ["YT Manager AI: RISULTATO DEL MAC", time.strftime("%Y-%m-%d %H:%M"), "ESITO: " + (f"PROBLEMA: {errore}" if errore else "tutto a posto")]
     for titolo, f in (("COMPUTER", computer), ("MODELLO", modello), ("ESEMPI", esempi), ("ESAME", esame),
                       ("ULTIMO LAVORO", lambda: coda_file(DAL_VIVO, 60)), ("REGISTRO", lambda: coda_file(REGISTRO, 120)),
                       ("REGISTRO DELL'IPHONE", lambda: coda_file(HOME / "registro-iphone.txt", 60))):

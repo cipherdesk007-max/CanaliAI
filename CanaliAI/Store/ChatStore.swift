@@ -64,7 +64,7 @@ final class ChatStore: ObservableObject {
         leggiConversazioni()
         if messages.isEmpty {
             messages = [ChatMessage(fromUser: false, text: """
-            Ciao! Sono l'AI di CanaliAI, gira tutta sul tuo telefono. Scrivimi come a una persona, per esempio:
+            Ciao! Sono l'AI di YT Manager AI, gira tutta sul tuo telefono. Scrivimi come a una persona, per esempio:
             • "fammi uno Short sull'intelligenza artificiale"
             • "video lungo su come funziona ChatGPT"
             • "pubblica l'ultimo" · "come vanno i video?"
@@ -213,7 +213,7 @@ final class ChatStore: ObservableObject {
                 post(String(format: "Pronto! %d:%02d min. Guardalo qui sotto: se ti piace tocca Pubblica, se no dimmi cosa cambiare.",
                             Int(p.totalDuration) / 60, Int(p.totalDuration) % 60), projectId: p.id)
             } else {
-                post("Il rendering non e' riuscito: \(p.lastError ?? "errore sconosciuto"). Riprovo se me lo chiedi; il registro e' in File > CanaliAI.")
+                post("Il rendering non e' riuscito: \(p.lastError ?? "errore sconosciuto"). Riprovo se me lo chiedi; il registro e' in \(Cartella.inFile).")
             }
         case "crea_storia":
             corrente?.azione = a
@@ -250,7 +250,7 @@ final class ChatStore: ObservableObject {
             }
             pages = read
             if let engine = store.engine {
-                let system = "Sei l'assistente di CanaliAI. Rispondi in italiano, breve e chiaro, usando SOLO le fonti qui sotto. Cita le fonti con [1], [2]. Se le fonti non bastano, dillo."
+                let system = "Sei l'assistente di YT Manager AI. Rispondi in italiano, breve e chiaro, usando SOLO le fonti qui sotto. Cita le fonti con [1], [2]. Se le fonti non bastano, dillo."
                 let answer = (try? await engine.complete(system: system, prompt: "Domanda: \(q)\n\n" + WebFinder.block(results, pages: read))) ?? ""
                 let clean = ChatBrain.parse(answer).reply
                 post(clean.isEmpty ? "Ecco cosa ho trovato:" : clean)
@@ -355,7 +355,7 @@ final class ChatStore: ObservableObject {
             let brief = (a.value ?? said).trimmingCharacters(in: .whitespacesAndNewlines)
             guard !title.isEmpty else { post("Come si chiama il canale e di cosa parla?"); return }
             let c = store.newChannel(title: title, brief: brief)
-            post("Creato \"\(c.title)\" (\(c.contentMix.label)). La sua memoria e' in File > CanaliAI > Canali > \(ChannelFolder.name(c)). Nel menu in alto a sinistra ha la sua conversazione. Ora dimmi \"collega \(c.title)\" per collegarlo al tuo account YouTube, poi \"fai il calendario\".")
+            post("Creato \"\(c.title)\" (\(c.contentMix.label)). La sua memoria e' in \(Cartella.inFile) > Canali > \(ChannelFolder.name(c)). Nel menu in alto a sinistra ha la sua conversazione. Ora dimmi \"collega \(c.title)\" per collegarlo al tuo account YouTube, poi \"fai il calendario\".")
         case "collega":
             let target = channel().flatMap { $0.isConnected ? nil : $0 }
             post("Apro l'accesso Google\(target.map { " per \($0.title)" } ?? ""): scegli l'account del canale.")

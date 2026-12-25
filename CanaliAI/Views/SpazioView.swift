@@ -15,7 +15,7 @@ struct SpazioView: View {
         Form {
             Section {
                 if pulizia.voci.isEmpty && pulizia.conto { ProgressView("Conto lo spazio…") } else {
-                    LabeledContent("CanaliAI occupa", value: peso(pulizia.voci))
+                    LabeledContent("YT Manager AI occupa", value: peso(pulizia.voci))
                     LabeledContent("Si puo' togliere", value: peso(toglibili))
                 }
                 if let e = pulizia.esito { Text(e).font(.caption).foregroundStyle(.secondary) }

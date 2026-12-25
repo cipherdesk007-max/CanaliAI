@@ -1,4 +1,4 @@
-# CanaliAI training
+# YT Manager AI: allenamento
 
 **Per il tuo Mac (anche Intel): usa `pc/CanaliAI-PC.command`, con un doppio clic. Le istruzioni sono in [`pc/README.md`](pc/README.md).**
 Lo script installa, parte dal modello iniziale gia' addestrato (`modello-iniziale/`), addestra, fa l'esame e scrive
@@ -14,7 +14,7 @@ Il resto di questa pagina (distillazione con un modello grande su Mac con chip A
 # Specializzare i modelli locali (sul Mac)
 
 I modelli piccoli che girano sull'iPhone (Qwen3 4B, Gemma 4 E4B) di base sono generici. Qui li specializziamo sui
-lavori degli agenti di CanaliAI: copioni da Shorts, regia 3D, giudizio del Critico e scelta degli argomenti.
+lavori degli agenti di YT Manager AI: copioni da Shorts, regia 3D, giudizio del Critico e scelta degli argomenti.
 La tecnica è la **distillazione + LoRA**:
 
 1. un **modello insegnante grande** sul Mac (colibri, Ollama o LM Studio) fa il lavoro degli agenti con le stesse

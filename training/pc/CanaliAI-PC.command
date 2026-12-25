@@ -13,12 +13,12 @@ APP="$HOME/Applications/CanaliAI PC.app"
 mkdir -p "$HOME_DIR/risultati"
 LOG="$HOME_DIR/risultati/installazione.txt"
 exec > >(tee "$LOG") 2>&1
-echo "CanaliAI PC · $(date) · macOS $(sw_vers -productVersion 2>/dev/null) · $(uname -m)"
+echo "YT Manager AI per Mac · $(date) · macOS $(sw_vers -productVersion 2>/dev/null) · $(uname -m)"
 
 fail() {
   echo ""; echo "PROBLEMA: $1"
   "$PY" report.py --errore "$1" 2>/dev/null || {
-    { echo "CanaliAI: installazione non riuscita"; echo "Errore: $1"; echo; tail -150 "$LOG"; } > "$HOME/Desktop/CanaliAI-risultato.txt"
+    { echo "YT Manager AI: installazione non riuscita"; echo "Errore: $1"; echo; tail -150 "$LOG"; } > "$HOME/Desktop/CanaliAI-risultato.txt"
     echo "Ho scritto CanaliAI-risultato.txt sulla Scrivania."; }
   echo "Mandalo a Claude. Puoi anche riaprire questo file per riprovare: riparte da dove era."
   read -r -p "Invio per chiudere"; exit 1
@@ -133,8 +133,8 @@ cat > "$APP/Contents/Info.plist" <<PL
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
-  <key>CFBundleName</key><string>CanaliAI PC</string>
-  <key>CFBundleDisplayName</key><string>CanaliAI PC</string>
+  <key>CFBundleName</key><string>YT Manager AI</string>
+  <key>CFBundleDisplayName</key><string>YT Manager AI</string>
   <key>CFBundleIdentifier</key><string>com.canaliai.pc</string>
   <key>CFBundleExecutable</key><string>CanaliAI-PC</string>
   <key>CFBundleIconFile</key><string>icona</string>
@@ -156,7 +156,7 @@ ln -sfn "$APP" "$HOME/Desktop/CanaliAI PC.app" 2>/dev/null
 touch "$APP"
 echo ""
 echo "Pronto. Da ora ti basta collegare l'iPhone col cavo: il Mac fa tutto da solo."
-echo "Per vedere cosa succede e cambiare le regole apri CanaliAI PC (Scrivania o Applicazioni)."
+echo "Per vedere cosa succede e cambiare le regole apri CanaliAI PC (Scrivania o Applicazioni): la finestra si chiama YT Manager AI."
 echo "Questo Terminale si può chiudere."
 open "$APP"
 exit 0

@@ -30,7 +30,7 @@ enum EngineKind: String, Codable, CaseIterable, Identifiable {
     var label: String {
         switch self {
         case .apple: "Apple Intelligence"
-        case .mlx: "AI di CanaliAI (consigliata)"
+        case .mlx: "AI di YT Manager AI (consigliata)"
         case .templates: "Nessuna AI (solo comandi semplici)"
         }
     }

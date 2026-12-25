@@ -47,5 +47,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cp CanaliAI-unsigned.ipa CanaliAI.ipa
-          gh release view ultima >/dev/null 2>&1 || gh release create ultima --title "CanaliAI (ultima build)" --notes "IPA non firmato: installalo con Sideloadly, AltStore o LiveContainer."
+          gh release view ultima >/dev/null 2>&1 || gh release create ultima --title "YT Manager AI (ultima build)" --notes "IPA non firmato: installalo con Sideloadly, AltStore o LiveContainer."
           gh release upload ultima CanaliAI.ipa --clobber

@@ -3,7 +3,7 @@
 set -e
 cd "$(dirname "$0")"
 
-echo "== CanaliAI · preparazione progetto =="
+echo "== YT Manager AI · preparazione progetto =="
 DEV=$(xcode-select -p 2>/dev/null || true)
 if [ ! -d "$DEV/Platforms/iPhoneOS.platform" ]; then
   XCODE=$(ls -d /Applications/Xcode*.app 2>/dev/null | sort | tail -1)

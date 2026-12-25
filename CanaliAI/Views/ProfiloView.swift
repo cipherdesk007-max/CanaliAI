@@ -6,11 +6,25 @@ struct GestioneSection: View {
     let id: UUID
     var body: some View {
         Section("Chi decide i video") { ChiDecideRows(id: id) }
-        Section("Gestione") {
-            NavigationLink { PianoView(id: id) } label: { Label("Piano (\((store.channel(id)?.piano ?? []).filter(Piano.viva).count))", systemImage: "calendar") }
-            NavigationLink { ProfiloView(id: id) } label: { Label("Profilo YouTube: cosa manca", systemImage: "checklist") }
-            NavigationLink { CommentiView(id: id) } label: { Label("Commenti", systemImage: "text.bubble") }
-        }
+        Section("Gestione") { GestioneRighe(id: id) }
+    }
+}
+
+/// Le pagine di un canale, una voce per cosa: le stesse nelle impostazioni del canale e in Oggi.
+struct GestioneRighe: View {
+    @EnvironmentObject var store: AppStore
+    let id: UUID
+    var body: some View {
+        let c = store.channel(id)
+        NavigationLink { PianoView(id: id) } label: { riga("Piano", "calendar", (c?.piano ?? []).filter(Piano.viva).count) }
+        NavigationLink { ProfiloView(id: id) } label: { Label("Profilo YouTube: cosa manca", systemImage: "checklist") }
+        NavigationLink { CommentiView(id: id) } label: { Label("Commenti", systemImage: "text.bubble") }
+        NavigationLink { MonetizzaView(channelId: id) } label: { Label("Monetizza: a che punto sei", systemImage: "eurosign.circle") }
+        NavigationLink { Form { LingueSection(channelId: id) }.navigationTitle("Lingue").navigationBarTitleDisplayMode(.inline) } label: { riga("Lingue", "globe", c?.lingueExtra?.count ?? 0) }
+        NavigationLink { MemoriaCanaleView(channelId: id) } label: { riga("Memoria: cosa ha imparato", "book.closed", c?.lessons.count ?? 0) }
+    }
+    private func riga(_ nome: String, _ icona: String, _ n: Int) -> some View {
+        LabeledContent { if n > 0 { Text("\(n)") } } label: { Label(nome, systemImage: icona) }
     }
 }
 

@@ -831,7 +831,7 @@ final class AppStore: ObservableObject {
         }
         let url = docs.appendingPathComponent("canaliai-training.jsonl")
         try USBLink.scriviEsempi(lines, in: url)   // atomico, con l'impronta per il Mac
-        if !quiet { log("Addestramento", "esportati \(lines.count) esempi in File > CanaliAI > canaliai-training.jsonl") }
+        if !quiet { log("Addestramento", "esportati \(lines.count) esempi in \(Cartella.inFile) > canaliai-training.jsonl") }
         return url
     }
 

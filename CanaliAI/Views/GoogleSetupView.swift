@@ -36,11 +36,11 @@ struct GoogleSetupView: View {
                         .font(.callout)
                 }
                 Section("Passi") {
-                    step(1, "Crea un progetto", "Nome a piacere (es. CanaliAI) → Crea.",
+                    step(1, "Crea un progetto", "Nome a piacere (per esempio il tuo nome) → Crea.",
                          "https://console.cloud.google.com/projectcreate")
                     step(2, "Attiva YouTube Data API v3", "Premi \"Abilita\".",
                          "https://console.cloud.google.com/apis/library/youtube.googleapis.com")
-                    step(3, "Schermata di consenso", "Inizia → nome app CanaliAI, la tua email → Pubblico: Esterno → Crea.",
+                    step(3, "Schermata di consenso", "Inizia → un nome a piacere, la tua email → Pubblico: Esterno → Crea.",
                          "https://console.cloud.google.com/auth/overview")
                     step(4, "Aggiungi i tuoi account come tester", "Pubblico → Utenti di test → aggiungi OGNI account Google dei tuoi canali.",
                          "https://console.cloud.google.com/auth/audience")

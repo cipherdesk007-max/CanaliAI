@@ -51,7 +51,7 @@ extension AppStore {
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         let file = dir.appendingPathComponent("copertina.jpg")
         do { try data.write(to: file) } catch { return (nil, "Non riesco a salvare la copertina: \(error.localizedDescription)") }
-        guard c.isConnected else { return (file, "Ecco la copertina (in File > CanaliAI > Canali > \(ChannelFolder.name(c))). La metto su YouTube appena colleghi il canale.") }
+        guard c.isConnected else { return (file, "Ecco la copertina (in \(Cartella.inFile) > Canali > \(ChannelFolder.name(c))). La metto su YouTube appena colleghi il canale.") }
         Gestione.shared.metti(ModificaPubblica(canale: c.id, titolo: "Copertina di \(c.title)", cosa: .copertina(file: String(file.path.dropFirst(docs.path.count + 1))),
             righe: [.init(nome: "Copertina", prima: "quella che c'e' adesso (se c'e' viene sostituita)", dopo: "l'immagine qui sopra, con scritto \"\(line)\"")]))
         return (file, "Ecco la copertina. Non e' ancora online.")

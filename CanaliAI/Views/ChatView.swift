@@ -125,7 +125,7 @@ struct ChatView: View {
             }
             .disabled(preparo || allegati.count >= 5)
             .accessibilityLabel("Aggiungi foto o video")
-            TextField(allegati.isEmpty ? (eye.inCompito ? "Aggiungi un'istruzione, o \"ferma\"" : browserMode ? "Cosa faccio in questa pagina? O cosa cerco?" : "Scrivi a CanaliAI… (anche un link)") : "Vuoi dirmi qualcosa? (facoltativo)", text: $text, axis: .vertical)
+            TextField(allegati.isEmpty ? (eye.inCompito ? "Aggiungi un'istruzione, o \"ferma\"" : browserMode ? "Cosa faccio in questa pagina? O cosa cerco?" : "Scrivi a YT Manager AI… (anche un link)") : "Vuoi dirmi qualcosa? (facoltativo)", text: $text, axis: .vertical)
                 .lineLimit(1...6)
                 .focused($focused)
                 .padding(.horizontal, 14).padding(.vertical, 10)
