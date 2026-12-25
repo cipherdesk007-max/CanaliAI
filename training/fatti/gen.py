@@ -12,8 +12,8 @@ def fake4(model, bits=4, group=64):
             if isinstance(m, torch.nn.Linear) and m.weight is getattr(model.get_input_embeddings(),'weight',None): continue
             w = m.weight.data
             if w.shape[-1] % group: continue
-            for rows in range(0, w.shape[0], 16384):
-                x = w[rows:rows+16384].float(); s = x.shape
+            for rows in range(0, w.shape[0], 2048):
+                x = w[rows:rows+2048].float(); s = x.shape
                 x = x.reshape(s[0], -1, group)
                 mn, mx = x.amin(-1, keepdim=True), x.amax(-1, keepdim=True)
                 # come mx.quantize: scala con il segno del bordo piu' grande
@@ -26,18 +26,19 @@ def fake4(model, bits=4, group=64):
                 scale = torch.where(q0 != 0, edge / torch.where(q0 == 0, torch.ones_like(q0), q0), scale)
                 bias = torch.where(q0 == 0, torch.zeros_like(edge), edge)
                 q = torch.clamp(torch.round((x - bias) / scale), 0, nb)
-                w[rows:rows+16384] = (q * scale + bias).reshape(s).to(w.dtype)
+                w[rows:rows+2048] = (q * scale + bias).reshape(s).to(w.dtype)
             n+=1
+    import ctypes, gc; gc.collect(); ctypes.CDLL("libc.so.6").malloc_trim(0)  # restituisce la memoria di lavoro
     return n
 
-def load(path, adapter=None, quant=True):
+def load(path, adapter=None, quant=True, bits=4):
     tok = AutoTokenizer.from_pretrained(path); tok.padding_side = 'left'
     if tok.pad_token_id is None: tok.pad_token = tok.eos_token
     m = AutoModelForCausalLM.from_pretrained(path, dtype=torch.bfloat16)
     if adapter:
         from peft import PeftModel
         m = PeftModel.from_pretrained(m, adapter).merge_and_unload()
-    if quant: fake4(m)
+    if quant: fake4(m, bits)
     m.eval(); return m, tok
 
 def render(tok, system, prompt):

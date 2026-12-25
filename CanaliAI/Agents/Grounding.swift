@@ -295,7 +295,7 @@ enum Grounding {
     static func numbers(_ text: String) -> [(what: Quantity, about: Bool)] {
         let t = text.replacingOccurrences(of: "’", with: "'").replacingOccurrences(of: "`", with: "'")
         var out: [(what: Quantity, about: Bool)] = all(#"\b([IVXLCDM]{1,6})\s+(?:secolo|sec\b)"#, t).map { (.century(roman($0[1])), false) }
-        let raw = all("\\d+(?:[.,\\u00a0 ]\\d{3})+(?!\\d)(?:,\\d+)?|\\d+(?:[.,]\\d+)?|[^\\W\\d_]+", t).map { $0[0] }
+        let raw = all("(?<!\\d)\\d{1,3}(?:[.,\\u00a0 ]\\d{3})+(?!\\d)(?:,\\d+)?|\\d+(?:[.,]\\d+)?|[^\\W\\d_]+", t).map { $0[0] }
         let low = raw.map { ScriptParser.fold($0) }
         for i in raw.indices {
             let w = low[i], next = i + 1 < low.count ? low[i + 1] : "", prev = i > 0 ? low[i - 1] : ""

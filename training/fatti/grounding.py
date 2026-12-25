@@ -176,7 +176,7 @@ def numbers(text):
     """[(valore, approssimato)]; i secoli diventano ('s', n)."""
     out = []; t = re.sub(r"[’`]", "'", text)
     for m in re.finditer(r'\b([IVXLCDM]{1,6})\s+(?:secolo|sec\b)', t): out.append((('s', roman(m.group(1))), False))
-    toks = [x for x in re.findall(r"\d+(?:[.,\u00a0 ]\d{3})+(?![\d])(?:,\d+)?|\d+(?:[.,]\d+)?|[^\W\d_]+", t)]
+    toks = [x for x in re.findall(r"(?<!\d)\d{1,3}(?:[.,\u00a0 ]\d{3})+(?![\d])(?:,\d+)?|\d+(?:[.,]\d+)?|[^\W\d_]+", t)]
     low = [S.fold(x) for x in toks]
     for i, (raw, w) in enumerate(zip(toks, low)):
         nxt = low[i + 1] if i + 1 < len(low) else ''; prev = low[i - 1] if i else ''
