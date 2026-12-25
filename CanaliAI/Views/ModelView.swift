@@ -96,7 +96,9 @@ struct ModelSection: View {
                 ForEach(usb.adattatori) { a in riga(a) }
                 if usb.adattatori.isEmpty { Text("Ancora niente: uso il modello base.").foregroundStyle(.secondary) }
             } header: { Text("Cosa ha imparato") } footer: {
-                Text("Uso sempre il piu' recente. Se dopo un addestramento i video ti piacciono meno, tocca \"Torna a quello di prima\".")
+                Text(!usb.adattatori.isEmpty && !Livelli.attuale.impara
+                     ? "Adesso scrive \(Livelli.attuale.nome), che non puo' usare questi addestramenti: valgono solo per il modello indicato."
+                     : "Uso sempre il piu' recente. Se dopo un addestramento i video ti piacciono meno, tocca \"Torna a quello di prima\".")
             }
         }
         if !importati.isEmpty {

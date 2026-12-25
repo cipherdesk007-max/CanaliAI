@@ -107,6 +107,7 @@ struct SettingsView: View {
                     Text("Google Cloud Console → nuovo progetto → abilita \"YouTube Data API v3\" → Schermata consenso OAuth (aggiungi i tuoi account come tester) → Credenziali → ID client OAuth di tipo iOS con il bundle ID qui sotto.")
                 }
                 Section("Informazioni") {
+                    LabeledContent("Versione", value: AppVersione.testo)
                     LabeledContent("Bundle ID", value: Bundle.main.bundleIdentifier ?? "")
                         .textSelection(.enabled)
                     LabeledContent("Motore 3D", value: "cinematic-3d-video (MIT) + Three.js r170")
@@ -119,5 +120,13 @@ struct SettingsView: View {
                 Button("Annulla", role: .cancel) {}
             } message: { Text("Senza modello gli agenti non possono scrivere. Quello che ha imparato resta, e il modello si puo' riscaricare.") }
         }
+    }
+}
+
+/// Quella scritta nell'app da GitHub: serve a capire subito se e' installata l'ultima.
+enum AppVersione {
+    static var testo: String {
+        let i = Bundle.main.infoDictionary ?? [:]
+        return "\(i["CFBundleShortVersionString"] as? String ?? "?") (\(i["CFBundleVersion"] as? String ?? "?"))"
     }
 }
