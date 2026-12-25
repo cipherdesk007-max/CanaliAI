@@ -1,0 +1,479 @@
+import Foundation
+import SwiftUI
+
+/// Quello che aspetta una risposta e quello che si e' letto da YouTube per gestire i canali. I commenti restano solo in memoria.
+@MainActor
+final class Gestione: ObservableObject {
+    static let shared = Gestione()
+    /// Modifiche pronte, da confermare una per una. Niente di quello che c'e' qui e' gia' in pubblico.
+    @Published var modifiche: [ModificaPubblica] = [] { didSet { salva() } }
+    @Published var profili: [UUID: DatiCanale] = [:] { didSet { salva() } }
+    @Published var commenti: [UUID: [Commento]] = [:]
+    @Published var bozze: [String: String] = [:]
+    /// Il video di cui si sta mostrando l'anteprima prima di pubblicare.
+    @Published var daPubblicare: DaVedere?
+    @Published var lavoro: String?
+    /// La domanda aperta in chat: vale solo finche' e' l'ultima cosa detta dall'app.
+    var sospeso: Sospeso? { didSet { salva() } }
+    var mandate: [String] = [] { didSet { salva() } }        // le ultime risposte: servono a non mandarne di uguali
+    var avvisati: Set<UUID> = []
+    var inCoda: Set<UUID> = []
+
+    struct DaVedere: Identifiable { let id: UUID }
+    struct Sospeso: Codable {
+        enum Cosa: Codable { case proposte(UUID), modifica(UUID), pubblica(UUID), tuttoLui(UUID), qualeCanale(String) }
+        var cosa: Cosa
+        var messaggio: UUID
+    }
+    private struct Disco: Codable { var modifiche: [ModificaPubblica]; var profili: [UUID: DatiCanale]; var sospeso: Sospeso?; var mandate: [String] }
+    private let file = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("canaliai-gestione.json")
+    private var pronto = false
+
+    init() {
+        if let d = try? Data(contentsOf: file), let x = try? JSONDecoder().decode(Disco.self, from: d) {
+            modifiche = x.modifiche; sospeso = x.sospeso; mandate = x.mandate
+            profili = x.profili.filter { $0.value.letto > Date().addingTimeInterval(-30 * 86400) }     // regole di YouTube: niente dati vecchi di oltre 30 giorni
+        }
+        pronto = true
+    }
+    private func salva() {
+        guard pronto, let d = try? JSONEncoder().encode(Disco(modifiche: modifiche, profili: profili, sospeso: sospeso, mandate: Array(mandate.suffix(50)))) else { return }
+        try? d.write(to: file, options: .atomic)
+    }
+
+    /// Una sola modifica in attesa per la stessa cosa: la nuova sostituisce la vecchia.
+    func metti(_ m: ModificaPubblica) {
+        func tipo(_ x: ModificaPubblica) -> String {
+            switch x.cosa { case .testi: "t"; case .copertina: "c"; case .video(let id, _): "v" + id; case .playlist(let t, _, _): "p" + t; case .inPlaylist(let id, _): "i" + id; case .risposta(let c, _): "r" + c }
+        }
+        modifiche = modifiche.filter { !($0.canale == m.canale && tipo($0) == tipo(m)) } + [m]
+    }
+    /// Canale tolto dall'app: via anche quello che si era letto da YouTube.
+    func dimentica(_ canale: UUID) { modifiche.removeAll { $0.canale == canale }; profili[canale] = nil; commenti[canale] = nil }
+    func togli(_ id: UUID) { modifiche.removeAll { $0.id == id } }
+    static let domanda = "Va bene? Scrivi \"sì\" per metterlo su YouTube, \"no\" per lasciar perdere."
+}
+
+// MARK: - Chi decide: fare e pubblicare
+
+extension IdeaPiano {
+    /// Se non ci sono dati lo si dice: i motivi non si inventano.
+    var motivo: String { (perche ?? []).isEmpty ? "e' un tema del canale che non hai ancora fatto; non ho dati per dire se andra' bene" : perche!.joined(separator: "; ") }
+}
+extension Channel {
+    /// Qui niente parte senza un'idea approvata.
+    var guidato: Bool { decide == .insieme || decide == .io }
+    var lingua2: String { String(language.prefix(2)).lowercased() }
+}
+
+@MainActor
+extension AppStore {
+    /// Mette d'accordo il piano col vecchio calendario e con i video fatti.
+    func allineaPiani(avvio: Bool = false) {
+        var cambiato = false
+        for i in channels.indices { cambiato = Piano.allinea(&channels[i], progetti: projects, avvio: avvio) || cambiato }
+        if cambiato { save() }
+    }
+    func modificaPiano(_ id: UUID, _ f: (inout Channel) -> Void) {
+        guard var c = channel(id) else { return }
+        Piano.allinea(&c, progetti: projects)
+        f(&c)
+        update(c)
+        writeChannelFolder(c)
+    }
+    func scegliChiDecide(_ id: UUID, _ d: ChiDecide) {
+        guard var c = channel(id), c.decide != d else { return }
+        Piano.allinea(&c, progetti: projects)
+        c.decide = d
+        // da "fa tutto lui" a "insieme": le idee dell'AI non ancora fatte tornano proposte; le tue restano approvate
+        if c.guidato { Piano.salva(&c, (c.piano ?? []).map { var x = $0; if x.stato == .approvata && !x.tua { x.stato = .proposta }; return x }); Piano.numera(&c) }
+        update(c)
+        log("Regole", "\(c.title): \(d.label.lowercased())")
+    }
+
+    private func firma(_ p: VideoProject) -> String {
+        guard let t = p.thumbnailFile, let a = try? FileManager.default.attributesOfItem(atPath: videosDir.appendingPathComponent(t).path) else { return "" }
+        return "\(t) \(a[.size] ?? 0) \((a[.modificationDate] as? Date)?.timeIntervalSince1970 ?? 0)"
+    }
+    /// Tutto passa da Regia.decidi: qui si raccolgono solo i fatti.
+    func decisione(_ p: VideoProject, _ ordine: Regia.Ordine) -> Regia.Esito {
+        let c = channel(p.channelId)
+        return Regia.decidi(.caricare(.init(
+            modo: c?.decide, ordine: ordine, pronto: videoURL(p).map { FileManager.default.fileExists(atPath: $0.path) } ?? false,
+            testoVero: !ScriptParser.isTemplateScript(p.shots.map(\.narration)), giaSu: p.youtubeVideoId != nil, collegato: c?.isConnected ?? false, daSolo: autoUpload,
+            approvato: p.approvato != nil && p.approvato == Regia.impronta(p, copertina: firma(p)), fatti: p.factsChecked == true, richieste: p.indicazioni?.problemi(p).isEmpty ?? true)))
+    }
+    /// Per l'autopilota: true/false = hai gia' deciso tu (o serve il tuo ok); nil = valgono i controlli di sempre.
+    func decisioneTua(_ p: VideoProject) -> Bool? {
+        let r = decisione(p, .autopilota)
+        let tua = channel(p.channelId)?.guidato == true || p.approvato != nil
+        if tua && r.ok { return true }
+        guard tua || !(p.indicazioni?.problemi(p).isEmpty ?? true) else { return nil }
+        if Gestione.shared.avvisati.insert(p.id).inserted { log("Editore", "\"\(p.youtubeTitle)\" aspetta te: \(r.perche)") }
+        return false
+    }
+    /// Prima di ogni caricamento. true = fermati: serve il tuo ok (si apre l'anteprima) o non si puo'.
+    func fermaPubblicazione(_ p: VideoProject) -> Bool {
+        switch decisione(p, .utente) {
+        case .si: return false
+        case .chiedi: Gestione.shared.daPubblicare = .init(id: p.id); return true
+        case .no(let s):
+            guard p.youtubeVideoId != nil else { return false }     // gli altri motivi li spiega gia' `upload`
+            errorMessage = s; return true
+        }
+    }
+
+    /// Hai visto titolo, copertina e testo e hai detto di si'.
+    func pubblicaApprovato(_ id: UUID) async -> String {
+        guard var p = projects.first(where: { $0.id == id }) else { return "Non trovo piu' questo video." }
+        guard p.youtubeVideoId == nil else { return "E' gia' su YouTube: https://youtu.be/\(p.youtubeVideoId!)" }
+        guard let c = channel(p.channelId), c.isConnected else { return "Prima collega \(channel(p.channelId)?.title ?? "il canale") a YouTube, in Canali." }
+        let guai = TestiYouTube.problemi(titolo: p.youtubeTitle, descrizione: VoiceDisclosure.description(p.description, language: c.language), tag: p.tags)
+        guard guai.isEmpty else { return "YouTube non accetterebbe questi testi: \(guai.joined(separator: "; ")). Correggili e riprova." }
+        // l'ok e' arrivato dopo l'ora prevista: il prossimo posto buono, mai fuori all'improvviso
+        if let q = p.publishAt, q < Date().addingTimeInterval(20 * 60) { p.publishAt = ScheduleStudy.nextSlot(channel: c, long: p.isLong, all: projects.filter { $0.id != id }) }
+        p.approvato = Regia.impronta(p, copertina: firma(p))
+        update(p)
+        while busy != nil { do { try await Task.sleep(nanoseconds: 1_500_000_000) } catch { return "Segnato come approvato: lo carico al prossimo giro." } }
+        guard let ora = projects.first(where: { $0.id == id }) else { return "" }
+        await upload(ora)
+        let f = projects.first { $0.id == id } ?? ora
+        if f.status == .uploaded, let y = f.youtubeVideoId { return "Fatto: https://youtu.be/\(y)" + (f.publishAt.map { " · esce \(ChannelFolder.dateFormat.string(from: $0))" } ?? "") }
+        return "Non e' ancora su YouTube: \(f.lastError ?? "la quota di oggi e' finita, riprovo dopo"). Il tuo ok resta valido."
+    }
+
+    // MARK: fare i video
+
+    /// Le richieste per questo argomento: quelle appena dette, o quelle scritte nel piano.
+    func richieste(_ ind: Indicazioni?, canale: UUID, argomento: String) -> Indicazioni? {
+        let r = ind ?? ideaPer(canale, argomento)?.indicazioni
+        return r?.vuote == false ? r : nil
+    }
+    private func ideaPer(_ canale: UUID, _ argomento: String) -> IdeaPiano? {
+        channel(canale)?.piano?.first { ($0.stato == .inCorso || $0.stato == .approvata || $0.stato == .ferma) && $0.testo.caseInsensitiveCompare(argomento) == .orderedSame }
+    }
+    /// Alla fine del copione: testi nei limiti, orario, richieste e piano. Sostituisce la chiamata diretta all'Editore.
+    func rifinisci(_ p: inout VideoProject, team: AgentTeam, canale c: Channel, richieste r: Indicazioni?) async {
+        for x in TestiYouTube.sistema(&p, canale: c) { log("Testi", x) }
+        await team.publisher(&p, channel: c, all: projects)
+        if let q = ideaPer(c.id, p.topic)?.quando, q > Date(), c.privacy == .public { p.publishAt = q; log("Editore", "all'ora che hai chiesto: \(ChannelFolder.dateFormat.string(from: q))") }
+        guard let r else { return }
+        p.indicazioni = r
+        // le frasi dettate da te sono parole tue: si controllano le altre
+        if p.factsChecked != true, !r.obbligatorie.isEmpty {
+            let mie = Set(r.obbligatorie.map(Indicazioni.piega)), altre = p.shots.map(\.narration).filter { !mie.contains(Indicazioni.piega($0)) }
+            p.factsChecked = Grounding.trusted([p.youtubeTitle] + altre, facts: team.memory.library, topic: p.topic, extra: ([c.title, c.niche, team.memory.extraResearch] + r.obbligatorie).joined(separator: " "))
+        }
+        let g = r.problemi(p)
+        log("Richieste", g.isEmpty ? "rispettate tutte" : "da guardare: " + g.joined(separator: "; "))
+    }
+
+    /// Il giro dell'autopilota dove decidi tu: solo idee approvate, niente esce senza ok, e se mancano idee le propone.
+    func giroGuidato(_ id: UUID) async {
+        allineaPiani()
+        guard let inizio = channel(id) else { return }
+        if inizio.isConnected && autoUpload { await uploadPending(channel: inizio) }
+        for _ in 0..<max(1, inizio.videosPerDay) {
+            guard !Task.isCancelled, let c = channel(id), let idea = Piano.prossima(c),
+                  Regia.decidi(.produrre(.init(modo: c.decide, ordine: .autopilota, idea: idea.stato, acceso: c.autopilot))).ok else { break }
+            let date = Piano.date(c, tutti: projects)
+            modificaPiano(id) { Piano.cambia(&$0, idea.id) { $0.stato = .inCorso } }
+            guard let p = await createProject(channel: c, topic: idea.testo, kind: idea.lungo ? .long : .short, indicazioni: idea.indicazioni) else {
+                let colpa = provaAltroArgomento, perche = createFailure
+                modificaPiano(id) { Piano.cambia(&$0, idea.id) { $0.stato = colpa ? .ferma : .approvata; $0.nota = colpa ? perche : nil } }
+                if colpa { ChatStore.shared.post("L'idea \"\(idea.testo)\" si e' fermata. \(perche) Puoi cambiarla o scartarla nel piano."); continue }
+                if !Task.isCancelled { errorMessage = perche }
+                break
+            }
+            modificaPiano(id) { Piano.cambia(&$0, idea.id) { $0.stato = .fatta; $0.video = p.id; $0.quando = p.publishAt ?? date[idea.id] } }
+            await render(p)
+            if let f = projects.first(where: { $0.id == p.id }), f.status == .rendered { ChatStore.shared.chiediOk(f, store: self) }
+        }
+        await MacStudio.shared.raccogli(self)
+        if let c = channel(id), c.decide == .insieme, !Task.isCancelled, Piano.proposte(c).isEmpty, Piano.prossima(c) == nil {
+            ChatStore.shared.mostraProposte(await proponi(id), canale: id)
+        }
+    }
+
+    /// Poche idee, ognuna con i suoi motivi veri. Quelle senza abbastanza fatti nelle fonti non si propongono.
+    func proponi(_ id: UUID, quante: Int = 3, serie: (nome: String, lungo: Bool)? = nil) async -> String {
+        allineaPiani()
+        guard let c = channel(id) else { return "Non trovo il canale." }
+        guard engine != nil else { return "Per proporre idee serve il modello AI (Impostazioni). Intanto dettale tu: \"domani fai un video su…\"." }
+        let mio = busy == nil
+        if mio { busy = "Cerco idee per \(c.title)" }
+        defer { if mio { busy = nil } }
+        let miei = projects.filter { $0.channelId == id }, storia = miei.map(\.topic) + (c.piano ?? []).map(\.testo)
+        let tendenze = c.isConnected ? await trending(for: c) : []
+        var team = self.team
+        team.memory = memory(for: c, projects: miei)
+        team.memory.trending = tendenze.map(\.title)
+        var nuove: [IdeaPiano] = []
+        func cerca(_ canale: Channel, _ n: Int, lungo: Bool, _ f: (inout IdeaPiano) -> Void = { _ in }) async {
+            guard n > 0 else { return }
+            let perf = miei.compactMap { p in p.views.map { (p.youtubeTitle, $0) } }
+            for t in await team.strategist(channel: canale, history: storia + nuove.map(\.testo), count: n, performance: perf, long: lungo) where !Task.isCancelled {
+                let fatti = WebResearch.enabled ? await team.researcher(topic: t, channel: c).count : nil
+                if let fatti, fatti < Grounding.minFacts { log("Stratega", "\"\(t)\" non la propongo: \(fatti) fatti trovati"); continue }
+                var i = IdeaPiano(testo: t, lungo: lungo)
+                f(&i)
+                i.perche = (i.perche ?? []) + Piano.motivi(t, lungo: lungo, canale: c, miei: miei, tendenze: tendenze.map { ($0.title, $0.views) }, fatti: fatti)
+                nuove.append(i)
+            }
+        }
+        if let serie {
+            var x = c; x.niche = serie.nome
+            var n = (c.piano ?? []).filter { $0.serie == serie.nome && $0.stato != .scartata }.count
+            await cerca(x, quante, lungo: serie.lungo) { n += 1; $0.serie = serie.nome; $0.puntata = n; $0.perche = ["puntata \(n) della serie \"\(serie.nome)\" che hai chiesto"] }
+        } else {
+            for (r, giorno) in Piano.daRiempire(c) {
+                var x = c; x.niche = r.nome
+                let q = Piano.ora(giorno: giorno, canale: c, lungo: r.lungo, tutti: projects)
+                await cerca(x, 1, lungo: r.lungo) { $0.serie = r.nome; $0.quando = q; $0.perche = ["e' l'appuntamento fisso \"\(r.nome)\""] }
+            }
+            // quello che chiede chi commenta, se i commenti li hai fatti leggere
+            let com = Gestione.shared.commenti[id] ?? []
+            for a in Commenti.unici(com.compactMap { Commenti.argomento($0.testo) }).filter({ a in !storia.contains { ScriptParser.similar($0, a) } }).prefix(1) {
+                nuove.append(IdeaPiano(testo: a, perche: Piano.motivi(a, lungo: false, canale: c, miei: miei, tendenze: [], richieste: Commenti.quanti(a, com))))
+            }
+            let resto = max(0, quante - nuove.count), lunghi = c.contentMix == .long ? resto : c.contentMix == .both ? (nextKind(for: c) == .long || resto >= 3 ? min(1, resto) : 0) : 0
+            await cerca(c, resto - lunghi, lungo: false)
+            await cerca(c, lunghi, lungo: true)
+        }
+        await MLXEngine.shared.unload()
+        guard !nuove.isEmpty else { return "Non ho trovato idee nuove con abbastanza fatti. Dimmi tu un argomento, o descrivi meglio di cosa parla il canale." }
+        // una serie chiesta da te dove fa tutto lui: le puntate sono gia' approvate
+        if serie != nil && !c.guidato { for i in nuove.indices { nuove[i].stato = .approvata } }
+        modificaPiano(id) { c in Piano.salva(&c, (c.piano ?? []) + nuove); Piano.numera(&c) }
+        log("Stratega", "\(nuove.count) idee \(nuove[0].stato == .approvata ? "nel piano" : "da approvare") per \(c.title)")
+        return nuove[0].stato == .approvata ? testoPiano(id) : testoProposte(id)
+    }
+    func testoProposte(_ id: UUID) -> String {
+        guard let c = channel(id) else { return "" }
+        let p = Piano.proposte(c), d = Piano.date(c, tutti: projects)
+        guard !p.isEmpty else { return "Nessuna idea in attesa per \(c.title)." }
+        var t = ["**Idee per \(c.title)**"]
+        for i in p {
+            let esce = d[i.id].map { ", uscirebbe " + ChannelFolder.dateFormat.string(from: $0) } ?? ""
+            t.append("\(i.numero ?? 0). **\(i.testo)** (\(i.lungo ? "video lungo" : "Short")\(esce))\n   Perche': \(i.motivo).")
+        }
+        return t.joined(separator: "\n") + "\nRispondi per esempio \"ok la 1 e la 3\", \"no la 2\", \"la 2 cambiala in…\", o dimmi la tua."
+    }
+    func testoPiano(_ id: UUID) -> String {
+        allineaPiani()
+        guard let c = channel(id) else { return "" }
+        let d = Piano.date(c, tutti: projects)
+        func righe(_ s: StatoIdea) -> [String] {
+            (c.piano ?? []).filter { $0.stato == s }.sorted { (d[$0.id] ?? .distantFuture) < (d[$1.id] ?? .distantFuture) }.map { i -> String in
+                let n = i.numero.map { "\($0). " } ?? "", q = d[i.id].map { ", " + ChannelFolder.dateFormat.string(from: $0) } ?? "", nota = i.nota.map { ": " + $0 } ?? ""
+                return "• " + n + i.testo + (i.lungo ? " (lungo)" : "") + q + nota
+            }
+        }
+        var s = "**Piano di \(c.title)** · \(c.decide?.label ?? "come prima")"
+        for (nome, stato) in [("In lavorazione", StatoIdea.inCorso), ("Approvate", .approvata), ("Aspettano te", .proposta), ("Ferme", .ferma)] { let r = righe(stato); if !r.isEmpty { s += "\n\(nome):\n" + r.joined(separator: "\n") } }
+        for r in c.rubriche ?? [] { s += "\nSerie: \(r.nome)" + (r.giorno.map { ", ogni \(Quando.settimana[$0 - 1])" } ?? "") }
+        return (c.piano ?? []).contains { Piano.viva($0) || $0.stato == .inCorso } ? s : s + "\nE' vuoto. Dimmi \"dammi 3 idee\" oppure \"domani fai un video su…\"."
+    }
+
+    // MARK: profilo su YouTube
+
+    func leggiProfilo(_ id: UUID, forza: Bool = false) async throws -> DatiCanale {
+        if !forza, let d = Gestione.shared.profili[id], d.letto > Date().addingTimeInterval(-6 * 3600) { return d }
+        guard let c = channel(id), c.isConnected else { throw GoogleAuth.AuthError.failed("collega prima il canale a YouTube") }
+        let d = try await YouTubeGestione.leggi(canale: c.youtubeChannelId, token: try await GoogleAuth.shared.accessToken(for: c))
+        Gestione.shared.profili[id] = d
+        return d
+    }
+    func copioni(_ id: UUID) -> [String: String] {
+        Dictionary(projects.filter { $0.channelId == id }.compactMap { p in p.youtubeVideoId.map { ($0, ([p.topic] + p.shots.map(\.narration)).joined(separator: " ")) } }, uniquingKeysWith: { a, _ in a })
+    }
+
+    /// Descrizione e parole chiave scritte dall'agente, pronte da confermare.
+    func preparaTesti(_ c: Channel, descrizione: String, parole: [String]) async throws -> ModificaPubblica? {
+        let d = try await leggiProfilo(c.id, forza: true)
+        var testo = descrizione.replacingOccurrences(of: "<", with: "").replacingOccurrences(of: ">", with: "")
+        testo = testo.components(separatedBy: "\n").map { ScriptParser.splitSentences($0).filter { TestiYouTube.promette($0, copione: c.niche) == nil }.joined(separator: " ") }.joined(separator: "\n")
+        testo = TestiYouTube.accorcia(testo.trimmingCharacters(in: .whitespacesAndNewlines), 1000)
+        let chiavi = YouTubeAPI.keywordString(parole)
+        var r: [ModificaPubblica.Riga] = []
+        if testo != d.descrizione { r.append(.init(nome: "Descrizione", prima: d.descrizione.isEmpty ? "(vuota)" : d.descrizione, dopo: testo)) }
+        if chiavi != d.parole { r.append(.init(nome: "Parole chiave", prima: d.parole.isEmpty ? "(nessuna)" : d.parole, dopo: chiavi)) }
+        guard !r.isEmpty else { return nil }
+        return ModificaPubblica(canale: c.id, titolo: "Testi di \(c.title)", cosa: .testi(descrizione: testo, parole: chiavi), righe: r)
+    }
+    func preparaVideo(_ c: Channel, _ v: DatiCanale.Video, _ nuovi: TestiVideo) -> ModificaPubblica? {
+        let r = Profilo.differenze(v.testi, nuovi)
+        return r.isEmpty ? nil : ModificaPubblica(canale: c.id, titolo: "Video \"\(v.titolo)\"", cosa: .video(id: v.id, nuovi: nuovi), righe: r)
+    }
+    /// Testi sistemati per un video gia' online: dal suo copione, senza inventare. nil = non c'e' niente da migliorare con sicurezza.
+    func testiMigliori(_ v: DatiCanale.Video, _ c: Channel) -> TestiVideo? {
+        guard var p = projects.first(where: { $0.youtubeVideoId == v.id }), !p.shots.isEmpty else { return nil }
+        p.youtubeTitle = v.titolo; p.description = v.descrizione; p.tags = v.tag.isEmpty ? ScriptParser.content(p.topic) : v.tag
+        if v.descrizione.trimmingCharacters(in: .whitespacesAndNewlines).count < 40 {
+            p.description = VoiceDisclosure.description(p.shots.prefix(3).map(\.narration).joined(separator: " "), language: c.language)
+        }
+        TestiYouTube.sistema(&p, canale: c)
+        let t = TestiVideo(titolo: p.youtubeTitle, descrizione: p.description, tag: p.tags)
+        return t == v.testi ? nil : t
+    }
+    func preparaPlaylist(_ id: UUID) async throws -> [ModificaPubblica] {
+        guard let c = channel(id) else { return [] }
+        let d = try await leggiProfilo(id)
+        func nome(_ v: String) -> String { d.video.first { $0.id == v }?.titolo ?? v }
+        return Profilo.gruppi(d, miei: projects.filter { $0.channelId == id }, piano: c.piano ?? []).map { g in
+            let testo = "\(g.titolo): tutti i video di \(c.title) su questo tema."
+            return ModificaPubblica(canale: id, titolo: "Nuova playlist pubblica \"\(g.titolo)\"", cosa: .playlist(titolo: g.titolo, descrizione: testo, video: g.video),
+                                    righe: [.init(nome: "Descrizione", prima: "", dopo: testo), .init(nome: "Video", prima: "", dopo: g.video.map(nome).joined(separator: " · "))])
+        }
+    }
+
+    /// Si chiama SOLO dopo il si' di una persona che ha visto prima e dopo.
+    func applica(_ m: ModificaPubblica) async -> String {
+        let g = Gestione.shared
+        guard g.modifiche.contains(where: { $0.id == m.id }) else { return "Questa modifica non c'e' piu'." }
+        guard g.lavoro == nil else { return "Sto gia' parlando con YouTube: un attimo e riprova." }
+        guard let c = channel(m.canale), c.isConnected else { return "Il canale non e' collegato a YouTube." }
+        guard Quota.basta(m.costo), quotaBlockedUntil.map({ $0 < Date() }) ?? true else { return "Oggi non c'e' abbastanza quota di YouTube (servono \(m.costo) unita'). La modifica resta pronta per domani." }
+        g.lavoro = m.titolo
+        defer { g.lavoro = nil }
+        do {
+            let token = try await GoogleAuth.shared.accessToken(for: c), visto = g.profili[c.id]
+            switch m.cosa {
+            case .testi(let d, let k):
+                try await YouTubeGestione.cambiaCanale(c.youtubeChannelId, descrizioneVista: visto?.descrizione ?? "", paroleViste: visto?.parole ?? "", descrizione: d, parole: k, lingua: c.lingua2, token: token)
+                g.profili[c.id]?.descrizione = d; g.profili[c.id]?.parole = k
+            case .copertina(let f):
+                _ = try await YouTubeAPI.uploadBanner(file: docs.appendingPathComponent(f), token: token)    // la carica e la mette
+                g.profili[c.id]?.copertina = "nuova"
+            case .video(let id, let n):
+                let guai = TestiYouTube.problemi(titolo: n.titolo, descrizione: n.descrizione, tag: n.tag)
+                guard guai.isEmpty else { return "YouTube non l'accetterebbe: \(guai.joined(separator: "; "))." }
+                guard let prima = visto?.video.first(where: { $0.id == id })?.testi else { throw YouTubeGestione.Cambiato() }
+                try await YouTubeGestione.cambiaVideo(id, prima: prima, nuovi: n, lingua: c.lingua2, token: token)
+                if let i = g.profili[c.id]?.video.firstIndex(where: { $0.id == id }) { g.profili[c.id]?.video[i].titolo = n.titolo; g.profili[c.id]?.video[i].descrizione = n.descrizione; g.profili[c.id]?.video[i].tag = n.tag }
+                if var p = projects.first(where: { $0.youtubeVideoId == id }) { p.youtubeTitle = n.titolo; p.description = n.descrizione; p.tags = n.tag; update(p) }
+            case .playlist(let t, let d, let v):
+                let id = try await YouTubeGestione.nuovaPlaylist(t, descrizione: d, lingua: c.lingua2, token: token)
+                g.profili[c.id]?.liste.append(.init(id: id, titolo: t, descrizione: d))
+                if let resto = await riempi(id, v, token) {
+                    // la playlist c'e' gia': resta da confermare solo quello che manca, senza crearne un'altra
+                    g.togli(m.id); g.metti(ModificaPubblica(canale: c.id, titolo: "Completa la playlist \"\(t)\"", cosa: .inPlaylist(id: id, video: resto.video), righe: [.init(nome: "Video da aggiungere", prima: "", dopo: "\(resto.video.count)")]))
+                    return "Playlist \"\(t)\" creata, ma mancano \(resto.video.count) video: \(resto.perche)"
+                }
+            case .inPlaylist(let id, let v):
+                let dentro = Set(try await YouTubeGestione.inPlaylist(id, token: token))
+                if let resto = await riempi(id, v.filter { !dentro.contains($0) }, token) { return "Ne mancano ancora \(resto.video.count): \(resto.perche)" }
+            case .risposta(let id, let testo):
+                let com = g.commenti[c.id]?.first { $0.id == id }
+                if com?.risposto == true { g.togli(m.id); return "A questo commento hai gia' risposto." }
+                if let x = Commenti.problema(testo, commento: com?.testo ?? "", gia: g.mandate, tua: true) { return "Non la mando: \(x)." }
+                try await YouTubeGestione.rispondi(id, testo, token: token)
+                g.mandate.append(testo)
+                if let i = g.commenti[c.id]?.firstIndex(where: { $0.id == id }) { g.commenti[c.id]?[i].risposto = true }
+                g.bozze[id] = nil
+            }
+            g.togli(m.id)
+            log("Profilo", "\(m.titolo): fatto (\(Quota.oggi.unita) unita' usate oggi)")
+            return "Fatto: \(m.titolo)."
+        } catch is YouTubeGestione.Cambiato {
+            g.togli(m.id)
+            _ = try? await leggiProfilo(c.id, forza: true)
+            return "Intanto su YouTube qualcosa e' cambiato, quindi non ho toccato niente. Ho riletto il canale: chiedimelo di nuovo e ti mostro il prima e dopo giusto."
+        } catch {
+            if "\(error)".contains("quotaExceeded") { quotaBlockedUntil = Self.nextQuotaReset() }
+            return "Non riuscito, non ho cambiato niente: \(error.localizedDescription)"
+        }
+    }
+    private func riempi(_ lista: String, _ video: [String], _ token: String) async -> (video: [String], perche: String)? {
+        for (i, v) in video.enumerated() {
+            do { try await YouTubeGestione.aggiungi(v, a: lista, token: token) } catch { return (Array(video[i...]), error.localizedDescription) }
+        }
+        if let c = Gestione.shared.profili.first(where: { $0.value.liste.contains { $0.id == lista } })?.key, let i = Gestione.shared.profili[c]?.liste.firstIndex(where: { $0.id == lista }) { Gestione.shared.profili[c]?.liste[i].quanti += video.count }
+        return nil
+    }
+
+    // MARK: commenti
+
+    /// Restituisce nil se li ha letti, altrimenti perche' no.
+    func leggiCommenti(_ id: UUID) async -> String? {
+        guard let c = channel(id), c.isConnected else { return "Collega prima il canale a YouTube." }
+        guard GoogleAuth.puoCommenti(c) else { return "Per leggere e rispondere ai commenti Google vuole un permesso in piu'. Puoi darlo in Canali > \(c.title) > Commenti, oppure li apri in YouTube Studio." }
+        do {
+            Gestione.shared.commenti[id] = try await YouTubeGestione.commenti(canale: c.youtubeChannelId, token: try await GoogleAuth.shared.accessToken(for: c))
+            return nil
+        } catch {
+            if YouTubeGestione.senzaPermesso(error) { return "Google dice che manca il permesso per i commenti: ricollega l'account da Canali > \(c.title) > Commenti." }
+            return "\(error)".contains("commentsDisabled") ? "I commenti di questo canale sono spenti." : error.localizedDescription
+        }
+    }
+    /// Una bozza alla volta. Non la manda: la fa vedere. nil = il modello non ha scritto niente di buono.
+    func bozza(_ com: Commento, canale c: Channel) async -> String? {
+        guard let engine else { return nil }
+        let p = projects.first { $0.youtubeVideoId != nil && $0.youtubeVideoId == com.video }
+        let titolo = p?.youtubeTitle ?? Gestione.shared.profili[c.id]?.video.first { $0.id == com.video }?.titolo ?? c.title
+        for _ in 0..<2 {
+            guard let r = try? await engine.complete(system: Commenti.sistema, prompt: Commenti.domanda(com, titolo: titolo, copione: p?.shots.map(\.narration).joined(separator: " ") ?? "", tono: c.tone)) else { return nil }
+            let t = Commenti.pulisci(r)
+            guard let x = Commenti.problema(t, commento: com.testo, gia: Gestione.shared.mandate) else { return t }
+            log("Commenti", "bozza scartata: \(x)")
+        }
+        return nil
+    }
+    /// Un accesso in piu' con il permesso dei commenti, per lo stesso canale.
+    func daiPermessoCommenti(_ id: UUID) async -> String? {
+        guard let c = channel(id) else { return nil }
+        do {
+            let t = try await GoogleAuth.shared.signIn(extra: [YouTubeGestione.permessoCommenti])
+            guard try await YouTubeAPI.myChannel(token: t.accessToken).id == c.youtubeChannelId else { return "Hai scelto un altro canale: riprova scegliendo \(c.title)." }
+            guard Keychain.save(t, for: id) else { return "Non riesco a salvare l'accesso sul telefono." }
+            return GoogleAuth.puoCommenti(c) ? nil : "Il permesso per i commenti non e' stato dato: nella pagina di Google lascia la spunta."
+        } catch { return error.localizedDescription }
+    }
+
+    /// Altri titoli per un video, controllati sul copione. [] = niente di buono.
+    func altriTitoli(_ p: VideoProject) async -> [String] {
+        guard let engine, let c = channel(p.channelId) else { return [] }
+        let copione = p.shots.map(\.narration).joined(separator: " ")
+        let r = (try? await engine.complete(system: "Scrivi titoli per video YouTube: chiari, curiosi e veri. Niente promesse, niente maiuscole urlate. Rispondi solo con righe numerate.",
+                                            prompt: "Tono del canale: \(c.tone)\nLingua: \(c.language)\nCopione: \(copione.prefix(1500))\nTitolo di adesso: \(p.youtubeTitle)\n\nScrivi 4 titoli diversi, massimo 70 caratteri l'uno, usando solo cose dette nel copione.")) ?? ""
+        await MLXEngine.shared.unload()
+        return Array(ScriptParser.topics(r).map { ScriptParser.capitalized($0) }.filter { t in
+            t.count <= 80 && !ScriptParser.similar(t, p.youtubeTitle) && !ScriptParser.wrongScript(t) && TestiYouTube.problemi(titolo: t, descrizione: "", tag: [], copione: p.topic + " " + copione).isEmpty
+                && Grounding.numbers(t).allSatisfy { n in Grounding.numbers(copione + " " + p.topic).contains { $0.what == n.what } }
+        }.prefix(3))
+    }
+
+    // MARK: oggi
+
+    struct VoceOggi: Identifiable {
+        enum Cosa: Hashable { case scelta(UUID), proposte(UUID), video(UUID), ferma(UUID), modifica(UUID) }
+        var id: String; var cosa: Cosa; var titolo: String; var dice: String
+    }
+    /// Cosa aspetta una tua risposta, su tutti i canali.
+    func aspettaTe() -> [VoceOggi] {
+        var v: [VoceOggi] = []
+        for c in channels {
+            if c.decide == nil { v.append(.init(id: "s\(c.id)", cosa: .scelta(c.id), titolo: "Chi decide su \(c.title)?", dice: "Finche' non scegli resta come prima.")) }
+            let p = Piano.proposte(c)
+            if !p.isEmpty { v.append(.init(id: "p\(c.id)", cosa: .proposte(c.id), titolo: p.count == 1 ? "1 idea da approvare" : "\(p.count) idee da approvare", dice: "\(c.title): \(p[0].testo)")) }
+            for i in c.piano ?? [] where i.stato == .ferma { v.append(.init(id: "f\(i.id)", cosa: .ferma(c.id), titolo: "Idea ferma: \(i.testo)", dice: i.nota ?? c.title)) }
+        }
+        for p in projects where p.status == .rendered && p.youtubeVideoId == nil {
+            if case .chiedi(let s) = decisione(p, .autopilota) { v.append(.init(id: "v\(p.id)", cosa: .video(p.id), titolo: "Da pubblicare: \(p.youtubeTitle)", dice: s)) }
+        }
+        for m in Gestione.shared.modifiche { v.append(.init(id: "m\(m.id)", cosa: .modifica(m.id), titolo: m.titolo, dice: "Pronta: guarda prima e dopo.")) }
+        return v
+    }
+    struct Uscita: Identifiable { var id: String; var quando: Date; var titolo: String; var canale: String; var certa: Bool }
+    /// Certe = gia' su YouTube con l'orario; le altre sono idee approvate, con la data prevista.
+    func uscite(giorni: Int = 7) -> [Uscita] {
+        let fine = Date().addingTimeInterval(Double(giorni) * 86400)
+        var u = projects.filter { $0.youtubeVideoId != nil }.compactMap { p in p.publishAt.map { Uscita(id: "\(p.id)", quando: $0, titolo: p.youtubeTitle, canale: channel(p.channelId)?.title ?? "", certa: true) } }
+        for c in channels { let d = Piano.date(c, tutti: projects); for i in c.piano ?? [] where i.stato == .approvata || i.stato == .inCorso { if let q = d[i.id] { u.append(Uscita(id: "\(i.id)", quando: q, titolo: i.testo, canale: c.title, certa: false)) } } }
+        return u.filter { $0.quando > Date() && $0.quando < fine }.sorted { $0.quando < $1.quando }
+    }
+}
+
+extension GoogleAuth {
+    static func puoCommenti(_ c: Channel) -> Bool { Keychain.load(c.id)?.scope?.contains(YouTubeGestione.permessoCommenti) ?? false }
+}

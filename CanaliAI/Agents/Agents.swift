@@ -51,6 +51,8 @@ struct AgentTeam {
         var facts: [Grounding.Fact] = []
         /// Testo di una pagina indicata dall'utente: vale come fonte insieme ai fatti.
         var extraResearch: String = ""
+        /// Le richieste dell'utente per questo video (Indicazioni.perIlModello).
+        var indicazioni: String = ""
         /// Tipo di gancio per questo video (nil = nessuna regola in piu', come nei dati di addestramento).
         var hook: HookType? = nil
         /// Forme d'apertura degli ultimi video (dal piu' nuovo) e seme: servono a non fare video tutti uguali.
@@ -586,7 +588,7 @@ struct AgentTeam {
 
     /// Blocco per chi scrive: fatti numerati + come citarli. Senza fatti (ricerca spenta) resta il testo passato in `research`.
     private func writingFacts(_ facts: [Grounding.Fact]) -> String {
-        facts.isEmpty ? memory.research : Grounding.block(facts, cite: true) + memory.extraResearch
+        (facts.isEmpty ? memory.research : Grounding.block(facts, cite: true) + memory.extraResearch) + memory.indicazioni
     }
 
     // 0b. RICERCATORE: legge le voci di Wikipedia sull'argomento e tiene solo frasi utili, prima di scrivere

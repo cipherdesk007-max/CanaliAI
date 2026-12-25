@@ -282,7 +282,9 @@ private struct VideoCard: View {
                     ShareLink(item: url) { Label("Condividi", systemImage: "square.and.arrow.up") }
                     Spacer()
                     if project.status == .rendered {
-                        Button { Task { await chat.send("pubblica", store: store) } } label: { Label("Pubblica", systemImage: "arrow.up.to.line") }
+                        Button {
+                            if store.channel(project.channelId)?.guidato == true { Gestione.shared.daPubblicare = .init(id: project.id) } else { Task { await chat.send("pubblica", store: store) } }
+                        } label: { Label("Pubblica", systemImage: "arrow.up.to.line") }
                             .disabled(store.working)
                     }
                     if let id = project.youtubeVideoId, let u = URL(string: "https://youtu.be/\(id)") {

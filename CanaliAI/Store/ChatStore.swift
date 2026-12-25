@@ -86,6 +86,7 @@ final class ChatStore: ObservableObject {
             else { pages = read }
         }
         let linkContext = urls.isEmpty ? "" : LinkReader.block(pages)
+        if urls.isEmpty, await gestisci(text, store: store) { return }     // piano, conferme, profilo: senza modello
 
         var reply: ChatBrain.Reply
         var record: PromptRecord?
@@ -142,7 +143,8 @@ final class ChatStore: ObservableObject {
             guard let c else { return }
             let long = a.name == "crea_lungo"
             let extra = pages.isEmpty ? "" : "\n\nFONTE MANDATA DALL'UTENTE:\n" + pages.map { "[\($0.title)] \($0.text.prefix(1200))" }.joined(separator: "\n")
-            guard var p = await store.createProject(channel: c, topic: a.topic, kind: long ? .long : .short, extraResearch: extra) else {
+            let (ind, _) = Indicazioni.leggi(Self.senzaCanale(said, c))      // durata, tono, frasi, cosa evitare: alla lettera
+            guard var p = await store.createProject(channel: c, topic: pages.isEmpty ? ind.argomento ?? a.topic : a.topic, kind: long ? .long : .short, extraResearch: extra, indicazioni: ind) else {
                 store.errorMessage = nil
                 post("Non ho fatto il video. \(store.createFailure)")
                 return
@@ -151,7 +153,8 @@ final class ChatStore: ObservableObject {
             post("Scritto: \"\(p.youtubeTitle)\" (\(p.shots.count) scene\(long ? ", \(p.chapters?.count ?? 0) capitoli" : "")). Ora voce e 3D…", projectId: p.id)
             await store.render(p)
             p = store.projects.first { $0.id == p.id } ?? p
-            if p.status == .rendered {
+            if p.status == .rendered, case .chiedi = store.decisione(p, .utente) { chiediOk(p, store: store) }
+            else if p.status == .rendered {
                 post(String(format: "Pronto! %d:%02d min. Guardalo qui sotto: se ti piace tocca Pubblica, se no dimmi cosa cambiare.",
                             Int(p.totalDuration) / 60, Int(p.totalDuration) % 60), projectId: p.id)
             } else {
@@ -164,6 +167,7 @@ final class ChatStore: ObservableObject {
             guard store.channel(ready.channelId)?.isConnected == true else {
                 post("Il canale non e' collegato a YouTube: vai in Canali > \(store.channel(ready.channelId)?.title ?? "canale") e collegalo, poi dimmi \"pubblica\"."); return
             }
+            if case .chiedi = store.decisione(ready, .utente) { chiediOk(ready, store: store); return }
             await store.upload(ready)
             let p = store.projects.first { $0.id == ready.id } ?? ready
             post(p.status == .uploaded ? "Pubblicato: https://youtu.be/\(p.youtubeVideoId ?? "")" : "Non sono riuscita a caricarlo: \(p.lastError ?? "riprovo piu' tardi").", projectId: p.id)
@@ -253,22 +257,26 @@ final class ChatStore: ObservableObject {
                 if !store.channels.contains(where: \.autopilot), var c = channel() { c.autopilot = true; store.update(c); any = true }
                 if !store.channels.contains(where: \.autopilot) { post("Non hai ancora canali: dimmi \"crea il canale AI\"."); return }
                 store.runAutopilot()
-                post("Autopilota avviato\(any ? " (l'ho attivato sul canale)" : ""): preparo, renderizzo e pubblico da sola. Tieni l'app aperta e il telefono in carica.")
+                post("Autopilota avviato\(any ? " (l'ho attivato sul canale)" : ""): dove fa tutto lui preparo e pubblico da sola, dove si decide insieme faccio le idee approvate e ti chiedo prima di pubblicare. Tieni l'app aperta e il telefono in carica.")
             }
         case "aggiorna_canale":
             guard let c = channel() else { post("Prima crea un canale (dimmi \"crea il canale AI\")."); return }
             post("Scrivo descrizione e parole chiave di \(c.title) guardando i video che vanno…")
             post(await store.refreshBranding(c))
+            chiediModifica(c.id)
         case "copertina":
             guard let c = channel() else { post("Prima crea un canale."); return }
             let (file, msg) = await store.applyBanner(c, tagline: a.value)
             post(msg, image: file.map { String($0.path.dropFirst(store.docs.path.count + 1)) })
+            if let m = Gestione.shared.modifiche.last(where: { if case .copertina = $0.cosa { $0.canale == c.id } else { false } }), file != nil { chiedi(m.testo + "\n" + Gestione.domanda, .modifica(m.id)) }
         case "calendario":
             guard let c = channel() else { post("Prima crea un canale (dimmi \"crea il canale AI\")."); return }
             if store.working { post("Sto lavorando (\(store.busy ?? "autopilota")): faccio il calendario appena finisco."); return }
             let days = Int((a.value ?? "").filter(\.isNumber)).map { max(1, min(14, $0)) } ?? 7
             post("Lo Stratega pianifica \(days) giorni di \(c.title) (argomenti nuovi, orari studiati)…")
-            post(await store.makeCalendar(c, days: days) + "\nL'autopilota li fa in quest'ordine e li programma su YouTube. Vuoi cambiare qualcosa? Dimmelo.")
+            let calendario = await store.makeCalendar(c, days: days)
+            if store.channel(c.id)?.guidato == true { mostraProposte(calendario, canale: c.id); return }
+            post(calendario + "\nL'autopilota li fa in quest'ordine e li programma su YouTube. Vuoi cambiare qualcosa? Dimmelo.")
         case "orari":
             guard let c = channel() else { post("Prima crea un canale."); return }
             let mine = store.projects.filter { $0.channelId == c.id }
@@ -293,7 +301,7 @@ final class ChatStore: ObservableObject {
             } else if let e = store.errorMessage { post("Non collegato: \(e)"); store.errorMessage = nil }
         case "nuovo_canale_ai":
             store.update(Channel.aiPreset())
-            post("Creato \"AI Spiegata\": Shorts + video lunghi in italiano, gli argomenti li scelgo io. Collegalo a YouTube da Canali quando vuoi.")
+            post("Creato \"AI Spiegata\": Shorts + video lunghi in italiano, le idee le propongo io e le approvi tu (o dimmi \"fai tutto tu\"). Collegalo a YouTube da Canali quando vuoi.")
         case "addestra":
             do {
                 _ = try store.exportTrainingData(quiet: true)
@@ -301,7 +309,7 @@ final class ChatStore: ObservableObject {
                 post("Richiesta pronta (anche le chat con 👍). Collega l'iPhone al Mac col cavo: il Mac addestra da solo con LoRA, fa l'esame e mi rimette il modello nuovo. Lo stato lo vedi qui in alto e in Agenti > Col cavo USB.")
             } catch { post("Non riesco a preparare i dati: \(error.localizedDescription)") }
         default:
-            break
+            await azioneGestione(a, canale: channel(), said: said, store: store)
         }
     }
 

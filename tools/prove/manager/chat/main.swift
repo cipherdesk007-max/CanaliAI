@@ -1,0 +1,107 @@
+import Foundation
+
+var ok = 0, ko = 0
+func prova(_ n: String, _ c: Bool, _ x: @autoclosure () -> Any = "") { if c { ok += 1 } else { ko += 1; print("NO  \(n)  \(x())") } }
+UserDefaults.standard.set(false, forKey: "webResearch")
+YouTubeGestione.base = "http://127.0.0.1:\(CommandLine.arguments[1])"
+
+@MainActor func tutto() async {
+    let store = AppStore(), chat = ChatStore.shared, g = Gestione.shared
+    func dico(_ s: String) async -> String {
+        let n = chat.messages.count
+        await chat.send(s, store: store)
+        return chat.messages[(n + 1)...].map(\.text).joined(separator: "\n--\n")
+    }
+    func lavora() async { while store.autopilotRunning { try? await Task.sleep(nanoseconds: 5_000_000) }; await store.giro?.value }
+    var c = Channel(title: "Animali"); c.niche = "curiosita' sugli animali"; c.youtubeChannelId = "UCmio"; c.videosPerDay = 2; c.privacy = .public; c.mix = .shorts
+    store.update(c); let id = c.id
+    prova("canale nuovo: insieme", store.channel(id)?.decide == .insieme)
+
+    // idee, scelta, produzione, ok prima di pubblicare
+    var r = await dico("dammi 3 idee")
+    prova("3 idee numerate con un perche'", Piano.proposte(store.channel(id)!).map(\.numero) == [1, 2, 3] && r.contains("Perche':"), r)
+    let nomi = Piano.proposte(store.channel(id)!).map(\.testo)
+    r = await dico("ok"); prova("\"ok\" con piu' idee: chiede quali", r.contains("Quali") && store.giri == 0, r)
+    let prima = await MLXEngine.shared.chiamate
+    r = await dico("ok la 1 e la 3"); await lavora()
+    let dopo = await MLXEngine.shared.chiamate
+    prova("scelta capita senza modello", r.contains("Approvata: \(nomi[0])") && prima == dopo, r)
+    prova("fatti solo i due approvati, nell'ordine", store.projects.reversed().map(\.topic) == [nomi[0], nomi[2]], store.projects.map(\.topic))
+    prova("niente e' uscito", store.caricati.isEmpty)
+    prova("chiede l'ok mostrando titolo e testo", chat.messages.last!.text.contains("Pronto da pubblicare") && chat.messages.last!.text.contains("Tutto su"), chat.messages.last!.text)
+    r = await dico("sì"); prova("si' = pubblica quello mostrato, solo quello", store.caricati == [nomi[2]], store.caricati)
+    r = await dico("sì"); prova("un secondo si' non pubblica altro", store.caricati.count == 1, r)
+    // il modello che sbaglia non scavalca la regola
+    await MLXEngine.shared.rispondi(#"{"reply":"Pubblico!","action":{"name":"pubblica","channel":"Animali"}}"#)
+    r = await dico("che ne dici del primo?"); prova("anche se il modello dice pubblica: prima l'anteprima", store.caricati.count == 1 && r.contains("Pronto da pubblicare"), r)
+    await store.uploadPending(channel: store.channel(id)!); prova("nemmeno il giro automatico lo carica", store.caricati.count == 1)
+    r = await dico("no"); prova("no = resta pronto", store.caricati.count == 1 && r.contains("Resta pronto"))
+    let v = store.projects.first { $0.youtubeVideoId == nil }!
+    _ = await store.pubblicaApprovato(v.id); prova("ok dall'anteprima", store.caricati.count == 2)
+
+    // detto da te, con richieste
+    r = await dico("domani fai uno short sulle api di 30 secondi, di' \"Il miele non scade mai\" e evita i pesticidi"); await lavora()
+    let api = store.projects.first { $0.topic == "Api" }
+    prova("dettato: fatto con le richieste", api?.shots.contains { $0.narration == "Il miele non scade mai" } == true && api?.indicazioni?.secondi == 30, (api?.shots.map(\.narration), api?.indicazioni))
+    prova("esce domani", api?.publishAt.map { Calendar.current.isDateInTomorrow($0) } == true, api?.publishAt as Any)
+    prova("ed e' segnata come fatta", store.channel(id)?.piano?.first { $0.testo == "Api" }?.stato == .fatta)
+    r = await dico("va bene"); prova("ok: caricato", store.caricati.last == "Api", store.caricati)
+    // cambiato dopo l'ok
+    var p = VideoProject(channelId: id, topic: "Gufi"); p.youtubeTitle = "Gufi"; p.shots = [Shot(narration: "I gufi vedono di notte.")]; await store.render(p); p = store.projects.first { $0.id == p.id }!
+    p.approvato = Regia.impronta(p, copertina: ""); prova("approvato vale", store.decisione(p, .autopilota).ok)
+    p.youtubeTitle = "Gufi, tutto cambiato"; prova("cambiato il titolo dopo l'ok: si richiede", !store.decisione(p, .autopilota).ok && !store.decisione(p, .utente).ok)
+    p.approvato = nil; p.youtubeVideoId = "x"; store.update(p)
+
+    // idea senza fonti
+    store.fallisci = ["I draghi"]
+    r = await dico("domani fai i draghi"); await lavora()
+    prova("argomento senza fonti: fermo e lo dice", store.channel(id)?.piano?.first { $0.testo == "I draghi" }?.stato == .ferma && chat.messages.contains { $0.text.contains("si e' fermata") })
+    r = await dico("cosa devo fare oggi?"); prova("oggi: la riporta fra le cose da decidere", r.contains("Idea ferma: I draghi"), r)
+
+    // chi decide
+    r = await dico("fai tutto tu"); prova("fa tutto lui: prima chiede", store.channel(id)?.decide == .insieme && r.contains("Confermi"))
+    r = await dico("no"); prova("no: resta insieme", store.channel(id)?.decide == .insieme)
+    r = await dico("decido io"); prova("decido io", store.channel(id)?.decide == .io)
+    let giriPrima = store.projects.count, propostePrima = Piano.proposte(store.channel(id)!).count; store.runAutopilot(only: id); await lavora()
+    prova("decido io: da solo non propone e non fa niente", store.projects.count == giriPrima && Piano.proposte(store.channel(id)!).count == propostePrima, (giriPrima, store.projects.map(\.topic), store.channel(id)?.piano?.map { "\($0.testo) \($0.stato)" } as Any))
+    r = await dico("decidiamo insieme")
+
+    // due canali
+    var c2 = Channel(title: "Cucina Lampo"); c2.niche = "ricette"; store.update(c2)
+    r = await dico("mostrami il piano"); prova("due canali: chiede quale", r.contains("Su quale canale"), r)
+    r = await dico("Cucina Lampo"); prova("e poi lo mostra", r.contains("Piano di Cucina Lampo"), r)
+    r = await dico("domani fai uno short sulla carbonara su Cucina Lampo"); await lavora()
+    prova("il nome del canale non finisce nell'argomento", store.projects.contains { $0.channelId == c2.id && $0.topic == "Carbonara" }, store.projects.map(\.topic))
+    r = await dico("facciamo una serie di 2 puntate sugli elefanti per Animali"); prova("serie: puntate proposte", store.channel(id)?.piano?.filter { $0.serie == "Elefanti" }.map(\.puntata) == [1, 2] && store.channel(id)?.rubriche?.count == 1, r)
+    r = await dico("nessuna"); prova("nessuna: scartate", Piano.proposte(store.channel(id)!).isEmpty)
+
+    // profilo: prima/dopo, un si' alla volta
+    r = await dico("controlla il canale Animali")
+    prova("controllo e prima proposta con prima e dopo", r.contains("Controllo di Animali") && r.contains("prima: Vecchia"), r)
+    prova("le promesse false non passano", !r.contains("garantiti") , r)
+    var d = try? await YouTubeGestione.leggi(canale: "UCmio", token: "t"); prova("prima del si' non e' cambiato niente", d?.descrizione == "Vecchia")
+    r = await dico("sì"); d = try? await YouTubeGestione.leggi(canale: "UCmio", token: "t")
+    prova("dopo il si' e' cambiato, il paese resta", d?.descrizione.hasPrefix("Curiosita' vere") == true && d?.paese == "IT", r)
+    g.modifiche = []
+
+    // titolo di un video gia' online, cambiato intanto da un'altra parte
+    var on = VideoProject(channelId: id, topic: "Il polpo"); on.youtubeVideoId = "v1"; on.youtubeTitle = "Il polpo"; on.shots = [Shot(narration: "Il polpo ha tre cuori.")]; on.createdAt = Date().addingTimeInterval(60); store.update(on)
+    r = await dico("cambia il titolo dell'ultimo video in \"Come vincere a tennis\" su Animali"); prova("titolo che non c'entra: rifiutato", r.contains("non va"), r)
+    r = await dico("Animali: cambia il titolo dell'ultimo video in \"Il polpo ha tre cuori\""); prova("titolo: prima e dopo", r.contains("prima: Il polpo") && r.contains("dopo: Il polpo ha tre cuori"), r)
+    _ = try? await YouTubeGestione.json("PUT", "videos", ["part": "snippet"], token: "t", corpo: ["id": "v1", "snippet": ["title": "Cambiato a mano", "categoryId": "15"]])
+    r = await dico("sì"); let ora = try? await YouTubeGestione.video("v1", token: "t"); prova("cambiato intanto: si ferma e lo dice", ora?.titolo == "Cambiato a mano" && r.contains("non ho toccato niente"), r)
+
+    // commenti
+    r = await dico("leggi i commenti di Animali"); prova("riassunto", r.contains("1 commenti") || r.contains("commenti"), r)
+    if let k = g.commenti[id]?.first {
+        let b = await store.bozza(k, canale: store.channel(id)!); prova("bozza pronta, non mandata", b?.contains("tre cuori") == true && g.commenti[id]?.first?.risposto == false, b as Any)
+        let m = ModificaPubblica(canale: id, titolo: "Risposta", cosa: .risposta(commento: k.id, testo: b ?? ""), righe: [])
+        r = await store.applica(m); prova("senza passare dalla conferma non parte", r.contains("non c'e' piu'"), r)
+        g.metti(m); r = await store.applica(m); prova("confermata: mandata", g.commenti[id]?.first?.risposto == true, r)
+        g.metti(m); r = await store.applica(m); prova("due volte no", r.contains("gia' risposto"), r)
+    } else { prova("commenti letti", false, r) }
+    let salvato = try? JSONDecoder().decode([ChatMessage].self, from: JSONEncoder().encode(chat.messages)); prova("la chat si salva", salvato?.count == chat.messages.count)
+    prova("la gestione si rilegge", { let x = Gestione(); return x.mandate == g.mandate && x.profili.count == g.profili.count }(), (Gestione().mandate, g.mandate, Gestione().profili.count, g.profili.count))
+}
+let fine = Task { @MainActor in await tutto(); print("\(ok) prove della chat riuscite, \(ko) no"); exit(ko == 0 ? 0 : 1) }
+await fine.value

@@ -155,7 +155,10 @@ final class AppStore: ObservableObject {
         save()
     }
     func update(_ c: Channel) {
-        if let i = channels.firstIndex(where: { $0.id == c.id }) { channels[i] = c } else { channels.append(c) }
+        if let i = channels.firstIndex(where: { $0.id == c.id }) { channels[i] = c } else {
+            var n = c; n.decide = n.decide ?? .insieme     // canali nuovi: si decide insieme
+            channels.append(n)
+        }
         save()
     }
     func channel(_ id: UUID) -> Channel? { channels.first { $0.id == id } }
@@ -248,6 +251,7 @@ final class AppStore: ObservableObject {
     }
 
     func removeChannel(_ c: Channel) {
+        Gestione.shared.dimentica(c.id)
         Keychain.delete(c.id)
         channels.removeAll { $0.id == c.id }
         projects.removeAll { $0.channelId == c.id }
@@ -302,7 +306,7 @@ final class AppStore: ObservableObject {
     private var avvisati: Set<UUID> = []
 
     /// nil = il modello non ha scritto un testo vero: nessun video (il motivo e' in `createFailure` e in `errorMessage`).
-    func createProject(channel: Channel, topic: String?, slot: Int = 0, kind: VideoKind? = nil, extraResearch: String = "") async -> VideoProject? {
+    func createProject(channel: Channel, topic: String?, slot: Int = 0, kind: VideoKind? = nil, extraResearch: String = "", indicazioni: Indicazioni? = nil) async -> VideoProject? {
         createFailure = ""
         provaAltroArgomento = false
         let ownsBusy = busy == nil
@@ -336,6 +340,9 @@ final class AppStore: ObservableObject {
                 return nil
             }
         }
+        // quello che hai chiesto tu: gli agenti lo leggono, e alla fine l'app lo applica alla lettera
+        let richieste = richieste(indicazioni, canale: channel.id, argomento: chosen)
+        if let richieste { team.memory.indicazioni = richieste.perIlModello; channel.tone = richieste.tono ?? channel.tone }
         if ownsBusy { busy = "Il Ricercatore legge le fonti" }
         team.memory.library = await team.researcher(topic: chosen, channel: channel)
         team.memory.facts = Grounding.pick(team.memory.library, topic: chosen)
@@ -425,6 +432,7 @@ final class AppStore: ObservableObject {
             await MLXEngine.shared.unload()
             return nil
         }
+        richieste?.applica(&p)
         let choice = LookPicker.pick(topic: chosen, title: p.youtubeTitle, firstLine: p.shots.first?.narration ?? "", channel: channel,
                                      hint: hint.look, moodHint: hint.mood, recent: recent.map { $0.look ?? .neon }, seed: p.seed)
         p.brandPalette = channel.brandPalette
@@ -443,7 +451,7 @@ final class AppStore: ObservableObject {
         for lesson in Self.lessons(fromQA: issues) { channel.learn(lesson) }
         // salva solo la memoria, senza sovrascrivere altre modifiche fatte nel frattempo al canale
         if var latest = self.channel(channel.id) { latest.lessons = channel.lessons; update(latest) }
-        await team.publisher(&p, channel: channel, all: projects)
+        await rifinisci(&p, team: team, canale: channel, richieste: richieste)
         p.prompts = await collector.all()
         update(p)
         if let latest = self.channel(channel.id) { writeChannelFolder(latest) }
@@ -622,6 +630,7 @@ final class AppStore: ObservableObject {
         guard let channel = channel(project.channelId), let file = videoURL(project) else { return }
         guard channel.isConnected else { errorMessage = "Collega prima il canale YouTube."; return }
         guard !ScriptParser.isTemplateScript(project.shots.map(\.narration)) else { errorMessage = Self.templateMessage; return }
+        if fermaPubblicazione(project) { return }      // Regia.decidi: serve il tuo ok?
         if let until = quotaBlockedUntil, until > Date() {
             log("Editore", "quota YouTube del giorno finita: \(project.youtubeTitle) resta pronto e parte dopo le \(Self.hourFormatter.string(from: until))")
             return
@@ -673,6 +682,7 @@ final class AppStore: ObservableObject {
 
     /// L'autopilota pubblica da solo soltanto i testi controllati sulle fonti; gli altri (anche i video vecchi) li carica una persona dall'editor.
     func caricaDaSolo(_ p: VideoProject) -> Bool {
+        if let r = decisioneTua(p) { return r }
         if p.factsChecked == true { return true }
         if avvisati.insert(p.id).inserted {
             log("Editore", "\"\(p.youtubeTitle)\" non lo carico da solo: i fatti non sono stati controllati. Leggilo e, se va bene, caricalo dall'editor.")
@@ -800,6 +810,7 @@ final class AppStore: ObservableObject {
                 log("Autopilota", "avvio giro")
                 await refreshStats()
                 for channel in channels where channel.autopilot && (only == nil || channel.id == only) {
+                    if self.channel(channel.id)?.guidato == true { await giroGuidato(channel.id); continue }
                     if autoUpload && channel.isConnected { await uploadPending(channel: channel) }
                     let done = projects.filter { $0.channelId == channel.id && $0.createdAt > Date().addingTimeInterval(-20 * 3600) }.count
                     for slot in done..<(done + max(1, channel.videosPerDay)) {

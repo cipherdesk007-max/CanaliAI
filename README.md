@@ -121,3 +121,14 @@ Per provare il motore 3D su un computer: `node render.mjs CanaliAI/Resources/Sce
 - **CanaliAI PC** (`training/pc/`): programma per il Mac, collegato solo col cavo USB. Addestra il modello e aiuta l'iPhone a fare i video. Guida: `training/pc/README.md`.
 - **Modello dentro l'iPhone**: il notebook Colab `training/colab/CanaliAI_training_iPhone.ipynb` addestra il modello sulla GPU gratuita, lo converte in MLX 4-bit e lo carica su Hugging Face.
 - **Browser interno**: in ogni canale ci sono "Apri YouTube Studio", le statistiche e il canale; nell'editor "Modifica in YouTube Studio". Usa Safari, quindi gli accessi a Google restano validi.
+
+## Chi decide, piano e profilo
+
+- **Chi decide**, canale per canale: *Decido io* (solo i video che chiedi), *Insieme* (propone, tu approvi, e prima di pubblicare ti mostra titolo, copertina e testo; e' la scelta per i canali nuovi), *Fa tutto lui*. I canali che c'erano gia' restano come prima finche' non scegli. La regola sta in un posto solo: `Regia.decidi`.
+- **Piano**: in chat "dammi 3 idee", "ok la 1 e la 3", "questa no", "domani fai uno short su...", "sposta la 2 a venerdi'", "facciamo una serie su...", "ogni venerdi' curiosita' su...". Funziona anche senza modello. Le stesse cose si fanno in Canali > canale > Piano.
+- **Richieste alla lettera**: "di 30 secondi, tono ironico, di' "frase", evita la politica". Le applica e le ricontrolla l'app, non il modello.
+- **Profilo YouTube**: "controlla il canale" dice cosa manca e prepara testi, copertina, playlist e testi dei video. Niente cambia finche' non confermi il prima/dopo. Foto profilo e nome si cambiano solo in YouTube Studio.
+- **Commenti**: serve un permesso Google in piu' (Canali > canale > Commenti). Riassunto, bozze, e ogni risposta parte solo col tuo tocco.
+- **Oggi**, in cima a Canali: cosa sta facendo, cosa aspetta te, cosa esce, quota usata.
+
+Prove: `SWC=swiftc bash tools/prove/manager/run.sh` (regole, piano, comandi, testi, quota, API contro un YouTube finto) e `chat.sh` (la chat vera).

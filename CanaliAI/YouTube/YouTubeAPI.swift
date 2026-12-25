@@ -229,34 +229,6 @@ enum YouTubeAPI {
         return out.joined(separator: " ")
     }
 
-    /// Cambia descrizione, parole chiave e/o copertina del canale. Legge le impostazioni attuali e le riscrive tutte
-    /// (channels.update sostituisce l'intero brandingSettings: cosi' non si perde niente). 50 + 1 unita' di quota.
-    static func updateBranding(channelId: String, description: String?, keywords: [String]?, bannerURL: String?, token: String) async throws {
-        var get = URLRequest(url: URL(string: "https://www.googleapis.com/youtube/v3/channels?part=brandingSettings&id=\(channelId)")!)
-        get.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
-        let (data, resp) = try await URLSession.shared.data(for: get)
-        try check(resp, data)
-        let items = (try JSONSerialization.jsonObject(with: data) as? [String: Any])?["items"] as? [[String: Any]] ?? []
-        var branding = items.first?["brandingSettings"] as? [String: Any] ?? [:]
-        var ch = branding["channel"] as? [String: Any] ?? [:]
-        if let description { ch["description"] = String(description.prefix(1000)) }
-        if let keywords { ch["keywords"] = keywordString(keywords) }
-        branding["channel"] = ch
-        if let bannerURL {
-            var image = branding["image"] as? [String: Any] ?? [:]
-            image["bannerExternalUrl"] = bannerURL
-            branding["image"] = image
-        }
-        branding.removeValue(forKey: "hints")   // campo deprecato: se torna indietro l'API lo rifiuta
-        var put = URLRequest(url: URL(string: "https://www.googleapis.com/youtube/v3/channels?part=brandingSettings")!)
-        put.httpMethod = "PUT"
-        put.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
-        put.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        put.httpBody = try JSONSerialization.data(withJSONObject: ["id": channelId, "brandingSettings": branding])
-        let (d2, r2) = try await URLSession.shared.data(for: put)
-        try check(r2, d2)
-    }
-
     /// Carica l'immagine della copertina (16:9, almeno 2048x1152, max 6 MB) e restituisce l'URL da mettere nel canale.
     static func uploadBanner(file: URL, token: String) async throws -> String {
         var req = URLRequest(url: URL(string: "https://www.googleapis.com/upload/youtube/v3/channelBanners/insert")!)
@@ -272,6 +244,7 @@ enum YouTubeAPI {
     }
 
     private static func check(_ resp: URLResponse, _ data: Data) throws {
+        Quota.segna(resp)
         let code = (resp as? HTTPURLResponse)?.statusCode ?? 0
         guard (200..<300).contains(code) else { throw APIError.http(code, String(data: data, encoding: .utf8) ?? "") }
     }
