@@ -38,16 +38,24 @@ if [ ! -x "$CONDA/bin/conda" ]; then
   bash "$HOME_DIR/miniforge.sh" -b -u -p "$CONDA" >/dev/null || fail "installazione di Miniforge non riuscita"
   rm -f "$HOME_DIR/miniforge.sh"
 fi
-if [ ! -x "$PY" ] || ! "$PY" -c "import torch, transformers, peft" 2>/dev/null; then
-  echo "Installo PyTorch e le librerie AI (una volta sola, 10-20 minuti)…"
+if [ ! -x "$PY" ] || ! "$PY" -c "import torch" 2>/dev/null; then   # PyTorch c'e' gia'? allora non rifaccio tutto
+  echo "Installo PyTorch (una volta sola, 10-20 minuti)…"
   rm -rf "$ENV"
   "$CONDA/bin/conda" create -y -q -p "$ENV" -c conda-forge "python=3.12" "pytorch>=2.6" "numpy<3" \
     || fail "installazione di PyTorch non riuscita"
   "$PY" -m pip install -q --upgrade pip
-  "$PY" -m pip install -q -r requirements.txt || fail "installazione delle librerie non riuscita"
 fi
-# librerie aggiornate a ogni avvio (veloce se c'e' gia' tutto): es. la finestra dell'app (pywebview) per chi aveva la versione prima
-"$PY" -m pip install -q -r requirements.txt || echo "Attenzione: aggiornamento librerie non riuscito (continuo)"
+# Librerie: solo versioni gia' pronte per questo Mac (mai compilare: su Mac Intel alcune versioni nuove non esistono piu').
+PIPARGS=(--prefer-binary)
+if [ "$(uname -s)" = Darwin ] && [ "$(uname -m)" = x86_64 ]; then
+  PIPARGS=(--only-binary :all: --no-binary proxy_tools -c vincoli-mac-intel.txt)
+fi
+if ! "$PY" -c "import transformers, peft, accelerate, pymobiledevice3, zeroconf" 2>/dev/null; then
+  echo "Installo le librerie AI (qualche minuto)…"
+  "$PY" -m pip install -q "${PIPARGS[@]}" -r requirements.txt || fail "installazione delle librerie non riuscita"
+else  # gia' installate: aggiorno solo cio' che manca (es. la finestra dell'app per chi aveva la versione prima)
+  "$PY" -m pip install -q "${PIPARGS[@]}" -r requirements.txt || echo "Attenzione: aggiornamento librerie non riuscito (continuo)"
+fi
 "$PY" -c "import torch, transformers; print('PyTorch', torch.__version__, '· transformers', transformers.__version__)"
 
 export BASE="${BASE:-Qwen/Qwen3.5-2B}"

@@ -5,7 +5,8 @@ VENV="$HOME/CanaliAI-PC/env"
 if [ ! -x "$VENV/bin/python" ]; then
   echo "Prima avvia una volta CanaliAI-PC.command (installa tutto), poi riapri questo."; read -r -p "Invio per chiudere"; exit 1
 fi
-"$VENV/bin/python" -c "import pymobiledevice3" 2>/dev/null || "$VENV/bin/python" -m pip install -q "pymobiledevice3>=4.0"
+PIPARGS=(--prefer-binary); [ "$(uname -m)" = x86_64 ] && PIPARGS=(--only-binary :all: --no-binary proxy_tools -c vincoli-mac-intel.txt)
+"$VENV/bin/python" -c "import pymobiledevice3" 2>/dev/null || "$VENV/bin/python" -m pip install -q "${PIPARGS[@]}" "pymobiledevice3>=4.0"
 LOG="$HOME/CanaliAI-PC/risultati/registro-$(date +%Y%m%d-%H%M)-usb.txt"; mkdir -p "$(dirname "$LOG")"; export CANALIAI_LOG="$LOG"
 exec > >(tee -a "$LOG") 2>&1
 PY="$VENV/bin/python"
