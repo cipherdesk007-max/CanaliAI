@@ -8,13 +8,10 @@ options:
 packages:
   MLXSwiftLM:
     url: https://github.com/ml-explore/mlx-swift-lm
-    from: "3.32.3"
+    exactVersion: 3.33.0   # fissa: il formato degli adattatori e le API usate in MLXEngine.swift sono verificati su questa
   MLXSwift:
     url: https://github.com/ml-explore/mlx-swift
     from: "0.33.0"
-  SwiftHuggingFace:
-    url: https://github.com/huggingface/swift-huggingface
-    from: "0.9.0"
   SwiftTransformers:
     url: https://github.com/huggingface/swift-transformers
     from: "1.3.0"
@@ -26,8 +23,13 @@ targets:
       - path: CanaliAI
         excludes:
           - Resources/Scene
+          - Resources/AdattatoreIncluso
       # la cartella della scena 3D va copiata intera (stessa struttura), come "folder reference"
       - path: CanaliAI/Resources/Scene
+        type: folder
+        buildPhase: resources
+      # l'adattatore iniziale (30 MB): generato da tools/adattatore_incluso.sh prima di xcodegen (setup.sh e build-ipa.yml)
+      - path: CanaliAI/Resources/AdattatoreIncluso
         type: folder
         buildPhase: resources
     dependencies:
@@ -36,11 +38,11 @@ targets:
       - package: MLXSwiftLM
         product: MLXLLM
       - package: MLXSwiftLM
+        product: MLXVLM           # la stessa AI che guarda foto e video
+      - package: MLXSwiftLM
         product: MLXLMCommon
       - package: MLXSwiftLM
         product: MLXHuggingFace
-      - package: SwiftHuggingFace
-        product: HuggingFace
       - package: SwiftTransformers
         product: Tokenizers
     # Local.xcconfig viene creato da setup.sh: contiene il tuo Team Apple e un bundle ID unico.
@@ -64,8 +66,3 @@ targets:
       properties:
         UIFileSharingEnabled: true          # video visibili in File > CanaliAI
         LSSupportsOpeningDocumentsInPlace: true
-        NSLocalNetworkUsageDescription: "CanaliAI cerca il tuo computer (CanaliAI PC) sulla Wi-Fi per usare e addestrare il modello AI."
-        NSBonjourServices:
-          - _canaliai._tcp
-        NSAppTransportSecurity:             # http verso il server sulla rete di casa
-          NSAllowsLocalNetworking: true

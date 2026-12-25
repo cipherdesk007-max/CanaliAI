@@ -2,9 +2,11 @@ import SwiftUI
 import UniformTypeIdentifiers
 import UIKit
 
-/// Importa il modello addestrato che Claude manda in chat in piu' parti ("CanaliAI-modello-parteXdiN.canaliai",
-/// sotto i 500 MB l'una). Ogni parte: "CANALIAI" + UInt64 LE lunghezza intestazione + JSON + byte dei file.
-/// I file finiscono in File > CanaliAI > Models/<modello>; finche' non ci sono tutte le parti il modello non si usa.
+/// Importa a mano, senza Mac, quello che si riceve come file:
+///  - parti ".canaliai": "CANALIAI" + UInt64 LE lunghezza intestazione + JSON + byte dei file. Possono contenere un modello
+///    intero (va in Documents/Models/<nome>) o un adattatore (va in Documents/Adattatori/<nome>);
+///  - i file di un adattatore sciolti: adapter_config.json + adapters.safetensors (e canaliai.json, se c'e').
+/// Finche' non ci sono tutte le parti non si usa niente.
 struct ModelImportSection: View {
     @State private var picking = false
     @State private var working = false
@@ -14,26 +16,26 @@ struct ModelImportSection: View {
     var body: some View {
         Section {
             Button { picking = true } label: {
-                Label("Importa modello (file da Claude)", systemImage: "square.and.arrow.down.on.square")
+                Label("Importa modello", systemImage: "square.and.arrow.down.on.square")
             }
             .disabled(working)
             Button { scan(manual: true) } label: {
-                Label("Cerca le parti nella cartella dell'app", systemImage: "magnifyingglass")
+                Label("Cerca nella cartella dell'app", systemImage: "magnifyingglass")
             }
             .disabled(working)
-            if working { ProgressView("Ricompongo il modello…") }
+            if working { ProgressView("Importo…") }
             if let m = message {
                 Text(m).font(.caption).foregroundStyle(ok ? .green : .orange)
             }
         } header: {
-            Text("Modello addestrato sul PC")
+            Text("Importa da file")
         } footer: {
-            Text("Due modi: 1) tocca Importa e scegli le parti \"CanaliAI-modello-parte…\" (anche una alla volta). 2) Se il selettore non le prende (succede con LiveContainer): nell'app File sposta le parti nella cartella dell'app, poi tocca Cerca. La cartella e': \(ModelImporter.docsHint). Il modello si attiva quando ci sono tutte le parti; le parti poi si cancellano da sole.")
+            Text("Serve solo se non usi il cavo. Scegli i file \".canaliai\" ricevuti (anche uno alla volta), oppure insieme adapter_config.json e adapters.safetensors di un adattatore. Se il selettore non li prende (succede con LiveContainer), spostali con l'app File in \(ModelImporter.docsHint) e tocca Cerca.")
         }
         .sheet(isPresented: $picking) {
             PartPicker { urls in
                 picking = false
-                if !urls.isEmpty { run { ModelImporter.importParts(urls) } }
+                if !urls.isEmpty { run { ModelImporter.importa(urls) } }
             }
                 .ignoresSafeArea()
         }
@@ -44,14 +46,14 @@ struct ModelImportSection: View {
         working = true; message = nil
         Task.detached(priority: .userInitiated) {
             let (good, text) = job()
-            await MainActor.run { working = false; ok = good; message = text }
+            await MainActor.run { working = false; ok = good; message = text; USBLink.shared.cambiato() }
         }
     }
 
     private func scan(manual: Bool) {
         let found = ModelImporter.partsInDocuments()
         if found.isEmpty {
-            if manual { ok = false; message = "Nessuna parte trovata in \(ModelImporter.docsHint). Spostale li' con l'app File e riprova." }
+            if manual { ok = false; message = "Nessun file da importare in \(ModelImporter.docsHint). Spostalo li' con l'app File e riprova." }
             return
         }
         run { ModelImporter.importParts(found, deleteAfter: true) }
@@ -61,10 +63,11 @@ struct ModelImportSection: View {
 /// Selettore di iOS in modalita' "copia": iOS copia i file nella cartella temporanea dell'app, piu' affidabile
 /// dentro LiveContainer del selettore di SwiftUI (che apre i file sul posto).
 struct PartPicker: UIViewControllerRepresentable {
+    var tipi: [UTType] = [.item, .data, .content]
     let done: ([URL]) -> Void
     func makeCoordinator() -> Coord { Coord(done: done) }
     func makeUIViewController(context: Context) -> UIDocumentPickerViewController {
-        let p = UIDocumentPickerViewController(forOpeningContentTypes: [.item, .data, .content], asCopy: true)
+        let p = UIDocumentPickerViewController(forOpeningContentTypes: tipi, asCopy: true)
         p.allowsMultipleSelection = true
         p.delegate = context.coordinator
         return p
@@ -108,6 +111,40 @@ enum ModelImporter {
         return out
     }
 
+    /// File scelti a mano: parti .canaliai oppure i file sciolti di un adattatore.
+    static func importa(_ urls: [URL]) -> (Bool, String) {
+        let nomi = Dictionary(urls.map { ($0.lastPathComponent, $0) }, uniquingKeysWith: { a, _ in a })
+        if nomi[AdapterStore.pesiFile] != nil || nomi[AdapterStore.configFile] != nil { return importaAdattatore(nomi) }
+        if nomi["adapter_model.safetensors"] != nil {
+            return (false, "Questo e' un adattatore nel formato del Mac, non ancora convertito: servono adapter_config.json e adapters.safetensors.")
+        }
+        return importParts(urls)
+    }
+
+    private static func importaAdattatore(_ nomi: [String: URL]) -> (Bool, String) {
+        let fm = FileManager.default
+        let prep = AdapterStore.dir.appendingPathComponent(".importo", isDirectory: true)
+        defer { try? fm.removeItem(at: prep) }
+        do {
+            try? fm.removeItem(at: prep)
+            try fm.createDirectory(at: prep, withIntermediateDirectories: true)
+            for n in [AdapterStore.configFile, AdapterStore.pesiFile, "canaliai.json", "canaliai-versione.txt"] {
+                guard let u = nomi[n] else { continue }
+                let scoped = u.startAccessingSecurityScopedResource()
+                defer { if scoped { u.stopAccessingSecurityScopedResource() } }
+                try fm.copyItem(at: u, to: prep.appendingPathComponent(n))
+            }
+            return pronto(try AdapterStore.importa(cartella: prep, nome: "importato-" + AdapterStore.timbro(Date())))
+        } catch { return (false, "Adattatore non importato: \(error.localizedDescription).") }
+    }
+
+    private static func pronto(_ a: Adapter) -> (Bool, String) {
+        let usato = AdapterStore.daUsare()?.chiave == a.chiave
+        if usato { UserDefaults.standard.set(a.chiave, forKey: USBLink.chiaveAnnuncio) }   // gia' detto qui
+        return (true, usato ? "Adattatore importato: lo uso dalla prossima risposta."
+                : "Adattatore importato, ma ne hai gia' uno piu' recente e resta quello in uso.")
+    }
+
     static func importParts(_ urls: [URL], deleteAfter: Bool = false) -> (Bool, String) {
         let fm = FileManager.default
         var lastModel = "", errors: [String] = []
@@ -124,19 +161,27 @@ enum ModelImporter {
                 errors.append("\(url.lastPathComponent): \(error.localizedDescription)")
             }
         }
-        guard !lastModel.isEmpty else { return (false, errors.first ?? "nessuna parte valida") }
+        guard !lastModel.isEmpty else { return (false, errors.first ?? "Nessun file valido") }
         // tutte le parti arrivate? (si possono importare anche in momenti diversi)
         let staging = MLXEngine.modelsDir.appendingPathComponent(".\(lastModel)-import", isDirectory: true)
         let have = ((try? fm.contentsOfDirectory(atPath: staging.path)) ?? []).filter { $0.hasPrefix(".parte-") }
         let total = (try? String(contentsOf: staging.appendingPathComponent(".parti"), encoding: .utf8)).flatMap { Int($0) } ?? 0
         if total > 0 && have.count >= total {
-            let dest = MLXEngine.modelsDir.appendingPathComponent(lastModel, isDirectory: true)
-            try? fm.removeItem(at: dest)
             for m in have { try? fm.removeItem(at: staging.appendingPathComponent(m)) }
             try? fm.removeItem(at: staging.appendingPathComponent(".parti"))
-            do { try fm.moveItem(at: staging, to: dest) } catch { return (false, "non riesco a finire: \(error.localizedDescription)") }
-            UserDefaults.standard.set("local:" + lastModel, forKey: "mlxModel")
-            return (true, "Modello \(lastModel) pronto e scelto: lo usano chat e video." + (errors.isEmpty ? "" : " (\(errors.count) file scartati)"))
+            let scarti = errors.isEmpty ? "" : " (\(errors.count) file scartati)"
+            if fm.fileExists(atPath: staging.appendingPathComponent(AdapterStore.pesiFile).path) {
+                do {
+                    let (ok, testo) = pronto(try AdapterStore.importa(cartella: staging, nome: lastModel))
+                    return (ok, testo + scarti)
+                } catch { return (false, "Adattatore non importato: \(error.localizedDescription).") }
+            }
+            let dest = MLXEngine.localDir(lastModel)
+            try? fm.removeItem(at: dest)
+            do { try fm.moveItem(at: staging, to: dest) } catch { return (false, "Non riesco a finire: \(error.localizedDescription)") }
+            return (true, "Modello \(lastModel) pronto\(scarti). " + (BaseModel.pronto
+                ? "In automatico resta in uso il modello base col suo addestramento: per usare questo sceglilo in Modelli importati."
+                : "Lo uso da subito."))
         }
         let missing = total > 0 ? (1...total).filter { !have.contains(".parte-\($0)") }.map(String.init).joined(separator: ", ") : "?"
         return (false, "Ricevute \(have.count) parti su \(total). Mancano: \(missing)." + (errors.isEmpty ? "" : " Errori: " + errors.joined(separator: "; ")))
@@ -146,7 +191,7 @@ enum ModelImporter {
         case notPart, bad(String)
         var errorDescription: String? {
             switch self {
-            case .notPart: return "non e' una parte del modello CanaliAI"
+            case .notPart: return "non e' un file di CanaliAI"
             case .bad(let s): return s
             }
         }

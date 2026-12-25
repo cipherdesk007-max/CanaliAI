@@ -1,0 +1,151 @@
+import SwiftUI
+
+/// Striscia in cima alla chat finche' il modello base non e' sul telefono.
+struct ModelBanner: View {
+    @EnvironmentObject private var store: AppStore        // si aggiorna se cambia il motore
+    @AppStorage(MLXEngine.chiaveScelta) private var scelta = ""
+    @ObservedObject private var base = BaseModel.shared
+
+    var body: some View {
+        // solo se il modello base serve; in pausa con un modello importato che gia' funziona non serve insistere
+        if base.fase != .pronto && store.engineKind == .mlx && base.serve && !(base.fase == .pausa && MLXEngine.scelta() != nil) {
+            VStack(alignment: .leading, spacing: 6) {
+                Label("Preparo l'AI del telefono (una volta sola)", systemImage: "arrow.down.circle").font(.subheadline.weight(.semibold))
+                BaseModelRows(compatto: true)
+            }
+            .padding(10)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 12))
+            .padding(.horizontal).padding(.top, 6)
+        }
+    }
+}
+
+/// Stato del download del modello base, con i pulsanti giusti per ogni caso.
+struct BaseModelRows: View {
+    @ObservedObject private var base = BaseModel.shared
+    var compatto = false
+    @State private var chiediCellulare = false
+
+    var body: some View {
+        Group {
+            switch base.fase {
+            case .pronto:
+                LabeledContent("Modello base", value: "pronto, funziona senza rete")
+            case .manca, .pausa:
+                Text(base.fatti > 0 ? "Download in pausa: \(quanto)." : "Il modello base (Qwen3.5 2B, 1,7 GB) non e' ancora sul telefono.")
+                    .font(.caption).foregroundStyle(.secondary)
+                scarica(base.fatti > 0 ? "Riprendi il download" : "Scarica il modello base")
+            case .cerco:
+                HStack { ProgressView(); Text("Controllo spazio e rete…").font(.caption) }
+            case .scarico:
+                ProgressView(value: base.progresso)
+                HStack {
+                    Text(quanto + manca).font(.caption).foregroundStyle(.secondary)
+                    Spacer()
+                    Button("Pausa") { base.pausa() }.font(.caption).buttonStyle(.borderless)
+                }
+            case .controllo:
+                HStack { ProgressView(); Text("Controllo che i file siano arrivati bene…").font(.caption) }
+            case .attesa(let m):
+                ProgressView(value: base.progresso)
+                Text(m).font(.caption).foregroundStyle(.orange)
+                scarica("Riprova adesso")
+                Button("Scarica anche con la rete cellulare") { chiediCellulare = true }.font(.caption).buttonStyle(.borderless)
+                    // sul pulsante, non sul Group: li' ogni vista ne avrebbe uno suo e si aprirebbero insieme
+                    .confirmationDialog("Usare la rete cellulare?", isPresented: $chiediCellulare, titleVisibility: .visible) {
+                        Button("Scarica con la rete cellulare") { base.avvia(ancheCellulare: true) }
+                        Button("Aspetto il Wi-Fi", role: .cancel) {}
+                    } message: { Text("Il modello consuma fino a 1,7 GB del tuo traffico dati.") }
+            case .errore(let m):
+                Text(m).font(.caption).foregroundStyle(.red)
+                scarica("Riprova")
+            }
+        }
+    }
+
+    private func scarica(_ t: String) -> some View {
+        Button { base.avvia(ancheCellulare: false) } label: { Label(t, systemImage: "arrow.down.circle") }
+            .font(compatto ? .caption : .body).buttonStyle(.borderless)
+    }
+
+    private var quanto: String { String(format: "%.2f di %.2f GB", Double(base.fatti) / 1e9, Double(BaseModel.totale) / 1e9) }
+    private var manca: String {
+        guard base.velocita > 50_000 else { return "" }
+        let min = Double(BaseModel.totale - base.fatti) / base.velocita / 60
+        return min < 1.5 ? " · circa un minuto" : " · circa \(Int(min.rounded())) minuti"
+    }
+}
+
+/// Impostazioni > Intelligenza artificiale: modello base, cosa ha imparato, tornare indietro.
+struct ModelSection: View {
+    @ObservedObject private var base = BaseModel.shared
+    @ObservedObject private var usb = USBLink.shared
+    @AppStorage(MLXEngine.chiaveScelta) private var scelta = ""
+
+    var body: some View {
+        Section {
+            LabeledContent("AI in uso", value: inUso)
+            BaseModelRows()
+            if let e = AdapterStore.errore { Label(e, systemImage: "exclamationmark.triangle").font(.caption).foregroundStyle(.orange) }
+        } header: { Text("Intelligenza artificiale") } footer: {
+            Text("Gira tutta sull'iPhone. Il modello base si scarica una volta; quello che impara dai tuoi video e' un file piccolo (30 MB) che il Mac aggiorna col cavo.")
+        }
+        if case .importato(_)? = MLXEngine.scelta() { EmptyView() } else {
+            Section {
+                ForEach(usb.adattatori) { a in riga(a) }
+                if usb.adattatori.isEmpty { Text("Ancora niente: uso il modello base.").foregroundStyle(.secondary) }
+            } header: { Text("Cosa ha imparato") } footer: {
+                Text("Uso sempre il piu' recente. Se dopo un addestramento i video ti piacciono meno, tocca \"Torna a quello di prima\".")
+            }
+        }
+        if !importati.isEmpty {
+            Section {
+                Picker("Modello", selection: $scelta) {
+                    Text("Automatico (consigliato)").tag("")
+                    ForEach(importati, id: \.self) { Text($0).tag("local:" + $0) }
+                }
+                .onChange(of: scelta) { base.riprendi() }     // tornando su Automatico il modello base serve
+            } header: { Text("Modelli importati") } footer: {
+                Text("Un modello importato intero sa solo scrivere: non guarda foto e video e non riceve gli aggiornamenti del Mac. In automatico si usa solo finche' manca il modello base.")
+            }
+        }
+    }
+
+    private var importati: [String] { MLXEngine.localModels() }
+
+    private var inUso: String {
+        switch MLXEngine.scelta() {
+        case nil: return "nessuna"
+        case .importato(let n)?: return n
+        case .base?: return AdapterStore.daUsare().map { "Qwen3.5 2B addestrato il \(AdapterStore.leggibile($0.versione))" } ?? "Qwen3.5 2B di base"
+        }
+    }
+
+    @ViewBuilder private func riga(_ a: Adapter) -> some View {
+        let motivo = AdapterStore.esclusi[a.chiave]
+        let attuale = AdapterStore.daUsare()?.chiave == a.chiave
+        VStack(alignment: .leading, spacing: 4) {
+            HStack {
+                Text("Addestrato il \(AdapterStore.leggibile(a.versione))")
+                Spacer()
+                if attuale { Text("in uso").font(.caption.bold()).foregroundStyle(.green) }
+            }
+            Text([a.esempi.map { "\($0) esempi" }, a.incluso ? "incluso nell'app" : "arrivato dal Mac", motivo].compactMap { $0 }.joined(separator: " · "))
+                .font(.caption).foregroundStyle(motivo == nil ? Color.secondary : Color.orange)
+            if attuale {
+                Button(altriBuoni(a) ? "Torna a quello di prima" : "Usa il modello base") {
+                    AdapterStore.escludi(a, motivo: AdapterStore.toltoDaTe)
+                    usb.cambiato()
+                }.font(.caption).buttonStyle(.borderless)
+            } else if motivo != nil {
+                Button("Riusa questo") { AdapterStore.rimetti(a); usb.cambiato() }.font(.caption).buttonStyle(.borderless)
+            }
+        }
+    }
+
+    private func altriBuoni(_ a: Adapter) -> Bool {
+        let no = AdapterStore.esclusi
+        return usb.adattatori.contains { $0.chiave != a.chiave && no[$0.chiave] == nil }
+    }
+}

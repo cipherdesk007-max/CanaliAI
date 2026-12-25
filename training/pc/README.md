@@ -1,67 +1,48 @@
-# CanaliAI PC — il computer addestra, l'iPhone fa girare l'AI
+# CanaliAI PC: il Mac addestra, l'iPhone fa girare l'AI
 
-Un solo modello: **Qwen3.5 2B** (Alibaba Qwen, 2026), lo stesso sul PC e sull'iPhone.
-Sul PC si addestra; sull'iPhone gira offline in formato MLX 4-bit (~1 GB).
+Serve solo il cavo USB. Sul Mac c'è un servizio che aspetta l'iPhone, prende gli esempi nuovi, addestra e rimette nell'app
+un **adattatore** di circa 30 MB. Il modello base (Qwen3.5 2B) sull'iPhone non cambia mai, quindi non si copiano gigabyte.
 
-## Avvio: un doppio clic
-1. Copia la cartella `training` sul Mac (va bene la Scrivania).
-2. Doppio clic su `training/pc/CanaliAI-PC.command`. Se macOS lo blocca: tasto destro → Apri.
+## Come si usa
+1. Copia la cartella `training` sul Mac e fai doppio clic su `pc/CanaliAI-PC.command` (se macOS lo blocca: tasto destro, Apri).
+   La prima volta installa tutto in `~/CanaliAI-PC`. Riaprirlo aggiorna o ripara, senza toccare i tuoi dati.
+2. Collega l'iPhone col cavo e sbloccalo. La prima volta tocca **Autorizza**.
+3. Il resto è automatico. Parte da solo con almeno 5 esempi nuovi, oppure anche con uno solo se sono passati più di 3 giorni.
+   Per partire subito tocca **Addestra** nell'app o nella finestra.
 
-Fa tutto da solo, in quest'ordine:
-1. **Installa** (solo la prima volta, 15-25 minuti) un Python suo con PyTorch recente, in `~/CanaliAI-PC`.
-   Usa Miniforge da conda-forge, perché il PyTorch di pip per Mac Intel è fermo alla versione 2.2, troppo vecchia per Qwen3.5.
-   Il Python di sistema non viene toccato.
-2. **Modello di partenza**: scarica Qwen3.5 2B (~4.5 GB) e ci aggiunge l'addestramento già fatto da Claude
-   (cartella `modello-iniziale`: Short e video lunghi sull'AI, regia 3D, calendario, chat).
-3. **Addestra** se ci sono esempi nuovi, cioè i tuoi video con 👍 e le chat. Impara solo quelli che non ha ancora visto.
-4. **Esame**: 3 video di prova, sempre sugli stessi argomenti, controllati con le regole dell'app. Così i voti si confrontano tra un giro e l'altro.
-5. **Converte** il modello per l'iPhone (MLX 4-bit).
-6. **Scrive `CanaliAI-risultato.txt` sulla Scrivania.** Dentro trovi computer, versioni, curva della loss, voti dell'esame con le risposte vere del modello, errori e registro.
-   **Mandalo a Claude in chat**: lui migliora esempi, prompt e script, e ti manda la versione nuova. Si ripete finché il modello non fa video perfetti.
-7. Resta acceso. L'iPhone lo trova in Wi-Fi (**Impostazioni → PC collegato**, con il codice a 6 cifre), oppure usi il cavo.
+Il cavo serve solo per leggere gli esempi e per copiare il modello: durante l'addestramento puoi staccarlo.
+Se il Mac si spegne o il programma si ferma, riprende dall'ultimo punto salvato.
+Per togliere tutto: `Togli-CanaliAI-PC.command`.
 
-Tutto quello che succede finisce anche in `~/CanaliAI-PC/risultati/`: registri, risultati e `storico.json` con i voti di ogni giro.
-Se qualcosa va storto, il file risultato viene scritto lo stesso, con l'errore.
+## La finestra
+- **Addestramento**: cosa sta facendo, quanto manca, pausa, ritorno al modello di prima.
+- **Regole ed esempi**: scrivi le tue regole, vedi ogni file da cui impara, leggi gli esempi, spegni i file che non vuoi.
+- **Esame e risultati**: 3 video di prova dopo ogni addestramento e il risultato facoltativo per Claude.
 
-## Via cavo USB: `CanaliAI-USB.command` (scegli 6, AUTOMATICO)
-Ogni volta che colleghi l'iPhone, lo script:
-1. prende i dati nuovi;
-2. addestra solo quelli;
-3. fa l'esame;
-4. aggiorna il file risultato;
-5. mette il modello nuovo dentro l'app, in `File > CanaliAI > Models`. Lo scambio è sicuro: se il cavo si stacca, il modello vecchio resta.
+## Come impara
+- Continua sempre lo stesso adattatore: esempi nuovi (massimo 60 per giro) più un piccolo ripasso di quelli vecchi.
+- Alla fine misura il modello su 7 esempi mai imparati. Se l'errore supera di oltre 0,10 quello del modello migliore avuto finora, lo scarta e lo dice.
+- L'esame dei 3 video è un lavoro a parte: se si interrompe si rifà solo l'esame, mai l'addestramento.
+- Se l'iPhone rifiuta la copia (di solito è pieno) lo dice e riprova da solo dopo 1, 5, 30 minuti, poi ogni 2 ore; staccando e riattaccando il cavo riprova subito.
+- Tiene l'adattatore precedente per tornare indietro.
+- Lavora sulla CPU: la GPU dei Mac Intel non è supportata da PyTorch per questo.
 
-## Palestra: `CanaliAI-Palestra.command`
-- **Parla**: scrivi un argomento e vedi copione, regia e voto.
-- **Esercizi**: genera video di prova e tiene solo quelli perfetti come nuovi esempi.
-- **Esame**: genera il file risultato da mandare a Claude.
+## File
+| File | Cosa fa |
+|---|---|
+| `motore.py` | il servizio: telefono, coda dei lavori, stato |
+| `telefono.py` | tutto quello che passa dal cavo (elenco dei file scambiati in cima) |
+| `train_torch.py` / `esame.py` | addestramento e prova del modello, in processi separati |
+| `dati.py` | esempi, regole, cosa imparare |
+| `adattatori.py` / `converti_adattatore.py` | adattatore attuale e precedente, formato dell'iPhone (MLX) |
+| `gui.py` + `gui.html` / `finestra.py` | la pagina, solo su questo Mac, e la finestra che la mostra |
+| `report.py` | risultato e zip per Claude |
+| `tests/` | prove con un iPhone finto e con un Mac finto |
 
-## Tempi (misurati su Linux, CPU a 4 core, bfloat16)
-- Un esempio di training richiede circa 8 secondi e 7 GB di RAM. Con 116 esempi e 2 passate fa circa 35 minuti.
-- Su un Mac Intel servono probabilmente 2-4 volte di più. Il tempo vero lo trovi nel file risultato.
-- Le volte dopo impara solo gli esempi nuovi: pochi minuti.
+In `~/CanaliAI-PC`: `dati/` esempi, `regole.json`, `modelli/adattatori/`, `lavoro/` (addestramento in corso), `risultati/` registri.
 
-## A mano
+## Prove
 ```
-~/CanaliAI-PC/env/bin/python canaliai_pc.py --auto        # quello che fa il doppio clic
-~/CanaliAI-PC/env/bin/python palestra.py esame -n 6       # esame piu' lungo
-~/CanaliAI-PC/env/bin/python report.py                    # riscrive il file risultato
-CANALIAI_ESAME=0 ./CanaliAI-PC.command                    # salta l'esame
+~/CanaliAI-PC/env/bin/python -m unittest discover -s training/pc/tests -v
+docker run --rm -v "$PWD/training:/t:ro" bash:3.2 bash /t/pc/tests/prova_installer.sh /t
 ```
-
-
-## Modalita' cavo USB dall'app
-
-Dopo il primo avvio di `CanaliAI-PC.command` il Mac ha un servizio che aspetta l'iPhone (parte da solo a ogni accesso).
-Nell'app: **Agenti > Col cavo USB > Addestra col cavo**, poi collega il telefono. Il Mac legge dati e richiesta,
-addestra con LoRA (esempi nuovi + ripasso dei vecchi, cosi' non dimentica), fa l'esame, scrive `CanaliAI-risultato.txt`
-e rimette il modello nell'app. L'avanzamento si vede dal vivo nell'app. Per togliere il servizio: `CanaliAI-USB.command`, scelta 7.
-
-
-## L'app CanaliAI PC (finestra sul Mac)
-
-`CanaliAI-PC.command` la prima volta installa tutto, poi crea **CanaliAI PC** in Applicazioni (e sulla Scrivania) e la apre.
-Da quel momento basta aprire l'app: una finestra con iPhone collegato, servizio del cavo USB, pulsanti
-(Addestra, Riaddestra da zero, Aggiorna l'iPhone col cavo, Esame), **avanzamento dal vivo** (fase, passo, loss, minuti
-che mancano, registro) chiunque stia addestrando, esame del modello e il **risultato da mandare a Claude** (pulsante Copia).
-Se la finestra non si apre, la stessa pagina si apre nel browser (http://127.0.0.1:8765/gui). Senza finestra: `CANALIAI_NO_GUI=1`.
