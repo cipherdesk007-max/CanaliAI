@@ -11,6 +11,6 @@ SWC=${SWC:-$(command -v swiftc || true)}
 A=../../CanaliAI/Agents; T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 python3 agents/dump.py "$T/casi.json"
 cp ../../CanaliAI/Resources/Rules/looks.json fixtures/casi_grounding.json "$T/"
-$SWC $A/{Agents,Curatore,RuleBook,ScriptParser,LookPicker,LLMEngine,Research,Grounding,ScheduleStudy}.swift ../../CanaliAI/Models/{Models,Duello}.swift \
+$SWC $A/{Agents,Curatore,RuleBook,ScriptParser,LookPicker,LLMEngine,Research,Grounding,ScheduleStudy,WebFinder,LinkReader}.swift $A/Fonti/*.swift ../../CanaliAI/Models/{Models,Duello}.swift \
   ../../CanaliAI/Store/Diario.swift ../../training/distill/Sources/distill/Platform.swift agents/main.swift -o "$T/prova"
 "$T/prova" "$T/casi.json"

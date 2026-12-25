@@ -317,6 +317,8 @@ struct VideoProject: Identifiable, Codable, Hashable {
     var voto: Int? = nil
     /// Chiavi delle lezioni che erano nei prompt di questo video: dai risultati si capisce quali aiutano.
     var lezioni: [String]? = nil
+    /// Pagine da cui vengono i fatti del video (anche in fondo alla descrizione). nil = video vecchi o senza ricerca.
+    var fonti: [FonteVideo]? = nil
 
     /// Cambia aspetto tenendo allineata la palette (la usano anche miniatura e video vecchi).
     mutating func setLook(_ l: VideoLook, variant: Int, brand: Palette? = nil) {
@@ -332,6 +334,14 @@ struct VideoProject: Identifiable, Codable, Hashable {
     }
 
     var totalDuration: Double { shots.reduce(0) { $0 + $1.duration } }
+}
+
+struct FonteVideo: Codable, Hashable {
+    var titolo: String
+    var sito: String
+    var url: String
+    var data: Date? = nil
+    var licenza: String? = nil
 }
 
 struct PromptRecord: Codable, Hashable {
