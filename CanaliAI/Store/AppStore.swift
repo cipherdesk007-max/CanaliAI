@@ -649,7 +649,7 @@ final class AppStore: ObservableObject {
             p.videoFile = final.lastPathComponent
             if FileManager.default.fileExists(atPath: thumb.path) { p.thumbnailFile = thumb.lastPathComponent }
             p.status = .rendered
-            await dopoIlVideo(&p, channel: channel)   // copertine, sottotitoli, lingue
+            await dopoIlVideo(&p, channel: channel, nelRendering: true)   // copertine, sottotitoli, lingue
             log("Rendering", "pronto: \(p.youtubeTitle)")
         } catch where error is CancellationError || Task.isCancelled {
             p.status = .draft
@@ -663,7 +663,16 @@ final class AppStore: ObservableObject {
         update(p)
     }
 
+    /// Video che si stanno caricando adesso: mai due volte lo stesso.
+    private(set) var inCaricamento: Set<UUID> = []
+
     func upload(_ project: VideoProject) async {
+        // si parte sempre dalla versione di adesso: chi chiama puo' averne una vecchia
+        guard let project = projects.first(where: { $0.id == project.id }), !inCaricamento.contains(project.id) else { return }
+        guard project.youtubeVideoId == nil, project.status != .uploaded else {
+            errorMessage = "\"\(project.youtubeTitle)\" e' gia' su YouTube: non lo carico due volte. YouTube non permette di cambiare il file di un video, quindi per una versione nuova crea un altro video."
+            return
+        }
         guard let channel = channel(project.channelId), let file = videoURL(project) else { return }
         guard channel.isConnected else { errorMessage = "Collega prima il canale YouTube."; return }
         guard !ScriptParser.isTemplateScript(project.shots.map(\.narration)) else { errorMessage = Self.templateMessage; return }
@@ -674,20 +683,38 @@ final class AppStore: ObservableObject {
         }
         var p = conOrarioBuono(project)
         p.status = .uploading
-        update(p)
+        inCaricamento.insert(p.id)
+        defer { inCaricamento.remove(project.id) }
+        let uscita = p.publishAt
+        modifica(p.id) { $0.status = .uploading; $0.publishAt = uscita }
         // chiesto dalla chat durante un altro lavoro: barra e stato restano di quel lavoro
-        let mio = busy == nil
-        if mio { busy = "Caricamento su \(channel.title)"; progress = 0 }
+        let cartello = Cartello(self), mio = cartello.scrivi("Caricamento su \(channel.title)")
+        if mio { progress = 0 }
         let tempo = TempoInPiu("caricamento")   // se l'app va dietro, qualche secondo in piu'; il resto riparte al ritorno
-        defer { if mio { busy = nil }; tempo.fine() }
+        defer { cartello.togli(); tempo.fine() }
         let scheda = ChatStore.shared.apri(.caricamento, "Carico: \(p.youtubeTitle)", canale: channel.id, progetto: p.id)
         defer { ChatStore.shared.chiudi(scheda, ok: p.status == .uploaded, nota: p.status == .uploaded ? nil : p.lastError) }
         do {
             // durante un altro lavoro non si toccano ne' la barra ne' la memoria: lingue e copertina arrivano dopo
-            if mio { await primaDiCaricare(&p, channel: channel); busy = "Caricamento su \(channel.title)" }
+            if mio {
+                await primaDiCaricare(&p, channel: channel, cartello: cartello)
+                cartello.scrivi("Caricamento su \(channel.title)")
+                // la preparazione puo' durare minuti: si tengono le modifiche fatte intanto nell'Editor
+                let fatta = p
+                modifica(p.id) { $0.copertina = fatta.copertina; $0.thumbnailFile = fatta.thumbnailFile; $0.cartella = fatta.cartella; $0.traduzioni = fatta.traduzioni }
+                guard let ora = projects.first(where: { $0.id == project.id }) else { throw CancellationError() }   // cancellato nel frattempo
+                // testo cambiato mentre si preparava: la decisione di prima non vale piu'
+                if ora.youtubeTitle != fatta.youtubeTitle || ora.description != fatta.description || ora.tags != fatta.tags {
+                    modifica(p.id) { $0.status = .rendered }
+                    p.status = .rendered
+                    if let x = projects.first(where: { $0.id == project.id }), fermaPubblicazione(x) { return }
+                    modifica(p.id) { $0.status = .uploading }
+                }
+                p = ora
+            }
             let token = try await GoogleAuth.shared.accessToken(for: channel)
             let id = try await YouTubeAPI.upload(file: file, project: p, channel: channel, token: token) { f in
-                Task { @MainActor [weak self] in if mio { self?.progress = f } }
+                Task { @MainActor [weak self] in if cartello.nostro { self?.progress = f } }
             }
             p.youtubeVideoId = id
             p.status = .uploaded
@@ -704,7 +731,9 @@ final class AppStore: ObservableObject {
             }
             log("Editore", "caricamento non riuscito: \(error.localizedDescription)")
         }
-        update(p)
+        // solo l'esito: quello che hai cambiato nell'Editor durante il caricamento resta
+        let esito = p
+        modifica(p.id) { $0.status = esito.status; $0.youtubeVideoId = esito.youtubeVideoId; $0.lastError = esito.lastError; $0.daFinire = esito.daFinire; $0.tentativi = esito.tentativi }
         if p.youtubeVideoId != nil { RipresaCaricamento.dimentica(p.id) }   // solo ora che l'ID e' salvato
         if p.status == .uploaded { Task { await finisciPubblicazione(p.id) } }   // lingue, sottotitoli e copertina
     }
@@ -730,10 +759,11 @@ final class AppStore: ObservableObject {
 
     /// Video gia' pronti ma non ancora caricati (rete assente, quota finita): l'autopilota li carica per primi.
     func uploadPending(channel: Channel) async {
-        let pending = projects.filter { $0.channelId == channel.id && $0.status == .rendered && $0.youtubeVideoId == nil && $0.videoFile != nil }
-        for p in pending {
+        func pronto(_ p: VideoProject) -> Bool { p.channelId == channel.id && p.status == .rendered && p.youtubeVideoId == nil && p.videoFile != nil }
+        // solo gli id: ogni caricamento dura minuti e intanto un video puo' essere cambiato, pubblicato a mano o cancellato
+        for id in projects.filter(pronto).map(\.id) {
             if Task.isCancelled { return }
-            guard caricaDaSolo(p) else { continue }   // uno alla volta: quelli appena caricati contano per originalita' e ritmo
+            guard let p = projects.first(where: { $0.id == id }), pronto(p), caricaDaSolo(p) else { continue }   // uno alla volta: quelli appena caricati contano per originalita' e ritmo
             if let until = quotaBlockedUntil, until > Date() { return }
             await upload(p)
         }

@@ -28,6 +28,7 @@ enum Regia {
         var approvato = false      // hai visto titolo, copertina e testo di QUESTA versione
         var fatti = true           // numeri e nomi ritrovati nelle fonti
         var richieste = true       // durata, frasi e divieti chiesti da te rispettati
+        var aMano = false          // l'hai mandato tu alla coda del Mac: promesso, non va mai online da solo
         var fantasia = false       // storia o ipotesi: la conferma sempre una persona
         var dubbio: String? = nil  // altro da guardare: bocciato, immagini tue, somiglia al video di partenza
         var somiglia = "Somiglia troppo a un altro video del canale."
@@ -58,6 +59,7 @@ enum Regia {
             if !r.collegato { return .no("Collega prima il canale YouTube.") }
             if r.ordine == .autopilota && !r.daSolo { return .no("Il caricamento automatico e' spento.") }
             if r.approvato { return .si }                                  // l'ok copre anche i dubbi: te li ha mostrati
+            if r.aMano && r.ordine == .autopilota { return .chiedi("L'hai mandato tu al Mac: aspetta che lo pubblichi tu.") }
             if !r.richieste { return .chiedi("Non rispetta tutto quello che avevi chiesto: guarda e decidi.") }
             if r.modo == .insieme || (r.modo == .io && r.ordine == .autopilota) { return .chiedi("Prima di pubblicare guarda titolo, copertina e testo.") }
             if r.fantasia { return .chiedi("E' una storia o un'ipotesi di fantasia: guardala e confermala tu.") }

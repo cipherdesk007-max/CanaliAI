@@ -37,6 +37,9 @@ for s in ["dimmi lo stato dell'arte dell'AI", "fai un video su come si ferma un 
     prova("non e' un comando: \(s)", ComandoVeloce.leggi(s) == nil)
 }
 prova("\"non pubblicare\" non pubblica", ChatBrain.quickIntent("non pubblicare ancora") == nil && ChatBrain.quickIntent("pubblica l'ultimo")?.name == "pubblica")
+for s in ["pubblica", "Pubblica l'ultimo", "ok, pubblicalo", "Bello! Pubblicalo su YouTube", "caricalo", "carica il video", "mettilo su YouTube", "pubblica su AI Spiegata", "adesso pubblica l’ultimo video"] { prova("ordine di pubblicare: \(s)", OrdineChiaro.pubblica(s) && ChatBrain.quickIntent(s)?.name == "pubblica") }
+for s in ["aspetta a pubblicare", "l'hai pubblicato?", "chi ha pubblicato la Divina Commedia?", "perche' non hai pubblicato?", "e' gia' pubblicato?", "pubblica?", "pubblicalo domani", "pubblica quando e' pronto", "prima di pubblicare cambia il titolo", "aspetta, cambiamo il titolo",
+          "pubblica amministrazione: cos'e'", "la pubblica istruzione", "pubblica un post su Facebook", "non pubblicarlo", "carica questa pagina", "secondo te il titolo e' bello?"] { prova("non e' un ordine di pubblicare: \(s)", !OrdineChiaro.pubblica(s) && (ChatBrain.quickIntent(s)?.name != "pubblica" || s == "pubblicalo domani") && ComandoVeloce.leggi(s) != .pubblica) }
 let k1 = UUID(), k2 = UUID(), k3 = UUID()
 let nomi = [(id: k1, titolo: "AI Spiegata"), (id: k2, titolo: "Cucina Lampo"), (id: k3, titolo: "Storia")]
 prova("canale: vale quello della chat", Smistamento.canale(k2, detto: "fai uno Short", canali: nomi) == k2)
@@ -75,7 +78,8 @@ await MainActor.run {
 
 // MARK: la chat vera con app e modello finti
 @MainActor func testi(_ c: UUID) -> [String] { chat.messages.di(c).filter { $0.attivita == nil }.map(\.text) }
-@MainActor func calma() async -> Bool { await finche { chat.corrente == nil && chat.coda.isEmpty && store.busy == nil } }
+@MainActor func calma() async -> Bool { await finche { chat.corrente == nil && chat.coda.isEmpty && store.busy == nil && chat.caricamenti.isEmpty } }
+@MainActor func ultimi() -> [String] { chat.messages.suffix(3).map(\.text) }
 @MainActor func scene() async {
     let ai = Channel(title: "AI Spiegata"), cucina = Channel(title: "Cucina Lampo")
     store.channels = [ai, cucina]; store.pilotaFinto = true
@@ -204,6 +208,59 @@ await MainActor.run {
     prova("un \"no\" altrove non c'entra: qui confermati", MediaScena.shared.pronti[cucina.id]?.count == 1 && MediaScena.shared.attesa.isEmpty)
     chat.invia("fai un video: un robot contro un drago", store: store); _ = await finche { store.projects.count == 3 && store.projects[0].status == .rendered }; _ = await calma()
     prova("la foto entra nel video dopo", store.projects[0].shots.contains { $0.media == ["Esempi/a.jpg"] || $0.media != nil } && MediaScena.shared.pronti.isEmpty)
+
+    // online solo se lo chiedi tu, adesso
+    func finto(_ t: String, finzione: Bool = false) -> VideoProject { var p = VideoProject(channelId: cucina.id, topic: t); p.youtubeTitle = t; p.shots = [Shot(narration: "\(t), raccontata bene.")]; p.factsChecked = true; p.fiction = finzione ? true : nil; p = store.girato(p); store.projects.insert(p, at: 0); return p }
+    let deciso = store.channel(cucina.id)!.decide; store.channels[store.channels.firstIndex { $0.id == cucina.id }!].decide = .lui
+    store.projects.removeAll(); store.caricati = []; let storia = finto("La storia", finzione: true)
+    await MLXEngine.shared.imposta(risposta: #"{"reply":"Bello!","action":{"name":"pubblica"}}"#)
+    chat.invia("secondo te il titolo e' bello?", store: store); _ = await calma()
+    prova("un'idea del modello non pubblica: mostra il pulsante", store.caricati.isEmpty && chat.messages.di(cucina.id).last?.projectId == storia.id)
+    await MLXEngine.shared.imposta()
+    for t in ["aspetta a pubblicare", "l'hai pubblicato?", "chi ha pubblicato la Divina Commedia?"] { chat.invia(t, store: store); _ = await calma() }
+    prova("domande e rinvii non pubblicano", store.caricati.isEmpty)
+    chat.invia("ok, pubblicalo", store: store); _ = await calma(); prova("una storia: anche con l'ordine chiaro prima si guarda", store.caricati.isEmpty && testi(cucina.id).last!.contains("Pronto da pubblicare"), testi(cucina.id).last!)
+    chat.invia("si'", store: store); _ = await calma(); prova("e col si' va online", store.caricati == [storia.id], ultimi())
+    let vero = finto("Il mare"); store.caricati = []; chat.invia("pubblicalo domani", store: store); _ = await calma(); prova("un rinvio non carica: anteprima con l'ora", store.caricati.isEmpty && testi(cucina.id).last!.contains("Pronto da pubblicare"), testi(cucina.id).last!)
+    chat.invia("no", store: store); _ = await calma()
+    chat.invia("ok, pubblicalo", store: store); _ = await calma(); prova("un ordine chiaro pubblica", store.caricati == [vero.id])
+    store.caricati = []; chat.invia("ok, pubblicalo", store: store); _ = await calma(); prova("quello gia' online non riparte", store.caricati.isEmpty)
+
+    // coda in pausa: un messaggio nuovo non sblocca quelli vecchi
+    let altra = finto("Seconda storia")
+    store.busy = "Rendering"; chat.invia("ok, pubblicalo", store: store); chat.leggiConversazioni(); store.busy = nil; await ms(50)
+    chat.invia("ciao, come stai?", store: store); _ = await finche { chat.corrente == nil && testi(cucina.id).last == "ok" }; await ms(80)
+    prova("riavvio: il messaggio nuovo ha risposta, il pubblica vecchio resta fermo", store.caricati.isEmpty && chat.codaInPausa && chat.coda.map(\.testo) == ["ok, pubblicalo"])
+    chat.riprendiCoda(); _ = await calma()
+    prova("Riprendi: per pubblicare richiede il tocco", store.caricati.isEmpty && chat.messages.di(cucina.id).last?.projectId == altra.id && !chat.codaInPausa)
+    await MLXEngine.shared.imposta(durata: 2000); chat.invia("domanda", store: store); chat.invia("ok, pubblicalo", store: store); await ms(30); chat.fermaRisposta(); _ = await finche { chat.corrente == nil }
+    await MLXEngine.shared.imposta(); chat.invia("aspetta, cambiamo il titolo", store: store); _ = await finche { chat.corrente == nil && testi(cucina.id).last == "ok" }; await ms(80)
+    prova("Stop: \"aspetta\" non fa partire il pubblica in coda", store.caricati.isEmpty && chat.codaInPausa && chat.coda.count == 1)
+    chat.invia("pubblica", store: store); await ms(150)
+    prova("un pubblica nuovo invece vale subito, il vecchio resta fermo", store.caricati == [altra.id] && chat.coda.count == 1)
+    chat.togli(chat.coda[0].id); prova("tolto l'ultimo fermo la pausa finisce", !chat.codaInPausa)
+    // il video nuovo e' fermo in coda: "pubblica" non manda online quello di prima e non fa ripartire niente
+    let terzo = finto("Terzo video"); store.caricati = []; await MLXEngine.shared.imposta(durata: 2000); chat.invia("domanda", store: store); chat.invia("fai uno short sui gatti", store: store); await ms(30); chat.fermaRisposta(); _ = await finche { chat.corrente == nil }
+    await MLXEngine.shared.imposta(); chat.invia("pubblica", store: store); await ms(150)
+    prova("video nuovo fermo: pubblica spiega e basta", store.caricati.isEmpty && chat.coda.count == 1 && testi(cucina.id).last!.contains("fermo in coda"), testi(cucina.id).last!)
+    chat.invia("pubblica l'ultimo", store: store); await ms(150); prova("\"l'ultimo\" invece e' chiaro", store.caricati == [terzo.id])
+    chat.togli(chat.coda[0].id); store.channels[store.channels.firstIndex { $0.id == cucina.id }!].decide = deciso
+
+    // storie: se le fonti non rispondono, niente storie su nomi che non si conoscono
+    UserDefaults.standard.set(true, forKey: "webResearch")
+    let suo = store.channel(cucina.id)!
+    func voce(_ t: String, _ x: String) -> [Grounding.Fact] { [.init(title: t, text: x, article: 0, index: 0, url: "https://it.wikipedia.org")] }
+    for t in ["inventa una storia su Elio Mosca che rapina una banca", "inventa una storia su Topolino che trova un tesoro", "fai un duello Naruto contro Goku, sono miei"] {
+        let prima = store.projects.count, e = await store.createStory(Storie.richiesta(t)!, channel: suo) { _, _ in ([], false) }
+        prova("fonti mute, niente video: \(t)", { if case .no(let s) = e { return s.contains("non riesco a leggere le fonti") }; print(e); return false }() && store.projects.count == prima)
+    }
+    for (t, nome, fatti) in [("inventa una storia su Elio Mosca che rapina una banca", "Mosca", []), ("inventa una storia su Topolino che trova un tesoro", "Topolino", voce("Topolino", "Topolino e' un personaggio immaginario dei fumetti."))] {
+        let e = await store.createStory(Storie.richiesta(t)!, channel: suo) { _, _ in (fatti, true) }
+        prova("nome sconosciuto o famoso: la storia si fa senza \(nome)", { if case .fatto(let p, let a) = e { return a.contains(nome) && p.fiction == true && !([p.topic, p.youtubeTitle, p.description] + p.tags + p.shots.map(\.narration)).joined(separator: " ").contains(nome) && !p.prompts.values.contains { $0.prompt.contains(nome) } }; print(e); return false }())
+    }
+    let vera = await store.createStory(Storie.richiesta("inventa una storia su Elio Mosca che rapina una banca")!, channel: suo) { _, _ in (voce("Elio Mosca", "Elio Mosca e' un imprenditore italiano."), true) }
+    prova("persona vera: solo fatti", { if case .soloFatti = vera { return true }; print(vera); return false }())
+    UserDefaults.standard.set(false, forKey: "webResearch")
 
     // foto, riavvio, canale eliminato
     chat.invia("che ne dici?", media: [ChatMedia()], store: store); _ = await calma()

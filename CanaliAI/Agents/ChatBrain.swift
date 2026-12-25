@@ -100,7 +100,7 @@ enum ChatBrain {
         func has(_ words: String...) -> Bool { words.contains { t.contains($0) } }
         let topic = extractTopic(text)
         // prima di tutto, cosi' le parole del titolo non lo fanno sembrare un altro comando
-        if OrdineChiaro.pubblica(text) { return Action(name: "pubblica") }
+        if OrdineChiaro.vuoleOnline(text) { return Action(name: "pubblica") }      // chi la esegue distingue "adesso" da "domani alle 18"
         if let a = Storie.azione(text) { return a }
         if has("cerca su internet", "cerca online", "cerca sul web", "cercami", "googla", "cerca in rete", "cerca su google") || t.hasPrefix("cerca ") {
             var q = text
@@ -187,7 +187,7 @@ enum OrdineChiaro {
     private static let ora = #"(?:alle|per le|verso le|ore)(?: ore)? ?\d{1,2}(?:[.:]\d{2})?\b"#
     private static let giorno = #"(?:(?:il |per |di )?(?:oggi|stasera|stamattina|domattina|dopodomani|domani|(?:luned|marted|mercoled|gioved|venerd)i'?|sabato|domenica|\d{1,2} (?:gennaio|febbraio|marzo|aprile|maggio|giugno|luglio|agosto|settembre|ottobre|novembre|dicembre))(?![a-z])(?: (?:prossim[oa]|mattina|pomeriggio|sera))*)"#
     private static let dubbio = #"\?|\b(?:non|se|quando|prima (?:di|che)|dopo (?:che|aver)|appena|finche|aspetta|invece di|senza|mai|niente|nessun[oa]?)\b"#
-    private static let online = #"(?:pubblica(?:lo|la)?|carica(?:lo|la)|carica(?=.* (?:su youtube|online)\b)|(?:metti|manda)l[oa] (?:su youtube|online)|(?:metti|manda) online)\b"#
+    private static let online = #"(?:pubblica(?:lo|la)?|carica(?:lo|la)|carica(?=.* (?:su youtube|online)\b)|carica(?=$| (?:il |lo |l')(?:video|shorts?|ultimo)\b)|(?:metti|manda)l[oa] (?:su youtube|online)|(?:metti|manda) online)\b"#
     private static let daCapo = #"(?:rifai|rifa|rifacciamo|rigenera|rigira)(?: (?:da capo|di nuovo|ancora))? (?=(?:il |lo |la |l'|quest[oa] |quel |quell[oa] |quell')?(?:mio |nostro )?(?:ultim[oa]\b|video\b|shorts?\b|puntata\b|storia\b|quello\b))"#
 
     private static func piega(_ s: String) -> String {
@@ -199,9 +199,22 @@ enum OrdineChiaro {
     /// Chiede o racconta qualcosa: comincia come una domanda.
     static func domanda(_ s: String) -> Bool { comincia(s, #"(?:hai|avete|abbiamo|ho|come|quant[ieoa]|perche|quando|cosa|che|chi|dove|qual|quale|quali|si puo|e' possibile|secondo te)\b"#) }
 
+    /// Parole che rimandano, negano o mettono una condizione, ovunque siano nella frase: con una di queste non si carica subito.
+    private static let freni = #"\b(?:non|no|aspett\w*|attend\w*|prima|quando|dopo|finche|appena|se|mai|evita|dopodomani|domani|domattina|stasera|stanotte|lunedi|martedi|mercoledi|giovedi|venerdi|sabato|domenica|piu'? tardi|poi|ancora|forse|alle \d+|(?:tra|fra) (?:un|una|poco|qualche|\d+)|ferm[oa]|annulla)\b"#
+    private static let altrove = #"\b(?:facebook|instagram|tiktok|twitter|linkedin|telegram|whatsapp|blog|sito|articolo|post|commento|foto)\b"#
+    /// Dopo il verbo: niente, oppure qualcosa che indica un video ("la pubblica amministrazione" non lo e').
+    private static let unVideo = #"(?=$|[ ]?[.,;:!…\n()]|\s+(?:l'|il |lo |la |i |gli |le |quest|quell|tutt|su |sul |online|on line|youtube|video|short|ultim|ora|adesso|subito|pure|anche|per favore|per piacere|grazie|\d))"#
+
+    /// L'UNICA regola del consenso: true = mettilo online ADESSO. Serve un ordine all'inizio della frase, detto con parole tue, senza domande,
+    /// dubbi, rinvii o altri siti. Nel dubbio e' no: la chat mostra l'anteprima e un "si'" (o il tasto Pubblica) e' una conferma chiara.
     static func pubblica(_ s: String) -> Bool {
+        let t = piega(s)
+        return vuoleOnline(s) && !c(freni, t) && c(inizio + online + unVideo, t)
+    }
+    /// Chiede di pubblicare, magari a un'altra ora ("domani pubblica il video sui ricci"): da sola questa porta solo all'anteprima, mai al caricamento.
+    static func vuoleOnline(_ s: String) -> Bool {
         let t = piega(s), testa = inizio + "(?:(?:\(giorno)|\(ora))[ ,:]+)*\(online)"
-        return c(testa, t) && !c(dubbio, t)
+        return c(testa + #"(?:"# + unVideo + #"|(?= (?:\#(giorno)|\#(ora)|tra |fra |la prossima |settimana |piu'? tardi|in serata|dopo )))"#, t) && !c(dubbio, t) && !c(altrove, t)
             && !c(testa + #" (?:un|uno|una|un altro|\d+|due|tre|quattro|cinque) "#, t)                       // "pubblica un video su Naruto": prima va fatto
             && !c(#"(?:,| e| poi) (?:poi )?(?:fai|fammi|facciamo|crea|prepara|genera)\b"#, t)
     }

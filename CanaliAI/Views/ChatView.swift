@@ -345,7 +345,7 @@ private struct VideoCard: View {
                 HStack {
                     ShareLink(item: url) { Label("Condividi", systemImage: "square.and.arrow.up") }
                     Spacer()
-                    if project.status == .rendered {
+                    if project.status == .rendered, project.youtubeVideoId == nil {
                         Button {
                             if store.channel(project.channelId)?.guidato == true { Gestione.shared.daPubblicare = .init(id: project.id) } else { chat.pubblica(project, store: store) }
                         } label: { Label("Pubblica", systemImage: "arrow.up.to.line") }

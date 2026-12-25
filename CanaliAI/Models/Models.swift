@@ -406,6 +406,8 @@ struct VideoProject: Identifiable, Codable, Hashable {
     var indicazioni: Indicazioni? = nil
     /// Impronta di titolo, testo, tag e copertina quando hai detto "pubblica": se cambiano, serve un altro ok.
     var approvato: String? = nil
+    /// true = l'hai messo tu nella coda del Mac: lo pubblichi tu, l'autopilota non lo carica da solo.
+    var soloAMano: Bool? = nil
 
     /// Cambia aspetto tenendo allineata la palette (la usano anche miniatura e video vecchi).
     mutating func setLook(_ l: VideoLook, variant: Int, brand: Palette? = nil) {

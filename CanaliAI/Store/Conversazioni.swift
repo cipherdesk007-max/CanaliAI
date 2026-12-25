@@ -36,6 +36,10 @@ struct InAttesa: Codable, Identifiable, Hashable {
     var nuovoDopo: Date? = nil
     /// L'ultima cosa detta dall'app quando l'hai scritto: un "si'" vale solo per quella, anche se intanto e' cambiata.
     var vista: UUID? = nil
+    /// Scritto mentre la coda era in pausa: parte lui, quelli di prima restano fermi fino a "Riprendi".
+    var dopoPausa: Bool? = nil
+    /// Era rimasto fermo (Stop o app chiusa): prima di mettere un video online si richiede conferma.
+    var ripreso: Bool? = nil
     var data = Date()
 }
 
@@ -183,7 +187,7 @@ enum ComandoVeloce: Equatable {
         if e("\(via)( (la risposta|il lavoro|cosi|qui|il browser))?") { return .ferma(.risposta) }
         if e(#"stato|a che punto (sei|siamo|e'|e)( (il|lo|la|con il) \w+)?|(che )?(cosa )?stai facendo|quanto manca|come va (il video|il rendering|lo short)|a quanto (sei|siamo)"#) { return .stato }
         if e(#"mostra(mi)?( gli)?( ultimi)?( video)?|(fammi|fammeli) vedere( gli)?( ultimi)?( video)?|ultimi video"#) { return .mostra }
-        if !testo.contains("?"), e(#"(pubblica|carica)(lo)?( (l'ultimo|il video|lo short|l'ultimo video|l'ultimo short))?( su youtube)?|mettilo su youtube"#) { return .pubblica }
+        if OrdineChiaro.pubblica(testo), e(#"(pubblica|carica)(lo)?( (l'ultimo|il video|lo short|l'ultimo video|l'ultimo short))?( su youtube)?|mettilo su youtube"#) { return .pubblica }
         return nil
     }
 }
@@ -193,7 +197,7 @@ enum ComandoVeloce: Equatable {
 enum Smistamento {
     /// Il primo messaggio che puo' partire. `libera`: nessun lavoro in corso adesso; `tuttoLibero`: nemmeno l'autopilota.
     static func prossimo(_ coda: [InAttesa], inPausa: Bool, libera: Bool, tuttoLibero: Bool) -> Int? {
-        inPausa ? nil : coda.firstIndex { $0.tuttoLibero == true ? tuttoLibero : libera }
+        coda.firstIndex { (!inPausa || $0.dopoPausa == true) && ($0.tuttoLibero == true ? tuttoLibero : libera) }
     }
 
     /// "pubblica" si fa subito o aspetta? Aspetta se in questa conversazione c'e' un video in lavorazione o altro in coda:

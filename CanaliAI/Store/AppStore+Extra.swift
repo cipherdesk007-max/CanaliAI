@@ -30,14 +30,15 @@ extension AppStore {
     // MARK: - Appena finito il video
 
     /// Da chiamare con l'AI fuori dalla memoria (dentro cediAl3D). Un problema qui non rovina il video: resta il fotogramma col titolo.
-    func dopoIlVideo(_ p: inout VideoProject, channel: Channel) async {
+    /// `nelRendering`: la scritta in alto e' gia' di chi chiama. Se no (video arrivato dal Mac) puo' essere di un altro lavoro, e non si tocca.
+    func dopoIlVideo(_ p: inout VideoProject, channel: Channel, nelRendering: Bool = false) async {
         let c = self.channel(channel.id) ?? channel
-        let prima = busy
-        defer { busy = prima }
+        let cartello = Cartello(self, mio: nelRendering ? busy : nil)
+        defer { if !nelRendering { cartello.togli() } }
         if p.cartella == nil { p.cartella = Self.nomeCartella(p) }
-        busy = "Preparo le copertine"
+        cartello.scrivi("Preparo le copertine")
         await faiCopertine(&p, c)
-        if c.audioDoppiato == true { await doppia(&p, c) }
+        if c.audioDoppiato == true { await doppia(&p, c, cartello) }
         scriviLingue(p, c)
     }
 
@@ -68,8 +69,9 @@ extension AppStore {
     /// Rifa' le tre proposte; con `testo` usa le parole scritte a mano.
     func rifaiCopertine(_ id: UUID, testo: String? = nil) async {
         guard busy == nil, var p = projects.first(where: { $0.id == id }), let c = channel(p.channelId) else { return }
-        busy = "Preparo le copertine"
-        defer { busy = nil }
+        let cartello = Cartello(self)
+        cartello.scrivi("Preparo le copertine")
+        defer { cartello.togli() }
         let t = TestoCopertina.pulisci(testo ?? "")
         if !t.isEmpty {
             let f = TestoCopertina.frase(t, righe: p.shots.map(\.narration), titolo: p.youtubeTitle) ?? 0
@@ -103,13 +105,14 @@ extension AppStore {
     }
     func rifaiTraduzioni(_ id: UUID) async {
         guard busy == nil, var p = projects.first(where: { $0.id == id }), let c = channel(p.channelId) else { return }
-        busy = "Traduco titolo, descrizione e sottotitoli"
-        defer { busy = nil }
+        let cartello = Cartello(self)
+        cartello.scrivi("Traduco titolo, descrizione e sottotitoli")
+        defer { cartello.togli() }
         await traduci(&p, c, rifai: true)
         p.cartella = p.cartella ?? Self.nomeCartella(p)
         if c.audioDoppiato == true, p.videoFile != nil {
             await MLXEngine.shared.cediAl3D()
-            await doppia(&p, c)
+            await doppia(&p, c, cartello)
             await MLXEngine.shared.fine3D()
         }
         scriviLingue(p, c)
@@ -119,13 +122,13 @@ extension AppStore {
 
     // MARK: - Lingue nella cartella
 
-    private func doppia(_ p: inout VideoProject, _ c: Channel, soloMancanti: Bool = false) async {
+    private func doppia(_ p: inout VideoProject, _ c: Channel, _ cartello: Cartello, soloMancanti: Bool = false) async {
         let dir = cartella("lingue", p, c)
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         for t in Traduttore.buone(p, c) where !Task.isCancelled {
             if soloMancanti, let a = t.audio, FileManager.default.fileExists(atPath: docs.appendingPathComponent(a).path) { continue }
             let nome = Traduttore.lingua(t.lingua)?.nome ?? t.lingua
-            busy = "Audio in \(nome.lowercased())"
+            cartello.scrivi("Audio in \(nome.lowercased())")
             var q = narrationRequest(p, channel: c)
             q.lines = t.righe
             q.language = t.lingua
@@ -147,11 +150,12 @@ extension AppStore {
     /// Solo i file audio che mancano, per un video gia' pronto o gia' online (chiesto dalla chat).
     func preparaAudio(_ id: UUID) async {
         guard busy == nil, var p = projects.first(where: { $0.id == id }), let c = channel(p.channelId) else { return }
-        busy = "Preparo gli audio nelle altre lingue"
-        defer { busy = nil }
+        let cartello = Cartello(self)
+        cartello.scrivi("Preparo gli audio nelle altre lingue")
+        defer { cartello.togli() }
         p.cartella = p.cartella ?? Self.nomeCartella(p)
         await MLXEngine.shared.cediAl3D()
-        await doppia(&p, c, soloMancanti: true)
+        await doppia(&p, c, cartello, soloMancanti: true)
         await MLXEngine.shared.fine3D()
         scriviLingue(p, c)
         let fatta = p
@@ -193,14 +197,14 @@ extension AppStore {
     // MARK: - YouTube
 
     /// Prima di caricare: copertine e traduzioni che mancano. Non blocca mai il caricamento.
-    func primaDiCaricare(_ p: inout VideoProject, channel c: Channel) async {
+    func primaDiCaricare(_ p: inout VideoProject, channel c: Channel, cartello: Cartello) async {
         let id = p.id
         if p.copertina?.proposte.isEmpty ?? true {
             await copertineSeMancano(id)
             if let x = projects.first(where: { $0.id == id }) { p.copertina = x.copertina; p.thumbnailFile = x.thumbnailFile; p.cartella = x.cartella; p.traduzioni = x.traduzioni }
         }
         if PrimoPiano.davanti, !Traduttore.mancanti(p, c).isEmpty {
-            busy = "Traduco titolo, descrizione e sottotitoli"
+            cartello.scrivi("Traduco titolo, descrizione e sottotitoli")
             await traduci(&p, c)
             p.cartella = p.cartella ?? Self.nomeCartella(p)
             scriviLingue(p, c)

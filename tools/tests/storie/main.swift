@@ -72,6 +72,19 @@ for seme in 0..<300 {
     }
 }
 
+// MARK: nomi di altri fuori da argomento, titolo e tag
+do {
+    let a = Storie.campione("zefira"), b = Storie.campione("basalto")
+    func pulita(_ t: String, famosi: [String] = [], ignoti: [String] = []) -> Storie.Richiesta { Storie.ripulita(Storie.richiesta(t)!, famosi: famosi, ignoti: ignoti, a, b) }
+    let p = pulita("inventa una storia su Elio Mosca che rapina una banca", ignoti: ["Elio Mosca"])
+    check(p.argomento == "Zefira che rapina una banca" && p.a == p.argomento, "ignoto: \(p.argomento)")
+    for (p, n) in [(pulita("inventa una storia su Topolino che trova un tesoro", famosi: ["Topolino"]), "Topolino"), (pulita("Goku contro Zorbax", famosi: ["Goku"], ignoti: ["Zorbax"]), "Goku"), (pulita("Goku contro Zorbax", famosi: ["Goku"], ignoti: ["Zorbax"]), "Zorbax")] {
+        check(![p.argomento, p.a ?? "", p.b ?? ""].joined(separator: " ").contains(n), "\(n) resta in \(p)")
+    }
+    check(pulita("inventa una storia su un robot che vola").argomento == "un robot che vola", "senza nomi non cambia niente")
+    check(Storie.proprio("Elio", in: "Elio che vola") && Storie.proprio("mario rossi", in: "mario rossi che ruba") && !Storie.proprio("fratelli", in: "due fratelli") && !Storie.proprio("faro spento", in: "il faro spento"), "nome proprio")
+}
+
 // MARK: autore
 let canale = Channel(title: "Prova")
 func squadra(_ r: [String]) -> (AgentTeam, Finto) { let e = Finto(r); return (AgentTeam(engine: e) { _, _ in }, e) }

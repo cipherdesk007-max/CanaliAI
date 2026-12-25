@@ -211,7 +211,7 @@ struct CodaMacScelta: View {
                             }
                         }
                     }
-                } footer: { Text("Massimo \(CodaMac.massimo) alla volta. Poi puoi bloccare il telefono: lascia il cavo collegato. I video entrano nell'app quando la riapri. Non vengono caricati da soli.") }
+                } footer: { Text("Massimo \(CodaMac.massimo) alla volta. Poi puoi bloccare il telefono: lascia il cavo collegato. I video entrano nell'app quando la riapri. Non vengono caricati da soli, nemmeno dall'autopilota: li pubblichi tu dall'Editor o dalla chat.") }
                 if let esito { Text(esito).foregroundStyle(.orange) }
             }
             .navigationTitle("Coda sul Mac")

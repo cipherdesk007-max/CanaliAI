@@ -77,8 +77,9 @@ struct CodaMessaggi: View {
     let modifica: (String) -> Void
 
     private var mia: [InAttesa] { chat.coda.filter { $0.conversazione == chat.aperta } }
+    private var ferma: Bool { chat.codaInPausa && mia.contains { $0.dopoPausa != true } }
     private var motivo: String {
-        if chat.codaInPausa { return "In pausa" }
+        if ferma { return "In pausa" }
         if let b = store.busy { return "Aspettano: \(b)" }
         if let c = chat.corrente, c.conversazione != chat.aperta { return "Aspettano: rispondo in \"\(chat.conversazione(c.conversazione)?.titolo ?? "un'altra chat")\"" }
         if store.autopilotRunning { return "Aspettano l'autopilota" }
@@ -89,9 +90,9 @@ struct CodaMessaggi: View {
         if !mia.isEmpty {
             VStack(alignment: .leading, spacing: 6) {
                 HStack {
-                    Label(motivo, systemImage: chat.codaInPausa ? "pause.circle" : "clock").font(.caption.bold()).foregroundStyle(.secondary).lineLimit(1)
+                    Label(motivo, systemImage: ferma ? "pause.circle" : "clock").font(.caption.bold()).foregroundStyle(.secondary).lineLimit(1)
                     Spacer()
-                    if chat.codaInPausa { Button("Riprendi") { chat.riprendiCoda() }.font(.caption.bold()) }
+                    if ferma { Button("Riprendi") { chat.riprendiCoda() }.font(.caption.bold()) }
                 }
                 ForEach(mia.prefix(4)) { x in
                     HStack(spacing: 8) {

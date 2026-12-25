@@ -230,10 +230,11 @@ final class ChatStore: ObservableObject {
             await creaStoria([said, a.topic ?? "", "una storia su " + (a.topic ?? "")].first { Storie.richiesta($0, titolo: titolo) != nil } ?? said, titolo: titolo, channel: c, store: store)
         case "pubblica":
             // l'azione puo' averla inventata il modello: senza un ordine nelle tue parole si vede l'anteprima e si chiede
-            let ordine = OrdineChiaro.pubblica(said) || ComandoVeloce.leggi(said) == .pubblica
+            // `subito` = si carica adesso; un comando rimasto fermo in coda e poi ripreso richiede l'ok
+            let subito = OrdineChiaro.pubblica(said) && inMano?.ripreso != true, ordine = subito || OrdineChiaro.vuoleOnline(said)
             let (c, detto) = canaleEFrase(said, store)
             let mio = c?.id ?? (a.channel != nil ? channel()?.id : nil)
-            let pronti = store.projects.filter { $0.status == .rendered && (mio == nil || $0.channelId == mio) && $0.createdAt >= inMano?.nuovoDopo ?? .distantPast }
+            let pronti = store.projects.filter { $0.status == .rendered && $0.youtubeVideoId == nil && (mio == nil || $0.channelId == mio) && $0.createdAt >= inMano?.nuovoDopo ?? .distantPast }
                 .sorted { $0.createdAt > $1.createdAt }
             if ordine, OrdineChiaro.vago(detto) { post("Dimmi il giorno e l'ora, per esempio \"pubblica domani alle 18\". Per adesso non ho caricato niente."); return }
             let parole = ordine ? OrdineChiaro.quale(detto) : ScriptParser.find(#"\b(?:pubblic|caric)"#, in: said) != nil ? ChatBrain.extractTopic(detto).map(ScriptParser.content) ?? [] : []
@@ -263,7 +264,7 @@ final class ChatStore: ObservableObject {
                 chiediOk(p, store: store)
                 return
             }
-            if ordine { await carica(p, store: store) } else { chiediOk(p, store: store) }
+            if subito { await carica(p, store: store) } else { chiediOk(p, store: store) }
         case "mostra":
             let mio = canaleDellaChat(detto: said, store: store)?.id
             let last = store.projects.filter { mio == nil || $0.channelId == mio }.sorted { $0.createdAt > $1.createdAt }.prefix(3)

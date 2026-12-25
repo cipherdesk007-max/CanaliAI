@@ -158,6 +158,26 @@ enum Storie {
         return Array(out.prefix(3))
     }
 
+    /// Sembra il nome di qualcuno: ha una maiuscola, oppure e' di piu' parole senza un articolo davanti ("mario rossi").
+    static func proprio(_ nome: String, in tema: String) -> Bool {
+        if nome.split(separator: " ").contains(where: { $0.first?.isUppercase == true }) { return true }
+        let k = NSRegularExpression.escapedPattern(for: ScriptParser.fold(nome))
+        return nome.contains(" ") && ScriptParser.find(#"\b(?:il|lo|la|i|gli|le|un|uno|una)\s+"# + k, in: ScriptParser.fold(tema)) == nil
+    }
+
+    /// Toglie i nomi di altri dalla richiesta: al loro posto i campioni in scena. Da qui in poi argomento, titolo, tag e domanda
+    /// al modello non li contengono piu'. `famosi`: personaggi di opere altrui, dei quali non si tiene nemmeno la trama.
+    static func ripulita(_ q: Richiesta, famosi: [String], ignoti: [String], _ a: Campione, _ b: Campione) -> Richiesta {
+        guard !(famosi + ignoti).isEmpty else { return q }
+        var r = q, tema = famosi.isEmpty ? q.argomento : "un'avventura d'azione originale con \(a.nome) e \(b.nome)"
+        for (i, n) in ignoti.sorted(by: { $0.count > $1.count }).enumerated() {
+            tema = ScriptParser.replace(#"(?i)(?<![\p{L}\p{N}])"# + NSRegularExpression.escapedPattern(for: n) + #"(?![\p{L}\p{N}])"#, in: tema, with: i % 2 == 0 ? a.nome : b.nome)
+        }
+        r.argomento = tema
+        if q.genere == .storia { r.a = tema } else { r.a = a.nome; r.b = b.nome }
+        return r
+    }
+
     // MARK: - Chi e'? (dalle fonti)
 
     enum Natura: Equatable { case finzione, persona, altro, ignoto }

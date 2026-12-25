@@ -9,7 +9,15 @@ extension AppStore {
         case no(String)
     }
 
-    func createStory(_ richiesta: Storie.Richiesta, channel: Channel, long: Bool = false) async -> EsitoStoria {
+    /// Le fonti su un nome, e se l'enciclopedia ha risposto davvero: senza risposta "non trovato" non vuol dire "non esiste".
+    nonisolated static func cercaNome(_ nome: String, lingua: String) async -> (fatti: [Grounding.Fact], risposta: Bool) {
+        let inizio = Date(), f = await Grounding.library(topic: nome, language: lingua)
+        return (f, await ReteFonti.shared.enciclopedia >= inizio)
+    }
+
+    /// `cerca` si cambia solo nelle prove.
+    func createStory(_ richiesta: Storie.Richiesta, channel: Channel, long: Bool = false,
+                     cerca: (String, String) async -> (fatti: [Grounding.Fact], risposta: Bool) = AppStore.cercaNome) async -> EsitoStoria {
         let mio = busy == nil
         if mio { busy = "L'autore prepara la storia" }
         defer { if mio { busy = nil } }
@@ -26,13 +34,15 @@ extension AppStore {
         var fatti: [Grounding.Fact] = [], nature: [Storie.Natura] = []
         let nomiDetti = q.genere == .storia ? Storie.nomi(q.argomento) : q.generica ? [] : [q.a, q.b].compactMap { $0 }
         if !nomiDetti.isEmpty, !WebResearch.enabled { return .no("Per parlare di \(nomiDetti.joined(separator: " e ")) devo leggere le fonti, ma le ricerche sul web sono spente: accendile in Impostazioni.") }
+        var muti: [String] = []
         for n in nomiDetti {
-            var tutti = await Grounding.library(topic: n, language: channel.language)
-            var natura = Storie.natura(n, fatti: tutti)
+            let letto = await cerca(n, channel.language)
+            var tutti = letto.fatti, natura = Storie.natura(n, fatti: tutti)
             // un nome uguale a una parola comune ("Flash"): si cerca il personaggio
-            if natura != .finzione, natura != .persona, case let altri = await Grounding.library(topic: n + " personaggio", language: channel.language), Storie.natura(n, fatti: altri) == .finzione { tutti = altri; natura = .finzione }
+            if natura != .finzione, natura != .persona, case let altri = await cerca(n + " personaggio", channel.language).fatti, Storie.natura(n, fatti: altri) == .finzione { tutti = altri; natura = .finzione }
             log("Ricercatore", "\(n): \(natura)")
             nature.append(natura)
+            if natura == .ignoto, !letto.risposta { muti.append(n) }
             fatti += Grounding.pick(tutti, topic: n, focus: "poteri abilita' forza armi", limit: 5)
         }
         if Task.isCancelled { return .no("Creazione fermata.") }
@@ -41,25 +51,34 @@ extension AppStore {
             let tema = q.genere == .storia ? "Chi e' \(zip(nomiDetti, nature).first { $0.1 == .persona }?.0 ?? q.argomento)" : "\(q.a ?? "") e \(q.b ?? "") a confronto"
             return .soloFatti(tema, nature.contains(.persona) ? "Qui ci sono persone vere: niente combattimenti o storie inventate su di loro. Faccio un video di fatti veri: \"\(tema)\"." : "Non sono personaggi di fantasia, quindi faccio un confronto con i fatti veri: \"\(tema)\".")
         }
+        // un nome che non si trova perche' le fonti non rispondono puo' essere quello di una persona vera: non si inventa niente
+        let ignoti = zip(nomiDetti, nature).filter { $0.1 == .ignoto }.map(\.0)
+        if !muti.isEmpty {
+            return .no("Adesso non riesco a leggere le fonti, quindi non so chi e' \(muti.joined(separator: " e ")). Se e' una persona vera non posso inventare storie su di lei. Riprova con internet, oppure usa parole comuni (\"un robot\", \"una maga\").")
+        }
         if q.genere == .confronto, nature.contains(.ignoto) {
-            return .no("Non trovo fonti su \(zip(nomiDetti, nature).filter { $0.1 == .ignoto }.map(\.0).joined(separator: " e ")), e non invento poteri. Se sono personaggi inventati da te scrivi la stessa richiesta con \"sono miei\".")
+            return .no("Non trovo fonti su \(ignoti.joined(separator: " e ")), e non invento poteri. Se sono personaggi inventati da te scrivi la stessa richiesta con \"sono miei\".")
         }
         // "sono miei" vale solo per nomi che non appartengono gia' a qualcuno
         if q.genere == .duello, nature.contains(.finzione) || nature.contains(.altro) { q.genere = nature.contains(.finzione) && !nature.contains(.ignoto) && !nature.contains(.altro) ? .confronto : .duello; q.miei = false }
         let famosi = q.genere == .confronto ? [] : zip(nomiDetti, nature).filter { $0.1 == .finzione }.map(\.0)
+        // nomi che le fonti non conoscono: possono essere persone qualunque. Non entrano ne' nel testo ne' nel titolo, salvo i tuoi personaggi
+        let sconosciuti = q.genere == .confronto || (q.miei && q.genere == .duello) ? [] : ignoti.filter { Storie.proprio($0, in: q.argomento) }
         let (a, b) = Storie.scegli(q, seme: seme)
         let suo: (String?, String?) = q.miei && q.genere == .duello ? (q.a, q.b) : (nil, nil)
         let nomi = (suo.0 ?? a.nome, suo.1 ?? b.nome)
         var avviso = q.genere == .confronto
             ? "Ne parlo per nome, con i fatti delle fonti e un finale dichiarato come ipotesi. In scena non ci sono copie: combattono \(a.nome) e \(b.nome), campioni originali con aspetto e nomi loro."
             : famosi.isEmpty ? "In scena: \(nomi.0) (\(a.aspetto)) e \(nomi.1) (\(b.aspetto))." : "Non rifaccio le storie di \(famosi.joined(separator: " e ")): ho scritto un'avventura originale con \(a.nome) e \(b.nome). Se vuoi posso parlarne con un video di fatti o un confronto."
+        if !sconosciuti.isEmpty { avviso += " Non trovo \(sconosciuti.joined(separator: " e ")) nelle fonti: potrebbe essere una persona vera, quindi il nome non c'e' e al suo posto recitano loro." }
+        q = Storie.ripulita(q, famosi: famosi, ignoti: sconosciuti, a, b)
         if q.genere == .confronto, !UserDefaults.standard.bool(forKey: "avvisoPersonaggi") {
             avviso += "\n" + Storie.rischio
             UserDefaults.standard.set(true, forKey: "avvisoPersonaggi")
         }
         do {
             let r = q.genere == .confronto ? try await squadra.confronto(q, fatti: fatti, channel: channel)
-                : try await squadra.racconto(q, a: a, b: b, nomi: nomi, vietati: famosi, channel: channel)
+                : try await squadra.racconto(q, a: a, b: b, nomi: nomi, vietati: famosi + sconosciuti, channel: channel)
             var p = Self.progetto(q, r, a: a, b: b, nomi: suo, seme: seme, channel: channel, long: long)
             p.lezioni = Set((squadra.memory.scelte ?? [:]).values.joined().map(Curatore.chiave)).sorted()
             await squadra.qa(&p, channel: channel)

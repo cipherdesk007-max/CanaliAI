@@ -116,7 +116,7 @@ struct EditorView: View {
                         save()
                         Task { await store.upload(p); reload() }
                     } label: { Label("Carica su YouTube", systemImage: "icloud.and.arrow.up") }
-                    .disabled(store.working || !(store.channel(p.channelId)?.isConnected ?? false))
+                    .disabled(store.working || p.youtubeVideoId != nil || store.inCaricamento.contains(p.id) || !(store.channel(p.channelId)?.isConnected ?? false))
                 }
                 if let id = p.youtubeVideoId {
                     Button { browser = BrowserLink(url: YouTubeLinks.video(id)) } label: {

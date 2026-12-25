@@ -110,7 +110,7 @@ extension AppStore {
             modo: c?.decide, ordine: ordine, originale: true,
             pronto: (projects.first { $0.id == p.id } ?? p).status == .rendered && !lavori.ciLavora(p.id) && videoURL(p).map { FileManager.default.fileExists(atPath: $0.path) } ?? false,
             testoVero: !m.contains(.modello), giaSu: p.youtubeVideoId != nil, collegato: c?.isConnected ?? false, daSolo: autoUpload,
-            approvato: approvatoValido(p), fatti: !m.contains(.fatti), richieste: p.indicazioni?.problemi(p).isEmpty ?? true, fantasia: m.contains(.fantasia),
+            approvato: approvatoValido(p), fatti: !m.contains(.fatti), richieste: p.indicazioni?.problemi(p).isEmpty ?? true, aMano: m.contains(.aMano), fantasia: m.contains(.fantasia),
             dubbio: m.first { $0 == .bocciato || $0 == .immagini }.map { "\($0.testo.prefix(1).uppercased() + $0.testo.dropFirst()): decidi tu." } ?? lavori.dubbio(p.id))
         let r = Regia.decidi(.caricare(u))
         guard r.ok, ordine == .autopilota || u.modo == .io, !u.approvato else { return r }
@@ -122,7 +122,7 @@ extension AppStore {
     /// Tutto quello che va guardato prima di dire si': lo mostrano la chat e l'anteprima.
     func dubbi(_ p: VideoProject) -> [String] {
         let g = Originalita.valuta(p, tutti: projects)
-        return Pubblicazione.motivi(p).map { $0 == .fatti ? "i fatti non sono tutti ritrovati nelle fonti: leggilo bene" : $0.testo }
+        return Pubblicazione.motivi(p).filter { $0 != .aMano }.map { $0 == .fatti ? "i fatti non sono tutti ritrovati nelle fonti: leggilo bene" : $0.testo }
             + (g.livello > .bene ? [g.testo] : []) + (LavoriStore.shared.dubbio(p.id).map { [$0] } ?? []) + (p.indicazioni?.problemi(p) ?? [])
     }
     /// Si puo' fare un video nuovo su questo canale, senza un'idea gia' nel piano?

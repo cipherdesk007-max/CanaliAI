@@ -79,6 +79,16 @@ enum Originalita {
     static func pubblicato(_ p: VideoProject) -> Bool { p.status == .uploaded || p.youtubeVideoId != nil }
     static func uscita(_ p: VideoProject) -> Date { p.publishAt ?? p.createdAt }
 
+    /// Quello che puo' cambiare il giudizio, facile da confrontare: finche' resta uguale il conto (pesante) non si rifa'.
+    struct Chiave: Equatable {
+        var canale: UUID, titolo: String, descrizione: String, frasi: [String], scene: [ShotStyle], look: VideoLook?, variante: Int?, uscita: Date?, caricati: Int
+        init(_ p: VideoProject, tutti: [VideoProject]) {
+            canale = p.channelId; titolo = p.youtubeTitle; descrizione = p.description; frasi = p.shots.map(\.narration); scene = p.shots.map(\.style)
+            look = p.look; variante = p.lookVariant; uscita = p.publishAt
+            caricati = tutti.reduce(0) { $0 + ($1.channelId == p.channelId && pubblicato($1) ? 1 : 0) }
+        }
+    }
+
     /// `tutti`: i video dell'app; si confronta solo con quelli gia' caricati sullo stesso canale.
     static func valuta(_ p: VideoProject, tutti: [VideoProject], adesso: Date = Date()) -> Giudizio {
         let altri = Array(tutti.filter { $0.channelId == p.channelId && $0.id != p.id && pubblicato($0) }.sorted { uscita($0) > uscita($1) }.prefix(quanti))

@@ -53,7 +53,8 @@ extension AgentTeam {
     /// Storia o duello di fantasia con i campioni dell'app (o con i personaggi dell'utente).
     func racconto(_ q: Storie.Richiesta, a: Storie.Campione, b: Storie.Campione, nomi: (String, String), vietati: [String], channel: Channel) async throws -> Racconto {
         await log("Autore", "\(q.genere == .storia ? "scrivo la storia" : "scrivo il duello"): \(nomi.0) e \(nomi.1)")
-        let tema = vietati.isEmpty ? q.argomento : "un'avventura d'azione originale"
+        // i nomi vietati li ha gia' tolti Storie.ripulita; se ne resta uno, al modello non arriva comunque
+        let f = ScriptParser.fold(q.argomento), tema = vietati.contains { f.contains(ScriptParser.fold($0)) } ? "un'avventura d'azione originale" : q.argomento
         let regole = """
         Personaggi, e SOLO questi: a = \(nomi.0) (\(a.aspetto); potere: \(a.elemento)); b = \(nomi.1) (\(b.aspetto); potere: \(b.elemento)).
         Trama tua e originale: niente personaggi, luoghi o trame di film, fumetti, giochi o libri. Niente persone reali. Azione da cartone animato: niente sangue ne' ferite.

@@ -238,7 +238,8 @@ extension ChatStore {
             if !g.modifiche.contains(where: { $0.id == id }) { chiediModifica(m.canale) }
         case .pubblica(let id):
             g.domande.togli(video: id)
-            if si {
+            if si, inMano?.ripreso == true, let p = store.projects.first(where: { $0.id == id }), p.status == .rendered { chiediOk(p, store: store) }      // un "si'" rimasto fermo in coda: si richiede
+            else if si {
                 let t = await store.pubblicaApprovato(id)
                 // il giro non ha proposto altro per non coprire questa domanda
                 let c = store.projects.first { $0.id == id }.flatMap { store.channel($0.channelId) }
