@@ -113,7 +113,7 @@ extension AppStore {
             approvato: approvatoValido(p), fatti: !m.contains(.fatti), richieste: p.indicazioni?.problemi(p).isEmpty ?? true, fantasia: m.contains(.fantasia),
             dubbio: m.first { $0 == .bocciato || $0 == .immagini }.map { "\($0.testo.prefix(1).uppercased() + $0.testo.dropFirst()): decidi tu." } ?? lavori.dubbio(p.id))
         let r = Regia.decidi(.caricare(u))
-        guard r.ok, ordine == .autopilota, !u.approvato else { return r }
+        guard r.ok, ordine == .autopilota || u.modo == .io, !u.approvato else { return r }
         let g = Originalita.valuta(p, tutti: projects)
         u.originale = g.daSolo
         if !g.testo.isEmpty { u.somiglia = g.testo }
@@ -150,14 +150,22 @@ extension AppStore {
         guard let c = channel(p.channelId), c.isConnected else { return "Prima collega \(channel(p.channelId)?.title ?? "il canale") a YouTube, in Canali." }
         let guai = TestiYouTube.problemi(titolo: p.youtubeTitle, descrizione: VoiceDisclosure.description(p.description, language: c.language), tag: p.tags)
         guard guai.isEmpty else { return "YouTube non accetterebbe questi testi: \(guai.joined(separator: "; ")). Correggili e riprova." }
-        // l'ok e' arrivato dopo l'ora prevista: il prossimo posto buono, mai fuori all'improvviso
-        if let q = p.publishAt, q < Date().addingTimeInterval(20 * 60) { p.publishAt = ScheduleStudy.nextSlot(channel: c, long: p.isLong, all: projects.filter { $0.id != id }) }
+        p = conOrarioBuono(p)
         p.approvato = impronta(p)
         update(p)
         Gestione.shared.domande.togli(video: id)
         guard Gestione.shared.caricando.insert(id).inserted else { return "Lo sto gia' caricando." }
         defer { Gestione.shared.caricando.remove(id) }
         return await caricaEDici(p) ?? "E' cambiato qualcosa dopo il tuo ok: guarda di nuovo l'anteprima."
+    }
+
+    /// L'ora prevista e' passata (ok arrivato tardi, quota finita, niente rete): il prossimo posto buono, mai fuori all'improvviso.
+    /// La chiama `upload`, quindi vale per ogni strada.
+    func conOrarioBuono(_ p: VideoProject) -> VideoProject {
+        guard let q = p.publishAt, q < Date().addingTimeInterval(20 * 60), let c = channel(p.channelId) else { return p }
+        var p = p
+        p.publishAt = ScheduleStudy.nextSlot(channel: c, long: p.isLong, all: projects.filter { $0.id != p.id })
+        return p
     }
 
     /// Carica e dice la verita': fatto, quota finita o errore. nil = serve il tuo ok, e l'ha gia' chiesto.
@@ -264,11 +272,14 @@ extension AppStore {
     func rifaiVideo(_ video: UUID) -> String {
         guard let p = projects.first(where: { $0.id == video }) else { return "Non trovo piu' questo video." }
         if let c = channel(p.channelId), let i = c.piano?.first(where: { $0.video == video }) {
+            if p.status == .rendered { var v = p; v.status = .draft; update(v) }     // il copione c'e': non se ne scrive un altro, e intanto non si pubblica quello vecchio
             modificaPiano(c.id) { Piano.cambia(&$0, i.id) { $0.stato = .approvata; $0.nota = nil } }
             return faiAdesso(c.id, [i.id])
         }
         guard libero else { return "Sto lavorando: riprova appena finisco." }
-        Task { await ContestoChat.$conversazione.withValue(p.channelId) { await render(p); await consegna(video) } }
+        var v = p
+        if v.status == .rendered { v.status = .draft; update(v) }
+        Task { [v] in await ContestoChat.$conversazione.withValue(v.channelId) { await render(v); await consegna(video) } }
         return "Lo rifaccio adesso."
     }
 

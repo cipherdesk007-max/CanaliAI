@@ -26,7 +26,7 @@ targets:
     settings:
       base:
         CODE_SIGN_STYLE: Automatic
-        MARKETING_VERSION: "1.0"
+        MARKETING_VERSION: "3.0"
         CURRENT_PROJECT_VERSION: "1"
         SWIFT_VERSION: "5.0"
         TARGETED_DEVICE_FAMILY: "1"
@@ -39,5 +39,7 @@ targets:
     info:
       path: CanaliAI/Info.plist
       properties:
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"   # XcodeGen di suo scriverebbe 1.0 fisso
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         UIFileSharingEnabled: true          # video visibili in File > YT Manager AI
         LSSupportsOpeningDocumentsInPlace: true

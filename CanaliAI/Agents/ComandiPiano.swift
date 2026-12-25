@@ -37,6 +37,17 @@ struct Quando: Equatable, Codable {
         } else if t.contains("sera") { r.ora = 20 } else if t.contains("mattina") { r.ora = 9 } else if t.contains("pomeriggio") { r.ora = 17 }
         return r
     }
+    /// Quando deve uscire un video: serve un giorno detto davvero ("maggio" in un titolo non basta) o almeno un'ora, che vale per
+    /// oggi o, se e' gia' passata, per domani.
+    static func uscita(_ s: String, da adesso: Date = Date(), _ cal: Calendar = .current) -> Quando? {
+        let t = ScriptParser.fold(s).replacingOccurrences(of: "\u{2019}", with: "'")
+        if ScriptParser.find(#"(?<![\p{L}\p{N}])"# + parola, in: t) != nil { return leggi(s) }
+        guard let r = ScriptParser.find(#"\b(?:alle|per le|verso le|ore)(?: ore)?\s*\d{1,2}(?:[:.]\d{2})?\b"#, in: t) else { return nil }
+        let n = t[r].split(whereSeparator: { !$0.isNumber }).compactMap { Int($0) }
+        guard let o = n.first, o < 24 else { return nil }
+        let m = n.count > 1 && n[1] < 60 ? n[1] : 0
+        return Quando(giorno: .fra(cal.date(bySettingHour: o, minute: m, second: 0, of: adesso).map { $0 > adesso } == true ? 0 : 1), ora: o, minuto: m)
+    }
 }
 
 /// Quello che si puo' dire al piano con parole normali. I comandi semplici si capiscono qui, senza modello.

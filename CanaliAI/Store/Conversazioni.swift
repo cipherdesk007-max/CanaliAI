@@ -183,7 +183,7 @@ enum ComandoVeloce: Equatable {
         if e("\(via)( (la risposta|il lavoro|cosi|qui|il browser))?") { return .ferma(.risposta) }
         if e(#"stato|a che punto (sei|siamo|e'|e)( (il|lo|la|con il) \w+)?|(che )?(cosa )?stai facendo|quanto manca|come va (il video|il rendering|lo short)|a quanto (sei|siamo)"#) { return .stato }
         if e(#"mostra(mi)?( gli)?( ultimi)?( video)?|(fammi|fammeli) vedere( gli)?( ultimi)?( video)?|ultimi video"#) { return .mostra }
-        if e(#"(pubblica|carica)(lo)?( (l'ultimo|il video|lo short|l'ultimo video|l'ultimo short))?( su youtube)?|mettilo su youtube"#) { return .pubblica }
+        if !testo.contains("?"), e(#"(pubblica|carica)(lo)?( (l'ultimo|il video|lo short|l'ultimo video|l'ultimo short))?( su youtube)?|mettilo su youtube"#) { return .pubblica }
         return nil
     }
 }

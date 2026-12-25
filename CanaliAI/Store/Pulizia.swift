@@ -122,7 +122,7 @@ final class Pulizia: ObservableObject {
         guard !foto.isEmpty else { return [] }
         var testo = ""
         // anche i messaggi in attesa e i video che usano le foto dentro le scene
-        for n in (try? fm.contentsOfDirectory(atPath: docs.path)) ?? [] where n.hasPrefix("canaliai-chat") || ["canaliai-conversazioni.json", "canaliai.json"].contains(n) {
+        for n in (try? fm.contentsOfDirectory(atPath: docs.path)) ?? [] where n.hasPrefix("canaliai-chat") || n.hasPrefix("canaliai.") || n == "canaliai-conversazioni.json" {
             guard let t = try? String(contentsOf: docs.appendingPathComponent(n), encoding: .utf8) else { return nil }
             testo += t
         }

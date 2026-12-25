@@ -141,7 +141,7 @@ extension ChatStore {
         guard v == .ferma(.risposta) || v == .ferma(.tutto), corrente == nil, !b.acting, !b.inCompito else { return false }
         let libera = store.busy == nil && !store.autopilotRunning && caricamenti.isEmpty && coda.isEmpty
         guard libera || v == .ferma(.risposta) && testo.lowercased().hasPrefix("annulla") else { return false }
-        if let a = domanda(in: c) { rispondi("no", testo, a, in: c, store: store); return true }
+        if let a = domanda(in: c) { rispondi("annulla", testo, a, in: c, store: store); return true }
         guard LavoriStore.shared.inAttesa(c) != nil else { return false }
         scrivi(testo, in: c)
         LavoriStore.shared.annullaDallaChat(c)
@@ -255,9 +255,11 @@ extension ChatStore {
             let p = Smistamento.pubblicaAspetta(inCorso: corrente, coda: coda, conversazione: c)
             scrivi(testo, in: c)
             let a = ChatBrain.Action(name: "pubblica")
-            guard p.aspetta else { Task { await perform(a, store: store, said: testo) }; return }
+            // dopo Stop la coda e' in pausa e non si sta facendo niente: si fa subito, tranne se manca ancora il video nuovo
+            guard p.aspetta, corrente != nil || !codaInPausa || p.nuovoDopo != nil else { Task { await perform(a, store: store, said: testo) }; return }
             coda.append(InAttesa(conversazione: c, testo: testo, azione: a, tuttoLibero: p.nuovoDopo == nil ? nil : true, nuovoDopo: p.nuovoDopo))
             salvaConversazioni()
+            codaInPausa = false     // come per ogni messaggio nuovo: se no non partirebbe mai
             post(p.nuovoDopo == nil ? "Lo pubblico appena finisco quello che sto facendo qui." : "Lo pubblico appena il video nuovo e' pronto.")
             avanti()
         case .svuotaCoda:

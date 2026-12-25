@@ -4,7 +4,11 @@
 set -e
 cd "$(dirname "$0")/../../.."; O=$1; F=tools/prove/chat/finti; A=CanaliAI; S="${SWC:-swiftc} -swift-version 5"
 [ -f "$O/libApp.a" ] && exit 0
-for m in SwiftUI Combine; do $S -emit-module -emit-library -static -parse-as-library -module-name $m -I $O -emit-module-path $O/$m.swiftmodule -o $O/lib$m.a $F/$m.swift; done
+# Su Mac Foundation importa il vero Combine: con un modulo finto dello stesso nome si crea un giro (e -module-alias non basta).
+# Quindi i finti hanno nomi nostri, e nelle copie dei sorgenti si cambiano solo gli import.
+mkdir -p $O/src
+copia() { for f in "$@"; do sed -E 's/^((@_exported )?import )(SwiftUI|Combine)$/\1Finto\3/; s/canImport\((SwiftUI|Combine)\)/canImport(Finto\1)/' "$f" > "$O/src/$(basename "$f")"; done; }
+for m in SwiftUI Combine; do copia $F/$m.swift; $S -emit-module -emit-library -static -parse-as-library -module-name Finto$m -I $O -emit-module-path $O/Finto$m.swiftmodule -o $O/libFinto$m.a $O/src/$m.swift; rm $O/src/$m.swift; done
 # gli indirizzi fissi di YouTubeAPI vanno al server finto
 sed 's#"https://www.googleapis.com/#"\\(YouTubeExtra.base)/#' $A/YouTube/YouTubeAPI.swift > $O/YouTubeAPI.swift
 # le funzioni vere di AppStore, tolte dai file che non si compilano su Linux
@@ -13,9 +17,9 @@ funz() { awk -v f="    $2" 'index($0,f)==1{s=1} s{print} s&&(/^    }$/||(index($
   for f in 'func caricaDaSolo' 'func uploadPending' 'func refreshStats' 'func runAutopilot' 'func stopAutopilot'; do funz $A/Store/AppStore.swift "$f"; done | sed 's/func runAutopilot(/func runAutopilotVero(/'
   for f in 'func modifica' 'func finisciPubblicazione' 'private func tolta'; do funz "$A/Store/AppStore+Extra.swift" "$f"; done
   echo '}'; } > $O/Vere.swift
-$S -emit-module -emit-library -static -parse-as-library -enable-testing -module-name App -I $O -emit-module-path $O/App.swiftmodule -o $O/libApp.a $F/App.swift $O/{Vere,YouTubeAPI}.swift \
-  $A/Store/{Cartella,ChatStore,ChatCoda,ChatGestione,Gestione,Conversazioni,ChatMediaActions,LavoriStore,Sottotitoli,Diario,MediaScena,MemoriaCanale,StorieStore}.swift \
+copia $F/App.swift $A/Store/{Archivio,Cartella,ChatStore,ChatCoda,ChatGestione,Gestione,Conversazioni,ChatMediaActions,LavoriStore,Sottotitoli,Diario,MediaScena,MemoriaCanale,StorieStore}.swift \
   $(ls $A/Agents/*.swift | grep -vE '/(AgentBrowser|BrowserPausa|MLXEngine|FastGeneration|ModelTier)\.swift') $A/Agents/Fonti/*.swift $A/Voice/{VoiceDisclosure,ItalianTextNormalizer}.swift \
   $A/YouTube/{YouTubeExtra,YouTubeGestione,Profilo,Quota,Pubblicazione,Originalita,RipresaCaricamento,SchedaVideo,Rifacimento,LavoriYouTube,Partner,PartnerDati}.swift \
   $A/Models/{Models,Duello}.swift training/distill/Sources/distill/Platform.swift
+$S -emit-module -emit-library -static -parse-as-library -enable-testing -module-name App -I $O -emit-module-path $O/App.swiftmodule -o $O/libApp.a $O/{Vere,YouTubeAPI}.swift $O/src/*.swift
 echo "app compilata"

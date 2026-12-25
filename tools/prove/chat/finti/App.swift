@@ -162,6 +162,7 @@ enum Keychain {
     func upload(_ p: VideoProject) async {
         if fermaPubblicazione(p) { return }
         if let u = quotaBlockedUntil, u > Date() { return }
+        update(conOrarioBuono(p))
         try? await Task.sleep(nanoseconds: 50_000_000)
         if let i = projects.firstIndex(where: { $0.id == p.id }) { projects[i].status = .uploaded; projects[i].youtubeVideoId = "yt\(caricati.count)" }; caricati.append(p.id)
     }

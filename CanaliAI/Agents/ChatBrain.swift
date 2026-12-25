@@ -91,11 +91,16 @@ enum ChatBrain {
         return Reply(reply: t.isEmpty ? "Non ho capito bene: puoi ripetere?" : String(t.prefix(1200)))
     }
 
+    /// Verbi che chiedono un video: parole intere ("creato" e "rifai" non c'entrano).
+    private static let fare = #"\b(?:fai|fare|fammi|fammelo|facciamo|facciamone|farmi|faresti|fate|crea|creami|creare|creiamo|crei|prepara|preparami|preparare|prepariamo|prepari|genera|generami|generare|realizza|realizzare|realizziamo|rifammi|voglio|vorrei|dammi|mi serve|ci serve|nuovo video)\b"#
+
     /// Comandi riconosciuti senza AI (sempre affidabili): "fai uno short", "video lungo su…", "pubblica", "stato"…
     static func quickIntent(_ text: String) -> Action? {
         let t = text.lowercased().folding(options: .diacriticInsensitive, locale: Locale(identifier: "it_IT"))
         func has(_ words: String...) -> Bool { words.contains { t.contains($0) } }
         let topic = extractTopic(text)
+        // prima di tutto, cosi' le parole del titolo non lo fanno sembrare un altro comando
+        if OrdineChiaro.pubblica(text) { return Action(name: "pubblica") }
         if let a = Storie.azione(text) { return a }
         if has("cerca su internet", "cerca online", "cerca sul web", "cercami", "googla", "cerca in rete", "cerca su google") || t.hasPrefix("cerca ") {
             var q = text
@@ -121,13 +126,12 @@ enum ChatBrain {
         }
         if has("tendenz", "piu' visti", "più visti", "top video", "video top", "cosa va forte", "virali") { return Action(name: "tendenze") }
         if has("statistic", "visualizzazioni", "quante view", "come vanno") { return Action(name: "statistiche") }
-        if has("mostra", "fammi vedere", "ultimi video", "fammeli vedere") { return Action(name: "mostra") }
-        let wantsMaking = has("fai", "crea", "prepara", "genera", "fammi", "realizza", "nuovo video", "un video")
+        if has("mostra", "fammi vedere", "fai vedere", "ultimi video", "fammeli vedere") { return Action(name: "mostra") }
+        // "hai creato il video?", "quanti video fai?": sono domande
+        let wantsMaking = !OrdineChiaro.domanda(text) && (ScriptParser.find(fare, in: t) != nil || OrdineChiaro.comincia(text, #"(?:un|uno|una|un altro) (?:video|shorts?|puntata)\b"#))
         if wantsMaking && has("lungo", "lunghi", "capitoli", "spiegato bene", "minuti") { return Action(name: "crea_lungo", topic: topic) }
         if wantsMaking && has("short", "breve", "corto", "video") && !has("canale") { return Action(name: "crea_short", topic: topic) }
-        if has("pubblica", "carica su youtube", "caricalo", "pubblicalo", "mettilo su youtube") && !t.hasPrefix("non ") && !has(" non pubblic", " non caric") { return Action(name: "pubblica") }
-        if has("ferma l'autopilota", "stop autopilota", "spegni autopilota", "ferma tutto") { return Action(name: "autopilota", value: "off") }
-        if has("autopilota") { return Action(name: "autopilota", value: "on") }
+        if let acceso = OrdineChiaro.autopilota(text) { return Action(name: "autopilota", value: acceso ? "on" : "off") }
         if has("canale ai", "canale sull'ai", "canale di intelligenza", "canale intelligenza") && has("crea", "fai", "nuovo", "apri") {
             return Action(name: "nuovo_canale_ai")
         }
@@ -173,5 +177,63 @@ enum ChatBrain {
             }
         }
         return nil
+    }
+}
+
+/// Gli ordini che contano davvero (mettere online, accendere l'autopilota, rifare) valgono solo detti come ordini: verbo
+/// all'imperativo, in testa alla frase, senza "?", "non", "se", "prima di". "Hai pubblicato qualcosa?" non pubblica niente.
+enum OrdineChiaro {
+    private static let inizio = #"^(?:(?:ok|okay|si'?|va bene|perfetto|benissimo|bene|bello|bellissimo|dai|allora|e|poi|ora|adesso|subito|ciao|grazie|per favore|per piacere)[ ,.!:]+)*"#
+    private static let ora = #"(?:alle|per le|verso le|ore)(?: ore)? ?\d{1,2}(?:[.:]\d{2})?\b"#
+    private static let giorno = #"(?:(?:il |per |di )?(?:oggi|stasera|stamattina|domattina|dopodomani|domani|(?:luned|marted|mercoled|gioved|venerd)i'?|sabato|domenica|\d{1,2} (?:gennaio|febbraio|marzo|aprile|maggio|giugno|luglio|agosto|settembre|ottobre|novembre|dicembre))(?![a-z])(?: (?:prossim[oa]|mattina|pomeriggio|sera))*)"#
+    private static let dubbio = #"\?|\b(?:non|se|quando|prima (?:di|che)|dopo (?:che|aver)|appena|finche|aspetta|invece di|senza|mai|niente|nessun[oa]?)\b"#
+    private static let online = #"(?:pubblica(?:lo|la)?|carica(?:lo|la)|carica(?=.* (?:su youtube|online)\b)|(?:metti|manda)l[oa] (?:su youtube|online)|(?:metti|manda) online)\b"#
+    private static let daCapo = #"(?:rifai|rifa|rifacciamo|rigenera|rigira)(?: (?:da capo|di nuovo|ancora))? (?=(?:il |lo |la |l'|quest[oa] |quel |quell[oa] |quell')?(?:mio |nostro )?(?:ultim[oa]\b|video\b|shorts?\b|puntata\b|storia\b|quello\b))"#
+
+    private static func piega(_ s: String) -> String {
+        ScriptParser.fold(s).replacingOccurrences(of: "\u{2019}", with: "'").replacingOccurrences(of: #"\s+"#, with: " ", options: .regularExpression).trimmingCharacters(in: .whitespaces)
+    }
+    private static func c(_ p: String, _ t: String) -> Bool { t.range(of: p, options: .regularExpression) != nil }
+    static func comincia(_ s: String, _ p: String) -> Bool { c(inizio + "(?:\(p))", piega(s)) }
+    static func dubbia(_ s: String) -> Bool { c(dubbio, piega(s)) }
+    /// Chiede o racconta qualcosa: comincia come una domanda.
+    static func domanda(_ s: String) -> Bool { comincia(s, #"(?:hai|avete|abbiamo|ho|come|quant[ieoa]|perche|quando|cosa|che|chi|dove|qual|quale|quali|si puo|e' possibile|secondo te)\b"#) }
+
+    static func pubblica(_ s: String) -> Bool {
+        let t = piega(s), testa = inizio + "(?:(?:\(giorno)|\(ora))[ ,:]+)*\(online)"
+        return c(testa, t) && !c(dubbio, t)
+            && !c(testa + #" (?:un|uno|una|un altro|\d+|due|tre|quattro|cinque) "#, t)                       // "pubblica un video su Naruto": prima va fatto
+            && !c(#"(?:,| e| poi) (?:poi )?(?:fai|fammi|facciamo|crea|prepara|genera)\b"#, t)
+    }
+    /// true = accendi, false = spegni, nil = non l'ha ordinato.
+    static func autopilota(_ s: String) -> Bool? {
+        let t = piega(s), pilota = #"(?: (?:pure|subito|di nuovo))? ?(?:l'|il |con l'|all'|in )?(?:autopilota|pilota automatico)\b"#
+        guard !c(dubbio, t) else { return nil }
+        if c(inizio + #"(?:avvia|accendi|attiva|riaccendi|riavvia|riattiva|lancia|fa(?:i|cciamo)? (?:ri)?partire|metti)"# + pilota, t) { return true }
+        return c(inizio + #"(?:(?:ferma|fermate|stop|spegni|disattiva|blocca|interrompi|basta|togli)"# + pilota + "|ferma tutto\\b)", t) ? false : nil
+    }
+    static func rifai(_ s: String) -> Bool { let t = piega(s); return c(inizio + daCapo, t) && !c(dubbio, t) }
+    static func ultimo(_ s: String) -> Bool { c(#"\bultim[oa]\b"#, piega(s)) }
+    static func diIeri(_ s: String) -> Bool { c(#"\bieri\b"#, piega(s)) }
+    /// Un momento detto in un modo che non si traduce in una data ("fra due ore"): si chiede, non si indovina.
+    static func vago(_ s: String) -> Bool {
+        c(#"\b(?:tra|fra) (?:un'?|una|due|tre|quattro|cinque|sei|poco|qualche|mezz'?|\d+) ?(?:minut|or[ae]|giorn|settiman|mes|$)|\b(?:tra|fra) poco\b|\b(?:prossima settimana|settimana prossima|fine settimana|weekend|stanotte|piu tardi|domattina|stamattina|in serata|dopo (?:cena|pranzo))\b"#, piega(s).replacingOccurrences(of: "piu' ", with: "piu "))
+    }
+
+    private static let riempitivi: Set<String> = Set("ultimo ultima video short shorts puntata storia nuovo nuova pronto pronta fatto fatta finito finita subito adesso ora oggi stasera gia pure bene cosi com mio mia nostro nostra canale favore piacere grazie ieri capo ancora youtube online tardi sull dell nell all dall".split(separator: " ").map(String.init))
+        .union(ScriptParser.stopWords.subtracting(["tutto", "tutti", "tutta", "tutte", "ogni"]))
+    /// Di quale video parla: le parole che restano tolti l'ordine, il giorno e quelle di servizio. Vuoto = non ne nomina uno.
+    static func quale(_ s: String) -> [String] {
+        var t = piega(s)
+        for p in [inizio + "(?:(?:\(giorno)|\(ora))[ ,:]+)*(?:\(online)|\(daCapo))", #"\b(?:su youtube|online|di nuovo|va bene)\b"#, #"\b(?:a |per |entro )?"# + giorno, ora] { t = t.replacingOccurrences(of: p, with: " ", options: .regularExpression) }
+        return ScriptParser.words(t).filter { !riempitivi.contains($0) }
+    }
+    /// I video che hanno tutte quelle parole nel titolo o nell'argomento.
+    static func trova(_ parole: [String], in v: [VideoProject]) -> [VideoProject] {
+        guard !parole.isEmpty else { return v }
+        let r = v.filter { p in let w = ScriptParser.words(p.youtubeTitle + " " + p.topic); return parole.allSatisfy { x in w.contains { ScriptParser.sameWord(x, $0) } } }
+        // lo stesso titolo intero vince su uno piu' lungo
+        let pari = r.filter { Set(quale("pubblica " + $0.youtubeTitle)) == Set(parole) }
+        return pari.count == 1 ? pari : r
     }
 }

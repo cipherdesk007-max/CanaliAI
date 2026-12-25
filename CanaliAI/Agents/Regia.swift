@@ -61,7 +61,8 @@ enum Regia {
             if !r.richieste { return .chiedi("Non rispetta tutto quello che avevi chiesto: guarda e decidi.") }
             if r.modo == .insieme || (r.modo == .io && r.ordine == .autopilota) { return .chiedi("Prima di pubblicare guarda titolo, copertina e testo.") }
             if r.fantasia { return .chiedi("E' una storia o un'ipotesi di fantasia: guardala e confermala tu.") }
-            if r.ordine == .utente { return .si }
+            // "decido io" vuol dire anche vedere i dubbi prima di mandarlo online
+            if r.ordine == .utente && r.modo != .io { return .si }
             if let d = r.dubbio { return .chiedi(d) }
             if !r.fatti { return .chiedi("I fatti non sono stati controllati: leggilo e decidi.") }
             if !r.originale { return .chiedi(r.somiglia) }

@@ -4,6 +4,6 @@ set -e
 cd "$(dirname "$0")/../../.."
 O=$(mktemp -d); P=${PORTA:-8765}; export HOME=$O CFFIXED_USER_HOME=$O; mkdir -p $O/Documents; APP=${APP:-$O}
 bash tools/prove/chat/app.sh $APP
-${SWC:-swiftc} -swift-version 5 -I $APP -L $APP -lApp -lCombine -lSwiftUI -o $O/prova tools/prove/manager/main.swift 2>&1 | grep -E "error|warning: (var|unused)" || true
+${SWC:-swiftc} -swift-version 5 -I $APP -L $APP -lApp -lFintoCombine -lFintoSwiftUI -o $O/prova tools/prove/manager/main.swift 2>&1 | grep -E "error|warning: (var|unused)" || true
 python3 tools/prove/manager/server.py "$P" & S=$!; trap 'kill $S; rm -rf "$O"' EXIT; sleep 1
 no_proxy=127.0.0.1 "$O/prova" "$P"

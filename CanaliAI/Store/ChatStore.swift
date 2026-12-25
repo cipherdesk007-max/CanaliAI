@@ -41,6 +41,8 @@ final class ChatStore: ObservableObject {
     @Published var codaInPausa = false
     @Published var corrente: InAttesa?
     @Published var fermando = false
+    /// L'ultimo video che hai fatto rifare.
+    var rifacendo: UUID?
     var lavoro: Task<Void, Never>?
     var caricamenti: [UUID: Task<String?, Never>] = [:]
     weak var negozio: AppStore?
@@ -101,6 +103,9 @@ final class ChatStore: ObservableObject {
     /// L'ordine conta: il primo che riconosce la frase se la prende. `vista` = l'ultima cosa detta dall'app quando l'hai scritta.
     func elabora(_ text: String, vista: UUID? = nil, store: AppStore) async {
         let mia = conversazioneOra
+        // una domanda in mezzo a quelle del canale nuovo: si risponde, poi si torna li'
+        let guida = LavoriStore.shared.guidaAperta(mia)
+        defer { if let guida { LavoriStore.shared.riproponi(guida, in: mia) } }
         let history = messages.di(mia).dropLast().filter { $0.attivita == nil && !$0.text.isEmpty }.suffix(8).map { ($0.fromUser, $0.text) }
         let urls = LinkReader.links(in: text)
         // 1. si', no e scelte per la proposta aperta; poi i diritti sulle foto (servono parole esplicite)
@@ -110,6 +115,7 @@ final class ChatStore: ObservableObject {
         if await LavoriStore.shared.prendi(text, vista: vista, store: store) { return }
         // 3. piano, chi decide, profilo, commenti
         if urls.isEmpty, await gestisci(text, vista: vista, store: store) { return }
+        if urls.isEmpty, OrdineChiaro.rifai(text) { rifai(text, store: store); return }
         // 4. browser
         if Self.isBrowserTask(text) { pages = await naviga(text, store: store); return }
         // 5. link e fonti; 6. il resto, col modello
@@ -223,13 +229,41 @@ final class ChatStore: ObservableObject {
             pages = []
             await creaStoria([said, a.topic ?? "", "una storia su " + (a.topic ?? "")].first { Storie.richiesta($0, titolo: titolo) != nil } ?? said, titolo: titolo, channel: c, store: store)
         case "pubblica":
-            let solo = a.channel != nil || canaleDellaChat(detto: said, store: store) != nil
-            let ready = store.projects.filter { $0.status == .rendered && (!solo || $0.channelId == channel()?.id) && $0.createdAt >= inMano?.nuovoDopo ?? .distantPast }
-                .max { $0.createdAt < $1.createdAt }
-            guard let ready else {
+            // l'azione puo' averla inventata il modello: senza un ordine nelle tue parole si vede l'anteprima e si chiede
+            let ordine = OrdineChiaro.pubblica(said) || ComandoVeloce.leggi(said) == .pubblica
+            let (c, detto) = canaleEFrase(said, store)
+            let mio = c?.id ?? (a.channel != nil ? channel()?.id : nil)
+            let pronti = store.projects.filter { $0.status == .rendered && (mio == nil || $0.channelId == mio) && $0.createdAt >= inMano?.nuovoDopo ?? .distantPast }
+                .sorted { $0.createdAt > $1.createdAt }
+            if ordine, OrdineChiaro.vago(detto) { post("Dimmi il giorno e l'ora, per esempio \"pubblica domani alle 18\". Per adesso non ho caricato niente."); return }
+            let parole = ordine ? OrdineChiaro.quale(detto) : ScriptParser.find(#"\b(?:pubblic|caric)"#, in: said) != nil ? ChatBrain.extractTopic(detto).map(ScriptParser.content) ?? [] : []
+            // "pubblica l'ultimo" mentre quello che hai fatto rifare non c'e' ancora: uscirebbe quello di prima
+            if parole.isEmpty, let r = rifacendo.flatMap({ id in store.projects.first { $0.id == id } }), mio == nil || r.channelId == mio, r.status == .rendering || r.status == .draft && (!store.libero || store.haOrdini(r.channelId) || !Gestione.shared.inCoda.isEmpty) {
+                post("Sto ancora rifacendo \"\(r.youtubeTitle)\": appena e' pronto te lo mostro qui, e poi lo pubblichiamo."); return
+            }
+            guard !pronti.isEmpty else {
                 post(inMano?.nuovoDopo == nil ? "Non c'e' nessun video pronto da pubblicare." : "Il video nuovo non e' pronto, quindi non pubblico niente. Se vuoi quello di prima scrivi \"pubblica l'ultimo\"."); return
             }
-            await carica(ready, store: store)
+            let trovati = OrdineChiaro.trova(parole, in: pronti)
+            guard var p = trovati.first, parole.isEmpty || trovati.count == 1 else {
+                let q = trovati.isEmpty ? pronti : trovati
+                post((trovati.isEmpty ? "Fra i video pronti non ne trovo uno su \"\(parole.joined(separator: " "))\"." : "Ce n'e' piu' di uno.") + " Non ho caricato niente. Quale pubblico? Scrivi \"pubblica il video su …\" con le parole del titolo, oppure tocca Pubblica sotto quello giusto:")
+                for x in q.prefix(4) { post(x.youtubeTitle, projectId: x.id) }
+                return
+            }
+            guard store.channel(p.channelId)?.isConnected == true else { await carica(p, store: store); return }     // lo dice e si ferma
+            if ordine, let q = Quando.uscita(detto), let c = store.channel(p.channelId) {
+                // "pubblica alle 18" sotto un'anteprima: quel video
+                if parole.isEmpty, !OrdineChiaro.ultimo(said), case .pubblica(let v)? = Gestione.shared.domande.ultima(in: conversazioneOra)?.cosa, let y = pronti.first(where: { $0.id == v }) { p = y }
+                let (d, no) = dataDetta(q, canale: c, lungo: p.isLong, store: store)
+                guard let d else { post((no ?? "Non riesco a leggere la data.") + " Non ho caricato niente."); return }
+                guard d > Date().addingTimeInterval(20 * 60) else { post("E' troppo presto per programmarlo: mi servono almeno 20 minuti per caricarlo. Dimmi un'ora piu' avanti, oppure scrivi \"pubblica\" per farlo adesso."); return }
+                p.publishAt = d
+                store.update(p)
+                chiediOk(p, store: store)
+                return
+            }
+            if ordine { await carica(p, store: store) } else { chiediOk(p, store: store) }
         case "mostra":
             let mio = canaleDellaChat(detto: said, store: store)?.id
             let last = store.projects.filter { mio == nil || $0.channelId == mio }.sorted { $0.createdAt > $1.createdAt }.prefix(3)
@@ -302,7 +336,10 @@ final class ChatStore: ObservableObject {
                 let l = v.lowercased()
                 c.mix = l.contains("entramb") || l.contains("both") || l.contains("+") ? .both : (l.contains("lung") || l.contains("long") ? .long : .shorts)
             case "videosperday", "video": if let n = Int(v.filter(\.isNumber)) { c.videosPerDay = max(1, min(6, n)) }
-            case "autopilot", "autopilota": c.autopilot = ["on", "si", "sì", "true", "attivo"].contains(v.lowercased())
+            case "autopilot", "autopilota":
+                let on = ["on", "si", "sì", "true", "attivo"].contains(v.lowercased())
+                if on, OrdineChiaro.autopilota(said) != true { chiediAutopilota(true); return }
+                c.autopilot = on
             case "brief", "obiettivo", "descrizione": c.brief = v
             case "privacy", "visibilita":
                 let l = v.lowercased()
@@ -312,7 +349,9 @@ final class ChatStore: ObservableObject {
             store.update(c)
             post("Fatto: \(c.title) aggiornato (\(field) = \(v)).")
         case "autopilota":
-            if a.value?.lowercased() == "off" { store.stopAutopilot(); post("Autopilota fermato.") }
+            // vale quello che hai detto tu; se non l'hai ordinato (l'ha capito il modello) prima si chiede
+            guard let acceso = OrdineChiaro.autopilota(said) else { chiediAutopilota(a.value?.lowercased() != "off"); return }
+            if !acceso { store.stopAutopilot(); post("Autopilota fermato.") }
             else {
                 var any = false
                 // nella chat di un canale si accende per quel canale (gli altri gia' accesi restano accesi)

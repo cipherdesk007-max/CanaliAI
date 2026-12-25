@@ -129,14 +129,18 @@ final class AppStore: ObservableObject {
 
     // MARK: persistenza (un file JSON in Documents: visibile anche nell'app File)
 
-    private struct DB: Codable { var channels: [Channel]; var projects: [VideoProject] }
+    /// Il file dei canali non si e' letto: salvarci sopra lo cancellerebbe.
+    private var nonLetto = false
     func load() {
-        guard let d = try? Data(contentsOf: dbURL), let db = try? JSONDecoder().decode(DB.self, from: d) else { return }
-        channels = db.channels
-        projects = db.projects
+        let l = Archivio.leggi(dbURL)
+        channels = l.dati.channels
+        projects = l.dati.projects
+        nonLetto = !l.siSalva
+        if let a = l.avviso { errorMessage = a; log("Dati", a) }
     }
     func save() {
-        if let d = try? JSONEncoder().encode(DB(channels: channels, projects: projects)) { try? d.write(to: dbURL, options: .atomic) }
+        guard !nonLetto else { return }
+        if let d = try? JSONEncoder().encode(Archivio(channels: channels, projects: projects)) { try? d.write(to: dbURL, options: .atomic) }
     }
 
     func update(_ p: VideoProject) {
@@ -668,7 +672,7 @@ final class AppStore: ObservableObject {
             log("Editore", "quota YouTube del giorno finita: \(project.youtubeTitle) resta pronto e parte dopo le \(Self.hourFormatter.string(from: until))")
             return
         }
-        var p = project
+        var p = conOrarioBuono(project)
         p.status = .uploading
         update(p)
         // chiesto dalla chat durante un altro lavoro: barra e stato restano di quel lavoro

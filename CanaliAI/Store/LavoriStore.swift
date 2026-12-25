@@ -170,12 +170,27 @@ final class LavoriStore: ObservableObject {
         return false
     }
 
+    /// Le domande del canale nuovo aperte adesso.
+    func guidaAperta(_ c: UUID) -> UUID? { inAttesa(c).flatMap(lavoro).flatMap { $0.stato == .proposto && $0.nuovo != nil ? $0.id : nil } }
+    /// Si e' parlato d'altro: la domanda si rifa', cosi' la prossima risposta vale. Non sopra un'altra domanda.
+    func riproponi(_ id: UUID, in c: UUID) {
+        guard !Task.isCancelled, let l = lavoro(id), l.stato == .proposto, let n = l.nuovo, inAttesa(c) == nil, chat?.domanda(in: c) == nil else { return }
+        di(id, "Torniamo al canale nuovo. " + n.domanda)
+    }
+
     /// Durante le domande sul canale nuovo tutto e' una risposta, tranne un ordine chiaro per l'app o un link.
     static func eRisposta(_ s: String) -> Bool {
         guard s.count <= 1_200, LinkReader.links(in: s).isEmpty else { return false }
-        let t = ScriptParser.fold(s)
+        let t = ScriptParser.fold(s).trimmingCharacters(in: .whitespacesAndNewlines)
+        if t.hasSuffix("?") || t.contains("autopilota") || t.range(of: #"^(?:aspett\w+|un (?:attimo|momento)|attendi|ciao|buongiorno|buonasera|grazie)(?: (?:un (?:attimo|momento|po')|mi|per favore))*[ .!]*$"#, options: .regularExpression) != nil { return false }
+        // i comandi del piano restano del piano; "decidi tu" invece e' la risposta che suggerisce la domanda
+        switch ComandoPiano.leggi(s) {
+        case .decide(.lui)?: if t.range(of: #"^(?:decidi|pensaci) tu[ .!]*$"#, options: .regularExpression) == nil { return false }
+        case .proponi?, .mostra?, .oggi?, .decide?, .detta?, .fissa?, .sposta?, .serie?, .rubrica?, .quota?, .commenti?, .controlla?, .playlist?, .titolo?, .quanti?: return false
+        default: break
+        }
         let q = ChatBrain.quickIntent(s)?.name
-        if ["pubblica", "autopilota", "calendario", "statistiche", "addestra"].contains(q) { return false }
+        if OrdineChiaro.rifai(s) || ["pubblica", "autopilota", "calendario", "statistiche", "addestra"].contains(q) { return false }
         return !(["crea_short", "crea_lungo", "crea_storia"].contains(q) && t.range(of: #"^(?:ok |dai )?(?:fai|fammi|crea|prepara|genera|racconta|facciamo)"#, options: .regularExpression) != nil)
     }
 
