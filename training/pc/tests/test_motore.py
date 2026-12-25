@@ -321,6 +321,8 @@ class Prova(unittest.TestCase):
         self.tocca("indietro")
         self.aspetta(lambda: self.consegnati() != buoni and self.fase("fatto")(), "indietro")
         self.assertLess(self.buono(self.consegnati()[-1])["migliore"], 0.67)
+        time.sleep(2)
+        self.assertEqual((self.home / "uscita.txt").read_text().count("l'ho scartato"), 1, "indietro non rifà lo stesso addestramento")
         self.finto(pausa=0, loss_dopo=0.50); self.esempi(5, da=15)
         self.aspetta(lambda: self.gui()["modello"]["valid_loss"] == 0.5, "uno migliore passa")
         self.assertEqual(self.gui()["modello"]["migliore"], 0.5)

@@ -102,12 +102,18 @@ class Motore:
             if not any(j["tipo"] == tipo for j in self.coda):
                 self.coda.append(dict(extra, tipo=tipo, da=da, quando=time.time()))
                 scrivi_json(CODA, self.coda)
-            ERRORI.unlink(missing_ok=True)       # l'ha chiesto una persona: si riprova subito
+            self.dimentica_errore(tutto=tipo in ("addestra", "da_zero"))      # l'ha chiesto una persona: si riprova subito
             self.pausa = False
             self.saltato_fino = 0
             self.copia = {}
             self.ricorda(pausa=False)
         self.sveglia.set()
+
+    def dimentica_errore(self, tutto=False):
+        """Un modello scartato perché peggiore si ricorda ancora, se nessuno ha chiesto di addestrare: altrimenti
+        Indietro, Esame o Riprendi farebbero rifare subito ore di lavoro con gli stessi esempi."""
+        if tutto or not (leggi_json(ERRORI) or {}).get("scartato"):
+            ERRORI.unlink(missing_ok=True)
 
     def ferma(self):
         """Pulsante Ferma: il lavoro resta salvato e riparte da dove era."""
@@ -125,7 +131,7 @@ class Motore:
         with self.blocco:
             self.pausa, self.saltato_fino, self.copia = False, 0, {}
             self.ricorda(pausa=False)
-        ERRORI.unlink(missing_ok=True)
+        self.dimentica_errore()
         if self.stato["fase"] == "pausa" and not self.prossimo():
             self.riposo()
         self.sveglia.set()
