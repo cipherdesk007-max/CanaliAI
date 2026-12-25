@@ -44,6 +44,26 @@ func provaOcchi() {
     var bordo = Occhiata()
     for i in 0..<40 { var p = [UInt8](repeating: 0, count: 160 * 90 * 3); for k in 0..<480 { p[k] = 200 }; bordo.guarda(Quadro(w: 160, h: 90, rgb: p, t: Double(i) / 4)!) }
     prova(bordo.esito(durata: 60).esito == .nero, "nero con un bordo: \(bordo.esito(durata: 60).esito)")
+    // marchio fisso in basso a destra, titolo nei primi 4 secondi, barra che avanza: e' ancora il riquadro nero
+    func segni(_ i: Int, marchio: Bool, titolo: Bool, barra: Bool) -> Quadro {
+        var p = [UInt8](repeating: 0, count: 160 * 90 * 3)
+        func r(_ x: Range<Int>, _ y: Range<Int>) { for b in y { for a in x { for k in 0..<3 { p[(b * 160 + a) * 3 + k] = 230 } } } }
+        if marchio { r(132..<154, 80..<86) }; if titolo, i < 16 { r(4..<100, 4..<12) }; if barra { r(0..<(1 + i / 2), 88..<90) }
+        return Quadro(w: 160, h: 90, rgb: p, t: Double(i) / 4)!
+    }
+    for (m, t, b) in [(true, false, false), (true, true, false), (false, true, true), (true, true, true)] {
+        var o = Occhiata(); for i in 0..<160 { o.guarda(segni(i, marchio: m, titolo: t, barra: b)) }
+        let e = o.esito(durata: 40); prova(o.tuttoNero && e.esito == .nero && e.pezzi.isEmpty && !e.utile, "nero coi segni del lettore \(m) \(t) \(b): \(e.esito)")
+    }
+    // un cielo stellato e una candela al centro sono video veri
+    var cielo = Occhiata(), candela = Occhiata()
+    for i in 0..<80 {
+        var p = [UInt8](repeating: 0, count: 160 * 90 * 3), q = p
+        for k in 0..<120 { let z = ((k * 7919 + i / 8 * 13) % 14_400) * 3; p[z] = 200; p[z + 1] = 200; p[z + 2] = 220 }
+        for y in 40..<52 { for x in (60 + i % 20)..<(72 + i % 20) { q[(y * 160 + x) * 3] = 250; q[(y * 160 + x) * 3 + 1] = 160 } }
+        cielo.guarda(Quadro(w: 160, h: 90, rgb: p, t: Double(i) / 4)!); candela.guarda(Quadro(w: 160, h: 90, rgb: q, t: Double(i) / 4)!)
+    }
+    prova(!cielo.tuttoNero && cielo.esito(durata: 20).esito != .nero && !candela.tuttoNero && candela.esito(durata: 20).utile, "scene buie vere: \(cielo.esito(durata: 20).esito) \(candela.esito(durata: 20).esito)")
     prova(!corto.tuttoNero, "3 secondi di buio non bastano per dire nero")
     // immagine bloccata, poche immagini, tempo che torna indietro, pezzi separati
     var f = Occhiata(); for i in 0..<30 { f.guarda(quadro(.init(fondo: (90, 30, 120), disco: 0.5), t: Double(i) / 3)) }
@@ -63,5 +83,16 @@ func provaOcchi() {
     prova(h.contains("https://com.canaliai.canaliai") && h.contains("mute:1") && !h.contains("nocookie"), "pagina")
     prova(LettoreYouTube.leggi(#"{"pronto":true,"stato":1,"t":2.5,"durata":60,"errore":0,"fermo":false,"muto":true}"#)?.va == true && LettoreYouTube.leggi("{}") == nil && LettoreYouTube.leggi(nil) == nil, "stato")
     for d in [10.0, 180, 201, 600, 3600, 36_000] { let t = LettoreYouTube.tratti(d); prova(t.last!.upperBound <= d + 0.01 && zip(t, t.dropFirst()).allSatisfy { $0.upperBound < $1.lowerBound } && t.reduce(0) { $0 + $1.upperBound - $1.lowerBound } <= 201, "tratti \(d): \(t)") }
+    prova(LettoreYouTube.tratti(0) == [0...200] && LettoreYouTube.restano(150).isEmpty && LettoreYouTube.restano(900).allSatisfy { $0.lowerBound >= 200 } && LettoreYouTube.restano(900).last?.upperBound == 900, "durata non ancora saputa")
     prova(LettoreYouTube.fuoriDaYouTube(150) && !LettoreYouTube.fuoriDaYouTube(100), "errori")
+}
+
+/// Il lettore va ma la durata arriva dopo: si aspetta e si rilegge.
+func provaDurata() async {
+    var n = 0
+    let va = LettoreYouTube.Stato(pronto: true, stato: 1)
+    let s = await LettoreYouTube.conDurata(va, entro: 2, passo: 0.02) { n += 1; var x = va; x.durata = n < 5 ? 0 : 95; return x }
+    prova(s.durata == 95 && n == 5, "durata in ritardo: \(s.durata) dopo \(n)")
+    let z = await LettoreYouTube.conDurata(va, entro: 0.1, passo: 0.02) { va }
+    prova(z.durata == 0 && LettoreYouTube.tratti(z.durata) == [0...200], "mai detta: si guarda lo stesso")
 }

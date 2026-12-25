@@ -128,7 +128,7 @@ enum ComandoYouTube: Equatable {
             return .rifai(u, nota: rifai(t, messaggio, link).flatMap { if case .rifai(_, let n) = $0 { return n }; return nil } ?? "")
         }
         if let r = rifai(t, messaggio, link) { return r }
-        if link.isEmpty, c(" \(chiedi) (?:\\w+ ){0,3}(?:\(video.dropFirst(3).dropLast())|uno) (?:\\w+ ){0,2}(?:cosi|fatto cosi|dove|in cui) ", t), let p = passi(messaggio) { return .descritto(p) }
+        if link.isEmpty, c(" \(chiedi) (?:\\w+ ){0,3}(?:\(video.dropFirst(3).dropLast())|uno) (?:(?:\\w+ ){0,2}(?:cosi|fatto cosi)|(?:[\\w']+ ){0,8}(?:dove|in cui)|(?:su\\w*'?) (?:[\\w']+ ){1,6}cosi) ", t), !siParla(messaggio), let p = passi(messaggio) { return .descritto(p) }
         if nonComando(t) { return nil }
         if let r = canale(t, messaggio) { return r }
         guard !c(" (?:canale|profilo|banner|sfondo) ", t.replacingOccurrences(of: #"(?:a|per|di|del|sul|nel) (?:tutto )?(?:il |mio )?canale "#, with: "", options: .regularExpression)) || c(" tutt[ie] i video ", t) else { return nil }
@@ -168,12 +168,35 @@ enum ComandoYouTube: Equatable {
             || c(#" con (?:un|uno|una|un'|dei|delle|degli|piu|meno|scritto) "#, t) || c(#" (?:piu|meno|troppo) (?:grand|piccol|scur|chiar|bell|colorat|luminos|accattivant|semplic|fort|divertent|viv)\w* "#, t)
     }
 
+    /// Chiede un discorso ("in cui spieghi…, poi…"), non delle scene da vedere: lo fa crea_short o crea_lungo. "Cosi':" dice sempre le scene.
+    private static func siParla(_ s: String) -> Bool {
+        let t = piega(s)
+        if s.range(of: #"cos[iì]'?\s*:"#, options: [.regularExpression, .caseInsensitive]) != nil || c(#" (?:si ved\w+|c' e'?|ci sono|compa\w+|appa\w+|inquadr\w+) "#, t) { return false }
+        return c(#" (?:dove|in cui) (?:(?:mi|ci|gli|gl'|si) )?(?:parl\w+|spieg\w+|dic[aie]\w*|dite|raccont\w+|\w{3,}i) "#, t)
+    }
+    /// "fammi un video sul Vesuvio in cui…" -> "Vesuvio".
+    static func argomento(_ s: String) -> String? {
+        let o = s.replacingOccurrences(of: "\u{2019}", with: "'")
+        guard let re = try? NSRegularExpression(pattern: #"\b(?:video|shorts?|filmato)\b(?: \w+){0,2}? (?:sull'|(?:su|sul|sullo|sulla|sui|sugli|sulle|riguardo) )(.{2,80}?)[, ]+(?:dove|in cui|(?:fatto )?cos[iì]'?\s*:)"#, options: .caseInsensitive),
+              let m = re.firstMatch(in: o, range: NSRange(o.startIndex..., in: o)), let r = Range(m.range(at: 1), in: o) else { return nil }
+        let t = CanaleGuidato.bello(String(o[r]))
+        return ScriptParser.content(t).isEmpty ? nil : t
+    }
+    /// "un video sul Vesuvio in cui parli dell'eruzione, poi di Pompei": l'argomento e le parti nell'ordine detto.
+    static func discorso(_ s: String) -> (tema: String, guida: String)? {
+        guard s.count <= 600, LinkReader.links(in: s).isEmpty, siParla(s), let p = passi(s) else { return nil }
+        let prima = p[0].replacingOccurrences(of: #"^(?:(?:mi|ci|gli) )?\w+i (?:di |del |dei |della |delle |dell')?"#, with: "", options: [.regularExpression, .caseInsensitive])
+        let t = argomento(s) ?? CanaleGuidato.bello(prima)
+        guard !ScriptParser.content(t).isEmpty else { return nil }
+        return (t, "\n\nORDINE CHIESTO DAL PROPRIETARIO (segui le parti in quest'ordine, con parole tue):\n" + p.enumerated().map { "\($0 + 1). \($1)" }.joined(separator: "\n"))
+    }
+
     /// Con un file mandato dal rullino: "fanne uno cosi'", "rifallo", "fai un video come questo ma sui gatti".
     static func rifaFile(_ s: String) -> Bool {
         let t = piega(s)
         return !c(" non (?:lo |ne |mi )?(?:\\w+ )?(?:rif\\w+|copi\\w+|voglio|fare|farmi) ", t)
             && (c(#" (?:rifai|rifallo|rifammi|rifacciamo|rifammelo|ricrea|ricrealo|ricreami|copialo|imitalo|replica|replicalo|fanne|fammene|facciamone) "#, t)
-                || c(" \(chiedi) (?:\\w+ ){0,4}(?:\(video.dropFirst(3).dropLast())|uno|una versione) (?:\\w+ ){0,3}(?:cosi|come|uguale|simile|identico|tipo) ", t))
+                || c(" \(chiedi) (?:\\w+ ){0,4}(?:\(video.dropFirst(3).dropLast())|uno|una versione) (?:\\w+ ){0,3}(?:cosi|uguale|simile|identico|(?:come|tipo) (?:quest[oaei]|quell[oaei]|(?:(?:il|la|nel|nella|in) )(?:video|foto|immagine|filmato|esempio))) ", t))
     }
     /// "guarda questo", "guardalo con me", "guardiamolo".
     static func vuoleGuardare(_ s: String) -> Bool { c(#"^ (?:ok |dai |si |ora |prima |allora )*(?:guarda|guardalo|guardati|guardatelo|guardiamolo|guardiamo)(?: (?:con|me|insieme|un|attimo|po|bene|prima|questo|questa|quest'|quello|video|short|link|qui|e|poi|tutto|adesso|subito|per|favore|come|e'|fatto|filmato))*(?: | (?:rif|fa|fan|ricre|copi|imit|dim)\w* .*)$"#, piega(s)) }

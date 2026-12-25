@@ -31,6 +31,30 @@ func filmato(_ n: Int, _ s: Double, nero: Bool = false) -> Visione {
     for (s, v) in [("uno cosi' ma sui vulcani", "Vulcani"), ("fai uno così ma su Marte", "Marte"), ("fanne uno cosi' sulle api", "Api"), ("come questo", nil)] as [(String, String?)] { prova("argomento: \(s)", PianoRifacimento.temaDetto(s) == v, "\(PianoRifacimento.temaDetto(s) ?? "nil")") }
     for (s, v) in [("fanne uno cosi'", true), ("fai un video come questo ma sui gatti", true), ("rifallo", true), ("che bello", false), ("mettilo nel video", false), ("fammi uno short cosi'", true), ("non rifarlo", false), ("cosa vedi?", false)] { prova("file: \(s)", ComandoYouTube.rifaFile(s) == v) }
 
+    // dove metterlo e come farlo non sono argomenti
+    for (s, v) in [("fai un video cosi' su questo canale", nil), ("uno cosi' su YouTube per il mio canale", nil), ("ma su un tono serio", nil), ("fallo uguale su TikTok", nil), ("uno cosi' su Cucina Lampo", nil), ("uno cosi' su questo canale ma sui vulcani", "Vulcani"), ("uno cosi' su Marte per il mio canale", "Marte"), ("uno cosi' sul canale di Suez", "Canale di Suez")] as [(String, String?)] { let t = PianoRifacimento.temaDetto(s, canali: ["Cucina Lampo"]); prova("argomento o no: \(s)", t == v, t ?? "nil") }
+    for (s, v) in [("fai un video con questa foto come copertina", false), ("fammi un video come al solito con queste foto", false), ("fai un video sul mare, tipo documentario", false), ("fai un video con questa foto come sfondo", false), ("fai un video come questa foto", true), ("fammi un video uguale", true), ("crea uno short simile a questo", true), ("fai uno short tipo questo", true), ("fai un video come nel video", true)] { prova("file: \(s)", ComandoYouTube.rifaFile(s) == v) }
+    // un discorso con le sue parti resta un video normale; le scene da vedere no
+    for (s, v) in [("Fammi un video sul Vesuvio in cui parli dell'eruzione, poi di Pompei, infine del rischio di oggi", "Vesuvio"), ("fai uno short sui gatti in cui dici cosa mangiano, poi quanto dormono e infine perche' fanno le fusa", "Gatti"), ("fammi un video dove spieghi la storia di Roma, poi Cesare e infine la caduta dell'impero", "La storia di Roma")] {
+        prova("discorso: \(s)", ComandoYouTube.leggi(s) == nil && ComandoYouTube.discorso(s)?.tema == v && ComandoYouTube.discorso(s)?.guida.contains("3. ") == true, "\(String(describing: ComandoYouTube.leggi(s))) \(String(describing: ComandoYouTube.discorso(s)))")
+    }
+    for s in ["fammi un video dove si vede un bosco, poi un lupo che corre, infine il tramonto", "fai un video cosi': una duna, poi un robot, infine la luna", "fammi un video sul mare dove si vede un porto, poi una rete, infine la sera"] { if case .descritto(let p)? = ComandoYouTube.leggi(s) { prova("scene: \(s)", p.count == 3 && ComandoYouTube.discorso(s) == nil) } else { prova("scene: \(s)", false, "\(String(describing: ComandoYouTube.leggi(s)))") } }
+    store.guide = []; await di("Fammi un video sul Vesuvio in cui parli dell'eruzione, poi di Pompei, infine del rischio di oggi")
+    prova("Vesuvio: parte subito, con l'ordine chiesto", store.projects.first?.topic == "Vesuvio" && store.guide.last?.contains("2. di Pompei") == true && ultimo.uscita != nil, "\(store.projects.map(\.topic)) \(ultimo.text)")
+    await di("lo tengo"); await di("fammi un video sul mare dove si vede un porto, poi una rete, infine la sera")
+    prova("scene con l'argomento gia' detto: non lo richiede", l.piano?.tema == "Mare" && ultimo.text.contains("Lo faccio?"), "\(l.piano?.tema ?? "") \(ultimo.text)"); await di("no")
+    await di("fai un video con questa foto come copertina", [ChatMedia()]); prova("foto come copertina: non e' un esempio", !(l.stato == .proposto), ultimo.text)
+    // confronto fra telefoni con "duello" nella descrizione: resta sull'argomento
+    do {
+        var w = LavoroYT(tipo: .rifai, titolo: "x", conversazione: Conversazione.generale), v = VideoPubblico(id: "tel00000001", titolo: "iPhone 17 vs Galaxy S26: quale comprare?", canale: "Tech")
+        v.descrizione = "Il duello dell'anno fra smartphone, prezzi e fotocamere."; v.secondi = 45; v.short = true
+        w.video = v; w.piano = .fai(v, mio: false, nota: ""); w.rifaiScaletta(); w.canaleId = c.id; w.adesso = "Lo guardo nel browser qui sopra"
+        prova("riaperta l'app la scheda ha di nuovo i tasti", LavoriYouTube.pulisci([w]).first?.adesso == nil && LavoriYouTube.pulisci([w]).first?.daGuardare == true); w.adesso = nil
+        let id = L.apri(w), storie = AppStore.storie.count; await L.esegui(id, store: store)
+        prova("telefoni: un confronto, non un duello", L.lavoro(id)?.scaletta?.ossatura == .confronto && AppStore.storie.count == storie && store.projects.first?.topic.contains("iPhone") == true, "\(L.lavoro(id)?.scaletta?.tipo ?? "") \(store.projects.first?.topic ?? "")")
+    }
+    store.update(c); store.projects = []; store.caricati = []; chat.messages.removeAll(); AppStore.storie = []
+
     // un duello: guardato, scaletta detta prima con i limiti, poi rifatto con campioni nostri
     b.vista = (filmato(10, 2.5), nil); b.guardati = []
     await di("guarda questo https://youtu.be/duello00001 e fanne uno cosi'")
@@ -83,6 +107,41 @@ func filmato(_ n: Int, _ s: Double, nero: Bool = false) -> Visione {
     await di("si"); prova("file: rifatto", l.stato == .fatto && ultimo.uscita != nil && ultimo.text.contains("quota"), "\(l.stato) \(ultimo.text)")
     let n = store.caricati.count; await di("pubblicalo adesso"); prova("quota finita: lo dice e fino a quando", store.caricati.count == n && ultimo.text.contains("quota gratuita") && ultimo.text.contains("Si azzera"), ultimo.text)
     store.quotaBlockedUntil = nil
+
+    // quando: il video della domanda, l'ora detta dall'utente, mai un no preso per un si'
+    func pronto(_ t: String, _ quando: Date?) -> VideoProject { var p = VideoProject(channelId: c.id, topic: t); p.youtubeTitle = t; p.status = .rendered; p.kind = .short; p.publishAt = quando; store.update(p); return p }
+    func aspetta(_ f: () -> Bool) async { for _ in 0..<400 where !f() { await ms(5) } }
+    func ora(_ id: UUID) -> VideoProject { store.projects.first { $0.id == id }! }
+    let auto = Date().addingTimeInterval(90_000); store.vera = { p in (p.publishAt == nil ? "public" : "private", p.publishAt) }
+    var a = pronto("Domanda su questo", auto); chat.chiediUscita(a, store: store, prima: "Pronto.")
+    prova("a domanda aperta nessuno lo carica da solo e l'ora automatica non vale", ora(a.id).tenuto == true && ora(a.id).publishAt == nil && chat.aspettaRisposta(a.id))
+    var nuovo = pronto("Un altro piu' nuovo", nil); nuovo.createdAt = Date().addingTimeInterval(60); store.update(nuovo)
+    var k = store.caricati.count
+    for s in ["domani no", "stasera no grazie", "sabato no"] { await di(s); prova("\(s): niente caricato, richiede", store.caricati.count == k && ultimo.uscita?.video == a.id && ultimo.text.hasPrefix("Dimmi quando"), ultimo.text) }
+    await di("pubblicalo"); await aspetta { ora(a.id).status == .uploaded && ultimo.text.contains("youtu.be") }
+    prova("pubblicalo: proprio quello della domanda, adesso", store.caricati.last == a.id && store.caricati.count == k + 1 && ora(nuovo.id).status == .rendered && ultimo.text.hasPrefix("Pubblicato"), ultimo.text)
+    prova("dopo non aspetta piu'", !chat.aspettaRisposta(a.id) && ora(a.id).tenuto == nil)
+    store.projects.removeAll { $0.id == nuovo.id }
+    for s in ["pubblica adesso", "pubblica"] {
+        a = pronto("Ora \(s)", auto); chat.chiediUscita(a, store: store, prima: "Pronto."); if s == "pubblica" { await di("lo tengo") }
+        await di(s); await aspetta { ultimo.text.contains("youtu.be") && ora(a.id).status == .uploaded }
+        prova("\(s): esce adesso, non domani", ora(a.id).publishAt == nil && ultimo.text.hasPrefix("Pubblicato"), ultimo.text)
+    }
+    // quota finita
+    store.quotaBlockedUntil = Date().addingTimeInterval(20 * 3600); k = store.caricati.count
+    a = pronto("Con la quota", nil); chat.chiediUscita(a, store: store, prima: "Pronto.")
+    prova("con la quota finita consiglia dopo l'azzeramento", (ultimo.uscita?.quando ?? Date()) > store.quotaBlockedUntil!, ultimo.text)
+    await di("tra 2 ore"); prova("prima dell'azzeramento non si puo': lo dice e richiede", ora(a.id).publishAt == nil && ultimo.uscita?.video == a.id && (ultimo.uscita?.quando ?? Date()) > store.quotaBlockedUntil! && ultimo.text.contains("non si puo'"), ultimo.text)
+    await di("tra 3 giorni alle 18"); prova("dopo l'azzeramento: segnata, senza dire che carica adesso", ora(a.id).publishAt != nil && ora(a.id).tenuto == nil && store.caricati.count == k && ultimo.text.contains("uscita segnata") && !chat.messages.suffix(2).contains { $0.text.contains("lo carico adesso") }, ultimo.text)
+    a = pronto("Tenuto", nil); chat.chiediUscita(a, store: store, prima: "Pronto."); await di("lo tengo"); await di("pubblica"); await aspetta { ultimo.text.contains("quota gratuita") }
+    prova("tenuto, poi pubblica con la quota finita: l'autopilota adesso puo'", ora(a.id).tenuto == nil && ultimo.text.contains("autopilota"), ultimo.text)
+    store.quotaBlockedUntil = nil; store.projects.removeAll { $0.status == .rendered }
+    a = pronto("Data vecchia", Date().addingTimeInterval(-3600)); k = store.caricati.count; await di("pubblica"); await aspetta { ultimo.uscita?.video == a.id }
+    prova("una data passata non si manda: richiede", store.caricati.count == k && ora(a.id).publishAt == nil && ultimo.uscita?.video == a.id && ultimo.text.contains("passata"), ultimo.text)
+    await di("lo tengo")
+    a.fonti = [.init(titolo: "x", sito: "Wikipedia", url: "https://it.wikipedia.org/wiki/X"), .init(titolo: "x", sito: "Wikidata", url: "https://www.wikidata.org/wiki/Q1")]; let soloWiki = a.soloWikipedia
+    a.fonti?.append(.init(titolo: "x", sito: "nasa.gov", url: "https://www.nasa.gov/x")); prova("solo Wikipedia anche con Wikidata", soloWiki && !a.soloWikipedia)
+    store.projects.removeAll { $0.status == .rendered }
 
     // piu' link, tipo sconosciuto chiesto al modello
     await MLXEngine.shared.imposta(risposta: #"{"forma": "racconto", "nome": "mini documentario"}"#)

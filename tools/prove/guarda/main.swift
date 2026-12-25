@@ -4,6 +4,7 @@ func prova(_ ok: Bool, _ cosa: @autoclosure () -> String) { controlli += 1; if !
 if CommandLine.arguments.count > 1, ["lettore", "misura"].contains(CommandLine.arguments[1]) { perIlBrowser() }
 if CommandLine.arguments.count == 3 { interruzione(CommandLine.arguments[1], URL(fileURLWithPath: CommandLine.arguments[2])) }
 provaOcchi()
+await provaDurata()
 provaScalette()
 provaUscita()
 provaPulizia()

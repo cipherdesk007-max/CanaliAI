@@ -58,11 +58,11 @@ extension LavoriStore {
     }
 
     /// Un video o una foto dal rullino con "fanne uno cosi'": la scaletta viene dai suoi fotogrammi (gia' misurati sul telefono).
-    func proponiDaFile(_ m: [ChatMedia], detto: String, descrizione: String, _ store: AppStore) {
+    func proponiDaFile(_ m: [ChatMedia], detto: String, descrizione: String, tema argomento: String? = nil, _ store: AppStore) {
         guard let chat else { return }
         let n = ScriptParser.fold(detto), v = m.first { $0.video } ?? m.first, secondi = v?.secondi
         let lungo = n.range(of: #"\b(?:short|corto|breve)\b"#, options: .regularExpression) != nil ? false : n.range(of: #"\blungo\b"#, options: .regularExpression) != nil || (secondi ?? 0) > 180
-        let tema = PianoRifacimento.temaDetto(detto) ?? ""
+        let tema = argomento ?? PianoRifacimento.temaDetto(detto, canali: store.channels.map(\.title)) ?? ""
         var l = LavoroYT(tipo: .rifai, titolo: "Un video nostro fatto come il tuo esempio", conversazione: ContestoChat.conversazione ?? Conversazione.generale)
         var x = VideoPubblico(id: "", titolo: "", canale: "")
         x.secondi = secondi.map { Int($0.rounded()) }; x.short = v?.verticale ?? !lungo
@@ -74,12 +74,13 @@ extension LavoriStore {
         l.righe = ["Faccio: \(lungo ? "un video lungo, orizzontale" : "uno Short verticale")" + (tema.isEmpty ? "" : " su: \(tema)")] + (l.canaleId.flatMap { store.channel($0) }.map { ["Canale: \($0.title)"] } ?? [])
         let id = apri(l)
         scheda(id)
-        if temaManca(id) { di(id, "Di cosa deve parlare? Scrivimi solo l'argomento.") }
+        if temaManca(id), !m.isEmpty { di(id, "Di cosa deve parlare? Scrivimi solo l'argomento.") }
     }
     /// Le scene raccontate a parole: sono parole dell'utente, quindi passano come sono.
     func proponiDescritto(_ passi: [String], detto: String, _ store: AppStore) {
-        proponiDaFile([], detto: detto, descrizione: "", store)
-        if let id = lavori.last?.id { racconta(id, passi) }
+        proponiDaFile([], detto: detto, descrizione: "", tema: ComandoYouTube.argomento(detto), store)
+        guard let id = lavori.last?.id else { return }
+        racconta(id, passi)
     }
     func racconta(_ id: UUID, _ passi: [String]) {
         cambia(id) { l in
@@ -97,7 +98,7 @@ extension LavoriStore {
     /// Un duello non ha bisogno di un argomento: ha i suoi campioni.
     func temaManca(_ id: UUID) -> Bool { lavoro(id).map { $0.tipo == .rifai && $0.stato == .proposto && ($0.piano?.tema.isEmpty ?? false) && $0.scaletta?.ossatura != .duello } ?? false }
     func tema(_ id: UUID, _ testo: String) {
-        let t = PianoRifacimento.temaDetto("cosi' su " + ScriptParser.replace(#"^(?:di|del|dei|della|delle|su|sui|sugli|sulla|sulle|sul)\s+"#, in: testo, with: "")) ?? testo
+        let nudo = ScriptParser.replace(#"^(?:di|del|dei|della|delle|su|sui|sugli|sulla|sulle|sul)\s+"#, in: testo, with: ""), t = PianoRifacimento.temaDetto("cosi' su " + nudo) ?? nudo
         cambia(id) { $0.piano?.tema = String(t.prefix(100)); $0.rifaiScaletta(); $0.righe.append("Argomento: \(t.prefix(100))") }
         scheda(id)
         di(id, "Va bene, parlo di: \(t.prefix(100)). Comincio?")

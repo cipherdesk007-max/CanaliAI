@@ -33,6 +33,7 @@ struct PuliziaVideo {
     }
 
     func cartella(_ id: UUID) -> URL { lavoro.appendingPathComponent(id.uuidString, isDirectory: true) }
+    func nomi(_ id: UUID) -> [String] { (try? fm.contentsOfDirectory(atPath: cartella(id).path)) ?? [] }
     private func cestino(_ id: UUID) -> URL { lavoro.appendingPathComponent(id.uuidString + ".via", isDirectory: true) }
 
     /// Mette un file scaricato nella cartella del suo video. Serve la licenza (la controlla chi lo ha trovato: v3-qualita, LicenzaImmagine)
@@ -68,7 +69,9 @@ struct PuliziaVideo {
         var e = svuotaCestino(id)
         let radice = lavoro.deletingLastPathComponent().standardizedFileURL.path + "/", nomeVideo = s.file?.lastPathComponent
         var via: [URL] = []
-        if fm.fileExists(atPath: cartella(id).path) { via.append(cartella(id)) }
+        // `tieni`: quello che le scene usano ancora resta al suo posto, se ne va il resto
+        if tieni.isDisjoint(with: nomi(id)) { if fm.fileExists(atPath: cartella(id).path) { via.append(cartella(id)) } }
+        else { via += nomi(id).filter { !tieni.contains($0) }.map { cartella(id).appendingPathComponent($0) } }
         via += ((try? fm.contentsOfDirectory(atPath: videos.path)) ?? []).filter { n in
             n.hasPrefix(id.uuidString) && n != nomeVideo && !tieni.contains(n) && n.range(of: #"^[0-9A-Fa-f-]{36}\.(?:video\.mp4|caf|m4a|music\.tmp)$"#, options: .regularExpression) != nil
         }.map { videos.appendingPathComponent($0) }

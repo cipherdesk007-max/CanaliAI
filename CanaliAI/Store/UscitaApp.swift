@@ -3,7 +3,7 @@ import Foundation
 
 /// La parte dell'app vera dietro a UscitaChat e PuliziaVideo: file, YouTube, lavori aperti.
 extension AppStore {
-    /// Cartella di lavoro di un video: quello che si scarica per farlo va qui (v3-qualita: CassettoImmagini(cartella:)).
+    /// Cartella di lavoro di un video: quello che si scarica per farlo va qui (UNIONE con v3-qualita: CassettoImmagini(cartella: puliziaVideo.cartella(id)) al posto di .standard, se no qui non c'e' niente da togliere).
     var puliziaVideo: PuliziaVideo {
         PuliziaVideo(videos: videosDir, lavoro: FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0].appendingPathComponent("LavoroVideo", isDirectory: true))
     }
@@ -11,6 +11,13 @@ extension AppStore {
     private var inSospeso: [String] {
         get { UserDefaults.standard.stringArray(forKey: Self.daPulire) ?? [] }
         set { UserDefaults.standard.set(newValue.isEmpty ? nil : Array(newValue.suffix(200)), forKey: Self.daPulire) }
+    }
+
+    /// I file nominati dalle scene (foto e filmati scelti per il video): finche' il video non e' su YouTube si puo' ancora correggere e rigirare.
+    static func usati(_ p: VideoProject, in cartella: [String]) -> Set<String> {
+        guard p.status != .uploaded, let d = try? JSONEncoder().encode(p.shots) else { return [] }
+        let s = String(decoding: d, as: UTF8.self)
+        return Set(cartella.filter { s.contains("\"\($0)\"") })
     }
 
     /// Toglie i file di lavoro di un video finito. nil = niente da dire; se adesso non si puo', ci riprova dopo.
@@ -24,7 +31,7 @@ extension AppStore {
         s.inCaricamento = p.status == .uploading || ChatStore.shared.caricamenti[id] != nil
         s.alMac = (UserDefaults.standard.dictionary(forKey: "macStudio.aperti") ?? [:])[id.uuidString] != nil
         s.inCorrezione = busy != nil && ChatStore.shared.messages.suffix(80).contains { $0.attivita?.stato == .inCorso && $0.attivita?.progetto == id }
-        let e = puliziaVideo.pulisci(id, s)
+        let x = puliziaVideo, e = x.pulisci(id, s, tieni: Self.usati(p, in: x.nomi(id)))
         if e.perche != nil || e.rimasti > 0 { inSospeso = inSospeso.filter { $0 != id.uuidString } + [id.uuidString] } else { inSospeso.removeAll { $0 == id.uuidString } }
         if e.byte > 0 { log("Spazio", "video finito: tolti \(e.file) file di lavoro (\(PuliziaVideo.leggibile(e.byte)))") }
         return PuliziaVideo.dillo(e)

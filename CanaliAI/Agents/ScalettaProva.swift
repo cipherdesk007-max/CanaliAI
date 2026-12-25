@@ -74,6 +74,13 @@ extension Scaletta {
     private func parole(_ p: VideoProject, _ i: Int) -> Int { ScriptParser.spoken(p.shots[i].narration).count + ScriptParser.spoken(p.shots[i + 1].narration).count }
 
     /// Solo a fine frase, ai due punti, al punto e virgola o a una virgola seguita da una congiunzione: i due pezzi devono reggere da soli.
+    /// Un punto che non chiude la frase: "dott. Rossi", "753 a.C. sulle rive", "J. Verne".
+    static func abbreviato(_ prima: String, _ dopo: String) -> Bool {
+        if dopo.first?.isLowercase == true { return true }
+        let w = ScriptParser.fold(prima.split(separator: " ").last.map(String.init) ?? "").trimmingCharacters(in: CharacterSet(charactersIn: "(\"'“”«»"))
+        return w.contains(".") || w.count == 1 && w.first?.isLetter == true
+            || ["dott", "dottssa", "dr", "sig", "sigg", "sigra", "prof", "profssa", "ing", "avv", "arch", "geom", "gen", "col", "cap", "ecc", "etc", "nn", "pag", "pagg", "art", "vol", "fig", "tab", "es", "st", "ss", "mr", "mrs", "ms", "jr", "vs", "ca", "tel"].contains(w)
+    }
     static func dividi(_ s: String) -> (String, String)? {
         let meta = s.count / 2
         var meglio: (Int, String, String)?
@@ -83,6 +90,7 @@ extension Scaletta {
                 guard let r = Range(m.range, in: s) else { continue }
                 var a = String(s[..<r.lowerBound]), b = String(s[r.upperBound...])
                 let segno = String(s[r]).trimmingCharacters(in: .whitespaces)
+                if segno == ".", abbreviato(a, b) { continue }
                 guard ScriptParser.spoken(a).count >= 4, ScriptParser.spoken(b).count >= 4 else { continue }
                 a += ["?", "!"].contains(segno) ? segno : "."
                 b = ScriptParser.capitalized(b)

@@ -32,6 +32,19 @@ func provaUscita() {
     for s in ["lo tengo", "no", "non pubblicarlo", "tienilo li", "non ora", "ci penso", "non lo pubblicare domani"] { prova(l(s) == .tieni, "\(s): \(String(describing: l(s)))") }
     prova(l("altro orario") == .altro && l("un altro giorno") == .altro, "altro orario")
     for s in ["domani fai un video sui gatti", "fammi uno short sulla luna", "che ore sono", "cambia il titolo", "bello", "il 3 gennaio e' il mio compleanno", "perche' alle 18", "aggiungi una scena alle 18", "https://youtu.be/b4WIIO9cBXI domani", "la musica ora e' troppo alta", "metti la copertina all'ultimo video"] { prova(l(s) == nil, "non e' una risposta: \(s) -> \(String(describing: l(s)))") }
+    // un no non diventa mai un si'
+    for s in ["domani no", "oggi no", "no domani no", "stasera no grazie", "sabato no", "domani alle 18 no", "no, sabato no", "non domani", "domani mattina no", "domani no, sabato", "alle 18 no grazie"] { prova(l(s) == .altro, "un no: \(s): \(String(describing: l(s)))") }
+    for s in ["adesso no", "ora no", "no ora no", "subito no", "per ora no", "ok no"] { prova(l(s) == .tieni, "un no: \(s): \(String(describing: l(s)))") }
+    prova(quando("no, domani alle 13") == d(2026, 12, 26, 13) && quando("no sabato sera") == d(2026, 12, 26, 19), "no davanti a una data nuova")
+    // notte: dopo il giorno detto, e lo dice
+    let notte: [(String, Date)] = [("sabato a mezzanotte", d(2026, 12, 27, 0)), ("domani a mezzanotte", d(2026, 12, 27, 0)), ("stasera a mezzanotte", d(2026, 12, 26, 0)), ("a mezzanotte e mezza", d(2026, 12, 26, 0, 30)), ("stanotte alle 2", d(2026, 12, 26, 2)), ("domani sera alle 12", d(2026, 12, 27, 0)), ("domani notte alle 1", d(2026, 12, 27, 1)), ("domani sera alle 1", d(2026, 12, 27, 1)), ("il 31 dicembre a mezzanotte", d(2027, 1, 1, 0)), ("stanotte alle 11", d(2026, 12, 25, 23))]
+    for (s, v) in notte { prova(quando(s) == v, "\(s): \(String(describing: l(s)))") }
+    if case .programma(_, let n)? = l("sabato a mezzanotte") { prova(n == "intendo la notte fra sabato e domenica 27 dicembre", n ?? "") }
+    prova(quando("stanotte alle 3", d(2026, 12, 26, 1)) == d(2026, 12, 26, 3), "gia' di notte")
+    if case .no(let t)? = l("a mezzanotte", d(2026, 12, 25, 23, 50)) { prova(t.contains("troppo vicino"), t) } else { prova(false, "mezzanotte fra 10 minuti") }
+    let parole: [(String, Date)] = [("domani alle 18,30", d(2026, 12, 26, 18, 30)), ("tra un'ora", d(2026, 12, 25, 16)), ("fra un\u{2019}ora", d(2026, 12, 25, 16)), ("tra un'ora e mezza", d(2026, 12, 25, 16, 30)), ("tra 2 ore e mezza", d(2026, 12, 25, 17, 30)), ("tra 1 ora e 20 minuti", d(2026, 12, 25, 16, 20)), ("tra trenta minuti", d(2026, 12, 25, 15, 30)), ("tra mezz'ora", d(2026, 12, 25, 15, 30)), ("tra dieci giorni alle otto", d(2027, 1, 4, 8)),
+        ("domani alle sei", d(2026, 12, 26, 18)), ("venerdi alle otto", d(2027, 1, 1, 8)), ("domani alle venti e trenta", d(2026, 12, 26, 20, 30)), ("domani alle otto e tre quarti", d(2026, 12, 26, 8, 45)), ("domani alle ventitre", d(2026, 12, 26, 23)), ("domani mezzogiorno e mezza", d(2026, 12, 26, 12, 30))]
+    for (s, v) in parole { prova(quando(s) == v, "\(s): \(String(describing: l(s)))") }
     for s in ["oggi alle 14", "tra 5 minuti", "il 31 febbraio", "il 45 gennaio alle 3"] { if case .no? = l(s) {} else { prova(false, "\(s): \(String(describing: l(s)))") } ; controlli += 1 }
     prova({ if case .programma(_, let n)? = l("domani alle 6") { return n?.contains("18") == true }; return false }(), "l'ora ambigua si dice")
 
@@ -80,6 +93,13 @@ func provaPulizia() {
     prova(ce(film) && ce(cop) && ce(doc) && ce(usata) && ce(videos.appendingPathComponent("\(b).caf")) && ce(x.cartella(b).appendingPathComponent("altro.jpg")), "tolto qualcosa che serviva")
     prova(x.pulisci(a, buono) == .init(), "seconda volta: niente")
     prova(PuliziaVideo.dillo(e)?.contains("KB") == true && PuliziaVideo.dillo(.init()) == nil, "messaggio")
+    // si toglie lo scarto ma non quello che le scene usano: il video si puo' ancora correggere e rigirare
+    let k = UUID(); scrivi(videos.appendingPathComponent("\(k).mp4"), mp4)
+    prova(x.metti(jpg, nome: "usata.jpg", licenza: "CC0", video: k) == nil && x.metti(jpg, nome: "scarto.jpg", licenza: "CC0", video: k) == nil, "due foto")
+    let sk = PuliziaVideo.Stato(finito: true, file: videos.appendingPathComponent("\(k).mp4"), leggibile: true)
+    prova(x.pulisci(k, sk, tieni: ["usata.jpg"]).file == 1 && x.nomi(k) == ["usata.jpg"], "tiene quella usata: \(x.nomi(k))")
+    prova(x.metti(jpg, nome: "nuova.jpg", licenza: "CC0", video: k) == nil && x.pulisci(k, sk, tieni: ["usata.jpg", "nuova.jpg"]).file == 0 && x.nomi(k).count == 2, "corretto e rigirato: ci sono tutte e due")
+    prova(x.pulisci(k, sk).file == 2 && !ce(x.cartella(k)), "su YouTube: via tutto")
     // interrotta a meta': un cestino pieno resta sul disco, al prossimo avvio si finisce e si conta
     scrivi(lavoro.appendingPathComponent("\(a).via/0-luna.jpg"), jpg)
     scrivi(x.cartella(a).appendingPathComponent("nuova.jpg"), jpg)   // e intanto una correzione ha riscaricato

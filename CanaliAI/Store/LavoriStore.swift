@@ -250,7 +250,7 @@ final class LavoriStore: ObservableObject {
         // la pagina si apre nel pannello e la freccia la scorre: solo guardare, nessun clic
         if store.busy == nil, !subito { AgentBrowser.shared.conversazione = qui; AgentBrowser.shared.show(LinkVideo.indirizzo(id, short: short)) }
         let mio = mioProgetto != nil || collegati.contains { $0.youtubeChannelId == v.canaleId && v.canaleId != nil }
-        let p = PianoRifacimento.fai(v, mio: mio, nota: nota)
+        let p = PianoRifacimento.fai(v, mio: mio, nota: nota, canali: store.channels.map(\.title))
         guard !ScriptParser.content(p.tema).isEmpty else { chat.post("Dal titolo non capisco di cosa parla il video. Dimmelo tu, per esempio: \"fammi uno Short su…\"."); return true }
         var l = LavoroYT(tipo: .rifai, titolo: mio ? "Rifaccio il tuo video" : "Un video nostro sullo stesso tema", conversazione: qui)
         l.video = v; l.piano = p; l.righe = p.scheda(v); l.link = LinkVideo.indirizzo(id, short: short).absoluteString; l.progetto = nil

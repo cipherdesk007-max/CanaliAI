@@ -42,6 +42,12 @@ func provaScalette() {
         prova(s.guida().count < 1400, "guida lunga \(s.guida().count)")
         prova((try? JSONDecoder().decode(Scaletta.self, from: JSONEncoder().encode(s))) == s, "si salva e si rilegge")
     }
+    // un duello solo se e' un combattimento animato: prodotti, cibo, salute, sport e storia no
+    for (t, d) in [("iPhone 17 vs Galaxy S26: quale comprare?", "Il duello dell'anno fra smartphone, prezzi e fotocamere"), ("Pizza napoletana vs romana", "Animazioni di Marco"), ("How to fight a cold fast", ""), ("Perche' il corpo ha la febbre", "il combattimento fra virus e anticorpi"), ("Il duello Coppi Bartali", "full fight"), ("Inter vs Milan: la partita", "fight"),
+                   ("Fight cancer with food", ""), ("Come si combattono le zanzare", ""), ("Anime vs manga: quale scegliere", ""), ("Anime vs manga", ""), ("2D animation vs 3D animation", ""), ("La lotta tra Roma e Cartagine", "animazione storica"), ("PS5 vs Xbox, il duello finale", "")] {
+        let o = Scaletta.tipo(.init(titolo: t, descrizione: d)).ossatura; prova(o != .duello, "\(t) preso per un duello")
+    }
+    for (t, u) in [("Goku vs Superman | Anime", ""), ("Epic sword battle animation", ""), ("Robot vs Dragon FULL FIGHT", ""), ("Due guerrieri si combattono", ""), ("Zorblax", "fammi un duello cosi'")] { prova(Scaletta.tipo(.init(titolo: t, detto: u)).ossatura == .duello, "\(t): \(Scaletta.tipo(.init(titolo: t, detto: u)))") }
     print("tipi provati: \(casi.count)")
 
     // dove le inquadrature sono state viste, le durate della scaletta sono le loro
@@ -115,5 +121,7 @@ func provaScalette() {
     let gu = Scaletta.fai(.init(titolo: casi[5].titolo, secondi: 620), tema: "x", lungo: true)
     gu.applica(&lu); gu.correggi(&lu, channel: canale)
     prova(Set(lu.shots.compactMap(\.chapter)) == [0, 1, 2, 3] && lu.shots.count <= 60 && zip(lu.shots, lu.shots.dropFirst()).allSatisfy { ($0.chapter ?? 0) <= ($1.chapter ?? 0) }, "capitoli: \(lu.shots.map(\.chapter))")
+    for s in ["Roma antica nacque nel 753 a.C. sulle rive del Tevere secondo la leggenda.", "Secondo lo studio del dott. Rossi il cuore batte centomila volte al giorno.", "Nel romanzo famoso di J. Verne il capitano vive sotto il mare.", "Nel 476 d.C. cadde l'impero romano sotto i colpi di Odoacre."] { prova(Scaletta.dividi(s) == nil, "abbreviazione tagliata: \(String(describing: Scaletta.dividi(s)))") }
+    prova(Scaletta.dividi("Il polpo ha tre cuori. Due servono solo alle branchie.")?.0 == "Il polpo ha tre cuori.", "due frasi vere si dividono")
     prova(Scaletta.dividi("Una frase corta.") == nil && Scaletta.dividi("Il gatto nero, il cane bianco e il topo grigio vivono insieme.") == nil, "non si taglia un elenco")
 }

@@ -16,13 +16,15 @@ fai('ffmpeg', ['-y', '-loglevel', 'error', ...ingressi, ...quadri, '-filter_comp
 
 const dentro = `<!doctype html><body style="margin:0;background:#000"><video src="/film.webm" muted playsinline style="width:100%;height:100vh"></video><script>
 const v=document.querySelector('video'),q=new URLSearchParams(location.search),m=q.get('modo');let pub=m==='pubblicita',st=-1;
-const di=x=>parent.postMessage(x,'*');if(m==='nero')v.style.filter='brightness(0)';
+const di=x=>parent.postMessage(x,'*');if(m==='nero'||m==='segni')v.style.filter='brightness(0)';
+if(m==='segni'){const e=(s,t)=>{const d=document.createElement('div');d.style='position:fixed;color:#fff;font:bold 14px sans-serif;'+s;d.textContent=t;document.body.append(d);return d};e('right:8px;bottom:'+((innerHeight-innerWidth*9/16)/2+4)+'px','YouTube');const t=e('left:8px;top:'+((innerHeight-innerWidth*9/16)/2+6)+'px','Il titolo del video di prova');setTimeout(()=>t.remove(),4000)}
+let dal=0;
 const va=()=>{ if(m==='dito'&&!navigator.userActivation.isActive){di({bloccato:1});return}
   if(pub){st=1;setTimeout(()=>{pub=false;v.play()},2500)}else v.play()};
 onclick=()=>va();onmessage=e=>{const c=e.data;c.f==='play'?va():c.f==='pause'?v.pause():c.f==='seek'&&(v.currentTime=c.t)};
 v.onplay=()=>st=1;v.onpause=()=>st=2;v.onended=()=>st=0;
 m==='errore'?di({errore:150}):v.onloadedmetadata=()=>di({pronto:1});if(v.readyState>0)di({pronto:1});
-setInterval(()=>di({st,t:v.currentTime,d:v.duration||0}),60)</script>`
+setInterval(()=>di({st,t:v.currentTime,d:m==='tardi'&&(!v.currentTime||(dal=dal||Date.now())+1200>Date.now())?0:v.duration||0}),60)</script>`
 const api = porta => `(()=>{const modo=new URLSearchParams(document.currentScript.src.split('?')[1]).get('modo');window.YT={Player:function(id,o){
   const f=document.createElement('iframe');f.id=id;f.allow='autoplay';f.src='http://localhost:${porta}/dentro?modo='+modo;document.getElementById(id).replaceWith(f);let s={st:-1,t:0,d:0},ult=-1;window.__chiesto=o;
   addEventListener('message',e=>{const m=e.data;if(m.pronto)o.events.onReady({});if(m.errore)o.events.onError({data:m.errore});if(m.bloccato)o.events.onAutoplayBlocked({});if('st'in m){s=m;if(m.st!==ult){ult=m.st;o.events.onStateChange({data:m.st})}}});
@@ -103,6 +105,12 @@ const api = porta => `(()=>{const modo=new URLSearchParams(document.currentScrip
 
   p = await apri('nero'); g = await guarda(p, 7); v = misura('nero', g)
   dico(v.esito === 'nero' && v.pezzi.length === 0, 'riquadro nero riconosciuto, nessuna scena inventata', v)
+
+  p = await apri('segni'); g = await guarda(p, 16); v = misura('segni', g)
+  dico(v.esito === 'nero' && v.pezzi.length === 0, 'riquadro nero col marchio fisso e il titolo che sparisce: riconosciuto', v); await p.close()
+
+  p = await apri('tardi'); let primo = await leggi(p); while (primo.stato !== 1) { await attimo(40); primo = await leggi(p) }
+  await attimo(1600); x = await leggi(p); dico(primo.durata === 0 && Math.abs(x.durata - tot) < 1, 'la durata arriva dopo la partenza: rileggendola si sa', [primo, x]); await p.close()
   await b.close(); s.close()
   console.log(male ? `${male} NON riuscite su ${n}` : `LETTORE IN CHROMIUM: ${n} prove riuscite (video nostro, YouTube finto)`)
   process.exit(male ? 1 : 0)

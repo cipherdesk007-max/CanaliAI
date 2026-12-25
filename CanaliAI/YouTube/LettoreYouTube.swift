@@ -63,8 +63,19 @@ enum LettoreYouTube {
         }
     }
 
+    /// Appena partito il lettore dice spesso durata 0: si aspetta un po', poi si comincia lo stesso.
+    static func conDurata(_ s0: Stato, entro: Double = 5, passo: Double = 0.3, _ leggi: () async -> Stato?) async -> Stato {
+        var s = s0
+        let fine = Date().addingTimeInterval(entro)
+        while !Task.isCancelled, s.errore == 0, s.durata <= 0, Date() < fine { try? await Task.sleep(nanoseconds: UInt64(passo * 1e9)); s = await leggi() ?? s }
+        return s
+    }
+    /// Saputa la durata dopo aver gia' guardato i primi 200 secondi: cosa resta.
+    static func restano(_ durata: Double) -> [ClosedRange<Double>] { durata > 200 ? tratti(durata).filter { $0.lowerBound >= 200 } : [] }
+
     /// Cosa guardare: tutto fino a 3 minuti; se e' lungo l'inizio, qualche pezzo in mezzo e la fine (coi comandi del lettore, come farebbe un dito).
     static func tratti(_ durata: Double) -> [ClosedRange<Double>] {
+        guard durata > 0 else { return [0...200] }        // non si sa ancora quanto dura: i primi 3 minuti
         guard durata > 200 else { return [0...max(1, durata)] }
         let n = durata > 1200 ? 6 : 4, lungo = 14.0
         let mezzo = (1...n).map { i -> ClosedRange<Double> in let c = 45 + (durata - 45 - 25) * Double(i) / Double(n + 1); return c...(c + lungo) }

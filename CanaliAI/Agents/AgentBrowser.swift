@@ -650,12 +650,18 @@ final class AgentBrowser: NSObject, ObservableObject {
         }
         guard s.errore == 0 else { g.problema = LettoreYouTube.spiega(s.errore); return }
         guard s.va else { g.problema = "Il video non e' partito."; return }
+        s = await LettoreYouTube.conDurata(s) { await self.lettore() }
+        if Task.isCancelled { return }
         g.durata = s.durata > 0 ? s.durata : nil
         scade = Date().addingTimeInterval(480)
-        for (i, r) in LettoreYouTube.tratti(s.durata).enumerated() {
+        var tratti = LettoreYouTube.tratti(s.durata), i = -1
+        while i + 1 < tratti.count {
+            i += 1
+            let r = tratti[i]
             if i > 0 { _ = await lettore("window.__lettore.a(t); return null", r.lowerBound) }
             await scorri(fino: r.upperBound, da: i > 0 ? r.lowerBound - 3 : 0, scade: scade, short, g) { await self.lettore() }
             if Task.isCancelled || g.occhi.tuttoNero { break }
+            if i == 0, s.durata <= 0, let d = g.durata { tratti += LettoreYouTube.restano(d) }   // l'ha detta solo dopo
         }
         notice = nil
     }
@@ -712,6 +718,7 @@ final class AgentBrowser: NSObject, ObservableObject {
                 if lettoreDi != nil { _ = await lettore("window.__lettore.vai(); return null") }
             }
             guard let s = await stato() else { await attimo(300); continue }
+            if g.durata == nil, s.durata > 0 { g.durata = s.durata }
             if s.finito || (s.t >= fino && s.t >= da) { return }
             if s.errore != 0 { g.problema = LettoreYouTube.spiega(s.errore); return }
             guard s.va, s.t >= da, abs(s.t - ultimo) > 0.05 else {

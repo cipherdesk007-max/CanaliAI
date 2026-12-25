@@ -323,7 +323,7 @@ struct VideoProject: Identifiable, Codable, Hashable {
     var voto: Int? = nil
     /// Chiavi delle lezioni che erano nei prompt di questo video: dai risultati si capisce quali aiutano.
     var lezioni: [String]? = nil
-    /// "Lo tengo": l'autopilota non lo carica da solo. Lo toglie solo l'utente pubblicandolo.
+    /// "Lo tengo", o la domanda "quando lo pubblico?" ancora senza risposta: l'autopilota non lo carica da solo. Lo toglie solo l'utente pubblicandolo.
     var tenuto: Bool? = nil
     /// Pagine da cui vengono i fatti del video (anche in fondo alla descrizione). nil = video vecchi o senza ricerca.
     var fonti: [FonteVideo]? = nil

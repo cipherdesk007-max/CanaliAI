@@ -26,6 +26,12 @@ struct Misura: Hashable {
     var griglia: [Float] = []          // luce media in 16x9 caselle, per movimento e tagli
     var colori: [Float] = []           // istogramma 4x4x4
     var nero: Bool { luce < 0.012 && contrasto < 0.012 }
+    /// Nero in almeno il 90% delle caselle, e quelle accese stanno solo ai bordi: il marchio o i tasti del lettore, non il video. Un cielo stellato ha luci anche in mezzo.
+    var quasiNero: Bool {
+        if nero { return true }
+        let fondo = griglia.sorted()[griglia.count / 2], accese = griglia.indices.filter { griglia[$0] - fondo > 0.004 }
+        return fondo < 0.012 && accese.count * 10 <= griglia.count && accese.allSatisfy { let r = $0 / Self.gx, c = $0 % Self.gx; return r < 2 || r >= Self.gy - 2 || c == 0 || c == Self.gx - 1 }
+    }
 
     init(_ q: Quadro) {
         t = q.t
@@ -136,10 +142,11 @@ struct Occhiata {
     /// Su iOS puo' succedere: il video lo disegna il telefono fuori dall'app. Un video che comincia al buio invece poi si accende.
     var tuttoNero: Bool {
         guard misure.count >= 6, let a = misure.map(\.t).min(), let b = misure.map(\.t).max(), b - a >= 4 else { return false }
-        let accese = misure.filter { !$0.nero }.map(\.t)
-        if accese.count * 50 <= misure.count { return true }
+        let accese = misure.filter { !$0.quasiNero }.map(\.t)
+        // con un segno sopra si aspetta di piu': potrebbe essere una sigla che comincia al buio
+        if accese.count * 50 <= misure.count { return b - a >= 8 || misure.allSatisfy(\.nero) }
         // all'inizio sul nero si vedono il titolo e i comandi del lettore, poi spariscono: se dopo resta tutto nero per 10 secondi, e' nero
-        return accese.max().map { $0 < a + 6 && b - $0 >= 10 && misure.filter(\.nero).count >= 12 } ?? true
+        return accese.max().map { $0 < a + 6 && b - $0 >= 10 && misure.filter(\.quasiNero).count >= 12 } ?? true
     }
 
     func esito(durata: Double?) -> Visione {

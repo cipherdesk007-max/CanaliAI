@@ -105,6 +105,13 @@ extension ChatStore {
         let c = conv ?? ContestoChat.conversazione ?? aperta
         guard conversazione(c)?.archiviata == nil else { return }
         if media.isEmpty {
+            // "pubblica" con la domanda aperta risponde a quella: quel video, adesso. "L'ultimo", o un video nuovo in lavorazione qui, no
+            if ComandoVeloce.leggi(testo) == .pubblica, !testo.lowercased().contains("ultimo"), let m = uscitaAperta(c, store: store),
+               Smistamento.pubblicaAspetta(inCorso: corrente, coda: coda, conversazione: c).nuovoDopo == nil {
+                scrivi(testo, in: c)
+                Task { await ContestoChat.$conversazione.withValue(c) { await scegliUscita(.adesso, m.id, store: store) } }
+                return
+            }
             if let v = ComandoVeloce.leggi(testo), lascia(v, testo, in: c, store: store) { return }
             if let v = ComandoVeloce.leggi(testo) { ContestoChat.$conversazione.withValue(c) { veloce(v, testo, store: store) }; return }
             let b = AgentBrowser.shared
@@ -295,12 +302,15 @@ extension ChatStore {
         guard store.channel(ready.channelId)?.isConnected == true else {
             post("Il canale non e' collegato a YouTube: vai in Canali > \(store.channel(ready.channelId)?.title ?? "canale") e collegalo, poi dimmi \"pubblica\"."); return
         }
+        // il si' c'e' stato: da qui in poi, se adesso non si puo', ci pensa anche l'autopilota
+        var ready = store.projects.first { $0.id == ready.id } ?? ready
+        if per == nil, let d = ready.publishAt, d < Date().addingTimeInterval(SceltaUscita.anticipo / 2) { richiediUscita(ready, "L'ora segnata per \"\(ready.youtubeTitle)\" e' gia' passata o troppo vicina.", store: store); return }
+        if ready.tenuto != nil { ready.tenuto = nil; store.update(ready) }
+        for i in messages.indices where messages[i].uscita?.video == ready.id { messages[i].uscita = nil }
         // la quota finita prima fermava il caricamento in silenzio
         if let q = store.quotaBlockedUntil, q > Date() {
-            post("La quota gratuita di YouTube per oggi e' finita: il video resta pronto\(per.map { ", con l'uscita segnata per \(SceltaUscita.detta($0))" } ?? ""). Si azzera \(SceltaUscita.detta(q)): da allora scrivimi \"pubblica\", oppure ci pensa l'autopilota se e' acceso.", projectId: ready.id); return
+            post("La quota gratuita di YouTube per oggi e' finita: il video resta pronto\((per ?? ready.publishAt).map { ", con l'uscita segnata per \(SceltaUscita.detta($0))" } ?? ""). Si azzera \(SceltaUscita.detta(q)): da allora scrivimi \"pubblica\", oppure ci pensa l'autopilota se e' acceso.", projectId: ready.id); return
         }
-        var ready = ready
-        if ready.tenuto != nil { ready.tenuto = nil; store.update(ready) }
         let t = Task { [ready] in await store.upload(ready) }
         caricamenti[ready.id] = t
         await withTaskCancellationHandler { await t.value } onCancel: { t.cancel() }

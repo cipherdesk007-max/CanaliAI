@@ -64,7 +64,6 @@ struct Scaletta: Codable, Hashable {
     private struct Tipo { let nome: String, ossatura: Ossatura, segni: String }
     /// Parole che fanno riconoscere un tipo comune. Se nessuna torna, il tipo resta quello che dice l'utente (o il modello) e la forma si prende dalle scene.
     private static let tipi: [Tipo] = [
-        .init(nome: "animazione d'azione, un duello", ossatura: .duello, segni: #"full fight|fight scene|epic fight|combattiment\w*|duell\w*|battle animation|scontro finale|sword fight|lotta (?:tra|fra)|si combattono|\bfight\b"#),
         .init(nome: "classifica", ossatura: .elenco, segni: #"\btop ?\d+|classific\w+|\branking\b|\bi \d+ (?:\w+ ){0,2}(?:migliori|peggiori|piu)\b|\d+ (?:best|worst)"#),
         .init(nome: "confronto", ossatura: .confronto, segni: #"\bvs\b|\bversus\b|\bcontro\b|a confronto|confronto|differenz\w+ (?:tra|fra)|meglio .+ o |\bcompared\b"#),
         .init(nome: "ricetta", ossatura: .passi, segni: #"\bricett\w+|\brecipe\b|cucin(?:o|are|iamo)|impast\w+"#),
@@ -90,13 +89,24 @@ struct Scaletta: Codable, Hashable {
     ]
     private static func c(_ p: String, _ t: String) -> Bool { t.range(of: p, options: .regularExpression) != nil }
 
+    /// Un combattimento animato, detto dal titolo o dall'utente. "Duello", "fight" o "vs" da soli no: si usano anche per telefoni, cibo, sport e salute.
+    /// Nel dubbio resta confronto o spiegazione: il duello butta via l'argomento e mette in scena campioni nostri.
+    static func eDuello(titolo: String, detto: String) -> Bool {
+        if c(#"\b(?:fa\w*|crea\w*|voglio|vorrei|genera\w*|rifa\w*) (?:(?:un|uno|una|altro|bel|nuovo|proprio) ){1,3}(?:duello|combattimento)\b"#, detto) { return true }
+        return [titolo, detto].contains { t in
+            if c(#"^(?:come|perche|how|why|quale|which)\b|\bhow to\b|differenz\w+|\b(?:quale|qual e'?|meglio|migliore|better|comprare|a confronto|confronto|spiegat\w+|explained|storia (?:di|del|della|dell)|recensione|review)\b"#, t) { return false }
+            if c(#"\bfull fight\b|\bfight scene\b|\b(?:battle|fight) animation\b|\banimated (?:fight|battle)\b|\banime (?:fight|battle)\b|\bsi combattono\b|scen[ae] di combattimento|(?:duello|combattimento|lotta|scontro|battaglia) animat\w+"#, t) { return true }
+            // "manga vs anime" confronta i cartoni, non li fa combattere
+            let cartoni = #"(?:anime|animation|animazione|cartone|cartoni|cartoon|manga|2d|3d)"#
+            return c(#"\banime\b|\banimation\b|\bcartone animato\b|\banimazione (?:3d|2d|di|fan)\b"#, t) && c(#"\b(?:vs|versus|contro)\b|\bduell\w*|\bfight\b|\bcombatt\w+"#, t) && !c("\\b\(cartoni) (?:vs|versus|contro)\\b|\\b(?:vs|versus|contro) \(cartoni)\\b", t)
+        }
+    }
+
     /// (tipo, ossatura, quanto e' sicuro). L'utente vale piu' del titolo, il titolo piu' di parole chiave e descrizione.
     static func tipo(_ e: Esempio) -> (nome: String, ossatura: Ossatura, sicuro: Bool) {
         let dove = [(ScriptParser.fold(e.detto), 6.0), (ScriptParser.fold(e.titolo), 3.0), (ScriptParser.fold(e.tag.joined(separator: " . ")), 1.0), (ScriptParser.fold(String(e.descrizione.prefix(300))), 1.0)]
-        var voti = tipi.map { t in dove.reduce(0.0) { $0 + (c(t.segni, $1.0) ? $1.1 : 0) } }
-        let tutto = dove.map(\.0).joined(separator: " . "), disegnato = c(#"\banimat\w+|\banimazion\w+|\banime\b|cartone|cartoon"#, tutto)
-        // "A vs B" e' un duello solo se si parla di combattere o di personaggi animati; fra due telefoni e' un confronto
-        if let d = tipi.firstIndex(where: { $0.ossatura == .duello }), let k = tipi.firstIndex(where: { $0.nome == "confronto" }), voti[d] > 0 || (voti[k] > 0 && disegnato) { voti[d] += voti[k] + 1; voti[k] = 0 }
+        if eDuello(titolo: dove[1].0, detto: dove[0].0) { return ("animazione d'azione, un duello", .duello, true) }
+        let voti = tipi.map { t in dove.reduce(0.0) { $0 + (c(t.segni, $1.0) ? $1.1 : 0) } }
         // una classifica di curiosita' o di partite resta una classifica
         guard let m = voti.indices.max(by: { voti[$0] != voti[$1] ? voti[$0] < voti[$1] : $0 > $1 }), voti[m] >= 2 else {
             if !e.capitoli.isEmpty { return ("video a capitoli", .elenco, false) }

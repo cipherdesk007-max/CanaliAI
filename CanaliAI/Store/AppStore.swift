@@ -674,6 +674,11 @@ final class AppStore: ObservableObject {
             // durante un altro lavoro non si toccano ne' la barra ne' la memoria: lingue e copertina arrivano dopo
             if mio { await primaDiCaricare(&p, channel: channel); busy = "Caricamento su \(channel.title)" }
             let token = try await GoogleAuth.shared.accessToken(for: channel)
+            // mai una data passata a YouTube: lo pubblicherebbe subito
+            if let d = p.publishAt, d < Date().addingTimeInterval(300) {
+                p.publishAt = channel.privacy == .public ? ScheduleStudy.nextSlot(channel: channel, long: p.isLong, all: projects.filter { $0.id != p.id }) : nil
+                log("Editore", "l'ora di uscita era passata: \(p.publishAt.map { "nuova uscita " + $0.formatted(date: .abbreviated, time: .shortened) } ?? "lo carico senza data")")
+            }
             let id = try await YouTubeAPI.upload(file: file, project: p, channel: channel, token: token) { f in
                 Task { @MainActor [weak self] in if mio { self?.progress = f } }
             }
@@ -694,6 +699,7 @@ final class AppStore: ObservableObject {
         }
         update(p)
         if p.youtubeVideoId != nil { RipresaCaricamento.dimentica(p.id) }   // solo ora che l'ID e' salvato
+        if p.status == .uploaded { pulisciLavoro(p.id) }
         if p.status == .uploaded { Task { await finisciPubblicazione(p.id) } }   // lingue, sottotitoli e copertina
     }
 
@@ -713,7 +719,7 @@ final class AppStore: ObservableObject {
 
     /// Decide Pubblicazione, uguale per tutti; il perche' va nel registro una volta sola.
     func caricaDaSolo(_ p: VideoProject) -> Bool {
-        if projects.first(where: { $0.id == p.id })?.tenuto == true { return false }   // "lo tengo"
+        if projects.first(where: { $0.id == p.id })?.tenuto == true || ChatStore.shared.aspettaRisposta(p.id) { return false }   // "lo tengo", o la domanda e' ancora aperta
         let d = Pubblicazione.decidi(p, tutti: projects)
         if let perche = d.fermo?.testo ?? d.avviso, avvisati.insert(p.id).inserted {
             log("Editore", d.daSolo ? "\"\(p.youtubeTitle)\": \(perche)" : "\"\(p.youtubeTitle)\" non lo carico da solo: \(perche.trimmingCharacters(in: CharacterSet(charactersIn: "."))). Guardalo e, se va bene, caricalo tu dall'editor.")

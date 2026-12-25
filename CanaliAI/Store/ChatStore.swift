@@ -184,7 +184,9 @@ final class ChatStore: ObservableObject {
             guard let c else { return }
             let long = a.name == "crea_lungo"
             let extra = pages.isEmpty ? "" : "\n\nFONTE MANDATA DALL'UTENTE:\n" + pages.map { "[\($0.title)] \($0.text.prefix(1200))" }.joined(separator: "\n")
-            guard var p = await store.createProject(channel: c, topic: a.topic, kind: long ? .long : .short, extraResearch: extra, pagine: pages) else {
+            // "in cui parli di…, poi di…, infine di…": l'argomento e' uno, le parti sono l'ordine
+            let parti = pages.isEmpty ? ComandoYouTube.discorso(said) : nil
+            guard var p = await store.createProject(channel: c, topic: parti?.tema ?? a.topic, kind: long ? .long : .short, extraResearch: extra, pagine: pages, guida: parti?.guida ?? "") else {
                 store.errorMessage = nil
                 post("Non ho fatto il video. \(store.createFailure)")
                 return
@@ -211,9 +213,11 @@ final class ChatStore: ObservableObject {
             let solo = a.channel != nil || canaleDellaChat(detto: said, store: store) != nil
             let ready = store.projects.filter { $0.status == .rendered && (!solo || $0.channelId == channel()?.id) && $0.createdAt >= inMano?.nuovoDopo ?? .distantPast }
                 .max { $0.createdAt < $1.createdAt }
-            guard let ready else {
+            guard var ready else {
                 post(inMano?.nuovoDopo == nil ? "Non c'e' nessun video pronto da pubblicare." : "Il video nuovo non e' pronto, quindi non pubblico niente. Se vuoi quello di prima scrivi \"pubblica l'ultimo\"."); return
             }
+            // "adesso" vuol dire adesso, anche se c'era un'ora segnata
+            if ready.publishAt != nil, said.range(of: #"\b(?:adesso|ora|subito)\b"#, options: [.regularExpression, .caseInsensitive]) != nil { ready.publishAt = nil; store.update(ready) }
             await carica(ready, store: store)
         case "mostra":
             let mio = canaleDellaChat(detto: said, store: store)?.id

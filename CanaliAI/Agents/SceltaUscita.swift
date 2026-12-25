@@ -56,33 +56,39 @@ enum SceltaUscita {
     /// `ore`: le ore migliori del canale, dalla migliore. nil = non parla di questo: la frase passa alla chat di sempre.
     static func leggi(_ s: String, proposta: Proposta, ore: [Int], adesso: Date = Date(), calendario cal: Calendar = .current) -> Risposta? {
         guard s.count <= 120, LinkReader.links(in: s).isEmpty else { return nil }
-        var t = ScriptParser.fold(s).replacingOccurrences(of: "\u{2019}", with: "'").replacingOccurrences(of: #"[,!?;\"]+|\.(?=\s|$)"#, with: " ", options: .regularExpression)
+        var t = ScriptParser.fold(s).replacingOccurrences(of: "\u{2019}", with: "'").replacingOccurrences(of: #"(\d{1,2}),(\d{2})(?!\d)"#, with: "$1:$2", options: .regularExpression).replacingOccurrences(of: #"[,!?;\"]+|\.(?=\s|$)"#, with: " ", options: .regularExpression)
         t = t.replacingOccurrences(of: #"(\w)i'(?=\s|$)"#, with: "$1i", options: .regularExpression)
-        t = " " + t.split(separator: " ").joined(separator: " ") + " "
+        t = t.replacingOccurrences(of: #"\bun'or(?=a\b)"#, with: "un or", options: .regularExpression)
+        t = Self.cifre(" " + t.split(separator: " ").joined(separator: " ") + " ")
         func c(_ p: String) -> Bool { t.range(of: p, options: .regularExpression) != nil }
         // un'altra richiesta, non una risposta
         if c(#" (?:fai|fammi|crea|creami|cancella|elimina|rifai|cambia|modifica|perche|come|cosa|quanto|quale|ieri) "#) && !c(#" (?:cambia|altro) (?:ora|orario|giorno|data) "#) { return nil }
         if c(#" non (?:lo )?(?:pubblic\w+|caric\w+|programm\w+|metter\w+) "#) || c(#"^ (?:(?:ok|no|va bene|per ora|per adesso) )*(?:lo tengo|tienilo|tienimelo|lascialo|lascia stare|lascia perdere|non ora|non adesso|dopo|piu tardi|ci penso|decido (?:io|dopo)|aspetta|no|no grazie|niente)(?: (?:li|qui|cosi|per ora|per adesso|io|dopo|grazie|pubblico io))* $"#) { return .tieni }
+        if c(#"^ (?:(?:ok|no|si) )*(?:adesso|ora|subito) no(?: grazie)? $"#) { return .tieni }
         if c(#"^ (?:(?:un )?(?:altro|un'altra|altra|diverso|cambia) (?:orario|ora|giorno|data|momento)|scelgo io(?: l'ora| quando)?|altro orario) $"#) { return .altro }
         let (ora, minuto, ambigua) = orario(t), g = giorno(t, adesso, cal), parte = fascia(t)
-        let fra = gruppi(#" (?:tra|fra) (un|una|mezz'?|\d{1,3}|due|tre|quattro|cinque|sei|sette) ?(or[ae]|minuti|giorn[oi]|settiman[ae]) "#, t)
+        let fra = gruppi(#" (?:tra|fra) (un|una|mezz'?|\d{1,3}) ?(or[ae]|minuti|giorn[oi]|settiman[ae])(?: e (mezz[ao]|un quarto|tre quarti|\d{1,2})(?: minuti)?)? "#, t)
         if g == nil, ora == nil, parte == nil, fra == nil {
             if c(#"^ (?:(?:si|ok|dai|va bene|perfetto) )*(?:pubblica(?:lo)?|carica(?:lo)?|metti(?:lo)? online|mandalo|fallo uscire|esce)(?: (?:adesso|ora|subito|pure|online|cosi))* $"#) || c(#"^ (?:(?:si|ok) )*(?:adesso|ora|subito)(?: (?:grazie|dai))? $"#) { return .adesso }
             if c(#"^ (?:(?:si|ok|okay|dai|va bene|perfetto|certo) )+(?:cosi |grazie |confermo |procedi |all'ora che dici )?$"#) || c(#"^ (?:(?:si|ok|va bene) )*(?:programma(?:lo)?|confermo|come (?:dici|consigli) tu|quando (?:dici|consigli) tu|a quell'ora|all'ora consigliata)(?: (?:pure|cosi|tu))* $"#) { return .consigliato }
             return nil
         }
         // resta fuori quello che non parla solo di quando: "domani fai un video sui gatti"
-        let resto = t.replacingOccurrences(of: #" (?:un|una|mezz'?|\d+|due|tre|quattro|cinque|sei|sette) ?(?:or[ae]|minuti|giorn[oi]|settiman[ae])(?= )"#, with: " ", options: .regularExpression)
+        let resto = t.replacingOccurrences(of: #" (?:un|una|mezz'?|\d+) ?(?:or[ae]|minuti|giorn[oi]|settiman[ae])(?= )"#, with: " ", options: .regularExpression)
             .split(separator: " ").map(String.init).filter { w in
                 !permesse.contains(w) && w.range(of: #"^\d{1,2}(?:[:.h]\d{2})?$|^20\d{2}$|^\d{1,2}/\d{1,2}(?:/\d{2,4})?$|^(?:luned|marted|mercoled|gioved|venerd)i$|^mezz'?ora$"#, options: .regularExpression) == nil && !mesi.contains(w)
             }
+        // un no che viene dopo un momento lo rifiuta: "domani no", "stasera no grazie", "non domani". Mai un si'. Davanti va bene: "no, meglio domani alle 13"
+        let corpo = t.replacingOccurrences(of: #"^ (?:(?:no|ok|si|va bene|ma|allora|meglio|guarda) )+"#, with: " ", options: .regularExpression)
+        if corpo.contains(" no ") || t.contains(" non "), resto.allSatisfy({ $0 == "non" }) { return .altro }
         guard resto.isEmpty else { return nil }
 
         if let f = fra {
-            let n = ["un": 1, "una": 1, "due": 2, "tre": 3, "quattro": 4, "cinque": 5, "sei": 6, "sette": 7][f[1]] ?? Int(f[1]) ?? 1
+            let n = Int(f[1]) ?? 1, resta = ["mezza": 30, "mezzo": 30, "un quarto": 15, "tre quarti": 45][f[3]] ?? Int(f[3]) ?? 0
+            if !f[3].isEmpty, !f[2].hasPrefix("or") { return .no("Non ho capito quanto: scrivimi per esempio \"tra 2 ore\" o \"domani alle 18\".") }
             let d: Date?
             if f[1].hasPrefix("mezz") { d = adesso.addingTimeInterval(1800) }
-            else if f[2].hasPrefix("or") { d = adesso.addingTimeInterval(Double(n) * 3600) }
+            else if f[2].hasPrefix("or") { d = adesso.addingTimeInterval(Double(n * 60 + resta) * 60) }
             else if f[2].hasPrefix("min") { d = adesso.addingTimeInterval(Double(n) * 60) }
             else {
                 let giorni = f[2].hasPrefix("sett") ? n * 7 : n, base = cal.date(byAdding: .day, value: giorni, to: cal.startOfDay(for: adesso))
@@ -96,15 +102,28 @@ enum SceltaUscita {
         var h = ora ?? migliore(parte, ore), nota: String?
         // "alle 6" di pomeriggio o sera; senza dirlo, "alle 6" nudo di solito e' sera: si sceglie e si dice
         if let o = ora, o >= 1, o <= 11 {
-            if ["sera", "pomeriggio"].contains(parte) { h = o + 12 } else if ambigua, parte == nil, o <= 7 { h = o + 12; nota = "ho inteso le \(h), non le \(o) di mattina" }
+            if parte == "pomeriggio" || parte == "sera" && o > 3 || parte == "notte" && o > 7 { h = o + 12 } else if ambigua, parte == nil, o <= 7 { h = o + 12; nota = "ho inteso le \(h), non le \(o) di mattina" }
         }
+        // mezzanotte e le ore piccole di "stanotte" o "domani sera" vengono DOPO quel giorno
+        if ora == 12, ["sera", "notte"].contains(parte) { h = 0 }
+        let piccole = t.contains(" mezzanotte ") || ora != nil && ["sera", "notte"].contains(parte) && h <= 7
         var base: Date
         switch g {
+        case .giorno(let d)? where piccole:
+            let ancora = cal.isDate(d, inSameDayAs: adesso) && (metti(h, minuto, d, cal) ?? adesso) >= adesso.addingTimeInterval(anticipo)   // detto all'una: "stanotte alle 3" e' fra poco
+            base = ancora ? d : cal.date(byAdding: .day, value: 1, to: d) ?? d
+        case nil where piccole:
+            base = cal.startOfDay(for: adesso)
+            if (metti(h, minuto, base, cal) ?? adesso) < adesso.addingTimeInterval(anticipo) { base = cal.date(byAdding: .day, value: 1, to: base) ?? base }
         case .giorno(let d)?: base = d
         default:
             base = cal.startOfDay(for: adesso)
             // solo l'ora: oggi se fa in tempo, se no domani
             if let d = metti(h, minuto, base, cal), d < adesso.addingTimeInterval(anticipo) { base = cal.date(byAdding: .day, value: 1, to: base) ?? base; nota = [nota, "oggi a quell'ora non si fa in tempo, quindi domani"].compactMap { $0 }.joined(separator: "; ") }
+        }
+        if piccole, let ieri = cal.date(byAdding: .day, value: -1, to: base) {
+            func nome(_ x: Date) -> String { settimana[cal.component(.weekday, from: x) - 1] }
+            nota = "intendo la notte fra \(nome(ieri)) e \(nome(base)) \(cal.component(.day, from: base)) \(mesi[cal.component(.month, from: base) - 1])"
         }
         guard let d = metti(h, minuto, base, cal) else { return .no("Non ho capito l'ora: scrivimi per esempio \"domani alle 18\".") }
         // la notte in cui cambia l'ora legale certe ore non ci sono
@@ -112,7 +131,17 @@ enum SceltaUscita {
         if ora == nil, nota == nil { nota = "l'ora l'ho scelta io fra le migliori del canale" }
         return controlla(d, adesso, nota, cal)
     }
-    private static let permesse: Set<String> = Set("si ok va bene dai perfetto allora no meglio facciamo fallo mettilo metti lo pubblicalo pubblica programmalo programma caricalo carica esce uscire falla per il la lo l' alle all' al a ore ora le verso circa di del della dell' e in sera stasera mattina mattino domattina stamattina pomeriggio pranzo notte stanotte mezzogiorno mezzanotte mezza mezzo un quarto tre quarti oggi domani dopodomani sabato domenica prossimo prossima questo questa sul tardi presto grazie favore pure giorno tra fra una unaora".split(separator: " ").map(String.init))
+    private static let permesse: Set<String> = Set("si ok ma va bene dai perfetto allora no meglio facciamo fallo mettilo metti lo pubblicalo pubblica programmalo programma caricalo carica esce uscire falla per il la lo l' alle all' al a ore ora le verso circa di del della dell' e in sera stasera mattina mattino domattina stamattina pomeriggio pranzo notte stanotte mezzogiorno mezzanotte mezza mezzo un quarto tre quarti oggi domani dopodomani sabato domenica prossimo prossima questo questa sul tardi presto grazie favore pure giorno tra fra una unaora".split(separator: " ").map(String.init))
+
+    private static let numeri = ["uno", "due", "tre", "quattro", "cinque", "sei", "sette", "otto", "nove", "dieci", "undici", "dodici", "tredici", "quattordici", "quindici", "sedici", "diciassette", "diciotto", "diciannove", "venti", "ventuno", "ventidue", "ventitre"]
+    /// "alle otto e trenta" -> "alle 8 e 30", "tra dieci minuti" -> "tra 10 minuti". Solo dove ci va un'ora o una durata.
+    private static func cifre(_ s: String) -> String {
+        var t = s
+        for (i, n) in (numeri.enumerated().map { ($0.offset + 1, $0.element) } + [(30, "trenta"), (40, "quaranta"), (45, "quarantacinque"), (50, "cinquanta")]) {
+            t = t.replacingOccurrences(of: #"( (?:alle|ore|le|tra|fra) | \d{1,2} e | or[ae] e )\#(n)'?(?= )(?! quarti)"#, with: "$1\(i)", options: .regularExpression)
+        }
+        return t
+    }
 
     private static func controlla(_ d: Date, _ adesso: Date, _ nota: String?, _ cal: Calendar) -> Risposta {
         if d < adesso.addingTimeInterval(anticipo - 1) { return .no(d <= adesso ? "Quell'ora e' gia' passata. Dimmi un'altra ora, oppure \"adesso\"." : "E' troppo vicino: fra caricamento e controlli servono almeno 20 minuti. Dimmi un'altra ora, oppure \"adesso\".") }
@@ -131,7 +160,7 @@ enum SceltaUscita {
     /// L'ora detta. `ambigua`: senza minuti ne' parte del giorno, "alle 6" puo' essere mattina o sera.
     private static func orario(_ t: String) -> (Int?, Int, Bool) {
         if t.contains(" mezzogiorno ") { return (12, t.contains(" e mezza ") || t.contains(" e mezzo ") ? 30 : 0, false) }
-        if t.contains(" mezzanotte ") { return (0, 0, false) }
+        if t.contains(" mezzanotte ") { return (0, t.contains(" e mezza ") || t.contains(" e mezzo ") ? 30 : 0, false) }
         // "le 3/1" e' una data, "il 18" un giorno: per l'ora serve "alle", "ore", "le" oppure 18:30
         guard let g = gruppi(#" (?:alle|ore|le|verso le|all')(?: ore)? ?(\d{1,2}|una)(?:[:.h](\d{2})| e (\d{2}|mezza|mezzo|un quarto|tre quarti))?(?=[ ])"#, t) ?? gruppi(#" (\d{1,2})[:h](\d{2})()(?=[ ])"#, t) else { return (nil, 0, false) }
         let h = g[1] == "una" ? 13 : Int(g[1]) ?? 99, m = Int(g[2]) ?? ["mezza": 30, "mezzo": 30, "un quarto": 15, "tre quarti": 45][g[3]] ?? Int(g[3]) ?? 0
