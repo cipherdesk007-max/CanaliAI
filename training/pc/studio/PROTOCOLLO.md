@@ -12,7 +12,7 @@ Tutto passa da file nella cartella Documents dell'app (AFC, solo USB): nessuna p
 
 | File | Chi scrive | Cosa contiene |
 |---|---|---|
-| `mac.json` | Mac, ogni 4-9 s | `{v, mac, video:{pronto, secondi_per_secondo, secondi_fissi, motivo}, testo:{pronto, modello, parole_al_secondo, motivo}, occupato}` |
+| `mac.json` | Mac, ogni 4-9 s | `{v, mac, video:{pronto, secondi_per_secondo, secondi_fissi, cavo_secondi_per_secondo, motivo}, testo:{pronto, modello, caratteri_al_secondo, motivo}, occupato}` |
 | `scena/<sha256>/` | app | `index.html` e `scene.bundle.js` dell'app installata; il nome è lo sha256 dei due file uno dopo l'altro |
 | `<ID>/lavoro.json` | app | `{v, id, tipo, creato, video \| testo}` |
 | `<ID>/presa.json` | Mac | "lo faccio io" |
@@ -39,7 +39,16 @@ Tutto passa da file nella cartella Documents dell'app (AFC, solo USB): nessuna p
 6. **L'app che si chiude** ricorda il lavoro affidato: al riavvio lo importa, lo aspetta o lo rifà.
 7. **Versioni diverse**: il Mac risponde `errore`, l'app ignora un `mac.json` di un'altra versione. In tutti e due i casi lavora l'iPhone.
 
-## Chi fa il video
-Il Mac misura da solo i millesimi a fotogramma su più aspetti e formati, e la voce. Poi corregge con i tempi veri degli ultimi 5 video.
-L'app misura i video fatti dall'iPhone. Il Mac lavora se il suo tempo previsto è almeno il 5% più basso.
-Finché l'iPhone non ha mai fatto un video si prova il Mac, se è sotto i 20 secondi per secondo di video. Nelle impostazioni si può forzare.
+## Chi lavora
+L'iPhone è il lavoratore principale e sa fare tutto da solo. Un video lo fa sempre un apparecchio solo, per intero. Il Mac entra:
+- **in parallelo**, quando l'autopilota ha altri video da fare: il Mac ne fa uno mentre l'iPhone fa gli altri, se finisce prima di
+  quando l'iPhone da solo sarebbe arrivato in fondo. Un video non finito torna all'iPhone;
+- **al posto dell'iPhone**, se il suo tempo totale (disegno, voce, unione e copia sul cavo) è almeno un quinto più basso;
+- se l'iPhone è **caldo o quasi scarico**, o se tocchi **«Fallo sul Mac»**.
+
+Finché non ci sono le misure di tutti e due, lavora l'iPhone (tranne con «Fallo sul Mac»; con l'iPhone affaticato basta la misura del Mac).
+- Mac: millesimi a fotogramma su più aspetti, voce e copia sul cavo, poi i tempi veri degli ultimi 5 video.
+- iPhone: i tempi veri dei suoi video e dei suoi testi.
+
+I **testi** si decidono a parte, con la stessa regola. «Testi più curati col Mac» li manda al modello più grande: è una scelta di qualità, non
+di velocità, ed è spenta. La **voce** viaggia col video: da sola cambierebbe la voce del canale senza far risparmiare tempo.

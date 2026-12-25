@@ -36,12 +36,12 @@
   const VEL = { testo4b: "Qwen3.5 4B", testo9b: "Qwen3.5 9B" }; let vecchio = "";
   function mostra(d) {
     const m = d.misura, corso = d.coda.find((j) => j.stato === "corso");
-    q.stato.textContent = corso ? "Sto lavorando per l'iPhone" : d.lavoro ? "Misuro la velocità di questo Mac" : d.video.pronto ? "Pronto a fare i video" : "I video li fa l'iPhone";
-    q.sotto.textContent = corso ? "Lascia l'iPhone collegato. Se lo stacchi, il video lo fa lui." : d.lavoro ? "Ci vuole un minuto o due." : d.video.pronto ? "Quando l'iPhone è collegato e gli conviene, manda qui i video da fare." : d.video.motivo || "";
+    q.stato.textContent = corso ? "Sto lavorando per l'iPhone" : d.lavoro ? d.lavoro.titolo : d.video.pronto ? "Pronto a fare i video" : "Fa tutto l'iPhone";
+    q.sotto.textContent = corso ? "Lascia l'iPhone collegato. Se lo stacchi, il video lo fa lui." : d.lavoro ? "Ci vuole qualche minuto." : d.video.pronto ? "Il lavoro principale lo fa l'iPhone. Il Mac lo aiuta quando i video sono più di uno, quando è chiaramente più veloce, o quando tocchi «Fallo sul Mac»." : d.video.motivo || "";
     q.prepara.hidden = d.scarica || !d.pezzi.some((p) => !p.pronto && p.nome !== "testo9b"); q.ferma.hidden = !d.scarica;
     q.velo.textContent = !m ? "Ancora da misurare: succede da solo quando l'iPhone è collegato." : m.errore ? m.errore : m.software ? "Attenzione: la scheda grafica non si usa, quindi il Mac è lento." : `Scheda grafica: ${m.grafica}. Strada scelta: ${m.strada}.`;
     q.numeri.replaceChildren(...(m && m.ms_fotogramma ? [numero(cifre(m.reale || m.secondi_per_secondo), "secondi di lavoro per ogni secondo di video"), numero(Math.round(m.ms_fotogramma), "millesimi a fotogramma")] : []));
-    q.testi.textContent = d.testo.pronto ? `Li scrive ${VEL[d.testo.modello]}, con le stesse istruzioni e gli stessi controlli dell'iPhone.${Object.entries(d.testo.velocita).map(([k, v]) => ` ${VEL[k]}: ${cifre(v)} parti di parola al secondo.`).join("")}` : `Per ora li scrive l'iPhone: ${d.testo.motivo}.`;
+    q.testi.textContent = d.testo.pronto ? `Li scrive l'iPhone. Se nell'app accendi «Testi più curati col Mac», li scrive ${VEL[d.testo.modello]}, con le stesse istruzioni e gli stessi controlli dell'iPhone.${Object.entries(d.testo.misure).map(([k, v]) => ` ${VEL[k]}: risponde alla domanda di prova in ${tempo(v.secondi)}.`).join("")}` : `Li scrive l'iPhone: ${d.testo.motivo}.`;
     q.spento.checked = Boolean(d.preferenze.spento); q.testiSpenti.checked = Boolean(d.preferenze.testi_spenti);
     const f = JSON.stringify([d.coda, d.pezzi, d.testo.modello, Math.floor(Date.now() / 5000)]); if (f === vecchio) return; vecchio = f;
     q.coda.replaceChildren(...(d.coda.length ? d.coda.map(riga) : [E("p", { className: "dim", textContent: "Nessun video. Quando ne crei uno sull'iPhone collegato, lo vedi qui." })])); q.pezzi.replaceChildren(...d.pezzi.map((p) => pezzo(p, d)));

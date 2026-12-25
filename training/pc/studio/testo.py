@@ -8,13 +8,33 @@ import http.client, json, os, shutil, signal, socket, subprocess, time
 from comune import HOME, RISULTATI, leggi_json, log, scrivi_json
 from . import pezzi
 
-MODELLI = {   # memoria = GB liberi che servono per caricarlo senza usare il disco
-    "testo4b": {"nome": "Qwen3.5 4B", "memoria": 4.2},
-    "testo9b": {"nome": "Qwen3.5 9B", "memoria": 7.5},
+
+
+class Llama:
+    """Il motore: un programma che risponde come OpenAI su un file socket. Per cambiarlo basta un'altra classe cosi' e una voce in MOTORI.
+    (Colibri' valutato a dicembre 2026: niente versione pronta per Mac Intel, andrebbe compilato, e ascolta su una porta. Vedi AGGANCI.md.)"""
+
+    @staticmethod
+    def programma():
+        return pezzi.llama()
+
+    @staticmethod
+    def comando(programma, modello, via, fili):
+        return [programma, "-m", str(modello), "--host", via, "-t", str(fili), "-c", str(CONTESTO), "-np", "1", "--jinja", "--no-webui", "--offline"]
+
+
+MOTORI = {"llama": Llama}
+MODELLI = {   # memoria = GB liberi che servono per caricarlo senza usare il disco; dal piu' piccolo al piu' bravo
+    "testo4b": {"nome": "Qwen3.5 4B", "memoria": 4.2, "motore": "llama"},
+    "testo9b": {"nome": "Qwen3.5 9B", "memoria": 7.5, "motore": "llama"},
 }
+PROVA = {"system": "Sei lo sceneggiatore di un canale YouTube italiano di divulgazione. Rispondi solo con JSON valido, senza altro testo. " * 6,
+         "prompt": "Argomento: perche' il cielo e' blu. Scrivi 6 frasi brevi da leggere ad alta voce, la prima e' un gancio. Formato: {\"lines\": [\"...\"]}",
+         "massimo": 220, "temperatura": 0.0}
+PAZIENZA = 75              # secondi per la domanda di prova: il modello piu' bravo che ci sta diventa quello di partenza
 CONTESTO = 8192
 RIPOSO = 180               # secondi senza domande prima di liberare la memoria
-SCELTA = HOME / "studio" / "testo.json"        # {"modello", "velocita": {nome: parole al secondo}}
+SCELTA = HOME / "studio" / "testo.json"        # {"modello": scelto a mano, "misure": {nome: {"caratteri_s", "secondi"}}}
 
 
 class NonDisponibile(RuntimeError):
@@ -45,24 +65,45 @@ class Testi:
     # ---- scelta
 
     def scelto(self):
-        """Il modello da usare: quello scelto nella finestra se c'e', altrimenti il primo scaricato."""
+        """Quello scelto nella finestra; se no il piu' bravo che nella prova e' stato abbastanza svelto; se no il piu' piccolo."""
+        pronti = [m for m in MODELLI if pezzi.pronto(m)]
         s = (leggi_json(SCELTA, {}) or {}).get("modello")
-        return next((m for m in (s, "testo4b", "testo9b") if m in MODELLI and pezzi.pronto(m)), None)
+        if s in pronti:
+            return s
+        svelti = [m for m in pronti if (self.misure().get(m) or {}).get("secondi", 1e9) <= PAZIENZA]
+        return (svelti or pronti[:1] or [None])[-1]
 
     def scegli(self, m):
         scrivi_json(SCELTA, dict(leggi_json(SCELTA, {}) or {}, modello=m))
         self.ferma()
 
-    def velocita(self, m=None):
-        return ((leggi_json(SCELTA, {}) or {}).get("velocita") or {}).get(m or self.scelto())
+    def misure(self):
+        return (leggi_json(SCELTA, {}) or {}).get("misure") or {}
+
+    def da_misurare(self):
+        """I modelli pronti mai provati su questo Mac."""
+        return [m for m in MODELLI if MOTORI[MODELLI[m]["motore"]].programma() and pezzi.pronto(m) and m not in self.misure()
+                and ram_libera() >= MODELLI[m]["memoria"]]
+
+    def misura(self, annulla=lambda: False):
+        """Una domanda tipo a ogni modello mai provato: caratteri al secondo, lettura della domanda compresa."""
+        for m in self.da_misurare():
+            self.avvia(annulla, m)
+            t = time.time()
+            testo, _ = self.chiedi(PROVA, annulla=annulla, modello=m)
+            sec = max(0.1, time.time() - t)
+            s = leggi_json(SCELTA, {}) or {}
+            scrivi_json(SCELTA, dict(s, misure=dict(s.get("misure") or {}, **{m: {"caratteri_s": round(len(testo) / sec, 1), "secondi": round(sec, 1)}})))
+            log(f"testi: {MODELLI[m]['nome']} risponde alla domanda di prova in {sec:.0f} secondi")
+        self.ferma()
 
     def stato(self):
         """(pronto, motivo)"""
-        if not pezzi.llama():
-            return False, "manca il programma per i testi"
         m = self.scelto()
         if not m:
             return False, "manca il modello per i testi"
+        if not MOTORI[MODELLI[m]["motore"]].programma():
+            return False, "manca il programma per i testi"
         if self.caricato != m and ram_libera() < MODELLI[m]["memoria"]:
             return False, "memoria del Mac piena"
         return True, None
@@ -80,11 +121,12 @@ class Testi:
             pass
         self.pid.unlink(missing_ok=True)
 
-    def avvia(self, annulla=lambda: False):
+    def avvia(self, annulla=lambda: False, modello=None):
         ok, motivo = self.stato()
         if not ok:
             raise NonDisponibile(motivo)
-        m = self.scelto()
+        m = modello or self.scelto()
+        motore = MOTORI[MODELLI[m]["motore"]]
         if self.p and self.p.poll() is None and self.caricato == m:
             return m
         self.ferma()
@@ -99,8 +141,7 @@ class Testi:
         fili = psutil.cpu_count(logical=False) or 4
         RISULTATI.mkdir(parents=True, exist_ok=True)
         with open(RISULTATI / "testi.txt", "w") as reg:
-            self.p = subprocess.Popen([pezzi.llama(), "-m", str(pezzi.dove(m) / "modello.gguf"), "--host", self.via, "-t", str(fili), "-c", str(CONTESTO), "-np", "1",
-                                       "--jinja", "--no-webui", "--offline"], stdin=subprocess.DEVNULL, stdout=reg, stderr=subprocess.STDOUT, start_new_session=True)
+            self.p = subprocess.Popen(motore.comando(motore.programma(), pezzi.dove(m) / "modello.gguf", self.via, fili), stdin=subprocess.DEVNULL, stdout=reg, stderr=subprocess.STDOUT, start_new_session=True)
         self.pid.write_text(str(self.p.pid))
         fine = time.time() + 180
         while time.time() < fine:
@@ -126,12 +167,12 @@ class Testi:
         finally:
             c.close()
 
-    def chiedi(self, t, su_parole=lambda n: None, annulla=lambda: False):
+    def chiedi(self, t, su_parole=lambda n: None, annulla=lambda: False, modello=None):
         """La risposta del modello. `su_parole` riceve quante parti ha scritto finora."""
-        m = self.avvia(annulla)
+        m = self.avvia(annulla, modello)
         corpo = {"messages": [{"role": "system", "content": t["system"]}, {"role": "user", "content": t["prompt"]}], "temperature": t["temperatura"],
-                 "max_tokens": t["massimo"], "stream": True, "chat_template_kwargs": {"enable_thinking": False}, "timings_per_token": False}
-        c, out, n, tempi = _Unix(self.via, 600), [], 0, None
+                 "max_tokens": t["massimo"], "stream": True, "chat_template_kwargs": {"enable_thinking": False}}
+        c, out, n = _Unix(self.via, 600), [], 0
         try:
             c.request("POST", "/v1/chat/completions", json.dumps(corpo), {"Content-Type": "application/json"})
             r = c.getresponse()
@@ -145,7 +186,6 @@ class Testi:
                 o = json.loads(riga[6:])
                 if "error" in o:
                     raise RuntimeError(str(o["error"].get("message", "errore"))[:200])
-                tempi = o.get("timings") or tempi
                 for s in o.get("choices", []):
                     if x := (s.get("delta") or {}).get("content"):
                         out.append(x)
@@ -157,9 +197,6 @@ class Testi:
         finally:
             c.close()
             self.usato = time.time()
-        if tempi and tempi.get("predicted_per_second"):
-            s = leggi_json(SCELTA, {}) or {}
-            scrivi_json(SCELTA, dict(s, velocita=dict(s.get("velocita") or {}, **{m: round(tempi["predicted_per_second"], 1)})))
         return "".join(out), MODELLI[m]["nome"]
 
     def ferma(self):

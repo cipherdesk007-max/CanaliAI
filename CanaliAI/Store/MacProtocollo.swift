@@ -37,12 +37,15 @@ struct MacPresenza: Codable, Equatable {
         var secondi_per_secondo: Double?
         /// Secondi fissi per ogni video (avvio, voce, unione).
         var secondi_fissi: Double?
+        /// Secondi per copiare nell'iPhone un secondo di video, misurati su questo cavo.
+        var cavo_secondi_per_secondo: Double?
         var motivo: String?
     }
     struct Testo: Codable, Equatable {
         var pronto: Bool
         var modello: String?
-        var parole_al_secondo: Double?
+        /// Caratteri di risposta al secondo su una domanda tipo, lettura della domanda compresa.
+        var caratteri_al_secondo: Double?
         var motivo: String?
     }
     var v: Int
@@ -294,12 +297,36 @@ struct MacCartella {
     }
 }
 
-/// Mac o telefono? Si decide sui tempi misurati.
+/// iPhone o Mac? L'iPhone e' il lavoratore principale: il Mac entra solo se i tempi MISURATI su tutti e due dicono che conviene,
+/// se l'iPhone e' affaticato (caldo o quasi scarico) o se lo chiede l'utente. Si decide per tipo di lavoro.
+/// La voce viaggia col video: non si manda da sola, perche' cambierebbe la voce del canale senza risparmiare tempo.
 enum MacScelta {
-    /// - telefono: secondi di lavoro per secondo di video misurati su questo iPhone (nil = mai misurato).
-    static func conviene(_ mac: MacPresenza.Video, durata: Double, telefono: Double?) -> Bool {
-        guard mac.pronto, let r = mac.secondi_per_secondo, r.isFinite, r > 0 else { return false }
-        guard let t = telefono, t.isFinite, t > 0 else { return r <= 20 }   // prima volta: si prova il Mac, se non e' un disastro
-        return r * durata + (mac.secondi_fissi ?? 0) < t * durata * 0.95    // a parita' lavora il telefono: niente cavo di mezzo
+    /// "Chiaramente" piu' veloce: almeno un quinto di tempo in meno.
+    static let chiaro = 0.8
+
+    /// Tempo totale col Mac: disegno, parte fissa e copia sul cavo. nil finche' non sono misurati.
+    static func totale(_ v: MacPresenza.Video, durata: Double) -> Double? {
+        guard let r = v.secondi_per_secondo, let c = v.cavo_secondi_per_secondo, r.isFinite, c.isFinite, r > 0, c >= 0 else { return nil }
+        return (r + c) * durata + (v.secondi_fissi ?? 0)
+    }
+
+    /// - telefono: secondi di lavoro per secondo di video, misurati su questo iPhone (nil = mai misurato).
+    /// - altri: video ancora da fare oltre a questo. L'iPhone fa quelli mentre il Mac fa questo: basta che il Mac finisca prima
+    ///   di quando l'iPhone, da solo, sarebbe arrivato in fondo.
+    static func video(_ v: MacPresenza.Video, durata: Double, telefono: Double?, affaticato: Bool = false, scelto: Bool = false, altri: Int = 0) -> Bool {
+        guard v.pronto else { return false }
+        if scelto { return true }
+        guard let mac = totale(v, durata: durata) else { return false }
+        if affaticato { return mac <= 40 * durata }
+        guard let t = telefono, t.isFinite, t > 0 else { return false }
+        return altri > 0 ? mac <= t * durata * Double(altri + 1) : mac < t * durata * chiaro
+    }
+
+    /// `curati`: l'utente vuole il modello piu' grande anche se ci mette di piu' (qualita', non velocita').
+    static func testo(_ t: MacPresenza.Testo, telefono: Double?, affaticato: Bool = false, curati: Bool = false) -> Bool {
+        guard t.pronto else { return false }
+        if curati || affaticato { return true }
+        guard let m = t.caratteri_al_secondo, let i = telefono, m > 0, i > 0 else { return false }
+        return m * chiaro > i
     }
 }

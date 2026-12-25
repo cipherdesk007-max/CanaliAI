@@ -3,28 +3,27 @@ import CryptoKit
 import SwiftUI
 import UIKit
 
-/// Il Mac collegato col cavo fa i video (e scrive i testi) al posto dell'iPhone, quando conviene.
-/// Senza Mac, o se qualcosa va storto, l'iPhone fa tutto da solo come sempre. Le regole stanno in MacProtocollo.swift.
+/// L'iPhone fa tutto da solo. Se il Mac e' collegato col cavo, aiuta: fa un video mentre l'iPhone ne fa un altro, oppure lo fa al suo
+/// posto quando e' chiaramente piu' veloce, quando l'iPhone e' affaticato o quando lo chiedi tu. Le regole stanno in MacProtocollo.swift.
+/// Ogni video lo fa un apparecchio solo, per intero.
 ///
-/// Agganci nel resto dell'app (tre righe):
-///   AppStore.init                 MacStudio.shared.avvia(self)
-///   AppStore.render, all'inizio   if await MacStudio.shared.prova(project, canale: channel, store: self) { return }
-///   AppStore.team                 AgentTeam(engine: MacStudio.shared.scrittore(engine)) …
+/// Agganci nel resto dell'app (vedi training/pc/studio/AGGANCI.md): AppStore.init, team, render, runAutopilot; una sezione e un pulsante.
 @MainActor
 final class MacStudio: ObservableObject {
     static let shared = MacStudio()
 
     enum Modo: String, CaseIterable, Identifiable {
-        case auto, mac, telefono
+        case auto, telefono
         var id: String { rawValue }
-        var label: String { switch self { case .auto: "Il più veloce"; case .mac: "Sempre il Mac, se collegato"; case .telefono: "Sempre l'iPhone" } }
+        var label: String { self == .auto ? "iPhone, con l'aiuto del Mac" : "Solo l'iPhone" }
     }
 
     @Published var modo: Modo = Modo(rawValue: UserDefaults.standard.string(forKey: "macStudio.modo") ?? "") ?? .auto {
         didSet { UserDefaults.standard.set(modo.rawValue, forKey: "macStudio.modo") }
     }
-    @Published var testiDalMac: Bool = UserDefaults.standard.object(forKey: "macStudio.testi") as? Bool ?? true {
-        didSet { UserDefaults.standard.set(testiDalMac, forKey: "macStudio.testi") }
+    /// Modello piu' grande sul Mac per i testi: piu' curati ma piu' lenti. Spento finche' non lo chiedi.
+    @Published var testiCurati: Bool = UserDefaults.standard.bool(forKey: "macStudio.testiCurati") {
+        didSet { UserDefaults.standard.set(testiCurati, forKey: "macStudio.testiCurati") }
     }
     @Published private(set) var mac: MacPresenza?
     /// Cosa sta succedendo, in italiano: si mostra nelle impostazioni.
@@ -36,12 +35,28 @@ final class MacStudio: ObservableObject {
         set { UserDefaults.standard.set(newValue ?? 0, forKey: "macStudio.tempoTelefono") }
     }
 
-    /// Il video affidato al Mac: resta scritto, cosi' se l'app si chiude al riavvio non si perde e non si rifa'.
-    private struct Aperto: Codable { var lavoro: String; var progetto: UUID }
-    private var aperto: Aperto? {
-        get { UserDefaults.standard.data(forKey: "macStudio.aperto").flatMap { try? JSONDecoder().decode(Aperto.self, from: $0) } }
-        set { UserDefaults.standard.set(newValue.flatMap { try? JSONEncoder().encode($0) }, forKey: "macStudio.aperto") }
+    /// Caratteri al secondo dei testi scritti da questo iPhone.
+    private(set) var testoTelefono: Double? {
+        get { let v = UserDefaults.standard.double(forKey: "macStudio.testoTelefono"); return v > 0 ? v : nil }
+        set { UserDefaults.standard.set(newValue ?? 0, forKey: "macStudio.testoTelefono") }
     }
+    /// iPhone caldo, oppure quasi scarico e non in carica.
+    var affaticato: Bool {
+        let calore = ProcessInfo.processInfo.thermalState
+        UIDevice.current.isBatteryMonitoringEnabled = true
+        let b = UIDevice.current
+        return calore == .serious || calore == .critical || (b.batteryState == .unplugged && b.batteryLevel >= 0 && b.batteryLevel < 0.2)
+    }
+
+    /// I video affidati al Mac (progetto -> lavoro): restano scritti, cosi' se l'app si chiude non si perdono e non si rifanno.
+    private var aperti: [String: String] {
+        get { UserDefaults.standard.dictionary(forKey: "macStudio.aperti") as? [String: String] ?? [:] }
+        set { UserDefaults.standard.set(newValue, forKey: "macStudio.aperti") }
+    }
+    /// Video che il Mac fa mentre l'iPhone fa altro. true = finito e importato.
+    private var insieme: [UUID: Task<Bool, Never>] = [:]
+    private var scelti: Set<UUID> = []          // "Fallo sul Mac"
+    private var soloIPhone: Set<UUID> = []      // tornati indietro dal Mac: non si rimandano
 
     private let cartella = MacCartella(documenti: FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0])
     private var scena: String?
@@ -86,27 +101,76 @@ final class MacStudio: ObservableObject {
             v.isExcludedFromBackup = true          // passaggi di lavoro: niente copie su iCloud
             try? u.setResourceValues(v)
         }
-        if aperto == nil { stato = riposo() }
+        if aperti.isEmpty { stato = riposo() }
     }
 
     private func riposo() -> String {
         guard let mac else { return "Mac non collegato: fa tutto l'iPhone." }
-        if modo == .telefono { return "Mac collegato, ma hai scelto di fare i video con l'iPhone." }
-        guard mac.video.pronto else { return "Mac collegato, i video li fa ancora l'iPhone. " + (mac.video.motivo ?? "") }
-        if modo == .auto, !MacScelta.conviene(mac.video, durata: 45, telefono: tempoTelefono) { return "Mac collegato, ma l'iPhone è più veloce: i video li fa lui." }
-        return "Mac collegato: i prossimi video li fa lui."
+        if modo == .telefono { return "Mac collegato, ma hai scelto di usare solo l'iPhone." }
+        guard mac.video.pronto else { return "Mac collegato, i video li fa l'iPhone. " + (mac.video.motivo ?? "") }
+        guard MacScelta.totale(mac.video, durata: 45) != nil else { return "Mac collegato: sto ancora misurando la sua velocità. Intanto fa tutto l'iPhone." }
+        guard tempoTelefono != nil else { return "Mac collegato. Il primo video lo fa l'iPhone, così so chi è più veloce." }
+        if MacScelta.video(mac.video, durata: 45, telefono: tempoTelefono) { return "Mac collegato: è più veloce, i prossimi video li fa lui." }
+        return "Mac collegato: i video li fa l'iPhone, il Mac aiuta quando ce ne sono più di uno."
     }
 
     // MARK: video
 
-    /// true = il video e' pronto, fatto dal Mac. false = lo deve fare l'iPhone (si prosegue come sempre).
-    func prova(_ project: VideoProject, canale: Channel, store: AppStore) async -> Bool {
-        guarda()
-        let durata = max(20, Double(project.shots.reduce(0) { $0 + $1.narration.split(separator: " ").count }) / 2.4)
-        guard modo != .telefono, let mac, mac.video.pronto, let scena,
-              modo == .mac || MacScelta.conviene(mac.video, durata: durata, telefono: tempoTelefono)
-        else { cronometro = (project.id, Date()); return false }
+    private static func durata(_ p: VideoProject) -> Double { max(20, Double(p.shots.reduce(0) { $0 + $1.narration.split(separator: " ").count }) / 2.4) }
 
+    /// Pulsante "Fallo sul Mac": vale per il prossimo rendering di questo video.
+    func fallo(_ id: UUID) { scelti.insert(id); soloIPhone.remove(id) }
+
+    /// All'inizio di AppStore.render. true = il video e' pronto, fatto dal Mac. false = lo fa l'iPhone (si prosegue come sempre).
+    func prova(_ project: VideoProject, canale: Channel, store: AppStore) async -> Bool {
+        if let t = insieme[project.id] {              // lo sta gia' facendo il Mac: un video lo fa un apparecchio solo
+            if await t.value { insieme[project.id] = nil; aperti[project.id.uuidString] = nil; return true }
+            insieme[project.id] = nil
+            aperti[project.id.uuidString] = nil
+            soloIPhone.insert(project.id)
+        }
+        guarda()
+        let scelto = scelti.remove(project.id) != nil
+        if !soloIPhone.contains(project.id), modo != .telefono || scelto, insieme.isEmpty, let mac,
+           MacScelta.video(mac.video, durata: Self.durata(project), telefono: tempoTelefono, affaticato: affaticato, scelto: scelto),
+           let (id, p) = manda(project, canale: canale, store: store) {
+            let fatto = await segui(id, p, canale: canale, store: store, davanti: true)
+            aperti[p.id.uuidString] = nil
+            if fatto { return true }
+        } else if scelto { store.log("Mac", "il Mac non è pronto: il video lo fa l'iPhone") }
+        soloIPhone.remove(project.id)
+        cronometro = (project.id, Date())
+        return false
+    }
+
+    /// Nell'autopilota, quando restano altri video da fare: il Mac fa questo mentre l'iPhone passa al prossimo. false = lo fa l'iPhone.
+    func affida(_ project: VideoProject, altri: Int, store: AppStore) -> Bool {
+        guarda()
+        guard modo != .telefono, altri > 0, insieme.isEmpty, let mac, let canale = store.channel(project.channelId),
+              MacScelta.video(mac.video, durata: Self.durata(project), telefono: tempoTelefono, affaticato: affaticato, altri: altri),
+              let (id, p) = manda(project, canale: canale, store: store) else { return false }
+        insieme[p.id] = Task { await self.segui(id, p, canale: canale, store: store, davanti: false) }
+        return true
+    }
+
+    /// Alla fine del giro: aspetta i video del Mac; quelli non finiti (cavo staccato, errore) tornano all'iPhone.
+    func raccogli(_ store: AppStore) async {
+        for (id, t) in insieme {
+            let fatto = await withTaskCancellationHandler { await t.value } onCancel: { t.cancel() }
+            insieme[id] = nil
+            if !fatto, var p = store.projects.first(where: { $0.id == id }) {
+                if Task.isCancelled { p.status = .draft; store.update(p) } else {
+                    soloIPhone.insert(id)
+                    await store.render(p)
+                }
+            }
+            aperti[id.uuidString] = nil
+        }
+    }
+
+    /// Scrive il lavoro per il Mac. nil = non riuscito, lo fa l'iPhone.
+    private func manda(_ project: VideoProject, canale: Channel, store: AppStore) -> (String, VideoProject)? {
+        guard let scena else { return nil }
         var p = project
         RuleBook.enforce(&p, channel: canale)
         p.status = .rendering
@@ -121,34 +185,36 @@ final class MacStudio: ObservableObject {
         let l = MacLavoro.video(p, canale: canale, audio: q, scena: scena)
         do { try cartella.consegnaAlMac(l) } catch {
             store.log("Mac", "non riesco a preparare il lavoro (\(error.localizedDescription)): il video lo fa l'iPhone")
-            cronometro = (project.id, Date())
-            return false
+            return nil
         }
-        aperto = Aperto(lavoro: l.id, progetto: p.id)
+        aperti[p.id.uuidString] = l.id
         store.update(p)
         store.log("Mac", "video affidato al Mac: \(p.youtubeTitle)")
-        if await segui(l.id, p, canale: canale, store: store) { return true }
-        cronometro = (project.id, Date())
-        return false
+        return (l.id, p)
     }
 
     /// Aspetta il Mac e importa il video. false = lavoro ritirato, tocca all'iPhone.
-    private func segui(_ id: String, _ project: VideoProject, canale: Channel, store: AppStore) async -> Bool {
+    private func segui(_ id: String, _ project: VideoProject, canale: Channel, store: AppStore, davanti: Bool) async -> Bool {
+        // `davanti`: l'app aspetta proprio questo video. Se no l'iPhone intanto lavora, e barra e anteprima sono sue.
         let primaBusy = store.busy
-        store.progress = 0
-        UIApplication.shared.isIdleTimerDisabled = true
-        defer { store.busy = primaBusy; store.previewFrame = nil; UIApplication.shared.isIdleTimerDisabled = false; aperto = nil; stato = riposo() }
-        await MLXEngine.shared.unload()
+        if davanti {
+            store.progress = 0
+            UIApplication.shared.isIdleTimerDisabled = true
+            await MLXEngine.shared.unload()
+        }
+        defer {
+            if davanti { store.busy = primaBusy; store.previewFrame = nil; UIApplication.shared.isIdleTimerDisabled = false }
+            stato = riposo()
+        }
         let inizio = Date()
         var ultimo: MacStato?, cambiato = Date(), foto = Date.distantPast
         while true {
             let s = cartella.stato(id)
             if s != ultimo { ultimo = s; cambiato = Date() }
             stato = Self.frase(s)
-            store.busy = stato
-            store.progress = s?.progresso ?? 0
+            if davanti { store.busy = stato; store.progress = s?.progresso ?? 0 }
             let u = cartella.lavoro(id)?.appendingPathComponent("anteprima.jpg")
-            if let u, let d = (try? FileManager.default.attributesOfItem(atPath: u.path))?[.modificationDate] as? Date, d != foto {
+            if davanti, let u, let d = (try? FileManager.default.attributesOfItem(atPath: u.path))?[.modificationDate] as? Date, d != foto {
                 foto = d
                 if let img = UIImage(contentsOfFile: u.path) { store.previewFrame = img }
             }
@@ -196,24 +262,28 @@ final class MacStudio: ObservableObject {
         p.lastError = nil
         store.update(p)
         c.elimina(id)
-        store.progress = 1
         store.log("Mac", String(format: "video pronto: %.0f s di video fatti in %.0f s%@", p.totalDuration, e.video?.secondi_lavoro ?? 0, e.video?.lufs.map { String(format: ", %.1f LUFS", $0) } ?? ""))
     }
 
-    /// Dopo una chiusura dell'app: il video affidato al Mac si recupera, oppure si rifa'. I lavori senza padrone si tolgono.
+    /// Dopo una chiusura dell'app: i video affidati al Mac si recuperano, oppure li rifa' l'iPhone. I lavori senza padrone si tolgono.
     private func riprendi(_ store: AppStore) async {
-        let a = aperto
-        for id in cartella.aperti() where id != a?.lavoro { _ = cartella.ritira(id, motivo: "app riavviata"); cartella.elimina(id) }
-        guard let a else { return }
-        guard let p = store.projects.first(where: { $0.id == a.progetto }), p.status == .rendering, let canale = store.channel(p.channelId) else {
-            cartella.elimina(a.lavoro)               // gia' importato, o video cancellato
-            aperto = nil
-            return
+        let a = aperti
+        for id in cartella.aperti() where !a.values.contains(id) { _ = cartella.ritira(id, motivo: "app riavviata"); cartella.elimina(id) }
+        for (progetto, lavoro) in a {
+            guard let p = store.projects.first(where: { $0.id.uuidString == progetto }), p.status == .rendering, let canale = store.channel(p.channelId) else {
+                cartella.elimina(lavoro)             // gia' importato, o video cancellato
+                aperti[progetto] = nil
+                continue
+            }
+            store.log("Mac", "riprendo il video affidato al Mac: \(p.youtubeTitle)")
+            if insieme[p.id] == nil { insieme[p.id] = Task { await self.segui(lavoro, p, canale: canale, store: store, davanti: false) } }
+            if await insieme[p.id]?.value != true {
+                while store.working { try? await Task.sleep(nanoseconds: 2_000_000_000) }
+                if insieme[p.id] != nil { insieme[p.id] = nil; soloIPhone.insert(p.id); await store.render(p) }
+            }
+            insieme[p.id] = nil
+            aperti[progetto] = nil
         }
-        store.log("Mac", "riprendo il video affidato al Mac: \(p.youtubeTitle)")
-        if await segui(a.lavoro, p, canale: canale, store: store) { return }
-        while store.working { try? await Task.sleep(nanoseconds: 2_000_000_000) }
-        await store.render(p)
     }
 
     nonisolated static func impronta(_ u: URL) -> String? {
@@ -244,16 +314,24 @@ final class MacStudio: ObservableObject {
 
     // MARK: testi
 
-    /// Il motore di testo degli agenti: prova il Mac e, se non c'e' o sbaglia, usa quello dell'iPhone. Domande e controlli non cambiano.
+    /// Il motore di testo degli agenti: l'iPhone, e il Mac solo se conviene o se vuoi testi piu' curati. Domande e controlli non cambiano.
     func scrittore(_ telefono: (any LLMEngine)?) -> (any LLMEngine)? {
-        guard let telefono, testiDalMac, modo != .telefono, telefono is MLXEngine || telefono is AppleEngine else { return telefono }
+        guard let telefono, telefono is MLXEngine || telefono is AppleEngine else { return telefono }
         return MacScrittore(telefono: telefono)
+    }
+
+    fileprivate func misuraTesto(caratteri: Int, secondi: Double) {
+        guard caratteri > 80, secondi > 0.5 else { return }
+        let v = Double(caratteri) / secondi
+        testoTelefono = testoTelefono.map { $0 * 0.7 + v * 0.3 } ?? v
     }
 
     /// nil = lo scrive l'iPhone.
     fileprivate func chiedi(system: String, prompt: String) async -> String? {
         guarda()
-        guard let mac, mac.testo.pronto, Date() > testiFermiFino else { return nil }
+        // se il Mac sta facendo un video, il testo non aspetta: lo scrive l'iPhone
+        guard modo != .telefono, insieme.isEmpty, let mac, mac.occupato == nil, Date() > testiFermiFino,
+              MacScelta.testo(mac.testo, telefono: testoTelefono, affaticato: affaticato, curati: testiCurati) else { return nil }
         let l = MacLavoro.testo(system: system, prompt: prompt)
         guard (try? cartella.consegnaAlMac(l)) != nil else { return nil }
         let inizio = Date()
@@ -293,7 +371,29 @@ struct MacScrittore: LLMEngine {
     func complete(system: String, prompt: String) async throws -> String {
         if let r = await MacStudio.shared.chiedi(system: system, prompt: prompt) { return r }
         try Task.checkCancellation()
-        return try await telefono.complete(system: system, prompt: prompt)
+        let t0 = Date()
+        let r = try await telefono.complete(system: system, prompt: prompt)
+        await MacStudio.shared.misuraTesto(caratteri: r.count, secondi: Date().timeIntervalSince(t0))
+        return r
+    }
+}
+
+/// Nell'editor, sotto "Renderizza video": si vede solo col Mac pronto.
+struct MacFalloButton: View {
+    let project: VideoProject
+    let store: AppStore
+    var prima: () -> Void = {}
+    var dopo: () -> Void = {}
+    @ObservedObject private var s = MacStudio.shared
+
+    var body: some View {
+        if s.mac?.video.pronto == true {
+            Button {
+                prima()
+                s.fallo(project.id)
+                Task { await store.render(project); dopo() }
+            } label: { Label("Fallo sul Mac", systemImage: "desktopcomputer") }
+        }
     }
 }
 
@@ -304,13 +404,13 @@ struct MacStudioSection: View {
     var body: some View {
         Section {
             Label(s.stato, systemImage: s.mac == nil ? "iphone" : "desktopcomputer")
-            Picker("Chi fa i video", selection: $s.modo) { ForEach(MacStudio.Modo.allCases) { Text($0.label).tag($0) } }
-            Toggle("Testi scritti dal Mac", isOn: $s.testiDalMac).disabled(s.modo == .telefono)
-            if let v = s.mac?.video.secondi_per_secondo { LabeledContent("Mac", value: String(format: "%.1f s per ogni secondo di video", v)) }
+            Picker("Chi lavora", selection: $s.modo) { ForEach(MacStudio.Modo.allCases) { Text($0.label).tag($0) } }
+            Toggle("Testi più curati col Mac (più lenti)", isOn: $s.testiCurati).disabled(s.modo == .telefono)
             if let t = s.tempoTelefono { LabeledContent("iPhone", value: String(format: "%.1f s per ogni secondo di video", t)) }
-            if let m = s.mac?.testo, m.pronto, let n = m.modello { LabeledContent("Testi", value: n) }
-        } header: { Text("Video col Mac") } footer: {
-            Text("Con il cavo collegato il Mac può fare i video al posto dell'iPhone. Se lo stacchi, l'iPhone ricomincia da solo. I video del Mac usano la voce Supertonic invece di quella di Apple.")
+            if let v = s.mac?.video, let m = MacScelta.totale(v, durata: 45) { LabeledContent("Mac, cavo compreso", value: String(format: "%.1f s per ogni secondo di video", m / 45)) }
+            if let m = s.mac?.testo, m.pronto, let n = m.modello { LabeledContent("Modello per i testi sul Mac", value: n) }
+        } header: { Text("Aiuto dal Mac") } footer: {
+            Text("L'iPhone fa tutto da solo. Col cavo collegato il Mac lo aiuta: fa un video mentre l'iPhone ne fa un altro, o lo fa lui se è chiaramente più veloce. Se stacchi il cavo, il video torna all'iPhone. I video del Mac usano la voce Supertonic invece di quella di Apple.")
         }
     }
 }

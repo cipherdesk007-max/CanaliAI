@@ -10,10 +10,12 @@ from . import browser, pezzi, protocollo as P
 from .testo import MODELLI, NonDisponibile, Testi
 
 CASA = HOME / "studio"
-LAVORI, SCENE, MISURA, PREFERENZE = CASA / "lavori", CASA / "scene", CASA / "misura.json", CASA / "preferenze.json"
+LAVORI, SCENE, MISURA, PREFERENZE, CAVO = CASA / "lavori", CASA / "scene", CASA / "misura.json", CASA / "preferenze.json", CASA / "cavo.json"
 APERTI = ("attesa", "corso", "pronto")
 LAVORATORE = HERE / "studio" / "fai_video.py"
 CODA_CALDA = 90            # secondi dopo l'ultimo lavoro in cui non si riparte con l'addestramento: di solito ne arriva subito un altro
+MB_AL_SECONDO = 1.6        # peso di un secondo di video finito (12 Mbit/s piu' audio)
+PROVA_CAVO = 16            # MB scritti una volta per misurare la copia
 TIENI_VIDEO = 3            # video finiti da tenere sul Mac per riguardarli
 RAM_VIDEO, DISCO_VIDEO = 2.0, 3.0      # GB
 BLOCCO = 1024 * 1024
@@ -28,7 +30,7 @@ class Studio:
     def __init__(self, motore):
         self.m, self.blocco, self.testi = motore, threading.RLock(), Testi()
         self.scarichi = pezzi.Scarichi(finito=motore.sveglia.set)
-        self.lavori, self.figlio, self.ultimo, self.chiusura, self._scena_no = {}, None, 0.0, False, {}
+        self.lavori, self.figlio, self.ultimo, self.chiusura, self._scena_no, self._testi_no = {}, None, 0.0, False, {}, 0.0
         for d in (LAVORI, SCENE):
             d.mkdir(parents=True, exist_ok=True)
         self.mac = (leggi_json(CASA / "mac.json", {}) or {}).get("id")
@@ -96,8 +98,9 @@ class Studio:
         if self.preferenze().get("testi_spenti") or self.preferenze().get("spento"):
             t_ok, t_perche = False, "spenti dalla finestra del Mac"
         modello, corso = self.testi.scelto(), next((j for j in self.aperti() if j["stato"] == "corso"), None)
-        v = {"pronto": ok, "secondi_per_secondo": mis.get("reale") or mis.get("secondi_per_secondo"), "secondi_fissi": 0 if mis.get("reale") else mis.get("secondi_fissi"), "motivo": perche}
-        t = {"pronto": t_ok, "modello": MODELLI[modello]["nome"] if modello else None, "parole_al_secondo": self.testi.velocita(modello), "motivo": t_perche}
+        v = {"pronto": ok, "secondi_per_secondo": mis.get("reale") or mis.get("secondi_per_secondo"), "secondi_fissi": 0 if mis.get("reale") else mis.get("secondi_fissi"),
+             "cavo_secondi_per_secondo": round(MB_AL_SECONDO / mb, 3) if (mb := (leggi_json(CAVO, {}) or {}).get("mb_s")) else None, "motivo": perche}
+        t = {"pronto": t_ok, "modello": MODELLI[modello]["nome"] if modello else None, "caratteri_al_secondo": (self.testi.misure().get(modello) or {}).get("caratteri_s"), "motivo": t_perche}
         pulito = lambda d: {k: x for k, x in d.items() if x is not None}  # noqa: E731
         return pulito({"v": P.VERSIONE, "mac": self.mac, "video": pulito(v), "testo": pulito(t), "occupato": corso["titolo"] if corso else None})
 
@@ -121,6 +124,8 @@ class Studio:
                 return {"tipo": "studio", "id": j["id"], "da": "iPhone"}
         if self.serve_misura():
             return {"tipo": "studio", "id": None, "da": "Mac"}
+        if not self.preferenze().get("spento") and not self.preferenze().get("testi_spenti") and time.time() > self._testi_no and self.testi.da_misurare():
+            return {"tipo": "studio", "id": "testi", "da": "Mac"}
         self.testi.riposa()
         return False if time.time() - self.ultimo < CODA_CALDA else None
 
@@ -136,6 +141,17 @@ class Studio:
                 f.terminate()
 
     def esegui(self, q):
+        if q["id"] == "testi":
+            self.corrente = {"titolo": "Misuro i modelli per i testi", "fase": "misura"}
+            try:
+                # se arriva un lavoro dall'iPhone la prova si interrompe e si rifa' dopo
+                self.testi.misura(lambda: self.chiusura or any(x["stato"] == "attesa" for x in self.aperti()))
+            except Exception as e:  # noqa: BLE001
+                self._testi_no = time.time() + (60 if self.aperti() else 86400)
+                log(f"misura dei testi rimandata: {e}")
+            finally:
+                self.corrente = None
+            return
         try:
             if q["id"] is None:
                 return self.misura()
@@ -326,6 +342,8 @@ class Studio:
                 if j["id"] not in nomi and not j.get("_annulla"):      # l'app l'ha tolto: ci ha gia' pensato lei
                     self.annulla(j)
             self.fai_spazio()
+            if not CAVO.exists() and not self.aperti() and nuova["video"]["pronto"]:
+                await c.misura()
             await asyncio.sleep(1)
 
     async def _scene(self, c, nomi):
@@ -424,7 +442,6 @@ class Studio:
     # ------------------------------------------------------------ finestra
 
     def per_finestra(self):
-        from . import testo
         ok, perche = self.video_pronto()
         t_ok, t_perche = self.testi.stato()
         mis = leggi_json(MISURA, {}) or {}
@@ -433,7 +450,7 @@ class Studio:
             righe = [{k: j.get(k) for k in ("id", "tipo", "titolo", "stato", "fase", "progresso", "mancano_s", "dettaglio", "secondi", "arrivato")} | {
                 "scritta": FASI[j["stato"]], "foto": (LAVORI / j["id"] / "anteprima.jpg").exists(), "guarda": (LAVORI / j["id"] / "finale" / "video.mp4").exists()} for j in tutti]
         mostra = ["voce", "llama", "testo4b", "testo9b"] + ([] if browser.trova() and not (pezzi.dove("chrome")).exists() else ["chrome"])
-        return {"video": {"pronto": ok, "motivo": perche}, "testo": {"pronto": t_ok, "motivo": t_perche, "modello": self.testi.scelto(), "velocita": (leggi_json(testo.SCELTA, {}) or {}).get("velocita", {})},
+        return {"video": {"pronto": ok, "motivo": perche}, "testo": {"pronto": t_ok, "motivo": t_perche, "modello": self.testi.scelto(), "misure": self.testi.misure()},
                 "misura": {k: mis.get(k) for k in ("grafica", "software", "ms_fotogramma", "secondi_per_secondo", "reale", "errore", "quando")} | {"strada": (mis.get("strada") or {}).get("nome")} if mis else None,
                 "lavoro": self.corrente and {k: v for k, v in self.corrente.items() if not k.startswith("_")}, "coda": righe, "preferenze": self.preferenze(), "scarica": self.scarichi.attivo(),
                 "pezzi": [{"nome": n, "titolo": pezzi.CATALOGO[n]["titolo"], "mb": int(sum(f["byte"] for f in pezzi.CATALOGO[n]["file"]) / 1e6) or None, "pronto": pezzi.pronto(n), **self.scarichi.stato.get(n, {})} for n in mostra]}
@@ -528,6 +545,19 @@ class Cavo:
             await self.t._fai(self.t.afc.rm(dest, force=True))
             await self.t._fai(self.t.afc.rename(tmp, dest))
 
+    async def misura(self):
+        """Quanto e' veloce la copia su questo cavo: scrive un file di prova e lo toglie. Poi si corregge con le consegne vere."""
+        t0, h = time.time(), await self.t._fai(self.t.afc.fopen(self._p(".prova-cavo"), "w"))
+        for _ in range(PROVA_CAVO):
+            await self.t._fai(self.t.afc.fwrite(h, bytes(BLOCCO)))
+        await self.t._fai(self.t.afc.fclose(h))
+        self.annota(PROVA_CAVO * BLOCCO, time.time() - t0)
+        await self.t._fai(self.t.afc.rm(self._p(".prova-cavo"), force=True))
+
+    @staticmethod
+    def annota(byte, secondi):
+        scrivi_json(CAVO, {"mb_s": round(byte / 1e6 / max(secondi, 1e-3), 1), "quando": time.time()})
+
     async def consegna(self, cartella, i):
         """Copia i file in .consegna-mac e la rinomina in `consegna`: l'app vede tutto o niente. False = l'app ha gia' fatto da sola."""
         from telefono import Pieno, Staccato
@@ -541,6 +571,7 @@ class Cavo:
         if ".consegna-mac" in await self.elenco(i):
             await self.t._fai(self.t.afc.rm(self._p(tmp), force=True))
         await self.cartella(tmp)
+        t0 = time.time()
         for f in file:
             h = await self.t._fai(self.t.afc.fopen(self._p(f"{tmp}/{f.name}"), "w"))
             with open(f, "rb") as x:
@@ -549,6 +580,8 @@ class Cavo:
             await self.t._fai(self.t.afc.fclose(h))
             if (await self.t._fai(self.t.afc.stat(self._p(f"{tmp}/{f.name}"))))["st_size"] != f.stat().st_size:
                 raise Staccato(f"copia incompleta di {f.name}")
+        if (byte := sum(f.stat().st_size for f in file)) > 4e6:
+            self.annota(byte, time.time() - t0)
         dentro = await self.elenco(i)
         if "ritirato.json" in dentro or "lavoro.json" not in dentro:       # l'app ha fatto da sola proprio durante la copia
             await self.t._fai(self.t.afc.rm(self._p(i), force=True))

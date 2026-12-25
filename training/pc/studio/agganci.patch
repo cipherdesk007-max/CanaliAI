@@ -1,5 +1,5 @@
 diff --git a/CanaliAI/Store/AppStore.swift b/CanaliAI/Store/AppStore.swift
-index 53d001a..8b304d8 100644
+index 53d001a..dda5198 100644
 --- a/CanaliAI/Store/AppStore.swift
 +++ b/CanaliAI/Store/AppStore.swift
 @@ -75,6 +75,7 @@ final class AppStore: ObservableObject {
@@ -27,6 +27,22 @@ index 53d001a..8b304d8 100644
          var p = project
          p.status = .rendering
          p.lastError = nil
+@@ -689,11 +691,15 @@ final class AppStore: ObservableObject {
+                             break  // stesso modello, stesso problema: si riprova al prossimo giro
+                         }
+                         if Task.isCancelled { break }
++                        // col Mac collegato: lui fa questo video mentre l'iPhone passa al prossimo
++                        if MacStudio.shared.affida(p, altri: done + max(1, channel.videosPerDay) - slot - 1, store: self) { continue }
+                         await render(p)
+                         if autoUpload, let ready = projects.first(where: { $0.id == p.id }), ready.status == .rendered {
+                             await upload(ready)
+                         }
+                     }
++                    await MacStudio.shared.raccogli(self)
++                    if autoUpload && channel.isConnected { await uploadPending(channel: channel) }
+                 }
+                 if !continuous || only != nil || Task.isCancelled { break }
+                 log("Autopilota", "prossimo giro tra \(everyHours) ore (tieni l'app aperta)")
 diff --git a/CanaliAI/Views/AgentsView.swift b/CanaliAI/Views/AgentsView.swift
 index 37a7601..79ddc68 100644
 --- a/CanaliAI/Views/AgentsView.swift
@@ -39,6 +55,19 @@ index 37a7601..79ddc68 100644
                  ModelImportSection()
                  Section {
                      Toggle("Tieni sul telefono solo cio' che serve", isOn: $store.keepOnlyNeeded)
+diff --git a/CanaliAI/Views/EditorView.swift b/CanaliAI/Views/EditorView.swift
+index 8247cdd..9c56b9b 100644
+--- a/CanaliAI/Views/EditorView.swift
++++ b/CanaliAI/Views/EditorView.swift
+@@ -98,6 +98,8 @@ struct EditorView: View {
+                     Task { await store.render(p); reload() }
+                 } label: { Label("Renderizza video (voce + 3D)", systemImage: "film") }
+                 .disabled(store.working || p.shots.isEmpty)
++                MacFalloButton(project: p, store: store, prima: save, dopo: reload)
++                    .disabled(store.working || p.shots.isEmpty)
+ 
+                 if let url = store.videoURL(p), FileManager.default.fileExists(atPath: url.path) {
+                     VideoPlayer(player: player).frame(height: p.format == .vertical ? 420 : 220)
 diff --git a/training/pc/CanaliAI-PC.command b/training/pc/CanaliAI-PC.command
 index 4be935b..613971b 100755
 --- a/training/pc/CanaliAI-PC.command

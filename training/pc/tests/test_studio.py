@@ -91,6 +91,9 @@ class Strada(Telefono):
         self.aspetta(lambda: (self.lm / "mac.json").exists(), "Mac presente")
         p = json.loads((self.lm / "mac.json").read_text())
         self.assertEqual((p["v"], p["video"]["pronto"], p["video"]["secondi_per_secondo"], p["testo"]["pronto"]), (1, True, 4, True))
+        self.aspetta(lambda: json.loads((self.lm / "mac.json").read_text())["video"].get("cavo_secondi_per_secondo") is not None, "cavo misurato")
+        self.assertFalse((self.lm / ".prova-cavo").exists())
+        self.aspetta(lambda: json.loads((self.lm / "mac.json").read_text())["testo"].get("caratteri_al_secondo"), "testi misurati")
         t = self.domanda("domanda di prova")
         e = self.aspetta(self.consegnato(t), "testo consegnato")
         self.assertEqual(e["testo"]["risposta"], "Risposta a: domanda di prova")
@@ -395,6 +398,17 @@ class Formato(unittest.TestCase):
             except P.NonValido:
                 rifiutati += 1
         self.assertGreater(rifiutati, 500)
+
+
+class Modelli(unittest.TestCase):
+    def test_modello_di_partenza(self):
+        """Il piu' bravo tra quelli svelti nella prova; la scelta a mano vince."""
+        from studio import testo as T
+        with unittest.mock.patch.object(T.pezzi, "pronto", lambda m: True):
+            for misure, mano, atteso in (({}, None, "testo4b"), ({"testo4b": {"secondi": 40}, "testo9b": {"secondi": 70}}, None, "testo9b"),
+                                         ({"testo4b": {"secondi": 40}, "testo9b": {"secondi": 160}}, None, "testo4b"), ({"testo9b": {"secondi": 160}}, "testo9b", "testo9b")):
+                with unittest.mock.patch.object(T, "leggi_json", lambda *_: {"misure": misure, "modello": mano}):
+                    self.assertEqual(T.Testi().scelto(), atteso)
 
 
 del Base

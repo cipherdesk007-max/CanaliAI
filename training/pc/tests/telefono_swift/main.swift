@@ -76,10 +76,18 @@ func prove() {
     let m = MacLavoro.testo(system: "a", prompt: "b"); try! c.consegnaAlMac(m)
     ok(c.ritira(m.id, motivo: "x") && c.ritirato(m.id) && c.decidi(m.id, attesa: 1, ferma: 0) == .faccioIo("già ritirato"), "ritirato: la consegna che arriva dopo non vale")
     c.elimina(m.id); ok(c.aperti() == [l.id], "cartella tolta")
-    let v = MacPresenza.Video(pronto: true, secondi_per_secondo: 4, secondi_fissi: 20)
-    ok(MacScelta.conviene(v, durata: 45, telefono: 6) && !MacScelta.conviene(v, durata: 45, telefono: 4.2), "scelta sui tempi misurati")
-    ok(MacScelta.conviene(v, durata: 45, telefono: nil) && !MacScelta.conviene(.init(pronto: true, secondi_per_secondo: 40), durata: 45, telefono: nil), "telefono mai misurato: Mac solo se ragionevole")
-    ok(!MacScelta.conviene(.init(pronto: true), durata: 45, telefono: 99) && !MacScelta.conviene(.init(pronto: false, secondi_per_secondo: 1), durata: 45, telefono: 99), "Mac non misurato o non pronto: telefono")
+    typealias V = MacPresenza.Video
+    let v = V(pronto: true, secondi_per_secondo: 4, secondi_fissi: 20, cavo_secondi_per_secondo: 0.1)     // 45 s di video: 204,5 s
+    ok(MacScelta.video(v, durata: 45, telefono: 6) && !MacScelta.video(v, durata: 45, telefono: 5.5), "Mac solo se chiaramente piu' veloce, cavo compreso")
+    ok(!MacScelta.video(v, durata: 45, telefono: nil), "iPhone mai misurato: iPhone")
+    ok(!MacScelta.video(V(pronto: true, secondi_per_secondo: 1), durata: 45, telefono: 99), "cavo mai misurato: iPhone")
+    ok(!MacScelta.video(V(pronto: true, cavo_secondi_per_secondo: 0), durata: 45, telefono: 99), "Mac mai misurato: iPhone")
+    ok(MacScelta.video(v, durata: 45, telefono: 3, altri: 1) && !MacScelta.video(v, durata: 45, telefono: 2, altri: 1) && MacScelta.video(v, durata: 45, telefono: 2, altri: 2), "in parallelo: il Mac aiuta anche se piu' lento, purche' finisca in tempo")
+    ok(MacScelta.video(v, durata: 45, telefono: nil, affaticato: true) && !MacScelta.video(V(pronto: true), durata: 45, telefono: nil, affaticato: true), "iPhone affaticato: Mac, se misurato")
+    ok(MacScelta.video(V(pronto: true), durata: 45, telefono: 1, scelto: true) && !MacScelta.video(V(pronto: false), durata: 45, telefono: 1, scelto: true), "«Fallo sul Mac» vale sempre, se il Mac e' pronto")
+    typealias T = MacPresenza.Testo
+    ok(!MacScelta.testo(T(pronto: true, caratteri_al_secondo: 11), telefono: 10) && MacScelta.testo(T(pronto: true, caratteri_al_secondo: 13), telefono: 10) && !MacScelta.testo(T(pronto: true, caratteri_al_secondo: 99), telefono: nil), "testi: stessa regola, misurata a parte")
+    ok(MacScelta.testo(T(pronto: true, caratteri_al_secondo: 1), telefono: 10, curati: true) && !MacScelta.testo(T(pronto: false), telefono: 1, curati: true), "testi curati: scelta di qualita', non di velocita'")
     print(ko == 0 ? "TUTTO OK" : "\(ko) controlli falliti"); exit(ko == 0 ? 0 : 1)
 }
 
