@@ -67,7 +67,14 @@ final class ChatStore: ObservableObject {
 
     func send(_ raw: String, store: AppStore) async {
         let text = raw.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !text.isEmpty, !thinking else { return }
+        guard !text.isEmpty else { return }
+        if thinking {   // l'AI lavora nel browser: quello che scrivi le arriva subito
+            guard AgentBrowser.shared.inCompito else { return }
+            messages.append(ChatMessage(fromUser: true, text: text))
+            save()
+            if !AgentBrowser.shared.istruzione(text) { post("Sto finendo nel browser: questo riscrivimelo appena ho finito, oppure scrivi \"ferma\".") }
+            return
+        }
         let history = messages.suffix(8).map { ($0.fromUser, $0.text) }
         messages.append(ChatMessage(fromUser: true, text: text))
         save()
@@ -85,7 +92,10 @@ final class ChatStore: ObservableObject {
             if read.isEmpty { post("Non riesco ad aprire il link (sito bloccato o niente rete). Puoi aprirlo tu nel browser qui sopra.") }
             else { pages = read }
         }
-        let linkContext = urls.isEmpty ? "" : LinkReader.block(pages)
+        // "fai un video su questa pagina": quella aperta nel browser
+        var qui = false
+        if urls.isEmpty, BrowserIntent.parlaDiQui(text), let p = await AgentBrowser.shared.leggiAperta() { pages = [p]; qui = true }
+        let linkContext = urls.isEmpty && !qui ? "" : LinkReader.block(pages)
 
         var reply: ChatBrain.Reply
         var record: PromptRecord?

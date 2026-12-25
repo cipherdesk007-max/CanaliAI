@@ -21,6 +21,15 @@ final class AgentBrowser: NSObject, ObservableObject {
     @Published private(set) var status = ""
     @Published private(set) var question: PilotQuestion?
     @Published var notice: String?
+    /// La chat che sta usando questa pagina (la imposta la chat): serve a riaprirla quando si tocca il browser.
+    @Published var conversazione: UUID?
+    /// Un compito e' in corso (anche in pausa, mentre guidi tu): quello che scrivi in chat arriva con `istruzione`.
+    @Published private(set) var inCompito = false
+    @Published private(set) var carica = false
+    @Published private(set) var puoIndietro = false
+    @Published private(set) var puoAvanti = false
+    /// Una pagina che non si e' aperta, o messa via per liberare memoria: "ricarica" la riapre.
+    @Published private(set) var daRiaprire: URL?
 
     let web: WKWebView
     private var job: Task<PilotResult, Never>?
@@ -28,12 +37,25 @@ final class AgentBrowser: NSObject, ObservableObject {
     private var answer: OneShot<Bool>?
     private var blockedSubmit: String?
     private var allowPostUntil = Date.distantPast
+    private var pilota: BrowserPilot?
+    private var guida: Task<Void, Never>?          // caricamento chiesto dall'utente dalla barra
+    private var richiesta: URL?                     // l'indirizzo che l'utente ha appena chiesto e che sta arrivando
+    private var ultimo: (task: String, said: String)?   // per "continua"
+    private var ultima: URL?                       // pagina da ritrovare se il browser si chiude per un rendering
+    private var sua = false                        // su questa pagina ci e' arrivato l'utente navigando
+    private var usataIl = Date()
     private var loadFailed = false
+    private var codice = 0                         // ultimo errore di rete o risposta del sito (0 = bene)
+    private var arrivi = 0                         // pagine davvero arrivate: dice se un caricamento e' riuscito
+    private var caricamento = 0                    // numero del caricamento in corso, 0 = nessuno
+    private var ripetute = 0
+    private var metodo = "GET"
     private var crashes = 0
     private var arrow = CGPoint(x: -1, y: -1)
     private var localHosts: Set<String> = []       // indirizzi di casa scritti dall'utente
     private var busyWatch: AnyCancellable?
     private var memoryWatch: AnyCancellable?
+    private var statoWatch: Set<AnyCancellable> = []
 
     private static let script: String? = Bundle.main.url(forResource: "browser-agent", withExtension: "js")
         .flatMap { try? String(contentsOf: $0, encoding: .utf8) }
@@ -56,8 +78,49 @@ final class AgentBrowser: NSObject, ObservableObject {
         web.isUserInteractionEnabled = false
         memoryWatch = NotificationCenter.default.publisher(for: UIApplication.didReceiveMemoryWarningNotification)
             .sink { [weak self] _ in
-                Task { @MainActor in if let b = self, !b.acting, !b.userControl { b.close() } }
+                Task { @MainActor in self?.alleggerisci() }
             }
+        let aggiorna: () -> Void = { [weak self] in Task { @MainActor in self?.aggiornaBarra() } }
+        web.publisher(for: \.isLoading).sink { _ in aggiorna() }.store(in: &statoWatch)
+        web.publisher(for: \.canGoBack).sink { _ in aggiorna() }.store(in: &statoWatch)
+        web.publisher(for: \.canGoForward).sink { _ in aggiorna() }.store(in: &statoWatch)
+        web.publisher(for: \.url).sink { _ in aggiorna() }.store(in: &statoWatch)
+    }
+
+    private func aggiornaBarra() {
+        carica = web.isLoading
+        puoIndietro = web.canGoBack && web.backForwardList.backItem?.url.absoluteString != "about:blank"
+        puoAvanti = web.canGoForward && web.backForwardList.forwardItem?.url.absoluteString != "about:blank"
+        // i siti fatti a "pagina unica" cambiano indirizzo senza ricaricare
+        if url != nil, let u = web.url, u.absoluteString != "about:blank", !web.isLoading, u != url { url = u }
+    }
+
+    /// Poca memoria: una pagina ferma da un po' (di piu' se la stai guardando) si mette via, ma l'indirizzo resta e "ricarica" la riapre.
+    private func alleggerisci() {
+        guard url != nil, !acting, guida == nil, Date().timeIntervalSince(usataIl) > (expanded ? 300 : 60) else { return }
+        daRiaprire = pagina ?? daRiaprire
+        web.load(URLRequest(url: URL(string: "about:blank")!))
+        notice = "Ho messo via la pagina per liberare memoria: tocca Ricarica per riaprirla."
+    }
+
+    /// La pagina vera che si vede adesso.
+    private var pagina: URL? {
+        guard url != nil, let u = web.url, u.absoluteString != "about:blank", !u.absoluteString.isEmpty else { return nil }
+        return u
+    }
+
+    /// La pagina su cui lavorare: quella che si vede, o quella da riaprire. nil = browser chiuso.
+    var paginaAperta: URL? { url == nil ? nil : (richiesta ?? pagina ?? daRiaprire) }
+    /// La pagina attuale non e' (solo) una ricerca vuota: "riassumi", "trova il prezzo qui" parlano di lei.
+    var haPagina: Bool { paginaAperta.map { !NavPolicy.isSearchHost($0) || ($0.query ?? "").contains("q=") } ?? false }
+
+    /// Su questa pagina ci sei arrivato tu.
+    var navigataDaTe: Bool { sua }
+
+    /// Il testo della pagina che hai davanti ("fai un video su questa pagina").
+    func leggiAperta() async -> LinkReader.Page? {
+        guard job == nil, haPagina, let u = pagina, let t = await js("return window.__cai.fullText(5000)"), t.count > 80 else { return nil }
+        return LinkReader.Page(url: u, title: title, text: t, isVideo: false)
     }
 
     // MARK: apertura e chiusura
@@ -72,7 +135,7 @@ final class AgentBrowser: NSObject, ObservableObject {
             guard let self else { return }
             let ok = await self.load(u)
             if Task.isCancelled { return }            // chi ha annullato ha gia' spento tutto
-            guard ok else { self.reading = nil; return }
+            guard ok else { self.reading = nil; self.lascia(); return }
             self.acting = true
             await self.sync()
             for _ in 0..<10 {
@@ -86,24 +149,66 @@ final class AgentBrowser: NSObject, ObservableObject {
             self.acting = false
             self.status = ""
             self.reading = nil
+            self.lascia()
             await self.sync()
         }
     }
 
-    /// Il mappamondo appena acceso: si apre subito una pagina di ricerca che l'utente puo' usare da solo.
-    /// Se poi scrive un compito in chat, la guida passa all'AI.
+    /// Il mappamondo appena acceso: si apre subito una pagina che l'utente puo' usare da solo (l'ultima, se il browser
+    /// si era chiuso per un rendering). Se poi scrive un compito in chat, l'AI prosegue da quella pagina.
     func openForUser(_ store: AppStore) {
-        guard url == nil, job == nil, reading == nil, store.busy == nil, let u = URL(string: "https://duckduckgo.com/") else { return }
+        guard store.busy == nil, job == nil else { return }
+        chiudiSeRendering(store)
+        if url != nil { if reading == nil { giveToUser() }; expanded = true; return }
+        let u = ultima ?? URL(string: "https://duckduckgo.com/")!
+        ultima = nil
         open(u)
         giveToUser()
-        chiudiSeRendering(store)
-        web.load(URLRequest(url: u, timeoutInterval: 20))
+        vai(u)
+        sua = false
+    }
+
+    // MARK: la barra, quando guida l'utente
+
+    /// Indirizzo o ricerca scritti nella barra.
+    func vai(_ testo: String) {
+        guard let u = BrowserBarra.risolvi(testo) else { return }
+        guard !NavPolicy.blocked(u) else { notice = BrowserPilot.blockedText; return }
+        if NavPolicy.isLocal(u) { localHosts.insert(u.host ?? "") }   // l'ha scritto lui
+        vai(u)
+    }
+
+    private func vai(_ u: URL) {
+        guard !acting || userControl else { return }
+        guida?.cancel()
+        notice = nil
+        sua = true
+        if url == nil { url = u }
+        richiesta = u
+        guida = Task { @MainActor [weak self] in
+            _ = await self?.load(u)
+            if !Task.isCancelled { self?.guida = nil; self?.richiesta = nil }
+        }
+    }
+
+    private func fermaGuida() { guida?.cancel(); guida = nil; richiesta = nil }
+
+    func indietro() { if puoIndietro { notice = nil; sua = true; web.goBack() } }
+    func avanti() { if puoAvanti { notice = nil; sua = true; web.goForward() } }
+    func ricarica() {
+        if carica { fermaGuida(); web.stopLoading(); return }
+        notice = nil
+        if let u = daRiaprire ?? (pagina == nil ? url : nil) { let era = sua; vai(u); sua = era } else { web.reload() }
     }
 
     /// Un rendering che parte ha bisogno di tutta la memoria: il browser si chiude.
     private func chiudiSeRendering(_ store: AppStore) {
         busyWatch = store.$busy.dropFirst().sink { [weak self] b in
-            if b != nil { Task { @MainActor in self?.close() } }
+            if b != nil { Task { @MainActor in
+                guard let self, let u = self.paginaAperta else { self?.close(); return }
+                self.close()
+                self.ultima = u      // al prossimo tocco sul mappamondo si riparte da qui
+            } }
         }
     }
 
@@ -116,11 +221,15 @@ final class AgentBrowser: NSObject, ObservableObject {
         userControl = false
         web.isUserInteractionEnabled = false
         localHosts = []
+        daRiaprire = nil
+        sua = false
+        usataIl = Date()
     }
 
     /// Stop: vale subito, anche a meta' di una parola. Quello che non e' ancora partito non parte.
     func stop() {
         job?.cancel()
+        fermaGuida()
         reading?.cancel()
         reading = nil
         answer?.finish(.success(false))
@@ -130,12 +239,55 @@ final class AgentBrowser: NSObject, ObservableObject {
         web.callAsyncJavaScript("return window.__cai ? window.__cai.stop() : false", arguments: [:], in: nil, in: .defaultClient, completionHandler: nil)
         acting = false
         status = ""
+        if url != nil { lascia() }
     }
 
-    /// "Prendo io": l'AI si ferma e la pagina passa all'utente.
+    /// "Prendo io": la pagina passa all'utente cosi' com'e'. Se c'e' un compito resta in pausa e riprende con `guidaAI`.
     func takeOver() {
-        stop()
+        guard inCompito, acting else { stop(); giveToUser(); return }
+        status = "in pausa: guidi tu"
+        allowPostUntil = .distantPast
         giveToUser()
+        web.callAsyncJavaScript("return window.__cai ? window.__cai.stop() : false", arguments: [:], in: nil, in: .defaultClient, completionHandler: nil)
+        if question != nil { question = nil; answer?.finish(.success(false)) }   // la domanda cade: non si fa niente
+    }
+
+    /// "Guida l'AI": riprende il compito dalla pagina com'e' adesso, senza ricaricarla.
+    func guidaAI() {
+        guard inCompito, acting, userControl, question == nil else { return }
+        web.endEditing(true)
+        userControl = false
+        web.isUserInteractionEnabled = false
+        notice = nil
+        status = "riprendo da qui"
+        Task { await sync() }
+    }
+
+    /// Un messaggio scritto in chat mentre l'AI lavora nel browser. true = preso (lo legge al passo dopo, o ha fermato tutto);
+    /// false = non riguarda il browser, ci pensa la chat. Sono parole dell'utente: quelle delle pagine non passano mai di qui.
+    @discardableResult
+    func istruzione(_ testo: String) -> Bool {
+        let che = BrowserIstruzione.leggi(testo)
+        if che == .ferma, acting || inCompito { stop(); return true }
+        guard inCompito, acting, let pilota else { return false }
+        if let q = question {
+            if che == .no { reply(q, yes: false); return true }
+            // per le azioni delicate serve il tocco: un "si'" scritto puo' riferirsi ad altro
+            if che == .si { notice = q.kind == .action ? "Per dare il permesso tocca \"Conferma\" qui sopra." : "Quando hai finito tocca \"Ho finito, continua\"."; return true }
+        }
+        // un lavoro dell'app ("fai uno Short") non e' un passo del browser
+        if let q = ChatBrain.quickIntent(testo)?.name, ["crea_short", "crea_lungo", "autopilota", "addestra"].contains(q) { return false }
+        if case .altro(let t) = che { guard pilota.istruzione(t) else { return false } }
+        if let q = question { reply(q, yes: false) }     // la domanda di prima non vale piu'
+        guidaAI()
+        return true
+    }
+
+    /// Finito il lavoro la pagina torna all'utente, senza aprire il pannello se l'aveva ridotto.
+    private func lascia() {
+        userControl = true
+        web.isUserInteractionEnabled = true
+        usataIl = Date()
     }
 
     private func giveToUser() {
@@ -152,6 +304,11 @@ final class AgentBrowser: NSObject, ObservableObject {
         fullScreen = false
         url = nil
         notice = nil
+        daRiaprire = nil
+        conversazione = nil
+        ultimo = nil
+        ultima = nil
+        sua = false
         web.load(URLRequest(url: URL(string: "about:blank")!))   // libera la memoria della pagina
     }
 
@@ -164,10 +321,22 @@ final class AgentBrowser: NSObject, ObservableObject {
         }
         guard job == nil else { return PilotResult(outcome: .failed, text: "Sto gia' usando il browser.", sources: []) }
         if reading != nil { stop() }
-        let keep = url != nil && web.url.map { NavPolicy.same($0.absoluteString, start.absoluteString) } == true
+        fermaGuida()
         if NavPolicy.blocked(start) { return PilotResult(outcome: .failed, text: BrowserPilot.blockedText, sources: []) }
+        let keep = pagina.map { NavPolicy.same($0.absoluteString, start.absoluteString) } == true
+        // "continua": lo stesso compito di prima, con le stesse parole dell'utente; se non c'era, si guarda cosa c'e' qui
+        let riprende = BrowserIntent.continua(said)
+        let compito = riprende ? (keep ? ultimo?.task : nil) ?? "lavoraci" : task
+        let parole = riprende ? (keep ? ultimo.map { $0.said + "\n" + said } : nil) ?? "lavoraci" : said
+        ultimo = (compito, parole)
+        // stessa pagina: resta com'e', con il suo titolo e il permesso dato all'indirizzo di casa scritto nella barra
+        let casa = NavPolicy.isLocal(start) ? localHosts : [], era = keep && sua, nome = title
         open(start)
-        for a in BrowserIntent.addresses(in: said) where NavPolicy.isLocal(a) { localHosts.insert(a.host ?? "") }
+        localHosts = casa
+        sua = era
+        if keep { title = nome; web.endEditing(true) }
+        if !keep || codice < 0 { codice = 0 }   // un vecchio errore di rete non riguarda la pagina che si vede
+        for a in BrowserIntent.addresses(in: parole) where NavPolicy.isLocal(a) { localHosts.insert(a.host ?? "") }
         if !keep { web.stopLoading() }
         chiudiSeRendering(store)
         let user = Guide(browser: self, store: store)
@@ -179,16 +348,22 @@ final class AgentBrowser: NSObject, ObservableObject {
             }
         }
         acting = true
+        inCompito = true
+        pilota = pilot
         let t = Task { @MainActor in
             await self.sync()
-            return await pilot.run(task: task, said: said, start: start)
+            if keep, self.web.isLoading { await self.settle() }   // l'aveva appena aperta l'utente
+            return await pilot.run(task: compito, said: parole, start: start)
         }
         job = t
         let r = await t.value
         job = nil
+        pilota = nil
+        inCompito = false
         question = nil
         acting = false
         status = ""
+        if url != nil { lascia() }
         await sync()
         return r
     }
@@ -200,7 +375,7 @@ final class AgentBrowser: NSObject, ObservableObject {
         init(browser: AgentBrowser, store: AppStore) { self.browser = browser; self.store = store }
 
         func progress(step: Int, of: Int, _ text: String) {
-            guard browser.acting else { return }
+            guard browser.acting, !browser.userControl else { return }
             browser.status = step > 0 ? "passo \(step)/\(of) · \(text)" : text
             store.log("Browser", text)
         }
@@ -211,7 +386,7 @@ final class AgentBrowser: NSObject, ObservableObject {
     }
 
     private func ask(_ q: PilotQuestion) async -> Bool {
-        guard acting else { return false }
+        guard acting, !userControl else { return false }
         let once = OneShot<Bool>()
         answer = once
         expanded = true
@@ -265,12 +440,56 @@ final class AgentBrowser: NSObject, ObservableObject {
 extension AgentBrowser: PilotBrowser {
     var currentURL: URL? { web.url }
 
+    var guidaUtente: Bool { userControl && acting }
+    var interruzioni: Int { PrimoPiano.uscite }
+    var problema: String? { codice == 0 ? nil : BrowserErrori.testo(codice: codice, sito: (daRiaprire ?? web.url)?.host ?? "") }
+
+    /// Aspetta che l'utente ridia la guida (al massimo 10 minuti) e che l'app sia davanti.
+    func turno() async {
+        var fine = Date().addingTimeInterval(600)
+        while !Task.isCancelled, guidaUtente || !PrimoPiano.davanti {
+            if !PrimoPiano.davanti { fine = Date().addingTimeInterval(600) }
+            if Date() > fine { stop(); notice = "Ti ho aspettato 10 minuti e poi mi sono fermata. Scrivi \"continua\" per riprendere da qui."; return }
+            try? await Task.sleep(nanoseconds: 200_000_000)
+        }
+    }
+
+    /// Carica una pagina; se la rete fa i capricci riprova da sola, se non c'e' verso dice perche'.
     func load(_ u: URL) async -> Bool {
-        guard permitted(u) else { return false }
-        loadFailed = false
-        web.load(URLRequest(url: Self.secure(u), timeoutInterval: 20))
-        await settle()
-        return !loadFailed && web.url != nil && web.url?.absoluteString != "about:blank"
+        if Task.isCancelled { return false }
+        guard permitted(u) else { codice = 0; notice = BrowserPilot.blockedText; return false }
+        let u = Self.secure(u)
+        usataIl = Date()
+        let mio = arrivi &* 1000 &+ Int.random(in: 1...999)
+        caricamento = mio
+        defer { if caricamento == mio { caricamento = 0 } }   // se ne e' partito un altro, il segno e' suo
+        // solo un punto diverso della stessa pagina: non arriva niente di nuovo dalla rete
+        if u.fragment != nil, let p = pagina, NavPolicy.same(p.absoluteString, u.absoluteString) {
+            web.load(URLRequest(url: u)); await settle(); return true
+        }
+        var tentativo = 1
+        while true {
+            loadFailed = false
+            codice = 0
+            let prima = arrivi, scade = Date().addingTimeInterval(21)
+            web.load(URLRequest(url: u, timeoutInterval: 20))
+            await settle()
+            while arrivi == prima, !loadFailed, Date() < scade, !Task.isCancelled { try? await Task.sleep(nanoseconds: 150_000_000) }
+            if Task.isCancelled { return false }
+            if arrivi == prima, !loadFailed { web.stopLoading(); loadFailed = true; codice = BrowserErrori.scaduto }
+            guard let s = codice == 0 ? nil : BrowserErrori.attesa(codice: codice, tentativo: tentativo) else { break }
+            tentativo += 1
+            if acting { status = "la pagina non si apre: riprovo" } else { notice = "La pagina non si apre: riprovo…" }
+            try? await Task.sleep(nanoseconds: UInt64(s * 1_000_000_000))
+            if Task.isCancelled { return false }
+        }
+        if loadFailed {
+            if codice != 0 { daRiaprire = u; notice = BrowserErrori.testo(codice: codice, sito: u.host ?? "") }
+            return false
+        }
+        daRiaprire = nil
+        notice = codice == 0 ? nil : BrowserErrori.testo(codice: codice, sito: u.host ?? "")
+        return pagina != nil
     }
 
     func goBack() async -> Bool {
@@ -283,6 +502,7 @@ extension AgentBrowser: PilotBrowser {
     func snapshot(task: String) async -> PageSnap? {
         for i in 0..<3 {
             if Task.isCancelled { return nil }
+            if userControl { return nil }
             if acting, let s = decode(PageSnap.self, await js("window.__cai.setActing(true, x, y); return JSON.stringify(window.__cai.snapshot({maxEls: 40, maxText: 1200, task: task}))",
                                                               ["task": task, "x": Double(arrow.x), "y": Double(arrow.y)])) {
                 if !s.title.isEmpty { title = s.title }
@@ -360,11 +580,13 @@ extension AgentBrowser: WKNavigationDelegate, WKUIDelegate {
         let main = action.targetFrame?.isMainFrame ?? true
         let scheme = u.scheme?.lowercased() ?? ""
         if ["about", "blob", "data"].contains(scheme) {
-            decisionHandler(u.absoluteString == "about:blank" || !main ? .allow : .cancel); return
+            let ok = u.absoluteString == "about:blank" || !main
+            if !ok { loadFailed = true; codice = 0 }
+            decisionHandler(ok ? .allow : .cancel); return
         }
-        if action.shouldPerformDownload { notice = "I file non si scaricano da qui."; decisionHandler(.cancel); return }
+        if action.shouldPerformDownload { if main { loadFailed = true; codice = 0 }; notice = "I file non si scaricano da qui."; decisionHandler(.cancel); return }
         guard permitted(u) else {
-            if main { loadFailed = true; notice = scheme.hasPrefix("http") ? BrowserPilot.blockedText : "Questo link apre un'altra app: non lo seguo." }
+            if main { loadFailed = true; codice = 0; notice = scheme.hasPrefix("http") ? BrowserPilot.blockedText : "Questo link apre un'altra app: non lo seguo." }
             decisionHandler(.cancel); return
         }
         // un invio (POST) mentre guida l'AI passa solo se l'utente ha appena confermato, e una volta sola
@@ -381,11 +603,19 @@ extension AgentBrowser: WKNavigationDelegate, WKUIDelegate {
             webView.load(URLRequest(url: Self.secure(u), timeoutInterval: 20))
             return
         }
+        if main {
+            metodo = (action.request.httpMethod ?? "GET").uppercased()
+            if userControl, [.linkActivated, .formSubmitted].contains(action.navigationType) { sua = true; usataIl = Date(); notice = nil; ripetute = 0 }
+        }
         decisionHandler(.allow)
     }
 
     func webView(_ webView: WKWebView, decidePolicyFor response: WKNavigationResponse, decisionHandler: @escaping @MainActor @Sendable (WKNavigationResponsePolicy) -> Void) {
-        if !response.canShowMIMEType, response.isForMainFrame { notice = "I file non si scaricano da qui." }
+        if response.isForMainFrame {
+            if !response.canShowMIMEType { loadFailed = true; codice = 0; notice = "I file non si scaricano da qui." }
+            let stato = (response.response as? HTTPURLResponse)?.statusCode ?? 200
+            codice = response.canShowMIMEType && stato >= 400 ? stato : 0
+        }
         decisionHandler(response.canShowMIMEType ? .allow : .cancel)
     }
 
@@ -398,8 +628,12 @@ extension AgentBrowser: WKNavigationDelegate, WKUIDelegate {
 
     func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
         guard url != nil, let u = webView.url, u.absoluteString != "about:blank" else { return }
+        arrivi += 1
+        loadFailed = false
+        ripetute = 0
         url = u
         title = u.host ?? u.absoluteString
+        daRiaprire = nil
     }
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
@@ -413,12 +647,31 @@ extension AgentBrowser: WKNavigationDelegate, WKUIDelegate {
         let e = error as NSError
         if e.code == NSURLErrorCancelled || (e.domain == "WebKitErrorDomain" && e.code == 102) { return }  // fermata da noi o sostituita
         loadFailed = true
-        notice = "La pagina non si apre: \(e.localizedDescription)"
+        codice = e.code
+        guard caricamento == 0 else { return }     // riprova e avvisa `load`
+        let u = (e.userInfo[NSURLErrorFailingURLErrorKey] as? URL) ?? url
+        // un link toccato dall'utente: si riprova da soli, ma un modulo inviato non si rimanda mai due volte
+        if userControl, !acting, metodo == "GET", let u, permitted(u), let s = BrowserErrori.attesa(codice: e.code, tentativo: ripetute + 1) {
+            ripetute += 1
+            notice = "La pagina non si apre: riprovo…"
+            guida?.cancel()
+            guida = Task { @MainActor [weak self] in
+                try? await Task.sleep(nanoseconds: UInt64(s * 1_000_000_000))
+                if Task.isCancelled { return }
+                self?.guida = nil
+                self?.web.load(URLRequest(url: u, timeoutInterval: 20))
+            }
+            return
+        }
+        ripetute = 0
+        if metodo == "GET" { daRiaprire = u }
+        notice = BrowserErrori.testo(codice: e.code, sito: u?.host ?? "")
     }
 
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
         guard url != nil else { return }
         crashes += 1
+        if crashes > 1 { daRiaprire = web.url ?? url }
         AppStore.diary("Browser: iOS ha chiuso la pagina (memoria), volta \(crashes)")
         if crashes == 1 { webView.reload() } else { stop(); notice = "La pagina e' troppo pesante per la memoria del telefono: mi fermo." }
     }
@@ -436,7 +689,8 @@ private final class MessageRelay: NSObject, WKScriptMessageHandler {
 extension ChatStore {
     /// Il compito va al browser? (chiamata da `send` prima della lettura dei link)
     static func isBrowserTask(_ text: String) -> Bool {
-        BrowserIntent.wants(text, mode: UserDefaults.standard.bool(forKey: "browserMode"), quick: ChatBrain.quickIntent(text)?.name)
+        BrowserIntent.wants(text, mode: UserDefaults.standard.bool(forKey: "browserMode"), quick: ChatBrain.quickIntent(text)?.name,
+                            aperta: AgentBrowser.shared.haPagina)
     }
 
     /// Usa il browser e scrive in chat cosa ha trovato, con le fonti. Restituisce le pagine lette ("fai un video su questo").
@@ -448,8 +702,9 @@ extension ChatStore {
         guard let engine = store.engine else { say("Per usare il browser serve il modello AI: scaricalo in Impostazioni."); return [] }
         let browser = AgentBrowser.shared
         let said = said ?? task
-        var start = BrowserIntent.start(said, open: browser.url == nil ? nil : browser.web.url)
-        if NavPolicy.isSearchHost(start) {   // l'utente non ha scritto un indirizzo
+        let aperta = browser.paginaAperta
+        var start = BrowserIntent.start(said, open: aperta, sua: browser.navigataDaTe)
+        if NavPolicy.isSearchHost(start), start != aperta {   // l'utente non ha scritto un indirizzo
             let site = hint.flatMap { BrowserIntent.addresses(in: $0).first?.host }.flatMap { URL(string: "https://\($0)/") }
             start = site.flatMap { NavPolicy.isLocal($0) || NavPolicy.blocked($0) ? nil : $0 } ?? NavPolicy.searchURL(BrowserIntent.query(task))
         }

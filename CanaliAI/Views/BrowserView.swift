@@ -4,18 +4,22 @@ import WebKit
 /// Il pannello in cima alla chat con la pagina che l'AI sta usando: si vede chi guida, cosa fa, e Stop e' sempre li'.
 struct LivePreviewPanel: View {
     @ObservedObject var eye = AgentBrowser.shared
+    @State private var tastiera = false
+
+    private var altezza: CGFloat { tastiera ? 220 : (eye.acting || eye.userControl ? 360 : 260) }
 
     var body: some View {
         VStack(spacing: 0) {
             BrowserHeader()
             BrowserNotices()
+            if eye.expanded { BrowserBar() }
             // ridotto = nascosto, non tolto: una pagina fuori dallo schermo iOS la rallenta e il lavoro si blocca
             if eye.expanded || eye.acting {
                 Group {
                     if eye.fullScreen { Color.black.overlay(Text("A schermo intero").font(.caption).foregroundStyle(.secondary)) }
                     else { BrowserPage() }
                 }
-                .frame(height: eye.acting || eye.userControl ? 380 : 260)
+                .frame(height: altezza)
                 .padding(.horizontal, 10).padding(.bottom, 8)
                 .frame(height: eye.expanded ? nil : 1, alignment: .top)
                 .clipped()
@@ -23,10 +27,14 @@ struct LivePreviewPanel: View {
             }
         }
         .background(Color.white.opacity(0.05))
+        // con la tastiera aperta la pagina si accorcia: la chat e il campo di testo restano visibili
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in tastiera = true }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in tastiera = false }
         .fullScreenCover(isPresented: $eye.fullScreen) {
             VStack(spacing: 0) {
                 BrowserHeader()
                 BrowserNotices()
+                BrowserBar()
                 BrowserPage().padding(.horizontal, 6).padding(.bottom, 6)
             }
             .background(Color.black)
@@ -42,7 +50,7 @@ private struct BrowserHeader: View {
     private var color: Color { eye.question != nil ? .orange : (eye.acting ? .pink : (eye.userControl ? .blue : .green)) }
     private var who: String {
         if eye.question != nil && !eye.userControl { return "Aspetto te" }
-        if eye.userControl { return "Guidi tu" }
+        if eye.userControl { return eye.inCompito ? "In pausa: guidi tu" : "Guidi tu" }
         return eye.acting ? "L'AI sta navigando" : "Anteprima"
     }
 
@@ -59,7 +67,9 @@ private struct BrowserHeader: View {
                     .buttonStyle(.borderedProminent).tint(.red).controlSize(.small)
             }
             if eye.userControl {
-                Button { eye.web.goBack() } label: { Image(systemName: "chevron.left") }
+                if eye.inCompito, eye.question == nil {
+                    Button("Guida l'AI") { eye.guidaAI() }.font(.caption.bold()).buttonStyle(.bordered).controlSize(.small)
+                }
             } else if eye.question?.kind != .secret {
                 Button("Prendo io") { eye.takeOver() }.font(.caption)
             }
@@ -75,6 +85,49 @@ private struct BrowserHeader: View {
         }
         .padding(.horizontal, 12).padding(.vertical, 8)
         .sheet(item: $safari) { WebBrowser(url: $0.url).ignoresSafeArea() }
+    }
+}
+
+/// Avanti, indietro, indirizzo o ricerca, ricarica. Mentre guida l'AI si vede solo dov'e'.
+private struct BrowserBar: View {
+    @ObservedObject var eye = AgentBrowser.shared
+    @State private var testo = ""
+    @FocusState private var scrive: Bool
+
+    private var bloccata: Bool { eye.acting && !eye.userControl }
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Button { eye.indietro() } label: { Image(systemName: "chevron.left").frame(width: 30, height: 34) }
+                .disabled(bloccata || !eye.puoIndietro).accessibilityLabel("Pagina prima")
+            Button { eye.avanti() } label: { Image(systemName: "chevron.right").frame(width: 30, height: 34) }
+                .disabled(bloccata || !eye.puoAvanti).accessibilityLabel("Pagina dopo")
+            HStack(spacing: 6) {
+                if !scrive, eye.url?.scheme == "https" { Image(systemName: "lock.fill").font(.caption2).foregroundStyle(.secondary) }
+                TextField("Cerca o scrivi un indirizzo", text: $testo)
+                    .font(.footnote)
+                    .keyboardType(.webSearch)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                    .submitLabel(.go)
+                    .focused($scrive)
+                    .onSubmit { eye.vai(testo) }
+                if scrive, !testo.isEmpty {
+                    Button { testo = "" } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary) }.accessibilityLabel("Cancella")
+                }
+                if eye.carica { ProgressView().controlSize(.mini) }
+            }
+            .padding(.horizontal, 10).frame(height: 34)
+            .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 10))
+            .disabled(bloccata)
+            Button { eye.ricarica() } label: { Image(systemName: eye.carica ? "xmark" : "arrow.clockwise").frame(width: 30, height: 34) }
+                .disabled(bloccata).accessibilityLabel(eye.carica ? "Ferma il caricamento" : "Ricarica")
+        }
+        .padding(.horizontal, 12).padding(.bottom, 6)
+        .onAppear { testo = BrowserBarra.mostra(eye.url) }
+        .onChange(of: eye.url) { if !scrive { testo = BrowserBarra.mostra(eye.url) } }
+        // toccata: l'indirizzo intero, da correggere; lasciata: solo il sito
+        .onChange(of: scrive) { testo = scrive ? (eye.url?.absoluteString ?? "") : BrowserBarra.mostra(eye.url) }
     }
 }
 
@@ -108,6 +161,7 @@ private struct BrowserNotices: View {
             HStack(alignment: .top) {
                 Text(n).font(.caption)
                 Spacer()
+                if eye.daRiaprire != nil, !eye.acting || eye.userControl { Button("Riprova") { eye.ricarica() }.font(.caption.bold()) }
                 Button { eye.notice = nil } label: { Image(systemName: "xmark").font(.caption2) }
             }
             .padding(.horizontal, 12).padding(.bottom, 8)
@@ -141,6 +195,7 @@ private struct WebHost: UIViewRepresentable {
         let box = UIView()
         box.backgroundColor = .black
         web.removeFromSuperview()
+        web.allowsBackForwardNavigationGestures = true   // scorri dal bordo, come in Safari (solo quando guidi tu)
         web.frame = CGRect(origin: .zero, size: web.frame.size)
         box.addSubview(web)
         web.translatesAutoresizingMaskIntoConstraints = false
