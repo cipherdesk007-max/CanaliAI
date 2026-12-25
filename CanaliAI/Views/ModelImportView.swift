@@ -1,5 +1,6 @@
 import SwiftUI
 import UniformTypeIdentifiers
+import UIKit
 
 /// Importa il modello addestrato che Claude manda in chat in piu' parti ("CanaliAI-modello-parteXdiN.canaliai",
 /// sotto i 500 MB l'una). Ogni parte: "CANALIAI" + UInt64 LE lunghezza intestazione + JSON + byte dei file.
@@ -16,6 +17,10 @@ struct ModelImportSection: View {
                 Label("Importa modello (file da Claude)", systemImage: "square.and.arrow.down.on.square")
             }
             .disabled(working)
+            Button { scan(manual: true) } label: {
+                Label("Cerca le parti nella cartella dell'app", systemImage: "magnifyingglass")
+            }
+            .disabled(working)
             if working { ProgressView("Ricompongo il modello…") }
             if let m = message {
                 Text(m).font(.caption).foregroundStyle(ok ? .green : .orange)
@@ -23,16 +28,53 @@ struct ModelImportSection: View {
         } header: {
             Text("Modello addestrato sul PC")
         } footer: {
-            Text("Salva in File tutte le parti \"CanaliAI-modello-parte…\" che ti manda Claude, poi toccale tutte insieme qui. Puoi anche importarle una alla volta: il modello si attiva quando ci sono tutte. Dopo puoi cancellare le parti da File.")
+            Text("Due modi: 1) tocca Importa e scegli le parti \"CanaliAI-modello-parte…\" (anche una alla volta). 2) Se il selettore non le prende (succede con LiveContainer): nell'app File sposta le parti nella cartella dell'app, poi tocca Cerca. La cartella e': \(ModelImporter.docsHint). Il modello si attiva quando ci sono tutte le parti; le parti poi si cancellano da sole.")
         }
-        .fileImporter(isPresented: $picking, allowedContentTypes: [.data, .item], allowsMultipleSelection: true) { result in
-            guard case .success(let urls) = result, !urls.isEmpty else { return }
-            working = true; message = nil
-            Task.detached(priority: .userInitiated) {
-                let (good, text) = ModelImporter.importParts(urls)
-                await MainActor.run { working = false; ok = good; message = text }
+        .sheet(isPresented: $picking) {
+            PartPicker { urls in
+                picking = false
+                if !urls.isEmpty { run { ModelImporter.importParts(urls) } }
             }
+                .ignoresSafeArea()
         }
+        .onAppear { scan(manual: false) }
+    }
+
+    private func run(_ job: @escaping @Sendable () -> (Bool, String)) {
+        working = true; message = nil
+        Task.detached(priority: .userInitiated) {
+            let (good, text) = job()
+            await MainActor.run { working = false; ok = good; message = text }
+        }
+    }
+
+    private func scan(manual: Bool) {
+        let found = ModelImporter.partsInDocuments()
+        if found.isEmpty {
+            if manual { ok = false; message = "Nessuna parte trovata in \(ModelImporter.docsHint). Spostale li' con l'app File e riprova." }
+            return
+        }
+        run { ModelImporter.importParts(found, deleteAfter: true) }
+    }
+}
+
+/// Selettore di iOS in modalita' "copia": iOS copia i file nella cartella temporanea dell'app, piu' affidabile
+/// dentro LiveContainer del selettore di SwiftUI (che apre i file sul posto).
+struct PartPicker: UIViewControllerRepresentable {
+    let done: ([URL]) -> Void
+    func makeCoordinator() -> Coord { Coord(done: done) }
+    func makeUIViewController(context: Context) -> UIDocumentPickerViewController {
+        let p = UIDocumentPickerViewController(forOpeningContentTypes: [.item, .data, .content], asCopy: true)
+        p.allowsMultipleSelection = true
+        p.delegate = context.coordinator
+        return p
+    }
+    func updateUIViewController(_ vc: UIDocumentPickerViewController, context: Context) {}
+    final class Coord: NSObject, UIDocumentPickerDelegate {
+        let done: ([URL]) -> Void
+        init(done: @escaping ([URL]) -> Void) { self.done = done }
+        func documentPicker(_ c: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) { done(urls) }
+        func documentPickerWasCancelled(_ c: UIDocumentPickerViewController) { done([]) }
     }
 }
 
@@ -42,7 +84,31 @@ enum ModelImporter {
         let modello: String; let parte: Int; let parti: Int; let file: [F]
     }
 
-    static func importParts(_ urls: [URL]) -> (Bool, String) {
+    static var docs: URL { FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0] }
+
+    /// Dove l'utente trova la cartella nell'app File (diversa se l'app gira dentro LiveContainer).
+    static var docsHint: String {
+        let p = docs.path
+        if p.contains("LiveContainer") || Bundle.main.bundlePath.contains("LiveContainer") {
+            return "File > Sul mio iPhone > LiveContainer > Data > Application > (cartella di CanaliAI) > Documents"
+        }
+        return "File > Sul mio iPhone > CanaliAI"
+    }
+
+    /// Parti .canaliai nella cartella dell'app (anche Inbox, dove finiscono i file aperti con "Apri in…").
+    static func partsInDocuments() -> [URL] {
+        let fm = FileManager.default
+        var out: [URL] = []
+        for dir in [docs, docs.appendingPathComponent("Inbox"), docs.appendingPathComponent("Models"),
+                    fm.temporaryDirectory] {
+            for n in (try? fm.contentsOfDirectory(atPath: dir.path)) ?? [] where n.lowercased().hasSuffix(".canaliai") {
+                out.append(dir.appendingPathComponent(n))
+            }
+        }
+        return out
+    }
+
+    static func importParts(_ urls: [URL], deleteAfter: Bool = false) -> (Bool, String) {
         let fm = FileManager.default
         var lastModel = "", errors: [String] = []
         for url in urls {
@@ -50,6 +116,10 @@ enum ModelImporter {
             defer { if scoped { url.stopAccessingSecurityScopedResource() } }
             do {
                 lastModel = try importOne(url)
+                // copie temporanee del selettore e parti nella cartella dell'app: non servono piu'
+                if deleteAfter || url.path.hasPrefix(FileManager.default.temporaryDirectory.path) || url.path.contains("/Inbox/") {
+                    try? FileManager.default.removeItem(at: url)
+                }
             } catch {
                 errors.append("\(url.lastPathComponent): \(error.localizedDescription)")
             }
