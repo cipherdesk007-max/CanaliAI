@@ -17,3 +17,16 @@ Solo i 12 Shorts: 4B 3.42, Bonsai 9B 3.25, Bonsai 4B 2.42, 2B attuale 1.58, 2B 1
 - L'adattatore attuale non migliora il 2B.
 - **Esempi copiati**: il prompt dell'app contiene un copione di esempio sul mare salato e uno su ChatGPT. Il 2B li ricopia al posto dell'argomento chiesto in 8 copioni su 86, con l'adattatore attuale in 10 su 86; 4B 0 su 46, Bonsai 9B 0 su 23, Bonsai 4B 0 su 12.
 - Bonsai gira con llama.cpp (file ufficiali Q2_0), i Qwen in PyTorch con pesi simulati a 4 bit: stessa temperatura e stessi limiti. Bonsai 4B e' stato fermato dopo i 12 Shorts; Bonsai 9B ha risposto a 44 domande su 95.
+
+## P2: numeri scambiati (`prova_p2.py`)
+20 frasi false in cui il numero esiste, ma appartiene a un altro fatto, e le 20 gemelle vere.
+
+| controllo | false che passano | vere bocciate |
+|---|---|---|
+| oggi: il numero sta in un fatto qualsiasi | 20/20 | 0/20 |
+| numero nel fatto citato + meta' delle parole, citando il fatto della proprieta' | 0/20 | 1/20 |
+| lo stesso, citando il fatto da cui viene il numero | 4/20 | 1/20 |
+| scheda: numero messo dal codice + proprieta' nominata | 1/20 | 0/20 |
+
+Limiti: frasi e proprieta' scritte da chi ha scritto anche i controlli; soglia 0,5 scelta a occhio e non tarata su altri dati; schede perfette, mentre un Notaio vero sbagliera'.
+Conseguenza: la misura "pulito" delle tabelle sopra non vede gli scambi, quindi e' ottimista per tutti i modelli.
