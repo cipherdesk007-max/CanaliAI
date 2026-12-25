@@ -1,0 +1,59 @@
+[
+ {
+  "passo": 48,
+  "dev": 0.8991502152548896,
+  "per_lavoro": {
+   "copione": 0.929,
+   "copione semplice": 1.061,
+   "mancano": 0.977,
+   "scaletta": 0.997,
+   "capitolo": 1.362,
+   "regia": 0.203,
+   "critica": 1.106,
+   "correzione": 0.086,
+   "copione rifatto": 0.867,
+   "idee": 1.605,
+   "chat": 1.043,
+   "brand": 1.733,
+   "art": 0.215
+  }
+ },
+ {
+  "passo": 95,
+  "dev": 0.8627466107408206,
+  "per_lavoro": {
+   "copione": 0.896,
+   "copione semplice": 1.013,
+   "mancano": 0.925,
+   "scaletta": 0.939,
+   "capitolo": 1.289,
+   "regia": 0.165,
+   "critica": 1.079,
+   "correzione": 0.037,
+   "copione rifatto": 0.835,
+   "idee": 1.579,
+   "chat": 0.941,
+   "brand": 1.673,
+   "art": 0.317
+  }
+ },
+ {
+  "passo": 142,
+  "dev": 0.9111650275480416,
+  "per_lavoro": {
+   "copione": 0.92,
+   "copione semplice": 1.04,
+   "mancano": 1.026,
+   "scaletta": 1.008,
+   "capitolo": 1.361,
+   "regia": 0.149,
+   "critica": 1.195,
+   "correzione": 0.01,
+   "copione rifatto": 0.821,
+   "idee": 1.661,
+   "chat": 1.014,
+   "brand": 1.785,
+   "art": 0.357
+  }
+ }
+]
