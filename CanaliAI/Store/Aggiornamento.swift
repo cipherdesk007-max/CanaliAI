@@ -15,11 +15,12 @@ enum Aggiornamento {
         func u(_ d: FileManager.SearchPathDirectory) -> URL { FileManager.default.urls(for: d, in: .userDomainMask)[0] }
         var m = Migrazione(documenti: u(.documentDirectory), supporto: u(.applicationSupportDirectory), versione: versione)
         m.libero = { BaseModel.spazioLibero() }
+        m.salvabili = AppStore.salvabili
         m.leggibile = { nome, d in
             switch nome {
             case Migrazione.database: AppStore.leggibile(d)
-            case "canaliai-chat.json": (try? JSONDecoder().decode([ChatMessage].self, from: d)) != nil
-            case "canaliai-conversazioni.json": (try? JSONDecoder().decode(ArchivioConversazioni.self, from: d)) != nil
+            case Migrazione.chat: (try? JSONDecoder().decode([ChatMessage].self, from: d)) != nil
+            case Migrazione.conversazioni: (try? JSONDecoder().decode(ArchivioConversazioni.self, from: d)) != nil
             default: (try? JSONSerialization.jsonObject(with: d)) != nil
             }
         }
@@ -38,7 +39,35 @@ enum Aggiornamento {
         preparato = m.prepara(preferenze: try? PropertyListSerialization.data(fromPropertyList: UserDefaults.standard.dictionaryRepresentation(), format: .binary, options: 0))
     }
 
-    static var daFare: Bool { migrazione.diario.map { $0.fase != .fatta || $0.detto == nil } ?? true }
+    static var daFare: Bool { migrazione.diario.map { $0.fase != .fatta || $0.detto != $0.chiave && !$0.nuova } ?? true }
+
+    // MARK: dati persi
+
+    /// L'elenco dei canali manca o e' rovinato, scoperto leggendolo (anche fra un aggiornamento e l'altro).
+    static func recupera() { migrazione.recupera() }
+    static func rovinato(_ nome: String) { migrazione.rovinato(nome) }
+    static var daNonSvuotare: Bool { migrazione.daNonSvuotare }
+
+    /// Per Impostazioni > Spazio e pulizia. problema != nil = c'e' da scegliere.
+    static var persi: (problema: String?, rimedio: Migrazione.Rimedio?) {
+        let m = migrazione
+        return (m.diario?.persi?.cosa, m.rimedio)
+    }
+
+    /// L'utente ha scelto: rimette i dati della copia, o va avanti con quelli di adesso. Poi l'aggiornamento riparte da dove era.
+    static func scegli(rimetti: Bool, _ store: AppStore) -> String {
+        let m = migrazione
+        if rimetti {
+            guard let r = m.rimedio else { return "Non trovo piu' una copia buona." }
+            store.save(); ChatStore.shared.save()   // da parte va quello che si vede adesso
+            guard m.rimetti() else { return "Non ci sono riuscito. I dati di adesso sono da parte in File > CanaliAI, la copia c'e' ancora: libera un po' di spazio e riprova." }
+            if r.file.contains(Migrazione.database) { store.riprendiDallaCopia() }
+            ChatStore.shared.riprendiDallaCopia(r.file)
+            store.log("Spazio", "rimessi \(r.cose) dalla copia del \(r.data)")
+        } else if !m.accetta() { return "Non riesco a scrivere sul telefono: libera un po' di spazio e riprova." }
+        prepara()
+        return rimetti ? "Fatto. Quello che c'era prima e' in File > CanaliAI." : "Va bene, vado avanti cosi'."
+    }
 
     // MARK: cio' che e' dentro l'app
 
@@ -102,7 +131,7 @@ enum Aggiornamento {
         }
         guard var d = m.diario ?? preparato else { return }
         // mai fatto un canale: l'elenco vuoto non era ancora stato scritto
-        if store.channels.isEmpty, store.projects.isEmpty, !FileManager.default.fileExists(atPath: store.docs.appendingPathComponent(Migrazione.database).path) { store.save() }
+        if store.channels.isEmpty, store.projects.isEmpty, !FileManager.default.fileExists(atPath: store.docs.appendingPathComponent(Migrazione.database).path), !m.daNonSvuotare { store.save() }
         if d.fase == .pulizia {
             d = m.pulisci(p, rimandati: doppioni.rimandati, altro: accessi) {
                 guard p.stato.databaseLetto else { return }
@@ -117,14 +146,18 @@ enum Aggiornamento {
     }
 
     private static func racconta(_ d: Migrazione.Diario, _ m: Migrazione, _ store: AppStore) {
-        let chat = ChatStore.shared, chiave = d.problema ?? "ok"
+        let chat = ChatStore.shared, chiave = d.chiave
         guard d.detto != chiave, !d.nuova else { return }
         if !chat.messages.contains(where: { $0.id == d.messaggio }) {
             var c = Migrazione.Conto(canali: store.channels.count, video: store.projects.count, messaggi: chat.messages.count, lezioni: store.channels.reduce(0) { $0 + $1.lessons.count })
             c.daRicollegare = store.channels.filter { $0.isConnected && Keychain.load($0.id) == nil }.map(\.title)
             c.dentro = [VoiceModelStore.usaInclusa ? "la voce naturale" : nil, ModelloIncluso.attivo.map { "il modello \($0.nome)" }].compactMap { $0 }
-            chat.messages.append(ChatMessage(id: d.messaggio, fromUser: false, text: Migrazione.messaggio(d, c, leggibile: Pulizia.leggibile), conversazione: nil))
-            chat.save()
+            c.rimedio = m.rimedio
+            let testo = Migrazione.messaggio(d, c, leggibile: Pulizia.leggibile)
+            if !testo.isEmpty {
+                chat.messages.append(ChatMessage(id: d.messaggio, fromUser: false, text: testo, conversazione: nil))
+                chat.save()
+            }
         }
         var d = d
         d.detto = chiave

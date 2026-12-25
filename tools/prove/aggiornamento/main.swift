@@ -38,6 +38,7 @@ final class Passi: @unchecked Sendable { var n = 0; var chiudi = 0; func passo(_
 func migrazione(_ casa: URL, _ versione: String = VERSIONE) -> Migrazione {
     var m = Migrazione(documenti: casa.appendingPathComponent("Documents"), supporto: casa.appendingPathComponent(String(S.dropLast())), versione: versione)
     m.leggibile = leggibile
+    m.salvabili = LettoreDB.salvabili
     return m
 }
 func pulitore(_ casa: URL, doppioni: [String]) -> StorageCleaner {
@@ -66,12 +67,12 @@ func apri(_ casa: URL, chiudi: Int = 0, doppioni: [String] = [], rimandati: Bool
     if let d = m.diario, d.fase != .riserva { if d.rimandati { m.riprovaDoppioni() } } else { preparato = m.prepara(preferenze: Data("impostazioni".utf8)) }
     var d = m.diario ?? preparato   // col disco pieno il diario non si riesce nemmeno a scrivere
     if d?.fase == .pulizia { d = m.pulisci(pulitore(casa, doppioni: doppioni), rimandati: rimandati, altro: altro) }
-    if var x = d, x.detto != (x.problema ?? "ok"), !x.nuova {
+    if var x = d, x.detto != x.chiave, !x.nuova {
         let chat = casa.deletingLastPathComponent().appendingPathComponent(casa.lastPathComponent + ".chat")
         var t = (try? String(contentsOf: chat, encoding: .utf8)) ?? ""
         if !t.contains(x.messaggio.uuidString) { t += x.messaggio.uuidString + "\n"; try? t.write(to: chat, atomically: true, encoding: .utf8) }
         passi.passo("dopo il messaggio")
-        x.detto = x.problema ?? "ok"; x.messaggio = UUID()
+        x.detto = x.chiave; x.messaggio = UUID()
         try? m.scrivi(x)
         return m.diario ?? x
     }
@@ -200,19 +201,23 @@ for v in [U, versioni.first { seme[$0]!.versione == "44e2bc4" }!] {
 
 // MARK: quando qualcosa non torna, non si cancella niente
 
-func nonTocca(_ cosa: String, _ parola: String, _ prepara: (URL) -> Void, apri fai: (URL) -> Migrazione.Diario?) {
+func nonTocca(_ cosa: String, _ parola: String, daParte: String? = nil, _ prepara: (URL) -> Void, apri fai: (URL) -> Migrazione.Diario?) {
     let casa = copiaDi(U)
     prepara(casa)
     let prima = foto(casa), d = fai(casa)
     ok(d?.problema?.contains(parola) == true && d?.fase != .fatta, "\(cosa): \(d?.problema ?? "nessun problema")")
+    if let n = daParte {   // l'originale rovinato e' stato messo da parte, uguale
+        let u = casa.appendingPathComponent("Documents/" + n)
+        ok((try? Data(contentsOf: u)).map { d in prima.values.contains { $0.hasPrefix(d.base64EncodedString() + " ") } } == true, "\(cosa): da parte"); try? fm.removeItem(at: u)
+    }
     uguale(casa, prima, meno: [], cosa)
     ok(Migrazione.messaggio(d!, .init(), leggibile: { "\($0)" }).contains("Non ho cancellato niente"), "\(cosa): lo dice")
 }
 func normale(_ c: URL) -> Migrazione.Diario? { apri(c, doppioni: ultimo.doppioni) }
 let DB = "Documents/canaliai.json"
-nonTocca("database rovinato", "canaliai.json e' rovinato", { try! Data("{\"channels\":[{".utf8).write(to: $0.appendingPathComponent(DB)) }, apri: normale)
+nonTocca("database rovinato", "canaliai.json e' rovinato", daParte: "canaliai-rotto.json", { try! Data("{\"channels\":[{".utf8).write(to: $0.appendingPathComponent(DB)) }, apri: normale)
 nonTocca("database sparito", "manca l'elenco", { try! fm.removeItem(at: $0.appendingPathComponent(DB)) }, apri: normale)
-nonTocca("chat rovinata", "canaliai-chat.json e' rovinato", { try! Data("[{]".utf8).write(to: $0.appendingPathComponent("Documents/canaliai-chat.json")) }, apri: normale)
+nonTocca("chat rovinata", "canaliai-chat.json e' rovinato", daParte: "canaliai-chat.rotta.json", { try! Data("[{]".utf8).write(to: $0.appendingPathComponent("Documents/canaliai-chat.json")) }, apri: normale)
 nonTocca("poco spazio", "non c'e' posto", { _ in }) { c in
     var m = migrazione(c); m.libero = { 1_000_000 }
     return m.prepara(preferenze: nil)
@@ -299,6 +304,148 @@ do {   // un collegamento verso fuori non si segue
     try! fm.removeItem(at: v); try! fm.createSymbolicLink(at: v, withDestinationURL: fuori)
     _ = apri(c, doppioni: ultimo.doppioni)
     ok(fm.fileExists(atPath: fuori.appendingPathComponent("vocoder.onnx").path), "collegamento seguito")
+}
+
+// MARK: dati persi: la copia buona resta, il problema non si dimentica, si rimette
+
+let CHAT = "Documents/canaliai-chat.json"
+func leggi(_ c: URL, _ p: String) -> Data? { try? Data(contentsOf: c.appendingPathComponent(p)) }
+func scrivi(_ c: URL, _ p: String, _ d: Data) { try! d.write(to: c.appendingPathComponent(p)) }
+/// Come AppStore.init dopo l'aggiornamento: legge l'elenco e lo riscrive, anche vuoto.
+func appStore(_ c: URL, _ versione: String = VERSIONE) {
+    let m = migrazione(c, versione), u = c.appendingPathComponent(DB)
+    let prima = try? Data(contentsOf: u)
+    if prima.map(LettoreDB.leggibile) != true { m.recupera() }
+    let letto = ((try? Data(contentsOf: u)) ?? prima).map(LettoreDB.leggi)
+    if let letto { try! JSONEncoder().encode(letto).write(to: u, options: .atomic) }
+    else if !m.daNonSvuotare { try! JSONEncoder().encode(LettoreDB.DB(channels: [], projects: [])).write(to: u, options: .atomic) }
+}
+/// Una casa gia' aggiornata alla 3.0 (1), con la sua copia buona.
+func sana() -> (URL, String) {
+    let c = copiaDi(U)
+    ok(apri(c, doppioni: ultimo.doppioni, versione: "3.0 (1)")?.fase == .fatta && riserve(c).count == 1, "3.0 (1)")
+    return (c, riserve(c)[0])
+}
+func copiaIntera(_ c: URL, _ nome: String, _ prima: [String: String], _ dove: String) {
+    ok(riserve(c).contains(nome), "\(dove): la copia buona non c'e' piu' (\(riserve(c)))")
+    ok(leggi(c, S + "Riserva/" + nome + "/canaliai.json").map { prima[DB]!.hasPrefix($0.base64EncodedString() + " ") } == true, "\(dove): la copia buona e' cambiata")
+}
+/// Un canale su tre rovinato: gli altri si leggono.
+func aMeta(_ d: Data) -> Data {
+    var j = try! JSONSerialization.jsonObject(with: d) as! [String: Any], c = j["channels"] as! [Any]
+    c[1] = ["title": 3]; j["channels"] = c
+    return try! JSONSerialization.data(withJSONObject: j)
+}
+func titoli(_ c: URL) -> [String] { leggi(c, DB).flatMap(leggiDB)?.canali.map(\.title) ?? [] }
+
+for (cosa, rovina) in [("elenco a meta'", { (c: URL) in scrivi(c, DB, aMeta(leggi(c, DB)!)) }), ("chat rovinata", { scrivi($0, CHAT, Data("[{".utf8)) }),
+                       ("chat sparita", { try! fm.removeItem(at: $0.appendingPathComponent(CHAT)) }), ("elenco svuotato", { scrivi($0, DB, Data(#"{"channels":[],"projects":[]}"#.utf8)) })] {
+    let (c, nome) = sana(), prima = foto(c)
+    rovina(c)
+    let avanzo = "Documents/canaliai-setup.applied.json"; scrivi(c, avanzo, Data("{}".utf8))
+    for giro in 1...5 {   // dalla quarta apertura e' una versione ancora dopo
+        let v = giro < 4 ? "3.0 (2)" : "3.0 (3)", d = apri(c, versione: v)
+        ok(d?.fase == .riserva && d?.persi != nil && d?.problema != nil, "\(cosa), apertura \(giro): \(d?.fase.rawValue ?? "-") \(d?.problema ?? "nessun problema")")
+        ok(leggi(c, avanzo) != nil, "\(cosa), apertura \(giro): ha pulito")
+        copiaIntera(c, nome, prima, "\(cosa), apertura \(giro)")
+        ok(riserve(c).count <= 5, "\(cosa): \(riserve(c).count) copie")
+        appStore(c, v); scrivi(c, CHAT, Data("[]".utf8)); scrivi(c, "Documents/canaliai-regole.json", Data("{\"v\":\(giro)}".utf8))   // l'app va avanti e riscrive
+        usleep(3000)
+    }
+    ok(messaggi(c) == 3, "\(cosa): \(messaggi(c)) messaggi")   // 3.0 (1), poi uno per versione
+    let m = migrazione(c, "3.0 (3)"), r = m.rimedio, chat = cosa.hasPrefix("chat")
+    ok(r?.file == [chat ? Migrazione.chat : Migrazione.database], "\(cosa): rimedio \(String(describing: r))")
+    var conto = Migrazione.Conto(); conto.rimedio = r
+    let t = Migrazione.messaggio(m.diario!, conto, leggibile: { "\($0)" })
+    ok(t.contains(chat ? "copia di riserva con la chat, del" : "copia di riserva con 3 canali, del") && t.contains("Non ho cancellato niente"), "\(cosa): \(t)")
+    if cosa == "elenco svuotato" {   // va bene cosi': si pulisce, non si richiede piu', la copia coi canali resta
+        ok(m.accetta() && apri(c, versione: "3.0 (3)")?.fase == .fatta && leggi(c, avanzo) == nil, "accettato: pulisce")
+        ok(apri(c, versione: "3.0 (4)")?.fase == .fatta, "accettato: la versione dopo non richiede"); copiaIntera(c, nome, prima, "accettato")
+    } else {
+        let adesso = leggi(c, chat ? CHAT : DB)!
+        ok(m.rimetti(), "\(cosa): rimette")
+        ok(prima[chat ? CHAT : DB]!.hasPrefix(leggi(c, chat ? CHAT : DB)!.base64EncodedString() + " "), "\(cosa): rimesso uguale")
+        ok(foto(c).values.contains { $0.hasPrefix(adesso.base64EncodedString() + " ") }, "\(cosa): quello di adesso e' da parte")
+        let d = apri(c, versione: "3.0 (3)")
+        ok(d?.fase == .fatta && d?.persi == nil && leggi(c, avanzo) == nil, "\(cosa): dopo pulisce (\(d?.problema ?? ""))")
+        ok(Migrazione.messaggio(d!, .init(canali: 3), leggibile: { "\($0)" }).contains(chat ? "Ho rimesso la chat dalla copia" : "Ho rimesso 3 canali dalla copia"), "\(cosa): dice cosa ha rimesso")
+    }
+    print("\(cosa): \(t)")
+}
+for (cosa, rovina) in [("elenco troncato", { (c: URL) in scrivi(c, DB, leggi(c, DB)!.prefix(300)) }), ("elenco sparito", { try! fm.removeItem(at: $0.appendingPathComponent(DB)) })] {
+    for mezzo in [false, true] {   // con l'aggiornamento o fra uno e l'altro: torna da solo, prima che l'app scriva
+        let (c, nome) = sana(), prima = foto(c), v = mezzo ? "3.0 (1)" : "3.0 (2)", dove = "\(cosa)\(mezzo ? ", stessa versione" : "")"
+        rovina(c)
+        if mezzo { appStore(c, v) }
+        for _ in 1...2 {
+            let d = apri(c, versione: v); appStore(c, v)
+            ok(d?.fase == .fatta && d?.rimesso?.canali == 3 && titoli(c) == ["Mare Prova", "Spazio Prova", "Bozza Prova"], "\(dove): \(titoli(c)) \(d?.problema ?? "")")
+            copiaIntera(c, nome, prima, dove)
+        }
+        ok(messaggi(c) == 2, "\(dove): \(messaggi(c)) messaggi")
+        if mezzo { ok(!Migrazione.messaggio(migrazione(c, v).diario!, .init(canali: 3), leggibile: { "\($0)" }).contains("App aggiornata"), "\(dove): non e' un aggiornamento"); print(Migrazione.messaggio(migrazione(c, v).diario!, .init(canali: 3), leggibile: { "\($0)" })) }
+    }
+}
+do {   // chiusa in ogni punto mentre rimette
+    var n = 1
+    while true {
+        let (c, nome) = sana(), prima = foto(c)
+        scrivi(c, DB, leggi(c, DB)!.prefix(300))
+        let (s, _) = figlio(c, n, "", [])
+        copiaIntera(c, nome, prima, "rimette, chiusa al passo \(n)")
+        appStore(c)
+        ok(titoli(c).count == 3 && apri(c)?.fase == .fatta, "rimette, chiusa al passo \(n): \(titoli(c))")
+        ok(leggi(c, "Documents/canaliai-rotto.json")?.count == 300, "rimette, chiusa al passo \(n): l'originale")
+        try? fm.removeItem(at: c)
+        if s == 0 { ok(n > 10, "pochi punti: \(n)"); break }
+        n += 1
+    }
+}
+for (cosa, rovina) in [("mai una copia, elenco sparito", { (c: URL) in try! fm.removeItem(at: c.appendingPathComponent(DB)) }), ("mai una copia, elenco troncato", { scrivi($0, DB, leggi($0, DB)!.prefix(300)) })] {
+    let c = copiaDi(U)
+    rovina(c)
+    for giro in 1...3 {
+        let d = apri(c, doppioni: ultimo.doppioni); appStore(c)
+        ok(d?.fase == .riserva && d?.persi != nil, "\(cosa), apertura \(giro)")
+        ok(ultimo.avanzi.allSatisfy { fm.fileExists(atPath: c.appendingPathComponent($0).path) }, "\(cosa), apertura \(giro): ha pulito")
+    }
+    let m = migrazione(c), t = Migrazione.messaggio(m.diario!, .init(), leggibile: { "\($0)" })
+    ok(m.rimedio == nil && !m.rimetti() && t.contains("Non ho una copia da rimettere") && !t.contains("con "), "\(cosa): \(t)")
+    ok(m.accetta() && apri(c, doppioni: ultimo.doppioni)?.fase == .fatta, "\(cosa): accettato")
+    print("\(cosa): \(t)")
+}
+do {   // due rotture diverse: restano tutti e due gli originali, e lo stesso non si copia due volte
+    let c = copiaDi(U), m = migrazione(c)
+    for t in ["uno", "uno", "due"] { scrivi(c, DB, Data(t.utf8)); m.mettiDaParte(Migrazione.database) }
+    let v = try! fm.contentsOfDirectory(atPath: c.appendingPathComponent("Documents").path).filter { $0.hasPrefix("canaliai-rotto") }
+    ok(Set(v.map { leggi(c, "Documents/" + $0)! }) == [Data("uno".utf8), Data("due".utf8)] && v.count == 2, "da parte: \(v)")
+}
+do {   // quello che si rimette si aggiunge: i canali di adesso restano com'erano, uno ricollegato non si sdoppia
+    let copia = LettoreDB.leggi(leggi(copiaDi(U), DB)!)
+    var ora = copia
+    ora.channels[2].title = "Nuovo nome"; ora.channels.remove(at: 1)
+    ora.channels[0].id = UUID(); ora.projects = []
+    let x = LettoreDB.unisci(ora, copia: copia)
+    ok(x.channels.map(\.title) == ["Mare Prova", "Nuovo nome", "Spazio Prova"], "unisci: \(x.channels.map(\.title))")
+    ok(x.projects.count == copia.projects.count && x.projects.allSatisfy { p in x.channels.contains { $0.id == p.channelId } }, "unisci: video senza canale")
+}
+
+// MARK: il Mac scrive durante la pulizia
+
+do {
+    let c = copiaDi(U), pc = "Documents/canaliai-pc-stato.json"
+    for p in ["Documents/Adattatori/.nuovo-usb"] { try! fm.createDirectory(at: c.appendingPathComponent(p), withIntermediateDirectories: true) }
+    scrivi(c, pc, Data(#"{"ts":1}"#.utf8)); scrivi(c, "Documents/Adattatori/.nuovo-usb/a.safetensors", Data("a".utf8)); scrivi(c, "Documents/.canaliai-pc-stato.json.mac", Data("x".utf8))
+    let d = apri(c, altro: {
+        let t = leggi(c, pc)!.count
+        scrivi(c, pc, Data("{\"ts\":\(t)00}".utf8)); scrivi(c, "Documents/Adattatori/.nuovo-usb/a.safetensors", Data(count: t)); try? fm.removeItem(at: c.appendingPathComponent("Documents/.canaliai-pc-stato.json.mac"))
+        return [:]
+    })
+    ok(d?.fase == .fatta && d?.problema == nil, "col cavo: \(d?.problema ?? "")")
+    // ma un file tuo che cambia si dice ancora, e si puo' rimettere
+    let e = copiaDi(U)
+    let f = apri(e, altro: { scrivi(e, CHAT, Data("[]".utf8)); return [:] })
+    ok(f?.fase == .fatta && f?.problema?.contains(CHAT) == true && migrazione(e).rimedio?.file.contains(Migrazione.chat) == true, "chat cambiata: \(f?.problema ?? "-")")
 }
 print(errori == 0 ? "aggiornamento: tutte e \(fatte) le prove riuscite" : "aggiornamento: \(errori) errori su \(fatte)")
 exit(errori == 0 ? 0 : 1)

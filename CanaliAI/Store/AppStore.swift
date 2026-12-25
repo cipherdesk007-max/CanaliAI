@@ -74,7 +74,7 @@ final class AppStore: ObservableObject {
         NotificationCenter.default.addObserver(forName: UIApplication.didReceiveMemoryWarningNotification, object: nil, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated { self?.handleMemoryWarning() }
         }
-        if !FileManager.default.fileExists(atPath: dbURL.path) { save() }  // cosi' il Mac (USB) trova l'app
+        if !FileManager.default.fileExists(atPath: dbURL.path), !Aggiornamento.daNonSvuotare { save() }  // cosi' il Mac (USB) trova l'app
         PrimoPiano.avvia()
         Sottofondo.shared.avvia(self)
         MacStudio.shared.avvia(self)
@@ -138,15 +138,44 @@ final class AppStore: ObservableObject {
         let t = try? JSONDecoder().decode(DBTollerante.self, from: d)
         return DB(channels: t?.channels?.compactMap(\.valore) ?? [], projects: t?.projects?.compactMap(\.valore) ?? [])
     }
+    /// Quanti canali e video si salvano da un elenco rovinato.
+    nonisolated static func salvabili(_ d: Data) -> Int { let x = leggi(d); return x.channels.count + x.projects.count }
+    /// Dalla copia torna solo quello che manca. Un canale ricollegato nel frattempo ha un altro numero: i suoi video vecchi passano a lui.
+    nonisolated private static func unisci(_ ora: DB, copia: DB) -> DB {
+        var out = ora, altri: [UUID: UUID] = [:]
+        for c in copia.channels where !ora.channels.contains(where: { $0.id == c.id }) {
+            if !c.youtubeChannelId.isEmpty, let g = ora.channels.first(where: { $0.youtubeChannelId == c.youtubeChannelId }) { altri[c.id] = g.id } else { out.channels.append(c) }
+        }
+        for var p in copia.projects where !ora.projects.contains(where: { $0.id == p.id }) {
+            p.channelId = altri[p.channelId] ?? p.channelId
+            out.projects.append(p)
+        }
+        return out
+    }
     func load() {
-        guard let d = try? Data(contentsOf: dbURL) else { return }
-        let db = Self.leggi(d)
-        // rovinato, tutto o in parte: l'originale si tiene da parte, perche' il prossimo salvataggio lo sostituisce
-        if !Self.leggibile(d) { try? d.write(to: docs.appendingPathComponent("canaliai-rotto.json")) }
+        // manca o e' rovinato, tutto o in parte: l'originale si mette da parte e, se non si salva niente, si rimette la copia di riserva
+        let prima = try? Data(contentsOf: dbURL)
+        if prima.map(Self.leggibile) != true { Aggiornamento.recupera() }
+        let letto = (try? Data(contentsOf: dbURL)) ?? prima
+        nonLetto = letto == nil && FileManager.default.fileExists(atPath: dbURL.path)
+        if nonLetto { errorMessage = "Adesso non riesco a leggere i tuoi canali. Chiudi l'app e riaprila: fino ad allora non salvo niente, cosi' non si perdono." }
+        guard let letto else { return }
+        let db = Self.leggi(letto)
         channels = db.channels
         projects = db.projects
     }
+    /// Il file c'e' ma adesso iOS non lo fa leggere: salvarci sopra lo cancellerebbe.
+    private var nonLetto = false
+    /// L'elenco e' stato appena rimesso dalla copia di riserva: quello che c'e' in memoria e' piu' recente e vince, il resto torna.
+    func riprendiDallaCopia() {
+        guard let d = try? Data(contentsOf: dbURL) else { return }
+        let db = Self.unisci(DB(channels: channels, projects: projects), copia: Self.leggi(d))
+        channels = db.channels
+        projects = db.projects
+        save()
+    }
     func save() {
+        guard !nonLetto else { return }
         if let d = try? JSONEncoder().encode(DB(channels: channels, projects: projects)) { try? d.write(to: dbURL, options: .atomic) }
     }
 

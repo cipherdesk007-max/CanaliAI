@@ -6,13 +6,28 @@ struct SpazioView: View {
     @ObservedObject private var pulizia = Pulizia.shared
     @State private var scelte: Set<String> = []
     @State private var conferma = false
+    @State private var chiedo = false
+    @State private var persi: (problema: String?, rimedio: Migrazione.Rimedio?) = (nil, nil)
 
     private var toglibili: [VoceSpazio] { pulizia.voci.filter { $0.classe != .necessario } }
     private var scelti: [VoceSpazio] { toglibili.filter { scelte.contains($0.percorso) } }
+    private var notaPersi: String {
+        guard let p = persi.problema else { return "Dopo l'ultima pulizia qualcosa e' cambiato. Rimettendo la copia, quello che c'e' adesso resta anche in File > CanaliAI." }
+        let copia = persi.rimedio == nil ? "Non ho una copia da rimettere." : "Rimettendo la copia, quello che c'e' adesso resta anche in File > CanaliAI."
+        return "Problema trovato: \(p). \(copia)"
+    }
     private func peso(_ v: [VoceSpazio]) -> String { Pulizia.leggibile(v.reduce(0) { $0 + $1.byte }) }
 
     var body: some View {
         Form {
+            if persi.problema != nil || persi.rimedio != nil {
+                Section {
+                    if let r = persi.rimedio { Button("Rimetti \(r.cose) del \(r.data)") { chiedo = true } }
+                    if persi.problema != nil { Button("Vai avanti con i dati di adesso") { pulizia.scegli(rimetti: false); persi = Aggiornamento.persi } }
+                } header: { Text("Dati da controllare") } footer: {
+                    Text(notaPersi)
+                }
+            }
             Section {
                 if pulizia.voci.isEmpty && pulizia.conto { ProgressView("Conto lo spazio…") } else {
                     LabeledContent("CanaliAI occupa", value: peso(pulizia.voci))
@@ -50,7 +65,7 @@ struct SpazioView: View {
         }
         .navigationTitle("Spazio e pulizia")
         .navigationBarTitleDisplayMode(.inline)
-        .task { pulizia.esito = nil; await pulizia.aggiorna() }
+        .task { pulizia.esito = nil; persi = Aggiornamento.persi; await pulizia.aggiorna() }
         .refreshable { await pulizia.aggiorna() }
         .safeAreaInset(edge: .bottom) {
             if !scelti.isEmpty {
@@ -60,6 +75,10 @@ struct SpazioView: View {
                 .buttonStyle(.borderedProminent).controlSize(.large).padding()
             }
         }
+        .confirmationDialog("Rimettere la copia di riserva?", isPresented: $chiedo, titleVisibility: .visible) {
+            Button("Rimetti") { pulizia.scegli(rimetti: true); persi = Aggiornamento.persi }
+            Button("Annulla", role: .cancel) {}
+        } message: { Text("Torna quello che manca, com'era il \(persi.rimedio?.data ?? "")") }
         .confirmationDialog("Togliere \(peso(scelti)) dal telefono?", isPresented: $conferma, titleVisibility: .visible) {
             Button("Togli per sempre", role: .destructive) {
                 let p = Set(scelti.map(\.percorso))

@@ -75,6 +75,14 @@ final class Pulizia: ObservableObject {
         conto = false
     }
 
+    /// Dati persi: rimette quelli della copia di riserva o va avanti cosi'.
+    func scegli(rimetti: Bool) {
+        if let perche = impegno { esito = "Adesso no: \(perche). Riprova appena finisco."; return }
+        guard let store else { return }
+        esito = Aggiornamento.scegli(rimetti: rimetti, store)
+        avvia(store)
+    }
+
     /// Toglie quello che l'utente ha scelto e confermato.
     func togli(_ percorsi: Set<String>) async {
         if let perche = impegno { esito = "Adesso no: \(perche). Riprova appena finisco."; return }

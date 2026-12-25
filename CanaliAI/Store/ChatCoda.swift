@@ -14,7 +14,7 @@ extension ChatStore {
             conversazioni = a.conversazioni
             coda = a.coda ?? []
             codaInPausa = !coda.isEmpty   // l'app si era chiusa: si riprende solo se lo dice l'utente
-        }
+        } else if FileManager.default.fileExists(atPath: file.path) { Aggiornamento.rovinato(file.lastPathComponent) }
         if !conversazioni.contains(where: \.eGenerale) { conversazioni.insert(Conversazione(id: Conversazione.generale, titolo: "Generale", letta: Date()), at: 0) }
         if !conversazioni.contains(where: { $0.id == aperta }) { aperta = Conversazione.generale }
     }
