@@ -165,6 +165,106 @@ const T = {
     await w.act({ azione: 'clicca', id: await w.id('Dentro ombra') }); await w.wait(150);
     check('shadow DOM aperto', await w.page.title() === 'ombra');
   },
+  async modulo(b) {
+    const w = await open(b, PAGE(`<form action="/prenota"><label>Nome <input name=nome required></label><label>Paese <select name=p>${['Scegli', ...'Albania Austria Belgio Cile Cina Cuba Danimarca Egitto Francia Germania Italia Spagna'.split(' ')].map(x => `<option>${x}</option>`).join('')}</select></label>
+      <label><input type=checkbox name=c> Ricevi il catalogo</label><button id=ok disabled>Avanti</button></form><script>document.forms[0].addEventListener('input',()=>ok.disabled=!document.forms[0].nome.value)</script>`));
+    let s = await w.snap('paese Italia'); const riga = t => s.els.find(e => e.t.includes(t))?.line || '';
+    check('campo obbligatorio detto', riga('Nome').includes('(obbligatorio)'), s.els);
+    check('elenco lungo: prima quelle del compito', /Scegli\*.*Italia.*altre 5/.test(riga('Paese')), riga('Paese'));
+    check('bottone spento elencato', riga('Avanti').includes('(spento'), s.els);
+    check('bottone spento non si clicca', /spento/.test((await w.act({ azione: 'clicca', id: await w.id('Avanti') })).err));
+    check('opzione sbagliata: dice quali ci sono', /ci sono: Scegli/.test((await w.act({ azione: 'scrivi', id: await w.id('Paese'), testo: 'Marte' })).err));
+    await w.act({ azione: 'scrivi', id: await w.id('Paese'), testo: 'italia' });
+    await w.act({ azione: 'scrivi', id: await w.id('Nome'), testo: 'Mario Rossi' });
+    await w.act({ azione: 'clicca', id: await w.id('Ricevi') }); await w.wait(150);
+    check('casella', await w.page.isChecked('[name=c]'));
+    const r = await w.act({ azione: 'clicca', id: await w.id('Avanti') });
+    check('invio del modulo: conferma con tutti i valori', !r.ok && r.risk === 'invio_modulo' && /Mario Rossi/.test(r.dettagli) && /Italia/.test(r.dettagli) && !w.sent.length, r);
+    await w.act({ azione: 'clicca', id: await w.id('Avanti'), confermato: true, etichetta: 'Avanti' }); await w.wait(400);
+    check('dopo la conferma parte', w.sent[0]?.startsWith('GET https://prova.test/prenota?nome=Mario+Rossi&p=Italia'), w.sent);
+    const v = await open(b, PAGE('<form action="/s" role=search><input name=q required placeholder="Cerca"><button>Vai</button></form>'));
+    await v.act({ azione: 'clicca', id: await v.id('Vai') }); await v.wait(200);
+    s = await v.snap();
+    check('campo rifiutato dalla pagina: si vede l\'errore', s.els[0].line.includes('(errore:') && !v.sent.length, s.els);
+  },
+  async menu(b) {
+    const w = await open(b, PAGE(`<button class="nav-hamburger" id=m aria-expanded=false><svg width=24 height=24></svg></button><nav id=n hidden><a href="/prezzi">Prezzi</a><a href="/orari" aria-current=page>Orari</a></nav>
+      <details><summary>Domande</summary><a href="/faq">Come arrivare</a></details><div id=h style="padding:10px">Servizi<ul id=sub hidden><li><a href="/guide">Visite guidate</a></li></ul></div>
+      <button class="btn icon-trash"><svg width=24 height=24></svg></button><button><svg width=24 height=24><title>Cerca nel sito</title></svg></button><button class="binary-tree"><svg width=24 height=24></svg></button>
+      <script>m.onclick=()=>{n.hidden=!n.hidden;m.setAttribute('aria-expanded',!n.hidden)};h.style.cursor='pointer';h.addEventListener('mouseover',()=>sub.hidden=false)</script>`));
+    let s = await w.snap(); const e = t => s.els.find(x => x.t === t);
+    check('icona del menu col nome', e('icona menu') && e('icona menu').line.includes('(chiuso)') && !e('icona menu').k, s.els);
+    check('icona cestino = delicata', e('icona elimina')?.k === 'azione_sensibile', s.els);
+    check('titolo dell\'svg', !!e('Cerca nel sito'));
+    check('icona sconosciuta non inventata', s.els.filter(x => /icona/.test(x.t)).length === 2, s.els);
+    check('voci chiuse non elencate', !e('Prezzi') && !e('Come arrivare'));
+    await w.act({ azione: 'clicca', id: e('icona menu').id }); await w.wait(150); s = await w.snap();
+    check('menu aperto', !!e('Prezzi') && e('icona menu').line.includes('(aperto)') && e('Orari').line.includes('(attivo)'), s.els);
+    await w.act({ azione: 'clicca', id: e('Domande').id }); await w.wait(150); s = await w.snap();
+    check('tendina details', !!e('Come arrivare') && e('Domande').line.includes('(aperto)'), s.els);
+    const serv = s.els.find(x => x.t.startsWith('Servizi'));
+    check('riquadro con cursor:pointer trovato', serv?.r === 'bottone', s.els);
+    await w.act({ azione: 'clicca', id: serv.id }); await w.wait(150); s = await w.snap();
+    check('menu che si apre passandoci sopra', !!e('Visite guidate'), s.els);
+  },
+  async lista(b) {   // come un negozio: 120 schede con lo stesso bottone
+    const w = await open(b, PAGE(Array.from({ length: 120 }, (_, i) => `<div style="height:90px"><h3>Libro ${i}</h3><span>${i},00 euro</span> <button onclick="document.title='scheda ${i}'">Dettagli</button></div>`).join('')));
+    let s = await w.snap('dettagli del Libro 2');
+    const two = s.els.find(e => e.line.includes('di "Libro 2"'));
+    check('bottoni uguali distinti dal titolo', !!two && s.els.filter(e => e.t === 'Dettagli').length >= 5, s.els.map(e => e.line));
+    check('ordine della pagina', s.els.findIndex(e => e.line.includes('"Libro 1"')) < s.els.findIndex(e => e.line.includes('"Libro 2"')));
+    check('elenco piccolo', s.els.length <= 40 && s.more);
+    await w.act({ azione: 'clicca', id: two.id }); await w.wait(150);
+    check('clic sulla scheda giusta', await w.page.title() === 'scheda 2');
+    let n = 0; while (n < 40 && (await w.act({ azione: 'scorri', dir: 'giu' })).ok) n++;
+    s = await w.snap();
+    check('fino in fondo alla lista', !s.more && /Libro 119/.test(s.text) && n > 5, [n, s.text.slice(-60)]);
+    const t0 = Date.now(); const big = await open(b, PAGE(Array.from({ length: 4000 }, (_, i) => `<p>Riga <a href="/r${i}">numero ${i}</a> del registro</p>`).join('')));
+    const t = Date.now(); s = await big.snap('registro numero'); check('4000 link: foto in meno di 3 s', Date.now() - t < 3000 && s.els.length <= 40, [Date.now() - t, t - t0]);
+  },
+  async vuota(b) {
+    let w = await open(b, '<!doctype html><html><head><title></title></head><body></body></html>');
+    let s = await w.snap();
+    check('pagina vuota: niente errori', s.els.length === 0 && s.text === '' && !s.more && s.umano === false && await w.js('__cai.fullText(100)') === '', s);
+    check('azioni sulla pagina vuota', !(await w.act({ azione: 'scorri', dir: 'giu' })).ok && !(await w.act({ azione: 'boh' })).ok);
+    w = await open(b, PAGE('<h1>404</h1><p>Pagina non trovata</p><a href="/">Torna alla home</a>'));
+    s = await w.snap();
+    check('pagina di errore leggibile', /404/.test(s.text) && s.els[0].t === 'Torna alla home' && !s.umano, s);
+  },
+  async umano(b) {
+    const si = async h => (await (await open(b, h)).snap()).umano;
+    check('controllo persona riconosciuto', await si(PAGE('<h1>Verify you are human</h1><p>sito.it needs to review the security of your connection</p>')) === true);
+    check('controllo italiano', await si(PAGE('<p>Conferma che non sei un robot</p>')) === true);
+    check('articolo sui robot no', await si(PAGE('<h1>Storia</h1>' + '<p>Un lungo articolo che spiega la casella "non sono un robot" e come nacque, con molti esempi.</p>'.repeat(14))) === false);
+  },
+  async freccia(b) {
+    const w = await open(b, PAGE('<h1>Titolo</h1><button id=a onclick="d.showModal()">Apri finestra</button><dialog id=d style="width:260px;height:260px;background:#fff"><button onclick="document.title=\'dentro\'">Tasto dentro</button></dialog>'));
+    const rosa = async () => { // la freccia (bianca col bordo nero) si vede: si confronta lo schermo con e senza
+      const p = await w.js('__cai.where()'), clip = { x: Math.max(0, p.x - 4), y: Math.max(0, p.y - 4), width: 34, height: 34 };
+      const c = await w.page.screenshot({ clip }); await w.js('__cai.setActing(false)'); const n = await w.page.screenshot({ clip }); await w.js('__cai.setActing(true)');
+      return !c.equals(n); };
+    await w.act({ azione: 'clicca', id: await w.id('Apri finestra') }); await w.wait(300);
+    check('freccia visibile sulla pagina e sopra la finestra', await rosa());
+    const r = await w.act({ azione: 'clicca', id: await w.id('Tasto dentro') }); await w.wait(1500);
+    check('clic dentro la finestra', r.ok && await w.page.title() === 'dentro', r);
+    check('freccia sopra la finestra dopo il clic', await rosa());
+    if (process.env.SHOTD) await w.page.screenshot({ path: process.env.SHOTD });
+    await w.page.evaluate('d.close()'); await w.js('__cai.setActing(true)');
+    check('finestra chiusa: freccia ancora visibile', await rosa());
+    await w.page.evaluate("document.querySelectorAll('[data-canaliai]').forEach(x=>x.remove())"); await w.js('__cai.setActing(true)');
+    check('la pagina toglie la freccia: torna', await rosa());
+  },
+  async passaggio(b) {   // guidi tu -> guida l'AI senza ricaricare
+    const w = await open(b, PAGE('<input name=nota placeholder="Nota"><button onclick="document.title=\'ok\'">Mostra</button>'));
+    const id = await w.id('Mostra');
+    await w.js('__cai.stop()');
+    await w.page.fill('[name=nota]', 'scritto da me');
+    await w.js('__cai.setActing(true)');
+    const s = await w.snap();
+    check('riprende la stessa pagina con quello che ha scritto l\'utente', s.els.find(e => e.t === 'Nota').line.includes('scritto da me') && s.els.find(e => e.t === 'Mostra').id === id, s.els);
+    await w.act({ azione: 'clicca', id }); await w.wait(150);
+    check('e lavora ancora', await w.page.title() === 'ok');
+  },
   async rete(b) {
     if (!process.argv.includes('--rete')) return;
     const w = await open(b, 'https://it.wikipedia.org/wiki/Pagina_principale', { net: true });

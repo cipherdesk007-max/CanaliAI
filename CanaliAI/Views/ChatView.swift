@@ -86,15 +86,15 @@ struct ChatView: View {
             }
             .disabled(preparo || chat.thinking || allegati.count >= 5)
             .accessibilityLabel("Aggiungi foto o video")
-            TextField(allegati.isEmpty ? (browserMode ? "Cosa cerco? O scrivi un sito" : "Scrivi a CanaliAI… (anche un link)") : "Vuoi dirmi qualcosa? (facoltativo)", text: $text, axis: .vertical)
+            TextField(allegati.isEmpty ? (eye.inCompito ? "Aggiungi un'istruzione, o \"ferma\"" : browserMode ? "Cosa faccio in questa pagina? O cosa cerco?" : "Scrivi a CanaliAI… (anche un link)") : "Vuoi dirmi qualcosa? (facoltativo)", text: $text, axis: .vertical)
                 .lineLimit(1...6)
                 .focused($focused)
                 .padding(.horizontal, 14).padding(.vertical, 10)
                 .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 20))
             Button { send(text) } label: {
-                Image(systemName: chat.thinking ? "hourglass" : "arrow.up.circle.fill").font(.system(size: 32))
+                Image(systemName: chat.thinking && !eye.inCompito ? "hourglass" : "arrow.up.circle.fill").font(.system(size: 32))
             }
-            .disabled((text.trimmingCharacters(in: .whitespaces).isEmpty && allegati.isEmpty) || chat.thinking || preparo)
+            .disabled((text.trimmingCharacters(in: .whitespaces).isEmpty && allegati.isEmpty) || (chat.thinking && !(eye.inCompito && allegati.isEmpty)) || preparo)
             .accessibilityLabel("Invia")
         }
         .padding(.horizontal, 12).padding(.vertical, 8)

@@ -5,7 +5,7 @@
 (() => {
   if (window.__cai) return;
 
-  const VERSION = 1;
+  const VERSION = 2;
   let acting = true;        // prudente: guardia attiva finche' Swift non risponde a "ready"
   let banner = false;
   let run = 0;              // cambia a ogni stop(): le azioni in corso si accorgono e si fermano
@@ -81,18 +81,33 @@
     const labels = e.labels ? [...e.labels].map(l => l.innerText).join(' ') : '';
     return { ref, labels };
   }
+  // icone senza testo: il nome si ricava da <title> dell'svg o da classi e id ("btn-search", "icon_trash")
+  const ICONS = [['cerca', /search|magnif|lens|cerca/], ['menu', /hamburger|menu|navbar-?toggle/], ['chiudi', /close|dismiss|chiudi/], ['carrello', /cart|basket|bag|carrello/],
+    ['elimina', /trash|delete|remove|bin|elimina/], ['condividi', /share|condividi/], ['mi piace', /like|heart|favou?rite/], ['invia', /send|submit|invia/], ['accedi', /login|signin|account|user|profil/],
+    ['successivo', /next|forward|arrow-?right|chevron-?right|successiv/], ['precedente', /prev|back|arrow-?left|chevron-?left|precedent/], ['filtri', /filter|filtr/], ['altro', /more|dots|ellipsis|kebab/], ['scarica', /download|scarica/]];
+  function iconName(e) {
+    const t = e.querySelector && e.querySelector('svg title');
+    if (t && squash(t.textContent)) return squash(t.textContent);
+    if (squash(e.innerText)) return '';
+    const parts = [e, ...e.querySelectorAll('svg,i,span,use,img')].slice(0, 6)
+      .map(x => [x.getAttribute('class'), x.id, x.getAttribute('data-icon'), x.getAttribute('href'), x.getAttribute('data-testid')].join(' ')).join(' ')
+      .replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase();
+    const words = parts.split(/[^a-z-]+|-(?=btn|icon|button)|(?<=btn|icon|button)-/).filter(Boolean);
+    const hit = ICONS.find(([, re]) => words.some(w => new RegExp('(?:^|-)(?:' + re.source + ')(?:$|-|s$)').test(w)));
+    return hit ? 'icona ' + hit[0] : '';
+  }
   function label(e) {
     const { ref, labels } = labelText(e);
     const own = isField(e) || isCheck(e) || e.tagName === 'SELECT' ? '' : (e.innerText || (e.tagName === 'INPUT' ? e.value : ''));
     const img = e.querySelector && e.querySelector('img[alt]');
     // il testo che si VEDE viene prima di aria-label: l'utente deve leggere quello che c'e' davvero
-    const t = own || labels || ref || e.getAttribute('aria-label') || e.placeholder || e.title || (img && img.alt) || e.getAttribute('name') || '';
+    const t = own || labels || ref || e.getAttribute('aria-label') || e.placeholder || e.title || (img && img.alt) || (isField(e) || isCheck(e) ? '' : iconName(e)) || e.getAttribute('name') || '';
     return squash(t).slice(0, 80);
   }
   /** Tutto quello che l'elemento "dice": un aria-label innocuo non nasconde un testo pericoloso (e viceversa). */
   function allWords(e) {
     const { ref, labels } = labelText(e);
-    return [e.tagName === 'SELECT' ? '' : e.innerText, isField(e) ? '' : e.value, ref, labels, e.getAttribute('aria-label'), e.title]
+    return [e.tagName === 'SELECT' ? '' : e.innerText, isField(e) ? '' : e.value, ref, labels, e.getAttribute('aria-label'), e.title, isField(e) || isCheck(e) || e.tagName === 'SELECT' ? '' : iconName(e).replace(/^icona /, '')]
       .map(fold).filter(Boolean);
   }
 
@@ -184,6 +199,9 @@
     if (!i) { i = nextId++; ids.set(e, i); byId.set(i, new WeakRef(e)); }
     return i;
   }
+  const invalid = new WeakSet();         // campi che la pagina ha rifiutato (evento "invalid"), finche' non cambiano
+  addEventListener('invalid', ev => { if (ev.target) invalid.add(ev.target); }, true);
+  addEventListener('input', ev => { if (ev.target) invalid.delete(ev.target); }, true);
   const looks = new Map();               // id -> aspetto, per ritrovare un elemento ricreato dalla pagina (React, Wikipedia…)
   const look = e => kind(e).split(' ')[0] + '|' + label(e) + '|' + (e.getAttribute('name') || '') + '|' + (e.getAttribute('href') || '');
   function find(id) {
@@ -247,14 +265,53 @@
     return out.join('\n').slice(0, max);
   }
 
+  /** Etichette uguali o generiche ("Scopri", "Aggiungi"): il titolo del riquadro in cui stanno dice quale e' quale. */
+  function context(e, l) {
+    let p = e.parentElement;
+    for (let i = 0; p && i < 6 && p !== document.body; i++, p = p.parentElement) {
+      const h = p.querySelector('h1,h2,h3,h4,h5,h6,[role=heading],strong,th,td,figcaption');
+      const t = h && !h.contains(e) ? squash(h.innerText) : '';
+      if (t && t !== l) return t.slice(0, 50);
+    }
+    return '';
+  }
+  const GENERIC = /^(?:scopri(?: di piu)?|leggi(?: tutto| di piu)?|dettagli|vedi(?: tutto)?|apri|vai|aggiungi(?: al carrello)?|modifica|altro|continua|read more|more|view|details|open|add(?: to cart)?|buy)$/;
+
+  /** Riquadri che si toccano ma non sono ne' link ne' bottoni (div con "cursor: pointer"): si cercano con una griglia di punti. */
+  function tappables() {
+    const out = new Set();
+    for (let y = 12; y < innerHeight; y += 24) for (let x = 16; x < innerWidth; x += 36) {
+      let e = hitTest(x, y);
+      if (!e || e === host || getComputedStyle(e).cursor !== 'pointer') continue;
+      while (e.parentElement && e.parentElement !== document.body && getComputedStyle(e.parentElement).cursor === 'pointer') e = e.parentElement;
+      if (e === document.body || e === document.documentElement || out.has(e)) continue;
+      if (closest(e, SELECTOR + ',label') || [...e.querySelectorAll(SELECTOR)].some(shown)) continue;
+      out.add(e);
+      if (out.size >= 20) return out;
+    }
+    return out;
+  }
+
+  /** "Dimostra che sei una persona": lo fa l'utente. Solo se la pagina e' TUTTA quel controllo, non per un riquadro in un modulo. */
+  function humanCheck(text) {
+    const t = fold(document.title + ' ' + (document.body ? document.body.innerText : '').slice(0, 1500));
+    if (t.length > 900) return false;
+    return /just a moment|un attimo\.\.\.|verif\w+ (?:that )?you are (?:a )?human|are you (?:a )?(?:human|robot)|non (?:sono|sei) un robot|sei (?:una persona|umano)|unusual traffic|traffico insolito|attention required|checking your browser|select all squares|bots use duckduckgo/.test(t)
+      || (!text && !!document.querySelector('iframe[src*="recaptcha/"],iframe[src*="hcaptcha.com"],iframe[src*="challenges.cloudflare.com"],iframe[src*="captcha-delivery"]'));
+  }
+
   function snapshot(o) {
     o = o || {};
     const maxEls = o.maxEls || 40, maxText = o.maxText || 1200;
     const words = fold(o.task).split(/[^a-z0-9]+/).filter(w => w.length >= 4);
     const seen = new Set(), rows = [];
     let far = 0;
-    for (const e of queryAll(SELECTOR)) {
-      if (e.disabled || !shown(e)) continue;
+    const list = queryAll(SELECTOR), extra = [...tappables()], same = new Map();
+    if (extra.length) list.push(...extra), list.sort((x, y) => x.compareDocumentPosition(y) & 4 ? -1 : 1);
+    for (const e of list) {
+      if (!shown(e)) continue;
+      const off = e.disabled || e.getAttribute('aria-disabled') === 'true';
+      if (off && (isField(e) || isCheck(e) || !inView(rectOf(e)))) continue;
       const l = label(e);
       if (!/[\p{L}\p{N}]/u.test(l)) continue;              // solo icona: il modello non saprebbe cos'e'
       const r = rectOf(e), visible = inView(r);
@@ -263,25 +320,41 @@
       const a = closest(e, 'a[href]');
       if (a && a !== e) continue;                           // basta il link che lo contiene
       const href = a ? shortHref(a) : '';
-      const key = kind(e) + '|' + l + '|' + (isField(e) || isCheck(e) ? idFor(e) : href);
+      const about = !isField(e) && !isCheck(e) && (GENERIC.test(fold(l)) || same.has(l)) ? context(e, l) : '';
+      same.set(l, 1);
+      const key = kind(e) + '|' + l + '|' + (isField(e) || isCheck(e) ? idFor(e) : href + '|' + about);
       if (seen.has(key)) continue;
       seen.add(key);
       if (!visible) far++;
-      rows.push({ e, l, href, url: a ? a.href : '', score: (isField(e) ? 50 : 0) + hits * 10 + (a ? 0 : 3) + (visible ? 1 : 0), n: rows.length });
+      rows.push({ e, l, href, about, off, url: a ? a.href : '', score: (isField(e) ? 50 : 0) + hits * 10 + (a ? 0 : 3) + (visible ? 1 : 0), n: rows.length });
     }
     rows.sort((x, y) => y.score - x.score || x.n - y.n);
-    const els = rows.slice(0, maxEls).map(({ e, l, href, url }) => {
+    // si scelgono i piu' utili, ma si elencano nell'ordine della pagina: "il secondo risultato" deve essere il secondo
+    const els = rows.slice(0, maxEls).sort((x, y) => x.n - y.n).map(({ e, l, href, url, about, off }) => {
       const id = idFor(e), k = risk(e);
       looks.set(id, look(e));
       let line = `[${id}] ${kind(e)} "${l}"`;
       if (isField(e) && !secret(e) && squash(e.value)) line += ` = "${squash(e.value).slice(0, 40)}"`;
-      if (e.tagName === 'SELECT') line += ` (${[...e.options].slice(0, 8).map(x => squash(x.text).slice(0, 24)).join(' | ')})`;
+      if (e.tagName === 'SELECT') {
+        // elenchi lunghi (paesi, anni): quella scelta e quelle che c'entrano col compito vengono prima
+        const all = [...e.options], hit = x => x.selected ? 2 : words.some(w => fold(x.text).includes(w)) ? 1 : 0;
+        const some = all.length > 8 ? all.map((x, i) => [x, i]).sort((p, q) => hit(q[0]) - hit(p[0]) || p[1] - q[1]).slice(0, 8).map(p => p[0]) : all;
+        line += ` (${some.map(x => squash(x.text).slice(0, 24) + (x.selected ? '*' : '')).join(' | ')}${all.length > 8 ? ' | altre ' + (all.length - 8) : ''})`;
+      }
+      if (about) line += ` di "${about}"`;
+      const ex = e.getAttribute('aria-expanded') || (e.tagName === 'SUMMARY' && e.parentElement ? String(!!e.parentElement.open) : '');
+      if (ex) line += ex === 'true' ? ' (aperto)' : ' (chiuso)';
+      if (e.getAttribute('aria-selected') === 'true' || (e.getAttribute('aria-current') || 'false') !== 'false') line += ' (attivo)';
+      if (off) line += ' (spento: prima compila il resto)';
+      if (isField(e) && !secret(e) && e.required && !squash(e.value)) line += ' (obbligatorio)';
+      if (invalid.has(e) || e.getAttribute('aria-invalid') === 'true') line += ` (errore: ${squash(e.validationMessage || 'valore non accettato').slice(0, 60)})`;
       if (href) line += ` ->${href}`;
       if (k) line += ` !${k}`;
       return { id, r: kind(e), t: l, h: url, k, line };
     });
     const s = scroller();
-    return { url: location.href, title: squash(document.title).slice(0, 120), scroll: Math.round(s.scrollTop), more: moreBelow(s), text: viewText(maxText), els };
+    const text = viewText(maxText);
+    return { url: location.href, title: squash(document.title).slice(0, 120), scroll: Math.round(s.scrollTop), more: moreBelow(s), text, els, umano: humanCheck(text) };
   }
 
   function fullText(n) {
@@ -302,7 +375,7 @@
 
   // ---------------------------------------------------------------- freccia e avviso (stili via CSSOM: la CSP del sito non li blocca)
 
-  let host, arrow, ring, pill, pos = { x: innerWidth * 0.5, y: innerHeight * 0.6 };
+  let host, arrow, ring, pill, breath, pos = { x: innerWidth * 0.5, y: innerHeight * 0.6 };
   function put(e, css) { for (const k in css) e.style.setProperty(k, css[k]); return e; }
   function overlay() {
     if (host && host.isConnected) return;
@@ -317,6 +390,8 @@
     path.setAttribute('d', 'M2 1 L2 19 L7 14.6 L10.2 22 L13.6 20.5 L10.4 13.3 L17 13 Z');
     put(path, { fill: '#fff', stroke: '#111', 'stroke-width': '1.4', 'stroke-linejoin': 'round' });
     arrow.append(path);
+    // mentre il modello pensa la freccia "respira": si vede sempre che il lavoro va avanti
+    try { breath = path.animate([{ transform: 'translate(0,0)' }, { transform: 'translate(1.6px,2.2px)' }], { duration: 900, direction: 'alternate', iterations: Infinity, easing: 'ease-in-out' }); } catch (_) {}
     ring = put(document.createElement('div'), { position: 'fixed', 'box-sizing': 'border-box', border: '3px solid #ff3d8b', 'border-radius': '8px', opacity: '0', 'pointer-events': 'none', transition: 'opacity .2s' });
     pill = put(document.createElement('div'), { position: 'fixed', left: '50%', bottom: '10px', transform: 'translateX(-50%)', background: 'rgba(17,17,17,.88)', color: '#fff', font: '600 12px -apple-system,system-ui,sans-serif', padding: '6px 12px', 'border-radius': '999px', 'white-space': 'nowrap' });
     pill.textContent = '● L\'AI sta usando il browser';
@@ -325,10 +400,21 @@
     place();
     host.style.setProperty('display', banner ? 'block' : 'none');
   }
+  /** Le finestre <dialog> stanno sopra a tutto, anche allo z-index massimo: la freccia va nello stesso piano, per ultima. */
+  let above = null;
+  function onTop() {
+    const d = [...document.querySelectorAll('dialog[open],[popover]')].filter(x => { try { return x !== host && (x.matches(':modal') || x.matches(':popover-open')); } catch (_) { return false; } }).pop() || null;
+    if (!host.showPopover || (d === above && (!d || host.matches(':popover-open')))) return;
+    above = d;
+    try {
+      if (host.matches(':popover-open')) host.hidePopover();
+      if (d) { host.setAttribute('popover', 'manual'); host.showPopover(); } else host.removeAttribute('popover');
+    } catch (_) {}
+  }
   const place = () => arrow.style.setProperty('transform', `translate(${pos.x}px,${pos.y}px)`);
 
   async function moveTo(x, y, me) {      // setTimeout e non requestAnimationFrame: va avanti anche se il pannello e' chiuso
-    overlay();
+    overlay(); onTop();
     const from = { ...pos }, dist = Math.hypot(x - from.x, y - from.y);
     const ms = document.hidden ? 1 : Math.min(700, 220 + dist * 0.8), start = Date.now();
     for (;;) {
@@ -379,6 +465,8 @@
   function press(e) {
     const o = { bubbles: true, cancelable: true, composed: true, clientX: pos.x, clientY: pos.y, view: window };
     const P = (t, b) => e.dispatchEvent(new PointerEvent(t, { ...o, pointerType: 'touch', isPrimary: true, buttons: b }));
+    // i menu che si aprono passandoci sopra
+    P('pointerover', 0); e.dispatchEvent(new MouseEvent('mouseover', o)); e.dispatchEvent(new MouseEvent('mouseenter', { ...o, bubbles: false })); e.dispatchEvent(new MouseEvent('mousemove', o));
     P('pointerdown', 1); e.dispatchEvent(new MouseEvent('mousedown', { ...o, buttons: 1 }));
     P('pointerup', 0); e.dispatchEvent(new MouseEvent('mouseup', o));
     const a = closest(e, 'a[href]');
@@ -443,6 +531,7 @@
       let e = find(a.id);
       if (!e || !shown(e)) return no('elemento non piu\' nella pagina');
       const l = label(e);
+      if (e.disabled || e.getAttribute('aria-disabled') === 'true') return no('e\' spento: prima compila i campi che servono', { etichetta: l });
       // la pagina non puo' cambiare il bottone tra la domanda all'utente e il clic
       if (confirmed && a.etichetta !== undefined && a.etichetta !== l) return no('il bottone e\' cambiato dopo la conferma');
       await reach(e, me);
@@ -463,7 +552,7 @@
         const text = String(a.testo || '').slice(0, 300);
         if (e.tagName === 'SELECT') {
           const o = [...e.options].find(x => fold(x.text) === fold(text)) || [...e.options].find(x => fold(text) && fold(x.text).includes(fold(text)));
-          if (!o) return no('opzione non trovata');
+          if (!o) return no('opzione non trovata; ci sono: ' + [...e.options].slice(0, 12).map(x => squash(x.text).slice(0, 24)).join(', '));
           e.value = o.value;
           e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true }));
           dirty = true;
@@ -511,7 +600,7 @@
   function setActing(on, x, y) {
     acting = !!on; banner = !!on;
     if (typeof x === 'number' && typeof y === 'number' && x >= 0) pos = { x: Math.min(x, innerWidth - 10), y: Math.min(y, innerHeight - 10) };
-    if (on || host) { overlay(); place(); host.style.setProperty('display', on ? 'block' : 'none'); }
+    if (on || host) { overlay(); onTop(); place(); if (breath) on ? breath.play() : breath.pause(); host.style.setProperty('display', on ? 'block' : 'none'); }
     return true;
   }
   function stop() { run++; allowUntil = 0; setActing(false); return true; }
