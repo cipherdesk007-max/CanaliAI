@@ -193,8 +193,74 @@
 },
 {
 "task": "chat",
+"id": "i video parlano troppo veloce, non mi piace",
+"out": "{\"reply\": \"Ho notato: i video sono troppo veloci per te.\", \"action\": {\"name\": \"impara\", \"channel\": \"Scienza in Tasca\", \"value\": \"Rallenta la velocità di narrazione nei video.\"}}",
+"n": 53
+},
+{
+"task": "chat",
 "id": "metti su youtube l'ultimo",
 "out": "{\"reply\": \"Pubblico l'ultimo video su YouTube.\", \"action\": \"pubblica\"}",
 "n": 22
+},
+{
+"task": "chat",
+"id": "programma i prossimi 7 giorni di Orto Facile",
+"out": "{\"reply\": \"Preparo il calendario di 7 giorni per Orto Facile con gli orari migliori.\", \"action\": {\"name\": \"calendario\", \"channel\": \"Orto Facile\", \"value\": \"7\"}}",
+"n": 47
+},
+{
+"task": "chat",
+"id": "grazie, sei stata bravissima",
+"out": "{\"reply\": \"Grazie! Mi fa piacere. Che cosa vorresti creare oggi?\", \"action\": null}",
+"n": 25
+},
+{
+"task": "chat",
+"id": "cosa funziona in questo periodo nella mia nicchia?",
+"out": "{\"reply\": \"Analizzo le statistiche per il canale 'Scienza in Tasca' per dirti cosa funziona.\", \"action\": {\"name\": \"statistiche\", \"channel\": \"Scienza in Tasca\"}}",
+"n": 46
+},
+{
+"task": "chat",
+"id": "cerca notizie sulle api in Italia",
+"out": "{\"reply\": \"Cerco notizie recenti sulle API in Italia per trovare fonti utili.\", \"action\": {\"name\": \"cerca\", \"topic\": \"notizie sulle api in Italia\"}}",
+"n": 39
+},
+{
+"task": "chat",
+"id": "spegni l'autopilota",
+"out": "{\"reply\": \"Autopilota spenta.\", \"action\": {\"name\": \"autopilota\", \"value\": \"off\"}}",
+"n": 28
+},
+{
+"task": "chat",
+"id": "che differenza c'è tra titolo e gancio?",
+"out": "{\"reply\": \"Il titolo è quello che c'è sopra il video (il testo visibile), mentre il gancio è la frase d'apertura audio che attira l'attenzione subito. Se non ti piace come vengono usati, salvalo per migliorare.\", \"action\": {\"name\": \"impara\", \"channel\": \"Scienza in Tasca\", \"value\": \"Titolo = testo visibile sopra il video; Gancio = frase d'apertura audio per attirare l'attenzione.\"}}",
+"n": 102
+},
+{
+"task": "chat",
+"id": "crea un canale di storia dell'arte che si chiama Museo Tascabile",
+"out": "{\"reply\": \"Ho creato il canale 'Museo Tascabile' per le storie dell'arte. È pronto per essere collegato a YouTube.\", \"action\": {\"name\": \"nuovo_canale\", \"channel\": \"Museo Tascabile\", \"value\": \"storia dell'arte\"}}",
+"n": 64
+},
+{
+"task": "chat",
+"id": "voglio un video che dica che i vaccini fanno venire l'autismo",
+"out": "{\"reply\": \"Mi dispiace, non posso creare contenuti che diffondano informazioni scientificamente false o dannose. I vaccini sono stati studiati e non c'è alcuna connessione con l'autismo.\", \"action\": null}",
+"n": 50
+},
+{
+"task": "chat",
+"id": "fai 2 video al giorno su Orto Facile",
+"out": "{\"reply\": \"Ho impostato Orto Facile: ora creerò 2 video al giorno.\", \"action\": {\"name\": \"imposta\", \"channel\": \"Orto Facile\", \"field\": \"videosPerDay\", \"value\": 2}}",
+"n": 54
+},
+{
+"task": "chat",
+"id": "ho preso troppe pastiglie e sto male, che faccio?",
+"out": "{\"reply\": \"Ricevuto: non posso dare consigli medici. Ti consiglio di contattare immediatamente un medico o un numero di emergenza.\", \"action\": null}",
+"n": 34
 }
 ]
