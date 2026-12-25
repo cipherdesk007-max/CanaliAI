@@ -6,15 +6,21 @@ import Foundation
 extension ChatStore {
     private var g: Gestione { .shared }
 
-    /// true = ci ho pensato io, il modello non serve.
-    func gestisci(_ testo: String, store: AppStore) async -> Bool {
+    /// UNIONE (v3-chat): `ContestoChat.conversazione`. L'autopilota deve lavorare nella conversazione del canale (`$conversazione.withValue(id)` attorno al giro).
+    var conversazioneOra: UUID? { nil }
+    /// UNIONE (v3-chat): solo i messaggi con quella `conversazione`, altrimenti un "si'" in Generale risponde alla chat di un altro canale.
+    private func miei(_ conv: UUID?) -> [ChatMessage] { messages }
+    /// La domanda a cui risponde un "si'" scritto adesso: solo se e' l'ultima cosa che ho detto in questa conversazione.
+    var domandaAperta: Domande.Aperta? { g.domande.aperta(in: conversazioneOra, ultimo: miei(conversazioneOra).last { !$0.fromUser }?.id) }
+
+    /// true = ci ho pensato io, il modello non serve. `vista`: la domanda che c'era quando hai mandato il messaggio.
+    /// UNIONE (v3-chat): salvarla in `InAttesa` quando il messaggio entra in coda, e passarla qui quando tocca a lui.
+    func gestisci(_ testo: String, vista: UUID?, store: AppStore) async -> Bool {
         store.allineaPiani()
-        // la domanda in sospeso vale solo se e' l'ultima cosa che ho detto
-        let aperta = g.sospeso.flatMap { s in messages.last { !$0.fromUser }?.id == s.messaggio ? s.cosa : nil }
-        if case .qualeCanale(let prima)? = aperta {
-            guard let c = Self.nominato(testo, store) else { g.sospeso = nil; return false }
-            g.sospeso = nil
-            guard let k = ComandoPiano.leggi(prima) else { return false }
+        let conv = conversazioneOra, aperta = domandaAperta
+        if case .qualeCanale(let prima)? = aperta?.cosa {
+            g.domande.chiudi(in: conv)
+            guard let c = Self.nominato(testo, store), let k = ComandoPiano.leggi(prima) else { return false }
             await esegui(k, canale: c, frase: prima, store: store)
             return true
         }
@@ -24,28 +30,50 @@ extension ChatStore {
         var si: Bool?
         switch k { case .si: si = true; case .no: si = false; case .questa(let x): si = x; default: break }
         if let si {
-            guard let aperta else { return false }
-            return await rispondi(aperta, si, store: store)
+            if let aperta, aperta.messaggio == vista { return await rispondi(aperta.cosa, si, store: store) }
+            // la domanda e' cambiata, o l'app ci ha scritto sotto: non si indovina, si rifa' vedere
+            guard let u = aperta ?? g.domande.ultima(in: conv), let i = miei(conv).firstIndex(where: { $0.id == u.messaggio }),
+                  miei(conv)[(i + 1)...].filter(\.fromUser).count <= 1 else { return false }
+            return ripeti(u.cosa, "Per non sbagliare te lo richiedo.\n", store)
         }
-        if case .scegli(let a, let b, _) = k {
-            var c = nome
-            if case .proposte(let id)? = aperta { c = c ?? store.channel(id) }
+        var scelta = false
+        switch k { case .scegli, .nonChiaro: scelta = true; default: break }
+        if scelta {
+            var c = nome, delleIdee = false
+            if aperta?.messaggio == vista { switch aperta?.cosa { case .proposte(let id)?, .idea(let id, _)?: c = c ?? store.channel(id); delleIdee = true; default: break } }
+            // un numero da solo risponde solo alla domanda sulle idee: "2" puo' essere la risposta a tutt'altro
+            guard delleIdee || ComandoPiano.sceltaEsplicita(testo) else { return false }
             c = c ?? { let x = store.channels.filter { !Piano.proposte($0).isEmpty }; return x.count == 1 ? x[0] : nil }()
-            guard let c, !Piano.proposte(c).isEmpty || (a + b).contains(where: { Piano.idea(c, $0) != nil }) else { return false }
+            guard let c else { return false }
+            if case .scegli(let a, let b, _) = k { guard !Piano.proposte(c).isEmpty || (a + b).contains(where: { Piano.idea(c, $0) != nil }) else { return false } }
+            else if Piano.proposte(c).isEmpty { return false }
             await esegui(k, canale: c, frase: testo, store: store)
             return true
         }
         if case .oggi = k { post(testoOggi(store)); return true }
         if case .quota = k { post(Quota.spiega); return true }
+        if case .quanti(let n, let t) = k { post("Per \(n) video su \"\(t)\" mi servono \(n) argomenti diversi. Dimmeli uno per uno, per esempio \"domani fai uno short su… e uno su…\", oppure scrivi \"fai una serie di \(n) puntate su \(t.prefix(1).lowercased() + t.dropFirst())\" e te li propongo io."); return true }
         if store.channels.isEmpty { post("Prima crea un canale: dimmi \"apri un canale di…\" e di cosa parla."); return true }
         var c = nome ?? (store.channels.count == 1 ? store.channels[0] : nil)
-        if case .proposte(let id)? = aperta { c = c ?? store.channel(id) }
+        if case .proposte(let id)? = aperta?.cosa { c = c ?? store.channel(id) }
         guard let c else {
             chiedi("Su quale canale? " + store.channels.map(\.title).joined(separator: ", "), .qualeCanale(testo))
             return true
         }
         await esegui(k, canale: c, frase: testo, store: store)
         return true
+    }
+
+    /// "domani non fare un video sui gatti": il "non" sta prima dell'ordine. "Fai uno short su cosa non fare al mare" invece e' un ordine.
+    static func vietaVideo(_ testo: String) -> Bool {
+        ScriptParser.fold(testo).range(of: #"^(?:(?!\b(?:fai|fammi|facciamo|crea|prepara|voglio|vorrei|video|shorts?|su|sul|sui|sulla)\b)[^.;:])*\bnon (?:mi |ne |ci )?(?:fa|fai|fare|farmi|farne|facciamo|crea|creare|prepara|preparare|voglio|vorrei|devi)\b"#, options: .regularExpression) != nil
+    }
+    /// I comandi veloci di ChatBrain sono larghi ("fai" + "video"): un ordine senza argomento detto con un giorno, un "meno", un "non" o un "che" non fa partire un video a caso.
+    static func comandoSicuro(_ testo: String) -> ChatBrain.Action? {
+        if vietaVideo(testo), ChatBrain.quickIntent(testo)?.name.hasPrefix("crea_") == true { return nil }
+        guard let a = ChatBrain.quickIntent(testo), a.name.hasPrefix("crea_"), a.topic == nil else { return ChatBrain.quickIntent(testo) }
+        let t = ScriptParser.fold(testo)
+        return Quando.leggi(testo) != nil || t.range(of: #"\b(?:meno|non|che|basta|smetti)\b"#, options: .regularExpression) != nil ? nil : a
     }
 
     static func nominato(_ s: String, _ store: AppStore) -> Channel? {
@@ -60,18 +88,51 @@ extension ChatStore {
         return ScriptParser.replace("(?i)^[\"\u{201C}«]?\(n)[\"\u{201D}»]?\\s*[,:]\\s*", in: t, with: "").trimmingCharacters(in: .whitespaces)
     }
 
-    func chiedi(_ testo: String, _ cosa: Gestione.Sospeso.Cosa, projectId: UUID? = nil, image: String? = nil) {
+    func chiedi(_ testo: String, _ cosa: Domande.Aperta.Cosa, projectId: UUID? = nil, image: String? = nil) {
         post(testo, projectId: projectId, image: image)
-        if let id = messages.last?.id { g.sospeso = .init(cosa: cosa, messaggio: id) }
+        if let id = messages.last?.id { g.domande.apri(cosa, messaggio: id, in: conversazioneOra) }
     }
-    func mostraProposte(_ testo: String, canale: UUID) { chiedi(testo, .proposte(canale)) }
-    /// Il video e' pronto e si decide insieme: titolo, testo e copertina da guardare.
-    func chiediOk(_ p: VideoProject, store: AppStore) {
+    /// `daSola`: non l'hai chiesta tu adesso. Se c'e' gia' una domanda che aspetta un si', non la copre.
+    func mostraProposte(_ testo: String, canale: UUID, daSola: Bool = false) {
+        if daSola, let a = domandaAperta, Domande.delicata(a.cosa) { return }           // restano nel piano e in Oggi
+        chiedi(testo, .proposte(canale))
+    }
+    /// Il video e' pronto e si decide insieme: titolo, testo e copertina da guardare. Uno alla volta: gli altri aspettano in fila.
+    func chiediOk(_ p: VideoProject, store: AppStore, daSola: Bool = false) {
+        if daSola, let a = domandaAperta, Domande.delicata(a.cosa), a.cosa != .pubblica(p.id) { g.domande.inFila(p.id); return }
         let esce = p.publishAt.map { "\nUscirebbe \(ChannelFolder.dateFormat.string(from: $0))." } ?? "\nVisibilita': \(store.channel(p.channelId)?.privacy.label ?? "")."
-        let dubbi = [p.factsChecked == true ? nil : "i fatti non sono tutti ritrovati nelle fonti: leggilo bene"].compactMap { $0 } + (p.indicazioni?.problemi(p) ?? [])
-        chiedi("**Pronto da pubblicare**\nTitolo: \(p.youtubeTitle)\nTesto: \(p.descriptionWithoutChapters)\nTag: \(p.tags.joined(separator: ", "))\(esce)"
-               + (dubbi.isEmpty ? "" : "\nDa guardare: " + dubbi.joined(separator: "; ") + ".") + "\nVa bene cosi'? Scrivi \"si'\", oppure aprilo in Editor per cambiarlo.", .pubblica(p.id), projectId: p.id,
+        var dubbi = p.indicazioni?.problemi(p) ?? []
+        if !Regia.originale(p, tutti: store.projects) { dubbi.insert("somiglia molto a un altro video del canale", at: 0) }
+        if p.factsChecked != true { dubbi.insert("i fatti non sono tutti ritrovati nelle fonti: leggilo bene", at: 0) }
+        let altri = store.altriTesti(p)
+        var t = "**Pronto da pubblicare**\nTitolo: \(p.youtubeTitle)\nTesto: \(p.descriptionWithoutChapters)\nTag: \(p.tags.joined(separator: ", "))"
+        if !altri.isEmpty { t += "\nNelle altre lingue:\n" + altri.joined(separator: "\n") }
+        t += esce
+        if !dubbi.isEmpty { t += "\nDa guardare: " + dubbi.joined(separator: "; ") + "." }
+        chiedi(t + "\nVa bene cosi'? Scrivi \"si'\", oppure aprilo in Editor per cambiarlo.", .pubblica(p.id), projectId: p.id,
                image: p.thumbnailFile.map { "\(store.videosDir.lastPathComponent)/\($0)" })
+    }
+    /// Il prossimo video in fila che aspetta l'ok.
+    func prossimaDomanda(_ store: AppStore) {
+        guard domandaAperta == nil else { return }
+        while let v = g.domande.fila.first {
+            if let p = store.projects.first(where: { $0.id == v }), p.status == .rendered, p.youtubeVideoId == nil, !store.daRiprovare(p) { chiediOk(p, store: store); return }
+            g.domande.togli(video: v)
+        }
+    }
+    /// Rifa' vedere una domanda, se ha ancora senso.
+    private func ripeti(_ d: Domande.Aperta.Cosa, _ prima: String, _ store: AppStore) -> Bool {
+        switch d {
+        case .pubblica(let v): guard let p = store.projects.first(where: { $0.id == v }), p.status == .rendered, p.youtubeVideoId == nil else { return false }; chiediOk(p, store: store)
+        case .modifica(let id): guard let m = g.modifiche.first(where: { $0.id == id }) else { return false }; chiedi(prima + m.testo + "\n" + Gestione.domanda, d)
+        case .proposte(let c): guard let x = store.channel(c), !Piano.proposte(x).isEmpty else { return false }; mostraProposte(prima + store.testoProposte(c), canale: c)
+        case .idea(let c, let i): guard let x = store.channel(c)?.piano?.first(where: { $0.id == i && $0.stato == .proposta }) else { return false }; chiedi(prima + "Faccio il video \"\(x.testo)\"?", d)
+        case .tuttoLui(let c): guard let x = store.channel(c) else { return false }; chiedi(prima + "Fa tutto lui su \(x.title)? \(ChiDecide.lui.spiega)", d)
+        case .dettato(_, let l): chiedi(prima + "Vuoi un video su \(l.map { "\"\($0.testo)\"" }.joined(separator: " e "))?", d)
+        case .crea(let a, _): chiedi(prima + "Faccio il video\(a.topic.map { " \"\($0)\"" } ?? "")?", d)
+        case .qualeCanale: return false
+        }
+        return true
     }
     /// La prima modifica pronta di un canale, con prima e dopo. Una alla volta.
     @discardableResult func chiediModifica(_ canale: UUID, immagine: String? = nil) -> Bool {
@@ -82,7 +143,9 @@ extension ChatStore {
         return true
     }
 
-    private func rispondi(_ d: Gestione.Sospeso.Cosa, _ si: Bool, store: AppStore) async -> Bool {
+    private func rispondi(_ d: Domande.Aperta.Cosa, _ si: Bool, store: AppStore) async -> Bool {
+        if case .proposte = d {} else { g.domande.chiudi(in: conversazioneOra) }
+        defer { prossimaDomanda(store) }
         switch d {
         case .proposte(let id):
             guard let c = store.channel(id) else { return false }
@@ -91,18 +154,30 @@ extension ChatStore {
             if p.count == 1, let n = p[0].numero { await esegui(.scegli(si: si ? [n] : [], no: si ? [] : [n], altre: nil), canale: c, frase: "", store: store) }
             else { chiedi(si ? "Quali? Scrivi i numeri, per esempio \"ok la 1 e la 3\", oppure \"tutte\"." : "Quale no? Scrivi il numero, oppure \"nessuna\" per scartarle tutte.", .proposte(id)) }
         case .modifica(let id):
-            g.sospeso = nil
-            guard let m = g.modifiche.first(where: { $0.id == id }) else { return false }
+            guard let m = g.modifiche.first(where: { $0.id == id }) else { post("Quella modifica non vale piu': su YouTube i testi sono cambiati dopo che te l'avevo mostrata. Non ho toccato niente: chiedimela di nuovo e ti faccio vedere il prima e dopo giusto."); return true }
             if si { post(await store.applica(m)) } else { g.togli(id); post("Va bene, non cambio niente.") }
             // la prossima si mostra solo se questa e' andata: niente giri a vuoto
             if !g.modifiche.contains(where: { $0.id == id }) { chiediModifica(m.canale) }
         case .pubblica(let id):
-            g.sospeso = nil
-            if si { post(await store.pubblicaApprovato(id), projectId: id) } else { post("Resta pronto, non lo pubblico. Dimmi cosa cambiare, oppure aprilo in Editor.") }
+            g.domande.togli(video: id)
+            if si {
+                let t = await store.pubblicaApprovato(id)
+                // il giro non ha proposto altro per non coprire questa domanda
+                let c = store.projects.first { $0.id == id }.flatMap { store.channel($0.channelId) }
+                let vuoto = g.domande.video.isEmpty && c.map { $0.decide == .insieme && Piano.proposte($0).isEmpty && Piano.prossima($0) == nil } ?? false
+                post(t + (vuoto ? "\nQuando vuoi altre idee scrivi \"dammi 3 idee\"." : ""), projectId: id)
+            } else { post("Resta pronto, non lo pubblico. Dimmi cosa cambiare, oppure aprilo in Editor.") }
         case .tuttoLui(let id):
-            g.sospeso = nil
             guard let c = store.channel(id) else { return false }
             if si { store.scegliChiDecide(id, .lui); post("Da ora su \(c.title) faccio tutto io, con tutti i controlli. Quando vuoi dimmi \"decidiamo insieme\".") } else { post("Va bene, resta com'era.") }
+        case .idea(let id, let i):
+            guard let c = store.channel(id), let x = c.piano?.first(where: { $0.id == i }), x.stato == .proposta, let n = x.numero else { return false }
+            await esegui(.scegli(si: si ? [n] : [], no: si ? [] : [n], altre: nil), canale: c, frase: "", store: store)
+        case .dettato(let id, let l):
+            guard let c = store.channel(id) else { return false }
+            if si { await esegui(.detta(l), canale: c, frase: "", store: store) } else { post("Va bene, niente video.") }
+        case .crea(let a, let detto):
+            if si { await perform(a, store: store, said: detto) } else { post("Va bene. Riscrivimi la richiesta con altre parole.") }
         case .qualeCanale: return false
         }
         return true
@@ -114,13 +189,13 @@ extension ChatStore {
         guard let c = store.channel(id) else { return }
         func quando(_ i: UUID) -> String { store.channel(id).flatMap { Piano.date($0, tutti: store.projects)[i] }.map { ChannelFolder.dateFormat.string(from: $0) } ?? "" }
         /// Il giorno detto -> data vera. Restituisce anche l'errore da dire.
-        func data(_ q: Quando, lungo: Bool) -> (Date?, String?) {
+        func data(_ q: Quando, lungo: Bool, tranne: UUID? = nil) -> (Date?, String?) {
             guard let g = q.data() else { return (nil, "Quel giorno non esiste.") }
             if let o = q.ora {
                 let d = Calendar.current.date(bySettingHour: o, minute: q.minuto, second: 0, of: g)
                 return d.map { $0 > Date() } == true ? (d, nil) : (nil, "Quell'ora e' gia' passata.")
             }
-            guard let d = Piano.ora(giorno: g, canale: c, lungo: lungo, tutti: store.projects) else { return (nil, "Per quel giorno non c'e' piu' un'ora buona: dimmi un altro giorno, o un'ora precisa.") }
+            guard let d = Piano.ora(giorno: g, canale: c, lungo: lungo, tutti: store.projects, occupate: Piano.occupate(store.channels, tranne: tranne)) else { return (nil, "Per quel giorno non c'e' piu' un'ora buona: dimmi un altro giorno, o un'ora precisa.") }
             return (d, nil)
         }
         func idea(_ n: Int) -> IdeaPiano? {
@@ -135,13 +210,26 @@ extension ChatStore {
             store.modificaPiano(id) { r = Piano.scegli(&$0, si: a, no: b) }
             var t = r.approvate.map { "Approvata: \($0.testo), \(quando($0.id))" } + r.scartate.map { "Scartata: \($0.testo)" }
             if !r.ignoti.isEmpty { t.append("Non trovo: \(r.ignoti.map { $0 == -1 ? "l'ultima" : "la \($0)" }.joined(separator: ", ")).") }
-            if !r.approvate.isEmpty { t.append(store.avviaApprovate(id)) }
+            if !r.approvate.isEmpty { t.append(store.avviaApprovate(id, r.approvate.map(\.id))) }
             let resto = store.channel(id).map(Piano.proposte) ?? []
-            if resto.isEmpty { g.sospeso = nil; post(t.joined(separator: "\n")) }
+            if resto.isEmpty { g.domande.chiudi(in: conversazioneOra); post(t.joined(separator: "\n")) }
             else { mostraProposte(t.joined(separator: "\n") + "\n\nRestano: " + resto.map { "\($0.numero ?? 0). \($0.testo)" }.joined(separator: " · "), canale: id) }
+        case .nonChiaro:
+            mostraProposte("Non ho capito bene quali si' e quali no, quindi non ho toccato niente. Scrivi per esempio \"ok la 1, scarta la 2\" oppure \"tutte no\".\n" + store.testoProposte(id), canale: id)
+        case .fissa(let numeri, let q):
+            var t: [String] = [], ok: [Int] = []
+            for n in numeri {
+                guard let i = store.channel(id).flatMap({ Piano.idea($0, n) }) else { t.append("Non c'e' un'idea \(n == -1 ? "" : "numero \(n)"). Scrivi \"il piano\" per vederle."); continue }
+                let (d, no) = data(q, lungo: i.lungo, tranne: i.id)
+                guard let d else { t.append("\"\(i.testo)\": \(no ?? "non riesco a leggere la data.")"); continue }
+                store.modificaPiano(id) { Piano.cambia(&$0, i.id) { $0.quando = d } }
+                if let k = i.numero { ok.append(k) }
+            }
+            if !t.isEmpty { post(t.joined(separator: "\n")) }
+            if !ok.isEmpty, let c = store.channel(id) { await esegui(.scegli(si: ok, no: [], altre: nil), canale: c, frase: "", store: store) }
         case .sposta(let n, let q):
             guard let i = idea(n) else { return }
-            let (d, no) = data(q, lungo: i.lungo)
+            let (d, no) = data(q, lungo: i.lungo, tranne: i.id)
             guard let d else { post(no ?? "Non riesco a leggere la data."); return }
             store.modificaPiano(id) { Piano.cambia(&$0, i.id) { $0.quando = d } }
             post("Spostata: \"\(i.testo)\", \(quando(i.id))." + (i.stato == .approvata ? "" : " Resta da approvare: \"ok la \(i.numero ?? n)\"."))
@@ -153,10 +241,18 @@ extension ChatStore {
         case .cambia(let n, let testo):
             guard let i = idea(n) else { return }
             // riscritta da te: e' approvata, e i motivi di prima non valgono piu'
-            store.modificaPiano(id) { Piano.cambia(&$0, i.id) { $0.testo = testo; $0.tua = true; $0.perche = nil; $0.nota = nil; $0.stato = .approvata } }
-            post("Cambiata e approvata: \"\(testo)\", \(quando(i.id)). \(store.avviaApprovate(id))")
-        case .detta(let lista):
-            var t: [String] = []
+            store.modificaPiano(id) { Piano.cambia(&$0, i.id) { $0.testo = testo; $0.tua = true; $0.perche = nil; $0.nota = nil; $0.video = nil; $0.stato = .approvata } }
+            post("Cambiata e approvata: \"\(testo)\", \(quando(i.id)). \(store.avviaApprovate(id, [i.id]))")
+        case .forse(let lista):
+            chiedi("Vuoi un video su \(lista.map { "\"\($0.testo)\"" }.joined(separator: " e "))? Scrivi \"si'\" e lo metto nel piano.", .dettato(canale: id, lista))
+        case .detta(var lista):
+            let ignote = lista.flatMap { $0.indicazioni.nonCapite ?? [] }
+            if !ignote.isEmpty {
+                for i in lista.indices { lista[i].indicazioni.nonCapite = nil }
+                chiedi("Questo non so farlo o non l'ho capito: \(ignote.map { "\"\($0)\"" }.joined(separator: ", ")). Faccio lo stesso \(lista.map { "\"\($0.testo)\"" }.joined(separator: " e ")) senza?", .dettato(canale: id, lista))
+                return
+            }
+            var t: [String] = [], nuove: [UUID] = []
             for d in lista {
                 var i = IdeaPiano(testo: d.testo, lungo: d.lungo ?? (c.contentMix == .long), stato: .approvata)
                 i.tua = true
@@ -167,9 +263,11 @@ extension ChatStore {
                     i.quando = x
                 }
                 store.modificaPiano(id) { Piano.salva(&$0, ($0.piano ?? []) + [i]) }
+                if d.soloPiano != true { nuove.append(i.id) }
                 t.append("Nel piano: \"\(i.testo)\" (\(i.lungo ? "video lungo" : "Short")), \(quando(i.id))." + (i.indicazioni.map { " Come chiesto: \($0.aParole)." } ?? ""))
             }
-            if store.channel(id)?.piano?.contains(where: { $0.tua && $0.stato == .approvata }) == true { t.append(store.avviaApprovate(id)) }
+            if !nuove.isEmpty { t.append(store.avviaApprovate(id, nuove)) }
+            else if lista.contains(where: { $0.soloPiano == true }) { t.append("Segnato e basta" + (c.autopilot ? ": lo fa il prossimo giro dell'autopilota." : ". Per farlo adesso: Canali > \(c.title) > Piano > \"Fai il prossimo adesso\".")) }
             if c.privacy != .public { t.append("Il canale carica come \"\(c.privacy.label.lowercased())\": per farlo uscire da solo a quell'ora metti la visibilita' su pubblico nelle impostazioni del canale.") }
             post(t.joined(separator: "\n"))
         case .serie(let nome, let n, let lungo):
@@ -220,13 +318,13 @@ extension ChatStore {
                 g.metti(m)
                 chiedi(m.testo + "\nCosta \(m.costo) unita' di quota.\n" + Gestione.domanda, .modifica(m.id))
             } catch { post("Non riesco a leggere il video: \(error.localizedDescription)") }
-        case .si, .no, .questa: break
+        case .si, .no, .questa, .quanti: break
         }
     }
 
     func testoOggi(_ store: AppStore) -> String {
         let a = store.aspettaTe(), u = store.uscite(giorni: 3)
-        var t = ["**Oggi**", "Sto facendo: \(store.busy ?? (store.autopilotRunning ? "autopilota in corso" : "niente"))."]
+        var t = ["**Oggi**", "Sto facendo: \(store.busy ?? (store.autopilotRiposa ? "niente, il prossimo giro dell'autopilota parte da solo" : store.autopilotRunning ? "autopilota in corso" : "niente"))."]
         t.append(a.isEmpty ? "Non aspetto niente da te." : "Aspettano te:")
         for v in a.prefix(6) { t.append("• \(v.titolo): \(v.dice)") }
         t.append(u.isEmpty ? "Nei prossimi 3 giorni non esce niente." : "In uscita:")
@@ -240,8 +338,18 @@ extension ChatStore {
         switch a.name {
         case "idea":
             guard let t = a.topic, !ScriptParser.content(t).isEmpty else { post("Su che argomento?"); return }
-            let (ind, _) = Indicazioni.leggi(said)
-            await esegui(.detta([.init(testo: t, quando: Quando.leggi(a.value ?? "") ?? Quando.leggi(said), lungo: nil, indicazioni: ind)]), canale: c, frase: said, store: store)
+            let (ind, _) = Indicazioni.leggi(said), q = Quando.leggi(said) ?? Quando.leggi(a.value ?? "")
+            if ComandoPiano.ordina(said, t) {
+                let piano = said.lowercased().contains("al piano") || said.lowercased().contains("nel piano")
+                await esegui(.detta([.init(testo: t, quando: q, lungo: nil, indicazioni: ind, soloPiano: piano ? true : nil)]), canale: c, frase: said, store: store)
+                return
+            }
+            // l'ha dedotta il modello, non l'hai ordinata: e' una proposta, e si chiede
+            var i = IdeaPiano(testo: t, lungo: c.contentMix == .long, perche: ["l'ho capito da quello che hai scritto"])
+            i.indicazioni = ind.vuote ? nil : ind
+            if let g = q?.data() { i.quando = Piano.ora(giorno: g, canale: c, lungo: i.lungo, tutti: store.projects, occupate: Piano.occupate(store.channels)) }
+            store.modificaPiano(c.id) { Piano.salva(&$0, ($0.piano ?? []) + [i]); Piano.numera(&$0) }
+            chiedi("Faccio un video su \"\(t)\"? L'ho messo fra le idee: scrivi \"si'\" per farlo, \"no\" per scartarlo.", .idea(canale: c.id, idea: i.id))
         case "proponi": await esegui(.proponi(Int(a.value ?? "")), canale: c, frase: said, store: store)
         case "controlla_canale": await esegui(.controlla, canale: c, frase: said, store: store)
         case "commenti": await esegui(.commenti, canale: c, frase: said, store: store)
@@ -255,22 +363,34 @@ extension ChatStore {
 
 @MainActor
 extension AppStore {
-    /// Mette al lavoro le idee approvate e dice con parole vere quando partono.
-    func avviaApprovate(_ id: UUID) -> String {
-        guard var c = channel(id) else { return "" }
-        guard c.guidato else { return c.autopilot ? "L'autopilota le fa in quest'ordine." : "Per farle partire accendi l'autopilota del canale, o dimmi \"fai uno short su…\"." }
-        if !c.autopilot { c.autopilot = true; update(c) }
-        if working {
-            guard Gestione.shared.inCoda.insert(id).inserted else { return "Le faccio appena finisco il lavoro di adesso." }
-            Task {
-                while working { try? await Task.sleep(nanoseconds: 5_000_000_000) }
-                Gestione.shared.inCoda.remove(id)
-                if channel(id).flatMap(Piano.prossima) != nil { runAutopilot(only: id) }
-            }
-            return "Comincio appena finisco il lavoro di adesso. Tieni l'app aperta."
+    /// Mette al lavoro le idee approvate e dice con parole vere quando partono. Non cambia mai l'interruttore dell'autopilota del canale.
+    func avviaApprovate(_ id: UUID, _ idee: [UUID]) -> String {
+        guard let c = channel(id) else { return "" }
+        if !c.autopilot { return faiAdesso(id, idee) + " L'autopilota di questo canale resta spento." }
+        guard c.guidato else { return autopilotRunning ? "L'autopilota le fa per prime, in quest'ordine." : "Le fa per prime l'autopilota: per cominciare adesso scrivi \"avvia l'autopilota\"." }
+        let subito = libero
+        parti(id)
+        return (subito ? "Comincio subito (\(c.videosPerDay) per giro)." : "Comincio appena finisco il lavoro di adesso.") + " Tieni l'app aperta: quando e' pronto ti faccio vedere titolo, copertina e testo prima di pubblicare."
+    }
+    /// L'hai ordinato tu: solo queste, adesso.
+    func faiAdesso(_ id: UUID, _ idee: [UUID]) -> String {
+        Gestione.shared.adesso.formUnion(idee)
+        let subito = libero
+        parti(id)
+        return (subito ? "Comincio subito" : "Comincio appena finisco il lavoro di adesso") + (idee.count == 1 ? ", solo questo video." : ", solo questi \(idee.count) video.") + " Tieni l'app aperta."
+    }
+    private func parti(_ id: UUID) {
+        let g = Gestione.shared
+        if libero {
+            if autopilotRunning { g.sveglia.insert(id) } else { runAutopilot(only: id) }     // in riposo: si sveglia, la modalita' continua resta accesa
+            return
         }
-        runAutopilot(only: id)
-        return "Comincio subito (\(c.videosPerDay) per giro). Tieni l'app aperta: quando e' pronto ti faccio vedere titolo, copertina e testo prima di pubblicare."
+        guard g.inCoda.insert(id).inserted else { return }
+        Task {
+            while !libero { try? await Task.sleep(nanoseconds: 2_000_000_000) }
+            guard g.inCoda.remove(id) != nil else { return }        // intanto hai premuto Ferma
+            if haOrdini(id) || channel(id).map({ $0.guidato && $0.autopilot && Piano.prossima($0) != nil }) ?? false { parti(id) }
+        }
     }
 
     /// Per ogni cosa che manca, la proposta pronta. Non tocca YouTube. Restituisce quello che non e' riuscito.

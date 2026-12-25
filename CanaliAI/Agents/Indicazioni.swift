@@ -6,45 +6,78 @@ extension Indicazioni {
     private static let apri = "[\"\u{201C}\u{201D}«]", chiudi = "[\"\u{201C}\u{201D}»]"
 
     /// Legge le richieste e restituisce anche il testo rimasto (da cui si ricava l'argomento).
+    /// Una parola come "evita" o "tono" e' una richiesta solo dove si puo' dare un ordine: all'inizio, dopo la punteggiatura, dopo "e/ma/con".
+    /// Dentro "su come si evita la carie" e' l'argomento, e resta li'.
     static func leggi(_ messaggio: String) -> (Indicazioni, resto: String) {
-        var i = Indicazioni(), t = messaggio
-        func prendi(_ modello: String) -> [String]? {
+        var i = Indicazioni(), t = messaggio.replacingOccurrences(of: "\u{2019}", with: "'")
+        func prendi(_ modello: String, tieni: Int? = nil) -> [String]? {
             guard let re = try? NSRegularExpression(pattern: modello, options: [.caseInsensitive]),
                   let m = re.firstMatch(in: t, range: NSRange(t.startIndex..., in: t)), let r = Range(m.range, in: t) else { return nil }
             let g = (0..<m.numberOfRanges).map { Range(m.range(at: $0), in: t).map { String(t[$0]) } ?? "" }
-            t.replaceSubrange(r, with: " ")
+            t.replaceSubrange(r, with: (tieni.map { g[$0] } ?? "") + " ")
             return g
         }
+        // argomento che e' gia' una frase ("su come…", "su cosa…"): dentro ci sono verbi suoi, si taglia solo alla punteggiatura
+        let frase = t.range(of: #"\b(?:su|di|spiega|racconta|:)\s+(?:come|cosa|che cosa|chi|perch[eé]'?|quando|quanto|dove|se|un[ao]? \p{L}+ (?:senza|che))\b"#, options: [.regularExpression, .caseInsensitive]) != nil
+        let forte = "(?:^|[,;.:]\\s*(?:(?:e|ma|poi|pero')\\s+)?|\\n\\s*)"
+        let ordine = frase ? forte : "(?:^|[,;.:]\\s*(?:(?:e|ma|poi|pero')\\s+)?|\\s+(?:e|ma|poi)\\s+|\\n\\s*)"
+        let spazio = "(?:^|[\\s,;.])(?:e\\s+)?"                                  // basta uno spazio solo dove dopo ci sono le virgolette
         let citata = "[^\\d,;\"\u{201C}\u{201D}«»]{0,25}\(apri)([^\"\u{201C}\u{201D}«»]{2,300})\(chiudi)"
-        let inizio = "(?:^|[\\s,;.])(?:e\\s+)?"
-        if let g = prendi(inizio + "(?:apri|inizia|comincia|prima frase)\\b" + citata) { i.inizio = pulita(g[1]) }
-        if let g = prendi(inizio + "(?:chiudi|finisci|termina|concludi|ultima frase)\\b" + citata) { i.fine = pulita(g[1]) }
-        while let g = prendi(inizio + "(?:di'|d[iì]|dica|devi dire|deve dire|dovrai dire|metti|includi|inserisci|usa|(?:con )?la frase|frase obbligatoria)(?=[\\s:])" + citata) {
+        if let g = prendi(spazio + "(?:apri|inizia|comincia|prima frase)\\b" + citata) { i.inizio = pulita(g[1]) }
+        if let g = prendi(spazio + "(?:chiudi|finisci|termina|concludi|ultima frase)\\b" + citata) { i.fine = pulita(g[1]) }
+        while let g = prendi("(?:\(spazio)(?:di'|dì|dica|devi dire|deve dire|dovrai dire|metti|includi|inserisci|usa|(?:con )?la frase|frase obbligatoria)|\(ordine)(?:di|con))(?=[\\s:])" + citata) {
             i.frasi = (i.frasi ?? []) + [pulita(g[1])]
         }
-        if let g = prendi(inizio + "(?:di |da |in |durata (?:di )?|lungo )?(?:circa |massimo |max )?(\\d{1,3})\\s*(secondi|sec|minuti|minuto|min)\\b"), let n = Int(g[1]), n > 0 {
-            i.secondi = g[2].lowercased().hasPrefix("m") ? n * 60 : n
-        } else if prendi(inizio + "(?:di |da |in )?un minuto e mezzo\\b") != nil { i.secondi = 90
-        } else if prendi(inizio + "(?:di |da |in )?mezzo minuto\\b") != nil { i.secondi = 30
-        } else if prendi(inizio + "(?:di |da |in )un minuto\\b") != nil { i.secondi = 60 }
-        if let g = prendi(inizio + "(?:(?:con|usa) )?(?:un )?tono (?:di voce )?([^,.;:\"]{3,60}?)(?=\\s+(?:e\\s+)?(?:evita|senza|non|su|sull'|sul|sulla|sui)\\b|[,.;:]|$)") { i.tono = g[1].trimmingCharacters(in: .whitespaces) }
-        while let g = prendi(inizio + "(?:evita(?:ndo)?|non parlare|non nominare|non dire|senza parlare|senza nominare|senza dire)\\s+(?:di |del |della |dei |delle |degli |dell')?([^,.;:]{2,80})") {
+        // senza virgolette: solo dopo i due punti, o "chiudi/inizia con"
+        let verbi = "evita|non|niente|senza|chiudi|finisci|termina|apri|inizia|comincia|metti|usa|con|di'|tono|parla|spiega"
+        let libera = "([^,;.\"]{3,160}?)(?=\\s+e\\s+(?:\(verbi))\\b|[,;.]|$)"
+        if let g = prendi(ordine + "(?:chiudi|finisci|termina|concludi)\\s+(?:con|dicendo)\\b(?:\\s+la frase)?\\s*:?\\s*" + libera) { i.fine = i.fine ?? pulita(g[1]) }
+        if let g = prendi(ordine + "(?:apri|inizia|comincia)\\s+(?:con|dicendo)\\b(?:\\s+la frase)?\\s*:?\\s*" + libera) { i.inizio = i.inizio ?? pulita(g[1]) }
+        while let g = prendi("(?:\(spazio)(?:con la frase|di'|devi dire|deve dire)|\(ordine)(?:metti la frase|frase obbligatoria))\\s*:\\s*" + libera) { i.frasi = (i.frasi ?? []) + [pulita(g[1])] }
+        // divieti
+        let da = "(?:di |del |della |dei |delle |degli |dell'|il |lo |la |i |gli |le |l')?"
+        let nega = "(?:evita(?:ndo)?(?: di (?:parlare|nominare|citare|dire|usare)(?: di)?)?|(?:non|senza) (?:mai )?(?:parlare|nominare|citare|dire|usare|menzionare)(?: mai)?|non (?:voglio|metterci|mettere))"
+        let cosa = "\\s+(?:di |del |della |dei |delle |degli |dell')?([^,.;:]{2,80}?)(?=\\s+e\\s+(?:\(verbi)|fai|fallo)\\b|\\s+ma\\s|[,.;:]|$)"
+        func vieta(_ g: [String]) {
             let voci = g[1].components(separatedBy: CharacterSet(charactersIn: "/")).flatMap { $0.components(separatedBy: " e ") }.flatMap { $0.components(separatedBy: " o ") }
-            i.evita = (i.evita ?? []) + voci.map { pulita($0) }.filter { !$0.isEmpty }
+            i.evita = (i.evita ?? []) + voci.map { divieto($0) }.filter { !$0.isEmpty }
         }
+        if !frase { while let g = prendi("\\s+(?:evitando(?: di parlare di)?|senza (?:mai )?(?:parlare|nominare|citare|menzionare))" + cosa) { vieta(g) } }
+        while let g = prendi(ordine + nega + cosa) { vieta(g) }
+        while let g = prendi(ordine + "(?:niente|nessun[ao]?|senza)" + cosa.replacingOccurrences(of: "(?:di |del |della |dei |delle |degli |dell')?", with: da)) { vieta(g) }
+        let qui = frase ? forte : "(?:\(ordine)|\\s+)"
+        if let g = prendi("(?:\(qui)(?:con|usa|in)(?: un)?|\(ordine)) ?tono (?:di voce )?([^,.;:\"]{3,60}?)(?=\\s+e\\s+(?:\(verbi))\\b|\\s+(?:e\\s+)?(?:evita|senza|non|di \\d|su|sull'|sul|sulla|sui)\\b|[,.;:]|$)") { i.tono = g[1].trimmingCharacters(in: .whitespaces) }
+        // durata: accanto a video/short, dopo la punteggiatura, o "di/da/massimo…" in fondo. "In 5 minuti" dentro l'argomento no
+        let tempo = "(?:(\\d{1,3})\\s*(secondi|sec|minuti|minuto|min)|(un minuto e mezzo)|(mezzo minuto)|(un minuto))\\b", circa = "(?:circa |massimo |max |al massimo |lungo |non piu' di )*"
+        let nome = "(\\b(?:video(?: lungo| corto)?|shorts?|puntata|lungo|uno|falla|fallo|fammelo))\\s+"
+        let coda = "(?=\\s*(?:$|[,.;:]|(?:e|per|entro|con|ma)\\b))"
+        if let g = prendi(nome + "(?:di |da |in |lungo |che duri )?" + circa + tempo, tieni: 1) ?? prendi("()" + forte + "(?:di |da |in |dura |durata (?:di )?|deve durare |lungo )?" + circa + tempo) ?? prendi("()\\s(?:di |da |lungo |durata (?:di )?)" + circa + tempo + coda) ?? prendi("()\\s(?:massimo |max |circa )" + tempo + coda) {
+            if let n = Int(g[2]), n > 0 { i.secondi = g[3].lowercased().hasPrefix("m") ? n * 60 : n } else if !g[4].isEmpty { i.secondi = 90 } else if !g[5].isEmpty { i.secondi = 30 } else if !g[6].isEmpty { i.secondi = 60 }
+        }
+        // un pezzo in fondo che pare un ordine e non e' stato capito: si dice, non si lascia nell'argomento
+        while let g = prendi((frase ? "[,;]\\s*(?:(?:e|ma|poi)\\s+)?" : "(?:[,;]\\s*(?:(?:e|ma|poi)\\s+)?|\\s+(?:e|ma)\\s+|\\s+(?=con (?:la |una )?(?:voce|musica|copertina)))") + "((?:non|niente|senza|metti|mettici|usa|chiudi|finisci|inizia|parla|evita|voce|musica|con (?:la |una |un |il )?(?:voce|musica|frase|titolo|copertina)|piu'|meno|fallo|falla|deve|voglio)\\b[^,;]{2,120})$") { i.nonCapite = [pulita(g[1])] + (i.nonCapite ?? []) }
         t = ScriptParser.replace(#"\s+"#, in: t, with: " ")
         t = ScriptParser.replace(#"\s+([:,.;])"#, in: t, with: "$1")
         t = ScriptParser.replace(#"(?:\s|,|;|:|\.|\b(?:e|con|ma)\b(?=\s*$))+$"#, in: t, with: "").trimmingCharacters(in: .whitespaces)
+        // argomento rimasto vuoto ("cosa", "come si"): erano parole sue, la frase resta intera
+        let tutto = argomento(messaggio)
         i.argomento = argomento(t)
+        if let a = tutto, !ScriptParser.content(a).isEmpty, ScriptParser.content(i.argomento ?? "").isEmpty { return (Indicazioni(argomento: a), messaggio) }
         return (i, t)
     }
-    private static func pulita(_ s: String) -> String { s.trimmingCharacters(in: CharacterSet(charactersIn: " \"\u{201C}\u{201D}«»\n\t")) }
+    private static func pulita(_ s: String) -> String { s.trimmingCharacters(in: CharacterSet(charactersIn: " \"\u{201C}\u{201D}«»\n\t:")) }
+    /// "mai la parola felino" -> "felino"
+    static func divieto(_ s: String) -> String {
+        pulita(ScriptParser.replace(#"^\s*(?:mai\s+|di\s+|anche\s+)*(?:(?:la|le|il|i|l')\s*)?(?:(?:parol[ae]|termin[ei]|nom[ei])\s*:?\s+)(?:di\s+)?|^\s*mai\s+"#, in: s, with: ""))
+    }
+
 
     /// "uno short su come i gatti cadono su quattro zampe" -> "Come i gatti cadono su quattro zampe" (il primo "su", non l'ultimo).
-    static func argomento(_ t: String) -> String? {
+    static func argomento(_ x: String) -> String? {
+        let t = x.replacingOccurrences(of: "\u{2019}", with: "'")
         let re = try! NSRegularExpression(pattern: #"\b(?:video|shorts?|puntata|idea|lungo|corto|serie|rubrica)\b[^,;]{0,40}?\s(sull'|sullo |sulla |sulle |sugli |sui |sul |su |riguardo (?:a |al |alla )?|che spiega |che parla di |di come |dedicat[oa] a )(.+)$"#, options: [.caseInsensitive])
         guard let m = re.firstMatch(in: t, range: NSRange(t.startIndex..., in: t)), let k = Range(m.range(at: 1), in: t), let r = Range(m.range(at: 2), in: t) else { return nil }
-        var s = String(t[r]).trimmingCharacters(in: .whitespacesAndNewlines.union(CharacterSet(charactersIn: ".,;:!\"")))
+        var s = String(t[r]).trimmingCharacters(in: .whitespacesAndNewlines.union(CharacterSet(charactersIn: ".,;:!\"\u{201C}\u{201D}«»")))
         let chiave = t[k].lowercased()
         if chiave.hasPrefix("di come") { s = "Come " + s }
         if chiave == "sull'" { s = "L'" + s }
@@ -57,7 +90,7 @@ extension Indicazioni {
     /// Le richieste capite, da ridire a chi le ha fatte.
     var aParole: String {
         [secondi.map { "circa \($0) secondi" }, tono.map { "tono \($0)" }, obbligatorie.isEmpty ? nil : "con " + obbligatorie.map { "\"\($0)\"" }.joined(separator: " e "),
-         (evita ?? []).isEmpty ? nil : "senza parlare di " + evita!.joined(separator: ", ")].compactMap { $0 }.joined(separator: "; ")
+         (evita ?? []).isEmpty ? nil : "senza nominare: " + evita!.joined(separator: ", ")].compactMap { $0 }.joined(separator: "; ")
     }
 
     /// Il pezzo da aggiungere alla domanda per lo Sceneggiatore.
@@ -78,7 +111,7 @@ extension Indicazioni {
     }
     /// Il divieto c'e' nel testo? Tutte le sue parole importanti nella stessa frase.
     static func nomina(_ frase: String, _ divieto: String) -> Bool {
-        let d = ScriptParser.content(divieto), w = ScriptParser.content(frase)
+        let divieto = Self.divieto(divieto), d = ScriptParser.content(divieto), w = ScriptParser.content(frase)
         if d.isEmpty { return piega(frase).contains(piega(divieto)) }
         return d.allSatisfy { x in w.contains { ScriptParser.sameWord(x, $0) } }
     }

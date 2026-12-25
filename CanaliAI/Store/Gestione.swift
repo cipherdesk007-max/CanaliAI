@@ -13,31 +13,32 @@ final class Gestione: ObservableObject {
     /// Il video di cui si sta mostrando l'anteprima prima di pubblicare.
     @Published var daPubblicare: DaVedere?
     @Published var lavoro: String?
-    /// La domanda aperta in chat: vale solo finche' e' l'ultima cosa detta dall'app.
-    var sospeso: Sospeso? { didSet { salva() } }
+    /// Le domande aperte in chat e gli ok in fila (vedi Domande).
+    var domande = Domande() { didSet { if domande != oldValue { salva() } } }
     var mandate: [String] = [] { didSet { salva() } }        // le ultime risposte: servono a non mandarne di uguali
     var avvisati: Set<UUID> = []
-    var inCoda: Set<UUID> = []
+    var inCoda: Set<UUID> = []                              // canali che aspettano che l'app sia libera
+    var sveglia: Set<UUID> = []                             // canali da fare subito mentre l'autopilota continuo riposa
+    var adesso: Set<UUID> = []                              // idee ordinate da te dove l'autopilota e' spento: solo queste
+    var caricando: Set<UUID> = []
+    var riprova: Task<Void, Never>?
+    /// "Ferma" ferma anche quello che aspettava il turno: le idee restano approvate nel piano.
+    func fermaOrdini() { inCoda = []; sveglia = []; adesso = [] }
 
     struct DaVedere: Identifiable { let id: UUID }
-    struct Sospeso: Codable {
-        enum Cosa: Codable { case proposte(UUID), modifica(UUID), pubblica(UUID), tuttoLui(UUID), qualeCanale(String) }
-        var cosa: Cosa
-        var messaggio: UUID
-    }
-    private struct Disco: Codable { var modifiche: [ModificaPubblica]; var profili: [UUID: DatiCanale]; var sospeso: Sospeso?; var mandate: [String] }
+    private struct Disco: Codable { var modifiche: [ModificaPubblica]; var profili: [UUID: DatiCanale]; var domande: Domande?; var mandate: [String] }
     private let file = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("canaliai-gestione.json")
     private var pronto = false
 
     init() {
         if let d = try? Data(contentsOf: file), let x = try? JSONDecoder().decode(Disco.self, from: d) {
-            modifiche = x.modifiche; sospeso = x.sospeso; mandate = x.mandate
+            modifiche = x.modifiche; domande = x.domande ?? Domande(); mandate = x.mandate
             profili = x.profili.filter { $0.value.letto > Date().addingTimeInterval(-30 * 86400) }     // regole di YouTube: niente dati vecchi di oltre 30 giorni
         }
         pronto = true
     }
     private func salva() {
-        guard pronto, let d = try? JSONEncoder().encode(Disco(modifiche: modifiche, profili: profili, sospeso: sospeso, mandate: Array(mandate.suffix(50)))) else { return }
+        guard pronto, let d = try? JSONEncoder().encode(Disco(modifiche: modifiche, profili: profili, domande: domande, mandate: Array(mandate.suffix(50)))) else { return }
         try? d.write(to: file, options: .atomic)
     }
 
@@ -95,22 +96,24 @@ extension AppStore {
         guard let t = p.thumbnailFile, let a = try? FileManager.default.attributesOfItem(atPath: videosDir.appendingPathComponent(t).path) else { return "" }
         return "\(t) \(a[.size] ?? 0) \((a[.modificationDate] as? Date)?.timeIntervalSince1970 ?? 0)"
     }
+    /// UNIONE (v3-copertine): restituire titoli e descrizioni tradotti pronti (`Traduttore.buone`), cosi' l'ok copre anche quelli e l'anteprima
+    /// li mostra; se arrivano dopo l'ok, `finisciPubblicazione` deve farne una ModificaPubblica da confermare quando `guidato`.
+    func altriTesti(_ p: VideoProject) -> [String] { [] }
+    private func impronta(_ p: VideoProject) -> String { Regia.impronta(p, copertina: firma(p), altri: altriTesti(p)) }
+    private func approvatoValido(_ p: VideoProject) -> Bool { p.approvato != nil && p.approvato == impronta(p) }
     /// Tutto passa da Regia.decidi: qui si raccolgono solo i fatti.
     func decisione(_ p: VideoProject, _ ordine: Regia.Ordine) -> Regia.Esito {
         let c = channel(p.channelId)
         return Regia.decidi(.caricare(.init(
-            modo: c?.decide, ordine: ordine, pronto: videoURL(p).map { FileManager.default.fileExists(atPath: $0.path) } ?? false,
+            modo: c?.decide, ordine: ordine, originale: Regia.originale(p, tutti: projects), pronto: videoURL(p).map { FileManager.default.fileExists(atPath: $0.path) } ?? false,
             testoVero: !ScriptParser.isTemplateScript(p.shots.map(\.narration)), giaSu: p.youtubeVideoId != nil, collegato: c?.isConnected ?? false, daSolo: autoUpload,
-            approvato: p.approvato != nil && p.approvato == Regia.impronta(p, copertina: firma(p)), fatti: p.factsChecked == true, richieste: p.indicazioni?.problemi(p).isEmpty ?? true)))
+            approvato: approvatoValido(p), fatti: p.factsChecked == true, richieste: p.indicazioni?.problemi(p).isEmpty ?? true)))
     }
-    /// Per l'autopilota: true/false = hai gia' deciso tu (o serve il tuo ok); nil = valgono i controlli di sempre.
-    func decisioneTua(_ p: VideoProject) -> Bool? {
+    /// Per l'autopilota: puo' caricarlo da solo? Il perche' va nel registro una volta sola.
+    func decisioneTua(_ p: VideoProject) -> Bool {
         let r = decisione(p, .autopilota)
-        let tua = channel(p.channelId)?.guidato == true || p.approvato != nil
-        if tua && r.ok { return true }
-        guard tua || !(p.indicazioni?.problemi(p).isEmpty ?? true) else { return nil }
-        if Gestione.shared.avvisati.insert(p.id).inserted { log("Editore", "\"\(p.youtubeTitle)\" aspetta te: \(r.perche)") }
-        return false
+        if !r.ok, Gestione.shared.avvisati.insert(p.id).inserted { log("Editore", "\"\(p.youtubeTitle)\" non lo carico da solo: \(r.perche)") }
+        return r.ok
     }
     /// Prima di ogni caricamento. true = fermati: serve il tuo ok (si apre l'anteprima) o non si puo'.
     func fermaPubblicazione(_ p: VideoProject) -> Bool {
@@ -132,14 +135,44 @@ extension AppStore {
         guard guai.isEmpty else { return "YouTube non accetterebbe questi testi: \(guai.joined(separator: "; ")). Correggili e riprova." }
         // l'ok e' arrivato dopo l'ora prevista: il prossimo posto buono, mai fuori all'improvviso
         if let q = p.publishAt, q < Date().addingTimeInterval(20 * 60) { p.publishAt = ScheduleStudy.nextSlot(channel: c, long: p.isLong, all: projects.filter { $0.id != id }) }
-        p.approvato = Regia.impronta(p, copertina: firma(p))
+        p.approvato = impronta(p)
         update(p)
-        while busy != nil { do { try await Task.sleep(nanoseconds: 1_500_000_000) } catch { return "Segnato come approvato: lo carico al prossimo giro." } }
+        Gestione.shared.domande.togli(video: id)
+        guard Gestione.shared.caricando.insert(id).inserted else { return "Lo sto gia' caricando." }
+        defer { Gestione.shared.caricando.remove(id) }
+        while busy != nil { do { try await Task.sleep(nanoseconds: 1_500_000_000) } catch { return "Segnato come approvato: lo carico appena posso." } }
         guard let ora = projects.first(where: { $0.id == id }) else { return "" }
-        await upload(ora)
-        let f = projects.first { $0.id == id } ?? ora
+        return await caricaEDici(ora) ?? "E' cambiato qualcosa dopo il tuo ok: guarda di nuovo l'anteprima."
+    }
+
+    /// Carica e dice la verita': fatto, quota finita o errore. nil = serve il tuo ok, e l'ha gia' chiesto.
+    /// UNIONE (v3-chat): `ChatCoda.carica` deve chiamare questa invece di `store.upload` + "Non sono riuscita a caricarlo".
+    func caricaEDici(_ p: VideoProject) async -> String? {
+        if case .chiedi = decisione(p, .utente) { ChatStore.shared.chiediOk(p, store: self); return nil }
+        await upload(p)
+        let f = projects.first { $0.id == p.id } ?? p
         if f.status == .uploaded, let y = f.youtubeVideoId { return "Fatto: https://youtu.be/\(y)" + (f.publishAt.map { " · esce \(ChannelFolder.dateFormat.string(from: $0))" } ?? "") }
-        return "Non e' ancora su YouTube: \(f.lastError ?? "la quota di oggi e' finita, riprovo dopo"). Il tuo ok resta valido."
+        let resta = approvatoValido(f) ? " Il tuo ok resta valido." : ""
+        if let q = quotaBlockedUntil, q > Date() {
+            if approvatoValido(f) { riprovaDopo(q) }
+            return "Non e' ancora su YouTube: la quota di oggi e' finita, si azzera \(ChannelFolder.dateFormat.string(from: q)). " + (approvatoValido(f) ? "Lo carico da sola se l'app e' aperta, se no appena la riapri." : "Riprova dopo.") + resta
+        }
+        return "Non e' ancora su YouTube: \(f.lastError ?? "il caricamento non e' partito"). Lo trovi in Oggi, con il tasto Riprova." + resta
+    }
+    /// Approvato da te ma non ancora su YouTube (rete, quota).
+    func daRiprovare(_ p: VideoProject) -> Bool { p.status == .rendered && p.youtubeVideoId == nil && approvatoValido(p) && channel(p.channelId)?.isConnected == true }
+    /// All'apertura dell'app, quando si azzera la quota e a ogni giro. L'ok l'hai gia' dato, quindi non dipende da "carica da solo".
+    func riprovaApprovati(_ canale: UUID? = nil) async {
+        for p in projects.filter({ daRiprovare($0) && (canale == nil || $0.channelId == canale) }) {
+            if let q = quotaBlockedUntil, q > Date() { riprovaDopo(q); return }
+            if Task.isCancelled { return }
+            let t = await pubblicaApprovato(p.id)
+            if projects.first(where: { $0.id == p.id })?.status == .uploaded { ChatStore.shared.post(t, projectId: p.id) }
+        }
+    }
+    private func riprovaDopo(_ q: Date) {
+        Gestione.shared.riprova?.cancel()
+        Gestione.shared.riprova = Task { do { try await Task.sleep(nanoseconds: UInt64(max(1, q.timeIntervalSinceNow + 60)) * 1_000_000_000) } catch { return }; await riprovaApprovati() }
     }
 
     // MARK: fare i video
@@ -168,31 +201,95 @@ extension AppStore {
         log("Richieste", g.isEmpty ? "rispettate tutte" : "da guardare: " + g.joined(separator: "; "))
     }
 
-    /// Il giro dell'autopilota dove decidi tu: solo idee approvate, niente esce senza ok, e se mancano idee le propone.
+    enum DalPiano { case niente, fermata, motoreFermo, fatto(VideoProject) }
+    /// Il copione della prossima idea approvata, con il suo tipo, la data e le richieste (se il copione c'e' gia' si rifa' solo il video).
+    /// Lo usano tutti i giri: anche dove fa tutto lui, quello che hai dettato viene prima degli argomenti inventati.
+    func scriviDalPiano(_ id: UUID, ordine: Regia.Ordine = .autopilota, solo: Set<UUID>? = nil) async -> DalPiano {
+        allineaPiani()
+        guard let c = channel(id), let idea = Piano.inOrdine(c.piano ?? []).first(where: { $0.stato == .approvata && solo?.contains($0.id) ?? true }),
+              Regia.decidi(.produrre(.init(modo: c.decide, ordine: ordine, idea: idea.stato, acceso: c.autopilot))).ok else { return .niente }
+        let prevista = Piano.date(c, tutti: projects)[idea.id]
+        Gestione.shared.adesso.remove(idea.id)
+        var p = projects.first { $0.id == idea.video && ($0.status == .failed || $0.status == .draft) && !$0.shots.isEmpty }
+        if var v = p {
+            v.status = .draft; v.lastError = nil
+            if let q = v.publishAt, q < Date().addingTimeInterval(3600) { v.publishAt = prevista }
+            update(v); p = v
+        }
+        modificaPiano(id) { Piano.cambia(&$0, idea.id) { $0.stato = .inCorso; if p == nil { $0.video = nil } } }
+        if p == nil { p = await createProject(channel: c, topic: idea.testo, kind: idea.lungo ? .long : .short, indicazioni: idea.indicazioni) }
+        guard let p else {
+            let colpa = provaAltroArgomento, perche = createFailure
+            modificaPiano(id) { Piano.cambia(&$0, idea.id) { $0.stato = colpa ? .ferma : .approvata; $0.nota = colpa ? perche : nil } }
+            if colpa { ChatStore.shared.post("L'idea \"\(idea.testo)\" si e' fermata. \(perche) Puoi cambiarla o scartarla nel piano."); return .fermata }
+            return .motoreFermo
+        }
+        modificaPiano(id) { Piano.cambia(&$0, idea.id) { $0.video = p.id; $0.quando = p.publishAt ?? prevista } }     // "fatta" lo diventa col video pronto
+        return .fatto(p)
+    }
+    /// Dopo il rendering: l'idea e' fatta solo se il video c'e'. Se no si ferma, e si dice.
+    func dopoIlVideo(_ video: UUID) {
+        allineaPiani()
+        guard let f = projects.first(where: { $0.id == video }), f.status == .failed || f.status == .draft, let c = channel(f.channelId), let i = c.piano?.first(where: { $0.video == video }) else { return }
+        if i.stato == .inCorso { modificaPiano(c.id) { Piano.cambia(&$0, i.id) { $0.stato = .ferma; $0.nota = "il video non e' stato finito: da rifare" } } }
+        ChatStore.shared.post("Il video \"\(i.testo)\" non e' riuscito: \(f.lastError ?? "si e' fermato a meta'"). Il copione c'e': lo trovi in Oggi, \"Video da rifare\".", projectId: video)
+    }
+    /// Un video pronto: dove serve il tuo ok lo chiede, dove fa tutto lui lo carica, altrimenti lo mostra.
+    func consegna(_ id: UUID) async {
+        guard let f = projects.first(where: { $0.id == id }), f.status == .rendered, let c = channel(f.channelId) else { return }
+        if c.guidato { ChatStore.shared.chiediOk(f, store: self, daSola: true); return }
+        if case .chiedi = decisione(f, .autopilota) { ChatStore.shared.chiediOk(f, store: self, daSola: true); return }
+        if c.decide == .lui, c.isConnected, autoUpload, caricaDaSolo(f) { if let t = await caricaEDici(f) { ChatStore.shared.post(t, projectId: id) }; return }
+        ChatStore.shared.post("Pronto: \"\(f.youtubeTitle)\". Guardalo qui sotto.", projectId: id)
+    }
+    /// "Video da rifare": riparte dal copione che c'e'.
+    func rifaiVideo(_ video: UUID) -> String {
+        guard let p = projects.first(where: { $0.id == video }) else { return "Non trovo piu' questo video." }
+        if let c = channel(p.channelId), let i = c.piano?.first(where: { $0.video == video }) {
+            modificaPiano(c.id) { Piano.cambia(&$0, i.id) { $0.stato = .approvata; $0.nota = nil } }
+            return faiAdesso(c.id, [i.id])
+        }
+        guard libero else { return "Sto lavorando: riprova appena finisco." }
+        Task { await render(p); await consegna(video) }
+        return "Lo rifaccio adesso."
+    }
+
+    /// Idee ordinate da te da fare adesso, anche se l'autopilota del canale e' spento.
+    func haOrdini(_ id: UUID) -> Bool { channel(id)?.piano?.contains { $0.stato == .approvata && Gestione.shared.adesso.contains($0.id) } ?? false }
+
+    /// Il giro dove decidi tu: solo idee approvate, niente esce senza ok, e se mancano idee le propone.
+    /// Con l'autopilota del canale spento, o se hai ordinato un video preciso, fa soltanto quello.
     func giroGuidato(_ id: UUID) async {
         allineaPiani()
         guard let inizio = channel(id) else { return }
-        if inizio.isConnected && autoUpload { await uploadPending(channel: inizio) }
-        for _ in 0..<max(1, inizio.videosPerDay) {
-            guard !Task.isCancelled, let c = channel(id), let idea = Piano.prossima(c),
-                  Regia.decidi(.produrre(.init(modo: c.decide, ordine: .autopilota, idea: idea.stato, acceso: c.autopilot))).ok else { break }
-            let date = Piano.date(c, tutti: projects)
-            modificaPiano(id) { Piano.cambia(&$0, idea.id) { $0.stato = .inCorso } }
-            guard let p = await createProject(channel: c, topic: idea.testo, kind: idea.lungo ? .long : .short, indicazioni: idea.indicazioni) else {
-                let colpa = provaAltroArgomento, perche = createFailure
-                modificaPiano(id) { Piano.cambia(&$0, idea.id) { $0.stato = colpa ? .ferma : .approvata; $0.nota = colpa ? perche : nil } }
-                if colpa { ChatStore.shared.post("L'idea \"\(idea.testo)\" si e' fermata. \(perche) Puoi cambiarla o scartarla nel piano."); continue }
-                if !Task.isCancelled { errorMessage = perche }
-                break
-            }
-            modificaPiano(id) { Piano.cambia(&$0, idea.id) { $0.stato = .fatta; $0.video = p.id; $0.quando = p.publishAt ?? date[idea.id] } }
+        let g = Gestione.shared, soloOrdini = !inizio.autopilot || !inizio.guidato || haOrdini(id)     // "solo questo video" vuol dire solo questo
+        await riprovaApprovati(id)
+        for _ in 0..<max(1, soloOrdini ? 20 : inizio.videosPerDay) {
+            if Task.isCancelled || (soloOrdini && !haOrdini(id)) { break }
+            let r = haOrdini(id) ? await scriviDalPiano(id, ordine: .utente, solo: g.adesso) : await scriviDalPiano(id)
+            if case .fermata = r { continue }
+            guard case .fatto(let p) = r else { if case .motoreFermo = r, !Task.isCancelled { errorMessage = createFailure }; break }
             await render(p)
-            if let f = projects.first(where: { $0.id == p.id }), f.status == .rendered { ChatStore.shared.chiediOk(f, store: self) }
+            dopoIlVideo(p.id)
+            await consegna(p.id)
         }
         await MacStudio.shared.raccogli(self)
-        if let c = channel(id), c.decide == .insieme, !Task.isCancelled, Piano.proposte(c).isEmpty, Piano.prossima(c) == nil {
-            ChatStore.shared.mostraProposte(await proponi(id), canale: id)
+        // finche' c'e' un video che aspetta il tuo ok non si aggiungono altre domande
+        let attesa = g.domande.video.contains { v in projects.first { $0.id == v }?.channelId == id }
+        if let c = channel(id), !soloOrdini, c.decide == .insieme, !attesa, !Task.isCancelled, Piano.proposte(c).isEmpty, Piano.prossima(c) == nil {
+            ChatStore.shared.mostraProposte(await proponi(id), canale: id, daSola: true)
         }
+    }
+    /// L'autopilota continuo fra un giro e l'altro: dorme, ma se approvi qualcosa si sveglia per quel canale e poi torna a dormire.
+    func riposo(fino: Date) async {
+        autopilotRiposa = true
+        while Date() < fino && !Task.isCancelled {
+            if busy == nil, let id = Gestione.shared.sveglia.popFirst() { autopilotRiposa = false; await giroGuidato(id); if Task.isCancelled { return }; autopilotRiposa = true; continue }
+            try? await Task.sleep(nanoseconds: 1_000_000_000)
+        }
+        // nel frattempo la chat puo' aver iniziato un video: si aspetta che finisca
+        while busy != nil && !Task.isCancelled { try? await Task.sleep(nanoseconds: 1_000_000_000) }
+        if !Task.isCancelled { autopilotRiposa = false }
     }
 
     /// Poche idee, ognuna con i suoi motivi veri. Quelle senza abbastanza fatti nelle fonti non si propongono.
@@ -228,7 +325,7 @@ extension AppStore {
         } else {
             for (r, giorno) in Piano.daRiempire(c) {
                 var x = c; x.niche = r.nome
-                let q = Piano.ora(giorno: giorno, canale: c, lungo: r.lungo, tutti: projects)
+                let q = Piano.ora(giorno: giorno, canale: c, lungo: r.lungo, tutti: projects, occupate: Piano.occupate(channels) + nuove.compactMap(\.quando))
                 await cerca(x, 1, lungo: r.lungo) { $0.serie = r.nome; $0.quando = q; $0.perche = ["e' l'appuntamento fisso \"\(r.nome)\""] }
             }
             // quello che chiede chi commenta, se i commenti li hai fatti leggere
@@ -281,7 +378,10 @@ extension AppStore {
         if !forza, let d = Gestione.shared.profili[id], d.letto > Date().addingTimeInterval(-6 * 3600) { return d }
         guard let c = channel(id), c.isConnected else { throw GoogleAuth.AuthError.failed("collega prima il canale a YouTube") }
         let d = try await YouTubeGestione.leggi(canale: c.youtubeChannelId, token: try await GoogleAuth.shared.accessToken(for: c))
-        Gestione.shared.profili[id] = d
+        let g = Gestione.shared
+        g.profili[id] = d
+        // un "prima" che non e' piu' quello vero non si puo' confermare: la modifica si toglie
+        for m in g.modifiche where m.canale == id && !m.valida(d) { g.togli(m.id); log("Profilo", "\(m.titolo): i testi su YouTube sono cambiati, tolta la modifica in attesa") }
         return d
     }
     func copioni(_ id: UUID) -> [String: String] {
@@ -299,11 +399,11 @@ extension AppStore {
         if testo != d.descrizione { r.append(.init(nome: "Descrizione", prima: d.descrizione.isEmpty ? "(vuota)" : d.descrizione, dopo: testo)) }
         if chiavi != d.parole { r.append(.init(nome: "Parole chiave", prima: d.parole.isEmpty ? "(nessuna)" : d.parole, dopo: chiavi)) }
         guard !r.isEmpty else { return nil }
-        return ModificaPubblica(canale: c.id, titolo: "Testi di \(c.title)", cosa: .testi(descrizione: testo, parole: chiavi), righe: r)
+        return ModificaPubblica(canale: c.id, titolo: "Testi di \(c.title)", cosa: .testi(descrizione: testo, parole: chiavi), righe: r, primaCanale: .init(descrizione: d.descrizione, parole: d.parole))
     }
     func preparaVideo(_ c: Channel, _ v: DatiCanale.Video, _ nuovi: TestiVideo) -> ModificaPubblica? {
         let r = Profilo.differenze(v.testi, nuovi)
-        return r.isEmpty ? nil : ModificaPubblica(canale: c.id, titolo: "Video \"\(v.titolo)\"", cosa: .video(id: v.id, nuovi: nuovi), righe: r)
+        return r.isEmpty ? nil : ModificaPubblica(canale: c.id, titolo: "Video \"\(v.titolo)\"", cosa: .video(id: v.id, nuovi: nuovi), righe: r, primaVideo: v.testi)
     }
     /// Testi sistemati per un video gia' online: dal suo copione, senza inventare. nil = non c'e' niente da migliorare con sicurezza.
     func testiMigliori(_ v: DatiCanale.Video, _ c: Channel) -> TestiVideo? {
@@ -337,10 +437,12 @@ extension AppStore {
         g.lavoro = m.titolo
         defer { g.lavoro = nil }
         do {
-            let token = try await GoogleAuth.shared.accessToken(for: c), visto = g.profili[c.id]
+            let token = try await GoogleAuth.shared.accessToken(for: c)
             switch m.cosa {
             case .testi(let d, let k):
-                try await YouTubeGestione.cambiaCanale(c.youtubeChannelId, descrizioneVista: visto?.descrizione ?? "", paroleViste: visto?.parole ?? "", descrizione: d, parole: k, lingua: c.lingua2, token: token)
+                // il confronto e' col "prima" che hai visto, non con l'ultima lettura
+                guard let prima = m.primaCanale else { throw YouTubeGestione.Cambiato() }
+                try await YouTubeGestione.cambiaCanale(c.youtubeChannelId, descrizioneVista: prima.descrizione, paroleViste: prima.parole, descrizione: d, parole: k, lingua: c.lingua2, token: token)
                 g.profili[c.id]?.descrizione = d; g.profili[c.id]?.parole = k
             case .copertina(let f):
                 _ = try await YouTubeAPI.uploadBanner(file: docs.appendingPathComponent(f), token: token)    // la carica e la mette
@@ -348,7 +450,7 @@ extension AppStore {
             case .video(let id, let n):
                 let guai = TestiYouTube.problemi(titolo: n.titolo, descrizione: n.descrizione, tag: n.tag)
                 guard guai.isEmpty else { return "YouTube non l'accetterebbe: \(guai.joined(separator: "; "))." }
-                guard let prima = visto?.video.first(where: { $0.id == id })?.testi else { throw YouTubeGestione.Cambiato() }
+                guard let prima = m.primaVideo else { throw YouTubeGestione.Cambiato() }
                 try await YouTubeGestione.cambiaVideo(id, prima: prima, nuovi: n, lingua: c.lingua2, token: token)
                 if let i = g.profili[c.id]?.video.firstIndex(where: { $0.id == id }) { g.profili[c.id]?.video[i].titolo = n.titolo; g.profili[c.id]?.video[i].descrizione = n.descrizione; g.profili[c.id]?.video[i].tag = n.tag }
                 if var p = projects.first(where: { $0.youtubeVideoId == id }) { p.youtubeTitle = n.titolo; p.description = n.descrizione; p.tags = n.tag; update(p) }
@@ -423,7 +525,7 @@ extension AppStore {
     func daiPermessoCommenti(_ id: UUID) async -> String? {
         guard let c = channel(id) else { return nil }
         do {
-            let t = try await GoogleAuth.shared.signIn(extra: [YouTubeGestione.permessoCommenti])
+            let t = try await GoogleAuth.shared.signIn(inPiu: [YouTubeGestione.permessoCommenti] + GoogleAuth.facoltativi([c]))
             guard try await YouTubeAPI.myChannel(token: t.accessToken).id == c.youtubeChannelId else { return "Hai scelto un altro canale: riprova scegliendo \(c.title)." }
             guard Keychain.save(t, for: id) else { return "Non riesco a salvare l'accesso sul telefono." }
             return GoogleAuth.puoCommenti(c) ? nil : "Il permesso per i commenti non e' stato dato: nella pagina di Google lascia la spunta."
@@ -446,7 +548,7 @@ extension AppStore {
     // MARK: oggi
 
     struct VoceOggi: Identifiable {
-        enum Cosa: Hashable { case scelta(UUID), proposte(UUID), video(UUID), ferma(UUID), modifica(UUID) }
+        enum Cosa: Hashable { case scelta(UUID), proposte(UUID), video(UUID), riprova(UUID), rifai(UUID), ferma(UUID), modifica(UUID) }
         var id: String; var cosa: Cosa; var titolo: String; var dice: String
     }
     /// Cosa aspetta una tua risposta, su tutti i canali.
@@ -456,10 +558,19 @@ extension AppStore {
             if c.decide == nil { v.append(.init(id: "s\(c.id)", cosa: .scelta(c.id), titolo: "Chi decide su \(c.title)?", dice: "Finche' non scegli resta come prima.")) }
             let p = Piano.proposte(c)
             if !p.isEmpty { v.append(.init(id: "p\(c.id)", cosa: .proposte(c.id), titolo: p.count == 1 ? "1 idea da approvare" : "\(p.count) idee da approvare", dice: "\(c.title): \(p[0].testo)")) }
-            for i in c.piano ?? [] where i.stato == .ferma { v.append(.init(id: "f\(i.id)", cosa: .ferma(c.id), titolo: "Idea ferma: \(i.testo)", dice: i.nota ?? c.title)) }
+            for i in c.piano ?? [] where i.stato == .ferma && i.video == nil { v.append(.init(id: "f\(i.id)", cosa: .ferma(c.id), titolo: "Idea ferma: \(i.testo)", dice: i.nota ?? c.title)) }
         }
-        for p in projects where p.status == .rendered && p.youtubeVideoId == nil {
-            if case .chiedi(let s) = decisione(p, .autopilota) { v.append(.init(id: "v\(p.id)", cosa: .video(p.id), titolo: "Da pubblicare: \(p.youtubeTitle)", dice: s)) }
+        for p in projects {
+            let chi = channel(p.channelId), idea = chi?.piano?.first { $0.video == p.id }
+            if p.status == .rendered && p.youtubeVideoId == nil {
+                if daRiprovare(p) { v.append(.init(id: "a\(p.id)", cosa: .riprova(p.id), titolo: "Approvato, da caricare: \(p.youtubeTitle)", dice: quotaBlockedUntil.map { $0 > Date() } == true ? "La quota di oggi e' finita: riparte da sola." : p.lastError ?? "Tocca per riprovare.")); continue }
+                // dove decidi tu ogni video pronto aspetta te, anche con "carica da solo" spento
+                let d = decisione(p, .autopilota)
+                let aspetta: String? = if case .chiedi(let s) = d { s } else if chi?.guidato == true, !ScriptParser.isTemplateScript(p.shots.map(\.narration)) { chi?.isConnected == true ? "Guarda titolo, copertina e testo." : "Prima collega il canale a YouTube." } else { nil }
+                if let aspetta { v.append(.init(id: "v\(p.id)", cosa: .video(p.id), titolo: "Da pubblicare: \(p.youtubeTitle)", dice: aspetta)) }
+            } else if idea?.stato == .ferma || (idea == nil && p.lastError != nil && (p.status == .failed || p.status == .draft) && p.createdAt > Date().addingTimeInterval(-7 * 86400)) {
+                v.append(.init(id: "r\(p.id)", cosa: .rifai(p.id), titolo: "Video da rifare: \(p.youtubeTitle.isEmpty ? p.topic : p.youtubeTitle)", dice: p.lastError ?? idea?.nota ?? "Il copione c'e'."))
+            }
         }
         for m in Gestione.shared.modifiche { v.append(.init(id: "m\(m.id)", cosa: .modifica(m.id), titolo: m.titolo, dice: "Pronta: guarda prima e dopo.")) }
         return v
@@ -475,5 +586,5 @@ extension AppStore {
 }
 
 extension GoogleAuth {
-    static func puoCommenti(_ c: Channel) -> Bool { Keychain.load(c.id)?.scope?.contains(YouTubeGestione.permessoCommenti) ?? false }
+    static func puoCommenti(_ c: Channel) -> Bool { Keychain.load(c.id)?.ha(YouTubeGestione.permessoCommenti) ?? false }
 }

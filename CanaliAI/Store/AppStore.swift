@@ -47,6 +47,7 @@ final class AppStore: ObservableObject {
     var videosDir: URL { docs.appendingPathComponent("Videos", isDirectory: true) }
     private var dbURL: URL { docs.appendingPathComponent("canaliai.json") }
     private var runningTask: Task<Void, Never>?
+    private var giroAutopilota = UUID()
 
     /// L'unico store dell'app (per la modalita' cavo USB).
     static weak var sharedForUSB: AppStore?
@@ -208,7 +209,7 @@ final class AppStore: ObservableObject {
     /// `into`: un canale creato nell'app (es. "AI Spiegata") a cui collegare l'account YouTube, tenendo le sue regole.
     func connectChannel(into localId: UUID? = nil) async {
         do {
-            let tokens = try await GoogleAuth.shared.signIn()
+            let tokens = try await GoogleAuth.shared.signIn(inPiu: GoogleAuth.facoltativi(channels))
             let info = try await YouTubeAPI.myChannel(token: tokens.accessToken)
             let local = localId.flatMap { id in channels.first { $0.id == id && !$0.isConnected } }
             let isNew = local == nil && !channels.contains { $0.youtubeChannelId == info.id }
@@ -240,6 +241,7 @@ final class AppStore: ObservableObject {
                 c.autopilot = true
                 c.privacy = .public // con pubblicazione programmata dall'Editore
             }
+            if let ora = channel(c.id) { c.decide = ora.decide; c.piano = ora.piano; c.plan = ora.plan; c.rubriche = ora.rubriche }   // approvati durante l'accesso
             update(c)
             if isNew, fullAuto {
                 log("Autopilota", "\(c.title) e' pronto: parto con il primo video")
@@ -302,8 +304,6 @@ final class AppStore: ObservableObject {
     private var argomentiNo: [String] = []
     /// L'ultimo `createProject` e' fallito per colpa dell'argomento, non del motore.
     private(set) var provaAltroArgomento = false
-    /// Video gia' segnalati nel registro come "da caricare a mano": si dice una volta sola.
-    private var avvisati: Set<UUID> = []
 
     /// nil = il modello non ha scritto un testo vero: nessun video (il motivo e' in `createFailure` e in `errorMessage`).
     func createProject(channel: Channel, topic: String?, slot: Int = 0, kind: VideoKind? = nil, extraResearch: String = "", indicazioni: Indicazioni? = nil) async -> VideoProject? {
@@ -680,22 +680,18 @@ final class AppStore: ObservableObject {
     }
     static let hourFormatter: DateFormatter = { let f = DateFormatter(); f.dateFormat = "HH:mm"; return f }()
 
-    /// L'autopilota pubblica da solo soltanto i testi controllati sulle fonti; gli altri (anche i video vecchi) li carica una persona dall'editor.
+    /// L'autopilota pubblica da solo soltanto quello che passa Regia.decidi (fatti controllati, non copiato, richieste rispettate); il resto lo carica una persona.
+    /// UNIONE: resta questa riga; i controlli di v3-canale (`Pubblicazione.decidi`) entrano come fatti in `decisione` (Gestione.swift).
     func caricaDaSolo(_ p: VideoProject) -> Bool {
-        if let r = decisioneTua(p) { return r }
-        if p.factsChecked == true { return true }
-        if avvisati.insert(p.id).inserted {
-            log("Editore", "\"\(p.youtubeTitle)\" non lo carico da solo: i fatti non sono stati controllati. Leggilo e, se va bene, caricalo dall'editor.")
-        }
-        return false
+        decisioneTua(p)
     }
 
     /// Video gia' pronti ma non ancora caricati (rete assente, quota finita): l'autopilota li carica per primi.
     func uploadPending(channel: Channel) async {
-        let pending = projects.filter { $0.channelId == channel.id && $0.status == .rendered && $0.youtubeVideoId == nil && $0.videoFile != nil
-            && !ScriptParser.isTemplateScript($0.shots.map(\.narration)) && caricaDaSolo($0) }
+        let pending = projects.filter { $0.channelId == channel.id && $0.status == .rendered && $0.youtubeVideoId == nil && $0.videoFile != nil }
         for p in pending {
             if Task.isCancelled { return }
+            guard caricaDaSolo(p) else { continue }   // uno alla volta: quelli appena caricati contano per le somiglianze
             if let until = quotaBlockedUntil, until > Date() { return }
             await upload(p)
         }
@@ -717,7 +713,8 @@ final class AppStore: ObservableObject {
             writeChannelFolder(self.channel(channel.id) ?? channel)
             let ranked = projects.filter { $0.channelId == channel.id && $0.views != nil }.sorted { ($0.views ?? 0) > ($1.views ?? 0) }
             if ranked.count >= 4, let top = ranked.first, let low = ranked.last, (top.views ?? 0) > 2 * max(1, low.views ?? 0) {
-                var c = channel
+                // il canale di adesso, non quello di prima della rete: intanto puoi aver approvato, dettato o cambiato chi decide
+                guard var c = self.channel(channel.id) else { continue }
                 c.learn("Il pubblico preferisce video come \"\(top.youtubeTitle)\" (\(top.views ?? 0) visualizzazioni) a video come \"\(low.youtubeTitle)\" (\(low.views ?? 0)).")
                 update(c)
             }
@@ -802,20 +799,35 @@ final class AppStore: ObservableObject {
     /// li renderizzano e (se abilitato) li caricano. Con "Modalita' continua" ricomincia ogni `everyHours` ore.
     /// Va tenuto in primo piano: iOS sospende le app in background, quindi lascia l'iPhone in carica con l'app aperta.
     @Published var autopilotRunning = false { didSet { SchermoAcceso.imposta("app", working) } }
+    /// Fra un giro e l'altro della Modalita' continua: acceso ma fermo.
+    @Published var autopilotRiposa = false
+    /// Nessun lavoro vero in corso (`working` resta vero anche quando l'autopilota riposa: lo schermo non si deve spegnere).
+    var libero: Bool { busy == nil && (!autopilotRunning || autopilotRiposa) }
     func runAutopilot(only: UUID? = nil) {
         runningTask?.cancel()
+        autopilotRiposa = false
         autopilotRunning = true
+        let giro = UUID()
+        giroAutopilota = giro
         runningTask = Task {
             repeat {
                 log("Autopilota", "avvio giro")
                 await refreshStats()
-                for channel in channels where channel.autopilot && (only == nil || channel.id == only) {
-                    if self.channel(channel.id)?.guidato == true { await giroGuidato(channel.id); continue }
+                for channel in channels where (channel.autopilot || haOrdini(channel.id)) && (only == nil || channel.id == only) {
+                    if self.channel(channel.id)?.guidato == true || !channel.autopilot { await giroGuidato(channel.id); continue }
+                    if haOrdini(channel.id) { await giroGuidato(channel.id); if only != nil { continue } }
                     if autoUpload && channel.isConnected { await uploadPending(channel: channel) }
                     let done = projects.filter { $0.channelId == channel.id && $0.createdAt > Date().addingTimeInterval(-20 * 3600) }.count
                     for slot in done..<(done + max(1, channel.videosPerDay)) {
                         if Task.isCancelled { break }
-                        var made = await createProject(channel: channel, topic: nil, slot: slot)
+                        // prima le idee approvate nel piano (tipo, data e richieste loro), poi quelle nuove
+                        var made: VideoProject?
+                        switch await scriviDalPiano(channel.id) {
+                        case .fatto(let p): made = p
+                        case .fermata: continue
+                        case .motoreFermo: break
+                        case .niente: made = await createProject(channel: channel, topic: nil, slot: slot)
+                        }
                         // argomento senza fonti: se ne provano al massimo altri due
                         for _ in 0..<2 where made == nil && provaAltroArgomento && !Task.isCancelled {
                             log("Autopilota", "provo un altro argomento")
@@ -830,6 +842,7 @@ final class AppStore: ObservableObject {
                         // col Mac collegato: lui fa questo video mentre l'iPhone passa al prossimo
                         if MacStudio.shared.affida(p, altri: done + max(1, channel.videosPerDay) - slot - 1, store: self) { continue }
                         await render(p)
+                        dopoIlVideo(p.id)
                         if autoUpload, let ready = projects.first(where: { $0.id == p.id }), ready.status == .rendered, caricaDaSolo(ready) {
                             await upload(ready)
                         }
@@ -839,13 +852,13 @@ final class AppStore: ObservableObject {
                 }
                 if !continuous || only != nil || Task.isCancelled { break }
                 log("Autopilota", "prossimo giro tra \(everyHours) ore (tieni l'app aperta)")
-                try? await Task.sleep(nanoseconds: UInt64(everyHours) * 3_600_000_000_000)
+                await riposo(fino: Date().addingTimeInterval(Double(everyHours) * 3600))
             } while !Task.isCancelled
             log("Autopilota", Task.isCancelled ? "fermato" : "completato")
-            autopilotRunning = false
+            if giroAutopilota == giro { autopilotRunning = false; autopilotRiposa = false }   // un giro vecchio non spegne quello nuovo
         }
     }
-    func stopAutopilot() { runningTask?.cancel(); autopilotRunning = false }
+    func stopAutopilot() { runningTask?.cancel(); Gestione.shared.fermaOrdini(); autopilotRunning = false; autopilotRiposa = false }
 }
 
 /// Raccoglie le domande fatte agli agenti durante la creazione di un video.

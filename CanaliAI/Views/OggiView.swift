@@ -10,10 +10,10 @@ struct OggiView: View {
     var body: some View {
         List {
             Section("Sta facendo") {
-                if store.working {
+                if !store.libero {
                     HStack { ProgressView(); Text(store.busy ?? "Autopilota in corso") }
                     if store.autopilotRunning { Button("Ferma", role: .destructive) { store.stopAutopilot() } }
-                } else { Text("Niente, e' libera.").foregroundStyle(.secondary) }
+                } else { Text(store.autopilotRiposa ? "Niente: il prossimo giro dell'autopilota parte da solo." : "Niente, e' libera.").foregroundStyle(.secondary) }
             }
             Section(aspetta.isEmpty ? "Aspetta te" : "Aspetta te (\(aspetta.count))") {
                 if aspetta.isEmpty { Text("Niente da decidere.").foregroundStyle(.secondary) }
@@ -62,6 +62,8 @@ private struct VoceOggiRow: View {
             case .proposte(let c), .ferma(let c): NavigationLink { PianoView(id: c) } label: { testo("lightbulb") }
             case .scelta(let c): Button { scelta = c } label: { testo("person.2") }
             case .video(let p): Button { Gestione.shared.daPubblicare = .init(id: p) } label: { testo("play.rectangle") }
+            case .riprova(let p): Button { store.quotaBlockedUntil.map { $0 > Date() } == true ? (store.errorMessage = "La quota di YouTube di oggi e' finita: lo carico appena si azzera, con l'app aperta.") : riprova(p) } label: { testo("arrow.clockwise.icloud") }
+            case .rifai(let p): Button { ChatStore.shared.post(store.rifaiVideo(p)) } label: { testo("arrow.counterclockwise") }
             case .modifica(let m): Button { modifica = Gestione.shared.modifiche.first { $0.id == m } } label: { testo("pencil.line") }
             }
         }
@@ -69,6 +71,7 @@ private struct VoceOggiRow: View {
         .sheet(item: Binding(get: { scelta.map { Gestione.DaVedere(id: $0) } }, set: { scelta = $0?.id })) { ChiDecideFoglio(id: $0.id) }
         .sheet(item: $modifica) { ModificaFoglio(m: $0) }
     }
+    private func riprova(_ p: UUID) { Task { ChatStore.shared.post(await store.pubblicaApprovato(p), projectId: p) } }
     private func testo(_ icona: String) -> some View {
         Label { VStack(alignment: .leading, spacing: 2) { Text(v.titolo).lineLimit(2); Text(v.dice).font(.caption).foregroundStyle(.secondary).lineLimit(2) } } icon: { Image(systemName: icona) }
     }
@@ -156,6 +159,7 @@ struct GestioneFogli: ViewModifier {
     @ObservedObject private var g = Gestione.shared
     @AppStorage("chiDecideChiesto") private var chiesto = false
     @State private var scelta = false
+    @Environment(\.scenePhase) private var fase
     func body(content: Content) -> some View {
         content
             .onAppear {
@@ -163,6 +167,7 @@ struct GestioneFogli: ViewModifier {
                 if !chiesto { chiesto = true; scelta = store.channels.contains { $0.decide == nil } }
             }
             .onChange(of: store.busy) { if store.busy == nil { store.allineaPiani() } }
+            .onChange(of: fase, initial: true) { if fase == .active { Task { await store.riprovaApprovati() } } }      // approvati e non ancora caricati
             .sheet(isPresented: $scelta) { PrimaScelta() }
             .background(Color.clear.sheet(item: $g.daPubblicare) { AnteprimaPubblica(id: $0.id) })
     }
@@ -192,10 +197,12 @@ struct AnteprimaPubblica: View {
                         TextField("Titolo", text: campo(\.youtubeTitle), axis: .vertical)
                         Text("\(v.youtubeTitle.utf16.count) su 100").font(.caption).foregroundStyle(v.youtubeTitle.utf16.count > 100 ? Color.red : Color.secondary)
                         ForEach(titoli, id: \.self) { t in Button(t) { p?.youtubeTitle = t } }
-                        Button(cerco ? "Cerco…" : "Altri titoli") { cerco = true; Task { titoli = await store.altriTitoli(v); cerco = false; if titoli.isEmpty { esito = "Non ho trovato titoli migliori di questo." } } }.disabled(cerco || store.working)
+                        Button(cerco ? "Cerco…" : "Altri titoli") { cerco = true; Task { titoli = await store.altriTitoli(v); cerco = false; if titoli.isEmpty { esito = "Non ho trovato titoli migliori di questo." } } }.disabled(cerco || !store.libero)
                     } header: { Text("Titolo") }
                     Section("Descrizione") { TextField("Descrizione", text: campo(\.description), axis: .vertical).lineLimit(4...14) }
                     Section("Tag (con le virgole)") { TextField("Tag", text: $tag, axis: .vertical) }
+                    let altri = store.altriTesti(v)
+                    if !altri.isEmpty { Section("Nelle altre lingue") { ForEach(altri, id: \.self) { Text($0).font(.callout) } } }
                     let guai = problemi(v)
                     if !guai.isEmpty { Section("Da guardare") { ForEach(guai, id: \.self) { Label($0, systemImage: "exclamationmark.triangle").font(.callout) } } }
                     Section {
@@ -219,6 +226,7 @@ struct AnteprimaPubblica: View {
     private func problemi(_ v: VideoProject) -> [String] {
         TestiYouTube.problemi(titolo: v.youtubeTitle, descrizione: v.description, tag: tagVeri, copione: ([v.topic] + v.shots.map(\.narration)).joined(separator: " "))
             + (v.indicazioni?.problemi(v) ?? []) + (v.factsChecked == true ? [] : ["I fatti non sono tutti ritrovati nelle fonti: leggi bene il testo."])
+            + (Regia.originale(v, tutti: store.projects) ? [] : ["Somiglia molto a un altro video del canale."])
     }
     /// Solo i tre testi: il resto del video puo' essere cambiato nel frattempo.
     private func salva() {

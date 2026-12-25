@@ -19,7 +19,7 @@ do {
         } }
         for m in 0..<512 {
             func b(_ i: Int) -> Bool { m >> i & 1 == 1 }
-            let u = Regia.Uscita(modo: modo, ordine: ordine, pronto: b(0), testoVero: b(1), giaSu: b(2), collegato: b(3), daSolo: b(4), approvato: b(5), fatti: b(6), originale: b(7), richieste: b(8))
+            let u = Regia.Uscita(modo: modo, ordine: ordine, originale: b(7), pronto: b(0), testoVero: b(1), giaSu: b(2), collegato: b(3), daSolo: b(4), approvato: b(5), fatti: b(6), richieste: b(8))
             let r = Regia.decidi(.caricare(u)), utente = ordine == .utente
             let puo = b(0) && b(1) && !b(2) && b(3) && (utente || b(4))
             let fiducia = b(5) || (b(8) && (utente ? modo != .insieme : (modo == nil || modo == .lui) && b(6) && b(7)))
@@ -31,7 +31,7 @@ do {
     } }
     print("combinazioni provate:", n)
     // niente esce mai senza ok dove si decide insieme, nemmeno con tutti i controlli a posto
-    prova("insieme mai da solo", !Regia.decidi(.caricare(.init(modo: .insieme, ordine: .autopilota))).ok && !Regia.decidi(.caricare(.init(modo: .insieme, ordine: .utente))).ok)
+    prova("insieme mai da solo", !Regia.decidi(.caricare(.init(modo: .insieme, ordine: .autopilota, originale: true))).ok && !Regia.decidi(.caricare(.init(modo: .insieme, ordine: .utente, originale: true))).ok)
 }
 
 // MARK: 2. compatibilita' dei file salvati
@@ -53,6 +53,14 @@ do {
     Piano.allinea(&c, progetti: [])
     var p = VideoProject(channelId: c.id, topic: "Perche' Marte e' rosso"); p.createdAt = Date().addingTimeInterval(60)
     Piano.allinea(&c, progetti: [p])
+    prova("copione scritto: collegata ma non ancora fatta", c.piano?[0].stato == .inCorso && c.piano?[0].video == p.id)
+    var rotto = c; var pr = p; pr.status = .failed; Piano.allinea(&rotto, progetti: [pr])
+    prova("video non riuscito: ferma, non fatta", rotto.piano?[0].stato == .ferma && rotto.piano?[0].nota != nil && rotto.piano?[0].video == p.id)
+    pr.status = .rendered; Piano.allinea(&rotto, progetti: [pr]); prova("rifatto a mano: fatta", rotto.piano?[0].stato == .fatta && rotto.piano?[0].nota == nil)
+    var chiusa = c; Piano.allinea(&chiusa, progetti: [p]); prova("durante il lavoro resta in corso", chiusa.piano?[0].stato == .inCorso)
+    Piano.allinea(&chiusa, progetti: [p], avvio: true); prova("app chiusa a meta' video: ferma, si puo' rifare", chiusa.piano?[0].stato == .ferma && chiusa.piano?[0].video == p.id)
+    var tolto = c; Piano.allinea(&tolto, progetti: []); prova("video cancellato: ferma, senza video", tolto.piano?[0].stato == .ferma && tolto.piano?[0].video == nil)
+    p.status = .rendered; Piano.allinea(&c, progetti: [p])
     prova("video fatto = fatta e collegata", c.piano?[0].stato == .fatta && c.piano?[0].video == p.id)
     var d = c; d.piano?[1].stato = .inCorso; d.plan = []
     Piano.allinea(&d, progetti: [p], avvio: true)
@@ -77,7 +85,7 @@ do {
         ("tutte tranne la 2", .scegli(si: [], no: [2], altre: true)), ("vanno bene tutte", .scegli(si: [], no: [], altre: true)), ("tutte", .scegli(si: [], no: [], altre: true)),
         ("nessuna", .scegli(si: [], no: [], altre: false)), ("solo la 2", .scegli(si: [2], no: [], altre: false)), ("l'ultima no", .scegli(si: [], no: [-1], altre: nil)),
         ("questa no", .questa(false)), ("questa va bene", .questa(true)), ("sì", .si), ("va bene", .si), ("no grazie", .no), ("sì, pubblica", .si),
-        ("sposta la 2 a venerdì", .sposta(2, Quando(giorno: .settimana(6)))), ("la 3 falla domani alle 18:30", .sposta(3, Quando(giorno: .fra(1), ora: 18, minuto: 30))),
+        ("sposta la 2 a venerdì", .sposta(2, Quando(giorno: .settimana(6)))), ("la 3 falla domani alle 18:30", .fissa([3], Quando(giorno: .fra(1), ora: 18, minuto: 30))),
         ("metti la 3 prima della 1", .prima(3, di: 1)), ("la 2 per prima", .prima(2, di: nil)),
         ("la 2 cambiala in: Perché il mare è salato", .cambia(2, "Perché il mare è salato")), ("cambia la 1 in Come dormono i delfini", .cambia(1, "Come dormono i delfini")),
         ("facciamo una serie sui buchi neri", .serie("Buchi neri", puntate: nil, lungo: false)), ("fai una serie di 5 puntate sulla Roma antica", .serie("Roma antica", puntate: 5, lungo: false)),
@@ -91,21 +99,38 @@ do {
         ("fammi un video lungo su come funziona ChatGPT", nil), ("fai uno short sui gatti", nil), ("la 1 e' troppo simile a un video vecchio", nil), ("ciao come va?", nil),
         ("perche' il cielo e' blu", nil), ("domani e' il compleanno di Marco", nil), ("domani fai il calendario", nil), ("no, i titoli sono troppo lunghi", nil), ("ok ma perche' proprio la 1?", nil),
         ("pubblica l'ultimo", nil), ("fai un video su cosa succede domani", nil),
+        // no detti in altri modi, e quelli ambigui: si chiede, non si indovina
+        ("la 2 scartala", .scegli(si: [], no: [2], altre: nil)), ("la 2 non la voglio", .scegli(si: [], no: [2], altre: nil)), ("non voglio la 2", .scegli(si: [], no: [2], altre: nil)),
+        ("la 3 via", .scegli(si: [], no: [3], altre: nil)), ("non mi piace la 2", .scegli(si: [], no: [2], altre: nil)), ("tutte no", .scegli(si: [], no: [], altre: false)), ("ok la 2, le altre no", .scegli(si: [2], no: [], altre: false)),
+        ("scarta tutte tranne la 2", .scegli(si: [2], no: [], altre: false)), ("la 2 sì e la 3 no", .scegli(si: [2], no: [3], altre: nil)),
+        ("la 1 no, la 2", .nonChiaro), ("la 1, la 2 no", .nonChiaro), ("ok la 1 e la 2 no", .nonChiaro), ("non solo la 2", .nonChiaro),
+        ("voglio 3 idee", .proponi(3)), ("dammi altre 3 idee", .proponi(3)), ("dammi un'idea", .proponi(1)),
+        // un giorno e un verbo non bastano per fare un video
+        ("domani voglio riposare", nil), ("oggi voglio che non fai niente", nil), ("oggi vorrei sapere come va il canale", nil), ("oggi voglio cambiare la voce", nil), ("oggi fai meno video", nil), ("sabato esce il mio libro", nil),
+        ("domani fai una pausa", nil), ("oggi fai il video che ti ho detto ieri", nil), ("voglio cambiare la copertina per domani", nil), ("domani non fare un video sui gatti", nil), ("ogni domenica vado al mare", nil), ("voglio 3 video", nil),
+        ("domani fai la 2 e la 3", .fissa([2, 3], Quando(giorno: .fra(1)))), ("fai la 2 domani", .fissa([2], Quando(giorno: .fra(1)))), ("domani fai due video sui lupi", .quanti(2, "Lupi")),
     ]
     for (s, atteso) in casi { let r = ComandoPiano.leggi(s); prova("\"\(s)\"", r == atteso, "-> \(String(describing: r))") }
     func dett(_ s: String) -> [ComandoPiano.Dettato] { if case .detta(let d)? = ComandoPiano.leggi(s) { return d }; print("   ", s, "->", ComandoPiano.leggi(s) as Any); return [] }
     let casiD: [(String, [(String, Quando.Giorno?, Bool?)])] = [
         ("domani fai un video su come i gatti cadono su quattro zampe", [("Come i gatti cadono su quattro zampe", .fra(1), nil)]),
         ("Domani fammi uno short sui buchi neri", [("Buchi neri", .fra(1), false)]), ("venerdì voglio un video lungo sulla Roma antica", [("Roma antica", .settimana(6), true)]),
-        ("domani fai i vulcani sottomarini", [("I vulcani sottomarini", .fra(1), nil)]), ("fai per domani uno short sulle balene", [("Balene", .fra(1), false)]),
+        ("fai per domani uno short sulle balene", [("Balene", .fra(1), false)]),
         ("fai un video sulle balene per venerdì", [("Balene", .settimana(6), nil)]), ("il 28 dicembre fai un video sull'aurora boreale", [("L'aurora boreale", .data(28, 12), nil)]),
         ("aggiungi al piano: perche' le foglie cambiano colore", [("Perche' le foglie cambiano colore", nil, nil)]),
-        ("domani fai uno short sulle api e venerdì uno sulle formiche", [("Api", .fra(1), false), ("Formiche", .settimana(6), nil)]),
+        ("domani fai uno short sulle api e venerdì uno sulle formiche", [("Api", .fra(1), false), ("Formiche", .settimana(6), false)]),
     ]
     for (s, a) in casiD {
         let d = dett(s)
         prova("dettato \"\(s)\"", d.count == a.count && zip(d, a).allSatisfy { ScriptParser.fold($0.testo) == ScriptParser.fold($1.0) && $0.quando?.giorno == $1.1 && $0.lungo == $1.2 }, d.map { "\($0.testo) | \(String(describing: $0.quando)) | \(String(describing: $0.lungo))" })
     }
+    for s in ["domani fai uno short sui lupi e uno sulle volpi", "domani fai due short: uno sui lupi e uno sulle volpi"] {
+        let d = dett(s); prova("due video: \(s)", d.map(\.testo) == ["Lupi", "Volpi"] && d.allSatisfy { $0.quando?.giorno == .fra(1) && $0.lungo == false }, d) }
+    prova("\"e\" dentro l'argomento non spezza", dett("domani fai un video su come nasce una stella e un pianeta").map(\.testo) == ["Come nasce una stella e un pianeta"])
+    if case .forse(let d)? = ComandoPiano.leggi("domani fai i vulcani sottomarini") { prova("senza la parola video: chiede", d.map(\.testo) == ["I vulcani sottomarini"]) } else { prova("senza la parola video: chiede", false) }
+    prova("aggiungi al piano con la data", { let d = dett("aggiungi al piano uno short sulle volpi per domani"); return d.first?.soloPiano == true && d.first?.testo == "Volpi" && d.first?.quando?.giorno == .fra(1) }())
+    prova("numero detto per scegliere", ComandoPiano.sceltaEsplicita("ok la 2") && !ComandoPiano.sceltaEsplicita("2") && !ComandoPiano.sceltaEsplicita("1 e 3"))
+    prova("ordine vero o dedotto", ComandoPiano.ordina("fai un video sui pinguini sabato", "Pinguini") && !ComandoPiano.ordina("mi piacciono i pinguini", "Pinguini") && !ComandoPiano.ordina("non fare un video sui pinguini", "Pinguini") && !ComandoPiano.ordina("fai un video sui gatti", "Pinguini"))
     let r = dett("domani alle 18 fai uno short sul polpo di 30 secondi con tono ironico, di' \"Tre cuori e nessuna fretta\", evita la politica e il calcio")
     prova("dettato con richieste", r.count == 1 && r[0].testo == "Polpo" && r[0].quando?.ora == 18 && r[0].indicazioni.secondi == 30 && r[0].indicazioni.tono == "ironico" && r[0].indicazioni.frasi == ["Tre cuori e nessuna fretta"] && r[0].indicazioni.evita?.count == 2, r)
 
@@ -139,6 +164,7 @@ do {
     let o = Piano.ora(giorno: cal.startOfDay(for: adesso), canale: c, lungo: false, tutti: [], adesso: adesso, calendario: cal)!
     prova("oggi: un'ora buona non ancora passata", o > adesso.addingTimeInterval(7200) && cal.isDate(o, inSameDayAs: adesso), o)
     prova("stasera tardi non c'e' piu' posto", Piano.ora(giorno: cal.startOfDay(for: adesso), canale: c, lungo: false, tutti: [], adesso: adesso.addingTimeInterval(13 * 3600), calendario: cal) == nil)
+    prova("un'ora promessa su un altro canale non si ripete", { let x = Piano.ora(giorno: cal.startOfDay(for: adesso), canale: c, lungo: false, tutti: [], occupate: [o], adesso: adesso, calendario: cal); return x == nil || abs(x!.timeIntervalSince(o)) >= 3600 }())
     c.rubriche = [Rubrica(nome: "Animali", giorno: 6)]
     let r = Piano.daRiempire(c, adesso: adesso, calendario: cal); prova("rubrica da riempire", r.count == 1 && g(Quando(giorno: .settimana(6))) == "25/12/2026")
     c.piano?.append(IdeaPiano(testo: "Il polpo", quando: r[0].giorno.addingTimeInterval(64800), serie: "Animali")); prova("gia' riempita", Piano.daRiempire(c, adesso: adesso, calendario: cal).isEmpty)
@@ -151,6 +177,8 @@ do {
     let miei = [("Un giorno su Venere", 900), ("Le stelle doppie", 100), ("La polvere di Marte", 80)].map { t, v in var p = VideoProject(channelId: c.id, topic: t); p.youtubeTitle = t; p.views = v; return p }
     let m = Piano.motivi("Perche' i vulcani di Venere sono spenti", lungo: false, canale: c, miei: miei, tendenze: [("Vulcani attivi nel mondo", 50_000)], fatti: 7)
     prova("statistiche, tendenza e fonti vere", m.count == 3 && m[0].contains("900") && m[0].contains("360") && m[1].contains("50000") && m[2].contains("7"), m)
+    let comuni = [("Come funziona il frigorifero", 900), ("La storia di Pompei", 800), ("Quanto costa vivere a Tokyo", 700)].map { t, v in var p = VideoProject(channelId: c.id, topic: t); p.youtubeTitle = t; p.views = v; return p }
+    for s in ["Come funziona un vulcano", "La storia del caffe'", "Quanto costa un razzo", "Il segreto delle piramidi del mondo"] { let m = Piano.motivi(s, lungo: false, canale: c, miei: comuni, tendenze: [("Come funziona la storia vera del mondo, quanto costa il segreto", 9_000)]); prova("parola generica non e' un motivo: \(s)", !m.contains { $0.contains("900") || $0.contains("800") || $0.contains("700") || $0.contains("9000") }, m) }
     prova("la nicchia non e' un motivo", Piano.motivi("Lo spazio profondo", lungo: false, canale: c, miei: miei, tendenze: [("Spazio: le notizie", 9)]).isEmpty)
     prova("tocca a un lungo", Piano.motivi("X e Y", lungo: true, canale: c, miei: miei, tendenze: []).contains { $0.contains("video lungo") })
 }
@@ -164,6 +192,12 @@ do {
     prova("come evitare le truffe e' l'argomento", Indicazioni.leggi("fai uno short su come evitare le truffe").0.vuote)
     prova("2 minuti", Indicazioni.leggi("fai un video sui gatti di 2 minuti").0.secondi == 120)
     prova("mezzo minuto", Indicazioni.leggi("fai un video sui gatti di mezzo minuto").0.secondi == 30)
+    // l'argomento detto resta intero; divieti e richieste staccati si capiscono; quello che non si sa fare si dice
+    for (s, a) in [("fai uno short su come si evita la carie", "Come si evita la carie"), ("fai uno short sull'arte di non dire niente", "L'arte di non dire niente"), ("fai un video su come vivere senza parlare troppo", "Come vivere senza parlare troppo"), ("fai uno short sui primi 3 minuti dell'universo", "Primi 3 minuti dell'universo"),
+                   ("fai uno short sulla pasta in 5 minuti", "Pasta in 5 minuti"), ("fai un video sul tono muscolare", "Tono muscolare"), ("fai uno short su chi non dice mai bugie", "Chi non dice mai bugie")] { let i = Indicazioni.leggi(s).0; prova("argomento intero: \(s)", i.argomento == a && i.vuote && i.nonCapite == nil, i) }
+    for (s, v) in [("fai uno short sui gatti e non citare i cani", "i cani"), ("fai uno short sui gatti, niente politica", "politica"), ("fai uno short sui gatti senza parlare di cani", "cani"), ("fai uno short sui gatti e non dire mai la parola felino", "felino")] { let i = Indicazioni.leggi(s).0; prova("divieto: \(s)", i.argomento == "Gatti" && i.evita == [v], i) }
+    prova("frase senza virgolette", Indicazioni.leggi("fai uno short sui gatti e chiudi con ciao amici").0.fine == "ciao amici")
+    prova("richieste non capite: si dicono", Indicazioni.leggi("fai uno short sui gatti, metti la musica allegra").0.nonCapite == ["metti la musica allegra"])
     var p = VideoProject(channelId: UUID(), topic: "Come le api fanno il miele"); p.youtubeTitle = "Il miele e i pesticidi"
     p.description = "Come nasce il miele. I pesticidi uccidono le api. #miele"; p.tags = ["api", "pesticidi"]
     p.shots = ["Sai come nasce il miele nell'alveare?", "Le api raccolgono il nettare dai fiori e lo portano nell'alveare dentro una piccola sacca.", "I pesticidi sono un pericolo per le api di tutto il mondo.",

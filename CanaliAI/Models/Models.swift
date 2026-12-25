@@ -127,6 +127,8 @@ struct Indicazioni: Codable, Hashable {
     var inizio: String? = nil
     var fine: String? = nil
     var evita: [String]? = nil
+    /// Pezzi che sembrano richieste ma non si sono capiti: si dicono e si chiede.
+    var nonCapite: [String]? = nil
     var vuote: Bool { secondi == nil && tono == nil && (frasi ?? []).isEmpty && inizio == nil && fine == nil && (evita ?? []).isEmpty }
 }
 

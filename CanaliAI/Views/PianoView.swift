@@ -18,7 +18,7 @@ struct PianoView: View {
                 TextField("Un video su…", text: $nuova, axis: .vertical)
                 if c.contentMix != .shorts { Toggle("Video lungo", isOn: $lungo) }
                 Button("Aggiungi al piano") { aggiungi() }.disabled(ScriptParser.content(nuova).isEmpty)
-                Button { cerca() } label: { Label(cerco ? "Cerco idee…" : "Proponimi 3 idee", systemImage: "lightbulb") }.disabled(cerco || store.working)
+                Button { cerca() } label: { Label(cerco ? "Cerco idee…" : "Proponimi 3 idee", systemImage: "lightbulb") }.disabled(cerco || !store.libero)
             } footer: { Text(esito ?? "Puoi scrivere anche durata, tono e frasi: \"i polpi, 30 secondi, tono ironico, di' \u{201C}tre cuori\u{201D}, evita la politica\".") }
 
             let p = di(.proposta)
@@ -41,7 +41,7 @@ struct PianoView: View {
                 ForEach(a) { i in Button { aperta = i } label: { riga(i, date[i.id]) }.foregroundStyle(.primary) }
                     .onDelete { x in x.map { a[$0] }.forEach { scegli($0, false) } }
                     .onMove { da, a2 in sposta(a, da, a2) }
-                if !a.isEmpty { Button { esito = store.avviaApprovate(id) } label: { Label("Fai il prossimo adesso", systemImage: "play.fill") }.disabled(store.working || !c.guidato) }
+                if !a.isEmpty { Button { esito = store.faiAdesso(id, Piano.prossima(c).map { [$0.id] } ?? []) } label: { Label("Fai il prossimo adesso", systemImage: "play.fill") }.disabled(!store.libero) }
             } header: { HStack { Text("Approvate"); Spacer(); EditButton().font(.caption) } } footer: { Text("Date dagli orari studiati per il canale. Tocca per cambiare testo o giorno, Modifica per riordinare.") }
             if !di(.ferma).isEmpty { Section("Ferme") { ForEach(di(.ferma)) { i in Button { aperta = i } label: { riga(i, nil) }.foregroundStyle(.primary) } } }
             if let r = c.rubriche, !r.isEmpty {
@@ -68,7 +68,7 @@ struct PianoView: View {
     }
     private func scegli(_ i: IdeaPiano, _ si: Bool) {
         store.modificaPiano(id) { c in Piano.cambia(&c, i.id) { $0.stato = si ? .approvata : .scartata; $0.nota = nil } }
-        if si { esito = store.avviaApprovate(id) }
+        if si { esito = store.avviaApprovate(id, [i.id]) }
     }
     private func aggiungi() {
         let (ind, resto) = Indicazioni.leggi(nuova)
@@ -77,7 +77,8 @@ struct PianoView: View {
         var i = IdeaPiano(testo: testo.prefix(1).uppercased() + testo.dropFirst(), lungo: lungo || store.channel(id)?.contentMix == .long, stato: .approvata)
         i.tua = true; i.indicazioni = ind.vuote ? nil : ind
         store.modificaPiano(id) { Piano.salva(&$0, ($0.piano ?? []) + [i]) }
-        nuova = ""; esito = store.avviaApprovate(id)
+        nuova = ""
+        esito = (ind.nonCapite.map { "Non ho capito \($0.joined(separator: ", ")): il resto e' nel piano. " } ?? "Aggiunto. ") + "Parte col prossimo giro, o con \"Fai il prossimo adesso\"."
     }
     private func cerca() {
         cerco = true
@@ -125,11 +126,11 @@ private struct IdeaFoglio: View {
     private func salva(_ s: StatoIdea) {
         store.modificaPiano(canale) { c in
             Piano.cambia(&c, idea.id) { i in
-                if i.testo != testo { i.testo = testo; i.perche = nil; i.tua = true }
+                if i.testo != testo { i.testo = testo; i.perche = nil; i.tua = true; i.video = nil }
                 i.lungo = lungo; i.quando = fissa ? giorno : nil; i.stato = s; i.nota = nil
             }
         }
-        if s == .approvata { _ = store.avviaApprovate(canale) }
+        if s == .approvata { _ = store.avviaApprovate(canale, [idea.id]) }
         chiudi()
     }
 }

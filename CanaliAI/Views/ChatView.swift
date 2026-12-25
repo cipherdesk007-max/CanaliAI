@@ -285,7 +285,7 @@ private struct VideoCard: View {
                         Button {
                             if store.channel(project.channelId)?.guidato == true { Gestione.shared.daPubblicare = .init(id: project.id) } else { Task { await chat.send("pubblica", store: store) } }
                         } label: { Label("Pubblica", systemImage: "arrow.up.to.line") }
-                            .disabled(store.working)
+                            .disabled(!store.libero)
                     }
                     if let id = project.youtubeVideoId, let u = URL(string: "https://youtu.be/\(id)") {
                         Link(destination: u) { Label("YouTube", systemImage: "play.rectangle") }

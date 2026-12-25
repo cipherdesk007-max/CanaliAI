@@ -68,6 +68,7 @@ final class ChatStore: ObservableObject {
     func send(_ raw: String, store: AppStore) async {
         let text = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty, !thinking else { return }
+        let vista = domandaAperta?.messaggio          // a quale domanda stai rispondendo
         let history = messages.suffix(8).map { ($0.fromUser, $0.text) }
         messages.append(ChatMessage(fromUser: true, text: text))
         save()
@@ -86,12 +87,12 @@ final class ChatStore: ObservableObject {
             else { pages = read }
         }
         let linkContext = urls.isEmpty ? "" : LinkReader.block(pages)
-        if urls.isEmpty, await gestisci(text, store: store) { return }     // piano, conferme, profilo: senza modello
+        if urls.isEmpty, await gestisci(text, vista: vista, store: store) { return }     // piano, conferme, profilo: senza modello
 
         var reply: ChatBrain.Reply
         var record: PromptRecord?
         var answer: String?
-        let quick = ChatBrain.quickIntent(text)
+        let quick = Self.comandoSicuro(text)
         if let engine = store.engine {
             let system = ChatBrain.system(state: store.chatState())
             let prompt = ChatBrain.prompt(history: history, message: text) + linkContext
@@ -110,6 +111,7 @@ final class ChatStore: ObservableObject {
         } else {
             reply = ChatBrain.Reply(reply: quick == nil ? "Senza modello AI capisco solo i comandi semplici: \"fai uno Short\", \"video lungo su…\", \"pubblica\", \"stato\", \"mostra\". Scaricalo in Impostazioni." : "Ok!", action: quick)
         }
+        if reply.action?.name.hasPrefix("crea_") == true, Self.vietaVideo(text) { reply.action = nil }      // il modello puo' perdersi il "non"
         if let record, let enc = try? JSONEncoder.sorted.encode(reply) { answer = String(data: enc, encoding: .utf8) }
         post(reply.reply, record: record, answer: answer)
         if var action = reply.action {
@@ -137,13 +139,18 @@ final class ChatStore: ObservableObject {
         }
         switch a.name {
         case "crea_short", "crea_lungo":
-            if store.working { post("Sto gia' lavorando (\(store.busy ?? "autopilota")): appena finisco puoi chiedermelo di nuovo."); return }
+            if !store.libero { post("Sto gia' lavorando (\(store.busy ?? "autopilota")): appena finisco puoi chiedermelo di nuovo."); return }
             var c = channel()
             if c == nil { let ai = Channel.aiPreset(); store.update(ai); c = ai; post("Non avevi canali: ho creato \"AI Spiegata\".") }
             guard let c else { return }
             let long = a.name == "crea_lungo"
             let extra = pages.isEmpty ? "" : "\n\nFONTE MANDATA DALL'UTENTE:\n" + pages.map { "[\($0.title)] \($0.text.prefix(1200))" }.joined(separator: "\n")
             let (ind, _) = Indicazioni.leggi(Self.senzaCanale(said, c))      // durata, tono, frasi, cosa evitare: alla lettera
+            if let no = ind.nonCapite {
+                let pulito = no.reduce(said) { $0.replacingOccurrences(of: $1, with: "") }
+                chiedi("Questo non so farlo o non l'ho capito: \(no.map { "\"\($0)\"" }.joined(separator: ", ")). Faccio lo stesso il video senza?", .crea(ChatBrain.Action(name: a.name, channel: c.title, topic: ind.argomento ?? a.topic), detto: pulito))
+                return
+            }
             guard var p = await store.createProject(channel: c, topic: pages.isEmpty ? ind.argomento ?? a.topic : a.topic, kind: long ? .long : .short, extraResearch: extra, indicazioni: ind) else {
                 store.errorMessage = nil
                 post("Non ho fatto il video. \(store.createFailure)")
@@ -168,9 +175,7 @@ final class ChatStore: ObservableObject {
                 post("Il canale non e' collegato a YouTube: vai in Canali > \(store.channel(ready.channelId)?.title ?? "canale") e collegalo, poi dimmi \"pubblica\"."); return
             }
             if case .chiedi = store.decisione(ready, .utente) { chiediOk(ready, store: store); return }
-            await store.upload(ready)
-            let p = store.projects.first { $0.id == ready.id } ?? ready
-            post(p.status == .uploaded ? "Pubblicato: https://youtu.be/\(p.youtubeVideoId ?? "")" : "Non sono riuscita a caricarlo: \(p.lastError ?? "riprovo piu' tardi").", projectId: p.id)
+            if let t = await store.caricaEDici(ready) { post(t, projectId: ready.id) }
         case "mostra":
             let last = store.projects.sorted { $0.createdAt > $1.createdAt }.prefix(3)
             if last.isEmpty { post("Ancora nessun video. Vuoi che ne faccia uno?") }
@@ -271,7 +276,7 @@ final class ChatStore: ObservableObject {
             if let m = Gestione.shared.modifiche.last(where: { if case .copertina = $0.cosa { $0.canale == c.id } else { false } }), file != nil { chiedi(m.testo + "\n" + Gestione.domanda, .modifica(m.id)) }
         case "calendario":
             guard let c = channel() else { post("Prima crea un canale (dimmi \"crea il canale AI\")."); return }
-            if store.working { post("Sto lavorando (\(store.busy ?? "autopilota")): faccio il calendario appena finisco."); return }
+            if !store.libero { post("Sto lavorando (\(store.busy ?? "autopilota")): faccio il calendario appena finisco."); return }
             let days = Int((a.value ?? "").filter(\.isNumber)).map { max(1, min(14, $0)) } ?? 7
             post("Lo Stratega pianifica \(days) giorni di \(c.title) (argomenti nuovi, orari studiati)…")
             let calendario = await store.makeCalendar(c, days: days)
@@ -334,7 +339,7 @@ extension JSONEncoder {
 extension AppStore {
     /// Riassunto per la chat: canali, ultimi video, cosa sta facendo. Corto: il contesto del telefono e' prezioso.
     func chatState() -> String {
-        var s = "Adesso: \(busy ?? (autopilotRunning ? "autopilota in corso" : "libera"))\n"
+        var s = "Adesso: \(busy ?? (libero ? "libera" : "autopilota in corso"))\n"
         if channels.isEmpty { s += "Nessun canale.\n" }
         for c in channels {
             let mine = projects.filter { $0.channelId == c.id }

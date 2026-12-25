@@ -18,6 +18,8 @@ enum Regia {
     struct Uscita {
         var modo: ChiDecide?
         var ordine: Ordine
+        /// Non troppo simile agli altri video del canale. Senza valore di serie apposta: chi chiama deve averlo controllato davvero.
+        var originale: Bool
         var pronto = true          // il file del video c'e'
         var testoVero = true       // non sono le vecchie frasi fisse
         var giaSu = false
@@ -25,7 +27,6 @@ enum Regia {
         var daSolo = true          // "carica da solo" acceso nelle impostazioni
         var approvato = false      // hai visto titolo, copertina e testo di QUESTA versione
         var fatti = true           // numeri e nomi ritrovati nelle fonti
-        var originale = true       // non troppo simile agli altri video del canale
         var richieste = true       // durata, frasi e divieti chiesti da te rispettati
     }
     enum Azione { case produrre(Produzione), caricare(Uscita) }
@@ -64,8 +65,25 @@ enum Regia {
     }
 
     /// Firma stabile (uguale a ogni avvio) di quello che vede il pubblico.
-    static func impronta(_ p: VideoProject, copertina: String) -> String {
-        let s = [p.youtubeTitle, p.descriptionWithoutChapters, p.tags.joined(separator: ","), copertina].joined(separator: "\u{1}")
+    /// `altri`: testi che andranno online insieme al video (titoli e descrizioni tradotti): senza un nuovo ok non cambiano nemmeno quelli.
+    static func impronta(_ p: VideoProject, copertina: String, altri: [String] = []) -> String {
+        let s = ([p.youtubeTitle, p.descriptionWithoutChapters, p.tags.joined(separator: ","), copertina] + altri).joined(separator: "\u{1}")
         return String(s.utf8.reduce(UInt64(5381)) { ($0 &* 33) &+ UInt64($1) }, radix: 36)
+    }
+
+    /// Quasi uguale a un video gia' caricato sullo stesso canale: stesso titolo, o copione con quasi meta' delle terne di parole in comune.
+    /// UNIONE (v3-canale/v3-storie): sostituire il corpo con `Pubblicazione.decidi(p, tutti: tutti)` / `Originalita.valuta(p, tutti: tutti).daSolo`, che fa di piu'.
+    static func originale(_ p: VideoProject, tutti: [VideoProject]) -> Bool {
+        func terne(_ x: VideoProject) -> Set<String> {
+            let w = ScriptParser.words(x.shots.map(\.narration).joined(separator: " "))
+            return w.count < 12 ? [] : Set((0...(w.count - 3)).map { w[$0..<($0 + 3)].joined(separator: " ") })
+        }
+        let mie = terne(p), titolo = ScriptParser.words(p.youtubeTitle)
+        return !tutti.contains { q in
+            guard q.id != p.id, q.channelId == p.channelId, q.youtubeVideoId != nil else { return false }
+            if !titolo.isEmpty && ScriptParser.words(q.youtubeTitle) == titolo { return true }
+            let sue = terne(q)
+            return !mie.isEmpty && !sue.isEmpty && Double(mie.intersection(sue).count) / Double(mie.union(sue).count) >= 0.45
+        }
     }
 }

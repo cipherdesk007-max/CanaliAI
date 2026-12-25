@@ -32,6 +32,19 @@ struct ModificaPubblica: Identifiable, Codable, Hashable {
     var cosa: Cosa
     var righe: [Riga]
     var creata = Date()
+    /// I testi che c'erano su YouTube quando si e' preparato il "prima": se non sono piu' quelli, la modifica non vale piu'.
+    var primaVideo: TestiVideo? = nil
+    var primaCanale: TestiCanale? = nil
+    struct TestiCanale: Codable, Hashable { var descrizione: String; var parole: String }
+
+    /// Il "prima" mostrato e' ancora quello vero?
+    func valida(_ d: DatiCanale) -> Bool {
+        switch cosa {
+        case .testi: primaCanale == TestiCanale(descrizione: d.descrizione, parole: d.parole)
+        case .video(let id, _): d.video.first { $0.id == id }.map { $0.testi == primaVideo } ?? true      // oltre gli ultimi 50: lo ricontrolla la conferma
+        default: true
+        }
+    }
 
     /// Unita' di quota, letture di controllo comprese.
     var costo: Int {

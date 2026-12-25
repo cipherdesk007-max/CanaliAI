@@ -26,16 +26,28 @@ enum Piano {
         }
         for i in p.indices {
             // fatta per un'altra strada (chiesta in chat): non si rifa'
-            if p[i].stato == .approvata, let v = progetti.first(where: { $0.channelId == c.id && $0.createdAt >= p[i].creata && $0.topic.caseInsensitiveCompare(p[i].testo) == .orderedSame }) { p[i].stato = .fatta; p[i].video = v.id }
+            if p[i].stato == .approvata, p[i].video == nil, let v = progetti.first(where: { $0.channelId == c.id && $0.createdAt >= p[i].creata && $0.topic.caseInsensitiveCompare(p[i].testo) == .orderedSame }) { p[i].stato = .inCorso; p[i].video = v.id }
             if p[i].stato == .approvata, !righe.contains(where: { uguali(p[i], $0) }) { p[i].stato = .inCorso }   // presa dall'autopilota
             if p[i].stato == .inCorso {
                 if p[i].video == nil { p[i].video = progetti.first { $0.channelId == c.id && $0.createdAt >= p[i].creata && $0.topic.caseInsensitiveCompare(p[i].testo) == .orderedSame }?.id }
-                if p[i].video != nil { p[i].stato = .fatta } else if avvio { p[i].stato = .approvata }
+                if p[i].video == nil && avvio { p[i].stato = .approvata }
+            }
+            // fatta solo se il video c'e' davvero; se si e' rotto a meta' l'idea si ferma e lo dice, il video resta collegato
+            if p[i].stato == .inCorso || p[i].stato == .ferma, let id = p[i].video {
+                switch progetti.first(where: { $0.id == id }).map(\.status) {
+                case .rendered?, .uploading?, .uploaded?: p[i].stato = .fatta; p[i].nota = nil
+                case .failed?: ferma(&p[i], "il video non e' riuscito: da rifare")
+                case .draft? where avvio: ferma(&p[i], "l'app si era chiusa a meta': il copione c'e', resta da fare il video")
+                case nil: p[i].video = nil; ferma(&p[i], "il video e' stato tolto")
+                default: break
+                }
             }
         }
         salva(&c, p)
         return c.piano != prima || c.plan != vecchia
     }
+
+    private static func ferma(_ i: inout IdeaPiano, _ nota: String) { guard i.stato != .ferma else { return }; i.stato = .ferma; i.nota = nota }
 
     /// Scrive il piano e rifa' la copia `plan`. Le idee finite si tengono (le ultime 40) per non riproporle.
     static func salva(_ c: inout Channel, _ p: [IdeaPiano]) {
@@ -129,12 +141,17 @@ enum Piano {
     // MARK: date
 
     /// L'ora migliore di un giorno scelto da te: dagli orari studiati, lontana dalle altre uscite. nil = in quel giorno non c'e' piu' posto.
-    static func ora(giorno: Date, canale c: Channel, lungo: Bool, tutti: [VideoProject], adesso: Date = Date(), calendario cal: Calendar = .current) -> Date? {
+    static func ora(giorno: Date, canale c: Channel, lungo: Bool, tutti: [VideoProject], occupate: [Date] = [], adesso: Date = Date(), calendario cal: Calendar = .current) -> Date? {
         let ore = ScheduleStudy.ranking(tutti.filter { $0.channelId == c.id }, long: lungo, calendar: cal).map(\.hour)
-        let prese = tutti.compactMap(\.publishAt)
+        let prese = tutti.compactMap(\.publishAt) + occupate
         return ore.lazy.compactMap { cal.date(bySettingHour: $0, minute: 0, second: 0, of: giorno) }.first { s in
             s > adesso.addingTimeInterval(2 * 3600) && !prese.contains { abs($0.timeIntervalSince(s)) < 40 * 60 }
         }
+    }
+
+    /// Le ore gia' promesse alle idee di tutti i canali: due video dettati insieme non escono alla stessa ora.
+    static func occupate(_ canali: [Channel], tranne: UUID? = nil) -> [Date] {
+        canali.flatMap { $0.piano ?? [] }.filter { $0.id != tranne && (viva($0) || $0.stato == .inCorso) }.compactMap(\.quando)
     }
 
     /// Quando uscirebbe ogni idea viva: le tue date ferme, le altre dal prossimo posto libero. Approvate prima delle proposte.
@@ -154,10 +171,20 @@ enum Piano {
 
     // MARK: perche' (solo motivi veri)
 
-    /// La parola che hanno in comune, se dice qualcosa (non quelle del nome o della nicchia, che ci sono dappertutto).
+    /// Parole da titolo che stanno in mezzo YouTube: averle in comune non vuol dire parlare della stessa cosa.
+    private static let generiche: Set<String> = Set("""
+    funziona funzionano funzionare storia storie quanto quanta quanti quante segreto segreti segreta segrete cose vero vera veri vere mondo giorno giorni anno anni mese mesi \
+    ora ore minuti secondi tempo volta volte primo prima primi prime ultimo ultima ultimi grande grandi piccolo piccola piccoli gigante giganti nuovo nuova nuovi nuove \
+    migliore migliori peggiore peggiori incredibile incredibili strano strana strani strane curiosita fatto fatti verita mistero misteri misterioso spiegato spiegata spiegati semplice \
+    facile veloce veloci famoso famosa famosi sapevi sapere scopri scoprire guarda guardare vedere vedono vive vivono vivere vita morte muore muoiono costa costano succede succedono \
+    nasce nascono nascosto nascosta possono puoi potere dovrebbe devono diventa diventare persone persona gente uomo uomini donna donne parte nessuno nessuna davvero sempre nuovamente \
+    completo completa guida trucchi consigli errori motivi ragioni video shorts episodio puntata italiano italiana italia parole nome nomi modo modi numero numeri super totale dormono dormire mangiano mangiare \
+    esiste esistono significa cambia cambiano cambiato origine origini antico antica antichi antiche moderno moderna pericoloso pericolosi pericolosa bello bella belli belle lungo lunga corto corta
+    """.split(whereSeparator: \.isWhitespace).map(String.init))
+    /// La parola che hanno in comune, se dice qualcosa (non quelle del nome o della nicchia, ne' quelle generiche: "funziona", "storia").
     static func inComune(_ a: String, _ b: String, canale c: Channel) -> String? {
         let ovvie = ScriptParser.content(c.niche + " " + c.title), y = ScriptParser.content(b)
-        return ScriptParser.content(a).first { w in w.count >= 5 && !ovvie.contains { ScriptParser.sameWord($0, w) } && y.contains { ScriptParser.sameWord($0, w) } }
+        return ScriptParser.content(a).first { w in w.count >= 5 && !generiche.contains(w) && !ovvie.contains { ScriptParser.sameWord($0, w) } && y.contains { ScriptParser.sameWord($0, w) } }
     }
 
     static func motivi(_ testo: String, lungo: Bool, canale c: Channel, miei: [VideoProject], tendenze: [(titolo: String, viste: Int)], fatti: Int? = nil, richieste: Int = 0) -> [String] {

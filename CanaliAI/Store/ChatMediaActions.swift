@@ -11,7 +11,7 @@ extension ChatStore {
         mio.media = media
         messages.append(mio)
         save()
-        if store.working {
+        if !store.libero {
             post("Sto lavorando (\(store.busy ?? "autopilota")) e non posso guardare le immagini nello stesso momento. Rimandamele appena finisco.")
             return
         }

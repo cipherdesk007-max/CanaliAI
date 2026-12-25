@@ -49,8 +49,10 @@ struct ProjectsView: View {
 /// Editor di un video: metadati, scene (stile 3D, forma, narrazione, testo), anteprima, rendering, caricamento.
 struct EditorView: View {
     @EnvironmentObject var store: AppStore
+    @ObservedObject private var gestione = Gestione.shared
     let projectId: UUID
     @State private var p = VideoProject(channelId: UUID(), topic: "")
+    @State private var base = VideoProject(channelId: UUID(), topic: "")      // com'era quando l'ho letto: vedi UnisciVideo
     @State private var showPreview = false
     @State private var browser: BrowserLink?
     @State private var player: AVPlayer?
@@ -136,6 +138,7 @@ struct EditorView: View {
         .navigationBarTitleDisplayMode(.inline)
         .onAppear(perform: reload)
         .onDisappear(perform: save)
+        .onChange(of: gestione.daPubblicare == nil) { if gestione.daPubblicare == nil { save(); reload() } }   // titolo e testo cambiati nell'anteprima
         .sheet(item: $browser) { WebBrowser(url: $0.url).ignoresSafeArea() }
         .sheet(isPresented: $showPreview) {
             Anteprima3D(spec: SceneSpec(project: p), format: p.format)
@@ -144,19 +147,16 @@ struct EditorView: View {
         }
     }
 
-    private func reload() { if let x = store.projects.first(where: { $0.id == projectId }) { p = store.withLook(x) } }
+    private func reload() { if let x = store.projects.first(where: { $0.id == projectId }) { base = x; p = store.withLook(x) } }
     private func save() {
         guard let latest = store.projects.first(where: { $0.id == projectId }), let ch = store.channel(p.channelId) else { return }
         // parte dalla versione salvata (l'autopilota puo' averla caricata o renderizzata nel frattempo)
-        // e applica solo i campi che si modificano qui
+        // e applica solo i campi cambiati qui
         var copy = latest
-        copy.topic = p.topic; copy.youtubeTitle = p.youtubeTitle; copy.description = p.description; copy.tags = p.tags
-        copy.shots = p.shots; copy.palette = p.palette; copy.format = p.format; copy.seed = p.seed; copy.publishAt = p.publishAt
-        copy.look = p.look; copy.lookVariant = p.lookVariant; copy.mood = p.mood
-        copy.brandPalette = p.brandPalette; copy.lookReasons = p.lookReasons
+        copy.unisci(p, base: base)
         RuleBook.enforce(&copy, channel: ch)
         copy.status = copy.status == .uploaded ? .uploaded : (copy.videoFile == nil ? .draft : copy.status)
-        p = copy
+        p = copy; base = copy
         store.update(copy)
     }
 }

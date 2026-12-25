@@ -38,7 +38,7 @@ struct ProfiloView: View {
                         }
                     }
                     if voci.contains(where: { !$0.ok }) {
-                        Button { fai { let t = await store.preparaRimedi(id, voci); esito = t.isEmpty ? nil : t } } label: { Label(lavoro ? "Preparo…" : "Prepara le correzioni", systemImage: "wand.and.stars") }.disabled(lavoro || store.working)
+                        Button { fai { let t = await store.preparaRimedi(id, voci); esito = t.isEmpty ? nil : t } } label: { Label(lavoro ? "Preparo…" : "Prepara le correzioni", systemImage: "wand.and.stars") }.disabled(lavoro || !store.libero)
                     }
                 } header: { Text("Controllo") } footer: { Text(esito ?? "Prepara soltanto: niente cambia su YouTube finche' non confermi. Letto \(ChannelFolder.dateFormat.string(from: d.letto)).") }
             }
@@ -146,7 +146,7 @@ struct CommentiView: View {
                     Button(scrivo == k.id ? "Scrivo…" : "Prepara una bozza") {
                         scrivo = k.id
                         Task { let b = await store.bozza(k, canale: c); g.bozze[k.id] = b ?? ""; if b == nil { esito = "Non ho una bozza abbastanza buona: scrivila tu." }; scrivo = nil }
-                    }.disabled(scrivo != nil || store.working)
+                    }.disabled(scrivo != nil || !store.libero)
                 }
                 if let a = Commenti.argomento(k.testo) {
                     Button("Metti nel piano: \(a)") { store.modificaPiano(id) { x in
