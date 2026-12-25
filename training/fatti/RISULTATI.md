@@ -43,3 +43,7 @@ Un numero e' "preso da un altro fatto" se i fatti che lo contengono c'entrano po
 | frasi con numeri scritte dai modelli e segnalate in piu' | - | 28/315, circa la meta' o piu' davvero sbagliate (un lettore) |
 
 La soglia e la regola sono state ritoccate guardando ENTRAMBE le prove: 36/40 e' ottimista. Non vede gli scambi dentro lo stesso fatto ("tre cuori e otto braccia") ne' le frasi quasi vuote di parole. Swift: non compilato qui.
+
+## Prima di P1: i fatti scelti contengono il motivo?
+30 domande "perche'/come" (`crea_p1.py`) la cui voce di Wikipedia contiene la frase che spiega il motivo. Fra i 10 fatti scelti c'e' in 19 casi su 30 con la scelta di oggi, 22 su 30 aggiungendo una preferenza per le frasi di causa. Altri 6-7 temi sono stati scartati perche' la voce non lo dice proprio (Venezia, torre Eiffel, vetro, stelle marine...) o manca.
+Le parole che riconoscono il motivo le ha scritte chi ha fatto la prova, leggendo le voci. Per P1 la frase mancante e' stata aggiunta a mano: P1 misura la scrittura, non la ricerca, e con fonti vere il risultato sara' peggiore per tutti e due i giri.
