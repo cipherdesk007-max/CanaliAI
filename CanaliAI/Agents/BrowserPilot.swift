@@ -465,7 +465,7 @@ final class BrowserPilot {
     func run(task: String, said: String? = nil, start: URL) async -> PilotResult {
         words = said ?? task
         do { return try await loop(task: task, start: start) }
-        catch { return PilotResult(outcome: .stopped, text: "Fermato. Ti lascio il controllo.", sources: sources) }
+        catch { return PilotResult(outcome: .stopped, text: "Fermato: non faccio altro su questa pagina.", sources: sources) }
     }
 
     private func loop(task: String, start: URL) async throws -> PilotResult {

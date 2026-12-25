@@ -330,7 +330,7 @@
   async function moveTo(x, y, me) {      // setTimeout e non requestAnimationFrame: va avanti anche se il pannello e' chiuso
     overlay();
     const from = { ...pos }, dist = Math.hypot(x - from.x, y - from.y);
-    const ms = Math.min(700, 220 + dist * 0.8), start = Date.now();
+    const ms = document.hidden ? 1 : Math.min(700, 220 + dist * 0.8), start = Date.now();
     for (;;) {
       if (me !== run) throw new Error('fermato');
       const t = Math.min(1, (Date.now() - start) / ms), k = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
@@ -414,7 +414,7 @@
       v += c; setValue(e, v);
       e.dispatchEvent(new InputEvent('input', { bubbles: true, composed: true, data: c, inputType: 'insertText' }));
       key(e, 'keyup', c);
-      await sleep(pause);
+      if (!document.hidden) await sleep(pause);   // pagina non in vista: iOS rallenta i timer, si scrive subito
     }
     e.dispatchEvent(new Event('change', { bubbles: true }));
     if (!searchField(e)) dirty = true;

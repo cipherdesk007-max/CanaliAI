@@ -9,13 +9,17 @@ struct LivePreviewPanel: View {
         VStack(spacing: 0) {
             BrowserHeader()
             BrowserNotices()
-            if eye.expanded {
+            // ridotto = nascosto, non tolto: una pagina fuori dallo schermo iOS la rallenta e il lavoro si blocca
+            if eye.expanded || eye.acting {
                 Group {
                     if eye.fullScreen { Color.black.overlay(Text("A schermo intero").font(.caption).foregroundStyle(.secondary)) }
                     else { BrowserPage() }
                 }
                 .frame(height: eye.acting || eye.userControl ? 380 : 260)
                 .padding(.horizontal, 10).padding(.bottom, 8)
+                .frame(height: eye.expanded ? nil : 1, alignment: .top)
+                .clipped()
+                .allowsHitTesting(eye.expanded)
             }
         }
         .background(Color.white.opacity(0.05))
