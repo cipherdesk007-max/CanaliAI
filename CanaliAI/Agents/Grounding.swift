@@ -1,10 +1,7 @@
 import Foundation
-#if canImport(FoundationNetworking)
-import FoundationNetworking
-#endif
 
 /// Copioni ancorati ai fatti. Un modello piccolo scrive bene ma inventa: qui non gli si crede sulla parola.
-/// 1) `library` legge le voci intere di Wikipedia; 2) `pick` sceglie poche frasi utili e le numera; 3) il modello scrive solo
+/// 1) `library` legge Wikipedia, notizie, siti ufficiali e le altre fonti (cartella Fonti/); 2) `pick` sceglie poche frasi utili e le numera; 3) il modello scrive solo
 /// da quelle e cita [n]; 4) `verify` controlla nel codice che numeri, date e nomi di ogni frase siano nei fatti;
 /// 5) `AgentTeam.grounded` riscrive le frasi sbagliate o le toglie. Se i fatti non bastano si dice, non si inventa.
 /// La stessa logica e' in training/fatti/grounding.py (prove: prova_grounding.py): se cambi una, cambia l'altra.
@@ -17,6 +14,10 @@ enum Grounding {
         let article: Int
         let index: Int
         let url: String
+        /// Sito, data e conferme del fatto; nil = non si sa (prove e dati vecchi).
+        var da: Provenienza? = nil
+        /// La pagina parla proprio di questo argomento, anche se la frase non lo nomina ("Il gioco esce a novembre").
+        var pertinente = false
     }
     struct Citation: Sendable {
         let text: String
@@ -32,59 +33,60 @@ enum Grounding {
 
     // MARK: - Fonti
 
-    private static let session: URLSession = {
-        let c = URLSessionConfiguration.ephemeral
-        c.timeoutIntervalForRequest = 8
-        c.timeoutIntervalForResource = 25
-        c.httpAdditionalHeaders = ["User-Agent": "CanaliAI/1.0 (iOS app; divulgazione)"]
-        return URLSession(configuration: c)
-    }()
-
-    private static func query(_ lang: String, _ items: [String: String]) async -> Data? {
-        var c = URLComponents(string: "https://\(lang).wikipedia.org/w/api.php")!
-        c.queryItems = (["action": "query", "format": "json", "formatversion": "2", "utf8": "1"].merging(items) { _, b in b })
-            .map { URLQueryItem(name: $0.key, value: $0.value) }
-        guard let url = c.url, let (data, resp) = try? await session.data(from: url),
-              (resp as? HTTPURLResponse)?.statusCode ?? 200 == 200 else { return nil }
-        return data
+    /// Una voce di Wikipedia: le sue frasi, il numero della scheda Wikidata e le pagine che cita.
+    struct Voce: Sendable {
+        var fatti: [Fact]
+        var wikidata: String?
+        var citate: [URL]
     }
 
-    /// Tutte le frasi utilizzabili delle prime 3 voci sull'argomento (testo intero, non solo il riassunto).
-    static func library(topic: String, language: String) async -> [Fact] {
+    private static func query(_ lang: String, _ items: [String: String], rete: ReteFonti) async -> Data? {
+        // in ordine: lo stesso indirizzo ritrova la copia su disco
+        let q = ["action": "query", "format": "json", "formatversion": "2", "utf8": "1"].merging(items) { _, b in b }.sorted { $0.key < $1.key }.map { ($0.key, $0.value) }
+        guard let url = Cercatori.indirizzo("https://\(lang).wikipedia.org/w/api.php", q), case .success(let r) = await rete.prendi(url, modo: .api, durata: 7 * 86_400) else { return nil }
+        return r.dati
+    }
+
+    /// Tutte le frasi utilizzabili sull'argomento, da tutte le fonti (vedi Fonti.cerca). `pagine`: quelle mandate dall'utente.
+    static func library(topic: String, language: String, pagine: [Articolo] = []) async -> [Fact] {
         guard WebResearch.enabled else { return [] }
-        let lang = String(language.prefix(2)).lowercased()
-        for l in (lang == "en" ? ["en"] : [lang, "en"]) {
-            let found = await read(topic, lang: l)
-            if pick(found, topic: topic).count >= minFacts { return found }
-        }
-        return []
+        return await Fonti.cerca(tema: topic, lingua: language, pagine: pagine).fatti
     }
 
-    private static func read(_ topic: String, lang: String) async -> [Fact] {
+    /// Le prime 3 voci di Wikipedia sull'argomento (testo intero, non solo il riassunto).
+    static func read(_ topic: String, lang: String, rete: ReteFonti = .shared, numero: Int = 0) async -> [Voce] {
         struct Search: Decodable { struct Q: Decodable { struct Hit: Decodable { let title: String }; let search: [Hit] }; let query: Q }
         struct Page: Decodable {
-            struct Q: Decodable { struct P: Decodable { let title: String; let extract: String?; let fullurl: String? }; let pages: [P] }
+            struct Q: Decodable {
+                struct L: Decodable { let url: String }
+                struct P: Decodable { let title: String; let extract: String?; let fullurl: String?; let pageprops: [String: String]?; let extlinks: [L]? }
+                let pages: [P]
+            }
             let query: Q
         }
         var titles: [String] = []
         // prima le parole che contano ("polpo cuori"), poi la domanda intera
         for q in [keywords(topic).joined(separator: " "), topic] where titles.count < 3 {
-            guard let d = await query(lang, ["list": "search", "srsearch": String(q.prefix(200)), "srlimit": "4"]),
+            guard let d = await query(lang, ["list": "search", "srsearch": String(q.prefix(200)), "srlimit": "4"], rete: rete),
                   let hits = try? JSONDecoder().decode(Search.self, from: d).query.search else { continue }
             for h in hits where !titles.contains(h.title) { titles.append(h.title) }
         }
-        var out: [Fact] = [], n = 0
-        for t in titles where n < 3 {
-            guard let d = await query(lang, ["prop": "extracts|info", "inprop": "url", "explaintext": "1", "redirects": "1", "titles": t]),
+        var out: [Voce] = []
+        for t in titles where out.count < 3 {
+            guard let d = await query(lang, ["prop": "extracts|info|pageprops|extlinks", "inprop": "url", "ppprop": "wikibase_item", "ellimit": "200", "explaintext": "1", "redirects": "1", "titles": t], rete: rete),
                   let p = try? JSONDecoder().decode(Page.self, from: d).query.pages.first, let text = p.extract, text.count > 200 else { continue }
             let head = String(text.prefix(400))
             // le pagine di disambiguazione e quelle che non c'entrano non sono fonti
             if head.contains("può riferirsi a") || head.contains("may refer to") { continue }
-            if !ScriptParser.overlap(p.title + " " + head, topic) { continue }
-            for (i, s) in sentences(text).prefix(400).enumerated() {
-                out.append(Fact(title: cleanTitle(p.title), text: s, article: n, index: i, url: p.fullurl ?? ""))
-            }
-            n += 1
+            guard let url = p.fullurl.flatMap({ URL(string: $0) }) ?? URL(string: "https://\(lang).wikipedia.org") else { continue }
+            let a = Articolo(url: url, titolo: p.title, testo: Fiducia.pulisci(text).testo, sito: "Wikipedia", lingua: lang)
+            let sul = Pertinenza.pagina(a, tema: topic)
+            if !ScriptParser.overlap(p.title + " " + head, topic) && !sul.titolo { continue }
+            if Pertinenza.serie(topic) != nil && !sul.titolo { continue }   // "GTA 6" non e' la voce su GTA V
+            let da = Provenienza(sito: "Wikipedia", host: "\(lang).wikipedia.org", tipo: .enciclopedia, punti: 78, lingua: lang, libera: true)
+            out.append(Voce(fatti: sentences(a.testo).prefix(400).enumerated().map { i, s in
+                Fact(title: cleanTitle(p.title), text: s, article: numero + out.count, index: i, url: url.absoluteString, da: da, pertinente: sul.titolo && Pertinenza.serie(topic) != nil)
+            }, wikidata: sul.titolo ? p.pageprops?["wikibase_item"] : nil, citate: sul.titolo ? (p.extlinks ?? []).compactMap { URL(string: $0.url.hasPrefix("//") ? "https:" + $0.url : $0.url) } : []))
         }
         return out
     }
@@ -178,13 +180,14 @@ enum Grounding {
             var s = 0.0
             for k in keys where has(i, k) { s += weight[k] ?? 0 }
             for k in extra where has(i, k) { s += 2 * (weight[k] ?? 0) }
-            if ScriptParser.overlap(f.title, topic) { s += 0.5 }
+            if f.pertinente || ScriptParser.overlap(f.title, topic) { s += 0.5 }
             s += f.index == 0 ? 1.5 : f.index < 5 ? 1 : f.index < 12 ? 0.4 : 0
             if !popTopic && matches(pop, t) { s -= 1.3 }
             s -= 0.35 * Double(f.article)
             if f.text.contains(where: { $0.isNumber }) { s += 0.35 }
             if matches(because, t) { s += 0.3 }
             if f.index > 0 && matches(dangling, t) { s -= 0.9 }
+            if let p = f.da { s += (p.tipo == .utente ? 0.8 : 0) + (p.conferme.isEmpty ? 0 : 0.5) - (p.stato == .voce ? 0.6 : 0) - Double(78 - min(78, p.punti)) / 60 }
             return s - 0.03 * Double(max(0, f.text.split(separator: " ").count - 28))
         }
         let ranked = facts.indices.map { ($0, score($0)) }.sorted { $0.1 != $1.1 ? $0.1 > $1.1 : $0.0 < $1.0 }
@@ -192,7 +195,7 @@ enum Grounding {
         for (i, _) in ranked {
             if taken.count >= limit { break }
             let f = facts[i]
-            if !ScriptParser.overlap(topic + " " + focus, f.text + " " + f.title) { continue }
+            if !f.pertinente && !ScriptParser.overlap(topic + " " + focus, f.text + " " + f.title) { continue }
             if taken.contains(where: { jaccard(tokens[i], tokens[$0]) > 0.5 }) || chars + f.text.count > maxChars { continue }
             taken.append(i)
             chars += f.text.count
@@ -211,10 +214,12 @@ enum Grounding {
         guard !facts.isEmpty else { return "" }
         var rows: [String] = [], last = ""
         for (i, f) in facts.enumerated() {
-            rows.append("[\(i + 1)] " + (f.title != last ? "(\(f.title)) " : "") + f.text)
+            rows.append("[\(i + 1)] " + (f.title != last ? "(\(f.title)) " : "") + Fiducia.detto(f))
             last = f.title
         }
-        return "\n\nFATTI NUMERATI (da Wikipedia):\n" + rows.joined(separator: "\n") + (cite ? rules : "")
+        // le parole dell'addestramento restano uguali quando la fonte e' solo Wikipedia
+        let siti = facts.allSatisfy { $0.da == nil || $0.da?.sito == "Wikipedia" } ? "da Wikipedia" : "da piu' siti"
+        return "\n\nFATTI NUMERATI (\(siti)):\n" + rows.joined(separator: "\n") + (cite ? rules : "")
     }
 
     // MARK: - Citazioni
@@ -374,7 +379,7 @@ enum Grounding {
 
     /// Problemi della frase; [] = tutto si ritrova nei fatti. `extra`: nome e nicchia del canale, titoli dei capitoli.
     static func verify(_ line: String, facts: [Fact], topic: String, extra: String = "", last: Bool = false) -> [String] {
-        let source = facts.map { "\($0.title). \($0.text)" }.joined(separator: " ") + " " + topic
+        let source = facts.map { "\($0.title). \($0.text)" + ($0.da.map { ". \($0.sito)" } ?? "") }.joined(separator: " ") + " " + topic
         var out: [String] = []
         let have = numbers(source + " " + extra)
         for n in numbers(line) {
@@ -406,7 +411,7 @@ enum Grounding {
 
     /// Titoli e nomi dei capitoli: niente numeri, date o nomi che non siano nelle fonti.
     static func holds(_ s: String, facts: [Fact], topic: String, extra: String) -> Bool {
-        !audit([s], cites: [], facts: facts, topic: topic, extra: extra)[0].isFalse
+        !audit([s], cites: [], facts: facts, topic: topic, extra: extra)[0].isFalse && Fiducia.daTitolo(s, fatti: facts, tema: topic, extra: extra)
     }
     /// Descrizione senza le frasi false (gli hashtag restano); nil = non resta niente.
     static func trueText(_ text: String, facts: [Fact], topic: String, extra: String) -> String? {
@@ -420,6 +425,8 @@ enum Grounding {
     static func trusted(_ lines: [String], facts: [Fact], topic: String, extra: String) -> Bool {
         guard facts.count >= minFacts, !lines.isEmpty else { return false }
         let all = audit(lines, cites: [], facts: facts, topic: topic, extra: extra)
+        // un dato di un sito solo va attribuito; una voce va chiamata voce
+        guard Fiducia.attribuisci(lines, fatti: facts, tema: topic, extra: extra) == lines else { return false }
         return !all.contains(where: \.isFalse) && all.filter { !$0.problems.isEmpty }.count * 4 <= all.count
     }
 
@@ -481,12 +488,13 @@ extension AgentTeam {
         var out = Grounded(lines: [], sources: [])
         for c in Grounding.audit(lines, cites: cites, facts: facts, topic: topic, extra: extra) {
             var line = c.line
-            if c.isFalse {
-                let why = c.problems.joined(separator: ", ")
+            let copia = Fiducia.copiata(c.line, fatti: facts)
+            if c.isFalse || copia {
+                let why = (c.problems + (copia ? ["copiata da un articolo"] : [])).joined(separator: ", ")
                 guard let engine, let fact = Grounding.closest(c.line, ids: c.ids, facts: facts),
-                      let raw = try? await engine.complete(system: Grounding.rewriteSystem, prompt: Grounding.rewritePrompt(c.line, problems: c.problems, fact: fact)),
+                      let raw = try? await engine.complete(system: Grounding.rewriteSystem, prompt: Grounding.rewritePrompt(c.line, problems: c.problems + (copia ? ["parole uguali all'articolo, usa parole tue"] : []), fact: fact)),
                       let new = ScriptParser.tidy([Grounding.splitCitations(ScriptParser.stripNoise(raw)).text], truncated: false, maximum: 1, minimum: 0).first,
-                      !Grounding.audit([new], cites: [], facts: facts, topic: topic, extra: extra)[0].isFalse,
+                      !Grounding.audit([new], cites: [], facts: facts, topic: topic, extra: extra)[0].isFalse, !Fiducia.copiata(new, fatti: facts),
                       !(out.lines + lines.filter { $0 != c.line }).contains(where: { ScriptParser.similar($0, new) })
                 else {
                     out.dropped += 1
@@ -500,6 +508,9 @@ extension AgentTeam {
             out.lines.append(Grounding.accents(line))
             out.sources.append(c.ids)
         }
+        let prima = out.lines
+        out.lines = Fiducia.attribuisci(prima, fatti: facts, tema: topic, extra: extra)
+        for (a, b) in zip(prima, out.lines) where a != b { await log("Controllo fatti", "detta la fonte: \(b)") }
         return out.lines.count >= minimum ? out : nil
     }
 }

@@ -112,6 +112,8 @@ final class ChatStore: ObservableObject {
         if let record, let enc = try? JSONEncoder.sorted.encode(reply) { answer = String(data: enc, encoding: .utf8) }
         post(reply.reply, record: record, answer: answer)
         if var action = reply.action {
+            // "fai un video su questa pagina": quella aperta nel browser
+            if action.name.hasPrefix("crea"), pages.isEmpty, text.lowercased().contains("questa pagina"), let u = AgentBrowser.shared.url.flatMap(ReteFonti.pubblico), let pg = await LinkReader.read(u) { pages = [pg] }
             // "fai un video su questo (link)": l'argomento e' la pagina letta
             if let pg = pages.first, action.name.hasPrefix("crea"),
                action.topic == nil || action.topic!.lowercased().contains("quest") || action.topic!.lowercased().contains("link") || !urls.isEmpty {
@@ -142,7 +144,7 @@ final class ChatStore: ObservableObject {
             guard let c else { return }
             let long = a.name == "crea_lungo"
             let extra = pages.isEmpty ? "" : "\n\nFONTE MANDATA DALL'UTENTE:\n" + pages.map { "[\($0.title)] \($0.text.prefix(1200))" }.joined(separator: "\n")
-            guard var p = await store.createProject(channel: c, topic: a.topic, kind: long ? .long : .short, extraResearch: extra) else {
+            guard var p = await store.createProject(channel: c, topic: a.topic, kind: long ? .long : .short, extraResearch: extra, pagine: pages) else {
                 store.errorMessage = nil
                 post("Non ho fatto il video. \(store.createFailure)")
                 return

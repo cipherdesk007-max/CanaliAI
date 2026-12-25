@@ -1,10 +1,7 @@
 import Foundation
-#if canImport(FoundationNetworking)
-import FoundationNetworking
-#endif
 
-/// Ricerca sul web per la chat ("cerca su internet…"): risultati di DuckDuckGo (versione HTML, senza chiavi),
-/// con Wikipedia come riserva. Le pagine trovate si leggono con LinkReader e si vedono nell'Anteprima.
+/// Ricerca sul web per la chat ("cerca su internet…") e per i video: risultati di DuckDuckGo (versione HTML, senza chiavi) solo se il suo
+/// robots.txt lo permette; riserve: notizie di GDELT e Wikipedia. Le pagine trovate si leggono con LinkReader e si vedono nell'Anteprima.
 enum WebFinder {
     struct Result: Hashable {
         let title: String
@@ -12,26 +9,24 @@ enum WebFinder {
         let snippet: String
     }
 
-    private static let session: URLSession = {
-        let c = URLSessionConfiguration.ephemeral
-        c.timeoutIntervalForRequest = 10
-        c.timeoutIntervalForResource = 20
-        c.httpAdditionalHeaders = ["User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148",
-                                   "Accept-Language": "it-IT,it;q=0.9,en;q=0.5"]
-        return URLSession(configuration: c)
-    }()
+    static func duck(_ query: String, language: String, rete: ReteFonti = .shared) async -> [Result] {
+        let region = language.count >= 5 ? "\(language.suffix(2).lowercased())-\(language.prefix(2).lowercased())" : "it-it"
+        guard let u = Cercatori.indirizzo("https://html.duckduckgo.com/html/", [("q", query), ("kl", region)]),
+              case .success(let r) = await rete.prendi(u, modo: .pagina, durata: 86_400) else { return [] }
+        return Array(parse(String(decoding: r.dati, as: UTF8.self)).prefix(6))
+    }
 
     static func search(_ query: String, language: String = "it-IT") async -> [Result] {
-        var c = URLComponents(string: "https://html.duckduckgo.com/html/")!
-        let region = language.count >= 5 ? "\(language.suffix(2).lowercased())-\(language.prefix(2).lowercased())" : "it-it"
-        c.queryItems = [.init(name: "q", value: query), .init(name: "kl", value: region)]
-        if let u = c.url, let (data, _) = try? await session.data(from: u) {
-            let found = parse(String(decoding: data, as: UTF8.self))
-            if !found.isEmpty { return Array(found.prefix(6)) }
+        let found = await duck(query, language: language)
+        if !found.isEmpty { return found }
+        // riserve: prima le notizie (una per sito), poi Wikipedia
+        var out: [Result] = []
+        if Fiducia.eAttuale(query), let u = Cercatori.gdelt(Grounding.keywords(query), lingua: String(language.prefix(2)).lowercased()),
+           case .success(let r) = await ReteFonti.shared.prendi(u, modo: .api, durata: 3 * 3600) {
+            out = Fonti.scegli(Cercatori.leggiGdelt(r.dati), ufficiali: [], attuale: true, adesso: Date()).prefix(4).map { Result(title: $0.titolo, url: $0.url, snippet: "Notizia trovata con GDELT Project") }
         }
-        // riserva: Wikipedia
         let facts = await WebResearch.facts(topic: query, language: language)
-        return facts.compactMap { f in URL(string: f.url).map { Result(title: f.title, url: $0, snippet: String(f.extract.prefix(200))) } }
+        return out + facts.compactMap { f in URL(string: f.url).map { Result(title: f.title, url: $0, snippet: String(f.extract.prefix(200))) } }
     }
 
     /// Estrae titolo, link e anteprima dai risultati HTML di DuckDuckGo (un blocco per risultato).

@@ -11,6 +11,8 @@ enum LinkReader {
         let title: String
         let text: String
         let isVideo: Bool
+        /// Quando e' stata scritta, se la pagina lo dice.
+        var data: Date? = nil
     }
 
     static func links(in text: String) -> [URL] {
@@ -54,8 +56,12 @@ enum LinkReader {
         if !type.isEmpty, !type.contains("html"), !type.contains("text") {
             return Page(url: url, title: url.lastPathComponent, text: "File \(type) di \(data.count / 1024) KB (non e' una pagina da leggere).", isVideo: type.contains("video"))
         }
-        let html = String(decoding: data.prefix(3_000_000), as: UTF8.self)
-        return Page(url: url, title: title(html) ?? url.host ?? url.absoluteString, text: String(readable(html).prefix(3000)), isVideo: false)
+        let html = Estrattore.decodifica(data, tipo: type)
+        let a = Estrattore.leggi(html, url: url)
+        // un muro di abbonamento o un controllo anti-robot non e' un articolo
+        if Estrattore.bloccata(html, testo: a.testo) { return nil }
+        let testo = Fiducia.pulisci(a.testo.count >= 200 ? a.testo : readable(html)).testo
+        return Page(url: url, title: a.titolo.isEmpty ? title(html) ?? url.host ?? url.absoluteString : a.titolo, text: String(testo.prefix(12_000)), isVideo: false, data: a.data)
     }
 
     static func title(_ html: String) -> String? {

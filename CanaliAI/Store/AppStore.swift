@@ -302,7 +302,7 @@ final class AppStore: ObservableObject {
     private var avvisati: Set<UUID> = []
 
     /// nil = il modello non ha scritto un testo vero: nessun video (il motivo e' in `createFailure` e in `errorMessage`).
-    func createProject(channel: Channel, topic: String?, slot: Int = 0, kind: VideoKind? = nil, extraResearch: String = "") async -> VideoProject? {
+    func createProject(channel: Channel, topic: String?, slot: Int = 0, kind: VideoKind? = nil, extraResearch: String = "", pagine: [LinkReader.Page] = []) async -> VideoProject? {
         createFailure = ""
         provaAltroArgomento = false
         let ownsBusy = busy == nil
@@ -326,6 +326,7 @@ final class AppStore: ObservableObject {
         if (topic?.isEmpty ?? true) && planned == nil { team.memory.trending = await trending(for: channel).map(\.title) }
         if let topic, !topic.isEmpty { chosen = topic }
         else if let planned { chosen = planned }
+        else if WebResearch.enabled, await Fonti.Stato.shared.ultimo.senzaRete, let noto = Libreria.shared.argomenti(escludi: history + argomentiNo).first { chosen = noto }  // offline: si resta su cio' che si sa
         else {
             do { chosen = try await team.ideas(channel: channel, history: history + argomentiNo, count: 1, performance: performance, long: long).first ?? channel.niche }
             catch {
@@ -337,15 +338,16 @@ final class AppStore: ObservableObject {
             }
         }
         if ownsBusy { busy = "Il Ricercatore legge le fonti" }
-        team.memory.library = await team.researcher(topic: chosen, channel: channel)
+        team.memory.library = await team.researcher(topic: chosen, channel: channel, pagine: pagine)
         team.memory.facts = Grounding.pick(team.memory.library, topic: chosen)
+        let extraResearch = Fonti.testoUtente(extraResearch, bastano: !pagine.isEmpty && team.memory.facts.count >= Grounding.minFacts)
         team.memory.extraResearch = extraResearch
         team.memory.research = Grounding.block(team.memory.facts, cite: false) + extraResearch
         if WebResearch.enabled && team.memory.facts.count < Grounding.minFacts && extraResearch.isEmpty {
             // meglio nessun video che un video inventato
             provaAltroArgomento = true
             argomentiNo.append(chosen)
-            createFailure = "Non ho trovato abbastanza fatti su \"\(chosen)\" (serve internet, oppure un argomento piu' preciso). Non ho fatto il video: niente cose inventate."
+            createFailure = Fonti.perche(chosen, esito: await Fonti.Stato.shared.ultimo)
             log("Ricercatore", createFailure)
             if !Task.isCancelled && !autopilotRunning { errorMessage = createFailure }
             // l'argomento del calendario va in fondo: resta da riprovare, ma non blocca gli altri
@@ -438,6 +440,8 @@ final class AppStore: ObservableObject {
         await team.qa(&p, channel: channel)
         p.factsChecked = Grounding.trusted([p.youtubeTitle] + p.shots.map(\.narration), facts: team.memory.library, topic: chosen,
                                            extra: [channel.title, channel.niche, extraResearch].joined(separator: " "))
+        let usate = Fonti.usate(p.shots.map(\.narration), fatti: team.memory.library, tema: chosen)
+        if !usate.isEmpty { p.fonti = usate; p.description = Fonti.conFonti(p.description, usate, gdelt: await Fonti.Stato.shared.ultimo.gdelt) }
         log("Controllo fatti", p.factsChecked == true ? "numeri e nomi ritrovati nelle fonti"
             : "testo da controllare: l'autopilota non lo carica da solo, puoi caricarlo tu dall'editor")
         for lesson in Self.lessons(fromQA: issues) { channel.learn(lesson) }
@@ -454,7 +458,7 @@ final class AppStore: ObservableObject {
 
     /// La descrizione come la scrive l'agente (senza la nota fissa e senza i minuti dei capitoli, aggiunti dall'app).
     static func agentDescription(_ p: VideoProject) -> String {
-        p.descriptionWithoutChapters.replacingOccurrences(of: "\n\nVideo creato con animazioni 3D generate e voce sintetica.", with: "")
+        Fonti.senzaFonti(p.descriptionWithoutChapters).replacingOccurrences(of: "\n\nVideo creato con animazioni 3D generate e voce sintetica.", with: "")
     }
 
     /// Costruisce la memoria per gli agenti: lezioni del canale + il video piu' visto come esempio da imitare.
@@ -748,7 +752,7 @@ final class AppStore: ObservableObject {
             for p in mine where !ScriptParser.isTemplateScript(p.shots.map(\.narration)) && p.views.map({ $0 >= median }) ?? false && p.createdAt < Date().addingTimeInterval(-3 * 86_400) {
                 if let rec = p.prompts["Sceneggiatore"] {
                     struct S: Encodable { let youtubeTitle: String; let description: String; let tags: [String]; let lines: [String] }
-                    lines.append(try msg(rec, S(youtubeTitle: p.youtubeTitle, description: p.description, tags: p.tags,
+                    lines.append(try msg(rec, S(youtubeTitle: p.youtubeTitle, description: Fonti.senzaFonti(p.description), tags: p.tags,
                                                 lines: p.shots.map { Self.withSource($0, rec) })))
                 }
                 struct D: Encodable { let style: String; let hero: String; let title: String; let subtitle: String }

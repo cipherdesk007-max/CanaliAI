@@ -1,0 +1,5 @@
+{"entities":{"Q1":{"labels":{"it":{"language":"it","value":"Aurora 3"}},"sitelinks":{"enwiki":{"site":"enwiki","title":"Aurora 3"}},"claims":{
+"P856":[{"rank":"normal","mainsnak":{"datavalue":{"value":"https://novaforge.example/","type":"string"}}}],
+"P6262":[{"rank":"normal","mainsnak":{"datavalue":{"value":"aurora-saga:Aurora_3","type":"string"}}}],
+"P1733":[{"rank":"normal","mainsnak":{"datavalue":{"value":"123","type":"string"}}}],
+"P577":[{"rank":"deprecated","mainsnak":{"datavalue":{"value":{"time":"+2026-01-01T00:00:00Z","precision":11},"type":"time"}}},{"rank":"normal","mainsnak":{"datavalue":{"value":{"time":"+2027-03-18T00:00:00Z","precision":11},"type":"time"}}}]}}}}

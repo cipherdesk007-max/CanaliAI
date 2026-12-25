@@ -308,6 +308,8 @@ struct VideoProject: Identifiable, Codable, Hashable {
     /// true = numeri e nomi del testo sono nelle fonti lette. nil o false (video vecchi, ricerca spenta) = va guardato da una persona:
     /// l'autopilota non lo carica da solo.
     var factsChecked: Bool? = nil
+    /// Pagine da cui vengono i fatti del video (anche in fondo alla descrizione). nil = video vecchi o senza ricerca.
+    var fonti: [FonteVideo]? = nil
 
     /// Cambia aspetto tenendo allineata la palette (la usano anche miniatura e video vecchi).
     mutating func setLook(_ l: VideoLook, variant: Int, brand: Palette? = nil) {
@@ -323,6 +325,14 @@ struct VideoProject: Identifiable, Codable, Hashable {
     }
 
     var totalDuration: Double { shots.reduce(0) { $0 + $1.duration } }
+}
+
+struct FonteVideo: Codable, Hashable {
+    var titolo: String
+    var sito: String
+    var url: String
+    var data: Date? = nil
+    var licenza: String? = nil
 }
 
 struct PromptRecord: Codable, Hashable {

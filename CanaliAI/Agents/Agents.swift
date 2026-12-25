@@ -589,17 +589,16 @@ struct AgentTeam {
         facts.isEmpty ? memory.research : Grounding.block(facts, cite: true) + memory.extraResearch
     }
 
-    // 0b. RICERCATORE: legge le voci di Wikipedia sull'argomento e tiene solo frasi utili, prima di scrivere
-    func researcher(topic: String, channel: Channel) async -> [Grounding.Fact] {
+    // 0b. RICERCATORE: legge le fonti sull'argomento (Fonti.cerca) e tiene solo frasi utili, prima di scrivere
+    func researcher(topic: String, channel: Channel, pagine: [LinkReader.Page] = []) async -> [Grounding.Fact] {
         guard WebResearch.enabled else {
             await log("Ricercatore", "le ricerche sul web sono spente: scrivo senza fonti, il video resta da controllare")
             return []
         }
-        let all = await Grounding.library(topic: topic, language: channel.language)
-        var titles: [String] = []
-        for f in all where !titles.contains(f.title) { titles.append(f.title) }
-        await log("Ricercatore", all.isEmpty ? "non ho trovato abbastanza fatti" : "letto su Wikipedia: " + titles.joined(separator: ", "))
-        return all
+        let e = await Fonti.cerca(tema: topic, lingua: channel.language, pagine: pagine.filter { !$0.isVideo }.map(Fonti.pagina))
+        await log("Ricercatore", e.fatti.isEmpty ? "non ho trovato abbastanza fatti" : (e.daMemoria ? "senza rete, uso i fatti in memoria: " : "letto su: ") + e.siti.prefix(8).joined(separator: ", "))
+        for s in e.scartate.prefix(4) { await log("Ricercatore", "pagina scartata, \(s)") }
+        return e.fatti
     }
 
     // 6. BRAND: descrizione del canale e parole chiave per YouTube (SEO), dal tema e dai video che vanno
