@@ -229,6 +229,60 @@ class Robusto(Telefono):
         self.assertFalse((self.home / "studio/scene" / sha).exists(), "impronta sbagliata: non si usa")
 
 
+class Coda(Telefono):
+    """Piu' video affidati insieme: ordine, tempi, telefono che dorme, programma che muore."""
+
+    def manda_tre(self):
+        """Creati in ordine 1, 2, 3 ma scritti sul telefono al contrario (dal cavo si leggono in ordine di nome)."""
+        t = time.time()
+        return [self.manda(dict(VIDEO, creato=t + n)) for n in (3, 2, 1)][::-1]
+
+    def test_ordine_tempi_e_telefono_che_dorme(self):
+        self.finto(pausa=2); self.cavo(collegato=True)
+        tre = self.manda_tre(); self.parti()             # tutti gia' sul telefono quando il Mac guarda
+        self.aspetta(self.fase_di(tre[0], "immagini"), "comincia dal primo creato")
+        self.aspetta(lambda: self.leggi(tre[2], "stato.json").get("mancano_s"), "il terzo sa quando tocca a lui")
+        due, ter = (self.leggi(i, "stato.json") for i in tre[1:])
+        self.assertEqual((due["fase"], ter["fase"]), ("in_coda", "in_coda"))
+        self.assertGreater(ter["mancano_s"], due["mancano_s"], "il tempo conta anche quelli davanti")
+        self.aspetta(lambda: json.loads((self.lm / "mac.json").read_text()).get("in_coda") == 3, "quanti ne restano")
+        d = self.http("/studio/stato")
+        self.assertEqual(([j["id"] for j in d["coda"]][:3], d["da_fare"], [j["turno"] for j in d["coda"]][:3]), (tre, 3, [0, 1, 2]))
+        self.assertGreaterEqual(d["fine_s"], d["coda"][1]["fine_s"])
+        self.finto(pausa=0.1)
+        # da qui l'app non legge piu' niente: telefono bloccato, il Mac deve finire e consegnare tutto da solo
+        for i in tre: self.aspetta(self.consegnato(i), "consegnato senza l'app")
+        self.assertEqual(self.fatti(), tre, "ognuno una volta, nell'ordine giusto")
+        for i in tre: self.intero(i)
+        self.aspetta(lambda: self.http("/studio/stato")["da_fare"] == 0, "fila vuota")
+
+    def test_staccato_e_ricollegato(self):
+        self.finto(pausa=0.2); self.cavo(collegato=True); self.parti()
+        self.aspetta(lambda: (self.lm / "mac.json").exists(), "Mac presente")
+        tre = self.manda_tre()
+        self.aspetta(self.fase_di(tre[0], "immagini"), "al lavoro")
+        self.aspetta(lambda: all(i in self.coda() for i in tre), "li ha presi tutti")
+        self.cavo(collegato=False)
+        self.aspetta(lambda: len(self.fatti()) == 3, "senza cavo li finisce lo stesso")
+        self.assertGreater(self.http("/studio/stato")["da_mandare"], 0)
+        self.cavo(collegato=True)
+        for i in tre: self.aspetta(self.consegnato(i), "consegnato al ritorno del cavo")
+
+    def test_programma_che_muore_sempre(self):
+        self.finto(pausa=1); self.cavo(collegato=True); self.parti()
+        i = self.manda()
+        for _ in range(3):
+            self.aspetta(self.fase_di(i, "immagini"), "al lavoro")
+            self.aspetta(lambda: self.coda()[i]["stato"] == "corso", "in corso")
+            time.sleep(1); self.p.kill(); self.p.wait()
+            (self.lm / i / "stato.json").unlink()
+            self.parti()
+        self.aspetta(self.fase_di(i, "errore"), "dopo tre morti lo fa l'iPhone")
+        self.assertIn("3 volte", self.leggi(i, "stato.json")["dettaglio"])
+        self.finto(pausa=0.02); k = self.manda()
+        self.aspetta(self.consegnato(k), "gli altri vanno")
+
+
 class Addestramento(Telefono):
     def test_il_video_passa_davanti(self):
         self.finto(pausa=0.3); self.esempi(6); self.cavo(collegato=True); self.parti()
@@ -401,6 +455,13 @@ class Formato(unittest.TestCase):
 
 
 class Modelli(unittest.TestCase):
+    def test_misura_interrotta(self):
+        """Programma chiuso mentre misura la velocita': nessun errore (prima cercava un lavoro che non c'era)."""
+        from studio import studio as S
+        x = S.Studio.__new__(S.Studio); x.chiusura, x.lavori = True, {}
+        with unittest.mock.patch.object(x, "misura", side_effect=S.Annullato()):
+            self.assertIsNone(x.esegui({"id": None}))
+
     def test_modello_di_partenza(self):
         """Il piu' bravo tra quelli svelti nella prova; la scelta a mano vince."""
         from studio import testo as T

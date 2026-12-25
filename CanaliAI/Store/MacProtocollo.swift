@@ -53,6 +53,8 @@ struct MacPresenza: Codable, Equatable {
     var video: Video
     var testo: Testo
     var occupato: String?
+    /// Video che il Mac ha ancora da finire, quello in corso compreso (facoltativo: i programmi vecchi non lo scrivono).
+    var in_coda: Int? = nil
 }
 
 struct MacStato: Codable, Equatable {
@@ -265,9 +267,9 @@ struct MacCartella {
         if fm.fileExists(atPath: dir.appendingPathComponent("consegna/esito.json").path) { return .importa }
         if let s = stato(id), s.fase == "errore" { return .faccioIo(s.dettaglio ?? "il Mac ha avuto un problema") }
         let segni = [eta(dir.appendingPathComponent("stato.json"), adesso: adesso), eta(radice.appendingPathComponent("mac.json"), adesso: adesso)].compactMap { $0 }
-        if (segni.min() ?? .infinity) > MacProtocollo.lavoroVivo, attesa > MacProtocollo.macVivo { return .faccioIo("il cavo è staccato") }
-        if !fm.fileExists(atPath: dir.appendingPathComponent("presa.json").path), attesa > MacProtocollo.attesaPresa { return .faccioIo("il Mac non risponde") }
-        if ferma > MacProtocollo.fermo { return .faccioIo("il Mac si è bloccato") }
+        if (segni.min() ?? .infinity) > MacProtocollo.lavoroVivo, attesa > MacProtocollo.macVivo { return .faccioIo(Self.staccato) }
+        if !fm.fileExists(atPath: dir.appendingPathComponent("presa.json").path), attesa > MacProtocollo.attesaPresa { return .faccioIo(Self.nonRisponde) }
+        if ferma > MacProtocollo.fermo { return .faccioIo(Self.bloccato) }
         return .aspetta
     }
 

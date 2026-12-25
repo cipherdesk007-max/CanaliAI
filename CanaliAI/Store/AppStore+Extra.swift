@@ -280,8 +280,8 @@ extension AppStore {
         guard var c = channel(id) else { return }
         do {
             if c.isConnected && !GoogleAuth.puoSottotitoli(c) {
-                let t = try await GoogleAuth.shared.signIn(extra: [YouTubeExtra.permessoSottotitoli])
-                guard t.scope?.contains(YouTubeExtra.permessoSottotitoli) == true else { throw GoogleAuth.AuthError.failed("il permesso per i sottotitoli non e' stato spuntato: il resto continua a funzionare") }
+                let t = try await GoogleAuth.shared.signIn(inPiu: [YouTubeExtra.permessoSottotitoli] + GoogleAuth.facoltativi([c]))
+                guard t.ha(YouTubeExtra.permessoSottotitoli) else { throw GoogleAuth.AuthError.failed("il permesso per i sottotitoli non e' stato spuntato: il resto continua a funzionare") }
                 let info = try await YouTubeAPI.myChannel(token: t.accessToken)
                 guard info.id == c.youtubeChannelId else { throw GoogleAuth.AuthError.failed("hai scelto il canale \"\(info.title)\", serve \"\(c.title)\"") }
                 guard Keychain.save(t, for: c.id) else { throw GoogleAuth.AuthError.failed("impossibile salvare l'accesso sul telefono") }

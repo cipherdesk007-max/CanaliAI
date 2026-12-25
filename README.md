@@ -89,14 +89,22 @@ Sideloadly o AltStore, che lo firmano con il tuo Apple ID.
 
 ## Limiti da sapere
 
-- **Quota API:** i caricamenti hanno un conteggio a parte (di serie 100 al giorno). Il resto usa 10.000 unità al giorno per
-  progetto Google Cloud: copertina 50, titoli tradotti circa 50, **sottotitoli 400 per ogni lingua**.
+- **Quota API:** 10.000 unità al giorno per progetto Google Cloud: copertina 50, titoli tradotti circa 50, **sottotitoli 400 per ogni lingua**.
+  Quanto pesa un caricamento Google l'ha cambiato più volte: il numero giusto è nella tua console (*API → Quote*). Finita la quota l'app aspetta il giorno dopo.
 - **App non verificata:** finché Google non verifica il progetto, i video caricati tramite API possono restare **privati**.
   Per sbloccarli serve l'*audit* della YouTube API (modulo di Google).
 - **Regole di YouTube:** i canali fatti in serie con contenuti ripetitivi vengono demonetizzati ("contenuti non autentici/ripetitivi").
   Per questo gli agenti evitano argomenti già fatti, variano stili e palette, e il QA aggiunge la dichiarazione di contenuto sintetico.
   Mantieni un tema reale per canale e rivedi i video prima di pubblicarli.
-- **Background:** iOS sospende le app in background. Autopilota e rendering vanno lasciati in primo piano, con l'iPhone in carica.
+  Prima di ogni caricamento automatico l'app confronta copione, struttura, titolo, descrizione e ritmo con gli altri video del canale: se è
+  troppo simile non lo carica (le soglie sono nostre, YouTube non le pubblica). Puoi sempre caricarlo tu dall'editor.
+- **Monetizza** (nella pagina di ogni canale): iscritti, video pubblici e soglie del Programma partner, cosa manca e cosa sistemare. Le ore guardate
+  si leggono solo con un accesso Google in più (YouTube Analytics API accesa nel tuo progetto). Sono stime: il conto che vale è in YouTube Studio.
+  Raggiungere le soglie permette di fare domanda, non garantisce guadagni.
+- **Background:** iOS non lascia usare la GPU alle app dietro: AI e video 3D si fermano, e riprendono quando torni. Cosa si può fare:
+  *Modalità notte* (schermo nero al minimo, app davanti, telefono in carica, un tocco per uscire); *Coda sul Mac* (col cavo collegato il Mac fa i
+  video anche a telefono bloccato, l'app li prende quando la riapri); i caricamenti interrotti ripartono da dove erano. Dopo una chiusura
+  l'app chiede se riprendere l'autopilota. Gli avvisi sono facoltativi: dentro LiveContainer può servire *Fix Local Notifications* nelle opzioni dell'app.
 - **Tempi:** un video da 40 s sono 1.200 fotogrammi; su A17 Pro aspettati qualche minuto per video.
 
 ## Struttura

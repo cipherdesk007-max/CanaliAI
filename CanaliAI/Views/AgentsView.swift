@@ -26,7 +26,7 @@ struct AgentsView: View {
                         .disabled(store.channels.allSatisfy { !$0.autopilot })
                     }
                 } footer: {
-                    Text("Analista → Stratega → Sceneggiatore ⇄ Critico → Regista → QA → Voce → Rendering 3D → Editore. iOS mette in pausa le app in background: lascia l'iPhone in carica con l'app aperta (anche di notte).")
+                    Text("Analista → Stratega → Sceneggiatore ⇄ Critico → Regista → QA → Voce → Rendering 3D → Editore. iOS mette in pausa le app in background: lascia l'iPhone in carica con l'app aperta (di notte usa la Modalità notte, qui sotto).")
                 }
 
                 Section {
@@ -36,6 +36,7 @@ struct AgentsView: View {
                 } header: { Text("Imparare dai risultati") } footer: {
                     Text("Lo Stratega usa le visualizzazioni per proporre argomenti simili ai video migliori. Gli stessi risultati diventano esempi per il modello quando colleghi il Mac.")
                 }
+                SottofondoSection()
                 USBSection()
 
                 Section {

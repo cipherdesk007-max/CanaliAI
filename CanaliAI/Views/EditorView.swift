@@ -104,10 +104,11 @@ struct EditorView: View {
                 if let url = store.videoURL(p), FileManager.default.fileExists(atPath: url.path) {
                     VideoPlayer(player: player).frame(height: p.format == .vertical ? 420 : 220)
                         .onAppear { player = AVPlayer(url: url) }
-                    if p.youtubeVideoId == nil && p.factsChecked != true {
-                        Label("I fatti di questo video non sono stati controllati: leggi il testo prima di caricarlo. L'autopilota non lo carica da solo.", systemImage: "exclamationmark.triangle")
+                    if p.youtubeVideoId == nil, let c = Pubblicazione.consiglio(p) {
+                        Label(c, systemImage: "exclamationmark.triangle")
                             .font(.footnote).foregroundStyle(.orange)
                     }
+                    if p.youtubeVideoId == nil { OriginalitaRow(project: p, store: store) }
                     ShareLink(item: url) { Label("Condividi / Salva nel rullino", systemImage: "square.and.arrow.up") }
                     Button {
                         save()

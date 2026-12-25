@@ -138,6 +138,7 @@ struct ChannelSettingsView: View {
                 }
             } footer: { Text("Cosa ha imparato questo canale: puoi leggere, correggere e cancellare.") }
             Section("YouTube (browser interno)") {
+                NavigationLink { MonetizzaView(channelId: channelId) } label: { Label("Monetizza: a che punto sei", systemImage: "eurosign.circle") }
                 Button { browser = BrowserLink(url: YouTubeLinks.studio(c.youtubeChannelId)) } label: {
                     Label("Apri YouTube Studio", systemImage: "slider.horizontal.3")
                 }

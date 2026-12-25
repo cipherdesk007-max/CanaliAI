@@ -6,11 +6,11 @@ Già applicati: ecco dove sono, per non toglierli per sbaglio.
 |---|---|---|
 | `training/pc/motore.py` | `main()`, prima di `gui.avvia_server` | `from studio.innesto import innesta` e `innesta(m)` |
 | `training/pc/CanaliAI-PC.command` | installazione librerie | `-r studio/requisiti.txt` nei due `pip install`, lo stesso file dentro `TIMBRO`, e `onnxruntime, imageio_ffmpeg` nel controllo degli import |
-| `CanaliAI/Store/AppStore.swift` | fine di `init` | `MacStudio.shared.avvia(self)` |
+| `CanaliAI/Store/AppStore.swift` | fine di `init` | `Sottofondo.shared.avvia(self)` e poi `MacStudio.shared.avvia(self)` |
 | `CanaliAI/Store/AppStore.swift` | `team` | `AgentTeam(engine: MacStudio.shared.scrittore(engine))` |
 | `CanaliAI/Store/AppStore.swift` | `render`, dopo il controllo del copione | `if await MacStudio.shared.prova(project, canale: channel, store: self) { return }` |
 | `CanaliAI/Store/AppStore.swift` | `runAutopilot`, prima di `await render(p)` | `if MacStudio.shared.affida(p, altri: …, store: self) { continue }` |
-| `CanaliAI/Store/AppStore.swift` | `runAutopilot`, dopo il ciclo dei video di un canale | `await MacStudio.shared.raccogli(self)` e poi `uploadPending` |
+| `CanaliAI/Store/AppStore.swift` | `runAutopilot`, dopo il ciclo dei video di un canale | `await MacStudio.shared.raccogli(self)` e poi `uploadPending`; con «Coda sul Mac» si fa dopo il ciclo di tutti i canali |
 | `CanaliAI/Views/EditorView.swift` | sotto «Renderizza video» | `MacFalloButton(project: p, store: store, prima: save, dopo: reload)` |
 | `CanaliAI/Views/AgentsView.swift` | sotto `USBSection()` | `MacStudioSection()` |
 

@@ -76,6 +76,7 @@ final class AppStore: ObservableObject {
         }
         if !FileManager.default.fileExists(atPath: dbURL.path) { save() }  // cosi' il Mac (USB) trova l'app
         PrimoPiano.avvia()
+        Sottofondo.shared.avvia(self)
         MacStudio.shared.avvia(self)
         Pulizia.shared.avvia(self)
     }
@@ -194,7 +195,7 @@ final class AppStore: ObservableObject {
     /// `into`: un canale creato nell'app (es. "AI Spiegata") a cui collegare l'account YouTube, tenendo le sue regole.
     func connectChannel(into localId: UUID? = nil) async {
         do {
-            let tokens = try await GoogleAuth.shared.signIn()
+            let tokens = try await GoogleAuth.shared.signIn(inPiu: GoogleAuth.facoltativi(channels))
             let info = try await YouTubeAPI.myChannel(token: tokens.accessToken)
             let local = localId.flatMap { id in channels.first { $0.id == id && !$0.isConnected } }
             let isNew = local == nil && !channels.contains { $0.youtubeChannelId == info.id }
@@ -665,12 +666,13 @@ final class AppStore: ObservableObject {
         // chiesto dalla chat durante un altro lavoro: barra e stato restano di quel lavoro
         let mio = busy == nil
         if mio { busy = "Caricamento su \(channel.title)"; progress = 0 }
-        defer { if mio { busy = nil } }
+        let tempo = TempoInPiu("caricamento")   // se l'app va dietro, qualche secondo in piu'; il resto riparte al ritorno
+        defer { if mio { busy = nil }; tempo.fine() }
         let scheda = ChatStore.shared.apri(.caricamento, "Carico: \(p.youtubeTitle)", canale: channel.id, progetto: p.id)
         defer { ChatStore.shared.chiudi(scheda, ok: p.status == .uploaded, nota: p.status == .uploaded ? nil : p.lastError) }
         do {
-            await primaDiCaricare(&p, channel: channel)
-            busy = "Caricamento su \(channel.title)"
+            // durante un altro lavoro non si toccano ne' la barra ne' la memoria: lingue e copertina arrivano dopo
+            if mio { await primaDiCaricare(&p, channel: channel); busy = "Caricamento su \(channel.title)" }
             let token = try await GoogleAuth.shared.accessToken(for: channel)
             let id = try await YouTubeAPI.upload(file: file, project: p, channel: channel, token: token) { f in
                 Task { @MainActor [weak self] in if mio { self?.progress = f } }
@@ -691,6 +693,7 @@ final class AppStore: ObservableObject {
             log("Editore", "caricamento non riuscito: \(error.localizedDescription)")
         }
         update(p)
+        if p.youtubeVideoId != nil { RipresaCaricamento.dimentica(p.id) }   // solo ora che l'ID e' salvato
         if p.status == .uploaded { Task { await finisciPubblicazione(p.id) } }   // lingue, sottotitoli e copertina
     }
 
@@ -708,21 +711,21 @@ final class AppStore: ObservableObject {
     }
     static let hourFormatter: DateFormatter = { let f = DateFormatter(); f.dateFormat = "HH:mm"; return f }()
 
-    /// L'autopilota pubblica da solo soltanto i testi controllati sulle fonti; gli altri (anche i video vecchi) li carica una persona dall'editor.
+    /// Decide Pubblicazione, uguale per tutti; il perche' va nel registro una volta sola.
     func caricaDaSolo(_ p: VideoProject) -> Bool {
-        if p.fiction != true, p.shots.allSatisfy({ $0.media == nil }), p.factsChecked == true { return true }
-        if avvisati.insert(p.id).inserted {
-            log("Editore", "\"\(p.youtubeTitle)\" non lo carico da solo: \(p.fiction == true ? "e' una storia o un'ipotesi" : p.factsChecked == true ? "contiene immagini tue" : "i fatti non sono stati controllati"). Guardalo e, se va bene, caricalo dall'editor.")
+        let d = Pubblicazione.decidi(p, tutti: projects)
+        if let perche = d.fermo?.testo ?? d.avviso, avvisati.insert(p.id).inserted {
+            log("Editore", d.daSolo ? "\"\(p.youtubeTitle)\": \(perche)" : "\"\(p.youtubeTitle)\" non lo carico da solo: \(perche.trimmingCharacters(in: CharacterSet(charactersIn: "."))). Guardalo e, se va bene, caricalo tu dall'editor.")
         }
-        return false
+        return d.daSolo
     }
 
     /// Video gia' pronti ma non ancora caricati (rete assente, quota finita): l'autopilota li carica per primi.
     func uploadPending(channel: Channel) async {
-        let pending = projects.filter { $0.channelId == channel.id && $0.status == .rendered && $0.youtubeVideoId == nil && $0.videoFile != nil
-            && !ScriptParser.isTemplateScript($0.shots.map(\.narration)) && caricaDaSolo($0) }
+        let pending = projects.filter { $0.channelId == channel.id && $0.status == .rendered && $0.youtubeVideoId == nil && $0.videoFile != nil }
         for p in pending {
             if Task.isCancelled { return }
+            guard caricaDaSolo(p) else { continue }   // uno alla volta: quelli appena caricati contano per originalita' e ritmo
             if let until = quotaBlockedUntil, until > Date() { return }
             await upload(p)
         }
@@ -835,10 +838,14 @@ final class AppStore: ObservableObject {
     @Published private(set) var autopilotRiposa = false
     /// Nessun lavoro in corso, nemmeno dell'autopilota.
     var libero: Bool { busy == nil && (!autopilotRunning || autopilotRiposa) }
+    private var giroAutopilota = UUID()
     func runAutopilot(only: UUID? = nil) {
         runningTask?.cancel()
         autopilotRiposa = false
         autopilotRunning = true
+        Sottofondo.autopilotaPartito(only)
+        let giro = UUID()
+        giroAutopilota = giro
         runningTask = Task {
             repeat {
                 log("Autopilota", "avvio giro")
@@ -867,8 +874,13 @@ final class AppStore: ObservableObject {
                             await upload(ready)
                         }
                     }
+                    if MacStudio.shared.coda { continue }   // prima si scrivono i copioni di tutti i canali, poi si aspetta il Mac
                     await MacStudio.shared.raccogli(self)
                     if autoUpload && channel.isConnected { await uploadPending(channel: channel) }
+                }
+                if MacStudio.shared.coda {
+                    await MacStudio.shared.raccogli(self)
+                    for channel in channels where autoUpload && channel.isConnected && channel.autopilot && (only == nil || channel.id == only) { await uploadPending(channel: channel) }
                 }
                 if !continuous || only != nil || Task.isCancelled { break }
                 log("Autopilota", "prossimo giro tra \(everyHours) ore (tieni l'app aperta)")
@@ -879,7 +891,7 @@ final class AppStore: ObservableObject {
                 if !Task.isCancelled { autopilotRiposa = false }
             } while !Task.isCancelled
             log("Autopilota", Task.isCancelled ? "fermato" : "completato")
-            autopilotRunning = false
+            if giroAutopilota == giro { autopilotRunning = false; autopilotRiposa = false }   // un giro vecchio non spegne quello nuovo
         }
     }
     func stopAutopilot() { runningTask?.cancel(); autopilotRunning = false }

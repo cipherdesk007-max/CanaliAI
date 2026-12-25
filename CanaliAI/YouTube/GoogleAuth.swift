@@ -34,11 +34,18 @@ final class GoogleAuth: NSObject, ASWebAuthenticationPresentationContextProvidin
         var refreshToken: String
         var expiry: Date
         var email: String
-        /// Permessi dati da Google (nil = accesso fatto con una versione vecchia).
-        var scope: String? = nil
+        /// Permessi dati davvero dall'utente (facoltativo: gli accessi vecchi non ce l'hanno).
+        var permessi: String? = nil
+        func ha(_ permesso: String) -> Bool { permessi?.split(separator: " ").contains { $0 == permesso } == true }
+        var conOre: Bool { ha(PartnerDati.permesso) }
     }
     /// I sottotitoli chiedono un permesso in piu' (YouTubeExtra.permessoSottotitoli).
-    static func puoSottotitoli(_ c: Channel) -> Bool { Keychain.load(c.id)?.scope?.contains(YouTubeExtra.permessoSottotitoli) ?? false }
+    static func puoSottotitoli(_ c: Channel) -> Bool { Keychain.load(c.id)?.ha(YouTubeExtra.permessoSottotitoli) ?? false }
+    /// Permessi facoltativi gia' dati per questi canali: un accesso nuovo prende il posto del vecchio, quindi si richiedono insieme per non perderli.
+    static func facoltativi(_ canali: [Channel]) -> [String] {
+        let dati = canali.compactMap { Keychain.load($0.id) }
+        return [YouTubeExtra.permessoSottotitoli, PartnerDati.permesso].filter { p in dati.contains { $0.ha(p) } }
+    }
 
     enum AuthError: LocalizedError {
         case missingClientId, cancelled, failed(String)
@@ -55,8 +62,8 @@ final class GoogleAuth: NSObject, ASWebAuthenticationPresentationContextProvidin
         UIApplication.shared.connectedScenes.compactMap { ($0 as? UIWindowScene)?.keyWindow }.first ?? ASPresentationAnchor()
     }
 
-    /// Apre il login Google e restituisce i token del canale scelto.
-    func signIn(extra: [String] = []) async throws -> Tokens {
+    /// Apre il login Google e restituisce i token del canale scelto. `inPiu`: permessi facoltativi (ore guardate, sottotitoli).
+    func signIn(inPiu: [String] = []) async throws -> Tokens {
         guard !clientId.isEmpty else { throw AuthError.missingClientId }
         let verifier = Self.randomURLSafe(64)
         let challenge = Data(SHA256.hash(data: Data(verifier.utf8))).base64URL
@@ -66,7 +73,7 @@ final class GoogleAuth: NSObject, ASWebAuthenticationPresentationContextProvidin
             .init(name: "client_id", value: clientId),
             .init(name: "redirect_uri", value: redirectURI),
             .init(name: "response_type", value: "code"),
-            .init(name: "scope", value: (Self.scopes + extra).joined(separator: " ")),
+            .init(name: "scope", value: (Self.scopes + inPiu.reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }).joined(separator: " ")),
             .init(name: "code_challenge", value: challenge),
             .init(name: "code_challenge_method", value: "S256"),
             .init(name: "state", value: state),
@@ -102,7 +109,7 @@ final class GoogleAuth: NSObject, ASWebAuthenticationPresentationContextProvidin
         }
         let email = Self.emailFromIdToken(json["id_token"] as? String) ?? ""
         return Tokens(accessToken: access, refreshToken: refresh,
-                      expiry: Date().addingTimeInterval((json["expires_in"] as? Double ?? 3600) - 60), email: email, scope: json["scope"] as? String)
+                      expiry: Date().addingTimeInterval((json["expires_in"] as? Double ?? 3600) - 60), email: email, permessi: json["scope"] as? String)
     }
 
     /// Token valido per un canale: lo rinnova se scaduto.
