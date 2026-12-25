@@ -24,6 +24,7 @@ struct RootView: View {
             SettingsView().tabItem { Label("Impostazioni", systemImage: "gearshape") }
         }
         .overlay(alignment: .top) { BusyBanner() }
+        .modifier(SottofondoUI())
         .onAppear { PerformanceCenter.shared.avvia() }
         .alert("Attenzione", isPresented: Binding(get: { store.errorMessage != nil }, set: { if !$0 { store.errorMessage = nil } })) {
             Button("OK", role: .cancel) {}
@@ -46,6 +47,7 @@ struct BusyBanner: View {
                     ProgressView(value: store.progress)
                     Text("\(Int(store.progress * 100))% · tieni l'app aperta").font(.caption2).foregroundStyle(.secondary)
                 }
+                NotteButton(corto: true).buttonStyle(.borderless)
             }
             .padding(10)
             .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 14))

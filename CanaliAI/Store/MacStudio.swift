@@ -25,7 +25,13 @@ final class MacStudio: ObservableObject {
     @Published var testiCurati: Bool = UserDefaults.standard.bool(forKey: "macStudio.testiCurati") {
         didSet { UserDefaults.standard.set(testiCurati, forKey: "macStudio.testiCurati") }
     }
+    /// Coda: l'iPhone scrive i copioni, i video li fa tutti il Mac, anche a telefono bloccato.
+    @Published var coda: Bool = UserDefaults.standard.bool(forKey: "macStudio.coda") {
+        didSet { UserDefaults.standard.set(coda, forKey: "macStudio.coda") }
+    }
     @Published private(set) var mac: MacPresenza?
+    /// Cosa sta facendo il Mac di ogni video affidato (progetto -> frase).
+    @Published private(set) var inCorso: [UUID: String] = [:]
     /// Cosa sta succedendo, in italiano: si mostra nelle impostazioni.
     @Published private(set) var stato = "Mac non collegato: fa tutto l'iPhone."
 
@@ -55,6 +61,8 @@ final class MacStudio: ObservableObject {
     }
     /// Video che il Mac fa mentre l'iPhone fa altro. true = finito e importato.
     private var insieme: [UUID: Task<Bool, Never>] = [:]
+    private var aMano: Set<UUID> = []           // messi in coda dall'utente: fermare l'autopilota non li tocca
+    private var raccolta: Task<Void, Never>?
     private var scelti: Set<UUID> = []          // "Fallo sul Mac"
     private var soloIPhone: Set<UUID> = []      // tornati indietro dal Mac: non si rimandano
 
@@ -146,17 +154,67 @@ final class MacStudio: ObservableObject {
     /// Nell'autopilota, quando restano altri video da fare: il Mac fa questo mentre l'iPhone passa al prossimo. false = lo fa l'iPhone.
     func affida(_ project: VideoProject, altri: Int, store: AppStore) -> Bool {
         guarda()
-        guard modo != .telefono, altri > 0, insieme.isEmpty, let mac, let canale = store.channel(project.channelId),
-              MacScelta.video(mac.video, durata: Self.durata(project), telefono: tempoTelefono, affaticato: affaticato, altri: altri),
+        guard modo != .telefono, coda ? insieme.count < CodaMac.massimo : altri > 0 && insieme.isEmpty, let mac, let canale = store.channel(project.channelId),
+              MacScelta.video(mac.video, durata: Self.durata(project), telefono: tempoTelefono, affaticato: affaticato, scelto: coda, altri: altri),
               let (id, p) = manda(project, canale: canale, store: store) else { return false }
-        insieme[p.id] = Task { await self.segui(id, p, canale: canale, store: store, davanti: false) }
+        insieme[p.id] = Task { await self.segui(id, p, canale: canale, store: store, davanti: false, inCoda: coda) }
         return true
     }
 
+    /// Mette in coda sul Mac i video gia' scritti e torna subito: quando sono pronti si importano da soli (app aperta o riaperta).
+    /// Restituisce quanti ne ha presi.
+    @discardableResult
+    func mettiInCoda(_ progetti: [VideoProject], store: AppStore) -> Int {
+        guarda()
+        guard modo != .telefono, mac?.video.pronto == true else { return 0 }
+        var presi = 0
+        for q in progetti where insieme.count < CodaMac.massimo && insieme[q.id] == nil && CodaMac.adatto(q) {
+            guard let canale = store.channel(q.channelId), let (id, p) = manda(q, canale: canale, store: store) else { continue }
+            aMano.insert(p.id)
+            insieme[p.id] = Task { await self.segui(id, p, canale: canale, store: store, davanti: false, inCoda: true) }
+            presi += 1
+        }
+        if presi > 0 { raccogliAMano(store) }
+        return presi
+    }
+
+    private func raccogliAMano(_ store: AppStore) {
+        guard raccolta == nil else { return }
+        raccolta = Task {
+            while let id = aMano.first {
+                let fatto = await insieme[id]?.value ?? true
+                aMano.remove(id)
+                guard insieme[id] != nil else { continue }        // intanto l'ha preso "Renderizza"
+                if !fatto {
+                    // uno alla volta, e mai mentre l'app fa altro
+                    while store.working { try? await Task.sleep(nanoseconds: 2_000_000_000) }
+                    guard insieme[id] != nil else { continue }
+                }
+                insieme[id] = nil
+                aperti[id.uuidString] = nil
+                if !fatto, let p = store.projects.first(where: { $0.id == id }) { soloIPhone.insert(id); await store.render(p) }
+            }
+            raccolta = nil
+        }
+    }
+
+    /// "Falli fare all'iPhone": ritira tutto quello che il Mac non ha ancora consegnato.
+    func riprenditi() { for t in insieme.values { t.cancel() } }
+
+    /// Tra quanti secondi dovrebbe aver finito tutti i video affidati. nil = niente in coda, o non si sa.
+    var fineCoda: Double? {
+        let a = aperti
+        let stati = a.map { (stato: cartella.stato($0.value), durata: durate[$0.key] ?? 45) }
+        return CodaMac.fine(stati, video: mac?.video)
+    }
+    var quantiInCoda: Int { aperti.count }
+    private var durate: [String: Double] = [:]
+
     /// Alla fine del giro: aspetta i video del Mac; quelli non finiti (cavo staccato, errore) tornano all'iPhone.
     func raccogli(_ store: AppStore) async {
-        for (id, t) in insieme {
+        for (id, t) in insieme where !aMano.contains(id) {
             let fatto = await withTaskCancellationHandler { await t.value } onCancel: { t.cancel() }
+            guard insieme[id] != nil else { continue }
             insieme[id] = nil
             if !fatto, var p = store.projects.first(where: { $0.id == id }) {
                 if Task.isCancelled { p.status = .draft; store.update(p) } else {
@@ -182,13 +240,14 @@ final class MacStudio: ObservableObject {
             return nil
         }
         aperti[p.id.uuidString] = l.id
+        durate[p.id.uuidString] = Self.durata(p)
         store.update(p)
         store.log("Mac", "video affidato al Mac: \(p.youtubeTitle)")
         return (l.id, p)
     }
 
     /// Aspetta il Mac e importa il video. false = lavoro ritirato, tocca all'iPhone.
-    private func segui(_ id: String, _ project: VideoProject, canale: Channel, store: AppStore, davanti: Bool) async -> Bool {
+    private func segui(_ id: String, _ project: VideoProject, canale: Channel, store: AppStore, davanti: Bool, inCoda: Bool = false) async -> Bool {
         // `davanti`: l'app aspetta proprio questo video. Se no l'iPhone intanto lavora, e barra e anteprima sono sue.
         let primaBusy = store.busy
         if davanti {
@@ -199,20 +258,23 @@ final class MacStudio: ObservableObject {
         defer {
             if davanti { store.busy = primaBusy; store.previewFrame = nil; SchermoAcceso.lascia("Mac") }
             stato = riposo()
+            inCorso[project.id] = nil
         }
-        let inizio = Date()
-        var ultimo: MacStato?, cambiato = Date(), foto = Date.distantPast
+        var tempi = AttesaMac(inCoda: inCoda), foto = Date.distantPast
         while true {
             let s = cartella.stato(id)
-            if s != ultimo { ultimo = s; cambiato = Date() }
-            stato = Self.frase(s)
+            tempi.giro(s, altroLavoro: cartella.altroLavoro(id))
+            let frase = tempi.inBilico ? "Ricollega il cavo: il Mac potrebbe aver già finito" : Self.frase(s)
+            if davanti || s?.fase != "in_coda" || insieme.count < 2 { stato = frase }     // con piu' video parla quello in lavorazione
+            if inCorso[project.id] != frase { inCorso[project.id] = frase }
             if davanti { store.busy = stato; store.progress = s?.progresso ?? 0 }
             let u = cartella.lavoro(id)?.appendingPathComponent("anteprima.jpg")
             if davanti, let u, let d = (try? FileManager.default.attributesOfItem(atPath: u.path))?[.modificationDate] as? Date, d != foto {
                 foto = d
                 if let img = UIImage(contentsOfFile: u.path) { store.previewFrame = img }
             }
-            var mossa = cartella.decidi(id, attesa: Date().timeIntervalSince(inizio), ferma: Date().timeIntervalSince(cambiato))
+            let letta = cartella.decidi(id, attesa: tempi.attesa(), ferma: tempi.ferma())
+            var mossa = tempi.conferma(letta)
             if Task.isCancelled, mossa == .aspetta { mossa = .faccioIo("fermato da te") }
             switch mossa {
             case .aspetta:
@@ -262,14 +324,18 @@ final class MacStudio: ObservableObject {
     private func riprendi(_ store: AppStore) async {
         let a = aperti
         for id in cartella.aperti() where !a.values.contains(id) { _ = cartella.ritira(id, motivo: "app riavviata"); cartella.elimina(id) }
+        // si seguono tutti insieme: quelli gia' finiti entrano subito, senza aspettare gli altri
         for (progetto, lavoro) in a {
-            guard let p = store.projects.first(where: { $0.id.uuidString == progetto }), p.status == .rendering, let canale = store.channel(p.channelId) else {
+            guard let p = store.projects.first(where: { $0.id.uuidString == progetto }), p.status == .rendering, insieme[p.id] == nil, let canale = store.channel(p.channelId) else { continue }
+            insieme[p.id] = Task { await self.segui(lavoro, p, canale: canale, store: store, davanti: false, inCoda: true) }
+        }
+        for (progetto, lavoro) in a {
+            guard let p = store.projects.first(where: { $0.id.uuidString == progetto }), p.status == .rendering || insieme[p.id]?.isCancelled == false, store.channel(p.channelId) != nil else {
                 cartella.elimina(lavoro)             // gia' importato, o video cancellato
                 aperti[progetto] = nil
                 continue
             }
             store.log("Mac", "riprendo il video affidato al Mac: \(p.youtubeTitle)")
-            if insieme[p.id] == nil { insieme[p.id] = Task { await self.segui(lavoro, p, canale: canale, store: store, davanti: false) } }
             if await insieme[p.id]?.value != true {
                 while store.working { try? await Task.sleep(nanoseconds: 2_000_000_000) }
                 if insieme[p.id] != nil { insieme[p.id] = nil; soloIPhone.insert(p.id); await store.render(p) }
@@ -291,7 +357,7 @@ final class MacStudio: ObservableObject {
     static func frase(_ s: MacStato?) -> String {
         guard let s else { return "Mando il lavoro al Mac" }
         var t = switch s.fase {
-        case "in_coda": "Il Mac sta per cominciare"
+        case "in_coda": "In fila sul Mac"
         case "copione": "Il Mac scrive il testo"
         case "voce": "Il Mac registra la voce"
         case "audio": "Il Mac compone musica ed effetti"
@@ -398,12 +464,14 @@ struct MacStudioSection: View {
         Section {
             Label(s.stato, systemImage: s.mac == nil ? "iphone" : "desktopcomputer")
             Picker("Chi lavora", selection: $s.modo) { ForEach(MacStudio.Modo.allCases) { Text($0.label).tag($0) } }
+            Toggle("Coda sul Mac: l'iPhone scrive, il Mac fa tutti i video", isOn: $s.coda).disabled(s.modo == .telefono)
+            CodaMacRows()
             Toggle("Testi più curati col Mac (più lenti)", isOn: $s.testiCurati).disabled(s.modo == .telefono)
             if let t = s.tempoTelefono { LabeledContent("iPhone", value: String(format: "%.1f s per ogni secondo di video", t)) }
             if let v = s.mac?.video, let m = MacScelta.totale(v, durata: 45) { LabeledContent("Mac, cavo compreso", value: String(format: "%.1f s per ogni secondo di video", m / 45)) }
             if let m = s.mac?.testo, m.pronto, let n = m.modello { LabeledContent("Modello per i testi sul Mac", value: n) }
         } header: { Text("Aiuto dal Mac") } footer: {
-            Text("L'iPhone fa tutto da solo. Col cavo collegato il Mac lo aiuta: fa un video mentre l'iPhone ne fa un altro, o lo fa lui se è chiaramente più veloce. Se stacchi il cavo, il video torna all'iPhone. La voce naturale è la stessa; i canali con una voce di Apple restano sull'iPhone.")
+            Text("L'iPhone fa tutto da solo. Col cavo collegato il Mac lo aiuta: fa un video mentre l'iPhone ne fa un altro, o lo fa lui se è chiaramente più veloce. Se stacchi il cavo, il video torna all'iPhone. La voce naturale è la stessa; i canali con una voce di Apple restano sull'iPhone. Con la coda accesa, scritti i copioni puoi bloccare il telefono: lascia il cavo collegato, il Mac va avanti e i video entrano nell'app quando la riapri.")
         }
     }
 }

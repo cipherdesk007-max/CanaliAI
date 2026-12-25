@@ -82,18 +82,20 @@ enum YouTubeAPI {
             "status": status,
         ]
         let size = (try FileManager.default.attributesOfItem(atPath: file.path)[.size] as? NSNumber)?.intValue ?? 0
-        var start = URLRequest(url: URL(string: "https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status")!)
-        start.httpMethod = "POST"
-        start.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
-        start.setValue("application/json; charset=UTF-8", forHTTPHeaderField: "Content-Type")
-        start.setValue("video/mp4", forHTTPHeaderField: "X-Upload-Content-Type")
-        start.setValue("\(size)", forHTTPHeaderField: "X-Upload-Content-Length")
-        start.httpBody = try JSONSerialization.data(withJSONObject: meta)
-        let (d0, r0) = try await URLSession.shared.data(for: start)
-        try check(r0, d0)
-        guard let location = (r0 as? HTTPURLResponse)?.value(forHTTPHeaderField: "Location"), let uploadURL = URL(string: location) else {
-            throw APIError.http(0, "URL di caricamento mancante")
-        }
+        let corpo = try JSONSerialization.data(withJSONObject: meta, options: [.sortedKeys])
+        let testi = String(corpo.reduce(UInt64(5381)) { ($0 &* 33) &+ UInt64($1) })
+        var uploadURL: URL, daChiedere = false
+        if let s = RipresaCaricamento.trova(project.id, file: file) {   // rimasto a meta' (app chiusa): si riparte da li'
+            uploadURL = s.url
+            daChiedere = true
+            switch try await Self.dove(s.url, size: size, token: token) {
+            case .fatto(let id): progress(1); return id
+            case .da where s.testi == testi: AppStore.diary("Caricamento: riprendo quello lasciato a meta'")
+            case .riprova: throw URLError(.networkConnectionLost)       // non si sa se era finito: niente doppioni, si riprova dopo
+            default: uploadURL = try await Self.apri(corpo, size: size, token: token); daChiedere = false
+            }
+        } else { uploadURL = try await Self.apri(corpo, size: size, token: token) }
+        if !daChiedere { RipresaCaricamento.segna(project.id, url: uploadURL, file: file, testi: testi) }
 
         // Caricamento a pezzi da 8 MB (multipli di 256 KB, come chiede Google): se la rete cade
         // (dati mobili, galleria) si chiede a YouTube dove era arrivato e si riparte da li', fino a 8 tentativi.
@@ -103,19 +105,32 @@ enum YouTubeAPI {
         var offset = 0
         var failures = 0
         while true {
-            let end = min(size, offset + chunk)
-            try handle.seek(toOffset: UInt64(offset))
-            let body = try handle.read(upToCount: end - offset) ?? Data()
-            var put = URLRequest(url: uploadURL, timeoutInterval: 120)
-            put.httpMethod = "PUT"
-            put.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
-            put.setValue("video/mp4", forHTTPHeaderField: "Content-Type")
-            put.setValue(size == 0 ? "bytes */0" : "bytes \(offset)-\(end - 1)/\(size)", forHTTPHeaderField: "Content-Range")
             do {
+                if daChiedere {
+                    switch try await Self.dove(uploadURL, size: size, token: token) {
+                    case .fatto(let id): progress(1); return id
+                    case .da(let n): offset = n; daChiedere = false
+                    case .riprova: throw URLError(.networkConnectionLost)
+                    case .scaduta:
+                        RipresaCaricamento.dimentica(project.id)
+                        throw APIError.http(410, "il caricamento e' scaduto: riprova, riparte da capo")
+                    }
+                }
+                let end = min(size, offset + chunk)
+                try handle.seek(toOffset: UInt64(offset))
+                let body = try handle.read(upToCount: end - offset) ?? Data()
+                var put = URLRequest(url: uploadURL, timeoutInterval: 120)
+                put.httpMethod = "PUT"
+                put.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+                put.setValue("video/mp4", forHTTPHeaderField: "Content-Type")
+                // tutto gia' mandato ma senza risposta finale: si chiede, non si manda un pezzo vuoto
+                put.setValue(end == offset ? "bytes */\(size)" : "bytes \(offset)-\(end - 1)/\(size)", forHTTPHeaderField: "Content-Range")
                 let (d, r) = try await URLSession.shared.upload(for: put, from: body)
                 let code = (r as? HTTPURLResponse)?.statusCode ?? 0
-                if code == 308 {  // pezzo ricevuto: YouTube dice fin dove ha i dati
-                    offset = Self.nextOffset(r) ?? end
+                if code == 308 {  // pezzo ricevuto: YouTube dice fin dove ha i dati (senza Range non ha ancora niente)
+                    guard case .da(let n) = RipresaCaricamento.punto(code, range: (r as? HTTPURLResponse)?.value(forHTTPHeaderField: "Range"), corpo: d) else { throw URLError(.networkConnectionLost) }
+                    if n <= offset { throw URLError(.networkConnectionLost) }     // non avanza: conta come un tentativo
+                    offset = n
                     failures = 0
                     progress(Double(offset) / Double(max(1, size)))
                     continue
@@ -128,36 +143,47 @@ enum YouTubeAPI {
                     return id
                 }
                 if code >= 500 || code == 0 { throw URLError(.networkConnectionLost) }
+                if code == 404 || code == 410 { RipresaCaricamento.dimentica(project.id) }
                 try check(r, d)  // 4xx: errore vero (quota, permessi): niente nuovi tentativi
                 throw APIError.http(code, "")
             } catch let e as APIError {
                 throw e
             } catch {
+                if Task.isCancelled { throw CancellationError() }
                 failures += 1
                 if failures > 8 { throw error }
                 AppStore.diary("Caricamento: rete interrotta (\(error.localizedDescription)), riprovo \(failures)/8")
                 try await Task.sleep(nanoseconds: UInt64(min(60, 1 << failures)) * 1_000_000_000)
-                offset = (try? await Self.uploadedBytes(uploadURL, size: size, token: token)) ?? offset
+                daChiedere = true
             }
         }
     }
 
-    private static func nextOffset(_ r: URLResponse) -> Int? {
-        // "Range: bytes=0-8388607" -> 8388608
-        guard let range = (r as? HTTPURLResponse)?.value(forHTTPHeaderField: "Range"),
-              let last = range.split(separator: "-").last, let n = Int(last) else { return nil }
-        return n + 1
+    /// Apre un caricamento nuovo e restituisce il suo indirizzo.
+    private static func apri(_ corpo: Data, size: Int, token: String) async throws -> URL {
+        var start = URLRequest(url: URL(string: "https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status")!)
+        start.httpMethod = "POST"
+        start.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        start.setValue("application/json; charset=UTF-8", forHTTPHeaderField: "Content-Type")
+        start.setValue("video/mp4", forHTTPHeaderField: "X-Upload-Content-Type")
+        start.setValue("\(size)", forHTTPHeaderField: "X-Upload-Content-Length")
+        start.httpBody = corpo
+        let (d, r) = try await URLSession.shared.data(for: start)
+        try check(r, d)
+        guard let l = (r as? HTTPURLResponse)?.value(forHTTPHeaderField: "Location"), let u = URL(string: l) else { throw APIError.http(0, "URL di caricamento mancante") }
+        return u
     }
 
     /// Chiede a YouTube quanti byte ha gia' ricevuto (per riprendere dopo un'interruzione).
-    private static func uploadedBytes(_ url: URL, size: Int, token: String) async throws -> Int {
+    private static func dove(_ url: URL, size: Int, token: String) async throws -> RipresaCaricamento.Punto {
         var q = URLRequest(url: url, timeoutInterval: 30)
         q.httpMethod = "PUT"
         q.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
         q.setValue("bytes */\(size)", forHTTPHeaderField: "Content-Range")
-        let (_, r) = try await URLSession.shared.upload(for: q, from: Data())
-        if (r as? HTTPURLResponse)?.statusCode == 308 { return nextOffset(r) ?? 0 }
-        return 0
+        let (d, r) = try await URLSession.shared.upload(for: q, from: Data())
+        let code = (r as? HTTPURLResponse)?.statusCode ?? 0
+        if (400..<500).contains(code), code != 404, code != 410, code != 408, code != 429 { try check(r, d) }
+        return RipresaCaricamento.punto(code, range: (r as? HTTPURLResponse)?.value(forHTTPHeaderField: "Range"), corpo: d)
     }
 
     /// Imposta la miniatura (serve un canale verificato col telefono su youtube.com/verify).

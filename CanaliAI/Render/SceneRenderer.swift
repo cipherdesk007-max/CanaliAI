@@ -93,7 +93,7 @@ final class SceneRenderer: NSObject {
         // La WebView deve essere visibile per disegnare WebGL: la mostriamo a schermo intero durante il rendering.
         let overlay = RenderOverlay(webView: wv, format: format)
         let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
-        guard let window = scenes.compactMap(\.keyWindow).first ?? scenes.flatMap(\.windows).first else {
+        guard let window = scenes.compactMap(\.keyWindow).first ?? scenes.flatMap(\.windows).first(where: { !($0 is FinestraNotte) }) else {
             AppStore.diary("Rendering: nessuna finestra (app non in primo piano?)")
             throw RenderError.writer("tieni l'app aperta in primo piano durante il rendering")
         }
@@ -204,6 +204,8 @@ final class SceneRenderer: NSObject {
                 let left = Date().timeIntervalSince(started) / Double(i + 1) * Double(total - i)
                 if left > 90 { overlay.setText("Rendering 3D, mancano circa \(Int((left / 60).rounded(.up))) min: non chiudere l'app") }
             }
+            let respiro = Notte.respiro(Livelli.calore, notte: ModalitaNotte.shared.attiva)
+            if respiro > 0 { try await Task.sleep(nanoseconds: UInt64(respiro * 1_000_000_000)) }
             if i % 15 == 0 {
                 overlay.setProgress(Double(i + 1) / Double(total))
                 onFrame(Double(i + 1) / Double(total), i % 60 == 0 ? image : nil)
@@ -238,6 +240,7 @@ final class SceneRenderer: NSObject {
 final class RenderOverlay: UIView {
     private let bar = UIProgressView(progressViewStyle: .default)
     private let label = UILabel()
+    private let notte = UIButton(type: .system)
     private let webView: WKWebView
     private let size: CGSize
 
@@ -253,6 +256,10 @@ final class RenderOverlay: UIView {
         label.textAlignment = .center
         addSubview(label)
         addSubview(bar)
+        notte.setTitle("Modalità notte", for: .normal)
+        notte.setImage(UIImage(systemName: "moon.fill"), for: .normal)
+        notte.addAction(UIAction { _ in ModalitaNotte.shared.entra() }, for: .touchUpInside)
+        addSubview(notte)
     }
     required init?(coder: NSCoder) { fatalError() }
 
@@ -267,6 +274,7 @@ final class RenderOverlay: UIView {
         let bottom = webView.center.y + size.height * k / 2
         label.frame = CGRect(x: 16, y: bottom + 12, width: bounds.width - 32, height: 20)
         bar.frame = CGRect(x: 32, y: bottom + 40, width: bounds.width - 64, height: 4)
+        notte.frame = CGRect(x: 32, y: min(bottom + 50, bounds.height - 48), width: bounds.width - 64, height: 44)
     }
 
     func setText(_ s: String) { label.text = s }

@@ -76,6 +76,7 @@ final class AppStore: ObservableObject {
         }
         if !FileManager.default.fileExists(atPath: dbURL.path) { save() }  // cosi' il Mac (USB) trova l'app
         PrimoPiano.avvia()
+        Sottofondo.shared.avvia(self)
         MacStudio.shared.avvia(self)
     }
 
@@ -631,7 +632,8 @@ final class AppStore: ObservableObject {
         update(p)
         busy = "Caricamento su \(channel.title)"
         progress = 0
-        defer { busy = nil }
+        let tempo = TempoInPiu("caricamento")   // se l'app va dietro, qualche secondo in piu'; il resto riparte al ritorno
+        defer { busy = nil; tempo.fine() }
         do {
             let token = try await GoogleAuth.shared.accessToken(for: channel)
             let id = try await YouTubeAPI.upload(file: file, project: p, channel: channel, token: token) { f in
@@ -655,6 +657,7 @@ final class AppStore: ObservableObject {
             log("Editore", "caricamento non riuscito: \(error.localizedDescription)")
         }
         update(p)
+        if p.youtubeVideoId != nil { RipresaCaricamento.dimentica(p.id) }   // solo ora che l'ID e' salvato
     }
 
     /// La quota gratuita di YouTube (10.000 unita' al giorno, un video ne usa ~1.650) si azzera
@@ -673,7 +676,7 @@ final class AppStore: ObservableObject {
 
     /// L'autopilota pubblica da solo soltanto i testi controllati sulle fonti; gli altri (anche i video vecchi) li carica una persona dall'editor.
     func caricaDaSolo(_ p: VideoProject) -> Bool {
-        if p.factsChecked == true { return true }
+        if p.factsChecked == true { return originale(p) }
         if avvisati.insert(p.id).inserted {
             log("Editore", "\"\(p.youtubeTitle)\" non lo carico da solo: i fatti non sono stati controllati. Leggilo e, se va bene, caricalo dall'editor.")
         }
@@ -792,9 +795,13 @@ final class AppStore: ObservableObject {
     /// li renderizzano e (se abilitato) li caricano. Con "Modalita' continua" ricomincia ogni `everyHours` ore.
     /// Va tenuto in primo piano: iOS sospende le app in background, quindi lascia l'iPhone in carica con l'app aperta.
     @Published var autopilotRunning = false { didSet { SchermoAcceso.imposta("app", working) } }
+    private var giroAutopilota = UUID()
     func runAutopilot(only: UUID? = nil) {
         runningTask?.cancel()
         autopilotRunning = true
+        Sottofondo.autopilotaPartito(only)
+        let giro = UUID()
+        giroAutopilota = giro
         runningTask = Task {
             repeat {
                 log("Autopilota", "avvio giro")
@@ -823,15 +830,20 @@ final class AppStore: ObservableObject {
                             await upload(ready)
                         }
                     }
+                    if MacStudio.shared.coda { continue }   // prima si scrivono i copioni di tutti i canali, poi si aspetta il Mac
                     await MacStudio.shared.raccogli(self)
                     if autoUpload && channel.isConnected { await uploadPending(channel: channel) }
+                }
+                if MacStudio.shared.coda {
+                    await MacStudio.shared.raccogli(self)
+                    for channel in channels where autoUpload && channel.isConnected && channel.autopilot && (only == nil || channel.id == only) { await uploadPending(channel: channel) }
                 }
                 if !continuous || only != nil || Task.isCancelled { break }
                 log("Autopilota", "prossimo giro tra \(everyHours) ore (tieni l'app aperta)")
                 try? await Task.sleep(nanoseconds: UInt64(everyHours) * 3_600_000_000_000)
             } while !Task.isCancelled
             log("Autopilota", Task.isCancelled ? "fermato" : "completato")
-            autopilotRunning = false
+            if giroAutopilota == giro { autopilotRunning = false }   // un giro vecchio non spegne quello nuovo
         }
     }
     func stopAutopilot() { runningTask?.cancel(); autopilotRunning = false }

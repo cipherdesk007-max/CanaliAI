@@ -140,6 +140,7 @@ struct ChannelSettingsView: View {
                 Text("Lezioni imparate dal Critico, dal QA e dalle visualizzazioni: gli agenti le rileggono a ogni video. Scorri per cancellarne una.")
             }
             Section("YouTube (browser interno)") {
+                NavigationLink { MonetizzaView(channelId: channelId) } label: { Label("Monetizza: a che punto sei", systemImage: "eurosign.circle") }
                 Button { browser = BrowserLink(url: YouTubeLinks.studio(c.youtubeChannelId)) } label: {
                     Label("Apri YouTube Studio", systemImage: "slider.horizontal.3")
                 }

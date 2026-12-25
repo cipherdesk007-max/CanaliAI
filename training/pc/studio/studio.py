@@ -16,6 +16,7 @@ LAVORATORE = HERE / "studio" / "fai_video.py"
 CODA_CALDA = 90            # secondi dopo l'ultimo lavoro in cui non si riparte con l'addestramento: di solito ne arriva subito un altro
 MB_AL_SECONDO = 1.6        # peso di un secondo di video finito (12 Mbit/s piu' audio)
 PROVA_CAVO = 16            # MB scritti una volta per misurare la copia
+TENTATIVI = 3              # un lavoro che fa chiudere il programma non si riprova all'infinito
 TIENI_VIDEO = 3            # video finiti da tenere sul Mac per riguardarli
 RAM_VIDEO, DISCO_VIDEO = 2.0, 3.0      # GB
 BLOCCO = 1024 * 1024
@@ -46,6 +47,10 @@ class Studio:
             if j["stato"] == "corso":          # il programma si era chiuso a meta': si riprende
                 j["stato"] = "attesa"
             self.lavori[d.name] = j
+        for j in [j for j in self.lavori.values() if j["stato"] == "attesa" and j.get("tentativi", 0) >= TENTATIVI]:
+            log(f"lasciato all'iPhone dopo {TENTATIVI} interruzioni: {j['titolo']}")
+            self.segna(j, fase="errore")
+            self.chiudi_lavoro(j, "errore", f"interrotto {TENTATIVI} volte a metà")
 
     # ------------------------------------------------------------ stato
 
@@ -58,7 +63,27 @@ class Studio:
 
     def aperti(self, tipo=None):
         with self.blocco:
-            return sorted((j for j in self.lavori.values() if j["stato"] in APERTI and tipo in (None, j["tipo"])), key=lambda j: j["arrivato"])
+            # nell'ordine in cui li ha creati l'app: piu' video mandati insieme si leggono dal cavo in ordine di nome
+            return sorted((j for j in self.lavori.values() if j["stato"] in APERTI and tipo in (None, j["tipo"])), key=lambda j: (j.get("creato") or j["arrivato"], j["arrivato"]))
+
+    def stima(self, j):
+        """Secondi di lavoro per un video ancora da cominciare, dalle misure di questo Mac. None = non si sa."""
+        mis, d = leggi_json(MISURA, {}) or {}, j.get("durata")
+        r = mis.get("reale") or mis.get("secondi_per_secondo")
+        return r * d + (0 if mis.get("reale") else mis.get("secondi_fissi") or 0) if r and d else None
+
+    def fila(self):
+        """[(lavoro, secondi alla SUA fine)] dei video da finire, quelli davanti compresi. None da quando non si puo' piu' dire."""
+        with self.blocco:
+            v, tot, out = [j for j in self.aperti("video") if j["stato"] != "pronto"], 0.0, []
+            v.sort(key=lambda j: j["stato"] != "corso")
+            for j in v:
+                s = j.get("mancano_s") if j["stato"] == "corso" else None
+                if s is None and (t := self.stima(j)) is not None:
+                    s = t * (1 - (j.get("progresso") or 0)) if j["stato"] == "corso" else t
+                tot = None if tot is None or s is None else tot + s
+                out.append((j, tot))
+            return out
 
     def preferenze(self):
         return leggi_json(PREFERENZE, {}) or {}
@@ -102,7 +127,8 @@ class Studio:
              "cavo_secondi_per_secondo": round(MB_AL_SECONDO / mb, 3) if (mb := (leggi_json(CAVO, {}) or {}).get("mb_s")) else None, "motivo": perche}
         t = {"pronto": t_ok, "modello": MODELLI[modello]["nome"] if modello else None, "caratteri_al_secondo": (self.testi.misure().get(modello) or {}).get("caratteri_s"), "motivo": t_perche}
         pulito = lambda d: {k: x for k, x in d.items() if x is not None}  # noqa: E731
-        return pulito({"v": P.VERSIONE, "mac": self.mac, "video": pulito(v), "testo": pulito(t), "occupato": corso["titolo"] if corso else None})
+        return pulito({"v": P.VERSIONE, "mac": self.mac, "video": pulito(v), "testo": pulito(t), "occupato": corso["titolo"] if corso else None,
+                       "in_coda": len(self.fila()) or None})
 
     # ------------------------------------------------------------ coda (filo dei lavori del motore)
 
@@ -163,8 +189,10 @@ class Studio:
             (self.fai_video if j["tipo"] == "video" else self.fai_testo)(j)
             self.segna(j, stato="pronto", fase="consegna", progresso=1.0, dettaglio="finito: lo mando all'iPhone", mancano_s=None, secondi=round(time.time() - j["iniziato"], 1))
         except Annullato:
-            if self.chiusura:
-                return self.segna(j, stato="attesa")          # si riprende alla prossima accensione
+            if q["id"] is None:
+                return                                        # era la misura: si rifa' alla prossima accensione
+            if self.chiusura:                                 # spento apposta: si riprende dopo, e non conta come tentativo
+                return self.segna(j, stato="attesa", tentativi=max(0, j.get("tentativi", 1) - 1))
             self.chiudi_lavoro(j, "annullato", "lo fa l'iPhone")
         except Exception as e:  # noqa: BLE001 - un lavoro storto non ferma la coda: lo fa l'iPhone
             if q["id"] is None:
@@ -406,6 +434,9 @@ class Studio:
         elif j["stato"] == "annullato":
             self.segna(j, fase="errore")
         s = {"v": P.VERSIONE, "id": i, "fase": j.get("fase") or "in_coda", "progresso": j.get("progresso"), "mancano_s": j.get("mancano_s"), "dettaglio": j.get("dettaglio")}
+        if j["stato"] == "attesa" and j["tipo"] == "video":                # in fila: quanto manca alla fine di questo, a passi di 30 s
+            fine = next((x for k, x in self.fila() if k is j), None)
+            s.update(fase="in_coda", progresso=None, mancano_s=max(30, round(fine / 30) * 30) if fine else None)
         s = {k: x for k, x in s.items() if x is not None}
         if s != visto.get("stato") or time.time() - visto.get("quando", 0) > 10:
             await c.scrivi(f"{i}/stato.json", s)
@@ -429,7 +460,8 @@ class Studio:
         d.mkdir(parents=True, exist_ok=True)
         scrivi_json(d / "lavoro.json", lav)
         v = lav.get("video")
-        j = {"id": lav["id"], "tipo": lav["tipo"], "stato": "attesa", "arrivato": time.time(), "fase": "in_coda", "titolo": v["titolo"] if v else "Testo per un video", "progetto": v["progetto"] if v else None}
+        j = {"id": lav["id"], "tipo": lav["tipo"], "stato": "attesa", "arrivato": time.time(), "fase": "in_coda", "titolo": v["titolo"] if v else "Testo per un video", "progetto": v["progetto"] if v else None,
+             "creato": lav["creato"], "durata": round(sum(max(v["audio"]["minimo"], b["parole"] / b["ritmo"] * 60 + v["audio"]["attacco"]) for b in v["audio"]["battute"]), 1) if v else None}
         with self.blocco:
             for x in self.aperti("video") if v else []:            # stesso video chiesto di nuovo: vale l'ultima richiesta
                 if x["progetto"] == j["progetto"] and x["progetto"]:
@@ -446,13 +478,17 @@ class Studio:
         t_ok, t_perche = self.testi.stato()
         mis = leggi_json(MISURA, {}) or {}
         with self.blocco:
-            tutti = sorted((j for j in self.lavori.values() if j["tipo"] == "video" or j["stato"] in APERTI), key=lambda j: (j["stato"] not in APERTI, -j["arrivato"]))[:12]
+            # prima quelli da fare, nell'ordine in cui li faccio; poi i finiti, dal piu' recente
+            fila, posto = self.fila(), {"corso": 0, "attesa": 1, "pronto": 2}
+            fine, turno = {j["id"]: s for j, s in fila}, {j["id"]: n for n, (j, _) in enumerate(fila)}
+            tutti = sorted((j for j in self.lavori.values() if j["tipo"] == "video" or j["stato"] in APERTI),
+                           key=lambda j: (posto.get(j["stato"], 3), turno.get(j["id"], 0), -(j.get("finito") or 0)))[:max(12, len(fila) + 6)]
             righe = [{k: j.get(k) for k in ("id", "tipo", "titolo", "stato", "fase", "progresso", "mancano_s", "dettaglio", "secondi", "arrivato")} | {
-                "scritta": FASI[j["stato"]], "foto": (LAVORI / j["id"] / "anteprima.jpg").exists(), "guarda": (LAVORI / j["id"] / "finale" / "video.mp4").exists()} for j in tutti]
+                "scritta": FASI[j["stato"]], "fine_s": fine.get(j["id"]), "turno": turno.get(j["id"]), "foto": (LAVORI / j["id"] / "anteprima.jpg").exists(), "guarda": (LAVORI / j["id"] / "finale" / "video.mp4").exists()} for j in tutti]
         mostra = ["voce", "llama", "testo4b", "testo9b"] + ([] if browser.trova() and not (pezzi.dove("chrome")).exists() else ["chrome"])
         return {"video": {"pronto": ok, "motivo": perche}, "testo": {"pronto": t_ok, "motivo": t_perche, "modello": self.testi.scelto(), "misure": self.testi.misure()},
                 "misura": {k: mis.get(k) for k in ("grafica", "software", "ms_fotogramma", "secondi_per_secondo", "reale", "errore", "quando")} | {"strada": (mis.get("strada") or {}).get("nome")} if mis else None,
-                "lavoro": self.corrente and {k: v for k, v in self.corrente.items() if not k.startswith("_")}, "coda": righe, "preferenze": self.preferenze(), "scarica": self.scarichi.attivo(),
+                "lavoro": self.corrente and {k: v for k, v in self.corrente.items() if not k.startswith("_")}, "coda": righe, "fine_s": fila[-1][1] if fila else None, "da_fare": len(fila), "da_mandare": sum(1 for j in tutti if j["stato"] == "pronto"), "collegato": bool(self.m.telefono.get("collegato")), "preferenze": self.preferenze(), "scarica": self.scarichi.attivo(),
                 "pezzi": [{"nome": n, "titolo": pezzi.CATALOGO[n]["titolo"], "mb": int(sum(f["byte"] for f in pezzi.CATALOGO[n]["file"]) / 1e6) or None, "pronto": pezzi.pronto(n), **self.scarichi.stato.get(n, {})} for n in mostra]}
 
     def azione(self, nome, o):

@@ -108,6 +108,7 @@ struct EditorView: View {
                         Label("I fatti di questo video non sono stati controllati: leggi il testo prima di caricarlo. L'autopilota non lo carica da solo.", systemImage: "exclamationmark.triangle")
                             .font(.footnote).foregroundStyle(.orange)
                     }
+                    if p.youtubeVideoId == nil { OriginalitaRow(project: p, store: store) }
                     ShareLink(item: url) { Label("Condividi / Salva nel rullino", systemImage: "square.and.arrow.up") }
                     Button {
                         save()

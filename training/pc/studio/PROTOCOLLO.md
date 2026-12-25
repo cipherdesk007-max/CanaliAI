@@ -12,7 +12,7 @@ Tutto passa da file nella cartella Documents dell'app (AFC, solo USB): nessuna p
 
 | File | Chi scrive | Cosa contiene |
 |---|---|---|
-| `mac.json` | Mac, ogni 4-9 s | `{v, mac, video:{pronto, secondi_per_secondo, secondi_fissi, cavo_secondi_per_secondo, motivo}, testo:{pronto, modello, caratteri_al_secondo, motivo}, occupato}` |
+| `mac.json` | Mac, ogni 4-9 s | `{v, mac, video:{pronto, secondi_per_secondo, secondi_fissi, cavo_secondi_per_secondo, motivo}, testo:{pronto, modello, caratteri_al_secondo, motivo}, occupato, in_coda}`; `in_coda` (facoltativo) = video ancora da finire |
 | `scena/<sha256>/` | app | `index.html` e `scene.bundle.js` dell'app installata; il nome è lo sha256 dei due file uno dopo l'altro |
 | `<ID>/lavoro.json` | app | `{v, id, tipo, creato, video \| testo}` |
 | `<ID>/presa.json` | Mac | "lo faccio io" |
@@ -38,6 +38,13 @@ Tutto passa da file nella cartella Documents dell'app (AFC, solo USB): nessuna p
    Dopo un crash riparte dall'ultimo pezzo da 5 secondi. Lo stesso progetto chiesto due volte vale una volta sola.
 6. **L'app che si chiude** ricorda il lavoro affidato: al riavvio lo importa, lo aspetta o lo rifà.
 7. **Versioni diverse**: il Mac risponde `errore`, l'app ignora un `mac.json` di un'altra versione. In tutti e due i casi lavora l'iPhone.
+
+## Più video in coda
+Con «Coda sul Mac» l'app scrive più lavori insieme (al massimo 8). Il Mac li prende tutti subito e li fa in ordine di `creato`. Per quelli in fila
+`stato.json` resta `in_coda` e `mancano_s` è il tempo fino alla fine di **quel** video, quelli davanti compresi. L'app può essere sospesa o il telefono
+bloccato: il Mac continua e consegna; l'app importa quando torna davanti. Un'app sospesa non conta quel tempo come Mac fermo, chi è in fila non è
+fermo, e se il cavo manca aspetta 10 minuti (di app aperta) prima di rifare da sola i video in coda. Un lavoro interrotto a metà 3 volte
+(programma o Mac spenti di colpo) torna all'iPhone.
 
 ## Chi lavora
 L'iPhone è il lavoratore principale e sa fare tutto da solo. Un video lo fa sempre un apparecchio solo, per intero. Il Mac entra:

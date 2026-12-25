@@ -17,11 +17,15 @@
 
   const maiuscola = (t) => (t ? t[0].toUpperCase() + t.slice(1) : "");
   const tempo = (s) => s == null ? "" : s < 90 ? `${Math.round(s)} secondi` : durata(s / 60);
+  const ora = (s) => new Date(Date.now() + s * 1000).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" });
+  const quanti = (n) => (n === 1 ? "un video" : `${n} video`);
+  // la riga in alto, sempre visibile da tutte le schede: cosa fa il Mac per l'iPhone, a che punto e', quanti ne restano
+  const adesso = E("button", { className: "link", hidden: true, title: "Apri la scheda Video", onclick: () => tab.click() }); adesso.style.cssText = "flex-basis:100%;font-size:14px"; document.querySelector("header").append(adesso);
   const NOMI = { in_coda: "Aspetta il suo turno", copione: "Scrivo il testo", voce: "Registro la voce", audio: "Compongo musica ed effetti", immagini: "Disegno le scene", unione: "Unisco video e audio", consegna: "Lo mando all'iPhone" };
   function riga(j) {
     const attivo = j.stato === "corso", aperto = attivo || j.stato === "attesa" || j.stato === "pronto", t = E("div", { className: "testo" }, E("div", { className: "nome", textContent: j.titolo }));
     if (aperto) {
-      t.append(E("div", { className: "dim piccolo", textContent: [j.stato === "pronto" ? (j.dettaglio || "Finito: collega l'iPhone") : NOMI[j.fase] || j.scritta, attivo && j.progresso != null ? Math.round(j.progresso * 100) + "%" : null, attivo && j.mancano_s ? "circa " + tempo(j.mancano_s) : null].filter(Boolean).join(" · ") }));
+      t.append(E("div", { className: "dim piccolo", textContent: [j.stato === "pronto" ? (j.dettaglio || "Finito: collega l'iPhone") : j.stato === "attesa" && j.turno != null ? (j.turno === 0 ? "Tocca a questo" : `In fila: prima ${j.turno === 1 ? "ce n'è un altro" : `ce ne sono ${j.turno}`}`) : NOMI[j.fase] || j.scritta, j.stato === "attesa" && j.fine_s ? `pronto verso le ${ora(j.fine_s)}` : null, attivo && j.progresso != null ? Math.round(j.progresso * 100) + "%" : null, attivo && j.mancano_s ? "manca circa " + tempo(j.mancano_s) : null].filter(Boolean).join(" · ") }));
       if (attivo) t.append(E("progress", { max: 1, value: j.progresso || 0 }));
     } else t.append(E("div", { className: j.stato === "errore" ? "err piccolo" : "dim piccolo", textContent: j.stato === "errore" ? `Non riuscito, lo fa l'iPhone. ${maiuscola(j.dettaglio)}` : j.stato === "consegnato" ? `Nell'iPhone${j.secondi ? ", fatto in " + tempo(j.secondi) : ""}` : `Annullato, ${j.dettaglio || "lo fa l'iPhone"}` }));
     const b = E("div", { className: "bottoni" }); if (j.guarda) b.append(bottone("Guarda", "guarda", { id: j.id })); if (aperto && j.stato !== "pronto") b.append(bottone("Ferma", "annulla", { id: j.id })); if (b.childNodes.length) t.append(b);
@@ -36,8 +40,11 @@
   const VEL = { testo4b: "Qwen3.5 4B", testo9b: "Qwen3.5 9B" }; let vecchio = "";
   function mostra(d) {
     const m = d.misura, corso = d.coda.find((j) => j.stato === "corso");
-    q.stato.textContent = corso ? "Sto lavorando per l'iPhone" : d.lavoro ? d.lavoro.titolo : d.video.pronto ? "Pronto a fare i video" : "Fa tutto l'iPhone";
-    q.sotto.textContent = corso ? "Lascia l'iPhone collegato. Se lo stacchi, il video lo fa lui." : d.lavoro ? "Ci vuole qualche minuto." : d.video.pronto ? "Il lavoro principale lo fa l'iPhone. Il Mac lo aiuta quando i video sono più di uno, quando è chiaramente più veloce, o quando tocchi «Fallo sul Mac»." : d.video.motivo || "";
+    const passo = corso ? [NOMI[corso.fase] || "Lavoro", corso.progresso != null ? Math.round(corso.progresso * 100) + "%" : null, corso.mancano_s ? "manca circa " + tempo(corso.mancano_s) : null].filter(Boolean).join(" · ") : "";
+    const poi = d.da_fare > 1 ? `Da fare: ${quanti(d.da_fare)}${d.fine_s ? `, tutto pronto verso le ${ora(d.fine_s)}` : ""}. ` : "", mando = d.da_mandare ? (d.collegato ? `Sto mandando ${quanti(d.da_mandare)} all'iPhone. ` : `${maiuscola(quanti(d.da_mandare))} da mandare: collega l'iPhone col cavo. `) : "";
+    adesso.hidden = !corso && !d.da_fare && !d.da_mandare; adesso.textContent = corso ? `${corso.tipo === "video" ? `Faccio «${corso.titolo}»` : "Scrivo un testo"} · ${passo}${d.da_fare > 1 ? (d.da_fare > 2 ? ` · poi altri ${d.da_fare - 1}` : " · poi un altro") : ""}` : mando || poi;
+    q.stato.textContent = corso ? (corso.tipo === "video" ? `Faccio «${corso.titolo}»` : "Scrivo un testo per l'iPhone") : d.da_mandare ? "Video finiti" : d.lavoro ? d.lavoro.titolo : d.video.pronto ? "Pronto a fare i video" : "Fa tutto l'iPhone";
+    q.sotto.textContent = corso ? `${passo}. ${poi}${mando}Lascia l'iPhone collegato: puoi bloccarlo.` : d.da_mandare ? mando : d.lavoro ? "Ci vuole qualche minuto." : d.video.pronto ? "Il lavoro principale lo fa l'iPhone. Il Mac lo aiuta quando i video sono più di uno, quando è chiaramente più veloce, quando tocchi «Fallo sul Mac» o quando nell'app accendi «Coda sul Mac»." : d.video.motivo || "";
     q.prepara.hidden = d.scarica || !d.pezzi.some((p) => !p.pronto && p.nome !== "testo9b"); q.ferma.hidden = !d.scarica;
     q.velo.textContent = !m ? "Ancora da misurare: succede da solo quando l'iPhone è collegato." : m.errore ? m.errore : m.software ? "Attenzione: la scheda grafica non si usa, quindi il Mac è lento." : `Scheda grafica: ${m.grafica}. Strada scelta: ${m.strada}.`;
     q.numeri.replaceChildren(...(m && m.ms_fotogramma ? [numero(cifre(m.reale || m.secondi_per_secondo), "secondi di lavoro per ogni secondo di video"), numero(Math.round(m.ms_fotogramma), "millesimi a fotogramma")] : []));
@@ -46,6 +53,6 @@
     const f = JSON.stringify([d.coda, d.pezzi, d.testo.modello, Math.floor(Date.now() / 5000)]); if (f === vecchio) return; vecchio = f;
     q.coda.replaceChildren(...(d.coda.length ? d.coda.map(riga) : [E("p", { className: "dim", textContent: "Nessun video. Quando ne crei uno sull'iPhone collegato, lo vedi qui." })])); q.pezzi.replaceChildren(...d.pezzi.map((p) => pezzo(p, d)));
   }
-  async function giro() { if (casa.hidden) return; try { const r = await fetch("/studio/stato", { cache: "no-store" }); if (r.ok) mostra(await r.json()); } catch (e) { q.stato.textContent = "Il programma si sta riavviando…"; } }
-  setInterval(giro, 2000);
+  async function giro() { try { const r = await fetch("/studio/stato", { cache: "no-store" }); if (r.ok) mostra(await r.json()); } catch (e) { q.stato.textContent = "Il programma si sta riavviando…"; } }
+  giro(); setInterval(giro, 2000);
 })();

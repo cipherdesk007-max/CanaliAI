@@ -24,6 +24,9 @@ Per togliere tutto: `Togli-CanaliAI-PC.command`.
 ## I video
 L'iPhone sa fare tutto da solo. Col cavo collegato il Mac fa un video mentre l'iPhone ne fa un altro, oppure lo fa al suo posto se è
 almeno un quinto più veloce, se l'iPhone è caldo o scarico, o se tocchi **Fallo sul Mac**. Se stacchi il cavo il video torna all'iPhone.
+
+Con **Coda sul Mac** (app: Impostazioni, Aiuto dal Mac) l'iPhone scrive e il Mac fa tutti i video, fino a 8 in fila: scritti i copioni puoi bloccare il
+telefono, col cavo collegato. La finestra dice in alto cosa sta facendo, quanto manca, quanti ne restano e verso che ora finisce.
 Voce, musica, scene e controlli sono gli stessi. Dettagli in `studio/PROTOCOLLO.md`.
 
 ## Come impara

@@ -34,6 +34,9 @@ final class GoogleAuth: NSObject, ASWebAuthenticationPresentationContextProvidin
         var refreshToken: String
         var expiry: Date
         var email: String
+        /// Permessi dati davvero dall'utente (facoltativo: gli accessi vecchi non ce l'hanno).
+        var permessi: String? = nil
+        var conOre: Bool { permessi?.contains(PartnerDati.permesso) == true }
     }
 
     enum AuthError: LocalizedError {
@@ -51,8 +54,8 @@ final class GoogleAuth: NSObject, ASWebAuthenticationPresentationContextProvidin
         UIApplication.shared.connectedScenes.compactMap { ($0 as? UIWindowScene)?.keyWindow }.first ?? ASPresentationAnchor()
     }
 
-    /// Apre il login Google e restituisce i token del canale scelto.
-    func signIn() async throws -> Tokens {
+    /// Apre il login Google e restituisce i token del canale scelto. `inPiu`: permessi facoltativi (le ore guardate).
+    func signIn(inPiu: [String] = []) async throws -> Tokens {
         guard !clientId.isEmpty else { throw AuthError.missingClientId }
         let verifier = Self.randomURLSafe(64)
         let challenge = Data(SHA256.hash(data: Data(verifier.utf8))).base64URL
@@ -62,7 +65,7 @@ final class GoogleAuth: NSObject, ASWebAuthenticationPresentationContextProvidin
             .init(name: "client_id", value: clientId),
             .init(name: "redirect_uri", value: redirectURI),
             .init(name: "response_type", value: "code"),
-            .init(name: "scope", value: Self.scopes.joined(separator: " ")),
+            .init(name: "scope", value: (Self.scopes + inPiu).joined(separator: " ")),
             .init(name: "code_challenge", value: challenge),
             .init(name: "code_challenge_method", value: "S256"),
             .init(name: "state", value: state),
@@ -98,7 +101,7 @@ final class GoogleAuth: NSObject, ASWebAuthenticationPresentationContextProvidin
         }
         let email = Self.emailFromIdToken(json["id_token"] as? String) ?? ""
         return Tokens(accessToken: access, refreshToken: refresh,
-                      expiry: Date().addingTimeInterval((json["expires_in"] as? Double ?? 3600) - 60), email: email)
+                      expiry: Date().addingTimeInterval((json["expires_in"] as? Double ?? 3600) - 60), email: email, permessi: json["scope"] as? String)
     }
 
     /// Token valido per un canale: lo rinnova se scaduto.
