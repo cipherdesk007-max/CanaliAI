@@ -25,13 +25,12 @@ struct Channel: Identifiable, Codable, Hashable {
     var music: Bool = true
     /// Memoria del canale: lezioni imparate dal Critico, dal QA e dalle statistiche (le piu' recenti in fondo).
     var lessons: [String] = []
+    /// Da dove viene ogni lezione, com'e' andata e quelle messe da parte (vedi Agents/Curatore.swift).
+    var quaderno: Quaderno? = nil
 
-    mutating func learn(_ lesson: String) {
-        let l = lesson.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard l.count > 8 else { return }
-        lessons.removeAll { $0.caseInsensitiveCompare(l) == .orderedSame }
-        lessons.append(l)
-        if lessons.count > 15 { lessons.removeFirst(lessons.count - 15) }
+    /// Ogni lezione nuova passa dal curatore: niente doppioni, e l'ultima parola dell'utente vince.
+    mutating func learn(_ lesson: String, da origine: SchedaLezione.Origine = .utente, video: UUID? = nil) {
+        Curatore.impara(lesson, da: origine, video: video, lezioni: &lessons, quaderno: &quaderno)
     }
     var autopilot: Bool = false
     /// Che video fa il canale: solo Shorts, solo video lunghi spiegati a capitoli, o entrambi (nil = solo Shorts).
@@ -308,6 +307,10 @@ struct VideoProject: Identifiable, Codable, Hashable {
     /// true = numeri e nomi del testo sono nelle fonti lette. nil o false (video vecchi, ricerca spenta) = va guardato da una persona:
     /// l'autopilota non lo carica da solo.
     var factsChecked: Bool? = nil
+    /// Il tuo giudizio sul video: +1 = 👍, -1 = 👎 (da un video bocciato non si impara niente).
+    var voto: Int? = nil
+    /// Chiavi delle lezioni che erano nei prompt di questo video: dai risultati si capisce quali aiutano.
+    var lezioni: [String]? = nil
 
     /// Cambia aspetto tenendo allineata la palette (la usano anche miniatura e video vecchi).
     mutating func setLook(_ l: VideoLook, variant: Int, brand: Palette? = nil) {

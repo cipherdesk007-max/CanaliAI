@@ -94,9 +94,10 @@ enum LinkReader {
         return t
     }
 
+    static let segno = "CONTENUTO DEI LINK CHE TI HA MANDATO L'UTENTE"
     static func block(_ pages: [Page]) -> String {
         guard !pages.isEmpty else { return "" }
-        return "\n\nCONTENUTO DEI LINK CHE TI HA MANDATO L'UTENTE (l'hai letto tu adesso):\n" + pages.map {
+        return "\n\n\(segno) (l'hai letto tu adesso):\n" + pages.map {
             "[\($0.title)] \($0.url.absoluteString)\n\($0.text.prefix(1500))"
         }.joined(separator: "\n\n")
     }
