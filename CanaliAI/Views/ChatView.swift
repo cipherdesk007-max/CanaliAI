@@ -59,6 +59,7 @@ struct ChatView: View {
 
     private var inputBar: some View {
         HStack(alignment: .bottom, spacing: 8) {
+            BrowserModeButton()
             TextField("Scrivi a CanaliAI… (anche un link)", text: $text, axis: .vertical)
                 .lineLimit(1...6)
                 .focused($focused)
@@ -272,103 +273,5 @@ private struct WebSnapshot: UIViewRepresentable {
         v.load(URLRequest(url: url, timeoutInterval: 15))
         return v
     }
-    func updateUIView(_ v: WKWebView, context: Context) {}
-}
-
-/// Il "browser dell'AI": quando l'AI legge una pagina la vedi qui dal vivo, che scorre come se la stesse leggendo,
-/// con un cursore che segue la lettura. Solo lettura di pagine pubbliche: niente accessi ai tuoi account,
-/// niente clic su YouTube (quello passa solo dall'API ufficiale).
-@MainActor
-final class AgentBrowser: NSObject, ObservableObject, WKNavigationDelegate {
-    static let shared = AgentBrowser()
-    @Published var url: URL?
-    @Published var title = ""
-    @Published var cursor = CGPoint(x: 0.5, y: 0.3)
-    @Published var expanded = true
-    let web: WKWebView
-    private var reading: Task<Void, Never>?
-
-    override init() {
-        let cfg = WKWebViewConfiguration()
-        cfg.websiteDataStore = .nonPersistent()
-        cfg.mediaTypesRequiringUserActionForPlayback = .all
-        web = WKWebView(frame: .zero, configuration: cfg)
-        super.init()
-        web.navigationDelegate = self
-        web.isUserInteractionEnabled = false
-    }
-
-    /// Mostra la pagina e la "legge": scorre piano fino in fondo (massimo ~25 s).
-    func show(_ u: URL) {
-        url = u
-        title = u.host ?? u.absoluteString
-        expanded = true
-        reading?.cancel()
-        web.load(URLRequest(url: u, timeoutInterval: 20))
-    }
-
-    func close() { reading?.cancel(); web.stopLoading(); url = nil }
-
-    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
-        if let t = webView.title, !t.isEmpty { title = t }
-        read()
-    }
-
-    private func read() {
-        reading?.cancel()
-        reading = Task { @MainActor in
-            for step in 0..<50 {
-                if Task.isCancelled { return }
-                let h = (try? await web.evaluateJavaScript("document.body.scrollHeight - window.innerHeight")) as? Double ?? 0
-                let y = (try? await web.evaluateJavaScript("window.scrollY")) as? Double ?? 0
-                if h <= 0 || y >= h - 2 { break }
-                _ = try? await web.evaluateJavaScript("window.scrollBy({top: window.innerHeight * 0.18, behavior: 'smooth'})")
-                withAnimation(.easeInOut(duration: 0.45)) {
-                    cursor = CGPoint(x: 0.2 + 0.6 * Double((step * 37) % 10) / 10, y: 0.3 + 0.4 * Double(step % 4) / 4)
-                }
-                try? await Task.sleep(nanoseconds: 500_000_000)
-            }
-        }
-    }
-}
-
-/// Il pannello "Anteprima" in cima alla chat (si chiude o si riduce).
-private struct LivePreviewPanel: View {
-    @ObservedObject var eye = AgentBrowser.shared
-    @State private var browser: BrowserLink?
-
-    var body: some View {
-        VStack(spacing: 0) {
-            HStack(spacing: 8) {
-                Circle().fill(.green).frame(width: 7, height: 7)
-                Text("Anteprima").font(.caption.bold())
-                Text(eye.title).font(.caption).foregroundStyle(.secondary).lineLimit(1)
-                Spacer()
-                if let u = eye.url { Button { browser = BrowserLink(url: u) } label: { Image(systemName: "arrow.up.right.square") } }
-                Button { withAnimation { eye.expanded.toggle() } } label: { Image(systemName: eye.expanded ? "chevron.up" : "chevron.down") }
-                Button { eye.close() } label: { Image(systemName: "xmark") }
-            }
-            .padding(.horizontal, 12).padding(.vertical, 8)
-            if eye.expanded {
-                GeometryReader { g in
-                    ZStack(alignment: .topLeading) {
-                        WebHost(web: eye.web)
-                        Image(systemName: "cursorarrow").font(.title3).foregroundStyle(.white).shadow(radius: 2)
-                            .position(x: g.size.width * eye.cursor.x, y: g.size.height * eye.cursor.y)
-                    }
-                }
-                .frame(height: 260)
-                .clipShape(RoundedRectangle(cornerRadius: 12))
-                .padding(.horizontal, 10).padding(.bottom, 8)
-            }
-        }
-        .background(Color.white.opacity(0.05))
-        .sheet(item: $browser) { WebBrowser(url: $0.url).ignoresSafeArea() }
-    }
-}
-
-private struct WebHost: UIViewRepresentable {
-    let web: WKWebView
-    func makeUIView(context: Context) -> WKWebView { web }
     func updateUIView(_ v: WKWebView, context: Context) {}
 }

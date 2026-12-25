@@ -231,7 +231,7 @@ actor MLXEngine: LLMEngine {
         try await preload()
         guard let container else { throw LLMError.unavailable("modello non caricato") }
         // memoria del contesto (KV cache) a 8 bit: circa meta' RAM, stessa qualita' per testi brevi come i nostri
-        var params = GenerateParameters(maxTokens: 1500, temperature: 0.7)
+        var params = GenerateParameters(maxTokens: EngineLimits.maxTokens, temperature: EngineLimits.temperature)
         params.kvBits = 8
         let session = ChatSession(container, instructions: system, generateParameters: params)
         // niente ragionamento lungo: piu' veloce e JSON piu' pulito. Qwen3.5 lo spegne dal modello di chat

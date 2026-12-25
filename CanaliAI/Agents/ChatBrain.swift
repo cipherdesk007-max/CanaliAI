@@ -25,6 +25,7 @@ enum ChatBrain {
         ("stato", "cosa sta facendo l'app, video pronti e pubblicati"),
         ("cerca", "cerca su internet e risponde con le fonti (topic = cosa cercare): per notizie, fatti, idee, video da guardare"),
         ("apri", "apre e legge una pagina o un video (value = indirizzo)"),
+        ("naviga", "usa il browser e fa su un sito quello che chiede l'utente: clicca, scrive, scorre (topic = cosa fare, value = indirizzo facoltativo)"),
         ("tendenze", "guarda su YouTube i video piu' visti del mese nella nicchia del canale (channel facoltativo)"),
         ("calendario", "pianifica i prossimi video del canale con gli orari studiati (channel, value = quanti giorni, di solito 7)"),
         ("orari", "spiega gli orari migliori per pubblicare sul canale e la prossima uscita (channel)"),
