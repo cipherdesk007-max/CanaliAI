@@ -155,11 +155,17 @@ private struct WebHost: UIViewRepresentable {
 
 /// Il mappamondo accanto al campo di testo: acceso = quello che scrivi e' un compito per il browser.
 struct BrowserModeButton: View {
+    @EnvironmentObject var store: AppStore
     @AppStorage("browserMode") private var on = false
     var body: some View {
-        Button { on.toggle() } label: {
+        Button {
+            on.toggle()
+            if on {
+                if let b = store.busy { store.errorMessage = "Sto lavorando (\(b)). Il browser si apre quando ho finito."; on = false } else { AgentBrowser.shared.openForUser(store) }
+            } else if AgentBrowser.shared.url != nil { AgentBrowser.shared.close() }
+        } label: {
             Image(systemName: "globe").font(.system(size: 22)).frame(width: 34, height: 38)
-                .foregroundStyle(on ? Color.pink : Color.secondary)
+                .foregroundStyle(on ? Color.green : Color.secondary)
         }
         .accessibilityLabel(on ? "Browser acceso" : "Browser spento")
     }

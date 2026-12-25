@@ -10,6 +10,7 @@ struct ChatView: View {
     @EnvironmentObject var store: AppStore
     @ObservedObject var chat = ChatStore.shared
     @ObservedObject var eye = AgentBrowser.shared
+    @AppStorage("browserMode") private var browserMode = false
     @State private var text = ""
     @State private var sentAt = Date()
     @State private var browser: BrowserLink?
@@ -85,7 +86,7 @@ struct ChatView: View {
             }
             .disabled(preparo || chat.thinking || allegati.count >= 5)
             .accessibilityLabel("Aggiungi foto o video")
-            TextField(allegati.isEmpty ? "Scrivi a CanaliAI… (anche un link)" : "Vuoi dirmi qualcosa? (facoltativo)", text: $text, axis: .vertical)
+            TextField(allegati.isEmpty ? (browserMode ? "Cosa cerco? O scrivi un sito" : "Scrivi a CanaliAI… (anche un link)") : "Vuoi dirmi qualcosa? (facoltativo)", text: $text, axis: .vertical)
                 .lineLimit(1...6)
                 .focused($focused)
                 .padding(.horizontal, 14).padding(.vertical, 10)

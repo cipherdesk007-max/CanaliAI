@@ -90,6 +90,23 @@ final class AgentBrowser: NSObject, ObservableObject {
         }
     }
 
+    /// Il mappamondo appena acceso: si apre subito una pagina di ricerca che l'utente puo' usare da solo.
+    /// Se poi scrive un compito in chat, la guida passa all'AI.
+    func openForUser(_ store: AppStore) {
+        guard url == nil, job == nil, reading == nil, store.busy == nil, let u = URL(string: "https://duckduckgo.com/") else { return }
+        open(u)
+        giveToUser()
+        chiudiSeRendering(store)
+        web.load(URLRequest(url: u, timeoutInterval: 20))
+    }
+
+    /// Un rendering che parte ha bisogno di tutta la memoria: il browser si chiude.
+    private func chiudiSeRendering(_ store: AppStore) {
+        busyWatch = store.$busy.dropFirst().sink { [weak self] b in
+            if b != nil { Task { @MainActor in self?.close() } }
+        }
+    }
+
     private func open(_ u: URL) {
         url = u
         title = u.host ?? u.absoluteString
@@ -129,6 +146,7 @@ final class AgentBrowser: NSObject, ObservableObject {
 
     func close() {
         stop()
+        UserDefaults.standard.set(false, forKey: "browserMode")   // pannello chiuso = mappamondo spento
         userControl = false
         web.isUserInteractionEnabled = false
         fullScreen = false
@@ -151,10 +169,7 @@ final class AgentBrowser: NSObject, ObservableObject {
         open(start)
         for a in BrowserIntent.addresses(in: said) where NavPolicy.isLocal(a) { localHosts.insert(a.host ?? "") }
         if !keep { web.stopLoading() }
-        // un rendering che parte ha bisogno di tutta la memoria: il browser si chiude
-        busyWatch = store.$busy.dropFirst().sink { [weak self] b in
-            if b != nil { Task { @MainActor in self?.close() } }
-        }
+        chiudiSeRendering(store)
         let user = Guide(browser: self, store: store)
         let pilot = BrowserPilot(browser: self, user: user) { system, prompt, tokens, temperature in
             try await EngineLimits.$maxTokens.withValue(tokens) {
@@ -428,7 +443,8 @@ extension ChatStore {
     /// `said`: le parole dell'utente, se `task` l'ha riscritto il modello; `hint`: un sito proposto dal modello (si usa solo la home).
     func browse(_ task: String, said: String? = nil, hint: String? = nil, store: AppStore) async -> [LinkReader.Page] {
         func say(_ t: String) { messages.append(ChatMessage(fromUser: false, text: t)); save() }
-        if store.working { say("Sto lavorando (\(store.busy ?? "autopilota")): il browser lo apro quando ho finito."); return [] }
+        // tra un giro e l'altro dell'autopilota (busy vuoto) il browser si puo' usare
+        if let b = store.busy { say("Sto lavorando (\(b)): il browser lo apro quando ho finito."); return [] }
         guard let engine = store.engine else { say("Per usare il browser serve il modello AI: scaricalo in Impostazioni."); return [] }
         let browser = AgentBrowser.shared
         let said = said ?? task
