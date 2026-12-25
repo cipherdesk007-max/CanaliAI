@@ -23,7 +23,10 @@ jobs:
       - name: Prove della logica (scelta del modello, memoria, chiusure)
         id: prove
         continue-on-error: true   # si vedono in un colpo solo le prove e gli errori di compilazione
-        run: swiftc CanaliAI/Agents/ModelTier.swift tools/prove/main.swift -o "$RUNNER_TEMP/prove" && "$RUNNER_TEMP/prove"
+        run: |
+          swiftc CanaliAI/Agents/ModelTier.swift tools/prove/main.swift -o "$RUNNER_TEMP/prove" && "$RUNNER_TEMP/prove"
+          swiftc -swift-version 5 CanaliAI/Agents/Curatore.swift tools/prove/memoria/main.swift -o "$RUNNER_TEMP/memoria" && "$RUNNER_TEMP/memoria"
+          swiftc -swift-version 5 CanaliAI/Store/StorageCleaner.swift tools/prove/pulizia/main.swift -o "$RUNNER_TEMP/pulizia" && "$RUNNER_TEMP/pulizia"
       - name: Adattatore iniziale dentro l'app
         run: ./tools/adattatore_incluso.sh
       - name: XcodeGen

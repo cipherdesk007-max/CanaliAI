@@ -1,0 +1,118 @@
+// Prove di StorageCleaner su una cartella dell'app finta. Con un compilatore Swift:
+//   swiftc -swift-version 5 CanaliAI/Store/StorageCleaner.swift tools/prove/pulizia/main.swift -o /tmp/prova && /tmp/prova
+import Foundation
+
+var errori = 0, fatte = 0
+func prova(_ ok: Bool, _ cosa: String) { fatte += 1; if !ok { errori += 1; print("NO  \(cosa)") } }
+let fm = FileManager.default
+let base = fm.temporaryDirectory.appendingPathComponent("canaliai-pulizia-" + UUID().uuidString)
+let casa = base.appendingPathComponent("app"), fuori = base.appendingPathComponent("fuori")
+defer { try? fm.removeItem(at: base) }
+let vecchio = Date().addingTimeInterval(-10 * 86_400)
+
+func scrivi(_ p: String, _ n: Int = 10, in r: URL = casa, nuovo: Bool = false) {
+    let u = r.appendingPathComponent(p)
+    try! fm.createDirectory(at: u.deletingLastPathComponent(), withIntermediateDirectories: true)
+    try! Data(repeating: 1, count: n).write(to: u)
+    if !nuovo { var d = u; while d.path.count > r.path.count { try! fm.setAttributes([.modificationDate: vecchio], ofItemAtPath: d.path); d.deleteLastPathComponent() } }
+}
+func ce(_ p: String, in r: URL = casa) -> Bool { (try? fm.attributesOfItem(atPath: r.appendingPathComponent(p).path)) != nil }
+let D = "Documents/", S = "Library/Application Support/", C = "Library/Caches/"
+let id = (0..<6).map { _ in UUID().uuidString }
+
+// necessario
+let tenere = [D + "canaliai.json", D + "canaliai-chat.json", D + "canaliai-training.jsonl", D + "canaliai-training.json", D + "canaliai-regole.json", D + "canaliai-log.txt", D + "canaliai-chat-nuova.json", D + "Videos/\(id[0]).en.m4a",
+              D + "Videos/\(id[0]).mp4", D + "Videos/\(id[0]).jpg", D + "Models/in-uso/model.safetensors", D + "Adattatori/buono/adapters.safetensors",
+              D + "lavori-mac/\(id[3])/lavoro.json", D + "lavori-mac/mac.json", D + "Esempi/a.jpg", D + "Canali/Mio/memoria.md",
+              S + "tokens/\(id[0]).json", S + "ModelloBase/Qwen3.5-2B-4bit/model.safetensors", S + "ModelloBase/Ternary-Bonsai-2-9B-mlx-2bit/model.safetensors",
+              S + "ModelloBase/Qwen3.5-4B-MLX-4bit/.model.safetensors.parte", S + "Voce/supertonic-3/onnx/a.onnx", S + "Voce/supertonic-3/onnx/b.onnx.parte",
+              S + "ai-al-lavoro.json", C + "com.canaliai.app/Cache.db"]
+// avanzi sicuri
+let avanzi = [D + "canaliai-setup.applied.json", D + "Videos/\(id[1]).video.mp4", D + "Videos/\(id[1]).caf", D + "Videos/\(id[1]).m4a", D + "Videos/\(id[1]).music.tmp",
+              D + "Models/.canaliai-qwen-download/tokenizer.json", D + "Adattatori/.vecchio-usb/adapters.safetensors", D + "Adattatori/.importo/adapter_config.json",
+              D + "lavori-mac/.tolto-\(id[4])/lavoro.json", S + "ModelloBase/Qwen3.5-2B-4bit/.model.safetensors.parte", S + "Voce/supertonic-3/onnx/a.onnx.parte",
+              C + "huggingface/hub/models--mlx-community--Qwen3-4B-4bit/blobs/abc.incomplete", C + "huggingface/hub/.locks/x"]
+// da chiedere
+let chiedere = [D + "Videos/\(id[2]).mp4", D + "Videos/vacanze.mp4", D + "Videos/registrazione.m4a", D + "Videos/\(id[5]).mp4", D + "Models/bonsai-mio/model.safetensors",
+                D + "Models/.importo-import/x.safetensors", D + "Adattatori/prima/adapters.safetensors", D + "Esempi/b.jpg", D + "Canali/Tolto/memoria.md",
+                D + "Inbox/file.pdf", D + "parte1.canaliai", D + "bonsai.gguf", D + "Appunti.txt", D + "huggingface/models/x/model.safetensors",
+                S + "ModelloBase/Sconosciuto/model.safetensors", S + "Altro/x", S + "Voce/altra/x", C + "strana/x"]
+for p in tenere + avanzi + chiedere { scrivi(p) }
+// un modello intero nella vecchia cache: i pesi sono un collegamento verso blobs
+let hf = C + "huggingface/hub/models--mlx-community--Qwen3-1.7B-4bit"
+scrivi(hf + "/blobs/pesi", 500)
+try! fm.createDirectory(at: casa.appendingPathComponent(hf + "/snapshots/r1"), withIntermediateDirectories: true)
+try! fm.createSymbolicLink(atPath: casa.appendingPathComponent(hf + "/snapshots/r1/model.safetensors").path, withDestinationPath: "../../blobs/pesi")
+// trappole: collegamenti verso fuori
+scrivi("segreto/foto.jpg", in: fuori); scrivi("segreto/\(id[0]).caf", in: fuori)
+try! fm.createSymbolicLink(at: casa.appendingPathComponent(D + "Collegata"), withDestinationURL: fuori.appendingPathComponent("segreto"))
+try! fm.createSymbolicLink(at: casa.appendingPathComponent(D + "Videos/\(id[4]).caf"), withDestinationURL: fuori.appendingPathComponent("segreto/\(id[0]).caf"))
+try! fm.createSymbolicLink(at: casa.appendingPathComponent(D + "Models/.trappola-download"), withDestinationURL: fuori.appendingPathComponent("segreto"))
+try! fm.createSymbolicLink(at: casa.appendingPathComponent("tmp"), withDestinationURL: fuori.appendingPathComponent("segreto"))
+
+var stato = StatoPulizia(databaseLetto: true, video: ["\(id[0]).mp4", "\(id[0]).jpg", "\(id[2]).mp4"], progetti: [id[0]], pubblicati: ["\(id[2]).mp4": "Il mare"], foto: ["Esempi/a.jpg"], canali: ["Mio"],
+                         modelloInUso: "in-uso", adattatoriInUso: ["buono"], modelliApp: ["Qwen3.5-2B-4bit": "2B", "Qwen3.5-4B-MLX-4bit": "4B", "Ternary-Bonsai-2-9B-mlx-2bit": "Bonsai 9B"], basePronto: true)
+func pulitore(_ s: StatoPulizia? = nil, casa c: URL = casa) -> StorageCleaner {
+    StorageCleaner(documenti: c.appendingPathComponent("Documents"), supporto: c.appendingPathComponent("Library/Application Support"), cache: c.appendingPathComponent("Library/Caches"), stato: s ?? stato)
+}
+let inv = pulitore().inventario()
+func classe(_ p: String) -> VoceSpazio.Classe? { inv.filter { p == $0.percorso || p.hasPrefix($0.percorso + "/") }.max { $0.percorso.count < $1.percorso.count }?.classe }
+for p in tenere { prova(classe(p) == .necessario, "necessario: \(p) -> \(String(describing: classe(p)))") }
+for p in avanzi { prova(classe(p) == .avanzo, "avanzo: \(p) -> \(String(describing: classe(p)))") }
+for p in chiedere { prova(classe(p) == .chiedi, "da chiedere: \(p) -> \(String(describing: classe(p)))") }
+prova(inv.first { $0.percorso == hf }?.classe == .chiedi && inv.first { $0.percorso == hf }?.byte == 500, "modello intero nella vecchia cache: si chiede, e pesa quanto pesa")
+prova(inv.first { $0.percorso.hasSuffix(id[2] + ".mp4") }?.nome == "Il mare", "il video pubblicato ha il suo titolo")
+prova(Set(inv.map(\.percorso)).count == inv.count, "nessuna voce doppia")
+let peso = inv.reduce(Int64(0)) { $0 + $1.byte }
+prova(peso == Int64(10 * (tenere.count + avanzi.count + chiedere.count) + 500), "il totale torna (niente contato due volte): \(peso)")
+
+// senza database o senza chat non si giudica
+var cieco = stato; cieco.databaseLetto = false; cieco.foto = nil
+let ic = pulitore(cieco).inventario()
+prova(ic.filter { $0.gruppo == .video || $0.gruppo == .foto || $0.gruppo == .canali }.allSatisfy { $0.classe == .necessario }, "database illeggibile: video, foto e canali non si toccano")
+var senzaBase = stato; senzaBase.basePronto = false
+scrivi(C + "huggingface/hub/models--mlx-community--Qwen3.5-2B-4bit/blobs/x")
+prova(pulitore(senzaBase).inventario().first { $0.percorso.hasSuffix("Qwen3.5-2B-4bit") && $0.percorso.hasPrefix(C) }?.classe == .necessario, "la vecchia copia del modello base serve finche' non c'e' quella nuova")
+// chi scrive adesso
+scrivi(D + "Models/.nuovo-download/x", nuovo: true); scrivi(D + "Adattatori/.adesso-usb/x", nuovo: true)
+let ora = pulitore().inventario()
+prova(ora.filter { $0.percorso.contains(".nuovo-") || $0.percorso.contains(".adesso-") }.allSatisfy { $0.classe == .necessario }, "quello che si sta scrivendo non si tocca")
+try! fm.removeItem(at: casa.appendingPathComponent(D + "Models/.nuovo-download")); try! fm.removeItem(at: casa.appendingPathComponent(D + "Adattatori/.adesso-usb"))
+
+// percorsi cattivi
+let pu = pulitore()
+for p in ["Documents/../../fuori/segreto/foto.jpg", "/etc/passwd", "tmp/foto.jpg", "Documents/Collegata/foto.jpg", "Documents", "Documents/", "Documents//canaliai.json", "", "Library/Preferences/x"] {
+    prova(pu.togli([p], confermate: true).tolte.isEmpty, "rifiutato: \(p)")
+}
+for p in tenere + ["Documents/Videos", "Library/Application Support/ModelloBase", "Library/Application Support/tokens"] { prova(pu.togli([p], confermate: true).tolte.isEmpty, "mai, neanche confermato: \(p)") }
+prova(pu.togli(Set(chiedere), confermate: false).tolte.isEmpty, "senza conferma non si toglie niente di tuo")
+
+// pulizia automatica
+let e = pu.togliAvanzi()
+prova(e.saltate.isEmpty, "saltate: \(e.saltate)")
+for p in avanzi { prova(!ce(p), "tolto: \(p)") }
+for p in tenere + chiedere + [hf + "/blobs/pesi"] { prova(ce(p), "ancora li': \(p)") }
+prova(ce("segreto/foto.jpg", in: fuori) && ce("segreto/\(id[0]).caf", in: fuori), "fuori dall'app non e' cambiato niente")
+prova(ce(D + "Collegata") && ce(D + "Videos/\(id[4]).caf") && ce(D + "Models/.trappola-download"), "i collegamenti restano dove sono")
+prova(pu.togliAvanzi() == StorageCleaner.Esito(), "la seconda volta non c'e' niente da fare")
+
+// con la conferma: solo quello scelto
+let scelto = D + "Videos/\(id[2]).mp4"
+let k = pu.togli([scelto, hf], confermate: true)
+prova(k.tolte.count == 2 && k.byte == 510 && !ce(scelto) && !ce(hf) && ce(D + "Videos/vacanze.mp4"), "tolti solo i due scelti")
+// cambiato fra l'elenco e la conferma: il video e' tornato in uso
+var dopo = stato; dopo.video.insert("\(id[5]).mp4")
+prova(pulitore(dopo).togli([D + "Videos/\(id[5]).mp4"], confermate: true).tolte.isEmpty, "se nel frattempo serve, resta")
+
+// la cartella stessa e' un collegamento
+let finta = base.appendingPathComponent("finta"); try! fm.createDirectory(at: finta, withIntermediateDirectories: true)
+try! fm.createSymbolicLink(at: finta.appendingPathComponent("Documents"), withDestinationURL: casa.appendingPathComponent("Documents"))
+prova(pulitore(casa: finta).inventario().isEmpty, "Documents che e' un collegamento: non si guarda")
+
+// preferenze
+let chiavi = ["pcCode", "lanURL", "mlxModel", "largeModelTrying", "voceVelocita.it", "voceVelocita2.it-IT.x", "trending-\(id[0])", "trending-\(id[1])", "trending-altro", "googleClientId", "engine", "modelloScelto", "macStudio.testiCurati", "macStudio.aperti", "macStudio.aperto"]
+prova(Set(StorageCleaner.chiaviMorte(chiavi, canali: [id[0]])) == ["pcCode", "lanURL", "mlxModel", "largeModelTrying", "voceVelocita.it", "trending-\(id[1])", "macStudio.aperto"], "chiavi morte: \(StorageCleaner.chiaviMorte(chiavi, canali: [id[0]]))")
+
+print(errori == 0 ? "pulizia: tutte e \(fatte) le prove riuscite" : "pulizia: \(errori) prove fallite su \(fatte)")
+try? fm.removeItem(at: base)
+exit(errori == 0 ? 0 : 1)

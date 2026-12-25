@@ -214,7 +214,7 @@ private struct MessageRow: View {
                 if let id = message.projectId, let p = store.projects.first(where: { $0.id == id }) {
                     VideoCard(project: p)
                 }
-                if message.record != nil {
+                if message.record != nil || message.projectId != nil {
                     HStack(spacing: 18) {
                         Button { UIPasteboard.general.string = message.text } label: { Image(systemName: "doc.on.doc") }
                         Button { chat.rate(message, 1, store: store) } label: {

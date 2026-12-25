@@ -38,28 +38,32 @@ struct AgentsView: View {
                 }
                 USBSection()
 
-                Section("La squadra") {
-                    agent("Analista", "magnifyingglass", "Studia il canale appena collegato e ne ricava nicchia, tono, lingua e stile; legge le statistiche.")
-                    agent("Stratega", "lightbulb", "Sceglie argomenti nuovi, simili ai video andati meglio, senza ripetere quelli gia' fatti.")
-                    agent("Sceneggiatore", "text.quote", "Scrive la narrazione, il titolo, la descrizione e i tag.")
-                    agent("Critico", "star.leadinghalf.filled", "Dà un voto al copione; sotto 7/10 lo fa riscrivere.")
-                    agent("Regista", "video", "Sceglie scene 3D, forme e testi a schermo con le regole di cinematic-3d-video.")
-                    agent("QA", "checkmark.seal", "Controlla le regole (max 6 parole, scene >= 2 s, stili vari, area sicura).")
-                    agent("Editore", "calendar", "Programma l'uscita e carica il video sul canale giusto.")
-                }
-
-                Section("Registro") {
-                    if store.logs.isEmpty { Text("Ancora niente").foregroundStyle(.secondary) }
-                    ForEach(store.logs.reversed()) { l in
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("\(l.agent) · \(l.date.formatted(date: .omitted, time: .standard))").font(.caption.bold())
-                            Text(l.message).font(.caption)
-                        }
+                Section {
+                    NavigationLink { SquadraView() } label: { Label("La squadra", systemImage: "person.3") }
+                    NavigationLink { RegistroView() } label: {
+                        LabeledContent { Text(store.logs.last?.agent ?? "") } label: { Label("Registro", systemImage: "list.bullet.rectangle") }
                     }
                 }
             }
             .navigationTitle("Agenti")
         }
+    }
+}
+
+/// Chi fa cosa.
+struct SquadraView: View {
+    var body: some View {
+        List {
+            agent("Analista", "magnifyingglass", "Studia il canale appena collegato e ne ricava nicchia, tono, lingua e stile; legge le statistiche.")
+            agent("Stratega", "lightbulb", "Sceglie argomenti nuovi, simili ai video andati meglio, senza ripetere quelli gia' fatti.")
+            agent("Sceneggiatore", "text.quote", "Scrive la narrazione, il titolo, la descrizione e i tag.")
+            agent("Critico", "star.leadinghalf.filled", "Dà un voto al copione; sotto 7/10 lo fa riscrivere.")
+            agent("Regista", "video", "Sceglie scene 3D, forme e testi a schermo con le regole di cinematic-3d-video.")
+            agent("QA", "checkmark.seal", "Controlla le regole (max 6 parole, scene >= 2 s, stili vari, area sicura).")
+            agent("Editore", "calendar", "Programma l'uscita e carica il video sul canale giusto.")
+        }
+        .navigationTitle("La squadra")
+        .navigationBarTitleDisplayMode(.inline)
     }
 
     private func agent(_ name: String, _ icon: String, _ text: String) -> some View {
@@ -69,55 +73,110 @@ struct AgentsView: View {
     }
 }
 
-struct SettingsView: View {
+struct RegistroView: View {
     @EnvironmentObject var store: AppStore
+    var body: some View {
+        List {
+            if store.logs.isEmpty { Text("Ancora niente").foregroundStyle(.secondary) }
+            ForEach(store.logs.reversed()) { l in
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("\(l.agent) · \(l.date.formatted(date: .omitted, time: .standard))").font(.caption.bold())
+                    Text(l.message).font(.caption)
+                }
+            }
+        }
+        .navigationTitle("Registro")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+struct SettingsView: View {
     @AppStorage("googleClientId") private var clientId = ""
     @AppStorage("webResearch") private var webResearch = true
-    @State private var eliminaBase = false
 
     var body: some View {
         NavigationStack {
             Form {
-                ModelSection()
+                Section {
+                    NavigationLink { IntelligenzaView() } label: { Label("Intelligenza artificiale", systemImage: "brain") }
+                    NavigationLink { SpazioView() } label: { Label("Spazio e pulizia", systemImage: "internaldrive") }
+                }
                 PerformanceLink()
                 Section {
                     Toggle("Ricerche sul web prima di scrivere", isOn: $webResearch)
                 } footer: {
                     Text("Il Ricercatore legge su Wikipedia i fatti dell'argomento (gratis, senza chiavi) e li passa agli autori: ogni numero e ogni nome del copione viene ricontrollato li'. Se non trova abbastanza fatti il video non si fa. Se spegni le ricerche il video si fa, ma l'autopilota non lo carica da solo.")
                 }
-                MacStudioSection()
-                ModelImportSection()
-                Section {
-                    Toggle("Tieni sul telefono solo cio' che serve", isOn: $store.keepOnlyNeeded)
-                } footer: {
-                    Text("Il modello AI si carica solo mentre gli agenti scrivono e si libera subito dopo e prima del 3D. I file temporanei si cancellano da soli. I video pubblicati su YouTube da piu' di 3 giorni escono dal telefono: restano su YouTube.")
-                }
-                Section {
-                    DisclosureGroup("Avanzate") {
-                        Picker("Motore", selection: $store.engineKind) {
-                            ForEach(EngineKind.available) { Text($0.label).tag($0) }
-                        }
-                        Button("Elimina il modello base (libera 1,7 GB)", role: .destructive) { eliminaBase = true }
-                            .disabled(store.working)
-                    }
-                }
                 Section {
                     TextField("Client ID iOS", text: $clientId).textInputAutocapitalization(.never).autocorrectionDisabled()
                 } header: { Text("Google / YouTube") } footer: {
-                    Text("Google Cloud Console → nuovo progetto → abilita \"YouTube Data API v3\" → Schermata consenso OAuth (aggiungi i tuoi account come tester) → Credenziali → ID client OAuth di tipo iOS con il bundle ID qui sotto.")
+                    Text("Google Cloud Console → nuovo progetto → abilita \"YouTube Data API v3\" → Schermata consenso OAuth (aggiungi i tuoi account come tester) → Credenziali → ID client OAuth di tipo iOS con il bundle ID che trovi in Avanzate.")
                 }
-                Section("Informazioni") {
-                    LabeledContent("Bundle ID", value: Bundle.main.bundleIdentifier ?? "")
-                        .textSelection(.enabled)
-                    LabeledContent("Motore 3D", value: "cinematic-3d-video (MIT) + Three.js r170")
-                    LabeledContent("Video salvati in", value: "File > CanaliAI")
+                Section {
+                    NavigationLink { AvanzateView() } label: { Label("Avanzate", systemImage: "slider.horizontal.3") }
                 }
             }
             .navigationTitle("Impostazioni")
-            .confirmationDialog("Eliminare il modello base?", isPresented: $eliminaBase, titleVisibility: .visible) {
-                Button("Elimina", role: .destructive) { BaseModel.shared.elimina() }
-                Button("Annulla", role: .cancel) {}
-            } message: { Text("Senza modello gli agenti non possono scrivere. Quello che ha imparato resta, e il modello si puo' riscaricare.") }
         }
+    }
+}
+
+/// Il modello, quello che ha imparato e l'importazione a mano.
+struct IntelligenzaView: View {
+    var body: some View {
+        Form {
+            ModelSection()
+            ModelImportSection()
+        }
+        .navigationTitle("Intelligenza artificiale")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+struct AvanzateView: View {
+    @EnvironmentObject var store: AppStore
+    @State private var eliminaBase = false
+
+    var body: some View {
+        Form {
+            Section {
+                Picker("Motore", selection: $store.engineKind) {
+                    ForEach(EngineKind.available) { Text($0.label).tag($0) }
+                }
+                Button("Elimina il modello base (libera 1,7 GB)", role: .destructive) { eliminaBase = true }
+                    .disabled(store.working)
+            }
+            MacStudioSection()
+            Section("Informazioni") {
+                LabeledContent("Bundle ID", value: Bundle.main.bundleIdentifier ?? "")
+                    .textSelection(.enabled)
+                LabeledContent("Motore 3D", value: "cinematic-3d-video (MIT) + Three.js r170")
+                LabeledContent("Video salvati in", value: "File > CanaliAI")
+                NavigationLink("Crediti e licenze della voce") { LicenzeView() }
+            }
+        }
+        .navigationTitle("Avanzate")
+        .navigationBarTitleDisplayMode(.inline)
+        .confirmationDialog("Eliminare il modello base?", isPresented: $eliminaBase, titleVisibility: .visible) {
+            Button("Elimina", role: .destructive) { BaseModel.shared.elimina() }
+            Button("Annulla", role: .cancel) {}
+        } message: { Text("Senza modello gli agenti non possono scrivere. Quello che ha imparato resta, e il modello si puo' riscaricare.") }
+    }
+}
+
+struct LicenzeView: View {
+    var body: some View {
+        List {
+            Text(VoiceDisclosure.credits).font(.footnote)
+            ForEach(VoiceDisclosure.licenseFiles, id: \.self) { f in
+                if let t = VoiceDisclosure.license(f) {
+                    NavigationLink(f.replacingOccurrences(of: "-", with: " ")) {
+                        ScrollView { Text(t).font(.caption.monospaced()).frame(maxWidth: .infinity, alignment: .leading).padding() }
+                    }
+                }
+            }
+        }
+        .navigationTitle("Crediti e licenze")
+        .navigationBarTitleDisplayMode(.inline)
     }
 }

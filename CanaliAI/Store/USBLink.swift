@@ -184,10 +184,10 @@ final class USBLink: ObservableObject {
             return ", ma adesso il motore scelto e' \"\(k.label)\". Per usarlo scegli \"\(EngineKind.mlx.label)\" in Impostazioni > Avanzate > Motore."
         }
         if let importato = BaseModel.importatoAMano {
-            return ", ma adesso usi il modello importato \(importato), che non riceve gli aggiornamenti. Per usarlo scegli \"Automatico\" in Impostazioni > Modelli importati."
+            return ", ma adesso usi il modello importato \(importato), che non riceve gli aggiornamenti. Per usarlo scegli \"Automatico\" in Impostazioni > Intelligenza artificiale > Modelli importati."
         }
         return BaseModel.pronto
-            ? ": lo uso dalla prossima risposta. Se non ti piace, in Impostazioni puoi tornare a quello di prima."
+            ? ": lo uso dalla prossima risposta. Se non ti piace, in Impostazioni > Intelligenza artificiale puoi tornare a quello di prima."
             : ". Lo uso appena finisce il download del modello base (Impostazioni > Intelligenza artificiale)."
     }
 

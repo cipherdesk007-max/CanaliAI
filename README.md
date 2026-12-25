@@ -36,7 +36,8 @@ ricomincia ogni N ore.
 | **Rendering** | Come `render.mjs`, ma sull'iPhone: orologio virtuale, `window.seek(t)` fotogramma per fotogramma in una WKWebView, poi H.264 con AVAssetWriter. 1080×1920 o 1920×1080, 30 fps. | `Render/SceneRenderer.swift` |
 | **Voci** | Voce naturale Supertonic 3 dentro l'iPhone (circa 400 MB, scaricati una volta): più prese per frase e si tiene la migliore. Riserva: voci di Apple o la tua **Voce personale**. Ogni frase decide la durata della sua scena. | `Voice/`, `Render/VoiceEngine.swift` |
 | **YouTube multi-account** | OAuth con PKCE, un login per canale (anche brand account), token nel Portachiavi. Caricamento "resumable", pubblicazione programmata, flag "contenuto sintetico" attivo. | `YouTube/` |
-| **Memoria che migliora** | Per ogni canale: lezioni del Critico, correzioni del QA, confronto tra video più e meno visti. Il copione del video più visto diventa l'esempio da imitare. Tutto torna nei prompt di ogni nuovo video. | `Store/AppStore.swift`, `Agents/Agents.swift` |
+| **Memoria che migliora** | Per ogni canale: quello che dici tu, consigli del Critico, correzioni del QA, confronto tra video più e meno visti. Un curatore senza AI unisce i doppioni, toglie le lezioni contraddette o vecchie, tiene quelle confermate da visualizzazioni e 👍, e mette nei prompt solo quelle utili per argomento e ruolo. Si impara solo da testi controllati e mai da video bocciati. Si vede e si corregge in *Canali > canale > Memoria*. | `Agents/Curatore.swift`, `Store/MemoriaCanale.swift` |
+| **Spazio e pulizia** | Una volta per versione toglie da sola gli avanzi sicuri (rendering interrotti, scaricamenti a metà delle versioni vecchie). Video, modelli e tutto quello che non riconosce si tolgono solo con la tua conferma, in *Impostazioni > Spazio e pulizia*. | `Store/StorageCleaner.swift`, `Store/Pulizia.swift` |
 | **Critico** | Dà un voto al copione (gancio, fatti, ritmo); sotto 7/10 lo fa riscrivere. Ogni agente riprova da solo se il JSON non è valido. | `Agents/Agents.swift` |
 | **Sottotitoli** | Parola per parola, a gruppi di 4, con animazione "pop" e la parola detta colorata: la tecnica dei migliori Shorts. | `Resources/Scene/index.html` |
 | **Musica ed effetti** | Generati dall'app secondo stile e atmosfera, con i tagli sul battito; si abbassano quando parla la voce; nessun copyright. | `Render/MusicEngine.swift`, `Render/SFXEngine.swift`, `Render/AudioMaster.swift` |
@@ -47,10 +48,9 @@ ricomincia ogni N ore.
 ## Da Off Grid AI e colibri
 
 - **[Off Grid AI](https://github.com/off-grid-ai/OGAM)** (MIT, React Native + llama.cpp): da qui vengono la politica "un modello alla volta"
-  (il modello MLX viene scaricato dalla memoria prima del rendering 3D) e il collegamento a server compatibili OpenAI sulla rete locale.
+  (il modello MLX viene scaricato dalla memoria prima del rendering 3D).
   Il codice non è copiato: Off Grid è in React Native, CanaliAI è Swift nativo.
-- **[colibri](https://github.com/JustVugg/colibri)** gira su Mac/PC, non sull'iPhone. È utile come "cervello grande" in casa:
-  `coli serve` espone un'API compatibile OpenAI su `http://IP-DEL-MAC:8000/v1`. Imposta l'indirizzo in *Impostazioni → Server sulla rete di casa*.
+- **[colibri](https://github.com/JustVugg/colibri)** gira su Mac/PC, non sull'iPhone: le idee riprese sono in `docs/motore.md`.
 
 ## Compilare il file .ipa (dettagli)
 

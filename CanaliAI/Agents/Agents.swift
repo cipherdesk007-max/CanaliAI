@@ -16,7 +16,7 @@ enum AgentError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .noModel:
-            "Nessun modello AI attivo, quindi non posso scrivere il video. Apri Agenti, scegli il motore \"MLX sull'iPhone\", scarica o importa il modello e riprova."
+            "Nessun modello AI attivo, quindi non posso scrivere il video. Scarica o importa il modello in Impostazioni > Intelligenza artificiale (il motore si sceglie in Impostazioni > Avanzate) e riprova."
         case .engine(let why): "Il modello AI non e' partito, il video non e' stato fatto. Motivo: \(why)"
         case .rejected(let why): why
         }

@@ -55,6 +55,7 @@ final class ChatStore: ObservableObject {
         guard let i = messages.firstIndex(where: { $0.id == m.id }) else { return }
         messages[i].rating = messages[i].rating == value ? nil : value
         save()
+        if let p = m.projectId { store.vota(p, messages[i].rating) }
         if value < 0, messages[i].rating == -1 {
             post("Ok, dimmi cosa cambiare e lo imparo per i prossimi video.")
         }

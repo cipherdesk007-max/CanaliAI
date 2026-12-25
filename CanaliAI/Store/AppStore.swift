@@ -34,9 +34,9 @@ final class AppStore: ObservableObject {
     @Published var continuous: Bool = UserDefaults.standard.bool(forKey: "continuous") {
         didSet { UserDefaults.standard.set(continuous, forKey: "continuous") }
     }
-    /// Tiene sul telefono solo quello che serve: i video gia' pubblicati su YouTube da piu' di 3 giorni
-    /// vengono tolti dal telefono (restano su YouTube; titolo, copione e statistiche restano nell'app).
-    @Published var keepOnlyNeeded: Bool = UserDefaults.standard.object(forKey: "keepOnlyNeeded") as? Bool ?? true {
+    /// I video gia' pubblicati su YouTube da piu' di 3 giorni si tolgono da soli dal telefono (restano su YouTube; titolo, copione
+    /// e statistiche restano nell'app). Solo se l'hai acceso tu: altrimenti si propone in Impostazioni > Spazio e pulizia.
+    @Published var keepOnlyNeeded: Bool = UserDefaults.standard.object(forKey: "keepOnlyNeeded") as? Bool ?? false {
         didSet { UserDefaults.standard.set(keepOnlyNeeded, forKey: "keepOnlyNeeded"); if keepOnlyNeeded { cleanStorage() } }
     }
     @Published var everyHours: Int = max(1, UserDefaults.standard.integer(forKey: "everyHours")) {
@@ -77,30 +77,16 @@ final class AppStore: ObservableObject {
         if !FileManager.default.fileExists(atPath: dbURL.path) { save() }  // cosi' il Mac (USB) trova l'app
         PrimoPiano.avvia()
         MacStudio.shared.avvia(self)
+        Pulizia.shared.avvia(self)
     }
 
-    /// Impostazioni messe a mano in File > CanaliAI (canaliai-setup.json).
-    /// Si applicano una volta, poi il file viene rinominato in canaliai-setup.applied.json.
+    /// Pezzi di rendering interrotti e, se l'hai chiesto, i video gia' pubblicati. Il resto lo fa Pulizia, con la conferma.
     func cleanStorage() {
-        guard keepOnlyNeeded else { return }
-        let fm = FileManager.default
-        var freed: Int64 = 0
-        for i in projects.indices where projects[i].status == .uploaded && projects[i].youtubeVideoId != nil
-            && (projects[i].publishAt ?? projects[i].createdAt) < Date().addingTimeInterval(-3 * 86400) {
-            for name in [projects[i].videoFile, projects[i].thumbnailFile].compactMap({ $0 }) {
-                let u = videosDir.appendingPathComponent(name)
-                freed += (try? fm.attributesOfItem(atPath: u.path)[.size] as? Int64) ?? 0
-                try? fm.removeItem(at: u)
-            }
-            projects[i].videoFile = nil
-            projects[i].thumbnailFile = nil
+        if keepOnlyNeeded { togliPubblicati(Set(projects.filter(\.daTogliere).compactMap(\.videoFile))) }
+        guard !working else { return }
+        for n in (try? FileManager.default.contentsOfDirectory(atPath: videosDir.path)) ?? [] where StorageCleaner.diRendering(n) {
+            try? FileManager.default.removeItem(at: videosDir.appendingPathComponent(n))
         }
-        // avanzi di rendering interrotti
-        for f in (try? fm.contentsOfDirectory(at: videosDir, includingPropertiesForKeys: nil)) ?? []
-        where f.lastPathComponent.hasSuffix(".video.mp4") || ["caf", "m4a"].contains(f.pathExtension) {
-            if busy == nil { try? fm.removeItem(at: f) }
-        }
-        if freed > 0 { save(); log("Spazio", String(format: "liberati %.0f MB (video gia' su YouTube)", Double(freed) / 1_048_576)) }
     }
 
     /// Video rimasti "in rendering" perche' l'app si era chiusa a meta': tornano bozze, pronti da rifare con un tocco.
@@ -122,6 +108,8 @@ final class AppStore: ObservableObject {
         Task { await MLXEngine.shared.avvisoMemoria() }
     }
 
+    /// Impostazioni messe a mano in File > CanaliAI (canaliai-setup.json).
+    /// Si applicano una volta, poi il file viene rinominato in canaliai-setup.applied.json.
     func applySetupFile() {
         let url = docs.appendingPathComponent("canaliai-setup.json")
         guard let data = try? Data(contentsOf: url),

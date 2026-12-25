@@ -17,8 +17,6 @@ extension AppStore {
         ChannelFolder.write(c, mine: projects.filter { $0.channelId == c.id }, all: projects, trending: cachedTrending(c), docs: docs)
     }
 
-    func writeAllChannelFolders() { for c in channels { writeChannelFolder(c) } }
-
     /// Brand: l'agente scrive descrizione + parole chiave, poi (se il canale e' collegato) le mette su YouTube.
     func refreshBranding(_ channel: Channel) async -> String {
         let c = self.channel(channel.id) ?? channel
@@ -27,7 +25,7 @@ extension AppStore {
         let trend = c.isConnected ? await trending(for: c).map(\.title) : []
         guard let brand = await team.brand(channel: c, bestTitles: best.isEmpty ? mine.suffix(5).map(\.youtubeTitle) : best, trending: trend),
               !brand.description.isEmpty else {
-            return "Non sono riuscita a scrivere la descrizione (serve il modello AI: Agenti > scarica il modello)."
+            return "Non sono riuscita a scrivere la descrizione (serve il modello AI: Impostazioni > Intelligenza artificiale)."
         }
         let dir = ChannelFolder.folder(c, docs: docs)
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
@@ -83,7 +81,7 @@ extension AppStore {
         if c.isConnected { team.memory.trending = await trending(for: c).map(\.title) }
         let s = shorts > 0 ? await team.strategist(channel: c, history: history, count: shorts, performance: perf, long: false) : []
         let l = longs > 0 ? await team.strategist(channel: c, history: history + s, count: longs, performance: perf, long: true) : []
-        guard !(s.isEmpty && l.isEmpty) else { return "Lo Stratega non ha risposto (serve il modello AI: Agenti > scarica il modello)." }
+        guard !(s.isEmpty && l.isEmpty) else { return "Lo Stratega non ha risposto (serve il modello AI: Impostazioni > Intelligenza artificiale)." }
         // stessa alternanza dell'autopilota: due Shorts, poi un lungo
         var plan: [String] = [], si = 0, li = 0
         while si < s.count || li < l.count {

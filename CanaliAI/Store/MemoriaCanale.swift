@@ -97,10 +97,10 @@ extension AppStore {
         if c.lessons.count < prima.lessons.count { log("Memoria", "\(c.title): messe da parte \(prima.lessons.count - c.lessons.count) lezioni (Canali > \(c.title) > Memoria)") }
     }
 
-    /// 👍 e 👎 sotto un video. Toccando di nuovo si toglie il voto.
-    func vota(_ id: UUID, _ v: Int) {
+    /// 👍 e 👎 sotto un video; nil = voto tolto.
+    func vota(_ id: UUID, _ v: Int?) {
         guard let i = projects.firstIndex(where: { $0.id == id }) else { return }
-        projects[i].voto = projects[i].voto == v ? nil : v
+        projects[i].voto = v
         save()
         curaMemoria(projects[i].channelId)
     }

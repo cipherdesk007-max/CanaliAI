@@ -82,7 +82,6 @@ struct ChannelSettingsView: View {
     @State private var topic = ""
     @State private var voices: [AVSpeechSynthesisVoice] = []
     @State private var openProject: VideoProject?
-    @State private var initialLessons: [String] = []
     @State private var browser: BrowserLink?
     @StateObject private var preview = VoicePreview()
 
@@ -133,12 +132,10 @@ struct ChannelSettingsView: View {
                 Text("Aspetto automatico: lo decide l'argomento e non si ripete negli ultimi video. Lo puoi cambiare anche nel singolo video, nell'editor. Video lunghi: 4-6 minuti in 16:9, spiegati a capitoli (con i capitoli di YouTube nella descrizione). Gli Shorts sono sempre 9:16 quando il canale fa entrambi.")
             }
             Section {
-                if c.lessons.isEmpty { Text("Ancora nessuna lezione: si riempie da sola con i video.").foregroundStyle(.secondary) }
-                ForEach(c.lessons, id: \.self) { Text($0).font(.caption) }
-                    .onDelete { c.lessons.remove(atOffsets: $0) }
-            } header: { Text("Memoria del canale (\(c.lessons.count))") } footer: {
-                Text("Lezioni imparate dal Critico, dal QA e dalle visualizzazioni: gli agenti le rileggono a ogni video. Scorri per cancellarne una.")
-            }
+                NavigationLink { MemoriaCanaleView(channelId: channelId) } label: {
+                    LabeledContent { Text("\(store.channel(channelId)?.lessons.count ?? 0)") } label: { Label("Memoria", systemImage: "book.closed") }
+                }
+            } footer: { Text("Cosa ha imparato questo canale: puoi leggere, correggere e cancellare.") }
             Section("YouTube (browser interno)") {
                 Button { browser = BrowserLink(url: YouTubeLinks.studio(c.youtubeChannelId)) } label: {
                     Label("Apri YouTube Studio", systemImage: "slider.horizontal.3")
@@ -171,7 +168,7 @@ struct ChannelSettingsView: View {
         .navigationTitle(c.title)
         .sheet(item: $browser) { WebBrowser(url: $0.url).ignoresSafeArea() }
         .onAppear {
-            if let ch = store.channel(channelId) { c = ch; initialLessons = ch.lessons }
+            if let ch = store.channel(channelId) { c = ch }
             reloadVoices()
         }
         .onChange(of: c.language) { reloadVoices() }
@@ -241,8 +238,6 @@ extension ChannelSettingsView {
         latest.mix = c.mix
         latest.look = c.look; latest.brandPalette = c.brandPalette
         latest.lookLocked = c.look == nil ? nil : (c.lookLocked ?? true)
-        let removed = Set(initialLessons).subtracting(c.lessons)
-        latest.lessons.removeAll { removed.contains($0) }
         store.update(latest)
     }
 }

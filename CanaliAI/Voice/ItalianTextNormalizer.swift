@@ -13,11 +13,6 @@ enum ItalianTextNormalizer {
         var spoken: String = ""
     }
 
-    /// Tutto il testo da leggere in una riga.
-    static func spokenText(_ text: String) -> String {
-        tokens(text).map(\.spoken).filter { !$0.isEmpty }.joined(separator: " ")
-    }
-
     static func tokens(_ text: String) -> [Token] {
         var toks = split(text)
         let clean = toks.map { cleaned($0.raw) }

@@ -155,17 +155,6 @@ actor MLXEngine: LLMEngine {
 
     // MARK: API usata dall'app
 
-    /// Carica il modello (e l'adattatore) senza generare niente.
-    func preload() async throws {
-        #if canImport(MLXLLM)
-        await entra()
-        defer { esci() }
-        _ = try await carica()
-        #else
-        throw LLMError.unavailable(Self.nonCompilato)
-        #endif
-    }
-
     func complete(system: String, prompt: String) async throws -> String {
         try await davanti { try await self.completa(system: system, prompt: prompt) }
     }
