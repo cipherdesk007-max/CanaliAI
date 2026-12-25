@@ -1,0 +1,307 @@
+# YT Manager AI: il progetto unico
+
+Studio chiuso il 25/12/2026. Nessun codice dell'app toccato. Da qui si costruisce: se un altro documento dice il contrario, vale questo.
+
+**Segni.** MISURATO = contato qui, con il come. LETTO = pagina o codice aperto. LETTO-estratto = visto solo nel riassunto di una ricerca, da riaprire. IPOTESI = da verificare, con la prova accanto. RIFERITO = detto da altri senza file di prova: non si usa per decidere.
+**Prove sul telefono** (dettagli in `chip.md` 9): M1 memoria, M2 un fotogramma smontato, M3 codifica nella pagina, M4 velocita' dell'AI, M5 tre Short di fila. **Prove sui testi** (`ai.md` 7.3): P1-P9.
+**Prove in** `video.md`, `ai.md`, `chip.md`, `resa.md`, `prodotto.md`, tutti nella stessa cartella e corretti dopo la critica.
+
+**Quattro cose che oggi nessuno sa**, e che possono cambiare il piano:
+1. Come si muovono, parlano e finiscono i due Short d'esempio: ne abbiamo visto 2 e 3 fotogrammi diversi, non i video.
+2. Un solo tempo vero dell'iPhone 15 Pro Max.
+3. Se il modello 4B sa scrivere una spiegazione con immagini. Nessuna prova dall'inizio alla fine.
+4. Quale Mac del 2017 e' (scheda grafica e macOS).
+
+---
+
+## 1. Obiettivo e principi
+
+**Obiettivo:** una persona scrive "perche' il finestrino dell'aereo ha un buco?" e riceve uno Short di 32-45 secondi in cui **ogni frase si vede succedere**, con misure vere e un aspetto che regge accanto ai due esempi.
+
+| # | Principio | Perche' | Stato |
+|---|---|---|---|
+| 1 | L'immagine E' il ragionamento | Nei fotogrammi degli esempi la frase corrisponde a cio' che si vede: distanza che cala, tetto che diventa giardino. Da noi l'oggetto scelto per parole e' giusto 18 volte su 48 | MISURATO, un solo lettore |
+| 2 | Prima perche', poi frase e immagine insieme | Scrivere il testo e cercare dopo un oggetto produce decorazioni. Voce e immagine contemporanee aiutano a capire: d mediana 1,31, 8 prove su 8 ([Mayer](https://www.cambridge.org/core/books/abs/multimedia-learning/temporal-contiguity-principle/2236655CB3759154DF148595FF2EC1FC)), ma sono lezioni, non Short | LETTO-estratto; che P1 vinca e' IPOTESI |
+| 3 | Il modello sceglie cosa e perche', il codice calcola dove, quanto, quando | Anche i modelli grandi azzeccano il significato (0,8) e sbagliano la geometria (0,35) ([P3D-Bench](https://arxiv.org/html/2606.11152)) | LETTO |
+| 4 | Un numero ha una sola origine: la scheda del fatto | Da li' vanno nella voce, nella scritta e nel righello. Oggi il righello sbaglia di 12 volte | MISURATO, `resa.md` 5 |
+| 5 | Correggere prima della parte cara | 15 immagini ferme costano l'1,3% dei fotogrammi di uno Short | conto |
+| 6 | Si salva a pezzi, si rifa' un pezzo | iOS ferma il 3D appena si esce dall'app; un difetto non deve costare tutto | LETTO, `chip.md` 2 |
+| 7 | Una sola scena per due macchine | Una correzione vale per iPhone e Mac. E' gia' cosi' (`training/pc/studio/pagina.js`) | LETTO |
+| 8 | Prima un video bello, poi l'app | Con un solo Short al livello giusto si scopre quasi tutto cio' che manca; con venti schermate no | scelta |
+| 9 | Dire cosa non si e' visto o non si sa | Un numero falso e' peggio di nessun numero | scelta |
+
+---
+
+## 2. Architettura
+
+```
+TELEFONO (decide sempre lui)
+ frase o link
+   -> FONTI (codice) -> NOTAIO -> SPIEGATORE -> AUTORE          modello 4B in memoria
+   -> [modello fuori] COMPILATORE -> IMMAGINI FERME -> CONTI     3D in memoria
+   -> [modello dentro] OCCHIO -> RIPARATORE (max 2 giri)
+   -> SCHEDA DEL VIDEO  <- l'utente: "Fallo" o "cambia questa"
+   -> VOCE -> TEMPI DELLE PAROLE -> LINEA DEL TEMPO
+   -> RESA per atti  (telefono, oppure Mac col cavo: mai meta' e meta')
+   -> musica e unione -> CONTROLLO -> l'utente: "Programma" -> YOUTUBE
+   -> REGISTRO e numeri dopo 7 giorni
+```
+
+- **Modello e 3D mai insieme in memoria.** Perche': fino a 3,2 GiB di modello piu' il 3D su 8 GB fa chiudere l'app. La regola c'e' gia' (`cediAl3D`). Costa due caricamenti, non dieci.
+- **5 chiamate al modello** (Notaio, Spiegatore, Autore, Occhio, Riparatore), piu' una se l'idea la deve trovare l'app. Spariscono Art director, Regista e il voto del Critico: scelgono etichette o giudicano se stessi (`ai.md` 2).
+- **Ogni passo scrive un file** in una cartella del progetto (`fatti.json`, `atti.txt`, `scena.json`, `voce.wav`, `tempi.json`, `atto-1.mp4`...). Perche': si riparte da li' e si capisce chi ha sbagliato.
+
+---
+
+## 3. I contratti
+
+### 3.1 Copione: atto -> frasi -> immagini
+Un solo formato per tutti. Chiude quattro definizioni che si contraddicevano.
+
+| Livello | Che cos'e' | Quanti, in 38 s |
+|---|---|---|
+| Atto | **una causa**, una sola scena 3D | 4-5 |
+| Frase | cio' che si sente, massimo 18 parole, gancio 12 | 9-10 (1-2 per atto, 3 in apertura o chiusura) |
+| Immagine | un cambio che si vede: stato, taglio, piano | 12-18 (2-4 per atto) |
+
+Righe corte, non JSON:
+```
+D  Perche' il finestrino dell'aereo ha un buco?
+R  Tiene pronta la lastra di riserva
+A2 causa: lo sforzo va tutto alla lastra esterna | scena: lastre pezzi=3 foro=mezzo
+F4 Il buco sta nella lastra di mezzo, e fa passare quell'aria. | S3
+ buco    | lastra.mezzo | attraversa | prima: aria da un lato | dopo: aria da due lati | macro
+ passare | aria         | riempie    | prima: vuoto           | dopo: pieno            | sezione
+```
+- **Perche' righe:** MISURATO col vocabolario Qwen3.5 (`tmp-mlx/token_copione.py`), un copione intero costa **571-665 token** contro 1.487-1.608 in JSON. Una riga rotta non butta le altre. Manca il conto di "prima/dopo": stima +20% (IPOTESI).
+- **Perche' una grammatica che obbliga la forma:** da testo a 3D, in P3D-Bench, gli errori principali sono di sintassi (73% e 50%). Libero nello Spiegatore, vincolato in Notaio e Autore. Libreria da provare: [mlx-swift-structured](https://github.com/petrukha-ivan/mlx-swift-structured) (LETTO-estratto; compatibilita' con la 3.33.0 da controllare). Piano B: si rilegge riga per riga e si richiede solo quella rotta.
+- **Bloccano:** nessun fatto senza fonte; niente saluti ne' "iscriviti"; ogni immagine ha un evento e una parola presente nella frase; la fine risponde al gancio; durata 25-50 s. **Avvisano soltanto:** durata della prima immagine, 1-4,5 s per immagine, mediana 2-3,5 s. Perche' solo avvisi: la fonte e' una guida di un venditore ([ReelPantry](https://www.reelpantry.com/guides/how-to-make-animated-explainer-videos-like-zack-d-films)) non riaperta. Diventano blocchi dopo aver contato a mano 20-30 Short.
+
+**Scheda del fatto:** `S3 | soggetto | proprieta' | valore | unita' | condizione | citazione esatta | sito`. Il codice controlla che la citazione esista davvero nella pagina e contenga valore e unita'. Il modello scrive `{S3}`, il numero lo mette il codice.
+
+### 3.2 Scena
+```
+scena: costruttore + parametri di significato        (mai coordinate scritte dal modello)
+soggetti: nome -> gruppo 3D, ancora per etichette, unita' propria, tinta nella mappa piatta
+eventi: avvicina allontana zoom_scala seziona apre attraversa scorre riempie conta confronta trasforma cede accende sorvola
+stato(t): dipende SOLO da t e dal seme
+```
+- **Perche' solo da t:** cosi' si salta a un istante, si rifa' un atto, e due macchine danno la stessa immagine. Il Mac lavora gia' con questa ipotesi (LETTO, `fai_video.py`). Prova: stesso fotogramma chiesto in ordine diverso = stessi pixel.
+- **Livello alto:** costruttori fatti bene da noi. **Riserva:** la scultura libera di `scrive/`, che entra solo se il soggetto viene riconosciuto alla cieca; poi foto vera con licenza; poi si cambia evento. Mai una forma astratta.
+- **Salti di scala** (labbra 3,13 mm -> atomi 1,79 nm, 1,75 milioni di volte): ogni soggetto resta nella **sua** unita', quindi i numeri del computer non perdono precisione; durante il salto i due gruppi convivono 0,6-3 s con ingrandimento e dissolvenza, e cambia solo l'unita' della misura. `scienza.js` (`passi`, `salto`, `preparaMisura`) lo fa gia' (LETTO). Manca: agganciare il salto alla parola e caricare il secondo soggetto prima (tetto texture 0,4 GB per i due insieme).
+- **Righello:** `valore scritto = pixel della linea x scala della camera`. Non lo scrive mai il copione. Errore massimo 5%.
+- **Tetto triangoli** per passata: 1,2 milioni finche' M2 non dice altro. Oggi le citta' intere ne hanno 2-7 milioni, i luoghi da soli 0,2-1,2 (MISURATO, `chip.md` 4.4 bis).
+
+### 3.3 Linea del tempo
+- Unita': il fotogramma, 30 al secondo. La voce comanda: i suoi tempi diventano fotogrammi, le azioni si agganciano alla parola, la musica si adatta dopo.
+- Movimento che parte 0,1-0,2 s prima della parola e arriva sulla parola: **IPOTESI**. Gli studi dicono "insieme e' meglio che dopo", non decimi di secondo. Prova: tre versioni a 0 / 0,15 / 0,4 s, senza dire quale.
+- Da dove vengono i tempi: sezione 3.5. Se una parola non si trova, l'evento parte a inizio frase e resta un segno nel registro.
+- **Pezzo = atto**, che comincia con un fotogramma completo e non dipende dal precedente. Per salvare e ripartire: [`AVAssetWritingPlanner`](https://developer.apple.com/documentation/avfoundation/avassetwritingplanner), nuovo in **iOS 27**. LETTO: scrive a segmenti e, se l'app viene chiusa di colpo, riparte "at the first step that wasn't previously completed"; evita difetti fra un segmento e l'altro. Risolve quasi da solo ripresa, calore e "rifai la scena 3". Da provare in LiveContainer.
+- Piano B: un mp4 per atto, uniti senza ricomprimere con `AVMutableComposition`, come fa gia' `Muxer` per l'audio.
+
+### 3.4 Resa
+**Motore: Three.js/WebGL 2 corretto, modelli preparati una volta in Blender.** E' una **decisione di costo**: evita di riscrivere tutto e vale su due macchine. Non e' dimostrato che basti. Si riapre se, dopo i primi 13 punti di `resa.md` 9, un confronto alla cieca dice "non basta" e il motivo e' la luce.
+
+**Tabella unica dei campioni** (sostituisce quelle di `chip.md` e `resa.md`). Tempi IPOTESI, 1080x1920, senza cattura:
+
+| Tipo di immagine | Campioni | Luce ambiente e ombre | A freddo | A caldo (x1,67) |
+|---|---|---|---|---|
+| Sezione, schema, oggetto medio | 8 | cupola con ombre + riempimento debole | 102 ms | 170 ms |
+| Primo piano di pelle, cellule, atomi | 16 | idem | 205 ms | 342 ms |
+| Luogo isolato | 8 | sole + occlusione della citta' che c'e' gia' | 80 ms | 133 ms |
+| Citta' intera | 8 | idem | **ignoto** | **ignoto** |
+| Immagini ferme della scheda | 16 | come il video | - | - |
+
+Mai sotto 8: sotto, crescono scintille e copie, e a 4 si accende un altro antialias che mangia 100 MB. I primi piani a 16 stanno sotto un terzo del video. M2 conferma o cambia i numeri; se cambia, si cambia **questa** tabella.
+
+**Aspetto, dagli esempi (MISURATO sui fotogrammi):** un soggetto enorme; fondo o vuoto nero o mondo intero; quasi tutto grigio e **un solo** colore forte sul protagonista; neri veri (5% piu' scuro: 0,02 nella scienza, 0,09-0,13 nei luoghi, da noi 0,32); foschia solo lontano; un riflesso piccolo; niente controluce colorato.
+**Correzioni subito:** filtro delle scintille (da solo 26,3 -> 16,7 per mille), rilievo a meta', luce rossa al 25%, controluce al 30% (tutti e quattro: 5,2). Provate su una scena ferma a 360x640: si rifanno a grandezza vera su tre soggetti in movimento prima di dirle risolte.
+
+**Testi dentro l'immagine.** Oggi sottotitoli, etichette e misure sono HTML e SVG sopra il 3D: chi codifica dalla pagina li perderebbe. **La soluzione esiste gia'**: `pagina.js` del Mac disegna quegli stessi testi nel canvas passando da un SVG in `data:`. Ho controllato il codice di WebKit: un'immagine da `data:` e' considerata pulita prima ancora del controllo che di solito blocca questi SVG (LETTO, [`CanvasImageSource+OriginClean.cpp`](https://github.com/WebKit/WebKit/blob/main/Source/WebCore/html/canvas/CanvasImageSource%2BOriginClean.cpp)). Quindi puo' funzionare anche su iPhone. Prova in M3: "perche' e' piu' 3,13 mm", accenti, grassetto, font incorporato, una emoji; confronto a grandezza vera. Piano B: testi disegnati con `fillText`. Piano C: cattura di oggi.
+
+**Codifica.** Prima scelta WebCodecs nella pagina, se M3 passa (300 fotogrammi su 300, attesa sotto 12 ms, nessuna differenza visibile). Serve che l'interruttore di WebKit sia acceso nelle app (`defaultPeerConnectionEnabledAvailable()`): non garantito. Altrimenti resta `takeSnapshot`: circa 40 s in piu' a Short, niente di rotto.
+
+### 3.5 Voce e suono
+- **Voce di serie: Supertonic 3**, gia' nell'app. Nelle prove automatiche errori di parola 0-0,057 (`spec/voce-candidati.md`). **Nessuno l'ha ascoltata per giudicarla.** Il progetto e' stato chiuso dagli autori: "Development and support have ended" (LETTO, [README](https://github.com/supertone-inc/supertonic)). Conseguenza: si congela la copia che abbiamo (`v3-dentro`, 401 MB, con impronta) e la licenza.
+- **Riserva 1: Kokoro-82M**, Apache-2.0, dice il tempo vero di ogni suono; da chiarire la licenza del pezzo che legge l'italiano. **Riserva 2:** voce Apple.
+- **Tempi delle parole.** Supertonic non li da'. Oggi l'app li stima dalle sillabe e dalle pause. **MISURATO ora** (`tmp-voce/conf.js`): la stessa funzione dell'app contro i tempi veri di Kokoro, 27 frasi dei nostri copioni, 226 parole: errore mediano **65 ms** (2 fotogrammi), 95% entro 215 ms, massimo 510, e in media 56 ms **in ritardo**. Gli errori grossi stanno in una frase con una virgola prima di "e" e una coi due punti. Basta per cambiare immagine; **non basta** per provare anticipi di un decimo. E' una misura con la voce di riserva: con Supertonic puo' cambiare. Due rimedi: anticipare tutto di 56 ms; per la sola parola che fa partire l'evento usare un tempo vero, provando [`SpeechTranscriber`](https://developer.apple.com/documentation/speech/speechtranscriber) di Apple, che puo' dare i tempi dell'audio (LETTO; italiano da verificare). Obiettivo: 95% entro 100 ms su 50 frasi.
+- **Pronuncia:** 50 frasi con numeri, unita', nomi stranieri e sigle, ascoltate dall'utente: massimo 2 errori. "Senti" sulla scheda e "si dice cosi'" salvato per canale.
+- **Suono:** -14 LUFS, musica 19 dB sotto la voce (MISURATO su 9 brani: gia' giusto). Un suono solo se nella scena succede qualcosa.
+
+### 3.6 Giudizio
+1. **Conti** (codice, blocca). Mappa a colori piatti. **Copertura = pixel del soggetto / (1080x1920)**, nell'istante dell'evento. Unica definizione. Provvisorio: primo quadro, macro e sezione 40%; medio 25%; panorama 15%. Poi: testi non sovrapposti e fra y 288 e 1248, righello entro 5%, **evento avvenuto** (se "avvicina", la distanza cala), immagine non nera, scintille, neri.
+2. **Occhio** (modello che vede, non decide). "Elenca 3 cose che vedi", senza dirgli il titolo. Puo' bocciare solo dopo aver riconosciuto l'80% dei soggetti su 100 fotogrammi votati (P8).
+3. **Riparatore:** un difetto, un campo, massimo 2 giri. Se la nuova e' peggiore si tiene la vecchia.
+4. **Persona:** la scheda prima, il video dopo.
+5. **Verita' del disegno.** Un disegno sbagliato inganna piu' di una frase. Ogni costruttore ha una **scheda visiva**: proporzioni, versi, cosa e' semplificato, due fonti, data. La si controlla una volta, a mano, quando nasce. Se qualcosa e' ingrandito per farlo vedere, a schermo c'e' "esagerato".
+   Fonti in ordine: enti, universita', musei, riviste; poi enciclopedie; poi stampa. Forum e siti copiati mai da soli. Un fatto sorprendente vuole due siti indipendenti o "secondo...". Salute, soldi, legge, politica: mai in automatico.
+
+### 3.7 Pubblicazione
+- Il tasto dice visibilita' e ora: "Programma: pubblico, domani 19:10". Prima di quel tasto niente esce, salvo "Fa lui", acceso apposta e offerto dopo 5 video accettati senza correzioni.
+- **`containsSyntheticMedia` sempre vero**, piu' la riga in descrizione. Perche': la licenza della voce chiede di dire in modo chiaro che il contenuto e' generato (LETTO, `VoiceDisclosure.swift`). YouTube dichiara che l'etichetta non cambia il posizionamento ([blog](https://blog.youtube/news-and-events/improving-ai-labels-viewers-creators/), LETTO-estratto).
+- Massimo 1 al giorno; avviso a 2 e blocco a 4 automatici in 24 ore. YouTube non pubblica soglie: scelta nostra contro la regola spam.
+- Diversita': domanda, soggetto, struttura e musica confrontati con gli ultimi video. La scheda dice "di nostro c'e'...": se e' vuoto, l'automatico non pubblica.
+- Dopo il caricamento si leggono stato e motivo di un rifiuto. Oggi l'app non lo fa.
+
+### 3.8 Il Mac Intel del 2017
+Nessun rapporto lo copriva. Il programma c'e' gia' in `v3-uno/training/pc`.
+
+| Cosa | Stato |
+|---|---|
+| Che Mac e' | **ignoto**. Possibili: Iris Plus 640, HD 630 + Radeon Pro 555/560, Radeon Pro 570/575/580. macOS massimo Ventura 13 (LETTO-estratto, [lowendmac](https://lowendmac.com/?p=54939), [MacRumors](https://www.macrumors.com/2022/06/06/macos-ventura-compatibility)) |
+| Come saperlo | avviare "misura" di `fai_video.py`: scrive scheda grafica, ms a fotogramma, tempo della voce (LETTO) |
+| Come lavora | Chrome senza finestra apre la **stessa pagina** del telefono, 8 campioni, pezzi da 150 fotogrammi uniti senza ricomprimere |
+| Cavo | file in `Documents/lavori-mac`, scritti per intero e con impronta. Se il Mac tace 60 s il telefono si riprende il lavoro (LETTO, `PROTOCOLLO.md`) |
+| Lavoro diviso | **no**: un video lo fa una macchina sola. Perche': due schede grafiche e due codificatori possono dare colori diversi a meta' video |
+| Stesso aspetto | da provare: 10 fotogrammi, telefono contro Mac, differenza media sotto 2 su 255 (IPOTESI) e nessuna differenza a occhio |
+| Cavo vero con iOS 27 | **mai provato**. `pymobiledevice3` cita iOS 27 ma il README non parla della via file che usiamo noi (LETTO) |
+| Aggiornamenti | Chrome dalla 151 chiede macOS 13 ([9to5Mac](https://9to5mac.com/2026/01/12/google-chrome-151-to-drop-support-for-macos-12-monterey/), LETTO-estratto): prima o poi lascera' anche Ventura. **Fissare una versione** di Chrome for Testing |
+| Blender | non per i video: Cycles non usa piu' quelle schede dalla 4.3 e avrebbe un altro aspetto. Solo officina |
+| Addestramento | del 4B, no: si fa altrove |
+
+Il Mac e' un **aiuto facoltativo**. Nessun obiettivo dipende da lui finche' "misura" non dice che e' almeno un quinto piu' veloce del telefono caldo.
+
+### 3.9 LiveContainer e i dati dell'utente
+LETTO nel [README](https://github.com/LiveContainer/LiveContainer): i permessi dell'app ospite non passano a chi la ospita; niente estensioni; niente notifiche dalla rete; le app ospiti non sono isolate fra loro; 128 gruppi di portachiavi dati a caso ai contenitori.
+- **Memoria:** LiveContainer chiede il permesso per la memoria allargata (LETTO, `entitlements.xml`); se il profilo di firma lo concede lo dice M1.
+- **Firma:** con un account gratuito dura 7 giorni; rinnovo automatico possibile, ma c'e' chi la vede scadere prima ([issue 1247](https://github.com/LiveContainer/LiveContainer/issues/1247)). Se scade l'app non si apre: i video **programmati** su YouTube escono lo stesso, perche' l'orario sta da loro.
+- **Dati:** che restino dopo scadenza e reinstallazione non e' confermato. Quindi **copia di riserva**: "Salva tutto" in un file (progetti, regole, schede fatto, voce scelta; mai le chiavi Google) su File e sul Mac, una volta a settimana da sola.
+- **Accesso Google:** se il portachiavi non risponde c'e' gia' la riserva su file (LETTO, `GoogleAuth.swift`): dirlo nelle impostazioni, perche' le app vicine non sono isolate.
+- **Dopo ogni iOS nuovo:** l'app rifa' da sola una prova di 30 secondi (3D, codifica, voce, memoria) e dice cosa e' cambiato.
+- **Spazio:** 4B con vista 3,03 GB + voce 0,4 + modelli 3D 0,07 + circa 57 MB a video (conto a 12 Mbit/s). Chiedere 6 GB liberi.
+
+---
+
+## 4. Numeri obiettivo
+
+| Cosa | Oggi | Obiettivo | Come si misura |
+|---|---|---|---|
+| Frasi che si vedono succedere | 18 oggetti giusti su 48 | 70% degli atti capiti **senza audio** | 3 persone, fotogrammi senza testo |
+| Spiegazione capita | ignoto | 25 temi su 30 | chi legge o guarda risponde a "perche'?" |
+| Fatti | numeri scambiabili | 100% con citazione; 19 scambi su 20 scoperti; 11 trappole su 12 fermate | P2, P3 |
+| Metodo nuovo contro vecchio | ignoto | 20 coppie su 30 (per caso: 4,9%) | P1 |
+| Tempo delle parole | mediana 65 ms, 95% entro 215 (con Kokoro) | 95% entro 100 ms | `tmp-voce/conf.js` su 50 frasi |
+| Righello | sbaglia 12 volte | entro 5% | conto sulla mappa |
+| Copertura | 41-45% (altra misura) | 40 / 25 / 15% | mappa a colori piatti |
+| Scintille sulle labbra | 26,3 per mille | sotto 6, a grandezza vera e in movimento | `resa-prove/mis.py` |
+| Neri nei luoghi, zona vicina | 0,32 | sotto 0,15 | `resa-prove/m2.py` |
+| "Quale sembra di un professionista?" | mai chiesto | alla pari con l'esempio in 2 coppie su 5 | 5 persone, alla cieca |
+| Scheda del video | non esiste | conto: 3-4 min fresco, 5,5-6 caldo | M4 e cronometro |
+| Short finito, dalla frase | ignoto | conto: 6-10 min fresco, 10-15 caldo | tre prove di fila |
+| Terzo Short di fila | ignoto | entro 1,3 volte il primo | M5 |
+| Memoria libera nel momento peggiore | ignoto | almeno 0,5 GB | M1, M4 |
+| Ripresa dopo chiusura | riparte da capo | si perde al massimo un atto | chiudere l'app a meta', 5 volte |
+
+**I tempi sono conti, non promesse**: 5 chiamate, 5.900 token letti e 1.630 scritti col 4B, 150 letti/s e 12-16 scritti/s, 1.140 fotogrammi (tabella completa: `chip.md` 6.0). Finche' M2, M4 e M5 non sono fatte, l'app mostra il passo in corso e mai "pronto in X minuti".
+
+---
+
+## 5. Il magazzino dei soggetti
+
+Contati nel codice (MISURATO per nome; **non** vuol dire che siano belli o provati uno per uno):
+- `v3-esempi`, scienza: **37 soggetti** (5 organici, 11 microscopici, 12 di fisica, 9 di spazio). Luoghi: **9 edifici** (terrazze, torre, casa, stadio, stazione, ponte, diga, castello, nave), la citta', 10 veicoli.
+- `v3-qualita`: circa **107 modelli** e 18 ambienti fotografici, 72 MB, con licenze.
+
+**Bastano?** Li ho messi contro 30 temi, i primi per l'esame (giudizio mio sui nomi, IPOTESI):
+
+| | Temi | Quanti |
+|---|---|---|
+| C'e' gia' il costruttore | bacio e atomi, ghiaccio che galleggia, occhio, foglie che cambiano colore, suono, magnete, globuli rossi, eclissi, buco nero, terrazze, ponte sospeso, diga curva, nave, castello | 14 |
+| C'e' un pezzo, manca l'evento o la sezione | cuore, cielo azzurro, sapone, ponte di Rialto, torre che oscilla, stadio che si svuota, treno sulle rotaie, orologio, razzo a stadi | 9 |
+| Manca | dita in acqua, fulmine, uovo sodo, **finestrino**, ascensore, galleria della metropolitana, frigorifero | 7 |
+
+Conseguenza: meta' dei temi e' coperta. Non servono cento oggetti nuovi: servono **sezioni ed eventi** su quelli che ci sono, piu' pochi costruttori larghi: `lastre`, `condotto_con_flusso`, `cabina_e_contrappeso`, `terreno_a_strati_con_pali`, `superficie_che_si_increspa`. Le ore per costruttore non le so: si cronometra il primo.
+**Fuori catalogo:** l'app dice "Non so mostrare X. Posso mostrare Y" e lo scrive in un elenco: quell'elenco decide i costruttori dopo.
+
+---
+
+## 6. Ramo per ramo
+
+| Ramo | Tenere | Cambiare | Buttare o fermare |
+|---|---|---|---|
+| **v3-uno** (base, f3281c3) | tutto come base: fonti, coda, quota, ripresa del caricamento, audio, protocollo Mac | giro degli agenti, linea del tempo, resa per atti, 5 schede -> 3, visibilita' al collegamento, README, `mlx-swift` a versione fissa | invito finale obbligatorio, regola "ultimo shot orbs", forme astratte, `seed_examples.json` come materiale da imparare |
+| **v3-esempi** (scienza salvata in 3abf93b, 7 file ancora aperti) | e' il cuore: costruttori, salti di scala, spaccati, mosse di camera | salvare i 7 file aperti; quattro ritocchi di resa; foschia dopo il soggetto; righello calcolato; eventi legati alla parola; mappa a colori piatti; citta' alleggerita | altri soggetti nuovi e altri giri sul duello, fino al campione |
+| **v3-qualita** (3a01768) | modelli, ambienti, registro licenze | unire alla scena di `v3-esempi`; scelta per nome, non per parole; colori del rover nel modello | - |
+| **v3-fresco** (non salvato) | `ritocca` a 3 frasi, tetti di token, ritmo sul calore | misurare anche i ms a fotogramma: +25% = sta calando | le parti che ottimizzano Regista e Critico |
+| **v3-guarda** (salvato, 13dfad5) | "non ho visto le scene", file dell'utente, domanda su quando pubblicare | la scaletta deve uscire in atti e immagini | cattura dal lettore YouTube: **spenta** |
+| **v3-scrive** e `scrive/` | linguaggio a righe che tiene il buono, prova dei 12 soggetti | diventa riserva, non strada principale | l'idea che il modello scolpisca tutto. A oggi nessuna scena scritta dal modello e' stata salvata |
+| **v3-studio** (Blender sul Mac, non salvato) | esportazione e preparazione dei modelli | diventa officina | video interi con Blender sul Mac |
+| **v3-dentro** | voce dentro l'app, protezione dei dati | aggiungere "Salva tutto" | - |
+| **v3-storie** (non salvato) | funzione in piu', com'e' | - | nessun altro lavoro ora |
+| browser, canale, chat, copertine, fonti, link, manager, occhi, pausa, pulizia | gia' dentro `v3-uno` | - | si possono chiudere |
+
+---
+
+## 7. Ordine di costruzione
+
+Non si passa al passo dopo senza la prova d'uscita. 1, 2 e 3 possono andare insieme.
+
+| # | Passo | Prova d'uscita | Se non passa |
+|---|---|---|---|
+| 0 | Salvare nei rami il lavoro sparso (fresco 26 file, storie 36, studio 24, esempi 7, qualita 2; conteggio delle 22:17 UTC) | zero file non salvati | - |
+| 1 | **Misure**: app di sola misura con M1-M5, citta' intera e a meta', 4B freddo e caldo; "misura" sul Mac; cavo vero | tabella con numeri veri, 3 prove ciascuna | senza telefono si va avanti solo col passo 2 e 3 |
+| 2 | **Guardare gli esempi**: l'utente li guarda col foglio (tagli, parole, cosa fa la voce, chiusura, musica); poi 20-30 Short del genere contati a mano | R5, R13, R17 confermate o cambiate | restano avvisi |
+| 3 | **P1, P2, P3**: 30 temi, fonti congelate, 4B vecchio giro contro nuovo, solo testo | 20 su 30, 19 su 20, 11 su 12 | sezione 8, riga 1 |
+| 4 | **Un solo Short: il finestrino dell'aereo**, copione scritto a mano, sul computer. Costruttore `lastre`, eventi, voce vera, testi | tutti i conti passano; 4 persone su 5 dicono il perche'; alla cieca non perde sempre con l'esempio | si corregge **questo**, non si va avanti |
+| 5 | Lo stesso Short sul telefono, con pezzi per atto e ripresa | si vede uguale; chiuso 5 volte a meta', si riprende; tempi scritti | piano B della cattura |
+| 6 | Secondo e terzo campione: dita (deformazione) e un luogo isolato | come il 4 | ridurre il tipo di soggetti promessi |
+| 7 | Giro nuovo degli agenti nell'app, compilatore, conti, riparatore | 10 temi da soli: almeno 7 schede accettabili con una correzione | - |
+| 8 | Scheda del video, rifai un'immagine, tre schede, pubblicazione unica, Google che dura | 5 persone su 5 fanno il primo video senza aiuto | - |
+| 9 | Mac con la stessa pagina | 10 fotogrammi uguali, cavo staccato 5 volte senza danni | Mac spento, l'app non cambia |
+| 10 | Altri costruttori in ordine di richiesta; poi P5, P8, addestramento 150-500-1.500 | ogni gradino almeno +2 punti | non si addestra |
+
+**Perche' il finestrino per primo:** ha la spiegazione piu' completa, forme facili (lastre, foro, frecce, aria), nessuna pelle da imitare. Se non riesce questo, il resto non riesce.
+
+---
+
+## 8. Rischi e piano B
+
+| # | Rischio | Segnale | Piano B |
+|---|---|---|---|
+| 1 | Il 4B non sa ragionare per cause | P1 sotto 20 su 30 | l'utente sceglie fra 3 catene scritte dall'app; oppure modello piu' grande sul Mac, di notte; oppure un servizio in rete **solo se l'utente lo vuole** |
+| 2 | Il 4B non entra o e' lento | M1 sotto 3,5 GB, M4 sotto 9 token/s | via l'Occhio, poi un giro di riparazione; prova del modello Apple (P7) |
+| 3 | La citta' e' troppo pesante | M2 sopra 250 ms | edificio, case vicine, sagome lontane |
+| 4 | La resa non basta | confronto alla cieca perso per la luce | luce sotto pelle a schermo; poi si riapre il motore |
+| 5 | WebCodecs spento o brutto nelle app | M3 | cattura di oggi, +40 s |
+| 6 | Gli esempi funzionano per ritmo o voce, non per l'evento | passo 2 | si cambiano regole e voce prima di costruire |
+| 7 | Tutti i video si somigliano | diversita' sotto soglia | nuove strutture, meno video |
+| 8 | Voce abbandonata o rifiutata all'ascolto | 50 frasi | Kokoro, poi Apple |
+| 9 | Firma scaduta, dati persi | - | "Salva tutto" ogni settimana |
+| 10 | iOS cambia qualcosa | prova da 30 secondi | strada di riserva gia' pronta per cattura, voce e testi |
+| 11 | Un fatto o un disegno sbagliato pubblicato | segnalazione | si toglie, si corregge la scheda visiva, si ricontrollano i video che la usano |
+
+---
+
+## 9. Che cosa non si puo' fare, e perche'
+
+- **3D o AI con l'app chiusa o dietro.** iOS lo vieta alla GPU su iPhone; il varco nuovo di iOS 27 chiede un permesso che LiveContainer non passa (LETTO, `chip.md` 2).
+- **"Rifai qualunque link" vedendo il video.** L'app non scarica e non guarda video di YouTube: le regole lo vietano. Con un file dell'utente o il suo racconto, si'.
+- **Qualunque soggetto, perfetto, subito.** Un modello piccolo non scolpisce una forma credibile. Si allarga il magazzino un pezzo per volta.
+- **Eguagliare uno studio.** Kurzgesagt dichiara circa 1.200 ore a video (LETTO-estratto). Possiamo puntare a uno Short chiaro, vero e pulito.
+- **Garantire che un fatto sia vero.** Si garantisce che una fonte citata lo dice.
+- **Promettere visualizzazioni o soldi.** Dal 1/2/2027 agli Short ne servono 20 milioni in 90 giorni per la pubblicita' (LETTO-estratto).
+- **Fare un video meta' telefono e meta' Mac**, o addestrare il 4B su quel Mac.
+
+---
+
+## 10. Registro delle decisioni
+
+Una decisione per riga. Chi la smentisce la cambia qui.
+
+| D | Decisione | Stato | Chi la smentisce | Se cade |
+|---|---|---|---|---|
+| 1 | Atto / frase / immagine, 38 s | IPOTESI | passo 2 | si cambiano i numeri, non lo schema |
+| 2 | Catena dei perche' prima delle frasi | IPOTESI | P1 | rischio 1 |
+| 3 | Righe corte con grammatica | token MISURATI | prova di compatibilita' | richiesta della sola riga rotta |
+| 4 | Numeri solo dalle schede fatto | scelta | P2 | controllo a mano |
+| 5 | 4B di serie, 2B solo comandi | ragione LETTA (il 9B ternario non accetta adattatori); voti RIFERITI | M1, M4, P5 | rischio 2 |
+| 6 | Three.js per iPhone e Mac | scelta di costo | confronto alla cieca | si riapre il motore |
+| 7 | 8 campioni, 16 nei primi piani | IPOTESI | M2 | si cambia la tabella 3.4 |
+| 8 | Luoghi isolati prima delle citta' | triangoli MISURATI, tempo no | M2 | via libera alle citta' |
+| 9 | Una sola copertura, sulla mappa piatta | scelta | 100 fotogrammi votati | si cambiano le soglie |
+| 10 | Testi nel canvas e WebCodecs | codice LETTO | M3 | cattura di oggi |
+| 11 | Pezzi per atto con lo strumento di iOS 27 | documentazione LETTA | passo 5 | un mp4 per atto |
+| 12 | Scheda prima del rendering | scelta | 5 persone | - |
+| 13 | Etichetta AI sempre accesa | licenza LETTA | cambio di voce | si rivaluta |
+| 14 | Mac facoltativo, stessa pagina, video intero | codice LETTO | "misura" | Mac spento |
+| 15 | Primo campione: finestrino | scelta | passo 4 | si corregge finche' passa |

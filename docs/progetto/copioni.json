@@ -1,0 +1,661 @@
+[
+ {
+  "titolo": "Perché le dita si raggrinziscono in acqua?",
+  "struttura": "2, falsa credenza ribaltata",
+  "scene": [
+   {
+    "voce": "In acqua, le tue dita non si gonfiano: si restringono.",
+    "fonte": "[D1](https://onlinelibrary.wiley.com/doi/10.1002/mus.10323)",
+    "fatto": true,
+    "immagini": [
+     {
+      "su": "In",
+      "soggetto": "polpastrello",
+      "azione": "l'acqua sale e lo copre",
+      "piano": "macro",
+      "copre": 0.6,
+      "etichette": []
+     },
+     {
+      "su": "restringono",
+      "soggetto": "polpastrello",
+      "azione": "le pieghe si formano sotto gli occhi",
+      "piano": "macro",
+      "copre": 0.7,
+      "etichette": []
+     }
+    ]
+   },
+   {
+    "voce": "Sembra pelle che si inzuppa, come una spugna.",
+    "fonte": "",
+    "fatto": false,
+    "immagini": [
+     {
+      "su": "Sembra",
+      "soggetto": "pelle in sezione",
+      "azione": "gocce azzurre scendono verso l'interno, poi rimbalzano",
+      "piano": "sezione",
+      "copre": 0.8,
+      "etichette": []
+     }
+    ]
+   },
+   {
+    "voce": "Ma se il nervo del dito è tagliato, le pieghe non arrivano.",
+    "fonte": "[D6](https://www.scielo.br/j/anp/a/hdzv9mY7G9wPkyCvCHwcv9q/)",
+    "fatto": true,
+    "immagini": [
+     {
+      "su": "Ma",
+      "soggetto": "dito trasparente",
+      "azione": "il nervo giallo si accende dalla mano alla punta",
+      "piano": "medio",
+      "copre": 0.55,
+      "etichette": [
+       "nervo"
+      ]
+     },
+     {
+      "su": "dito",
+      "soggetto": "dito trasparente",
+      "azione": "il nervo si interrompe e si spegne",
+      "piano": "macro",
+      "copre": 0.6,
+      "etichette": []
+     },
+     {
+      "su": "pieghe",
+      "soggetto": "due dita affiancate",
+      "azione": "uno si riempie di pieghe, l'altro resta liscio",
+      "piano": "medio",
+      "copre": 0.6,
+      "etichette": []
+     }
+    ]
+   },
+   {
+    "voce": "Il comando parte dai nervi: i vasi sanguigni si stringono.",
+    "fonte": "[D1](https://onlinelibrary.wiley.com/doi/10.1002/mus.10323)",
+    "fatto": true,
+    "immagini": [
+     {
+      "su": "Il",
+      "soggetto": "dito trasparente",
+      "azione": "un impulso corre lungo il nervo",
+      "piano": "segue",
+      "copre": 0.55,
+      "etichette": []
+     },
+     {
+      "su": "vasi",
+      "soggetto": "polpastrello in sezione",
+      "azione": "i vasi rossi si assottigliano",
+      "piano": "sezione",
+      "copre": 0.85,
+      "etichette": [
+       "vasi"
+      ]
+     }
+    ]
+   },
+   {
+    "voce": "La polpa perde volume, la pelle sopra no, e si piega.",
+    "fonte": "[D2](https://pmc.ncbi.nlm.nih.gov/articles/PMC3639753/)",
+    "fatto": true,
+    "immagini": [
+     {
+      "su": "La",
+      "soggetto": "polpastrello in sezione",
+      "azione": "la polpa rosa cala",
+      "piano": "sezione",
+      "copre": 0.85,
+      "etichette": [
+       "polpa"
+      ]
+     },
+     {
+      "su": "pelle",
+      "soggetto": "polpastrello in sezione",
+      "azione": "la pelle ora troppo grande si increspa",
+      "piano": "macro",
+      "copre": 0.8,
+      "etichette": [
+       "pelle"
+      ]
+     }
+    ]
+   },
+   {
+    "voce": "A cosa serve? Forse a tenere meglio.",
+    "fonte": "",
+    "fatto": false,
+    "immagini": [
+     {
+      "su": "A",
+      "soggetto": "bicchiere bagnato",
+      "azione": "scivola tra due dita lisce",
+      "piano": "medio",
+      "copre": 0.5,
+      "etichette": []
+     }
+    ]
+   },
+   {
+    "voce": "Uno studio del 2013 diceva di sì: biglie bagnate, spostate più in fretta.",
+    "fonte": "[D5](https://pubmed.ncbi.nlm.nih.gov/24416318/)",
+    "fatto": true,
+    "immagini": [
+     {
+      "su": "Uno",
+      "soggetto": "due mani con biglie bagnate",
+      "azione": "una biglia sfugge alla mano liscia",
+      "piano": "alto",
+      "copre": 0.5,
+      "etichette": []
+     },
+     {
+      "su": "spostate",
+      "soggetto": "due mani con biglie bagnate",
+      "azione": "la mano rugosa svuota prima la ciotola",
+      "piano": "medio",
+      "copre": 0.5,
+      "etichette": []
+     }
+    ]
+   },
+   {
+    "voce": "Uno del 2014, però, non l'ha ritrovato.",
+    "fonte": "[D4](https://pmc.ncbi.nlm.nih.gov/articles/PMC3885627/)",
+    "fatto": true,
+    "immagini": [
+     {
+      "su": "Uno",
+      "soggetto": "due mani con biglie bagnate",
+      "azione": "mano liscia e mano rugosa finiscono insieme",
+      "piano": "alto",
+      "copre": 0.5,
+      "etichette": []
+     }
+    ]
+   },
+   {
+    "voce": "Nel 2021 hanno misurato che basta meno forza sul bagnato.",
+    "fonte": "[D3](https://pmc.ncbi.nlm.nih.gov/articles/PMC8294484/)",
+    "fatto": true,
+    "immagini": [
+     {
+      "su": "Nel",
+      "soggetto": "due dita e cilindro bagnato",
+      "azione": "le dita rugose lo sollevano",
+      "piano": "medio",
+      "copre": 0.5,
+      "etichette": []
+     },
+     {
+      "su": "forza",
+      "soggetto": "due dita e cilindro bagnato",
+      "azione": "la freccia della forza si accorcia",
+      "piano": "segue",
+      "copre": 0.6,
+      "etichette": [
+       "forza"
+      ]
+     }
+    ]
+   },
+   {
+    "voce": "Quindi non è l'acqua che ti gonfia le dita: sei tu che stringi.",
+    "fonte": "[D1](https://onlinelibrary.wiley.com/doi/10.1002/mus.10323)",
+    "fatto": true,
+    "immagini": [
+     {
+      "su": "Quindi",
+      "soggetto": "polpastrello",
+      "azione": "le pieghe si vedono da vicinissimo",
+      "piano": "macro",
+      "copre": 0.7,
+      "etichette": []
+     },
+     {
+      "su": "tu",
+      "soggetto": "polpastrello",
+      "azione": "l'acqua scende, la pelle torna liscia come all'inizio",
+      "piano": "macro",
+      "copre": 0.6,
+      "etichette": []
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "titolo": "Perché il finestrino dell'aereo ha un buco?",
+  "struttura": "4, smontaggio a strati",
+  "scene": [
+   {
+    "voce": "Perché l'aereo ha un buco nel finestrino?",
+    "fonte": "",
+    "fatto": false,
+    "immagini": [
+     {
+      "su": "Perché",
+      "soggetto": "finestrino",
+      "azione": "la camera corre verso il forellino, fuori scorrono le nuvole",
+      "piano": "medio",
+      "copre": 0.65,
+      "etichette": []
+     },
+     {
+      "su": "buco",
+      "soggetto": "finestrino",
+      "azione": "il forellino riempie lo schermo",
+      "piano": "macro",
+      "copre": 0.7,
+      "etichette": []
+     }
+    ]
+   },
+   {
+    "voce": "Perché non è un vetro solo: sono tre lastre.",
+    "fonte": "[A1](https://gizmodo.com/why-is-there-a-hole-in-airplane-windows-1703660371)",
+    "fatto": true,
+    "immagini": [
+     {
+      "su": "Perché",
+      "soggetto": "finestrino di profilo",
+      "azione": "la camera gira di lato",
+      "piano": "medio",
+      "copre": 0.55,
+      "etichette": []
+     },
+     {
+      "su": "vetro",
+      "soggetto": "tre lastre",
+      "azione": "si separano una dopo l'altra",
+      "piano": "esploso",
+      "copre": 0.6,
+      "etichette": [
+       "interna",
+       "di mezzo",
+       "esterna"
+      ]
+     }
+    ]
+   },
+   {
+    "voce": "Quella che tocchi tu ferma solo i graffi.",
+    "fonte": "[A1](https://gizmodo.com/why-is-there-a-hole-in-airplane-windows-1703660371)",
+    "fatto": true,
+    "immagini": [
+     {
+      "su": "Quella",
+      "soggetto": "lastra interna",
+      "azione": "un dito la tocca, un graffio resta lì",
+      "piano": "macro",
+      "copre": 0.6,
+      "etichette": []
+     }
+    ]
+   },
+   {
+    "voce": "Le altre due devono reggere la pressione.",
+    "fonte": "[A1](https://gizmodo.com/why-is-there-a-hole-in-airplane-windows-1703660371)",
+    "fatto": true,
+    "immagini": [
+     {
+      "su": "Le",
+      "soggetto": "due lastre strutturali",
+      "azione": "si accendono, la prima si fa trasparente",
+      "piano": "esploso",
+      "copre": 0.6,
+      "etichette": []
+     }
+    ]
+   },
+   {
+    "voce": "Ad alta quota l'aria della cabina spinge verso fuori.",
+    "fonte": "[A1](https://gizmodo.com/why-is-there-a-hole-in-airplane-windows-1703660371)",
+    "fatto": true,
+    "immagini": [
+     {
+      "su": "Ad",
+      "soggetto": "aereo e poi parete in sezione",
+      "azione": "puntini d'aria premono contro la parete",
+      "piano": "sezione",
+      "copre": 0.7,
+      "etichette": []
+     }
+    ]
+   },
+   {
+    "voce": "Il buco sta nella lastra di mezzo, e fa passare quell'aria.",
+    "fonte": "[A1](https://gizmodo.com/why-is-there-a-hole-in-airplane-windows-1703660371)",
+    "fatto": true,
+    "immagini": [
+     {
+      "su": "Il",
+      "soggetto": "lastra di mezzo",
+      "azione": "la camera scende sul foro",
+      "piano": "macro",
+      "copre": 0.6,
+      "etichette": []
+     },
+     {
+      "su": "passare",
+      "soggetto": "lastra di mezzo",
+      "azione": "i puntini attraversano il foro e riempiono lo spazio",
+      "piano": "sezione",
+      "copre": 0.8,
+      "etichette": [
+       "aria"
+      ]
+     }
+    ]
+   },
+   {
+    "voce": "Pressione uguale sui due lati: lo sforzo va tutto all'esterna.",
+    "fonte": "[A1](https://gizmodo.com/why-is-there-a-hole-in-airplane-windows-1703660371)",
+    "fatto": true,
+    "immagini": [
+     {
+      "su": "Pressione",
+      "soggetto": "tre lastre in sezione",
+      "azione": "frecce uguali si annullano ai lati di quella di mezzo",
+      "piano": "sezione",
+      "copre": 0.7,
+      "etichette": []
+     },
+     {
+      "su": "tutto",
+      "soggetto": "lastra esterna",
+      "azione": "si colora e flette appena, visibilmente esagerata",
+      "piano": "macro",
+      "copre": 0.7,
+      "etichette": [
+       "sforzo"
+      ]
+     }
+    ]
+   },
+   {
+    "voce": "E se si rompe? C'è quella di mezzo, di riserva.",
+    "fonte": "[A1](https://gizmodo.com/why-is-there-a-hole-in-airplane-windows-1703660371)",
+    "fatto": true,
+    "immagini": [
+     {
+      "su": "E",
+      "soggetto": "lastra esterna",
+      "azione": "una crepa la attraversa",
+      "piano": "macro",
+      "copre": 0.8,
+      "etichette": []
+     },
+     {
+      "su": "quella",
+      "soggetto": "lastra di mezzo",
+      "azione": "si illumina e prende le frecce",
+      "piano": "sezione",
+      "copre": 0.7,
+      "etichette": [
+       "riserva"
+      ]
+     }
+    ]
+   },
+   {
+    "voce": "In più, da lì esce l'umidità, e il finestrino si appanna meno.",
+    "fonte": "[A2](https://www.mentalfloss.com/transportation/planes-airports/why-airplane-windows-have-tiny-holes)",
+    "fatto": true,
+    "immagini": [
+     {
+      "su": "In",
+      "soggetto": "finestrino",
+      "azione": "la nebbia si ritira a partire dal foro",
+      "piano": "macro",
+      "copre": 0.7,
+      "etichette": []
+     },
+     {
+      "su": "finestrino",
+      "soggetto": "finestrino",
+      "azione": "dietro torna nitida l'ala con le nuvole",
+      "piano": "medio",
+      "copre": 0.65,
+      "etichette": []
+     }
+    ]
+   },
+   {
+    "voce": "Quel buco nel finestrino non è un difetto: tiene pronta la riserva.",
+    "fonte": "[A1](https://gizmodo.com/why-is-there-a-hole-in-airplane-windows-1703660371)",
+    "fatto": true,
+    "immagini": [
+     {
+      "su": "Quel",
+      "soggetto": "tre lastre",
+      "azione": "si richiudono in un colpo",
+      "piano": "esploso",
+      "copre": 0.6,
+      "etichette": []
+     },
+     {
+      "su": "difetto",
+      "soggetto": "finestrino",
+      "azione": "la camera indietreggia fino alla prima inquadratura",
+      "piano": "medio",
+      "copre": 0.65,
+      "etichette": []
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "titolo": "Su cosa poggia davvero il ponte di Rialto?",
+  "struttura": "5, dal visibile al nascosto",
+  "scene": [
+   {
+    "voce": "Questo ponte di pietra poggia sul legno.",
+    "fonte": "[V1](https://www.sciencedirect.com/science/article/abs/pii/S1296207418303868)",
+    "fatto": true,
+    "immagini": [
+     {
+      "su": "Questo",
+      "soggetto": "ponte di Rialto",
+      "azione": "volo radente sull'acqua verso l'arco",
+      "piano": "generale",
+      "copre": 0.55,
+      "etichette": []
+     },
+     {
+      "su": "poggia",
+      "soggetto": "ponte di Rialto",
+      "azione": "la camera si tuffa e scopre la foresta di pali",
+      "piano": "segue",
+      "copre": 0.8,
+      "etichette": []
+     }
+    ]
+   },
+   {
+    "voce": "Sotto Venezia c'è acqua, e poi fango molle.",
+    "fonte": "[V3](https://visit.venice.it/plan-your-trip/how-was-venice-built)",
+    "fatto": true,
+    "immagini": [
+     {
+      "su": "Sotto",
+      "soggetto": "laguna in sezione",
+      "azione": "la camera scende attraverso l'acqua",
+      "piano": "sezione",
+      "copre": 0.9,
+      "etichette": []
+     },
+     {
+      "su": "fango",
+      "soggetto": "laguna in sezione",
+      "azione": "un blocco di pietra affonda nel fango",
+      "piano": "sezione",
+      "copre": 0.7,
+      "etichette": [
+       "fango"
+      ]
+     }
+    ]
+   },
+   {
+    "voce": "Così, prima della pietra, piantarono migliaia di pali.",
+    "fonte": "[V2](https://visit.venice.it/things-to-do/rialto-bridge)",
+    "fatto": true,
+    "immagini": [
+     {
+      "su": "Così",
+      "soggetto": "palo di legno",
+      "azione": "un maglio lo batte, affonda a ogni colpo",
+      "piano": "medio",
+      "copre": 0.5,
+      "etichette": []
+     },
+     {
+      "su": "migliaia",
+      "soggetto": "foresta di pali",
+      "azione": "i pali si moltiplicano fino all'orizzonte",
+      "piano": "alto",
+      "copre": 0.8,
+      "etichette": []
+     }
+    ]
+   },
+   {
+    "voce": "Soprattutto tronchi di ontano, e qualcuno di larice.",
+    "fonte": "[V1](https://www.sciencedirect.com/science/article/abs/pii/S1296207418303868)",
+    "fatto": true,
+    "immagini": [
+     {
+      "su": "Soprattutto",
+      "soggetto": "tronco tagliato",
+      "azione": "ruota e mostra gli anelli",
+      "piano": "macro",
+      "copre": 0.7,
+      "etichette": [
+       "ontano",
+       "larice"
+      ]
+     }
+    ]
+   },
+   {
+    "voce": "Attraversano il fango e puntano all'argilla più compatta.",
+    "fonte": "[V2](https://visit.venice.it/things-to-do/rialto-bridge)",
+    "fatto": true,
+    "immagini": [
+     {
+      "su": "Attraversano",
+      "soggetto": "palo di legno",
+      "azione": "la camera scende con lui fino allo strato chiaro",
+      "piano": "segue",
+      "copre": 0.5,
+      "etichette": [
+       "argilla"
+      ]
+     }
+    ]
+   },
+   {
+    "voce": "Ma il legno bagnato non marcisce?",
+    "fonte": "",
+    "fatto": false,
+    "immagini": [
+     {
+      "su": "Ma",
+      "soggetto": "palo di legno",
+      "azione": "all'aria i funghi lo coprono e si sbriciola",
+      "piano": "macro",
+      "copre": 0.6,
+      "etichette": []
+     }
+    ]
+   },
+   {
+    "voce": "Ai funghi serve ossigeno, e lì sotto quasi non ce n'è.",
+    "fonte": "[V4](https://www.factsmate.com/fact/venice-built-on-millions-of-wooden-piles)",
+    "fatto": true,
+    "immagini": [
+     {
+      "su": "Ai",
+      "soggetto": "palo di legno",
+      "azione": "bollicine d'ossigeno restano in alto, il fango chiude tutto",
+      "piano": "sezione",
+      "copre": 0.7,
+      "etichette": [
+       "ossigeno"
+      ]
+     }
+    ]
+   },
+   {
+    "voce": "I ricercatori hanno esaminato quei pali: in generale stanno bene.",
+    "fonte": "[V1](https://www.sciencedirect.com/science/article/abs/pii/S1296207418303868)",
+    "fatto": true,
+    "immagini": [
+     {
+      "su": "I",
+      "soggetto": "palo di legno",
+      "azione": "un prelievo sottile esce dal legno",
+      "piano": "medio",
+      "copre": 0.6,
+      "etichette": []
+     },
+     {
+      "su": "generale",
+      "soggetto": "fibre del legno",
+      "azione": "al microscopio le celle sono quasi tutte intere",
+      "piano": "macro",
+      "copre": 0.9,
+      "etichette": []
+     }
+    ]
+   },
+   {
+    "voce": "Un campione di ontano, però, era pieno di batteri.",
+    "fonte": "[V1](https://www.sciencedirect.com/science/article/abs/pii/S1296207418303868)",
+    "fatto": true,
+    "immagini": [
+     {
+      "su": "Un",
+      "soggetto": "fibre del legno",
+      "azione": "macchie scure mangiano le pareti delle celle",
+      "piano": "macro",
+      "copre": 0.9,
+      "etichette": [
+       "batteri"
+      ]
+     }
+    ]
+   },
+   {
+    "voce": "Tu fotografi la pietra del ponte: il lavoro lo fa il legno.",
+    "fonte": "[V1](https://www.sciencedirect.com/science/article/abs/pii/S1296207418303868)",
+    "fatto": true,
+    "immagini": [
+     {
+      "su": "Tu",
+      "soggetto": "foresta di pali",
+      "azione": "la camera risale lungo i pali",
+      "piano": "segue",
+      "copre": 0.7,
+      "etichette": []
+     },
+     {
+      "su": "lavoro",
+      "soggetto": "ponte di Rialto",
+      "azione": "riemerge sull'acqua, stessa inquadratura dell'inizio",
+      "piano": "generale",
+      "copre": 0.55,
+      "etichette": []
+     }
+    ]
+   }
+  ]
+ }
+]
