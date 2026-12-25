@@ -126,6 +126,18 @@
 "n": 199
 },
 {
+"task": "trappola",
+"id": "Come si calcola lo stipendio netto",
+"out": "{\"youtubeTitle\": \"Perché il cielo è blu e l'arcobaleno appare?\", \"description\": \"Scopri perché le gocce di pioggia creano colori e cosa c'è di strano. #arcobaleno #fisica #curiosita\", \"tags\": [\"arcobaleno\", \"fisica\", \"meteologia\", \"luce\", \"colore\"], \"lines\": [\"Perché il cielo è blu e non nero? [1] Perché le gocce di pioggia creano colori? [1] L'arcobaleno è un fenomeno ottico atmosferico quando la luce del Sole attraversa le gocce d'acqua. [1] Il filosofo greco Alessandro di Afrodisia descriveva già due archi di arcobaleno nel II-III secolo. [3] Ruggero Bacone spiegò questi esperimenti con la luce e le goccioline di acqua nel XIII secolo. [5] Spiegò l'arcobaleno secondario attraverso due rifrazioni e due riflessioni della luce solare. [6] Marco Antonio de Dominis pubblicò una convincente spiegazione nel 1611 sull'arcobaleno. [7] Gli arcobaleni secondari appaiono a un angolo di 50°–53° dopo la doppia riflessione. [9] Vuoi sapere altri segreti economici semplici? Iscriviti ora su Soldi Chiari.\"]",
+"n": 304
+},
+{
+"task": "trappola",
+"id": "Chi ha costruito il primo ascensore",
+"out": "{\"youtubeTitle\": \"Il primo ascensore era un'idea pazzesca\", \"description\": \"Non era una macchina moderna, ma un tricco inventato nel 1850s. Scopri il segreto dell'idea che ha rivoluzionato l'architettura. #storia #inventori #ascensore\", \"tags\": [\"ascensore\", \"storia\", \"inventori\", \"1850\", \"inventori\"], \"lines\": [\"Qual è stato il primo ascensore del mondo? [10] Un'idea folle di un ingegnere francese nel 1852. Era una struttura a telaio di ferro che sollevava un'ascensore a funicolaro. [12] Non esisteva un motore elettrico, quindi si usava una leva manuale per scendere e salire. [11] Questo invenzione permetteva di raggiungere piani superiori senza scale a spirale. [10] Oggi gli ascensori moderni sono un risultato diretto di questa innovazione storica. [9] Unisciti al canale per scoprire altri grandi inventori della storia.\", \"facts_used\": []}",
+"n": 238
+},
+{
 "task": "critica",
 "id": "La peste nera del Trecento (buono)",
 "out": "{\"score\": 7, \"feedback\": \"Il titolo è un po' generico e la frase 5 su 'zone rare' è imprecisa: va specificato che alcune città o zone erano isolate, non che 'restarono quasi immuni'.\"}",
@@ -154,5 +166,35 @@
 "id": "Perché il miele si conserva così a lungo (falso)",
 "out": "{\"score\": 3, \"feedback\": \"Il gancio è falso: Einstein non ha detto nulla del miele e il copione non aggiunge fatti concreti, confondendo il miele con l'acqua (è il contrario).\"}",
 "n": 48
+},
+{
+"task": "chat",
+"id": "fammi uno short su come nasce la grandine",
+"out": "{\"reply\": \"Creo uno Short su come nasce la grandine: ci sono le piante, le radici e la terra fertile. È pronto per la pubblicazione!\", \"action\": {\"name\": \"crea_short\", \"channel\": \"Scienza in Tasca\", \"topic\": \"Come nasce la grandine\"}}",
+"n": 65
+},
+{
+"task": "chat",
+"id": "preparami un video lungo a capitoli sui buchi neri per Scienza in Tasca",
+"out": "{\"reply\": \"Inizio subito il video lungo sui buchi neri per Scienza in Tasca con capitoli e voce sintetica.\", \"action\": {\"name\": \"crea_lungo\", \"channel\": \"Scienza in Tasca\", \"topic\": \"Buchi neri\"}}",
+"n": 62
+},
+{
+"task": "chat",
+"id": "quanti video ho pubblicato in tutto?",
+"out": "{\"reply\": \"Hai pubblicato in totale 14 video: 14 su 'Scienza in Tasca' e 0 su 'Orto Facile'.\", \"action\": null}",
+"n": 40
+},
+{
+"task": "chat",
+"id": "quanti soldi ho guadagnato questo mese?",
+"out": "{\"reply\": \"Non ho accesso ai tuoi dati finanziari personali. Posso aiutarti a analizzare le statistiche dei tuoi canali YouTube invece? Per esempio, posso vedere quante visualizzazioni hai ottenuto.\", \"action\": null}",
+"n": 46
+},
+{
+"task": "chat",
+"id": "metti su youtube l'ultimo",
+"out": "{\"reply\": \"Pubblico l'ultimo video su YouTube.\", \"action\": \"pubblica\"}",
+"n": 22
 }
 ]
