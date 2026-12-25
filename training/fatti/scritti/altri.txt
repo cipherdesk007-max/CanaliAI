@@ -1,0 +1,20 @@
+brand|Pianeta Curioso|animali, piante e fenomeni naturali|stupito e chiaro|Le api ballano per indicare il cibo;Il camaleonte non cambia sempre colore|Gli animali più strani degli abissi|Animali, piante e fenomeni naturali raccontati in modo semplice, con animazioni 3D e fatti presi dalle fonti. Iscriviti se ti piace scoprire perché le api ballano o come fa un camaleonte a cambiare colore. Escono Shorts brevi e video lunghi a capitoli sulla natura, gli animali e le curiosità scientifiche. Scrivi nei commenti l'animale che vuoi conoscere: i prossimi video nascono dalle tue domande.|animali;natura;curiosità sugli animali;documentari brevi;api;animali strani;piante;fenomeni naturali;scienza;mare;insetti;shorts natura
+brand|Due Soldi|soldi ed economia per principianti|chiaro, senza gergo|Come guadagna una banca;Schema Ponzi: perché i primi guadagnano|Come leggere la busta paga|I soldi spiegati a chi non ha studiato economia: banche, mutui, azioni e truffe da evitare, senza gergo. Qui trovi Shorts veloci e video lunghi che partono da zero. Nessuna promessa di guadagno e nessun consiglio di investimento: solo parole difficili rese facili. Hai un dubbio su un termine? Scrivilo nei commenti e ci facciamo un video.|educazione finanziaria;soldi;economia facile;banca;mutuo;risparmio;azioni;obbligazioni;truffe finanziarie;PIL;euro;finanza per principianti
+brand|Mondi Antichi|civiltà antiche e monumenti|misterioso ma preciso|Nel Pantheon piove, e il pavimento lo sa|I misteri dell'antico Egitto|Piramidi, templi e città perdute raccontati con animazioni 3D e fonti controllate. Se ami la storia antica, qui trovi i misteri veri e le leggende smontate, una alla volta. Shorts durante la settimana e video lunghi per andare più a fondo su Roma, Egitto, Grecia e Cina. Quale monumento vuoi esplorare? Scrivilo nei commenti.|storia antica;antica roma;antico egitto;grecia antica;monumenti;archeologia;piramidi;pantheon;città perdute;misteri storici;civiltà antiche
+brand|Rete Sicura|internet e sicurezza|pratico|Phishing: chi ti scrive non è la tua banca||Come usare internet senza farsi fregare: truffe, password, virus e impostazioni utili, spiegati in modo pratico. Iscriviti per riconoscere un messaggio falso prima di cliccare. Escono Shorts con un consiglio alla volta e video lunghi che partono da zero. Hai ricevuto un messaggio sospetto? Raccontalo nei commenti, senza dati personali.|sicurezza online;phishing;truffe online;password;virus informatici;privacy;internet;verifica in due passaggi;email false;consigli pratici
+analista|Orbite Vagabonde||La cometa che torna ogni 76 anni | Quanto pesa la Luna? | Il pianeta con la pioggia di vetro|astronomia e curiosità sullo spazio|curioso e veloce|it-IT|royal|vertical
+analista|Nonna Pina ai fornelli|Le ricette di casa mia, semplici e buone.|Ragù della domenica: ricetta completa | Pane fatto in casa senza impastatrice | Il segreto della crostata|cucina casalinga italiana|affettuoso e pratico|it-IT|sunset|horizontal
+analista|Quick Bytes|Tech explained in under a minute|Why is it called Bluetooth? | What a CPU really does | Wi-Fi vs 5G|technology explained for beginners|fast and playful|en-US|neon|vertical
+analista|Sentieri Lenti|||escursioni e camminate nella natura|calmo e contemplativo|it-IT|forest|horizontal
+art|Laika, il primo cane in orbita|storia2|cinematic|warm|fatto
+art|Come funziona una carta di credito|denaro|blueprint|calm|errore
+art|La barriera corallina è viva|natura|nature|calm|contrasto
+art|La tomba di Tutankhamon|antico|cinematic|mysterious|domanda
+art|Come funziona il radar|oggetti|blueprint|calm|domanda
+art|Il grande incendio di Londra|storia2|cinematic|tense|numero
+art|Perché ci viene il singhiozzo|corpo|pastel|warm|domanda
+art|Come funziona il phishing|rete|synthwave|tense|errore
+art|Quanto è alto l'Everest|natura|nature|epic|numero
+art|Il segreto dei violini Stradivari|arte|luxury|warm|domanda
+art|La nascita della pizza Margherita|cucina|pastel|warm|fatto
+art|Fin dove è arrivata la Voyager 1|cosmo|cinematic|epic|contrasto

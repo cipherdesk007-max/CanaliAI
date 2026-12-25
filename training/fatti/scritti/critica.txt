@@ -1,0 +1,45 @@
+# tema | tipo | n. riga | riga sbagliata al suo posto (vuota = copione buono) | voto | consiglio | (solo tipo falso) riga corretta
+1|buono||| 9|Gancio curioso, fatti precisi e il mistero finale tiene fino in fondo.
+8|buono|||9|Gancio fortissimo e tono rispettoso: ogni frase aggiunge un fatto.
+13|buono|||8|Chiaro e verificabile; la frase sulla vita acquatica è la più forte, valorizzala.
+43|buono|||9|La storia è concreta, con date e nomi giusti, e si ricorda facilmente.
+62|buono|||9|Smonta un mito con due testimoni diretti: ottimo ritmo.
+80|buono|||9|Numeri forti e ben spiegati, chiusura chiara.
+87|buono|||8|Bel contrasto tra 40 e 500 ore; chiusura efficace.
+120|buono|||9|Il dato dei 17 giorni ferma lo scorrimento e tutto il resto lo sostiene.
+45|buono|||8|Parte da un numero concreto e resta semplice da dire.
+95|buono|||8|Storia lineare, fatti corretti e finale sorprendente sulla Luna.
+2|falso|3|È il pianeta più lontano dal Sole. [1]|3|La frase 2 è falsa: Mercurio è il più vicino al Sole, non il più lontano. Correggila.|È il pianeta più vicino al Sole.
+5|falso|2|L'ultima volta è passata vicino al Sole nel 2006. [2]|4|La data è sbagliata: l'ultimo passaggio è del 1986, non del 2006.|L'ultima volta è passata vicino al Sole nel 1986.
+9|falso|6|Morì nel 1975, a 52 anni, in un incidente d'auto. [2]|3|La morte di Gagarin è inventata: secondo i fatti morì nel 1968, a 34 anni, in volo.|Morì nel 1968, a 34 anni, durante un volo di addestramento.
+12|falso|4|È sottilissimo, eppure assorbe il 90% della luce. [6]|4|Il numero è sbagliato: il grafene assorbe il 2,3% della luce, non il 90%.|È sottilissimo, eppure assorbe il 2,3% della luce.
+16|falso|3|È un ormone prodotto dal fegato. [1]|4|L'organo è sbagliato: l'insulina la produce il pancreas.|È un ormone prodotto dal pancreas.
+19|falso|3|Produce l'insulina, che serve per digerire. [2]|4|Il fegato produce la bile, non l'insulina: correggi la frase 3.|Produce la bile, che serve per digerire.
+26|falso|6|Lo scoprì Charles Darwin, premio Nobel nel 1859. [3]|3|Lo scopritore è sbagliato: le danze le studiò Karl von Frisch, Nobel nel 1973.|Lo scoprì Karl von Frisch, premio Nobel nel 1973.
+29|falso|4|Rendono la pelle liscia come la seta. [4]|4|È il contrario: i dentelli rendono la pelle ruvida come carta abrasiva.|Rendono la pelle ruvida come carta abrasiva.
+38|falso|2|Si chiama ornitorinco e vive in tutta l'Africa. [1]|4|Il luogo è sbagliato: l'ornitorinco vive nell'Australia orientale.|Si chiama ornitorinco e vive nell'Australia orientale.
+40|falso|2|In Europa arrivò nel 1850, con Garibaldi. [4]|3|Data e nome sono inventati: il pomodoro arrivò nel 1540 con Hernán Cortés.|In Europa arrivò nel 1540, con Hernán Cortés.
+44|falso|3|Nel 1671 lo inventò Leonardo da Vinci a Milano. [4]|3|Leonardo non c'è nei fatti: nel 1671 il gelato fu servito a Carlo II d'Inghilterra.|Nel 1671 lo servirono al re Carlo II d'Inghilterra.
+47|falso|4|E ogni fiore ha trenta stigmi. [2]|4|Il numero è sbagliato: ogni fiore ha tre stigmi, ed è proprio questo il motivo del prezzo.|E ogni fiore ha solo tre stigmi.
+51|falso|6|Quelle stampate per intero arrivarono nel 1200. [7]|4|La data è sbagliata: le banconote stampate per intero sono del 1855.|Quelle stampate per intero arrivarono nel 1855.
+52|falso|4|Su quei prestiti non incassa niente. [5]|3|È il contrario: gli interessi sui prestiti sono la sua entrata principale.|Su quei prestiti incassa gli interessi.
+56|falso|2|Misura quanti soldi hanno in tasca i cittadini. [1]|3|La definizione è sbagliata: il PIL è il valore dei beni e servizi finali prodotti nel Paese.|Misura il valore dei beni e dei servizi finali prodotti in un Paese.
+57|falso|5|L'ultima ad adottarlo è stata la Svizzera, nel 2010. [5]|4|Paese e anno sono sbagliati: l'ultima è stata la Croazia, nel 2023.|L'ultima ad adottarlo è stata la Croazia, nel 2023.
+61|falso|1|La Grande Piramide era alta 500 metri. [2]|3|Il numero del gancio è falso: la piramide era alta 146,6 metri.|La Grande Piramide era alta 146,6 metri.
+66|falso|3|La costruirono gli spagnoli intorno al 1700. [4]|3|È sbagliato: la costruì forse l'imperatore inca Pachacútec, intorno al 1440.|Forse la fece costruire l'imperatore Pachacútec, intorno al 1440.
+69|falso|3|La causa fu un morso della mummia. [2]|2|È inventato: Lord Carnarvon morì di polmonite al Cairo.|La causa fu una polmonite, al Cairo.
+70|falso|2|Partì da Roma nel 1492 con tre navi. [2]|3|Confonde i viaggiatori: Marco Polo partì nel 1271 con il padre e lo zio.|Partì nel 1271 con il padre e lo zio.
+76|falso|3|Oggi quella macchina si trova in ogni casa. [4]|4|Non risulta dai fatti: la macchina di Babbage non fu mai costruita.|Quella macchina non fu mai costruita.
+81|falso|1|Nel settembre 1866 Londra bruciò per un mese. [1]|4|Anno e durata sono sbagliati: l'incendio andò dal 2 al 6 settembre 1666.|Nel settembre 1666 Londra bruciò dal 2 al 6.
+93|falso|2|La spinge in alto un gas magico. [1]|3|Spiegazione sbagliata: la mongolfiera sale perché l'aria calda è meno densa.|La spinge in alto l'aria calda, meno densa di quella intorno.
+97|falso|2|C'è un'anima di piombo puro, dentro il legno. [1]|4|È proprio l'errore da smontare: dentro la matita c'è la grafite.|C'è un'anima di grafite, dentro il legno.
+102|falso|5|Arriva il Nilo, ma l'acqua non ha un'uscita. [2]|5|Il fiume è sbagliato: nel Mar Morto arriva il Giordano.|Arriva il Giordano, ma l'acqua non ha un'uscita.
+106|falso|2|È fatta di polvere bianca che cade dalle nuvole. [3]|3|È falso: la neve è fatta di cristallini di ghiaccio trasparenti.|È fatta di cristallini di ghiaccio trasparenti come l'acqua.
+113|falso|2|Secondo gli Hill, 50. [7]|4|Il numero è sbagliato: gli Hill stimano 1116 strumenti.|Secondo gli Hill, 1116.
+116|falso|4|Quello di prima, il giuliano, non aveva anni bisestili. [3]|4|È falso: nel calendario giuliano c'era un bisestile ogni 4 anni.|Quello di prima, il giuliano, aveva un bisestile ogni 4 anni.
+124|falso|1|I mattoncini LEGO li inventò un pasticciere. [1]|5|Il mestiere è sbagliato: Ole Kirk Christiansen era un falegname.|I mattoncini LEGO li inventò un falegname.
+7|lento|1|Ciao a tutti e bentornati, oggi parliamo di una cosa molto interessante nello spazio.|5|Il gancio perde tempo con i saluti: apri dicendo che la stazione si vede a occhio nudo.
+22|lento|1|In questo video vi spiegherò alcune informazioni generali sul singhiozzo.|5|Gancio lento e generico: parti dalla domanda su perché fa proprio "hic".
+53|lento|1|Le carte di credito sono molto usate al giorno d'oggi da tante persone.|5|Il gancio dice una cosa ovvia: apri con l'uomo rimasto senza soldi al ristorante.
+104|lento|1|Il mare è molto grande e anche molto profondo in alcuni punti.|5|Gancio vago: usa subito il numero, la pressione è 1064 volte la nostra.
+75|lento|1|Oggi vediamo la vita di un personaggio importante della storia.|5|Non si capisce di chi si parla: apri con il nome di Turing e con quello che gli dobbiamo.

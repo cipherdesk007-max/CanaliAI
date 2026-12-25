@@ -1,0 +1,33 @@
+# tema: stile[.forma] titolo / sottotitolo ; ... (r=reveal t=turntable f=flythrough c=city o=orbs)
+0: r.torus Gli anelli di Saturno ; o Particelle di ghiaccio ; f 146 lune conosciute / intorno al pianeta ; t.torus Divisioni e vuoti ; o Ogni 15 anni ; f Di taglio ; o Iscriviti
+1: r.sphere Una tempesta su Giove ; t.sphere Grande Macchia Rossa ; f A sud dell'equatore ; o Rosso, rosa, bianca ; c La prima carta / 1831 ; t.crystal Quel rosso ; o Iscriviti
+2: r.sphere 88 giorni ; f Il più vicino al Sole ; t.sphere Tre su se stesso ; o Tre volte più largo ; t.sphere Piena di crateri ; f Messaggero degli dèi ; o Iscriviti
+3: r.crystal Aurora polare ; f Particelle dallo spazio ; o Ovale aurorale ; t.sphere Il campo magnetico ; f 100 chilometri di altezza ; o Aurora boreale ; f Iscriviti
+6: r.capsule Voyager 1 / la più lontana ; f Spazio interstellare / agosto 2012 ; o La prima volta ; t.sphere Giove / gennaio 1979 ; c Rivelatori di vento solare ; o Funziona ancora ; f Iscriviti
+8: r.sphere Laika ; c Trovata a Mosca ; o Circa tre anni ; f Sputnik 2 / 3 novembre 1957 ; t.sphere Il primo animale ; o Nessun rientro ; f Iscriviti
+11: r.crystal Il diamante ; o Reticolo di cristallo ; f In India / lungo i fiumi ; t.crystal 6.000 anni fa ; c India o Borneo ; f In Brasile / 1725 ; o Iscriviti
+13: r.cube Il ghiaccio galleggia ; o Meno densa ; t.cube Circa l'8% ; f Insolita ; o La vita acquatica ; t.crystal Lo strato di ghiaccio ; o Iscriviti
+17: r.crystal Cosa mangia una pianta? ; o Luce e clorofilla ; t.sphere Glucosio ; c Uno zucchero ; f Ossigeno / dalle foglie ; t.capsule Il carbonio nel legno ; o Iscriviti
+19: r.capsule Il fegato ; t.capsule Forma di un cuneo ; o La bile ; c Sostanze tossiche ; f Se manca la milza ; t.sphere Verso i 18 anni ; o Il peso cala ; f Iscriviti
+22: r.sphere Singhiozzo / fa proprio hic ; t.capsule Il diaframma ; o Un riflesso ; f 0,25 secondi ; c Il rumore ; t.torus Le branchie dei pesci ; o Più volte ; f Iscriviti
+26: r.torus Le api ballano ; c Messaggi precisi ; t.torus La danza circolare / 50 o 100 metri ; o Un minuto ; f Altri punti dell'alveare ; t.sphere Karl von Frisch / Nobel 1973 ; o Iscriviti
+37: r.sphere Un cuore da 180 chili ; f Balenottera azzurra ; o Il più grande animale ; c 177 tonnellate ; f 28 metri ; t.capsule Un elefante / nella sua bocca ; o Iscriviti
+38: r.capsule Depone le uova ; f Australia orientale ; t.capsule Piedi palmati ; o Un nido ; c Circa 10 giorni ; t.sphere I cuccioli ; o Iscriviti
+43: r.torus La pizza Margherita ; o Giugno 1889 ; t.torus Raffaele Esposito ; f Pomodoro, mozzarella e basilico ; c Le più popolari ; o La ricetta tradizionale / 2009 ; f UNESCO / 2017 ; o Iscriviti
+45: r.torus 550 litri di latte ; t.torus Parmigiano Reggiano ; c 14 litri per chilo ; o Latte crudo ; t.cube 40 chili ; f XII secolo ; o Iscriviti
+50: r.cube Prima delle monete ; o Semi di cacao ; t.crystal Il sale ; f Il baratto ; t.torus Dischetti di metallo ; c Moneta di carta ; f Il Medioevo ; o Iscriviti
+53: r.cube Senza soldi al ristorante ; c Frank McNamara ; f Stati Uniti / 1950 ; t.cube Un sistema di credito ; c 27 ristoranti ; o A fine mese ; f Iscriviti
+57: r.torus L'euro / 1999 e 2002 ; c Madrid / dicembre 1995 ; o Nessuno lo toccava ; t.torus Le monete vere / dodici Paesi ; f La Croazia / 2023 ; c 20 Stati su 27 ; o Iscriviti
+58: r.crystal Guadagni sicuri? ; o Schema Ponzi ; c Chi entra per primo ; t.cube Charles Ponzi ; f 1872 ; c Bernard Madoff ; o 50 miliardi di dollari ; f Iscriviti
+61: r.crystal 146,6 metri ; f 138,8 ; t.crystal La più antica ; c 4 tonnellate ; f 360.000 uomini ; o Autore antico ; t.crystal Iscriviti
+63: r.torus 22 fori ; o Quando piove ; f Filtrare via ; t.sphere La cupola ; c Due millenni ; t.torus Altezza uguale al diametro ; o Tutte le divinità ; f Iscriviti
+68: r.capsule Ottomila guerrieri ; c Corazze e armi ; t.crystal Qin Shi Huang ; f 18 carri, 100 cavalli ; o L'ipotesi più diffusa ; f Il mondo dei morti ; o Iscriviti
+71: r.sphere Un viaggio non finito ; f Navi della Spagna / 1519 ; c Isole delle Spezie ; o Morì prima ; f Juan Sebastián Elcano / settembre 1522 ; t.capsule Guidava la spedizione ; c Antonio Pigafetta ; o Iscriviti
+77: r.sphere 3.000 chilometri di oceano ; c Guglielmo Marconi ; f La curva della Terra ; o Bologna / 1874 ; t.capsule A ogni fulmine ; f SOS via radio ; c Porto di New York ; o Iscriviti
+80: r.cube Per 28 anni ; c 13 agosto 1961 ; o Andare a ovest ; f 5000 fughe ; o 133 furono uccise ; f 9 novembre 1989 ; c Di nuovo unita ; o Iscriviti
+87: r.sphere La lampadina migliore ; o 40 ore ; t.sphere Cruto arrivava a 500 ; f Creare diamanti ; c Finanziatori ; o Brevettarla nel mondo ; f Iscriviti
+92: r.sphere Il radar ; o Onde radio ; c Hertz / 1886 ; f L'eco ; t.cube Militari tedeschi / 1904 ; o Nessuno ; c Marina americana / 1940 ; f Aerei, meteo e autostrade ; o Iscriviti
+95: r.torus Il velcro ; f La giacca ; o Strani fiori rossi ; t.torus Chiusura a strappo ; c Velours e crochet ; f Sulla Luna / 1969 ; o Iscriviti
+104: r.capsule 1064 volte la nostra ; f Fossa delle Marianne ; o Abisso Challenger ; c Un sonar / 1951 ; t.capsule Il Trieste / 23 gennaio 1960 ; f 10.916 metri ; c Kathryn Sullivan ; o Iscriviti
+114: r.cube Sei punti ; t.cube Il Braille / con le dita ; c Louis Braille ; o Punti in rilievo ; f Le combinazioni ; c Alfabeti diversi ; o Unicode / 1999 ; f Iscriviti
+120: r.cube 17 giorni / senza visite ; c Tim Berners-Lee / 6 agosto 1991 ; f Al CERN di Ginevra ; o Colleghi italiani ; c La linea telefonica ; f Il primo visitatore / 23 agosto ; o Iscriviti

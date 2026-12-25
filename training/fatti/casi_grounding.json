@@ -1,0 +1,89 @@
+{
+"fatti": [
+[
+"Polpo",
+"Il polpo ha tre cuori e otto braccia; vive in media da 1 a 2 anni."
+],
+[
+"Polpo",
+"Nel XIX secolo Aristotele Rossi descrisse 1.500 esemplari nel golfo di Napoli."
+],
+[
+"Polpo",
+"Pesa circa 2,8 kg e tra il 1840 e il 1850 ne furono pescati 5 milioni."
+]
+],
+"casi": [
+{
+"frase": "Il polpo ha tre cuori.",
+"problemi": []
+},
+{
+"frase": "Il polpo ha 9 cuori.",
+"problemi": [
+"numero 9"
+]
+},
+{
+"frase": "Ha otto braccia.",
+"problemi": []
+},
+{
+"frase": "Vive fino a venti anni.",
+"problemi": [
+"numero 20"
+]
+},
+{
+"frase": "Lo descrisse Aristotele Rossi nell'Ottocento.",
+"problemi": []
+},
+{
+"frase": "Lo descrisse Charles Darwin nell'Ottocento.",
+"problemi": [
+"nome Charles",
+"nome Darwin"
+]
+},
+{
+"frase": "Ne contò 1500 a Napoli.",
+"problemi": []
+},
+{
+"frase": "Ne contò 1500 a Genova.",
+"problemi": [
+"nome Genova"
+]
+},
+{
+"frase": "Pesa quasi 3 chili.",
+"problemi": []
+},
+{
+"frase": "Nel Settecento era raro.",
+"problemi": [
+"numero 18° secolo"
+]
+},
+{
+"frase": "Ne pescarono cinque milioni.",
+"problemi": []
+},
+{
+"frase": "Ne pescarono 5 miliardi.",
+"problemi": [
+"numero 5e+09"
+]
+},
+{
+"frase": "Sei pronto per il polpo?",
+"problemi": []
+},
+{
+"frase": "La NASA studia il polpo.",
+"problemi": [
+"nome NASA"
+]
+}
+]
+}

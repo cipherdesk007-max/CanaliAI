@@ -1,0 +1,23 @@
+# canale | nicchia | tono | tipo (s/l) | già fatti (;) | tendenze (;) | risposta (;)
+Cosmo in 30 secondi|astronomia e spazio per curiosi|meravigliato e preciso|s|Perché Marte è rosso;Su Marte il tramonto è blu||Perché la Luna ci mostra sempre la stessa faccia;Quanto impiega la luce ad arrivare da Proxima Centauri;Cosa sono le stelle cadenti
+Cosmo in 30 secondi|astronomia e spazio per curiosi|meravigliato e preciso|l|Come nasce una stella||Come facciamo a sapere quanto è lontana una stella;Cosa succederà al Sole quando finirà il suo idrogeno
+Pianeta Curioso|animali, piante e fenomeni naturali|stupito e chiaro|s|Il collo della giraffa||Perché i fenicotteri sono rosa;Come fanno i gechi a camminare sul soffitto;A cosa servono i baffi del gatto
+Pianeta Curioso|animali, piante e fenomeni naturali|stupito e chiaro|s|La danza delle api;Perché i pinguini non volano|I 10 animali più veloci;Il mimetismo più incredibile|Quanto corre davvero un ghepardo
+Storia Nascosta|curiosità di storia vera|narrativo e coinvolgente|s|Laika, il primo cane in orbita||Perché Napoleone non era basso;Il giorno in cui rubarono la Gioconda;La guerra dell'Australia contro gli emù
+Storia Nascosta|curiosità di storia vera|narrativo e coinvolgente|l|Il muro di Berlino||Come si viveva in un castello medievale;Perché nacque la mafia in Sicilia
+Mondi Antichi|civiltà antiche e monumenti|misterioso ma preciso|s|L'esercito di terracotta||A cosa servivano gli obelischi egizi;Cosa mangiavano i gladiatori;Come si scriveva sulle tavolette d'argilla
+Materia Prima|di cosa sono fatte le cose|semplice e concreto|s|Di cosa è fatto un diamante||Perché l'alluminio non arrugginisce come il ferro;Di cosa è fatto un pneumatico;Perché la gomma da cancellare cancella
+Corpo Umano Curioso|curiosità sul corpo umano|divertente e semplice|s|Perché ci viene il singhiozzo;A cosa serve il fegato||Perché ci viene la pelle d'oca;A cosa servono le sopracciglia;Perché le dita si raggrinziscono nell'acqua
+Corpo Umano Curioso|curiosità sul corpo umano|divertente e semplice|l|La febbre, spiegata da zero||Come funziona l'udito, dall'aria al cervello;Cosa succede al cibo dopo che lo ingoi
+Cucina Lampo|storia e segreti del cibo|simpatico e veloce|s|La nascita della pizza Margherita||Perché la pasta si butta quando l'acqua bolle;Da dove viene la parola maionese;Perché le cipolle fanno piangere
+Due Soldi|soldi ed economia per principianti|chiaro, senza gergo|s|Cosa misura il PIL||Cosa vuol dire interesse composto;Perché esiste la moneta da un centesimo;A cosa serve un fondo di emergenza
+Due Soldi|soldi ed economia per principianti|chiaro, senza gergo|l|Come funziona una banca||Come si legge una busta paga;Come funzionano le tasse sullo stipendio
+Tech Spiegata|tecnologia di tutti i giorni|veloce e ironico|s|Come si legge un codice a barre||Come fa il telefono a contare i passi;Perché la tastiera è QWERTY;Cosa c'è dentro una chiavetta USB
+Tech Spiegata|tecnologia di tutti i giorni|veloce e ironico|s|Come funziona un laser;La lampadina prima di Edison|Ho smontato un vecchio telefono;5 oggetti inventati per sbaglio|Il forno, la calamita e altri oggetti che ingannano il Wi-Fi
+Conti Strani|matematica curiosa|giocoso|s|I conigli di Fibonacci||Perché in una classe di 23 persone due compiono gli anni lo stesso giorno;Quanto è grande davvero un miliardo;Perché le api costruiscono esagoni
+Rete Sicura|internet e sicurezza|pratico|s|Come funziona il phishing||Perché una password lunga batte una complicata;Cosa vede chi gestisce il Wi-Fi del bar;A cosa serve la verifica in due passaggi
+Dietro l'Opera|arte, musica e libri|caldo e narrativo|s|Il segreto dei violini Stradivari||Perché la Gioconda non ha le sopracciglia;Il quadro che Van Gogh dipinse in clinica;Come Beethoven componeva da sordo
+Casa Furba|pulizie, riparazioni e risparmio in casa|pratico e diretto|s|||Perché il calcare si toglie con l'aceto;Come si sblocca uno scarico senza acidi;Perché il frigo troppo pieno consuma di più
+In Viaggio|geografia e luoghi del mondo|avventuroso|s|||Il Paese che ha solo due stagioni;La città divisa tra due continenti: Istanbul;Perché il lago Natron è rosso
+AI Spiegata|intelligenza artificiale spiegata semplice|chiaro e concreto, niente hype|s|Cos'è un token||Perché l'AI sbaglia a contare le lettere;Come fa l'AI a riconoscere un gatto;Cosa vuol dire modello da 7 miliardi di parametri
+AI Spiegata|intelligenza artificiale spiegata semplice|chiaro e concreto, niente hype|l|Come impara un'intelligenza artificiale||Come nascono le immagini fatte dall'AI;Perché l'AI a volte inventa le cose

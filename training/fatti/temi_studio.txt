@@ -1,0 +1,127 @@
+# tema | voci | canale | gancio | quanti fatti   (nessun tema e nessuna voce della prova)
+Perché Saturno ha gli anelli|Saturno (astronomia)|cosmo|domanda|7
+La macchia rossa di Giove|Giove (astronomia)|cosmo|fatto|7
+Un anno su Mercurio|Mercurio (astronomia)|cosmo|numero|7
+Come si forma l'aurora polare|Aurora polare|cosmo|domanda|7
+Perché esistono le maree|Marea|natura|domanda|7
+La cometa di Halley|Cometa di Halley|cosmo|numero|7
+Fin dove è arrivata la Voyager 1|Voyager 1|cosmo|contrasto|7
+La vita sulla Stazione Spaziale|Stazione spaziale internazionale|cosmo|fatto|7
+Laika, il primo cane in orbita|Laika|storia2|fatto|7
+Il volo di Gagarin|Jurij Gagarin|storia2|numero|7
+Quanto è grande la Via Lattea|Via Lattea|cosmo|numero|7
+Di cosa è fatto un diamante|Diamante|chimica|contrasto|7
+Il grafene, spesso un atomo|Grafene|chimica|fatto|7
+Perché il ghiaccio galleggia|Ghiaccio;Acqua|chimica|domanda|7
+A cosa serve l'elio|Elio|chimica|domanda|7
+La scoperta della penicillina|Penicillina;Alexander Fleming|storia2|risultato|7
+Come fu scoperta l'insulina|Insulina|corpo|fatto|7
+Come mangiano le piante|Fotosintesi clorofilliana|natura|domanda|7
+Quanto è lungo il nostro DNA|DNA|corpo|numero|7
+A cosa serve il fegato|Fegato|corpo|domanda|7
+Quanto lavora il cuore|Cuore|corpo|numero|7
+Come funziona l'occhio|Occhio|corpo|fatto|7
+Perché ci viene il singhiozzo|Singhiozzo|corpo|domanda|6
+Perché abbiamo la febbre|Febbre|corpo|domanda|7
+Cosa fa la caffeina al cervello|Caffeina|corpo|risultato|7
+Vitamina C: a cosa serve davvero|Acido ascorbico|corpo|errore|7
+La danza delle api|Apis mellifera|natura|fatto|7
+La forza delle formiche|Formicidae|natura|numero|7
+Perché le zanzare pungono|Culicidae|natura|domanda|7
+I denti dello squalo|Selachimorpha|natura|numero|7
+L'animale quasi indistruttibile|Tardigrada|natura|contrasto|7
+Come volano i pipistrelli al buio|Chiroptera|natura|domanda|7
+Perché i pinguini non volano|Spheniscidae|natura|domanda|7
+Il collo della giraffa|Giraffa|natura|numero|7
+Come cambia colore il camaleonte|Chamaeleonidae|natura|errore|7
+Perché le lucciole si accendono|Lucciola;Lampyridae|natura|domanda|6
+Perché il bradipo è così lento|Bradypus|natura|domanda|7
+L'animale più grande di sempre|Balaenoptera musculus|natura|numero|7
+Il mammifero che fa le uova|Ornithorhynchus anatinus|natura|contrasto|7
+La pianta che cresce più in fretta|Bambusoideae|natura|numero|7
+Come arrivò il pomodoro in Italia|Solanum lycopersicum|cucina|domanda|7
+La patata che cambiò l'Europa|Solanum tuberosum|cucina|contrasto|7
+Perché il peperoncino brucia|Peperoncino|cucina|domanda|7
+La nascita della pizza Margherita|Pizza;Pizza Margherita|cucina|fatto|7
+Chi ha inventato il gelato|Gelato|cucina|domanda|7
+Come si fa il Parmigiano Reggiano|Parmigiano Reggiano|cucina|numero|7
+Come nasce l'olio d'oliva|Olio di oliva|cucina|fatto|7
+Perché lo zafferano costa tanto|Zafferano (spezia);Crocus sativus|cucina|domanda|7
+La storia del tè|Tè|cucina|fatto|7
+Come lavora il lievito|Lievito|cucina|domanda|7
+Le prime monete della storia|Moneta|denaro|domanda|7
+La nascita delle banconote|Banconota|denaro|fatto|7
+Come guadagna una banca|Banca|denaro|domanda|7
+Come funziona una carta di credito|Carta di credito|denaro|fatto|7
+Cosa si compra con un'azione|Azione (finanza)|denaro|errore|7
+Cos'è un'obbligazione|Obbligazione (finanza)|denaro|domanda|7
+Cosa misura il PIL|Prodotto interno lordo|denaro|domanda|7
+Come nacque l'euro|Euro|denaro|numero|7
+Il trucco dello schema Ponzi|Schema Ponzi|denaro|errore|7
+Si viveva davvero di baratto?|Baratto|denaro|errore|7
+Come funziona un mutuo|Mutuo|denaro|domanda|7
+Come fu costruita la Grande Piramide|Piramide di Cheope|antico|numero|7
+La Grande muraglia cinese|Grande muraglia cinese|antico|errore|7
+Il buco nel tetto del Pantheon|Pantheon (Roma)|antico|numero|7
+Come arrivava l'acqua a Roma|Acquedotto romano|antico|fatto|7
+La biblioteca di Alessandria|Biblioteca di Alessandria|antico|domanda|7
+La città nascosta di Machu Picchu|Machu Picchu|antico|fatto|7
+Stonehenge, le pietre del mistero|Stonehenge|antico|domanda|7
+L'esercito di terracotta|Esercito di terracotta|antico|numero|7
+La tomba di Tutankhamon|Tutankhamon|antico|fatto|7
+Il viaggio di Marco Polo|Marco Polo|storia2|numero|7
+Il primo giro del mondo|Ferdinando Magellano|storia2|contrasto|7
+Galileo e il suo cannocchiale|Galileo Galilei|storia2|risultato|7
+Newton e la mela|Isaac Newton|storia2|errore|7
+Tesla contro Edison|Nikola Tesla;Thomas Edison|storia2|contrasto|7
+Alan Turing, il padre dell'informatica|Alan Turing|storia2|fatto|7
+La prima programmatrice della storia|Ada Lovelace|storia2|domanda|7
+Marconi e il segnale oltre l'oceano|Guglielmo Marconi|storia2|numero|7
+Volta e la prima pila|Alessandro Volta|storia2|fatto|7
+Gutenberg e la stampa|Johannes Gutenberg|storia2|risultato|7
+Come cadde il muro di Berlino|Muro di Berlino|storia2|numero|7
+Il grande incendio di Londra|Grande incendio di Londra|storia2|numero|7
+I vichinghi in America|Vichinghi|storia2|contrasto|7
+Chi ha inventato la carta|Carta|oggetti|domanda|7
+Come funziona la bussola|Bussola|oggetti|domanda|7
+Come sta in piedi una bicicletta|Bicicletta|oggetti|domanda|7
+Come fa freddo il frigorifero|Frigorifero|oggetti|domanda|7
+La lampadina prima di Edison|Lampadina|oggetti|errore|7
+Il transistor, il pezzo che cambiò tutto|Transistor|oggetti|risultato|7
+Come si legge un codice a barre|Codice a barre|oggetti|domanda|7
+Il Bluetooth e il re vichingo|Bluetooth|oggetti|fatto|7
+Come funziona un laser|Laser|oggetti|domanda|7
+Come funziona il radar|Radar|oggetti|domanda|7
+Il primo volo in mongolfiera|Mongolfiera|storia2|fatto|7
+Di cosa è fatto il vetro|Vetro|chimica|domanda|7
+Il velcro nato da un cane|Velcro|oggetti|fatto|6
+Perché il sapone pulisce|Sapone|chimica|domanda|7
+Cosa c'è dentro la matita|Matita|oggetti|errore|7
+Chi ha inventato la penna a sfera|Penna a sfera|oggetti|domanda|7
+Il gioco degli scacchi e l'India|Scacchi|oggetti|domanda|7
+I Giochi dell'antica Olimpia|Giochi olimpici antichi|antico|fatto|7
+Il deserto del Sahara era verde|Deserto del Sahara|natura|contrasto|7
+Perché nel Mar Morto si galleggia|Mar Morto|natura|domanda|7
+Quanto è alto l'Everest|Everest|natura|numero|7
+Il punto più profondo del mare|Fossa delle Marianne|natura|numero|7
+La barriera corallina è viva|Barriera corallina|natura|contrasto|7
+Come si forma la neve|Neve|natura|domanda|7
+Come nasce un maremoto|Maremoto|natura|fatto|7
+Cos'è l'effetto serra|Effetto serra|natura|errore|7
+Come funziona una pala eolica|Energia eolica|oggetti|numero|7
+Lo strano viaggio dello zero|0 (numero)|numeri|domanda|7
+Il pi greco non finisce mai|Pi greco|numeri|contrasto|7
+I conigli di Fibonacci|Successione di Fibonacci|numeri|fatto|7
+Il segreto dei violini Stradivari|Antonio Stradivari|arte|domanda|7
+Come nacque il Braille|Braille|oggetti|fatto|7
+Il codice Morse|Codice Morse|oggetti|fatto|7
+I dieci giorni spariti dal calendario|Calendario gregoriano|antico|numero|7
+Perché esiste l'anno bisestile|Anno bisestile|numeri|domanda|7
+Come funziona il phishing|Phishing|rete|errore|7
+Cos'è un virus informatico|Virus (informatica)|rete|domanda|7
+Come nacque il World Wide Web|World Wide Web|rete|fatto|7
+La prima email|Posta elettronica|rete|numero|7
+Il primo spettacolo di cinema|Cinema;Auguste e Louis Lumière|arte|fatto|7
+La prima fotografia|Fotografia|arte|numero|7
+La storia dei mattoncini LEGO|LEGO|oggetti|fatto|7
+Pinocchio non doveva salvarsi|Pinocchio|arte|contrasto|7
