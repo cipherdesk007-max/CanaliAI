@@ -11,24 +11,19 @@ enum MediaFiles {
     static func scelte(_ m: [ChatMedia]) -> [(media: ChatMedia, file: [String])] { m.map { ($0, []) } }
     static func url(_ s: String) -> URL { URL(fileURLWithPath: s) }
 }
-enum RuleBook { static let speechLead = 0.2 }
+@MainActor final class MediaScena {
+    static let shared = MediaScena(); nonisolated static let domanda = "Questo cosa mostra?"
+    nonisolated static func vuole(_ t: String) -> Bool { false }
+    func chiedi(_ m: [ChatMedia]) {}; func rispondi(_ t: String) -> String? { nil }; func monta(_ p: inout VideoProject) -> Bool { false }
+}
+enum BrowserIntent { static func parlaDiQui(_ t: String) -> Bool { false } }
+enum MemoriaEsempi { static func unici(_ e: [(PromptRecord, String)]) -> [(PromptRecord, String)] { e }; static func daPagina(_ r: PromptRecord) -> Bool { false } }
 @MainActor final class USBLink { static let shared = USBLink(); func request(full: Bool) {} }
 enum ChannelFolder {
     static let dateFormat = DateFormatter()
     static func name(_ c: Channel) -> String { c.title }
     static func folder(_ c: Channel, docs: URL) -> URL { docs.appendingPathComponent(c.title) }
 }
-@MainActor enum ScheduleStudy {
-    static func nextSlot(channel: Channel, long: Bool, all: [VideoProject]) -> Date { Date() }
-    static func report(_ p: [VideoProject]) -> String { "" }
-}
-enum WebFinder {
-    struct R { let title: String; let url: URL; let snippet: String }
-    static func search(_ q: String) async -> [R] { [] }
-    static func block(_ r: [R], pages: [LinkReader.Page]) -> String { "" }
-}
-enum YouTubeAPI { struct TopVideo { let id, title, channel: String; let views: Int } }
-
 /// Il modello finto: usa la fila vera, risponde dopo `durata` e conta le chiamate.
 actor MLXEngine: LLMEngine {
     static let shared = MLXEngine()
@@ -51,10 +46,15 @@ actor MLXEngine: LLMEngine {
 @MainActor final class AgentBrowser {
     static let shared = AgentBrowser()
     var url: URL?, acting = false, expanded = false, fermate = 0
-    func show(_ u: URL) { url = u }
+    var conversazione: UUID?, inCompito = false, mostrate: [URL] = []
+    func show(_ u: URL) { url = u; mostrate.append(u) }
+    func istruzione(_ t: String) -> Bool { false }
+    func leggiAperta() async -> LinkReader.Page? { nil }
     func stop() { acting = false; fermate += 1 }
 }
 extension ChatStore {
+    static var paginaMia: Bool { false }
+    func creaStoria(_ t: String, titolo: String?, channel: Channel, store: AppStore) async {}
     static func isBrowserTask(_ t: String) -> Bool { t.hasPrefix("naviga") }
     func browse(_ task: String, said: String? = nil, hint: String? = nil, store: AppStore) async -> [LinkReader.Page] {
         AgentBrowser.shared.url = URL(string: "https://esempio.it"); AgentBrowser.shared.acting = true
@@ -74,10 +74,12 @@ extension ChatStore {
     let docs = FileManager.default.temporaryDirectory
     var engine: (any LLMEngine)? { MLXEngine.shared }
     nonisolated static func diary(_ s: String) {}
+    func vota(_ p: UUID, _ v: Int?) {}
     func log(_ a: String, _ m: String) { ChatStore.shared.passo(agente: a, m) }
     func channel(_ id: UUID) -> Channel? { channels.first { $0.id == id } }
+    func update(_ p: VideoProject) { if let i = projects.firstIndex(where: { $0.id == p.id }) { projects[i] = p } }
     func update(_ c: Channel) { if let i = channels.firstIndex(where: { $0.id == c.id }) { channels[i] = c } else { channels.append(c) } }
-    func createProject(channel c: Channel, topic: String?, kind: VideoKind?, extraResearch: String) async -> VideoProject? {
+    func createProject(channel c: Channel, topic: String?, kind: VideoKind?, extraResearch: String = "", pagine: [LinkReader.Page] = [], guida: String = "") async -> VideoProject? {
         let s = ChatStore.shared.apri(.copione, "Scrivo", canale: c.id); busy = "Scrivo"
         defer { busy = nil }
         try? await Task.sleep(nanoseconds: 50_000_000)

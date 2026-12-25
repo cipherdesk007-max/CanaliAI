@@ -1,0 +1,5 @@
+import Foundation
+// Solo per le prove della chat: tools/prove/link usa quelli veri.
+/// I lavori su YouTube hanno le loro prove (tools/prove/link): qui non si mettono in mezzo.
+@MainActor final class LavoriStore { static let shared = LavoriStore(); static let azione = "lavoro_yt"
+    func collega(_ c: ChatStore, _ s: AppStore) {}; func prendi(_ t: String, store: AppStore) async -> Bool { false }; func esegui(_ id: UUID, store: AppStore) async {} }
