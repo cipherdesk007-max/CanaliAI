@@ -18,6 +18,15 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 if __name__ == "__main__":
     import _python_giusto
     _python_giusto.assicura()
+
+
+def _mps_ok(torch):
+    """La GPU "MPS" funziona solo sui Mac con chip Apple (memoria unificata). Sui Mac Intel con scheda AMD
+    PyTorch la segnala disponibile ma poi si ferma ("MPS backend is only supported on devices with unified
+    memory"): li' si usa la CPU."""
+    import platform
+    return (platform.machine() == "arm64" and getattr(torch.backends, "mps", None) is not None
+            and torch.backends.mps.is_available())
 from urllib import request as urlreq
 
 if __name__ == "__main__":  # un solo modulo anche per gui.py (che fa "import canaliai_pc"): stesso lucchetto, stesso stato
@@ -106,7 +115,7 @@ class LocalModel:
         from transformers import AutoModelForCausalLM, AutoTokenizer
         if torch.cuda.is_available():
             self.device, dtype = "cuda", torch.float16
-        elif getattr(torch.backends, "mps", None) and torch.backends.mps.is_available():
+        elif _mps_ok(torch):
             self.device, dtype = "mps", torch.float16
         else:
             self.device, dtype = "cpu", torch.bfloat16
@@ -125,7 +134,7 @@ class LocalModel:
                 import torch
                 if torch.cuda.is_available():
                     torch.cuda.empty_cache()
-                if getattr(torch.backends, "mps", None) and torch.backends.mps.is_available():
+                if _mps_ok(torch):
                     torch.mps.empty_cache()
             except Exception:  # noqa: BLE001
                 pass
@@ -513,7 +522,10 @@ def bootstrap(base):
     """Prima volta: modello base + addestramento iniziale gia' fatto -> si parte da un modello migliore.
     Ritorna True se ha creato il modello addestrato."""
     adapter = START / "adapter"
-    if TRAINED.exists() or not (adapter / "adapter_config.json").exists():
+    if TRAINED.exists():
+        return False
+    if not (adapter / "adapter_config.json").exists():
+        log(f"modello di partenza non trovato in {adapter}: si addestra dal modello base")
         return False
     try:
         want = json.loads((adapter / "adapter_config.json").read_text()).get("base_model_name_or_path", "")
@@ -558,7 +570,15 @@ def bootstrap(base):
         export_for_phone()
         write_status(fase="pronto", dettaglio="modello di partenza pronto", progresso=1.0)
     except Exception as e:  # noqa: BLE001
-        log(f"modello di partenza non riuscito ({e}): si addestra dal modello base")
+        import traceback
+        tb = traceback.format_exc()
+        log(f"modello di partenza non riuscito ({e}): si addestra dal modello base\n{tb}")
+        try:
+            with open(LIVE, "a", encoding="utf-8") as fh:
+                fh.write(f"modello di partenza non riuscito: {e}\n{tb}\n")
+            (HOME / "risultati" / "errore-modello-partenza.txt").write_text(tb, encoding="utf-8")
+        except OSError:
+            pass
         return False
     finally:
         _unlock()

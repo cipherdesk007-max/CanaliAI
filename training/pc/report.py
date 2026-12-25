@@ -104,6 +104,13 @@ def data_info():
     return [f"Esempi di training: {total}"] + out
 
 
+def _tail(path, n):
+    try:
+        return ["  " + l for l in Path(path).read_text(encoding="utf-8", errors="replace").splitlines()[-n:]] or ["  (vuoto)"]
+    except OSError:
+        return ["  (nessuno)"]
+
+
 def log_digest(path, n=220):
     """Le righe utili del registro: niente barre di avanzamento ripetute, si' errori e passi del training."""
     if not path or not Path(path).exists():
@@ -161,8 +168,10 @@ def main():
     ap.add_argument("--log", default=os.environ.get("CANALIAI_LOG", ""))
     a = ap.parse_args()
     RES.mkdir(parents=True, exist_ok=True)
-    if not a.log:
-        logs = sorted(RES.glob("registro-*.txt"))
+    if not a.log:  # il registro piu' recente: Terminale, app CanaliAI PC o servizio del cavo USB
+        logs = sorted([*RES.glob("registro-*.txt"), RES / "app-canaliai-pc.txt", RES / "usb-automatico.txt"],
+                      key=lambda f: f.stat().st_mtime if f.exists() else 0)
+        logs = [f for f in logs if f.exists()]
         a.log = str(logs[-1]) if logs else ""
     exam, score = exam_info()
     hist = json.loads(HISTORY.read_text()) if HISTORY.exists() else []
@@ -183,6 +192,8 @@ def main():
         "== TRAINING ==", *(training_curve(a.log) or ["nessun training in questo giro"]), "",
         "== STORICO ESAMI ==", *([f"  {h['date']}: {h['score']}" for h in hist[-10:]] or ["  (primo giro)"]), "",
         "== ESAME ==", *exam, "",
+        "== ULTIMO TRAINING (registro dal vivo) ==", *_tail(RES / "training-in-corso.txt", 80), "",
+        "== MODELLO DI PARTENZA (errore) ==", *_tail(RES / "errore-modello-partenza.txt", 60), "",
         "== REGISTRO ==", *log_digest(a.log),
     ]
     text = "\n".join(parts)

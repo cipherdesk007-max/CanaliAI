@@ -21,6 +21,15 @@ if __name__ == "__main__":
     import _python_giusto
     _python_giusto.assicura()
 
+
+def _mps_ok(torch):
+    """La GPU "MPS" funziona solo sui Mac con chip Apple (memoria unificata). Sui Mac Intel con scheda AMD
+    PyTorch la segnala disponibile ma poi si ferma ("MPS backend is only supported on devices with unified
+    memory"): li' si usa la CPU."""
+    import platform
+    return (platform.machine() == "arm64" and getattr(torch.backends, "mps", None) is not None
+            and torch.backends.mps.is_available())
+
 HERE = Path(__file__).resolve().parent
 HOME = Path(os.environ.get("CANALIAI_HOME", Path.home() / "CanaliAI-PC"))
 DATA = HOME / "dati"
@@ -239,7 +248,7 @@ class Model:
         self.torch = torch
         if torch.cuda.is_available():
             self.dev, dt = "cuda", torch.float16
-        elif getattr(torch.backends, "mps", None) and torch.backends.mps.is_available():
+        elif _mps_ok(torch):
             self.dev, dt = "mps", torch.float16
         else:
             self.dev, dt = "cpu", torch.bfloat16

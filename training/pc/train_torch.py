@@ -17,6 +17,15 @@ if __name__ == "__main__":
     import _python_giusto
     _python_giusto.assicura()
 
+
+def _mps_ok(torch):
+    """La GPU "MPS" funziona solo sui Mac con chip Apple (memoria unificata). Sui Mac Intel con scheda AMD
+    PyTorch la segnala disponibile ma poi si ferma ("MPS backend is only supported on devices with unified
+    memory"): li' si usa la CPU."""
+    import platform
+    return (platform.machine() == "arm64" and getattr(torch.backends, "mps", None) is not None
+            and torch.backends.mps.is_available())
+
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
 from peft import LoraConfig, get_peft_model
@@ -96,7 +105,7 @@ def pick_device(want):
         return want
     if torch.cuda.is_available():
         return "cuda"
-    if getattr(torch.backends, "mps", None) and torch.backends.mps.is_available():
+    if _mps_ok(torch):
         return "mps"
     return "cpu"
 
@@ -270,8 +279,9 @@ if __name__ == "__main__":
         main()
     except RuntimeError as e:
         # memoria della GPU finita (es. Mac Intel con AMD): riparte da solo sulla CPU, piu' lento ma sicuro
-        if "out of memory" in str(e).lower() and not os.environ.get("CANALIAI_CPU_RETRY"):
-            log("memoria della scheda video insufficiente: riparto sulla CPU (piu' lento)")
+        msg = str(e).lower()
+        if ("out of memory" in msg or "mps" in msg) and not os.environ.get("CANALIAI_CPU_RETRY"):
+            log("la scheda video non va bene per il training (memoria o MPS): riparto sulla CPU")
             os.environ["CANALIAI_CPU_RETRY"] = "1"
             os.execv(sys.executable, [sys.executable] + sys.argv + ["--device", "cpu", "--dtype", "bfloat16"])
         raise
