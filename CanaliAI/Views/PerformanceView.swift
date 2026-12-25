@@ -18,12 +18,8 @@ struct PerformanceLink: View {
 struct PerformanceView: View {
     @EnvironmentObject private var store: AppStore
     @ObservedObject private var centro = PerformanceCenter.shared
-    @ObservedObject private var grande = BigModel.shared
-    @ObservedObject private var piccolo = BaseModel.shared
     @AppStorage(Livelli.chiaveScelta) private var scelta = ""
     @AppStorage(Livelli.chiaveModo) private var modo = ModoPrestazioni.automatico
-    @State private var chiediCellulare = false
-    @State private var chiediElimina = false
     @State private var copiato = false
 
     var body: some View {
@@ -45,20 +41,20 @@ struct PerformanceView: View {
                     .font(.caption).foregroundStyle(.secondary)
                 Picker("Scelta", selection: $scelta) {
                     Text("Automatica (consigliata)").tag("")
-                    Text("4B: scrive meglio").tag(ModelTier.q4b.rawValue)
+                    Text("9B: il piu' grande").tag(ModelTier.q9b.rawValue)
+                    Text("4B: via di mezzo").tag(ModelTier.q4b.rawValue)
                     Text("2B: piu' veloce").tag(ModelTier.q2b.rawValue)
                 }
-                if Livelli.presente(.q4b), let b = Guardia.stato.bloccato {
-                    Label("Il 4B e' in pausa: \(b).", systemImage: "exclamationmark.triangle").font(.caption).foregroundStyle(.orange)
-                    Button("Riprova il 4B") { Livelli.riprova4B() }
+                if Livelli.sulTelefono.contains(where: { $0 != .q2b }), let b = Livelli.inPausa {
+                    Label("I modelli grandi sono in pausa: \(b).", systemImage: "exclamationmark.triangle").font(.caption).foregroundStyle(.orange)
+                    Button("Riprova i modelli grandi") { Livelli.riprovaGrandi() }
                 }
             } header: { Text("Modello") } footer: {
-                Text("Il 4B ha circa il doppio dei parametri: capisce e scrive meglio, ma e' piu' lento, scalda di piu' e vuole circa 3 GB di memoria. Se l'app si chiude mentre lo usa, alla riapertura torna da sola al 2B. Quello che hai insegnato al 2B vale solo per il 2B.")
+                Text("In automatico uso il piu' grande che entra davvero nella memoria. I modelli grandi capiscono e scrivono meglio, ma sono piu' lenti e scaldano di piu'. Se l'app si chiude mentre ne usa uno, alla riapertura torna da sola al 2B.\n\nQuello che hai insegnato all'AI col Mac oggi vale solo per il 2B. Il 9B non puo' impararlo: se i video col tuo stile ti piacciono di piu', scegli 2B.")
             }
 
-            Section { scaricamento } header: { Text("Modello grande (4B)") } footer: {
-                Text("3 GB, una volta sola, poi funziona senza rete. Il 2B resta: serve per le foto e come riserva.")
-            }
+            ScaricaGrande(.q9b, nota: "Ternary Bonsai 2 di Prism ML: Qwen3.5 9B compresso. Occupa in memoria quasi come il 4B. E' la prima scelta se ci sta.")
+            ScaricaGrande(.q4b, nota: "Qwen3.5 4B: serve solo se il 9B non ci sta o non ti convince. Il 2B resta comunque sul telefono, per le foto e come riserva.")
 
             Section {
                 Picker("Modo", selection: $modo) { ForEach(ModoPrestazioni.allCases, id: \.self) { Text($0.nome).tag($0) } }
@@ -90,28 +86,68 @@ struct PerformanceView: View {
         }
         .onChange(of: scelta) { centro.aggiorna() }
         .onChange(of: modo) { centro.aggiorna() }
+    }
+
+    @ViewBuilder private func risultati(_ p: ProvaVelocita) -> some View {
+        LabeledContent("Modello provato", value: p.modello)
+        LabeledContent("Caricamento", value: String(format: "%.1f s", p.secondiCaricamento))
+        LabeledContent("Lettura", value: String(format: "%.0f token al secondo", p.fredda.letturaAlSecondo))
+        LabeledContent("Scrittura", value: String(format: "%.1f token al secondo", p.fredda.scritturaAlSecondo))
+        LabeledContent("Prima parola", value: String(format: "%.1f s, poi %.1f s", p.fredda.secondiLettura, p.ripartenza.secondiLettura))
+        LabeledContent("Picco di memoria dell'AI", value: PerformanceCenter.gb(p.fredda.piccoMLX))
+        LabeledContent("Temperatura", value: "da \(p.calorePrima.nome) a \(p.caloreDopo.nome)")
+        Text("Provato il \(p.quando.formatted(date: .abbreviated, time: .shortened)), modo \(p.modo).").font(.caption).foregroundStyle(.secondary)
+    }
+}
+
+/// Download di un modello grande, con il consiglio basato sulla memoria misurata.
+private struct ScaricaGrande: View {
+    let livello: ModelTier
+    let nota: String
+    @EnvironmentObject private var store: AppStore
+    @ObservedObject private var centro = PerformanceCenter.shared
+    @ObservedObject private var piccolo = BaseModel.shared
+    @ObservedObject private var grande: BigModel
+    @State private var chiediCellulare = false
+    @State private var chiediElimina = false
+
+    init(_ t: ModelTier, nota: String) {
+        livello = t
+        self.nota = nota
+        grande = BigModel.tutti[t]!   // tutti contiene ogni ModelTier.grandi
+    }
+
+    private var peso: String { String(format: "%.1f GB", Double(BigModel.totale(livello)) / 1e9) }
+    private var quanto: String { String(format: "%.2f di %@", Double(grande.fatti) / 1e9, peso) }
+
+    var body: some View {
+        Section {
+            stato
+        } header: { Text("Modello \(livello.rawValue) (\(peso))") } footer: { Text(nota) }
         .confirmationDialog("Usare la rete cellulare?", isPresented: $chiediCellulare, titleVisibility: .visible) {
             Button("Scarica con la rete cellulare") { grande.avvia(ancheCellulare: true) }
             Button("Aspetto il Wi-Fi", role: .cancel) {}
-        } message: { Text("Il modello grande consuma fino a 3 GB del tuo traffico dati.") }
-        .confirmationDialog("Eliminare il modello grande?", isPresented: $chiediElimina, titleVisibility: .visible) {
+        } message: { Text("Il modello consuma fino a \(peso) del tuo traffico dati.") }
+        .confirmationDialog("Eliminare il modello \(livello.rawValue)?", isPresented: $chiediElimina, titleVisibility: .visible) {
             Button("Elimina", role: .destructive) { grande.elimina() }
             Button("Annulla", role: .cancel) {}
-        } message: { Text("Libera 3 GB. L'app continua col 2B.") }
+        } message: { Text("Libera \(peso). L'app continua con gli altri modelli.") }
     }
 
-    @ViewBuilder private var scaricamento: some View {
+    @ViewBuilder private var stato: some View {
         switch grande.fase {
         case .pronto:
             LabeledContent("Stato", value: "pronto")
-            Button("Elimina (libera 3 GB)", role: .destructive) { chiediElimina = true }.disabled(store.working || centro.inProva)
+            Button("Elimina (libera \(peso))", role: .destructive) { chiediElimina = true }.disabled(store.working || centro.inProva)
         case .manca, .pausa:
             if grande.fatti > 0 { Text("Download in pausa: \(quanto).").font(.caption).foregroundStyle(.secondary) }
             if piccolo.fase != .pronto {
                 Text("Prima finisce il download del 2B, che serve sempre.").font(.caption).foregroundStyle(.secondary)
             } else {
                 Text(consiglio).font(.caption).foregroundStyle(.secondary)
-                Button { grande.avvia(ancheCellulare: false) } label: { Label(grande.fatti > 0 ? "Riprendi il download" : "Scarica il 4B (3 GB)", systemImage: "arrow.down.circle") }
+                Button { grande.avvia(ancheCellulare: false) } label: {
+                    Label(grande.fatti > 0 ? "Riprendi il download" : "Scarica il \(livello.rawValue)", systemImage: "arrow.down.circle")
+                }
             }
         case .cerco:
             HStack { ProgressView(); Text("Controllo spazio e rete…").font(.caption) }
@@ -135,28 +171,15 @@ struct PerformanceView: View {
         }
     }
 
-    private var quanto: String { String(format: "%.2f di %.2f GB", Double(grande.fatti) / 1e9, Double(BigModel.totale) / 1e9) }
-
     /// Conviene scaricarlo su questo telefono? Si guarda la memoria misurata, come se il modello caricato non ci fosse.
     private var consiglio: String {
-        let liberi = Livelli.liberiOra + (Livelli.caricato?.pesiTesto ?? 0)
-        let serve = BudgetMemoria.calcola(.q4b, regime: Livelli.regime, adattatore: 0)
         guard Livelli.liberiOra > 0 else { return "Non riesco a misurare la memoria concessa: per sicurezza l'app userebbe comunque il 2B." }
+        let liberi = Livelli.liberiOra + (Livelli.caricato?.pesiTesto ?? 0)
+        let serve = BudgetMemoria.calcola(livello, regime: Livelli.regime, adattatore: 0)
         let numeri = "(ne vuole circa \(PerformanceCenter.gb(serve.comodo)), iOS ne concede \(PerformanceCenter.gb(liberi)))"
         if liberi >= serve.comodo { return "Su questo telefono la memoria basta \(numeri)." }
-        if liberi >= serve.minimo { return "Ci sta appena \(numeri): l'app lo usa solo se scegli tu \"4B\"." }
+        if liberi >= serve.minimo { return "Ci sta appena \(numeri): l'app lo usa solo se lo scegli tu qui sopra." }
         return "Adesso non ci sta \(numeri): scaricarlo ora non serve. Prova a chiudere le altre app e torna qui."
-    }
-
-    @ViewBuilder private func risultati(_ p: ProvaVelocita) -> some View {
-        LabeledContent("Modello provato", value: p.modello)
-        LabeledContent("Caricamento", value: String(format: "%.1f s", p.secondiCaricamento))
-        LabeledContent("Lettura", value: String(format: "%.0f token al secondo", p.fredda.letturaAlSecondo))
-        LabeledContent("Scrittura", value: String(format: "%.1f token al secondo", p.fredda.scritturaAlSecondo))
-        LabeledContent("Prima parola", value: String(format: "%.1f s, poi %.1f s", p.fredda.secondiLettura, p.ripartenza.secondiLettura))
-        LabeledContent("Picco di memoria dell'AI", value: PerformanceCenter.gb(p.fredda.piccoMLX))
-        LabeledContent("Temperatura", value: "da \(p.calorePrima.nome) a \(p.caloreDopo.nome)")
-        Text("Provato il \(p.quando.formatted(date: .abbreviated, time: .shortened)), modo \(p.modo).").font(.caption).foregroundStyle(.secondary)
     }
 }
 

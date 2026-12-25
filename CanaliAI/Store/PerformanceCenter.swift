@@ -51,7 +51,7 @@ final class PerformanceCenter: ObservableObject {
         n.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: nil) { _ in
             Guardia.appDavanti(true)
             Task { @MainActor in
-                BigModel.shared.riprendi()
+                BigModel.riprendiTutti()
                 PerformanceCenter.shared.aggiorna()
             }
         }
@@ -59,7 +59,7 @@ final class PerformanceCenter: ObservableObject {
             n.addObserver(forName: nome, object: nil, queue: nil) { _ in Task { @MainActor in PerformanceCenter.shared.cambiato() } }
         }
         _ = Guardia.stato
-        BigModel.shared.riprendi()
+        BigModel.riprendiTutti()
         aggiorna()
     }
 
@@ -84,7 +84,7 @@ final class PerformanceCenter: ObservableObject {
         UIApplication.shared.isIdleTimerDisabled = true
         defer {
             inProva = false
-            UIApplication.shared.isIdleTimerDisabled = BaseModel.shared.attivo || BigModel.shared.attivo
+            UIApplication.shared.isIdleTimerDisabled = BaseModel.shared.attivo || BigModel.attivo
             aggiorna()
         }
         do {
@@ -120,7 +120,7 @@ final class PerformanceCenter: ObservableObject {
             "Sul telefono: \(Livelli.sulTelefono.map(\.rawValue).sorted().joined(separator: ", ")); scelta: \(Livelli.aMano?.rawValue ?? "automatica"); modo: \(Livelli.modo.nome)",
             "Calore: \(calore.nome); risparmio energetico: \(risparmio ? "si'" : "no"); avvisi di memoria: \(Livelli.avvisiMemoria)",
         ]
-        if let b = Guardia.stato.bloccato { r.append("4B bloccato: \(b)") }
+        if let b = Livelli.inPausa { r.append("Modelli grandi in pausa: \(b)") }
         if let p = ultima {
             let f = p.fredda, k = p.ripartenza
             r.append("Prova del \(p.quando.formatted(date: .numeric, time: .shortened)), \(p.modello), modo \(p.modo), adattatore: \(p.adattatore ?? "nessuno")")

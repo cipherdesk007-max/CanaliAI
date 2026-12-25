@@ -3,27 +3,41 @@ import Foundation
 // Scelta del modello, conto della memoria e regole di sicurezza. Solo logica: niente MLX e niente schermate, cosi'
 // si prova da sola (tools/prove/main.swift, eseguito a ogni verifica prima di compilare l'app).
 
-/// I due modelli base dell'app. Il 2B c'e' sempre ed e' il paracadute; il 4B si scarica se il telefono lo regge.
+/// I modelli dell'app, dal piu' leggero. Il 2B c'e' sempre ed e' il paracadute; gli altri si scaricano se il telefono
+/// li regge. Il 9B e' Ternary Bonsai 2 di Prism ML: Qwen3.5 9B con pesi che valgono solo -1, 0 o +1. Occupa quasi come il
+/// 4B a 4 bit, e la libreria lo legge da sola (PrismHadamardQwen35).
 enum ModelTier: String, Codable, CaseIterable, Sendable {
-    case q2b = "2B", q4b = "4B"
+    case q2b = "2B", q4b = "4B", q9b = "9B"
 
-    var nome: String { "Qwen3.5 " + rawValue }
+    /// Quelli da provare per primi, dal migliore.
+    static let grandi: [ModelTier] = [.q9b, .q4b]
+
+    private func scegli<T>(_ due: T, _ quattro: T, _ nove: T) -> T {
+        switch self { case .q2b: return due; case .q4b: return quattro; case .q9b: return nove }
+    }
+
+    var nome: String { scegli("Qwen3.5 2B", "Qwen3.5 4B", "Bonsai 2 9B") }
+    /// Le lezioni dei tuoi video (LoRA) si possono applicare? mlx-swift-lm 3.33.0 le rifiuta sui pesi ruotati del 9B (LoRABase).
+    var impara: Bool { self != .q9b }
     /// Identita' esatta dei pesi: un adattatore vale solo per il suo modello base.
-    var repo: String { self == .q2b ? "mlx-community/Qwen3.5-2B-4bit" : "mlx-community/Qwen3.5-4B-MLX-4bit" }
-    var revisione: String { self == .q2b ? "674aaa7240b91e8012fcad5d791b7dfe5ba90207" : "32f3e8ecf65426fc3306969496342d504bfa13f3" }
+    var repo: String { scegli("mlx-community/Qwen3.5-2B-4bit", "mlx-community/Qwen3.5-4B-MLX-4bit", "prism-ml/Ternary-Bonsai-2-9B-mlx-2bit") }
+    var revisione: String {
+        scegli("674aaa7240b91e8012fcad5d791b7dfe5ba90207", "32f3e8ecf65426fc3306969496342d504bfa13f3", "f4e28a59531731c41b6dfac88cf271bd58f0a287")
+    }
+    /// Il modello da cui parte l'addestramento sul Mac.
     var originale: String { "Qwen/Qwen3.5-" + rawValue }
 
     /// Byte dei pesi del testo, sommati dall'intestazione di model.safetensors (tutto cio' che inizia con
     /// "language_model."). La parte che guarda le immagini nel testo non viene letta.
-    var pesiTesto: Int64 { self == .q2b ? 1_059_315_904 : 2_367_118_848 }
+    var pesiTesto: Int64 { scegli(1_059_315_904, 2_367_118_848, 2_549_958_656) }
 
     // da config.json (text_config)
     fileprivate var strati: Int { self == .q2b ? 24 : 32 }
     fileprivate var stratiAttenzione: Int { strati / 4 }          // full_attention_interval = 4
     fileprivate var testeKV: Int { self == .q2b ? 2 : 4 }
     fileprivate var testeValore: Int { self == .q2b ? 16 : 32 }
-    fileprivate var nascosto: Int { self == .q2b ? 2048 : 2560 }
-    fileprivate var intermedio: Int { self == .q2b ? 6144 : 9216 }
+    fileprivate var nascosto: Int { scegli(2048, 2560, 4096) }
+    fileprivate var intermedio: Int { scegli(6144, 9216, 12288) }
     fileprivate var valore: Int { testeValore * 128 }
     fileprivate var convoluzione: Int { 2 * 16 * 128 + valore }
 
@@ -32,7 +46,10 @@ enum ModelTier: String, Codable, CaseIterable, Sendable {
     /// Stato ricorrente degli altri strati: fisso, non cresce col testo (matrice in float32 + 3 passi di convoluzione).
     var statoFisso: Int64 { Int64((strati - stratiAttenzione) * (testeValore * 128 * 128 * 4 + 3 * convoluzione * 2)) }
     /// STIMA dello spazio di lavoro per ogni token letto insieme: i tensori intermedi piu' grandi, per due blocchi in volo.
-    var lavoroPerToken: Int64 { Int64((2 * convoluzione + 4 * valore + 3 * intermedio + 4 * nascosto) * 2 * 2) }
+    /// Il 9B ruota i dati prima di ogni strato, in float32.
+    var lavoroPerToken: Int64 {
+        Int64((2 * convoluzione + 4 * valore + 3 * intermedio + 4 * nascosto) * 2 * 2 + (self == .q9b ? (nascosto + intermedio) * 4 * 2 : 0))
+    }
 }
 
 let MiB: Int64 = 1_048_576
@@ -56,7 +73,7 @@ struct BudgetMemoria: Equatable, Sendable {
                       lavoro: Int64(r.passoLettura) * t.lavoroPerToken,
                       cacheMLX: Int64(r.cacheMB) * MiB, prefissi: r.byteGia(t),
                       tokenizer: 150 * MiB,                      // stima: 248.000 parole con le loro regole
-                      margine: (t == .q4b ? 350 : 200) * MiB)    // l'app cresce: browser, foto, sistema
+                      margine: (t == .q2b ? 200 : 350) * MiB)    // l'app cresce: browser, foto, sistema
     }
 }
 
@@ -115,7 +132,7 @@ struct Regime: Equatable, Sendable {
     }
 
     /// Spazio per le istruzioni gia' lette (vedi PrefissiInMemoria): circa due serie di istruzioni.
-    func byteGia(_ t: ModelTier) -> Int64 { (t == .q4b ? 176 : 80) * MiB }
+    func byteGia(_ t: ModelTier) -> Int64 { (t == .q2b ? 80 : 176) * MiB }
 }
 
 // MARK: - quale modello
@@ -135,7 +152,7 @@ enum SceltaModello {
         var regime: Regime
         /// peso degli adattatori da usare
         var adattatori: [ModelTier: Int64] = [:]
-        /// l'app si e' chiusa di colpo col 4B, o la memoria e' finita
+        /// l'app si e' chiusa di colpo con un modello grande, o la memoria e' finita: si resta sul 2B
         var bloccato: String?
         /// modello gia' in memoria: non si cambia per il solo calore (ricaricare scalda di piu')
         var caricato: ModelTier?
@@ -146,8 +163,8 @@ enum SceltaModello {
         func budget(_ t: ModelTier) -> BudgetMemoria { .calcola(t, regime: d.regime, adattatore: d.adattatori[t] ?? 0) }
         func gb(_ b: Int64) -> String { String(format: "%.1f GB", Double(b) / 1_073_741_824) }
         let piccolo = d.sulTelefono.contains(.q2b)
-        let grande = d.sulTelefono.contains(.q4b)
-        guard piccolo || grande else { return nil }
+        let grandi = ModelTier.grandi.filter(d.sulTelefono.contains)
+        guard piccolo || !grandi.isEmpty else { return nil }
 
         /// Il 2B, se c'e' ed entra. Con la memoria sconosciuta si prova lo stesso: e' il piu' leggero che abbiamo.
         func leggero(_ perche: String) -> DecisioneModello? {
@@ -155,30 +172,38 @@ enum SceltaModello {
             return DecisioneModello(livello: .q2b, motivo: perche)
         }
 
-        guard grande else {
-            return leggero(d.aMano == .q4b ? "Hai scelto il 4B ma non e' ancora scaricato: intanto uso il 2B."
-                                           : "E' il modello scaricato sul telefono.")
-        }
+        if let m = d.aMano, !d.sulTelefono.contains(m), grandi.isEmpty { return leggero("Hai scelto il \(m.rawValue) ma non e' ancora scaricato: intanto uso il 2B.") }
+        if grandi.isEmpty { return leggero("E' il modello scaricato sul telefono.") }
         if let b = d.bloccato { return leggero("Uso il 2B per sicurezza: \(b).") }
         if d.aMano == .q2b, piccolo { return leggero("L'hai scelto tu.") }
-
-        let serve = budget(.q4b)
         guard d.liberi > 0 else { return leggero("Non riesco a misurare la memoria concessa da iOS: resto sul modello sicuro.") }
-        let soglia = d.caricato == .q4b ? serve.daCaricato : (d.aMano == .q4b || !piccolo ? serve.minimo : serve.comodo)
-        guard d.liberi >= soglia else {
-            return leggero("Il 4B vuole circa \(gb(soglia)) e iOS ne concede \(gb(d.liberi)): uso il 2B.")
+
+        let mano = d.aMano.flatMap { grandi.contains($0) ? $0 : nil }
+        let inUso = d.caricato.flatMap { grandi.contains($0) ? $0 : nil }
+        if mano == nil, inUso == nil, d.regime.preferisce2B,
+           let l = leggero("Il telefono e' caldo, in risparmio energetico o in modo Fresco: uso il modello leggero.") { return l }
+
+        // scelto a mano: solo quello. Altrimenti quello gia' in memoria (cambiarlo costa), poi dal migliore in giu'.
+        let candidati: [ModelTier]
+        if let mano { candidati = [mano] } else { candidati = grandi.filter { $0 == inUso } + grandi.filter { $0 != inUso } }
+        var perche = ""
+        for t in candidati {
+            let b = budget(t)
+            let soglia = d.caricato == t ? b.daCaricato : (mano == t || !piccolo ? b.minimo : b.comodo)
+            if d.liberi >= soglia {
+                return DecisioneModello(livello: t, motivo: mano == t
+                    ? "L'hai scelto tu e la memoria basta (\(gb(d.liberi)) concessi)."
+                    : "iOS concede \(gb(d.liberi)) e il \(t.rawValue) ne vuole circa \(gb(soglia)): uso il migliore che ci sta.")
+            }
+            perche = "Il \(t.rawValue) vuole circa \(gb(soglia)) e iOS ne concede \(gb(d.liberi)): uso il 2B."
         }
-        if d.aMano == .q4b { return DecisioneModello(livello: .q4b, motivo: "L'hai scelto tu e la memoria basta (\(gb(d.liberi)) concessi).") }
-        if d.regime.preferisce2B, d.caricato != .q4b, let l = leggero("Il telefono e' caldo, in risparmio energetico o in modo Fresco: uso il modello leggero.") {
-            return l
-        }
-        return DecisioneModello(livello: .q4b, motivo: "iOS concede \(gb(d.liberi)) e il 4B ne vuole circa \(gb(soglia)): uso il modello migliore.")
+        return leggero(perche)
     }
 }
 
 // MARK: - se l'app si chiude di colpo
 
-/// Prima di un lavoro col 4B si lascia un segno su file; a lavoro finito si toglie. Se all'avvio il segno c'e' ancora,
+/// Prima di un lavoro con un modello grande si lascia un segno su file; a lavoro finito si toglie. Se all'avvio il segno c'e' ancora,
 /// l'app e' stata chiusa di colpo in quel momento (di solito iOS, per la memoria).
 struct SegnoLavoro: Codable, Equatable, Sendable {
     var livello: ModelTier
@@ -194,14 +219,14 @@ struct StatoCadute: Codable, Equatable, Sendable {
 
     /// Una chiusura con l'app davanti basta per tornare al 2B; nello sfondo ne servono due di fila.
     func dopoAvvio(_ s: SegnoLavoro?) -> StatoCadute {
-        guard let s, s.livello == .q4b else { return self }
+        guard let s, s.livello != .q2b else { return self }
         var n = self
         if s.sfondo {
             n.inSfondo += 1
             guard n.inSfondo >= 2 else { return n }
         }
         n.inSfondo = 0
-        n.bloccato = "l'ultima volta l'app si e' chiusa mentre il 4B \(s.fase)"
+        n.bloccato = "l'ultima volta l'app si e' chiusa mentre il \(s.livello.rawValue) \(s.fase)"
         return n
     }
 }
@@ -214,7 +239,7 @@ enum BaseAdattatore {
     /// La revisione si confronta con quella dei pesi MLX; per l'id originale di Qwen non c'e' con cosa confrontarla.
     static func livello(base: String?, revisione: String?) -> ModelTier? {
         guard let b = base?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased(), !b.isEmpty else { return .q2b }
-        for t in ModelTier.allCases {
+        for t in ModelTier.allCases where t.impara {
             if b == t.originale.lowercased() { return t }
             if b == t.repo.lowercased() {
                 guard let r = revisione, !r.isEmpty else { return t }

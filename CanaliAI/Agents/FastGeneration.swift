@@ -38,6 +38,9 @@ struct RichiestaVeloce: Sendable {
     /// La risposta piu' lunga negli esempi del progetto e' di 220 token: 1000 bastano e fermano chi divaga.
     var tokenMassimi = 1000
     var temperatura: Float = 0.7
+    /// 1 e 0 = tutte le parole possibili. Prism ML consiglia 0,8 e 20 per il 9B.
+    var topP: Float = 1
+    var topK = 0
     var regime: Regime
     /// spazio per le istruzioni gia' lette; 0 = non usarle
     var byteGia: Int64
@@ -134,7 +137,7 @@ enum GenerazioneVeloce {
         let liberi = Livelli.liberiOra
         if liberi > 0, Int64(prompt.count + r.tokenMassimi) * r.kvPerToken + memoriaMinima > liberi { throw MemoriaCorta() }
 
-        var parametri = GenerateParameters(maxTokens: r.tokenMassimi, temperature: r.temperatura)
+        var parametri = GenerateParameters(maxTokens: r.tokenMassimi, temperature: r.temperatura, topP: r.topP, topK: r.topK)
         parametri.prefill.stepSize = r.regime.passoLettura
 
         // 1. istruzioni gia' lette + lettura fino ai punti da fotografare

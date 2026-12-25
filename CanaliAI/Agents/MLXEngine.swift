@@ -12,7 +12,7 @@ import Tokenizers
 #endif
 
 /// Quale modello usa il telefono.
-///  - base: Qwen3.5 2B o 4B (vedi ModelTier.swift: si sceglie in base alla memoria) + l'adattatore piu' recente fatto
+///  - base: 2B, 4B o 9B (vedi ModelTier.swift: si sceglie in base alla memoria) + l'adattatore piu' recente fatto
 ///    per quel modello (quello dentro l'app o quello mandato dal Mac col cavo). E' la scelta normale.
 ///  - importato: un modello intero importato a mano in Documents/Models/<nome>. Solo testo, niente adattatori.
 enum ModelChoice: Equatable, Sendable {
@@ -228,13 +228,14 @@ actor MLXEngine: LLMEngine {
     private let prefissi = PrefissiInMemoria()
 
     /// Risposta col modello base: istruzioni gia' lette riusate, stop appena il JSON e' completo, pause se scalda.
-    /// Se col 4B la memoria finisce, libera tutto e riprova una volta col 2B.
+    /// Se con un modello grande la memoria finisce, libera tutto e riprova una volta col 2B.
     private func veloce(_ primo: ModelContainer, _ system: String, _ prompt: String) async throws -> String {
         var c = primo
         while true {
             let l = livello ?? .q2b
             let regime = Livelli.regime
-            let r = RichiestaVeloce(sistema: system, domanda: prompt, regime: regime, byteGia: regime.byteGia(l), kvPerToken: l.kvPerToken)
+            let r = RichiestaVeloce(sistema: system, domanda: prompt, topP: l == .q9b ? 0.8 : 1, topK: l == .q9b ? 20 : 0,
+                                    regime: regime, byteGia: regime.byteGia(l), kvPerToken: l.kvPerToken)
             do {
                 let out = try await genera(c, r, l)
                 if let a = adattatore { AdapterStore.provaRiuscita(a.scheda) }
@@ -242,10 +243,10 @@ actor MLXEngine: LLMEngine {
             } catch {
                 if error is CancellationError || Task.isCancelled { throw CancellationError() }
                 libera()   // dopo un errore interno il modello in memoria non e' piu' affidabile: si ricarica
-                guard l == .q4b, Self.senzaMemoria(error) else { throw Self.spiega(error) }
-                Livelli.declassa("la memoria e' finita mentre il 4B scriveva")
+                guard l != .q2b, Self.senzaMemoria(error) else { throw Self.spiega(error) }
+                Livelli.declassa("la memoria e' finita mentre il \(l.rawValue) scriveva")
                 c = try await carica()
-                guard livello != .q4b else { throw Self.spiega(error) }
+                guard livello == .q2b else { throw Self.spiega(error) }
             }
         }
     }
@@ -305,7 +306,7 @@ actor MLXEngine: LLMEngine {
             do { c = try await leggi(s, l) } catch {
                 Guardia.finisce()
                 if error is CancellationError || Task.isCancelled { throw CancellationError() }
-                if l == .q4b, Self.senzaMemoria(error) { Livelli.declassa("il 4B non e' entrato in memoria"); continue }
+                if let l, l != .q2b, Self.senzaMemoria(error) { Livelli.declassa("il \(l.rawValue) non e' entrato in memoria"); continue }
                 throw Self.spiega(error)
             }
             Guardia.finisce()
@@ -317,12 +318,12 @@ actor MLXEngine: LLMEngine {
         }
     }
 
-    /// 2B o 4B, con la memoria che iOS concede adesso (contando come libera quella del modello gia' caricato).
+    /// Quale modello, con la memoria che iOS concede adesso (contando come libera quella del modello gia' caricato).
     private func decidi() throws -> ModelTier {
         let nostri = livello == nil ? 0 : Int64(Memory.activeMemory + Memory.cacheMemory)
         guard let d = Livelli.decidi(modelloInMemoria: nostri) else {
             try Self.controllaMemoria(Self.gbPerTesto(.base))
-            throw LLMError.unavailable("Il modello grande e' in pausa e quello piccolo non c'e': scaricalo in Impostazioni > Intelligenza artificiale, oppure tocca Riprova il 4B in Chip e prestazioni.")
+            throw LLMError.unavailable("Il modello grande e' in pausa e quello piccolo non c'e': scaricalo in Impostazioni > Intelligenza artificiale, oppure tocca Riprova i modelli grandi in Chip e prestazioni.")
         }
         if d.livello != livello { AppStore.diary("AI: uso \(d.livello.nome). \(d.motivo)") }
         return d.livello
@@ -359,9 +360,9 @@ actor MLXEngine: LLMEngine {
         } catch {
             libera()
             if error is CancellationError || Task.isCancelled { throw CancellationError() }
-            if l == .q4b, Self.senzaMemoria(error) {
+            if l != .q2b, Self.senzaMemoria(error) {
                 Livelli.declassa("la memoria e' finita durante la prova")
-                throw LLMError.unavailable("Il 4B non sta nella memoria di questo telefono: torno al 2B. Rifai la prova per misurarlo.")
+                throw LLMError.unavailable("Il \(l.rawValue) non sta nella memoria di questo telefono: torno al 2B. Rifai la prova per misurarlo.")
             }
             throw Self.spiega(error)
         }

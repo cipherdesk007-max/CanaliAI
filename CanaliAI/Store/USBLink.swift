@@ -227,7 +227,7 @@ final class USBLink: ObservableObject {
         switch MLXEngine.scelta() {
         case .base?:
             s["modello"] = "base"
-            s["modello_base"] = Livelli.attuale.repo   // per quale base conviene addestrare
+            s["modello_base"] = (Livelli.attuale.impara ? Livelli.attuale : .q2b).repo   // per quale base conviene addestrare
             s["adattatore"] = inUso?.nome
             s["versione"] = inUso?.versione
         case .importato(let n)?:

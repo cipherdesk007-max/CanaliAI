@@ -6,7 +6,7 @@ import os
 /// Lo stato della scelta del modello, leggibile da ogni parte dell'app (motore, adattatori, schermate).
 /// La logica sta in ModelTier.swift; qui ci sono le preferenze, i file e le misure del telefono.
 enum Livelli {
-    /// "" = automatico, oppure "2B" / "4B"
+    /// "" = automatico, oppure "2B", "4B", "9B"
     static let chiaveScelta = "livelloModello"
     static let chiaveModo = "modoPrestazioni"
 
@@ -17,9 +17,9 @@ enum Livelli {
 
     // MARK: file
 
-    static func dir(_ t: ModelTier) -> URL { t == .q2b ? BaseModel.dir : BigModel.dir }
+    static func dir(_ t: ModelTier) -> URL { t == .q2b ? BaseModel.dir : BigModel.dir(t) }
     static func pesi(_ t: ModelTier) -> URL { dir(t).appendingPathComponent("model.safetensors") }
-    static func presente(_ t: ModelTier) -> Bool { t == .q2b ? BaseModel.pronto : BigModel.pronto }
+    static func presente(_ t: ModelTier) -> Bool { t == .q2b ? BaseModel.pronto : BigModel.pronto(t) }
     static var sulTelefono: Set<ModelTier> { Set(ModelTier.allCases.filter(presente)) }
 
     // MARK: misure
@@ -80,12 +80,14 @@ enum Livelli {
     }
     private static func avvisaSchermate() { Task { @MainActor in PerformanceCenter.shared.aggiorna() } }
 
-    /// Il 4B non si usa piu' fino alla prossima apertura dell'app (la memoria e' finita davvero).
+    /// I modelli grandi non si usano piu' fino alla prossima apertura dell'app (la memoria e' finita davvero).
     static func declassa(_ motivo: String) {
         conVivo { $0.declassato = motivo }
         AppStore.diary("AI: torno al 2B, \(motivo)")
         avvisaSchermate()
     }
+    /// Perche' i modelli grandi sono in pausa; nil = si possono usare.
+    static var inPausa: String? { Guardia.stato.bloccato ?? conVivo { $0.declassato } }
     static var avvisiMemoria: Int { conVivo { $0.avvisi } }
     static func contaAvviso() { conVivo { $0.avvisi += 1 } }
 
@@ -94,11 +96,10 @@ enum Livelli {
     /// `modelloInMemoria`: byte che si libererebbero togliendo il modello caricato adesso.
     static func decidi(modelloInMemoria: Int64) -> DecisioneModello? {
         let l = liberiOra
-        let v = conVivo { $0 }
         return SceltaModello.decidi(.init(
             liberi: l > 0 ? l + modelloInMemoria : 0, sulTelefono: sulTelefono, aMano: aMano, regime: regime,
             adattatori: Dictionary(uniqueKeysWithValues: ModelTier.allCases.map { ($0, AdapterStore.byte(per: $0)) }),
-            bloccato: Guardia.stato.bloccato ?? v.declassato, caricato: v.caricato))
+            bloccato: inPausa, caricato: caricato))
     }
 
     /// Il modello in uso, o quello che si userebbe adesso (per le schermate e per gli adattatori).
@@ -108,15 +109,15 @@ enum Livelli {
     }
     static var attuale: ModelTier { caricato ?? previsto?.livello ?? .q2b }
 
-    /// "Riprova il 4B": toglie il blocco messo dopo una chiusura improvvisa.
-    static func riprova4B() {
+    /// "Riprova i modelli grandi": toglie il blocco messo dopo una chiusura improvvisa.
+    static func riprovaGrandi() {
         Guardia.sblocca()
         conVivo { $0.declassato = nil }
         avvisaSchermate()
     }
 }
 
-/// Il segno lasciato su file mentre si lavora col 4B (vedi SegnoLavoro). Un file, non le preferenze: resta anche se iOS
+/// Il segno lasciato su file mentre si lavora con un modello grande (vedi SegnoLavoro). Un file, non le preferenze: resta anche se iOS
 /// chiude l'app senza preavviso.
 enum Guardia {
     private static let lucchetto = NSLock()
@@ -146,10 +147,10 @@ enum Guardia {
     static var stato: StatoCadute { _ = avvio; return letto() }
     static func sblocca() { _ = avvio; scritto(StatoCadute()) }
 
-    /// `fase` completa la frase "mentre il 4B …".
+    /// `fase` completa la frase "mentre il 9B …".
     static func inizia(_ t: ModelTier, _ fase: String) {
         _ = avvio
-        guard t == .q4b else { return }
+        guard t != .q2b else { return }
         lucchetto.lock()
         defer { lucchetto.unlock() }
         scrivi(SegnoLavoro(livello: t, fase: fase, quando: Date(), sfondo: !davanti))

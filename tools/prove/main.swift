@@ -10,6 +10,9 @@ let GB: Int64 = 1_073_741_824
 prova(ModelTier.q4b.kvPerToken == 32_768 && ModelTier.q2b.kvPerToken == 12_288, "contesto per token")
 prova(ModelTier.q4b.statoFisso == 51_511_296 && ModelTier.q2b.statoFisso == 19_537_920, "stato ricorrente")
 let auto = Regime.adesso(.automatico, .normale, risparmio: false)
+let b9 = BudgetMemoria.calcola(.q9b, regime: auto, adattatore: 0)
+print(String(format: "9B: minimo %.2f GB, comodo %.2f GB", Double(b9.minimo) / Double(GB), Double(b9.comodo) / Double(GB)))
+prova(ModelTier.q9b.kvPerToken == 32_768 && ModelTier.q9b.statoFisso == ModelTier.q4b.statoFisso, "9B: stesso contesto del 4B")
 let b4 = BudgetMemoria.calcola(.q4b, regime: auto, adattatore: 60 * MiB)
 let b2 = BudgetMemoria.calcola(.q2b, regime: auto, adattatore: 30 * MiB)
 print(String(format: "4B: minimo %.2f GB, comodo %.2f GB   2B: minimo %.2f GB, comodo %.2f GB",
@@ -49,10 +52,24 @@ let limite = Double(b4.minimo) / Double(GB)
 prova(scegli(limite - 0.15, mano: .q4b, caricato: .q4b) == .q4b, "4B caricato vicino alla soglia: non si ricarica")
 prova(scegli(1.3, disco: [.q2b], caricato: .q2b) == .q2b && scegli(1.3, disco: [.q2b]) == nil, "2B gia' caricato: si continua")
 
+// tre modelli
+let tutti: Set<ModelTier> = [.q2b, .q4b, .q9b]
+let stretto = Double(b9.comodo + BudgetMemoria.calcola(.q4b, regime: auto, adattatore: 0).comodo) / 2 / Double(GB)
+prova(scegli(5, disco: tutti) == .q9b, "molta memoria: 9B")
+prova(scegli(stretto, disco: tutti) == .q4b, "il 9B non ci sta: 4B")
+prova(scegli(2.5, disco: tutti) == .q2b, "nessuno dei grandi: 2B")
+prova(scegli(5, disco: tutti, mano: .q4b) == .q4b && scegli(5, disco: tutti, mano: .q9b) == .q9b, "a mano fra i grandi")
+prova(scegli(3.0, disco: tutti, mano: .q9b) == .q2b, "9B a mano ma non ci sta: 2B, non il 4B")
+prova(scegli(5, disco: tutti, caricato: .q4b) == .q4b, "quello in memoria non si cambia")
+prova(scegli(5, disco: tutti, blocco: "x") == .q2b, "bloccati tutti i grandi")
+prova(scegli(5, disco: [.q2b, .q9b], mano: .q4b) == .q9b, "scelto uno non scaricato: il migliore che c'e'")
+prova(scegli(5, disco: [.q2b, .q9b], regime: caldo) == .q2b, "caldo: 2B")
+
 // chiusure improvvise
 func segno(_ t: ModelTier, sfondo: Bool) -> SegnoLavoro { SegnoLavoro(livello: t, fase: "scriveva", quando: Date(), sfondo: sfondo) }
 prova(StatoCadute().dopoAvvio(nil) == StatoCadute(), "nessun segno")
 prova(StatoCadute().dopoAvvio(segno(.q4b, sfondo: false)).bloccato != nil, "chiusa col 4B")
+prova(StatoCadute().dopoAvvio(segno(.q9b, sfondo: false)).bloccato != nil, "chiusa col 9B")
 prova(StatoCadute().dopoAvvio(segno(.q2b, sfondo: false)).bloccato == nil, "chiusa col 2B")
 let una = StatoCadute().dopoAvvio(segno(.q4b, sfondo: true))
 prova(una.bloccato == nil && una.dopoAvvio(segno(.q4b, sfondo: true)).bloccato != nil, "nello sfondo ne servono due")
@@ -63,6 +80,8 @@ prova(BaseAdattatore.livello(base: "Qwen/Qwen3.5-4B", revisione: nil) == .q4b, "
 prova(BaseAdattatore.livello(base: ModelTier.q2b.repo, revisione: ModelTier.q2b.revisione) == .q2b, "id e revisione")
 prova(BaseAdattatore.livello(base: ModelTier.q4b.repo, revisione: "altra") == nil, "revisione diversa")
 prova(BaseAdattatore.livello(base: "Qwen/Qwen3-4B", revisione: nil) == nil, "altro modello")
+
+prova(BaseAdattatore.livello(base: "Qwen/Qwen3.5-9B", revisione: nil) == nil && BaseAdattatore.livello(base: ModelTier.q9b.repo, revisione: nil) == nil, "il 9B non impara")
 
 // istruzioni gia' lette
 let ist = Array(0..<200)
