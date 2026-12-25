@@ -62,6 +62,12 @@ final class AppStore: ObservableObject {
             engineKind = EngineKind.defaultKind
             UserDefaults.standard.set(true, forKey: "migratedOnDeviceAI")
         }
+        // v3: voce naturale sul telefono per tutti; prima ogni canale nasceva con una voce di Apple
+        if !UserDefaults.standard.bool(forKey: "migratedNaturalVoice") {
+            for i in channels.indices { channels[i].voiceIdentifier = VoiceEngine.migrated(channels[i].voiceIdentifier) }
+            UserDefaults.standard.set(true, forKey: "migratedNaturalVoice")
+            save()
+        }
         applySetupFile()
         cleanStorage()
         NotificationCenter.default.addObserver(forName: UIApplication.didReceiveMemoryWarningNotification, object: nil, queue: .main) { [weak self] _ in
@@ -211,7 +217,6 @@ final class AppStore: ObservableObject {
                 } else if !info.description.isEmpty {
                     c.niche = String(info.description.prefix(80))
                 }
-                c.voiceIdentifier = VoiceEngine.voices(language: c.language).first?.identifier ?? ""
                 c.autopilot = true
                 c.privacy = .public // con pubblicazione programmata dall'Editore
             }
@@ -477,6 +482,13 @@ final class AppStore: ObservableObject {
         log("Rendering", "inizio: \(p.youtubeTitle)")
         do {
             let base = videosDir.appendingPathComponent(p.id.uuidString)
+            if VoiceEngine.isNatural(channel.voiceIdentifier), !VoiceModelStore.isReady {
+                busy = "Scarico la voce naturale (\(VoiceModelStore.totalMB) MB, solo questa volta)"
+                log("Voce", busy ?? "")
+                if await !VoiceModelStore.shared.downloadAndWait(wifiOnly: true) { log("Voce", VoiceModelStore.shared.state.message) }
+                try Task.checkCancellation()
+                busy = "Rendering \(p.youtubeTitle)"
+            }
             log("Voce", "sintetizzo \(p.shots.count) frasi")
             if let warn = VoiceEngine.notice(voiceId: channel.voiceIdentifier, language: channel.language) { log("Voce", warn) }
             var ask = NarrationRequest(lines: p.shots.map(\.narration), styles: p.shots.map(\.style.rawValue),

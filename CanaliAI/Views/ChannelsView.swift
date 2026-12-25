@@ -84,6 +84,7 @@ struct ChannelSettingsView: View {
     @State private var openProject: VideoProject?
     @State private var initialLessons: [String] = []
     @State private var browser: BrowserLink?
+    @StateObject private var preview = VoicePreview()
 
     var body: some View {
         Form {
@@ -97,21 +98,23 @@ struct ChannelSettingsView: View {
             }
             Section("Voce") {
                 Picker("Voce", selection: $c.voiceIdentifier) {
-                    Text("Predefinita").tag("")
+                    Text("Naturale (consigliata)").tag("")
+                    ForEach(SupertonicEngine.voices.filter { $0.id != SupertonicEngine.defaultVoice }) { Text("Naturale · \($0.label)").tag("supertonic:" + $0.id) }
                     ForEach(voices, id: \.identifier) { v in
-                        Text("\(v.name) · \(v.quality == .premium ? "Premium" : v.quality == .enhanced ? "Migliorata" : "Base")").tag(v.identifier)
+                        Text("Apple · \(v.name) · \(v.quality == .premium ? "Premium" : v.quality == .enhanced ? "Migliorata" : "Base")").tag(v.identifier)
                     }
                 }
-                Button("Prova la voce") {
-                    let u = AVSpeechUtterance(string: "Ciao, questa e' la voce di \(c.title).")
-                    // la stessa voce che userebbe il video
-                    u.voice = AVSpeechEngine.choose(SpeechOptions(voiceId: c.voiceIdentifier, language: c.language)).first ?? AVSpeechSynthesisVoice(language: c.language)
-                    VoicePreview.synth.speak(u)
+                if VoiceEngine.isNatural(c.voiceIdentifier) { NaturalVoiceRow() }
+                Button(preview.running ? "Preparo la voce…" : "Prova la voce") {
+                    preview.play("Ogni notte, mentre la città dorme, milioni di messaggi attraversano l'oceano. E quasi nessuno lo sa!",
+                                 voiceId: c.voiceIdentifier, language: c.language)
                 }
+                .disabled(preview.running || store.working)
+                if let e = preview.problem { Text(e).font(.caption).foregroundStyle(.orange) }
                 Button("Usa la mia Voce personale") { Task { await VoiceEngine.requestPersonalVoice(); reloadVoices() } }
-                if let warn = VoiceEngine.notice(voiceId: c.voiceIdentifier, language: c.language) {
+                if !VoiceEngine.isNatural(c.voiceIdentifier), let warn = VoiceEngine.notice(voiceId: c.voiceIdentifier, language: c.language) {
                     Label(warn, systemImage: "exclamationmark.triangle.fill").font(.caption).foregroundStyle(.orange)
-                } else {
+                } else if !VoiceEngine.isNatural(c.voiceIdentifier) {
                     Text("Altre voci: Impostazioni > Accessibilità > Contenuti letti e pronunciati > Voci.")
                         .font(.caption).foregroundStyle(.secondary)
                 }
@@ -179,7 +182,53 @@ struct ChannelSettingsView: View {
     private func reloadVoices() { voices = VoiceEngine.voices(language: c.language) }
 }
 
-@MainActor enum VoicePreview { static let synth = AVSpeechSynthesizer() }
+/// Fa sentire la stessa voce che userebbe il video.
+@MainActor final class VoicePreview: ObservableObject {
+    @Published private(set) var running = false
+    @Published private(set) var problem: String?
+    private var player: AVAudioPlayer?
+
+    func play(_ text: String, voiceId: String, language: String) {
+        guard !running else { return }
+        running = true
+        problem = nil
+        Task {
+            defer { running = false }
+            await MLXEngine.shared.unload()   // il modello dei testi e quello della voce non stanno in memoria insieme
+            let o = SpeechOptions(voiceId: voiceId, language: language)
+            // da sola la voce si rifinisce da se': qui non c'e' il montaggio
+            let engine: SpeechEngine = VoiceEngine.isNatural(voiceId) ? SupertonicEngine() : AVSpeechEngine()
+            defer { engine.finish() }
+            do {
+                try await engine.prepare(options: o)
+                let a = try await engine.synthesize(text, options: o)
+                let url = FileManager.default.temporaryDirectory.appendingPathComponent("prova-voce.caf")
+                try VoiceEngine.write(a, to: url)
+                try? AVAudioSession.sharedInstance().setCategory(.playback)
+                player = try AVAudioPlayer(contentsOf: url)
+                player?.play()
+                problem = engine.notice(options: o)
+            } catch { problem = error.localizedDescription }
+        }
+    }
+}
+
+/// Stato della voce naturale: da scaricare, in arrivo, pronta.
+struct NaturalVoiceRow: View {
+    @ObservedObject private var voice = VoiceModelStore.shared
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(voice.state.message).font(.caption).foregroundStyle(.secondary)
+            if case .downloading(let f, _, _) = voice.state {
+                ProgressView(value: f)
+                Button("Ferma") { voice.cancel() }.buttonStyle(.borderless)
+            } else if voice.state != .ready, voice.state != .verifying {
+                Button("Scarica la voce naturale") { voice.download() }.buttonStyle(.borderless)
+            }
+        }
+    }
+}
 
 
 extension ChannelSettingsView {

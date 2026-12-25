@@ -15,6 +15,9 @@ packages:
   SwiftTransformers:
     url: https://github.com/huggingface/swift-transformers
     from: "1.3.0"
+  # voce neurale: ONNX Runtime 1.24.2 di Microsoft, copiato nel progetto (vedi Packages/OnnxRuntime/LEGGIMI.md)
+  OnnxRuntime:
+    path: Packages/OnnxRuntime
 targets:
   CanaliAI:
     type: application
@@ -45,6 +48,8 @@ targets:
         product: MLXHuggingFace
       - package: SwiftTransformers
         product: Tokenizers
+      - package: OnnxRuntime
+        product: OnnxRuntimeBindings
     # Local.xcconfig viene creato da setup.sh: contiene il tuo Team Apple e un bundle ID unico.
     configFiles:
       Debug: Local.xcconfig

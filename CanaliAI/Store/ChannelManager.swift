@@ -106,7 +106,6 @@ extension AppStore {
         let l = brief.lowercased()
         if l.contains("lungh") && (l.contains("short") || l.contains("corti")) { c.mix = .both }
         else if l.contains("lungh") { c.mix = .long; c.format = .horizontal }
-        c.voiceIdentifier = VoiceEngine.voices(language: c.language).first?.identifier ?? ""
         update(c)
         writeChannelFolder(c)
         return c

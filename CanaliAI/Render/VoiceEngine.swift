@@ -201,23 +201,30 @@ final class AVSpeechEngine: SpeechEngine {
 
 /// Punto d'ingresso dell'app: collega il motore vocale, il montaggio audio (AudioPipeline) e il file su disco.
 final class VoiceEngine {
-    /// Il motore da usare. Per una voce neurale basta assegnare qui un altro SpeechEngine (nil = voci di Apple).
-    nonisolated(unsafe) static var makeEngine: () -> SpeechEngine = { AVSpeechEngine() }
-    private let engine: SpeechEngine
+    /// Vuoto o "supertonic:..." = voce naturale sul telefono (se non si puo' usare parla la migliore voce di Apple); il resto = voce di Apple scelta.
+    static func isNatural(_ voiceId: String) -> Bool { voiceId.isEmpty || voiceId.hasPrefix("supertonic:") }
+    static func engine(for voiceId: String) -> SpeechEngine {
+        isNatural(voiceId) ? SupertonicEngine(settings: .init(mastering: false)) : AVSpeechEngine()
+    }
 
-    init(engine: SpeechEngine? = nil) { self.engine = engine ?? Self.makeEngine() }
+    /// Le versioni vecchie scrivevano da sole una voce di Apple in ogni canale: solo la Voce personale era una scelta certa.
+    static func migrated(_ voiceId: String) -> String {
+        guard !isNatural(voiceId) else { return voiceId }
+        return AVSpeechSynthesisVoice(identifier: voiceId)?.voiceTraits.contains(.isPersonalVoice) == true ? voiceId : ""
+    }
 
     static func voices(language: String) -> [AVSpeechSynthesisVoice] { AVSpeechEngine.voices(language: language) }
     static func requestPersonalVoice() async { _ = await AVSpeechSynthesizer.requestPersonalVoiceAuthorization() }
 
     /// Avviso per l'utente se la voce del canale suonera' male (nil = tutto bene).
     static func notice(voiceId: String, language: String) -> String? {
-        makeEngine().notice(options: SpeechOptions(voiceId: voiceId, language: language))
+        engine(for: voiceId).notice(options: SpeechOptions(voiceId: voiceId, language: language))
     }
 
     /// Crea l'audio completo del video (CAF stereo a 48 kHz, -14 LUFS) in `url`.
     func buildNarration(_ request: NarrationRequest, to url: URL) async throws -> Narration {
         try? FileManager.default.removeItem(at: url)
+        let engine = Self.engine(for: request.voiceId)
         let settings: [String: Any] = [
             AVFormatIDKey: kAudioFormatLinearPCM, AVSampleRateKey: AudioClock.rate, AVNumberOfChannelsKey: 2,
             AVLinearPCMBitDepthKey: 24, AVLinearPCMIsFloatKey: false, AVLinearPCMIsBigEndianKey: false, AVLinearPCMIsNonInterleaved: false,
@@ -231,8 +238,25 @@ final class VoiceEngine {
             r.withUnsafeBufferPointer { ch[1].update(from: $0.baseAddress!, count: r.count) }
             try file.write(from: b)
         }
+        // la voce naturale si e' fermata a meta' e ha finito quella di Apple: si dice perche'
+        if let s = engine as? SupertonicEngine, s.isUsingFallback, let why = s.notice(options: SpeechOptions(voiceId: request.voiceId, language: request.language)) {
+            AppStore.diary("Voce: " + why)
+        }
         file.close() // il file deve essere chiuso prima che il Muxer lo legga
         return result
+    }
+
+    /// Una battuta da sola in un file, per farla sentire.
+    static func write(_ a: SpeechAudio, to url: URL) throws {
+        try? FileManager.default.removeItem(at: url)
+        let y = try resample(a.samples, from: a.sampleRate)
+        guard !y.isEmpty, let f = AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: AudioClock.rate, channels: 1, interleaved: false),
+              let b = AVAudioPCMBuffer(pcmFormat: f, frameCapacity: AVAudioFrameCount(y.count)) else { throw SpeechError.noAudio("scelta") }
+        b.frameLength = AVAudioFrameCount(y.count)
+        y.withUnsafeBufferPointer { b.floatChannelData![0].update(from: $0.baseAddress!, count: y.count) }
+        let file = try AVAudioFile(forWriting: url, settings: f.settings, commonFormat: .pcmFormatFloat32, interleaved: false)
+        try file.write(from: b)
+        file.close()
     }
 
     /// Mono da qualunque frequenza a 48 kHz, con fine flusso esplicita (niente sillabe tagliate).
