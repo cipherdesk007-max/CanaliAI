@@ -167,6 +167,31 @@ actor MLXEngine: LLMEngine {
     }
 
     func complete(system: String, prompt: String) async throws -> String {
+        try await davanti { try await self.completa(system: system, prompt: prompt) }
+    }
+
+    /// Schermo acceso mentre l'AI lavora. Se l'app va comunque in secondo piano, aspetta che torni davanti e rifa' la risposta:
+    /// il video in corso non si perde.
+    private func davanti(_ lavoro: @Sendable () async throws -> String) async throws -> String {
+        await SchermoAcceso.tieni("AI")
+        defer { Task { @MainActor in SchermoAcceso.lascia("AI") } }
+        var volte = 0
+        while true {
+            try await PrimoPiano.aspetta()
+            do { return try await lavoro() } catch {
+                if error is CancellationError || Task.isCancelled { throw CancellationError() }
+                guard PrimoPiano.colpa(error) else { throw error }
+                volte += 1
+                guard volte < 6 else {
+                    throw LLMError.unavailable("L'AI si ferma quando l'app non e' davanti: lascia aperta CanaliAI con lo schermo acceso e riprova.")
+                }
+                AppStore.diary("AI: l'app non era davanti, riprendo appena torna")
+                try await Task.sleep(nanoseconds: 700_000_000)   // al ritorno iOS impiega un attimo a ridare la GPU
+            }
+        }
+    }
+
+    private func completa(system: String, prompt: String) async throws -> String {
         #if canImport(MLXLLM)
         await entra()
         defer { esci() }
@@ -201,6 +226,10 @@ actor MLXEngine: LLMEngine {
     /// ridotti a circa 450 px (vedi MediaFiles). La parte del modello che guarda le immagini resta in memoria solo
     /// per questa chiamata: alla fine si libera tutto e il testo si ricarica da solo quando serve.
     func look(images: [URL], prompt: String, maxTokens: Int = 500) async throws -> String {
+        try await davanti { try await self.osserva(images: images, prompt: prompt, maxTokens: maxTokens) }
+    }
+
+    private func osserva(images: [URL], prompt: String, maxTokens: Int) async throws -> String {
         #if canImport(MLXVLM)
         await entra()
         defer { esci() }
@@ -299,6 +328,7 @@ actor MLXEngine: LLMEngine {
         var l = try s == .base ? decidi() : nil
         if let c = container, caricato == s, livello == l, await adatta(c, s) { return c }
         while true {
+            try PrimoPiano.controlla()
             libera()
             Memory.cacheLimit = 64 * 1024 * 1024   // cache piccola: su iPhone la RAM serve anche al 3D
             if s == .base { l = try decidi() } else { try Self.controllaMemoria(Self.gbPerTesto(s)) }
@@ -413,6 +443,8 @@ actor MLXEngine: LLMEngine {
                 AppStore.diary("AI: uso l'adattatore \(voluto.nome)")
                 return true
             } catch {
+                // app in secondo piano: l'adattatore non ha colpa, si ricarica tutto al ritorno
+                if PrimoPiano.colpa(error) || !PrimoPiano.davanti { AdapterStore.fineProva(); return false }
                 AdapterStore.escludi(voluto, motivo: "non si carica (\(error.localizedDescription))")
                 return false
             }
@@ -439,7 +471,7 @@ actor MLXEngine: LLMEngine {
 
     /// Errori della libreria (in inglese, tecnici) tradotti in qualcosa di utile; il testo originale va nel registro.
     private static func spiega(_ e: Error) -> Error {
-        if e is LLMError { return e }
+        if e is LLMError || PrimoPiano.colpa(e) { return e }   // il secondo caso lo gestisce davanti()
         AppStore.diary("AI: errore \(e)")
         return LLMError.unavailable("Il modello AI si e' fermato per un errore (\(String(e.localizedDescription.prefix(160)))). Riprova; se succede ancora, chiudi e riapri l'app.")
     }

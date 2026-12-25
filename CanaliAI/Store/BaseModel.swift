@@ -182,8 +182,8 @@ final class BaseModel: ObservableObject {
         }
         AppStore.diary(String(format: "Modello base: scarico (%.0f%% gia' fatto)", progresso * 100))
         campioni = []
-        UIApplication.shared.isIdleTimerDisabled = true
-        defer { UIApplication.shared.isIdleTimerDisabled = false; velocita = 0 }
+        SchermoAcceso.tieni("scarico")
+        defer { SchermoAcceso.lascia("scarico"); velocita = 0 }
 
         for p in Self.pezzi where !Self.presente(p) {
             var falliti = 0

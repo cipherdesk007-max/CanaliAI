@@ -81,10 +81,10 @@ final class PerformanceCenter: ObservableObject {
         guard !inProva else { return }
         inProva = true
         errore = nil
-        UIApplication.shared.isIdleTimerDisabled = true
+        SchermoAcceso.tieni("prova")
         defer {
             inProva = false
-            UIApplication.shared.isIdleTimerDisabled = BaseModel.shared.attivo || BigModel.attivo
+            SchermoAcceso.lascia("prova")
             aggiorna()
         }
         do {

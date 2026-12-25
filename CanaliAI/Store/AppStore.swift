@@ -9,7 +9,7 @@ final class AppStore: ObservableObject {
     @Published var channels: [Channel] = []
     @Published var projects: [VideoProject] = []
     @Published var logs: [AgentLog] = []
-    @Published var busy: String? = nil
+    @Published var busy: String? = nil { didSet { SchermoAcceso.imposta("app", working) } }
     /// Un solo lavoro pesante alla volta (AI, 3D, caricamento): mai modello AI e WebGL in memoria insieme.
     var working: Bool { busy != nil || autopilotRunning }
     @Published var progress: Double = 0
@@ -68,12 +68,14 @@ final class AppStore: ObservableObject {
             UserDefaults.standard.set(true, forKey: "migratedNaturalVoice")
             save()
         }
+        riapriInterrotti()
         applySetupFile()
         cleanStorage()
         NotificationCenter.default.addObserver(forName: UIApplication.didReceiveMemoryWarningNotification, object: nil, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated { self?.handleMemoryWarning() }
         }
         if !FileManager.default.fileExists(atPath: dbURL.path) { save() }  // cosi' il Mac (USB) trova l'app
+        PrimoPiano.avvia()
         MacStudio.shared.avvia(self)
     }
 
@@ -99,6 +101,19 @@ final class AppStore: ObservableObject {
             if busy == nil { try? fm.removeItem(at: f) }
         }
         if freed > 0 { save(); log("Spazio", String(format: "liberati %.0f MB (video gia' su YouTube)", Double(freed) / 1_048_576)) }
+    }
+
+    /// Video rimasti "in rendering" perche' l'app si era chiusa a meta': tornano bozze, pronti da rifare con un tocco.
+    /// Quelli affidati al Mac li riprende MacStudio.
+    private func riapriInterrotti() {
+        let alMac = UserDefaults.standard.dictionary(forKey: "macStudio.aperti") ?? [:]
+        var quanti = 0
+        for i in projects.indices where projects[i].status == .rendering && alMac[projects[i].id.uuidString] == nil {
+            projects[i].status = .draft
+            projects[i].lastError = "L'app si era chiusa mentre faceva questo video. Tocca Renderizza per rifarlo."
+            quanti += 1
+        }
+        if quanti > 0 { save(); log("Rendering", "\(quanti) video interrotti: li trovi nell'Editor, pronti da rifare") }
     }
 
     /// iOS chiede memoria: libera subito il modello AI (si ricarica da solo quando serve).
@@ -487,6 +502,17 @@ final class AppStore: ObservableObject {
 
     /// Voce + rendering 3D + mux. Libera il modello MLX prima, per lasciare la RAM al rendering.
     func render(_ project: VideoProject) async {
+        // se l'app e' uscita dal primo piano a meta' video (schermo bloccato, telefonata), al ritorno si rifa' da solo
+        for _ in 0..<3 {
+            let uscite = PrimoPiano.uscite
+            await renderUnaVolta(project)
+            guard projects.first(where: { $0.id == project.id })?.status == .failed, PrimoPiano.uscite != uscite, !Task.isCancelled else { return }
+            log("Rendering", "l'app non era davanti: rifaccio il video appena torna")
+            do { try await PrimoPiano.aspetta(); try await Task.sleep(nanoseconds: 700_000_000) } catch { return }
+        }
+    }
+
+    private func renderUnaVolta(_ project: VideoProject) async {
         guard let channel = channel(project.channelId) else { return }
         guard project.shots.contains(where: { !$0.narration.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }) else {
             errorMessage = "Questo video non ha un copione: scrivi le scene nell'editor oppure crea un video nuovo."
@@ -717,7 +743,7 @@ final class AppStore: ObservableObject {
     /// Autopilota: per ogni canale con autopilota attivo, gli agenti preparano N video,
     /// li renderizzano e (se abilitato) li caricano. Con "Modalita' continua" ricomincia ogni `everyHours` ore.
     /// Va tenuto in primo piano: iOS sospende le app in background, quindi lascia l'iPhone in carica con l'app aperta.
-    @Published var autopilotRunning = false
+    @Published var autopilotRunning = false { didSet { SchermoAcceso.imposta("app", working) } }
     func runAutopilot(only: UUID? = nil) {
         runningTask?.cancel()
         autopilotRunning = true
