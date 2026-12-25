@@ -96,8 +96,8 @@ final class AppStore: ObservableObject {
 
     /// iOS chiede memoria: libera subito il modello AI (si ricarica da solo quando serve).
     func handleMemoryWarning() {
-        AppStore.diary("iOS: avviso memoria bassa, libero il modello AI")
-        Task { await MLXEngine.shared.unload() }
+        AppStore.diary("iOS: avviso memoria bassa")
+        Task { await MLXEngine.shared.avvisoMemoria() }
     }
 
     func applySetupFile() {
@@ -396,7 +396,8 @@ final class AppStore: ObservableObject {
         busy = "Rendering \(p.youtubeTitle)"
         progress = 0
         defer { busy = nil; previewFrame = nil }
-        await MLXEngine.shared.unload()
+        await MLXEngine.shared.cediAl3D()   // il 3D e l'AI non lavorano mai insieme
+        defer { Task { await MLXEngine.shared.fine3D() } }
         log("Rendering", "inizio: \(p.youtubeTitle)")
         do {
             let base = videosDir.appendingPathComponent(p.id.uuidString)

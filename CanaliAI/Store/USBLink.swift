@@ -160,15 +160,19 @@ final class USBLink: ObservableObject {
         AppStore.diary("USB: arrivato l'adattatore \(nuovo.nome)")
         Task {
             let problema = await Task.detached(priority: .utility) { () -> String? in
-                guard BaseModel.pronto else { return nil }
-                do { try AdapterStore.verifica(nuovo, base: BaseModel.pesi); return nil } catch { return error.localizedDescription }
+                guard let l = nuovo.livello else { return "e' fatto per un altro modello" }
+                guard Livelli.presente(l) else { return nil }
+                do { try AdapterStore.verifica(nuovo, base: Livelli.pesi(l)); return nil } catch { return error.localizedDescription }
             }.value
             if let problema {
                 AdapterStore.escludi(nuovo, motivo: problema)
                 ChatStore.shared.post(AdapterStore.errore ?? "Il modello arrivato dal Mac non funziona: \(problema).")
             } else {
                 let n = nuovo.esempi.map { " (\($0) esempi imparati)" } ?? ""
-                ChatStore.shared.post("E' arrivato il modello nuovo dal Mac\(n)" + quandoLoUso)
+                let l = nuovo.livello ?? .q2b
+                ChatStore.shared.post(Livelli.presente(l) && l != Livelli.attuale && BaseModel.importatoAMano == nil && (AppStore.sharedForUSB?.engineKind ?? .mlx) == .mlx
+                    ? "E' arrivato il modello nuovo dal Mac\(n), fatto per il \(l.rawValue): lo uso quando lavora il \(l.rawValue) (Impostazioni > Chip e prestazioni)."
+                    : "E' arrivato il modello nuovo dal Mac\(n)" + quandoLoUso)
             }
             cambiato()
         }
@@ -240,6 +244,7 @@ final class USBLink: ObservableObject {
         switch MLXEngine.scelta() {
         case .base?:
             s["modello"] = "base"
+            s["modello_base"] = (Livelli.attuale.impara ? Livelli.attuale : .q2b).repo   // per quale base conviene addestrare
             s["adattatore"] = inUso?.nome
             s["versione"] = inUso?.versione
         case .importato(let n)?:

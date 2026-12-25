@@ -291,7 +291,7 @@ final class BaseModel: ObservableObject {
 }
 
 /// Un file scaricato a pezzi su disco, ripartendo dal byte `da`. Non usa memoria: scrive man mano che arriva.
-private final class Trasferimento: NSObject, URLSessionDataDelegate, @unchecked Sendable {
+final class Trasferimento: NSObject, URLSessionDataDelegate, @unchecked Sendable {
     enum Errore: LocalizedError {
         case http(Int), disco(String), rovinato
         var definitivo: Bool {

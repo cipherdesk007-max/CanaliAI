@@ -12,8 +12,8 @@ import Tokenizers
 #endif
 
 /// Quale modello usa il telefono.
-///  - base: Qwen3.5 2B (testo e immagini) scaricato una volta dall'app + l'adattatore piu' recente (quello dentro
-///    l'app o quello mandato dal Mac col cavo). E' la scelta normale.
+///  - base: 2B, 4B o 9B (vedi ModelTier.swift: si sceglie in base alla memoria) + l'adattatore piu' recente fatto
+///    per quel modello (quello dentro l'app o quello mandato dal Mac col cavo). E' la scelta normale.
 ///  - importato: un modello intero importato a mano in Documents/Models/<nome>. Solo testo, niente adattatori.
 enum ModelChoice: Equatable, Sendable {
     case base
@@ -21,7 +21,7 @@ enum ModelChoice: Equatable, Sendable {
 
     var nome: String {
         switch self {
-        case .base: "Qwen3.5 2B"
+        case .base: Livelli.attuale.nome
         case .importato(let n): n
         }
     }
@@ -66,7 +66,7 @@ actor MLXEngine: LLMEngine {
         if voluto.hasPrefix("local:"), importati.contains(String(voluto.dropFirst(6))) {
             return .importato(String(voluto.dropFirst(6)))
         }
-        if BaseModel.pronto { return .base }
+        if !Livelli.sulTelefono.isEmpty { return .base }
         return importati.first.map { .importato($0) }
     }
 
@@ -78,7 +78,7 @@ actor MLXEngine: LLMEngine {
     /// GB che servono liberi per usare il modello con il testo.
     static func gbPerTesto(_ s: ModelChoice) -> Double {
         switch s {
-        case .base: return 1.6      // pesi del testo 1,0 GB (la parte che guarda le immagini non si carica) + contesto
+        case .base: return Double(BudgetMemoria.calcola(.q2b, regime: Livelli.regime, adattatore: AdapterStore.byte(per: .q2b)).minimo) / 1_073_741_824
         case .importato(let n):
             let files = (try? FileManager.default.contentsOfDirectory(at: localDir(n), includingPropertiesForKeys: [.fileSizeKey])) ?? []
             let byte = files.filter { $0.pathExtension == "safetensors" }
@@ -106,14 +106,33 @@ actor MLXEngine: LLMEngine {
     private var daLiberare = false
 
     private func entra() async {
-        if !occupato { occupato = true; return }
+        if !occupato { occupato = true; Livelli.occupata = true; return }
         await withCheckedContinuation { coda.append($0) }
     }
 
     private func esci() {
+        if daLiberare { libera() }   // iOS vuole memoria: prima si libera, poi tocca al prossimo
         if !coda.isEmpty { coda.removeFirst().resume(); return }   // il turno passa direttamente al prossimo
         occupato = false
-        if daLiberare { libera() }
+        Livelli.occupata = false
+    }
+
+    /// Prima del video 3D: aspetta che l'AI finisca, libera la memoria e tiene il turno. Finche' non si chiama fine3D()
+    /// chi vuole l'AI aspetta: modello e 3D non lavorano mai insieme.
+    func cediAl3D() async {
+        await entra()
+        libera()
+    }
+    func fine3D() { esci() }
+
+    /// iOS avvisa che la memoria scarseggia. Prima si buttano le comodita'; il modello solo se non basta, perche'
+    /// ricaricarlo a ogni risposta costerebbe piu' memoria e piu' calore.
+    func avvisoMemoria() {
+        Livelli.contaAvviso()
+        #if canImport(MLXLLM)
+        if occupato { prefissi.chiediDiSvuotare() } else { prefissi.svuota(); Memory.clearCache() }
+        #endif
+        if Livelli.liberiOra < 400 * MiB { unload() }
     }
 
     /// Toglie il modello dalla memoria (prima del 3D o se iOS chiede memoria). Se sta scrivendo, lo fa appena finisce.
@@ -126,7 +145,10 @@ actor MLXEngine: LLMEngine {
         #if canImport(MLXLLM)
         container = nil
         caricato = nil
+        livello = nil
         adattatore = nil
+        prefissi.svuota()
+        if Livelli.caricato != nil { Livelli.caricato = nil }
         Memory.clearCache()   // restituisce a iOS la memoria della GPU tenuta da parte da MLX
         #endif
     }
@@ -150,6 +172,7 @@ actor MLXEngine: LLMEngine {
         defer { esci() }
         try Task.checkCancellation()
         let c = try await carica()
+        if caricato == .base { return try await veloce(c, system, prompt) }
         var params = GenerateParameters(maxTokens: 1500, temperature: 0.7)
         var domanda = prompt
         // niente ragionamento lungo: piu' veloce e JSON piu' pulito
@@ -163,7 +186,6 @@ actor MLXEngine: LLMEngine {
         do {
             let testo = domanda
             let out = try await withError { try await session.respond(to: testo) }
-            if let a = adattatore { AdapterStore.provaRiuscita(a.scheda) }
             return out
         } catch {
             if error is CancellationError || Task.isCancelled { throw CancellationError() }
@@ -201,7 +223,63 @@ actor MLXEngine: LLMEngine {
     #if canImport(MLXLLM)
     private var container: ModelContainer?
     private var caricato: ModelChoice?
+    private var livello: ModelTier?
     private var adattatore: (scheda: Adapter, lora: LoRAContainer)?
+    private let prefissi = PrefissiInMemoria()
+
+    /// Risposta col modello base: istruzioni gia' lette riusate, stop appena il JSON e' completo, pause se scalda.
+    /// Se con un modello grande la memoria finisce, libera tutto e riprova una volta col 2B.
+    private func veloce(_ primo: ModelContainer, _ system: String, _ prompt: String) async throws -> String {
+        var c = primo
+        while true {
+            let l = livello ?? .q2b
+            let regime = Livelli.regime
+            let r = RichiestaVeloce(sistema: system, domanda: prompt, topP: l == .q9b ? 0.8 : 1, topK: l == .q9b ? 20 : 0,
+                                    regime: regime, byteGia: regime.byteGia(l), kvPerToken: l.kvPerToken)
+            do {
+                let out = try await genera(c, r, l)
+                if let a = adattatore { AdapterStore.provaRiuscita(a.scheda) }
+                return out.testo
+            } catch {
+                if error is CancellationError || Task.isCancelled { throw CancellationError() }
+                libera()   // dopo un errore interno il modello in memoria non e' piu' affidabile: si ricarica
+                guard l != .q2b, Self.senzaMemoria(error) else { throw Self.spiega(error) }
+                Livelli.declassa("la memoria e' finita mentre il \(l.rawValue) scriveva")
+                c = try await carica()
+                guard livello == .q2b else { throw Self.spiega(error) }
+            }
+        }
+    }
+
+    private func genera(_ c: ModelContainer, _ r: RichiestaVeloce, _ l: ModelTier) async throws -> RispostaVeloce {
+        Memory.cacheLimit = r.regime.cacheMB * 1024 * 1024
+        Guardia.inizia(l, "scriveva")
+        do {
+            let out: RispostaVeloce
+            let massimo = GPU.maxRecommendedWorkingSetBytes() ?? 0
+            if r.regime.memoriaFissa, massimo > 0 {
+                // pesi e contesto restano pronti per il chip tra un passo e l'altro; mai oltre il limite di Metal
+                let quanto = min(massimo, Int(BudgetMemoria.calcola(l, regime: r.regime, adattatore: AdapterStore.byte(per: l)).minimo))
+                let biglietto = WiredMemoryTicket(size: quanto, policy: WiredFixedPolicy(limit: quanto))
+                _ = await biglietto.start()
+                do { out = try await GenerazioneVeloce.esegui(c, r, prefissi) } catch { _ = await biglietto.end(); throw error }
+                _ = await biglietto.end()
+            } else {
+                out = try await GenerazioneVeloce.esegui(c, r, prefissi)
+            }
+            Guardia.finisce(riuscito: true)
+            return out
+        } catch {
+            Guardia.finisce()
+            throw error
+        }
+    }
+
+    private static func senzaMemoria(_ e: Error) -> Bool {
+        if e is MemoriaCorta { return true }
+        let t = "\(e)".lowercased()
+        return t.contains("insufficient memory") || t.contains("outofmemory") || t.contains("unable to allocate") || t.contains("malloc")
+    }
 
     private func guarda(_ images: [URL], _ prompt: String, _ maxTokens: Int) async throws -> String {
         Memory.cacheLimit = 64 * 1024 * 1024
@@ -217,27 +295,87 @@ actor MLXEngine: LLMEngine {
     /// come guasto e si passa a quello prima, fino al modello base: non si resta mai senza.
     private func carica() async throws -> ModelContainer {
         guard let s = Self.scelta() else { throw LLMError.unavailable(Self.manca) }
-        if let c = container, caricato == s, await adatta(c, s) { return c }
+        var l = try s == .base ? decidi() : nil
+        if let c = container, caricato == s, livello == l, await adatta(c, s) { return c }
         while true {
             libera()
             Memory.cacheLimit = 64 * 1024 * 1024   // cache piccola: su iPhone la RAM serve anche al 3D
-            try Self.controllaMemoria(Self.gbPerTesto(s))
+            if s == .base { l = try decidi() } else { try Self.controllaMemoria(Self.gbPerTesto(s)) }
             let c: ModelContainer
-            do { c = try await leggi(s) } catch {
+            if let l { Guardia.inizia(l, "si caricava") }
+            do { c = try await leggi(s, l) } catch {
+                Guardia.finisce()
                 if error is CancellationError || Task.isCancelled { throw CancellationError() }
+                if let l, l != .q2b, Self.senzaMemoria(error) { Livelli.declassa("il \(l.rawValue) non e' entrato in memoria"); continue }
                 throw Self.spiega(error)
             }
+            Guardia.finisce()
             container = c
             caricato = s
+            livello = l
+            Livelli.caricato = l
             if await adatta(c, s) { return c }     // false = adattatore appena escluso: si riparte puliti con quello prima
         }
     }
 
-    private func leggi(_ s: ModelChoice) async throws -> ModelContainer {
+    /// Quale modello, con la memoria che iOS concede adesso (contando come libera quella del modello gia' caricato).
+    private func decidi() throws -> ModelTier {
+        let nostri = livello == nil ? 0 : Int64(Memory.activeMemory + Memory.cacheMemory)
+        guard let d = Livelli.decidi(modelloInMemoria: nostri) else {
+            try Self.controllaMemoria(Self.gbPerTesto(.base))
+            throw LLMError.unavailable("Il modello grande e' in pausa e quello piccolo non c'e': scaricalo in Impostazioni > Intelligenza artificiale, oppure tocca Riprova i modelli grandi in Chip e prestazioni.")
+        }
+        if d.livello != livello { AppStore.diary("AI: uso \(d.livello.nome). \(d.motivo)") }
+        return d.livello
+    }
+
+    /// La prova di velocita' della schermata Chip e prestazioni. Passa dalla stessa coda e dallo stesso codice delle
+    /// risposte vere, col modello e l'adattatore che l'app userebbe.
+    func misuraVelocita() async throws -> ProvaVelocita {
+        await entra()
+        defer { esci() }
+        guard Self.scelta() == .base else {
+            throw LLMError.unavailable("La prova funziona col modello base: ora stai usando un modello importato.")
+        }
+        libera()
+        var p = ProvaVelocita()
+        p.modo = Livelli.modo.nome
+        p.calorePrima = Livelli.calore
+        p.liberiPrima = Livelli.liberiOra
+        let t = Date()
+        let c = try await carica()
+        p.secondiCaricamento = Date().timeIntervalSince(t)
+        let l = livello ?? .q2b
+        p.modello = l.nome
+        p.adattatore = adattatore?.scheda.nome
+        let regole = "Sei uno sceneggiatore di YouTube Shorts. Scrivi testi da leggere ad alta voce.\n"
+            + (1...24).map { "\($0). Regola numero \($0): frasi brevi, un fatto verificabile per scena, nessuna promessa ingannevole." }.joined(separator: "\n")
+        let regime = Livelli.regime
+        var r = RichiestaVeloce(sistema: regole, domanda: "Racconta in modo dettagliato la storia della Luna.", tokenMassimi: 128,
+                                temperatura: 0, regime: regime, byteGia: regime.byteGia(l), kvPerToken: l.kvPerToken, finoInFondo: true)
+        do {
+            p.fredda = try await genera(c, r, l).misura
+            r.domanda = "Racconta in modo dettagliato la storia del telefono."
+            p.ripartenza = try await genera(c, r, l).misura
+        } catch {
+            libera()
+            if error is CancellationError || Task.isCancelled { throw CancellationError() }
+            if l != .q2b, Self.senzaMemoria(error) {
+                Livelli.declassa("la memoria e' finita durante la prova")
+                throw LLMError.unavailable("Il \(l.rawValue) non sta nella memoria di questo telefono: torno al 2B. Rifai la prova per misurarlo.")
+            }
+            throw Self.spiega(error)
+        }
+        p.occupatiDopo = Livelli.occupati
+        p.caloreDopo = Livelli.calore
+        return p
+    }
+
+    private func leggi(_ s: ModelChoice, _ l: ModelTier?) async throws -> ModelContainer {
         switch s {
         case .base:
             // solo la parte del testo: le chiavi degli adattatori sono le stesse e si risparmiano 0,6 GB
-            return try await LLMModelFactory.shared.loadContainer(from: BaseModel.dir, using: #huggingFaceTokenizerLoader())
+            return try await LLMModelFactory.shared.loadContainer(from: Livelli.dir(l ?? .q2b), using: #huggingFaceTokenizerLoader())
         case .importato(let n):
             let dir = Self.localDir(n)
             do {
@@ -252,16 +390,17 @@ actor MLXEngine: LLMEngine {
     /// Applica al modello l'adattatore da usare adesso, togliendo prima quello vecchio (cambio al volo, senza ricaricare
     /// 1 GB). Restituisce false se il modello va ricaricato perche' un adattatore ha dato errore a meta'.
     private func adatta(_ c: ModelContainer, _ s: ModelChoice) async -> Bool {
-        guard s == .base else { return true }
+        guard s == .base, let l = livello else { return true }
         while true {
-            let voluto = AdapterStore.daUsare()
+            let voluto = AdapterStore.daUsare(per: l)
             if voluto?.chiave == adattatore?.scheda.chiave { return true }
+            prefissi.svuota()   // le istruzioni gia' lette valgono solo per l'adattatore con cui sono state lette
             if let vecchio = adattatore?.lora {
                 await c.perform { (ctx: ModelContext) in ctx.model.unload(adapter: vecchio) }
                 adattatore = nil
             }
             guard let voluto else { return true }
-            do { try AdapterStore.verifica(voluto, base: BaseModel.pesi) } catch {
+            do { try AdapterStore.verifica(voluto, base: Livelli.pesi(l)) } catch {
                 AdapterStore.escludi(voluto, motivo: error.localizedDescription)   // il modello non e' stato toccato
                 continue
             }
@@ -289,6 +428,10 @@ actor MLXEngine: LLMEngine {
               let j = (try? JSONSerialization.jsonObject(with: d)) as? [String: Any] else { return "" }
         return j["model_type"] as? String ?? ""
     }
+    #endif
+
+    #if !canImport(MLXLLM)
+    func misuraVelocita() async throws -> ProvaVelocita { throw LLMError.unavailable(Self.nonCompilato) }
     #endif
 
     private static let nonCompilato = "Questa versione dell'app e' senza AI (compilata con Xcode 16): serve la versione completa."
