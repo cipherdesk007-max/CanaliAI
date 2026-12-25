@@ -7,8 +7,9 @@ import { cleanData, dataFromText, buildVisual, numberHTML, listHTML } from './vi
 import { installQA } from './frameqa.js';
 import { cleanDuel, duelShot } from './duel.js';
 import { mediaShot, loadMedia } from './media.js';
-import { conAnime, animeShot } from './anime.js';
 import { installaScienza, scienzaPagina, scienzaFine, scienzaShot, haScienza } from './scienza.js';
+import { conAnime, animeShot } from './anime.js';
+import { installaLuoghi, preparaLuoghi, haLuogo, luogoShot, luogoAttivo } from './citta-luogo.js';
 import { realeShot, realeTesti, haReale, conReale, loadReale } from './reale.js';
 
 // ---------------------------------------------------------------------------------------------
@@ -76,6 +77,7 @@ const shots = SHOTS.map((s, i) => {
   return { ...s, index: i, start, duration, end: start + duration, duel: cleanDuel(s.duel, duration), media: (Array.isArray(s.media) ? s.media : []).filter((x) => /^data:image\/(jpeg|png);base64,/.test(x)).slice(0, 6) };
 });
 conAnime(shots);
+preparaLuoghi(shots, spec);
 const DURATION = shots[shots.length - 1].end;
 
 // ---------------------------------------------------------------- cosa si vede in ogni shot
@@ -85,7 +87,7 @@ const DURATION = shots[shots.length - 1].end;
   const main = (own.find(([, q]) => q >= NAMED) || all.find(([, q]) => q >= NAMED) || [''])[0], used = {}; let prev = '', prev2 = '', last = '', dataUsed = 0;
   const NEUTRAL = ['sphere', 'torus', 'cube', 'knot'], neutral = (h, i) => { const k = NEUTRAL.includes(h) ? h : NEUTRAL[i % 4]; return k === prev ? NEUTRAL[(NEUTRAL.indexOf(k) + 1) % 4] : k; };
   shots.forEach((s, i) => {
-    if (s.anime || s.duel || s.media.length || haScienza(s)) { s.dat = null; s.obj = ''; return; }
+    if (s.anime || s.duel || s.media.length || haScienza(s) || haLuogo(s)) { s.dat = null; s.obj = ''; return; }
     let k = OBJECTS[s.object] ? s.object : '';
     if (!k && spec.autoObjects !== false) {
       const sc = scoreObjects(s.title, s.caption), named = sc.filter(([, q]) => q >= NAMED).map(([x]) => x);
@@ -124,6 +126,7 @@ key.shadow.bias = -0.0004; key.shadow.normalBias = 0.025;
 scene.add(key, key.target, new THREE.HemisphereLight(L.hemi.sky, L.hemi.ground, L.hemi.k));
 const rimA = new THREE.PointLight(P.a, L.rim, 0, 2), rimB = new THREE.PointLight(P.b, L.rim, 0, 2);
 if (L.rim) scene.add(rimA, rimB);
+installaLuoghi({ stage, sky, hemi, key, rimA, rimB });
 installaScienza({ stage, sky, key, rimA, rimB, KEY });
 const spread = L.name === 'documentary' || L.name === 'pastel' ? 0.9 : 0.45;
 stage.accum.onSample = (i, n, u, v) => { if (n < 2) return; const a = 6.2832 * u, r = spread * Math.sqrt(v); key.position.set(keyBase.x + Math.cos(a) * r, keyBase.y, keyBase.z + Math.sin(a) * r); };
@@ -273,7 +276,7 @@ function getShot(i) {
   if (built.has(i)) { const b = built.get(i); built.delete(i); built.set(i, b); return b; }
   const s = shots[i], group = new THREE.Group(), host = document.createElement('div'); host.userData = []; labelsEl.appendChild(host); scene.add(group);
   const ctx = { L, mat, esc, builder: () => new Builder(mat, L), label: labelFactory(host), big: (html, o, k) => { if (bigEl.innerHTML !== html) bigEl.innerHTML = html; bigEl.style.opacity = String(o); bigEl.style.transform = `scale(${k})`; } };
-  const env = { L, camera, landscape, lightAt, lens, frameShift, host, esc }, special = haScienza(s) ? scienzaShot : s.anime ? (g, x, r, e) => animeShot(g, x, r, { ...e, renderer }) : s.media.length ? mediaShot : s.duel ? duelShot : haReale(s) ? (g, x, r, e) => realeShot(g, x, r, { ...ctx, ...e, shots }) : null;
+  const env = { L, camera, landscape, lightAt, lens, frameShift, host, esc }, special = s.anime ? (g, x, r, e) => animeShot(g, x, r, { ...e, renderer }) : haScienza(s) ? scienzaShot : haLuogo(s) ? luogoShot : s.media.length ? mediaShot : s.duel ? duelShot : haReale(s) ? (g, x, r, e) => realeShot(g, x, r, { ...ctx, ...e, shots }) : null;
   const update = special ? special(group, s, rng((Number(spec.seed) || 7) * 101 + s.index * 7 + 3), env) : (STYLES[s.style] || STYLES.reveal)(group, s, rng((Number(spec.seed) || 7) * 101 + s.index * 7 + 3), ctx);
   const b = { s, group, host, update, i }; built.set(i, b);
   while (built.size > 3) { const [k, o] = built.entries().next().value; built.delete(k); scene.remove(o.group); o.host.remove(); o.group.traverse((m) => { if (m.geometry) m.geometry.dispose(); if (m.material && !m.material.userData.shared) m.material.dispose(); }); }
@@ -354,7 +357,7 @@ function animTexts(s, lt) {
 // ---------------------------------------------------------------- stacchi: ogni look ha il suo, breve e mai al buio
 const wipeCol = (hex) => finish.u.wipeColor.value.set(hex).convertLinearToSRGB();
 function transition(s, lt) {
-  const u = finish.u; u.wipe.value = 0; u.rgb.value = 0; let gain = 1; if (s.index === 0 || haScienza(s) || s.anime || haReale(s)) return 1;
+  const u = finish.u; u.wipe.value = 0; u.rgb.value = 0; let gain = 1; if (s.index === 0 || s.anime || haReale(s) || haScienza(s) || haLuogo(s)) return 1;
   const w = (mode, hex, dur, from = 1) => { u.mode.value = mode; wipeCol(hex); u.wipe.value = from * (1 - seg(lt, 0, dur, ease.inOutSine)); };
   switch (L.transition) {
     case 'flash': u.rgb.value = 0.5 * (1 - seg(lt, 0, 0.16, ease.outCubic)); gain = 1 + 0.25 * (1 - seg(lt, 0, 0.16, ease.outCubic)); break;
@@ -382,7 +385,7 @@ function update(t) {
   const fadeOut = s.index === shots.length - 1 && landscape ? 1 - seg(lt, s.duration - 0.7, 0.7, ease.inOutSine) : 1; // gli Short ripartono in loop: niente nero finale
   finish.u.gain.value = transition(s, lt) * fadeOut * (L.tone ? 1 : num(s.exposure, 1, 0.3, 2)); renderer.toneMappingExposure = L.exposure * num(s.exposure, 1, 0.3, 2);
   if (stage.bloomPass) stage.bloomPass.strength = baseBloom * num(s.bloom, 1, 0, 3);
-  scienzaFine(s);
+  scienzaFine(s); luogoAttivo(s);
   progressEl.style.width = `${(100 * clamp01(t / DURATION)).toFixed(2)}%`;
 }
 
@@ -397,7 +400,7 @@ window.__bench = (n = 5) => { const ms = []; for (let i = 0; i < n; i++) { const
 // Il tempo per fotogramma arriva dall'app (nei video lunghi e' piu' stretto) e si misura sulla scena piu' pesante, non sulla prima.
 if (!LIVE && !fixedSamples) {
   const budget = num(spec.frameBudgetMs, 400, 40, 5000), time = (t) => { window.seek(t); stage.flush(); const a = performance.now(); window.seek(t + 1 / 30); stage.flush(); return performance.now() - a; };
-  const kinds = new Map(); shots.forEach((s) => { const k = haScienza(s) ? 'scienza' + s.index : s.anime ? 'anime' : s.media.length ? 'media' : haReale(s) ? 'reale' : s.duel ? 'duel' + s.duel.mode + s.duel.arena : s.style + (s.dat ? s.dat.type : ''); if (!kinds.has(k)) kinds.set(k, s.start + s.duration * 0.5); });
+  const kinds = new Map(); shots.forEach((s) => { const k = haScienza(s) ? 'scienza' + s.index : s.anime ? 'anime' : haLuogo(s) ? 'luogo' + s.luogo.tipo + s.luogo.contesto : s.media.length ? 'media' : haReale(s) ? 'reale' : s.duel ? 'duel' + s.duel.mode + s.duel.arena : s.style + (s.dat ? s.dat.type : ''); if (!kinds.has(k)) kinds.set(k, s.start + s.duration * 0.5); });
   let at = 0, ms = 0; for (const t of [...kinds.values()].slice(0, 6)) { const x = time(t); if (x > ms) { ms = x; at = t; } }
   // sotto i 2 campioni spariscono sfocatura e scia: solo se si e' ancora molto oltre
   while (ms > budget && (stage.accum.samples > 2 || (stage.accum.samples === 2 && ms > budget * 1.5))) { stage.accum.setSamples(stage.accum.samples / 2); ms = time(at); }

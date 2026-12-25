@@ -35,7 +35,7 @@ export class Sopra {
     const m = 4.5 * this.v; let w = 0; for (const [t, f] of parti) w += this.largo(t, size, f ? 700 : 400) + size * this.v * 0.26; const max = this.W - 2 * m; if (w > max) { size *= max / w; w = max; }
     let x0 = anc === 'middle' ? x - w / 2 : anc === 'end' ? x - w : x; x0 = Math.max(m, Math.min(this.W - m - w, x0));
     const e = (t) => t.replace(/[&<>]/g, (q) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[q]));
-    this.el('text', { x: x0, y, fill: c, 'fill-opacity': o, 'font-size': size * this.v, 'dominant-baseline': 'central' }, parti.map(([t, f], i) => `<tspan font-weight="${f ? 700 : 400}"${i ? ` dx="${(size * this.v * 0.26).toFixed(1)}"` : ''}>${e(t)}</tspan>`).join('')); return [x0, w];
+    this.el('text', { x: x0, y, fill: c, opacity: o, 'font-size': size * this.v, 'dominant-baseline': 'central' }, parti.map(([t, f], i) => `<tspan font-weight="${f ? 700 : 400}"${i ? ` dx="${(size * this.v * 0.26).toFixed(1)}"` : ''}>${e(t)}</tspan>`).join('')); return [x0, w];
   }
   /** Linea di misura tra due punti dello schermo: aste alle estremita', valore accanto (mai sopra la linea). */
   misura(a, b, g, o, [val, un], nome, lato = 1) {

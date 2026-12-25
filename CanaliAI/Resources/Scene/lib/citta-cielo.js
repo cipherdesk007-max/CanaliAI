@@ -11,7 +11,7 @@ export const meteoDi = (x) => (METEO.includes(x) ? x : 'velato');
 const T = [
   [-14, '#0a1226', '#1c2740', '#9fb6e0', 0.35, 0.5, '#18213a', '#243056', 1],
   [-5, '#1c2f57', '#8a6f86', '#ff9a6a', 0.05, 0.75, '#5d5c78', '#d08a72', 1],
-  [1, '#40639c', '#f7a06a', '#ff8a40', 1.9, 0.85, '#d3a08c', '#ffae6c', 0.55],
+  [1, '#3f659f', '#ffa862', '#ff8f45', 2.6, 0.9, '#c79fa4', '#ffb06a', 0.55],
   [9, '#3f78bd', '#f7cc98', '#ffb368', 3.5, 0.95, '#dcc0a6', '#ffd196', 0.12],
   [24, '#2f6db8', '#c9dbe8', '#ffe6c2', 4.1, 1, '#c3cfd8', '#f3e6d0', 0],
   [55, '#2463b4', '#bcd6ea', '#fff4e4', 4.4, 1.05, '#c0d0dd', '#e6ecee', 0],
@@ -51,7 +51,7 @@ void main(){
 export function creaCielo({ renderer, U, ora, meteo, seme = 7, verso = 62, raggio = 260, centro = [0, 0, 0], foschia = 1, orizzonte = 0 }) {
   const g = new THREE.Group(), O = oraDi(ora), W = meteoDi(meteo), giorno = Math.sin(((O - 6.4) / 12.6) * Math.PI), el = O > 6 && O < 19.2 ? Math.max(1.2, 2 + 50 * giorno) : O >= 19.2 && O < 20.2 ? -6 : -14;
   const [, alto, oriz, soleC, soleK, amb, neb, nebS, luci] = tavolozza(el), notte = el < -8 ? 1 : 0;
-  const cop = { sereno: 0.36, velato: 0.52, nuvoloso: 0.8, pioggia: 1.02, neve: 0.98, nebbia: 0.9 }[W], grigio = { sereno: 0, velato: 0.12, nuvoloso: 0.62, pioggia: 0.95, neve: 0.85, nebbia: 0.9 }[W], sp = 1 - grigio;
+  const cop = { sereno: 0.36, velato: 0.52, nuvoloso: 0.8, pioggia: 1.02, neve: 0.98, nebbia: 0.9 }[W], grigio = { sereno: 0, velato: 0.12, nuvoloso: 0.62, pioggia: 0.95, neve: 0.72, nebbia: 0.9 }[W], sp = 1 - grigio;
   // da nuvoloso in poi il cielo si ingrigisce e il sole si vela, ma l'ora si legge ancora
   const bn = (c, k, v) => { const l = 0.3 * c.r + 0.55 * c.g + 0.15 * c.b; return c.clone().lerp(new THREE.Color(l, l * 1.02, l * 1.07), k).multiplyScalar(v); };
   const A = bn(alto, grigio * 0.85, lerp(1, 1.25, grigio)), H = bn(oriz, grigio * 0.8, lerp(1, 0.86, grigio)), N = bn(neb, grigio * 0.8, lerp(1, 0.86, grigio)), NS = bn(nebS, grigio, lerp(1, 0.85, grigio));

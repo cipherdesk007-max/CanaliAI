@@ -1,7 +1,7 @@
 // node scatta.js cartella nome '<json luogo>' [tempi] [WxH] [campioni] : fotogrammi veri e tempi, un processo di Chrome solo suo.
 const fs = require('fs'), { execSync } = require('child_process'), path = require('path'), { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_modules/playwright');
 (async () => {
-  const [, , out, nome, js, tempi = '0,2,4,5.9', dim = '540x960', n = '4', durata = '6'] = process.argv, [w, h] = dim.split('x').map(Number), S = path.resolve(__dirname, '../../../CanaliAI/Resources/Scene'), b = '/tmp/claude-0/s/504466622366/scratchpad/esempi/citta/prova.bundle.js';
+  const [, , out, nome, js, tempi = '0,2,4,5.9', dim = '540x960', n = '4', durata = '6'] = process.argv, [w, h] = dim.split('x').map(Number), S = path.resolve(__dirname, '../../../CanaliAI/Resources/Scene'), b = path.join(process.env.PACCHETTO || path.resolve(out, '..'), 'prova.bundle.js');
   if (!process.env.FERMO || !fs.existsSync(b)) execSync(`npx -y esbuild@0.24 ${path.join(__dirname, 'prova.js')} --bundle --format=iife --minify --log-level=error --target=safari16 --alias:three=${S}/vendor/three/build/three.module.min.js --alias:three/addons=${S}/vendor/three/examples/jsm --outfile=${b}`, { stdio: 'inherit' });
   const pag = path.join(path.dirname(b), 'prova.html'); fs.writeFileSync(pag, '<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width"><title>Prova luoghi</title><style>html,body{margin:0;height:100%;overflow:hidden;background:#111}canvas{display:block}</style><body><script src="prova.bundle.js"></script>');
   if (process.argv.includes('--solo')) return;

@@ -37,9 +37,11 @@ export function luogoAttivo(s) {
 }
 
 /** Costruisce il mondo di una scena. Indipendente dalla pagina: serve anche alla pagina di prova. */
+/** Sole all'orizzonte: di lato e un po' davanti, cosi' si vede il bagliore e l'acqua brilla. */
+const basso = (ora) => { const o = oraDi(ora); return (o > 6 && o < 8) || (o > 17.6 && o < 20.2); };
 export function creaLuogo(l, { renderer, seme = 7 }) {
   const U = creaU(), g = new THREE.Group(), passi = [], base = { seme, stile: l.stile };
-  const cielo = creaCielo({ renderer, U, ora: l.ora, meteo: l.meteo, seme, verso: num(l.sole, -146 * giroDi(l, seme), -180, 180), foschia: num(l.foschia, 1, 0.1, 4) * (l.contesto === 'citta' ? 1 : 0.62) }); g.add(cielo.gruppo);
+  const cielo = creaCielo({ renderer, U, ora: l.ora, meteo: l.meteo, seme, verso: num(l.sole, (basso(l.ora) ? -72 : -146) * giroDi(l, seme), -180, 180), foschia: num(l.foschia, 1, 0.1, 4) * (l.contesto === 'citta' ? 1 : 0.62) }); g.add(cielo.gruppo);
   if (/^#[0-9a-f]{6}$/i.test(l.coloreSezione || '')) U.uSezione.value.set(l.coloreSezione); if (l.camera === 'spaccato' || l.spaccato) cielo.envK *= 1.4;
   let E = null, citta = null, natura = null;
   if (l.tipo !== 'citta') { E = creaEdificio(U, l.tipo, l, { seme, citta: l.contesto === 'citta' }); }
@@ -69,7 +71,7 @@ function curva(P, k) { // Catmull-Rom su [x,y,z,az,el,ln d]: la velocita' non sa
 export function regia(l, W, { orizz, seme = 7, durata = 5 }) {
   const E = W.E, r = rng(seme * 31 + 7), fov = orizz ? 32 : 44, asp = orizz ? 16 / 9 : 9 / 16, tan = Math.tan((fov / 2) * R), H = E ? E.alto : 24, La = E ? E.largo : 90, Pr = E ? E.fondo : 60, gira = giroDi(l, seme);
   const riempie = (w, h, m = 1.15) => Math.max((h / 2 / tan) * m, (w / 2 / (tan * asp)) * m), c = E ? E.centro : [0, 8, 0], diag = Math.hypot(La, Pr) * 0.82, dE = riempie(Math.min(diag, H * 2.2 + La * 0.35), H * 1.5, 1.05), posa = (x, y, z, az, el, d) => [x, y, z, az * R, el * R, Math.log(d)];
-  const azE = E && E.az !== undefined ? E.az : 34, eroe = posa(...c, azE * gira, E && E.el !== undefined ? E.el : 17, dE), gen = posa(c[0], c[1] * 0.6 + 22, c[2] - 30, (azE - 12) * gira, 21, Math.min(420, dE * 1.9 + 70)), A = E ? E.ancore : {}, nomi = Object.keys(A), nd = A[l.dettaglio] ? l.dettaglio : A[E && E.principale] ? E.principale : nomi[0], q = nd && A[nd];
+  const azE = E && E.az !== undefined ? E.az : 34, eroe = posa(...c, azE * gira, E && E.el !== undefined ? E.el : 17, dE), gen = posa(c[0], c[1] * 0.6 + 22, c[2] - 30, (azE - 12) * gira, 21, Math.max(dE * 1.2, Math.min(420, dE * 1.9 + 70))), A = E ? E.ancore : {}, nomi = Object.keys(A), nd = A[l.dettaglio] ? l.dettaglio : A[E && E.principale] ? E.principale : nomi[0], q = nd && A[nd];
   const det = q ? posa(q.p.x, q.p.y, q.p.z, (q.az ?? azE) * (q.fisso ? 1 : gira), q.el ?? 14, (q.d ?? 14) * (orizz ? 0.92 : 1.15)) : posa(c[0], 3, c[2] + 20, 10 * gira, 8, 24), mez = eroe.map((x, i) => (i === 5 ? lerp(eroe[5], det[5], 0.45) : lerp(x, det[i], 0.55)));
   const sposta = (p, o) => p.map((x, i) => x + (o[i] || 0)), mossa = l.camera; let P;
   switch (mossa) {
