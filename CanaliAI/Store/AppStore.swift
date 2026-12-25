@@ -18,17 +18,10 @@ final class AppStore: ObservableObject {
 
     // Preferenze salvate in UserDefaults (@Published, cosi' l'interfaccia si aggiorna subito)
     @Published var engineKind: EngineKind = EngineKind(rawValue: UserDefaults.standard.string(forKey: "engine") ?? "").flatMap { EngineKind.available.contains($0) ? $0 : nil } ?? EngineKind.defaultKind {
-        didSet { UserDefaults.standard.set(engineKind.rawValue, forKey: "engine") }
-    }
-    @Published var lanURL: String = UserDefaults.standard.string(forKey: "lanURL") ?? "http://192.168.1.10:8000/v1" {
-        didSet { UserDefaults.standard.set(lanURL, forKey: "lanURL") }
-    }
-    @Published var lanModel: String = UserDefaults.standard.string(forKey: "lanModel") ?? "qwen3.6" {
-        didSet { UserDefaults.standard.set(lanModel, forKey: "lanModel") }
-    }
-    /// Chiave facoltativa del server locale (resta solo su questo iPhone).
-    @Published var lanKey: String = UserDefaults.standard.string(forKey: "lanKey") ?? "" {
-        didSet { UserDefaults.standard.set(lanKey, forKey: "lanKey") }
+        didSet {
+            UserDefaults.standard.set(engineKind.rawValue, forKey: "engine")
+            if engineKind == .mlx && oldValue != .mlx { Task { BaseModel.shared.riprendi() } }   // adesso il modello serve
+        }
     }
     @Published var autoUpload: Bool = UserDefaults.standard.object(forKey: "autoUpload") as? Bool ?? true {
         didSet { UserDefaults.standard.set(autoUpload, forKey: "autoUpload") }
@@ -77,7 +70,7 @@ final class AppStore: ObservableObject {
         if !FileManager.default.fileExists(atPath: dbURL.path) { save() }  // cosi' il Mac (USB) trova l'app
     }
 
-    /// Impostazioni preparate dal Mac via USB (training/pc/usb_sync.py) o messe a mano in File > CanaliAI.
+    /// Impostazioni messe a mano in File > CanaliAI (canaliai-setup.json).
     /// Si applicano una volta, poi il file viene rinominato in canaliai-setup.applied.json.
     func cleanStorage() {
         guard keepOnlyNeeded else { return }
@@ -103,8 +96,8 @@ final class AppStore: ObservableObject {
 
     /// iOS chiede memoria: libera subito il modello AI (si ricarica da solo quando serve).
     func handleMemoryWarning() {
-        AppStore.diary("iOS: avviso memoria bassa, libero il modello AI")
-        Task { await MLXEngine.shared.unload() }
+        AppStore.diary("iOS: avviso memoria bassa")
+        Task { await MLXEngine.shared.avvisoMemoria() }
     }
 
     func applySetupFile() {
@@ -112,11 +105,7 @@ final class AppStore: ObservableObject {
         guard let data = try? Data(contentsOf: url),
               let s = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else { return }
         if let e = s["engine"] as? String, let k = EngineKind(rawValue: e), EngineKind.available.contains(k) { engineKind = k }
-        if let m = s["mlxModel"] as? String, !m.isEmpty { MLXEngine.modelId = m }
         if let c = s["googleClientId"] as? String, !c.isEmpty { UserDefaults.standard.set(c, forKey: "googleClientId") }
-        if let v = s["lanURL"] as? String { lanURL = v }
-        if let v = s["lanModel"] as? String { lanModel = v }
-        if let v = s["lanKey"] as? String { lanKey = v }
         if let v = s["fullAuto"] as? Bool { fullAuto = v }
         if let v = s["autoUpload"] as? Bool { autoUpload = v }
         if let v = s["continuous"] as? Bool { continuous = v }
@@ -156,7 +145,7 @@ final class AppStore: ObservableObject {
     }
 
     /// Registro su file (File > CanaliAI > canaliai-log.txt): resta anche se l'app si chiude di colpo,
-    /// cosi' si vede l'ultimo passo prima di un crash. Lo legge anche `usb_sync.py registro`.
+    /// cosi' si vede l'ultimo passo prima di un crash. Il Mac lo legge col cavo.
     nonisolated static func diary(_ line: String) {
         let url = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("canaliai-log.txt")
         let f = DateFormatter(); f.dateFormat = "dd/MM HH:mm:ss"
@@ -177,9 +166,9 @@ final class AppStore: ObservableObject {
 
     var engine: (any LLMEngine)? {
         switch engineKind {
-        case .apple: return AppleEngine()
-        case .mlx: return MLXEngine.shared
-        case .lan: return LANEngine(baseURL: lanURL, model: lanModel, apiKey: lanKey)
+        // RuledEngine aggiunge le regole che l'utente ha scritto sul Mac (RulesStore)
+        case .apple: return RuledEngine(base: AppleEngine())
+        case .mlx: return RuledEngine(base: MLXEngine.shared)
         case .templates: return nil
         }
     }
@@ -483,7 +472,8 @@ final class AppStore: ObservableObject {
         busy = "Rendering \(p.youtubeTitle)"
         progress = 0
         defer { busy = nil; previewFrame = nil }
-        await MLXEngine.shared.unload()
+        await MLXEngine.shared.cediAl3D()   // il 3D e l'AI non lavorano mai insieme
+        defer { Task { await MLXEngine.shared.fine3D() } }
         log("Rendering", "inizio: \(p.youtubeTitle)")
         do {
             let base = videosDir.appendingPathComponent(p.id.uuidString)
@@ -635,7 +625,9 @@ final class AppStore: ObservableObject {
     /// Esporta i dati per specializzare il modello sul Mac (training/train.sh).
     /// Usa la versione FINALE di ogni video (con le tue correzioni nell'editor), e solo i video
     /// pubblicati che sono andati almeno come la mediana del loro canale (o tutti, se non ci sono statistiche).
-    func exportTrainingData() throws -> URL {
+    /// `quiet`: preparazione automatica per il Mac, senza riempire il registro.
+    @discardableResult
+    func exportTrainingData(quiet: Bool = false) throws -> URL {
         var lines: [String] = []
         let enc = JSONEncoder()
         enc.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]
@@ -646,7 +638,7 @@ final class AppStore: ObservableObject {
                 ["role": "user", "content": rec.prompt],
                 ["role": "assistant", "content": a],
             ]]
-            return String(data: try JSONSerialization.data(withJSONObject: obj, options: [.withoutEscapingSlashes]), encoding: .utf8)!
+            return String(data: try JSONSerialization.data(withJSONObject: obj, options: [.sortedKeys, .withoutEscapingSlashes]), encoding: .utf8)!
         }
         for channel in channels {
             let mine = projects.filter { $0.channelId == channel.id && ($0.status == .uploaded || $0.status == .rendered) }
@@ -689,11 +681,11 @@ final class AppStore: ObservableObject {
         for (rec, answer) in ChatStore.shared.trainingExamples() {
             let obj: [String: Any] = ["messages": [["role": "system", "content": rec.system], ["role": "user", "content": rec.prompt],
                                                    ["role": "assistant", "content": answer]]]
-            lines.append(String(data: try JSONSerialization.data(withJSONObject: obj, options: [.withoutEscapingSlashes]), encoding: .utf8)!)
+            lines.append(String(data: try JSONSerialization.data(withJSONObject: obj, options: [.sortedKeys, .withoutEscapingSlashes]), encoding: .utf8)!)
         }
         let url = docs.appendingPathComponent("canaliai-training.jsonl")
-        try (lines.joined(separator: "\n") + "\n").write(to: url, atomically: true, encoding: .utf8)
-        log("Addestramento", "esportati \(lines.count) esempi in File > CanaliAI > canaliai-training.jsonl")
+        try USBLink.scriviEsempi(lines, in: url)   // atomico, con l'impronta per il Mac
+        if !quiet { log("Addestramento", "esportati \(lines.count) esempi in File > CanaliAI > canaliai-training.jsonl") }
         return url
     }
 

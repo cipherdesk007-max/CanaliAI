@@ -11,6 +11,8 @@ struct ChatMessage: Identifiable, Codable, Hashable {
     var link: String? = nil
     /// Immagine allegata (es. la copertina del canale): percorso dentro Documents.
     var image: String? = nil
+    /// Foto e video mandati da te (vedi MediaFiles).
+    var media: [ChatMedia]? = nil
     var date = Date()
     /// Domanda fatta al modello e sua risposta JSON: con 👍 (o azione riuscita e mai corretta) diventa un esempio di training.
     var record: PromptRecord? = nil
@@ -38,7 +40,8 @@ final class ChatStore: ObservableObject {
             • "video lungo su come funziona ChatGPT"
             • "pubblica l'ultimo" · "come vanno i video?"
             • "i titoli sono troppo lunghi" (lo imparo e non lo rifaccio)
-            Con 👍 e 👎 sotto le mie risposte mi insegni cosa va bene: diventa allenamento per il modello sul PC.
+            • con + mi mandi una foto o un video: ti dico cosa vedo e ne copio lo stile
+            Con 👍 e 👎 sotto le mie risposte mi insegni cosa va bene: diventa allenamento quando colleghi il Mac col cavo.
             """)]
         }
     }
@@ -57,7 +60,7 @@ final class ChatStore: ObservableObject {
         }
     }
 
-    private func post(_ text: String, projectId: UUID? = nil, link: String? = nil, image: String? = nil, record: PromptRecord? = nil, answer: String? = nil) {
+    func post(_ text: String, projectId: UUID? = nil, link: String? = nil, image: String? = nil, record: PromptRecord? = nil, answer: String? = nil) {
         messages.append(ChatMessage(fromUser: false, text: text, projectId: projectId, link: link, image: image, record: record, answer: answer))
         save()
     }
@@ -70,6 +73,7 @@ final class ChatStore: ObservableObject {
         save()
         thinking = true
         defer { thinking = false }
+        if Self.isBrowserTask(text) { pages = await browse(text, store: store); return }
         let urls = LinkReader.links(in: text)
         if !urls.isEmpty {
             var read: [LinkReader.Page] = []
@@ -97,7 +101,7 @@ final class ChatStore: ObservableObject {
                 // il comando chiaro dell'utente vince su un'azione dimenticata dal modello
                 if reply.action == nil, let quick { reply.action = quick }
             } catch {
-                reply = ChatBrain.Reply(reply: quick == nil ? "Il modello non risponde (\(error.localizedDescription)). I comandi semplici li capisco lo stesso: \"fai uno Short\", \"pubblica\", \"stato\"." : "Ok!", action: quick)
+                reply = ChatBrain.Reply(reply: quick == nil ? "\(error.localizedDescription)\nI comandi semplici li capisco lo stesso: \"fai uno Short\", \"pubblica\", \"stato\"." : "Ok!", action: quick)
                 record = nil
             }
             // la chat non deve tenere il modello in RAM mentre poi si fa il 3D
@@ -121,7 +125,7 @@ final class ChatStore: ObservableObject {
 
     // MARK: azioni
 
-    private func perform(_ a: ChatBrain.Action, store: AppStore, said: String = "") async {
+    func perform(_ a: ChatBrain.Action, store: AppStore, said: String = "") async {
         func channel() -> Channel? {
             if let name = a.channel?.lowercased(), !name.isEmpty,
                let c = store.channels.first(where: { $0.title.lowercased().contains(name) || name.contains($0.title.lowercased()) }) { return c }
@@ -200,6 +204,8 @@ final class ChatStore: ObservableObject {
                 pages = [pg]
                 post("**\(pg.title)**\n\(pg.text.prefix(500))…\nVuoi che ne parli o che ci faccia un video?")
             } else { post("Non riesco ad aprirla (sito bloccato o niente rete).") }
+        case "naviga":
+            pages = await browse(a.topic ?? said, said: said, hint: a.value, store: store)
         case "tendenze":
             guard let c = channel() else { post("Prima crea un canale (dimmi \"crea il canale AI\")."); return }
             guard c.isConnected else { post("Per guardare i video piu' visti uso l'API di YouTube: collega \(c.title) a YouTube in Canali."); return }
@@ -290,9 +296,9 @@ final class ChatStore: ObservableObject {
             post("Creato \"AI Spiegata\": Shorts + video lunghi in italiano, gli argomenti li scelgo io. Collegalo a YouTube da Canali quando vuoi.")
         case "addestra":
             do {
-                _ = try store.exportTrainingData()
+                _ = try store.exportTrainingData(quiet: true)
                 USBLink.shared.request(full: false)
-                post("Richiesta pronta (anche le chat con 👍). Collega l'iPhone al Mac col cavo: il Mac addestra da solo con LoRA, fa l'esame e mi rimette il modello nuovo. Lo stato lo vedi in Agenti > Col cavo USB.")
+                post("Richiesta pronta (anche le chat con 👍). Collega l'iPhone al Mac col cavo: il Mac addestra da solo con LoRA, fa l'esame e mi rimette il modello nuovo. Lo stato lo vedi qui in alto e in Agenti > Col cavo USB.")
             } catch { post("Non riesco a preparare i dati: \(error.localizedDescription)") }
         default:
             break

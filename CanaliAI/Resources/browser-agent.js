@@ -1,0 +1,534 @@
+// Il browser dell'AI: script iniettato in ogni pagina (fine del documento, solo frame principale) in un
+// "content world" isolato: gli script del sito non vedono e non possono chiamare window.__cai.
+// Fa tre cose: elenca gli elementi veri della pagina, muove la freccia ed esegue UN'azione alla volta,
+// e blocca gli invii non confermati. Le regole valgono qui e di nuovo in Swift (BrowserPilot, AgentBrowser).
+(() => {
+  if (window.__cai) return;
+
+  const VERSION = 1;
+  let acting = true;        // prudente: guardia attiva finche' Swift non risponde a "ready"
+  let banner = false;
+  let run = 0;              // cambia a ogni stop(): le azioni in corso si accorgono e si fermano
+  let allowUntil = 0;       // un solo invio confermato, valido 4 secondi
+  let dirty = false;        // l'agente ha scritto in un campo che non e' una ricerca
+  let nextId = 1;
+  const ids = new WeakMap();
+  const byId = new Map();
+
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const squash = s => String(s || '').replace(/\s+/g, ' ').trim();
+  const fold = s => squash(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const tell = m => { try { window.webkit.messageHandlers.cai.postMessage(m); } catch (_) {} };
+
+  // ---------------------------------------------------------------- elementi
+
+  const SELECTOR = 'a[href],button,input:not([type=hidden]),textarea,select,summary,[role=button],[role=link],' +
+    '[role=textbox],[role=searchbox],[role=combobox],[role=checkbox],[role=menuitem],[role=tab],[role=option],[contenteditable=""],[contenteditable=true],[onclick]';
+
+  function* walkRoots(root) {            // documento + shadow root aperte
+    yield root;
+    for (const e of root.querySelectorAll('*')) if (e.shadowRoot) yield* walkRoots(e.shadowRoot);
+  }
+  function queryAll(sel) {
+    const out = [];
+    for (const r of walkRoots(document)) out.push(...r.querySelectorAll(sel));
+    return out;
+  }
+  function closest(e, sel) {
+    while (e) {
+      const c = e.closest && e.closest(sel);
+      if (c) return c;
+      const r = e.getRootNode();
+      e = r && r.host;
+    }
+    return null;
+  }
+  function contains(a, b) {              // come contains(), ma passa anche dalle shadow root
+    while (b) { if (a === b || a.contains(b)) return true; const r = b.getRootNode(); b = r && r.host; }
+    return false;
+  }
+  function hitTest(x, y) {
+    let e = document.elementFromPoint(x, y);
+    while (e && e.shadowRoot) { const i = e.shadowRoot.elementFromPoint(x, y); if (!i || i === e) break; e = i; }
+    return e;
+  }
+  function rectOf(e) {                   // i link su piu' righe: il primo pezzo, cosi' la freccia ci cade sopra
+    const rs = [...e.getClientRects()].filter(r => r.width > 2 && r.height > 2);
+    return rs[0] || e.getBoundingClientRect();
+  }
+  function shown(e) {
+    const s = getComputedStyle(e);
+    if (s.display === 'none' || s.visibility !== 'visible' || s.pointerEvents === 'none') return false;
+    if (e.checkVisibility && !e.checkVisibility({ opacityProperty: true, visibilityProperty: true, checkOpacity: true, checkVisibilityCSS: true })) return false;
+    const r = rectOf(e);
+    return r.width > 2 && r.height > 2;
+  }
+  const inView = r => r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth;
+  function uncovered(e) {
+    const r = rectOf(e);
+    const x = Math.min(innerWidth - 1, Math.max(0, r.left + r.width / 2));
+    const y = Math.min(innerHeight - 1, Math.max(0, r.top + r.height / 2));
+    const h = hitTest(x, y);
+    return !!h && (contains(e, h) || contains(h, e) || (e.labels && [...e.labels].some(l => l.contains(h))));
+  }
+
+  const isField = e => e.matches('input:not([type=button]):not([type=submit]):not([type=reset]):not([type=image]):not([type=checkbox]):not([type=radio]),textarea,[contenteditable=""],[contenteditable=true],[role=textbox],[role=searchbox]');
+  const isCheck = e => e.matches('input[type=checkbox],input[type=radio],[role=checkbox]');
+
+  function labelText(e) {
+    const by = e.getAttribute('aria-labelledby');
+    const ref = by ? by.split(/\s+/).map(i => { const n = e.getRootNode().getElementById?.(i); return n ? n.textContent : ''; }).join(' ') : '';
+    const labels = e.labels ? [...e.labels].map(l => l.innerText).join(' ') : '';
+    return { ref, labels };
+  }
+  function label(e) {
+    const { ref, labels } = labelText(e);
+    const own = isField(e) || isCheck(e) || e.tagName === 'SELECT' ? '' : (e.innerText || (e.tagName === 'INPUT' ? e.value : ''));
+    const img = e.querySelector && e.querySelector('img[alt]');
+    // il testo che si VEDE viene prima di aria-label: l'utente deve leggere quello che c'e' davvero
+    const t = own || labels || ref || e.getAttribute('aria-label') || e.placeholder || e.title || (img && img.alt) || e.getAttribute('name') || '';
+    return squash(t).slice(0, 80);
+  }
+  /** Tutto quello che l'elemento "dice": un aria-label innocuo non nasconde un testo pericoloso (e viceversa). */
+  function allWords(e) {
+    const { ref, labels } = labelText(e);
+    return [e.tagName === 'SELECT' ? '' : e.innerText, isField(e) ? '' : e.value, ref, labels, e.getAttribute('aria-label'), e.title]
+      .map(fold).filter(Boolean);
+  }
+
+  // ---------------------------------------------------------------- rischio
+
+  const SENSITIVE = new RegExp('(?:^|[^a-z0-9])(?:' + [
+    'acquist\\w*', 'compra(?:re|lo|la|li|ora|mi)?', 'paga(?:re|menti|mento|lo)?', 'ordina(?:re|lo)?(?!\\s+(?:per|by|in))', 'buy', 'pay(?:ments?)?', 'purchase',
+    'checkout', 'alla cassa', 'carrello', 'cart', 'basket', 'prenota\\w*', 'book (?:now|it)', 'dona(?:re|zione|zioni|ora)?', 'donate', 'abbonat\\w*', 'offerta vincolante',
+    'accedi', 'accesso', 'entra', 'log ?-?in', 'sign ?-?in', 'log ?-?out', 'esci', 'disconnett\\w*', 'registra\\w*', 'iscriv\\w*', 'sign ?-?up', 'crea(?: un)? account',
+    'subscribe', 'unsubscribe', 'disiscriv\\w*', 'join', 'invia\\w*', 'spedisc\\w*', 'manda', 'send', 'submit', 'pubblica(?:re|lo)?', 'publish', 'commenta', 'reply', 'rispondi',
+    'condivid\\w*', 'share', 'like', 'mi piace', 'segui', 'follow', 'elimina\\w*', 'cancella\\w*', 'rimuovi\\w*', 'delete', 'remove', 'conferm\\w*', 'confirm\\w*',
+    'carica (?:un|il|file|foto|video|immagin\\w*)', 'upload', 'approva', 'firma', 'autorizz\\w*', 'authori[sz]e', 'allow', 'installa', 'vota', 'salva', 'save', 'continua con (?:google|apple|facebook)', 'continue with',
+  ].join('|') + ')(?![a-z0-9])|^(?:post|posta|tweet)$');
+  const CONSENT = /(?:^|[^a-z0-9])(?:accett\w*|accept\w*|acconsent\w*|consent\w*|i agree|agree|sono d'accordo|ho letto)(?![a-z0-9])/;
+  const HREF_RISK = /(?:^|[\/?&=_.-])(?:logout|signout|delete|remove|unsubscribe|checkout|add-?to-?cart|cart|buy|pay|payment|pagamento|login|signin|signup|register|upload|vote|purchase)(?=$|[\/?&=.])/i;
+  const SECRET_NAME = /(?:^|[^a-z])(?:pass(?:word|wd|code|phrase)?|pwd|psw|cvv|cvc|csc|cc|card ?(?:number|num|no|holder|expiry)?|credit ?card|numero (?:di |della )?carta|carta di credito|iban|otp|pin|codice di (?:sicurezza|verifica)|security code|scadenza carta|codice fiscale|ssn|token)(?![a-z])/;
+  const SEARCHY = /(?:^|[^a-z])(?:q|query|search|cerca|ricerca|cerca in|find|trova|keywords?|s)(?![a-z])/;
+
+  const nameWords = s => fold(String(s || '').replace(/([a-z])([A-Z])/g, '$1 $2').replace(/[_\-\[\].]+/g, ' '));
+
+  function secret(e) {
+    const t = (e.getAttribute('type') || '').toLowerCase();
+    const ac = (e.getAttribute('autocomplete') || '').toLowerCase();
+    if (t === 'password' || /(?:^|\s)cc-|one-time-code|password/.test(ac)) return true;
+    // "mostra password" trasforma il campo in type=text: valgono anche nomi ed etichette
+    if (!isField(e) && e.tagName !== 'SELECT') return false;
+    const { ref, labels } = labelText(e);
+    return [e.name, e.id, e.placeholder, e.getAttribute('aria-label'), ref, labels].some(s => SECRET_NAME.test(nameWords(s)));
+  }
+  function searchField(e) {
+    if (secret(e)) return false;
+    if ((e.type || '') === 'search' || e.getAttribute('role') === 'searchbox' || e.getAttribute('enterkeyhint') === 'search') return true;
+    if (/^(?:email|tel|file|password)$/.test(e.type || '')) return false;
+    return [e.name, e.id, e.placeholder, e.getAttribute('aria-label')].some(s => SEARCHY.test(nameWords(s)));
+  }
+  const fieldsOf = f => [...f.elements].filter(e => e.matches('input:not([type=hidden]),textarea,select') && (isField(e) || e.tagName === 'SELECT'));
+  /** Ricerca = GET, pochi campi, almeno uno "cerca", niente email/telefono/segreti. Solo questa parte senza conferma. */
+  function searchForm(f) {
+    if ((f.getAttribute('method') || 'get').toLowerCase() !== 'get') return false;
+    const text = fieldsOf(f).filter(isField);
+    if (!text.length || text.length > 2 || f.querySelector('[type=file]')) return false;
+    if (text.some(e => secret(e) || /^(?:email|tel)$/.test(e.type) || e.tagName === 'TEXTAREA')) return false;
+    return text.some(searchField) || closest(f, '[role=search]') !== null;
+  }
+
+  function risk(e) {
+    if ((e.getAttribute('type') || '').toLowerCase() === 'file') return 'file';
+    if (secret(e)) return 'segreto';
+    if (isField(e) || e.tagName === 'SELECT') return '';
+    const words = allWords(e);
+    const link = closest(e, 'a[href]');
+    const form = e.form || closest(e, 'form');
+    if (isCheck(e)) return words.some(w => CONSENT.test(w)) ? 'consenso' : '';
+    const submits = form && e.matches('button:not([type]),button[type=submit],input[type=submit],input[type=image],button[type=""]');
+    if (submits && !searchForm(form)) return 'invio_modulo';
+    const method = (e.getAttribute('data-method') || (link && link.getAttribute('data-method')) || 'get').toLowerCase();
+    if (method !== 'get') return 'azione_sensibile';
+    if (link) {
+      // i titoli lunghi degli articoli parlano di "pagare" o "comprare" senza farlo: contano solo le etichette corte
+      if (words.some(w => w.split(' ').length <= 5 && SENSITIVE.test(w))) return 'azione_sensibile';
+      const h = link.getAttribute('href') || '';
+      if (!h.startsWith('#') && HREF_RISK.test(h)) return 'azione_sensibile';
+      if (words.some(w => w.split(' ').length <= 5 && CONSENT.test(w))) return 'consenso';
+      return '';
+    }
+    if (words.some(w => SENSITIVE.test(w))) return 'azione_sensibile';
+    if (words.some(w => CONSENT.test(w))) return 'consenso';
+    // moduli senza <form> o con bottoni "finti": se l'agente ha scritto qualcosa, il bottone potrebbe inviarlo
+    if (dirty && !(form && searchForm(form))) return 'invio_modulo';
+    return '';
+  }
+  function enterRisk(e) {
+    const f = e.form || closest(e, 'form');
+    if (f) return searchForm(f) ? '' : 'invio_modulo';
+    return searchField(e) && e.tagName !== 'TEXTAREA' ? '' : 'invio_modulo';
+  }
+  /** Quello che partirebbe con l'invio, per la domanda all'utente. I campi segreti non si leggono mai. */
+  function details(e) {
+    const f = e.form || closest(e, 'form');
+    const list = f ? fieldsOf(f) : (dirty ? queryAll('input,textarea').filter(isField) : []);
+    return list.filter(x => secret(x) || squash(x.value)).slice(0, 8).map(x =>
+      (label(x) || 'campo') + ': ' + (secret(x) ? '(riservato)' : squash(x.tagName === 'SELECT' ? x.selectedOptions[0]?.text : x.value).slice(0, 60))).join('\n');
+  }
+
+  // ---------------------------------------------------------------- foto della pagina per il modello
+
+  function idFor(e) {
+    let i = ids.get(e);
+    if (!i) { i = nextId++; ids.set(e, i); byId.set(i, new WeakRef(e)); }
+    return i;
+  }
+  const looks = new Map();               // id -> aspetto, per ritrovare un elemento ricreato dalla pagina (React, Wikipedia…)
+  const look = e => kind(e).split(' ')[0] + '|' + label(e) + '|' + (e.getAttribute('name') || '') + '|' + (e.getAttribute('href') || '');
+  function find(id) {
+    const r = byId.get(id), e = r && r.deref();
+    if (e && e.isConnected) return e;
+    const twins = looks.has(id) ? queryAll(SELECTOR).filter(x => shown(x) && look(x) === looks.get(id)) : [];
+    if (twins.length !== 1) return null;  // solo se non c'e' dubbio
+    ids.set(twins[0], id); byId.set(id, new WeakRef(twins[0]));
+    return twins[0];
+  }
+
+  function kind(e) {
+    if (e.tagName === 'SELECT') return 'scelta';
+    if (isCheck(e)) return 'casella' + (e.checked || e.getAttribute('aria-checked') === 'true' ? ' (attiva)' : '');
+    if (isField(e)) return 'campo';
+    return closest(e, 'a[href]') ? 'link' : 'bottone';
+  }
+  function shortHref(a) {
+    try {
+      const u = new URL(a.href, location.href);
+      if (!/^https?:$/.test(u.protocol)) return '';
+      const s = u.host === location.host ? u.pathname + u.search + u.hash : u.host + u.pathname;
+      return s.length > 60 ? s.slice(0, 57) + '...' : s;
+    } catch (_) { return ''; }
+  }
+
+  function scroller() {
+    const d = document.scrollingElement || document.documentElement;
+    if (d.scrollHeight > innerHeight + 4) return d;
+    let e = hitTest(innerWidth / 2, innerHeight / 2);
+    while (e && e !== document.documentElement) {
+      if (e.scrollHeight > e.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(e).overflowY)) return e;
+      e = e.parentElement;
+    }
+    return d;
+  }
+  const moreBelow = s => s.scrollTop + s.clientHeight < s.scrollHeight - 4;
+
+  const BLOCKS = 'h1,h2,h3,h4,h5,p,li,td,th,dt,dd,blockquote,pre,figcaption,caption,div,span,article,section';
+  const SKIP = 'nav,header,footer,aside,form,button,select,script,style,noscript,[aria-hidden=true],[role=navigation]';
+  const ownText = e => [...e.childNodes].some(n => n.nodeType === 3 && n.data.trim().length > 1);
+
+  function viewText(max) {
+    const out = [], taken = new Set();
+    let size = 0;
+    for (const e of queryAll(BLOCKS)) {
+      if (size >= max) break;
+      if (!ownText(e) && !/^(?:P|LI|H\d)$/.test(e.tagName)) continue;
+      const r = e.getBoundingClientRect();
+      if (!inView(r) || r.width < 3 || r.height < 3) continue;
+      if (closest(e, SKIP) && !/^H\d$/.test(e.tagName)) continue;
+      let p = e, dup = false;
+      while ((p = p.parentElement)) if (taken.has(p)) { dup = true; break; }
+      if (dup || !shown(e)) continue;
+      const t = squash(e.innerText);
+      if (t.length < 2) continue;
+      taken.add(e);
+      const line = (/^H\d$/.test(e.tagName) ? '# ' : '') + t.slice(0, 400);
+      out.push(line); size += line.length + 1;
+    }
+    return out.join('\n').slice(0, max);
+  }
+
+  function snapshot(o) {
+    o = o || {};
+    const maxEls = o.maxEls || 40, maxText = o.maxText || 1200;
+    const words = fold(o.task).split(/[^a-z0-9]+/).filter(w => w.length >= 4);
+    const seen = new Set(), rows = [];
+    let far = 0;
+    for (const e of queryAll(SELECTOR)) {
+      if (e.disabled || !shown(e)) continue;
+      const l = label(e);
+      if (!/[\p{L}\p{N}]/u.test(l)) continue;              // solo icona: il modello non saprebbe cos'e'
+      const r = rectOf(e), visible = inView(r);
+      const hits = words.filter(w => fold(l).includes(w)).length;
+      if (visible ? !uncovered(e) : !(hits && r.top >= innerHeight && far < 10)) continue;
+      const a = closest(e, 'a[href]');
+      if (a && a !== e) continue;                           // basta il link che lo contiene
+      const href = a ? shortHref(a) : '';
+      const key = kind(e) + '|' + l + '|' + (isField(e) || isCheck(e) ? idFor(e) : href);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      if (!visible) far++;
+      rows.push({ e, l, href, url: a ? a.href : '', score: (isField(e) ? 50 : 0) + hits * 10 + (a ? 0 : 3) + (visible ? 1 : 0), n: rows.length });
+    }
+    rows.sort((x, y) => y.score - x.score || x.n - y.n);
+    const els = rows.slice(0, maxEls).map(({ e, l, href, url }) => {
+      const id = idFor(e), k = risk(e);
+      looks.set(id, look(e));
+      let line = `[${id}] ${kind(e)} "${l}"`;
+      if (isField(e) && !secret(e) && squash(e.value)) line += ` = "${squash(e.value).slice(0, 40)}"`;
+      if (e.tagName === 'SELECT') line += ` (${[...e.options].slice(0, 8).map(x => squash(x.text).slice(0, 24)).join(' | ')})`;
+      if (href) line += ` ->${href}`;
+      if (k) line += ` !${k}`;
+      return { id, r: kind(e), t: l, h: url, k, line };
+    });
+    const s = scroller();
+    return { url: location.href, title: squash(document.title).slice(0, 120), scroll: Math.round(s.scrollTop), more: moreBelow(s), text: viewText(maxText), els };
+  }
+
+  function fullText(n) {
+    const root = document.querySelector('#mw-content-text') || document.querySelector('article') || document.querySelector('main,[role=main]') || document.body;
+    if (!root) return '';
+    const out = [];
+    let size = 0;
+    for (const e of root.querySelectorAll('h1,h2,h3,h4,p,li,td,dd,pre,blockquote')) {
+      if (size >= n) break;
+      if (!e.getClientRects().length) continue;            // nascosto: l'utente non lo vede, il modello nemmeno
+      if (e.parentElement.closest('p,li,td,dd,blockquote') || e.closest('nav,footer,aside,form,script,style')) continue;
+      const t = squash(e.innerText);
+      if (t.length > 1) { out.push(t); size += t.length + 1; }
+    }
+    const t = out.join('\n');
+    return (t.length > 80 ? t : squash(root.innerText)).slice(0, n);
+  }
+
+  // ---------------------------------------------------------------- freccia e avviso (stili via CSSOM: la CSP del sito non li blocca)
+
+  let host, arrow, ring, pill, pos = { x: innerWidth * 0.5, y: innerHeight * 0.6 };
+  function put(e, css) { for (const k in css) e.style.setProperty(k, css[k]); return e; }
+  function overlay() {
+    if (host && host.isConnected) return;
+    host = put(document.createElement('div'), { all: 'initial', position: 'fixed', left: '0', top: '0', width: '0', height: '0', 'z-index': '2147483647', 'pointer-events': 'none' });
+    host.setAttribute('aria-hidden', 'true');
+    host.setAttribute('data-canaliai', '');
+    const root = host.attachShadow({ mode: 'closed' });
+    const NS = 'http://www.w3.org/2000/svg';
+    arrow = put(document.createElementNS(NS, 'svg'), { position: 'fixed', left: '0', top: '0', width: '30px', height: '30px', 'pointer-events': 'none', filter: 'drop-shadow(0 2px 3px rgba(0,0,0,.55))', 'z-index': '3' });
+    arrow.setAttribute('viewBox', '0 0 24 24');
+    const path = document.createElementNS(NS, 'path');
+    path.setAttribute('d', 'M2 1 L2 19 L7 14.6 L10.2 22 L13.6 20.5 L10.4 13.3 L17 13 Z');
+    put(path, { fill: '#fff', stroke: '#111', 'stroke-width': '1.4', 'stroke-linejoin': 'round' });
+    arrow.append(path);
+    ring = put(document.createElement('div'), { position: 'fixed', 'box-sizing': 'border-box', border: '3px solid #ff3d8b', 'border-radius': '8px', opacity: '0', 'pointer-events': 'none', transition: 'opacity .2s' });
+    pill = put(document.createElement('div'), { position: 'fixed', left: '50%', bottom: '10px', transform: 'translateX(-50%)', background: 'rgba(17,17,17,.88)', color: '#fff', font: '600 12px -apple-system,system-ui,sans-serif', padding: '6px 12px', 'border-radius': '999px', 'white-space': 'nowrap' });
+    pill.textContent = '● L\'AI sta usando il browser';
+    root.append(ring, pill, arrow);
+    document.documentElement.append(host);
+    place();
+    host.style.setProperty('display', banner ? 'block' : 'none');
+  }
+  const place = () => arrow.style.setProperty('transform', `translate(${pos.x}px,${pos.y}px)`);
+
+  async function moveTo(x, y, me) {      // setTimeout e non requestAnimationFrame: va avanti anche se il pannello e' chiuso
+    overlay();
+    const from = { ...pos }, dist = Math.hypot(x - from.x, y - from.y);
+    const ms = document.hidden ? 1 : Math.min(700, 220 + dist * 0.8), start = Date.now();
+    for (;;) {
+      if (me !== run) throw new Error('fermato');
+      const t = Math.min(1, (Date.now() - start) / ms), k = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+      pos = { x: from.x + (x - from.x) * k, y: from.y + (y - from.y) * k };
+      place();
+      if (t >= 1) return;
+      await sleep(16);
+    }
+  }
+  function mark(r) {
+    put(ring, { left: r.left - 4 + 'px', top: r.top - 4 + 'px', width: r.width + 8 + 'px', height: r.height + 8 + 'px', opacity: '1' });
+    setTimeout(() => ring.style.setProperty('opacity', '0'), 1200);
+  }
+  function ripple() {
+    const d = put(document.createElement('div'), { position: 'fixed', left: pos.x - 18 + 'px', top: pos.y - 18 + 'px', width: '36px', height: '36px', 'border-radius': '50%', background: 'rgba(255,61,139,.45)', 'pointer-events': 'none' });
+    ring.parentNode.append(d);
+    try { d.animate([{ transform: 'scale(.2)', opacity: 1 }, { transform: 'scale(1.6)', opacity: 0 }], { duration: 450 }); } catch (_) {}
+    setTimeout(() => d.remove(), 450);
+  }
+
+  // ---------------------------------------------------------------- azioni
+
+  const no = (err, extra) => Object.assign({ ok: false, err }, extra);
+
+  async function reach(e, me) {
+    const r0 = rectOf(e);
+    if (r0.top < 60 || r0.bottom > innerHeight - 40) {
+      e.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      let last = NaN;
+      for (let i = 0; i < 15; i++) {      // aspetta che lo scorrimento si fermi
+        await sleep(80);
+        if (me !== run) throw new Error('fermato');
+        const y = rectOf(e).top;
+        if (Math.abs(y - last) < 0.5) break;
+        last = y;
+      }
+      if (!inView(rectOf(e))) { e.scrollIntoView({ block: 'center', behavior: 'instant' }); await sleep(60); }
+    }
+    const r = rectOf(e);
+    await moveTo(r.left + r.width / 2, r.top + r.height / 2, me);
+    mark(rectOf(e));
+    await sleep(180);
+    if (me !== run) throw new Error('fermato');
+  }
+
+  function press(e) {
+    const o = { bubbles: true, cancelable: true, composed: true, clientX: pos.x, clientY: pos.y, view: window };
+    const P = (t, b) => e.dispatchEvent(new PointerEvent(t, { ...o, pointerType: 'touch', isPrimary: true, buttons: b }));
+    P('pointerdown', 1); e.dispatchEvent(new MouseEvent('mousedown', { ...o, buttons: 1 }));
+    P('pointerup', 0); e.dispatchEvent(new MouseEvent('mouseup', o));
+    const a = closest(e, 'a[href]');
+    if (a && a.target && a.target !== '_self') a.setAttribute('target', '_self');   // una sola pagina, sempre quella che vedi
+    e.click();
+  }
+
+  function setValue(e, v) {
+    if (e.isContentEditable) { e.textContent = v; return; }
+    const proto = e.tagName === 'TEXTAREA' ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
+    Object.getOwnPropertyDescriptor(proto, 'value').set.call(e, v);
+  }
+  const key = (e, t, k) => e.dispatchEvent(new KeyboardEvent(t, { key: k, code: k === 'Enter' ? 'Enter' : '', keyCode: k === 'Enter' ? 13 : 0, bubbles: true, cancelable: true, composed: true }));
+
+  /** Scrive e restituisce il campo vivo: alcune pagine lo sostituiscono al primo tasto, e allora si ricomincia su quello nuovo. */
+  async function type(e, id, text, me) {
+    const pause = Math.max(8, Math.min(55, 3500 / text.length));
+    e.focus({ preventScroll: true });
+    setValue(e, '');
+    let v = '', swaps = 0;
+    const chars = [...text];
+    for (let i = 0; i <= chars.length; i++) {
+      if (me !== run) throw new Error('fermato');
+      if (!e.isConnected) {
+        e = find(id);
+        if (!e || ++swaps > 3 || risk(e)) throw new Error('il campo e\' cambiato mentre scrivevo');
+        e.focus({ preventScroll: true });
+        setValue(e, ''); v = ''; i = 0;
+      }
+      if (i === chars.length) break;
+      const c = chars[i];
+      key(e, 'keydown', c);
+      v += c; setValue(e, v);
+      e.dispatchEvent(new InputEvent('input', { bubbles: true, composed: true, data: c, inputType: 'insertText' }));
+      key(e, 'keyup', c);
+      if (!document.hidden) await sleep(pause);   // pagina non in vista: iOS rallenta i timer, si scrive subito
+    }
+    e.dispatchEvent(new Event('change', { bubbles: true }));
+    if (!searchField(e)) dirty = true;
+    return e;
+  }
+
+  function later(me, confirmed, f) {     // dopo il ritorno a Swift: se la pagina cambia, la risposta e' gia' arrivata
+    setTimeout(() => {
+      if (me !== run) return;
+      if (confirmed) { allowUntil = Date.now() + 4000; dirty = false; }
+      try { f(); } catch (_) {}
+    }, 40);
+  }
+
+  async function act(a) {
+    const me = run, confirmed = a.confermato === true;
+    try {
+      if (a.azione === 'scorri') {
+        const s = scroller(), before = s.scrollTop, up = a.dir === 'su';
+        await moveTo(innerWidth * (0.35 + 0.3 * Math.random()), innerHeight * (up ? 0.35 : 0.65), me);
+        s.scrollBy({ top: s.clientHeight * 0.8 * (up ? -1 : 1), behavior: 'smooth' });
+        await sleep(600);
+        if (Math.abs(s.scrollTop - before) < 4) s.scrollBy({ top: s.clientHeight * 0.8 * (up ? -1 : 1), behavior: 'instant' });
+        return Math.abs(s.scrollTop - before) < 4 ? no(up ? 'sei gia\' in cima' : 'sei gia\' in fondo') : { ok: true };
+      }
+      let e = find(a.id);
+      if (!e || !shown(e)) return no('elemento non piu\' nella pagina');
+      const l = label(e);
+      // la pagina non puo' cambiare il bottone tra la domanda all'utente e il clic
+      if (confirmed && a.etichetta !== undefined && a.etichetta !== l) return no('il bottone e\' cambiato dopo la conferma');
+      await reach(e, me);
+      const k = risk(e);
+      if (k === 'file') return no('i file non si caricano dal browser', { risk: k });
+      if (k === 'segreto') return no('campo riservato: lo compila l\'utente', { risk: k, etichetta: l });
+
+      if (a.azione === 'clicca') {
+        if (!uncovered(e)) return no('coperto da un altro elemento (chiudi prima il riquadro sopra)');
+        if (k && !confirmed) return no('serve la conferma dell\'utente', { risk: k, etichetta: l, dettagli: details(e) });
+        ripple();
+        if (isField(e)) { e.focus({ preventScroll: true }); return { ok: true, etichetta: l }; }
+        if (e.tagName === 'SELECT') return no('per una scelta usa scrivi con il testo dell\'opzione');
+        later(me, confirmed, () => press(e));
+        return { ok: true, attendi: true, etichetta: l };
+      }
+      if (a.azione === 'scrivi') {
+        const text = String(a.testo || '').slice(0, 300);
+        if (e.tagName === 'SELECT') {
+          const o = [...e.options].find(x => fold(x.text) === fold(text)) || [...e.options].find(x => fold(text) && fold(x.text).includes(fold(text)));
+          if (!o) return no('opzione non trovata');
+          e.value = o.value;
+          e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true }));
+          dirty = true;
+          return { ok: true, etichetta: l };
+        }
+        if (!isField(e)) return no('non e\' un campo di testo');
+        if (e.readOnly) return no('campo di sola lettura');
+        ripple();
+        e = await type(e, a.id, text, me);
+        if (!a.invio) return { ok: true, etichetta: l };
+        const er = enterRisk(e);
+        if (er) return no('serve la conferma dell\'utente', { risk: er, scritto: true, etichetta: l, dettagli: details(e) || l + ': ' + text.slice(0, 60) });
+        later(me, false, () => submitFrom(e));
+        return { ok: true, attendi: true, etichetta: l };
+      }
+      if (a.azione === 'invia') {          // solo da Swift, dopo la conferma di uno "scrivi" con invio
+        if (!isField(e)) return no('non e\' un campo di testo');
+        if (enterRisk(e) && !confirmed) return no('serve la conferma dell\'utente', { risk: 'invio_modulo', etichetta: l, dettagli: details(e) });
+        later(me, confirmed, () => submitFrom(e));
+        return { ok: true, attendi: true, etichetta: l };
+      }
+      return no('azione sconosciuta');
+    } catch (x) { return no(String(x && x.message || x).slice(0, 120)); }
+  }
+  function submitFrom(e) {
+    const go = key(e, 'keydown', 'Enter');
+    key(e, 'keyup', 'Enter');
+    const f = e.form || closest(e, 'form');
+    if (go && f) f.requestSubmit();
+  }
+
+  // ---------------------------------------------------------------- guardia sugli invii
+
+  addEventListener('submit', ev => {
+    if (!acting) return;
+    const f = ev.target;
+    if (f && f.tagName === 'FORM' && searchForm(f)) return;
+    if (Date.now() < allowUntil) { allowUntil = 0; return; }
+    ev.preventDefault(); ev.stopImmediatePropagation();
+    tell({ kind: 'submitBlocked', action: String(f && f.action || '').slice(0, 200) });
+  }, true);
+
+  // ---------------------------------------------------------------- comandi per Swift
+
+  function setActing(on, x, y) {
+    acting = !!on; banner = !!on;
+    if (typeof x === 'number' && typeof y === 'number' && x >= 0) pos = { x: Math.min(x, innerWidth - 10), y: Math.min(y, innerHeight - 10) };
+    if (on || host) { overlay(); place(); host.style.setProperty('display', on ? 'block' : 'none'); }
+    return true;
+  }
+  function stop() { run++; allowUntil = 0; setActing(false); return true; }
+
+  function idle(quiet, max) {
+    return new Promise(done => {
+      const start = Date.now();
+      let last = Date.now();
+      const mo = new MutationObserver(() => { last = Date.now(); });
+      mo.observe(document.documentElement, { childList: true, subtree: true, characterData: true });
+      const t = setInterval(() => {
+        const now = Date.now();
+        if ((document.readyState === 'complete' && now - last >= quiet) || now - start >= max) { clearInterval(t); mo.disconnect(); done(true); }
+      }, 80);
+    });
+  }
+
+  window.__cai = { version: VERSION, snapshot, act, fullText, idle, setActing, stop, where: () => pos };
+  tell({ kind: 'ready' });
+})();

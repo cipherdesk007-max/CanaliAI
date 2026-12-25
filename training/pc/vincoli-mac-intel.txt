@@ -1,6 +1,7 @@
 # Versioni che esistono GIA' PRONTE (wheel) per Mac Intel, macOS 13, Python 3.12: niente compilazioni (Rust/C).
-# Calcolate con: uv pip compile --python-platform x86_64-apple-darwin --only-binary :all: (MACOSX_DEPLOYMENT_TARGET=13.0).
-# Esempio: cryptography >= 49 e zeroconf 0.154 non hanno piu' versioni per Intel e pip provava a compilarle.
+# Calcolate con: uv pip compile requirements.txt --python-platform x86_64-apple-darwin --python-version 3.12
+#   --only-binary :all: --no-binary proxy_tools (MACOSX_DEPLOYMENT_TARGET=13.0, torch escluso: lo mette conda).
+# Esempio: cryptography >= 49 non ha piu' versioni per Intel e pip provava a compilarla.
 # numpy lo installa conda insieme a PyTorch: qui non va toccato.
 aiofiles==25.1.0
 annotated-doc==0.0.7
@@ -124,4 +125,3 @@ uvicorn==0.58.0
 wcwidth==0.9.6
 wsproto==1.3.2
 xmltodict==1.1.1
-zeroconf==0.148.0

@@ -1,287 +1,338 @@
 #!/usr/bin/env python3
-"""Addestramento LoRA con PyTorch + PEFT (funziona su Mac Intel, Linux, Windows, Colab).
+"""Addestramento LoRA sulla CPU del Mac (PyTorch + PEFT). Lo lancia motore.py: non serve avviarlo a mano.
 
-Legge i file in formato chat (una riga = {"messages": [...]}) prodotti dall'app
-("Esporta dati di training") o da training/data/seed-*.jsonl, impara SOLO le
-risposte degli agenti (il prompt viene mascherato, come --mask-prompt di mlx-lm),
-poi unisce l'adattatore al modello e salva una cartella Hugging Face completa.
+Continua SEMPRE lo stesso adattatore: carica modello base + adattatore di partenza e impara gli esempi della
+cartella di lavoro. Non unisce niente al modello base: il risultato è un adattatore nuovo di pochi MB.
 
-Esempio:
-  python train_torch.py --model Qwen/Qwen3.5-2B --data ../data --out ./modelli/canaliai
+Cartella di lavoro (--lavoro):
+  lavoro.json      {"partenza": cartella PEFT, "lr": 1e-4, "gruppo": 4, "loss_prima": 0.66 | null, "chiave": "..."}
+  esempi.jsonl     esempi da imparare, già in ordine e con le regole dell'utente
+  controllo.jsonl  esempi solo per misurare (mai imparati)
+  punto.pt         punto di ripresa, scritto dal programma: se il lavoro si interrompe riparte da qui
+  nuovo/           adattatore finito (formato PEFT)
+  esito.json       loss prima e dopo, tempi, memoria
+
+Uscita: righe leggibili, più righe "@{json}" con l'avanzamento per motore.py.
 """
-import argparse, json, math, os, random, sys, time
+import argparse, json, math, os, resource, sys, threading, time
+import warnings
 from pathlib import Path
 
+# con altre app aperte i core che aspettano gli altri non devono girare a vuoto: rallenterebbe tutto
+os.environ.setdefault("KMP_BLOCKTIME", "0")
+os.environ.setdefault("OMP_WAIT_POLICY", "PASSIVE")
+warnings.filterwarnings("ignore", category=FutureWarning)
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 if __name__ == "__main__":
     import _python_giusto
     _python_giusto.assicura()
 
-
-def _mps_ok(torch):
-    """La GPU "MPS" funziona solo sui Mac con chip Apple (memoria unificata). Sui Mac Intel con scheda AMD
-    PyTorch la segnala disponibile ma poi si ferma ("MPS backend is only supported on devices with unified
-    memory"): li' si usa la CPU."""
-    import platform
-    return (platform.machine() == "arm64" and getattr(torch.backends, "mps", None) is not None
-            and torch.backends.mps.is_available())
-
 import torch
-from transformers import AutoModelForCausalLM, AutoTokenizer
-from peft import LoraConfig, get_peft_model
+
+MAX_TOKEN = 1536
+GRUPPO = 4          # esempi per ogni aggiornamento dei pesi
+SALVA_OGNI = 180    # secondi minimi tra due punti di ripresa
+FILE_BASE = ["*.json", "*.safetensors", "*.jinja", "merges.txt"]
 
 
 def log(*a):
     print(time.strftime("[%H:%M:%S]"), *a, flush=True)
 
 
-def load_jsonl(paths):
-    rows = []
-    for p in paths:
-        with open(p, encoding="utf-8") as f:
-            for line in f:
-                line = line.strip()
-                if not line:
-                    continue
-                obj = json.loads(line)
-                msgs = obj.get("messages")
-                if msgs and msgs[-1].get("role") == "assistant":
-                    rows.append(msgs)
-    return rows
+def avanza(**k):
+    print("@" + json.dumps(k, ensure_ascii=False), flush=True)
 
 
-def collect(data):
-    """data puo' essere una cartella (prende *train*.jsonl / *valid*.jsonl) o un file."""
-    p = Path(data)
-    if p.is_file():
-        rows = load_jsonl([p])
-        random.Random(0).shuffle(rows)
-        n = max(1, len(rows) // 10) if len(rows) >= 10 else 0
-        return rows[n:], rows[:n]
-    train = sorted(set(p.glob("*train*.jsonl")))  # include seed-train.jsonl e canaliai-training.jsonl, una volta
-    valid = sorted(p.glob("*valid*.jsonl"))
-    if not train:
-        sys.exit(f"Nessun file *train*.jsonl in {p}")
-    return load_jsonl(train), load_jsonl(valid)
+def sorveglia_genitore():
+    """Se il servizio muore, questo processo non deve restare orfano a mangiare RAM e CPU."""
+    padre = os.getppid()
+
+    def giro():
+        while os.getppid() == padre:
+            time.sleep(3)
+        os._exit(75)
+    threading.Thread(target=giro, daemon=True).start()
 
 
-def render(tok, msgs, **kw):
-    try:  # Qwen3: niente ragionamento, risposta JSON diretta (come /no_think nell'app)
-        return tok.apply_chat_template(msgs, tokenize=False, enable_thinking=False, **kw)
-    except TypeError:
-        return tok.apply_chat_template(msgs, tokenize=False, **kw)
+def picco_gb():
+    r = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+    return r / 2**30 if sys.platform == "darwin" else r / 2**20
 
 
-def encode(tok, msgs, max_len):
-    prompt = render(tok, msgs[:-1], add_generation_prompt=True)
-    full = render(tok, msgs)
-    p_ids = tok(prompt, add_special_tokens=False)["input_ids"]
-    f_ids = tok(full, add_special_tokens=False)["input_ids"]
-    # quanta parte iniziale e' identica al prompt -> mascherata (-100)
+def core_fisici():
+    import psutil
+    scelti = os.environ.get("CANALIAI_CORE", "")
+    return int(scelti) if scelti.isdigit() and int(scelti) else psutil.cpu_count(logical=False) or os.cpu_count() or 1
+
+
+def bf16_vero():
+    """bfloat16 solo dove la CPU lo fa davvero in hardware. Sui Mac Intel (AVX2) è emulato e va 4 volte più
+    piano di float32: era il motivo dell'addestramento che non partiva mai."""
+    if sys.platform == "darwin" or "AVX512" not in torch.backends.cpu.get_cpu_capability():
+        return False
+    return bool(torch.cpu._is_avx512_bf16_supported() or torch.cpu._is_amx_tile_supported())
+
+
+class _Prodotto(torch.autograd.Function):
+    """x @ W.T con W tenuta in bfloat16 e convertita in float32 un blocco alla volta, solo mentre serve.
+    Stessi numeri di float32, ma i pesi occupano metà della RAM: così 16 GB bastano anche con altre app aperte."""
+    BLOCCO = 2**24   # numeri convertiti per volta (64 MB)
+
+    @staticmethod
+    def forward(ctx, x, w):
+        ctx.w = w
+        righe = max(1, _Prodotto.BLOCCO // w.shape[1])
+        if righe >= w.shape[0]:
+            return x @ w.float().T
+        y = x.new_empty(*x.shape[:-1], w.shape[0])
+        for i in range(0, w.shape[0], righe):
+            y[..., i:i + righe] = x @ w[i:i + righe].float().T
+        return y
+
+    @staticmethod
+    def backward(ctx, g):
+        w = ctx.w
+        righe = max(1, _Prodotto.BLOCCO // w.shape[1])
+        out = 0
+        for i in range(0, w.shape[0], righe):
+            out = out + g[..., i:i + righe] @ w[i:i + righe].float()
+        return out, None
+
+
+class LineareLeggero(torch.nn.Linear):
+    def forward(self, x):
+        y = _Prodotto.apply(x.float(), self.weight)
+        return y if self.bias is None else y + self.bias.float()
+
+
+class EmbeddingLeggero(torch.nn.Embedding):
+    def forward(self, ids):
+        return super().forward(ids).float()
+
+
+def alleggerisci(model):
+    """Modello base in bfloat16 su disco e in RAM, calcoli in float32."""
+    for m in list(model.modules()):
+        if type(m) is torch.nn.Linear:
+            m.__class__ = LineareLeggero
+        elif type(m) is torch.nn.Embedding:
+            m.__class__ = EmbeddingLeggero
+        else:   # norme, convoluzioni, stati: pochi numeri, float32 normale
+            for n, p in m.named_parameters(recurse=False):
+                if p.is_floating_point():
+                    p.data = p.data.float()
+    return model
+
+
+def cartella_base(base):
+    """Cartella locale del modello base; la prima volta lo scarica (~4.5 GB) e riprende se si interrompe."""
+    if Path(base).is_dir():
+        return base
+    os.environ.setdefault("HF_HUB_DISABLE_PROGRESS_BARS", "1")
+    from huggingface_hub import constants, snapshot_download
+    try:
+        d = snapshot_download(base, allow_patterns=FILE_BASE, local_files_only=True)
+        if (Path(d) / "config.json").exists() and list(Path(d).glob("*.safetensors")):
+            return d
+    except Exception:  # noqa: BLE001 - non c'è ancora
+        pass
+    log(f"scarico il modello base {base} (~4.5 GB, una volta sola)")
+    deposito = Path(constants.HF_HUB_CACHE) / ("models--" + base.replace("/", "--")) / "blobs"
+    fine = threading.Event()
+
+    def guarda():
+        while not fine.wait(5):
+            gb = sum(f.stat().st_size for f in deposito.glob("*") if f.exists()) / 1e9 if deposito.exists() else 0
+            avanza(fase="preparo", dettaglio=f"scarico il modello base: {gb:.1f} di 4.6 GB (una volta sola)",
+                   progresso=min(0.99, gb / 4.6))
+    threading.Thread(target=guarda, daemon=True).start()
+    try:
+        return snapshot_download(base, allow_patterns=FILE_BASE)
+    except Exception as e:  # noqa: BLE001
+        sys.exit(f"Non riesco a scaricare il modello base: controlla internet e riprova ({type(e).__name__}).")
+    finally:
+        fine.set()
+
+
+def carica(base, adattatore, addestrabile, modo="auto"):
+    """(tokenizer, modello base + adattatore) sulla CPU. Lo usa anche esame.py.
+    modo: auto | bfloat16 (solo CPU che lo fanno in hardware) | leggero (pesi bf16, calcoli f32) | float32."""
+    from peft import PeftModel
+    from transformers import AutoModelForCausalLM, AutoTokenizer
+    from transformers.utils import logging as avvisi
+    avvisi.set_verbosity_error()
+    avvisi.disable_progress_bar()
+    torch.set_num_threads(core_fisici())
+    if modo == "auto":
+        modo = "bfloat16" if bf16_vero() else "leggero"
+    d = cartella_base(base)
+    tok = AutoTokenizer.from_pretrained(d)
+    m = AutoModelForCausalLM.from_pretrained(d, dtype=torch.float32 if modo == "float32" else torch.bfloat16)
+    if modo == "leggero":
+        alleggerisci(m)
+    # torch_device="cpu": peft sceglierebbe da solo "mps", che sui Mac Intel si blocca
+    m = PeftModel.from_pretrained(m, str(adattatore), is_trainable=addestrabile, torch_device="cpu")
+    return tok, m
+
+
+def leggi(p):
+    if not Path(p).exists():
+        return []
+    with open(p, encoding="utf-8") as f:
+        return [json.loads(l)["messages"] for l in f if l.strip()]
+
+
+def codifica(tok, msgs, max_token=MAX_TOKEN):
+    """(token, etichette): si impara solo la risposta. Se è troppo lungo si taglia l'inizio, mai la risposta."""
+    prompt = tok.apply_chat_template(msgs[:-1], tokenize=False, add_generation_prompt=True, enable_thinking=False)
+    tutto = tok.apply_chat_template(msgs, tokenize=False, enable_thinking=False)
+    p = tok(prompt, add_special_tokens=False)["input_ids"]
+    t = tok(tutto, add_special_tokens=False)["input_ids"]
     k = 0
-    while k < min(len(p_ids), len(f_ids)) and p_ids[k] == f_ids[k]:
+    while k < min(len(p), len(t)) and p[k] == t[k]:
         k += 1
-    labels = [-100] * k + f_ids[k:]
-    if len(f_ids) > max_len:  # taglia il prompt da sinistra, mai la risposta
-        cut = len(f_ids) - max_len
-        if cut >= k:
-            return None
-        f_ids, labels = f_ids[cut:], labels[cut:]
-    if all(l == -100 for l in labels):
+    if k == len(t):
         return None
-    return f_ids, labels
+    et = [-100] * k + t[k:]
+    if len(t) > max_token:
+        via = len(t) - max_token
+        if via >= k:
+            return None
+        t, et = t[via:], et[via:]
+    return t, et
 
 
-def targets(model):
-    """Livelli lineari da adattare: attenzione + MLP (Qwen3), e anche l'attenzione lineare di Qwen3.5."""
-    want = {"q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj",
-            "in_proj_qkv", "in_proj_z", "out_proj"}
-    have = {n.split(".")[-1] for n, m in model.named_modules() if isinstance(m, torch.nn.Linear)}
-    return sorted(want & have)
-
-
-def pick_device(want):
-    if want != "auto":
-        return want
-    if torch.cuda.is_available():
-        return "cuda"
-    if _mps_ok(torch):
-        return "mps"
-    return "cpu"
-
-
-def batches(items, bs, shuffle, seed):
-    idx = list(range(len(items)))
-    if shuffle:
-        random.Random(seed).shuffle(idx)
-    for i in range(0, len(idx), bs):
-        yield [items[j] for j in idx[i:i + bs]]
-
-
-def collate(batch, pad_id, device):
-    L = max(len(x[0]) for x in batch)
-    ids = torch.full((len(batch), L), pad_id, dtype=torch.long)
-    lab = torch.full((len(batch), L), -100, dtype=torch.long)
-    att = torch.zeros((len(batch), L), dtype=torch.long)
-    for i, (a, b) in enumerate(batch):
-        ids[i, :len(a)] = torch.tensor(a)
-        lab[i, :len(b)] = torch.tensor(b)
-        att[i, :len(a)] = 1
-    return ids.to(device), att.to(device), lab.to(device)
+def perdita(model, es):
+    """Loss media sulla risposta. I punteggi si calcolano solo dove servono: 248 mila parole per ogni token costano."""
+    ids = torch.tensor([es[0]])
+    et = torch.tensor(es[1])
+    dove = (et[1:] != -100).nonzero().flatten()
+    logits = model(input_ids=ids, logits_to_keep=dove, use_cache=False).logits[0]
+    return torch.nn.functional.cross_entropy(logits.float(), et[1:][dove])
 
 
 @torch.no_grad()
-def evaluate(model, items, pad_id, device, amp):
-    if not items:
-        return float("nan")
+def misura(model, esempi, titolo):
     model.eval()
-    tot, n = 0.0, 0
-    for b in batches(items, 1, False, 0):
-        ids, att, lab = collate(b, pad_id, device)
-        with amp():
-            out = model(input_ids=ids, attention_mask=att, labels=lab)
-        tot += out.loss.item()
-        n += 1
+    tot = 0.0
+    for i, e in enumerate(esempi, 1):
+        avanza(fase="addestro", dettaglio=f"{titolo}: {i} di {len(esempi)}")
+        tot += perdita(model, e).item()
     model.train()
-    return tot / max(1, n)
+    return tot / len(esempi)
+
+
+def salva(path, dati):
+    tmp = path.with_name(path.name + ".tmp")
+    torch.save(dati, tmp)
+    os.replace(tmp, path)
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--model", default=os.environ.get("BASE", "Qwen/Qwen3.5-2B"))
-    ap.add_argument("--data", default=str(Path(__file__).resolve().parent.parent / "data"))
-    ap.add_argument("--out", default="./modelli/canaliai")
-    ap.add_argument("--epochs", type=float, default=3)
-    ap.add_argument("--lr", type=float, default=1e-4)
-    ap.add_argument("--rank", type=int, default=16)
-    ap.add_argument("--max-len", type=int, default=1536)
-    ap.add_argument("--grad-accum", type=int, default=4)
-    ap.add_argument("--device", default="auto", help="auto | cuda | mps | cpu")
-    ap.add_argument("--dtype", default="auto", help="auto | float16 | bfloat16 | float32")
-    ap.add_argument("--no-merge", action="store_true", help="salva solo l'adattatore LoRA")
-    ap.add_argument("--upload-repo", default="", help="utente/nome su Hugging Face (opzionale)")
+    ap.add_argument("--lavoro", required=True)
+    ap.add_argument("--base", default="Qwen/Qwen3.5-2B")
+    ap.add_argument("--modo", default="auto", choices=["auto", "leggero", "float32", "bfloat16"])
+    ap.add_argument("--salva-ogni", type=float, default=SALVA_OGNI, help="secondi minimi tra due punti di ripresa")
     a = ap.parse_args()
-
+    sorveglia_genitore()
+    try:
+        os.nice(5)  # il Mac resta usabile mentre impara
+    except OSError:
+        pass
+    dir_ = Path(a.lavoro)
+    job = json.loads((dir_ / "lavoro.json").read_text())
     torch.manual_seed(0)
-    device = pick_device(a.device)
-    # cuda: fp16 (T4 di Colab) o bf16 (A100); cpu/mps: fp32, piu' lento ma stabile
-    if device == "cuda":
-        dtype = torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16
-    elif device == "mps":
-        dtype = torch.float16  # le GPU dei Mac (anche AMD sugli Intel) hanno poca memoria: meta' spazio
-    else:
-        # bfloat16 anche su CPU: meta' RAM (Qwen3.5 2B: ~7 GB invece di >15) e piu' veloce; gli adattatori LoRA restano fp32
-        dtype = torch.bfloat16
-    if a.dtype != "auto":
-        dtype = getattr(torch, a.dtype)
-    if device == "cpu":
-        torch.set_num_threads(max(1, os.cpu_count() or 1))
-    log(f"modello {a.model} · dispositivo {device} · {dtype}")
-
-    tok = AutoTokenizer.from_pretrained(a.model)
-    if tok.pad_token_id is None:
-        tok.pad_token = tok.eos_token
-    train_rows, valid_rows = collect(a.data)
-    train = [e for e in (encode(tok, m, a.max_len) for m in train_rows) if e]
-    valid = [e for e in (encode(tok, m, a.max_len) for m in valid_rows) if e]
-    log(f"esempi: {len(train)} train · {len(valid)} valid (scartati {len(train_rows) + len(valid_rows) - len(train) - len(valid)})")
-    if not train:
+    modo = a.modo if a.modo != "auto" else "bfloat16" if bf16_vero() else "leggero"
+    inizio = time.monotonic()
+    avanza(fase="preparo", dettaglio="carico il modello in memoria (un paio di minuti)")
+    tok, model = carica(a.base, job["partenza"], True, modo)
+    esempi = [e for e in (codifica(tok, m) for m in leggi(dir_ / "esempi.jsonl")) if e]
+    controllo = [e for e in (codifica(tok, m) for m in leggi(dir_ / "controllo.jsonl")) if e]
+    if not esempi:
         sys.exit("Nessun esempio utilizzabile.")
-
-    try:  # transformers 5: "dtype"; versioni vecchie: "torch_dtype"
-        model = AutoModelForCausalLM.from_pretrained(a.model, dtype=dtype)
-    except TypeError:
-        model = AutoModelForCausalLM.from_pretrained(a.model, torch_dtype=dtype)
-    model.to(device)
     model.config.use_cache = False
-    if hasattr(model, "gradient_checkpointing_enable"):
-        model.gradient_checkpointing_enable()
-        model.enable_input_require_grads()
-    cfg = LoraConfig(r=a.rank, lora_alpha=a.rank * 2, lora_dropout=0.05, task_type="CAUSAL_LM",
-                     target_modules=targets(model))
-    model = get_peft_model(model, cfg)
-    for p in model.parameters():  # adattatori in fp32 anche con modello fp16
-        if p.requires_grad:
-            p.data = p.data.float()
-    model.print_trainable_parameters()
+    model.gradient_checkpointing_enable({"use_reentrant": False})   # senza, 16 GB non bastano
+    model.enable_input_require_grads()
+    param = [p for p in model.parameters() if p.requires_grad]
+    lunghezze = [len(e[0]) for e in esempi]
+    log(f"CPU {torch.backends.cpu.get_cpu_capability()} · {torch.get_num_threads()} core · {modo} · "
+        f"{sum(p.numel() for p in param) / 1e6:.1f} M parametri · {len(esempi)} esempi "
+        f"({min(lunghezze)}-{max(lunghezze)} token) · {len(controllo)} di controllo")
 
-    use_amp = device == "cuda" and dtype != torch.float32
-    amp = (lambda: torch.autocast("cuda", dtype=dtype)) if use_amp else (lambda: torch.autocast("cpu", enabled=False))
-    scaler = torch.cuda.amp.GradScaler() if use_amp and dtype == torch.float16 else None
-
-    params = [p for p in model.parameters() if p.requires_grad]
-    opt = torch.optim.AdamW(params, lr=a.lr, weight_decay=0.0)
-    steps = max(1, math.ceil(len(train) * a.epochs / a.grad_accum))
+    ogni = job.get("gruppo", GRUPPO)
+    passi = math.ceil(len(esempi) / ogni)
+    opt = torch.optim.AdamW(param, lr=job.get("lr", 1e-4), weight_decay=0.0)
     sched = torch.optim.lr_scheduler.LambdaLR(
-        opt, lambda s: min(1.0, (s + 1) / max(1, steps // 10)) * max(0.05, 1 - s / steps))
+        opt, lambda s: min(1.0, (s + 1) / max(3, passi // 10)) * max(0.05, 1 - s / passi))   # partenza dolce: l'adattatore sa già molto
+    visti, passo, prima, speso, letti, storia = 0, 0, job.get("loss_prima"), 0.0, 0, []
+    punto = dir_ / "punto.pt"
+    if punto.exists():
+        try:
+            c = torch.load(punto, map_location="cpu", weights_only=True)
+            if c["chiave"] != job["chiave"] or c["totale"] != len(esempi):
+                raise ValueError("altro lavoro")
+            for p, v in zip(param, c["pesi"], strict=True):
+                p.data.copy_(v)
+            opt.load_state_dict(c["opt"])
+            sched.load_state_dict(c["sched"])
+            torch.set_rng_state(c["rng"])
+            visti, passo, prima, speso, letti, storia = (c[k] for k in ("visti", "passo", "prima", "speso", "letti", "storia"))
+            log(f"riprendo da dove ero rimasto: {visti} esempi su {len(esempi)} già fatti")
+        except Exception as e:  # noqa: BLE001 - punto rovinato: si riparte dall'inizio, mai fermarsi per questo
+            log(f"punto di ripresa non valido ({e}): riparto dall'inizio")
+    if prima is None and controllo:
+        prima = misura(model, controllo, "misuro il modello di adesso")
+        log(f"loss del modello di adesso: {prima:.3f}")
 
-    log(f"passi di ottimizzazione: {steps} · loss valid iniziale {evaluate(model, valid, tok.pad_token_id, device, amp):.3f}")
     model.train()
-    step, seen, best = 0, 0, float("inf")
-    total_items = math.ceil(len(train) * a.epochs)
-    t0 = time.time()
-    epoch = 0
-    while seen < total_items:
-        run_loss, k = 0.0, 0
-        for b in batches(train, 1, True, epoch):
-            if seen >= total_items:
-                break
-            ids, att, lab = collate(b, tok.pad_token_id, device)
-            with amp():
-                loss = model(input_ids=ids, attention_mask=att, labels=lab).loss / a.grad_accum
-            (scaler.scale(loss) if scaler else loss).backward()
-            run_loss += loss.item() * a.grad_accum
-            k += 1
-            seen += 1
-            if seen % a.grad_accum == 0 or seen == total_items:
-                if scaler:
-                    scaler.unscale_(opt)
-                torch.nn.utils.clip_grad_norm_(params, 1.0)
-                (scaler.step(opt) if scaler else opt.step())
-                if scaler:
-                    scaler.update()
-                opt.zero_grad(set_to_none=True)
-                sched.step()
-                step += 1
-                eta = (time.time() - t0) / step * (steps - step)
-                log(f"passo {step}/{steps} · loss {run_loss / k:.3f} · mancano ~{eta / 60:.0f} min")
-                run_loss, k = 0.0, 0
-        epoch += 1
-        v = evaluate(model, valid, tok.pad_token_id, device, amp)
-        log(f"fine epoca {epoch} · loss valid {v:.3f}")
-        best = min(best, v)
+    ultimo = time.monotonic()
+    resto_controllo = 0.4 * sum(len(e[0]) for e in controllo)   # solo andata: ~0.4 del costo di un esempio
+    perdite = []
+    avanza(fase="addestro", dettaglio="riprendo da dove ero rimasto…" if visti else "imparo il primo esempio…", passo=visti, passi=len(esempi))
+    while visti < len(esempi):
+        t0 = time.monotonic()   # non conta le ore in cui il Mac dorme (coperchio chiuso): time.time() sì
+        e = esempi[visti]
+        l = perdita(model, e)
+        if not torch.isfinite(l):
+            sys.exit("I numeri dell'addestramento non sono validi (loss infinita): mi fermo, il modello di prima resta.")
+        gruppo = min(ogni, len(esempi) - visti // ogni * ogni)
+        (l / gruppo).backward()
+        perdite.append(l.item())
+        visti += 1
+        letti += len(e[0])
+        if visti % ogni == 0 or visti == len(esempi):
+            torch.nn.utils.clip_grad_norm_(param, 1.0)
+            opt.step()
+            opt.zero_grad(set_to_none=True)
+            sched.step()
+            passo += 1
+        dt = time.monotonic() - t0
+        speso += dt
+        storia.append(round(perdite[-1], 4))
+        manca = (sum(lunghezze[visti:]) + resto_controllo) * speso / letti / 60
+        media = sum(storia[-8:]) / len(storia[-8:])
+        log(f"esempio {visti}/{len(esempi)} · {len(e[0])} token · {dt:.0f} s · loss {perdite[-1]:.3f} · mancano ~{max(1, round(manca))} min")
+        avanza(fase="addestro", passo=visti, passi=len(esempi), progresso=round(visti / len(esempi), 3), loss=round(media, 3),
+               mancano_min=round(manca, 1), dettaglio=f"esempio {visti} di {len(esempi)}, mancano circa {max(1, round(manca))} minuti")
+        if passo and visti % ogni == 0 and visti < len(esempi) and time.monotonic() - ultimo >= a.salva_ogni:
+            salva(punto, {"chiave": job["chiave"], "totale": len(esempi), "visti": visti, "passo": passo, "prima": prima,
+                          "speso": speso, "letti": letti, "storia": storia, "pesi": [p.data for p in param],
+                          "opt": opt.state_dict(), "sched": sched.state_dict(), "rng": torch.get_rng_state()})
+            ultimo = time.monotonic()
+            log(f"punto di ripresa salvato a {visti}/{len(esempi)}")
 
-    out = Path(a.out)
-    out.mkdir(parents=True, exist_ok=True)
-    model.save_pretrained(out / "adapter")
-    if a.no_merge:
-        log(f"adattatore salvato in {out / 'adapter'}")
-        return
-    log("unisco l'adattatore al modello…")
-    merged = model.merge_and_unload()
-    merged.config.use_cache = True
-    # bfloat16 = meta' spazio su disco (2B: ~4 GB invece di 8); mlx_export.py e il server lo leggono
-    merged = merged.to(torch.float16 if device == "cuda" else torch.bfloat16)
-    merged.save_pretrained(out / "merged", safe_serialization=True)
-    tok.save_pretrained(out / "merged")
-    (out / "merged" / "canaliai.json").write_text(json.dumps(
-        {"base": a.model, "examples": len(train), "valid_loss": best if best != float("inf") else None, "date": time.strftime("%Y-%m-%d %H:%M")}))
-    log(f"modello pronto: {out / 'merged'}")
-    if a.upload_repo:
-        from huggingface_hub import HfApi
-        HfApi().create_repo(a.upload_repo, exist_ok=True)
-        HfApi().upload_folder(folder_path=str(out / "merged"), repo_id=a.upload_repo)
-        log(f"caricato su https://huggingface.co/{a.upload_repo}")
+    dopo = misura(model, controllo, "controllo il modello nuovo") if controllo else None
+    model.save_pretrained(dir_ / "nuovo")
+    esito = {"esempi": len(esempi), "loss_prima": prima, "loss_dopo": dopo, "storia": storia, "passi": passo,
+             "secondi_per_esempio": round(speso / len(esempi), 1), "secondi": round(time.monotonic() - inizio),
+             "picco_gb": round(picco_gb(), 1), "modo": modo, "core": torch.get_num_threads()}
+    tmp = dir_ / "esito.tmp"
+    tmp.write_text(json.dumps(esito))
+    os.replace(tmp, dir_ / "esito.json")
+    log(f"finito: loss di controllo {prima if prima is None else round(prima, 3)} -> {dopo if dopo is None else round(dopo, 3)} · "
+        f"{esito['secondi_per_esempio']} s per esempio · picco di memoria {esito['picco_gb']} GB")
 
 
 if __name__ == "__main__":
-    try:
-        main()
-    except RuntimeError as e:
-        # memoria della GPU finita (es. Mac Intel con AMD): riparte da solo sulla CPU, piu' lento ma sicuro
-        msg = str(e).lower()
-        if ("out of memory" in msg or "mps" in msg) and not os.environ.get("CANALIAI_CPU_RETRY"):
-            log("la scheda video non va bene per il training (memoria o MPS): riparto sulla CPU")
-            os.environ["CANALIAI_CPU_RETRY"] = "1"
-            os.execv(sys.executable, [sys.executable] + sys.argv + ["--device", "cpu", "--dtype", "bfloat16"])
-        raise
+    main()

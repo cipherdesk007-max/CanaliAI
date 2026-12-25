@@ -14,6 +14,7 @@ targets:
       - path: CanaliAI
         excludes:
           - Resources/Scene
+          - Resources/AdattatoreIncluso
       # la cartella della scena 3D va copiata intera (stessa struttura), come "folder reference"
       - path: CanaliAI/Resources/Scene
         type: folder
@@ -39,8 +40,3 @@ targets:
       properties:
         UIFileSharingEnabled: true          # video visibili in File > CanaliAI
         LSSupportsOpeningDocumentsInPlace: true
-        NSLocalNetworkUsageDescription: "CanaliAI cerca il tuo computer (CanaliAI PC) sulla Wi-Fi per usare e addestrare il modello AI."
-        NSBonjourServices:
-          - _canaliai._tcp
-        NSAppTransportSecurity:             # http verso il server sulla rete di casa
-          NSAllowsLocalNetworking: true

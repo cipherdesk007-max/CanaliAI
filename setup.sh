@@ -29,7 +29,7 @@ if [ "${XV:-0}" -lt 16 ]; then
 elif [ "${XV:-0}" -lt 26 ]; then
   SPEC=project-lite.yml
   echo "Xcode $XV: preparo la VERSIONE LITE (senza MLX)."
-  echo "  Motore AI: 'Server sulla rete di casa' (Ollama/colibri su questo Mac) oppure modelli predefiniti."
+  echo "  E' senza AI: capisce solo i comandi semplici."
   echo "  Per la versione completa serve Xcode 26 (macOS 26.6+) oppure la compilazione su GitHub Actions."
 fi
 if ! command -v xcodegen >/dev/null; then
@@ -64,6 +64,10 @@ CFG
 fi
 BUNDLE=$(grep PRODUCT_BUNDLE_IDENTIFIER Local.xcconfig | cut -d= -f2 | tr -d ' ')
 
+# l'adattatore iniziale (30 MB) va dentro l'app: la versione lite non ha l'AI e non lo usa
+if [ "$SPEC" = project.yml ]; then
+  ./tools/adattatore_incluso.sh
+fi
 xcodegen generate --spec "$SPEC"
 if [ "$SPEC" = project.yml ]; then
   echo "Scarico i pacchetti Swift (MLX, Hugging Face): la prima volta qualche minuto..."

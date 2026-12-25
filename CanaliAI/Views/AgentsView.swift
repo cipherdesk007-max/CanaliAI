@@ -2,7 +2,6 @@ import SwiftUI
 
 struct AgentsView: View {
     @EnvironmentObject var store: AppStore
-    @State private var exported: URL?
 
     var body: some View {
         NavigationStack {
@@ -34,13 +33,10 @@ struct AgentsView: View {
                     Button { Task { await store.refreshStats() } } label: {
                         Label("Aggiorna statistiche dei video", systemImage: "chart.bar")
                     }
-                    Button {
-                        do { exported = try store.exportTrainingData() } catch { store.errorMessage = error.localizedDescription }
-                    } label: { Label("Esporta dati di addestramento", systemImage: "square.and.arrow.up.on.square") }
-                    if let exported { ShareLink(item: exported) { Label("Invia al Mac (AirDrop)", systemImage: "airplayaudio") } }
                 } header: { Text("Imparare dai risultati") } footer: {
-                    Text("Lo Stratega usa le visualizzazioni per proporre argomenti simili ai video migliori. I dati esportati servono a specializzare il modello sul Mac (cartella training).")
+                    Text("Lo Stratega usa le visualizzazioni per proporre argomenti simili ai video migliori. Gli stessi risultati diventano esempi per il modello quando colleghi il Mac.")
                 }
+                USBSection()
 
                 Section("La squadra") {
                     agent("Analista", "magnifyingglass", "Studia il canale appena collegato e ne ricava nicchia, tono, lingua e stile; legge le statistiche.")
@@ -77,37 +73,18 @@ struct SettingsView: View {
     @EnvironmentObject var store: AppStore
     @AppStorage("googleClientId") private var clientId = ""
     @AppStorage("webResearch") private var webResearch = true
-    @AppStorage("mlxModel") private var mlxModel = MLXEngine.presets[0].id
+    @State private var eliminaBase = false
 
     var body: some View {
         NavigationStack {
             Form {
-                Section {
-                    LabeledContent("AI degli agenti", value: "sull'iPhone, offline")
-                    LabeledContent("Modello", value: MLXEngine.modelId.hasPrefix("local:")
-                                   ? "Il tuo (addestrato sul PC): " + MLXEngine.modelId.dropFirst(6)
-                                   : "Qwen3.5 2B base")
-                    if !MLXEngine.modelId.hasPrefix("local:") {
-                        Button {
-                            Task {
-                                store.busy = "Scarico Qwen3.5 2B (~1.6 GB)"
-                                do { try await MLXEngine.shared.preload(); store.log("Modello", "pronto") }
-                                catch { store.errorMessage = error.localizedDescription }
-                                store.busy = nil
-                            }
-                        } label: { Label("Scarica il modello base ora (Wi-Fi)", systemImage: "arrow.down.circle") }
-                        .disabled(store.working)
-                    }
-                } header: { Text("Intelligenza artificiale") } footer: {
-                    Text("Addestri il modello sul PC (sezione qui sotto) e lo scarichi sul telefono: da quel momento gli agenti usano il TUO modello.")
-                }
+                ModelSection()
+                PerformanceLink()
                 Section {
                     Toggle("Ricerche sul web prima di scrivere", isOn: $webResearch)
                 } footer: {
                     Text("Il Ricercatore legge su Wikipedia i fatti dell'argomento (gratis, senza chiavi) e li passa agli autori: il modello sbaglia molto meno. Senza rete il video si fa lo stesso.")
                 }
-                PCSection()
-                USBSection()
                 ModelImportSection()
                 Section {
                     Toggle("Tieni sul telefono solo cio' che serve", isOn: $store.keepOnlyNeeded)
@@ -119,17 +96,8 @@ struct SettingsView: View {
                         Picker("Motore", selection: $store.engineKind) {
                             ForEach(EngineKind.available) { Text($0.label).tag($0) }
                         }
-                        if store.engineKind == .mlx {
-                            Picker("Modello", selection: $mlxModel) {
-                                ForEach(MLXEngine.localModels(), id: \.self) { Text("Sul telefono: " + $0.dropFirst(6)).tag($0) }
-                                ForEach(MLXEngine.presets, id: \.id) { Text($0.label).tag($0.id) }
-                            }
-                        }
-                        if store.engineKind == .lan {
-                            TextField("URL base", text: $store.lanURL).keyboardType(.URL).textInputAutocapitalization(.never)
-                            TextField("Modello", text: $store.lanModel).textInputAutocapitalization(.never)
-                            SecureField("Chiave API (facoltativa)", text: $store.lanKey)
-                        }
+                        Button("Elimina il modello base (libera 1,7 GB)", role: .destructive) { eliminaBase = true }
+                            .disabled(store.working)
                     }
                 }
                 Section {
@@ -145,6 +113,10 @@ struct SettingsView: View {
                 }
             }
             .navigationTitle("Impostazioni")
+            .confirmationDialog("Eliminare il modello base?", isPresented: $eliminaBase, titleVisibility: .visible) {
+                Button("Elimina", role: .destructive) { BaseModel.shared.elimina() }
+                Button("Annulla", role: .cancel) {}
+            } message: { Text("Senza modello gli agenti non possono scrivere. Quello che ha imparato resta, e il modello si puo' riscaricare.") }
         }
     }
 }
