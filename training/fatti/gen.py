@@ -31,14 +31,17 @@ def fake4(model, bits=4, group=64):
     import ctypes, gc; gc.collect(); ctypes.CDLL("libc.so.6").malloc_trim(0)  # restituisce la memoria di lavoro
     return n
 
-def load(path, adapter=None, quant=True, bits=4):
+def load(path, adapter=None, quant=True, bits=4, sopra=False):
+    """sopra=True: adattatore applicato SOPRA i pesi gia' quantizzati (come fa l'app a runtime); False: fuso e poi quantizzato (come il Mac)."""
     tok = AutoTokenizer.from_pretrained(path); tok.padding_side = 'left'
     if tok.pad_token_id is None: tok.pad_token = tok.eos_token
     m = AutoModelForCausalLM.from_pretrained(path, dtype=torch.bfloat16)
+    if adapter and sopra and quant: fake4(m, bits)
     if adapter:
         from peft import PeftModel
-        m = PeftModel.from_pretrained(m, adapter).merge_and_unload()
-    if quant: fake4(m, bits)
+        m = PeftModel.from_pretrained(m, adapter)
+        if not sopra: m = m.merge_and_unload()
+    if quant and not (adapter and sopra): fake4(m, bits)
     m.eval(); return m, tok
 
 def render(tok, system, prompt):

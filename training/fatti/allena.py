@@ -20,16 +20,23 @@ def encode(m):
 def load(n): return [(r['task'],) + encode(r['messages']) for r in map(json.loads, open(f'dati/{n}.jsonl', encoding='utf-8'))]
 train, dev = load('train'), load('dev'); tl = sum(len(x[1]) for x in train)
 log(f'{len(train)} train, {len(dev)} dev, {tl} token per passata, il piu lungo {max(len(x[1]) for x in train)}')
+# Il nucleo 'gated delta' tiene in memoria molte copie float32: si ricalcola nel ritorno (poco lavoro), tutto il resto resta in memoria.
+import transformers.models.qwen3_5.modeling_qwen3_5 as Q
+from torch.utils.checkpoint import checkpoint
+_delta = Q.torch_chunk_gated_delta_rule
+Q.torch_chunk_gated_delta_rule = lambda *x, **k: checkpoint(lambda *y: _delta(*y, **k), *x, use_reentrant=False) if torch.is_grad_enabled() else _delta(*x, **k)
 model = AutoModelForCausalLM.from_pretrained(a.model, dtype=getattr(torch, a.dtype)); model.config.use_cache = False
 want = {'q_proj', 'k_proj', 'v_proj', 'o_proj', 'gate_proj', 'up_proj', 'down_proj', 'in_proj_qkv', 'in_proj_z', 'out_proj'}
 have = {n.split('.')[-1] for n, m in model.named_modules() if isinstance(m, torch.nn.Linear)}
 model = get_peft_model(model, LoraConfig(r=a.rank, lora_alpha=2 * a.rank, lora_dropout=0.05, task_type='CAUSAL_LM', target_modules=sorted(want & have)))
 P = [p for p in model.parameters() if p.requires_grad]
 for p in P: p.data = p.data.float()
+from peft.helpers import disable_input_dtype_casting
+auto = lambda: torch.autocast('cpu', dtype=torch.bfloat16, enabled=a.dtype == 'bfloat16')
 (model.gradient_checkpointing_enable(gradient_checkpointing_kwargs=dict(use_reentrant=False)), model.enable_input_require_grads()) if a.checkpoint else None
 def loss_of(f, k):
     ids = torch.tensor([f]); pos = torch.arange(k - 1, len(f) - 1)
-    lg = model(input_ids=ids, logits_to_keep=pos, use_cache=False).logits[0].float()
+    with auto(), disable_input_dtype_casting(model): lg = model(input_ids=ids, logits_to_keep=pos, use_cache=False).logits[0].float()
     return torch.nn.functional.cross_entropy(lg, ids[0, k:])
 @torch.no_grad()
 def evaluate():
