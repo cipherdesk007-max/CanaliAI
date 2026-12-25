@@ -1,0 +1,105 @@
+# Prova l'app su un iPhone SIMULATO: la apre, la usa, fa un video vero e lo controlla. Non pubblica niente e non tocca l'IPA.
+# Cosa prova e cosa no: README, "Prova sul telefono simulato".
+name: Prova sul telefono
+on:
+  workflow_dispatch:
+  push:
+    branches: ["telefono/**"]
+concurrency:
+  group: telefono-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+env:
+  BUNDLE: com.canaliai.app.ci
+jobs:
+  prova:
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Scegli Xcode 26 e accendi il telefono
+        timeout-minutes: 4
+        run: |
+          X=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          [ -n "$X" ] && sudo xcode-select -s "$X/Contents/Developer"
+          xcodebuild -version
+          mkdir -p uscita/schermate uscita/crash
+          python3 tools/telefono/crea_telefono.py "$(xcrun --sdk iphonesimulator --show-sdk-version)" uscita/telefono.txt >> "$GITHUB_ENV"
+          tail -1 "$GITHUB_ENV"
+          # si accende mentre l'app si compila
+          xcrun simctl boot "$(tail -1 "$GITHUB_ENV" | cut -d= -f2)" || true
+      - name: XcodeGen
+        timeout-minutes: 4
+        run: |
+          ./tools/adattatore_incluso.sh
+          printf 'DEVELOPMENT_TEAM =\nPRODUCT_BUNDLE_IDENTIFIER = %s\n' "$BUNDLE" > Local.xcconfig
+          HOMEBREW_NO_AUTO_UPDATE=1 brew install xcodegen || brew install xcodegen
+          xcodegen generate --spec telefono.yml
+      - name: Compila l'app di prova per il simulatore
+        timeout-minutes: 12
+        run: |
+          set -o pipefail
+          xcodebuild build-for-testing -project CanaliTelefono.xcodeproj -scheme ProvaTelefono -configuration Release \
+            -destination "platform=iOS Simulator,id=$TELEFONO" -derivedDataPath build \
+            ARCHS=arm64 ONLY_ACTIVE_ARCH=YES COMPILER_INDEX_STORE_ENABLE=NO \
+            CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM= PROVISIONING_PROFILE_SPECIFIER= \
+            > build.log 2>&1 || { grep -E "error:|fatal error|BUILD FAILED" build.log | sort -u | head -60 | tee uscita/errori-compilazione.txt; tail -5 build.log; exit 1; }
+          tail -2 build.log
+      - name: Prova
+        id: prova
+        timeout-minutes: 21
+        continue-on-error: true   # l'esito lo da' l'ultimo passo, dopo aver salvato tutto
+        run: |
+          xcrun simctl bootstatus "$TELEFONO" -b | tail -1
+          # niente correzioni automatiche ne' lezioni della tastiera: cambierebbero le parole scritte dalla prova
+          for d in com.apple.Preferences com.apple.keyboard.preferences; do
+            for k in KeyboardAutocorrection KeyboardPrediction KeyboardCheckSpelling; do xcrun simctl spawn "$TELEFONO" defaults write $d $k -bool false || true; done
+            xcrun simctl spawn "$TELEFONO" defaults write $d DidShowContinuousPathIntroduction -bool true || true
+          done
+          echo "$HOME/Library/Developer/CoreSimulator/Devices/$TELEFONO/data/Containers/Data/Application" > uscita/dati.txt
+          echo $(( $(date +%s) + 19 * 60 )) > uscita/fine.txt
+          CODICE=0
+          xcodebuild test-without-building -project CanaliTelefono.xcodeproj -scheme ProvaTelefono \
+            -destination "platform=iOS Simulator,id=$TELEFONO" -derivedDataPath build -resultBundlePath prova.xcresult \
+            -parallel-testing-enabled NO -test-timeouts-enabled NO > prova.log 2>&1 || CODICE=$?
+          grep -E "^ESITO|Test Case .*(passed|failed)" prova.log || tail -30 prova.log
+          exit $CODICE
+      - name: Raccogli tutto
+        if: always()
+        timeout-minutes: 4
+        run: |
+          set +e
+          mkdir -p uscita/crash
+          APP=$(xcrun simctl get_app_container "$TELEFONO" "$BUNDLE" data 2>/dev/null)
+          if [ -n "$APP" ]; then
+            cp "$APP/Documents/canaliai-log.txt" "$APP/Documents/canaliai.json" "$APP/Documents/canaliai-chat.json" uscita/ 2>/dev/null
+            # se la prova si e' interrotta prima di copiare il video
+            [ -f uscita/video.mp4 ] || cp "$APP/Documents/Videos/00000000-0000-4000-8000-0000000000A1.mp4" uscita/video.mp4 2>/dev/null
+          fi
+          [ -f uscita/video.mp4 ] && swift tools/telefono/controlla.swift uscita/video.mp4 uscita 2>&1 | tail -20
+          find ~/Library/Logs/DiagnosticReports -name '*.ips' \( -name 'CanaliAI*' -o -name 'ProvaTelefono*' -o -name 'com.apple.WebKit*' \) -size -2M -exec cp {} uscita/crash/ \; 2>/dev/null
+          [ -f build.log ] && [ ! -f prova.log ] && tail -c 200000 build.log > uscita/compilazione-fine.log
+          if [ -f prova.log ]; then
+            grep -E "ESITO|error:|Test Case|Failing|Restarting|crash" prova.log | tail -400 > uscita/prova.log
+            if [ "${{ steps.prova.outcome }}" != success ]; then
+              tail -c 300000 prova.log > uscita/prova-fine.log
+              # gli errori di sistema dell'app; perl perche' su macOS non c'e' "timeout"
+              perl -e 'alarm 50; exec @ARGV' xcrun simctl spawn "$TELEFONO" log show --last 25m --style compact \
+                --predicate 'process == "CanaliAI" AND (messageType == error OR messageType == fault)' 2>/dev/null | tail -2000 > uscita/errori-sistema.log
+            fi
+          fi
+          rm -f uscita/dati.txt uscita/fine.txt
+          # mai oltre i 60 MB
+          [ "$(du -sm uscita | cut -f1)" -gt 55 ] && find uscita -size +20M -exec sh -c 'echo "tolto perche pesa troppo: $1" >> uscita/tolti.txt; rm "$1"' _ {} \;
+          du -sh uscita; ls uscita uscita/schermate uscita/crash
+          exit 0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: prova-telefono
+          path: uscita
+          retention-days: 14
+      - name: Riassunto
+        if: always()
+        run: python3 tools/telefono/riassunto.py uscita

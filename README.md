@@ -103,6 +103,7 @@ CanaliAI/
 ├── training/                    distillazione + LoRA per specializzare i modelli
 ├── project.yml                  progetto XcodeGen (dipendenze MLX incluse)
 ├── .github/workflows/build-ipa.yml
+├── telefono.yml, tools/telefono/ prova automatica su iPhone simulato
 └── CanaliAI/
     ├── App/CanaliAIApp.swift    schede Canali · Editor · Agenti · Impostazioni
     ├── Models/Models.swift
@@ -116,6 +117,29 @@ CanaliAI/
 
 Per provare il motore 3D su un computer: `node render.mjs CanaliAI/Resources/Scene/index.html --stills 2,6,10 --sheet`
 (con `render.mjs` di cinematic-3d-video), oppure apri la pagina con `?live` da un server locale.
+
+## Prova sul telefono simulato
+
+`.github/workflows/telefono.yml` parte a mano (*Actions → Prova sul telefono*) o con un push su un ramo `telefono/...`. Accende un iPhone
+15 Pro Max **simulato** (o il più simile), apre l'app pulita, gira tutte le schermate, usa browser e chat, fa un video vero di pochi secondi
+(voce, musica, 3D, MP4), lo controlla, manda l'app dietro mentre lavora e la chiude a metà. Schermate, video, 6 fotogrammi, registro ed
+eventuali crash sono nell'artefatto `prova-telefono`; il riassunto è nella pagina dell'esecuzione.
+
+L'app di prova si genera da `telefono.yml` (stesso codice, più `tools/telefono/App` e la condizione `PROVA_TELEFONO`): l'IPA usa solo
+`project.yml` e non contiene niente di tutto questo.
+
+**Cosa il simulatore NON prova** (serve un iPhone vero):
+
+- **Modello AI:** MLX non gira nel simulatore, quindi non è nemmeno compilato nell'app di prova. Il copione del video lo scrive la prova;
+  Sceneggiatore, Critico, velocità, qualità dei testi, foto e adattatori non vengono toccati.
+- **Voce naturale:** manca ONNX Runtime per il simulatore. Parla la voce di Apple o, se il simulatore non ce l'ha, un suono finto a sillabe
+  (il riassunto lo dice): la qualità della voce non è provata.
+- **Memoria di iOS:** il simulatore usa la RAM del Mac e non chiude l'app quando esagera.
+- **Calore, batteria e velocità:** la grafica passa dal Mac di GitHub, i tempi non valgono per il telefono.
+- **LiveContainer, Sideloadly e la firma.** Anche il file `.ipa` non viene installato: è la stessa app, compilata per il simulatore.
+- **Cavo USB e Mac collegato.**
+- **Accesso Google e pubblicazione su YouTube.**
+- **Secondo piano e schermo bloccato:** la prova manda davvero l'app dietro, ma iOS su un telefono vero è più severo con la GPU.
 
 ## Novità: PC collegato, training su Mac Intel, browser YouTube
 - **CanaliAI PC** (`training/pc/`): programma per il Mac, collegato solo col cavo USB. Addestra il modello e aiuta l'iPhone a fare i video. Guida: `training/pc/README.md`.

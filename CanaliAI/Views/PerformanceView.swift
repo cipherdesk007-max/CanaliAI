@@ -4,8 +4,15 @@ import UIKit
 /// Riga in Impostazioni.
 struct PerformanceLink: View {
     @ObservedObject private var centro = PerformanceCenter.shared
+    private var visibile: Bool {
+        #if PROVA_TELEFONO
+        return true   // telefono simulato: MLX non c'e', ma la pagina va guardata
+        #else
+        return EngineKind.available.contains(.mlx)
+        #endif
+    }
     var body: some View {
-        if EngineKind.available.contains(.mlx) {
+        if visibile {
             Section {
                 NavigationLink { PerformanceView() } label: {
                     LabeledContent { Text(centro.decisione?.livello.nome ?? "") } label: { Label("Chip e prestazioni", systemImage: "gauge.with.dots.needle.67percent") }

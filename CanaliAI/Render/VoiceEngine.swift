@@ -204,7 +204,11 @@ final class VoiceEngine {
     /// Vuoto o "supertonic:..." = voce naturale sul telefono (se non si puo' usare parla la migliore voce di Apple); il resto = voce di Apple scelta.
     static func isNatural(_ voiceId: String) -> Bool { voiceId.isEmpty || voiceId.hasPrefix("supertonic:") }
     static func engine(for voiceId: String) -> SpeechEngine {
-        isNatural(voiceId) ? SupertonicEngine(settings: .init(mastering: false)) : AVSpeechEngine()
+        #if PROVA_TELEFONO
+        // solo nella prova sul telefono simulato (telefono.yml), mai nell'app consegnata
+        if !isNatural(voiceId) { return VoceProva() }
+        #endif
+        return isNatural(voiceId) ? SupertonicEngine(settings: .init(mastering: false)) : AVSpeechEngine()
     }
 
     /// Le versioni vecchie scrivevano da sole una voce di Apple in ogni canale: solo la Voce personale era una scelta certa.
