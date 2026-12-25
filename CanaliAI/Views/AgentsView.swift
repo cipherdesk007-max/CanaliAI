@@ -108,6 +108,7 @@ struct SettingsView: View {
                 }
                 PCSection()
                 USBSection()
+                ModelImportSection()
                 Section {
                     Toggle("Tieni sul telefono solo cio' che serve", isOn: $store.keepOnlyNeeded)
                 } footer: {

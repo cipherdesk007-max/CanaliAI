@@ -120,7 +120,8 @@ actor MLXEngine: LLMEngine {
         var names: Set<String> = []
         for dir in [modelsDir, bundledDir] {
             for n in (try? FileManager.default.contentsOfDirectory(atPath: dir.path)) ?? []
-            where FileManager.default.fileExists(atPath: dir.appendingPathComponent(n).appendingPathComponent("config.json").path) {
+            where !n.hasPrefix(".")  // ".<nome>-import" / ".<nome>-download": arrivi non ancora completi
+                && FileManager.default.fileExists(atPath: dir.appendingPathComponent(n).appendingPathComponent("config.json").path) {
                 names.insert(n)
             }
         }

@@ -33,25 +33,6 @@ jobs:
           cp -R build/Build/Products/Release-iphoneos/CanaliAI.app Payload/
           zip -qry CanaliAI-unsigned.ipa Payload
           ls -la CanaliAI-unsigned.ipa
-      - uses: actions/setup-python@v5
-        if: hashFiles('modello/catena.json') != ''
-        with:
-          python-version: "3.12"
-      - uses: actions/cache@v4
-        if: hashFiles('modello/catena.json') != ''
-        with:
-          path: ~/.cache/huggingface
-          key: hf-qwen35-2b-v1
-      - name: Modello addestrato dentro l'IPA (adattatori LoRA in modello/ + modello base -> MLX 4-bit)
-        if: hashFiles('modello/catena.json') != ''
-        run: |
-          python -m pip install -q torch==2.16.0 transformers==5.27.1 peft==0.22.0 accelerate==1.16.0 safetensors==0.8.0 numpy
-          python tools/integra_modello.py modello --out "$RUNNER_TEMP/integra"
-          mkdir -p Payload/CanaliAI.app/ModelloIncluso
-          cp -R "$RUNNER_TEMP/integra/app/"* Payload/CanaliAI.app/ModelloIncluso/
-          du -sh Payload/CanaliAI.app/ModelloIncluso/*
-          zip -qry -0 CanaliAI-con-modello.ipa Payload   # i pesi sono gia' quantizzati: -0 e' veloce
-          ls -la CanaliAI-con-modello.ipa
       - uses: actions/upload-artifact@v4
         with:
           name: CanaliAI-unsigned-ipa
@@ -63,4 +44,3 @@ jobs:
           cp CanaliAI-unsigned.ipa CanaliAI.ipa
           gh release view ultima >/dev/null 2>&1 || gh release create ultima --title "CanaliAI (ultima build)" --notes "IPA non firmato: installalo con Sideloadly, AltStore o LiveContainer."
           gh release upload ultima CanaliAI.ipa --clobber
-          [ -f CanaliAI-con-modello.ipa ] && gh release upload ultima CanaliAI-con-modello.ipa --clobber || true
