@@ -25,6 +25,8 @@ actor ReteFonti {
     private var robots: [String: (Robots, Date)] = [:]
     /// L'ultima richiesta andata a buon fine o no: serve a dire "sei senza internet" invece di "non trovo niente".
     private(set) var senzaRete = false
+    /// Ultima volta che l'enciclopedia ha risposto davvero (non una copia vecchia). Serve a distinguere "nome sconosciuto" da "non posso saperlo".
+    private(set) var enciclopedia = Date.distantPast
     /// Un sito ci ha chiesto di aspettare: "riprova tra poco" invece di "non trovo niente".
     var frenata: Bool { fermi.contains { $0.value > Date() && frenati.contains($0.key) } }
     private var frenati: Set<String> = []
@@ -57,11 +59,12 @@ actor ReteFonti {
     /// `durata`: per quanti secondi la risposta resta buona su disco (0 = non si conserva).
     func prendi(_ url: URL, modo: Modo, durata: Double = 0) async -> Result<Risposta, Motivo> {
         guard let u = Self.pubblico(url) else { return .failure(.nonPubblico) }
-        if durata > 0, let v = cassetto.leggi(u.absoluteString) { return .success(Risposta(dati: v.dati, tipo: v.tipo, url: u)) }
+        if durata > 0, let v = cassetto.leggi(u.absoluteString) { segna(u); return .success(Risposta(dati: v.dati, tipo: v.tipo, url: u)) }
         let r = await rete(u, modo: modo)
         switch r {
         case .success(let x):
             senzaRete = false
+            segna(u)
             if durata > 0 { cassetto.scrivi(u.absoluteString, x.dati, tipo: x.tipo, durata: durata) }
             return r
         case .failure(let m):
@@ -73,6 +76,8 @@ actor ReteFonti {
             return r
         }
     }
+
+    private func segna(_ u: URL) { if u.host?.hasSuffix("wikipedia.org") == true { enciclopedia = Date() } }
 
     private func rete(_ inizio: URL, modo: Modo) async -> Result<Risposta, Motivo> {
         var u = inizio, riprovato = false

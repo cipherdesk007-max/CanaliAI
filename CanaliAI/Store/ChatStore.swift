@@ -201,10 +201,14 @@ final class ChatStore: ObservableObject {
             await creaStoria([said, a.topic ?? "", "una storia su " + (a.topic ?? "")].first { Storie.richiesta($0, titolo: titolo) != nil } ?? said, titolo: titolo, channel: c, store: store)
         case "pubblica":
             let solo = a.channel != nil || canaleDellaChat(detto: said, store: store) != nil
-            let ready = store.projects.filter { $0.status == .rendered && (!solo || $0.channelId == channel()?.id) && $0.createdAt >= inMano?.nuovoDopo ?? .distantPast }
+            let ready = store.projects.filter { $0.status == .rendered && $0.youtubeVideoId == nil && (!solo || $0.channelId == channel()?.id) && $0.createdAt >= inMano?.nuovoDopo ?? .distantPast }
                 .max { $0.createdAt < $1.createdAt }
             guard let ready else {
                 post(inMano?.nuovoDopo == nil ? "Non c'e' nessun video pronto da pubblicare." : "Il video nuovo non e' pronto, quindi non pubblico niente. Se vuoi quello di prima scrivi \"pubblica l'ultimo\"."); return
+            }
+            // online solo se l'hai chiesto tu, adesso: non per un'idea del modello, ne' per un comando rimasto fermo in coda
+            guard Consenso.pubblica(said), inMano?.ripreso != true else {
+                post("Non ho pubblicato niente. Se vuoi mettere online \"\(ready.youtubeTitle)\" tocca Pubblica qui sotto.", projectId: ready.id); return
             }
             await carica(ready, store: store)
         case "mostra":

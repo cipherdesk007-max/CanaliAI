@@ -334,6 +334,8 @@ struct VideoProject: Identifiable, Codable, Hashable {
     /// Cose ancora da mandare su YouTube dopo il video ("copertina", "lingue", "sottotitoli:en"...) e tentativi fatti.
     var daFinire: [String]? = nil
     var tentativi: Int? = nil
+    /// true = l'hai messo tu nella coda del Mac: lo pubblichi tu, l'autopilota non lo carica da solo.
+    var soloAMano: Bool? = nil
 
     /// Cambia aspetto tenendo allineata la palette (la usano anche miniatura e video vecchi).
     mutating func setLook(_ l: VideoLook, variant: Int, brand: Palette? = nil) {

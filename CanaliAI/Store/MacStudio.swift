@@ -169,6 +169,8 @@ final class MacStudio: ObservableObject {
         guard modo != .telefono, mac?.video.pronto == true else { return 0 }
         var presi = 0
         for q in progetti where insieme.count < CodaMac.massimo && insieme[q.id] == nil && CodaMac.adatto(q) {
+            var q = q
+            q.soloAMano = true   // promesso nella schermata: non va mai online da solo
             guard let canale = store.channel(q.channelId), let (id, p) = manda(q, canale: canale, store: store) else { continue }
             aMano.insert(p.id)
             insieme[p.id] = Task { await self.segui(id, p, canale: canale, store: store, davanti: false, inCoda: true) }
@@ -249,14 +251,14 @@ final class MacStudio: ObservableObject {
     /// Aspetta il Mac e importa il video. false = lavoro ritirato, tocca all'iPhone.
     private func segui(_ id: String, _ project: VideoProject, canale: Channel, store: AppStore, davanti: Bool, inCoda: Bool = false) async -> Bool {
         // `davanti`: l'app aspetta proprio questo video. Se no l'iPhone intanto lavora, e barra e anteprima sono sue.
-        let primaBusy = store.busy
+        let cartello = Cartello(store)
         if davanti {
             store.progress = 0
             SchermoAcceso.tieni("Mac")
             await MLXEngine.shared.unload()
         }
         defer {
-            if davanti { store.busy = primaBusy; store.previewFrame = nil; SchermoAcceso.lascia("Mac") }
+            if davanti { cartello.togli(); store.previewFrame = nil; SchermoAcceso.lascia("Mac") }
             stato = riposo()
             inCorso[project.id] = nil
         }
@@ -267,7 +269,7 @@ final class MacStudio: ObservableObject {
             let frase = tempi.inBilico ? "Ricollega il cavo: il Mac potrebbe aver già finito" : Self.frase(s)
             if davanti || s?.fase != "in_coda" || insieme.count < 2 { stato = frase }     // con piu' video parla quello in lavorazione
             if inCorso[project.id] != frase { inCorso[project.id] = frase }
-            if davanti { store.busy = stato; store.progress = s?.progresso ?? 0 }
+            if davanti { cartello.scrivi(stato); store.progress = s?.progresso ?? 0 }
             let u = cartella.lavoro(id)?.appendingPathComponent("anteprima.jpg")
             if davanti, let u, let d = (try? FileManager.default.attributesOfItem(atPath: u.path))?[.modificationDate] as? Date, d != foto {
                 foto = d

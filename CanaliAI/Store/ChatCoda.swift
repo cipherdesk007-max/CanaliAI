@@ -13,7 +13,8 @@ extension ChatStore {
         if let d = try? Data(contentsOf: file), let a = try? JSONDecoder().decode(ArchivioConversazioni.self, from: d) {
             conversazioni = a.conversazioni
             coda = a.coda ?? []
-            codaInPausa = !coda.isEmpty   // l'app si era chiusa: si riprende solo se lo dice l'utente
+            codaInPausa = false
+            if !coda.isEmpty { mettiInPausa() }   // l'app si era chiusa: si riprende solo se lo dice l'utente
         }
         if !conversazioni.contains(where: \.eGenerale) { conversazioni.insert(Conversazione(id: Conversazione.generale, titolo: "Generale", letta: Date()), at: 0) }
         if !conversazioni.contains(where: { $0.id == aperta }) { aperta = Conversazione.generale }
@@ -108,8 +109,7 @@ extension ChatStore {
             if b.acting || b.inCompito, (b.conversazione ?? c) == c, b.istruzione(testo) { scrivi(testo, in: c); return }
         }
         // foto e video usano lo stesso posto dei lavori dell'app: servono tutti fermi
-        coda.append(InAttesa(conversazione: c, testo: testo, media: media.isEmpty ? nil : media, canale: canale, tuttoLibero: media.isEmpty ? nil : true))
-        codaInPausa = false
+        coda.append(InAttesa(conversazione: c, testo: testo, media: media.isEmpty ? nil : media, canale: canale, tuttoLibero: media.isEmpty ? nil : true, dopoPausa: codaInPausa ? true : nil))
         salvaConversazioni()
         avanti()
     }
@@ -127,6 +127,7 @@ extension ChatStore {
         guard corrente == nil, let store = negozio,
               let i = Smistamento.prossimo(coda, inPausa: codaInPausa, libera: store.busy == nil, tuttoLibero: store.libero) else { return }
         let x = coda.remove(at: i)
+        sbloccaSeVuota()
         salvaConversazioni()
         corrente = x
         thinking = true
@@ -155,7 +156,7 @@ extension ChatStore {
     func rimanda(_ a: ChatBrain.Action, detto: String, _ avviso: String) {
         guard !Task.isCancelled else { return }
         let vecchio = inMano
-        var x = InAttesa(conversazione: ContestoChat.conversazione ?? Conversazione.generale, testo: detto.isEmpty ? a.topic ?? a.name : detto, azione: a, tuttoLibero: true)
+        var x = InAttesa(conversazione: ContestoChat.conversazione ?? Conversazione.generale, testo: detto.isEmpty ? a.topic ?? a.name : detto, azione: a, tuttoLibero: true, dopoPausa: codaInPausa ? true : nil, ripreso: vecchio?.ripreso)
         if let vecchio { x.data = vecchio.data }
         coda.insert(x, at: 0)
         salvaConversazioni()
@@ -166,11 +167,24 @@ extension ChatStore {
     func togli(_ id: UUID) {
         guard let i = coda.firstIndex(where: { $0.id == id }) else { return }
         coda.remove(at: i).media?.forEach(MediaFiles.elimina)
-        if coda.isEmpty { codaInPausa = false }
+        sbloccaSeVuota()
         salvaConversazioni()
     }
 
-    func riprendiCoda() { codaInPausa = false; avanti() }
+    func riprendiCoda() {
+        for i in coda.indices where coda[i].dopoPausa != true { coda[i].ripreso = true }
+        codaInPausa = false
+        salvaConversazioni()
+        avanti()
+    }
+
+    /// Tutto quello che aspetta adesso resta fermo, anche i messaggi scritti durante una pausa di prima.
+    private func mettiInPausa() {
+        for i in coda.indices { coda[i].dopoPausa = nil }
+        codaInPausa = true
+    }
+    /// Di fermi non ce n'e' piu': la pausa e' finita.
+    private func sbloccaSeVuota() { if !coda.contains(where: { $0.dopoPausa != true }) { codaInPausa = false } }
 
     // MARK: Stop
 
@@ -183,7 +197,7 @@ extension ChatStore {
         if navigava { b.stop() }
         guard let x = corrente, !fermando else { return navigava }
         fermando = true
-        if !coda.isEmpty { codaInPausa = true }
+        if !coda.isEmpty { mettiInPausa(); salvaConversazioni() }
         lavoro?.cancel()
         Task {
             try? await Task.sleep(nanoseconds: Self.attesaStop)
@@ -218,11 +232,11 @@ extension ChatStore {
             scrivi(testo, in: c)
             Task { await perform(ChatBrain.Action(name: v == .stato ? "stato" : "mostra"), store: store, said: testo) }
         case .pubblica:
-            let p = Smistamento.pubblicaAspetta(inCorso: corrente, coda: coda, conversazione: c)
+            let p = Smistamento.pubblicaAspetta(inCorso: corrente, coda: codaInPausa ? coda.filter { $0.dopoPausa == true } : coda, conversazione: c)   // quelli in pausa non contano
             scrivi(testo, in: c)
             let a = ChatBrain.Action(name: "pubblica")
             guard p.aspetta else { Task { await perform(a, store: store, said: testo) }; return }
-            coda.append(InAttesa(conversazione: c, testo: testo, azione: a, tuttoLibero: p.nuovoDopo == nil ? nil : true, nuovoDopo: p.nuovoDopo))
+            coda.append(InAttesa(conversazione: c, testo: testo, azione: a, tuttoLibero: p.nuovoDopo == nil ? nil : true, nuovoDopo: p.nuovoDopo, dopoPausa: codaInPausa ? true : nil))
             salvaConversazioni()
             post(p.nuovoDopo == nil ? "Lo pubblico appena finisco quello che sto facendo qui." : "Lo pubblico appena il video nuovo e' pronto.")
             avanti()
@@ -275,7 +289,9 @@ extension ChatStore {
 
     /// Carica un video pronto e dice com'e' andata. Usa solo la rete: si puo' fare anche durante un rendering.
     func carica(_ ready: VideoProject, store: AppStore) async {
-        guard !Task.isCancelled, caricamenti[ready.id] == nil, store.projects.first(where: { $0.id == ready.id })?.status == .rendered else { return }
+        guard !Task.isCancelled, let ora = store.projects.first(where: { $0.id == ready.id }) else { return }
+        if caricamenti[ready.id] != nil || ora.status == .uploading { post("\"\(ora.youtubeTitle)\" lo sto gia' caricando."); return }
+        guard ora.status == .rendered, ora.youtubeVideoId == nil else { return }
         guard store.channel(ready.channelId)?.isConnected == true else {
             post("Il canale non e' collegato a YouTube: vai in Canali > \(store.channel(ready.channelId)?.title ?? "canale") e collegalo, poi dimmi \"pubblica\"."); return
         }

@@ -120,7 +120,7 @@ enum ChatBrain {
         let wantsMaking = has("fai", "crea", "prepara", "genera", "fammi", "realizza", "nuovo video", "un video")
         if wantsMaking && has("lungo", "lunghi", "capitoli", "spiegato bene", "minuti") { return Action(name: "crea_lungo", topic: topic) }
         if wantsMaking && has("short", "breve", "corto", "video") && !has("canale") { return Action(name: "crea_short", topic: topic) }
-        if has("pubblica", "carica su youtube", "caricalo", "pubblicalo", "mettilo su youtube") && !t.hasPrefix("non ") && !has(" non pubblic", " non caric") { return Action(name: "pubblica") }
+        if Consenso.pubblica(text) { return Action(name: "pubblica") }
         if has("ferma l'autopilota", "stop autopilota", "spegni autopilota", "ferma tutto") { return Action(name: "autopilota", value: "off") }
         if has("autopilota") { return Action(name: "autopilota", value: "on") }
         if has("canale ai", "canale sull'ai", "canale di intelligenza", "canale intelligenza") && has("crea", "fai", "nuovo", "apri") {

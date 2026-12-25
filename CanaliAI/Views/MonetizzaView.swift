@@ -22,6 +22,7 @@ struct MonetizzaView: View {
     @State private var leggo = false
     @State private var simili: [Originalita.Simile] = []
     @State private var controllati = 0
+    @State private var confronto = true
     @State private var pagina: BrowserLink?
     private var chiave: String { "monetizza-\(channelId.uuidString)" }
 
@@ -36,7 +37,8 @@ struct MonetizzaView: View {
                     Text("Google arrotonda gli iscritti sopra i 1.000. Ore e visualizzazioni sono una stima: contano solo i video pubblici e il numero che vale è in YouTube Studio, alla voce Guadagna.")
                 }
                 Section {
-                    if controllati == 0 { Text("Ancora nessun video caricato da controllare.").foregroundStyle(.secondary) }
+                    if confronto { HStack { ProgressView(); Text("Confronto i video…") } }
+                    else if controllati == 0 { Text("Ancora nessun video caricato da controllare.").foregroundStyle(.secondary) }
                     else if simili.isEmpty { Label("Ultimi \(controllati) video: diversi tra loro", systemImage: "checkmark.seal").foregroundStyle(.green) }
                     ForEach(simili) { s in
                         VStack(alignment: .leading, spacing: 2) {
@@ -64,8 +66,12 @@ struct MonetizzaView: View {
         .refreshable { await aggiorna() }
         .task {
             dati = UserDefaults.standard.data(forKey: chiave).flatMap { try? JSONDecoder().decode(Partner.Dati.self, from: $0) }
-            let r = Originalita.canale(channelId, tutti: store.projects)
-            simili = r.simili; controllati = r.controllati
+            // con tanti video lunghi il confronto dura anche secondi: mai sul filo che disegna lo schermo
+            let id = channelId, tutti = store.projects
+            let conto = Task.detached(priority: .userInitiated) { Originalita.canale(id, tutti: tutti) }
+            let r = await conto.value
+            guard !Task.isCancelled else { return }
+            simili = r.simili; controllati = r.controllati; confronto = false
             if dati.map({ Date().timeIntervalSince($0.quando) > 3_600 }) ?? true { await aggiorna() }
         }
         .sheet(item: $pagina) { WebBrowser(url: $0.url).ignoresSafeArea() }
@@ -131,10 +137,23 @@ struct MonetizzaView: View {
 struct OriginalitaRow: View {
     let project: VideoProject
     let store: AppStore
+    @State private var giudizio: Originalita.Giudizio?
     var body: some View {
-        let g = Originalita.valuta(project, tutti: store.projects)
-        if g.livello > .bene {
-            Label(g.testo + (g.daSolo ? "" : " L'autopilota non lo carica da solo."), systemImage: "square.on.square").font(.footnote).foregroundStyle(.orange)
+        // la riga si vede sempre: se sparisse, il conto non ripartirebbe quando il testo cambia
+        riga.font(.footnote).task(id: Originalita.Chiave(project, tutti: store.projects)) {
+            if giudizio != nil { try? await Task.sleep(nanoseconds: 500_000_000) }   // mentre scrivi non si conta a ogni lettera
+            guard !Task.isCancelled else { return }
+            let p = project, tutti = store.projects
+            let conto = Task.detached(priority: .utility) { Originalita.valuta(p, tutti: tutti) }
+            let g = await conto.value
+            if !Task.isCancelled { giudizio = g }
+        }
+    }
+    @ViewBuilder private var riga: some View {
+        if let g = giudizio, g.livello > .bene {
+            Label(g.testo + (g.daSolo ? "" : " L'autopilota non lo carica da solo."), systemImage: "square.on.square").foregroundStyle(.orange)
+        } else {
+            Label(giudizio == nil ? "Confronto con gli altri video…" : "Diverso dagli altri video del canale", systemImage: "checkmark.seal").foregroundStyle(.secondary)
         }
     }
 }

@@ -9,7 +9,7 @@ giro browser sola CanaliAI/Agents/{BrowserPilot,BrowserCompiti}.swift tools/prov
 giro memoria sola CanaliAI/Agents/Curatore.swift tools/prove/memoria/main.swift
 giro pulizia sola CanaliAI/Store/StorageCleaner.swift tools/prove/pulizia/main.swift
 giro primo-piano sola CanaliAI/Store/PrimoPiano.swift tools/prove/primo-piano/main.swift
-for p in chat/prova.sh fonti/prova.sh sottofondo/prova.sh lingue/run.sh youtube/run.sh canale/prova.sh; do giro "${p%/*}" bash tools/prove/$p; done
+for p in chat/prova.sh caricamenti/prova.sh fonti/prova.sh sottofondo/prova.sh lingue/run.sh youtube/run.sh canale/prova.sh; do giro "${p%/*}" bash tools/prove/$p; done
 giro storie bash tools/tests/storie/run.sh
 giro agenti bash tools/tests/run_agents.sh
 [ ${#male[@]} = 0 ] && echo "TUTTE LE PROVE RIUSCITE" || { echo "FALLITE: ${male[*]}"; exit 1; }

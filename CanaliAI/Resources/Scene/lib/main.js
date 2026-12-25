@@ -268,7 +268,9 @@ function getShot(i) {
   if (built.has(i)) { const b = built.get(i); built.delete(i); built.set(i, b); return b; }
   const s = shots[i], group = new THREE.Group(), host = document.createElement('div'); host.userData = []; labelsEl.appendChild(host); scene.add(group);
   const ctx = { L, mat, esc, builder: () => new Builder(mat, L), label: labelFactory(host), big: (html, o, k) => { if (bigEl.innerHTML !== html) bigEl.innerHTML = html; bigEl.style.opacity = String(o); bigEl.style.transform = `scale(${k})`; } };
-  const env = { L, camera, landscape, lightAt, lens, frameShift, host, esc }, special = s.media.length ? mediaShot : s.duel ? duelShot : null;
+  // fin dove arrivano titolo e sottotitolo (0 = in alto, 1 = in basso), animazione esclusa
+  const underTitle = () => titleEnd;
+  const env = { L, camera, landscape, lightAt, lens, frameShift, underTitle, host, esc }, special = s.media.length ? mediaShot : s.duel ? duelShot : null;
   const update = special ? special(group, s, rng((Number(spec.seed) || 7) * 101 + s.index * 7 + 3), env) : (STYLES[s.style] || STYLES.reveal)(group, s, rng((Number(spec.seed) || 7) * 101 + s.index * 7 + 3), ctx);
   const b = { s, group, host, update, i }; built.set(i, b);
   while (built.size > 3) { const [k, o] = built.entries().next().value; built.delete(k); scene.remove(o.group); o.host.remove(); o.group.traverse((m) => { if (m.geometry) m.geometry.dispose(); if (m.material && !m.material.userData.shared) m.material.dispose(); }); }
@@ -277,7 +279,7 @@ function getShot(i) {
 
 // ---------------------------------------------------------------- testi
 const fitText = (el, max, minK) => { let k = 1; el.style.setProperty('--fit', 1); for (; k > minK; k -= 0.05) { el.style.setProperty('--fit', k.toFixed(2)); const lh = parseFloat(getComputedStyle(el).lineHeight) || 1, inner = el.firstElementChild || el; if (inner.getBoundingClientRect().height <= lh * max * 1.08 && el.scrollWidth <= el.clientWidth + 1) break; } };
-let shown = -1, words = [], times = [], groups = [];
+let titleEnd = 0, shown = -1, words = [], times = [], groups = [];
 function setTexts(s) {
   document.body.classList.toggle('duel', Boolean(s.duel && ['vs', 'azione', 'vittoria'].includes(s.duel.mode)));
   shown = s.index; bigEl.innerHTML = ''; bigEl.style.opacity = '0'; bigEl.className = 'card' + (s.dat && s.dat.type === 'list' ? ' list' : '');
@@ -285,7 +287,11 @@ function setTexts(s) {
   titleEl.innerHTML = s.title ? `<span class="t">${String(s.title).split('').map((c) => `<span class="c">${esc(c)}</span>`).join('')}</span>${s.subtitle ? `<small>${esc(s.subtitle)}</small>` : ''}` : '';
   // parole intere: senza questo il titolo andrebbe a capo a meta' parola
   if (s.title) titleEl.firstElementChild.innerHTML = String(s.title).split(/\s+/).map((w) => `<span class="wd">${[...w].map((c) => `<span class="c">${esc(c)}</span>`).join('')}</span>`).join(' ');
+  if (L.css.anim === 'tracking') titleEl.style.setProperty('--track', '0em');   // non deve contare il fotogramma visto prima
   if (s.title) { fitText(titleEl, landscape ? 3 : s.dat ? 1 : 2, 0.55); if (s.titleScale) titleEl.style.setProperty('--fit', (Number(titleEl.style.getPropertyValue('--fit')) * num(s.titleScale, 1, 0.4, 1)).toFixed(3)); }
+  // il fondo del titolo si misura una volta sola, nel momento in cui le lettere sono piu' larghe: uguale per tutta la scena
+  if (L.css.anim === 'tracking') titleEl.style.setProperty('--track', '0.05em');
+  titleEnd = s.title && titleEl.className.includes('pos-top') ? (titleEl.offsetTop + titleEl.offsetHeight) / innerHeight : 0;
   // sottotitoli parola per parola: gruppi brevi, si accende la parola che la voce sta dicendo
   const tk = String(s.caption || '').split(/\s+/).filter(Boolean); captionEl.classList.toggle('noplate', s.captionPlate === false); groups = [];
     captionEl.innerHTML = `<div class="plate">${tk.map((w) => `<span class="w">${esc(w)}</span>`).join(' ')}</div>`; words = [...captionEl.querySelectorAll('.w')];

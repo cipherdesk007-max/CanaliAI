@@ -120,7 +120,21 @@
     'subscribe', 'unsubscribe', 'disiscriv\\w*', 'join', 'invia\\w*', 'spedisc\\w*', 'manda', 'send', 'submit', 'pubblica(?:re|lo)?', 'publish', 'commenta', 'reply', 'rispondi',
     'condivid\\w*', 'share', 'like', 'mi piace', 'segui', 'follow', 'elimina\\w*', 'cancella\\w*', 'rimuovi\\w*', 'delete', 'remove', 'conferm\\w*', 'confirm\\w*',
     'carica (?:un|il|file|foto|video|immagin\\w*)', 'upload', 'approva', 'firma', 'autorizz\\w*', 'authori[sz]e', 'allow', 'installa', 'vota', 'salva', 'save', 'continua con (?:google|apple|facebook)', 'continue with',
-  ].join('|') + ')(?![a-z0-9])|^(?:post|posta|tweet)$');
+    // ordini, soldi e conti: quello che non si annulla con un tocco
+    "ordine(?! (?:alfabetico|crescente|decrescente|di |per ))", 'order(?! (?:by|status|history|tracking|details))', 'proced(?:i|ere)', 'proceed', 'conclud(?:i|ere)', 'finalizza\\w*', 'finali[sz]e', 'disdi\\w*', 'recedi',
+    'svuota\\w*', 'empty (?:the |your |my )?(?:cart|trash|bin|all)', 'clear all', 'erase', 'wipe', 'disattiva\\w*', 'deactivate', 'disable', 'chiudi (?:il |questo |l\\W ?)?(?:mio )?(?:account|conto|profilo|canale)', 'close (?:my |your |the )?account', 'sospendi', 'revoca\\w*', 'revoke',
+    'trasferi\\w*', 'transfer', 'bonific\\w*', 'prelev\\w*', 'withdraw\\w*', 'versa(?:re|mento)?', 'deposit\\w*', 'ricarica (?:il |la )?(?:conto|carta|credito|saldo)', 'investi(?:re)?', 'scommett\\w*', 'scommessa', 'place (?:a |your |my )?bet', 'riscatta\\w*', 'redeem',
+    'abbonament\\w*', 'subscription', 'rinnov\\w*', 'renew', 'upgrade', 'prova gratuita', 'free trial', 'start (?:your |my )?trial', '(?:rent|hire) (?:now|it)', 'noleggia\\w*', 'annulla (?:l\\W ?|il |la )?(?:ordine|abbonamento|prenotazione|viaggio|volo)', 'cancel (?:my |your |the )?(?:order|booking|subscription|membership|plan)',
+  ].join('|') + ')(?![a-z0-9])|^(?:post|posta|tweet|book|completa|complete|finish|termina|fine|reset|ripristina)$');
+  // pagina con un totale da pagare: ogni bottone che non serve solo a muoversi puo' concludere l'ordine
+  const MONEY = '(?:(?:€|eur|euro|\\$|usd|£|gbp|chf) ?\\d[\\d.,]*|\\d[\\d.,]* ?(?:€|eur|euro|\\$|usd|£|gbp|chf))';
+  const TO_PAY = new RegExp('(?:^|[^a-z])(?:sub)?(?:total[ei]?|totale? (?:ordine|da pagare)|da pagare|importo|amount(?: due)?|saldo dovuto)(?![a-z]).{0,50}?' + MONEY);
+  const HARMLESS = /^(?:x|×|menu|apri menu|chiudi(?: menu)?|close|indietro|back|torna.*|cerca|search|filtr\w*|filters?|ordina (?:per|in) .*|mostra.*|show.*|vedi.*|view.*|leggi.*|read.*|dettagli.*|details|espandi|expand|riduci|collapse|altro|more|aiuto|help|info.*|precedente|previous|home|lingua|language|annulla|cancel|rifiuta.*|reject.*|no,? grazie|no thanks|modifica|edit)$/;
+  let payCache = [0, false];
+  function payPage() {                   // si rilegge al massimo due volte al secondo: la domanda arriva per ogni elemento
+    if (Date.now() - payCache[0] > 500) payCache = [Date.now(), TO_PAY.test(fold([...walkRoots(document)].map(r => r.body ? r.body.innerText : [...r.children].map(c => c.innerText || '').join(' ')).join(' ').slice(0, 60000)))];
+    return payCache[1];
+  }
   const CONSENT = /(?:^|[^a-z0-9])(?:accett\w*|accept\w*|acconsent\w*|consent\w*|i agree|agree|sono d'accordo|ho letto)(?![a-z0-9])/;
   const HREF_RISK = /(?:^|[\/?&=_.-])(?:logout|signout|delete|remove|unsubscribe|checkout|add-?to-?cart|cart|buy|pay|payment|pagamento|login|signin|signup|register|upload|vote|purchase)(?=$|[\/?&=.])/i;
   const SECRET_NAME = /(?:^|[^a-z])(?:pass(?:word|wd|code|phrase)?|pwd|psw|cvv|cvc|csc|cc|card ?(?:number|num|no|holder|expiry)?|credit ?card|numero (?:di |della )?carta|carta di credito|iban|otp|pin|codice di (?:sicurezza|verifica)|security code|scadenza carta|codice fiscale|ssn|token)(?![a-z])/;
@@ -158,7 +172,8 @@
     if (secret(e)) return 'segreto';
     if (isField(e) || e.tagName === 'SELECT') return '';
     const words = allWords(e);
-    const link = closest(e, 'a[href]');
+    let link = closest(e, 'a[href]');
+    if (link && /^(?:#|javascript:|$)/i.test((link.getAttribute('href') || '').trim()) && words.some(w => w.split(' ').length <= 5 && !HARMLESS.test(w)) && payPage()) link = null;   // un bottone travestito da link
     const form = e.form || closest(e, 'form');
     if (isCheck(e)) return words.some(w => CONSENT.test(w)) ? 'consenso' : '';
     const submits = form && e.matches('button:not([type]),button[type=submit],input[type=submit],input[type=image],button[type=""]');
@@ -175,6 +190,7 @@
     }
     if (words.some(w => SENSITIVE.test(w))) return 'azione_sensibile';
     if (words.some(w => CONSENT.test(w))) return 'consenso';
+    if (!e.matches('summary,[role=tab]') && words.some(w => !HARMLESS.test(w)) && payPage()) return 'azione_sensibile';
     // moduli senza <form> o con bottoni "finti": se l'agente ha scritto qualcosa, il bottone potrebbe inviarlo
     if (dirty && !(form && searchForm(form))) return 'invio_modulo';
     return '';

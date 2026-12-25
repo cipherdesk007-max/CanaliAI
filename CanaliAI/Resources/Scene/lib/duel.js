@@ -101,7 +101,7 @@ const aura = (color) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.
 /** env: { L, camera, landscape, lightAt, lens, frameShift, host, esc } */
 export function duelShot(group, s, rand, env) {
   const q = s.duel, { L, camera, landscape } = env, D = s.duration, two = !['solo', 'corsa', 'volo'].includes(q.mode); group.add(arenaSet(q.arena, L, rand));
-  const A = buildFighter(q.a), B = two ? buildFighter(q.b) : null, who = { a: A, b: B }, sgn = { a: 1, b: -1 }, SEP = landscape ? 1.5 : 1.12; group.add(A.root); if (B) group.add(B.root);
+  const A = buildFighter(q.a), B = two ? buildFighter(q.b) : null, who = { a: A, b: B }, sgn = { a: 1, b: -1 }, SEP = landscape ? 1.5 : 1.12; group.add(A.root); if (B) group.add(B.root); for (const f of B ? [A, B] : [A]) f.head.name = 'testa';
   s.eroe = B && q.mode === 'vittoria' && q.vince === 'b' ? B.root : A.root;   // il soggetto della copertina
   if (q.mode === 'vs') s.istante = 0.2;   // il momento in cui la camera guarda proprio lui
   const auras = {}; for (const k of two ? ['a', 'b'] : ['a']) { auras[k] = aura(who[k].F.g); who[k].root.add(auras[k]); }
@@ -133,7 +133,15 @@ export function duelShot(group, s, rand, env) {
   s.sees = () => { const f = who[q.mode === 'vittoria' ? W0 : 'a'] || A; return (f.height * 0.5) / (camera.position.distanceTo(f.core(v)) * Math.tan((camera.fov * Math.PI) / 360)); };
   const TAN = () => Math.tan((camera.fov * Math.PI) / 360), aspect = innerWidth / innerHeight, fit = (w, h) => Math.max(w / 2 / (TAN() * aspect * 0.86), h / 2 / (TAN() * (landscape ? 0.62 : 0.42)));
   const face = (f, k, open) => { f.root.rotation.y = sgn[k] * (Math.PI / 2 - open); };
-  const shot = (x, y, z, r, yaw, lift, sx = 0, sy = landscape ? 0.05 : 0.06) => { camera.position.set(x + Math.sin(yaw) * r, Math.max(0.3, y + lift), z + Math.cos(yaw) * r); camera.lookAt(x, y, z); env.frameShift(sx, sy); env.lens(0.35, r); env.lightAt(x, 0.6, z); };
+  const shot = (x, y, z, r, yaw, lift, sx = 0, sy = landscape ? 0.05 : 0.06) => { camera.position.set(x + Math.sin(yaw) * r, Math.max(0.3, y + lift), z + Math.cos(yaw) * r); camera.lookAt(x, y, z); env.frameShift(sx, clear(x, y, z, sy)); env.lens(0.35, camera.position.distanceTo(tgt.set(x, y, z))); env.lightAt(x, 0.6, z); };
+  /** In verticale il titolo sta sopra: se una testa ci finisce sotto, la camera si allontana un po' e l'immagine scende quanto basta. Vale anche per chi salta. */
+  const tgt = V(), top = V(), highest = () => { camera.updateMatrixWorld(); camera.updateProjectionMatrix(); let m = 1; for (const f of B ? [A, B] : [A]) { f.root.updateMatrixWorld(true); f.head.getWorldPosition(top); top.y += 0.42 * f.F.h; m = Math.min(m, 0.5 - top.project(camera).y / 2); } return m; };
+  const clear = (x, y, z, sy) => {
+    const T = landscape ? 0 : env.underTitle(); if (!T) return sy; camera.clearViewOffset();
+    const lim = T + 0.012 + sy, h = highest(); if (h >= lim) return sy;   // h e lim: altezze senza lo spostamento dell'immagine
+    const c = 0.5, far = clamp((c - h) / Math.max(0.05, c - lim), 1, 1.3); camera.position.sub(tgt.set(x, y, z)).multiplyScalar(far).add(tgt); camera.position.y = Math.max(0.3, camera.position.y); camera.lookAt(x, y, z);
+    return sy - Math.min(0.2, Math.max(0, lim - highest()));
+  };
 
   return (lt) => {
     const t = s.start + lt, k = clamp01(lt / D);

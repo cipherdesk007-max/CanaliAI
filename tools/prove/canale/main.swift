@@ -146,6 +146,10 @@ do {
     var x = c; x.factsChecked = nil; prova(P.decidi(x, tutti: [], adesso: ora).fermo == .fatti, "fatti non controllati: aspetta te")
     x = c; x.fiction = true; prova(P.decidi(x, tutti: [], adesso: ora).fermo == .fantasia, "finzione: mai da sola, anche con factsChecked")
     x = c; x.shots[1].media = ["Esempi/a.jpg"]; prova(P.decidi(x, tutti: [], adesso: ora).fermo == .immagini, "immagini tue: aspetta te")
+    x = c; x.soloAMano = true; prova(P.decidi(x, tutti: [], adesso: ora).fermo == .aMano && P.consiglio(x) != nil, "messo da te nella coda del Mac: l'autopilota non lo carica")
+    var senza = try JSONSerialization.jsonObject(with: JSONEncoder().encode(c)) as! [String: Any]; senza["soloAMano"] = nil
+    prova(try JSONDecoder().decode(VideoProject.self, from: JSONSerialization.data(withJSONObject: senza)).soloAMano == nil, "progetti vecchi: si leggono")
+    prova(Originalita.Chiave(c, tutti: []) == Originalita.Chiave(c, tutti: []) && { var y = c; y.shots[0].narration += " a"; return Originalita.Chiave(y, tutti: []) != Originalita.Chiave(c, tutti: []) }() && Originalita.Chiave(c, tutti: [{ var y = c; y.id = UUID(); y.status = .uploaded; return y }()]) != Originalita.Chiave(c, tutti: []), "il confronto riparte se cambia il testo o esce un altro video")
     x = c; x.voto = -1; prova(P.decidi(x, tutti: [], adesso: ora).fermo == .bocciato && P.consiglio(x) != nil, "bocciato da te: fermo")
     var gemello = c; gemello.id = UUID(); gemello.status = .uploaded; gemello.youtubeVideoId = "y"; gemello.createdAt = ora.addingTimeInterval(-3 * 86_400)
     if case .simile? = P.decidi(c, tutti: [gemello], adesso: ora).fermo { prova(true, "copia di un video gia' uscito: fermo") } else { prova(false, "copia di un video gia' uscito: fermo") }

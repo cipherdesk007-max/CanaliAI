@@ -4,7 +4,7 @@ import Foundation
 /// Quando lo chiedi tu (Editor, chat) si carica sempre: qui si spiega solo cosa conviene guardare prima.
 enum Pubblicazione {
     enum Motivo: Equatable {
-        case modello, bocciato, fantasia, immagini, fatti, simile(String)
+        case modello, bocciato, fantasia, immagini, fatti, aMano, simile(String)
         var testo: String {
             switch self {
             case .modello: "il testo e' quello fisso di prova, non un copione vero"
@@ -12,6 +12,7 @@ enum Pubblicazione {
             case .fantasia: "e' una storia o un'ipotesi di fantasia"
             case .immagini: "contiene immagini tue"
             case .fatti: "i fatti non sono stati controllati"
+            case .aMano: "l'hai mandato tu al Mac e aspetta che lo pubblichi tu"
             case .simile(let s): s
             }
         }
@@ -23,7 +24,8 @@ enum Pubblicazione {
         if p.voto == -1 { return .bocciato }
         if p.fiction == true { return .fantasia }
         if p.shots.contains(where: { $0.media != nil }) { return .immagini }
-        return p.factsChecked == true ? nil : .fatti
+        if p.factsChecked != true { return .fatti }
+        return p.soloAMano == true ? .aMano : nil
     }
 
     struct Decisione: Equatable {
