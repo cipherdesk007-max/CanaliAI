@@ -223,7 +223,7 @@ TEMPLATE = ["Ecco la cosa che quasi nessuno conosce.", "Guardala da vicino: camb
             "Se ti e' piaciuto, iscriviti al canale.", "Ecco il punto che quasi nessuno spiega.", "Guardiamolo con un esempio concreto.",
             "Se ti e' stato utile, iscriviti al canale.", "E adesso il passo successivo."]
 EXAMPLE = ["Su Venere un giorno dura piu' di un anno. Sembra impossibile?", "Su Venere un giorno dura piu' di un anno.", "Venere impiega 243 giorni terrestri per ruotare su se stessa.", "Venere ruota cosi' lentamente che...",
-           "Ma ne bastano 225 per girare intorno al Sole.", "E ruota al contrario: li' il Sole sorge a ovest.", "Segui il canale per altri segreti del sistema solare.",
+           "Ma ne bastano 225 per girare intorno al Sole.", "E ruota al contrario: li' il Sole sorge a ovest.", "Ecco perche' li' un anno finisce prima di un giorno.", "Segui il canale per altri segreti del sistema solare.",
            "Quando scrivi a ChatGPT, lui non cerca la risposta in un archivio.", "Indovina la parola successiva, una alla volta, come il completamento del telefono.",
            "Solo che ha letto una quantita' enorme di testi.", "Cosi' ha imparato quali parole stanno bene insieme.", "Ogni parola nuova dipende da tutte quelle prima.",
            "Ma come fa a scegliere proprio quella giusta?"]
@@ -235,7 +235,7 @@ def is_example(l): return any(similar(l, e) for e in EXAMPLE)
 def echoes(lines): return sum(map(is_example, lines))
 
 # gli esempi divisi per argomento: se il video parla proprio di quello, le stesse parole vanno bene
-EXAMPLE_SCRIPTS = [("Venere pianeti", EXAMPLE[:7]), ("ChatGPT chatbot intelligenza artificiale modelli linguistici reti neurali AI", EXAMPLE[7:13])] + [(e, [e]) for e in EXAMPLE[13:]]
+EXAMPLE_SCRIPTS = [("Venere pianeti", EXAMPLE[:8]), ("ChatGPT chatbot intelligenza artificiale modelli linguistici reti neurali AI", EXAMPLE[8:14])] + [(e, [e]) for e in EXAMPLE[14:]]
 def echoes_line(line, ex):
     if similar(line, ex): return True
     e, l = content(ex), content(line)

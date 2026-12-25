@@ -1,4 +1,4 @@
-# YT Manager AI
+# YT Manager AI 3.0
 
 Prima si chiamava CanaliAI: progetto, cartelle, file, bundle ID e il programma `CanaliAI-PC` hanno ancora il vecchio nome, così aggiornando non si perde niente.
 
@@ -6,7 +6,7 @@ App per iPhone (pensata per iPhone 15 Pro Max) che gestisce più canali YouTube.
 scrivono, dirigono e pubblicano video brevi con animazioni 3D e voce sintetica.
 
 ```
-Analista → Stratega → Sceneggiatore ⇄ Critico → Regista → QA → Voce + musica → Rendering 3D → Editore → YouTube
+Analista → Stratega → Ricercatore → Sceneggiatore ⇄ Critico → Regista → QA → Voce + musica → Rendering 3D → Editore → YouTube
                 ↑                                                                                  │
                 └──── memoria del canale + statistiche (visualizzazioni) ◄────────────────────────┘
 ```
@@ -23,9 +23,9 @@ cd ~/Desktop/CanaliAI
 
 Poi in Xcode premi ▶ con l'iPhone collegato. Per avere il file `.ipa`: `./build-ipa.sh`.
 
-**Una volta collegato l'account, fa tutto da solo:** l'Analista legge il canale (descrizione e ultimi titoli) e ne ricava nicchia,
-tono, lingua e stile. Poi l'autopilota crea, renderizza, programma e carica i video; con la *Modalita' continua*
-ricomincia ogni N ore.
+**Una volta collegato l'account** l'Analista legge il canale (descrizione e ultimi titoli) e ne ricava nicchia, tono, lingua e stile.
+Poi decidi tu quanto lasciar fare, canale per canale (vedi *Chi decide*): un canale nuovo parte da *Insieme*, cioe' l'app propone e prima di
+pubblicare aspetta il tuo ok. Solo con *Fa tutto lui* l'autopilota crea, programma e carica da solo, a giri se accendi la *Modalita' continua*.
 
 ## Cosa c'è dentro
 
@@ -35,14 +35,15 @@ ricomincia ogni N ore.
 | **Motore AI** | Il modello gira dentro l'iPhone con MLX, senza server: da 2, 4 o 9 miliardi di parametri secondo la memoria libera davvero (*Chip e prestazioni*). Quello da 2 miliardi usa gli adattatori imparati sul Mac. Dove c'è, si può usare Apple Intelligence. Vedi `docs/motore.md`. | `Agents/MLXEngine.swift`, `Agents/ModelTier.swift` |
 | **Fonti** | Prima di scrivere legge Wikipedia e Wikidata, notizie (GDELT), siti ufficiali e i loro feed, wiki di settore e i link mandati in chat. I numeri e i nomi detti da due siti indipendenti sono confermati, gli altri si dicono con "secondo ..."; le voci restano voci. Il testo delle pagine e' solo un dato: gli ordini per l'AI fanno scartare la pagina. Rispetta robots.txt, pause e blocchi. Senza internet usa le copie su disco e i fatti in memoria. Prove: `tools/prove/fonti/prova.sh`. | `Agents/Fonti/`, `Agents/Grounding.swift` |
 | **Regole** | Le regole di `cinematic-3d-video` (un eroe per scena, camera sempre in movimento, max 6 parole a schermo, scene ≥ 2 s, palette di 3 colori, area sicura degli Shorts) sono istruzioni per gli agenti **e** controlli automatici del QA. | `Agents/RuleBook.swift` |
-| **3D** | Motore Three.js costruito sul template di `cinematic-3d-video` (MIT), con 5 stili: rivelazione titolo, prodotto girevole, volo nel tunnel, città di cubi, sfere astratte. Gli agenti scrivono solo uno *spec* JSON e la pagina lo trasforma in scene. Le scene pulsano col volume della voce. | `Resources/Scene/index.html` |
+| **3D** | Motore Three.js costruito sul template di `cinematic-3d-video` (MIT), con 4 stili: rivelazione titolo, prodotto girevole, volo nel tunnel, città. Si vede quello che la frase nomina; se il video non nomina niente si vede solo il luogo, mai una forma astratta (le sfere restano solo per aprire i video vecchi). Gli agenti scrivono solo uno *spec* JSON e la pagina lo trasforma in scene. Le scene pulsano col volume della voce. | `Resources/Scene/index.html` |
 | **Rendering** | Come `render.mjs`, ma sull'iPhone: orologio virtuale, `window.seek(t)` fotogramma per fotogramma in una WKWebView, poi H.264 con AVAssetWriter. 1080×1920 o 1920×1080, 30 fps. | `Render/SceneRenderer.swift` |
 | **Voci** | Voce naturale Supertonic 3, già dentro l'app (circa 400 MB: niente da scaricare): più prese per frase e si tiene la migliore. Riserva: voci di Apple o la tua **Voce personale**. Ogni frase decide la durata della sua scena. | `Voice/`, `Render/VoiceEngine.swift` |
 | **YouTube multi-account** | OAuth con PKCE, un login per canale (anche brand account), token nel Portachiavi. Caricamento "resumable", pubblicazione programmata, flag "contenuto sintetico" attivo. | `YouTube/` |
 | **Chat** | Una conversazione per canale piu' quella generale (menu in alto a sinistra), ognuna con la sua memoria: "fai uno Short" vale per quel canale. I lavori sono schede vive da toccare. Si puo' scrivere sempre: i messaggi vanno in coda (si tolgono o si riscrivono), Stop ferma la risposta; "stato", "ferma", "pubblica", "mostra" funzionano anche durante un rendering, senza modello. Un video va online solo con un ordine chiaro ("pubblicalo"); nel dubbio, e per i comandi rimasti in pausa, compare il pulsante Pubblica (`OrdineChiaro` in `Agents/ChatBrain.swift`). Prova su Linux: `tools/prove/chat/prova.sh`. | `Store/ChatStore.swift`, `Store/ChatCoda.swift`, `Store/Conversazioni.swift`, `Views/ChatView.swift` |
 | **Memoria che migliora** | Per ogni canale: quello che dici tu, consigli del Critico, correzioni del QA, confronto tra video più e meno visti. Un curatore senza AI unisce i doppioni, toglie le lezioni contraddette o vecchie, tiene quelle confermate da visualizzazioni e 👍, e mette nei prompt solo quelle utili per argomento e ruolo. Si impara solo da testi controllati e mai da video bocciati. Si vede e si corregge in *Canali > canale > Memoria*. | `Agents/Curatore.swift`, `Store/MemoriaCanale.swift` |
 | **Aggiornamento e pulizia** | Al primo avvio di ogni versione fa una copia di riserva di canali, piano, chat, conversazioni, modifiche da confermare, lavori su YouTube, regole e impostazioni e la rilegge; poi toglie da sola gli avanzi sicuri (rendering interrotti, scaricamenti a metà) e le copie scaricate di ciò che adesso è dentro l'app, dopo aver provato quella nuova. Canali collegati, video, copertine, voci tradotte, fatti e lavori del Mac non sono mai avanzi; se qualcosa non torna non cancella e te lo scrive in chat. Tutte le fonti insieme stanno in 20 MB: oltre, escono le piu' vecchie. Video, modelli e tutto quello che non riconosce si tolgono solo con la tua conferma, in *Impostazioni > Spazio e pulizia*. | `Store/Archivio.swift`, `Store/Migrazione.swift`, `Store/Aggiornamento.swift`, `Store/StorageCleaner.swift`, `Store/Pulizia.swift` |
-| **Critico** | Dà un voto al copione (gancio, fatti, ritmo); sotto 7/10 lo fa riscrivere. Ogni agente riprova da solo se il JSON non è valido. | `Agents/Agents.swift` |
+| **Calore** | Un video tiene un ritmo regolare dall'inizio e rallenta se il telefono scalda, si carica o e' in risparmio energetico; il calore non cambia modello. Quanto scalda davvero lo misura il diario in *Chip e prestazioni*. | `Store/Ritmo.swift`, `Store/DiarioCalore.swift` |
+| **Critico** | Dà un voto al copione (gancio, fatti, ritmo); sotto 7/10 si riscrivono solo le frasi deboli (`ritocca`), e solo se vengono meglio. L'ultima frase risponde al gancio: nessun invito a iscriversi. Ogni agente riprova da solo se il JSON non è valido. | `Agents/Agents.swift` |
 | **Sottotitoli** | Parola per parola, a gruppi di 4, con animazione "pop" e la parola detta colorata: la tecnica dei migliori Shorts. | `Resources/Scene/index.html` |
 | **Musica ed effetti** | Generati dall'app secondo stile e atmosfera, con i tagli sul battito; si abbassano quando parla la voce; nessun copyright. | `Render/MusicEngine.swift`, `Render/SFXEngine.swift`, `Render/AudioMaster.swift` |
 | **Storie e duelli** | "Un robot contro un drago", "inventa una storia su…": 8 campioni 3D originali, 4 arene, mosse, rallentatore, barre e suoni sull'impatto. Con personaggi famosi ("Naruto contro Iron Man") il video ne parla per nome con i fatti delle fonti e un finale dichiarato come ipotesi, ma in scena restano i campioni originali. Persone vere: solo fatti. Foto e video tuoi entrano dopo la conferma dei diritti. Finzione e immagini tue non si caricano mai da sole. | `Agents/Storie.swift`, `Agents/Racconti.swift`, `Store/StorieStore.swift`, `Store/MediaScena.swift`, `lib/duel.js` |
@@ -50,7 +51,7 @@ ricomincia ogni N ore.
 | **Copertine** | Tre proposte per ogni video: soggetto 3D della scena e 2-4 parole enormi, prese dal copione. Il voto si misura sui pixel a 160 px. Short: anche 1080x1920, messa a elaborazione finita. Si scelgono e riscrivono nell'Editor (serve il canale verificato su youtube.com/verify). | `Resources/Scene/copertina.js`, `Render/CopertinaMaker.swift`, `Agents/TestoCopertina.swift` |
 | **Altre lingue** | Per canale: titolo, descrizione, sottotitoli .srt e, se vuoi, audio doppiato. Ogni riga tradotta passa i controlli (numeri, nomi, lingua) o non va online. L'audio si carica a mano da YouTube Studio: l'API non lo permette. | `Agents/Traduttore.swift`, `Store/Sottotitoli.swift`, `Render/Doppiaggio.swift`, `YouTube/YouTubeExtra.swift` |
 | **Addestramento** | Distillazione da un modello grande + LoRA sul Mac; esempi scritti a mano già pronti. Vedi `training/README.md`. | `training/` |
-| **Editor** | Titolo, descrizione, tag, data di uscita; scene modificabili (stile, forma, narrazione, testo), anteprima 3D dal vivo, rendering, condivisione, caricamento. | `Views/EditorView.swift` |
+| **Editor** | Titolo, descrizione, tag, data di uscita; scene modificabili (stile, oggetto, narrazione, testo), anteprima 3D dal vivo, rendering, condivisione, caricamento. | `Views/EditorView.swift` |
 
 ## Da Off Grid AI e colibri
 
@@ -75,7 +76,7 @@ cd CanaliAI && ./tools/adattatore_incluso.sh && ./tools/voce_inclusa.sh && xcode
 
 `setup.sh` fa tutto questo da solo: installa XcodeGen, crea `Local.xcconfig` con il tuo Team e un bundle ID unico,
 scarica i pacchetti Swift e apre Xcode. Funziona anche con un Apple ID gratuito (l'app scade dopo 7 giorni e va reinstallata con ▶).
-Con l'account sviluppatore a pagamento rispondi "s": l'app avrà più memoria, così regge anche Qwen3 8B.
+Con l'account sviluppatore a pagamento rispondi "s": l'app avrà più memoria per i modelli più grandi.
 Al primo avvio Xcode chiede di fidarsi della macro `MLXHuggingFace`: clicca *Trust & Enable*.
 
 **Senza Mac (GitHub Actions):** metti la cartella in un repository GitHub. Il workflow `.github/workflows/build-ipa.yml`
@@ -139,10 +140,11 @@ Per provare il motore 3D su un computer: `node render.mjs CanaliAI/Resources/Sce
 
 ## Prove
 
-- `bash tools/prove/tutte.sh`: tutta la logica in Swift (chat e coda, browser, fonti, pulizia, storie, agenti, lingue, YouTube con un server finto). Su Linux: `SWC="percorso/swiftc ..."`.
+- `bash tools/prove/tutte.sh`: tutta la logica in Swift (chat e coda, browser, fonti, pulizia, storie, agenti, lingue, YouTube con un server finto). Su Linux: `SWC="percorso/swiftc ..."`. Le versioni di MLX in `project.yml` sono fisse: si cambiano a mano, dopo aver provato.
 - `bash tools/tests/scene/run.sh`, `node tools/prove/copertine/immagini.js`, `node tools/prove/duelli/titoli.js`, `node tools/prove/browser/soldi.js`: scene, copertine, titoli dei duelli e conferme del browser in Chrome (variabili `PLAYWRIGHT` e `CHROME`).
 - `bash tools/tests/audio/run.sh`, `python3 tools/tests/check_scene_contract.py`, `python3 tools/tests/check_palettes.py`, `python3 tools/tests/test_script.py`.
 - Programma del Mac: `training/pc/tests/tutte_insieme.sh`, con `TELEFONO_FINTO` (da `training/pc/tests/telefono_swift/compila.sh`) confronta scena e audio col codice dell'app.
+
 ## Prova sul telefono simulato
 
 `.github/workflows/telefono.yml` parte a mano (*Actions → Prova sul telefono*) o con un push su un ramo `telefono/...`. Accende un iPhone

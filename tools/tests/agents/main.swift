@@ -120,19 +120,28 @@ do {
     check(Shot().isBlank && Shot(narration: "Nuova frase.").isBlank && !Shot(narration: "a").isBlank && !Shot(title: "a").isBlank, "scene vuote")
     do { _ = try await t.outliner(topic: topic, channel: ch); check(false, "scaletta finta") } catch { print("  scaletta -> \(error.localizedDescription)") }
     // regista: titoli senza senso corretti, forma diversa dal video prima, numero di scene giusto
-    let dir = "{\"shots\": [{\"style\": \"reveal\", \"hero\": \"knot\", \"title\": \"ECCOCI IN FUORI\"}, {\"style\": \"turntable\", \"hero\": \"knot\", \"title\": \"Cambia la materia\", \"subtitle\": \"vai oltre\"}, {\"style\": \"city\", \"title\": \"Milioni di anni\"}, {\"style\": \"orbs\", \"title\": \"Iscriviti\"}]}"
+    let dir = "{\"shots\": [{\"style\": \"reveal\", \"hero\": \"knot\", \"title\": \"ECCOCI IN FUORI\"}, {\"style\": \"turntable\", \"hero\": \"knot\", \"title\": \"Cambia la materia\", \"subtitle\": \"vai oltre\"}, {\"style\": \"city\", \"title\": \"Milioni di anni\"}, {\"style\": \"orbs\", \"title\": \"Il sale resta\"}]}"
     var (r, _) = team([dir])
-    r.memory.recentHeroes = [.knot]; r.memory.seed = 5
-    let ls = ["Perche' il mare sa di sale?", "La pioggia scioglie i sali delle rocce.", "I fiumi li portano al mare da milioni di anni.", "Segui il canale."]
+    r.memory.seed = 5
+    let ls = ["Perche' il mare sa di sale?", "La pioggia scioglie i sali delle rocce.", "I fiumi li portano al mare da milioni di anni.", "Cosi' l'acqua se ne va e il sale resta."]
     let shots = await r.director(script: .init(youtubeTitle: topic, description: "", tags: [], lines: ls), channel: ch)
     print("  regia:", shots.map { "\($0.style.rawValue)/\($0.hero.rawValue) [\($0.title)|\($0.subtitle)]" })
     check(shots.map(\.narration) == ls, "la narrazione resta quella scritta")
-    check(shots[0].hero != .knot && shots[1].hero != shots[0].hero, "forme ripetute")
+    check(shots.map(\.style) == [.reveal, .turntable, .city, shots[3].style] && ShotStyle.nuovi.contains(shots[3].style) && shots[3].style != .orbs, "sfere astratte chieste dal modello: \(shots.map(\.style.rawValue))")
     for (i, s) in shots.enumerated() where i < 3 { check(ScriptParser.allFrom(s.title, ls[i] + (i == 0 ? topic : "")), "titolo fuori tema: \(s.title)") }
-    check(shots[2].title == "Milioni di anni" && shots[3].title == "Iscriviti", "titoli buoni da tenere")
+    check(shots[2].title == "Milioni di anni" && shots[3].title == "Il sale resta", "titoli buoni da tenere")
     let (z, _) = team(["niente"])
     let auto = await z.director(script: .init(youtubeTitle: topic, description: "", tags: [], lines: ls), channel: ch)
     check(auto.count == 4 && auto[0].style == .reveal && !auto[0].title.isEmpty, "regia di riserva")
+    for seme in 0..<12 {   // mai sfere astratte, nemmeno per ripiego; l'ultima scena non chiede di iscriversi
+        var (y, _) = team(["niente"]); y.memory.seed = seme
+        let u = await y.director(script: .init(youtubeTitle: topic, description: "", tags: [], lines: ls + ls), channel: ch)
+        var pv = VideoProject(channelId: ch.id, topic: "x"); pv.shots = u; _ = RuleBook.enforce(&pv, channel: ch)
+        check(!pv.shots.contains { $0.style == .orbs || $0.title == "Iscriviti" } && !zip(pv.shots, pv.shots.dropFirst()).contains { $0.style == $1.style }, "ripiego: \(pv.shots.map(\.style.rawValue))")
+    }
+    var vecchio = VideoProject(channelId: ch.id, topic: "x"); vecchio.shots = [Shot(style: .orbs, narration: "a"), Shot(style: .orbs, narration: "b"), Shot(style: .orbs, narration: "c")]
+    _ = RuleBook.enforce(&vecchio, channel: ch); check(vecchio.shots.count == 3 && vecchio.shots[1].style == .orbs && vecchio.shots[2].style != .orbs, "video vecchio: \(vecchio.shots.map(\.style.rawValue))")
+    for t in [RuleBook.writerRules, RuleBook.directorRules, RuleBook.hookRules(.fatto, long: false)] { check(!t.contains("orbs") && !t.contains("invita") && !t.contains("invito all"), "regole vecchie: \(t)") }
     // la regola del QA non inventa piu' scene
     var empty = VideoProject(channelId: ch.id, topic: "x")
     _ = RuleBook.enforce(&empty, channel: ch)

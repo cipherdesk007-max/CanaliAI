@@ -132,7 +132,7 @@ extension Indicazioni {
         p.tags.removeAll { vietata($0) }
 
         func scena(_ f: String, vicino i: Int) -> Shot {
-            var s = Shot(style: .orbs, hero: .sphere, narration: f, title: ScriptParser.keyPhrase(f))
+            var s = Shot(style: i == 0 ? .reveal : .flythrough, narration: f, title: ScriptParser.keyPhrase(f))
             s.chapter = p.shots[min(i, p.shots.count - 1)].chapter
             return s
         }

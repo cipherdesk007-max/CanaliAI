@@ -285,7 +285,7 @@ enum ScriptParser {
     /// Gli esempi dentro ai prompt: un modello piccolo a volte li ricopia invece di scrivere.
     static let example = ["Su Venere un giorno dura piu' di un anno. Sembra impossibile?", "Su Venere un giorno dura piu' di un anno.",
                           "Venere impiega 243 giorni terrestri per ruotare su se stessa.", "Venere ruota cosi' lentamente che...", "Ma ne bastano 225 per girare intorno al Sole.",
-                          "E ruota al contrario: li' il Sole sorge a ovest.", "Segui il canale per altri segreti del sistema solare.",
+                          "E ruota al contrario: li' il Sole sorge a ovest.", "Ecco perche' li' un anno finisce prima di un giorno.", "Segui il canale per altri segreti del sistema solare.",
                           "Quando scrivi a ChatGPT, lui non cerca la risposta in un archivio.",
                           "Indovina la parola successiva, una alla volta, come il completamento del telefono.",
                           "Solo che ha letto una quantita' enorme di testi.", "Cosi' ha imparato quali parole stanno bene insieme.",
@@ -296,7 +296,7 @@ enum ScriptParser {
     }
     /// Gli esempi divisi per argomento: se il video parla proprio di quello, le stesse parole vanno bene.
     static let exampleScripts: [(about: String, lines: [String])] = [
-        ("Venere pianeti", Array(example.prefix(7))),
+        ("Venere pianeti", Array(example.prefix(8))),
         ("ChatGPT chatbot intelligenza artificiale modelli linguistici reti neurali AI", Array(example.suffix(6))),
     ] + HookType.allCases.map { ($0.example, [$0.example]) }
     /// La frase dice la stessa cosa dell'esempio, anche con qualche parola cambiata.

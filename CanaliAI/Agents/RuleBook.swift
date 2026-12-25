@@ -10,18 +10,17 @@ enum RuleBook {
     - La camera si muove sempre, lentamente. Ogni shot dura almeno 2 secondi.
     - Testo a schermo: massimo 6 parole per cartello; il titolo entra dopo l'eroe e resta almeno 2 s.
     - Palette di tre colori: nero bluastro di base, un accento dominante, un accento contrastante.
-    - Il primo shot apre con una rivelazione (stile "reveal"); l'ultimo chiude con un invito all'azione.
+    - Il primo shot apre con una rivelazione (stile "reveal"); l'ultimo mostra la risposta al gancio.
     - Varia gli stili: non usare lo stesso stile in due shot consecutivi.
     - Formato verticale: niente testo nel 15% in basso e nel 10% in alto (interfaccia di YouTube Shorts).
-    Stili disponibili: reveal, turntable, flythrough, city, orbs.
-    Forme eroe disponibili: knot, sphere, crystal, cube, torus, capsule.
+    Stili disponibili: reveal, turntable, flythrough, city.
     """
 
     static let writerRules = """
     REGOLE DI SCRITTURA:
     - Contenuto originale e utile: fatti verificabili, nessuna promessa ingannevole, nessun clickbait falso.
     - Frasi brevi da leggere ad alta voce, una per shot, massimo 22 parole ciascuna.
-    - Gancio forte nella prima frase, chiusura con invito a iscriversi.
+    - Gancio forte nella prima frase; l'ultima gli risponde. Niente saluti e niente inviti a iscriversi.
     - Ogni video deve essere diverso dai precedenti del canale (YouTube penalizza i contenuti ripetitivi).
     """
 
@@ -33,7 +32,7 @@ enum RuleBook {
             + "Tipo: \(hook.rawValue), per esempio (non copiarlo) \"\(hook.example)\" Mai iniziare con \"Ciao\", \"Oggi\", \"In questo video\"."
         let rhythm = long
             ? "\nRITMO: entro la terza frase di' cosa capira' chi guarda. Chiudi con una curiosita' che si risolve dopo."
-            : "\nRITMO: 5-7 frasi, 60-110 parole in tutto. Ogni frase aggiunge un fatto nuovo. L'ultima frase risponde al gancio e invita a seguire in poche parole."
+            : "\nRITMO: 5-7 frasi, 60-110 parole in tutto. Ogni frase aggiunge un fatto nuovo. L'ultima frase risponde al gancio."
         return start + rhythm
     }
 
@@ -172,13 +171,13 @@ enum RuleBook {
                 p.shots[i].style = .reveal
                 if p.shots[i - 1].style == .reveal {
                     let avoid = i > 1 ? p.shots[i - 2].style : .reveal
-                    p.shots[i - 1].style = [ShotStyle.orbs, .flythrough, .city].first { $0 != avoid } ?? .orbs
+                    p.shots[i - 1].style = [ShotStyle.flythrough, .city, .turntable].first { $0 != avoid } ?? .flythrough
                 }
                 continue
             }
             if i > 0, p.shots[i].style == p.shots[i - 1].style {
-                let all = ShotStyle.allCases
-                let next = all[(all.firstIndex(of: p.shots[i].style)! + 1) % all.count]
+                let all = ShotStyle.nuovi
+                let next = all[((all.firstIndex(of: p.shots[i].style) ?? 0) + 1) % all.count]
                 issues.append("shot \(i + 1): stile ripetuto, cambiato in \(next.rawValue)")
                 p.shots[i].style = next
             }

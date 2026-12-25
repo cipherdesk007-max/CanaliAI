@@ -251,7 +251,7 @@ def _data(v):
 
 
 def _regia(scene):
-    return {"shots": [{"hero": s.get("hero"), "style": s.get("style"), "subtitle": s.get("subtitle", ""),
+    return {"shots": [{"style": s.get("style"), "subtitle": s.get("subtitle", ""),
                        "title": s.get("title", "")} for s in scene]}
 
 

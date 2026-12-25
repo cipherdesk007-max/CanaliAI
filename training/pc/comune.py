@@ -2,7 +2,7 @@
 import json, os, threading, time
 from pathlib import Path
 
-VERSIONE = "2.0"
+VERSIONE = "3.0"
 PORTA = 8765
 BASE = os.environ.get("BASE", "Qwen/Qwen3.5-2B")
 HERE = Path(__file__).resolve().parent

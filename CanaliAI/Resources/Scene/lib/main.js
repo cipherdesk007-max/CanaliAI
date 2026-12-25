@@ -18,7 +18,7 @@ const DEMO = {
     { style: 'flythrough', duration: 4, title: '', caption: 'Ogni idea viaggia tra miliardi di neuroni.' },
     { style: 'turntable', duration: 4, title: 'Quanta energia usa', caption: 'Consuma il 20 per cento della tua energia.' },
     { style: 'city', duration: 4, title: '', caption: 'E come una citta con le luci sempre accese.' },
-    { style: 'orbs', duration: 4, title: 'Iscriviti', subtitle: 'nuovo video ogni giorno', caption: 'Iscriviti per il prossimo video.' },
+    { style: 'turntable', duration: 4, title: 'Non dorme mai', subtitle: '', caption: 'Ecco perche il cervello non si spegne mai.' },
   ],
 };
 const query = new URLSearchParams(location.search), LIVE = query.has('live');
@@ -76,10 +76,11 @@ const DURATION = shots[shots.length - 1].end;
 
 // ---------------------------------------------------------------- cosa si vede in ogni shot
 {
-  // l'oggetto lo decide la frase detta; se non nomina niente: quello dell'argomento, poi l'ultimo nominato, poi una forma neutra. Mai un oggetto a caso.
+  // l'oggetto lo decide la frase detta; se non nomina niente: quello dell'argomento, poi l'ultimo nominato, poi un altro nominato nel video.
+  // Se tutto il video non nomina niente si vede solo il luogo: mai un oggetto a caso, mai una forma astratta.
   const own = scoreObjects(spec.topic), all = scoreObjects(SHOTS.map((s) => `${s.title || ''} ${s.caption || ''}`).join(' '));
   const main = (own.find(([, q]) => q >= NAMED) || all.find(([, q]) => q >= NAMED) || [''])[0], used = {}; let prev = '', prev2 = '', last = '', dataUsed = 0;
-  const NEUTRAL = ['sphere', 'torus', 'cube', 'knot'], neutral = (h, i) => { const k = NEUTRAL.includes(h) ? h : NEUTRAL[i % 4]; return k === prev ? NEUTRAL[(NEUTRAL.indexOf(k) + 1) % 4] : k; };
+  const LUOGHI = ['flythrough', 'city'], nominati = all.map(([x]) => x);
   shots.forEach((s, i) => {
     if (s.duel || s.media.length) { s.dat = null; s.obj = ''; return; }
     let k = OBJECTS[s.object] ? s.object : '';
@@ -91,7 +92,8 @@ const DURATION = shots[shots.length - 1].end;
       else if (last && last !== prev) k = last;
       else if (!main && sc.length && sc[0][0] !== prev) k = sc[0][0];
     }
-    s.obj = k || neutral(s.hero, i); used[s.obj] = (used[s.obj] || 0) + 1; prev2 = prev; prev = s.obj;
+    if (!k && spec.autoObjects !== false) k = nominati.find((x) => x !== prev) || nominati[0] || '';
+    s.obj = k; if (!k && !OBJECTS[s.object]) s.style = s.style in { flythrough: 1, city: 1 } ? s.style : LUOGHI[i % 2]; used[s.obj] = (used[s.obj] || 0) + 1; prev2 = prev; prev = s.obj;
     s.dat = cleanData(s.data) || (s.data === undefined && spec.autoData !== false && dataUsed < Math.ceil(shots.length / 2) ? cleanData(dataFromText(s.caption)) : null);
     if (s.dat) dataUsed++;
   });
@@ -164,15 +166,14 @@ function drawOn(hero, lt, first) {   // progetto tecnico: le linee si tracciano,
 
 /** Il soggetto: oggetto + riflesso nel pavimento lucido + eventuale didascalia tecnica. */
 function subject(group, s, size, base, mirror, label) {
-  const hero = buildObject(s.obj, mat, L, size), half = hero.userData.half; s.sees = () => (half * hero.getWorldScale(new THREE.Vector3()).y) / (camera.position.distanceTo(hero.getWorldPosition(new THREE.Vector3())) * Math.tan((camera.fov * Math.PI) / 360)); const known = hero.userData.known; group.add(hero); s.eroe = hero;
+  const hero = s.obj ? buildObject(s.obj, mat, L, size) : Object.assign(new THREE.Group(), { userData: { half: size / 2, width: 0, label: '', known: false } }), half = hero.userData.half; if (s.obj) s.sees = () => (half * hero.getWorldScale(new THREE.Vector3()).y) / (camera.position.distanceTo(hero.getWorldPosition(new THREE.Vector3())) * Math.tan((camera.fov * Math.PI) / 360)); const known = hero.userData.known; group.add(hero); if (s.obj) s.eroe = hero;
   let twin = null; if (mirror) { twin = new THREE.Group(); twin.scale.y = -1; const c = hero.clone(true); twin.add(c); twin.userData.c = c; group.add(twin); }
   const call = L.name === 'blueprint' && known && !s.dat ? label('call') : null;
   const float = L.name === 'documentary' || L.name === 'nature' || L.name === 'cinematic' ? 0.015 : 0.05, y0 = base + half + (float > 0.02 ? 0.12 : 0.02);
   return { hero, half, y: y0, width: hero.userData.width, update(lt, spin = 1) {
     const { low } = audio(s.start + lt), ry = enter(hero, lt, s, y0);
     hero.position.y += Math.sin(lt * 1.3) * float; hero.scale.multiplyScalar(1 + low * 0.025);
-    // oggetti riconoscibili: oscillano davanti alla camera; forme astratte: girano
-    hero.rotation.y = ry + (known ? Math.sin(lt * 0.75 * EN - 0.5) * 0.5 * spin : lt * 0.7 * EN);
+    hero.rotation.y = ry + Math.sin(lt * 0.75 * EN - 0.5) * 0.5 * spin;
     const h = hero.userData.hands; if (h) { h[2].rotation.z = 2.2 - lt * 1.05; h[1].rotation.z = -0.6 - lt * 0.09; }
     if (L.enter === 'draw') drawOn(hero, lt, s.index === 0);
     if (twin) { twin.userData.c.position.copy(hero.position); twin.userData.c.rotation.copy(hero.rotation); twin.userData.c.scale.copy(hero.scale); }

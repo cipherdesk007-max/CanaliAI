@@ -11,10 +11,10 @@ packages:
     exactVersion: 3.33.0   # fissa: il formato degli adattatori e le API usate in MLXEngine.swift sono verificati su questa
   MLXSwift:
     url: https://github.com/ml-explore/mlx-swift
-    from: "0.33.0"
+    exactVersion: 0.33.1   # fissa: quella delle build riuscite del 25/12/2026 (mlx-swift-lm 3.33.0 accetta 0.33.x)
   SwiftTransformers:
     url: https://github.com/huggingface/swift-transformers
-    from: "1.3.0"
+    exactVersion: 1.4.0    # fissa: quella delle stesse build
   # voce neurale: ONNX Runtime 1.24.2 di Microsoft, copiato nel progetto (vedi Packages/OnnxRuntime/LEGGIMI.md)
   OnnxRuntime:
     path: Packages/OnnxRuntime

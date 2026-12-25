@@ -77,7 +77,7 @@ struct EditorView: View {
                 }
                 .onDelete { p.shots.remove(atOffsets: $0) }
                 .onMove { p.shots.move(fromOffsets: $0, toOffset: $1) }
-                Button { p.shots.append(Shot(style: .orbs)) } label: {
+                Button { p.shots.append(Shot(style: .flythrough)) } label: {
                     Label("Aggiungi scena", systemImage: "plus")
                 }
             } header: {
@@ -175,7 +175,7 @@ struct ShotEditor: View {
                 Spacer()
                 Text(String(format: "%.1f s", shot.duration)).font(.caption).foregroundStyle(.secondary)
             }
-            Picker("Stile 3D", selection: $shot.style) { ForEach(ShotStyle.allCases) { Text($0.label).tag($0) } }
+            Picker("Stile 3D", selection: $shot.style) { ForEach(shot.style == .orbs ? ShotStyle.allCases : ShotStyle.nuovi) { Text($0.label).tag($0) } }
             Picker("Oggetto", selection: $shot.object) {
                 Text("Automatico (dalla frase)").tag(String?.none)
                 ForEach(SceneObject.all) { o in Text(o.label).tag(String?.some(o.id)) }

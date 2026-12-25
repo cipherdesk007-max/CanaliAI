@@ -229,19 +229,9 @@ export function noise3(seed) {
   return (x, y, z) => { const X = Math.floor(x), Y = Math.floor(y), Z = Math.floor(z), u = f(x - X), w = f(y - Y), q = f(z - Z), h = (i, j, k) => v[p[p[p[(X + i) & 255] + ((Y + j) & 255)] + ((Z + k) & 255)]]; return l(l(l(h(0, 0, 0), h(1, 0, 0), u), l(h(0, 1, 0), h(1, 1, 0), u), w), l(l(h(0, 0, 1), h(1, 0, 1), u), l(h(0, 1, 1), h(1, 1, 1), u), w), q); };
 }
 
-// forme astratte del regista (hero): restano valide, ma sono composizioni pulite e non piu' il nodo sfocato
-const ABSTRACT = {
-  knot: (b) => { b.tor(1.0, 0.2, 'metal', '#d9dde3'); b.tor(0.72, 0.16, 'plastic', '#d3213a').rot(1.2, 0.4, 0); b.tor(0.46, 0.12, 'gold', '#ffc75a').rot(0.4, 1.2, 0); b.sph(0.2, 'plastic', '#1c4163'); },
-  sphere: (b) => { b.sph(0.95, 'plastic', '#d3213a'); b.noLine = true; b.tor(1.3, 0.05, 'metal', '#d9dde3').rot(1.2, 0.3, 0); b.sph(0.2, 'gold', '#ffc75a').at(1.12, 0.55, 0.35); },
-  crystal: (b) => OBJECTS.gem[3](b),
-  cube: (b) => { const c = ['#d3213a', '#1c4163', '#f7f4ee', '#ffc93c']; for (let i = 0; i < 27; i++) b.box(0.66, 0.66, 0.66, i % 5 === 0 ? 'metal' : 'plastic', c[(i * 7 + (i >> 1)) % 4], 0.07).at(((i % 3) - 1) * 0.7, ((Math.floor(i / 3) % 3) - 1) * 0.7, (Math.floor(i / 9) - 1) * 0.7); b.group.rotation.set(0.5, 0.7, 0); },
-  torus: (b) => { b.tor(0.95, 0.34, 'plastic', '#d3213a').rot(0.5, 0.2, 0); b.sph(0.36, 'gold', '#ffc75a'); },
-  capsule: (b) => OBJECTS.pill[3](b),
-};
-
-/** Costruisce un oggetto per nome (o forma astratta), centrato e riportato a `size`. Appoggia la base a y=0 se `ground`. */
+/** Costruisce un oggetto per nome, centrato e riportato a `size`. Appoggia la base a y=0 se `ground`. */
 export function buildObject(name, mat, L, size = 2.5, ground = false) {
-  const b = new Builder(mat, L), def = OBJECTS[name], fn = def ? def[3] : ABSTRACT[name] || OBJECTS.bulb[3];
+  const b = new Builder(mat, L), def = OBJECTS[name], fn = def ? def[3] : OBJECTS.bulb[3];
   fn(b);
   const inner = b.group, box = new THREE.Box3(), tmp = new THREE.Box3(); inner.updateMatrixWorld(true);
   inner.traverse((o) => { if (o.isMesh && !o.userData.isLine) { o.geometry.computeBoundingBox(); box.union(tmp.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld)); } });

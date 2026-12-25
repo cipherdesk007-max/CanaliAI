@@ -263,6 +263,8 @@ enum HookType: String, Codable, CaseIterable, Identifiable {
 
 enum ShotStyle: String, Codable, CaseIterable, Identifiable {
     case reveal, turntable, flythrough, city, orbs
+    /// Quelli che si scelgono oggi: le sfere astratte restano solo per aprire i video vecchi.
+    static let nuovi: [ShotStyle] = [.reveal, .turntable, .flythrough, .city]
     var id: String { rawValue }
     var label: String {
         switch self {
@@ -275,6 +277,7 @@ enum ShotStyle: String, Codable, CaseIterable, Identifiable {
     }
 }
 
+/// Forma astratta scelta nei video vecchi: si legge ancora, ma la scena non la disegna piu' (mostra le cose nominate).
 enum HeroShape: String, Codable, CaseIterable, Identifiable {
     case knot, sphere, crystal, cube, torus, capsule
     var id: String { rawValue }

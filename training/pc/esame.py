@@ -164,7 +164,7 @@ def check_director(obj, n):
         st = s.get("style")
         if st not in STYLES:
             errs.append(f"scena {i + 1}: stile '{st}' sconosciuto")
-        if st in ("reveal", "turntable") and s.get("hero") not in HEROES:
+        if s.get("hero") and s["hero"] not in HEROES:
             errs.append(f"scena {i + 1}: oggetto '{s.get('hero')}' sconosciuto")
         if words(s.get("title", "")) > MAX_TITLE_WORDS:
             errs.append(f"scena {i + 1}: titolo oltre {MAX_TITLE_WORDS} parole")

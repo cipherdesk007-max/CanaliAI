@@ -16,7 +16,7 @@ for t in texts + [r['out'] for r in real]:
     r = S.script(t); a = S.accept(r, topic)
     out['scripts'].append(dict(text=t, lines=r['lines'] if r else [], ok=a is not None, title=a[0]['title'] if a else '', tags=a[0]['tags'] if a else [],
                                final=a[0]['lines'] if a else [], problems=a[1] if a else [], description=a[0]['description'] if a else '', chapters=S.chapters(t)['chapters'], topics=S.topics(t)))
-for to, d in [(t, d) for t, d in T.COPIE] + [("Come funziona ChatGPT", dict(youtubeTitle='', lines=S.EXAMPLE[7:13])), ("Perche' Marte e' rosso", dict(youtubeTitle='Marte', lines=['Marte e\' rosso.', S.EXAMPLE[6]])), (topic, dict(youtubeTitle=topic, lines=T.L))]:
+for to, d in [(t, d) for t, d in T.COPIE] + [("Come funziona ChatGPT", dict(youtubeTitle='', lines=S.EXAMPLE[8:14])), ("Perche' Marte e' rosso", dict(youtubeTitle='Marte', lines=['Marte e\' rosso.', S.EXAMPLE[7]])), (topic, dict(youtubeTitle=topic, lines=T.L))]:
     out['copies'].append(dict(lines=d['lines'], title=d['youtubeTitle'], topic=to, out=S.copies_example(d['lines'], d['youtubeTitle'], to)))
 for raw, line, _ in T.T: out['titles'].append(dict(raw=raw, line=line, out=S.screen_title(raw, line)))
 for l in T.L + S.EXAMPLE + S.TEMPLATE: out['phrases'].append(dict(line=l, out=S.key_phrase(l)))

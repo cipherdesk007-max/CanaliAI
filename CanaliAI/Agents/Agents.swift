@@ -56,7 +56,6 @@ struct AgentTeam {
         /// Tipo di gancio per questo video (nil = nessuna regola in piu', come nei dati di addestramento).
         var hook: HookType? = nil
         /// Forme d'apertura degli ultimi video (dal piu' nuovo) e seme: servono a non fare video tutti uguali.
-        var recentHeroes: [HeroShape] = []
         var seed: Int = 0
         /// I video piu' visti dell'ultimo mese nella nicchia (YouTube): ispirazione per lo Stratega, mai da copiare.
         var trending: [String] = []
@@ -263,12 +262,12 @@ struct AgentTeam {
         Struttura (5-7 frasi, una per scena, 25-45 secondi in tutto):
         1. gancio: una domanda o un fatto sorprendente, max 12 parole
         2-5. sviluppo: un'informazione concreta per frase, con numeri o esempi quando possibile
-        ultima: chiusura con un invito a iscriversi legato all'argomento
+        ultima: chiude rispondendo alla frase 1; niente saluti, niente "iscriviti"
         Titolo YouTube: max 70 caratteri, chiaro e incuriosente, vero (niente clickbait falso).
         Descrizione: 2-3 frasi + 3 hashtag pertinenti. Tag: 5-8 parole chiave.
 
         Esempio di risposta:
-        {"youtubeTitle": "Su Venere un giorno dura piu' di un anno", "description": "Venere ruota cosi' lentamente che... #spazio #venere #scienza", "tags": ["venere", "pianeti", "spazio"], "lines": ["Su Venere un giorno dura piu' di un anno. Sembra impossibile?", "Venere impiega 243 giorni terrestri per ruotare su se stessa.", "Ma ne bastano 225 per girare intorno al Sole.", "E ruota al contrario: li' il Sole sorge a ovest.", "Segui il canale per altri segreti del sistema solare."]}
+        {"youtubeTitle": "Su Venere un giorno dura piu' di un anno", "description": "Venere ruota cosi' lentamente che... #spazio #venere #scienza", "tags": ["venere", "pianeti", "spazio"], "lines": ["Su Venere un giorno dura piu' di un anno. Sembra impossibile?", "Venere impiega 243 giorni terrestri per ruotare su se stessa.", "Ma ne bastano 225 per girare intorno al Sole.", "E ruota al contrario: li' il Sole sorge a ovest.", "Ecco perche' li' un anno finisce prima di un giorno."]}
         """
         if let best = memory.bestScript {
             prompt += "\n\nIl video piu' visto di questo canale (\(memory.bestViews) visualizzazioni) aveva questo copione: imitane ritmo e stile, NON l'argomento:\n\(best)"
@@ -280,7 +279,7 @@ struct AgentTeam {
         Canale: \(channel.title) · nicchia: \(channel.niche) · tono: \(channel.tone)
 
         Scrivi il testo di un video di 35 secondi su questo argomento: 6 frasi numerate, una per riga, tra 8 e 16 parole l'una.
-        La frase 1 incuriosisce. Le frasi da 2 a 5 dicono ognuna un fatto diverso e concreto. La frase 6 conclude e invita a seguire il canale.
+        La frase 1 incuriosisce. Le frasi da 2 a 5 dicono ognuna un fatto diverso e concreto. La frase 6 conclude rispondendo alla frase 1.
         Prima riga: TITOLO: e un titolo breve. Poi le frasi da 1. a 6. Nient'altro.
         """ + writingFacts(memory.facts)
         let simple = Attempt(system: Self.plainSystem(channel), prompt: plain)
@@ -363,7 +362,7 @@ struct AgentTeam {
         \(script.lines.enumerated().map { "\($0.offset + 1). \($0.element)" }.joined(separator: "\n"))
 
         \(hookNote)Criteri: 1) il gancio ferma lo scorrimento nei primi 2 secondi? 2) ogni frase aggiunge un fatto concreto?
-        3) i fatti sono corretti? 4) frasi brevi e facili da dire? 5) chiusura chiara?\(memory.research)\(memory.lessonsBlock(.copione))
+        3) i fatti sono corretti? 4) frasi brevi e facili da dire? 5) la fine risponde al gancio?\(memory.research)\(memory.lessonsBlock(.copione))
         Dai un voto da 1 a 10 e, se e' sotto 8, scrivi in una frase cosa cambiare.
         Esempio: {"score": 6, "feedback": "Il gancio e' debole: apri con il numero dei 243 giorni."}
         """
@@ -423,7 +422,7 @@ struct AgentTeam {
     }
 
     // 3. REGISTA: trasforma le frasi in scene 3D seguendo le regole di cinematic-3d-video
-    struct DirectedShot { let style: String; let hero: String?; let title: String?; let subtitle: String? }
+    struct DirectedShot { let style: String; let title: String?; let subtitle: String? }
     func director(script: Script, channel: Channel) async -> [Shot] {
         await direct(lines: script.lines, openTitle: script.youtubeTitle, openSubtitle: channel.title, channel: channel,
                      agent: "Regista", best: memory.bestDirection, sources: script.sources)
@@ -441,14 +440,13 @@ struct AgentTeam {
 
         Per ogni riga scegli:
         - style: reveal (apertura/titolo), turntable (un oggetto da mostrare), flythrough (viaggio, movimento, spazio),
-          city (societa', dati, tecnologia, citta'), orbs (concetti astratti, energia, chiusura)
-        - hero (solo per reveal e turntable): knot, sphere, crystal, cube, torus, capsule
+          city (societa', dati, tecnologia, citta')
         - title: la parola chiave della scena, max 6 parole, oppure "" (non tutte le scene hanno un titolo)
         - subtitle: facoltativo, max 5 parole
         Devono esserci esattamente \(script.lines.count) scene.\(best.map { "\nRegia del video piu' visto del canale (prendila come riferimento di stile): \($0)" } ?? "")\(memory.lessonsBlock(.regia))
 
         Esempio per 3 righe:
-        {"shots": [{"style": "reveal", "hero": "sphere", "title": "Un giorno su Venere", "subtitle": "dura piu' di un anno"}, {"style": "flythrough", "title": "", "subtitle": ""}, {"style": "orbs", "title": "Iscriviti", "subtitle": ""}]}
+        {"shots": [{"style": "reveal", "title": "Un giorno su Venere", "subtitle": "dura piu' di un anno"}, {"style": "flythrough", "title": "", "subtitle": ""}, {"style": "turntable", "title": "Prima di un giorno", "subtitle": ""}]}
         """
         var directed: [DirectedShot] = []
         let answer: [DirectedShot]? = await askOptional(agent, system: system, prompt: prompt, tetto: 150 + 60 * lines.count) { text in
@@ -456,28 +454,19 @@ struct AgentTeam {
             let list: [ScriptParser.Loose]
             if case .list(let xs) = v.get(["shots", "scene", "scenes", "inquadrature"]) ?? v { list = xs } else { return nil }
             let shots = list.map { x in
-                DirectedShot(style: ScriptParser.fold(x.get(["style", "stile"])?.string ?? ""), hero: (x.get(["hero", "eroe", "forma"])?.string).map { ScriptParser.fold($0) },
+                DirectedShot(style: ScriptParser.fold(x.get(["style", "stile"])?.string ?? ""),
                              title: x.get(["title", "titolo"])?.string, subtitle: x.get(["subtitle", "sottotitolo"])?.string)
             }
             return shots.filter { ShotStyle(rawValue: $0.style) != nil }.count * 2 >= max(2, lines.count) ? shots : nil
         }
         if let answer { directed = answer } else { await log("Regista", "scelgo io le scene (il testo resta quello scritto dal modello)") }
         let turn = abs(memory.seed)
-        let middle: [ShotStyle] = [.flythrough, .turntable, .city, .orbs]
-        let heroes: [HeroShape] = [.knot, .crystal, .sphere, .torus, .cube, .capsule]
-        var lastHero = memory.recentHeroes.first
+        let middle: [ShotStyle] = [.flythrough, .turntable, .city]
         var shots: [Shot] = []
         for (i, line) in script.lines.enumerated() {
             let d = i < directed.count ? directed[i] : nil
-            let isLast = i == script.lines.count - 1
-            let invite = isLast && ScriptParser.find(ScriptParser.callToAction, in: line) != nil
-            let style = d.flatMap { ShotStyle(rawValue: $0.style) } ?? (i == 0 ? .reveal : isLast ? .orbs : middle[(i + turn) % middle.count])
-            var hero = d?.hero.flatMap { HeroShape(rawValue: $0) } ?? heroes[(i + turn) % heroes.count]
-            // mai la stessa forma due volte di fila (nemmeno quella che apriva il video prima)
-            if style == .reveal || style == .turntable {
-                if hero == lastHero, let k = heroes.firstIndex(of: hero) { hero = heroes[(k + 1 + turn % (heroes.count - 1)) % heroes.count] }
-                lastHero = hero
-            }
+            // le sfere astratte restano solo nei video vecchi: chi le chiede ancora (un modello addestrato prima) riceve una scena vera
+            let style = d.flatMap { ShotStyle(rawValue: $0.style) }.flatMap { ShotStyle.nuovi.contains($0) ? $0 : nil } ?? (i == 0 ? .reveal : middle[(i + turn) % middle.count])
             // testo a schermo: solo parole che si sentono nella frase, altrimenti si ricava dalla frase
             var title: String, subtitle: String
             if i == 0 {
@@ -487,14 +476,13 @@ struct AgentTeam {
                 subtitle = openSubtitle
                 if let own = d?.subtitle, !own.isEmpty, ScriptParser.allFrom(own, line + " " + openTitle), !ScriptParser.allFrom(own, title) { subtitle = own }
             } else {
-                title = ScriptParser.screenTitle(d?.title ?? "", line: line, extra: invite ? "iscriviti segui canale subscribe follow" : "")
-                if invite && agent == "Regista" && title.isEmpty { title = channel.language.hasPrefix("it") ? "Iscriviti" : ScriptParser.keyPhrase(line) }
+                title = ScriptParser.screenTitle(d?.title ?? "", line: line)
                 subtitle = d?.subtitle ?? ""
                 if ScriptParser.content(subtitle).isEmpty || !ScriptParser.allFrom(subtitle, line) || ScriptParser.allFrom(subtitle, title) { subtitle = "" }
             }
             title = ScriptParser.spoken(title).prefix(RuleBook.maxTitleWords).joined(separator: " ")
             subtitle = ScriptParser.spoken(subtitle).prefix(6).joined(separator: " ")
-            shots.append(Shot(style: style, hero: hero, narration: line, title: title, subtitle: subtitle,
+            shots.append(Shot(style: style, narration: line, title: title, subtitle: subtitle,
                               facts: sources.flatMap { i < $0.count ? $0[i] : nil }))
         }
         return shots
@@ -581,7 +569,7 @@ struct AgentTeam {
             ? "prima frase: un gancio forte su tutto il video (una domanda o un fatto sorprendente), max 14 parole"
             : "prima frase: collega in modo naturale al capitolo prima e presenta questo"
         let last = index == n - 1
-            ? "ultima frase: riassumi il video in una frase e invita a iscriversi al canale"
+            ? "ultima frase: rispondi in una frase alla domanda con cui si apre il video; niente saluti, niente \"iscriviti\""
             : "ultima frase: crea curiosita' per il capitolo dopo (\(outline.chapters[index + 1]))"
         let prompt = """
         Video: \(outline.youtubeTitle)

@@ -397,7 +397,6 @@ final class AppStore: ObservableObject {
         p.hookType = LookPicker.hook(hint: nil, seed: p.seed, recent: recent.compactMap(\.hookType))
         team.memory.hook = p.hookType
         team.memory.seed = p.seed
-        team.memory.recentHeroes = recent.prefix(3).compactMap { $0.shots.first?.hero }
         do {  // un errore qui = nessun video (vedi catch)
         if long {
             // video lungo: scaletta -> un capitolo alla volta -> regia per capitolo (16:9, capitoli YouTube)
@@ -872,10 +871,10 @@ final class AppStore: ObservableObject {
                     lines.append(try msg(rec, S(youtubeTitle: p.youtubeTitle, description: Fonti.senzaFonti(p.description), tags: p.tags,
                                                 lines: p.shots.map { Self.withSource($0, rec) })))
                 }
-                struct D: Encodable { let style: String; let hero: String; let title: String; let subtitle: String }
+                struct D: Encodable { let style: String; let title: String; let subtitle: String }
                 struct Dir: Encodable { let shots: [D] }
                 func direction(_ shots: [Shot]) -> Dir {
-                    Dir(shots: shots.map { D(style: $0.style.rawValue, hero: $0.hero.rawValue, title: $0.title, subtitle: $0.subtitle) })
+                    Dir(shots: shots.map { D(style: $0.style.rawValue, title: $0.title, subtitle: $0.subtitle) })
                 }
                 if let rec = p.prompts["Regista"] {
                     lines.append(try msg(rec, direction(p.shots)))

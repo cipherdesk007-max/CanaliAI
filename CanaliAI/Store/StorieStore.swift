@@ -118,7 +118,7 @@ extension AppStore {
         p.youtubeTitle = ScriptParser.cut(titolo, 70)
         p.description = (r.descrizione.isEmpty ? p.youtubeTitle : r.descrizione) + Storie.nota(q, a, b)
         p.tags = Array((r.tag + [q.a, q.b, "animazione 3d", q.genere == .confronto ? "chi vincerebbe" : "storia animata"].compactMap { $0 }).filter { $0.count <= 40 }.prefix(12))
-        let stili = ShotStyle.allCases
+        let stili = ShotStyle.nuovi
         p.shots = r.righe.enumerated().map { i, riga in
             var s = Shot(style: stili[i % stili.count], narration: riga.testo, facts: r.fatti.flatMap { i < $0.count ? $0[i] : nil })
             s.duel = duelli[i]

@@ -46,6 +46,11 @@ const measure = (times) => times.map((t) => { seek(t);
     // l'ombra dietro ai testi non cambia nel fotogramma dello stacco
     for (const j of r.jumps) check(Math.abs(j[1] - j[3]) < 0.1, at(`ombra ${j[1]} -> ${j[3]}`));
     check(!p.errs.length, at('errori ' + p.errs)); await p.close();
+    // frasi che non nominano niente: si vede il luogo, mai una forma astratta (nemmeno se un video vecchio la chiede)
+    p = await open({ look: l, seed: 5, samples: 1, shots: ['Eppure resta così.', 'Succede ancora oggi.', 'Così è fatta davvero.', 'Non sempre va bene.'].map((caption, i) => ({ caption, duration: 2.5, title: i ? '' : 'Davvero', style: ['reveal', 'orbs', 'turntable', 'city'][i], hero: ['knot', 'sphere', 'torus', 'cube'][i] })) }, w, h);
+    const v = await p.evaluate(async () => { const pre = await __qa.preflight({ hz: 1, repair: false }); return { o: __look.objects, luce: [1, 3.5, 6, 8.5].map((t) => { seek(t); return __qa.frame(t).mean; }), male: pre.perShot.filter((s) => s.failing.includes('no-subject')).length }; });
+    check(v.o.every((x) => !x) && !v.male, at('forma astratta di ripiego ' + v.o)); check(v.luce.every((x) => x > 0.01), at('scena vuota nera ' + v.luce)); check(!p.errs.length, at('errori ' + p.errs)); if (process.env.FOTO) await p.screenshot({ path: `${process.env.FOTO}/${l}-${w}.png` });
+    await p.close();
   } };
   await Promise.all([work(), work(), work()]);
   const p = await open({ look: 'nature', seed: 1, frameBudgetMs: 60, shots: CUTS.slice(0, 5) }, 270, 480); const pace = await p.evaluate('window.__pace'); check(pace && pace.budget === 60 && pace.samples <= 2, 'tempo per fotogramma ' + JSON.stringify(pace)); await p.close();

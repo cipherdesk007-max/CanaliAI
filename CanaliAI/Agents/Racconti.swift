@@ -65,7 +65,7 @@ extension AgentTeam {
         \(regole)
         Tono: \(channel.tone) · lingua: \(channel.language)
 
-        Scrivi da 6 a 8 scene. "testo" = la frase letta, tra 6 e 18 parole. La prima incuriosisce, la penultima e' il momento decisivo, l'ultima chiude e invita a seguire il canale.
+        Scrivi da 6 a 8 scene. "testo" = la frase letta, tra 6 e 18 parole. La prima incuriosisce, la penultima e' il momento decisivo, l'ultima chiude la storia.
         "tipo": \(DuelScene.Modo.allCases.map(\.rawValue).joined(separator: ", ")).
         "mosse" (solo se tipo e' azione): chi = a o b; mossa = \(DuelScene.Mossa.allCases.map(\.rawValue).joined(separator: ", ")); esito = colpo, parata, schiva.
         "vince": a, b oppure pari.
@@ -76,7 +76,7 @@ extension AgentTeam {
         Idea: \(tema)
         \(regole)
         Scrivi una storia di 7 frasi numerate, una per riga, tra 6 e 18 parole, in lingua \(channel.language). Usa i nomi \(nomi.0) e \(nomi.1).
-        Prima riga: TITOLO: e un titolo breve. Nella frase 6 uno dei due vince. La 7 chiude e invita a seguire il canale. Nient'altro.
+        Prima riga: TITOLO: e un titolo breve. Nella frase 6 uno dei due vince. La 7 chiude la storia. Nient'altro.
         """
         return try await scelto("Autore", system, prompt, semplice, q) { r in Self.difetti(r, q, nomi: nomi, vietati: vietati) }
     }
