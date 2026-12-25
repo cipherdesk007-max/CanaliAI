@@ -136,12 +136,14 @@ struct Scaletta: Codable, Hashable {
     /// Quante scene al massimo: le stesse regole dei nostri video.
     static func massimo(_ lungo: Bool) -> Int { lungo ? RuleBook.maxLongShots : RuleBook.maxShots }
 
+    /// 60 scene da circa 12 secondi: di piu' i nostri video lunghi non arrivano.
+    static let lungoMassimo = Double(RuleBook.maxLongShots) * 12
     /// `tema`: l'argomento del video nuovo. `lungo`: il formato chiesto.
     static func fai(_ e: Esempio, tema: String, lungo: Bool, materiale: Bool = false) -> Scaletta {
         let (nome, ossatura, sicuro) = tipo(e), v = e.visione.flatMap { $0.utile ? $0 : nil }
         let durataEsempio = e.secondi ?? v?.durata ?? v.map(\.visti)
         // la durata e' quella dell'esempio, dentro ai limiti dei nostri formati
-        let T = lungo ? min(1200, max(60, durataEsempio ?? 360)) : min(RuleBook.maxShortsSeconds, max(12, durataEsempio ?? 40))
+        let T = lungo ? min(lungoMassimo, max(60, durataEsempio ?? 360)) : min(RuleBook.maxShortsSeconds, max(12, durataEsempio ?? 40))
         let scala = T / max(1, durataEsempio ?? T)
         var s = Scaletta(tipo: nome, ossatura: ossatura, scene: [], secondi: T, verticale: e.verticale)
         s.taglio = v?.taglio
@@ -154,6 +156,7 @@ struct Scaletta: Codable, Hashable {
         let quanti = Self.numero(titolo)
         let f = funzioni(blocchi.count, ossatura, punti: quanti, contesto: blocchi.count >= 6)
         s.limiti = limiti(e, ossatura)
+        if lungo, let d = durataEsempio, d > lungoMassimo * 1.1 { s.limiti.append(.init(cosa: "un video di \(Int(d / 60)) minuti", vicino: "circa \(Int(lungoMassimo / 60)) minuti con la stessa sequenza")) }
         let suo = s.limiti.contains { $0.serveFile } && materiale
         let veloce = [.flusso, .duello].contains(ossatura) || nome == "montaggio"
         s.scene = zip(blocchi, f).enumerated().map { i, x in
@@ -197,7 +200,7 @@ struct Scaletta: Codable, Hashable {
         }
         if e.capitoli.count >= 3 {
             // i minuti dei capitoli non si tengono: parti uguali, l'ordine conta
-            let per = lungo ? max(1, min(4, 24 / e.capitoli.count)) : 1, n = e.capitoli.count * per
+            let per = lungo ? max(1, min(massimo(true), Int(T / 12)) / e.capitoli.count) : 1, n = e.capitoli.count * per
             return (0..<n).map { Blocco(a: D * Double($0) / Double(n), s: D / Double(n), tagli: 1, nome: e.capitoli[$0 / per]) }
         }
         let n = lungo ? max(8, min(30, Int((T / 14).rounded()))) : max(5, min(9, Int((T / 6).rounded())))

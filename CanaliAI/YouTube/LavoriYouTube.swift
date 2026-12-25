@@ -35,6 +35,11 @@ struct LavoroYT: Codable, Identifiable, Hashable {
     var canaleId: UUID? = nil
     var video: VideoPubblico? = nil
     var piano: PianoRifacimento? = nil
+    /// Cosa si e' visto dell'esempio (solo misure) e la scaletta che ne viene fuori. Vedi RifaiStore.
+    var visione: Visione? = nil
+    var scaletta: Scaletta? = nil
+    /// Titoli degli altri video mandati insieme: aiutano a capire il tipo, la sequenza viene dal primo.
+    var altri: [String]? = nil
     var nuovo: CanaleGuidato? = nil
     var progetto: UUID? = nil
     /// Quello che sta facendo adesso.
@@ -176,7 +181,7 @@ enum LavoriYouTube {
         l.compactMap { x in
             var x = x
             if adesso.timeIntervalSince(x.creato) > 29 * 86_400, x.video != nil {
-                x.video = nil
+                x.video = nil; x.visione = nil; x.scaletta = nil; x.altri = nil
                 x.righe = ["I dati del video di partenza sono scaduti dopo 30 giorni: rimandami il link."]
                 if x.aperto { x.stato = .annullato }
             }

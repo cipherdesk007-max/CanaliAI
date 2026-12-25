@@ -29,6 +29,7 @@ extension ChatStore {
         negozio = store
         allinea(store.channels)
         LavoriStore.shared.collega(self, store)
+        store.riprendiPulizia()
         ascolti = [
             store.$channels.sink { [weak self] c in Task { @MainActor in self?.allinea(c) } },
             // @Published avvisa prima di cambiare: si guarda un attimo dopo
@@ -288,18 +289,31 @@ extension ChatStore {
     }
 
     /// Carica un video pronto e dice com'e' andata. Usa solo la rete: si puo' fare anche durante un rendering.
-    func carica(_ ready: VideoProject, store: AppStore) async {
+    /// `per`: l'ora scelta, se e' programmato.
+    func carica(_ ready: VideoProject, store: AppStore, per: Date? = nil) async {
         guard !Task.isCancelled, caricamenti[ready.id] == nil, store.projects.first(where: { $0.id == ready.id })?.status == .rendered else { return }
         guard store.channel(ready.channelId)?.isConnected == true else {
             post("Il canale non e' collegato a YouTube: vai in Canali > \(store.channel(ready.channelId)?.title ?? "canale") e collegalo, poi dimmi \"pubblica\"."); return
         }
-        let t = Task { await store.upload(ready) }
+        // la quota finita prima fermava il caricamento in silenzio
+        if let q = store.quotaBlockedUntil, q > Date() {
+            post("La quota gratuita di YouTube per oggi e' finita: il video resta pronto\(per.map { ", con l'uscita segnata per \(SceltaUscita.detta($0))" } ?? ""). Si azzera \(SceltaUscita.detta(q)): da allora scrivimi \"pubblica\", oppure ci pensa l'autopilota se e' acceso.", projectId: ready.id); return
+        }
+        var ready = ready
+        if ready.tenuto != nil { ready.tenuto = nil; store.update(ready) }
+        let t = Task { [ready] in await store.upload(ready) }
         caricamenti[ready.id] = t
         await withTaskCancellationHandler { await t.value } onCancel: { t.cancel() }
         caricamenti[ready.id] = nil
         guard !t.isCancelled else { return }
         let p = store.projects.first { $0.id == ready.id } ?? ready
-        post(p.status == .uploaded ? "Pubblicato: https://youtu.be/\(p.youtubeVideoId ?? "")" : "Non sono riuscita a caricarlo: \(p.lastError ?? "riprovo piu' tardi").", projectId: p.id)
+        guard p.status == .uploaded else {
+            post("Non sono riuscita a caricarlo: \(p.lastError ?? "riprovo piu' tardi")." + (store.quotaBlockedUntil.map { $0 > Date() ? " La quota si azzera \(SceltaUscita.detta($0)); il video resta pronto." : "" } ?? ""), projectId: p.id); return
+        }
+        // si dice quello che risponde YouTube, non quello che si e' chiesto
+        let vero = await store.visibilitaVera(p), programmato = per ?? p.publishAt.flatMap { $0 > Date() ? $0 : nil }
+        post(SceltaUscita.esito(link: "https://youtu.be/\(p.youtubeVideoId ?? "")", visibilita: vero?.visibilita, esce: vero?.esce, chiesto: programmato), projectId: p.id)
+        store.riprendiPulizia()
     }
 
     // MARK: browser

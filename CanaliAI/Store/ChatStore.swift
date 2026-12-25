@@ -26,6 +26,8 @@ struct ChatMessage: Identifiable, Codable, Hashable {
     var attivita: Attivita? = nil
     /// Scheda di un lavoro su YouTube (Store/LavoriStore.swift).
     var lavoro: UUID? = nil
+    /// "Quando lo pubblico?" (Store/UscitaChat.swift).
+    var uscita: SceltaUscita.Proposta? = nil
 }
 
 /// La chat: parli con l'AI del telefono, lei lavora nell'app e ti manda qui i video.
@@ -102,6 +104,7 @@ final class ChatStore: ObservableObject {
         let mia = ContestoChat.conversazione ?? Conversazione.generale
         let history = messages.di(mia).dropLast().filter { $0.attivita == nil && !$0.text.isEmpty }.suffix(8).map { ($0.fromUser, $0.text) }
         if let r = MediaScena.shared.rispondi(text) { post(r); return }
+        if await rispostaUscita(text, store: store) { return }   // "domani alle 18", "lo tengo"
         if await LavoriStore.shared.prendi(text, store: store) { return }   // rifare un video, canale nuovo, copertine e lingue
         if Self.isBrowserTask(text) { pages = await naviga(text, store: store); return }
         let urls = LinkReader.links(in: text)
@@ -172,7 +175,7 @@ final class ChatStore: ObservableObject {
         }
         switch a.name {
         case LavoriStore.azione:
-            if let id = a.value.flatMap({ UUID(uuidString: $0) }) { await LavoriStore.shared.esegui(id, store: store) }
+            if let v = a.value { await LavoriStore.shared.esegui(valore: v, store: store) }
         case "crea_short", "crea_lungo":
             corrente?.azione = a
             if !store.libero { rimanda(a, detto: said, "Sto lavorando (\(store.busy ?? "autopilota")): il video e' in coda, lo faccio appena finisco."); return }
@@ -193,8 +196,7 @@ final class ChatStore: ObservableObject {
             await store.render(p)
             p = store.projects.first { $0.id == p.id } ?? p
             if p.status == .rendered {
-                post(String(format: "Pronto! %d:%02d min. Guardalo qui sotto: se ti piace tocca Pubblica, se no dimmi cosa cambiare.",
-                            Int(p.totalDuration) / 60, Int(p.totalDuration) % 60), projectId: p.id)
+                chiediUscita(p, store: store, prima: String(format: "Pronto! %d:%02d min.", Int(p.totalDuration) / 60, Int(p.totalDuration) % 60) + (p.soloWikipedia ? " Attenzione: ho trovato i fatti solo su Wikipedia, ricontrollali." : ""))
             } else {
                 post("Il rendering non e' riuscito: \(p.lastError ?? "errore sconosciuto"). Riprovo se me lo chiedi; il registro e' in File > CanaliAI.")
             }

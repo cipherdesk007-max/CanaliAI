@@ -112,3 +112,16 @@ func interruzione(_ cosa: String, _ base: URL) -> Never {
     print("interrotta con \(prima) file rimasti; dopo la ripresa \(resta)")
     exit(resta == 0 && fm.fileExists(atPath: film.path) ? 0 : 1)
 }
+
+/// Per lettore.js: la nostra pagina, e le misure delle immagini prese nel browser (8 byte di tempo + 160x90 rgb, una dietro l'altra).
+func perIlBrowser() -> Never {
+    let a = CommandLine.arguments
+    if a[1] == "lettore" { print(LettoreYouTube.pagina("b4WIIO9cBXI", origine: a[3], api: a[2])!); exit(0) }
+    let d = try! Data(contentsOf: URL(fileURLWithPath: a[2])), uno = 8 + 160 * 90 * 3
+    var o = Occhiata()
+    for i in 0..<(d.count / uno) {
+        let p = [UInt8](d[(i * uno)..<((i + 1) * uno)]), t = p.withUnsafeBytes { $0.loadUnaligned(as: Double.self) }
+        o.guarda(Quadro(w: 160, h: 90, rgb: Array(p[8...]), t: t)!)
+    }
+    print(String(decoding: try! JSONEncoder().encode(o.esito(durata: Double(a[3]))), as: UTF8.self)); exit(0)
+}

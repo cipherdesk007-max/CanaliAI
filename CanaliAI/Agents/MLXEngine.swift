@@ -8,6 +8,7 @@ import MLXHuggingFace
 import MLXLLM
 import MLXLMCommon
 import MLXVLM
+import CoreImage
 import Tokenizers
 #endif
 
@@ -215,10 +216,15 @@ actor MLXEngine: LLMEngine {
     /// ridotti a circa 450 px (vedi MediaFiles). La parte del modello che guarda le immagini resta in memoria solo
     /// per questa chiamata: alla fine si libera tutto e il testo si ricarica da solo quando serve.
     func look(images: [URL], prompt: String, maxTokens: Int = 500) async throws -> String {
-        try await davanti { try await self.osserva(images: images, prompt: prompt, maxTokens: maxTokens) }
+        try await davanti { try await self.osserva(images.map { .url($0) }, prompt: prompt, maxTokens: maxTokens) }
     }
+    /// Immagini che stanno solo in memoria (un video guardato nel browser): non passano dal disco.
+    func look(immagini: [CGImage], prompt: String, maxTokens: Int = 300) async throws -> String {
+        try await davanti { try await self.osserva(immagini.map { .memoria($0) }, prompt: prompt, maxTokens: maxTokens) }
+    }
+    private enum Vista: @unchecked Sendable { case url(URL), memoria(CGImage) }
 
-    private func osserva(images: [URL], prompt: String, maxTokens: Int) async throws -> String {
+    private func osserva(_ images: [Vista], prompt: String, maxTokens: Int) async throws -> String {
         #if canImport(MLXVLM)
         try await entra()
         defer { esci() }
@@ -300,13 +306,13 @@ actor MLXEngine: LLMEngine {
         return t.contains("insufficient memory") || t.contains("outofmemory") || t.contains("unable to allocate") || t.contains("malloc")
     }
 
-    private func guarda(_ images: [URL], _ prompt: String, _ maxTokens: Int) async throws -> String {
+    private func guarda(_ images: [Vista], _ prompt: String, _ maxTokens: Int) async throws -> String {
         Memory.cacheLimit = 64 * 1024 * 1024
         let c = try await VLMModelFactory.shared.loadContainer(from: BaseModel.dir, using: #huggingFaceTokenizerLoader())
         let session = ChatSession(c, generateParameters: GenerateParameters(maxTokens: maxTokens, temperature: 0.3),
                                   additionalContext: ["enable_thinking": false])
         return try await withError {
-            try await session.respond(to: prompt, images: images.map { UserInput.Image.url($0) }, videos: [], audios: [])
+            try await session.respond(to: prompt, images: images.map { switch $0 { case .url(let u): UserInput.Image.url(u); case .memoria(let i): UserInput.Image.ciImage(CIImage(cgImage: i)) } }, videos: [], audios: [])
         }
     }
 

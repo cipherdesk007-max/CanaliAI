@@ -4,7 +4,7 @@
 import Foundation
 import SwiftUI
 // Finti con la stessa forma dei veri: l'app attorno alla chat.
-struct ChatMedia: Codable, Hashable, Identifiable { var id = UUID(); var video = false; var anteprima = "Esempi/a.jpg"; var fotogrammi: [String] = []; var secondi: Double? = nil; var descrizione: String { "una foto" } }
+struct ChatMedia: Codable, Hashable, Identifiable { var id = UUID(); var video = false; var anteprima = "Esempi/a.jpg"; var fotogrammi: [String] = []; var secondi: Double? = nil; var visione: Visione? = nil; var verticale: Bool? = nil; var descrizione: String { "una foto" } }
 enum MediaFiles {
     nonisolated(unsafe) static var eliminati = 0
     static func elimina(_ m: ChatMedia) { eliminati += 1 }
@@ -52,6 +52,9 @@ actor MLXEngine: LLMEngine {
     func istruzione(_ t: String) -> Bool { guard acting, ChatBrain.quickIntent(t) == nil, Storie.azione(t, titolo: nil) == nil else { return false }; dette.append(t); return true }
     func leggiAperta() async -> LinkReader.Page? { nil }
     func show(_ u: URL) { url = u; mostrate.append(u) }
+    /// Cosa "vede" il browser finto: lo decide la prova.
+    var vista: (Visione, String?) = (Occhiata().esito(durata: nil), "nelle prove non c'e' un video"), guardati: [String] = []
+    func guardaPerRifare(_ id: String, titolo: String, short: Bool, store: AppStore) async -> (Visione, String?) { guardati.append(id); return vista }
     func stop() { acting = false; fermate += 1 }
 }
 extension ChatStore {
@@ -74,6 +77,10 @@ extension ChatStore {
     var progress = 0.0, errorMessage: String?, createFailure = "", rotto = false, creati: [String] = [], caricati: [UUID] = [], pilotaDa: UUID?? = nil
     let docs = FileManager.default.temporaryDirectory
     func save() {}
+    var quotaBlockedUntil: Date?, vera: ((VideoProject) -> (visibilita: String, esce: Date?)?)?, puliti: [UUID] = []
+    func visibilitaVera(_ p: VideoProject) async -> (visibilita: String, esce: Date?)? { vera?(p) }
+    @discardableResult func pulisciLavoro(_ id: UUID) -> String? { puliti.append(id); return nil }
+    func riprendiPulizia() {}
     func update(_ p: VideoProject) { if let i = projects.firstIndex(where: { $0.id == p.id }) { projects[i] = p } else { projects.insert(p, at: 0) } }
     var engine: (any LLMEngine)? { MLXEngine.shared }
     nonisolated static func diary(_ s: String) {}

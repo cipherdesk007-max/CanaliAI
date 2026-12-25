@@ -10,6 +10,8 @@ enum LettoreYouTube {
         let b = (bundle ?? "").lowercased().filter { $0.isASCII && ($0.isLetter || $0.isNumber || $0 == "." || $0 == "-") }
         return "https://" + (b.isEmpty ? "canaliai.app" : b)
     }
+    /// Sotto al lettore resta libero: li' stanno la freccia e l'avviso di chi guida. Sopra al lettore non si mette niente.
+    static let striscia = 48.0
     static let api = "https://www.youtube.com/iframe_api"
 
     static func pagina(_ id: String, origine: String, api: String = LettoreYouTube.api) -> String? {
@@ -17,7 +19,7 @@ enum LettoreYouTube {
         return """
         <!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
         <meta name="referrer" content="strict-origin-when-cross-origin"><title>Lettore di YouTube</title>
-        <style>html,body{margin:0;background:#000;height:100%}#l{position:absolute;left:0;top:0;width:100%;height:100%;min-width:200px;min-height:200px}</style></head>
+        <style>html,body{margin:0;background:#000;height:100%}#l{position:absolute;left:0;top:0;width:100%;height:calc(100% - \(Int(striscia))px);min-width:200px;min-height:200px;border:0;display:block}</style></head>
         <body><div id="l"></div><script>
         (function(){
           var s={pronto:false,stato:-1,t:0,durata:0,errore:0,fermo:false,muto:true},p=null;

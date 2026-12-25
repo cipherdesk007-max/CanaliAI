@@ -6,8 +6,13 @@ ${SWC:-swiftc} $A/{Agents,RuleBook,ScriptParser,LookPicker,LLMEngine,Research,Gr
   CanaliAI/Models/{Models,Duello}.swift CanaliAI/Store/{Diario,PuliziaVideo}.swift training/distill/Sources/distill/Platform.swift tools/prove/guarda/*.swift -o "$T/prova"
 "$T/prova"
 # la pulizia uccisa davvero in momenti diversi, poi ripresa
-for s in 0 0.05 0.08 0.1 0.12 0.15; do
-  D=$T/i$s; mkdir -p "$D"; mkfifo "$D/f"; "$T/prova" pulisci "$D" > "$D/f" & P=$!; read -r _ < "$D/f"; sleep $s; kill -9 $P 2>/dev/null || true; wait $P 2>/dev/null || true
-  "$T/prova" riprendi "$D"
+for s in 0 0.1 0.2 0.3 0.45 0.7; do
+  D=$T/i$s; mkdir -p "$D"
+  "$T/prova" pulisci "$D" > "$D/f" & P=$!
+  for _ in $(seq 200); do [ -s "$T/i$s/f" ] && break; sleep 0.02; done
+  sleep $s; kill -9 $P 2>/dev/null || true; wait $P 2>/dev/null || true
+  "$T/prova" riprendi "$T/i$s"
 done
 echo "PULIZIA INTERROTTA: 6 volte, sempre finita dopo"
+# la pagina del lettore in un browser vero (solo dove c'e' Playwright)
+if node -e "require('playwright')" 2>/dev/null && command -v ffmpeg >/dev/null; then node tools/prove/guarda/lettore.js "$T/prova" "$T"; else echo "(lettore in Chromium saltato: manca Playwright o ffmpeg)"; fi

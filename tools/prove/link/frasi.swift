@@ -2,8 +2,8 @@ import Foundation
 var male = 0, fatte = 0
 func prova(_ n: String, _ ok: Bool, _ extra: @autoclosure () -> String = "") { fatte += 1; if !ok { male += 1; print("NO  ", n, extra()) } }
 let V = "https://youtu.be/dQw4w9WgXcQ"
-enum K: String { case rifai, canale, copertine, lingue, audio, no, spiega }
-func tipo(_ x: ComandoYouTube?) -> K { switch x { case .rifai?: .rifai; case .canaleNuovo?: .canale; case .copertine?: .copertine; case .lingue?: .lingue; case .audio?: .audio; case .spiega?: .spiega; case nil: .no } }
+enum K: String { case descritto, rifai, canale, copertine, lingue, audio, no, spiega }
+func tipo(_ x: ComandoYouTube?) -> K { switch x { case .rifai?: .rifai; case .descritto?: .descritto; case .canaleNuovo?: .canale; case .copertine?: .copertine; case .lingue?: .lingue; case .audio?: .audio; case .spiega?: .spiega; case nil: .no } }
 
 func proveFrasi() {
     let frasi: [(K, [String])] = [

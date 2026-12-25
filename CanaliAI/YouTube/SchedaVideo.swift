@@ -4,7 +4,8 @@ import FoundationNetworking
 #endif
 
 /// I dati PUBBLICI di un video di YouTube, letti con l'API ufficiale (videos.list, 1 unita') o, senza un canale collegato, con oEmbed
-/// (solo titolo e autore). Il video non si scarica e non si guarda: ritmo, tagli e colori si studiano solo dal file mandato dall'utente.
+/// (solo titolo e autore). Il video non si scarica: se l'utente vuole lo si guarda insieme nel lettore ufficiale (AgentBrowser.guardaVideo)
+/// e si tengono solo misure; oppure si studia il file mandato da lui.
 /// Sono dati di altri: le regole di YouTube li fanno tenere al massimo 30 giorni (vedi LavoriYouTube.pulisci).
 struct VideoPubblico: Codable, Hashable {
     var id: String
@@ -162,12 +163,20 @@ struct PianoRifacimento: Codable, Hashable {
         // titolo fatto di niente ("Ep. 12"): si guarda la prima frase utile della descrizione
         let tema = ScriptParser.content(t).count >= 1 ? t : (ScriptParser.splitSentences(v.descrizione).first { ScriptParser.content($0).count >= 3 && !$0.contains("http") }.map { String($0.prefix(100)) } ?? t)
         // "come questo ma sui cani": la forma e' quella, l'argomento lo dice l'utente
-        if let r = nota.range(of: #"\b(?:ma|pero'?|però|invece) (?:che parl\w+ (?:di|dei|del|delle|della) |parlando di |su(?:i|l|lla|gli|lle|llo)? |sull')(.{3,80})$"#, options: [.regularExpression, .caseInsensitive]) {
-            let x = nota[r].replacingOccurrences(of: #"^\w+'? (?:che parl\w+ (?:di|dei|del|delle|della) |parlando di |sull'|su\w* )"#, with: "", options: [.regularExpression, .caseInsensitive])
-                .replacingOccurrences(of: #"(?:,| e| ma)? (?:(?:piu|più|meno)'? |in (?:italiano|inglese|spagnolo|francese|tedesco|portoghese)\b|di \d+ (?:min|sec)).*$|,.*$"#, with: "", options: [.regularExpression, .caseInsensitive])
-            return PianoRifacimento(tema: CanaleGuidato.bello(x), angolo: angolo(v.titolo), tono: tono(v), lungo: lungo, mio: false, nota: nota)
+        if let x = temaDetto(nota) {
+            return PianoRifacimento(tema: x, angolo: angolo(v.titolo), tono: tono(v), lungo: lungo, mio: false, nota: nota)
         }
         return PianoRifacimento(tema: tema, angolo: angolo(v.titolo), tono: tono(v), lungo: lungo, mio: mio, nota: nota)
+    }
+
+    /// "come questo ma sui cani", "uno cosi' su Marte": l'argomento detto dall'utente.
+    static func temaDetto(_ nota: String) -> String? {
+        let nota = nota.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let r = nota.range(of: #"\b(?:ma|pero'?|però|invece|cos[iì]'?|come (?:questo|quello)|uguale)\s*,? (?:che parl\w+ (?:di|dei|del|delle|della) |parlando di |su(?:i|l|lla|gli|lle|llo)? |sull')(.{3,80})$"#, options: [.regularExpression, .caseInsensitive]) else { return nil }
+        let x = nota[r].replacingOccurrences(of: #"^(?:come )?\w+'?\s*,? (?:che parl\w+ (?:di|dei|del|delle|della) |parlando di |sull'|su\w* )"#, with: "", options: [.regularExpression, .caseInsensitive])
+            .replacingOccurrences(of: #"(?:,| e| ma)? (?:(?:piu|più|meno)'? |in (?:italiano|inglese|spagnolo|francese|tedesco|portoghese)\b|di \d+ (?:min|sec)).*$|,.*$"#, with: "", options: [.regularExpression, .caseInsensitive])
+        let t = CanaleGuidato.bello(x)
+        return ScriptParser.content(t).isEmpty ? nil : t
     }
 
     /// Le indicazioni per chi scrive: solo la forma, mai le frasi dell'altro video.
@@ -190,7 +199,6 @@ struct PianoRifacimento: Codable, Hashable {
         r.append("Tengo: l'argomento (\(tema)), \(angolo), tono \(tono)")
         r.append(mio ? "E' un video tuo: lo rifaccio fedele e lo miglioro (inizio, voce, immagini, copertina)" : "Cambio: parole, esempi, immagini, titolo e copertina. Controllo che niente sia copiato")
         r.append("Faccio: \(lungo ? "un video lungo a capitoli, orizzontale" : "uno Short verticale")")
-        r.append("Non lo scarico e non lo guardo: per ritmo, tagli e colori mandami il file dal rullino con il tasto +")
         return r
     }
 }

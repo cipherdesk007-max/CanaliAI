@@ -12,6 +12,9 @@ struct ChatMedia: Codable, Hashable, Identifiable {
     var anteprima: String
     var fotogrammi: [String]
     var secondi: Double? = nil
+    /// Come sono fatte le sue scene (solo misure): serve per "fanne uno cosi'".
+    var visione: Visione? = nil
+    var verticale: Bool? = nil
 
     var descrizione: String {
         guard video else { return "una foto" }
@@ -88,7 +91,28 @@ enum MediaFiles {
             foto.append(f)
         }
         guard let prima = foto.first else { throw Errore.video }
-        return ChatMedia(id: id, video: true, anteprima: prima, fotogrammi: foto, secondi: durata)
+        let (v, alto) = await misura(asset, durata)
+        return ChatMedia(id: id, video: true, anteprima: prima, fotogrammi: foto, secondi: durata, visione: v, verticale: alto)
+    }
+
+    /// Guarda il TUO file: fotogrammi piccoli letti in memoria, misurati e buttati. Fino a 3 al secondo, al massimo 400.
+    private static func misura(_ asset: AVURLAsset, _ durata: Double) async -> (Visione?, Bool?) {
+        let g = AVAssetImageGenerator(asset: asset)
+        g.appliesPreferredTrackTransform = true
+        g.maximumSize = CGSize(width: 160, height: 160)
+        let passo = max(1 / 3, durata / 400), larga = CMTime(seconds: passo / 3, preferredTimescale: 600)
+        g.requestedTimeToleranceBefore = larga
+        g.requestedTimeToleranceAfter = larga
+        var o = Occhiata(), n = 0, alto: Bool?
+        for await r in g.images(for: stride(from: 0, to: durata, by: passo).map { CMTime(seconds: $0, preferredTimescale: 600) }) {
+            if Task.isCancelled { return (nil, alto) }
+            guard case .success(_, let img, let vero) = r, let q = AgentBrowser.quadro(img, vero.seconds) else { continue }
+            alto = img.height > img.width
+            o.guarda(q)
+            if n % 6 == 0, let v = await AgentBrowser.viso(img) { o.viso(v, t: vero.seconds) }
+            n += 1
+        }
+        return (n == 0 ? nil : o.esito(durata: durata), alto)
     }
 
     /// Sceglie quali immagini far guardare: tutte se sono poche, altrimenti alcune per ogni allegato.

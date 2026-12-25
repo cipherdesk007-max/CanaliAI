@@ -1,5 +1,6 @@
 import Combine
 import SwiftUI
+import Vision
 import WebKit
 
 /// Il browser dell'AI: UNA sola pagina, quella che vedi nel pannello in cima alla chat. La freccia, l'elenco degli
@@ -61,9 +62,12 @@ final class AgentBrowser: NSObject, ObservableObject {
     private var fattoDaUtente: [String] = []       // cosa ha fatto intanto, da dire al modello
     private var primaDellaPausa: URL?
     private var coda = CodaAI()                    // quello che un clic dell'AI fa partire in ritardo: vedi BrowserPausa
+    private var conDisegno = false                 // takeSnapshot ha dato nero: si prova drawHierarchy
+    private var riquadroVideo: CGRect?             // dov'e' il video nella pagina vera di YouTube
     private var dito = false                       // un dito e' sullo schermo
     private var tastiera = false
     private var barraInUso = false
+    private var lettoreDi: URL?                    // si sta guardando questo video nel lettore ufficiale (la pagina e' nostra)
     private var provvisoria = false                // una pagina nuova e' stata chiesta ma non e' ancora arrivata
     private var busyWatch: AnyCancellable?
     private var memoryWatch: AnyCancellable?
@@ -75,7 +79,9 @@ final class AgentBrowser: NSObject, ObservableObject {
     override init() {
         let cfg = WKWebViewConfiguration()
         cfg.websiteDataStore = .nonPersistent()
-        cfg.mediaTypesRequiringUserActionForPlayback = .all
+        // come Safari: un video muto puo' partire, l'audio lo accende solo un dito. Con .all non partiva nemmeno il lettore ufficiale muto,
+        // e un tocco fatto dal JavaScript per iOS non conta.
+        cfg.mediaTypesRequiringUserActionForPlayback = .audio
         cfg.allowsInlineMediaPlayback = true
         cfg.preferences.javaScriptCanOpenWindowsAutomatically = false
         if let js = Self.script {
@@ -107,7 +113,7 @@ final class AgentBrowser: NSObject, ObservableObject {
         puoIndietro = web.canGoBack && web.backForwardList.backItem?.url.absoluteString != "about:blank"
         puoAvanti = web.canGoForward && web.backForwardList.forwardItem?.url.absoluteString != "about:blank"
         // i siti fatti a "pagina unica" cambiano indirizzo senza ricaricare
-        if url != nil, let u = web.url, u.absoluteString != "about:blank", !web.isLoading, u != url { url = u }
+        if url != nil, let u = web.url, u.absoluteString != "about:blank", !web.isLoading, lettoreDi == nil, u != url { url = u }
     }
 
     /// Poca memoria: una pagina ferma da un po' (di piu' se la stai guardando) si mette via, ma l'indirizzo resta e "ricarica" la riapre.
@@ -121,7 +127,7 @@ final class AgentBrowser: NSObject, ObservableObject {
     /// La pagina vera che si vede adesso.
     private var pagina: URL? {
         guard url != nil, let u = web.url, u.absoluteString != "about:blank", !u.absoluteString.isEmpty else { return nil }
-        return u
+        return lettoreDi ?? u
     }
 
     /// La pagina su cui lavorare: quella che si vede, o quella da riaprire. nil = browser chiuso.
@@ -214,6 +220,7 @@ final class AgentBrowser: NSObject, ObservableObject {
         barraToccata()
         if carica { fermaGuida(); web.stopLoading(); return }
         notice = nil
+        if let u = lettoreDi { let era = sua; vai(u); sua = era; return }   // la nostra pagina non sta su nessun sito
         if let u = daRiaprire ?? (pagina == nil ? url : nil) { let era = sua; vai(u); sua = era } else { web.reload() }
     }
 
@@ -230,6 +237,7 @@ final class AgentBrowser: NSObject, ObservableObject {
 
     private func open(_ u: URL) {
         url = u
+        lettoreDi = nil
         title = u.host ?? u.absoluteString
         expanded = true
         notice = nil
@@ -254,6 +262,7 @@ final class AgentBrowser: NSObject, ObservableObject {
         allowPostUntil = .distantPast
         coda.ferma()
         web.stopLoading()
+        if lettoreDi != nil { web.evaluateJavaScript("window.__lettore && window.__lettore.pausa()", completionHandler: nil) }
         web.callAsyncJavaScript("return window.__cai ? window.__cai.stop() : false", arguments: [:], in: nil, in: .defaultClient, completionHandler: nil)
         acting = false
         status = ""
@@ -368,7 +377,7 @@ final class AgentBrowser: NSObject, ObservableObject {
         m.conferma = question != nil
         m.tastiera = tastiera || barraInUso
         m.scritto = p?.scritto ?? false
-        m.riquadro = (p?.riquadro ?? false) && !barraInUso
+        m.riquadro = (p?.riquadro ?? false) && !barraInUso && lettoreDi == nil
         m.riservata = (p?.riservata ?? false) || pagina.map(PausaAI.riservata) == true
         m.video = (p?.video ?? false) || web.fullscreenState != .notInFullscreen
         m.coperto = coperta
@@ -460,6 +469,7 @@ final class AgentBrowser: NSObject, ObservableObject {
         web.isUserInteractionEnabled = false
         fullScreen = false
         url = nil
+        lettoreDi = nil
         notice = nil
         daRiaprire = nil
         conversazione = nil
@@ -480,7 +490,7 @@ final class AgentBrowser: NSObject, ObservableObject {
         if reading != nil { stop() }
         fermaGuida()
         if NavPolicy.blocked(start) { return PilotResult(outcome: .failed, text: BrowserPilot.blockedText, sources: []) }
-        let keep = pagina.map { NavPolicy.same($0.absoluteString, start.absoluteString) } == true
+        let keep = lettoreDi == nil && pagina.map { NavPolicy.same($0.absoluteString, start.absoluteString) } == true
         // "continua": lo stesso compito di prima, con le stesse parole dell'utente; se non c'era, si guarda cosa c'e' qui
         let riprende = BrowserIntent.continua(said)
         let compito = riprende ? (keep ? ultimo?.task : nil) ?? "lavoraci" : task
@@ -575,6 +585,199 @@ final class AgentBrowser: NSObject, ObservableObject {
         pausa.prendi(Self.ora)
         giveToUser()
         web.callAsyncJavaScript("return window.__cai ? window.__cai.setActing(false) : false", arguments: [:], in: nil, in: .defaultClient, completionHandler: nil)
+    }
+
+    // MARK: guardare un video di YouTube
+
+    /// Quello che resta dopo aver guardato: numeri e al massimo 4 immagini piccole, solo in memoria. Chi chiama le butta subito.
+    final class Guardato { var occhi = Occhiata(); var immagini: [(t: Double, img: CGImage)] = []; var durata: Double?; var problema: String?; var visione: Visione { occhi.esito(durata: durata) } }
+    fileprivate static var casaLettore: URL { URL(string: LettoreYouTube.origine(Bundle.main.bundleIdentifier))! }
+
+    /// Apre il lettore ufficiale nel pannello, fa partire il video muto e lo guarda mentre scorre. Freccia, tocco che mette in pausa,
+    /// Riprendi e Stop sono quelli di ogni compito. Niente si salva; la pubblicita' va come vuole YouTube e non si guarda.
+    func guardaVideo(_ id: String, titolo: String, short: Bool, store: AppStore) async -> Guardato {
+        let g = Guardato()
+        guard job == nil else { g.problema = "Sto gia' usando il browser."; return g }
+        guard store.busy == nil else { g.problema = "Sto lavorando (\(store.busy ?? "")): lo guardo quando ho finito."; return g }
+        if reading != nil { stop() }
+        fermaGuida()
+        let pagina = LinkVideo.indirizzo(id, short: short)
+        open(pagina)
+        title = titolo
+        chiudiSeRendering(store)
+        pausa.nuovoCompito()
+        acting = true
+        inCompito = true
+        status = "apro il video"
+        let t = Task { @MainActor () -> PilotResult in
+            await self.guardaLettore(id, pagina, titolo, short, g)
+            return PilotResult(outcome: .done, text: "", sources: [])
+        }
+        job = t
+        _ = await withTaskCancellationHandler { await t.value } onCancel: { t.cancel() }
+        job = nil
+        fineGuardia()
+        inCompito = false
+        acting = false
+        status = ""
+        if lettoreDi != nil { _ = await lettore("window.__lettore.pausa(); return null") }
+        if url != nil { lascia() }
+        await sync()
+        if t.isCancelled || Task.isCancelled, g.problema == nil { g.problema = "Fermato." }
+        return g
+    }
+
+    private func guardaLettore(_ id: String, _ pagina: URL, _ titolo: String, _ short: Bool, _ g: Guardato) async {
+        guard let html = LettoreYouTube.pagina(id, origine: Self.casaLettore.absoluteString) else { g.problema = LettoreYouTube.spiega(2); return }
+        lettoreDi = pagina
+        caricamento = -1                                   // e' un caricamento nostro: la coda dei clic non lo ferma
+        web.loadHTMLString(html, baseURL: Self.casaLettore)
+        await settle()
+        if caricamento == -1 { caricamento = 0 }
+        title = titolo
+        arrow = CGPoint(x: Double(web.bounds.width) - 40, y: Double(web.bounds.height) - 24)   // nella striscia sotto, mai sopra al lettore
+        await sync()
+        var s = LettoreYouTube.Stato(), scade = Date().addingTimeInterval(20)
+        while !Task.isCancelled, !s.pronto, s.errore == 0, Date() < scade { s = await lettore() ?? s; await attimo(300) }
+        if Task.isCancelled { return }
+        if s.errore == 0, !s.pronto { s.errore = -2 }
+        if s.errore == 0 { s = await parti(s) { await self.lettore() } }
+        if Task.isCancelled { return }
+        if s.errore != 0, LettoreYouTube.fuoriDaYouTube(s.errore) {   // non si puo' qui: la pagina vera, e play lo tocca l'utente
+            notice = LettoreYouTube.spiega(s.errore) + " Provo la pagina di YouTube."
+            await guardaPagina(pagina, short, g)
+            return
+        }
+        guard s.errore == 0 else { g.problema = LettoreYouTube.spiega(s.errore); return }
+        guard s.va else { g.problema = "Il video non e' partito."; return }
+        g.durata = s.durata > 0 ? s.durata : nil
+        scade = Date().addingTimeInterval(480)
+        for (i, r) in LettoreYouTube.tratti(s.durata).enumerated() {
+            if i > 0 { _ = await lettore("window.__lettore.a(t); return null", r.lowerBound) }
+            await scorri(fino: r.upperBound, da: i > 0 ? r.lowerBound - 3 : 0, scade: scade, short, g) { await self.lettore() }
+            if Task.isCancelled || g.occhi.tuttoNero { break }
+        }
+        notice = nil
+    }
+
+    /// Il proprietario non lo lascia fuori da YouTube: si guarda la pagina vera. Play e pubblicita' sono dell'utente, qui si legge solo a che punto e'.
+    private func guardaPagina(_ u: URL, _ short: Bool, _ g: Guardato) async {
+        lettoreDi = nil
+        guard await load(u) else { g.problema = notice ?? "La pagina di YouTube non si apre."; return }
+        func stato() async -> LettoreYouTube.Stato? {
+            struct V: Decodable { let t: Double; let d: Double; let va: Bool; let r: [Double] }
+            guard let v = decode(V.self, await js("const v = [...document.querySelectorAll('video')].sort((a, b) => b.clientWidth * b.clientHeight - a.clientWidth * a.clientHeight)[0]; if (!v) return null; const r = v.getBoundingClientRect(); const ad = !!document.querySelector('.ad-showing'); return JSON.stringify({t: v.currentTime || 0, d: isFinite(v.duration) ? v.duration : 0, va: !v.paused && !ad, r: [r.x, r.y, r.width, r.height]})", timeout: 2)) else { return nil }
+            riquadroVideo = v.r.count == 4 && v.r[2] > 100 ? CGRect(x: v.r[0], y: v.r[1], width: v.r[2], height: v.r[3]) : nil
+            var s = LettoreYouTube.Stato(); s.pronto = true; s.stato = v.va ? 1 : 2; s.t = v.t; s.durata = v.d; s.fermo = !v.va
+            return s
+        }
+        defer { riquadroVideo = nil }
+        let s = await parti(LettoreYouTube.Stato(pronto: true, fermo: true), stato)
+        guard !Task.isCancelled else { return }
+        guard s.va else { g.problema = "Il video non e' partito nemmeno sulla pagina di YouTube (puo' chiedere l'accesso o l'eta': quelli non li tocco)."; return }
+        g.durata = s.durata > 0 ? s.durata : nil
+        await scorri(fino: min(200, s.durata > 0 ? s.durata : 200), da: 0, scade: Date().addingTimeInterval(420), short, g, stato)
+    }
+
+    /// Aspetta che il video vada. Se iOS non lo fa partire da solo lo chiede all'utente: basta un tocco su play, poi si riprende da qui.
+    private func parti(_ s0: LettoreYouTube.Stato, _ stato: () async -> LettoreYouTube.Stato?) async -> LettoreYouTube.Stato {
+        var s = s0
+        let inizio = Date()
+        var chiesto = false
+        while !Task.isCancelled, s.errore == 0, !s.va, Date().timeIntervalSince(inizio) < 120 {
+            if !chiesto, s.fermo || Date().timeIntervalSince(inizio) > 6 {
+                chiesto = true
+                pausa.prendi(Self.ora)
+                giveToUser()
+                aspettami()
+                await sync()
+                notice = "Tocca play sul video: iOS lo fa partire solo con un dito. Poi lo guardo io."
+            }
+            await attimo(300)
+            s = await stato() ?? s
+        }
+        if chiesto, s.va { riprendi(daSola: false) } else if chiesto { notice = nil }
+        return s
+    }
+
+    /// Guarda finche' il video arriva a `fino`. Solo quando va davvero e il tempo avanza: in pausa, in pubblicita' o dietro ad altre app no.
+    private func scorri(fino: Double, da: Double, scade: Date, _ short: Bool, _ g: Guardato, _ stato: () async -> LettoreYouTube.Stato?) async {
+        var ultimo = -1.0, n = 0, fermoDal = Date(), scade = scade
+        while !Task.isCancelled, Date() < scade {
+            if guidaUtente || !PrimoPiano.davanti {      // hai toccato, o l'app e' dietro: si aspetta e poi si riparte da li'
+                let prima = Date()
+                await turno()
+                if Task.isCancelled { return }
+                scade += Date().timeIntervalSince(prima); fermoDal = Date()
+                if lettoreDi != nil { _ = await lettore("window.__lettore.vai(); return null") }
+            }
+            guard let s = await stato() else { await attimo(300); continue }
+            if s.finito || (s.t >= fino && s.t >= da) { return }
+            if s.errore != 0 { g.problema = LettoreYouTube.spiega(s.errore); return }
+            guard s.va, s.t >= da, abs(s.t - ultimo) > 0.05 else {
+                status = s.va ? "aspetto il video (pubblicita' o caricamento)" : "video in pausa"
+                if Date().timeIntervalSince(fermoDal) > 90 { g.problema = "Il video si e' fermato a \(Int(s.t)) secondi."; return }
+                await attimo(250); continue
+            }
+            ultimo = s.t; fermoDal = Date()
+            status = "guardo il video · \(Int(s.t)) s" + (s.durata > 0 ? " su \(Int(s.durata))" : "")
+            if let i = await fotogramma(short), let q = Self.quadro(i, s.t), !guidaUtente {
+                g.occhi.guarda(q)
+                if n % 5 == 0, let v = await Self.viso(i) { g.occhi.viso(v, t: s.t) }
+                // poche immagini per il modello che sa guardare: distanti fra loro, mai piu' di 4
+                if Misura(q).luce > 0.05, g.immagini.count < 4, s.t - (g.immagini.last?.t ?? -99) > max(3, min(fino, 200) / 5) { g.immagini.append((s.t, i)) }
+                n += 1
+                if g.occhi.tuttoNero {
+                    if !conDisegno { conDisegno = true; g.occhi = Occhiata(); continue }   // l'altro modo di iOS, poi ci si arrende
+                    return
+                }
+            }
+            await attimo(180)
+        }
+    }
+
+    /// Quello che si vede nel riquadro del video, piccolo e solo in memoria. iOS puo' dare nero al posto di un video: lo dice Occhiata.
+    private func fotogramma(_ short: Bool) async -> CGImage? {
+        var area = riquadroVideo ?? CGRect(x: 0, y: 0, width: web.bounds.width, height: max(1, web.bounds.height - LettoreYouTube.striscia))
+        // senza le fasce nere ai lati
+        let forma: CGFloat = short ? 9 / 16 : 16 / 9, w = min(area.width, area.height * forma), h = w / forma
+        area = CGRect(x: area.midX - w / 2, y: area.midY - h / 2, width: w, height: h).intersection(web.bounds)
+        guard area.width > 60, area.height > 60 else { return nil }
+        if conDisegno {
+            let f = UIGraphicsImageRendererFormat(); f.scale = 320 / area.width
+            return UIGraphicsImageRenderer(size: area.size, format: f).image { _ in
+                web.drawHierarchy(in: CGRect(origin: CGPoint(x: -area.minX, y: -area.minY), size: web.bounds.size), afterScreenUpdates: false)
+            }.cgImage
+        }
+        let c = WKSnapshotConfiguration()
+        c.rect = area; c.snapshotWidth = 320; c.afterScreenUpdates = false
+        return await withCheckedContinuation { k in web.takeSnapshot(with: c) { i, _ in k.resume(returning: i?.cgImage) } }
+    }
+    nonisolated static func quadro(_ i: CGImage, _ t: Double) -> Quadro? {
+        let v = i.height > i.width, w = v ? 90 : 160, h = v ? 160 : 90
+        var b = [UInt8](repeating: 0, count: w * h * 4)
+        guard let c = CGContext(data: &b, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w * 4, space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue) else { return nil }
+        c.interpolationQuality = .medium
+        c.draw(i, in: CGRect(x: 0, y: 0, width: w, height: h))
+        var rgb = [UInt8](); rgb.reserveCapacity(w * h * 3)
+        for p in stride(from: 0, to: b.count, by: 4) { rgb += b[p..<(p + 3)] }
+        return Quadro(w: w, h: h, rgb: rgb, t: t)
+    }
+    /// Quanto e' alto il viso piu' grande (0 = nessuno). Solo la misura: non si riconosce chi e'.
+    nonisolated static func viso(_ i: CGImage) async -> Double? {
+        await Task.detached(priority: .utility) {
+            let r = VNDetectFaceRectanglesRequest()
+            guard (try? VNImageRequestHandler(cgImage: i).perform([r])) != nil else { return nil }
+            return (r.results ?? []).map { Double($0.boundingBox.height) }.max() ?? 0
+        }.value
+    }
+    private func attimo(_ ms: UInt64) async { try? await Task.sleep(nanoseconds: ms * 1_000_000) }
+
+    /// Parla con la NOSTRA pagina del lettore (non con YouTube: quello sta nel suo riquadro).
+    private func lettore(_ corpo: String = "return window.__lettore.leggi()", _ t: Double = 0) async -> LettoreYouTube.Stato? {
+        let once = OneShot<String?>()
+        web.callAsyncJavaScript("if (!window.__lettore) return null; " + corpo, arguments: ["t": t], in: nil, in: .page) { r in once.finish(.success((try? r.get()) as? String)) }
+        return LettoreYouTube.leggi((try? await once.value(timeout: 2)) ?? nil)
     }
 
     // MARK: JavaScript
@@ -826,13 +1029,14 @@ extension AgentBrowser: WKNavigationDelegate, WKUIDelegate {
         arrivi += 1
         loadFailed = false
         ripetute = 0
+        if let l = lettoreDi { if u.host == Self.casaLettore.host { url = l; return }; lettoreDi = nil }
         url = u
         title = u.host ?? u.absoluteString
         daRiaprire = nil
     }
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
-        if url != nil, let t = webView.title, !t.isEmpty { title = t }
+        if url != nil, lettoreDi == nil, let t = webView.title, !t.isEmpty { title = t }
     }
 
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) { failed(error) }
@@ -869,7 +1073,7 @@ extension AgentBrowser: WKNavigationDelegate, WKUIDelegate {
         crashes += 1
         if crashes > 1 { daRiaprire = web.url ?? url }
         AppStore.diary("Browser: iOS ha chiuso la pagina (memoria), volta \(crashes)")
-        if crashes == 1 { webView.reload() } else { stop(); notice = "La pagina e' troppo pesante per la memoria del telefono: mi fermo." }
+        if crashes == 1, lettoreDi == nil { webView.reload() } else { stop(); notice = "La pagina e' troppo pesante per la memoria del telefono: mi fermo." }
     }
 }
 

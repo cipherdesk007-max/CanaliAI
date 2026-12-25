@@ -713,6 +713,7 @@ final class AppStore: ObservableObject {
 
     /// Decide Pubblicazione, uguale per tutti; il perche' va nel registro una volta sola.
     func caricaDaSolo(_ p: VideoProject) -> Bool {
+        if projects.first(where: { $0.id == p.id })?.tenuto == true { return false }   // "lo tengo"
         let d = Pubblicazione.decidi(p, tutti: projects)
         if let perche = d.fermo?.testo ?? d.avviso, avvisati.insert(p.id).inserted {
             log("Editore", d.daSolo ? "\"\(p.youtubeTitle)\": \(perche)" : "\"\(p.youtubeTitle)\" non lo carico da solo: \(perche.trimmingCharacters(in: CharacterSet(charactersIn: "."))). Guardalo e, se va bene, caricalo tu dall'editor.")

@@ -136,7 +136,10 @@ struct Occhiata {
     /// Su iOS puo' succedere: il video lo disegna il telefono fuori dall'app. Un video che comincia al buio invece poi si accende.
     var tuttoNero: Bool {
         guard misure.count >= 6, let a = misure.map(\.t).min(), let b = misure.map(\.t).max(), b - a >= 4 else { return false }
-        return misure.filter { !$0.nero }.count * 50 <= misure.count
+        let accese = misure.filter { !$0.nero }.map(\.t)
+        if accese.count * 50 <= misure.count { return true }
+        // all'inizio sul nero si vedono il titolo e i comandi del lettore, poi spariscono: se dopo resta tutto nero per 10 secondi, e' nero
+        return accese.max().map { $0 < a + 6 && b - $0 >= 10 && misure.filter(\.nero).count >= 12 } ?? true
     }
 
     func esito(durata: Double?) -> Visione {
@@ -180,6 +183,7 @@ struct Occhiata {
         v.luce = media(\.luce); v.contrasto = media(\.contrasto); v.saturazione = media(\.saturazione)
         // immagine fissa: il video va avanti ma non cambia niente (una foto con la musica, o il lettore bloccato)
         v.esito = mossi.allSatisfy { $0 < 0.0015 } && colori.allSatisfy { $0 < 0.004 } ? .fermo : .bene
+        if v.esito == .fermo && v.luce < 0.02 && v.visti >= 4 { v.esito = .nero; v.pezzi = [] }   // nero con un filo di bordo: non si e' visto niente
         let piatto = media(\.piatto)
         v.fattura = piatto > 0.45 && v.saturazione > 0.12 ? .disegno : piatto < 0.12 && v.contrasto > 0.05 ? .ripresa : .incerta
         v.tavolozza = Self.tavolozza(m)
@@ -192,6 +196,27 @@ struct Occhiata {
         let tot = max(1e-9, c.reduce(0, +))
         return c.enumerated().filter { $0.element / tot > 0.06 }.sorted { $0.element != $1.element ? $0.element > $1.element : $0.offset < $1.offset }.prefix(4).map { i, _ in
             String(format: "#%02x%02x%02x", (i / 16) * 64 + 32, (i / 4 % 4) * 64 + 32, (i % 4) * 64 + 32)
+        }
+    }
+}
+
+extension Occhiata {
+    /// Per il modello con vista: solo che tipo di immagine e'. Niente nomi, niente testo letto.
+    static func domanda(_ quante: Int) -> String {
+        """
+        Sono \(quante) immagini in ordine dallo stesso video. Per ognuna scrivi UNA riga: "1. tipo; inquadratura; cosa si vede".
+        tipo = disegno animato, animazione 3D, ripresa vera, videogioco oppure grafica. inquadratura = da lontano, a mezza figura oppure da vicino.
+        Se una persona parla in camera scrivi "persona che parla". Massimo 12 parole per riga. Niente nomi, niente testi da copiare. Se non si capisce scrivi "non si capisce".
+        """
+    }
+    /// "1. ripresa vera; da vicino; una persona che parla": riga -> immagine. Quello che non torna si butta.
+    static func note(_ s: String, quante: Int) -> [(Int, String)] {
+        var t = s
+        if let r = t.range(of: "</think>") { t = String(t[r.upperBound...]) }
+        return t.components(separatedBy: .newlines).compactMap { riga in
+            guard let r = riga.range(of: #"^\W*\d+[.):]\s*"#, options: .regularExpression), let n = Int(riga[r].filter(\.isNumber)), (1...max(1, quante)).contains(n) else { return nil }
+            let x = riga[r.upperBound...].filter { $0.isLetter || $0.isNumber || " ;,'".contains($0) }.trimmingCharacters(in: .whitespaces)
+            return x.count < 4 || x.contains("non si capisce") ? nil : (n - 1, String(x.prefix(120)))
         }
     }
 }

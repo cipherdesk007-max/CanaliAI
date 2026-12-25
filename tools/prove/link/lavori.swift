@@ -121,7 +121,7 @@ func proveCanale() {
 
     // rifare un video
     await di("fammi un video come questo https://www.youtube.com/watch?v=altrui00001")
-    prova("rifai: scheda, niente creato", l.tipo == .rifai && l.stato == .proposto && l.piano?.mio == false && store.creati.isEmpty && l.righe.contains { $0.contains("dal rullino") }, "\(l.righe)")
+    prova("rifai: scheda, niente creato", l.tipo == .rifai && l.stato == .proposto && l.piano?.mio == false && store.creati.isEmpty && l.righeScaletta.contains { $0.contains("dal rullino") } && l.daGuardare, "\(l.righe)")
     store.ritocca = { p in p.youtubeTitle = "Perché l'impero romano è crollato davvero"; p.shots = ["Le casse di Roma erano vuote da anni.", "I confini costavano troppo.", "Ogni imperatore durava pochi mesi.", "Le monete valevano sempre meno e i soldati non venivano pagati.", "Le citta' si svuotarono.", "Rimase solo l'Oriente."].map { var s = Shot(); s.narration = $0; return s } }
     await di("si"); let fatto = store.projects.first { $0.id == l.progetto }
     prova("rifai: titolo e frase copiati corretti", l.stato == .fatto && fatto?.youtubeTitle == "Le casse di Roma erano vuote da anni" && fatto?.shots.count == 5 && chat.messages.last?.projectId == l.progetto, "\(l.stato) \(fatto?.youtubeTitle ?? "") \(ultima)")

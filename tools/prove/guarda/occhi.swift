@@ -37,6 +37,13 @@ func provaOcchi() {
     var b = Occhiata(); for i in 0..<30 { b.guarda(quadro(i < 9 ? .init(fondo: (0, 0, 0), disco: -5) : .init(fondo: (200, 60, 40), disco: 0.5), t: Double(i) / 3)) }
     prova(!b.tuttoNero && b.esito(durata: 10).esito == .bene, "inizio al buio preso per nero")
     var corto = Occhiata(); for i in 0..<10 { corto.guarda(quadro(.init(fondo: (0, 0, 0), disco: -5), t: Double(i) / 3)) }
+    // il lettore mostra titolo e comandi per 3 secondi sopra a un video nero
+    var coi = Occhiata()
+    for i in 0..<80 { var p = [UInt8](repeating: 0, count: 160 * 90 * 3); if i < 12 { for k in 0..<4000 { p[k] = 220 } }; coi.guarda(Quadro(w: 160, h: 90, rgb: p, t: Double(i) / 4)!) }
+    prova(coi.tuttoNero && coi.esito(durata: 60).pezzi.isEmpty, "comandi del lettore sul nero presi per una scena")
+    var bordo = Occhiata()
+    for i in 0..<40 { var p = [UInt8](repeating: 0, count: 160 * 90 * 3); for k in 0..<480 { p[k] = 200 }; bordo.guarda(Quadro(w: 160, h: 90, rgb: p, t: Double(i) / 4)!) }
+    prova(bordo.esito(durata: 60).esito == .nero, "nero con un bordo: \(bordo.esito(durata: 60).esito)")
     prova(!corto.tuttoNero, "3 secondi di buio non bastano per dire nero")
     // immagine bloccata, poche immagini, tempo che torna indietro, pezzi separati
     var f = Occhiata(); for i in 0..<30 { f.guarda(quadro(.init(fondo: (90, 30, 120), disco: 0.5), t: Double(i) / 3)) }

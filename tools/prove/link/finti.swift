@@ -41,3 +41,19 @@ extension AppStore {
     }
     func accendiSottotitoli(_ id: UUID) async { if var c = channel(id) { c.sottotitoliSuYouTube = true; update(c) } }
 }
+/// L'autore finto dei duelli: coreografia vera (Storie.regia), frasi fisse.
+extension AppStore {
+    enum EsitoStoria { case fatto(VideoProject, String), soloFatti(String, String), no(String) }
+    nonisolated(unsafe) static var storie: [Storie.Richiesta] = []
+    func createStory(_ q: Storie.Richiesta, channel: Channel, long: Bool = false) async -> EsitoStoria {
+        Self.storie.append(q)
+        let (a, b) = Storie.scegli(q, seme: 7)
+        let frasi = ["Chi restera' in piedi stanotte?", "\(a.nome) arriva correndo fra gli alberi.", "\(b.nome) blocca il passaggio con uno sguardo gelido.", "\(a.nome) attacca, ma il colpo viene parato.", "\(b.nome) risponde con una raffica veloce.", "Un ultimo sguardo prima del colpo finale.", "\(a.nome) lancia tutta la sua energia.", "Il silenzio torna nel bosco."]
+        let r = zip(frasi, ["vs", "corsa", "dialogo", "azione", "azione", "dialogo", "azione", "vittoria"]).map { Storie.Riga(testo: $0, modo: $1) }
+        var p = VideoProject(channelId: channel.id, topic: q.argomento)
+        p.youtubeTitle = "La sfida nel bosco"; p.fiction = true; p.format = long ? .horizontal : .vertical
+        p.shots = zip(r, Storie.regia(r, a: a, b: b, genere: .duello, vince: "a", seme: 7)).map { x, d in var s = Shot(); s.narration = x.testo; s.duel = d; return s }
+        projects.insert(p, at: 0)
+        return .fatto(p, "In scena: \(a.nome) e \(b.nome).")
+    }
+}
