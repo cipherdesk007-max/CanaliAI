@@ -304,6 +304,7 @@ final class AppStore: ObservableObject {
     private(set) var createFailure = ""
     /// Argomenti senza fonti (o scritti male) in questa sessione: l'autopilota ne prova un altro invece di fermarsi.
     private var argomentiNo: [String] = []
+    private var scorteIdee = ScorteIdee()
     /// L'ultimo `createProject` e' fallito per colpa dell'argomento, non del motore.
     private(set) var provaAltroArgomento = false
 
@@ -324,6 +325,8 @@ final class AppStore: ObservableObject {
         var channel = self.channel(channel.id) ?? channel // sempre la versione piu' recente (lezioni comprese)
         let kind = kind ?? nextKind(for: channel)
         let long = kind == .long
+        RitmoVivo.apri(UUID(), lungo: long)   // il diario del calore: quanto costa questo video
+        defer { RitmoVivo.chiudi(riuscito: scritto != nil, nuovo: scritto, scritto: scritto != nil) }
         let mine = projects.filter { $0.channelId == channel.id }
         // il video da imitare e' dello stesso tipo (uno Short insegna agli Short, un lungo ai lunghi)
         team.memory = memory(for: channel, projects: mine.filter { $0.isLong == long })
@@ -338,7 +341,15 @@ final class AppStore: ObservableObject {
         else if let planned { chosen = planned }
         else if WebResearch.enabled, await Fonti.Stato.shared.ultimo.senzaRete, let noto = Libreria.shared.argomenti(escludi: history + argomentiNo).first { chosen = noto }  // offline: si resta su cio' che si sa
         else {
-            do { chosen = try await team.ideas(channel: channel, history: history + argomentiNo, count: 1, performance: performance, long: long).first ?? channel.niche }
+            do {
+                // l'idea in piu' di ieri, se va ancora bene; se no quattro in una volta, le altre restano per i prossimi video
+                let chiave = ScorteIdee.chiave(channel, lungo: long, lezioni: team.memory.lessonsBlock(.strategia)), storia = history + argomentiNo
+                if let pronta = scorteIdee.prendi(chiave, storia: storia) { chosen = pronta; log("Stratega", "uso un'idea gia' pensata: \(pronta)") } else {
+                    let idee = try await team.ideas(channel: channel, history: storia, count: AgentTeam.scortaIdee, performance: performance, long: long)
+                    scorteIdee.metti(Array(idee.dropFirst()), chiave)
+                    chosen = idee.first ?? channel.niche
+                }
+            }
             catch {
                 createFailure = error.localizedDescription
                 log("Agenti", error.localizedDescription)
@@ -383,8 +394,7 @@ final class AppStore: ObservableObject {
         var consiglio: String?   // del Critico
         // ultimi video del canale, dal piu' nuovo: aspetto, gancio e forme non si ripetono
         let recent = mine.filter { !$0.shots.isEmpty }.sorted { $0.createdAt > $1.createdAt }
-        let hint = await team.artDirector(topic: chosen, channel: channel)
-        p.hookType = LookPicker.hook(hint: hint.hook, seed: p.seed, recent: recent.compactMap(\.hookType))
+        p.hookType = LookPicker.hook(hint: nil, seed: p.seed, recent: recent.compactMap(\.hookType))
         team.memory.hook = p.hookType
         team.memory.seed = p.seed
         team.memory.recentHeroes = recent.prefix(3).compactMap { $0.shots.first?.hero }
@@ -418,8 +428,8 @@ final class AppStore: ObservableObject {
             if let review = await team.critic(script: script, topic: chosen, channel: channel), review.score < 8 {
                 consiglio = review.feedback
                 if review.score < 7 {
-                    // se la riscrittura non riesce resta il primo copione, che e' gia' valido
-                    if let better = try? await team.screenwriter(topic: chosen, channel: channel, feedback: review.feedback) { script = better }
+                    // si riscrivono solo le frasi indicate; se non viene meglio resta il copione di prima, che e' gia' valido
+                    script = await team.ritocca(script, consiglio: review.feedback, topic: chosen, channel: channel)
                 }
             }
             p.youtubeTitle = script.youtubeTitle
@@ -446,7 +456,7 @@ final class AppStore: ObservableObject {
         }
         richieste?.applica(&p)
         let choice = LookPicker.pick(topic: chosen, title: p.youtubeTitle, firstLine: p.shots.first?.narration ?? "", channel: channel,
-                                     hint: hint.look, moodHint: hint.mood, recent: recent.map { $0.look ?? .neon }, seed: p.seed)
+                                     recent: recent.map { $0.look ?? .neon }, seed: p.seed)
         p.brandPalette = channel.brandPalette
         p.setLook(choice.look, variant: LookPicker.variant(choice.look, seed: p.seed, recent: recent),
                   brand: channel.brandPalette == true ? channel.palette : nil)
@@ -465,7 +475,7 @@ final class AppStore: ObservableObject {
         imparaDa(p, consiglio: consiglio, qa: Self.lessons(fromQA: issues))
         await rifinisci(&p, team: team, canale: channel, richieste: richieste)
         await team.copertinista(&p, channel: channel)
-        await team.traduttore(&p, channel: self.channel(channel.id) ?? channel)
+        await traduci(&p, team: team, canale: self.channel(channel.id) ?? channel)
         p.prompts = await collector.all()
         update(p)
         scritto = p.id
@@ -473,6 +483,25 @@ final class AppStore: ObservableObject {
         // "quello che serve quando serve": finita la scrittura, il modello esce dalla memoria
         await MLXEngine.shared.unload()
         return p
+    }
+
+    /// Le traduzioni sono l'ultimo gruppo di passi semplici: se c'e' abbastanza da scrivere, in automatico le fa il 2B (un solo cambio di
+    /// modello, subito prima di liberare la memoria). Le lingue che non passano i controlli le rifa' il modello grande.
+    private func traduci(_ p: inout VideoProject, team: AgentTeam, canale: Channel) async {
+        let lingue = Traduttore.mancanti(p, canale).count
+        guard lingue > 0 else { return }
+        let due = Livelli.aMano == nil && (Livelli.caricato ?? .q2b) != .q2b && Livelli.sulTelefono.contains(.q2b)
+            && PassoAI.conviene2B(caratteri: lingue * (p.descriptionWithoutChapters.count + p.shots.reduce(0) { $0 + $1.narration.count }))
+        guard due else { await team.traduttore(&p, channel: canale); return }
+        var q = p
+        Livelli.gruppoSemplice(inizia: true)     // se intanto scrivi in chat, risponde il 2B: niente cambi a ogni messaggio
+        await PassoAI.$semplice.withValue(true) { await team.traduttore(&q, channel: canale) }
+        Livelli.gruppoSemplice(inizia: false)
+        if (q.traduzioni ?? []).contains(where: { !$0.problemi.isEmpty }) {
+            q.traduzioni = q.traduzioni?.filter(\.problemi.isEmpty)
+            await team.traduttore(&q, channel: canale)
+        }
+        p = q
     }
 
     /// La descrizione come la scrive l'agente (senza la nota fissa e senza i minuti dei capitoli, aggiunti dall'app).
@@ -606,6 +635,8 @@ final class AppStore: ObservableObject {
         defer { busy = nil; previewFrame = nil }
         await MLXEngine.shared.cediAl3D()   // il 3D e l'AI non lavorano mai insieme
         defer { Task { await MLXEngine.shared.fine3D() } }
+        RitmoVivo.apri(p.id, lungo: p.isLong)
+        defer { let ok = projects.first { $0.id == project.id }?.status == .rendered; RitmoVivo.chiudi(riuscito: ok, girato: ok) }
         log("Rendering", "inizio: \(p.youtubeTitle)")
         do {
             let base = videosDir.appendingPathComponent(p.id.uuidString)

@@ -151,6 +151,21 @@ extension ChatStore {
         post("\"\(p.youtubeTitle)\", con lo stesso copione (per cambiarlo aprilo in Editor). " + store.rifaiVideo(p.id), projectId: p.id)
     }
 
+    /// Un comando detto e basta, con tutta la frase riconosciuta: si esegue senza chiedere al modello. Una parola in piu' e decide il modello.
+    nonisolated static func comandoEsatto(_ testo: String) -> ChatBrain.Action? {
+        let t = ScriptParser.fold(testo).trimmingCharacters(in: CharacterSet(charactersIn: " .!?\n"))
+        func e(_ r: String) -> Bool { t.range(of: "^(?:\(r))$", options: .regularExpression) != nil }
+        if e(#"stato|lo stato|a che punto (?:sei|siamo|e' il video)|(?:che )?cosa stai facendo"#) { return .init(name: "stato") }
+        if e(#"(?:mostrami le |le )?statistiche|come vanno i (?:miei )?video|quante visualizzazioni (?:ho|abbiamo)(?: fatto)?"#) { return .init(name: "statistiche") }
+        if e(#"(?:mostra|mostrami|fammi vedere) (?:i|gli ultimi) video|ultimi video"#) { return .init(name: "mostra") }
+        if e(#"(?:le )?tendenze|cosa va forte"#) { return .init(name: "tendenze") }
+        // "fammi uno short sui vulcani": tipo e argomento sono gia' tutti qui. Giorni, richieste, canali o altre frasi: decide il modello
+        guard e(#"(?:fai|fammi|crea|creami|prepara|preparami) (?:uno short|un video breve|un video lungo|un video) (?:su|sui|sugli|sul|sullo|sulla|sulle|sull'|su come|su perche') ?[a-z0-9' ]{4,50}"#),
+              !e(#".*\b(?:canale|oggi|domani|dopo|poi|alle|ore|minuti|secondi|con|senza|ma|non|quest[oaie]?|quell[oaie]|link|pagina|stile|come (?:il|quello|l'ultimo)|due|tre|storia)\b.*"#),
+              let a = comandoSicuro(testo), a.name.hasPrefix("crea_"), a.topic != nil else { return nil }
+        return a
+    }
+
     static func nominato(_ s: String, _ store: AppStore) -> Channel? {
         let t = " " + ScriptParser.words(s).joined(separator: " ") + " "
         return store.channels.filter { let n = ScriptParser.words($0.title).joined(separator: " "); return !n.isEmpty && t.contains(" \(n) ") }.max { $0.title.count < $1.title.count }

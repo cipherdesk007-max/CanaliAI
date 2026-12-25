@@ -33,12 +33,18 @@ final class PerformanceCenter: ObservableObject {
     @Published private(set) var inProva = false
     @Published private(set) var errore: String?
     @Published private(set) var ultima: ProvaVelocita?
+    /// l'ultima prova di ogni modello, per confrontarli
+    @Published private(set) var prove: [String: ProvaVelocita] = [:]
+    @Published private(set) var diario = RitmoVivo.diario
 
     private var avviato = false
     private static let chiaveProva = "ultimaProvaVelocita"
+    private static let chiaveProve = "proveVelocita"
 
     private init() {
         ultima = UserDefaults.standard.data(forKey: Self.chiaveProva).flatMap { try? JSONDecoder().decode(ProvaVelocita.self, from: $0) }
+        prove = UserDefaults.standard.data(forKey: Self.chiaveProve).flatMap { try? JSONDecoder().decode([String: ProvaVelocita].self, from: $0) }
+            ?? ultima.map { [$0.modello: $0] } ?? [:]
     }
 
     /// Una volta, quando compare la prima schermata.
@@ -64,6 +70,7 @@ final class PerformanceCenter: ObservableObject {
     }
 
     private func cambiato() {
+        RitmoVivo.segna()
         aggiorna()
         AppStore.diary("Telefono: calore \(calore.nome), risparmio energetico \(risparmio ? "attivo" : "spento")")
     }
@@ -74,6 +81,9 @@ final class PerformanceCenter: ObservableObject {
         aiAlLavoro = Livelli.occupata
         concessi = Livelli.occupati + Livelli.liberiOra
         decisione = Livelli.previsto
+        RitmoVivo.leggiBatteria()
+        let d = RitmoVivo.diario
+        if d.video != diario.video { diario = d }
     }
 
     /// Un tocco: scarica il modello dalla memoria, lo ricarica e misura tutto.
@@ -90,6 +100,8 @@ final class PerformanceCenter: ObservableObject {
         do {
             let p = try await MLXEngine.shared.misuraVelocita()
             ultima = p
+            prove[p.modello] = p
+            UserDefaults.standard.set(try? JSONEncoder().encode(prove), forKey: Self.chiaveProve)
             UserDefaults.standard.set(try? JSONEncoder().encode(p), forKey: Self.chiaveProva)
             AppStore.diary("Prova di velocita': \(p.modello), \(String(format: "%.1f", p.fredda.scritturaAlSecondo)) token al secondo")
         } catch { errore = error.localizedDescription }
@@ -108,6 +120,15 @@ final class PerformanceCenter: ObservableObject {
         return noti[sigla].map { "\($0) (\(sigla))" } ?? sigla
     }
     static func gb(_ b: Int64) -> String { String(format: "%.2f GB", Double(b) / 1_073_741_824) }
+
+    /// Un modello contro l'altro: solo prove e video fatti davvero su questo telefono.
+    var confronto: String {
+        let p = prove.values.sorted { $0.modello < $1.modello }.map {
+            String(format: "%@, prova: legge %.0f e scrive %.1f token al secondo, caricamento %.1f s, calore da %@ a %@", $0.modello, $0.fredda.letturaAlSecondo,
+                   $0.fredda.scritturaAlSecondo, $0.secondiCaricamento, $0.calorePrima.nome, $0.caloreDopo.nome)
+        }
+        return ((p.isEmpty ? ["Nessuna prova di velocita' fatta."] : p) + diario.confronto).joined(separator: "\n")
+    }
 
     /// Tutto quello che serve per capire come va su questo telefono. Nessun dato personale.
     var rapporto: String {
@@ -132,6 +153,7 @@ final class PerformanceCenter: ObservableObject {
             r.append("  memoria: picco MLX \(g(max(f.piccoMLX, k.piccoMLX))), libera prima \(g(p.liberiPrima)), minimo libero \(g(f.minimoLiberi)), app dopo \(g(p.occupatiDopo))")
             r.append("  calore: da \(p.calorePrima.nome) a \(p.caloreDopo.nome)")
         } else { r.append("Prova di velocita': non ancora fatta") }
+        r += ["", "Confronto fra modelli", confronto, "", diario.riassunto]
         return r.joined(separator: "\n")
     }
 }

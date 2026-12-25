@@ -90,9 +90,9 @@ enum ModoPrestazioni: String, Codable, CaseIterable, Sendable {
     }
     var spiegazione: String {
         switch self {
-        case .automatico: "Usa il chip a pieno finche' il telefono e' fresco e rallenta da solo se scalda o se attivi il risparmio energetico."
+        case .automatico: "In chat risponde subito. Mentre fa un video tiene un ritmo regolare fin dall'inizio, e rallenta se scalda, se e' in carica o in risparmio energetico."
         case .massima: "Niente pause finche' iOS non segnala un calore critico. Scalda e consuma di piu'."
-        case .fresco: "Usa il modello leggero e fa piccole pause: risposte piu' lente, telefono piu' fresco."
+        case .fresco: "Fa pause piu' lunghe: i video ci mettono di piu', il telefono lavora piu' tranquillo. Il modello resta quello scelto sopra."
         }
     }
 }
@@ -104,7 +104,7 @@ enum Calore: Int, Codable, Comparable, Sendable {
     var nome: String { ["normale", "tiepido", "caldo", "critico"][rawValue] }
 }
 
-/// Come far lavorare il chip adesso.
+/// Come far lavorare il chip adesso. Non sceglie il modello. Nell'app la pausa la decide Ritmo (Store/Ritmo.swift).
 struct Regime: Equatable, Sendable {
     /// token letti insieme (la libreria di suo usa 512)
     var passoLettura: Int
@@ -112,8 +112,6 @@ struct Regime: Equatable, Sendable {
     var cacheMB: Int
     /// frazione del tempo in cui il chip si riposa mentre scrive
     var pausa: Double
-    /// se il caldo o la batteria consigliano il modello leggero
-    var preferisce2B: Bool
     /// tiene i pesi fissi in memoria per il chip grafico mentre lavora
     var memoriaFissa: Bool
 
@@ -121,13 +119,13 @@ struct Regime: Equatable, Sendable {
         switch m {
         case .massima:
             return Regime(passoLettura: c < .critico ? 1024 : 256, cacheMB: 128, pausa: c < .critico ? 0 : 0.4,
-                          preferisce2B: c == .critico, memoriaFissa: c < .critico)
+                          memoriaFissa: c < .critico)
         case .fresco:
-            return Regime(passoLettura: 256, cacheMB: 64, pausa: c < .caldo ? 0.25 : 0.5, preferisce2B: true, memoriaFissa: false)
+            return Regime(passoLettura: 256, cacheMB: 64, pausa: c < .caldo ? 0.25 : 0.5, memoriaFissa: false)
         case .automatico:
             let piano = risparmio || c >= .caldo
             return Regime(passoLettura: piano ? 256 : 512, cacheMB: 64, pausa: c == .critico ? 0.5 : (piano ? 0.2 : 0),
-                          preferisce2B: piano, memoriaFissa: false)
+                          memoriaFissa: false)
         }
     }
 
@@ -158,8 +156,12 @@ enum SceltaModello {
         var pesi: [ModelTier: Int64] = [:]
         /// l'app si e' chiusa di colpo con un modello grande, o la memoria e' finita: si resta sul 2B
         var bloccato: String?
-        /// modello gia' in memoria: non si cambia per il solo calore (ricaricare scalda di piu')
+        /// modello gia' in memoria: cambiarlo costa un caricamento
         var caricato: ModelTier?
+        /// gruppo di passi semplici in fondo a un lavoro (PassoAI.semplice): in automatico lo fa il 2B
+        var semplice = false
+        /// quel gruppo e' in corso: chi chiede altro nel frattempo (la chat) usa il modello gia' in memoria, senza due caricamenti a messaggio
+        var gruppoSemplice = false
     }
 
     /// nil = non c'e' nessun modello che entra (o nessuno sul telefono).
@@ -189,8 +191,8 @@ enum SceltaModello {
 
         let mano = d.aMano.flatMap { grandi.contains($0) ? $0 : nil }
         let inUso = d.caricato.flatMap { grandi.contains($0) ? $0 : nil }
-        if mano == nil, inUso == nil, d.regime.preferisce2B,
-           let l = leggero("Il telefono e' caldo, in risparmio energetico o in modo Fresco: uso il modello leggero.") { return l }
+        // il calore non cambia mai modello: rallenta e basta
+        if mano == nil, d.semplice || (d.gruppoSemplice && inUso == nil), let l = leggero("Passi semplici (traduzioni): li fa il 2B, che lavora di meno.") { return l }
 
         // scelto a mano: solo quello. Altrimenti quello gia' in memoria (cambiarlo costa), poi dal migliore in giu'.
         let candidati: [ModelTier]

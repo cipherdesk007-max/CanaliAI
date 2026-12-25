@@ -28,6 +28,7 @@ struct PerformanceView: View {
     @AppStorage(Livelli.chiaveScelta) private var scelta = ""
     @AppStorage(Livelli.chiaveModo) private var modo = ModoPrestazioni.automatico
     @State private var copiato = false
+    @State private var copiatoDiario = false
 
     var body: some View {
         Form {
@@ -57,7 +58,7 @@ struct PerformanceView: View {
                     Button("Riprova i modelli grandi") { Livelli.riprovaGrandi() }
                 }
             } header: { Text("Modello") } footer: {
-                Text("In automatico uso il piu' grande che entra davvero nella memoria. I modelli grandi capiscono e scrivono meglio, ma sono piu' lenti e scaldano di piu'. Se l'app si chiude mentre ne usa uno, alla riapertura torna da sola al 2B.\n\nQuello che hai insegnato all'AI col Mac oggi vale solo per il 2B. Il 9B non puo' impararlo: se i video col tuo stile ti piacciono di piu', scegli 2B.")
+                Text("In automatico uso il piu' grande che entra davvero nella memoria: scrive copioni e idee. Se c'e' molto da tradurre, quella parte la fa il 2B. I modelli grandi capiscono e scrivono meglio, ma sono piu' lenti e scaldano di piu'. Se l'app si chiude mentre ne usa uno, alla riapertura torna da sola al 2B.\n\nQuello che hai insegnato all'AI col Mac oggi vale solo per il 2B. Il 9B non puo' impararlo: se i video col tuo stile ti piacciono di piu', scegli 2B.")
             }
 
             ScaricaGrande(.q9b, nota: "Ternary Bonsai 2 di Prism ML: Qwen3.5 9B compresso. Occupa in memoria quasi come il 4B. E' la prima scelta se ci sta.")
@@ -66,7 +67,26 @@ struct PerformanceView: View {
             Section {
                 Picker("Modo", selection: $modo) { ForEach(ModoPrestazioni.allCases, id: \.self) { Text($0.nome).tag($0) } }
                 Text(modo.spiegazione).font(.caption).foregroundStyle(.secondary)
-            } header: { Text("Come usare il chip") }
+            } header: { Text("Come usare il chip") } footer: {
+                Text("Il modo e il calore cambiano solo il ritmo, mai il modello." + (RitmoVivo.frase.map { " Ritmo adesso: \($0)." } ?? ""))
+            }
+
+            Section {
+                ForEach(centro.diario.video.reversed().prefix(3), id: \.id) { v in
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(v.inizio.formatted(date: .abbreviated, time: .shortened)).font(.caption).foregroundStyle(.secondary)
+                        Text(DiarioCalore.riga(v)).font(.footnote)
+                    }
+                }
+                DisclosureGroup("Confronto fra modelli") { Text(centro.confronto).font(.footnote).textSelection(.enabled) }
+                Button {
+                    UIPasteboard.general.string = centro.rapporto
+                    copiatoDiario = true
+                } label: { Label(copiatoDiario ? "Copiato: incollalo dove vuoi" : "Copia il riassunto", systemImage: copiatoDiario ? "checkmark" : "doc.on.doc") }
+            } header: { Text("Quanto scalda davvero") } footer: {
+                Text(centro.diario.video.isEmpty ? "Fai un video: qui trovi tempo, parole, calore e batteria misurati su questo telefono."
+                     : "Misurato su questo telefono, video per video. La batteria si conta solo senza caricatore. Nel riassunto non ci sono titoli ne' argomenti.")
+            }
 
             Section {
                 Button { Task { await centro.prova() } } label: {

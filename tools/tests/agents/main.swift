@@ -180,12 +180,46 @@ do {
     check(shots.count > 1 && shots[1].facts == [2], "fonti nelle scene")
     // una frase falsa: il modello la riscrive, o si toglie
     let falso = vero.replacingOccurrences(of: "circa 35 grammi", with: "circa 90 grammi")
-    let (t2, _) = fed([falso, falso, falso, "In ogni litro ci sono 35 grammi di sale."])
+    let (t2, f2) = fed([falso, "In ogni litro ci sono 35 grammi di sale."])
     let s2 = try await t2.screenwriter(topic: topic, channel: ch)
+    let n2 = await f2!.calls
+    check(n2 == 2, "una frase falsa si corregge da sola, senza rifare il copione: \(n2) chiamate")
     check(s2.lines.contains { $0.contains("35") } && !s2.lines.contains { $0.contains("90") }, "frase riscritta: \(s2.lines)")
     let (t3, _) = fed([falso])
     let s3 = try await t3.screenwriter(topic: topic, channel: ch)
     check(s3.lines.count == 5 && !s3.lines.contains { $0.contains("90") }, "frase tolta: \(s3.lines)")
+    // la correzione puo' non riuscire: col gancio falso, o se senza le frasi false il testo e' troppo corto, si chiede un altro copione
+    let ganci = ["Nel 1723 Mario Bianchi scopri' il sale nel mare.", "Perche' il mare e' salato e i fiumi no?"]
+    let ganciofalso = vero.replacingOccurrences(of: ganci[1], with: ganci[0])
+    for (nome, primo) in [("gancio falso", ganciofalso), ("due frasi false", ganciofalso.replacingOccurrences(of: "circa 35 grammi", with: "circa 90 grammi")),
+                          ("due frasi false, gancio vero", falso.replacingOccurrences(of: "da milioni di anni", with: "da 1723 anni"))] {
+        let (g, fg) = fed([primo, vero, "niente"]), x = try await g.screenwriter(topic: topic, channel: ch), n = await fg!.calls
+        check(n == 2 && x.lines == s.lines, "\(nome): \(n) chiamate, \(x.lines)")
+    }
+    // il ritocco si fa sul copione appena letto, non su uno di prima con gli stessi difetti
+    let corto = "{\"youtubeTitle\": \"Perche' il mare e' salato\", \"lines\": [\"Perche' il mare e' salato?\", \"La pioggia scioglie i sali. [2]\", \"I fiumi portano i sali al mare. [3]\", \"Il sale resta nel mare. [4]\", \"Segui il canale.\"]}"
+    let lungo = vero.replacingOccurrences(of: ganci[1], with: "Perche' il mare che vediamo ogni giorno in vacanza e' salato mentre i fiumi e i laghi no?")
+    for (risposta, gancio) in [("1| Perche' il mare e' salato e i laghi no?", "laghi no"), ("non saprei", "in vacanza")] {
+        let (g, _) = fed([corto, lungo, risposta]), x = try await g.screenwriter(topic: topic, channel: ch)
+        check(x.lines.count == 6 && x.lines[0].contains(gancio) && Array(x.lines.dropFirst()) == Array(s.lines.dropFirst()), "ritocco sul copione giusto: \(x.lines)")
+    }
+    // il ritocco cambia solo le frasi indicate; quelle false, copiate, troppo lunghe o senza numero restano com'erano
+    let (r1, f1) = fed(["1| Un litro di mare ha 35 grammi di sale: perche'?\n3| Mario Bianchi nel 1723 porto' 900 tonnellate di sale.\nciao\n99| Il mare e' salato."])
+    let rit = await r1.ritocca(s, consiglio: "apri con i 35 grammi", topic: topic, channel: ch), nr = await f1!.calls
+    check(nr == 1 && rit.lines.count == s.lines.count && rit.lines[0].contains("35") && Array(rit.lines.dropFirst()) == Array(s.lines.dropFirst()) && rit.sources?.count == s.sources?.count, "ritocco: \(rit.lines)")
+    check(rit.youtubeTitle == s.youtubeTitle && Grounding.trusted(rit.lines, facts: sale, topic: topic, extra: ""), "ritocco non controllato")
+    for risposta in ["non saprei", "SPENTO", "1| Ciao a tutti, oggi in questo video vi racconto una cosa lunghissima e bellissima che riguarda il mare e il sale e i fiumi"] {
+        let (rx, _) = fed([risposta]), x = await rx.ritocca(s, consiglio: "gancio", topic: topic, channel: ch)
+        check(x.lines == s.lines, "ritocco cattivo accettato: \(x.lines)")
+    }
+    let (r0, f0) = fed(["1| x"]); _ = await r0.ritocca(s, consiglio: " ", topic: topic, channel: ch)
+    let n0 = await f0!.calls; check(n0 == 0, "senza consiglio non si chiede niente")
+    // idee di scorta
+    var sc = ScorteIdee(); let ora = Date(), k = ScorteIdee.chiave(ch, lungo: false, lezioni: "")
+    sc.metti(["Come dormono i delfini", "Il polpo ha tre cuori", "Perche' il cielo e' blu"], k, adesso: ora)
+    check(sc.prendi(k, storia: ["Come dormono i delfini?"], adesso: ora) == "Il polpo ha tre cuori", "scorta: idea gia' fatta")
+    check(sc.prendi(ScorteIdee.chiave(ch, lungo: true, lezioni: ""), storia: [], adesso: ora) == nil && sc.prendi(ScorteIdee.chiave(ch, lungo: false, lezioni: "nuova"), storia: [], adesso: ora) == nil, "scorta di un altro tipo")
+    check(sc.prendi(k, storia: [], adesso: ora.addingTimeInterval(3 * 86_400)) == nil && sc.prendi(k, storia: [], adesso: ora) == nil, "scorta vecchia")
     // inventato quasi tutto: niente video
     let inventato = "{\"youtubeTitle\": \"Il mare\", \"lines\": [\"Perche' il mare e' salato?\", \"Nel 1723 Mario Bianchi verso' 900 tonnellate di sale.\", \"Il mare di Genova costa 40 milioni.\", \"La NASA ci mette 77 giorni.\", \"Segui il canale.\"]}"
     let (t4, _) = fed([inventato])

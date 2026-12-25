@@ -116,7 +116,7 @@ extension AgentTeam {
         var testi: [Copertina.Testo] = []
         if let engine {
             let q = TestoCopertina.domanda(righe: righe, titolo: titolo, lingua: channel.language)
-            if let r = try? await engine.complete(system: q.system, prompt: q.prompt) {
+            if let r = try? await chiedi(engine, q.system, q.prompt, tetto: 150) {
                 for s in TestoCopertina.leggi(r) where testi.count < 3 {
                     if let perche = TestoCopertina.problema(s, righe: righe, titolo: titolo) { await log("Copertinista", "scartato \"\(s.prefix(60))\": \(perche)"); continue }
                     if let t = TestoCopertina.pronto(s, righe: righe, titolo: titolo), !testi.contains(where: { ScriptParser.similar($0.parole, t.parole) }) { testi.append(t) }

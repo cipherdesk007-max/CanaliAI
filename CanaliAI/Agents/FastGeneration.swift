@@ -9,6 +9,8 @@ struct MisuraRisposta: Codable, Equatable, Sendable {
     var secondiLettura = 0.0
     var tokenRisposta = 0
     var secondiScrittura = 0.0
+    /// pause fatte mentre leggeva e scriveva (comprese nei secondi qui sopra); nil nelle prove vecchie
+    var secondiRiposo: Double?
     /// memoria usata da MLX nel momento peggiore
     var piccoMLX: Int64 = 0
     /// memoria ancora concessa da iOS nel momento peggiore (0 = non si sa)
@@ -187,7 +189,9 @@ enum GenerazioneVeloce {
                 m.secondiLettura = ora.timeIntervalSince(partenza)
             } else if pausa > 0 {
                 // il riposo e' in proporzione a quanto e' durato il lavoro, mai piu' di un quinto di secondo
-                Thread.sleep(forTimeInterval: min(0.2, ora.timeIntervalSince(ultimo) * pausa / (1 - pausa)))
+                let riposo = min(0.2, ora.timeIntervalSince(ultimo) * pausa / (1 - pausa))
+                Thread.sleep(forTimeInterval: riposo)
+                m.secondiRiposo = (m.secondiRiposo ?? 0) + riposo
             }
             ultimo = Date()
             if !r.finoInFondo && (t == ctx.tokenizer.unknownTokenId || fine.contains(t)) { break }
@@ -206,7 +210,7 @@ enum GenerazioneVeloce {
                     if l < memoriaMinima { throw MemoriaCorta() }
                     if l < memoriaBassa { p.chiediDiSvuotare() }
                 }
-                if !r.finoInFondo { pausa = Livelli.regime.pausa }   // il telefono puo' scaldarsi mentre scrive
+                if !r.finoInFondo { pausa = RitmoVivo.passo.pausa }   // il telefono puo' scaldarsi mentre scrive
             }
         }
         if !json.finito, let resto = parole.finish() { testo += r.finoInFondo ? resto : json.aggiungi(resto) }

@@ -165,7 +165,7 @@ enum Traduttore {
         return (String(s[..<r.lowerBound]).trimmingCharacters(in: .whitespaces), s[r].trimmingCharacters(in: .whitespacesAndNewlines))
     }
 
-    static let gruppo = 8
+    static let gruppo = 12
     /// `chiedi` = il modello. Restituisce sempre una Traduzione: con `problemi` pieni se non e' utilizzabile.
     static func traduci(_ p: VideoProject, da: Lingua, a: Lingua, chiedi: (String, String) async throws -> String) async throws -> Traduzione {
         var t = Traduzione(lingua: a.id, impronta: impronta(p))
@@ -233,7 +233,7 @@ extension AgentTeam {
         for a in voglio {
             await log("Traduttore", "traduco in \(a.nome.lowercased())")
             do {
-                let t = try await Traduttore.traduci(p, da: da, a: a) { try await engine.complete(system: $0, prompt: $1) }
+                let t = try await Traduttore.traduci(p, da: da, a: a) { try await chiedi(engine, $0, $1, tetto: 900) }
                 p.traduzioni = (p.traduzioni ?? []).filter { $0.lingua != a.id } + [t]
                 await log("Traduttore", t.problemi.isEmpty ? "\(a.nome): \(t.righe.count) frasi, controlli passati" : "\(a.nome): non la carico, \(t.problemi.count) righe non vanno (\(t.problemi.prefix(3).joined(separator: "; ")))")
             } catch {
