@@ -35,11 +35,11 @@ ricomincia ogni N ore.
 | **Regole** | Le regole di `cinematic-3d-video` (un eroe per scena, camera sempre in movimento, max 6 parole a schermo, scene ≥ 2 s, palette di 3 colori, area sicura degli Shorts) sono istruzioni per gli agenti **e** controlli automatici del QA. | `Agents/RuleBook.swift` |
 | **3D** | Motore Three.js costruito sul template di `cinematic-3d-video` (MIT), con 5 stili: rivelazione titolo, prodotto girevole, volo nel tunnel, città di cubi, sfere astratte. Gli agenti scrivono solo uno *spec* JSON e la pagina lo trasforma in scene. Le scene pulsano col volume della voce. | `Resources/Scene/index.html` |
 | **Rendering** | Come `render.mjs`, ma sull'iPhone: orologio virtuale, `window.seek(t)` fotogramma per fotogramma in una WKWebView, poi H.264 con AVAssetWriter. 1080×1920 o 1920×1080, 30 fps. | `Render/SceneRenderer.swift` |
-| **Voci** | Voce naturale Supertonic 3 dentro l'iPhone (circa 400 MB, scaricati una volta): più prese per frase e si tiene la migliore. Riserva: voci di Apple o la tua **Voce personale**. Ogni frase decide la durata della sua scena. | `Voice/`, `Render/VoiceEngine.swift` |
+| **Voci** | Voce naturale Supertonic 3, già dentro l'app (circa 400 MB: niente da scaricare): più prese per frase e si tiene la migliore. Riserva: voci di Apple o la tua **Voce personale**. Ogni frase decide la durata della sua scena. | `Voice/`, `Render/VoiceEngine.swift` |
 | **YouTube multi-account** | OAuth con PKCE, un login per canale (anche brand account), token nel Portachiavi. Caricamento "resumable", pubblicazione programmata, flag "contenuto sintetico" attivo. | `YouTube/` |
 | **Chat** | Una conversazione per canale piu' quella generale (menu in alto a sinistra), ognuna con la sua memoria: "fai uno Short" vale per quel canale. I lavori sono schede vive da toccare. Si puo' scrivere sempre: i messaggi vanno in coda (si tolgono o si riscrivono), Stop ferma la risposta; "stato", "ferma", "pubblica", "mostra" funzionano anche durante un rendering, senza modello. Prova su Linux: `tools/prove/chat/prova.sh`. | `Store/ChatStore.swift`, `Store/ChatCoda.swift`, `Store/Conversazioni.swift`, `Views/ChatView.swift` |
 | **Memoria che migliora** | Per ogni canale: quello che dici tu, consigli del Critico, correzioni del QA, confronto tra video più e meno visti. Un curatore senza AI unisce i doppioni, toglie le lezioni contraddette o vecchie, tiene quelle confermate da visualizzazioni e 👍, e mette nei prompt solo quelle utili per argomento e ruolo. Si impara solo da testi controllati e mai da video bocciati. Si vede e si corregge in *Canali > canale > Memoria*. | `Agents/Curatore.swift`, `Store/MemoriaCanale.swift` |
-| **Spazio e pulizia** | Una volta per versione toglie da sola gli avanzi sicuri (rendering interrotti, scaricamenti a metà delle versioni vecchie). Video, modelli e tutto quello che non riconosce si tolgono solo con la tua conferma, in *Impostazioni > Spazio e pulizia*. | `Store/StorageCleaner.swift`, `Store/Pulizia.swift` |
+| **Aggiornamento e pulizia** | Al primo avvio di ogni versione fa una copia di riserva di canali, chat, regole e impostazioni e la rilegge; poi toglie da sola gli avanzi sicuri (rendering interrotti, scaricamenti a metà) e le copie scaricate di ciò che adesso è dentro l'app, dopo aver provato quella nuova. Canali collegati, video e lezioni non si toccano; se qualcosa non torna non cancella e te lo scrive in chat. Video, modelli e tutto quello che non riconosce si tolgono solo con la tua conferma, in *Impostazioni > Spazio e pulizia*. | `Store/Migrazione.swift`, `Store/Aggiornamento.swift`, `Store/StorageCleaner.swift`, `Store/Pulizia.swift` |
 | **Critico** | Dà un voto al copione (gancio, fatti, ritmo); sotto 7/10 lo fa riscrivere. Ogni agente riprova da solo se il JSON non è valido. | `Agents/Agents.swift` |
 | **Sottotitoli** | Parola per parola, a gruppi di 4, con animazione "pop" e la parola detta colorata: la tecnica dei migliori Shorts. | `Resources/Scene/index.html` |
 | **Musica ed effetti** | Generati dall'app secondo stile e atmosfera, con i tagli sul battito; si abbassano quando parla la voce; nessun copyright. | `Render/MusicEngine.swift`, `Render/SFXEngine.swift`, `Render/AudioMaster.swift` |
@@ -67,7 +67,7 @@ brew install xcodegen
 ```
 
 ```bash
-cd CanaliAI && xcodegen generate && open CanaliAI.xcodeproj
+cd CanaliAI && ./tools/adattatore_incluso.sh && ./tools/voce_inclusa.sh && xcodegen generate && open CanaliAI.xcodeproj
 ```
 
 `setup.sh` fa tutto questo da solo: installa XcodeGen, crea `Local.xcconfig` con il tuo Team e un bundle ID unico,
@@ -77,7 +77,9 @@ Al primo avvio Xcode chiede di fidarsi della macro `MLXHuggingFace`: clicca *Tru
 
 **Senza Mac (GitHub Actions):** metti la cartella in un repository GitHub. Il workflow `.github/workflows/build-ipa.yml`
 compila un `CanaliAI-unsigned.ipa` (lo trovi in *Actions → Build IPA → Artifacts*). Poi installalo sull'iPhone con
-Sideloadly o AltStore, che lo firmano con il tuo Apple ID.
+Sideloadly o AltStore, che lo firmano con il tuo Apple ID. La voce è già dentro (la mette `tools/voce_inclusa.sh`).
+Per avere dentro anche un modello AI: *Run workflow* e in `modello` scrivi `2B` (quello base) o il nome di un file di
+`modello/incluso/` (formato in `tools/inclusi.py`). Esce `CanaliAI-con-modello.ipa`; se supera 2 miliardi di byte la build si ferma.
 
 ## Collegare YouTube (una volta sola)
 

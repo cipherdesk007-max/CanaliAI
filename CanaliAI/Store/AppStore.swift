@@ -130,8 +130,19 @@ final class AppStore: ObservableObject {
     // MARK: persistenza (un file JSON in Documents: visibile anche nell'app File)
 
     private struct DB: Codable { var channels: [Channel]; var projects: [VideoProject] }
+    private struct DBTollerante: Decodable { var channels: [Tollerante<Channel>]?; var projects: [Tollerante<VideoProject>]? }
+    nonisolated static func leggibile(_ d: Data) -> Bool { (try? JSONDecoder().decode(DB.self, from: d)) != nil }
+    /// Un canale o un video rovinato non fa perdere gli altri.
+    nonisolated private static func leggi(_ d: Data) -> DB {
+        if let db = try? JSONDecoder().decode(DB.self, from: d) { return db }
+        let t = try? JSONDecoder().decode(DBTollerante.self, from: d)
+        return DB(channels: t?.channels?.compactMap(\.valore) ?? [], projects: t?.projects?.compactMap(\.valore) ?? [])
+    }
     func load() {
-        guard let d = try? Data(contentsOf: dbURL), let db = try? JSONDecoder().decode(DB.self, from: d) else { return }
+        guard let d = try? Data(contentsOf: dbURL) else { return }
+        let db = Self.leggi(d)
+        // rovinato, tutto o in parte: l'originale si tiene da parte, perche' il prossimo salvataggio lo sostituisce
+        if !Self.leggibile(d) { try? d.write(to: docs.appendingPathComponent("canaliai-rotto.json")) }
         channels = db.channels
         projects = db.projects
     }

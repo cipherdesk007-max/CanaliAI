@@ -43,6 +43,8 @@ struct StatoPulizia: Sendable {
     /// Cartelle dei modelli scaricati dall'app (in ModelloBase).
     var modelliApp: [String: String] = [:]
     var basePronto = false
+    /// File scaricati che adesso sono, identici e gia' provati, dentro l'app: percorso -> nome. Vale solo in ModelloBase e Voce.
+    var doppioni: [String: String] = [:]
     var bundle = "com.canaliai.app"
 }
 
@@ -52,12 +54,16 @@ struct StatoPulizia: Sendable {
 /// cancellare rifa' l'inventario; quello che non conosce non lo toglie senza chiedere.
 struct StorageCleaner: Sendable {
     /// Si alza quando la lista degli avanzi cambia: la pulizia automatica si fa una volta per numero.
-    static let versione = 1
+    static let versione = 2
 
+    /// Vedi Migrazione.swift.
+    static let riserva = "Riserva", aggiornamento = "aggiornamento.json"
     static let documenti = "Documents", supporto = "Library/Application Support", cache = "Library/Caches"
     let radici: [String: URL]
     var stato: StatoPulizia
     var adesso = Date()
+    /// Un attimo prima di togliere ogni cosa (serve alle prove).
+    var passo: (@Sendable (String) -> Void)?
     private var fm: FileManager { .default }
 
     init(documenti: URL, supporto: URL, cache: URL, stato: StatoPulizia) {
@@ -69,7 +75,7 @@ struct StorageCleaner: Sendable {
 
     /// File che non si cancellano mai, qualunque cosa dica l'inventario.
     static let intoccabili: [String: String] = [
-        "canaliai.json": "Canali, copioni e statistiche", "canaliai-chat.json": "Chat", "canaliai-training.jsonl": "Esempi per l'addestramento",
+        "canaliai.json": "Canali, copioni e statistiche", "canaliai-chat.json": "Chat", "canaliai-conversazioni.json": "Conversazioni e messaggi in coda", "canaliai-training.jsonl": "Esempi per l'addestramento",
         "canaliai-training.json": "Esempi per l'addestramento (controllo)", "canaliai-regole.json": "Le tue regole", "canaliai-setup.json": "Impostazioni dal Mac",
         "canaliai-richiesta.json": "Richiesta per il Mac", "canaliai-app-stato.json": "Stato per il Mac", "canaliai-pc-stato.json": "Stato del Mac",
         "canaliai-log.txt": "Registro",
@@ -202,12 +208,15 @@ struct StorageCleaner: Sendable {
             let p = Self.supporto + "/" + n
             switch n {
             case "tokens": out.append(voce(p, .necessario, .dati, "Accessi a YouTube"))
+            case Self.riserva: out.append(voce(p, .necessario, .dati, "Copia di riserva dell'ultimo aggiornamento"))
+            case Self.aggiornamento: out.append(voce(p, .necessario, .dati, "Diario dell'aggiornamento"))
+            case "fatti.json": out.append(voce(p, .necessario, .dati, "Fatti controllati, per quando manca la rete"))
             case "ai-al-lavoro.json": out.append(voce(p, .necessario, .dati, "Segno dell'AI al lavoro"))
             case "ModelloBase":
                 for f in nomi(p) {
                     let q = p + "/" + f
                     guard let nome = stato.modelliApp[f] else { out.append(voce(q, .chiedi, .modelli, f, "modello che l'app di adesso non usa")); continue }
-                    let doppi = giaFiniti(q)
+                    let doppi = giaFiniti(q) + copie(q)
                     out.append(voce(q, .necessario, .modelli, nome, "si toglie in Intelligenza artificiale o in Chip e prestazioni", meno: doppi))
                     out += doppi
                 }
@@ -215,7 +224,7 @@ struct StorageCleaner: Sendable {
                 for f in nomi(p) {
                     let q = p + "/" + f
                     guard f == "supertonic-3" else { out.append(voce(q, .chiedi, .voce, f, "voce che l'app di adesso non usa")); continue }
-                    let doppi = ["onnx", "voice_styles"].flatMap { giaFiniti(q + "/" + $0) }
+                    let doppi = ["onnx", "voice_styles"].flatMap { giaFiniti(q + "/" + $0) } + copie(q)
                     out.append(voce(q, .necessario, .voce, "Voce naturale", meno: doppi))
                     out += doppi
                 }
@@ -224,6 +233,13 @@ struct StorageCleaner: Sendable {
             }
         }
         return out
+    }
+
+    /// I doppioni di questa cartella che ci sono davvero (quelli a meta' con l'intero accanto li conta gia' `giaFiniti`).
+    private func copie(_ p: String) -> [VoceSpazio] {
+        stato.doppioni.filter { d in
+            d.key.hasPrefix(p + "/") && esiste(d.key) && !(d.key.hasSuffix(".parte") && giaFiniti((d.key as NSString).deletingLastPathComponent).contains { $0.percorso == d.key })
+        }.map { voce($0.key, .avanzo, .avanzi, $0.value, "adesso e' dentro l'app") }
     }
 
     /// File a meta' ("….parte") quando quello intero c'e' gia'. Senza quello intero e' un download da riprendere: resta.
@@ -243,6 +259,7 @@ struct StorageCleaner: Sendable {
                 for f in nomi(p + "/hub") { out.append(huggingFace(p + "/hub/" + f, f)) }
             } else if n == stato.bundle || n.hasPrefix("com.apple") || n.hasPrefix("Cache.db") || ["WebKit", "fsCachedData"].contains(n) || esiste(p + "/Cache.db") {
                 out.append(voce(p, .necessario, .altro, "Memoria di iOS e del browser", "la svuota iOS quando serve"))
+            } else if n == "fonti" { out.append(voce(p, .necessario, .altro, "Pagine lette da poco", "la svuota iOS quando serve"))
             } else { out.append(sconosciuta(p, n)) }
         }
         return out
@@ -316,6 +333,7 @@ struct StorageCleaner: Sendable {
         var e = Esito()
         let ora = Dictionary(inventario().map { ($0.percorso, $0) }, uniquingKeysWith: { a, _ in a })
         for p in percorsi.sorted() {
+            passo?("togli " + p)
             guard let v = ora[p], v.classe == .avanzo || confermate && v.classe == .chiedi, !Self.vietato(p),
                   let u = percorsoVero(p), (try? fm.removeItem(at: u)) != nil else { e.saltate.append(p); continue }
             e.tolte.append(p)
@@ -328,6 +346,6 @@ struct StorageCleaner: Sendable {
     static func vietato(_ p: String) -> Bool {
         if [documenti, supporto, cache].contains(p) || p.hasPrefix(documenti + "/") && dellApp(String(p.dropFirst(documenti.count + 1))) { return true }
         let cartelle = ["Videos", "Models", "Adattatori", "Esempi", "Canali", "lavori-mac"].map { documenti + "/" + $0 } + ["ModelloBase", "Voce", "Voce/supertonic-3"].map { supporto + "/" + $0 }
-        return cartelle.contains(p) || p == supporto + "/tokens" || p.hasPrefix(supporto + "/tokens/")
+        return cartelle.contains(p) || ["tokens", riserva, aggiornamento].map { supporto + "/" + $0 }.contains { p == $0 || p.hasPrefix($0 + "/") }
     }
 }
