@@ -25,6 +25,81 @@ enum RuleBook {
     - Ogni video deve essere diverso dai precedenti del canale (YouTube penalizza i contenuti ripetitivi).
     """
 
+    /// Regole del gancio e del ritmo, aggiunte alla DOMANDA (non alle istruzioni fisse, che devono restare
+    /// uguali a quelle usate nell'addestramento). Corte: un modello piccolo segue poche regole chiare.
+    static func hookRules(_ hook: HookType?, long: Bool) -> String {
+        guard let hook else { return "" }
+        let start = "\n\nGANCIO (primi 3 secondi): " + (long ? "massimo 16 parole" : "massimo 12 parole") + ", si capisce da solo e mantiene la promessa del titolo. "
+            + "Tipo: \(hook.rawValue), per esempio (non copiarlo) \"\(hook.example)\" Mai iniziare con \"Ciao\", \"Oggi\", \"In questo video\"."
+        let rhythm = long
+            ? "\nRITMO: entro la terza frase di' cosa capira' chi guarda. Chiudi con una curiosita' che si risolve dopo."
+            : "\nRITMO: 5-7 frasi, 60-110 parole in tutto. Ogni frase aggiunge un fatto nuovo. L'ultima frase risponde al gancio e invita a seguire in poche parole."
+        return start + rhythm
+    }
+
+    /// Riempitivi all'inizio del gancio: si tolgono, il resto della frase rimane.
+    private static let fillers = [
+        #"^(?:ciao|salve|hey|ehi|buongiorno|benvenut[oiae]|hola|hello|hi)\b[^,.!?:]{0,40}[,.!?:]\s*"#,
+        #"^(?:allora|dunque|bene|ok|okay)\s*[,.:!]?\s+"#,
+        #"^in questo (?:video|short)\s*(?:,|vi|ti)?\s*(?:vedremo|vediamo|parleremo|parliamo|scopriremo|scopriamo|spiego|mostro|spieghero|ti spiego|vi spiego|parlo)?\s*(?:di\s+)?"#,
+        #"^oggi\s*(?:,|vi|ti)?\s*(?:vedremo|vediamo|parleremo|parliamo|scopriremo|scopriamo|spiego|mostro|parlo)\s*(?:di\s+)?"#,
+    ]
+    static func stripFillers(_ s: String) -> String {
+        var out = s
+        for _ in 0..<3 {
+            for f in fillers {
+                let same = ScriptParser.foldSame(out)
+                guard let r = ScriptParser.find(f, in: same) else { continue }
+                let n = same.distance(from: same.startIndex, to: r.upperBound)
+                let rest = String(out.dropFirst(n)).trimmingCharacters(in: .whitespaces)
+                if n > 0 && ScriptParser.words(rest).count >= 2 { out = rest }
+            }
+        }
+        return ScriptParser.capitalized(out)
+    }
+    /// Accorcia solo dove la frase resta intera; se non si puo', resta com'e' (lo segnala `hookProblems`).
+    static func shortenHook(_ s: String, limit: Int = 12) -> String {
+        let ws = ScriptParser.spoken(s)
+        if ws.count <= limit { return s }
+        if let first = ScriptParser.splitSentences(s).first, (4...limit).contains(ScriptParser.spoken(first).count) { return first }
+        var best = 0
+        for i in 0..<min(limit, ws.count) where i >= 4 { if let c = ws[i].last, ",;:?!.".contains(c) { best = i + 1 } }
+        guard best > 0 else { return s }
+        let c = ws.prefix(best).joined(separator: " ").trimmingCharacters(in: CharacterSet(charactersIn: ",;:"))
+        return c.hasSuffix(".") || c.hasSuffix("!") || c.hasSuffix("?") ? c : c + "."
+    }
+    /// "...risposta. Iscriviti al canale e attiva la campanella per non perderti nulla" -> risposta + invito breve.
+    static func shortenInvite(_ s: String) -> String {
+        guard let m = ScriptParser.find(ScriptParser.callToAction, in: s) else { return s }
+        let head = String(s[..<m.lowerBound]), verb = s[m].lowercased()
+        if ScriptParser.spoken(String(s[m.lowerBound...])).count <= 8 { return s }
+        let short = verb == "subscribe" || verb == "follow" ? "Follow for more." : verb.hasPrefix("segui") ? "Segui per altri." : "Iscriviti per altri."
+        guard let p = head.lastIndex(where: { ".!?,;:".contains($0) }) else { return short }
+        let keep = String(head[...p]).trimmingCharacters(in: .whitespaces)
+        if ScriptParser.spoken(keep).count < 3 { return short }
+        return keep.trimmingCharacters(in: CharacterSet(charactersIn: ",;:.")) + (keep.hasSuffix("?") || keep.hasSuffix("!") ? " " : ". ") + short
+    }
+    /// Sistema apertura e chiusura di uno Short (nei video lunghi si tocca solo il primo capitolo, con `stripFillers`).
+    static func fixHook(_ lines: inout [String]) {
+        guard !lines.isEmpty else { return }
+        lines[0] = shortenHook(stripFillers(lines[0]))
+        lines[lines.count - 1] = shortenInvite(lines[lines.count - 1])
+    }
+    /// Difetti che il codice non puo' correggere da solo: vanno al Critico e fanno ritentare lo Sceneggiatore.
+    static func hookProblems(lines: [String], title: String, topic: String = "", long: Bool = false) -> [String] {
+        guard let first = lines.first else { return [] }
+        var out: [String] = []
+        if ScriptParser.spoken(first).count > (long ? 16 : 12) { out.append("gancio troppo lungo") }
+        if !ScriptParser.overlap(title, lines.prefix(long ? 3 : 2).joined(separator: " ")) { out.append("il gancio non mantiene il titolo") }
+        if !topic.isEmpty && !ScriptParser.overlap(topic, title + " " + lines.joined(separator: " ")) { out.append("il testo non parla dell'argomento") }
+        if !long {
+            let n = lines.reduce(0) { $0 + ScriptParser.spoken($1).count }
+            if n < 45 { out.append("testo troppo corto (\(n) parole)") }
+            if n > 130 { out.append("testo troppo lungo (\(n) parole)") }
+        }
+        return out
+    }
+
     static let maxTitleWords = 6
     static let maxNarrationWords = 22
     static let speechLead = 0.12  // pausa prima di ogni frase (s): breve, ritmo da Short
@@ -38,8 +113,8 @@ enum RuleBook {
     static func enforce(_ p: inout VideoProject, channel: Channel) -> [String] {
         var issues: [String] = []
         if p.shots.isEmpty {
-            issues.append("nessuno shot: aggiunto uno shot di apertura")
-            p.shots = [Shot(style: .reveal, hero: .knot, narration: p.topic, title: p.topic)]
+            // niente testo inventato: senza copione il video non si fa (render lo rifiuta)
+            return ["nessuna scena: il copione manca"]
         }
         let limit = p.isLong ? maxLongShots : maxShots
         if p.shots.count > limit {

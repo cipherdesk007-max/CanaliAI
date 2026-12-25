@@ -1,8 +1,15 @@
 #!/bin/bash
-# Rifa CanaliAI/Resources/Scene/scene.bundle.js da lib/main.js + lib/stage.js + Three.js (un solo script classico:
+# Rifa CanaliAI/Resources/Scene/scene.bundle.js da lib/*.js + Three.js (un solo script classico:
 # niente moduli ES, che WKWebView blocca quando arrivano da uno schema personalizzato come scene://).
+# OUT=/percorso/file.js scrive altrove (per i test, senza toccare il bundle dell'app).
 set -e
 cd "$(dirname "$0")/../CanaliAI/Resources/Scene"
+# Il nucleo di Three.js non e' nel repo (.gitignore esclude le cartelle build/): se manca si scarica la stessa versione da npm.
+CORE=./vendor/three/build/three.module.min.js
+if [ ! -f "$CORE" ]; then
+  TMP="$(mktemp -d)"; (cd "$TMP" && npm pack --silent three@0.170.0 >/dev/null && tar xzf three-0.170.0.tgz package/build/three.module.min.js)
+  mkdir -p ./vendor/three/build && cp "$TMP/package/build/three.module.min.js" "$CORE"; rm -rf "$TMP"
+fi
 npx -y esbuild@0.24 lib/main.js --bundle --format=iife --minify --target=safari16 \
-  --alias:three=./vendor/three/build/three.module.min.js --alias:three/addons=./vendor/three/examples/jsm \
-  --outfile=scene.bundle.js
+  --alias:three=$CORE --alias:three/addons=./vendor/three/examples/jsm \
+  --outfile="${OUT:-scene.bundle.js}"

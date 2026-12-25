@@ -106,7 +106,7 @@ if !opt.seed.isEmpty {
         let enc = { (o: Any) in String(data: try! JSONSerialization.data(withJSONObject: o), encoding: .utf8)! }
         var team = AgentTeam(engine: Canned(answers: ["sceneggiatore": enc(script), "regista": enc(shots)]), log: { _, _ in })
         team.record = { a, r in await rec.add(a, r) }
-        let sc = await team.screenwriter(topic: s.topic, channel: ch)
+        let sc = try await team.screenwriter(topic: s.topic, channel: ch)
         var p = VideoProject(channelId: ch.id, topic: s.topic)
         p.youtubeTitle = sc.youtubeTitle; p.description = sc.description; p.tags = sc.tags
         p.shots = await team.director(script: sc, channel: ch)
@@ -134,10 +134,11 @@ if !opt.seed.isEmpty {
             all += examples(for: VideoProject(channelId: ch.id, topic: ""), prompts: strategistPrompt.filter { $0.key == "Stratega" }, topics: topics)
             for topic in topics where history.count < opt.perChannel {
                 history.append(topic)
-                var script = await team.screenwriter(topic: topic, channel: ch)
+                // il modello insegnante non ha scritto un copione valido: si salta, niente testo finto negli esempi
+                guard var script = try? await team.screenwriter(topic: topic, channel: ch) else { _ = await rec.take(); dropped += 1; continue }
                 var review = await team.critic(script: script, topic: topic, channel: ch)
                 if let r = review, r.score < opt.minScore {
-                    script = await team.screenwriter(topic: topic, channel: ch, feedback: r.feedback)
+                    if let better = try? await team.screenwriter(topic: topic, channel: ch, feedback: r.feedback) { script = better }
                     review = await team.critic(script: script, topic: topic, channel: ch)
                 }
                 var p = VideoProject(channelId: ch.id, topic: topic)

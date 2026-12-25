@@ -23,14 +23,16 @@ final class SceneRenderer: NSObject {
     private var webView: WKWebView?
 
     /// Crea una WebView con lo spec e l'inviluppo audio gia' iniettati prima degli script della scena.
-    func makeWebView(spec: SceneSpec, rms: [Float], format: VideoFormat) throws -> WKWebView {
+    func makeWebView(spec: SceneSpec, rms: [Float], low: [Float] = [], format: VideoFormat) throws -> WKWebView {
         let config = WKWebViewConfiguration()
         config.setURLSchemeHandler(SceneSchemeHandler(), forURLScheme: SceneSchemeHandler.scheme)
         let specJSON = String(data: try JSONEncoder().encode(spec), encoding: .utf8)!
         let rmsJSON = "[" + rms.map { String(format: "%.3f", $0) }.joined(separator: ",") + "]"
+        // bassi = battito della musica (le scene pulsano a tempo); senza musica, la voce
+        let lowJSON = low.isEmpty ? "r" : "[" + low.map { String(format: "%.3f", $0) }.joined(separator: ",") + "]"
         let boot = """
         window.__spec = \(specJSON);
-        (function(){ var r = \(rmsJSON); window.__audio = { rate: 60, rms: r, low: r, mid: r, high: r }; })();
+        (function(){ var r = \(rmsJSON); window.__audio = { rate: 60, rms: r, low: \(lowJSON), mid: r, high: r }; })();
         """
         config.userContentController.addUserScript(WKUserScript(source: boot, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         // raccoglie gli errori JavaScript: se la scena non parte, sappiamo perche'
@@ -80,9 +82,9 @@ final class SceneRenderer: NSObject {
     }
 
     /// Rende il video (solo immagine) in `videoURL`. `onFrame` riceve il progresso e un fotogramma di anteprima.
-    func render(spec: SceneSpec, rms: [Float], format: VideoFormat, to videoURL: URL, thumbnail: URL? = nil,
+    func render(spec: SceneSpec, rms: [Float], low: [Float] = [], format: VideoFormat, to videoURL: URL, thumbnail: URL? = nil,
                 onFrame: @escaping (Double, UIImage?) -> Void) async throws {
-        let wv = try makeWebView(spec: spec, rms: rms, format: format)
+        let wv = try makeWebView(spec: spec, rms: rms, low: low, format: format)
         webView = wv
         // La WebView deve essere visibile per disegnare WebGL: la mostriamo a schermo intero durante il rendering.
         let overlay = RenderOverlay(webView: wv, format: format)
@@ -281,7 +283,7 @@ final class SceneSchemeHandler: NSObject, WKURLSchemeHandler {
     func webView(_ webView: WKWebView, stop task: WKURLSchemeTask) {}
 }
 
-/// Unisce video e voce in un MP4 finale (AAC).
+/// Unisce il video e l'audio gia' mixato (stereo 48 kHz, -14 LUFS) in un MP4 finale con audio AAC a 256 kbit/s.
 enum Muxer {
     static func mux(video: URL, narration: URL, to out: URL) async throws {
         let m4a = narration.deletingPathExtension().appendingPathExtension("m4a")

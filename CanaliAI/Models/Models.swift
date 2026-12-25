@@ -41,6 +41,14 @@ struct Channel: Identifiable, Codable, Hashable {
     var plan: [String]? = nil
     /// Cosa vuoi da questo canale, con parole tue (dalla chat): gli agenti lo rileggono sempre.
     var brief: String? = nil
+    /// Aspetto preferito del canale; nil = lo sceglie l'app per ogni video. Con `lookLocked` si usa sempre questo.
+    var look: VideoLook? = nil
+    var lookLocked: Bool? = nil
+    /// Solo questi aspetti (nil = tutti).
+    var allowedLooks: [VideoLook]? = nil
+    /// Usa i colori della palette del canale al posto di quelli del look.
+    var brandPalette: Bool? = nil
+    var defaultMood: VideoMood? = nil
     var isConnected: Bool { !youtubeChannelId.isEmpty }
 
     /// Canale pronto sull'intelligenza artificiale: Shorts 3D + video lunghi che spiegano, in italiano.
@@ -50,7 +58,6 @@ struct Channel: Identifiable, Codable, Hashable {
         c.niche = "intelligenza artificiale spiegata semplice: come funzionano davvero ChatGPT, i modelli linguistici, le reti neurali, le immagini e le voci generate, l'AI sul telefono, rischi, limiti e trucchi per usarla bene"
         c.tone = "chiaro, appassionato e concreto, esempi di tutti i giorni, niente hype e niente gergo senza spiegarlo"
         c.language = "it-IT"
-        c.palette = .neon
         c.format = .vertical
         c.mix = .both
         c.music = true
@@ -101,6 +108,88 @@ struct Palette: Codable, Hashable {
     static let all: [(String, Palette)] = [("Neon", .neon), ("Tramonto", .sunset), ("Reale", .royal), ("Foresta", .forest)]
 }
 
+/// L'aspetto di un video: scenografia, luci, colori, caratteri e tipo di musica (Resources/Scene/lib/looks.js, Render/MusicEngine.swift).
+enum VideoLook: String, Codable, CaseIterable, Identifiable {
+    case documentary, cinematic, blueprint, nature, luxury, pastel, synthwave, neon
+    var id: String { rawValue }
+    var label: String {
+        switch self {
+        case .neon: "Neon"
+        case .cinematic: "Cinema"
+        case .documentary: "Documentario"
+        case .pastel: "Pastello"
+        case .synthwave: "Anni 80"
+        case .nature: "Natura"
+        case .blueprint: "Progetto tecnico"
+        case .luxury: "Lusso"
+        }
+    }
+    /// Colori per variante: (sfondo, accento, secondo accento). Stessi valori di `variants` in looks.js.
+    private var palettes: [Palette] {
+        switch self {
+        case .neon: [Palette(bg: "#0a0d1c", a: "#2de2ff", b: "#ff2d95"), Palette(bg: "#0f0a20", a: "#9d6bff", b: "#2dffb3"), Palette(bg: "#160b0a", a: "#ffb02d", b: "#ff3d5a")]
+        case .cinematic: [Palette(bg: "#1d2b30", a: "#ffb066", b: "#5fb4c9"), Palette(bg: "#33231a", a: "#ffd08a", b: "#c8643c"), Palette(bg: "#232838", a: "#ffdcb0", b: "#7a97e6")]
+        case .documentary: [Palette(bg: "#e9e4db", a: "#d3213a", b: "#1c4163"), Palette(bg: "#dfe6ea", a: "#0a6c9a", b: "#f0a03c"), Palette(bg: "#e8e2cf", a: "#22694a", b: "#d85f2a")]
+        case .pastel: [Palette(bg: "#ffd3d6", a: "#ff6f86", b: "#6cc3bb"), Palette(bg: "#c6e0ff", a: "#4a80ee", b: "#ffab73"), Palette(bg: "#ffe3b5", a: "#f2894b", b: "#8a7be0"), Palette(bg: "#cdeed8", a: "#3fa97c", b: "#f58fb4")]
+        case .synthwave: [Palette(bg: "#ff5a8e", a: "#ff3fb0", b: "#27e3ff"), Palette(bg: "#ff8a4a", a: "#ff9d2e", b: "#c04bff"), Palette(bg: "#7a5cff", a: "#39f0d0", b: "#ff4fd0")]
+        case .nature: [Palette(bg: "#f2dcb4", a: "#ffd257", b: "#2f6b3c"), Palette(bg: "#d7ebf2", a: "#ffe27a", b: "#1f6f8b"), Palette(bg: "#c9d6cb", a: "#f3e3a0", b: "#33594a")]
+        case .blueprint: [Palette(bg: "#12407e", a: "#ffd34d", b: "#7fd4ff"), Palette(bg: "#f1eee4", a: "#e0491f", b: "#2a7fb8"), Palette(bg: "#0f3a3d", a: "#ff9f5a", b: "#7fe3c8")]
+        case .luxury: [Palette(bg: "#0c2a21", a: "#e8c069", b: "#f3ead6"), Palette(bg: "#2c0b14", a: "#efc27e", b: "#f7e8dc"), Palette(bg: "#0d1730", a: "#ead3a0", b: "#eef1f7")]
+        }
+    }
+    var variants: Int { palettes.count }
+    func palette(variant: Int) -> Palette { palettes[abs(variant) % palettes.count] }
+
+    /// Riconosce anche i nomi che potrebbe scrivere il modello.
+    static func parse(_ s: String) -> VideoLook? {
+        let k = String(s.lowercased().folding(options: .diacriticInsensitive, locale: Locale(identifier: "en_US_POSIX")).filter { $0.isLetter || $0.isNumber })
+        if let l = VideoLook(rawValue: k) { return l }
+        switch k {
+        case "cyberpunk", "futuristico", "futuristic", "cyber": return .neon
+        case "cinema", "film", "dark", "mistero", "cinematografico", "filmico": return .cinematic
+        case "documentario", "documentaristico", "news", "clean", "realistico", "realistic": return .documentary
+        case "minimal", "pastello", "soft", "clay", "minimalista": return .pastel
+        case "retro", "80s", "vaporwave", "anni80": return .synthwave
+        case "natura", "organic", "naturale": return .nature
+        case "tecnico", "schema", "tech", "progetto": return .blueprint
+        case "lusso", "oro", "gold", "premium", "elegante": return .luxury
+        default: return nil
+        }
+    }
+}
+
+/// L'atmosfera: cambia tempo della musica, voce e movimento.
+enum VideoMood: String, Codable, CaseIterable, Identifiable {
+    case energetic, tense, calm, epic, warm, mysterious
+    var id: String { rawValue }
+    var label: String {
+        switch self {
+        case .energetic: "Energica"
+        case .tense: "Tesa"
+        case .calm: "Calma"
+        case .epic: "Epica"
+        case .warm: "Calda"
+        case .mysterious: "Misteriosa"
+        }
+    }
+}
+
+/// Come si apre il video nei primi secondi.
+enum HookType: String, Codable, CaseIterable, Identifiable {
+    case domanda, fatto, numero, errore, risultato, contrasto
+    var id: String { rawValue }
+    var example: String {
+        switch self {
+        case .domanda: "Perche' il mare e' salato, ma i fiumi no?"
+        case .fatto: "Il tuo corpo brilla al buio, ma i tuoi occhi non lo vedono."
+        case .numero: "Tre cuori, nove cervelli e sangue blu: e' il polpo."
+        case .errore: "Smetti di caricare il telefono fino al cento per cento."
+        case .risultato: "Ecco cosa succede al corpo dopo un mese senza zucchero."
+        case .contrasto: "Tutti temono gli squali, ma uccide di piu' una zanzara."
+        }
+    }
+}
+
 enum ShotStyle: String, Codable, CaseIterable, Identifiable {
     case reveal, turntable, flythrough, city, orbs
     var id: String { rawValue }
@@ -135,6 +224,8 @@ struct Shot: Identifiable, Codable, Hashable {
     var speech: Double = 0
     /// Nei video lunghi: indice del capitolo (0, 1, 2…). nil negli Shorts.
     var chapter: Int? = nil
+    /// Inizio di ogni parola della narrazione, in secondi dall'inizio della scena (dalla voce vera); nil = stima.
+    var wordTimes: [Double]? = nil
 }
 
 enum ProjectStatus: String, Codable {
@@ -173,6 +264,23 @@ struct VideoProject: Identifiable, Codable, Hashable {
     /// Titoli dei capitoli (solo video lunghi): diventano i capitoli di YouTube nella descrizione.
     var chapters: [String]? = nil
     var isLong: Bool { kind == .long }
+    /// Aspetto del video. nil = video creati prima degli stili.
+    var look: VideoLook? = nil
+    var lookVariant: Int? = nil
+    var mood: VideoMood? = nil
+    var hookType: HookType? = nil
+    var brandPalette: Bool? = nil
+    /// Perche' e' stato scelto questo aspetto (per il registro).
+    var lookReasons: [String]? = nil
+    /// Firma della musica (tempo, tonalita', giro): il video dopo non la ripete.
+    var audioSignature: String? = nil
+
+    /// Cambia aspetto tenendo allineata la palette (la usano anche miniatura e video vecchi).
+    mutating func setLook(_ l: VideoLook, variant: Int, brand: Palette? = nil) {
+        look = l
+        lookVariant = variant
+        palette = brand ?? l.palette(variant: variant)
+    }
 
     /// Separa la descrizione scritta dagli agenti dall'elenco dei capitoli con i minuti (aggiunto dopo la voce).
     static let chaptersMarker = "\n\nCapitoli:\n"
@@ -190,6 +298,11 @@ struct PromptRecord: Codable, Hashable {
 
 /// Lo "spec" JSON letto da Resources/Scene/index.html (window.__spec).
 struct SceneSpec: Codable {
+    /// Suono in sincrono con la scena (colpo, passaggio...): la scena puo' farci un effetto visivo.
+    struct SpecCue: Codable, Hashable {
+        var t: Double
+        var kind: String
+    }
     struct SpecShot: Codable {
         var style: String
         var hero: String
@@ -199,18 +312,35 @@ struct SceneSpec: Codable {
         var caption: String
         var speechStart: Double
         var speechDur: Double
+        var wordTimes: [Double]? = nil
+        // correzioni del controllo dei fotogrammi (nil = valori del look)
+        var exposure: Double? = nil
+        var bloom: Double? = nil
+        var captionPlate: Bool? = nil
+        var titlePos: String? = nil
     }
     var seed: Int
     var palette: Palette
     var shots: [SpecShot]
+    var look: String? = nil
+    var variant: Int? = nil
+    var mood: String? = nil
+    var brandPalette: Bool? = nil
+    /// Battute della musica e suoni (secondi dall'inizio del video): li riempie il rendering.
+    var beats: [Double]? = nil
+    var cues: [SpecCue]? = nil
 
     init(project: VideoProject) {
         seed = project.seed
         palette = project.palette
+        look = project.look?.rawValue
+        variant = project.lookVariant
+        mood = project.mood?.rawValue
+        brandPalette = project.brandPalette
         shots = project.shots.map {
             SpecShot(style: $0.style.rawValue, hero: $0.hero.rawValue, duration: $0.duration,
                      title: $0.title, subtitle: $0.subtitle, caption: $0.narration,
-                     speechStart: RuleBook.speechLead, speechDur: $0.speech)
+                     speechStart: RuleBook.speechLead, speechDur: $0.speech, wordTimes: $0.wordTimes)
         }
     }
 }

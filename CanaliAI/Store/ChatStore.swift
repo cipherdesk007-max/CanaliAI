@@ -138,7 +138,11 @@ final class ChatStore: ObservableObject {
             guard let c else { return }
             let long = a.name == "crea_lungo"
             let extra = pages.isEmpty ? "" : "\n\nFONTE MANDATA DALL'UTENTE:\n" + pages.map { "[\($0.title)] \($0.text.prefix(1200))" }.joined(separator: "\n")
-            var p = await store.createProject(channel: c, topic: a.topic, kind: long ? .long : .short, extraResearch: extra)
+            guard var p = await store.createProject(channel: c, topic: a.topic, kind: long ? .long : .short, extraResearch: extra) else {
+                store.errorMessage = nil
+                post("Non ho fatto il video. \(store.createFailure)")
+                return
+            }
             pages = []
             post("Scritto: \"\(p.youtubeTitle)\" (\(p.shots.count) scene\(long ? ", \(p.chapters?.count ?? 0) capitoli" : "")). Ora voce e 3D…", projectId: p.id)
             await store.render(p)

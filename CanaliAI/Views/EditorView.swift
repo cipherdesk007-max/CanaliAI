@@ -86,7 +86,7 @@ struct EditorView: View {
 
             Section("Aspetto") {
                 Picker("Formato", selection: $p.format) { ForEach(VideoFormat.allCases) { Text($0.label).tag($0) } }
-                Picker("Palette", selection: $p.palette) { ForEach(Palette.all, id: \.0) { Text($0.0).tag($0.1) } }
+                ProjectLookRows(p: $p)
                 Stepper("Variante casuale: \(p.seed)", value: $p.seed, in: 1...9999)
                 Button { save(); showPreview = true } label: { Label("Anteprima 3D dal vivo", systemImage: "eye") }
                     .disabled(store.working)
@@ -146,6 +146,7 @@ struct EditorView: View {
         var copy = latest
         copy.topic = p.topic; copy.youtubeTitle = p.youtubeTitle; copy.description = p.description; copy.tags = p.tags
         copy.shots = p.shots; copy.palette = p.palette; copy.format = p.format; copy.seed = p.seed; copy.publishAt = p.publishAt
+        copy.look = p.look; copy.lookVariant = p.lookVariant; copy.mood = p.mood
         RuleBook.enforce(&copy, channel: ch)
         copy.status = copy.status == .uploaded ? .uploaded : (copy.videoFile == nil ? .draft : copy.status)
         p = copy

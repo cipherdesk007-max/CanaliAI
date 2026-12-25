@@ -1,90 +1,64 @@
-// Three.js stage: renderer + tone mapping + environment lighting + bloom, and the timeline hook.
-// Resolved through the import map in index.html ("three" and "three/addons/").
+// Stage Three.js: renderer, tone mapping, luce d'ambiente, accumulo, bloom, finitura e aggancio alla timeline.
 import * as THREE from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
-import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { AccumPass, FinishPass } from './realism.js';
+
+export { shake } from './realism.js';
 
 export * from './math.js';
 export { THREE };
 
 /**
- * Creates renderer, scene, camera and post-processing.
- *  - preserveDrawingBuffer is required: the screenshot is taken after seek() returns.
- *  - The composer renders into a 4x multisampled HDR target (antialiasing + values above 1.0 for bloom).
- *  - A built-in studio environment (no files to download) gives metals and glass something to reflect.
- *  - The `renderer.setPixelRatio(devicePixelRatio)` call is what makes `render.mjs --scale 2` give sharper output.
+ * Renderer, scena, camera e post-produzione.
+ *  - preserveDrawingBuffer: lo snapshot avviene dopo seek().
+ *  - AccumPass media N sotto-campioni in HDR lineare: sfocatura di movimento, profondita' di campo, ombre morbide, antialiasing.
+ *  - Il bloom lavora solo sopra 1.0 (sorgenti luminose vere), quindi non brucia piu' gli oggetti chiari.
+ *  - `environment(THREE)` restituisce una piccola scena di pannelli luminosi: i riflessi cambiano con il look, senza file HDRI.
  */
-export function createStage({
-  background = 0x05060a,
-  alpha = new URLSearchParams(location.search).has('alpha'),
-  fov = 40,
-  exposure = 1.0,
-  envIntensity = 0.6,
-  bloom = { strength: 0.8, radius: 0.6, threshold: 0.85 }, // set to null to disable
-  maxHDR = 16, // brightest value that reaches the bloom; set to null to disable
-} = {}) {
-  const transparent = Boolean(alpha || background === null);
+export function createStage({ background = 0x05060a, fov = 40, exposure = 1, toneMapping = 'ACESFilmicToneMapping', environment = null, envIntensity = 0.6,
+  bloom = null, samples = 8, shutter = 0.5, finish = {} } = {}) {
   const w = window.innerWidth, h = window.innerHeight, dpr = window.devicePixelRatio || 1;
-
-  const renderer = new THREE.WebGLRenderer({
-    antialias: false, // l'antialiasing lo fa gia' il render target MSAA del composer: farlo due volte costa solo tempo
-    preserveDrawingBuffer: true,
-    powerPreference: 'high-performance',
-    alpha: transparent,
-  });
+  const renderer = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true, powerPreference: 'high-performance', alpha: false });
   renderer.setPixelRatio(dpr);
   renderer.setSize(w, h);
-  if (transparent) {
-    renderer.setClearColor(0x000000, 0);
-    document.documentElement.style.background = 'transparent';
-    document.body.style.background = 'transparent';
-  }
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMapping = toneMapping ? THREE[toneMapping] : THREE.NoToneMapping;
   renderer.toneMappingExposure = exposure;
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFShadowMap; // ombre morbide a vista, molto piu' leggere sul telefono
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   document.body.appendChild(renderer.domElement);
 
   const scene = new THREE.Scene();
-  if (!transparent) scene.background = new THREE.Color(background);
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.background = new THREE.Color(background);
+  if (environment) {
+    const pmrem = new THREE.PMREMGenerator(renderer), tm = renderer.toneMapping;
+    renderer.toneMapping = THREE.NoToneMapping;
+    scene.environment = pmrem.fromScene(environment, 0.025).texture;
+    renderer.toneMapping = tm;
+    environment.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } });
+    pmrem.dispose();
+  }
   scene.environmentIntensity = envIntensity;
+  const camera = new THREE.PerspectiveCamera(fov, w / h, 0.1, 300);
 
-  const camera = new THREE.PerspectiveCamera(fov, w / h, 0.1, 200);
-
-  const target = new THREE.WebGLRenderTarget(w * dpr, h * dpr, { type: THREE.HalfFloatType, samples: 4 });
+  const target = new THREE.WebGLRenderTarget(w * dpr, h * dpr, { type: THREE.HalfFloatType, samples: 0 });
   const composer = new EffectComposer(renderer, target);
   composer.setPixelRatio(dpr);
   composer.setSize(w, h);
-  composer.addPass(new RenderPass(scene, camera));
-  // UnrealBloomPass blends additively with alpha=1.0, turning empty background opaque; skip bloom in alpha mode.
-  const useBloom = bloom && !transparent;
+  const accum = new AccumPass(scene, camera, { samples, shutter, maxHDR: 12 });
+  composer.addPass(accum);
   let bloomPass = null;
-  if (useBloom && maxHDR) {
-    // A one-pixel specular highlight can be hundreds of times brighter than 1.0 (glancing angles on clearcoat);
-    // the bloom blurs it into a visible square "firefly". Tone mapping makes 16 and 200 look the same white,
-    // so clamping here only changes the glow.
-    composer.addPass(new ShaderPass({
-      uniforms: { tDiffuse: { value: null }, maxHDR: { value: maxHDR } },
-      vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-      fragmentShader: 'uniform sampler2D tDiffuse; uniform float maxHDR; varying vec2 vUv;'
-        + 'void main() { vec4 c = texture2D(tDiffuse, vUv); gl_FragColor = vec4(min(c.rgb, vec3(maxHDR)), c.a); }',
-    }));
-  }
-  if (useBloom) {
+  if (bloom) {
     bloomPass = new UnrealBloomPass(new THREE.Vector2(w, h), bloom.strength, bloom.radius, bloom.threshold);
     composer.addPass(bloomPass);
   }
-  composer.addPass(new OutputPass()); // applies tone mapping + sRGB conversion last
+  composer.addPass(new OutputPass()); // tone mapping + sRGB
+  const fin = new FinishPass(finish);
+  composer.addPass(fin);
 
   const resize = () => {
-    const nw = Math.max(1, window.innerWidth), nh = Math.max(1, window.innerHeight);
-    const ndpr = window.devicePixelRatio || 1;
+    const nw = Math.max(1, window.innerWidth), nh = Math.max(1, window.innerHeight), ndpr = window.devicePixelRatio || 1;
     camera.aspect = nw / nh;
     camera.updateProjectionMatrix();
     renderer.setPixelRatio(ndpr);
@@ -94,7 +68,16 @@ export function createStage({
   };
   window.addEventListener('resize', resize);
 
-  return { THREE, renderer, scene, camera, composer, bloomPass, alpha: transparent, resize, render: () => composer.render() };
+  /** Un fotogramma: update(t) viene richiamato per ogni sotto-campione, dentro l'intervallo `range` dello shot. */
+  const renderFrame = (t, update, range) => {
+    if (accum.samples > 1) { accum.frame = { t, update, range }; } else { accum.frame = null; update(t); }
+    fin.u.seed.value = Math.round(t * 30) % 977;
+    composer.render(0);
+    accum.frame = null;
+  };
+  /** Aspetta davvero la GPU: serve a misurare il tempo di un fotogramma. */
+  const flush = () => { const gl = renderer.getContext(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); };
+  return { THREE, renderer, scene, camera, composer, bloomPass, accum, finish: fin, resize, renderFrame, flush };
 }
 
 /**
@@ -125,17 +108,17 @@ export function trackText(object, label, camera) {
 }
 
 /**
- * Connects the scene to the renderer script.
- *   update(t)  - set every animated value for time t (seconds). Must be a pure function of t.
- *   render()   - draw the frame (stage.render)
- * Adding ?live to the page URL plays it as a real-time loop in a normal browser tab for previewing.
+ * Collega la scena al renderer.
+ *   update(t)            - imposta tutti i valori animati al tempo t (funzione pura di t)
+ *   renderFrame(t, u, r) - disegna il fotogramma
+ * ?live: anteprima in tempo reale in una normale pagina.
  */
-export function installTimeline({ duration, update, render }) {
+export function installTimeline({ duration, update, renderFrame, range, live, onFrame }) {
   let lastT = 0;
-  const seek = (t) => { lastT = t; update(t); render(); };
+  const seek = (t) => { lastT = t; renderFrame(t, update, range(t)); if (onFrame) onFrame(t); };
   window.__duration = duration;
   window.seek = seek;
-  if (new URLSearchParams(location.search).has('live')) {
+  if (live) {
     const start = performance.now();
     const loop = () => { seek(((performance.now() - start) / 1000) % duration); requestAnimationFrame(loop); };
     requestAnimationFrame(loop);
