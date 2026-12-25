@@ -143,8 +143,8 @@ final class BigModel: ObservableObject {
             return
         }
         AppStore.diary(String(format: "Modello \(livello.rawValue): scarico (%.0f%% gia' fatto)", progresso * 100))
-        UIApplication.shared.isIdleTimerDisabled = true
-        defer { UIApplication.shared.isIdleTimerDisabled = false }
+        SchermoAcceso.tieni("scarico")
+        defer { SchermoAcceso.lascia("scarico") }
 
         for p in Self.pezzi(t) where !Self.presente(t, p) {
             var falliti = 0

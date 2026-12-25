@@ -193,11 +193,11 @@ final class MacStudio: ObservableObject {
         let primaBusy = store.busy
         if davanti {
             store.progress = 0
-            UIApplication.shared.isIdleTimerDisabled = true
+            SchermoAcceso.tieni("Mac")
             await MLXEngine.shared.unload()
         }
         defer {
-            if davanti { store.busy = primaBusy; store.previewFrame = nil; UIApplication.shared.isIdleTimerDisabled = false }
+            if davanti { store.busy = primaBusy; store.previewFrame = nil; SchermoAcceso.lascia("Mac") }
             stato = riposo()
         }
         let inizio = Date()

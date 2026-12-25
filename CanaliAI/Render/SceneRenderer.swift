@@ -101,8 +101,8 @@ final class SceneRenderer: NSObject {
         overlay.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         window.addSubview(overlay)
         defer { overlay.removeFromSuperview(); webView = nil }
-        UIApplication.shared.isIdleTimerDisabled = true
-        defer { UIApplication.shared.isIdleTimerDisabled = false }
+        SchermoAcceso.tieni("3D")
+        defer { SchermoAcceso.lascia("3D") }
 
         wv.load(URLRequest(url: URL(string: "\(SceneSchemeHandler.scheme)://scene/index.html")!))
         try await Self.waitReady(wv)
