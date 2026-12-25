@@ -1,5 +1,6 @@
 import Foundation
 // bash tools/prove/chat/prova.sh   (con SWC = il comando swiftc)
+setvbuf(stdout, nil, _IONBF, 0)
 var male = 0
 func prova(_ n: String, _ ok: Bool) { print(ok ? "ok  " : "NO  ", n); if !ok { male += 1 } }
 func ms(_ n: UInt64) async { try? await Task.sleep(nanoseconds: n * 1_000_000) }
@@ -171,6 +172,37 @@ await MainActor.run {
     prova("browser: scheda e chat collegata", chat.messages.di(cucina.id).last { $0.attivita != nil }?.attivita?.tipo == .browser && AgentBrowser.shared.conversazione == cucina.id)
     chat.invia("stop", store: store); _ = await calma()
     prova("stop ferma anche il browser", AgentBrowser.shared.fermate == 1 && chat.messages.di(cucina.id).last { $0.attivita != nil }?.attivita?.stato == .fermata)
+
+    // storie: un duello chiesto durante un rendering aspetta, poi si fa con campioni originali e resta segnato come finzione
+    UserDefaults.standard.set(false, forKey: "webResearch")
+    store.projects.removeAll()
+    let altro = Task { await store.render(VideoProject(channelId: ai.id, topic: "altro")) }; _ = await finche { store.busy != nil }
+    chat.invia("fai un video: un robot contro un drago", store: store); await ms(30)
+    prova("duello durante un rendering: in coda", chat.coda.count == 1 && Smistamento.creaVideo(chat.coda[0]) && store.projects.isEmpty)
+    chat.invia("un cavaliere contro un ninja", store: store); chat.togli(chat.coda.last!.id)
+    await altro.value; _ = await finche { store.projects.first?.status == .rendered }; _ = await calma()
+    let d = store.projects.first
+    prova("poi il duello si fa: finzione, scene d'azione, mai da solo su YouTube", store.projects.count == 1 && d?.fiction == true && d?.shots.contains { $0.duel != nil } == true && d?.channelId == cucina.id && d?.insegna == false)
+    prova("schede del duello: scritto e girato", chat.messages.di(cucina.id).compactMap(\.attivita).suffix(2).map(\.stato) == [.fatta, .fatta] && testi(cucina.id).last!.contains("finzione"))
+
+    // il browser lavora: un'istruzione va a lui, un video chiesto intanto va in coda e parte dopo
+    chat.invia("naviga su esempio.it", store: store); _ = await finche { AgentBrowser.shared.acting }
+    chat.invia("apri il secondo risultato", store: store); chat.invia("fai un video: un robot contro un drago", store: store)
+    prova("istruzione al browser subito, il duello aspetta", AgentBrowser.shared.dette == ["apri il secondo risultato"] && chat.coda.map(\.testo) == ["fai un video: un robot contro un drago"])
+    chat.apriConversazione(ai.id); chat.invia("clicca qui", store: store)
+    prova("da un'altra conversazione non si comanda quel browser", AgentBrowser.shared.dette.count == 1 && chat.coda.count == 2)
+    chat.togli(chat.coda.last!.id); chat.apriConversazione(cucina.id)
+    AgentBrowser.shared.acting = false; _ = await finche { store.projects.count == 2 && store.projects[0].status == .rendered }; _ = await calma()
+    prova("finito il browser parte il duello", store.projects.count == 2 && store.projects[0].fiction == true)
+
+    // immagini tue: i diritti si chiedono e valgono nella conversazione giusta
+    chat.invia("usala nel video", media: [ChatMedia()], store: store); _ = await calma()
+    prova("foto da usare: prima i diritti", testi(cucina.id).last == MediaScena.domanda)
+    chat.apriConversazione(ai.id); await MLXEngine.shared.imposta(); chat.invia("no", store: store); _ = await calma()
+    chat.apriConversazione(cucina.id); chat.invia("ho i diritti", store: store); _ = await calma()
+    prova("un \"no\" altrove non c'entra: qui confermati", MediaScena.shared.pronti[cucina.id]?.count == 1 && MediaScena.shared.attesa.isEmpty)
+    chat.invia("fai un video: un robot contro un drago", store: store); _ = await finche { store.projects.count == 3 && store.projects[0].status == .rendered }; _ = await calma()
+    prova("la foto entra nel video dopo", store.projects[0].shots.contains { $0.media == ["Esempi/a.jpg"] || $0.media != nil } && MediaScena.shared.pronti.isEmpty)
 
     // foto, riavvio, canale eliminato
     chat.invia("che ne dici?", media: [ChatMedia()], store: store); _ = await calma()

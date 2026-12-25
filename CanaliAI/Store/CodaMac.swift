@@ -73,9 +73,9 @@ enum CodaMac {
         return tot
     }
 
-    /// Si puo' mandare in coda: scritto, non ancora girato, senza le vecchie frasi fisse.
+    /// Si puo' mandare in coda: scritto, non ancora girato, senza le vecchie frasi fisse e senza immagini tue (restano sul telefono).
     static func adatto(_ p: VideoProject) -> Bool {
-        (p.status == .draft || p.status == .failed) && p.videoFile == nil
+        (p.status == .draft || p.status == .failed) && p.videoFile == nil && p.shots.allSatisfy { $0.media == nil }
             && p.shots.contains { !$0.narration.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty } && !ScriptParser.isTemplateScript(p.shots.map(\.narration))
     }
     static func tempo(_ s: Double) -> String {

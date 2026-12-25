@@ -1,5 +1,12 @@
 import Foundation
 
+/// Quanto possono occupare in tutto le fonti sul telefono: un solo tetto, diviso tra i fatti ricordati e le copie delle pagine.
+enum SpazioFonti {
+    static let tetto = 20_000_000
+    static let fatti = 2_000_000
+    static let pagine = tetto - fatti
+}
+
 /// Fatti gia' controllati, tenuti sul telefono: servono quando non c'e' internet. Un file solo, piccolo, che si pulisce da solo.
 final class Libreria: @unchecked Sendable {
     struct Voce: Codable, Hashable {
@@ -13,7 +20,7 @@ final class Libreria: @unchecked Sendable {
     }
     static let shared = Libreria(FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("fatti.json"),
                                  iniziale: Bundle.main.url(forResource: "fatti-iniziali", withExtension: "json") ?? Bundle.main.url(forResource: "fatti-iniziali", withExtension: "json", subdirectory: "Rules"))
-    static let massimo = 1500
+    static let massimo = 1500, tettoByte = SpazioFonti.fatti
 
     private let file: URL
     private var voci: [Voce] = []
@@ -43,7 +50,13 @@ final class Libreria: @unchecked Sendable {
         voci += nuove
         if voci.count > Self.massimo { voci.removeFirst(voci.count - Self.massimo) }
         try? FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
-        if let d = try? Self.scrittore.encode(voci) { try? d.write(to: file, options: .atomic) }
+        guard var d = try? Self.scrittore.encode(voci) else { return }
+        while d.count > Self.tettoByte, voci.count > 1 {   // via i fatti piu' vecchi
+            voci.removeFirst(max(1, voci.count / 10))
+            guard let e = try? Self.scrittore.encode(voci) else { return }
+            d = e
+        }
+        try? d.write(to: file, options: .atomic)
     }
 
     func cerca(_ tema: String, adesso: Date = Date()) -> [Grounding.Fact] {

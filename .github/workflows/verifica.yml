@@ -20,15 +20,11 @@ jobs:
           X=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
           [ -n "$X" ] && sudo xcode-select -s "$X/Contents/Developer"
           xcodebuild -version
-      - name: Prove della logica (scelta del modello, memoria, chiusure)
+      - name: Prove della logica
         id: prove
         continue-on-error: true   # si vedono in un colpo solo le prove e gli errori di compilazione
         run: |
-          set -e
-          swiftc CanaliAI/Agents/ModelTier.swift tools/prove/main.swift -o "$RUNNER_TEMP/prove" && "$RUNNER_TEMP/prove"
-          swiftc -swift-version 5 CanaliAI/Agents/BrowserPilot.swift CanaliAI/Agents/BrowserCompiti.swift tools/prove/browser/main.swift -o "$RUNNER_TEMP/browser" && "$RUNNER_TEMP/browser"
-          swiftc -swift-version 5 CanaliAI/Agents/Curatore.swift tools/prove/memoria/main.swift -o "$RUNNER_TEMP/memoria" && "$RUNNER_TEMP/memoria"
-          swiftc -swift-version 5 CanaliAI/Store/StorageCleaner.swift tools/prove/pulizia/main.swift -o "$RUNNER_TEMP/pulizia" && "$RUNNER_TEMP/pulizia"
+          bash tools/prove/tutte.sh
       - name: Adattatore iniziale dentro l'app
         run: ./tools/adattatore_incluso.sh
       - name: XcodeGen

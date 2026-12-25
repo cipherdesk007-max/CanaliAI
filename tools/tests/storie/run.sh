@@ -2,7 +2,7 @@
 # Prove di storie e duelli con i file veri dell'app. Serve swiftc (o SWC="swiftc ..."). Uso: run.sh [spec.json]
 set -e
 cd "$(dirname "$0")"; SWC=${SWC:-swiftc}; A=../../../CanaliAI; T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
-$SWC $A/Agents/{Agents,RuleBook,ScriptParser,LookPicker,LLMEngine,Research,Grounding,ScheduleStudy,ChatBrain,Storie,Racconti}.swift $A/Models/{Models,Duello}.swift $A/Store/{Diario,MediaScena}.swift \
+$SWC $A/Agents/{Agents,RuleBook,ScriptParser,LookPicker,LLMEngine,Research,Grounding,ScheduleStudy,ChatBrain,Storie,Racconti,Curatore,WebFinder,LinkReader}.swift $A/Agents/Fonti/*.swift $A/Models/{Models,Duello}.swift $A/Store/{Diario,MediaScena}.swift \
   $A/Render/{SFXEngine,AudioMaster,MusicEngine}.swift ../../../training/distill/Sources/distill/Platform.swift finti.swift main.swift -o "$T/prova"
 "$T/prova" "${1:-$T/spec.json}" "$T/tempi.json"
 node tempi.mjs "$T/tempi.json"

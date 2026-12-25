@@ -137,6 +137,25 @@ if CommandLine.arguments.count > 2 {     // contro il finto YouTube di finto_you
     await modo("ultima"); p = video("Carico 6", ["ciao"], su: false); let f0 = await stato()["finiti"]!; r = await carica(p); s = await stato()
     prova((try? r.get()) != nil && s["finiti"] == f0 + 1, "persa solo l'ultima risposta: il video e' uno")
 }
+// ---- una sola decisione per il caricamento automatico
+do {
+    typealias P = Pubblicazione
+    var c = video("Perche' il mare e' salato", ["Il mare sembra acqua e basta, e invece nasconde sale.", "Ogni pioggia porta via dalle rocce un po' di sale.", "Segui il canale per il prossimo."], su: false)
+    c.status = .rendered; c.factsChecked = true
+    prova(P.decidi(c, tutti: [], adesso: ora) == P.Decisione(), "fatti controllati e testo nuovo: va da solo")
+    var x = c; x.factsChecked = nil; prova(P.decidi(x, tutti: [], adesso: ora).fermo == .fatti, "fatti non controllati: aspetta te")
+    x = c; x.fiction = true; prova(P.decidi(x, tutti: [], adesso: ora).fermo == .fantasia, "finzione: mai da sola, anche con factsChecked")
+    x = c; x.shots[1].media = ["Esempi/a.jpg"]; prova(P.decidi(x, tutti: [], adesso: ora).fermo == .immagini, "immagini tue: aspetta te")
+    x = c; x.voto = -1; prova(P.decidi(x, tutti: [], adesso: ora).fermo == .bocciato && P.consiglio(x) != nil, "bocciato da te: fermo")
+    var gemello = c; gemello.id = UUID(); gemello.status = .uploaded; gemello.youtubeVideoId = "y"; gemello.createdAt = ora.addingTimeInterval(-3 * 86_400)
+    if case .simile? = P.decidi(c, tutti: [gemello], adesso: ora).fermo { prova(true, "copia di un video gia' uscito: fermo") } else { prova(false, "copia di un video gia' uscito: fermo") }
+    prova(P.consiglio(c) == nil, "niente da dire: l'editor non mostra avvisi")
+    // le fonti e la nota delle storie sono uguali in tanti video: non sono una copia
+    var f1 = c, f2 = gemello
+    f1.description = "Il sale arriva dalle rocce, piano piano, da milioni di anni.\n\nFonti:\n- Mare (Wikipedia, CC BY-SA): https://it.wikipedia.org/wiki/Mare"; f2.description = "Una passeggiata tra i vulcani spenti dell'isola.\n\nFonti:\n- Mare (Wikipedia, CC BY-SA): https://it.wikipedia.org/wiki/Mare"
+    prova(Originalita.jaccard(Set(Originalita.descrizionePulita(f1)), Set(Originalita.descrizionePulita(f2))) < 0.2 && !Originalita.descrizionePulita(f1).contains("wikipedia"), "le fonti non contano come descrizione copiata")
+    f1.description = "Chi e' piu' forte?\n\nVideo di fan, non ufficiale: A e B appartengono ai rispettivi titolari."; prova(Originalita.descrizionePulita(f1) == ["chi", "e", "piu", "forte"], "nota delle storie esclusa: \(Originalita.descrizionePulita(f1))")
+}
 R.segna(base.id, url: URL(string: "https://x")!, file: URL(fileURLWithPath: "/nessuno"), testi: ""); R.pulisci(tieni: []); prova(!R.aperto(base.id), "pulizia all'avvio")
 print(errori == 0 ? "TUTTO BENE (\(fatte) prove)" : "\(errori) PROVE FALLITE su \(fatte)")
 exit(errori == 0 ? 0 : 1)

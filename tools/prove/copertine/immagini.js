@@ -29,6 +29,21 @@ let err = 0, n = 0; const check = (ok, che) => { n++; if (!ok) { err++; console.
     }
     check(!errori.length, look + ' errori ' + errori); await p.close();
   };
+  // storie e immagini dell'utente: la copertina si fa anche li'
+  for (const [f, [[w, h], [W, H]]] of Object.entries(FORMATI)) {
+    const p = await b.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 2 }), errori = []; p.on('pageerror', (e) => errori.push(e.message));
+    const foto = await p.evaluate(() => { const k = document.createElement('canvas'); k.width = 400; k.height = 300; const x = k.getContext('2d'); x.fillStyle = '#2060c0'; x.fillRect(0, 0, 400, 300); return k.toDataURL('image/jpeg'); });
+    const d = (mode, more) => ({ mode, a: 'zefira', b: 'basalto', arena: 'tempio', hpA: 1, hpB: 1, ...more });
+    await p.addInitScript((s) => { window.__spec = s; }, { seed: 5, look: 'cinematic', samples: 4, shots: [{ style: 'reveal', duration: 3, title: '', caption: 'Chi vince?', duel: d('vs') }, { style: 'reveal', duration: 3, title: '', caption: 'Un colpo.', duel: d('azione', { beats: [{ chi: 'a', mossa: 'pugno', esito: 'colpo', danno: 0.2 }] }) }, { style: 'reveal', duration: 3, title: '', caption: 'Vince lui.', duel: d('vittoria', { hpA: 0, vince: 'b' }) }, { style: 'reveal', duration: 3, title: '', caption: 'La mia foto.', media: [foto] }] });
+    await p.goto('file://' + SCENA + '/index.html', { timeout: 120000 }); await p.waitForFunction('window.__ready === true', null, { timeout: 90000 }); await p.addScriptTag({ path: SCENA + '/copertina.js' });
+    for (const [scena, stile] of [[0, 'fianco'], [1, 'adesivo'], [2, 'targa'], [3, 'fianco'], [3, 'adesivo']]) {
+      const r = await p.evaluate((x) => window.__copertina.fai(x), { righe: ['Chi vince?'], stile, scena, larghezza: W, altezza: H, seme: 5, campioni: 4 });
+      if (FUORI) fs.writeFileSync(path.join(FUORI, `storia-${f}-${scena}-${stile}.jpg`), Buffer.from(r.jpg.split(',')[1], 'base64'));
+      console.log(`storia ${f} scena ${scena} ${stile} ${r.punti} ${JSON.stringify(r.misure)} ${r.difetti.join(', ')}`); check(r.punti > 0 && r.jpg.length > 20000, `storia ${f} ${scena} ${stile}: ${r.punti}`);
+      if (scena < 3) check(!r.difetti.length, `storia ${f} ${scena} ${stile}: ${r.difetti}`);
+    }
+    check(!errori.length, 'storia errori ' + errori); await p.close();
+  }
   await Promise.all([0, 1].map(async () => { while (lavori.length) await uno(lavori.shift()); }));
   await b.close(); console.log(`copertine: ${n} prove, errori: ${err}`); process.exit(err ? 1 : 0);
 })();

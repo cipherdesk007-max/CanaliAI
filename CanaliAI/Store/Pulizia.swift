@@ -2,6 +2,10 @@ import Foundation
 import SwiftUI
 
 extension VideoProject {
+    /// Copertine e audio in altre lingue: percorsi dentro Documents.
+    var fileNelleCartelle: [String] {
+        (copertina?.proposte ?? []).flatMap { [$0.file, $0.verticale].compactMap { $0 } } + (traduzioni ?? []).compactMap(\.audio)
+    }
     /// Su YouTube da almeno 3 giorni e ancora sul telefono: si puo' proporre di toglierlo.
     var daTogliere: Bool {
         status == .uploaded && youtubeVideoId != nil && videoFile != nil && (publishAt ?? createdAt) < Date().addingTimeInterval(-3 * 86_400)
@@ -47,6 +51,7 @@ final class Pulizia: ObservableObject {
         if case .downloading = VoiceModelStore.shared.state { return "sto scaricando la voce" }
         if VoiceModelStore.shared.state == .verifying { return "sto controllando la voce" }
         if !(UserDefaults.standard.dictionary(forKey: "macStudio.aperti") ?? [:]).isEmpty { return "il Mac sta facendo un video" }
+        if !ChatStore.shared.caricamenti.isEmpty || store.projects.contains(where: { $0.status == .uploading }) { return "sto caricando su YouTube" }
         return nil
     }
 
@@ -110,13 +115,14 @@ final class Pulizia: ObservableObject {
         return p.count == s.projects.count && c.count == s.channels.count
     }
 
-    /// Le foto nominate in una chat qualsiasi. nil = c'e' una chat che non si legge: allora non si giudica.
+    /// Le foto nominate in una chat, nella coda o in un video. nil = c'e' un file che non si legge: allora non si giudica.
     private static func fotoCitate(_ docs: URL) -> Set<String>? {
         let fm = FileManager.default
         let foto = (try? fm.contentsOfDirectory(atPath: docs.appendingPathComponent("Esempi").path)) ?? []
         guard !foto.isEmpty else { return [] }
         var testo = ""
-        for n in (try? fm.contentsOfDirectory(atPath: docs.path)) ?? [] where n.hasPrefix("canaliai-chat") {
+        // anche i messaggi in attesa e i video che usano le foto dentro le scene
+        for n in (try? fm.contentsOfDirectory(atPath: docs.path)) ?? [] where n.hasPrefix("canaliai-chat") || ["canaliai-conversazioni.json", "canaliai.json"].contains(n) {
             guard let t = try? String(contentsOf: docs.appendingPathComponent(n), encoding: .utf8) else { return nil }
             testo += t
         }
@@ -131,7 +137,8 @@ final class Pulizia: ObservableObject {
             s.databaseLetto = databaseLetto(store)
             s.video = Set(store.projects.flatMap { [$0.videoFile, $0.thumbnailFile].compactMap { $0 } })
             s.pubblicati = Dictionary(store.projects.filter(\.daTogliere).map { ($0.videoFile!, $0.youtubeTitle.isEmpty ? $0.topic : $0.youtubeTitle) }, uniquingKeysWith: { a, _ in a })
-            s.canali = Set(store.channels.map(ChannelFolder.name))
+            s.canali = Set(store.channels.map(ChannelFolder.name)).union(store.projects.flatMap(\.fileNelleCartelle).compactMap { f in
+                let x = f.split(separator: "/"); return x.count > 2 && x[0] == "Canali" ? String(x[1]) : nil })
             s.progetti = Set(store.projects.map(\.id.uuidString))
             s.foto = Self.fotoCitate(u(.documentDirectory))
         }

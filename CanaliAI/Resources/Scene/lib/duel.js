@@ -102,6 +102,8 @@ const aura = (color) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.
 export function duelShot(group, s, rand, env) {
   const q = s.duel, { L, camera, landscape } = env, D = s.duration, two = !['solo', 'corsa', 'volo'].includes(q.mode); group.add(arenaSet(q.arena, L, rand));
   const A = buildFighter(q.a), B = two ? buildFighter(q.b) : null, who = { a: A, b: B }, sgn = { a: 1, b: -1 }, SEP = landscape ? 1.5 : 1.12; group.add(A.root); if (B) group.add(B.root);
+  s.eroe = B && q.mode === 'vittoria' && q.vince === 'b' ? B.root : A.root;   // il soggetto della copertina
+  if (q.mode === 'vs') s.istante = 0.2;   // il momento in cui la camera guarda proprio lui
   const auras = {}; for (const k of two ? ['a', 'b'] : ['a']) { auras[k] = aura(who[k].F.g); who[k].root.add(auras[k]); }
   const fx = q.beats.map((b) => { const F = who[b.chi].F, r = rng(Math.round(b.t * 100) + 5), im = impact(F.g, b.forte, r); group.add(im.g); let pr = null; if (MOVES3D[b.mossa].ranged) { pr = projectile(F); group.add(pr.g); } return { b, im, pr }; });
   // il preparativo non pesta il colpo prima: se c'e' poco tempo si accorcia

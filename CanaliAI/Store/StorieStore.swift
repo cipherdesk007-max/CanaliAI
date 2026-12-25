@@ -14,10 +14,14 @@ extension AppStore {
         if mio { busy = "L'autore prepara la storia" }
         defer { if mio { busy = nil } }
         var q = richiesta
+        let chat = ChatStore.shared, scheda = chat.apri(.copione, "Scrivo: \(richiesta.argomento)", canale: channel.id)
+        var scritto: UUID?, passa = false   // passa: continua come video di fatti
+        defer { chat.chiudi(scheda, ok: scritto != nil || passa, nota: passa ? "faccio un video di fatti veri" : nil, progetto: scritto) }
         let seme = Int.random(in: 1...9999), raccolta = PromptCollector()
         var squadra = team
         squadra.record = { a, r in await raccolta.add(a, r) }
         squadra.memory.lessons = channel.lessons
+        squadra.memory.scelte = lezioni(per: channel, argomento: richiesta.argomento, lungo: long)
         // chi sono? Le fonti dicono se e' un personaggio, una persona vera o altro
         var fatti: [Grounding.Fact] = [], nature: [Storie.Natura] = []
         let nomiDetti = q.genere == .storia ? Storie.nomi(q.argomento) : q.generica ? [] : [q.a, q.b].compactMap { $0 }
@@ -33,6 +37,7 @@ extension AppStore {
         }
         if Task.isCancelled { return .no("Creazione fermata.") }
         if nature.contains(.persona) || (q.genere == .confronto && nature.contains(.altro)) {
+            passa = true
             let tema = q.genere == .storia ? "Chi e' \(zip(nomiDetti, nature).first { $0.1 == .persona }?.0 ?? q.argomento)" : "\(q.a ?? "") e \(q.b ?? "") a confronto"
             return .soloFatti(tema, nature.contains(.persona) ? "Qui ci sono persone vere: niente combattimenti o storie inventate su di loro. Faccio un video di fatti veri: \"\(tema)\"." : "Non sono personaggi di fantasia, quindi faccio un confronto con i fatti veri: \"\(tema)\".")
         }
@@ -56,10 +61,19 @@ extension AppStore {
             let r = q.genere == .confronto ? try await squadra.confronto(q, fatti: fatti, channel: channel)
                 : try await squadra.racconto(q, a: a, b: b, nomi: nomi, vietati: famosi, channel: channel)
             var p = Self.progetto(q, r, a: a, b: b, nomi: suo, seme: seme, channel: channel, long: long)
+            p.lezioni = Set((squadra.memory.scelte ?? [:]).values.joined().map(Curatore.chiave)).sorted()
             await squadra.qa(&p, channel: channel)
+            if q.genere == .confronto {   // i fatti detti hanno le loro fonti, come in ogni altro video
+                let usate = Fonti.usate(p.shots.map(\.narration), fatti: fatti, tema: q.argomento)
+                if !usate.isEmpty { p.fonti = usate; p.description = Fonti.conFonti(p.description, usate, gdelt: await Fonti.Stato.shared.ultimo.gdelt) }
+            }
+            await squadra.copertinista(&p, channel: channel)
+            await squadra.traduttore(&p, channel: self.channel(channel.id) ?? channel)
+            try Task.checkCancellation()
             p.prompts = await raccolta.all()
             p.publishAt = nil
             update(p)
+            scritto = p.id
             await MLXEngine.shared.unload()
             return .fatto(p, avviso)
         } catch {
@@ -115,6 +129,7 @@ extension ChatStore {
         case .fatto(var p, let avviso):
             post("Scritto: \"\(p.youtubeTitle)\" (\(p.shots.count) scene). \(avviso)\nOra voce e 3D…", projectId: p.id)
             if MediaScena.shared.monta(&p) { store.update(p) }
+            guard !Task.isCancelled else { return }
             await store.render(p)
             p = store.projects.first { $0.id == p.id } ?? p
             post(p.status == .rendered ? "Pronto! E' segnato come finzione: non lo carico mai da sola. Guardalo e, se ti piace, tocca Pubblica."

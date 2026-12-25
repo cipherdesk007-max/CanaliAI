@@ -1,7 +1,4 @@
 import Foundation
-#if canImport(FoundationNetworking)
-import FoundationNetworking
-#endif
 
 /// RICERCATORE: prima di scrivere, cerca fatti veri sul web (Wikipedia, gratis e senza chiavi).
 /// Il modello sul telefono e' piccolo e puo' sbagliare i fatti: con un riassunto vero davanti sbaglia molto meno.
@@ -18,13 +15,11 @@ enum WebResearch {
         set { UserDefaults.standard.set(newValue, forKey: "webResearch") }
     }
 
-    private static let session: URLSession = {
-        let c = URLSessionConfiguration.ephemeral
-        c.timeoutIntervalForRequest = 8
-        c.timeoutIntervalForResource = 20
-        c.httpAdditionalHeaders = ["User-Agent": "CanaliAI/1.0 (iOS app; divulgazione)"]
-        return URLSession(configuration: c)
-    }()
+    /// Stessa rete e stessa memoria su disco delle altre fonti (ReteFonti): pause, blocchi e un solo tetto di spazio.
+    private static func scarica(_ url: URL) async -> Data? {
+        guard case .success(let r) = await ReteFonti.shared.prendi(url, modo: .api, durata: 86_400) else { return nil }
+        return r.dati
+    }
 
     /// Fino a 3 voci di Wikipedia pertinenti all'argomento, nella lingua del canale (riserva: inglese).
     static func facts(topic: String, language: String) async -> [Fact] {
@@ -45,7 +40,7 @@ enum WebResearch {
             .init(name: "format", value: "json"), .init(name: "utf8", value: "1"),
         ]
         struct Search: Decodable { struct Q: Decodable { struct Hit: Decodable { let title: String }; let search: [Hit] }; let query: Q }
-        guard let url = c.url, let (data, _) = try? await session.data(from: url),
+        guard let url = c.url, let data = await scarica(url),
               let hits = try? JSONDecoder().decode(Search.self, from: data).query.search else { return [] }
         var out: [Fact] = []
         for hit in hits.prefix(3) {
@@ -58,7 +53,7 @@ enum WebResearch {
         let path = title.replacingOccurrences(of: " ", with: "_")
             .addingPercentEncoding(withAllowedCharacters: .urlPathAllowed.subtracting(CharacterSet(charactersIn: "/?#"))) ?? title
         guard let url = URL(string: "https://\(lang).wikipedia.org/api/rest_v1/page/summary/\(path)"),
-              let (data, _) = try? await session.data(from: url) else { return nil }
+              let data = await scarica(url) else { return nil }
         struct S: Decodable {
             let title: String
             let extract: String?

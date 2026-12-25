@@ -229,7 +229,7 @@ final class MacStudio: ObservableObject {
     /// Scrive il lavoro per il Mac. nil = non riuscito, lo fa l'iPhone.
     private func manda(_ project: VideoProject, canale: Channel, store: AppStore) -> (String, VideoProject)? {
         // una voce di Apple scelta per il canale (o la Voce personale) c'e' solo sull'iPhone
-        guard VoiceEngine.isNatural(canale.voiceIdentifier) else { return nil }
+        guard VoiceEngine.isNatural(canale.voiceIdentifier), project.shots.allSatisfy({ $0.media == nil }) else { return nil }   // e le tue immagini restano sul telefono
         guard let scena else { return nil }
         guard var p = store.prepared(project, channel: canale) else { return nil }
         p.status = .rendering

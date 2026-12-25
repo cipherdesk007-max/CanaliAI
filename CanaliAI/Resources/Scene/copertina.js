@@ -28,11 +28,11 @@
   const penna = (c) => c.getContext('2d', { willReadFrequently: true });
 
   // ---------------------------------------------------------------- la scena 3D, da vicino
-  const istante = (s) => s.start + s.duration * (s.style === 'flythrough' ? 0.82 : 0.6);
+  const istante = (s) => s.start + s.duration * (s.istante || (s.style === 'flythrough' ? 0.82 : 0.6));
   /** Sagoma del soggetto: bianco su nero, stessa inquadratura dell'ultimo seek. */
   function sagoma(eroe) {
     const bg = scene.background, tm = renderer.toneMapping, ov = scene.overrideMaterial, sh = renderer.shadowMap.autoUpdate, fog = scene.fog, linee = [];
-    eroe.traverse((o) => { o.layers.enable(1); if ((o.isLine || o.isLineSegments2 || o.isLineSegments) && o.visible) { linee.push(o); o.visible = false; } });
+    eroe.traverse((o) => { o.layers.enable(1); if ((o.isLine || o.isLineSegments2 || o.isLineSegments || (o.material && o.material.blending === THREE.AdditiveBlending)) && o.visible) { linee.push(o); o.visible = false; } });
     const m = new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide, fog: false });
     scene.background = null; scene.fog = null; scene.overrideMaterial = m; renderer.toneMapping = THREE.NoToneMapping; renderer.shadowMap.autoUpdate = false; camera.layers.set(1);
     renderer.setRenderTarget(null); renderer.setClearColor(0x000000, 1); renderer.clear(); renderer.render(scene, camera);
@@ -164,7 +164,7 @@
     }
     const n = w * h, stacco = nd && nb ? Math.hypot(...[0, 1, 2].map((j) => dentro[j] / nd - bordo[j] / nb)) : 0, tappo = area ? coperto / area : 0; area /= n; vivo /= n * 255;
     if (!scritto) difetti.push('manca il testo'); else { if (cap < 8) difetti.push('testo troppo piccolo'); if (contrasto < 3) difetti.push('testo poco leggibile'); if (fuori) difetti.push('testo fuori dai margini'); if (durata) difetti.push('testo coperto da YouTube'); }
-    if (!M) difetti.push('manca il soggetto'); else if (area < 0.05) difetti.push('soggetto troppo piccolo'); if (tappo > 0.35) difetti.push('le parole coprono il soggetto');
+    if (!M) difetti.push('manca il soggetto'); else if (area < 0.04) difetti.push('soggetto troppo piccolo'); if (tappo > 0.35) difetti.push('le parole coprono il soggetto');
     const punti = 28 * piu(contrasto, 2, 7) + 27 * piu(cap, 6, land ? 20 : 22) + 14 * piu(area, 0.04, 0.2) + 13 * (1 - piu(tappo, 0.08, 0.4)) + 12 * piu(stacco, 10, 90) + 6 * piu(vivo, 0.08, 0.4);
     return { punti: Math.max(0, Math.round((punti - 18 * difetti.length) * 10) / 10), difetti, misure: { contrasto: +contrasto.toFixed(2), lettere160: +cap.toFixed(1), soggetto: +area.toFixed(3), coperto: +tappo.toFixed(3), stacco: Math.round(stacco), vivacita: +vivo.toFixed(3) } };
   }

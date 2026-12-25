@@ -282,6 +282,7 @@ enum Storie {
 
     // MARK: - Testi fissi dell'app (note, non copione)
 
+    static let noteFisse = ["Video di fan, non ufficiale:", "Storia inventata, con personaggi originali."]
     static func nota(_ r: Richiesta, _ a: Campione, _ b: Campione) -> String {
         switch r.genere {
         case .confronto:

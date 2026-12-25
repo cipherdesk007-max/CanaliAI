@@ -344,7 +344,7 @@ final class ChatStore: ObservableObject {
             do {
                 _ = try store.exportTrainingData(quiet: true)
                 USBLink.shared.request(full: false)
-                post("Richiesta pronta (anche le chat con 👍). Collega l'iPhone al Mac col cavo: il Mac addestra da solo con LoRA, fa l'esame e mi rimette il modello nuovo. Lo stato lo vedi qui in alto e in Agenti > Col cavo USB.")
+                post("Richiesta pronta (anche le chat con 👍). Collega l'iPhone al Mac col cavo: il Mac addestra da solo con LoRA, fa l'esame e mi rimette il modello nuovo. Lo stato lo vedi qui in alto e in Impostazioni > Aiuto dal Mac.")
             } catch { post("Non riesco a preparare i dati: \(error.localizedDescription)") }
         default:
             break

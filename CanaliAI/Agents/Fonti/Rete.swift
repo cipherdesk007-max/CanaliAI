@@ -261,7 +261,7 @@ final class Cassetto: @unchecked Sendable {
     /// Quanto puo' essere vecchia una copia usata senza internet.
     static let vecchiaia: Double = 45 * 86_400
     private let serratura = NSLock()
-    init(_ cartella: URL, tetto: Int = 20_000_000) {
+    init(_ cartella: URL, tetto: Int = SpazioFonti.pagine) {
         self.cartella = cartella; self.tetto = tetto
         try? FileManager.default.createDirectory(at: cartella, withIntermediateDirectories: true)
     }

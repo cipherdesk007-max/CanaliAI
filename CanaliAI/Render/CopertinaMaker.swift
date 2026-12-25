@@ -86,7 +86,7 @@ enum CopertinaMaker {
             throw SceneRenderer.RenderError.notReady("manca copertina.js")
         }
         let scene = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
-        guard let window = scene.compactMap(\.keyWindow).first ?? scene.flatMap(\.windows).first else { throw PrimoPiano.AppDietro() }
+        guard let window = scene.compactMap(\.keyWindow).first ?? scene.flatMap(\.windows).first(where: { !($0 is FinestraNotte) }) else { throw PrimoPiano.AppDietro() }
         let wv = try SceneRenderer().makeWebView(spec: spec, rms: [], format: format)
         let overlay = RenderOverlay(webView: wv, format: format)   // WebGL disegna solo se la pagina si vede
         overlay.frame = window.bounds

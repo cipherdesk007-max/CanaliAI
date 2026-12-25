@@ -26,7 +26,7 @@ struct AgentsView: View {
                         .disabled(store.channels.allSatisfy { !$0.autopilot })
                     }
                 } footer: {
-                    Text("Analista → Stratega → Sceneggiatore ⇄ Critico → Regista → QA → Voce → Rendering 3D → Editore. iOS mette in pausa le app in background: lascia l'iPhone in carica con l'app aperta (di notte usa la Modalità notte, qui sotto).")
+                    Text("Analista → Stratega → Ricercatore → Sceneggiatore ⇄ Critico → Regista → QA → Copertinista → Traduttore → Voce → Rendering 3D → Editore. Carica da sola solo video con i fatti controllati e diversi dagli altri; storie, immagini tue e video bocciati li carichi tu. iOS mette in pausa le app in background: lascia l'iPhone in carica con l'app aperta (di notte usa la Modalità notte, qui sotto).")
                 }
 
                 Section {
@@ -37,7 +37,6 @@ struct AgentsView: View {
                     Text("Lo Stratega usa le visualizzazioni per proporre argomenti simili ai video migliori. Gli stessi risultati diventano esempi per il modello quando colleghi il Mac.")
                 }
                 SottofondoSection()
-                USBSection()
 
                 Section {
                     NavigationLink { SquadraView() } label: { Label("La squadra", systemImage: "person.3") }
@@ -57,10 +56,14 @@ struct SquadraView: View {
         List {
             agent("Analista", "magnifyingglass", "Studia il canale appena collegato e ne ricava nicchia, tono, lingua e stile; legge le statistiche.")
             agent("Stratega", "lightbulb", "Sceglie argomenti nuovi, simili ai video andati meglio, senza ripetere quelli gia' fatti.")
+            agent("Ricercatore", "globe", "Legge più fonti sul web e passa agli autori solo fatti ritrovati, con chi li dice.")
             agent("Sceneggiatore", "text.quote", "Scrive la narrazione, il titolo, la descrizione e i tag.")
             agent("Critico", "star.leadinghalf.filled", "Dà un voto al copione; sotto 7/10 lo fa riscrivere.")
             agent("Regista", "video", "Sceglie scene 3D, forme e testi a schermo con le regole di cinematic-3d-video.")
             agent("QA", "checkmark.seal", "Controlla le regole (max 6 parole, scene >= 2 s, stili vari, area sicura).")
+            agent("Autore", "theatermasks", "Scrive storie, duelli e confronti quando li chiedi in chat.")
+            agent("Copertinista", "photo", "Sceglie le parole della copertina e ne prepara tre.")
+            agent("Traduttore", "character.bubble", "Traduce titolo, descrizione e sottotitoli nelle lingue scelte per il canale.")
             agent("Editore", "calendar", "Programma l'uscita e carica il video sul canale giusto.")
         }
         .navigationTitle("La squadra")
@@ -102,6 +105,9 @@ struct SettingsView: View {
                     NavigationLink { IntelligenzaView() } label: { Label("Intelligenza artificiale", systemImage: "brain") }
                     NavigationLink { SpazioView() } label: { Label("Spazio e pulizia", systemImage: "internaldrive") }
                 }
+                Section {
+                    NavigationLink { MacView() } label: { Label("Aiuto dal Mac", systemImage: "desktopcomputer") }
+                } footer: { Text("Facoltativo, col cavo: video e testi più veloci, coda a telefono bloccato, addestramento.") }
                 PerformanceLink()
                 Section {
                     Toggle("Ricerche sul web prima di scrivere", isOn: $webResearch)
@@ -134,6 +140,18 @@ struct IntelligenzaView: View {
     }
 }
 
+/// Tutto quello che riguarda il Mac: chi fa i video, la coda e l'addestramento col cavo.
+struct MacView: View {
+    var body: some View {
+        Form {
+            MacStudioSection()
+            USBSection()
+        }
+        .navigationTitle("Aiuto dal Mac")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
 struct AvanzateView: View {
     @EnvironmentObject var store: AppStore
     @State private var eliminaBase = false
@@ -147,7 +165,6 @@ struct AvanzateView: View {
                 Button("Elimina il modello base (libera 1,7 GB)", role: .destructive) { eliminaBase = true }
                     .disabled(store.working)
             }
-            MacStudioSection()
             Section("Informazioni") {
                 LabeledContent("Bundle ID", value: Bundle.main.bundleIdentifier ?? "")
                     .textSelection(.enabled)

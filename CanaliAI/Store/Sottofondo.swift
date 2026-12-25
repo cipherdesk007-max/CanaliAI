@@ -166,7 +166,7 @@ struct SottofondoSection: View {
             Toggle("Avvisami quando un video è pronto", isOn: Binding(get: { a.accesi }, set: { a.accendi($0) }))
             if let p = a.problema { Text(p).font(.caption).foregroundStyle(.orange) }
         } header: { Text("Lavoro lungo e di notte") } footer: {
-            Text("iOS ferma l'AI e il 3D quando l'app non è davanti: non è un limite di CanaliAI. Modalità notte tiene l'app aperta con lo schermo nero: mettilo in carica, in un posto fresco, senza coprirlo. Per lavorare a telefono bloccato serve il Mac col cavo (Impostazioni > Aiuto dal Mac > Coda sul Mac). I caricamenti lasciati a metà ripartono da dove erano.")
+            Text("iOS ferma l'AI e il 3D quando l'app non è davanti: non è un limite di CanaliAI. Modalità notte tiene l'app aperta con lo schermo nero: mettilo in carica, in un posto fresco, senza coprirlo. Per lavorare a telefono bloccato serve il Mac col cavo (Impostazioni > Aiuto dal Mac, Coda sul Mac). I caricamenti lasciati a metà ripartono da dove erano.")
         }
     }
 }

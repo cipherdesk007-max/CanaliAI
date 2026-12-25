@@ -29,7 +29,7 @@ ricomincia ogni N ore.
 
 | Parte | Come funziona | File |
 |---|---|---|
-| **Agenti AI locali** | Cinque ruoli con istruzioni fisse. Rispondono in JSON; una risposta scritta male viene recuperata (`Agents/ScriptParser.swift`) o richiesta in un formato più semplice. Se il testo non arriva, il video non si fa e l'app dice perché: mai frasi già pronte. L'aspetto di ogni video lo sceglie `Agents/LookPicker.swift` (regole in `Resources/Rules/looks.json`). | `Agents/Agents.swift` |
+| **Agenti AI locali** | Ruoli con istruzioni fisse: ricercatore, stratega, sceneggiatore, SEO, revisore, autore di storie, copertinista, traduttore. Rispondono in JSON; una risposta scritta male viene recuperata (`Agents/ScriptParser.swift`) o richiesta in un formato più semplice. Se il testo non arriva, il video non si fa e l'app dice perché: mai frasi già pronte. L'aspetto di ogni video lo sceglie `Agents/LookPicker.swift` (regole in `Resources/Rules/looks.json`). | `Agents/Agents.swift` |
 | **Motore AI** | Il modello gira dentro l'iPhone con MLX, senza server: da 2, 4 o 9 miliardi di parametri secondo la memoria libera davvero (*Chip e prestazioni*). Quello da 2 miliardi usa gli adattatori imparati sul Mac. Dove c'è, si può usare Apple Intelligence. Vedi `docs/motore.md`. | `Agents/MLXEngine.swift`, `Agents/ModelTier.swift` |
 | **Fonti** | Prima di scrivere legge Wikipedia e Wikidata, notizie (GDELT), siti ufficiali e i loro feed, wiki di settore e i link mandati in chat. I numeri e i nomi detti da due siti indipendenti sono confermati, gli altri si dicono con "secondo ..."; le voci restano voci. Il testo delle pagine e' solo un dato: gli ordini per l'AI fanno scartare la pagina. Rispetta robots.txt, pause e blocchi. Senza internet usa le copie su disco e i fatti in memoria. Prove: `tools/prove/fonti/prova.sh`. | `Agents/Fonti/`, `Agents/Grounding.swift` |
 | **Regole** | Le regole di `cinematic-3d-video` (un eroe per scena, camera sempre in movimento, max 6 parole a schermo, scene ≥ 2 s, palette di 3 colori, area sicura degli Shorts) sono istruzioni per gli agenti **e** controlli automatici del QA. | `Agents/RuleBook.swift` |
@@ -39,11 +39,12 @@ ricomincia ogni N ore.
 | **YouTube multi-account** | OAuth con PKCE, un login per canale (anche brand account), token nel Portachiavi. Caricamento "resumable", pubblicazione programmata, flag "contenuto sintetico" attivo. | `YouTube/` |
 | **Chat** | Una conversazione per canale piu' quella generale (menu in alto a sinistra), ognuna con la sua memoria: "fai uno Short" vale per quel canale. I lavori sono schede vive da toccare. Si puo' scrivere sempre: i messaggi vanno in coda (si tolgono o si riscrivono), Stop ferma la risposta; "stato", "ferma", "pubblica", "mostra" funzionano anche durante un rendering, senza modello. Prova su Linux: `tools/prove/chat/prova.sh`. | `Store/ChatStore.swift`, `Store/ChatCoda.swift`, `Store/Conversazioni.swift`, `Views/ChatView.swift` |
 | **Memoria che migliora** | Per ogni canale: quello che dici tu, consigli del Critico, correzioni del QA, confronto tra video più e meno visti. Un curatore senza AI unisce i doppioni, toglie le lezioni contraddette o vecchie, tiene quelle confermate da visualizzazioni e 👍, e mette nei prompt solo quelle utili per argomento e ruolo. Si impara solo da testi controllati e mai da video bocciati. Si vede e si corregge in *Canali > canale > Memoria*. | `Agents/Curatore.swift`, `Store/MemoriaCanale.swift` |
-| **Spazio e pulizia** | Una volta per versione toglie da sola gli avanzi sicuri (rendering interrotti, scaricamenti a metà delle versioni vecchie). Video, modelli e tutto quello che non riconosce si tolgono solo con la tua conferma, in *Impostazioni > Spazio e pulizia*. | `Store/StorageCleaner.swift`, `Store/Pulizia.swift` |
+| **Spazio e pulizia** | Una volta per versione toglie da sola gli avanzi sicuri (rendering interrotti, scaricamenti a metà delle versioni vecchie). Conversazioni, copertine, voci tradotte, fatti e lavori del Mac non sono mai avanzi. Tutte le fonti insieme stanno in 20 MB: oltre, escono le piu' vecchie. Video, modelli e tutto quello che non riconosce si tolgono solo con la tua conferma, in *Impostazioni > Spazio e pulizia*. | `Store/StorageCleaner.swift`, `Store/Pulizia.swift` |
 | **Critico** | Dà un voto al copione (gancio, fatti, ritmo); sotto 7/10 lo fa riscrivere. Ogni agente riprova da solo se il JSON non è valido. | `Agents/Agents.swift` |
 | **Sottotitoli** | Parola per parola, a gruppi di 4, con animazione "pop" e la parola detta colorata: la tecnica dei migliori Shorts. | `Resources/Scene/index.html` |
 | **Musica ed effetti** | Generati dall'app secondo stile e atmosfera, con i tagli sul battito; si abbassano quando parla la voce; nessun copyright. | `Render/MusicEngine.swift`, `Render/SFXEngine.swift`, `Render/AudioMaster.swift` |
 | **Storie e duelli** | "Un robot contro un drago", "inventa una storia su…": 8 campioni 3D originali, 4 arene, mosse, rallentatore, barre e suoni sull'impatto. Con personaggi famosi ("Naruto contro Iron Man") il video ne parla per nome con i fatti delle fonti e un finale dichiarato come ipotesi, ma in scena restano i campioni originali. Persone vere: solo fatti. Foto e video tuoi entrano dopo la conferma dei diritti. Finzione e immagini tue non si caricano mai da sole. | `Agents/Storie.swift`, `Agents/Racconti.swift`, `Store/StorieStore.swift`, `Store/MediaScena.swift`, `lib/duel.js` |
+| **Va online da solo?** | Decide un solo posto. Con *Carica automaticamente su YouTube* parte un video coi fatti controllati e diverso dagli altri; finzione, immagini tue, fatti non controllati, video bocciati o troppo simili ti aspettano nell'Editor col motivo. Se lo chiedi tu, si carica sempre. Prova: `tools/prove/canale/prova.sh`. | `YouTube/Pubblicazione.swift` |
 | **Copertine** | Tre proposte per ogni video: soggetto 3D della scena e 2-4 parole enormi, prese dal copione. Il voto si misura sui pixel a 160 px. Short: anche 1080x1920, messa a elaborazione finita. Si scelgono e riscrivono nell'Editor (serve il canale verificato su youtube.com/verify). | `Resources/Scene/copertina.js`, `Render/CopertinaMaker.swift`, `Agents/TestoCopertina.swift` |
 | **Altre lingue** | Per canale: titolo, descrizione, sottotitoli .srt e, se vuoi, audio doppiato. Ogni riga tradotta passa i controlli (numeri, nomi, lingua) o non va online. L'audio si carica a mano da YouTube Studio: l'API non lo permette. | `Agents/Traduttore.swift`, `Store/Sottotitoli.swift`, `Render/Doppiaggio.swift`, `YouTube/YouTubeExtra.swift` |
 | **Addestramento** | Distillazione da un modello grande + LoRA sul Mac; esempi scritti a mano già pronti. Vedi `training/README.md`. | `training/` |
@@ -86,11 +87,13 @@ Sideloadly o AltStore, che lo firmano con il tuo Apple ID.
 3. *Credenziali* → *Crea ID client OAuth* → tipo **iOS** → bundle ID `com.canaliai.app`.
 4. Copia il Client ID nell'app (*Impostazioni → Google / YouTube*).
 5. *Canali → Collega un canale YouTube*: scegli account e canale. Ripeti per ogni canale.
+6. Ore guardate e sottotitoli tradotti chiedono un permesso in più, solo quando li accendi. Se ricolleghi un canale restano quelli già dati.
 
 ## Limiti da sapere
 
-- **Quota API:** 10.000 unità al giorno per progetto Google Cloud: copertina 50, titoli tradotti circa 50, **sottotitoli 400 per ogni lingua**.
-  Quanto pesa un caricamento Google l'ha cambiato più volte: il numero giusto è nella tua console (*API → Quote*). Finita la quota l'app aspetta il giorno dopo.
+- **Quota API** (per progetto Google Cloud, da [Google](https://developers.google.com/youtube/data/determine_quota_cost)): 100 caricamenti al giorno contati a parte,
+  più 10.000 unità al giorno per il resto: copertina 50, titoli tradotti circa 50, **sottotitoli 400 per ogni lingua**. Google cambia spesso questi
+  numeri: quello giusto è nella tua console (*API → Quote*). Finita la quota l'app aspetta il giorno dopo.
 - **App non verificata:** finché Google non verifica il progetto, i video caricati tramite API possono restare **privati**.
   Per sbloccarli serve l'*audit* della YouTube API (modulo di Google).
 - **Regole di YouTube:** i canali fatti in serie con contenuti ripetitivi vengono demonetizzati ("contenuti non autentici/ripetitivi").
@@ -129,8 +132,15 @@ CanaliAI/
 Per provare il motore 3D su un computer: `node render.mjs CanaliAI/Resources/Scene/index.html --stills 2,6,10 --sheet`
 (con `render.mjs` di cinematic-3d-video), oppure apri la pagina con `?live` da un server locale.
 
+## Prove
+
+- `bash tools/prove/tutte.sh`: tutta la logica in Swift (chat e coda, browser, fonti, pulizia, storie, agenti, lingue, YouTube con un server finto). Su Linux: `SWC="percorso/swiftc ..."`.
+- `bash tools/tests/scene/run.sh`, `node tools/prove/copertine/immagini.js`: scene e copertine in Chrome (variabili `PLAYWRIGHT` e `CHROME`).
+- `bash tools/tests/audio/run.sh`, `python3 tools/tests/check_scene_contract.py`, `python3 tools/tests/check_palettes.py`, `python3 tools/tests/test_script.py`.
+- Programma del Mac: `training/pc/tests/tutte_insieme.sh`, con `TELEFONO_FINTO` (da `training/pc/tests/telefono_swift/compila.sh`) confronta scena e audio col codice dell'app.
+
 ## Novità: PC collegato, training su Mac Intel, browser YouTube
-- **CanaliAI PC** (`training/pc/`): programma per il Mac, collegato solo col cavo USB. Addestra il modello e aiuta l'iPhone a fare i video. Guida: `training/pc/README.md`.
+- **CanaliAI PC** (`training/pc/`): programma per il Mac, collegato solo col cavo USB. Addestra il modello e aiuta l'iPhone a fare i video. Sull'iPhone tutto sta in *Impostazioni > Aiuto dal Mac*. I video con foto o filmati tuoi si fanno sempre sul telefono. Guida: `training/pc/README.md`.
 - **Modello dentro l'iPhone**: il notebook Colab `training/colab/CanaliAI_training_iPhone.ipynb` addestra il modello sulla GPU gratuita, lo converte in MLX 4-bit e lo carica su Hugging Face.
 - **Browser interno**: in ogni canale ci sono "Apri YouTube Studio", le statistiche e il canale; nell'editor "Modifica in YouTube Studio". Usa Safari, quindi gli accessi a Google restano validi.
 - **Browser dell'AI** (mappamondo nella chat): si apre con un tocco e navighi tu (indirizzo o ricerca, avanti, indietro, ricarica). Poi scrivi in chat

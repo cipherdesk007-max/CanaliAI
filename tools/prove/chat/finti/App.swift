@@ -4,28 +4,18 @@
 import Foundation
 import SwiftUI
 // Finti con la stessa forma dei veri: l'app attorno alla chat.
-struct ChatMedia: Codable, Hashable, Identifiable { var id = UUID(); var video = false; var anteprima = ""; var fotogrammi: [String] = []; var secondi: Double? = nil; var descrizione: String { "una foto" } }
+struct ChatMedia: Codable, Hashable, Identifiable { var id = UUID(); var video = false; var anteprima = "Esempi/a.jpg"; var fotogrammi: [String] = []; var secondi: Double? = nil; var descrizione: String { "una foto" } }
 enum MediaFiles {
     nonisolated(unsafe) static var eliminati = 0
     static func elimina(_ m: ChatMedia) { eliminati += 1 }
     static func scelte(_ m: [ChatMedia]) -> [(media: ChatMedia, file: [String])] { m.map { ($0, []) } }
     static func url(_ s: String) -> URL { URL(fileURLWithPath: s) }
 }
-enum RuleBook { static let speechLead = 0.2 }
 @MainActor final class USBLink { static let shared = USBLink(); func request(full: Bool) {} }
 enum ChannelFolder {
     static let dateFormat = DateFormatter()
     static func name(_ c: Channel) -> String { c.title }
     static func folder(_ c: Channel, docs: URL) -> URL { docs.appendingPathComponent(c.title) }
-}
-@MainActor enum ScheduleStudy {
-    static func nextSlot(channel: Channel, long: Bool, all: [VideoProject]) -> Date { Date() }
-    static func report(_ p: [VideoProject]) -> String { "" }
-}
-enum WebFinder {
-    struct R { let title: String; let url: URL; let snippet: String }
-    static func search(_ q: String) async -> [R] { [] }
-    static func block(_ r: [R], pages: [LinkReader.Page]) -> String { "" }
 }
 enum YouTubeAPI { struct TopVideo { let id, title, channel: String; let views: Int } }
 
@@ -42,7 +32,16 @@ actor MLXEngine: LLMEngine {
         chiamate.append(system + "\n§\n" + prompt)
         // sordo: non sente l'annullamento, come una libreria bloccata
         if sordo { let d = durata; await Task.detached { try? await Task.sleep(nanoseconds: d * 1_000_000) }.value } else { try await Task.sleep(nanoseconds: durata * 1_000_000) }
+        if system.contains("cortometraggi") { return Self.storia(prompt) }
         return risposta
+    }
+    /// Un copione di duello coi nomi che l'app ha scelto.
+    static func storia(_ p: String) -> String {
+        func nome(_ k: String) -> String { p.components(separatedBy: "\(k) = ").dropFirst().first?.components(separatedBy: " (").first ?? "?" }
+        let a = nome("a"), b = nome("b")
+        let r = ["Chi salvera' il ponte sospeso nella tempesta?", "\(a) arriva correndo tra i fulmini.", "\(b) blocca il passaggio con uno sguardo gelido.", "\(a) attacca, ma il colpo viene parato.", "\(b) risponde con una luce accecante.", "Un ultimo salto e \(a) vince la sfida.", "Segui il canale per il prossimo duello!"]
+        let s = r.enumerated().map { i, x in "{\"testo\":\"\(x)\",\"tipo\":\"\(["vs", "corsa", "dialogo", "azione", "azione", "azione", "vittoria"][i])\"}" }.joined(separator: ",")
+        return "{\"titolo\":\"La sfida del ponte\",\"descrizione\":\"Due campioni sul ponte.\",\"scene\":[\(s)],\"vince\":\"a\"}"
     }
     func look(images: [URL], prompt: String) async throws -> String { try await complete(system: "foto", prompt: prompt); return "Un tramonto molto rosso sul mare.\nSTILE: rosso caldo, luce bassa, ritmo lento" }
     func unload() {}
@@ -50,11 +49,15 @@ actor MLXEngine: LLMEngine {
 
 @MainActor final class AgentBrowser {
     static let shared = AgentBrowser()
-    var url: URL?, acting = false, expanded = false, fermate = 0
+    var url: URL?, acting = false, expanded = false, fermate = 0, conversazione: UUID?, inCompito = false, haPagina = false, dette: [String] = []
+    /// Come quello vero: durante un compito prende le istruzioni, ma i lavori dell'app tornano alla chat.
+    func istruzione(_ t: String) -> Bool { guard acting, ChatBrain.quickIntent(t) == nil, Storie.azione(t, titolo: nil) == nil else { return false }; dette.append(t); return true }
+    func leggiAperta() async -> LinkReader.Page? { nil }
     func show(_ u: URL) { url = u }
     func stop() { acting = false; fermate += 1 }
 }
 extension ChatStore {
+    static var paginaMia: Bool { AgentBrowser.shared.conversazione.map { $0 == (ContestoChat.conversazione ?? Conversazione.generale) } ?? true }
     static func isBrowserTask(_ t: String) -> Bool { t.hasPrefix("naviga") }
     func browse(_ task: String, said: String? = nil, hint: String? = nil, store: AppStore) async -> [LinkReader.Page] {
         AgentBrowser.shared.url = URL(string: "https://esempio.it"); AgentBrowser.shared.acting = true
@@ -72,12 +75,15 @@ extension ChatStore {
     var libero: Bool { busy == nil && (!autopilotRunning || autopilotRiposa) }
     var progress = 0.0, errorMessage: String?, createFailure = "", rotto = false, creati: [String] = [], caricati: [UUID] = [], pilotaDa: UUID?? = nil
     let docs = FileManager.default.temporaryDirectory
+    var team: AgentTeam { AgentTeam(engine: engine) { [weak self] a, m in await MainActor.run { self?.log(a, m) } } }
+    func save() {}
+    func update(_ p: VideoProject) { if let i = projects.firstIndex(where: { $0.id == p.id }) { projects[i] = p } else { projects.insert(p, at: 0) } }
     var engine: (any LLMEngine)? { MLXEngine.shared }
     nonisolated static func diary(_ s: String) {}
     func log(_ a: String, _ m: String) { ChatStore.shared.passo(agente: a, m) }
     func channel(_ id: UUID) -> Channel? { channels.first { $0.id == id } }
     func update(_ c: Channel) { if let i = channels.firstIndex(where: { $0.id == c.id }) { channels[i] = c } else { channels.append(c) } }
-    func createProject(channel c: Channel, topic: String?, kind: VideoKind?, extraResearch: String) async -> VideoProject? {
+    func createProject(channel c: Channel, topic: String?, kind: VideoKind?, extraResearch: String, pagine: [LinkReader.Page] = []) async -> VideoProject? {
         let s = ChatStore.shared.apri(.copione, "Scrivo", canale: c.id); busy = "Scrivo"
         defer { busy = nil }
         try? await Task.sleep(nanoseconds: 50_000_000)
@@ -117,3 +123,4 @@ extension ChatStore {
     func connectChannel(into: UUID?) async {}
     func exportTrainingData(quiet: Bool) throws -> URL { docs }
 }
+actor PromptCollector { private var r: [String: PromptRecord] = [:]; func add(_ a: String, _ x: PromptRecord) { r[a] = x }; func all() -> [String: PromptRecord] { r } }
