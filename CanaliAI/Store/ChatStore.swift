@@ -71,6 +71,7 @@ final class ChatStore: ObservableObject {
         let history = messages.suffix(8).map { ($0.fromUser, $0.text) }
         messages.append(ChatMessage(fromUser: true, text: text))
         save()
+        if let r = MediaScena.shared.rispondi(text) { post(r); return }
         thinking = true
         defer { thinking = false }
         if Self.isBrowserTask(text) { pages = await browse(text, store: store); return }
@@ -90,7 +91,7 @@ final class ChatStore: ObservableObject {
         var reply: ChatBrain.Reply
         var record: PromptRecord?
         var answer: String?
-        let quick = ChatBrain.quickIntent(text)
+        let quick = Storie.azione(text, titolo: urls.isEmpty ? nil : pages.first?.title) ?? ChatBrain.quickIntent(text)
         if let engine = store.engine {
             let system = ChatBrain.system(state: store.chatState())
             let prompt = ChatBrain.prompt(history: history, message: text) + linkContext
@@ -99,13 +100,13 @@ final class ChatStore: ObservableObject {
                 let out = try await engine.complete(system: system, prompt: prompt)
                 reply = ChatBrain.parse(out)
                 // il comando chiaro dell'utente vince su un'azione dimenticata dal modello
-                if reply.action == nil, let quick { reply.action = quick }
+                if let quick, reply.action == nil || quick.name == "crea_storia" { reply.action = quick }
             } catch {
                 reply = ChatBrain.Reply(reply: quick == nil ? "\(error.localizedDescription)\nI comandi semplici li capisco lo stesso: \"fai uno Short\", \"pubblica\", \"stato\"." : "Ok!", action: quick)
                 record = nil
             }
             // la chat non deve tenere il modello in RAM mentre poi si fa il 3D
-            if reply.action?.name == "crea_short" || reply.action?.name == "crea_lungo" { await MLXEngine.shared.unload() }
+            if reply.action?.name.hasPrefix("crea_") == true { await MLXEngine.shared.unload() }
         } else {
             reply = ChatBrain.Reply(reply: quick == nil ? "Senza modello AI capisco solo i comandi semplici: \"fai uno Short\", \"video lungo su…\", \"pubblica\", \"stato\", \"mostra\". Scaricalo in Impostazioni." : "Ok!", action: quick)
         }
@@ -113,7 +114,7 @@ final class ChatStore: ObservableObject {
         post(reply.reply, record: record, answer: answer)
         if var action = reply.action {
             // "fai un video su questo (link)": l'argomento e' la pagina letta
-            if let pg = pages.first, action.name.hasPrefix("crea"),
+            if let pg = pages.first, action.name.hasPrefix("crea"), action.name != "crea_storia",
                action.topic == nil || action.topic!.lowercased().contains("quest") || action.topic!.lowercased().contains("link") || !urls.isEmpty {
                 action.topic = action.topic.flatMap { $0.lowercased().contains("quest") || $0.lowercased().contains("link") ? nil : $0 } ?? pg.title
             }
@@ -148,6 +149,7 @@ final class ChatStore: ObservableObject {
                 return
             }
             pages = []
+            if MediaScena.shared.monta(&p) { store.update(p) }
             post("Scritto: \"\(p.youtubeTitle)\" (\(p.shots.count) scene\(long ? ", \(p.chapters?.count ?? 0) capitoli" : "")). Ora voce e 3D…", projectId: p.id)
             await store.render(p)
             p = store.projects.first { $0.id == p.id } ?? p
@@ -157,6 +159,12 @@ final class ChatStore: ObservableObject {
             } else {
                 post("Il rendering non e' riuscito: \(p.lastError ?? "errore sconosciuto"). Riprovo se me lo chiedi; il registro e' in File > CanaliAI.")
             }
+        case "crea_storia":
+            if store.working { post("Sto gia' lavorando (\(store.busy ?? "autopilota")): appena finisco puoi chiedermelo di nuovo."); return }
+            guard let c = channel() else { post("Prima serve un canale: dimmi \"crea un canale\" e di cosa parla."); return }
+            let titolo = pages.first?.title
+            pages = []
+            await creaStoria([said, a.topic ?? "", "una storia su " + (a.topic ?? "")].first { Storie.richiesta($0, titolo: titolo) != nil } ?? said, titolo: titolo, channel: c, store: store)
         case "pubblica":
             let ready = store.projects.filter { $0.status == .rendered && (a.channel == nil || $0.channelId == channel()?.id) }
                 .max { $0.createdAt < $1.createdAt }

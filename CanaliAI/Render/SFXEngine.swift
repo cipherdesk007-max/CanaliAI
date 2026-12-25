@@ -6,6 +6,7 @@ import Foundation
 struct SFXCue: Codable, Hashable {
     enum Kind: String, Codable, CaseIterable {
         case impact, braam, riser, whoosh, swell, hit, tick, glitch, shimmer, pop, wind, blip
+        case punch, guard_ = "guard"
     }
     var t: Double
     var kind: Kind
@@ -19,6 +20,23 @@ enum SFXRules {
         var style: String
         var hasTitle: Bool
         var opensChapter: Bool
+        var duel: DuelScene? = nil
+    }
+
+    /// Un colpo = fruscio che arriva + urto (o parata) nell'istante esatto dell'impatto; l'energia si carica prima.
+    static func fight(_ d: DuelScene, start: Double, duration: Double) -> [SFXCue] {
+        zip(d.beats, DuelScene.tempi(d.beats, durata: duration)).flatMap { b, at -> [SFXCue] in
+            let t = start + at
+            var out = [SFXCue(t: t, kind: b.mossa == .energia ? .swell : .whoosh, gainDb: voiceDb - 12)]
+            switch b.esito {
+            case .schiva: break
+            case .parata: out.append(SFXCue(t: t, kind: .guard_, gainDb: voiceDb - 9))
+            case .colpo, .ko:
+                out.append(SFXCue(t: t, kind: .punch, gainDb: voiceDb - (b.forte ? 6 : 8)))
+                if b.forte || b.esito == .ko { out.append(SFXCue(t: t, kind: .impact, gainDb: voiceDb - 8)) }
+            }
+            return out
+        }
     }
     /// Livello della voce dopo la pulizia (RMS): gli effetti si regolano rispetto a questo.
     static let voiceDb = -20.0
@@ -50,6 +68,11 @@ enum SFXRules {
         for i in scenes.indices.dropFirst() {
             let s = scenes[i]
             var used = false
+            if let d = s.duel {
+                // scena d'azione: contano i suoi colpi, non lo stacco
+                if d.mode != .dialogo { out.append(SFXCue(t: s.start, kind: .whoosh, gainDb: voiceDb - 13 + soft)); lastCutUsed = i }
+                continue
+            }
             if s.style == "reveal" || s.opensChapter {
                 let len = scenes[i - 1].duration
                 if !quiet, len >= SFXBank.riserSeconds {
@@ -70,6 +93,7 @@ enum SFXRules {
                 out.append(SFXCue(t: s.start + titleDelay, kind: k, gainDb: voiceDb - (k == .tick ? 17 : 14) + soft))
             }
         }
+        for s in scenes { if let d = s.duel { out += fight(d, start: s.start, duration: s.duration) } }
         return out.sorted { $0.t < $1.t }
     }
 }
@@ -226,6 +250,23 @@ final class SFXBank {
             return stereo(0.12, anchor: 0) { _, t in
                 ph += (420 + 700 * min(1, t * 22)) / sr
                 let v = sin(tau * ph) * exp(-t * 42) * min(1, t * 1200)
+                return (v, v)
+            }
+        case .punch:
+            // tonfo corto: corpo che scende di tono e schiocco filtrato
+            var ph = 0.0
+            var f = SVF()
+            return stereo(0.32, anchor: 0) { _, t in
+                ph += (62 + 150 * exp(-t * 38)) / sr
+                f.process(rnd.bipolar(), cutoff: 700 + 3_200 * exp(-t * 60), q: 0.8)
+                let v = (tanh(sin(tau * ph) * 2.2) * exp(-t * 15) + f.low * exp(-t * 34) * 1.3) * min(1, t * 2500)
+                return (v, v)
+            }
+        case .guard_:
+            // parata: legno e metallo smorzati
+            return stereo(0.24, anchor: 0) { _, t in
+                let a = sin(tau * 410 * t) * exp(-t * 26), b = sin(tau * 1_130 * t) * exp(-t * 40) * 0.5
+                let v = (a + b + rnd.bipolar() * exp(-t * 160) * 0.6) * min(1, t * 3000)
                 return (v, v)
             }
         case .blip:

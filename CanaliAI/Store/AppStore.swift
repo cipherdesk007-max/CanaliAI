@@ -520,7 +520,7 @@ final class AppStore: ObservableObject {
 
     func narrationRequest(_ p: VideoProject, channel: Channel) -> NarrationRequest {
         var ask = NarrationRequest(lines: p.shots.map(\.narration), styles: p.shots.map(\.style.rawValue),
-                                   hasTitle: p.shots.map { !$0.title.isEmpty }, chapters: p.shots.map(\.chapter))
+                                   hasTitle: p.shots.map { !$0.title.isEmpty }, chapters: p.shots.map(\.chapter), duels: p.shots.map(\.duel))
         ask.voiceId = channel.voiceIdentifier
         ask.language = channel.language
         ask.music = channel.music
@@ -552,7 +552,8 @@ final class AppStore: ObservableObject {
             return
         }
         guard var p = prepared(project, channel: channel) else { return }
-        if await MacStudio.shared.prova(p, canale: channel, store: self) { return }  // l'ha fatto il Mac
+        // le immagini dell'utente restano sul telefono: quei video li gira lui
+        if p.shots.allSatisfy({ $0.media == nil }), await MacStudio.shared.prova(p, canale: channel, store: self) { return }  // l'ha fatto il Mac
         p.status = .rendering
         p.lastError = nil
         update(p)
@@ -590,6 +591,7 @@ final class AppStore: ObservableObject {
             let silent = base.appendingPathExtension("video.mp4")
             let thumb = base.appendingPathExtension("jpg")
             var spec = SceneSpec(project: p)
+            MediaScena.riempi(&spec, p)
             spec.beats = narration.beats
             spec.cues = narration.cues.map { SceneSpec.SpecCue(t: $0.t, kind: $0.kind.rawValue) }
             let checks = try await SceneRenderer().render(spec: spec, rms: narration.rms, low: narration.musicLow, format: p.format, to: silent,
@@ -673,9 +675,9 @@ final class AppStore: ObservableObject {
 
     /// L'autopilota pubblica da solo soltanto i testi controllati sulle fonti; gli altri (anche i video vecchi) li carica una persona dall'editor.
     func caricaDaSolo(_ p: VideoProject) -> Bool {
-        if p.factsChecked == true { return true }
+        if p.fiction != true, p.shots.allSatisfy({ $0.media == nil }), p.factsChecked == true { return true }
         if avvisati.insert(p.id).inserted {
-            log("Editore", "\"\(p.youtubeTitle)\" non lo carico da solo: i fatti non sono stati controllati. Leggilo e, se va bene, caricalo dall'editor.")
+            log("Editore", "\"\(p.youtubeTitle)\" non lo carico da solo: \(p.fiction == true ? "e' una storia o un'ipotesi" : p.factsChecked == true ? "contiene immagini tue" : "i fatti non sono stati controllati"). Guardalo e, se va bene, caricalo dall'editor.")
         }
         return false
     }

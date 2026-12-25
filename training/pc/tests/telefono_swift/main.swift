@@ -8,7 +8,7 @@
 import Foundation
 
 struct Copione: Decodable {
-    struct S: Decodable { var stile: String; var titolo: String?; var sotto: String?; var testo: String; var capitolo: Int? }
+    struct S: Decodable { var stile: String; var titolo: String?; var sotto: String?; var testo: String; var capitolo: Int?; var duello: DuelScene? }
     var titolo: String; var formato: String; var look: String; var variante: Int?; var mood: String; var seme: Int; var musica: Bool?; var scene: [S]
 }
 let arg = CommandLine.arguments
@@ -32,9 +32,9 @@ func lavoro(_ f: String, scena: String) throws -> MacLavoro {
     var p = VideoProject(channelId: ch.id, topic: c.titolo)
     p.youtubeTitle = c.titolo; p.seed = c.seme; p.format = VideoFormat(rawValue: c.formato)!; p.mood = VideoMood(rawValue: c.mood)
     p.setLook(VideoLook(rawValue: c.look)!, variant: c.variante ?? 0)
-    p.shots = c.scene.map { s in var x = Shot(); x.style = ShotStyle(rawValue: s.stile)!; x.title = s.titolo ?? ""; x.subtitle = s.sotto ?? ""; x.narration = s.testo; x.chapter = s.capitolo; return x }
+    p.shots = c.scene.map { s in var x = Shot(); x.style = ShotStyle(rawValue: s.stile)!; x.title = s.titolo ?? ""; x.subtitle = s.sotto ?? ""; x.narration = s.testo; x.chapter = s.capitolo; x.duel = s.duello; return x }
     if c.scene.contains(where: { $0.capitolo != nil }) { p.kind = .long }
-    var q = NarrationRequest(lines: p.shots.map(\.narration), styles: p.shots.map(\.style.rawValue), hasTitle: p.shots.map { !$0.title.isEmpty }, chapters: p.shots.map(\.chapter))
+    var q = NarrationRequest(lines: p.shots.map(\.narration), styles: p.shots.map(\.style.rawValue), hasTitle: p.shots.map { !$0.title.isEmpty }, chapters: p.shots.map(\.chapter), duels: p.shots.map(\.duel))
     q.music = c.musica ?? true; q.seed = p.seed; q.look = p.look?.rawValue; q.mood = p.mood?.rawValue
     return MacLavoro.video(p, canale: ch, audio: q, scena: scena)
 }
@@ -115,7 +115,7 @@ case "segui":
 case "audio":
     let l = try JSONDecoder().decode(MacLavoro.self, from: Data(contentsOf: URL(fileURLWithPath: arg[2]))).video!, a = l.audio, e = DaFile()
     for (i, b) in a.battute.enumerated() { for k in b.pezzi.indices { e.coda.append(try Data(contentsOf: URL(fileURLWithPath: "\(arg[3])/\(i)-\(k).f32")).withUnsafeBytes { Array($0.bindMemory(to: Float.self)) }) } }
-    var q = NarrationRequest(lines: l.progetto.shots.map(\.narration), styles: a.stili, hasTitle: a.conTitolo, chapters: a.capitoli)
+    var q = NarrationRequest(lines: l.progetto.shots.map(\.narration), styles: a.stili, hasTitle: a.conTitolo, chapters: a.capitoli, duels: a.duelli ?? [])
     q.music = a.musica; q.seed = a.seme; q.look = a.look; q.mood = a.mood; q.avoidSignature = a.evita
     var out: [Float] = []; let t0 = Date()
     let n = try await AudioPipeline.build(q, engine: e, url: URL(fileURLWithPath: arg[4] + ".caf"), resample: { s, _ in s }) { for i in $0.indices { out.append($0[i]); out.append($1[i]) } }

@@ -63,6 +63,30 @@ def _dati(d):
     return out
 
 
+CAMPIONI = {"zefira", "basalto", "lumen", "ottone", "marea", "felce", "cenere", "notturna"}
+
+
+def _duello(d):
+    """Scena d'azione: solo nomi conosciuti (gli stessi di CanaliAI/Models/Duello.swift)."""
+    serve(isinstance(d, dict) and d.get("mode") in ("vs", "azione", "vittoria", "dialogo", "solo", "corsa", "volo") and d.get("a") in CAMPIONI and d.get("b") in CAMPIONI
+          and d.get("arena") in ("tempio", "canyon", "tetto", "foresta"), "scena d'azione")
+    out = {k: d[k] for k in ("mode", "a", "b", "arena")}
+    out.update({k: numero(d.get(k), 0, 1, "energia") for k in ("hpA", "hpB")})
+    if d.get("vince") in ("a", "b", "pari"):
+        out["vince"] = d["vince"]
+    for k in ("na", "nb"):
+        if d.get(k) is not None:
+            out[k] = testo(d[k], 40, "nome")
+    colpi = d.get("beats") or []
+    serve(isinstance(colpi, list) and len(colpi) <= 8, "colpi")
+    out["beats"] = []
+    for c in colpi:
+        serve(isinstance(c, dict) and c.get("chi") in ("a", "b") and c.get("mossa") in ("pugno", "montante", "calcio", "giravolta", "picchiata", "energia")
+              and c.get("esito") in ("colpo", "parata", "schiva", "ko"), "colpo sconosciuto")
+        out["beats"].append({"chi": c["chi"], "mossa": c["mossa"], "esito": c["esito"], "danno": numero(c.get("danno"), 0, 1, "danno"), "forte": c.get("forte") is True})
+    return out
+
+
 def _spec(s):
     serve(isinstance(s, dict) and isinstance(s.get("shots"), list) and 1 <= len(s["shots"]) <= 60, "scene mancanti o troppe")
     p = s.get("palette") or {}
@@ -92,6 +116,8 @@ def _spec(s):
             y["object"] = testo(x["object"], 40, "oggetto")
         if "data" in x:                                 # null = niente numero automatico
             y["data"] = forse(x["data"], _dati)
+        if x.get("duel") is not None:
+            y["duel"] = _duello(x["duel"])
         if x.get("titlePos") in ("top", "center", "low"):
             y["titlePos"] = x["titlePos"]
         out["shots"].append(y)
@@ -108,6 +134,8 @@ def _audio(a, n):
     out["conTitolo"] = [x is True for x in _lista(a.get("conTitolo"), n, "titoli")]
     cap = a.get("capitoli") or []
     out["capitoli"] = [forse(x, lambda v: int(numero(v, 0, 100, "capitolo"))) for x in _lista(cap, n, "capitoli")] if cap else []
+    if a.get("duelli") is not None:
+        out["duelli"] = [forse(x, _duello) for x in _lista(a["duelli"], n, "scene d'azione")]
     out["battute"] = []
     for b in _lista(a.get("battute"), n, "battute"):
         serve(isinstance(b, dict) and isinstance(b.get("pezzi"), list) and len(b["pezzi"]) <= 60, "battuta")

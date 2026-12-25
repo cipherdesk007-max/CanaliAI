@@ -20,11 +20,18 @@ def parlato(n, seme):
     return np.concatenate([np.zeros(4000), *[x for y in s for x in (y, np.zeros(int(r.integers(200, 6000))))], np.zeros(6000)]).astype(np.float32)
 
 
+def duello(q, n):
+    """Una scena d'azione con tutti gli esiti."""
+    colpi = [{"chi": "ab"[k % 2], "mossa": ["pugno", "energia", "picchiata", "calcio"][(q + k) % 4], "esito": ["colpo", "parata", "schiva", "ko"][(q + k) % 4], "danno": .2, "forte": k == 1} for k in range(2 + q % 2)]
+    return {"mode": "vs" if q == 0 else "vittoria" if q == n - 1 else "azione", "a": "zefira", "b": "cenere", "arena": "tetto", "hpA": 1, "hpB": 1, "beats": colpi if 0 < q < n - 1 else []}
+
+
 @unittest.skipUnless(SWIFT and shutil.which("node"), "servono telefono-finto e node")
 class Audio(unittest.TestCase):
     def test_uguale_allo_swift(self):
         casi = [(l, MOOD[(i * 2 + k * 3 + i // 3) % 6], 31 * (i + 1) + k * 977, 6, None) for i, l in enumerate(LOOK) for k in (0, 1)]
         casi += [("cinematic", "epic", 5, 20, 5), ("neon", "calm", 5, 4, 0)]         # lungo a capitoli; senza musica
+        casi += [("neon", "epic", 9, 6, "duello"), ("nature", "tense", 12, 7, "duello")]
         with ThreadPoolExecutor(4) as e:
             for nome, err in e.map(self.caso, casi):
                 self.assertLess(err, -60, nome)
@@ -33,7 +40,7 @@ class Audio(unittest.TestCase):
         look, mood, seme, n, extra = c
         d = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, d)
-        scene = [{"stile": STILI[q % 6], "titolo": "Un titolo" if q % 2 == 0 else "", "testo": FRASI[q % 3], **({"capitolo": q // extra} if extra else {})} for q in range(n)]
+        scene = [{"stile": STILI[q % 6], "titolo": "Un titolo" if q % 2 == 0 else "", "testo": FRASI[q % 3], **({"capitolo": q // extra} if isinstance(extra, int) and extra else {}), **({"duello": duello(q, n)} if extra == "duello" else {})} for q in range(n)]
         (d / "c.json").write_text(json.dumps({"titolo": "x", "formato": "vertical", "look": look, "mood": mood, "seme": seme, "musica": extra != 0, "scene": scene}))
         (d / "l.json").write_text(subprocess.run([SWIFT, "progetto", str(d / "c.json")], capture_output=True, text=True, check=True).stdout)
         for i, b in enumerate(json.loads((d / "l.json").read_text())["video"]["audio"]["battute"]):

@@ -75,7 +75,7 @@ struct AgentTeam {
 
     /// Prova i tentativi finche' `parse` accetta una risposta. nil = il modello ha risposto ma mai in modo utilizzabile.
     /// Lancia solo se il motore non c'e' o non parte: ritentare non servirebbe.
-    private func ask<R>(_ agent: String, _ attempts: [Attempt], parse: (String) -> R?) async throws -> R? {
+    func ask<R>(_ agent: String, _ attempts: [Attempt], parse: (String) -> R?) async throws -> R? {
         guard let first = attempts.first else { return nil }
         await record?(agent, PromptRecord(system: first.system, prompt: first.prompt))
         guard let engine else { throw AgentError.noModel }

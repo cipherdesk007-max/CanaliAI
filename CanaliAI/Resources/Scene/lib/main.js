@@ -5,6 +5,8 @@ import { Builder, OBJECTS, buildObject, findObject, scoreObjects, NAMED, categor
 import { environment, backdrop, studio, corridor, city, swarm } from './sets.js';
 import { cleanData, dataFromText, buildVisual, numberHTML, listHTML } from './visuals.js';
 import { installQA } from './frameqa.js';
+import { cleanDuel, duelShot } from './duel.js';
+import { mediaShot, loadMedia } from './media.js';
 
 // ---------------------------------------------------------------------------------------------
 // Spec: iniettato dall'app (window.__spec), oppure ?spec=<base64 JSON> per i test, oppure demo.
@@ -68,7 +70,7 @@ const shots = SHOTS.map((s, i) => {
   const duration = Math.max(2, Number(s.duration) || 4);
   const start = typeof s.start === 'number' ? s.start : cursor;
   cursor = start + duration;
-  return { ...s, index: i, start, duration, end: start + duration };
+  return { ...s, index: i, start, duration, end: start + duration, duel: cleanDuel(s.duel, duration), media: (Array.isArray(s.media) ? s.media : []).filter((x) => /^data:image\/(jpeg|png);base64,/.test(x)).slice(0, 6) };
 });
 const DURATION = shots[shots.length - 1].end;
 
@@ -79,6 +81,7 @@ const DURATION = shots[shots.length - 1].end;
   const main = (own.find(([, q]) => q >= NAMED) || all.find(([, q]) => q >= NAMED) || [''])[0], used = {}; let prev = '', prev2 = '', last = '', dataUsed = 0;
   const NEUTRAL = ['sphere', 'torus', 'cube', 'knot'], neutral = (h, i) => { const k = NEUTRAL.includes(h) ? h : NEUTRAL[i % 4]; return k === prev ? NEUTRAL[(NEUTRAL.indexOf(k) + 1) % 4] : k; };
   shots.forEach((s, i) => {
+    if (s.duel || s.media.length) { s.dat = null; s.obj = ''; return; }
     let k = OBJECTS[s.object] ? s.object : '';
     if (!k && spec.autoObjects !== false) {
       const sc = scoreObjects(s.title, s.caption), named = sc.filter(([, q]) => q >= NAMED).map(([x]) => x);
@@ -265,7 +268,8 @@ function getShot(i) {
   if (built.has(i)) { const b = built.get(i); built.delete(i); built.set(i, b); return b; }
   const s = shots[i], group = new THREE.Group(), host = document.createElement('div'); host.userData = []; labelsEl.appendChild(host); scene.add(group);
   const ctx = { L, mat, esc, builder: () => new Builder(mat, L), label: labelFactory(host), big: (html, o, k) => { if (bigEl.innerHTML !== html) bigEl.innerHTML = html; bigEl.style.opacity = String(o); bigEl.style.transform = `scale(${k})`; } };
-  const update = (STYLES[s.style] || STYLES.reveal)(group, s, rng((Number(spec.seed) || 7) * 101 + s.index * 7 + 3), ctx);
+  const env = { L, camera, landscape, lightAt, lens, frameShift, host, esc }, special = s.media.length ? mediaShot : s.duel ? duelShot : null;
+  const update = special ? special(group, s, rng((Number(spec.seed) || 7) * 101 + s.index * 7 + 3), env) : (STYLES[s.style] || STYLES.reveal)(group, s, rng((Number(spec.seed) || 7) * 101 + s.index * 7 + 3), ctx);
   const b = { s, group, host, update, i }; built.set(i, b);
   while (built.size > 3) { const [k, o] = built.entries().next().value; built.delete(k); scene.remove(o.group); o.host.remove(); o.group.traverse((m) => { if (m.geometry) m.geometry.dispose(); if (m.material && !m.material.userData.shared) m.material.dispose(); }); }
   return b;
@@ -275,6 +279,7 @@ function getShot(i) {
 const fitText = (el, max, minK) => { let k = 1; el.style.setProperty('--fit', 1); for (; k > minK; k -= 0.05) { el.style.setProperty('--fit', k.toFixed(2)); const lh = parseFloat(getComputedStyle(el).lineHeight) || 1, inner = el.firstElementChild || el; if (inner.getBoundingClientRect().height <= lh * max * 1.08 && el.scrollWidth <= el.clientWidth + 1) break; } };
 let shown = -1, words = [], times = [], groups = [];
 function setTexts(s) {
+  document.body.classList.toggle('duel', Boolean(s.duel && ['vs', 'azione', 'vittoria'].includes(s.duel.mode)));
   shown = s.index; bigEl.innerHTML = ''; bigEl.style.opacity = '0'; bigEl.className = 'card' + (s.dat && s.dat.type === 'list' ? ' list' : '');
   titleEl.className = 'card pos-' + (['top', 'center', 'low'].includes(s.titlePos) ? s.titlePos : 'top') + (s.titlePlate ? ' plated' : '');
   titleEl.innerHTML = s.title ? `<span class="t">${String(s.title).split('').map((c) => `<span class="c">${esc(c)}</span>`).join('')}</span>${s.subtitle ? `<small>${esc(s.subtitle)}</small>` : ''}` : '';
@@ -384,9 +389,11 @@ window.__bench = (n = 5) => { const ms = []; for (let i = 0; i < n; i++) { const
 // Il tempo per fotogramma arriva dall'app (nei video lunghi e' piu' stretto) e si misura sulla scena piu' pesante, non sulla prima.
 if (!LIVE && !fixedSamples) {
   const budget = num(spec.frameBudgetMs, 400, 40, 5000), time = (t) => { window.seek(t); stage.flush(); const a = performance.now(); window.seek(t + 1 / 30); stage.flush(); return performance.now() - a; };
-  const kinds = new Map(); shots.forEach((s) => { const k = s.style + (s.dat ? s.dat.type : ''); if (!kinds.has(k)) kinds.set(k, s.start + s.duration * 0.5); });
+  const kinds = new Map(); shots.forEach((s) => { const k = s.media.length ? 'media' : s.duel ? 'duel' + s.duel.mode + s.duel.arena : s.style + (s.dat ? s.dat.type : ''); if (!kinds.has(k)) kinds.set(k, s.start + s.duration * 0.5); });
   let at = 0, ms = 0; for (const t of [...kinds.values()].slice(0, 6)) { const x = time(t); if (x > ms) { ms = x; at = t; } }
   // sotto i 2 campioni spariscono sfocatura e scia: solo se si e' ancora molto oltre
   while (ms > budget && (stage.accum.samples > 2 || (stage.accum.samples === 2 && ms > budget * 1.5))) { stage.accum.setSamples(stage.accum.samples / 2); ms = time(at); }
   window.__pace = { samples: stage.accum.samples, ms: Math.round(ms), budget }; window.seek(0);
 }
+// immagini dell'utente: la scena e' pronta solo quando sono state lette tutte
+if (shots.some((s) => s.media.length)) { window.__ready = false; loadMedia(shots).then(() => { window.seek(0); window.__ready = true; }); }

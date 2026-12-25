@@ -19,6 +19,18 @@ shot = models[models.index("struct SpecShot"):models.index("init(project: VideoP
 for f in ["object", "data", "wordTimes", "exposure", "bloom", "captionPlate", "titlePlate", "titlePos", "speechStart", "speechDur"]:
     if f"var {f}:" not in shot: bad.append(f"SpecShot senza {f}")
     if f"s.{f}" not in main + rd("Resources/Scene/lib/frameqa.js"): bad.append(f"la scena non legge {f}")
+# storie: campioni, mosse, esiti, arene, modi uguali in app, scena e programma del Mac
+duello, storie, lott, due = rd("Models/Duello.swift"), rd("Agents/Storie.swift"), rd("Resources/Scene/lib/fighters.js"), rd("Resources/Scene/lib/duel.js")
+mac = (R.parent / "training/pc/studio/protocollo.py").read_text(encoding="utf8"); macd = mac[mac.index("CAMPIONI = "):mac.index("def _spec")]
+elenco = lambda n, s: re.findall(r"'(\w+)'", re.search(rf"{n} = \[(.*?)\]", s).group(1))
+ids = re.findall(r'^        c\("(\w+)", "(\w+)"', storie, re.M); fig = lott[lott.index("FIGHTERS = {"):]
+same("campioni", [f"{a}/{b}" for a, b in ids], [f"{a}/{b}" for a, b in re.findall(r"^  (\w+): { name: '(\w+)'", fig, re.M)])
+same("mosse", cases("Mossa", duello), re.findall(r"^  (\w+): ", re.search(r"MOVES3D = {(.*?)\n};", lott, re.S).group(1), re.M))
+same("esiti", cases("Esito", duello), re.findall(r"^  (\w+): ", re.search(r"REACT = {(.*?)\n};", lott, re.S).group(1), re.M)); same("arene", cases("Arena", duello), elenco("ARENAS", due)); same("modi", cases("Modo", duello), elenco("MODES", due))
+for w in [a for a, _ in ids] + [x for e in ("Mossa", "Esito", "Arena", "Modo") for x in cases(e, duello)]:
+    if f'"{w}"' not in macd: bad.append(f"programma del Mac senza {w}")
+for f in ["duel", "media"]:
+    if f"var {f}:" not in shot or f"s.{f}" not in main: bad.append(f"{f} non collegato")
 if "frameBudgetMs = " not in models or "spec.frameBudgetMs" not in main: bad.append("frameBudgetMs non collegato")
 qa, qajs = rd("Render/FrameQA.swift"), rd("Resources/Scene/lib/frameqa.js")
 for f in set(re.findall(r"\bf\.(\w+) = ", qajs)):

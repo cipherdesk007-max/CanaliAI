@@ -328,18 +328,23 @@ class Musica {
 }
 
 // ---------------------------------------------------------------- effetti
-const TIPI = ['impact', 'braam', 'riser', 'whoosh', 'swell', 'hit', 'tick', 'glitch', 'shimmer', 'pop', 'wind', 'blip'];
+const TIPI = ['impact', 'braam', 'riser', 'whoosh', 'swell', 'hit', 'tick', 'glitch', 'shimmer', 'pop', 'wind', 'blip', 'punch', 'guard'];
+/** Istanti dei colpi di una scena d'azione: stessa formula di DuelScene.tempi (app) e di times (scena). */
+const tempiColpi = (colpi, D) => { const p = colpi.map((b) => (['energia', 'picchiata'].includes(b.mossa) ? .95 : .6)), q = colpi.map((b) => (b.forte || b.esito === 'ko' ? 1.35 : .5)), S = p.reduce((a, x, i) => a + x + q[i], 0), k = min(1, D / S), aria = max(0, D - S) / (colpi.length + 1); let t = 0; return colpi.map((_, i) => { t += aria + p[i] * k; const r = t; t += q[i] * k; return r; }); };
+const lotta = (d, inizio, D) => { const V = -20, T = tempiColpi(d.beats, D); return d.beats.flatMap((b, i) => { const t = inizio + T[i], o = [{ t, kind: b.mossa === 'energia' ? 'swell' : 'whoosh', gainDb: V - 12 }]; if (b.esito === 'parata') o.push({ t, kind: 'guard', gainDb: V - 9 }); else if (b.esito !== 'schiva') { o.push({ t, kind: 'punch', gainDb: V - (b.forte ? 6 : 8) }); if (b.forte || b.esito === 'ko') o.push({ t, kind: 'impact', gainDb: V - 8 }); } return o; }); };
 function effetti(scene, kit, mood) {
   if (!scene.length) return []; const V = -20, quieto = mood === 'calm' || mood === 'warm', s0 = quieto ? -4 : 0, out = [{ t: 0, kind: kit === 'cinematic' || mood === 'epic' ? 'braam' : 'impact', gainDb: V - 7 + s0 }];
   const taglio = { neon: 'whoosh', cinematic: 'swell', pastel: 'pop', synthwave: 'glitch', nature: 'wind', blueprint: 'blip', luxury: 'shimmer' }[kit]; let ult = 0;
   for (let i = 1; i < scene.length; i++) {
     const s = scene[i]; let usato = false;
+    if (s.duello) { if (s.duello.mode !== 'dialogo') { out.push({ t: s.inizio, kind: 'whoosh', gainDb: V - 13 + s0 }); ult = i; } continue; }
     if (s.stile === 'reveal' || s.apre) { if (!quieto && scene[i - 1].durata >= 1.4) out.push({ t: s.inizio, kind: 'riser', gainDb: V - 13 }, { t: s.inizio, kind: 'impact', gainDb: V - 10 }); else out.push({ t: s.inizio, kind: 'swell', gainDb: V - 14 + s0 }); usato = true; }
     else if (s.stile === 'flythrough' || s.stile === 'city') { out.push({ t: s.inizio, kind: kit === 'nature' ? 'wind' : 'whoosh', gainDb: V - 11 + s0 }); usato = true; }
     else if (i - ult >= 2 && taglio) { out.push({ t: ['pop', 'blip', 'glitch'].includes(taglio) ? s.inizio - .06 : s.inizio, kind: taglio, gainDb: V - 12 + s0 }); usato = true; }
     if (usato) ult = i;
     if (s.titolo && !(quieto && usato) && s.durata > 1.3) { const k = ['documentary', 'blueprint', 'luxury'].includes(kit) ? 'tick' : 'hit'; out.push({ t: s.inizio + .3, kind: k, gainDb: V - (k === 'tick' ? 17 : 14) + s0 }); }
   }
+  for (const s of scene) if (s.duello) out.push(...lotta(s.duello, s.inizio, s.durata));
   return out.sort((a, b) => a.t - b.t);
 }
 class Suoni {
@@ -356,6 +361,8 @@ class Suoni {
       case 'whoosh': case 'wind': { const w = k === 'wind', a = w ? .7 : .34; return st(w ? 1.8 : .8, a, (_, t) => { const su = t < a, e = su ? pow(t / a, 2.4) : exp(-(t - a) * (w ? 3 : 9)), c = su ? 350 * pow(2, t / a * (w ? 1.6 : 3.2)) : (w ? 1050 : 3200) * exp(-(t - a) * (w ? .9 : 4)) + 250; fl.process(rnd.bipolar(), c, w ? 1.6 : 1); fr.process(rnd.bipolar(), c * 1.07, w ? 1.6 : 1); const p = min(1, max(0, t / (2 * a))); due(fl.band * e * (1 - .6 * p), fr.band * e * (.4 + .6 * p)); }); }
       case 'swell': { const fs = [f0 * 8, f0 * 8 * terza, f0 * 8 * 1.4983, f0 * 16], d = 1.1; return st(d + .12, d, (_, t) => { const e = t < d ? pow(t / d, 3) : exp(-(t - d) * 45); let a = 0, b = 0; fs.forEach((f, i) => { a += sin(TAU * f * t + i); b += sin(TAU * f * 1.003 * t + i * 2); }); const c = 900 + 3500 * min(1, t / d); fl.process(rnd.bipolar(), c, .8); fr.process(rnd.bipolar(), c, .8); due((a * .2 + fl.band * .35) * e, (b * .2 + fr.band * .35) * e); }); }
       case 'hit': { const f = f0 * 16; return st(.7, 0, (_, t) => { const c = rnd.bipolar() * exp(-t * 300) * .4, w = TAU * f * t, s = sin(w) * exp(-t * 8) + .5 * sin(w * 1.4983) * exp(-t * 10), g = sin(w * 2.76) * exp(-t * 22) * .35, a = min(1, t * 2000); due((s * .6 + g + c) * a, (s * .6 - g + c) * a); }); }
+      case 'punch': return st(.32, 0, (_, t) => { ph += (62 + 150 * exp(-t * 38)) / SR; fl.process(rnd.bipolar(), 700 + 3200 * exp(-t * 60), .8); due((tanh(sin(TAU * ph) * 2.2) * exp(-t * 15) + fl.low * exp(-t * 34) * 1.3) * min(1, t * 2500)); });
+      case 'guard': return st(.24, 0, (_, t) => due((sin(TAU * 410 * t) * exp(-t * 26) + sin(TAU * 1130 * t) * exp(-t * 40) * .5 + rnd.bipolar() * exp(-t * 160) * .6) * min(1, t * 3000)));
       case 'tick': return st(.09, 0, (_, t) => due((sin(TAU * 1900 * t) * .6 + sin(TAU * 3100 * t) * .3 + rnd.bipolar() * .3 * exp(-t * 500)) * exp(-t * 85) * min(1, t * 4000)));
       case 'glitch': { let h1 = 0, h2 = 0; return st(.2, .1, (i, t) => { const s = trunc(t / .025); if (i % (6 + s * 5) === 0) { h1 = rnd.bipolar(); h2 = rnd.bipolar(); } const z = sin(TAU * f0 * (8 + (s * 5) % 11) * t) > 0 ? .35 : -.35, e = (s % 3 === 1 ? .25 : 1) * min(1, t * 800) * exp(-t * 7); due((h1 * .45 + z) * e, (h2 * .45 + z) * e); }); }
       case 'shimmer': { const R = [1, terza, 1.4983, 2, 2 * terza, 2.9966, 4], G = []; for (let g = 0; g < 16; g++) { const at = g * .045 + rnd.unit() * .02; G.push([at, f0 * 32 * R[(g * 3) % 7], rnd.unit()]); } return st(1.6, .35, (_, t) => { let a = 0, b = 0; for (const [at, f, p] of G) if (t >= at) { const v = sin(TAU * f * (t - at)) * exp(-(t - at) * 7) * min(1, (t - at) * 300); a += v * (1 - p); b += v * p; } due(a * .3, b * .3); }); }
@@ -430,7 +437,7 @@ function costruisci(q, voci, rate, sink) {
   const voce = new Float32Array(fot * SPF); for (const [o, s] of pezzi) voce.set(s, o);
   const total = fot / FPS, cap = q.capitoli && q.capitoli.length === inizi.length ? q.capitoli : inizi.map(() => null), lungo = cap.some((c) => c != null), kit = piano ? piano.kit : genere(q.look, mood, q.seme);
   if (piano) piano.arrangia(inizi, cap, total);
-  const scene = inizi.map((t, i) => ({ inizio: t, durata: out.durate[i], stile: q.stili[i] || '', titolo: Boolean(q.conTitolo[i]), apre: i > 0 && cap[i] !== cap[i - 1] }));
+  const scene = inizi.map((t, i) => ({ inizio: t, durata: out.durate[i], stile: q.stili[i] || '', titolo: Boolean(q.conTitolo[i]), apre: i > 0 && cap[i] !== cap[i - 1], duello: (q.duelli && q.duelli[i]) || null }));
   out.effetti = q.musica ? effetti(scene, kit, mood) : []; out.battiti = piano ? piano.battiti : []; out.firma = piano ? piano.firma : null; out.basso = piano ? Array.from(new Musica(piano).battito()) : [];
   out.misure = new Master(voce, piano, out.effetti, new Suoni(piano ? piano.root : 0, piano ? piano.scale[2] === 3 : true, q.seme), lungo ? 1.5 : .6).render(sink);
   const env = finestre(voce, SR / 60), top = max(massimo(env) || 1, .0001); out.rms = Array.from(env, (v) => min(1, v / top)); return out;

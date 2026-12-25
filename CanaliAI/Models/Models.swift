@@ -249,6 +249,10 @@ struct Shot: Identifiable, Codable, Hashable {
     var data: SceneData? = nil
     /// Numeri dei fatti usati dalla frase (quelli del prompt); nil = scritta senza fonti.
     var facts: [Int]? = nil
+    /// Scena d'azione con i campioni 3D (storie e duelli); nil = scena normale.
+    var duel: DuelScene? = nil
+    /// Foto o fotogrammi dell'utente da mostrare qui (percorsi in Documents), solo dopo la conferma dei diritti.
+    var media: [String]? = nil
 
     /// Il testo messo da "Aggiungi scena" nelle versioni vecchie: non va letto ad alta voce.
     static let oldPlaceholder = "Nuova frase."
@@ -308,6 +312,8 @@ struct VideoProject: Identifiable, Codable, Hashable {
     /// true = numeri e nomi del testo sono nelle fonti lette. nil o false (video vecchi, ricerca spenta) = va guardato da una persona:
     /// l'autopilota non lo carica da solo.
     var factsChecked: Bool? = nil
+    /// true = storia inventata o confronto ipotetico (Agents/Storie.swift): non si carica mai da solo.
+    var fiction: Bool? = nil
 
     /// Cambia aspetto tenendo allineata la palette (la usano anche miniatura e video vecchi).
     mutating func setLook(_ l: VideoLook, variant: Int, brand: Palette? = nil) {
@@ -355,6 +361,9 @@ struct SceneSpec: Codable {
         var titlePos: String? = nil
         var object: String? = nil
         var data: SceneData? = nil
+        var duel: DuelScene? = nil
+        /// Immagini dell'utente come data URL (le aggiunge MediaScena subito prima del rendering).
+        var media: [String]? = nil
     }
     var seed: Int
     var palette: Palette
@@ -387,7 +396,7 @@ struct SceneSpec: Codable {
             SpecShot(style: $0.style.rawValue, hero: $0.hero.rawValue, duration: $0.duration,
                      title: $0.title, subtitle: $0.subtitle, caption: $0.narration,
                      speechStart: RuleBook.speechLead, speechDur: $0.speech, wordTimes: $0.wordTimes,
-                     object: $0.object, data: $0.data)
+                     object: $0.object, data: $0.data, duel: $0.duel)
         }
     }
 }

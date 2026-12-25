@@ -7,6 +7,8 @@ struct NarrationRequest {
     var styles: [String] = []
     var hasTitle: [Bool] = []
     var chapters: [Int?] = []
+    /// Scene d'azione: i suoni dei colpi cadono negli stessi istanti dell'immagine.
+    var duels: [DuelScene?] = []
     var voiceId: String = ""
     var language: String = "it-IT"
     var music: Bool = true
@@ -149,7 +151,7 @@ enum AudioPipeline {
         plan?.arrange(shotStarts: starts, chapters: chapters, total: total)
         let scenes = starts.indices.map { i in
             SFXRules.Scene(start: starts[i], duration: out.shotDurations[i], style: i < q.styles.count ? q.styles[i] : "",
-                           hasTitle: i < q.hasTitle.count && q.hasTitle[i], opensChapter: i > 0 && chapters[i] != chapters[i - 1])
+                           hasTitle: i < q.hasTitle.count && q.hasTitle[i], opensChapter: i > 0 && chapters[i] != chapters[i - 1], duel: i < q.duels.count ? q.duels[i] : nil)
         }
         out.cues = q.music ? SFXRules.cues(scenes, kit: kit, mood: mood) : []
         if let plan {

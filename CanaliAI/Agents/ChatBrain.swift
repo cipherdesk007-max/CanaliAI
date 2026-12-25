@@ -20,6 +20,7 @@ enum ChatBrain {
     static let actions: [(String, String)] = [
         ("crea_short", "crea e renderizza uno Short (channel, topic facoltativo: se manca lo sceglie lo Stratega)"),
         ("crea_lungo", "crea e renderizza un video lungo a capitoli (channel, topic facoltativo)"),
+        ("crea_storia", "crea un video di fantasia: storia, duello o sfida fra personaggi (topic = la richiesta con le parole dell'utente, es. \"un robot contro un drago\")"),
         ("pubblica", "carica su YouTube l'ultimo video pronto (channel facoltativo)"),
         ("mostra", "mostra in chat gli ultimi video"),
         ("stato", "cosa sta facendo l'app, video pronti e pubblicati"),
@@ -90,6 +91,7 @@ enum ChatBrain {
         let t = text.lowercased().folding(options: .diacriticInsensitive, locale: Locale(identifier: "it_IT"))
         func has(_ words: String...) -> Bool { words.contains { t.contains($0) } }
         let topic = extractTopic(text)
+        if let a = Storie.azione(text) { return a }
         if has("cerca su internet", "cerca online", "cerca sul web", "cercami", "googla", "cerca in rete", "cerca su google") || t.hasPrefix("cerca ") {
             var q = text
             for k in ["cerca su internet", "cerca online", "cerca sul web", "cercami", "googla", "cerca in rete", "cerca su google", "cerca"] {

@@ -15,6 +15,7 @@ extension ChatStore {
             post("Sto lavorando (\(store.busy ?? "autopilota")) e non posso guardare le immagini nello stesso momento. Rimandamele appena finisco.")
             return
         }
+        if MediaScena.vuole(testo) { MediaScena.shared.chiedi(media); post(MediaScena.domanda); return }
         thinking = true
         store.busy = "Guardo \(media.count == 1 ? media[0].descrizione : "\(media.count) allegati")"
         defer { thinking = false; store.busy = nil }

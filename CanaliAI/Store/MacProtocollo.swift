@@ -111,6 +111,8 @@ struct MacAudio: Codable, Equatable {
     var conTitolo: [Bool]
     var capitoli: [Int?]
     var battute: [Battuta]
+    /// Scene d'azione (nil nei video senza): servono ai suoni dei colpi.
+    var duelli: [DuelScene?]? = nil
 
     init(_ q: NarrationRequest) {
         voce = q.voiceId.replacingOccurrences(of: "supertonic:", with: "")
@@ -118,6 +120,7 @@ struct MacAudio: Codable, Equatable {
         lingua = q.language; musica = q.music; seme = q.seed; look = q.look; mood = m.rawValue; evita = q.avoidSignature
         attacco = RuleBook.speechLead; minimo = RuleBook.minShot
         stili = q.styles; conTitolo = q.hasTitle; capitoli = q.chapters
+        if q.duels.contains(where: { $0 != nil }) { duelli = q.duels }
         battute = q.lines.enumerated().map { i, raw in
             let line = raw.trimmingCharacters(in: .whitespacesAndNewlines)
             let tokens = SpeechText.tokens(line, language: q.language)

@@ -8,7 +8,7 @@ SWIFTC=${SWIFTC:-swiftc}
 command -v ${SWIFTC%% *} >/dev/null || { echo "swiftc non trovato: prova saltata"; exit 0; }
 TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
 R=CanaliAI/Render
-$SWIFTC -swift-version 5 -O tools/tests/audio/main.swift $R/AudioMaster.swift $R/MusicEngine.swift $R/SFXEngine.swift $R/SpeechEngine.swift $R/AudioPipeline.swift -o "$TMP/audio-test"
+$SWIFTC -swift-version 5 -O tools/tests/audio/main.swift $R/AudioMaster.swift $R/MusicEngine.swift $R/SFXEngine.swift $R/SpeechEngine.swift $R/AudioPipeline.swift CanaliAI/Models/Duello.swift -o "$TMP/audio-test"
 "$TMP/audio-test" check
 [ -n "$1" ] || exit 0
 OUT=${2:-$TMP/demo}; mkdir -p "$OUT"

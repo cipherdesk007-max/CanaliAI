@@ -71,6 +71,14 @@
   .look-synthwave .lab, .look-luxury .lab, .look-cinematic .lab { text-transform: none; }
   .landscape .lab.val { font-size: 4.3vmin; } .landscape .lab.axis { font-size: 3.5vmin; }
   .lab.call { transform: translate(0, -100%); font-size: 4vmin; font-weight: 700; text-transform: uppercase; color: var(--a); background: var(--bg); padding: .5vmin 1.6vmin .6vmin 5vmin; border-bottom: .35vmin solid var(--a); } .lab.call s { position: absolute; left: 0; bottom: -.35vmin; width: 1.6vmin; height: 1.6vmin; margin: 0 0 -.65vmin -.8vmin; border-radius: 50%; background: var(--a); }
+  /* duelli: nomi e barre dell'energia (lib/duel.js) */
+  .hud { position: absolute; top: 10.4vh; left: 6vw; right: 6vw; display: flex; gap: 5vmin; z-index: 2; pointer-events: none; font-family: var(--font); color: #fff; }
+  .hud > div { flex: 1; min-width: 0; } .hud b { display: block; font-size: 4vmin; line-height: 1.15; font-weight: 800; text-shadow: 0 0 .6vmin #000, 0 .2vmin 1.2vmin #000; white-space: nowrap; overflow: hidden; }
+  .hud .b { text-align: right; } .hud span { display: block; position: relative; height: 1.7vmin; margin-top: .5vmin; background: rgba(8,8,14,.72); border: .3vmin solid rgba(255,255,255,.85); border-radius: 1vmin; overflow: hidden; }
+  .hud i, .hud em { position: absolute; top: 0; bottom: 0; left: 0; } .hud .b i, .hud .b em { left: auto; right: 0; } .hud em { background: #fff; } .landscape .hud { top: 5.6vh; left: 8vw; right: 8vw; gap: 16vmin; }
+  .duel #title { top: 17.5vh; } .landscape.duel #title { top: 17vh; }
+  .lab.vs { font-size: 17vmin; font-weight: 900; font-style: italic; color: #fff; text-shadow: 0 0 1vmin #000, 0 .6vmin 2.4vmin #000; }
+
   /* barra di avanzamento sottile, del colore del look */
   #progress { position: fixed; left: 0; top: 0; height: .5vh; width: 0; background: var(--a); z-index: 5; }
 </style>
