@@ -546,7 +546,8 @@ def bootstrap(base):
         from transformers import AutoModelForCausalLM, AutoTokenizer
         tok = AutoTokenizer.from_pretrained(base)
         model = AutoModelForCausalLM.from_pretrained(base, dtype=torch.bfloat16)
-        model = PeftModel.from_pretrained(model, str(adapter)).merge_and_unload()
+        # torch_device="cpu": peft sceglierebbe da solo "mps", che sui Mac Intel con scheda AMD si ferma
+        model = PeftModel.from_pretrained(model, str(adapter), torch_device="cpu").merge_and_unload()
         tmp = TRAINED.parent.with_name("canaliai-nuovo")
         shutil.rmtree(tmp, ignore_errors=True)
         model.save_pretrained(tmp / "merged", safe_serialization=True)
