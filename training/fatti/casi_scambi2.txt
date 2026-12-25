@@ -1,0 +1,20 @@
+La peste nera del Trecento | La peste uccise quasi 20 milioni di persone. | La peste nera entrò in Europa nel 1826. | 3 | 5
+L'eruzione del Vesuvio del 79 | L'ultima eruzione è del 1944. | L'ultima eruzione è del 79. | 10 | 9
+Chi ha inventato davvero il telefono | Hooke costruì un telefono meccanico nel 1667. | Hooke costruì un telefono meccanico nel 1879. | 10 | 8
+Chi ha inventato davvero il telefono | La prima chiamata fra New York e Londra è del 1927. | La prima chiamata fra New York e Londra è del 1667. | 9 | 10
+Cos'è l'inflazione | Nel dicembre 1944 l'inflazione toccò il 491,4%. | Nel dicembre 1944 l'inflazione toccò il 1.000%. | 10 | 8
+Il segreto della stele di Rosetta | Bouchard trovò la stele nel 1799. | Bouchard trovò la stele nel 1802. | 8 | 4
+Il segreto della stele di Rosetta | Dal 1802 si trova al British Museum. | Dal 1799 si trova al British Museum. | 4 | 8
+Come funziona il Bitcoin | Il Bitcoin arrivò a mille dollari nel 2013. | Il Bitcoin arrivò a mille dollari nel 2016. | 7 | 9
+Come funzionano i vaccini | Il vaiolo umano è scomparso nel 1980. | L'efficacia con i richiami è dell'80%. | 4 | 4
+Perché la Torre di Pisa pende | La torre pesa più di 14.000 tonnellate. | La torre pesa 57 tonnellate. | 3 | 2
+Marie Curie e i due premi Nobel | Sua figlia Irène vinse il Nobel nel 1935. | Sua figlia Irène vinse il Nobel nel 1911. | 8 | 3
+Marie Curie e i due premi Nobel | Linus Pauling vinse il secondo Nobel nel 1962. | Linus Pauling vinse il secondo Nobel nel 1935. | 10 | 8
+La macchina Enigma | Il brevetto di Scherbius è del 1918. | Il brevetto di Scherbius è del 1940. | 5 | 8
+Il battito d'ali del colibrì | Le specie di colibrì sono 357. | Il nettare è il 70% della dieta. | 1 | 6
+Come funziona la fibra ottica | Il gastroscopio flessibile fu brevettato nel 1956. | Il gastroscopio flessibile fu brevettato nel 1965. | 2 | 4
+La costruzione del Colosseo | Il perimetro è di 527 metri. | Il perimetro è di 3.000 metri. | 3 | 5
+Il terremoto di Messina del 1908 | La scossa durò 37 secondi. | La scossa durò 30 secondi. | 2 | 8
+Il canale di Suez | Il nuovo canale fu inaugurato nel 2015. | Il nuovo canale fu inaugurato nel 1967. | 7 | 10
+Come funziona il frigorifero | Mary Randolph ne aveva uno nel 1807. | Mary Randolph ne aveva uno nel 1930. | 2 | 7
+Perché i fenicotteri sono rosa | Il fenicottero più vecchio arrivò a 83 anni. | Il fenicottero più vecchio arrivò a 187 anni. | 10 | 8

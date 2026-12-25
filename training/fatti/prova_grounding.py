@@ -4,7 +4,7 @@ import grounding as G
 F = [G.Fact('Polpo', "Il polpo ha tre cuori e otto braccia; vive in media da 1 a 2 anni.", (0, 0)), G.Fact('Polpo', "Nel XIX secolo Aristotele Rossi descrisse 1.500 esemplari nel golfo di Napoli.", (0, 1)), G.Fact('Polpo', "Pesa circa 2,8 kg e tra il 1840 e il 1850 ne furono pescati 5 milioni.", (0, 2))]
 CASI = [("Il polpo ha tre cuori.", []), ("Il polpo ha 9 cuori.", ['numero 9']), ("Ha otto braccia.", []), ("Vive fino a venti anni.", ['numero 20']), ("Lo descrisse Aristotele Rossi nell'Ottocento.", []),
         ("Lo descrisse Charles Darwin nell'Ottocento.", ['nome Charles', 'nome Darwin']), ("Ne contò 1500 a Napoli.", []), ("Ne contò 1500 a Genova.", ['nome Genova']), ("Pesa quasi 3 chili.", []), ("Nel Settecento era raro.", ['numero 18° secolo']),
-        ("Ne pescarono cinque milioni.", []), ("Ne pescarono 5 miliardi.", ['numero 5e+09']), ("Sei pronto per il polpo?", []), ("La NASA studia il polpo.", ['nome NASA'])]
+        ("Ne pescarono cinque milioni.", []), ("Ne pescarono 5 miliardi.", ['numero 5e+09']), ("Sei pronto per il polpo?", []), ("La NASA studia il polpo.", ['nome NASA']), ("Ha 8 braccia.", []), ("Ne pescarono 1500.", ['numero 1500 preso da un altro fatto'])]
 err = 0
 def check(a, b, what):
     global err

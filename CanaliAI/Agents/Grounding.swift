@@ -372,11 +372,38 @@ enum Grounding {
         return Double(ws.filter { w in src.contains { ScriptParser.sameWord(w, $0) } }.count) / Double(ws.count)
     }
 
+    /// Un numero vale solo se UN fatto lo contiene e parla della stessa cosa: scelto su training/fatti/prova_p2.py.
+    static let minTie = 0.34
+    /// "2,8 kg" e "tre chili" sono la stessa misura.
+    private static func units(_ t: String) -> String {
+        [(#"(?<=\d)\s*(?:kg|chilogramm[oi])\b"#, " chili"), (#"(?<=\d)\s*km\b"#, " chilometri"), (#"(?<=\d)\s*cm\b"#, " centimetri"),
+         (#"(?<=\d)\s*mm\b"#, " millimetri"), (#"(?<=\d)\s*m\b"#, " metri")].reduce(t) { swap($1.0, $0, $1.1) }
+    }
+    /// Quota delle parole importanti della frase (tolte quelle del titolo della voce, comuni a tutti i fatti) che stanno in QUEL fatto.
+    static func tie(_ line: String, _ fact: Fact) -> Double {
+        let title = ScriptParser.content(fact.title)
+        let ws = ScriptParser.content(units(line)).filter { w in
+            !filler.contains(w) && !w.allSatisfy(\.isNumber) && !title.contains { ScriptParser.sameWord(w, $0) }
+        }
+        guard !ws.isEmpty else { return 1 }
+        let src = ScriptParser.content(units(fact.text))
+        return Double(ws.filter { w in src.contains { ScriptParser.sameWord(w, $0) } }.count) / Double(ws.count)
+    }
+    /// Il numero sta solo in fatti che c'entrano poco con la frase, e un altro fatto, senza quel numero, c'entra di piu'.
+    private static func swapped(_ n: (what: Quantity, about: Bool), _ line: String, _ facts: [Fact]) -> Bool {
+        var best = -1.0, other = 0.0
+        for f in facts {
+            let t = tie(line, f)
+            if numberOK(n, numbers("\(f.title). \(f.text)")) { best = max(best, t) } else { other = max(other, t) }
+        }
+        return best >= 0 && best < minTie && other > best
+    }
+
     /// Problemi della frase; [] = tutto si ritrova nei fatti. `extra`: nome e nicchia del canale, titoli dei capitoli.
     static func verify(_ line: String, facts: [Fact], topic: String, extra: String = "", last: Bool = false) -> [String] {
         let source = facts.map { "\($0.title). \($0.text)" }.joined(separator: " ") + " " + topic
         var out: [String] = []
-        let have = numbers(source + " " + extra)
+        let have = numbers(source + " " + extra), free = numbers(topic + " " + extra)
         for n in numbers(line) {
             // "due inventori", "tre passaggi": conteggi, non dati
             if case .value(let v) = n.what, v <= 3, !matches(#"(?<![\d.,])[123](?![\d.,]*\d)"#, line) { continue }
@@ -385,10 +412,17 @@ enum Grounding {
                 case .century(let c): out.append("numero \(c)° secolo")
                 case .value(let v): out.append("numero " + String(format: "%g", v))
                 }
+            } else if !numberOK(n, free), swapped(n, line, facts) {
+                // il numero esiste, ma nel fatto di un'altra cosa: "il polpo ha 8 cuori"
+                switch n.what {
+                case .century(let c): out.append("numero \(c)° secolo preso da un altro fatto")
+                case .value(let v): out.append("numero " + String(format: "%g", v) + " preso da un altro fatto")
+                }
             }
         }
         let known = Set(ScriptParser.words(source + " " + extra))
-        for w in names(line) where !nameOK(w, known) { out.append("nome \(w)") }
+        // in tedesco ogni sostantivo ha la maiuscola: i nomi non si distinguono
+        for w in ScriptParser.language(line) == "de" ? [] : names(line) where !nameOK(w, known) { out.append("nome \(w)") }
         if !(last && isInvite(line)) && !line.hasSuffix("?") {
             let s = support(line, source)
             if s < minSupport { out.append("non si trova nei fatti (\(Int((s * 100).rounded()))%)") }
@@ -401,6 +435,25 @@ enum Grounding {
             Checked(line: l, ids: cited(l, cites).filter { (1...max(1, facts.count)).contains($0) && !facts.isEmpty },
                     problems: verify(l, facts: facts, topic: topic, extra: extra, last: i == lines.count - 1))
         }
+    }
+
+    /// Titoli e nomi dei capitoli: niente numeri, date o nomi che non siano nelle fonti.
+    static func holds(_ s: String, facts: [Fact], topic: String, extra: String) -> Bool {
+        !audit([s], cites: [], facts: facts, topic: topic, extra: extra)[0].isFalse
+    }
+    /// Descrizione senza le frasi false (gli hashtag restano); nil = non resta niente.
+    static func trueText(_ text: String, facts: [Fact], topic: String, extra: String) -> String? {
+        let tags = text.split(whereSeparator: { $0.isWhitespace }).filter { $0.hasPrefix("#") }.joined(separator: " ")
+        let body = text.split(whereSeparator: { $0.isWhitespace }).filter { !$0.hasPrefix("#") }.joined(separator: " ")
+        let good = ScriptParser.splitSentences(body).filter { holds($0, facts: facts, topic: topic, extra: extra) }
+        return good.isEmpty ? nil : (good + (tags.isEmpty ? [] : [tags])).joined(separator: " ")
+    }
+    /// Il testo finale del video si puo' pubblicare senza che lo legga una persona? Nessun numero o nome fuori dalle fonti,
+    /// e al massimo un quarto delle frasi lontane da quello che dicono. Non prova che ogni frase sia vera.
+    static func trusted(_ lines: [String], facts: [Fact], topic: String, extra: String) -> Bool {
+        guard facts.count >= minFacts, !lines.isEmpty else { return false }
+        let all = audit(lines, cites: [], facts: facts, topic: topic, extra: extra)
+        return !all.contains(where: \.isFalse) && all.filter { !$0.problems.isEmpty }.count * 4 <= all.count
     }
 
     // MARK: - Correzione di una frase
@@ -467,7 +520,7 @@ extension AgentTeam {
                       let raw = try? await engine.complete(system: Grounding.rewriteSystem, prompt: Grounding.rewritePrompt(c.line, problems: c.problems, fact: fact)),
                       let new = ScriptParser.tidy([Grounding.splitCitations(ScriptParser.stripNoise(raw)).text], truncated: false, maximum: 1, minimum: 0).first,
                       !Grounding.audit([new], cites: [], facts: facts, topic: topic, extra: extra)[0].isFalse,
-                      !out.lines.contains(where: { ScriptParser.similar($0, new) })
+                      !(out.lines + lines.filter { $0 != c.line }).contains(where: { ScriptParser.similar($0, new) })
                 else {
                     out.dropped += 1
                     await log("Controllo fatti", "frase tolta (\(why)): \(c.line)")

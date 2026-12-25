@@ -30,3 +30,16 @@ Solo i 12 Shorts: 4B 3.42, Bonsai 9B 3.25, Bonsai 4B 2.42, 2B attuale 1.58, 2B 1
 
 Limiti: frasi e proprieta' scritte da chi ha scritto anche i controlli; soglia 0,5 scelta a occhio e non tarata su altri dati; schede perfette, mentre un Notaio vero sbagliera'.
 Conseguenza: la misura "pulito" delle tabelle sopra non vede gli scambi, quindi e' ottimista per tutti i modelli.
+
+### La regola nuova (in `grounding.py` e `CanaliAI/Agents/Grounding.swift`)
+Un numero e' "preso da un altro fatto" se i fatti che lo contengono c'entrano poco con la frase (meno del 34% delle parole) e un altro fatto, senza quel numero, c'entra di piu'.
+
+| prova | prima | dopo |
+|---|---|---|
+| P2: false fermate | 0/20 | 19/20 |
+| 20 scambi nuovi (`prova_scambi2.py`): false fermate | non misurato | 17/20 |
+| frasi vere bocciate, nelle due prove | 0/40 | 0/40 |
+| avvisi in piu' sui copioni scritti a mano e controllati | - | 6 |
+| frasi con numeri scritte dai modelli e segnalate in piu' | - | 28/315, circa la meta' o piu' davvero sbagliate (un lettore) |
+
+La soglia e la regola sono state ritoccate guardando ENTRAMBE le prove: 36/40 e' ottimista. Non vede gli scambi dentro lo stesso fatto ("tre cuori e otto braccia") ne' le frasi quasi vuote di parole. Swift: non compilato qui.

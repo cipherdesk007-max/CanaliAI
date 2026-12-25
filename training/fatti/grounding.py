@@ -240,14 +240,32 @@ def support(line, source):
     if not ws: return 1.0
     src = S.content(source); return sum(any(S.same_word(w, x) for x in src) for w in ws) / len(ws)
 
+MIN_TIE = 0.34   # scelto su prova_p2.py e casi_scambi2.txt: ferma 36 scambi su 40
+MEASURES = [(r'(?<=\d)\s*(?:kg|chilogramm[oi])\b', ' chili'), (r'(?<=\d)\s*km\b', ' chilometri'), (r'(?<=\d)\s*cm\b', ' centimetri'), (r'(?<=\d)\s*mm\b', ' millimetri'), (r'(?<=\d)\s*m\b', ' metri')]
+def units(t):
+    for a, b in MEASURES: t = re.sub(a, b, t)
+    return t
+def tie(line, fact):
+    """Quota delle parole importanti della frase (tolte quelle del titolo della voce, comuni a tutti i fatti) che stanno in QUEL fatto."""
+    title = S.content(fact.title); ws = [w for w in S.content(units(line)) if w not in FILLER and not w.isdigit() and not any(S.same_word(w, t) for t in title)]
+    if not ws: return 1.0
+    src = S.content(units(fact.text)); return sum(any(S.same_word(w, x) for x in src) for w in ws) / len(ws)
+
+def swapped(n, line, facts):
+    """Il numero sta solo in fatti che c'entrano poco con la frase, e un altro fatto, senza quel numero, c'entra di piu'."""
+    w = [f for f in facts if number_ok(n, numbers(f'{f.title}. {f.text}'))]; best = max((tie(line, f) for f in w), default=1)
+    return best < MIN_TIE and any(tie(line, f) > best for f in facts if f not in w)
+
 def verify(line, facts, topic, extra='', first=False, last=False):
     """Problemi della frase; [] = tutto si ritrova nei fatti. `extra`: nome del canale, titolo dei capitoli."""
     source = ' '.join(f'{f.title}. {f.text}' for f in facts); out = []
-    have = numbers(source + ' ' + topic + ' ' + extra)
+    have = numbers(source + ' ' + topic + ' ' + extra); free = numbers(topic + ' ' + extra)
     for n in numbers(line):
         if not isinstance(n[0], tuple) and n[0] <= 3 and not re.search(r'(?<![\d.,])[123](?![\d.,]*\d)', line): continue   # "due inventori", "tre passaggi": conteggi, non dati
         if not number_ok(n, have):
             v = n[0]; out.append('numero ' + (f'{v[1]}° secolo' if isinstance(v, tuple) else f'{v:g}'))
+        elif not number_ok(n, free) and swapped(n, line, facts):
+            v = n[0]; out.append('numero ' + (f'{v[1]}° secolo' if isinstance(v, tuple) else f'{v:g}') + ' preso da un altro fatto')
     known = set(S.words(source + ' ' + topic + ' ' + extra))
     for w in names(line):
         if not name_ok(w, known): out.append('nome ' + w)
