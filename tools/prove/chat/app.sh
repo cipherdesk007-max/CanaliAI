@@ -18,3 +18,4 @@ $S -emit-module -emit-library -static -parse-as-library -enable-testing -module-
   $(ls $A/Agents/*.swift | grep -vE '/(AgentBrowser|BrowserPausa|MLXEngine|FastGeneration|ModelTier)\.swift') $A/Agents/Fonti/*.swift $A/Voice/{VoiceDisclosure,ItalianTextNormalizer}.swift \
   $A/YouTube/{YouTubeExtra,YouTubeGestione,Profilo,Quota,Pubblicazione,Originalita,RipresaCaricamento,SchedaVideo,Rifacimento,LavoriYouTube,Partner,PartnerDati}.swift \
   $A/Models/{Models,Duello}.swift training/distill/Sources/distill/Platform.swift
+echo "app compilata"
