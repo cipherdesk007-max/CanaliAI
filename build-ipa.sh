@@ -5,7 +5,10 @@ set -e
 cd "$(dirname "$0")"
 [ -f Local.xcconfig ] || ./setup.sh
 XV=$(xcodebuild -version | head -1 | awk '{print $2}' | cut -d. -f1)
-if [ "${XV:-0}" -lt 26 ]; then xcodegen generate --spec project-lite.yml >/dev/null; else xcodegen generate >/dev/null; fi
+if [ "${XV:-0}" -lt 26 ]; then xcodegen generate --spec project-lite.yml >/dev/null; else
+  ./tools/adattatore_incluso.sh
+  xcodegen generate >/dev/null
+fi
 TEAM=$(grep DEVELOPMENT_TEAM Local.xcconfig | cut -d= -f2 | tr -d ' ')
 [ -n "$TEAM" ] || { echo "Imposta DEVELOPMENT_TEAM in Local.xcconfig (vedi setup.sh)"; exit 1; }
 rm -rf build/CanaliAI.xcarchive build/ipa

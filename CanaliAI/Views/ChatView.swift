@@ -1,5 +1,7 @@
 import AVKit
+import PhotosUI
 import SwiftUI
+import UniformTypeIdentifiers
 import WebKit
 
 /// Chat con l'AI del telefono, nello stile di una chat con un assistente: i tuoi messaggi in bolla a destra,
@@ -12,6 +14,13 @@ struct ChatView: View {
     @State private var sentAt = Date()
     @State private var browser: BrowserLink?
     @FocusState private var focused: Bool
+    // foto e video da mandare
+    @State private var allegati: [ChatMedia] = []
+    @State private var scelti: [PhotosPickerItem] = []
+    @State private var apriFoto = false
+    @State private var apriFile = false
+    @State private var preparo = false
+    @State private var canale: UUID?
 
     private let suggestions = ["Fammi uno Short sull'intelligenza artificiale", "Video lungo su come funziona ChatGPT",
                                "Come vanno i video?", "Pubblica l'ultimo", "Crea il canale AI"]
@@ -20,6 +29,7 @@ struct ChatView: View {
         NavigationStack {
             VStack(spacing: 0) {
                 if eye.url != nil { LivePreviewPanel() }
+                ModelBanner()
                 USBBanner()
                 ScrollViewReader { proxy in
                     ScrollView {
@@ -38,7 +48,7 @@ struct ChatView: View {
                     .onChange(of: store.logs.count) { if chat.thinking || store.busy != nil { proxy.scrollTo("working", anchor: .bottom) } }
                     .onAppear { proxy.scrollTo(chat.messages.last?.id, anchor: .bottom) }
                 }
-                if text.isEmpty && !chat.thinking {
+                if text.isEmpty && !chat.thinking && allegati.isEmpty {
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack {
                             ForEach(suggestions, id: \.self) { s in
@@ -49,7 +59,14 @@ struct ChatView: View {
                         }.padding(.horizontal, 16)
                     }.padding(.bottom, 6)
                 }
+                if preparo || !allegati.isEmpty { vassoio }
                 inputBar
+            }
+            .onAppear { USBLink.shared.start() }
+            .photosPicker(isPresented: $apriFoto, selection: $scelti, maxSelectionCount: 5, matching: .any(of: [.images, .videos]))
+            .onChange(of: scelti) { if !scelti.isEmpty { let s = scelti; scelti = []; Task { await dalRullino(s) } } }
+            .sheet(isPresented: $apriFile) {
+                PartPicker(tipi: [.image, .movie, .video]) { u in apriFile = false; if !u.isEmpty { Task { await daFile(u) } } }.ignoresSafeArea()
             }
             .navigationTitle("Chat")
             .navigationBarTitleDisplayMode(.inline)
@@ -59,7 +76,15 @@ struct ChatView: View {
 
     private var inputBar: some View {
         HStack(alignment: .bottom, spacing: 8) {
-            TextField("Scrivi a CanaliAI… (anche un link)", text: $text, axis: .vertical)
+            Menu {
+                Button { apriFoto = true } label: { Label("Foto o video dal rullino", systemImage: "photo.on.rectangle") }
+                Button { apriFile = true } label: { Label("Foto o video da File", systemImage: "folder") }
+            } label: {
+                Image(systemName: "plus.circle.fill").font(.system(size: 30)).foregroundStyle(.secondary)
+            }
+            .disabled(preparo || chat.thinking || allegati.count >= 5)
+            .accessibilityLabel("Aggiungi foto o video")
+            TextField(allegati.isEmpty ? "Scrivi a CanaliAI… (anche un link)" : "Vuoi dirmi qualcosa? (facoltativo)", text: $text, axis: .vertical)
                 .lineLimit(1...6)
                 .focused($focused)
                 .padding(.horizontal, 14).padding(.vertical, 10)
@@ -67,7 +92,8 @@ struct ChatView: View {
             Button { send(text) } label: {
                 Image(systemName: chat.thinking ? "hourglass" : "arrow.up.circle.fill").font(.system(size: 32))
             }
-            .disabled(text.trimmingCharacters(in: .whitespaces).isEmpty || chat.thinking)
+            .disabled((text.trimmingCharacters(in: .whitespaces).isEmpty && allegati.isEmpty) || chat.thinking || preparo)
+            .accessibilityLabel("Invia")
         }
         .padding(.horizontal, 12).padding(.vertical, 8)
         .background(.bar)
@@ -77,7 +103,70 @@ struct ChatView: View {
         let msg = s
         text = ""
         sentAt = Date()
-        Task { await chat.send(msg, store: store) }
+        if allegati.isEmpty {
+            Task { await chat.send(msg, store: store) }
+        } else {
+            let m = allegati, c = canaleScelto?.id
+            allegati = []
+            Task { await chat.sendMedia(msg, media: m, channelId: c, store: store) }
+        }
+    }
+
+    // MARK: foto e video
+
+    private var canaleScelto: Channel? { canale.flatMap { store.channel($0) } ?? store.channels.first }
+
+    /// Allegati pronti da mandare e canale a cui va lo stile.
+    private var vassoio: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 8) {
+                ForEach(allegati) { m in
+                    MediaThumb(media: m, lato: 60).overlay(alignment: .topTrailing) {
+                        Button { allegati.removeAll { $0.id == m.id }; MediaFiles.elimina(m) } label: {
+                            Image(systemName: "xmark.circle.fill").symbolRenderingMode(.palette).foregroundStyle(.white, .black.opacity(0.6))
+                        }
+                        .offset(x: 6, y: -6).accessibilityLabel("Togli")
+                    }
+                }
+                if preparo { ProgressView().frame(width: 60, height: 60) }
+            }
+            if store.channels.count > 1 {
+                Menu {
+                    ForEach(store.channels) { c in Button(c.title) { canale = c.id } }
+                } label: { Label("Stile per: \(canaleScelto?.title ?? "")", systemImage: "chevron.up.chevron.down").font(.caption) }
+            } else if let c = store.channels.first {
+                Text("Lo stile va nella memoria di \(c.title)").font(.caption).foregroundStyle(.secondary)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 16).padding(.top, 8)
+    }
+
+    private func dalRullino(_ items: [PhotosPickerItem]) async {
+        preparo = true
+        defer { preparo = false }
+        for i in items where allegati.count < 5 {
+            do {
+                if i.supportedContentTypes.contains(where: { $0.conforms(to: .image) }) {
+                    guard let d = try await i.loadTransferable(type: Data.self) else { throw MediaFiles.Errore.illeggibile }
+                    allegati.append(try await Task.detached { try MediaFiles.foto(d) }.value)
+                } else {
+                    guard let v = try await i.loadTransferable(type: VideoScelto.self) else { throw MediaFiles.Errore.video }
+                    defer { try? FileManager.default.removeItem(at: v.url) }
+                    allegati.append(try await MediaFiles.video(v.url))
+                }
+            } catch { store.errorMessage = error.localizedDescription }
+        }
+    }
+
+    private func daFile(_ urls: [URL]) async {
+        preparo = true
+        defer { preparo = false }
+        for u in urls {
+            defer { try? FileManager.default.removeItem(at: u) }   // e' la copia temporanea fatta da iOS
+            guard allegati.count < 5 else { continue }
+            do { allegati.append(try await MediaFiles.file(u)) } catch { store.errorMessage = error.localizedDescription }
+        }
     }
 }
 
@@ -91,10 +180,15 @@ private struct MessageRow: View {
     var body: some View {
         if message.fromUser {
             VStack(alignment: .trailing, spacing: 6) {
-                Text(message.text)
-                    .padding(.horizontal, 14).padding(.vertical, 10)
-                    .background(Color.white.opacity(0.12), in: RoundedRectangle(cornerRadius: 18))
-                    .textSelection(.enabled)
+                if let media = message.media {
+                    HStack(spacing: 6) { ForEach(media) { MediaThumb(media: $0, lato: media.count == 1 ? 180 : 60) } }
+                }
+                if !message.text.isEmpty {
+                    Text(message.text)
+                        .padding(.horizontal, 14).padding(.vertical, 10)
+                        .background(Color.white.opacity(0.12), in: RoundedRectangle(cornerRadius: 18))
+                        .textSelection(.enabled)
+                }
                 ForEach(LinkReader.links(in: message.text), id: \.self) { u in
                     Button { browser = BrowserLink(url: u) } label: {
                         Label(u.host ?? u.absoluteString, systemImage: LinkReader.isYouTube(u) ? "play.rectangle" : "safari")
@@ -137,6 +231,26 @@ private struct MessageRow: View {
 
     static func markdown(_ s: String) -> AttributedString {
         (try? AttributedString(markdown: s, options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace))) ?? AttributedString(s)
+    }
+}
+
+/// Miniatura di una foto o di un video mandati da te.
+private struct MediaThumb: View {
+    let media: ChatMedia
+    let lato: CGFloat
+
+    var body: some View {
+        Group {
+            if let img = UIImage(contentsOfFile: MediaFiles.url(media.anteprima).path) {
+                Image(uiImage: img).resizable().scaledToFill()
+            } else {
+                Color.white.opacity(0.08).overlay(Image(systemName: "photo").foregroundStyle(.secondary))
+            }
+        }
+        .frame(width: lato, height: lato)
+        .clipShape(RoundedRectangle(cornerRadius: lato > 100 ? 14 : 8))
+        .overlay { if media.video { Image(systemName: "play.circle.fill").foregroundStyle(.white).shadow(radius: 2) } }
+        .accessibilityLabel(media.video ? "Video" : "Foto")
     }
 }
 
