@@ -28,6 +28,7 @@ extension ChatStore {
         guard negozio !== store else { return }
         negozio = store
         allinea(store.channels)
+        LavoriStore.shared.collega(self, store)
         ascolti = [
             store.$channels.sink { [weak self] c in Task { @MainActor in self?.allinea(c) } },
             // @Published avvisa prima di cambiare: si guarda un attimo dopo

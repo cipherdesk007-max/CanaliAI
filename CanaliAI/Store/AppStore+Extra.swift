@@ -119,10 +119,11 @@ extension AppStore {
 
     // MARK: - Lingue nella cartella
 
-    private func doppia(_ p: inout VideoProject, _ c: Channel) async {
+    private func doppia(_ p: inout VideoProject, _ c: Channel, soloMancanti: Bool = false) async {
         let dir = cartella("lingue", p, c)
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         for t in Traduttore.buone(p, c) where !Task.isCancelled {
+            if soloMancanti, let a = t.audio, FileManager.default.fileExists(atPath: docs.appendingPathComponent(a).path) { continue }
             let nome = Traduttore.lingua(t.lingua)?.nome ?? t.lingua
             busy = "Audio in \(nome.lowercased())"
             var q = narrationRequest(p, channel: c)
@@ -141,6 +142,20 @@ extension AppStore {
                 log("Doppiaggio", "\(nome): niente audio, \(error.localizedDescription)")
             }
         }
+    }
+
+    /// Solo i file audio che mancano, per un video gia' pronto o gia' online (chiesto dalla chat).
+    func preparaAudio(_ id: UUID) async {
+        guard busy == nil, var p = projects.first(where: { $0.id == id }), let c = channel(p.channelId) else { return }
+        busy = "Preparo gli audio nelle altre lingue"
+        defer { busy = nil }
+        p.cartella = p.cartella ?? Self.nomeCartella(p)
+        await MLXEngine.shared.cediAl3D()
+        await doppia(&p, c, soloMancanti: true)
+        await MLXEngine.shared.fine3D()
+        scriviLingue(p, c)
+        let fatta = p
+        modifica(id) { $0.traduzioni = fatta.traduzioni; $0.cartella = fatta.cartella }
     }
 
     /// Sottotitoli e testi, sempre aggiornati all'ultima versione del copione.

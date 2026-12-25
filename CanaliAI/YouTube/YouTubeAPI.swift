@@ -256,7 +256,7 @@ enum YouTubeAPI {
 
     /// Cambia descrizione, parole chiave e/o copertina del canale. Legge le impostazioni attuali e le riscrive tutte
     /// (channels.update sostituisce l'intero brandingSettings: cosi' non si perde niente). 50 + 1 unita' di quota.
-    static func updateBranding(channelId: String, description: String?, keywords: [String]?, bannerURL: String?, token: String) async throws {
+    static func updateBranding(channelId: String, description: String?, keywords: [String]?, bannerURL: String?, lingua: String? = nil, token: String) async throws {
         var get = URLRequest(url: URL(string: "https://www.googleapis.com/youtube/v3/channels?part=brandingSettings&id=\(channelId)")!)
         get.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
         let (data, resp) = try await URLSession.shared.data(for: get)
@@ -266,6 +266,7 @@ enum YouTubeAPI {
         var ch = branding["channel"] as? [String: Any] ?? [:]
         if let description { ch["description"] = String(description.prefix(1000)) }
         if let keywords { ch["keywords"] = keywordString(keywords) }
+        if let lingua, ch["defaultLanguage"] == nil { ch["defaultLanguage"] = lingua }   // se manca, YouTube mette "en"
         branding["channel"] = ch
         if let bannerURL {
             var image = branding["image"] as? [String: Any] ?? [:]

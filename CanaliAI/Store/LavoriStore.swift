@@ -1,0 +1,676 @@
+import Combine
+import Foundation
+
+/// I lavori su YouTube chiesti in chat: rifare un video da un link, canale nuovo, copertine, lingue e audio.
+/// Si propone, si conferma una volta sola, si lavora con l'API ufficiale (mai cliccando nelle pagine) e si segna quello che ha risposto
+/// YouTube. Tutto si salva a ogni passo in canaliai-lavori.json: se l'app si chiude si riprende da dove era.
+@MainActor
+final class LavoriStore: ObservableObject {
+    static let shared = LavoriStore()
+    /// Non e' fra le azioni del modello: parte solo da un "si'" o da un tocco dell'utente.
+    static let azione = "lavoro_yt"
+
+    @Published private(set) var lavori: [LavoroYT] = []
+    /// La guida aperta sullo schermo: lavoro e voce (nil = canale nuovo).
+    @Published var guida: GuidaAperta?
+    struct GuidaAperta: Identifiable, Equatable { var lavoro: UUID; var voce: UUID?; var id: String { lavoro.uuidString + (voce?.uuidString ?? "") } }
+
+    private weak var chat: ChatStore?
+    private weak var store: AppStore?
+    private var attivo: UUID?
+    private let file = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("canaliai-lavori.json")
+
+    init() { if let d = try? Data(contentsOf: file) { lavori = LavoriYouTube.pulisci(ArchivioLavori.leggi(d)) } }
+
+    func collega(_ c: ChatStore, _ s: AppStore) {
+        let prima = chat == nil
+        chat = c; store = s
+        // era gia' confermato e si era fermato perche' l'app si e' chiusa da poco o la quota era finita: riparte da solo
+        for l in lavori where l.stato == .fermato && l.restano && l.tipo != .rifai && Date().timeIntervalSince(l.aggiornato) < 2 * 86_400 && (l.riprendiDal.map { $0 < Date() } ?? prima) && l.righe.last != Self.fermatoDaTe {
+            accoda(l.id)
+        }
+    }
+    static let fermatoDaTe = "Fermato da te."
+
+    // MARK: archivio
+
+    func lavoro(_ id: UUID) -> LavoroYT? { lavori.first { $0.id == id } }
+    private func salva() { if let d = try? JSONEncoder().encode(ArchivioLavori(lavori: Array(lavori.suffix(60)))) { try? d.write(to: file, options: .atomic) } }
+    private func cambia(_ id: UUID, _ f: (inout LavoroYT) -> Void) {
+        guard let i = lavori.firstIndex(where: { $0.id == id }) else { return }
+        f(&lavori[i])
+        lavori[i].aggiornato = Date()
+        salva()
+    }
+    private func voce(_ id: UUID, _ v: UUID, _ s: LavoroYT.Voce.Stato, _ nota: String? = nil) {
+        cambia(id) { l in if let i = l.voci.firstIndex(where: { $0.id == v }) { l.voci[i].stato = s; l.voci[i].nota = nota } }
+    }
+    private func adesso(_ id: UUID, _ t: String?) { cambia(id) { $0.adesso = t } }
+
+    private var qui: UUID { ContestoChat.conversazione ?? Conversazione.generale }
+
+    /// Una frase della chat che parla di questo lavoro.
+    private func di(_ id: UUID, _ testo: String, link: String? = nil, progetto: UUID? = nil, immagine: String? = nil) {
+        guard let chat, !Task.isCancelled else { return }
+        var m = ChatMessage(fromUser: false, text: testo, projectId: progetto, link: link, image: immagine)
+        m.conversazione = lavoro(id)?.conversazione ?? qui
+        chat.messages.append(m)
+        chat.save()
+        cambia(id) { $0.messaggio = m.id }
+    }
+    /// La scheda viva: se ce n'e' gia' una si aggiorna quella, `nuova` la rimette in fondo.
+    private func scheda(_ id: UUID, nuova: Bool = true) {
+        guard let chat, let l = lavoro(id) else { return }
+        if nuova { chat.messages.removeAll { $0.lavoro == id } }
+        else if chat.messages.contains(where: { $0.lavoro == id }) { return }
+        var m = ChatMessage(fromUser: false, text: l.titolo)
+        m.conversazione = l.conversazione
+        m.lavoro = id
+        chat.messages.append(m)
+        chat.save()
+        cambia(id) { $0.messaggio = m.id }
+    }
+    @discardableResult private func apri(_ l: LavoroYT) -> UUID {
+        // una proposta nuova dello stesso tipo prende il posto di quella vecchia mai confermata
+        for i in lavori.indices where lavori[i].conversazione == l.conversazione && lavori[i].tipo == l.tipo && lavori[i].stato == .proposto { lavori[i].stato = .annullato }
+        lavori.append(l)
+        salva()
+        return l.id
+    }
+
+    // MARK: dalla chat
+
+    /// true = la frase era per un lavoro su YouTube e ci pensa lui.
+    func prendi(_ testo: String, store: AppStore) async -> Bool {
+        guard let chat else { return false }
+        let c = qui, miei = lavori.filter { $0.conversazione == c && $0.aperto }
+        // "si'", "fatto" e le risposte valgono solo se l'ultima cosa detta dall'app e' di questo lavoro
+        let ultimo = chat.messages.di(c).last { !$0.fromUser && $0.attivita == nil }?.id
+        let mio = miei.last { $0.messaggio != nil && $0.messaggio == ultimo }
+        if let r = ComandoYouTube.risposta(testo) {
+            switch r {
+            case .fatto:
+                if let l = mio ?? miei.last(where: { $0.stato == .aspettaTe }), l.stato == .aspettaTe { await fatto(l.id, store: store); return true }
+            case .riprendi:
+                if let l = mio ?? miei.last(where: { $0.nuovo != nil || $0.stato == .fermato }) { await riprendi(l.id, store: store); return true }
+            case .si:
+                if let l = mio, l.stato == .proposto, l.nuovo.map({ $0.passo == .riassunto }) ?? true { await esegui(l.id, store: store); return true }
+                if let l = mio, l.nuovo != nil, l.stato == .aspettaTe { await conferma(l.id, si: true, store: store); return true }
+            case .no:
+                if let l = mio {
+                    if l.nuovo != nil, l.stato == .aspettaTe { await conferma(l.id, si: false, store: store) } else { annulla(l.id) }
+                    return true
+                }
+            }
+        }
+        if let k = ComandoYouTube.leggi(testo) {
+            switch k {
+            case .rifai(let u, let nota): return await proponiRifacimento(u, nota, store)
+            case .canaleNuovo(let tema, let nome): await iniziaCanale(tema, nome, detto: testo, store); return true
+            case .copertine(let q): await proponi(.copertine, q, [], [], detto: testo, store); return true
+            case .lingue(let q, let cosa, let l): await proponi(.lingue, q, cosa, l, detto: testo, store); return true
+            case .audio(let q, let l): await proponi(.audio, q, [], l, detto: testo, store); return true
+            }
+        }
+        if let l = mio, l.stato == .proposto, l.nuovo != nil, Self.eRisposta(testo) { await rispostaCanale(l.id, testo, store: store); return true }
+        return false
+    }
+
+    /// Durante le domande sul canale nuovo tutto e' una risposta, tranne un ordine chiaro per l'app o un link.
+    static func eRisposta(_ s: String) -> Bool {
+        guard s.count <= 1_200, LinkReader.links(in: s).isEmpty else { return false }
+        let t = ScriptParser.fold(s)
+        if t.range(of: #"^(?:cambia|modifica|correggi|metti) (?:il |la |i )?(?:nome|descrizione|tono|color|pubblico|tema)"#, options: .regularExpression) != nil { return true }
+        let q = ChatBrain.quickIntent(s)?.name
+        if ["pubblica", "autopilota", "calendario", "statistiche", "addestra"].contains(q) { return false }
+        return !(["crea_short", "crea_lungo", "crea_storia"].contains(q) && t.range(of: #"^(?:ok |dai )?(?:fai|fammi|crea|prepara|genera|racconta|facciamo)"#, options: .regularExpression) != nil)
+    }
+
+    func annulla(_ id: UUID) {
+        let era = lavoro(id)
+        cambia(id) { $0.stato = .annullato; $0.adesso = nil }
+        guard let era else { return }
+        if let n = era.nuovo, n.locale == nil, let f = n.foto ?? n.copertina { try? FileManager.default.removeItem(at: FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent(f).deletingLastPathComponent()); cambia(id) { $0.nuovo?.foto = nil; $0.nuovo?.copertina = nil } }
+        di(id, era.tipo == .canale && era.nuovo?.locale != nil ? "Va bene, mi fermo qui. Il canale \"\(era.nuovo?.nome ?? "")\" resta nell'app con i suoi testi: quando vuoi, collegalo da Canali." : "Va bene, non faccio niente.")
+    }
+
+    /// Dai tasti della scheda: passa dalla coda della chat, uno alla volta come il resto.
+    func accoda(_ id: UUID) {
+        guard let chat, let l = lavoro(id), l.aperto, attivo != id, !chat.coda.contains(where: { $0.azione?.value == id.uuidString }) else { return }
+        if chat.corrente != nil || store?.libero == false { adesso(id, "In coda: comincio appena l'app e' libera") }
+        chat.coda.append(InAttesa(conversazione: l.conversazione, testo: l.titolo, azione: .init(name: Self.azione, value: id.uuidString), tuttoLibero: true))
+        chat.salvaConversazioni()
+        chat.avanti()
+    }
+    func tastoFatto(_ id: UUID) { guard let store, let l = lavoro(id) else { return }; Task { await ContestoChat.$conversazione.withValue(l.conversazione) { await fatto(id, store: store) } } }
+
+    /// Il "si'" (o Riprendi): da qui si lavora davvero.
+    func esegui(_ id: UUID, store: AppStore) async {
+        guard let l = lavoro(id), l.aperto, attivo == nil else { return }
+        // scrivere, tradurre e disegnare usano la stessa memoria dei video: prima finisce quello che c'e'
+        if l.tipo != .canale, !store.libero {
+            chat?.rimanda(.init(name: Self.azione, value: id.uuidString), detto: l.titolo, "Va bene. Adesso l'app sta finendo un altro lavoro: comincio appena e' libera.")
+            return
+        }
+        attivo = id
+        defer { attivo = nil }
+        cambia(id) { $0.righe.removeAll { $0 == Self.fermatoDaTe }; $0.riprendiDal = nil; $0.adesso = nil }
+        switch l.tipo {
+        case .rifai: await rifai(id, store)
+        case .canale: await avantiCanale(id, store)
+        case .copertine, .lingue: await manda(id, store)
+        case .audio: await audio(id, store)
+        }
+        if Task.isCancelled, lavoro(id)?.stato == .inCorso { cambia(id) { $0.stato = .fermato; $0.adesso = nil; $0.righe.append(Self.fermatoDaTe) } }
+    }
+    private func riprendi(_ id: UUID, store: AppStore) async {
+        guard let l = lavoro(id) else { return }
+        if l.stato == .proposto { scheda(id); if let n = l.nuovo { di(id, n.domanda) }; return }
+        if l.stato == .aspettaTe { scheda(id); if let n = l.nuovo { di(id, n.domanda) }; return }
+        await esegui(id, store: store)
+    }
+
+    // MARK: - 1. Rifare un video da un link
+
+    private func proponiRifacimento(_ url: URL?, _ nota: String, _ store: AppStore) async -> Bool {
+        guard let chat else { return false }
+        // "rifallo" senza link: l'ultimo mandato in questa conversazione
+        guard let u = url ?? chat.messages.di(qui).reversed().filter(\.fromUser).prefix(12).lazy.flatMap({ LinkReader.links(in: $0.text) }).first(where: { LinkVideo.leggi($0) != .sito }) else {
+            guard url == nil else { return false }
+            chat.post("Mandami il link del video da cui partire (YouTube: Condividi, Copia link). Se e' un file, mandamelo dal rullino con il tasto +.")
+            return true
+        }
+        func no(_ p: VideoPubblico.Problema) -> Bool { chat.post(p.localizedDescription); return true }
+        let id: String, short: Bool
+        switch LinkVideo.leggi(u) {
+        case .video(let i, let s): (id, short) = (i, s)
+        case .playlist: return no(.playlist)
+        case .canale: return no(.canale)
+        case .altroYouTube: return no(.nonVideo)
+        case .social(let s): return no(.social(s))
+        case .sito: return no(.sito)
+        }
+        let collegati = store.channels.filter(\.isConnected)
+        let mioProgetto = store.projects.first { $0.youtubeVideoId == id }
+        let lettore = mioProgetto.flatMap { store.channel($0.channelId) } ?? chat.canaleDellaChat(detto: "", store: store).flatMap { $0.isConnected ? $0 : nil } ?? collegati.first
+        let v: VideoPubblico
+        do { v = try await VideoPubblico.prendi(id, short: short, token: await token(lettore)) }
+        catch { if !Task.isCancelled { chat.post(error.localizedDescription) }; return true }
+        // la pagina si apre nel pannello e la freccia la scorre: solo guardare, nessun clic
+        if store.busy == nil { AgentBrowser.shared.conversazione = qui; AgentBrowser.shared.show(LinkVideo.indirizzo(id, short: short)) }
+        let mio = mioProgetto != nil || collegati.contains { $0.youtubeChannelId == v.canaleId && v.canaleId != nil }
+        let p = PianoRifacimento.fai(v, mio: mio, nota: nota)
+        guard !ScriptParser.content(p.tema).isEmpty else { chat.post("Dal titolo non capisco di cosa parla il video. Dimmelo tu, per esempio: \"fammi uno Short su…\"."); return true }
+        var l = LavoroYT(tipo: .rifai, titolo: mio ? "Rifaccio il tuo video" : "Un video nostro sullo stesso tema", conversazione: qui)
+        l.video = v; l.piano = p; l.righe = p.scheda(v); l.link = LinkVideo.indirizzo(id, short: short).absoluteString; l.progetto = nil
+        l.canaleId = (mioProgetto.flatMap { store.channel($0.channelId) } ?? chat.canaleDellaChat(detto: nota, store: store) ?? store.channels.first { $0.contentMix != .shorts } ?? store.channels.first)?.id
+        if let c = l.canaleId.flatMap({ store.channel($0) }) { l.righe.append("Canale: \(c.title)") }
+        scheda(apri(l))
+        return true
+    }
+
+    private func token(_ c: Channel?) async -> String? {
+        guard let c, c.isConnected else { return nil }
+        return try? await GoogleAuth.shared.accessToken(for: c)
+    }
+
+    private func rifai(_ id: UUID, _ store: AppStore) async {
+        guard let chat, let l = lavoro(id), let v = l.video, let p = l.piano else { return }
+        guard let c = l.canaleId.flatMap({ store.channel($0) }) ?? store.channels.first else { di(id, "Prima serve un canale: dimmi \"creiamo un canale nuovo\"."); return }
+        cambia(id) { $0.stato = .inCorso; $0.adesso = "Cerco le fonti" }
+        chat.corrente?.azione = .init(name: p.lungo ? "crea_lungo" : "crea_short", topic: p.tema)   // "pubblica" detto adesso aspetta questo video
+        func fallito(_ t: String) { cambia(id) { $0.stato = .fermato; $0.adesso = nil }; di(id, t) }
+        // il copione c'era gia' (app chiusa a meta'): resta solo il rendering
+        if let y = l.progetto, let gia = store.projects.first(where: { $0.id == y }) { await finisci(id, gia, p, nil, store); return }
+        // fonti vere sull'argomento, lette nel pannello
+        var pagine: [LinkReader.Page] = []
+        for r in await WebFinder.search(p.tema, language: c.language).filter({ !LinkReader.isYouTube($0.url) }).prefix(2) { if Task.isCancelled { return }; if let g = await chat.guarda(r.url) { pagine.append(g) } }
+        // solo se il video e' nostro il vecchio testo entra nel lavoro nuovo
+        var mioTesto = ""
+        if p.mio {
+            let vecchio = store.projects.first { $0.youtubeVideoId == v.id }?.shots.map(\.narration).joined(separator: "\n") ?? ""
+            mioTesto = "\n\nTESTO DEL MIO VIDEO DA RIFARE (tieni le stesse informazioni, migliora l'inizio e la chiarezza):\n" + (vecchio.isEmpty ? "\(v.titolo)\n\(v.descrizione.prefix(1_500))" : String(vecchio.prefix(3_000)))
+        }
+        var fatto: VideoProject?, avviso: String?
+        for giro in 0..<2 {
+            adesso(id, giro == 0 ? "Scrivo il copione" : "Il testo somigliava troppo: lo riscrivo da capo")
+            guard var x = await store.createProject(channel: c, topic: p.tema, kind: p.lungo ? .long : .short, extraResearch: mioTesto, pagine: pagine, guida: p.guida(v)) else {
+                let perche = store.createFailure
+                store.errorMessage = nil
+                if !Task.isCancelled { fallito("Non ho fatto il video. \(perche)") }
+                return
+            }
+            if Task.isCancelled { return }
+            if p.mio { fatto = x; break }
+            let righe = x.shots.map(\.narration), e = AntiCopia.controlla(titolo: x.youtubeTitle, righe: righe, descrizione: AppStore.agentDescription(x), con: v)
+            // poche righe uguali si tolgono, tante vogliono dire copione da rifare
+            let tolte = e.righe.count
+            if tolte > 0, tolte * 4 <= righe.count, righe.count - tolte >= 4 { for i in e.righe.reversed() { x.shots.remove(at: i) } }
+            else if tolte > 0 {
+                store.projects.removeAll { $0.id == x.id }; store.save()
+                if giro == 1 { fallito("Il testo veniva troppo simile a quello del video di partenza, anche riscritto: l'ho buttato. Dimmi un taglio diverso, per esempio \"come questo ma sui…\"."); return }
+                continue
+            }
+            if e.titolo {
+                guard let t = AntiCopia.titolo(x.shots.map(\.narration), tema: p.tema, non: v.titolo) else { avviso = "Il titolo e' da scrivere a mano nell'Editor: quello proposto somigliava troppo."; x.youtubeTitle = ScriptParser.cut("\(c.title): \(p.tema)", 70); fatto = x; break }
+                x.youtubeTitle = t + (x.youtubeTitle.lowercased().contains("#shorts") ? " #Shorts" : "")
+            }
+            if e.descrizione { x.description = x.description.replacingOccurrences(of: AppStore.agentDescription(x), with: x.shots.prefix(2).map(\.narration).joined(separator: " ")) }
+            if e != .init() { store.update(x) }
+            fatto = x
+            break
+        }
+        guard let x = fatto else { return }
+        store.update(x)
+        cambia(id) { $0.progetto = x.id; $0.adesso = "Voce, immagini 3D e copertina"; $0.righe.append(p.mio ? "Copione nuovo: \"\(x.youtubeTitle)\"" : "Copione nuovo: \"\(x.youtubeTitle)\" (controllato: titolo e frasi non sono copiati)") }
+        await finisci(id, x, p, avviso, store)
+    }
+    private func finisci(_ id: UUID, _ v: VideoProject, _ p: PianoRifacimento, _ avviso: String?, _ store: AppStore) async {
+        adesso(id, "Voce, immagini 3D e copertina")
+        if v.status != .rendered { await store.render(v) }
+        let x = store.projects.first { $0.id == v.id } ?? v
+        if Task.isCancelled { return }
+        guard x.status == .rendered else { cambia(id) { $0.stato = .fermato; $0.adesso = nil }; di(id, "Il rendering non e' riuscito: \(x.lastError ?? "errore sconosciuto"). Il copione e' salvo nell'Editor."); return }
+        cambia(id) { $0.stato = .fatto; $0.adesso = nil }
+        di(id, "Pronto. Se ti piace tocca Pubblica, se no dimmi cosa cambiare." + (avviso.map { " " + $0 } ?? "") + (x.factsChecked == true ? "" : " Ricontrolla i fatti prima di pubblicarlo."), progetto: x.id)
+    }
+
+    // MARK: - 2. Canale nuovo
+
+    private func iniziaCanale(_ tema: String?, _ nome: String?, detto: String, _ store: AppStore) async {
+        if tema == nil, nome == nil, let l = lavori.last(where: { $0.conversazione == qui && $0.nuovo != nil && [.proposto, .aspettaTe, .fermato].contains($0.stato) }) {
+            scheda(l.id)
+            di(l.id, "Avevamo gia' cominciato un canale\(l.nuovo.map { $0.tema.isEmpty ? "" : " su \($0.tema)" } ?? ""): riprendo da li' (per ricominciare scrivi \"annulla\").\n\n" + (l.nuovo?.domanda ?? ""))
+            return
+        }
+        var l = LavoroYT(tipo: .canale, titolo: "Canale nuovo", conversazione: qui)
+        l.nuovo = CanaleGuidato(tema: tema, nome: nome, detto: detto)
+        let id = apri(l)
+        di(id, l.nuovo!.domanda)
+    }
+
+    private func rispostaCanale(_ id: UUID, _ testo: String, store: AppStore) async {
+        guard var n = lavoro(id)?.nuovo else { return }
+        let r = n.rispondi(testo)
+        cambia(id) { $0.nuovo = n }
+        switch r {
+        case .annulla: annulla(id)
+        case .chiedi(let d): di(id, d)
+        case .altriNomi: await proponiNomi(id, altri: true, store); di(id, lavoro(id)?.nuovo?.domanda ?? "")
+        case .avanti, .aggiorna:
+            switch n.passo {
+            case .nome: await proponiNomi(id, altri: false, store); di(id, lavoro(id)?.nuovo?.domanda ?? "")
+            case .riassunto: await riassumi(id, store)
+            default: di(id, n.domanda)
+            }
+        }
+    }
+
+    private func proponiNomi(_ id: UUID, altri: Bool, _ store: AppStore) async {
+        guard let n = lavoro(id)?.nuovo else { return }
+        var nomi: [String] = []
+        if let e = store.engine {
+            struct R: Decodable { let nomi: [String] }
+            let s = "Inventi nomi per canali YouTube: corti (1-3 parole), facili da ricordare, senza numeri, mai nomi di canali o marchi che esistono. Rispondi solo con JSON: {\"nomi\": [\"...\"]}"
+            if let o = try? await e.complete(system: s, prompt: "Tema: \(n.tema)\nPubblico: \(n.pubblico)\nLingua: \(n.nomeLingua)\nProponi 6 nomi." + (n.proposte.isEmpty ? "" : "\nDiversi da: \(n.proposte.joined(separator: ", "))")),
+               let r = try? JSONExtract.object(R.self, from: o) { nomi = CanaleGuidato.nomiBuoni(r.nomi, gia: n.proposte) }
+        }
+        nomi = Array((nomi + CanaleGuidato.nomi(n.tema, gia: n.proposte + nomi, giro: altri ? n.proposte.count / 4 : 0)).prefix(4))
+        var presi: [String] = []
+        if let t = await token(store.channels.first(where: \.isConnected)) { for x in nomi where await LavoriYouTube.occupato(CanaleGuidato.handle(x), token: t) == true { presi.append(x) } }
+        cambia(id) { $0.nuovo?.proposte = nomi; $0.nuovo?.occupati = presi }
+    }
+
+    /// Prepara testi, immagini e idee e mostra tutto insieme.
+    private func riassumi(_ id: UUID, _ store: AppStore) async {
+        guard var n = lavoro(id)?.nuovo else { return }
+        var c = bozza(n)
+        if n.descrizione.isEmpty {
+            if store.engine != nil, let b = await store.team.brand(channel: c, bestTitles: [], trending: []), !b.description.isEmpty { n.descrizione = String(b.description.prefix(1_000)); n.parole = Array(b.keywords.prefix(12)) }
+            else { n.descrizione = n.descrizioneDiRiserva; n.parole = n.paroleDiRiserva }
+        }
+        if n.idee.isEmpty, store.engine != nil { c = bozza(n); n.idee = Array(await store.team.strategist(channel: c, history: [], count: 5).prefix(5)) }
+        await MLXEngine.shared.unload()
+        let dir = "Canali nuovi/\(id.uuidString.prefix(8))", u = store.docs.appendingPathComponent(dir, isDirectory: true)
+        try? FileManager.default.createDirectory(at: u, withIntermediateDirectories: true)
+        let col = Palette.all[n.colori % Palette.all.count].1
+        if let d = FotoProfilo.fai(n.nome, palette: col), (try? d.write(to: u.appendingPathComponent("foto-profilo.jpg"), options: .atomic)) != nil { n.foto = dir + "/foto-profilo.jpg" }
+        if let d = BannerMaker.make(title: n.nome, tagline: String(n.tema.prefix(45)), palette: col), (try? d.write(to: u.appendingPathComponent("copertina.jpg"), options: .atomic)) != nil { n.copertina = dir + "/copertina.jpg" }
+        if Task.isCancelled { return }
+        let voce = VoiceModelStore.isReady ? "naturale, in \(n.nomeLingua)" : "in \(n.nomeLingua) (la voce naturale si scarica da Impostazioni)"
+        cambia(id) { $0.nuovo = n; $0.titolo = "Canale nuovo: \(n.nome)"; $0.righe = n.scheda(voce: voce) }
+        scheda(id)
+    }
+    private func bozza(_ n: CanaleGuidato) -> Channel {
+        var c = Channel(title: n.nome)
+        c.niche = n.tema; c.tone = n.tono; c.language = n.lingua; c.palette = Palette.all[n.colori % Palette.all.count].1
+        c.brief = "Pubblico: \(n.pubblico). Tema: \(n.tema)."
+        return c
+    }
+
+    private func avantiCanale(_ id: UUID, _ store: AppStore) async {
+        guard var n = lavoro(id)?.nuovo else { return }
+        switch n.passo {
+        case .riassunto:
+            var c = bozza(n)
+            c.plan = n.idee.isEmpty ? nil : n.idee
+            store.update(c)
+            store.writeChannelFolder(c)
+            n.locale = c.id; n.inizio = Date(); n.giaMiei = store.channels.map(\.youtubeChannelId).filter { !$0.isEmpty }; n.passo = .crea
+            cambia(id) { $0.nuovo = n; $0.stato = .aspettaTe; $0.canaleId = c.id; $0.righe.append("Fatto nell'app. Adesso tocca a te: YouTube non lascia creare canali alle app.") }
+            scheda(id)
+            guida = GuidaAperta(lavoro: id, voce: nil)
+        case .crea, .collega, .verifica: await collegaNuovo(id, store)
+        case .applica: await applica(id, store)
+        default: if let l = lavoro(id) { di(id, l.nuovo?.domanda ?? "") }
+        }
+    }
+
+    /// "Fatto": il canale c'e', adesso si collega con l'accesso ufficiale e si controlla che sia quello giusto.
+    private func collegaNuovo(_ id: UUID, _ store: AppStore) async {
+        guard let n = lavoro(id)?.nuovo, let loc = n.locale else { return }
+        guard store.channel(loc) != nil else { cambia(id) { $0.stato = .annullato }; di(id, "Il canale non c'e' piu' nell'app: dimmi \"creiamo un canale nuovo\" per rifarlo."); return }
+        cambia(id) { $0.stato = .aspettaTe; $0.nuovo?.passo = .collega; $0.adesso = "Aspetto l'accesso di Google" }
+        if store.channel(loc)?.isConnected != true {
+            di(id, n.domandaCollega)
+            store.errorMessage = nil
+            try? await Task.sleep(nanoseconds: 700_000_000)   // la guida finisce di chiudersi prima dell'accesso
+            await store.connectChannel(into: loc)
+        }
+        adesso(id, nil)
+        guard let c = store.channel(loc), c.isConnected else {
+            let e = store.errorMessage; store.errorMessage = nil
+            // accesso riuscito ma su un canale che l'app aveva gia'
+            di(id, (e.map { "Non collegato: \($0)" } ?? "Hai scelto un canale che era gia' collegato, non quello nuovo.") + "\nScrivi \"fatto\" per riprovare e scegli **\(n.nome)**.")
+            return
+        }
+        let nato = await token(c).asyncMap { await LavoriYouTube.nascita(c.youtubeChannelId, token: $0) } ?? nil
+        switch n.riconosci(id: c.youtubeChannelId, titolo: c.title, creato: nato) {
+        case .nuovo:
+            cambia(id) { $0.nuovo?.passo = .applica; $0.nuovo?.youtube = c.youtubeChannelId; $0.righe.append("Collegato: \(c.title)\(nato == nil ? "" : ", creato adesso")") }
+            di(id, "E' lui: **\(c.title)** e' collegato.\n" + (lavoro(id)?.nuovo?.domanda ?? ""), link: YouTubeLinks.channel(c.youtubeChannelId).absoluteString)
+        case .dubbio(let d):
+            cambia(id) { $0.nuovo?.passo = .verifica; $0.nuovo?.youtube = c.youtubeChannelId }
+            di(id, "Ho collegato un canale, ma \(d). E' quello giusto? \"si'\" lo uso, \"no\" lo scollego.")
+        case .vecchio:
+            scollega(loc, n, store)
+            di(id, "Hai scelto un canale che avevi gia'. Scrivi \"fatto\" e scegli **\(n.nome)**.")
+        }
+    }
+    private func scollega(_ loc: UUID, _ n: CanaleGuidato, _ store: AppStore) {
+        guard var c = store.channel(loc) else { return }
+        Keychain.delete(loc)
+        c.youtubeChannelId = ""; c.accountEmail = ""; c.thumbnailURL = ""; c.title = n.nome
+        store.update(c)
+    }
+
+    /// Un si' o un no mentre si aspetta l'utente.
+    private func conferma(_ id: UUID, si: Bool, store: AppStore) async {
+        guard let n = lavoro(id)?.nuovo else { return }
+        switch (n.passo, si) {
+        case (.verifica, true): cambia(id) { $0.nuovo?.passo = .applica }; di(id, lavoro(id)?.nuovo?.domanda ?? "")
+        case (.verifica, false):
+            if let loc = n.locale { scollega(loc, n, store) }
+            cambia(id) { $0.nuovo?.passo = .crea; $0.nuovo?.youtube = nil }
+            di(id, "Scollegato. Scrivi \"fatto\" quando vuoi riprovare con **\(n.nome)**.")
+        case (.applica, true): await esegui(id, store: store)
+        case (.applica, false):
+            cambia(id) { $0.stato = .fatto; $0.nuovo?.passo = .finito }
+            di(id, "Va bene, online non cambio niente. Il canale e' collegato: dimmi \"fai uno Short\" quando vuoi partire.")
+        case (_, true): di(id, n.domanda)
+        case (_, false): annulla(id)
+        }
+    }
+
+    private func applica(_ id: UUID, _ store: AppStore) async {
+        guard let n = lavoro(id)?.nuovo, let c = n.locale.flatMap({ store.channel($0) }), c.isConnected else { return }
+        guard c.youtubeChannelId == n.youtube else { cambia(id) { $0.nuovo?.passo = .crea }; di(id, "Il canale collegato e' cambiato: scrivi \"fatto\" e ricontrollo."); return }
+        cambia(id) { $0.stato = .inCorso; $0.adesso = "Mando i testi con l'API di YouTube" }
+        do {
+            let t = try await GoogleAuth.shared.accessToken(for: c)
+            if !n.fatti.contains("testi") {
+                try await YouTubeAPI.updateBranding(channelId: c.youtubeChannelId, description: n.descrizione, keywords: n.parole, bannerURL: nil, lingua: String(n.lingua.prefix(2)), token: t)
+                cambia(id) { $0.nuovo?.fatti.append("testi"); $0.righe.append("YouTube ha accettato descrizione e parole chiave") }
+            }
+            try Task.checkCancellation()
+            if !n.fatti.contains("copertina"), let f = n.copertina {
+                adesso(id, "Mando la copertina con l'API di YouTube")
+                let u = try await YouTubeAPI.uploadBanner(file: store.docs.appendingPathComponent(f), token: t)
+                try await YouTubeAPI.updateBranding(channelId: c.youtubeChannelId, description: nil, keywords: nil, bannerURL: u, lingua: String(n.lingua.prefix(2)), token: t)
+                cambia(id) { $0.nuovo?.fatti.append("copertina"); $0.righe.append("YouTube ha accettato la copertina") }
+            }
+            cambia(id) { $0.stato = .fatto; $0.adesso = nil; $0.nuovo?.passo = .finito; $0.link = YouTubeLinks.channel(c.youtubeChannelId).absoluteString }
+            di(id, "**\(c.title)** e' pronto." + (n.idee.isEmpty ? "" : " I primi \(n.idee.count) video sono nel suo calendario.") + " Per ora i video escono \(c.privacy.label.lowercased()): lo cambi in Canali. Apri la sua conversazione dal menu e scrivi \"fai uno Short\".")
+            mostra(YouTubeLinks.channel(c.youtubeChannelId), store)
+        } catch {
+            guard !Task.isCancelled else { return }
+            cambia(id) { $0.stato = .aspettaTe; $0.adesso = nil }
+            di(id, "YouTube non ha accettato tutto: \(error.localizedDescription) Quello gia' fatto resta. Scrivi \"si'\" per riprovare.")
+        }
+    }
+
+    // MARK: - 3. Copertine, lingue, audio
+
+    private func proponi(_ tipo: LavoroYT.Tipo, _ q: Quali, _ cosa: Set<ComandoYouTube.Cosa>, _ lingue: [String], detto: String, _ store: AppStore) async {
+        guard let chat else { return }
+        let c = chat.canaleDellaChat(detto: detto, store: store)
+        let online = store.projects.compactMap { p -> LavoriYouTube.Online? in
+            guard let y = p.youtubeVideoId, c == nil || p.channelId == c?.id, let k = store.channel(p.channelId), k.isConnected else { return nil }
+            return .init(progetto: p.id, youtube: y, titolo: p.youtubeTitle, data: p.publishAt ?? p.createdAt, canale: p.channelId)
+        }
+        guard !online.isEmpty else {
+            let pronti = store.projects.contains { $0.status == .rendered && (c == nil || $0.channelId == c?.id) }
+            chat.post(pronti ? "Non c'e' ancora nessun video online a cui metterle. Quando ne pubblichi uno, copertina e lingue partono da sole." : "Non vedo video pubblicati con l'app su un canale collegato. Posso farlo solo per i video fatti qui.")
+            return
+        }
+        let v = LavoriYouTube.scegli(q, da: online)
+        guard !v.isEmpty else {
+            chat.post("Non trovo quel video fra quelli pubblicati con l'app. Gli ultimi sono:\n" + LavoriYouTube.scegli(.ultimi(5), da: online).map { "• \($0.titolo)" }.joined(separator: "\n")); return
+        }
+        // cosa c'e' gia' su YouTube lo dice YouTube (1 unita' ogni 50 video)
+        var stato: [String: LavoriYouTube.Stato] = [:]
+        for (k, gruppo) in Dictionary(grouping: v, by: \.canale) { if let t = await token(store.channel(k)), let s = try? await LavoriYouTube.stati(gruppo.map(\.youtube), token: t) { stato.merge(s) { a, _ in a } } }
+        func base(_ o: LavoriYouTube.Online) -> String { String((store.channel(o.canale)?.language ?? "it").prefix(2)).lowercased() }
+        func sue(_ o: LavoriYouTube.Online) -> [String] { lingue.isEmpty ? store.channel(o.canale).map { Traduttore.richieste($0).map(\.id) } ?? [] : lingue }
+        if tipo != .copertine, cosa != [.sottotitoli], v.allSatisfy({ sue($0).isEmpty }) {
+            chat.post("In quali lingue? Per esempio: \"\(tipo == .audio ? "prepara gli audio" : "metti le lingue") in inglese e spagnolo\". Poi le tengo anche per i prossimi video del canale."); return
+        }
+        var l = LavoroYT(tipo: tipo, titolo: "", conversazione: qui)
+        l.lingue = lingue
+        switch tipo {
+        case .copertine: l.voci = LavoriYouTube.copertine(v, q, stato: stato)
+        case .lingue: l.voci = LavoriYouTube.lingue(v, q, cosa: cosa, lingue: sue, base: base, stato: stato)
+        default: l.voci = LavoriYouTube.audio(v, lingue: sue, base: base)
+        }
+        guard !l.voci.isEmpty else { chat.post("Su YouTube \(tipo == .copertine ? "le copertine" : "queste lingue") ci sono gia' per tutti. Se vuoi rimandarle scrivi \"a tutti\" o \"agli ultimi 3\"."); return }
+        let quanti = Set(l.voci.compactMap(\.video)).count, video = quanti == 1 ? "1 video" : "\(quanti) video"
+        switch tipo {
+        case .copertine: l.titolo = "Copertine per \(video)"
+        case .lingue: l.titolo = (cosa == [.sottotitoli] ? "Sottotitoli" : "Altre lingue") + " per \(video)"
+        default: l.titolo = "Audio in altre lingue per \(video)"
+        }
+        l.righe = [tipo == .audio ? "I file li faccio io. Per caricarli YouTube non ha un comando per le app: ti apro la pagina giusta e ti guido, un file alla volta." : "Lo faccio con l'API ufficiale di YouTube, non cliccando nelle pagine: qui vedi la risposta vera per ogni riga."]
+        if !lingue.isEmpty { l.righe.append("Da ora tengo queste lingue anche per i prossimi video del canale.") }
+        if tipo == .copertine { l.righe.append("Prendono il posto di quelle che ci sono adesso.") }
+        if l.voci.contains(where: { $0.cosa.hasPrefix("sottotitoli") }), Set(v.map(\.canale)).contains(where: { k in store.channel(k).map { !GoogleAuth.puoSottotitoli($0) } ?? false }) { l.righe.append("Per i sottotitoli Google ti chiedera' un permesso in piu': si apre il suo accesso.") }
+        if let s = LavoriYouTube.spiegaQuota(l.voci) { l.righe.append(s) }
+        scheda(apri(l))
+    }
+
+    /// Le lingue nominate nella frase entrano nel canale (confermate con la scheda), altrimenti il Traduttore le ignorerebbe.
+    private func aggiungiLingue(_ l: LavoroYT, _ store: AppStore) {
+        guard !l.lingue.isEmpty else { return }
+        for k in Set(l.voci.compactMap { v in store.projects.first { $0.id == v.video }?.channelId }) {
+            guard var c = store.channel(k) else { continue }
+            let nuove = l.lingue.filter { !(c.lingueExtra ?? []).contains($0) && $0 != String(c.language.prefix(2)).lowercased() }
+            if !nuove.isEmpty { c.lingueExtra = (c.lingueExtra ?? []) + nuove; store.update(c) }
+        }
+    }
+
+    private func manda(_ id: UUID, _ store: AppStore) async {
+        guard let l = lavoro(id) else { return }
+        cambia(id) { $0.stato = .inCorso; for i in $0.voci.indices where $0.voci[i].stato == .fallita { $0.voci[i].stato = .daFare } }
+        aggiungiLingue(l, store)
+        let tempo = TempoInPiu("lavori-youtube")
+        defer { tempo.fine() }
+        var chiesto: Set<UUID> = [], inSospeso = false
+        for v in lavoro(id)?.voci.filter({ $0.stato == .daFare }) ?? [] {
+            if Task.isCancelled { return }
+            guard let pid = v.video, let y = v.youtube, var p = store.projects.first(where: { $0.id == pid }), let c0 = store.channel(p.channelId), c0.isConnected else { voce(id, v.id, .saltata, "video o canale non piu' collegato"); continue }
+            adesso(id, v.testo)
+            var c = c0
+            // quello che manca si prepara adesso
+            if v.cosa == "copertina", p.thumbnailFile.map({ !FileManager.default.fileExists(atPath: store.videosDir.appendingPathComponent($0).path) }) ?? true { await store.copertineSeMancano(pid) }
+            if v.cosa != "copertina", v.lingua != String(c.language.prefix(2)).lowercased(), !Traduttore.mancanti(p, c).isEmpty { await store.rifaiTraduzioni(pid) }
+            if v.cosa.hasPrefix("sottotitoli"), c.sottotitoliSuYouTube != true || !GoogleAuth.puoSottotitoli(c) {
+                if chiesto.insert(c.id).inserted { await store.accendiSottotitoli(c.id); store.errorMessage = nil }
+                c = store.channel(c.id) ?? c
+                guard GoogleAuth.puoSottotitoli(c) else { voce(id, v.id, .saltata, "Google non ha dato il permesso per i sottotitoli"); continue }
+            }
+            if Task.isCancelled { return }
+            p = store.projects.first { $0.id == pid } ?? p
+            do {
+                let t = try await GoogleAuth.shared.accessToken(for: c)
+                switch try await una(v, p, c, y, t, store) {
+                case .fatta(let n): voce(id, v.id, .fatta, n)
+                case .dopo(let n): voce(id, v.id, .daFare, n); inSospeso = true
+                case .no(let n): voce(id, v.id, .fallita, n)
+                }
+            } catch {
+                if Task.isCancelled { return }
+                switch YouTubeExtra.esito(error) {
+                case .fatto: voce(id, v.id, .fatta, "su YouTube c'era gia'")
+                case .permesso: voce(id, v.id, .fallita, "manca il permesso di Google: in Canali ricollega \(c.title)")
+                case .rifiutato(let m): voce(id, v.id, .fallita, "YouTube ha detto no: " + m + (v.cosa == "copertina" ? " (serve il canale verificato col telefono: youtube.com/verify)" : ""))
+                case .riprova: voce(id, v.id, .daFare, "rete o YouTube occupato: riprovo"); inSospeso = true
+                case .quota:
+                    let q = AppStore.nextQuotaReset()
+                    cambia(id) { $0.stato = .fermato; $0.adesso = nil; $0.riprendiDal = q }
+                    let f = DateFormatter(); f.locale = Locale(identifier: "it_IT"); f.dateFormat = "EEEE 'alle' HH:mm"
+                    di(id, "La quota di YouTube di oggi e' finita. Ne ho fatte \(lavoro(id)?.fatte ?? 0) su \(l.voci.count), il resto riparte da \(f.string(from: q)), quando apri l'app.")
+                    return
+                }
+            }
+        }
+        chiudi(id, inSospeso: inSospeso, store)
+    }
+
+    private enum Una { case fatta(String), dopo(String), no(String) }
+    /// Una cosa sola, mandata e poi riletta da YouTube.
+    private func una(_ v: LavoroYT.Voce, _ p: VideoProject, _ c: Channel, _ y: String, _ t: String, _ store: AppStore) async throws -> Una {
+        let buone = Traduttore.buone(p, c)
+        switch v.cosa {
+        case "copertina":
+            guard let f = p.thumbnailFile, FileManager.default.fileExists(atPath: store.videosDir.appendingPathComponent(f).path) else { return .no("la copertina non c'e': falla dall'Editor") }
+            if p.format == .vertical, try await YouTubeExtra.elaborazione(y, token: t) == "processing" { return .dopo("YouTube sta ancora elaborando lo Short: riprova tra qualche minuto") }
+            try await YouTubeAPI.setThumbnail(videoId: y, file: store.videosDir.appendingPathComponent(f), token: t)
+            let s = try? await LavoriYouTube.stati([y], token: t)[y]
+            return .fatta(s?.copertina == true ? "YouTube conferma: copertina messa" : "YouTube l'ha accettata, puo' metterci qualche minuto")
+        case "testi":
+            guard !buone.isEmpty else { return .no(p.traduzioni?.first { !$0.problemi.isEmpty }.map { "traduzione non riuscita: \($0.problemi[0])" } ?? "traduzioni non pronte (serve il modello AI)") }
+            try await YouTubeExtra.lingue(y, Dictionary(uniqueKeysWithValues: buone.map { ($0.lingua, (titolo: $0.titolo, descrizione: Traduttore.descrizione($0, p))) }), lingua: String(c.language.prefix(2)).lowercased(), token: t)
+            let ci = (try? await LavoriYouTube.stati([y], token: t)[y]?.lingue) ?? nil
+            let nomi = buone.map { Traduttore.lingua($0.lingua)?.nome.lowercased() ?? $0.lingua }.joined(separator: ", ")
+            return .fatta(ci.map { x in buone.allSatisfy { x.contains($0.lingua) } } == true ? "YouTube conferma: \(nomi)" : "YouTube ha accettato: \(nomi)")
+        default:
+            guard let l = v.lingua else { return .no("lingua sconosciuta") }
+            let x = buone.first { $0.lingua == l }
+            guard l == String(c.language.prefix(2)).lowercased() || x != nil else { return .no("traduzione non pronta") }
+            guard p.shots.contains(where: { $0.duration > 0 }) else { return .no("mancano i tempi delle frasi") }
+            try await YouTubeExtra.sottotitoli(y, srt: Sottotitoli.srt(Sottotitoli.pezzi(p.shots, tradotte: x?.righe, lingua: l)), lingua: l, nome: Traduttore.lingua(l)?.proprio ?? l, token: t)
+            return .fatta("YouTube ha accettato i sottotitoli")
+        }
+    }
+
+    private func chiudi(_ id: UUID, inSospeso: Bool, _ store: AppStore) {
+        guard let l = lavoro(id) else { return }
+        let ok = l.voci.filter { $0.stato == .fatta }, male = l.voci.filter { [.fallita, .saltata].contains($0.stato) }
+        cambia(id) { $0.stato = inSospeso ? .fermato : .fatto; $0.adesso = nil; $0.link = ok.first?.youtube.map(LavoriYouTube.pubblica) }
+        di(id, (ok.isEmpty ? "YouTube non ne ha accettata nessuna." : "Fatto: \(ok.count) su \(l.voci.count).") + (male.isEmpty ? "" : " \(male.count) non sono andate: il motivo e' nella scheda.") + (inSospeso ? " Qualcuna aspetta YouTube: tocca Riprendi tra qualche minuto." : ""))
+        guard let y = ok.first?.youtube, let c = ok.first?.video.flatMap({ v in store.projects.first { $0.id == v } }).flatMap({ store.channel($0.channelId) }) else { return }
+        Task {
+            // un video privato o programmato nel pannello (senza accesso) non si vede: c'e' il tasto di Studio nella scheda
+            guard let t = await token(c), let s = try? await LavoriYouTube.stati([y], token: t)[y], s.visibile, let u = URL(string: LavoriYouTube.pubblica(y)) else { cambia(id) { $0.link = LavoriYouTube.studioVideo(y) }; return }
+            mostra(u, store)
+        }
+    }
+    /// Il risultato, nella pagina pubblica: la freccia la scorre, non clicca.
+    private func mostra(_ u: URL, _ store: AppStore) {
+        let b = AgentBrowser.shared
+        guard store.busy == nil, !b.acting, !b.inCompito else { return }
+        b.conversazione = qui
+        b.show(u)
+    }
+
+    private func audio(_ id: UUID, _ store: AppStore) async {
+        guard let l = lavoro(id) else { return }
+        guard VoiceModelStore.isReady else { di(id, "Per gli audio nelle altre lingue serve la voce naturale: scaricala da Impostazioni, poi scrivi \"riprendi\"."); cambia(id) { $0.stato = .fermato; $0.righe.append(Self.fermatoDaTe) }; return }
+        cambia(id) { $0.stato = .inCorso }
+        aggiungiLingue(l, store)
+        for pid in l.voci.filter({ $0.stato == .daFare && $0.file == nil }).compactMap(\.video).reduce(into: [UUID]()) { if !$0.contains($1) { $0.append($1) } } {
+            if Task.isCancelled { return }
+            guard var p = store.projects.first(where: { $0.id == pid }), let c = store.channel(p.channelId) else { continue }
+            adesso(id, "Audio di \"\(p.youtubeTitle)\"")
+            if !Traduttore.mancanti(p, c).isEmpty { await store.rifaiTraduzioni(pid) }
+            if Task.isCancelled { return }
+            await store.preparaAudio(pid)
+            p = store.projects.first { $0.id == pid } ?? p
+            for (i, v) in (lavoro(id)?.voci ?? []).enumerated() where v.video == pid && v.stato == .daFare {
+                let t = p.traduzioni?.first { $0.lingua == v.lingua }
+                if let a = t?.audio, let f = ordinato(a, numero: i + 1, p, c, v, store) { cambia(id) { $0.voci[i].file = f; $0.voci[i].nota = "file pronto, da caricare" } }
+                else { voce(id, v.id, .fallita, t?.problemi.first.map { "traduzione non riuscita: \($0)" } ?? "audio non riuscito: guarda il registro") }
+            }
+        }
+        adesso(id, nil)
+        guard lavoro(id)?.voci.contains(where: { $0.stato == .daFare }) == true else { cambia(id) { $0.stato = .fatto }; di(id, "Nessun file e' venuto bene, quindi non c'e' niente da caricare. I motivi sono nella scheda."); return }
+        cambia(id) { $0.stato = .aspettaTe }
+        scheda(id)
+        prossimoAudio(id)
+    }
+    /// Una cartella sola con i file in ordine e nomi chiari (collegamenti, non copie: non occupano altro spazio).
+    private func ordinato(_ a: String, numero: Int, _ p: VideoProject, _ c: Channel, _ v: LavoroYT.Voce, _ store: AppStore) -> String? {
+        let da = store.docs.appendingPathComponent(a)
+        guard FileManager.default.fileExists(atPath: da.path) else { return nil }
+        let dir = ChannelFolder.folder(c, docs: store.docs).appendingPathComponent("audio da caricare", isDirectory: true)
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        let nome = AppStore.nomeCartella(p).dropFirst(11).prefix(40).trimmingCharacters(in: .whitespaces)
+        let u = dir.appendingPathComponent(String(format: "%02d ", numero) + "\(nome) - \(Traduttore.lingua(v.lingua ?? "")?.nome.lowercased() ?? v.lingua ?? "").m4a")
+        try? FileManager.default.removeItem(at: u)
+        if (try? FileManager.default.linkItem(at: da, to: u)) == nil { try? FileManager.default.copyItem(at: da, to: u) }
+        guard FileManager.default.fileExists(atPath: u.path) else { return a }
+        return String(u.standardizedFileURL.path.dropFirst(store.docs.standardizedFileURL.path.count + 1))
+    }
+    private func prossimoAudio(_ id: UUID) {
+        guard let v = lavoro(id)?.voci.first(where: { $0.stato == .daFare }) else { return }
+        di(id, "Tocca a te: **\(v.testo)**. Apri la guida dalla scheda; quando l'hai caricato scrivi \"fatto\".")
+        guida = GuidaAperta(lavoro: id, voce: v.id)
+    }
+
+    /// "Fatto" detto (o toccato) dall'utente.
+    private func fatto(_ id: UUID, store: AppStore) async {
+        guard let l = lavoro(id), l.stato == .aspettaTe else { return }
+        guida = nil
+        if l.nuovo != nil { if [.crea, .collega].contains(l.nuovo?.passo) { await collegaNuovo(id, store) } else { di(id, l.nuovo?.domanda ?? "") }; return }
+        guard let v = l.voci.first(where: { $0.stato == .daFare }) else { return }
+        // l'API non dice quali tracce audio ci sono: si crede all'utente e lo si scrive cosi'
+        voce(id, v.id, .fatta, "caricato da te")
+        if lavoro(id)?.restano == true { prossimoAudio(id); return }
+        cambia(id) { $0.stato = .fatto }
+        di(id, "Finito: tutti gli audio segnati come caricati. YouTube puo' metterci un po' a mostrarli.")
+    }
+
+    /// La guida di adesso, per la schermata.
+    func passi(_ g: GuidaAperta) -> [GuidaPasso] {
+        guard let l = lavoro(g.lavoro) else { return [] }
+        if let n = l.nuovo { return n.guida }
+        return (l.voci.first { $0.id == g.voce } ?? l.voci.first { $0.stato == .daFare }).map(LavoriYouTube.guidaAudio) ?? []
+    }
+    func apriGuida(_ id: UUID) { if let l = lavoro(id), l.stato == .aspettaTe { guida = GuidaAperta(lavoro: id, voce: l.voci.first { $0.stato == .daFare }?.id) } }
+}
+
+extension CanaleGuidato {
+    var domandaCollega: String { "Si apre l'accesso di Google: scegli l'account e poi il canale **\(nome)**, non un altro." }
+}
+private extension Optional {
+    func asyncMap<T>(_ f: (Wrapped) async -> T) async -> T? { if let x = self { return await f(x) }; return nil }
+}

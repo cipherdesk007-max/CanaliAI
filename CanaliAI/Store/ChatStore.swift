@@ -24,6 +24,8 @@ struct ChatMessage: Identifiable, Codable, Hashable {
     var conversazione: UUID? = ContestoChat.conversazione
     /// Un lavoro da vedere dal vivo invece del testo.
     var attivita: Attivita? = nil
+    /// Scheda di un lavoro su YouTube (Store/LavoriStore.swift).
+    var lavoro: UUID? = nil
 }
 
 /// La chat: parli con l'AI del telefono, lei lavora nell'app e ti manda qui i video.
@@ -100,6 +102,7 @@ final class ChatStore: ObservableObject {
         let mia = ContestoChat.conversazione ?? Conversazione.generale
         let history = messages.di(mia).dropLast().filter { $0.attivita == nil && !$0.text.isEmpty }.suffix(8).map { ($0.fromUser, $0.text) }
         if let r = MediaScena.shared.rispondi(text) { post(r); return }
+        if await LavoriStore.shared.prendi(text, store: store) { return }   // rifare un video, canale nuovo, copertine e lingue
         if Self.isBrowserTask(text) { pages = await naviga(text, store: store); return }
         let urls = LinkReader.links(in: text)
         if !urls.isEmpty {
@@ -167,6 +170,8 @@ final class ChatStore: ObservableObject {
             return store.channels.first { $0.contentMix != .shorts } ?? store.channels.first
         }
         switch a.name {
+        case LavoriStore.azione:
+            if let id = a.value.flatMap({ UUID(uuidString: $0) }) { await LavoriStore.shared.esegui(id, store: store) }
         case "crea_short", "crea_lungo":
             corrente?.azione = a
             if !store.libero { rimanda(a, detto: said, "Sto lavorando (\(store.busy ?? "autopilota")): il video e' in coda, lo faccio appena finisco."); return }

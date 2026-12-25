@@ -292,7 +292,7 @@ final class AppStore: ObservableObject {
     private var avvisati: Set<UUID> = []
 
     /// nil = il modello non ha scritto un testo vero: nessun video (il motivo e' in `createFailure` e in `errorMessage`).
-    func createProject(channel: Channel, topic: String?, slot: Int = 0, kind: VideoKind? = nil, extraResearch: String = "", pagine: [LinkReader.Page] = []) async -> VideoProject? {
+    func createProject(channel: Channel, topic: String?, slot: Int = 0, kind: VideoKind? = nil, extraResearch: String = "", pagine: [LinkReader.Page] = [], guida: String = "") async -> VideoProject? {
         createFailure = ""
         provaAltroArgomento = false
         let chat = ChatStore.shared
@@ -337,9 +337,9 @@ final class AppStore: ObservableObject {
         team.memory.facts = Grounding.pick(team.memory.library, topic: chosen)
         chat.chiudi(ricerca, ok: !team.memory.facts.isEmpty || !WebResearch.enabled, nota: "\(team.memory.facts.count) fatti utili")
         let extraResearch = Fonti.testoUtente(extraResearch, bastano: !pagine.isEmpty && team.memory.facts.count >= Grounding.minFacts)
-        team.memory.extraResearch = extraResearch
+        team.memory.extraResearch = extraResearch + guida   // `guida`: solo la forma, non conta come fonte
         team.memory.scelte = lezioni(per: channel, argomento: chosen, lungo: long)
-        team.memory.research = Grounding.block(team.memory.facts, cite: false) + extraResearch
+        team.memory.research = Grounding.block(team.memory.facts, cite: false) + extraResearch + guida
         if WebResearch.enabled && team.memory.facts.count < Grounding.minFacts && extraResearch.isEmpty {
             // meglio nessun video che un video inventato
             provaAltroArgomento = true
