@@ -86,7 +86,7 @@ enum Grounding {
             let da = Provenienza(sito: "Wikipedia", host: "\(lang).wikipedia.org", tipo: .enciclopedia, punti: 78, lingua: lang, libera: true)
             out.append(Voce(fatti: sentences(a.testo).prefix(400).enumerated().map { i, s in
                 Fact(title: cleanTitle(p.title), text: s, article: numero + out.count, index: i, url: url.absoluteString, da: da, pertinente: sul.titolo && Pertinenza.serie(topic) != nil)
-            }, wikidata: sul.titolo ? p.pageprops?["wikibase_item"] : nil, citate: sul.titolo ? (p.extlinks ?? []).compactMap { URL(string: $0.url.hasPrefix("//") ? "https:" + $0.url : $0.url) } : []))
+            }, wikidata: sul.titolo ? p.pageprops?["wikibase_item"] : nil, citate: sul.titolo || Pertinenza.serie(topic) == nil ? (p.extlinks ?? []).compactMap { URL(string: $0.url.hasPrefix("//") ? "https:" + $0.url : $0.url) } : []))
         }
         return out
     }
@@ -191,15 +191,20 @@ enum Grounding {
             return s - 0.03 * Double(max(0, f.text.split(separator: " ").count - 28))
         }
         let ranked = facts.indices.map { ($0, score($0)) }.sorted { $0.1 != $1.1 ? $0.1 > $1.1 : $0.0 < $1.0 }
-        var taken: [Int] = [], chars = 0
-        for (i, _) in ranked {
+        var taken: [Int] = [], chars = 0, wiki = 0
+        // la voce di Wikipedia e' lunga e vincerebbe sempre: se ci sono altri siti, al primo giro prende al massimo sei posti su dieci
+        func dallaWiki(_ f: Fact) -> Bool { f.da.map { $0.host.hasSuffix("wikipedia.org") || $0.host.hasSuffix("wikidata.org") } ?? true }
+        let altri = facts.contains { !dallaWiki($0) && $0.da?.stato != .voce }
+        for giro in altri ? [0, 1] : [1] { for (i, _) in ranked where !taken.contains(i) {
             if taken.count >= limit { break }
             let f = facts[i]
+            if giro == 0 && (dallaWiki(f) ? wiki >= limit * 6 / 10 : f.da?.stato == .voce) { continue }
             if !f.pertinente && !ScriptParser.overlap(topic + " " + focus, f.text + " " + f.title) { continue }
             if taken.contains(where: { jaccard(tokens[i], tokens[$0]) > 0.5 }) || chars + f.text.count > maxChars { continue }
+            if giro == 0 && dallaWiki(f) { if chars + f.text.count > maxChars * 6 / 10 { continue }; wiki += 1 }
             taken.append(i)
             chars += f.text.count
-        }
+        } }
         return taken.sorted().map { facts[$0] }
     }
 

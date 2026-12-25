@@ -599,7 +599,7 @@ struct AgentTeam {
             return []
         }
         let e = await Fonti.cerca(tema: topic, lingua: channel.language, pagine: pagine.filter { !$0.isVideo }.map(Fonti.pagina))
-        await log("Ricercatore", e.fatti.isEmpty ? "non ho trovato abbastanza fatti" : (e.daMemoria ? "senza rete, uso i fatti in memoria: " : "letto su: ") + e.siti.prefix(8).joined(separator: ", "))
+        await log("Ricercatore", Fonti.detto(e))
         for s in e.scartate.prefix(4) { await log("Ricercatore", "pagina scartata, \(s)") }
         return e.fatti
     }

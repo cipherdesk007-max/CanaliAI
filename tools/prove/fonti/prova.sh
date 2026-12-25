@@ -3,5 +3,5 @@
 set -e
 cd "$(dirname "$0")/../../.."; A=CanaliAI/Agents; T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 ${SWC:-swiftc} $A/{Agents,RuleBook,ScriptParser,LookPicker,LLMEngine,Research,Grounding,ScheduleStudy,Curatore,WebFinder,LinkReader}.swift $A/Fonti/*.swift CanaliAI/Models/{Models,Duello}.swift \
-  CanaliAI/Store/Diario.swift training/distill/Sources/distill/Platform.swift tools/prove/fonti/main.swift -o "$T/prova"
+  CanaliAI/Store/Diario.swift training/distill/Sources/distill/Platform.swift tools/prove/fonti/{main,largo}.swift -o "$T/prova"
 "$T/prova" tools/prove/fonti/pagine
