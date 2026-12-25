@@ -1,22 +1,14 @@
 """Aggancia lo studio al motore senza toccare i suoi file: basta `studio.innesto.innesta(m)` dopo aver creato il Motore, prima della finestra."""
-import asyncio, threading
+import asyncio
 from pathlib import Path
 
 QUI = Path(__file__).resolve().parent
 
 
 def innesta(m):
-    import adattatori
     import gui
     from .studio import Studio
 
-    # la prima volta l'adattatore iniziale si crea da piu' fili insieme (finestra, coda, cavo) e uno cancella la copia dell'altro: uno alla volta
-    attuale, solo_uno = adattatori.attuale, threading.RLock()
-
-    def _attuale():
-        with solo_uno:
-            return attuale()
-    adattatori.attuale = _attuale
     s = m.studio = Studio(m)
 
     # ---- coda: testi e video passano davanti all'addestramento
