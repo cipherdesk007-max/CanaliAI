@@ -9,11 +9,12 @@ import WebKit
 @MainActor
 final class SceneRenderer: NSObject {
     enum RenderError: LocalizedError {
-        case notReady(String), snapshot, writer(String)
+        case notReady(String), snapshot, black, writer(String)
         var errorDescription: String? {
             switch self {
             case .notReady(let why): "La scena 3D non si e' caricata: \(why)"
             case .snapshot: "Impossibile catturare il fotogramma."
+            case .black: "La scena 3D esce nera. Chiudi le altre app, tieni CanaliAI in primo piano e riprova."
             case .writer(let s): "Errore di codifica video: \(s)"
             }
         }
@@ -23,14 +24,16 @@ final class SceneRenderer: NSObject {
     private var webView: WKWebView?
 
     /// Crea una WebView con lo spec e l'inviluppo audio gia' iniettati prima degli script della scena.
-    func makeWebView(spec: SceneSpec, rms: [Float], format: VideoFormat) throws -> WKWebView {
+    func makeWebView(spec: SceneSpec, rms: [Float], low: [Float] = [], format: VideoFormat) throws -> WKWebView {
         let config = WKWebViewConfiguration()
         config.setURLSchemeHandler(SceneSchemeHandler(), forURLScheme: SceneSchemeHandler.scheme)
         let specJSON = String(data: try JSONEncoder().encode(spec), encoding: .utf8)!
         let rmsJSON = "[" + rms.map { String(format: "%.3f", $0) }.joined(separator: ",") + "]"
+        // bassi = battito della musica (le scene pulsano a tempo); senza musica, la voce
+        let lowJSON = low.isEmpty ? "r" : "[" + low.map { String(format: "%.3f", $0) }.joined(separator: ",") + "]"
         let boot = """
         window.__spec = \(specJSON);
-        (function(){ var r = \(rmsJSON); window.__audio = { rate: 60, rms: r, low: r, mid: r, high: r }; })();
+        (function(){ var r = \(rmsJSON); window.__audio = { rate: 60, rms: r, low: \(lowJSON), mid: r, high: r }; })();
         """
         config.userContentController.addUserScript(WKUserScript(source: boot, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         // raccoglie gli errori JavaScript: se la scena non parte, sappiamo perche'
@@ -80,9 +83,12 @@ final class SceneRenderer: NSObject {
     }
 
     /// Rende il video (solo immagine) in `videoURL`. `onFrame` riceve il progresso e un fotogramma di anteprima.
-    func render(spec: SceneSpec, rms: [Float], format: VideoFormat, to videoURL: URL, thumbnail: URL? = nil,
-                onFrame: @escaping (Double, UIImage?) -> Void) async throws {
-        let wv = try makeWebView(spec: spec, rms: rms, format: format)
+    /// Controlla i fotogrammi prima (passata veloce, con correzioni) e durante il rendering; uno Short con difetti nuovi si rifa' una volta sola.
+    /// Restituisce cosa ha trovato e corretto, per il registro.
+    @discardableResult
+    func render(spec: SceneSpec, rms: [Float], low: [Float] = [], format: VideoFormat, to videoURL: URL, thumbnail: URL? = nil,
+                onFrame: @escaping (Double, UIImage?) -> Void) async throws -> [String] {
+        let wv = try makeWebView(spec: spec, rms: rms, low: low, format: format)
         webView = wv
         // La WebView deve essere visibile per disegnare WebGL: la mostriamo a schermo intero durante il rendering.
         let overlay = RenderOverlay(webView: wv, format: format)
@@ -103,6 +109,29 @@ final class SceneRenderer: NSObject {
         let fallback = max(1, spec.shots.reduce(0) { $0 + $1.duration })
         var duration = (try? await wv.evaluateJavaScript("window.__duration")) as? Double ?? fallback
         if !duration.isFinite || duration <= 0 || duration > 900 { duration = fallback }
+
+        var notes: [String] = []
+        overlay.setText("Controllo le immagini: non chiudere l'app")
+        if let q = await SceneQA.preflight(wv, duration: duration) {
+            notes += q.notes(after: false)
+            try Task.checkCancellation()
+        }
+        for attempt in 0..<2 {
+            overlay.setText(attempt == 0 ? "Rendering 3D in corso: non chiudere l'app" : "Correggo le immagini e rifaccio il video: non chiudere l'app")
+            try await encode(wv, spec: spec, duration: duration, format: format, to: videoURL, thumbnail: thumbnail, overlay: overlay, onFrame: onFrame)
+            guard let q = await SceneQA.verdict(wv, repair: attempt == 0 && duration <= SceneQA.maxRedoSeconds), !q.freshList.isEmpty else { break }
+            notes += q.notes(after: true)
+            if q.fixes.isEmpty { break }
+            notes.append("rifaccio il video una volta con le correzioni")
+        }
+        if notes.isEmpty { notes = ["tutto a posto"] }
+        onFrame(1, nil)
+        return notes
+    }
+
+    /// Una passata completa: fotogrammi -> H.264.
+    private func encode(_ wv: WKWebView, spec: SceneSpec, duration: Double, format: VideoFormat, to videoURL: URL, thumbnail: URL?,
+                        overlay: RenderOverlay, onFrame: @escaping (Double, UIImage?) -> Void) async throws {
 
         try? FileManager.default.removeItem(at: videoURL)
         let writer = try AVAssetWriter(outputURL: videoURL, fileType: .mp4)
@@ -140,16 +169,24 @@ final class SceneRenderer: NSObject {
         let total = Int((duration * Double(fps)).rounded())
         // miniatura: il fotogramma in cui il titolo della prima scena e' gia' entrato del tutto
         let thumbFrame = min(total - 1, Int(min(2.2, (spec.shots.first?.duration ?? 3) - 1) * Double(fps)))
+        let qaEvery = SceneQA.frameStep(total: total)
+        var blackRun = 0
+        let started = Date()
         var writerDone = false
         defer { if !writerDone { writer.cancelWriting() } }  // niente file a meta' se qualcosa va storto
         for i in 0..<max(1, total) {
             try Task.checkCancellation()
             let t = Double(i) / Double(fps)
             _ = try await wv.callAsyncJavaScript(
-                "window.seek(t); await new Promise(r => requestAnimationFrame(() => r())); return 1;",
-                arguments: ["t": t], in: nil, contentWorld: .page)
+                "window.seek(t); if (qa && window.__qa) { try { window.__qa.sample(t); } catch (e) {} } await new Promise(r => requestAnimationFrame(() => r())); return 1;",
+                arguments: ["t": t, "qa": i % qaEvery == 0], in: nil, contentWorld: .page)
             while !input.isReadyForMoreMediaData { try await Task.sleep(nanoseconds: 5_000_000) }
             let image = try await wv.takeSnapshot(configuration: snapConfig)
+            if i % qaEvery == 0 {
+                // la pagina puo' disegnare bene e la cattura uscire nera (app in secondo piano, memoria grafica finita): meglio dirlo subito
+                blackRun = SceneQA.isBlack(image) ? blackRun + 1 : 0
+                if blackRun >= 5 { throw RenderError.black }
+            }
             // autoreleasepool: ogni fotogramma 1080x1920 pesa ~8 MB, senza svuotare la memoria cresce fino al crash
             let ok: Bool = autoreleasepool {
                 guard let pool = adaptor.pixelBufferPool, let buffer = Self.pixelBuffer(from: image, pool: pool, size: px) else {
@@ -162,6 +199,11 @@ final class SceneRenderer: NSObject {
                 return true
             }
             if !ok { throw RenderError.writer(writer.error?.localizedDescription ?? "fotogramma \(i)") }
+            // tempo che manca, misurato davvero sui fotogrammi gia' fatti (nei video lunghi puo' essere tanto)
+            if i >= 60, i % 150 == 0 {
+                let left = Date().timeIntervalSince(started) / Double(i + 1) * Double(total - i)
+                if left > 90 { overlay.setText("Rendering 3D, mancano circa \(Int((left / 60).rounded(.up))) min: non chiudere l'app") }
+            }
             if i % 15 == 0 {
                 overlay.setProgress(Double(i + 1) / Double(total))
                 onFrame(Double(i + 1) / Double(total), i % 60 == 0 ? image : nil)
@@ -171,7 +213,6 @@ final class SceneRenderer: NSObject {
         await writer.finishWriting()
         writerDone = true
         if writer.status != .completed { throw RenderError.writer(writer.error?.localizedDescription ?? "finish") }
-        onFrame(1, nil)
     }
 
     private static func pixelBuffer(from image: UIImage, pool: CVPixelBufferPool, size: CGSize) -> CVPixelBuffer? {
@@ -228,6 +269,7 @@ final class RenderOverlay: UIView {
         bar.frame = CGRect(x: 32, y: bottom + 40, width: bounds.width - 64, height: 4)
     }
 
+    func setText(_ s: String) { label.text = s }
     func setProgress(_ f: Double) { bar.setProgress(Float(f), animated: false) }
 }
 
@@ -281,7 +323,7 @@ final class SceneSchemeHandler: NSObject, WKURLSchemeHandler {
     func webView(_ webView: WKWebView, stop task: WKURLSchemeTask) {}
 }
 
-/// Unisce video e voce in un MP4 finale (AAC).
+/// Unisce il video e l'audio gia' mixato (stereo 48 kHz, -14 LUFS) in un MP4 finale con audio AAC a 256 kbit/s.
 enum Muxer {
     static func mux(video: URL, narration: URL, to out: URL) async throws {
         let m4a = narration.deletingPathExtension().appendingPathExtension("m4a")

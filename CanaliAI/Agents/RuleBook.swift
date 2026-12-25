@@ -25,6 +25,105 @@ enum RuleBook {
     - Ogni video deve essere diverso dai precedenti del canale (YouTube penalizza i contenuti ripetitivi).
     """
 
+    /// Regole del gancio e del ritmo, aggiunte alla DOMANDA (non alle istruzioni fisse, che devono restare
+    /// uguali a quelle usate nell'addestramento). Corte: un modello piccolo segue poche regole chiare.
+    static func hookRules(_ hook: HookType?, long: Bool) -> String {
+        guard let hook else { return "" }
+        let start = "\n\nGANCIO (primi 3 secondi): " + (long ? "massimo 16 parole" : "massimo 12 parole") + ", si capisce da solo e mantiene la promessa del titolo. "
+            + "Tipo: \(hook.rawValue), per esempio (non copiarlo) \"\(hook.example)\" Mai iniziare con \"Ciao\", \"Oggi\", \"In questo video\"."
+        let rhythm = long
+            ? "\nRITMO: entro la terza frase di' cosa capira' chi guarda. Chiudi con una curiosita' che si risolve dopo."
+            : "\nRITMO: 5-7 frasi, 60-110 parole in tutto. Ogni frase aggiunge un fatto nuovo. L'ultima frase risponde al gancio e invita a seguire in poche parole."
+        return start + rhythm
+    }
+
+    /// Riempitivi all'inizio del gancio: si tolgono, il resto della frase rimane.
+    private static let fillers = [
+        #"^(?:ciao|salve|hey|ehi|buongiorno|benvenut[oiae]|hola|hello|hi)\b[^,.!?:]{0,40}[,.!?:]\s*"#,
+        #"^(?:allora|dunque|bene|ok|okay)\s*[,.:!]\s+"#,
+        #"^in questo (?:video|short)\s*(?:,|vi|ti)?\s*(?:vedremo|vediamo|parleremo|parliamo|scopriremo|scopriamo|spiego|mostro|spieghero|ti spiego|vi spiego|parlo)?\s*(?:di\s+)?"#,
+        #"^oggi\s*(?:,|vi|ti)?\s*(?:vedremo|vediamo|parleremo|parliamo|scopriremo|scopriamo|spiego|mostro|parlo)\s*(?:di\s+)?"#,
+    ]
+    static func stripFillers(_ s: String) -> String {
+        var out = s
+        for _ in 0..<3 {
+            for f in fillers {
+                let same = ScriptParser.foldSame(out)
+                guard let r = ScriptParser.find(f, in: same) else { continue }
+                let n = same.distance(from: same.startIndex, to: r.upperBound)
+                let rest = String(out.dropFirst(n)).trimmingCharacters(in: .whitespaces)
+                if n > 0 && ScriptParser.words(rest).count >= 2 { out = rest }
+            }
+        }
+        return ScriptParser.capitalized(out)
+    }
+    /// Accorcia solo dove finisce una frase vera (. ! ? …). Mai a una virgola: "Se bevi acqua di mare" da solo non dice niente.
+    /// Se non si puo', il gancio resta com'e' e `hookProblems` lo segnala: lo riscrive il modello.
+    static func shortenHook(_ s: String, limit: Int = 12) -> String {
+        if ScriptParser.spoken(s).count <= limit { return s }
+        if let first = ScriptParser.splitSentences(s).first, (4...limit).contains(ScriptParser.spoken(first).count) { return first }
+        return s
+    }
+    /// "...risposta. Iscriviti al canale e attiva la campanella per non perderti nulla" -> "...risposta. Iscriviti al canale."
+    /// Restano le parole del modello, nella sua lingua: si toglie solo la coda dell'invito. Senza un punto dove tagliare, resta intero.
+    static func shortenInvite(_ s: String) -> String {
+        guard let m = ScriptParser.find(ScriptParser.callToAction, in: s) else { return s }
+        let head = String(s[..<m.lowerBound]), verb = String(s[m])
+        var tail = String(s[m.lowerBound...]), rest = ""
+        if let e = tail.firstIndex(where: { ".!?…".contains($0) }) {
+            rest = String(tail[tail.index(after: e)...])
+            tail = String(tail[...e])
+        }
+        if ScriptParser.spoken(tail).count <= 8 { return s }
+        let after = String(tail.dropFirst(verb.count))
+        guard let c = ScriptParser.find(inviteTail, in: after) else { return s }
+        var short = verb + String(after[..<c.lowerBound])
+        if short.count == verb.count {
+            switch verb.lowercased() {   // il verbo da solo resta appeso
+            case "segui": short += " il canale"
+            case "iscriviti", "iscrivetevi": short += " al canale"
+            case "follow": short += " the channel"
+            default: break
+            }
+        }
+        return head + short + (tail.hasSuffix("!") ? "!" : ".") + rest
+    }
+    /// Dove comincia la parte dell'invito che si puo' togliere ("per scoprire...", "e attiva la campanella...").
+    private static let inviteTail = #"\s*[,;:]\s|\s+(?:per|e|ed|cosi'?|così|se|para|y|si|pour|et|for|to(?!\s+(?:the|our|my|this))|and|so|um|für|und|damit)\s"#
+
+    /// Sistema apertura e chiusura di uno Short (nei video lunghi si tocca solo il primo capitolo, con `stripFillers`).
+    static func fixHook(_ lines: inout [String]) {
+        guard !lines.isEmpty else { return }
+        lines[0] = shortenHook(stripFillers(lines[0]))
+        lines[lines.count - 1] = shortenInvite(lines[lines.count - 1])
+    }
+    /// Difetti che il codice non puo' correggere da solo: vanno al Critico e fanno ritentare lo Sceneggiatore.
+    static func hookProblems(lines: [String], title: String, topic: String = "", long: Bool = false) -> [String] {
+        guard let first = lines.first else { return [] }
+        var out: [String] = []
+        if ScriptParser.spoken(first).count > (long ? 16 : 12) { out.append("gancio troppo lungo") }
+        if !ScriptParser.overlap(title, lines.prefix(long ? 3 : 2).joined(separator: " ")) { out.append("il gancio non mantiene il titolo") }
+        if isOffTopic(lines: lines, title: title, topic: topic) { out.append(offTopic) }
+        if !long {
+            let n = lines.reduce(0) { $0 + ScriptParser.spoken($1).count }
+            if n < 45 { out.append("testo troppo corto (\(n) parole)") }
+            if n > 130 { out.append("testo troppo lungo (\(n) parole)") }
+        }
+        return out
+    }
+
+    /// Difetto che blocca: un video che parla d'altro non si fa.
+    static let offTopic = "il testo non parla dell'argomento"
+    /// Guarda le frasi, non solo il titolo: quando il titolo del modello non va, al suo posto c'e' l'argomento stesso.
+    /// Argomento e testo in lingue diverse (argomento scritto in italiano per un canale inglese) non si possono confrontare.
+    static func isOffTopic(lines: [String], title: String, topic: String) -> Bool {
+        let text = lines.joined(separator: " ")
+        if ScriptParser.content(topic).isEmpty || ScriptParser.overlap(topic, text) { return false }
+        if ScriptParser.overlap(topic, title) && ScriptParser.overlap(title, text) { return false }
+        if let a = ScriptParser.language(topic), let b = ScriptParser.language(text), a != b { return false }
+        return true
+    }
+
     static let maxTitleWords = 6
     static let maxNarrationWords = 22
     static let speechLead = 0.12  // pausa prima di ogni frase (s): breve, ritmo da Short
@@ -38,8 +137,8 @@ enum RuleBook {
     static func enforce(_ p: inout VideoProject, channel: Channel) -> [String] {
         var issues: [String] = []
         if p.shots.isEmpty {
-            issues.append("nessuno shot: aggiunto uno shot di apertura")
-            p.shots = [Shot(style: .reveal, hero: .knot, narration: p.topic, title: p.topic)]
+            // niente testo inventato: senza copione il video non si fa (render lo rifiuta)
+            return ["nessuna scena: il copione manca"]
         }
         let limit = p.isLong ? maxLongShots : maxShots
         if p.shots.count > limit {

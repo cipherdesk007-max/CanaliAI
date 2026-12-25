@@ -1,0 +1,318 @@
+[
+ {
+  "topic": "Il segreto delle piramidi",
+  "mood": "mysterious",
+  "expect": [
+   "cinematic"
+  ]
+ },
+ {
+  "topic": "Come funziona ChatGPT",
+  "expect": [
+   "blueprint"
+  ]
+ },
+ {
+  "topic": "Programmazione e AI",
+  "niche": "programmazione e intelligenza artificiale",
+  "expect": [
+   "blueprint"
+  ]
+ },
+ {
+  "topic": "Orologi da 1 milione",
+  "expect": [
+   "luxury"
+  ]
+ },
+ {
+  "topic": "Ricetta tiramisù",
+  "mood": "warm",
+  "expect": [
+   "pastel"
+  ]
+ },
+ {
+  "topic": "Vulcani d'Islanda",
+  "expect": [
+   "nature"
+  ]
+ },
+ {
+  "topic": "Lutto per il terremoto",
+  "expect": [
+   "documentary",
+   "cinematic"
+  ]
+ },
+ {
+  "topic": "Giochi per bambini",
+  "mood": "warm",
+  "expect": [
+   "pastel"
+  ]
+ },
+ {
+  "topic": "Favole della buonanotte per bimbi",
+  "expect": [
+   "pastel"
+  ]
+ },
+ {
+  "topic": "Il misterioso segreto dei bambini perduti",
+  "expect_not": [
+   "cinematic",
+   "neon",
+   "synthwave"
+  ]
+ },
+ {
+  "topic": "Cose che non sapevi",
+  "channel_look": "luxury",
+  "expect": [
+   "luxury"
+  ]
+ },
+ {
+  "topic": "Cose che non sapevi",
+  "hint": "banana",
+  "expect": [
+   "documentary",
+   "cinematic",
+   "blueprint",
+   "pastel"
+  ]
+ },
+ {
+  "topic": "Cose che non sapevi",
+  "hint": "tecnico",
+  "expect": [
+   "blueprint"
+  ]
+ },
+ {
+  "topic": "Vulcani e animali della foresta",
+  "hint": "neon",
+  "expect": [
+   "nature"
+  ]
+ },
+ {
+  "topic": "Ricetta della torta al cioccolato",
+  "channel_look": "synthwave",
+  "locked": true,
+  "expect": [
+   "synthwave"
+  ]
+ },
+ {
+  "topic": "Hacker e cyberpunk nel futuro",
+  "expect": [
+   "neon"
+  ]
+ },
+ {
+  "topic": "Hacker e cyberpunk nel futuro",
+  "recent": [
+   "documentary",
+   "neon"
+  ],
+  "expect_not": [
+   "neon"
+  ]
+ },
+ {
+  "topic": "Hacker e cyberpunk nel futuro",
+  "recent": [
+   "documentary",
+   "neon"
+  ],
+  "channel_look": "neon",
+  "expect": [
+   "neon"
+  ]
+ },
+ {
+  "topic": "Canzoni degli anni 80",
+  "expect": [
+   "synthwave"
+  ]
+ },
+ {
+  "topic": "Il Nintendo e gli arcade",
+  "expect": [
+   "synthwave"
+  ]
+ },
+ {
+  "topic": "Perché l'inflazione mangia i soldi",
+  "expect": [
+   "documentary"
+  ]
+ },
+ {
+  "topic": "La storia dell'economia",
+  "expect": [
+   "documentary"
+  ]
+ },
+ {
+  "topic": "I buchi neri dell'universo",
+  "expect": [
+   "cinematic"
+  ]
+ },
+ {
+  "topic": "Le stelle più antiche della galassia",
+  "expect": [
+   "cinematic"
+  ]
+ },
+ {
+  "topic": "Il polpo e la balena nell'oceano",
+  "expect": [
+   "nature"
+  ]
+ },
+ {
+  "topic": "Come funziona il motore di un aereo",
+  "expect": [
+   "blueprint"
+  ]
+ },
+ {
+  "topic": "La Ferrari più cara del mondo",
+  "expect": [
+   "luxury"
+  ]
+ },
+ {
+  "topic": "Diamanti e gioielli della regina",
+  "expect": [
+   "luxury"
+  ]
+ },
+ {
+  "topic": "Perché il gatto fa le fusa",
+  "expect": [
+   "pastel",
+   "nature"
+  ]
+ },
+ {
+  "topic": "Gli alberi della foresta parlano",
+  "expect": [
+   "nature"
+  ]
+ },
+ {
+  "topic": "Suicidio: come chiedere aiuto",
+  "expect_not": [
+   "neon",
+   "synthwave",
+   "pastel",
+   "luxury"
+  ]
+ },
+ {
+  "topic": "Tumore: le nuove cure",
+  "expect": [
+   "documentary"
+  ]
+ },
+ {
+  "topic": "La strage dimenticata",
+  "expect": [
+   "cinematic"
+  ]
+ },
+ {
+  "topic": "Alluvione, cronaca di una notte",
+  "expect": [
+   "documentary"
+  ]
+ },
+ {
+  "topic": "The secret of the pyramids",
+  "expect": [
+   "cinematic"
+  ]
+ },
+ {
+  "topic": "How does a car engine work",
+  "expect": [
+   "blueprint"
+  ]
+ },
+ {
+  "topic": "Easy cake recipe",
+  "expect": [
+   "pastel"
+  ]
+ },
+ {
+  "topic": "Volcanoes of Iceland",
+  "expect": [
+   "nature"
+  ]
+ },
+ {
+  "topic": "Luxury watches",
+  "expect": [
+   "luxury"
+  ]
+ },
+ {
+  "topic": "Vulcani d'Islanda",
+  "recent": [
+   "nature",
+   "nature"
+  ],
+  "expect_not": [
+   "nature"
+  ]
+ },
+ {
+  "topic": "Vulcani d'Islanda",
+  "allowed": [
+   "documentary",
+   "cinematic"
+  ],
+  "expect": [
+   "documentary",
+   "cinematic"
+  ]
+ },
+ {
+  "topic": "Come funziona ChatGPT",
+  "recent": [
+   "blueprint",
+   "blueprint"
+  ],
+  "expect_not": [
+   "blueprint"
+  ]
+ },
+ {
+  "topic": "Metaverso e realtà virtuale",
+  "expect": [
+   "neon"
+  ]
+ },
+ {
+  "topic": "L'attacco degli hacker",
+  "mood": "tense",
+  "expect": [
+   "neon"
+  ]
+ },
+ {
+  "topic": "",
+  "expect": [
+   "documentary",
+   "cinematic",
+   "blueprint",
+   "pastel"
+  ]
+ }
+]

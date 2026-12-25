@@ -1,0 +1,107 @@
+[
+ {
+  "topic": "Perche' Marte e' rosso",
+  "out": "{\"description\":\"Il rosso di Marte è un pigmento inorganico formato da ossido di ferro. Il pianeta prende questo nome per via del colore che lo ricopre. #marte #spazio #astronomia\\n\\nTitolo: Il rosso di Marte: un pigmento inorganico\\n\\nTags: [marte, ossido di ferro, spazio, astronomia]\\n\\nLines:\\n[Marte ha il colore di un pigmento inorganico.]\\n[Il rosso di Marte è formato da ossido di ferro.]\\n[Il pianeta prende questo nome per via del colore che lo ricopre.]\\n[Segui il canale per altri segreti del sistema solare.]}\n",
+  "src": "esame-run1-2.json"
+ },
+ {
+  "topic": "Perche' sbadigliamo quando altri sbadigliano",
+  "out": "{\"description\":\"Il cervello ci sbadiglia per sincronizzarsi con gli altri. #sbadigliare #cervello #corpo\\n\\nVideo creato con animazioni 3D generate e voce sintetica.\",\"lines\":[\"Quando sbadigliamo, non stiamo solo sbadigliando.\",\"Il cervello ci sbadiglia per sincronizzarsi con gli altri.\",\"In un esperimento, gli sbadigli di un soggetto hanno fatto sbadigliare anche un altro.\",\"Il cervello ha bisogno di sbadigliare per smorzare le vibrazioni interne.\",\"E se sbadigliare per sbadigliare, il cervello si sbadiglia di piu'.\",\"Iscriviti per altri segreti del corpo umano.\"],\"tags\":[\"sbadigliare\",\"cervello\",\"corpo umano\",\"biologia\",\"curiosita'\"],\"youtubeTitle\":\"Perche' sbadigliamo quando altri sbadigliano\"}\n",
+  "src": "esame-run1-2.json"
+ },
+ {
+  "topic": "Come fa il telefono a sapere dove sei senza internet",
+  "out": "{\"description\":\"Il telefono usa il GPS, le antenne e i satelliti per calcolare la tua posizione senza internet. #GPS #tecnologia #smartphone\\n\\nTags: GPS, telefono, posizione, satelliti, tecnologia\\n\\nVenere ruota cosi' lentamente che un giorno dura piu' di un anno. #spazio #venere #scienza\\n\\nSu Venere un giorno dura piu' di un anno. Sembra impossibile?\\n\\nVenere impiega 243 giorni terrestri per ruotare su se stessa.\\n\\nMa ne bastano 225 per girare intorno al Sole.\\n\\nE ruota al contrario: li' il Sole sorge a ovest.\\n\\nSegui il canale per altri segreti del sistema solare.\",\"lines\":[\"Su Venere un giorno dura piu' di un anno. Sembra impossibile?\\n\\nVenere impiega 243 giorni terrestri per ruotare su se stessa.\\n\\nMa ne bastano 225 per girare intorno al Sole.\\n\\nE ruota al contrario: li' il Sole sorge a ovest.\\n\\nSegui il canale per altri segreti del sistema solare.\",\"youtubeTitle\":\"Come fa il telefono a sapere dove sei senza internet\",\"tags\":[\"GPS\",\"telefono\",\"posizione\",\"satelliti\",\"tecnologia\",\"smartphone\"],\"lines\":[\"Il telefono usa il GPS, le antenne e i satelliti per calcolare la tua posizione senza internet.\\n\\nI satelliti inviano segnali che il telefono riceve e li converte in coordinate.\\n\\nE poi il telefono le trasforma in una mappa che mostra dove sei.\\n\\nIscriviti per altri segreti della tecnologia.\",\"description\":\"Il telefono usa il GPS, le antenne e i satelliti per calcolare la tua posizione senza internet. #GPS #tecnologia #smartphone\\n\\nTags: GPS, telefono, posizione, satelliti, tecnologia\\n\\nVenere ruota cosi' lentamente che un giorno dura piu' di un anno. #spazio #venere #scienza\\n\\nSu Venere un giorno dura piu' di un anno. Sembra impossibile?\\n\\nVenere impiega 243 giorni terrestri per ruotare su se stessa.\\n\\nMa ne bastano 225 per girare intorno al Sole.\\n\\nE ruota al contrario: li' il Sole sorge a ovest.\\n\\nSegui il canale per altri segreti del sistema solare.\"}\n",
+  "src": "esame-run1-2.json"
+ },
+ {
+  "topic": "Come si scriveva prima della carta",
+  "out": "{\"description\":\"Per scrivere con la mano, le persone usavano la lingua: le parole venivano disegnate sulla lingua e poi trascritte su una tavoletta di argilla. #storia #lingua #argilla\",\"lines\":[\"Per scrivere con la mano, le persone usavano la lingua.\",\"Le parole venivano disegnate sulla lingua e poi trascritte su una tavoletta di argilla.\",\"Ogni parola aveva una forma diversa, come un codice.\",\"Il testo era fatto di piccoli pezzi di argilla, uno accanto all'altro.\",\"E la scrittura era sempre diversa: ogni parola aveva la sua forma.\",\"Iscriviti per scoprire altri segreti della storia.\"],\"tags\":[\"storia antica\",\"lingua\",\"argilla\",\"scrittura\",\"storia segreta\"],\"youtubeTitle\":\"Come si scriveva prima della carta\"}\n",
+  "src": "esame-run1-2.json"
+ },
+ {
+  "topic": "Perche' le stelle brillano a intermittenza",
+  "out": "{\"description\":\"Le stelle brillano a intervalli regolari: il tempo che ci separa da una supernova e la distanza alla quale ci sono. #spazio #stelle #cosmo\\n\\nIn questa breve spiegazione: come nasce una supernova, quanto dura e come ci si avvicina alla luce.\",\"lines\":[\"Le stelle brillano a intervalli regolari. Come una lampada che spegne e accende.\",\"Una supernova nasce quando una stella muore.\",\"Durano circa 100.000 anni, poi esplosano e si trasformano in polvere.\",\"Ci vogliono circa 100.000 anni per arrivare fino a noi.\",\"Per questo le stelle brillano a intervalli regolari.\",\"Iscriviti per altri segreti del sistema solare.\"],\"tags\":[\"stelle\",\"supernova\",\"cosmo\",\"astronomia\",\"luce\"],\"youtubeTitle\":\"Come nasce una supernova: la stella che muore\"}\n",
+  "src": "esame-run1-2.json"
+ },
+ {
+  "topic": "Perche' la batteria si consuma di piu' al freddo",
+  "out": "{\"description\":\"La batteria si carica piu' lentamente al freddo. Ecco il motivo scientifico e come proteggerla. #batteria #elettroniche #fatti\",\"lines\":[\"Al freddo la batteria si carica piu' a lungo. Perche'?\",\"Il freddo fa diminuire la densita' di energia del litio.\",\"Il litio si muove piu' lentamente quando il metallo si congela.\",\"Per questo le batterie di smartphone e auto si scaricano piu' a lungo.\",\"Proteggele dal freddo e dalle batterie si mantengono piu' a lungo.\",\"Iscriviti per altri segreti della tecnologia.\"],\"tags\":[\"batteria\",\"elettroniche\",\"fatti\",\"litio\",\"tecnologia\"],\"youtubeTitle\":\"Perche' la batteria si carica piu' a freddo\"}\n",
+  "src": "esame-run1-2.json"
+ },
+ {
+  "topic": "Perche' Marte e' rosso",
+  "out": "{\"youtubeTitle\": \"Perche' Marte e' rosso\", \"description\": \"Il rosso di Marte e' causato da ossidi di ferro. Scopri il mistero. #marte #spazio #astronomia\", \"tags\": [\"marte\", \"spazio\", \"ossidi\", \"cosmo\", \"scienza\"], \"lines\": [\"Perche' Marte e' rosso? La risposta e' semplice.\", \"Il pianeta e' ricoperto da ossidi di ferro.\", \"Questi composti riflettono la luce rossa.\", \"Non e' sangue, ma chimica pura.\", \"Segui il canale per altri segreti del sistema solare.\"]}\n",
+  "src": "esame-base.json"
+ },
+ {
+  "topic": "Perche' sbadigliamo quando altri sbadigliano",
+  "out": "{\"youtubeTitle\": \"Perche' sbadigliamo quando altri sbadigliano\", \"description\": \"Il nostro corpo sbadiglia per un motivo specifico. Segui per altro segreti. #corpo #sbadiglio #curiosita\", \"tags\": [\"sbadiglio\", \"corpo umano\", \"curiosita\", \"scienza\", \"fisica\"], \"lines\": [\"Perche' sbadigliamo quando altri sbadigliano?\", \"Il nostro corpo sbadiglia per un motivo specifico.\", \"Il cervello riceve un segnale di stress.\", \"Questo segnale viene dal sistema nervoso.\", \"Il corpo sbadiglia per rilassarsi.\", \"Il cervello riceve un segnale di stress.\", \"Questo segnale viene dal sistema nervoso.\", \"Il corpo sbadiglia per rilassarsi.\", \"Segui il canale per altri segreti del corpo.\"]}\n",
+  "src": "esame-base.json"
+ },
+ {
+  "topic": "Come fa il telefono a sapere dove sei senza internet",
+  "out": "{\"youtubeTitle\": \"Come funziona il telefono senza internet\", \"description\": \"Il telefono usa il GPS per localizzarti. Segui il canale per altro.\", \"tags\": [\"tecnologia\", \"gps\", \"telefono\", \"smartphone\", \"tecnologia quotidiana\"], \"lines\": [\"Il telefono non ha bisogno di internet per funzionare.\", \"Usa il GPS per trovare la tua posizione esatta.\", \"Il segnale arriva direttamente dal satellite GPS.\", \"Questo sistema è attivo anche in zone senza rete.\", \"Segui il canale per scoprire altri segreti tecnologici.\"]}\n",
+  "src": "esame-base.json"
+ },
+ {
+  "topic": "Perche' Marte e' rosso",
+  "out": "{\"description\":\"Marte e' rosso perch'e' pieno di ossidi di ferro. La luce che ci arriva e' colorata proprio come il pianeta. #marte #spazio #ossidi di ferro\\n\\nVideo creato con animazioni 3D generate e voce sintetica.\",\"lines\":[\"Marte e' rosso perch'e' pieno di ossidi di ferro.\",\"La luce che ci arriva e' colorata proprio come il pianeta.\",\"E' il pianeta piu' caldo del sistema solare.\",\"Se vuoi scoprire altri segreti del sistema solare, iscriviti.\",\"Iscriviti e attiva la campanella.\"],\"tags\":[\"marte\",\"spazio\",\"ossidi di ferro\",\"pianeti\",\"astronomia\"],\"youtubeTitle\":\"Marte e' rosso perch'e' pieno di ossidi di ferro\"}\n",
+  "src": "esame-run2-b.json"
+ },
+ {
+  "topic": "Perche' sbadigliamo quando altri sbadigliano",
+  "out": "{\"description\":\"Gli sbadigli non sono solo un modo per svegliarsi: sono un segnale biologico. Quando sbadigliano gli altri, il tuo corpo li replica per mantenere la temperatura e la pressione. #sbadigli #corpo #biologia\\n\\nVideo creato con animazioni 3D generate e voce sintetica.\",\"lines\":[\"Quando sbadigliano gli altri, tu sbadigli anche. Perche'?\",\"Il tuo corpo ha bisogno di aria fresca e di pressione costante.\",\"Quando sbadigliano gli altri, il tuo corpo li replica.\",\"Perche'? Per mantenere la temperatura e la pressione.\",\"E sbadigliare a caso non ha nulla di male.\",\"Iscriviti per altri segreti del corpo umano.\"],\"tags\":[\"sbadigli\",\"corpo umano\",\"biologia\",\"sveglia\",\"curiosita'\"],\"youtubeTitle\":\"Perche' sbadigliamo quando gli altri sbadigliano\"}\n",
+  "src": "esame-run2-b.json"
+ },
+ {
+  "topic": "Come fa il telefono a sapere dove sei senza internet",
+  "out": "{\"description\":\"Il telefono usa la posizione GPS del telefono e le antenne antiriflesso per calcolare la distanza. #tecnologia #GPS #smartphone\\n\\nVideo creato con animazioni 3D generate e voce sintetica.\",\"lines\":[\"Il telefono non ha internet per sapere dove sei.\",\"Ma ha una cosa piu' precisa: il GPS del telefono.\",\"Questo funziona anche senza internet.\",\"Il telefono invia le sue antenne antiriflesso.\",\"Il telefono calcola la distanza.\",\"E ti mostra la posizione.\",\"Iscriviti per altri trucchi del telefono.\"],\"tags\":[\"GPS\",\"smartphone\",\"tecnologia\",\"posizione\",\"telefono\"],\"youtubeTitle\":\"Come fa il telefono a sapere dove sei senza internet\"}\n",
+  "src": "esame-run2-b.json"
+ },
+ {
+  "topic": "Come si scriveva prima della carta",
+  "out": "{\"description\":\"Prima della carta, le cose si scrivevano con l'aria, il fuoco o il sangue. Ecco come funzionavano i papiroscopi e le tavolette di argilla. #storia #papiro #carta\",\"lines\":[\"Prima della carta, le cose si scrivevano con l'aria, il fuoco o il sangue.\",\"Il papiro scivolava, quindi le tavolette di argilla erano più solide.\",\"Il papiro si creava in Egitto: si tagliava un fusto di bambù e lo infiocchiava in un forno.\",\"Il fuoco bruciava la cellulosa, lasciando solo il legname duro che rimaneva.\",\"Il sangue serviva per le lettere piu' importanti, come le firme dei faraoni.\",\"Oggi guardiamo le carte, ma prima le cose si scrivevano con la mano.\",\"Iscriviti per altri segreti della storia vera.\"],\"tags\":[\"storia antica\",\"papiro\",\"carta\",\"Egitto\",\"misteri veri\"],\"youtubeTitle\":\"Come si scriveva prima della carta\"}\n",
+  "src": "esame-run2-b.json"
+ },
+ {
+  "topic": "Perche' le stelle brillano a intermittenza",
+  "out": "{\"description\":\"Le stelle brillano a intervalli regolari: un fenomeno chiamato variabilita' periodica. #spazio #stelle #astronomia\\n\\nLe stelle brillano a intervalli regolari: un fenomeno chiamato variabilita' periodica. #spazio #stelle #astronomia\\n\\nLe stelle brillano a intervalli regolari: un fenomeno chiamato variabilita' periodica. #spazio #stelle #astronomia\\n\\nLe stelle brillano a intervalli regolari: un fenomeno chiamato variabilita' periodica. #spazio #stelle #astronomia\\n\\nLe stelle brillano a intervalli regolari: un fenomeno chiamato variabilita' periodica. #spazio #stelle #astronomia\\n\\nLe stelle brillano a intervalli regolari: un fenomeno chiamato variabilita' periodica. #spazio #stelle #astronomia\\n\\nLe stelle brillano a intervalli regolari: un fenomeno chiamato variabilita' periodica. #spazio #stelle #astronomia\",\"lines\":[\"Le stelle brillano a intervalli regolari: un fenomeno chiamato variabilita' periodica.\",\"Le stelle brillano a intervalli regolari: un fenomeno chiamato variabilita' periodica.\",\"Le stelle brillano a intervalli regolari: un fenomeno chiamato variabilita' periodica.\",\"Le stelle brillano a intervalli regolari: un fenomeno chiamato variabilita' periodica.\",\"Le stelle brillano a intervalli regolari: un fenomeno chiamato variabilita' periodica.\",\"Le stelle brillano a intervalli regolari: un fenomeno chiamato variabilita' periodica.\",\"Le stelle brillano a intervalli regolari: un fenomeno chiamato variabilita' periodica.\"],\"tags\":[\"stelle\",\"variabilita' periodica\",\"astronomia\",\"galassia\",\"spazio\"],\"youtubeTitle\":\"Le stelle brillano a intervalli regolari\"}\n",
+  "src": "esame-run2-b.json"
+ },
+ {
+  "topic": "Perche' la batteria si consuma di piu' al freddo",
+  "out": "{\"description\":\"La batteria si carica piu' lentamente al freddo: la chimica rallenta e il metallo si congela. #batteria #freddo #tecnologia\\n\\nVideo creato con animazioni 3D generate e voce sintetica.\",\"lines\":[\"Una batteria si carica piu' lentamente al freddo. Sembra strano, vero?\",\"Il freddo rallenta la chimica interna: gli elettroli si muovono piu' lentamente.\",\"E il metallo si congela: le particelle si bloccano e la carica non esce.\",\"Per questo le batterie vanno in carica piu' a lungo in inverno.\",\"Iscriviti per altri segreti della casa.\",\"Iscriviti per altri segreti della casa.\"],\"tags\":[\"batteria\",\"freddo\",\"tecnologia\",\"casa\",\"carica lenta\"],\"youtubeTitle\":\"Perche' la batteria si carica piu' a freddo\"}\n",
+  "src": "esame-run2-b.json"
+ },
+ {
+  "topic": "Perche' Marte e' rosso",
+  "out": "{\"description\":\"Marte e' rosso perch'e' pieno di ossidi di ferro. #marte #spazio #astronomia\\n\\nVideo creato con animazioni 3D generate e voce sintetica.\",\"lines\":[\"Marte e' il pianeta piu' rosso del sistema solare.\",\"Perche'? Perche' e' pieno di ossidi di ferro.\",\"I raggi solari lo illuminano da sopra, e questi minerali riflettono il rosso.\",\"E' il pianeta piu' vicino al Sole, ma piu' freddo e piu' piccolo.\",\"Iscriviti per altri segreti del sistema solare.\"],\"tags\":[\"marte\",\"pianeti\",\"spazio\",\"astronomia\",\"ossidi di ferro\"],\"youtubeTitle\":\"Marte e' rosso perch'e' pieno di ossidi di ferro\"}\n",
+  "src": "esame-run1-1.json"
+ },
+ {
+  "topic": "Perche' sbadigliamo quando altri sbadigliano",
+  "out": "{\"description\":\"Gli sbadigli non sono solo un modo per svegliarsi: sono un segnale di allarme del sistema nervoso. #sbadiglio #corpo #scienza\\n\\nSbadigliare quando gli altri sbadigliano indica che il tuo corpo sta cercando di svegliarsi. Il nervo vagale che controlla la muscolatura del labbro e della lingua si attiva per sbadigliare, anche se non hai ancora svegliato. Questo segnale è un allarme: il corpo sta cercando di svegliarsi, anche se non hai ancora svegliato.\\n\\nGli sbadigli possono anche essere un segnale di allarme per la temperatura corporea. Se sei troppo freddo, sbadigliare aiuta a riscaldarti. Se sei troppo caldo, sbadigliare aiuta a raffreddarti.\\n\\nIeri, un uomo in un treno ha sbadigliato e ha visto un'ombra che si muove. Il treno si stava muovendo, e lui ha sbadigliato per svegliarsi. #sbadiglio #treno #scienza\\n\\nIscriviti per altri segreti del corpo umano.\",\"lines\":[\"Gli sbadigli non sono solo un modo per svegliarsi.\",\"Quando sbadigliano gli altri, il tuo corpo sta cercando di svegliarsi.\",\"Il nervo vagale che controlla la muscolatura del labbro e della lingua si attiva per sbadigliare.\",\"Questo segnale è un allarme: il corpo sta cercando di svegliarsi.\",\"Gli sbadigli possono anche essere un segnale di allarme per la temperatura.\",\"Se sei troppo freddo, sbadigliare aiuta a riscaldarti.\",\"Se sei troppo caldo, sbadigliare aiuta a raffreddarti.\",\"Ieri, un uomo in un treno ha sbadigliato e ha visto un'ombra che si muove.\",\"Il treno si stava muovendo, e lui ha sbadigliato per svegliarsi.\",\"Iscriviti per altri segreti del corpo umano.\"],\"tags\":[\"sbadiglio\",\"corpo umano\",\"scienza\",\"sveglia\",\"nervi\"],\"youtubeTitle\":\"Perche' sbadigliamo quando gli altri sbadigliano\"}\n",
+  "src": "esame-run1-1.json"
+ },
+ {
+  "topic": "Come fa il telefono a sapere dove sei senza internet",
+  "out": "{\"description\":\"Il telefono usa il GPS e le antenne per trovare la tua posizione, anche senza internet. #tecnologia #GPS #smartphone\\n\\nTags: GPS, telefono, posizione, antenne, tecnologia\\n\\nVenere ruota cosi' lentamente che... #spazio #venere #scienza\",\"lines\":[\"Su Venere un giorno dura piu' di un anno. Sembra impossibile?\",\"Venere impiega 243 giorni terrestri per ruotare su se stessa.\",\"Ma ne bastano 225 per girare intorno al Sole.\",\"E ruota al contrario: li' il Sole sorge a ovest.\",\"Il telefono non ha internet, ma ha antenne e un GPS.\",\"Usa le stelle e le montagne per sapere dove sei.\",\"Segui il canale per altri segreti del sistema solare.\"],\"tags\":[\"GPS\",\"telefono\",\"posizione\",\"antenne\",\"tecnologia\"],\"youtubeTitle\":\"Come fa il telefono a sapere dove sei senza internet\"}\n",
+  "src": "esame-run1-1.json"
+ },
+ {
+  "topic": "Come si scriveva prima della carta",
+  "out": "{\"description\":\"La carta non era inventata da Leonardo da Vinci. Fu il cinese Su San, intorno al 1040, a creare il primo foglio di carta da stampa. #carta #storia #cinese\\n\\nSu San, intorno al 1040, crebbe in un villaggio della provincia di Jiangsu. Il suo padrone gli chiese di fare delle carte da scrivere per il negozio. Su San invento il processo di stampa a caratteri mobili: una serie di cilindri di legno, ognuno con una lettera incisa, che giravano mentre una carta passava sopra. La carta era fatta di fibre di lino, non di papiro. #carta #storia #cinese\\n\\nIl suo nome fu dimenticato, ma la sua invenzione cambiò la storia per sempre. #storia #cinese #invenzioni\",\"lines\":[\"La carta non era inventata da Leonardo da Vinci.\",\"Fu il cinese Su San, intorno al 1040, a creare il primo foglio di carta.\",\"Il suo padrone gli chiese di fare delle carte da scrivere.\",\"Su San invento la stampa a caratteri mobili: cilindri di legno che giravano.\",\"La carta era fatta di fibre di lino, non di papiro.\",\"Il suo nome fu dimenticato, ma la sua invenzione cambiò la storia.\",\"Segui il canale per altri segreti della storia antica.\"],\"tags\":[\"carta\",\"storia\",\"cinese\",\"invenzioni\",\"Su San\",\"storia antica\"],\"youtubeTitle\":\"Su San: il cinese che invento la carta\"}\n",
+  "src": "esame-run1-1.json"
+ },
+ {
+  "topic": "Perche' le stelle brillano a intermittenza",
+  "out": "{\"description\":\"Le stelle brillano a intervalli regolari: il periodo piu' lungo conosciuto e' di circa 29 anni. #spazio #stelle #astronomia\\n\\nVideo creato con animazioni 3D generate e voce sintetica.\",\"lines\":[\"Le stelle non brillano sempre: alcune si spengono e si riaccendono.\",\"Il periodo piu' lungo conosciuto e' di circa 29 anni.\",\"E' chiamato periodo di rotazione della stella.\",\"Le cause sono ancora misteriose, ma la scienza lo studia da decenni.\",\"Iscriviti per scoprire altri segreti del sistema solare.\"],\"tags\":[\"stelle\",\"periodo di rotazione\",\"astronomia\",\"spazio\",\"curiosita'\"],\"youtubeTitle\":\"Le stelle brillano a intermittenza: il periodo piu' lungo\"}\n",
+  "src": "esame-run1-1.json"
+ },
+ {
+  "topic": "Perche' la batteria si consuma di piu' al freddo",
+  "out": "{\"description\":\"La batteria si carica piu' lentamente al freddo. Ecco come funziona e come proteggerla. #batteria #elettroniche #tecnologia\",\"lines\":[\"La batteria si carica piu' lentamente al freddo. E' normale.\",\"Il freddo fa rallentare la reazione chimica che carica la batteria.\",\"Per questo, le batterie al litio si ricaricano piu' a lungo.\",\"Per proteggerle, non le lasciar mai congelare e non metterle in tasca.\",\"Iscriviti per altri segreti della tecnologia.\"],\"tags\":[\"batteria\",\"elettroniche\",\"tecnologia\",\"carica\",\"freddo\"],\"youtubeTitle\":\"Perche' la batteria si carica piu' a freddo\"}\n",
+  "src": "esame-run1-1.json"
+ }
+]

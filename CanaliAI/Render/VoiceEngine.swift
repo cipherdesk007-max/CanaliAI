@@ -1,186 +1,261 @@
 import AVFoundation
 
-/// Voci sintetiche offline con AVSpeechSynthesizer (voci "Premium"/"Migliorata" scaricabili da
-/// Impostazioni > Accessibilita' > Contenuto letto > Voci, oppure la tua Voce personale).
-/// Ogni frase viene sintetizzata a parte: la sua durata decide la durata dello shot.
-final class VoiceEngine {
-    static let sampleRate: Double = 44_100
-    static let format = AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: sampleRate, channels: 1, interleaved: false)!
-
+/// Voci di Apple, offline: la migliore installata (Premium, poi Avanzata) o la Voce personale.
+/// Si scaricano da Impostazioni > Accessibilita' > Contenuti letti e pronunciati > Voci.
+final class AVSpeechEngine: SpeechEngine {
+    let name = "Voci Apple"
     private let synth = AVSpeechSynthesizer()
+    private var voice: AVSpeechSynthesisVoice?
+    private var prepared: String?
 
+    // MARK: scelta della voce
+
+    private static func isPersonal(_ v: AVSpeechSynthesisVoice) -> Bool { v.voiceTraits.contains(.isPersonalVoice) }
+    /// Voci "Eloquence" (Eddy, Flo, Nonna...) : robotiche, compaiono anche in italiano con qualita' di base.
+    private static func isRobotic(_ v: AVSpeechSynthesisVoice) -> Bool { v.identifier.lowercased().contains("eloquence") }
+
+    /// Le voci della lingua, dalla migliore. Escluse quelle per gioco; quelle robotiche solo in fondo.
     static func voices(language: String) -> [AVSpeechSynthesisVoice] {
         let prefix = String(language.prefix(2))
-        return AVSpeechSynthesisVoice.speechVoices()
-            .filter { $0.language.hasPrefix(prefix) }
-            .sorted { $0.quality.rawValue > $1.quality.rawValue }
-    }
-
-    static func requestPersonalVoice() async {
-        if #available(iOS 17.0, *) { _ = await AVSpeechSynthesizer.requestPersonalVoiceAuthorization() }
-    }
-
-    /// Sintetizza una frase in un buffer PCM a 44.1 kHz mono.
-    func synthesize(_ text: String, voiceId: String, language: String) async throws -> AVAudioPCMBuffer {
-        let utt = AVSpeechUtterance(string: text)
-        // senza scelta: la voce italiana di qualita' piu' alta installata (Premium/Avanzata), non quella compatta
-        utt.voice = AVSpeechSynthesisVoice(identifier: voiceId) ?? Self.voices(language: language).first
-            ?? AVSpeechSynthesisVoice(language: language)
-        utt.rate = AVSpeechUtteranceDefaultSpeechRate * 1.08
-        utt.postUtteranceDelay = 0
-
-        // frase senza nulla da leggere (solo emoji o punteggiatura): mezzo secondo di silenzio
-        guard text.contains(where: { $0.isLetter || $0.isNumber }) else { return Self.silence(seconds: 0.5) }
-        final class Box: @unchecked Sendable {
-            let lock = NSLock(); var chunks: [AVAudioPCMBuffer] = []; var finished = false
-            func finish(_ cont: CheckedContinuation<Void, Never>) {
-                lock.lock(); defer { lock.unlock() }
-                if !finished { finished = true; cont.resume() }
-            }
+        func score(_ v: AVSpeechSynthesisVoice) -> Int {
+            var s = v.quality == .premium ? 30 : v.quality == .enhanced ? 20 : 10
+            if isRobotic(v) { s -= 9 }
+            if v.language == language { s += 1 }
+            return s
         }
+        return AVSpeechSynthesisVoice.speechVoices()
+            .filter { $0.language.hasPrefix(prefix) && !$0.voiceTraits.contains(.isNoveltyVoice) }
+            .sorted { score($0) != score($1) ? score($0) > score($1) : $0.name < $1.name }
+    }
+
+    /// La voce salvata nel canale, ma se e' solo quella di base e nel frattempo ne e' stata scaricata una migliore, quella.
+    static func choose(_ o: SpeechOptions) -> [AVSpeechSynthesisVoice] {
+        let all = voices(language: o.language)
+        guard !o.voiceId.isEmpty, let saved = AVSpeechSynthesisVoice(identifier: o.voiceId) else { return all }
+        let basic = saved.quality == .default && !isPersonal(saved)
+        if basic, let best = all.first, best.quality != .default { return all }
+        if basic, isRobotic(saved), let best = all.first, !isRobotic(best) { return all }
+        return [saved] + all.filter { $0.identifier != saved.identifier }
+    }
+
+    func notice(options: SpeechOptions) -> String? {
+        guard let v = Self.choose(options).first else {
+            return "Nessuna voce installata per questa lingua. Scaricane una da Impostazioni > Accessibilità > Contenuti letti e pronunciati > Voci."
+        }
+        guard v.quality == .default, !Self.isPersonal(v) else { return nil }
+        let where_ = options.language.hasPrefix("it") ? "Voci > Italiano" : "Voci"
+        return "Sul telefono c'è solo la voce di base (\(v.name)), che suona robotica. Scarica una voce Premium o Avanzata, è gratis: Impostazioni > Accessibilità > Contenuti letti e pronunciati > \(where_). L'app la userà da sola."
+    }
+
+    // MARK: SpeechEngine
+
+    /// Frase di prova nella lingua del canale: la velocita' di una voce si misura solo su parole della sua lingua.
+    private static let trials = [
+        "it": "Ogni giorno milioni di persone guardano lo stesso cielo, ma quasi nessuno si accorge di quello che succede davvero lassù, sopra le nuvole.",
+        "en": "Every day millions of people look at the same sky, but almost nobody notices what is really happening up there, high above the clouds.",
+        "es": "Cada día millones de personas miran el mismo cielo, pero casi nadie se da cuenta de lo que ocurre de verdad allá arriba, sobre las nubes.",
+        "fr": "Chaque jour des millions de personnes regardent le même ciel, mais presque personne ne remarque ce qui se passe vraiment là-haut, au-dessus des nuages.",
+        "de": "Jeden Tag schauen Millionen Menschen in denselben Himmel, aber fast niemand bemerkt, was dort oben über den Wolken wirklich passiert.",
+        "pt": "Todos os dias milhões de pessoas olham para o mesmo céu, mas quase ninguém percebe o que acontece de verdade lá em cima, acima das nuvens.",
+    ]
+    private var speeds: [Double]?
+
+    /// Trova una voce che produce davvero audio e misura una volta sola quanto corre (parole al minuto a due velocita').
+    func prepare(options: SpeechOptions) async throws {
+        let key = options.voiceId + "|" + options.language
+        if prepared == key, voice != nil { return }
+        var candidates = Array(Self.choose(options).prefix(4))
+        if candidates.isEmpty, let v = AVSpeechSynthesisVoice(language: options.language) { candidates = [v] }
+        let lang = String(options.language.prefix(2)).lowercased()
+        for v in candidates {
+            var known = Self.speeds(v, lang)
+            if let trial = Self.trials[lang], known == nil {
+                var wpm: [Double] = []
+                for rate in [0.45, 0.55] {
+                    guard let a = try await render(trial, voice: v, rate: Float(rate), pitch: 1) else { break }
+                    let s = VoiceChain.trim(try VoiceEngine.resample(a.samples, from: a.sampleRate)).samples
+                    guard s.count > 48_000 else { break }
+                    wpm.append(Double(trial.split(separator: " ").count) / (Double(s.count) / AudioClock.rate) * 60)
+                }
+                guard wpm.count == 2 else { AppStore.diary("Voce \(v.name): non produce audio, provo la prossima"); continue }
+                UserDefaults.standard.set(wpm, forKey: Self.speedKey(v, lang))
+                known = wpm
+                AppStore.diary(String(format: "Voce %@: %.0f parole/min a 0.45, %.0f a 0.55", v.name, wpm[0], wpm[1]))
+            } else if Self.trials[lang] == nil {
+                // lingua senza frase di prova: velocita' normale, si controlla solo che la voce mandi audio
+                guard try await render("1, 2, 3, 4, 5.", voice: v, rate: 0.5, pitch: 1) != nil else { AppStore.diary("Voce \(v.name): non produce audio, provo la prossima"); continue }
+            }
+            speeds = known
+            voice = v
+            prepared = key
+            return
+        }
+        throw SpeechError.noAudio(candidates.first?.name ?? options.language)
+    }
+
+    func synthesize(_ text: String, options: SpeechOptions) async throws -> SpeechAudio {
+        try await prepare(options: options)
+        guard let voice else { throw SpeechError.noAudio(options.language) }
+        var rate = 0.5
+        if let w = speeds, w[1] - w[0] > 5 { rate = 0.45 + 0.1 * (options.wordsPerMinute - w[0]) / (w[1] - w[0]) }
+        rate = min(0.60, max(0.42, rate))
+        // seconda prova: a volte il servizio vocale di iOS salta una richiesta
+        for _ in 0..<2 {
+            if let a = try await render(text, voice: voice, rate: Float(rate), pitch: Float(options.pitch)) { return a }
+        }
+        throw SpeechError.noAudio(voice.name)
+    }
+
+    /// "voceVelocita." (senza lingua) era misurata sempre con la frase italiana: chiave nuova = si rimisura.
+    private static func speedKey(_ v: AVSpeechSynthesisVoice, _ lang: String) -> String { "voceVelocita2.\(lang)." + v.identifier }
+    private static func speeds(_ v: AVSpeechSynthesisVoice, _ lang: String) -> [Double]? {
+        guard let a = UserDefaults.standard.array(forKey: speedKey(v, lang)) as? [Double], a.count == 2 else { return nil }
+        return a
+    }
+
+    // MARK: sintesi
+
+    private final class Box: @unchecked Sendable {
+        let lock = NSLock()
+        var chunks: [AVAudioPCMBuffer] = []
+        var frames = 0
+        /// posizione nel testo, byte dichiarati, fotogrammi gia' ricevuti quando il segno e' arrivato
+        var marks: [(offset: Int, bytes: Int, before: Int)] = []
+        var finished = false
+        func finish(_ cont: CheckedContinuation<Void, Never>) {
+            lock.lock(); defer { lock.unlock() }
+            if !finished { finished = true; cont.resume() }
+        }
+        func result() -> (chunks: [AVAudioPCMBuffer], marks: [(offset: Int, bytes: Int, before: Int)]) {
+            lock.lock(); defer { lock.unlock() }
+            return (chunks, marks)
+        }
+    }
+
+    /// nil = la voce non ha mandato audio.
+    private func render(_ text: String, voice: AVSpeechSynthesisVoice, rate: Float, pitch: Float) async throws -> SpeechAudio? {
+        let utt = AVSpeechUtterance(string: text)
+        utt.voice = voice
+        utt.rate = rate
+        utt.pitchMultiplier = pitch
+        utt.postUtteranceDelay = 0
         let box = Box()
         // tempo massimo: alcune voci non mandano il buffer vuoto finale, senza limite si resterebbe fermi
-        let words = text.split(separator: " ").count
-        let timeout = UInt64(max(10, words * 2)) * 1_000_000_000
+        let timeout = UInt64(max(10, text.split(separator: " ").count * 2)) * 1_000_000_000
         await withCheckedContinuation { (cont: CheckedContinuation<Void, Never>) in
-            synth.write(utt) { buffer in
+            synth.write(utt, toBufferCallback: { buffer in
                 guard let pcm = buffer as? AVAudioPCMBuffer else { return }
-                if pcm.frameLength == 0 { box.finish(cont) }
-                else { box.lock.lock(); if !box.finished { box.chunks.append(pcm) }; box.lock.unlock() }
-            }
+                if pcm.frameLength == 0 { box.finish(cont) } else {
+                    box.lock.lock()
+                    if !box.finished { box.chunks.append(pcm); box.frames += Int(pcm.frameLength) }
+                    box.lock.unlock()
+                }
+            }, toMarkerCallback: { markers in
+                box.lock.lock()
+                for m in markers where m.mark == .word { box.marks.append((m.textRange.location, Int(m.byteSampleOffset), box.frames)) }
+                box.lock.unlock()
+            })
             Task { try? await Task.sleep(nanoseconds: timeout); box.finish(cont) }
         }
-        box.lock.lock(); let chunks = box.chunks; box.lock.unlock()
-        if chunks.isEmpty { return Self.silence(seconds: 0.5) }
-        return try Self.convertAndJoin(chunks)
+        let (chunks, marks) = box.result()
+        guard let first = chunks.first else { return nil }
+        let sr = first.format.sampleRate
+        var out: [Float] = []
+        for c in chunks { out.append(contentsOf: Self.floats(c)) }
+        guard out.contains(where: { abs($0) > 0.001 }) else { return nil }
+        let frameBytes = max(1, Int(first.format.streamDescription.pointee.mBytesPerFrame))
+        return SpeechAudio(samples: out, sampleRate: sr, marks: Self.decode(marks, text: text, samples: out, sampleRate: sr, frameBytes: frameBytes))
     }
 
-    static func silence(seconds: Double) -> AVAudioPCMBuffer {
-        let n = AVAudioFrameCount(seconds * sampleRate)
-        let b = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: n)!
-        b.frameLength = n
-        if let p = b.floatChannelData?[0] { p.update(repeating: 0, count: Int(n)) }
-        return b
+    /// `byteSampleOffset` non vale uguale per tutte le voci (dall'inizio della frase o del singolo pezzo, a 16 o 32 bit):
+    /// si prova ogni lettura e si tiene quella piu' vicina a dove le parole si sentono davvero. Se nessuna torna, niente segni.
+    private static func decode(_ marks: [(offset: Int, bytes: Int, before: Int)], text: String, samples: [Float], sampleRate: Double,
+                               frameBytes: Int) -> [SpeechWordMark] {
+        guard !marks.isEmpty, let y = try? VoiceEngine.resample(samples, from: sampleRate) else { return [] }
+        let seg = SpeechText.segments(SpeechText.tokens(text, language: "xx"), whole: true)
+        guard let s = seg.first else { return [] }
+        let (clean, cut) = VoiceChain.trim(y)
+        let shift = Double(cut) / AudioClock.rate
+        let guess = WordTiming.estimate(s, samples: clean).map { $0 + shift }
+        var best: (gap: Double, marks: [SpeechWordMark])?
+        for bytes in Set([frameBytes, 2, 4]) {
+            for relative in [false, true] {
+                let m = marks.map { SpeechWordMark(utf16Offset: $0.offset, seconds: Double($0.bytes / bytes + (relative ? $0.before : 0)) / sampleRate) }
+                guard let t = WordTiming.fromMarks(s, marks: m, length: Double(samples.count) / sampleRate, guess: guess) else { continue }
+                let gap = WordTiming.meanGap(t, guess)
+                if gap < best?.gap ?? 9 { best = (gap, m) }
+            }
+        }
+        return best?.marks ?? []
     }
 
-    /// Un solo convertitore per tutti i pezzi della frase (stesso formato), con fine flusso esplicita:
-    /// niente sillabe tagliate quando la voce non e' a 44.1 kHz.
-    private static func convertAndJoin(_ chunks: [AVAudioPCMBuffer]) throws -> AVAudioPCMBuffer {
-        var samples: [Float] = []
-        guard let first = chunks.first, let conv = AVAudioConverter(from: first.format, to: format) else { return silence(seconds: 0.5) }
-        let totalIn = chunks.reduce(0) { $0 + Int($1.frameLength) }
-        let cap = AVAudioFrameCount(Double(totalIn) * sampleRate / first.format.sampleRate) + 4096
-        guard let out = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: cap) else { return silence(seconds: 0.5) }
-        var idx = 0
+    /// Primo canale in Float, qualunque sia il formato della voce.
+    private static func floats(_ b: AVAudioPCMBuffer) -> [Float] {
+        let n = Int(b.frameLength), step = b.stride
+        if let p = b.floatChannelData?[0] { return (0..<n).map { p[$0 * step] } }
+        if let p = b.int16ChannelData?[0] { return (0..<n).map { Float(p[$0 * step]) / 32_768 } }
+        if let p = b.int32ChannelData?[0] { return (0..<n).map { Float(Double(p[$0 * step]) / 2_147_483_648) } }
+        return []
+    }
+}
+
+/// Punto d'ingresso dell'app: collega il motore vocale, il montaggio audio (AudioPipeline) e il file su disco.
+final class VoiceEngine {
+    /// Il motore da usare. Per una voce neurale basta assegnare qui un altro SpeechEngine (nil = voci di Apple).
+    nonisolated(unsafe) static var makeEngine: () -> SpeechEngine = { AVSpeechEngine() }
+    private let engine: SpeechEngine
+
+    init(engine: SpeechEngine? = nil) { self.engine = engine ?? Self.makeEngine() }
+
+    static func voices(language: String) -> [AVSpeechSynthesisVoice] { AVSpeechEngine.voices(language: language) }
+    static func requestPersonalVoice() async { _ = await AVSpeechSynthesizer.requestPersonalVoiceAuthorization() }
+
+    /// Avviso per l'utente se la voce del canale suonera' male (nil = tutto bene).
+    static func notice(voiceId: String, language: String) -> String? {
+        makeEngine().notice(options: SpeechOptions(voiceId: voiceId, language: language))
+    }
+
+    /// Crea l'audio completo del video (CAF stereo a 48 kHz, -14 LUFS) in `url`.
+    func buildNarration(_ request: NarrationRequest, to url: URL) async throws -> Narration {
+        try? FileManager.default.removeItem(at: url)
+        let settings: [String: Any] = [
+            AVFormatIDKey: kAudioFormatLinearPCM, AVSampleRateKey: AudioClock.rate, AVNumberOfChannelsKey: 2,
+            AVLinearPCMBitDepthKey: 24, AVLinearPCMIsFloatKey: false, AVLinearPCMIsBigEndianKey: false, AVLinearPCMIsNonInterleaved: false,
+        ]
+        let file = try AVAudioFile(forWriting: url, settings: settings, commonFormat: .pcmFormatFloat32, interleaved: false)
+        let result = try await AudioPipeline.build(request, engine: engine, url: url, resample: { try Self.resample($0, from: $1) }) { l, r in
+            guard !l.isEmpty, let b = AVAudioPCMBuffer(pcmFormat: file.processingFormat, frameCapacity: AVAudioFrameCount(l.count)),
+                  let ch = b.floatChannelData else { return }
+            b.frameLength = AVAudioFrameCount(l.count)
+            l.withUnsafeBufferPointer { ch[0].update(from: $0.baseAddress!, count: l.count) }
+            r.withUnsafeBufferPointer { ch[1].update(from: $0.baseAddress!, count: r.count) }
+            try file.write(from: b)
+        }
+        file.close() // il file deve essere chiuso prima che il Muxer lo legga
+        return result
+    }
+
+    /// Mono da qualunque frequenza a 48 kHz, con fine flusso esplicita (niente sillabe tagliate).
+    static func resample(_ x: [Float], from rate: Double) throws -> [Float] {
+        if rate == AudioClock.rate || x.isEmpty { return x }
+        guard let inF = AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: rate, channels: 1, interleaved: false),
+              let outF = AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: AudioClock.rate, channels: 1, interleaved: false),
+              let conv = AVAudioConverter(from: inF, to: outF),
+              let src = AVAudioPCMBuffer(pcmFormat: inF, frameCapacity: AVAudioFrameCount(x.count)),
+              let dst = AVAudioPCMBuffer(pcmFormat: outF, frameCapacity: AVAudioFrameCount(Double(x.count) * AudioClock.rate / rate) + 4_096)
+        else { throw SpeechError.noAudio("(formato \(Int(rate)) Hz)") }
+        src.frameLength = AVAudioFrameCount(x.count)
+        x.withUnsafeBufferPointer { src.floatChannelData![0].update(from: $0.baseAddress!, count: x.count) }
+        conv.sampleRateConverterQuality = AVAudioQuality.max.rawValue
+        var given = false
         var err: NSError?
-        let status = conv.convert(to: out, error: &err) { _, st in
-            if idx < chunks.count { st.pointee = .haveData; idx += 1; return chunks[idx - 1] }
-            st.pointee = .endOfStream; return nil
+        let status = conv.convert(to: dst, error: &err) { _, st in
+            if given { st.pointee = .endOfStream; return nil }
+            given = true
+            st.pointee = .haveData
+            return src
         }
         if status == .error, let err { throw err }
-        if let p = out.floatChannelData?[0] { samples.append(contentsOf: UnsafeBufferPointer(start: p, count: Int(out.frameLength))) }
-        let buf = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: AVAudioFrameCount(max(1, samples.count)))!
-        buf.frameLength = AVAudioFrameCount(samples.count)
-        if !samples.isEmpty {
-            samples.withUnsafeBufferPointer { src in buf.floatChannelData![0].update(from: src.baseAddress!, count: samples.count) }
-        }
-        return buf
-    }
-
-    struct Narration {
-        let url: URL
-        let shotDurations: [Double]
-        /// Secondi di voce effettiva in ogni scena (per i sottotitoli parola per parola).
-        let speechDurations: [Double]
-        /// Inviluppo di volume a 60 campioni/s, iniettato nella scena come window.__audio (le scene pulsano con la voce).
-        let rms: [Float]
-    }
-
-    /// Crea la traccia vocale completa: ogni frase all'inizio del suo shot, poi silenzio fino alla fine dello shot.
-    func buildNarration(lines: [String], voiceId: String, language: String, music: Float = 0.12, seed: Int = 7,
-                        to url: URL) async throws -> Narration {
-        var all: [Float] = []
-        var durations: [Double] = []
-        var speech: [Double] = []
-        let lead = Int(RuleBook.speechLead * Self.sampleRate) // piccola pausa prima di ogni frase
-        for line in lines {
-            let text = line.trimmingCharacters(in: .whitespacesAndNewlines)
-            var shotSamples = [Float](repeating: 0, count: lead)
-            if !text.isEmpty {
-                let b = try await synthesize(text, voiceId: voiceId, language: language)
-                shotSamples.append(contentsOf: UnsafeBufferPointer(start: b.floatChannelData![0], count: Int(b.frameLength)))
-            }
-            speech.append(Double(shotSamples.count - lead) / Self.sampleRate)
-            let seconds = max(RuleBook.minShot, Double(shotSamples.count) / Self.sampleRate + 0.35)
-            // arrotonda a un multiplo di 1/30 s, cosi' audio e fotogrammi restano allineati
-            let rounded = (seconds * 30).rounded(.up) / 30
-            shotSamples.append(contentsOf: [Float](repeating: 0, count: max(0, Int(rounded * Self.sampleRate) - shotSamples.count)))
-            all.append(contentsOf: shotSamples)
-            durations.append(rounded)
-        }
-        // l'inviluppo per le scene si calcola sulla sola voce, prima di aggiungere la musica
-        let voiceOnly = all
-        if music > 0 { Self.addMusicBed(&all, voice: voiceOnly, level: music, seed: seed) }
-
-        try? FileManager.default.removeItem(at: url)
-        let file = try AVAudioFile(forWriting: url, settings: Self.format.settings)
-        let buf = AVAudioPCMBuffer(pcmFormat: Self.format, frameCapacity: AVAudioFrameCount(all.count))!
-        buf.frameLength = AVAudioFrameCount(all.count)
-        all.withUnsafeBufferPointer { buf.floatChannelData![0].update(from: $0.baseAddress!, count: all.count) }
-        try file.write(from: buf)
-        file.close() // il file deve essere chiuso prima che il Muxer lo legga
-
-        let hop = Int(Self.sampleRate / 60)
-        var rms: [Float] = []
-        var i = 0
-        while i < voiceOnly.count {
-            let end = min(voiceOnly.count, i + hop)
-            var s: Float = 0
-            for k in i..<end { s += voiceOnly[k] * voiceOnly[k] }
-            rms.append(sqrt(s / Float(max(1, end - i))))
-            i = end
-        }
-        let peak = max(rms.max() ?? 1, 0.0001)
-        return Narration(url: url, shotDurations: durations, speechDurations: speech, rms: rms.map { min(1, $0 / peak) })
-    }
-
-    /// Musica di sottofondo generata (nessun copyright): accordi lenti di pad con un battito leggero,
-    /// che si abbassano quando parla la voce ("ducking"), con dissolvenza iniziale e finale.
-    static func addMusicBed(_ out: inout [Float], voice: [Float], level: Float, seed: Int) {
-        let sr = Float(sampleRate)
-        // quattro progressioni (semitoni dal La 220 Hz); il seed del video sceglie quale
-        let progressions: [[[Float]]] = [
-            [[0, 3, 7], [-4, 0, 3], [-7, -3, 0], [-2, 2, 5]],
-            [[0, 4, 7], [-3, 0, 4], [-5, -1, 2], [-7, -3, 0]],
-            [[0, 3, 7], [5, 8, 12], [3, 7, 10], [-2, 2, 5]],
-            [[0, 4, 9], [2, 5, 9], [-3, 0, 4], [-5, -1, 2]],
-        ]
-        let prog = progressions[abs(seed) % progressions.count]
-        let bar = Int(sr * 2.4) // un accordo ogni 2,4 s (100 bpm, 4/4)
-        let beat = bar / 4
-        var env: Float = 0
-        let n = out.count
-        for i in 0..<n {
-            let chord = prog[(i / bar) % prog.count]
-            let t = Float(i) / sr
-            var pad: Float = 0
-            for (k, semi) in chord.enumerated() {
-                let f = 220 * powf(2, semi / 12)
-                pad += sinf(2 * .pi * f * t) * 0.5 + sinf(2 * .pi * f * 0.5 * t + Float(k)) * 0.35
-            }
-            pad /= Float(chord.count)
-            // battito morbido sul tempo: un "tum" grave che decade
-            let bt = Float(i % beat) / sr
-            let kick = sinf(2 * .pi * 55 * bt) * expf(-bt * 9) * 0.6
-            // ducking: segue il volume della voce con attacco veloce e rilascio lento
-            let v = abs(i < voice.count ? voice[i] : 0)
-            env = v > env ? env + (v - env) * 0.01 : env * 0.99985
-            let duck = 1 - min(0.7, env * 6)
-            let fade = min(1, t / 1.5) * min(1, Float(n - i) / (sr * 1.5))
-            out[i] += (pad * 0.7 + kick) * level * duck * fade
-        }
-        // limitatore semplice per evitare distorsioni
-        let peak = out.reduce(0) { max($0, abs($1)) }
-        if peak > 0.98 { let k = 0.98 / peak; for i in 0..<n { out[i] *= k } }
+        return Array(UnsafeBufferPointer(start: dst.floatChannelData![0], count: Int(dst.frameLength)))
     }
 }

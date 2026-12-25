@@ -5,45 +5,83 @@
 <title>CanaliAI scene engine</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
 <!--
-  Motore di scene parametrico di CanaliAI.
-  Segue il "page contract" di cinematic-3d-video (MIT): window.seek(t), window.__duration, window.__ready.
+  Motore di scene parametrico di CanaliAI: window.seek(t), window.__duration, window.__ready.
   Gli agenti non scrivono codice: producono uno "spec" JSON (window.__spec) e questa pagina lo trasforma in scene 3D.
   Ogni valore animato e' una funzione pura di t; niente Math.random(), niente Date.now().
+  I caratteri e i colori dei testi arrivano dal look (lib/looks.js) come variabili CSS; solo font di sistema iOS.
 -->
 <style>
-  html, body { margin: 0; height: 100%; background: #04050a; overflow: hidden; -webkit-user-select: none; }
+  html, body { margin: 0; height: 100%; background: #111; overflow: hidden; -webkit-user-select: none; }
   canvas { display: block; }
-  .card {
-    position: absolute; left: 7vw; right: 7vw; color: #fff; pointer-events: none; opacity: 0;
-    font-family: -apple-system, "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
-  }
-  #title {
-    top: 13vh; font-weight: 800; font-size: 6.4vmin; line-height: 1.05; letter-spacing: .05em; text-transform: uppercase;
-    text-shadow: 0 .3vh 1.6vh rgba(0,0,0,.75), 0 0 2.6vh var(--glow, rgba(80,220,255,.5));
-  }
-  #title small { display: block; margin-top: 1.4vh; font-weight: 500; font-size: 2.6vmin; letter-spacing: .3em; opacity: .8; }
-  body.landscape #title { top: 9vh; right: 40vw; font-size: 7.2vmin; }
-  #caption {
-    bottom: 21vh; text-align: center; font-weight: 700; font-size: 4.2vmin; line-height: 1.25;
-    text-shadow: 0 0 1.2vh rgba(0,0,0,.95), 0 .3vh .6vh rgba(0,0,0,.9);
-  }
-  #caption .w { display: inline-block; margin: 0 .6vmin; transform-origin: 50% 70%; opacity: .55; }
-  #caption .w.on { opacity: 1; color: var(--accent, #2de2ff); }
-  #caption .w.done { opacity: 1; }
-  #caption { font-size: 5.4vmin; font-weight: 900; text-transform: uppercase; letter-spacing: .01em;
-    -webkit-text-stroke: .35vmin rgba(0,0,0,.85); paint-order: stroke fill; }
-  body.landscape #caption { bottom: 7vh; font-size: 4.4vmin; }
-  /* barra di avanzamento in alto: chi guarda sa quanto manca (resta di piu' fino alla fine) */
-  #progress { position: fixed; left: 0; top: 0; height: .55vh; width: 0; background: var(--accent, #2de2ff);
-              box-shadow: 0 0 1.2vh var(--accent, #2de2ff); z-index: 5; }
-</style>
+  .card { position: absolute; pointer-events: none; opacity: 0; z-index: 3; box-sizing: border-box; }
+  #scrim { position: absolute; inset: 0 0 auto 0; height: 46vh; z-index: 1; pointer-events: none; opacity: 0; }
+  .dark #scrim, .look-nature #scrim { background: linear-gradient(rgba(0,0,0,.62), rgba(0,0,0,.5) 45%, rgba(0,0,0,0)); }
+  .look-nature #scrim { background: linear-gradient(rgba(12,62,116,.44), rgba(12,62,116,.36) 50%, rgba(12,62,116,0)); }
+  .look-synthwave #scrim { background: linear-gradient(rgba(10,0,40,.42), rgba(10,0,40,.34) 45%, rgba(10,0,40,0)); }
+  .look-blueprint #scrim { display: none; }
+  .landscape #scrim { height: 100vh; width: 56vw; background: linear-gradient(90deg, rgba(0,0,0,.5), rgba(0,0,0,0)); }
+  .light.landscape #scrim { background: none; }
+  .look-nature.landscape #scrim { background: linear-gradient(90deg, rgba(10,32,28,.55), rgba(10,32,28,0)); }
 
+  #title { --fit: 1; top: 14.5vh; left: 7vw; right: 9vw; text-align: var(--align); font-family: var(--font); font-weight: var(--weight); font-style: var(--italic); color: var(--color);
+    font-size: calc(7.6vmin * var(--tsize) * var(--fit)); line-height: 1.08; letter-spacing: calc(var(--spacing) + var(--track, 0em)); text-transform: var(--upper); text-shadow: var(--shadow); }
+  #title.pos-center { top: 38vh; } #title.pos-low { top: 52vh; }
+  #title { text-wrap: balance; } #title .t { display: inline-block; text-wrap: balance; } #title .wd { display: inline-block; white-space: nowrap; } #title .c { display: inline-block; transform-origin: 50% 90%; }
+  #title small { display: block; margin-top: .55em; font-size: 4vmin; line-height: 1.25; font-weight: 600; letter-spacing: .04em; opacity: .92; }
+  .rule #title::before { content: ""; display: block; width: calc(13vmin * var(--rule, 1)); height: 1.3vmin; background: var(--a); margin: 0 0 2.6vmin; }
+  .look-luxury #title::before { height: .35vmin; width: calc(24vmin * var(--rule, 1)); margin: 0 auto 3vmin; }
+  .boxed #title .t, .boxed #title small, #title.plated .t { background: var(--plate); box-shadow: 0 0 0 1.6vmin var(--plate); }
+  .boxed #title { padding: 2.4vmin 3vmin; border: .35vmin solid var(--border); background: var(--plate); right: auto; max-width: 84vw; }
+  .landscape #title { top: 11vh; left: 6vw; right: 50vw; font-size: calc(8.4vmin * var(--tsize) * var(--fit)); text-align: left; }
+  .landscape.look-luxury #title::before { margin-left: 0; }
+  .landscape.boxed #title { right: auto; max-width: 44vw; }
+
+  /* documentario: titolo su strisce di carta, come un cartello editoriale */
+  .look-documentary #title .t { display: inline; background: #fff; box-shadow: 0 0 0 1.5vmin #fff; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+  .look-documentary #title { line-height: 1.28; left: 8.5vw; } .look-documentary #title small { display: table; background: var(--a); color: #fff; opacity: 1; padding: .3em .7em .35em; margin: .8em 0 0 -1.5vmin; }
+  .look-documentary.rule #title::before { margin-left: -1.5vmin; margin-bottom: 3.2vmin; }
+
+  /* i sottotitoli hanno sempre una piastra: si leggono su qualunque scena */
+  #caption { --fit: 1; bottom: 27.5vh; left: 6vw; right: 17vw; text-align: center; }
+  #caption .plate { display: inline-block; box-sizing: border-box; max-width: 100%; white-space: nowrap; padding: .28em .55em .32em; background: var(--plate); border-radius: var(--radius); color: var(--cap); border: .3vmin solid var(--border);
+    font-family: var(--cap-font); font-weight: var(--cap-weight); font-size: calc(6.8vmin * var(--fit)); line-height: 1.22; text-transform: var(--cap-upper); letter-spacing: 0; transform-origin: 50% 60%; }
+  #caption .w { display: inline-block; } #caption .w.on { color: var(--accent); }
+  #caption.noplate .plate { background: none; border-color: transparent; text-shadow: 0 0 1vmin rgba(0,0,0,.95), 0 0 3vmin rgba(0,0,0,.8); }
+  .landscape #caption { bottom: 9vh; left: 12vw; right: 12vw; } .landscape #caption .plate { font-size: calc(5.6vmin * var(--fit)); }
+
+  .look-pastel #title .t, .look-pastel #big b, .look-pastel #big i { filter: drop-shadow(0 0 .5vmin #fff) drop-shadow(0 0 .5vmin #fff) drop-shadow(0 0 1.6vmin #fff); }
+
+  /* numero gigante ed elenco */
+  #big { top: 25.2vh; left: 6vw; right: 6vw; text-align: var(--align); font-family: var(--font); color: var(--color); text-shadow: var(--shadow); transform-origin: 20% 50%; }
+  #big { --bk: 1; --ik: 1; }
+  #big b { display: block; white-space: nowrap; font-size: calc(23vmin * var(--bk)); line-height: .98; font-weight: var(--weight); letter-spacing: -.03em; font-variant-numeric: tabular-nums; color: var(--color); }
+  #big i { display: block; white-space: nowrap; font-style: normal; font-size: calc(7vmin * var(--ik)); line-height: 1.15; font-weight: 700; margin-top: .1em; } #big u, .lab u { display: block; text-decoration: none; font-size: 4.4vmin; line-height: 1.2; font-weight: 600; opacity: .9; margin-top: .3em; }
+  .light #big b { color: var(--a); } .look-nature #big b, .look-pastel #big b { color: var(--color); }
+  .look-documentary #big, .look-nature #big { transform-origin: 0 50%; }
+  .look-documentary #big b, .look-documentary #big i { display: table; background: #fff; padding: 0 .12em .04em; margin: 0; } .look-documentary #big i { padding: .1em .45em .2em; }
+  .landscape #big { top: 34vh; left: 6vw; right: 48vw; text-align: left; } .landscape #big b { font-size: calc(24vmin * var(--bk)); }
+  #big.list { right: 17vw; } .landscape #big.list { right: 46vw; top: 30vh; }
+  #big ol { list-style: none; margin: 0; padding: 0; text-align: left; } #big li { display: table; margin: 0 0 calc(1.8vmin * var(--bk)); padding: calc(1.6vmin * var(--bk)) calc(3.4vmin * var(--bk)) calc(1.8vmin * var(--bk)) calc(1.8vmin * var(--bk)); background: var(--plate); color: var(--cap); border: .3vmin solid var(--border); border-radius: var(--radius); font-family: var(--cap-font); font-size: calc(5.1vmin * var(--bk)); line-height: 1.2; font-weight: 700; text-shadow: none; }
+  #big li em { display: inline-block; font-style: normal; color: var(--accent); min-width: 1.3em; text-align: center; margin-right: .3em; }
+
+  .lab { position: absolute; transform: translate(-50%, -50%); text-align: center; white-space: nowrap; z-index: 2; pointer-events: none; font-family: var(--font); color: var(--color); text-shadow: var(--shadow); }
+  .light .lab { text-shadow: 0 0 .7vmin var(--bg), 0 0 .7vmin var(--bg), 0 0 1.6vmin var(--bg), 0 0 1.6vmin var(--bg); } .look-nature .lab { text-shadow: var(--shadow); }
+  .lab.axis { font-size: 4.2vmin; font-weight: 700; transform: translate(-50%, 0); white-space: normal; line-height: 1.08; } .lab.val { font-size: 5.4vmin; font-weight: 800; }
+  .lab.big b { display: block; font-size: 15.5vmin; line-height: 1; font-weight: var(--weight); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+  .look-synthwave .lab, .look-luxury .lab, .look-cinematic .lab { text-transform: none; }
+  .landscape .lab.val { font-size: 4.3vmin; } .landscape .lab.axis { font-size: 3.5vmin; }
+  .lab.call { transform: translate(0, -100%); font-size: 4vmin; font-weight: 700; text-transform: uppercase; color: var(--a); background: var(--bg); padding: .5vmin 1.6vmin .6vmin 5vmin; border-bottom: .35vmin solid var(--a); } .lab.call s { position: absolute; left: 0; bottom: -.35vmin; width: 1.6vmin; height: 1.6vmin; margin: 0 0 -.65vmin -.8vmin; border-radius: 50%; background: var(--a); }
+  /* barra di avanzamento sottile, del colore del look */
+  #progress { position: fixed; left: 0; top: 0; height: .5vh; width: 0; background: var(--a); z-index: 5; }
+</style>
 </head>
 <body>
+<div id="scrim"></div>
+<div id="labels"></div>
 <div id="title" class="card"></div>
+<div id="big" class="card"></div>
 <div id="caption" class="card"></div>
 <div id="progress"></div>
-
 <script src="scene.bundle.js"></script>
 </body>
 </html>

@@ -5,7 +5,11 @@ Copied unchanged from the npm package `three@0.170.0` (MIT, see `LICENSE`), so s
 - `build/three.module.min.js`
 - the parts of `examples/jsm/` that the starter uses or the references mention, with everything they import:
   post-processing (EffectComposer, RenderPass, UnrealBloomPass, OutputPass, ShaderPass, BokehPass), RoomEnvironment,
-  GLTFLoader and RGBELoader.
+  GLTFLoader and RGBELoader;
+- `examples/jsm/lines/` (LineMaterial, LineSegmentsGeometry, LineSegments2) and
+  `examples/jsm/geometries/RoundedBoxGeometry.js`, used by the scene looks.
+
+`build/` is ignored by git: `tools/build-scene.sh` downloads the core from npm when it is missing.
 
 Need another addon? Copy it (and the relative files it imports) from the same version into `examples/jsm/`:
 

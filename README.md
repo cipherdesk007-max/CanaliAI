@@ -29,7 +29,7 @@ ricomincia ogni N ore.
 
 | Parte | Come funziona | File |
 |---|---|---|
-| **Agenti AI locali** | Cinque ruoli con istruzioni fisse. Rispondono in JSON; se il modello sbaglia, ogni agente ha un ripiego, così la catena non si blocca. | `Agents/Agents.swift` |
+| **Agenti AI locali** | Cinque ruoli con istruzioni fisse. Rispondono in JSON; una risposta scritta male viene recuperata (`Agents/ScriptParser.swift`) o richiesta in un formato più semplice. Se il testo non arriva, il video non si fa e l'app dice perché: mai frasi già pronte. L'aspetto di ogni video lo sceglie `Agents/LookPicker.swift` (regole in `Resources/Rules/looks.json`). | `Agents/Agents.swift` |
 | **Motore AI** | 1) **Apple Intelligence** on-device (iOS 26, nessun download). 2) **MLX** con Qwen3-4B sull'iPhone (~2,3 GB scaricati una volta). 3) **Server di casa** compatibile OpenAI: un Mac con [colibri](https://github.com/JustVugg/colibri) (`coli serve`), Ollama o LM Studio sulla stessa Wi-Fi. 4) Solo modelli predefiniti. | `Agents/LLMEngine.swift` |
 | **Regole** | Le regole di `cinematic-3d-video` (un eroe per scena, camera sempre in movimento, max 6 parole a schermo, scene ≥ 2 s, palette di 3 colori, area sicura degli Shorts) sono istruzioni per gli agenti **e** controlli automatici del QA. | `Agents/RuleBook.swift` |
 | **3D** | Motore Three.js costruito sul template di `cinematic-3d-video` (MIT), con 5 stili: rivelazione titolo, prodotto girevole, volo nel tunnel, città di cubi, sfere astratte. Gli agenti scrivono solo uno *spec* JSON e la pagina lo trasforma in scene. Le scene pulsano col volume della voce. | `Resources/Scene/index.html` |

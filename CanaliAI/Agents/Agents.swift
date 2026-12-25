@@ -8,9 +8,26 @@ struct AgentLog: Identifiable, Hashable {
     let message: String
 }
 
+/// Perche' un video non si puo' fare: testo pronto da mostrare all'utente.
+enum AgentError: LocalizedError {
+    case noModel
+    case engine(String)
+    case rejected(String)
+    var errorDescription: String? {
+        switch self {
+        case .noModel:
+            "Nessun modello AI attivo, quindi non posso scrivere il video. Apri Agenti, scegli il motore \"MLX sull'iPhone\", scarica o importa il modello e riprova."
+        case .engine(let why): "Il modello AI non e' partito, il video non e' stato fatto. Motivo: \(why)"
+        case .rejected(let why): why
+        }
+    }
+}
+
 /// La squadra di agenti. Ognuno ha un ruolo, istruzioni fisse (RuleBook), un esempio di risposta
-/// (i modelli piccoli seguono molto meglio un esempio concreto che una descrizione) e un ripiego
-/// deterministico: se il motore AI non c'e' o risponde male, la catena non si blocca mai.
+/// (i modelli piccoli seguono molto meglio un esempio concreto che una descrizione).
+/// Il testo del video lo scrive SOLO il modello: una risposta scritta male si recupera (ScriptParser), poi si
+/// richiede in un formato piu' semplice; se non basta la catena si ferma con un errore chiaro (AgentError).
+/// Mai un video con frasi gia' pronte. Scene e colori invece hanno sempre un ripiego deterministico.
 ///
 ///   Analista -> Stratega -> Sceneggiatore <-> Critico -> Regista -> QA -> Editore
 struct AgentTeam {
@@ -29,6 +46,11 @@ struct AgentTeam {
         var bestViews: Int = 0
         /// Fatti trovati dal Ricercatore sul web per l'argomento di questo video.
         var research: String = ""
+        /// Tipo di gancio per questo video (nil = nessuna regola in piu', come nei dati di addestramento).
+        var hook: HookType? = nil
+        /// Forme d'apertura degli ultimi video (dal piu' nuovo) e seme: servono a non fare video tutti uguali.
+        var recentHeroes: [HeroShape] = []
+        var seed: Int = 0
         /// I video piu' visti dell'ultimo mese nella nicchia (YouTube): ispirazione per lo Stratega, mai da copiare.
         var trending: [String] = []
         var trendingBlock: String {
@@ -40,26 +62,59 @@ struct AgentTeam {
         }
     }
 
-    /// Chiede JSON al motore e lo decodifica. Se il JSON non va, riprova una volta mostrando l'errore al modello.
-    private func ask<T: Decodable>(_ type: T.Type, agent: String, system: String, prompt: String) async -> T? {
-        await record?(agent, PromptRecord(system: system, prompt: prompt))
-        guard let engine else { return nil }
-        var lastError = ""
-        for attempt in 0..<2 {
+    /// Un tentativo: il primo di ogni agente usa le stesse parole dell'addestramento, i successivi sono piu' semplici.
+    struct Attempt {
+        var system: String
+        var prompt: String
+    }
+
+    /// Prova i tentativi finche' `parse` accetta una risposta. nil = il modello ha risposto ma mai in modo utilizzabile.
+    /// Lancia solo se il motore non c'e' o non parte: ritentare non servirebbe.
+    private func ask<R>(_ agent: String, _ attempts: [Attempt], parse: (String) -> R?) async throws -> R? {
+        guard let first = attempts.first else { return nil }
+        await record?(agent, PromptRecord(system: first.system, prompt: first.prompt))
+        guard let engine else { throw AgentError.noModel }
+        var answered = false
+        for (i, a) in attempts.enumerated() {
+            try Task.checkCancellation()
             do {
-                let p = attempt == 0 ? prompt : prompt + "\n\nLa tua risposta precedente non era JSON valido (\(lastError.prefix(160))). Rispondi SOLO con il JSON, senza testo prima o dopo."
-                let text = try await engine.complete(system: system, prompt: p)
-                return try JSONExtract.object(type, from: text)
+                let text = try await engine.complete(system: a.system, prompt: a.prompt)
+                answered = true
+                if let r = parse(text) {
+                    if i > 0 { await log(agent, "risposta buona al tentativo \(i + 1)") }
+                    return r
+                }
+                // la risposta scartata resta nel registro: serve per capire perche'
+                let shown = text.replacingOccurrences(of: "\n", with: " ").prefix(500)
+                await log(agent, "tentativo \(i + 1) di \(attempts.count) scartato (\(text.count) caratteri): \(shown)")
             } catch let e as LLMError {
-                lastError = e.localizedDescription
-                if case .unavailable = e { break }
+                if case .unavailable(let why) = e { throw AgentError.engine(why) }
+                await log(agent, "tentativo \(i + 1) non riuscito: \(e.localizedDescription)")
+            } catch is CancellationError {
+                throw CancellationError()
             } catch {
-                lastError = error.localizedDescription
-                break
+                await log(agent, "tentativo \(i + 1) non riuscito: \(error.localizedDescription)")
+                if i == attempts.count - 1 && !answered { throw AgentError.engine(error.localizedDescription) }
             }
         }
-        await log(agent, "\(engine.name): \(lastError)")
         return nil
+    }
+
+    /// Per gli agenti che non scrivono il testo del video: se non rispondono si va avanti senza (nil).
+    private func askOptional<R>(_ agent: String, system: String, prompt: String, tries: Int = 2, parse: (String) -> R?) async -> R? {
+        var list = [Attempt(system: system, prompt: prompt)]
+        if tries > 1 {
+            list.append(Attempt(system: system, prompt: prompt + "\n\nRispondi SOLO con il JSON completo, come nell'esempio, senza testo prima o dopo."))
+        }
+        do { return try await ask(agent, list, parse: parse) } catch {
+            await log(agent, error.localizedDescription)
+            return nil
+        }
+    }
+
+    private static func plainSystem(_ channel: Channel) -> String {
+        "Sei uno sceneggiatore. Scrivi testi da leggere ad alta voce, frasi brevi e fatti veri. Lingua: \(channel.language). "
+            + "Rispondi solo con le righe richieste, senza JSON e senza commenti."
     }
 
     private static let jsonOnly = "Rispondi solo con un oggetto JSON valido, senza markdown e senza testo prima o dopo."
@@ -91,13 +146,24 @@ struct AgentTeam {
         Esempio di risposta:
         {"niche": "misteri della storia antica", "tone": "narrativo e coinvolgente", "language": "it-IT", "palette": "sunset", "format": "vertical"}
         """
-        return await ask(Profile.self, agent: "Analista", system: system, prompt: prompt)
+        return await askOptional("Analista", system: system, prompt: prompt) { ScriptParser.decode(Profile.self, $0) }
     }
 
-    // 1. STRATEGA: argomenti nuovi e specifici, mai ripetuti
+    // 1. STRATEGA: argomenti nuovi e specifici, mai ripetuti. [] = nessuna idea (il motivo e' nel registro)
     func strategist(channel: Channel, history: [String], count: Int, performance: [(String, Int)] = [], long: Bool = false) async -> [String] {
+        do { return try await ideas(channel: channel, history: history, count: count, performance: performance, long: long) } catch {
+            await log("Stratega", error.localizedDescription)
+            return []
+        }
+    }
+
+    /// Gli esempi dei prompt: se il modello li ricopia su un canale che parla d'altro, si scartano.
+    private static let topicExamples = ["Perche' su Venere un giorno dura piu' di un anno", "La stella che si e' spenta prima che la vedessimo",
+                                        "Come fa ChatGPT a scrivere: spiegato da zero", "Perche' l'AI a volte inventa le cose"]
+
+    /// Come `strategist`, ma dice perche' non ci sono idee.
+    func ideas(channel: Channel, history: [String], count: Int, performance: [(String, Int)] = [], long: Bool = false) async throws -> [String] {
         await log("Stratega", "cerco \(count) idee \(long ? "per un video lungo" : "per uno Short") per \(channel.title)")
-        struct Ideas: Decodable { let topics: [String] }
         let system = "Sei lo stratega editoriale di un canale YouTube di video brevi. Trovi argomenti che fanno fermare lo scorrimento. " + Self.jsonOnly + "\n" + RuleBook.writerRules
         let prompt = """
         Canale: \(channel.title)
@@ -129,15 +195,26 @@ struct AgentTeam {
         Esempio di risposta per un canale sull'intelligenza artificiale:
         {"topics": ["Come fa ChatGPT a scrivere: spiegato da zero", "Perche' l'AI a volte inventa le cose"]}
         """
-        if let r = await ask(Ideas.self, agent: long ? "Stratega lungo" : "Stratega", system: long ? system.replacingOccurrences(of: "di video brevi", with: "") : system,
-                             prompt: long ? longPrompt : prompt), !r.topics.isEmpty {
-            let fresh = r.topics.filter { t in !history.contains { $0.caseInsensitiveCompare(t) == .orderedSame } }
-            if !fresh.isEmpty { return Array(fresh.prefix(count)) }
+        let about = channel.niche + " " + (channel.brief ?? "")
+        func usable(_ text: String) -> [String]? {
+            let fresh = ScriptParser.topics(text).filter { t in
+                !history.contains { ScriptParser.similar($0, t) }
+                    && !(Self.topicExamples.contains { ScriptParser.similar($0, t) } && !ScriptParser.overlap(t, about))
+            }
+            return fresh.isEmpty ? nil : Array(fresh.prefix(count))
         }
-        await log("Stratega", "motore AI non disponibile: uso idee predefinite")
-        let angles = ["il fatto che quasi nessuno conosce", "il mito da sfatare", "la domanda che tutti si fanno",
-                      "il record piu' incredibile", "l'errore piu' comune", "come funziona davvero"]
-        return (0..<count).map { "\(channel.niche.capitalized): \(angles[(history.count + $0) % angles.count])" }
+        let plain = """
+        Canale: \(channel.title)
+        Nicchia: \(channel.niche)\(channel.brief.map { "\nCosa vuole il proprietario: \($0)" } ?? "")
+        Gia' fatti, da non ripetere: \(history.suffix(20).joined(separator: "; "))
+
+        Scrivi \(max(3, count)) argomenti nuovi per \(long ? "video lunghi" : "video brevi") di questo canale. Uno per riga, numerati, tra 5 e 12 parole, precisi e veri.
+        Scrivi solo le righe numerate.
+        """
+        let main = Attempt(system: long ? system.replacingOccurrences(of: "di video brevi", with: "") : system, prompt: long ? longPrompt : prompt)
+        let simple = Attempt(system: Self.plainSystem(channel), prompt: plain)
+        if let r = try await ask(long ? "Stratega lungo" : "Stratega", [main, simple, simple], parse: usable) { return r }
+        throw AgentError.rejected("Lo Stratega non ha trovato un argomento nuovo per \(channel.title). Scrivi tu l'argomento, oppure descrivi meglio la nicchia del canale.")
     }
 
     /// Cosa ha funzionato sul canale: i video piu' visti guidano le idee nuove (stesso tipo di curiosita', non stesso argomento).
@@ -149,6 +226,29 @@ struct AgentTeam {
         return "I video che sono andati MEGLIO su questo canale: \(top). Proponi argomenti con lo stesso tipo di fascino.\nQuelli andati PEGGIO (evita quel genere): \(low)."
     }
 
+    // 0c. ART DIRECTOR: un suggerimento su aspetto, atmosfera e gancio. Decidono le regole (LookPicker): se tace non succede niente.
+    struct ArtHint {
+        var look: String?
+        var mood: String?
+        var hook: String?
+    }
+    func artDirector(topic: String, channel: Channel) async -> ArtHint {
+        let system = "Sei l'art director. Scegli lo stile visivo, l'emozione e il tipo di gancio per il video. Rispondi solo JSON."
+        let prompt = """
+        Argomento: \(topic)
+        Nicchia: \(channel.niche)
+        look: \(VideoLook.allCases.map(\.rawValue).joined(separator: ", "))
+        mood: \(VideoMood.allCases.map(\.rawValue).joined(separator: ", "))
+        hook: \(HookType.allCases.map(\.rawValue).joined(separator: ", "))
+
+        Esempi:
+        Il segreto delle piramidi -> {"look": "cinematic", "mood": "mysterious", "hook": "domanda"}
+        Come funziona un motore -> {"look": "blueprint", "mood": "calm", "hook": "fatto"}
+        """
+        let r = await askOptional("Art director", system: system, prompt: prompt, tries: 1) { ScriptParser.loose($0)?.value }
+        return ArtHint(look: r?.get(["look"])?.string, mood: r?.get(["mood"])?.string, hook: r?.get(["hook"])?.string)
+    }
+
     // 2. SCENEGGIATORE: narrazione per scena + metadati YouTube
     struct Script: Decodable {
         let youtubeTitle: String
@@ -156,7 +256,8 @@ struct AgentTeam {
         let tags: [String]
         let lines: [String]
     }
-    func screenwriter(topic: String, channel: Channel, feedback: String? = nil) async -> Script {
+    /// Lancia AgentError se il modello non scrive un copione vero: il video non si fa.
+    func screenwriter(topic: String, channel: Channel, feedback: String? = nil) async throws -> Script {
         await log("Sceneggiatore", feedback == nil ? "scrivo il copione: \(topic)" : "riscrivo il copione con i consigli del Critico")
         let system = "Sei uno sceneggiatore di YouTube Shorts di successo. Scrivi testi da leggere ad alta voce: ritmo, frasi corte, nessuna parola inutile. " + Self.jsonOnly + "\n" + RuleBook.writerRules
         var prompt = """
@@ -176,48 +277,71 @@ struct AgentTeam {
         if let best = memory.bestScript {
             prompt += "\n\nIl video piu' visto di questo canale (\(memory.bestViews) visualizzazioni) aveva questo copione: imitane ritmo e stile, NON l'argomento:\n\(best)"
         }
-        prompt += memory.research + memory.lessonsBlock
+        prompt += RuleBook.hookRules(memory.hook, long: false) + memory.research + memory.lessonsBlock
         if let feedback { prompt += "\n\nConsigli del Critico da applicare: \(feedback)" }
-        if let s = await ask(Script.self, agent: "Sceneggiatore", system: system, prompt: prompt), s.lines.count >= 3 {
-            return s
+        let plain = """
+        Argomento: \(topic)
+        Canale: \(channel.title) · nicchia: \(channel.niche) · tono: \(channel.tone)
+
+        Scrivi il testo di un video di 35 secondi su questo argomento: 6 frasi numerate, una per riga, tra 8 e 16 parole l'una.
+        La frase 1 incuriosisce. Le frasi da 2 a 5 dicono ognuna un fatto diverso e concreto. La frase 6 conclude e invita a seguire il canale.
+        Prima riga: TITOLO: e un titolo breve. Poi le frasi da 1. a 6. Nient'altro.
+        """ + memory.research
+        let simple = Attempt(system: Self.plainSystem(channel), prompt: plain)
+        // si tiene la risposta con meno difetti; una con difetti leggeri vale solo se non arriva di meglio
+        var best: (script: ScriptParser.Draft, problems: [String])?
+        var offTopic = false
+        var perfect: Bool?
+        do {
+            perfect = try await ask("Sceneggiatore", [Attempt(system: system, prompt: prompt), simple, simple]) { text in
+                guard let r = ScriptParser.accept(ScriptParser.script(text), topic: topic) else { return nil }
+                // un copione che parla d'altro non e' "il meno peggio": non si usa mai
+                if r.problems.contains(RuleBook.offTopic) { offTopic = true; return nil }
+                if best.map({ r.problems.count < $0.problems.count }) ?? true { best = r }
+                return r.problems.isEmpty ? true : nil
+            }
+        } catch {
+            // il motore si e' fermato dopo aver gia' dato una bozza buona: si usa quella
+            if best == nil || error is CancellationError || Task.isCancelled { throw error }
+            await log("Sceneggiatore", "il motore si e' fermato (\(error.localizedDescription)): uso la bozza gia' scritta")
         }
-        await log("Sceneggiatore", "uso il copione predefinito")
-        return Script(
-            youtubeTitle: topic,
-            description: "\(topic)\n\nUn nuovo video di \(channel.title).",
-            tags: [channel.niche, "3d", "shorts"],
-            lines: [
-                "\(topic): pronto a scoprirlo?",
-                "Ecco la cosa che quasi nessuno conosce.",
-                "Guardala da vicino: cambia tutto.",
-                "E adesso immagina le conseguenze.",
-                "Se ti e' piaciuto, iscriviti al canale.",
-            ])
+        guard let best else {
+            throw AgentError.rejected("Il modello AI non e' riuscito a scrivere un copione valido su \"\(topic)\" (3 tentativi\(offTopic ? ": il testo parlava d'altro" : "")). Non ho fatto il video: niente frasi gia' pronte. Riprova, oppure scrivi un argomento piu' preciso.")
+        }
+        if perfect == nil { await log("Sceneggiatore", "copione accettato con difetti: \(best.problems.joined(separator: ", "))") }
+        let d = best.script
+        return Script(youtubeTitle: d.title, description: d.description, tags: d.tags, lines: d.lines)
     }
 
     // 2b. CRITICO: giudica il copione; sotto 7/10 lo rimanda allo Sceneggiatore (una volta)
     struct Review: Decodable { let score: Int; let feedback: String }
     func critic(script: Script, topic: String, channel: Channel) async -> Review? {
         let system = "Sei un critico severo di YouTube Shorts. Valuti gancio, chiarezza, originalita', correttezza e ritmo. " + Self.jsonOnly
+        let problems = RuleBook.hookProblems(lines: script.lines, title: script.youtubeTitle, topic: topic)
+        let hookNote = (memory.hook.map { "Il gancio doveva essere di tipo \($0.rawValue), massimo 12 parole, e mantenere il titolo.\n" } ?? "")
+            + (problems.isEmpty ? "" : "Difetti gia' trovati: \(problems.joined(separator: "; ")).\n")
         let prompt = """
         Canale: \(channel.title) (\(channel.niche)). Argomento: \(topic)
         Titolo: \(script.youtubeTitle)
         Copione:
         \(script.lines.enumerated().map { "\($0.offset + 1). \($0.element)" }.joined(separator: "\n"))
 
-        Criteri: 1) il gancio ferma lo scorrimento nei primi 2 secondi? 2) ogni frase aggiunge un fatto concreto?
+        \(hookNote)Criteri: 1) il gancio ferma lo scorrimento nei primi 2 secondi? 2) ogni frase aggiunge un fatto concreto?
         3) i fatti sono corretti? 4) frasi brevi e facili da dire? 5) chiusura chiara?\(memory.research)\(memory.lessonsBlock)
         Dai un voto da 1 a 10 e, se e' sotto 8, scrivi in una frase cosa cambiare.
         Esempio: {"score": 6, "feedback": "Il gancio e' debole: apri con il numero dei 243 giorni."}
         """
-        let r = await ask(Review.self, agent: "Critico", system: system, prompt: prompt)
+        let r: Review? = await askOptional("Critico", system: system, prompt: prompt) { text in
+            guard let v = ScriptParser.loose(text)?.value, let raw = v.get(["score", "voto", "punteggio"])?.string,
+                  let n = Int(raw.prefix(while: { $0.isNumber })), (0...10).contains(n) else { return nil }
+            return Review(score: n, feedback: v.get(["feedback", "consiglio", "commento"])?.string ?? "")
+        }
         if let r { await log("Critico", "voto \(r.score)/10\(r.score < 8 ? ": \(r.feedback)" : "")") }
         return r
     }
 
     // 3. REGISTA: trasforma le frasi in scene 3D seguendo le regole di cinematic-3d-video
-    struct DirectedShot: Decodable { let style: String; let hero: String?; let title: String?; let subtitle: String? }
-    struct Direction: Decodable { let shots: [DirectedShot] }
+    struct DirectedShot { let style: String; let hero: String?; let title: String?; let subtitle: String? }
     func director(script: Script, channel: Channel) async -> [Shot] {
         await direct(lines: script.lines, openTitle: script.youtubeTitle, openSubtitle: channel.title, channel: channel,
                      agent: "Regista", best: memory.bestDirection)
@@ -245,23 +369,52 @@ struct AgentTeam {
         {"shots": [{"style": "reveal", "hero": "sphere", "title": "Un giorno su Venere", "subtitle": "dura piu' di un anno"}, {"style": "flythrough", "title": "", "subtitle": ""}, {"style": "orbs", "title": "Iscriviti", "subtitle": ""}]}
         """
         var directed: [DirectedShot] = []
-        if let d = await ask(Direction.self, agent: agent, system: system, prompt: prompt) {
-            directed = d.shots
-        } else {
-            await log("Regista", "uso la regia predefinita")
+        let answer: [DirectedShot]? = await askOptional(agent, system: system, prompt: prompt) { text in
+            guard let v = ScriptParser.loose(text)?.value else { return nil }
+            let list: [ScriptParser.Loose]
+            if case .list(let xs) = v.get(["shots", "scene", "scenes", "inquadrature"]) ?? v { list = xs } else { return nil }
+            let shots = list.map { x in
+                DirectedShot(style: ScriptParser.fold(x.get(["style", "stile"])?.string ?? ""), hero: (x.get(["hero", "eroe", "forma"])?.string).map { ScriptParser.fold($0) },
+                             title: x.get(["title", "titolo"])?.string, subtitle: x.get(["subtitle", "sottotitolo"])?.string)
+            }
+            return shots.filter { ShotStyle(rawValue: $0.style) != nil }.count * 2 >= max(2, lines.count) ? shots : nil
         }
-        let cycle: [ShotStyle] = [.reveal, .flythrough, .turntable, .city, .orbs]
+        if let answer { directed = answer } else { await log("Regista", "scelgo io le scene (il testo resta quello scritto dal modello)") }
+        let turn = abs(memory.seed)
+        let middle: [ShotStyle] = [.flythrough, .turntable, .city, .orbs]
         let heroes: [HeroShape] = [.knot, .crystal, .sphere, .torus, .cube, .capsule]
-        return script.lines.enumerated().map { i, line in
+        var lastHero = memory.recentHeroes.first
+        var shots: [Shot] = []
+        for (i, line) in script.lines.enumerated() {
             let d = i < directed.count ? directed[i] : nil
             let isLast = i == script.lines.count - 1
-            return Shot(
-                style: d.flatMap { ShotStyle(rawValue: $0.style) } ?? (isLast ? .orbs : cycle[i % cycle.count]),
-                hero: d?.hero.flatMap(HeroShape.init(rawValue:)) ?? heroes[i % heroes.count],
-                narration: line,
-                title: d?.title ?? (i == 0 ? openTitle : (isLast && agent == "Regista" ? "Iscriviti" : "")),
-                subtitle: d?.subtitle ?? (i == 0 ? openSubtitle : ""))
+            let invite = isLast && ScriptParser.find(ScriptParser.callToAction, in: line) != nil
+            let style = d.flatMap { ShotStyle(rawValue: $0.style) } ?? (i == 0 ? .reveal : isLast ? .orbs : middle[(i + turn) % middle.count])
+            var hero = d?.hero.flatMap { HeroShape(rawValue: $0) } ?? heroes[(i + turn) % heroes.count]
+            // mai la stessa forma due volte di fila (nemmeno quella che apriva il video prima)
+            if style == .reveal || style == .turntable {
+                if hero == lastHero, let k = heroes.firstIndex(of: hero) { hero = heroes[(k + 1 + turn % (heroes.count - 1)) % heroes.count] }
+                lastHero = hero
+            }
+            // testo a schermo: solo parole che si sentono nella frase, altrimenti si ricava dalla frase
+            var title: String, subtitle: String
+            if i == 0 {
+                let opening = ScriptParser.spoken(openTitle).count <= RuleBook.maxTitleWords ? openTitle : ScriptParser.keyPhrase(openTitle)
+                title = ScriptParser.screenTitle(d?.title ?? opening, line: line, extra: openTitle)
+                if title.isEmpty { title = opening.isEmpty ? ScriptParser.keyPhrase(line) : opening }
+                subtitle = openSubtitle
+                if let own = d?.subtitle, !own.isEmpty, ScriptParser.allFrom(own, line + " " + openTitle), !ScriptParser.allFrom(own, title) { subtitle = own }
+            } else {
+                title = ScriptParser.screenTitle(d?.title ?? "", line: line, extra: invite ? "iscriviti segui canale subscribe follow" : "")
+                if invite && agent == "Regista" && title.isEmpty { title = channel.language.hasPrefix("it") ? "Iscriviti" : ScriptParser.keyPhrase(line) }
+                subtitle = d?.subtitle ?? ""
+                if ScriptParser.content(subtitle).isEmpty || !ScriptParser.allFrom(subtitle, line) || ScriptParser.allFrom(subtitle, title) { subtitle = "" }
+            }
+            title = ScriptParser.spoken(title).prefix(RuleBook.maxTitleWords).joined(separator: " ")
+            subtitle = ScriptParser.spoken(subtitle).prefix(6).joined(separator: " ")
+            shots.append(Shot(style: style, hero: hero, narration: line, title: title, subtitle: subtitle))
         }
+        return shots
     }
 
     // 2L. VIDEO LUNGHI: Scaletta (capitoli) -> un capitolo alla volta (frasi brevi, come negli Shorts).
@@ -272,7 +425,8 @@ struct AgentTeam {
         let tags: [String]
         let chapters: [String]
     }
-    func outliner(topic: String, channel: Channel) async -> Outline {
+    /// Lancia AgentError se la scaletta non e' utilizzabile.
+    func outliner(topic: String, channel: Channel) async throws -> Outline {
         await log("Sceneggiatore", "preparo la scaletta del video lungo: \(topic)")
         let system = "Sei l'autore di video YouTube divulgativi che spiegano le cose bene, passo per passo, a chi parte da zero. " + Self.jsonOnly + "\n" + RuleBook.writerRules
         let prompt = """
@@ -289,19 +443,35 @@ struct AgentTeam {
         Esempio di risposta:
         {"youtubeTitle": "Come fa ChatGPT a scrivere? Spiegato da zero", "description": "Cosa succede davvero quando scrivi a ChatGPT: parole, probabilita' e allenamento, senza formule. #intelligenzaartificiale #chatgpt #tecnologia", "tags": ["chatgpt", "intelligenza artificiale", "come funziona", "modelli linguistici", "AI spiegata", "reti neurali", "tecnologia", "divulgazione"], "chapters": ["Una parola alla volta", "Il gioco delle probabilita'", "Come si allena", "Perche' a volte sbaglia", "Usarlo nel modo giusto"]}
         """ + memory.research + memory.lessonsBlock
-        if let o = await ask(Outline.self, agent: "Scaletta", system: system, prompt: prompt) {
-            let ch = o.chapters.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }
-            if ch.count >= 3 {
-                return Outline(youtubeTitle: o.youtubeTitle, description: o.description, tags: o.tags, chapters: Array(ch.prefix(6)))
-            }
+        let plain = """
+        Argomento: \(topic)
+        Nicchia: \(channel.niche)
+
+        Scrivi la scaletta di un video di 5 minuti che spiega questo argomento a chi parte da zero: 5 capitoli in ordine logico.
+        Prima riga: TITOLO: e il titolo del video. Poi 5 righe numerate, ognuna con il titolo di un capitolo, massimo 5 parole. Nient'altro.
+        """ + memory.research
+        let simple = Attempt(system: Self.plainSystem(channel), prompt: plain)
+        let copied = ["Una parola alla volta", "Il gioco delle probabilita'", "Come si allena", "Perche' a volte sbaglia", "Usarlo nel modo giusto"]
+        let found: ScriptParser.Draft? = try await ask("Scaletta", [Attempt(system: system, prompt: prompt), simple, simple]) { text in
+            var d = ScriptParser.chapters(text)
+            let echo = d.lines.filter { c in copied.contains { ScriptParser.similar($0, c) } }.count
+            if echo >= 3 && !ScriptParser.overlap(topic, "ChatGPT intelligenza artificiale modelli linguistici AI") { return nil }
+            guard d.lines.count >= 3 else { return nil }
+            d.title = ScriptParser.youtubeTitle(d.title, lines: d.lines, topic: topic)
+            return d
         }
-        await log("Sceneggiatore", "uso la scaletta predefinita")
-        return Outline(youtubeTitle: topic, description: "\(topic): spiegato da zero, passo per passo.", tags: [channel.niche, "spiegato", "3d"],
-                       chapters: ["Perche' ti riguarda", "Come funziona", "Un esempio concreto", "Errori comuni", "Cosa significa per te"])
+        guard let d = found else {
+            throw AgentError.rejected("Il modello AI non e' riuscito a preparare la scaletta su \"\(topic)\" (3 tentativi). Non ho fatto il video. Riprova, oppure scrivi un argomento piu' preciso.")
+        }
+        var tags: [String] = []
+        for t in d.tags + ScriptParser.content(topic) where t.count <= 40 && !tags.contains(where: { $0.caseInsensitiveCompare(t) == .orderedSame }) { tags.append(t) }
+        let known = ScriptParser.words(d.description).count >= 4 && !ScriptParser.wrongScript(d.description)
+        return Outline(youtubeTitle: d.title, description: known ? d.description : "\(d.title). In questo video: \(d.lines.joined(separator: ", ")).",
+                       tags: Array(tags.prefix(12)), chapters: d.lines)
     }
 
-    struct ChapterLines: Decodable { let lines: [String] }
-    func chapterWriter(topic: String, outline: Outline, index: Int, previous: String?, channel: Channel) async -> [String] {
+    /// Lancia AgentError se il capitolo non e' utilizzabile: un video lungo con un capitolo finto non si fa.
+    func chapterWriter(topic: String, outline: Outline, index: Int, previous: String?, channel: Channel) async throws -> [String] {
         let n = outline.chapters.count
         let chapter = outline.chapters[index]
         await log("Sceneggiatore", "capitolo \(index + 1)/\(n): \(chapter)")
@@ -327,14 +497,32 @@ struct AgentTeam {
 
         Esempio di risposta:
         {"lines": ["Quando scrivi a ChatGPT, lui non cerca la risposta in un archivio.", "Indovina la parola successiva, una alla volta, come il completamento del telefono.", "Solo che ha letto una quantita' enorme di testi.", "Cosi' ha imparato quali parole stanno bene insieme.", "Ogni parola nuova dipende da tutte quelle prima.", "Ma come fa a scegliere proprio quella giusta?"]}
-        """ + memory.research + memory.lessonsBlock
-        if let r = await ask(ChapterLines.self, agent: "Capitolo \(index + 1)", system: system, prompt: prompt) {
-            let lines = r.lines.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }
-            if lines.count >= 3 { return Array(lines.prefix(10)) }
+        """ + (index == 0 ? RuleBook.hookRules(memory.hook, long: true) : "") + memory.research + memory.lessonsBlock
+        let plain = """
+        Video: \(outline.youtubeTitle)
+        Capitolo \(index + 1) di \(n): \(chapter)
+        Nicchia: \(channel.niche) · tono: \(channel.tone)
+
+        Scrivi il testo di questo capitolo: 7 frasi numerate, una per riga, tra 8 e 18 parole l'una. Ogni frase spiega un concetto diverso con parole semplici.
+        \(first). \(last).
+        Scrivi solo le righe numerate.
+        """ + memory.research
+        let simple = Attempt(system: Self.plainSystem(channel), prompt: plain)
+        let context = topic + " " + outline.youtubeTitle + " " + chapter
+        var problems: [String] = []
+        let found: [String]? = try await ask("Capitolo \(index + 1)", [Attempt(system: system, prompt: prompt), simple, simple]) { text in
+            guard let r = ScriptParser.accept(ScriptParser.script(text, maximum: 10), topic: context, long: true),
+                  !r.problems.contains(RuleBook.offTopic) else { return nil }
+            // gancio e titolo contano solo nel capitolo che apre il video
+            problems = index == 0 ? r.problems : []
+            return r.script.lines
         }
-        await log("Sceneggiatore", "capitolo \(index + 1): uso il testo predefinito")
-        return ["\(chapter).", "Ecco il punto che quasi nessuno spiega.", "Guardiamolo con un esempio concreto.",
-                index == n - 1 ? "Se ti e' stato utile, iscriviti al canale." : "E adesso il passo successivo."]
+        if found != nil && !problems.isEmpty { await log("Sceneggiatore", "capitolo accettato con difetti: \(problems.joined(separator: ", "))") }
+        guard var lines = found else {
+            throw AgentError.rejected("Il modello AI non e' riuscito a scrivere il capitolo \"\(chapter)\" (3 tentativi). Non ho fatto il video: niente frasi gia' pronte. Riprova.")
+        }
+        if index == 0 { lines[0] = RuleBook.stripFillers(lines[0]) }
+        return lines
     }
 
     // 0b. RICERCATORE: fatti veri dal web sull'argomento (Wikipedia), prima di scrivere
@@ -363,7 +551,7 @@ struct AgentTeam {
         - keywords: 10-15 parole chiave o frasi brevi per cui il canale deve essere trovato
         Esempio: {"description": "L'intelligenza artificiale spiegata semplice...", "keywords": ["intelligenza artificiale", "AI spiegata", "ChatGPT"]}
         """
-        return await ask(Brand.self, agent: "Brand", system: system, prompt: prompt)
+        return await askOptional("Brand", system: system, prompt: prompt) { ScriptParser.decode(Brand.self, $0) }
     }
 
     // 4. QA: controlli deterministici del RuleBook (sempre)

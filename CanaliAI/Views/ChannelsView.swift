@@ -104,12 +104,17 @@ struct ChannelSettingsView: View {
                 }
                 Button("Prova la voce") {
                     let u = AVSpeechUtterance(string: "Ciao, questa e' la voce di \(c.title).")
-                    u.voice = AVSpeechSynthesisVoice(identifier: c.voiceIdentifier) ?? AVSpeechSynthesisVoice(language: c.language)
+                    // la stessa voce che userebbe il video
+                    u.voice = AVSpeechEngine.choose(SpeechOptions(voiceId: c.voiceIdentifier, language: c.language)).first ?? AVSpeechSynthesisVoice(language: c.language)
                     VoicePreview.synth.speak(u)
                 }
                 Button("Usa la mia Voce personale") { Task { await VoiceEngine.requestPersonalVoice(); reloadVoices() } }
-                Text("Voci migliori: Impostazioni iPhone > Accessibilita' > Contenuto letto > Voci, scarica quelle \"Premium\".")
-                    .font(.caption).foregroundStyle(.secondary)
+                if let warn = VoiceEngine.notice(voiceId: c.voiceIdentifier, language: c.language) {
+                    Label(warn, systemImage: "exclamationmark.triangle.fill").font(.caption).foregroundStyle(.orange)
+                } else {
+                    Text("Altre voci: Impostazioni > Accessibilità > Contenuti letti e pronunciati > Voci.")
+                        .font(.caption).foregroundStyle(.secondary)
+                }
             }
             Section {
                 Picker("Che video fa", selection: Binding(get: { c.contentMix }, set: { c.mix = $0 })) {
@@ -118,13 +123,11 @@ struct ChannelSettingsView: View {
                 if c.contentMix == .shorts {
                     Picker("Formato", selection: $c.format) { ForEach(VideoFormat.allCases) { Text($0.label).tag($0) } }
                 }
-                Picker("Palette", selection: $c.palette) {
-                    ForEach(Palette.all, id: \.0) { Text($0.0).tag($0.1) }
-                }
+                ChannelLookRows(c: $c)
                 Toggle("Musica di sottofondo generata", isOn: $c.music)
                 Picker("Visibilita'", selection: $c.privacy) { ForEach(Privacy.allCases) { Text($0.label).tag($0) } }
             } header: { Text("Stile video") } footer: {
-                Text("Video lunghi: 4-6 minuti in 16:9, spiegati a capitoli (con i capitoli di YouTube nella descrizione). Gli Shorts sono sempre 9:16 quando il canale fa entrambi.")
+                Text("Aspetto automatico: lo decide l'argomento e non si ripete negli ultimi video. Lo puoi cambiare anche nel singolo video, nell'editor. Video lunghi: 4-6 minuti in 16:9, spiegati a capitoli (con i capitoli di YouTube nella descrizione). Gli Shorts sono sempre 9:16 quando il canale fa entrambi.")
             }
             Section {
                 if c.lessons.isEmpty { Text("Ancora nessuna lezione: si riempie da sola con i video.").foregroundStyle(.secondary) }
@@ -187,6 +190,8 @@ extension ChannelSettingsView {
         latest.voiceIdentifier = c.voiceIdentifier; latest.format = c.format; latest.palette = c.palette
         latest.music = c.music; latest.privacy = c.privacy; latest.autopilot = c.autopilot; latest.videosPerDay = c.videosPerDay
         latest.mix = c.mix
+        latest.look = c.look; latest.brandPalette = c.brandPalette
+        latest.lookLocked = c.look == nil ? nil : (c.lookLocked ?? true)
         let removed = Set(initialLessons).subtracting(c.lessons)
         latest.lessons.removeAll { removed.contains($0) }
         store.update(latest)

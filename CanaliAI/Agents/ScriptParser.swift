@@ -1,0 +1,631 @@
+import Foundation
+
+/// Legge le risposte di un modello piccolo anche quando sono scritte male, e controlla che siano testo vero.
+/// Regola: da qui esce solo testo scritto dal modello, oppure nil. Mai frasi di riserva.
+/// La stessa logica e' in tools/tests/script_ref.py (provata con risposte rotte): se cambi una, cambia l'altra.
+enum ScriptParser {
+
+    // MARK: - JSON tollerante
+
+    indirect enum Loose {
+        case text(String)
+        case list([Loose])
+        case object([(String, Loose)])
+
+        func get(_ names: [String]) -> Loose? {
+            guard case .object(let pairs) = self else { return nil }
+            for n in names { if let p = pairs.first(where: { $0.0 == n }) { return p.1 } }
+            return nil
+        }
+        var string: String? { if case .text(let s) = self { return s }; return nil }
+        /// Lista di testi da qualunque forma: array, array di oggetti, oggetto numerato, testo unico.
+        var strings: [String] {
+            switch self {
+            case .text(let s): return [s]
+            case .list(let xs): return xs.flatMap { $0.inner?.strings ?? [] }
+            case .object(let pairs): return inner?.strings ?? pairs.compactMap { $0.1.string }
+            }
+        }
+        /// Il testo dentro un oggetto ({"text": …} o {"1": …, "2": …}); nil se l'oggetto contiene altro (es. titolo e tag).
+        private var inner: Loose? {
+            guard case .object(let pairs) = self else { return self }
+            if let t = get(ScriptParser.textKeys) { return t }
+            return pairs.allSatisfy { $0.0.first?.isNumber ?? false } ? .list(pairs.map { $0.1 }) : nil
+        }
+        /// Per JSONSerialization (solo i tipi che servono agli agenti: testi, liste, oggetti).
+        var foundation: Any {
+            switch self {
+            case .text(let s): return s
+            case .list(let xs): return xs.map { $0.foundation }
+            case .object(let pairs): return Dictionary(pairs.map { ($0.0, $0.1.foundation) }, uniquingKeysWith: { a, _ in a })
+            }
+        }
+    }
+
+    static let textKeys = ["text", "testo", "line", "riga", "frase", "narration", "narrazione", "voce", "content"]
+    static let lineKeys = ["lines", "line", "righe", "frasi", "copione", "script", "narration", "narrazione", "testo", "text", "scenes", "scene", "sentences"]
+    static let titleKeys = ["youtubetitle", "title", "titolo", "titoloyoutube", "videotitle"]
+    static let descriptionKeys = ["description", "descrizione", "desc"]
+    static let tagKeys = ["tags", "tag", "keywords", "parolechiave", "hashtags"]
+    static let chapterKeys = ["chapters", "capitoli", "chapter", "scaletta", "outline"]
+
+    /// Accetta virgolette interne, a capo nelle stringhe, virgole mancanti o di troppo, parentesi mancanti, testo troncato.
+    private struct Reader {
+        let s: [Character]
+        var i = 0
+        var truncated = false
+        var depth = 0
+        init(_ text: String) { s = Array(text) }
+
+        static func opens(_ c: Character) -> Bool { c == "\"" || c == "\u{201C}" || c == "\u{201D}" || c == "\u{201E}" }
+        static func closes(_ c: Character) -> Bool { c == "\"" || c == "\u{201C}" || c == "\u{201D}" }
+
+        func peek(_ from: Int) -> Int {
+            var j = from
+            while j < s.count && s[j].isWhitespace { j += 1 }
+            return j
+        }
+        mutating func skip() { while i < s.count && (s[i].isWhitespace || s[i] == ",") { i += 1 } }
+
+        /// Da j comincia "chiave": ?
+        func quotedKey(_ from: Int) -> Bool {
+            let j = peek(from)
+            guard j < s.count, Self.opens(s[j]) else { return false }
+            var k = j + 1
+            while k < s.count && k - j < 30 && (s[k].isLetter || s[k].isNumber || s[k] == "_" || s[k] == "-" || s[k] == " ") { k += 1 }
+            guard k < s.count, Self.closes(s[k]), k > j + 1 else { return false }
+            k = peek(k + 1)
+            return k < s.count && s[k] == ":"
+        }
+        /// chiave: scritta senza virgolette
+        func bareKey(_ from: Int) -> Bool {
+            var k = from
+            while k < s.count && k - from < 20 && (s[k].isLetter || s[k].isNumber || s[k] == "_") { k += 1 }
+            return k > from && k < s.count && s[k] == ":"
+        }
+
+        mutating func string(isKey: Bool) -> String {
+            i += 1
+            var out = ""
+            while i < s.count {
+                let c = s[i]
+                if c == "\\" && i + 1 < s.count {
+                    let n = s[i + 1]
+                    i += 2
+                    if n == "n" { out.append("\n") } else if n == "t" || n == "r" { out.append(" ") }
+                    else if n == "u", i + 4 <= s.count, let v = UInt32(String(s[i..<(i + 4)]), radix: 16) {
+                        i += 4
+                        if let u = Unicode.Scalar(v) { out.unicodeScalars.append(u) }
+                    } else { out.append(n) }
+                    continue
+                }
+                if Self.closes(c) {
+                    let j = peek(i + 1)
+                    if j >= s.count { i += 1; return out }
+                    let n = s[j]
+                    let end: Bool
+                    if isKey || n == "]" || n == "}" { end = true }
+                    else if n == "," {
+                        let k = peek(j + 1)
+                        end = k >= s.count || Self.opens(s[k]) || "{[]},".contains(s[k]) || s[k].isNumber || bareKey(k)
+                    } else if Self.opens(n) { end = j > i + 1 }  // virgola dimenticata tra due testi
+                    else { end = false }
+                    if end { i += 1; return out }
+                }
+                out.append(c.isWhitespace ? " " : c)
+                i += 1
+            }
+            truncated = true
+            return out
+        }
+
+        mutating func value() -> Loose? {
+            skip()
+            guard i < s.count else { truncated = true; return nil }
+            depth += 1
+            defer { depth -= 1 }
+            if depth > 12 { i = s.count; return nil }
+            let c = s[i]
+            if c == "{" { return object() }
+            if c == "[" { return array() }
+            if Self.opens(c) { return .text(string(isKey: false)) }
+            let start = i
+            while i < s.count && s[i] != "," && s[i] != "]" && s[i] != "}" && !s[i].isNewline { i += 1 }
+            if i == start { i += 1 }
+            let w = String(s[start..<i]).trimmingCharacters(in: .whitespacesAndNewlines)
+            return w.isEmpty || w == "null" ? nil : .text(w)
+        }
+
+        mutating func object() -> Loose {
+            i += 1
+            var out: [(String, Loose)] = []
+            while true {
+                skip()
+                guard i < s.count else { truncated = true; return .object(out) }
+                let c = s[i]
+                if c == "}" { i += 1; return .object(out) }
+                if c == "]" { return .object(out) }  // manca la }
+                let key: String
+                if Self.opens(c) { key = string(isKey: true) }
+                else {
+                    let start = i
+                    while i < s.count && !":,}]\"".contains(s[i]) && !s[i].isNewline { i += 1 }
+                    if i == start { i += 1; continue }
+                    key = String(s[start..<i])
+                }
+                skip()
+                guard i < s.count, s[i] == ":" else { continue }
+                i += 1
+                if let v = value() { out.append((ScriptParser.normalKey(key), v)) }
+            }
+        }
+
+        mutating func array() -> Loose {
+            i += 1
+            var out: [Loose] = []
+            while true {
+                skip()
+                guard i < s.count else { truncated = true; return .list(out) }
+                if s[i] == "]" { i += 1; return .list(out) }
+                if s[i] == "}" || quotedKey(i) { return .list(out) }  // manca la ]
+                if let v = value() { out.append(v) }
+            }
+        }
+    }
+
+    static func normalKey(_ k: String) -> String { String(fold(k).filter { $0.isLetter || $0.isNumber }) }
+
+    static func stripNoise(_ text: String) -> String {
+        var s = text
+        if let r = s.range(of: "</think>", options: .backwards) { s = String(s[r.upperBound...]) }
+        return replace("```[a-zA-Z]*", in: s, with: "").trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    /// Prima { o [ in poi; nil se non c'e' niente che somigli a JSON.
+    static func loose(_ text: String) -> (value: Loose, truncated: Bool)? {
+        let s = stripNoise(text)
+        guard let start = s.firstIndex(where: { $0 == "{" || $0 == "[" }) else { return nil }
+        var r = Reader(String(s[start...]))
+        guard let v = r.value() else { return nil }
+        return (v, r.truncated)
+    }
+
+    /// Decodifica normale, poi tollerante (solo per strutture con chiavi minuscole e valori testo o lista di testi).
+    static func decode<T: Decodable>(_ type: T.Type, _ text: String) -> T? {
+        if let v = try? JSONExtract.object(type, from: text) { return v }
+        guard let r = loose(text) else { return nil }
+        let any = r.value.foundation
+        guard JSONSerialization.isValidJSONObject(any), let d = try? JSONSerialization.data(withJSONObject: any) else { return nil }
+        return try? JSONDecoder().decode(T.self, from: d)
+    }
+
+    // MARK: - Parole
+
+    static func fold(_ s: String) -> String {
+        s.lowercased().folding(options: .diacriticInsensitive, locale: Locale(identifier: "en_US_POSIX"))
+    }
+    /// Minuscole senza accenti, con lo stesso numero di caratteri: le posizioni restano valide sull'originale.
+    static func foldSame(_ s: String) -> String { String(s.map { fold(String($0)).first ?? $0 }) }
+
+    static func replace(_ pattern: String, in s: String, with r: String) -> String {
+        s.replacingOccurrences(of: pattern, with: r, options: [.regularExpression, .caseInsensitive])
+    }
+    static func find(_ pattern: String, in s: String) -> Range<String.Index>? {
+        s.range(of: pattern, options: [.regularExpression, .caseInsensitive])
+    }
+
+    static func words(_ s: String) -> [String] {
+        fold(s).split(whereSeparator: { !($0.isLetter || $0.isNumber || $0 == "_") }).map(String.init)
+    }
+    static func spoken(_ s: String) -> [String] { s.split(whereSeparator: { $0.isWhitespace }).map(String.init) }
+
+    static let stopWords: Set<String> = Set("""
+    il lo la i gli le un uno una l d di a da in con su per tra fra del dello della dei degli delle al allo alla ai agli alle dal dallo dalla dai dagli dalle \
+    nel nello nella nei negli nelle sul sullo sulla sui sugli sulle col e o ed od ma se che chi cui non piu ne ci si vi mi ti li io tu lui lei noi voi loro c ha hai ho hanno abbiamo \
+    sono sei siamo siete era erano essere avere fa fare come cosa quando dove perche anche solo gia molto tutto tutti tutta tutte ogni questo questa questi queste quello quella quelli quelle \
+    suo sua suoi sue tuo tua tuoi tue mio mia nostro nostra poi ora adesso ecco cosi quindi pero mentre senza qui qua the an of and or to on for is are it its this that you your we with as at by from \
+    el los las y de que en es se por para der die das und ist von zu les des et est du
+    """.split(whereSeparator: { $0.isWhitespace }).map(String.init))
+
+    /// Le parole che portano significato ("ai" compresa: e' l'argomento di molti canali).
+    static func content(_ s: String) -> [String] {
+        words(s).filter { isContent($0) }
+    }
+    private static func isContent(_ w: String) -> Bool {
+        if w == "ai" { return true }
+        return !stopWords.contains(w) && (w.count >= 3 || w.allSatisfy { $0.isNumber })
+    }
+    /// Stessa parola anche al plurale o coniugata.
+    static func sameWord(_ a: String, _ b: String) -> Bool {
+        if a == b { return true }
+        guard let x = a.first, let y = b.first, !x.isNumber, !y.isNumber else { return false }
+        let n = zip(a, b).prefix(while: { $0.0 == $0.1 }).count
+        let m = min(a.count, b.count)
+        return n >= 5 || (m >= 4 && n >= m - 1 && abs(a.count - b.count) <= 3)
+    }
+    static func allFrom(_ title: String, _ source: String) -> Bool {
+        let src = content(source)
+        return content(title).allSatisfy { w in src.contains { sameWord(w, $0) } }
+    }
+    static func overlap(_ a: String, _ b: String) -> Bool {
+        let y = content(b)
+        return content(a).contains { w in y.contains { sameWord(w, $0) } }
+    }
+    static func similar(_ a: String, _ b: String) -> Bool {
+        let x = Set(words(a)), y = Set(words(b))
+        guard !x.isEmpty, !y.isEmpty else { return false }
+        return Double(x.intersection(y).count) / Double(x.union(y).count) >= 0.75
+    }
+    private static let functionWords: [(code: String, words: Set<String>)] = [
+        ("it", ["il", "lo", "gli", "di", "che", "sono", "della", "del", "nel", "perche", "non", "piu", "una", "un", "per", "come", "ogni", "e", "la", "si"]),
+        ("en", ["the", "of", "and", "is", "are", "to", "in", "it", "that", "you", "how", "why", "what", "a"]),
+        ("es", ["el", "los", "las", "que", "y", "es", "por", "una", "un", "como", "mas", "del", "en", "la", "se"]),
+        ("fr", ["le", "les", "des", "et", "est", "une", "un", "que", "pourquoi", "dans", "pour", "du", "la"]),
+        ("de", ["der", "die", "das", "und", "ist", "nicht", "wie", "warum", "ein", "eine", "den", "mit"]),
+        ("pt", ["o", "os", "as", "que", "e", "em", "uma", "um", "por", "como", "nao", "mais", "do", "da"]),
+    ]
+    /// Lingua dedotta dalle parole piu' comuni; nil se non e' chiara.
+    static func language(_ s: String) -> String? {
+        let ws = words(s)
+        let score = functionWords.map { l in (code: l.code, n: ws.filter { l.words.contains($0) }.count) }.sorted { $0.n > $1.n }
+        return score[0].n > score[1].n ? score[0].code : nil
+    }
+    /// Cinese, arabo, cirillico...: il modello ha cambiato lingua.
+    static func wrongScript(_ s: String) -> Bool {
+        s.unicodeScalars.filter { $0.properties.isAlphabetic && $0.value > 0x24F }.count >= 2
+    }
+
+    // MARK: - Frasi
+
+    static let maxWords = 24
+    /// Le frasi fisse delle versioni vecchie: non devono piu' comparire (nemmeno imitate da un video vecchio).
+    static let template = ["Ecco la cosa che quasi nessuno conosce.", "Guardala da vicino: cambia tutto.", "E adesso immagina le conseguenze.",
+                           "Se ti e' piaciuto, iscriviti al canale.", "Ecco il punto che quasi nessuno spiega.", "Guardiamolo con un esempio concreto.",
+                           "Se ti e' stato utile, iscriviti al canale.", "E adesso il passo successivo."]
+    /// Gli esempi dentro ai prompt: un modello piccolo a volte li ricopia invece di scrivere.
+    static let example = ["Su Venere un giorno dura piu' di un anno. Sembra impossibile?", "Su Venere un giorno dura piu' di un anno.",
+                          "Venere impiega 243 giorni terrestri per ruotare su se stessa.", "Venere ruota cosi' lentamente che...", "Ma ne bastano 225 per girare intorno al Sole.",
+                          "E ruota al contrario: li' il Sole sorge a ovest.", "Segui il canale per altri segreti del sistema solare.",
+                          "Quando scrivi a ChatGPT, lui non cerca la risposta in un archivio.",
+                          "Indovina la parola successiva, una alla volta, come il completamento del telefono.",
+                          "Solo che ha letto una quantita' enorme di testi.", "Cosi' ha imparato quali parole stanno bene insieme.",
+                          "Ogni parola nuova dipende da tutte quelle prima.", "Ma come fa a scegliere proprio quella giusta?"]
+    static func isTemplate(_ line: String) -> Bool { template.contains { similar(line, $0) } }
+    static func isExample(_ line: String) -> Bool {
+        example.contains { similar(line, $0) } || HookType.allCases.contains { similar(line, $0.example) }
+    }
+    /// Un video fatto con le frasi fisse delle versioni vecchie: non va usato come modello ne' per l'addestramento.
+    static func isTemplateScript(_ lines: [String]) -> Bool { lines.filter { isTemplate($0) }.count >= 2 }
+
+    private static let number = #"^\s*(?:\d{1,2}\s*[.)\]:]\s+|\d{1,2}\s*[\-–]\s+|[-*•–]\s+)"#
+    private static let label = #"^\s*(?:(?:scena|frase|riga|scene|line|capitolo)\s*\d+|gancio|hook|sviluppo|chiusura|finale|cta|narratore|voce)\s*[.):\-–]\s*"#
+    private static let trim = CharacterSet(charactersIn: " ,;\"\u{201C}\u{201D}\u{201E}«»*{}[]\\")
+
+    static func clean(_ line: String) -> String {
+        var s = replace(#"\s+"#, in: line, with: " ")
+        for x in ["**", "__", "`"] { s = s.replacingOccurrences(of: x, with: "") }
+        s = replace(#"[\[(][^\])]*\b(?:scena|musica|pausa|camera|inquadratura|voce|sfx|suono)\b[^\])]*[\])]"#, in: s, with: "")
+        s = replace(#"(?:\s*#[\w]+)+\s*$"#, in: s, with: "")
+        for _ in 0..<2 {
+            s = replace(number, in: s, with: "")
+            s = replace(label, in: s, with: "")
+        }
+        s = withoutSymbols(s).trimmingCharacters(in: trim)
+        if s.count > 2, let a = s.first, let b = s.last, "'’".contains(a), "'’".contains(b) { s = String(s.dropFirst().dropLast()) }
+        s = replace(#"\s+"#, in: s, with: " ")
+        s = replace(#"\s+([.,!?;:])"#, in: s, with: "$1").trimmingCharacters(in: .whitespaces)
+        if s.hasSuffix(":") { s = String(s.dropLast()) + "." }
+        if let c = s.last, !".!?…".contains(c) { s += "." }
+        return capitalized(s)
+    }
+    static func capitalized(_ s: String) -> String { s.prefix(1).uppercased() + s.dropFirst() }
+    private static func withoutSymbols(_ s: String) -> String {
+        var out = String.UnicodeScalarView()
+        for u in s.unicodeScalars {
+            let v = u.value
+            let symbol = (0x1F000...0x1FAFF).contains(v) || (0x2600...0x27BF).contains(v) || v == 0xFE0F || v == 0x200D || v == 0xFFFD
+            if !symbol { out.append(u) }
+        }
+        return String(out)
+    }
+
+    static func splitSentences(_ s: String) -> [String] {
+        let c = Array(s)
+        var out: [String] = [], cur = ""
+        for i in c.indices {
+            cur.append(c[i])
+            if ".!?…".contains(c[i]), i + 1 >= c.count || c[i + 1].isWhitespace, words(cur).count >= 3 {
+                out.append(cur.trimmingCharacters(in: .whitespaces))
+                cur = ""
+            }
+        }
+        cur = cur.trimmingCharacters(in: .whitespaces)
+        if !cur.isEmpty {
+            if !out.isEmpty && words(cur).count < 3 { out[out.count - 1] += " " + cur } else { out.append(cur) }
+        }
+        return out
+    }
+
+    private static func isPlaceholder(_ s: String) -> Bool {
+        let f = fold(s)
+        if find(#"<[^>]*>|\.\.\.\s*\.?$"#, in: s) != nil && words(s).count <= 3 { return true }
+        return find(#"^(prima|seconda|terza|quarta|quinta|sesta|ultima|altra)? ?frase( \d+)?( qui)?\.?$"#, in: f) != nil || f.contains("testo della frase")
+    }
+
+    /// Frasi pronte per la voce: pulite, senza doppioni, senza frasi fatte, della lunghezza giusta.
+    static func tidy(_ raw: [String], truncated: Bool, maximum: Int, minimum: Int) -> [String] {
+        var parts: [String] = []
+        for r in raw {
+            // virgolette dimenticate: due frasi finite nello stesso testo
+            var t = r.replacingOccurrences(of: #"\s*["”]\s*,\s*["“]?\s*(?=[A-ZÀ-Ú])"#, with: "\n", options: .regularExpression)
+            t = t.replacingOccurrences(of: #"(?<=[.!?…]),\s*["“]\s*"#, with: "\n", options: .regularExpression)
+            parts += t.split(whereSeparator: { $0.isNewline }).map(String.init).filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
+        }
+        // risposta troncata: l'ultima frase e' a meta'
+        if truncated, let last = parts.last, find(#"[.!?…]["”]?\s*$"#, in: last) == nil { parts.removeLast() }
+        let few = parts.count < minimum
+        var out: [String] = []
+        for p in parts {
+            let c = clean(p)
+            for piece in (few || words(c).count > maxWords ? splitSentences(c) : [c]) {
+                let q = capitalized(piece)
+                if words(q).count < 2 || wrongScript(q) || isTemplate(q) || isPlaceholder(q) { continue }
+                if out.contains(where: { similar($0, q) }) { continue }
+                out.append(q)
+            }
+        }
+        if out.count > maximum, let last = out.last { out = Array(out.prefix(maximum - 1)) + [last] }
+        return out
+    }
+
+    // MARK: - Risposta a righe (TITOLO: … / 1. … / 2. …)
+
+    private static func field(_ row: String, _ names: String) -> String? {
+        guard let r = find(#"^[\s#*\-]*(?:"# + names + #")(?:\s+(?:youtube|del video))?\s*\**\s*[=:]\s*\**\s*"#, in: row) else { return nil }
+        let v = row[r.upperBound...].trimmingCharacters(in: CharacterSet(charactersIn: " *\"\u{201C}\u{201D}"))
+        return v.isEmpty ? nil : v
+    }
+    static func splitTags(_ t: String) -> [String] {
+        t.split(whereSeparator: { $0 == "," || $0 == ";" || $0 == "#" })
+            .map { $0.trimmingCharacters(in: CharacterSet(charactersIn: " #\"\u{201C}\u{201D}.*[]")) }.filter { !$0.isEmpty }
+    }
+    struct Draft {
+        var title = ""
+        var description = ""
+        var tags: [String] = []
+        /// Frasi del copione oppure titoli dei capitoli.
+        var lines: [String] = []
+    }
+    /// `onlyNumbered`: per la scaletta, dove le righe senza numero sono solo chiacchiere.
+    private static func rows(_ text: String, onlyNumbered: Bool) -> Draft {
+        var d = Draft()
+        var numbered: [String] = [], plain: [String] = []
+        for piece in stripNoise(text).split(whereSeparator: { $0.isNewline }) {
+            let row = piece.trimmingCharacters(in: .whitespaces)
+            if row.isEmpty || row.allSatisfy({ "-*_=#".contains($0) }) { continue }
+            if find(#"^[\s#*]*(lines|frasi|righe|testo|copione|narrazione)\s*:?\**\s*:?$"#, in: row) != nil { numbered = []; plain = []; continue }
+            if let t = field(row, "titolo|title|youtubetitle") { if d.title.isEmpty { d.title = t }; continue }
+            if let t = field(row, "descrizione|description") { d.description = t; continue }
+            if let t = field(row, "tag|tags|parole chiave") { d.tags = splitTags(t); continue }
+            if find(number, in: row) != nil || find(label, in: row) != nil { numbered.append(row) }
+            else if words(row).count >= 3 && !row.hasSuffix(":") { plain.append(row) }
+        }
+        d.lines = onlyNumbered || numbered.count >= 3 ? numbered : numbered + plain
+        return d
+    }
+
+    // MARK: - Copione, scaletta, argomenti
+
+    /// Copione (o capitolo) da JSON rotto o da righe. `lines` e' gia' pulito; puo' essere troppo corto: decide `accept`.
+    static func script(_ text: String, maximum: Int = 8, minimum: Int = 4) -> Draft? {
+        var best: Draft?
+        if let r = loose(text) {
+            var v = r.value
+            if case .list(let xs) = v {
+                if let f = xs.first, f.get(lineKeys) != nil, f.get(titleKeys) != nil || f.get(tagKeys) != nil || f.get(["lines"]) != nil { v = f }
+                else { v = .object([("lines", v)]) }
+            }
+            if let inner = v.get(["script", "copione", "video", "risposta", "response"]), inner.get(lineKeys) != nil { v = inner }
+            // a volte la stessa chiave compare due volte: vale quella con piu' frasi sue (non copiate dall'esempio)
+            var raw: [String] = [], top = 0.0
+            if case .object(let pairs) = v {
+                for (k, x) in pairs where lineKeys.contains(k) {
+                    let n = 0.5 + Double(tidy(x.strings, truncated: false, maximum: 99, minimum: minimum).filter { !isExample($0) }.count)
+                    if n > top { raw = x.strings; top = n }
+                }
+            }
+            if raw.isEmpty, case .object(let pairs) = v {
+                raw = pairs.filter { find(#"^(line|riga|frase|scena|scene)?\d+$"#, in: $0.0) != nil }.compactMap { $0.1.string }
+            }
+            var d = metadata(v)
+            d.lines = tidy(raw, truncated: r.truncated, maximum: maximum, minimum: minimum)
+            if d.lines.count >= minimum { return d }
+            // tutto il copione scritto dentro la descrizione ("Titolo: … Lines: …"): succede col modello addestrato
+            if d.description.contains("\n") {
+                let inside = rows(d.description, onlyNumbered: false)
+                let ls = tidy(inside.lines, truncated: false, maximum: maximum, minimum: minimum)
+                if ls.count > d.lines.count {
+                    d.lines = ls
+                    if d.title.isEmpty { d.title = inside.title }
+                    if d.tags.isEmpty { d.tags = inside.tags }
+                }
+                if ls.count >= minimum { return d }
+            }
+            best = d
+        }
+        if !stripNoise(text).contains("{") {
+            var d = rows(text, onlyNumbered: false)
+            d.lines = tidy(d.lines, truncated: false, maximum: maximum, minimum: minimum)
+            if d.lines.count > (best?.lines.count ?? -1) { best = d }
+        }
+        return best
+    }
+    private static func metadata(_ v: Loose) -> Draft {
+        Draft(title: v.get(titleKeys)?.string ?? "", description: v.get(descriptionKeys)?.string ?? "",
+              tags: (v.get(tagKeys)?.strings ?? []).flatMap { splitTags($0) }, lines: [])
+    }
+
+    /// Scaletta di un video lungo: `lines` = titoli dei capitoli (massimo 6, massimo 6 parole l'uno).
+    static func chapters(_ text: String) -> Draft {
+        var d = Draft()
+        if let r = loose(text) {
+            var v = r.value
+            if case .list = v { v = .object([("chapters", v)]) }
+            d = metadata(v)
+            let items: [Loose]
+            if let c = v.get(chapterKeys) { if case .list(let xs) = c { items = xs } else { items = [c] } } else { items = [] }
+            d.lines = items.flatMap { x in (x.get(["title", "titolo", "name", "nome", "chapter", "capitolo"]) ?? .list([x])).strings }
+        } else {
+            d = rows(text, onlyNumbered: true)
+        }
+        var out: [String] = []
+        for raw in d.lines {
+            let c = clean(raw).trimmingCharacters(in: CharacterSet(charactersIn: "."))
+            if c.count < 3 || wrongScript(c) || isPlaceholder(c) { continue }
+            var ws = Array(c.split(separator: " ").map(String.init).prefix(6))
+            while ws.count > 1, let w = ws.last, stopWords.contains(fold(w).trimmingCharacters(in: CharacterSet(charactersIn: "',"))) { ws.removeLast() }
+            let t = ws.joined(separator: " ")
+            if out.contains(where: { fold($0) == fold(t) }) { continue }
+            out.append(t)
+        }
+        d.lines = Array(out.prefix(6))
+        return d
+    }
+
+    /// Argomenti dello Stratega, da JSON o da righe numerate.
+    static func topics(_ text: String) -> [String] {
+        var raw: [String] = []
+        if let r = loose(text) {
+            if case .list = r.value { raw = r.value.strings }
+            else { raw = (r.value.get(["topics", "argomenti", "topic", "ideas", "idee"]) ?? .list([])).strings }
+        } else { raw = rows(text, onlyNumbered: true).lines }
+        var out: [String] = []
+        for x in raw {
+            let t = clean(x).trimmingCharacters(in: CharacterSet(charactersIn: "."))
+            if words(t).count < 2 || t.count > 140 || wrongScript(t) || isPlaceholder(t) || out.contains(where: { similar($0, t) }) { continue }
+            out.append(t)
+        }
+        return out
+    }
+
+    // MARK: - Titoli
+
+    static func cut(_ s: String, _ limit: Int) -> String {
+        guard s.count > limit else { return s }
+        let p = String(s.prefix(limit))
+        guard let sp = p.lastIndex(of: " ") else { return p }
+        return String(p[..<sp]).trimmingCharacters(in: CharacterSet(charactersIn: " ,;:-"))
+    }
+
+    /// Titolo YouTube: deve parlare di quello che dice il video, altrimenti si ricava dall'argomento o dal gancio.
+    static func youtubeTitle(_ raw: String, lines: [String], topic: String, limit: Int = 70) -> String {
+        let row = raw.split(whereSeparator: { $0.isNewline }).first.map(String.init) ?? ""
+        var s = replace(#"\s*#\w+"#, in: row, with: "")
+        s = withoutSymbols(replace(#"\s+"#, in: s, with: " ")).trimmingCharacters(in: CharacterSet(charactersIn: " .\"\u{201C}\u{201D}*"))
+        let c = content(s), src = content(topic + " " + lines.joined(separator: " "))
+        let hits = c.filter { w in src.contains { sameWord(w, $0) } }.count
+        let ok = !c.isEmpty && hits * 2 >= c.count && !wrongScript(s) && !(isExample(s) && !overlap(s, topic)) && words(s).count >= 2
+        if !ok {
+            if words(topic).count >= 4 && content(topic).count >= 2 && topic.count <= limit { s = topic }
+            else {
+                s = lines.first.flatMap { splitSentences($0).first } ?? topic
+                while s.hasSuffix(".") { s.removeLast() }
+            }
+        }
+        return cut(s, limit)
+    }
+
+    /// Un invito vero: il verbo all'imperativo e, quando il verbo e' comune (segui, follow), anche quello che si segue.
+    /// "Se segui questa regola", "il seguito", "things like this" non sono inviti.
+    static let callToAction = #"\biscriviti\b|\biscrivetevi\b"#
+        + #"|(?<!\bse )(?<!\bche )(?<!\bnon )(?<!\btu )(?<!\bquando )(?<!\bmentre )\b(?:segui|seguici|seguimi|seguiteci)\b(?=\s+(?:il (?:nostro |mio )?canale|questo canale|la pagina|il profilo|per (?:altr|scopr|non perd|sapern|nuov|vedere|restare|rimanere|piu|più|ogni))|\s*[.!]|\s*$)"#
+        + #"|\blascia un like\b|\bsubscribe\b|(?<!\byou )(?<!\bto )(?<!\bthat )\bfollow\b(?=\s+(?:us|me|the channel|this channel|for|along)\b|\s*[.!]|\s*$)"#
+        + #"|\bsuscr[ií]b(?:ete|anse|ite)\b|\babonne-toi\b|\babonnez-vous\b|\babonniere?\b|\babonniert\b|\binscreva(?:-se|m-se)?\b"#
+    private static let leading: Set<String> = ["e", "ed", "ma", "o", "ecco", "poi", "quindi", "cosi", "adesso", "ora", "pero", "che", "se"]
+
+    /// Titolo a schermo: ogni parola importante deve venire dalla frase detta (o da `extra`), altrimenti si ricava dalla frase.
+    static func screenTitle(_ raw: String, line: String, extra: String = "") -> String {
+        var s = replace(#"\s+"#, in: raw, with: " ").trimmingCharacters(in: CharacterSet(charactersIn: " .,;:\"\u{201C}\u{201D}*#"))
+        if s.isEmpty { return "" }
+        var ws = s.split(separator: " ").map(String.init)
+        while ws.count > 1, let w = ws.first, leading.contains(fold(w).trimmingCharacters(in: CharacterSet(charactersIn: "',"))) { ws.removeFirst() }
+        s = ws.prefix(6).joined(separator: " ")
+        if !content(s).isEmpty && !wrongScript(s) && allFrom(s, line + " " + extra) { return capitalized(s) }
+        return keyPhrase(line)
+    }
+
+    private static let articles: Set<String> = ["il", "lo", "la", "i", "gli", "le", "un", "uno", "una", "the", "a", "an"]
+    private static let links: Set<String> = ["di", "del", "della", "dei", "delle", "degli", "dello"]
+    private static let apostrophes = CharacterSet(charactersIn: "'\u{2019}")
+
+    /// La parte piu' significativa della frase: poche parole di fila, mai con parole vuote ai bordi. "" se non c'e' niente di buono.
+    static func keyPhrase(_ line: String) -> String {
+        var best = "", bestScore = 0.0
+        for clause in line.split(whereSeparator: { ",.;:!?…()\"\u{201C}\u{201D}".contains($0) }) {
+            let ws = spoken(String(clause))
+            for a in ws.indices {
+                for n in 1...4 where a + n <= ws.count {
+                    let win = Array(ws[a..<(a + n)])
+                    let f = win.map { fold($0).trimmingCharacters(in: apostrophes) }
+                    if weak(f[0], first: true) || weak(f[n - 1], first: false) { continue }
+                    let k = f.flatMap { content($0) }
+                    if k.isEmpty { continue }
+                    var score = Double(min(3, k.count)) - 0.3 * Double(n)
+                    for w in k.prefix(3) { score += 0.05 * Double(min(w.count, 9)) }
+                    if k.contains(where: { $0.allSatisfy { $0.isNumber } }) { score += 1.2 }
+                    if f.dropFirst().dropLast().contains(where: { links.contains($0) }) { score += 0.6 }
+                    if win.reduce(n, { $0 + $1.count }) > 28 { score -= 1.5 }
+                    if score > bestScore + 1e-9 {
+                        let article = a > 0 && articles.contains(fold(ws[a - 1]))
+                        best = (article ? [ws[a - 1]] + win : win).joined(separator: " ")
+                        bestScore = score
+                    }
+                }
+            }
+        }
+        return bestScore >= 1 ? capitalized(best) : ""
+    }
+    private static func weak(_ w: String, first: Bool) -> Bool {
+        if !content(w).isEmpty { return false }
+        return !(first && (w.hasPrefix("l'") || w.hasPrefix("l\u{2019}") || w.hasPrefix("un'") || w.hasPrefix("dell'")))
+    }
+
+    // MARK: - Accettazione
+
+    /// Solo i paragrafi veri: senza etichette, doppioni e pezzi dell'esempio.
+    static func tidyDescription(_ raw: String, topic: String) -> String {
+        var out: [String] = []
+        for piece in raw.split(whereSeparator: { $0.isNewline }) {
+            let p = replace(#"\s+"#, in: String(piece), with: " ").trimmingCharacters(in: .whitespaces)
+            if p.isEmpty { continue }
+            if find(#"^[\s#*]*(titolo|title|tags?|lines|frasi|righe|testo|copione)\s*:"#, in: p) != nil { break }
+            let body = replace(#"(?:\s*#[\w]+)+\s*$"#, in: p, with: "")
+            let copied = !overlap(p, topic) && splitSentences(body).contains { isExample($0) }
+            if wrongScript(p) || copied || out.contains(where: { similar($0, p) }) { continue }
+            out.append(p)
+        }
+        return out.prefix(4).joined(separator: " ")
+    }
+
+    /// Copione completo e controllato, oppure nil. `problems` = difetti non gravi (il Critico li corregge).
+    static func accept(_ draft: Draft?, topic: String, minimum: Int = 4, long: Bool = false) -> (script: Draft, problems: [String])? {
+        guard var d = draft else { return nil }
+        d.lines = d.lines.filter { overlap($0, topic) || !isExample($0) }
+        guard !d.lines.isEmpty else { return nil }
+        if !long { RuleBook.fixHook(&d.lines) }
+        guard d.lines.count >= minimum else { return nil }
+        d.title = youtubeTitle(d.title, lines: d.lines, topic: topic)
+        var tags: [String] = []
+        for t in d.tags + content(topic) {
+            let x = t.trimmingCharacters(in: .whitespacesAndNewlines)
+            if x.isEmpty || x.count > 40 || wrongScript(x) || tags.contains(where: { fold($0) == fold(x) }) { continue }
+            tags.append(x)
+        }
+        d.tags = Array(tags.prefix(12))
+        d.description = tidyDescription(d.description, topic: topic)
+        if words(d.description).count < 4 {
+            d.description = d.lines.prefix(2).joined(separator: " ") + d.tags.prefix(3).map { " #" + words($0).joined() }.joined()
+        }
+        return (d, RuleBook.hookProblems(lines: d.lines, title: d.title, topic: topic, long: long))
+    }
+}

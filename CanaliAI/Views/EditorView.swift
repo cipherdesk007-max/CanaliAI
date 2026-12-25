@@ -75,7 +75,7 @@ struct EditorView: View {
                 }
                 .onDelete { p.shots.remove(atOffsets: $0) }
                 .onMove { p.shots.move(fromOffsets: $0, toOffset: $1) }
-                Button { p.shots.append(Shot(style: .orbs, narration: "Nuova frase.")) } label: {
+                Button { p.shots.append(Shot(style: .orbs)) } label: {
                     Label("Aggiungi scena", systemImage: "plus")
                 }
             } header: {
@@ -86,7 +86,7 @@ struct EditorView: View {
 
             Section("Aspetto") {
                 Picker("Formato", selection: $p.format) { ForEach(VideoFormat.allCases) { Text($0.label).tag($0) } }
-                Picker("Palette", selection: $p.palette) { ForEach(Palette.all, id: \.0) { Text($0.0).tag($0.1) } }
+                ProjectLookRows(p: $p)
                 Stepper("Variante casuale: \(p.seed)", value: $p.seed, in: 1...9999)
                 Button { save(); showPreview = true } label: { Label("Anteprima 3D dal vivo", systemImage: "eye") }
                     .disabled(store.working)
@@ -138,7 +138,7 @@ struct EditorView: View {
         }
     }
 
-    private func reload() { if let x = store.projects.first(where: { $0.id == projectId }) { p = x } }
+    private func reload() { if let x = store.projects.first(where: { $0.id == projectId }) { p = store.withLook(x) } }
     private func save() {
         guard let latest = store.projects.first(where: { $0.id == projectId }), let ch = store.channel(p.channelId) else { return }
         // parte dalla versione salvata (l'autopilota puo' averla caricata o renderizzata nel frattempo)
@@ -146,6 +146,8 @@ struct EditorView: View {
         var copy = latest
         copy.topic = p.topic; copy.youtubeTitle = p.youtubeTitle; copy.description = p.description; copy.tags = p.tags
         copy.shots = p.shots; copy.palette = p.palette; copy.format = p.format; copy.seed = p.seed; copy.publishAt = p.publishAt
+        copy.look = p.look; copy.lookVariant = p.lookVariant; copy.mood = p.mood
+        copy.brandPalette = p.brandPalette; copy.lookReasons = p.lookReasons
         RuleBook.enforce(&copy, channel: ch)
         copy.status = copy.status == .uploaded ? .uploaded : (copy.videoFile == nil ? .draft : copy.status)
         p = copy
@@ -164,9 +166,11 @@ struct ShotEditor: View {
                 Text(String(format: "%.1f s", shot.duration)).font(.caption).foregroundStyle(.secondary)
             }
             Picker("Stile 3D", selection: $shot.style) { ForEach(ShotStyle.allCases) { Text($0.label).tag($0) } }
-            if shot.style == .reveal || shot.style == .turntable {
-                Picker("Forma", selection: $shot.hero) { ForEach(HeroShape.allCases) { Text($0.rawValue).tag($0) } }
+            Picker("Oggetto", selection: $shot.object) {
+                Text("Automatico (dalla frase)").tag(String?.none)
+                ForEach(SceneObject.all) { o in Text(o.label).tag(String?.some(o.id)) }
             }
+            Toggle("Mostra i numeri in grande", isOn: Binding(get: { shot.data != SceneData.none }, set: { shot.data = $0 ? nil : SceneData.none }))
             TextField("Narrazione (letta dalla voce)", text: $shot.narration, axis: .vertical)
             TextField("Titolo a schermo (max 6 parole)", text: $shot.title)
             TextField("Sottotitolo", text: $shot.subtitle).font(.caption)

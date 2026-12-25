@@ -281,7 +281,12 @@ final class AppStore: ObservableObject {
         return long ? String(item.dropFirst(longPrefix.count)) : item
     }
 
-    func createProject(channel: Channel, topic: String?, slot: Int = 0, kind: VideoKind? = nil, extraResearch: String = "") async -> VideoProject {
+    /// Perche' l'ultimo `createProject` ha restituito nil (testo pronto per l'utente).
+    private(set) var createFailure = ""
+
+    /// nil = il modello non ha scritto un testo vero: nessun video (il motivo e' in `createFailure` e in `errorMessage`).
+    func createProject(channel: Channel, topic: String?, slot: Int = 0, kind: VideoKind? = nil, extraResearch: String = "") async -> VideoProject? {
+        createFailure = ""
         let ownsBusy = busy == nil
         if ownsBusy { busy = "Gli agenti scrivono il video" }
         defer { if ownsBusy { busy = nil } }
@@ -303,18 +308,34 @@ final class AppStore: ObservableObject {
         if (topic?.isEmpty ?? true) && planned == nil { team.memory.trending = await trending(for: channel).map(\.title) }
         if let topic, !topic.isEmpty { chosen = topic }
         else if let planned { chosen = planned }
-        else { chosen = await team.strategist(channel: channel, history: history, count: 1, performance: performance, long: long).first ?? channel.niche }
+        else {
+            do { chosen = try await team.ideas(channel: channel, history: history, count: 1, performance: performance, long: long).first ?? channel.niche }
+            catch {
+                createFailure = error.localizedDescription
+                log("Agenti", error.localizedDescription)
+                if !Task.isCancelled && !autopilotRunning { errorMessage = error.localizedDescription }
+                await MLXEngine.shared.unload()
+                return nil
+            }
+        }
         if ownsBusy { busy = "Il Ricercatore legge le fonti" }
         team.memory.research = await team.researcher(topic: chosen, channel: channel) + extraResearch
         if ownsBusy { busy = "Gli agenti scrivono il video" }
 
         var p = VideoProject(channelId: channel.id, topic: chosen)
         p.kind = kind
-        p.palette = channel.palette
         p.seed = Int.random(in: 1...9999)
+        // ultimi video del canale, dal piu' nuovo: aspetto, gancio e forme non si ripetono
+        let recent = mine.filter { !$0.shots.isEmpty }.sorted { $0.createdAt > $1.createdAt }
+        let hint = await team.artDirector(topic: chosen, channel: channel)
+        p.hookType = LookPicker.hook(hint: hint.hook, seed: p.seed, recent: recent.compactMap(\.hookType))
+        team.memory.hook = p.hookType
+        team.memory.seed = p.seed
+        team.memory.recentHeroes = recent.prefix(3).compactMap { $0.shots.first?.hero }
+        do {  // un errore qui = nessun video (vedi catch)
         if long {
             // video lungo: scaletta -> un capitolo alla volta -> regia per capitolo (16:9, capitoli YouTube)
-            let outline = await team.outliner(topic: chosen, channel: channel)
+            let outline = try await team.outliner(topic: chosen, channel: channel)
             p.youtubeTitle = outline.youtubeTitle
             p.description = outline.description
             p.tags = outline.tags
@@ -322,9 +343,9 @@ final class AppStore: ObservableObject {
             p.format = .horizontal
             var previous: String?
             for (i, title) in outline.chapters.enumerated() {
-                if Task.isCancelled { break }
+                try Task.checkCancellation()
                 if ownsBusy { busy = "Capitolo \(i + 1) di \(outline.chapters.count): \(title)" }
-                let lines = await team.chapterWriter(topic: chosen, outline: outline, index: i, previous: previous, channel: channel)
+                let lines = try await team.chapterWriter(topic: chosen, outline: outline, index: i, previous: previous, channel: channel)
                 var shots = await team.direct(lines: lines, openTitle: title, openSubtitle: i == 0 ? channel.title : "Capitolo \(i + 1)",
                                               channel: channel, agent: "Regia \(i + 1)", best: nil)
                 if !shots.isEmpty {
@@ -336,20 +357,43 @@ final class AppStore: ObservableObject {
                 previous = lines.last
             }
         } else {
-            var script = await team.screenwriter(topic: chosen, channel: channel)
+            var script = try await team.screenwriter(topic: chosen, channel: channel)
             if let review = await team.critic(script: script, topic: chosen, channel: channel), review.score < 8 {
                 // memoria: il consiglio del Critico diventa una regola del canale per i prossimi video
                 channel.learn(review.feedback)
                 if review.score < 7 {
-                    script = await team.screenwriter(topic: chosen, channel: channel, feedback: review.feedback)
+                    // se la riscrittura non riesce resta il primo copione, che e' gia' valido
+                    if let better = try? await team.screenwriter(topic: chosen, channel: channel, feedback: review.feedback) { script = better }
                 }
             }
             p.youtubeTitle = script.youtubeTitle
             p.description = script.description
             p.tags = script.tags
-            p.format = channel.contentMix == .both ? .vertical : channel.format
+            p.format = channel.contentMix == .shorts ? channel.format : .vertical
             p.shots = await team.director(script: script, channel: channel)
         }
+        } catch {
+            // niente copione vero = niente video: si dice perche' e non si salva niente
+            let why = error is CancellationError || Task.isCancelled ? "Creazione del video fermata." : error.localizedDescription
+            createFailure = why
+            log("Agenti", why)
+            if !(error is CancellationError) && !Task.isCancelled && !autopilotRunning { errorMessage = why }
+            // l'argomento del calendario torna al suo posto, per riprovare
+            if let planned, var latest = self.channel(channel.id) {
+                latest.plan = [long ? Self.longPrefix + planned : planned] + (latest.plan ?? [])
+                update(latest)
+            }
+            await MLXEngine.shared.unload()
+            return nil
+        }
+        let choice = LookPicker.pick(topic: chosen, title: p.youtubeTitle, firstLine: p.shots.first?.narration ?? "", channel: channel,
+                                     hint: hint.look, moodHint: hint.mood, recent: recent.map { $0.look ?? .neon }, seed: p.seed)
+        p.brandPalette = channel.brandPalette
+        p.setLook(choice.look, variant: LookPicker.variant(choice.look, seed: p.seed, recent: recent),
+                  brand: channel.brandPalette == true ? channel.palette : nil)
+        p.mood = choice.mood
+        p.lookReasons = choice.reasons
+        log("Art director", "aspetto: \(choice.look.label) · atmosfera: \(choice.mood.label) (\(choice.reasons.joined(separator: "; ")))")
         var probe = p
         let issues = RuleBook.enforce(&probe, channel: channel)
         await team.qa(&p, channel: channel)
@@ -373,7 +417,7 @@ final class AppStore: ObservableObject {
     /// Costruisce la memoria per gli agenti: lezioni del canale + il video piu' visto come esempio da imitare.
     func memory(for channel: Channel, projects mine: [VideoProject]) -> AgentTeam.AgentMemory {
         var m = AgentTeam.AgentMemory(lessons: channel.lessons)
-        if let best = mine.filter({ ($0.views ?? 0) > 0 }).max(by: { ($0.views ?? 0) < ($1.views ?? 0) }) {
+        if let best = mine.filter({ ($0.views ?? 0) > 0 && !ScriptParser.isTemplateScript($0.shots.map(\.narration)) }).max(by: { ($0.views ?? 0) < ($1.views ?? 0) }) {
             let enc = JSONEncoder()
             enc.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]
             struct S: Encodable { let youtubeTitle: String; let lines: [String] }
@@ -397,10 +441,42 @@ final class AppStore: ObservableObject {
         }
     }
 
+    /// I video fatti prima degli stili non hanno un aspetto: si sceglie ora, uguale per scena, musica, anteprima e miniatura.
+    func withLook(_ project: VideoProject) -> VideoProject {
+        guard project.look == nil, let channel = channel(project.channelId) else { return project }
+        var p = project
+        let recent = projects.filter { $0.channelId == p.channelId && $0.id != p.id && $0.look != nil }.sorted { $0.createdAt > $1.createdAt }
+        let choice = LookPicker.pick(topic: p.topic, title: p.youtubeTitle, firstLine: p.shots.first?.narration ?? "", channel: channel,
+                                     recent: recent.compactMap(\.look), seed: p.seed)
+        p.setLook(choice.look, variant: LookPicker.variant(choice.look, seed: p.seed, recent: recent), brand: p.brandPalette == true ? p.palette : nil)
+        if p.mood == nil { p.mood = choice.mood }
+        p.lookReasons = choice.reasons
+        return p
+    }
+
+    /// Video fatti dalle versioni vecchie quando il modello non rispondeva: tutti uguali, non si rifanno e non si pubblicano.
+    static let templateMessage = "Questo video usa le vecchie frasi fisse, uguali per tutti: crea un video nuovo oppure riscrivi le scene nell'editor."
+
     /// Voce + rendering 3D + mux. Libera il modello MLX prima, per lasciare la RAM al rendering.
     func render(_ project: VideoProject) async {
         guard let channel = channel(project.channelId) else { return }
-        var p = project
+        guard project.shots.contains(where: { !$0.narration.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }) else {
+            errorMessage = "Questo video non ha un copione: scrivi le scene nell'editor oppure crea un video nuovo."
+            return
+        }
+        guard !ScriptParser.isTemplateScript(project.shots.map(\.narration)) else {
+            errorMessage = Self.templateMessage
+            log("Rendering", "fermato: \(project.youtubeTitle) usa le vecchie frasi fisse")
+            return
+        }
+        var p = withLook(project)
+        // scene aggiunte nell'editor e lasciate vuote: niente voce e niente titolo, non si mostrano
+        let count = p.shots.count
+        for i in p.shots.indices where p.shots[i].narration == Shot.oldPlaceholder { p.shots[i].narration = "" }
+        p.shots.removeAll { $0.isBlank }
+        if p.shots.count < count { log("Rendering", "tolte \(count - p.shots.count) scene vuote") }
+        // regole prima della voce: tagli e cambi di stile dopo sposterebbero testi, musica ed effetti
+        RuleBook.enforce(&p, channel: channel)
         p.status = .rendering
         p.lastError = nil
         update(p)
@@ -412,26 +488,43 @@ final class AppStore: ObservableObject {
         do {
             let base = videosDir.appendingPathComponent(p.id.uuidString)
             log("Voce", "sintetizzo \(p.shots.count) frasi")
-            let narration = try await VoiceEngine().buildNarration(
-                lines: p.shots.map(\.narration),
-                voiceId: channel.voiceIdentifier.isEmpty ? (VoiceEngine.voices(language: channel.language).first?.identifier ?? "") : channel.voiceIdentifier, language: channel.language,
-                music: channel.music ? 0.18 : 0, seed: p.seed,
-                to: base.appendingPathExtension("caf"))
+            if let warn = VoiceEngine.notice(voiceId: channel.voiceIdentifier, language: channel.language) { log("Voce", warn) }
+            var ask = NarrationRequest(lines: p.shots.map(\.narration), styles: p.shots.map(\.style.rawValue),
+                                       hasTitle: p.shots.map { !$0.title.isEmpty }, chapters: p.shots.map(\.chapter))
+            ask.voiceId = channel.voiceIdentifier
+            ask.language = channel.language
+            ask.music = channel.music
+            ask.seed = p.seed
+            ask.look = p.look?.rawValue
+            ask.mood = (p.mood ?? channel.defaultMood)?.rawValue
+            // la musica non si ripete rispetto all'ultimo video fatto per questo canale
+            ask.avoidSignature = projects.filter { $0.channelId == p.channelId && $0.id != p.id && $0.audioSignature != nil }
+                .max { $0.createdAt < $1.createdAt }?.audioSignature
+            let narration = try await VoiceEngine().buildNarration(ask, to: base.appendingPathExtension("caf"))
             for i in p.shots.indices where i < narration.shotDurations.count {
                 p.shots[i].duration = narration.shotDurations[i]
                 p.shots[i].speech = narration.speechDurations[i]
+                p.shots[i].wordTimes = narration.wordTimes[i]
             }
-            RuleBook.enforce(&p, channel: channel)
+            p.audioSignature = narration.signature
+            if let r = narration.report {
+                log("Audio", String(format: "%.1f LUFS, musica %@, %d effetti, sottotitoli: %d parole su %d con il tempo della voce", r.lufs,
+                                    narration.signature ?? "spenta", narration.cues.count, narration.markedWords, narration.totalWords))
+            }
             if p.isLong { p.description = RuleBook.withChapters(p) }
             log("Rendering", String(format: "%.1f s a 30 fps, %@", p.totalDuration, p.format.label))
             let silent = base.appendingPathExtension("video.mp4")
             let thumb = base.appendingPathExtension("jpg")
-            try await SceneRenderer().render(spec: SceneSpec(project: p), rms: narration.rms, format: p.format, to: silent,
+            var spec = SceneSpec(project: p)
+            spec.beats = narration.beats
+            spec.cues = narration.cues.map { SceneSpec.SpecCue(t: $0.t, kind: $0.kind.rawValue) }
+            let checks = try await SceneRenderer().render(spec: spec, rms: narration.rms, low: narration.musicLow, format: p.format, to: silent,
                                              thumbnail: thumb) { [weak self] f, img in
                 self?.progress = f * 0.95
                 if let img { self?.previewFrame = img }
                 AppStore.diary(String(format: "Rendering: %.0f%%", f * 100))
             }
+            for c in checks { log("Controllo immagini", c) }
             log("Rendering", "unisco video, voce e musica")
             let final = base.appendingPathExtension("mp4")
             try await Muxer.mux(video: silent, narration: narration.url, to: final)
@@ -454,6 +547,7 @@ final class AppStore: ObservableObject {
     func upload(_ project: VideoProject) async {
         guard let channel = channel(project.channelId), let file = videoURL(project) else { return }
         guard channel.isConnected else { errorMessage = "Collega prima il canale YouTube."; return }
+        guard !ScriptParser.isTemplateScript(project.shots.map(\.narration)) else { errorMessage = Self.templateMessage; return }
         if let until = quotaBlockedUntil, until > Date() {
             log("Editore", "quota YouTube del giorno finita: \(project.youtubeTitle) resta pronto e parte dopo le \(Self.hourFormatter.string(from: until))")
             return
@@ -505,7 +599,8 @@ final class AppStore: ObservableObject {
 
     /// Video gia' pronti ma non ancora caricati (rete assente, quota finita): l'autopilota li carica per primi.
     func uploadPending(channel: Channel) async {
-        let pending = projects.filter { $0.channelId == channel.id && $0.status == .rendered && $0.youtubeVideoId == nil && $0.videoFile != nil }
+        let pending = projects.filter { $0.channelId == channel.id && $0.status == .rendered && $0.youtubeVideoId == nil && $0.videoFile != nil
+            && !ScriptParser.isTemplateScript($0.shots.map(\.narration)) }
         for p in pending {
             if Task.isCancelled { return }
             if let until = quotaBlockedUntil, until > Date() { return }
@@ -559,7 +654,7 @@ final class AppStore: ObservableObject {
             let median = viewsList.isEmpty ? 0 : viewsList[viewsList.count / 2]
             // solo video giudicati dal pubblico: pubblicati da almeno 3 giorni, con le visualizzazioni lette,
             // e almeno alla mediana del canale (i video mai pubblicati non insegnano niente)
-            for p in mine where p.views.map({ $0 >= median }) ?? false && p.createdAt < Date().addingTimeInterval(-3 * 86_400) {
+            for p in mine where !ScriptParser.isTemplateScript(p.shots.map(\.narration)) && p.views.map({ $0 >= median }) ?? false && p.createdAt < Date().addingTimeInterval(-3 * 86_400) {
                 if let rec = p.prompts["Sceneggiatore"] {
                     struct S: Encodable { let youtubeTitle: String; let description: String; let tags: [String]; let lines: [String] }
                     lines.append(try msg(rec, S(youtubeTitle: p.youtubeTitle, description: p.description, tags: p.tags,
@@ -618,7 +713,11 @@ final class AppStore: ObservableObject {
                     let done = projects.filter { $0.channelId == channel.id && $0.createdAt > Date().addingTimeInterval(-20 * 3600) }.count
                     for slot in done..<(done + max(1, channel.videosPerDay)) {
                         if Task.isCancelled { break }
-                        let p = await createProject(channel: channel, topic: nil, slot: slot)
+                        guard let p = await createProject(channel: channel, topic: nil, slot: slot) else {
+                            if Task.isCancelled { break }
+                            errorMessage = createFailure
+                            break  // stesso modello, stesso problema: si riprova al prossimo giro
+                        }
                         if Task.isCancelled { break }
                         await render(p)
                         if autoUpload, let ready = projects.first(where: { $0.id == p.id }), ready.status == .rendered {
