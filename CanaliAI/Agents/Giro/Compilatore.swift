@@ -13,10 +13,12 @@ struct Compilatore {
         /// Con la riga da correggere; nil = riguarda tutto il copione.
         var errori: [(riga: Int?, errore: ErroreScena)] = []
         var note: [String] = []
+        /// Per ogni frase le schede su cui poggia, anche quelle a parole (che in scena.json non vanno).
+        var citate: [String: [String]] = [:]
         var bloccanti: [(riga: Int?, errore: ErroreScena)] { errori.filter(\.errore.blocca) }
     }
 
-    func compila(_ righe: [RigaCopione], _ q: Domanda, schede: [SchedaFatto], verifica: (String, [String]) -> String? = { _, _ in nil }) -> Esito {
+    func compila(_ righe: [RigaCopione], _ q: Domanda, schede: [SchedaFatto], verifica: (String, [String]) -> Prova = { .init(problema: nil, schede: $1) }) -> Esito {
         var out = Esito()
         var atti: [Scena.Atto] = [], soggetti: [String: Scena.Soggetto] = [:], dove: [String: Int] = [:], rigaSoggetto: [String: Int] = [:], principale = ""
         var nf = 0, ni = 0
@@ -56,8 +58,15 @@ struct Compilatore {
                 }
                 nf += 1
                 let id = "F\(nf)", f = frase(testo, citati, id, schede)
-                if let m = f.problema { no(i, "numero_a_mano", id, m) } else if let m = verifica(f.frase.testo, f.frase.fatti) { no(i, "fatto_non_letto", id, m) }
-                atti[atti.count - 1].frasi.append(f.frase)
+                var g = f.frase
+                if let m = f.problema { no(i, "numero_a_mano", id, m) } else {
+                    let p = verifica(g.testo, g.fatti)
+                    if let m = p.problema { no(i, "fatto_non_letto", id, m) }
+                    out.citate[id] = p.schede
+                    g.fatti += p.schede.filter { !g.fatti.contains($0) }
+                }
+                g.fatti = Array(g.fatti.filter { x in schede.contains { $0.id == x && $0.valore != nil } }.prefix(4))
+                atti[atti.count - 1].frasi.append(g)
                 dove[id] = i
             case .immagine(let m):
                 guard let a = atti.indices.last, let f = atti[a].frasi.indices.last else { if !rottaAtto { no(i, "riga_ignota", "riga \(i + 1)", "l'immagine viene prima della sua frase") }; continue }
@@ -128,7 +137,7 @@ struct Compilatore {
             if let s = schede.first(where: { pari($0) && Grounding.tie(testo, $0.fatto) >= Grounding.minTie }) { ids.append(s.id); continue }
             problema = problema ?? "il numero \(Numeri.corto(v)) non viene da una scheda: scrivi {S..} al posto del numero, oppure toglilo"
         }
-        return (.init(id: id, testo: String(testo.prefix(160)), detto: String(Unita.detto(testo).prefix(240)), fatti: Array(ids.prefix(4))), problema)
+        return (.init(id: id, testo: String(testo.prefix(160)), detto: String(Unita.detto(testo).prefix(240)), fatti: ids), problema)
     }
 
     // MARK: immagini

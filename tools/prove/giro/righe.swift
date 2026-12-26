@@ -42,22 +42,24 @@ func provaRighe() {
 
     // soggetti
     ok("adatti", catalogo.adatti("Perché il finestrino dell'aereo ha un buco?").contains("lastre") && catalogo.adatti("Perché il ghiaccio galleggia?").isEmpty && catalogo.adatti("Perché il pane lievita?").isEmpty, "\(catalogo.adatti("Perché il ghiaccio galleggia?"))")
+    for x in ["lastra", "telefono", "motori", "cuore"] where catalogo.saMostrare(x) != ["lastra", "telefono"].contains(x) { print("   saMostrare", x) }
     ok("sa mostrare", catalogo.saMostrare("lastra") && catalogo.saMostrare("telefono") && !catalogo.saMostrare("motori") && !catalogo.saMostrare("cuore"))
 }
 
 func provaTempi() {
     // detto diverso da scritto: i tempi tornano sulle parole di `testo`
     var s = try! JSONDecoder().decode(Scena.self, from: file("esempio-finestrino.scena.json"))
-    s.atti[1].frasi[1].testo = "Sono 0,54 kg su ogni centimetro."; s.atti[1].frasi[1].detto = "Sono 0,54 chili su ogni centimetro."
+    s.atti[1].frasi[1].testo = "Sono 0,54 kg su ogni centimetro."; s.atti[1].frasi[1].detto = "Sono 0,54 chili su ogni centimetro."; s.atti[1].frasi[1].sottotitoli = []
+    for i in s.atti[1].frasi[1].immagini.indices { s.atti[1].frasi[1].immagini[i].parola = i == 0 ? "ogni" : "centimetro"; s.atti[1].frasi[1].immagini[i].volta = 1; s.atti[1].frasi[1].immagini[i].etichette = []; s.atti[1].frasi[1].immagini[i].taglioParola = nil }
     var t = 0.5
     let v = s.frasi.map { f -> (inizio: Double, fine: Double, parole: [Double]?) in
-        let w = f.detto.split(separator: " "), a = t; let p = w.indices.map { a + Double($0) * 0.4 }; t = a + Double(w.count) * 0.4 + 0.4
+        let w = f.detto.split(separator: " "), a = t; let p = w.indices.map { a + Double($0) * 0.36 }; t = a + Double(w.count) * 0.36 + 0.4
         return (a, t - 0.4, p)
     }
     let m = TempiScena.daVoce(s, frasi: v, durata: t + 0.6)
     ok("voce: valida", controllo.controlla(m, s).isEmpty, "\(controllo.controlla(m, s))")
     let f5 = m.frasi[4]
-    ok("voce: kg prende il tempo di chili", f5.parole.map(\.testo) == ["Sono", "0,54", "kg", "su", "ogni", "centimetro."] && abs(f5.parole[2].da - (v[4].inizio + 0.8)) < 0.002 && abs(f5.parole[5].da - (v[4].inizio + 2.0)) < 0.002, "\(f5)")
+    ok("voce: kg prende il tempo di chili", f5.parole.map(\.testo) == ["Sono", "0,54", "kg", "su", "ogni", "centimetro."] && abs(f5.parole[2].da - (v[4].inizio + 0.72)) < 0.002 && abs(f5.parole[5].da - (v[4].inizio + 1.8)) < 0.002, "\(f5)")
     ok("apostrofo diviso", m.frasi[0].parole.map(\.testo) == ["Perché", "il", "finestrino", "dell'", "aereo", "ha", "un", "buco?"])
     // senza tempi veri: la stima stirata, con un segno nel registro
     var segni = 0

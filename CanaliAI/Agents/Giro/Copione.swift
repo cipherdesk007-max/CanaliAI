@@ -86,7 +86,7 @@ struct RigaCopione: Hashable, Sendable {
     private static func coppie(_ s: String) -> [String: String] {
         var out: [String: String] = [:]
         let t = s.replacingOccurrences(of: #"\s*=\s*"#, with: "=", options: .regularExpression)
-        for w in t.split(whereSeparator: { " ,;()".contains($0) }) { if let i = w.firstIndex(of: "=") { out[nome(String(w[..<i]))] = String(w[w.index(after: i)...]) } }
+        for w in t.replacingOccurrences(of: #",(?!\d)|(?<!\d),"#, with: " ", options: .regularExpression).split(whereSeparator: { " ;()".contains($0) }) { if let i = w.firstIndex(of: "=") { out[nome(String(w[..<i]))] = String(w[w.index(after: i)...]) } }
         return out
     }
     private static func atto(_ r: String) -> Tipo {

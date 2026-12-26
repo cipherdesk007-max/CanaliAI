@@ -7,7 +7,7 @@ enum ErroreGiro: LocalizedError, Hashable {
 }
 
 /// I tetti in token di ogni passo: servono a non scaldare il telefono con risposte che non finiscono.
-enum TettoGiro { static let notaio = 700, spiegatore = 260, autore = 1100, righe = 400, occhio = 120 }
+enum TettoGiro { static let notaio = 700, spiegatore = 260, autore = 1100, righe = 400, controllore = 420, occhio = 120 }
 
 /// Il giro che scrive uno Short: fonti -> Notaio -> Spiegatore -> Autore -> compilatore. Al modello solo testo a righe; fra un passo e l'altro decide il codice.
 struct Giro: Sendable {
@@ -23,6 +23,13 @@ struct Giro: Sendable {
         var id: String, seme: Int, domanda: String
         var fonti: [Fonte] = [], schede: [SchedaFatto]? = nil, premessa: String? = nil, spiegazione: Spiegazione? = nil
         var copione: String? = nil, scena: Scena? = nil, note: [String] = []
+        /// Frase -> schede che la reggono; frase -> che cosa non torna. `dubbi` nil = controllo non ancora fatto.
+        var citate: [String: [String]]? = nil, dubbi: [String: String]? = nil
+        /// Ogni frase con un fatto poggia su una scheda ed e' passata al controllo: solo cosi' il pilota automatico puo' pubblicare.
+        var tutteProvate: Bool {
+            guard let s = scena, let c = citate, let d = dubbi, d.isEmpty, !s.frasi.isEmpty else { return false }
+            return s.frasi.allSatisfy { Giro.dice($0.testo).isEmpty || !(c[$0.id] ?? []).isEmpty }
+        }
         init(id: String, seme: Int, domanda: String, fonti: [Fonte]) { self.id = id; self.seme = seme; self.domanda = domanda; self.fonti = fonti }
     }
     struct Fonte: Codable, Hashable, Sendable {
@@ -33,11 +40,12 @@ struct Giro: Sendable {
     /// Dalla domanda alla scena, ripartendo dal primo passo che manca. `salva` si chiama a ogni passo finito.
     func scrivi(_ inizio: Lavoro, salva: @Sendable (Lavoro) async throws -> Void) async throws -> Lavoro {
         var l = inizio
-        if l.scena != nil { return l }
+        if l.scena != nil && l.dubbi != nil { return l }
         try soggetto(l)
         if l.schede == nil { try await notaio(&l); try await salva(l) }
         if l.spiegazione == nil { try await spiegatore(&l); try await salva(l) }
-        try await autore(&l, salva: salva)
+        if l.scena == nil { try await autore(&l, salva: salva); try await salva(l) }
+        try await controllore(&l)
         try await salva(l)
         return l
     }
@@ -186,7 +194,8 @@ struct Giro: Sendable {
     - Parole semplici, si parla a una persona. Niente saluti, niente "iscriviti", niente frasi che non spiegano.
     - parola: una parola sola, copiata uguale dalla frase sopra. L'immagine cambia quando la voce la dice.
     - parte, evento, argomenti e piano: solo quelli dell'elenco. Mai due volte di fila lo stesso evento sulla stessa parte. Ogni immagine fa vedere quello che dice la frase.
-    - Un numero si scrive col nome della sua scheda fra graffe: {S3} diventa il valore con l'unita'. Dopo | metti la scheda usata. Mai altre cifre.
+    - Un numero si scrive col nome della sua scheda fra graffe: {S3} diventa il valore con l'unita'. Mai altre cifre.
+    - Ogni frase che non e' una domanda finisce con | e la scheda che la dice. Dici solo quello che c'e' in quella scheda, con parole tue: niente aggiunte, niente esempi tuoi.
     - Se una cosa importante non si puo' mostrare con l'elenco scrivi soltanto NON SO: quale cosa
     """
     /// L'elenco che l'Autore puo' usare: solo costruttori pronti e che c'entrano.
@@ -240,7 +249,7 @@ struct Giro: Sendable {
         }
         var righe = RigaCopione.copione(l.copione ?? "")
         let copia = l
-        func compila(_ r: [RigaCopione]) -> Compilatore.Esito { comp.compila(r, q, schede: copia.schede ?? []) { t, ids in problema(t, copia, citate: nil, stretto: false) } }
+        func compila(_ r: [RigaCopione]) -> Compilatore.Esito { comp.compila(r, q, schede: copia.schede ?? []) { t, ids in prova(t, ids, copia) } }
         var e = compila(righe), continuato = false
         for _ in 0..<3 {
             // mancano atti o il testo e' corto: si continua da dove si e' fermato, una volta sola
@@ -274,7 +283,7 @@ struct Giro: Sendable {
         }
         let (scena, note) = try chiudi(&righe, compila)
         l.copione = righe.map(\.testo).joined(separator: "\n")
-        l.scena = scena; l.note += note
+        l.scena = scena; l.note += note; l.citate = compila(righe).citate
         for n in note { await log("Autore", n) }
     }
     private func nonSo(_ raw: String) -> String? {

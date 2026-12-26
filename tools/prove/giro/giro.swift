@@ -4,7 +4,10 @@ import Foundation
 actor Finto {
     var code: [String: [String]], chieste: [(String, String)] = []
     init(_ c: [String: [String]]) { code = c }
-    func rispondi(_ a: String, _ p: String) -> String { chieste.append((a, p)); var q = code[a] ?? []; let r = q.isEmpty ? "" : q.removeFirst(); code[a] = q; return r }
+    func rispondi(_ a: String, _ p: String) -> String { chieste.append((a, p)); var q = code[a] ?? []
+        // il Controllore, se la prova non dice altro, conferma tutte le frasi
+        if a == "Controllore", q.isEmpty { return p.split(separator: "\n").filter { $0.hasPrefix("F") }.map { $0.prefix { $0 != ")" } + ") SI" }.joined(separator: "\n") }
+        let r = q.isEmpty ? "" : q.removeFirst(); code[a] = q; return r }
     func quante(_ a: String) -> Int { chieste.filter { $0.0 == a }.count }
     func ultima(_ a: String) -> String { chieste.last { $0.0 == a }?.1 ?? "" }
 }
@@ -74,7 +77,8 @@ func provaGiro() async {
     guard let s, let l else { return }
     let e = controllo.controlla(file: try! s.json(), tempi: try! TempiScena.stima(s).json())
     ok("scena valida anche per la forma", !e.contains(where: \.blocca), "\(e.filter(\.blocca))")
-    ok("tre domande in tutto", await f.chieste.count == 3)
+    ok("quattro domande in tutto", await f.chieste.map(\.0) == ["Notaio", "Spiegatore", "Autore", "Controllore"])
+    ok("tutte provate", l.tutteProvate && l.citate?["F6"] == ["S4"], "\(l.dubbi ?? [:]) \(l.citate ?? [:])")
     ok("numero dalla scheda", s.frasi[1].testo == "Non è un vetro solo: sono 3 lastre, una dietro l'altra." && s.frasi[3].testo.contains("75.262 Pa") && s.frasi[3].detto.contains("75.262 pascal"), s.frasi[3].testo + " / " + s.frasi[3].detto)
     ok("solo schede usate e con valore", s.fatti.map(\.id) == ["S1", "S2"], "\(s.fatti.map(\.id))")
     ok("etichetta col fatto", s.frasi[1].immagini[0].etichette.first?.fatto == "S1")
@@ -84,17 +88,18 @@ func provaGiro() async {
 
     // 2. righe rotte: si richiedono solo quelle
     let rotto = copione.replacingOccurrences(of: "passare | finestrino.aria.dentro | attraversa attraverso=foro", with: "passare | finestrino.aria.dentro | esplode").replacingOccurrences(of: "esce | finestrino.appannamento | asciuga | prima: appannato | dopo: limpido | medio", with: "vapore | finestrino.appannamento | asciuga")
-    let (r2, f2) = await prova(["Notaio": [schedeBuone], "Spiegatore": [catena], "Autore": [rotto, "18) passare | finestrino.aria.dentro | attraversa attraverso=foro | prima: vuoto | dopo: passa | macro\n27) esce | finestrino.appannamento | asciuga | prima: appannato | dopo: limpido | medio"]])
+    let (r2, f2) = await prova(["Notaio": [schedeBuone], "Spiegatore": [catena], "Autore": [rotto, "17) passare | finestrino.aria.dentro | attraversa attraverso=foro | prima: vuoto | dopo: passa | macro\n25) esce | finestrino.appannamento | asciuga | prima: appannato | dopo: limpido | medio"]])
     let u = await f2.ultima("Autore")
-    ok("due righe rotte rifatte", (try? r2.get().scena?.immagini.count) == s.immagini.count, senza(r2) + u.suffix(700))
+    ok("due righe rotte rifatte", (try? r2.get().scena?.immagini.count) == s.immagini.count, senza(r2) + ((try? r2.get().note.joined(separator: " / ")) ?? "") + u.suffix(900))
     ok("chieste solo quelle, con gli ammessi", u.contains("esplode non esiste; per aria.dentro: ") && u.components(separatedBy: "   errore:").count == 3)
     // restano rotte: quella immagine sparisce se l'atto regge, e lo si dice
     let (r3, _) = await prova(["Notaio": [schedeBuone], "Spiegatore": [catena], "Autore": [rotto.replacingOccurrences(of: "vapore |", with: "esce |"), "boh", "", "niente"]])
     ok("riga irrecuperabile", (try? r3.get()) != nil ? (try! r3.get()).note.contains { $0.contains("tolta") } : senza(r3).contains("Non sono riuscito"), senza(r3))
 
     // 3. numeri inventati o scambiati nel testo
-    let (r4, f4) = await prova(["Notaio": [schedeBuone], "Spiegatore": [catena], "Autore": [copione.replacingOccurrences(of: "una pressione di {S2}, fuori molta meno. | S2", with: "una pressione di 900 chili, fuori molta meno."), "13) F4 In cabina l'aria ha una pressione di {S2}, fuori molta meno. | S2"]])
-    ok("numero inventato rifiutato", await f4.ultima("Autore").contains("900") && (try? r4.get().scena?.frasi[3].testo.contains("75.262")) == true, senza(r4))
+    let (r4, f4) = await prova(["Notaio": [schedeBuone], "Spiegatore": [catena], "Autore": [copione.replacingOccurrences(of: "una pressione di {S2}, fuori molta meno. | S2", with: "una pressione di 900 chili, fuori molta meno."), "10) F4 In cabina l'aria ha una pressione di {S2}, fuori molta meno. | S2"]])
+    let u4 = await f4.ultima("Autore")
+    ok("numero inventato rifiutato", await f4.ultima("Autore").contains("900") && (try? r4.get().scena?.frasi[3].testo.contains("75.262")) == true, senza(r4) + u4.suffix(500))
     let (r5, f5) = await prova(["Notaio": [schedeBuone], "Spiegatore": [catena], "Autore": [copione.replacingOccurrences(of: "In cabina l'aria ha una pressione di {S2}, fuori molta meno. | S2", with: "Le lastre del finestrino sono 75262. | S2"), "", ""]])
     ok("numero scambiato rifiutato", await f5.quante("Autore") > 1 && (try? r5.get().scena?.frasi.contains { $0.testo.contains("75262") || $0.testo.contains("75.262") }) != true, senza(r5))
 
@@ -113,7 +118,7 @@ func provaGiro() async {
     ok("costruttore inventato: mai una forma a caso", senza(r11).contains("Non so mostrare"), senza(r11))
     let (r12, _) = await prova(["Notaio": [schedeBuone], "Spiegatore": ["MANCA: quanto pesa l'aria"]])
     ok("manca un fatto", senza(r12).contains("quanto pesa l'aria"))
-    let (r13, _) = await prova(["Notaio": [schedeBuone], "Spiegatore": [catena.replacingOccurrences(of: "di riserva.", with: "di riserva da 1954."), catena]])
+    let (r13, _) = await prova(["Notaio": [schedeBuone], "Spiegatore": [catena.replacingOccurrences(of: "di riserva.", with: "di riserva da 1954."), catena], "Autore": [copione]])
     ok("risposta con numero inventato rifatta", (try? r13.get().spiegazione?.risposta.contains("1954")) == false, senza(r13))
     // premessa
     let (r14, _) = await prova(["Notaio": [schedeBuone.replacingOccurrences(of: "P | si | [4]", with: "P | non si dice")]], lavoro("Perché il finestrino cambia colore quando dorme il pilota?"))
@@ -124,6 +129,28 @@ func provaGiro() async {
     let (r15, f15) = await prova(["Notaio": [schedeBuone], "Spiegatore": [catena], "Autore": [meta[0], "A3 " + meta[1]]])
     ok("continua da dove si e' fermato", (try? r15.get().scena?.frasi.count) == 10, senza(r15)); ok("con una domanda in piu'", await f15.quante("Autore") == 2)
 
+    // 5 bis. ogni frase poggia su una scheda
+    let inventata = copione.replacingOccurrences(of: "F9 Dal buco esce anche l'umidità, e il vetro si appanna meno. | S6", with: "F9 Il pilota esce spesso a controllare il motore. | S6")
+    let (b1, fb1) = await prova(["Notaio": [schedeBuone], "Spiegatore": [catena], "Autore": [inventata, "24) F9 Dal buco esce l'umidità e il vetro si appanna meno. | S6"]])
+    let ub = await fb1.ultima("Autore")
+    ok("frase senza scheda che la regga: rifatta", ub.contains("non lo dicono le schede") && (try? b1.get().tutteProvate) == true, senza(b1) + ub.suffix(300))
+    let (b2, _) = await prova(["Notaio": [schedeBuone], "Spiegatore": [catena], "Autore": [copione.replacingOccurrences(of: "protegge solo dai graffi. | S7", with: "protegge solo dai graffi. | S1")]])
+    ok("scheda sbagliata: il codice mette quella giusta", (try? b2.get().citate?["F3"]) == ["S7"], senza(b2) + "\((try? b2.get().citate) ?? [:])")
+    let tutti = (1...10).map { "F\($0)) SI" }
+    func voto(_ no: [Int: String]) -> String { tutti.enumerated().map { no[$0.offset + 1] ?? $0.element }.joined(separator: "\n") }
+    let (b3, fb3) = await prova(["Notaio": [schedeBuone], "Spiegatore": [catena], "Autore": [copione], "Controllore": [voto([9: "F9) NO | non dice che esce sempre"]), "F9) SI"], "Riparatore": ["F9) Dal buco esce l'umidità, così il vetro si appanna meno."]])
+    let vb3 = await fb3.ultima("Controllore")
+    ok("bocciata, riscritta, confermata", (try? b3.get().scena?.frasi[8].testo) == "Dal buco esce l'umidità, così il vetro si appanna meno." && (try? b3.get().tutteProvate) == true && vb3.contains("F9)") && !vb3.contains("F3)"), senza(b3))
+    let (b4, _) = await prova(["Notaio": [schedeBuone], "Spiegatore": [catena], "Autore": [copione], "Controllore": [voto([9: "F9) NO | altro"]), "F9) NO"], "Riparatore": ["F9) Dal buco esce l'umidità e il vetro si appanna meno."]])
+    ok("bocciata due volte: tolta e detto", (try? b4.get().scena?.frasi.count) == 9 && (try? b4.get().tutteProvate) == true && (try? b4.get().note.contains { $0.contains("la fonte non lo dice") }) == true, senza(b4))
+    let (b5, _) = await prova(["Notaio": [schedeBuone], "Spiegatore": [catena], "Autore": [copione], "Controllore": [voto([10: "F10) NO | altro"])], "Riparatore": [""]])
+    ok("la risposta non si toglie: resta il dubbio, niente pilota automatico", (try? b5.get().scena?.frasi.count) == 10 && (try? b5.get().dubbi?["F10"]) == "altro" && (try? b5.get().tutteProvate) == false, senza(b5))
+    let (b6, _) = await prova(["Notaio": [schedeBuone], "Spiegatore": [catena], "Autore": [copione], "Controllore": ["boh", ""], "Riparatore": [""]])
+    ok("Controllore muto: non e' un si'", (try? b6.get().tutteProvate) != true)
+    ok("contrari", Giro.rovesciata("Fuori c'è più pressione", "all'esterno la pressione è molto meno") != nil && Giro.rovesciata("Il ghiaccio è meno denso", "il ghiaccio è meno denso dell'acqua") == nil && Giro.rovesciata("L'altro lato ha sale", "la bassa marea scende") == nil)
+    let lib = ["Il cielo è una volta.", "Il blu è un colore.", "Il cielo si vede blu perché l'aria diffonde di più la luce blu.", "Nel 1871 Rayleigh studiò il cielo.", "Il cielo di notte è nero.", "Il mare è vasto perché sì."].enumerated().map { Grounding.Fact(title: "Cielo", text: $1, article: 0, index: $0, url: "") }
+    ok("prima il motivo", SceltaFatti.scegli(lib, domanda: "Perché il cielo è blu?", limite: 2).contains { $0.text.contains("diffonde") } && SceltaFatti.haIlMotivo(lib) && !SceltaFatti.haIlMotivo(Array(lib.prefix(2))))
+
     // 6. ripresa: dopo un'interruzione non si rifa' il gia' fatto
     let dir = try! CartellaGiro(FileManager.default.temporaryDirectory.appendingPathComponent("giro-\(UUID().uuidString)"))
     defer { try? FileManager.default.removeItem(at: dir.url) }
@@ -132,7 +159,7 @@ func provaGiro() async {
     do { _ = try await giro(f16).scrivi(lavoro()) { l in try dir.salva(l); if l.spiegazione != nil { throw Spento() } } } catch {}
     ok("fermato dopo la spiegazione", dir.lavoro?.spiegazione != nil && dir.lavoro?.scena == nil)
     let ripreso = try? await giro(f16).scrivi(dir.lavoro!) { try dir.salva($0) }
-    ok("ripreso", ripreso?.scena != nil); ok("senza rifare Notaio e Spiegatore", await f16.chieste.map(\.0) == ["Notaio", "Spiegatore", "Autore"])
+    ok("ripreso", ripreso?.scena != nil); ok("senza rifare Notaio e Spiegatore", await f16.chieste.map(\.0) == ["Notaio", "Spiegatore", "Autore", "Controllore"])
     try! Data("rotto".utf8).write(to: dir.file("lavoro.json")); ok("file rovinato: quel passo si rifa'", dir.lavoro == nil)
     try! dir.salva(l)
 

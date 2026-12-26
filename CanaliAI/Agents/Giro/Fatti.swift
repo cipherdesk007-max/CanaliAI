@@ -49,7 +49,7 @@ enum LettoreFatti {
 
     /// "S3 | soggetto | proprieta' | valore | unita' | condizione | [n]". `gia`: le schede buone scritte sopra (servono ai conti).
     static func scheda(_ riga: String, fonti: [Grounding.Fact], gia: [SchedaFatto]) -> Result<SchedaFatto, Problema> {
-        var c = campi(riga)
+        var c = campi(pulita(riga))
         guard let id = c.first?.uppercased(), id.range(of: #"^S\d{1,2}$"#, options: .regularExpression) != nil else { return .failure(.init("comincia con S1, S2...")) }
         if gia.contains(where: { $0.id == id }) { return .failure(.init("\(id) c'e' gia'")) }
         // il numero della frase e' l'ultimo [n] della riga, ovunque l'abbia messo

@@ -181,7 +181,10 @@ struct Catalogo: Codable, Sendable {
         if w.isEmpty { return false }
         return (nomi ?? pronti).contains { n in
             guard let c = costruttori[n], c.pronto else { return false }
-            return !tocca(c.nonSa ?? []) && tocca([c.dice] + c.parole + c.modelli.flatMap { [$0.key] + ($0.value.lastre ?? []) } + c.parti.flatMap { [$0.key, $0.value.dice] })
+            // "ali e motori" esclude i motori; "lastre curve" solo le lastre curve
+            let mai = (c.nonSa ?? []).flatMap { $0.components(separatedBy: " e ").flatMap { $0.components(separatedBy: " o ") } }.map(ScriptParser.content)
+            if mai.contains(where: { p in !p.isEmpty && p.allSatisfy { x in w.contains { ScriptParser.sameWord(x, $0) } } }) { return false }
+            return tocca([c.dice] + c.parole + c.modelli.flatMap { [$0.key] + ($0.value.lastre ?? []) } + c.parti.flatMap { [$0.key, $0.value.dice] })
         }
     }
     /// "finestrino, vetro, schermo..."
