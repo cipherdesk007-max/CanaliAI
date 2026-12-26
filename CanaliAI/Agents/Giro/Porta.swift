@@ -11,7 +11,7 @@ enum Porta {
 
     static func controlla(_ domanda: String, _ fonti: [Grounding.Fact], chiedi: Giro.Chiedi) async throws -> Esito {
         guard let p = premessa(domanda), !fonti.isEmpty else { return .passa }
-        if esiste(p, fonti) { return .passa }
+        if esiste(p, fonti) || scontata(p, fonti) { return .passa }
         let testi = fonti.map(\.text), raw = try await chiedi("Porta", MetodoFrasi.portaSystem, MetodoFrasi.portaCerca(p, testi), MetodoFrasi.porta)
         let k = raw.range(of: #"\d+"#, options: .regularExpression).flatMap { Int(raw[$0]) } ?? 0
         guard fonti.indices.contains(k - 1) else {
@@ -32,6 +32,25 @@ enum Porta {
         return fonti.contains { f in
             let t = ScriptParser.content(f.title)
             return !t.contains { $0.hasPrefix("mit") || $0.hasPrefix("leggend") || $0.hasPrefix("bufal") || $0.hasPrefix("falso") } && v.allSatisfy { x in t.contains { ScriptParser.sameWord($0, x) } }
+        }
+    }
+
+    /// La fonte lo da' gia' per scontato, parola per parola: "la Terra ha un campo magnetico" se parla "del campo magnetico della Terra", "le foglie sono verdi" se dice "foglie verdi".
+    /// Solo queste due forme brevi, e mai da una frase che nega o racconta una leggenda: tutto il resto lo guarda il modello.
+    static func scontata(_ premessa: String, _ fonti: [Grounding.Fact]) -> Bool {
+        let p = ScriptParser.words(premessa), articoli: Set<String> = ["il", "lo", "la", "l", "i", "gli", "le", "un", "uno", "una"], di: Set<String> = ["di", "del", "dello", "della", "dell", "dei", "degli", "delle", "d"]
+        guard let v = p.firstIndex(where: { ["ha", "hanno", "e", "sono"].contains($0) }), v > 0 else { return false }
+        let a = p[..<v].filter { !articoli.contains($0) }, b = p[(v + 1)...].filter { !articoli.contains($0) }, possiede = p[v].hasPrefix("ha")
+        guard (1...2).contains(a.count), (1...(possiede ? 2 : 1)).contains(b.count), (a + b).allSatisfy({ $0.count >= 4 }), !b.contains(where: { $0.hasPrefix("tant") || $0.hasPrefix("molt") || $0.hasPrefix("poch") }) else { return false }
+        func comincia(_ w: ArraySlice<String>, _ q: [String]) -> Bool { w.count >= q.count && zip(w, q).allSatisfy { ScriptParser.sameWord($0, $1) } }
+        return fonti.contains { f in
+            let w = ScriptParser.words(f.text)
+            if w.contains(where: { ["non", "nessun", "nessuna", "senza", "mai", "falso", "falsa"].contains($0) || $0.hasPrefix("leggend") || $0.hasPrefix("credenz") }) { return false }
+            return w.indices.contains { i in
+                if !possiede { return comincia(w[i...], a + b) }
+                let j = i + b.count
+                return comincia(w[i...], b) && j < w.count && di.contains(w[j]) && comincia(w[(j + 1)...].drop { articoli.contains($0) }, a)
+            }
         }
     }
 

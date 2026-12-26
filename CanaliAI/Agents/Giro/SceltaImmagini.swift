@@ -33,7 +33,9 @@ extension Giro {
             for p in catalogo.parti(s) {
                 guard let q = catalogo.parte(s, p), !comp.sicuri(q, frase: frase).isEmpty else { continue }
                 if p == "insieme" { if let w = intero.first(where: { !altrui($0) }) { out.append(.init(nome: n, parte: p, parola: w, punti: 2, sicura: domanda.contains(n), dice: c.dice)) }; continue }
-                let suoi = trova(p.split(whereSeparator: { "._".contains($0) }).map(String.init)), detti = trova(ScriptParser.content(q.dice).filter { $0.count >= 5 && !vuota($0) })
+                // "la luce rossa" non parla dei globuli rossi: di un nome in due parole conta la prima, l'aggettivo da solo no
+                let cosa = p.split(separator: "_").first.map(String.init) ?? p, nome = p.contains("_") && trova([cosa]).isEmpty
+                let suoi = nome ? [] : trova(p.split(whereSeparator: { "._".contains($0) }).map(String.init)), detti = nome ? [] : trova(ScriptParser.content(q.dice).filter { $0.count >= 5 && !vuota($0) })
                 // "il nucleo di Edinger-Westphal" non e' quello della cellula: un pezzo vale se il suo soggetto e' della domanda o lo nomina la frase
                 guard let w = suoi.first ?? detti.first, domanda.contains(n) || !intero.isEmpty else { continue }
                 if altrui(w) { continue }
