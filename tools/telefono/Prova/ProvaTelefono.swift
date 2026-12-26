@@ -289,6 +289,7 @@ final class ProvaTelefono: XCTestCase {
         let testo = "Perché la Luna ha tanti crateri? Ogni giorno dei sassi arrivano dallo spazio. Sulla Terra l'aria li frena e li brucia. La Luna invece non ha aria. Così ogni sasso colpisce la Luna e lascia un cratere. Senza pioggia e senza vento, il cratere resta lì. Per questo la Luna conserva i segni di miliardi di anni."
         var id = ""
         T.passo("Short spiegato: scheda") {
+            if T.documenti() == nil { try T.avvia(T.semplice); RunLoop.current.run(until: Date().addingTimeInterval(20)) }   // prova corta: il primo avvio dopo l'installazione e' lento
             try T.avviaChat()
             let prima = Set(T.progetti().compactMap { $0["id"] as? String }), da = T.registro().count
             try scrivi("Fai un video con questo testo: " + testo)
