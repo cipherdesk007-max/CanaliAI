@@ -1,16 +1,35 @@
 import Foundation
 
-// Prova vera sui testi: domande con pagine salvate, modello vero dietro llama-server. Scrive ogni passo in una cartella e riparte da li'.
-// uso: vera catalogo.json domande.json cartella porta [numero]
+// Prova vera: domande, fonti di it.wikipedia prese col codice dell'app, modello vero dietro llama-server. Scrive ogni passo in una cartella e riparte da li'.
+// uso: HOME=cartella-vuota vera catalogo.json domande.txt cartella porta [numero]     porta 0 = solo le fonti. In fondo scrive cartella/copioni.md, coi copioni cosi' come escono.
 setvbuf(stdout, nil, _IONBF, 0)
 let A = CommandLine.arguments, catalogo = try JSONDecoder().decode(Catalogo.self, from: Data(contentsOf: URL(fileURLWithPath: A[1])))
-struct Q: Codable { var domanda: String, pagine: [P]; struct P: Codable { var titolo: String, url: String, testo: String } }
-let domande = try JSONDecoder().decode([Q].self, from: Data(contentsOf: URL(fileURLWithPath: A[2])))
+/// .json = fonti gia' pronte ([{"domanda", "fonti": [[titolo, testo, url]]}]): per provare il giro senza rete.
+struct Pronta: Codable { var domanda: String, fonti: [[String]] }
+let pronte = A[2].hasSuffix(".json") ? try JSONDecoder().decode([Pronta].self, from: Data(contentsOf: URL(fileURLWithPath: A[2]))) : []
+let domande = pronte.isEmpty ? try String(contentsOf: URL(fileURLWithPath: A[2]), encoding: .utf8).split(separator: "\n").map(String.init) : pronte.map(\.domanda)
 let porta = A[4]
 
-@Sendable func modello(_ s: String, _ p: String, _ tetto: Int) async throws -> (String, Int, Int) {
-    if A[4] == "1" { return ("", 0, 0) }      // riprende un lavoro salvato senza modello: si vede che cosa fa il codice da solo
-    let body = try JSONSerialization.data(withJSONObject: ["messages": [["role": "system", "content": s], ["role": "user", "content": p]], "temperature": 0.3, "top_p": 0.9, "seed": 7, "max_tokens": tetto,
+/// La rete dell'app, ma solo it.wikipedia e con curl: su Linux URLSession non conosce il certificato del proxy.
+let rete = ReteFonti(scarica: { q in
+    guard let u = q.url, u.host == "it.wikipedia.org" else { throw URLError(.cannotFindHost) }
+    // piano, e quando Wikipedia dice di aspettare si aspetta quanto dice: quello che si e' letto resta su disco
+    var k = 429, d = Data()
+    for _ in 0..<8 where k == 429 {
+        try await Task.sleep(nanoseconds: 4_000_000_000)
+        let c = Process(), tubo = Pipe(); c.executableURL = URL(fileURLWithPath: "/usr/bin/curl")
+        c.arguments = ["-sS", "--max-time", "25", "-A", "prova-fonti/1.0", "-w", "\n%{http_code} %header{retry-after}", u.absoluteString]; c.standardOutput = tubo
+        try c.run(); d = tubo.fileHandleForReading.readDataToEndOfFile(); c.waitUntilExit()
+        guard c.terminationStatus == 0, let i = d.lastIndex(of: 10) else { throw URLError(.badServerResponse) }
+        let coda = String(decoding: d[(i + 1)...], as: UTF8.self).split(separator: " ").compactMap { Int($0) }
+        k = coda.first ?? 0; d = d[..<i]
+        if k == 429 { try await Task.sleep(nanoseconds: UInt64(min(120, coda.dropFirst().first ?? 60) + 2) * 1_000_000_000) }
+    }
+    return (k, ["content-type": u.path == "/robots.txt" ? "text/plain" : "application/json"], Data(d))
+})
+
+@Sendable func modello(_ s: String, _ p: String, _ come: ParametriAI) async throws -> (String, Int, Int) {
+    let body = try JSONSerialization.data(withJSONObject: ["messages": [["role": "system", "content": s], ["role": "user", "content": p]], "temperature": Double(come.temperatura), "top_p": Double(come.topP), "top_k": come.topK, "min_p": 0, "seed": 7, "max_tokens": come.tetto,
                                                            "chat_template_kwargs": ["enable_thinking": false]] as [String: Any])
     // curl e non URLSession: su Linux questa tiene occupato un processore mentre aspetta
     let f = FileManager.default.temporaryDirectory.appendingPathComponent("vera-\(UUID().uuidString).json"); try body.write(to: f); defer { try? FileManager.default.removeItem(at: f) }
@@ -21,26 +40,47 @@ let porta = A[4]
     let u = j["usage"] as? [String: Any]
     return (t, u?["prompt_tokens"] as? Int ?? 0, u?["completion_tokens"] as? Int ?? 0)
 }
+var md = "# Copioni usciti dalla prova vera\n\nCosi' come escono: niente e' stato corretto a mano. Fonti: solo it.wikipedia, prese col codice dell'app. Il controllo delle parole inesistenti qui era SPENTO (il vocabolario italiano c'e' solo su iPhone). La durata e' stimata, non misurata sulla voce.\n"
 for (i, q) in domande.enumerated() where A.count < 6 || Int(A[5]) == i + 1 {
-    let dir = try CartellaGiro(URL(fileURLWithPath: A[3]).appendingPathComponent("\(i + 1)"))
-    let diario = dir.file("diario.txt")
+    let dir = try CartellaGiro(URL(fileURLWithPath: A[3]).appendingPathComponent("\(i + 1)")), diario = dir.file("diario.txt")
     @Sendable func scrivi(_ t: String) { if let h = try? FileHandle(forWritingTo: diario) { h.seekToEndOfFile(); h.write(Data((t + "\n").utf8)); try? h.close() } else { try? Data((t + "\n").utf8).write(to: diario) } }
-    var libreria: [Grounding.Fact] = []
-    for (a, p) in q.pagine.enumerated() { for (k, f) in Grounding.sentences(p.testo).enumerated() { libreria.append(.init(title: p.titolo, text: f, article: a, index: k, url: p.url)) } }
-    let scelti = SceltaFatti.scegli(libreria, domanda: q.domanda)
-    if A[4] == "0" { print("== \(i + 1). \(q.domanda)"); for (k, f) in scelti.enumerated() { print("[\(k + 1)] \(f.text)") }; continue }      // solo la scelta dei fatti
-    let inizio = dir.lavoro ?? Giro.Lavoro(id: "vera-\(i + 1)", seme: 7 + i, domanda: q.domanda, fonti: scelti.map { .init(titolo: $0.title, testo: $0.text, url: $0.url) })
-    let g = Giro(catalogo: catalogo, controllo: ControlloScena(catalogo: catalogo), chiedi: { a, s, p, t in
-        let t0 = Date(), (r, n, m) = try await modello(s, p, t)
-        scrivi("\n######## \(a): \(n)+\(m) token, \(Int(Date().timeIntervalSince(t0))) s\n--- chiesto\n\(p.suffix(1500))\n--- risposto\n\(r)")
+    md += "\n## \(i + 1). \(q)\n\n"
+    // come scriviGiro nell'app: se le frasi scelte non dicono il motivo si cerca una seconda volta
+    var libreria = pronte.isEmpty ? await Fonti.cerca(tema: q, lingua: "it", rete: rete, secondi: 1200).fatti : pronte[i].fonti.enumerated().map { Grounding.Fact(title: $1[0], text: $1[1], article: 0, index: $0, url: $1[2]) }
+    var scelti = SceltaFatti.scegli(libreria, domanda: q, limite: MetodoFrasi.fonti)
+    if pronte.isEmpty, SceltaFatti.chiedeIlMotivo(q), !SceltaFatti.haIlMotivo(scelti, domanda: q) {
+        libreria = SceltaFatti.unite(libreria, await Fonti.cerca(tema: SceltaFatti.secondaRicerca(q, catalogo), lingua: "it", rete: rete, secondi: 1200).fatti, domanda: q)
+        scelti = SceltaFatti.scegli(libreria, domanda: q, limite: MetodoFrasi.fonti)
+        if !SceltaFatti.haIlMotivo(scelti, domanda: q) { md += "**Fermato prima del modello:** nelle fonti lette non c'e' il motivo.\n"; print("== \(i + 1). \(q)\nnelle fonti non c'e' il motivo"); if porta != "0" { continue } }
+    }
+    if porta == "0" { print("== \(i + 1). \(q)"); for (k, f) in scelti.enumerated() { print("[\(k + 1)] (\(f.title)) \(f.text)") }; continue }
+    let inizio = dir.lavoro ?? Giro.Lavoro(id: "vera-\(i + 1)", seme: 7 + i, domanda: q, fonti: scelti.map { .init(titolo: $0.title, testo: $0.text, url: $0.url) })
+    let g = Giro(catalogo: catalogo, controllo: ControlloScena(catalogo: catalogo), chiedi: { a, s, p, c in
+        let t0 = Date(), (r, n, m) = try await modello(s, p, c)
+        scrivi("\n######## \(a): \(n)+\(m) token, \(Int(Date().timeIntervalSince(t0))) s\n--- chiesto\n\(p)\n--- risposto\n\(r)")
         return r
     }, log: { a, t in scrivi("[\(a)] \(t)") })
     let t0 = Date()
     do {
-        let l = try await g.scrivi(inizio) { try dir.salva($0) }
-        print("== \(i + 1). \(q.domanda)  (\(Int(Date().timeIntervalSince(t0))) s, durata \(Int(TempiScena.stima(l.scena!).durata)) s, tutte provate: \(l.tutteProvate))")
-        for f in l.scena!.frasi { print("\(f.id) \(f.testo)  [\((l.citate?[f.id] ?? []).joined(separator: " "))]" + (l.dubbi?[f.id].map { "  DUBBIO: \($0)" } ?? "")) }
-        try? dir.scrivi(TempiScena.stima(l.scena!), "tempi.json")      // con scena.json si apre nella pagina vera
-        for n in l.note { print("  nota: \(n)") }
-    } catch { print("== \(i + 1). \(q.domanda)  (\(Int(Date().timeIntervalSince(t0))) s)\nFERMATO: \(error.localizedDescription)") }
+        let l = try await g.scrivi(inizio) { try dir.salva($0) }, s = l.scena!, secondi = Int(Date().timeIntervalSince(t0)), schede = Dictionary(uniqueKeysWithValues: (l.schede ?? []).map { ($0.id, $0) })
+        print("== \(i + 1). \(q)  (\(secondi) s, durata \(Int(TempiScena.stima(s).durata)) s, dubbi: \(l.dubbi?.count ?? 0))")
+        md += "Durata stimata \(Int(TempiScena.stima(s).durata.rounded())) s. Tempo impiegato \(secondi) s. Frasi da controllare: \(l.dubbi?.count ?? 0).\n\n"
+        for f in s.frasi {
+            print("\(f.id) \(f.testo)" + (l.dubbi?[f.id].map { "  DUBBIO: \($0)" } ?? ""))
+            md += "**\(f.id).** \(f.testo)" + (l.dubbi?[f.id].map { "  **DUBBIO: \($0)**" } ?? "") + "\n"
+            for x in (l.citate?[f.id] ?? []).compactMap({ schede[$0] }).filter({ $0.valore == nil }) { md += "- fonte (\(x.titolo)): \"\(x.citazione)\" \(x.sito)\n" }
+            if (l.citate?[f.id] ?? []).isEmpty { md += "- fonte: nessuna\(f.testo.hasSuffix("?") ? " (e' la domanda)" : "")\n" }
+            for m in f.immagini { md += "- immagine su \"\(m.parola)\": \(m.parte), \(m.evento)\n" }
+            if l.senzaImmagine?.contains(f.id) == true { md += "- nessun soggetto adatto: resta l'immagine di prima\n" }
+            md += "\n"
+        }
+        try? dir.scrivi(TempiScena.stima(s), "tempi.json")      // con scena.json si apre nella pagina vera
+        for n in l.note { md += "Nota: \(n)\n\n" }
+    } catch {
+        let secondi = Int(Date().timeIntervalSince(t0))
+        print("== \(i + 1). \(q)  (\(secondi) s)\nFERMATO: \(error.localizedDescription)"); md += "**FERMATO** dopo \(secondi) s: \(error.localizedDescription)\n"
+        // il testo c'era, ma le immagini no: si legge lo stesso
+        if let l = dir.lavoro, let F = l.frasi { md += "\nFrasi scritte (\(l.controllate == true ? "gia' controllate" : "non ancora controllate")), senza video:\n"; for f in F { md += "- \(f.testo)" + (f.dubbio.map { " **DUBBIO: \($0)**" } ?? "") + " [" + f.citate.compactMap { c in l.schede?.first { $0.id == c }?.citazione }.joined(separator: " / ") + "]\n" } }
+    }
+    try Data(md.utf8).write(to: URL(fileURLWithPath: A[3]).appendingPathComponent("copioni.md"))
 }

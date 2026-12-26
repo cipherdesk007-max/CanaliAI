@@ -23,9 +23,9 @@ enum Porta {
         return r.trimmingCharacters(in: .whitespacesAndNewlines).uppercased().hasPrefix("S") ? .passa : .nonConferma(affermazione: p, frase: testi[k - 1], sito: fonti[k - 1].url)
     }
 
-    /// "Perche' sudiamo?" da' per vera una cosa sola, che esiste: basta che ci sia la sua voce. "Sudiamo" e "Sudorazione" sono la stessa cosa.
+    /// "Perche' sudiamo?", "Perche' si formano le maree?" danno per vera una cosa sola, che esiste: basta che ci sia la sua voce. "Sudiamo" e "Sudorazione" sono la stessa cosa.
     static func esiste(_ premessa: String, _ fonti: [Grounding.Fact]) -> Bool {
-        let w = ScriptParser.content(premessa)
+        let w = ScriptParser.content(premessa).filter { $0.range(of: #"^(?:form(?:a|ano)|esist(?:e|ono)|nasc(?:e|ono)|succed(?:e|ono)|avvien(?:e|gono)|abbiamo)$"#, options: .regularExpression) == nil }
         guard w.count == 1 else { return false }
         return fonti.contains { f in ScriptParser.content(f.title).contains { ScriptParser.sameWord($0, w[0]) } }
     }

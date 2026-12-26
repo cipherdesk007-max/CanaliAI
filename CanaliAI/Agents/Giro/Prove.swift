@@ -250,6 +250,17 @@ enum SceltaFatti {
         let ordine = Dictionary(libreria.enumerated().map { ($0.element.text, $0.offset) }, uniquingKeysWith: { a, _ in a })
         return out.sorted { (ordine[$0.text] ?? 0) < (ordine[$1.text] ?? 0) }
     }
+    /// Se la prima ricerca non dice il motivo si cerca la voce della cosa che si vede ("arcobaleno"): i verbi della domanda ("vediamo") portano a pagine che non c'entrano.
+    static func secondaRicerca(_ domanda: String, _ catalogo: Catalogo) -> String {
+        let nomi = catalogo.costruttori.values.flatMap(\.parole), w = Grounding.keywords(domanda).filter { k in nomi.contains { ScriptParser.sameWord(ScriptParser.fold($0), k) } }
+        return w.isEmpty ? domanda + " causa spiegazione" : w.joined(separator: " ")
+    }
+    /// Le frasi delle due ricerche insieme, senza quelle che non nominano niente della domanda, ne' nel testo ne' nel titolo.
+    static func unite(_ a: [Grounding.Fact], _ b: [Grounding.Fact], domanda: String) -> [Grounding.Fact] {
+        let k = Grounding.keywords(domanda), base = (a.map(\.article).max() ?? -1) + 1
+        return a + b.filter { f in !a.contains { $0.text == f.text } && ScriptParser.content(f.title + " " + f.text).contains { w in k.contains { ScriptParser.sameWord($0, w) } } }
+            .map { .init(title: $0.title, text: $0.text, article: base + $0.article, index: $0.index, url: $0.url, da: $0.da, pertinente: $0.pertinente) }
+    }
     /// Il motivo di quello che si chiede, non di un'altra cosa della stessa pagina.
     static func haIlMotivo(_ f: [Grounding.Fact], domanda: String? = nil) -> Bool {
         let k = domanda.map(Grounding.keywords) ?? []

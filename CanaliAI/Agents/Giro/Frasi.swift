@@ -123,6 +123,8 @@ extension Spiegazione {
             let t = Grounding.accents(r.replacingOccurrences(of: #"\s*\[[\d\s,e]*\]"#, with: "", options: .regularExpression))
             if let m = t.range(of: #"^RISPOSTA\s*:\s*"#, options: [.regularExpression, .caseInsensitive]) { s.risposta = String(t[m.upperBound...]) }
             else if let m = t.range(of: #"^\d\s*[.):]\s*"#, options: .regularExpression), t[m.upperBound...].count > 8 { s.anelli.append(.init(testo: String(t[m.upperBound...]), fatti: numeri.map { "S\($0)" })) }
+            // a volte la risposta arriva senza la parola RISPOSTA: e' la frase prima dei passi
+            else if s.risposta.isEmpty, s.anelli.isEmpty, t.split(separator: " ").count > 5 { s.risposta = t }
         }
         return s
     }

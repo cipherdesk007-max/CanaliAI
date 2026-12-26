@@ -65,7 +65,7 @@ extension AppStore {
         if cat.adatti(p.topic).isEmpty, cat.adatti(Set(scelti.map(\.title)).joined(separator: " ")).isEmpty { fuoriCatalogo(&p, cat.nonSo(Grounding.keywords(p.topic).first ?? p.topic)); return false }
         if SceltaFatti.chiedeIlMotivo(p.topic), !SceltaFatti.haIlMotivo(scelti, domanda: p.topic) {
             log("Ricercatore", "le fonti non dicono il motivo: cerco ancora")
-            libreria += await team.researcher(topic: p.topic + " causa spiegazione", channel: canale)
+            libreria = SceltaFatti.unite(libreria, await team.researcher(topic: SceltaFatti.secondaRicerca(p.topic, cat), channel: canale), domanda: p.topic)
             scelti = SceltaFatti.scegli(libreria, domanda: p.topic, limite: MetodoFrasi.fonti)
             guard SceltaFatti.haIlMotivo(scelti, domanda: p.topic) else { throw AgentError.rejected("Nelle fonti che ho letto non trovo il motivo di \"\(p.topic)\": non scrivo uno Short che lo inventerebbe.") }
         }
