@@ -72,8 +72,9 @@ extension AppStore {
         }
         team.memory.library = libreria
         // un lavoro sulla stessa domanda rimasto a meta' (app chiusa): si riprende da li'
+        let tema = p.topic
         let orfano = ((try? FileManager.default.contentsOfDirectory(at: giriDir, includingPropertiesForKeys: nil)) ?? []).lazy.compactMap { u -> (UUID, Giro.Lavoro)? in
-            guard let id = UUID(uuidString: u.lastPathComponent), !self.projects.contains(where: { $0.id == id }), let c = try? CartellaGiro(u), let l = c.lavoro, l.domanda == p.topic else { return nil }
+            guard let id = UUID(uuidString: u.lastPathComponent), !self.projects.contains(where: { $0.id == id }), let c = try? CartellaGiro(u), let l = c.lavoro, l.domanda == tema else { return nil }
             return (id, l)
         }.first
         if let o = orfano { p.id = o.0; log("Autore", "riprendo il lavoro lasciato a meta' su \"\(p.topic)\"") }
