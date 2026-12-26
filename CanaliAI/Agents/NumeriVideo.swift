@@ -66,9 +66,11 @@ enum Numeri {
     private static func validi(_ v: [VideoProject], _ l: Leva, _ adesso: Date) -> [Double] {
         v.filter { eta($0, adesso) >= 168 && ($0.numeri?.viste ?? 0) >= minimoViste }.compactMap { misura(l, $0) }
     }
+    /// Short e lunghi non si mescolano: di un lungo si guarda sempre una parte piu' piccola. Conta il tipo che ne ha di piu'.
+    private static func delTipo(_ v: [VideoProject]) -> [VideoProject] { let l = v.filter(\.isLong), s = v.filter { !$0.isLong }; return l.count > s.count ? l : s }
     /// Cosa provare. nil = nessun motivo nei dati, o dati pochi.
     static func proponi(_ miei: [VideoProject], fatti: [Esperimento] = [], adesso: Date = Date()) -> (leva: Leva, perche: String)? {
-        let v = miei.filter { eta($0, adesso) >= 168 && ($0.numeri?.viste ?? 0) >= minimoViste }.sorted { uscito($0) > uscito($1) }.prefix(10)
+        let v = delTipo(miei.filter { eta($0, adesso) >= 168 && ($0.numeri?.viste ?? 0) >= minimoViste }).sorted { uscito($0) > uscito($1) }.prefix(10)
         guard v.count >= minimoConfronto else { return nil }
         let gia = Set(fatti.map(\.leva)), cali = v.compactMap { $0.numeri?.calo }, pc = v.compactMap { $0.numeri?.percento }
         let presto = cali.filter { $0 < 0.2 }.count
@@ -83,8 +85,13 @@ enum Numeri {
     enum Verdetto: Equatable { case aspetta(Int), tieni(String), lascia(String) }
     static func giudica(_ e: Esperimento, _ miei: [VideoProject], adesso: Date = Date()) -> Verdetto {
         guard let l = Leva(rawValue: e.leva) else { return .lascia("non e' piu' una modifica che so provare") }
-        let con = validi(miei.filter { $0.esperimento == e.id }, l, adesso)
-        let senza = validi(miei.filter { $0.esperimento == nil && uscito($0) < e.inizio }.sorted { uscito($0) > uscito($1) }.prefix(10).map { $0 }, l, adesso)
+        let fuori = miei.filter { $0.youtubeVideoId != nil }
+        let provati = delTipo(fuori.filter { $0.esperimento == e.id }), lungo = provati.first?.isLong
+        let prima = fuori.filter { $0.esperimento == nil && uscito($0) < e.inizio && (lungo == nil || $0.isLong == lungo) }.sorted { uscito($0) > uscito($1) }.prefix(10).map { $0 }
+        let con = validi(provati, l, adesso), senza = validi(prima, l, adesso)
+        // se il confronto non potra' mai esserci si chiude, invece di aspettare per sempre
+        if lungo != nil, senza.count < minimoProva, prima.filter({ eta($0, adesso) < 168 }).count + senza.count < minimoProva { return .lascia("non ho abbastanza video di prima, con i loro numeri, per un confronto") }
+        if con.count < minimoProva, provati.filter({ eta($0, adesso) >= 168 }).count >= massimoProva { return .lascia("i video provati hanno troppo poche visualizzazioni, o YouTube non da' quel numero") }
         guard con.count >= minimoProva, senza.count >= minimoProva, let a = mediana(con), let b = mediana(senza), b > 0 else { return .aspetta(max(1, minimoProva - con.count)) }
         let meglio = con.filter { $0 > b }.count, u = l == .titolo ? " visualizzazioni" : "%"
         let conto = "\(Int(a.rounded()))\(u) contro \(Int(b.rounded()))\(u), meglio in \(meglio) video su \(con.count)"

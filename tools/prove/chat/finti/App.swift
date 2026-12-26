@@ -110,7 +110,7 @@ enum Keychain {
     var working: Bool { busy != nil || autopilotRunning }
     var libero: Bool { busy == nil && (!autopilotRunning || autopilotRiposa) }
     var progress = 0.0, errorMessage: String?, createFailure = "", provaAltroArgomento = false, autoUpload = true, quotaBlockedUntil: Date?
-    var continuous = false, everyHours = 6, runningTask: Task<Void, Never>?, giroAutopilota = UUID()
+    var fullAuto = true, continuous = false, everyHours = 6, runningTask: Task<Void, Never>?, giroAutopilota = UUID()
     // per le prove
     var rotto = false, rompi: Set<String> = [], fallisci: Set<String> = [], creati: [String] = [], caricati: [UUID] = [], mandati: [String] = [], registro: [String] = []
     var senzaRete = false, lentoCarico: UInt64 = 50, renderingDi: UUID?, giroSolo: UUID?
@@ -198,7 +198,7 @@ enum Keychain {
     func makeCalendar(_ c: Channel, days: Int) async -> String { "calendario di \(c.title)" }
     func nextKind(for: Channel) -> VideoKind { .short }; func writeChannelFolder(_ c: Channel) {}
     func newChannel(title: String, brief: String) -> Channel { let c = Channel(title: title); update(c); return c }
-    func connectChannel(into: UUID?) async { if let s = scelto, let i = into, var c = channel(i) { c.youtubeChannelId = s.0; c.title = s.1; update(c) } }
+    func connectChannel(into: UUID?, istruisci: Bool = true) async { if let s = scelto, let i = into, var c = channel(i) { c.youtubeChannelId = s.0; c.title = s.1; update(c) } }
     func exportTrainingData(quiet: Bool) throws -> URL { docs }
     func memory(for c: Channel, projects: [VideoProject]) -> AgentTeam.AgentMemory { AgentTeam.AgentMemory(lessons: []) }
     static func agentDescription(_ p: VideoProject) -> String { p.description }

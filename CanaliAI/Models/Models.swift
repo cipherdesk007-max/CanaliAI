@@ -63,8 +63,8 @@ struct Channel: Identifiable, Codable, Hashable {
     var istruzioni: IstruzioniCanale? = nil
     /// Il pilota era gia' acceso prima delle istruzioni: resta tuo, si puo' spegnere e riaccendere.
     var pilotaConcesso: Bool? = nil
-    /// Ore di uscita scelte da te; nil = le studia l'app.
-    var oreUscita: [Int]? = nil
+    /// Orari di uscita scelti da te, in minuti dalla mezzanotte; nil = li studia l'app.
+    var orariUscita: [Int]? = nil
     /// Quanti video preparare a ogni giro; nil = quanti se ne pubblicano al giorno.
     var produzione: Int? = nil
     /// Una modifica per volta, provata sui video nuovi e giudicata coi numeri di YouTube (Agents/NumeriVideo.swift).
@@ -93,6 +93,7 @@ struct IstruzioniCanale: Codable, Hashable {
     enum Passo: String, Codable, CaseIterable {
         case tema, pubblico, esempi, voce, aspetto, ritmo, evita, decide      // le domande
         case prova, giudizio, fatte                                           // video di prova, cosa cambiare, "va bene cosi'"
+        var dopoLeDomande: Bool { self == .prova || self == .giudizio || self == .fatte }
         init(from d: Decoder) throws { self = Passo(rawValue: try d.singleValueContainer().decode(String.self)) ?? .tema }
     }
     var passo = Passo.tema

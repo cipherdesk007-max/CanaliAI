@@ -47,15 +47,16 @@ enum Raffica {
 
 @MainActor
 extension AppStore {
-    /// Prima di un altro video della fila. false = fermarsi (spazio finito o fermato da te).
-    func siPuoContinuare() async -> Bool {
+    /// Prima di un altro video della fila. `chiedeva`: il canale dove l'hai ordinato tu, li' si dice perche' non parte. false = fermarsi (spazio finito o fermato da te).
+    func siPuoContinuare(_ chiedeva: UUID? = nil) async -> Bool {
         var detto = false
+        func di(_ s: String) { if let chiedeva { ContestoChat.nelCanale(chiedeva) { ChatStore.shared.post(s) } } }
         while !Task.isCancelled {
             switch Freno.adesso() {
             case nil: return true
-            case .basta(let s)?: log("Coda", s); errorMessage = s; return false
+            case .basta(let s)?: log("Coda", s); di(s); errorMessage = s; return false
             case .aspetta(let s)?:
-                if !detto { log("Coda", "aspetto: \(s). Riparto da solo"); detto = true }
+                if !detto { log("Coda", "aspetto: \(s). Riparto da solo"); detto = true; di("Aspetto a cominciare il prossimo video: \(s). Riparto da sola.") }
                 try? await Task.sleep(nanoseconds: Freno.prova == nil ? 30_000_000_000 : 5_000_000)
             }
         }

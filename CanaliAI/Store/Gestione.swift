@@ -335,7 +335,7 @@ extension AppStore {
         await riprovaApprovati(id)
         for _ in 0..<max(1, soloOrdini ? max(20, g.adesso.count) : inizio.daPreparare) {
             if Task.isCancelled || (soloOrdini && !haOrdini(id)) { break }
-            guard await siPuoContinuare() else { break }
+            guard await siPuoContinuare(soloOrdini ? id : nil) else { break }
             let r = haOrdini(id) ? await scriviDalPiano(id, ordine: .utente, solo: g.adesso) : await scriviDalPiano(id)
             if case .fermata = r { continue }
             guard case .fatto(let p) = r else { if case .motoreFermo = r, !Task.isCancelled { errorMessage = createFailure }; break }

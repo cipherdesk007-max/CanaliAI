@@ -37,6 +37,7 @@ extension AppStore {
         let pronte = IstruzioniCanale.pronte(passo, canale: c, letti: Gestione.shared.profili[id])
         let t = ScriptParser.fold(detto).trimmingCharacters(in: CharacterSet(charactersIn: " .!"))
         // "2" sceglie la seconda risposta; per "quanti video" un numero da solo e' il numero di video
+        if passo != .ritmo, !pronte.isEmpty, let n = Int(t), !pronte.indices.contains(n - 1) { return .riprova("Scegli un numero da 1 a \(pronte.count), o scrivi la tua risposta.") }
         let scelta = Int(t.replacingOccurrences(of: "la ", with: "")).flatMap { passo != .ritmo && pronte.indices.contains($0 - 1) ? pronte[$0 - 1] : nil } ?? detto
         return cambiaIstruzioni(id) { IstruzioniCanale.applica(passo, scelta, a: &$0) } ?? .riprova("Il canale non c'e' piu'.")
     }
@@ -53,7 +54,7 @@ extension AppStore {
                 chat.post("Il video di prova non e' riuscito. \(createFailure) Le risposte restano: scrivi \"fai la prova\" per riprovare, anche con un argomento tuo.")
                 rimetti(id, .prova); return
             }
-            p.tenuto = true         // mai online da solo
+            p.tenuto = true; p.publishAt = nil         // mai online da solo, e non occupa un'uscita
             update(p)
             await render(p)
             let f = projects.first { $0.id == p.id } ?? p
@@ -77,7 +78,8 @@ extension AppStore {
     }
     /// Un canale appena collegato: invito nella sua conversazione, una volta sola.
     func invitaIstruzioni(_ id: UUID) async {
-        guard let c = channel(id), c.istruzioni == nil, !c.autopilot else { return }
+        guard let c = channel(id), c.istruzioni == nil, !c.autopilot, fullAuto else { return }
+        if ContestoChat.conversazione != id, ContestoChat.conversazione != nil { ChatStore.shared.post("Le domande per istruire \(c.title) sono nella sua conversazione (menu in alto a sinistra).") }
         await istruisci(id)
     }
 }
@@ -103,16 +105,20 @@ extension ChatStore {
             await store.istruisci(c.id, daCapo: v.daCapo)
             return true
         }
-        guard let c = mio, let x = c.istruzioni, x.passo != .fatte else { return false }
+        guard let c = mio, let x = c.istruzioni else { return false }
         let t = ScriptParser.fold(testo).trimmingCharacters(in: CharacterSet(charactersIn: " .!"))
         func e(_ m: String) -> Bool { t.range(of: "^(?:\(m))$", options: .regularExpression) != nil }
         // la prova si puo' chiedere anche dopo aver parlato d'altro
-        if x.passo == .prova || x.passo == .giudizio, let r = t.range(of: #"^(?:fai|fammi|rifai|rifammi|rifacciamo|facciamo) (?:pure )?(?:la|il video di|un'altra|una) prova\b"#, options: .regularExpression) {
+        let pronto = x.passo.dopoLeDomande || IstruzioniCanale.domande.allSatisfy { x.risposte[$0.rawValue] != nil }
+        if x.passo == .giudizio, x.messaggio == vista, e(#"rifall[oa]|rifai(?: tutto| il video)?|rigiral[oa]"#) {
+            await perform(.init(name: Self.azioneProva, value: c.id.uuidString), store: store, said: testo); return true
+        }
+        if pronto, let r = t.range(of: #"^(?:fai|fammi|rifai|rifammi|rifacciamo|facciamo) (?:pure )?(?:la|il video di|un'altra|una) prova\b"#, options: .regularExpression) {
             let coda = ScriptParser.replace(#"^\s*(?:su|sul|sulla|sui|sulle|sugli|sullo|sull')\s*"#, in: String(t[r.upperBound...]), with: "")
             await perform(.init(name: Self.azioneProva, topic: coda.count >= 3 ? coda : nil, value: c.id.uuidString), store: store, said: testo)
             return true
         }
-        guard x.messaggio != nil, x.messaggio == vista else { return false }
+        guard x.passo != .fatte, x.messaggio != nil, x.messaggio == vista else { return false }
         if t.hasSuffix("?") || !LinkReader.links(in: testo).isEmpty && x.passo != .esempi { return false }
         if e(#"basta|ferma(?:ti)?|dopo|piu' tardi|annulla|esci|lascia stare"#) {
             store.cambiaIstruzioni(c.id) { $0.istruzioni?.messaggio = nil }
@@ -123,14 +129,20 @@ extension ChatStore {
             store.chiediIstruzioni(c.id); return true
         }
         if x.numero != nil {
+            // un ordine chiaro per l'app in mezzo alle domande non e' una risposta: "fammi uno short sui gatti" non e' l'argomento del canale
+            let scelta = IstruzioniCanale.pronte(x.passo, canale: c, letti: Gestione.shared.profili[c.id]).contains { ScriptParser.fold($0) == ScriptParser.fold(testo) }
+            if !scelta, Self.ordinePerLApp(testo, x.passo) { return false }
             switch store.rispondiIstruzioni(c.id, x.passo, testo) {
             case .riprova(let s): post(s); let m = ultimoDetto(c.id); store.cambiaIstruzioni(c.id) { $0.istruzioni?.messaggio = m }
             case .bene(let s): store.chiediIstruzioni(c.id, prima: s)
             }
             return true
         }
-        guard x.passo == .giudizio, Self.comandoEsatto(testo) == nil, OrdineChiaro.autopilota(testo) == nil, !OrdineChiaro.pubblica(testo), !Self.perLApp(testo) else { return false }
-        if e(#"(?:ok |si' |si |perfetto |ecco )?(?:va bene|va benissimo|mi piace|perfetto)(?: cosi'?)?"#) {
+        guard x.passo == .giudizio, !Self.ordinePerLApp(testo, x.passo), !e(#"(?:cosa|chi|perche'?|quale|quali|quanto|quanti|quante)\b.*"#) else { return false }
+        if e(#"(?:mostra(?:mi)?|fammi (?:ri)?vedere|rivediamo|apri) (?:la prova|il video(?: di prova)?)"#) { store.chiediIstruzioni(c.id, prima: "Ecco la prova.", video: x.prova); return true }
+        if e(#"(?:no[ ,]+)?(?:non (?:va|va bene|mi piace|mi convince)|brutt[oa]|male|no)(?: (?:cosi'?|per niente|molto|proprio|affatto|tanto))*"#) { store.chiediIstruzioni(c.id, prima: "Dimmi che cosa non va: le frasi, la voce, le immagini, il ritmo?"); return true }
+        if e(#"(?:grazie|ok|okay|si'?|bene|bello|bella|bellissimo|bravo|brava|aspetta|un attimo|ciao|carino|niente male)(?:[ ,]+grazie)?"#) { store.chiediIstruzioni(c.id, prima: "Se il video e' a posto scrivi \"va bene cosi'\": non lo do per detto."); return true }
+        if e(#"(?:(?:ok|okay|si'?|perfetto|ecco|bello|bellissimo|bene|adesso|ora)[ ,.!]+)*(?:va bene|va benissimo|mi piace|perfetto)(?: cosi'?)?(?:[ ,.!]+(?:grazie|perfetto|bello))*"#) {
             if let manca = store.approvaIstruzioni(c.id) { post(manca) }
             else { post("Istruzioni di \(c.title) finite. Adesso puoi accendere il **Pilota automatico**: e' spento, lo accendi tu qui scrivendo \"accendi il pilota automatico\" o in Canali > \(c.title). Il video di prova e' pronto: se vuoi pubblicarlo scrivi \"pubblica\".") }
             return true
@@ -139,12 +151,28 @@ extension ChatStore {
         store.chiediIstruzioni(c.id, prima: detto)
         return true
     }
+    /// Un ordine chiaro per l'app, scritto mentre c'e' una domanda aperta.
+    static func ordinePerLApp(_ s: String, _ p: IstruzioniCanale.Passo) -> Bool {
+        if comandoEsatto(s) != nil || OrdineChiaro.autopilota(s) != nil || OrdineChiaro.pubblica(s) || OrdineChiaro.vuoleOnline(s) || Raffica.leggi(s) != nil { return true }
+        if p == .ritmo || p == .decide { return false }           // "2 al giorno", "decido io": qui sono risposte
+        return p == .giudizio ? perLApp(s) : !LavoriStore.eRisposta(s) && LinkReader.links(in: s).isEmpty
+    }
     /// Le risposte da toccare sopra il campo della chat, solo finche' la domanda e' l'ultima cosa detta.
     func pronteIstruzioni(_ c: Channel) -> [String]? {
         guard let x = c.istruzioni, let m = x.messaggio, m == ultimoDetto(c.id) else { return nil }
         return IstruzioniCanale.pronte(x.passo, canale: c, letti: Gestione.shared.profili[c.id])
     }
-    nonisolated static let azioneProva = "prova_canale"
+    nonisolated static let azioneProva = "prova_canale", azioneRaffica = "raffica"
+    /// "fai 10 video": se sto lavorando si mette in coda, se ci sono piu' canali si chiede quale. Mai un video solo al posto di dieci.
+    func eseguiRaffica(_ a: ChatBrain.Action, store: AppStore, said: String) async {
+        guard let r = Raffica.leggi(said) else { return }
+        guard let c = canaleDellaChat(detto: said, store: store) ?? (store.channels.count == 1 ? store.channels[0] : nil) else {
+            post(store.channels.isEmpty ? "Prima serve un canale: collegalo in Canali, o dimmi \"apri un canale di...\"." : "Per quale canale? Scrivilo nella sua conversazione (menu in alto a sinistra): " + store.channels.map(\.title).joined(separator: ", ") + "."); return
+        }
+        if !store.libero { rimanda(a, detto: said, "Sto lavorando (\(store.busy ?? "autopilota")): i \(r.quanti) video sono in coda, comincio appena finisco."); return }
+        post("Scelgo \(r.quanti) argomenti diversi per \(c.title), poi li faccio uno dopo l'altro.")
+        post(await store.raffica(c.id, r.quanti, lunghi: r.lunghi))
+    }
     func eseguiProva(_ a: ChatBrain.Action, store: AppStore, said: String) async {
         guard let id = a.value.flatMap({ UUID(uuidString: $0) }) else { return }
         if !store.libero { rimanda(a, detto: said, "Sto lavorando (\(store.busy ?? "autopilota")): il video di prova e' in coda, lo faccio appena finisco."); return }

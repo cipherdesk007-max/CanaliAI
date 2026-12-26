@@ -68,7 +68,19 @@ extension AppStore {
 
 /// La domanda per l'AI di YouTube Studio e la risposta incollata. Si ricorda solo quale messaggio aspetta.
 @MainActor enum StudioAperto {
-    static var risposta: [UUID: UUID] = [:]                       // canale -> messaggio "incolla qui la risposta"
+    /// canale -> (messaggio "incolla qui la risposta", quando). Resta anche se l'app si chiude mentre sei in Studio.
+    private static let chiave = "studio.aspetto"
+    private static var tutte: [String: String] { get { UserDefaults.standard.dictionary(forKey: chiave) as? [String: String] ?? [:] } set { UserDefaults.standard.set(newValue, forKey: chiave) } }
+    static func aspetta(_ c: UUID, _ m: UUID?) { tutte[c.uuidString] = m.map { "\($0.uuidString) \(Date().timeIntervalSince1970)" } }
+    static func messaggio(_ c: UUID) -> UUID? {
+        let v = tutte[c.uuidString]?.split(separator: " ") ?? []
+        guard v.count == 2, let q = Double(v[1]), Date().timeIntervalSince1970 - q < 2 * 86_400 else { return nil }
+        return UUID(uuidString: String(v[0]))
+    }
+    /// Un testo lungo che parla di numeri del canale: e' la risposta incollata anche se nel frattempo e' arrivato un altro messaggio.
+    static func sembra(_ t: String) -> Bool {
+        (t.count >= 160 || t.split(separator: "\n").count >= 3) && t.range(of: #"%|spettator|visualizzazion|fidelizzazion|retention|iscritt|clic|viewer|views|subscriber|minut|second"#, options: .regularExpression) != nil
+    }
     static var regola: [UUID: (messaggio: UUID, leva: Leva)] = [:]
 }
 @MainActor
@@ -78,7 +90,7 @@ extension ChatStore {
             let ultimo = store.projects.filter { $0.channelId == c.id && $0.youtubeVideoId != nil }.max { Numeri.uscito($0) < Numeri.uscito($1) }
             post("Copia questa domanda, apri YouTube Studio e incollala tu nell'assistente AI (se il tuo account ce l'ha). Io in Studio non tocco niente.\n\n" + Numeri.domandaStudio(c, ultimo) + "\n\nPoi incolla qui la risposta: la confronto con i numeri veri.",
                  link: "https://studio.youtube.com" + (c.youtubeChannelId.isEmpty ? "" : "/channel/\(c.youtubeChannelId)/analytics"))
-            StudioAperto.risposta[c.id] = ultimoDetto(c.id)
+            StudioAperto.aspetta(c.id, ultimoDetto(c.id))
         }
     }
     /// Sta prima di tutto il resto: quello che c'e' scritto nella risposta di Studio non deve mai diventare un comando.
@@ -86,19 +98,24 @@ extension ChatStore {
         let t = ScriptParser.fold(testo).trimmingCharacters(in: CharacterSet(charactersIn: " .!\n"))
         func e(_ m: String) -> Bool { t.range(of: m, options: .regularExpression) != nil }
         let incollata = e(#"^(?:la )?risposta di (?:youtube )?studio\b"#)
-        guard let c = ContestoChat.conversazione.flatMap({ store.channel($0) }) ?? (store.channels.count == 1 ? store.channels[0] : nil) else { return false }
+        let aspettano = store.channels.filter { StudioAperto.messaggio($0.id) != nil }
+        guard let c = ContestoChat.conversazione.flatMap({ store.channel($0) }) ?? (store.channels.count == 1 ? store.channels[0] : nil) ?? (incollata || StudioAperto.sembra(t) ? (aspettano.count == 1 ? aspettano[0] : nil) : nil) else {
+            guard incollata || (!aspettano.isEmpty && StudioAperto.sembra(t)) else { return false }
+            post("Sembra una risposta di Studio, ma non so di quale canale: incollala nella conversazione del canale (menu in alto a sinistra). Non ho eseguito niente di quello che c'e' scritto."); return true
+        }
         if e(#"^(?:chiedi(?:amo)?|domanda|fai una domanda|prepara la domanda) (?:a|per|all'ai di|per l'ai di) (?:youtube )?studio$"#) { chiediAStudio(c, store: store); return true }
         if let r = StudioAperto.regola[c.id], r.messaggio == vista {
             if e(#"^(?:si'?|ok|va bene|prova(?:la)?|certo)$"#) {
                 StudioAperto.regola[c.id] = nil
                 if let gia = store.channel(c.id)?.esperimento.flatMap({ Leva(rawValue: $0.leva) }) { post("Sto gia' provando \(gia.nome): una modifica per volta, se no non si capisce quale ha funzionato. Quando finisce richiedimelo."); return true }
+                if r.leva != .titolo, !AppStore.permessoNumeri(c.id) { post("Non la comincio: senza il permesso delle statistiche non potrei dire se funziona (Canali > Monetizza > Leggi anche le ore). Se la vuoi lo stesso come regola fissa scrivi \"da adesso \(r.leva.istruzione.prefix(1).lowercased() + r.leva.istruzione.dropFirst())\"."); return true }
                 store.cambiaIstruzioni(c.id) { $0.esperimento = Esperimento(leva: r.leva.rawValue) }
                 post("La provo dal prossimo video: \(r.leva.nome). La tengo solo se piu' video vanno meglio."); return true
             }
             if e(#"^(?:no|no grazie|lascia stare)$"#) { StudioAperto.regola[c.id] = nil; post("Va bene, non cambio niente."); return true }
         }
-        guard incollata || (StudioAperto.risposta[c.id] != nil && StudioAperto.risposta[c.id] == vista && t.count >= 40) else { return false }
-        StudioAperto.risposta[c.id] = nil
+        guard incollata || (StudioAperto.messaggio(c.id).map { ($0 == vista && t.count >= 40) || StudioAperto.sembra(t) } ?? false) else { return false }
+        StudioAperto.aspetta(c.id, nil)
         let (r, leva) = Numeri.confronta(testo, store.projects.filter { $0.channelId == c.id }, permesso: AppStore.permessoNumeri(c.id))
         post(r)
         if let leva, let m = ultimoDetto(conversazioneOra) { StudioAperto.regola[c.id] = (m, leva) }

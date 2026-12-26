@@ -82,7 +82,7 @@ extension IstruzioniCanale {
         switch p {
         case .tema:
             if !salta {
-                guard !ScriptParser.content(s).isEmpty else { return .riprova("Bastano poche parole, per esempio \"storia di Roma\".") }
+                guard !ScriptParser.content(s).isEmpty, s.contains(where: \.isLetter) else { return .riprova("Bastano poche parole, per esempio \"storia di Roma\".") }
                 c.niche = String(s.prefix(300))
             } else if c.niche.isEmpty { return .riprova("Il tema devi dirmelo tu.") }
             detta = c.niche
@@ -90,7 +90,7 @@ extension IstruzioniCanale {
             if salta { detta = "tutti" }
             if let l = CanaleGuidato.lingue.first(where: { t.contains("in \($0.0)") }) { c.language = l.1; dico = "Lingua: \(l.2)." }
         case .esempi:
-            if salta || c_(#"^(?:no|nessun\w*)\b"#) { detta = "" }
+            if salta || Self.nessuno(t) { detta = "" }
         case .voce:
             if c_(#"\b(?:donna|femminile|ragazza)\b"#) { c.voiceIdentifier = "" }
             else if c_(#"\b(?:uomo|maschile|ragazzo)\b"#) { c.voiceIdentifier = "supertonic:M1" }
@@ -102,15 +102,20 @@ extension IstruzioniCanale {
             else { dico = "Lo passo a chi fa le immagini, con le tue parole." }
         case .ritmo:
             if !salta {
-                guard let r = QuantiVideo.leggi(t) else { return .riprova("Dimmi quanti video al giorno e, se vuoi, a che ora: \"2 al giorno alle 13 e alle 20\". Conto a giorni: se ne vuoi meno di uno al giorno scegli \"Decido io\" alla fine.") }
-                c.videosPerDay = r.quanti
-                c.oreUscita = r.ore.isEmpty ? nil : r.ore
-                dico = QuantiVideo.avviso(r.quanti) ?? ""
+                guard let r = QuantiVideo.leggi(t) else { return .riprova("Dimmi quanti video al giorno e, se vuoi, a che ora: \"2 al giorno alle 13 e alle 20\", con le ore precise. Conto a giorni: se ne vuoi meno di uno al giorno scegli \"Decido io\" alla fine.") }
+                c.videosPerDay = min(QuantiVideo.massimo, r.quanti)
+                c.orariUscita = r.orari.isEmpty ? nil : r.orari
+                dico = (r.quanti > QuantiVideo.massimo ? "Ne metto \(QuantiVideo.massimo): di piu' in un giorno non riesco a distanziarli. " : "") + (QuantiVideo.avviso(c.videosPerDay) ?? "")
             }
         case .evita:
             if let v = x.risposte["evita"], !v.isEmpty { Curatore.togli("Evita: " + v, lezioni: &c.lessons, quaderno: &c.quaderno); c.quaderno?.tolte.removeAll { $0.testo == "Evita: " + v } }
-            if salta || c_(#"^(?:no|niente|nulla|nessun\w*)\b"#) { detta = "" } else { c.learn("Evita: " + detta) }
+            if salta || Self.nessuno(t) { detta = "" }
+            else {      // "niente parolacce" -> "parolacce"
+                detta = ScriptParser.replace(#"(?i)^(?:evita(?:re)?|niente|no|nessun[oa]?|non voglio|mai)[ ,:]+(?=\S)"#, in: detta, with: "")
+                c.learn("Evita: " + detta)
+            }
         case .decide:
+            if tua { return .riprova("Vuoi dire che faccio tutto io? Scegli \"\(ChiDecide.lui.label)\"; oppure \"\(ChiDecide.insieme.label)\": propongo e tu dici si' o no.") }
             guard let d = salta ? .insieme : ChiDecide.allCases.first(where: { t == ScriptParser.fold($0.label) || t.contains(["io": "decido io", "insieme": "insieme", "lui": "tutto"][$0.rawValue]!) }) else { return .riprova("Scegli: \"Insieme\", \"Decido io\" o \"Fa tutto lui\".") }
             c.decide = d; detta = d.label; dico = d.spiega + (d == .lui ? " Parte solo quando accendi il pilota." : "")
         case .prova, .giudizio, .fatte: return .riprova(chiede(p))
@@ -121,12 +126,22 @@ extension IstruzioniCanale {
         return .bene(dico)
     }
 
+    /// "niente", "nessun esempio", "no grazie": non c'e' niente da segnare. "Niente parolacce" invece e' una risposta.
+    private static func nessuno(_ t: String) -> Bool {
+        t.range(of: #"^(?:no|niente|nulla|nessun[oa]?|non (?:ne )?ho|non saprei)(?:[ ,]+(?:da evitare|di particolare|in particolare|grazie|esempi|esempio|niente|preferenz[ae]|per (?:ora|adesso)))*[ .!]*$"#, options: .regularExpression) != nil
+    }
+
     // MARK: video di prova, correzioni, va bene cosi'
 
     /// La correzione resta come regola di questo canale. Quello che e' gia' un'impostazione si cambia li'.
     static func correggi(_ detto: String, a c: inout Channel) -> String {
-        let s = String(detto.trimmingCharacters(in: .whitespacesAndNewlines).prefix(Curatore.massimoTesto)), t = ScriptParser.fold(s)
-        func e(_ m: String) -> Bool { t.range(of: m, options: .regularExpression) != nil }
+        let senzaOk = ScriptParser.replace(#"(?i)^(?:ok|si'?|sì|bello|bellissimo|(?:va bene|va benissimo|mi piace)(?: cos[iì]'?)?)[ ,]+(?:ma|pero'?|però|solo che)[ ,]+"#, in: detto.trimmingCharacters(in: .whitespacesAndNewlines), with: "")
+        let s = String(senzaOk.prefix(Curatore.massimoTesto))
+        var resto = s
+        func e(_ m: String) -> Bool {
+            guard ScriptParser.fold(s).range(of: m, options: .regularExpression) != nil else { return false }
+            resto = ScriptParser.replace("(?i)" + m, in: resto, with: ""); return true
+        }
         var x = c.istruzioni ?? IstruzioniCanale(), fatto: [String] = []
         x.correzioni = Array((x.correzioni + [s]).suffix(30))
         c.istruzioni = x
@@ -134,7 +149,14 @@ extension IstruzioniCanale {
         if e(#"\b(?:metti|aggiungi|rimetti|voglio) (?:la |un po' di |della )?musica\b"#) { c.music = true; fatto.append("musica accesa") }
         if e(#"\bvoce (?:da |di )?(?:uomo|maschile)\b"#) { c.voiceIdentifier = "supertonic:M1"; fatto.append("voce da uomo") }
         if e(#"\bvoce (?:da |di )?(?:donna|femminile)\b"#) { c.voiceIdentifier = ""; fatto.append("voce da donna") }
-        if !fatto.isEmpty { return "Fatto per questo canale: \(fatto.joined(separator: ", "))." }
+        if !fatto.isEmpty {
+            // "togli la musica e fai frasi piu' corte": la seconda parte e' una regola
+            resto = ScriptParser.replace(#"(?i)^[\s,;.]*(?:(?:e|poi|anche|metti|usa|voglio|una|la|con|ma)\b[\s,;.]*)*|[\s,;.]+(?:e|con|metti|usa|voglio|una|la)?[\s,;.]*$"#, in: resto, with: "")
+            var dico = "Fatto per questo canale: \(fatto.joined(separator: ", "))."
+            let prima = c.lessons
+            if ScriptParser.spoken(resto).count >= 2 { c.learn(resto); if c.lessons != prima { dico += " Regola di \(c.title): \"\(resto)\"." } }
+            return dico
+        }
         let prima = c.lessons
         c.learn(s)
         if c.lessons == prima { return prima.contains { Curatore.chiave($0) == Curatore.chiave(s) } ? "Questa regola c'e' gia'." : "Scrivimelo con qualche parola in piu', per esempio \"frasi piu' corte\"." }
@@ -168,16 +190,16 @@ extension IstruzioniCanale {
     static func copia(_ parti: Set<Parte>, da a: Channel, a c: inout Channel) {
         guard a.id != c.id else { return }
         var x = c.istruzioni ?? IstruzioniCanale()
-        let r = a.istruzioni?.risposte ?? [:]
+        let r = a.istruzioni?.risposte ?? [:], come = "come \(a.title)"
         for p in parti {
             switch p {
-            case .pubblico: x.risposte["pubblico"] = r["pubblico"]
+            case .pubblico: if let v = r["pubblico"] { x.risposte["pubblico"] = v }
             case .tono: c.tone = a.tone
-            case .voce: c.voiceIdentifier = a.voiceIdentifier; c.music = a.music; x.risposte["voce"] = r["voce"]
-            case .aspetto: c.look = a.look; c.lookLocked = a.lookLocked; c.allowedLooks = a.allowedLooks; x.risposte["aspetto"] = r["aspetto"]
-            case .ritmo: c.videosPerDay = a.videosPerDay; c.oreUscita = a.oreUscita; c.produzione = a.produzione; x.risposte["ritmo"] = r["ritmo"]
+            case .voce: c.voiceIdentifier = a.voiceIdentifier; c.music = a.music; x.risposte["voce"] = r["voce"] ?? come
+            case .aspetto: c.look = a.look; c.lookLocked = a.lookLocked; c.allowedLooks = a.allowedLooks; x.risposte["aspetto"] = r["aspetto"] ?? a.look?.label ?? ""
+            case .ritmo: c.videosPerDay = a.videosPerDay; c.orariUscita = a.orariUscita; c.produzione = a.produzione; x.risposte["ritmo"] = r["ritmo"] ?? "\(a.videosPerDay) al giorno"
             case .evita: if let e = r["evita"], !e.isEmpty { c.istruzioni = x; _ = applica(.evita, e, a: &c); x = c.istruzioni ?? x }
-            case .decide: c.decide = a.decide; x.risposte["decide"] = r["decide"]
+            case .decide: if let d = a.decide { c.decide = d; x.risposte["decide"] = d.label }
             }
         }
         c.istruzioni = x
@@ -188,22 +210,31 @@ extension IstruzioniCanale {
 enum QuantiVideo {
     private static let numeri = ["un": 1, "uno": 1, "una": 1, "due": 2, "tre": 3, "quattro": 4, "cinque": 5, "sei": 6, "sette": 7, "otto": 8, "nove": 9, "dieci": 10, "quindici": 15, "venti": 20]
     static let massimo = 50
-    static func leggi(_ s: String) -> (quanti: Int, ore: [Int])? {
+    /// `orari`: minuti dalla mezzanotte (13:30 = 810).
+    static func leggi(_ s: String) -> (quanti: Int, orari: [Int])? {
         let t = ScriptParser.fold(s)
-        if t.range(of: #"\bsettiman|\bmese\b|\bogni (?:due|tre|2|3) giorni"#, options: .regularExpression) != nil { return nil }
-        func tutti(_ m: String) -> [[String]] {
+        if t.range(of: #"\bsettiman|\bmese\b|\bogni (?:due|tre|2|3) giorni|\b(?:tra|fra) le \d|\bdalle \d"#, options: .regularExpression) != nil { return nil }
+        func tutti(_ m: String, _ t: String) -> [[String]] {
             let re = try! NSRegularExpression(pattern: m)
             return re.matches(in: t, range: NSRange(t.startIndex..., in: t)).map { r in (0..<r.numberOfRanges).map { Range(r.range(at: $0), in: t).map { String(t[$0]) } ?? "" } }
         }
-        // "alle 13, 17 e 20": dopo "alle" o "ore" contano tutti i numeri di fila
-        var ore: [Int] = []
-        for g in tutti(#"\b(?:alle|ore|all')\s*(\d{1,2}(?:[:.]\d{2})?(?:\s*(?:,|e|,? e alle|, alle)\s*(?:alle )?\d{1,2}(?:[:.]\d{2})?(?!\s*(?:video|al giorno)))*)"#) {
-            for p in g[1].split(whereSeparator: { ",e ".contains($0) || $0.isLetter }) { if let n = Int(p.split(whereSeparator: { ":.".contains($0) }).first ?? ""), (0...23).contains(n), !ore.contains(n) { ore.append(n) } }
+        // "alle 13, 17:30 e 8 di sera": dopo "alle" o "ore" contano tutti i numeri di fila
+        let una = #"\d{1,2}(?!\d)(?:[:.]\d{2})?(?: e mezza)?(?: d(?:i|el) (?:mattina|mattino|pomeriggio|sera))?"#
+        let fila = una + #"(?:\s*(?:,|e)\s*(?:e )?(?:alle |ore )?"# + una + #"(?!\s*(?:video|shorts?|al giorno)))"#
+        let pezzi = tutti(#"\b(?:alle|ore|all')\s*("# + fila + "*)", t).map { $0[1] } + tutti("^(" + fila + "+)[ .]*$", t).map { $0[1] }
+        var orari: [Int] = []
+        for p in pezzi {
+            for g in tutti(#"(\d{1,2})(?:[:.](\d{2}))?( e mezza)?(?: d(?:i|el) (mattina|mattino|pomeriggio|sera))?"#, p) {
+                guard var h = Int(g[1]), h < 24 else { continue }
+                if h < 12, g[4] == "sera" || g[4] == "pomeriggio" { h += 12 }
+                let m = h * 60 + (g[3].isEmpty ? min(59, Int(g[2]) ?? 0) : 30)
+                if !orari.contains(m) { orari.append(m) }
+            }
         }
-        let nomi = numeri.keys.joined(separator: "|")
-        let q = tutti(#"\b(\d{1,3}|\#(nomi))\s*(?:video|shorts?)?\s*(?:al|ogni|per) giorno"#).first?[1] ?? tutti(#"^(?:solo |circa )?(\d{1,3}|\#(nomi))(?:\s*(?:video|shorts?))?(?=$|[ ,.])(?!:)"#).first?[1]
-        guard let quanti = q.flatMap({ Int($0) ?? numeri[$0] }) ?? (ore.isEmpty ? nil : ore.count), quanti >= 1 else { return nil }
-        return (min(massimo, quanti), ore.sorted())
+        let nomi = numeri.keys.joined(separator: "|"), soloOre = !tutti("^(" + fila + "+)[ .]*$", t).isEmpty
+        let q = tutti(#"\b(\d{1,3}|\#(nomi))\s*(?:video|shorts?)?\s*(?:al|ogni|per) giorno"#, t).first?[1] ?? (soloOre ? nil : tutti(#"^(?:solo |circa )?(\d{1,3}|\#(nomi))(?:\s*(?:video|shorts?))?(?=$|[ ,.])(?!:|\.\d)"#, t).first?[1])
+        guard let quanti = q.flatMap({ Int($0) ?? numeri[$0] }) ?? (orari.isEmpty ? nil : orari.count), quanti >= 1 else { return nil }
+        return (quanti, orari.sorted())
     }
     /// Una volta sola, quando si sceglie: poi si fa come dici tu.
     static func avviso(_ n: Int) -> String? {

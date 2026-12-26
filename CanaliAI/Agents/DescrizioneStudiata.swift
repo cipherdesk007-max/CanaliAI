@@ -40,7 +40,7 @@ enum DescrizioneStudiata {
         let cercate = (c.cercate?.parole ?? []).filter { let w = ScriptParser.content($0); return !w.isEmpty && parla(w, di: dentro) == w.count }
 
         // titolo: un numero che il video non dice e' una promessa falsa
-        let cifre = numeri(p.youtubeTitle).filter { !numeri(copione + " " + p.topic).contains($0) }
+        let cifre = numeri(p.youtubeTitle).filter { !dice($0, copione + " " + p.topic, c.language) }
         if !cifre.isEmpty, p.fiction != true {
             let corto = p.youtubeTitle.lowercased().contains("#shorts")
             let t = ScriptParser.youtubeTitle("", lines: p.shots.map(\.narration), topic: p.topic)
@@ -70,6 +70,17 @@ enum DescrizioneStudiata {
         let tag = TestiYouTube.tagBuoni(p.tags + cercate, fonte: dentro + ScriptParser.content(c.niche + " " + c.title))
         if !cercate.isEmpty, tag.count > p.tags.count { fatto.append("tag: aggiunte \(tag.count - p.tags.count) parole con cui ti trovano"); p.tags = tag }
         return fatto
+    }
+    /// Il testo dice quel numero, in cifre o a parole? I copioni sono da leggere ad alta voce: "tre cuori" vale 3.
+    static func dice(_ n: String, _ testo: String, _ lingua: String) -> Bool {
+        if numeri(testo).contains(n) { return true }
+        guard let v = Int(n) else { return false }
+        func piana(_ s: String) -> String { ScriptParser.fold(s.replacingOccurrences(of: "\u{AD}", with: "")).filter { $0.isLetter || $0 == " " } }
+        let f = NumberFormatter(); f.numberStyle = .spellOut; f.locale = Locale(identifier: lingua)
+        guard let p = f.string(from: NSNumber(value: v)).map(piana), !p.isEmpty else { return false }
+        let parole = piana(testo.map { $0.isLetter || $0 == "\u{AD}" ? String($0) : " " }.joined()).split(separator: " ").joined(separator: " ")
+        if " \(parole) ".contains(" \(p) ") { return true }
+        return v == 1 && parole.split(separator: " ").contains { ["un", "una", "uno"].contains($0) } || v >= 100 && parole.replacingOccurrences(of: " ", with: "").contains(p.replacingOccurrences(of: " ", with: ""))
     }
     static func numeri(_ s: String) -> [String] {
         let re = try! NSRegularExpression(pattern: #"\d+(?:[.,]\d+)*"#)

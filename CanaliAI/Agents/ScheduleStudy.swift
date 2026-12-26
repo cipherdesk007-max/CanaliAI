@@ -37,9 +37,11 @@ enum ScheduleStudy {
             .filter { $0 > now }
         let perDay = max(1, channel.videosPerDay)
         let offset = channel.id.uuidString.unicodeScalars.reduce(0) { $0 + Int($1.value) } % 4 * 10   // ogni canale ha i suoi minuti (0, 10, 20, 30), sempre uguali
-        for day in 1...60 {
+        // tanti video pronti e pochi al giorno: la fila puo' durare anni, mai ammucchiarli su domani
+        let giorni = Dictionary(grouping: mine.compactMap(\.publishAt)) { calendar.startOfDay(for: $0) }
+        for day in 1...3_650 {
             guard let d = calendar.date(byAdding: .day, value: day, to: calendar.startOfDay(for: now)) else { continue }
-            let today = mine.compactMap(\.publishAt).filter { calendar.isDate($0, inSameDayAs: d) }
+            let today = giorni[calendar.startOfDay(for: d)] ?? []
             if today.count >= perDay { continue }
             for o in orari.minuti {
                 // l'ora scelta da te resta quella; le altre hanno i minuti del canale
@@ -56,7 +58,7 @@ enum ScheduleStudy {
     /// Le ore da provare, in ordine: prima quelle scelte da te, poi le migliori. Con piu' di 2 video al giorno le uscite si spargono
     /// fra le 8 e le 23, cosi' il numero che hai scelto ci sta davvero e non escono mai attaccati.
     static func uscite(_ c: Channel, _ classifica: [HourScore]) -> (minuti: [(minuto: Int, tua: Bool)], distanza: TimeInterval) {
-        let n = max(1, c.videosPerDay), tue = (c.oreUscita ?? []).filter { (0...23).contains($0) }.map { (minuto: $0 * 60, tua: true) }
+        let n = max(1, c.videosPerDay), tue = (c.orariUscita ?? []).filter { (0..<1440).contains($0) }.map { (minuto: $0, tua: true) }
         if tue.count >= n { return (tue, 30 * 60) }
         guard n > 2 || !tue.isEmpty else { return (classifica.prefix(6).map { (minuto: $0.hour * 60, tua: false) }, 3 * 3600) }
         let passo = max(10, min(180, 14 * 60 / max(1, n)))

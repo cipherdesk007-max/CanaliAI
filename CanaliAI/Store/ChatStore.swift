@@ -136,10 +136,7 @@ final class ChatStore: ObservableObject {
         if let r = MediaScena.shared.rispondi(text) { post(r); return }
         // 2. rifare un video, canale nuovo, copertine e lingue
         if await LavoriStore.shared.prendi(text, vista: vista, store: store) { return }
-        if urls.isEmpty, let r = Raffica.leggi(text), let c = canaleDellaChat(detto: text, store: store) ?? (store.channels.count == 1 ? store.channels[0] : nil), store.libero {
-            post("Scelgo \(r.quanti) argomenti diversi per \(c.title), poi li faccio uno dopo l'altro.")
-            post(await store.raffica(c.id, r.quanti, lunghi: r.lunghi)); return
-        }
+        if urls.isEmpty, Raffica.leggi(text) != nil { await perform(.init(name: Self.azioneRaffica), store: store, said: text); return }
         // 3. piano, chi decide, profilo, commenti
         if urls.isEmpty, await gestisci(text, vista: vista, store: store) { return }
         if urls.isEmpty, OrdineChiaro.rifai(text) { rifai(text, store: store); return }
@@ -216,6 +213,7 @@ final class ChatStore: ObservableObject {
         switch a.name {
         case LavoriStore.azione:
             if let id = a.value.flatMap({ UUID(uuidString: $0) }) { await LavoriStore.shared.esegui(id, store: store) }
+        case Self.azioneRaffica: await eseguiRaffica(a, store: store, said: said)
         case Self.azioneProva: await eseguiProva(a, store: store, said: said)
         case "crea_short", "crea_lungo":
             corrente?.azione = a
@@ -433,9 +431,10 @@ final class ChatStore: ObservableObject {
             let target = channel().flatMap { $0.isConnected ? nil : $0 }
             post("Apro l'accesso Google\(target.map { " per \($0.title)" } ?? ""): scegli l'account del canale.")
             let before = Set(store.channels.filter(\.isConnected).map(\.id))
-            await store.connectChannel(into: target?.id)
+            await store.connectChannel(into: target?.id, istruisci: false)
             if let c = store.channels.first(where: { $0.isConnected && !before.contains($0.id) }) {
                 post("Collegato **\(c.title)**. Da ora posso pubblicare e programmare i video, e aggiornare descrizione e copertina.")
+                await store.invitaIstruzioni(c.id)      // dopo questo messaggio: la domanda deve restare l'ultima cosa detta
             } else if let e = store.errorMessage { post("Non collegato: \(e)"); store.errorMessage = nil }
         case "nuovo_canale_ai":
             store.update(Channel.aiPreset())

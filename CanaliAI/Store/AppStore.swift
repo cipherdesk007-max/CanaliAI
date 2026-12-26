@@ -209,7 +209,7 @@ final class AppStore: ObservableObject {
 
     /// Collega un canale e lo studia: l'Analista propone argomento e tono, poi partono le istruzioni (Store/IstruzioniChat.swift).
     /// `into`: un canale creato nell'app (es. "AI Spiegata") a cui collegare l'account YouTube, tenendo le sue regole.
-    func connectChannel(into localId: UUID? = nil) async {
+    func connectChannel(into localId: UUID? = nil, istruisci: Bool = true) async {
         do {
             let tokens = try await GoogleAuth.shared.signIn(inPiu: GoogleAuth.facoltativi(channels))
             let info = try await YouTubeAPI.myChannel(token: tokens.accessToken)
@@ -245,7 +245,7 @@ final class AppStore: ObservableObject {
             }
             if let ora = channel(c.id) { c.decide = ora.decide; c.piano = ora.piano; c.plan = ora.plan; c.rubriche = ora.rubriche; c.istruzioni = ora.istruzioni }   // approvati durante l'accesso
             update(c)
-            if fullAuto, LavoriStore.shared.guidaAperta(c.id) == nil { await invitaIstruzioni(c.id) }
+            if istruisci { await invitaIstruzioni(c.id) }
         } catch {
             errorMessage = error.localizedDescription
         }

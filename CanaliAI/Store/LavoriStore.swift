@@ -510,7 +510,7 @@ final class LavoriStore: ObservableObject {
             di(id, n.domandaCollega)
             store.errorMessage = nil
             try? await Task.sleep(nanoseconds: 700_000_000)   // la guida finisce di chiudersi prima dell'accesso
-            await store.connectChannel(into: loc)
+            await store.connectChannel(into: loc, istruisci: false)     // le istruzioni vengono alla fine della guida
         }
         adesso(id, nil)
         guard let c = store.channel(loc), c.isConnected else {
@@ -553,6 +553,7 @@ final class LavoriStore: ObservableObject {
             if fuori(id, store) { return }
             cambia(id) { $0.stato = .fatto; $0.nuovo?.passo = .finito }
             di(id, "Va bene, online non cambio niente. Il canale e' collegato: dimmi \"fai uno Short\" quando vuoi partire.")
+            if let loc = n.locale { await store.invitaIstruzioni(loc) }
         case (_, true): di(id, n.domanda)
         case (_, false): annulla(id)
         }
@@ -592,6 +593,7 @@ final class LavoriStore: ObservableObject {
             cambia(id) { $0.stato = .fatto; $0.adesso = nil; $0.nuovo?.passo = .finito; $0.link = YouTubeLinks.channel(c.youtubeChannelId).absoluteString }
             di(id, "**\(c.title)** e' pronto." + (n.idee.isEmpty ? "" : " I primi \(n.idee.count) video sono nel suo calendario.") + " Per ora i video escono \(c.privacy.label.lowercased()): lo cambi in Canali. Apri la sua conversazione dal menu e scrivi \"fai uno Short\".")
             mostra(YouTubeLinks.channel(c.youtubeChannelId), store)
+            await store.invitaIstruzioni(c.id)
         } catch {
             guard !Task.isCancelled else { return }
             cambia(id) { $0.stato = .aspettaTe; $0.adesso = nil }
