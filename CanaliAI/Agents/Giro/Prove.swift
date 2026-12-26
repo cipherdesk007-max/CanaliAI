@@ -65,7 +65,7 @@ extension Giro {
         return sue.count >= 3 ? min(tutto, Grounding.support(sue.joined(separator: " "), fonte) + 0.1) : tutto
     }
     /// Parole che dicono "questo causa quello".
-    private static let legame = #"\b(?:perche|poiche|quindi|cosi|percio|in seguito a\w*|per questo|di conseguenza|grazie (?:a|al|alla|ai|agli|alle|allo)|a causa|dovut\w+|caus(?:a|ano|ando|ato|ata)|provoc\w+|cre(?:a|ano|ando|ato)|form(?:ando|ato)|produc\w+|gener(?:a|ano|ando|ato)|rend(?:e|ono|endo)|stimol\w+|fa(?:cendo|nno)? (?:si che|diventare)|trasform\w+|reag\w+|per (?:la |il |l |una |lo )?(?:grande |maggior |forte )?(?:quantita|presenza|perdita|mancanza|aumento|differenza|azione|via|effetto|colpa))\b"#
+    private static let legame = #"\b(?:perche|poiche|quindi|cosi|percio|in seguito a\w*|per questo|di conseguenza|grazie (?:a|al|alla|ai|agli|alle|allo)|a causa|dovut\w+|caus(?:a|ano|ando|ato|ata)|provoc\w+|cre(?:a|ano|ando|ato)|form(?:ando|ato)|produc\w+|gener(?:a|ano|ando|ato)|rend(?:e|ono|endo)|stimol\w+|fa(?:cendo|nno)? (?:si che|diventare)|trasform\w+|reag\w+|(?:fino a|da|a) (?:formare|creare|generare|produrre|causare|rendere|far)|per (?:la |il |l |una |lo )?(?:grande |maggior |forte )?(?:quantita|presenza|perdita|mancanza|aumento|differenza|azione|via|effetto|colpa))\b"#
     static let minimo = 0.45, minimoPezzo = 0.3
 
     /// La frase con le sue schede. Se quelle citate non la reggono si cercano quelle giuste; `problema` = non la regge nessuna.
@@ -162,11 +162,14 @@ extension Giro {
         return x.count < 2 ? 0 : Double(x.filter { w in y.contains { ScriptParser.sameWord(w, $0) } }.count) / Double(x.count)
     }
 
+    private static let comuni: Set<String> = ["ogni", "quando", "questo", "questa", "questi", "queste", "anche", "dopo", "prima", "molti", "molte", "alcuni", "alcune", "tutti", "tutte", "nella", "nelle", "negli", "della", "delle", "degli", "dalla", "dalle", "alla", "alle", "sulla", "dove", "come", "perché", "secondo", "sono", "solo", "durante", "così", "quindi", "loro", "altri", "altre"]
     /// Un'ipotesi della fonte resta un'ipotesi.
     private func conForse(_ t: String, _ citate: [String], _ l: Lavoro) -> String {
         let f = (l.schede ?? []).filter { citate.contains($0.id) }.map(\.citazione).joined(separator: " ")
         guard Self.troppoSicura(t, f), !t.contains("?"), Frasi.parole(t) < 20, let a = t.first else { return t }
-        let nome = f.contains(" " + t.prefix { $0.isLetter })       // "Saturno" resta maiuscolo
+        // "Saturno" resta maiuscolo: lo e' in mezzo a una frase, o le fonti non lo scrivono mai piccolo
+        let prima = String(t.prefix { $0.isLetter }), tutte = " " + (l.schede ?? []).map(\.citazione).joined(separator: " ") + " "
+        let nome = f.contains(" " + prima) || (prima.count > 3 && !Self.comuni.contains(prima.lowercased()) && tutte.contains(" \(prima) ") && !tutte.contains(" \(prima.lowercased()) "))
         return "Probabilmente " + (nome ? String(a) : a.lowercased()) + t.dropFirst()
     }
 
