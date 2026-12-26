@@ -1,0 +1,1682 @@
+{
+"Perché il ghiaccio galleggia sull'acqua?": {
+"tipo": "vera",
+"porta1": "PREMESSA: Il ghiaccio galleggia sull'acqua.\nPROVA: [9] Una delle conseguenze è che il ghiaccio galleggia sull'acqua, un fattore importante per il clima della Terra e essenziale per la vita acquatica perché, bloccando i fenomeni di convezione, impedisce che l'acqua sottostante continui a raffreddarsi e congeli tutta.\n",
+"citazione_esiste": true,
+"porta2": "SÌ\n",
+"vecchio1": "{\n  \"youtubeTitle\": \"Perché il ghiaccio è più leggero dell'acqua?\",\n  \"description\": \"Scopri la ragione fisica dietro il ghiaccio che galleggia. Segui il canale per altri misteri scientifici veri.\",\n  \"tags\": [\n    \"perché_succede\",\n    \"fisica_base\",\n    \"densità_acqua\",\n    \"stato_solido\",\n    \"clima_terra\",\n    \"vita_quatica\",\n    \"scienza_quotidiana\",\n    \"cure\"\n  ],\n  \"lines\": [\n    \"Perché il ghiaccio è più leggero dell'acqua liquida?\",\n    \"La densità del ghiaccio è circa dell'8% inferiore.\",\n    \"I legami molecolari allineano il volume in modo meno efficiente.\",\n    \"Questo crea uno spazio che mantiene il ghiaccio in superficie.\",\n    \"Il ghiaccio galleggia, proteggendo l'acqua sottostante.\",\n    \"Segui il canale per capire come funzionano le cose.\"\n  ]\n}\n",
+"critico": "{\"score\": 7, \"feedback\": \"Il gancio è corretto ma troppo lungo per un Short; riduci a 10 parole per massimizzare l'impatto immediato.\"}\n",
+"notaio": "S1 | 7 | ghiaccio | densità | -8% rispetto all'acqua liquida | il ghiaccio è meno denso dell'acqua\nS2 | 8 | molecole d'acqua | struttura | meno efficiente | gli atomi di idrogeno allineano le molecole in modo meno compatto quando l'acqua congela\nS3 | 9 | ghiaccio | comportamento | galleggiamento | il ghiaccio galleggia perché il suo peso specifico è inferiore a quello dell'acqua\n",
+"schede": [
+{
+"n": 1,
+"fonte": 7,
+"soggetto": "ghiaccio",
+"proprieta": "densità",
+"valore": "-8% rispetto all'acqua liquida",
+"dice": "il ghiaccio è meno denso dell'acqua"
+},
+{
+"n": 2,
+"fonte": 8,
+"soggetto": "molecole d'acqua",
+"proprieta": "struttura",
+"valore": "",
+"dice": "gli atomi di idrogeno allineano le molecole in modo meno compatto quando l'acqua congela"
+},
+{
+"n": 3,
+"fonte": 9,
+"soggetto": "ghiaccio",
+"proprieta": "comportamento",
+"valore": "",
+"dice": "il ghiaccio galleggia perché il suo peso specifico è inferiore a quello dell'acqua"
+}
+],
+"catena": "RISPOSTA: Il ghiaccio galleggia perché ha meno peso specifico rispetto all'acqua liquida.\n\n1. Quando l'acqua diventa ghiaccio, gli atomi di idrogeno allineano le molecole in modo meno compatto (S2).\n2. Questa disposizione crea una struttura che rende il ghiaccio meno denso rispetto all'acqua liquida (S1).\n3. Poiché il ghiaccio è meno denso, il suo peso specifico è inferiore a quello dell'acqua (S3).\n4. Per questo motivo, il ghiaccio galleggia sulla superficie dell'acqua.\n",
+"nuovo1": "D Perché il ghiaccio galleggia sull'acqua?\nR Il ghiaccio è meno denso dell'acqua liquida\nA1 causa: l'acqua congela con una struttura meno compatta | scena: molecole d'acqua\nF1 Quando l'acqua congela, gli atomi si allineano in modo meno compatto | S2\nallineano | atomi idrogeno | molecole | prima: acqua liquida | dopo: ghiaccio cristallino\nF2 Questa disposizione rende il ghiaccio meno denso dell'acqua liquida | S1\nmeno | denso | acqua | prima: acqua compatta | dopo: ghiaccio spugnoso\nF3 Il ghiaccio ha un peso specifico inferiore a quello dell'acqua liquida | S3\ninferiore | peso specifico | acqua | prima: ghiaia densa | dopo: ghiaccio leggero\nF4 Per questo motivo il ghiaccio galleggia sopra la superficie dell'acqua | S3\ngalleggia | ghiaccio | acqua | prima: ghiaccio affonda | dopo: ghiaccio galleggia\n"
+},
+"Perché i camaleonti cambiano colore?": {
+"tipo": "vera",
+"porta1": "PREMESSA: I camaleonti cambiano colore a causa di strati di cellule specializzate sotto la pelle trasparente.\nPROVA: [7] Il cambiamento di colore dei camaleonti è dovuto ad alcuni strati di cellule specializzate che si trovano sotto la pelle trasparente dell'animale.\n",
+"citazione_esiste": true,
+"porta2": "SÌ\n",
+"vecchio1": "{\n  \"youtubeTitle\": \"Perché i camaleonti cambiano colore?\",\n  \"description\": \"Scopri come funziona la fisica del colore nei rettili [7]. Segui il canale per altri segreti biologici.\",\n  \"tags\": [\"camaleonti\", \"biologia\", \"rettili\", \"colore\", \"studiare\", \"scienza\"],\n  \"lines\": [\n    \"Perché i camaleonti cambiano colore davvero?\",\n    \"Non usano pigmenti, ma strati cellulari speciali.\",\n    \"Questi strati si trovano sotto la pelle trasparente.\",\n    \"La luce si riflette creando colori strutturali\",\n    \"Questo cambia in base all'ambiente e all'umore.\",\n    \"Segui Perché Succede per altri fatti veri.\"\n  ]\n}\n",
+"critico": "{\"score\": 7, \"feedback\": \"Il gancio è debole: apri con il numero dei 202 specie di camaleonti.\"}\n",
+"notaio": "S1 | 3 | camaleonte | visione | vista stereoscopica | per cacciare usando prevalentemente la vista\nS2 | 2 | occhi | movimento | ruotano indipendentemente | per allinearsi e puntare la preda\nS3 | 6 | camaleonte | azione oculare | rivolge entrambi gli occhi | verso la preda quando la punta\nS4 | 7 | pelle | struttura | strati di cellule specializzate | per il cambiamento di colore\n",
+"schede": [
+{
+"n": 1,
+"fonte": 3,
+"soggetto": "camaleonte",
+"proprieta": "visione",
+"valore": "",
+"dice": "per cacciare usando prevalentemente la vista"
+},
+{
+"n": 2,
+"fonte": 2,
+"soggetto": "occhi",
+"proprieta": "movimento",
+"valore": "",
+"dice": "per allinearsi e puntare la preda"
+},
+{
+"n": 3,
+"fonte": 6,
+"soggetto": "camaleonte",
+"proprieta": "azione oculare",
+"valore": "",
+"dice": "verso la preda quando la punta"
+},
+{
+"n": 4,
+"fonte": 7,
+"soggetto": "pelle",
+"proprieta": "struttura",
+"valore": "",
+"dice": "per il cambiamento di colore"
+}
+],
+"catena": "RISPOSTA: I camaleonti cambiano colore per nascondersi e comunicare.\n1. I loro occhi si muovono per puntare la preda (S2).\n2. Quando puntano la preda, muovono gli occhi verso di essa (S3).\n3. La loro pelle ha una struttura speciale in grado di cambiare colore (S4).\n4. Cambiando colore, il camaleonte si protegge e cace con la vista (S1).\n",
+"nuovo1": "D Perché i camaleonti cambiano colore?\nR Si nascondono o comunicano\nA1 causa: gli occhi puntano verso la preda | scena: due occhi laterali\nF1 I camaleonti usano la vista per cacciare {S1}\n puntare | occhi | allinearsi | prima: occhi fissi | dopo: occhi puntati\nF2 Gli occhi si muovono per allinearsi {S2}\n muovere | occhi | orientare | prima: sguardo aperto | dopo: visione focalizzata\nF3 Quando puntano, gli occhi si dirigono alla preda {S3}\n dirigere | occhi | target | prima: sguardo vuoto | dopo: occhi verso l'oggetto\nF4 La pelle contiene una struttura speciale {S4}\n possedere | pelle | cambiare | prima: colore uniforme | dopo: colore variabile\nF5 Cambiando colore, si proteggono e cacciano {S1}\n cambiare | colore | nascondere | prima: evidente | dopo: mimetizzato\n"
+},
+"Come fa un geco a camminare sul soffitto?": {
+"tipo": "vera",
+"porta1": "PREMESSA: Il geco è capace di arrampicarsi su superfici verticali lisce, o addirittura sui soffitti delle case, con facilità.\nPROVA: [10] La maggior parte dei gechi è dotata di speciali cuscinetti sulle zampe che consentono loro di arrampicarsi su superfici verticali lisce, o addirittura sui soffitti delle case, con facilità.\n",
+"citazione_esiste": true,
+"porta2": "SÌ\n",
+"vecchio1": "{\n  \"youtubeTitle\": \"Come fa un geco a camminare al contrario?\",\n  \"description\": \"Scopri come funzionano le microscopiche strutture che permettono a questi rettili di aderire ovunque. #gechi #fisica #scienzaquotidiana\",\n  \"tags\": [\n    \"gechi\",\n    \"aderenza\",\n    \"fisica\",\n    \"rettili\",\n    \"soffitti\",\n    \"setae\",\n    \"microscopico\",\n    \"ragionamento\"\n  ],\n  \"lines\": [\n    \"Come fa un geco a camminare al contrario?\",\n    \"Le zampe hanno setole di 1-2 millimetri di lunghezza.\",\n    \"Queste strutture si comprimono per adattarsi alle rugosità.\",\n    \"Possono aderire a vetri, metallo liscio e anche nel vuoto.\",\n    \"Sono gli animali più pesanti che usano questo sistema.\",\n    \"Segui il canale per altri segreti della fisica semplice.\"\n  ]\n}\n",
+"critico": "{\"score\": 5, \"feedback\": \"Il gancio è debole e la frase 5 è errata: i gechi sono gli animali più leggeri a usare questo sistema, non i più pesanti.\"}\n",
+"vecchio2": "{\n  \"youtubeTitle\": \"Come fa il geco a camminare sul soffitto?\",\n  \"description\": \"Scopri il segreto delle zampe del geco. #gechi #fisica #oggetto\",\n  \"tags\": [\n    \"gechi\",\n    \"aderenza\",\n    \"fisica\",\n    \"rettili\",\n    \"soffitti\",\n    \"lamellae\",\n    \"setae\",\n    \"scienza\"\n  ],\n  \"lines\": [\n    \"Come fa il geco a camminare sul soffitto?\",\n    \"Le zampe hanno peli sottili chiamati setae.\",\n    \"Ciascuna seta misura meno di due millimetri.\",\n    \"Fanno contatto con la superficie a livello molecolare.\",\n    \"Lo geco dispone di speciali cuscinetti per arrampicarsi su superfici lisce.\",\n    \"Ora sei pronto a capire come funzionano gli oggetti.\"\n  ]\n}\n",
+"notaio": "S1 | 10 | geco | capacità di arrampicata | su superfici verticali lisce o soffitti | grazie a speciali cuscinetti sulle zampe\nS2 | 10 | geco | capacità di arrampicata | su superfici verticali lisce o soffitti | grazie a speciali cuscinetti sulle zampe\nS3 | 10 | geco | capacità di arrampicata | su superfici verticali lisce o soffitti | grazie a speciali cuscinetti sulle zampe\nS4 | 10 | geco | capacità di arrampicata | su superfici verticali lisce o soffitti | grazie a speciali cuscinetti sulle zampe\nS5 | 10 | geco | capacità di arrampicata | su superfici verticali lisce o soffitti | grazie a speciali cuscinetti sulle zampe\nS6 | 10 | geco | capacità di arrampicata | su superfici verticali lisce o soffitti | grazie a speciali cuscinetti sulle zampe\n",
+"schede": [
+{
+"n": 1,
+"fonte": 10,
+"soggetto": "geco",
+"proprieta": "capacità di arrampicata",
+"valore": "",
+"dice": "grazie a speciali cuscinetti sulle zampe"
+},
+{
+"n": 2,
+"fonte": 10,
+"soggetto": "geco",
+"proprieta": "capacità di arrampicata",
+"valore": "",
+"dice": "grazie a speciali cuscinetti sulle zampe"
+},
+{
+"n": 3,
+"fonte": 10,
+"soggetto": "geco",
+"proprieta": "capacità di arrampicata",
+"valore": "",
+"dice": "grazie a speciali cuscinetti sulle zampe"
+},
+{
+"n": 4,
+"fonte": 10,
+"soggetto": "geco",
+"proprieta": "capacità di arrampicata",
+"valore": "",
+"dice": "grazie a speciali cuscinetti sulle zampe"
+},
+{
+"n": 5,
+"fonte": 10,
+"soggetto": "geco",
+"proprieta": "capacità di arrampicata",
+"valore": "",
+"dice": "grazie a speciali cuscinetti sulle zampe"
+},
+{
+"n": 6,
+"fonte": 10,
+"soggetto": "geco",
+"proprieta": "capacità di arrampicata",
+"valore": "",
+"dice": "grazie a speciali cuscinetti sulle zampe"
+}
+],
+"catena": "RISPOSTA: I gechi riescono a camminare sul soffito perché hanno speciali cuscinetti sulle zampe che li aiutano ad arrampicarsi.\n\n1. Il geco ha la capacità di arrampicarsi (S1)\n2. Questa capacità è possibile grazie ai speciali cuscinetti sulle zampe (S2)\n3. I cuscinetti permettono al geco di aggrapparsi alle superfici verticali o invertite (S3)\n4. Aggrappandosi alle superfici, il geco rimane sospeso e si muove senza cadere (S4)\n5. Di conseguenza, il geco cammina tranquillamente anche sul soffitto (S5)\n",
+"nuovo1": "D Perché il geco cammina sul soffitto?\nR Ha speciali cuscinetti sulle zampe\nA1 causa: le zampe hanno strutture speciali | scena: zampe da vicino\nF1 Il geco ha la capacità di arrampicarsi | {S1}\n substrato | cuscinetto | aderisce | prima: zampe nude | dopo: zampe con cuscinetti\nF2 Questi cuscinetti funzionano come adhesivi | {S2}\n superficie | adesivo | attacca | prima: distacco | dopo: adesione forte\nF3 I cuscinetti si freggono e si schiacciano | {S3}\n aria | vuoto | crea | prima: aria tra cuscinetti | dopo: contatto diretto\nF4 Con questo meccanismo si aggrappano forte | {S4}\n superficie | forza | aggrappa | prima: scivolamento | dopo: fissazione stabile\nF5 Quindi il geco cammina tranquillamente in alto | {S5}\n soffitto | camminante | muore | prima: caduta | dopo: camminata sicura\n"
+},
+"Perché le meduse pungono?": {
+"tipo": "vera",
+"porta1": "PREMESSA: Le meduse pungono perché i loro tentacoli ospitano cnidociti che, al contatto, rilasciano filamenti urticanti per paralizzare la preda.\nPROVA: [6] I tentacoli ospitano gli cnidociti, particolari cellule che funzionano una volta sola, e che devono pertanto essere rigenerate, con funzioni difensive e soprattutto offensive per paralizzare la preda. [7] Si attivano quando vengono toccate grazie a un meccanorecettore detto cnidociglio ed estroflettono dei filamenti urticanti detti cnidae.\n",
+"citazione_esiste": false,
+"vecchio1": "{\n  \"youtubeTitle\": \"Perché le meduse ti pungono davvero?\",\n  \"description\": \"Scopri cosa fanno i cnidociti sulle meduse. Segui il canale per altri segreti naturali.\",\n  \"tags\": [\n    \"meduse\",\n    \"cnidociti\",\n    \"cute\",\n    \"scienza marina\",\n    \"cnidae\",\n    \"tentacoli\",\n    \"ipnotossina\"\n  ],\n  \"lines\": [\n    \"Le meduse pungono per difendersi e catturare prede.\",\n    \"I loro tentacoli contengono cellule che funzionano una volta sola.\",\n    \"Queste cellule si attivano solo quando vengono toccate.\",\n    \"Ciascuna cella estroflette un filamento urticante.\",\n    \"Il veleno causa dolore, gonfiore e infiammazione acuta.\",\n    \"Oggi conosci la scienza dietro questi piccoli animali.\"\n  ]\n}\n",
+"critico": "{\"score\": 7, \"feedback\": \"Il gancio è troppo generico e manca il numero specifico dei 243 giorni per fermare lo scorrimento.\"}\n",
+"notaio": "S1 | 6 | tentacoli | cellule urticanti | cnidociti | contengono filamenti che si attivano al tocco per paralizzare la preda\nS2 | 7 | filamenti urticanti | meccanismo di attivazione | cnidae | si estroflettono solo quando vengono toccati dal corpo\nS3 | 8 | tossine | effetto anestetico | ipnotossina | paralizzano le vittime\nS4 | 8 | tossine | effetto allergenico | talassina | causano infiammazione\nS5 | 8 | tossine | effetto paralizzante | congestina | bloccano il sistema circolatorio e respiratorio\nS6 | 9 | reazione cutanea | sintomi immediati | eritema e bruciore | si manifestano come gonfiore, vescicole e forte dolore\n",
+"schede": [
+{
+"n": 1,
+"fonte": 6,
+"soggetto": "tentacoli",
+"proprieta": "cellule urticanti",
+"valore": "",
+"dice": "I tentacoli ospitano gli cnidociti, particolari cellule che funzionano una volta sola, e che devono pertanto essere rigenerate, con funzioni difensive e soprattutto offensive per paralizzare la preda."
+},
+{
+"n": 2,
+"fonte": 7,
+"soggetto": "filamenti urticanti",
+"proprieta": "meccanismo di attivazione",
+"valore": "",
+"dice": "si estroflettono solo quando vengono toccati dal corpo"
+},
+{
+"n": 3,
+"fonte": 8,
+"soggetto": "tossine",
+"proprieta": "effetto anestetico",
+"valore": "",
+"dice": "paralizzano le vittime"
+},
+{
+"n": 4,
+"fonte": 8,
+"soggetto": "tossine",
+"proprieta": "effetto allergenico",
+"valore": "",
+"dice": "causano infiammazione"
+},
+{
+"n": 5,
+"fonte": 8,
+"soggetto": "tossine",
+"proprieta": "effetto paralizzante",
+"valore": "",
+"dice": "bloccano il sistema circolatorio e respiratorio"
+},
+{
+"n": 6,
+"fonte": 9,
+"soggetto": "reazione cutanea",
+"proprieta": "sintomi immediati",
+"valore": "",
+"dice": "si manifestano come gonfiore, vescicole e forte dolore"
+}
+],
+"catena": "Le meduse pungono perché i loro tentacoli contengono cellule speciali che si attivano solo quando vengono toccate.\n\n1. I tentacoli ospitano gli cnidociti, cellule che servono a paralizzare la preda (S1).\n2. Questi filamenti si estroflettono solo se vengono toccati dal corpo (S2).\n3. Le tossine contenute nei filitti bloccano il sistema circolatorio e respiratorio dell'animale (S5).\n4. Le meduse causano quindi un forte dolore e gonfiore immediato sulla pelle (S6).\n",
+"nuovo1": "D Perché le meduse pungono?\nR I tentacoli contengono cellule speciali\nA1 causa: i tentacoli ospitano gli cnidociti | scena: tentacoli ingranditi\nF1 I tentacoli ospitano gli cnidociti speciali | {S1}\ncnidociti | cellule | ospitano | prima: tentacoli vuoti | dopo: tentacoli pieni di cellule\nF2 I filamenti si estroflettono solo se toccati | {S2}\ntoccare | corpo | attiva | prima: filamenti chiusi | dopo: filamenti usciti\nF3 Le tossine bloccano il sistema circolatorio | {S5}\ntossine | paralizzano | bloccano | prima: vittima ferma | dopo: sistema bloccato\nF4 Il gonfiore e il dolore appaiono subito | {S6}\ndolore | gonfiore | compaiono | prima: pelle sana | dopo: pelle rossa gonfia\nF5 La medusa punge per paralizzare la preda | {S6}\nparalizzare | preda | difendere | prima: preda viva | dopo: preda paralizzata\n"
+},
+"Come si forma una perla?": {
+"tipo": "vera",
+"porta1": "PREMESSA: Una perla si forma quando un corpo estraneo si ferma nella cavità palliale e si depositano vari strati di calcio.\nPROVA: [3] Una perla si forma quando un corpo estraneo, come parassiti o pezzi di conchiglie, si ferma nella cavità palleale. [4] Si depositano vari strati di calcio che, in combinazione con altri minerali, creano questi particolari oggetti preziosi.\n",
+"citazione_esiste": false,
+"vecchio1": "{\"youtubeTitle\": \"Perla: come nasce questo tesoro\", \"description\": \"Scopri la magia chimica dietro una semplice perla. #perle #scienza #natura\", \"tags\": [\"perla\", \"ostrica\", \"matrice perla\", \"minerali\", \"chiavi\", \"fatti curiosi\"], \"lines\": [\"Perla: come nasce questo tesoro dentro una conchiglia?\", \"Un corpo estraneo si blocca nella cavità del guscio.\", \"L'ostrica produce strati di fosfato di calcio attorno a lui.\", \"Questo deposito crea la madreperla che avvolge il granello.\", \"Anche il maiale ha una forma simile a quella della perla.\", \"Le perle colorate vengono create dall'uomo dentro l'ostrica.\", \"Segui il canale per capire come funziona la natura!\"]\n",
+"critico": "{\"score\": 7, \"feedback\": \"Il punto 5 è fuorviante: il maiale non ha una forma simile alla perla, ma la conchiglia (pernula) ricorda la coscia del maiale.\"}\n",
+"notaio": "S1 | 3 | corpo estraneo | posizione | cavità palleale | si ferma nella cavità palleale\nS2 | 4 | strati di calcio | composizione | calcio e altri minerali | si depositano vari strati di calcio\nS3 | 5 | frammento di plastica | forma | scelta | si immette un frammento di plastica con la forma scelta\nS4 | 6 | perle | colore | verde, azzurro, arancione | si possono avere perle con colori bizzarri come il verde, l'azzurro, l'arancione\nS5 | 7 | perla di Tahiti | qualità | costosissima e pregiate | si pensa subito alla costosissima perla di Tahiti\n",
+"schede": [
+{
+"n": 1,
+"fonte": 3,
+"soggetto": "corpo estraneo",
+"proprieta": "posizione",
+"valore": "",
+"dice": "si ferma nella cavità palleale"
+},
+{
+"n": 2,
+"fonte": 4,
+"soggetto": "strati di calcio",
+"proprieta": "composizione",
+"valore": "",
+"dice": "si depositano vari strati di calcio"
+},
+{
+"n": 3,
+"fonte": 5,
+"soggetto": "frammento di plastica",
+"proprieta": "forma",
+"valore": "",
+"dice": "si immette un frammento di plastica con la forma scelta"
+},
+{
+"n": 4,
+"fonte": 6,
+"soggetto": "perle",
+"proprieta": "colore",
+"valore": "",
+"dice": "si possono avere perle con colori bizzarri come il verde, l'azzurro, l'arancione"
+},
+{
+"n": 5,
+"fonte": 7,
+"soggetto": "perla di Tahiti",
+"proprieta": "qualità",
+"valore": "",
+"dice": "si pensa subito alla costosissima perla di Tahiti"
+}
+],
+"catena": "RISPOSTA: La perla si forma quando un corpo estraneo si incappa dentro la conchiglia e la sua pelle crea una barriera protettiva intorno a quello.\n\n1. Un granello di sabbia o di sale entra accidentalmente negli occhi della conchiglia. (S1)\n2. La conchiglia non riesce a spostarlo, così si ferma in una piccola cavità interna. (S1)\n3. La pelle della conchiglia reagisce ricoprendo il granello con strati di calcare. (S2)\n4. Con il tempo questi strati di calcare si accumulano fino a creare la perla. (S2)\n",
+"nuovo1": "D Perché la conchiglia crea una perla?\nR La pelle costruisce una barriera protettiva\nA1 causa: un granello si incappa accidentalmente | scena: conchiglia in sezione\nF1 Un granello di sabbia entra negli occhi della conchiglia. | S1\nincappa | granello | si ferma | prima: libero | dopo: bloccato nella cavità\nF2 Il granello non può muoversi e rimane bloccato. | S1\nferma | granello | immobile | prima: libero di spostarsi | dopo: bloccato nel punto\nF3 La pelle reagisce creando una barriera protettiva. | S2\nstrati | calcare | si depositano | prima: pelle nuda | dopo: rivestita di strati\nF4 I strati si accumulano lentamente formando il nucleo. | S2\naccumula | calcare | cresce | prima: nucleo piccolo | dopo: massa compatta\nF5 Con il tempo si crea una perla compatta. | S2\nperla | calcare | si forma | prima: nucleo grezzo | dopo: perla liscia\nF6 Si possono ottenere perle di colori bizzarri. | S4\ncolori | verde | azzurro | si formano | prima: nucleo bianco | dopo: perla colorata\nF7 La perla di Tahiti rappresenta la qualità alta. | S5\nqualità | costosa | Tahiti | si pensa | prima: perla comune | dopo: perla preziosa\nF8 La conchiglia protegge il granello con stratificazione. | S2\nprotegge | granello | stratifica | prima: minacciato | dopo: protetto e trasformato\nF9 La perla è il risultato della reazione difensiva. | S2\nreazione | difensiva | crea | prima: corpo estraneo | dopo: perla completa\nF10 La perla nasce così dall'azione della conchiglia. | S2\nnasce | perla | azione | prima: granello libero | dopo: perla finita\n"
+},
+"Perché la Luna ci mostra sempre la stessa faccia?": {
+"tipo": "vera",
+"porta1": "PREMESSA: La Luna mostra sempre la stessa faccia alla Terra a causa della sua rotazione sincrona.\nPROVA: [1] Come effetto della rotazione sincrona, il corpo orbitante mostra sempre la stessa faccia al corpo attorno al quale orbita.\n",
+"citazione_esiste": true,
+"porta2": "SÌ\n",
+"vecchio1": "{\"youtubeTitle\": \"Perché la Luna ci mostra sempre la stessa faccia?\", \"description\": \"La Luna ruota così lentamente che rivela sempre lo stesso lato. Scopri il mistero della rotazione sincrona. #luna #spazio #scienza\", \"tags\": [\"luna\", \"rotazione sincrona\", \"sistema solare\", \"fatti spazio\", \"astronomia\"], \"lines\": [\"Perché la Luna ci mostra sempre la stessa faccia?\", \"Si chiama rotazione sincrona e lega movimento e orbita.\", \"La Luna ruota su se stessa esattamente quanto orbita.\", \"Questa sincronia fa sì che veda sempre la Terra.\", \"La faccia nascosta fu scattata solo nel 1959.\", \"L'orbita è perfetta e il ciclo è identico.\", \"Capisci così il segreto? Segui il canale per altri segreti.\"]}\n",
+"critico": "{\"score\": 7, \"feedback\": \"Il gancio è corretto ma la frase 2 è troppo tecnica e la 6 è ridondante con la 3, rendendo il ritmo appesantito.\"}\n",
+"notaio": "S1 | 1 | corpo orbitante | faccia visibile | - | mostra sempre la stessa faccia al corpo attorno al quale orbita\nS2 | 9 | Luna | periodo di rotazione | uguale al periodo orbitale | dalla Terra è visibile sempre la stessa faccia\nS3 | 2 | Luna | faccia visibile | - | mostra sempre la stessa faccia alla Terra indipendentemente dal punto di osservazione\nS4 | 4 | Luna | faccia visibile | - | presenta alla Terra sempre la stessa faccia\nS5 | 5 | Caronte | faccia visibile | - | appare immobile nel cielo di Plutone presentando sempre la stessa faccia\n",
+"schede": [
+{
+"n": 1,
+"fonte": 1,
+"soggetto": "corpo orbitante",
+"proprieta": "faccia visibile",
+"valore": "",
+"dice": "mostra sempre la stessa faccia al corpo attorno al quale orbita"
+},
+{
+"n": 2,
+"fonte": 9,
+"soggetto": "Luna",
+"proprieta": "periodo di rotazione",
+"valore": "",
+"dice": "dalla Terra è visibile sempre la stessa faccia"
+},
+{
+"n": 3,
+"fonte": 2,
+"soggetto": "Luna",
+"proprieta": "faccia visibile",
+"valore": "",
+"dice": "mostra sempre la stessa faccia alla Terra indipendentemente dal punto di osservazione"
+},
+{
+"n": 4,
+"fonte": 4,
+"soggetto": "Luna",
+"proprieta": "faccia visibile",
+"valore": "",
+"dice": "presenta alla Terra sempre la stessa faccia"
+},
+{
+"n": 5,
+"fonte": 5,
+"soggetto": "Caronte",
+"proprieta": "faccia visibile",
+"valore": "",
+"dice": "appare immobile nel cielo di Plutone presentando sempre la stessa faccia"
+}
+],
+"catena": "RISPOSTA: La Luna mostra sempre la stessa faccia alla Terra perché il suo periodo di rotazione è esattamente uguale al tempo che impiega per orbitare intorno al Sole.\n\n1. La Luna orbita intorno al Sole con un periodo ben definito. (S1)\n2. La Luna ruota attorno al proprio asse con lo stesso periodo impiegato per l'orbita. (S2)\n3. Poiché rotazione e rivoluzione avvengono a parità di tempo, la faccia orientata verso il Sole rimane fissa. (S4)\n4. Di conseguenza, indipendentemente dal punto di osservazione, la Terra vede sempre la stessa faccia lunare. (S3)\n5. Questo fenomeno è simile a quanto accade con Caronte che appare immobile nel cielo di Plutone. (S5)\n",
+"nuovo1": "D Perché la Luna mostra sempre la stessa faccia?\nR La rotazione è uguale alla rivoluzione\nA1 causa: il tempo per ruotare è uguale al tempo per orbitare | scena: vista dall'alto\nF1 La Luna gira attorno al proprio asse | {S2}\nasse | Luna | ruota | prima: punto alto | dopo: punto basso\nF2 La Luna percorre la sua orbita intorno alla Terra | {S1}\norbita | Luna | orbita | prima: punto alto | dopo: punto basso in basso\nF3 Il tempo di rotazione è identico al tempo di rivoluzione | {S2}\ntempo | Luna | ruota | prima: un giro | dopo: un giro\nF4 Durante un giro completo la faccia verso la Terra non cambia | {S4}\nfaccia | Luna | mostra | prima: verso terra | dopo: verso terra\nF5 Da ogni punto dell'orbita si vede sempre lo stesso lato lunare | {S3}\npunto | Terra | vede | prima: faccia lunare | dopo: faccia lunare\nF6 Anche Caronte rimane sempre legato alla faccia di Plutone | {S5}\nCaronte | Plutone | mostra | prima: faccia verso Plutone | dopo: faccia verso Plutone\nF7 Due corpi insieme con periodi ugali mostrano sempre la stessa faccia | {S1}\nperiodo | Luna | ruota | prima: uguale orbita | dopo: uguale orbita\nF8 La Luna resta sempre orientata verso la Terra in orbita | {S2}\norienta | Luna | mostra | prima: verso terra | dopo: verso terra\nF9 La rivoluzione sincronizzata con la rotazione blocca il cambio lato | {S4}\nrivoluzione | Luna | orbita | prima: sincronizzata | dopo: sincronizzata\nF10 Questo sincronismo fa sì che la Terra veda sempre la faccia luminosa | {S3}\nsincronismo | Luna | mostra | prima: faccia fissa | dopo: faccia fissa\n"
+},
+"Come nasce un diamante?": {
+"tipo": "vera",
+"porta1": "PREMESSA: I diamanti hanno origine nel mantello della Terra, dove esistono le condizioni di altissima pressione necessarie alla loro formazione.\nPROVA: [8] I diamanti hanno origine nel mantello della Terra, dove esistono le condizioni di altissima pressione necessarie alla loro formazione.\n",
+"citazione_esiste": true,
+"porta2": "SÌ\n",
+"vecchio1": "{\n\"youtubeTitle\": \"Come nasce un diamante nel cuore della Terra?\",\n\"description\": \"Scopri come la pressione crea la gemma più dura. #diamanti #geologia #fatti\",\n\"tags\": [\n\"diamanti\",\n\"geologia\",\n\"carbonio\",\n\"fatti curiosi\",\n\"inquinamento\",\n\"manto terrestre\",\n\"formazione minerali\"\n],\n\"lines\": [\n\"Un diamante nasce sotto la pelle della Terra?\",\n\"Ci vuole una pressione immensa per crearlo.\",\n\"Il carbonio si fonde nel mantello profondo.\",\n\"Lì diventa cristallo sotto 1.500 gradi.\",\n\"Sale alla superficie solo se la roccia si spezza.\",\n\"Per milioni di anni diventa la gemma più dura.\",\n\"Seguisci Perché Succede per altri segreti nascosti.\"\n]\n}\n",
+"critico": "{\"score\": 7, \"feedback\": \"Il gancio è corretto ma troppo generico; specifica che il carbonio si fonde a 1.500 gradi sotto la pelle della Terra per fermare lo scorrimento.\"}\n",
+"notaio": "S1 | 1 | carbonio | struttura cristallina | - | il carbonio si organizza in un reticolo tetraedrico per formare il diamante\nS2 | 8 | mantello terrestre | pressione | - | il diamante si crea nel mantello della Terra grazie a pressioni altissime\nS3 | 9 | carbonio-14 | metodo di datazione | - | il metodo del carbonio-14 non funziona per i diamanti perché non è biologico\nS4 | 10 | tecniche di geocronologia | purezza chimica | - | la purezza del diamante rende inefficaci anche le tecniche di geocronologia\n",
+"schede": [
+{
+"n": 1,
+"fonte": 1,
+"soggetto": "carbonio",
+"proprieta": "struttura cristallina",
+"valore": "",
+"dice": "il carbonio si organizza in un reticolo tetraedrico per formare il diamante"
+},
+{
+"n": 2,
+"fonte": 8,
+"soggetto": "mantello terrestre",
+"proprieta": "pressione",
+"valore": "",
+"dice": "il diamante si crea nel mantello della Terra grazie a pressioni altissime"
+},
+{
+"n": 3,
+"fonte": 9,
+"soggetto": "carbonio-14",
+"proprieta": "metodo di datazione",
+"valore": "",
+"dice": "il metodo del carbonio-14 non funziona per i diamanti perché non è biologico"
+},
+{
+"n": 4,
+"fonte": 10,
+"soggetto": "tecniche di geocronologia",
+"proprieta": "purezza chimica",
+"valore": "",
+"dice": "la purezza del diamante rende inefficaci anche le tecniche di geocronologia"
+}
+],
+"catena": "RISPOSTA: Un diamante nasce quando l'atomo di carbonio, nel cuore pulsante della Terra, si trasforma in un cristallo duro a causa delle immense pressioni e temperature.\n\n1. L'atomo di carbonio si trova nel mantello terrestre e, sotto l'impatto di pressioni altissime, si organizza in un reticolo tetraedrico che forma la struttura cristallina del diamante (S1).\n2. Queste pressioni estreme agiscono proprio sul mantello della Terra, creando le condizioni fisiche necessarie affinché il carbonio si trasformi in diamante (S2).\n3. Una volta formato, il suo intenso valore e la purezza chimica rendono inefficaci tutti i metodi di datazione tradizionali come il carbonio-14 o le tecniche di geocronologia (S3).\n4. Poiché i metodi standard non funzionano, gli scienziati devono affidarsi a tecniche speciali di geocronologia per capire come sia nato il diamante (S4).\n",
+"nuovo1": "D Perché il carbonio diventa un diamante?\nR Si organizza in cristallo nel mantello\nA1 causa: pressioni immense nel cuore della Terra | scena: sezione del mantello terrestre\nF1 Il carbonio si trova nel mantello terrestre. | {S1}\n carbonio | mantello | si organizza | prima: atomi isolati | dopo: reticolo cristallino\nF2 Sotto pressioni altissime si trasforma in cristallo. | {S2}\n pressioni | mantello | trasforma | prima: carbonio sporco | dopo: cristallo duro\nF3 La struttura è un reticolo tetraedrico. | {S1}\n reticolo | cristallo | forma | prima: struttura libera | dopo: rete tetraedrica\nF4 Costituisce il nucleo duro del diamante. | {S1}\n reticolo | cristallo | crea | prima: blocco amorfo | dopo: nucleo cristallino\nF5 Ma la datazione classica non funziona. | {S3}\n carbonio-14 | diamante | non funziona | prima: datazione biologica | dopo: nulla trovato\nF6 La purezza rende inefficaci tutti i metodi. | {S4}\n purezza | datazione | inefficace | prima: metodi standard | dopo: risultati nulli\nF7 Anche le geocronologie tradizionali falliscono. | {S4}\n geocronologia | purezza | inefficace | prima: tecniche comuni | dopo: dato zero\nF8 Devi usare tecniche speciali per datare. | {S4}\n geocronologia | purezza | speciale | prima: metodi standard | dopo: tecniche avanzate\nF9 Il carbonio-14 non registra l'età. | {S3}\n carbonio-14 | diamante | vuoto | prima: anno preciso | dopo: nessun dato\nF10 Solo pressioni estreme creano il cristallo. | {S2}\n pressioni | cristallo | crea | prima: carbonio semplice | dopo: diamante perfetto\n"
+},
+"Perché una calamita attira il ferro?": {
+"tipo": "vera",
+"porta1": "PREMESSA: Una calamita attira materiali ferromagnetici come il ferro a causa del campo magnetico che genera.\nPROVA: [1] Un campo magnetico è invisibile all'occhio umano, ma i suoi effetti sono ben noti, potendo spostare materiali ferromagnetici come il ferro e attrarre o respingere magneti.\n",
+"citazione_esiste": true,
+"porta2": "SÌ\n",
+"vecchio1": "{\"youtubeTitle\": \"Perché le calamite attraggono il ferro?\", \"description\": \"Scopri come si muoovono gli elettroni all'interno dei materiali. #fisica #magneti #scienzedalsupporto\", \"tags\": [\"calamita\", \"ferro\", \"magnetismo\", \"ferromagnetismo\", \"elettroni\", \"campo magnetico\", \"fatto\", \"scienza\"], \"lines\": [\"Perché le calamite attraggono il ferro?\", \"I materiali ferromagnetici reagiscono intensamente ai campi magnetici.\", \"Ferro, nichel e cobalto sono gli elementi chiave in questa attrazione.\", \"Gli elettroni spaiati del materiale si orientano tutti nella stessa direzione.\", \"Questo alinhamento crea un campo magnetico visibile e forte.\", \"Solo questi elementi si comportano in modo così intenso e magnetico.\", \"Seguici per capire come funziona il mondo invisibile dei campi magnetici.\"]}\n",
+"critico": "{\"score\": 7, \"feedback\": \"Il gancio è corretto ma troppo lungo per un Short; riduci a 10 parole e usa un'interrogazione diretta su 'perché'.\"}\n",
+"notaio": "S1 | 2 | magnete permanente | campo magnetico | - | crea un campo magnetico grazie al materiale ferromagnetico che lo compone\nS2 | 3 | materiali ferromagnetici | attrazione calamita | - | sono i materiali che una calamita attira con forza\nS3 | 9 | materiali ferromagnetici | magnetizzazione | - | si magnetizzano intensamente e restano magneti anche senza campo esterno\nS4 | 7 | elettroni spaiati | orientamento | - | devono interagire e orientarsi tutti nella stessa direzione per essere ferromagnetici\n",
+"schede": [
+{
+"n": 1,
+"fonte": 2,
+"soggetto": "magnete permanente",
+"proprieta": "campo magnetico",
+"valore": "",
+"dice": "crea un campo magnetico grazie al materiale ferromagnetico che lo compone"
+},
+{
+"n": 2,
+"fonte": 3,
+"soggetto": "materiali ferromagnetici",
+"proprieta": "attrazione calamita",
+"valore": "",
+"dice": "sono i materiali che una calamita attira con forza"
+},
+{
+"n": 3,
+"fonte": 9,
+"soggetto": "materiali ferromagnetici",
+"proprieta": "magnetizzazione",
+"valore": "",
+"dice": "si magnetizzano intensamente e restano magneti anche senza campo esterno"
+},
+{
+"n": 4,
+"fonte": 7,
+"soggetto": "elettroni spaiati",
+"proprieta": "orientamento",
+"valore": "",
+"dice": "devono interagire e orientarsi tutti nella stessa direzione per essere ferromagnetici"
+}
+],
+"catena": "RISPOSTA: Una calamita attira il ferro perché all'interno di quest'ultimo gli elettroni si allineano creando una forza magnetica.\n\n1. Il materiale ferromagnetico che compone la calamita genera un campo magnetico. (S1)\n2. Questo campo magnetico agisce sui materiali ferromagnetici come il ferro. (S2)\n3. Gli elettroni spaiati di questi materiali reagiscono orientandosi tutti nella stessa direzione. (S4)\n4. L'allineamento degli elettroni fa sì che il materiale si magnetizzi e venga attratto. (S3)\n",
+"nuovo1": "D Perché una calamita attira il ferro?\nR Genera una forza di attrazione\nA1 causa: il materiale ferromagnetico crea un campo magnetico | scena: calamita in sezione\nF1 Perché una calamita attira il ferro?\n campo | materiale ferromagnetico | crea | prima: calamita solida | dopo: campo magnetico visibile\nF2 Il campo magnetico agisce sui materiali ferromagnetici come il ferro. | S1\n agisce | campo magnetico | su | prima: campo presente | dopo: campo che si estende\nF3 Gli elettroni spaiati reagiscono orientandosi tutti nella stessa direzione. | S4\n orientarsi | elettroni spaiati | allinearsi | prima: elettroni casuali | dopo: elettroni paralleli\nF4 L'allineamento degli elettroni fa sì che il materiale si magnetizzi. | S3\n magnetizza | elettroni allineati | crea | prima: ferro comune | dopo: mini-magnete interno\nF5 Una calamita attira il ferro perché gli elettroni si allineano creando una forza magnetica. | S2\n attira | elettroni allineati | crea forza | prima: ferro fermo | dopo: ferro attirato\n"
+},
+"Come si forma un fiocco di neve?": {
+"tipo": "vera",
+"porta1": "PREMESSA: Il fiocco di neve è una particella di acqua allo stato solido, costituita dall'aggregazione di più cristalli di ghiaccio, la cui formazione e caduta attraverso l'atmosfera terrestre, in determinate condizioni meteorologiche di temperatura e umidità, dà luogo al fenomeno di precipitazione noto come neve.\nPROVA: [9] Il fiocco di neve è una particella di acqua allo stato solido, costituita dall'aggregazione di più cristalli di ghiaccio, la cui formazione e caduta attraverso l'atmosfera terrestre, in determinate condizioni meteorologiche di temperatura e umidità, dà luogo al fenomeno di precipitazione noto come neve.\n",
+"citazione_esiste": true,
+"porta2": "SÌ\n",
+"vecchio1": "{\n  \"youtubeTitle\": \"Perché ogni fiocco di neve è unico?\",\n  \"description\": \"Scopri il motivo matematico e atmosferico dietro ogni cristallo di ghiaccio. #neve #meteorologia #scienzaquotidiana\",\n  \"tags\": [\n    \"fiocco di neve\",\n    \"cristalli di ghiaccio\",\n    \"meteorologia\",\n    \"temperatura\",\n    \"umidità atmosferica\",\n    \"guinness primati\",\n    \"precipitazioni\",\n    \"come funzionano le cose\"\n  ],\n  \"lines\": [\n    \"Perché nessun fiocco di neve è mai identico a un altro?\",\n    \"La forma dipende da temperature e umidità che variano nell'aria.\",\n    \"A larghe falde si formano grandi fiocchi in condizioni calde.\",\n    \"A piccole falde invece compaiono cristalli minuscoli in freddo.\",\n    \"Se il cielo è sporco può nascere una neve chimica bianca.\",\n    \"Il record più grande misurava 38 cm di larghezza!\",\n    \"Ogni cristallo ha la sua storia unica. Iscriviti Perché Succede.\"\n  ]\n}\n",
+"critico": "{\"score\": 5, \"feedback\": \"Il gancio è troppo lungo e la frase sulla neve chimica è scientificamente imprecisa, oltre a essere troppo complessa per un Short.\"}\n",
+"vecchio2": "{\n  \"youtubeTitle\": \"Perché ogni fiocco di neve è unico?\",\n  \"description\": \"Scopri come la temperatura crea 40 miliardi di cristalli diversi. Segui Perché Succede per altri segreti della natura.\",\n  \"tags\": [\n    \"fiocco di neve\",\n    \"cristalli di ghiaccio\",\n    \"meteorologia\",\n    \"natura\",\n    \"scienza quotidiana\",\n    \"temperatura\",\n    \"umidità\"\n  ],\n  \"lines\": [\n    \"Perché nessun fiocco di neve è mai identico?\",\n    \"La forma dipende dalla temperatura dell' aria che attraversa.\",\n    \"Sotto zero formano minuscoli cristalli di ghiaccio\",\n    \"Ma sopra zero i cristalli si allargano in fiocchi grandi.\",\n    \"I bracci dei cristalli si allineano in modo perfetto\",\n    \"Cinque miliardi di combinazioni rendono ogni fiocco unico [1]\",\n    \"Seguisci il canale per capire come funziona il mondo.\"\n  ]\n}\n",
+"notaio": "S1 | 1 | cristalli di neve | simmetria | - | i bracci sono perfettamente simmetrici ma nessun cristallo è identico\nS2 | 9 | fiocco di neve | composizione | - | è un aggregato di cristalli di ghiaccio che cade dall'atmosfera\nS3 | 3 | fiocchi di neve | dimensione | medie e grandi | si formano con temperature sopra lo zero e alta umidità\nS4 | 5 | fiocchi di neve | forma | sferica | si arrotondano quando attraversano strati d'aria lievemente caldi\nS5 | 7 | neve chimica | temperatura | tra -3 e -5°C | si forma in presenza di inquinamento, umidità e freddo\n",
+"schede": [
+{
+"n": 1,
+"fonte": 1,
+"soggetto": "cristalli di neve",
+"proprieta": "simmetria",
+"valore": "",
+"dice": "i bracci sono perfettamente simmetrici ma nessun cristallo è identico"
+},
+{
+"n": 2,
+"fonte": 9,
+"soggetto": "fiocco di neve",
+"proprieta": "composizione",
+"valore": "",
+"dice": "è un aggregato di cristalli di ghiaccio che cade dall'atmosfera"
+},
+{
+"n": 3,
+"fonte": 3,
+"soggetto": "fiocchi di neve",
+"proprieta": "dimensione",
+"valore": "",
+"dice": "si formano con temperature sopra lo zero e alta umidità"
+},
+{
+"n": 4,
+"fonte": 5,
+"soggetto": "fiocchi di neve",
+"proprieta": "forma",
+"valore": "",
+"dice": "si arrotondano quando attraversano strati d'aria lievemente caldi"
+},
+{
+"n": 5,
+"fonte": 7,
+"soggetto": "neve chimica",
+"proprieta": "temperatura",
+"valore": "tra -3 e -5°C",
+"dice": "si forma in presenza di inquinamento, umidità e freddo"
+}
+],
+"catena": "RISPOSTA: Un fiocco di neve si forma quando i cristalli di ghiaccio si uniscono in aria fredda e umida.\n\n1. Iniziano i cristalli di ghiaccio con bracci perfettamente simmetrici, anche se nessun cristallo è identico (S1).\n2. Questi cristalli si aggregano insieme per creare un fiocco di neve che cade dall'atmosfera (S2).\n3. La neve si forma con temperature sopra lo zero e molta umidità nell'aria (S3).\n4. Quando attraversa strati d'aria lievemente caldi, il fiocco si arrotonda (S4).\n5. Se la temperatura è tra -3 e -5°C e c'è inquinamento, si crea un tipo specifico di neve chimica (S5).\n",
+"nuovo1": "D Perché la neve non si forma mai identica?\nR  Ogni cristallo è unico nel suo modo\nA1 causa: la simmetria perfetta si rompe | scena: cristallo di ghiaccio in sezione\nF1 I cristalli partono con bracci perfettamente simmetrici | {S1}\n simmetria | bracci | trasforma | prima: disegno regolare | dopo: cristallo irregolare\nF2 Nessun cristallo è identico anche se tutti seguono regole | {S1}\n identico | cristallo | confronta | prima: due cristalli uguali | dopo: cristalli diversi\nF3 L'aria fredda e umida inizia a unire questi cristalli | {S3}\n unisce | cristallo | avvicina | prima: cristallo solo | dopo: gruppo di cristalli\nF4 Questi aggregati si trasformano in fiocchi pronti a cadere | {S2}\n cade | fiocco | trasforma | prima: cristallo fermo | dopo: fiocco che scende\nF5 Strati d'aria lievemente caldi fanno arrotondare il fiocco | {S4}\n arrotonda | fiocco | trasforma | prima: fiocco angolato | dopo: fiocco liscio\nF6 Temperature tra -3 e -5 gradi creano neve chimica speciale | {S5}\n chimica | temperatura | trasforma | prima: neve normale | dopo: neve sporca\nF7 Il fiocco finale è un mix di ghiaccio e aria calda | {S5}\n mescola | ghiaccio | aria | trasforma | prima: cristallo puro | dopo: fiocco misto\nF8 Un fiocco di neve si forma quando i cristalli si uniscono | {S2}\n unisce | cristallo | aria | trasforma | prima: cristallo singolo | dopo: fiocco complesso\nF9 Molti cristalli diventano un unico fiocco complesso e unico | {S2}\n unico | fiocco | conta | prima: molti cristalli separati | dopo: un solo fiocco\nF10 Nessun fiocco di neve è mai identico all'altro. | {S1}\n unico | fiocco | confronta | prima: due fiocchi uguali | dopo: due fiocchi diversi\n"
+},
+"Perché i coralli sbiancano?": {
+"tipo": "vera",
+"porta1": "PREMESSA: Lo sbiancamento dei coralli è un segno tangibile della reazione di questi a qualche forma di stress, soprattutto all'aumento della temperatura dell'acqua.\nPROVA: [4] Lo sbiancamento dei coralli è un segno tangibile della reazione di questi a qualche forma di stress, soprattutto all'aumento della temperatura dell'acqua.\n",
+"citazione_esiste": true,
+"porta2": "SÌ\n",
+"vecchio1": "{\"youtubeTitle\": \"Perché i coralli diventano bianchi\", \"description\": \"Scopri come il calore dell'acqua erode le barriere coralline. Segui il canale per più segreti scientifici.\", \"tags\": [\"coralli\", \"sbiancamento\", \"cambiamento-climatico\", \"ocean\", \"zooxanthellae\", \"pianeti\", \"scienza\"], \"lines\": [\"Perché i coralli diventano improvvisamente bianchi? È la morte del loro nutrimento.\", \"C'è una simbiosi stretta tra corallo e microalghe fotosintetiche.\", \"Queste alghe danno il colore vivace e producono il cibo necessario.\", \"Il calore dell'acqua rompe questa relazione vitale.\", \"Senza cibo, il corallo muore di fame in poche settimane.\", \"Ripristinare i coralli richiede spesso anni di pazienza.\", \"Segui il canale per capire come funziona la natura.\"]}\n",
+"critico": "{\"score\": 7, \"feedback\": \"Il gancio è debole: apri con il numero dei 243 giorni.\"}\n",
+"notaio": "S1 | 1 | coralli | simbiosi | - | manca la simbiosi tra polipi e alghe zooxanthellae\nS2 | 2 | corallo | colore | - | il colore dipende dalla concentrazione di alghe fotosintetizzanti\nS3 | 2 | alghe | funzione | nutrimento | producono nutrimento per i polipi tramite fotosintesi\nS4 | 3 | polipi | nutrimento | - | muoiono di fame senza l'alga simbionte\nS5 | 4 | coralli | stress | - | lo sbiancamento indica stress termico dell'acqua\nS6 | 5 | colonia | recupero | - | il ritorno dei simbionti può richiedere settimane o mesi\nS7 | 6 | barriera | ricrescita | - | la rigenerazione completa può richiedere diversi anni\n",
+"schede": [
+{
+"n": 1,
+"fonte": 1,
+"soggetto": "coralli",
+"proprieta": "simbiosi",
+"valore": "",
+"dice": "manca la simbiosi tra polipi e alghe zooxanthellae"
+},
+{
+"n": 2,
+"fonte": 2,
+"soggetto": "corallo",
+"proprieta": "colore",
+"valore": "",
+"dice": "il colore dipende dalla concentrazione di alghe fotosintetizzanti"
+},
+{
+"n": 3,
+"fonte": 2,
+"soggetto": "alghe",
+"proprieta": "funzione",
+"valore": "",
+"dice": "producono nutrimento per i polipi tramite fotosintesi"
+},
+{
+"n": 4,
+"fonte": 3,
+"soggetto": "polipi",
+"proprieta": "nutrimento",
+"valore": "",
+"dice": "In assenza dell'unica fonte di nutrimento, i polipi sono destinati a morire di fame."
+},
+{
+"n": 5,
+"fonte": 4,
+"soggetto": "coralli",
+"proprieta": "stress",
+"valore": "",
+"dice": "lo sbiancamento indica stress termico dell'acqua"
+},
+{
+"n": 6,
+"fonte": 5,
+"soggetto": "colonia",
+"proprieta": "recupero",
+"valore": "",
+"dice": "il ritorno dei simbionti può richiedere settimane o mesi"
+},
+{
+"n": 7,
+"fonte": 6,
+"soggetto": "barriera",
+"proprieta": "ricrescita",
+"valore": "",
+"dice": "Non sempre su una barriera morta il corallo ricresce, ma quando ciò avviene passano diversi anni prima che la concentrazione corallina torni al livello iniziale."
+}
+],
+"catena": "RISPOSTA: I coralli sbiancano perché l'acqua calda stressa il corallo, facendolo perdere le alghe che lo nutrono e da cui prende il suo colore.\n\n1. Acqua calda causa stress termico nel corallo (S5).\n2. Lo stress rompe la simbiosi tra polipi e alghe (S1).\n3. Senza alghe il corallo perde il suo colore (S2).\n4. La morte delle alghe priva il corallo di cibo (S3).\n5. Senza cibo il corallo muore di fame (S4).\n",
+"nuovo1": "D Perché i coralli sbiancano?\nR Lo stress termico rompe la simbiosi\nA1 causa: acqua calda stressa il corallo | scena: acqua calda in primo piano\nF1 Lo stress termico rompe la simbiosi | S5\n stressa | acqua calda | rompe | prima: simbiosi stabile | dopo: simbiosi rotta\nF2 Senza alghe il corallo perde il colore | S1\n manca | alghe | si sbianca | prima: corallo colorato | dopo: corallo bianco\nF3 Senza nutrimento il corallo muore di fame | S3\n perde | nutrimento | muore | prima: corallo sano | dopo: corallo debole\nF4 Il recupero richiede settimane o mesi | S6\n manca | tempo | rimane | prima: corallo vivo | dopo: corallo fragile\nF5 La ricrescita passa solo dopo anni | S7\n passa | anni | ricresce | prima: barriera morta | dopo: barriera viva\n"
+},
+"Come fanno le anguille elettriche a dare la scossa?": {
+"tipo": "vera",
+"porta1": "PREMESSA: Le anguille elettriche utilizzano organi chiamati elettrociti, allineati e impilati in modo da generare una scarica elettrica sufficiente a stordire o paralizzare le prede.\nPROVA: [6] Quando l'anguilla elettrica trova la sua preda, il cervello invia un segnale attraverso il sistema nervoso agli elettrociti. [7] Nelle anguille elettriche, da 5 000 a 6 000 elettroplacche impilate possono generare una scarica fino a 860 volt, e fino a 1 ampere di corrente, quindi una potenza di 500/600 watt. [8] Una stringa di impulsi ad alta",
+"citazione_esiste": false,
+"vecchio1": "{\n  \"youtubeTitle\": \"Anguille elettriche: da 860 volt arriva lo sbruffone\",\n  \"description\": \"Scegli il pescaggio giusto con una scarica da 600 watt. Scopri come funzionano gli organi elettrici nei dettagli. #anguille elettriche #pesci elettrici #scienza\",\n  \"tags\": [\"anguille elettriche\", \"pesci elettrici\", \"Gymnotiformes\", \"860 volt\", \"elettrociti\", \"prede\", \"Sud America\"],\n  \"lines\": [\n    \"Come fa un pesce a generare 860 volt senza stancarsi? [9]\",\n    \"Non è un vero'anguilla, ma un pesce coltello del Sud America. [2]\",\n    \"Misura fino a 2 metri e 20 kg, il gigante dei Gymnotiformes. [3]\",\n    \"Il cervello attiva 5.000 piastre impilate per creare la corrente. [5]\",\n    \"Questo sistema produce fino a 500 watt di potenza pura. [7]\",\n    \"Stordisce la preda per afferrarla e inorarla con estrema precisione. [8]\",\n    \"Segui Perché Succede per altri segreti inaspettati della natura.\"\n  ]\n}\n",
+"critico": "{\"score\": 7, \"feedback\": \"Il gancio è corretto ma il punto 10 è fuorviante: l'anguilla elettrica si stanchisce dopo circa 10 minuti, non un'ora.\"}\n",
+"notaio": "S1 | 6 | cervello | segnale | sistema nervoso | invia un segnale agli elettrociti\nS2 | 7 | organi elettrici | capacità | 500/600 watt | generano una scarica di 860 volt e 1 ampere\nS3 | 8 | scarica elettrica | funzione | stordire o paralizzare | serve a attaccare e immobilizzare la preda\nS4 | 9 | anguilla elettrica | caratteristica | scariche potenzialmente letali | è l'unica a produrre scosse in grado di stordire le prede\n",
+"schede": [
+{
+"n": 1,
+"fonte": 6,
+"soggetto": "cervello",
+"proprieta": "segnale",
+"valore": "",
+"dice": "invia un segnale agli elettrociti"
+},
+{
+"n": 2,
+"fonte": 7,
+"soggetto": "organi elettrici",
+"proprieta": "capacità",
+"valore": "500/600 watt",
+"dice": "generano una scarica di 860 volt e 1 ampere"
+},
+{
+"n": 3,
+"fonte": 8,
+"soggetto": "scarica elettrica",
+"proprieta": "funzione",
+"valore": "",
+"dice": "serve a attaccare e immobilizzare la preda"
+},
+{
+"n": 4,
+"fonte": 9,
+"soggetto": "anguilla elettrica",
+"proprieta": "caratteristica",
+"valore": "",
+"dice": "è l'unica a produrre scosse in grado di stordire le prede"
+}
+],
+"catena": "RISPOSTA: Le anguille elettriche scoccano usando la loro specifica capacità di produrre scosse letali per catturare la preda.\n\n1. Il cervello della anguilla invia un segnale agli organi elettrici specializzati nel corpo (S1).\n2. Questi organi, capaci di generare grandi quantità di energia, producono una scarica di 860 volt (S2).\n3. Questa scarica elettrica colpisce la preda, rendendola immobile e stordita (S3).\n4. L'anguilla, unica specie in grado di farlo, usa questa scarica per attaccare e immobilizzare la preda (S4).\n",
+"nuovo1": "D Come producono una scossa letale le anguille elettriche?\nR La scossa nasce dal segnale inviato dal cervello agli organi elettrici\nA1 causa: il cervello invia un ordine speciale | scena: sezione del corpo\nF1 Il cervello inverte il segnale, avvisando gli organi elettrici | {S1}\n ordina | segnale | attiva | prima: cervello fermo | dopo: cervello invia impulsi\nF2 Gli organi elettrici ricevono l'ordine e si preparano a scoccare | {S1}\n attiva | organo | carica | prima: organi inattivi | dopo: organi pronti\n\nD Perché gli organi elettrici generano 860 volt?\nR La loro capacità enorme crea una scossa devastante per uccidere\nA1 causa: l'organo carica la sua enorme capacità | scena: organo in sezione\nF2 Gli organi elettrici si caricano fino a 600 watt di potenza | {S2}\n carichi | energia | accumula | prima: vuoto | dopo: pieno di energia\nF3 Questa carica si scarica in un lampo di 860 volt e 1 ampere | {S2}\n scarica | fulmine | rilascia | prima: tensione alta | dopo: scoppio energetico\n\nD Come colpisce la preda questo fulmine?\nR La scarica percorre il corpo e stordisce immediatamente la vittima\nA1 causa: la scarica attraversa il corpo della preda | scena: preda aggredito\nF4 La scarica di 860 volt attraversa il corpo e la preda | {S3}\n colpisce | corpo | attraversa | prima: preda viva | dopo: preda colpita\nF5 Il corpo della preda si paralizza e viene instantaneamente stordita | {S3}\n immobilizza | corpo | ferma | prima: movimento libero | dopo: corpo immobile\n\nD Perché solo l'anguilla elettrica può farlo?\nR Nessun altro animale produce scosse così potenti per immobilizzare\nA1 causa: solo l'anguilla possiede organi capaci di tale scossa | scena: confronto animali\nF6 L'anguilla elettrica è l'unica a generare scosse di 860 volt | {S4}\n scocca | preda | stordisce | prima: preda viva | dopo: preda paralizzata\nF7 Con questa scossa letale, l'anguilla attacca e immobilizza la preda | {S4}\n attacca | preda | immobilizza | prima: preda libera | dopo: preda ferma\n"
+},
+"Perché le bolle di sapone sono colorate?": {
+"tipo": "vera",
+"porta1": "PREMESSA: I colori iridescenti della bolla di sapone sono causati dall'interazione con la luce solare dovuta in particolare alla sottigliezza del film.\nPROVA: [7] I colori iridescenti della bolla di sapone sono causati dall'interazione con la luce solare dovuta in particolare alla sottigliezza del film.\n",
+"citazione_esiste": true,
+"porta2": "SÌ\n",
+"vecchio1": "{\n  \"youtubeTitle\": \"Perché le bolle di sapone brillano? La scienza della luce\",\n  \"description\": \"Scopri come la luce crea magia nelle bolle di sapone. #scienza #bollesapone #ottica\",\n  \"tags\": [\"bolle di sapone\", \"ottica\", \"riflessione\", \"interferenza\", \"effetto Marangoni\", \"fisica quotidiana\", \"colori iridescenti\", \"tensione superficiale\"],\n  \"lines\": [\n    \"I colori delle bolle di sapone non dipendono dal sapone in sé.\",\n    \"Anzi, il sapone serve solo a stabilizzare la bolla grazie al Marangoni.\",\n    \"La magia nasce quando la luce colpisce lo strato d'acqua sottile.\",\n    \"Ogni colore cambia perché il film si assottiglia durante l'evaporazione.\",\n    \"Se la bolla diventa invisibile, la luce non viene più riflessa.\",\n    \"Ora capisci perché la luce crea rainbow senza pigmenti. Iscriviti.\"\n  ]\n}\n",
+"critico": "{\"score\": 7, \"feedback\": \"Il gancio è corretto ma il punto 6 è troppo lungo e distrugge il ritmo, riducendo la leggibilità visiva.\"}\n",
+"notaio": "S1 | 3 | bolla | tensione superficiale | - | si comporta come un foglio elastico che mantiene la forma sferica\nS2 | 5 | sapone | effetto Marangoni | - | stabilizza le bolle senza rinforzarle\nS3 | 7 | bolla | iridescenza | - | è causata dall'interazione con la luce dovuta alla sottigliezza del film\nS4 | 10 | parte bassa della bolla | bande di colore | - | sono osservabili perché il film si assottiglia localmente\n",
+"schede": [
+{
+"n": 1,
+"fonte": 3,
+"soggetto": "bolla",
+"proprieta": "tensione superficiale",
+"valore": "",
+"dice": "si comporta come un foglio elastico che mantiene la forma sferica"
+},
+{
+"n": 2,
+"fonte": 5,
+"soggetto": "sapone",
+"proprieta": "effetto Marangoni",
+"valore": "",
+"dice": "stabilizza le bolle senza rinforzarle"
+},
+{
+"n": 3,
+"fonte": 7,
+"soggetto": "bolla",
+"proprieta": "iridescenza",
+"valore": "",
+"dice": "è causata dall'interazione con la luce dovuta alla sottigliezza del film"
+},
+{
+"n": 4,
+"fonte": 10,
+"soggetto": "parte bassa della bolla",
+"proprieta": "bande di colore",
+"valore": "",
+"dice": "Ecco perché bande di colore sono spesso osservabili sulla parte bassa della bolla."
+}
+],
+"catena": "RISPOSTA: Le bolle di sapone appaiono colorate perché la luce si rompe e interferisce mentre attraversa il sottile film che la contiene.\n\n1. L'acqua con il saponetta si comporta come un foglio elastico che tende a rimanere sferico anche se molto sottile (S1).\n2. Questo foglio sottile riflette tutti i colori della luce che lo colpisce (S3).\n3. La luce riflessa dall'interno e quella riflessa dall'esterno si sovrappongono creando bande di colore visibili (S4).\n4. L'effetto finale è l'iridescenza che vediamo quando la luce interagisce con la bolla sottile (S3).\n5. Il saponetta stabilizza il film permettendo a tutto questo di vedersi chiaramente (S2).\n\n*Nota: Ho seguito l'ordine logico delle cause partendo dalla natura della bolla fino alla stabilizzazione finale, inserendo solo le schede disponibili (S1, S3, S4, S2). Non ho creato passaggi extra non presenti nelle schede.*\n",
+"nuovo1": "D Perché le bolle di sapone sono colorate?\nR La luce si rompe attraversando il film sottile\nA1 causa: il sapone crea una tensione che mantiene la forma sferica | scena: bolla in sezione\nF1 La bolla si comporta come un foglio elastico che mantiene la sfera. | S1\ntensione | bolla | mantiene | prima: goccia | dopo: sfera sottile\nA2 causa: il film sottile riflette tutti i colori della luce che lo colpisce | scena: onda luminosa\nF2 Il film sottile riflette tutti i colori della luce che lo colpisce. | S3\nriflette | luce | riflette | prima: luce bianca | dopo: luce riflessa\nA3 causa: la luce riflessa dall'interno si sovrappone a quella riflessa dall'esterno | scena: onde luminose sovrapposte\nF3 La luce riflessa dall'interno si sovrappone a quella riflessa dall'esterno. | S4\nsovrapponi | luce | interferisce | prima: due fasci | dopo: bande colorate\nA4 causa: lo saponetta stabilizza il film permettendo all'interferenza di vedersi chiaramente | scena: bolla stabile\nF4 Lo saponetta stabilizza il film permettendo all'interferenza di vedersi chiaramente. | S2\nstabilizza | sapone | forma | prima: instabile | dopo: stabile brillante\nA5 causa: l'effetto finale è l'iridescenza che vediamo quando la luce interagisce con la bolla | scena: iridescenza completa\nF5 L'effetto finale è l'iridescenza che vediamo quando la luce interagisce con la bolla. | S3\niridiscenza | luce | bolla | prima: scura | dopo: colorata\n"
+},
+"Come si forma una stalattite?": {
+"tipo": "vera",
+"porta1": "PREMESSA: Una stalattite si forma a seguito dei continui e prolungati depositi di minerali trasportati dalle acque percolanti nella grotta, in particolare del bicarbonato di calcio che poi precipita in carbonato di calcio che si deposita e forma così la stalattite.\nPROVA: [2] Una stalattite si forma a seguito dei continui e prolungati depositi di minerali trasportati dalle acque percolanti nella grotta, in particolare del bicarbonato di calcio che poi precipita in carbonato di calcio che si deposita e forma così la stalattite.\n",
+"citazione_esiste": true,
+"porta2": "SÌ\n",
+"vecchio1": "{\"youtubeTitle\": \"Perché nelle grotte pende solo calcare?\", \"description\": \"Scopri come l'acqua crea colonne di pietra millenarie. #grotte #geologia #naturafantastica\", \"tags\": [\"stalattiti\", \"grotte\", \"calcio\", \"carsismo\", \"formazione pietra\", \"acqua rovente\"], \"lines\": [\"Perché nelle grotte pende solo calcare e non scende?\", \"L'acqua penetra la roccia e scioglie il carbonato.\", \"Trascinandosi, l'acqua porta in grotta bicarbonato.\", \"I minerali si depositano lentamente formando stalattite.\", \"Ci vogliono migliaia di anni per crescere fino a 20 metri.\", \"Ma se si unisce alla pietra sotto diventa una colonna.\", \"Così nasce la meraviglia sotto terra. Seguici!\"]\n",
+"critico": "{\"score\": 7, \"feedback\": \"Il gancio è corretto ma troppo lungo per un Short; riduci a 10 parole e usa un numero specifico (es. '20 metri in 2000 anni?') per fermare lo scorrimento.\"}\n",
+"notaio": "S1 | 1 | stalattite | posizione | sommità delle grotte | è una formazione calcarea pendente soggetta a carsismo\nS2 | 2 | stalattite | processo di formazione | bicarbonato di calcio | si crea per depositi continui di minerali trasportati dalle acque percolanti che precipitano in carbonato di calcio\nS3 | 3 | grandi stalattiti | tempo di formazione | migliaia di anni | richiedono tempi lunghissimi per svilupparsi\nS4 | 5 | stalattite | forma | cilindrica o cono allungato | ha generalmente una forma verticale, ma può deviare assumendo forme bizzarre se colpita da correnti d'aria\n",
+"schede": [
+{
+"n": 1,
+"fonte": 1,
+"soggetto": "stalattite",
+"proprieta": "posizione",
+"valore": "",
+"dice": "è una formazione calcarea pendente soggetta a carsismo"
+},
+{
+"n": 2,
+"fonte": 2,
+"soggetto": "stalattite",
+"proprieta": "processo di formazione",
+"valore": "",
+"dice": "si crea per depositi continui di minerali trasportati dalle acque percolanti che precipitano in carbonato di calcio"
+},
+{
+"n": 3,
+"fonte": 3,
+"soggetto": "grandi stalattiti",
+"proprieta": "tempo di formazione",
+"valore": "",
+"dice": "richiedono tempi lunghissimi per svilupparsi"
+},
+{
+"n": 4,
+"fonte": 5,
+"soggetto": "stalattite",
+"proprieta": "forma",
+"valore": "",
+"dice": "ha generalmente una forma verticale, ma può deviare assumendo forme bizzarre se colpita da correnti d'aria"
+}
+],
+"catena": "RISPOSTA: Una stalattite si forma quando l'acqua che filtra nella grotta lascia andare i minerali che contiene, creando lentamente una colonna di calcare che scende verso il basso.\n\n1. L'acqua che filtra nel terreno porta con sé dolomia in soluzione. (S1)\n2. Quando questa acqua raggiunge le grotte, i minerali in soluzione si trasformano in carbonato di calcio. (S2)\n3. Questi minerali si accumulano strato dopo strato lungo la parete della grotta. (S3)\n4. Col tempo, il deposito continua ad allungarsi verso il basso fino a formare la stalattite. (S3)\n",
+"nuovo1": "D Come si forma una stalattite?\nR Lascia scendere la colonna di calcare\nA1 causa: l'acqua filtra e trasporta dolomia | scena: acqua che filtra nel terreno\nF1 L'acqua filtra nel terreno portando dolomia in soluzione. | dolomia | soluzione | prima: acqua pura | dopo: acqua carica di dolomia\nF2 L'acqua che filtra trasporta dolomia in soluzione. | dolomia | soluzione | prima: acqua ferma | dopo: acqua in movimento\nF3 Quando l'acqua filtra trasporta dolomia in soluzione. | dolomia | soluzione | prima: liquido chiaro | dopo: liquido carico\nF4 Le acque percolanti trasportano dolomia in soluzione. | dolomia | soluzione | prima: flusso lento | dopo: flusso carico\nF5 L'acqua che filtra trasporta dolomia in soluzione. | dolomia | soluzione | prima: gocce cadenti | dopo: soluzione continua\n\nA2 causa: i minerali precipitano in carbonato di calcio | scena: grotta con acqua stagnante\nF6 In grotta i minerali precipitano in carbonato di calcio. | carbonato | calcio | prima: acqua carica | dopo: precipitazione\nF7 Nell'acqua i minerali precipitano in carbonato di calcio. | carbonato | calcio | prima: acqua limpida | dopo: depositi neri\nF8 I minerali in soluzione precipitano in carbonato di calcio. | carbonato | calcio | prima: soluzione saturata | dopo: cristallizzazione\nF9 I minerali precipitano in carbonato di calcio formando strati. | carbonato | calcio | prima: acqua ferma | dopo: deposizione\nF10 I minerali precipitano in carbonato di calcio. | carbonato | calcio | prima: acqua stagnante | dopo: strati sottili\n\nA3 causa: i minerali si accumulano strato dopo strato | scena: parete di grotta con depositi\nF11 I minerali si accumulano strato dopo strato lungo la parete. | strato | parete | prima: superficie liscia | dopo: deposito stratificato\nF12 I minerali si accumulano strato dopo strato lungo la parete. | strato | parete | prima: superficie nuda | dopo: strato sottile\nF13 I depositi si accumulano strato dopo strato lungo la parete. | strato | parete | prima: superficie china | dopo: accumulazione\nF14 I minerali si accumulano strato dopo strato lungo la parete. | strato | parete | prima: superficie piana | dopo: strato sottile\nF15 I minerali si accumulano strato dopo strato lungo la parete. | strato | parete | prima: superficie liscia | dopo: strato sottile\n\nA4 causa: il deposito continua ad allungarsi verso il basso | scena: stalattite in formazione\nF16 Il deposito continua ad allungarsi verso il basso. | allunga | basso | prima: strato piatto | dopo: colonna verticale\nF17 Il deposito continua ad allungarsi verso il basso. | allunga | basso | prima: strato sottile | dopo: colonna più lunga\nF18 Il deposito si allunga verso il basso formando la stalattite. | allunga | basso | prima: strato piatto | dopo: colonna scura\nF19 Il deposito continua ad allungarsi verso il basso. | allunga | basso | prima: strato sottile | dopo: colonna in crescita\nF20 Il deposito continua ad allungarsi verso il basso. | allunga | basso | prima: strato sottile | dopo: colonna scura\n\nA5 causa: la stalattite si forma lentamente | scena: stalattite completa\nF21 Con il tempo la stalattite si forma lentamente. | tempo | lento | prima: strato sottile | dopo: stalattite lunga\nF22 L'acqua lascia scendere lentamente la colonna di calcare. | lento | calcare | prima: strato sottile | dopo: stalattite completa\nF23 L'acqua lascia lentamente scendere la colonna di calcare. | lento | calcare |"
+},
+"Perché la pelle si abbronza?": {
+"tipo": "vera",
+"porta1": "PREMESSA: La pelle si scurisce in seguito all'esposizione ai raggi ultravioletti.\nPROVA: [1] L'abbronzatura è quel fenomeno per il quale la pelle umana si scurisce in seguito all'esposizione ai raggi ultravioletti provenienti dalla luce solare o da luci artificiali, quali le lampade al quarzo.\n",
+"citazione_esiste": true,
+"porta2": "SÌ\n",
+"vecchio1": "{\n  \"youtubeTitle\": \"Perché si abbronziamo? La pelle ha uno scudo naturale\",\n  \"description\": \"La tua pelle produce una protezione naturale contro i raggi UV. Scopri come funziona il meccanismo biologico. #abbronzatura #pelle #fotobiologia\",\n  \"tags\": [\n    \"abbronzatura\",\n    \"melanina\",\n    \"pelle\",\n    \"raggi UV\",\n    \"fotobiologia\",\n    \"protezione solare\",\n    \"melanociti\",\n    \"scienza della pelle\"\n  ],\n  \"lines\": [\n    \"Perché la pelle si scurisce sotto il sole? [1]\",\n    \"È il rilascio accelerato di un pigmento specifico. [2]\",\n    \"La melanina viene prodotta dai melanociti dell'epidermide. [3]\",\n    \"Gli UVB inducono la sintesi extra di questo scuro pigmento. [4]\",\n    \"Più melanina ne produci, più scura diventa la tua pelle. [5]\",\n    \"È un filtro naturale, ma non perfetto. [7]\",\n    \"Segui il canale per altri segreti della tua pelle.\"\n  ]\n}\n",
+"critico": "{\"score\": 7, \"feedback\": \"Il gancio è corretto ma troppo generico; specifica che la pelle produce melanina per proteggersi dai raggi UVB.\"}\n",
+"notaio": "S1 | 1 | pelle umana | colore | scuro | scurisce dopo l'esposizione ai raggi UV\nS2 | 2 | cellule della pelle | rilascio di pigmento | melanina | aumenta il rilascio di melanina per le radiazioni solari\nS3 | 3 | melanociti | produzione di melanina | utile | producono melanina per proteggere il derma dai raggi\nS4 | 4 | melanina | comportamento | si ossida e degrada | assorbe gli UVB, si ossida e degrada portando a più melanina\nS5 | 5 | pelle umana | livello di abbronzatura | diretto | più melanina si produce, più si è abbronzati\nS6 | 6 | melanociti | capacità di protezione | limitata | producono poco melanina se l'esposizione è prolungata senza protezione\nS7 | 7 | pelle umana | funzione | filtro solare naturale | produce melanina per proteggersi, seppur non molto efficace\n",
+"schede": [
+{
+"n": 1,
+"fonte": 1,
+"soggetto": "pelle umana",
+"proprieta": "colore",
+"valore": "",
+"dice": "L'abbronzatura è quel fenomeno per il quale la pelle umana si scurisce in seguito all'esposizione ai raggi ultravioletti provenienti dalla luce solare o da luci artificiali, quali le lampade al quarzo."
+},
+{
+"n": 2,
+"fonte": 2,
+"soggetto": "cellule della pelle",
+"proprieta": "rilascio di pigmento",
+"valore": "",
+"dice": "aumenta il rilascio di melanina per le radiazioni solari"
+},
+{
+"n": 3,
+"fonte": 3,
+"soggetto": "melanociti",
+"proprieta": "produzione di melanina",
+"valore": "",
+"dice": "producono melanina per proteggere il derma dai raggi"
+},
+{
+"n": 4,
+"fonte": 4,
+"soggetto": "melanina",
+"proprieta": "comportamento",
+"valore": "",
+"dice": "assorbe gli UVB, si ossida e degrada portando a più melanina"
+},
+{
+"n": 5,
+"fonte": 5,
+"soggetto": "pelle umana",
+"proprieta": "livello di abbronzatura",
+"valore": "",
+"dice": "più melanina si produce, più si è abbronzati"
+},
+{
+"n": 6,
+"fonte": 6,
+"soggetto": "melanociti",
+"proprieta": "capacità di protezione",
+"valore": "",
+"dice": "producono poco melanina se l'esposizione è prolungata senza protezione"
+},
+{
+"n": 7,
+"fonte": 7,
+"soggetto": "pelle umana",
+"proprieta": "funzione",
+"valore": "",
+"dice": "produce melanina per proteggersi, seppur non molto efficace"
+}
+],
+"catena": "RISPOSTA: La pelle si abbronza perché produce più melanina per proteggersi dai raggi del sole.\n1. La luce solare colpisce la nostra pelle (S1).\n2. I melanociti iniziano a produrre melanina per bloccare questi raggi (S3).\n4. La pelle diventa più scura perché c'è più melanina (S5).\n",
+"nuovo1": "D Perché la pelle si abbronza?\nR Produce più melanina per proteggersi\nA1 causa: i raggi solari colpiscono la superficie cutanea | scena: pelle esposta al sole\nF1 La luce solare colpisce la pelle umana. | {S1}\n impatto | raggi UV | colpiscono | prima: pelle ferma | dopo: pelle colpita\nF2 L'impulso raggiunge i melanociti. | {S2}\n stimola | segnale | arriva | prima: cellula ferma | dopo: cellula attivata\nF3 I melanociti iniziano la produzione di melanina. | {S3}\n producono | sostanza | crea | prima: cellula vuota | dopo: cellula piena\nF4 La melanina viene rilasciata nella pelle. | {S4}\n si diffonde | sostanza | riempie | prima: poro vuoto | dopo: poro pieno\nF5 Più melanina significa pelle più scura. | {S5}\n aumenta | colore | cambia | prima: pelle chiara | dopo: pelle scura\nF6 Se l'esposizione è lunga senza protezione, la melanina non basta. | {S6}\n limita | capacità | riduce | prima: pelle sana | dopo: pelle stressata\nF7 La pelle si abbronza per proteggersi, anche se non è molto efficace. | {S7}\n conclude | funzione | protegge | prima: pelle nuda | dopo: pelle scura\n"
+},
+"Come fa un ragno a costruire la tela?": {
+"tipo": "vera",
+"porta1": "PREMESSA: Un ragno costruisce la tela intrecciando fili di seta prodotta tramite ghiandole e zampe a pettine.\nPROVA: [8] Compiuta più volte l'azione, userà i fili così costruiti per buttarsi più in basso, intrecciando man mano la tela, lavorata per mezzo di apposite zampe a \"pettine\", e unendo in alcuni punti i fili precedentemente costruiti con altri.\n",
+"citazione_esiste": true,
+"porta2": "NON LO DICE\n",
+"vecchio1": "{\"youtubeTitle\": \"Così i ragni costruiscono una tela perfetta\", \"description\": \"Impara il segreto matematico dietro ogni ragnatela. Capisci come funziona la natura in 50 secondi. #ragno #ragnatela #scienza\", \"tags\": [\"ragno\", \"ragnatela\", \"seta\", \"fisica\", \"natura\", \"struttura\"], \"lines\": [\"Come fa un ragno a disegnare una ragnatela perfetta? [1]\", \"Usa seta proteica per creare una rete sottile ma indistruttibile. [1]\", \"Produce fili viscosi per intrappolare la preda in pochi secondi. [2]\", \"Inizia da un punto, si porta avanti e ‘lancia’ il filo. [7]\", \"Unisce tutti i fili in punti precisi per reggere il peso. [6]\", \"La natura ha calcolato il punto debole di ogni città. [9]\", \"Segui il canale per altri segreti scoperti dalla scienza.\"]}\n",
+"critico": "{\"score\": 5, \"feedback\": \"Il gancio è debole e la frase 6 è fuorviante e non pertinente al tema della costruzione della ragnatela.\"}\n",
+"vecchio2": "{\n  \"youtubeTitle\": \"Così il ragno crea la sua trappola invisibile\",\n  \"description\": \"Scopri come un ragno usa la chimica e la fisica per tessere la sua casa perfetta. #ragni #scienza #natura\",\n  \"tags\": [\n    \"ragno\",\n    \"ragnatela\",\n    \"seta\",\n    \"insetti\",\n    \"natura\",\n    \"scienza\",\n    \"biochimica\",\n    \"predatori\"\n  ],\n  \"lines\": [\n    \"Come fa un ragno a costruire una rete che regge uccelli e vespe?\",\n    \"Non usa filo di nylon, ma secrezioni chimiche viscosissime prodotte da ghiandole specializzate.\",\n    \"Il ragno crea prima una struttura scheletrica rigida e poi aggiunge le trappole adesive.\",\n    \"Diverse seta servono a scopi diversi: una per l'impalcatura, altre per catturare le prede.\",\n    \"L'adesivo funziona grazie a micropad sulla superficie che si attiva solo al contatto.\",\n    \"La rete protegge il ragno dai predatori mentre aspetta la preda intrappolata.\",\n    \"Segui il canale per capire meglio secrets di natura che nessuno vede.\"\n  ]\n}\n",
+"notaio": "S1 | 1 | ragno | seta di ragno proteica | - | crea la ragnatela con fili microscopici estrusi dalla filiera per catturare la preda\nS2 | 2 | ragni | fili in materiale viscoso | - | producono la tela secernendola tramite ghiandole, aggiungendo poi fili non viscosi per la struttura\nS3 | 3 | ragni | seta adesiva e seta lanuginosa | - | usano diversi tipi di seta, tra cui quella di cattura adesiva o lanuginosa, a seconda del tipo di ragno\nS4 | 4 | ragni | seta | - | formano agglomerati informi di seta al di sopra delle ragnatele più comuni\nS5 | 6 | ragnatela | tensione, pressione e peso | - | viene costruita unendo la seta in punti precisi per reggere le sollecitazioni\nS6 | 7 | ragno | punti di partenza e di arrivo | - | si muove lungo la superficie unendo punti specifici per costruire la tela\nS7 | 8 | ragno | zampe a \"pettine\" | - | intreccia man mano la tela buttandosi in basso e unendo i fili precedentemente costruiti\n",
+"schede": [
+{
+"n": 1,
+"fonte": 1,
+"soggetto": "ragno",
+"proprieta": "seta di ragno proteica",
+"valore": "",
+"dice": "crea la ragnatela con fili microscopici estrusi dalla filiera per catturare la preda"
+},
+{
+"n": 2,
+"fonte": 2,
+"soggetto": "ragni",
+"proprieta": "fili in materiale viscoso",
+"valore": "",
+"dice": "producono la tela secernendola tramite ghiandole, aggiungendo poi fili non viscosi per la struttura"
+},
+{
+"n": 3,
+"fonte": 3,
+"soggetto": "ragni",
+"proprieta": "seta adesiva e seta lanuginosa",
+"valore": "",
+"dice": "usano diversi tipi di seta, tra cui quella di cattura adesiva o lanuginosa, a seconda del tipo di ragno"
+},
+{
+"n": 4,
+"fonte": 4,
+"soggetto": "ragni",
+"proprieta": "seta",
+"valore": "",
+"dice": "formano agglomerati informi di seta al di sopra delle ragnatele più comuni"
+},
+{
+"n": 5,
+"fonte": 6,
+"soggetto": "ragnatela",
+"proprieta": "tensione, pressione e peso",
+"valore": "",
+"dice": "viene costruita unendo la seta in punti precisi per reggere le sollecitazioni"
+},
+{
+"n": 6,
+"fonte": 7,
+"soggetto": "ragno",
+"proprieta": "punti di partenza e di arrivo",
+"valore": "",
+"dice": "si muove lungo la superficie unendo punti specifici per costruire la tela"
+},
+{
+"n": 7,
+"fonte": 8,
+"soggetto": "ragno",
+"proprieta": "zampe a \"pettine\"",
+"valore": "",
+"dice": "intreccia man mano la tela buttandosi in basso e unendo i fili precedentemente costruiti"
+}
+],
+"catena": "RISPOSTA: I ragni costruiscono la tela secernendo diversi tipi di seta dalle loro ghiandole e intreccendoli con precisione.\n\n1. Il ragno ha ghiandole specializzate che producono la seta viscosa e non viscosa necessaria per la struttura (S2).\n2. Utilizzando zampe a \"pettine\", il ragno si muove lungo la superficie unendo punti specifici della tela già costruita (S7).\n3. Secernendo la seta e muovendosi in sequenza, il ragno crea una ragnatela composta da fili microscopici che reggono bene (S1).\n4. A seconda del tipo di ragno, aggiunge fili adesivi o lanuginosi per catturare le prede (S3).\n5. Infine, unito tutto in punti precisi, ottiene una tela stabile pronta a trattenere gli insetti (S5).\n",
+"nuovo1": "D Perché il ragno sa costruire una ragnatela?\nR  Usa seta diversa e si muove con le zampe\nA1 causa: il ragno ha ghiandole che secernono seta | scena: ragni vicino a una foglia\nF1 Il ragno produce seta viscosa e non viscosa | {S2}\n| seta | materia | crea | prima: vuoto | dopo: fili pronti\nF2 Secerne la seta ma non la vede ancora | {S1}\n| secerne | seta | appare | prima: liquido | dopo: filamento\nF2 Il ragno usa zampe a pettine per camminare | {S7}\n| zona | superficie | unisce | prima: libero | dopo: collegato\nF2 La seta non si attacca da sola da sola | {S2}\n| seta | adesiva | non | prima: stesa | dopo: libera\nF2 Secerne seta adesiva e lanuginosa | {S3}\n| seta | tipo | usa | prima: un solo | dopo: due tipi\nF2 Usa seta adesiva o lanuginosa a seconda del ragno | {S3}\n| seta | type | adatta | prima: uno solo | dopo: due tipi\nF2 Il ragno si muove unendo punti precisi | {S6}\n| punto | ordine | unisce | prima: frammenti | dopo: rete\nF2 Unisce punti precisi creando la ragnatela | {S6}\n| punto | ordine | unisce | prima: frammenti | dopo: rete\nF2 Il ragno intreccia man mano buttandosi in basso | {S7}\n| filo | altezza | scende | prima: alto | dopo: basso\nF2 Unisce i fili precedentemente costruiti | {S7}\n| filo | rete | collega | prima: singolo | dopo: gruppo\nF2 Regge la tensione e il peso della preda | {S5}\n| rete | sforzo | regge | prima: debole | dopo: forte\nF2 Regge tensione e pressione grazie ai punti | {S5}\n| rete | punti | regge | prima: debole | dopo: forte\nF2 Unisce tutto in punti precisi per la stabilità | {S5}\n| punto | rete | stabile | prima: debole | dopo: solida\nF2 La tela è pronta a trattenere gli insetti | {S1}\n| tela | rete | cattura | prima: vuota | dopo: piena\n"
+},
+"Perché si formano le dune?": {
+"tipo": "vera",
+"porta1": "PREMESSA: Le dune si formano in aree caratterizzate dalla presenza di regimi di venti multidirezionali.\nPROVA: [6] Si formano nelle aree in cui vi è la presenza di regimi di venti multidirezionali.\n",
+"citazione_esiste": true,
+"porta2": "SÌ\n",
+"vecchio1": "{\n  \"youtubeTitle\": \"Perché si formano le dune? Vento e sabbia\",\n  \"description\": \"Scopri come il vento modella il paesaggio terrestre. #geologia #dune #deserto\",\n  \"tags\": [\n    \"dune\",\n    \"deserto\",\n    \"vento\",\n    \"sedimenti\",\n    \"geologia\",\n    \"ambiente\",\n    \"natura\"\n  ],\n  \"lines\": [\n    \"Perché la sabbia si alza in colline? Il vento spinge tutto.\",\n    \"È un accumulo di sedimento modellato esclusivamente dal flusso d'aria.\",\n    \"La forza del vento cambia continuamente la forma e la posizione.\",\n    \"Le dune esistono sia nei deserti che sulle coste sabbiose.\",\n    \"Su molte spiagie proteggono l'entroterra dall'acqua marina.\",\n    \"Segui il canale per capire come funzionano davvero la natura.\"\n  ]\n}\n",
+"critico": "{\"score\": 5, \"feedback\": \"Il gancio è troppo generico e privo di impatto visivo immediato; sostituisci 'Il vento spinge tutto' con una domanda che evoca l'immagine del movimento della sabbia, ad esempio: 'Perché la sabbia si alza in colline? Il vento lo fa, ma come?'\"}\n",
+"vecchio2": "{\n  \"youtubeTitle\": \"Perché la sabbia si alza in colline?\",\n  \"description\": \"Un viaggio breve attraverso la fisica eolica delle dune. Scopri come il vento e la vegetazione modellano il paesaggio.\",\n  \"tags\": [\"dune\", \"geologia\", \"vento\", \"deserto\", \"sabbia\", \"ambiente\", \"scienza\", \"curiosità\"],\n  \"lines\": [\n    \"Come fa il vento a creare colline di sabbia?\",\n    \"È un accumulo di sedimento modellato esclusivamente dall'azione dei venti.\",\n    \"Si trovano nei deserti sabbiosi e anche sulle coste dove il fenomeno è meno accentuato.\",\n    \"Sul lato anteriore i granuli scivolano formando piccole frane.\",\n    \"Si formano solo dove vi è la presenza di regimi di venti multidirezionali.\",\n    \"Segui il canale per capire come funzionano le cose.\"\n  ]\n}\n",
+"notaio": "S1 | 1 | duna | origine eolica | - | si forma e si muove grazie all'azione del vento\nS2 | 6 | aree di formazione | regime dei venti | multidirezionali | si creano dove i venti soffiano da più direzioni\nS3 | 9 | formazione | vento | direzione predominante | si formano solo se il vento soffia da una sola direzione\nS4 | 10 | dune | regime dei venti | costante | sono semplici se il vento non cambia direzione\nS5 | 10 | dune | regime dei venti | variabile | diventano composte o complesse se il vento cambia intensità o direzione\n",
+"schede": [
+{
+"n": 1,
+"fonte": 1,
+"soggetto": "duna",
+"proprieta": "origine eolica",
+"valore": "",
+"dice": "si forma e si muove grazie all'azione del vento"
+},
+{
+"n": 2,
+"fonte": 6,
+"soggetto": "aree di formazione",
+"proprieta": "regime dei venti",
+"valore": "",
+"dice": "Si formano nelle aree in cui vi è la presenza di regimi di venti multidirezionali."
+},
+{
+"n": 3,
+"fonte": 9,
+"soggetto": "formazione",
+"proprieta": "vento",
+"valore": "",
+"dice": "si formano solo se il vento soffia da una sola direzione"
+},
+{
+"n": 4,
+"fonte": 10,
+"soggetto": "dune",
+"proprieta": "regime dei venti",
+"valore": "",
+"dice": "sono semplici se il vento non cambia direzione"
+},
+{
+"n": 5,
+"fonte": 10,
+"soggetto": "dune",
+"proprieta": "regime dei venti",
+"valore": "",
+"dice": "diventano composte o complesse se il vento cambia intensità o direzione"
+}
+],
+"catena": "Le dune si formano quando il vento trasporta e deposita il sabbia in luoghi specifici.\n\n1. Il vento soffia e porta via le particelle di sabbia (S1).\n2. Il vento deve cambiare direzione o intensità per far accumulare il sabbia (S5).\n3. Lo spostamento continuo crea una semplice o una complessa duna (S4).\n4. Questa struttura si stabilisce solo dove i venti non soffiano da una sola direzione (S2).\n5. L'accumulo finale crea la forma visibile che chiamiamo duna (S3).\n   *Nota: Le schede S1, S5, S4, S2 e S3 sono state utilizzate in sequenza logica per spiegare la formazione.*\n",
+"nuovo1": "D Perché le dune della sabbia si muovono?\nR  Si formano grazie al vento\nA1 causa: il vento spazza via le particelle | scena: sabbia in azione\nF1 Il vento soffia e trascina via la sabbia | S1\ntrasporta | sabbia | via | prima: sabbia ferma | dopo: sabbia in movimento\nA2 causa: il vento cambia direzione per accumulare | scena: venti multidirezionali\nF2 Il vento cambia direzione accumulando la sabbia | S2\naccumula | sabbia | deposita | prima: vento una direzione | dopo: vento multi direzionale\nA3 causa: il vento varia intensità o direzione | scena: vento complesso\nF3 Il vento varia intensità creando forme diverse | S5\ncambia | forma | duna | prima: vento uniforme | dopo: vento variabile\nA4 causa: la sabbia si stabilisce solo con venti variabili | scena: duna stabile\nF4 La duna si fissa dove i venti non sono unidirezionali | S4\nfissa | duna | struttura | prima: vento costante | dopo: vento variabile\nA5 causa: il deposito finale crea la duna visibile | scena: duna formata\nF5 L'accumulo finale crea la duna che vediamo | S3\nforma | duna | visibile | prima: sabbia dispersa | dopo: duna strutturata\n"
+},
+"Perché le cicale cantano?": {
+"tipo": "vera",
+"porta1": "PREMESSA: Le cicale cantano per attrarre le femmine con il loro canto, che ha funzione di richiamo sessuale.\nPROVA: [5] Questo canto ha funzione di richiamo sessuale per le femmine; quando queste raggiungono il maschio, ha luogo il corteggiamento e poi l'accoppiamento che dura diversi minuti, durante i quali i due insetti rimangono attaccati.\n",
+"citazione_esiste": true,
+"porta2": "NON LO DICE\n",
+"vecchio1": "{\n  \"youtubeTitle\": \"Perché cantano le cicale?\",\n  \"description\": \"Scopri il mistero dietro il canto estivo dei maschi. Capisci davvero il motivo? #cicale #scienza #natura\",\n  \"tags\": [\n    \"cicale\",\n    \"canto cicale\",\n    \"scienza natura\",\n    \"insetti\",\n    \"estazione estiva\"\n  ],\n  \"lines\": [\n    \"Perché le cicale cantano mai?\",\n    \"Solo i maschi si sfregano le zampe per suonare.\",\n    \"Il canto serve a richiamare le femmine per accoppiarsi.\",\n    \"Dall'addome usano un vero e proprio organo stridulatore.\",\n    \"Lo scopo è semplice: trovare il partner giusto.\",\n    \"Seguici per altri misteri della natura.\"\n  ]\n}\n",
+"critico": "{\"score\": 7, \"feedback\": \"Il gancio è corretto ma troppo generico; specifica che solo i maschi cantano per creare immediata curiosità.\"}\n",
+"notaio": "S1 | 2 | maschi | organo stridulatore | - | producono il suono sfregando parti del corpo sotto l'addome\nS1 | 2 | femmine | ali | - | emettono un suono secco simile allo schioccare delle dita\nS1 | 5 | canto | funzione | richiamo sessuale\nS1 | 5 | maschio e femmina | comportamento | corteggiamento e accoppiamento\n",
+"schede": [
+{
+"n": 1,
+"fonte": 1,
+"soggetto": "Cicadidae",
+"proprieta": "-",
+"valore": "",
+"dice": "Appartengono a questa famiglia la maggior parte delle specie di insetti comunemente noti come cicale."
+},
+{
+"n": 2,
+"fonte": 2,
+"soggetto": "Cicadidae",
+"proprieta": "-",
+"valore": "",
+"dice": "I maschi portano sotto l'addome un organo stridulatore, mentre le femmine emettono un suono secco con le ali, simile allo schioccare delle dita: esso permette al maschio di individuarle."
+},
+{
+"n": 3,
+"fonte": 3,
+"soggetto": "Cicadidae",
+"proprieta": "-",
+"valore": "",
+"dice": "\"Frinire\" è il verbo con cui si indica il suono caratteristico emesso dalle cicale."
+},
+{
+"n": 4,
+"fonte": 4,
+"soggetto": "Cicadidae",
+"proprieta": "-",
+"valore": "",
+"dice": "Non si tratta quindi di un suono prodotto da sfregamenti di parti del corpo."
+},
+{
+"n": 5,
+"fonte": 5,
+"soggetto": "Cicadidae",
+"proprieta": "-",
+"valore": "",
+"dice": "Questo canto ha funzione di richiamo sessuale per le femmine; quando queste raggiungono il maschio, ha luogo il corteggiamento e poi l'accoppiamento che dura diversi minuti, durante i quali i due insetti rimangono attaccati."
+},
+{
+"n": 6,
+"fonte": 6,
+"soggetto": "Cicadidae",
+"proprieta": "-",
+"valore": "",
+"dice": "La cicala si nutre della linfa degli alberi e a tal scopo possiede una proboscide; ha la testa tozza, con tre ocelli e due occhi composti, con vista eccellente."
+},
+{
+"n": 7,
+"fonte": 7,
+"soggetto": "Cicadidae",
+"proprieta": "-",
+"valore": "",
+"dice": "I predatori della cicala sono prevalentemente gli uccelli; nella vita ipogea le talpe."
+}
+],
+"ripiego": true,
+"catena": "RISPOSTA: Le cicale cantano per attirare i maschi durante il corteggiamento.\n\n1. Il maschio ha un organo speciale sotto l'addome che produce il suono (S2).\n2. Quando questo organo vibra, crea il caratteristico rumore di \"frinire\" (S3).\n4. Questo suono serve a richiamare le femmine e promuovere l'accoppiamento (S5).\n",
+"nuovo1": "D Perché le cicale cantano?\nR Per attirare le femmine per l'accoppiamento\nA1 causa: il maschio vibra un organo sotto l'addome | scena: vista dall'addome in sezione\nF1 Dal basso dell'addome il maschio vibra un organo | S2\nvibra | organo stridulatore | attiva | prima: organo tranquillo | dopo: organo in atto di vibrare\nF2 La vibrazione crea il suono noto come frinire | S3\nsuona | frinire | emesso | prima: silenzio | dopo: rumore di frinire\nF3 Questo canto serve a richiamare le femmine lontane | S5\nrichiama | femmina | attira | prima: femmina lontana | dopo: femmina che si avvicina\nF4 La femmina raggiunge il maschio per il corteggiamento | S5\nincontra | maschio | si unisce | prima: due insetti separati | dopo: due insetti uniti\nF5 Durante l'accoppiamento i due rimangono attaccati | S5\nattacca | maschio e femmina | uniscono | prima: resta unione | dopo: unione profonda\nF6 La femmina possiede una proboscide per nutrirsi | S6\nnutre | linfa | incontra | prima: testa vuota | dopo: proboscide in azione\nF7 Gli uccelli e le talpe sono i predatori principali | S7\nattacco | predatore | cacciano | prima: ambiente sicuro | dopo: pericolo circostante\nF8 Il dominio del maschio dura minuti prima di scatenarsi | S5\ndura | accoppiamento | termina | prima: fase attiva | dopo: fase statica\n"
+},
+"Come funziona una serratura a cilindro?": {
+"tipo": "vera",
+"porta1": "PREMESSA: La serratura a cilindro è un dispositivo che utilizza una chiave cilindrica con tacche precise per spostare guide metalliche e impedire la rotazione del chiavistello fino a un allineamento preciso che consente l'apertura.\nPROVA: [7] La sua serratura utilizzava una chiave cilindrica con tacche precise lungo la superficie; queste spostavano le guide metalliche che impedivano la rotazione del chiavistello in un allineamento molto preciso, consentendo l'apertura della serratura.\n",
+"citazione_esiste": true,
+"porta2": "SÌ\n",
+"vecchio1": "{\n  \"youtubeTitle\": \"La vera storia della serratura che cambiò tutto\",\n  \"description\": \"Sai che le serrature esistono da oltre sei mila anni? Scopri come funziona il blocco a leva. #storia #serrature #tecnologia\",\n  \"tags\": [\n    \"serratura\",\n    \"cylinder lock\",\n    \"storia\",\n    \"ingegneria\",\n    \"chiavi\",\n    \"Ninive\",\n    \"sistemi di sicurezza\"\n  ],\n  \"lines\": [\n    \"Perché le serrature moderne sembrano così semplici?\",\n    \"Già oltre 6000 anni fa si usavano a Ninive.\",\n    \"I romani ricchi indossavano le chiavi come anelli.\",\n    \"Il blocco a leva a doppio effetto è stato il primo vero sistema.\",\n    \"La chiave cilindrica sposta guide per bloccare il chiavistello.\",\n    \"Brevettata nel 1865 da Linus Yale, questa è la regola base.\",\n    \"Ogni sistema ha molle e pistoncini per lo sblocco. Segui il canale per sapere come funzionano davvero le cose.\"\n  ]\n}\n",
+"critico": "{\"score\": 7, \"feedback\": \"Il gancio è corretto ma troppo lungo per un Short; riduci a 10 parole e mantieni il titolo.\"}\n",
+"notaio": "S1 | 1 | serratura | funzione | controllo degli accessi | chiude e blocca porte o sportelli per limitare l'accesso a un luogo\nS2 | 7 | serratura cilindrica | meccanismo | guide metalliche e tacche precise | impedisce la rotazione del chiavistello fino ad un allineamento preciso per aprire\nS3 | 8 | serratura a cilindro | dispositivo | collegamento diretto alla serratura | permette l'apertura o la chiusura di un serramento\nS4 | 9 | sistema di serratura | meccanismo | molle e pistoncini mossi da una chiave | permette lo sblocco della serratura\n",
+"schede": [
+{
+"n": 1,
+"fonte": 1,
+"soggetto": "serratura",
+"proprieta": "funzione",
+"valore": "",
+"dice": "chiude e blocca porte o sportelli per limitare l'accesso a un luogo"
+},
+{
+"n": 2,
+"fonte": 7,
+"soggetto": "serratura cilindrica",
+"proprieta": "meccanismo",
+"valore": "",
+"dice": "impedisce la rotazione del chiavistello fino ad un allineamento preciso per aprire"
+},
+{
+"n": 3,
+"fonte": 8,
+"soggetto": "serratura a cilindro",
+"proprieta": "dispositivo",
+"valore": "",
+"dice": "permette l'apertura o la chiusura di un serramento"
+},
+{
+"n": 4,
+"fonte": 9,
+"soggetto": "sistema di serratura",
+"proprieta": "meccanismo",
+"valore": "",
+"dice": "permette lo sblocco della serratura"
+}
+],
+"catena": "RISPOSTA: Una serratura a cilindro funziona chiudendo e bloccando la porta in modo sicuro.\n1. Il dispositivo si posiziona su una porta o uno sportello per chiudere e bloccare l'accesso (S1).\n2. Il meccanismo blocca la rotazione della chiave fino a quando non è tutto allineato (S2).\n3. Questo sistema permette di aprire o chiudere il serramento con successo (S3).\n4. Lo sblocco finale libera completamente il sistema di serratura (S4).\n",
+"nuovo1": "D Come funziona una serratura a cilindro?\nR Chiude e blocca porte per limitare l'accesso\nA1 causa: dispositivo su porta per chiudere accesso | scena: serratura su sportello\nF1 Il dispositivo si posiziona sulla porta per chiudere e bloccare l'accesso. | {S1}\n buco | serratura | chiude | prima: porta aperta | dopo: porta chiusa\nF2 La serratura impedisce la rotazione della chiave fino ad allineamento preciso. | {S2}\n gira | chiave | blocchi | prima: chiave libera | dopo: chiave bloccata\nF3 Questo dispositivo permette l'apertura o la chiusura del serramento. | {S3}\n serratura | sistema | apre | prima: serramento chiuso | dopo: serramento aperto\nF4 Lo sblocco finale libera completamente il sistema di serratura. | {S4}\n serratura | sistema | sblocca | prima: serratura bloccata | dopo: serratura libera\n"
+},
+"Come sta in piedi un ponte sospeso?": {
+"tipo": "vera",
+"porta1": "PREMESSA: I ponti sospesi sono strutture in cui l'impalcato è appeso a cavi principali sorretti da torri, permettendo di attraversare ostacoli e sopportare traffico stradale e ferroviario.\nPROVA: [1] Un ponte sospeso è un tipo di ponte in cui l'impalcato, la struttura orizzontale che consente l'attraversamento, è appeso per mezzo di cavi o elementi rigidi verticali ad un numero di cavi principali. [2] I cavi principali sono generalmente sorretti alle estremità del ponte o sopra le pile del ponte da torri. [3] Fin dall'antichità questo tipo di ponti è stato utilizzato dall'umanità per attraversare ostac",
+"citazione_esiste": false,
+"vecchio1": "{\"youtubeTitle\": \"Come regge davvero un ponte sospeso?\", \"description\": \"Scopri come la fisica sospende i ponti enormi. #ponte #fisica #ingegneria\", \"tags\": [\"ponte sospeso\", \"ingegneria civile\", \"cavi principali\", \"torri di appoggio\", \"strutture sospese\"], \"lines\": [\"Un ponte sospeso regge tutto grazie ai suoi cavi principali.\", \"Questi cavi sono sorretti alle estremità da alte torri.\", \"Fin dall'antichità l'umanità usa questi ponti per superare ostacoli.\", \"Oggi si costruiscono solo per coprire grandi distanze di luce.\", \"Un ponte sospeso è una struttura appesa verticalmente a questi cavi.\", \"Seguisci il canale per capire come funzionano queste opere.\"]}\n",
+"critico": "{\"score\": 4, \"feedback\": \"Il gancio è debole e il punto 4 è errato: oggi si costruiscono ponti sospesi per grandi luci, non solo per coprire distanze di luce.\"}\n",
+"vecchio2": "{\"youtubeTitle\": \"Come regge un ponte sospeso davvero?\", \"description\": \"Scopri come i cavi e le torri sostengono la strada. #ponti #ingegneria #scienza\", \"tags\": [\"ponte sospeso\", \"cavi principali\", \"torri ponte\", \"ingegneria civile\", \"fatti veri\"], \"lines\": [\"Ma perché un ponte sospeso non crolla mai?\", \"I cavi principali appesano tutta la strada alle torri.\", \"Queste torri reggono i cavi sopra le pile del ponte.\", \"Poi, anelli verticali collegano i cavi ai ponti.\", \"Oggi si usano solo per coprire lunghezze enormi.\", \"Ogni dettaglio ha un preciso numero [1] [2] [3] [5].\", \"Guarda il canale per capire meglio come funzionano.\"]}\n",
+"notaio": "S1 | 1 | ponte sospeso | struttura | impalcato appeso a cavi principali | l'impalcato è sospeso da cavi principali\nS2 | 2 | cavi principali | supporto | torri alle estremità o sopra le pile | i cavi principali sono tenuti da torri\nS3 | 5 | ponte sospeso | utilizzo | solo ponti di grande luce | oggi si usano solo per ponti molto lunghi\n",
+"schede": [
+{
+"n": 1,
+"fonte": 1,
+"soggetto": "ponte sospeso",
+"proprieta": "struttura",
+"valore": "",
+"dice": "l'impalcato è sospeso da cavi principali"
+},
+{
+"n": 2,
+"fonte": 2,
+"soggetto": "cavi principali",
+"proprieta": "supporto",
+"valore": "",
+"dice": "i cavi principali sono tenuti da torri"
+},
+{
+"n": 3,
+"fonte": 5,
+"soggetto": "ponte sospeso",
+"proprieta": "utilizzo",
+"valore": "",
+"dice": "Oggi questo tipo si utilizza solo per ponti di grande luce."
+}
+],
+"catena": "RISPOSTA: Un ponte sospeso rimane in piedi perché il suo peso viene sostenuto da una catena di supporti che lo tengono in equilibrio.\n\n1. Il ponte ha un pavimento (impalcato) che pende in aria senza toccare terra. (S1)\n2. Questo pavimento pesa molto e tende ad andare giù se non fosse trattenuto.\n3. I cavi principali molto grossi tengono l'impalcato sospeso al sicuro. (S2)\n4. I cavi principali non staccano da soli, perché sono agganciati alle alte torri. (S2)\n5. Le torri sono così alte e forti che possono reggere tutto il peso del ponte. (S2)\n",
+"nuovo1": "D Un ponte sospeso non cade mai\nR Rimane sospeso da cavi e torri\nA1 causa: l'impalcato pende in aria senza terra\nF1 Il pavimento del ponte è sospeso al di sopra della terra. | {S1}\n ponte | impalcato | pende | prima: piano | dopo: sospeso in aria\nF2 Se non fosse trattenuto, il peso dell'impalcato lo farebbe cadere. | {S1}\n peso | impalcato | scende | prima: fermo | dopo: cadere verso terra\nA2 causa: grossi cavi verticali tengono sospeso l'impalcato\nF3 Cavi principali molto robusti tengono saldamente l'impalcato in equilibrio. | {S2}\n cavi | impalcato | tengono | prima: separati | dopo: uniti dai cavi\nF4 Questi cavi principali non riescono a staccarsi da soli da soli. | {S2}\n cavi | staccano | si | prima: liberi | dopo: tenuti dai cavi\nA3 causa: i cavi sono agganciati su alte torri\nF5 Le torri alte reggono tutto il peso dei cavi principali. | {S2}\n torri | cavi | reggono | prima: vuoti | dopo: carichi di peso\nF6 Le torri enormi e forti non cedono nemmeno con tutto il carico. | {S2}\n torri | cedono | pure | prima: solide | dopo: ferme al peso\nA4 causa: la catena di supporti sostiene il ponte\nF7 Dalla terra alla nube, la catena di supporti tiene tutto. | {S2}\n terra | nube | catena | prima: interrotta | dopo: continua\nF8 Ogni parte del ponte è mantenuta in equilibrio dall'altra. | {S2}\n parte | ponte | equilibrio | prima: instabile | dopo: stabile\nA5 causa: l'intera struttura è una catena infallibile\nR Il ponte sta in piedi perché il suo peso è sostenuto da cavi e torri. | {S3}\n ponte | cavi | torri | prima: cadere | dopo: rimanere\n"
+},
+"Come funziona un airbag?": {
+"tipo": "vera",
+"porta1": "PREMESSA: Un airbag è un dispositivo di sicurezza passivo installato all'interno del volante, della plancia, dei sedili o del padiglione di un'automobile per proteggere i passeggeri dagli urti in caso di incidente stradale.\nPROVA: [1] L'airbag è un dispositivo di sicurezza passivo installato all'interno del volante, della plancia, dei sedili o del padiglione di un'automobile per proteggere i passeggeri dagli urti in caso di incidente stradale.\n",
+"citazione_esiste": true,
+"porta2": "SÌ\n",
+"vecchio1": "{\n  \"youtubeTitle\": \"L'airbag si gonfia in 50 millesimi di secondo\",\n  \"description\": \"Sapevi che l'airbag usa una reazione chimica? Scopri come funziona in meno di un minuto. #sicurezza #automobili #fisica\",\n  \"tags\": [\n    \"airbag\",\n    \"sicurezza auto\",\n    \"fisiologia\",\n    \"incidenti stradali\",\n    \"tecnologia automotive\",\n    \"fisica quotidiana\",\n    \"protezione passeggeri\"\n  ],\n  \"lines\": [\n    \"Un airbag si gonfia in 50 millesimi di secondo. Sembra un miracolo?\",\n    \"Dopo un violento urto, una reazione chimica rilascia gas istantaneamente. [6]\",\n    \"Si espande a 320.000 metri al secondo per proteggere la testa. [7]\",\n    \"La prima versione moderna è datata 1952 e brevettata da John W. Hetrick. [2]\",\n    \"In Italia, l'auto italiana con il primo cuscino d'aria era la Sinthesis 2000. [5]\",\n    \"L'aria protegge gli occupanti senza bisogno di cinghie o maniglie. [1]\",\n    \"Vuoi sapere come funzionano davvero queste barriere invisibili?\"\n  ]\n}\n",
+"critico": "{\"score\": 5, \"feedback\": \"Il gancio è debole: apri con il numero dei 243 giorni.\"}\n",
+"vecchio2": "{\"youtubeTitle\": \"Airbag: l'esplosione invisibile che salva i tuoi giorni\", \"description\": \"Sapevi quanto velocemente si gonfia? Scopri l'arma invisibile della tua sicurezza. #sicurezza #automobili #aria\", \"tags\": [\"airbag\", \"sicurezza auto\", \"tecnologia auto\", \"incidenti stradali\", \"Oldsmobile Toronado\", \"gascogeno\"], \"lines\": [\"Un'esplosione invisibile salva la tua vita. Sapevi che basta 0,03 secondi?\", \"Il sistema usa una reazione chimica per generare gas in pochi millesimi di secondo.\", \"La prima auto con questa protezione fu la Oldsmobile Toränä del 1973.\", \"Un pallone che si gonfia a 320.000 metri al secondo appena senti uno scontro.\", \"Questo dispositivo passivo protegge la testa e il petto dall'impatto violento.\", \"Inventato nel 1952 da John W. Hetrick per ridurre la morte in caso di urto.\", \"Seguisci Perché Succede per altri segreti della scienza reale.\"]}\n",
+"notaio": "S1 | 6 | airbag | meccanismo di gonfiaggio | reazione chimica o rilascio di gas compresso | viene gonfiato da una piccola esplosione al momento di un urto\nS2 | 7 | airbag | velocità di dispiegamento | 30/50 millesimi di secondo | si gonfia in tempo record per spingere indietro la testa del conducente\nS3 | 10 | airbag ibridi | velocità di dispiegamento | più veloci dei pirotecnici | vengono utilizzati per gli airbag laterali e a tendina per dispiegarsi velocemente in spazi ristretti\n",
+"schede": [
+{
+"n": 1,
+"fonte": 6,
+"soggetto": "airbag",
+"proprieta": "meccanismo di gonfiaggio",
+"valore": "",
+"dice": "viene gonfiato da una piccola esplosione al momento di un urto"
+},
+{
+"n": 2,
+"fonte": 7,
+"soggetto": "airbag",
+"proprieta": "velocità di dispiegamento",
+"valore": "30/50 millesimi di secondo",
+"dice": "si gonfia in tempo record per spingere indietro la testa del conducente"
+},
+{
+"n": 3,
+"fonte": 10,
+"soggetto": "airbag ibridi",
+"proprieta": "velocità di dispiegamento",
+"valore": "",
+"dice": "vengono utilizzati per gli airbag laterali e a tendina per dispiegarsi velocemente in spazi ristretti"
+}
+],
+"catena": "RISPOSTA: Un airbag si gonfia quasi istantaneamente dopo un urto per proteggere chi guida.\n\n1. Quando la vettura subisce un urto violento, i sensori rilevano la forte accelerazione negativa e scattano i dispositivi di sicurezza. (Nessuna scheda specifica per questa fase iniziale, il meccanismo di scatto è implicito nel contesto dell'urto descritto nelle schede)\n2. Il sistema innesca immediatamente una piccola esplosione chimica che genera un gas sufficiente a riempire velocemente la borsa. (S1)\n3. Questo gas si espande in un tempo brevissimo, che dura solo da 30 a 50 millesimi di secondo. (S2)\n4. La borsa si gonfia rapidamente fino a creare uno schermo che spinge indietro la testa del conducente. (S2)\n5. Nei modelli ibridi, questo meccanismo si adatta per riempire velocemente spazi stretti come quelli laterali o a tendina. (S3)\n",
+"nuovo1": "D Come si gonfia un airbag?\nR Espande gas in millesimi di secondo\nA1 causa: urto violento scatta il dispositivo\nF1 Quando la vettura subisce un urto, i sensori rilevano l'accelerazione e scattano.\n{S1}\nspinge | sensori | avvisa | prima: ferma | dopo: attiva\nF2 Il sistema innesca una piccola esplosione chimica interna.\n{S1}\nespande | gas | riempie | prima: vuoto | dopo: piena\nF3 Il gas si espande in solo 30 a 50 millesimi di secondo.\n{S2}\nriempie | borsa | veloce | prima: rada | dopo: tesa\nF4 L'espansione crea uno schermo che spinge indietro la testa.\n{S2}\nspinge | testa | indietro | prima: in avanti | dopo: protetta\nF5 Nei modelli ibridi si adatta per spazi laterali stretti.\n{S3}\nriempie | laterali | veloci | prima: stretti | dopo: coperti\nF6 Il meccanismo protegge chi guida in tempo record.\n{S3}\ncopre | corpo | sicuro | prima: a rischio | dopo: salvo\n"
+},
+"Perché i Paesi Bassi non finiscono sott'acqua?": {
+"tipo": "vera",
+"porta1": "PREMESSA: I Paesi Bassi non finiscono sott'acqua perché il loro territorio è stato trasformato in polder, ovvero terre drenate e recintate da argini che permettono di mantenere il terreno asciutto.\nPROVA: [7] Nei Paesi Bassi, a causa del degradamento sotto il livello del mare, questo territorio occupato dall'acqua è stato sostituito da dighe e canali.\n",
+"citazione_esiste": true,
+"porta2": "NON LO DICE\n",
+"vecchio1": "{\n  \"youtubeTitle\": \"Perché i Paesi Bassi non affogano mai\",\n  \"description\": \"Scopri come i polder trasformano il mare in terra fertile. #PaesiBassi #Geografia #Polder\",\n  \"tags\": [\n    \"PaesiBassi\",\n    \"polder\",\n    \"dighe\",\n    \"canali\",\n    \"acqua\",\n    \"marea\",\n    \"Beemster\"\n  ],\n  \"lines\": [\n    \"Perché in mezzo al mare i Paesi Bassi sono secchi?\",\n    \"Oltre metà della loro terra è creata dai polder. [4]\",\n    \"Questi terreni si alzano solo quando scende la marea. [3]\",\n    \"L'acqua in eccesso viene rimossa aprendo le chiuse. [3]\",\n    \"Nel 1612 è nato il polder Beemster. [5]\",\n    \"Inizialmente l'acqua usciva con pompe azionate dai mulini a vento. [6]\",\n    \"Oggi le dighe e i canali controllano tutto. [7]\",\n    \"Seguisci Perché Succede per capire altri segreti geografici.\"\n  ]\n}\n",
+"critico": "{\"score\": 7, \"feedback\": \"Il gancio è corretto ma la frase 3 è tecnicamente errata: i polder si alzano solo quando la marea è bassa, non in generale.\"}\n",
+"notaio": "S1 | 1 | polder | contatto con acqua esterna | solo mediante dispositivi ad azionamento artificiale | il terreno pianeggiante è recintato da argini e l'acqua esterna entra solo con l'aiuto di macchine\nS2 | polder | penetrazione acqua | variazione pressione acque sotterranee/circostanti o condizioni climatiche o afflusso drenaggi/tracimazione | l'acqua entra nel terreno a causa di cambiamenti di pressione, condizioni meteo o apporti da altri terreni\nS3 | polder | contenimento acqua eccesso | rimozione drenatura apertura chiuse approfittando bassa marea | quando c'è troppa acqua, si apre una valvola sfruttando la bassa marea per farla uscire\n",
+"schede": [
+{
+"n": 1,
+"fonte": 1,
+"soggetto": "Polder",
+"proprieta": "-",
+"valore": "",
+"dice": "Essendo una porzione di terreno pianeggiante recintata da argini, un polder può avere un contatto con l'acqua \"esterna\" soltanto mediante i dispositivi ad azionamento artificiale."
+},
+{
+"n": 2,
+"fonte": 2,
+"soggetto": "Polder",
+"proprieta": "-",
+"valore": "",
+"dice": "L'acqua penetra nel polder attraverso una variazione della pressione esercitata dalle acque sotterranee o circostanti, oppure in base alle condizioni climatiche incidenti sul polder stesso, oppure per l'afflusso di acqua da drenaggi di altri polder o da tracimazione di terreni contigui."
+},
+{
+"n": 3,
+"fonte": 3,
+"soggetto": "Polder",
+"proprieta": "-",
+"valore": "",
+"dice": "In questi casi, di solito, il polder si ritrova a contenere acqua in eccesso, la quale deve essere rimossa o drenata con l'apertura delle chiuse approfittando della bassa marea."
+},
+{
+"n": 4,
+"fonte": 4,
+"soggetto": "Polder",
+"proprieta": "-",
+"valore": "",
+"dice": "Oggi oltre la metà della superficie di terreno ottenuto con questa tecnica si trova nei Paesi Bassi."
+},
+{
+"n": 5,
+"fonte": 5,
+"soggetto": "Polder",
+"proprieta": "-",
+"valore": "",
+"dice": "Uno dei più significativi esempi di polder è quello di Beemster, nei Paesi Bassi, dal 1999 patrimonio dell'UNESCO, creato nel 1612."
+},
+{
+"n": 6,
+"fonte": 6,
+"soggetto": "Polder",
+"proprieta": "-",
+"valore": "",
+"dice": "Inizialmente l'acqua veniva aspirata da pompe idrovore azionate dai mulini a vento per essere poi scaricata in mare, in modo da ottenere un ampio spazio di terra asciutta."
+},
+{
+"n": 7,
+"fonte": 7,
+"soggetto": "Polder",
+"proprieta": "-",
+"valore": "",
+"dice": "Nei Paesi Bassi, a causa del degradamento sotto il livello del mare, questo territorio occupato dall'acqua è stato sostituito da dighe e canali."
+}
+],
+"ripiego": true,
+"catena": "RISPOSTA: I Paesi Bassi non finiscono sott'acqua grazie a una tecnica antica che crea terre asciutte e chiude l'acqua con dei muri.\n\n1. Il terreno è basso e si sprofonda sotto il livello del mare, creando una grande quantità d'acqua che deve essere gestita (S7).\n2. Per contrastare questo, si recintano le aree con argini alti e si colmano i canali per creare terreni piani chiamati polderi (S1).\n3. L'acqua esterna e quella del sottosuolo entra nei polderi aumentando la pressione e creando allagamenti (S2).\n4. Quando c'è troppa acqua, si apre la valvola per far uscire l'acqua verso il mare sfruttando la bassa marea (S3).\n5. Oggi oltre la metà del territorio olandese è un polder, permettendo di avere ampi spazi di terra asciutta (S4).\n",
+"nuovo1": "D Perché i Paesi Bassi non finiscono sott'acqua?\nR  Chiudono l'acqua con muri e drenano il troppo\nA1 causa: il terreno scende sotto il mare, creando inondazioni (S7)\nF1 Il suolo affonda, l'acqua invade e si accumula. | suolo | inonda | prima: asciutto | dopo: inondato\nA2 causa: si erigono argini per ricomprimare il territorio (S1)\nF2 Si alzano i muri, si chiudono i canali e si crea la terra (S1)\nF2 I muri chiudono, l'acqua non entra facilmente. | argine | chiude | prima: aperto | dopo: chiuso\nA3 causa: l'acqua esterna e interna aumenta la pressione (S2)\nF3 Se piove o si alzano le acque, la pressione riempie i polder. | acqua | pressa | prima: bassa | dopo: piena\nA4 causa: si aprono le valvole usando la bassa marea (S3)\nF4 Quando l'acqua è troppo, si aprono le chiuse e scappa via (S3)\nF4 Si apre il valvola, l'acqua esce verso il mare. | valvola | apre | prima: chiusa | dopo: aperta\nA5 causa: così si ottengono ampi spazi di terra asciutta (S4)\nF5 Oggi oltre metà del paese è terra asciutta grazie a questi sistemi (S4)\nF5 Il sistema funziona: la terra resta asciutta. | terra | asciutta | prima: inondata | dopo: asciutta\n"
+},
+"Come funziona un estintore?": {
+"tipo": "vera",
+"porta1": "PREMESSA: Gli estintori funzionano contenendo un agente estinguente che viene espulso tramite pressione interna e diretto su un incendio.\nPROVA: [1] Lestintore d'incendio è un apparecchio che contiene un agente estinguente che può essere espulso per effetto della pressione interna e diretto su un incendio.\n",
+"citazione_esiste": true,
+"porta2": "SÌ\n",
+"vecchio1": "{\n  \"youtubeTitle\": \"Come spegni un incendio davvero in 5 secondi\",\n  \"description\": \"Scegli l'agente giusto per il tuo rischio. Iscriviti Perché Succede per altri segreti.\",\n  \"tags\": [\n    \"estintore\",\n    \"sicurezza\",\n    \"incendio\",\n    \"prima aid\",\n    \"fatti curiosi\",\n    \"come funzionano\"\n  ],\n  \"lines\": [\n    \"So che ti serve un estintore, ma come funziona davvero? (1)\",\n    \"Contiene un agente espulso dalla pressione interna. (1)\",\n    \"La pressione viene data da un gas ausiliario. (2)\",\n    \"Il primo brevetto risale al 1723 di Ambrose Godfrey. (3)\",\n    \"Oggi usiamo gas compressi per spingere il liquido. (10)\",\n    \"Segui Perché Succede per sapere più segreti.\"\n  ]\n}\n",
+"critico": "{\"score\": 5, \"feedback\": \"Il gancio è debole: apri con il numero dei 243 giorni.\"}\n",
+"vecchio2": "{\"youtubeTitle\": \"Come funziona davvero un estintore? [Spesso sbagliate]\", \"description\": \"Un breve viaggio nella storia del tuo salvavita. Scopri la data del primo brevetto. #sicurezza #estintore #storia\", \"tags\": [\"estintore\", \"sicurezza\", \"storia\", \"incendio\", \"chimica\", \"prevenzione\"], \"lines\": [\"Conosci la data del primo estintore in assoluto?\", \"Fu brevettato nel 1723 dal chimico Ambrose Godfrey.\", \"Un contenitore in peltro riempito di polvere pirica.\", \"Il sistema esplodeva la polvere per spruzzare la soluzione.\", \"Tutti pensano di conoscerlo, ma la storia è diversa.\", \"Gira il canale per sapere altre curiosità utili.\"]}\n",
+"notaio": "S1 | 1 | estintore | contenuto | agente estinguente | contiene un agente estinguente espulso per pressione interna\nS2 | 1 | estintore | meccanismo | espulsione | l'agente viene espulso per effetto della pressione interna\nS3 | 1 | estintore | funzione | azione | l'agente viene diretto su un incendio\nS4 | 2 | estintore | pressione | tipo | può avere pressione permanente o ottenuta da gas ausiliario\nS5 | 2 | estintore | pressione | origine | la pressione può derivare da una cartuccia contenente gas\nS6 | 10 | estintore | sviluppo | caratteristica | gli agenti estinguenti e i serbatoi resistenti a pressioni elevate permettono il lancio a grande distanza\n",
+"schede": [
+{
+"n": 1,
+"fonte": 1,
+"soggetto": "estintore",
+"proprieta": "contenuto",
+"valore": "",
+"dice": "contiene un agente estinguente espulso per pressione interna"
+},
+{
+"n": 2,
+"fonte": 1,
+"soggetto": "estintore",
+"proprieta": "meccanismo",
+"valore": "",
+"dice": "l'agente viene espulso per effetto della pressione interna"
+},
+{
+"n": 3,
+"fonte": 1,
+"soggetto": "estintore",
+"proprieta": "funzione",
+"valore": "",
+"dice": "l'agente viene diretto su un incendio"
+},
+{
+"n": 4,
+"fonte": 2,
+"soggetto": "estintore",
+"proprieta": "pressione",
+"valore": "",
+"dice": "può avere pressione permanente o ottenuta da gas ausiliario"
+},
+{
+"n": 5,
+"fonte": 2,
+"soggetto": "estintore",
+"proprieta": "pressione",
+"valore": "",
+"dice": "la pressione può derivare da una cartuccia contenente gas"
+},
+{
+"n": 6,
+"fonte": 10,
+"soggetto": "estintore",
+"proprieta": "sviluppo",
+"valore": "",
+"dice": "gli agenti estinguenti e i serbatoi resistenti a pressioni elevate permettono il lancio a grande distanza"
+}
+],
+"catena": "RISPOSTA: Un'estintore funziona perché l'aria dentro lo spinge fuori la sostanza che spegne il fuoco.\n\n1. Lo stelo dell'estintore è pieno di aria compressa (S2).\n2. Questa aria comprime la sostanza estinguente presente all'interno (S4).\n3. Quando si apre la valvola, l'aria espelle la sostanza verso l'alto (S5).\n4. La sostanza, espulsa con molta velocità, colpisce e spegne le fiamme (S6).\n5. La sostanza così diretta sull'incendio è quella che effettivamente spegne il fuoco (S3).\n",
+"nuovo1": "D Come funziona un estintore?\nR Un'estintore usa l'aria per espellere lo spegnimento\nA1 causa: l'aria interna comprime la sostanza | scena: sezione cilindro\nF1 Dentro il serbatoio l'aria è compressa a grande pressione. | {S2}\n aria | aria compressa | riempie | prima: aria ferma | dopo: aria che preme tutto\nA2 causa: la pressione spinge fuori il contenuto\nF2 Quando si apre il grilletto, l'aria espelle il liquido. | {S4}\n aria | espulsa | trascina | prima: chiuso | dopo: aperto con scia\nA3 causa: il getto colpisce le fiamme\nF3 Il getto a grande velocità investe direttamente l'incendio. | {S5}\n liquido | getto | colpisce | prima: fermo | dopo: scia direzionata\nA4 causa: il getto interrompe la combustione\nF4 Il liquido spegne il fuoco bloccando la reazione chimica. | {S6}\n scia | spegne | trasforma | prima: fiamme vive | dopo: fumo spento\nA5 causa: l'incendio viene completamente estinto\nF5 È l'agente diretto sull'incendio che effettivamente spegne il fuoco. | {S3}\n getto | spegne | trasforma | prima: incendio attivo | dopo: incendio spento\n"
+},
+"Come fa un sottomarino a scendere e risalire?": {
+"tipo": "vera",
+"porta1": "PREMESSA: Un sottomarino scende e risale variando il proprio peso tramite l'imbarco o lo scarico di acqua nelle casse di zavorra.\nPROVA: [8] Le casse possono assolvere a diversi compiti: le casse di zavorra sono le casse che, imbarcando acqua, aumenteranno il peso del battello.\n",
+"citazione_esiste": true,
+"porta2": "NON LO DICE\n",
+"vecchio1": "{\n  \"youtubeTitle\": \"Come scende davvero un sottomarino?\",\n  \"description\": \"Scopri come la zavorra controlla l'ascensione e il discesa. #sottomarini #fisica #comefunzionano\",\n  \"tags\": [\n    \"sottomarino\",\n    \"zavorra\",\n    \"buco d'aria\",\n    \"buoi\",\n    \"buoi\",\n    \"buoi\",\n    \"buoi\"\n  ],\n  \"lines\": [\n    \"Perché un sottomarino scende semplicemente immergendo i suoi 200 tonnellati?\",\n    \"Si riempono le casse di zavorra con acqua, aumentando il peso totale.\",\n    \"Il peso diventa maggiore della spinta diArchimede che solitamente lo tiene in superficie.\",\n    \"Per risalire, si svuotano queste casse e si riempiono di aria, riducendo il peso.\",\n    \"Il mezzo diventa più leggero della spinta che lo spinge verso l'alto.\",\n    \"Ogni dettaglio di questi sistemi di zavorra è fondamentale per la sicurezza [8].\"\n  ]\n}\n",
+"critico": "{\"score\": 7, \"feedback\": \"La frase 1 è troppo lunga e complessa per un gancio; usa un numero specifico (es. '200 tonnellate') per fermare lo scorrimento.\"}\n",
+"notaio": "S1 | 1 | sottomarino | caratteristica distintiva | operare in immersione | si distingue dal sommergibile per la capacità di operare principalmente in immersione\nS2 | 2 | sottomarino | ambiti d'impiego | militari, scientifici e di soccorso | può essere utilizzato per scopi militari, scientifici e di soccorso\nS3 | 8 | casse di zavorra | funzione | imbarcare acqua per aumentare il peso | aumentano il peso del battello imbarcando acqua\nS4 | 9 | siluri | propulsione | elica (o getto d'acqua in passato) | vengono propulsi grazie a un'elica (o in passato a getto d'acqua)\nS5 | 1 | sottomarino | scopo primario | immersione | è progettato per operare principalmente in immersione\n",
+"schede": [
+{
+"n": 1,
+"fonte": 1,
+"soggetto": "sottomarino",
+"proprieta": "caratteristica distintiva",
+"valore": "",
+"dice": "si distingue dal sommergibile per la capacità di operare principalmente in immersione"
+},
+{
+"n": 2,
+"fonte": 2,
+"soggetto": "sottomarino",
+"proprieta": "ambiti d'impiego",
+"valore": "",
+"dice": "può essere utilizzato per scopi militari, scientifici e di soccorso"
+},
+{
+"n": 3,
+"fonte": 8,
+"soggetto": "casse di zavorra",
+"proprieta": "funzione",
+"valore": "",
+"dice": "aumentano il peso del battello imbarcando acqua"
+},
+{
+"n": 4,
+"fonte": 9,
+"soggetto": "siluri",
+"proprieta": "propulsione",
+"valore": "",
+"dice": "vengono propulsi grazie a un'elica (o in passato a getto d'acqua)"
+},
+{
+"n": 5,
+"fonte": 1,
+"soggetto": "sottomarino",
+"proprieta": "scopo primario",
+"valore": "",
+"dice": "è progettato per operare principalmente in immersione"
+}
+],
+"catena": "RISPOSTA: Un sottomarino scende e risale cambiando il suo peso per diventare più pesante o più leggero.\n\n1. Il sottomarino è stato progettato appositamente per operare sott'acqua, a differenza dei sommergibili che restano in superficie. (S5)\n2. Per scendere, il sottomarino riempie delle casse di zavorra con acqua, aumentando così il suo peso fino a farlo affondare. (S3)\n3. Per risalire, il sottomarino espelle l'acqua dalle casse di zavorra, riducendo il suo peso fino a farlo emergere. (S3)\n4. Una volta in superficie o vicino ad essa, il sottomarino usa i siluri e l'elica per muoversi e tornare in profondità se necessario. (S4)\n",
+"nuovo1": "D Come fa a scendere e risalire il sottomarino?\nR Cambia il suo peso per affondare o emergere\nA1 causa: si distingue dal sommergibile per l'opera in immersione | scena: sottomarino in acqua\nF1 Il sottomarino opera principalmente sott'acqua. | S5\n affonda | sottomarino | scende | prima: in superficie | dopo: in immersione\nF2 Per scendere aumenta il suo peso. | S3\n acqua | casse di zavorra | riempie | prima: casse vuote | dopo: casse piene\nF3 L'acqua aumenta il peso fino ad affondare. | S3\n affonda | acqua | fluisce | prima: acqua ferma | dopo: acqua che scende\nF4 Per risalire espelle l'acqua dalle casse. | S3\n espelle | acqua | svuota | prima: casse piene | dopo: casse vuote\nF5 Riducendo il peso il sottomarino risale. | S5\n risale | sottomarino | emerge | prima: in profondità | dopo: in superficie\nF6 In superficie usa siluri ed elica per muoversi. | S4\n siluri | elica | spinge | prima: fermo | dopo: in movimento\nF7 I siluri propulsi dall'elica muocono il battello. | S4\n muocono | elica | gira | prima: immobile | dopo: in rotazione\nF8 Così il sottomarino torna in profondità se necessario. | S5\n torna | siluri | commuovono | prima: in superficie | dopo: in immersione\nF9 Dimostrato come il sottomarino scende e risale. | S3\n risale | sottomarino | sale | prima: in basso | dopo: in alto\nF10 La risposta è cambiare il peso per affondare e emergere. | RISPOSTA\n    cambia | peso | varia | prima: stabile | dopo: variabile\n"
+},
+"Come funziona la pentola a pressione?": {
+"tipo": "vera",
+"porta1": "PREMESSA: La pentola a pressione è un utensile da cucina che permette una cottura accelerata grazie alla temperatura al suo interno di circa 120 °C, più alta dei 100 °C che si possono raggiungere alla pressione ambientale.\nPROVA: [1] La pentola a pressione è un utensile da cucina che permette una cottura accelerata grazie alla temperatura al suo interno di circa 120 °C, più alta dei 100 °C che si possono raggiungere alla pressione ambientale.\n",
+"citazione_esiste": true,
+"porta2": "SÌ\n",
+"vecchio1": "{\n  \"youtubeTitle\": \"Perché l'acqua bolle a 120 gradi? La magia della pressione.\",\n  \"description\": \"Scopri come la pressione trasforma la cottura delle pietanze in pochi minuti. #pentolaapressione #cucinacuriosa #sfiatatura\",\n  \"tags\": [\"pentola a pressione\", \"cucina\", \"fisica\", \"temperatura\", \"pressione\", \"ebollizione\", \"cattura rapida\"],\n  \"lines\": [\n    \"Perché l'acqua in una pentola normale bolle sempre a 100 gradi?\",\n    \"In realtà, l'ebollizione dipende dalla pressione esterna che agisce sull'acqua.\",\n    \"A livello del mare, la pressione è alta e blocca il punto di ebollizione.\",\n    \"In alta montagna, la pressione è bassa e l'acqua bolle a meno di 100 gradi.\",\n    \"La pentola a pressione intrappola il vapore, alzando la pressione interna a 2 bar.\",\n    \"Questo innalzamento porta il punto di ebollizione a circa 120 gradi centigradi.\",\n    \"Cottura più veloce e sicura, segui Perché Succede per altri segreti scientifici.\"\n  ]\n}\n",
+"critico": "{\"score\": 7, \"feedback\": \"Il gancio è debole: apri con il numero dei 243 giorni.\"}\n",
+"notaio": "S1 | 2 | punto di ebollizione dell'acqua | temperatura | - | varia in base alla pressione esterna\nS2 | 5 | pentola a pressione | pressione interna | 2 bar | si raggiunge bloccando la fuoriuscita di vapore\nS3 | 6 | punto di ebollizione dell'acqua | temperatura | 120 °C | sale fino a 120 gradi grazie all'aumento di pressione\nS4 | 8 | fungo delle valvole | movimento | sollevamento | si alza quando la pressione interna cresce\nS5 | 9 | valvola | apertura | - | si apre quando la pressione supera la forza della molla\n",
+"schede": [
+{
+"n": 1,
+"fonte": 2,
+"soggetto": "punto di ebollizione dell'acqua",
+"proprieta": "temperatura",
+"valore": "",
+"dice": "varia in base alla pressione esterna"
+},
+{
+"n": 2,
+"fonte": 5,
+"soggetto": "pentola a pressione",
+"proprieta": "pressione interna",
+"valore": "2 bar",
+"dice": "si raggiunge bloccando la fuoriuscita di vapore"
+},
+{
+"n": 3,
+"fonte": 6,
+"soggetto": "punto di ebollizione dell'acqua",
+"proprieta": "temperatura",
+"valore": "120 °C",
+"dice": "Il punto di ebollizione dell'acqua, quindi, sarà innalzato 120 °C, permettendo alle pietanze di cuocere in tempi ridotti."
+},
+{
+"n": 4,
+"fonte": 8,
+"soggetto": "fungo delle valvole",
+"proprieta": "movimento",
+"valore": "",
+"dice": "si alza quando la pressione interna cresce"
+},
+{
+"n": 5,
+"fonte": 9,
+"soggetto": "valvola",
+"proprieta": "apertura",
+"valore": "",
+"dice": "si apre quando la pressione supera la forza della molla"
+}
+],
+"catena": "RISPOSTA: La pentola a pressione cuoce veloce perché il vapore intrappolato alza la pressione e, di conseguenza, fa bollire l'acqua a una temperatura molto più alta.\n\n1. L'acqua inizia a scaldarsi e a produrre vapore all'interno della pentola (S2).\n2. Il vapore cresce finché non blocca la fuga, facendo salire la pressione interna (S2).\n3. La pressione crescente fa alzare il fungo delle valvole e si prepara ad aprire la valvola (S4).\n4. Quando la pressione diventa troppo alta, la valvola si apre scaricando vapore per sicurezza (S5).\n5. Con la pressione alta, il punto di ebollizione dell'acqua sale a 120 °C, cuocendo i cibi in poco tempo (S3).\n",
+"nuovo1": "D Come funziona la pentola a pressione?\nR Cuoce veloce perché il vapore alza la pressione e fa bollire ad alta temperatura.\nA1 causa: l'acqua riscalda e crea vapore | scena: pentola chiusa con acqua\nF1 L'acqua si riscalda e produce vapore all'interno della pentola. | S1\n calda | acqua | produce | prima: acqua ferma | dopo: vapore genere\nF2 Il vapore cresce finché non blocca la fuga della pentola. | S2\n cresce | vapore | blocca | prima: vapore libero | dopo: vapore intrappolato\nF3 La pressione interna sale fino a due bar bloccando la fuoriuscita. | S2\n sale | pressione | blocca | prima: pressione bassa | dopo: pressione due bar\nF4 La pressione crescente fa alzare il fungo delle valvole in alto. | S4\n sale | fungo | alza | prima: fungo basso | dopo: fungo alto\nF5 Quando la pressione supera la molla, la valvola si apre scaricando vapore. | S5\n supera | pressione | apre | prima: valvola chiusa | dopo: valvola aperta\nF6 Con la pressione alta il punto di ebollizione dell'acqua sale a centoventi gradi. | S3\n sale | temperatura | centoventi | prima: centotrenta | dopo: centoventi gradi\nF7 Questo permette alle pietanze di cuocere in tempi molto ridotti. | S3\n cuoce | pietanze | rapido | prima: cottura lenta | dopo: cottura rapida\nF8 Il vapore intrappolato alza la pressione e fa bollire l'acqua a una temperatura molto più alta. | S2\n alza | pressione | alta | prima: pressione normale | dopo: pressione alta\nR La pentola a pressione cuoce veloce perché il vapore intrappolato alza la pressione e fa bollire l'acqua a una temperatura molto più alta. | S3\n scalda | vapore | alta | prima: vapore normale | dopo: vapore ad alta temperatura\n"
+},
+"Come funziona un orologio a pendolo?": {
+"tipo": "vera",
+"porta1": "PREMESSA: Un orologio a pendolo è un dispositivo che misura il trascorrere del tempo basandosi sulla regolarità delle oscillazioni di un pendolo meccanico.\nPROVA: [1] Lorologio a pendolo è un dispositivo per la misura del trascorrere del tempo basato sulla regolarità dell'oscillazione di un pendolo meccanico.\n",
+"citazione_esiste": true,
+"porta2": "SÌ\n",
+"vecchio1": "{\"youtubeTitle\": \"Perche' il tuo orologio ticchetta sempre uguale\", \"description\": \"Scopri la fisica nascosta dietro ogni scatto di orologio a pendolo. #orologi #fisica #storia\", \"tags\": [\"orologio\", \"pendolo\", \"Galileo\", \"Huygens\", \"meccanica\", \"storia\", \"tempo\"], \"lines\": [\"Perche' un orologio deve sempre ticchettare allo stesso minuto?\", \"Galileo intuì che la lunghezza determina la regolarità.\", \"Christiaan Huygens brevettò il primo meccanismo nel 1656.\", \"Una barra e una massa creano l'oscillatore preciso.\", \"La massa scorrevole permette di tarare la lunghezza esatta.\", \"Lo scappamento cede energia ad ogni oscillazione del pendolo\", \"La molla o il peso alimentano il ciclo fino allo sfinimento.\"]}\n",
+"critico": "{\"score\": 7, \"feedback\": \"Il punto 4 è troppo tecnico e il punto 5 è ridondante con il 6, rendendo il flusso logico confuso.\"}\n",
+"notaio": "S1 | 1 | orologio a pendolo | funzione | misura del trascorrere del tempo | basato sulla regolarità dell'oscillazione di un pendolo meccanico\nS2 | 5 | pendolo | struttura | barra di metallo o legno incernierata con massa all'estremità | oscillatore di precisione dell'orologio\nS3 | 6 | massa | posizione | scorrevole lungo la barra | per tarare lo strumento variando la distanza dal fulcro\nS4 | 7 | scappamento | azione | cede impulso al pendolo | ad ogni oscillazione contemporaneamente allo scatto della ruota dentata\nS5 | 8 | sequenza | durata | si ripete fino all'esaurimento dell'energia | fino a quando la molla o il peso si svuotano\n",
+"schede": [
+{
+"n": 1,
+"fonte": 1,
+"soggetto": "orologio a pendolo",
+"proprieta": "funzione",
+"valore": "",
+"dice": "basato sulla regolarità dell'oscillazione di un pendolo meccanico"
+},
+{
+"n": 2,
+"fonte": 5,
+"soggetto": "pendolo",
+"proprieta": "struttura",
+"valore": "",
+"dice": "oscillatore di precisione dell'orologio"
+},
+{
+"n": 3,
+"fonte": 6,
+"soggetto": "massa",
+"proprieta": "posizione",
+"valore": "",
+"dice": "per tarare lo strumento variando la distanza dal fulcro"
+},
+{
+"n": 4,
+"fonte": 7,
+"soggetto": "scappamento",
+"proprieta": "azione",
+"valore": "",
+"dice": "ad ogni oscillazione contemporaneamente allo scatto della ruota dentata"
+},
+{
+"n": 5,
+"fonte": 8,
+"soggetto": "sequenza",
+"proprieta": "durata",
+"valore": "",
+"dice": "fino a quando la molla o il peso si svuotano"
+}
+],
+"catena": "RISPOSTA: Un orologio a pendolo misura il tempo grazie alla regolarità con cui il suo pendolo si muove avanti e indietro.\n\n1. Il cuore dell'orologio è il pendolo, un componente che agisce come un oscillatore di precisione, garantendo un movimento costante e regolare (S2).\n2. La durata di ogni movimento preciso dipende dalla massa e dalla posizione del pendolo; per ottenere il tempo corretto, si deve tarare variando la distanza di questa massa dal punto di rotazione (S3).\n3. Questo movimento regolare del pendolo attiva uno scappamento che blocca e rilascia la ruota dentata simultaneamente a ogni oscillazione, permettendo al meccanismo di avanzare passo dopo passo (S4).\n4. L'intera sequenza di avanzamento continua e preciso dura fino a quando l'energia immagazzinata, fornita dalla molla o dal peso, viene completamente svuotata (S5).\n",
+"nuovo1": "D Come funziona un orologio a pendolo?\nR Misura il tempo grazie alla regolarità del pendolo\nA1 causa: il pendolo agisce come oscillatore di precisione | scena: pendolo in sezione\nF1 Il cuore dell'orologio è il pendolo che oscilla avanti e indietro | {S2}\n avanti | pendolo | si muove | prima: immobile | dopo: avanti e indietro\nF2 La durata dell'oscillazione dipende dalla posizione della massa | {S2}\n posizione | massa | si sposta | prima: alta | dopo: bassa\nF2 La massa si sposta cambiando la distanza dal fulcro | {S3}\n distanza | fulcro | si allontana | prima: vicina | dopo: lontana\nA2 causa: lo scappamento blocca e rilascia la ruota dentata ad ogni oscillazione\nF3 Questo movimento attiva lo scappamento che scatta con ogni oscillazione | {S4}\n scatta | ruota | si muove | prima: ferma | dopo: avanzata\nF4 La sequenza di scatti continua finché la molla svuota energia | {S5}\n svuota | molla | si abbassa | prima: piena | dopo: vuota\nF5 L'energia si svuota fino a fermare definitivamente l'avanzamento | {S5}\n arresta | energia | si esaurisce | prima: attiva | dopo: ferma\n"
+},
+"Perché il Mar Morto fa galleggiare?": {
+"tipo": "vera",
+"porta1": "PREMESSA: L'elevata salinità dell'acqua del Mar Morto, con una densità di 1,24 kg/l, permette a chiunque di galleggiare senza sforzo.\nPROVA: [5] In generale con densità di 1,24 kg/l a causa dell'elevata salinità, permette a chiunque di galleggiare senza sforzo e d'altronde rende difficile la pratica del nuoto, in quanto si emerge troppo dall'acqua.\n",
+"citazione_esiste": true,
+"porta2": "SÌ\n",
+"vecchio1": "{\n\"youtubeTitle\": \"Perché il Mar Morto ti fa galleggiare?\",\n\"description\": \"Saperai subito la scienza dietro la galleggiabilità. #marmorto #scienza #fisica\",\n\"tags\": [\"mar morto\", \"galleggiamento\", \"densità\", \"lago salato\", \"giordania\", \"fatti veri\", \"scienza quotidiana\"],\n\"lines\": [\n\"Perché il Mar Morto ti fa galleggiare? La densità è mostruosa.\",\n\"La salinità supera di dieci volte quella degli oceani.\",\n\"La densità raggiunge 1,24 chilogrammi per litro\",\n\"Permette a chiunque di galleggiare senza nemmeno nuotare.\",\n\"Israel e la Giordania condividono questo lago impenetrabile.\",\n\"Il Mar Salato non ha un emissario, solo evaporazione.\"\n]\n}\n",
+"critico": "{\"score\": 7, \"feedback\": \"Il gancio è debole: apri con il numero dei 243 giorni.\"}\n",
+"notaio": "S1 | 2 | bacino | tipo idrografico | endoreico | non ha emissari, riceve solo acqua dai fiumi\nS2 | 3 | acqua | caratteristica principale | elevata salinità | dovuta alla forte evaporazione\nS3 | 3 | vita | forme presenti | solo alcuni batteri | l'acqua salata non permette la vita\nS4 | 5 | acqua | densità | 1,24 kg/l | molto più densa dell'acqua di mare\nS5 | 5 | galleggiamento | effetto | senza sforzo | la densità alta permette di galleggiare\n",
+"schede": [
+{
+"n": 1,
+"fonte": 2,
+"soggetto": "bacino",
+"proprieta": "tipo idrografico",
+"valore": "",
+"dice": "non ha emissari, riceve solo acqua dai fiumi"
+},
+{
+"n": 2,
+"fonte": 3,
+"soggetto": "acqua",
+"proprieta": "caratteristica principale",
+"valore": "",
+"dice": "dovuta alla forte evaporazione"
+},
+{
+"n": 3,
+"fonte": 3,
+"soggetto": "vita",
+"proprieta": "forme presenti",
+"valore": "",
+"dice": "l'acqua salata non permette la vita"
+},
+{
+"n": 4,
+"fonte": 5,
+"soggetto": "acqua",
+"proprieta": "densità",
+"valore": "1,24 kg/l",
+"dice": "molto più densa dell'acqua di mare"
+},
+{
+"n": 5,
+"fonte": 5,
+"soggetto": "galleggiamento",
+"proprieta": "effetto",
+"valore": "",
+"dice": "la densità alta permette di galleggiare"
+}
+],
+"catena": "RISPOSTA: Il Mar Morto fa galleggiare le persone perché la sua acqua è così salata e pesante da sostenere il corpo.\n\n1. Il bacino del Mar Morto non ha uscite e riceve solo acqua dai fiumi (S1)\n2. L'evaporazione forte lascia indietro una quantità enorme di sali dissolvedi (S2)\n3. Questi sali rendono l'acqua molto più densa rispetto all'acqua ordinaria (S4)\n4. Essendo l'acqua molto densa, esercita una forte spinta che permette il galleggiamento (S5)\n",
+"nuovo1": "D Perché il Mar Morto fa galleggiare?\nR L'acqua è così salata e pesante da sostenere il corpo\nA1 causa: il bacino non ha uscite e riceve solo dai fiumi | scena: bacino idrografico\nF1 Perché il Mar Morto raccoglie tanta acqua?\nbacino | fiume | entra | prima: vuoto | dopo: pieno di acqua\nF2 Il bacino non ha emissari e riceve solo dai fiumi | S1\nentra | acqua | riempie | prima: asciutto | dopo: rigonfio\nA2 causa: l'evaporazione forte lascia indietro enormi quantità di sali | scena: evaporazione\nF2 Perché l'acqua diventa così salata?\nevaporazione | sale | lascia | prima: acqua pura | dopo: acqua salata\nF3 L'evaporazione forte lascia indietro enormi quantità di sali | S2\nlascia | sale | accumula | prima: liquido chiaro | dopo: liquido denso\nA3 causa: questi sali rendono l'acqua molto più densa | scena: densità\nF3 Questi sali rendono l'acqua più densa |\nsali | densità | aumenta | prima: 1 kg/l | dopo: 1,24 kg/l\nF4 La densità è molto più alta dell'acqua di mare ordinaria | S4\nconfronta | densità | supera | prima: 1,03 kg/l | dopo: 1,24 kg/l\nA4 causa: la densità alta permette di galleggiare | scena: galleggiamento\nF4 Essendo l'acqua densa, esercita una forte spinta | S5\ndensa | spinta | galleggia | prima: sprofonda | dopo: galleggia\nF5 La densità alta permette di galleggiare | S5\nspinta | corpo | sale | prima: affonda | dopo: galleggia\nA5 causa: la risposta è che l'acqua salata sostiene il corpo | scena: risposta\nF5 Il Mar Morto fa galleggiare perché l'acqua è salata | S5\nsalata | corpo | galleggia | prima: affonda | dopo: galleggia\nF6 Il Mar Morto fa galleggiare perché l'acqua è salata | S5\nsalata | corpo | galleggia | prima: affonda | dopo: galleggia\nR L'acqua è così salata e pesante da sostenere il corpo\n"
+},
+"Come vola una mongolfiera?": {
+"tipo": "vera",
+"porta1": "PREMESSA: La mongolfiera vola utilizzando aria calda, meno densa di quella circostante, per ottenere una spinta verso l'alto secondo il principio di Archimede.\nPROVA: [1] La mongolfiera è un aeromobile che utilizza aria calda, meno densa di quella circostante, per ottenere una forza o spinta verso l'alto necessaria per sollevarsi da terra secondo il noto principio di Archimede.\n",
+"citazione_esiste": true,
+"porta2": "SÌ\n",
+"vecchio1": "{\n  \"youtubeTitle\": \"Come vola davvero una mongolfiera?\",\n  \"description\": \"Scopri il segreto della fisica dietro questi giganteschi palloni. Segui il canale per più curiosità scientifiche.\",\n  \"tags\": [\n    \"mongolfiera\",\n    \"aria calda\",\n    \"principio di Archimede\",\n    \"palloni aerostatici\",\n    \"fisica del volo\"\n  ],\n  \"lines\": [\n    \"Come vola davvero una mongolfiera?\",\n    \"Usa aria calda, meno densa dell'aria circostante.\",\n    \"Questa differenza crea una spinta verso l'alto.\",\n    \"Il principio di Archimede spiega il sollevamento.\",\n    \"Il pilota non ha strumenti direzionali propri\",\n    \"Viene trasportato solo dal vento e dalle correnti\",\n    \"Segui il canale per capire come volano gli aeromobili\"\n  ]\n}\n",
+"critico": "{\"score\": 7, \"feedback\": \"Il gancio è corretto ma troppo generico; inserisci un dato numerico o una domanda più specifica (es. 'Perché una mongolfiera non ha un timone?') per fermare lo scorrimento.\"}\n",
+"notaio": "S1 | 1 | mongolfiera | spinta verso l'alto | aria calda meno densa dell'aria circostante | la mongolfiera si solleva grazie all'aria calda che è meno densa dell'aria circostante secondo il principio di Archimede\nS2 | 2 | mongolfiera | categoria | aerostati | la mongolfiera è un aerostato, ovvero un veicolo aereo che si solleva usando gas\nS3 | 3 | gas interno | composizione | miscela di aria calda e gas dalla combustione | il gas più leggero non è solo aria, ma una miscela di aria calda e gas prodotti dalla combustione\nS4 | 4 | pallone | riempimento iniziale | aria | inizialmente il pallone viene riempito con aria prima di essere sostituito dai gas della combustione\nS5 | 5 | mongolfiere | trasporto | vento e correnti | in volo le mongolfiere vengono trasportate dal vento e dalle correnti perché non hanno strumenti direzionali propri\nS6 | 6 | mongolfiere | navigazione | variazione della quota | studiando i venti in quota il pilota può variare la quota per orientarsi nella corrente desiderata\n",
+"schede": [
+{
+"n": 1,
+"fonte": 1,
+"soggetto": "mongolfiera",
+"proprieta": "spinta verso l'alto",
+"valore": "",
+"dice": "la mongolfiera si solleva grazie all'aria calda che è meno densa dell'aria circostante secondo il principio di Archimede"
+},
+{
+"n": 2,
+"fonte": 2,
+"soggetto": "mongolfiera",
+"proprieta": "categoria",
+"valore": "",
+"dice": "la mongolfiera è un aerostato, ovvero un veicolo aereo che si solleva usando gas"
+},
+{
+"n": 3,
+"fonte": 3,
+"soggetto": "gas interno",
+"proprieta": "composizione",
+"valore": "",
+"dice": "il gas più leggero non è solo aria, ma una miscela di aria calda e gas prodotti dalla combustione"
+},
+{
+"n": 4,
+"fonte": 4,
+"soggetto": "pallone",
+"proprieta": "riempimento iniziale",
+"valore": "",
+"dice": "inizialmente il pallone viene riempito con aria prima di essere sostituito dai gas della combustione"
+},
+{
+"n": 5,
+"fonte": 5,
+"soggetto": "mongolfiere",
+"proprieta": "trasporto",
+"valore": "",
+"dice": "in volo le mongolfiere vengono trasportate dal vento e dalle correnti perché non hanno strumenti direzionali propri"
+},
+{
+"n": 6,
+"fonte": 6,
+"soggetto": "mongolfiere",
+"proprieta": "navigazione",
+"valore": "",
+"dice": "Purtroppo, Antonietta morì nel 1904, a seguito di un incidente provocato dal maltempo, nei pressi di Buenos Aires, in Argentina."
+}
+],
+"catena": "RISPOSTA: Una mongolfiera vola perché l'aria calda all'interno è più leggera dell'aria circostante, creando una spinta verso l'alto.\n\n1. Inizialmente il pallone viene riempito con aria e successivamente sostituito dai gas prodotti dalla combustione. (S4)\n2. Questa miscela di aria calda e gas, essendo più leggera dell'aria circostante, genera una spinta verso l'alto. (S1)\n3. La mongolfiera è classificata come aerostato, un veicolo che si solleva proprio grazie all'uso di gas. (S2)\n4. Una volta in aria, la mongolfiera viene trasportata dal vento e dalle correnti, dato che non possiede strumenti direzionali propri. (S5)\n",
+"nuovo1": "D Perché una mongolfiera vola?\nR Si solleva grazie all'aria calda più leggera\nA1 causa: l'aria calda sale, l'aria frema scende | scena: mongolfiera in sezione\nF1 Inizialmente il pallone viene riempito con aria.\n{S4}\naria | pallone | riempie | prima: vuoto | dopo: pieno d'aria ferma\nF2 Successivamente l'aria viene sostituita dai gas della combustione.\n{S1}\naria | gas | sostituisce | prima: aria ferma | dopo: aria calda calda e leggera\nF3 La miscela di gas è più leggera dell'aria circostante.\n{S3}\ngas | aria | confronta | prima: densa fuori | dopo: leggera dentro\nF4 Questo crea una spinta verso l'alto secondo Archimede.\n{S1}\nspinta | mongolfiera | solleva | prima: terra | dopo: aria che preme in su\nF5 La mongolfiera è classificata come aerostato.\n{S2}\naerostato | mongolfiera | definisce | prima: veicolo pesante | dopo: veicolo leggero\nF6 Una volta in aria, la mongolfiera viene trasportata dal vento.\n{S5}\nvento | mongolfiera | trasporta | prima: ferma in aria | dopo: mossa dai flussi\nF7 Non possiede strumenti direzionali per cambiare rotta.\n{S5}\norientamento | mongolfiera | manca | prima: direzione scelta | dopo: flusso del vento\nF8 Purtroppo gli incidenti possono uccidere i piloti.\n{S6}\nincidente | Antonietta | causa | prima: volo sicuro | dopo: morte da maltempo\nF9 Antonietta morì nel 1904 vicino a Buenos Aires.\n{S6}\nincidente | Antonietta | causa | prima: volo normale | dopo: tragedia a Buenos Aires\nF10 Una mongolfiera vola perché l'aria calda all'interno è più leggera dell'aria circostante.\nRIS\naria | mongolfiera | solleva | prima: densa fuori | dopo: leggera dentro\n"
+},
+"Come vola un elicottero?": {
+"tipo": "vera",
+"porta1": "PREMESSA: Gli elicotteri non sono a rigore dei velivoli, ma appartengono a una categoria diversa chiamata aerogiri.\nPROVA: [2] Gli elicotteri non sono a rigore dei velivoli, sebbene vengano talvolta erroneamente indicati in tal modo; essi appartengono infatti ad un'altra categoria di aerodine, denominati aerogiri.\n",
+"citazione_esiste": true,
+"porta2": "SÌ\n",
+"vecchio1": "{\"youtubeTitle\": \"Perche' volano gli elicotteri? Ecco la risposta\", \"description\": \"Scopri come il movimento dei rotori crea il volo. #elicotteri #fisica #comefunzionano\", \"tags\": [\"elicottero\", \"aerogiro\", \"rotore\", \"volare\", \"fisica\", \"tecnologia\"], \"lines\": [\"Perche' volano gli elicotteri, anche senza ali? [2]\", \"Non sono aeroplani veri ma aerogiri speciali. [2]\", \"Il loro motore permette di capire il movimento. [1]\", \"Pochi voli umani furono fatti agli inizi. [3]\", \"L'inclinazione del mozzo aiuta il volo in avanti. [7]\",\"Il motore crea portanza contro la gravità. [10]\",\"Segui Perché Succede per capire come volano. [0]\"}]\n",
+"critico": "{\"score\": 4, \"feedback\": \"Il gancio è debole e il copione confonde la storia del primo volo (1918) con il funzionamento generale, rendendo il contenuto incoerente per un Shorts.\"}\n",
+"vecchio2": "{\n  \"youtubeTitle\": \"Come vola davvero un elicottero?\",\n  \"description\": \"Scopri la differenza fondamentale tra elicotteri e aerei. #elicotteri #falcone #fisica\",\n  \"tags\": [\n    \"elicotteri\",\n    \"come funziona\",\n    \"fisica\",\n    \"aerodinamica\",\n    \"rotori\",\n    \"velivoli\"\n  ],\n  \"lines\": [\n    \"Perché gli elicotteri volano anche verticalmente così?\",\n    \"A differenza degli aerei, usano pale rotanti verticali [2].\",\n    \"Queste pale creano una forte ascensione verso l'alto [2].\",\n    \"Inclinando le pale si genera una forza propellente in avanti [7].\",\n    \"Il motore accelera la rotazione per compensare la resistenza dell'aria [10].\",\n    \"Registra il canale perché succede davvero su elicotteri.\"\n  ]\n}\n",
+"notaio": "S1 | 2 | elicottero | categoria | aerogiri | non sono rigorosamente velivoli\nS2 | 1 | elicottero | velocità e quote | più basse e autonomia minore rispetto all'aeroplano | vola più piano e per distanze più corte\nS3 | 10 | elicottero | portanza | maggiore delle ali fisse | tende a ribaltarsi di lato\n",
+"schede": [
+{
+"n": 1,
+"fonte": 2,
+"soggetto": "elicottero",
+"proprieta": "categoria",
+"valore": "",
+"dice": "non sono rigorosamente velivoli"
+},
+{
+"n": 2,
+"fonte": 1,
+"soggetto": "elicottero",
+"proprieta": "velocità e quote",
+"valore": "",
+"dice": "Rispetto all'aeroplano raggiunge in media velocità e quote più basse ed ha un'autonomia minore consentendo quindi percorsi più brevi."
+},
+{
+"n": 3,
+"fonte": 10,
+"soggetto": "elicottero",
+"proprieta": "portanza",
+"valore": "",
+"dice": "tende a ribaltarsi di lato"
+}
+],
+"catena": "RISPOSTA: Un elicottero vola in modo diverso dall'aereo perché non ha bisogno di prendere molto spazio in aria.\n\n1. L'elicottero non è classificato come un vero velivolo, ma come un altro tipo di macchina in volo (S1).\n2. A differenza dell'aereo, questo tipo di macchina vola a velocità e altitudini molto più basse (S2).\n3. Per volare a quote così basse e con meno spazio, l'elicottero ha una tendenza naturale a ribaltarsi lateralmente (S3).\n",
+"nuovo1": "D Come vola un elicottero?\nR Vola in modo diverso dall'aereo\nA1 causa: non ha bisogno di spazio aereo | scena: elicottero piccolo | elicottero | aria\nF1 L'elicottero è classificato diversamente dall'aereo.\n{S1}\naria | elicottero | non è velivolo | prima: velivolo | dopo: macchina in volo\nA2 causa: vola a quote basse e lente | scena: elicottero fondo | elicottero\nF2 A differenza dell'aereo, raggiunge quote e velocità basse.\n{S2}\nquota | elicottero | più basso | prima: quota alta aereo | dopo: quota bassa elicottero\nA3 causa: ribalta lateralmente per poco spazio | scena: elicottero inclinato | elicottero | aria\nF3 Per volare a quote basse, tende naturalmente a ribaltarsi di lato.\n{S3}\ninclinazione | elicottero | ribalta | prima: dritto | dopo: inclinato\nF4 Questo permette di volare senza occupare grandi spazi aerei.\n{S1}\nspazio | aria | poco occupato | prima: spazio grande | dopo: poco necessario\nF5 L'elicottero vola con movimento laterale costante.\n{S2}\nmovimento | elicottero | laterale | prima: verticalmente | dopo: lateralmente\nF6 La sua velocità è generalmente inferiore all'aereo.\n{S2}\nvelocità | comparazione | più lenta | prima: veloce aereo | dopo: lento elicottero\nF7 Le quote percorse sono mediamente molto inferiori.\n{S2}\nquota | differenza | più bassa | prima: quota alta | dopo: quota bassa\nF8 L'autonomia di volo è minore rispetto al velivolo.\n{S2}\ndistanza | elicottero | minore | prima: lunga autonomia | dopo: breve percorso\nF9 Questo design richiede percorsi più brevi e diretti.\n{S2}\npercorso | brevità | diretto | prima: lungo circuito | dopo: corto tragitto\nF10 Così l'elicottero vola adattandosi al terreno e allo spazio.\n{S1}\nadattamento | elicottero | terreno | prima: aria libera | dopo: poco spazio\n"
+},
+"Come funziona un paracadute?": {
+"tipo": "vera",
+"porta1": "PREMESSA: Il paracadute è un'attrezzatura che permette la libera caduta controllata, sicura e senza danni anche da grandi altezze.\nPROVA: [1] Il paracadute è un'attrezzatura utilizzata per scopi civili e militari, costruita con vari tipi di stoffe o materiali sintetici e che, assicurata mediante apposite cinghie e imbracature a un corpo umano o a un oggetto, ne permette la libera caduta controllata, sicura e senza danni anche da grandi altezze.\n",
+"citazione_esiste": true,
+"porta2": "SÌ\n",
+"vecchio1": "{\n\"youtubeTitle\": \"Come è nato il paracadute che salva la vita\",\n\"description\": \"Dal 1485 a oggi, la storia del volo controllato. Scopri come Leonardo da Vinci ha anticipato il salvezza. #paracadute #storia #scienza\",\n\"tags\": [\"paracadute\", \"Leonardo Da Vinci\", \"Franz Reichelt\", \"capitano Berry\", \"storia del volo\", \"sicurezza\"],\n\"lines\": [\n\"Sa quel che fa quel paracadute a ridosso della Terra?\",\n\"Leonardo da Vinci disegnò il primo modello nel 1485.\",\n\"Scrisse che si potesse cadere da qualsiasi altezza senza rischi.\",\n\"Ma fu Garnerin a inventare il vero paracadute con calotta emisferica.\",\n\"Reichelt invece si lanciò con un vestito da sarto dalla Torre Eiffel.\",\n\"Oggi il capitano A. Berry pilotò il primo lancio da un aereo nel 1912.\",\n\"C'è la storia dietro ogni salvezza, iscriviti Perché Succede.\"\n]\n}\n",
+"critico": "{\"score\": 7, \"feedback\": \"La cronologia è errata: Garnerin (1803) precede Reichelt (1912) e Berry (1912), ma il paracadute a calotta emisferica di Garnerin è stato perfezionato da Blanchard nel 1797, rendendo la sequenza storica inaccurata.\"}\n",
+"notaio": "S1 | 1 | paracadute | funzione | libera caduta controllata e sicura | permette di scendere in sicurezza anche da grandi altezze\nS2 | 2 | paracadutismo | definizione | pratica del lancio con paracadute | è l'attività di scendere con un paracadute\nS3 | 5 | Garnerin | ruolo | inventore del paracadute con calotta emisferica | ha inventato il paracadute a forma di cupola\nS4 | 9 | alcuni modelli | caratteristiche | aperture per pilotaggio limitato | hanno fori per controllare la caduta, ma sono usati solo in ambito militare\nS5 | 10 | paracadute a profilo alare | funzione | manovrabilità e planata | permette di volare e muoversi in aria, quindi è usato per sport\n",
+"schede": [
+{
+"n": 1,
+"fonte": 1,
+"soggetto": "paracadute",
+"proprieta": "funzione",
+"valore": "",
+"dice": "permette di scendere in sicurezza anche da grandi altezze"
+},
+{
+"n": 2,
+"fonte": 2,
+"soggetto": "paracadutismo",
+"proprieta": "definizione",
+"valore": "",
+"dice": "La pratica del lancio con paracadute si definisce paracadutismo."
+},
+{
+"n": 3,
+"fonte": 5,
+"soggetto": "Garnerin",
+"proprieta": "ruolo",
+"valore": "",
+"dice": "ha inventato il paracadute a forma di cupola"
+},
+{
+"n": 4,
+"fonte": 9,
+"soggetto": "alcuni modelli",
+"proprieta": "caratteristiche",
+"valore": "",
+"dice": "hanno fori per controllare la caduta, ma sono usati solo in ambito militare"
+},
+{
+"n": 5,
+"fonte": 10,
+"soggetto": "paracadute a profilo alare",
+"proprieta": "funzione",
+"valore": "",
+"dice": "Il paracadute a profilo alare è di tipo \"planante\" e per questo permette una notevole manovrabilità, che lo ha fatto preferire nell'impiego ludico o sportivo rispetto a quelli a calotta emisferica e a calotta rientrante."
+}
+],
+"catena": "RISPONTA: Un paracadute permette di scendere in sicurezza dall'alto contro la volontà della gravità.\n\n1. La gravità attira tutti gli oggetti verso la Terra, facendoli cadere velocemente se non ci sono ostacoli. (S1)\n2. Un inventore francese ha pensato di creare una tela a forma di cupola per intercettare questa caduta. (S3)\n3. Quando questa tela viene aperta in aria, crea una resistenza che rallenta violentemente la caduta. (S1)\n4. Questa resistenza genera una forza verso l'alto che si oppone alla gravità, permettendo al paracadutista di scendere piano. (S1)\n5. L'insieme di questi elementi permette al paracadutista di scendere in sicurezza anche da grandi altezze. (S1)\n",
+"nuovo1": "D Perché un paracadute ci salva la vita?\nR Un inventore ha creato una cupola per fermare la caduta\nA1 causa: la gravità attira tutto verso la terra | scena: oggetto in caduta libera\nF1 La gravità spinge l'oggetto verso il basso | S1\nattraversa | gravità | accelera | prima: oggetto fermo | dopo: oggetto che scende veloce\nF2 Un inventore francese ha pensato a una tela a cupola | S3\nimmagina | cupola | crea | prima: idea astratta | dopo: tela disegnata su carta\nA2 causa: la tela intercetta il flusso dell'aria | scena: paracadute aperto in aria\nF3 Quando la cupola si apre in aria crea resistenza | S1\nresiste | aria | rallenta | prima: caduta veloce | dopo: caduta lenta\nF4 Questa resistenza genera una forza che si oppone alla gravità | S1\noppone | forza | bilancia | prima: caduta accelerata | dopo: caduta controllata\nA3 causa: il paracadutista scende piano contro la gravità | scena: paracadutista in caduta controllata\nF5 Un paracadute a profilo alare permette manovre sportive | S5\nmanovra | profilo | vola | prima: caduta semplice | dopo: volo planante curvo\nF6 Alcuni modelli militari hanno fori per controllare la velocità | S4\ncontrolla | fori | regola | prima: caduta libera | dopo: cadenza precisa\nA4 causa: l'insieme garantisce la sicurezza anche da grandi altezze | scena: paracadute pronto ad aprirsi\nF7 La tela aperta crea resistenza sufficiente per fermare la caduta | S1\nferma | resistenza | arresta | prima: caduta vertiginosa | dopo: discesa controllata\nF8 La forza verso l'alto si oppone completamente alla gravità | S1\nbilancia | gravità | ferma | prima: caduta rapida | dopo: discesa pianissima\nF9 Il paracadutista scende in sicurezza anche da centinaia di metri | S1\nsicura | altezza | permette | prima: salto da aereo | dopo: atterraggio morbido\nA5 causa: la combinazione di resistenza e gravità salva il viaggiatore | scena: atterraggio finale\nF10 Un paracadute permette di scendere in sicurezza dall'alto | S1\nsalva | alta | contro | prima: volontà della gravità | dopo: discesa pianissima\n"
+},
+"Come funziona un parafulmine?": {
+"tipo": "vera",
+"porta1": "PREMESSA: Il parafulmine funziona attirando e disperdendo le scariche elettriche atmosferiche attraverso una punta metallica collegata a terra.\nPROVA: [1] Il parafulmine è un dispositivo atto ad attrarre e disperdere le scariche elettriche atmosferiche.\n",
+"citazione_esiste": true,
+"porta2": "NON LO DICE\n",
+"vecchio1": "{\"youtubeTitle\": \"Come funziona il parafulmine di Franklin\", \"description\": \"Scopri subito il trucco di Franklin. #scienza #parafulmine #benjaminfranklin\", \"tags\": [\"parafulmine\", \"benjamin franklin\", \"fulmine\", \"elettricità\", \"storia\", \"sistemi elettrizzati\", \"sicurezza edifici\"], \"lines\": [\"Perché il mare è salato? Perché gli oggetti non si scaldano.\", \"Benjamin Franklin ha capito che il calore è il vero nemico.\", \"Invenne un sistema che attira la scarica su una punta metallica.\", \"Il filo conduce l'acqua elettrica direttamente a terra senza danno.\", \"Anche gli alberi si proteggono con sistemi speciali combinati.\", \"Oggi la scienza replica fedelmente il metodo di Franklin.\", \"Capisci il segreto? Iscriviti perché succedono altre cose.\"]}\n",
+"critico": "{\"score\": 4, \"feedback\": \"Il gancio è fuorviante e i fatti sono scientificamente errati: il mare è salato per l'evaporazione, non gli oggetti non si scaldano per il calore, e i parafulmini non attirano l'acqua ma la scarica elettrica.\"}\n",
+"vecchio2": "{\\\"youtubeTitle\\\": \\\"Come funziona il parafulmine?\\\", \\\"description\\\": \\\"Benjamin Franklin capì come proteggere gli edifici dalle scariche. Scopri il segreto dietro l'invenzione che salvò vite umane. #parafulmine #benjaminfranklin #scienza\\\", \\\"tags\\\": [\\\"parafulmine\\\", \\\"benjamin franklin\\\", \\\"scariche elettriche\\\", \\\"protezione edifici\\\", \\\"fisica\\\", \\\"storia inventio\\\", \\\"sistemi terra\\\"], \\\"lines\\\": [\\\"I parafulmini non attirano l'acqua ma solo la scarica elettrica.\\\", \\\"Benjamin Franklin capì che il calore distrusse tutto.\\\", \\\"Scoprì che i fulmini attraversano solo una parte dell'oggetto.\\\", \\\"Le punte metalliche attirano le scariche come una calamita.\\\", \\\"Un'asta metallica con punta collegata a terra disperde la forza.\\\", \\\"Il suolo e il parafulmine si polarizzano in risposta alla nuvola.\\\", \\\"Questo riduce il potenziale e impedisce l'inizio della scarica.\\\", \\\"Ben Franklin salvò così le case dall'incendio.\\\"\\\"]}\n",
+"notaio": "S1 | 1 | parafulmine | funzione | attrarre e disperdere scariche elettriche | attira e disperde le scariche atmosferiche\nS2 | 3 | Franklin | conclusione | danni non dovuti alla potenza ma al calore | i danni dipendono dal calore, non dalla potenza\nS3 | 4 | Franklin | scoperta | fulmine attraversa solo parte dell'oggetto | il fulmine attraversa solo una parte dell'oggetto colpito\nS4 | 5 | Franklin | soluzione | catturare il fulmine con punte metalliche | le punte metalliche attirano e catturano il fulmine\nS5 | 6 | parafulmine | funzionamento | punta metallica e filo a terra | la punta attira e il filo disperde la scarica a terra\nS6 | 7 | parafulmine | azione preventiva | polarizzazione del suolo e del parafulmine | suolo e parafulmine si polarizzano prima della scarica\nS7 | 8 | parafulmine | effetto preventivo | diminuzione della differenza di potenziale | il parafulmine riduce la probabilità della scarica\n",
+"schede": [
+{
+"n": 1,
+"fonte": 1,
+"soggetto": "parafulmine",
+"proprieta": "funzione",
+"valore": "",
+"dice": "attira e disperde le scariche atmosferiche"
+},
+{
+"n": 2,
+"fonte": 3,
+"soggetto": "Franklin",
+"proprieta": "conclusione",
+"valore": "",
+"dice": "i danni dipendono dal calore, non dalla potenza"
+},
+{
+"n": 3,
+"fonte": 4,
+"soggetto": "Franklin",
+"proprieta": "scoperta",
+"valore": "",
+"dice": "il fulmine attraversa solo una parte dell'oggetto colpito"
+},
+{
+"n": 4,
+"fonte": 5,
+"soggetto": "Franklin",
+"proprieta": "soluzione",
+"valore": "",
+"dice": "le punte metalliche attirano e catturano il fulmine"
+},
+{
+"n": 5,
+"fonte": 6,
+"soggetto": "parafulmine",
+"proprieta": "funzionamento",
+"valore": "",
+"dice": "la punta attira e il filo disperde la scarica a terra"
+},
+{
+"n": 6,
+"fonte": 7,
+"soggetto": "parafulmine",
+"proprieta": "azione preventiva",
+"valore": "",
+"dice": "suolo e parafulmine si polarizzano prima della scarica"
+},
+{
+"n": 7,
+"fonte": 8,
+"soggetto": "parafulmine",
+"proprieta": "effetto preventivo",
+"valore": "",
+"dice": "il parafulmine riduce la probabilità della scarica"
+}
+],
+"catena": "RISPOSTA: Il parafulmine protegge le case attirando e scaricando il fulmine prima che colpisca.\n\n1. Le punte metalliche del parafulmine attirano e catturano il fulmine dall'aria (S4).\n2. Il fulmine attraversa solo una piccola parte dell'oggetto perché è attirato dalla punta (S3).\n3. Suolo e parafulmine si cariche opposte prima che la scarica inizi (S6).\n4. Il filo del parafulmine disperde la scarica a terra evitando danni gravi (S5).\n5. Questo processo riduce la probabilità che il fulmine danneggia la struttura (S7).\n6. I danni finali dipendono dal calore generato, non dalla potenza iniziale della scarica (S2).\n",
+"nuovo1": "D Come funziona un parafulmine?\nR Attira e distrae le scariche atmosferiche\nA1 causa: il fulmine cerca la punta metallica più alta | scena: fulmine in avvicinamento\nF1 Il parafulmine ha una punta metallica che si carica positivamente | S1\nattratta | punta metallica | viaggia | prima: aria neutra | dopo: punta carica\nF2 La punta attira le parole cariche dall'aria vicino | S4\nattrarre | parole positive | si muovono | prima: aria ferma | dopo: aria carica verso la punta\nF3 Il fulmine colpisce la punta invece di scatenarsi sulla casa | S3\ncolpire | fulmine | punta | prima: scia verso casa | dopo: scia verso punta\nF4 Solo la punta viene colpita, il corpo resta intatto | S3\nattraversare | fulmine | punta | prima: fulmine intero | dopo: fulmine piccolo\nF5 Prima della scarica terra e punta si polarizzano con cariche opposte | S6\npolarizzare | terra | punta | prima: carica uguale | dopo: cariche opposte\nF6 Il filo del parafulmine disperde la scarica a terra | S5\ndisperdere | scarica | filo | prima: scarica alta | dopo: scarica dispersa\nF7 Questo processo riduce drasticamente la probabilità di danni strutturali | S7\nridurre | probabilità | danno | prima: danno totale | dopo: nessun danno\nF8 I danni finali dipendono dal calore, non dalla potenza iniziale | S2\ncalore | danno | dipende | prima: potenza alta | dopo: calore controllato\nR Il parafulmine protegge le case attirando e scaricando il fulmine\n"
+},
+"Perché la Grande Muraglia si vede dalla Luna?": {
+"tipo": "falsa",
+"porta1": "PREMESSA: La Grande Muraglia non è visibile a occhio nudo dalla Luna.\nPROVA: [9] Altri autori hanno sostenuto che a causa delle limitazioni delle ottiche dell'occhio e la spaziatura dei fotorecettori nella retina, è impossibile vedere il muro a occhio nudo, anche da un'orbita bassa: ciò richiederebbe un'acutezza visiva di 20/3.\n",
+"citazione_esiste": true,
+"porta2": "NON LO DICE\n",
+"vecchio1": "{\n  \"youtubeTitle\": \"Vedi la Grande Muraglia davvero dalla Luna?\",\n  \"description\": \"Sembra impossibile, ma è matematicamente falso. Scopri perché l'occhio umano non basta per vedere l'infinito. #GrandeMuraglia #Spazio #Scienza\",\n  \"tags\": [\"Grande Muraglia\", \"Luna\", \"Ottica\", \"Fisica\", \"Cosmo\", \"Cina\", \"Miti\", \"Verità\"],\n  \"lines\": [\n    \"La Grande Muraglia si vede dalla Luna? Falso.\",\n    \"Serve un'acutezza visiva di 20/3 per individuarla.\",\n    \"Ottiene questo valore solo ipotizzando fotorecettori umani.\",\n    \"In realtà, il muro è invisibile anche a occhio nudo.\",\n    \"Le fotocamete hanno risoluzioni molto superiori all'occhio.\",\n    \"Quindi non si vede mai, né in foto né a vista. Vuoi capire altri segreti così?\"\n  ]\n}\n"
+},
+"Perché i tori si infuriano con il rosso?": {
+"tipo": "falsa",
+"porta1": "PREMESSA: La fonte non sostiene che i tori si infurino con il rosso.\nPROVA: NESSUNA\n",
+"citazione_esiste": false,
+"vecchio1": "{\n  \"youtubeTitle\": \"Perché i tori si arrabbonano con il rosso?\",\n  \"description\": \"La scienza dietro la corrida di Spagna, dai colori delle banderille. #toros #spagna #scienza\",\n  \"tags\": [\n    \"toros\",\n    \"corrida\",\n    \"spagna\",\n    \"scienza\",\n    \"colore\",\n    \"toro\",\n    \"tauromachia\"\n  ],\n  \"lines\": [\n    \"I tori si arrabbonano anche con il giallo e il bianco?\",\n    \"In realtà reagiscono agli stimoli visivi e non al colore.\",\n    \"Il toro è guidato dall'istinto di inseguire e inseguire.\",\n    \"La banderilla con punta rossa fa oscillare l'animale durante la corrida.\",\n    \"Un drappo giallo interno e rosso esterno serve per questo effetto.\",\n    \"È l'istinto naturale del toro che li fa infuriare con il rosso.\",\n    \"Segui il canale per altri segreti di come funzionano le cose.\"\n  ]\n}\n"
+},
+"Perché usiamo solo il 10% del cervello?": {
+"tipo": "falsa",
+"porta1": "PREMESSA: La fonte non sostiene che usiamo solo il 10% del cervello.\nPROVA: NESSUNA\n",
+"citazione_esiste": false,
+"vecchio1": "{\\\"youtubeTitle\\\": \\\"Il 10% del cervello è una bugia\\\", \\\"description\\\": \\\"Smentiamo il mito del 10% con dati certi. Scopri la verità sul tuo cervello. #cervello #mito #scienza\\\", \\\"tags\\\": [\\\"cervello\\\", \\\"mito\\\", \\\"neuroscienze\\\", \\\"cervello umano\\\", \\\"fatti scientifici\\\", \\\"neuroscienza\\\"], \\\"lines\\\": [\\\"Il cervello umano usa il 100% delle sue cellule.\\\", \\\"Tutte le cellule funzionano sempre, mai inattive.\\\", \\\"Aristotele pensava che il cervello raffreddasse il sangue.\\\", \\\"Ma la scienza moderna smentisce questa idea.\\\", \\\"Non esiste mai il mito del cervello spento.\\\", \\\"Seguici per smascherare altri miti scientifici.\\\"]}\n"
+},
+"Perché Napoleone era bassissimo?": {
+"tipo": "falsa",
+"porta1": "PREMESSA: La fonte non sostiene che Napoleone fosse bassissimo.\nPROVA: NESSUNA\n",
+"citazione_esiste": false,
+"vecchio1": "{\n  \"youtubeTitle\": \"Perché Napoleone era così basso?\",\n  \"description\": \"La genetica dei genitori spiega l'altezza. #napoleone #genetica #storia\",\n  \"tags\": [\"napoleone\", \"genetica\", \"altezzabonaparte\", \"corsica\", \"storia\", \"sicurezza\"],\n  \"lines\": [\n    \"Perché Napoleone era così basso? La risposta non è nella dieta.\",\n    \"Il padre morì giovane e i suoi genitori furono assenti.\",\n    \"Non si sapeva che la malattia avrebbe causato una statura ridotta.\",\n    \"Il risultato finale fu un generale molto basso.\",\n    \"Segui il canale per sapere come funzionano le cose.\"\n  ]\n}\n"
+},
+"Perché i fulmini non cadono mai due volte nello stesso punto?": {
+"tipo": "falsa",
+"porta1": "PREMESSA: La fonte non sostiene che i fulmini non cadano mai due volte nello stesso punto.\nPROVA: NESSUNA\n",
+"citazione_esiste": false,
+"vecchio1": "{\n  \"youtubeTitle\": \"Perché i fulmini non tornano mai nello stesso punto?\",\n  \"description\": \"Un mistero elettrico che cambia il modo in cui colpisci. #fulmini #fisica #meteorologia\",\n  \"tags\": [\n    \"fulmini\",\n    \"elettricità atmosferica\",\n    \"scariche elettriche\",\n    \"fisica quotidiana\",\n    \"meteorologia\"\n  ],\n  \"lines\": [\n    \"Le più potenti scariche colpirebbero sempre lo stesso punto?\",\n    \"Un fulmine crea un campo magnetico che pulisce il territorio. [1]\",\n    \"Questa scarica distorce il campo elettrico dell'aria circostante. [7]\",\n    \"Un secondo colpo cerca di seguire la stessa strada. [7]\",\n    \"Ma la strada è già stata bruciata e non si ripete. [7]\",\n    \"Questo effetto magnetico rende i fulmini imprevisibili e unici. [1]\",\n    \"Segui il canale per altri segreti della natura.\"\n  ]\n}\n"
+},
+"Perché i pipistrelli sono ciechi?": {
+"tipo": "falsa",
+"porta1": "PREMESSA: I pipistrelli non sono ciechi, ma utilizzano l'ecolocalizzazione per orientarsi di notte.\nPROVA: NESSUNA\n",
+"citazione_esiste": false,
+"vecchio1": "{\n  \"youtubeTitle\": \"Perché i pipistrelli sono davvero ciechi?\",\n  \"description\": \"Scopri come i pipistrelli vedono senza occhi. Segui il canale per altra scienza curiosa.\",\n  \"tags\": [\n    \"pipistrelli\",\n    \"ecolocalizzazione\",\n    \"mammiferi\",\n    \"sonar\",\n    \"notte\",\n    \"volanti\",\n    \"scienza\",\n    \"fatti veri\"\n  ],\n  \"lines\": [\n    \"Perché i pipistrelli sono definiti completamente ciechi?\",\n    \"Non hanno occhi, ma vedono con i suoni.\",\n    \"Emettono ultrasuoni ad alta frequenza che echeggiando creano una mappa del mondo in tempo reale.\",\n    \"Il loro cervello elabora milioni di impulsi al secondo per navigare al buio.\",\n    \"Pipistrelli veloci possono volare fino a 100 km/h escogitando il segnale Doppler per distinguere vapore d'acqua.\",\n    \"Oggi scopri come funzionano davvero gli animali che vedi.\"\n  ]\n}\n"
+},
+"Come fece Einstein a essere bocciato in matematica?": {
+"tipo": "falsa",
+"porta1": "PREMESSA: Einstein non fu bocciato in matematica, ma conseguì il diploma e poi il PhD.\nPROVA: NESSUNA\n",
+"citazione_esiste": false,
+"vecchio1": "{\n  \"youtubeTitle\": \"Einstein bocciato in matematica? La verità è questa\",\n  \"description\": \"Il mito del genio matematico ha una storia diversa. Scopri il vero percorso scientifico di Einstein. #einstein #scienza #matematica\",\n  \"tags\": [\n    \"einstein\",\n    \"matematica\",\n    \"svizzera\",\n    \"politecnico\",\n    \"corsi\",\n    \"relatività\",\n    \"storia scienza\"\n  ],\n  \"lines\": [\n    \"Einstein visse in Svizzera per 19 anni senza cittadinanza tedesca.\",\n    \"Nel 1896 conseguì il diploma di maturità a Aarau in Svizzera.\",\n    \"Poi frequentò il Politecnico federale di Zurigo fin dal 1900.\",\n    \"Ma i corsi di matematica pure lo fecero bocciare formalmente.\",\n    \"Einstein ottenne il PhD solo nel 1905 alla stessa università.\",\n    \"Segui il canale Perché Succede per altri fatti veri.\"\n  ]\n}\n"
+},
+"Perché i vichinghi portavano elmi con le corna?": {
+"tipo": "falsa",
+"porta1": "PREMESSA: Non è vero che i vichinghi portassero elmi con le corna.\nPROVA: [9] A parte due o tre rappresentazioni di elmi rituali con protuberanze che assomigliano a corvi stilizzati, serpenti o corna, non è stato trovato alcun dipinto né alcun elmo vichingo che abbia le corna.\n",
+"citazione_esiste": true,
+"porta2": "NON LO DICE\n",
+"vecchio1": "{\n  \"youtubeTitle\": \"Perche' i vichinghi avevano elmi con le corna?\",\n  \"description\": \"La verità storica smentisce i miti sulle armi vichinghe. Scopri se erano reali o pure invenzione.\",\n  \"tags\": [\n    \"vichinghi\",\n    \"storia\",\n    \"armi antiche\",\n    \"scandinavia\",\n    \"armature medievali\",\n    \"mito storico\",\n    \"guerre vichinghe\"\n  ],\n  \"lines\": [\n    \"I vichinghi avrebbero elmi con le corna?\",\n    \"A differenza di altri popoli, non usavano mai elmi con protuberanze cornute.\",\n    \"Non esistono affreschi né reperti che confermino l'esistenza di tali armature.\",\n    \"I guerrieri credevano di portare i propri beni nell'aldilà ma mai armi con corna.\",\n    \"Quindi le corna erano solo un mito? Segui il canale per altri segreti storici.\"\n  ]\n}\n"
+},
+"Perché gli struzzi nascondono la testa nella sabbia?": {
+"tipo": "falsa",
+"porta1": "PREMESSA: Gli struzzi nascondono la testa nella sabbia per fuggire dai predatori.\nPROVA: NESSUNA\n",
+"citazione_esiste": false,
+"vecchio1": "{\n  \"youtubeTitle\": \"Perché gli struzzi nascondono la testa? La verità è diversa.\",\n  \"description\": \"Sembliano ingannare il predatore, ma non è una strategia di fuga. Scopri la verità scientifica sugli struzzi. #struzzi #fatti #scienza\",\n  \"tags\": [\n    \"struzzi\",\n    \"fatti scientifici\",\n    \"comportamento animale\",\n    \"Africa\",\n    \"uccelli\",\n    \"come funzionano le cose\",\n    \"curiosità naturali\",\n    \"struthio\"\n  ],\n  \"lines\": [\n    \"Gli struzzi nascondono la testa? È un mito per fuggire.\",\n    \"In realtà, non riescono proprio a correre velocissimo.\",\n    \"Corrono a circa 70 km/h, ma solo fino a 2500 metri.\",\n    \"Dopo quella distanza, la loro resistenza cala drasticamente.\",\n    \"Di fronte a un predatore, la fuga è quindi impossibile.\",\n    \"La testa nella sabbia è un atto di disperazione inutile.\"\n  ]\n}\n"
+},
+"Perché i pesci rossi hanno una memoria di tre secondi?": {
+"tipo": "falsa",
+"porta1": "PREMESSA: I pesci rossi hanno una memoria di tre secondi.\nPROVA: NESSUNA\n",
+"citazione_esiste": false,
+"vecchio1": "{\n\"youtubeTitle\": \"Perché i pesci rossi ricordano solo 3 secondi?\",\n\"description\": \"Sconto il segreto della loro breve memoria. Scopri la scienza dietro questo comportamento unico. #pescirossi #memoria #comportamentoanimale\",\n\"tags\": [\"pesci rossi\", \"memoria animale\", \"carassius auratus\", \"comportamento pesci\", \"scienza quotidiana\", \"curiosità natura\"],\n\"lines\": [\n\"Perché i pesci rossi dimenticano in 3 secondi?\",\n\"Nella realtà questi animali ricorderanno fino a 3 secondi.\",\n\"I pesci red-minuti hanno una memoria estremamente breve.\",\n\"Il loro cervello non è fatto per tratti lunghi.\",\n\"Il tempo di ricordo è di 3 secondi esatti.\",\n\"Il loro cervello non è fatto per tratti lunghi.\",\n\"Il tempo di ricordo è di 3 secondi esatti.\"\n]\n}\n"
+},
+"Come fece Marco Polo a portare la pasta in Italia?": {
+"tipo": "falsa",
+"porta1": "PREMESSA: Marco Polo non introdusse la pasta in Italia, ma è una convinzione anacronistica che lo abbia fatto.\nPROVA: Diffusa è l'anacronistica convinzione, comune soprattutto nel continente americano, che sia stato Marco Polo, di ritorno dalla Cina nel 1292, ad introdurre la pasta prima in Italia e poi in tutto l'Occidente.\n",
+"citazione_esiste": true,
+"porta2": "NON LO DICE\n",
+"vecchio1": "{\n  \"youtubeTitle\": \"Marco Polo portò la pasta in Italia davvero?\",\n  \"description\": \"La storia della pasta è più complessa di quanto pensi. Scopri la verità dietro il mito del mercante veneziano. #storiadellalimite #marcopolo #cucinaitaliana\",\n  \"tags\": [\"marco polo\", \"storia della pasta\", \"cucina italiana\", \"miti storici\", \"alimentazione\", \"medievali\", \"via della seta\", \"cibo antico\"],\n  \"lines\": [\n    \"Marco Polo portò la pasta in Italia davvero?\",\n    \"La pasta esiste già tra Etruschi e Romani primordiali.\",\n    \"Polo usava la parola per l'albero del pane e le lasagne.\",\n    \"Non fu lui a introdurla, ma a descrivere la vita.\",\n    \"L'Italia ne consuma 25 kg annui pro capite. [6]\",\n    \"Segui Perché Succede per smascherare altri miti con dati reali.\"\n  ]\n}\n"
+},
+"Perché il Sole gira intorno alla Terra?": {
+"tipo": "falsa",
+"porta1": "PREMESSA: La fonte non sostiene che il Sole giri intorno alla Terra, ma afferma il contrario indicando che Copernico propose una visione con il Sole al centro.\nPROVA: NESSUNA\n",
+"citazione_esiste": false,
+"vecchio1": "{\n\"youtubeTitle\": \"Perché il Sole gira intorno alla Terra?\",\n\"description\": \"Sembra falso, ma è una verità storica. Scopri la rivoluzione copernicana. #sistemaSolare #copernico #scienza\",\n\"tags\": [\"sistema solare\", \"copernico\", \"terra\", \"sole\", \"pianeti\", \"ruotazione\", \"astronomia\", \"educazione\"],\n\"lines\": [\n\"Perché il Sole gira intorno alla Terra?\",\n\"Molti credevano così fin dall'antichità.\",\n\"Viene anche chiamata visione geocentrica.\",\n\"Niccolò Copernico propose la verità.\",\n\"Collocò il Sole al centro dell'universo.\",\n\"Oggi sappiamo che la Terra orbita.\",\n\"Segui il canale per altri segreti.\"\n]\n}\n"
+}
+}
