@@ -310,12 +310,13 @@ struct Giro: Sendable {
             }
             // si tiene la versione nuova solo se non e' peggiore
             let f = compila(nuove)
+            if nuove.map(\.testo) == righe.map(\.testo) || (f.bloccanti.count == e.bloccanti.count && Set(f.bloccanti.map(\.errore)) == Set(e.bloccanti.map(\.errore))) { break }     // non sa fare di meglio: chiude il codice
             if f.bloccanti.count <= e.bloccanti.count { righe = nuove; e = f }
         }
         // ancora corto: le frasi della fonte non usate si dicono cosi' come sono, prima della risposta finale. Meglio la fonte che una frase allungata
         while let s = e.scena, TempiScena.stima(s).durata < 27, let f = righe.lastIndex(where: { if case .frase = $0.tipo { true } else { false } }) {
-            let usate = Set((e.citate ?? [:]).values.flatMap { $0 })
-            guard let x = schede.first(where: { k in k.valore == nil && !usate.contains(k.id) && !k.citazione.contains(where: \.isNumber) && (4...18).contains(k.citazione.split(whereSeparator: \.isWhitespace).count) && !s.frasi.contains { Self.uguali($0.testo, k.citazione) } }),
+            let usate = Set(e.citate.values.flatMap { $0 })
+            guard let x = schede.sorted(by: { SceltaFatti.diceIlMotivo($0.citazione) && !SceltaFatti.diceIlMotivo($1.citazione) }).first(where: { k in !SceltaFatti.appesa(k.citazione) && k.valore == nil && !usate.contains(k.id) && !k.citazione.contains(where: \.isNumber) && (4...18).contains(k.citazione.split(whereSeparator: \.isWhitespace).count) && !s.frasi.contains { Self.uguali($0.testo, k.citazione) } }),
                   let r = RigaCopione.leggi("F1 \(x.citazione) | \(x.id)") else { break }
             var prova = righe
             prova.insert(contentsOf: [r] + (comp.ripieghi(x.citazione, sog).first { m in !righe.contains { $0.testo == m.testo } }.map { [$0] } ?? []), at: f)

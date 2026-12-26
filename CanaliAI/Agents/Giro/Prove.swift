@@ -153,6 +153,8 @@ enum SceltaFatti {
     private static let motivo = #"\b(?:perche|poiche|siccome|giacche|grazie a|dovut[oaie]|a causa|causat[oaie]|caus(?:a|ano)|provoc\w*|per via|per effetto|quindi|percio|di conseguenza|cosi (?:che|da)|permett\w*|serv(?:e|ono|ire) (?:a|per)|consent\w*|imped\w*|evita\w*|in modo (?:da|che)|determina\w*|produc(?:e|ono)|fa si che|rend(?:e|ono)|ha(?:nno)? origine|conseguenz\w*|dipend(?:e|ono)|si form(?:a|ano)|nasc(?:e|ono)|because|due to|causes?|allows?|prevents?|so that)\b"#
     private static let storia = #"\b(?:1[0-9]{3}|20[0-2][0-9]|secolo|a\.c\.|spiego|scopri|dimostro|mostro|pubblic\w*|trattato|filosof\w*|astronomo|scienziat\w*|egli|copertin\w*)\b"#
     private static let origine = #"\b(?:ha(?:nno)? origine|dovut[oaie] a\w*|causat[oaie] da\w*|conseguenza|serv(?:e|ono) (?:a|per)|perche|si form(?:a|ano))\b"#
+    /// Una frase che comincia riferendosi a quella di prima non si puo' dire da sola.
+    static func appesa(_ t: String) -> Bool { ScriptParser.fold(t).range(of: #"^(?:quest\w*|tal[ei]|cio|ess[oaie]|inoltre|infatti|tuttavia|pero|quindi|percio|anche|ma|e|egli|di conseguenza|come risultato|ecco|al contrario|invece|si pensa)\b"#, options: .regularExpression) != nil }
     static func diceIlMotivo(_ t: String) -> Bool { ScriptParser.fold(t).range(of: motivo, options: .regularExpression) != nil }
     static func chiedeIlMotivo(_ domanda: String) -> Bool { ScriptParser.fold(domanda).range(of: #"\b(?:perche|come mai|come (?:fa|fanno|funziona|funzionano)|a cosa serv\w*|che cosa succede|cosa succede|why|how)\b"#, options: .regularExpression) != nil }
 

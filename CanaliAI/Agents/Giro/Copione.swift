@@ -145,6 +145,20 @@ struct RigaCopione: Hashable, Sendable {
         return out
     }
     static func copione(_ raw: String) -> [RigaCopione] {
+        let righe = grezzo(raw)
+        guard !righe.contains(where: { if case .frase = $0.tipo { true } else { false } }) else { return righe }
+        // ha scritto le frasi al posto delle cause: "A3 causa: la luce viene rifratta" e subito l'immagine. La frase e' quella; la scheda la cerca il controllo
+        var out: [RigaCopione] = [], n = 0
+        for r in righe {
+            out.append(r)
+            guard case .atto(let a) = r.tipo, a.causa.split(separator: " ").count >= 4 else { continue }
+            n += 1
+            let t = a.causa.replacingOccurrences(of: #"^\p{L}+\s*:\s*"#, with: "", options: .regularExpression)
+            if let f = leggi("F\(n) " + t.prefix(1).uppercased() + t.dropFirst() + (t.hasSuffix("?") || t.hasSuffix(".") ? "" : ".")) { out.append(f) }
+        }
+        return out
+    }
+    private static func grezzo(_ raw: String) -> [RigaCopione] {
         ScriptParser.stripNoise(raw).split(whereSeparator: \.isNewline).flatMap { g -> [RigaCopione] in
             let r = LettoreFatti.pulita(String(g)), c = LettoreFatti.campi(r)
             // frase e immagine sulla stessa riga: "F2 Frase. | S3 | lastra.mezzo | accende | prima: ... | dopo: ... | macro"

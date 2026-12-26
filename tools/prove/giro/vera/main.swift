@@ -9,6 +9,7 @@ let domande = try JSONDecoder().decode([Q].self, from: Data(contentsOf: URL(file
 let porta = A[4]
 
 @Sendable func modello(_ s: String, _ p: String, _ tetto: Int) async throws -> (String, Int, Int) {
+    if A[4] == "1" { return ("", 0, 0) }      // riprende un lavoro salvato senza modello: si vede che cosa fa il codice da solo
     let body = try JSONSerialization.data(withJSONObject: ["messages": [["role": "system", "content": s], ["role": "user", "content": p]], "temperature": 0.3, "top_p": 0.9, "seed": 7, "max_tokens": tetto,
                                                            "chat_template_kwargs": ["enable_thinking": false]] as [String: Any])
     // curl e non URLSession: su Linux questa tiene occupato un processore mentre aspetta

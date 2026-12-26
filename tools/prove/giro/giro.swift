@@ -129,6 +129,8 @@ func provaGiro() async {
     F8 Dal buco esce anche l'umidità, e il vetro si appanna meno. | S6 | vetro | asciuga | prima: appannato | dopo: pulito | medio
     F9 Il buco tiene a riposo la lastra di riserva. | S4 | lastra.mezzo | scarica | prima: tesa | dopo: a riposo | medio
     """
+    let solo = RigaCopione.copione("A1 domanda: Perché si vede l'arcobaleno?\nprisma | prisma.insieme | sorvola | prima: grigio | dopo: colori | intero\nA2 causa: la luce viene rifratta nella goccia\nprisma | prisma.vetro | accende | prima: spento | dopo: acceso | macro")
+    ok("frasi scritte al posto delle cause: si leggono", solo.compactMap { if case .frase(let t, _) = $0.tipo { t } else { nil } } == ["Perché si vede l'arcobaleno?", "La luce viene rifratta nella goccia."], "\(solo)")
     let nove = RigaCopione.raggruppa(RigaCopione.copione((1...9).map { "A\($0) causa: la causa vera | scena: x = lastre\nF\($0) Frase numero di prova. | S1" }.joined(separator: "\n")))
     ok("un atto per frase: si uniscono, nessuna frase persa", nove.filter { if case .atto = $0.tipo { true } else { false } }.count == 5 && nove.filter { if case .frase = $0.tipo { true } else { false } }.count == 9)
     let (r11b, _) = await prova(["Notaio": [schedeBuone], "Spiegatore": [catena], "Autore": [vero, "", ""]])
