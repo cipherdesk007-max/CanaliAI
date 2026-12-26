@@ -95,7 +95,7 @@ enum Frasi {
         func quante(_ t: Set<String>) -> Int { t.filter { k in w.contains { ScriptParser.sameWord(k, $0) } }.count }
         let sue = Set(ScriptParser.content(risposta)).filter { k in !dq.contains { ScriptParser.sameWord(k, $0) } }
         if !sue.isEmpty, quante(sue) * 3 >= sue.count { return true }
-        return quante(q) * 2 >= max(1, q.count) && ScriptParser.fold(frase).range(of: #"\b(?:perche|per questo|cosi|ecco|quindi|grazie a|serve|servono|a causa|dovut\w+|insomma|permett\w+)\b"#, options: .regularExpression) != nil
+        return quante(q) * 2 >= max(1, q.count) && ScriptParser.fold(frase).range(of: #"\b(?:perche|per questo|per (?:quest[aeio]|via|effetto|colpa)|cosi|ecco|quindi|grazie (?:a|al|allo|alla|ai|agli|alle)|serve|servono|a causa|causat\w+|provoc\w+|dovut\w+|insomma|permett\w+|dipend\w+)\b"#, options: .regularExpression) != nil
     }
     /// Le parole da cercare nel vocabolario: minuscole, senza cifre e che nella fonte non ci sono.
     static func daCercare(_ t: String, fonte: String) -> [String] {
