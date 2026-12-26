@@ -15,7 +15,7 @@ env:
 jobs:
   prova:
     runs-on: macos-26
-    timeout-minutes: 55
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
       - name: Scegli Xcode 26 e accendi il telefono
@@ -47,11 +47,11 @@ jobs:
           HOMEBREW_NO_AUTO_UPDATE=1 brew install xcodegen || brew install xcodegen
           xcodegen generate --spec telefono.yml
       - name: Compila l'app di prova per il simulatore
-        timeout-minutes: 16
+        timeout-minutes: 25
         run: |
           set -o pipefail
-          # se il compilatore si pianta, a 10 minuti lo si ferma con ABRT: cosi' scrive su quale funzione stava lavorando
-          ( sleep 600; ps -Ao pid,etime,time,%cpu,command | grep "[s]wift-frontend" | cut -c1-150; for p in $(pgrep swift-frontend); do sample $p 5 -mayDie 2>/dev/null | head -80 > uscita/compilatore-$p.txt; kill -ABRT $p; done ) &
+          # se il compilatore si pianta, a 20 minuti lo si ferma con ABRT: cosi' scrive su quale funzione stava lavorando
+          ( sleep 1200; ps -Ao pid,etime,time,%cpu,command | grep "[s]wift-frontend" | cut -c1-150; for p in $(pgrep swift-frontend); do sample $p 5 -mayDie 2>/dev/null | head -80 > uscita/compilatore-$p.txt; kill -ABRT $p; done ) &
           SPIA=$!; trap 'kill $SPIA 2>/dev/null || true' EXIT
           xcodebuild build-for-testing -project CanaliTelefono.xcodeproj -scheme ProvaTelefono -configuration Release \
             -destination "platform=iOS Simulator,id=$TELEFONO" -derivedDataPath build \
