@@ -132,13 +132,13 @@ struct Risposta {
         origine = f == nil
         nega = ScriptParser.words(domanda).contains { ["non", "mai"].contains($0) }
     }
-    private static let mito = #"\b(?:leggenda|mito|credenza|si credeva|si riteneva|erroneamente|falso|romanzo|film|canzone|album|partito|squadra|stemma|bandiera|simbol\w*|associat[oaie] (?:a|al|alla|con)|come se|puo essere (?:vist|considerat|immaginat|paragonat)[oa])\b"#
+    private static let mito = #"\b(?:etimolog\w*|latino|greco|parola|termine|leggenda|mito|credenza|si credeva|si riteneva|erroneamente|falso|romanzo|film|canzone|album|partito|squadra|stemma|bandiera|simbol\w*|associat[oaie] (?:a|al|alla|con)|assimilabil\w*|come se|puo essere (?:vist|considerat|immaginat|paragonat)[oa])\b"#
     /// Parole che legano causa ed effetto, con quanto sono chiare. `dopo` = l'effetto viene dopo ("la clorofilla RENDE verdi le foglie"); se no sta prima ("le foglie sono verdi PERCHE'...").
     private static let legami: [(re: NSRegularExpression, dopo: Bool, forza: Double)] = [
         (#"\b(?:perche|poiche|siccome|giacche|dal momento che|visto che|in quanto|dovut[oaie]|dipend(?:e|ono) da\w*|a causa|causat[oaie]|provocat[oaie]|generat[oaie] da\w*|per via|per effetto|grazie a\w*|in seguito a\w*|a seguito|deriva(?:no)? da\w*|(?:e|sono) (?:la |una )?conseguenza|ha(?:nno)? origine|originat[oaie]|a[d]? opera)\b"#, false, 1),
         (#"\b(?:quando|attraverso|mediante|tramite|per mezzo|per opera|prodott[oaie] da\w*)\b"#, false, 0.6),
         (#"\b(?:caus(?:a|ano|ando)|provoc(?:a|ano|ando)|rend(?:e|ono|endo)|fa si che|fanno si che|responsabil\w*|di conseguenza|da(?:nno)? origine|determina(?:no|ndo)?|conferi\w*)\b"#, true, 1),
-        (#"\b(?:quindi|percio|pertanto|cosi (?:da|che)|in modo (?:da|che)|permett\w*|consent\w*|serv(?:e|ono) (?:a|per)|lo scopo|la funzione|produc(?:e|ono|endo)|genera(?:no|ndo)?|imped\w*|evita\w*|fa(?:nno)?|appa(?:re|iono)|port(?:a|ano|ando) a\w*)\b"#, true, 0.7),
+        (#"\b(?:quindi|percio|pertanto|cosi (?:da|che)|in modo (?:da|che)|permett\w*|consent\w*|serv(?:e|ono) (?:a|per)|lo scopo|la funzione|produc(?:e|ono|endo)|genera(?:no|ndo)?|imped\w*|evita\w*|fa(?:nno)?|port(?:a|ano|ando) a\w*)\b"#, true, 0.7),
     ].map { (try! NSRegularExpression(pattern: $0.0), $0.1, $0.2) }
 
     /// 0...1: quante cose della domanda ci sono, nella frase o (un po' meno) nel titolo e nella frase di cui e' il seguito.
@@ -157,6 +157,8 @@ struct Risposta {
         if SceltaFatti.parlaDiStoria(f.text) { v += 0.8 }
         if t.range(of: Self.mito, options: .regularExpression) != nil { v += 1 }
         if SceltaFatti.senzaNome(f.text) { v += 0.6 } else if SceltaFatti.appesa(f.text) { v += 0.2 }
+        // comincia col verbo: di chi parla lo diceva la frase prima
+        if t.range(of: #"^(?:puo|possono|e|ha|sono|hanno|viene|vengono|si)\b"#, options: .regularExpression) != nil { v += 0.3 }
         // "a causa di queste differenze": quali, non si sa
         if t.range(of: #"\b(?:a causa|per via|grazie|dovut[oaie]|per effetto) (?:di |a |alla |al )?(?:quest|tal[ei]\b)"#, options: .regularExpression) != nil { v += 0.4 }
         return v
@@ -166,7 +168,7 @@ struct Risposta {
     /// "Le piante verdi producono il cibo" nomina il verde ma non lo spiega.
     func voto(_ f: Grounding.Fact, prima: Grounding.Fact? = nil) -> Double? {
         guard f.text.count < 330, let fine else { return nil }
-        let t = ScriptParser.fold(f.text), titolo = ScriptParser.content(f.title), sopra = prima.map { ScriptParser.content($0.text) } ?? []
+        let t = ScriptParser.fold(f.text), titolo = ScriptParser.content(f.title), sopra = SceltaFatti.continua(f.text) ? prima.map { ScriptParser.content($0.text) } ?? [] : []     // la frase prima conta solo se questa ne e' il seguito
         let tutte = ScriptParser.content(t)
         guard concetti.contains(where: { $0.dentro(tutte) }), fine.dentro(tutte) || fine.dentro(titolo) else { return nil }
         let r = NSRange(t.startIndex..., in: t)
@@ -188,7 +190,9 @@ struct Risposta {
         // di che cosa e' fatto il soggetto chiesto: una sola cosa chiesta, e la frase dice come si forma
         if origine, concetti[0].dentro(tutte) || concetti[0].dentro(titolo), t.range(of: #"\b(?:si (?:form|svilupp|gener|verific)(?:a|ano)|formazione|nasc(?:e|ono)|avvien(?:e|gono)|(?:e|sono) (?:format|provocat|causat|prodott)[oaie])\b"#, options: .regularExpression) != nil { meglio = max(meglio, copre(tutte, titolo, sopra) * 2 + (concetti[0].dentro(tutte) ? 0.6 : 0.3)) }
         guard meglio > 0 else { return nil }
-        let v = meglio - scarto(f)
+        // la voce della cosa chiesta vale di piu'; quella di un'altra cosa ("Te'" per le foglie verdi) solo se la frase nomina tutto quello che si chiede
+        let nelTitolo = concetti.filter { $0.dentro(titolo) }.count
+        let v = meglio - scarto(f) + (nelTitolo > 0 ? min(0.4, 0.2 * Double(nelTitolo)) : concetti.allSatisfy { $0.dentro(tutte) } ? 0 : -0.5)
         return v >= Self.basta ? v : nil
     }
     func risponde(_ f: Grounding.Fact, prima: Grounding.Fact? = nil) -> Bool { voto(f, prima: prima) != nil }
@@ -280,8 +284,11 @@ enum Approfondisci {
     }
     /// Pagine intere in una richiesta sola: quelle di una ricerca, o quelle con questi titoli.
     static func pagine(_ cosa: [String: String], lingua: String = "it", rete: ReteFonti) async -> [Letta] {
-        guard let d = await Grounding.query(lingua, ["prop": "revisions", "rvprop": "content", "rvslots": "main"].merging(cosa) { _, b in b }, rete: rete),
-              let r = try? JSONDecoder().decode(Risp.self, from: d), let p = r.query?.pages else { return [] }
+        guard let d = await Grounding.query(lingua, ["prop": "revisions", "rvprop": "content", "rvslots": "main"].merging(cosa) { _, b in b }, rete: rete) else { return [] }
+        return leggi(d, lingua: lingua)
+    }
+    static func leggi(_ d: Data, lingua: String = "it") -> [Letta] {
+        guard let r = try? JSONDecoder().decode(Risp.self, from: d), let p = r.query?.pages else { return [] }
         return p.sorted { ($0.index ?? 0) < ($1.index ?? 0) }.compactMap { x in
             guard x.ns ?? 0 == 0, let w = x.revisions?.first?.slots.main.content, w.count > 200, w.range(of: #"(?i)\{\{\s*disambigua|#(?:redirect|rinvia)"#, options: .regularExpression) == nil else { return nil }
             let t = Wikitesto.leggi(w), via = x.title.replacingOccurrences(of: " ", with: "_").addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? ""
@@ -343,7 +350,10 @@ enum Approfondisci {
             var tieni: Set<Int> = []
             // il titolo del capitolo dice di che si parla: "Resistenza" dentro la voce "Antibiotico"
             let conCapitolo = f.enumerated().map { k, y in Grounding.Fact(title: y.title + " " + x.capitoli[k], text: y.text, article: y.article, index: y.index, url: y.url) }
-            for m in r.migliori(conCapitolo).prefix(3) { tieni.formUnion((max(0, m.i - 1)...min(f.count - 1, m.i + 2))) }
+            // la voce che porta nel nome due cose della domanda ("Resistenza agli antibiotici") si legge anche dall'inizio
+            let giusta = r.concetti.filter { $0.dentro(ScriptParser.content(x.titolo)) }.count >= min(2, r.concetti.count)
+            if giusta { tieni.formUnion(0..<min(4, f.count)) }
+            for m in r.migliori(conCapitolo).prefix(giusta ? 6 : 3) { tieni.formUnion((max(0, m.i - 1)...min(f.count - 1, m.i + 2))) }
             guard !tieni.isEmpty else { continue }
             let nuda = !r.migliori(f).isEmpty
             out += tieni.sorted().map { k in nuda || x.capitoli[k].isEmpty ? f[k] : .init(title: f[k].title + " (" + x.capitoli[k] + ")", text: f[k].text, article: n, index: k, url: f[k].url, da: da) }; n += 1

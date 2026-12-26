@@ -336,7 +336,7 @@ enum SceltaFatti {
         func metti(_ f: Grounding.Fact) { if out.count < limite, !senzaNome(f.text), !out.contains(where: { $0.text == f.text || Grounding.jaccard(ScriptParser.content($0.text), ScriptParser.content(f.text)) > 0.6 }) { out.append(f) } }
         // prima di tutto le frasi che rispondono proprio alla domanda, da qualunque voce vengano: "Le piante sono verdi dal momento che la clorofilla..." sta nella pagina del verde
         if chiedeIlMotivo(domanda) {
-            for m in Risposta(domanda).migliori(libreria).prefix(3) {
+            for m in Risposta(domanda).migliori(libreria).prefix(4) {
                 if let p = Risposta.prima(libreria, m.i), continua(libreria[m.i].text), p.text.count < 330 { metti(p) }
                 metti(libreria[m.i])
             }
