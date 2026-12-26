@@ -3,6 +3,7 @@ import { THREE, V, maglia } from './scienza-mat.js';
 import { SOGGETTI } from './scienza.js';
 import { parte, scheda, scelta, num, STUDI, EVENTI } from './catalogo-base.js';
 import { PIU } from './cs-processi.js';
+import { PIU_TEMI } from './cs-temi.js';
 import { PROCESSI } from './scienza-processi.js';
 
 /** Aggiunge a un materiale "questa zona prende la tinta, il resto si abbassa": la zona e' tutto il pezzo, una palla, una fascia, un guscio, una riga dritta o un cerchio attorno a un punto (la zona resta del suo colore: si vede cosa c'e' dentro). */
@@ -45,7 +46,7 @@ const T = {
   buco_nero: { dice: 'un buco nero con il disco di gas', parole: ['buco nero', 'gravita'], giri: [-6, 6], el: [-4, 6], senza: true, semplificato: ['aspetto da simulazione, colori scelti'], parti: {} },
 };
 // i processi si aggiungono qui: parti nuove dopo quelle che c'erano, eventi veri su parti che c'erano gia'
-for (const [n, p] of Object.entries(PIU)) { const d = (T[n] = { ...(T[n] || {}), ...p, eventi: undefined, nomi: undefined, dicono: undefined, semplificato: [...(T[n]?.semplificato || []), ...(p.semplificato || [])], parti: { ...(T[n]?.parti || {}), ...p.parti }, senza: false }); for (const [q, e] of Object.entries(p.eventi || {})) d.parti[q] = { ...d.parti[q], eventi: { ...(d.parti[q].eventi || {}), ...e }, misti: Object.keys(e) }; for (const [q, w] of Object.entries(p.nomi || {})) d.parti[q] = { ...d.parti[q], parole: w }; for (const [q, w] of Object.entries(p.dicono || {})) d.parti[q] = { ...d.parti[q], dicono: w }; }
+for (const [n, p] of Object.entries({ ...PIU, ...PIU_TEMI })) { const d = (T[n] = { ...(T[n] || {}), ...p, eventi: undefined, nomi: undefined, dicono: undefined, semplificato: [...(T[n]?.semplificato || []), ...(p.semplificato || [])], parti: { ...(T[n]?.parti || {}), ...p.parti }, senza: false }); for (const [q, e] of Object.entries(p.eventi || {})) d.parti[q] = { ...d.parti[q], eventi: { ...(d.parti[q].eventi || {}), ...e }, misti: Object.keys(e) }; for (const [q, w] of Object.entries(p.nomi || {})) d.parti[q] = { ...d.parti[q], parole: w }; for (const [q, w] of Object.entries(p.dicono || {})) d.parti[q] = { ...d.parti[q], dicono: w }; }
 /** Dal suolo di una sfera senza aria: camera bassa accanto al punto, l'orizzonte curvo davanti e il cielo nero sopra. */
 function suolo(P) { const az = Math.atan2(P.x, P.z) * 180 / Math.PI, el = Math.asin(P.y / P.length()) * 180 / Math.PI - 66, m = P.clone().addScaledVector(P.clone().normalize(), 0.2).toArray(); return { da: { m, az: az - 11, el: el + 3, d: 1.95 }, a: { m, az: az + 9, el, d: 1.6 } }; }
 function fai(nome, d) {

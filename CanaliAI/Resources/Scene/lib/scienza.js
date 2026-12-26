@@ -20,8 +20,9 @@ import { MICRO } from './scienza-micro.js';
 import { FISICA } from './scienza-fisica.js';
 import { SPAZIO } from './scienza-spazio.js';
 import { NUOVI } from './scienza-processi.js';
+import { TEMI } from './scienza-temi.js';
 
-export const SOGGETTI = { ...ORGANICI, ...MICRO, ...FISICA, ...SPAZIO, ...NUOVI };
+export const SOGGETTI = { ...ORGANICI, ...MICRO, ...FISICA, ...SPAZIO, ...NUOVI, ...TEMI };
 export const NOMI_SCIENZA = Object.keys(SOGGETTI);
 const piatto = (x) => String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 /** Il soggetto nominato dalla frase, se ce n'e' uno (serve quando il copione chiede `scienza` senza dire quale). */

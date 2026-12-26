@@ -3,7 +3,8 @@
 import { THREE, V, maglia, istanze, superficie, tubo, rumore, palla, cilindro, asta, sposta, alone } from './scienza-mat.js';
 import { molecolaPezzi } from './scienza-micro.js';
 import { MOLECOLE } from './scienza-dati.js';
-const G = THREE.Group, TAU = Math.PI * 2, C = (c) => new THREE.Color(c), c01 = (x) => Math.min(1, Math.max(0, x)), lerp = (a, b, k) => a + (b - a) * k, esce = (x) => 1 - (1 - c01(x)) ** 3, entra = (x) => c01(x) ** 2, s01 = (x) => { x = c01(x); return x * x * (3 - 2 * x); }, resto = (x) => ((x % 1) + 1) % 1, NIENTE = 1e-4;
+const G = THREE.Group, C = (c) => new THREE.Color(c), NIENTE = 1e-4;
+export const TAU = Math.PI * 2, c01 = (x) => Math.min(1, Math.max(0, x)), lerp = (a, b, k) => a + (b - a) * k, esce = (x) => 1 - (1 - c01(x)) ** 3, entra = (x) => c01(x) ** 2, s01 = (x) => { x = c01(x); return x * x * (3 - 2 * x); }, resto = (x) => ((x % 1) + 1) % 1;
 const BIANCO = C('#ffffff');
 export const LUCE = { rossa: '#ff2414', blu: '#2a62ff', verde: '#2ee84a', bianca: '#ffffff', ultravioletta: '#9b45ff', gialla: '#ffcf33' };
 
@@ -25,7 +26,7 @@ export function sciame(K, n, c = '#7fc4ff', mat = {}, geo = palla(18, 12), op = 
   const m = istanze(geo, K.M({ c: '#ffffff', r: 0.3, lacca: 0.6, laccaR: 0.2, sss: '#ffffff', sssK: 0.2, ...mat }), n, (i, o, q) => { o.scale.setScalar(NIENTE); q.set(typeof c === 'function' ? c(i) : c); }, op);
   return { m, poni(f) { m.userData.poni((i, o) => { o.scale.setScalar(NIENTE); f(i, o); }, false); } };
 }
-const GOCCIA = { c: '#eaf8ff', r: 0.03, vetro: 0.16, lacca: 1, laccaR: 0.02, rifra: 1.1, sss: undefined };
+export const GOCCIA = { c: '#eaf8ff', r: 0.03, vetro: 0.16, lacca: 1, laccaR: 0.02, rifra: 1.1, sss: undefined };
 /** Frecce bianche piene, come quelle della spinta sul finestrino: metti(i) -> [da, a, k]. */
 export function frecce(K, n, r = 0.035, c = '#f4f4f2') {
   const m = K.M({ c, r: 0.35, lacca: 0.3 }), f = istanze(cilindro(12), m, n, (i, o) => o.scale.setScalar(NIENTE), { colori: false }), p = istanze(new THREE.ConeGeometry(1, 1, 20), m, n, (i, o) => o.scale.setScalar(NIENTE), { colori: false }), d = V(), SU = V(0, 1, 0);
@@ -38,9 +39,9 @@ export function correnti(K, giri, { r = 0.02, punte = 3, colore = () => '#f4f4f2
   const Cu = giri.map((P) => new THREE.CatmullRomCurve3(P, true)), uF = { value: 0 }, m = K.M({ c: '#f4f4f2', r: 0.4, lacca: 0.3, u: { uF }, glsl: 'if(vU.x>uF)discard;' }), tubi = giri.map((P) => maglia(tubo(P, r, 70, 10, true), m)), pu = istanze(new THREE.ConeGeometry(1, 1, 18), K.M({ c: '#ffffff', r: 0.35, lacca: 0.3, glsl: 'luce=col*.12;' }), giri.length * punte, (i, o, c) => { o.scale.setScalar(NIENTE); c.set(colore((i % punte) / punte, Math.floor(i / punte))); }), SU = V(0, 1, 0);
   void giraMat; return { pezzi: [...tubi, pu], passo(k, t, vel = 0.22) { const v = k > 0.001; for (const x of tubi) x.visible = v; pu.visible = v; uF.value = k >= 1 ? 2 : k; if (!v) return; pu.userData.poni((i, o, c) => { const g = Math.floor(i / punte), u = resto((i % punte) / punte + t * vel); if (u > k + 0.02 && k < 1) return o.scale.setScalar(NIENTE); Cu[g].getPointAt(u, o.position); o.quaternion.setFromUnitVectors(SU, Cu[g].getTangentAt(u)); o.scale.set(r * 4.2, r * 10, r * 4.2); c.set(colore(u, g)); }, true); } };
 }
-const caso = (K, n, f) => Array.from({ length: n }, (_, i) => f(i, K.rnd));
-const mostra = (L, si) => { for (const x of L) x.visible = si; };
-const punti = (n, f) => Array.from({ length: n }, (_, i) => f(i / n));
+export const caso = (K, n, f) => Array.from({ length: n }, (_, i) => f(i, K.rnd));
+export const mostra = (L, si) => { for (const x of L) x.visible = si; };
+export const punti = (n, f) => Array.from({ length: n }, (_, i) => f(i / n));
 
 // ---------------------------------------------------------------- i processi veri di ogni soggetto che c'era gia': attacca(o, K, g) -> { pezzi, passo(x, t, v) }; x(parte, evento) = quanto e' successo, x.arg = come
 const cima = (x, z) => 1.35 * 0.72 + 0.05 * rumore(x * 1.6, z * 1.6, 2) + 0.025 * rumore(x * 5, z * 5, 4);

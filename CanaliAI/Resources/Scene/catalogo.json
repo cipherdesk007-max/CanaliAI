@@ -1,6 +1,6 @@
 {
  "versione": 1,
- "impronta": "86db86775be7780f",
+ "impronta": "c463cad7fa42eb0d",
  "piani": {
   "intero": {
    "copre": 0.25
@@ -205,8 +205,13 @@
    "cambia_min": 0.02,
    "persiste": false,
    "suono": "stacco",
+   "parole": [
+    "chiud",
+    "chius"
+   ],
    "premette": {
-    "aperto": 1
+    "aperto": 1,
+    "pr": 0
    }
   },
   "seziona": {
@@ -6215,6 +6220,757 @@
     "semplificato": [
      "colori scelti per distinguere le parti",
      "molecole enormemente ingrandite"
+    ],
+    "fonti": [],
+    "controllata": null
+   },
+   "spiega": true
+  },
+  "cuore": {
+   "stato": "pronto",
+   "unita": "",
+   "scala_vera": false,
+   "tinta_su": "la parte nominata",
+   "parametri": {},
+   "modelli": {},
+   "parti": {
+    "insieme": {
+     "dice": "tutto il soggetto",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "batte": {}
+     },
+     "dicono": {
+      "batte": [
+       "pomp",
+       "contra"
+      ]
+     }
+    },
+    "sangue": {
+     "dice": "il sangue che entra ed esce dal cuore",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "scorre": {}
+     },
+     "parole": [
+      "globuli",
+      "ossigeno"
+     ],
+     "dicono": {
+      "scorre": [
+       "pomp",
+       "entra",
+       "esce",
+       "arriva",
+       "spin",
+       "torna",
+       "riemp",
+       "raggiung",
+       "manda",
+       "porta"
+      ]
+     }
+    },
+    "ventricoli": {
+     "dice": "i ventricoli, le due camere che spingono",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "stringe": {}
+     },
+     "parole": [
+      "ventricolo",
+      "pareti",
+      "muscolo",
+      "camere"
+     ],
+     "dicono": {
+      "stringe": [
+       "pomp",
+       "spin",
+       "spreme"
+      ]
+     }
+    },
+    "atri": {
+     "dice": "gli atri, le due camere dove arriva il sangue",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {}
+     },
+     "parole": [
+      "atrio"
+     ]
+    },
+    "valvole": {
+     "dice": "le valvole, porte che si aprono in un verso solo",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "apre": {},
+      "chiude": {}
+     },
+     "parole": [
+      "valvola"
+     ],
+     "dicono": {
+      "chiude": [
+       "chiud",
+       "sbatt"
+      ]
+     }
+    },
+    "segnale": {
+     "dice": "il segnale elettrico che fa partire il battito",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "propaga": {}
+     },
+     "parole": [
+      "impulso",
+      "impulsi",
+      "nodo",
+      "pacemaker",
+      "elettrico",
+      "elettrici"
+     ],
+     "dicono": {
+      "propaga": [
+       "parte",
+       "part",
+       "arriva",
+       "gener",
+       "attravers",
+       "manda",
+       "produc",
+       "raggiung"
+      ]
+     }
+    }
+   },
+   "stati": {},
+   "piani": [
+    "intero",
+    "medio",
+    "macro"
+   ],
+   "ambienti": {
+    "vuoto": [
+     "studio_nero",
+     "studio_freddo",
+     "studio_caldo"
+    ]
+   },
+   "ancore": [
+    "insieme",
+    "sangue",
+    "ventricoli",
+    "atri",
+    "valvole",
+    "segnale"
+   ],
+   "misure": {},
+   "esagera": {},
+   "non_sa": [
+    "persone",
+    "altri casi della stessa famiglia"
+   ],
+   "dice": "un cuore umano, intero o aperto a meta'",
+   "parole": [
+    "cuore",
+    "battito",
+    "battiti",
+    "cardiaco",
+    "cardiaca"
+   ],
+   "giro": [
+    "ventricoli",
+    "valvole",
+    "atri",
+    "sangue"
+   ],
+   "scheda_visiva": {
+    "semplificato": [
+     "colori scelti per distinguere le parti",
+     "battito rallentato",
+     "le quattro camere sono messe sullo stesso piano",
+     "il sangue povero di ossigeno e' disegnato blu: dal vero e' rosso scuro"
+    ],
+    "fonti": [],
+    "controllata": null
+   },
+   "spiega": true
+  },
+  "ala": {
+   "stato": "pronto",
+   "unita": "",
+   "scala_vera": false,
+   "tinta_su": "la parte nominata",
+   "parametri": {},
+   "modelli": {},
+   "parti": {
+    "insieme": {
+     "dice": "tutto il soggetto",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {}
+     }
+    },
+    "aria": {
+     "dice": "l'aria che si divide sopra e sotto l'ala",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "scorre": {},
+      "devia": {}
+     },
+     "parole": [
+      "vento",
+      "flusso",
+      "corrente d'aria"
+     ],
+     "dicono": {
+      "scorre": [
+       "corr",
+       "passa",
+       "veloc",
+       "divid",
+       "segu",
+       "attravers"
+      ],
+      "devia": [
+       "spin",
+       "piega",
+       "verso il basso",
+       "butta",
+       "curva",
+       "giu"
+      ]
+     }
+    },
+    "portanza": {
+     "dice": "la spinta verso l'alto sull'ala",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "solleva": {},
+      "attira": {}
+     },
+     "parole": [
+      "pressione",
+      "depressione",
+      "spinta",
+      "forza"
+     ],
+     "dicono": {
+      "solleva": [
+       "spin",
+       "regge",
+       "sost",
+       "tien",
+       "crea",
+       "alto",
+       "tir"
+      ],
+      "attira": [
+       "risucch",
+       "minor",
+       "bass",
+       "abbass",
+       "diminui"
+      ]
+     }
+    },
+    "aereo": {
+     "dice": "un aereo di linea intero",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "solleva": {}
+     },
+     "parole": [
+      "aereo",
+      "aerei",
+      "aeroplano",
+      "aeroplani",
+      "motori",
+      "reattori"
+     ],
+     "dicono": {
+      "solleva": [
+       "decoll",
+       "vol",
+       "sal",
+       "alza",
+       "stacca",
+       "regg",
+       "sosten",
+       "resta"
+      ]
+     }
+    },
+    "ala": {
+     "dice": "l'ala tagliata",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {}
+     },
+     "parole": [
+      "profilo"
+     ]
+    }
+   },
+   "stati": {},
+   "piani": [
+    "intero",
+    "medio",
+    "macro"
+   ],
+   "ambienti": {
+    "vuoto": [
+     "studio_nero",
+     "studio_freddo",
+     "studio_caldo"
+    ]
+   },
+   "ancore": [
+    "insieme",
+    "aria",
+    "portanza",
+    "aereo",
+    "ala"
+   ],
+   "misure": {},
+   "esagera": {},
+   "non_sa": [
+    "persone",
+    "altri casi della stessa famiglia"
+   ],
+   "dice": "l'ala di un aereo tagliata, con l'aria che le passa attorno; o l'aereo intero che sale",
+   "parole": [
+    "ala",
+    "ali",
+    "volo",
+    "volare",
+    "vola",
+    "volano",
+    "portanza",
+    "decollo",
+    "decolla",
+    "decollare",
+    "aliante",
+    "alianti"
+   ],
+   "giro": [
+    "aria",
+    "portanza",
+    "aereo"
+   ],
+   "scheda_visiva": {
+    "semplificato": [
+     "colori scelti per distinguere le parti",
+     "l'aria e' un gas invisibile: qui e' disegnata con palline",
+     "l'ala e' mostrata piu' inclinata che in crociera",
+     "le strade dell'aria sono quelle di un'aria senza attrito"
+    ],
+    "fonti": [],
+    "controllata": null
+   },
+   "spiega": true
+  },
+  "nave": {
+   "stato": "pronto",
+   "unita": "",
+   "scala_vera": false,
+   "tinta_su": "la parte nominata",
+   "parametri": {},
+   "modelli": {},
+   "parti": {
+    "insieme": {
+     "dice": "tutto il soggetto",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "galleggia": {}
+     },
+     "dicono": {
+      "galleggia": [
+       "galleg",
+       "sta a galla",
+       "a galla",
+       "resta su"
+      ]
+     }
+    },
+    "scafo": {
+     "dice": "lo scafo che entra nell'acqua",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "immerge": {}
+     },
+     "parole": [
+      "carena",
+      "acciaio"
+     ],
+     "dicono": {
+      "immerge": [
+       "entra",
+       "affond",
+       "scend",
+       "immer",
+       "pesa",
+       "sposta",
+       "spost"
+      ]
+     }
+    },
+    "acqua": {
+     "dice": "l'acqua spostata dalla nave",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "spinge": {}
+     },
+     "parole": [
+      "mare",
+      "volume"
+     ],
+     "dicono": {
+      "spinge": [
+       "spost",
+       "spin",
+       "occup",
+       "fa posto"
+      ]
+     }
+    },
+    "spinta": {
+     "dice": "la spinta dell'acqua verso l'alto",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "solleva": {}
+     },
+     "parole": [
+      "spinta",
+      "forza",
+      "pressione"
+     ],
+     "dicono": {
+      "solleva": [
+       "spin",
+       "regg",
+       "sosten",
+       "tien",
+       "alto",
+       "uguagl",
+       "pari"
+      ]
+     }
+    },
+    "stive": {
+     "dice": "le stive, piene soprattutto d'aria",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {}
+     },
+     "parole": [
+      "stiva",
+      "aria",
+      "vuota",
+      "cava"
+     ]
+    },
+    "ferro": {
+     "dice": "un blocco di ferro pieno, che invece va a fondo",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "immerge": {}
+     },
+     "parole": [
+      "blocco",
+      "sasso",
+      "pietra",
+      "chiodo"
+     ],
+     "dicono": {
+      "immerge": [
+       "affond",
+       "fondo",
+       "cola",
+       "scend"
+      ]
+     }
+    }
+   },
+   "stati": {
+    "acqua": {
+     "tipo": "numero",
+     "min": 0,
+     "max": 1,
+     "predefinito": 1,
+     "unita": ""
+    }
+   },
+   "piani": [
+    "intero",
+    "medio",
+    "macro"
+   ],
+   "ambienti": {
+    "vuoto": [
+     "studio_nero",
+     "studio_freddo",
+     "studio_caldo"
+    ]
+   },
+   "ancore": [
+    "insieme",
+    "scafo",
+    "acqua",
+    "spinta",
+    "stive",
+    "ferro"
+   ],
+   "misure": {},
+   "esagera": {},
+   "non_sa": [
+    "persone",
+    "altri casi della stessa famiglia"
+   ],
+   "dice": "una nave tagliata per il lungo nell'acqua, che galleggia",
+   "parole": [
+    "nave",
+    "navi",
+    "barca",
+    "barche",
+    "traghetto",
+    "traghetti",
+    "transatlantico",
+    "galleggiare",
+    "galleggiamento",
+    "archimede"
+   ],
+   "giro": [
+    "scafo",
+    "spinta",
+    "acqua",
+    "stive"
+   ],
+   "scheda_visiva": {
+    "semplificato": [
+     "colori scelti per distinguere le parti",
+     "la nave e' piu' corta e alta del vero",
+     "l'acqua e' tagliata sullo stesso piano della nave"
+    ],
+    "fonti": [],
+    "controllata": null
+   },
+   "spiega": true
+  },
+  "uragano": {
+   "stato": "pronto",
+   "unita": "",
+   "scala_vera": false,
+   "tinta_su": "la parte nominata",
+   "parametri": {},
+   "modelli": {},
+   "parti": {
+    "insieme": {
+     "dice": "tutto il soggetto",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {}
+     }
+    },
+    "mare": {
+     "dice": "l'acqua calda del mare che evapora",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "evapora": {}
+     },
+     "parole": [
+      "oceano",
+      "vapore",
+      "umidita",
+      "acqua calda"
+     ],
+     "dicono": {
+      "evapora": [
+       "vapore",
+       "scald",
+       "umid",
+       "energi",
+       "carbur",
+       "aliment"
+      ]
+     }
+    },
+    "aria": {
+     "dice": "l'aria calda e umida che sale attorno all'occhio",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "solleva": {}
+     },
+     "parole": [
+      "aria calda",
+      "calore",
+      "correnti"
+     ],
+     "dicono": {
+      "solleva": [
+       "sal",
+       "alza",
+       "risal",
+       "alto",
+       "su"
+      ]
+     }
+    },
+    "venti": {
+     "dice": "i venti che girano verso il centro",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "scorre": {}
+     },
+     "parole": [
+      "vento",
+      "rotazione",
+      "coriolis",
+      "spirale"
+     ],
+     "dicono": {
+      "scorre": [
+       "gir",
+       "ruot",
+       "soffi",
+       "richiam",
+       "risucch",
+       "corr",
+       "devi",
+       "vortic",
+       "avvit"
+      ]
+     }
+    },
+    "nuvole": {
+     "dice": "le nuvole che si avvolgono a spirale",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "forma": {}
+     },
+     "parole": [
+      "nuvola",
+      "nubi",
+      "temporali",
+      "temporale",
+      "tempesta"
+     ],
+     "dicono": {
+      "forma": [
+       "nasc",
+       "cresc",
+       "form",
+       "organizz",
+       "avvolg",
+       "condens",
+       "diventa"
+      ]
+     }
+    },
+    "occhio": {
+     "dice": "l'occhio, il centro calmo senza nuvole",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {}
+     },
+     "parole": [
+      "centro"
+     ]
+    }
+   },
+   "stati": {},
+   "piani": [
+    "intero",
+    "medio",
+    "macro"
+   ],
+   "ambienti": {
+    "vuoto": [
+     "studio_nero",
+     "studio_freddo",
+     "studio_caldo"
+    ]
+   },
+   "ancore": [
+    "insieme",
+    "mare",
+    "aria",
+    "venti",
+    "nuvole",
+    "occhio"
+   ],
+   "misure": {},
+   "esagera": {},
+   "non_sa": [
+    "persone",
+    "altri casi della stessa famiglia"
+   ],
+   "dice": "un uragano visto dallo spazio, intero o aperto a spicchio",
+   "parole": [
+    "uragano",
+    "uragani",
+    "ciclone",
+    "cicloni",
+    "tifone",
+    "tifoni",
+    "tempesta tropicale"
+   ],
+   "giro": [
+    "nuvole",
+    "aria",
+    "venti",
+    "mare"
+   ],
+   "scheda_visiva": {
+    "semplificato": [
+     "colori scelti per distinguere le parti",
+     "l'altezza delle nuvole e' esagerata: dal vero e' largo centinaia di chilometri e alto una quindicina",
+     "gira in senso antiorario, come nel nostro emisfero",
+     "il vapore e' invisibile: qui e' disegnato con palline azzurre"
     ],
     "fonti": [],
     "controllata": null
