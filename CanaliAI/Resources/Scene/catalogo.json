@@ -1,6 +1,6 @@
 {
  "versione": 1,
- "impronta": "77cf344efbd11c4d",
+ "impronta": "3b23b09ecd16e427",
  "piani": {
   "intero": {
    "copre": 0.25
@@ -2245,15 +2245,6 @@
       "sorvola": {},
       "accende": {}
      }
-    },
-    "flagelli": {
-     "dice": "le code che lo spingono",
-     "eventi": {
-      "avvicina": {},
-      "allontana": {},
-      "sorvola": {},
-      "accende": {}
-     }
     }
    },
    "stati": {},
@@ -2271,8 +2262,7 @@
    },
    "ancore": [
     "insieme",
-    "corpo",
-    "flagelli"
+    "corpo"
    ],
    "misure": {},
    "esagera": {},
@@ -2787,8 +2777,7 @@
       "avvicina": {},
       "allontana": {},
       "sorvola": {},
-      "accende": {},
-      "attraversa": {}
+      "accende": {}
      }
     },
     "colori": {
