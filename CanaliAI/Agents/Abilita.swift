@@ -230,6 +230,11 @@ struct Abilita: Codable, Identifiable, Hashable {
         programma = try? c.decode(UUID.self, forKey: .programma)
     }
 
+    /// "scienza, eclissi" scritto a mano nella pagina.
+    static func argomenti(_ s: String) -> [String] {
+        s.split(separator: ",").map { ScriptParser.fold($0.trimmingCharacters(in: .whitespaces)) }.filter { !$0.isEmpty }
+    }
+
     func vale(per argomento: String) -> Bool {
         guard stato == .attiva, campo != .sito, campo != .strumento else { return false }
         if quando.isEmpty { return true }

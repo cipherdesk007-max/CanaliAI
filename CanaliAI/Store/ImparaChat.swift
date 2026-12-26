@@ -100,7 +100,7 @@ extension ChatStore {
         if let a = archivio.abilita.first(where: { $0.campo == .strumento && t.hasPrefix("usa " + ScriptParser.fold($0.nome) + " con ") }), let id = a.programma {
             guard a.stato != .spenta else { post("\(a.nome) e' spenta: la riaccendi in Impostazioni > Cosa ha imparato."); return true }
             let dati = testo.range(of: " con ", options: .caseInsensitive, range: (testo.index(testo.startIndex, offsetBy: min(testo.count, 4 + a.nome.count), limitedBy: testo.endIndex) ?? testo.startIndex)..<testo.endIndex).map { String(testo[$0.upperBound...]) } ?? ""
-            let r = await ImparaStore.strumenti(store.engine).laboratorio?.usa(id, dati) ?? (false, "il laboratorio non c'e' su questo telefono")
+            let r = await ImparaStore.strumenti(store.engine).laboratorio?.usa(id, dati) ?? (ok: false, testo: "il laboratorio non c'e' su questo telefono")
             archivio.cambia(a.id) { $0.esito(r.ok, r.ok ? nil : r.testo) }
             post(r.ok ? r.testo : "Non riuscita: \(r.testo)"); return true
         }
