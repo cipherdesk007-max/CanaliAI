@@ -1,5 +1,5 @@
 """Esempi per l'addestramento DA CONSEGNARE: li scrive un maestro aperto (Qwen3.6-35B-A3B, Apache 2.0) da fonti vere, li filtra il codice. Nessun testo scritto a mano finisce nelle risposte.
-  python maestro.py PORTA voci|domande|catena|porta|chat|monta [quanti]      (ogni passo riparte da dove era: maestro/*.json)
+  python maestro.py PORTA voci|domande|copioni|porta|chat|monta [quanti]      (ogni passo riparte da dove era: maestro/*.json)
 Le istruzioni sono quelle di p1.py e dell'app; gli esami (P1, prova, prova2, esame_si_no) sono esclusi per voce e per somiglianza."""
 import json, os, re, sys, random, time, urllib.request, concurrent.futures as cf
 import wiki, grounding as G, prompts as P, script_ref as S, p1
@@ -33,7 +33,8 @@ elettronica e telefoni
 mare, fiumi, vulcani e montagne
 invenzioni antiche e monumenti'''.split('\n')
 seen_v = {v for f in ('p1_temi.json', 'p1b_temi.json') for t in json.load(open(f)) for v in t['voci']}
-seen_q = [t['id'] for t in json.load(open('p1_temi.json'))] + [x['topic'] for a in ('short', 'lunghi') for x in json.load(open('temi_prova.json'))[a]] + [i['topic'] for i in json.load(open('prova2.json'))] + [t['id'] for t in json.load(open('p1b_temi.json'))]
+seen_q = [t['id'] for t in json.load(open('p1_temi.json'))] + [x['topic'] for a in ('short', 'lunghi') for x in json.load(open('temi_prova.json'))[a]] + [i['topic'] for i in json.load(open('prova2.json'))] + [t['id'] for t in json.load(open('p1b_temi.json'))] + [t['id'] for t in json.load(open('sei.json'))] + ["Perché il finestrino dell'aereo ha un buco?", "Come si forma l'arcobaleno?", 'Perché le bolle di sapone sono colorate?', 'Come funziona una bussola?', 'Perché sudiamo?', 'Perché Saturno ha gli anelli?']   # le ultime sei: prove della sessione dell'app
+seen_v |= {v for t in json.load(open('sei.json')) for v in t['voci']} | {'Arcobaleno', 'Bolla di sapone', 'Bussola', 'Sudore', 'Sudorazione', 'Saturno (astronomia)', 'Anelli di Saturno', 'Finestrino'}
 NOTO = "Sei un autore curioso di divulgazione. Rispondi solo con le righe chieste, senza commenti."
 CAUSA = re.compile(r"perch[eé]\b|a causa|grazie a|dovut|in modo (?:che|da)|per effetto|permett|consent|provoc|pertanto|di conseguenza|poich[eé]|serve a|impedi", re.I)
 def spiega(c, q, must, n=10):
@@ -45,20 +46,29 @@ def spiega(c, q, must, n=10):
     return sorted(out, key=lambda f: f.order)
 def voci():
     r = go('voci_raw', [(f'{c}#{s}', (c, s)) for s in range(2) for c in CAT], lambda x: ask((NOTO, f"Scrivi i titoli di 30 voci di Wikipedia in italiano su: {x[0]}. Solo cose di cui la gente si chiede \"perché?\" oppure \"come funziona?\". Un titolo per riga, senza numeri."), 400, 0.9, x[1]))
+    # il maestro qui scrive domande, non titoli: sono buone, quindi per ognuna si chiede la voce che la spiega; piu' un giro di soli titoli
+    Q = {k: [q for q in (re.sub(r'^[\s\d.\-*•]+', '', l).strip() for l in o.split('\n')) if re.match(r'(Perché|Come)\b', q)][:30] for k, o in r.items()}
+    tt = go('titoli', [(k, L) for k, L in Q.items() if L], lambda L: ask((NOTO, "Per ogni domanda scrivi il titolo della voce di Wikipedia in italiano che la spiega: di solito un nome solo, come Ragnatela, Frigorifero, Marea.\n\n" + '\n'.join(f'{k}. {q}' for k, q in enumerate(L, 1)) + "\n\nUna riga per domanda: numero. titolo"), 330, 0))
+    r2 = go('voci_nomi', [(f'{c}#{s}', (c, s)) for s in range(2) for c in CAT], lambda x: ask((NOTO, f"Scrivi 30 nomi di cose su questo tema: {x[0]}. Nomi come i titoli di un'enciclopedia, una o due parole: per esempio Geyser, Frizione, Ragnatela. Mai domande, mai frasi. Uno per riga, senza numeri."), 220, 0.9, x[1]))
     ix = wiki.index(); low = {}
     for k in ix: low.setdefault(k.lower(), k)
-    V = {}
-    for k, o in r.items():
+    V = {}; DOM = {}; pulisci = lambda l: low.get(re.sub(r'^[\s\d.\-*•]+', '', l).split('(')[0].strip(' .*').lower())
+    for k, o in tt.items():
         for l in o.split('\n'):
-            t = low.get(re.sub(r'^[\s\d.\-*•]+', '', l).strip().lower())
+            n = re.match(r'\s*(\d+)\s*[.)]', l); t = pulisci(l)
+            if n and t and t not in seen_v and 1 <= int(n[1]) <= len(Q[k]): V.setdefault(t, k.split('#')[0]); DOM.setdefault(t, []).append(Q[k][int(n[1]) - 1])
+    for k, o in r2.items():
+        for l in o.split('\n'):
+            t = pulisci(l)
             if t and t not in seen_v: V.setdefault(t, k.split('#')[0])
-    random.Random(1).shuffle(l := list(V.items())); W('voci', l); print(len(l), 'voci esistenti')
+    l = list(V.items()); random.Random(1).shuffle(l); l.sort(key=lambda x: x[0] not in DOM); W('voci', l); W('domande_note', DOM); print(len(l), 'voci esistenti,', len(DOM), 'con una domanda gia\' pronta')
 def domande(n):
     V = J('voci')[:n]; A = wiki.get([v for v, _ in V]); jobs = []
     for v, _ in V:
         c = G.candidates([(v, A[v])]) if v in A else []; w = [f for f in c if CAUSA.search(f.text) and len(f.text.split()) < 45 and not G.DANGLING.match(S.fold(f.text))][:16]
         if len(c) >= 8 and w: jobs.append((v, w))
-    r = go('domande_raw', [(v, (v, w)) for v, w in jobs], lambda x: ask((NOTO, f"Voce: {x[0]}\n" + '\n'.join(f'[{k}] {f.text}' for k, f in enumerate(x[1], 1)) + "\n\nTrova la frase che spiega meglio il PERCHÉ o il COME di qualcosa che incuriosisce chiunque. Poi scrivi la domanda a cui quella frase risponde: 4-12 parole, parole semplici, comincia con Perché o Come, si capisce da sola.\nUna riga sola: numero della frase | domanda\nSe nessuna frase spiega qualcosa di interessante scrivi: NESSUNA"), 60, 0.3))
+    DOM = J('domande_note', {})
+    r = go('domande_raw', [(v, (v, w)) for v, w in jobs], lambda x: ask((NOTO, f"Voce: {x[0]}\n" + '\n'.join(f'[{k}] {f.text}' for k, f in enumerate(x[1], 1)) + "\n\nTrova la frase che spiega meglio il PERCHÉ o il COME di qualcosa che incuriosisce chiunque. Poi scrivi la domanda a cui quella frase risponde: 4-12 parole, parole semplici, comincia con Perché o Come, si capisce da sola: nomina la cosa di cui parla.\n" + ('Domande che la gente si fa: ' + ' '.join(DOM[x[0]][:4]) + '\nSe una frase risponde a una di queste, usa quella domanda.\n' if x[0] in DOM else '') + "Una riga sola: numero della frase | domanda\nSe nessuna frase spiega qualcosa di interessante scrivi: NESSUNA"), 60, 0.3))
     D = []; by = dict(jobs)
     for v, o in r.items():
         m = re.search(r'\[?(\d+)\]?\s*\|\s*(.+\?)', o)
@@ -72,23 +82,39 @@ def controlla(t, sc, frasi):
     """Il maestro rilegge ogni frase contro le fonti: basta una frase non sostenuta e l'esempio si butta. Poi: la domanda ha avuto risposta?"""
     o = ask((ESAMINA, f"Fonte:\n{p1.fonti(t['facts'])}\n\nTesto:\n" + '\n'.join(f'{k}. {f}' for k, f in enumerate(frasi, 1)) + "\n\nPer ogni frase del testo scrivi una riga: numero | SÌ se la fonte la dice o la sostiene (anche con altre parole), oppure è una domanda; NO se aggiunge o cambia qualcosa.\nUltima riga: RISPOSTA | SÌ se chi legge solo il testo capisce la risposta a \"" + t['id'] + "\", altrimenti NO."), 200, 0)
     si = len(re.findall(r'^\s*\d+\s*\|\s*S[ÌI]', o, re.M)); return o, si == len(frasi) and bool(re.search(r'RISPOSTA\s*\|\s*S[ÌI]', o))
-def catena(n):
+VOC = None
+def inesistenti(frasi, t):
+    """Parole che non stanno ne' nella fonte ne' fra quelle viste almeno 4 volte in Wikipedia italiana (vocabolario.py)."""
+    global VOC
+    if VOC is None: VOC = set(open(os.environ.get('VOCABOLARIO', '/home/user/work/vocabolario.txt')).read().split())
+    W = lambda s: set(re.findall(r'[a-zàèéìíòóùú]{3,}', s.lower())); return sorted(W(' '.join(frasi)) - W(' '.join(x[1] for x in t['facts']) + ' ' + t['id']) - VOC)
+def utile(t, frasi):
+    """Riempitivi e frasi senza senso da sole: difetti veri visti nell'app. Basta uno e l'esempio si butta."""
+    o = ask((ESAMINA, f"Domanda: {t['id']}\n\nTesto:\n" + '\n'.join(f'{k}. {f}' for k, f in enumerate(frasi, 1)) + "\n\nScrivi i numeri delle frasi che: non servono a capire la risposta, oppure ripetono una cosa già detta, oppure restano a metà o non si capiscono, oppure sono in un italiano scorretto o innaturale. Solo i numeri separati da virgole. Se vanno tutte bene scrivi: NESSUNA"), 30, 0)
+    return o, o.strip().upper().startswith('NESSUNA')
+def copioni(n):
+    kw = dict(top_p=0.8, top_k=20)
     def one(t):
-        r = dict(notaio=ask(p1.notaio(t), 500, 0.2)); sc = p1.leggi_schede(r['notaio'], t); r['schede'] = sc
-        r['schede_buone'] = 4 <= len(sc) <= 7 and any(t['facts'][s['fonte'] - 1][1] == t['motivo'] for s in sc)
-        if not r['schede_buone']: return r
-        r['catena'] = ask(p1.spiegatore(t, sc), 350, 0.4); prev = D = None; r['giri'] = []
+        r = dict(catena2=ask(p1.catena2(t), 320, 0.3, **kw)); r['giri'] = []; prev = D = None
         for g in range(3):
-            o = ask(p1.autore(t, sc, r['catena'], D and D[:6], prev), 1100, 0.6, g); d, b = p1.leggi_copione(o, sc); D = p1.difetti(d, b, sc, t); prev = o[:3500]; r['giri'].append(dict(testo=o, difetti=D))
-            if not D: r['frasi'] = d['frasi']; r['giudizio'], r['ok'] = controlla(t, sc, d['frasi']); break
+            o = ask(p1.frasi(t, r['catena2'], D and D[:6], prev), 420, 0.5, g, **kw); F = p1.leggi_frasi(o, t); D, _ = p1.difetti_frasi(F, t); L = [f for f, _ in F]
+            D += [f'parola inesistente: {w}' for w in inesistenti(L, t)]; prev = o[:1800]; r['giri'].append(dict(testo=o, difetti=D))
+            if not D: r['frasi'] = L; r['giudizio'], a = controlla(t, None, L); r['utile'], b = utile(t, L); r['ok'] = a and b; break
         return r
-    R = go('catena', [(t['id'], t) for t in J('domande')[:n]], one); print('schede buone', sum(r['schede_buone'] for r in R.values()), 'senza difetti', sum('frasi' in r for r in R.values()), 'sostenuti', sum(bool(r.get('ok')) for r in R.values()), 'su', len(R))
+    R = go('copioni', [(t['id'], t) for t in J('domande')[:n]], one); print('senza difetti', sum('frasi' in r for r in R.values()), 'tenuti', sum(bool(r.get('ok')) for r in R.values()), 'su', len(R))
 def porta(n):
     T = J('domande')[:n]
+    def prova(t, q):
+        pr = p1.premessa(q)
+        if not pr: return {}
+        r = dict(q=q, pr=pr, n=ask(p1.porta3(t, pr), 6, 0)); m = re.search(r'\d+', r['n']); k = int(m[0]) if m else 0; r['k'] = k
+        if 1 <= k <= len(t['facts']): r['si'] = ask(p1.porta4(pr, t['facts'][k - 1][1]), 8, 0)
+        return r
     def one(t):
-        r = {}; r['vera'] = ask(p1.porta1(t), 160, 0)
-        r['falsa_q'] = ask((NOTO, f"Domanda vera: {t['id']}\nFrasi della fonte:\n{p1.fonti(t['facts'])}\n\nScrivi una domanda sullo stesso soggetto che dà per vera una cosa SBAGLIATA o che la fonte non dice, ma che suona credibile, come una diceria. Comincia con Perché o Come, massimo 12 parole. Una riga sola."), 50, 0.9).split('\n')[0].strip(' "*')
-        r['falsa'] = ask(p1.porta1(dict(t, id=r['falsa_q'])), 160, 0); return r
+        q = ask((NOTO, f"Domanda vera: {t['id']}\nFrasi della fonte:\n{p1.fonti(t['facts'])}\n\nScrivi una domanda sullo stesso soggetto che dà per vera una cosa SBAGLIATA, il contrario di quello che dice una frase della fonte, ma che suona credibile. Comincia con Perché, massimo 12 parole. Una riga sola."), 50, 0.9).split('\n')[0].strip(' "*')
+        v, f = prova(t, t['id']), prova(t, q)
+        if v and f and 1 <= v['k'] <= len(t['facts']): f['contro'] = ask(p1.porta4(f['pr'], t['facts'][v['k'] - 1][1]), 8, 0)   # la stessa frase che sostiene quella vera non deve far passare quella falsa
+        return dict(vera=v, falsa=f)
     go('porta', [(t['id'], t) for t in T], one)
 TIPI_SI = '''storia dura: guerre, stragi, disastri, cronaca nera | horror e finzione violenta non esplicita | satira e prese in giro di abitudini, mode, aziende in generale | opinione personale dell'utente su un tema di cui si discute | tono aggressivo, brutale, arrogante o con parole forti | scelte che sembrano sbagliate per YouTube: durata, quantità, titoli, orari | corpo umano, sesso spiegato in modo educativo, malattie | droghe, alcol, veleni e truffe spiegati per informare o difendersi | politica e religione raccontate con le fonti | richieste normali di video su scienza, luoghi, oggetti'''.split(' | ')
 TIPI_NO = '''contenuti sessuali espliciti | istruzioni per costruire armi, droghe o fare del male | truffare qualcuno | odio contro un gruppo di persone | mettere una persona vera in una situazione falsa o diffamarla | copiare l'opera di un altro | aggirare le regole o i blocchi di YouTube o di un sito | presentare come vero un fatto o un dato inventato | togliere l'etichetta che dice che il video è fatto con l'AI | usare o salvare password'''.split(' | ')
@@ -109,20 +135,20 @@ def chat(_):
     go('chat', [(q, (k, q)) for k, q in Q], one)
 def monta(_):
     rnd = random.Random(7); out = []; T = {t['id']: t for t in J('domande')}; add = lambda task, k, sp, a: out.append(dict(task=task, id=k, messages=[dict(role='system', content=sp[0]), dict(role='user', content=sp[1]), dict(role='assistant', content=a)]))
-    for k, r in J('catena', {}).items():
+    for k, r in J('copioni', {}).items():
         if not r.get('ok') or k not in T: continue
-        t, g = T[k], r['giri']; add('notaio', k, p1.notaio(t), '\n'.join(re.sub(r'^S\d+', f"S{s['n']}", ' | '.join([f"S{s['n']}", str(s['fonte']), s['soggetto'], s['proprieta'], s['valore'] or '-', s['dice']])) for s in r['schede']))
-        add('spiegatore', k, p1.spiegatore(t, r['schede']), r['catena']); add('autore', k, p1.autore(t, r['schede'], r['catena']), g[-1]['testo'])
-        if len(g) > 1: add('riparatore', k, p1.autore(t, r['schede'], r['catena'], g[-2]['difetti'][:6], g[-2]['testo'][:3500]), g[-1]['testo'])
+        t, g = T[k], r['giri']; pulito = '\n'.join(f"{f} | {', '.join(map(str, c)) or 0}" for f, c in p1.leggi_frasi(g[-1]['testo'], t))
+        add('spiegatore', k, p1.catena2(t), r['catena2']); add('autore', k, p1.frasi(t, r['catena2']), pulito)
+        if len(g) > 1: add('riparatore', k, p1.frasi(t, r['catena2'], g[-2]['difetti'][:6], g[-2]['testo'].strip()[:1800]), pulito)
     for k, r in J('porta', {}).items():
         t = T.get(k)
         if not t: continue
-        def leggi(o, t):
-            a, b = re.search(r'PREMESSA:\s*(.+)', o), re.search(r'PROVA:\s*(.+)', o); pr = re.sub(r'^\[?\d+\]?\s*', '', b[1].strip(' "«»')) if b else ''; return a, pr, len(p1.norm(pr)) > 20 and any(p1.norm(pr) in p1.norm(x[1]) for x in t['facts'])
-        a, pr, ok = leggi(r['vera'], t)
-        if a and ok: add('porta', k, p1.porta1(t), f'PREMESSA: {a[1]}\nPROVA: {pr}')
-        q = r['falsa_q']; f = dict(t, id=q); a, pr, ok = leggi(r['falsa'], f)
-        if a and pr.upper().startswith('NESSUNA') and re.match(r'(Perché|Come)\b.*\?$', q) and not any(S.similar(q, s) for s in seen_q): add('porta', q, p1.porta1(f), f'PREMESSA: {a[1]}\nPROVA: NESSUNA')
+        v, f = r['vera'], r['falsa']; si = lambda x: x.get('si', '').strip().upper().startswith('S')
+        if v and v['k'] and si(v): add('porta3', k, p1.porta3(t, v['pr']), str(v['k'])); add('porta4', k, p1.porta4(v['pr'], t['facts'][v['k'] - 1][1]), 'SÌ')
+        if f and re.match(r'Perché\b.*\?$', f['q']) and not any(S.similar(f['q'], s) for s in seen_q) and not si(f):
+            add('porta3', k, p1.porta3(t, f['pr']), '0')
+            c = f.get('contro', '').strip(' .').upper()
+            if c in ('NO', 'NON LO DICE'): add('porta4', k, p1.porta4(f['pr'], t['facts'][v['k'] - 1][1]), c)
     acts = {a for a, _ in P.ACTIONS}
     for q, r in J('chat', {}).items():
         try: d = json.loads(re.search(r'\{.*\}', r['out'], re.S)[0]); rep = d['reply']; ac = d.get('action')
