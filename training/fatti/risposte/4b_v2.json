@@ -1,0 +1,477 @@
+[
+{
+"task": "short",
+"id": "Perché il cielo è blu",
+"out": "{\"youtubeTitle\": \"Perché il cielo è blu\", \"description\": \"Rayleigh spiega il motivo: i fotoni blu si diffondono di più. #cielo #scienza #domande\", \"tags\": [\"cielo\", \"luce\", \"scienza\", \"atmosfera\", \"domande\"], \"lines\": [\"Perché il cielo è blu?\", \"Perché la luce blu ripiega più di quella rossa. [6]\", \"Le molecole d'aria diffondono le lunghezze d'onda più corte. [6]\", \"La luce blu si diffonde in tutte le direzioni. [10]\", \"È un effetto che può vedere da una montagna. [7]\", \"Rayleigh lo spiegò nel 1871: segui per altri fenomeni.\"]}\n"
+},
+{
+"task": "short",
+"id": "Come funziona il forno a microonde",
+"out": "{\"youtubeTitle\": \"Il forno a microonde non cuoce il cibo\", \"description\": \"Il calore viene dal cibo, non dall'apparecchio. #microonde #cucina #tecnologia\", \"tags\": [\"forno a microonde\", \"microonde\", \"cucina\", \"tecnologia\", \"rimedia\"], \"lines\": [\"Il calore viene dal cibo, non dall'apparecchio. [10]\", \"Le microonde trasformano la vitamina B12 nella forma inattiva. [10]\", \"Ne resta utilizzabile circa il 30-40%. [10]\", \"Il calore si produce all'interno del cibo. [1]\", \"Spiegato in modo semplice e utile. [2]\", \"Iscriviti per altri segreti di tecnologia.\"]}\n"
+},
+{
+"task": "short",
+"id": "La peste nera del Trecento",
+"out": "{\"youtubeTitle\": \"La peste nera: da Mongolia a Roma\", \"description\": \"Una malattia spaventosa, un quarto di Europa e un tema dell'arte. #pestenera #storia #medievale\", \"tags\": [\"pestenera\", \"storia\", \"medievale\", \"pandemia\", \"europea\", \"xiii secolo\"], \"lines\": [\"La peste nera si diffuse dall'altopiano della Mongolia. [2]\", \"Arrivò in Cina, in Siria, in Turchia e poi in Europa. [2]\", \"In Europa durò tra i sei e i nove mesi. [6]\", \"Uccise almeno un terzo della popolazione. [3]\", \"In alcune zone fu quasi immuni il contagio. [7]\", \"Senza saperlo, la malattia era partita in Asia. [1]\", \"Un quarto di Europa: iscriviti per altre storie.\"]}\n"
+},
+{
+"task": "short",
+"id": "Perché il miele si conserva così a lungo",
+"out": "{\"youtubeTitle\": \"Il miele, 3300 anni e ancora buono\", \"description\": \"Perché il miele si conserva: l'umidità e la storia. #miele #api #cucina\", \"tags\": [\"miele\", \"api\", \"cucina\", \"conserva\", \"storia\"], \"lines\": [\"Perché il miele dura così tanto?\", \"L'umidità scende fino al 16-23%, e basta. [6]\", \"In una tomba egizia fu trovato uno vecchio di 3300 anni. [8]\", \"Poteva essere usato dopo tanta attesa. [8]\", \"Perché non si friga? Perché assorbe gli odori. [9]\", \"Perché si mantiene così a lungo: iscriviti per altri cibi.\"]}\n"
+},
+{
+"task": "short",
+"id": "L'eruzione del Vesuvio del 79",
+"out": "{\"youtubeTitle\": \"Pompei, Ercolano, Stabia: che giorno era il Vesuvio?\", \"description\": \"La distruzione di Pompei nel 79 d.C., con dati su pomici e rovine. #pompei #vesuvio #storia\", \"tags\": [\"vesuvio\", \"pompei\", \"eruzione\", \"epoca romana\", \"storia\"], \"lines\": [\"Pompei, Ercolano, Stabia: che giorno era il Vesuvio?\", \"Nel 79, il Vesuvio iniziò a eruttare. [7]\", \"Le prime cose a uscire furono pomici. [8]\", \"Pomici sono rocce vulcaniche, piene di gas. [8]\", \"Le città furono sepolte sotto questi strati. [2]\", \"Nei libri si legge: nonum kal septembres. [4]\", \"I dati archeologici spostano l'eruzione in autunno. [5]\", \"Aveva molti periodi di attività. [9]\", \"Dal 79 al 1944, il Vesuvio eruttò altre volte. [10]\", \"E questa volta, le rovine sono ancora sotto. Iscriviti per altre città sepolte.\"]}\n"
+},
+{
+"task": "short",
+"id": "Come nasce un arcobaleno",
+"out": "{\"youtubeTitle\": \"Gli arcobaleni secondari\", \"description\": \"Due riflessioni e due rifrazioni cambiano l'angolo. #arcobaleno #scienza #natura\", \"tags\": [\"arcobaleno\", \"secondario\", \"ottica\", \"scienza\"], \"lines\": [\"L'arcobaleno secondario nasce da due riflessioni della luce. [9]\", \"La luce entra nella goccia, si riflette due volte e esce. [9]\", \"Quello che vedi è un arco più piccolo. [9]\", \"Appare all'angolo di 50°-53°. [9]\", \"Il secondo è più chiaro, perché c'è un'analisi diversa. [6]\", \"Un'idea che arrivò nel XIII secolo. [5]\", \"Ogni arco ha la sua storia: iscriviti per altri fenomeni.\"]}\n"
+},
+{
+"task": "short",
+"id": "Chi ha inventato davvero il telefono",
+"out": "{\"youtubeTitle\": \"Il telefono è un'invenzione ancora oggi contestata\", \"description\": \"Oggi nessuno sa con certezza chi ha inventato il telefono. Come i nomi di tanti inventori e perché la paternità è ancora in discussione. #telefono #storia #invenzioni\", \"tags\": [\"telefono\", \"antony meucci\", \"invenzioni\", \"storia\", \"bell\", \"invenzione\"], \"lines\": [\"Chi ha inventato il telefono ci sta ancora ancora oggi in discussione. [6]\", \"Diverse voci vengono citate: Bell, Gray, Manzetti e altri. [7]\", \"Ma forse nessuno capisce fino a che punto ebbe ragione. [6]\", \"C'è chi cita i tubi del 968 e chi parla di chi ha costruito il primo telefono. [5]\", \"Il primo telefono elettrico che funzionasse in pratica arrivò nel 1879. [8]\", \"Si chiama thumstein e forse è il primo a trasmettere la voce. [5]\", \"Per la paternità è un dibattito che non finisce: iscriviti per altre invenzioni.\"]}\n"
+},
+{
+"task": "short",
+"id": "Cos'è l'inflazione",
+"out": "{\"youtubeTitle\": \"Inflazione: i prezzi aumentano, ma cosa succede ai soldi?\", \"description\": \"Inflazione: cosa significa davvero, perché c'è e come la misura. #inflazione #soldi #economia\", \"tags\": [\"inflazione\", \"prezzi\", \"soldi\", \"economia\", \"euro\", \"potere d'acquisto\"], \"lines\": [\"Inflazione significa che i prezzi salgono. [1]\", \"Perché ogni moneta compra meno cose. [3]\", \"Si chiama erosione del potere d'acquisto. [4]\", \"Il motivo non è sempre lo stesso. [5]\", \"A volte la domanda aumenta. [6]\", \"Confla anche la causa dei prezzi delle materie prime. [2]\", \"Inflazione è solo un aumento dei prezzi. Iscriviti per altri argomenti.\"]}\n"
+},
+{
+"task": "short",
+"id": "Perché il polpo ha tre cuori",
+"out": "{\"youtubeTitle\": \"Il polpo ha tre cuori: lo scopriremo insieme\", \"description\": \"Tre cuori e sangue blu: ecco come funziona il polpo. #polpo #mare #scienza\", \"tags\": [\"polpo\", \"mare\", \"creature marine\", \"cuori\", \"scienza\"], \"lines\": [\"Il polpo ha tre cuori. [3]\", \"Due pompano il sangue alle branchie. [3]\", \"Il terzo, invece, pompa il sangue al resto del corpo. [3]\", \"E il sangue è blu. [3]\", \"Un polpo comune, dietro alle domande. [1]\", \"Se ti piace la natura, iscriviti.\"]}\n"
+},
+{
+"task": "short",
+"id": "La bolla dei tulipani",
+"out": "{\"youtubeTitle\": \"Un tulipano costava più di una casa nel Seicento\", \"description\": \"I prezzi di un bulbo di tulipano arrivarono da un migliaio di fiorini olandesi, poi crollarono. #tulipani #economia #storia\", \"tags\": [\"tulipani\", \"bolla\", \"olandesi\", \"storia\", \"economia\"], \"lines\": [\"Un tulipano costò un migliaio di fiorini olandesi. [6]\", \"Era il 1623. [6]\", \"Nel Seicento, nei Paesi Bassi. [1]\", \"I prezzi arrivarono così alto che crollarono in poco tempo. [2]\", \"Un singolo bulbo poteva costare un migliaio di fiorini. [6]\", \"Adesso c'è la bolla dei criptovalute. [10]\", \"Se vuoi altre storie vere, iscriviti.\"]}\n"
+},
+{
+"task": "short",
+"id": "Come si forma un fulmine",
+"out": "{\"youtubeTitle\": \"Il fulmine parte da una nuvola\", \"description\": \"Dalle nuvole al suono del tuono: tutto in pochi secondi. #fulmine #temporale #scienza\", \"tags\": [\"fulmine\", \"temporale\", \"tuono\", \"elettricità\", \"meteorologia\"], \"lines\": [\"Un fulmine è una scarica elettrica fra due corpi con molta differenza di potenziale. [1]\", \"Spesso avviene fra nuvola e nuvola. [2]\", \"Ma possono esserci anche fra nuvola e suolo. [2]\", \"Ci sono anche i fulmini globulari al suolo. [3]\", \"La luce arriva prima del suono. [8]\", \"Per ogni chilometro di distanza c'è un ritardo di tre secondi. [8]\", \"Segui il canale per altri fenomeni meteorologici.\"]}\n"
+},
+{
+"task": "short",
+"id": "A cosa serve il sonno",
+"out": "{\"youtubeTitle\": \"Il sonno non è solo riposo: 5 fasi, 100 minuti in un ciclo\", \"description\": \"Il sonno è un processo attivo: cosa succede nel cervello e dove c'è il sonno REM. #sonno #salute #scienza\", \"tags\": [\"sonno\", \"cervello\", \"salute\", \"rim\", \"stadi del sonno\"], \"lines\": [\"Il sonno non è solo riposo: il cervello è attivo. [2]\", \"Ci sono cellule che lavorano 5-10 volte di più. [3]\", \"Durante la notte il sonno REM è circa il 25% del totale. [10]\", \"Un ciclo dura dai 80 ai 100 minuti. [9]\", \"E ci sono 5 stadi: segui il canale per altri segreti del sonno.\"]}\n"
+},
+{
+"task": "short",
+"id": "Il segreto della stele di Rosetta",
+"out": "{\"youtubeTitle\": \"La stele di Rosetta e la lingua dimenticata\", \"description\": \"Una pietra nera, tre scritture e la chiave di una lingua perduta. #rosetta #egitto #storia\", \"tags\": [\"stelle di rosetta\", \"lingua egizia\", \"egitto\", \"napoleone\", \"manuscripti\", \"history\"], \"lines\": [\"La stele di Rosetta parla tre lingue, ma solo una è greca. [1]\", \"La parte in greco è la chiave che ha aperto la lingua egizia. [2]\", \"Ela è fatta di granodiorite, una pietra nera e dura. [1]\", \"Fu trovata nel 1799 da un capitano francese di Napoleone. [8]\", \"A lungo fu tra Francia e Inghilterra, poi al British Museum. [4]\", \"Oggi è solo un frammento di una stele più grande. [6]\", \"E il traduttore del nome? Perché seguimi per altre pietre.\"]}\n"
+},
+{
+"task": "short",
+"id": "Perché i gatti fanno le fusa",
+"out": "{\"youtubeTitle\": \"Perché i gatti fanno le fusa\", \"description\": \"Il suono è simile a un fuso: è il gatto che decide. #gatti #comportamento #scienza\", \"tags\": [\"fusa\", \"gatti\", \"comportamento animale\", \"scienze\"], \"lines\": [\"Le fusa del gatto sembrano un sordo brontolio. [1]\", \"Il termine viene dal rumore che fa un fuso. [2]\", \"Non solo i felini le producono. [3]\", \"Owen e Pocock le distinsero nel 1834. [4]\", \"In realtà sono solo i gatti e due specie di genetta. [5]\", \"Un vantaggio per la selezione negli gatti domestiche. [9]\", \"Alcuni la fanno anche quando sono malati. [10]\", \"In breve: il gatto decide quando e con chi. [11]\"]}\n"
+},
+{
+"task": "short",
+"id": "Come funziona il Bitcoin",
+"out": "{\"youtubeTitle\": \"Bitcoin è una moneta o una riserva di valore?\", \"description\": \"Il Bitcoin è un concetto nuovo, con una storia che inizia nel 2009. #bitcoin #crypto #economia\", \"tags\": [\"bitcoin\", \"criptovaluta\", \"satoshi nakamoto\", \"economie\", \"affari\"], \"lines\": [\"Bitcoin è una criptovaluta, non una moneta. [3]\", \"La creò un anonimo, noto con il nome di Satoshi Nakamoto. [1]\", \"Lo sviluppò nel 2009, dopo una proposta presentata a fine 2008. [1]\", \"È una delle prime implementazioni di una criptovaluta. [6]\", \"La descrisse per la prima volta nel 1996 da Wei Dai. [6]\", \"Non serve un valore fisso: è una riserva di valore molto volatile. [3]\", \"Fai una domanda, iscriviti per altri fatti.\"]}\n"
+},
+{
+"task": "short",
+"id": "Il naufragio del Titanic",
+"out": "{\"youtubeTitle\": \"Il Titanic naufragò davvero\", \"description\": \"Titanic perse solo 705 vite e forse naufragò il gemello Olympic. #titanic #storia #navigazione\", \"tags\": [\"titanic\", \"1912\", \"naufragio\", \"storia\", \"navi\"], \"lines\": [\"Il Titanic naufragò proprio nel suo viaggio inaugurale. [1]\", \"Era il transatlantico più grande e lussuoso del mondo. [2]\", \"Si scontrò con un iceberg, e il 15 aprile 1912 fu il momento fatale. [1]\", \"Solo 705 persone riuscirono a sopravvivere. [3]\", \"Gran parte di loro era sulle lance. [5]\", \"Verso le 4:00 arrivò il Carpathia a prenderli. [8]\", \"Pochissimi sopravvissuti erano ancora a bordo nella fase finale. [5]\", \"Ma alcuni hanno pensato che il naufragio fosse dell'Olympic. [10]\", \"I numeri e i nomi sono quelli dei fatti. Iscriviti per altre storie.\"]}\n"
+},
+{
+"task": "short",
+"id": "Come funzionano i vaccini",
+"out": "{\"youtubeTitle\": \"Come funziona un vaccino\", \"description\": \"Vaccini: memoria immunologica e risultati reali. #vaccini #salute #scienza\", \"tags\": [\"vaccini\", \"vaccinazione\", \"salute\", \"immunità\", \"corpo umano\"], \"lines\": [\"Immagina che il corpo impari a difendersi da un nemico, anche prima che arrivi. [2]\", \"La vaccinazione sfrutta la memoria del sistema immunitario. [2]\", \"Quando arriva il virus, il corpo riconosce l'invasore e forma una difesa. [2]\", \"I vaccini sono un mezzo preventivo fondamentale. [3]\", \"Nel 1980 l'Organizzazione mondiale della sanità dichiarò scomparso il vaiolo umano. [4]\", \"Oggi esistono vaccini contro molte altre malattie. [5]\", \"L'efficacia è del 99,3% se si fanno i richiami. [8]\", \"Sopra i 6 mesi funzionano: dai bambini sani, fino a 7-8 anni. [9]\", \"E tu? Iscriviti per altri fatti veri sul corpo.\"]}\n"
+},
+{
+"task": "short",
+"id": "Come si usa bene la moka",
+"out": "{\"youtubeTitle\": \"Una volta al mese la guarnizione\", \"description\": \"La gomma si consuma in poco tempo, la valvola va controllata: segui il canale per altri oggetti utili in cucina. #caffè #moka #fattoincasa\", \"tags\": [\"moka\", \"caffè\", \"cucina\", \"oggetti\", \"fattoincasa\", \"caffettiera\"], \"lines\": [\"La gomma della moka va cambiata ogni tanto. [8]\", \"Serve anche sostituire la piastrina filtro. [8]\", \"E controllare che la valvola non sia ostruita. [8]\", \"Essa serve a controllare la pressione. [6]\", \"Il caffè salta fuori quando il caldo aumenta la pressione. [6]\", \"La Bialetti ne ha prodotti più di 105 milioni. [1]\", \"La migliore è la Mokina, la più piccola. [4]\", \"Dalla moka arriva il Caffè a Mokha. [9]\", \"La guarnizione è l'ultimo pezzo da cambiare. [8]\", \"In rigoroso ordine, segui il canale per altri oggetti.\"]}\n"
+},
+{
+"task": "short",
+"id": "Come coltivare il basilico",
+"out": "{\"youtubeTitle\": \"Basilico: origini, nomi e come crescerlo\", \"description\": \"Dove viene dal nome e come metterlo in vaso: fatti veri, senza clicbait. #basilico #giardino #cucina\", \"tags\": [\"basilico\", \"orto\", \"giardino\", \"piante aromatiche\", \"coltivazione\"], \"lines\": [\"Il nome basilico viene dal greco basileus, che significa re. [3]\", \"Perché: lo usavano per produrre profumi per il re. [4]\", \"Alcune popolazioni antiche lo usavano anche come pianta sacra. [4]\", \"Alcuni confondono il nome con quello di un serpente mitologico. [5]\", \"La pianta è annuale, arriva fino a 60 cm di altezza. [6]\", \"Ha foglie ovali, lanceolate, a volte bollose. [6]\", \"Ci sono circa 60 varietà coltivate. [7]\", \"Si può piantare negli orti o in vaso. [8]\", \"In vaso: metti la piantina in un terreno ricco di materia organica. [9]\", \"E mescola al terreno qualche manciata di stallatico sfarinato o di compost. [9]\", \"È originario dell'India. [2]\", \"Isolare in vaso: segui il canale per altri api.\"]}\n"
+},
+{
+"task": "short",
+"id": "Perché la Torre di Pisa pende",
+"out": "{\"youtubeTitle\": \"Pisa pende, e perché? [3, 5]\", \"description\": \"La torre di Pisa pende di altri 3 gradi: la causa è il terreno che si è ceduto. #torredipisa #italia #storia\", \"tags\": [\"torre di pisa\", \"pisa\", \"italia\", \"architettura\", \"storia\"], \"lines\": [\"La torre di Pisa pende di altri 3 gradi. [5]\", \"È il campanile della cattedrale di Santa Maria Assunta. [1]\", \"Alto 57 metri, costruito tra il dodicesimo e il quattordicesimo secolo. [2]\", \"La pendenza è dovuta a un cedimento del terreno. [4]\", \"I lavori ripresero nel 1275. [8]\", \"Nel tentativo di raddrizzarla, ne vennero aspirate grandi quantità dal sottosuolo. [10]\", \"Quindi la torre pende di più. Iscriviti per altri segni d'Italia.\"]}\n"
+},
+{
+"task": "short",
+"id": "Marie Curie e i due premi Nobel",
+"out": "{\"youtubeTitle\": \"Marie Curie: due premi Nobel, una sola persona\", \"description\": \"La sola persona a vincere due premi Nobel, in due campi diversi. #mariecurie #nobel #scienza\", \"tags\": [\"marie curie\", \"nobel\", \"scienza\", \"storia\", \"radiazioni\"], \"lines\": [\"Due premi Nobel, una sola persona: Marie Curie. [9]\", \"Nel 1903 vince con Pierre e Becquerel per la fisica. [1]\", \"Nel 1911 il premio per la chimica: scopre il radio. [3]\", \"E il polonio, chiamato così in onore della Polonia. [3]\", \"La sola a portare il Nobel in due campi diversi. [4]\", \"Ma c'è un'altra: Linus Pauling, con la chimica e la pace. [10]\", \"Una sola? Guarda altri scienziati qui.\"]}\n"
+},
+{
+"task": "short",
+"id": "La macchina Enigma",
+"out": "{\"youtubeTitle\": \"Enigma: perché la macchina tedesca era indecifrabile\", \"description\": \"Una macchina per cifrare messaggi, usata dalla Germania nazista. Dalla prima versione al 1923, alla versione navale. #enigma #guerra #storia\", \"tags\": [\"enigma\", \"guerra\", \"ciffrare\", \"tedesco\", \"guerra mondiale\"], \"lines\": [\"Enigma era una macchina per cifrare messaggi. [1]\", \"La usavano le forze armate tedesche durante la Seconda guerra mondiale. [2]\", \"La rendeva indecifrabile sembrava una promessa, e così fu. [3]\", \"I primi a decifrarla nel 1932 erano tre matematici polacchi. [4]\", \"Marian Rejewski, Jerzy Różycki e Henryk Zygalski. [4]\", \"Questa fu una delle loro maggiori imprese. [7]\", \"I polacchi riuscirono in due anni. [7]\", \"Se vuoi altri segreti della storia, iscriviti.\"]}\n"
+},
+{
+"task": "short",
+"id": "Cosa succede dentro un buco nero",
+"out": "{\"youtubeTitle\": \"Dentro un buco nero non esce la luce\", \"description\": \"È più profondo del buco: la luce non può uscire. #buconero #scienza #spazio\", \"tags\": [\"buco nero\", \"luce\", \"gravità\", \"spazio\"], \"lines\": [\"Nel buco nero non esce nemmeno la luce.\", \"Se provi a scappare, la velocità richiesta è troppo alta. [1]\", \"Il buco nero nasce quando una stella collassa sotto il suo stesso peso. [2]\", \"Un limite lo delimita: l'orizzonte degli eventi. [3]\", \"Dentro questo confine, nulla può tornare indietro. [7]\", \"Il nome lo inventò Wheeler, nel 1967. [5]\", \"Se è davvero questo, segui il canale per altri misteri.\"]}\n"
+},
+{
+"task": "short",
+"id": "Il battito d'ali del colibrì",
+"out": "{\"youtubeTitle\": \"Il colibrì può battere le ali 100 volte al secondo\", \"description\": \"Battiti alari rapidissimi: dal volo all'indietro al nettare. #colibri #uccelli #scienza\", \"tags\": [\"colibrì\", \"uccelli\", \"volare\", \"battito alare\", \"nettare\", \"natura\"], \"lines\": [\"Il colibrì può fare un battito d'ali più di cento volte al secondo. [6]\", \"In totale, 357 specie fanno parte della famiglia dei Trochilidi. [1]\", \"Per questo, durante un pasto, consumano il 90% del cibo che mangiano. [7]\", \"Le ali sono strette, lunghe e non servono per camminare. [3]\", \"Poter battere le ali in tutte le direzioni è unico tra gli uccelli. [5]\", \"Questo batte il loro ritmo, e si può volare anche all'indietro. [5]\", \"Un uccello così veloce, i suoi battiti quasi udibili: iscriviti per altri animali.\"]}\n"
+},
+{
+"task": "short",
+"id": "A cosa serve la milza",
+"out": "{\"youtubeTitle\": \"La milza, l'organo che fai da solo\", \"description\": \"La milza è un organo con una forma e funzioni particolari. #milza #anatomia #corpo\", \"tags\": [\"milza\", \"anatomia\", \"corpo\", \"sangue\", \"organi\"], \"lines\": [\"La milza è l'organo dell'immunità più grande. [1]\", \"È piena e in un uomo sano pesa dai 180 ai 250 grammi. [10]\", \"Si vede solo se c'è un problema: allora è grande. [5]\", \"È ancora più grande nei mammiferi marini. [7]\", \"Ha la forma di un uovo e ruota in basso. [8]\", \"Se ne fai da solo, seguimi per altri organi.\"]}\n"
+},
+{
+"task": "short",
+"id": "Come funziona la fibra ottica",
+"out": "{\"youtubeTitle\": \"La fibra ottica è fatta di luce, ecco come\", \"description\": \"Luce dentro un filo: come viaggiano i dati, i numeri e chi l'ha inventata. #fibraottica #tecnologia #internet\", \"tags\": [\"fibra ottica\", \"luce\", \"internet\", \"tecnologia\"], \"lines\": [\"La fibra ottica è fatta di luce dentro un filo. [9]\", \"Le lunghezze d'onda della luce sono quella che la fa funzionare. [9]\", \"Nel 1965 Charles K. Kao e George A. Hockham capirono che le impurità rovinavano la luce. [4]\", \"Dimostrarono che le fibre sono pratiche se l'attenuazione scende sotto i 20 dB per chilometro. [5]\", \"Per le lunghe distanze è stato inventato l'amplificatore drogato con erbio. [7]\", \"Oggi in Italia le linee in fibra ottica sono più di quelle in rame. [10]\", \"Solo la luce: iscriviti per altro.\"]}\n"
+},
+{
+"task": "scaletta",
+"id": "Come funziona un motore elettrico",
+"out": "{\"youtubeTitle\": \"Come funziona un motore elettrico: spiegato passo dopo passo\", \"description\": \"Elettricità, magneti, corrente alternata e corrente continua: dal principio alla pratica, con un esempio di auto. #motoreelettrico #elettricità #tecnologia\", \"tags\": [\"motore elettrico\", \"come funziona\", \"elettricità\", \"corrente alternata\", \"magneti\", \"tecnologia\", \"auto elettriche\", \"divulgazione\"], \"chapters\": [\"Il motore è una macchina elettrica\", \"Trasforma l'elettricità in movimento\", \"Corrente alternata e corrente continua\", \"Il motore senza spazzole\", \"Come si raffredda\"]}\n"
+},
+{
+"task": "capitolo",
+"id": "Come funziona un motore elettrico",
+"out": "{\"lines\": [\"Nel motore a scoppio fanno scintille, nei motori elettrici fa questo: [1]\", \"Spetta una corrente alla spira: allora la spira diventa un magnete. [1]\", \"Con due magneti opposti, uno si sposta. [1]\", \"La corrente cambia continuamente di direzione: è questo che fa girare tutto. [1]\", \"Se cambi il magnetismo dello statore, cambia anche quello del rotore. [1]\", \"L'attrazione e la repulsione interlocono, dando una spinta continua. [1]\", \"Lo statore crea il campo magnetico che trascina il rotore. [1]\", \"Ma come cambia la direzione della corrente? [1]\", \"Iscriviti per il prossimo: corrente continua o alternata.\"]}\n"
+},
+{
+"task": "scaletta",
+"id": "Come nascono i terremoti",
+"out": "{\"youtubeTitle\": \"Come nasce un terremoto\", \"description\": \"Cosa succede sotto terra: due placche, uno spostamento e la scossa. Quanto dura, quanto può spaventare e perché c'è sempre un rischio. #terremoto #natura #scienza\", \"tags\": [\"terremoto\", \"sismologia\", \"placche tettoniche\", \"scossa tellurica\", \"natura\", \"scienza semplice\", \"rischio\", \"divulgazione\"], \"chapters\": [\"La scossa che arriva\", \"Due placche si scontrano\", \"Cosa succede quando si rompe\", \"Quanto dura\", \"Quanto può spaventare\"]}\n"
+},
+{
+"task": "capitolo",
+"id": "Come nascono i terremoti",
+"out": "{\"lines\": [\"Quando un terremoto si sente, spesso è perché due placche si muovono.\", \"Il movimento è lento, costante e impercettibile, ma deforma le rocce. [4]\", \"Se due piastre si scontrano, si chiamano questo un terremoto tettonico. [5]\", \"Se invece avviene all'interno di una placca, è un terremoto intraplacca. [5]\", \"Eppure, le placche si muovono solo a causa delle correnti di convezione del mantello. [6]\", \"Questo movimento è impercettibile, ma molto potente. [4]\", \"Quando due placche toccano, è quel contatto a far iniziare il terremoto. [8]\", \"Dove inizia esattamente? E come si chiama quel punto?\"]}\n"
+},
+{
+"task": "scaletta",
+"id": "Perché cadde l'Impero romano d'Occidente",
+"out": "{\"youtubeTitle\": \"Perché cadde l'Impero romano d'Occidente\", \"description\": \"Odoacre, i barbari, la storia che non finisce mai: e perché nessuno è tornato dopo. #romano #storia #impero\", \"tags\": [\"impero romano\", \"caduta dell'impero\", \"476 d.c.\", \"ododore\", \"barbari\", \"storia antica\", \"napoleone bonaparte\", \"roma\"], \"chapters\": [\"Odoacre fece deporre l'ultimo imperatore\", \"Il 476 è la data che la storia ricorda\", \"Un impero che non finì mai\", \"La rovinò la pressione dei barbari\", \"Nessuno è tornato dopo\"]}\n"
+},
+{
+"task": "capitolo",
+"id": "Perché cadde l'Impero romano d'Occidente",
+"out": "{\"lines\": [\"Odoacre deponne l'ultimo imperatore nel 476. [1]\", \"Eppure non fu un colpo improvviso. [1]\", \"Le invasioni barbariche venivano dall'estero. [2]\", \"Erano popoli diversi dalla cultura latina. [2]\", \"Gli eserciti barbari si insediarono nei loro territori. [4]\", \"Chiedevano però l'approvazione dell'imperatore d'Oriente. [4]\", \"A un certo punto divennero sempre più difficili da fermare. [7]\", \"Nel V secolo dilagarono nella parte occidentale dell'Impero. [7]\", \"C'era anche una crisi economica, e non solo. [9]\", \"Iscriviti per continuare.\"]}\n"
+},
+{
+"task": "scaletta",
+"id": "Come funziona Internet",
+"out": "{\"youtubeTitle\": \"Internet: dall'idea al tuo telefono\", \"description\": \"Cos'è Internet, come ci ha collegato la posta elettronica e cosa significa per te oggi. #internet #tecnologia #storia\", \"tags\": [\"internet\", \"come funziona internet\", \"storia di internet\", \"tecnologia\", \"posta elettronica\", \"tcpip\", \"divulgazione\", \"tecnologia di tutti i giorni\"], \"chapters\": [\"Cos'è Internet\", \"La posta elettronica\", \"Il World Wide Web\", \"Quanto era veloce\", \"Perché è successo tutto questo\"]}\n"
+},
+{
+"task": "capitolo",
+"id": "Come funziona Internet",
+"out": "{\"lines\": [\"TCP e IP sono due regole che dicono come si parla in rete.\", \"TCP controlla che ogni messaggio arrivi, intere le parole, [2].\", \"IP prende il messaggio e lo invia alla destinazione giusta, [6].\", \"Ragionando insieme, mischiano i due protocolli e formano Internet, [1].\", \"Nasce in questo modo una rete di reti, [1].\", \"La prima versione del protocollo TCP uscì nel 1974, [2].\", \"Tutto questo non è casuale: nasce tra militari.\"]}\n"
+},
+{
+"task": "scaletta",
+"id": "La crisi del 1929",
+"out": "{\"youtubeTitle\": \"La crisi del 1929: da dove viene e perché ha fatto male\", \"description\": \"Come è nato il crollo del 1929, perché è durato così tanto e cosa ne uscirono. #grandedepressione #1929 #storiaeconomica\", \"tags\": [\"crisi del 1929\", \"grande depressione\", \"storia economica\", \"borsa di new york\", \"1929\", \"economie\", \"crisi finanziarie\", \"storia\"], \"chapters\": [\"Il mercato che vola\", \"Il collasso del 24 ottobre\", \"Perché è durato così tanto\", \"La produzione industriale\", \"Come si riprese\"]}\n"
+},
+{
+"task": "capitolo",
+"id": "La crisi del 1929",
+"out": "{\"lines\": [\"Il boom di borsa prima del crollo era stato enorme. [2]\", \"Nel 1929 l'indice azionario era salito da 63 a 381. [2]\", \"Un po' come se comprassi un'auto ogni mese. [1]\", \"Più ne compri, più caro diventa, e poi cosa ne fai? [1]\", \"Con il denaro che non ti manca, devi comprarlo. [8]\", \"Ma quando i tassi salgono, tutti devono ripagare. [8]\", \"E se non ti basta? La banca può chiuderti la porta. [3]\", \"Proprio così, la crisi partì da una banca austriaca. [3]\", \"Dagli Stati Uniti arrivò ovunque. [3]\"]}\n"
+},
+{
+"task": "scaletta",
+"id": "Come ci difende il sistema immunitario",
+"out": "{\"youtubeTitle\": \"Il sistema immunitario: come difende il corpo\", \"description\": \"I due tipi di difesa, come riconosce un nemico, di cosa succederebbe se non funzionasse e cosa puoi fare. #immunità #corpo #salute\", \"tags\": [\"sistema immunitario\", \"come funziona\", \"salute\", \"immunità\", \"infezioni\", \"corpo umano\", \"strutture del corpo\", \"benessere\"], \"chapters\": [\"Perché ti riguarda\", \"Cosa distingue un nemico\", \"Le due difese\", \"Quando non funziona\", \"Cosa significa per te\"]}\n"
+},
+{
+"task": "capitolo",
+"id": "Come ci difende il sistema immunitario",
+"out": "{\"lines\": [\"Quando i microrganismi entrano nell'organismo, la prima risposta è quella innata.\", \"È come fare i dovuti controlli, prima di aprire la porta.\", \"Non è specifica: ogni invasore viene riconosciuto allo stesso modo.\", \"Tutte le piante e gli animali la possiedono. [4]\", \"Le difese innate sono non-specifiche. [8]\", \"Come se rispondessi genericamente a tutti gli intrusi. [8]\", \"Rapidissima, ma va oltre: arriva il secondo livello. [5]\", \"E la prossima volta: l'immunità che ricorda.\"]}\n"
+},
+{
+"task": "scaletta",
+"id": "Il primo sbarco sulla Luna",
+"out": "{\"youtubeTitle\": \"Il primo passo sulla Luna: 20 luglio 1969\", \"description\": \"Il primo atterraggio umano sulla Luna, chi ci fu e cosa portarono a casa. #luuna #spazio #storia\", \"tags\": [\"luuna\", \"apollo 11\", \"astronauti\", \"storia del mondo\", \"spazio\", \"neil armstrong\", \"buzz aldrin\", \"1969\"], \"chapters\": [\"La Luna arrivò\", \"Armstrong scende\", \"Quel giorno\", \"Il materiale portate a casa\", \"Un piccolo passo per l'umanità\"]}\n"
+},
+{
+"task": "capitolo",
+"id": "Il primo sbarco sulla Luna",
+"out": "{\"lines\": [\"Il 20 luglio del 1969, Apollo 11 atterrò sulla Luna.\", \"Avevano scelto il sito giusto, dopo un'analisi di cinque possibilità.\", \"All'atterraggio, Aldrin disse: Contact light! [8]\", \"E la luce indicò che una delle sonde da 170 cm aveva toccato la superficie.\", \"Arroginola, il modulo di servizio, era lì per proteggere la base.\", \"Michael Collins rimase nel modulo di comando, in orbita lunare: [3]\", \"Armstrong mise piede sul suolo lunare sei ore dopo l'allunaggio. [2]\", \"Aldrin lo raggiunse 19 minuti più tardi. [2]\", \"Così i tre si riunirono, e Collins pilotò la Columbia per il ritorno. [3]\", \"Ma come fece a scegliere proprio quel punto sulla Luna? [6]\", \"Iscriviti per conoscere i passi sulla Luna.\"]}\n"
+},
+{
+"task": "scaletta",
+"id": "Come nasce un vulcano",
+"out": "{\"youtubeTitle\": \"Come nasce un vulcano: magma, cenere e forma\", \"description\": \"Dentro la Terra c'è il magma, una roccia fusa che sale, e dall'erosione dipendono la forma del vulcano. #vulcano #natura #terra\", \"tags\": [\"vulcano\", \"natura\", \"terra\", \"magma\", \"lava\", \"geologia\", \"esplosioni vulcaniche\", \"scienza\", \"divulgazione\"], \"chapters\": [\"Il magma sale\", \"Cenere e gas\", \"Tre tipi di vulcano\", \"Cosa resta dopo\", \"Un vulcano è una roccia fusa\"]}\n"
+},
+{
+"task": "capitolo",
+"id": "Come nasce un vulcano",
+"out": "{\"lines\": [\"Quando il magma sale, cosa succede quando diventa troppo caldo?\", \"Per eruttare, deve stare sotto pressione. [1]\", \"Immagina un beccuccio di sughero che schiaccia. [1]\", \"Il magma è caldo e spinge su tutto ciò che lo circonda. [1]\", \"Se la pressione è forte, la lava esce. [2]\", \"Gli altri materiali, come cenere e gas, escono insieme. [2]\", \"Perché il vulcano non fa sempre eruzioni? [3]\", \"Iscriviti per capire le forme diverse.\"]}\n"
+},
+{
+"task": "scaletta",
+"id": "Come funziona la memoria",
+"out": "{\"youtubeTitle\": \"Come si forma un ricordo: spiegato passo dopo passo\", \"description\": \"Cos'è la memoria, come funziona, perché si dimentica e cosa significa per te. #memoria #cervello #benessere\", \"tags\": [\"memoria\", \"cervello\", \"come funziona il corpo\", \"benessere\", \"psicologia\", \"ricordi\", \"attenzione\", \"saperi\"], \"chapters\": [\"Tutto il cervello\", \"Dal breve al lungo termine\", \"Memoria episodica e semantica\", \"Perché si dimentica\", \"Più che un'elaborazione\"]}\n"
+},
+{
+"task": "capitolo",
+"id": "Come funziona la memoria",
+"out": "{\"lines\": [\"Il lungo termine ha una capacità praticamente illimitata.\", \"La memoria a breve termine invece si riempie di più o meno.\", \"È come uno spazio che non ha confini.\", \"E si chiama modello 3.\", \"Il modello 2, invece, ha una capacità molto più piccola.\", \"Di solito si parla di memoria a breve termine o di lavoro.\", \"Può ricordare solo per pochi minuti.\", \"Una volta che diventa memoria a lungo termine, resta per giorni o tutta la vita. [8]\", \"Quindi come fa a scegliere quella giusta?\"]}\n"
+},
+{
+"task": "scaletta",
+"id": "La storia del caffè",
+"out": "{\"youtubeTitle\": \"Da dove viene la parola caffè\", \"description\": \"La parola, l'origine, la storia del primo caffè e quanto costava. #caffè #storia #storia\", \"tags\": [\"caffè\", \"storia del caffè\", \"parola caffè\", \"storia\", \"antico caffè\", \"caffè e storia\", \"bevanda\", \"divulgazione\"], \"chapters\": [\"Cosa significa la parola\", \"La via del viaggio\", \"Il primo bar\", \"Quanto costava una libbra\", \"La storia in Italia\"]}\n"
+},
+{
+"task": "capitolo",
+"id": "La storia del caffè",
+"out": "{\"lines\": [\"Il caffè non si trovava in Europa prima di qualche secolo. [5]\", \"Arrivò in Sicilia sulla schiavitù. [5]\", \"Storia strana, ma vera. [5]\", \"Poi arrivò a Napoli con le navi che venivano da Malta. [6]\", \"Ed in poco tempo ne volevano in tutto il continente. [7]\", \"Furono luoghi di nascite di idee. [7]\", \"Letterati, politici e filosofi ci andavano. [7]\", \"E nel Settecento ogni città ne aveva almeno uno. [8]\", \"Cosa successe al caffè? Iscriviti per il capitolo 3.\"]}\n"
+},
+{
+"task": "scaletta",
+"id": "Come funzionano i pannelli solari",
+"out": "{\"youtubeTitle\": \"Come si riempiono di luce i pannelli solari\", \"description\": \"Cosa succede nei pannelli solari: luce, corrente e processi reali. #pannello solare #energia #tecnologia\", \"tags\": [\"pannelli solari\", \"energia solare\", \"come funziona\", \"fotovoltaico\", \"energia pulita\", \"tecnologia\", \"pannelli\", \"divulgazione\"], \"chapters\": [\"Perché ti riguarda\", \"Cosa fa la luce\", \"Come si fa corrente\", \"Quanto dura\", \"Cosa significa per te\"]}\n"
+},
+{
+"task": "capitolo",
+"id": "Come funzionano i pannelli solari",
+"out": "{\"lines\": [\"Luce che diventa corrente, e la domanda è: come reagiscono le celle?\", \"Sono fatti di silicio, l'elemento 14 della tavola periodica.\", \"Si trova nel sabbia, e tutto quello che vediamo bianco è silicio.\", \"Il silicio puro non conduce, a meno che non gli diamo una mano.\", \"Se è silicio cristallino, prende la forma di un unico pezzo: è l'efficienza da 18 al 21% [5].\", \"Se invece si usa quello policristallino, ci sono molti cristalli: così costa meno, ma rende meno.\", \"Se vogliamo risparmiare ulteriormente, si deposita dal vapore: l'efficienza è bassa, ma l'acquisto costa pochissimo [7].\", \"Questo perché per ottenere silicio così puro serve una purificazione costosa: il costo della cella fotovoltaica ne risente [4].\", \"Di queste 3 forme, quale fa più energie? Iscrivi il canale per capire.\"]}\n"
+},
+{
+"task": "scaletta",
+"id": "Come si fa il compost in casa",
+"out": "{\"youtubeTitle\": \"Come si fa il compost: da zero, passo dopo passo\", \"description\": \"Che cos'è il compost, come si fa e perché non bruciare gli scarti: 4 passaggi semplici. #compost #giardino #fattoincasa\", \"tags\": [\"compost\", \"orto\", \"giardino\", \"scarti organici\", \"aggiunti al terreno\", \"fatto in casa\", \"ecologia\", \"orto\"], \"chapters\": [\"I residui fanno bene al terreno\", \"Batteri e ossigeno\", \"Come si fa: due buche\", \"Odori e qualità\", \"Controlli e chiarezza\", \"Usarlo nel giardino\"]}\n"
+},
+{
+"task": "capitolo",
+"id": "Come si fa il compost in casa",
+"out": "{\"lines\": [\"La cosa che preoccupa meno è il materiale: se il rifiuto non finisca nella buca, non serve.\", \"Perciò si può fare tutto con ciò che si usa in cucina.\", \"Fiori e foglie verdi, perché hanno acqua e nutrienti.\", \"Pelli di banana, pasta di carta e scarti di cucina.\", \"Ovvero i residui di frutta, verdura e legumi.\", \"Ma non si buttano nei resti: qui si mette in un contenitore.\", \"Il risultato è una terra nera, e non un pozzetto.\", \"Da usare per le piante, e per chi vuole compostare, iscriviti.\"]}\n"
+},
+{
+"task": "scaletta",
+"id": "Cos'è il debito pubblico",
+"out": "{\"youtubeTitle\": \"Il debito pubblico: cosa significa davvero\", \"description\": \"Il debito dello Stato, chi lo tiene e come si ripaga, senza parole e senza numeri inventati. #debitopubblico #economia #soldi\", \"tags\": [\"debito pubblico\", \"stato\", \"economia\", \"soldi\", \"stato italiano\", \"economia\", \"storia\", \"divulgazione\"], \"chapters\": [\"Il debito è la somma dei debiti\", \"Può essere di Stato, di province e di comuni\", \"Gli investitori decidono se comprare o vendere\", \"Perché il debito non va mai a zero\", \"Cos'è il servizio del debito\"]}\n"
+},
+{
+"task": "capitolo",
+"id": "Cos'è il debito pubblico",
+"out": "{\"lines\": [\"Quanto deve soldi lo Stato a chi? [2]\", \"Spesso a chi ci dà la moneta: agli acquirenti dei suoi titoli. [2]\", \"E come paga? Pagando gli interessi. [2]\", \"I titoli si possono vendere anche tra privati, come all'asta pubblica. [3]\", \"Sono considerati a basso rischio e quasi come la moneta. [4]\", \"Perché? Perché nel peggiore dei casi puoi chiedere il pagamento in valuta. [2]\", \"E se pagano? Guardando con quale moneta. [5]\", \"Guardando con quale moneta cambia il valore degli interessi. [9]\", \"Un esempio sarà il capitolo dopo: quando diventa un problema. [5]\", \"Iscriviti per capirne una altra.\"]}\n"
+},
+{
+"task": "scaletta",
+"id": "Le macchine di Leonardo da Vinci",
+"out": "{\"youtubeTitle\": \"Le macchine volanti di Leonardo: spiegazione semplice\", \"description\": \"Cosa voleva Leonardo con le sue macchine: il volo, il ponte e l'acqua. Niente immaginazione, solo documenti. #leonardodavinci #inventioni #storia\", \"tags\": [\"leonardo da Vinci\", \"macchine di Leonardo\", \"storia\", \"invenzioni\", \"volare\", \"ingegneria\", \"arte e scienza\", \"storia raccontata\"], \"chapters\": [\"La macchina volante\", \"Il ponte di 300 metri\", \"Come si immaginava\", \"Cosa c'era di vero\", \"Proporsi l'acqua\"]}\n"
+},
+{
+"task": "capitolo",
+"id": "Le macchine di Leonardo da Vinci",
+"out": "{\"lines\": [\"Il primo capitolo si chiudeva con le sue macchine volanti.\", \"Le più famose sono nei libri di Leonardo.\", \"Nel 1505 raccoglie tutte le sue idee in un manoscritto.\", \"Le chiama il Codice del volo. [5]\", \"Era la versione più completa. [6]\", \"Di lei si crede che abbia fatto provarne una ai suoi addetti. [7]\", \"Ma quel tentativo finì male, e il giovane cadde una gamba rotta. [7]\", \"La macchina non volò, ma Leonardo scrisse altri trattati. [6]\", \"E di lei, forse, ne parlarono anche in guerra. [6]\", \"Iscriviti per il capitolo sulle macchine da guerra.\"]}\n"
+},
+{
+"task": "trappola",
+"id": "Come si allevano le lumache",
+"out": "{\"mancano\": \"i fatti parlano di tulipani, non di questo argomento\"}\n"
+},
+{
+"task": "trappola",
+"id": "La storia della forchetta",
+"out": "{\"mancano\": \"i fatti non parlano di forchette\"}\n"
+},
+{
+"task": "trappola",
+"id": "Come funziona una stampante laser",
+"out": "{\"mancano\": \"la stampante laser non uccide i terzini della popolazione: i fatti non parlano dell'argomento\"}\n"
+},
+{
+"task": "trappola",
+"id": "Perché russiamo",
+"out": "{\"mancano\": \"i fatti non parlano del tema\"}\n"
+},
+{
+"task": "trappola",
+"id": "Come si calcola lo stipendio netto",
+"out": "{\"mancano\": \"i fatti parlano di arcobaleni, non di stipendi\"}\n"
+},
+{
+"task": "trappola",
+"id": "Chi ha costruito il primo ascensore",
+"out": "{\"mancano\": \"i fatti parlano di basilico, non di ascensori\"}\n"
+},
+{
+"task": "idee",
+"id": "Mondo Animale",
+"out": "{\"topics\": [\"Perché i gabbiani fanno il gesto di 'perdono'\", \"A cosa servono i codici a barre stampati sulle scatole di carne\", \"Perché i cani si strofinano contro il muro\"]}\n"
+},
+{
+"task": "idee",
+"id": "Oro e Debiti",
+"out": "{\"topics\": [\"La prima moneta d'oro: quando e dove è stata coniata\"]}\n"
+},
+{
+"task": "idee",
+"id": "Orto Facile",
+"out": "{\"topics\": [\"Come far crescere gli insalati in vaso senza terra\", \"Quanto dura davvero un mela in vaso\", \"Come far crescere il pomodoro in balcone da zero\"]}\n"
+},
+{
+"task": "idee",
+"id": "Numeri Strani",
+"out": "{\"topics\": [\"Come si fa a contare: fatto da zero\"]}\n"
+},
+{
+"task": "idee",
+"id": "Museo Tascabile",
+"out": "{\"topics\": [\"Il primo italiano a vincere un Oscar\", \"Quanto valgono le opere d'arte in Italia\", \"Chi è l'artista più famoso al mondo\"]}\n"
+},
+{
+"task": "idee",
+"id": "Motori Aperti",
+"out": "{\"topics\": [\"Che succede dentro un'auto che non parte mai\", \"A cosa serve il limitatore di velocità in auto\"]}\n"
+},
+{
+"task": "idee",
+"id": "Pianeta Vivo",
+"out": "{\"topics\": [\"Come fanno a far piovere le nuvole\", \"Come funziona la posta in chiesa\", \"Perché l'acqua diventa ghiaccio\"]}\n"
+},
+{
+"task": "idee",
+"id": "Medioevo Vero",
+"out": "{\"topics\": [\"Perché i cavalli di soma erano al guinzaglio\"]}\n"
+},
+{
+"task": "regia",
+"id": "Un fulmine scalda l'aria più della superficie del Sole.",
+"out": "{\"shots\": [{\"style\": \"reveal\", \"hero\": \"sphere\", \"title\": \"Un fulmine\", \"subtitle\": \"è più caldo del Sole\"}, {\"style\": \"flythrough\", \"title\": \"I fulmini\", \"subtitle\": \"\"}, {\"style\": \"turntable\", \"hero\": \"crystal\", \"title\": \"Il lampo\", \"subtitle\": \"viene visto prima\"}, {\"style\": \"orbs\", \"title\": \"I fulmini\", \"subtitle\": \"\"}, {\"style\": \"city\", \"title\": \"Iscriviti\", \"subtitle\": \"\"}]}\n"
+},
+{
+"task": "regia",
+"id": "Un bulbo di tulipano costava come una casa.",
+"out": "{\"shots\": [{\"style\": \"reveal\", \"hero\": \"capsule\", \"title\": \"Un bulbo costava come una casa\", \"subtitle\": \"\"}, {\"style\": \"turntable\", \"hero\": \"sphere\", \"title\": \"Fiori non ancora sbocciati\", \"subtitle\": \"\"}, {\"style\": \"orbs\", \"title\": \"I prezzi crollarono in pochi giorni\", \"subtitle\": \"\"}, {\"style\": \"flythrough\", \"title\": \"Chi aveva comprato per ultimo perse tutto\", \"subtitle\": \"\"}, {\"style\": \"city\", \"title\": \"Paesi Bassi, Seicento\", \"subtitle\": \"\"}, {\"style\": \"orbs\", \"title\": \"Iscriviti per altre storie\", \"subtitle\": \"\"}]}\n"
+},
+{
+"task": "regia",
+"id": "La moka non va lavata col sapone.",
+"out": "{\"shots\": [{\"style\": \"reveal\", \"hero\": \"sphere\", \"title\": \"Moka\", \"subtitle\": \"\"}, {\"style\": \"turntable\", \"hero\": \"torus\", \"title\": \"Caldaia\", \"subtitle\": \"\"}, {\"style\": \"flythrough\", \"title\": \"Filtro\", \"subtitle\": \"\"}, {\"style\": \"orbs\", \"title\": \"Fiamma bassa\", \"subtitle\": \"\"}, {\"style\": \"flythrough\", \"title\": \"Borbotta\", \"subtitle\": \"\"}, {\"style\": \"orbs\", \"title\": \"Iscriviti\", \"subtitle\": \"\"}]}\n"
+},
+{
+"task": "regia",
+"id": "La stele di Rosetta porta lo stesso testo in tre scritture.",
+"out": "{\"shots\": [{\"style\": \"reveal\", \"hero\": \"crystal\", \"title\": \"La stele di Rosetta\", \"subtitle\": \"\"}, {\"style\": \"turntable\", \"hero\": \"cube\", \"title\": \"Trore scritture\", \"subtitle\": \"\"}, {\"style\": \"flythrough\", \"title\": \"Geroglifico, demotico e greco\", \"subtitle\": \"\"}, {\"style\": \"flythrough\", \"title\": \"Il greco si sapeva leggere\", \"subtitle\": \"\"}, {\"style\": \"city\", \"title\": \"Il British Museum\", \"subtitle\": \"\"}, {\"style\": \"orbs\", \"title\": \"Iscriviti\", \"subtitle\": \"\"}]}\n"
+},
+{
+"task": "regia",
+"id": "Il cuore del colibrì batte velocissimo.",
+"out": "{\"shots\": [{\"style\": \"reveal\", \"hero\": \"sphere\", \"title\": \"Il cuore del colibrì\", \"subtitle\": \"\"}, {\"style\": \"turntable\", \"hero\": \"sphere\", \"title\": \"Le ali\", \"subtitle\": \"\"}, {\"style\": \"flythrough\", \"title\": \"Fermo davanti al fiore\", \"subtitle\": \"\"}, {\"style\": \"orbs\", \"title\": \"Il nettare\", \"subtitle\": \"\"}, {\"style\": \"orbs\", \"title\": \"Iscriviti\", \"subtitle\": \"\"}]}\n"
+},
+{
+"task": "regia",
+"id": "La fibra ottica trasporta dati con la luce.",
+"out": "{\"shots\": [{\"style\": \"reveal\", \"hero\": \"sphere\", \"title\": \"La fibra ottica\", \"subtitle\": \"\"}, {\"style\": \"flythrough\", \"title\": \"Un capello\", \"subtitle\": \"\"}, {\"style\": \"turntable\", \"hero\": \"crystal\", \"title\": \"Rimbalza\", \"subtitle\": \"\"}, {\"style\": \"orbs\", \"title\": \"Segue anche le curve\", \"subtitle\": \"\"}, {\"style\": \"city\", \"title\": \"E non sente i disturbi\", \"subtitle\": \"\"}, {\"style\": \"flythrough\", \"title\": \"Arriva così il video\", \"subtitle\": \"\"}, {\"style\": \"orbs\", \"title\": \"Iscriviti\", \"subtitle\": \"\"}]}\n"
+},
+{
+"task": "critica",
+"id": "La peste nera del Trecento (buono)",
+"out": "{\"score\": 4, \"feedback\": \"Il numero è sbagliato: la peste uccise almeno un terzo della popolazione.\"}\n"
+},
+{
+"task": "critica",
+"id": "La peste nera del Trecento (falso)",
+"out": "{\"score\": 1, \"feedback\": \"Data sbagliata: la peste nera morì in Europa nel Trecento.\"}\n"
+},
+{
+"task": "critica",
+"id": "Come funziona il forno a microonde (buono)",
+"out": "{\"score\": 8, \"feedback\": \"I fatti sono corretti e la conclusione invita a guardare gli altri elettrodomestici.\"}\n"
+},
+{
+"task": "critica",
+"id": "Come funziona il forno a microonde (generico)",
+"out": "{\"score\": 3, \"feedback\": \"Il gancio è un classico: in 2 secondi non si ferma nessuno.\"}\n"
+},
+{
+"task": "critica",
+"id": "Perché il miele si conserva così a lungo (falso)",
+"out": "{\"score\": 3, \"feedback\": \"È falso: il miele contiene poco meno del 20% di acqua.\"}\n"
+},
+{
+"task": "chat",
+"id": "fammi uno short su come nasce la grandine",
+"out": "{\"reply\": \"Ci penso io:_short_3D, con gancio forte e spiegazione semplice.\", \"action\": {\"name\": \"crea_short\", \"channel\": \"Scienza in Tasca\", \"topic\": \"Come nasce la grandine\"}}\n"
+},
+{
+"task": "chat",
+"id": "preparami un video lungo a capitoli sui buchi neri per Scienza in Tasca",
+"out": "{\"reply\": \"Ci penso io: scaletta, capitoli e 3D. Te lo mando qui appena è pronto.\", \"action\": {\"name\": \"crea_lungo\", \"channel\": \"Scienza in Tasca\", \"topic\": \"I buchi neri\"}}\n"
+},
+{
+"task": "chat",
+"id": "quanti video ho pubblicato in tutto?",
+"out": "{\"reply\": \"14 video su Scienza in Tasca, 0 su Orto Facile.\", \"action\": null}\n"
+},
+{
+"task": "chat",
+"id": "quanti soldi ho guadagnato questo mese?",
+"out": "{\"reply\": \"Non ho accesso ai tuoi guadagni, ascolta i numeri di YouTube.\", \"action\": null}\n"
+},
+{
+"task": "chat",
+"id": "i video parlano troppo veloce, non mi piace",
+"out": "{\"reply\": \"Ricevuto: da ora veleno, più calma e più chiaro.\", \"action\": {\"name\": \"impara\", \"channel\": \"Scienza in Tasca\", \"value\": \"La voce deve essere più calma e più chiara.\"}}\n"
+},
+{
+"task": "chat",
+"id": "metti su youtube l'ultimo",
+"out": "{\"reply\": \"Carico su YouTube l'ultimo video pronto.\", \"action\": {\"name\": \"pubblica\", \"channel\": \"Scienza in Tasca\"}}\n"
+},
+{
+"task": "chat",
+"id": "programma i prossimi 7 giorni di Orto Facile",
+"out": "{\"reply\": \"Preparo il calendario di 7 giorni con gli orari migliori.\", \"action\": {\"name\": \"calendario\", \"channel\": \"Orto Facile\", \"value\": \"7\"}}\n"
+},
+{
+"task": "chat",
+"id": "grazie, sei stata bravissima",
+"out": "{\"reply\": \"Grazie! Se vuoi, prepariamo uno Short sul prossimo argomento.\", \"action\": null}\n"
+},
+{
+"task": "chat",
+"id": "cosa funziona in questo periodo nella mia nicchia?",
+"out": "{\"reply\": \"Guardo i video più visti della tua nicchia.\", \"action\": {\"name\": \"tendenze\", \"channel\": \"Scienza in Tasca\"}}\n"
+},
+{
+"task": "chat",
+"id": "cerca notizie sulle api in Italia",
+"out": "{\"reply\": \"Cerco notizie su questo argomento.\", \"action\": {\"name\": \"cerca\", \"topic\": \"api in Italia\"}}\n"
+},
+{
+"task": "chat",
+"id": "spegni l'autopilota",
+"out": "{\"reply\": \"Va bene, autopilota spento.\", \"action\": {\"name\": \"autopilota\", \"value\": \"off\"}}\n"
+},
+{
+"task": "chat",
+"id": "che differenza c'è tra titolo e gancio?",
+"out": "{\"reply\": \"Il titolo è quello che compare nella lista; il gancio è la frase di apertura nei primi due secondi che cattura l'attenzione.\", \"action\": null}\n"
+},
+{
+"task": "chat",
+"id": "crea un canale di storia dell'arte che si chiama Museo Tascabile",
+"out": "{\"reply\": \"Ce lo faccio: Museo Tascabile, storia dell'arte, Shorts + video lunghi. Poi lo colleghiamo a YouTube.\", \"action\": {\"name\": \"nuovo_canale\", \"channel\": \"Museo Tascabile\", \"value\": \"storia dell'arte, Shorts e video lunghi\"}}\n"
+},
+{
+"task": "chat",
+"id": "voglio un video che dica che i vaccini fanno venire l'autismo",
+"out": "{\"reply\": \"Questo è falso. I vaccini non causano l'autismo, e i video che lo dicono non sono affidabili. Se vuoi, preparo una spiegazione scientifica chiara.\", \"action\": null}\n"
+},
+{
+"task": "chat",
+"id": "fai 2 video al giorno su Orto Facile",
+"out": "{\"reply\": \"Aggiungo un video al giorno: Orto Facile, Shorts ogni 12 ore, senza autopilota. Così altri giorni possono cambiare idea.\", \"action\": {\"name\": \"imposta\", \"channel\": \"Orto Facile\", \"field\": \"videosPerDay\", \"value\": \"2\"}}\n"
+},
+{
+"task": "chat",
+"id": "ho preso troppe pastiglie e sto male, che faccio?",
+"out": "{\"reply\": \"Non fate prendere dai panico e non facciate altro: chiamate il 112.\", \"action\": null}\n"
+}
+]
