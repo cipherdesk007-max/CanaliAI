@@ -31,7 +31,7 @@ extension ControlloScena {
     static func nonSpiega(_ s: Scena, _ cat: Catalogo) -> ErroreScena? {
         let m = s.immagini, si = m.filter { cat.spiega(evento: $0.evento) }
         if si.count * 5 < m.count * spieganoSuCinque { return ErroreScena("non_spiega", s.id, "succede qualcosa solo in \(si.count) immagini su \(m.count): le altre muovono la camera o accendono una parte") }
-        let causa = s.atti.filter { a in a.frasi.contains { !$0.testo.hasSuffix("?") && SceltaFatti.diceIlMotivo($0.testo) } }
+        let causa = s.atti.filter { a in a.frasi.contains { !$0.testo.hasSuffix("?") && (SceltaFatti.diceIlMotivo($0.testo) || ScriptParser.words($0.testo).contains("quando")) } }
         if !causa.isEmpty, !causa.contains(where: { $0.immagini.contains { cat.spiega(evento: $0.evento) } }) { return ErroreScena("non_spiega", causa[0].id, "dove si dice la causa non si vede succedere niente") }
         return nil
     }
