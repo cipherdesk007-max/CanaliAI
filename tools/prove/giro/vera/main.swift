@@ -3,7 +3,7 @@ import Foundation
 // Prova vera: domande, fonti di it.wikipedia prese col codice dell'app, modello vero dietro llama-server. Scrive ogni passo in una cartella e riparte da li'.
 // SCELTE=1: le fonti le sceglie il modello (FontiScelte), come nell'app. TESTO=1: si ferma alle frasi controllate, senza chiedere se il soggetto ha un modello 3D. CONFINE=1: solo le fonti, niente testo.
 // PAGINE=file.json ({"domanda": [{"titolo", "testo", "url", "lingua"}]}): pagine gia' prese, al posto della ricerca (per provare le fonti in inglese dove en.wikipedia non si apre).
-// WEB=1: anche Treccani, NASA ed Europe PMC, come nell'app (CandidatiWeb). Il motore di ricerca e en.wikipedia restano finti: rispondono 202 e 429, cioe' "no", come fanno dalla macchina delle prove.
+// WEB=1: anche Treccani, NASA ed Europe PMC, come nell'app (CandidatiWeb). Il motore di ricerca qui e' finto e risponde 202, cioe' "no", come faceva davvero dalla macchina delle prove. en.wikipedia si chiama una volta: se dice 429 non si riprova.
 // uso: HOME=cartella-vuota vera catalogo.json domande.txt cartella porta [numero]     porta 0 = solo le fonti. In fondo scrive cartella/copioni.md, coi copioni cosi' come escono.
 setvbuf(stdout, nil, _IONBF, 0)
 let A = CommandLine.arguments, catalogo = try JSONDecoder().decode(Catalogo.self, from: Data(contentsOf: URL(fileURLWithPath: A[1])))
@@ -18,11 +18,10 @@ let ancheWeb = ProcessInfo.processInfo.environment["WEB"] == "1"
 let rete = ReteFonti(scarica: { q in
     guard let u = q.url, let h = u.host else { throw URLError(.cannotFindHost) }
     if ancheWeb, h == "html.duckduckgo.com" { return u.path == "/robots.txt" ? (200, ["content-type": "text/plain"], Data("User-agent: *\nAllow: /".utf8)) : (202, ["content-type": "text/html"], Data()) }
-    if ancheWeb, h == "en.wikipedia.org" { return (429, ["retry-after": "600"], Data()) }
     guard (["it.wikipedia.org", "en.wikipedia.org"] + (ancheWeb ? ["www.treccani.it", "www.nasa.gov", "www.ebi.ac.uk"] : [])).contains(h) else { throw URLError(.cannotFindHost) }
     // piano, e quando Wikipedia dice di aspettare si aspetta quanto dice: quello che si e' letto resta su disco
     var k = 429, d = Data()
-    for _ in 0..<60 where k == 429 {
+    for _ in 0..<(h == "en.wikipedia.org" ? 1 : 60) where k == 429 {
         try await Task.sleep(nanoseconds: 2_000_000_000)
         let c = Process(), tubo = Pipe(); c.executableURL = URL(fileURLWithPath: "/usr/bin/curl")
         c.arguments = ["-sS", "--max-time", "25", "-A", "prova-fonti/1.0", "-w", "\n%{http_code} %header{retry-after}", u.absoluteString]; c.standardOutput = tubo
@@ -30,7 +29,7 @@ let rete = ReteFonti(scarica: { q in
         guard c.terminationStatus == 0, let i = d.lastIndex(of: 10) else { throw URLError(.badServerResponse) }
         let coda = String(decoding: d[(i + 1)...], as: UTF8.self).split(separator: " ").compactMap { Int($0) }
         k = coda.first ?? 0; d = d[..<i]
-        if k == 429 { try await Task.sleep(nanoseconds: UInt64(min(120, coda.dropFirst().first ?? 60) + 2) * 1_000_000_000) }
+        if k == 429, h != "en.wikipedia.org" { try await Task.sleep(nanoseconds: UInt64(min(120, coda.dropFirst().first ?? 60) + 2) * 1_000_000_000) }
     }
     return (k, ["content-type": u.path == "/robots.txt" ? "text/plain" : d.first == 60 ? "text/html" : "application/json"], Data(d))
 })

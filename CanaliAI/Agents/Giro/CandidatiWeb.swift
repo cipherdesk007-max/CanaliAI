@@ -170,8 +170,8 @@ actor CandidatiWeb {
     /// "nell'a. primario": Treccani accorcia il nome della voce alla prima lettera.
     static func sciolta(_ testo: String, _ titolo: String) -> String {
         let nome = titolo.components(separatedBy: ",")[0].lowercased()
-        guard let i = nome.first, i.isLetter, !"cvsn".contains(i), nome.count > 3, !nome.contains(" ") else { return testo }     // c. = circa, v. = vedi, s. = secolo
-        return testo.replacingOccurrences(of: "(?<=[ '’(])\(i) ?\\.(?= \\p{Ll}|[,;)])", with: nome, options: .regularExpression)
+        guard let i = nome.first, i.isLetter, !"vs".contains(i), nome.count > 3, !nome.contains(" ") else { return testo }     // v. = vedi, s. = secolo
+        return testo.replacingOccurrences(of: "(?<=[ '’(])\(i) ?\\.(?= \\p{Ll}\("cn".contains(i) ? "" : "|[,;)]"))", with: nome, options: .regularExpression)
     }
     private static func pezzi(_ s: [String], _ n: Int = 9) -> Set<String> {
         Set(s.flatMap { x -> [String] in let w = ScriptParser.words(x); return w.count < n ? [] : (0...(w.count - n)).map { w[$0..<($0 + n)].joined(separator: " ") } })

@@ -50,6 +50,8 @@ enum MetodoFonti {
 enum FontiScelte {
     struct Voce: Hashable, Sendable { var titolo: String, lingua: String, inizio: String, web: PaginaWeb? = nil
         var riga: String { "\(titolo)\(web.map { " (\($0.sito))" } ?? ""): \(inizio)" }
+        /// Il nome da dire al modello quando deve cercarne altre: "Ortica", non "Ortica, Enciclopedia dei ragazzi (Treccani)", che poi lui ricopia.
+        var semplice: String { web == nil ? titolo : titolo.components(separatedBy: ", ")[0] }
         var chiave: String { web?.url.absoluteString ?? lingua + titolo } }
     /// Un capoverso della pagina, gia' diviso in frasi. `posto`: il suo numero nella pagina.
     struct Paragrafo: Hashable, Sendable { var voce: String, url: String, lingua: String, capitolo: String, posto: Int, frasi: [String], utente = false, da: Provenienza? = nil, grado = Siti.Grado.enciclopedie
@@ -243,7 +245,7 @@ enum FontiScelte {
 
     /// `web`: le pagine degli altri siti (CandidatiWeb.swift); nil = solo Wikipedia. Due tentativi, al massimo sei chiamate corte al modello. L'italiano per primo; l'inglese solo se in italiano nessun paragrafo risponde.
     static func cerca(_ domanda: String, tuoi: [Paragrafo] = [], rete: ReteFonti = .shared, web: CandidatiWeb? = nil, dillo: Dillo = { _ in }, chiedi: Giro.Chiedi) async throws -> Esito {
-        var richieste = 0, viste: Set<String> = [], lette: [String] = [], risposte = 0, voci = 0
+        var richieste = 0, viste: Set<String> = [], lette: [String] = [], dette: [String] = [], risposte = 0, voci = 0
         func api(_ lingua: String, _ x: [String: String]) async -> Data? {
             guard richieste < massimoRichieste, !Task.isCancelled else { return nil }
             richieste += 1
@@ -269,7 +271,7 @@ enum FontiScelte {
 
         let base = ["prop": "extracts|pageprops|description", "exintro": "1", "explaintext": "1", "exchars": "260", "exlimit": "20", "ppprop": "disambiguation"]
         for giro in 0..<2 {
-            let r = ricerca(try await chiedi("Fonti", MetodoFonti.system, MetodoFonti.cerca(domanda, lette: giro == 0 ? [] : lette), giro == 0 ? MetodoFonti.ricerca : MetodoFonti.ancora))
+            let r = ricerca(try await chiedi("Fonti", MetodoFonti.system, MetodoFonti.cerca(domanda, lette: giro == 0 ? [] : dette), giro == 0 ? MetodoFonti.ricerca : MetodoFonti.ancora))
             if r.vuota { continue }
             for lingua in giro == 0 ? ["it"] : ["it", "en"] {
                 let titoli = lingua == "it" ? r.voci : r.titles, parole = lingua == "it" ? r.cerca : r.search
@@ -288,7 +290,10 @@ enum FontiScelte {
                 await dillo("voci trovate: " + elenco.map(nome).joined(separator: ", ") + ". Scelte: " + (n.isEmpty ? "nessuna" : n.map { nome(elenco[$0 - 1]) }.joined(separator: ", ")))
                 var tutti: [Paragrafo] = []
                 for v in n.map({ elenco[$0 - 1] }) {
-                    lette.append(nome(v)); tutti += await apri(v, tutti)
+                    let p = await apri(v, tutti)
+                    // una pagina che non si e' aperta non e' una pagina che non risponde
+                    if !p.isEmpty { lette.append(nome(v)); if !dette.contains(v.semplice) { dette.append(v.semplice) } }
+                    tutti += p
                 }
                 if let s = await web?.scartate, !s.isEmpty { await dillo("lasciate da parte: " + s.suffix(4).joined(separator: "; ")) }
                 if let p = try await scegliParagrafi(tutti, r, altre: elenco.filter { !viste.contains($0.chiave) }) {
