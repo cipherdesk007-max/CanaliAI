@@ -48,13 +48,13 @@ private func provaColori() {
 private func provaParole() {
     ok("gancio: mai una parola di servizio", ParolaForte.scegli("Ha una struttura aperta ed è quindi soffice, a meno che non sia sottoposta a una pressione esterna.").map(ParolaForte.buona) == true && !["man", "mano", "sia", "meno", "quindi", "essere", "avere"].contains(where: ParolaForte.buona))
     ok("gancio: prima il nome della parte, poi l'azione", ParolaForte.scegli("Il cratere nasce da un impatto.", parti: ["cratere"], azioni: ["impatt"]) == "cratere" && ParolaForte.scegli("I sassi impattano forte.", parti: ["cratere"], azioni: ["impatt"]) == "impattano")
-    let brutte = Sottotitoli.legano
+    let brutte = RigheSchermo.legano
     for t in luna + neve + foglie + ["La colorazione delle foglie si riduce man mano che la clorofilla diminuisce, e l'aria è più fredda di prima.", "Gli elefanti pesano fino a 6.000 kg."] {
-        let r = Sottotitoli.righe(t)
+        let r = RigheSchermo.righe(t)
         ok("righe: nessuna finisce con una parolina", r.dropLast().allSatisfy { !brutte.contains(($0.split(separator: " ").last ?? "").lowercased()) } && r.allSatisfy { $0.count <= 28 } && r.joined(separator: " ") == t, "\(r)")
     }
     var f = Scena.Frase(id: "F1", testo: "L'aria pesa 1,2 kg e l'umidità resta fuori.", detto: "x"); f.immagini = [.init(id: "I1", parola: "umidità", parte: "a.b", evento: "accende", prima: "a", dopo: "b", taglio: "frase", vista: .init(piano: "medio", ambiente: "vuoto", lato: nil, mossa: nil))]
-    let r = Sottotitoli.fai(f).joined(separator: " ")
+    let r = RigheSchermo.fai(f).joined(separator: " ")
     ok("righe: forti il numero e la parola d'aggancio", r.contains("*1,2*") && r.contains("l'*umidità*") && ControlloScena.norma(r) == ControlloScena.norma(f.testo), r)
 }
 private func provaSpiega() {

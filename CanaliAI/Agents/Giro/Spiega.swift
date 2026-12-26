@@ -116,7 +116,7 @@ enum ParolaForte {
 
 // MARK: - Righe a schermo
 
-enum Sottotitoli {
+enum RigheSchermo {
     /// Non chiudono mai una riga: articoli, preposizioni, congiunzioni, "e'". Le stesse stanno in Resources/Scene/lib/righe.js.
     static let legano: Set<String> = Set("il lo la i gli le un uno una di a da in con su per tra fra e ed o od ma che se non è del dello della dei degli delle al allo alla ai agli alle dal dallo dalla dai dagli dalle nel nello nella nei negli nelle sul sullo sulla sui sugli sulle come quando dove perché né si ci più molto quasi ogni".split(separator: " ").map(String.init))
     static let largo = 24, giusto = 18
