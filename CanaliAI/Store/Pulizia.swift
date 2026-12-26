@@ -127,6 +127,9 @@ final class Pulizia: ObservableObject {
             guard let t = try? String(contentsOf: docs.appendingPathComponent(n), encoding: .utf8) else { return nil }
             testo += t
         }
+        // le foto confermate stanno anche nella libreria dello Studio: finche' sono li' non sono avanzi
+        let lib = docs.appendingPathComponent("Studio/Libreria/libreria.json")
+        if fm.fileExists(atPath: lib.path) { guard let t = try? String(contentsOf: lib, encoding: .utf8) else { return nil }; testo += t }
         return Set(foto.filter(testo.contains).map { "Esempi/" + $0 })
     }
 

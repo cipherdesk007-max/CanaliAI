@@ -117,15 +117,18 @@ final class SceneRenderer: NSObject {
             guardato = true
             try Task.checkCancellation()
         }
+        var corretti = Set<String>()       // "scena:difetto" che il secondo giro doveva togliere
         for attempt in 0..<2 {
             overlay.setText(attempt == 0 ? "Rendering 3D in corso: non chiudere l'app" : "Correggo le immagini e rifaccio il video: non chiudere l'app")
             try await encode(wv, spec: spec, duration: duration, format: format, to: videoURL, thumbnail: thumbnail, overlay: overlay, onFrame: onFrame)
             guard let q = await SceneQA.verdict(wv, repair: attempt == 0 && duration <= SceneQA.maxRedoSeconds) else { break }
             guardato = true
+            notes += q.rimasti(corretti)
             if q.freshList.isEmpty { break }
+            corretti = Set(q.freshList)
             notes += q.notes(after: true)
             if q.fixes.isEmpty { break }
-            notes.append("rifaccio il video una volta con le correzioni")
+            notes.append(FotogrammiDelVideo.rifatto)
         }
         if notes.isEmpty { notes = [guardato ? "tutto a posto" : FotogrammiDelVideo.nonGuardato] }
         onFrame(1, nil)

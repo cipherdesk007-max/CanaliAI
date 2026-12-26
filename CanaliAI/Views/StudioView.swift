@@ -63,13 +63,17 @@ struct StudioView: View {
 
     private func ricarica() { studio = Studio.vivo; orfane = studio.orfane(Set(store.projects.map(\.id))) }
     private func aggiungi(_ u: URL) {
-        let est = u.pathExtension.lowercased()
+        var est = u.pathExtension.lowercased()
         guard let t = [Studio.Tipo.foto, .suono, .modello3D].first(where: { $0.estensioni.contains(est) }) else { esito = "Questo tipo di file non lo so usare."; return }
         let aperto = u.startAccessingSecurityScopedResource()
         defer { if aperto { u.stopAccessingSecurityScopedResource() } }
-        guard let n = (try? u.resourceValues(forKeys: [.fileSizeKey]))?.fileSize, n < 60_000_000, let d = try? Data(contentsOf: u) else { esito = "Il file e' troppo grande (massimo 60 MB) o non si legge."; return }
+        guard let n = (try? u.resourceValues(forKeys: [.fileSizeKey]))?.fileSize, n < 60_000_000, var d = try? Data(contentsOf: u) else { esito = "Il file e' troppo grande (massimo 60 MB) o non si legge."; return }
+        if t == .foto {
+            guard let j = MediaFiles.perStudio(d) else { esito = "Non riesco ad aprire questa immagine."; return }
+            d = j; est = "jpg"
+        }
         let nome = u.deletingPathExtension().lastPathComponent
-        esito = studio.aggiungi(d, .init(tipo: t, nome: nome, file: "x.\(est)", origine: "utente", licenza: "tua")).map { "Non aggiunto: \($0)." } ?? "Aggiunto: \(nome)."
+        esito = studio.aggiungi(d, .init(tipo: t, nome: nome, file: "x.\(est)", origine: "utente", licenza: "tua")).map { "Non aggiunto: \($0)." } ?? (t == .foto ? "Aggiunta: \(nome). In chat scrivi per esempio \"fammi uno Short sui gatti e usa la foto \(nome)\"." : "Aggiunto: \(nome).")
     }
 }
 

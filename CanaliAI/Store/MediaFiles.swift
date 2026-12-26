@@ -54,6 +54,15 @@ enum MediaFiles {
         return try foto(s)
     }
 
+    /// Una foto per la libreria dello Studio: dritta, ridotta e in JPEG, come la vuole la scena 3D (niente posizione ne' altri dati dentro).
+    static func perStudio(_ dati: Data) -> Data? {
+        guard let s = CGImageSourceCreateWithData(dati as CFData, nil), let i = try? ridotta(s, latoAnteprima) else { return nil }
+        let d = NSMutableData()
+        guard let w = CGImageDestinationCreateWithData(d as CFMutableData, UTType.jpeg.identifier as CFString, 1, nil) else { return nil }
+        CGImageDestinationAddImage(w, i, [kCGImageDestinationLossyCompressionQuality: 0.85] as CFDictionary)
+        return CGImageDestinationFinalize(w) ? d as Data : nil
+    }
+
     /// Foto o video, dal tipo del file.
     static func file(_ u: URL) async throws -> ChatMedia {
         let tipo = UTType(filenameExtension: u.pathExtension)

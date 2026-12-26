@@ -298,8 +298,14 @@ final class AgentBrowser: NSObject, ObservableObject {
 
     /// L'utente prende la guida (tocco, barra o "Prendo io"): la pagina passa a lui cosi' com'e', la freccia resta ferma dov'era.
     /// Se c'e' un compito resta in pausa: riprende da solo dopo un po' che non si tocca niente, o con "Riprendi".
-    func takeOver() {
-        guard inCompito, acting else { stop(); giveToUser(); return }
+    func takeOver(continua: Bool = true) {
+        guard inCompito, acting else {
+            // la pagina stava ancora arrivando: la guida passa a te, ma si finisce di aprire (se no resterebbe bianca)
+            let arriva = reading != nil && (provvisoria || pagina == nil) ? url : nil
+            stop(); giveToUser()
+            if continua, let arriva { vai(arriva) }
+            return
+        }
         guard !userControl else { toccoUtente(); return }
         volte += 1
         primaDellaPausa = pagina
@@ -346,7 +352,7 @@ final class AgentBrowser: NSObject, ObservableObject {
         barraInUso = si
         if si { barraToccata() } else { toccoUtente() }
     }
-    private func barraToccata() { if acting, !userControl { takeOver() } else { toccoUtente() } }
+    private func barraToccata() { if acting, !userControl { takeOver(continua: false) } else { toccoUtente() } }
 
     private func toccoUtente() {
         guard guidaUtente, inCompito else { return }

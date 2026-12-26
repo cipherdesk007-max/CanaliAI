@@ -61,7 +61,7 @@ extension ChatStore {
         if await dataPerAnteprima(testo, vista: vista, store: store) { return true }
         guard let m = uscitaAperta(conversazioneOra, store: store), let x = m.uscita else { return false }
         let p = store.projects.first { $0.id == x.video }, c = p.flatMap { store.channel($0.channelId) }
-        let ore = c.map { c in ScheduleStudy.ranking(store.projects.filter { $0.channelId == c.id }, long: p?.isLong ?? false).map(\.hour) } ?? []
+        let ore = c.map { ScheduleStudy.orePerParlare($0, long: p?.isLong ?? false, all: store.projects) } ?? []
         guard let r = SceltaUscita.leggi(testo, proposta: x, ore: ore) else { return false }
         if m.id != vista || inMano?.ripreso == true {   // scritta prima della domanda, o rimasta ferma in coda: si richiede
             guard let i = messages.firstIndex(where: { $0.id == m.id }) else { return true }
@@ -78,7 +78,7 @@ extension ChatStore {
     private func dataPerAnteprima(_ testo: String, vista: UUID?, store: AppStore) async -> Bool {
         guard let a = domandaAperta, a.messaggio == vista, inMano?.ripreso != true, case .pubblica(let v) = a.cosa,
               var p = store.projects.first(where: { $0.id == v }), p.status == .rendered, let c = store.channel(p.channelId) else { return false }
-        let ore = ScheduleStudy.ranking(store.projects.filter { $0.channelId == c.id }, long: p.isLong).map(\.hour)
+        let ore = ScheduleStudy.orePerParlare(c, long: p.isLong, all: store.projects)
         switch SceltaUscita.leggi(testo, proposta: .init(video: v, quando: Date(), perche: ""), ore: ore) {
         case .programma(let d, let nota)?: p.publishAt = d; store.update(p); chiediOk(p, store: store, prima: nota.map { "\($0.prefix(1).uppercased() + $0.dropFirst())." })
         case .no(let t)?: chiediOk(p, store: store, prima: t)

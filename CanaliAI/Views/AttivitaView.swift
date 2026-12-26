@@ -165,8 +165,8 @@ struct AnteprimaAttivita: View {
                     Miniatura(percorso: f.file, larga: 72, alta: 104)
                     VStack(alignment: .leading, spacing: 4) {
                         if !f.dove.isEmpty { Text(f.dove).font(.caption.bold()) }
-                        Label(f.didascalia, systemImage: f.corretto != nil ? "wand.and.stars" : f.trovato != nil ? "exclamationmark.triangle" : "eye").font(.caption)
-                            .foregroundStyle(f.trovato != nil && f.corretto == nil ? Color.orange : Color.primary)
+                        Label(f.didascalia, systemImage: f.sistemato ? "wand.and.stars" : f.trovato != nil ? "exclamationmark.triangle" : "eye").font(.caption)
+                            .foregroundStyle(f.trovato != nil && !f.sistemato ? Color.orange : Color.primary)
                     }
                 }
             }
@@ -219,7 +219,7 @@ struct StrisciaVisti: View {
                 Miniatura(percorso: f.file, larga: 38, alta: 54)
                     .overlay(alignment: .bottomTrailing) {
                         if f.trovato != nil || f.corretto != nil {
-                            Image(systemName: f.corretto != nil ? "checkmark.circle.fill" : "exclamationmark.triangle.fill").font(.caption2).foregroundStyle(f.corretto != nil ? Color.green : Color.orange).padding(2)
+                            Image(systemName: f.sistemato ? "checkmark.circle.fill" : "exclamationmark.triangle.fill").font(.caption2).foregroundStyle(f.sistemato ? Color.green : Color.orange).padding(2)
                         }
                     }
             }

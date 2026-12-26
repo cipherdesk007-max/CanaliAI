@@ -17,6 +17,9 @@ struct FotogrammaVisto: Codable, Hashable {
     var visto: String? = nil
     var trovato: String? = nil
     var corretto: String? = nil
+    /// Il difetto c'e' ancora in questo fotogramma, anche se l'app ha provato a correggere.
+    var resta: Bool? = nil
+    var sistemato: Bool { corretto != nil && resta != true }
     /// Il controllo delle immagini l'ha guardato davvero. nil = non ancora, o non ha risposto.
     var controllato: Bool? = nil
 
@@ -24,8 +27,8 @@ struct FotogrammaVisto: Codable, Hashable {
     var didascalia: String {
         var r: [String] = []
         if let visto { r.append(visto) }
-        if let trovato { r.append((prima == true ? "prima: " : "trovato: ") + trovato) }
-        if let corretto { r.append("corretto: \(corretto)") }
+        if let trovato { r.append((prima == true ? "prima: " : resta == true && corretto != nil ? "resta: " : "trovato: ") + trovato) }
+        if let corretto { r.append((resta == true ? "ho provato: " : "corretto: ") + corretto) }
         return r.isEmpty ? (controllato == true ? "nessun difetto trovato" : "non ancora controllato") : r.joined(separator: "; ")
     }
 }
@@ -76,19 +79,22 @@ struct FotogrammiDelVideo {
 
     /// Mette accanto a ogni fotogramma le note del controllo (SceneQA.notes) e dice quali file non servono piu'.
     mutating func conclude(_ note: [String]) -> (visti: [FotogrammaVisto], via: [String]) {
-        let n = note.compactMap(NotaScena.leggi), si = !note.isEmpty && !note.contains(Self.nonGuardato)
+        // quello che il controllo trova dopo il secondo giro sta nel video finito, come quello che "resta"
+        let taglio = note.lastIndex(of: Self.rifatto) ?? note.count
+        let n = note.enumerated().compactMap { i, s -> NotaScena? in var x = NotaScena.leggi(s); if i > taglio, x?.trovato != nil { x?.resta = true }; return x }, si = !note.isEmpty && !note.contains(Self.nonGuardato)
         for i in visti.indices { visti[i].controllato = si ? true : nil }
         var out: [FotogrammaVisto] = [], via: [String] = []
         for s in Set(visti.compactMap(\.scena)).sorted() {
             let suoi = visti.filter { $0.scena == s }, mie = n.filter { $0.scena == s }
-            let difetti = mie.compactMap(\.trovato), rimedi = mie.compactMap(\.corretto)
+            let rimasti = mie.filter(\.resta).compactMap(\.trovato), difetti = mie.compactMap(\.trovato), rimedi = mie.compactMap(\.corretto)
             // le correzioni fatte prima di disegnare sono gia' nel primo giro; quelle dopo stanno solo nel secondo
             guard var u = suoi.last else { continue }
             if suoi.count > 1, difetti.isEmpty { via += suoi.dropLast().map(\.file) } else {
-                for var a in suoi.dropLast() { a.prima = true; a.trovato = difetti.joined(separator: ", "); out.append(a) }
-                if suoi.count == 1, !difetti.isEmpty { u.trovato = difetti.joined(separator: ", ") }
+                for var a in suoi.dropLast() { a.prima = true; a.trovato = Self.unisci(difetti); out.append(a) }
+                if suoi.count == 1, !difetti.isEmpty { u.trovato = Self.unisci(difetti) }
             }
-            if !rimedi.isEmpty { u.corretto = rimedi.reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }.joined(separator: ", ") }
+            if !rimasti.isEmpty { u.trovato = Self.unisci(rimasti); u.resta = true }
+            if !rimedi.isEmpty { u.corretto = Self.unisci(rimedi) }
             out.append(u)
         }
         if out.count > Self.massimo {
@@ -99,12 +105,15 @@ struct FotogrammiDelVideo {
         visti = out
         return (out, via)
     }
+    /// Quello che scrive SceneRenderer prima di rifare il video.
+    static let rifatto = "rifaccio il video una volta con le correzioni"
+    private static func unisci(_ v: [String]) -> String { v.reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }.joined(separator: ", ") }
     /// Una riga per la chat.
     static func riassunto(_ v: [FotogrammaVisto]) -> String {
         guard !v.isEmpty else { return "" }
         guard v.contains(where: { $0.controllato == true }) else { return "\(v.count) fotogrammi da guardare: il controllo automatico non ha risposto" }
-        let male = Set(v.filter { $0.trovato != nil }.compactMap(\.scena)).count, bene = Set(v.filter { $0.corretto != nil }.compactMap(\.scena)).count
-        return "guardati \(v.count) fotogrammi" + (male == 0 && bene == 0 ? ": nessun difetto trovato" : (male > 0 ? ", difetti in \(male) \(male == 1 ? "scena" : "scene")" : "") + (bene > 0 ? ", \(bene) \(bene == 1 ? "corretta" : "corrette")" : ""))
+        let male = Set(v.filter { $0.trovato != nil }.compactMap(\.scena)).count, bene = Set(v.filter(\.sistemato).compactMap(\.scena)).count, resta = Set(v.filter { $0.resta == true }.compactMap(\.scena)).count
+        return "guardati \(v.count) fotogrammi" + (male == 0 && bene == 0 ? ": nessun difetto trovato" : (male > 0 ? ", difetti in \(male) \(male == 1 ? "scena" : "scene")" : "") + (bene > 0 ? ", \(bene) \(bene == 1 ? "corretta" : "corrette")" : "") + (resta > 0 ? ", \(resta) da riguardare tu" : ""))
     }
 }
 
@@ -113,13 +122,15 @@ struct NotaScena: Equatable {
     var scena: Int
     var trovato: String?
     var corretto: String?
+    /// C'e' ancora nel video finito.
+    var resta = false
     static func leggi(_ s: String) -> NotaScena? {
         guard s.hasPrefix("scena "), let due = s.range(of: ": ") else { return nil }
         let testa = s[..<due.lowerBound].dropFirst(6), n = testa.prefix { $0.isNumber }
         guard let i = Int(n), i > 0 else { return nil }
         let cosa = String(s[due.upperBound...]), resto = testa.dropFirst(n.count)
         if resto == " corretta" { return .init(scena: i - 1, corretto: cosa) }
-        return resto == ", trovato" || resto == ", resta" ? .init(scena: i - 1, trovato: cosa) : nil
+        return resto == ", trovato" || resto == ", resta" ? .init(scena: i - 1, trovato: cosa, resta: resto == ", resta") : nil
     }
 }
 

@@ -130,9 +130,11 @@ struct Studio {
         .modello3D: ["polyhaven.com", "nasa3d.arc.nasa.gov", "3d.si.edu"],
         .suono: ["commons.wikimedia.org"],
     ]
-    private static func radici(_ s: String) -> Set<String> {
-        Set(s.lowercased().folding(options: .diacriticInsensitive, locale: nil).split { !$0.isLetter && !$0.isNumber }.map(String.init)
-            .filter { $0.count > 2 && !["della", "delle", "degli", "dello", "del", "con", "per", "una", "uno", "gli", "che", "dei", "nel"].contains($0) }.map { String($0.prefix(5)) })
+    private static let vuote: Set<String> = ["della", "delle", "degli", "dello", "del", "con", "per", "una", "uno", "gli", "che", "dei", "nel"]
+    static func radici(_ s: String) -> Set<String> {
+        var r = Set<String>()
+        for w in s.lowercased().folding(options: .diacriticInsensitive, locale: nil).split(whereSeparator: { !$0.isLetter && !$0.isNumber }) where w.count > 2 && !vuote.contains(String(w)) { r.insert(String(w.prefix(5))) }
+        return r
     }
     func cerca(_ cosa: String, _ tipo: Tipo? = nil) -> [Voce] {
         let c = Self.radici(cosa)
@@ -145,6 +147,15 @@ struct Studio {
             if quanto >= 0.67 { trovate.append((v, quanto)) }
         }
         return trovate.sorted { $0.quanto != $1.quanto ? $0.quanto > $1.quanto : $0.voce.usi > $1.voce.usi }.map(\.voce)
+    }
+    private static let generiche = radici("foto immagine immagini file mia mie mio tua tue studio")
+    /// Le cose dell'utente chiamate per nome in una frase ("usa la foto gatto nero"): tutte le parole del nome, e il file c'e'.
+    func nominate(_ testo: String, _ tipo: Tipo) -> [Voce] {
+        let t = Self.radici(testo)
+        return voci.filter { v in
+            let n = Self.radici(v.nome).subtracting(Self.generiche)
+            return v.tipo == tipo && v.origine == "utente" && !n.isEmpty && n.isSubset(of: t) && file(v).map { fm.fileExists(atPath: $0.path) } == true
+        }
     }
     func trova(_ cosa: String, _ tipo: Tipo, rete: Bool) -> Dove {
         if let v = cerca(cosa, tipo).first(where: { ($0.file == nil && $0.altrove == nil) || file($0).map { fm.fileExists(atPath: $0.path) } == true }) { return .qui(v.id) }

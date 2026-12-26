@@ -37,6 +37,12 @@ prova(s.trova("gatto pieno di pelo", .foto, rete: false) == .crea && s.trova("po
 try fm.removeItem(at: f)
 prova(s.trova("luna piena", .foto, rete: false) == .crea, "file sparito: non si dice che c'e'")
 
+// ---- una foto dell'utente chiamata per nome
+_ = s.aggiungi(jpg, .init(tipo: .foto, nome: "Gatto nero", file: "x.jpg", origine: "utente", licenza: "tua"))
+_ = s.aggiungi(jpg, .init(tipo: .foto, nome: "foto", file: "x.jpg", origine: "utente", licenza: "tua"))
+prova(s.nominate("fammi uno short sui gatti e usa la foto gatto nero", .foto).map(\.nome) == ["Gatto nero"], "foto per nome")
+prova(s.nominate("fammi uno short sul cielo nero e usa una foto", .foto).isEmpty, "nome a meta' non basta")
+
 // ---- indice corto anche con mille cose
 for i in 0..<300 { _ = s.registra(.init(tipo: .abilita, nome: "Abilita' con un nome piuttosto lungo numero \(i)", origine: "app", licenza: "nostra")) }
 prova(s.indice().count <= 420 && s.indice().contains("Prima usa quello che c'e' qui"), "indice corto: \(s.indice().count)")
@@ -71,10 +77,15 @@ gira(&g, 15)      // rifatto una volta
 let fine = g.conclude(["scena 2, trovato: troppo buia", "scena 2 corretta: piu' luce", "rifaccio il video una volta con le correzioni"])
 prova(fine.visti.map(\.scena) == [0, 1, 1, 2] && fine.via.count == 2, "prima e dopo solo dove serviva: \(fine.visti.map(\.scena)) \(fine.via)")
 prova(fine.visti[1].didascalia == "prima: troppo buia" && fine.visti[2].didascalia == "corretto: piu' luce", "didascalie: \(fine.visti.map(\.didascalia))")
+var duro = FotogrammiDelVideo(durate: [5, 5, 5]); gira(&duro, 15); gira(&duro, 15)
+let resta = duro.conclude(["scena 1, resta: quasi vuota", "scena 2 corretta: piu' luce", "scena 2, trovato: troppo buia", FotogrammiDelVideo.rifatto, "scena 2, resta: troppo buia", "scena 3, trovato: sfarfallio"]).visti
+prova(resta.last { $0.scena == 1 }?.didascalia == "resta: troppo buia; ho provato: piu' luce" && resta.last { $0.scena == 1 }?.sistemato == false, "corretto ma il difetto c'e' ancora: si dice")
+prova(resta.last { $0.scena == 0 }?.trovato == "quasi vuota" && resta.last { $0.scena == 2 }?.trovato == "sfarfallio", "i difetti del video finito stanno sul fotogramma finito")
+prova(FotogrammiDelVideo.riassunto(resta).contains("3 da riguardare") && !FotogrammiDelVideo.riassunto(resta).contains("corrett"), "riassunto onesto: \(FotogrammiDelVideo.riassunto(resta))")
 var lungo = FotogrammiDelVideo(durate: Array(repeating: 6, count: 60)); gira(&lungo, 360); gira(&lungo, 360)
 prova(lungo.conclude(["tutto a posto"]).visti.count <= 12, "video lungo: mai piu' di 12")
 var strano = FotogrammiDelVideo(durate: [.nan, 0, -1]); gira(&strano, 3); prova(strano.visti.isEmpty, "durate senza senso")
-prova(NotaScena.leggi("scena 12, resta: testo tagliato") == .init(scena: 11, trovato: "testo tagliato") && NotaScena.leggi("scena x: y") == nil, "note")
+prova(NotaScena.leggi("scena 12, resta: testo tagliato") == .init(scena: 11, trovato: "testo tagliato", resta: true) && NotaScena.leggi("scena x: y") == nil, "note")
 
 // ---- file dell'utente: solo misure
 let vis = Visione(esito: .bene, pezzi: [.init(inizio: 0, secondi: 3, movimento: 0.1, luce: 0.05, saturazione: 0.4, scritte: true, viso: 0.5)])
@@ -108,6 +119,9 @@ if let ch0 = (try? Data(contentsOf: URL(fileURLWithPath: "tools/prove/aggiorname
     prova(ch.oreUscita == nil && !ch.title.isEmpty, "canale vecchio si apre com'era")
     ch.oreUscita = [7]
     let q = ScheduleStudy.nextSlot(channel: ch, long: false, all: [])
+    let tra3 = Calendar.current.date(byAdding: .day, value: 3, to: Date())!
+    prova(Piano.ora(giorno: tra3, canale: ch, lungo: false, tutti: []).map { Calendar.current.component(.hour, from: $0) } == 7, "anche il piano usa le ore scelte")
+    prova(SceltaUscita.proponi(VideoProject(channelId: ch.id, topic: "x"), canale: ch, tutti: []).perche.contains("scelto tu") && ScheduleStudy.scelte(ch) == "Ore scelte da te: 7:00" && ScheduleStudy.scelte(ch0) == nil, "il perche' dice chi ha scelto")
     prova(Calendar.current.component(.hour, from: q) == 7 && q > Date(), "esce all'ora scelta: \(q)")
 } else { prova(false, "canale vecchio non si legge") }
 

@@ -76,6 +76,14 @@ struct SceneQA: Decodable {
         return out
     }
 
+    /// Difetti visti al primo giro e ancora li' dopo averlo rifatto (la pagina li conosce gia' e non li ridice come nuovi).
+    func rimasti(_ prima: Set<String>) -> [String] {
+        perShot.compactMap { s in
+            let bad = s.failing.filter { prima.contains("\(s.shot):\($0)") }
+            return bad.isEmpty ? nil : "scena \(s.shot + 1), resta: \(bad.map(Self.name).joined(separator: ", "))"
+        }
+    }
+
     private static func name(_ check: String) -> String {
         switch check {
         case "black", "too-dark": "troppo buia"

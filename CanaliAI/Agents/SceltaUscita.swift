@@ -25,7 +25,8 @@ enum SceltaUscita {
         func media(_ v: [VideoProject]) -> Int { v.isEmpty ? 0 : v.compactMap(\.views).reduce(0, +) / v.count }
         let tipo = p.isLong ? "video lunghi" : "Short"
         let perche: String
-        if qui.count >= 3, media(qui) >= media(miei) { perche = "alle \(ora) i tuoi \(tipo) fanno in media \(media(qui)) visualizzazioni (\(qui.count) video), contro \(media(miei)) del canale" }
+        if ScheduleStudy.scelte(canale) != nil { perche = "e' fra le ore che hai scelto tu per questo canale" }
+        else if qui.count >= 3, media(qui) >= media(miei) { perche = "alle \(ora) i tuoi \(tipo) fanno in media \(media(qui)) visualizzazioni (\(qui.count) video), contro \(media(miei)) del canale" }
         else if miei.count >= 3 { perche = "e' una delle ore migliori fra quelle provate, ma \(qui.isEmpty ? "a quest'ora non hai ancora pubblicato" : "a quest'ora hai solo \(qui.count) video"): lo capiremo dai prossimi" }
         else { perche = "e' un orario di partenza: su questo canale non ho ancora abbastanza dati (\(miei.count) \(tipo) con le visualizzazioni)" }
         return Proposta(video: p.id, quando: q, perche: perche)

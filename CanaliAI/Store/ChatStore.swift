@@ -119,7 +119,8 @@ final class ChatStore: ObservableObject {
 
     /// Risponde a un messaggio (gia' in conversazione). La chiama la coda, uno alla volta: per mandarne uno si usa `invia`.
     /// L'ordine conta: il primo che riconosce la frase se la prende. `vista` = l'ultima cosa detta dall'app quando l'hai scritta.
-    func elabora(_ text: String, vista: UUID? = nil, store: AppStore) async {
+    func elabora(_ scritto: String, vista: UUID? = nil, store: AppStore) async {
+        var text = scritto
         let mia = conversazioneOra
         // una domanda in mezzo a quelle del canale nuovo: si risponde, poi si torna li'
         let guida = LavoriStore.shared.guidaAperta(mia)
@@ -131,6 +132,11 @@ final class ChatStore: ObservableObject {
         // 1. si', no e scelte per la proposta aperta; poi i diritti sulle foto (servono parole esplicite)
         if urls.isEmpty, await rispostaAperta(text, vista: vista, store: store) { return }
         if let r = MediaScena.shared.rispondi(text) { post(r); return }
+        if urls.isEmpty, let r = MediaScena.shared.dalloStudio(text) {
+            if let a = r.avviso { post(a) }
+            if r.testo.isEmpty { return }
+            text = r.testo
+        }
         // 2. rifare un video, canale nuovo, copertine e lingue
         if await LavoriStore.shared.prendi(text, vista: vista, store: store) { return }
         // 3. piano, chi decide, profilo, commenti
@@ -408,9 +414,9 @@ final class ChatStore: ObservableObject {
             guard let c = channel() else { post("Prima crea un canale."); return }
             let mine = store.projects.filter { $0.channelId == c.id }
             let next = ScheduleStudy.nextSlot(channel: c, long: store.nextKind(for: c) == .long, all: store.projects)
-            post("**Orari di \(c.title)**\n" + ScheduleStudy.report(mine)
+            post("**Orari di \(c.title)**\n" + (ScheduleStudy.scelte(c).map { $0 + "\n" } ?? "") + ScheduleStudy.report(mine)
                  + "\nProssima uscita: \(ChannelFolder.dateFormat.string(from: next)).\n"
-                 + "All'inizio uso gli orari che rendono di piu' in Italia; con le visualizzazioni dei tuoi video li correggo da sola. Canali diversi non escono mai insieme.")
+                 + (ScheduleStudy.scelte(c) != nil ? "Uso solo le ore che hai scelto: si cambiano nelle impostazioni del canale." : "All'inizio uso gli orari che rendono di piu' in Italia; con le visualizzazioni dei tuoi video li correggo da sola.") + " Canali diversi non escono mai insieme.")
             store.writeChannelFolder(c)
         case "nuovo_canale":
             let title = (a.channel ?? a.topic ?? "").trimmingCharacters(in: .whitespacesAndNewlines)

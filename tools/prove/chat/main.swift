@@ -286,6 +286,18 @@ await MainActor.run {
     let id = chat.apri(.voce, "Voce"); chat.save()
     let letti = [ChatMessage].leggi(try! Data(contentsOf: fileChat))!.senzaLavoriAppesi()
     prova("lavoro rimasto a meta': fermato alla riapertura", letti.last { $0.id == id }?.attivita?.stato == .fermata)
+
+    // una foto dell'utente gia' nello Studio, chiamata per nome in chat, finisce davvero nel video
+    var st = Studio.vivo
+    _ = st.aggiungi(Data([0xFF, 0xD8, 0xFF, 0xE0] + [UInt8](repeating: 7, count: 300)), .init(tipo: .foto, nome: "Gatto nero", file: "x.jpg", origine: "utente", licenza: "tua"))
+    store.ritocca = { p in p.shots = (1...4).map { Shot(narration: "Frase \($0) sui gatti") } }
+    await MLXEngine.shared.imposta(risposta: #"{"reply":"Lo faccio","action":{"name":"crea_short","channel":"AI Spiegata","topic":"I gatti"}}"#)
+    chat.invia("fammi uno Short sui gatti e usa la foto gatto nero", store: store); _ = await calma(); await ms(80)
+    let col = store.projects.last { $0.shots.contains { $0.media != nil } }
+    prova("foto dello Studio nel video", col?.shots.compactMap(\.media).first?.first?.hasPrefix("Studio/Libreria/foto/Gatto nero") == true, (store.projects.last?.shots.map(\.media) as Any, ultimi()))
+    prova("e l'argomento resta quello", col.map { !$0.topic.lowercased().contains("foto") && $0.topic.lowercased().contains("gatti") } == true, col?.topic as Any)
+    chat.invia("fammi uno Short sui gatti e usa la foto balena dello studio", store: store); _ = await calma(); await ms(80)
+    prova("foto che non c'e': lo dice", chat.messages.suffix(8).contains { $0.text.contains("Nello Studio non trovo quella foto") && $0.text.contains("Gatto nero") }, ultimi())
 }
 await scene()
 if let f = ProcessInfo.processInfo.environment["COPIA_CHAT"] { try? FileManager.default.copyItem(atPath: fileChat.path, toPath: f) }
