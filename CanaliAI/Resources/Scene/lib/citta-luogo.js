@@ -121,7 +121,7 @@ export function montaRegia(l, W, { orizz, durata = 5 }) {
     const mia = I ? I.gruppo : null; if (W.mia !== mia) { if (W.mia) W.mia.visible = false; if (mia) mia.visible = true; W.mia = mia; }
     const k = clamp01(lt / durata); if (I) { if (primo === null) { primo = t - lt; I.parti(primo); } I.update(t); } W.update(t);
     if (taglia) { const e = l.camera === 'spaccato' ? ease.inOutCubic(clamp01((k - 0.1) / 0.5)) : 1; W.U.uTaglio.value.set(...taglia.n, lerp(taglia.da, taglia.a, e)); }
-    const q = I ? I.a(k, lt, t, orizz) : g.a(k, lt), r = clamp(q.d * 1.35, 34, 300), pt = q.mira; fot = Math.round(t * 30); if (fot !== foto || !W.cielo.sole.shadow.map) { foto = fot; W.cielo.punta(pt.x, 0, pt.z, r + Math.max(0, pt.y) * 0.8); } // una mappa d'ombra per fotogramma, non per campione
+    const q = I ? I.a(k, lt, t, orizz) : g.a(k, lt), r = clamp(q.d * 1.35, 34, 300), pt = q.mira, fot = Math.round(t * 30); if (fot !== foto || !W.cielo.sole.shadow.map) { foto = fot; W.cielo.punta(pt.x, 0, pt.z, r + Math.max(0, pt.y) * 0.8); } // una mappa d'ombra per fotogramma, non per campione
     return { pos: q.pos, mira: q.mira, d: q.d, fov: g.fov, near: clamp(q.d * 0.03, 0.25, 4), far: 5200, lente: q.d < 45 ? q.d * 0.0011 : 0 };
   };
 }

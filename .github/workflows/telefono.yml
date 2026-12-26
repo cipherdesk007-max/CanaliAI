@@ -15,7 +15,7 @@ env:
 jobs:
   prova:
     runs-on: macos-26
-    timeout-minutes: 55
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
       - name: Scegli Xcode 26 e accendi il telefono
@@ -47,14 +47,17 @@ jobs:
           HOMEBREW_NO_AUTO_UPDATE=1 brew install xcodegen || brew install xcodegen
           xcodegen generate --spec telefono.yml
       - name: Compila l'app di prova per il simulatore
-        timeout-minutes: 12
+        timeout-minutes: 25
         run: |
           set -o pipefail
+          # se il compilatore si pianta, a 20 minuti lo si ferma con ABRT: cosi' scrive su quale funzione stava lavorando
+          ( sleep 1200; ps -Ao pid,etime,time,%cpu,command | grep "[s]wift-frontend" | cut -c1-150; for p in $(pgrep swift-frontend); do sample $p 5 -mayDie 2>/dev/null | head -80 > uscita/compilatore-$p.txt; kill -ABRT $p; done ) &
+          SPIA=$!; trap 'kill $SPIA 2>/dev/null || true' EXIT
           xcodebuild build-for-testing -project CanaliTelefono.xcodeproj -scheme ProvaTelefono -configuration Release \
             -destination "platform=iOS Simulator,id=$TELEFONO" -derivedDataPath build \
             ARCHS=arm64 ONLY_ACTIVE_ARCH=YES COMPILER_INDEX_STORE_ENABLE=NO \
             CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM= PROVISIONING_PROFILE_SPECIFIER= \
-            > build.log 2>&1 || { grep -E "error:|fatal error|BUILD FAILED" build.log | sort -u | head -60 | tee uscita/errori-compilazione.txt; tail -5 build.log; exit 1; }
+            > build.log 2>&1 || { grep -aE "^[0-9]+\.[[:space:]]+(While|Running|Swift version|Compiling)" build.log | cut -c1-600 | head -40; cat uscita/compilatore-*.txt 2>/dev/null | cut -c1-200 | head -60; grep -E "error:|fatal error|BUILD FAILED" build.log | sort -u | head -60 | tee uscita/errori-compilazione.txt; tail -5 build.log; exit 1; }
           tail -2 build.log
           python3 tools/inclusi.py controlla build/Build/Products/Release-iphonesimulator/CanaliAI.app
       - name: Aggiornamento sopra i dati di una versione vecchia
