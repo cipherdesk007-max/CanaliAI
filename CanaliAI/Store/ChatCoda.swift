@@ -180,12 +180,19 @@ extension ChatStore {
         lavoro = Task {
             await ContestoChat.$messaggio.withValue(x.id) { await ContestoChat.$conversazione.withValue(x.conversazione) {
                 if let a = x.azione { await perform(a, store: store, said: x.testo) }
+                // una risposta incollata da Studio o data alle istruzioni non deve mai diventare un comando: si guarda prima di permessi e abilita'
+                else if x.media == nil, await rispostaAttesa(x.testo, vista: x.vista, store: store) {}
                 else if await primaDiTutto(x.testo, store: store) { x.media?.forEach(MediaFiles.elimina) }   // permessi e abilita' (ImparaChat.swift)
                 else if let m = x.media { await sendMedia(x.testo, media: m, channelId: x.canale, store: store) }
                 else { await elabora(x.testo, vista: x.vista, store: store) }
             } }
             finito(x.id)
         }
+    }
+
+    private func rispostaAttesa(_ t: String, vista: UUID?, store: AppStore) async -> Bool {
+        if await rispostaStudio(t, vista: vista, store: store) { return true }
+        return await rispostaIstruzioni(t, vista: vista, store: store)
     }
 
     private func finito(_ id: UUID) {

@@ -241,7 +241,9 @@ struct ContiScena: Codable, Sendable {
         }
     }
     struct Testo: Codable, Sendable { var t: Double, codice: String, testi: [String]? }
-    var ok: Bool, immagini: [Conto], testi: [Testo]?
+    var ok: Bool, immagini: [Conto], testi: [Testo]?, avvisi: [ErroreScena]?
+    /// Quello che si dice sulla scheda: i difetti e anche gli avvisi della pagina (parte piccola, etichetta fuori), che non fermano niente.
+    var daMostrare: [ErroreScena] { difetti + (avvisi ?? []) }
     var difetti: [ErroreScena] {
         var out: [ErroreScena] = immagini.compactMap(\.difetto)
         for t in testi ?? [] { out.append(ErroreScena(t.codice, String(format: "%.1f s", t.t), "scritte: " + (t.testi ?? []).joined(separator: " / "))) }

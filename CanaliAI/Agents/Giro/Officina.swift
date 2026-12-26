@@ -91,6 +91,7 @@ struct Officina: Sendable {
             f.impronte[m.id] = k; f.visto[m.id] = nil
             try cartella.scrivi(f, "conti.json")
         }
+        f.difetti = try await p.conti(nil).daMostrare
         f.scena = CartellaGiro.impronta(try s.json())
         try cartella.scrivi(f, "conti.json")
         await p.libera()
@@ -110,7 +111,7 @@ struct Officina: Sendable {
             guard l.atti.map(\.id) == s.atti.map(\.id) else { throw ErroreGiro.nonRiuscito("Il motore 3D ha perso un atto.") }
             // i conti si rifanno coi tempi veri: qui non si cambia piu' niente, ma si dice
             var f = cartella.figure
-            f.difetti = try await p.conti(nil).difetti
+            f.difetti = try await p.conti(nil).daMostrare
             try cartella.scrivi(f, "conti.json")
             if !f.difetti.isEmpty { await log("Conti", f.difetti.map { "\($0.dove): \($0.messaggio)" }.joined(separator: "; ")) }
             if let e = f.difetti.first(where: { $0.codice == "immagine_nera" }) { throw ErroreGiro.nonRiuscito("L'immagine \(e.dove) esce nera: cambiala sulla scheda.") }

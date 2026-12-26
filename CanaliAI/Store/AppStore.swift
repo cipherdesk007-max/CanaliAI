@@ -246,7 +246,7 @@ final class AppStore: ObservableObject {
                     c.niche = String(info.description.prefix(80))
                 }
                 // il pilota resta spento: prima le istruzioni, un video di prova e il tuo "va bene cosi'"
-                c.privacy = .public // con pubblicazione programmata dalla scheda Videoe
+                c.privacy = .public // con pubblicazione programmata dall'Editore
             }
             if let ora = channel(c.id) { c.decide = ora.decide; c.piano = ora.piano; c.plan = ora.plan; c.rubriche = ora.rubriche; c.istruzioni = ora.istruzioni }   // approvati durante l'accesso
             update(c)
