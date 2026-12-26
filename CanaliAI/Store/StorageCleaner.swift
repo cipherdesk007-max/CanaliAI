@@ -95,6 +95,7 @@ struct StorageCleaner: Sendable {
         (documenti, "canaliai-log.txt", "Registro", .resta),
         (supporto, "fatti.json", "Fatti gia' controllati, per quando manca la rete", .copiato),
         (supporto, "diario-calore.json", "Diario del calore", .copiato),
+        (supporto, "insieme", "Video che telefono e Mac stanno finendo", .resta),
         (supporto, "tokens", "Accessi a YouTube", .resta),
         (supporto, riserva, "Copia di riserva dell'ultimo aggiornamento", .resta),
         (supporto, aggiornamento, "Diario dell'aggiornamento", .resta),

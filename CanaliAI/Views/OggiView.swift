@@ -15,6 +15,7 @@ struct OggiView: View {
                     if store.autopilotRunning { Button("Ferma", role: .destructive) { store.stopAutopilot() } }
                 } else { Text(store.autopilotRiposa ? "Niente: il prossimo giro dell'autopilota parte da solo." : "Niente, e' libera.").foregroundStyle(.secondary) }
             }
+            InsiemeRiquadro()
             Section(aspetta.isEmpty ? "Aspetta te" : "Aspetta te (\(aspetta.count))") {
                 if aspetta.isEmpty { Text("Niente da decidere.").foregroundStyle(.secondary) }
                 ForEach(aspetta) { VoceOggiRow(v: $0) }

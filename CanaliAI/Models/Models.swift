@@ -486,6 +486,8 @@ struct SceneSpec: Codable {
     var cues: [SpecCue]? = nil
     /// Tempo massimo per disegnare un fotogramma (ms): se il telefono ci mette di piu', la scena riduce i campioni.
     var frameBudgetMs: Double? = nil
+    /// Campioni per fotogramma, fissi per tutto il video: telefono e Mac devono disegnare uguale (nil = li sceglie la scena).
+    var samples: Int? = nil
 
     /// Shorts fino a 60 s: 400 ms. Oltre, si stringe per restare intorno ai 12 minuti di solo disegno, mai sotto 60 ms.
     static func frameBudget(seconds: Double) -> Double { min(400, max(60, 720_000 / max(1, seconds * 30))) }

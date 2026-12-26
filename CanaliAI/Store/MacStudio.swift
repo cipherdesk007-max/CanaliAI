@@ -78,6 +78,7 @@ final class MacStudio: ObservableObject {
 
     func avvia(_ store: AppStore) {
         guard giro == nil else { return }
+        Insieme.shared.avvia(store)
         // quando un video lo fa l'iPhone, si misura quanto ci mette: serve a scegliere la prossima volta
         osserva = store.$projects.sink { [weak self] ps in
             guard let self, let c = self.cronometro, let p = ps.first(where: { $0.id == c.progetto }) else { return }
@@ -113,8 +114,9 @@ final class MacStudio: ObservableObject {
     }
 
     private func riposo() -> String {
-        guard let mac else { return "Mac non collegato: fa tutto l'iPhone." }
+        guard let mac else { return "Mac non collegato: gli Short li fa l'iPhone, i video lunghi aspettano il Mac." }
         if modo == .telefono { return "Mac collegato, ma hai scelto di usare solo l'iPhone." }
+        if let a = mac.atti { return a.pronto ? "Mac collegato: lavora insieme al telefono." : "Mac collegato, ma non può ancora disegnare. " + (a.motivo ?? "") }
         guard mac.video.pronto else { return "Mac collegato, i video li fa l'iPhone. " + (mac.video.motivo ?? "") }
         guard MacScelta.totale(mac.video, durata: 45) != nil else { return "Mac collegato: sto ancora misurando la sua velocità. Intanto fa tutto l'iPhone." }
         guard tempoTelefono != nil else { return "Mac collegato. Il primo video lo fa l'iPhone, così so chi è più veloce." }
@@ -138,6 +140,7 @@ final class MacStudio: ObservableObject {
             soloIPhone.insert(project.id)
         }
         guarda()
+        if Insieme.guida { return false }             // lo disegnano insieme, atto per atto: Insieme.swift
         let scelto = scelti.remove(project.id) != nil
         if !soloIPhone.contains(project.id), modo != .telefono || scelto, insieme.isEmpty, let mac,
            MacScelta.video(mac.video, durata: Self.durata(project), telefono: tempoTelefono, affaticato: affaticato, scelto: scelto),
@@ -152,8 +155,9 @@ final class MacStudio: ObservableObject {
     }
 
     /// Nell'autopilota, quando restano altri video da fare: il Mac fa questo mentre l'iPhone passa al prossimo. false = lo fa l'iPhone.
-    func affida(_ project: VideoProject, altri: Int, store: AppStore) -> Bool {
+    func affida(_ project: VideoProject, altri: Int, store: AppStore) async -> Bool {
         guarda()
+        if Insieme.guida { return await Insieme.shared.affida(project, altri: altri, store: store) }
         guard modo != .telefono, coda ? insieme.count < CodaMac.massimo : altri > 0 && insieme.isEmpty, let mac, let canale = store.channel(project.channelId),
               MacScelta.video(mac.video, durata: Self.durata(project), telefono: tempoTelefono, affaticato: affaticato, scelto: coda, altri: altri),
               let (id, p) = manda(project, canale: canale, store: store) else { return false }
@@ -166,6 +170,7 @@ final class MacStudio: ObservableObject {
     @discardableResult
     func mettiInCoda(_ progetti: [VideoProject], store: AppStore) -> Int {
         guarda()
+        if Insieme.guida { return Insieme.shared.mettiInCoda(progetti, store: store) }
         guard modo != .telefono, mac?.video.pronto == true else { return 0 }
         var presi = 0
         for q in progetti where insieme.count < CodaMac.massimo && insieme[q.id] == nil && CodaMac.adatto(q) {
@@ -205,15 +210,17 @@ final class MacStudio: ObservableObject {
 
     /// Tra quanti secondi dovrebbe aver finito tutti i video affidati. nil = niente in coda, o non si sa.
     var fineCoda: Double? {
+        if aperti.isEmpty { return Insieme.shared.fineMac }
         let a = aperti
         let stati = a.map { (stato: cartella.stato($0.value), durata: durate[$0.key] ?? 45) }
         return CodaMac.fine(stati, video: mac?.video)
     }
-    var quantiInCoda: Int { aperti.count }
+    var quantiInCoda: Int { aperti.count + Insieme.shared.sulMac }
     private var durate: [String: Double] = [:]
 
     /// Alla fine del giro: aspetta i video del Mac; quelli non finiti (cavo staccato, errore) tornano all'iPhone.
     func raccogli(_ store: AppStore) async {
+        await Insieme.shared.raccogli(store)
         for (id, t) in insieme where !aMano.contains(id) {
             let fatto = await withTaskCancellationHandler { await t.value } onCancel: { t.cancel() }
             guard insieme[id] != nil else { continue }
@@ -449,7 +456,7 @@ struct MacFalloButton: View {
     @ObservedObject private var s = MacStudio.shared
 
     var body: some View {
-        if s.mac?.video.pronto == true {
+        if s.mac?.video.pronto == true, s.mac?.atti == nil {       // col programma nuovo lavorano sempre insieme
             Button {
                 prima()
                 s.fallo(project.id)
@@ -466,6 +473,7 @@ struct MacStudioSection: View {
     var body: some View {
         Section {
             Label(s.stato, systemImage: s.mac == nil ? "iphone" : "desktopcomputer")
+            InsiemeRighe()
             Picker("Chi lavora", selection: $s.modo) { ForEach(MacStudio.Modo.allCases) { Text($0.label).tag($0) } }
             Toggle("Coda sul Mac: l'iPhone scrive, il Mac fa tutti i video", isOn: $s.coda).disabled(s.modo == .telefono)
             CodaMacRows()
@@ -474,7 +482,7 @@ struct MacStudioSection: View {
             if let v = s.mac?.video, let m = MacScelta.totale(v, durata: 45) { LabeledContent("Mac, cavo compreso", value: String(format: "%.1f s per ogni secondo di video", m / 45)) }
             if let m = s.mac?.testo, m.pronto, let n = m.modello { LabeledContent("Modello per i testi sul Mac", value: n) }
         } header: { Text("Aiuto dal Mac") } footer: {
-            Text("L'iPhone fa tutto da solo. Col cavo collegato il Mac lo aiuta: fa un video mentre l'iPhone ne fa un altro, o lo fa lui se è chiaramente più veloce. Se stacchi il cavo, il video torna all'iPhone. La voce naturale è la stessa; i canali con una voce di Apple restano sull'iPhone. Con la coda accesa, scritti i copioni puoi bloccare il telefono: lascia il cavo collegato, il Mac va avanti e i video entrano nell'app quando la riapri.")
+            Text("Gli Short li fanno insieme telefono e Mac, oppure il telefono da solo: la qualità è la stessa. I video lunghi si disegnano solo col Mac collegato. Se stacchi il cavo, quello che è finito resta. Voce e musica le fa sempre il telefono. Con la coda accesa, scritti i copioni puoi bloccare il telefono: lascia il cavo collegato, il Mac va avanti e i video entrano nell'app quando la riapri.")
         }
     }
 }

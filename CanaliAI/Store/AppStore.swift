@@ -97,7 +97,7 @@ final class AppStore: ObservableObject {
         var quanti = 0
         for i in projects.indices where projects[i].status == .rendering && alMac[projects[i].id.uuidString] == nil {
             projects[i].status = .draft
-            projects[i].lastError = "L'app si era chiusa mentre faceva questo video. Tocca Renderizza per rifarlo."
+            projects[i].lastError = "L'app si era chiusa mentre faceva questo video. Tocca Renderizza: riprende da dove era."
             quanti += 1
         }
         if quanti > 0 { save(); log("Rendering", "\(quanti) video interrotti: li trovi nell'Editor, pronti da rifare") }
@@ -651,13 +651,9 @@ final class AppStore: ObservableObject {
             log("Voce", "sintetizzo \(p.shots.count) frasi")
             if let warn = VoiceEngine.notice(voiceId: channel.voiceIdentifier, language: channel.language) { log("Voce", warn) }
             let ask = narrationRequest(p, channel: channel)
-            let narration = try await VoiceEngine().buildNarration(ask, to: base.appendingPathExtension("caf"))
-            for i in p.shots.indices where i < narration.shotDurations.count {
-                p.shots[i].duration = narration.shotDurations[i]
-                p.shots[i].speech = narration.speechDurations[i]
-                p.shots[i].wordTimes = narration.wordTimes[i]
-            }
-            p.audioSignature = narration.signature
+            let caf = base.appendingPathExtension("caf")
+            let narration = try await Insieme.shared.voce(p.id, ask, to: caf) { try await VoiceEngine().buildNarration(ask, to: caf) }
+            Insieme.applica(narration, a: &p)
             if let r = narration.report {
                 log("Audio", String(format: "%.1f LUFS, musica %@, %d effetti, sottotitoli: %d parole su %d con il tempo della voce", r.lufs,
                                     narration.signature ?? "spenta", narration.cues.count, narration.markedWords, narration.totalWords))
@@ -667,12 +663,7 @@ final class AppStore: ObservableObject {
             log("Rendering", String(format: "%.1f s a 30 fps, %@", p.totalDuration, p.format.label))
             let silent = base.appendingPathExtension("video.mp4")
             let thumb = base.appendingPathExtension("jpg")
-            var spec = SceneSpec(project: p)
-            MediaScena.riempi(&spec, p)
-            spec.beats = narration.beats
-            spec.cues = narration.cues.map { SceneSpec.SpecCue(t: $0.t, kind: $0.kind.rawValue) }
-            let checks = try await SceneRenderer().render(spec: spec, rms: narration.rms, low: narration.musicLow, format: p.format, to: silent,
-                                             thumbnail: thumb) { [weak self] f, img in
+            let checks = try await Insieme.shared.disegna(p, spec: Insieme.spec(p, narration), narration: narration, to: silent, thumbnail: thumb, store: self) { [weak self] f, img in
                 self?.progress = f * 0.95
                 if let img { self?.previewFrame = img }
                 AppStore.diary(String(format: "Rendering: %.0f%%", f * 100))
@@ -692,8 +683,12 @@ final class AppStore: ObservableObject {
             log("Rendering", "pronto: \(p.youtubeTitle)")
         } catch where error is CancellationError || Task.isCancelled {
             p.status = .draft
-            p.lastError = "Fermato prima della fine: tocca Renderizza per rifarlo."
+            p.lastError = "Fermato prima della fine: tocca Renderizza per continuare."
             log("Rendering", "fermato: \(p.youtubeTitle)")
+        } catch let a as Insieme.AspettaMac {
+            p.status = .draft
+            p.lastError = a.localizedDescription
+            log("Rendering", "\(p.youtubeTitle): \(a.localizedDescription)")
         } catch {
             p.status = .failed
             p.lastError = error.localizedDescription
@@ -967,7 +962,7 @@ final class AppStore: ObservableObject {
                         }
                         if Task.isCancelled { break }
                         // col Mac collegato: lui fa questo video mentre l'iPhone passa al prossimo
-                        if MacStudio.shared.affida(p, altri: done + max(1, channel.videosPerDay) - slot - 1, store: self) { continue }
+                        if await MacStudio.shared.affida(p, altri: done + max(1, channel.videosPerDay) - slot - 1, store: self) { continue }
                         await render(p)
                         dopoIlVideo(p.id)
                         if autoUpload, let ready = projects.first(where: { $0.id == p.id }), ready.status == .rendered, caricaDaSolo(ready) {
