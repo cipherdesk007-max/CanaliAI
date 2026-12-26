@@ -44,6 +44,7 @@ Voce, musica, scene e controlli sono gli stessi. Dettagli in `studio/PROTOCOLLO.
 | `telefono.py` | tutto quello che passa dal cavo (elenco dei file scambiati in cima) |
 | `train_torch.py` / `esame.py` | addestramento e prova del modello, in processi separati |
 | `dati.py` | esempi, regole, cosa imparare |
+| `quaderno.py` | le regole, le stesse dell'iPhone: si uniscono nei due versi, vale la modifica più recente |
 | `adattatori.py` / `converti_adattatore.py` | adattatore attuale e precedente, formato dell'iPhone (MLX) |
 | `gui.py` + `gui.html` / `finestra.py` | la pagina, solo su questo Mac, e la finestra che la mostra |
 | `studio/` | i video e i testi fatti dal Mac per l'iPhone |
