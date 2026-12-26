@@ -61,7 +61,7 @@ private func provaSpiega() {
     ok("catalogo: Luna, neve, sangue, capello e acqua fanno succedere qualcosa", ["luna", "neve", "sangue", "capello", "liquido", "foglia"].allSatisfy(vero.spiega(costruttore:)) && vero.costruttori["sole"]?.spiega == false && vero.costruttori["prisma"]?.spiega == false)
     ok("neve: niente prisma", vero.adatti("Perché la neve è bianca e riflette la luce?").contains("neve") && !vero.adatti("Perché la neve è bianca e riflette i colori della luce?").contains("prisma") && vero.adatti("Perché vediamo l'arcobaleno?").contains("prisma") && vero.adatti("La luce si divide nei suoi colori").contains("prisma"), "\(vero.adatti("Perché la neve è bianca e riflette i colori della luce?"))")
     var fermo = ""; do { try giroVero.soggetto(.init(id: "x", seme: 1, domanda: "Perché Saturno è così grande?", fonti: [])) } catch { fermo = error.localizedDescription }
-    ok("un soggetto che si puo' solo guardare: fermi prima di scrivere", fermo.contains("Non so ancora mostrare"), fermo)
+    ok("un soggetto che si puo' solo guardare: si va avanti", fermo.isEmpty, fermo)
 }
 private func provaSoggettoFonte() {
     let q = "Perché la Luna ha tanti crateri?"
@@ -86,7 +86,19 @@ func provaTreShort() async {
         }
     }
     let r = await monta("Perché il Sole brilla?", ["Perché il Sole brilla?", "Il Sole è una stella molto calda.", "La stella manda luce da miliardi di anni.", "Il Sole pesa molto più della Terra.", "Così il Sole brilla."])
-    if case .failure(let e) = r { ok("solo camera: fermata, e si dice perche'", e.localizedDescription.contains("Non so ancora mostrare"), e.localizedDescription) } else { ok("solo camera: fermata", false) }
+    if case .success(let l) = r {
+        let k = l.immaginiSemplici ?? [:]
+        ok("solo camera: si va avanti e la scheda dice quali e perche'", l.scena != nil && Set(k.keys) == ["F2", "F3", "F4", "F5"] && k.values.allSatisfy { $0.contains("camera") || $0.contains("indico") || $0.contains("immagine di prima") }, "\(k)")
+        ok("solo camera: il pilota non pubblica", !l.tutteProvate); var y = l; y.immaginiSemplici = [:]; ok("senza immagini semplici pubblicherebbe", y.tutteProvate)
+    } else { ok("solo camera: si va avanti", false, "\(r)") }
+    if case .success(let l) = await monta(luna[0], luna) { ok("immagini che spiegano: niente avviso", l.immaginiSemplici == [:], "\(l.immaginiSemplici ?? [:])") }
+    // la frase nomina la Luna e dice che viene colpita: il pezzo che lo sa fare e' uno solo, il cratere
+    let sl = comp.predefiniti(["luna"], testo: "luna"); var mie = [[RigaCopione.Immagine(parola: "Luna", parte: "luna.insieme", evento: "avvicina", argomenti: [:], prima: "a", dopo: "b", vista: ["medio"])]]
+    giroVero.migliora(&mie, [.init(testo: "Ogni giorno i sassi colpiscono la Luna.", citate: [])], sl, domanda: ["luna"])
+    ok("immagini migliori prima di arrendersi", mie[0][0].evento == "colpisce", "\(mie[0])")
+    var mai = [[RigaCopione.Immagine(parola: "Luna", parte: "luna.insieme", evento: "avvicina", argomenti: [:], prima: "a", dopo: "b", vista: ["medio"])]]
+    giroVero.migliora(&mai, [.init(testo: "La Luna è molto lontana dalla Terra.", citate: [])], sl, domanda: ["luna"])
+    ok("mai un evento che la frase non dice", mai[0][0].evento == "avvicina")
 }
 private func provaVarieta() {
     func s(_ q: String, _ e: [String]) -> Scena {

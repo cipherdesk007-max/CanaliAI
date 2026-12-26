@@ -141,6 +141,7 @@ extension AppStore {
         p.crediti = crediti.isEmpty ? nil : crediti
         p.description = Attribuzioni.unisci(p.description, crediti)
         p.factsChecked = l.tutteProvate      // il pilota automatico pubblica solo se passano tutte
+        p.immaginiSemplici = (l.immaginiSemplici ?? [:]).isEmpty ? nil : true
     }
 
     // MARK: scheda
@@ -171,7 +172,7 @@ extension AppStore {
         guard !Task.isCancelled else { return }
         let dubbi = cartellaGiro(p.id)?.lavoro?.dubbi?.count ?? 0, pronta = schedaPronta(p.id)
         chat.post((pronta ? "La scheda e' pronta: apri il video, tocca una figura per cambiarla, \"Senti\" per la voce, \"Fallo\" per girarlo." : "Il copione c'e', le figure non ancora: apri il video e tocca \"Prepara le figure\".")
-                  + (dubbi > 0 ? " Frasi da controllare, segnate nella scheda: \(dubbi)." : "") + (SchedeGiro.shared.avviso[p.id].map { " " + $0 } ?? ""),
+                  + (dubbi > 0 ? " Frasi da controllare, segnate nella scheda: \(dubbi)." : "") + (cartellaGiro(p.id)?.lavoro?.immaginiSemplici.flatMap { $0.isEmpty ? nil : " \($0.count) frasi hanno un'immagine semplice: nella scheda c'e' scritto quali e perche'. Questo video il pilota automatico non lo pubblica." } ?? "") + (SchedeGiro.shared.avviso[p.id].map { " " + $0 } ?? ""),
                   projectId: p.id, image: pronta ? "Giri/\(p.id.uuidString)/I1.jpg" : nil)
     }
     func schedaPronta(_ id: UUID) -> Bool {
@@ -180,7 +181,9 @@ extension AppStore {
     }
 
     /// La scena corretta: si salva, il video gia' fatto e' da rifare, si rifanno solo le figure cambiate.
-    private func nuovaScena(_ id: UUID, _ c: CartellaGiro, _ l: Giro.Lavoro) async {
+    private func nuovaScena(_ id: UUID, _ c: CartellaGiro, _ nuova: Giro.Lavoro) async {
+        var l = nuova
+        if let s = l.scena, let g = giro(team) { l.immaginiSemplici = g.immaginiSemplici(s, senza: l.senzaImmagine ?? []) }
         do { try c.salva(l) } catch { SchedeGiro.shared.avviso[id] = error.localizedDescription; return }
         modifica(id) { p in
             self.applica(l, a: &p)

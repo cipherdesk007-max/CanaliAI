@@ -44,9 +44,11 @@ struct Giro: Sendable {
         var portaPassata: Bool? = nil, catena: String? = nil, frasi: [FraseDetta]? = nil, controllate: Bool? = nil
         /// Le frasi per cui il catalogo non ha un soggetto adatto: resta l'immagine di prima.
         var senzaImmagine: [String]? = nil
+        /// Frase -> perche' la sua immagine e' semplice. C'e' solo se nell'insieme il video non fa vedere abbastanza la cosa mentre succede: allora il pilota automatico non pubblica.
+        var immaginiSemplici: [String: String]? = nil
         /// Ogni frase con un fatto poggia su una frase della fonte ed e' passata al controllo: solo cosi' il pilota automatico puo' pubblicare.
         var tutteProvate: Bool {
-            guard forzata != true, let s = scena, let c = citate, let d = dubbi, d.isEmpty, !s.frasi.isEmpty else { return false }
+            guard forzata != true, (immaginiSemplici ?? [:]).isEmpty, let s = scena, let c = citate, let d = dubbi, d.isEmpty, !s.frasi.isEmpty else { return false }
             return s.frasi.allSatisfy { Giro.dice($0.testo).isEmpty || !(c[$0.id] ?? []).isEmpty }
         }
         init(id: String, seme: Int, domanda: String, fonti: [Fonte]) { self.id = id; self.seme = seme; self.domanda = domanda; self.fonti = fonti }
@@ -86,8 +88,7 @@ struct Giro: Sendable {
     func soggetto(_ l: Lavoro) throws {
         let suoi = catalogo.adatti(l.domanda), c = suoi.isEmpty ? catalogo.adatti(Set(l.fonti.map(\.titolo)).joined(separator: " ")) : suoi
         if c.isEmpty { throw ErroreGiro.nonSo(catalogo.nonSo(cosa(l.domanda))) }
-        // lo sappiamo solo guardare da vicino: ci si ferma prima di scrivere
-        if !catalogo.spiega(costruttore: c[0]) { throw nonSoSpiegare(l, "di questo soggetto so solo girarci intorno") }
+        // lo sappiamo solo guardare da vicino: si scrive lo stesso, e la scheda dira' quali immagini sono semplici
     }
     /// "Come si forma la grandine?": la cosa e' la grandine, non "forma".
     func cosa(_ domanda: String) -> String {

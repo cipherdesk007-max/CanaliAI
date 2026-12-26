@@ -94,9 +94,14 @@ extension Giro {
         let F = l.frasi ?? [], comp = Compilatore(catalogo, controllo: controllo), (sog, domanda) = soggettiVideo(l, F)
         guard !sog.isEmpty else { throw ErroreGiro.nonSo(catalogo.nonSo(cosa(l.domanda))) }
         var scelte = try await scegliImmagini(l, F, sog, domanda: domanda)
-        let sue = scelte.filter { !$0.isEmpty }.count
-        guard sue >= max(2, (F.count + 2) / 3) else { throw ErroreGiro.nonSo("Di questa spiegazione so far vedere in 3D solo \(sue) frasi su \(F.count): non ci metto immagini che non c'entrano. " + catalogo.nonSo(cosa(l.domanda))) }
-        l.senzaImmagine = scelte.indices.filter { scelte[$0].isEmpty }.map { "F\($0 + 1)" }
+        // il soggetto c'e' ma nessuna frase lo nomina: si guarda quello, e la scheda lo dice
+        if scelte.allSatisfy(\.isEmpty) {
+            guard let (n, s) = sog.first(where: { x in !catalogo.parti(x.sog).isEmpty }).map({ ($0.nome, $0.sog) }), let p = catalogo.parte(s, "insieme") != nil ? "insieme" : catalogo.parti(s).sorted().first else { throw ErroreGiro.nonSo(catalogo.nonSo(cosa(l.domanda))) }
+            scelte[0] = [.init(nome: n, parte: p, parola: "", punti: 0, sicura: false, dice: "")]
+            l.senzaImmagine = scelte.indices.map { "F\($0 + 1)" }
+        } else {
+            l.senzaImmagine = scelte.indices.filter { scelte[$0].isEmpty }.map { "F\($0 + 1)" }
+        }
         // si comincia sempre con qualcosa: il soggetto del video
         if scelte[0].isEmpty, let p = scelte.first(where: { !$0.isEmpty })?[0] {
             var o = p
@@ -124,6 +129,7 @@ extension Giro {
             tutte.append(mie); ultima = mie.last ?? ultima
         }; i += k }
         rinforza(&tutte, F, sog)
+        if tutte.joined().filter({ catalogo.spiega(evento: $0.evento) }).count * 5 < tutte.joined().count * ControlloScena.spieganoSuCinque { migliora(&tutte, F, sog, domanda: domanda) }
         comp.dueNelleLunghe(&tutte, F.map(\.testo), sog)
         i = 0
         var fatti = 0
@@ -145,7 +151,8 @@ extension Giro {
         for (n, c) in colori.partenza where s.soggetti[n] != nil { for a in s.atti.indices where !s.atti[a].continua { s.atti[a].stato[n, default: [:]]["colore"] = .testo(c) } }
         comp.luoghi(&s)
         if let g = controllo.controlla(s).first(where: \.blocca) { throw ErroreGiro.nonRiuscito("Non sono riuscito a mettere le immagini: \(g.messaggio).") }
-        if let g = ControlloScena.nonSpiega(s, catalogo) { await log("Immagini", "non spiega: " + s.immagini.map { "\($0.id) \($0.parte) \($0.evento)" }.joined(separator: "; ")); throw nonSoSpiegare(l, g.messaggio) }
+        if let g = ControlloScena.nonSpiega(s, catalogo) { await log("Immagini", "non spiega: " + s.immagini.map { "\($0.id) \($0.parte) \($0.evento)" }.joined(separator: "; ")); await log("Immagini", "immagini semplici, vado avanti: \(g.messaggio)") }
+        l.immaginiSemplici = immaginiSemplici(s, senza: l.senzaImmagine ?? [])
         l.schede = schede; l.scena = s; l.citate = e.citate
         l.dubbi = Dictionary(uniqueKeysWithValues: F.enumerated().compactMap { k, f in f.dubbio.map { ("F\(k + 1)", $0) } })
         l.note += e.note

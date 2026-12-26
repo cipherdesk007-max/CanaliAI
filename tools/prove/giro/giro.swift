@@ -220,7 +220,7 @@ func provaGiro() async {
     try? await giro(Finto([:])).immagini(&lm)
     ok("frase senza soggetto: resta l'immagine di prima, e si dice", lm.senzaImmagine?.contains("F2") == true && lm.scena.map { x in x.frasi[1].immagini.allSatisfy { m in m.parte == x.frasi[0].immagini.last?.parte && ["avvicina", "allontana", "sorvola"].contains(m.evento) } } == true, "\(lm.scena?.frasi[1].immagini ?? [])")
     var lz = l; lz.scena = nil; lz.frasi = F.map { .init(testo: $0.testo.hasSuffix("?") ? $0.testo : "Il contadino semina il grano in primavera.", citate: ["S1"]) }
-    do { try await giro(Finto([:])).immagini(&lz); ok("quasi niente da mostrare: si dice", false) } catch { ok("quasi niente da mostrare: si dice", "\(error.localizedDescription)".contains("so far vedere in 3D solo"), error.localizedDescription) }
+    do { try await giro(Finto([:])).immagini(&lz); ok("quasi niente da mostrare: si va avanti e si dice", lz.scena != nil && !(lz.immaginiSemplici ?? [:]).isEmpty && !lz.tutteProvate, "\(lz.immaginiSemplici ?? [:])") } catch { ok("quasi niente da mostrare: si va avanti", false, error.localizedDescription) }
 
     // 6 bis. ripresa: dopo un'interruzione non si rifa' il gia' fatto; un lavoro del giro di prima si riapre
     let dir = try! CartellaGiro(FileManager.default.temporaryDirectory.appendingPathComponent("giro-\(UUID().uuidString)"))

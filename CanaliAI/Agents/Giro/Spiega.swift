@@ -1,6 +1,6 @@
 import Foundation
 
-// Uno Short spiega solo se si vede SUCCEDERE qualcosa: la camera che si muove e una parte che si accende non bastano. Quali eventi mostrano qualcosa lo dice il catalogo.
+// Uno Short spiega bene solo se si vede SUCCEDERE qualcosa: la camera che si muove e una parte che si accende non bastano. Quali eventi mostrano qualcosa lo dice il catalogo.
 extension Catalogo {
     func spiega(evento e: String) -> Bool { eventi[e]?.tipo == "stato" && e != "accende" }
     /// Questo soggetto sa far vedere almeno una cosa che succede?
@@ -26,9 +26,38 @@ extension ControlloScena {
 }
 
 extension Giro {
-    /// "Non so ancora mostrare come si forma un cratere": detto con le parole della domanda.
-    func nonSoSpiegare(_ l: Lavoro, _ perche: String) -> ErroreGiro {
-        .nonSo("Non so ancora mostrare \(cosa(l.domanda).lowercased()) mentre succede: \(perche). Uno Short cosi' non spiegherebbe niente.")
+    /// Decisione del 26/12: le immagini che non bastano a spiegare non fermano il lavoro. Si va avanti, si dice frase per frase quale immagine e' semplice e perche',
+    /// e quel video il pilota automatico non lo pubblica. Vuoto = nell'insieme si vede succedere abbastanza.
+    func immaginiSemplici(_ s: Scena, senza: [String]) -> [String: String] {
+        guard ControlloScena.nonSpiega(s, catalogo) != nil else { return [:] }
+        var out: [String: String] = [:]
+        for f in s.frasi where !f.testo.hasSuffix("?") && !f.immagini.contains(where: { catalogo.spiega(evento: $0.evento) }) {
+            if f.immagini.isEmpty || senza.contains(f.id) { out[f.id] = "non ho un soggetto 3D adatto: resta l'immagine di prima"; continue }
+            let m = f.immagini[0], nome = String(m.parte.prefix { $0 != "." }), parte = String(m.parte.dropFirst(nome.count + 1))
+            let x = s.soggetti[nome], intero = x.flatMap { catalogo.costruttori[$0.costruttore]?.dice } ?? nome
+            let dice = parte == "insieme" ? intero : x.flatMap { catalogo.parte($0, parte) }.map { Compilatore(catalogo).chiama($0, parte) } ?? intero
+            out[f.id] = f.immagini.contains { $0.evento == "accende" } ? "indico \(dice), ma non so far vedere la cosa mentre succede" : "si guarda \(dice) e si muove solo la camera"
+        }
+        return out
+    }
+    /// Prima di arrendersi a un'immagine semplice: un'altra cosa nominata dalla frase, o l'unico pezzo dello stesso soggetto, che sa fare l'evento detto dalla frase. Mai un evento che la frase non dice.
+    func migliora(_ mie: inout [[RigaCopione.Immagine]], _ frasi: [FraseDetta], _ sog: Compilatore.Soggetti, domanda: Set<String>) {
+        let comp = Compilatore(catalogo, controllo: controllo)
+        for j in mie.indices where !frasi[j].testo.hasSuffix("?") && !mie[j].contains(where: { catalogo.spiega(evento: $0.evento) }) {
+            let t = frasi[j].testo
+            func sa(_ s: Scena.Soggetto, _ p: String) -> String? { comp.sicuri(catalogo.parte(s, p), frase: t, di: s).first { catalogo.spiega(evento: $0) && $0 != "trasforma" } }
+            var scelta: (o: Opzione, e: String)?
+            for o in opzioni(t, sog, domanda: domanda) where scelta == nil { if let s = sog.first(where: { $0.nome == o.nome })?.sog, let e = sa(s, o.parte) { scelta = (o, e) } }
+            // "la Luna viene colpita": la frase nomina la Luna e dice l'evento, e un pezzo solo della Luna lo sa fare
+            if scelta == nil { for o in opzioni(t, sog, domanda: domanda) where scelta == nil && o.sicura { if let s = sog.first(where: { $0.nome == o.nome })?.sog {
+                let p = catalogo.parti(s).compactMap { p in sa(s, p).map { (p, $0) } }
+                if p.count == 1 { var x = o; x.parte = p[0].0; scelta = (x, p[0].1) }
+            } } }
+            guard let (o, e) = scelta, let s = sog.first(where: { $0.nome == o.nome })?.sog, let q = catalogo.parte(s, o.parte), q.diventa == nil else { continue }
+            let nome = comp.chiama(q, o.parte), m = RigaCopione.Immagine(parola: ParolaForte.buona(o.parola) ? o.parola : ParolaForte.scegli(t) ?? o.parola, parte: o.nome + "." + o.parte, evento: e, argomenti: comp.argomenti(q, e, frase: t, di: s) ?? [:],
+                prima: String("\(nome), prima".prefix(80)), dopo: String("\(nome): \(Self.nome(evento: e))".prefix(80)), vista: [Compilatore.pianoPer(e)])
+            if mie[j].isEmpty { mie[j] = [m] } else { mie[j][0] = m }
+        }
     }
     /// Poche immagini in cui succede qualcosa: se la frase prima dice un evento che quella stessa parte sa fare, resta quello (la spiegazione continua). Mai un'altra parte: farebbe vedere una cosa che nessuno ha detto.
     func rinforza(_ mie: inout [[RigaCopione.Immagine]], _ frasi: [FraseDetta], _ sog: Compilatore.Soggetti) {
