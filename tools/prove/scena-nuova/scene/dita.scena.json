@@ -13,7 +13,112 @@
   "luce": "studio_nero",
   "ritmo": "normale"
  },
- "fatti": [],
+ "fatti": [
+  {
+   "id": "S1",
+   "origine": "fonte",
+   "soggetto": "Perché le dita si raggrinziscono in acqua?",
+   "proprieta": "In acqua, le tue dita non si gonfiano: si restringono.",
+   "valore": 1,
+   "unita": "",
+   "decimali": 0,
+   "condizione": "affermazione senza numero",
+   "citazione": "",
+   "sito": "https://onlinelibrary.wiley.com/doi/10.1002/mus.10323",
+   "verifica": "da_riaprire"
+  },
+  {
+   "id": "S2",
+   "origine": "fonte",
+   "soggetto": "Perché le dita si raggrinziscono in acqua?",
+   "proprieta": "Ma se il nervo del dito è tagliato, le pieghe non arrivano.",
+   "valore": 1,
+   "unita": "",
+   "decimali": 0,
+   "condizione": "affermazione senza numero",
+   "citazione": "",
+   "sito": "https://www.scielo.br/j/anp/a/hdzv9mY7G9wPkyCvCHwcv9q/",
+   "verifica": "da_riaprire"
+  },
+  {
+   "id": "S3",
+   "origine": "fonte",
+   "soggetto": "Perché le dita si raggrinziscono in acqua?",
+   "proprieta": "Il comando parte dai nervi: i vasi sanguigni si stringono.",
+   "valore": 1,
+   "unita": "",
+   "decimali": 0,
+   "condizione": "affermazione senza numero",
+   "citazione": "",
+   "sito": "https://onlinelibrary.wiley.com/doi/10.1002/mus.10323",
+   "verifica": "da_riaprire"
+  },
+  {
+   "id": "S4",
+   "origine": "fonte",
+   "soggetto": "Perché le dita si raggrinziscono in acqua?",
+   "proprieta": "La polpa perde volume, la pelle sopra no, e si piega.",
+   "valore": 1,
+   "unita": "",
+   "decimali": 0,
+   "condizione": "affermazione senza numero",
+   "citazione": "",
+   "sito": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3639753/",
+   "verifica": "da_riaprire"
+  },
+  {
+   "id": "S5",
+   "origine": "fonte",
+   "soggetto": "Perché le dita si raggrinziscono in acqua?",
+   "proprieta": "A cosa serve? Forse a tenere meglio, ma gli studi non sono tutti d'accordo.",
+   "valore": 1,
+   "unita": "",
+   "decimali": 0,
+   "condizione": "affermazione senza numero",
+   "citazione": "",
+   "sito": "https://pubmed.ncbi.nlm.nih.gov/24416318/",
+   "verifica": "da_riaprire"
+  },
+  {
+   "id": "S6",
+   "origine": "fonte",
+   "soggetto": "Perché le dita si raggrinziscono in acqua?",
+   "proprieta": "A cosa serve? Forse a tenere meglio, ma gli studi non sono tutti d'accordo.",
+   "valore": 1,
+   "unita": "",
+   "decimali": 0,
+   "condizione": "affermazione senza numero",
+   "citazione": "",
+   "sito": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3885627/",
+   "verifica": "da_riaprire"
+  },
+  {
+   "id": "S7",
+   "origine": "fonte",
+   "soggetto": "Perché le dita si raggrinziscono in acqua?",
+   "proprieta": "Uno studio ha misurato che basta meno forza sul bagnato.",
+   "valore": 1,
+   "unita": "",
+   "decimali": 0,
+   "condizione": "affermazione senza numero",
+   "citazione": "",
+   "sito": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8294484/",
+   "verifica": "da_riaprire"
+  },
+  {
+   "id": "S8",
+   "origine": "fonte",
+   "soggetto": "Perché le dita si raggrinziscono in acqua?",
+   "proprieta": "Quindi non è l'acqua che ti gonfia le dita: sei tu che stringi.",
+   "valore": 1,
+   "unita": "",
+   "decimali": 0,
+   "condizione": "affermazione senza numero",
+   "citazione": "",
+   "sito": "https://onlinelibrary.wiley.com/doi/10.1002/mus.10323",
+   "verifica": "da_riaprire"
+  }
+ ],
  "soggetti": {
   "dito": {
    "costruttore": "superficie_che_si_increspa",
@@ -37,7 +142,9 @@
      "id": "F1",
      "testo": "In acqua, le tue dita non si gonfiano: si restringono.",
      "detto": "In acqua, le tue dita non si gonfiano: si restringono.",
-     "fatti": [],
+     "fatti": [
+      "S1"
+     ],
      "sottotitoli": [
       "In acqua, le tue dita",
       "non si gonfiano:",
@@ -138,7 +245,9 @@
      "id": "F3",
      "testo": "Ma se il nervo del dito è tagliato, le pieghe non arrivano.",
      "detto": "Ma se il nervo del dito è tagliato, le pieghe non arrivano.",
-     "fatti": [],
+     "fatti": [
+      "S2"
+     ],
      "sottotitoli": [
       "Ma se il *nervo* del dito",
       "è *tagliato*,",
@@ -231,7 +340,9 @@
      "id": "F4",
      "testo": "Il comando parte dai nervi: i vasi sanguigni si stringono.",
      "detto": "Il comando parte dai nervi: i vasi sanguigni si stringono.",
-     "fatti": [],
+     "fatti": [
+      "S3"
+     ],
      "sottotitoli": [
       "Il comando parte",
       "dai *nervi*:",
@@ -294,7 +405,9 @@
      "id": "F5",
      "testo": "La polpa perde volume, la pelle sopra no, e si piega.",
      "detto": "La polpa perde volume, la pelle sopra no, e si piega.",
-     "fatti": [],
+     "fatti": [
+      "S4"
+     ],
      "sottotitoli": [
       "La *polpa*",
       "perde volume,",
@@ -377,7 +490,10 @@
      "id": "F6",
      "testo": "A cosa serve? Forse a tenere meglio, ma gli studi non sono tutti d'accordo.",
      "detto": "A cosa serve? Forse a tenere meglio, ma gli studi non sono tutti d'accordo.",
-     "fatti": [],
+     "fatti": [
+      "S5",
+      "S6"
+     ],
      "sottotitoli": [
       "A cosa serve?",
       "*Forse* a tenere meglio,",
@@ -454,7 +570,9 @@
      "id": "F7",
      "testo": "Uno studio ha misurato che basta meno forza sul bagnato.",
      "detto": "Uno studio ha misurato che basta meno forza sul bagnato.",
-     "fatti": [],
+     "fatti": [
+      "S7"
+     ],
      "sottotitoli": [
       "Uno studio ha misurato",
       "che basta *meno forza*",
@@ -505,7 +623,9 @@
      "id": "F8",
      "testo": "Quindi non è l'acqua che ti gonfia le dita: sei tu che stringi.",
      "detto": "Quindi non è l'acqua che ti gonfia le dita: sei tu che stringi.",
-     "fatti": [],
+     "fatti": [
+      "S8"
+     ],
      "sottotitoli": [
       "Quindi non è l'acqua",
       "che ti gonfia le dita:",

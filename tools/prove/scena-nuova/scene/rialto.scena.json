@@ -13,7 +13,125 @@
   "luce": "luogo_giorno",
   "ritmo": "normale"
  },
- "fatti": [],
+ "fatti": [
+  {
+   "id": "S1",
+   "origine": "fonte",
+   "soggetto": "Su cosa poggia davvero il ponte di Rialto?",
+   "proprieta": "Questo ponte di pietra poggia sul legno.",
+   "valore": 1,
+   "unita": "",
+   "decimali": 0,
+   "condizione": "affermazione senza numero",
+   "citazione": "",
+   "sito": "https://www.sciencedirect.com/science/article/abs/pii/S1296207418303868",
+   "verifica": "da_riaprire"
+  },
+  {
+   "id": "S2",
+   "origine": "fonte",
+   "soggetto": "Su cosa poggia davvero il ponte di Rialto?",
+   "proprieta": "Sotto Venezia c'è acqua, e poi fango molle.",
+   "valore": 1,
+   "unita": "",
+   "decimali": 0,
+   "condizione": "affermazione senza numero",
+   "citazione": "",
+   "sito": "https://visit.venice.it/plan-your-trip/how-was-venice-built",
+   "verifica": "da_riaprire"
+  },
+  {
+   "id": "S3",
+   "origine": "fonte",
+   "soggetto": "Su cosa poggia davvero il ponte di Rialto?",
+   "proprieta": "Così, prima della pietra, piantarono migliaia di pali.",
+   "valore": 1,
+   "unita": "",
+   "decimali": 0,
+   "condizione": "affermazione senza numero",
+   "citazione": "",
+   "sito": "https://visit.venice.it/things-to-do/rialto-bridge",
+   "verifica": "da_riaprire"
+  },
+  {
+   "id": "S4",
+   "origine": "fonte",
+   "soggetto": "Su cosa poggia davvero il ponte di Rialto?",
+   "proprieta": "Soprattutto tronchi di ontano, e qualcuno di larice.",
+   "valore": 1,
+   "unita": "",
+   "decimali": 0,
+   "condizione": "affermazione senza numero",
+   "citazione": "",
+   "sito": "https://www.sciencedirect.com/science/article/abs/pii/S1296207418303868",
+   "verifica": "da_riaprire"
+  },
+  {
+   "id": "S5",
+   "origine": "fonte",
+   "soggetto": "Su cosa poggia davvero il ponte di Rialto?",
+   "proprieta": "Attraversano il fango e puntano all'argilla più compatta.",
+   "valore": 1,
+   "unita": "",
+   "decimali": 0,
+   "condizione": "affermazione senza numero",
+   "citazione": "",
+   "sito": "https://visit.venice.it/things-to-do/rialto-bridge",
+   "verifica": "da_riaprire"
+  },
+  {
+   "id": "S6",
+   "origine": "fonte",
+   "soggetto": "Su cosa poggia davvero il ponte di Rialto?",
+   "proprieta": "Ai funghi serve ossigeno, e lì sotto quasi non ce n'è.",
+   "valore": 1,
+   "unita": "",
+   "decimali": 0,
+   "condizione": "affermazione senza numero",
+   "citazione": "",
+   "sito": "https://www.factsmate.com/fact/venice-built-on-millions-of-wooden-piles",
+   "verifica": "da_riaprire"
+  },
+  {
+   "id": "S7",
+   "origine": "fonte",
+   "soggetto": "Su cosa poggia davvero il ponte di Rialto?",
+   "proprieta": "I ricercatori hanno esaminato quei pali: in generale stanno bene.",
+   "valore": 1,
+   "unita": "",
+   "decimali": 0,
+   "condizione": "affermazione senza numero",
+   "citazione": "",
+   "sito": "https://www.sciencedirect.com/science/article/abs/pii/S1296207418303868",
+   "verifica": "da_riaprire"
+  },
+  {
+   "id": "S8",
+   "origine": "fonte",
+   "soggetto": "Su cosa poggia davvero il ponte di Rialto?",
+   "proprieta": "Un campione di ontano, però, era pieno di batteri.",
+   "valore": 1,
+   "unita": "",
+   "decimali": 0,
+   "condizione": "affermazione senza numero",
+   "citazione": "",
+   "sito": "https://www.sciencedirect.com/science/article/abs/pii/S1296207418303868",
+   "verifica": "da_riaprire"
+  },
+  {
+   "id": "S9",
+   "origine": "fonte",
+   "soggetto": "Su cosa poggia davvero il ponte di Rialto?",
+   "proprieta": "Tu fotografi la pietra del ponte: il lavoro lo fa il legno.",
+   "valore": 1,
+   "unita": "",
+   "decimali": 0,
+   "condizione": "affermazione senza numero",
+   "citazione": "",
+   "sito": "https://www.sciencedirect.com/science/article/abs/pii/S1296207418303868",
+   "verifica": "da_riaprire"
+  }
+ ],
  "soggetti": {
   "ponte": {
    "costruttore": "terreno_a_strati_con_pali",
@@ -46,7 +164,9 @@
      "id": "F1",
      "testo": "Questo ponte di pietra poggia sul legno.",
      "detto": "Questo ponte di pietra poggia sul legno.",
-     "fatti": [],
+     "fatti": [
+      "S1"
+     ],
      "sottotitoli": [
       "Questo ponte di pietra",
       "poggia sul *legno*."
@@ -100,7 +220,9 @@
      "id": "F2",
      "testo": "Sotto Venezia c'è acqua, e poi fango molle.",
      "detto": "Sotto Venezia c'è acqua, e poi fango molle.",
-     "fatti": [],
+     "fatti": [
+      "S2"
+     ],
      "sottotitoli": [
       "Sotto Venezia c'è *acqua*,",
       "e poi *fango* molle."
@@ -176,7 +298,9 @@
      "id": "F3",
      "testo": "Così, prima della pietra, piantarono migliaia di pali.",
      "detto": "Così, prima della pietra, piantarono migliaia di pali.",
-     "fatti": [],
+     "fatti": [
+      "S3"
+     ],
      "sottotitoli": [
       "Così,",
       "prima della pietra,",
@@ -238,7 +362,9 @@
      "id": "F4",
      "testo": "Soprattutto tronchi di ontano, e qualcuno di larice.",
      "detto": "Soprattutto tronchi di ontano, e qualcuno di larice.",
-     "fatti": [],
+     "fatti": [
+      "S4"
+     ],
      "sottotitoli": [
       "Soprattutto tronchi",
       "di *ontano*, e qualcuno",
@@ -272,7 +398,9 @@
      "id": "F5",
      "testo": "Attraversano il fango e puntano all'argilla più compatta.",
      "detto": "Attraversano il fango e puntano all'argilla più compatta.",
-     "fatti": [],
+     "fatti": [
+      "S5"
+     ],
      "sottotitoli": [
       "Attraversano il fango",
       "e puntano all'*argilla*",
@@ -354,7 +482,9 @@
      "id": "F7",
      "testo": "Ai funghi serve ossigeno, e lì sotto quasi non ce n'è.",
      "detto": "Ai funghi serve ossigeno, e lì sotto quasi non ce n'è.",
-     "fatti": [],
+     "fatti": [
+      "S6"
+     ],
      "sottotitoli": [
       "Ai funghi serve *ossigeno*,",
       "e lì sotto",
@@ -424,7 +554,9 @@
      "id": "F8",
      "testo": "I ricercatori hanno esaminato quei pali: in generale stanno bene.",
      "detto": "I ricercatori hanno esaminato quei pali: in generale stanno bene.",
-     "fatti": [],
+     "fatti": [
+      "S7"
+     ],
      "sottotitoli": [
       "I ricercatori",
       "hanno esaminato quei pali:",
@@ -480,7 +612,9 @@
      "id": "F9",
      "testo": "Un campione di ontano, però, era pieno di batteri.",
      "detto": "Un campione di ontano, però, era pieno di batteri.",
-     "fatti": [],
+     "fatti": [
+      "S8"
+     ],
      "sottotitoli": [
       "Un campione di ontano,",
       "però,",
@@ -529,7 +663,9 @@
      "id": "F10",
      "testo": "Tu fotografi la pietra del ponte: il lavoro lo fa il legno.",
      "detto": "Tu fotografi la pietra del ponte: il lavoro lo fa il legno.",
-     "fatti": [],
+     "fatti": [
+      "S9"
+     ],
      "sottotitoli": [
       "Tu fotografi la pietra",
       "del ponte:",
