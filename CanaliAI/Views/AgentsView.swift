@@ -97,6 +97,7 @@ struct RegistroView: View {
 struct SettingsView: View {
     @AppStorage("googleClientId") private var clientId = ""
     @AppStorage("webResearch") private var webResearch = true
+    @AppStorage("immaginiVere") private var immaginiVere = true
 
     var body: some View {
         NavigationStack {
@@ -111,6 +112,7 @@ struct SettingsView: View {
                 PerformanceLink()
                 Section {
                     Toggle("Ricerche sul web prima di scrivere", isOn: $webResearch)
+                    Toggle("Foto e filmati veri da archivi liberi", isOn: $immaginiVere)
                 } footer: {
                     Text("Il Ricercatore legge enciclopedie, notizie, siti ufficiali e i link che gli mandi (gratis, senza chiavi) e passa i fatti agli autori: ogni numero e ogni nome del copione viene ricontrollato li'. I dati di un sito solo si dicono con \"secondo...\". Senza internet usa i fatti gia' in memoria. Se non trova abbastanza fatti il video non si fa. Se spegni le ricerche il video si fa, ma l'autopilota non lo carica da solo.")
                 }

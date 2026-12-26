@@ -539,7 +539,7 @@ final class AppStore: ObservableObject {
 
     /// La descrizione come la scrive l'agente (senza la nota fissa e senza i minuti dei capitoli, aggiunti dall'app).
     static func agentDescription(_ p: VideoProject) -> String {
-        Fonti.senzaFonti(p.descriptionWithoutChapters).replacingOccurrences(of: "\n\nVideo creato con animazioni 3D generate e voce sintetica.", with: "")
+        Fonti.senzaFonti(Attribuzioni.togli(p.descriptionWithoutChapters)).replacingOccurrences(of: "\n\nVideo creato con animazioni 3D generate e voce sintetica.", with: "")
     }
 
     /// Costruisce la memoria per gli agenti: lezioni del canale + il video piu' visto come esempio da imitare.
@@ -663,11 +663,17 @@ final class AppStore: ObservableObject {
             let ora = projects.first { $0.id == project.id }
             chat.chiudi(scheda, ok: ora?.status == .rendered, nota: ora?.lastError)
         }
-        // le immagini dell'utente restano sul telefono: quei video li gira lui
-        if p.shots.allSatisfy({ $0.media == nil }), await MacStudio.shared.prova(p, canale: channel, store: self) { return }  // l'ha fatto il Mac
+        // foto e filmati veri con licenza libera: la ricerca puo' durare, la scheda in chat c'e' gia'
+        func conImmagini(_ v: VideoProject) async -> VideoProject {
+            busy = "Cerco immagini vere per \(v.youtubeTitle)"; defer { busy = nil }
+            return await ImmaginiVere(occhio: OcchioVision(), registro: { [weak self] m in Task { @MainActor in self?.log("Immagini", m) } }).prepara(v)
+        }
+        p = await conImmagini(p)
+        // le immagini (tue o cercate) restano sul telefono: quei video li gira lui
+        if p.shots.allSatisfy({ $0.media == nil && $0.reale == nil }), await MacStudio.shared.prova(p, canale: channel, store: self) { return }  // l'ha fatto il Mac
         // l'attesa del Mac puo' durare minuti: intanto il video puo' essere stato cambiato o cancellato
         guard let ora = projects.first(where: { $0.id == p.id }) else { return }
-        if ora != project { guard let q = prepared(ora, channel: channel) else { return }; p = q }
+        if ora != project { guard let q = prepared(ora, channel: channel) else { return }; p = await conImmagini(q) }
         p.status = .rendering
         p.lastError = nil
         update(p)
@@ -706,12 +712,13 @@ final class AppStore: ObservableObject {
                                     narration.signature ?? "spenta", narration.cues.count, narration.markedWords, narration.totalWords))
             }
             chat.chiudi(voce, ok: true)
-            if p.isLong { p.description = RuleBook.withChapters(p) }
+            if p.isLong { p.description = Attribuzioni.unisci(RuleBook.withChapters(p), p.crediti ?? []) }
             log("Rendering", String(format: "%.1f s a 30 fps, %@", p.totalDuration, p.format.label))
             let silent = base.appendingPathExtension("video.mp4")
             let thumb = base.appendingPathExtension("jpg")
             var spec = SceneSpec(project: p)
             MediaScena.riempi(&spec, p)
+            ImmaginiVere.riempi(&spec, p)
             spec.beats = narration.beats
             spec.cues = narration.cues.map { SceneSpec.SpecCue(t: $0.t, kind: $0.kind.rawValue) }
             let checks = try await SceneRenderer().render(spec: spec, rms: narration.rms, low: narration.musicLow, format: p.format, to: silent,

@@ -1,0 +1,1 @@
+const P=require('./pagina.js'),fs=require('fs');P.schermo();(async()=>{const M=await P.apri(P.leggi(process.argv[2]));fs.writeFileSync(process.argv[3],JSON.stringify(await M.video('linea'),null,1));await M.chiudi();})();
