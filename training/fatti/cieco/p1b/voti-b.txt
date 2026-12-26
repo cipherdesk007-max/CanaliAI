@@ -1,0 +1,90 @@
+1 A 1 1 5.5 chiaro, ma "un risultato leggermente diverso": la fonte dice sostanzialmente diverso
+1 B 0 1 7 chiaro e completo, chiusura ripetitiva; RI
+1 C 0 1 6 corretto ma "È magia" è fuori posto; RI
+2 A 1 1 4 "quasi due secoli": dal 1725 al 2009 sono quasi tre; "il mercurio regnava" RI
+2 B 1 1 4 "quasi due secoli": dal 1725 al 2009 sono quasi tre; "il mercurio regnava" RI
+2 C 0 1 7 spiega bene, un po' ripetitivo nel finale; RI
+3 A 0 1 5.5 comprensibile ma impreciso sulle bolle e ripetuto, "una guscio"
+3 B 1 1 2.5 "L'acqua calda entra nella roccia e crea una vera e propria bolla"; apertura sgrammaticata NS; finale RI
+3 C 0 1 6 discreto, ma "Questi fluidi" non si riferisce a nulla di detto prima
+4 A 1 0 0 fuori tema, parla di Venere; "La lente gravitazionale del Sole distorce la sua luce"; NS
+4 B 1 1 3 "calcola la velocità solo se il limite di velocità è superato" e avvisi inviati ai veicoli: inventato
+4 C 1 0 0 fuori tema, parla di Venere; "La lente gravitazionale del Sole distorce la sua luce"; NS
+5 A 0 1 4.5 meccanismo giusto ma breve, poi solo storia; "lockero" IN; RI
+5 B 1 1 4 "i nastri tessili di supporto vengono tagliati per creare i piccoli denti"; ripetitivo
+5 C 0 0 2 solo storia, non risponde; "Grazie a Sundbäck gli storici attribuiscono l'invenzione" NS; RI
+6 A 0 1 6 chiaro ma ripete l'acqua che bolle; "riscaldato prima di cuocere" RI; "la guscio"
+6 B 0 1 5 spiega, ma italiano rotto e finale fuori tema; RI
+6 C 0 1 4.5 spiega, ma errori di lingua: "la guscio", "un piccolo esplosione", "creando il grappolo" NS
+7 A 0 1 7 risposta chiara; confusa la frase sul 23%, finale ripetuto
+7 B 1 1 2.5 "Serve anche a fecondare i fiori e le piante" e miele "solido"; soggetti confusi
+7 C 1 1 2.5 "Serve anche a fecondare i fiori e le piante" e miele "solido"; soggetti confusi
+8 A 0 1 6 completo ma pesante; "cinquantocentimetri" IN
+8 B 0 1 6.5 corretto, un po' telegrafico
+8 C 0 1 6 buona spiegazione, rovinata dall'apertura "Perché i miei si vedono sempre sfocati" NS
+9 A 0 0 0 nessun copione
+9 B 1 1 3 "cuociono il 90% dei cibi in pochi secondi" inventato; "Non c'entra il calore"
+9 C 1 0 3 "Spencer Clay" nome inventato; quasi solo storia, meccanismo appena accennato; RI
+10 A 1 0 3 "Perché i fari hanno rotelle? Si chiama ottica rotante"; elenco di date; NS
+10 B 0 1 7 lineare e chiaro, finale ripetuto; RI
+10 C 0 0 3.5 chiede perché lampeggiano e non risponde, solo storia
+11 A 1 0 3 "una massa è fissata rigidamente al dispositivo", poi si contraddice
+11 B 1 1 4 "Questa massa viene fissata a una certa profondità nel terreno": è lo strumento; pesante
+11 C 1 0 3 "L'anello di rame vibra" inventato; tremore sottomarino fuori posto
+12 A 0 1 6.5 risponde bene, "il lago è un'acqua salata" goffo, finale ripetuto
+12 B 0 1 4.5 la causa c'è ma la domanda iniziale è sbagliata; NS; RI
+12 C 0 1 4.5 la causa c'è ma la domanda iniziale è sbagliata; NS; RI
+13 A 1 1 4 "l'efficienza è oggi paragonabile alle vecchie lampadine" è molto maggiore; "piccolo ritardo" frainteso; RI
+13 B 0 1 5 spiega in breve; apertura strana, Nobel RI
+13 C 0 1 5.5 spiega in breve; "usano meno energia ma più luce" sgrammaticato, Nobel RI
+14 A 1 1 1.5 "Tutto nasce da un gatto che si arruffava" inventato; "da Lexus a lo sci per via" NS
+14 B 0 1 6.5 meccanismo ben spiegato, ma manca chi ha analizzato i fiori; "come due ganci" impreciso
+14 C 1 0 3 "La colpa è di un gatto" inventato; non dice come sono fatte le due parti; RI
+15 A 1 0 3.5 "Il limite era la difficoltà a partire senza vapore"; manca l'accensione
+15 B 0 1 6.5 chiaro e semplice, finale inutile; RI
+15 C 0 1 7 chiaro e completo, un po' generico e ripetitivo; RI
+16 A 1 1 4 "l'ago punti verso il nord geografico": è quello magnetico; ripetitivo
+16 B 1 1 2.5 "Il Polo Nord magnetico è in realtà un omero magnetico" NS
+16 C 0 1 6.5 chiaro, ultima frase lasciata a metà; NS
+17 A 0 0 2.5 non dice come nasce, elenco di curiosità; RI
+17 B 0 1 7.5 spiega bene la nascita; sabbia e nome RI; "si affonda"
+17 C 1 0 3 "l'unica scogliera che circonda una laguna" inventato; non spiega; RI
+18 A 0 0 2 solo storia, non dice come funziona; RI
+18 B 0 1 5.5 meccanismo chiaro ma a singhiozzo e ripetitivo; "all'altra piano"
+18 C 0 0 2 solo storia, non dice come funziona; RI
+19 A 1 0 1 "100 gradi sotto zero" inventato; "Agliatai" IN; NS
+19 B 1 1 2.5 "La loro pelle è nuda": hanno le piume
+19 C 1 1 4 "Questo strato d'aria funziona solo se tutti si ammassano" inventato; resto comprensibile
+20 A 0 1 6.5 buona spiegazione; "si sfogliano" e "Questi gas" imprecisi
+20 B 1 1 4 "la pressione dell'aria diminuisce istantaneamente" perché vola in alta quota: cause confuse; ripetitivo
+20 C 0 1 5 contenuto giusto, ma "Emissions" e "fuma" IN; RI
+21 A 0 1 7 spiega bene, lungo e ripetitivo
+21 B 0 1 6 buona base, ma costi e tempi del calcestruzzo RI
+21 C 0 1 5 spiega in breve; "Gli archi scaricano come un arco", costi e tempi RI
+22 A 0 1 7.5 causa e passaggi chiari, finale di riempimento; RI
+22 B 0 1 7 risponde diretto, un po' rigido
+22 C 1 1 4 "mai rossa", smentito due frasi dopo; dà il responsabile ma non il perché; RI
+23 A 1 1 4 "Per superare questo ostacolo, le navi devono scendere": prima devono salire; ripetitivo
+23 B 1 0 3 "Una nave sale prima di 9 metri nel lago di Miraflores": è una discesa; pedaggio RI
+23 C 1 1 2.5 "Senza chiuse, le navi farebbero 12 ore di viaggio": sono le ore con le chiuse
+24 A 0 1 6.5 corretto, meccanismo in una sola frase, un po' di storia RI
+24 B 0 1 3 "Biro ha vinto contro gli inchiostri fragili" NS; finale e misura della sfera RI
+24 C 0 1 7.5 spiega bene e scorre, finale un po' ripetuto
+25 A 0 1 6.5 spiega bene; la frase sui lampiridi non è una causa, RI
+25 B 0 1 7 chiaro e ordinato, finale RI
+25 C 0 1 6.5 chiaro e breve, finale un po' secco
+26 A 0 1 5 essenziale, non dice come crescono i chicchi; ultima frase RI
+26 B 1 1 3.5 "Gli aggregati di ghiaccio si uniscono durante la caduta formando grandi chicchi"; ordine confuso
+26 C 0 1 5 essenziale, non dice come crescono i chicchi; ultima frase RI
+27 A 0 1 6.5 spiega, ma non chiarisce che cosa fanno le auxine; nome RI
+27 B 0 1 8 passaggi chiari e in ordine, il migliore del tema
+27 C 0 0 4 telegrafico, le auxine non sono collegate al movimento; nome RI
+28 A 1 1 3.5 "una sostanza chiamata sinapilossido" nome inventato; IN
+28 B 1 0 1.5 "È il solanil" e "crea l'acroleina": sostanze sbagliate; IN
+28 C 1 1 4 "si disperde nell'aria perché è idrosolubile": è il contrario; finale RI
+29 A 0 1 5 il motivo c'è, ma non dice che rimastica al sicuro; linguaggio da manuale
+29 B 0 1 4 motivo accennato; "digermano" IN; "mistero antico" RI
+29 C 1 1 3.5 "La saliva protegge i denti dall'abrasione della silice" inventato; RI
+30 A 1 0 3.5 "spinge l'acqua verso la costa": non è così che nasce la marea; il due volte non è spiegato
+30 B 1 0 3 "la Terra oscilla due volte"; "documentedo" IN; non spiega il due volte
+30 C 0 1 6 il più completo del tema, ma domanda iniziale sgrammaticata NS e "spinge" impreciso

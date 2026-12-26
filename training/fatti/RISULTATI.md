@@ -103,3 +103,23 @@ Prova fredda del 4B con le istruzioni di oggi (temperatura 0,3, top_p 0,8, top_k
 ## Primo addestramento 96 passi, esame intero (`4b` | `4b_v2`, addestrato; NON si consegna: esempi scritti a mano)
 
 short puliti 13 | 21 su 26; numeri o nomi fuori fonte 14/166 | 6/182; con fonte 41/166 | 152/182; capitoli puliti 12 | 8 su 14 (peggio), fuori fonte 3/108 | 8/124 (peggio); trappole 2/6 | 6/6; scalette 12 | 14 su 14; idee 5 | 7 su 8; regia leggibile 5 | 6; critica giusta 3 | 4 su 5; chat con azione 15 | 16 su 16.
+
+## P1b e P3b (4B non addestrato, 30 domande vere NUOVE + 12 false, fonti e soglie congelate prima), 26/12
+
+**P1b: "solo frasi" PASSA** (servivano 20 su 30). Due lettori alla cieca, 90 testi.
+
+| | lettore A | lettore B |
+|---|---|---|
+| frasi contro oggi: vinte, pari, perse | 22, 2, 6 | 23, 1, 6 |
+| copioni con un falso su 30, frasi / oggi | 10 / 15 | 10 / 14 |
+| rispondono alla domanda, frasi / oggi | 29 / 19 | 29 / 20 |
+| voto medio, frasi / oggi | 5,57 / 3,83 | 5,48 / 3,75 |
+| testi con una frase senza senso, frasi / oggi | 1 / 12 | 1 / 8 |
+| testi con riempitivo, frasi / oggi | 9 / 15 | 10 / 16 |
+| testi con una parola inesistente, frasi / oggi | 1 / 6 | 1 / 6 |
+
+Resta grave: **un copione su tre ha ancora un falso** (es. LED "efficienza paragonabile alle vecchie lampadine", cipolla "si disperde perche' e' idrosolubile", bussola "nord geografico"). Un tema (microonde) non ha copione e conta come perso.
+
+**P3b: la porta corretta NON passa.** 12 false fermate su 12, ma 5 vere bloccate su 30 (massimo 3): lucciola, atollo, diga, aurora verde, lago Hillier. In 4 su 5 la frase era giusta ma alla seconda domanda il modello ha detto "NON LO DICE" (per Hillier vedeva "il lago" senza il titolo della voce).
+
+Da dichiarare: i lettori sono due modelli dello stesso tipo, con voti quasi uguali: non valgono due persone. Il braccio `freddo` del foglio era sbagliato in 7 temi su 30 (il mio programma metteva il testo di oggi quando a freddo non c'era una seconda stesura; ora corretto): 4,18 / 4,17 e' indicativo, non si usa. Le riprove di P1b sono state decise col vecchio controllo ripetizioni, la scelta finale col nuovo.

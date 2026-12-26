@@ -6,7 +6,7 @@ import glob, json, os, random, re, sys
 import p1, grounding as G
 INV = re.compile(r'\s*(segui|iscriv|ti è più chiaro|scopri altr|(gira|guarda|registra)\b.*canale)', re.I)
 def testo(r, t, m):
-    L = p1.tieni(r, t) if m == 'frasi' and 'frasi1' in r else p1.finale({**r, **(r.get('freddo') or {})} if m == 'freddo' else r, t)[m == 'atti'] if m != 'frasi' and (m != 'freddo' or 'freddo' in r) and ('vecchio1' in r or 'freddo' in r) else None
+    L = p1.tieni(r, t) if m == 'frasi' and 'frasi1' in r else p1.finale(r['freddo'] if m == 'freddo' else r, t)[m == 'atti'] if m != 'frasi' and (m != 'freddo' or 'freddo' in r) and ('vecchio1' in r or 'freddo' in r) else None
     L = [re.sub(r'\s*\(\d+(?:,\s*\d+)*\)(?=\s*[.!?]?$)', '', x) for x in L or [] if not G.is_invite(x) and not INV.match(x)]   # inviti e numeri di fonte farebbero riconoscere il metodo
     return L
 if sys.argv[1] == 'foglio':

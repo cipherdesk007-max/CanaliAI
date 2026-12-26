@@ -1,0 +1,90 @@
+1 A 1 1 6 chiaro, ma "ogni tipo di latte dà un risultato leggermente diverso": la fonte dice sostanzialmente diversi
+1 B 0 1 7 spiega bene in ordine; "tutti gli zuccheri" esagerato, finale ripetuto RI
+1 C 0 1 6.5 corretto e breve; "È magia" non aiuta RI
+2 A 1 1 4 "quasi due secoli": dal 1725 al 2009 sono quasi tre; meccanismo appena accennato
+2 B 1 1 4 "quasi due secoli": dal 1725 al 2009 sono quasi tre; meccanismo appena accennato
+2 C 0 1 7 spiega bene passo per passo, un po' scolastico e finale ripetuto
+3 A 0 1 5.5 si capisce, ma causa delle bolle imprecisa, "una guscio" e finale ripetuto RI
+3 B 1 0 3 "L'acqua calda entra nella roccia e crea una vera e propria bolla"; prima frase sgrammaticata NS, finale RI
+3 C 0 1 5.5 discreto, ma "Questi fluidi" non si riferisce a nulla NS
+4 A 1 0 0 fuori tema, parla di Venere; "La lente gravitazionale del Sole distorce la sua luce" NS
+4 B 1 1 3.5 "calcola la velocità solo se il limite di velocità è superato" e avvisi inviati agli autoveicoli inventati
+4 C 1 0 0 fuori tema, parla di Venere; "La lente gravitazionale del Sole distorce la sua luce" NS
+5 A 0 1 5 il percorso a Y c'è, poi solo storia RI; "lockero" IN
+5 B 1 1 4 "i nastri tessili vengono tagliati per creare i piccoli denti"; ripetitivo
+5 C 0 0 2 solo storia, non spiega il funzionamento RI; "Grazie a Sundbäck gli storici attribuiscono l'invenzione" NS
+6 A 0 1 6.5 spiegazione completa, ma ripetuta; "riscaldato prima di cuocere" strano, "la guscio"
+6 B 0 1 5 causa giusta, italiano zoppicante; ultime due frasi RI
+6 C 0 1 5 causa giusta, ma "la guscio", "un piccolo esplosione", "creando il grappolo" NS
+7 A 1 1 5.5 buona spiegazione, ma "concentrare la sostanza fino al 23%": il 23% è l'acqua che resta; un po' ripetuto
+7 B 1 1 2.5 "Serve anche a fecondare i fiori e le piante": è il nettare che attira gli impollinatori; "Servono a trasformare" NS
+7 C 1 1 2.5 "Serve anche a fecondare i fiori e le piante": è il nettare che attira gli impollinatori; "Servono a trasformare" NS
+8 A 0 1 6.5 spiega bene, frase sull'immagine a distanza finita confusa; "cinquantocentimetri" IN
+8 B 0 1 7 corretto e conciso, un po' telegrafico
+8 C 0 1 6 corpo buono, ma la domanda iniziale "i miei si vedono sfocati" è sbagliata NS
+9 A 0 0 0 nessun copione
+9 B 1 1 3 "cuociono il 90% dei cibi in pochi secondi" inventato; "Il magnetron creò il primo forno" NS
+9 C 1 0 3 "Spencer Clay" nome inventato; quasi solo storia RI, meccanismo in una riga
+10 A 1 0 2.5 "Perché i fari hanno rotelle?" inventato; solo storia, frasi staccate NS
+10 B 0 1 6 semplice e corretto, poco sul meccanismo delle lenti, finale ripetuto RI
+10 C 0 0 3.5 chiede perché lampeggiano e non risponde; solo storia RI
+11 A 1 1 3.5 "una massa è fissata rigidamente al dispositivo", contraddetto subito dopo
+11 B 1 1 4 "Questa massa viene fissata a una certa profondità nel terreno": è lo strumento; pesante
+11 C 1 0 2.5 "L'anello di rame vibra" inventato; domanda sul tremore sottomarino fuori posto
+12 A 0 1 7 risposta chiara e completa; "il lago è un'acqua salata" brutto, finale ripetuto
+12 B 0 1 4.5 la causa c'è ma non i batteri; domanda sbagliata e "Situato sull'isola" senza soggetto NS
+12 C 0 1 4.5 la causa c'è ma non i batteri; domanda sbagliata e "Situato sull'isola" senza soggetto NS
+13 A 1 1 4 "l'efficienza è oggi paragonabile alle vecchie lampadine": è molto più alta; frase sul ritardo RI
+13 B 0 1 5.5 nucleo giusto, ma la corrente non è nominata; "brucia energia" infelice, Nobel RI
+13 C 0 1 5.5 nucleo giusto ma telegrafico; "usano meno energia ma più luce" sgrammaticato, Nobel RI
+14 A 1 1 2 "Tutto nasce da un gatto che si arruffava" inventato; "da Lexus a lo sci per via" NS
+14 B 0 1 6.5 spiega bene il meccanismo; manca chi ha scoperto gli uncini, "come due ganci" impreciso
+14 C 1 0 3 "La colpa è di un gatto" inventato; non dice come sono fatte le due parti, finale RI
+15 A 1 0 3 "Il limite era la difficoltà a partire senza vapore" capovolto NS; manca l'accensione
+15 B 0 1 6.5 chiaro e naturale; finale "Ora scopri come funziona tutto il resto" RI
+15 C 0 1 6.5 corretto e completo ma scolastico e ripetitivo
+16 A 1 1 4.5 "l'ago punti verso il nord geografico": punta a quello magnetico; ripetitivo
+16 B 1 1 2.5 "Il Polo Nord magnetico è in realtà un omero magnetico" NS; misura l'angolo solo la bussola d'inclinazione
+16 C 0 1 6.5 chiaro e corretto; ultima frase lasciata a metà NS
+17 A 0 0 2 elenco di dati, non dice come nasce; domanda sulla sabbia fuori tema RI
+17 B 0 1 7.5 spiega davvero la nascita; "si affonda" brutto, sabbia e nome RI
+17 C 1 0 3 "l'unica scogliera che circonda una laguna" inventato; non spiega la nascita, sabbia e nome RI
+18 A 0 0 2 solo storia, non dice come funziona RI
+18 B 0 1 6 spiega motore, puleggia e funi; ripetitivo, "all'altra piano", manca la discesa
+18 C 0 0 2 solo storia, non dice come funziona RI
+19 A 1 0 1 "100 gradi sotto zero" inventato; "Agliatai" IN; "I muscoli le tengono erette" NS
+19 B 1 1 2.5 "La loro pelle è nuda": hanno piume; "unico loro vero mantello" falso
+19 C 1 1 4.5 "Questo strato d'aria funziona solo se tutti si ammassano" inventato; per il resto si capisce
+20 A 0 1 5.5 causa chiara; domanda spostata, "Questi gas creano strisce" confuso, "si sfogliano" sbagliato
+20 B 1 1 4.5 "La temperatura è bassa perché la pressione dell'aria diminuisce istantaneamente": mescola due fenomeni; ripetitivo
+20 C 0 1 4.5 causa presente, ma non dice bene da dove viene il vapore; "Emissions" e "fuma" IN, RI
+21 A 0 1 6.5 spiega peso, attrito e spinta; ripetitivo, la forma solo nominata
+21 B 0 1 6.5 peso, attrito e archi ben detti; costi del calcestruzzo RI
+21 C 0 1 5 idee giuste ma staccate; costi RI, "Gli archi scaricano come un arco" vuoto
+22 A 0 1 8 percorso completo dal Sole alla luce verde, naturale; ultima frase RI
+22 B 0 1 7 risposta giusta e breve; "reagisce" e "nella alta" poco curati
+22 C 1 1 4.5 "mai rossa" è falso e contraddetto dal testo; "concentra la luce ai poli" impreciso
+23 A 0 1 5 si capisce il dislivello, ma parla solo di scendere e non della salita; finale ripetuto RI
+23 B 1 0 3.5 "Una nave sale prima di 9 metri nel lago di Miraflores": nella fonte è una discesa; tempi e pedaggio RI
+23 C 1 0 2.5 "Senza chiuse, le navi farebbero 12 ore di viaggio" inventato: 8/12 ore è il tempo con le chiuse
+24 A 0 1 6.5 corretto, il meccanismo arriva tardi; materiali e storia in parte RI
+24 B 1 1 3 "Biro ha vinto contro gli inchiostri fragili" inventato NS; finale "scrivendo qui" NS RI
+24 C 0 1 8 spiega bene e in ordine; ultima frase ripetuta
+25 A 0 1 6 reazione spiegata bene, ma pesante; "perché i lampiridi appartengono a una famiglia" non è una causa RI
+25 B 0 1 7 chiaro e corretto; manca il nome dell'enzima, finale RI
+25 C 0 1 7 breve ed efficace; manca l'ossigeno nominato
+26 A 0 1 5 corretto ma povero, non dice delle correnti; finale RI
+26 B 1 1 4 "Gli aggregati di ghiaccio si uniscono durante la caduta formando grandi chicchi" inventato; ordine confuso
+26 C 0 1 5 corretto ma povero, non dice delle correnti; finale RI
+27 A 0 1 6 meccanismo presente, ma non dice che cosa fanno le auxine; origine del nome RI
+27 B 0 1 8 spiega ogni passaggio; "una sostanza chiamata auxine" da ritoccare
+27 C 0 0 4 telegrafico, auxine non spiegate; "deriva da greco", nome RI
+28 A 1 1 3.5 "sinapilossido" sostanza inventata IN; il resto è chiaro
+28 B 1 0 1.5 "solanil" inventato IN e "crea l'acroleina" falso: chimica sbagliata
+28 C 1 1 4 "si disperde nell'aria perché è idrosolubile" capovolto; finale ripetuto RI
+29 A 0 1 5 il motivo c'è, ma termini tecnici non spiegati; "senza essere scoperti" impreciso
+29 B 0 1 4.5 il motivo c'è, ma non dice che rimastica; "digermano" IN, "mistero antico" RI
+29 C 1 1 4 "La saliva protegge i denti dall'abrasione della silice" inventato; frase sui cibi tossici RI
+30 A 1 0 3.5 "spinge l'acqua verso la costa" e "la forma del litorale determina se le maree sono alte o basse" sbagliate
+30 B 1 0 3 "la Terra oscilla due volte" falso NS; "documentedo" IN; crosta terrestre RI
+30 C 0 1 6 spiega Luna, Sole, due onde e coste; prima domanda sgrammaticata NS, "spinge" impreciso
