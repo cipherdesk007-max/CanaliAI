@@ -183,6 +183,7 @@ enum AdapterStore {
     static func controlloAvvio() {
         let u = UserDefaults.standard
         u.set(true, forKey: chiaveDavanti)
+        if tutti().isEmpty { u.removeObject(forKey: "adattatoreErrore") }   // parlava di uno che non c'e' piu', per esempio quello vecchio
         guard let k = u.string(forKey: chiaveProva) else { return }
         u.removeObject(forKey: chiaveProva)
         var c = u.dictionary(forKey: chiaveCadute) as? [String: Int] ?? [:]

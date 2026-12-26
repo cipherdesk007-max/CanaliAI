@@ -59,7 +59,19 @@ enum AdattatoreVecchio {
         guard let j = (try? JSONSerialization.jsonObject(with: scheda)) as? [String: Any], j["origine"] as? String != "utente" else { return false }
         return j["id"] as? String == impronta || j["iniziale"] != nil
     }
-    static func e(in cartella: URL) -> Bool { (try? Data(contentsOf: cartella.appendingPathComponent("canaliai.json"))).map { e($0) } ?? false }
+    static func e(in cartella: URL) -> Bool {
+        if let d = try? Data(contentsOf: cartella.appendingPathComponent("canaliai.json")), (try? JSONSerialization.jsonObject(with: d)) != nil { return e(d) }
+        return pesi(cartella.appendingPathComponent("adapters.safetensors"))
+    }
+
+    /// Senza scheda (per esempio importati a mano due file sciolti) si riconoscono i pesi: misura del file e 16 byte nel mezzo.
+    static let misura = 31298512, segno: [UInt8] = [0x86, 0x38, 0x05, 0x38, 0x0a, 0xb9, 0xd5, 0x39, 0x8c, 0x3a, 0x28, 0xb8, 0x86, 0xba, 0x15, 0xba]
+    private static func pesi(_ u: URL) -> Bool {
+        guard let h = try? FileHandle(forReadingFrom: u) else { return false }
+        defer { try? h.close() }
+        guard let n = try? h.seekToEnd(), n == UInt64(misura), (try? h.seek(toOffset: 16_000_000)) != nil, let d = try? h.read(upToCount: 16) else { return false }
+        return [UInt8](d) == segno
+    }
 }
 
 /// L'inventario di tutto quello che l'app (di oggi e delle versioni vecchie) ha scritto, e l'unico posto che cancella.

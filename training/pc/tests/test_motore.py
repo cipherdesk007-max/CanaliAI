@@ -438,6 +438,26 @@ class Prova(unittest.TestCase):
         self.aspetta(self.consegnati, "poi impara dai tuoi")
         self.assertIsNone(self.gui()["addestramento"]["avviso"])
 
+    def test_21_tre_esempi_poi_trenta(self):
+        """Con 3 non parte, con 30 sì: 5 restano di controllo e non finiscono mai fra quelli imparati."""
+        self.esempi(3, primi=0); self.cavo(collegato=True); self.accendi()
+        self.aspetta(lambda: "ne mancano 27" in self.stato().get("dettaglio", ""), "ne mancano 27")
+        self.assertEqual((self.partenze(), self.consegnati()), (0, []))
+        self.esempi(30, primi=0)
+        self.aspetta(self.consegnati, "a 30 parte da solo")
+        self.assertEqual(self.buono(self.consegnati()[0])["esempi"], 25)
+        import dati
+        fuori = [json.loads(r)["messages"] for r in (self.home / "dati/controllo-valid.jsonl").read_text().splitlines()]
+        noti = json.loads(next((self.home / "modelli/adattatori").glob("canaliai-*/imparati.json")).read_text())
+        self.assertEqual((len(fuori), len(noti), [m for m in fuori if dati.impronta(m) in noti]), (5, 25, []))
+        # "da zero" con pochi esempi rimasti accesi e senza più il file di controllo: si impara lo stesso, senza errori
+        self.aspetta(self.fase("fatto"), "finito")
+        (self.home / "dati/controllo-valid.jsonl").unlink(); self.esempi(3, primi=0)
+        self.aspetta(lambda: self.gui()["file"][0]["esempi"] == 3, "letti")
+        time.sleep(1.1); self.assertTrue(self.tocca("da_zero")["ok"])
+        self.aspetta(lambda: self.gui()["modello"].get("esempi") == 3, "da zero con tre")
+        self.assertFalse((self.home / "dati/controllo-valid.jsonl").exists())
+
 
 if __name__ == "__main__":
     unittest.main()

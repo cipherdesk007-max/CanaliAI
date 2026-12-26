@@ -11,6 +11,7 @@ giro browser sola CanaliAI/Agents/{BrowserPilot,BrowserCompiti}.swift tools/prov
 giro pausa sola CanaliAI/Agents/{BrowserPilot,BrowserCompiti,BrowserPausa}.swift tools/prove/pausa/main.swift
 giro memoria sola CanaliAI/Agents/Curatore.swift tools/prove/memoria/main.swift
 giro pulizia sola CanaliAI/Store/StorageCleaner.swift tools/prove/pulizia/main.swift
+giro adattatori env HOME="$T/prova-adattatori" CFFIXED_USER_HOME="$T/prova-adattatori" bash -c "mkdir -p $T/prova-adattatori; \$SWC CanaliAI/Agents/ModelTier.swift CanaliAI/Store/{StorageCleaner,ModelloIncluso,AdapterStore}.swift tools/prove/adattatori/main.swift -o $T/adattatori && $T/adattatori"
 giro aggiornamento bash tools/prove/aggiornamento/prova.sh
 giro inclusi bash tools/prove/inclusi/prova.sh
 giro primo-piano sola CanaliAI/Store/PrimoPiano.swift tools/prove/primo-piano/main.swift

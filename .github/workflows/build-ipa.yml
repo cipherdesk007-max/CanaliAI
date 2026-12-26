@@ -49,7 +49,10 @@ jobs:
       - name: Crea IPA
         run: |
           APP=build/Build/Products/Release-iphoneos/CanaliAI.app
-          test -d "$APP/Scene" -a -s "$APP/browser-agent.js" -a ! -e "$APP/AdattatoreIncluso"   # nessun addestramento di serie
+          test -d "$APP/Scene" -a -s "$APP/browser-agent.js"
+          # nessun addestramento ne' esempio di serie, nemmeno con un altro nome di cartella
+          MALE=$(find "$APP" \( -iname 'AdattatoreIncluso*' -o -name 'adapter*.safetensors' -o -name 'adapter_config.json' -o -name '*.jsonl' -o -name 'seed-*' -o -name 'seed_*' \) -print)
+          [ -z "$MALE" ] || { echo "nell'app c'e' roba che non ci deve stare: $MALE"; exit 1; }
           python3 tools/inclusi.py controlla "$APP"
           mkdir -p Payload
           mv "$APP" Payload/     # non cp: con un modello dentro il disco conta

@@ -258,6 +258,8 @@ def metti_da_parte():
     if _controllo():
         return
     es = sorted(nuovi(()), key=lambda x: x[0])
+    if len(es) < 10:      # "da zero" con quasi tutti i file spenti: meglio impararli che misurarli
+        return
     scelti = random.Random("controllo").sample(es, min(10, max(5, len(es) // 6)))
     scrivi(DATI / CONTROLLO, "".join(compatto({"messages": m}) + "\n" for _, m in scelti))
 
