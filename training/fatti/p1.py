@@ -219,7 +219,7 @@ def motore(model, bs=14):
             with cf.ThreadPoolExecutor(int(os.environ['POSTI'])) as ex: o = list(ex.map(lambda x: maestro.ask(x, k, temp, **_), it))
             print(len(it), 'risposte in', round(time.time() - t0), 's', flush=True); return o
         return go
-    sys.path.insert(0, os.environ.get('GEN_DIR', '/home/user/work')); from gen import load, generate; m, tok = load(model, None, False)
+    sys.path.insert(0, os.environ.get('GEN_DIR', '/home/user/work')); from gen import load, generate; m, tok = load(model, os.environ.get('ADATTATORE'), False, sopra=True)   # ADATTATORE: cartella peft, sopra i pesi a 4 bit come nell'app
     return lambda it, k, temp=0.7, **kw: generate(m, tok, it, bs=bs, max_new=k, seed=0, temperature=temp, **kw) if it else []
 def genera_frasi(T, R, go, save):
     kw = dict(top_p=0.8, top_k=20)
