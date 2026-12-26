@@ -111,7 +111,7 @@ final class PaginaWebKit: PaginaScena {
                 RitmoVivo.leggiBatteria(); RitmoVivo.segna()
                 if Livelli.calore == .critico {
                     overlay?.setText("Telefono molto caldo: aspetto che si raffreddi, poi riprendo")
-                    try await RitmoVivo.aspettaFresco()
+                    try await RitmoVivo.pronto()
                     overlay?.setText(scritta)
                 }
             }

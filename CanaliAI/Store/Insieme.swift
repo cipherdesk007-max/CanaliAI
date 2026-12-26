@@ -1,0 +1,474 @@
+import AVFoundation
+import Combine
+import CryptoKit
+import SwiftUI
+import UIKit
+
+/// Telefono e Mac insieme, dalla parte dell'app. Le decisioni sono in Direttore.swift, i file in LavoriInsieme.swift, il disegno in AttiRenderer.swift.
+///
+/// Agganci: AppStore.renderUnaVolta (voce, spec, disegna, "aspetta il Mac"), MacStudio (affida, mettiInCoda, raccogli, prova, avvia).
+/// La voce, la musica e l'unione le fa sempre il telefono: cosi' la voce del canale e' una sola e il Mac disegna soltanto.
+@MainActor
+final class Insieme: ObservableObject {
+    static let shared = Insieme()
+
+    /// Un video lungo senza il Mac: non e' un errore, resta in coda.
+    struct AspettaMac: LocalizedError {
+        var motivo: String?
+        var errorDescription: String? { "\(motivo ?? Direttore.collega): testo, fatti e voce sono pronti, il video resta in coda." }
+    }
+
+    struct Riga: Identifiable, Equatable { var id: String; var titolo: String; var frase: String; var fatto: Double; var fermo: Bool }
+    @Published private(set) var telefono = "libero"
+    @Published private(set) var mac = "non collegato"
+    @Published private(set) var coda: [Riga] = []
+    @Published private(set) var uguali: ProvaUguali.Esito?
+
+    private let lavori: LavoriInsieme
+    private var casa: URL { lavori.casa }
+    private var scena: String?
+    private var pagina: PaginaAtti?, paginaDi: String?
+    private var disegno: String?                    // il video che AppStore sta aspettando
+    private var dietro = false
+    private var affidati: [UUID] = []               // preparati dall'autopilota: li finisce `raccogli`
+    private var battito: Task<Void, Never>?
+    private var ripreso: [String: Date] = [:]
+    private var inProva = false
+    private weak var store: AppStore?
+
+    private init() {
+        let fm = FileManager.default
+        var c = fm.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("insieme", isDirectory: true)
+        lavori = LavoriInsieme(casa: c, documenti: fm.urls(for: .documentDirectory, in: .userDomainMask)[0], impronta: MacStudio.impronta)
+        var v = URLResourceValues()
+        v.isExcludedFromBackup = true
+        try? c.setResourceValues(v)
+        lavori.diario = { AppStore.diary($0) }
+    }
+
+    /// Il programma del Mac sa lavorare ad atti (o non c'e' nessun Mac). Col programma vecchio resta la strada di MacStudio.
+    static var guida: Bool { MacStudio.shared.mac.map { $0.atti != nil } ?? true }
+
+    private var macAtti: MacPresenza.Atti? { MacStudio.shared.modo == .telefono ? nil : MacStudio.shared.mac?.atti }
+    private var macPuo: Bool { macAtti?.pronto == true }
+    /// Il Mac c'e' ma non disegna: "Collega il Mac" sarebbe la cosa sbagliata da dire.
+    private var motivo: String? {
+        if MacStudio.shared.modo == .telefono { return "Hai scelto solo l'iPhone: i video lunghi hanno bisogno anche del Mac" }
+        if !Self.guida { return "Aggiorna il programma sul Mac" }
+        guard let a = macAtti, !a.pronto else { return nil }
+        return "Il Mac non e' ancora pronto" + (a.motivo.map { " (\($0.trimmingCharacters(in: CharacterSet(charactersIn: ". "))))" } ?? "")
+    }
+    private func momento() -> Momento {
+        // la presenza sparisce dopo 30 s senza battito: per riprendersi gli atti se ne aspettano 60 (cavo mosso per sbaglio)
+        var m = lavori.momento(macPuo: MacStudio.shared.modo != .telefono && (macPuo || MacStudio.shared.mac == nil), uguali: uguali?.ok)
+        m.motivo = motivo
+        m.davanti = !dietro
+        m.telefonoDisegna = disegno != nil
+        return m
+    }
+
+    // MARK: battito
+
+    func avvia(_ store: AppStore) {
+        guard battito == nil else { return }
+        self.store = store
+        let n = NotificationCenter.default
+        n.addObserver(forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main) { [weak self] _ in
+            // iOS sta per fermare l'app: il Mac deve avere gia' tutto quello che puo' fare
+            MainActor.assumeIsolated { guard let self else { return }; self.dietro = true; _ = self.lavori.giro(self.momento()); self.mostra() }
+        }
+        n.addObserver(forName: UIApplication.willEnterForegroundNotification, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.dietro = false }
+        }
+        battito = Task { [weak self, weak store] in
+            while !Task.isCancelled {
+                if let self, let store { self.batti(store) }
+                try? await Task.sleep(nanoseconds: 1_000_000_000)
+            }
+        }
+    }
+
+    private func batti(_ store: AppStore) {
+        leggiProva()
+        lavori.misuraMac(macAtti?.ms_fotogramma)
+        // video cancellati o gia' finiti: via i pezzi
+        for v in lavori.d.coda where !v.prova && v.id != disegno {
+            guard let p = store.projects.first(where: { $0.id.uuidString == v.id }) else { togli(v.id); continue }
+            if [.rendered, .uploading, .uploaded].contains(p.status) { togli(v.id) }
+        }
+        if !lavori.d.coda.isEmpty { lavori.giro(momento()) }
+        mostra()
+        guard !dietro, disegno == nil, !inProva, store.libero, store.busy == nil else { return }
+        let m = momento()
+        if m.vivo, uguali == nil, UserDefaults.standard.object(forKey: "insieme.provaDopo") as? Date ?? .distantPast < Date() {
+            inProva = true
+            Task { await self.provaDaSola(store); self.inProva = false }
+            return
+        }
+        // l'app e' libera: si riprende quello che aspettava. Uno alla volta, e non di continuo se qualcosa non va.
+        // Senza Mac: solo gli Short che erano stati affidati a lui (restano "in lavorazione"); i lunghi aspettano il cavo.
+        for v in lavori.d.coda where !v.prova && !v.fermo && Date().timeIntervalSince(ripreso[v.id] ?? .distantPast) > 300 {
+            guard let p = store.projects.first(where: { $0.id.uuidString == v.id }), p.status != .failed, !affidati.contains(p.id),
+                  m.vivo || !v.lungo && p.status == .rendering else { continue }
+            ripreso[v.id] = Date()
+            Task { await store.render(p) }
+            return
+        }
+    }
+
+    private func mostra() {
+        let m = momento(), r = lavori.d.chiFaCosa(m)
+        let t = dietro ? "in pausa: l'app non era davanti" : r.telefono == "libero" ? (store?.busy ?? "libero") : r.telefono
+        if telefono != t { telefono = t }
+        let x = MacStudio.shared.modo == .telefono ? "non usato: hai scelto solo l'iPhone" : !Self.guida ? "programma da aggiornare" : macAtti.map { $0.pronto ? r.mac : $0.motivo ?? "non e' pronto" } ?? r.mac
+        if mac != x { mac = x }
+        let c = lavori.d.coda.map { v in Riga(id: v.id, titolo: v.prova ? "Prova delle immagini" : v.titolo, frase: lavori.d.frase(v, m), fatto: Double(v.fatti) / Double(max(1, v.quadri)), fermo: v.fermo) }
+        if coda != c { coda = c }
+    }
+
+    /// Video che il Mac puo' portare avanti anche a telefono bloccato, e quanto manca.
+    var sulMac: Int { macPuo ? lavori.d.coda.filter { !$0.prova && !$0.finito && !$0.soloTelefono && !$0.fermo }.count : 0 }
+    var fineMac: Double? { var m = momento(); m.davanti = false; return lavori.d.coda.last.flatMap { lavori.d.manca($0.id, m) } }
+
+    // MARK: voce
+
+    private struct Voce: Codable {
+        var chiave: String
+        var durate: [Double], parlato: [Double], parole: [[Double]?], rms: [Float], basso: [Float], battiti: [Double], effetti: [SFXCue]
+        var firma: String?, rapporto: MasterReport?, segnate: Int, totali: Int
+    }
+    private func cartellaVoce(_ id: UUID) -> URL { casa.appendingPathComponent("voci/\(id.uuidString)", isDirectory: true) }
+
+    /// La voce fatta una volta sola: se testo, voce e musica sono gli stessi si riusa quella di prima (video in coda, app chiusa a meta').
+    func voce(_ id: UUID, _ ask: NarrationRequest, to url: URL, fai: () async throws -> Narration) async throws -> Narration {
+        var a = MacAudio(ask)
+        a.evita = nil                       // la musica dell'ultimo video cambia col tempo: non deve far rifare la voce
+        let e = JSONEncoder()
+        e.outputFormatting = [.sortedKeys]
+        let chiave = Self.sha((try? e.encode(a)) ?? Data()) + (ask.voiceId) + AppVersione.testo
+        let dir = cartellaVoce(id), nota = dir.appendingPathComponent("voce.json"), suono = dir.appendingPathComponent("voce.caf"), fm = FileManager.default
+        if let d = try? Data(contentsOf: nota), let v = try? JSONDecoder().decode(Voce.self, from: d), v.chiave == chiave, fm.fileExists(atPath: suono.path) {
+            try? fm.removeItem(at: url)
+            try fm.copyItem(at: suono, to: url)
+            return Narration(url: url, shotDurations: v.durate, speechDurations: v.parlato, wordTimes: v.parole, rms: v.rms, musicLow: v.basso, beats: v.battiti, cues: v.effetti,
+                             signature: v.firma, report: v.rapporto, markedWords: v.segnate, totalWords: v.totali)
+        }
+        let n = try await fai()
+        try? fm.removeItem(at: dir)
+        try fm.createDirectory(at: dir, withIntermediateDirectories: true)
+        try fm.copyItem(at: n.url, to: suono)
+        let v = Voce(chiave: chiave, durate: n.shotDurations, parlato: n.speechDurations, parole: n.wordTimes, rms: n.rms, basso: n.musicLow, battiti: n.beats, effetti: n.cues,
+                     firma: n.signature, rapporto: n.report, segnate: n.markedWords, totali: n.totalWords)
+        try JSONEncoder().encode(v).write(to: nota, options: .atomic)
+        return n
+    }
+
+    /// Lo stesso spec da qualunque parte si arrivi: se cambiasse, gli atti gia' fatti andrebbero buttati.
+    static func applica(_ n: Narration, a p: inout VideoProject) {
+        for i in p.shots.indices where i < n.shotDurations.count {
+            p.shots[i].duration = n.shotDurations[i]
+            p.shots[i].speech = n.speechDurations[i]
+            p.shots[i].wordTimes = n.wordTimes[i]
+        }
+        p.audioSignature = n.signature
+    }
+    static func spec(_ p: VideoProject, _ n: Narration) -> SceneSpec {
+        var s = SceneSpec(project: p)
+        MediaScena.riempi(&s, p)
+        ImmaginiVere.riempi(&s, p)
+        s.beats = n.beats
+        s.cues = n.cues.map { SceneSpec.SpecCue(t: $0.t, kind: $0.kind.rawValue) }
+        s.samples = campioni
+        return s
+    }
+    /// PROGETTO 3.4: mai sotto 8, uguali per tutto il video e per tutte e due le macchine.
+    static let campioni = 8
+
+    // MARK: disegno
+
+    /// Al posto di SceneRenderer.render: disegna `p` con chi c'e', e mette in `dest` il video senza suono. Riparte dagli atti gia' fatti.
+    func disegna(_ p: VideoProject, spec: SceneSpec, narration n: Narration, to dest: URL, thumbnail: URL, store: AppStore, onFrame: @escaping (Double, UIImage?) -> Void) async throws -> [String] {
+        let id = try metti(p, spec: spec, n)
+        disegno = id
+        SchermoAcceso.tieni("insieme")
+        defer { disegno = nil; chiudiPagina(); SchermoAcceso.lascia("insieme"); mostra() }
+        do {
+            var note = try await lavora(finche: id, onFrame: onFrame)
+            note += try await unisci(id, in: dest, onFrame: onFrame)
+            await miniatura(dest, spec, thumbnail)
+            return note.isEmpty ? ["tutto a posto"] : note
+        } catch where error is CancellationError || Task.isCancelled {
+            lavori.ferma(id)
+            lavori.giro(momento())
+            throw CancellationError()
+        } catch where !(error is AspettaMac) {
+            lavori.ferma(id)                // un video che non riesce resta li', con gli atti fatti, ma non blocca quelli dopo
+            lavori.giro(momento())
+            throw error
+        }
+    }
+
+    private func metti(_ p: VideoProject, spec: SceneSpec, _ n: Narration) throws -> String {
+        guard let r = SceneSchemeHandler.root else { throw SceneRenderer.RenderError.notReady("cartella Scene non trovata nell'app") }
+        let s = try scena ?? lavori.pubblicaScena(r)
+        scena = s
+        let tre = { (x: [Float]) in x.map { (Double($0) * 1000).rounded() / 1000 } }
+        let e = JSONEncoder()
+        e.outputFormatting = [.sortedKeys]
+        let impronta = Self.sha(try e.encode(spec) + e.encode(tre(n.rms)) + e.encode(tre(n.musicLow)) + Data((s + p.format.rawValue).utf8))
+        let durate = p.shots.map(\.duration)
+        let v = VideoInCoda(id: p.id.uuidString, impronta: impronta, titolo: p.youtubeTitle, lungo: p.isLong, soloTelefono: !p.puoFarloIlMac,
+                            atti: Atti.dividi(durate: durate, gruppi: p.shots.map(\.chapter), minimo: p.isLong ? 20 : 6))
+        try lavori.aggiungi(v) { q in
+            LavoroAtti(id: q.lavoro, titolo: q.titolo, formato: p.format.rawValue, scena: s, campioni: Self.campioni, quadri: Atti.quadri(durate).reduce(0, +), spec: spec,
+                       rms: tre(n.rms), basso: tre(n.musicLow), atti: q.atti.map { .init(n: $0.n, da: $0.da, a: $0.a, passo: $0.passo) })
+        }
+        return v.id
+    }
+
+    /// Il telefono prende un atto dopo l'altro finche' `id` non e' finito. Intanto `batti` ascolta il Mac ogni secondo.
+    private func lavora(finche id: String, onFrame: @escaping (Double, UIImage?) -> Void) async throws -> [String] {
+        var note: [String] = [], fermoDa: Date?, macFermoDa: Date?
+        while true {
+            try Task.checkCancellation()
+            guard let v = lavori.d.video(id) else { throw CancellationError() }
+            if v.finito { return note }
+            if let q = lavori.d.video(ProvaUguali.id), id != ProvaUguali.id { await guardaProva(q) }
+            var m = momento()
+            if v.lungo || v.prova, !m.vivo { throw AspettaMac(motivo: motivo) }
+            if v.prova, v.atti.contains(where: { $0.noMac >= 2 }) { return note }
+            if uguali == nil, m.vivo, !v.soloTelefono, id != ProvaUguali.id { try? mettiProva() }
+            // col Mac al lavoro il telefono caldo o scarico si riposa; se il Mac non prende niente, dopo un po' lavora lo stesso
+            if lavori.d.coda.contains(where: { $0.tiene(.mac) }) { macFermoDa = nil } else { macFermoDa = macFermoDa ?? Date() }
+            let stanco = MacStudio.shared.affaticato && m.vivo && !v.soloTelefono && Date().timeIntervalSince(macFermoDa ?? Date()) < 20
+            m.telefonoLibero = !dietro && PrimoPiano.davanti && !stanco
+            guard let s = lavori.giro(m) else {
+                fermoDa = fermoDa ?? Date()
+                if Date().timeIntervalSince(fermoDa!) > 5 { chiudiPagina() }
+                onFrame(Double(v.fatti) / Double(max(1, v.quadri)), nil)
+                try await Task.sleep(nanoseconds: 1_000_000_000)
+                continue
+            }
+            fermoDa = nil
+            let uscite = PrimoPiano.uscite
+            do { note += try await disegna(s, per: id, onFrame: onFrame) } catch {
+                lavori.lasciato(s)
+                chiudiPagina()
+                if error is CancellationError || Task.isCancelled { throw CancellationError() }
+                if PrimoPiano.uscite == uscite {
+                    guard s.id != id else { throw error }
+                    // il difetto e' di un altro video della coda: si mette da parte lui, questo va avanti
+                    AppStore.diary("Insieme: \(lavori.d.video(s.id)?.titolo ?? "un video") non riesce (\(error.localizedDescription)), lo metto da parte")
+                    if s.id == ProvaUguali.id { rimandaProva() } else { lavori.ferma(s.id) }
+                    continue
+                }
+                AppStore.diary("Insieme: l'app non era davanti, rifaccio solo questo atto")
+                try await PrimoPiano.aspetta()
+                try await Task.sleep(nanoseconds: 700_000_000)
+            }
+        }
+    }
+
+    private func disegna(_ s: SceltaAtto, per id: String, onFrame: @escaping (Double, UIImage?) -> Void) async throws -> [String] {
+        guard let v = lavori.d.video(s.id), let a = v.atti.first(where: { $0.n == s.n }) else { return [] }
+        var note: [String] = []
+        if paginaDi != v.lavoro {
+            chiudiPagina()
+            guard let l = lavori.lavoro(v) else { throw SceneRenderer.RenderError.notReady("lavoro non leggibile") }
+            let p = PaginaAtti(l)
+            pagina = p; paginaDi = v.lavoro
+            let (c, n) = try await p.apri(v.corretto ? lavori.correzioni(v) ?? Data("{}".utf8) : nil)
+            lavori.corretto(v.id, c)
+            note = n
+        }
+        guard let pagina else { return note }
+        mostra()
+        pagina.scrivi(coda.first { $0.id == v.id }.map { "\($0.frase): non chiudere l'app" } ?? "Disegno il video: non chiudere l'app")
+        let t0 = Date()
+        note += try await pagina.atto(a, in: lavori.provvisorio(v, a.n)) { [weak self] f, img in
+            guard let self, s.id == id, let ora = self.lavori.d.video(id) else { return }
+            onFrame((Double(ora.fatti) + f * Double(a.quadri)) / Double(max(1, ora.quadri)), img)
+        }
+        try lavori.disegnato(s, secondi: Date().timeIntervalSince(t0))
+        return note
+    }
+    private func chiudiPagina() { pagina?.chiudi(); pagina = nil; paginaDi = nil }
+
+    private func unisci(_ id: String, in dest: URL, onFrame: @escaping (Double, UIImage?) -> Void) async throws -> [String] {
+        chiudiPagina()
+        for _ in 0..<4 {
+            guard let v = lavori.d.video(id) else { throw CancellationError() }
+            do {
+                try await UnisciAtti.unisci(v.atti.map { (lavori.file(v, $0.n), $0.quadri) }, in: dest)
+                let mac = v.atti.filter { $0.di == .mac }.count
+                return v.prova || mac == 0 ? [] : ["\(v.atti.count - mac) atti disegnati dal telefono, \(mac) dal Mac"]
+            } catch let e as UnisciAtti.Rovinato {
+                AppStore.diary("Insieme: atto \(e.n + 1) rovinato, si rifa' solo quello")
+                lavori.rifiuta(SceltaAtto(id: id, n: v.atti[e.n].n))
+                _ = try await lavora(finche: id, onFrame: onFrame)
+            }
+        }
+        throw SceneRenderer.RenderError.writer("gli atti non si uniscono")
+    }
+
+    /// La miniatura: il titolo della prima scena gia' entrato del tutto, come nel rendering di sempre.
+    private func miniatura(_ u: URL, _ spec: SceneSpec, _ dest: URL) async {
+        let g = AVAssetImageGenerator(asset: AVURLAsset(url: u))
+        g.requestedTimeToleranceBefore = .zero; g.requestedTimeToleranceAfter = .zero
+        let t = max(0, min(2.2, (spec.shots.first?.duration ?? 3) - 1))
+        guard let c = try? await g.image(at: CMTime(seconds: t, preferredTimescale: 600)).image, let j = UIImage(cgImage: c).jpegData(compressionQuality: 0.9) else { return }
+        try? j.write(to: dest)
+    }
+
+    // MARK: la prova dei 10 fotogrammi
+
+    private var firma: String? {
+        guard let a = macAtti, a.pronto, let r = SceneSchemeHandler.root, let s = scena ?? (try? lavori.pubblicaScena(r)) else { return nil }
+        scena = s
+        return "\(s)|\(UIDevice.current.systemVersion)|\(MacStudio.shared.mac?.mac ?? "")|\(a.versione)"
+    }
+    /// L'esito vale solo per questa app, questo iOS e questo Mac: se cambia una versione si rifa'.
+    private func leggiProva() {
+        guard let f = firma else {
+            // app riaperta senza cavo: vale l'ultimo esito, se app e iOS sono gli stessi. Serve a finire i video gia' divisi.
+            guard uguali == nil, let di = UserDefaults.standard.string(forKey: "insieme.provaDi"), let d = UserDefaults.standard.data(forKey: "insieme.prova"),
+                  let r = SceneSchemeHandler.root, let s = scena ?? (try? lavori.pubblicaScena(r)) else { return }
+            scena = s
+            if di.hasPrefix("\(s)|\(UIDevice.current.systemVersion)|"), let e = try? JSONDecoder().decode(ProvaUguali.Esito.self, from: d) { uguali = e }
+            return
+        }
+        guard UserDefaults.standard.string(forKey: "insieme.provaDi") == f, let d = UserDefaults.standard.data(forKey: "insieme.prova"), let e = try? JSONDecoder().decode(ProvaUguali.Esito.self, from: d) else {
+            if uguali != nil { uguali = nil }
+            return
+        }
+        if uguali != e { uguali = e }
+    }
+    private func segnaProva(_ e: ProvaUguali.Esito) {
+        guard let f = firma else { return }
+        UserDefaults.standard.set(f, forKey: "insieme.provaDi")
+        UserDefaults.standard.set(try? JSONEncoder().encode(e), forKey: "insieme.prova")
+        uguali = e
+        AppStore.diary("Prova delle immagini: " + (e.ok ? String(format: "uguali (%.2f su 255)", e.media) : "\(e.perche ?? "diverse"): ogni video lo disegna una macchina sola"))
+    }
+    func rifaiProva() { UserDefaults.standard.removeObject(forKey: "insieme.provaDi"); UserDefaults.standard.removeObject(forKey: "insieme.provaDopo"); togli(ProvaUguali.id); uguali = nil }
+
+    private func mettiProva() throws {
+        guard lavori.d.video(ProvaUguali.id) == nil, let s = scena, UserDefaults.standard.object(forKey: "insieme.provaDopo") as? Date ?? .distantPast < Date() else { return }
+        let p = ProvaUguali.progetto()
+        var spec = SceneSpec(project: p)
+        spec.samples = Self.campioni
+        var v = VideoInCoda(id: ProvaUguali.id, impronta: s, titolo: p.youtubeTitle, atti: ProvaUguali.atti())
+        v.prova = true
+        let quadri = Atti.quadri(p.shots.map(\.duration)).reduce(0, +), rms = [Double](repeating: 0.5, count: quadri * 2)
+        try lavori.aggiungi(v) { q in
+            LavoroAtti(id: q.lavoro, titolo: q.titolo, formato: p.format.rawValue, scena: s, campioni: Self.campioni, quadri: quadri, spec: spec, rms: rms, basso: rms,
+                       atti: q.atti.map { .init(n: $0.n, da: $0.da, a: $0.a, passo: $0.passo) })
+        }
+        lavori.corretto(v.id, Data("{}".utf8))       // nessuna correzione: si confronta il disegno nudo
+    }
+    /// Se la prova e' finita (o non puo' finire) si scrive l'esito.
+    private func guardaProva(_ v: VideoInCoda) async {
+        if v.finito {
+            let u = lavori.cartella(v).appendingPathComponent("prova.mp4")
+            var e = ProvaUguali.giudica([])
+            do { try await UnisciAtti.unisci(v.atti.map { (lavori.file(v, $0.n), $0.quadri) }, in: u); e = await UnisciAtti.confronta(u) } catch { e.perche = error.localizedDescription }
+            segnaProva(e)
+            togli(v.id)
+        } else if v.atti.contains(where: { $0.noMac >= 2 }) {
+            AppStore.diary("Prova delle immagini: il Mac non ci riesce, riprovo tra un giorno")
+            rimandaProva()
+        }
+    }
+    private func rimandaProva() {
+        UserDefaults.standard.set(Date().addingTimeInterval(86_400), forKey: "insieme.provaDopo")
+        togli(ProvaUguali.id)
+    }
+    /// Al primo collegamento, con l'app libera.
+    private func provaDaSola(_ store: AppStore) async {
+        guard firma != nil, (try? mettiProva()) != nil, lavori.d.video(ProvaUguali.id) != nil else { return }
+        let cartello = Cartello(store)
+        guard cartello.scrivi("Controllo che telefono e Mac disegnino uguale") else { return }
+        defer { cartello.togli(); disegno = nil; chiudiPagina() }
+        await MLXEngine.shared.cediAl3D()
+        disegno = ProvaUguali.id
+        do { _ = try await lavora(finche: ProvaUguali.id) { _, _ in } } catch { UserDefaults.standard.set(Date().addingTimeInterval(300), forKey: "insieme.provaDopo") }
+        chiudiPagina()
+        await MLXEngine.shared.fine3D()
+        if let v = lavori.d.video(ProvaUguali.id) { await guardaProva(v) }
+    }
+
+    // MARK: autopilota e coda a mano
+
+    /// Prepara testo e voce, mette il video in coda e torna subito: il Mac comincia, il telefono passa al prossimo. false = lo fa `render`.
+    func affida(_ progetto: VideoProject, altri: Int, store: AppStore) async -> Bool {
+        guard macPuo, momento().vivo, altri > 0 || MacStudio.shared.coda, affidati.count < CodaMac.massimo, progetto.puoFarloIlMac else { return false }
+        return await prepara(progetto, store: store)
+    }
+    private func prepara(_ progetto: VideoProject, store: AppStore) async -> Bool {
+        guard let canale = store.channel(progetto.channelId), var p = store.prepared(progetto, channel: canale) else { return false }
+        if VoiceEngine.isNatural(canale.voiceIdentifier), !VoiceModelStore.isReady { return false }      // lo scaricamento lo racconta `render`
+        let cartello = Cartello(store)
+        cartello.scrivi("Voce e musica: \(p.youtubeTitle)")
+        await MLXEngine.shared.cediAl3D()
+        defer { cartello.togli(); Task { await MLXEngine.shared.fine3D() } }
+        p.status = .rendering
+        p.lastError = nil
+        store.update(p)
+        let caf = store.videosDir.appendingPathComponent(p.id.uuidString).appendingPathExtension("caf")
+        defer { try? FileManager.default.removeItem(at: caf) }
+        do {
+            let ask = store.narrationRequest(p, channel: canale)
+            let n = try await voce(p.id, ask, to: caf) { try await VoiceEngine().buildNarration(ask, to: caf) }
+            var q = p
+            Self.applica(n, a: &q)
+            _ = try metti(q, spec: Self.spec(q, n), n)
+            affidati.append(p.id)
+            store.log("Mac", "testo e voce pronti, comincia il Mac: \(p.youtubeTitle)")
+            return true
+        } catch {
+            p.status = .draft
+            store.update(p)
+            store.log("Mac", "non riesco a preparare \(p.youtubeTitle) (\(error.localizedDescription))")
+            return false
+        }
+    }
+    /// Fine del giro: il telefono aiuta il Mac a finire quelli affidati, e li unisce.
+    func raccogli(_ store: AppStore) async {
+        while let id = affidati.first {
+            if Task.isCancelled { for x in affidati { lavori.ferma(x.uuidString); store.modifica(x) { if $0.status == .rendering { $0.status = .draft } } }; affidati = []; return }
+            affidati.removeFirst()
+            if let p = store.projects.first(where: { $0.id == id }), p.status == .rendering || p.status == .draft { await store.render(p) }
+        }
+    }
+    /// "Manda al Mac i video gia' scritti". Restituisce quanti ne prende.
+    func mettiInCoda(_ progetti: [VideoProject], store: AppStore) -> Int {
+        let posto = max(0, CodaMac.massimo - lavori.d.coda.count), presi = Array(progetti.filter(CodaMac.adatto).prefix(posto))
+        guard macPuo, !presi.isEmpty else { return 0 }
+        Task {
+            for var p in presi {
+                while store.working { try? await Task.sleep(nanoseconds: 1_000_000_000) }
+                p.soloAMano = true       // promesso nella schermata: non va mai online da solo
+                if await prepara(p, store: store) { affidati.removeAll { $0 == p.id } }     // li finisce `batti`, quando l'app e' libera
+            }
+        }
+        return presi.count
+    }
+
+    func togli(_ id: String) {
+        lavori.togli(id)
+        if let u = UUID(uuidString: id) { affidati.removeAll { $0 == u }; try? FileManager.default.removeItem(at: cartellaVoce(u)) }
+    }
+    /// Tolto dalla coda a mano: il progetto resta nell'Editor.
+    func togliAMano(_ id: String, _ store: AppStore) {
+        guard id != disegno else { _ = store.fermaRendering(); return }
+        togli(id)
+        if let u = UUID(uuidString: id) { store.modifica(u) { if $0.status == .rendering { $0.status = .draft }; $0.lastError = nil } }
+        mostra()
+    }
+    func riprendi(_ id: String, _ store: AppStore) {
+        guard store.libero, let p = store.projects.first(where: { $0.id.uuidString == id }) else { return }
+        Task { await store.render(p) }
+    }
+
+    nonisolated private static func sha(_ d: Data) -> String { SHA256.hash(data: d).map { String(format: "%02x", $0) }.joined() }
+}

@@ -5,7 +5,7 @@ from pathlib import Path
 QUI = Path(__file__).resolve().parent
 sys.path[:0] = [str(QUI / "finto"), str(QUI.parent)]
 import motore
-from studio import pezzi, studio, testo
+from studio import atti, pezzi, studio, testo
 
 motore.RIPROVA, motore.RILEGGI, motore.PAUSA = 0.5, 1, 2
 motore.RAM_MINIMA = motore.DISCO_MINIMO = motore.DISCO_BASE = 0
@@ -17,6 +17,7 @@ pezzi.CATALOGO["voce"]["file"] = []
 pezzi.CATALOGO["testo4b"]["file"] = [{"nome": "modello.gguf", "byte": 4}]
 if os.environ.get("PROVA_LAVORATORE"):
     studio.LAVORATORE = QUI / "finto_video.py"
+    atti.LAVORATORE = QUI / "finto_atti.py"
 if os.environ.get("PROVA_MISURA", "1") == "1" and not studio.MISURA.exists():
     studio.scrivi_json(studio.MISURA, {"v": 1, "quando": 4e9, "strada": json.loads(os.environ.get("PROVA_STRADA", "null")), "secondi_per_secondo": 4, "secondi_fissi": 10})
 if os.environ.get("PROVA_CAVO_LENTO"):            # secondi per ogni MB copiato

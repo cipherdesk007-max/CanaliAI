@@ -1,0 +1,241 @@
+#!/usr/bin/env python3
+"""Telefono e Mac insieme: il motore vero del Mac con lo studio, contro un telefono finto che scrive gli stessi file dell'app.
+
+  python -m unittest tests/test_insieme.py
+  INSIEME_SWIFT=/percorso/prova …      in piu', contro il codice Swift vero dell'app (tools/prove/insieme, programma compilato da prova.sh)
+  INSIEME_CHROME=1 …                   in piu', un atto vero disegnato con Chrome (lento)
+"""
+import hashlib, json, os, shutil, subprocess, sys, time, unittest, uuid
+from pathlib import Path
+
+QUI = Path(__file__).resolve().parent
+sys.path[:0] = [str(QUI), str(QUI.parent)]
+from test_studio import SCENA, Telefono as Base
+
+SHA = lambda x: hashlib.sha256(x).hexdigest()  # noqa: E731
+
+
+class Insieme(Base):
+    def setUp(self):
+        super().setUp()
+        self.at = self.lm / "atti"
+        self.rev = 100
+        self.finto(pausa=0.05)
+
+    def scena(self):
+        voci = []
+        for p in sorted((x for x in SCENA.rglob("*") if x.is_file()), key=lambda x: x.relative_to(SCENA).as_posix()):
+            n = p.relative_to(SCENA).as_posix()
+            if not (n.endswith(".js") and n.startswith(("lib/", "vendor/"))):
+                voci.append({"nome": n, "byte": p.stat().st_size, "sha256": SHA(p.read_bytes())})
+        i = SHA("".join(f"{v['nome']}\n{v['byte']}\n{v['sha256']}\n" for v in voci).encode())
+        d = self.at / "scena" / i
+        if not d.exists():
+            for v in voci:
+                (d / v["nome"]).parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy(SCENA / v["nome"], d / v["nome"])
+            (d / "elenco.json").write_text(json.dumps(voci))
+        return i
+
+    def video(self, atti=4, **altro):
+        i = str(uuid.uuid4()).upper()
+        lav = {"v": 1, "id": i, "titolo": "Il mare", "formato": "vertical", "scena": self.scena(), "campioni": 8, "quadri": atti * 90,
+               "spec": {"seed": 7, "palette": {}, "campoNuovo": {"x": [1, 2]}, "shots": [{"style": "reveal", "hero": "sphere", "duration": 3, "caption": "È salato"}] * atti},
+               "rms": [0.5] * atti * 180, "basso": [], "atti": [{"n": n, "da": n * 90, "a": n * 90 + 90, "passo": 1} for n in range(atti)]} | altro
+        t = self.at / f".{i}"
+        t.mkdir(parents=True)
+        (t / "lavoro.json").write_text(json.dumps(lav))
+        t.rename(self.at / i)
+        return i
+
+    def elenco(self, *lista, attivo=None):
+        self.rev += 1
+        o = {"v": 1, "rev": self.rev, "lista": [{"id": i, "n": n} for i, n in lista], "telefono": "disegna atto 1", "coda": [{"titolo": "Il mare", "frase": "2 atti su 4", "fatti": 2, "atti": 4, "attivo": bool(lista) if attivo is None else attivo}]}
+        (self.at / ".c").write_text(json.dumps(o))
+        os.replace(self.at / ".c", self.at / "compiti.json")
+        return self.rev
+
+    def stato_atti(self):
+        try:
+            return json.loads((self.at / "stato.json").read_text())
+        except (OSError, ValueError):
+            return {}
+
+    def arrivato(self, i, n):
+        d = self.at / i / "fatti" / f"{n:03d}"
+        return lambda: (d / "esito.json").exists() and d
+
+    def disegnati(self): return (self.home / "atti.txt").read_text().split() if (self.home / "atti.txt").exists() else []
+    def corso(self, i, n): return lambda: self.stato_atti().get("corso", {}).get("id") == i and self.stato_atti()["corso"]["n"] == n
+
+    # ------------------------------------------------------------
+
+    def test_strada(self):
+        self.cavo(collegato=True); self.parti()
+        p = self.aspetta(lambda: (self.lm / "mac.json").exists() and json.loads((self.lm / "mac.json").read_text()), "Mac presente")
+        self.assertTrue(p["atti"]["pronto"]); self.assertTrue(p["atti"]["versione"])
+        i = self.video()
+        self.elenco((i, 3), (i, 2))
+        for n in (3, 2):
+            d = self.aspetta(self.arrivato(i, n), f"atto {n}")
+            e, x = json.loads((d / "esito.json").read_text()), (d / "atto.mp4").read_bytes()
+            self.assertEqual((e["v"], e["id"], e["n"], e["quadri"], e["byte"], e["sha256"]), (1, i, n, 90, len(x), SHA(x)))
+        self.assertEqual(self.disegnati(), [f"{i}/3", f"{i}/2"], "nell'ordine dell'elenco, una volta sola, e solo i suoi")
+        self.assertEqual(json.loads((self.at / i / "correzioni.json").read_text()), {"0": {"exposure": 0.9}}, "il controllo immagini arriva al telefono")
+        lav = json.loads((self.home / "studio/atti" / i / "lavoro.json").read_text())
+        self.assertEqual(lav["spec"]["campoNuovo"], {"x": [1, 2]}, "lo spec passa intero")
+        self.assertEqual(self.http("/studio/stato")["insieme"]["telefono"], "disegna atto 1")
+        for n in (3, 2):
+            shutil.rmtree(self.at / i / "fatti" / f"{n:03d}")          # importati
+        self.elenco((i, 1))
+        self.aspetta(self.arrivato(i, 1), "un altro atto")
+        shutil.rmtree(self.at / i); self.elenco()                       # video finito
+        self.aspetta(lambda: not (self.home / "studio/atti" / i).exists(), "il Mac butta i suoi file")
+        time.sleep(2)
+        self.assertFalse((self.at / i).exists(), "e non ricrea cartelle tolte dall'app")
+        self.assertEqual(len(self.disegnati()), 3)
+
+    def test_atto_ripreso_dal_telefono(self):
+        self.finto(pausa=1.0); self.cavo(collegato=True); self.parti()
+        i = self.video()
+        self.elenco((i, 3), (i, 2))
+        self.aspetta(self.corso(i, 3), "disegna il 3")
+        r = self.elenco((i, 2))                                         # il 3 se lo riprende il telefono
+        s = self.aspetta(lambda: self.stato_atti().get("letta") == r and self.stato_atti(), "elenco letto")
+        self.assertNotEqual((s.get("corso") or {}).get("n"), 3, "quando dice di aver letto l'ha gia' lasciato")
+        self.finto(pausa=0.05)
+        self.aspetta(self.arrivato(i, 2), "fa l'altro")
+        self.assertFalse(self.arrivato(i, 3)())
+        self.assertEqual(self.disegnati(), [f"{i}/3", f"{i}/2"])
+
+    def test_cavo_staccato(self):
+        self.finto(pausa=0.4); self.cavo(collegato=True); self.parti()
+        i = self.video()
+        self.elenco((i, 3), (i, 2), (i, 1))
+        self.aspetta(self.corso(i, 3), "comincia")
+        self.cavo(collegato=False)
+        self.aspetta(lambda: len(self.disegnati()) >= 2, "continua anche senza cavo", 40)
+        self.elenco((i, 2), (i, 1))                                     # intanto il telefono si e' ripreso il 3 (fatto da lui)
+        self.cavo(collegato=True)
+        self.aspetta(self.arrivato(i, 2), "consegna al ritorno", 40); self.aspetta(self.arrivato(i, 1), "e finisce", 40)
+        self.assertFalse(self.arrivato(i, 3)(), "quello che il telefono non vuole piu' non si manda")
+        self.assertEqual(len(self.disegnati()), len(set(self.disegnati())), "niente rifatto")
+
+    def test_errore_e_file_rovinato(self):
+        self.finto(pausa=0.02, rompi_atti=[3]); self.cavo(collegato=True); self.parti()
+        i = self.video()
+        r = self.elenco((i, 3), (i, 2))
+        g = self.aspetta(lambda: self.stato_atti().get("guasti"), "errore detto all'app")[0]
+        self.assertEqual((g["id"], g["n"], g["rev"]), (i, 3, r)); self.assertIn("scheda grafica", g["perche"])
+        d = self.aspetta(self.arrivato(i, 2), "gli altri vanno avanti lo stesso")
+        self.finto(pausa=0.02)
+        self.elenco((i, 3), (i, 2))                                     # elenco nuovo: si ritenta
+        self.aspetta(self.arrivato(i, 3), "ritentato")
+        prima = len(self.disegnati())
+        shutil.rmtree(d); self.elenco((i, 2))                           # arrivato rovinato: l'app lo butta e lo richiede
+        self.aspetta(self.arrivato(i, 2), "rimandato")
+        self.assertEqual(len(self.disegnati()), prima, "senza ridisegnarlo")
+        shutil.rmtree(d); self.elenco((i, 2))
+        self.aspetta(self.arrivato(i, 2), "la seconda volta")
+        self.assertEqual(len(self.disegnati()), prima + 1, "si rifa'")
+
+    def test_correzioni_del_telefono(self):
+        self.finto(pausa=0.02); self.cavo(collegato=True); self.parti()
+        i = self.video()
+        (self.at / i / "correzioni.json").write_text('{"1": {"bloom": 0.4}}')
+        self.elenco((i, 3))
+        self.aspetta(self.arrivato(i, 3), "atto")
+        mie = lambda: json.loads((self.home / "studio/atti" / i / "correzioni.json").read_text())  # noqa: E731
+        self.assertEqual(mie(), {"1": {"bloom": 0.4}}, "usa quelle del telefono")
+        self.finto(pausa=1.0); self.elenco((i, 2)); self.aspetta(self.corso(i, 2), "disegna")
+        (self.at / i / "correzioni.json").write_text('{"1": {"bloom": 0.2}}')      # il telefono le ha rifatte mentre il cavo era staccato
+        self.aspetta(lambda: mie() == {"1": {"bloom": 0.2}}, "vale il telefono"); self.finto(pausa=0.02)
+        self.aspetta(self.arrivato(i, 2), "rifatto con quelle giuste")
+        self.assertEqual(self.disegnati().count(f"{i}/2"), 2)
+
+    def test_programma_chiuso_a_meta(self):
+        self.finto(pausa=0.5); self.cavo(collegato=True); self.parti()
+        i = self.video()
+        self.elenco((i, 3), (i, 2))
+        self.aspetta(self.corso(i, 2), "il secondo", 40)
+        self.p.kill(); self.p.wait()
+        self.finto(pausa=0.02); self.parti()
+        self.aspetta(self.arrivato(i, 2), "riprende da solo", 40); self.aspetta(self.arrivato(i, 3), "il primo c'e'")
+        self.assertEqual(self.disegnati().count(f"{i}/3"), 1, "quello finito resta")
+
+    def test_lavori_non_validi(self):
+        self.cavo(collegato=True); self.parti()
+        brutto = self.video(atti=2, formato="quadrato")
+        lungo = self.video(atti=2, atti_=0)
+        r = self.elenco((brutto, 0), (lungo, 1))
+        self.aspetta(self.arrivato(lungo, 1), "quello buono si fa")
+        self.aspetta(lambda: [g["id"] for g in self.stato_atti().get("guasti", [])] == [brutto] and self.stato_atti()["letta"] == r, "quello scritto male lo fa il telefono")
+        from studio import atti, protocollo
+        for n in ("../x", "/etc/passwd", ".nascosto", "a/../../b", "a//b", "a\nb"):
+            self.assertFalse(atti.NOME_FILE.match(n) and ".." not in n, n)
+        with self.assertRaises(protocollo.NonValido):
+            atti.valida(b'{"v":1', "x")
+
+    def test_addestramento_in_pausa(self):
+        self.finto(pausa=0.2); self.esempi(12); self.cavo(collegato=True); self.parti()
+        self.aspetta(self.fase("addestro"), "addestramento partito")
+        i = self.video()
+        self.elenco((i, 3))
+        d = self.aspetta(self.arrivato(i, 3), "atto fatto durante l'addestramento", 40)
+        self.assertEqual(self.righe("addestramento sospeso"), 1)
+        shutil.rmtree(d); self.elenco(attivo=True); time.sleep(5)        # il Mac e' libero, ma il telefono sta ancora finendo il video
+        self.assertFalse(self.fase("addestro")(), "l'addestramento aspetta la fine del video")
+        self.finto(pausa=0.02); self.elenco(attivo=False)
+        self.aspetta(self.consegnati, "poi riprende e finisce", 60)
+
+    @unittest.skipUnless(os.environ.get("INSIEME_SWIFT"), "serve il programma di tools/prove/insieme (TIENI=percorso prova.sh)")
+    def test_codice_vero_dell_app(self):
+        """Uno Short e un video lungo: le decisioni e i file sono quelli del codice Swift dell'app, dall'altra parte c'e' il motore vero."""
+        self.finto(pausa=0.1); self.cavo(collegato=True); self.parti()
+        r = subprocess.run([os.environ["INSIEME_SWIFT"], "--telefono", str(self.docs), str(self.home / "telefono"), str(SCENA)], capture_output=True, text=True, timeout=110)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr + (self.home / "uscita.txt").read_text()[-2000:])
+        righe = [x.split() for x in r.stdout.splitlines() if x.split()[-1:] in (["giusto"], ["SBAGLIATO"])]
+        self.assertTrue(righe and all(x[2] == "giusto" for x in righe), r.stdout)
+        mac = [x[0] for x in righe if x[1] == "mac"]
+        self.assertTrue(mac and len(mac) < len(righe), "hanno lavorato tutti e due")
+        self.assertEqual(len(self.disegnati()), len(mac), "il Mac non ha disegnato niente a vuoto")
+
+
+@unittest.skipUnless(os.environ.get("INSIEME_CHROME"), "disegna davvero con Chrome: lento")
+class Disegno(unittest.TestCase):
+    """fai_atti.py vero, con la pagina 3D vera."""
+
+    def test_atto_vero(self):
+        import tempfile
+        from studio import fai_atti as F, fai_video as V
+        with tempfile.TemporaryDirectory() as t:
+            d = Path(t) / "lavoro"
+            d.mkdir()
+            shutil.copytree(SCENA, Path(t) / "scena/x")
+            v, r = V.campione("vertical", "cinematic")
+            spec = V.specifica(v, r) | {"samples": int(os.environ.get("CANALIAI_CAMPIONI", "8"))}
+            atti = [{"n": 0, "da": 13, "a": 18, "passo": 1}, {"n": 1, "da": 15, "a": 75, "passo": 30}]
+            V.scrivi(d / "lavoro.json", {"v": 1, "id": "A", "formato": "vertical", "scena": "x", "quadri": 120, "spec": spec, "rms": r["rms"], "basso": [], "atti": atti})
+            V.scrivi(d / "strada.json", V.STRADE[3])
+            for lista in ([0], [1]):                                  # due aperture diverse: la seconda usa le correzioni scritte dalla prima
+                V.scrivi(d / "fare.json", {"lista": lista, "aspetta": False})
+                F.lavora(d)
+                self.assertTrue((d / "correzioni.json").exists())
+            def quadro(n, k):
+                return V.np.frombuffer(V.ff("-v", "error", "-i", d / f"fatti/{n:03d}/atto.mp4", "-vf", f"select=eq(n\\,{k})", "-frames:v", 1, "-f", "rawvideo", "-pix_fmt", "rgb24", "-").stdout, V.np.uint8).astype(int)
+            for n, tot in ((0, 5), (1, 2)):
+                self.assertEqual(json.loads((d / f"fatti/{n:03d}/esito.json").read_text())["quadri"], tot)
+            a, b, c = quadro(0, 2), quadro(1, 0), quadro(1, 1)
+            self.assertEqual(len(a), 1080 * 1920 * 3)
+            uguali, diversi = abs(a - b).mean(), abs(a - c).mean()
+            print(f"stesso fotogramma da due aperture: {uguali:.2f} su 255; scene diverse: {diversi:.2f}")
+            self.assertLess(uguali, 2, "lo stesso fotogramma viene uguale")
+            self.assertGreater(diversi, 2)
+
+
+for _n in [n for n in dir(Base) if n.startswith("test_") and n not in vars(Insieme)]:
+    setattr(Insieme, _n, None)
+del Base
+
+if __name__ == "__main__":
+    unittest.main()

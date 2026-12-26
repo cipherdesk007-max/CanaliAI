@@ -22,8 +22,10 @@ Per togliere tutto: `Togli-CanaliAI-PC.command`.
 - **Video**: il Mac aiuta l'iPhone. **Prepara il Mac** scarica una volta sola voce e modello per i testi.
 
 ## I video
-L'iPhone sa fare tutto da solo. Col cavo collegato il Mac fa un video mentre l'iPhone ne fa un altro, oppure lo fa al suo posto se è
-almeno un quinto più veloce, se l'iPhone è caldo o scarico, o se tocchi **Fallo sul Mac**. Se stacchi il cavo il video torna all'iPhone.
+Gli **Short** li disegnano insieme telefono e Mac, un atto per uno, oppure il telefono da solo: la qualità è la stessa. I **video lunghi** si disegnano
+solo col Mac collegato: senza, l'app prepara testo e voce e scrive "Collega il Mac per finirlo". Chi è più veloce fa più atti. Se stacchi il cavo gli
+atti finiti restano; dopo 60 secondi il telefono si riprende quelli di uno Short. Voce, musica e unione le fa il telefono. Al primo collegamento l'app
+controlla da sola 10 fotogrammi: se le due macchine non disegnano uguale, ogni video lo fa una macchina sola. L'addestramento aspetta che i video siano finiti.
 
 Con **Coda sul Mac** (app: Impostazioni, Aiuto dal Mac) l'iPhone scrive e il Mac fa tutti i video, fino a 8 in fila: scritti i copioni puoi bloccare il
 telefono, col cavo collegato. La finestra dice in alto cosa sta facendo, quanto manca, quanti ne restano e verso che ora finisce.
@@ -47,7 +49,7 @@ Voce, musica, scene e controlli sono gli stessi. Dettagli in `studio/PROTOCOLLO.
 | `quaderno.py` | le regole, le stesse dell'iPhone: si uniscono nei due versi, vale la modifica più recente |
 | `adattatori.py` / `converti_adattatore.py` | adattatore attuale e precedente, formato dell'iPhone (MLX) |
 | `gui.py` + `gui.html` / `finestra.py` | la pagina, solo su questo Mac, e la finestra che la mostra |
-| `studio/` | i video e i testi fatti dal Mac per l'iPhone |
+| `studio/` | i video e i testi fatti dal Mac per l'iPhone; `atti.py` e `fai_atti.py`: gli atti divisi col telefono |
 | `report.py` | risultato e zip per Claude |
 | `tests/` | prove con un iPhone finto e con un Mac finto |
 

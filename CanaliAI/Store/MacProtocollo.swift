@@ -48,6 +48,14 @@ struct MacPresenza: Codable, Equatable {
         var caratteri_al_secondo: Double?
         var motivo: String?
     }
+    /// Il Mac sa fare un pezzo di video insieme al telefono (LavoriInsieme.swift). nil = programma vecchio.
+    struct Atti: Codable, Equatable {
+        var pronto: Bool
+        var ms_fotogramma: Double?
+        /// Programma, Chrome e scheda grafica: se cambia si rifa' la prova delle immagini uguali.
+        var versione: String
+        var motivo: String?
+    }
     var v: Int
     var mac: String
     var video: Video
@@ -55,6 +63,7 @@ struct MacPresenza: Codable, Equatable {
     var occupato: String?
     /// Video che il Mac ha ancora da finire, quello in corso compreso (facoltativo: i programmi vecchi non lo scrivono).
     var in_coda: Int? = nil
+    var atti: Atti? = nil
 }
 
 struct MacStato: Codable, Equatable {

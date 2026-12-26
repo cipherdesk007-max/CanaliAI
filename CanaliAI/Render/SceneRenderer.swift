@@ -136,7 +136,7 @@ final class SceneRenderer: NSObject {
     }
 
     /// H.264 uguale per il video intero e per i singoli atti (PaginaWebKit).
-    static func uscitaVideo(_ px: CGSize, fps: Int32) -> [String: Any] {
+    static func uscitaVideo(_ px: CGSize, fps: Int32, riordina: Bool = true) -> [String: Any] {
         [
             AVVideoCodecKey: AVVideoCodecType.h264,
             AVVideoWidthKey: Int(px.width),
@@ -145,6 +145,7 @@ final class SceneRenderer: NSObject {
                 AVVideoAverageBitRateKey: 12_000_000,
                 AVVideoProfileLevelKey: AVVideoProfileLevelH264HighAutoLevel,
                 AVVideoExpectedSourceFrameRateKey: Int(fps),
+                AVVideoAllowFrameReorderingKey: riordina,      // gli atti si uniscono senza ricomprimere: fotogrammi in ordine
             ],
             AVVideoColorPropertiesKey: [
                 AVVideoColorPrimariesKey: AVVideoColorPrimaries_ITU_R_709_2,
@@ -155,13 +156,14 @@ final class SceneRenderer: NSObject {
     }
 
     /// Una passata completa: fotogrammi -> H.264.
-    private func encode(_ wv: WKWebView, spec: SceneSpec, duration: Double, format: VideoFormat, to videoURL: URL, thumbnail: URL?,
-                        overlay: RenderOverlay, onFrame: @escaping (Double, UIImage?) -> Void) async throws {
+    /// `da`, `a`, `passo`: solo quei fotogrammi (un atto, vedi AttiRenderer.swift).
+    func encode(_ wv: WKWebView, spec: SceneSpec, duration: Double, format: VideoFormat, to videoURL: URL, thumbnail: URL?,
+                        overlay: RenderOverlay, da: Int = 0, a: Int? = nil, passo: Int = 1, onFrame: @escaping (Double, UIImage?) -> Void) async throws {
 
         try? FileManager.default.removeItem(at: videoURL)
         let writer = try AVAssetWriter(outputURL: videoURL, fileType: .mp4)
         let px = format.pixels
-        let input = AVAssetWriterInput(mediaType: .video, outputSettings: Self.uscitaVideo(px, fps: fps))
+        let input = AVAssetWriterInput(mediaType: .video, outputSettings: Self.uscitaVideo(px, fps: fps, riordina: a == nil))
         input.expectsMediaDataInRealTime = false
         let adaptor = AVAssetWriterInputPixelBufferAdaptor(assetWriterInput: input, sourcePixelBufferAttributes: [
             kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA,
@@ -177,7 +179,7 @@ final class SceneRenderer: NSObject {
         snapConfig.afterScreenUpdates = true
         snapConfig.snapshotWidth = NSNumber(value: Double(format.points.width))
 
-        let total = Int((duration * Double(fps)).rounded())
+        let quadri = Array(stride(from: da, to: a ?? max(1, Int((duration * Double(fps)).rounded())), by: passo)), total = quadri.count
         // miniatura: il fotogramma in cui il titolo della prima scena e' gia' entrato del tutto
         let thumbFrame = min(total - 1, Int(min(2.2, (spec.shots.first?.duration ?? 3) - 1) * Double(fps)))
         let qaEvery = SceneQA.frameStep(total: total)
@@ -185,10 +187,10 @@ final class SceneRenderer: NSObject {
         let started = Date()
         var writerDone = false
         defer { if !writerDone { writer.cancelWriting() } }  // niente file a meta' se qualcosa va storto
-        for i in 0..<max(1, total) {
+        for i in quadri.indices {
             try Task.checkCancellation()
             let partenza = Date()
-            let t = Double(i) / Double(fps)
+            let t = Double(quadri[i]) / Double(fps)
             _ = try await wv.callAsyncJavaScript(
                 "window.seek(t); if (qa && window.__qa) { try { window.__qa.sample(t); } catch (e) {} } await new Promise(r => requestAnimationFrame(() => r())); return 1;",
                 arguments: ["t": t, "qa": i % qaEvery == 0], in: nil, contentWorld: .page)

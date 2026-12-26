@@ -139,7 +139,7 @@ struct ChannelSettingsView: View {
                 Text("Aspetto automatico: lo decide l'argomento e non si ripete negli ultimi video. Lo puoi cambiare anche nel singolo video, nell'editor. Video lunghi: 4-6 minuti in 16:9, spiegati a capitoli (con i capitoli di YouTube nella descrizione). Gli Shorts sono sempre 9:16 quando il canale fa entrambi.")
             }
             RegoleCanaleSection(id: channelId)
-            Section("Piano, memoria e canale") { GestioneRighe(id: channelId) }
+            Section("Piano, memoria e canale") { GestioneRighe(id: channelId, regole: false) }
             Section("YouTube (browser interno)") {
                 Button { browser = BrowserLink(url: YouTubeLinks.studio(c.youtubeChannelId)) } label: {
                     Label("Apri YouTube Studio", systemImage: "slider.horizontal.3")
