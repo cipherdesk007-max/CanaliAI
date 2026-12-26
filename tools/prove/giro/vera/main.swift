@@ -15,8 +15,8 @@ let rete = ReteFonti(scarica: { q in
     guard let u = q.url, u.host == "it.wikipedia.org" else { throw URLError(.cannotFindHost) }
     // piano, e quando Wikipedia dice di aspettare si aspetta quanto dice: quello che si e' letto resta su disco
     var k = 429, d = Data()
-    for _ in 0..<8 where k == 429 {
-        try await Task.sleep(nanoseconds: 4_000_000_000)
+    for _ in 0..<60 where k == 429 {
+        try await Task.sleep(nanoseconds: 2_000_000_000)
         let c = Process(), tubo = Pipe(); c.executableURL = URL(fileURLWithPath: "/usr/bin/curl")
         c.arguments = ["-sS", "--max-time", "25", "-A", "prova-fonti/1.0", "-w", "\n%{http_code} %header{retry-after}", u.absoluteString]; c.standardOutput = tubo
         try c.run(); d = tubo.fileHandleForReading.readDataToEndOfFile(); c.waitUntilExit()

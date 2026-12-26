@@ -370,7 +370,7 @@ enum SceltaFatti {
         var l = prima, s = scegli(l, domanda: domanda, limite: limite)
         guard chiedeIlMotivo(domanda) else { return (l, s) }
         let r = Risposta(domanda)
-        if r.migliori(l).isEmpty {
+        if (r.migliori(l).first?.voto ?? 0) < Risposta.ottima {
             await dillo("nelle fonti trovate non c'e' la frase che risponde: cerco le voci collegate")
             let n = await Approfondisci.cerca(domanda, libreria: l, rete: rete)
             if !n.isEmpty { l += n; s = scegli(l, domanda: domanda, limite: limite); await dillo("trovato in: " + n.map(\.title).reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }.joined(separator: ", ")) }

@@ -7,7 +7,8 @@ import Foundation
 /// Una cosa della domanda, con le parole che dicono la stessa cosa.
 struct Concetto: Hashable, Sendable {
     var parola: String, radici: [String] = [], nome: String? = nil, colore = false
-    func tocca(_ w: String) -> Bool { ScriptParser.sameWord(parola, w) || radici.contains { Self.vale($0, w) } }
+    /// Con una famiglia nota valgono le sue parole: l'inizio uguale, su parole corte, confonde ("ride" e "riduce", "duro" e "durante").
+    func tocca(_ w: String) -> Bool { radici.isEmpty || parola.count >= 7 && w.count >= 7 ? ScriptParser.sameWord(parola, w) || radici.contains { Self.vale($0, w) } : w == parola || radici.contains { Self.vale($0, w) } }
     /// "verd*" = comincia cosi'; senza asterisco la parola intera ("dura" non e' "durante").
     private static func vale(_ r: String, _ w: String) -> Bool { r.hasSuffix("*") ? w.hasPrefix(r.dropLast()) : w == r }
     func dentro(_ w: [String]) -> Bool { w.contains(where: tocca) }
@@ -87,42 +88,76 @@ struct Concetto: Hashable, Sendable {
 
 /// Quanto una frase risponde a una domanda precisa.
 struct Risposta {
-    let concetti: [Concetto], origine: Bool
+    let concetti: [Concetto], origine: Bool, nega: Bool
     init(_ domanda: String) {
         concetti = Concetto.di(domanda)
         origine = concetti.count == 1
+        nega = ScriptParser.words(domanda).contains { ["non", "mai"].contains($0) }
     }
-    private static let forte = #"\b(?:perche|poiche|siccome|giacche|dal momento che|in quanto|dovut[oaie]|a causa|causat[oaie]|caus(?:a|ano)|provoca\w*|per via|per effetto|grazie a\w*|conseguenza|deriva(?:no)? da\w*|responsabil\w*|rend(?:e|ono)|serv(?:e|ono) (?:a|per)|ha(?:nno)? lo scopo|permett\w*|consent\w*|si form(?:a|ano)|ha(?:nno)? origine|quando|si verifica\w*)\b"#
     private static let mito = #"\b(?:leggenda|mito|credenza|si credeva|si riteneva|erroneamente|falso|romanzo|film|canzone|album|partito|squadra|stemma|bandiera)\b"#
+    /// Parole che legano causa ed effetto, con quanto sono chiare. `dopo` = l'effetto viene dopo ("la clorofilla RENDE verdi le foglie"); se no sta prima ("le foglie sono verdi PERCHE'...").
+    private static let legami: [(re: NSRegularExpression, dopo: Bool, forza: Double)] = [
+        (#"\b(?:perche|poiche|siccome|giacche|dal momento che|visto che|in quanto|dovut[oaie]|dipend(?:e|ono) da\w*|a causa|causat[oaie]|provocat[oaie]|generat[oaie] da\w*|per via|per effetto|grazie a\w*|in seguito a\w*|a seguito|deriva(?:no)? da\w*|(?:e|sono) (?:la |una )?conseguenza)\b"#, false, 1),
+        (#"\b(?:quando|se|attraverso|mediante|tramite|per mezzo|per opera|prodott[oaie] da\w*|avviene|avvengono|con (?:il|la|lo|l|i|le))\b"#, false, 0.6),
+        (#"\b(?:caus(?:a|ano|ando)|provoc(?:a|ano|ando)|rend(?:e|ono|endo)|fa si che|fanno si che|responsabil\w*|di conseguenza|da(?:nno)? origine|determina(?:no|ndo)?|conferi\w*)\b"#, true, 1),
+        (#"\b(?:quindi|percio|pertanto|cosi (?:da|che)|in modo (?:da|che)|permett\w*|consent\w*|serv(?:e|ono) (?:a|per)|lo scopo|la funzione|produc(?:e|ono|endo)|genera(?:no|ndo)?|imped\w*|evita\w*|fa(?:nno)?|appa(?:re|iono)|port(?:a|ano|ando) a\w*)\b"#, true, 0.7),
+    ].map { (try! NSRegularExpression(pattern: $0.0), $0.1, $0.2) }
 
     /// 0...1: quante cose della domanda ci sono, nella frase o (un po' meno) nel titolo e nella frase di cui e' il seguito.
-    func copre(_ f: Grounding.Fact, prima: Grounding.Fact? = nil) -> Double {
-        let w = ScriptParser.content(f.text), t = ScriptParser.content(f.title), p = prima.map { ScriptParser.content($0.text) } ?? []
+    func copre(_ f: Grounding.Fact, prima: Grounding.Fact? = nil) -> Double { copre(ScriptParser.content(f.text), ScriptParser.content(f.title), prima.map { ScriptParser.content($0.text) } ?? []) }
+    private func copre(_ w: [String], _ t: [String], _ p: [String]) -> Double {
         guard !concetti.isEmpty else { return 0 }
         return concetti.reduce(0.0) { $0 + ($1.dentro(w) ? 1 : $1.dentro(t) ? 0.8 : $1.dentro(p) ? 0.5 : 0) } / Double(concetti.count)
     }
-    /// Il fenomeno, cioe' l'ultima cosa chiesta, deve stare nella frase o nel titolo della voce.
-    func fenomeno(_ f: Grounding.Fact) -> Bool { concetti.last.map { $0.dentro(ScriptParser.content(f.text)) || $0.dentro(ScriptParser.content(f.title)) } ?? false }
-    func voto(_ f: Grounding.Fact, prima: Grounding.Fact? = nil) -> Double {
+    /// Quanto va vicino a rispondere, anche se il motivo non c'e': serve a scegliere quali voci collegate aprire.
+    func vicino(_ f: Grounding.Fact, prima: Grounding.Fact? = nil) -> Double {
+        copre(f, prima: prima) * 2 + (concetti.last?.dentro(ScriptParser.content(f.text)) == true ? 0.3 : 0) + (SceltaFatti.diceIlMotivo(f.text) ? 1 : 0) - scarto(f)
+    }
+    private func scarto(_ f: Grounding.Fact) -> Double {
         let t = ScriptParser.fold(f.text)
-        var v = copre(f, prima: prima) * 2
-        if t.range(of: Self.forte, options: .regularExpression) != nil { v += 1 } else if SceltaFatti.diceIlMotivo(f.text) { v += 0.5 }
-        if concetti.last?.dentro(ScriptParser.content(f.text)) == true { v += 0.3 }
-        if SceltaFatti.parlaDiStoria(f.text) { v -= 0.8 }
-        if t.range(of: Self.mito, options: .regularExpression) != nil { v -= 1 }
-        if SceltaFatti.senzaNome(f.text) { v -= 0.6 } else if SceltaFatti.appesa(f.text) { v -= 0.2 }
-        return v - 0.004 * Double(max(0, f.text.count - 200))
+        var v = 0.004 * Double(max(0, f.text.count - 200))
+        if SceltaFatti.parlaDiStoria(f.text) { v += 0.8 }
+        if t.range(of: Self.mito, options: .regularExpression) != nil { v += 1 }
+        if SceltaFatti.senzaNome(f.text) { v += 0.6 } else if SceltaFatti.appesa(f.text) { v += 0.2 }
+        // "a causa di queste differenze": quali, non si sa
+        if t.range(of: #"\b(?:a causa|per via|grazie|dovut[oaie]|per effetto) (?:di |a |alla |al )?(?:quest|tal[ei]\b)"#, options: .regularExpression) != nil { v += 0.4 }
+        return v
     }
-    static let basta = 2.3
-    /// Dice perche' succede proprio quello che si chiede.
-    func risponde(_ f: Grounding.Fact, prima: Grounding.Fact? = nil) -> Bool {
-        f.text.count < 330 && fenomeno(f) && copre(f, prima: prima) >= 0.6 && SceltaFatti.diceIlMotivo(f.text) && voto(f, prima: prima) >= Self.basta
+    static let basta = 2.2, ottima = 2.8
+    /// nil = non dice perche' succede proprio quello che si chiede. Il fenomeno deve stare dalla parte dell'effetto, e dalla parte della causa ci deve essere qualcosa che la domanda non dice gia'.
+    /// "Le piante verdi producono il cibo" nomina il verde ma non lo spiega.
+    func voto(_ f: Grounding.Fact, prima: Grounding.Fact? = nil) -> Double? {
+        guard f.text.count < 330, let fine = concetti.last else { return nil }
+        let t = ScriptParser.fold(f.text), titolo = ScriptParser.content(f.title), sopra = prima.map { ScriptParser.content($0.text) } ?? []
+        let tutte = ScriptParser.content(t)
+        guard concetti.contains(where: { $0.dentro(tutte) }), fine.dentro(tutte) || fine.dentro(titolo) else { return nil }
+        let r = NSRange(t.startIndex..., in: t)
+        var meglio = 0.0
+        for (re, dopo, forza) in Self.legami { for m in re.matches(in: t, range: r) {
+            guard let q = Range(m.range, in: t) else { continue }
+            let a = String(t[..<q.lowerBound]), b = String(t[q.upperBound...])
+            var effetto = dopo ? b : a, causa = dopo ? a : b
+            // "Poiche' la clorofilla assorbe il rosso, le foglie sono verdi": il legame apre la frase, l'effetto viene dopo la virgola
+            if !dopo, ScriptParser.content(a).count < 2 { guard let v = b.firstIndex(of: ",") else { continue }; causa = String(b[..<v]); effetto = String(b[b.index(after: v)...]) }
+            let e = ScriptParser.content(effetto), vicino = dopo ? Array(e.prefix(10)) : Array(e.suffix(12)), c = ScriptParser.content(causa)
+            guard fine.dentro(vicino) || fine.dentro(titolo) && (origine || concetti.contains { $0.dentro(vicino) }) else { continue }
+            guard c.filter({ x in !concetti.contains { $0.tocca(x) } }).count >= 1 else { continue }
+            var v = copre(vicino, titolo, sopra + tutte) * 2 + forza + (fine.dentro(vicino) ? 0.3 : 0)
+            // la domanda afferma, la frase nega (o il contrario): parla d'altro
+            if ScriptParser.words(effetto).suffix(dopo ? 200 : 12).prefix(dopo ? 10 : 12).contains(where: { ["non", "nessun", "mai"].contains($0) }) != nega { v -= 1 }
+            meglio = max(meglio, v)
+        } }
+        // di che cosa e' fatto il soggetto chiesto: una sola cosa chiesta, e la frase dice come si forma
+        if origine, concetti[0].dentro(tutte) || concetti[0].dentro(titolo), t.range(of: #"\b(?:si (?:form|svilupp|gener|verific)(?:a|ano)|formazione|nasc(?:e|ono)|avvien(?:e|gono)|(?:e|sono) (?:format|provocat|causat|prodott)[oaie])\b"#, options: .regularExpression) != nil { meglio = max(meglio, copre(tutte, titolo, sopra) * 2 + (concetti[0].dentro(tutte) ? 0.6 : 0.3)) }
+        guard meglio > 0 else { return nil }
+        let v = meglio - scarto(f)
+        return v >= Self.basta ? v : nil
     }
+    func risponde(_ f: Grounding.Fact, prima: Grounding.Fact? = nil) -> Bool { voto(f, prima: prima) != nil }
     /// Le frasi che rispondono, la migliore per prima, con la loro posizione.
     func migliori(_ l: [Grounding.Fact]) -> [(i: Int, voto: Double)] {
         l.indices.compactMap { i -> (i: Int, voto: Double)? in
-            let p = Self.prima(l, i)
-            return risponde(l[i], prima: p) ? (i, voto(l[i], prima: p)) : nil
+            voto(l[i], prima: Self.prima(l, i)).map { (i, $0) }
         }.sorted { $0.voto != $1.voto ? $0.voto > $1.voto : $0.i < $1.i }
     }
     static func prima(_ l: [Grounding.Fact], _ i: Int) -> Grounding.Fact? { i > 0 && l[i - 1].article == l[i].article && l[i - 1].index == l[i].index - 1 ? l[i - 1] : nil }
@@ -231,7 +266,7 @@ enum Approfondisci {
             var fatti: [Grounding.Fact] = []
             for (i, s) in x.frasi.enumerated() { fatti.append(.init(title: Grounding.cleanTitle(x.titolo), text: s, article: 0, index: i, url: x.url)) }
             for i in fatti.indices {
-                let c = r.copre(fatti[i], prima: Risposta.prima(fatti, i)), v = r.voto(fatti[i], prima: Risposta.prima(fatti, i))
+                let c = r.copre(fatti[i], prima: Risposta.prima(fatti, i)), v = r.vicino(fatti[i], prima: Risposta.prima(fatti, i))
                 guard c >= 0.5, v >= 1.3, r.concetti.contains(where: { $0.dentro(ScriptParser.content(fatti[i].text)) }) else { continue }
                 var visti: Set<String> = []
                 for l in x.legami where l.detto.count >= 4 && fatti[i].text.contains(l.detto) {
@@ -259,13 +294,13 @@ enum Approfondisci {
         return out
     }
 
-    /// Le frasi in piu'. Ci si ferma appena una risponde.
+    /// Le frasi in piu'. Ci si ferma appena una risponde bene.
     static func cerca(_ domanda: String, libreria: [Grounding.Fact], rete: ReteFonti = .shared) async -> [Grounding.Fact] {
         let r = Risposta(domanda)
         guard !r.concetti.isEmpty else { return [] }
         var lette: [Letta] = [], richieste = 0
         let base = (libreria.map(\.article).max() ?? -1) + 1
-        func trovata() -> Bool { !r.migliori(utili(lette, r, da: base)).isEmpty }
+        func trovata() -> Bool { (r.migliori(utili(lette, r, da: base)).first?.voto ?? 0) >= Risposta.ottima }
         func aggiungi(_ cosa: [String: String]) async {
             guard richieste < massimoRichieste, !Task.isCancelled else { return }
             richieste += 1

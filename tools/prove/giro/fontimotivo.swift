@@ -1,0 +1,37 @@
+import Foundation
+
+// Le fonti di una domanda "perche'": quale frase risponde, il testo delle voci col loro formato, e quante richieste si fanno.
+private func fatto(_ t: String, _ titolo: String = "x", art: Int = 0, i: Int = 0) -> Grounding.Fact { .init(title: titolo, text: t, article: art, index: i, url: "u\(art)") }
+func provaFontiMotivo() async {
+    let v = Risposta("Perché le foglie sono verdi?")
+    ok("risponde: dice perche' sono verdi", v.risponde(fatto("Le piante sono verdi dal momento che la clorofilla assorbe le lunghezze d'onda della luce complementari del verde.", "Verde")) && v.risponde(fatto("La clorofilla rende verdi le foglie degli alberi.", "Clorofilla")) && v.risponde(fatto("Poiché la clorofilla riflette la luce verde, le foglie ci appaiono verdi.", "Foglia")))
+    ok("non risponde: nomina il verde e un motivo d'altro", !v.risponde(fatto("Le piante verdi sono autotrofe, il che significa che non ottengono il cibo da altri esseri viventi, ma lo producono attraverso la fotosintesi.", "Foglia")) && !v.risponde(fatto("Le foglie sono verdi.", "Foglia")))
+    let c = Risposta("Perché la Terra ha un campo magnetico?")
+    ok("campo magnetico: la causa, non una conseguenza", c.risponde(fatto("Il campo magnetico della Terra è generato dal moto del ferro fuso, dovuto alla convezione.", "Dinamo")) && c.risponde(fatto("Il campo magnetico della Terra è dovuto ai moti convettivi del ferro liquido nel nucleo esterno.", "Nucleo")) && !c.risponde(fatto("A causa di queste differenza di posizione i meridiani geografici non sono paralleli alle linee di forza del campo magnetico della Terra.", "Polo nord")))
+    let i = Risposta("Perché il virus dell'influenza cambia ogni anno?")
+    ok("influenza: la Spagnola non risponde", !i.risponde(fatto("L’agente causale della Spagnola appartiene alla famiglia dei virus dell’influenza A, la stessa che si evolve provocando la classica influenza stagionale.", "Influenza spagnola")) && i.risponde(fatto("I virus dell'influenza cambiano di continuo a causa di mutazioni casuali del loro RNA.", "Orthomyxoviridae")))
+    ok("parole intere: 'dura' non e' 'durante', 'ride' non e' 'riduce'", !Concetto.di("Perché il diamante è duro?")[1].tocca("durante") && Concetto.di("Perché il diamante è duro?")[1].tocca("durezza") && !Concetto.di("Perché la gente ride?").last!.tocca("riduce"))
+    let w = "<!-- x -->{{Tassobox|a={{b|c}}}}\nLa '''foglia''' è verde per la [[clorofilla|clorofilla ''a'']].<ref name=\"a\">{{cita web|x}}</ref> Pesa {{M|3|u=g}} e misura {{ignoto|9}} metri.\n{| class=x\n| a || b\n|}\n* Una voce di elenco.\n[[File:x.jpg|thumb|Una [[Foglia]] verde]]\n== Note ==\n", p = Wikitesto.leggi(w)
+    ok("testo della voce: pulito, coi collegamenti", p.testo.contains("La foglia è verde per la clorofilla a. Pesa 3 g e misura \(Wikitesto.segno) metri.") && !p.testo.contains("thumb") && !p.testo.contains("||") && !p.testo.contains("cita") && p.legami.contains { $0.voce == "clorofilla" && $0.detto == "clorofilla ''a''" || $0.detto == "clorofilla a" }, "\(p)")
+    // la rete finta: la ricerca trova una pagina che non risponde e rimanda alla voce giusta
+    actor Conta { var n: [String] = []; func piu(_ s: String) { n.append(s) } }
+    let conta = Conta(), dir = FileManager.default.temporaryDirectory.appendingPathComponent("cass-\(UUID().uuidString)")
+    func pag(_ t: String, _ x: String) -> [String: Any] { ["title": t, "ns": 0, "index": 1, "revisions": [["slots": ["main": ["content": x]]]]] }
+    let riempi = String(repeating: "Questa frase serve solo a riempire la pagina di prova con parole che non dicono niente. ", count: 4)
+    let rete = ReteFonti(cassetto: Cassetto(dir), scarica: { q in
+        let u = q.url!.absoluteString; await conta.piu(u)
+        let pagine = u.contains("generator=search") ? [pag("Foglia", "La foglia verde contiene la [[clorofilla]], che permette la fotosintesi alla pianta.\n" + riempi)] : [pag("Clorofilla", "La clorofilla è un pigmento delle piante.\n Le foglie sono verdi perché la clorofilla assorbe la luce rossa e quella blu.\n" + riempi)]
+        return (200, ["content-type": "application/json"], try JSONSerialization.data(withJSONObject: ["query": ["pages": pagine]]))
+    })
+    let a = await Approfondisci.cerca("Perché le foglie sono verdi?", libreria: [], rete: rete), chieste = await conta.n
+    ok("dalla foglia alla clorofilla in due richieste", a.contains { $0.text.contains("sono verdi perché la clorofilla") } && chieste.count == 2 && chieste[1].contains("lorofilla"), "\(a.map(\.text)) \(chieste)")
+    // "troppo occupata" non resta su disco
+    let conta2 = Conta(), dir2 = FileManager.default.temporaryDirectory.appendingPathComponent("cass-\(UUID().uuidString)"), u = URL(string: "https://it.wikipedia.org/w/api.php?x=1")!
+    let occupata = ReteFonti(cassetto: Cassetto(dir2), attesaMassima: 0.3, scarica: { _ in await conta2.piu("x"); return (200, [:], Data((await conta2.n.count <= 2 ? #"{"error":{"code":"cirrussearch-too-busy-error"}}"# : #"{"query":{}}"#).utf8)) })
+    var primo = false; if case .failure = await occupata.prendi(u, modo: .api, durata: 600) { primo = true }
+    var poi = false; if case .success = await occupata.prendi(u, modo: .api, durata: 600) { poi = true }
+    ok("troppo occupata: si riprova una volta, e non resta su disco", primo && poi)
+    try? FileManager.default.removeItem(at: dir); try? FileManager.default.removeItem(at: dir2)
+    let mie = Array(Approfondisci.ricerche("Perché le foglie sono verdi?"))
+    ok("ricerche: soggetto e fenomeno, poi il fenomeno col suo nome", mie.first == "foglie verdi colore" && mie.count == 2 && mie[1].contains("pigmento"), "\(mie)")
+}
