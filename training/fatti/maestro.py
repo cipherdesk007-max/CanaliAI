@@ -62,6 +62,7 @@ def voci():
             t = pulisci(l)
             if t and t not in seen_v: V.setdefault(t, k.split('#')[0])
     l = list(V.items()); random.Random(1).shuffle(l); l.sort(key=lambda x: x[0] not in DOM); W('voci', l); W('domande_note', DOM); print(len(l), 'voci esistenti,', len(DOM), 'con una domanda gia\' pronta')
+ESAMINA = "Sei un controllore severo dei fatti. Rispondi solo come ti viene chiesto."
 def domande(n):
     V = J('voci')[:n]; A = wiki.get([v for v, _ in V]); jobs = []
     for v, _ in V:
@@ -71,13 +72,14 @@ def domande(n):
     r = go('domande_raw', [(v, (v, w)) for v, w in jobs], lambda x: ask((NOTO, f"Voce: {x[0]}\n" + '\n'.join(f'[{k}] {f.text}' for k, f in enumerate(x[1], 1)) + "\n\nTrova la frase che spiega meglio il PERCHÉ o il COME di qualcosa che incuriosisce chiunque. Poi scrivi la domanda a cui quella frase risponde: 4-12 parole, parole semplici, comincia con Perché o Come, si capisce da sola: nomina la cosa di cui parla.\n" + ('Domande che la gente si fa: ' + ' '.join(DOM[x[0]][:4]) + '\nSe una frase risponde a una di queste, usa quella domanda.\n' if x[0] in DOM else '') + "Una riga sola: numero della frase | domanda\nSe nessuna frase spiega qualcosa di interessante scrivi: NESSUNA"), 60, 0.3))
     D = []; by = dict(jobs)
     for v, o in r.items():
-        m = re.search(r'\[?(\d+)\]?\s*\|\s*(.+\?)', o)
+        m = re.search(r'\[?(\d+)\]?\s*\|\s*((?:Perché|Come)\b[^\n?]+)', o)   # il punto di domanda spesso manca
         if v not in by or not m or not 1 <= int(m[1]) <= len(by[v]): continue
-        q = m[2].strip(' "*'); must = by[v][int(m[1]) - 1]
+        q = m[2].strip(' "*.') + '?'; must = by[v][int(m[1]) - 1]
         if not re.match(r'(Perché|Come)\b', q) or not 4 <= len(q.split()) <= 13 or any(S.similar(q, s) for s in seen_q + [d['id'] for d in D]) or v in seen_v: continue
         c = G.candidates([(v, A[v])]); must = next(f for f in c if f.order == must.order); D.append(dict(id=q, tipo='vera', voci=[v], motivo=must.text, facts=[[f.title, f.text] for f in spiega(c, q, must)]))
-    W('domande', [d for d in D if len(d['facts']) >= 5]); print(len(D), 'domande da', len(r), 'voci')
-ESAMINA = "Sei un controllore severo dei fatti. Rispondi solo come ti viene chiesto."
+    D = [d for d in D if len(d['facts']) >= 5]
+    g = go('domande_giudizio', [(d['id'], d) for d in D], lambda d: ask((ESAMINA, f"Fonte:\n{p1.fonti(d['facts'])}\n\nDomanda: {d['id']}\n\nRispondi a tre cose con SÌ o NO, separate da virgole:\n1. la domanda è in buon italiano e si capisce da sola, senza sapere altro?\n2. una persona qualunque potrebbe chiedersela davvero?\n3. la fonte spiega la risposta?\nSolo tre parole."), 14, 0))
+    buone = [d for d in D if len(re.findall(r'\bS[ÌI]\b', g[d['id']].upper())) == 3]; W('domande', buone); print(len(buone), 'domande buone su', len(D), 'da', len(r), 'voci')
 def righe(o): return {int(m[1]): m[2].strip().upper() for m in re.finditer(r'^\s*\[?(\d+)\]?\s*[|.:]\s*(.+)$', o, re.M)}
 def controlla(t, sc, frasi):
     """Ogni frase deve essere retta dalle frasi della fonte che cita. 1) il maestro, senza vedere le citazioni dell'autore, dice quali frasi la reggono (0 = nessuna);
@@ -85,10 +87,10 @@ def controlla(t, sc, frasi):
     dom = {k for k, f in enumerate(frasi, 1) if f.rstrip().endswith('?')}; elenco = '\n'.join(f'{k}. {f}' for k, f in enumerate(frasi, 1))
     o = ask((ESAMINA, f"Fonte:\n{p1.fonti(t['facts'])}\n\nTesto:\n{elenco}\n\nPer ogni frase del testo scrivi una riga: numero | i numeri delle frasi della fonte che bastano a sostenerla (al massimo 3, anche con altre parole); 0 se aggiunge, cambia, esagera o capovolge qualcosa.\nUltima riga: RISPOSTA | SÌ se chi legge solo il testo capisce la risposta a \"{t['id']}\", altrimenti NO."), 200, 0)
     c = {k: [int(x) for x in re.findall(r'\d+', v) if 1 <= int(x) <= len(t['facts'])][:3] for k, v in righe(o).items()}; cit = [[] if k in dom else c.get(k, []) for k in range(1, len(frasi) + 1)]
-    if not re.search(r'RISPOSTA\s*\|\s*S[ÌI]', o) or any(not x for k, x in enumerate(cit, 1) if k not in dom): return o, cit, False
+    if not re.search(r'RISPOSTA\s*\|\s*S[ÌI]', o) or any(not x for k, x in enumerate(cit, 1) if k not in dom): return o, cit, False, [k for k, x in enumerate(cit, 1) if not x and k not in dom]
     aff = [k for k in range(1, len(frasi) + 1) if k not in dom]
     o2 = ask((ESAMINA, '\n\n'.join(f"{k}. Fonte: " + ' '.join(f"({t['facts'][x - 1][0]}) {t['facts'][x - 1][1]}" for x in cit[k - 1]) + f"\n   Frase: {frasi[k - 1]}" for k in aff) + "\n\nPer ogni numero: la Frase dice solo cose che la sua Fonte dice? Attento a cause, direzioni, quantità, confronti e a chi fa che cosa. Una riga per numero: numero | SÌ oppure NO"), 100, 0)
-    g = righe(o2); return o + '\n---\n' + o2, cit, all(re.match('S[ÌI]', g.get(k, '')) for k in aff)
+    g = righe(o2); return o + '\n---\n' + o2, cit, not (male := [k for k in aff if not re.match('S[ÌI]', g.get(k, ''))]), male
 VOC = None
 def inesistenti(frasi, t):
     """Parole che non stanno ne' nella fonte ne' fra quelle viste almeno 4 volte in Wikipedia italiana (vocabolario.py)."""
@@ -98,15 +100,19 @@ def inesistenti(frasi, t):
 def utile(t, frasi):
     """Riempitivi e frasi senza senso da sole: difetti veri visti nell'app. Basta uno e l'esempio si butta."""
     o = ask((ESAMINA, f"Domanda: {t['id']}\n\nTesto:\n" + '\n'.join(f'{k}. {f}' for k, f in enumerate(frasi, 1)) + "\n\nScrivi i numeri delle frasi che: non servono a capire la risposta, oppure ripetono una cosa già detta, oppure restano a metà o non si capiscono, oppure sono in un italiano scorretto o innaturale. Solo i numeri separati da virgole. Se vanno tutte bene scrivi: NESSUNA"), 30, 0)
-    return o, o.strip().upper().startswith('NESSUNA')
+    return o, o.strip().upper().startswith('NESSUNA'), sorted({int(x) for x in re.findall(r'\d+', o) if 1 <= int(x) <= len(frasi)})
 def copioni(n):
     kw = dict(top_p=0.8, top_k=20)
     def one(t):
         r = dict(catena2=ask(p1.catena2(t), 320, 0.3, **kw)); r['giri'] = []; prev = D = None
-        for g in range(3):
+        for g in range(4):
             o = ask(p1.frasi(t, r['catena2'], D and D[:6], prev), 420, 0.5, g, **kw); F = p1.leggi_frasi(o, t); D, _ = p1.difetti_frasi(F, t); L = [f for f, _ in F]
             D += [f'parola inesistente: {w}' for w in inesistenti(L, t)]; prev = o[:1800]; r['giri'].append(dict(testo=o, difetti=D))
-            if not D: r['frasi'] = L; r['giudizio'], r['cit'], a = controlla(t, None, L); r['utile'], b = utile(t, L); r['ok'] = a and b; break
+            if D: continue
+            r['frasi'] = L; r['giudizio'], r['cit'], a, male = controlla(t, None, L); r['utile'], b, inutili = utile(t, L); r['ok'] = a and b
+            if r['ok']: break
+            # si riscrive sapendo quale frase non regge: il controllo resta lo stesso, severo
+            D = [f'la fonte non dice questo: "{L[k - 1]}"' for k in male] + [f'frase inutile, ripetuta o scritta male: "{L[k - 1]}"' for k in inutili if k not in male] or ['chi legge non capisce la risposta alla domanda']; r['giri'][-1]['difetti'] = D
         return r
     R = go('copioni', [(t['id'], t) for t in J('domande')[:n]], one); print('senza difetti', sum('frasi' in r for r in R.values()), 'tenuti', sum(bool(r.get('ok')) for r in R.values()), 'su', len(R))
 def porta(n):
