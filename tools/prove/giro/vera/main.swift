@@ -2,6 +2,7 @@ import Foundation
 
 // Prova vera: domande, fonti di it.wikipedia prese col codice dell'app, modello vero dietro llama-server. Scrive ogni passo in una cartella e riparte da li'.
 // SCELTE=1: le fonti le sceglie il modello (FontiScelte), come nell'app. TESTO=1: si ferma alle frasi controllate, senza chiedere se il soggetto ha un modello 3D. CONFINE=1: solo le fonti, niente testo.
+// PAGINE=file.json ({"domanda": [{"titolo", "testo", "url", "lingua"}]}): pagine gia' prese, al posto della ricerca (per provare le fonti in inglese dove en.wikipedia non si apre).
 // uso: HOME=cartella-vuota vera catalogo.json domande.txt cartella porta [numero]     porta 0 = solo le fonti. In fondo scrive cartella/copioni.md, coi copioni cosi' come escono.
 setvbuf(stdout, nil, _IONBF, 0)
 let A = CommandLine.arguments, catalogo = try JSONDecoder().decode(Catalogo.self, from: Data(contentsOf: URL(fileURLWithPath: A[1])))
@@ -57,7 +58,9 @@ for (i, q) in domande.enumerated() where A.count < 6 || Int(A[5]) == i + 1 {
         let t0 = Date()
         var fonti: [Giro.Fonte] = dir.lavoro?.fonti ?? []
         if fonti.isEmpty {
-            switch try await FontiScelte.cerca(q, rete: rete, dillo: { scrivi("[Fonti] " + $0) }, chiedi: domandaAI) {
+            struct Pagina: Decodable { var titolo: String, testo: String, url: String, lingua: String }
+            let date = try opzioni["PAGINE"].map { try JSONDecoder().decode([String: [Pagina]].self, from: Data(contentsOf: URL(fileURLWithPath: $0))) }?[q] ?? []
+            switch try await FontiScelte.cerca(q, tuoi: date.flatMap { FontiScelte.paragrafi($0.testo, voce: $0.titolo, url: $0.url, lingua: $0.lingua) }, rete: rete, dillo: { scrivi("[Fonti] " + $0) }, chiedi: domandaAI) {
             case .trovate(let f): fonti = f.map { .init(titolo: $0.title, testo: $0.text, url: $0.url, lingua: $0.da?.lingua == "en" ? "en" : nil) }
             case .nessuna(let v): print("== \(i + 1). \(q)\nNESSUNA, \(Int(Date().timeIntervalSince(t0))) s: \(FontiScelte.avviso(q, lette: v))"); md += "**Fermato:** \(FontiScelte.avviso(q, lette: v))\n"; try salvaCopioni(); continue
             case .nonRiuscita(let m): print("== \(i + 1). \(q)\nNON RIUSCITA: \(m)"); md += "**Non riuscita:** \(m)\n"; try salvaCopioni(); continue

@@ -55,7 +55,7 @@ enum FontiScelte {
         var testo: String { frasi.joined(separator: " ") }
         var riga: String { "(\(voce)\(capitolo.isEmpty ? "" : ", \(capitolo)")) \(FontiScelte.assaggio(frasi, FontiScelte.mostrati))" }
         /// Il titolo del capitolo dice che li' si spiega.
-        var capitoloCheSpiega: Bool { ScriptParser.fold(capitolo).range(of: #"\b(?:caus[ae]|origin[ei]|formazion\w+|genesi|spiegazion\w+|meccanism\w+|funzionament\w+|principi\w*|fisiologi\w+|perche|processo|interpretazion\w+|cause[s]?|formation|explanation|mechanism|physiology|how|why|principle\w*|function)\b"#, options: .regularExpression) != nil } }
+        var capitoloCheSpiega: Bool { ScriptParser.fold(capitolo).range(of: #"\b(?:caus[ae]|origin[ei]|formazion\w+|genesi|spiegazion\w+|meccanism\w+|funzionament\w+|principi\w*|fisiologi\w+|perche|processo|ipotesi|teori[ae]|interpretazion\w+|causes|hypothes[ei]s|theor(?:y|ies)|formation|explanation|mechanism|physiology|how|why|principle\w*|function)\b"#, options: .regularExpression) != nil } }
     enum Esito: Sendable {
         /// Paragrafi interi, frase per frase.
         case trovate([Grounding.Fact])
@@ -108,6 +108,17 @@ enum FontiScelte {
     }
 
     // MARK: le voci
+
+    /// La cosa di cui si parla, come la chiamerebbe il titolo di una voce: "diamanti" → Diamante. Una forma che non esiste non torna indietro e non costa niente.
+    static func soggetti(_ domanda: String) -> [String] {
+        var out: [String] = []
+        for w in Grounding.keywords(domanda).prefix(4) where w.count >= 3 {
+            var f: [String] = []
+            for (a, b) in [("chi", ["co"]), ("ghi", ["go"]), ("che", ["ca"]), ("ghe", ["ga"]), ("i", ["e", "o", "io"]), ("e", ["a"])] where f.isEmpty && w.hasSuffix(a) { f = b.map { w.dropLast(a.count) + $0 } }
+            for x in f + [w] { let t = x.prefix(1).uppercased() + x.dropFirst(); if !out.contains(t) { out.append(t) } }
+        }
+        return out
+    }
 
     private struct Risp: Decodable {
         struct Q: Decodable { let pages: [P]? }
@@ -186,6 +197,9 @@ enum FontiScelte {
             var v = c_e(pm, parole[i]) * 1.2 + min(2.5, c_e(ps, parole[i])) + min(2, Double(motivi)) * 0.8 + (x.capitoloCheSpiega ? 1.2 : 0) - 0.3 * Double(pagine.firstIndex(of: x.url) ?? 0)
             if x.posto == 0 { v += 1.5 } else if x.posto < 3 { v += 0.5 }
             if SceltaFatti.parlaDiStoria(x.testo) { v -= 1.2 }
+            // il primo del capitolo presenta la cosa; "Un'altra", "Secondo loro", "Inoltre" la danno per gia' detta
+            if x.posto > 0, i > 0, p[i - 1].capitolo != x.capitolo { v += 0.6 }
+            if x.frasi[0].range(of: #"^(?:Un['’]altr|Altr[ie]\b|Secondo (?:lor|quest|costor)|Inoltre|Peraltro|Another|Other\b|Moreover|Furthermore)"#, options: .regularExpression) != nil { v -= 1 }
             if x.utente { v += 1 }
             return v
         }
@@ -253,9 +267,10 @@ enum FontiScelte {
                 // le voci chieste per nome (quelle che non esistono non costano niente), poi quelle che trova la ricerca
                 var elenco: [Voce] = []
                 func aggiungi(_ d: Data?) { for v in d.map({ leggiVoci($0, lingua: lingua) }) ?? [] where elenco.count < vociMostrate && !elenco.contains(where: { $0.titolo == v.titolo }) && !viste.contains(lingua + v.titolo) { elenco.append(v) } }
-                if !titoli.isEmpty { aggiungi(await api(lingua, base.merging(["titles": titoli.joined(separator: "|"), "redirects": "1"]) { $1 })) }
+                let chiesti = titoli + (lingua == "it" && giro == 0 ? soggetti(domanda) : [])
+                if !chiesti.isEmpty { aggiungi(await api(lingua, base.merging(["titles": chiesti.joined(separator: "|"), "redirects": "1"]) { $1 })) }
                 let chiavi = lingua == "it" ? Grounding.keywords(domanda).joined(separator: " ") : ""
-                for q in [parole, giro == 0 ? chiavi : ""] where !q.isEmpty && elenco.count < 8 { aggiungi(await api(lingua, base.merging(["generator": "search", "gsrsearch": String(q.prefix(200)), "gsrlimit": "6"]) { $1 })) }
+                for (n, q) in [parole, giro == 0 ? chiavi : ""].enumerated() where !q.isEmpty && elenco.count < (n == 0 ? vociMostrate : 8) { aggiungi(await api(lingua, base.merging(["generator": "search", "gsrsearch": String(q.prefix(200)), "gsrlimit": "6"]) { $1 })) }
                 guard !elenco.isEmpty else { continue }
                 voci += elenco.count
                 guard let n = numeri(try await chiedi("Fonti", MetodoFonti.system, MetodoFonti.voci(domanda, elenco.map(\.riga)), MetodoFonti.scelta), fra: elenco.count, massimo: 3) else { continue }

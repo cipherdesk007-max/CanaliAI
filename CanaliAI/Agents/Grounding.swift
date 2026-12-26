@@ -123,7 +123,7 @@ enum Grounding {
         return s.replacingOccurrences(of: " ,", with: ",").trimmingCharacters(in: .whitespaces)
     }
 
-    private static let abbreviation = #"\b(?:a|d|C|ca|sec|secc|es|ecc|prof|dott|dr|ing|art|n|nn|p|pp|cit|vol|fig|St|S|Mr|Dr|etc|lat|gr|ingl|ted|fr|D\.Lgs|Lgs|[A-Z])\.$"#
+    private static let abbreviation = #"\b(?:et al|a|d|C|ca|sec|secc|es|ecc|prof|dott|dr|ing|art|n|nn|p|pp|cit|vol|fig|St|S|Mr|Dr|etc|lat|gr|ingl|ted|fr|D\.Lgs|Lgs|[A-Z])\.$"#
 
     static func sentences(_ text: String) -> [String] {
         var out: [String] = []

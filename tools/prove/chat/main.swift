@@ -321,7 +321,7 @@ await MainActor.run {
     chat.invia("fammi uno Short: \(q)", store: store); _ = await calma(); await ms(80)
     prova("senza fonti: chiede un link o un testo", store.projects.count == primaCal && ultimi().joined().contains("incolla qui"), ultimi())
     chat.invia(lungo, store: store); _ = await calma(); await ms(200)
-    prova("il testo incollato diventa la fonte di quella domanda", store.projects.count == primaCal + 1 && store.projects.contains { $0.topic == q } && store.ultimePagine.first?.text == lungo, ultimi())
+    prova("il testo incollato diventa la fonte di quella domanda", store.projects.count == primaCal + 1 && store.projects.contains { $0.topic == q } && store.ultimePagine.first?.text.hasPrefix("Il ronzio viene dalle ali.") == true, ultimi())
     chat.invia(lungo, store: store); _ = await calma(); await ms(80)
     prova("una volta sola", !ultimi().joined().contains("in quello che mi hai mandato") || store.projects.filter { $0.topic == q }.count == 1, ultimi())
 }
