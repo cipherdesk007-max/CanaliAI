@@ -1,0 +1,413 @@
+{
+"Come cambia la pressione atmosferica con la quota?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: La pressione atmosferica diminuisce man mano che ci si alza in quota.\n\n1. L'aria è comprimibile e si comprime sotto il proprio peso, quindi la sua densità non è costante come nei liquidi. [6]\n2. Più ci si allontana dal livello del mare verso l'alto, meno aria ci sta sopra a premere. [2]\n3. Poiché c'è meno aria sopra, la colonna d'aria che grava sulla superficie è più leggera. [1]\n4. Con meno massa d'aria sopra, la forza totale che preme è minore. [3]\n5. Di conseguenza, la pressione si riduce all'aumentare dell'altitudine. [2]\n",
+"frasi1": "La pressione atmosferica diminuisce man mano che ci si alza in quota. | 0\nL'aria è comprimibile e si comprime sotto il proprio peso. | 6\nPiù ci si allontana dal livello del mare verso l'alto. | 2\nMeno aria ci sta sopra a premere sulla superficie. | 3\nLa colonna d'aria che grava è quindi più leggera. | 1\nCon meno massa d'aria sopra, la forza totale è minore. | 3\nDi conseguenza, la pressione si riduce all'aumentare dell'altitudine. | 2\n",
+"dif_frasi1": [],
+"vecchio1": "{\n  \"youtubeTitle\": \"Perché l'aria fa meno pressione in alta quota?\",\n  \"description\": \"Scopri come la gravità e la temperatura riducono la pressione con la quota. #atmosfera # fisica #altitudine\",\n  \"tags\": [\"pressionala atmosferica\", \"altitudine\", \"gravità\", \"Torricelli\", \"barometro\", \"densità aria\", \"fatto fisico\", \"scienza quotidiana\"],\n  \"lines\": [\n    \"Perché l'aria fa meno pressione in alta quota?\",\n    \"La massa d'aria sopra è minore rispetto al livello del mare [2].\",\n    \"L'aumento di temperatura dilata l'aria rendendola meno densa [7].\",\n    \"Il tubo di Torricelli fu il primo strumento preciso per misurarla [4].\",\n    \"La compressibilità dell'aria rende la diminuzione non lineare [6].\",\n    \"Segui il canale per capire anche questi segreti della fisica.\"\n  ]\n}\n",
+"critico": "{\"score\": 7, \"feedback\": \"Il gancio è corretto ma le frasi 2 e 3 sono troppo tecniche e confondono il ritmo, rendendo la spiegazione meno immediata per un pubblico generalista.\"}\n",
+"notaio": "S1 | 2 | pressione atmosferica | variazione con l'altitudine | decresce con l'aumentare dell'altitudine | la pressione diminuisce man mano che ci si alza sopra il livello del mare\nS2 | 2 | pressione atmosferica | fattori che influenzano il valore | temperatura e vapore acqueo | la pressione cambia anche in base al caldo/freddo e all'umidità dell'aria\nS3 | 3 | aree di bassa pressione | massa atmosferica sopra | minore massa atmosferica | sopra queste zone c'è meno aria rispetto alle zone ad alta pressione\nS4 | 6 | diminuzione della pressione | andamento con la quota | non è lineare | la pressione non scende in modo rettilineo come nei liquidi perché l'aria è comprimibile\n",
+"schede": [
+{
+"n": 1,
+"fonte": 2,
+"soggetto": "pressione atmosferica",
+"proprieta": "variazione con l'altitudine",
+"valore": "",
+"dice": "la pressione diminuisce man mano che ci si alza sopra il livello del mare"
+},
+{
+"n": 2,
+"fonte": 2,
+"soggetto": "pressione atmosferica",
+"proprieta": "fattori che influenzano il valore",
+"valore": "",
+"dice": "Il valore della pressione atmosferica varia anche in funzione della temperatura e della quantità di vapore acqueo contenuto nell'atmosfera e decresce con l'aumentare dell'altitudine, rispetto al livello del mare, del punto in cui viene misurata."
+},
+{
+"n": 3,
+"fonte": 3,
+"soggetto": "aree di bassa pressione",
+"proprieta": "massa atmosferica sopra",
+"valore": "",
+"dice": "Le aree di bassa pressione hanno sostanzialmente minore massa atmosferica sopra di esse, viceversa aree di alta pressione hanno una maggior massa atmosferica."
+},
+{
+"n": 4,
+"fonte": 6,
+"soggetto": "diminuzione della pressione",
+"proprieta": "andamento con la quota",
+"valore": "",
+"dice": "la pressione non scende in modo rettilineo come nei liquidi perché l'aria è comprimibile"
+}
+],
+"catena": "RISPOSTA: La pressione atmosferica diminuisce quando ci si alza, perché l'aria che c'è sopra diventa meno pesante e densa.\n\n1. Sulla superficie terrestre ci sono molte molecole d'aria che formano una grande massa pesante. (S3)\n2. Quando ci si alza, ci si allontana da questa massa e si rimane sopra di essa. (S3)\n3. Poiché l'aria è comprimibile, le molecole si disperdono e diventano meno dense man mano che si sale. (S4)\n4. Con meno molecole di aria sopra di noi, il peso totale che si esercita sul suolo diminuisce. (S4)\n5. Di conseguenza, il valore della pressione atmosferica si riduce man mano che aumenta l'altitudine. (S1)\n",
+"nuovo1": "D Perché la pressione atmosferica diminuisce quando si sale?\nR La massa d'aria sopra di noi si dilata e diventa leggera\nA1 causa: sulla superficie il peso è massimo | scena: vista dall'alto\nF1 Sulla terra ci sono molte molecole di aria che formano una massa pesante. | S3\ndensità | molecole d'aria | aumenta | prima: poche molecole | dopo: molte molecole\nF2 Salendo ci allontaniamo da questa grande massa e ci troviamo sopra di essa. | S3\ndistanza | massa atmosferica | aumenta | prima: vicino al suolo | dopo: in quota\nF3 Poiché l'aria è comprimibile, le molecole si disperdono e diventano meno dense. | S4\ndensità | molecole d'aria | diminuisce | prima: compresse | dopo: disperse\nF4 Con meno molecole sopra di noi, il peso totale che si esercita sul suolo diminuisce. | S4\npeso | molecole | diminuisce | prima: molte molecole | dopo: poche molecole\nF5 Di conseguenza, il valore della pressione atmosferica si riduce man mano che aumenta l'altitudine. | S1\npressione | altitudine | diminuisce | prima: alta pressione | dopo: bassa pressione\n",
+"difetti1": [
+"le frasi sono 5, devono essere 8-10",
+"gli atti sono 1, devono essere 4 o 5",
+"frase troppo lunga (13 parole, massimo 12): \"Sulla terra ci sono molte molecole di aria che formano una massa pesante.\"",
+"eventi che non esistono: aumenta, diminuisce",
+"qualche immagine usa una parola che non è nella sua frase"
+],
+"nuovo2": "D Perché la pressione atmosferica diminuisce quando si sale?\nR La massa d'aria sopra di noi si dilata e diventa leggera\nA1 causa: sulla superficie il peso è massimo | scena: vista dall'alto\nF1 Sulla terra ci sono molte molecole d'aria che formano una massa pesante. | S3\ndensità | molecole d'aria | aumenta | prima: poche molecole | dopo: molte molecole\nF2 Salendo ci allontaniamo da questa grande massa e ci troviamo sopra di essa. | S3\ndistanza | massa atmosferica | aumenta | prima: vicino al suolo | dopo: in quota\nF3 Poiché l'aria è comprimibile, le molecole si disperdono e diventano meno dense. | S4\ndensità | molecole d'aria | diminuisce | prima: compresse | dopo: disperse\nF4 Con meno molecole sopra di noi, il peso totale che si esercita sul suolo diminuisce. | S4\npeso | molecole | diminuisce | prima: molte molecole | dopo: poche molecole\nF5 Di conseguenza, il valore della pressione atmosferica si riduce man mano che aumenta l'altitudine. | S1\npressione | altitudine | diminuisce | prima: alta pressione | dopo: bassa pressione\nF6 La pressione misura il peso dell'aria che ricade sul terreno sotto di noi. | S1\npressione | livello del mare | misura | prima: aria assente | dopo: aria sopra\nF7 In quota il peso dell'aria sopra è molto minore rispetto al livello del mare. | S1\npressione | quota | riduce | prima: aria densa | dopo: aria rarefatta\nF8 L'aria si espande occupando più spazio e si rende meno compatta man che si sale. | S4\nvolume | molecole | aumenta | prima: strette | dopo: disperse e distanti\nF9 Ogni livello in alto ha quindi meno aria sopra rispetto al livello sottostante. | S3\nmassa | quota | riduce | prima: abbondante aria | dopo: aria scarna\nF10 In alto la pressione è bassa perché la colonna d'aria sopra è molto più leggera. | S1\npressione | altezza | scende | prima: colonna pesante | dopo: colonna leggera\n",
+"difetti2": [
+"gli atti sono 1, devono essere 4 o 5",
+"eventi che non esistono: aumenta, diminuisce, misura, riduce",
+"qualche immagine usa una parola che non è nella sua frase"
+]
+},
+"Come si formano gli arcobaleni secondari?": {
+"tipo": "vera",
+"catena2": "Gli arcobaleni secondari si formano quando la luce solare subisce due riflessioni all'interno delle gocce d'acqua prima di uscire.\n\n1. La luce del Sole attraversa le gocce d'acqua sospese nell'aria dopo un temporale o vicino a una cascata. [1]\n2. Questa luce viene rifratta (piegata) entrando nella goccia. [3]\n3. La luce viene riflessa una volta all'interno della goccia. [3]\n4. La luce viene riflessa una seconda volta all'interno della goccia. [3]\n5. La luce esce dalla goccia rifrattasi nuovamente, creando l'arco secondario visibile a 50°–53°. [8]\n",
+"frasi1": "Gli arcobaleni secondari nascono quando la luce solare subisce due riflessioni all'interno delle gocce d'acqua. | 3\nLa luce attraversa le gocce sospese nell'aria dopo un temporale o vicino a una cascata. | 1\nViene rifratta e riflessa una volta all'interno della goccia prima di uscire. | 3\nPoi viene riflessa una seconda volta all'interno della goccia stessa. | 3\nInfine esce rifrattandosi nuovamente creando l'arco secondario visibile a 50°–53°. | 8\nQuesto fenomeno è provocato da una doppia riflessione della luce solare dentro le gocce di pioggia. | 8\nL'arco appare a un angolo di 50°–53° nel cielo opposto al Sole. | 8\n",
+"dif_frasi1": [
+"frase troppo lunga (15 parole): \"Gli arcobaleni secondari nascono quando la luce solare subisce due riflessioni all'interno delle gocce d'acqua.\"",
+"ripete un'idea già detta: \"Poi viene riflessa una seconda volta all'interno della goccia stessa.\""
+],
+"frasi2": "Come si formano gli arcobaleni secondari? | 0\nLa luce solare attraversa le gocce d'acqua sospese nell'aria dopo un temporale. | 1\nViene rifratta entrando nella goccia e riflessa una volta all'interno. | 3\nPoi la luce viene riflessa una seconda volta all'interno della goccia. | 3\nInfine esce rifrattandosi nuovamente creando l'arco secondario visibile. | 8\nQuesto fenomeno appare a un angolo di 50°–53° nel cielo opposto al Sole. | 8\nGli arcobaleni secondari sono provocati da una doppia riflessione della luce solare. | 8\n",
+"dif_frasi2": [
+"ripete un'idea già detta: \"Poi la luce viene riflessa una seconda volta all'interno della goccia.\""
+],
+"vecchio1": "{\"youtubeTitle\": \"Perché l'arcobaleno secondario è più chiaro?\", \"description\": \"Scopri come la luce si riflette diverse volte nei tuoi occhi. #arcobaleno #fisica #natura\", \"tags\": [\"arcobaleno\", \"ottica\", \"gocce pioggia\", \"riflessione luce\", \"meteo\", \"fisica atmosfera\", \"angolo 50 gradi\"], \"lines\": [\"Perché l'arcobaleno secondario appare più chiaro?\", \"La luce subisce due riflessioni interne nelle gocce (8).\", \"Questo doppio salto inverte l'ordine dei colori.\", \"Il secondo arco si forma a 50-53 gradi dal Sole (8).\", \"I raggi emergenti dal punto antisolare creano l'effetto (5).\", \"Ogni riflessione aggiuntiva rende lo spettro più brillante (3).\"]\n",
+"critico": "{\n  \"score\": 4,\n  \"feedback\": \"Il gancio è debole e il copione è troppo tecnico per un Short, rendendo difficile la comprensione immediata.\"\n}\n",
+"vecchio2": "{\n  \"youtubeTitle\": \"Perché l'arcobaleno secondario è all'introvertito\",\n  \"description\": \"La luce si riflette due volte invece di una. Scopri la differenza con il primario.\",\n  \"tags\": [\n    \"arcobaleno secondario\",\n    \"ottica atmosferica\",\n    \"fotografia natura\",\n    \"scienza semplice\",\n    \"meteorologia\",\n    \"luce e pioggia\",\n    \"angolo di 50 gradi\"\n  ],\n  \"lines\": [\n    \"Perché l'arcobaleno secondario è all'introvertito?\",\n    \"Mentre il primario colpisce una volta, il secondario ne colpisce due\",\n    \"La luce si riflette due volte dentro la goccia prima di uscire\",\n    \"Questo doppio viaggio allontana le rifrazioni e cambia l'ordine dei colori\",\n    \"Appare a 50 gradi invece di 42, rendendo il cielo più scuro\",\n    \"Seguisci Perché Succede per capire come funzionano le cose.\"\n  ]\n}\n",
+"notaio": "S1 | 8 | arcobaleno secondario | causa | doppia riflessione della luce solare dentro le gocce di pioggia | gli arcobaleni secondari sono provocati da una doppia riflessione della luce solare dentro le gocce di pioggia\nS2 | 8 | arcobaleno secondario | angolo visivo | 50°–53° | appare a un angolo di 50°–53°\n",
+"schede": [
+{
+"n": 1,
+"fonte": 1,
+"soggetto": "Arcobaleno",
+"proprieta": "-",
+"valore": "",
+"dice": "In fisica dell'atmosfera e meteorologia, l'arcobaleno è un fenomeno ottico atmosferico che produce uno spettro quasi continuo di luce nel cielo quando la luce del Sole attraversa le gocce d'acqua rimaste in sospensione dopo un temporale, o presso una cascata o una fontana."
+},
+{
+"n": 2,
+"fonte": 2,
+"soggetto": "Arcobaleno",
+"proprieta": "-",
+"valore": "",
+"dice": "Lo spettro elettromagnetico dell'arcobaleno include lunghezze d'onda sia visibili sia non visibili all'occhio umano, queste ultime rilevabili attraverso uno spettrometro."
+},
+{
+"n": 3,
+"fonte": 3,
+"soggetto": "Arcobaleno",
+"proprieta": "-",
+"valore": "",
+"dice": "Spiegò l'arcobaleno secondario attraverso un'analisi simile che coinvolgeva due rifrazioni e due riflessioni."
+},
+{
+"n": 4,
+"fonte": 4,
+"soggetto": "Arcobaleno",
+"proprieta": "-",
+"valore": "",
+"dice": "Misurando gli angoli dei raggi emergenti, egli concluse che l'arco primario era causato da una singola riflessione interna all'interno della goccia e che il secondario poteva essere causato da due riflessioni interne."
+},
+{
+"n": 5,
+"fonte": 5,
+"soggetto": "Arcobaleno",
+"proprieta": "-",
+"valore": "",
+"dice": "L'arcobaleno appare in genere nella forma di un arco di circonferenza nel cielo, con il centro dell'arcobaleno posizionato sotto l'orizzonte e in direzione opposta a quella del Sole, nel cosiddetto \"punto antisolare\"."
+},
+{
+"n": 6,
+"fonte": 6,
+"soggetto": "Arcobaleno",
+"proprieta": "-",
+"valore": "",
+"dice": "La discretezza apparente è un artefatto dovuto ai fotopigmenti presenti nell'occhio umano e al trattamento neurale degli output dei fotorecettori nel cervello."
+},
+{
+"n": 7,
+"fonte": 7,
+"soggetto": "Arcobaleno",
+"proprieta": "-",
+"valore": "",
+"dice": "Ci sono sbavature spettrali dovute al fatto che per ogni lunghezza d'onda particolare, vi è una distribuzione di angoli di uscita, piuttosto che un angolo invariabile singolo."
+}
+],
+"ripiego": true,
+"catena": "Gli arcobaleni secondari si formano quando la luce solare attraversa le gocce d'acqua subendo percorsi ottici più complessi rispetto a quelli dell'arcobaleno primario.\n\n1. La luce del Sole entra nelle gocce d'acqua sospese nell'atmosfera dopo un temporale o su una cascata, dove inizia il processo di rifrazione e dispersione. (S1)\n2. A differenza dell'arcobaleno primario che ha una sola riflessione interna, questo fenomeno avviene quando il raggio luminoso subisce due riflessioni interne all'interno della goccia d'acqua prima di uscire. (S4)\n3. Questa configurazione specifica di due riflessioni e due rifrazioni modifica l'angolo di uscita dei raggi, facendoli riemergere in direzione opposta a quella dell'arcobaleno primario. (S3)\n4. Di conseguenza, il centro dell'arco secondario si trova sotto l'orizzonte, puntato verso il punto antisolare, che è la posizione geometrica opposita al Sole. (S5)\n",
+"nuovo1": "D Perché si vede anche l'arcobaleno secondario?\nR Perché cambia il numero delle riflessioni interne\nA1 causa: il Sole irradia in cielo nuvoloso | scena: sole dietro nuvole\nF1 Luce solare colpisce gocce in aria sospesa | S1\n luce | gocce acqua | colpisce | prima: cielo vuoto | dopo: gocce sospese\nF2 Luce entra in goccia e si rifrange subito | S1\n rifrango | luce incidente | penetra | prima: aria esterna | dopo: dentro goccia\n\nA2 causa: avviene una prima riflessione interna\nF3 Luce si riflette sul fondo della goccia | S4\n riflette | luce interna | incontra | prima: fondo goccia | dopo: superficie interna\n\nA3 causa: avviene una seconda riflessione interna\nF4 Luce si riflette di nuovo verso l'alto | S4\n riflette | luce interna | incontra | prima: fondo goccia | dopo: superficie interna\n\nA4 causa: la luce esce per seconda volta\nF5 Luce esce dalla goccia con angoli diversi | S4\n esce | luce dispersa | diverge | prima: interno goccia | dopo: fuori goccia\n\nA5 causa: due riflessioni creano l'arco secondario\nF6 Due riflessioni inverte la direzione dell'arco | S3\n riflette | luce emergente | inverte | prima: arco primario | dopo: arco secondario\n\nA6 causa: il centro dell'arco si oppone al sole\nF7 Il punto antisolare fissa il centro dell'arco | S5\n oppone | arco secondario | fissa | prima: sole alto | dopo: antisolare basso\n\nA7 causa: l'occhio vede lo spettro completo\nF8 Il cervello traduce l'angolo in colori diversi | S6\n traduce | angoli diversi | in colori | prima: raggi paralleli | dopo: spettro visibile\n\nA8 causa: si formano due archi sovrapposti\nF9 Gli archi primari e secondari si vedono insieme | S1\n vedono | due archi | sovrapposti | prima: sole e nuvole | dopo: arco secondario\n\nA9 causa: ogni colore esce a angoli specifici\nF10 Angoli variabili creano sfumature colorate | S7\n variabili | angoli uscita | creano | prima: luce bianca | dopo: arco secondario\n",
+"difetti1": [
+"gli atti sono 9, devono essere 4 o 5",
+"eventi che non esistono: colpisce, creano, diverge, fissa",
+"qualche immagine usa una parola che non è nella sua frase"
+],
+"nuovo2": "D Perché si vede anche l'arcobaleno secondario?\nR Perché cambia il numero delle riflessioni interne\nA1 causa: il Sole irradia in cielo nuvoloso | scena: sole dietro nuvole\nF1 Luce solare entra gocce in aria sospesa | S1\n luce | gocce acqua | penetra | prima: cielo vuoto | dopo: gocce sospese\n\nA2 causa: avviene una prima riflessione interna\nF3 Luce si riflette sul fondo della goccia | S4\n riflette | luce interna | incontra | prima: fondo goccia | dopo: superficie interna\n\nA3 causa: avviene una seconda riflessione interna\nF4 Luce si riflette di nuovo verso l'alto | S4\n riflette | luce interna | incontra | prima: fondo goccia | dopo: superficie interna\n\nA4 causa: la luce esce per seconda volta\nF5 Luce esce dalla goccia con angoli diversi | S4\n esce | luce dispersa | attraversa | prima: interno goccia | dopo: fuori goccia\n\nA5 causa: due riflessioni creano l'arco secondario\nF6 Due riflessioni inverte la direzione dell'arco | S3\n riflette | luce emergente | inverte | prima: arco primario | dopo: arco secondario\n",
+"difetti2": [
+"le frasi sono 5, devono essere 8-10",
+"eventi che non esistono: incontra, inverte, penetra"
+]
+},
+"Perché il vento accelera passando attraverso un passo montuoso?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: Il vento accelera nei passi montuosi perché l'aria è costretta a passare attraverso un passaggio stretto, il che aumenta la sua velocità.\n\n1. L'aria si muove naturalmente dalle zone ad alta pressione verso quelle a bassa pressione. [1]\n2. Questa differenza di pressione crea una forza che spinge l'aria a muoversi con maggiore intensità. [2]\n3. Quando l'aria incontra una catena montuosa, deve attraversare un passaggio stretto o un \"passo\". [6]\n4. Per passare attraverso questo stretto, l'aria deve accelerare, proprio come l'acqua accelera in un tubo stretto. [7]\n5. L'aumento della velocità del vento nel passaggio crea venti freddi e veloci noti come venti catabatici. [8]\n",
+"frasi1": "Perché il vento accelera nei passi montuosi? | 0\nL'aria si muove naturalmente dalle zone ad alta pressione verso quelle a bassa pressione. | 1\nQuesta differenza di pressione crea una forza che spinge l'aria a muoversi con maggiore intensità. | 2\nQuando l'aria incontra una catena montuosa, deve attraversare un passaggio stretto o un \"passo\". | 6\nPer passare attraverso questo stretto, l'aria deve accelerare, proprio come l'acqua accelera in un tubo stretto. | 7\nI venti freddi che accelerano tra le montagne possono avere nomi regionali come la bora o la maestrale. | 8\nCosì il vento diventa più veloce proprio perché è costretto a passare attraverso un passaggio stretto. | 10\n",
+"dif_frasi1": [],
+"vecchio1": "{\n  \"youtubeTitle\": \"Perché il vento diventa violento nei passi montani?\",\n  \"description\": \"Scopri come il principio di Bernoulli accelera i venti nelle cuneure. Segui il canale per capire meglio le leggi della fisica.\",\n  \"tags\": [\"vento\", \"principio di Bernoulli\", \"meteorologia\", \"montagne\", \"fisica\", \"ciclone\", \"aria\", \"pressione\"],\n  \"lines\": [\n    \"Perché il vento accelera drasticamente passando tra due montagne?\",\n    \"Il vento soffia dall'alta pressione verso la bassa pressione [1].\",\n    \"In un passo stretto, l'aria è costretta a comprimersi [7].\",\n    \"Il principio di Bernoulli dice che velocità e pressione sono inverse [7].\",\n    \"Questa accelerazione crea venti catabatici molto forti [6].\",\n    \"La natura forza l'aria a correre veloce dove lo spazio è stretto [7].\"\n  ]\n}\n",
+"critico": "{\"score\": 7, \"feedback\": \"Il gancio è corretto ma troppo lungo per un Short; riduci a 10 parole e mantieni la domanda.\"}\n",
+"notaio": "S1 | 1 | vento | causa | differenza di pressione tra alta e bassa area | il vento è il movimento dell'aria da zone ad alta pressione a zone a bassa pressione\nS2 | 2 | vento | causa | forza di gradiente atmosferico | la differenza di pressione spinge l'aria da zone ad alta a zone a bassa pressione grazie alla forza di gradiente\nS3 | 6 | vento catabatico | origine | pendio montuoso o plateau | i venti catabatici sono venti che scendono lungo i pendii delle montagne o dei plateau\nS4 | 7 | vento in un passo | accelerazione | principio di Bernoulli | quando il vento attraversa un passo montuoso accelera a causa del principio di Bernoulli\nS5 | 9 | precipitazioni orografiche | causa | aumento del moto di aria umida attraverso montagne | l'aria umida che attraversa le montagne si riscalda e condensa, causando precipitazioni sul lato sopravento\n",
+"schede": [
+{
+"n": 1,
+"fonte": 1,
+"soggetto": "vento",
+"proprieta": "causa",
+"valore": "",
+"dice": "il vento è il movimento dell'aria da zone ad alta pressione a zone a bassa pressione"
+},
+{
+"n": 2,
+"fonte": 2,
+"soggetto": "vento",
+"proprieta": "causa",
+"valore": "",
+"dice": "la differenza di pressione spinge l'aria da zone ad alta a zone a bassa pressione grazie alla forza di gradiente"
+},
+{
+"n": 3,
+"fonte": 6,
+"soggetto": "vento catabatico",
+"proprieta": "origine",
+"valore": "",
+"dice": "i venti catabatici sono venti che scendono lungo i pendii delle montagne o dei plateau"
+},
+{
+"n": 4,
+"fonte": 7,
+"soggetto": "vento in un passo",
+"proprieta": "accelerazione",
+"valore": "",
+"dice": "quando il vento attraversa un passo montuoso accelera a causa del principio di Bernoulli"
+},
+{
+"n": 5,
+"fonte": 9,
+"soggetto": "precipitazioni orografiche",
+"proprieta": "causa",
+"valore": "",
+"dice": "l'aria umida che attraversa le montagne si riscalda e condensa, causando precipitazioni sul lato sopravento"
+}
+],
+"catena": "RISPOSTA: Il vento accelera perché l'aria è costretta a passare da un luogo più largo a uno stretto, come se un'acqua si fa più veloce attraversando un tubo piccolo.\n\n1. Si forma il vento perché l'aria si muove da zone dove è più compressa (alta pressione) verso zone dove è meno compressa (bassa pressione) (S1).\n2. Questa spinta continua crea una differenza di pressione che spinge fisicamente l'aria attraverso l'aria (S2).\n3. Quando l'aria entra in un passo montuoso, deve passare per uno spazio molto più stretto rispetto alla zona di partenza (S3).\n4. Per adattarsi alla stretta apertura, l'aria si scontra e si comprime, facendo aumentare drasticamente la sua velocità (S4).\n5. L'aria che si riscalda e condensa provoca anche le precipitazioni sul lato sopravvento delle montagne (S5).\n",
+"nuovo1": "D Perché il vento accelera passando attraverso un passo montuoso?\nR Il principio di Bernoulli fa correre l'aria più veloce\nA1 causa: l'aria scappa dall'alta pressione verso la bassa | scena: campo aperto con due colline\nF1 Il vento è aria costretta a muoversi da zone ad alta pressione | {S1}\nalta | pressione | aria | prima: aria ferma | dopo: aria in movimento\nA2 causa: la forza di gradiente spinge fisicamente l'aria in avanti | scena: due zone con colori diversi\nF2 La differenza di pressione crea una spinta costante sull'aria | {S2}\nspinge | aria | spostarsi | prima: aria ferma | dopo: aria che scorre\nA3 causa: le montagne costringono il flusso ad un passaggio stretto | scena: monte con passo stretto in mezzo\nF3 Quando l'aria entra nel passo, lo spazio disponibile diventa ridotto | {S3}\nstretto | passaggio | aria | prima: spazio ampio | dopo: spazio ristretto\nA4 causa: l'aria deve accelerare per adattarsi alla stretta apertura | scena: aria che entra in un tunnel\nF4 Per passare nella stretta, l'aria aumenta drasticamente la sua velocità | {S4}\nveloce | aria | accelerare | prima: aria media | dopo: aria rapida\nA5 causa: il vento forte comprime l'aria e causa condensazione | scena: nuvole che si formano su una collina\nF5 Questa velocità elevata genera anche le precipitazioni sul sopravvento | {S5}\ncondensa | aria | pioggia | prima: aria secca | dopo: aria umida\n",
+"difetti1": [
+"le frasi sono 5, devono essere 8-10",
+"eventi che non esistono: accelerare, aria, pioggia, spostarsi",
+"qualche immagine usa una parola che non è nella sua frase"
+],
+"nuovo2": "D Perché il vento accelera passando attraverso un passo montuoso?\nR Il principio di Bernoulli fa correre l'aria più veloce\nA1 causa: l'aria scappa dall'alta pressione verso la bassa | scena: campo aperto con due colline\nF1 Il vento è aria costretta a muoversi da zone ad alta pressione | {S1}\nalta | pressione | aria | prima: aria ferma | dopo: aria in movimento\nA2 causa: la forza di gradiente spinge fisicamente l'aria in avanti | scena: due zone con colori diversi\nF2 La differenza di pressione crea una spinta costante sull'aria | {S2}\nspinge | aria | spostarsi | prima: aria ferma | dopo: aria che scorre\nA3 causa: le montagne costringono il flusso ad un passaggio stretto | scena: monte con passo stretto in mezzo\nF3 Quando l'aria entra nel passo, lo spazio disponibile diventa ridotto | {S3}\nstretto | passaggio | aria | prima: spazio ampio | dopo: spazio ristretto\nA4 causa: l'aria deve accelerare per adattarsi alla stretta apertura | scena: aria che entra in un tunnel\nF4 Per passare nella stretta, l'aria aumenta drasticamente la sua velocità | {S4}\nveloce | aria | accelerare | prima: aria media | dopo: aria rapida\nA5 causa: il vento forte comprime l'aria e causa condensazione | scena: nuvole che si formano su una collina\nF5 Questa velocità elevata genera anche le precipitazioni sul sopravvento | {S5}\ncondensa | aria | pioggia | prima: aria secca | dopo: aria umida\nA6 causa: il flusso ristretto riduce la pressione interna del passaggio | scena: aria compressa in un tunnel stretto\nF6 L'aria si comprime e la pressione interna scende rapidamente | {S4}\npressione | aria | scendere | prima: pressione alta | dopo: pressione bassa\nA7 causa: la bassa pressione attira più aria dalle zone laterali | scena: aria che converge verso il centro\nF7 L'aria dai lati viene trascinata verso il centro del passo | {S4}\ntrascina | aria | convergere | prima: aria laterale | dopo: aria centrale\nA8 causa: la convergenza laterale somma le velocità dei flussi | scena: due correnti che si uniscono\nF8 I flussi laterali si sommano creando un getto molto forte | {S4}\nsomma | velocità | aria | prima: due flussi | dopo: getto potente\nA9 causa: il getto intenso attraversa tutto il passo montuoso | scena: aria che attraversa il tunnel\nF9 L'aria veloce attraversa il passo in un istante preciso | {S4}\nattraversa | aria | attraversare | prima: aria ferma | dopo: aria rapida\nA10 causa: il vento forte sposta nuvole e crea effetti dinamici | scena: nuvole spostate da un forte vento\nF10 Il passaggio stretto fa sì che l'aria scorra velocissima | {S5}\nscorre | aria | velocemente | prima: aria lenta | dopo: aria veloce\n",
+"difetti2": [
+"gli atti sono 10, devono essere 4 o 5",
+"eventi che non esistono: accelerare, aria, attraversare, convergere",
+"qualche immagine usa una parola che non è nella sua frase"
+]
+},
+"Perché ci vuole tanto tempo tra una eruzione e l'altra?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: Ci vuole tanto tempo perché il sifone interno al geyser deve riempirsi completamente prima di poter espellere l'acqua.\n1. Il geyser è una sorgente che fa eruzioni intermittenti creando colonne di vapore e acqua calda. [1]\n2. L'acqua entra in una struttura a sifone e si scalda, ma la pressione del terreno impedisce che diventi subito vapore. [2]\n3. Il periodo di attesa è dovuto proprio al tempo necessario affinché il sifone si riempia completamente. [3]\n4. Una volta riempito, la pressione si rompe e l'acqua esplosa esce verso l'alto. [4]\n",
+"frasi1": "Perché ci vuole tanto tempo tra una eruzione e l'altra? | 0\nIl geyser è una sorgente che fa eruzioni intermittenti creando colonne di vapore. | 1\nL'acqua entra in una struttura a sifone e si scalda vicino alla camera magmatica. | 2\nMa la pressione del terreno impedisce che l'acqua diventi subito vapore. | 3\nCi vuole proprio il tempo necessario affinché il sifone si riempia completamente. | 4\nUna volta riempito, la pressione si rompe e l'acqua esplosa esce verso l'alto. | 5\nCi vuole tanto tempo perché il sifone interno al geyser deve riempirsi prima. | 6\n",
+"dif_frasi1": [],
+"vecchio1": "{\"youtubeTitle\": \"Perché le eruzioni geotermiche dormono così a lungo?\", \"description\": \"Scopri i segreti dei geyser e il mistero dei loro cicli. Segui il canale per altro sapere scientifico. #geyser #iscqu #scienziadellacqua\", \"tags\": [\"geyser\", \"islanda\", \"acqua bollente\", \"sorgenti termali\", \"eruzione intermittente\", \"sistema magmatico\"], \"lines\": [\"Perché un geyser erutta solo ogni qualche mese?\", \"L'acqua entra in una struttura a sifone in basso.\", \"Si riscalda vicino alla camera magmatica vicina.\", \"Ma la pressione del rocce impedisce che vada in vapore.\", \"Il tempo per riempire il sifone crea la pausa.\", \"Il Grande Geysir a Islanda schizza fino a 60 metri.\", \"Capisci come funzionano le cose naturali? Iscriviti.\"]}\n",
+"critico": "{\"score\": 7, \"feedback\": \"Il gancio è corretto ma il ritmo è troppo lento: unisci le frasi 2 e 3 per spezzare il flusso e aumentare l'urgenza.\"}\n",
+"notaio": "S1 | 2 | acqua | stato | vapore | la pressione impedisce che l'acqua diventi vapore\nS2 | 3 | sifone | riempimento | tempo necessario | il periodo è il tempo che serve per riempire il sifone\n",
+"schede": [
+{
+"n": 1,
+"fonte": 1,
+"soggetto": "Geyser",
+"proprieta": "-",
+"valore": "",
+"dice": "Il geyser è un tipo di sorgente d'acqua bollente che ha delle eruzioni intermittenti che creano delle colonne di acqua calda e vapore."
+},
+{
+"n": 2,
+"fonte": 2,
+"soggetto": "Geyser",
+"proprieta": "-",
+"valore": "",
+"dice": "L'acqua entra nella struttura a sifone ed è riscaldata a causa della vicina camera magmatica, ma la profondità e la conseguente pressione litostatica impedisce che essa diventi vapore."
+},
+{
+"n": 3,
+"fonte": 3,
+"soggetto": "Geyser",
+"proprieta": "-",
+"valore": "",
+"dice": "Il periodo è dovuto proprio al tempo necessario affinché il sifone si riempia."
+},
+{
+"n": 4,
+"fonte": 4,
+"soggetto": "Geyser",
+"proprieta": "-",
+"valore": "",
+"dice": "Tra i geyser più famosi vi sono quelli situati in Islanda dove vi è il Geysir, anche detto Grande Geysir, che ha dato universalmente il nome al fenomeno, con getti alti normalmente anche 60 metri."
+},
+{
+"n": 5,
+"fonte": 5,
+"soggetto": "Geyser",
+"proprieta": "-",
+"valore": "",
+"dice": "Intorno al sito si trovano altre sorgenti di acqua calda, il Piccolo Geysir, torrenti caldi e depositi minerali che rendono la zona simile a quella di \"un altro pianeta\"."
+}
+],
+"ripiego": true,
+"catena": "RISPOSTA: Il tempo tra una eruzione e l'altra serve al solo riempimento del sifone.\n1. Vi è una camera magmatica sotto che riscalda l'acqua in entrata (S2).\n2. L'acqua entra in una struttura chiamata sifone, ma la pressione della roccia impedisce che vada in vapore (S2).\n3. Bisogna aspettare che il sifone si riempia completamente prima dell'eruzione possa iniziare (S3).\n4. Una volta pieno, l'acqua esplosa in vapore e crea la colonna d'acqua e vapore che vediamo (S1).\n",
+"nuovo1": "D Perché ci vuole tanto tempo tra una eruzione e l'altra?\nR Serve al solo riempimento del sifone\nA1 causa: la camera magmatica scalda l'acqua in entrata | scena: camera magmatica vicina\nF1 Il magma sotto riscalda l'acqua che entra nella struttura.\n{S2}\nF2 Il magma scalda l'acqua in ingresso.\n{S2}\nA2 causa: la roccia comprime l'acqua e impedisce la vaporizzazione\nF3 La pressione litostatica della roccia blocca la vaporizzazione.\n{S2}\nF4 La roccia comprime l'acqua impedendole di diventare vapore.\n{S2}\nA3 causa: il sifone deve accumulare tutta l'acqua calda prima dell'eruzione\nF5 Bisogna attendere che il sifone si riempia completamente.\n{S3}\nF6 Il sifone deve accumulare tutta l'acqua calda prima dell'eruzione.\n{S3}\nA4 causa: solo quando pieno l'acqua esplosa in vapore creando la colonna visibile\nF7 Una volta pieno il sifone l'acqua esplosa in vapore.\n{S3}\nF8 Solo quando pieno il sifone l'acqua esplosa in vapore.\n{S3}\nA5 causa: la vaporizzazione rapida crea la colonna d'acqua e vapore osservata\nF9 La vaporizzazione rapida crea la colonna d'acqua e vapore.\n{S1}\nF10 La vaporizzazione rapida crea la colonna d'acqua e vapore.\n{S1}\n",
+"difetti1": [
+"frase ripetuta: \"La vaporizzazione rapida crea la colonna d'acqua e vapore.\"",
+"manca un'immagine sotto qualche frase"
+],
+"nuovo2": "D Perché ci vuole tanto tempo tra una eruzione e l'altra?\nR Serve al solo riempimento del sifone\nA1 causa: il magma scalda l'acqua che entra nella struttura | scena: camera magmatica vicina\nF1 Il magma sotto scalda l'acqua che entra nella struttura.\n{S2}\nA2 causa: la roccia comprime l'acqua e impedisce la vaporizzazione | scena: pressione litostatica sui vasi\nF2 La pressione della roccia blocca la vaporizzazione dell'acqua.\n{S2}\nA3 causa: il sifone deve accumulare tutta l'acqua calda prima dell'eruzione | scena: sifone in sezione che si riempie\nF3 Bisogna attendere che il sifone si riempia completamente.\n{S3}\nA4 causa: solo quando pieno il sifone l'acqua esplosa in vapore | scena: sifone pieno e pronto a esploere\nF4 Solo quando pieno il sifone l'acqua diventa vapore.\n{S3}\nA5 causa: la vaporizzazione rapida crea la colonna d'acqua e vapore | scena: getto verticale alto e potente\nF5 La vaporizzazione rapida crea la colonna d'acqua e vapore.\n{S1}\n",
+"difetti2": [
+"le frasi sono 5, devono essere 8-10",
+"manca un'immagine sotto qualche frase"
+]
+},
+"Perché la Luna diventa prima nera e poi rossa?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: La Luna diventa prima nera e poi rossa perché la Terra si interpone tra Sole e Luna, creando un'ombra che si divide in due zone diverse.\n\n1. Il Sole illumina la Terra, che a sua volta proietta un'ombra conica verso la Luna quando quest'ultima è in fase di plenilunio. [1]\n2. Questa ombra si divide in due parti: una zona centrale più scura (ombra) e una zona esterna più chiara (penombra), dove arriva solo parte della luce solare. [3]\n3. Quando la Luna entra nella zona centrale dell'ombra, appare completamente nera perché riceve quasi nessuna luce diretta dal Sole. [4]\n4. Man mano che la Luna esce dall'ombra centrale e entra nella zona esterna (penombra), inizia a ricevere una luce indiretta. [4]\n5. L'atmosfera terrestre rifrange i raggi solari che attraversano la zona di penombra, colorandoli di rosso e facendoli illuminare la superficie lunare. [5]\n",
+"frasi1": "Perché la Luna diventa prima nera e poi rossa? | 7\nIl Sole illumina la Terra, che proietta un'ombra verso la Luna. | 13\nQuesta ombra si divide in una parte centrale scura e una esterna più chiara. | 14\nQuando la Luna entra nella parte centrale, appare quasi completamente nera. | 13\nMan mano che esce, entra nella zona esterna e riceve luce indiretta. | 14\nL'atmosfera terrestre rifrange i raggi solari, colorandoli di rosso. | 13\nQuesto rosso illumina la superficie lunare, facendola apparire rossastra. | 14\n",
+"dif_frasi1": [],
+"vecchio1": "{\n  \"youtubeTitle\": \"Perché la Luna diventa prima nera e poi rossa?\",\n  \"description\": \"Scopri come il Sole, la Terra e la Luna creano un gioco di ombre e luce. #eclissi #luna #scienza\",\n  \"tags\": [\n    \"eclissi lunare\",\n    \"ombra terrestre\",\n    \"rifrazione solare\",\n    \"fenomeno ottico\",\n    \"sistema solare\"\n  ],\n  \"lines\": [\n    \"Perché la Luna diventa prima nera e poi rossa?\",\n    \"L'ombra della Terra è una forma conica che blocca la luce. [2]\",\n    \"La Luna entra prima nell'ombra parziale, chiamata penombra. [3]\",\n    \"Qui l'atmosfera terrestre filtra i raggi solari diretti. [3]\",\n    \"Poi si immerge completamente nella totale ombra terrestre. [4]\",\n    \"Infine, i raggi rimasti attraversano l'aria e si rifrangono. [5]\",\n    \"Questo crea l'effetto di colore rossostra prima dell'oscuramento. [5]\"\n  ]\n}\n",
+"critico": "{\"score\": 5, \"feedback\": \"Il gancio è debole: apri con il numero dei 243 giorni.\"}\n",
+"vecchio2": "{\"youtubeTitle\": \"Perché la Luna diventa prima nera e poi rossa?\", \"description\": \"La Terra riflette la luce del Sole sulla Luna. Scopri la magia della rifrazione atmosferica. #eclissi #luna #spazio\", \"tags\": [\"eclissi lunare\", \"luce della luna\", \"atmosfera terrestre\", \"rifrazione solare\", \"scienza spazio\", \"fenomeno ottico\", \"pleno lunare\"], \"lines\": [\"La Luna diventa nera prima di tutto.\", \"Questo accade perché entra nell'ombra della Terra.\", \"Subito dopo si vedrà il colore rosso scuro.\", \"La rifrazione dei raggi solari crea questo effetto.\", \"L'atmosfera terrestre filtra la luce bianca del Sole.\", \"Il risultato è una Luna rossastra oscurata.\", \"Segui il canale per sapere più segreti della Luna.\"]}\n",
+"notaio": "S1 | 5 | atmosfera terrestre | rifrazione dei raggi solari | - | la luce del Sole si piega attraversando l'aria, colorando la Luna di rosso\nS2 | 5 | oscuramento parziale | momento temporale | - | prima che la Luna entri completamente nell'ombra e mentre ne esce, si vede un'ombra parziale\nS3 | 7 | Luna | sequenza di oscuramento | - | la Luna si scurisce prima in nero e poi diventa rossa\nS4 | 8 | zona terrestre | riflessione dei raggi | - | la parte della Terra che riflette la luce può essere ricca di acqua e foreste, cambiando il colore\n",
+"schede": [
+{
+"n": 1,
+"fonte": 5,
+"soggetto": "atmosfera terrestre",
+"proprieta": "rifrazione dei raggi solari",
+"valore": "",
+"dice": "la luce del Sole si piega attraversando l'aria, colorando la Luna di rosso"
+},
+{
+"n": 2,
+"fonte": 5,
+"soggetto": "oscuramento parziale",
+"proprieta": "momento temporale",
+"valore": "",
+"dice": "prima che la Luna entri completamente nell'ombra e mentre ne esce, si vede un'ombra parziale"
+},
+{
+"n": 3,
+"fonte": 7,
+"soggetto": "Luna",
+"proprieta": "sequenza di oscuramento",
+"valore": "",
+"dice": "la Luna si scurisce prima in nero e poi diventa rossa"
+},
+{
+"n": 4,
+"fonte": 8,
+"soggetto": "zona terrestre",
+"proprieta": "riflessione dei raggi",
+"valore": "",
+"dice": "la parte della Terra che riflette la luce può essere ricca di acqua e foreste, cambiando il colore"
+}
+],
+"catena": "RISPOSTA: La Luna appare nera prima perché si trova nelle ombre parziali della Terra, e rossa perché la sua luce viene colorata dall'atmosfera terrestre.\n1. Il Sole illumina la Terra, creando ombre parziali quando il corpo celeste si avvicina al tramonto o all'alba. (S2)\n2. In questa fase di oscuramento parziale, la parte illuminata della Luna diventa inizialmente nera o molto scura. (S3)\n3. La luce del Sole attraversa poi l'atmosfera terrestre prima di raggiungere la Luna. (S1)\n4. L'atmosfera piega i raggi solari, filtrando le altre lunghezze d'onda e lasciando passare solo il rosso. (S1)\n5. Di conseguenza, la Luna appare finalmente di colore rosso. (S1)\n",
+"nuovo1": "D Perché la Luna diventa prima nera e poi rossa?\nR È un gioco di ombre e di luce filtrata\nA1 causa: il Sole illumina la Terra creando ombre parziali | scena: Luna vicino all'orizzonte\nF1 La Luna appare nera perché si trova nelle ombre parziali della Terra. {S2}\nbuio | ombra parziale | Luna | prima: luce piena | dopo: buio parziale\nF2 In questa fase di oscuramento parziale la parte illuminata diventa nera. {S2}\nnero | oscuramento parziale | Luna | prima: scintilla | dopo: buio quasi totale\nF3 La luce del Sole deve poi attraversare tutta l'atmosfera terrestre. {S1}\nrosso | atmosfera terrestre | Luna | prima: luce bianca | dopo: luce rossa\nF4 L'atmosfera piega i raggi solari filtrando tutti i colori tranne il rosso. {S1}\nviola | rifrazione atmosfera | Luna | prima: tutto c'è | dopo: solo il rosso passa\nF5 Di conseguenza la Luna appare finalmente di un bel colore rosso. {S1}\nfiore | luce rossa | Luna | prima: nera scura | dopo: rosso brillante\n",
+"difetti1": [
+"{S2} non ha un valore: togli il numero dalla frase \"La Luna appare nera perché si trova nelle ombre parziali della Terra. {S2}\"",
+"{S2} non ha un valore: togli il numero dalla frase \"In questa fase di oscuramento parziale la parte illuminata diventa nera. {S2}\"",
+"{S1} non ha un valore: togli il numero dalla frase \"La luce del Sole deve poi attraversare tutta l'atmosfera terrestre. {S1}\"",
+"{S1} non ha un valore: togli il numero dalla frase \"L'atmosfera piega i raggi solari filtrando tutti i colori tranne il rosso. {S1}\"",
+"{S1} non ha un valore: togli il numero dalla frase \"Di conseguenza la Luna appare finalmente di un bel colore rosso. {S1}\"",
+"le frasi sono 5, devono essere 8-10",
+"gli atti sono 1, devono essere 4 o 5",
+"eventi che non esistono: luna",
+"qualche immagine usa una parola che non è nella sua frase"
+],
+"nuovo2": "D Perché la Luna diventa prima nera e poi rossa?\nR È un gioco di ombre e di luce filtrata\nA1 causa: il Sole illumina la Terra creando ombre parziali | scena: Luna vicino all'orizzonte\nF1 La Luna si scurisce prima per entrare nelle ombre parziali. {S2}\nbuio | ombra parziale | Luna | prima: luce piena | dopo: buio parziale\nF2 In questa fase di oscuramento parziale la Luna diventa nera. {S3}\nnero | oscuramento parziale | Luna | prima: scintilla | dopo: buio quasi totale\nF3 La luce del Sole deve poi attraversare tutta l'atmosfera terrestre. {S1}\nrosso | atmosfera terrestre | Luna | prima: luce bianca | dopo: luce rossa\nF4 L'atmosfera piega i raggi solari filtrando tutti i colori tranne il rosso. {S1}\nviola | rifrazione atmosfera | Luna | prima: tutto c'è | dopo: solo il rosso passa\nF5 La Terra riflette anche la luce creando bande luminose variabili. {S4}\nverde | rifrazione acqua | Luna | prima: buio totale | dopo: strie verdi\nF6 Queste bande possono cambiare colore se ci sono foreste o acqua. {S4}\nverde | rifrazione foreste | Luna | prima: buio totale | dopo: strie verdi scure\nF7 L'atmosfera riduce l'intensità della luce bianca diretta. {S1}\ngiallo | rimbalzo atmosfera | Luna | prima: luce bianca | dopo: luce arancione\nF8 Questo riduce la visibilità dei colori blu e verdi. {S1}\ngiallo | rimbalzo atmosfera | Luna | prima: luce bianca | dopo: luce arancione\nF9 Il rosso rimane l'unico colore visibile in questa condizione. {S1}\nrosso | rimbalzo atmosfera | Luna | prima: luce bianca | dopo: solo rosso passa\nF10 Di conseguenza la Luna appare finalmente di un bel colore rosso. {S1}\nfiore | luce rossa | Luna | prima: nera scura | dopo: rosso brillante\n",
+"difetti2": [
+"{S2} non ha un valore: togli il numero dalla frase \"La Luna si scurisce prima per entrare nelle ombre parziali. {S2}\"",
+"{S3} non ha un valore: togli il numero dalla frase \"In questa fase di oscuramento parziale la Luna diventa nera. {S3}\"",
+"{S1} non ha un valore: togli il numero dalla frase \"La luce del Sole deve poi attraversare tutta l'atmosfera terrestre. {S1}\"",
+"{S1} non ha un valore: togli il numero dalla frase \"L'atmosfera piega i raggi solari filtrando tutti i colori tranne il rosso. {S1}\"",
+"{S4} non ha un valore: togli il numero dalla frase \"La Terra riflette anche la luce creando bande luminose variabili. {S4}\"",
+"{S4} non ha un valore: togli il numero dalla frase \"Queste bande possono cambiare colore se ci sono foreste o acqua. {S4}\"",
+"{S1} non ha un valore: togli il numero dalla frase \"L'atmosfera riduce l'intensità della luce bianca diretta. {S1}\"",
+"{S1} non ha un valore: togli il numero dalla frase \"Questo riduce la visibilità dei colori blu e verdi. {S1}\"",
+"{S1} non ha un valore: togli il numero dalla frase \"Il rosso rimane l'unico colore visibile in questa condizione. {S1}\"",
+"{S1} non ha un valore: togli il numero dalla frase \"Di conseguenza la Luna appare finalmente di un bel colore rosso. {S1}\"",
+"gli atti sono 1, devono essere 4 o 5",
+"eventi che non esistono: luna",
+"qualche immagine usa una parola che non è nella sua frase"
+]
+},
+"Perché i calcoli astronomici dovevano essere ripetuti?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: I calcoli astronomici dovevano essere ripetuti perché le teorie sui movimenti del Sole e della Luna miglioravano col tempo.\n1. L'orbita della Luna non è dritta ma leggermente ellittica, quindi la sua distanza dalla Terra cambia e l'eclissi non è sempre totale. [3]\n2. Questa distanza variabile fa sì che il percorso dell'ombra sulla Terra sia complesso e dipenda da condizioni precise. [4]\n3. Per prevedere correttamente l'eclissi in quelle aree ristrette, gli astronomi devono analizzare tutte le condizioni al contorno. [5]\n4. Fino a tempi recenti, i calcoli esatti del percorso dell'eclissi erano spesso oggetto di dibattito e incertezza. [6]\n5. Gli astronomi quindi ritenevano che i calcoli iniziali fossero quasi corretti, ma dovevano essere riprovati perché le loro teorie sui movimenti lunari e solari stavano migliorando progressivamente. [7]\n",
+"frasi1": "Perché i calcoli astronomici dovevano essere ripetuti? | 0\nL'orbita della Luna è ellittica, quindi la sua distanza dalla Terra non è mai costante. | 3\nPer questo motivo l'eclissi non è sempre totale e dipende da condizioni precise. | 4\nGli astronomi devono analizzare tutte le condizioni al contorno per le previsioni professionali. | 5\nFino a tempi recenti i calcoli esatti del percorso dell'eclissi erano spesso oggetto di dibattito. | 6\nGli astronomi ritenevano che i risultati iniziali fossero privi di errori apprezzabili. | 7\nTuttavia i calcoli dovevano essere ripetuti perché le teorie sui movimenti lunari e solari miglioravano progressivamente. | 7\n",
+"dif_frasi1": [],
+"vecchio1": "{\"youtubeTitle\": \"Perché si ricalcano le eclissi solari ogni volta?\", \"description\": \"Anche le leggi scientifiche non sono mai statiche. Scopri come l'errore umano influisce sui calcoli astronomici più precisi.\", \"tags\": [\"eclissi solare\", \"astronomia\", \"calcoli scientifici\", \"sistema solare\", \"teoria lunare\", \"scienza\", \"fatti veri\"], \"lines\": [\"Le leggi scientifiche cambiano col tempo anche se sembrano fisse.\", \"Gli astronomi pensavano che i calcoli fossero perfetti da subito.\", \"Ma i risultati dovevano essere ricontrollati alle nuove teorie.\", \"Migliorarono le conoscenze sui movimenti lunari e solari.\", \"Solo così si garantirono previsioni precise e aggiornate.\", \"Nessuna scienza è mai definitiva finché non si ricomincia.\", \"Seguici per svelare altri segreti del sistema solare.\"]}\n",
+"critico": "{\"score\": 7, \"feedback\": \"Il gancio è debole: apri con il numero dei 243 giorni.\"}\n",
+"notaio": "S1 | 3 | orbita della Luna | forma | ellittica | la distanza Terra-Luna varia\nS2 | 3 | orbita della Luna | forma | ellittica | la distanza Terra-Luna non è costante\nS3 | 5 | previsioni professionali | metodo | calcolo rigoroso | servono condizioni al contorno precise\nS4 | 6 | calcoli astronomici | status | oggetto di dibattito | fino a tempi recenti erano discutibili\nS5 | 7 | risultati dei calcoli | azione | ripetuti | perché le teorie lunari e solari miglioravano nel tempo\n",
+"schede": [
+{
+"n": 1,
+"fonte": 3,
+"soggetto": "orbita della Luna",
+"proprieta": "forma",
+"valore": "",
+"dice": "la distanza Terra-Luna varia"
+},
+{
+"n": 2,
+"fonte": 3,
+"soggetto": "orbita della Luna",
+"proprieta": "forma",
+"valore": "",
+"dice": "la distanza Terra-Luna non è costante"
+},
+{
+"n": 3,
+"fonte": 5,
+"soggetto": "previsioni professionali",
+"proprieta": "metodo",
+"valore": "",
+"dice": "servono condizioni al contorno precise"
+},
+{
+"n": 4,
+"fonte": 6,
+"soggetto": "calcoli astronomici",
+"proprieta": "status",
+"valore": "",
+"dice": "fino a tempi recenti erano discutibili"
+},
+{
+"n": 5,
+"fonte": 7,
+"soggetto": "risultati dei calcoli",
+"proprieta": "azione",
+"valore": "",
+"dice": "perché le teorie lunari e solari miglioravano nel tempo"
+}
+],
+"catena": "RISPOSTA: I calcoli astronomici dovevano essere ripetuti perché le teorie miglioravano e ciò richiedeva ricalcoli per essere precisi.\n\n1. La distanza tra Terra e Luna non è sempre uguale, ma cambia continuamente (S2).\n2. Questa variazione della distanza rende impossibile avere previsioni accurate senza dati molto dettagliati (S3).\n3. Per ottenere quei dati necessari si dovevano fare calcoli sempre nuovi (S1).\n4. Questa necessità di ricontrollare tutto era dovuta al fatto che le teorie lunari e solari erano sempre più raffinate nel tempo (S5).\n5. Di conseguenza, i vecchi calcoli sembravano errati proprio perché non tenevano conto delle nuove conoscenze (S4).\n",
+"nuovo1": "D Perché i calcoli astronomici dovevano essere ripetuti?\nR Le teorie lunari si raffinavano nel tempo\nA1 causa: la distanza Terra-Luna varia | scena: vista dall'orbita\nF1 La distanza tra Terra e Luna non è costante.\n{S2}\nvaria | distanza Terra-Luna | cambia | prima: distanza media | dopo: distanza variabile\nA2 causa: servono condizioni al contorno precise | scena: mappa orbitale\nF2 Per previsioni accurate servono dati molto dettagliati.\n{S3}\ndettagli | dati meteorologici | mirano | prima: mappa generica | dopo: mappa dettagliata\nA3 causa: le teorie miglioravano nel tempo | scena: grafico storico\nF3 Le teorie lunari e solari erano sempre più raffinate.\n{S5}\nmigliorano | precisione teorica | sale | prima: teorie semplici | dopo: teorie complesse\nA4 causa: i vecchi calcoli diventano errati | scena: confronto numeri\nF4 I vecchi calcoli sembravano errati per omissione.\n{S4}\nerrati | vecchi calcoli | divergono | prima: dati pari | dopo: dati diversi\nA5 cause: i ricalcoli rendono i risultati corretti | scena: nuovo calcolo\nF5 I nuovi ricalcoli correggono gli errori precedenti.\n{S1}\ncorregge | nuovi dati | aggiornano | prima: errore evidente | dopo: calcolo corretto\n",
+"difetti1": [
+"le frasi sono 5, devono essere 8-10",
+"eventi che non esistono: aggiornano, cambia, divergono, mirano",
+"qualche immagine usa una parola che non è nella sua frase"
+],
+"nuovo2": "D Perché i calcoli astronomici dovevano essere ripetuti?\nR Le teorie lunari si raffinavano nel tempo\nA1 causa: la distanza Terra-Luna varia | scena: vista dall'orbita\nF1 La distanza tra Terra e Luna non è costante.\n{S2}\nvaria | distanza Terra-Luna | cambia | prima: distanza media | dopo: distanza variabile\nA2 causa: servono condizioni al contorno precise | scena: mappa orbitale\nF2 Per previsioni accurate servono dati molto dettagliati.\n{S3}\ndettagli | dati meteorologici | mirano | prima: mappa generica | dopo: mappa dettagliata\nA3 causa: le teorie miglioravano nel tempo | scena: grafico storico\nF3 Le teorie lunari e solari erano sempre più raffinate.\n{S5}\nmigliorano | precisione teorica | sale | prima: teorie semplici | dopo: teorie complesse\nA4 causa: i vecchi calcoli diventano errati | scena: confronto numeri\nF4 I vecchi calcoli sembravano errati per omissione.\n{S4}\nerrati | vecchi calcoli | divergono | prima: dati pari | dopo: dati diversi\nA5 cause: i ricalcoli rendono i risultati corretti | scena: nuovo calcolo\nF5 I nuovi ricalcoli correggono gli errori precedenti.\n{S1}\ncorregge | nuovi dati | aggiorna | prima: errore evidente | dopo: calcolo corretto\nA6 causa: la distanza continua a cambiare | scena: orbita lunare\nF6 La distanza continua a cambiare mentre orbita la Luna.\n{S2}\norbita | distanza Terra-Luna | aumenta | prima: apogeo | dopo: perigeo\nA7 causa: servono sempre nuovi dati precisi | scena: tabella dati\nF7 Servono sempre nuovi dati per aggiornare i calcoli.\n{S3}\naggiorna | dati astronomici | si inseriscono | prima: tabella vecchia | dopo: tabella aggiornata\nA8 causa: le teorie si evolvono costantemente | scena: evoluzione teoria\nF8 Le teorie si evolvono costantemente nei secoli.\n{S5}\nevolve | conoscenza astronomica | progredisce | prima: teoria antica | dopo: teoria moderna\nA9 causa: i calcoli vecchi non bastano più | scena: confronto tempo\nF9 I calcoli vecchi non bastano più nel tempo.\n{S4}\ninvecchiano | calcoli astronomici | scadono | prima: risultati validi | dopo: risultati obsoleti\nA10 causa: ricalcolare è l'unica via certa | scena: nuovo calcolatore\nF10 Ricalcolare è l'unica via certa per la precisione.\n{S1}\nricalcola | nuove teorie | convergono | prima: dati dispersi | dopo: calcolo preciso\nA11 causa: il metodo richiede costante verifica | scena: processo verifica\nF11 Il metodo richiede costante verifica della Luna.\n{S1}\nverifica | orbita lunare | si ripete | prima: calcolo singolo | dopo: serie di calcoli\nA12 causa: la variazione impone nuovo lavoro | scena: fatica lavoro\nF12 La variazione impone nuovo lavoro per i calcoli.\n{S2}\nimponi | distanza variabile | richiede | prima: lavoro minimo | dopo: lavoro massiccio\nA13 causa: ogni giorno serve un nuovo dato | scena: flusso dati\nF13 Ogni giorno serve un nuovo dato per l'orbita.\n{S3}\nnuovo | dato astronomico | entra | prima: database vuoto | dopo: database popolato\nA14 causa: la precisione dipende dal ricalcolo | scena: risultato finale\nF14 La precisione dipende dal ricalcolo continuo.\n{S5}\ndipende | ricalcolo | garantisce | prima: approssimazione | dopo: precisione assoluta\nA15 causa: la Luna cambia sempre la situazione | scena: movimento Luna\nF15 La Luna cambia sempre la situazione orbitale.\n{S1}\ncambia | posizione Luna | si",
+"difetti2": [
+"le frasi sono 15, devono essere 8-10",
+"gli atti sono 15, devono essere 4 o 5",
+"eventi che non esistono: aggiorna, aumenta, cambia, convergono",
+"qualche immagine usa una parola che non è nella sua frase"
+]
+}
+}

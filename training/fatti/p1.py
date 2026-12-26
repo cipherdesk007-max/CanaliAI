@@ -168,7 +168,8 @@ def leggi_frasi(raw, t):
         m = re.match(r'\s*(?:\d+[.)]\s*|[-*]\s*)?(.+?)\s*\|\s*\[?(\d+(?:\s*[,e]\s*\d+)*)\]?\s*$', l)
         if m and re.search(r'\w{2}', m[1]): out.append((m[1].strip(' "'), [int(x) for x in re.findall(r'\d+', m[2]) if 1 <= int(x) <= len(t['facts'])]))
     return out
-def stessa(a, b): return S.similar(a, b) or G.jaccard(S.content(a), S.content(b)) > 0.5
+ORD = {'prima', 'seconda', 'terza', 'primo', 'secondo', 'terzo', 'due', 'tre', 'altra', 'altro', 'nuovo', 'non', 'mai', 'senza'}   # "una seconda volta" e' un passo nuovo, non una ripetizione
+def stessa(a, b): return ORD & set(re.findall(r'\w+', S.fold(a))) == ORD & set(re.findall(r'\w+', S.fold(b))) and (S.similar(a, b) or G.jaccard(S.content(a), S.content(b)) > 0.5)
 def difetti_frasi(F, t):
     out = []; bad = set()
     if not 5 <= len(F) <= 9: out.append(f'le frasi sono {len(F)}, devono essere 6-8')
