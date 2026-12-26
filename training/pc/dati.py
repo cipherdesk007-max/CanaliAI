@@ -104,12 +104,19 @@ def _voci(s):
     return quaderno.dal_vecchio(vecchie, REGOLE.stat().st_mtime if REGOLE.exists() else 0)
 
 
+def _vietate(voci, dal_telefono):
+    """Quelle segnate dall'iPhone, più le chiare che non sono ancora passate di là."""
+    accese = {quaderno.chiave(v["testo"]): v["testo"] for v in quaderno.righe(voci) if v.get("attiva", True)}
+    dette = [str(x) for x in dal_telefono if quaderno.chiave(str(x)) in accese] if isinstance(dal_telefono, list) else []
+    return dette + [t for k, t in accese.items() if quaderno.contro_protezioni(t) and k not in {quaderno.chiave(x) for x in dette}]
+
+
 def impostazioni():
     s = leggi_json(REGOLE, {})
     s = s if isinstance(s, dict) else {}
     voci = _voci(s)
     return {"v": 2, "regole": [{"id": v["id"], "testo": v["testo"], "attiva": bool(v.get("attiva", True))} for v in quaderno.righe(voci)],
-            "voci": voci, "vietate": [str(x) for x in s.get("vietate", [])], "file_spenti": [str(x) for x in s.get("file_spenti", [])]}
+            "voci": voci, "vietate": _vietate(voci, s.get("vietate")), "file_spenti": [str(x) for x in s.get("file_spenti", [])]}
 
 
 def _salva(**cambi):
@@ -149,7 +156,7 @@ def unisci_iphone(testo):
     with _quaderno:
         s = impostazioni()
         voci = quaderno.unisci(s["voci"], d["voci"])
-        vietate = [str(x) for x in d["vietate"]] if isinstance(d.get("vietate"), list) else s["vietate"]
+        vietate = _vietate(voci, d["vietate"] if isinstance(d.get("vietate"), list) else s["vietate"])
         if voci == s["voci"] and vietate == s["vietate"]:
             return False
         _salva(voci=voci, vietate=vietate)

@@ -14,7 +14,12 @@ extension ChatStore {
     /// true = era sulle regole e ho gia' risposto. La chiama `invia`, prima della coda.
     func regole(_ testo: String, in c: UUID, store: AppStore) -> Bool {
         let s = RulesStore.shared
-        func di(_ t: String, _ apri: RegoleAperte.Cosa? = nil) -> Bool {
+        s.unisciColMac()
+        let com = s.libro
+        func di(_ t: String, _ dopo: RegoleAperte.Cosa? = nil) -> Bool {
+            // se non e' cambiato niente, "annulla" non deve disfare una cosa di prima
+            var apri = dopo
+            if case .fatta? = dopo, s.libro == com { apri = nil }
             scrivi(testo, in: c)
             ContestoChat.$conversazione.withValue(c) { post(t) }
             Self.regoleAperte[c] = apri.flatMap { k in ultimoDetto(c).map { RegoleAperte(messaggio: $0, cosa: k) } }
@@ -33,8 +38,8 @@ extension ChatStore {
                 }
             case .tutte:
                 if ComandoPiano.leggi(testo) == .si {
-                    s.cambia { l in for r in l.righe(nil) + (canale.map { l.righe($0.id.uuidString) } ?? []) { l.accendi(r.id, false) } }
-                    return di("Le ho spente tutte, non cancellate: le riaccendi in Impostazioni > Regole.")
+                    s.cambia { $0.unPasso("spente tutte") { l in for r in l.righe(nil) + (canale.map { l.righe($0.id.uuidString) } ?? []) { l.accendi(r.id, false) } } }
+                    return di("Le ho spente tutte, non cancellate: le riaccendi in Impostazioni > Regole. Se ci ripensi scrivi \"annulla\".", .fatta)
                 }
                 if ComandoPiano.leggi(testo) == .no || ComandoRegole.ripensa(testo) { return di("Va bene, restano.") }
             default: break
@@ -83,10 +88,9 @@ extension ChatStore {
     private func aggiungi(_ l: [String], _ d: ComandoRegole.Dove?, _ canale: Channel?) -> String {
         let s = RulesStore.shared, dove = d == .tutti ? nil : canale
         var out: [String] = [], nuove: [String] = []
-        for t in l {
-            if let v = SicurezzaRegole.vieta(t) { out.append("\"\(t)\" non la posso mettere: \(v)."); continue }
-            if s.cambia({ $0.aggiungi(t, canale: dove?.id.uuidString, nome: dove?.title) }) != nil { nuove.append(t) }
-        }
+        for t in l { if let v = SicurezzaRegole.vieta(t) { out.append("\"\(t)\" non la posso mettere: \(v).") } else { nuove.append(t) } }
+        // la prima dell'elenco comanda di piu': ognuna va in cima, quindi si parte dall'ultima
+        s.cambia { $0.unPasso("aggiunte \(nuove.count) regole") { b in for t in nuove.reversed() { b.aggiungi(t, canale: dove?.id.uuidString, nome: dove?.title) } } }
         if !nuove.isEmpty {
             let q = dove.map { "per \($0.title)" } ?? "per tutti i canali"
             out.insert(nuove.count == 1 ? "Fatto. Da adesso, \(q), vale la regola: \"\(nuove[0])\". \(Self.chi(nuove[0]))"
@@ -135,6 +139,7 @@ extension ChatStore {
         if trovate.count > 1 { return di(quale(trovate.map(\.testo)), nil) }
         let serie = ComandoRegole.trova(t, in: RegolaDiSerie.tutte.map { ($0, s.libro.serie($0.id, k)?.testo ?? $0.testo) })
         if serie.count == 1 {
+            if s.libro.serie(serie[0].id, k)?.attiva == false { return di("E' gia' spenta: \"\(serie[0].testo)\". Per riaccenderla: \"riaccendi la regola su…\".", nil) }
             s.cambia { $0.cambiaSerie(serie[0], canale: k, nome: c?.title, attiva: false) }
             return di("Era una regola dell'app: \"\(serie[0].testo)\". L'ho spenta\(c.map { " per \($0.title)" } ?? ""). Se ci ripensi scrivi \"annulla\".", .fatta)
         }
@@ -148,7 +153,7 @@ extension ChatStore {
         let spente = visibili(c).filter { !$0.attiva }, r = ComandoRegole.trova(t, in: spente.map { ($0, $0.testo) })
         if r.count == 1 { s.cambia { $0.accendi(r[0].id, true) }; return di("Riaccesa: \"\(r[0].testo)\". \(Self.chi(r[0].testo))", .fatta) }
         let serie = ComandoRegole.trova(t, in: RegolaDiSerie.tutte.filter { s.libro.serie($0.id, k) != nil }.map { ($0, $0.testo) })
-        if serie.count == 1 { s.cambia { l in l.comePrima(serie[0], canale: k); if l.serie(serie[0].id, k) != nil { l.comePrima(serie[0], canale: nil) } }; return di("Rimessa com'era: \"\(serie[0].testo)\".", .fatta) }
+        if serie.count == 1 { s.cambia { $0.unPasso("rimessa com'era \"\(serie[0].testo)\"") { l in l.comePrima(serie[0], canale: k); if l.serie(serie[0].id, k) != nil { l.comePrima(serie[0], canale: nil) } } }; return di("Rimessa com'era: \"\(serie[0].testo)\".", .fatta) }
         return di(r.count > 1 ? quale(r.map(\.testo)) : "Non trovo una regola spenta su \"\(t)\". Scrivi \"che regole hai?\" per vederle.", nil)
     }
 }

@@ -17,7 +17,7 @@ func descrivi(_ s: String) -> String {
         case .paroleGancio(let n, _): "gancio \(n)"
         case .paroleCartello(let n): "cartello \(n)"
         case .caratteriTitolo(let n): "titolo \(n)"
-        case .hashtag(let n): "hashtag \(n)"
+        case .hashtag(let n, _): "hashtag \(n)"
         case .domanda(let d): "domanda \(d.rawValue)"
         case .musica(let m): m ? "musica" : "senzaMusica"
         case .atmosfera(let m): "atmosfera \(m.rawValue)"

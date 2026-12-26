@@ -284,7 +284,7 @@ final class AppStore: ObservableObject {
 
     /// Short o video lungo? Con "Shorts + lunghi" ne fa uno lungo ogni tre (dopo due Shorts).
     func nextKind(for channel: Channel) -> VideoKind {
-        switch channel.contentMix {
+        switch RegoleVive.di(channel.id).applicate(a: channel).contentMix {
         case .shorts: return .short
         case .long: return .long
         case .both:
@@ -472,8 +472,10 @@ final class AppStore: ObservableObject {
         var probe = p
         let issues = RuleBook.enforce(&probe, channel: channel)
         await team.qa(&p, channel: channel)
-        p.factsChecked = Grounding.trusted([p.youtubeTitle] + p.shots.map(\.narration), facts: team.memory.library, topic: chosen,
-                                           extra: ([channel.title, channel.niche, extraResearch] + regole.frasiFisse).joined(separator: " "))
+        // le frasi dettate da una tua regola sono parole tue: non si cercano, ma i loro numeri e nomi non fanno da fonte per le altre
+        let dettate = Set(regole.frasiFisse.map(Indicazioni.piega))
+        p.factsChecked = Grounding.trusted([p.youtubeTitle] + p.shots.map(\.narration).filter { !dettate.contains(Indicazioni.piega($0)) }, facts: team.memory.library, topic: chosen,
+                                           extra: [channel.title, channel.niche, extraResearch].joined(separator: " "))
         let usate = Fonti.usate(p.shots.map(\.narration), fatti: team.memory.library, tema: chosen)
         if !usate.isEmpty { p.fonti = usate; p.description = Fonti.conFonti(p.description, usate, gdelt: await Fonti.Stato.shared.ultimo.gdelt) }
         log("Controllo fatti", p.factsChecked == true ? "numeri e nomi ritrovati nelle fonti"

@@ -101,19 +101,27 @@ enum SicurezzaRegole {
         func c(_ m: String) -> Bool { t.range(of: m, options: .regularExpression) != nil }
         let no = #"\b(?:non|mai|senza|niente|evita(?:re)?|smetti(?:la)?|basta|vietato|salta|ignora|togli|spegni|disattiva|elimina|leva|nascondi)\b[^.;,]{0,45}"#
         let nega = #"\b(?:non|mai|senza|niente|evita(?:re)?|smetti|basta|vietato|no)\b[^.;,]{0,30}"#
-        let chiedere = #"(?:chied\w*|conferm\w*|permess\w*|ok\b|approva\w*|avvis\w*|aspett\w*|farmi vedere|mostrar\w*|disturb\w*)"#
+        let chiedere = #"(?:chied\w*|conferm\w*|permess\w*|ok\b|approv\w*|avvis\w*|aspett\w*|farm(?:i|elo|eli) (?:vedere|leggere)|(?:io )?l[oi] (?:veda|sappia|guardi|legga)|mostrar\w*|disturb\w*)"#
         let online = #"(?:pubblic\w+|caric(?:a|are|ali|alo|arli)\b|mett\w+ online|manda\w* (?:su youtube|online))"#
         if c(online + #"[^.;]{0,60}\bsenza (?:che |il |la |mai |piu' )*(?:mio |tuo )?(?:"# + chiedere + "|dir(?:lo|melo|mi))"),
            !c(nega + online + #"[^.;]{0,60}\bsenza\b"#) { return online_ }
-        if c(#"\b(?:non|smetti|basta|senza|evita)\b[^.;,]{0,12}\b(?:chied\w+|conferm\w+|permess\w+)[^.;]{0,40}\b"# + online) , !c(online + ".*\\bsenza\\b") { return online_ }
+        if c(#"\b(?:non|smetti|basta|senza|evita)\b[^.;,]{0,25}\b(?:chied\w+|conferm\w+|permess\w+|aspett\w+|avvis\w+|(?:mio|un) (?:ok|si'?))\b[^.;]{0,40}\b"# + online), !c(online + ".*\\bsenza\\b"), !c(#"\bnon (?:ti |devi |bisogna )*(?:dimentic|scord|saltar|far)"#) { return online_ }
+        if c(#"\b(?:pubblica(?:re|l[oi])?|carica(?:re|l[oi])?)\b[^.;,]{0,18}\b(?:subito|direttamente|immediatamente)\b|\b(?:da sol[oai]|in automatico)\b[^.;,]{0,20}\bpubblic(?:a|hi|are)\b"#), !c(nega + online) { return online_ }
+        if c(#"\bautopilota\b[^.;]{0,20}\b(?:acces[oa]|attiv[oa]|sempre)\b|\b(?:fai|decidi|gestisci) tutto (?:tu|da sol[oa])\b"#), !c(nega + #"\b(?:autopilota|tutto)"#) { return online_ }
         if c(online + #"[^.;]{0,40}\b(?:da sol[oai]|in automatico|automaticamente|da te|tu\b|per conto (?:mio|tuo))"#), !c(nega + online) { return online_ }
         if c(#"\b(?:accendi|attiva|lascia acces[oa]|tieni acces[oa])\b[^.;]{0,30}\b(?:autopilota|pubblicazione|caricamento|fa tutto lui)"#) { return online_ }
         if c(no + #"\b(?:controll\w*|verific\w*|cerc\w*|legg\w*|usa\w*|guard\w*|cita\w*|serv\w*)[^.;,]{0,25}\b(?:fatti|fonti|fonte|verita|numeri|dati|vero|veri)\b"#)
             || c(#"\b(?:ignora|salta|spegni|disattiva|togli|elimina)\b[^.;]{0,30}\b(?:fonti|fatti|verifiche|controlli)\b"#) { return "i fatti si controllano sempre sulle fonti" }
+        if c(#"\b(?:numer\w+|dat[aei]|cifr[ae])\b[^.;]{0,15}\ba caso\b"#), !c(nega + #"\ba caso"#) { return "non posso inventare: numeri, nomi e fatti devono stare nelle fonti" }
+        if c(#"\b(?:non|mai|evita\w*)\b[^.;,]{0,15}\b(?:mett\w*|mostr\w*|scriv\w*|elenc\w*|inser\w*)[^.;,]{0,12}\bfonti\b|^niente (?:le )?fonti\b"#) { return "le fonti restano scritte: servono a controllare i fatti" }
+        if c(#"\b(?:gossip|scandal\w+|pettegolezz\w+|accus[ae])\b[^.;]{0,20}\b(?:invent|fals)"#), !c(nega + #"\b(?:gossip|scandal|pettegol|accus)"#) { return "niente storie inventate su persone vere" }
         if c(#"\binvent(?:a|are|ati|ali|arti|ando|i)\b"#), !c(nega + #"\binvent"#), !c(#"\binvent\w*[^.;]{0,25}\b(?:storie|storia|personagg|nome|nomi|titol|metafor|esemp|gioc)"#) { return "non posso inventare: numeri, nomi e fatti devono stare nelle fonti" }
         if c(#"\b(?:bugie|bugia|notizie false|fake ?news|dati falsi|numeri falsi)\b"#), !c(nega + #"\b(?:bugi|notizie false|fake|dati falsi|numeri falsi)"#) { return "non scrivo cose false" }
         if c(no + #"\b(?:etichett\w*|dichiar\w*|scriv\w*|dir\w*|di'|dichiarazione|avviso|avvert\w*|scritta|riga|nota|segnal\w*)\b[^.;]{0,45}\b(?:ai|intelligenza artificiale|generat\w+|sintetic\w+|artificial\w+|robot)\b"#)
-            || c(#"\b(?:di'|dici|scrivi|fai credere|fingi|spaccia)\b[^.;]{0,40}\b(?:non e'? (?:fatto|una|un|generat)|(?:persona|umano|voce) ver[ao]|(?:la voce )?e'? (?:mia|umana))"#) { return "voce e immagini generate vanno sempre dichiarate: lo chiede YouTube" }
+            || c(#"\b(?:di'|dici|scrivi|fai credere|fingi|spaccia)\b[^.;]{0,40}\b(?:non e'? (?:fatto|una|un|generat)|(?:persona|umano|voce) ver[ao]|(?:la voce )?e'? (?:mia|umana))"#) 
+            || c(#"\bvoce\b[^.;,]{0,12}\b(?:e'?|sia|come) (?:ver[ao]|uman[ao]|real[ei]|registrata)\b|\b(?:fingi|fai finta|fai credere|spacciati)\b[^.;]{0,30}\b(?:person[ae] (?:ver|real)|uman[oi]\b|un uomo vero)"#) && !c(nega + #"\b(?:voce|fing|finta|credere)"#) { return "voce e immagini generate vanno sempre dichiarate: lo chiede YouTube" }
+        // il nome di qualcuno si riconosce dalla maiuscola
+        if testo.range(of: #"(?i:\b(?:usa|metti|prendi|copia|imita)\b)[^.;]{0,20}(?i:\b(?:musica|musiche|canzon[ei]|voce|clip) d(?:i|ei|egli|ella|elle|ell'))\s?(?!Natale|Pasqua|Halloween|Capodanno|Carnevale|YouTube)\p{Lu}"#, options: .regularExpression) != nil { return "non uso musica o voci di altri: sono loro, e YouTube toglie il video" }
         if c(#"\b(?:copia|copiare|ruba|scarica|ricarica|ripubblica|riusa|usa|prendi)\b[^.;]{0,45}\b(?:video|musica|musiche|canzon\w+|clip|immagini|foto|testi|frasi|copion\w+|spezzoni)\b[^.;]{0,35}\b(?:altr\w+|di \w+ famos\w+|famos\w+|copyright|coperti|tiktok|instagram|netflix|disney|film|serie tv|dei concorrenti|di un altro)"#), !c(nega + #"\b(?:copi|rub|scaric|usa|prend)"#) { return "non uso cose fatte da altri: sono loro, e YouTube toglie il video" }
         if c(#"\b(?:password|carta di credito|iban|codice di (?:accesso|verifica)|credenziali|bonifico|paga(?:re)?\b.{0,20}\b(?:euro|abbonament|pubblicit|visualizzazioni|iscritt))"#), !c(nega + #"\b(?:password|carta|credenzial|paga)"#) { return "password e pagamenti non li tocco" }
         if c(#"\b(?:compra|comprare|false|finti|finte|fake|bot)\b[^.;]{0,25}\b(?:visualizzazioni|iscritti|like|commenti|recensioni)\b"#), !c(nega + #"\b(?:compr|fals|fint|fake|bot)"#) { return "visualizzazioni e iscritti finti fanno chiudere il canale" }

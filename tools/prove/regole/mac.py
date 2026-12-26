@@ -22,11 +22,20 @@ if cosa == "id":
     print(quaderno.id_dal_testo(arg))
 elif cosa == "blocco":
     print(dati.testo_regole())
+elif cosa == "finestra":
+    # la finestra e' aperta da prima (arg = com'era), il telefono intanto ha cambiato: si salva una regola nuova
+    viste = json.loads(arg)
+    cavo()
+    assert dati.salva_regole([{"testo": "Scritta a finestra aperta"}] + viste, viste) is None
+    cavo()
+    print([r["testo"] for r in dati.impostazioni()["regole"]])
+elif cosa == "mostra":
+    print(json.dumps(ora, ensure_ascii=False))
 else:
     if cosa in ("aggiungi", "solo-mac"):
-        assert dati.salva_regole([{"testo": arg}] + ora, [r["id"] for r in ora]) is None
+        assert dati.salva_regole([{"testo": arg}] + ora, ora) is None
     if cosa == "togli":
-        assert dati.salva_regole([r for r in ora if r["testo"] != arg], [r["id"] for r in ora]) is None
+        assert dati.salva_regole([r for r in ora if r["testo"] != arg], ora) is None
     if cosa != "solo-mac":
         cavo()
     print([r["testo"] for r in dati.impostazioni()["regole"]])

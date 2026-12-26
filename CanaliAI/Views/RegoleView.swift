@@ -3,6 +3,7 @@ import SwiftUI
 /// Impostazioni > Regole, e Canali > canale > Regole. Righe da accendere, spostare, cambiare e cancellare, testo libero, regole dell'app e protezioni.
 struct RegoleView: View {
     @EnvironmentObject private var store: AppStore
+    @Environment(\.scenePhase) private var fase
     @ObservedObject private var s = RulesStore.shared
     /// nil = tutti i canali.
     @State private var canale: UUID?
@@ -52,6 +53,7 @@ struct RegoleView: View {
         }
         .onAppear { s.unisciColMac(); libero = s.libro.testo(k) }
         .onDisappear(perform: salvaLibero)
+        .onChange(of: fase) { _, f in if f != .active { salvaLibero() } }     // l'app chiusa mentre scrivi non perde il testo
         .onChange(of: canale) { prima, _ in salvaLibero(prima); libero = s.libro.testo(k) }
         .onChange(of: scrivo) { _, si in if !si { salvaLibero() } }
         .onChange(of: s.libro) { vecchio, l in if !scrivo, libero == vecchio.testo(k) { libero = l.testo(k) } }     // cambiato dal Mac o dalla chat

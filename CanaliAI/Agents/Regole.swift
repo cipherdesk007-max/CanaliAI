@@ -100,6 +100,16 @@ struct LibroRegole: Codable, Equatable {
         if !morte.isEmpty { let via = Set(morte.map(\.id)); voci.removeAll { via.contains($0.id) } }
     }
 
+    /// Piu' cambi chiesti con una frase sola: "annulla" li disfa tutti insieme.
+    @discardableResult
+    mutating func unPasso<T>(_ cosa: String, _ f: (inout LibroRegole) -> T) -> T {
+        let v = Dictionary(voci.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a }), p = passi
+        let r = f(&self)
+        let prima = voci.compactMap { n -> Regola? in guard v[n.id] != n else { return nil }; return v[n.id] ?? { var x = n; x.tolta = true; return x }() }
+        passi = prima.isEmpty ? p : Array((p + [Passo(cosa: passi.count == p.count + 1 ? passi.last!.cosa : cosa, prima: prima)]).suffix(Self.massimoPassi))
+        return r
+    }
+
     /// In cima: in alto comanda di piu', e quello che hai detto per ultimo vince finche' non sposti le righe.
     private func inCima(_ canale: String?) -> Double { (righe(canale).first?.ordine ?? 1) - 1 }
     /// Aggiunge una riga, in cima. Se c'e' gia' (anche spenta) la riaccende e la porta in cima invece di fare un doppione. nil = vuota.

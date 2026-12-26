@@ -252,7 +252,7 @@ extension AppStore {
         // le frasi dettate da te sono parole tue: si controllano le altre
         if p.factsChecked != true, !r.obbligatorie.isEmpty {
             let dette = r.obbligatorie + RegoleVive.di(c.id).frasiFisse, mie = Set(dette.map(Indicazioni.piega)), altre = p.shots.map(\.narration).filter { !mie.contains(Indicazioni.piega($0)) }
-            p.factsChecked = Grounding.trusted([p.youtubeTitle] + altre, facts: team.memory.library, topic: p.topic, extra: ([c.title, c.niche, team.memory.extraResearch] + dette).joined(separator: " "))
+            p.factsChecked = Grounding.trusted([p.youtubeTitle] + altre, facts: team.memory.library, topic: p.topic, extra: ([c.title, c.niche, team.memory.extraResearch] + r.obbligatorie).joined(separator: " "))
         }
         let g = r.problemi(p)
         log("Richieste", g.isEmpty ? "rispettate tutte" : "da guardare: " + g.joined(separator: "; "))
@@ -394,7 +394,7 @@ extension AppStore {
             for a in Commenti.unici(com.compactMap { Commenti.argomento($0.testo) }).filter({ a in !storia.contains { ScriptParser.similar($0, a) } }).prefix(1) {
                 nuove.append(IdeaPiano(testo: a, perche: Piano.motivi(a, lungo: false, canale: c, miei: miei, tendenze: [], richieste: Commenti.quanti(a, com))))
             }
-            let resto = max(0, quante - nuove.count), lunghi = c.contentMix == .long ? resto : c.contentMix == .both ? (nextKind(for: c) == .long || resto >= 3 ? min(1, resto) : 0) : 0
+            let mix = RegoleVive.di(id).applicate(a: c).contentMix, resto = max(0, quante - nuove.count), lunghi = mix == .long ? resto : mix == .both ? (nextKind(for: c) == .long || resto >= 3 ? min(1, resto) : 0) : 0
             await cerca(c, resto - lunghi, lungo: false)
             await cerca(c, lunghi, lungo: true)
         }

@@ -128,6 +128,7 @@ struct RegoleVive {
         if let l = lingua, !c.language.hasPrefix(l.prefix(2)) { c.language = l; c.voiceIdentifier = "" }
         if let m = musica { c.music = m }
         if let n = alGiorno { c.videosPerDay = n }
+        if let l = primo({ x -> Bool? in if case .formato(let l) = x { return l }; return nil })?.0 { c.mix = l ? .long : .shorts }
         if let t = tono { c.tone = t }
         if let a = atmosfera { c.defaultMood = a }
         if let (l, v) = primo({ x -> VideoLook? in if case .look(let l) = x { return l }; return nil }), v.canale || c.lookLocked != true { c.look = l; c.lookLocked = true; c.brandPalette = nil }
@@ -240,9 +241,22 @@ struct RegoleVive {
             p.description = p.description.replacingOccurrences(of: #"!+"#, with: ".", options: .regularExpression)
             for i in p.shots.indices { p.shots[i].title = via(p.shots[i].title); p.shots[i].narration = p.shots[i].narration.replacingOccurrences(of: #"!+"#, with: ".", options: .regularExpression) }
         }
-        if let (n, _) = primo({ x -> Int? in if case .hashtag(let n) = x { return n }; return nil }) {
+        if let ((n, esatti), _) = primo({ x -> (Int, Bool)? in if case .hashtag(let n, let e) = x { return (n, e) }; return nil }) {
             var k = 0
             p.description = Self.togli(#"#[\p{L}\p{N}_]+"#, p.description) { _ in k += 1; return k > n }
+            // "5 hashtag": quelli che mancano si prendono dalle parole chiave del video
+            if esatti, k < n {
+                var nuovi: [String] = []
+                for t in p.tags where k + nuovi.count < n {
+                    let h = "#" + t.split(whereSeparator: { !$0.isLetter && !$0.isNumber }).map { $0.prefix(1).uppercased() + $0.dropFirst() }.joined()
+                    if h.count > 2, !(p.description.split(whereSeparator: \.isWhitespace).map(String.init) + nuovi).contains(where: { ScriptParser.fold($0) == ScriptParser.fold(h) }) { nuovi.append(h) }
+                }
+                if !nuovi.isEmpty {
+                    let d = p.description.components(separatedBy: VideoProject.chaptersMarker), testa = d[0].trimmingCharacters(in: .whitespacesAndNewlines)
+                    let inCoda = testa.split(whereSeparator: \.isWhitespace).last?.hasPrefix("#") == true
+                    p.description = ([testa + (testa.isEmpty ? "" : inCoda ? " " : "\n\n") + nuovi.joined(separator: " ")] + d.dropFirst().map { VideoProject.chaptersMarker + $0 }).joined()
+                }
+            }
         }
         if parametri.tagShorts == false { p.youtubeTitle = ScriptParser.replace(#"\s*#shorts?\b"#, in: p.youtubeTitle, with: "") }
         if let (n, _) = primo({ x -> Int? in if case .caratteriTitolo(let n) = x { return n }; return nil }) {
@@ -330,9 +344,9 @@ struct RegoleVive {
             if ScriptParser.spoken(righe.first ?? "").count > m { return "la prima frase ha piu' di \(m) parole" }
         case .paroleCartello(let n): if p.shots.contains(where: { ScriptParser.spoken($0.title).count > n }) { return "una scritta ha piu' di \(n) parole" }
         case .caratteriTitolo(let n): if p.youtubeTitle.count > n { return "il titolo ha \(p.youtubeTitle.count) caratteri" }
-        case .hashtag(let n):
+        case .hashtag(let n, let esatti):
             let k = p.description.split(whereSeparator: \.isWhitespace).filter { $0.hasPrefix("#") && $0.count > 1 }.count
-            if k > n { return "nella descrizione ci sono \(k) hashtag" }
+            if k > n || esatti && k < n { return "nella descrizione ci sono \(k) hashtag" }
         case .senzaTagShorts: if ScriptParser.find(#"#shorts?\b"#, in: p.youtubeTitle) != nil { return "nel titolo c'e' #Shorts" }
         case .senzaEmoji: if tutte.contains(where: { $0.contains(where: emoji) }) { return "c'e' un'emoji" }
         case .senzaMaiuscole: if senzaUrla(p.youtubeTitle) != p.youtubeTitle { return "nel titolo ci sono parole tutte maiuscole" }
@@ -352,7 +366,7 @@ struct RegoleVive {
         case .lingua(let l): if let k = ScriptParser.language(righe.joined(separator: " ")), !l.hasPrefix(k) { return "il testo non e' nella lingua chiesta" }
         case .ore(let h): if let q = p.publishAt, !h.contains(Calendar.current.component(.hour, from: q)) { return "esce alle \(Calendar.current.component(.hour, from: q))" }
         case .senzaGiorni(let g): if let q = p.publishAt, g.contains(Calendar.current.component(.weekday, from: q)) { return "esce in un giorno che non vuoi" }
-        case .musica, .aSettimana, .alGiorno, .chiediPrima: return nil     // valgono sul canale, non su questo video
+        case .musica, .aSettimana, .alGiorno, .chiediPrima, .formato: return nil     // valgono sul canale, non su questo video
         }
         return nil
     }
@@ -361,7 +375,7 @@ struct RegoleVive {
     func esiti(_ p: VideoProject, richieste r: Indicazioni? = nil, orarioTuo: Bool = false, ai: [String: String] = [:]) -> [EsitoRegola] {
         voci.compactMap { v in
             let l = v.letta
-            let c = l.controlli.filter { if case .durata(_, _, let g) = $0 { return g == nil || g == p.isLong }; return true }
+            let c = l.controlli.filter { if case .durata(_, _, let g) = $0 { return g == nil || g == p.isLong }; if case .formato(let g) = $0 { return g == p.isLong }; return true }
             if c.isEmpty, !l.anchAI { return nil }     // una regola sui lunghi non riguarda uno Short
             if Self.soloChat(v.testo) { return nil }
             func tuo(_ x: Controllo) -> Bool { if cede(x, r) { return true }; if orarioTuo { switch x { case .ore, .senzaGiorni: return true; default: return false } }; return false }

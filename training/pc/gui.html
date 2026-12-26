@@ -234,7 +234,7 @@ function disegnaRegole(lista) {
   $("idee").replaceChildren(...idee.map((x) => el("button", { textContent: x, onclick: () => aggiungi(x) })));
   $("bSalva").disabled = $("bAnnulla").disabled = !mie; $("bDefault").disabled = !lista.length;
 }
-function modifica() { if (!mie) { mie = structuredClone(disegnate || S.regole.regole); viste = mie.map((r) => r.id); } $("bSalva").disabled = $("bAnnulla").disabled = false; }
+function modifica() { if (!mie) { mie = structuredClone(disegnate || S.regole.regole); viste = structuredClone(mie); } $("bSalva").disabled = $("bAnnulla").disabled = false; }
 function aggiungi(testo) {
   modifica();
   if (mie.length >= S.regole.max) return avvisa(`Massimo ${S.regole.max} regole: poche regole chiare funzionano meglio.`, false);

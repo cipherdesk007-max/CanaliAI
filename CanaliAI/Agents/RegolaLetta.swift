@@ -12,7 +12,8 @@ enum Controllo: Hashable {
     /// Secondi. `lungo` nil = tutti i video.
     case durata(minimo: Int?, massimo: Int?, lungo: Bool?)
     case parolePerFrase(Int), paroleGancio(Int, lungo: Int?), paroleCartello(Int), caratteriTitolo(Int)
-    case hashtag(Int), senzaTagShorts, senzaEmoji, senzaMaiuscole, senzaEsclamativi
+    /// `esatti`: proprio quelli ("5 hashtag"), se no al massimo.
+    case hashtag(Int, esatti: Bool), senzaTagShorts, senzaEmoji, senzaMaiuscole, senzaEsclamativi
     case numero, domanda(Dove)
     case tu, voi
     case musica(Bool), atmosfera(VideoMood)
@@ -20,6 +21,8 @@ enum Controllo: Hashable {
     case ore(Set<Int>), senzaGiorni(Set<Int>), aSettimana(Int), alGiorno(Int)
     case lingua(String)
     case chiediPrima
+    /// Solo video lunghi (true) o solo Short (false).
+    case formato(lunghi: Bool)
 
     /// Due controlli dello stesso genere sulla stessa cosa: ne vale uno solo.
     var genere: String {
@@ -41,6 +44,7 @@ enum Controllo: Hashable {
         case .ore: return "ore"
         case .aSettimana, .alGiorno: return "quanti"
         case .lingua: return "lingua"
+        case .formato: return "formato"
         }
     }
     /// Si guarda sul video finito (gli altri si vedono dal calendario, dalla musica, dalla lingua).
@@ -221,8 +225,8 @@ struct RegolaLetta: Hashable {
         // segni e testi di YouTube
         if prendi(no + #"(?:le )?(?:emoji\w*|faccin[ae]|emoticon\w*)\b(?:[^.;,~]{0,30}(?:titol[oi]|descrizion[ei]))?"#) != nil { r.controlli.append(.senzaEmoji) }
         if prendi(no + #"#shorts?\b(?:[^.;,~]{0,20}titol[oi])?|"# + no + #"(?:l')?hashtag shorts?\b(?:[^.;,~]{0,20}titol[oi])?"#) != nil { r.controlli.append(.senzaTagShorts) }
-        if prendi(no + #"(?:gli )?hashtag\b(?:[^.;,~]{0,25}descrizion[ei])?"#) != nil { r.controlli.append(.hashtag(0)) }
-        else if let g = prendi(#"\b(?:(?:massimo|max|al massimo|solo|sempre|non piu'? di|usa|metti) )*"# + numero + #" hashtag\b(?:[^.;,~]{0,25}descrizion[ei])?"#), let k = n(g[1]) { r.controlli.append(.hashtag(k)) }
+        if prendi(no + #"(?:gli )?hashtag\b(?:[^.;,~]{0,25}descrizion[ei])?"#) != nil { r.controlli.append(.hashtag(0, esatti: false)) }
+        else if let g = prendi(#"\b(?:(?:massimo|max|al massimo|solo|sempre|non piu'? di|usa|metti) )*"# + numero + #" hashtag\b(?:[^.;,~]{0,25}descrizion[ei])?"#), let k = n(g[1]) { r.controlli.append(.hashtag(k, esatti: g[0].range(of: #"(?i)massimo|max|piu|più"#, options: .regularExpression) == nil)) }
         if prendi(no + #"(?:\w+ ){0,2}?(?:(?:tutt[oaie] |in |parole |titoli |lettere )*maiuscol\w+)"#) != nil { r.controlli.append(.senzaMaiuscole) }
         if prendi(no + #"(?:i )?punt[oi] esclamativ[oi]\b|"# + no + #"(?:i )?!+"#) != nil { r.controlli.append(.senzaEsclamativi) }
 
@@ -245,6 +249,10 @@ struct RegolaLetta: Hashable {
             else if let g = prendi(testa + minimo + numero + unita + coda), let a = sec(g[1], g[2]), bene(a) { r.controlli.append(.durata(minimo: a, massimo: nil, lungo: ambito(a))) }
             else if c(#"\b(?:video|shorts?|dur\w+|lunghi)\b"#), let g = prendi(testa + #"\b(?:di|circa|durino|durano|durare|sui|da|dura)?\s*(?:circa |sempre |esattamente |sui )?"# + numero + unita + coda), let a = sec(g[1], g[2]), bene(a) { r.controlli.append(.durata(minimo: a * 8 / 10, massimo: a * 12 / 10, lungo: ambito(a))) }
         }
+
+        // che video fare
+        if prendi(no + #"(?:i |dei )?video lunghi\b(?=\s*(?:$|[.,;~]))|\bsolo (?:gli |degli )?(?:shorts?|video (?:corti|brevi))\b(?=\s*(?:$|[.,;~]))"#) != nil { r.controlli.append(.formato(lunghi: false)) }
+        else if prendi(no + #"(?:gli |degli )?shorts?\b(?=\s*(?:$|[.,;~]))|\bsolo (?:i |dei )?video lunghi\b(?=\s*(?:$|[.,;~]))"#) != nil { r.controlli.append(.formato(lunghi: true)) }
 
         // calendario
         let quotidiano = #"(?:\b(?:fai|fanne|pubblica|voglio|carica|solo|massimo|sempre|metti|esca|fare)\b\s*(?:solo |massimo |sempre |al massimo )*)?"#
