@@ -25,5 +25,5 @@ racconta)
   done | tail -45
   # la pila intera del momento piu' occupato
   g=$(for f in "$2"/sonda/*.filo; do echo "$(grep -c "in CanaliAI" "$f") $f"; done | sort -rn | head -1 | cut -d' ' -f2)
-  [ -n "$g" ] && { echo "-- $g"; cut -c1-230 "$g" | head -110; };;
+  [ -n "$g" ] && { echo "-- $g"; cut -c1-230 "$g" | grep -vE "UITrait|_UITrait|load address" | cut -c1-260 | sed -E "s/^[ +!:|]+/ /" | awk '!v[$0]++' | head -400; };;
 esac

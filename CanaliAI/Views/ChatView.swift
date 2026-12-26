@@ -4,6 +4,25 @@ import SwiftUI
 import UniformTypeIdentifiers
 import WebKit
 
+// SOLO PROVA (ramo blocco-prova): quale pezzo della schermata fa girare a vuoto il disegno
+let provaChat = UserDefaults.standard.string(forKey: "provaChat") ?? "0"
+@MainActor enum Battito {
+    static var t: Timer?
+    static func parti() {
+        guard t == nil else { return }
+        let u = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("battito.txt")
+        let k = Timer(timeInterval: 1, repeats: true) { _ in try? "\(Date().timeIntervalSince1970)".write(to: u, atomically: true, encoding: .utf8) }
+        RunLoop.main.add(k, forMode: .common); t = k
+    }
+}
+extension View {
+    @ViewBuilder func selezionabile() -> some View { if provaChat == "3" { self } else { self.textSelection(.enabled) } }
+}
+struct Pila<C: View>: View {
+    @ViewBuilder var c: C
+    var body: some View { if provaChat == "2" { VStack(alignment: .leading, spacing: 18) { c } } else { LazyVStack(alignment: .leading, spacing: 18) { c } } }
+}
+
 /// Chat con l'AI del telefono, nello stile di una chat con un assistente: una conversazione per canale piu' quella generale,
 /// i tuoi messaggi in bolla a destra, le risposte a tutta larghezza, i lavori come schede vive (AttivitaView.swift).
 struct ChatView: View {
@@ -41,7 +60,7 @@ struct ChatView: View {
         NavigationStack {
             contenuto
             .overlay { if elenco { ElencoConversazioni(aperto: $elenco) } }
-            .onAppear { USBLink.shared.start(); chat.collega(store) }
+            .onAppear { USBLink.shared.start(); chat.collega(store); Battito.parti() }
             .onChange(of: eye.url == nil) { collegaPagina() }
             .onChange(of: eye.acting) { if eye.acting { focused = false } }     // parte l'AI: via la tastiera, il pannello torna alto
             .onChange(of: chat.aperta) { vecchia, nuova in
@@ -100,7 +119,7 @@ struct ChatView: View {
         let messaggi = chat.messages.di(chat.aperta)
         return ScrollViewReader { proxy in
             ScrollView {
-                LazyVStack(alignment: .leading, spacing: 18) {
+                Pila {
                     if messaggi.isEmpty { ChatVuota(titolo: qui?.titolo ?? "Chat") }
                     ForEach(messaggi) { m in
                         if let a = m.attivita {
@@ -111,12 +130,15 @@ struct ChatView: View {
                             MessageRow(message: m, browser: $browser).id(m.id)
                         }
                     }
-                    if lavoraQui { StaPensando(attivita: messaggi.last { $0.attivita?.stato == .inCorso }?.attivita).id("working") }
+                    if lavoraQui, provaChat != "4" { StaPensando(attivita: messaggi.last { $0.attivita?.stato == .inCorso }?.attivita).id("working") }
                 }
                 .padding(.horizontal, 16).padding(.vertical, 12)
             }
             .scrollDismissesKeyboard(.interactively)
-            .onChange(of: messaggi.count) { withAnimation { proxy.scrollTo(messaggi.last?.id, anchor: .bottom) } }
+            .onChange(of: messaggi.count) {
+                if provaChat == "6" { return }
+                if provaChat == "1" { proxy.scrollTo(messaggi.last?.id, anchor: .bottom) } else { withAnimation { proxy.scrollTo(messaggi.last?.id, anchor: .bottom) } }
+            }
             .onChange(of: chat.aperta) { proxy.scrollTo(messaggi.last?.id, anchor: .bottom) }
             .onAppear { proxy.scrollTo(messaggi.last?.id, anchor: .bottom) }
             .guidaLavori()
@@ -135,7 +157,7 @@ struct ChatView: View {
             .disabled(preparo || allegati.count >= 5)
             .accessibilityLabel("Aggiungi foto o video")
             TextField(allegati.isEmpty ? (eye.inCompito ? "Aggiungi un'istruzione, o \"ferma\"" : browserMode ? "Cosa faccio in questa pagina? O cosa cerco?" : "Scrivi a YT Manager AI… (anche un link)") : "Vuoi dirmi qualcosa? (facoltativo)", text: $text, axis: .vertical)
-                .lineLimit(1...6)
+                .lineLimit(provaChat == "5" ? 1...1 : 1...6)
                 .focused($focused)
                 .padding(.horizontal, 14).padding(.vertical, 10)
                 .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 20))
@@ -264,7 +286,7 @@ private struct MessageRow: View {
                     Text(message.text)
                         .padding(.horizontal, 14).padding(.vertical, 10)
                         .background(Color.white.opacity(0.12), in: RoundedRectangle(cornerRadius: 18))
-                        .textSelection(.enabled)
+                        .selezionabile()
                 }
                 ForEach(LinkReader.links(in: message.text), id: \.self) { u in
                     Button { browser = BrowserLink(url: u) } label: {
@@ -277,7 +299,7 @@ private struct MessageRow: View {
             .padding(.leading, 40)
         } else {
             VStack(alignment: .leading, spacing: 10) {
-                Text(Self.markdown(message.text)).textSelection(.enabled)
+                Text(Self.markdown(message.text)).selezionabile()
                 if let l = message.link, let u = URL(string: l) {
                     LinkPreview(url: u) { browser = BrowserLink(url: u) }
                 }
