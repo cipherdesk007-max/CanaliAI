@@ -508,7 +508,10 @@ struct VideoProject: Identifiable, Codable, Hashable {
     /// L'esperimento attivo quando e' stato scritto.
     var esperimento: UUID? = nil
 
-    /// Una regola sola per il Mac: le tue immagini e quelle cercate stanno sul telefono, e gli Short spiegati (giro) per ora li disegna solo lui.
+    /// Il Mac puo' disegnare gli atti di questo video: le immagini libere cercate dall'app viaggiano dentro al lavoro, quelle tue restano sul telefono,
+    /// e gli Short spiegati (giro) per ora li disegna solo lui.
+    var attiAlMac: Bool { giro != true && shots.allSatisfy { $0.media == nil } }
+    /// Il video intero affidato al Mac (strada di prima): li' le immagini non ci sono.
     var puoFarloIlMac: Bool { giro != true && shots.allSatisfy { $0.media == nil && $0.reale == nil } }
 
     /// Cambia aspetto tenendo allineata la palette (la usano anche miniatura e video vecchi).

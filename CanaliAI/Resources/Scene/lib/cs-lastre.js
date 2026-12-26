@@ -31,6 +31,8 @@ export const lastre = {
     },
     stati: { aperto: num(0, 1, 0), aria_dentro: num(0, 1, 1), aria_fuori: num(0, 1, 1), aria_intercapedine: num(0, 1, 0), appannamento: num(0, 1, 0) },
     piani: ['intero', 'medio', 'macro', 'sezione', 'esploso'], ambienti: { vuoto: STUDI, luogo: ['luogo_tramonto'] }, ancore: ['insieme', 'lastra.*', 'foro', 'aria.dentro', 'aria.fuori', 'aria.intercapedine', 'cella'],
+    // pezzi fatti da altri: chi e quale licenza. L'app li mette nella descrizione del video quando succede uno di questi eventi, e nella pagina dei crediti.
+    crediti: [{ id: 'sketchfab:834f4e75590d432f96bc97be5065f6f6', titolo: 'Door key', autore: 'SusanKing', licenza: 'CC BY 4.0', archivio: 'Sketchfab', pagina: 'https://sketchfab.com/3d-models/834f4e75590d432f96bc97be5065f6f6', eventi: ['graffia'] }],
     misure: { cella: { unita: 'cm', decimali: 0 }, foro: { unita: 'cm', decimali: 1 }, insieme: { unita: 'cm', decimali: 0 } }, esagera: { 'carica.piega': 'piega esagerata' }, non_sa: ['mani e persone', 'lastre curve', 'vetro che cade a pezzi', 'fuoco'],
     scheda_visiva: { semplificato: ['i granelli sono un segno della pressione, non molecole in scala', "la flessione e' ingrandita", 'spessori del vetro blindato e del telefono: valori tipici, non di un modello preciso'] },
   }),

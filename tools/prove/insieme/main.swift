@@ -318,6 +318,8 @@ do {
     f.video("a"); f.corri(); prova(f.finiti() && f.aPosto(), "Riprendi: riparte da dove era")
     let i = Mondo(); i.video("a", media: true); i.corri()
     prova(i.finiti() && i.di("a") == [.telefono] && !fm.fileExists(atPath: i.l.cavo.appendingPathComponent(i.l.d.video("a")!.lavoro).path), "con immagini tue: solo telefono, niente sul cavo")
+    let lt = Mondo(); lt.mac.attaccato = false; lt.video("a", 240, lungo: true, media: true); lt.corri()
+    prova(lt.finiti() && lt.di("a") == [.telefono], "video lungo con immagini tue: il Mac non serve, lo fa il telefono anche senza cavo")
     let s = Mondo(); s.soloIPhone = true; s.video("a"); s.corri(); prova(s.di("a") == [.telefono], "scelto solo l'iPhone")
 }
 print("== prova dei 10 fotogrammi")

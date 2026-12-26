@@ -109,8 +109,8 @@ final class PaginaWebKit: PaginaScena {
             let costo = Date().timeIntervalSince(partenza)
             if n % 30 == 0 {
                 RitmoVivo.leggiBatteria(); RitmoVivo.segna()
-                if Livelli.calore == .critico {
-                    overlay?.setText("Telefono molto caldo: aspetto che si raffreddi, poi riprendo")
+                if let perche = RitmoVivo.impedimento {     // caldo, o batteria sotto il 20% senza carica
+                    overlay?.setText(perche)
                     try await RitmoVivo.pronto()
                     overlay?.setText(scritta)
                 }

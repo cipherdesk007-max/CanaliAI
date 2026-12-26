@@ -257,7 +257,7 @@ final class AppStore: ObservableObject {
     }
 
     func removeChannel(_ c: Channel) {
-        for p in projects where p.channelId == c.id { fermaLavori(p.id); Studio.vivo.togliVideo(p.id) }
+        for p in projects where p.channelId == c.id { fermaLavori(p.id); Studio.vivo.togliVideo(p.id); togliGiro(p.id) }
         Gestione.shared.dimentica(c.id)
         Keychain.delete(c.id)
         channels.removeAll { $0.id == c.id }

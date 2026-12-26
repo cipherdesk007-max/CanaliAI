@@ -62,7 +62,7 @@ enum Aggiornamento {
         if rimetti {
             guard let r = m.rimedio else { return "Non trovo piu' una copia buona." }
             store.save(); ChatStore.shared.save()   // da parte va quello che si vede adesso
-            guard m.rimetti() else { return "Non ci sono riuscito. I dati di adesso sono da parte in File > YT Manager AI, la copia c'e' ancora: libera un po' di spazio e riprova." }
+            guard m.rimetti() else { return "Non ci sono riuscito. I dati di adesso sono da parte in \(Cartella.inFile), la copia c'e' ancora: libera un po' di spazio e riprova." }
             if r.file.contains(Migrazione.database) { store.riprendiDallaCopia() }
             ChatStore.shared.riprendiDallaCopia(r.file)
             if r.file.contains(Migrazione.gestione) { Gestione.shared.riprendiDallaCopia() }
@@ -71,7 +71,7 @@ enum Aggiornamento {
             store.log("Spazio", "rimessi \(r.cose) dalla copia del \(r.data)")
         } else if !m.accetta() { return "Non riesco a scrivere sul telefono: libera un po' di spazio e riprova." }
         prepara()
-        return rimetti ? "Fatto. Quello che c'era prima e' in File > YT Manager AI." : "Va bene, vado avanti cosi'."
+        return rimetti ? "Fatto. Quello che c'era prima e' in \(Cartella.inFile)." : "Va bene, vado avanti cosi'."
     }
 
     // MARK: cio' che e' dentro l'app

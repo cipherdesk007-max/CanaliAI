@@ -109,7 +109,7 @@ final class Insieme: ObservableObject {
         // Senza Mac: solo gli Short che erano stati affidati a lui (restano "in lavorazione"); i lunghi aspettano il cavo.
         for v in lavori.d.coda where !v.prova && !v.fermo && Date().timeIntervalSince(ripreso[v.id] ?? .distantPast) > 300 {
             guard let p = store.projects.first(where: { $0.id.uuidString == v.id }), p.status != .failed, !affidati.contains(p.id),
-                  m.vivo || !v.lungo && p.status == .rendering else { continue }
+                  m.vivo || !v.vuoleIlMac && p.status == .rendering else { continue }
             ripreso[v.id] = Date()
             Task { await store.render(p) }
             return
@@ -217,7 +217,10 @@ final class Insieme: ObservableObject {
         e.outputFormatting = [.sortedKeys]
         let impronta = Self.sha(try e.encode(spec) + e.encode(tre(n.rms)) + e.encode(tre(n.musicLow)) + Data((s + p.format.rawValue).utf8))
         let durate = p.shots.map(\.duration)
-        let v = VideoInCoda(id: p.id.uuidString, impronta: impronta, titolo: p.youtubeTitle, lungo: p.isLong, soloTelefono: !p.puoFarloIlMac,
+        // oltre questa misura il programma del Mac non legge il lavoro (atti.py, MASSIMO)
+        var peso = 0
+        for r in spec.shots.flatMap({ $0.reale ?? [] }) { for x in [r.src ?? "", r.maschera ?? ""] + (r.foto ?? []) { peso += x.utf8.count } }
+        let v = VideoInCoda(id: p.id.uuidString, impronta: impronta, titolo: p.youtubeTitle, lungo: p.isLong, soloTelefono: !p.attiAlMac || peso > 38_000_000,
                             atti: Atti.dividi(durate: durate, gruppi: p.shots.map(\.chapter), minimo: p.isLong ? 20 : 6))
         try lavori.aggiungi(v) { q in
             LavoroAtti(id: q.lavoro, titolo: q.titolo, formato: p.format.rawValue, scena: s, campioni: Self.campioni, quadri: Atti.quadri(durate).reduce(0, +), spec: spec,
@@ -235,7 +238,7 @@ final class Insieme: ObservableObject {
             if v.finito { return note }
             if let q = lavori.d.video(ProvaUguali.id), id != ProvaUguali.id { await guardaProva(q) }
             var m = momento()
-            if v.lungo || v.prova, !m.vivo { throw AspettaMac(motivo: motivo) }
+            if v.vuoleIlMac || v.prova, !m.vivo { throw AspettaMac(motivo: motivo) }
             if v.prova, v.atti.contains(where: { $0.noMac >= 2 }) { return note }
             if uguali == nil, m.vivo, !v.soloTelefono, id != ProvaUguali.id { try? mettiProva() }
             // col Mac al lavoro il telefono caldo o scarico si riposa; se il Mac non prende niente, dopo un po' lavora lo stesso

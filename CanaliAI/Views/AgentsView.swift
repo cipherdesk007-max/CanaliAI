@@ -205,6 +205,9 @@ struct LicenzeView: View {
     var body: some View {
         List {
             Text(VoiceDisclosure.credits).font(.footnote)
+            ForEach(AppStore.catalogoGiro?.tuttiICrediti ?? [], id: \.id) { c in
+                Text("Modello 3D (ridotto e ricompresso): " + Attribuzioni.riga(c).dropFirst(2)).font(.footnote)
+            }
             ForEach(VoiceDisclosure.licenseFiles, id: \.self) { f in
                 if let t = VoiceDisclosure.license(f) { testo(f.replacingOccurrences(of: "-", with: " "), t) }
             }

@@ -105,7 +105,17 @@ enum T {
         let b = app.tabBars.buttons[nome]
         return b.exists ? b : app.buttons[nome].firstMatch
     }
+    /// Le Impostazioni sono un foglio che copre le schede: prima di cambiarne una si chiude.
+    static func chiudiImpostazioni() throws {
+        let fine = app.buttons["Fine"].firstMatch
+        for _ in 0..<3 where !fine.exists && app.navigationBars.buttons.firstMatch.exists && scheda("Chat").exists == false { app.navigationBars.buttons.firstMatch.tap(); _ = fine.waitForExistence(timeout: 2) }
+        guard fine.exists else { return }
+        fine.tap()
+        guard aspetta(10, { !fine.exists }) else { throw Guasto("le Impostazioni non si chiudono") }
+    }
+    /// Una scheda in basso, o "Impostazioni" (l'ingranaggio in alto).
     static func apri(_ nome: String) throws {
+        try chiudiImpostazioni()
         guard aspetta(15, { scheda(nome).exists }) else { throw Guasto("manca la scheda \(nome)") }
         scheda(nome).tap()
         chiudiAvviso()
@@ -198,11 +208,11 @@ enum T {
         try d.write(to: docs.appendingPathComponent("canaliai.json"), options: .atomic)
     }
 
-    /// Editor > progetto > Renderizza, con le dita come farebbe una persona. Torna la lunghezza del registro prima di partire.
+    /// Video > progetto > Renderizza, con le dita come farebbe una persona. Torna la lunghezza del registro prima di partire.
     static func gira(_ id: String, titolo: String, foto nome: String? = nil) throws -> Int {
         try avvia(semplice)
         guard stato(id) == "draft" else { throw Guasto("il progetto di prova non e' stato letto dall'app (stato: \(stato(id)))") }
-        try apri("Editor")
+        try apri("Video")
         try tocca(testo(titolo, inizio: true), "il progetto \(titolo)")
         guard testo("Programma la pubblicazione").waitForExistence(timeout: 15) else { throw Guasto("l'editor non si apre") }
         if let nome { foto(nome) }

@@ -4,6 +4,7 @@ import WebKit
 
 struct ProjectsView: View {
     @EnvironmentObject var store: AppStore
+    @State private var daTogliere: VideoProject?
     var body: some View {
         NavigationStack {
             List {
@@ -29,13 +30,17 @@ struct ProjectsView: View {
                                 }
                             }
                             .onDelete { idx in
-                                for id in idx.map({ items[$0].id }) { store.cancellaVideo(id) }
+                                daTogliere = idx.first.map { items[$0] }
                             }
                         }
                     }
                 }
             }
             .navigationTitle("Video")
+            .confirmationDialog("Cancellare questo video?", isPresented: Binding(get: { daTogliere != nil }, set: { if !$0 { daTogliere = nil } }), titleVisibility: .visible, presenting: daTogliere) { p in
+                Button("Cancella", role: .destructive) { store.cancellaVideo(p.id) }
+                Button("Annulla", role: .cancel) {}
+            } message: { p in Text(store.cosaSiPerde(video: p)) }
             .toolbar { ToolbarItem(placement: .topBarTrailing) { Ingranaggio() } }
             .navigationDestination(for: UUID.self) { EditorView(projectId: $0) }
         }

@@ -16,7 +16,7 @@ from .fai_atti import nome, quadri
 
 CASA = HOME / "studio" / "atti"
 LAVORATORE = HERE / "studio" / "fai_atti.py"
-MASSIMO, SCENA_TOTALE, SCENA_FILE = 16_000_000, 600_000_000, 3000      # byte di lavoro.json, byte e numero dei file della pagina
+MASSIMO, SCENA_TOTALE, SCENA_FILE = 40_000_000, 600_000_000, 3000      # byte di lavoro.json, byte e numero dei file della pagina
 NOME_FILE = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9_ .@+-]*(/[A-Za-z0-9_][A-Za-z0-9_ .@+-]*)*$")
 TENTATIVI = 3             # un atto che fa cadere il programma non si riprova all'infinito
 BATTITO = 4               # secondi tra due segni di vita

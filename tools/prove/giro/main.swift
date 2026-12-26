@@ -13,6 +13,7 @@ let controllo = ControlloScena(catalogo: catalogo, schemaScena: try! SchemaJSON.
 provaContratto()
 provaRighe()
 provaTempi()
+provaScene()
 do {   // la stessa figura non torna mai uguale: cambiano lato e distanza, non parte ed evento
     func im(_ i: Int, _ e: String) -> Scena.Immagine { .init(id: "I\(i)", parola: "x", parte: "luna.insieme", evento: e, argomenti: [:], prima: "a", dopo: "b", taglio: "frase", vista: .init(piano: "intero", ambiente: "vuoto", lato: "tre_quarti", mossa: "scorre")) }
     var atti: [Scena.Atto] = [.init(id: "A1", causa: "c", continua: false)]
