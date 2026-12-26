@@ -1,15 +1,5 @@
 import SwiftUI
 
-/// Le righe da mettere nelle impostazioni del canale.
-struct GestioneSection: View {
-    @EnvironmentObject var store: AppStore
-    let id: UUID
-    var body: some View {
-        Section("Chi decide i video") { ChiDecideRows(id: id) }
-        Section("Gestione") { GestioneRighe(id: id) }
-    }
-}
-
 /// Le pagine di un canale, una voce per cosa: le stesse nelle impostazioni del canale e in Oggi.
 struct GestioneRighe: View {
     @EnvironmentObject var store: AppStore

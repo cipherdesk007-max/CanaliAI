@@ -33,7 +33,7 @@ enum ChannelFolder {
     }
 
     static func study(_ c: Channel, mine: [VideoProject], trending: [YouTubeAPI.TopVideo]) -> String {
-        var s = "# \(c.title) — studio\n\n## Orari\n" + ScheduleStudy.report(mine) + "\n"
+        var s = "# \(c.title) — studio\n\n## Orari\n" + (ScheduleStudy.scelte(c).map { $0 + "\n" } ?? "") + ScheduleStudy.report(mine) + "\n"
         let ranked = mine.filter { $0.views != nil }.sorted { ($0.views ?? 0) > ($1.views ?? 0) }
         if !ranked.isEmpty {
             s += "\n## Video che vanno meglio\n" + ranked.prefix(5).map { "- \($0.youtubeTitle) — \($0.views ?? 0) visualizzazioni, \($0.likes ?? 0) like" }.joined(separator: "\n") + "\n"

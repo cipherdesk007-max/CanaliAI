@@ -35,7 +35,7 @@ prova(fresco(S(ora: zero, calore: .normale, inCarica: true, lungo: true), fatica
 prova(fresco(S(ora: zero, calore: .normale, inCarica: true)) == .libero, "in carica ma fermo: libero")
 prova(fresco(S(ora: zero, calore: .normale, risparmio: true, lungo: true)) == .lento, "risparmio energetico")
 prova(fresco(S(ora: zero, calore: .normale, modo: .fresco, lungo: true)) == .lento && fresco(S(ora: zero, calore: .normale, modo: .fresco)) == .regolare, "Fresco")
-prova(fresco(S(ora: zero, calore: .caldo, modo: .massima, lungo: true)) == .libero && fresco(S(ora: zero, calore: .critico, modo: .massima, lungo: true)) == .fermo, "Massima")
+prova(fresco(S(ora: zero, calore: .caldo, modo: .massima, lungo: true)) == .moltoLento && fresco(S(ora: zero, calore: .tiepido, modo: .massima, lungo: true)) == .libero && fresco(S(ora: zero, calore: .critico, modo: .massima, lungo: true)) == .fermo, "Massima")
 // ---- calore
 prova(fresco(S(ora: zero, calore: .caldo, lungo: true)) >= .lento, "caldo")
 prova(fresco(S(ora: zero, calore: .critico, lungo: true)) == .fermo && fresco(S(ora: zero, calore: .critico)) == .moltoLento, "critico: il video aspetta, la chat risponde")
@@ -68,8 +68,11 @@ var orologio = 0.0
 let a1 = try await Raffreddamento.aspetta(critico: { orologio < 42 }, dorme: { orologio += $0 })
 prova(a1 == 45, "aspetta finche' scende: \(a1)")
 orologio = 0
-let a2 = try await Raffreddamento.aspetta(critico: { true }, dorme: { orologio += $0 })
-prova(a2 == 600, "mai piu' di 10 minuti: \(a2)")
+let a2 = try await Raffreddamento.aspetta(critico: { orologio < 4000 }, dorme: { orologio += $0 })
+prova(a2 == 4000, "a calore critico non riparte da sola dopo dieci minuti: \(a2)")
+// ---- batteria
+prova(Riserva.bassa(0.19, inCarica: false) && !Riserva.bassa(0.20, inCarica: false) && !Riserva.bassa(0.05, inCarica: true) && !Riserva.bassa(nil, inCarica: false), "sotto il 20% senza carica si aspetta")
+prova(Riserva.frase(0.19).contains("19%"), "la frase dice il valore vero")
 let lavoro = Task { try await Raffreddamento.aspetta(ogni: 0.01, critico: { true }, dorme: { try await Task.sleep(nanoseconds: UInt64($0 * 1e9)) }) }
 try await Task.sleep(nanoseconds: 50_000_000); lavoro.cancel()
 do { _ = try await lavoro.value; prova(false, "Ferma ignorato") } catch { prova(error is CancellationError, "Ferma durante l'attesa") }
@@ -175,7 +178,7 @@ RitmoVivo.chiudi(riuscito: true, scritto: true)
 prova(RitmoVivo.diario.confronto.contains { $0.contains("Mio modello, Short (1)") } && RitmoVivo.diario.confronto.contains { $0.contains("non misurate") }, "confronto importato: \(RitmoVivo.diario.confronto)")
 // SceneRenderer: il costo del fotogramma si prende prima dell'attesa
 let disegno = (try? String(contentsOfFile: "CanaliAI/Render/SceneRenderer.swift", encoding: .utf8)) ?? ""
-if let a = disegno.range(of: "let costo = Date().timeIntervalSince(partenza)"), let b = disegno.range(of: "RitmoVivo.aspettaFresco()"), let c = disegno.range(of: "RitmoVivo.fotogramma(costo)") {
+if let a = disegno.range(of: "let costo = Date().timeIntervalSince(partenza)"), let b = disegno.range(of: "RitmoVivo.pronto()"), let c = disegno.range(of: "RitmoVivo.fotogramma(costo)") {
     prova(a.upperBound < b.lowerBound && b.upperBound < c.lowerBound, "l'attesa non e' rendering")
 } else { prova(false, "SceneRenderer: costo del fotogramma") }
 print(male == 0 ? "fresco: tutte e \(fatte) le prove riuscite" : "fresco: \(male) male su \(fatte)")

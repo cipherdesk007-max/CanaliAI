@@ -37,7 +37,7 @@ struct BaseModelRows: View {
             case .manca, .pausa:
                 Text(base.fatti > 0 ? "Download in pausa: \(quanto)." : "Il modello base (Qwen3.5 2B, 1,7 GB) non e' ancora sul telefono.")
                     .font(.caption).foregroundStyle(.secondary)
-                scarica(base.fatti > 0 ? "Riprendi il download" : "Scarica il modello base")
+                scarica(base.fatti > 0 ? "Riprendi il download" : "Scarica il modello base (1,7 GB)")
             case .cerco:
                 HStack { ProgressView(); Text("Controllo spazio e rete…").font(.caption) }
             case .scarico:

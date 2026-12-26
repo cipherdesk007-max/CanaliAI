@@ -44,12 +44,33 @@ enum ScheduleStudy {
         }.sorted { $0.score > $1.score || ($0.score == $1.score && $0.hour < $1.hour) }
     }
 
+    /// Le ore scelte nelle impostazioni del canale, le migliori prima; nessuna scelta = tutte.
+    static func tue(_ ore: [Int]?, _ classifica: [Int]) -> [Int] {
+        let v = Set((ore ?? []).filter { (0..<24).contains($0) })
+        return v.isEmpty ? classifica : classifica.filter(v.contains) + v.subtracting(classifica).sorted()
+    }
+
+    /// Le ore di questo canale: quelle che ha scelto l'utente, se no quelle dello studio. Tutti passano di qui.
+    static func ore(_ c: Channel, long: Bool, all: [VideoProject], calendar: Calendar = .current) -> [Int] {
+        tue(c.oreUscita, voluti(c.id).scegli(ranking(all.filter { $0.channelId == c.id }, long: long, calendar: calendar).map(\.hour)))
+    }
+    /// Per capire "venerdi' sera": prima le ore scelte, poi le altre (il giorno e il momento li ha detti lui).
+    static func orePerParlare(_ c: Channel, long: Bool, all: [VideoProject]) -> [Int] {
+        let o = ore(c, long: long, all: all)
+        return o + ranking(all.filter { $0.channelId == c.id }, long: long).map(\.hour).filter { !o.contains($0) }
+    }
+    /// "Hai scelto tu: 7:00, 18:00"; nil = decide lo studio.
+    static func scelte(_ c: Channel) -> String? {
+        let v = tue(c.oreUscita, [])
+        return v.isEmpty ? nil : "Ore scelte da te: " + v.map { "\($0):00" }.joined(separator: ", ")
+    }
+
     /// La prossima uscita libera per questo canale: dal giorno dopo, nelle ore migliori, al massimo
     /// `perDay` video al giorno per canale e mai a meno di 40 minuti da un'altra uscita (di qualsiasi canale).
     static func nextSlot(channel: Channel, long: Bool, all: [VideoProject], now: Date = Date(), calendar: Calendar = .current) -> Date {
         let mine = all.filter { $0.channelId == channel.id }
         let regole = voluti(channel.id)
-        let hours = regole.scegli(ranking(mine, long: long, calendar: calendar).map(\.hour)).prefix(6)
+        let hours = ore(channel, long: long, all: all, calendar: calendar).prefix(6)
         let taken = all.compactMap { $0.status == .uploaded || $0.status == .rendered || $0.status == .draft || $0.status == .uploading ? $0.publishAt : nil }
             .filter { $0 > now }
         let perDay = max(1, channel.videosPerDay)

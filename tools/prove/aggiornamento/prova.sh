@@ -13,6 +13,7 @@ done < $Q/versioni/elenco.txt
 { echo "import Foundation"
   sed -n '/^struct ChatMessage/,/^}/p' $A/Store/ChatStore.swift
   sed -n '/^struct ChatMedia:/,/^}/p' $A/Store/MediaFiles.swift
+  sed -n '/^struct FotogrammaVisto/,/^}/p' $A/Agents/Visti.swift
   sed -n '/^struct Tollerante/,/^}/p; /^struct Attivita/,/^}/p; /^enum ContestoChat/,/^}/p' $A/Store/Conversazioni.swift
   sed -n '/^struct Visione/,/^}/p' $A/Agents/Occhiata.swift; echo 'enum SceltaUscita {'; sed -n '/^    struct Proposta/,/^    }/p' $A/Agents/SceltaUscita.swift; echo '}'
   echo "enum GoogleAuth {"; sed -n '/^    struct Tokens/,/^    }/p' $A/YouTube/GoogleAuth.swift; echo "}"

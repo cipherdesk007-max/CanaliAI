@@ -81,6 +81,7 @@ final class AppStore: ObservableObject {
         Sottofondo.shared.avvia(self)
         MacStudio.shared.avvia(self)
         Pulizia.shared.avvia(self)
+        Studio.modelliDiSerie = SceneObject.all.count
     }
 
     /// Pezzi di rendering interrotti e, se l'hai chiesto, i video gia' pubblicati. Il resto lo fa Pulizia, con la conferma.
@@ -269,7 +270,7 @@ final class AppStore: ObservableObject {
     }
 
     func removeChannel(_ c: Channel) {
-        for p in projects where p.channelId == c.id { fermaLavori(p.id) }
+        for p in projects where p.channelId == c.id { fermaLavori(p.id); Studio.vivo.togliVideo(p.id) }
         Gestione.shared.dimentica(c.id)
         Keychain.delete(c.id)
         channels.removeAll { $0.id == c.id }
@@ -284,6 +285,7 @@ final class AppStore: ObservableObject {
         if let u = videoURL(p) { try? FileManager.default.removeItem(at: u) }
         if p.giro == true { togliGiro(id) }
         projects.removeAll { $0.id == id }
+        Studio.vivo.togliVideo(id)
         save()
     }
     private func fermaLavori(_ id: UUID) {
@@ -640,6 +642,13 @@ final class AppStore: ObservableObject {
 
     /// Voce + rendering 3D + mux. Libera il modello MLX prima, per lasciare la RAM al rendering.
     func render(_ project: VideoProject) async {
+        // un video alla volta, e mai due volte lo stesso: chi lo chiede di nuovo aspetta quello che c'e' gia'
+        while let gia = inRendering {
+            let stesso = renderingDi == project.id
+            await gia.value
+            if stesso || Task.isCancelled { return }
+            try? await Task.sleep(nanoseconds: 50_000_000)
+        }
         let t = Task { await rendi(project) }
         inRendering = t
         renderingDi = project.id
@@ -690,7 +699,9 @@ final class AppStore: ObservableObject {
         p = await conImmagini(p)
         // le immagini (tue o cercate) restano sul telefono: quei video li gira lui
         if p.shots.allSatisfy({ $0.media == nil && $0.reale == nil }), await MacStudio.shared.prova(p, canale: channel, store: self) { return }  // l'ha fatto il Mac
-        // l'attesa del Mac puo' durare minuti: intanto il video puo' essere stato cambiato o cancellato
+        // telefono troppo caldo, o batteria sotto il 20% senza carica: si aspetta qui, con la chat ancora libera
+        guard (try? await RitmoVivo.pronto()) != nil else { return }
+        // l'attesa puo' durare minuti: intanto il video puo' essere stato cambiato o cancellato
         guard let ora = projects.first(where: { $0.id == p.id }) else { return }
         if ora != project { guard let q = prepared(ora, channel: channel) else { return }; p = await conImmagini(q) }
         p.status = .rendering
@@ -740,13 +751,16 @@ final class AppStore: ObservableObject {
             ImmaginiVere.riempi(&spec, p)
             spec.beats = narration.beats
             spec.cues = narration.cues.map { SceneSpec.SpecCue(t: $0.t, kind: $0.kind.rawValue) }
+            var foto = FotogrammiDelVideo(durate: p.shots.map(\.duration))
+            studioInizia(p)
             let checks = try await SceneRenderer().render(spec: spec, rms: narration.rms, low: narration.musicLow, format: p.format, to: silent,
                                              thumbnail: thumb) { [weak self] f, img in
                 self?.progress = f * 0.95
-                if let img { self?.previewFrame = img }
+                if let img { self?.previewFrame = img; self?.tieni(img, f * p.totalDuration, &foto, p, scheda) }
                 AppStore.diary(String(format: "Rendering: %.0f%%", f * 100))
             }
             for c in checks { log("Controllo immagini", c) }
+            mostraFotogrammi(&foto, checks, p, scheda)
             log("Rendering", "unisco video, voce e musica")
             let final = base.appendingPathExtension("mp4")
             try await Muxer.mux(video: silent, narration: narration.url, to: final)
@@ -782,6 +796,7 @@ final class AppStore: ObservableObject {
     func chiudiRendering(_ fatto: VideoProject, da inizio: VideoProject) {
         guard let prima = projects.first(where: { $0.id == fatto.id }) else { return }
         modifica(fatto.id) { $0.finito(fatto, da: inizio) }
+        if let p = projects.first(where: { $0.id == fatto.id }) { nelloStudio(p) }
         if projects.first(where: { $0.id == fatto.id })?.lastError == VideoProject.copioneCambiato { log("Rendering", "\(prima.youtubeTitle): \(VideoProject.copioneCambiato)") }
         // la copertina scelta a mano durante il rendering vince anche come miniatura
         if let s = prima.copertina?.scelta, prima.copertina?.sceltaAMano == true, s != inizio.copertina?.scelta { scegliCopertina(fatto.id, s) }
@@ -870,7 +885,7 @@ final class AppStore: ObservableObject {
         modifica(p.id) { $0.status = esito.status; $0.youtubeVideoId = esito.youtubeVideoId; $0.lastError = esito.lastError; $0.daFinire = esito.daFinire; $0.tentativi = esito.tentativi }
         if p.youtubeVideoId == nil, projects.first(where: { $0.id == p.id })?.tenuto == true { tieni(p.id) }     // l'hai fermato tu: l'ok di prima non vale piu'
         if p.youtubeVideoId != nil { RipresaCaricamento.dimentica(p.id) }   // solo ora che l'ID e' salvato
-        if p.status == .uploaded { pulisciLavoro(p.id) }
+        if p.status == .uploaded { pulisciLavoro(p.id); Studio.vivo.togliFotogrammi(p.id) }      // finito: i fotogrammi non servono piu'
         if p.status == .uploaded { Task { await finisciPubblicazione(p.id) } }   // lingue, sottotitoli e copertina
     }
 

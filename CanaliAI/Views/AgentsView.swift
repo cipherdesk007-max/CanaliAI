@@ -39,6 +39,7 @@ struct AgentsView: View {
                 SottofondoSection()
 
                 Section {
+                    NavigationLink { StudioView() } label: { Label("Studio: file, libreria e licenze", systemImage: "tray.full") }
                     NavigationLink { SquadraView() } label: { Label("La squadra", systemImage: "person.3") }
                     NavigationLink { RegistroView() } label: {
                         LabeledContent { Text(store.logs.last?.agent ?? "") } label: { Label("Registro", systemImage: "list.bullet.rectangle") }

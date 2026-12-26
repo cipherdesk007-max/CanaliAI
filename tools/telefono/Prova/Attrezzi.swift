@@ -116,6 +116,10 @@ enum T {
     static func testo(_ s: String, inizio: Bool = false) -> XCUIElement {
         app.descendants(matching: .any).matching(NSPredicate(format: inizio ? "label BEGINSWITH[c] %@" : "label CONTAINS[c] %@", s)).firstMatch
     }
+    /// Proprio queste parole e basta: una frase piu' in alto che le contiene non vale.
+    static func esatto(_ s: String) -> XCUIElement {
+        app.descendants(matching: .any).matching(NSPredicate(format: "label ==[c] %@", s)).firstMatch
+    }
     static func pulsante(_ s: String) -> XCUIElement {
         app.buttons.matching(NSPredicate(format: "label BEGINSWITH[c] %@", s)).firstMatch
     }

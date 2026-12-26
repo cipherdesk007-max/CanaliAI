@@ -36,6 +36,8 @@ final class PerformanceCenter: ObservableObject {
     /// l'ultima prova di ogni modello, per confrontarli
     @Published private(set) var prove: [String: ProvaVelocita] = [:]
     @Published private(set) var diario = RitmoVivo.diario
+    /// Perche' un lavoro lungo e' fermo (caldo, batteria): si vede in chat e nelle altre pagine.
+    @Published private(set) var attesa: String?
 
     private var avviato = false
     private static let chiaveProva = "ultimaProvaVelocita"
@@ -67,6 +69,13 @@ final class PerformanceCenter: ObservableObject {
         _ = Guardia.stato
         BigModel.riprendiTutti()
         aggiorna()
+        Task { @MainActor [weak self] in
+            while let self, !Task.isCancelled {
+                let a = RitmoVivo.attesa
+                if a != self.attesa { self.attesa = a }
+                try? await Task.sleep(nanoseconds: 3_000_000_000)
+            }
+        }
     }
 
     private func cambiato() {

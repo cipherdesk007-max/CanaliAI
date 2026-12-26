@@ -197,6 +197,10 @@ private struct BrowserNotices: View {
             .padding(.horizontal, 10).padding(.bottom, 8)
         }
         BrowserPausaCard()
+        if eye.userControl, !eye.inCompito, !eye.acting, eye.question == nil, eye.notice == nil {
+            Text("Scrivi in chat cosa devo fare o cercare qui: vedrai la freccia muoversi.").font(.caption).foregroundStyle(.secondary)
+                .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 12).padding(.bottom, 6)
+        }
         if let n = eye.notice {
             HStack(alignment: .top) {
                 Text(n).font(.caption)

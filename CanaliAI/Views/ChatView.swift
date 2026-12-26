@@ -42,6 +42,7 @@ struct ChatView: View {
             .overlay { if elenco { ElencoConversazioni(aperto: $elenco) } }
             .onAppear { USBLink.shared.start(); chat.collega(store) }
             .onChange(of: eye.url == nil) { collegaPagina() }
+            .onChange(of: eye.acting) { if eye.acting { focused = false } }     // parte l'AI: via la tastiera, il pannello torna alto
             .onChange(of: chat.aperta) { vecchia, nuova in
                 bozze[vecchia] = text
                 text = bozze[nuova] ?? ""
@@ -56,6 +57,11 @@ struct ChatView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) { tastoElenco }
+                if let c = canaleQui {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        NavigationLink { ChannelSettingsView(channelId: c.id) } label: { Image(systemName: "slider.horizontal.3") }.accessibilityLabel("Impostazioni del canale")
+                    }
+                }
             }
             .sheet(item: $scheda) { AnteprimaAttivita(id: $0.id) }
             .sheet(item: $browser) { WebBrowser(url: $0.url).ignoresSafeArea() }
@@ -67,6 +73,7 @@ struct ChatView: View {
             if eye.url != nil { LivePreviewPanel() }
             ModelBanner()
             USBBanner()
+            AttesaTelefono()
             conversazione
             CodaMessaggi { text = $0; focused = true }
             if qui?.archiviata == nil && text.isEmpty && !lavoraQui && allegati.isEmpty {

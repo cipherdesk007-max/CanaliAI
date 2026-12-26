@@ -140,9 +140,9 @@ enum Piano {
 
     // MARK: date
 
-    /// L'ora migliore di un giorno scelto da te: dagli orari studiati, lontana dalle altre uscite. nil = in quel giorno non c'e' piu' posto.
+    /// L'ora migliore di un giorno scelto da te: dalle ore scelte per il canale (se no quelle studiate), lontana dalle altre uscite. nil = in quel giorno non c'e' piu' posto.
     static func ora(giorno: Date, canale c: Channel, lungo: Bool, tutti: [VideoProject], occupate: [Date] = [], adesso: Date = Date(), calendario cal: Calendar = .current) -> Date? {
-        let ore = ScheduleStudy.voluti(c.id).scegli(ScheduleStudy.ranking(tutti.filter { $0.channelId == c.id }, long: lungo, calendar: cal).map(\.hour))
+        let ore = ScheduleStudy.ore(c, long: lungo, all: tutti, calendar: cal)
         let prese = tutti.compactMap(\.publishAt) + occupate
         return ore.lazy.compactMap { cal.date(bySettingHour: $0, minute: 0, second: 0, of: giorno) }.first { s in
             s > adesso.addingTimeInterval(2 * 3600) && !prese.contains { abs($0.timeIntervalSince(s)) < 40 * 60 }

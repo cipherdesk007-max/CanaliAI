@@ -55,7 +55,7 @@ struct Attivita: Codable, Hashable {
         case inCorso, fatta, fallita, fermata
         init(from d: Decoder) throws { self = Stato(rawValue: try d.singleValueContainer().decode(String.self)) ?? .fatta }
     }
-    struct Passo: Codable, Hashable { var testo: String; var data = Date() }
+    struct Passo: Codable, Hashable { var testo: String; var data = Date(); /* miniatura della pagina, vedi Immagini.url */ var immagine: String? = nil }
 
     var tipo: Tipo
     var titolo: String
@@ -65,6 +65,8 @@ struct Attivita: Codable, Hashable {
     var link: String? = nil
     /// Percorso dentro Documents.
     var immagine: String? = nil
+    /// I fotogrammi guardati, con cosa e' stato trovato e corretto (Agents/Visti.swift).
+    var visti: [FotogrammaVisto]? = nil
     var inizio = Date()
     var fine: Date? = nil
 

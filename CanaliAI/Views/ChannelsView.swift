@@ -88,7 +88,7 @@ struct ChannelSettingsView: View {
 
     var body: some View {
         Form {
-            Section("Il canale") {
+            Section("Di cosa parla") {
                 TextField("Nome", text: $c.title)
                 TextField("Nicchia / argomento", text: $c.niche, axis: .vertical)
                 TextField("Tono di voce", text: $c.tone)
@@ -96,11 +96,12 @@ struct ChannelSettingsView: View {
                     ForEach(["it-IT", "en-US", "es-ES", "fr-FR", "de-DE", "pt-BR"], id: \.self) { Text($0) }
                 }
             }
-            GestioneSection(id: channelId)
-            Section("Autopilota") {
-                Toggle("Attivo", isOn: $c.autopilot)
-                Stepper("Video per esecuzione: \(c.videosPerDay)", value: $c.videosPerDay, in: 1...6)
+            Section("Chi decide i video") { ChiDecideRows(id: channelId) }
+            Section("Quanti video") {
+                Toggle("Autopilota", isOn: $c.autopilot)
+                Stepper("Video al giorno: \(c.videosPerDay)", value: $c.videosPerDay, in: 1...6)
             }
+            OrariSection(c: $c)
             Section("Voce") {
                 Picker("Voce", selection: $c.voiceIdentifier) {
                     Text("Naturale (consigliata)").tag("")
@@ -137,6 +138,8 @@ struct ChannelSettingsView: View {
             } header: { Text("Stile video") } footer: {
                 Text("Aspetto automatico: lo decide l'argomento e non si ripete negli ultimi video. Lo puoi cambiare anche nel singolo video, nell'editor. Video lunghi: 4-6 minuti in 16:9, spiegati a capitoli (con i capitoli di YouTube nella descrizione). Gli Shorts sono sempre 9:16 quando il canale fa entrambi.")
             }
+            RegoleCanaleSection(id: channelId)
+            Section("Piano, memoria e canale") { GestioneRighe(id: channelId) }
             Section("YouTube (browser interno)") {
                 Button { browser = BrowserLink(url: YouTubeLinks.studio(c.youtubeChannelId)) } label: {
                     Label("Apri YouTube Studio", systemImage: "slider.horizontal.3")
@@ -169,6 +172,11 @@ struct ChannelSettingsView: View {
             reloadVoices()
         }
         .onChange(of: c.language) { reloadVoices() }
+        // si salva mentre cambi (un attimo dopo l'ultima modifica): se l'app si chiude non perdi niente
+        .task(id: c) {
+            guard c.id == channelId, (try? await Task.sleep(nanoseconds: 700_000_000)) != nil else { return }
+            saveSettings()
+        }
         .onDisappear { saveSettings() }
         .navigationDestination(item: $openProject) { p in EditorView(projectId: p.id) }
     }
@@ -228,13 +236,56 @@ struct NaturalVoiceRow: View {
 extension ChannelSettingsView {
     /// Salva solo le impostazioni toccate qui: le lezioni imparate dagli agenti nel frattempo restano.
     func saveSettings() {
-        guard var latest = store.channel(channelId) else { return }
+        guard c.id == channelId, var latest = store.channel(channelId) else { return }
+        let prima = latest
         latest.title = c.title; latest.niche = c.niche; latest.tone = c.tone; latest.language = c.language
         latest.voiceIdentifier = c.voiceIdentifier; latest.format = c.format; latest.palette = c.palette
         latest.music = c.music; latest.privacy = c.privacy; latest.autopilot = c.autopilot; latest.videosPerDay = c.videosPerDay
         latest.mix = c.mix
+        latest.oreUscita = c.oreUscita
         latest.look = c.look; latest.brandPalette = c.brandPalette
         latest.lookLocked = c.look == nil ? nil : (c.lookLocked ?? true)
-        store.update(latest)
+        if latest != prima { store.update(latest) }
+    }
+}
+
+/// A che ora escono i video: decide l'app, o le ore che scegli.
+struct OrariSection: View {
+    @EnvironmentObject var store: AppStore
+    @Binding var c: Channel
+    var body: some View {
+        let miei = store.projects.filter { $0.channelId == c.id }
+        Section {
+            Toggle("Scelgo io le ore", isOn: Binding(get: { c.oreUscita != nil }, set: { on in
+                c.oreUscita = on ? Array(ScheduleStudy.ranking(miei, long: c.contentMix == .long).prefix(2).map(\.hour)).sorted() : nil
+            }))
+            if let ore = c.oreUscita {
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 6), spacing: 8) {
+                    ForEach(0..<24, id: \.self) { h in
+                        let si = ore.contains(h)
+                        Button { c.oreUscita = si ? ore.filter { $0 != h } : (ore + [h]).sorted() } label: {
+                            Text("\(h)").font(.footnote.monospacedDigit()).frame(maxWidth: .infinity, minHeight: 34)
+                                .background(si ? Color.accentColor : Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 8))
+                        }
+                        .buttonStyle(.plain).accessibilityLabel("Ore \(h)").accessibilityAddTraits(si ? .isSelected : [])
+                    }
+                }
+            }
+        } header: { Text("Orari di uscita") } footer: {
+            Text((c.oreUscita?.isEmpty == true ? "Nessuna ora scelta: uso le migliori.\n" : "") + ScheduleStudy.report(miei) + "\nVale per i video nuovi, non per quelli gia' programmati.")
+        }
+    }
+}
+
+/// Le regole che gli agenti seguono su questo canale: si leggono qui e si scrivono nella loro pagina (Views/RegoleView.swift).
+struct RegoleCanaleSection: View {
+    let id: UUID
+    @ObservedObject private var libro = RulesStore.shared
+    var body: some View {
+        let regole = RegoleVive.di(id).voci.map(\.testo)
+        Section {
+            ForEach(Array(regole.prefix(5).enumerated()), id: \.offset) { _, r in Label(r, systemImage: "checkmark.shield").font(.footnote) }
+            NavigationLink { RegoleView(canale: id) } label: { Label(regole.isEmpty ? "Scrivi la prima regola" : "Tutte le regole", systemImage: "list.bullet.rectangle") }
+        } header: { Text("Regole") } footer: { Text("Prima quelle di questo canale, poi quelle per tutti i canali.") }
     }
 }
