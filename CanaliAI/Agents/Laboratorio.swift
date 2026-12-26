@@ -314,19 +314,27 @@ struct Laboratorio: Sendable {
     static let sistemaEsempi = """
     Prepari prove per un programmino che riceve d (JSON) e restituisce un risultato (JSON).
     Scrivi 3 esempi diversi, piccoli, che si fanno a mente senza sbagliare: numeri semplici, 2-4 elementi. Uno deve essere un caso strano (lista vuota, uno zero, un solo elemento) solo se la risposta giusta e' ovvia.
+    ATTESO ha solo quello che chiede lo scopo: se chiede i nomi, una lista di nomi, non le righe intere.
     Stessi nomi dei campi dei dati veri. Rispondi solo cosi', JSON valido su una riga:
     DATI: {"prezzi":[10,20]}
     ATTESO: 30
     """
     static func chiediEsempi(_ scopo: String, _ dati: Dato) -> String { "Scopo: \(scopo)\nDati veri (l'inizio): \(dati.json.prefix(800))" }
 
+    /// Il JSON puo' stare sulla stessa riga, su quella sotto o su piu' righe, anche dentro ```: i modelli lo scrivono in tutti questi modi.
     static func leggiEsempi(_ s: String) -> [EsempioLab] {
-        var out: [EsempioLab] = [], dati: Dato?
+        var out: [EsempioLab] = [], dati: Dato?, pezzi: [(dati: Bool, testo: String)] = []
         for r in s.components(separatedBy: "\n") {
-            let l = r.trimmingCharacters(in: CharacterSet(charactersIn: " \t*-`")), su = l.uppercased()
-            guard let v = l.firstIndex(of: ":") else { continue }
-            let d = Dato(json: l[l.index(after: v)...].trimmingCharacters(in: .whitespaces.union(CharacterSet(charactersIn: "`"))))
-            if su.hasPrefix("DATI") { dati = d } else if su.hasPrefix("ATTESO"), let x = dati, let a = d { out.append(EsempioLab(dati: x, atteso: a)); dati = nil }
+            let l = r.replacingOccurrences(of: "*", with: ""), nudo = l.drop { " \t-`#0123456789.)".contains($0) }, su = nudo.uppercased()
+            if su.hasPrefix("DATI") || su.hasPrefix("ATTESO"), let v = nudo.firstIndex(of: ":") {
+                pezzi.append((su.hasPrefix("DATI"), String(nudo[nudo.index(after: v)...])))
+            } else if !pezzi.isEmpty { pezzi[pezzi.count - 1].testo += "\n" + (l.contains("```") ? "" : l) }
+        }
+        for p in pezzi {
+            // tutto il pezzo, o solo la prima riga se sotto c'e' una frase
+            let t = p.testo.replacingOccurrences(of: "`", with: "").trimmingCharacters(in: .whitespacesAndNewlines)
+            let v = Dato(json: t) ?? Dato(json: String(t.prefix { $0 != "\n" }))
+            if p.dati { dati = v } else { if let x = dati, let a = v { out.append(EsempioLab(dati: x, atteso: a)) }; dati = nil }
         }
         return Array(out.prefix(5))
     }

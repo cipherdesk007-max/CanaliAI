@@ -52,6 +52,8 @@ check(Dato(json: "1,2") == nil && Dato(json: "ciao") == nil && Dato(json: "{\"a\
 check(EsitoBanco.leggi(nil).ok == false && EsitoBanco.leggi("<html>").tipo == "risposta" && EsitoBanco.leggi(String(repeating: "x", count: EsitoBanco.tetto + 1)).tipo == "grande", "risposte strane della pagina")
 let es = Laboratorio.leggiEsempi("1. ciao\nDATI: {\"v\":[1,2]}\nATTESO: 3\n- **DATI**: storto\nDATI: [] \nATTESO: 0\nATTESO: 9\nDATI: `{\"v\":[]}`\nATTESO: `\"x\"`")
 check(es.map(\.atteso) == [.numero(3), .numero(0), .testo("x")], "esempi letti \(es)")
+let righe = Laboratorio.leggiEsempi("**DATI:**\n```json\n{\n  \"v*\": [1,\n 2]\n}\n```\n**ATTESO:** 3\nPerche' 1 + 2 fa 3.\n\n2) DATI: [7]\nATTESO:\n7\n\nEsempio 3\nDATI: rotto\nATTESO: 1")
+check(righe.map(\.atteso) == [.numero(3), .numero(7)] && righe.first?.dati.testi == ["v"], "esempi su piu' righe \(righe)")
 check(Laboratorio.codice("<think>function no(){}</think>\n// Fa x\nfunction fai(d){}") == "// Fa x\nfunction fai(d){}" && Laboratorio.codice("Non posso.") == "" && Laboratorio.codice(js("function fai(){}")) == "function fai(){}" && Laboratorio.codice("```javascript\nfunction fai(){") == "function fai(){", "codice estratto")
 check(Laboratorio.sistemaDati.count < 2600 && Laboratorio.sistemaDisegno.count < 2600, "istruzioni corte \(Laboratorio.sistemaDati.count) \(Laboratorio.sistemaDisegno.count)")
 
