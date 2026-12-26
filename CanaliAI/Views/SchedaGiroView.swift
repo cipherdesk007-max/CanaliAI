@@ -32,6 +32,7 @@ struct SchedaGiroSection: View {
         } header: { Text("Scheda del video") } footer: {
             Text("Tocca una figura per cambiarla, una frase per riscriverla. Si rifa' solo quello che cambi.")
         }
+        .task(id: schede.giro) { leggi() }
         Section {
             Button { esegui { await store.senti(projectId) } } label: { Label("Senti la voce", systemImage: "speaker.wave.2") }
             Button { prima(); esegui { if let p = store.projects.first(where: { $0.id == projectId }) { await store.render(p) }; dopo() } } label: { Label("Fallo", systemImage: "film").bold() }
@@ -42,9 +43,6 @@ struct SchedaGiroSection: View {
             }
         }
         .disabled(store.working || lavoro?.scena == nil)
-        .task(id: schede.giro) { leggi() }
-        .sheet(item: $scelta) { q in CambiaImmagineView(projectId: projectId, immagine: q.id).environmentObject(store) }
-        .sheet(item: $frase) { f in CambiaFraseView(projectId: projectId, frase: f.id, testo: f.testo).environmentObject(store) }
     }
 
     private func leggi() { lavoro = cartella?.lavoro; figure = cartella?.figure ?? .init() }
@@ -72,6 +70,9 @@ struct SchedaGiroSection: View {
                 HStack(alignment: .top) { ForEach(f.immagini, id: \.id) { m in figura(m) } }
             }
         }
+        // il foglio sta sulla frase toccata: su una Section si attaccherebbe a ogni riga, anche a quelle fuori dallo schermo
+        .sheet(item: Binding(get: { f.immagini.contains { $0.id == scelta?.id } ? scelta : nil }, set: { scelta = $0 })) { q in CambiaImmagineView(projectId: projectId, immagine: q.id).environmentObject(store) }
+        .sheet(item: Binding(get: { frase?.id == f.id ? frase : nil }, set: { frase = $0 })) { x in CambiaFraseView(projectId: projectId, frase: x.id, testo: x.testo).environmentObject(store) }
     }
     private func figura(_ m: Scena.Immagine) -> some View {
         Button { scelta = Quale(id: m.id) } label: {

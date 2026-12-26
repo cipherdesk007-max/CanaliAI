@@ -152,7 +152,7 @@ extension AppStore {
                   projectId: p.id, image: pronta ? "Giri/\(p.id.uuidString)/I1.jpg" : nil)
     }
     func schedaPronta(_ id: UUID) -> Bool {
-        guard let c = cartellaGiro(id), let s = c.lavoro?.scena, let j = try? s.json() else { return false }
+        guard let c = cartellaGiro(id), let s = c.lavoro?.scena, s.catalogo == Self.catalogoGiro?.impronta, let j = try? s.json() else { return false }
         return c.figure.scena == CartellaGiro.impronta(j) && s.immagini.allSatisfy { c.c_e($0.id + ".jpg") }
     }
 

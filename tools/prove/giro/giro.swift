@@ -231,6 +231,25 @@ func provaGiro() async {
     let (uguale, no2) = (try? await giro(Finto(["Riparatore": ["I2) buco | finestrino.drago | vola | prima: a | dopo: bb | macro", "I2) buco | finestrino.drago | vola | prima: aa | dopo: bb | macro"]])).ridisegna(l, sc, [("I2", "metti un drago")])) ?? (nuova, [:])
     ok("richiesta impossibile: resta com'era e lo dice", uguale == sc && no2["I2"] != nil)
     ok("varieta'", Varieta.troppoSimile(sc, a: [sc]) != nil && Varieta.troppoSimile(sc, a: []) == nil)
+    // 9. verifica: la pagina vera (risposte registrate da Chromium con la scena di queste prove)
+    let linea = try? JSONDecoder().decode(LineaScena.self, from: file("vera.linea.json")), conti = try? JSONDecoder().decode(ContiScena.self, from: file("vera.conti.json"))
+    ok("linea vera letta", linea?.intera == true && linea?.immagini.first { $0.id == "I2" }?.istante ?? 0 > 0)
+    ok("conti veri letti", conti?.difetti.map(\.dove) == ["I12"], "\(conti?.difetti ?? [])")
+    // qualunque errore: la pagina si chiude, se no resta sopra l'app
+    let liberate = await pag.liberata
+    await pag.bucata(true)
+    let rotta = try? await off.scheda { pag }
+    ok("scheda andata male: pagina chiusa", rotta == nil, ""); ok("pagina liberata", await pag.liberata == liberate + 1)
+    await pag.bucata(false)
+    // l'app aggiornata ha un altro catalogo: la scena si ricontrolla e vale ancora
+    var vecchio = dir.lavoro!; vecchio.scena!.catalogo = "0123456789abcdef"; try! dir.salva(vecchio)
+    ok("catalogo nuovo, scena vecchia ancora buona", (try? await off.scheda { pag })?.scena.catalogo == catalogo.impronta && dir.lavoro?.scena?.catalogo == catalogo.impronta)
+    ok("nega cio' che la fonte non nega", Giro.rovesciata("La lastra di mezzo resta di riserva e non si rompe.", "La lastra di mezzo serve da riserva se quella esterna cede.") != nil)
+    ok("correzione di un'idea sbagliata", Giro.rovesciata("Non è un vetro solo: sono 3 lastre.", "Il finestrino ha 3 lastre.") == nil)
+    ok("assoluti", Giro.rovesciata("Il buco serve sempre.", "Il buco serve a pareggiare la pressione.") != nil)
+    ok("gia' detto", Giro.giaDetto("Il buco lascia passare l'aria.", "Il buco nella lastra di mezzo lascia passare l'aria.") == 1 && Giro.giaDetto("Il vetro si appanna meno.", "Il buco lascia passare l'aria.") == 0)
+    ok("sudiamo, sudore", ScriptParser.sameWord("sudiamo", "sudore") && ScriptParser.sameWord("sudorazione", "sudiamo") && ScriptParser.sameWord("dormiamo", "dormire") && !ScriptParser.sameWord("sudiamo", "sudest") && !ScriptParser.sameWord("ridiamo", "ridurre"))
+    ok("voce nei tempi", TempiScena.svelta(40) == nil && 53 / (TempiScena.svelta(53) ?? 1) <= 50 && 23.5 / (TempiScena.svelta(23.5) ?? 1) >= 25)
     ok("occhio", Giro.visto("1. un vetro\n2) una crepa\n- aria") == ["un vetro", "una crepa", "aria"])
 }
 

@@ -33,10 +33,20 @@ struct Officina: Sendable {
         return l
     }
 
+    /// Dopo un aggiornamento dell'app il catalogo dei soggetti e' un altro: la scena vale ancora se passa lo stesso controllo.
+    private func aggiornata(_ s: Scena) throws -> Scena {
+        guard s.catalogo != giro.catalogo.impronta else { return s }
+        switch Compilatore(giro.catalogo, controllo: giro.controllo).verificata(s) {
+        case .success(let x): return x
+        case .failure(let p): throw ErroreGiro.nonRiuscito("L'app e' stata aggiornata e questa scena non va piu' bene cosi'. \(p.testo) Le frasi ci sono ancora: cambia quell'immagine, o crea di nuovo il video.")
+        }
+    }
+
     /// Figure ferme e conti coi tempi stimati. I difetti si aggiustano prima col codice, poi col modello (`ridisegna`, una volta sola: la pagina si chiude per fargli posto).
     /// Si tiene sempre la versione con meno difetti.
     func scheda(_ pagina: @Sendable () async throws -> any PaginaScena, ridisegna: Bool = true) async throws -> Preparata {
-        guard var l = cartella.lavoro, var s = l.scena else { throw ErroreGiro.nonRiuscito("Manca il copione.") }
+        guard var l = cartella.lavoro, let s0 = l.scena else { throw ErroreGiro.nonRiuscito("Manca il copione.") }
+        var s = try aggiornata(s0)
         var p = try await pagina()
         // qualunque cosa vada storta la pagina si chiude: se no resta sopra l'app e l'AI non torna piu' in memoria
         do {
@@ -90,7 +100,7 @@ struct Officina: Sendable {
 
     /// I pezzi di video, un atto per volta. Quelli gia' fatti con la stessa scena e gli stessi tempi non si rifanno.
     func pezzi(_ tempi: TempiScena, _ pagina: @Sendable () async throws -> any PaginaScena, avanzamento: @Sendable @escaping (Double) async -> Void) async throws -> (LineaScena, [URL]) {
-        guard let s = cartella.lavoro?.scena else { throw ErroreGiro.nonRiuscito("Manca il copione.") }
+        guard let s = try cartella.lavoro?.scena.map(aggiornata) else { throw ErroreGiro.nonRiuscito("Manca il copione.") }
         try cartella.scrivi(tempi, "tempi.json")
         let k = CartellaGiro.impronta(try s.json(), try tempi.json())
         if let l = cartella.leggi(LineaScena.self, "linea.json"), l.intera, l.atti.allSatisfy({ cartella.finito($0.id, k) }) { return (l, l.atti.map { cartella.atto($0.id) }) }

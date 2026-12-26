@@ -81,6 +81,7 @@ extension Compilatore {
     /// Rimette i tagli (dipendono da parte e piano dell'immagine prima) e ricontrolla.
     func verificata(_ s: Scena) -> Result<Scena, Problema> {
         var x = s
+        x.catalogo = catalogo.impronta
         for a in x.atti.indices { for f in x.atti[a].frasi.indices { for i in x.atti[a].frasi[f].immagini.indices {
             let m = x.atti[a].frasi[f].immagini[i], p = i > 0 ? x.atti[a].frasi[f].immagini[i - 1] : nil
             x.atti[a].frasi[f].immagini[i].taglio = p == nil ? "frase" : p!.parte == m.parte && p!.vista.piano == m.vista.piano ? "no" : "parola"
