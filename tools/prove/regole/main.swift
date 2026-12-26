@@ -96,7 +96,7 @@ do {
 
 // MARK: chat
 for (s, v) in [("che regole hai?", "elenca"), ("da adesso niente musica", "+ Niente musica"), ("togli la regola sulla musica", "togli musica"), ("regola: dai del tu", "+ Dai del tu"), ("fammi uno short sui lupi", "-"),
-               ("niente musica in questo video", "-"), ("guarda https://sito.it: da adesso niente musica", "-"), ("quali sono le regole di youtube?", "-"), ("da oggi piove", "-")] { prova("chat: \(s)", comando(s) == v, comando(s)) }
+               ("niente musica in questo video", "-"), ("guarda https://sito.it: da adesso niente musica", "-"), ("quali sono le regole di youtube?", "-"), ("da oggi piove", "-"), ("metti le copertine a tutti i video", "-"), ("traduci i titoli di tutti i video", "-"), ("pubblica tutti i video", "-"), ("pubblica il video sui ricci alle 18", "-"), ("da adesso pubblica i video alle 18", "+ Pubblica i video alle 18")] { prova("chat: \(s)", comando(s) == v, comando(s)) }
 await MainActor.run {
     let store = AppStore(), chat = ChatStore.shared, s = RulesStore.shared
     var c = Channel(title: "Lupi"); c.autopilot = false; store.update(c); chat.negozio = nil; chat.collega(store)

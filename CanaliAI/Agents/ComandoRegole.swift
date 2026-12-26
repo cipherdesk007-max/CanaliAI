@@ -62,6 +62,10 @@ enum ComandoRegole: Equatable {
         if OrdineChiaro.autopilota(orig) != nil { return nil }
         let durevole = #"(?:da (?:adesso|ora|oggi|questo momento)(?: in (?:poi|avanti))?|d'ora in (?:poi|avanti)|in futuro|per il futuro|(?:per|in|nei|con) (?:tutti )?i prossimi video|nei prossimi video|per sempre|una volta per tutte)"#
         let marcato = c(#"\b"# + durevole + #"\b"#, t)
+        // "metti le copertine a tutti i video": un lavoro da fare adesso sui video che ci sono
+        // "pubblica il video sui ricci alle 18" anche; "pubblica i video alle 18" invece e' un modo di lavorare
+        if !marcato, !c(#"\b(?:sempre|mai|ogni)\b"#, t), ComandoYouTube.leggi(orig) != nil
+            || c(testa + #"(?:pubblica|carica|programma|manda)(?:mi)?\b.{0,20}\b(?:il|lo|un|uno|l'ultimo|gli ultimi|tutti (?:i|gli)|quest\w+|quell\w+)\s(?:\w+ )?(?:video|short)"#, t) { return nil }
         let solo = #"\b(?:(?:in|per|a|di|su|con) (?:questo|quello|quest'ultimo|quel) (?:video|short|copione)?|questo video|questo short|quel video|stavolta|(?:per )?(?:questa|sta) volta|solo (?:per )?(?:adesso|ora|oggi|questo|questa|stavolta|domani)|per (?:adesso|ora|oggi|domani)|(?:nel|per il|il|al) prossimo(?: video| short)?|(?:l'|nell'|all')ultim[oa]|(?:rifallo|rifai|cambialo|toglilo|mettilo|accorcialo|allungalo)|domani|stasera|dopodomani)\b"#
         if c(solo, t) { return nil }
         let video = #"\b(?:fammi|fai|fa'|crea|creami|prepara|preparami|facciamo|genera|realizza|voglio|vorrei|mi serve|scrivi)(?: \w+){0,2}? (?:un|uno|una|il|lo|la|due|tre|quattro|cinque|\d+|altri|qualche)(?: \w+){0,2}? ?(?:video|shorts?|storia|puntata|copione|serie)\b"#
