@@ -491,7 +491,10 @@ struct Giro: Sendable {
     private func conRipiego(_ righe: [RigaCopione], _ i: Int, _ perche: ErroreScena, _ guai: Int, _ compila: ([RigaCopione]) -> Compilatore.Esito, _ ripieghi: (String) -> [RigaCopione]) -> (righe: [RigaCopione], nuova: String)? {
         let manca = perche.codice == "manca_immagine"
         guard manca || isImmagine(righe[i]), let f = righe[...i].last(where: { if case .frase = $0.tipo { true } else { false } }), case .frase(let t, _) = f.tipo else { return nil }
-        for x in ripieghi(t).prefix(14) where !righe.contains(where: { $0.testo == x.testo }) {
+        // il soggetto scelto dal modello resta, se c'e' un modo di mostrarlo: era sbagliato l'evento, non la cosa
+        let suo: String = if case .immagine(let m) = righe[i].tipo { String(m.parte.prefix { $0 != "." }) + "." } else { "" }
+        let tutti = ripieghi(t), stessi = suo.count < 2 ? [] : tutti.filter { r in if case .immagine(let m) = r.tipo { m.parte.hasPrefix(suo) } else { false } }
+        for x in (Array(stessi.prefix(6)) + tutti.prefix(14)) where !righe.contains(where: { $0.testo == x.testo }) {
             var prova = righe
             if manca { prova.insert(x, at: i + 1) } else { prova[i] = x }
             if compila(prova).bloccanti.count < guai { return (prova, x.testo) }

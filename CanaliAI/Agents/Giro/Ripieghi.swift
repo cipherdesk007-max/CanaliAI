@@ -95,11 +95,16 @@ extension Compilatore {
         let w = ScriptParser.content(parte.replacingOccurrences(of: "[_.]", with: " ", options: .regularExpression).replacingOccurrences(of: "buco", with: "foro"))
         return meglio(w, tutte).first.map { $0.0 + "." + $0.1 }
     }
-    private func meglio(_ w: [String], _ tutte: [(String, String, Scena.Soggetto)]) -> [(String, String, Scena.Soggetto)] {
+    /// `soggetti`: conta anche il soggetto nominato. "Perche' la neve e' bianca?" mostra il fiocco, non il raggio di luce bianca del prisma.
+    private func meglio(_ w: [String], _ tutte: [(String, String, Scena.Soggetto)], soggetti: Bool = false) -> [(String, String, Scena.Soggetto)] {
+        func nominato(_ x: (String, String, Scena.Soggetto)) -> Double {
+            guard soggetti, let c = catalogo.costruttori[x.2.costruttore], ScriptParser.content(([c.dice] + c.parole).joined(separator: " ")).contains(where: { k in w.contains { ScriptParser.sameWord(k, $0) } }) else { return 0 }
+            return x.1 == "insieme" ? 2.2 : 2
+        }
         func punti(_ x: (String, String, Scena.Soggetto)) -> Double {
             let nome = ScriptParser.content(x.1.replacingOccurrences(of: "[_.]", with: " ", options: .regularExpression)), dice = ScriptParser.content(catalogo.parte(x.2, x.1)?.dice ?? "")
             func in_(_ l: [String]) -> Double { Double(Set(l).filter { k in w.contains { ScriptParser.sameWord(k, $0) } }.count) }
-            return in_(nome) * 2 / Double(max(1, nome.count)) + in_(nome) + in_(dice) * 0.5
+            return in_(nome) * 2 / Double(max(1, nome.count)) + in_(nome) + in_(dice) * 0.5 + nominato(x)
         }
         var voti: [(x: (String, String, Scena.Soggetto), v: Double)] = []
         for x in tutte { let v = punti(x); if v > 0 { voti.append((x, v)) } }
@@ -114,7 +119,7 @@ extension Compilatore {
     func ripieghi(_ frase: String, _ sog: Soggetti) -> [RigaCopione] {
         let tutte = sog.flatMap { s in catalogo.parti(s.sog).map { (s.nome, $0, s.sog) } }, w = ScriptParser.content(frase.replacingOccurrences(of: "buco", with: "foro"))
         var out: [RigaCopione] = []
-        for (n, p, s) in Array(meglio(w, tutte).prefix(4)) + tutte.filter({ $0.1 == "insieme" }) {
+        for (n, p, s) in Array(meglio(w, tutte, soggetti: true).prefix(4)) + tutte.filter({ $0.1 == "insieme" }) {
             guard let q = catalogo.parte(s, p) else { continue }
             var eventi: [String] = q.eventi.keys.sorted().filter { e in w.contains { ScriptParser.sameWord(e, $0) } }
             eventi += ["accende", "avvicina", "allontana", "sorvola"]
