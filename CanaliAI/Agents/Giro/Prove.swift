@@ -24,6 +24,8 @@ extension Giro {
             guard let w = ha(a, p), ha(a, q) == nil, ha(b, p) == nil, let v = ha(b, q) else { continue }
             return "dice \"\(w)\" ma la fonte dice \"\(v)\""
         } }
+        // "impedisce l'appannamento" quando la fonte dice "si appanna meno": e' di piu' di quello che si sa
+        if let w = ha(a, "imped\\w+|elimin\\w+|azzer\\w+|evita\\w*"), ha(b, "imped\\w+|elimin\\w+|azzer\\w+|evita\\w*|protegg\\w+|non") == nil, let v = ha(b, "meno|ridu\\w+|diminui\\w+|rallent\\w+") { return "dice \"\(w)\" ma la fonte dice solo \"\(v)\"" }
         return nil
     }
 
@@ -148,7 +150,9 @@ extension Giro {
 
 /// Quali frasi delle fonti dare al Notaio: prima quelle che dicono il motivo, poi le altre utili.
 enum SceltaFatti {
-    private static let motivo = #"\b(?:perche|poiche|siccome|giacche|grazie a|dovut[oaie]|a causa|causat[oaie]|caus(?:a|ano)|provoc\w*|per via|per effetto|quindi|percio|di conseguenza|cosi (?:che|da)|permett\w*|serv(?:e|ono|ire) (?:a|per)|consent\w*|imped\w*|evita\w*|in modo (?:da|che)|determina\w*|produc(?:e|ono)|fa si che|rend(?:e|ono)|because|due to|causes?|allows?|prevents?|so that)\b"#
+    private static let motivo = #"\b(?:perche|poiche|siccome|giacche|grazie a|dovut[oaie]|a causa|causat[oaie]|caus(?:a|ano)|provoc\w*|per via|per effetto|quindi|percio|di conseguenza|cosi (?:che|da)|permett\w*|serv(?:e|ono|ire) (?:a|per)|consent\w*|imped\w*|evita\w*|in modo (?:da|che)|determina\w*|produc(?:e|ono)|fa si che|rend(?:e|ono)|ha(?:nno)? origine|conseguenz\w*|dipend(?:e|ono)|si form(?:a|ano)|nasc(?:e|ono)|because|due to|causes?|allows?|prevents?|so that)\b"#
+    private static let storia = #"\b(?:1[0-9]{3}|20[0-2][0-9]|secolo|a\.c\.|spiego|scopri|dimostro|mostro|pubblic\w*|trattato|filosof\w*|astronomo|scienziat\w*|egli|copertin\w*)\b"#
+    private static let origine = #"\b(?:ha(?:nno)? origine|dovut[oaie] a\w*|causat[oaie] da\w*|conseguenza|serv(?:e|ono) (?:a|per)|perche|si form(?:a|ano))\b"#
     static func diceIlMotivo(_ t: String) -> Bool { ScriptParser.fold(t).range(of: motivo, options: .regularExpression) != nil }
     static func chiedeIlMotivo(_ domanda: String) -> Bool { ScriptParser.fold(domanda).range(of: #"\b(?:perche|come mai|come (?:fa|fanno|funziona|funzionano)|a cosa serv\w*|che cosa succede|cosa succede|why|how)\b"#, options: .regularExpression) != nil }
 
@@ -160,13 +164,29 @@ enum SceltaFatti {
         for (i, f) in libreria.enumerated() where f.text.count < 330 && diceIlMotivo(f.text) {
             var v = Double(lega(f)) - Double(f.article) * 0.1
             if ScriptParser.overlap(f.title, domanda) { v += 0.6 }
+            // chi l'ha scoperto e quando non dice perche' succede
+            if ScriptParser.fold(f.text).range(of: storia, options: .regularExpression) != nil { v -= 1.5 }
+            if ScriptParser.fold(f.text).range(of: origine, options: .regularExpression) != nil { v += 0.7 }
             if v >= 1.3 { cause.append((i, f, v)) }
         }
         cause.sort { $0.voto != $1.voto ? $0.voto > $1.voto : $0.i < $1.i }
         var out: [Grounding.Fact] = []
         func metti(_ f: Grounding.Fact) { if out.count < limite, !out.contains(where: { $0.text == f.text || Grounding.jaccard(ScriptParser.content($0.text), ScriptParser.content(f.text)) > 0.6 }) { out.append(f) } }
-        for c in cause.prefix(limite / 2) { metti(c.f) }
+        // la spiegazione continua nelle frasi subito dopo: "La luce viene prima rifratta..., poi riflessa..."
+        for c in cause.prefix(2) {
+            metti(c.f)
+            for k in 1...3 where c.i + k < libreria.count {
+                let f = libreria[c.i + k]
+                if f.article == c.f.article, f.text.count < 330, ScriptParser.fold(f.text).range(of: storia, options: .regularExpression) == nil { metti(f) }
+            }
+        }
+        for c in cause.dropFirst(2).prefix(limite / 3) { metti(c.f) }
         for f in base { metti(f) }
+        // "sudiamo" non somiglia a "sudorazione": se le parole della domanda non ci sono, valgono l'inizio e i motivi della voce trovata
+        if out.count < 4, let a = libreria.first?.article {
+            let voce = libreria.filter { $0.article == a && $0.text.count < 330 && ScriptParser.fold($0.text).range(of: storia, options: .regularExpression) == nil }
+            for f in Array(voce.prefix(3)) + voce.filter({ diceIlMotivo($0.text) }) + voce { metti(f) }
+        }
         // nell'ordine in cui le fonti le dicono: due frasi vicine si spiegano a vicenda
         let ordine = Dictionary(libreria.enumerated().map { ($0.element.text, $0.offset) }, uniquingKeysWith: { a, _ in a })
         return out.sorted { (ordine[$0.text] ?? 0) < (ordine[$1.text] ?? 0) }

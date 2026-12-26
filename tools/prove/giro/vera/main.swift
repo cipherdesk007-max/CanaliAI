@@ -27,6 +27,7 @@ for (i, q) in domande.enumerated() where A.count < 6 || Int(A[5]) == i + 1 {
     var libreria: [Grounding.Fact] = []
     for (a, p) in q.pagine.enumerated() { for (k, f) in Grounding.sentences(p.testo).enumerated() { libreria.append(.init(title: p.titolo, text: f, article: a, index: k, url: p.url)) } }
     let scelti = SceltaFatti.scegli(libreria, domanda: q.domanda)
+    if A[4] == "0" { print("== \(i + 1). \(q.domanda)"); for (k, f) in scelti.enumerated() { print("[\(k + 1)] \(f.text)") }; continue }      // solo la scelta dei fatti
     let inizio = dir.lavoro ?? Giro.Lavoro(id: "vera-\(i + 1)", seme: 7 + i, domanda: q.domanda, fonti: scelti.map { .init(titolo: $0.title, testo: $0.text, url: $0.url) })
     let g = Giro(catalogo: catalogo, controllo: ControlloScena(catalogo: catalogo), chiedi: { a, s, p, t in
         let t0 = Date(), (r, n, m) = try await modello(s, p, t)
