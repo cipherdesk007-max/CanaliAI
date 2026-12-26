@@ -59,6 +59,7 @@ private func provaParole() {
 }
 private func provaSpiega() {
     ok("catalogo: Luna, neve, sangue, capello e acqua fanno succedere qualcosa", ["luna", "neve", "sangue", "capello", "liquido", "foglia"].allSatisfy(vero.spiega(costruttore:)) && vero.costruttori["sole"]?.spiega == false && vero.costruttori["prisma"]?.spiega == false)
+    ok("il 'non' vale per il suo pezzo di frase", vero.affermato("colpisce", in: "La Luna è stata colpita da molti oggetti e non ha nulla che li cancelli.") && !vero.affermato("colpisce", in: "La Luna non è stata colpita da asteroidi."))
     ok("neve: niente prisma", vero.adatti("Perché la neve è bianca e riflette la luce?").contains("neve") && !vero.adatti("Perché la neve è bianca e riflette i colori della luce?").contains("prisma") && vero.adatti("Perché vediamo l'arcobaleno?").contains("prisma") && vero.adatti("La luce si divide nei suoi colori").contains("prisma"), "\(vero.adatti("Perché la neve è bianca e riflette i colori della luce?"))")
     var fermo = ""; do { try giroVero.soggetto(.init(id: "x", seme: 1, domanda: "Perché Saturno è così grande?", fonti: [])) } catch { fermo = error.localizedDescription }
     ok("un soggetto che si puo' solo guardare: fermi prima di scrivere", fermo.contains("Non so ancora mostrare"), fermo)

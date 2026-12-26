@@ -10,6 +10,18 @@ extension Catalogo {
         let w = ScriptParser.words(frase), c = ScriptParser.content(frase)
         return c.contains { Self.nomina(ScriptParser.fold(e), $0) } || (eventi[e]?.parole ?? []).contains { r in w.contains { $0.hasPrefix(r) } }
     }
+    /// Lo dice affermando: "e' stata colpita da asteroidi e non ha vento" si', "non e' stata colpita" no. Il "non" vale per il suo pezzo di frase.
+    func affermato(_ e: String, in frase: String) -> Bool {
+        let t = ScriptParser.fold(frase).replacingOccurrences(of: #"[,;:]|\b(?:perche|ma|mentre|quindi)\b|\be (?=non\b)"#, with: "|", options: .regularExpression)
+        return t.split(separator: "|").contains { p in !ScriptParser.words(String(p)).contains { ["non", "senza", "mai", "invece"].contains($0) } && detto(e, in: String(p)) }
+    }
+}
+
+extension RigaCopione.Immagine {
+    /// Questa immagine cambia il colore del soggetto?
+    func cambiaColore(_ c: Catalogo, _ sog: Compilatore.Soggetti) -> Bool {
+        evento == "trasforma" && argomenti["colore"] != nil || c.spiega(evento: evento) && sog.contains { s in parte.hasPrefix(s.nome + ".") && c.parte(s.sog, String(parte.dropFirst(s.nome.count + 1)))?.diventa != nil }
+    }
 }
 
 extension ControlloScena {

@@ -101,26 +101,32 @@ extension Giro {
             if let s = sog.first(where: { $0.nome == p.nome }), catalogo.parte(s.sog, "insieme") != nil { o.parte = "insieme" }
             o.parola = ""; scelte[0] = [o]
         }
-        let tagli = Self.atti(scelte.map { !$0.isEmpty })
+        var tagli = Self.atti(scelte.map { !$0.isEmpty })
         guard !tagli.isEmpty else { throw ErroreGiro.nonRiuscito("Restano solo \(F.count) frasi sicure: sono poche per un video. Prova una domanda piu' ricca.") }
 
         let veri = sog.map { (nome: $0.nome, costruttore: String?.some($0.sog.costruttore), parametri: [String: String]()) }
         var righe: [RigaCopione] = [], schede = l.schede ?? [], ultima: RigaCopione.Immagine?, i = 0, colori = Compilatore.Colori(futuri: F.map(\.testo)), tutte: [[RigaCopione.Immagine]] = []
         // prima le immagini di ogni frase, poi si guarda se nell'insieme si vede succedere abbastanza
-        var daCapo = false
-        for (n, k) in tagli.enumerated() {
-            if n == tagli.count - 1, n > 0, comp.ridice(F[i..<(i + k)].map(\.testo), colori, sog) { daCapo = true; colori.daCapo() }
-            for j in i..<(i + k) {
+        var daCapo = false, comincia = false, lunghi = tagli
+        for j in F.indices {
+            if j == i { comincia = true; i += lunghi.isEmpty ? F.count : lunghi.removeFirst() } else { comincia = false }
             let f = F[j]; colori.frase = j
+            // l'ultima frase ridice un cambiamento di colore gia' visto: si rifa' vedere da capo, in un atto suo (uno stacco, non un ritorno indietro)
+            if j == F.count - 1, j > 0, !colori.visti.isEmpty, comincia || tagli.count < 6 {
+                var c = colori; c.daCapo()
+                func cambia(_ C: inout Compilatore.Colori) -> Bool { scelte[j].contains { comp.semplice($0, frase: f.testo, sog, dopo: nil, colori: &C).cambiaColore(catalogo, sog) } }
+                var d = c, o = colori
+                if !cambia(&o), cambia(&d) { colori = c; daCapo = true; if !comincia { tagli[tagli.count - 1] -= 1; tagli.append(1); comincia = true } }
+            }
             var mie = scelte[j].map { comp.semplice($0, frase: f.testo, sog, dopo: ultima, colori: &colori) }
             // un atto comincia con un'immagine: se la frase non ne ha una sua si resta su quella di prima, muovendo solo la camera
-            if mie.isEmpty, j == i, let u = ultima, let (n, r) = Self.spezza(u.parte), let s = sog.first(where: { $0.nome == n })?.sog {
+            if mie.isEmpty, comincia, let u = ultima, let (n, r) = Self.spezza(u.parte), let s = sog.first(where: { $0.nome == n })?.sog {
                 // se quella parte non si puo' inquadrare da sola, si inquadra tutto il soggetto
                 let r = comp.sicuri(catalogo.parte(s, r), frase: "", soloCamera: true).isEmpty ? "insieme" : r
                 mie = [comp.semplice(.init(nome: n, parte: r, parola: "", punti: 0, sicura: false, dice: ""), frase: f.testo, sog, dopo: u, soloCamera: true, colori: &colori)]
             }
             tutte.append(mie); ultima = mie.last ?? ultima
-        }; i += k }
+        }
         rinforza(&tutte, F, sog)
         comp.dueNelleLunghe(&tutte, F.map(\.testo), sog)
         i = 0
@@ -158,10 +164,9 @@ extension Compilatore {
     /// Gli eventi che si possono far vedere senza dire niente di piu' della frase. Vuoto = questa parte non si puo' mostrare qui.
     /// `tutta`: la parte e' tutto quello che si vede.
     func sicuri(_ q: Catalogo.Parte?, frase: String, soloCamera: Bool = false, tutta: Bool = false, di s: Scena.Soggetto? = nil) -> [String] {
-        let nega = ScriptParser.words(frase).contains { ["non", "senza", "mai", "invece"].contains($0) }
         func puo(_ e: String) -> Bool { q.map { argomenti($0, e, frase: frase, di: s) != nil } ?? false }
         // un verbo negato, o un evento che vuole altri dati, non si mostra: farebbe vedere il contrario o una cosa inventata
-        let detti = soloCamera || nega ? [] : (q?.eventi.keys.sorted() ?? []).filter { e in catalogo.eventi[e]?.tipo == "stato" && catalogo.detto(e, in: frase) }
+        let detti = soloCamera ? [] : (q?.eventi.keys.sorted() ?? []).filter { e in catalogo.eventi[e]?.tipo == "stato" && catalogo.affermato(e, in: frase) }
         return (detti + (soloCamera || tutta ? [] : ["accende"]) + ["avvicina", "allontana", "sorvola"]).filter(puo)
     }
     /// La storia dei colori di tutto il video: di che colore e' adesso ogni soggetto, da quali e' gia' passato, da quale si parte.
@@ -230,11 +235,6 @@ extension Compilatore {
         }
         return nil
     }
-    /// Queste frasi ridicono un cambiamento di colore gia' visto?
-    func ridice(_ frasi: [String], _ C: Colori, _ sog: Soggetti) -> Bool {
-        let w = ScriptParser.words(frasi.filter { !$0.hasSuffix("?") }.joined(separator: " "))
-        return C.ora.contains { n, c in C.visti[n] != nil && w.contains { $0.count > 3 && $0.hasPrefix(c.split(separator: "_").last!.dropLast()) } && w.contains { $0.range(of: Self.cambia, options: .regularExpression) != nil } }
-    }
     /// Quanto puo' restare ferma una sola immagine: oltre, la frase ne ha due.
     static let fermaAlMassimo = 4.0
     /// Una frase lunga con una sola immagine ne prende una seconda sulla sua ultima parola forte, finche' restano abbastanza immagini in cui succede qualcosa.
@@ -256,11 +256,12 @@ extension Compilatore {
         let parte = o.nome + "." + o.parte, s = sog.first { $0.nome == o.nome }?.sog, q = s.flatMap { catalogo.parte($0, o.parte) }
         if !soloCamera, Self.diventa(ScriptParser.fold(frase)), let s, let m = cambiaColore(o, s, frase: frase, &colori) { return m }
         let pigmento = !soloCamera && !frase.hasSuffix("?") ? q?.diventa : nil
-        if let c = pigmento, let q, let e = q.eventi.keys.sorted().first(where: { catalogo.spiega(evento: $0) && catalogo.detto($0, in: frase) }), sicuri(q, frase: frase).contains(e), colori.passa(o.nome, a: c, nativo: s.flatMap { nativo($0) } ?? "") {
-            return .init(parola: ParolaForte.buona(o.parola) ? o.parola : ParolaForte.scegli(frase) ?? o.parola, parte: parte, evento: e, argomenti: [:], prima: String("\(chiama(q, o.parte)), prima".prefix(80)), dopo: String("\(chiama(q, o.parte)): \(Self.nome(evento: e))".prefix(80)), vista: ["medio"])
+        if let c = pigmento, let q, let e = q.eventi.keys.sorted().first(where: { catalogo.spiega(evento: $0) && catalogo.affermato($0, in: frase) }), sicuri(q, frase: frase).contains(e), colori.passa(o.nome, a: c, nativo: s.flatMap { nativo($0) } ?? "") {
+            return .init(parola: ParolaForte.buona(o.parola) ? o.parola : ParolaForte.scegli(frase) ?? o.parola, parte: parte, evento: e, argomenti: [:], prima: String("\(chiama(q, o.parte)), prima".prefix(80)), dopo: String("\(chiama(q, o.parte)): \(e == "svuota" ? "va via" : "arriva")".prefix(80)), vista: ["medio"])
         }
         if !soloCamera, let s, let m = cambiaColore(o, s, frase: frase, &colori) { return m }
-        let eventi = sicuri(q, frase: frase, soloCamera: soloCamera, tutta: s.map { Self.tutte.contains($0.costruttore + "." + o.parte) } ?? false, di: s)
+        // un pigmento gia' andato via non se ne va due volte: si guarda e basta
+        let eventi = sicuri(q, frase: frase, soloCamera: soloCamera || q?.diventa != nil, tutta: s.map { Self.tutte.contains($0.costruttore + "." + o.parte) } ?? false, di: s)
         let e = eventi.first { !(prima?.parte == parte && prima?.evento == $0) } ?? eventi.first ?? "avvicina"
         let nome = o.parte == "insieme" ? s.flatMap { catalogo.costruttori[$0.costruttore]?.dice } ?? o.parte : q.map { chiama($0, o.parte) } ?? o.parte
         let (a, b): (String, String) = switch e {
@@ -271,7 +272,7 @@ extension Compilatore {
         default: ("prima", Self.nome(evento: e))
         }
         // l'aggancio e' la parola che nomina la cosa; se resta l'immagine di prima, l'inizio della frase
-let parola = !o.parola.isEmpty && ParolaForte.buona(o.parola) ? o.parola : ParolaForte.scegli(frase, parti: o.parte.split(whereSeparator: { "._".contains($0) }).map(String.init), azioni: catalogo.eventi[e]?.parole ?? []) ?? ControlloScena.taglia(frase).last ?? ""
+        let parola = !o.parola.isEmpty && ParolaForte.buona(o.parola) ? o.parola : ParolaForte.scegli(frase, parti: o.parte.split(whereSeparator: { "._".contains($0) }).map(String.init), azioni: catalogo.eventi[e]?.parole ?? []) ?? ControlloScena.taglia(frase).last ?? ""
         return .init(parola: parola.trimmingCharacters(in: CharacterSet(charactersIn: ".,:;?!\"«»")), parte: parte, evento: e, argomenti: q.flatMap { argomenti($0, e, frase: frase, di: s) } ?? [:], prima: String("\(nome), \(a)".prefix(80)), dopo: String("\(nome), \(b)".prefix(80)), vista: [Self.pianoPer(e)])
     }
 }
