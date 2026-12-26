@@ -371,7 +371,8 @@ struct Giro: Sendable {
             await log("Autore", "era lungo: tolta \(s.frasi[k].testo)")
             righe = prova; e = compila(righe)
         }
-        var provate: Set<String> = []
+        func allunga(_ prima: [RigaCopione]) async -> [RigaCopione] {
+        var righe = prima, e = compila(prima), provate: Set<String> = []
         // ancora corto: le frasi della fonte non usate si dicono cosi' come sono, prima della risposta finale. Meglio la fonte che una frase allungata
         while let s = e.scena, TempiScena.stima(s).durata < 27, let f = righe.lastIndex(where: { if case .frase = $0.tipo { true } else { false } }) {
             let usate = Set(e.citate.values.flatMap { $0 }), dette = s.frasi.map(\.testo)
@@ -382,7 +383,7 @@ struct Giro: Sendable {
             let tema = Grounding.keywords(l.domanda) + ScriptParser.content(l.spiegazione?.risposta ?? "")
             func voto(_ t: String) -> Int { let w = ScriptParser.content(t); return min(3, tema.filter { k in w.contains { ScriptParser.sameWord(k, $0) } }.count) * 2 + (SceltaFatti.diceIlMotivo(t) ? 1 : 0) }
             // solo schede non ancora dette: mai riempire ripetendo (PROGETTO 3.1 bis, 5)
-            do { idee += schede.filter { $0.valore == nil && !usate.contains($0.id) }.sorted { voto($0.citazione) > voto($1.citazione) }.map { ($0.citazione, $0.id) } }
+            do { idee += schede.filter { $0.valore == nil && !usate.contains($0.id) }.sorted { voto($0.citazione) > voto($1.citazione) }.map { (Self.senzaAttacco($0.citazione), $0.id) } }
             guard let x = idee.first(where: { nuova($0.0) && !provate.contains($0.0) }), let r = RigaCopione.leggi("F1 \(x.0) | \(x.1)") else { break }
             provate.insert(x.0)
             var prova = righe
@@ -392,10 +393,19 @@ struct Giro: Sendable {
             righe = prova; e = g
             await log("Autore", "era corto: aggiunta \(x.0)")
         }
-        let (scena, note) = try chiudi(&righe, compila) { comp.ripieghi($0, sog) }
+        return righe
+        }
+        righe = await allunga(righe)
+        let (scena, note) = try await chiudi(&righe, compila, ripieghi: { comp.ripieghi($0, sog) }, allunga: allunga)
         l.copione = righe.map(\.testo).joined(separator: "\n")
         l.scena = scena; l.note += note; l.citate = compila(righe).citate
         for n in note { await log("Autore", n) }
+    }
+    /// "Inoltre, quasi tutta la luce..." -> "Quasi tutta la luce...": l'attacco lega a una frase che nel video non c'e'.
+    static func senzaAttacco(_ t: String) -> String {
+        guard let r = t.range(of: #"^(?:Inoltre|Infatti|Infine|Dunque|Peraltro|Oltretutto)\s*,?\s+(?=\p{L})"#, options: .regularExpression) else { return t }
+        let x = t[r.upperBound...]
+        return x.prefix(1).uppercased() + x.dropFirst()
     }
     /// Una frase gia' detta si toglie, con le sue immagini.
     private func senzaDoppie(_ righe: [RigaCopione]) -> [RigaCopione] {
@@ -445,13 +455,15 @@ struct Giro: Sendable {
         }
     }
     /// Quello che resta rotto dopo due giri: si toglie se l'atto regge lo stesso, altrimenti ci si ferma e si dice perche'.
-    private func chiudi(_ righe: inout [RigaCopione], _ compila: ([RigaCopione]) -> Compilatore.Esito, ripieghi: (String) -> [RigaCopione]) throws -> (Scena, [String]) {
+    private func chiudi(_ righe: inout [RigaCopione], _ compila: ([RigaCopione]) -> Compilatore.Esito, ripieghi: (String) -> [RigaCopione], allunga: ([RigaCopione]) async -> [RigaCopione]) async throws -> (Scena, [String]) {
         var note: [String] = []
         for _ in 0..<40 {
             let e = compila(righe)
             guard let i = e.bloccanti.compactMap(\.riga).max() else {
                 guard let s = e.scena, e.bloccanti.isEmpty else { throw ErroreGiro.nonRiuscito("Il copione non sta in piedi: " + (e.bloccanti.first?.errore.messaggio ?? "e' vuoto") + ". Riprova, o cambia un po' la domanda.") }
                 let d = TempiScena.stima(s).durata
+                // togliere le righe sbagliate puo' averlo accorciato: si riempie ancora con le schede non dette
+                if d < 25 { let r = await allunga(righe); if r.count > righe.count { righe = r; continue } }
                 guard d >= 25, d <= 52 else { throw ErroreGiro.nonRiuscito("Il copione durerebbe \(Int(d)) secondi: ne servono da 25 a 50. Riprova, o fai una domanda piu' " + (d < 25 ? "ricca." : "stretta.")) }
                 return (s, note + e.note)
             }
@@ -463,8 +475,11 @@ struct Giro: Sendable {
             // un atto rimasto senza frasi va via con loro
             via = via.enumerated().filter { k, r in !isAtto(r) || (k + 1 < via.count && !isAtto(via[k + 1])) }.map(\.element)
             let dopo = compila(via)
-            let peggio = Set(dopo.bloccanti.map { $0.errore.codice }).subtracting(e.bloccanti.map { $0.errore.codice }).isDisjoint(with: ["troppe_o_poche_immagini", "forma_non_valida"])
-            guard !isAtto(righe[i]), peggio, dopo.bloccanti.count < e.bloccanti.count else {
+            let nuovi = Set(dopo.bloccanti.map { $0.errore.codice }).subtracting(e.bloccanti.map { $0.errore.codice })
+            // una frase in meno puo' lasciare un atto con un'immagine da rimettere: al giro dopo ci pensa il ripiego. Le righe calano sempre, quindi si finisce
+            let regge = nuovi.isDisjoint(with: ["troppe_o_poche_immagini", "forma_non_valida"]) && dopo.bloccanti.count < e.bloccanti.count
+                || !nuovi.contains("forma_non_valida") && dopo.bloccanti.count <= e.bloccanti.count && (dopo.scena?.frasi.count ?? 0) >= 4
+            guard !isAtto(righe[i]), regge else {
                 throw ErroreGiro.nonRiuscito("Non sono riuscito a sistemare questa riga del copione: \"\(righe[i].testo)\" (\(perche.messaggio)). Riprova, o cambia un po' la domanda.")
             }
             note.append("tolta perche' non andava (\(perche.messaggio)): \(righe[i].testo)")
