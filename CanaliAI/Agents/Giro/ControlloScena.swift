@@ -7,6 +7,9 @@ struct ControlloScena {
     /// Gli schemi del contratto: senza, la forma resta garantita solo dai tipi di Scena.swift.
     var schemaScena: SchemaJSON.J? = nil, schemaTempi: SchemaJSON.J? = nil
 
+    /// Gli stessi numeri stanno in Resources/Scene/lib/scena-controlla.js. Meglio uno Short corto che uno riempito: da 20 secondi.
+    static let paroleGancio = 14, paroleFrase = 20, durate = 20.0...50.0
+
     // MARK: parole
 
     /// NFC, minuscolo, solo a-z 0-9 à-ö ø-ÿ: "buco?" = "buco", ma "e" ed "è" restano diverse.
@@ -144,7 +147,7 @@ struct ControlloScena {
                 frasi += 1
                 let w = Self.taglia(f.testo).map(Self.norma)
                 for i in f.fatti { _ = fatto(i, f.id) }
-                let max = frasi == 1 ? 12 : 18
+                let max = frasi == 1 ? Self.paroleGancio : Self.paroleFrase
                 if f.testo.split(whereSeparator: \.isWhitespace).count > max { e("frase_lunga", f.id, "massimo \(max) parole") }
                 if !f.sottotitoli.isEmpty, Self.norma(f.sottotitoli.joined()) != Self.norma(f.testo) { e("sottotitoli_diversi", f.id) }
                 if f.testo.contains(where: \.isNumber), f.fatti.isEmpty { e("numero_a_mano", f.id, "una frase con cifre deve citare la sua scheda") }
@@ -191,7 +194,7 @@ struct ControlloScena {
             for f in te.frasi { for p in f.parole { if p.da < u - 1e-6 || p.a <= p.da { E.append(ErroreScena("tempi_disordinati", f.id, p.testo)) }; u = p.da } }
             if u > te.durata { E.append(ErroreScena("tempi_disordinati", "durata")) }
         }
-        if !(25...50).contains(te.durata) { E.append(ErroreScena("durata", String(format: "%.1f", te.durata), "il video durerebbe \(Int(te.durata.rounded())) secondi: ne servono da 25 a 50")) }
+        if !Self.durate.contains(te.durata) { E.append(ErroreScena("durata", String(format: "%.1f", te.durata), "il video durerebbe \(Int(te.durata.rounded())) secondi: ne servono da 20 a 50")) }
         return E
     }
 

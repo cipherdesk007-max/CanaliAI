@@ -4,10 +4,12 @@ import Foundation
 struct Prova: Hashable, Sendable {
     var problema: String?
     var schede: [String]
-    init(problema: String?, schede: [String]) { self.problema = problema; self.schede = schede }
+    /// Numero, nome o senso contrario alla fonte: qui il codice e' sicuro. Senza, sono solo parole lontane.
+    var certo = false
+    init(problema: String?, schede: [String], certo: Bool = false) { self.problema = problema; self.schede = schede; self.certo = certo }
 }
 
-// Ogni frase con un fatto poggia su una scheda citata. Prima lo guarda il codice (parole, numeri, contrari), poi il modello confronta frase e fonte:
+// Ogni frase con un fatto poggia su una frase della fonte. Prima lo guarda il codice (parole, numeri, contrari), poi il modello confronta frase e fonte:
 // il modello puo' solo fermare, mai promuovere quello che il codice ha fermato.
 extension Giro {
     /// La parte che afferma qualcosa: le domande non sono fatti.
@@ -45,129 +47,160 @@ extension Giro {
     /// Queste schede, da sole, reggono la frase? Le parole della domanda contano poco: ci sono sempre.
     func regge(_ t: String, _ schede: [SchedaFatto], domanda: String) -> Double {
         guard !schede.isEmpty else { return 0 }
-        let fonte = schede.map { "\($0.soggetto) \($0.proprieta) \($0.condizione). \($0.citazione) \($0.titolo)" }.joined(separator: " ")
+        let fonte = schede.map { "\($0.citazione) \($0.titolo)" }.joined(separator: " ")
         let q = ScriptParser.content(domanda), sue = ScriptParser.content(t).filter { w in !q.contains { ScriptParser.sameWord(w, $0) } }
         let tutto = Grounding.support(t, fonte)
         return sue.count >= 3 ? min(tutto, Grounding.support(sue.joined(separator: " "), fonte) + 0.1) : tutto
     }
     static let minimo = 0.45
 
-    /// La frase con le sue schede. Se quelle citate non la reggono si cercano quelle giuste; se non c'e' nessuna, la riga e' da rifare.
+    /// La frase con le sue schede. Se quelle citate non la reggono si cercano quelle giuste; `problema` = non la regge nessuna.
     func prova(_ testo: String, _ citate: [String], _ l: Lavoro) -> Prova {
-        if let p = problema(testo, l, citate: nil, stretto: false) { return .init(problema: p, schede: citate) }
-        let t = Self.dice(testo), schede = l.schede ?? []
+        let t = Self.dice(testo), schede = (l.schede ?? []).filter { $0.valore == nil }
         if t.isEmpty { return .init(problema: nil, schede: citate) }
-        func vale(_ s: [SchedaFatto]) -> Bool { regge(t, s, domanda: l.domanda) >= Self.minimo && Self.rovesciata(t, s.map { "\($0.soggetto) \($0.proprieta) \($0.condizione) \($0.citazione)" }.joined(separator: " ")) == nil }
+        func contro(_ s: [SchedaFatto]) -> String? {
+            if let p = Frasi.fuoriFonte(t, [], s.map(\.citazione), domanda: l.domanda).first { return p + (p.contains("altro fatto") ? "" : " che non e' nella fonte") }
+            return Self.rovesciata(t, s.map(\.citazione).joined(separator: " "))
+        }
+        func vale(_ s: [SchedaFatto]) -> Bool { regge(t, s, domanda: l.domanda) >= Self.minimo && contro(s) == nil }
         let mie = schede.filter { citate.contains($0.id) }
-        if vale(mie) { return .init(problema: nil, schede: citate) }
-        // "la lastra esterna protegge dai graffi" quando la scheda dice quella interna: un'altra scheda che le somiglia meno non la salva
-        func contro(_ s: [SchedaFatto]) -> String? { Self.rovesciata(t, s.map { "\($0.soggetto) \($0.proprieta) \($0.condizione) \($0.citazione)" }.joined(separator: " ")) }
-        if let s = schede.max(by: { regge(t, [$0], domanda: l.domanda) < regge(t, [$1], domanda: l.domanda) }), regge(t, [s], domanda: l.domanda) >= Self.minimo, let r = contro([s]) { return .init(problema: r, schede: [s.id]) }
-        // i numeri restano legati alla scheda da cui vengono
-        let numeri = mie.filter { s in s.valore != nil && t.contains(NumeriIt.scrivi(s.valore!, s.decimali)) }
-        let ordine = schede.filter { s in !numeri.contains { $0.id == s.id } }.map { ($0, regge(t, [$0], domanda: l.domanda)) }.filter { $0.1 > 0 }.sorted { $0.1 > $1.1 }.prefix(4).map(\.0)
-        for s in ordine where vale(numeri + [s]) { return .init(problema: nil, schede: (numeri + [s]).map(\.id)) }
-        for (i, a) in ordine.enumerated() { for b in ordine.dropFirst(i + 1) where vale(numeri + [a, b]) { return .init(problema: nil, schede: (numeri + [a, b]).map(\.id)) } }
-        if let r = Self.rovesciata(t, (mie.isEmpty ? Array(ordine.prefix(1)) : mie).map(\.citazione).joined(separator: " ")), !(mie.isEmpty && ordine.isEmpty) { return .init(problema: r, schede: citate) }
-        return .init(problema: "nessuna scheda dice questo: di' solo quello che c'e' in una scheda e scrivi quale dopo |" + (ordine.first.map { ", per esempio \($0.id): \($0.citazione.prefix(140))" } ?? ""), schede: citate)
+        if !mie.isEmpty, vale(mie) { return .init(problema: nil, schede: mie.map(\.id)) }
+        // "la lastra esterna protegge dai graffi" quando la fonte dice quella interna: un'altra frase che le somiglia meno non la salva
+        let voti = schede.map { ($0, regge(t, [$0], domanda: l.domanda)) }.filter { $0.1 > 0 }.sorted { $0.1 > $1.1 }, ordine = voti.prefix(4).map(\.0)
+        if let x = voti.first, x.1 >= Self.minimo, let r = contro([x.0]) { return .init(problema: r, schede: [x.0.id], certo: true) }
+        for s in ordine where vale([s]) { return .init(problema: nil, schede: [s.id]) }
+        for (i, a) in ordine.enumerated() { for b in ordine.dropFirst(i + 1) where vale([a, b]) { return .init(problema: nil, schede: [a.id, b.id]) } }
+        let restano = mie.isEmpty ? Array(ordine.prefix(1)) : mie
+        if !restano.isEmpty, let r = contro(restano) { return .init(problema: r, schede: restano.map(\.id), certo: true) }
+        return .init(problema: "le parole sono lontane da quelle della fonte", schede: restano.map(\.id))
     }
 
     // MARK: Controllore
 
-    static let controlloreSystem = """
-    Confronti le frasi di un video con la loro fonte. Per ogni frase scrivi una riga sola, col suo numero:
-    F2) SI   se tutto quello che dice la frase c'e' nella fonte, anche con altre parole
-    F2) NO | che cosa non torna   se la frase aggiunge, cambia o rovescia qualcosa
-    Attento a: causa ed effetto scambiati, cose diverse confuse, "sempre" o "solo" che la fonte non dice. Niente altro testo.
-    """
-    static let correttoreSystem = """
-    Riscrivi frasi di un video in modo che dicano solo quello che c'e' nella fonte. Parole semplici, massimo 16 parole. La parola indicata deve restare uguale nella frase.
-    Per ogni frase scrivi una riga sola: F2) la frase nuova
-    """
     private func fonteDi(_ ids: [String], _ l: Lavoro) -> String {
-        (l.schede ?? []).filter { ids.contains($0.id) }.map { $0.conto == nil ? $0.citazione : "\($0.soggetto), \($0.proprieta): \($0.scritto)" }.reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }.joined(separator: " ")
+        let s = (l.schede ?? []).filter { ids.contains($0.id) }
+        return s.isEmpty ? "nessuna" : s.map { "(\($0.titolo)) \($0.citazione)" }.joined(separator: " ")
     }
     /// Le frasi che il modello non conferma. Senza risposta = non confermata.
-    private func confronta(_ frasi: [Scena.Frase], _ l: Lavoro) async throws -> [String: String] {
+    private func confronta(_ frasi: [(id: String, f: FraseDetta)], _ l: Lavoro) async throws -> [String: String] {
         guard !frasi.isEmpty else { return [:] }
-        let testo = "Domanda del video: \(l.domanda)\n\n" + frasi.map { "\($0.id)) \(Self.dice($0.testo))\n   fonte: \(fonteDi(l.citate?[$0.id] ?? [], l))" }.joined(separator: "\n")
+        let testo = "Domanda del video: \(l.domanda)\n\n" + frasi.map { "\($0.id)) \(Self.dice($0.f.testo))\n   fonte: \(fonteDi($0.f.citate, l))" }.joined(separator: "\n")
         var no: [String: String] = Dictionary(uniqueKeysWithValues: frasi.map { ($0.id, "non sono riuscito a controllarla") })
-        for r in LettoreFatti.righe(try await chiedi("Controllore", Self.controlloreSystem, testo, TettoGiro.controllore)) {
+        for r in LettoreFatti.righe(try await chiedi("Controllore", MetodoFrasi.controlloreSystem, testo, MetodoFrasi.controllore)) {
             guard let m = r.range(of: #"^F\d{1,2}(?=\s*[).:|-]|\s+(?:[Ss][IiìÌ]|[Nn][Oo])\b)"#, options: .regularExpression), no[String(r[m])] != nil else { continue }
             let v = r[m.upperBound...].trimmingCharacters(in: CharacterSet(charactersIn: " ).:|-"))
-            if v.range(of: #"^s[iì]\b"#, options: [.regularExpression, .caseInsensitive]) != nil { no[String(r[m])] = nil }
+            if v.range(of: #"^s[iì](?![\p{L}])"#, options: [.regularExpression, .caseInsensitive]) != nil { no[String(r[m])] = nil }
             else if v.range(of: #"^no\b"#, options: [.regularExpression, .caseInsensitive]) != nil { let p = v.dropFirst(2).trimmingCharacters(in: CharacterSet(charactersIn: " |:,.-")); no[String(r[m])] = p.isEmpty ? "la fonte non dice questo" : String(p.prefix(160)) }
         }
-        // la stessa frase detta due volte non puo' essere vera una volta sola
-        for f in frasi where no[f.id] == nil { if let g = frasi.first(where: { no[$0.id] != nil && Self.uguali($0.testo, f.testo) }) { no[f.id] = no[g.id] } }
         return no
     }
-    /// Due frasi che dicono la stessa cosa con le stesse parole.
-    static func uguali(_ a: String, _ b: String) -> Bool {
-        let x = Set(ScriptParser.content(a)), y = Set(ScriptParser.content(b))
-        guard min(x.count, y.count) >= 2 else { return ScriptParser.fold(a) == ScriptParser.fold(b) }
-        return x.filter { w in y.contains { ScriptParser.sameWord(w, $0) } }.count * 5 >= max(x.count, y.count) * 4
-    }
-
     /// Quanto di `nuova` e' gia' stato detto da `detta`: 1 = non aggiunge niente.
     static func giaDetto(_ nuova: String, _ detta: String) -> Double {
         let x = Set(ScriptParser.content(nuova)), y = Set(ScriptParser.content(detta))
         return x.count < 2 ? 0 : Double(x.filter { w in y.contains { ScriptParser.sameWord(w, $0) } }.count) / Double(x.count)
     }
 
-    /// Frase contro fonte: chi non passa si riscrive una volta, poi si toglie; se il video non regge senza, resta un dubbio e decide la persona.
+    /// Un'ipotesi della fonte resta un'ipotesi.
+    private func conForse(_ t: String, _ citate: [String], _ l: Lavoro) -> String {
+        let f = (l.schede ?? []).filter { citate.contains($0.id) }.map(\.citazione).joined(separator: " ")
+        guard Self.troppoSicura(t, f), !t.contains("?"), Frasi.parole(t) < 20, let a = t.first else { return t }
+        let nome = f.contains(" " + t.prefix { $0.isLetter })       // "Saturno" resta maiuscolo
+        return "Probabilmente " + (nome ? String(a) : a.lowercased()) + t.dropFirst()
+    }
+
+    /// Che cosa non va in una frase. `grave` = non si puo' dire; se no e' solo lontana dalle parole della fonte, e resta un dubbio da far vedere.
+    private struct Guaio { var perche: String, grave: Bool }
+
+    /// Ogni frase contro la frase citata: prima il codice, poi il modello. Chi non passa si riscrive una volta; se non passa ancora si toglie,
+    /// e quello che non si puo' togliere (la risposta, o un testo che resterebbe troppo corto) resta segnato DUBBIO e lo decide la persona.
     func controllore(_ l: inout Lavoro) async throws {
-        guard l.dubbi == nil, let s0 = l.scena else { return }
-        func daVedere(_ s: Scena) -> [Scena.Frase] { s.frasi.filter { !Self.dice($0.testo).isEmpty } }
-        var no = try await confronta(daVedere(s0), l)
-        guard !no.isEmpty else { l.dubbi = [:]; await log("Controllore", "tutte le frasi stanno nelle fonti"); return }
-        await log("Controllore", no.sorted { $0.key < $1.key }.map { "\($0.key): \($0.value)" }.joined(separator: "; "))
+        guard var F = l.frasi, !F.isEmpty else { return }
+        let domanda = l.domanda.trimmingCharacters(in: CharacterSet(charactersIn: " ?.")) + "?"
+        // una domanda, ma un'altra ("Perche' le foglie sono verdi?"): vale la tua
+        if F[0].testo.hasSuffix("?"), Self.giaDetto(l.domanda, F[0].testo) < 0.7, Frasi.parole(domanda) <= ControlloScena.paroleGancio { F[0] = .init(testo: domanda, citate: []) }
+        // il modello ha chiuso con altro: si aggiunge la risposta dello Spiegatore, che poi passa gli stessi controlli delle altre
+        let ris = l.spiegazione?.risposta ?? ""
+        if !Frasi.risponde(F[F.count - 1].testo, domanda: l.domanda, risposta: ris), (6...ControlloScena.paroleFrase).contains(Frasi.parole(ris)), !F.contains(where: { Frasi.stessa($0.testo, ris) }) {
+            F.append(.init(testo: ris, citate: prova(ris, [], l).schede)); await log("Autore", "mancava la risposta, aggiunta in fondo: \(ris)")
+        }
+        let copia = l
+        func codice(_ F: [FraseDetta], _ i: Int, _ ignote: Set<String>, tagliata: Bool = false) -> (Guaio?, [String]) {
+            let f = F[i], n = Frasi.parole(f.testo), p = prova(f.testo, f.citate, copia), r = Frasi.Riga(testo: f.testo, fonti: [])
+            if n > (i == 0 ? ControlloScena.paroleGancio : ControlloScena.paroleFrase) { return (.init(perche: "e' troppo lunga: \(n) parole", grave: true), p.schede) }
+            if let x = Frasi.difettiInPiu([r], domanda: l.domanda, risposta: "", ignote: ignote).detti.first(where: { $0.hasPrefix("la parola") }) { return (.init(perche: x.components(separatedBy: ":")[0], grave: true), p.schede) }
+            if Frasi.senzaSenso(f.testo, prima: i > 0 ? F[i - 1].testo : nil, dopoTaglio: tagliata) { return (.init(perche: "da sola non si capisce di che cosa parla", grave: true), p.schede) }
+            if i > 0, Frasi.riempitivo(f.testo, domanda: l.domanda) { return (.init(perche: "non spiega niente", grave: true), p.schede) }
+            if i > 1, (1..<i).contains(where: { Frasi.stessa(F[$0].testo, f.testo) }) { return (.init(perche: "ripete un'idea gia' detta", grave: true), p.schede) }
+            return (p.problema.map { .init(perche: $0, grave: p.certo) }, p.schede)
+        }
+        func durata(_ F: [FraseDetta]) -> Double { TempiScena.stima("x", F.map { .init(id: "F", testo: $0.testo, detto: Unita.detto($0.testo), fatti: []) }).durata }
 
-        let comp = Compilatore(catalogo, controllo: controllo), q = Compilatore.Domanda(id: l.id, seme: l.seme, domanda: l.domanda, risposta: l.spiegazione?.risposta ?? ""), copia = l, sog = soggetti(l), schede = l.schede ?? []
-        func compila(_ r: [RigaCopione]) -> Compilatore.Esito { comp.compila(comp.sistema(r, sog, schede: schede), q, schede: schede) { prova($0, $1, copia) } }
-        var righe = RigaCopione.copione(l.copione ?? "")
-        func posto(_ id: String) -> Int? { let f = righe.indices.filter { if case .frase = righe[$0].tipo { true } else { false } }; let n = (Int(id.dropFirst()) ?? 0) - 1; return f.indices.contains(n) ? f[n] : nil }
-        func tieni(_ r: [RigaCopione], _ e: Compilatore.Esito) { righe = r; l.scena = e.scena; l.citate = e.citate; l.copione = r.map(\.testo).joined(separator: "\n") }
-
-        // 1. riscritte
-        let rotte = s0.frasi.filter { no[$0.id] != nil }
-        let raw = try await chiedi("Riparatore", Self.correttoreSystem, "Domanda del video: \(l.domanda)\n\n" + rotte.map { f in
-            "\(f.id)) \(f.testo)\n   non va: \(no[f.id]!)\n   fonte: \(fonteDi(l.citate?[f.id] ?? [], l))" + (f.immagini.isEmpty ? "" : "\n   parole da tenere: " + f.immagini.map(\.parola).joined(separator: ", ")) }.joined(separator: "\n"), TettoGiro.righe)
-        var rifatte: Set<String> = []
-        for r in LettoreFatti.righe(raw) {
-            guard let m = r.range(of: #"^F\d{1,2}\s*[).:]\s*"#, options: .regularExpression), let id = rotte.first(where: { r[m].hasPrefix($0.id + ")") || r[m].hasPrefix($0.id + ".") || r[m].hasPrefix($0.id + ":") || r[m].hasPrefix($0.id + " ") })?.id, let i = posto(id) else { continue }
-            let t = String(r[m.upperBound...]).components(separatedBy: "|")[0].trimmingCharacters(in: .whitespaces)
-            guard ScriptParser.words(t).count >= 4, !(l.scena?.frasi.contains { $0.id != id && Self.uguali($0.testo, t) } ?? false), let x = RigaCopione.leggi("\(id) \(t) | \((l.citate?[id] ?? []).joined(separator: " "))") else { continue }
-            var via = righe; via[i] = x
-            let e = compila(via)
-            if e.bloccanti.isEmpty, let s = e.scena, (24...52).contains(TempiScena.stima(s).durata) { tieni(via, e); rifatte.insert(id) }
+        var ignote = await sconosciute(F.map(\.testo), l), no: [String: Guaio] = [:]
+        for i in F.indices {
+            let (g, ids) = codice(F, i, ignote)
+            F[i].citate = ids; F[i].testo = conForse(Grounding.accents(F[i].testo), ids, l)
+            no["F\(i + 1)"] = g
         }
-        if !rifatte.isEmpty, let s = l.scena {
-            let ancora = try await confronta(daVedere(s).filter { rifatte.contains($0.id) }, l)
-            for id in rifatte { no[id] = ancora[id] }
+        let daVedere = F.enumerated().map { (id: "F\($0 + 1)", f: $1) }.filter { !Self.dice($0.f.testo).isEmpty && no[$0.id]?.grave != true }
+        for (id, p) in try await confronta(daVedere, l) { no[id] = .init(perche: p, grave: true) }
+        if no.isEmpty { await log("Controllore", "tutte le frasi stanno nelle fonti") } else {
+            await log("Controllore", no.sorted { $0.key < $1.key }.map { "\($0.key): \($0.value.perche)" }.joined(separator: "; "))
+            // 1. riscritte, una volta sola
+            let rotte = F.indices.filter { no["F\($0 + 1)"] != nil }
+            let raw = try await chiedi("Riparatore", MetodoFrasi.riparatoreSystem, "Domanda del video: \(l.domanda)\n\n" + rotte.map { i in
+                "F\(i + 1)) \(F[i].testo)\n   non va: \(no["F\(i + 1)"]!.perche)\n   fonte: \(fonteDi(F[i].citate, l))" }.joined(separator: "\n"), MetodoFrasi.riparatore)
+            var rifatte: [Int: FraseDetta] = [:]
+            for r in LettoreFatti.righe(raw) {
+                guard let m = r.range(of: #"^F\d{1,2}\s*[).:]\s*"#, options: .regularExpression), let n = Int(r[m].filter(\.isNumber)), rotte.contains(n - 1) else { continue }
+                let t = String(r[m.upperBound...]).components(separatedBy: "|")[0].trimmingCharacters(in: CharacterSet(charactersIn: " \""))
+                if Frasi.parole(t) >= 6, t != F[n - 1].testo { rifatte[n - 1] = .init(testo: Grounding.accents(t), citate: F[n - 1].citate) }
+            }
+            ignote.formUnion(await sconosciute(rifatte.values.map(\.testo), l))
+            var nuove: [(id: String, f: FraseDetta)] = []
+            for (i, f) in rifatte.sorted(by: { $0.key < $1.key }) {
+                var G = F; G[i] = f
+                let (g, ids) = codice(G, i, ignote)
+                // riscritta ma ancora sbagliata: resta quella di prima, col suo guaio
+                if g?.grave == true || G.indices.contains(where: { $0 != i && $0 > 0 && Frasi.stessa(G[$0].testo, f.testo) }) { continue }
+                G[i].citate = ids; G[i].testo = conForse(f.testo, ids, l)
+                nuove.append(("F\(i + 1)", G[i])); F = G; no["F\(i + 1)"] = g
+            }
+            for (id, p) in try await confronta(nuove, l) { no[id] = .init(perche: p, grave: true) }
         }
-        // 2. tolte, dall'ultima: gli id dopo quella tolta scalano di uno
-        for id in no.keys.sorted(by: { (Int($0.dropFirst()) ?? 0) > (Int($1.dropFirst()) ?? 0) }) {
-            guard let i = posto(id), let f = l.scena?.frasi, f.last?.id != id, f.first?.id != id else { continue }     // la risposta non si toglie
-            var via = righe, j = i + 1
-            while j < via.count, case .immagine = via[j].tipo { j += 1 }
-            via.removeSubrange(i..<j)
-            // un atto rimasto vuoto va via con la sua frase
-            if i > 0, case .atto = via[i - 1].tipo, i >= via.count || { if case .atto = via[i].tipo { true } else { false } }() { via.remove(at: i - 1) }
-            let e = compila(via)
-            guard e.bloccanti.isEmpty, let s = e.scena, TempiScena.stima(s).durata >= 25 else { continue }
-            let n = Int(id.dropFirst())!
-            l.note.append("tolta perche' la fonte non lo dice (\(no[id]!)): \(f.first { $0.id == id }?.testo ?? "")")
-            tieni(via, e)
-            no[id] = nil
-            no = Dictionary(uniqueKeysWithValues: no.map { k, v in let m = Int(k.dropFirst()) ?? 0; return (m > n ? "F\(m - 1)" : k, v) })
+        for (id, g) in no { F[Int(id.dropFirst())! - 1].dubbio = g.perche }
+        // 2. tolte, dall'ultima. La prima se non passa diventa la tua domanda; la risposta non si toglie
+        if no["F1"]?.grave == true, Frasi.parole(domanda) <= ControlloScena.paroleGancio { F[0] = .init(testo: domanda, citate: []) }
+        for i in F.indices.reversed() where i > 0 && i < F.count - 1 && no["F\(i + 1)"]?.grave == true {
+            var G = F
+            G.remove(at: i)
+            G[i].testo = Frasi.sciolta(G[i].testo)
+            guard G.count >= 4, durata(G) >= ControlloScena.durate.lowerBound, !Frasi.senzaSenso(G[i].testo, prima: G[i - 1].testo, dopoTaglio: true) else { continue }
+            l.note.append("tolta perche' non passa il controllo (\(no["F\(i + 1)"]!.perche)): \(F[i].testo)")
+            F = G
         }
-        l.dubbi = no
-        await log("Controllore", no.isEmpty ? "dopo le correzioni tutte le frasi stanno nelle fonti" : "restano da guardare: " + no.keys.sorted().joined(separator: ", "))
+        // troppo lungo: via una frase di mezzo, dal fondo, prima quelle la cui fonte e' gia' usata da un'altra
+        while F.count > 4, durata(F) > 48 {
+            let mezzo = (1..<(F.count - 1)).reversed(), k = mezzo.first { k in F[k].citate.allSatisfy { x in F.indices.contains { $0 != k && F[$0].citate.contains(x) } } } ?? F.count - 2
+            l.note.append("tolta perche' il video era troppo lungo: \(F[k].testo)")
+            F.remove(at: k); F[k].testo = Frasi.sciolta(F[k].testo)
+        }
+        if !Frasi.risponde(F[F.count - 1].testo, domanda: l.domanda, risposta: ris), F[F.count - 1].dubbio == nil { F[F.count - 1].dubbio = "non e' chiaro se risponde alla domanda" }
+        let d = durata(F)
+        guard d >= ControlloScena.durate.lowerBound else { throw ErroreGiro.nonRiuscito("Le frasi sicure bastano solo per \(Int(d)) secondi: ne servono almeno \(Int(ControlloScena.durate.lowerBound)). Non riempio con cose che non so: prova una domanda piu' ricca.") }
+        l.frasi = F
+        for n in l.note { await log("Controllore", n) }
+        let d2 = F.filter { $0.dubbio != nil }
+        await log("Controllore", d2.isEmpty ? "tutte le frasi rimaste hanno passato il controllo" : "restano da guardare: " + d2.map { "\"\($0.testo)\" (\($0.dubbio!))" }.joined(separator: "; "))
+    }
+    /// Parole che il vocabolario italiano non conosce e che nella fonte non ci sono.
+    func sconosciute(_ testi: [String], _ l: Lavoro) async -> Set<String> {
+        let fonte = l.domanda + " " + l.fonti.map { $0.titolo + " " + $0.testo }.joined(separator: " ")
+        let w = Set(testi.flatMap { Frasi.daCercare($0, fonte: fonte) })
+        return w.isEmpty ? [] : await ignote(w.sorted())
     }
 }
 
-/// Quali frasi delle fonti dare al Notaio: prima quelle che dicono il motivo, poi le altre utili.
+/// Quali frasi delle fonti dare allo Spiegatore: prima quelle che dicono il motivo, poi le altre utili.
 enum SceltaFatti {
     private static let motivo = #"\b(?:perche|poiche|siccome|giacche|grazie a|dovut[oaie]|a causa|causat[oaie]|caus(?:a|ano)|provoc\w*|per via|per effetto|quindi|percio|di conseguenza|cosi (?:che|da)|permett\w*|serv(?:e|ono|ire) (?:a|per)|consent\w*|imped\w*|evita\w*|in modo (?:da|che)|determina\w*|produc(?:e|ono)|fa si che|rend(?:e|ono)|ha(?:nno)? origine|conseguenz\w*|dipend(?:e|ono)|si form(?:a|ano)|nasc(?:e|ono)|responsabil\w*|conferi\w*|funzion[ei]|effett[oi]|because|due to|causes?|allows?|prevents?|so that)\b"#
     private static let storia = #"\b(?:1[0-9]{3}|20[0-2][0-9]|secolo|a\.c\.|spiego|scopri|dimostro|mostro|pubblic\w*|trattato|filosof\w*|astronomo|scienziat\w*|egli|copertin\w*)\b"#

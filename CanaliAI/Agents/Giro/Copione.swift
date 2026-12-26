@@ -1,40 +1,10 @@
 import Foundation
 
-/// La spiegazione prima delle frasi: risposta, cosa si vede, catena dei perche'. Ogni anello cita una scheda.
+/// La spiegazione prima delle frasi: risposta e catena dei perche'. Ogni anello cita una scheda. `mostra` serve solo ai lavori vecchi.
 struct Spiegazione: Codable, Hashable, Sendable {
     struct Anello: Codable, Hashable, Sendable { var testo: String, fatti: [String] }
     var risposta: String, mostra: [String], anelli: [Anello]
 
-    struct Letta { var spiegazione: Spiegazione, rotte: [(posto: Int, riga: RigaRotta)], manca: String? }
-    /// R risposta / M la cosa che si vede / 1 perche' | S2 / MANCA: ...
-    static func leggi(_ raw: String, schede: [SchedaFatto], controlla: (String, [String]) -> Prova) -> Letta {
-        var s = Spiegazione(risposta: "", mostra: [], anelli: []), rotte: [(Int, RigaRotta)] = [], manca: String?
-        for r in LettoreFatti.righe(raw) {
-            func dopo(_ p: String) -> String? { r.range(of: p, options: [.regularExpression, .caseInsensitive]).map { String(r[$0.upperBound...]).trimmingCharacters(in: .whitespaces) } }
-            if let x = dopo(#"^MANCA(?:NO)?\s*[:|]\s*"#) { manca = x }
-            else if let x = dopo(#"^(?:R|RISPOSTA)\s*[:|.]\s*|^R\s+"#) { s.risposta = Grounding.accents(testoSolo(x, schede)) }
-            else if let x = dopo(#"^(?:M|MOSTRA)\s*[:|.]\s*|^M\s+"#) { s.mostra = x.split(whereSeparator: { ",;/|".contains($0) }).map { $0.trimmingCharacters(in: CharacterSet(charactersIn: " .\"")) }.filter { !$0.isEmpty } }
-            else if let x = dopo(#"^\d\s*[).:|-]?\s*"#), !x.isEmpty {
-                let c = LettoreFatti.campi(x), dette = citate(x, schede), t = Grounding.accents(testoSolo(c[0], schede))
-                // scheda dimenticata, o tutte per stare sul sicuro: quella giusta la cerca il codice
-                let p = controlla(t, dette.count > 3 ? [] : dette), ids = p.schede.isEmpty ? dette : p.schede
-                let motivo = ScriptParser.words(t).count < 4 ? "troppo corto" : p.problema ?? (ids.isEmpty ? "manca la scheda che lo dice, per esempio | S2" : nil)
-                if let motivo { rotte.append((s.anelli.count, RigaRotta(testo: x, motivo: motivo))) }
-                s.anelli.append(.init(testo: t, fatti: ids))
-            }
-        }
-        return Letta(spiegazione: s, rotte: rotte, manca: manca)
-    }
-    /// Le schede nominate nella riga, solo se esistono.
-    static func citate(_ r: String, _ schede: [SchedaFatto]) -> [String] {
-        var out: [String] = []
-        var resto = Substring(r)
-        while let m = resto.range(of: #"\bS\d{1,2}\b"#, options: .regularExpression) {
-            let i = String(resto[m]); resto = resto[m.upperBound...]
-            if schede.contains(where: { $0.id == i }), !out.contains(i) { out.append(i) }
-        }
-        return out
-    }
     /// {S3} diventa valore e unita'; i rimandi [S3] e (S3) si tolgono.
     static func testoSolo(_ t: String, _ schede: [SchedaFatto]) -> String {
         var out = t
@@ -44,7 +14,7 @@ struct Spiegazione: Codable, Hashable, Sendable {
     }
 }
 
-/// Una riga del copione dell'Autore. Una riga rotta resta al suo posto: le altre valgono, e si richiede solo quella.
+/// Una riga del copione: atto, frase o immagine. Le frasi le scrive l'Autore, atti e immagini il codice; il Riparatore delle immagini risponde con righe come queste.
 struct RigaCopione: Hashable, Sendable {
     struct Atto: Hashable, Sendable {
         var causa: String, soggetti: [(nome: String, costruttore: String?, parametri: [String: String])]
@@ -129,47 +99,5 @@ struct RigaCopione: Hashable, Sendable {
         let parola = c[0].trimmingCharacters(in: CharacterSet(charactersIn: " \"'«».,:;?!"))
         if parola.isEmpty { return .rotta("manca la parola della frase su cui parte l'evento") }
         return .immagine(.init(parola: parola, parte: parte, evento: nome(primo), argomenti: arg, prima: String(Grounding.accents(prima).prefix(80)), dopo: String(Grounding.accents(dopo).prefix(80)), vista: vista))
-    }
-    /// Un atto per ogni frase fa troppi atti: oltre sei si uniscono, due o tre frasi l'uno, tenendo la causa del primo.
-    static func raggruppa(_ righe: [RigaCopione]) -> [RigaCopione] {
-        func atto(_ r: RigaCopione) -> Bool { if case .atto = r.tipo { true } else { false } }
-        func frase(_ r: RigaCopione) -> Bool { if case .frase = r.tipo { true } else { false } }
-        guard righe.filter(atto).count > 6 else { return righe }
-        let per = max(2, Int((Double(righe.filter(frase).count) / 6).rounded(.up)))
-        var out: [RigaCopione] = [], n = per
-        for r in righe {
-            if atto(r) { if n < per { continue }; n = 0 }
-            if frase(r) { n += 1 }
-            out.append(r)
-        }
-        return out
-    }
-    static func copione(_ raw: String) -> [RigaCopione] {
-        let righe = grezzo(raw)
-        guard !righe.contains(where: { if case .frase = $0.tipo { true } else { false } }) else { return righe }
-        // ha scritto le frasi al posto delle cause: "A3 causa: la luce viene rifratta" e subito l'immagine. La frase e' quella; la scheda la cerca il controllo
-        var out: [RigaCopione] = [], n = 0
-        for r in righe {
-            out.append(r)
-            guard case .atto(let a) = r.tipo, a.causa.split(separator: " ").count >= 4 else { continue }
-            n += 1
-            let t = a.causa.replacingOccurrences(of: #"^\p{L}+\s*:\s*"#, with: "", options: .regularExpression)
-            if let f = leggi("F\(n) " + t.prefix(1).uppercased() + t.dropFirst() + (t.hasSuffix("?") || t.hasSuffix(".") ? "" : ".")) { out.append(f) }
-        }
-        return out
-    }
-    private static func grezzo(_ raw: String) -> [RigaCopione] {
-        ScriptParser.stripNoise(raw).split(whereSeparator: \.isNewline).flatMap { g -> [RigaCopione] in
-            let r = LettoreFatti.pulita(String(g)), c = LettoreFatti.campi(r)
-            // frase e immagine sulla stessa riga: "F2 Frase. | S3 | lastra.mezzo | accende | prima: ... | dopo: ... | macro"
-            guard r.range(of: #"^F\d{1,2}\b"#, options: .regularExpression) != nil, let p = c.firstIndex(where: { $0.lowercased().hasPrefix("prima") }), p >= 2 else { return leggi(r).map { [$0] } ?? [] }
-            let schede = c[1..<p].filter { $0.range(of: #"^\W*S\d{1,2}(?:\W+S\d{1,2})*\W*$"#, options: .regularExpression) != nil }
-            var m = c[1..<p].filter { x in !schede.contains(x) }
-            if m.count == 1 { m.append("avvicina") }
-            if m.count == 2 { m.insert("qui", at: 0) }
-            var out = leggi(c[0] + (schede.isEmpty ? "" : " | " + schede.joined(separator: " "))).map { [$0] } ?? []
-            if m.count >= 3, let i = leggi((m + c[p...]).joined(separator: " | ")) { out.append(i) }
-            return out
-        }
     }
 }

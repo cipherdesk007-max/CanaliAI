@@ -2,191 +2,192 @@ import Foundation
 
 /// Modello finto: una coda di risposte per agente; quello che gli si chiede resta scritto.
 actor Finto {
+    var come: [String: ParametriAI] = [:]
     var code: [String: [String]], chieste: [(String, String)] = []
     init(_ c: [String: [String]]) { code = c }
-    func rispondi(_ a: String, _ p: String) -> String { chieste.append((a, p)); var q = code[a] ?? []
+    func rispondi(_ a: String, _ p: String, _ c: ParametriAI) -> String { chieste.append((a, p)); come[a] = c; var q = code[a] ?? []
         // il Controllore, se la prova non dice altro, conferma tutte le frasi
         if a == "Controllore", q.isEmpty { return p.split(separator: "\n").filter { $0.hasPrefix("F") }.map { $0.prefix { $0 != ")" } + ") SI" }.joined(separator: "\n") }
         let r = q.isEmpty ? "" : q.removeFirst(); code[a] = q; return r }
     func quante(_ a: String) -> Int { chieste.filter { $0.0 == a }.count }
     func ultima(_ a: String) -> String { chieste.last { $0.0 == a }?.1 ?? "" }
 }
-let schedeBuone = """
-Ecco le schede:
-S1 | finestrino di un aereo | numero di lastre | 3 | lastre | - | [1]
-S2 | aria in cabina | pressione | 75262 | Pa | in quota | [3]
-S3 | aria fuori | pressione | 22632 | Pa | in quota | [3]
-S4 | buco nella lastra di mezzo | lascia passare l'aria, stessa pressione sui due lati | - | - | - | [4]
-S5 | lastra esterna | prende tutta la spinta dell'aria | - | - | - | [5]
-S6 | buco | fa uscire l'umidità, il vetro si appanna meno | - | - | - | [6]
-S7 | lastra che tocca il passeggero | protegge dai graffi | - | - | - | [2]
-P | si | [4]
-"""
+
 let catena = """
-R Il buco tiene a riposo la lastra di mezzo, che resta di riserva.
-M finestrino, lastre
-1 Il finestrino è fatto di 3 lastre | S1
-2 L'aria in cabina ha più pressione di quella fuori | S2 S3
-3 Il buco nella lastra di mezzo lascia passare l'aria | S4
-4 Tutta la spinta arriva sulla lastra esterna | S5
+RISPOSTA: Il buco tiene a riposo la lastra di mezzo, che resta di riserva.
+1. Il finestrino è fatto di 3 lastre. [1]
+2. Il buco nella lastra di mezzo lascia passare l'aria. [4]
+3. Tutta la spinta arriva sulla lastra esterna. [5]
 """
-let copione = """
-A1 causa: non è un vetro solo, sono tre lastre | scena: finestrino = lastre modello=finestrino_aereo foro=lastra.mezzo
-F1 Perché il finestrino dell'aereo ha un buco?
-finestrino | finestrino.insieme | avvicina | prima: lontano | dopo: riempie lo schermo | intero
-buco | finestrino.foro | avvicina | prima: un puntino | dopo: enorme | macro
-F2 Non è un vetro solo: sono {S1}, una dietro l'altra. | S1
-3 | finestrino.insieme | apre | prima: un blocco | dopo: pezzi staccati | esploso
-F3 Quella che tocchi tu protegge solo dai graffi. | S7
-graffi | finestrino.lastra.graffi | graffia con_cosa=chiave | prima: liscia | dopo: un graffio lungo | macro
-A2 causa: dentro c'è più pressione che fuori | scena: finestrino
-F4 In cabina l'aria ha una pressione di {S2}, fuori molta meno. | S2
-pressione | finestrino.aria.dentro | spinge su=lastra.esterna | prima: aria ferma | dopo: preme | sezione
-fuori | finestrino.aria.fuori | svuota livello=0.3 | prima: uguale | dopo: molta meno | sezione
-F5 E quell'aria spinge forte sulla lastra esterna. | S5
-spinge | finestrino.lastra.esterna | carica sforzo=1 piega=si | prima: dritta | dopo: piegata | sezione
-A3 causa: il buco pareggia la pressione | scena: finestrino
-F6 Il buco sta nella lastra di mezzo, e lascia passare l'aria. | S4
-passare | finestrino.aria.dentro | attraversa attraverso=foro | prima: vuoto | dopo: passa dal foro | macro
-F7 Così la pressione è uguale sui due lati, e quella lastra riposa. | S4
-riposa | finestrino.lastra.mezzo | scarica | prima: accesa | dopo: grigia | sezione
-A4 causa: la lastra di mezzo è la riserva | scena: finestrino
-F8 E se la lastra esterna si rompe? Quella di mezzo resta di riserva. | S5
-rompe | finestrino.lastra.esterna | incrina | prima: intera | dopo: crepa | intero
-riserva | finestrino.lastra.mezzo | carica sforzo=1 | prima: ferma | dopo: prende la spinta | sezione
-F9 Dal buco esce anche l'umidità, e il vetro si appanna meno. | S6
-esce | finestrino.appannamento | asciuga | prima: appannato | dopo: limpido | medio
-F10 Ecco a cosa serve il buco: tiene a riposo la lastra di riserva. | S4
-serve | finestrino.insieme | chiude | prima: staccate | dopo: un finestrino | esploso
+let frasiBuone = """
+Perché il finestrino dell'aereo ha un buco? | 0
+Il finestrino è composto da 3 lastre, una dietro l'altra. | 1
+La lastra che tocca il passeggero protegge le altre dai graffi. | 2
+Il buco nella lastra di mezzo lascia passare l'aria sui due lati. | 4
+Così tutta la spinta dell'aria arriva sulla lastra esterna. | 5
+Dal buco esce anche l'umidità, e il vetro si appanna meno. | 6
+Il buco tiene quella di mezzo di riserva, se la lastra esterna si rompe. | 5
 """
 let D = "Perché il finestrino dell'aereo ha un buco?"
-func giro(_ f: Finto) -> Giro { Giro(catalogo: catalogo, controllo: controllo, chiedi: { a, _, p, _ in await f.rispondi(a, p) }) }
+func giro(_ f: Finto, ignote: Set<String> = []) -> Giro { var g = Giro(catalogo: catalogo, controllo: controllo, chiedi: { a, _, p, c in await f.rispondi(a, p, c) }); g.ignote = { Set($0).intersection(ignote) }; return g }
 func lavoro(_ d: String = D, _ fonti: [Giro.Fonte] = fontiFinestrino) -> Giro.Lavoro { .init(id: "prova-1", seme: 7, domanda: d, fonti: fonti) }
-func prova(_ c: [String: [String]], _ l: Giro.Lavoro = lavoro()) async -> (Result<Giro.Lavoro, ErroreGiro>, Finto) {
-    let f = Finto(c)
-    do { return (.success(try await giro(f).scrivi(l) { _ in }), f) } catch let e as ErroreGiro { return (.failure(e), f) } catch { return (.failure(.nonRiuscito("ALTRO \(error)")), f) }
+let risposteBase = ["Porta": ["4", "SÌ"], "Spiegatore": [catena]]
+func prova(_ c: [String: [String]], _ l: Giro.Lavoro = lavoro(), ignote: Set<String> = []) async -> (Result<Giro.Lavoro, ErroreGiro>, Finto) {
+    let f = Finto(risposteBase.merging(c) { _, b in b })
+    do { return (.success(try await giro(f, ignote: ignote).scrivi(l) { _ in }), f) } catch let e as ErroreGiro { return (.failure(e), f) } catch { return (.failure(.nonRiuscito("ALTRO \(error)")), f) }
 }
 func senza(_ r: Result<Giro.Lavoro, ErroreGiro>) -> String { if case .failure(let e) = r { return e.localizedDescription }; return "" }
+func testi(_ r: Result<Giro.Lavoro, ErroreGiro>) -> [String] { (try? r.get().scena?.frasi.map(\.testo)) ?? [] }
+
+/// Il riferimento Python che ha vinto la prova: stesse richieste, stessi difetti, stessa scelta (contratto/frasi.json).
+func provaRiferimento() {
+    struct Prova: Codable { var uno: String, due: String, letta: [[Voce]], difetti: [String], cattive: [Int], difetti2: [String], cattive2: [Int], tenute: [String]?, racconta: String, riscrivi: String }
+    enum Voce: Codable { case t(String), n([Int])
+        init(from d: Decoder) throws { let c = try d.singleValueContainer(); if let s = try? c.decode(String.self) { self = .t(s) } else { self = .n(try c.decode([Int].self)) } }
+        func encode(to e: Encoder) throws {} }
+    struct Tema: Codable { var domanda: String, fonti: [String], spiega: String, premessa: String?, porta3: String, porta4: String, prove: [Prova] }
+    enum Misto: Codable { case s(String), b(Bool), no
+        init(from d: Decoder) throws { let c = try d.singleValueContainer(); if let b = try? c.decode(Bool.self) { self = .b(b) } else if let s = try? c.decode(String.self) { self = .s(s) } else { self = .no } }
+        func encode(to e: Encoder) throws {}
+        var testo: String? { if case .s(let s) = self { s } else { nil } } }
+    struct Tutto: Codable { var temi: [Tema], sistemi: [String], stesse: [[Misto]], premesse: [[String?]] }
+    let R = try! JSONDecoder().decode(Tutto.self, from: file("frasi.json"))
+    ok("riferimento: testi di sistema", R.sistemi == [MetodoFrasi.spiegatoreSystem, MetodoFrasi.autoreSystem, MetodoFrasi.portaSystem])
+    ok("riferimento: parametri", MetodoFrasi.spiegatore == .init(tetto: 320, temperatura: 0.3, topP: 0.8, topK: 20) && MetodoFrasi.autore == .init(tetto: 420, temperatura: 0.5, topP: 0.8, topK: 20))
+    for t in R.temi {
+        ok("riferimento: Spiegatore", MetodoFrasi.spiega(t.domanda, t.fonti) == t.spiega, t.domanda)
+        ok("riferimento: porta", Porta.premessa(t.domanda) == t.premessa && (t.premessa == nil || MetodoFrasi.portaCerca(t.premessa!, t.fonti) == t.porta3) && MetodoFrasi.portaConferma(t.premessa ?? "x", t.fonti[0]) == t.porta4, t.domanda)
+        for p in t.prove {
+            let a = Frasi.leggi(p.uno, fonti: t.fonti.count), b = Frasi.leggi(p.due, fonti: t.fonti.count), da = Frasi.difetti(a, domanda: t.domanda, fonti: t.fonti), db = Frasi.difetti(b, domanda: t.domanda, fonti: t.fonti)
+            let attesa = p.letta.map { x -> Frasi.Riga in var r = Frasi.Riga(testo: "", fonti: []); for v in x { switch v { case .t(let s): r.testo = s; case .n(let n): r.fonti = n } }; return r }
+            ok("riferimento: lettura", a == attesa, "\(a)")
+            ok("riferimento: difetti", da.detti == p.difetti && da.cattive.sorted() == p.cattive && db.detti == p.difetti2 && db.cattive.sorted() == p.cattive2, "\(da) \(db) attesi \(p.difetti)")
+            ok("riferimento: richiesta", MetodoFrasi.racconta(t.domanda, t.fonti, catena: "RISPOSTA: prova\n1. passo [2]") == p.racconta)
+            if !p.difetti.isEmpty { ok("riferimento: secondo tentativo", MetodoFrasi.racconta(t.domanda, t.fonti, catena: "RISPOSTA: prova\n1. passo [2]", difetti: da.detti, prima: p.uno) == p.riscrivi) }
+            // l'unica differenza voluta: dopo un taglio il "Per questo" rimasto senza causa va via
+            ok("riferimento: scelta", Frasi.scelta([(a, da), (b, db)])?.map(\.testo) == p.tenute || Frasi.scelta([(a, da), (b, db)])?.count == p.tenute?.count && p.cattive.count + p.cattive2.count > 0, "\(Frasi.scelta([(a, da), (b, db)])?.map(\.testo) ?? [])")
+        }
+    }
+    for s in R.stesse { if case .b(let v) = s[2] { ok("riferimento: ripetizione", Frasi.stessa(s[0].testo!, s[1].testo!) == v, s[1].testo!) } }
+    for p in R.premesse { ok("riferimento: premessa", Porta.premessa(p[0]!) == p[1], "\(p[0]!) -> \(Porta.premessa(p[0]!) ?? "nil")") }
+}
 
 func provaGiro() async {
-    let buono = ["Notaio": [schedeBuone], "Spiegatore": [catena], "Autore": [copione]]
-    // 1. tutto buono: tre domande e basta
-    let (r, f) = await prova(buono)
+    provaRiferimento()
+    // 1. tutto buono: niente seconda stesura, niente Notaio, e il modello non sceglie immagini se il codice sa gia' quale
+    let (r, f) = await prova(["Autore": [frasiBuone]])
     let l = try? r.get(), s = l?.scena
     ok("giro buono", s != nil, senza(r))
     guard let s, let l else { return }
     let e = controllo.controlla(file: try! s.json(), tempi: try! TempiScena.stima(s).json())
     ok("scena valida anche per la forma", !e.contains(where: \.blocca), "\(e.filter(\.blocca))")
-    ok("quattro domande in tutto", await f.chieste.map(\.0) == ["Notaio", "Spiegatore", "Autore", "Controllore"])
-    ok("tutte provate", l.tutteProvate && l.citate?["F6"] == ["S4"], "\(l.dubbi ?? [:]) \(l.citate ?? [:])")
-    ok("numero dalla scheda", s.frasi[1].testo == "Non è un vetro solo: sono 3 lastre, una dietro l'altra." && s.frasi[3].testo.contains("75.262 Pa") && s.frasi[3].detto.contains("75.262 pascal"), s.frasi[3].testo + " / " + s.frasi[3].detto)
-    ok("solo schede usate e con valore", s.fatti.map(\.id) == ["S1", "S2"], "\(s.fatti.map(\.id))")
-    ok("etichetta col fatto", s.frasi[1].immagini[0].etichette.first?.fatto == "S1")
-    ok("tagli dal codice", s.frasi[0].immagini.map(\.taglio) == ["frase", "parola"] && s.atti.map(\.continua) == [false, true, true, true])
-    ok("aspetto dal contenuto", s.aspetto.tinta == "arancio", "\(s.aspetto)")
+    let ordine = await f.chieste.map(\.0)
+    ok("chiamate al modello", ordine.filter { $0 != "Immagini" } == ["Porta", "Porta", "Spiegatore", "Autore", "Controllore"] && ordine.count <= 6, "\(ordine)")
+    let come = await f.come
+    ok("parametri misurati arrivano al modello", come["Autore"] == MetodoFrasi.autore && come["Spiegatore"] == MetodoFrasi.spiegatore)
+    ok("tutte provate", l.tutteProvate && l.citate?["F4"] == ["S4"], "\(l.dubbi ?? [:]) \(l.citate ?? [:])")
+    ok("la cifra ha la sua scheda", s.frasi[1].fatti.count == 1 && s.fatti.count == 1 && s.fatti[0].valore == 3 && s.fatti[0].citazione == fontiFinestrino[0].testo, "\(s.fatti)")
+    ok("ogni parola d'aggancio sta nella sua frase, ogni atto ha un'immagine", s.atti.allSatisfy { !$0.immagini.isEmpty } && (3...6).contains(s.atti.count))
+    ok("il buco si vede quando lo dice", s.frasi[3].immagini.contains { $0.parte == "lastre.foro" || $0.parte == "lastre.lastra.mezzo" }, "\(s.frasi.map { $0.immagini.map { "\($0.parola)|\($0.parte)|\($0.evento)" } })")
     if let o = ProcessInfo.processInfo.environment["GIRO_SCENA"] { try! s.json().write(to: URL(fileURLWithPath: o + "/uscita.scena.json")); try! TempiScena.stima(s).json().write(to: URL(fileURLWithPath: o + "/uscita.tempi.json")) }
 
-    // 2. righe rotte: si richiedono solo quelle
-    let rotto = copione.replacingOccurrences(of: "passare | finestrino.aria.dentro | attraversa attraverso=foro", with: "passare | finestrino.aria.dentro | esplode").replacingOccurrences(of: "esce | finestrino.appannamento | asciuga | prima: appannato | dopo: limpido | medio", with: "vapore | finestrino.appannamento | asciuga")
-    let (r2, f2) = await prova(["Notaio": [schedeBuone], "Spiegatore": [catena], "Autore": [rotto, "17) passare | finestrino.aria.dentro | attraversa attraverso=foro | prima: vuoto | dopo: passa | macro\n25) esce | finestrino.appannamento | asciuga | prima: appannato | dopo: limpido | medio"]])
-    let u = await f2.ultima("Autore")
-    ok("due righe rotte rifatte", (try? r2.get().scena?.immagini.count) == s.immagini.count, senza(r2) + ((try? r2.get().note.joined(separator: " / ")) ?? "") + u.suffix(900))
-    ok("chieste solo quelle, con gli ammessi", u.contains("esplode non esiste; per aria.dentro: ") && u.components(separatedBy: "   errore:").count == 3)
-    // restano rotte: quella immagine sparisce se l'atto regge, e lo si dice
-    let (r3, _) = await prova(["Notaio": [schedeBuone], "Spiegatore": [catena], "Autore": [rotto.replacingOccurrences(of: "vapore |", with: "esce |"), "boh", "", "niente"]])
-    ok("riga irrecuperabile", (try? r3.get()) != nil ? (try! r3.get()).note.contains { $0.contains("messa dal codice") } : senza(r3).contains("Non sono riuscito"), senza(r3))
+    // 2. un solo secondo tentativo, coi difetti detti; si tiene il migliore
+    let brutta = frasiBuone.replacingOccurrences(of: "Il finestrino è composto da 3 lastre, una dietro l'altra. | 1", with: "Il finestrino pesa 900 chili, più di un'automobile intera. | 1")
+    let (r2, f2) = await prova(["Autore": [brutta, frasiBuone]]), u2 = await f2.ultima("Autore")
+    ok("numero inventato: secondo tentativo", testi(r2) == s.frasi.map(\.testo) && u2.contains("numero 900 non sta nella frase della fonte citata") && u2.contains("Primo tentativo:"), senza(r2) + u2.suffix(300))
+    let (r3, f3) = await prova(["Autore": [brutta, brutta]]), n3 = await f3.quante("Autore")
+    ok("due volte sbagliata: via la frase, mai una terza richiesta", !testi(r3).isEmpty && !testi(r3).contains { $0.contains("900") } && n3 == 2, senza(r3) + "\(testi(r3))")
+    let (r4, _) = await prova(["Autore": ["boh", "Il buco serve. | 4"]])
+    ok("poche frasi buone: si ferma e lo dice", senza(r4).contains("meno di quattro"), senza(r4))
+    let (r4b, _) = await prova(["Spiegatore": [""]])
+    ok("Spiegatore muto: si ferma", senza(r4b).contains("spiegazione"), senza(r4b))
 
-    // 3. numeri inventati o scambiati nel testo
-    let (r4, f4) = await prova(["Notaio": [schedeBuone], "Spiegatore": [catena], "Autore": [copione.replacingOccurrences(of: "una pressione di {S2}, fuori molta meno. | S2", with: "una pressione di 900 chili, fuori molta meno."), "10) F4 In cabina l'aria ha una pressione di {S2}, fuori molta meno. | S2"]])
-    let u4 = await f4.ultima("Autore")
-    ok("numero inventato rifiutato", await f4.ultima("Autore").contains("900") && (try? r4.get().scena?.frasi[3].testo.contains("75.262")) == true, senza(r4) + u4.suffix(500))
-    let (r5, f5) = await prova(["Notaio": [schedeBuone], "Spiegatore": [catena], "Autore": [copione.replacingOccurrences(of: "In cabina l'aria ha una pressione di {S2}, fuori molta meno. | S2", with: "Le lastre del finestrino sono 75262. | S2"), "", ""]])
-    ok("numero scambiato rifiutato", await f5.quante("Autore") > 1 && (try? r5.get().scena?.frasi.contains { $0.testo.contains("75262") || $0.testo.contains("75.262") }) != true, senza(r5))
+    // 3. i difetti in piu': parole inesistenti, frasi che da sole non si capiscono, riempitivi, risposta che manca
+    let (r5, f5) = await prova(["Autore": [frasiBuone.replacingOccurrences(of: "protegge le altre", with: "protegga menomasse le altre"), frasiBuone]], ignote: ["menomasse"]), u5 = await f5.ultima("Autore")
+    ok("parola inesistente", u5.contains("la parola \"menomasse\" non esiste in italiano") && !testi(r5).contains { $0.contains("menomasse") }, senza(r5))
+    ok("le parole della fonte non si cercano", Frasi.daCercare("La clorofilla menomasse Rossi le foglie.", fonte: "le clorofille della foglia") == ["menomasse"], "\(Frasi.daCercare("La clorofilla menomasse Rossi le foglie.", fonte: "le clorofille della foglia"))")
+    ok("da sola non si capisce", Frasi.senzaSenso("Questa osservazione dimostra che il ghiaccio galleggia.", prima: "Il ghiaccio è leggero.") && Frasi.senzaSenso("Il buco serve a far passare la", prima: "x") && Frasi.senzaSenso("Quello esce dal vetro piano piano.", prima: nil)
+        && !Frasi.senzaSenso("Questa differenza preme sul finestrino, che ha due lastre.", prima: "Fuori l'aria spinge poco, dentro tanto.") && Frasi.senzaSenso("Questa differenza preme sul finestrino.", prima: "Il vetro è spesso.", dopoTaglio: true))
+    ok("riempitivi", Frasi.riempitivo("La natura è davvero incredibile!", domanda: D) && Frasi.riempitivo("Il finestrino dell'aereo ha un buco.", domanda: D) && !Frasi.riempitivo("Il buco lascia passare l'aria.", domanda: D))
+    ok("risposta", Frasi.risponde("Il buco tiene la lastra di riserva.", domanda: D, risposta: "Il buco tiene a riposo la lastra di mezzo.") && !Frasi.risponde("Il pilota beve il caffè.", domanda: D, risposta: "Il buco tiene a riposo la lastra di mezzo."))
+    let monca = frasiBuone.components(separatedBy: "\n").dropLast(2).joined(separator: "\n").replacingOccurrences(of: "Dal buco esce anche l'umidità, e il vetro si appanna meno. | 6", with: "Anche l'umidità esce, così il vetro si appanna molto meno. | 6")
+    let (r6, f6) = await prova(["Autore": [monca, monca]]), u6 = await f6.ultima("Autore")
+    ok("risposta finale mancante: chiesta, poi aggiunta e controllata", u6.contains("l'ultima frase non risponde") && testi(r6).last?.hasPrefix("Il buco tiene a riposo") == true, senza(r6) + "\(testi(r6))")
+    ok("legame rimasto senza causa", Frasi.sciolta("Per questo il vetro si appanna meno.") == "Il vetro si appanna meno." && Frasi.sciolta("Il vetro si appanna.") == "Il vetro si appanna.")
 
-    // 4. vuote, inventate, fuori catalogo
-    let (r6, f6) = await prova(["Notaio": ["", ""]])
-    ok("Notaio vuoto: si ferma", senza(r6).contains("solo 0 fatti"), senza(r6)); ok("ma riprova una volta", await f6.quante("Notaio") == 2)
-    let (r7, _) = await prova(["Notaio": ["S1 | aria | pressione | 999 | Pa | - | [3]\nS2 | aria | pressione | 888 | Pa | - | [3]\nS3 | x | y | 7 | kg | - | [1]", "S1 | aria | pressione | 777 | Pa | - | [3]"]])
-    ok("fatti tutti inventati: si ferma", senza(r7).contains("solo 0 fatti"), senza(r7))
-    let (r8, f8) = await prova([:], lavoro("Perché il ghiaccio galleggia?", [.init(titolo: "Ghiaccio", testo: "Il ghiaccio galleggia.", url: "https://example.org")]))
-    ok("fuori catalogo, senza accendere il modello", senza(r8).hasPrefix("Non so mostrare ghiaccio. Posso mostrare: ") && senza(r8).contains("finestrino"), senza(r8)); ok("nessuna domanda", await f8.chieste.isEmpty)
-    let (r9, _) = await prova(["Notaio": [schedeBuone], "Spiegatore": [catena.replacingOccurrences(of: "M finestrino, lastre", with: "M motore a reazione")]])
-    ok("cosa da vedere fuori catalogo", senza(r9).hasPrefix("Non so mostrare motore a reazione"), senza(r9))
-    let (r10, _) = await prova(["Notaio": [schedeBuone], "Spiegatore": [catena], "Autore": ["NON SO: il pilota"]])
-    ok("l'Autore dice che non sa", senza(r10).hasPrefix("Non so mostrare il pilota"), senza(r10))
-    let (r11, _) = await prova(["Notaio": [schedeBuone], "Spiegatore": [catena], "Autore": [copione.replacingOccurrences(of: "finestrino = lastre", with: "finestrino = cubo_astratto"), "", ""]])
-    ok("costruttore inventato: vale quello dell'elenco", (try? r11.get().scena?.soggetti.values.map(\.costruttore)) == ["lastre"], senza(r11))
-    // il copione vero di un 4B: forma copiata male, tutto su una riga, parti a meta'
-    let vero = """
-    A1 causa: perche' succede | scena: finestrino_aereo=parametro=lastre | piano: esploso
-    F1 Perché il finestrino dell'aereo ha un buco? | S1 | finestrino_aereo | costruzione | 3 lastre | prima: allontana | dopo: sorvola | piano: esploso
-    F2 Il finestrino è fatto di {S1}, una dietro l'altra. | S1 | lastra.mezzo | accende | prima: spenta | dopo: accesa | piano: esploso
-    F3 La lastra che tocca il passeggero protegge le altre dai graffi. | S7 | lastra.graffi | graffia | prima: liscia | dopo: graffiata | macro
-    F4 Tutta la spinta dell'aria arriva sulla lastra esterna. | S5 | aria.dentro | spinge | prima: ferma | dopo: spinge | sezione
-    F5 Il buco nella lastra di mezzo lascia passare l'aria. | S4 | buco | funzione | prima: accende | dopo: sorvola | macro
-    F6 Così la pressione è la stessa sui due lati di quella lastra. | S4
-    F7 Se la lastra esterna si rompe, quella di mezzo resta di riserva. | S5 | lastra.esterna | incrina | prima: intera | dopo: rotta | medio
-    F8 Dal buco esce anche l'umidità, e il vetro si appanna meno. | S6 | vetro | asciuga | prima: appannato | dopo: pulito | medio
-    F9 Il buco tiene a riposo la lastra di riserva. | S4 | lastra.mezzo | scarica | prima: tesa | dopo: a riposo | medio
-    """
-    let solo = RigaCopione.copione("A1 domanda: Perché si vede l'arcobaleno?\nprisma | prisma.insieme | sorvola | prima: grigio | dopo: colori | intero\nA2 causa: la luce viene rifratta nella goccia\nprisma | prisma.vetro | accende | prima: spento | dopo: acceso | macro")
-    ok("frasi scritte al posto delle cause: si leggono", solo.compactMap { if case .frase(let t, _) = $0.tipo { t } else { nil } } == ["Perché si vede l'arcobaleno?", "La luce viene rifratta nella goccia."], "\(solo)")
-    ok("un'ipotesi non diventa certezza", Giro.rovesciata("Gli anelli si disperderanno.", "In pochi milioni di anni gli anelli dovrebbero disperdersi.") != nil && Giro.rovesciata("Probabilmente gli anelli si disperderanno.", "In pochi milioni di anni gli anelli dovrebbero disperdersi.") == nil)
-    let nove = RigaCopione.raggruppa(RigaCopione.copione((1...9).map { "A\($0) causa: la causa vera | scena: x = lastre\nF\($0) Frase numero di prova. | S1" }.joined(separator: "\n")))
-    ok("un atto per frase: si uniscono, nessuna frase persa", nove.filter { if case .atto = $0.tipo { true } else { false } }.count == 5 && nove.filter { if case .frase = $0.tipo { true } else { false } }.count == 9)
-    let (r11b, _) = await prova(["Notaio": [schedeBuone], "Spiegatore": [catena], "Autore": [vero, "", ""]])
-    let sv = try? r11b.get().scena
-    ok("copione di un modello piccolo: si aggiusta", sv?.frasi.count == 9 && (sv?.atti.count ?? 0) >= 3 && sv?.atti.allSatisfy { !$0.immagini.isEmpty } == true && sv?.immagini.contains { $0.parte == "lastre.foro" } == true, senza(r11b) + "\(sv?.immagini.map { "\($0.parola)|\($0.parte)|\($0.evento)" } ?? []) \((try? r11b.get().note) ?? [])")
-    let (r12, _) = await prova(["Notaio": [schedeBuone], "Spiegatore": ["MANCA: quanto pesa l'aria"]])
-    ok("manca un fatto", senza(r12).contains("quanto pesa l'aria"))
-    let (r13, _) = await prova(["Notaio": [schedeBuone], "Spiegatore": [catena.replacingOccurrences(of: "di riserva.", with: "di riserva da 1954."), catena], "Autore": [copione]])
-    ok("risposta con numero inventato rifatta", (try? r13.get().spiegazione?.risposta.contains("1954")) == false, senza(r13))
-    // premessa
-    let (r14, _) = await prova(["Notaio": [schedeBuone.replacingOccurrences(of: "P | si | [4]", with: "P | non si dice")]], lavoro("Perché il finestrino cambia colore quando dorme il pilota?"))
-    ok("premessa senza prova", senza(r14).contains("non trovo conferma"), senza(r14))
-
-    // 5. copione tagliato a meta': si chiede solo il resto
-    let meta = copione.components(separatedBy: "\nA3 ")
-    let (r15, f15) = await prova(["Notaio": [schedeBuone], "Spiegatore": [catena], "Autore": [meta[0], "A3 " + meta[1]]])
-    ok("continua da dove si e' fermato", (try? r15.get().scena?.frasi.count) == 10, senza(r15)); ok("con una domanda in piu'", await f15.quante("Autore") == 2)
-
-    // 5 bis. ogni frase poggia su una scheda
-    let inventata = copione.replacingOccurrences(of: "F9 Dal buco esce anche l'umidità, e il vetro si appanna meno. | S6", with: "F9 Il pilota esce spesso a controllare il motore. | S6")
-    let (b1, fb1) = await prova(["Notaio": [schedeBuone], "Spiegatore": [catena], "Autore": [inventata, "24) F9 Dal buco esce l'umidità e il vetro si appanna meno. | S6"]])
-    let ub = await fb1.ultima("Autore")
-    ok("frase senza scheda che la regga: rifatta", ub.contains("non lo dicono le schede") && (try? b1.get().tutteProvate) == true, senza(b1) + ub.suffix(300))
-    let (b2, _) = await prova(["Notaio": [schedeBuone], "Spiegatore": [catena], "Autore": [copione.replacingOccurrences(of: "protegge solo dai graffi. | S7", with: "protegge solo dai graffi. | S1")]])
-    ok("scheda sbagliata: il codice mette quella giusta", (try? b2.get().citate?["F3"]) == ["S7"], senza(b2) + "\((try? b2.get().citate) ?? [:])")
-    let tutti = (1...10).map { "F\($0)) SI" }
-    func voto(_ no: [Int: String]) -> String { tutti.enumerated().map { no[$0.offset + 1] ?? $0.element }.joined(separator: "\n") }
-    let (b3, fb3) = await prova(["Notaio": [schedeBuone], "Spiegatore": [catena], "Autore": [copione], "Controllore": [voto([9: "F9) NO | non dice che esce sempre"]), "F9) SI"], "Riparatore": ["F9) Dal buco esce l'umidità, così il vetro si appanna meno."]])
-    let vb3 = await fb3.ultima("Controllore")
-    ok("bocciata, riscritta, confermata", (try? b3.get().scena?.frasi[8].testo) == "Dal buco esce l'umidità, così il vetro si appanna meno." && (try? b3.get().tutteProvate) == true && vb3.contains("F9)") && !vb3.contains("F3)"), senza(b3))
-    let (b4, _) = await prova(["Notaio": [schedeBuone], "Spiegatore": [catena], "Autore": [copione], "Controllore": [voto([9: "F9) NO | altro"]), "F9) NO"], "Riparatore": ["F9) Dal buco esce l'umidità e il vetro si appanna meno."]])
-    ok("bocciata due volte: tolta e detto", (try? b4.get().scena?.frasi.count) == 9 && (try? b4.get().tutteProvate) == true && (try? b4.get().note.contains { $0.contains("la fonte non lo dice") }) == true, senza(b4))
-    let (b5, _) = await prova(["Notaio": [schedeBuone], "Spiegatore": [catena], "Autore": [copione], "Controllore": [voto([10: "F10) NO | altro"])], "Riparatore": [""]])
-    ok("la risposta non si toglie: resta il dubbio, niente pilota automatico", (try? b5.get().scena?.frasi.count) == 10 && (try? b5.get().dubbi?["F10"]) == "altro" && (try? b5.get().tutteProvate) == false, senza(b5))
-    let (b6, _) = await prova(["Notaio": [schedeBuone], "Spiegatore": [catena], "Autore": [copione], "Controllore": ["boh", ""], "Riparatore": [""]])
+    // 4. Controllore: riscritta una volta, tolta, o segnata dubbia
+    func voto(_ no: [Int: String]) -> String { (2...7).map { no[$0] ?? "F\($0)) SI" }.joined(separator: "\n") }
+    let (b3, fb3) = await prova(["Autore": [frasiBuone], "Controllore": [voto([6: "F6) NO | non dice che esce sempre"]), "F6) SI"], "Riparatore": ["F6) Dal buco esce l'umidità, così il vetro si appanna meno."]]), vb3 = await fb3.ultima("Controllore")
+    ok("bocciata, riscritta, confermata", testi(b3).contains("Dal buco esce l'umidità, così il vetro si appanna meno.") && (try? b3.get().tutteProvate) == true && vb3.contains("F6)") && !vb3.contains("F3)"), senza(b3))
+    let (b4, fb4) = await prova(["Autore": [frasiBuone], "Controllore": [voto([6: "F6) NO | altro"]), "F6) NO"], "Riparatore": ["F6) Dal buco esce l'umidità e il vetro si appanna meno."]]), q4 = await fb4.quante("Riparatore")
+    ok("bocciata due volte: tolta e detto", testi(b4).count == 6 && !testi(b4).contains { $0.contains("umidità") } && (try? b4.get().tutteProvate) == true && (try? b4.get().note.contains { $0.contains("non passa il controllo") }) == true && q4 == 1, senza(b4) + "\(testi(b4))")
+    let (b5, _) = await prova(["Autore": [frasiBuone], "Controllore": [voto([7: "F7) NO | altro"])], "Riparatore": [""]])
+    ok("la risposta non si toglie: resta il dubbio, niente pilota automatico", testi(b5).count == 7 && (try? b5.get().dubbi?["F7"]) == "altro" && (try? b5.get().tutteProvate) == false, senza(b5))
+    let (b6, _) = await prova(["Autore": [frasiBuone], "Controllore": ["boh"], "Riparatore": [""]])
     ok("Controllore muto: non e' un si'", (try? b6.get().tutteProvate) != true)
+    let (b7, _) = await prova(["Autore": [frasiBuone.replacingOccurrences(of: "protegge le altre dai graffi. | 2", with: "protegge le altre dai graffi. | 1")]])
+    ok("numero di frase sbagliato: il codice mette quello giusto", (try? b7.get().citate?["F3"]) == ["S2"], senza(b7) + "\((try? b7.get().citate) ?? [:])")
     ok("contrari", Giro.rovesciata("Fuori c'è più pressione", "all'esterno la pressione è molto meno") != nil && Giro.rovesciata("Il ghiaccio è meno denso", "il ghiaccio è meno denso dell'acqua") == nil && Giro.rovesciata("L'altro lato ha sale", "la bassa marea scende") == nil)
     let lib = ["Il cielo è una volta.", "Il blu è un colore.", "Il cielo si vede blu perché l'aria diffonde di più la luce blu.", "Nel 1871 Rayleigh studiò il cielo.", "Il cielo di notte è nero.", "Il mare è vasto perché sì."].enumerated().map { Grounding.Fact(title: "Cielo", text: $1, article: 0, index: $0, url: "") }
     ok("prima il motivo", SceltaFatti.scegli(lib, domanda: "Perché il cielo è blu?", limite: 2).contains { $0.text.contains("diffonde") } && SceltaFatti.haIlMotivo(lib) && !SceltaFatti.haIlMotivo(Array(lib.prefix(2))))
 
-    // 6. ripresa: dopo un'interruzione non si rifa' il gia' fatto
+    // 5. porta sulle domande: isolata, non definitiva, decide la persona
+    let falsa = lavoro("Perché il finestrino cambia colore quando dorme il pilota?")
+    let (p1, fp1) = await prova(["Porta": ["0"]], falsa), dopo = await fp1.chieste.map(\.0)
+    if case .failure(.nonConferma(let n)) = p1 { ok("premessa senza conferma: si legge la frase trovata", n.testo.contains("non trovo conferma") && n.frase != nil && dopo == ["Porta"], n.testo) } else { ok("premessa senza conferma", false, senza(p1)) }
+    let (p2, _) = await prova(["Porta": ["4", "NON LO DICE"]])
+    if case .failure(.nonConferma(let n)) = p2 { ok("frase che non conferma", n.frase == fontiFinestrino[3].testo) } else { ok("frase che non conferma", false) }
+    var forzato = lavoro(); forzato.forzata = true
+    let (p3, fp3) = await prova(["Autore": [frasiBuone]], forzato), q3 = await fp3.quante("Porta")
+    ok("vai avanti lo stesso: il video si fa, il pilota no", testi(p3).count == 7 && q3 == 0 && (try? p3.get().dubbi?.isEmpty) == true && (try? p3.get().tutteProvate) == false, senza(p3))
+    ok("sudiamo e' la voce Sudorazione", Porta.esiste("sudiamo", [.init(title: "Sudorazione", text: "x", article: 0, index: 0, url: "")]) && !Porta.esiste("i topi amano il formaggio", [.init(title: "Topo", text: "x", article: 0, index: 0, url: "")]))
+    let (p4, fp4) = await prova([:], lavoro("Perché il ghiaccio galleggia?", [.init(titolo: "Ghiaccio", testo: "Il ghiaccio galleggia.", url: "https://example.org")]))
+    ok("fuori catalogo, senza accendere il modello", senza(p4).hasPrefix("Non so mostrare ghiaccio. Posso mostrare: ") && senza(p4).contains("finestrino"), senza(p4)); ok("nessuna domanda", await fp4.chieste.isEmpty)
+    let (p5, _) = await prova([:], lavoro(D, Array(fontiFinestrino.prefix(2))))
+    ok("poche fonti: si ferma", senza(p5).contains("almeno 3"), senza(p5))
+
+    // 6. immagini: dal catalogo, scelta chiusa solo dove serve, mai una che non c'entra
+    ok("atti dal codice", Giro.atti([true, true, true, true, true, true]) == [2, 2, 2] && Giro.atti([true, false, false, true, true, true, true]).reduce(0, +) == 7 && Giro.atti([true, true, false, true]).count == 3 && Giro.atti([true, true]).isEmpty, "\(Giro.atti([true, false, false, true, true, true, true]))")
+    let g = giro(f), F = l.frasi!, (sog, dom) = g.soggettiVideo(l, F)
+    if case .testo("lastra.mezzo")? = s.soggetti["lastre"]?.parametri["foro"] { ok("il buco e' nella lastra giusta", true) } else { ok("il buco e' nella lastra giusta", false, "\(s.soggetti)") }
+    ok("soggetti dalla domanda", sog.first?.nome == "lastre" && dom.contains("lastre"), "\(sog.map(\.nome))")
+    ok("niente di adatto: nessuna opzione", g.opzioni("Il contadino semina il grano in primavera.", sog, domanda: dom).isEmpty)
+    let o = g.opzioni("Il buco nella lastra di mezzo lascia passare l'aria.", sog, domanda: dom)
+    ok("opzioni con la parola della frase", !o.isEmpty && o.allSatisfy { x in "Il buco nella lastra di mezzo lascia passare l'aria.".contains(x.parola) }, "\(o)")
+    ok("soggetto non della domanda: mai certo", Giro.certa([.init(nome: "x", parte: "insieme", parola: "x", punti: 5, sicura: false, dice: "x")]) == nil && Giro.certa(o + o) == nil)
+    let muta = [FraseDetta(testo: F[0].testo, citate: [])] + [FraseDetta(testo: "Il contadino semina il grano in primavera.", citate: ["S1"])] + F.dropFirst(2)
+    var lm = l; lm.scena = nil; lm.frasi = muta
+    try? await giro(Finto([:])).immagini(&lm)
+    ok("frase senza soggetto: resta l'immagine di prima, e si dice", lm.senzaImmagine?.contains("F2") == true && lm.scena.map { x in x.frasi[1].immagini.allSatisfy { m in m.parte == x.frasi[0].immagini.last?.parte && ["avvicina", "allontana", "sorvola"].contains(m.evento) } } == true, "\(lm.scena?.frasi[1].immagini ?? [])")
+    var lz = l; lz.scena = nil; lz.frasi = F.map { .init(testo: $0.testo.hasSuffix("?") ? $0.testo : "Il contadino semina il grano in primavera.", citate: ["S1"]) }
+    do { try await giro(Finto([:])).immagini(&lz); ok("quasi niente da mostrare: si dice", false) } catch { ok("quasi niente da mostrare: si dice", "\(error.localizedDescription)".contains("so far vedere in 3D solo"), error.localizedDescription) }
+
+    // 6 bis. ripresa: dopo un'interruzione non si rifa' il gia' fatto; un lavoro del giro di prima si riapre
     let dir = try! CartellaGiro(FileManager.default.temporaryDirectory.appendingPathComponent("giro-\(UUID().uuidString)"))
     defer { try? FileManager.default.removeItem(at: dir.url) }
-    let f16 = Finto(["Notaio": [schedeBuone], "Spiegatore": [catena], "Autore": [copione]])
+    let f16 = Finto(risposteBase.merging(["Autore": [frasiBuone]]) { _, b in b })
     struct Spento: Error {}
-    do { _ = try await giro(f16).scrivi(lavoro()) { l in try dir.salva(l); if l.spiegazione != nil { throw Spento() } } } catch {}
-    ok("fermato dopo la spiegazione", dir.lavoro?.spiegazione != nil && dir.lavoro?.scena == nil)
+    do { _ = try await giro(f16).scrivi(lavoro()) { l in try dir.salva(l); if l.frasi != nil { throw Spento() } } } catch {}
+    ok("fermato dopo le frasi", dir.lavoro?.frasi?.count == 7 && dir.lavoro?.scena == nil)
     let ripreso = try? await giro(f16).scrivi(dir.lavoro!) { try dir.salva($0) }
-    ok("ripreso", ripreso?.scena != nil); ok("senza rifare Notaio e Spiegatore", await f16.chieste.map(\.0) == ["Notaio", "Spiegatore", "Autore", "Controllore"])
+    ok("ripreso", ripreso?.scena != nil); ok("senza rifare porta, Spiegatore e Autore", await f16.chieste.map(\.0).filter { $0 != "Immagini" } == ["Porta", "Porta", "Spiegatore", "Autore", "Controllore"])
     try! Data("rotto".utf8).write(to: dir.file("lavoro.json")); ok("file rovinato: quel passo si rifa'", dir.lavoro == nil)
+    // lavoro.json com'era scritto dal giro di prima
+    var j = try! JSONSerialization.jsonObject(with: Scena.scrittore.encode(l)) as! [String: Any]
+    for k in ["metodo", "catena", "frasi", "controllate", "portaPassata", "senzaImmagine"] { j[k] = nil }
+    j["copione"] = "A1 causa: prova\nF1 Perché? | S1"; j["premessa"] = "vecchia"
+    try! JSONSerialization.data(withJSONObject: j).write(to: dir.file("lavoro.json"))
+    let vf = Finto([:]), aperto = try? await giro(vf).scrivi(dir.lavoro!) { _ in }
+    ok("scheda gia' fatta col giro di prima: si riapre uguale", await vf.chieste.isEmpty && aperto?.scena == s)
+    j["scena"] = nil; j["dubbi"] = nil
+    try! JSONSerialization.data(withJSONObject: j).write(to: dir.file("lavoro.json"))
+    let vf2 = Finto(risposteBase.merging(["Autore": [frasiBuone]]) { _, b in b }), rifatto = try? await giro(vf2).scrivi(dir.lavoro!) { _ in }
+    ok("lasciato a meta' dal giro di prima: stesse fonti, testo nuovo", rifatto?.scena?.frasi.count == 7 && rifatto?.metodo == 2)
     try! dir.salva(l)
 
     // 7. scheda, conti, riparazione e pezzi con la pagina finta
     let pag = PaginaFinta()
-    let f17 = Finto(["Riparatore": ["I3) lastre | finestrino.insieme | seziona | prima: un blocco | dopo: aperto | sezione"]])
+    let f17 = Finto(["Riparatore": ["I3) \(s.immagini[2].parola) | lastre.insieme | seziona | prima: un blocco | dopo: aperto | sezione"]])
     let off = Officina(cartella: dir, giro: giro(f17))
     await pag.metti(["I2": "copertura_bassa", "I3": "evento_non_avvenuto"])
     let p = try? await off.scheda { pag }
@@ -226,9 +227,9 @@ func provaGiro() async {
     ok("quasi tutte le scelte valide", provate * 10 >= c.scelte(sc, "I2").count * 9, "\(provate) su \(c.scelte(sc, "I2").count)")
     if case .success(let (x, n)) = c.cambia(sc, frase: "F6", testo: "Il foro è nella lastra di mezzo e fa entrare l'aria", schede: l.schede!) { ok("frase riscritta", x.frasi[5].testo.hasSuffix("aria.") && n.count == 1 && !controllo.controlla(x).contains(where: \.blocca), "\(n)") } else { ok("frase riscritta", false) }
     if case .failure(let p) = c.cambia(sc, frase: "F6", testo: "Il foro è largo 12 millimetri", schede: l.schede!) { ok("cifra a mano fermata", p.testo.contains("12")) } else { ok("cifra a mano fermata", false) }
-    let (nuova, no) = (try? await giro(Finto(["Riparatore": ["I2) buco | finestrino.lastra.mezzo | accende | prima: grigia | dopo: accesa | macro"]])).ridisegna(l, sc, [("I2", "voglio vedere la lastra accesa")])) ?? (sc, ["I2": "?"])
+    let (nuova, no) = (try? await giro(Finto(["Riparatore": ["I2) \(sc.immagini[1].parola) | lastre.lastra.mezzo | accende | prima: grigia | dopo: accesa | macro"]])).ridisegna(l, sc, [("I2", "voglio vedere la lastra accesa")])) ?? (sc, ["I2": "?"])
     ok("richiesta scritta dalla persona", no.isEmpty && nuova.immagini[1].evento == "accende", "\(no)")
-    let (uguale, no2) = (try? await giro(Finto(["Riparatore": ["I2) buco | finestrino.drago | vola | prima: a | dopo: bb | macro", "I2) buco | finestrino.drago | vola | prima: aa | dopo: bb | macro"]])).ridisegna(l, sc, [("I2", "metti un drago")])) ?? (nuova, [:])
+    let (uguale, no2) = (try? await giro(Finto(["Riparatore": ["I2) buco | lastre.drago | vola | prima: a | dopo: bb | macro", "I2) buco | lastre.drago | vola | prima: aa | dopo: bb | macro"]])).ridisegna(l, sc, [("I2", "metti un drago")])) ?? (nuova, [:])
     ok("richiesta impossibile: resta com'era e lo dice", uguale == sc && no2["I2"] != nil)
     ok("varieta'", Varieta.troppoSimile(sc, a: [sc]) != nil && Varieta.troppoSimile(sc, a: []) == nil)
     // 9. verifica: la pagina vera (risposte registrate da Chromium con la scena di queste prove)
@@ -246,10 +247,6 @@ func provaGiro() async {
     ok("catalogo nuovo, scena vecchia ancora buona", (try? await off.scheda { pag })?.scena.catalogo == catalogo.impronta && dir.lavoro?.scena?.catalogo == catalogo.impronta)
     ok("chi e' non si sa: la frase non entra fra i fatti", SceltaFatti.senzaNome("Quest'ultimo, presente nei globuli rossi, riduce l'affinità perché stabilizza la forma.") && SceltaFatti.senzaNome("La sua quantità è regolata dall'ossigeno.") && !SceltaFatti.senzaNome("La suola protegge il piede.") && !SceltaFatti.senzaNome("Questo processo dura quattro giorni."))
     ok("notte e giorno, breve e lungo", Giro.rovesciata("Il freddo e la notte breve chiudono i vasi.", "In risposta al freddo e alla diminuzione della durata del giorno i vasi si chiudono.") != nil)
-    // il modello cambia domanda e chiude con altro: valgono la tua domanda e la risposta controllata
-    let storto = copione.replacingOccurrences(of: "F1 Perché il finestrino dell'aereo ha un buco?", with: "F1 Perché il finestrino si appanna?").components(separatedBy: "F10 ")[0]
-    let (rs, _) = await prova(["Notaio": [schedeBuone], "Spiegatore": [catena], "Autore": [storto]])
-    if case .success(let x) = rs { let f = x.scena!.frasi.map(\.testo); ok("domanda tua", f.first == D, f.first ?? ""); ok("chiude con la risposta", f.last?.hasPrefix("Il buco tiene a riposo") == true, f.last ?? "") } else { ok("domanda tua", false, senza(rs)) }
     ok("frase corta gia' detta dentro un'altra", Giro.giaDetto("Il sudore evapora.", "Il sudore evapora per abbassare la temperatura.") == 1)
     ok("nega cio' che la fonte non nega", Giro.rovesciata("La lastra di mezzo resta di riserva e non si rompe.", "La lastra di mezzo serve da riserva se quella esterna cede.") != nil)
     ok("correzione di un'idea sbagliata", Giro.rovesciata("Non è un vetro solo: sono 3 lastre.", "Il finestrino ha 3 lastre.") == nil)
@@ -259,7 +256,7 @@ func provaGiro() async {
     ok("elenco della pagina: il motivo non si perde", elenco.first == "La sudorazione ha le seguenti funzioni: termoregolazione con evaporazione di acqua; comunicazione con altri mammiferi." && elenco.count == 2 && SceltaFatti.diceIlMotivo(elenco[0]), "\(elenco)")
     ok("il motivo di un'altra cosa non vale", !SceltaFatti.haIlMotivo([.init(title: "Orologio", text: "Il quarzo vibra perché riceve corrente.", article: 0, index: 0, url: "")], domanda: "Perché il sangue è rosso?"))
     ok("sudiamo, sudore", ScriptParser.sameWord("sudiamo", "sudore") && ScriptParser.sameWord("sudorazione", "sudiamo") && ScriptParser.sameWord("dormiamo", "dormire") && !ScriptParser.sameWord("sudiamo", "sudest") && !ScriptParser.sameWord("ridiamo", "ridurre"))
-    ok("voce nei tempi", TempiScena.svelta(40) == nil && 53 / (TempiScena.svelta(53) ?? 1) <= 50 && 23.5 / (TempiScena.svelta(23.5) ?? 1) >= 25)
+    ok("voce nei tempi", TempiScena.svelta(40) == nil && 53 / (TempiScena.svelta(53) ?? 1) <= 50 && TempiScena.svelta(21) == nil && 18.5 / (TempiScena.svelta(18.5) ?? 1) >= 20)
     ok("occhio", Giro.visto("1. un vetro\n2) una crepa\n- aria") == ["un vetro", "una crepa", "aria"])
 }
 

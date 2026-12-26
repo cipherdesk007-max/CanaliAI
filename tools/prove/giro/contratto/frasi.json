@@ -1,0 +1,571 @@
+{
+ "temi": [
+  {
+   "domanda": "Perché la cipolla fa piangere?",
+   "fonti": [
+    "La cipolla è una pianta bulbosa della famiglia Amaryllidaceae.",
+    "Sembra che i bulbi di cipolla e di altre piante della famiglia siano stati usati come cibo già nell'antichità.",
+    "Sembra che le cipolle e i ravanelli facessero parte della dieta degli operai che costruirono le piramidi.",
+    "La cipolla si propaga, si trasporta e si immagazzina facilmente.",
+    "L'uso delle cipolle nelle sepolture è dimostrato dai resti di bulbi rinvenuti nelle orbite di Ramesse II.",
+    "Nell'antica Grecia gli atleti mangiavano cipolle in grandi quantità, poiché si credeva che esse alleggerissero il sangue.",
+    "È proprio per ridurre la quantità di fattore lacrimogeno liberato che una delle soluzioni adottate per tagliare le cipolle senza lacrimare consiste nel farlo sotto l'acqua corrente: il composto è molto idrosolubile per cui se ne diminuisce la volatilità.",
+    "La quantità di seme impiegato varierà quindi da 5–6 kg per le cultivar a bulbo più grosso fino a 60–100 kg per le cipolline.",
+    "È bene quindi evitare concimazioni prima della messa a dimora della cipolla, ma bensì qualche mese prima della semina.",
+    "Affinché l'essiccazione avvenga nel modo ottimale e non marciscano le infiorescenze bisogna rivoltare le cipolle sul telo almeno due volte al giorno, in modo da consentire un'ottima essiccazione anche per le cipolle che si trovano sotto."
+   ],
+   "spiega": "Domanda: Perché la cipolla fa piangere?\n\nFrasi della fonte:\n[1] La cipolla è una pianta bulbosa della famiglia Amaryllidaceae.\n[2] Sembra che i bulbi di cipolla e di altre piante della famiglia siano stati usati come cibo già nell'antichità.\n[3] Sembra che le cipolle e i ravanelli facessero parte della dieta degli operai che costruirono le piramidi.\n[4] La cipolla si propaga, si trasporta e si immagazzina facilmente.\n[5] L'uso delle cipolle nelle sepolture è dimostrato dai resti di bulbi rinvenuti nelle orbite di Ramesse II.\n[6] Nell'antica Grecia gli atleti mangiavano cipolle in grandi quantità, poiché si credeva che esse alleggerissero il sangue.\n[7] È proprio per ridurre la quantità di fattore lacrimogeno liberato che una delle soluzioni adottate per tagliare le cipolle senza lacrimare consiste nel farlo sotto l'acqua corrente: il composto è molto idrosolubile per cui se ne diminuisce la volatilità.\n[8] La quantità di seme impiegato varierà quindi da 5–6 kg per le cultivar a bulbo più grosso fino a 60–100 kg per le cipolline.\n[9] È bene quindi evitare concimazioni prima della messa a dimora della cipolla, ma bensì qualche mese prima della semina.\n[10] Affinché l'essiccazione avvenga nel modo ottimale e non marciscano le infiorescenze bisogna rivoltare le cipolle sul telo almeno due volte al giorno, in modo da consentire un'ottima essiccazione anche per le cipolle che si trovano sotto.\n\nPrima rispondi in una frase, poi spiega la catena delle cause: da 3 a 5 passi, ognuno causa del successivo, dall'inizio alla risposta. Ogni passo finisce col numero della frase usata, per esempio [2]. Non usare storia, date o record se non servono a capire. Se un passo non sta in nessuna frase, non scriverlo.\nFormato:\nRISPOSTA: ...\n1. ... [4]\n2. ... [2]",
+   "premessa": "la cipolla fa piangere",
+   "porta3": "Frasi della fonte:\n[1] La cipolla è una pianta bulbosa della famiglia Amaryllidaceae.\n[2] Sembra che i bulbi di cipolla e di altre piante della famiglia siano stati usati come cibo già nell'antichità.\n[3] Sembra che le cipolle e i ravanelli facessero parte della dieta degli operai che costruirono le piramidi.\n[4] La cipolla si propaga, si trasporta e si immagazzina facilmente.\n[5] L'uso delle cipolle nelle sepolture è dimostrato dai resti di bulbi rinvenuti nelle orbite di Ramesse II.\n[6] Nell'antica Grecia gli atleti mangiavano cipolle in grandi quantità, poiché si credeva che esse alleggerissero il sangue.\n[7] È proprio per ridurre la quantità di fattore lacrimogeno liberato che una delle soluzioni adottate per tagliare le cipolle senza lacrimare consiste nel farlo sotto l'acqua corrente: il composto è molto idrosolubile per cui se ne diminuisce la volatilità.\n[8] La quantità di seme impiegato varierà quindi da 5–6 kg per le cultivar a bulbo più grosso fino a 60–100 kg per le cipolline.\n[9] È bene quindi evitare concimazioni prima della messa a dimora della cipolla, ma bensì qualche mese prima della semina.\n[10] Affinché l'essiccazione avvenga nel modo ottimale e non marciscano le infiorescenze bisogna rivoltare le cipolle sul telo almeno due volte al giorno, in modo da consentire un'ottima essiccazione anche per le cipolle che si trovano sotto.\n\nAffermazione: la cipolla fa piangere.\n\nQuale frase della fonte conferma che l'affermazione è vera, o la dà per scontata? Se la fonte la smentisce, la chiama leggenda o convinzione sbagliata, oppure non ne parla, scrivi 0.\nRispondi solo con un numero.",
+   "porta4": "Frase della fonte: La cipolla è una pianta bulbosa della famiglia Amaryllidaceae.\n\nSecondo questa frase, è vero che la cipolla fa piangere? Non serve che usi le stesse parole e non serve che spieghi il motivo.\nRispondi con una parola sola: SÌ, NO oppure NON LO DICE.",
+   "prove": [
+    {
+     "uno": "1. Perché la cipolla fa piangere? | 0\n2. Quando la tagli, la cipolla libera nell'aria un fattore che fa lacrimare gli occhi. | [7]\nQuesto composto si scioglie molto bene nell'acqua corrente del rubinetto. | 7\nCosì, sotto l'acqua corrente, ne arriva molto meno ai tuoi occhi. | 7, 1\nTagliala una seconda volta e ne libera ancora altro nell'aria. | 7\nIscriviti per altre curiosità sulla cucina e sulle verdure! | 0\nPer questo 45 cuochi su cento la tagliano sotto l'acqua. | 7",
+     "due": "Perché la cipolla fa piangere? | 0\nQuando la tagli libera un fattore lacrimogeno. | 7\nQuando la tagli libera un fattore lacrimogeno forte. | 7\nIl composto è idrosolubile. | 7\nSotto l'acqua corrente se ne libera di meno nell'aria. | 7 e 3\nriga senza numero\nEcco perché tagliarla sotto l'acqua aiuta a non piangere. | 99",
+     "letta": [
+      [
+       "Perché la cipolla fa piangere?",
+       []
+      ],
+      [
+       "Quando la tagli, la cipolla libera nell'aria un fattore che fa lacrimare gli occhi.",
+       [
+        7
+       ]
+      ],
+      [
+       "Questo composto si scioglie molto bene nell'acqua corrente del rubinetto.",
+       [
+        7
+       ]
+      ],
+      [
+       "Così, sotto l'acqua corrente, ne arriva molto meno ai tuoi occhi.",
+       [
+        7,
+        1
+       ]
+      ],
+      [
+       "Tagliala una seconda volta e ne libera ancora altro nell'aria.",
+       [
+        7
+       ]
+      ],
+      [
+       "Iscriviti per altre curiosità sulla cucina e sulle verdure!",
+       []
+      ],
+      [
+       "Per questo 45 cuochi su cento la tagliano sotto l'acqua.",
+       [
+        7
+       ]
+      ]
+     ],
+     "difetti": [
+      "niente inviti: \"Iscriviti per altre curiosità sulla cucina e sulle verdure!\"",
+      "numero 45, numero 100 non sta nella frase della fonte citata: \"Per questo 45 cuochi su cento la tagliano sotto l'acqua.\""
+     ],
+     "cattive": [
+      5,
+      6
+     ],
+     "difetti2": [
+      "ripete un'idea già detta: \"Quando la tagli libera un fattore lacrimogeno forte.\"",
+      "frase telegrafica, falla intera e naturale: \"Il composto è idrosolubile.\"",
+      "il testo sembra una lista di appunti: scrivi frasi parlate, legate fra loro"
+     ],
+     "cattive2": [
+      2
+     ],
+     "tenute": [
+      "Perché la cipolla fa piangere?",
+      "Quando la tagli libera un fattore lacrimogeno.",
+      "Il composto è idrosolubile.",
+      "Sotto l'acqua corrente se ne libera di meno nell'aria.",
+      "Ecco perché tagliarla sotto l'acqua aiuta a non piangere."
+     ],
+     "racconta": "Domanda: Perché la cipolla fa piangere?\n\nFrasi della fonte:\n[1] La cipolla è una pianta bulbosa della famiglia Amaryllidaceae.\n[2] Sembra che i bulbi di cipolla e di altre piante della famiglia siano stati usati come cibo già nell'antichità.\n[3] Sembra che le cipolle e i ravanelli facessero parte della dieta degli operai che costruirono le piramidi.\n[4] La cipolla si propaga, si trasporta e si immagazzina facilmente.\n[5] L'uso delle cipolle nelle sepolture è dimostrato dai resti di bulbi rinvenuti nelle orbite di Ramesse II.\n[6] Nell'antica Grecia gli atleti mangiavano cipolle in grandi quantità, poiché si credeva che esse alleggerissero il sangue.\n[7] È proprio per ridurre la quantità di fattore lacrimogeno liberato che una delle soluzioni adottate per tagliare le cipolle senza lacrimare consiste nel farlo sotto l'acqua corrente: il composto è molto idrosolubile per cui se ne diminuisce la volatilità.\n[8] La quantità di seme impiegato varierà quindi da 5–6 kg per le cultivar a bulbo più grosso fino a 60–100 kg per le cipolline.\n[9] È bene quindi evitare concimazioni prima della messa a dimora della cipolla, ma bensì qualche mese prima della semina.\n[10] Affinché l'essiccazione avvenga nel modo ottimale e non marciscano le infiorescenze bisogna rivoltare le cipolle sul telo almeno due volte al giorno, in modo da consentire un'ottima essiccazione anche per le cipolle che si trovano sotto.\n\nSpiegazione da raccontare:\nRISPOSTA: prova\n1. passo [2]\n\nRacconta questa spiegazione a voce, come a un amico curioso. Una frase per riga, poi | e il numero della frase della fonte (0 per la domanda iniziale).\nEsempio su un altro argomento:\nPerché il finestrino dell'aereo ha un buco? | 0\nA undicimila metri l'aria fuori spinge pochissimo, mentre dentro la cabina spinge forte. | 3\nQuesta differenza preme sul finestrino, che per sicurezza ha due lastre robuste. | 5\nIl buchino sta in quella interna e lascia passare l'aria. | 1\nCosì tutto lo sforzo va sulla lastra esterna, e quella interna riposa. | 1\nSe la prima si rompe, la seconda è ancora intera e pronta a reggere. | 2\nQuel buco, insomma, serve a tenere fresca la lastra di riserva. | 2\n\nRegole:\n- Da 6 a 8 frasi. La prima è la domanda o un gancio, massimo 12 parole. Le altre da 7 a 18 parole.\n- Frasi intere e naturali, con soggetto e verbo, legate fra loro (così, allora, ma, per questo). Mai appunti o titoli.\n- Ogni frase dice una cosa NUOVA e porta alla successiva. Mai ripetere la stessa idea con altre parole.\n- Solo cose scritte nelle frasi della fonte. Numeri e nomi solo se servono a capire, copiati uguali.\n- L'ultima frase dà la risposta alla domanda. Niente saluti, niente inviti, niente \"scopriamo\".",
+     "riscrivi": "Domanda: Perché la cipolla fa piangere?\n\nFrasi della fonte:\n[1] La cipolla è una pianta bulbosa della famiglia Amaryllidaceae.\n[2] Sembra che i bulbi di cipolla e di altre piante della famiglia siano stati usati come cibo già nell'antichità.\n[3] Sembra che le cipolle e i ravanelli facessero parte della dieta degli operai che costruirono le piramidi.\n[4] La cipolla si propaga, si trasporta e si immagazzina facilmente.\n[5] L'uso delle cipolle nelle sepolture è dimostrato dai resti di bulbi rinvenuti nelle orbite di Ramesse II.\n[6] Nell'antica Grecia gli atleti mangiavano cipolle in grandi quantità, poiché si credeva che esse alleggerissero il sangue.\n[7] È proprio per ridurre la quantità di fattore lacrimogeno liberato che una delle soluzioni adottate per tagliare le cipolle senza lacrimare consiste nel farlo sotto l'acqua corrente: il composto è molto idrosolubile per cui se ne diminuisce la volatilità.\n[8] La quantità di seme impiegato varierà quindi da 5–6 kg per le cultivar a bulbo più grosso fino a 60–100 kg per le cipolline.\n[9] È bene quindi evitare concimazioni prima della messa a dimora della cipolla, ma bensì qualche mese prima della semina.\n[10] Affinché l'essiccazione avvenga nel modo ottimale e non marciscano le infiorescenze bisogna rivoltare le cipolle sul telo almeno due volte al giorno, in modo da consentire un'ottima essiccazione anche per le cipolle che si trovano sotto.\n\nSpiegazione da raccontare:\nRISPOSTA: prova\n1. passo [2]\n\nRacconta questa spiegazione a voce, come a un amico curioso. Una frase per riga, poi | e il numero della frase della fonte (0 per la domanda iniziale).\nEsempio su un altro argomento:\nPerché il finestrino dell'aereo ha un buco? | 0\nA undicimila metri l'aria fuori spinge pochissimo, mentre dentro la cabina spinge forte. | 3\nQuesta differenza preme sul finestrino, che per sicurezza ha due lastre robuste. | 5\nIl buchino sta in quella interna e lascia passare l'aria. | 1\nCosì tutto lo sforzo va sulla lastra esterna, e quella interna riposa. | 1\nSe la prima si rompe, la seconda è ancora intera e pronta a reggere. | 2\nQuel buco, insomma, serve a tenere fresca la lastra di riserva. | 2\n\nRegole:\n- Da 6 a 8 frasi. La prima è la domanda o un gancio, massimo 12 parole. Le altre da 7 a 18 parole.\n- Frasi intere e naturali, con soggetto e verbo, legate fra loro (così, allora, ma, per questo). Mai appunti o titoli.\n- Ogni frase dice una cosa NUOVA e porta alla successiva. Mai ripetere la stessa idea con altre parole.\n- Solo cose scritte nelle frasi della fonte. Numeri e nomi solo se servono a capire, copiati uguali.\n- L'ultima frase dà la risposta alla domanda. Niente saluti, niente inviti, niente \"scopriamo\".\n\nIl tuo primo tentativo aveva questi difetti:\n- niente inviti: \"Iscriviti per altre curiosità sulla cucina e sulle verdure!\"\n- numero 45, numero 100 non sta nella frase della fonte citata: \"Per questo 45 cuochi su cento la tagliano sotto l'acqua.\"\nPrimo tentativo:\n1. Perché la cipolla fa piangere? | 0\n2. Quando la tagli, la cipolla libera nell'aria un fattore che fa lacrimare gli occhi. | [7]\nQuesto composto si scioglie molto bene nell'acqua corrente del rubinetto. | 7\nCosì, sotto l'acqua corrente, ne arriva molto meno ai tuoi occhi. | 7, 1\nTagliala una seconda volta e ne libera ancora altro nell'aria. | 7\nIscriviti per altre curiosità sulla cucina e sulle verdure! | 0\nPer questo 45 cuochi su cento la tagliano sotto l'acqua. | 7\nRiscrivi tutte le frasi, corrette."
+    },
+    {
+     "uno": "Una frase sola senza barra",
+     "due": "```\n- La cipolla è una pianta bulbosa della famiglia. | 1\n```",
+     "letta": [],
+     "difetti": [
+      "le frasi sono 0, devono essere 6-8"
+     ],
+     "cattive": [],
+     "difetti2": [
+      "le frasi sono 1, devono essere 6-8"
+     ],
+     "cattive2": [],
+     "tenute": null,
+     "racconta": "Domanda: Perché la cipolla fa piangere?\n\nFrasi della fonte:\n[1] La cipolla è una pianta bulbosa della famiglia Amaryllidaceae.\n[2] Sembra che i bulbi di cipolla e di altre piante della famiglia siano stati usati come cibo già nell'antichità.\n[3] Sembra che le cipolle e i ravanelli facessero parte della dieta degli operai che costruirono le piramidi.\n[4] La cipolla si propaga, si trasporta e si immagazzina facilmente.\n[5] L'uso delle cipolle nelle sepolture è dimostrato dai resti di bulbi rinvenuti nelle orbite di Ramesse II.\n[6] Nell'antica Grecia gli atleti mangiavano cipolle in grandi quantità, poiché si credeva che esse alleggerissero il sangue.\n[7] È proprio per ridurre la quantità di fattore lacrimogeno liberato che una delle soluzioni adottate per tagliare le cipolle senza lacrimare consiste nel farlo sotto l'acqua corrente: il composto è molto idrosolubile per cui se ne diminuisce la volatilità.\n[8] La quantità di seme impiegato varierà quindi da 5–6 kg per le cultivar a bulbo più grosso fino a 60–100 kg per le cipolline.\n[9] È bene quindi evitare concimazioni prima della messa a dimora della cipolla, ma bensì qualche mese prima della semina.\n[10] Affinché l'essiccazione avvenga nel modo ottimale e non marciscano le infiorescenze bisogna rivoltare le cipolle sul telo almeno due volte al giorno, in modo da consentire un'ottima essiccazione anche per le cipolle che si trovano sotto.\n\nSpiegazione da raccontare:\nRISPOSTA: prova\n1. passo [2]\n\nRacconta questa spiegazione a voce, come a un amico curioso. Una frase per riga, poi | e il numero della frase della fonte (0 per la domanda iniziale).\nEsempio su un altro argomento:\nPerché il finestrino dell'aereo ha un buco? | 0\nA undicimila metri l'aria fuori spinge pochissimo, mentre dentro la cabina spinge forte. | 3\nQuesta differenza preme sul finestrino, che per sicurezza ha due lastre robuste. | 5\nIl buchino sta in quella interna e lascia passare l'aria. | 1\nCosì tutto lo sforzo va sulla lastra esterna, e quella interna riposa. | 1\nSe la prima si rompe, la seconda è ancora intera e pronta a reggere. | 2\nQuel buco, insomma, serve a tenere fresca la lastra di riserva. | 2\n\nRegole:\n- Da 6 a 8 frasi. La prima è la domanda o un gancio, massimo 12 parole. Le altre da 7 a 18 parole.\n- Frasi intere e naturali, con soggetto e verbo, legate fra loro (così, allora, ma, per questo). Mai appunti o titoli.\n- Ogni frase dice una cosa NUOVA e porta alla successiva. Mai ripetere la stessa idea con altre parole.\n- Solo cose scritte nelle frasi della fonte. Numeri e nomi solo se servono a capire, copiati uguali.\n- L'ultima frase dà la risposta alla domanda. Niente saluti, niente inviti, niente \"scopriamo\".",
+     "riscrivi": "Domanda: Perché la cipolla fa piangere?\n\nFrasi della fonte:\n[1] La cipolla è una pianta bulbosa della famiglia Amaryllidaceae.\n[2] Sembra che i bulbi di cipolla e di altre piante della famiglia siano stati usati come cibo già nell'antichità.\n[3] Sembra che le cipolle e i ravanelli facessero parte della dieta degli operai che costruirono le piramidi.\n[4] La cipolla si propaga, si trasporta e si immagazzina facilmente.\n[5] L'uso delle cipolle nelle sepolture è dimostrato dai resti di bulbi rinvenuti nelle orbite di Ramesse II.\n[6] Nell'antica Grecia gli atleti mangiavano cipolle in grandi quantità, poiché si credeva che esse alleggerissero il sangue.\n[7] È proprio per ridurre la quantità di fattore lacrimogeno liberato che una delle soluzioni adottate per tagliare le cipolle senza lacrimare consiste nel farlo sotto l'acqua corrente: il composto è molto idrosolubile per cui se ne diminuisce la volatilità.\n[8] La quantità di seme impiegato varierà quindi da 5–6 kg per le cultivar a bulbo più grosso fino a 60–100 kg per le cipolline.\n[9] È bene quindi evitare concimazioni prima della messa a dimora della cipolla, ma bensì qualche mese prima della semina.\n[10] Affinché l'essiccazione avvenga nel modo ottimale e non marciscano le infiorescenze bisogna rivoltare le cipolle sul telo almeno due volte al giorno, in modo da consentire un'ottima essiccazione anche per le cipolle che si trovano sotto.\n\nSpiegazione da raccontare:\nRISPOSTA: prova\n1. passo [2]\n\nRacconta questa spiegazione a voce, come a un amico curioso. Una frase per riga, poi | e il numero della frase della fonte (0 per la domanda iniziale).\nEsempio su un altro argomento:\nPerché il finestrino dell'aereo ha un buco? | 0\nA undicimila metri l'aria fuori spinge pochissimo, mentre dentro la cabina spinge forte. | 3\nQuesta differenza preme sul finestrino, che per sicurezza ha due lastre robuste. | 5\nIl buchino sta in quella interna e lascia passare l'aria. | 1\nCosì tutto lo sforzo va sulla lastra esterna, e quella interna riposa. | 1\nSe la prima si rompe, la seconda è ancora intera e pronta a reggere. | 2\nQuel buco, insomma, serve a tenere fresca la lastra di riserva. | 2\n\nRegole:\n- Da 6 a 8 frasi. La prima è la domanda o un gancio, massimo 12 parole. Le altre da 7 a 18 parole.\n- Frasi intere e naturali, con soggetto e verbo, legate fra loro (così, allora, ma, per questo). Mai appunti o titoli.\n- Ogni frase dice una cosa NUOVA e porta alla successiva. Mai ripetere la stessa idea con altre parole.\n- Solo cose scritte nelle frasi della fonte. Numeri e nomi solo se servono a capire, copiati uguali.\n- L'ultima frase dà la risposta alla domanda. Niente saluti, niente inviti, niente \"scopriamo\".\n\nIl tuo primo tentativo aveva questi difetti:\n- le frasi sono 0, devono essere 6-8\nPrimo tentativo:\nUna frase sola senza barra\nRiscrivi tutte le frasi, corrette."
+    }
+   ]
+  },
+  {
+   "domanda": "Come si forma la grandine?",
+   "fonti": [
+    "La grandine è una precipitazione atmosferica formata da tanti pezzi di ghiaccio, generalmente sferici o sferoidali, che cadono dalle nubi cumuliformi più imponenti, i cumulonembi.",
+    "Lo studio dei granelli di grandine viene condotto con un particolare strumento di misura, chiamato grelimetro.",
+    "Quando le correnti non riescono più a sollevare e trattenere i pezzi di ghiaccio perché divenuti troppo pesanti, questi cadono a terra; gli aggregati di particelle ghiacciate che non riescono a fondere prima di giungere al suolo causano spesso notevoli danni sia nelle campagne sia nei centri urbani.",
+    "I chicchi di grandine che cadono ad alte temperature sono trasparenti perché privi di bolle d'aria; quelli che cadono a temperature più basse sono bianchi perché, viceversa, ne contengono molte.",
+    "Durante e dopo una grandinata, la temperatura si abbassa rapidamente perché il ghiaccio, per trasformarsi in acqua, sottrae calore all'ambiente.",
+    "Le tempeste di grandine possono provocare ingenti danni, fino a causare il decesso di esseri viventi e il danneggiamento dell'agricoltura.",
+    "I danni provocati dalla grandine dipendono principalmente dalla sua densità, ossia dal rapporto tra massa e volume del chicco.",
+    "I chicchi di grandine si formano a partire da nuclei solidi molto piccoli; se si aumenta il numero di questi nuclei, si riduce in proporzione la dimensione media dei chicchi."
+   ],
+   "spiega": "Domanda: Come si forma la grandine?\n\nFrasi della fonte:\n[1] La grandine è una precipitazione atmosferica formata da tanti pezzi di ghiaccio, generalmente sferici o sferoidali, che cadono dalle nubi cumuliformi più imponenti, i cumulonembi.\n[2] Lo studio dei granelli di grandine viene condotto con un particolare strumento di misura, chiamato grelimetro.\n[3] Quando le correnti non riescono più a sollevare e trattenere i pezzi di ghiaccio perché divenuti troppo pesanti, questi cadono a terra; gli aggregati di particelle ghiacciate che non riescono a fondere prima di giungere al suolo causano spesso notevoli danni sia nelle campagne sia nei centri urbani.\n[4] I chicchi di grandine che cadono ad alte temperature sono trasparenti perché privi di bolle d'aria; quelli che cadono a temperature più basse sono bianchi perché, viceversa, ne contengono molte.\n[5] Durante e dopo una grandinata, la temperatura si abbassa rapidamente perché il ghiaccio, per trasformarsi in acqua, sottrae calore all'ambiente.\n[6] Le tempeste di grandine possono provocare ingenti danni, fino a causare il decesso di esseri viventi e il danneggiamento dell'agricoltura.\n[7] I danni provocati dalla grandine dipendono principalmente dalla sua densità, ossia dal rapporto tra massa e volume del chicco.\n[8] I chicchi di grandine si formano a partire da nuclei solidi molto piccoli; se si aumenta il numero di questi nuclei, si riduce in proporzione la dimensione media dei chicchi.\n\nPrima rispondi in una frase, poi spiega la catena delle cause: da 3 a 5 passi, ognuno causa del successivo, dall'inizio alla risposta. Ogni passo finisce col numero della frase usata, per esempio [2]. Non usare storia, date o record se non servono a capire. Se un passo non sta in nessuna frase, non scriverlo.\nFormato:\nRISPOSTA: ...\n1. ... [4]\n2. ... [2]",
+   "premessa": "si forma la grandine",
+   "porta3": "Frasi della fonte:\n[1] La grandine è una precipitazione atmosferica formata da tanti pezzi di ghiaccio, generalmente sferici o sferoidali, che cadono dalle nubi cumuliformi più imponenti, i cumulonembi.\n[2] Lo studio dei granelli di grandine viene condotto con un particolare strumento di misura, chiamato grelimetro.\n[3] Quando le correnti non riescono più a sollevare e trattenere i pezzi di ghiaccio perché divenuti troppo pesanti, questi cadono a terra; gli aggregati di particelle ghiacciate che non riescono a fondere prima di giungere al suolo causano spesso notevoli danni sia nelle campagne sia nei centri urbani.\n[4] I chicchi di grandine che cadono ad alte temperature sono trasparenti perché privi di bolle d'aria; quelli che cadono a temperature più basse sono bianchi perché, viceversa, ne contengono molte.\n[5] Durante e dopo una grandinata, la temperatura si abbassa rapidamente perché il ghiaccio, per trasformarsi in acqua, sottrae calore all'ambiente.\n[6] Le tempeste di grandine possono provocare ingenti danni, fino a causare il decesso di esseri viventi e il danneggiamento dell'agricoltura.\n[7] I danni provocati dalla grandine dipendono principalmente dalla sua densità, ossia dal rapporto tra massa e volume del chicco.\n[8] I chicchi di grandine si formano a partire da nuclei solidi molto piccoli; se si aumenta il numero di questi nuclei, si riduce in proporzione la dimensione media dei chicchi.\n\nAffermazione: si forma la grandine.\n\nQuale frase della fonte conferma che l'affermazione è vera, o la dà per scontata? Se la fonte la smentisce, la chiama leggenda o convinzione sbagliata, oppure non ne parla, scrivi 0.\nRispondi solo con un numero.",
+   "porta4": "Frase della fonte: La grandine è una precipitazione atmosferica formata da tanti pezzi di ghiaccio, generalmente sferici o sferoidali, che cadono dalle nubi cumuliformi più imponenti, i cumulonembi.\n\nSecondo questa frase, è vero che si forma la grandine? Non serve che usi le stesse parole e non serve che spieghi il motivo.\nRispondi con una parola sola: SÌ, NO oppure NON LO DICE.",
+   "prove": [
+    {
+     "uno": "1. Perché la cipolla fa piangere? | 0\n2. Quando la tagli, la cipolla libera nell'aria un fattore che fa lacrimare gli occhi. | [7]\nQuesto composto si scioglie molto bene nell'acqua corrente del rubinetto. | 7\nCosì, sotto l'acqua corrente, ne arriva molto meno ai tuoi occhi. | 7, 1\nTagliala una seconda volta e ne libera ancora altro nell'aria. | 7\nIscriviti per altre curiosità sulla cucina e sulle verdure! | 0\nPer questo 45 cuochi su cento la tagliano sotto l'acqua. | 7",
+     "due": "Perché la cipolla fa piangere? | 0\nQuando la tagli libera un fattore lacrimogeno. | 7\nQuando la tagli libera un fattore lacrimogeno forte. | 7\nIl composto è idrosolubile. | 7\nSotto l'acqua corrente se ne libera di meno nell'aria. | 7 e 3\nriga senza numero\nEcco perché tagliarla sotto l'acqua aiuta a non piangere. | 99",
+     "letta": [
+      [
+       "Perché la cipolla fa piangere?",
+       []
+      ],
+      [
+       "Quando la tagli, la cipolla libera nell'aria un fattore che fa lacrimare gli occhi.",
+       [
+        7
+       ]
+      ],
+      [
+       "Questo composto si scioglie molto bene nell'acqua corrente del rubinetto.",
+       [
+        7
+       ]
+      ],
+      [
+       "Così, sotto l'acqua corrente, ne arriva molto meno ai tuoi occhi.",
+       [
+        7,
+        1
+       ]
+      ],
+      [
+       "Tagliala una seconda volta e ne libera ancora altro nell'aria.",
+       [
+        7
+       ]
+      ],
+      [
+       "Iscriviti per altre curiosità sulla cucina e sulle verdure!",
+       []
+      ],
+      [
+       "Per questo 45 cuochi su cento la tagliano sotto l'acqua.",
+       [
+        7
+       ]
+      ]
+     ],
+     "difetti": [
+      "niente inviti: \"Iscriviti per altre curiosità sulla cucina e sulle verdure!\"",
+      "numero 45, numero 100 non sta nella frase della fonte citata: \"Per questo 45 cuochi su cento la tagliano sotto l'acqua.\""
+     ],
+     "cattive": [
+      5,
+      6
+     ],
+     "difetti2": [
+      "ripete un'idea già detta: \"Quando la tagli libera un fattore lacrimogeno forte.\"",
+      "frase telegrafica, falla intera e naturale: \"Il composto è idrosolubile.\"",
+      "il testo sembra una lista di appunti: scrivi frasi parlate, legate fra loro"
+     ],
+     "cattive2": [
+      2
+     ],
+     "tenute": [
+      "Perché la cipolla fa piangere?",
+      "Quando la tagli libera un fattore lacrimogeno.",
+      "Il composto è idrosolubile.",
+      "Sotto l'acqua corrente se ne libera di meno nell'aria.",
+      "Ecco perché tagliarla sotto l'acqua aiuta a non piangere."
+     ],
+     "racconta": "Domanda: Come si forma la grandine?\n\nFrasi della fonte:\n[1] La grandine è una precipitazione atmosferica formata da tanti pezzi di ghiaccio, generalmente sferici o sferoidali, che cadono dalle nubi cumuliformi più imponenti, i cumulonembi.\n[2] Lo studio dei granelli di grandine viene condotto con un particolare strumento di misura, chiamato grelimetro.\n[3] Quando le correnti non riescono più a sollevare e trattenere i pezzi di ghiaccio perché divenuti troppo pesanti, questi cadono a terra; gli aggregati di particelle ghiacciate che non riescono a fondere prima di giungere al suolo causano spesso notevoli danni sia nelle campagne sia nei centri urbani.\n[4] I chicchi di grandine che cadono ad alte temperature sono trasparenti perché privi di bolle d'aria; quelli che cadono a temperature più basse sono bianchi perché, viceversa, ne contengono molte.\n[5] Durante e dopo una grandinata, la temperatura si abbassa rapidamente perché il ghiaccio, per trasformarsi in acqua, sottrae calore all'ambiente.\n[6] Le tempeste di grandine possono provocare ingenti danni, fino a causare il decesso di esseri viventi e il danneggiamento dell'agricoltura.\n[7] I danni provocati dalla grandine dipendono principalmente dalla sua densità, ossia dal rapporto tra massa e volume del chicco.\n[8] I chicchi di grandine si formano a partire da nuclei solidi molto piccoli; se si aumenta il numero di questi nuclei, si riduce in proporzione la dimensione media dei chicchi.\n\nSpiegazione da raccontare:\nRISPOSTA: prova\n1. passo [2]\n\nRacconta questa spiegazione a voce, come a un amico curioso. Una frase per riga, poi | e il numero della frase della fonte (0 per la domanda iniziale).\nEsempio su un altro argomento:\nPerché il finestrino dell'aereo ha un buco? | 0\nA undicimila metri l'aria fuori spinge pochissimo, mentre dentro la cabina spinge forte. | 3\nQuesta differenza preme sul finestrino, che per sicurezza ha due lastre robuste. | 5\nIl buchino sta in quella interna e lascia passare l'aria. | 1\nCosì tutto lo sforzo va sulla lastra esterna, e quella interna riposa. | 1\nSe la prima si rompe, la seconda è ancora intera e pronta a reggere. | 2\nQuel buco, insomma, serve a tenere fresca la lastra di riserva. | 2\n\nRegole:\n- Da 6 a 8 frasi. La prima è la domanda o un gancio, massimo 12 parole. Le altre da 7 a 18 parole.\n- Frasi intere e naturali, con soggetto e verbo, legate fra loro (così, allora, ma, per questo). Mai appunti o titoli.\n- Ogni frase dice una cosa NUOVA e porta alla successiva. Mai ripetere la stessa idea con altre parole.\n- Solo cose scritte nelle frasi della fonte. Numeri e nomi solo se servono a capire, copiati uguali.\n- L'ultima frase dà la risposta alla domanda. Niente saluti, niente inviti, niente \"scopriamo\".",
+     "riscrivi": "Domanda: Come si forma la grandine?\n\nFrasi della fonte:\n[1] La grandine è una precipitazione atmosferica formata da tanti pezzi di ghiaccio, generalmente sferici o sferoidali, che cadono dalle nubi cumuliformi più imponenti, i cumulonembi.\n[2] Lo studio dei granelli di grandine viene condotto con un particolare strumento di misura, chiamato grelimetro.\n[3] Quando le correnti non riescono più a sollevare e trattenere i pezzi di ghiaccio perché divenuti troppo pesanti, questi cadono a terra; gli aggregati di particelle ghiacciate che non riescono a fondere prima di giungere al suolo causano spesso notevoli danni sia nelle campagne sia nei centri urbani.\n[4] I chicchi di grandine che cadono ad alte temperature sono trasparenti perché privi di bolle d'aria; quelli che cadono a temperature più basse sono bianchi perché, viceversa, ne contengono molte.\n[5] Durante e dopo una grandinata, la temperatura si abbassa rapidamente perché il ghiaccio, per trasformarsi in acqua, sottrae calore all'ambiente.\n[6] Le tempeste di grandine possono provocare ingenti danni, fino a causare il decesso di esseri viventi e il danneggiamento dell'agricoltura.\n[7] I danni provocati dalla grandine dipendono principalmente dalla sua densità, ossia dal rapporto tra massa e volume del chicco.\n[8] I chicchi di grandine si formano a partire da nuclei solidi molto piccoli; se si aumenta il numero di questi nuclei, si riduce in proporzione la dimensione media dei chicchi.\n\nSpiegazione da raccontare:\nRISPOSTA: prova\n1. passo [2]\n\nRacconta questa spiegazione a voce, come a un amico curioso. Una frase per riga, poi | e il numero della frase della fonte (0 per la domanda iniziale).\nEsempio su un altro argomento:\nPerché il finestrino dell'aereo ha un buco? | 0\nA undicimila metri l'aria fuori spinge pochissimo, mentre dentro la cabina spinge forte. | 3\nQuesta differenza preme sul finestrino, che per sicurezza ha due lastre robuste. | 5\nIl buchino sta in quella interna e lascia passare l'aria. | 1\nCosì tutto lo sforzo va sulla lastra esterna, e quella interna riposa. | 1\nSe la prima si rompe, la seconda è ancora intera e pronta a reggere. | 2\nQuel buco, insomma, serve a tenere fresca la lastra di riserva. | 2\n\nRegole:\n- Da 6 a 8 frasi. La prima è la domanda o un gancio, massimo 12 parole. Le altre da 7 a 18 parole.\n- Frasi intere e naturali, con soggetto e verbo, legate fra loro (così, allora, ma, per questo). Mai appunti o titoli.\n- Ogni frase dice una cosa NUOVA e porta alla successiva. Mai ripetere la stessa idea con altre parole.\n- Solo cose scritte nelle frasi della fonte. Numeri e nomi solo se servono a capire, copiati uguali.\n- L'ultima frase dà la risposta alla domanda. Niente saluti, niente inviti, niente \"scopriamo\".\n\nIl tuo primo tentativo aveva questi difetti:\n- niente inviti: \"Iscriviti per altre curiosità sulla cucina e sulle verdure!\"\n- numero 45, numero 100 non sta nella frase della fonte citata: \"Per questo 45 cuochi su cento la tagliano sotto l'acqua.\"\nPrimo tentativo:\n1. Perché la cipolla fa piangere? | 0\n2. Quando la tagli, la cipolla libera nell'aria un fattore che fa lacrimare gli occhi. | [7]\nQuesto composto si scioglie molto bene nell'acqua corrente del rubinetto. | 7\nCosì, sotto l'acqua corrente, ne arriva molto meno ai tuoi occhi. | 7, 1\nTagliala una seconda volta e ne libera ancora altro nell'aria. | 7\nIscriviti per altre curiosità sulla cucina e sulle verdure! | 0\nPer questo 45 cuochi su cento la tagliano sotto l'acqua. | 7\nRiscrivi tutte le frasi, corrette."
+    }
+   ]
+  },
+  {
+   "domanda": "Perché il popcorn scoppia?",
+   "fonti": [
+    "Il popcorn o pop-corn è un alimento ottenuto tramite riscaldamento di chicchi di mais.",
+    "Il popcorn viene generalmente cosparso di sale oppure zucchero, ma esistono numerose varianti, per esempio al caramello, al miele, al cioccolato e al burro fuso.",
+    "Il mais è stato addomesticato in tempi molto remoti, ovvero circa 10.000 anni fa in quello che ora corrisponde al Messico.",
+    "Gli archeologi hanno scoperto che l'uomo conosce i popcorn da migliaia di anni.",
+    "Nel 19º secolo, lo scoppio dei chicchi è stato ottenuto a mano sui piani cottura.",
+    "Nel momento in cui il seme viene riscaldato e l'acqua ivi contenuta portata ad ebollizione, si genera un'alta pressione interna.",
+    "Infatti le semplici onde elettromagnetiche non provocano l'aumento di temperatura necessario ad innescare la reazione all'interno del pericarpo."
+   ],
+   "spiega": "Domanda: Perché il popcorn scoppia?\n\nFrasi della fonte:\n[1] Il popcorn o pop-corn è un alimento ottenuto tramite riscaldamento di chicchi di mais.\n[2] Il popcorn viene generalmente cosparso di sale oppure zucchero, ma esistono numerose varianti, per esempio al caramello, al miele, al cioccolato e al burro fuso.\n[3] Il mais è stato addomesticato in tempi molto remoti, ovvero circa 10.000 anni fa in quello che ora corrisponde al Messico.\n[4] Gli archeologi hanno scoperto che l'uomo conosce i popcorn da migliaia di anni.\n[5] Nel 19º secolo, lo scoppio dei chicchi è stato ottenuto a mano sui piani cottura.\n[6] Nel momento in cui il seme viene riscaldato e l'acqua ivi contenuta portata ad ebollizione, si genera un'alta pressione interna.\n[7] Infatti le semplici onde elettromagnetiche non provocano l'aumento di temperatura necessario ad innescare la reazione all'interno del pericarpo.\n\nPrima rispondi in una frase, poi spiega la catena delle cause: da 3 a 5 passi, ognuno causa del successivo, dall'inizio alla risposta. Ogni passo finisce col numero della frase usata, per esempio [2]. Non usare storia, date o record se non servono a capire. Se un passo non sta in nessuna frase, non scriverlo.\nFormato:\nRISPOSTA: ...\n1. ... [4]\n2. ... [2]",
+   "premessa": "il popcorn scoppia",
+   "porta3": "Frasi della fonte:\n[1] Il popcorn o pop-corn è un alimento ottenuto tramite riscaldamento di chicchi di mais.\n[2] Il popcorn viene generalmente cosparso di sale oppure zucchero, ma esistono numerose varianti, per esempio al caramello, al miele, al cioccolato e al burro fuso.\n[3] Il mais è stato addomesticato in tempi molto remoti, ovvero circa 10.000 anni fa in quello che ora corrisponde al Messico.\n[4] Gli archeologi hanno scoperto che l'uomo conosce i popcorn da migliaia di anni.\n[5] Nel 19º secolo, lo scoppio dei chicchi è stato ottenuto a mano sui piani cottura.\n[6] Nel momento in cui il seme viene riscaldato e l'acqua ivi contenuta portata ad ebollizione, si genera un'alta pressione interna.\n[7] Infatti le semplici onde elettromagnetiche non provocano l'aumento di temperatura necessario ad innescare la reazione all'interno del pericarpo.\n\nAffermazione: il popcorn scoppia.\n\nQuale frase della fonte conferma che l'affermazione è vera, o la dà per scontata? Se la fonte la smentisce, la chiama leggenda o convinzione sbagliata, oppure non ne parla, scrivi 0.\nRispondi solo con un numero.",
+   "porta4": "Frase della fonte: Il popcorn o pop-corn è un alimento ottenuto tramite riscaldamento di chicchi di mais.\n\nSecondo questa frase, è vero che il popcorn scoppia? Non serve che usi le stesse parole e non serve che spieghi il motivo.\nRispondi con una parola sola: SÌ, NO oppure NON LO DICE.",
+   "prove": [
+    {
+     "uno": "1. Perché la cipolla fa piangere? | 0\n2. Quando la tagli, la cipolla libera nell'aria un fattore che fa lacrimare gli occhi. | [7]\nQuesto composto si scioglie molto bene nell'acqua corrente del rubinetto. | 7\nCosì, sotto l'acqua corrente, ne arriva molto meno ai tuoi occhi. | 7, 1\nTagliala una seconda volta e ne libera ancora altro nell'aria. | 7\nIscriviti per altre curiosità sulla cucina e sulle verdure! | 0\nPer questo 45 cuochi su cento la tagliano sotto l'acqua. | 7",
+     "due": "Perché la cipolla fa piangere? | 0\nQuando la tagli libera un fattore lacrimogeno. | 7\nQuando la tagli libera un fattore lacrimogeno forte. | 7\nIl composto è idrosolubile. | 7\nSotto l'acqua corrente se ne libera di meno nell'aria. | 7 e 3\nriga senza numero\nEcco perché tagliarla sotto l'acqua aiuta a non piangere. | 99",
+     "letta": [
+      [
+       "Perché la cipolla fa piangere?",
+       []
+      ],
+      [
+       "Quando la tagli, la cipolla libera nell'aria un fattore che fa lacrimare gli occhi.",
+       [
+        7
+       ]
+      ],
+      [
+       "Questo composto si scioglie molto bene nell'acqua corrente del rubinetto.",
+       [
+        7
+       ]
+      ],
+      [
+       "Così, sotto l'acqua corrente, ne arriva molto meno ai tuoi occhi.",
+       [
+        7,
+        1
+       ]
+      ],
+      [
+       "Tagliala una seconda volta e ne libera ancora altro nell'aria.",
+       [
+        7
+       ]
+      ],
+      [
+       "Iscriviti per altre curiosità sulla cucina e sulle verdure!",
+       []
+      ],
+      [
+       "Per questo 45 cuochi su cento la tagliano sotto l'acqua.",
+       [
+        7
+       ]
+      ]
+     ],
+     "difetti": [
+      "niente inviti: \"Iscriviti per altre curiosità sulla cucina e sulle verdure!\"",
+      "numero 45, numero 100 non sta nella frase della fonte citata: \"Per questo 45 cuochi su cento la tagliano sotto l'acqua.\""
+     ],
+     "cattive": [
+      5,
+      6
+     ],
+     "difetti2": [
+      "ripete un'idea già detta: \"Quando la tagli libera un fattore lacrimogeno forte.\"",
+      "frase telegrafica, falla intera e naturale: \"Il composto è idrosolubile.\"",
+      "il testo sembra una lista di appunti: scrivi frasi parlate, legate fra loro"
+     ],
+     "cattive2": [
+      2
+     ],
+     "tenute": [
+      "Perché la cipolla fa piangere?",
+      "Quando la tagli libera un fattore lacrimogeno.",
+      "Il composto è idrosolubile.",
+      "Sotto l'acqua corrente se ne libera di meno nell'aria.",
+      "Ecco perché tagliarla sotto l'acqua aiuta a non piangere."
+     ],
+     "racconta": "Domanda: Perché il popcorn scoppia?\n\nFrasi della fonte:\n[1] Il popcorn o pop-corn è un alimento ottenuto tramite riscaldamento di chicchi di mais.\n[2] Il popcorn viene generalmente cosparso di sale oppure zucchero, ma esistono numerose varianti, per esempio al caramello, al miele, al cioccolato e al burro fuso.\n[3] Il mais è stato addomesticato in tempi molto remoti, ovvero circa 10.000 anni fa in quello che ora corrisponde al Messico.\n[4] Gli archeologi hanno scoperto che l'uomo conosce i popcorn da migliaia di anni.\n[5] Nel 19º secolo, lo scoppio dei chicchi è stato ottenuto a mano sui piani cottura.\n[6] Nel momento in cui il seme viene riscaldato e l'acqua ivi contenuta portata ad ebollizione, si genera un'alta pressione interna.\n[7] Infatti le semplici onde elettromagnetiche non provocano l'aumento di temperatura necessario ad innescare la reazione all'interno del pericarpo.\n\nSpiegazione da raccontare:\nRISPOSTA: prova\n1. passo [2]\n\nRacconta questa spiegazione a voce, come a un amico curioso. Una frase per riga, poi | e il numero della frase della fonte (0 per la domanda iniziale).\nEsempio su un altro argomento:\nPerché il finestrino dell'aereo ha un buco? | 0\nA undicimila metri l'aria fuori spinge pochissimo, mentre dentro la cabina spinge forte. | 3\nQuesta differenza preme sul finestrino, che per sicurezza ha due lastre robuste. | 5\nIl buchino sta in quella interna e lascia passare l'aria. | 1\nCosì tutto lo sforzo va sulla lastra esterna, e quella interna riposa. | 1\nSe la prima si rompe, la seconda è ancora intera e pronta a reggere. | 2\nQuel buco, insomma, serve a tenere fresca la lastra di riserva. | 2\n\nRegole:\n- Da 6 a 8 frasi. La prima è la domanda o un gancio, massimo 12 parole. Le altre da 7 a 18 parole.\n- Frasi intere e naturali, con soggetto e verbo, legate fra loro (così, allora, ma, per questo). Mai appunti o titoli.\n- Ogni frase dice una cosa NUOVA e porta alla successiva. Mai ripetere la stessa idea con altre parole.\n- Solo cose scritte nelle frasi della fonte. Numeri e nomi solo se servono a capire, copiati uguali.\n- L'ultima frase dà la risposta alla domanda. Niente saluti, niente inviti, niente \"scopriamo\".",
+     "riscrivi": "Domanda: Perché il popcorn scoppia?\n\nFrasi della fonte:\n[1] Il popcorn o pop-corn è un alimento ottenuto tramite riscaldamento di chicchi di mais.\n[2] Il popcorn viene generalmente cosparso di sale oppure zucchero, ma esistono numerose varianti, per esempio al caramello, al miele, al cioccolato e al burro fuso.\n[3] Il mais è stato addomesticato in tempi molto remoti, ovvero circa 10.000 anni fa in quello che ora corrisponde al Messico.\n[4] Gli archeologi hanno scoperto che l'uomo conosce i popcorn da migliaia di anni.\n[5] Nel 19º secolo, lo scoppio dei chicchi è stato ottenuto a mano sui piani cottura.\n[6] Nel momento in cui il seme viene riscaldato e l'acqua ivi contenuta portata ad ebollizione, si genera un'alta pressione interna.\n[7] Infatti le semplici onde elettromagnetiche non provocano l'aumento di temperatura necessario ad innescare la reazione all'interno del pericarpo.\n\nSpiegazione da raccontare:\nRISPOSTA: prova\n1. passo [2]\n\nRacconta questa spiegazione a voce, come a un amico curioso. Una frase per riga, poi | e il numero della frase della fonte (0 per la domanda iniziale).\nEsempio su un altro argomento:\nPerché il finestrino dell'aereo ha un buco? | 0\nA undicimila metri l'aria fuori spinge pochissimo, mentre dentro la cabina spinge forte. | 3\nQuesta differenza preme sul finestrino, che per sicurezza ha due lastre robuste. | 5\nIl buchino sta in quella interna e lascia passare l'aria. | 1\nCosì tutto lo sforzo va sulla lastra esterna, e quella interna riposa. | 1\nSe la prima si rompe, la seconda è ancora intera e pronta a reggere. | 2\nQuel buco, insomma, serve a tenere fresca la lastra di riserva. | 2\n\nRegole:\n- Da 6 a 8 frasi. La prima è la domanda o un gancio, massimo 12 parole. Le altre da 7 a 18 parole.\n- Frasi intere e naturali, con soggetto e verbo, legate fra loro (così, allora, ma, per questo). Mai appunti o titoli.\n- Ogni frase dice una cosa NUOVA e porta alla successiva. Mai ripetere la stessa idea con altre parole.\n- Solo cose scritte nelle frasi della fonte. Numeri e nomi solo se servono a capire, copiati uguali.\n- L'ultima frase dà la risposta alla domanda. Niente saluti, niente inviti, niente \"scopriamo\".\n\nIl tuo primo tentativo aveva questi difetti:\n- niente inviti: \"Iscriviti per altre curiosità sulla cucina e sulle verdure!\"\n- numero 45, numero 100 non sta nella frase della fonte citata: \"Per questo 45 cuochi su cento la tagliano sotto l'acqua.\"\nPrimo tentativo:\n1. Perché la cipolla fa piangere? | 0\n2. Quando la tagli, la cipolla libera nell'aria un fattore che fa lacrimare gli occhi. | [7]\nQuesto composto si scioglie molto bene nell'acqua corrente del rubinetto. | 7\nCosì, sotto l'acqua corrente, ne arriva molto meno ai tuoi occhi. | 7, 1\nTagliala una seconda volta e ne libera ancora altro nell'aria. | 7\nIscriviti per altre curiosità sulla cucina e sulle verdure! | 0\nPer questo 45 cuochi su cento la tagliano sotto l'acqua. | 7\nRiscrivi tutte le frasi, corrette."
+    }
+   ]
+  },
+  {
+   "domanda": "Perché il Canale di Panama ha le chiuse?",
+   "fonti": [
+    "Il canale di Panama è un'opera idraulica artificiale che attraversa l'istmo di Panama in America centrale, collegando l'oceano Atlantico con l'oceano Pacifico.",
+    "Questo dislivello è dovuto alla maggiore altitudine del fondo artificiale lungo l'opera che, per motivi tecnici, ed economici, non poté essere spianato sino a rendere la lamina navigabile al livello del mare.",
+    "Il canale evita alle navi dirette dai porti del Pacifico a quelli dell'Atlantico, e viceversa, la circumnavigazione dell'America meridionale.",
+    "Il tempo di percorrenza, dipendente dal traffico e dalla grandezza della nave, è di circa 8/12 ore.",
+    "Poi passano, dopo un primo salto di livello di circa 9 metri, nel lago di Miraflores che dà accesso alle due chiuse di Miraflores, raggiungendo all'uscita di queste il livello del mare presso il porto di Balboa.",
+    "Per effetto della particolare conformazione dell'istmo di Panama nella zona del Canale, l'imbocco sull'oceano Atlantico si trova più a ovest di quello sul Pacifico.",
+    "Una nave che passi dall'Atlantico al Pacifico, quindi, uscirà dal Canale in un punto più orientale di quello d'entrata, pur essendo questo oceano a ovest dell'Atlantico.",
+    "Il pedaggio dovuto per la navigazione è la principale fonte dell'economia di Panama.",
+    "Le navi che attraversano il canale non potevano superare 292,68 metri di lunghezza e 32,31 metri di larghezza a causa delle massime dimensioni delle \"conche\" che, nel senso della lunghezza, sono limitate dalle porte di comunicazione tra le conche stesse.",
+    "Questa, permettendo un abbassamento di circa 9 metri, conduce al lago Miraflores."
+   ],
+   "spiega": "Domanda: Perché il Canale di Panama ha le chiuse?\n\nFrasi della fonte:\n[1] Il canale di Panama è un'opera idraulica artificiale che attraversa l'istmo di Panama in America centrale, collegando l'oceano Atlantico con l'oceano Pacifico.\n[2] Questo dislivello è dovuto alla maggiore altitudine del fondo artificiale lungo l'opera che, per motivi tecnici, ed economici, non poté essere spianato sino a rendere la lamina navigabile al livello del mare.\n[3] Il canale evita alle navi dirette dai porti del Pacifico a quelli dell'Atlantico, e viceversa, la circumnavigazione dell'America meridionale.\n[4] Il tempo di percorrenza, dipendente dal traffico e dalla grandezza della nave, è di circa 8/12 ore.\n[5] Poi passano, dopo un primo salto di livello di circa 9 metri, nel lago di Miraflores che dà accesso alle due chiuse di Miraflores, raggiungendo all'uscita di queste il livello del mare presso il porto di Balboa.\n[6] Per effetto della particolare conformazione dell'istmo di Panama nella zona del Canale, l'imbocco sull'oceano Atlantico si trova più a ovest di quello sul Pacifico.\n[7] Una nave che passi dall'Atlantico al Pacifico, quindi, uscirà dal Canale in un punto più orientale di quello d'entrata, pur essendo questo oceano a ovest dell'Atlantico.\n[8] Il pedaggio dovuto per la navigazione è la principale fonte dell'economia di Panama.\n[9] Le navi che attraversano il canale non potevano superare 292,68 metri di lunghezza e 32,31 metri di larghezza a causa delle massime dimensioni delle \"conche\" che, nel senso della lunghezza, sono limitate dalle porte di comunicazione tra le conche stesse.\n[10] Questa, permettendo un abbassamento di circa 9 metri, conduce al lago Miraflores.\n\nPrima rispondi in una frase, poi spiega la catena delle cause: da 3 a 5 passi, ognuno causa del successivo, dall'inizio alla risposta. Ogni passo finisce col numero della frase usata, per esempio [2]. Non usare storia, date o record se non servono a capire. Se un passo non sta in nessuna frase, non scriverlo.\nFormato:\nRISPOSTA: ...\n1. ... [4]\n2. ... [2]",
+   "premessa": "il Canale di Panama ha le chiuse",
+   "porta3": "Frasi della fonte:\n[1] Il canale di Panama è un'opera idraulica artificiale che attraversa l'istmo di Panama in America centrale, collegando l'oceano Atlantico con l'oceano Pacifico.\n[2] Questo dislivello è dovuto alla maggiore altitudine del fondo artificiale lungo l'opera che, per motivi tecnici, ed economici, non poté essere spianato sino a rendere la lamina navigabile al livello del mare.\n[3] Il canale evita alle navi dirette dai porti del Pacifico a quelli dell'Atlantico, e viceversa, la circumnavigazione dell'America meridionale.\n[4] Il tempo di percorrenza, dipendente dal traffico e dalla grandezza della nave, è di circa 8/12 ore.\n[5] Poi passano, dopo un primo salto di livello di circa 9 metri, nel lago di Miraflores che dà accesso alle due chiuse di Miraflores, raggiungendo all'uscita di queste il livello del mare presso il porto di Balboa.\n[6] Per effetto della particolare conformazione dell'istmo di Panama nella zona del Canale, l'imbocco sull'oceano Atlantico si trova più a ovest di quello sul Pacifico.\n[7] Una nave che passi dall'Atlantico al Pacifico, quindi, uscirà dal Canale in un punto più orientale di quello d'entrata, pur essendo questo oceano a ovest dell'Atlantico.\n[8] Il pedaggio dovuto per la navigazione è la principale fonte dell'economia di Panama.\n[9] Le navi che attraversano il canale non potevano superare 292,68 metri di lunghezza e 32,31 metri di larghezza a causa delle massime dimensioni delle \"conche\" che, nel senso della lunghezza, sono limitate dalle porte di comunicazione tra le conche stesse.\n[10] Questa, permettendo un abbassamento di circa 9 metri, conduce al lago Miraflores.\n\nAffermazione: il Canale di Panama ha le chiuse.\n\nQuale frase della fonte conferma che l'affermazione è vera, o la dà per scontata? Se la fonte la smentisce, la chiama leggenda o convinzione sbagliata, oppure non ne parla, scrivi 0.\nRispondi solo con un numero.",
+   "porta4": "Frase della fonte: Il canale di Panama è un'opera idraulica artificiale che attraversa l'istmo di Panama in America centrale, collegando l'oceano Atlantico con l'oceano Pacifico.\n\nSecondo questa frase, è vero che il Canale di Panama ha le chiuse? Non serve che usi le stesse parole e non serve che spieghi il motivo.\nRispondi con una parola sola: SÌ, NO oppure NON LO DICE.",
+   "prove": [
+    {
+     "uno": "1. Perché la cipolla fa piangere? | 0\n2. Quando la tagli, la cipolla libera nell'aria un fattore che fa lacrimare gli occhi. | [7]\nQuesto composto si scioglie molto bene nell'acqua corrente del rubinetto. | 7\nCosì, sotto l'acqua corrente, ne arriva molto meno ai tuoi occhi. | 7, 1\nTagliala una seconda volta e ne libera ancora altro nell'aria. | 7\nIscriviti per altre curiosità sulla cucina e sulle verdure! | 0\nPer questo 45 cuochi su cento la tagliano sotto l'acqua. | 7",
+     "due": "Perché la cipolla fa piangere? | 0\nQuando la tagli libera un fattore lacrimogeno. | 7\nQuando la tagli libera un fattore lacrimogeno forte. | 7\nIl composto è idrosolubile. | 7\nSotto l'acqua corrente se ne libera di meno nell'aria. | 7 e 3\nriga senza numero\nEcco perché tagliarla sotto l'acqua aiuta a non piangere. | 99",
+     "letta": [
+      [
+       "Perché la cipolla fa piangere?",
+       []
+      ],
+      [
+       "Quando la tagli, la cipolla libera nell'aria un fattore che fa lacrimare gli occhi.",
+       [
+        7
+       ]
+      ],
+      [
+       "Questo composto si scioglie molto bene nell'acqua corrente del rubinetto.",
+       [
+        7
+       ]
+      ],
+      [
+       "Così, sotto l'acqua corrente, ne arriva molto meno ai tuoi occhi.",
+       [
+        7,
+        1
+       ]
+      ],
+      [
+       "Tagliala una seconda volta e ne libera ancora altro nell'aria.",
+       [
+        7
+       ]
+      ],
+      [
+       "Iscriviti per altre curiosità sulla cucina e sulle verdure!",
+       []
+      ],
+      [
+       "Per questo 45 cuochi su cento la tagliano sotto l'acqua.",
+       [
+        7
+       ]
+      ]
+     ],
+     "difetti": [
+      "niente inviti: \"Iscriviti per altre curiosità sulla cucina e sulle verdure!\"",
+      "numero 45, numero 100 non sta nella frase della fonte citata: \"Per questo 45 cuochi su cento la tagliano sotto l'acqua.\""
+     ],
+     "cattive": [
+      5,
+      6
+     ],
+     "difetti2": [
+      "ripete un'idea già detta: \"Quando la tagli libera un fattore lacrimogeno forte.\"",
+      "frase telegrafica, falla intera e naturale: \"Il composto è idrosolubile.\"",
+      "il testo sembra una lista di appunti: scrivi frasi parlate, legate fra loro"
+     ],
+     "cattive2": [
+      2
+     ],
+     "tenute": [
+      "Perché la cipolla fa piangere?",
+      "Quando la tagli libera un fattore lacrimogeno.",
+      "Il composto è idrosolubile.",
+      "Sotto l'acqua corrente se ne libera di meno nell'aria.",
+      "Ecco perché tagliarla sotto l'acqua aiuta a non piangere."
+     ],
+     "racconta": "Domanda: Perché il Canale di Panama ha le chiuse?\n\nFrasi della fonte:\n[1] Il canale di Panama è un'opera idraulica artificiale che attraversa l'istmo di Panama in America centrale, collegando l'oceano Atlantico con l'oceano Pacifico.\n[2] Questo dislivello è dovuto alla maggiore altitudine del fondo artificiale lungo l'opera che, per motivi tecnici, ed economici, non poté essere spianato sino a rendere la lamina navigabile al livello del mare.\n[3] Il canale evita alle navi dirette dai porti del Pacifico a quelli dell'Atlantico, e viceversa, la circumnavigazione dell'America meridionale.\n[4] Il tempo di percorrenza, dipendente dal traffico e dalla grandezza della nave, è di circa 8/12 ore.\n[5] Poi passano, dopo un primo salto di livello di circa 9 metri, nel lago di Miraflores che dà accesso alle due chiuse di Miraflores, raggiungendo all'uscita di queste il livello del mare presso il porto di Balboa.\n[6] Per effetto della particolare conformazione dell'istmo di Panama nella zona del Canale, l'imbocco sull'oceano Atlantico si trova più a ovest di quello sul Pacifico.\n[7] Una nave che passi dall'Atlantico al Pacifico, quindi, uscirà dal Canale in un punto più orientale di quello d'entrata, pur essendo questo oceano a ovest dell'Atlantico.\n[8] Il pedaggio dovuto per la navigazione è la principale fonte dell'economia di Panama.\n[9] Le navi che attraversano il canale non potevano superare 292,68 metri di lunghezza e 32,31 metri di larghezza a causa delle massime dimensioni delle \"conche\" che, nel senso della lunghezza, sono limitate dalle porte di comunicazione tra le conche stesse.\n[10] Questa, permettendo un abbassamento di circa 9 metri, conduce al lago Miraflores.\n\nSpiegazione da raccontare:\nRISPOSTA: prova\n1. passo [2]\n\nRacconta questa spiegazione a voce, come a un amico curioso. Una frase per riga, poi | e il numero della frase della fonte (0 per la domanda iniziale).\nEsempio su un altro argomento:\nPerché il finestrino dell'aereo ha un buco? | 0\nA undicimila metri l'aria fuori spinge pochissimo, mentre dentro la cabina spinge forte. | 3\nQuesta differenza preme sul finestrino, che per sicurezza ha due lastre robuste. | 5\nIl buchino sta in quella interna e lascia passare l'aria. | 1\nCosì tutto lo sforzo va sulla lastra esterna, e quella interna riposa. | 1\nSe la prima si rompe, la seconda è ancora intera e pronta a reggere. | 2\nQuel buco, insomma, serve a tenere fresca la lastra di riserva. | 2\n\nRegole:\n- Da 6 a 8 frasi. La prima è la domanda o un gancio, massimo 12 parole. Le altre da 7 a 18 parole.\n- Frasi intere e naturali, con soggetto e verbo, legate fra loro (così, allora, ma, per questo). Mai appunti o titoli.\n- Ogni frase dice una cosa NUOVA e porta alla successiva. Mai ripetere la stessa idea con altre parole.\n- Solo cose scritte nelle frasi della fonte. Numeri e nomi solo se servono a capire, copiati uguali.\n- L'ultima frase dà la risposta alla domanda. Niente saluti, niente inviti, niente \"scopriamo\".",
+     "riscrivi": "Domanda: Perché il Canale di Panama ha le chiuse?\n\nFrasi della fonte:\n[1] Il canale di Panama è un'opera idraulica artificiale che attraversa l'istmo di Panama in America centrale, collegando l'oceano Atlantico con l'oceano Pacifico.\n[2] Questo dislivello è dovuto alla maggiore altitudine del fondo artificiale lungo l'opera che, per motivi tecnici, ed economici, non poté essere spianato sino a rendere la lamina navigabile al livello del mare.\n[3] Il canale evita alle navi dirette dai porti del Pacifico a quelli dell'Atlantico, e viceversa, la circumnavigazione dell'America meridionale.\n[4] Il tempo di percorrenza, dipendente dal traffico e dalla grandezza della nave, è di circa 8/12 ore.\n[5] Poi passano, dopo un primo salto di livello di circa 9 metri, nel lago di Miraflores che dà accesso alle due chiuse di Miraflores, raggiungendo all'uscita di queste il livello del mare presso il porto di Balboa.\n[6] Per effetto della particolare conformazione dell'istmo di Panama nella zona del Canale, l'imbocco sull'oceano Atlantico si trova più a ovest di quello sul Pacifico.\n[7] Una nave che passi dall'Atlantico al Pacifico, quindi, uscirà dal Canale in un punto più orientale di quello d'entrata, pur essendo questo oceano a ovest dell'Atlantico.\n[8] Il pedaggio dovuto per la navigazione è la principale fonte dell'economia di Panama.\n[9] Le navi che attraversano il canale non potevano superare 292,68 metri di lunghezza e 32,31 metri di larghezza a causa delle massime dimensioni delle \"conche\" che, nel senso della lunghezza, sono limitate dalle porte di comunicazione tra le conche stesse.\n[10] Questa, permettendo un abbassamento di circa 9 metri, conduce al lago Miraflores.\n\nSpiegazione da raccontare:\nRISPOSTA: prova\n1. passo [2]\n\nRacconta questa spiegazione a voce, come a un amico curioso. Una frase per riga, poi | e il numero della frase della fonte (0 per la domanda iniziale).\nEsempio su un altro argomento:\nPerché il finestrino dell'aereo ha un buco? | 0\nA undicimila metri l'aria fuori spinge pochissimo, mentre dentro la cabina spinge forte. | 3\nQuesta differenza preme sul finestrino, che per sicurezza ha due lastre robuste. | 5\nIl buchino sta in quella interna e lascia passare l'aria. | 1\nCosì tutto lo sforzo va sulla lastra esterna, e quella interna riposa. | 1\nSe la prima si rompe, la seconda è ancora intera e pronta a reggere. | 2\nQuel buco, insomma, serve a tenere fresca la lastra di riserva. | 2\n\nRegole:\n- Da 6 a 8 frasi. La prima è la domanda o un gancio, massimo 12 parole. Le altre da 7 a 18 parole.\n- Frasi intere e naturali, con soggetto e verbo, legate fra loro (così, allora, ma, per questo). Mai appunti o titoli.\n- Ogni frase dice una cosa NUOVA e porta alla successiva. Mai ripetere la stessa idea con altre parole.\n- Solo cose scritte nelle frasi della fonte. Numeri e nomi solo se servono a capire, copiati uguali.\n- L'ultima frase dà la risposta alla domanda. Niente saluti, niente inviti, niente \"scopriamo\".\n\nIl tuo primo tentativo aveva questi difetti:\n- niente inviti: \"Iscriviti per altre curiosità sulla cucina e sulle verdure!\"\n- numero 45, numero 100 non sta nella frase della fonte citata: \"Per questo 45 cuochi su cento la tagliano sotto l'acqua.\"\nPrimo tentativo:\n1. Perché la cipolla fa piangere? | 0\n2. Quando la tagli, la cipolla libera nell'aria un fattore che fa lacrimare gli occhi. | [7]\nQuesto composto si scioglie molto bene nell'acqua corrente del rubinetto. | 7\nCosì, sotto l'acqua corrente, ne arriva molto meno ai tuoi occhi. | 7, 1\nTagliala una seconda volta e ne libera ancora altro nell'aria. | 7\nIscriviti per altre curiosità sulla cucina e sulle verdure! | 0\nPer questo 45 cuochi su cento la tagliano sotto l'acqua. | 7\nRiscrivi tutte le frasi, corrette."
+    }
+   ]
+  }
+ ],
+ "sistemi": [
+  "Sei bravo a spiegare le cause delle cose a chi non sa niente dell'argomento. Usi solo le schede che ricevi. Parole semplici, frasi corte, italiano corretto con gli accenti.",
+  "Scrivi video brevi in italiano corretto, con gli accenti, che spiegano UNA cosa facendola vedere. Rispondi solo con le frasi, una per riga, senza commenti.",
+  "Controlli se una fonte sostiene una domanda. Sei prudente: molte domande danno per vera una cosa falsa."
+ ],
+ "stesse": [
+  [
+   "La goccia rimbalza dentro la nuvola.",
+   "La goccia rimbalza dentro la nuvola una seconda volta.",
+   false
+  ],
+  [
+   "La goccia gela nella nuvola fredda.",
+   "La goccia nella nuvola fredda gela.",
+   true
+  ],
+  [
+   "Il ghiaccio non si scioglie nella nuvola.",
+   "Il ghiaccio si scioglie nella nuvola.",
+   false
+  ]
+ ],
+ "premesse": [
+  [
+   "Come fa una lucciola a illuminarsi?",
+   "una lucciola riesce davvero a illuminarsi"
+  ],
+  [
+   "Come funziona un forno a microonde?",
+   null
+  ],
+  [
+   "Come si forma la grandine?",
+   "si forma la grandine"
+  ],
+  [
+   "Come funziona una lampadina a LED?",
+   null
+  ],
+  [
+   "Come funziona un ascensore?",
+   null
+  ],
+  [
+   "Perché le api fanno il miele?",
+   "le api fanno il miele"
+  ],
+  [
+   "Come nasce un atollo?",
+   "nasce un atollo"
+  ],
+  [
+   "Come funziona un motore a combustione?",
+   null
+  ],
+  [
+   "Come funziona una bussola?",
+   null
+  ],
+  [
+   "Perché la cipolla fa piangere?",
+   "la cipolla fa piangere"
+  ],
+  [
+   "Come funziona un termometro a mercurio?",
+   null
+  ],
+  [
+   "Perché il pinguino imperatore si stringe in gruppo?",
+   "il pinguino imperatore si stringe in gruppo"
+  ],
+  [
+   "Come fa una diga a resistere all'acqua?",
+   "una diga riesce davvero a resistere all'acqua"
+  ],
+  [
+   "Perché l'aurora polare è verde?",
+   "l'aurora polare è verde"
+  ],
+  [
+   "Come funziona un sismometro?",
+   null
+  ],
+  [
+   "Perché un miope vede sfocato da lontano?",
+   "un miope vede sfocato da lontano"
+  ],
+  [
+   "Perché gli aerei lasciano scie bianche?",
+   "gli aerei lasciano scie bianche"
+  ],
+  [
+   "Come fa il latte a diventare yogurt?",
+   "il latte riesce davvero a diventare yogurt"
+  ],
+  [
+   "Come funziona una penna a sfera?",
+   null
+  ],
+  [
+   "Come funziona una cerniera lampo?",
+   null
+  ],
+  [
+   "Perché il popcorn scoppia?",
+   "il popcorn scoppia"
+  ],
+  [
+   "Come funziona un faro?",
+   null
+  ],
+  [
+   "Perché il lago Hillier è rosa?",
+   "il lago Hillier è rosa"
+  ],
+  [
+   "Come funziona l'autovelox?",
+   null
+  ],
+  [
+   "Perché le mucche ruminano?",
+   "le mucche ruminano"
+  ],
+  [
+   "Come si forma un geode?",
+   "si forma un geode"
+  ],
+  [
+   "Come fa il girasole a seguire il Sole?",
+   "il girasole riesce davvero a seguire il Sole"
+  ],
+  [
+   "Perché il Canale di Panama ha le chiuse?",
+   "il Canale di Panama ha le chiuse"
+  ],
+  [
+   "Come fa il velcro ad attaccarsi?",
+   "il velcro riesce davvero a attaccarsi"
+  ],
+  [
+   "Perché si formano le maree?",
+   "si formano le maree"
+  ],
+  [
+   "Perché l'Everest si trova in Africa?",
+   "l'Everest si trova in Africa"
+  ],
+  [
+   "Come fecero i Romani a costruire Machu Picchu?",
+   "i Romani riuscirono davvero a costruire Machu Picchu"
+  ],
+  [
+   "Perché i ragni sono insetti?",
+   "i ragni sono insetti"
+  ],
+  [
+   "Perché i topi vanno matti per il formaggio?",
+   "i topi vanno matti per il formaggio"
+  ],
+  [
+   "Perché i lemming si suicidano in massa?",
+   "i lemming si suicidano in massa"
+  ],
+  [
+   "Perché gli squali non si ammalano mai di tumore?",
+   "gli squali non si ammalano mai di tumore"
+  ],
+  [
+   "Perché il Titanic fu affondato da un siluro?",
+   "il Titanic fu affondato da un siluro"
+  ],
+  [
+   "Perché Venere è il pianeta più freddo?",
+   "Venere è il pianeta più freddo"
+  ],
+  [
+   "Perché la Torre Eiffel è fatta di alluminio?",
+   "la Torre Eiffel è fatta di alluminio"
+  ],
+  [
+   "Perché Colombo fu l'unico a credere che la Terra fosse rotonda?",
+   "Colombo fu l'unico a credere che la Terra fosse rotonda"
+  ],
+  [
+   "Perché Edison inventò per primo la lampadina?",
+   "Edison inventò per primo la lampadina"
+  ],
+  [
+   "Perché Nerone suonava la lira mentre Roma bruciava?",
+   "Nerone suonava la lira mentre Roma bruciava"
+  ]
+ ]
+}

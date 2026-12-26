@@ -18,9 +18,9 @@ struct Compilatore {
         var bloccanti: [(riga: Int?, errore: ErroreScena)] { errori.filter(\.errore.blocca) }
     }
 
-    func compila(_ righe: [RigaCopione], _ q: Domanda, schede: [SchedaFatto], verifica: (String, [String]) -> Prova = { .init(problema: nil, schede: $1) }) -> Esito {
+    func compila(_ righe: [RigaCopione], soggetti dati: [String: Scena.Soggetto] = [:], _ q: Domanda, schede: [SchedaFatto], verifica: (String, [String]) -> Prova = { .init(problema: nil, schede: $1) }) -> Esito {
         var out = Esito()
-        var atti: [Scena.Atto] = [], soggetti: [String: Scena.Soggetto] = [:], dove: [String: Int] = [:], rigaSoggetto: [String: Int] = [:], principale = ""
+        var atti: [Scena.Atto] = [], soggetti = dati, dove: [String: Int] = [:], rigaSoggetto: [String: Int] = [:], principale = ""
         var nf = 0, ni = 0
         func no(_ i: Int?, _ c: String, _ d: String, _ m: String) { out.errori.append((i, ErroreScena(c, d, m))) }
 
@@ -249,9 +249,10 @@ extension TempiScena {
     private static func pausa(_ p: String) -> Double { switch p.last { case ".", "?", "!": 0.35; case ",", ":", ";": 0.18; default: 0 } }
 
     /// Prima della voce: dalle lettere. 0,0467 s a punto e 0,42 s fra le frasi tornano con la voce dei due esempi (tools/prove/giro).
-    static func stima(_ s: Scena) -> TempiScena {
+    static func stima(_ s: Scena) -> TempiScena { stima(s.id, s.frasi) }
+    static func stima(_ id: String, _ frasi: [Scena.Frase]) -> TempiScena {
         var t = 0.5, out: [Frase] = []
-        for f in s.frasi {
+        for f in frasi {
             let inizio = t
             // i numeri si leggono per esteso: "75.262" e' lungo da dire
             let extra = max(0, Double(SpeechText.tokens(f.detto, language: "it-IT").reduce(0) { $0 + $1.spoken.count } - f.detto.filter { !$0.isWhitespace }.count))
@@ -261,12 +262,12 @@ extension TempiScena {
             out.append(.init(id: f.id, inizio: ms(inizio), fine: ms(t), parole: p))
             t += 0.42
         }
-        return .init(scena: s.id, origine: "stima", durata: ms(t + 0.6), frasi: out)
+        return .init(scena: id, origine: "stima", durata: ms(t + 0.6), frasi: out)
     }
 
-    /// Il contratto vuole da 25 a 50 secondi e la voce vera non dura mai come la stima: di quanto accelerarla o distenderla. nil = va bene cosi'.
+    /// Il contratto vuole da 20 a 50 secondi e la voce vera non dura mai come la stima: di quanto accelerarla o distenderla. nil = va bene cosi'.
     static func svelta(_ durata: Double) -> Double? {
-        durata > 50 ? min(1.15, durata / 48) : durata < 25 ? max(0.88, durata / 26.5) : nil
+        durata > 50 ? min(1.15, durata / 48) : durata < 20 ? max(0.88, durata / 21) : nil
     }
 
     /// Dalla voce vera. `inizi`: per ogni frase l'istante di ogni parola di `detto` divisa dagli spazi (come li da' AudioPipeline), nil = la voce non li ha dati.

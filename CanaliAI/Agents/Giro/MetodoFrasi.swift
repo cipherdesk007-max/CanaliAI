@@ -1,0 +1,120 @@
+import Foundation
+
+/// Quanto e come deve rispondere il modello a un passo.
+struct ParametriAI: Hashable, Sendable { var tetto: Int, temperatura: Float, topP: Float = 1, topK = 0 }
+
+/// Tutto quello che il giro dice al modello, e con quali parametri, sta in questo file: quando arriva il modello addestrato si cambia solo qui.
+/// I testi di Spiegatore, Autore e Porta sono quelli MISURATI (training/fatti/p1.py, ramo lavori/modello: catena2, frasi, porta3, porta4; P1b 22 e 23 coppie
+/// vinte su 30): non si "migliorano" a occhio. La prova `giro` li confronta lettera per lettera col riferimento (tools/prove/giro/contratto/frasi.json).
+enum MetodoFrasi {
+    // MARK: parametri
+    static let spiegatore = ParametriAI(tetto: 320, temperatura: 0.3, topP: 0.8, topK: 20)
+    static let autore = ParametriAI(tetto: 420, temperatura: 0.5, topP: 0.8, topK: 20)
+    static let porta = ParametriAI(tetto: 6, temperatura: 0)
+    // questi non sono nella prova P1b: sono controlli o scelte chiuse, quindi senza fantasia
+    static let controllore = ParametriAI(tetto: 420, temperatura: 0)
+    static let riparatore = ParametriAI(tetto: 400, temperatura: 0.3, topP: 0.8, topK: 20)
+    static let immagini = ParametriAI(tetto: 80, temperatura: 0)
+    /// Frasi della fonte date al modello: nella prova erano al massimo dieci.
+    static let fonti = 10
+
+    // MARK: Spiegatore (catena2)
+    static let spiegatoreSystem = "Sei bravo a spiegare le cause delle cose a chi non sa niente dell'argomento. Usi solo le schede che ricevi. Parole semplici, frasi corte, italiano corretto con gli accenti."
+    static func numerate(_ fonti: [String]) -> String { fonti.enumerated().map { "[\($0 + 1)] \($1)" }.joined(separator: "\n") }
+    static func spiega(_ domanda: String, _ fonti: [String]) -> String {
+        """
+        Domanda: \(domanda)
+
+        Frasi della fonte:
+        \(numerate(fonti))
+
+        Prima rispondi in una frase, poi spiega la catena delle cause: da 3 a 5 passi, ognuno causa del successivo, dall'inizio alla risposta. Ogni passo finisce col numero della frase usata, per esempio [2]. Non usare storia, date o record se non servono a capire. Se un passo non sta in nessuna frase, non scriverlo.
+        Formato:
+        RISPOSTA: ...
+        1. ... [4]
+        2. ... [2]
+        """
+    }
+
+    // MARK: Autore (frasi)
+    static let autoreSystem = "Scrivi video brevi in italiano corretto, con gli accenti, che spiegano UNA cosa facendola vedere. Rispondi solo con le frasi, una per riga, senza commenti."
+    private static let esempio = """
+    Perché il finestrino dell'aereo ha un buco? | 0
+    A undicimila metri l'aria fuori spinge pochissimo, mentre dentro la cabina spinge forte. | 3
+    Questa differenza preme sul finestrino, che per sicurezza ha due lastre robuste. | 5
+    Il buchino sta in quella interna e lascia passare l'aria. | 1
+    Così tutto lo sforzo va sulla lastra esterna, e quella interna riposa. | 1
+    Se la prima si rompe, la seconda è ancora intera e pronta a reggere. | 2
+    Quel buco, insomma, serve a tenere fresca la lastra di riserva. | 2
+    """
+    /// `difetti` e `prima`: il secondo e ultimo tentativo. `regole`: quelle del canale, solo se ci sono.
+    static func racconta(_ domanda: String, _ fonti: [String], catena: String, difetti: [String] = [], prima: String = "", regole: String = "") -> String {
+        var t = """
+        Domanda: \(domanda)
+
+        Frasi della fonte:
+        \(numerate(fonti))
+
+        Spiegazione da raccontare:
+        \(catena)
+
+        Racconta questa spiegazione a voce, come a un amico curioso. Una frase per riga, poi | e il numero della frase della fonte (0 per la domanda iniziale).
+        Esempio su un altro argomento:
+        \(esempio)
+
+        Regole:
+        - Da 6 a 8 frasi. La prima è la domanda o un gancio, massimo 12 parole. Le altre da 7 a 18 parole.
+        - Frasi intere e naturali, con soggetto e verbo, legate fra loro (così, allora, ma, per questo). Mai appunti o titoli.
+        - Ogni frase dice una cosa NUOVA e porta alla successiva. Mai ripetere la stessa idea con altre parole.
+        - Solo cose scritte nelle frasi della fonte. Numeri e nomi solo se servono a capire, copiati uguali.
+        - L'ultima frase dà la risposta alla domanda. Niente saluti, niente inviti, niente "scopriamo".
+        """
+        t += regole
+        if !difetti.isEmpty {
+            t += "\n\nIl tuo primo tentativo aveva questi difetti:\n- " + difetti.prefix(6).joined(separator: "\n- ")
+            t += "\nPrimo tentativo:\n" + String(prima.trimmingCharacters(in: .whitespacesAndNewlines).prefix(1800)) + "\nRiscrivi tutte le frasi, corrette."
+        }
+        return t
+    }
+
+    // MARK: Porta (porta3, porta4). NON definitiva: in P3b ha fermato 12 false su 12 ma anche 5 vere su 30
+    static let portaSystem = "Controlli se una fonte sostiene una domanda. Sei prudente: molte domande danno per vera una cosa falsa."
+    static func portaCerca(_ affermazione: String, _ fonti: [String]) -> String {
+        """
+        Frasi della fonte:
+        \(numerate(fonti))
+
+        Affermazione: \(affermazione).
+
+        Quale frase della fonte conferma che l'affermazione è vera, o la dà per scontata? Se la fonte la smentisce, la chiama leggenda o convinzione sbagliata, oppure non ne parla, scrivi 0.
+        Rispondi solo con un numero.
+        """
+    }
+    static func portaConferma(_ affermazione: String, _ frase: String) -> String {
+        """
+        Frase della fonte: \(frase)
+
+        Secondo questa frase, è vero che \(affermazione)? Non serve che usi le stesse parole e non serve che spieghi il motivo.
+        Rispondi con una parola sola: SÌ, NO oppure NON LO DICE.
+        """
+    }
+
+    // MARK: Controllore e Riparatore
+    static let controlloreSystem = """
+    Confronti le frasi di un video con la loro fonte. Per ogni frase scrivi una riga sola, col suo numero:
+    F2) SI   se tutto quello che dice la frase c'e' nella fonte, anche con altre parole
+    F2) NO | che cosa non torna   se la frase aggiunge, cambia o rovescia qualcosa
+    Attento a: causa ed effetto scambiati, cose diverse confuse, "sempre" o "solo" che la fonte non dice. Niente altro testo.
+    """
+    static let riparatoreSystem = """
+    Riscrivi frasi di un video in modo che dicano solo quello che c'è nella fonte. Italiano corretto con gli accenti, parole semplici, frasi intere da 7 a 16 parole.
+    Per ogni frase scrivi una riga sola: F2) la frase nuova
+    """
+
+    // MARK: Immagini: solo una scelta chiusa, e solo dove il codice ha piu' possibilita'
+    static let immaginiSystem = """
+    Scegli le immagini di un video che spiega. Per ogni frase hai un elenco numerato di cose che si possono far vedere.
+    Per ogni frase scrivi una riga sola: il nome della frase e il numero dell'immagine che mostra proprio la cosa di cui parla, per esempio: F2 1
+    Se nessuna c'entra con la frase scrivi 0: meglio nessuna immagine che una sbagliata. Niente altro testo.
+    """
+}
