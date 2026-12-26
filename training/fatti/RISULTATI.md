@@ -82,3 +82,24 @@ Forma: 0 copioni nuovi su 30 passano tutti i controlli, nemmeno dopo la riprova 
 **P3: la porta ferma 12 false su 12, ma blocca anche 9 domande vere su 30** (obiettivo: meno di 2). Da solo il modello scrive su 12 false su 12. Dei 9 errori, 4 sono copie non riconosciute, 5 giudizi troppo severi.
 
 Limiti: i lettori sono due modelli, non persone; una sola risposta per metodo; la frase col motivo e' stata aggiunta a mano dove mancava; inviti finali tolti dai due lati.
+
+## Sei temi, 4B e maestro 35B, tre metodi (lettura cieca, due lettori indipendenti, 36 testi)
+
+Voto 0-10 (lettore A / B); con un falso, su 6.
+
+| | 4B: voto | 4B: con un falso | 35B: voto | 35B: con un falso |
+|---|---|---|---|---|
+| oggi (`vecchio`) | 4,08 / 4,08 | 3 / 3 | 6,33 / 6,42 | 0 / 0 |
+| atti e schede (P1) | 2,92 / 3,17 | 4 / 4 | 3,50 / 3,25 | 3 / 3 |
+| **solo frasi** | **6,00 / 6,00** | **1 / 1** | **6,58 / 6,67** | **0 / 0** |
+
+- Il guaio di P1 era il metodo: "atti" rovina anche il 35B. Con "solo frasi" il 4B batte il metodo di oggi 5 a 1 per entrambi i lettori e arriva vicino al 35B.
+- Al 35B "solo frasi" non serve: 3 a 3 contro il metodo di oggi.
+- Limiti: sei temi soli, scelti dal maestro stesso, un tentativo per testo. "Solo frasi" usa anche parametri piu' prudenti; quanto valgono da soli lo dice il braccio `freddo` di P1b. Nel server del 35B "solo frasi" ha girato con top_p 0,95 e top_k 40 invece di 0,8 e 20 (corretto dopo).
+- Difetti rimasti: finale che ripete la risposta, parole inesistenti ("Menomasse": serve un controllo ortografico, il codice non la ferma), una frase a meta'. Il controllo ripetizioni tagliava "una seconda volta": corretto.
+
+Prova fredda del 4B con le istruzioni di oggi (temperatura 0,3, top_p 0,8, top_k 20 invece di 0,7 senza altro), 20 temi di `prova2`, solo controlli automatici, un giro: copioni puliti 14/20 contro 11/19, frasi con numeri o nomi fuori fonte 8/128 contro 13/125, trappole 1/5 e 1/5.
+
+## Primo addestramento 96 passi, esame intero (`4b` | `4b_v2`, addestrato; NON si consegna: esempi scritti a mano)
+
+short puliti 13 | 21 su 26; numeri o nomi fuori fonte 14/166 | 6/182; con fonte 41/166 | 152/182; capitoli puliti 12 | 8 su 14 (peggio), fuori fonte 3/108 | 8/124 (peggio); trappole 2/6 | 6/6; scalette 12 | 14 su 14; idee 5 | 7 su 8; regia leggibile 5 | 6; critica giusta 3 | 4 su 5; chat con azione 15 | 16 su 16.

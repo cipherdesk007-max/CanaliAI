@@ -1,0 +1,36 @@
+1 A 1 1 3.5 "erutta solo ogni qualche mese" è inventato; "pressione del rocce", "a Islanda"
+1 B 0 1 6.5 chiaro, ma il finale ripete la stessa cosa
+1 C 0 1 7 pulito e scorrevole, chiusura un po' secca
+1 D 0 1 4.5 ripete quattro volte il riempimento, manca il calore
+1 E 0 1 6 completo, ma "la pressione si rompe e l'acqua esplosa esce" è goffo
+1 F 0 1 2 frasi doppie e sgrammaticate
+2 A 0 1 7.5 spiegazione completa, ultima frase ripetuta
+2 B 1 0 1.5 "è all'introvertito" non ha senso; anche "rendendo il cielo più scuro" è inventato
+2 C 0 1 7 passaggi chiari, finale vago sull'angolo
+2 D 0 1 6.5 buono e conciso, ma apre su un'altra domanda; "questa doppia rimbalzo"
+2 E 1 0 1.5 appunti telegrafici; "Due riflessioni inverte la direzione dell'arco"
+2 F 1 1 3.5 "La luce rossa sta sopra, quella violetta sotto": nel secondario è il contrario; anche "più chiaro" è sbagliato
+3 A 1 0 2.5 "I vecchi calcoli sembravano errati per omissione": inventato, sembravano invece corretti
+3 B 0 1 5 il motivo c'è, ma "ricontrollati alle nuove teorie" e finale sentenzioso e confuso
+3 C 0 1 4 frasi slegate, in disordine e ripetute
+3 D 0 1 7.5 logico e naturale, finale un po' ridondante
+3 E 0 1 6 corretto ma lungo, la risposta arriva solo alla fine dopo divagazioni
+3 F 0 1 5.5 chiaro, ma l'orbita distrae e il motivo resta appena accennato
+4 A 0 0 3 frasi spezzate e slegate, non spiega il nero
+4 B 0 1 6.5 buona spiegazione, il nero resta implicito e la coda è superflua
+4 C 0 1 6.5 semplice e chiaro, "nera prima di tutto" e finale goffi
+4 D 1 0 3 "Man mano che esce, entra nella zona esterna" e lì diventa rossa: il rosso si vede invece dentro l'ombra
+4 E 0 1 7 conciso e corretto, spiega entrambe le fasi
+4 F 0 1 5 buono sul rosso, confuso su "la parte illuminata diventa nera"
+5 A 0 1 6.5 spiega bene, ma una frase resta sospesa a metà
+5 B 0 1 6 semplice e parlato, rovinato da "Menomasse"
+5 C 1 1 3 "il peso totale che si esercita sul suolo diminuisce" salendo è sbagliato; lungo e ripetitivo
+5 D 1 1 2.5 "La pressione cala in modo irregolare": non lineare non vuol dire irregolare; ripetitivo
+5 E 0 1 7.5 diretto, naturale e completo
+5 F 0 1 4.5 elenco di fatti slegati, Torricelli fuori posto
+6 A 0 0 4.5 non dice che il passaggio è stretto; "Fatti come la Bora"
+6 B 0 1 7 paragone del tubo efficace, un po' lungo e finale ripetuto
+6 C 1 1 3.5 "Questa velocità elevata genera anche le precipitazioni sul sopravvento" è falso
+6 D 1 1 3.5 "spingono l'aria verso il vuoto" è falso; anche "esce ancora più veloce"
+6 E 1 1 3.5 "Questa accelerazione crea venti catabatici": quelli sono venti discendenti da un pendio
+6 F 0 1 6 catena logica comprensibile, finale debole e circolare
