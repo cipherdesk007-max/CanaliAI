@@ -133,7 +133,7 @@ struct Risposta {
         origine = f == nil
         nega = ScriptParser.words(domanda).contains { ["non", "mai"].contains($0) }
     }
-    private static let mito = #"\b(?:etimolog\w*|latino|greco|parola|termine|leggenda|mito|credenza|si credeva|si riteneva|erroneamente|falso|romanzo|film|canzone|album|partito|squadra|stemma|bandiera|simbol\w*|associat[oaie] (?:a|al|alla|con)|assimilabil\w*|come se|puo essere (?:vist|considerat|immaginat|paragonat)[oa])\b"#
+    private static let mito = #"\b(?:astrolog\w*|zodiac\w*|istrionismo|etimolog\w*|latino|greco|parola|termine|leggenda|mito|credenza|si credeva|si riteneva|erroneamente|falso|romanzo|film|canzone|album|partito|squadra|stemma|bandiera|simbol\w*|associat[oaie] (?:a|al|alla|con)|assimilabil\w*|come se|puo essere (?:vist|considerat|immaginat|paragonat)[oa])\b"#
     /// Parole che legano causa ed effetto, con quanto sono chiare. `dopo` = l'effetto viene dopo ("la clorofilla RENDE verdi le foglie"); se no sta prima ("le foglie sono verdi PERCHE'...").
     private static let legami: [(re: NSRegularExpression, dopo: Bool, forza: Double)] = [
         (#"\b(?:perche|poiche|siccome|giacche|dal momento che|visto che|in quanto|dovut[oaie]|dipend(?:e|ono) da\w*|a causa|causat[oaie]|provocat[oaie]|generat[oaie] da\w*|per via|per effetto|grazie a\w*|in seguito a\w*|a seguito|deriva(?:no)? da\w*|(?:e|sono) (?:la |una )?conseguenza|ha(?:nno)? origine|originat[oaie]|a[d]? opera)\b"#, false, 1),
@@ -193,7 +193,7 @@ struct Risposta {
         guard meglio > 0 else { return nil }
         // la voce della cosa chiesta vale di piu'; quella di un'altra cosa ("Te'" per le foglie verdi) solo se la frase nomina tutto quello che si chiede
         let nelTitolo = concetti.filter { $0.dentro(titolo) }.count
-        let v = meglio - scarto(f) + (nelTitolo > 0 ? min(0.4, 0.2 * Double(nelTitolo)) : concetti.allSatisfy { $0.dentro(tutte) } ? 0 : -0.5)
+        let v = meglio - scarto(f) + (nelTitolo > 0 ? min(0.4, 0.2 * Double(nelTitolo)) : concetti.count > 1 && concetti.allSatisfy { $0.dentro(tutte) } ? 0 : -0.5)
         return v >= Self.basta ? v : nil
     }
     func risponde(_ f: Grounding.Fact, prima: Grounding.Fact? = nil) -> Bool { voto(f, prima: prima) != nil }
@@ -274,11 +274,14 @@ enum Wikitesto {
 
 /// Cerca la frase che risponde quando le fonti lette non ce l'hanno.
 enum Approfondisci {
-    struct Letta: Sendable { var titolo: String, url: String, frasi: [String], capitoli: [String], legami: [(detto: String, voce: String)] }
+    struct Letta: Sendable { var titolo: String, url: String, frasi: [String], capitoli: [String], legami: [(detto: String, voce: String)]
+        /// Il nome con cui la si e' chiesta, se la voce si chiama in un altro modo ("Livido" -> "Ecchimosi").
+        var alias = "" }
     static let massimoRichieste = 4
 
     private struct Risp: Decodable {
-        struct Q: Decodable { let pages: [P]? }
+        struct Q: Decodable { let pages: [P]?; let redirects: [V]? }
+        struct V: Decodable { let from: String; let to: String }
         struct P: Decodable { let title: String; let index: Int?; let revisions: [R]?; let ns: Int? }
         struct R: Decodable { struct S: Decodable { struct M: Decodable { let content: String? }; let main: M }; let slots: S }
         let query: Q?
@@ -301,7 +304,7 @@ enum Approfondisci {
                 if ["note", "bibliografia", "voci correlate", "altri progetti", "collegamenti esterni", "nella cultura di massa"].contains(capitolo.lowercased()) { corpo = ""; break }
             }
             chiudi()
-            return frasi.isEmpty ? nil : Letta(titolo: x.title, url: "https://\(lingua).wikipedia.org/wiki/" + via, frasi: Array(frasi.prefix(400)), capitoli: Array(capitoli.prefix(400)), legami: t.legami)
+            return frasi.isEmpty ? nil : Letta(titolo: x.title, url: "https://\(lingua).wikipedia.org/wiki/" + via, frasi: Array(frasi.prefix(400)), capitoli: Array(capitoli.prefix(400)), legami: t.legami, alias: (r.query?.redirects ?? []).filter { $0.to == x.title }.map(\.from).joined(separator: " "))
         }
     }
     static func ricerca(_ parole: String) -> [String: String] { ["generator": "search", "gsrsearch": String(parole.prefix(200)), "gsrlimit": "8"] }
@@ -350,23 +353,34 @@ enum Approfondisci {
             guard !SceltaFatti.opere(f).contains(n) else { continue }
             var tieni: Set<Int> = []
             // il titolo del capitolo dice di che si parla: "Resistenza" dentro la voce "Antibiotico"
-            let conCapitolo = f.enumerated().map { k, y in Grounding.Fact(title: y.title + " " + x.capitoli[k], text: y.text, article: y.article, index: y.index, url: y.url) }
+            let conCapitolo = f.enumerated().map { k, y in Grounding.Fact(title: y.title + " " + x.alias + " " + x.capitoli[k], text: y.text, article: y.article, index: y.index, url: y.url) }
             // la voce che porta nel nome due cose della domanda ("Resistenza agli antibiotici") si legge anche dall'inizio
-            let giusta = r.concetti.filter { $0.dentro(ScriptParser.content(x.titolo)) }.count >= min(2, r.concetti.count)
+            let giusta = r.concetti.filter { $0.dentro(ScriptParser.content(x.titolo + " " + x.alias)) }.count >= min(2, r.concetti.count)
             if giusta { tieni.formUnion(0..<min(4, f.count)) }
             for m in r.migliori(conCapitolo).prefix(giusta ? 6 : 3) { tieni.formUnion((max(0, m.i - 1)...min(f.count - 1, m.i + 2))) }
             guard !tieni.isEmpty else { continue }
-            let nuda = !r.migliori(f).isEmpty
-            out += tieni.sorted().map { k in nuda || x.capitoli[k].isEmpty ? f[k] : .init(title: f[k].title + " (" + x.capitoli[k] + ")", text: f[k].text, article: n, index: k, url: f[k].url, da: da) }; n += 1
+            let nuda = !r.migliori(f).isEmpty, altro = x.alias.isEmpty ? "" : ScriptParser.overlap(x.alias, r.concetti.map(\.parola).joined(separator: " ")) ? x.alias.lowercased() : ""
+            out += tieni.sorted().map { k in nuda || x.capitoli[k].isEmpty && altro.isEmpty ? f[k] : .init(title: f[k].title + " (" + (altro.isEmpty ? x.capitoli[k] : altro) + ")", text: f[k].text, article: n, index: k, url: f[k].url, da: da) }; n += 1
         }
         return out
+    }
+
+    /// "lividi" -> livido, livide: i titoli delle voci sono al singolare.
+    static func singolari(_ p: String) -> [String] {
+        guard p.count > 4, let u = p.last else { return [p] }
+        let r = String(p.dropLast())
+        switch u {
+        case "i": return [p, r.hasSuffix("h") ? String(r.dropLast()) + "o" : r + "o", r + "e"]
+        case "e": return [p, r.hasSuffix("h") ? String(r.dropLast()) + "a" : r + "a"]
+        default: return [p]
+        }
     }
 
     /// Le frasi in piu'. Ci si ferma appena una risponde bene.
     static func cerca(_ domanda: String, libreria: [Grounding.Fact], rete: ReteFonti = .shared) async -> [Grounding.Fact] {
         let r = Risposta(domanda)
         guard !r.concetti.isEmpty else { return [] }
-        var lette: [Letta] = [], richieste = 0
+        var lette: [Letta] = [], richieste = 0, chiesti: Set<String> = []
         let base = (libreria.map(\.article).max() ?? -1) + 1
         func trovata() -> Bool { (r.migliori(utili(lette, r, da: base)).first?.voto ?? 0) >= Risposta.ottima }
         func aggiungi(_ cosa: [String: String]) async {
@@ -378,9 +392,11 @@ enum Approfondisci {
             await aggiungi(ricerca(q))
             if trovata() { break }
             let gia = Set((lette.map(\.titolo) + libreria.map(\.title)).map(ScriptParser.fold))
-            // la voce del fenomeno e quelle a cui rimandano le frasi piu' vicine
-            let c = collegate(lette, r, gia: gia) + [r.fine?.nome].compactMap { $0 }.map { $0.prefix(1).uppercased() + $0.dropFirst() }.filter { !r.origine && !gia.contains(ScriptParser.fold($0)) }
-            if !c.isEmpty { await aggiungi(["titles": c.reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }.joined(separator: "|"), "redirects": "1"]) }
+            // la voce del soggetto e quella del fenomeno, chieste per nome (un nome che non c'e' non costa niente), e quelle a cui rimandano le frasi piu' vicine
+            let nomi = r.concetti.prefix(1).flatMap { singolari($0.parola) } + (r.origine ? [] : [r.fine?.nome ?? ""])
+            let c = (collegate(lette, r, gia: gia) + nomi.filter { !$0.isEmpty }.map { $0.prefix(1).uppercased() + $0.dropFirst() }.filter { !gia.contains(ScriptParser.fold($0)) && !chiesti.contains($0) }).reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }
+            chiesti.formUnion(c)
+            if !c.isEmpty { await aggiungi(["titles": c.joined(separator: "|"), "redirects": "1"]) }
             if trovata() { break }
         }
         return utili(lette, r, da: base)
