@@ -78,10 +78,17 @@ def domande(n):
         c = G.candidates([(v, A[v])]); must = next(f for f in c if f.order == must.order); D.append(dict(id=q, tipo='vera', voci=[v], motivo=must.text, facts=[[f.title, f.text] for f in spiega(c, q, must)]))
     W('domande', [d for d in D if len(d['facts']) >= 5]); print(len(D), 'domande da', len(r), 'voci')
 ESAMINA = "Sei un controllore severo dei fatti. Rispondi solo come ti viene chiesto."
+def righe(o): return {int(m[1]): m[2].strip().upper() for m in re.finditer(r'^\s*\[?(\d+)\]?\s*[|.:]\s*(.+)$', o, re.M)}
 def controlla(t, sc, frasi):
-    """Il maestro rilegge ogni frase contro le fonti: basta una frase non sostenuta e l'esempio si butta. Poi: la domanda ha avuto risposta?"""
-    o = ask((ESAMINA, f"Fonte:\n{p1.fonti(t['facts'])}\n\nTesto:\n" + '\n'.join(f'{k}. {f}' for k, f in enumerate(frasi, 1)) + "\n\nPer ogni frase del testo scrivi una riga: numero | SÌ se la fonte la dice o la sostiene (anche con altre parole), oppure è una domanda; NO se aggiunge o cambia qualcosa.\nUltima riga: RISPOSTA | SÌ se chi legge solo il testo capisce la risposta a \"" + t['id'] + "\", altrimenti NO."), 200, 0)
-    si = len(re.findall(r'^\s*\d+\s*\|\s*S[ÌI]', o, re.M)); return o, si == len(frasi) and bool(re.search(r'RISPOSTA\s*\|\s*S[ÌI]', o))
+    """Ogni frase deve essere retta dalle frasi della fonte che cita. 1) il maestro, senza vedere le citazioni dell'autore, dice quali frasi la reggono (0 = nessuna);
+    2) rilegge ogni frase avendo davanti SOLO quelle. Le domande sono esenti. Basta una frase non retta e l'esempio si butta. Rende (testo dei giudizi, citazioni giuste, ok)."""
+    dom = {k for k, f in enumerate(frasi, 1) if f.rstrip().endswith('?')}; elenco = '\n'.join(f'{k}. {f}' for k, f in enumerate(frasi, 1))
+    o = ask((ESAMINA, f"Fonte:\n{p1.fonti(t['facts'])}\n\nTesto:\n{elenco}\n\nPer ogni frase del testo scrivi una riga: numero | i numeri delle frasi della fonte che bastano a sostenerla (al massimo 3, anche con altre parole); 0 se aggiunge, cambia, esagera o capovolge qualcosa.\nUltima riga: RISPOSTA | SÌ se chi legge solo il testo capisce la risposta a \"{t['id']}\", altrimenti NO."), 200, 0)
+    c = {k: [int(x) for x in re.findall(r'\d+', v) if 1 <= int(x) <= len(t['facts'])][:3] for k, v in righe(o).items()}; cit = [[] if k in dom else c.get(k, []) for k in range(1, len(frasi) + 1)]
+    if not re.search(r'RISPOSTA\s*\|\s*S[ÌI]', o) or any(not x for k, x in enumerate(cit, 1) if k not in dom): return o, cit, False
+    aff = [k for k in range(1, len(frasi) + 1) if k not in dom]
+    o2 = ask((ESAMINA, '\n\n'.join(f"{k}. Fonte: " + ' '.join(f"({t['facts'][x - 1][0]}) {t['facts'][x - 1][1]}" for x in cit[k - 1]) + f"\n   Frase: {frasi[k - 1]}" for k in aff) + "\n\nPer ogni numero: la Frase dice solo cose che la sua Fonte dice? Attento a cause, direzioni, quantità, confronti e a chi fa che cosa. Una riga per numero: numero | SÌ oppure NO"), 100, 0)
+    g = righe(o2); return o + '\n---\n' + o2, cit, all(re.match('S[ÌI]', g.get(k, '')) for k in aff)
 VOC = None
 def inesistenti(frasi, t):
     """Parole che non stanno ne' nella fonte ne' fra quelle viste almeno 4 volte in Wikipedia italiana (vocabolario.py)."""
@@ -99,7 +106,7 @@ def copioni(n):
         for g in range(3):
             o = ask(p1.frasi(t, r['catena2'], D and D[:6], prev), 420, 0.5, g, **kw); F = p1.leggi_frasi(o, t); D, _ = p1.difetti_frasi(F, t); L = [f for f, _ in F]
             D += [f'parola inesistente: {w}' for w in inesistenti(L, t)]; prev = o[:1800]; r['giri'].append(dict(testo=o, difetti=D))
-            if not D: r['frasi'] = L; r['giudizio'], a = controlla(t, None, L); r['utile'], b = utile(t, L); r['ok'] = a and b; break
+            if not D: r['frasi'] = L; r['giudizio'], r['cit'], a = controlla(t, None, L); r['utile'], b = utile(t, L); r['ok'] = a and b; break
         return r
     R = go('copioni', [(t['id'], t) for t in J('domande')[:n]], one); print('senza difetti', sum('frasi' in r for r in R.values()), 'tenuti', sum(bool(r.get('ok')) for r in R.values()), 'su', len(R))
 def porta(n):
@@ -137,7 +144,7 @@ def monta(_):
     rnd = random.Random(7); out = []; T = {t['id']: t for t in J('domande')}; add = lambda task, k, sp, a: out.append(dict(task=task, id=k, messages=[dict(role='system', content=sp[0]), dict(role='user', content=sp[1]), dict(role='assistant', content=a)]))
     for k, r in J('copioni', {}).items():
         if not r.get('ok') or k not in T: continue
-        t, g = T[k], r['giri']; pulito = '\n'.join(f"{f} | {', '.join(map(str, c)) or 0}" for f, c in p1.leggi_frasi(g[-1]['testo'], t))
+        t, g = T[k], r['giri']; pulito = '\n'.join(f"{f} | {', '.join(map(str, c)) or 0}" for f, c in zip(r['frasi'], r['cit']))   # citazioni ricontrollate, non quelle scritte di getto
         add('spiegatore', k, p1.catena2(t), r['catena2']); add('autore', k, p1.frasi(t, r['catena2']), pulito)
         if len(g) > 1: add('riparatore', k, p1.frasi(t, r['catena2'], g[-2]['difetti'][:6], g[-2]['testo'].strip()[:1800]), pulito)
     for k, r in J('porta', {}).items():
