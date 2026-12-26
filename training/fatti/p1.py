@@ -126,14 +126,132 @@ def porta2(prem, prova): return PORTA, f"""Frase della fonte: {prova}
 Affermazione: {prem}
 
 La frase della fonte dice che l'affermazione è vera? Rispondi con una parola sola: SÌ, NO oppure NON LO DICE."""
+# ---- PROGETTO 3.1 bis: solo frasi, ognuna col numero della frase della fonte. Niente atti, eventi, prima/dopo.
+def catena2(t): return SPIEGA, f"""Domanda: {t['id']}
+
+Frasi della fonte:
+{fonti(t['facts'])}
+
+Prima rispondi in una frase, poi spiega la catena delle cause: da 3 a 5 passi, ognuno causa del successivo, dall'inizio alla risposta. Ogni passo finisce col numero della frase usata, per esempio [2]. Non usare storia, date o record se non servono a capire. Se un passo non sta in nessuna frase, non scriverlo.
+Formato:
+RISPOSTA: ...
+1. ... [4]
+2. ... [2]"""
+ESEMPIO2 = """Perché il finestrino dell'aereo ha un buco? | 0
+A undicimila metri l'aria fuori spinge pochissimo, mentre dentro la cabina spinge forte. | 3
+Questa differenza preme sul finestrino, che per sicurezza ha due lastre robuste. | 5
+Il buchino sta in quella interna e lascia passare l'aria. | 1
+Così tutto lo sforzo va sulla lastra esterna, e quella interna riposa. | 1
+Se la prima si rompe, la seconda è ancora intera e pronta a reggere. | 2
+Quel buco, insomma, serve a tenere fresca la lastra di riserva. | 2"""
+def frasi(t, catena, dif=None, prima=None): return AUTORE.replace('le righe del formato', 'le frasi, una per riga'), f"""Domanda: {t['id']}
+
+Frasi della fonte:
+{fonti(t['facts'])}
+
+Spiegazione da raccontare:
+{catena}
+
+Racconta questa spiegazione a voce, come a un amico curioso. Una frase per riga, poi | e il numero della frase della fonte (0 per la domanda iniziale).
+Esempio su un altro argomento:
+{ESEMPIO2}
+
+Regole:
+- Da 6 a 8 frasi. La prima è la domanda o un gancio, massimo 12 parole. Le altre da 7 a 18 parole.
+- Frasi intere e naturali, con soggetto e verbo, legate fra loro (così, allora, ma, per questo). Mai appunti o titoli.
+- Ogni frase dice una cosa NUOVA e porta alla successiva. Mai ripetere la stessa idea con altre parole.
+- Solo cose scritte nelle frasi della fonte. Numeri e nomi solo se servono a capire, copiati uguali.
+- L'ultima frase dà la risposta alla domanda. Niente saluti, niente inviti, niente \"scopriamo\".""" + (f"\n\nIl tuo primo tentativo aveva questi difetti:\n- " + '\n- '.join(dif) + f"\nPrimo tentativo:\n{prima}\nRiscrivi tutte le frasi, corrette." if dif else '')
+def leggi_frasi(raw, t):
+    out = []
+    for l in raw.replace('```', '').split('\n'):
+        m = re.match(r'\s*(?:\d+[.)]\s*|[-*]\s*)?(.+?)\s*\|\s*\[?(\d+(?:\s*[,e]\s*\d+)*)\]?\s*$', l)
+        if m and re.search(r'\w{2}', m[1]): out.append((m[1].strip(' "'), [int(x) for x in re.findall(r'\d+', m[2]) if 1 <= int(x) <= len(t['facts'])]))
+    return out
+def stessa(a, b): return S.similar(a, b) or G.jaccard(S.content(a), S.content(b)) > 0.5
+def difetti_frasi(F, t):
+    out = []; bad = set()
+    if not 5 <= len(F) <= 9: out.append(f'le frasi sono {len(F)}, devono essere 6-8')
+    for k, (f, c) in enumerate(F):
+        n = len(f.split()); src = [G.Fact('', t['facts'][i - 1][1], i) for i in c] or [G.Fact('', x[1], 0) for x in t['facts']]
+        p = [x for x in G.verify(f, src, t['id'], '', k == 0, False) if x.startswith(('numero', 'nome'))]
+        if p: out.append(f"{', '.join(p)} non sta nella frase della fonte citata: \"{f}\""); bad.add(k)
+        if n > (14 if k == 0 else 20): out.append(f'frase troppo lunga ({n} parole): \"{f}\"')
+        if k and n < 6: out.append(f'frase telegrafica, falla intera e naturale: \"{f}\"')
+        if G.is_invite(f): out.append(f'niente inviti: \"{f}\"'); bad.add(k)
+        if any(stessa(f, F[j][0]) for j in range(1, k)): out.append(f'ripete un\'idea già detta: \"{f}\"'); bad.add(k)
+    if len(F) > 3 and sum(len(f.split()) for f, _ in F) / len(F) < 7.5: out.append('il testo sembra una lista di appunti: scrivi frasi parlate, legate fra loro')
+    return out, bad
+def tieni(r, t):
+    """Quello che l'app terrebbe: il tentativo con meno difetti, senza le frasi bocciate dal codice (mai riempite)."""
+    c = []
+    for k in ('frasi1', 'frasi2'):
+        if k in r: F = leggi_frasi(r[k], t); d, b = difetti_frasi(F, t); c.append((len(b) + (len(F) < 5) * 9, len(d), [f for i, (f, _) in enumerate(F) if i not in b]))
+    c.sort(key=lambda x: x[:2]); return c[0][2] if c and len(c[0][2]) >= 4 else None
+# ---- porta corretta: la premessa la ricava il codice, il modello da' solo un numero, la frase la copia il codice
+def premessa(q):
+    q = q.strip(' ?'); m = re.match(r'Perché\s+(.+)', q)
+    if m: return m[1]
+    if re.match(r"Come (?:funziona|funzionano|è fatt|sono fatt)", q): return None   # non da' per vero niente oltre al soggetto
+    m = re.match(r'Come (?:fa|fanno|fece|fecero|faceva|facevano)\s+(.+?)\s+(?:a|ad)\s+(.+)', q)
+    if m:
+        v = q.split()[1]; return f"{m[1]} {'riuscì' if v == 'fece' else 'riuscirono' if v == 'fecero' else 'riescono' if v in ('fanno', 'facevano') else 'riesce'} davvero a {m[2]}"
+    return re.sub(r'^Come\s+(?:mai\s+)?', '', q)
+def porta3(t, pr): return PORTA, f"""Frasi della fonte:
+{fonti(t['facts'])}
+
+Affermazione: {pr}.
+
+Quale frase della fonte conferma che l'affermazione è vera, o la dà per scontata? Se la fonte la smentisce, la chiama leggenda o convinzione sbagliata, oppure non ne parla, scrivi 0.
+Rispondi solo con un numero."""
+def porta4(pr, f): return PORTA, f"""Frase della fonte: {f}
+
+Secondo questa frase, è vero che {pr}? Non serve che usi le stesse parole e non serve che spieghi il motivo.
+Rispondi con una parola sola: SÌ, NO oppure NON LO DICE."""
 def norm(s): return re.sub(r'\W+', ' ', S.fold(s)).strip()
+def motore(model, bs=14):
+    """Pesi locali (4 bit simulati) oppure 'http:PORTA' di llama-server."""
+    if model.startswith('http:'):
+        import concurrent.futures as cf; os.environ.setdefault('POSTI', '2'); a = sys.argv; sys.argv = ['x', model[5:]]; import maestro; sys.argv = a
+        def go(it, k, temp=0.7, **_):
+            t0 = time.time()
+            with cf.ThreadPoolExecutor(int(os.environ['POSTI'])) as ex: o = list(ex.map(lambda x: maestro.ask(x, k, temp), it))
+            print(len(it), 'risposte in', round(time.time() - t0), 's', flush=True); return o
+        return go
+    sys.path.insert(0, os.environ.get('GEN_DIR', '/home/user/work')); from gen import load, generate; m, tok = load(model, None, False)
+    return lambda it, k, temp=0.7, **kw: generate(m, tok, it, bs=bs, max_new=k, seed=0, temperature=temp, **kw) if it else []
+def genera_frasi(T, R, go, save):
+    kw = dict(top_p=0.8, top_k=20)
+    for t, o in zip(T, go([catena2(t) for t in T], 320, 0.3, **kw)): R[t['id']]['catena2'] = o
+    for t, o in zip(T, go([frasi(t, R[t['id']]['catena2']) for t in T], 420, 0.5, **kw)): R[t['id']]['frasi1'] = o
+    save(); ag = []
+    for t in T:
+        r = R[t['id']]; d, _ = difetti_frasi(leggi_frasi(r['frasi1'], t), t); r['dif_frasi1'] = d
+        if d: ag.append((t, frasi(t, r['catena2'], d[:6], r['frasi1'].strip()[:1800])))
+    for (t, _), o in zip(ag, go([x[1] for x in ag], 420, 0.5, **kw)): r = R[t['id']]; r['frasi2'] = o; r['dif_frasi2'] = difetti_frasi(leggi_frasi(o, t), t)[0]
+    save()
+def genera_porta2(T, R, go, save):
+    q = [(t, premessa(t['id'])) for t in T]
+    for t, p in q: R[t['id']]['premessa'] = p; R[t['id']]['passa2'] = p is None
+    q = [x for x in q if x[1]]; z = []
+    for (t, p), o in zip(q, go([porta3(t, p) for t, p in q], 6, 0)):
+        m = re.search(r'\d+', o); k = int(m[0]) if m else 0; R[t['id']]['frase_n'] = k
+        if 1 <= k <= len(t['facts']): z.append((t, p, t['facts'][k - 1][1]))
+    for (t, p, f), o in zip(z, go([porta4(p, f) for _, p, f in z], 6, 0)): R[t['id']].update(porta4=o, passa2=o.strip().upper().startswith('S'))
+    save()
 def genera(model, out, n=0):
-    sys.path.insert(0, os.environ.get('GEN_DIR', '/home/user/work')); from gen import load, generate
-    T = json.load(open('p1_temi.json')); T = T[:n] + T[-n:] if n else T; m, tok = load(model, None, False); R = {t['id']: dict(tipo=t['tipo']) for t in T}; V = [t for t in T if t['tipo'] == 'vera']; bs = 14
-    go = lambda it, k, temp=0.7: generate(m, tok, it, bs=bs, max_new=k, seed=0, temperature=temp) if it else []
+    T = json.load(open(os.environ.get('TEMI', 'p1_temi.json'))); T = T[:n] + T[-n:] if n else T; R = {t['id']: dict(tipo=t['tipo']) for t in T}; V = [t for t in T if t['tipo'] == 'vera']; bs = 14
+    go = motore(model, bs); METODI = os.environ.get('METODI', 'porta,vecchio,atti').split(',')
+    if os.path.exists(out): R = {**R, **json.load(open(out))}
     def save(): json.dump(R, open(out, 'w'), ensure_ascii=False, indent=0)
     A = lambda t: [G.Fact(a, b, k) for k, (a, b) in enumerate(t['facts'])]
+    if 'frasi' in METODI: genera_frasi(V, R, go, save)
+    if 'porta2' in METODI: genera_porta2(T, R, go, save)
     # porta (P3), a temperatura 0: e' un controllo, non una scrittura
+    if 'porta' in METODI: genera_porta(T, R, go, save)
+    if 'vecchio' in METODI: genera_vecchio(T, V, R, go, save, A)
+    if 'atti' in METODI: genera_atti(V, R, go, save)
+def genera_porta(T, R, go, save):
     for t, o in zip(T, go([porta1(t) for t in T], 160, 0)): R[t['id']]['porta1'] = o
     q = []
     for t in T:
@@ -142,7 +260,7 @@ def genera(model, out, n=0):
         if ok and a: q.append((t, a[1], pr))
     for (t, a, b), o in zip(q, go([porta2(a, b) for _, a, b in q], 8, 0)): R[t['id']]['porta2'] = o
     save()
-    # vecchio: anche sulle premesse false, per vedere se da solo rifiuta
+def genera_vecchio(T, V, R, go, save, A):   # anche sulle premesse false, per vedere se da solo rifiuta
     for t, o in zip(T, go([P.screenwriter(t['id'], C, G.block(A(t), True), 'domanda') for t in T], 600)): R[t['id']]['vecchio1'] = o
     save(); crit = []
     for t in V:
@@ -155,6 +273,7 @@ def genera(model, out, n=0):
     redo += [(t, P.screenwriter(t['id'], C, G.block(A(t), True), 'domanda')) for t in V if t['id'] not in {x[0]['id'] for x in crit}]
     for (t, _), o in zip(redo, go([x[1] for x in redo], 600)): R[t['id']]['vecchio2'] = o
     save()
+def genera_atti(V, R, go, save):
     for t, o in zip(V, go([notaio(t) for t in V], 450, 0)): R[t['id']].update(notaio=o, schede=leggi_schede(o, t))
     save()
     for t in V:   # schede illeggibili: il codice usa le frasi com'erano
@@ -178,7 +297,7 @@ def finale(r, t):
 if __name__ == '__main__':
     if sys.argv[1] == 'genera': genera(sys.argv[2], sys.argv[3], int(sys.argv[4]) if len(sys.argv) > 4 else 0)
     else:
-        R = json.load(open(sys.argv[2])); T = {t['id']: t for t in json.load(open('p1_temi.json'))}
+        R = json.load(open(sys.argv[2])); T = {t['id']: t for t in json.load(open(os.environ.get('TEMI', 'p1_temi.json')))}
         for i, r in R.items():
             si = r.get('porta2', '').strip().upper().startswith('S'); r['passa'] = r['citazione_esiste'] and si
         for k in ('vera', 'falsa'):
