@@ -201,6 +201,7 @@ enum T {
 
     /// Scrive un canale e un progetto gia' pronti da girare, ad app chiusa: e' il copione che di solito scrive l'AI.
     static func semina(_ id: String, titolo: String, look: String, frasi: [(String, String)]) throws {
+        if documenti() == nil { try avvia(semplice) }     // prova corta: l'app non e' mai stata aperta
         app.terminate()
         guard let docs = documenti() else { throw Guasto("non trovo i Documenti dell'app nel simulatore") }
         let d = try JSONSerialization.data(withJSONObject: Copione.db(id: id, titolo: titolo, look: look, frasi: frasi))
