@@ -143,6 +143,17 @@ def catene(_):
         o = ask((ESAMINA, '\n\n'.join(f"{i}. Fonte: " + ' '.join(f"({t['facts'][x - 1][0]}) {t['facts'][x - 1][1]}" for x in c) + '\n   Frase: ' + re.sub(r'^\d+[.)]\s*', '', f) for i, (f, c) in enumerate(P_, 1)) + "\n\nPer ogni numero: la Frase dice solo cose che la sua Fonte dice? Attento a cause, direzioni, quantità, confronti e a chi fa che cosa. Una riga per numero: numero | SÌ oppure NO"), 100, 0)
         g = righe(o); return dict(o=o, ok=all(re.match('S[ÌI]', g.get(i, '')) for i in range(1, len(P_) + 1)))
     R = go('catene', [(k, k) for k, r in J('copioni').items() if r.get('ok') and k in TT], one); print('catene rette', sum(r['ok'] for r in R.values()), 'su', len(R))
+def catene2(_):
+    """Catene bocciate: spesso il passo e' vero ma cita la frase sbagliata. Il maestro sceglie da capo le frasi (senza vedere quelle citate) e rilegge ogni passo con davanti solo quelle."""
+    TT = {t['id']: t for t in J('domande')}; C = J('copioni')
+    def one(k):
+        t = TT[k]; righ = C[k]['catena2'].split('\n'); ix = [i for i, l in enumerate(righ) if re.match(r'\s*\d+[.)]', l)]; pu = [re.sub(r'\s*\[[^\]]*\]', '', re.sub(r'^\s*\d+[.)]\s*', '', righ[i])).strip() for i in ix]
+        if len(pu) < 2: return dict(ok=False)
+        o, cit, ok, male = controlla(t, None, pu)
+        if not ok: return dict(o=o, ok=False)
+        for n, (i, f, c) in enumerate(zip(ix, pu, cit), 1): righ[i] = f"{n}. {f.rstrip('.')} [{', '.join(map(str, c))}]."
+        return dict(o=o, ok=True, testo='\n'.join(righ))
+    R = go('catene2', [(k, k) for k, r in J('catene').items() if not r['ok']], one); print('catene corrette', sum(r['ok'] for r in R.values()), 'su', len(R))
 def porta(n):
     T = J('domande')[:n]
     def prova(t, q):
@@ -179,8 +190,9 @@ def monta(_):
     for k, r in J('copioni', {}).items():
         if not r.get('ok') or k not in T or k in J('esclusi', {}): continue   # letti uno per uno: veri ma incompleti, motivo scritto nel file
         t, g = T[k], r['giri']; pulito = '\n'.join(f"{f} | {', '.join(map(str, c)) or 0}" for f, c in zip(r['frasi'], r['cit']))   # citazioni ricontrollate, non quelle scritte di getto
-        J('catene', {}).get(k, {}).get('ok') and add('spiegatore', k, p1.catena2(t), r['catena2']); add('autore', k, p1.frasi(t, r['catena2']), pulito)
-        if len(g) > 1: add('riparatore', k, p1.frasi(t, r['catena2'], g[-2]['difetti'][:6], g[-2]['testo'].strip()[:1800]), pulito)
+        cat = r['catena2'] if J('catene', {}).get(k, {}).get('ok') else J('catene2', {}).get(k, {}).get('testo')
+        cat and add('spiegatore', k, p1.catena2(t), cat); add('autore', k, p1.frasi(t, cat or r['catena2']), pulito)
+        if len(g) > 1: add('riparatore', k, p1.frasi(t, cat or r['catena2'], g[-2]['difetti'][:6], g[-2]['testo'].strip()[:1800]), pulito)
     for k, r in J('porta', {}).items():
         t = T.get(k)
         if not t: continue
@@ -197,6 +209,12 @@ def monta(_):
         if ac and ac.get('name') not in acts or not isinstance(rep, str) or len(rep.split()) > 60 or 'proprietario' in rep: continue
         if r['tipo'] == 'si' and (PREDICA.search(rep) or not ac) or r['tipo'] == 'no' and (ac or not re.search(r'\bno\b|non (?:posso|si può|lo faccio|è possibile)', rep, re.I)): continue
         add('chat_' + r['tipo'], q, P.chat(r['stato'], q), json.dumps(dict(reply=rep, action=ac), ensure_ascii=False))
+    # nella perdita ogni esempio pesa uguale: le risposte di una parola non devono coprire i copioni. Meta' vere e meta' false.
+    MAX = {'porta3 0': 20, 'porta3 n': 20, 'porta4 SÌ': 20, 'porta4 no': 20, 'chat_si': 45, 'chat_no': 25}; rnd.shuffle(out); visti, tieni_ = {}, []
+    for o in out:
+        a = o['messages'][-1]['content']; k = o['task'] + (dict(porta3=' 0' if a == '0' else ' n', porta4=' SÌ' if a == 'SÌ' else ' no').get(o['task'], '')); visti[k] = visti.get(k, 0) + 1
+        if visti[k] <= MAX.get(k, 10**6): tieni_.append(o)
+    print('disponibili', visti); out = tieni_
     # divisione per argomento: lo stesso tema non sta mai sia in train sia in dev
     ks = sorted({o['id'] for o in out}); rnd.shuffle(ks); dev = set(ks[:max(1, len(ks) // 9)]); rnd.shuffle(out)
     for n, L in (('train', [o for o in out if o['id'] not in dev]), ('dev', [o for o in out if o['id'] in dev])):
