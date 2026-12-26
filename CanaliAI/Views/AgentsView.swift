@@ -97,8 +97,6 @@ struct RegistroView: View {
 
 struct SettingsView: View {
     @AppStorage("googleClientId") private var clientId = ""
-    @AppStorage("webResearch") private var webResearch = true
-    @AppStorage("immaginiVere") private var immaginiVere = true
 
     var body: some View {
         NavigationStack {
@@ -113,11 +111,9 @@ struct SettingsView: View {
                 } footer: { Text("Facoltativo, col cavo: video e testi più veloci, coda a telefono bloccato, addestramento.") }
                 PerformanceLink()
                 Section {
-                    Toggle("Ricerche sul web prima di scrivere", isOn: $webResearch)
-                    Toggle("Foto e filmati veri da archivi liberi", isOn: $immaginiVere)
-                } footer: {
-                    Text("Il Ricercatore legge enciclopedie, notizie, siti ufficiali e i link che gli mandi (gratis, senza chiavi) e passa i fatti agli autori: ogni numero e ogni nome del copione viene ricontrollato li'. I dati di un sito solo si dicono con \"secondo...\". Senza internet usa i fatti gia' in memoria. Se non trova abbastanza fatti il video non si fa. Se spegni le ricerche il video si fa, ma l'autopilota non lo carica da solo.")
-                }
+                    NavigationLink { CosaPuoFareView() } label: { Label("Cosa puo' fare la tua AI", systemImage: "hand.raised") }
+                    NavigationLink { CosaHaImparatoView() } label: { Label("Cosa ha imparato", systemImage: "graduationcap") }
+                } footer: { Text("Parole, temi, internet, quanto chiede prima: decidi tu.") }
                 Section {
                     TextField("Client ID iOS", text: $clientId).textInputAutocapitalization(.never).autocorrectionDisabled()
                 } header: { Text("Google / YouTube") } footer: {

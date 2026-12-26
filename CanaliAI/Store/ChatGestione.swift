@@ -457,6 +457,8 @@ extension AppStore {
         // ordinato in Generale: quando e' pronto scrive nella conversazione del canale
         let dove = ChatStore.shared.conversazioneOra == Conversazione.generale && ChatStore.shared.conversazione(id) != nil ? " Ti rispondo nella conversazione di \(c.title) (menu in alto a sinistra)." : ""
         if !c.autopilot { return faiAdesso(id, idee) + " L'autopilota di questo canale resta spento." + dove }
+        // l'autopilota e' spento in "Cosa puo' fare la tua AI": non si promette un giro che non partira'
+        guard Permessi.ora.autopilota else { return faiAdesso(id, idee) + " " + Permessi.spento(.autopilota) + dove }
         guard c.guidato else { return autopilotRunning ? "L'autopilota le fa per prime, in quest'ordine." : "Le fa per prime l'autopilota: per cominciare adesso scrivi \"avvia l'autopilota\"." }
         let subito = libero
         parti(id)

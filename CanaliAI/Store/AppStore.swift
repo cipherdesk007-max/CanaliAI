@@ -199,8 +199,9 @@ final class AppStore: ObservableObject {
     var engine: (any LLMEngine)? {
         switch engineKind {
         // RuledEngine aggiunge le regole dell'utente (RulesStore)
-        case .apple: return RuledEngine(base: AppleEngine())
-        case .mlx: return RuledEngine(base: MLXEngine.shared)
+        // MotoreLibero segue "Cosa puo' fare la tua AI" e richiede una volta sola i rifiuti inutili (Permessi.swift)
+        case .apple: return MotoreLibero(base: RuledEngine(base: AppleEngine()))
+        case .mlx: return MotoreLibero(base: RuledEngine(base: MLXEngine.shared))
         case .templates: return nil
         }
     }
@@ -376,6 +377,12 @@ final class AppStore: ObservableObject {
                 return nil
             }
         }
+        // un argomento dell'elenco dei no, o di un interruttore spento, si salta: anche se l'ha scelto lo Stratega
+        if let no = NoVero.trova(chosen)?.risposta() ?? Permessi.ora.ferma(chosen).map(Permessi.spento) {
+            createFailure = no; provaAltroArgomento = true; argomentiNo.append(chosen); log("Agenti", no)
+            return nil
+        }
+        let abilita = ImparaStore.shared.perVideo(chosen), guida = guida + AbilitaAlLavoro.guida(abilita)   // cosa ha imparato
         // quello che hai chiesto tu: gli agenti lo leggono, e alla fine l'app lo applica alla lettera
         let richieste = self.richieste(indicazioni, canale: channel.id, argomento: chosen)
         if let richieste { team.memory.indicazioni = richieste.perIlModello; channel.tone = richieste.tono ?? channel.tone }
@@ -508,7 +515,10 @@ final class AppStore: ObservableObject {
         imparaDa(p, consiglio: consiglio, qa: Self.lessons(fromQA: issues))
         await rifinisci(&p, team: team, canale: channel, richieste: richieste)
         await team.copertinista(&p, channel: channel)
-        segnaRegole(&p, regole, richieste: richieste, ai: giudizio)
+        let fatti = team.memory.library, testo = p.shots.map(\.narration), sicuro = p.factsChecked == true, altro = [channel.title, channel.niche, extraResearch].joined(separator: " ")
+        await ImparaStore.shared.applica(abilita, a: &p, engine: engine) { !sicuro || Grounding.trusted([$0] + testo, facts: fatti, topic: chosen, extra: altro) }
+        if p.giro != true { richieste?.applica(&p) }   // quello che hai chiesto per questo video vince su quello che ha imparato
+        segnaRegole(&p, regole, richieste: richieste, ai: giudizio)     // per ultime: le tue regole vincono anche sulle abilita'
         await traduci(&p, team: team, canale: self.channel(channel.id) ?? channel)
         p.prompts = await collector.all()
         guard self.channel(channel.id) != nil else {      // tolto mentre si scriveva: niente video senza canale
@@ -724,7 +734,9 @@ final class AppStore: ObservableObject {
                                     narration.signature ?? "spenta", narration.cues.count, narration.markedWords, narration.totalWords))
             }
             chat.chiudi(voce, ok: true)
-            if p.isLong { p.description = Attribuzioni.unisci(RuleBook.withChapters(p), p.crediti ?? []) }
+            if p.isLong { p.description = RuleBook.withChapters(p) }
+            ImparaStore.shared.conVoce(&p)
+            p.description = Attribuzioni.unisci(p.description, p.crediti ?? [])
             log("Rendering", String(format: "%.1f s a 30 fps, %@", p.totalDuration, p.format.label))
             let silent = base.appendingPathExtension("video.mp4")
             let thumb = base.appendingPathExtension("jpg")
@@ -1014,6 +1026,10 @@ final class AppStore: ObservableObject {
     /// Il giro in corso e' solo per questo canale (nil = per tutti).
     private(set) var giroSolo: UUID?
     func runAutopilot(only: UUID? = nil) {
+        // l'interruttore spegne i giri che l'app fa da sola; un video che hai ordinato tu si fa lo stesso
+        if !Permessi.ora.autopilota, !(only.map(haOrdini) ?? false) {
+            log("Autopilota", Permessi.spento(.autopilota)); errorMessage = Permessi.spento(.autopilota); return
+        }
         runningTask?.cancel()
         autopilotRiposa = false
         autopilotRunning = true

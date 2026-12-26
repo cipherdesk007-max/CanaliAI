@@ -176,6 +176,7 @@ final class ChatStore: ObservableObject {
             do {
                 let out = try await engine.complete(system: system, prompt: prompt)
                 reply = ChatBrain.parse(out)
+                reply.reply = Prediche.togli(reply.reply)
                 if LavoriStore.soloInfo(text) { reply.action = nil }   // ha chiesto di cosa parla un video: non se ne fa uno
                 // il comando chiaro dell'utente vince su un'azione dimenticata dal modello
                 if let quick, reply.action == nil || quick.name == "crea_storia" { reply.action = quick }
@@ -216,6 +217,7 @@ final class ChatStore: ObservableObject {
             if let c = store.channels.filter({ msg.contains($0.title.lowercased()) }).max(by: { $0.title.count < $1.title.count }) { return c }
             return store.channels.first { $0.contentMix != .shorts } ?? store.channels.first
         }
+        if ferma(a, detto: said) { return }   // le scelte di "Cosa puo' fare la tua AI"
         switch a.name {
         case LavoriStore.azione:
             if let id = a.value.flatMap({ UUID(uuidString: $0) }) { await LavoriStore.shared.esegui(id, store: store) }
@@ -230,7 +232,7 @@ final class ChatStore: ObservableObject {
             let long = a.name == "crea_lungo"
             let extra = pages.isEmpty ? "" : "\n\nFONTE MANDATA DALL'UTENTE:\n" + pages.map { "[\($0.title)] \($0.text.prefix(1200))" }.joined(separator: "\n")
             let (ind, _) = Indicazioni.leggi(Self.senzaCanale(said, c))      // durata, tono, frasi, cosa evitare: alla lettera
-            if let no = ind.nonCapite {
+            if let no = ind.nonCapite, Permessi.ora.chiede != .poco {
                 let pulito = no.reduce(said) { $0.replacingOccurrences(of: $1, with: "") }
                 chiedi("Questo non so farlo o non l'ho capito: \(no.map { "\"\($0)\"" }.joined(separator: ", ")). Faccio lo stesso il video senza?", .crea(ChatBrain.Action(name: a.name, channel: c.title, topic: ind.argomento ?? a.topic), detto: pulito))
                 return

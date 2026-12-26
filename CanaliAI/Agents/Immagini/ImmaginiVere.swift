@@ -26,7 +26,7 @@ struct ImmaginiVere {
     func prepara(_ progetto: VideoProject) async -> VideoProject {
         var p = progetto
         let posti = p.shots.indices.filter { Self.adatta(p.shots[$0]) }
-        guard Self.accese, p.fiction != true, !posti.isEmpty else { return Self.senza(p) }
+        guard Self.accese, WebResearch.enabled, p.fiction != true, !posti.isEmpty else { return Self.senza(p) }
         // gia' scelte e ancora sul telefono: stesso video, stesse immagini
         if posti.contains(where: { p.shots[$0].reale != nil }), p.shots.allSatisfy({ $0.reale?.allSatisfy { $0.tutti.allSatisfy(cassetto.esiste) } ?? true }) { p.description = Attribuzioni.unisci(p.description, p.crediti ?? []); return p }
         p = Self.senza(p)
