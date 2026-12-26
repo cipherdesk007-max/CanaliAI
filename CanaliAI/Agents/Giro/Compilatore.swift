@@ -34,6 +34,8 @@ struct Compilatore {
             }
         }
         var rottaAtto = false
+        // meno di tre atti scritti: le frasi si dividono da sole, due per atto
+        let perAtto = righe.filter { if case .atto = $0.tipo { true } else { false } }.count < 3 ? 2 : 3
         for (i, r) in righe.enumerated() {
             switch r.tipo {
             case .rotta(let m):
@@ -50,11 +52,11 @@ struct Compilatore {
                 dove[id] = i
             case .frase(let testo, let citati):
                 guard !atti.isEmpty else { if !rottaAtto { no(i, "riga_ignota", "riga \(i + 1)", "la frase viene prima del suo atto: comincia con A1 causa: ... | scena: ...") }; continue }
-                if atti[atti.count - 1].frasi.count == 3 {
-                    // la quarta frase apre un atto suo, con la stessa causa: si perde solo l'etichetta, non il testo
+                if atti[atti.count - 1].frasi.count == perAtto {
+                    // quella in piu' apre un atto suo, con la stessa causa: si perde solo l'etichetta, non il testo
                     let u = atti[atti.count - 1]
                     atti.append(.init(id: "A\(atti.count + 1)", causa: u.causa, continua: true)); dove[atti.last!.id] = dove[u.id]
-                    out.note.append("\(u.id) aveva piu' di 3 frasi: l'ho diviso")
+                    out.note.append("\(u.id) aveva piu' di \(perAtto) frasi: l'ho diviso")
                 }
                 nf += 1
                 let id = "F\(nf)", f = frase(testo, citati, id, schede)

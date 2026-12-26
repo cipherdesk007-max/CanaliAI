@@ -127,8 +127,7 @@ extension Giro {
                 guard let f = out.frasi.first(where: { $0.immagini.contains { $0.id == r.id } }), let m = f.immagini.first(where: { $0.id == r.id }) else { return nil }
                 return "Frase: \(f.testo)\n\(m.id)) \(Self.riga(m))\n   da correggere: \(no[m.id] ?? r.perche)"
             }
-            let nomi = Set(out.soggetti.values.map(\.costruttore)).sorted()
-            let raw = try await chiedi("Riparatore", Self.riparatoreSystem, elenco(nomi) + "\nSoggetti: " + out.soggetti.sorted { $0.key < $1.key }.map { "\($0.key) = \($0.value.costruttore)" }.joined(separator: "; ") + "\n\n" + t.joined(separator: "\n\n"), TettoGiro.righe)
+            let raw = try await chiedi("Riparatore", Self.riparatoreSystem, elenco(out.soggetti.sorted { $0.key < $1.key }.map { ($0.key, $0.value) }) + "\n\n" + t.joined(separator: "\n\n"), TettoGiro.righe)
             for r in LettoreFatti.righe(raw) {
                 guard let k = r.range(of: #"^I\d{1,2}\s*[).:|]\s*"#, options: .regularExpression), let q = restano.first(where: { $0.id == r[k].filter { $0.isLetter || $0.isNumber } }) else { continue }
                 guard let riga = RigaCopione.leggi(String(r[k.upperBound...])), case .immagine(let m) = riga.tipo, let f = out.frasi.first(where: { $0.immagini.contains { $0.id == q.id } }) else { no[q.id] = "riga scritta male; serve: \(RigaCopione.formaImmagine)"; continue }

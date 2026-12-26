@@ -232,16 +232,7 @@ final class ChatStore: ObservableObject {
             }
             pages = []
             guard !Task.isCancelled else { return }
-            if p.giro == true {
-                // prima la scheda: le figure si guardano (e si cambiano) prima della parte lunga
-                post("Scritto: \"\(p.youtubeTitle)\". Ora preparo le figure della scheda.", projectId: p.id)
-                await store.preparaScheda(p.id)
-                guard !Task.isCancelled else { return }
-                let dubbi = store.cartellaGiro(p.id)?.lavoro?.dubbi?.count ?? 0
-                post("La scheda e' pronta: apri il video, tocca una figura per cambiarla, \"Senti\" per la voce, \"Fallo\" per girarlo." + (dubbi > 0 ? " \(dubbi) frasi sono da controllare: sono segnate." : "")
-                     + (SchedeGiro.shared.avviso[p.id].map { " " + $0 } ?? ""), projectId: p.id, image: store.schedaPronta(p.id) ? "Giri/\(p.id.uuidString)/I1.jpg" : nil)
-                return
-            }
+            if p.giro == true { await store.presentaScheda(p, chat: self); return }     // prima la scheda: figure e frasi si guardano prima della parte lunga
             if let f = p.fuoriCatalogo { post(f + " Lo faccio con le scene di prima: guardalo prima di pubblicarlo.", projectId: p.id) }
             if MediaScena.shared.monta(&p) { store.update(p) }
             post("Scritto: \"\(p.youtubeTitle)\" (\(p.shots.count) scene\(long ? ", \(p.chapters?.count ?? 0) capitoli" : "")). Ora voce e 3D…", projectId: p.id)

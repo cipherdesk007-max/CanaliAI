@@ -140,7 +140,7 @@ extension Muxer {
             let a = AVURLAsset(url: u), d = try await a.load(.duration)
             guard let v = try await a.loadTracks(withMediaType: .video).first else { throw SceneRenderer.RenderError.writer("atto senza immagini: \(u.lastPathComponent)") }
             try traccia.insertTimeRange(CMTimeRange(start: .zero, duration: d), of: v, at: t)
-            t = CMTimeAdd(t, d)
+            t = t + d
         }
         try? FileManager.default.removeItem(at: out)
         guard let e = AVAssetExportSession(asset: comp, presetName: AVAssetExportPresetPassthrough) else { throw SceneRenderer.RenderError.writer("unione degli atti") }

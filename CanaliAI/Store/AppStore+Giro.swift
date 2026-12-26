@@ -136,6 +136,16 @@ extension AppStore {
             return false
         }
     }
+    /// In chat, appena scritto: le figure, poi "Fallo" lo dice la persona.
+    func presentaScheda(_ p: VideoProject, chat: ChatStore) async {
+        chat.post("Scritto: \"\(p.youtubeTitle)\". Ora preparo le figure della scheda.", projectId: p.id)
+        await preparaScheda(p.id)
+        guard !Task.isCancelled else { return }
+        let dubbi = cartellaGiro(p.id)?.lavoro?.dubbi?.count ?? 0, pronta = schedaPronta(p.id)
+        chat.post((pronta ? "La scheda e' pronta: apri il video, tocca una figura per cambiarla, \"Senti\" per la voce, \"Fallo\" per girarlo." : "Il copione c'e', le figure non ancora: apri il video e tocca \"Prepara le figure\".")
+                  + (dubbi > 0 ? " Frasi da controllare, segnate nella scheda: \(dubbi)." : "") + (SchedeGiro.shared.avviso[p.id].map { " " + $0 } ?? ""),
+                  projectId: p.id, image: pronta ? "Giri/\(p.id.uuidString)/I1.jpg" : nil)
+    }
     func schedaPronta(_ id: UUID) -> Bool {
         guard let c = cartellaGiro(id), let s = c.lavoro?.scena, let j = try? s.json() else { return false }
         return c.figure.scena == CartellaGiro.impronta(j) && s.immagini.allSatisfy { c.c_e($0.id + ".jpg") }

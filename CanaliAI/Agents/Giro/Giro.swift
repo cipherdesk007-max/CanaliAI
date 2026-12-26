@@ -124,13 +124,19 @@ struct Giro: Sendable {
     3 che cosa succede alla fine | S4
     Regole: da 3 a 5 righe numerate, ognuna e' la conseguenza di quella prima. Dopo | metti le schede che lo dicono. Usa solo quello che c'e' nelle schede.
     Se per spiegarlo manca un fatto importante scrivi soltanto: MANCA: quale fatto
+    Esempio di forma (altro argomento):
+    R L'aria ferma fra i due vetri rallenta il calore.
+    M finestra, vetro
+    1 Il calore passa in fretta da un vetro solo | S2
+    2 Fra due vetri l'aria resta ferma | S1
+    3 L'aria ferma lascia passare poco calore | S3 S1
     """
     private func spiegatore(_ l: inout Lavoro) async throws {
         let schede = l.schede ?? [], nomi = catalogo.adatti(l.domanda + " " + l.fonti.map(\.titolo).joined(separator: " "))
         let vedo = nomi.compactMap { catalogo.costruttori[$0] }.map { $0.dice + ": " + $0.parti.values.map(\.dice).sorted().joined(separator: ", ") }.joined(separator: "; ")
         var base = "Domanda: \(l.domanda)\n" + (l.premessa.map { $0 + "\n" } ?? "") + "Schede:\n" + schede.map { $0.riga + ($0.valore == nil ? " (\($0.citazione))" : "") }.joined(separator: "\n")
         base += "\nIn 3D sappiamo mostrare: \(vedo)."
-        func leggi(_ raw: String) -> Spiegazione.Letta { Spiegazione.leggi(raw, schede: schede) { t, s in problema(t, l, citate: s.map(\.id), stretto: true) } }
+        func leggi(_ raw: String) -> Spiegazione.Letta { Spiegazione.leggi(raw, schede: schede) { prova($0, $1, l) } }
         var x = leggi(try await chiedi("Spiegatore", Self.spiegatoreSystem, base + "\n\nScrivi la spiegazione.", TettoGiro.spiegatore))
         for giro in 0..<2 {
             var cosa: [String] = []
@@ -184,39 +190,42 @@ struct Giro: Sendable {
     // MARK: Autore
 
     static let autoreSystem = """
-    Sei l'autore di Short in 3D che spiegano. Scrivi insieme le frasi da dire e le immagini che si vedono mentre le dici. Rispondi solo con righe fatte cosi':
-    A1 causa: perche' succede, in poche parole | scena: nome = costruttore parametro=valore
-    F1 Frase da dire. | S2
-    parola | nome.parte | evento argomento=valore | prima: come si vede prima | dopo: come si vede dopo | piano
+    Scrivi il copione di uno Short in 3D che spiega una cosa: le frasi da dire e, sotto ogni frase, l'immagine che si vede mentre la dici.
+    Tre tipi di riga. Ecco un esempio vero, di un altro argomento:
+    A1 causa: il vapore resta chiuso
+    F1 Perché la pentola a pressione cuoce prima?
+    pentola | pentola.insieme | avvicina | prima: pentola lontana | dopo: pentola da vicino | intero
+    F2 Il coperchio chiude tutto, e il vapore non esce. | S1
+    coperchio | pentola.coperchio | chiude | prima: aperto | dopo: chiuso | medio
+    A2 causa: la pressione sale
+    F3 Dentro la pressione arriva a {S2}. | S2
+    pressione | pentola.vapore | riempie | prima: poco vapore | dopo: tanto vapore | sezione
+    F4 Così l'acqua bolle a una temperatura più alta. | S3
+    acqua | pentola.acqua | accende | prima: acqua ferma | dopo: acqua che bolle | macro
     Regole:
-    - 4 o 5 atti (A1, A2...). Un atto e' una causa sola: 1 o 2 frasi; ogni frase ha sotto 1 o 2 immagini.
-    - La prima frase e' la domanda, massimo 12 parole. Le altre massimo 16. In tutto 9 o 10 frasi. L'ultima risponde alla domanda.
-    - Parole semplici, si parla a una persona. Niente saluti, niente "iscriviti", niente frasi che non spiegano.
-    - parola: una parola sola, copiata uguale dalla frase sopra. L'immagine cambia quando la voce la dice.
-    - parte, evento, argomenti e piano: solo quelli dell'elenco. Mai due volte di fila lo stesso evento sulla stessa parte. Ogni immagine fa vedere quello che dice la frase.
-    - Un numero si scrive col nome della sua scheda fra graffe: {S3} diventa il valore con l'unita'. Mai altre cifre.
-    - Ogni frase che non e' una domanda finisce con | e la scheda che la dice. Dici solo quello che c'e' in quella scheda, con parole tue: niente aggiunte, niente esempi tuoi.
-    - Se una cosa importante non si puo' mostrare con l'elenco scrivi soltanto NON SO: quale cosa
+    - Riga A: una causa. Riga F: la frase, poi | e la scheda che la dice. Riga immagine: parola della frase | parte | evento | prima | dopo | piano.
+    - 4 atti (A1, A2, A3, A4), in tutto 9 frasi, massimo 16 parole l'una. La prima frase e' la domanda, l'ultima e' la risposta.
+    - Ogni frase dice una cosa nuova, che sta in una scheda, con parole tue. Niente aggiunte, niente esempi tuoi, niente saluti.
+    - Un numero si scrive col nome della sua scheda fra graffe, {S2}: diventa il valore con l'unita'. Mai altre cifre.
+    - Parti, eventi e piani: solo quelli dell'elenco. L'immagine fa vedere quello che dice la frase, e cambia ogni volta.
     """
-    /// L'elenco che l'Autore puo' usare: solo costruttori pronti e che c'entrano.
-    func elenco(_ nomi: [String]) -> String {
-        func arg(_ P: [String: Catalogo.Parametro], _ sog: Scena.Soggetto) -> String {
-            P.sorted { $0.key < $1.key }.map { "\($0.key)=" + ($0.value.tipo == "numero" ? "\(Numeri.corto($0.value.min ?? 0))..\(Numeri.corto($0.value.max ?? 1))" : ControlloScena.ammessi($0.value, catalogo.parti(sog)).replacingOccurrences(of: "uno fra ", with: "").replacingOccurrences(of: ", ", with: "/")) + ($0.value.obbligatorio ? "" : " (se serve)") }.joined(separator: " ")
-        }
-        return nomi.compactMap { n -> String? in
-            guard let c = catalogo.costruttori[n], c.pronto else { return nil }
-            let sog = Scena.Soggetto(costruttore: n, parametri: [:])
-            var r = "COSTRUTTORE \(n): \(c.dice)"
-            if !c.parametri.isEmpty { r += "\nparametri: " + arg(c.parametri, sog) }
-            for (m, v) in c.modelli.sorted(by: { $0.key < $1.key }) { r += "\nmodello=\(m)" + ((v.lastre ?? []).isEmpty ? "" : " ha lastra." + v.lastre!.joined(separator: ", lastra.")) + ((v.senza ?? []).isEmpty ? "" : "; non ha " + v.senza!.joined(separator: ", ")) }
-            // gli eventi di sola camera sono uguali quasi ovunque: si scrivono una volta
-            let camera = Set(catalogo.eventi.filter { $0.value.tipo == "camera" }.keys)
-            for (p, v) in c.parti.sorted(by: { $0.key < $1.key }) {
-                let suoi = v.eventi.filter { !camera.contains($0.key) }.sorted { $0.key < $1.key }.map { $0.key + ($0.value.isEmpty ? "" : " " + arg($0.value, sog)) }
-                r += "\n- \(p) (\(v.dice)): " + (suoi + v.eventi.keys.filter(camera.contains).sorted()).joined(separator: "; ")
+    /// L'elenco che l'Autore puo' usare: le parti coi nomi interi, da copiare. Gli argomenti che si possono saltare non si dicono.
+    func elenco(_ sog: Compilatore.Soggetti) -> String {
+        let camera = Set(catalogo.eventi.filter { $0.value.tipo == "camera" }.keys)
+        return sog.compactMap { n, s -> String? in
+            guard let c = catalogo.costruttori[s.costruttore], c.pronto else { return nil }
+            var r = "\(n) = \(c.dice)", comuni: Set<String> = camera
+            let parti = catalogo.parti(s)
+            for p in parti { comuni.formIntersection(catalogo.parte(s, p)?.eventi.keys.map { $0 } ?? []) }
+            for p in parti {
+                guard let v = catalogo.parte(s, p) else { continue }
+                let suoi = v.eventi.filter { !comuni.contains($0.key) }.sorted { $0.key < $1.key }.map { e, P in
+                    e + P.filter { $0.value.obbligatorio }.sorted { $0.key < $1.key }.map { " \($0.key)=" + ControlloScena.ammessi($0.value, parti).replacingOccurrences(of: "uno fra ", with: "").replacingOccurrences(of: ", ", with: "/") }.joined()
+                }
+                r += "\n- \(n).\(p) (\(v.dice.replacingOccurrences(of: ", col nome dato dal modello", with: ""))): " + (suoi.isEmpty ? "solo gli eventi per tutte" : suoi.joined(separator: ", "))
             }
-            r += "\npiani: " + c.piani.joined(separator: ", ")
-            if let no = c.nonSa, !no.isEmpty { r += "\nnon sa mostrare: " + no.joined(separator: ", ") }
+            r += "\neventi per tutte le parti: " + comuni.sorted().joined(separator: ", ") + "\npiani: " + c.piani.joined(separator: ", ")
+            if let no = c.nonSa, !no.isEmpty { r += "\nnon si puo' mostrare: " + no.joined(separator: ", ") }
             return r
         }.joined(separator: "\n\n")
     }
@@ -227,10 +236,14 @@ struct Giro: Sendable {
         let a = catalogo.adatti(l.domanda + " " + (s?.mostra ?? []).joined(separator: " ")), b = catalogo.adatti((s?.anelli.map(\.testo) ?? []).joined(separator: " ")) + catalogo.adatti(l.fonti.map(\.titolo).joined(separator: " "))
         return Array((a + b).reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }.prefix(3))
     }
+    func soggetti(_ l: Lavoro) -> Compilatore.Soggetti {
+        let s = l.spiegazione
+        return Compilatore(catalogo, controllo: controllo).predefiniti(costruttori(l), testo: ([l.domanda] + (s?.mostra ?? []) + (s?.anelli.map(\.testo) ?? []) + (l.schede ?? []).map(\.citazione)).joined(separator: " "))
+    }
     func richiestaAutore(_ l: Lavoro) -> String {
         let s = l.spiegazione, schede = l.schede ?? []
         return "Domanda: \(l.domanda)\nRisposta: \(s?.risposta ?? "")\nSpiegazione:\n" + (s?.anelli.enumerated().map { "\($0 + 1) \($1.testo) | \($1.fatti.joined(separator: " "))" } ?? []).joined(separator: "\n")
-            + "\nSchede:\n" + schede.map(\.riga).joined(separator: "\n") + "\n\nELENCO DI QUELLO CHE SI PUO' MOSTRARE\n" + elenco(costruttori(l)) + regole
+            + "\nSchede:\n" + schede.map(\.riga).joined(separator: "\n") + "\n\nELENCO DI QUELLO CHE SI PUO' MOSTRARE\n" + elenco(soggetti(l)) + regole
     }
 
     private func autore(_ l: inout Lavoro, salva: @Sendable (Lavoro) async throws -> Void) async throws {
@@ -249,7 +262,8 @@ struct Giro: Sendable {
         }
         var righe = RigaCopione.copione(l.copione ?? "")
         let copia = l
-        func compila(_ r: [RigaCopione]) -> Compilatore.Esito { comp.compila(r, q, schede: copia.schede ?? []) { t, ids in prova(t, ids, copia) } }
+        let sog = soggetti(l), schede = l.schede ?? []
+        func compila(_ r: [RigaCopione]) -> Compilatore.Esito { comp.compila(comp.sistema(r, sog, schede: schede), q, schede: schede) { t, ids in prova(t, ids, copia) } }
         var e = compila(righe), continuato = false
         for _ in 0..<3 {
             // mancano atti o il testo e' corto: si continua da dove si e' fermato, una volta sola
@@ -281,7 +295,7 @@ struct Giro: Sendable {
             let f = compila(nuove)
             if f.bloccanti.count <= e.bloccanti.count { righe = nuove; e = f }
         }
-        let (scena, note) = try chiudi(&righe, compila)
+        let (scena, note) = try chiudi(&righe, compila) { comp.ripieghi($0, sog) }
         l.copione = righe.map(\.testo).joined(separator: "\n")
         l.scena = scena; l.note += note; l.citate = compila(righe).citate
         for n in note { await log("Autore", n) }
@@ -317,7 +331,7 @@ struct Giro: Sendable {
         }
     }
     /// Quello che resta rotto dopo due giri: si toglie se l'atto regge lo stesso, altrimenti ci si ferma e si dice perche'.
-    private func chiudi(_ righe: inout [RigaCopione], _ compila: ([RigaCopione]) -> Compilatore.Esito) throws -> (Scena, [String]) {
+    private func chiudi(_ righe: inout [RigaCopione], _ compila: ([RigaCopione]) -> Compilatore.Esito, ripieghi: (String) -> [RigaCopione]) throws -> (Scena, [String]) {
         var note: [String] = []
         for _ in 0..<40 {
             let e = compila(righe)
@@ -329,6 +343,17 @@ struct Giro: Sendable {
             }
             let perche = e.bloccanti.first { $0.riga == i }!.errore
             if perche.codice == "costruttore_ignoto" { throw ErroreGiro.nonSo(perche.messaggio) }
+            // un'immagine sbagliata o mancante: si mostra la parte di cui parla la frase
+            let manca = perche.codice == "manca_immagine"
+            if manca || (!isAtto(righe[i]) && isImmagine(righe[i])), let f = righe[...i].last(where: { if case .frase = $0.tipo { true } else { false } }), case .frase(let t, _) = f.tipo {
+                var meglio: [RigaCopione]?
+                for x in ripieghi(t).prefix(14) {
+                    var prova = righe
+                    if manca { prova.insert(x, at: i + 1) } else { if righe.contains(where: { $0.testo == x.testo }) { continue }; prova[i] = x }
+                    if compila(prova).bloccanti.count < e.bloccanti.count { meglio = prova; break }
+                }
+                if let m = meglio { note.append("immagine messa dal codice (\(perche.messaggio.prefix(80))): \(m[manca ? i + 1 : i].testo)"); righe = m; continue }
+            }
             var via = righe; via.remove(at: i)
             if case .frase = righe[i].tipo { while i < via.count, isImmagine(via[i]) { via.remove(at: i) } }      // via anche le sue immagini
             // un atto rimasto senza frasi va via con loro

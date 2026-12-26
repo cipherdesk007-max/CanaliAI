@@ -91,8 +91,8 @@ extension Giro {
         guard !no.isEmpty else { l.dubbi = [:]; await log("Controllore", "tutte le frasi stanno nelle fonti"); return }
         await log("Controllore", no.sorted { $0.key < $1.key }.map { "\($0.key): \($0.value)" }.joined(separator: "; "))
 
-        let comp = Compilatore(catalogo, controllo: controllo), q = Compilatore.Domanda(id: l.id, seme: l.seme, domanda: l.domanda, risposta: l.spiegazione?.risposta ?? ""), copia = l
-        func compila(_ r: [RigaCopione]) -> Compilatore.Esito { comp.compila(r, q, schede: copia.schede ?? []) { prova($0, $1, copia) } }
+        let comp = Compilatore(catalogo, controllo: controllo), q = Compilatore.Domanda(id: l.id, seme: l.seme, domanda: l.domanda, risposta: l.spiegazione?.risposta ?? ""), copia = l, sog = soggetti(l), schede = l.schede ?? []
+        func compila(_ r: [RigaCopione]) -> Compilatore.Esito { comp.compila(comp.sistema(r, sog, schede: schede), q, schede: schede) { prova($0, $1, copia) } }
         var righe = RigaCopione.copione(l.copione ?? "")
         func posto(_ id: String) -> Int? { let f = righe.indices.filter { if case .frase = righe[$0].tipo { true } else { false } }; let n = (Int(id.dropFirst()) ?? 0) - 1; return f.indices.contains(n) ? f[n] : nil }
         func tieni(_ r: [RigaCopione], _ e: Compilatore.Esito) { righe = r; l.scena = e.scena; l.citate = e.citate; l.copione = r.map(\.testo).joined(separator: "\n") }

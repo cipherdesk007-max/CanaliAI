@@ -94,7 +94,7 @@ func provaGiro() async {
     ok("chieste solo quelle, con gli ammessi", u.contains("esplode non esiste; per aria.dentro: ") && u.components(separatedBy: "   errore:").count == 3)
     // restano rotte: quella immagine sparisce se l'atto regge, e lo si dice
     let (r3, _) = await prova(["Notaio": [schedeBuone], "Spiegatore": [catena], "Autore": [rotto.replacingOccurrences(of: "vapore |", with: "esce |"), "boh", "", "niente"]])
-    ok("riga irrecuperabile", (try? r3.get()) != nil ? (try! r3.get()).note.contains { $0.contains("tolta") } : senza(r3).contains("Non sono riuscito"), senza(r3))
+    ok("riga irrecuperabile", (try? r3.get()) != nil ? (try! r3.get()).note.contains { $0.contains("messa dal codice") } : senza(r3).contains("Non sono riuscito"), senza(r3))
 
     // 3. numeri inventati o scambiati nel testo
     let (r4, f4) = await prova(["Notaio": [schedeBuone], "Spiegatore": [catena], "Autore": [copione.replacingOccurrences(of: "una pressione di {S2}, fuori molta meno. | S2", with: "una pressione di 900 chili, fuori molta meno."), "10) F4 In cabina l'aria ha una pressione di {S2}, fuori molta meno. | S2"]])
@@ -115,7 +115,23 @@ func provaGiro() async {
     let (r10, _) = await prova(["Notaio": [schedeBuone], "Spiegatore": [catena], "Autore": ["NON SO: il pilota"]])
     ok("l'Autore dice che non sa", senza(r10).hasPrefix("Non so mostrare il pilota"), senza(r10))
     let (r11, _) = await prova(["Notaio": [schedeBuone], "Spiegatore": [catena], "Autore": [copione.replacingOccurrences(of: "finestrino = lastre", with: "finestrino = cubo_astratto"), "", ""]])
-    ok("costruttore inventato: mai una forma a caso", senza(r11).contains("Non so mostrare"), senza(r11))
+    ok("costruttore inventato: vale quello dell'elenco", (try? r11.get().scena?.soggetti.values.map(\.costruttore)) == ["lastre"], senza(r11))
+    // il copione vero di un 4B: forma copiata male, tutto su una riga, parti a meta'
+    let vero = """
+    A1 causa: perche' succede | scena: finestrino_aereo=parametro=lastre | piano: esploso
+    F1 Perché il finestrino dell'aereo ha un buco? | S1 | finestrino_aereo | costruzione | 3 lastre | prima: allontana | dopo: sorvola | piano: esploso
+    F2 Il finestrino è fatto di {S1}, una dietro l'altra. | S1 | lastra.mezzo | accende | prima: spenta | dopo: accesa | piano: esploso
+    F3 La lastra che tocca il passeggero protegge le altre dai graffi. | S7 | lastra.graffi | graffia | prima: liscia | dopo: graffiata | macro
+    F4 Tutta la spinta dell'aria arriva sulla lastra esterna. | S5 | aria.dentro | spinge | prima: ferma | dopo: spinge | sezione
+    F5 Il buco nella lastra di mezzo lascia passare l'aria. | S4 | buco | funzione | prima: accende | dopo: sorvola | macro
+    F6 Così la pressione è la stessa sui due lati di quella lastra. | S4
+    F7 Se la lastra esterna si rompe, quella di mezzo resta di riserva. | S5 | lastra.esterna | incrina | prima: intera | dopo: rotta | medio
+    F8 Dal buco esce anche l'umidità, e il vetro si appanna meno. | S6 | vetro | asciuga | prima: appannato | dopo: pulito | medio
+    F9 Il buco tiene a riposo la lastra di riserva. | S4 | lastra.mezzo | scarica | prima: tesa | dopo: a riposo | medio
+    """
+    let (r11b, _) = await prova(["Notaio": [schedeBuone], "Spiegatore": [catena], "Autore": [vero, "", ""]])
+    let sv = try? r11b.get().scena
+    ok("copione di un modello piccolo: si aggiusta", sv?.frasi.count == 9 && (sv?.atti.count ?? 0) >= 3 && sv?.frasi.allSatisfy { !$0.immagini.isEmpty } == true && sv?.immagini.contains { $0.parte == "lastre.foro" } == true, senza(r11b) + "\(sv?.immagini.map { "\($0.parola)|\($0.parte)|\($0.evento)" } ?? []) \((try? r11b.get().note) ?? [])")
     let (r12, _) = await prova(["Notaio": [schedeBuone], "Spiegatore": ["MANCA: quanto pesa l'aria"]])
     ok("manca un fatto", senza(r12).contains("quanto pesa l'aria"))
     let (r13, _) = await prova(["Notaio": [schedeBuone], "Spiegatore": [catena.replacingOccurrences(of: "di riserva.", with: "di riserva da 1954."), catena], "Autore": [copione]])

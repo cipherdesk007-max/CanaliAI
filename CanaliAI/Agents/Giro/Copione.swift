@@ -7,7 +7,7 @@ struct Spiegazione: Codable, Hashable, Sendable {
 
     struct Letta { var spiegazione: Spiegazione, rotte: [(posto: Int, riga: RigaRotta)], manca: String? }
     /// R risposta / M la cosa che si vede / 1 perche' | S2 / MANCA: ...
-    static func leggi(_ raw: String, schede: [SchedaFatto], controlla: (String, [SchedaFatto]) -> String?) -> Letta {
+    static func leggi(_ raw: String, schede: [SchedaFatto], controlla: (String, [String]) -> Prova) -> Letta {
         var s = Spiegazione(risposta: "", mostra: [], anelli: []), rotte: [(Int, RigaRotta)] = [], manca: String?
         for r in LettoreFatti.righe(raw) {
             func dopo(_ p: String) -> String? { r.range(of: p, options: [.regularExpression, .caseInsensitive]).map { String(r[$0.upperBound...]).trimmingCharacters(in: .whitespaces) } }
@@ -15,9 +15,10 @@ struct Spiegazione: Codable, Hashable, Sendable {
             else if let x = dopo(#"^(?:R|RISPOSTA)\s*[:|.]\s*|^R\s+"#) { s.risposta = Grounding.accents(testoSolo(x, schede)) }
             else if let x = dopo(#"^(?:M|MOSTRA)\s*[:|.]\s*|^M\s+"#) { s.mostra = x.split(whereSeparator: { ",;/|".contains($0) }).map { $0.trimmingCharacters(in: CharacterSet(charactersIn: " .\"")) }.filter { !$0.isEmpty } }
             else if let x = dopo(#"^\d\s*[).:|-]?\s*"#), !x.isEmpty {
-                let c = LettoreFatti.campi(x), ids = citate(x, schede), t = Grounding.accents(testoSolo(c[0], schede))
-                let motivo = ScriptParser.words(t).count < 4 ? "troppo corto" : ids.isEmpty ? "manca la scheda che lo dice, per esempio | S2"
-                    : controlla(t, schede.filter { ids.contains($0.id) })
+                let c = LettoreFatti.campi(x), dette = citate(x, schede), t = Grounding.accents(testoSolo(c[0], schede))
+                // scheda dimenticata, o tutte per stare sul sicuro: quella giusta la cerca il codice
+                let p = controlla(t, dette.count > 3 ? [] : dette), ids = p.schede.isEmpty ? dette : p.schede
+                let motivo = ScriptParser.words(t).count < 4 ? "troppo corto" : p.problema ?? (ids.isEmpty ? "manca la scheda che lo dice, per esempio | S2" : nil)
                 if let motivo { rotte.append((s.anelli.count, RigaRotta(testo: x, motivo: motivo))) }
                 s.anelli.append(.init(testo: t, fatti: ids))
             }
@@ -98,7 +99,7 @@ struct RigaCopione: Hashable, Sendable {
             else if causa.isEmpty { causa = x.replacingOccurrences(of: #"^causa\s*:?\s*"#, with: "", options: [.regularExpression, .caseInsensitive]) }
         }
         guard causa.count >= 4 else { return .rotta("manca la causa: A1 causa: ... | scena: ...") }
-        guard let scena, !scena.isEmpty else { return .rotta("manca la scena: A1 causa: ... | scena: nome = costruttore") }
+        guard let scena, !scena.isEmpty else { return .atto(.init(causa: String(Grounding.accents(causa).prefix(160)), soggetti: [], daCapo: daCapo)) }     // la scena la mette il codice
         var sog: [(String, String?, [String: String])] = []
         for p in scena.split(separator: ";") {
             let q = p.trimmingCharacters(in: .whitespaces)
@@ -107,7 +108,7 @@ struct RigaCopione: Hashable, Sendable {
                 sog.append((d[0], d[1], coppie(String(q[m.upperBound...]))))
             } else if let m = q.range(of: #"^[\p{L}\d_]+"#, options: .regularExpression) { sog.append((nome(String(q[m])), nil, coppie(String(q[m.upperBound...])))) }
         }
-        return sog.isEmpty ? .rotta("non capisco la scena: nome = costruttore") : .atto(.init(causa: String(Grounding.accents(causa).prefix(160)), soggetti: sog, daCapo: daCapo))
+        return .atto(.init(causa: String(Grounding.accents(causa).prefix(160)), soggetti: sog, daCapo: daCapo))
     }
     private static func immagine(_ r: String) -> Tipo {
         var c = LettoreFatti.campi(r)
@@ -129,5 +130,18 @@ struct RigaCopione: Hashable, Sendable {
         if parola.isEmpty { return .rotta("manca la parola della frase su cui parte l'evento") }
         return .immagine(.init(parola: parola, parte: parte, evento: nome(primo), argomenti: arg, prima: String(Grounding.accents(prima).prefix(80)), dopo: String(Grounding.accents(dopo).prefix(80)), vista: vista))
     }
-    static func copione(_ raw: String) -> [RigaCopione] { ScriptParser.stripNoise(raw).split(whereSeparator: \.isNewline).compactMap { leggi(String($0)) } }
+    static func copione(_ raw: String) -> [RigaCopione] {
+        ScriptParser.stripNoise(raw).split(whereSeparator: \.isNewline).flatMap { g -> [RigaCopione] in
+            let r = LettoreFatti.pulita(String(g)), c = LettoreFatti.campi(r)
+            // frase e immagine sulla stessa riga: "F2 Frase. | S3 | lastra.mezzo | accende | prima: ... | dopo: ... | macro"
+            guard r.range(of: #"^F\d{1,2}\b"#, options: .regularExpression) != nil, let p = c.firstIndex(where: { $0.lowercased().hasPrefix("prima") }), p >= 2 else { return leggi(r).map { [$0] } ?? [] }
+            let schede = c[1..<p].filter { $0.range(of: #"^\W*S\d{1,2}(?:\W+S\d{1,2})*\W*$"#, options: .regularExpression) != nil }
+            var m = c[1..<p].filter { x in !schede.contains(x) }
+            if m.count == 1 { m.append("avvicina") }
+            if m.count == 2 { m.insert("-", at: 0) }
+            var out = leggi(c[0] + (schede.isEmpty ? "" : " | " + schede.joined(separator: " "))).map { [$0] } ?? []
+            if m.count >= 3, let i = leggi((m + c[p...]).joined(separator: " | ")) { out.append(i) }
+            return out
+        }
+    }
 }

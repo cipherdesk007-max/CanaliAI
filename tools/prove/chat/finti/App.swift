@@ -155,6 +155,7 @@ enum Keychain {
     }
     var inRendering: Task<Void, Never>?
     func fermaRendering() -> Bool { guard let t = inRendering, !t.isCancelled else { return false }; t.cancel(); return true }
+    func presentaScheda(_ p: VideoProject, chat: ChatStore) async { chat.post("La scheda e' pronta", projectId: p.id) }
     func render(_ p: VideoProject) async {
         let t = Task { await rendi(p) }; inRendering = t
         await withTaskCancellationHandler { await t.value } onCancel: { t.cancel() }; inRendering = nil
