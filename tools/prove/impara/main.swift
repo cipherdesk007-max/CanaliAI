@@ -159,9 +159,9 @@ await MainActor.run { ImparaStore.finti = attrezzi() }
     var conLab = ordinari
     conLab.laboratorio = .init(crea: { cosa, passo in await passo("Lo provo nella pagina chiusa"); return cosa.contains("altezza") ? .no("non torna") : .fatto(lid, spiegazione: "Fa la media dei numeri", risultato: "4") },
                                usa: { _, d in labDati.append(d); return d.contains("x") ? (false, "non sono numeri") : (true, "5") }, cancella: { labCanc.append($0) })
-    ImparaStore.finti = conLab; modello.domande = []
+    ImparaStore.finti = conLab; modello.domande = []; let q2 = rete.cercate.count
     r = await di("impara a calcolare la media delle visite"); a = sa.abilita.first { $0.campo == .strumento }
-    prova("laboratorio: strumento salvato, senza andare su internet", a?.programma == lid && a?.riuscite == 1 && r.contains("Fa la media") && rete.cercate.count == q && !sa.perVideo("la media delle visite").contains { $0.id == a?.id }, r)
+    prova("laboratorio: strumento salvato, senza andare su internet", a?.programma == lid && a?.riuscite == 1 && r.contains("Fa la media") && rete.cercate.count == q2 && !sa.perVideo("la media delle visite").contains { $0.id == a?.id }, r)
     r = await di("usa \(a?.nome ?? "?") con 3, 5, 7"); prova("  riusato coi tuoi dati", r == "5" && labDati.last == "3, 5, 7", (r, labDati))
     _ = await di("usa \(a?.nome ?? "?") con x"); _ = await di("usa \(a?.nome ?? "?") con x")
     prova("  due volte male: spento", sa.abilita.first { $0.id == a?.id }?.stato == .spenta)

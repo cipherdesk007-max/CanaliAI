@@ -58,7 +58,7 @@ extension ChatStore {
             if a.stato == .daProvare {
                 post("Ho scritto i passi, ma non li ho ancora provati: **\(a.nome)**.\n\(Self.cosaFa(a))\nLetto su: \(siti).\nScrivi \"prova \(a.nome)\" e li faccio nel browser davanti a te. Poi dimmi \"ha funzionato\" o \"non ha funzionato\".")
             } else {
-                post("Imparato: **\(a.nome)**.\n\(Self.cosaFa(a))" + (a.prova.isEmpty ? "" : "\nLa prova:\n\(a.prova)") + (siti.isEmpty ? "" : "\nLetto su: \(siti).") + "\nLo uso da sola \(a.quandoDetto). Lo trovi in Impostazioni > Cosa ha imparato.")
+                post("Imparato: **\(a.nome)**.\n\(Self.cosaFa(a))" + (a.prova.isEmpty ? "" : "\nLa prova:\n\(a.prova)") + (siti.isEmpty ? "" : "\nLetto su: \(siti).") + "\nLo uso \(a.campo == .strumento ? "" : "da sola ")\(a.quandoDetto). Lo trovi in Impostazioni > Cosa ha imparato.")
                 proponi(r, a)
             }
         case .manca(let m):
