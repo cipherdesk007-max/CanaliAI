@@ -173,6 +173,13 @@ Col cavo collegato lavorano **tutti e due**, per fare prima. Senza cavo il telef
 
 ---
 
+**Chi fa cosa (utente, 26/12):** gli **Short** li fanno telefono e Mac insieme, oppure il telefono da solo. I **video lunghi** si disegnano solo con telefono e Mac collegati: senza cavo l'app prepara testo, fatti e voce, mette il video in coda e dice "Collega il Mac per finirlo". Se il cavo si stacca a meta', gli atti finiti restano e il resto aspetta; nel frattempo il telefono fa gli Short.
+
+### 3.8 ter Le regole dell'utente (26/12)
+Una pagina "Regole" dove l'utente scrive, cambia, accende, spegne e ordina le regole dell'agente, come le istruzioni di un assistente: generali e per canale, a mano o dalla chat ("da adesso..."). Valgono per tutti gli agenti e per ogni video. Le regole di stile e contenuto di serie si vedono e si cambiano nello stesso posto. Restano fisse, visibili e spiegate, solo quelle di sicurezza: fatti con fonte, etichetta AI, niente pubblicazione senza il si' o l'automatico acceso apposta, password e pagamenti, diritti altrui, contenuti vietati.
+
+---
+
 ### 3.9 LiveContainer e i dati dell'utente
 LETTO nel [README](https://github.com/LiveContainer/LiveContainer): i permessi dell'app ospite non passano a chi la ospita; niente estensioni; niente notifiche dalla rete; le app ospiti non sono isolate fra loro; 128 gruppi di portachiavi dati a caso ai contenitori.
 - **Memoria:** LiveContainer chiede il permesso per la memoria allargata (LETTO, `entitlements.xml`); se il profilo di firma lo concede lo dice M1.
