@@ -64,7 +64,7 @@ extension Giro {
         func contro(_ s: [SchedaFatto]) -> String? { Self.rovesciata(t, s.map { "\($0.soggetto) \($0.proprieta) \($0.condizione) \($0.citazione)" }.joined(separator: " ")) }
         if let s = schede.max(by: { regge(t, [$0], domanda: l.domanda) < regge(t, [$1], domanda: l.domanda) }), regge(t, [s], domanda: l.domanda) >= Self.minimo, let r = contro([s]) { return .init(problema: r, schede: [s.id]) }
         // i numeri restano legati alla scheda da cui vengono
-        let numeri = mie.filter { s in s.valore != nil && t.contains(Numeri.scrivi(s.valore!, s.decimali)) }
+        let numeri = mie.filter { s in s.valore != nil && t.contains(NumeriIt.scrivi(s.valore!, s.decimali)) }
         let ordine = schede.filter { s in !numeri.contains { $0.id == s.id } }.map { ($0, regge(t, [$0], domanda: l.domanda)) }.filter { $0.1 > 0 }.sorted { $0.1 > $1.1 }.prefix(4).map(\.0)
         for s in ordine where vale(numeri + [s]) { return .init(problema: nil, schede: (numeri + [s]).map(\.id)) }
         for (i, a) in ordine.enumerated() { for b in ordine.dropFirst(i + 1) where vale(numeri + [a, b]) { return .init(problema: nil, schede: (numeri + [a, b]).map(\.id)) } }

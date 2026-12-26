@@ -137,7 +137,7 @@ struct Compilatore {
             if v <= 3, !testo.contains(where: { $0.wholeNumberValue == Int(v) }) { continue }
             if schede.contains(where: { ids.contains($0.id) && pari($0) }) { continue }
             if let s = schede.first(where: { pari($0) && Grounding.tie(testo, $0.fatto) >= Grounding.minTie }) { ids.append(s.id); continue }
-            problema = problema ?? "il numero \(Numeri.corto(v)) non viene da una scheda: scrivi {S..} al posto del numero, oppure toglilo"
+            problema = problema ?? "il numero \(NumeriIt.corto(v)) non viene da una scheda: scrivi {S..} al posto del numero, oppure toglilo"
         }
         return (.init(id: id, testo: String(testo.prefix(160)), detto: String(Unita.detto(testo).prefix(240)), fatti: ids), problema)
     }
@@ -151,7 +151,7 @@ struct Compilatore {
             let v = grezzo.trimmingCharacters(in: CharacterSet(charactersIn: "{}\"'. ")), i = v.uppercased()
             if schede.contains(where: { $0.id == i }) { out[k] = .fatto(i); continue }
             switch P[k]?.tipo {
-            case "numero": out[k] = Numeri.leggi(v).map { .numero($0) } ?? .testo(v)
+            case "numero": out[k] = NumeriIt.leggi(v).map { .numero($0) } ?? .testo(v)
             case "si_no": out[k] = ["si", "sì", "true", "vero"].contains(v.lowercased()) ? .siNo(true) : ["no", "false", "falso"].contains(v.lowercased()) ? .siNo(false) : .testo(v)
             default: out[k] = .testo(v.split(separator: ".").map { RigaCopione.nome(String($0)) }.joined(separator: "."))
             }

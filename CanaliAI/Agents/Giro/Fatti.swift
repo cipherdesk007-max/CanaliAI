@@ -12,7 +12,7 @@ struct SchedaFatto: Codable, Hashable, Sendable, Identifiable {
     var conto: String? = nil
     var da: [String]? = nil
 
-    var scritto: String { valore.map { Numeri.conUnita($0, decimali, unita) } ?? "" }
+    var scritto: String { valore.map { NumeriIt.conUnita($0, decimali, unita) } ?? "" }
     /// Una riga per i prompt.
     var riga: String { "\(id) | \(soggetto) | \(proprieta)" + (valore == nil ? "" : " | \(scritto)") + (condizione.isEmpty ? "" : " | \(condizione)") }
     /// Per lo Spiegatore e l'Autore: un fatto a parole e' la frase intera della fonte, non il riassunto in due parole che perde il motivo.
@@ -88,7 +88,7 @@ enum LettoreFatti {
             return .success(s)
         }
         // parole nel posto del numero ("proteggere | dai graffi"): e' un fatto a parole, scritto un campo piu' in la'
-        if !vuoti.contains(valore.lowercased()), !valore.contains(where: \.isNumber), Numeri.leggi(valore) == nil, Grounding.numbers(valore).isEmpty {
+        if !vuoti.contains(valore.lowercased()), !valore.contains(where: \.isNumber), NumeriIt.leggi(valore) == nil, Grounding.numbers(valore).isEmpty {
             s.proprieta += " " + Grounding.accents([valore, unita, s.condizione].filter { !$0.isEmpty }.joined(separator: " "))
             valore = "-"; unita = ""; s.condizione = ""
         }
@@ -101,14 +101,14 @@ enum LettoreFatti {
             return sost >= 0.5 ? .success(s) : .failure(.init("la frase [\(n)] non dice questo"))
         }
         // "3 lastre" nel campo del valore: l'unita' e' li'
-        if Numeri.leggi(valore) == nil, let r = valore.range(of: #"^-?[\d.,]*\d"#, options: .regularExpression) {
+        if NumeriIt.leggi(valore) == nil, let r = valore.range(of: #"^-?[\d.,]*\d"#, options: .regularExpression) {
             if unita.isEmpty { unita = String(valore[r.upperBound...]).trimmingCharacters(in: .whitespaces) }
             valore = String(valore[r])
         }
-        var v = Numeri.leggi(valore)
+        var v = NumeriIt.leggi(valore)
         if v == nil, case .value(let x)? = Grounding.numbers(valore).first?.what { v = x }
         guard let v else { return .failure(.init("il valore deve essere un numero, oppure - se il fatto e' a parole")) }
-        s.valore = v; s.decimali = Numeri.decimali(valore); s.unita = Unita.sigla(unita)
+        s.valore = v; s.decimali = NumeriIt.decimali(valore); s.unita = Unita.sigla(unita)
         if let no = valoreNellaFrase(s, f.text) { return .failure(.init(no)) }
         return .success(s)
     }
@@ -117,14 +117,14 @@ enum LettoreFatti {
     static func valoreNellaFrase(_ s: SchedaFatto, _ frase: String) -> String? {
         guard let v = s.valore else { return nil }
         func ha(_ t: String) -> Bool { Grounding.numbers(t).contains { if case .value(let x) = $0.what { return abs(x - abs(v)) <= abs(v) * 1e-9 }; return false } }
-        guard ha(frase) else { return "il valore \(Numeri.scrivi(v, s.decimali)) non e' scritto in quella frase" }
+        guard ha(frase) else { return "il valore \(NumeriIt.scrivi(v, s.decimali)) non e' scritto in quella frase" }
         if !s.unita.isEmpty, !Unita.nel(frase, s.unita) { return "l'unita' \"\(s.unita)\" non e' scritta in quella frase" }
         // piu' numeri nella stessa frase: il pezzo col valore deve parlare di questa cosa almeno quanto gli altri pezzi coi numeri
         let pezzi = frase.replacingOccurrences(of: #"(?:[,;:]\s+|\s+(?:e|ma|mentre|contro|invece|oppure)\s+)"#, with: "\u{1}", options: .regularExpression).split(separator: "\u{1}").map(String.init)
         let miei = pezzi.filter(ha), altri = pezzi.filter { !ha($0) && Grounding.numbers($0).contains { if case .value(let x) = $0.what { return x > 3 }; return false } }
         let chi = ScriptParser.content(s.soggetto + " " + s.proprieta + " " + s.condizione)
         func lega(_ p: String) -> Int { let w = ScriptParser.content(p); return chi.filter { k in w.contains { ScriptParser.sameWord(k, $0) } }.count }
-        if let a = altri.map(lega).max(), a > miei.map(lega).max() ?? 0 { return "in quella frase \(Numeri.scrivi(v, s.decimali)) e' il numero di un'altra cosa" }
+        if let a = altri.map(lega).max(), a > miei.map(lega).max() ?? 0 { return "in quella frase \(NumeriIt.scrivi(v, s.decimali)) e' il numero di un'altra cosa" }
         return nil
     }
 }

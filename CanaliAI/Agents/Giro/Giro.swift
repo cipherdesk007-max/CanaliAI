@@ -183,7 +183,7 @@ struct Giro: Sendable {
         return y
     }
 
-    /// Quello che dice il testo sta nelle schede? nil = si'. Numeri: solo dalle schede, e della cosa giusta. Nomi: dalle fonti.
+    /// Quello che dice il testo sta nelle schede? nil = si'. NumeriIt: solo dalle schede, e della cosa giusta. Nomi: dalle fonti.
     func problema(_ testo: String, _ l: Lavoro, citate: [String]?, stretto: Bool) -> String? {
         let schede = l.schede ?? [], mie = citate.map { c in schede.filter { c.contains($0.id) } } ?? schede
         let n = Grounding.verify(testo, facts: (mie.isEmpty ? schede : mie).filter { $0.valore != nil }.map(\.fatto), topic: l.domanda).first { $0.hasPrefix("numero") }
@@ -247,12 +247,21 @@ struct Giro: Sendable {
     }
     func soggetti(_ l: Lavoro) -> Compilatore.Soggetti {
         let s = l.spiegazione
-        return Compilatore(catalogo, controllo: controllo).predefiniti(costruttori(l), testo: ([l.domanda] + (s?.mostra ?? []) + (s?.anelli.map(\.testo) ?? []) + (l.schede ?? []).map(\.citazione)).joined(separator: " "))
+        var testi: [String] = [l.domanda]
+        testi += s?.mostra ?? []
+        testi += s?.anelli.map(\.testo) ?? []
+        testi += (l.schede ?? []).map(\.citazione)
+        return Compilatore(catalogo, controllo: controllo).predefiniti(costruttori(l), testo: testi.joined(separator: " "))
     }
     func richiestaAutore(_ l: Lavoro) -> String {
         let s = l.spiegazione, schede = l.schede ?? []
-        return "Domanda: \(l.domanda)\nRisposta: \(s?.risposta ?? "")\nSpiegazione:\n" + (s?.anelli.enumerated().map { "\($0 + 1) \($1.testo) | \($1.fatti.joined(separator: " "))" } ?? []).joined(separator: "\n")
-            + "\nSchede:\n" + schede.map(\.perChiScrive).joined(separator: "\n") + "\n\nELENCO DI QUELLO CHE SI PUO' MOSTRARE\n" + elenco(soggetti(l)) + regole
+        var righe: [String] = ["Domanda: \(l.domanda)", "Risposta: \(s?.risposta ?? "")", "Spiegazione:"]
+        for (i, a) in (s?.anelli ?? []).enumerated() { righe.append("\(i + 1) \(a.testo) | \(a.fatti.joined(separator: " "))") }
+        if s?.anelli.isEmpty ?? true { righe.append("") }
+        righe.append("Schede:")
+        righe.append(schede.map(\.perChiScrive).joined(separator: "\n"))
+        righe += ["", "ELENCO DI QUELLO CHE SI PUO' MOSTRARE", elenco(soggetti(l)) + regole]
+        return righe.joined(separator: "\n")
     }
 
     private func autore(_ l: inout Lavoro, salva: @Sendable (Lavoro) async throws -> Void) async throws {

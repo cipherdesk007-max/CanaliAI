@@ -144,7 +144,7 @@ extension Giro {
         return (out, no.filter { k, _ in restano.contains { $0.id == k } })
     }
     static func riga(_ m: Scena.Immagine) -> String {
-        let a = m.argomenti.sorted { $0.key < $1.key }.map { k, v in " \(k)=" + { switch v { case .numero(let n): Numeri.corto(n); case .siNo(let b): b ? "si" : "no"; case .testo(let t): t; case .fatto(let f): f } }() }.joined()
+        let a = m.argomenti.sorted { $0.key < $1.key }.map { k, v in " \(k)=" + { switch v { case .numero(let n): NumeriIt.corto(n); case .siNo(let b): b ? "si" : "no"; case .testo(let t): t; case .fatto(let f): f } }() }.joined()
         return "\(m.parola) | \(m.parte) | \(m.evento)\(a) | prima: \(m.prima) | dopo: \(m.dopo) | \(m.vista.piano)"
     }
 

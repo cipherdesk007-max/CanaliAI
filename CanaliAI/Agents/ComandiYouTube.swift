@@ -118,7 +118,7 @@ enum ComandoYouTube: Equatable {
         }
         return k
     }
-    private static let nuovaCopertina = "Quella che posso mandare a YouTube e' la copertina scelta nell'Editor: rimandarla non la cambia. Ne vuoi una nuova? Apri il video nell'Editor e in Copertina tocca \"Rifai le copertine\", scrivi altre parole o scegline un'altra delle tre. Poi scrivimi \"metti la copertina all'ultimo video\"."
+    private static let nuovaCopertina = "Quella che posso mandare a YouTube e' la copertina scelta nella scheda Video: rimandarla non la cambia. Ne vuoi una nuova? Apri il video nella scheda Video e in Copertina tocca \"Rifai le copertine\", scrivi altre parole o scegline un'altra delle tre. Poi scrivimi \"metti la copertina all'ultimo video\"."
     private static func capisci(_ messaggio: String) -> ComandoYouTube? {
         guard messaggio.count <= 600 else { return nil }
         let link = LinkReader.links(in: messaggio), t = piega(messaggio)

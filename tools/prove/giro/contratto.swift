@@ -34,5 +34,5 @@ func provaContratto() {
         let c = Set(controllo.controlla(file: dati("scena"), tempi: dati("tempi")).filter(\.blocca).map(\.codice)).sorted()
         ok(p["nome"] as! String, c == p["attesi"] as! [String], "\(c)")
     }
-    ok("numeri all'italiana", Numeri.scrivi(75262.36, 2) == "75.262,36" && Numeri.conUnita(30.07, 0, "%") == "30%" && Numeri.conUnita(0.5367, 2, "kg") == "0,54 kg" && Numeri.leggi("11.000") == 11000 && Numeri.leggi("3,5") == 3.5 && Numeri.leggi("0.3") == 0.3)
+    ok("numeri all'italiana", NumeriIt.scrivi(75262.36, 2) == "75.262,36" && NumeriIt.conUnita(30.07, 0, "%") == "30%" && NumeriIt.conUnita(0.5367, 2, "kg") == "0,54 kg" && NumeriIt.leggi("11.000") == 11000 && NumeriIt.leggi("3,5") == 3.5 && NumeriIt.leggi("0.3") == 0.3)
 }

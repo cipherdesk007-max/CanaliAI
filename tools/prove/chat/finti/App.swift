@@ -226,7 +226,7 @@ actor PromptCollector { private var r: [String: PromptRecord] = [:]; func add(_ 
 // il banco vero (Render/LaboratorioBanco.swift) e' una pagina WebKit: qui risponde sempre no
 struct BancoFinto: BancoLab {
     func apri() async throws { throw BancoFermo(motivo: "qui non c'e' il laboratorio") }
-    func prova(_ r: RichiestaBanco) async -> EsitoBanco { EsitoBanco() }
+    func prova(_ r: RichiestaBanco) async -> EsitoBanco { EsitoBanco(ok: false) }
     func chiudi() async {}
 }
 extension Laboratorio {

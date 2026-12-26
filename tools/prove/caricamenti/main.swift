@@ -30,7 +30,7 @@ func ms(_ n: UInt64) async { try? await Task.sleep(nanoseconds: n * 1_000_000) }
     await s.upload(e)
     prova("due tocchi e un terzo dopo: un caricamento, e lo dice", Y.caricati == ["Epsilon"] && s.errorMessage?.contains("gia' su YouTube") == true)
 
-    // modifiche nell'Editor durante il caricamento
+    // modifiche nella scheda Video durante il caricamento
     let z = v("Zeta"); s.projects.append(z); s.preparaSec = 0.2; Y.caricati = []
     let t = Task { await s.upload(z) }
     await ms(80); s.modifica(z.id) { $0.youtubeTitle = "Zeta nuova" }

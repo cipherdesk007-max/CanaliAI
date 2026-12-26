@@ -8,7 +8,7 @@ struct ProjectsView: View {
         NavigationStack {
             List {
                 if store.projects.isEmpty {
-                    Text("Nessun video. Apri un canale e tocca \"Crea con gli agenti\".").foregroundStyle(.secondary)
+                    Text("Nessun video. Scrivi una domanda in Chat, per esempio \"perche' il cielo e' blu\".").foregroundStyle(.secondary)
                 }
                 ForEach(store.channels) { ch in
                     let items = store.projects.filter { $0.channelId == ch.id }
@@ -35,7 +35,8 @@ struct ProjectsView: View {
                     }
                 }
             }
-            .navigationTitle("Editor")
+            .navigationTitle("Video")
+            .toolbar { ToolbarItem(placement: .topBarTrailing) { Ingranaggio() } }
             .navigationDestination(for: UUID.self) { EditorView(projectId: $0) }
         }
     }

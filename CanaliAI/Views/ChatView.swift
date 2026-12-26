@@ -58,6 +58,7 @@ struct ChatView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) { tastoElenco }
+                ToolbarItem(placement: .topBarTrailing) { Ingranaggio() }
                 if let c = canaleQui {
                     ToolbarItem(placement: .topBarTrailing) {
                         NavigationLink { ChannelSettingsView(channelId: c.id) } label: { Image(systemName: "slider.horizontal.3") }.accessibilityLabel("Impostazioni del canale")
@@ -281,7 +282,8 @@ private struct MessageRow: View {
                     LinkPreview(url: u) { browser = BrowserLink(url: u) }
                 }
                 if let media = message.media {
-                    LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: media.count == 1 ? 1 : 3), spacing: 6) { ForEach(media) { MediaThumb(media: $0, lato: media.count == 1 ? 260 : 100) } }
+                    HStack(spacing: 6) { ForEach(media.prefix(3)) { MediaThumb(media: $0, lato: media.count == 1 ? 260 : 100) } }
+                    HStack(spacing: 6) { ForEach(media.dropFirst(3)) { MediaThumb(media: $0, lato: 100) } }
                 }
                 if let path = message.image, let img = UIImage(contentsOfFile: store.docs.appendingPathComponent(path).path) {
                     Image(uiImage: img).resizable().scaledToFit()

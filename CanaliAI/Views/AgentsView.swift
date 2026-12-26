@@ -4,7 +4,6 @@ struct AgentsView: View {
     @EnvironmentObject var store: AppStore
 
     var body: some View {
-        NavigationStack {
             List {
                 Section {
                     LabeledContent("Motore AI", value: store.engineKind.label)
@@ -46,8 +45,8 @@ struct AgentsView: View {
                     }
                 }
             }
-            .navigationTitle("Agenti")
-        }
+            .navigationTitle("Agenti e autopilota")
+            .navigationBarTitleDisplayMode(.inline)
     }
 }
 
@@ -97,6 +96,7 @@ struct RegistroView: View {
 
 struct SettingsView: View {
     @AppStorage("googleClientId") private var clientId = ""
+    @Environment(\.dismiss) private var chiudi
 
     var body: some View {
         NavigationStack {
@@ -104,6 +104,7 @@ struct SettingsView: View {
                 Section { NavigationLink { RegoleView() } label: { Label("Regole", systemImage: "list.bullet.rectangle") } }
                 Section {
                     NavigationLink { IntelligenzaView() } label: { Label("Intelligenza artificiale", systemImage: "brain") }
+                    NavigationLink { AgentsView() } label: { Label("Agenti e autopilota", systemImage: "cpu") }
                     NavigationLink { SpazioView() } label: { Label("Spazio e pulizia", systemImage: "internaldrive") }
                 }
                 Section {
@@ -124,6 +125,7 @@ struct SettingsView: View {
                 }
             }
             .navigationTitle("Impostazioni")
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Fine") { chiudi() } } }
         }
     }
 }

@@ -341,14 +341,14 @@ extension ChatStore {
             fatto = store.fermaRendering() || fatto
             return fatto ? "Fermo tutto e svuoto la coda." + su : "Non sto facendo niente."
         case .video:
-            if corrente.map(Smistamento.creaVideo) == true { ferma(); return "Fermo il video. Quello che e' gia' scritto resta nell'Editor." }
-            if store.fermaRendering() { return "Fermo il video: resta nell'Editor, pronto da rifare." }
+            if corrente.map(Smistamento.creaVideo) == true { ferma(); return "Fermo il video. Quello che e' gia' scritto resta nella scheda Video." }
+            if store.fermaRendering() { return "Fermo il video: resta nella scheda Video, pronto da rifare." }
             return caricamenti.isEmpty ? "Non sto facendo nessun video." : fermaCaricamenti()
         case .risposta:
             let v = caricoInMano
             if ferma() { return "Mi fermo." + trattieni([v].compactMap { $0 }) }
             if !caricamenti.isEmpty { return fermaCaricamenti() }
-            if store.fermaRendering() { return "Fermo il video: resta nell'Editor, pronto da rifare." + (store.autopilotRunning ? " L'autopilota va avanti: per spegnerlo scrivi \"ferma l'autopilota\"." : "") }
+            if store.fermaRendering() { return "Fermo il video: resta nella scheda Video, pronto da rifare." + (store.autopilotRunning ? " L'autopilota va avanti: per spegnerlo scrivi \"ferma l'autopilota\"." : "") }
             if store.autopilotRunning { let su = trattieni(inSalita(store)); store.stopAutopilot(); return "Autopilota fermato." + su }
             return "Non sto facendo niente."
         }
