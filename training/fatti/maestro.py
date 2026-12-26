@@ -32,8 +32,8 @@ piante e funghi
 elettronica e telefoni
 mare, fiumi, vulcani e montagne
 invenzioni antiche e monumenti'''.split('\n')
-seen_v = {v for f in ('p1_temi.json', 'p1b_temi.json') for t in json.load(open(f)) for v in t['voci']}
-seen_q = [t['id'] for t in json.load(open('p1_temi.json'))] + [x['topic'] for a in ('short', 'lunghi') for x in json.load(open('temi_prova.json'))[a]] + [i['topic'] for i in json.load(open('prova2.json'))] + [t['id'] for t in json.load(open('p1b_temi.json'))] + [t['id'] for t in json.load(open('sei.json'))] + ["Perché il finestrino dell'aereo ha un buco?", "Come si forma l'arcobaleno?", 'Perché le bolle di sapone sono colorate?', 'Come funziona una bussola?', 'Perché sudiamo?', 'Perché Saturno ha gli anelli?']   # le ultime sei: prove della sessione dell'app
+seen_v = {v for f in ('p1_temi.json', 'p1b_temi.json', 'p3c_temi.json') for t in json.load(open(f)) for v in t['voci']}
+seen_q = [t['id'] for f in ('p1_temi.json', 'p3c_temi.json') for t in json.load(open(f))] + [x['topic'] for a in ('short', 'lunghi') for x in json.load(open('temi_prova.json'))[a]] + [i['topic'] for i in json.load(open('prova2.json'))] + [t['id'] for t in json.load(open('p1b_temi.json'))] + [t['id'] for t in json.load(open('sei.json'))] + ["Perché il finestrino dell'aereo ha un buco?", "Come si forma l'arcobaleno?", 'Perché le bolle di sapone sono colorate?', 'Come funziona una bussola?', 'Perché sudiamo?', 'Perché Saturno ha gli anelli?']   # le ultime sei: prove della sessione dell'app
 seen_v |= {v for t in json.load(open('sei.json')) for v in t['voci']} | {'Arcobaleno', 'Bolla di sapone', 'Bussola', 'Sudore', 'Sudorazione', 'Saturno (astronomia)', 'Anelli di Saturno', 'Finestrino'}
 NOTO = "Sei un autore curioso di divulgazione. Rispondi solo con le righe chieste, senza commenti."
 CAUSA = re.compile(r"perch[eé]\b|a causa|grazie a|dovut|in modo (?:che|da)|per effetto|permett|consent|provoc|pertanto|di conseguenza|poich[eé]|serve a|impedi", re.I)
@@ -101,20 +101,48 @@ def utile(t, frasi):
     """Riempitivi e frasi senza senso da sole: difetti veri visti nell'app. Basta uno e l'esempio si butta."""
     o = ask((ESAMINA, f"Domanda: {t['id']}\n\nTesto:\n" + '\n'.join(f'{k}. {f}' for k, f in enumerate(frasi, 1)) + "\n\nScrivi i numeri delle frasi che: non servono a capire la risposta, oppure ripetono una cosa già detta, oppure restano a metà o non si capiscono, oppure sono in un italiano scorretto o innaturale. Solo i numeri separati da virgole. Se vanno tutte bene scrivi: NESSUNA"), 30, 0)
     return o, o.strip().upper().startswith('NESSUNA'), sorted({int(x) for x in re.findall(r'\d+', o) if 1 <= int(x) <= len(frasi)})
+def taglia(t, r, L, via):
+    """Toglie le frasi bocciate, come fa l'app, e rifa' TUTTI i controlli su quello che resta. Mai meno di 5 frasi."""
+    M = [f for k, f in enumerate(L, 1) if k not in via]
+    if not via or len(M) < 5 or p1.difetti_frasi([(f, []) for f in M], t)[0]: return False
+    g, c, a, _ = controlla(t, None, M)
+    if not a: return False
+    u, b, _ = utile(t, M)
+    if b: r.update(frasi=M, giudizio=g, cit=c, utile=u, ok=True, tagliate=[L[k - 1] for k in via]); r['giri'].append(dict(testo='', difetti=[]))
+    return b
 def copioni(n):
     kw = dict(top_p=0.8, top_k=20)
     def one(t):
         r = dict(catena2=ask(p1.catena2(t), 320, 0.3, **kw)); r['giri'] = []; prev = D = None
-        for g in range(4):
+        for g in range(3):
             o = ask(p1.frasi(t, r['catena2'], D and D[:6], prev), 420, 0.5, g, **kw); F = p1.leggi_frasi(o, t); D, _ = p1.difetti_frasi(F, t); L = [f for f, _ in F]
             D += [f'parola inesistente: {w}' for w in inesistenti(L, t)]; prev = o[:1800]; r['giri'].append(dict(testo=o, difetti=D))
             if D: continue
             r['frasi'] = L; r['giudizio'], r['cit'], a, male = controlla(t, None, L); r['utile'], b, inutili = utile(t, L); r['ok'] = a and b
-            if r['ok']: break
+            if r['ok'] or taglia(t, r, L, sorted(set(male) | set(inutili))): break
             # si riscrive sapendo quale frase non regge: il controllo resta lo stesso, severo
             D = [f'la fonte non dice questo: "{L[k - 1]}"' for k in male] + [f'frase inutile, ripetuta o scritta male: "{L[k - 1]}"' for k in inutili if k not in male] or ['chi legge non capisce la risposta alla domanda']; r['giri'][-1]['difetti'] = D
         return r
+    TT = {t['id']: t for t in J('domande')}
+    def recupera(k):   # i copioni gia' scritti e bocciati per una o due frasi
+        r = J('copioni')[k]; t = TT[k]
+        for g in reversed(r['giri'][:]):
+            L = [f for f, _ in p1.leggi_frasi(g['testo'], t)]; via = [i for i, f in enumerate(L, 1) if any(f in d for d in g['difetti'])]
+            if any(not d.startswith(('la fonte non dice', 'frase inutile')) for d in g['difetti']): continue
+            i = r['giri'].index(g); q = dict(r, giri=r['giri'][:i + 1])
+            if taglia(t, q, L, via): return q
+        return {}
+    C = J('copioni', {}); rec = go('recuperati', [(k, k) for k, r in C.items() if not r.get('ok') and k in TT], recupera); C.update({k: v for k, v in rec.items() if v}); W('copioni', C); print('recuperati', sum(bool(v) for v in rec.values()), 'su', len(rec), flush=True)
     R = go('copioni', [(t['id'], t) for t in J('domande')[:n]], one); print('senza difetti', sum('frasi' in r for r in R.values()), 'tenuti', sum(bool(r.get('ok')) for r in R.values()), 'su', len(R))
+def catene(_):
+    """Anche la catena e' un esempio: ogni passo deve essere retto dalle frasi che cita."""
+    TT = {t['id']: t for t in J('domande')}
+    def one(k):
+        t = TT[k]; P_ = [(re.sub(r'\s*\[[^\]]*\]\s*', ' ', l).strip(), [int(x) for b in re.findall(r'\[([^\]]*)\]', l) for x in re.findall(r'\d+', b) if 1 <= int(x) <= len(t['facts'])]) for l in J('copioni')[k]['catena2'].split('\n') if re.match(r'\s*\d+[.)]', l)]
+        if len(P_) < 2 or any(not c for _, c in P_): return dict(o='', ok=False)
+        o = ask((ESAMINA, '\n\n'.join(f"{i}. Fonte: " + ' '.join(f"({t['facts'][x - 1][0]}) {t['facts'][x - 1][1]}" for x in c) + '\n   Frase: ' + re.sub(r'^\d+[.)]\s*', '', f) for i, (f, c) in enumerate(P_, 1)) + "\n\nPer ogni numero: la Frase dice solo cose che la sua Fonte dice? Attento a cause, direzioni, quantità, confronti e a chi fa che cosa. Una riga per numero: numero | SÌ oppure NO"), 100, 0)
+        g = righe(o); return dict(o=o, ok=all(re.match('S[ÌI]', g.get(i, '')) for i in range(1, len(P_) + 1)))
+    R = go('catene', [(k, k) for k, r in J('copioni').items() if r.get('ok') and k in TT], one); print('catene rette', sum(r['ok'] for r in R.values()), 'su', len(R))
 def porta(n):
     T = J('domande')[:n]
     def prova(t, q):
@@ -151,7 +179,7 @@ def monta(_):
     for k, r in J('copioni', {}).items():
         if not r.get('ok') or k not in T: continue
         t, g = T[k], r['giri']; pulito = '\n'.join(f"{f} | {', '.join(map(str, c)) or 0}" for f, c in zip(r['frasi'], r['cit']))   # citazioni ricontrollate, non quelle scritte di getto
-        add('spiegatore', k, p1.catena2(t), r['catena2']); add('autore', k, p1.frasi(t, r['catena2']), pulito)
+        J('catene', {}).get(k, {}).get('ok') and add('spiegatore', k, p1.catena2(t), r['catena2']); add('autore', k, p1.frasi(t, r['catena2']), pulito)
         if len(g) > 1: add('riparatore', k, p1.frasi(t, r['catena2'], g[-2]['difetti'][:6], g[-2]['testo'].strip()[:1800]), pulito)
     for k, r in J('porta', {}).items():
         t = T.get(k)
