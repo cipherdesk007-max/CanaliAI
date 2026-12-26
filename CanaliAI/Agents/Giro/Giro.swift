@@ -87,7 +87,11 @@ struct Giro: Sendable {
         guard catalogo.adatti(l.domanda).isEmpty, catalogo.adatti(Set(l.fonti.map(\.titolo)).joined(separator: " ")).isEmpty else { return }
         throw ErroreGiro.nonSo(catalogo.nonSo(cosa(l.domanda)))
     }
-    func cosa(_ domanda: String) -> String { Grounding.keywords(domanda).first ?? domanda }
+    /// "Come si forma la grandine?": la cosa e' la grandine, non "forma".
+    func cosa(_ domanda: String) -> String {
+        let k = Grounding.keywords(domanda)
+        return k.first { $0.range(of: #"^(?:form|funzion|nasc|esist|succed|avvien|divent)"#, options: .regularExpression) == nil } ?? k.first ?? domanda
+    }
 
     // MARK: Spiegatore e Autore
 
