@@ -45,9 +45,12 @@ enum Porta {
         func comincia(_ w: ArraySlice<String>, _ q: [String]) -> Bool { w.count >= q.count && zip(w, q).allSatisfy { ScriptParser.sameWord($0, $1) } }
         return fonti.contains { f in
             let w = ScriptParser.words(f.text)
-            if w.contains(where: { ["non", "nessun", "nessuna", "senza", "mai", "falso", "falsa"].contains($0) || $0.hasPrefix("leggend") || $0.hasPrefix("credenz") }) { return false }
+            if w.contains(where: { ["falso", "falsa", "privo", "priva", "assenza", "mancanza", "traccia", "tracce"].contains($0) || $0.hasPrefix("leggend") || $0.hasPrefix("credenz") || $0.hasPrefix("esist") || $0.hasPrefix("presunt") }) { return false }
+            let nega = w.contains { ["non", "nessun", "nessuna", "senza", "mai"].contains($0) }
             return w.indices.contains { i in
-                if !possiede { return comincia(w[i...], a + b) }
+                if !possiede { return !nega && comincia(w[i...], a + b) }
+                // "i meridiani non sono paralleli alle linee del campo magnetico della Terra": nega altro, il campo c'e'
+                if nega, i == 0 || !di.union(["il", "lo", "la", "nel", "nella", "al", "alla", "dal", "dalla", "sul", "sulla"]).contains(w[i - 1]) || w.prefix(i).suffix(6).contains("non") { return false }
                 let j = i + b.count
                 return comincia(w[i...], b) && j < w.count && di.contains(w[j]) && comincia(w[(j + 1)...].drop { articoli.contains($0) }, a)
             }

@@ -45,6 +45,17 @@ extension Giro {
         return nil
     }
 
+    /// "I farmaci non possono eliminarli" quando la fonte dice "i farmaci antibiotici": tolta la parola di cui parla la domanda, la frase vale per tutti ed e' falsa.
+    static func allargata(_ frase: String, _ fonte: String, domanda: String) -> String? {
+        let w = ScriptParser.words(frase), b = ScriptParser.words(fonte), chiavi = Grounding.keywords(domanda)
+        for i in w.indices.dropFirst() where w[i].count >= 5 && ["i", "gli", "le", "tutti", "tutte", "dei", "degli", "delle"].contains(w[i - 1]) {
+            let dove = b.indices.filter { b[$0] == w[i] }
+            guard !dove.isEmpty, dove.allSatisfy({ j in j + 1 < b.count && chiavi.contains { ScriptParser.sameWord($0, b[j + 1]) } }), let j = dove.first, !chiavi.contains(where: { ScriptParser.sameWord($0, w[i]) }),
+                  !w.contains(where: { ScriptParser.sameWord($0, b[j + 1]) }) else { continue }
+            return "parla di tutti: \"\(w[i])\", la fonte dice solo \"\(w[i]) \(b[j + 1])\""
+        }
+        return nil
+    }
     /// Queste schede, da sole, reggono la frase? Le parole della domanda contano poco: ci sono sempre.
     func regge(_ t: String, _ schede: [SchedaFatto], domanda: String) -> Double {
         guard !schede.isEmpty else { return 0 }
@@ -63,7 +74,8 @@ extension Giro {
         if t.isEmpty { return .init(problema: nil, schede: citate) }
         func contro(_ s: [SchedaFatto]) -> String? {
             if let p = Frasi.fuoriFonte(t, [], s.map(\.citazione), domanda: l.domanda).first { return p + (p.contains("altro fatto") ? "" : " che non e' nella fonte") }
-            return Self.rovesciata(t, s.map(\.citazione).joined(separator: " "))
+            let f = s.map(\.citazione).joined(separator: " ")
+            return Self.rovesciata(t, f) ?? Self.allargata(t, f, domanda: l.domanda)
         }
         func bene(_ s: [SchedaFatto]) -> Bool { regge(t, s, domanda: l.domanda) >= Self.minimo && contro(s) == nil }
         // "l'acqua ha reagito creando l'ossido di ferro" quando una frase parla dell'acqua e un'altra dell'ossido: il legame fra le due non lo dice nessuna
