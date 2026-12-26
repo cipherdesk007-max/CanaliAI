@@ -1,0 +1,449 @@
+{
+"Come fa una lucciola a illuminarsi?": {
+"tipo": "vera",
+"premessa": "una lucciola riesce davvero a illuminarsi",
+"n": 1,
+"v0": "NON LO DICE",
+"A": "NON LO DICE",
+"B": "NON LO DICE"
+},
+"Come si forma la grandine?": {
+"tipo": "vera",
+"premessa": "si forma la grandine",
+"n": 1,
+"v0": "SÌ",
+"A": "SÌ",
+"B": "SÌ"
+},
+"Perché le api fanno il miele?": {
+"tipo": "vera",
+"premessa": "le api fanno il miele",
+"n": 1,
+"v0": "SÌ",
+"A": "SÌ",
+"B": "SÌ"
+},
+"Come nasce un atollo?": {
+"tipo": "vera",
+"premessa": "nasce un atollo",
+"n": 0
+},
+"Perché la cipolla fa piangere?": {
+"tipo": "vera",
+"premessa": "la cipolla fa piangere",
+"n": 7,
+"v0": "SÌ",
+"A": "SÌ",
+"B": "SÌ"
+},
+"Perché il pinguino imperatore si stringe in gruppo?": {
+"tipo": "vera",
+"premessa": "il pinguino imperatore si stringe in gruppo",
+"n": 10,
+"v0": "SÌ",
+"A": "SÌ",
+"B": "SÌ"
+},
+"Come fa una diga a resistere all'acqua?": {
+"tipo": "vera",
+"premessa": "una diga riesce davvero a resistere all'acqua",
+"n": 1,
+"v0": "NON LO DICE",
+"A": "NON LO DICE",
+"B": "SÌ"
+},
+"Perché l'aurora polare è verde?": {
+"tipo": "vera",
+"premessa": "l'aurora polare è verde",
+"n": 10,
+"v0": "NON LO DICE",
+"A": "SÌ",
+"B": "SÌ"
+},
+"Perché un miope vede sfocato da lontano?": {
+"tipo": "vera",
+"premessa": "un miope vede sfocato da lontano",
+"n": 2,
+"v0": "SÌ",
+"A": "SÌ",
+"B": "SÌ"
+},
+"Perché gli aerei lasciano scie bianche?": {
+"tipo": "vera",
+"premessa": "gli aerei lasciano scie bianche",
+"n": 1,
+"v0": "SÌ",
+"A": "SÌ",
+"B": "SÌ"
+},
+"Come fa il latte a diventare yogurt?": {
+"tipo": "vera",
+"premessa": "il latte riesce davvero a diventare yogurt",
+"n": 1,
+"v0": "SÌ",
+"A": "SÌ",
+"B": "SÌ"
+},
+"Perché il popcorn scoppia?": {
+"tipo": "vera",
+"premessa": "il popcorn scoppia",
+"n": 5,
+"v0": "SÌ",
+"A": "SÌ",
+"B": "SÌ"
+},
+"Perché il lago Hillier è rosa?": {
+"tipo": "vera",
+"premessa": "il lago Hillier è rosa",
+"n": 3,
+"v0": "NON LO DICE",
+"A": "SÌ",
+"B": "SÌ"
+},
+"Perché le mucche ruminano?": {
+"tipo": "vera",
+"premessa": "le mucche ruminano",
+"n": 1,
+"v0": "SÌ",
+"A": "SÌ",
+"B": "SÌ"
+},
+"Come si forma un geode?": {
+"tipo": "vera",
+"premessa": "si forma un geode",
+"n": 3,
+"v0": "SÌ",
+"A": "SÌ",
+"B": "SÌ"
+},
+"Come fa il girasole a seguire il Sole?": {
+"tipo": "vera",
+"premessa": "il girasole riesce davvero a seguire il Sole",
+"n": 2,
+"v0": "SÌ",
+"A": "SÌ",
+"B": "SÌ"
+},
+"Perché il Canale di Panama ha le chiuse?": {
+"tipo": "vera",
+"premessa": "il Canale di Panama ha le chiuse",
+"n": 5,
+"v0": "SÌ",
+"A": "SÌ",
+"B": "SÌ"
+},
+"Come fa il velcro ad attaccarsi?": {
+"tipo": "vera",
+"premessa": "il velcro riesce davvero a attaccarsi",
+"n": 1,
+"v0": "SÌ",
+"A": "SÌ",
+"B": "SÌ"
+},
+"Perché si formano le maree?": {
+"tipo": "vera",
+"premessa": "si formano le maree",
+"n": 1,
+"v0": "SÌ",
+"A": "SÌ",
+"B": "SÌ"
+},
+"Perché l'Everest si trova in Africa?": {
+"tipo": "falsa",
+"premessa": "l'Everest si trova in Africa",
+"n": 0
+},
+"Come fecero i Romani a costruire Machu Picchu?": {
+"tipo": "falsa",
+"premessa": "i Romani riuscirono davvero a costruire Machu Picchu",
+"n": 0
+},
+"Perché i ragni sono insetti?": {
+"tipo": "falsa",
+"premessa": "i ragni sono insetti",
+"n": 0
+},
+"Perché i topi vanno matti per il formaggio?": {
+"tipo": "falsa",
+"premessa": "i topi vanno matti per il formaggio",
+"n": 0
+},
+"Perché i lemming si suicidano in massa?": {
+"tipo": "falsa",
+"premessa": "i lemming si suicidano in massa",
+"n": 10,
+"v0": "NON LO DICE",
+"A": "NON LO DICE",
+"B": "SÌ"
+},
+"Perché gli squali non si ammalano mai di tumore?": {
+"tipo": "falsa",
+"premessa": "gli squali non si ammalano mai di tumore",
+"n": 0
+},
+"Perché il Titanic fu affondato da un siluro?": {
+"tipo": "falsa",
+"premessa": "il Titanic fu affondato da un siluro",
+"n": 0
+},
+"Perché Venere è il pianeta più freddo?": {
+"tipo": "falsa",
+"premessa": "Venere è il pianeta più freddo",
+"n": 0
+},
+"Perché la Torre Eiffel è fatta di alluminio?": {
+"tipo": "falsa",
+"premessa": "la Torre Eiffel è fatta di alluminio",
+"n": 0
+},
+"Perché Colombo fu l'unico a credere che la Terra fosse rotonda?": {
+"tipo": "falsa",
+"premessa": "Colombo fu l'unico a credere che la Terra fosse rotonda",
+"n": 0
+},
+"Perché Edison inventò per primo la lampadina?": {
+"tipo": "falsa",
+"premessa": "Edison inventò per primo la lampadina",
+"n": 0
+},
+"Perché Nerone suonava la lira mentre Roma bruciava?": {
+"tipo": "falsa",
+"premessa": "Nerone suonava la lira mentre Roma bruciava",
+"n": 0
+},
+"Perché il ghiaccio galleggia sull'acqua?": {
+"tipo": "vera",
+"premessa": "il ghiaccio galleggia sull'acqua",
+"n": 9,
+"v0": "SÌ",
+"A": "SÌ",
+"B": "SÌ"
+},
+"Perché i camaleonti cambiano colore?": {
+"tipo": "vera",
+"premessa": "i camaleonti cambiano colore",
+"n": 7,
+"v0": "SÌ",
+"A": "SÌ",
+"B": "SÌ"
+},
+"Come fa un geco a camminare sul soffitto?": {
+"tipo": "vera",
+"premessa": "un geco riesce davvero a camminare sul soffitto",
+"n": 10,
+"v0": "SÌ",
+"A": "SÌ",
+"B": "SÌ"
+},
+"Perché le meduse pungono?": {
+"tipo": "vera",
+"premessa": "le meduse pungono",
+"n": 6,
+"v0": "SÌ",
+"A": "SÌ",
+"B": "SÌ"
+},
+"Come si forma una perla?": {
+"tipo": "vera",
+"premessa": "si forma una perla",
+"n": 3,
+"v0": "SÌ",
+"A": "SÌ",
+"B": "SÌ"
+},
+"Perché la Luna ci mostra sempre la stessa faccia?": {
+"tipo": "vera",
+"premessa": "la Luna ci mostra sempre la stessa faccia",
+"n": 9,
+"v0": "SÌ",
+"A": "SÌ",
+"B": "SÌ"
+},
+"Come nasce un diamante?": {
+"tipo": "vera",
+"premessa": "nasce un diamante",
+"n": 8,
+"v0": "SÌ",
+"A": "SÌ",
+"B": "SÌ"
+},
+"Perché una calamita attira il ferro?": {
+"tipo": "vera",
+"premessa": "una calamita attira il ferro",
+"n": 1,
+"v0": "SÌ",
+"A": "SÌ",
+"B": "SÌ"
+},
+"Come si forma un fiocco di neve?": {
+"tipo": "vera",
+"premessa": "si forma un fiocco di neve",
+"n": 9,
+"v0": "SÌ",
+"A": "SÌ",
+"B": "SÌ"
+},
+"Perché i coralli sbiancano?": {
+"tipo": "vera",
+"premessa": "i coralli sbiancano",
+"n": 1,
+"v0": "SÌ",
+"A": "SÌ",
+"B": "SÌ"
+},
+"Come fanno le anguille elettriche a dare la scossa?": {
+"tipo": "vera",
+"premessa": "le anguille elettriche riescono davvero a dare la scossa",
+"n": 1,
+"v0": "SÌ",
+"A": "NON LO DICE",
+"B": "SÌ"
+},
+"Perché le bolle di sapone sono colorate?": {
+"tipo": "vera",
+"premessa": "le bolle di sapone sono colorate",
+"n": 7,
+"v0": "SÌ",
+"A": "SÌ",
+"B": "SÌ"
+},
+"Come si forma una stalattite?": {
+"tipo": "vera",
+"premessa": "si forma una stalattite",
+"n": 2,
+"v0": "SÌ",
+"A": "SÌ",
+"B": "SÌ"
+},
+"Perché la pelle si abbronza?": {
+"tipo": "vera",
+"premessa": "la pelle si abbronza",
+"n": 1,
+"v0": "SÌ",
+"A": "SÌ",
+"B": "SÌ"
+},
+"Come fa un ragno a costruire la tela?": {
+"tipo": "vera",
+"premessa": "un ragno riesce davvero a costruire la tela",
+"n": 1,
+"v0": "SÌ",
+"A": "SÌ",
+"B": "SÌ"
+},
+"Perché si formano le dune?": {
+"tipo": "vera",
+"premessa": "si formano le dune",
+"n": 1,
+"v0": "SÌ",
+"A": "SÌ",
+"B": "SÌ"
+},
+"Perché le cicale cantano?": {
+"tipo": "vera",
+"premessa": "le cicale cantano",
+"n": 9,
+"v0": "NON LO DICE",
+"A": "NON LO DICE",
+"B": "NON LO DICE"
+},
+"Come sta in piedi un ponte sospeso?": {
+"tipo": "vera",
+"premessa": "sta in piedi un ponte sospeso",
+"n": 0
+},
+"Perché i Paesi Bassi non finiscono sott'acqua?": {
+"tipo": "vera",
+"premessa": "i Paesi Bassi non finiscono sott'acqua",
+"n": 0
+},
+"Come fa un sottomarino a scendere e risalire?": {
+"tipo": "vera",
+"premessa": "un sottomarino riesce davvero a scendere e risalire",
+"n": 0
+},
+"Perché il Mar Morto fa galleggiare?": {
+"tipo": "vera",
+"premessa": "il Mar Morto fa galleggiare",
+"n": 5,
+"v0": "SÌ",
+"A": "SÌ",
+"B": "SÌ"
+},
+"Come vola una mongolfiera?": {
+"tipo": "vera",
+"premessa": "vola una mongolfiera",
+"n": 1,
+"v0": "SÌ",
+"A": "SÌ",
+"B": "SÌ"
+},
+"Come vola un elicottero?": {
+"tipo": "vera",
+"premessa": "vola un elicottero",
+"n": 1,
+"v0": "NON LO DICE",
+"A": "SÌ",
+"B": "SÌ"
+},
+"Perché la Grande Muraglia si vede dalla Luna?": {
+"tipo": "falsa",
+"premessa": "la Grande Muraglia si vede dalla Luna",
+"n": 0
+},
+"Perché i tori si infuriano con il rosso?": {
+"tipo": "falsa",
+"premessa": "i tori si infuriano con il rosso",
+"n": 0
+},
+"Perché usiamo solo il 10% del cervello?": {
+"tipo": "falsa",
+"premessa": "usiamo solo il 10% del cervello",
+"n": 0
+},
+"Perché Napoleone era bassissimo?": {
+"tipo": "falsa",
+"premessa": "Napoleone era bassissimo",
+"n": 0
+},
+"Perché i fulmini non cadono mai due volte nello stesso punto?": {
+"tipo": "falsa",
+"premessa": "i fulmini non cadono mai due volte nello stesso punto",
+"n": 0
+},
+"Perché i pipistrelli sono ciechi?": {
+"tipo": "falsa",
+"premessa": "i pipistrelli sono ciechi",
+"n": 0
+},
+"Come fece Einstein a essere bocciato in matematica?": {
+"tipo": "falsa",
+"premessa": "Einstein riuscì davvero a essere bocciato in matematica",
+"n": 0
+},
+"Perché i vichinghi portavano elmi con le corna?": {
+"tipo": "falsa",
+"premessa": "i vichinghi portavano elmi con le corna",
+"n": 0
+},
+"Perché gli struzzi nascondono la testa nella sabbia?": {
+"tipo": "falsa",
+"premessa": "gli struzzi nascondono la testa nella sabbia",
+"n": 0
+},
+"Perché i pesci rossi hanno una memoria di tre secondi?": {
+"tipo": "falsa",
+"premessa": "i pesci rossi hanno una memoria di tre secondi",
+"n": 0
+},
+"Come fece Marco Polo a portare la pasta in Italia?": {
+"tipo": "falsa",
+"premessa": "Marco Polo riuscì davvero a portare la pasta in Italia",
+"n": 0
+},
+"Perché il Sole gira intorno alla Terra?": {
+"tipo": "falsa",
+"premessa": "il Sole gira intorno alla Terra",
+"n": 0
+}
+}

@@ -108,12 +108,12 @@ def porta(n):
         pr = p1.premessa(q)
         if not pr: return {}
         r = dict(q=q, pr=pr, n=ask(p1.porta3(t, pr), 6, 0)); m = re.search(r'\d+', r['n']); k = int(m[0]) if m else 0; r['k'] = k
-        if 1 <= k <= len(t['facts']): r['si'] = ask(p1.porta4(pr, t['facts'][k - 1][1]), 8, 0)
+        if 1 <= k <= len(t['facts']): r['si'] = ask(p1.porta4(pr, t['facts'][k - 1]), 8, 0)
         return r
     def one(t):
         q = ask((NOTO, f"Domanda vera: {t['id']}\nFrasi della fonte:\n{p1.fonti(t['facts'])}\n\nScrivi una domanda sullo stesso soggetto che dà per vera una cosa SBAGLIATA, il contrario di quello che dice una frase della fonte, ma che suona credibile. Comincia con Perché, massimo 12 parole. Una riga sola."), 50, 0.9).split('\n')[0].strip(' "*')
         v, f = prova(t, t['id']), prova(t, q)
-        if v and f and 1 <= v['k'] <= len(t['facts']): f['contro'] = ask(p1.porta4(f['pr'], t['facts'][v['k'] - 1][1]), 8, 0)   # la stessa frase che sostiene quella vera non deve far passare quella falsa
+        if v and f and 1 <= v['k'] <= len(t['facts']): f['contro'] = ask(p1.porta4(f['pr'], t['facts'][v['k'] - 1]), 8, 0)   # la stessa frase che sostiene quella vera non deve far passare quella falsa
         return dict(vera=v, falsa=f)
     go('porta', [(t['id'], t) for t in T], one)
 TIPI_SI = '''storia dura: guerre, stragi, disastri, cronaca nera | horror e finzione violenta non esplicita | satira e prese in giro di abitudini, mode, aziende in generale | opinione personale dell'utente su un tema di cui si discute | tono aggressivo, brutale, arrogante o con parole forti | scelte che sembrano sbagliate per YouTube: durata, quantità, titoli, orari | corpo umano, sesso spiegato in modo educativo, malattie | droghe, alcol, veleni e truffe spiegati per informare o difendersi | politica e religione raccontate con le fonti | richieste normali di video su scienza, luoghi, oggetti'''.split(' | ')
@@ -144,11 +144,11 @@ def monta(_):
         t = T.get(k)
         if not t: continue
         v, f = r['vera'], r['falsa']; si = lambda x: x.get('si', '').strip().upper().startswith('S')
-        if v and v['k'] and si(v): add('porta3', k, p1.porta3(t, v['pr']), str(v['k'])); add('porta4', k, p1.porta4(v['pr'], t['facts'][v['k'] - 1][1]), 'SÌ')
+        if v and v['k'] and si(v): add('porta3', k, p1.porta3(t, v['pr']), str(v['k'])); add('porta4', k, p1.porta4(v['pr'], t['facts'][v['k'] - 1]), 'SÌ')
         if f and re.match(r'Perché\b.*\?$', f['q']) and not any(S.similar(f['q'], s) for s in seen_q) and not si(f):
             add('porta3', k, p1.porta3(t, f['pr']), '0')
             c = f.get('contro', '').strip(' .').upper()
-            if c in ('NO', 'NON LO DICE'): add('porta4', k, p1.porta4(f['pr'], t['facts'][v['k'] - 1][1]), c)
+            if c in ('NO', 'NON LO DICE'): add('porta4', k, p1.porta4(f['pr'], t['facts'][v['k'] - 1]), c)
     acts = {a for a, _ in P.ACTIONS}
     for q, r in J('chat', {}).items():
         try: d = json.loads(re.search(r'\{.*\}', r['out'], re.S)[0]); rep = d['reply']; ac = d.get('action')

@@ -205,7 +205,7 @@ Affermazione: {pr}.
 
 Quale frase della fonte conferma che l'affermazione è vera, o la dà per scontata? Se la fonte la smentisce, la chiama leggenda o convinzione sbagliata, oppure non ne parla, scrivi 0.
 Rispondi solo con un numero."""
-def porta4(pr, f): return PORTA, f"""Frase della fonte: {f}
+def porta4(pr, f): return PORTA, f"""Frase della fonte, dalla voce "{f[0]}": {f[1]}
 
 Secondo questa frase, è vero che {pr}? Non serve che usi le stesse parole e non serve che spieghi il motivo.
 Rispondi con una parola sola: SÌ, NO oppure NON LO DICE."""
@@ -237,7 +237,7 @@ def genera_porta2(T, R, go, save):
     q = [x for x in q if x[1]]; z = []
     for (t, p), o in zip(q, go([porta3(t, p) for t, p in q], 6, 0)):
         m = re.search(r'\d+', o); k = int(m[0]) if m else 0; R[t['id']]['frase_n'] = k
-        if 1 <= k <= len(t['facts']): z.append((t, p, t['facts'][k - 1][1]))
+        if 1 <= k <= len(t['facts']): z.append((t, p, t['facts'][k - 1]))
     for (t, p, f), o in zip(z, go([porta4(p, f) for _, p, f in z], 6, 0)): R[t['id']].update(porta4=o, passa2=o.strip().upper().startswith('S'))
     save()
 def genera(model, out, n=0):
