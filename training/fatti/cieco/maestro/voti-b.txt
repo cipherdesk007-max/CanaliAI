@@ -1,0 +1,60 @@
+1 A 0 1 7.5 chiaro e parlato; "tutti gli zuccheri" un po' esagerato
+1 B 0 1 7 corretto; RI "Il latte vaccino è quello più comunemente utilizzato"
+2 A 0 1 8 breve, chiaro e completo; RI lieve l'ultima frase
+2 B 0 1 6.5 corretto ma ripete tre volte la salita del mercurio
+3 A 0 0 4.5 passaggi slegati, non dice da dove vengono i cristalli; NS "Le pareti interne permettono lo sviluppo di cristalli"
+3 B 0 1 6 spiega bolle e fluidi caldi; "una guscio" sgrammaticato, finale ripetuto
+4 A 1 1 4 "Se la velocità supera il limite, viene emesso un avviso": inventato; il resto è chiaro
+4 B 1 1 3 "Il sistema calcola la velocità solo se il limite di velocità è superato": capovolto; inventati anche gli avvisi inviati ai veicoli
+5 A 1 1 3.5 "i nastri tessili di supporto vengono tagliati per creare i piccoli denti": falso, si trancia il metallo; ripetitivo
+5 B 0 0 4.5 manca il cursore, quindi NS "un percorso ad Y"; RI "La risposta è un sistema di denti"
+6 A 0 1 8 catena causale chiara, finale un po' ripetuto
+6 B 0 1 5.5 NS "viene riscaldato prima di cuocere"; "la guscio"; ripete l'acqua che bolle
+7 A 0 1 8 risponde bene e in modo naturale
+7 B 1 1 4 "concentrare la sostanza fino al 23%": il 23% è l'acqua che resta, non la concentrazione; il resto è buono
+8 A 1 1 4 "l'immagine nitida si forma a una distanza finita e non all'infinito": confonde immagine e punto remoto; IN "cinquantocentimetri"
+8 B 0 1 6 corretto ma tecnico e ripetuto; IN "focare" per mettere a fuoco
+9 A 0 0 0 nessun copione
+9 B 0 1 7 corretto e ordinato, tono un po' da manuale
+10 A 0 1 5.5 scorrevole ma è più storia che funzionamento
+10 B 1 0 3.5 "La navigazione notturna ha reso insufficienti i semplici fuochi di legna": nella fonte i fuochi nascono proprio per la notte; elenco storico
+11 A 1 0 3 "Questa massa viene fissata a una certa profondità nel terreno": si fissa lo strumento, non la massa
+11 B 0 1 6.5 principio giusto; NS "la quantità varia nel tempo"
+12 A 0 1 6.5 chiaro; dà per certa una causa ancora discussa, finale ripetuto
+12 B 0 1 5.5 "il lago è un'acqua salata" goffo; RI "Il risultato finale è un'acqua rosa molto evidente"
+13 A 1 1 3 "Il design sferico evita perdite, permettendo un notevole incremento": inventato; RI ritardo sul mercato
+13 B 1 1 4 "Questo permette un notevole incremento della corrente": falso, fuori contesto; RI uso domestico
+14 A 0 1 4.5 NS "Ha scoperto che i fiori": manca chi; troppo scarno
+14 B 0 1 6 meccanismo ben spiegato ma NS "ha scoperto" senza soggetto; "come due ganci" impreciso
+15 A 0 1 6.5 chiaro ma finale ripetuto; RI "potenza pronta per muovere veicoli o navi"
+15 B 0 1 7 compatto e corretto, un po' rigido
+16 A 1 1 3.5 "l'ago punti verso il nord geografico": è il nord magnetico; ripete tre volte
+16 B 1 1 4 "l'ago magnetico si posiziona verso il nord geografico": è il nord magnetico; resto corretto
+17 A 1 0 2 "La roccia si trasforma in una scogliera": falso, la costruiscono i coralli
+17 B 0 1 6.5 spiega bene; "si affonda" goffo; RI sabbia e origine del nome
+18 A 0 1 7 breve e chiaro, manca la discesa
+18 B 0 1 5.5 capibile ma ripetuto; "all'altra piano" sgrammaticato
+19 A 0 1 5 parla solo del vento e non del freddo; NS la frase sul centro della testuggine
+19 B 1 1 3.5 "Questo strato d'aria funziona solo se tutti si ammassano": inventato; RI "Non volano"
+20 A 1 1 4 "La temperatura è bassa perché la pressione dell'aria diminuisce istantaneamente": mescola due fenomeni diversi
+20 B 1 1 4 "La rapida diminuzione della temperatura esterna": l'aria esterna è già fredda, è rapida la condensazione
+21 A 0 1 7 chiaro e ordinato, limitato alle dighe a gravità
+21 B 0 1 5.5 corretto nel complesso ma ripete peso e attrito; la forma citata senza spiegarla
+22 A 0 1 6.5 corretto ma telegrafico
+22 B 0 1 7.5 catena chiara e parlata; RI l'ultima frase
+23 A 1 1 3.5 "servono a gestire la differenza di altezza tra i due oceani": falso, il dislivello è del canale; NS "acque troppo alte o basse"
+23 B 1 1 4 "Per superare questo ostacolo, le navi devono scendere gradualmente": prima devono salire; finale copiato e ripetuto
+24 A 0 1 7 chiaro, frasi spezzate e finale ripetuto
+24 B 0 1 7 scorrevole e completo; RI l'ultima frase
+25 A 0 1 5.5 spiega la reazione; RI "Il tutto avviene perché i lampiridi appartengono a una famiglia", causa che non regge
+25 B 0 1 7.5 corretto e conciso, un po' tecnico
+26 A 0 1 6.5 ordinato e corretto, ma non dice come cresce il ghiaccio
+26 B 1 0 3 "Gli aggregati di ghiaccio si uniscono durante la caduta formando grandi chicchi": inventato; ordine confuso
+27 A 0 1 7.5 catena causale chiara; "una sostanza chiamata auxine" stona
+27 B 0 1 7 corretto, un po' astratto; "diverso dai lati" goffo
+28 A 1 1 3.5 "si disperde nell'aria perché è idrosolubile": capovolto, l'acqua ne riduce la volatilità; RI finale
+28 B 0 1 6 spiega bene; "si rompe una cellula" goffo, frase dell'acqua copiata, finale ripetuto
+29 A 1 0 3 "sopravvivono in natura senza essere scoperti": inventato; termini tecnici non spiegati
+29 B 0 0 4 copiato dalla fonte, da manuale; manca il masticare con calma al sicuro
+30 A 0 1 6 risponde ma si ripete; NS "Tale forza è sufficiente a produrre effetti giganteschi"
+30 B 0 1 4.5 NS la domanda iniziale "e non una volta al giorno?"; "la gravità spinge" goffo; troppo sulle baie
