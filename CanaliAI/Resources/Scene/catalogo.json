@@ -1,6 +1,6 @@
 {
  "versione": 1,
- "impronta": "625e07f0e3dfea79",
+ "impronta": "f6490a0e8403d9b8",
  "piani": {
   "intero": {
    "copre": 0.25
@@ -544,7 +544,7 @@
     "restitui",
     "rimand",
     "sparpagli",
-    "deviat",
+    "devia",
     "rifra",
     "rifratt"
    ],
@@ -804,7 +804,6 @@
    "suono": null,
    "parole": [
     "sollev",
-    "porta via",
     "trascin"
    ],
    "premette": {
@@ -2260,18 +2259,18 @@
       "vene",
       "vena",
       "capillari",
-      "arterie"
+      "arterie",
+      "sangue"
      ],
      "dicono": {
       "gonfia": [
        "arross",
-       "rosso",
-       "rossa",
        "rossore"
       ],
       "scorre": [
        "afflu",
-       "arriva"
+       "arriva",
+       "passa"
       ]
      }
     },
@@ -2297,10 +2296,11 @@
        "luce": {
         "tipo": "scelta",
         "valori": [
+         "bianca",
          "ultravioletta",
          "rossa"
         ],
-        "predefinito": "ultravioletta"
+        "predefinito": "bianca"
        }
       },
       "assorbe": {
@@ -2318,8 +2318,7 @@
         "tipo": "scelta",
         "valori": [
          "blu"
-        ],
-        "predefinito": "blu"
+        ]
        }
       }
      },
@@ -2351,8 +2350,7 @@
      "dicono": {
       "riempie": [
        "fabbric",
-       "scur",
-       "colora"
+       "scurisc"
       ]
      }
     },
@@ -2362,7 +2360,8 @@
       "avvicina": {},
       "allontana": {},
       "sorvola": {}
-     }
+     },
+     "parole": []
     },
     "sudore": {
      "dice": "le gocce di sudore",
@@ -2416,7 +2415,9 @@
     "pelle",
     "sudore",
     "peli",
-    "abbronzatura"
+    "abbronzatura",
+    "vene",
+    "arrossire"
    ],
    "giro": [
     "epidermide",
@@ -2697,7 +2698,8 @@
       "allontana": {},
       "sorvola": {},
       "libera": {}
-     }
+     },
+     "parole": []
     },
     "vapore": {
      "dice": "il vapore d'acqua che esce dalla foglia",
@@ -3202,9 +3204,13 @@
       "sorvola": {},
       "moltiplica": {}
      },
-     "parole": [
-      "virus"
-     ]
+     "parole": [],
+     "dicono": {
+      "moltiplica": [
+       "moltiplic",
+       "riproduc"
+      ]
+     }
     }
    },
    "stati": {
@@ -3347,10 +3353,13 @@
       "sorvola": {},
       "moltiplica": {}
      },
-     "parole": [
-      "batteri",
-      "batterio"
-     ]
+     "parole": [],
+     "dicono": {
+      "moltiplica": [
+       "moltiplic",
+       "riproduc"
+      ]
+     }
     }
    },
    "stati": {},
@@ -3384,7 +3393,8 @@
    "parole": [
     "batterio",
     "batteri",
-    "germi"
+    "germi",
+    "antibiotico"
    ],
    "giro": [
     "corpo",
@@ -3554,7 +3564,6 @@
        "viaggi",
        "corre",
        "arriva",
-       "parte",
        "manda",
        "raggiung",
        "porta"
@@ -3748,7 +3757,6 @@
    ],
    "dice": "una molecola d'acqua",
    "parole": [
-    "acqua",
     "molecola",
     "h2o"
    ],
@@ -3886,7 +3894,9 @@
       "fuoco",
       "fornello",
       "acqua",
-      "fondo"
+      "fondo",
+      "pentola",
+      "fornello"
      ]
     },
     "bolle": {
@@ -4189,7 +4199,8 @@
    "dice": "bolle di sapone",
    "parole": [
     "bolla",
-    "sapone",
+    "bolla di sapone",
+    "bolle di sapone",
     "schiuma"
    ],
    "scheda_visiva": {
@@ -4271,15 +4282,9 @@
      "parole": [
       "atomo",
       "aghetti",
+      "magnetini",
       "calamite"
-     ],
-     "dicono": {
-      "allinea": [
-       "gira",
-       "stessa",
-       "punt"
-      ]
-     }
+     ]
     }
    },
    "stati": {},
@@ -4481,7 +4486,7 @@
     "fiocco",
     "fiocchi",
     "cristallo di neve",
-    "ghiaccio"
+    "cristalli di ghiaccio"
    ],
    "scheda_visiva": {
     "semplificato": [
@@ -4571,6 +4576,7 @@
      "dicono": {
       "scorre": [
        "muov",
+       "moviment",
        "gira",
        "rimescol"
       ]
@@ -4815,7 +4821,6 @@
      "dicono": {
       "libera": [
        "manda",
-       "parte",
        "partono",
        "irragg"
       ]
@@ -5187,6 +5192,7 @@
       "avvicina": {},
       "allontana": {},
       "sorvola": {},
+      "riempie": {},
       "evapora": {}
      },
      "parole": [
@@ -5195,6 +5201,12 @@
       "mari"
      ],
      "dicono": {
+      "riempie": [
+       "era",
+       "erano",
+       "scorrev",
+       "antic"
+      ],
       "evapora": [
        "scompar",
        "spari",
@@ -5319,15 +5331,15 @@
      "parole": [
       "griglia",
       "ghiaccio",
-      "esagoni",
-      "struttura",
-      "spazio",
-      "acqua"
+      "esagoni"
      ],
      "dicono": {
       "raffredda": [
        "rallent",
-       "lega",
+       "raffredd",
+       "congel",
+       "gela",
+       "ghiaccia",
        "legan",
        "ordin"
       ],
@@ -5423,7 +5435,15 @@
       "avvicina": {},
       "allontana": {},
       "sorvola": {},
-      "rimbalza": {}
+      "rimbalza": {
+       "luce": {
+        "tipo": "scelta",
+        "valori": [
+         "blu"
+        ],
+        "predefinito": "blu"
+       }
+      }
      },
      "parole": [
       "raggi",
@@ -5852,7 +5872,8 @@
      },
      "dicono": {
       "apre": [
-       "tagli"
+       "tagli",
+       "coltell"
       ]
      }
     },
@@ -5866,7 +5887,6 @@
      },
      "parole": [
       "mela",
-      "polpa",
       "marrone",
       "enzimi",
       "superficie"
@@ -5907,7 +5927,8 @@
       "avvicina": {},
       "allontana": {},
       "sorvola": {}
-     }
+     },
+     "parole": []
     }
    },
    "stati": {},
@@ -6124,10 +6145,7 @@
       "solleva": {}
      },
      "parole": [
-      "grasso",
-      "sporco",
       "palline",
-      "acqua",
       "micella"
      ],
      "dicono": {

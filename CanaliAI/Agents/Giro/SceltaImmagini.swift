@@ -9,12 +9,16 @@ extension Giro {
     /// I soggetti di questo video: quelli della domanda, poi delle voci lette, poi quelli nominati da almeno due frasi. Al massimo quattro (contratto).
     func soggettiVideo(_ l: Lavoro, _ frasi: [FraseDetta]) -> (sog: Compilatore.Soggetti, domanda: Set<String>) {
         let usate = Set(frasi.flatMap(\.citate)), titoli = Set((l.schede ?? []).filter { usate.contains($0.id) }.map(\.titolo)).sorted()
-        let a = Array(catalogo.adatti(l.domanda).prefix(3)), b = catalogo.adatti(titoli.joined(separator: " "))
+        let a = Array(catalogo.scelti(l.domanda).prefix(3)), b = catalogo.scelti(titoli.joined(separator: " "))
         var conta: [String: Int] = [:]
-        for f in frasi { for n in catalogo.adatti(f.testo) { conta[n, default: 0] += 1 } }
+        let coperti = catalogo.scelti(frasi.map(\.testo).joined(separator: " "), fra: a)
+        for f in frasi { for n in catalogo.adatti(f.testo) where coperti.contains(n) { conta[n, default: 0] += 1 } }
         let c = conta.filter { $0.value >= 2 }.sorted { $0.value != $1.value ? $0.value > $1.value : $0.key < $1.key }.map(\.key)
-        let nomi = Array((a + b + c).reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }.prefix(4))
-        return (Compilatore(catalogo, controllo: controllo).predefiniti(nomi, testo: ([l.domanda] + frasi.map(\.testo)).joined(separator: " ")), Set(a))
+        // una vasca d'acqua serve se la domanda parla dell'acqua; "l'acqua di Marte" non sta in un recipiente
+        let luogo = a.contains { catalogo.costruttori[$0]?.scalaVera == true }, chiesti = Set(catalogo.scelti(l.domanda))
+        func serve(_ n: String) -> Bool { catalogo.costruttori[n]?.soloSeChiesto != true || (chiesti.contains(n) && !luogo) }
+        let nomi = Array((a + b + c).filter(serve).reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }.prefix(4))
+        return (Compilatore(catalogo, controllo: controllo).predefiniti(nomi, testo: ([l.domanda] + frasi.map(\.testo)).joined(separator: " ")), Set(a.filter(serve)))
     }
 
     /// Le cose nominate dalla frase, la piu' vicina per prima.
@@ -29,7 +33,9 @@ extension Giro {
             guard let c = catalogo.costruttori[s.costruttore] else { continue }
             let intero = trova(c.parole.filter { domanda.contains(n) || !Catalogo.vaghe.contains($0) } + s.parametri.values.compactMap { if case .testo(let t) = $0 { t } else { nil } }.flatMap { $0.split(whereSeparator: { "._".contains($0) }).map(String.init) })
             // "la pelle" e' il soggetto pelle, non quella di un polpastrello: vince chi porta il nome della cosa
-            func altrui(_ w: String) -> Bool { sog.contains { $0.nome != n && $0.sog.costruttore != s.costruttore && Catalogo.nomina($0.sog.costruttore, pulita(w)) } }
+            func altrui(_ w: String) -> Bool { !Catalogo.nomina(s.costruttore, pulita(w)) && sog.contains { $0.nome != n && $0.sog.costruttore != s.costruttore && Catalogo.nomina($0.sog.costruttore, pulita(w)) } }
+            // la frase nomina un altro soggetto della domanda e non questo: parla di quello
+            if intero.isEmpty, sog.contains(where: { x in x.nome != n && domanda.contains(x.nome) && !trova((catalogo.costruttori[x.sog.costruttore]?.parole ?? []).filter { !Catalogo.vaghe.contains($0) }).isEmpty }) { continue }
             for p in catalogo.parti(s) {
                 guard let q = catalogo.parte(s, p), case let sa = comp.sicuri(q, frase: frase, di: s), !sa.isEmpty else { continue }
                 // la frase dice una cosa che questa parte sa far succedere ("lascia passare l'aria"): vale piu' di una parte solo nominata
@@ -37,11 +43,17 @@ extension Giro {
                 if p == "insieme" { if let w = intero.first(where: { !altrui($0) }) { out.append(.init(nome: n, parte: p, parola: w, punti: 2 + succede, sicura: domanda.contains(n), dice: c.dice)) }; continue }
                 // "la luce rossa" non parla dei globuli rossi: di un nome in due parole conta la prima, l'aggettivo da solo no
                 let cosa = p.split(separator: "_").first.map(String.init) ?? p, nome = p.contains("_") && trova([cosa]).isEmpty
-                let suoi = nome ? [] : trova(p.split(whereSeparator: { "._".contains($0) }).map(String.init)), detti = nome ? [] : trova(ScriptParser.content(q.dice).filter { $0.count >= 5 && !vuota($0) })
+                let suoi = (nome ? [] : trova(p.split(whereSeparator: { "._".contains($0) }).map(String.init))), altri = trova(q.parole ?? []), detti = nome || q.parole != nil ? [] : trova(ScriptParser.content(q.dice).filter { $0.count >= 5 && !vuota($0) })
                 // "il nucleo di Edinger-Westphal" non e' quello della cellula: un pezzo vale se il suo soggetto e' della domanda o lo nomina la frase
-                guard let w = suoi.first ?? detti.first, domanda.contains(n) || !intero.isEmpty else { continue }
+                guard domanda.contains(n) || !intero.isEmpty else { continue }
+                // "la pelle arrossisce": la parte non e' nominata, ma il verbo e' proprio il suo
+                func verbo() -> String? {
+                    guard succede > 0, !frase.hasSuffix("?"), !intero.isEmpty, let d = q.dicono else { return nil }
+                    return parole.first { x in d.contains { e, r in sa.contains(e) && r.contains { ScriptParser.fold(pulita(x)).hasPrefix($0) } } }
+                }
+                guard let w = suoi.first ?? altri.first ?? detti.first ?? verbo() else { continue }
                 if altrui(w) { continue }
-                out.append(.init(nome: n, parte: p, parola: w, punti: Set(suoi).count * 3 + Set(detti).count + succede, sicura: domanda.contains(n), dice: comp.chiama(q, p) + " (" + c.dice + ")"))
+                out.append(.init(nome: n, parte: p, parola: w, punti: Set(suoi).count * 3 + Set(altri).subtracting(suoi).count * 2 + Set(detti).count + succede, sicura: domanda.contains(n), dice: comp.chiama(q, p) + " (" + c.dice + ")"))
             }
         }
         return Array(out.enumerated().sorted { a, b in a.element.sicura != b.element.sicura ? a.element.sicura : a.element.punti != b.element.punti ? a.element.punti > b.element.punti : a.offset < b.offset }.map(\.element).prefix(4))
@@ -125,6 +137,7 @@ extension Giro {
         }; i += k }
         rinforza(&tutte, F, sog)
         comp.dueNelleLunghe(&tutte, F.map(\.testo), sog)
+        comp.giraViste(&tutte, F.map(\.testo), sog)
         i = 0
         var fatti = 0
         for k in tagli {
@@ -160,10 +173,10 @@ extension Compilatore {
     /// Gli eventi che si possono far vedere senza dire niente di piu' della frase. Vuoto = questa parte non si puo' mostrare qui.
     /// `tutta`: la parte e' tutto quello che si vede.
     func sicuri(_ q: Catalogo.Parte?, frase: String, soloCamera: Bool = false, tutta: Bool = false, di s: Scena.Soggetto? = nil) -> [String] {
-        let nega = ScriptParser.words(frase).contains { ["non", "senza", "mai", "invece"].contains($0) }
         func puo(_ e: String) -> Bool { q.map { argomenti($0, e, frase: frase, di: s) != nil } ?? false }
         // un verbo negato, o un evento che vuole altri dati, non si mostra: farebbe vedere il contrario o una cosa inventata
-        let detti = soloCamera || nega ? [] : (q?.eventi.keys.sorted() ?? []).filter { e in catalogo.eventi[e]?.tipo == "stato" && catalogo.detto(e, in: frase) }
+        // (quale verbo e' negato lo guarda `quando`). Se la frase ne dice piu' d'uno, prima quello detto prima.
+        let detti = soloCamera ? [] : (q?.eventi.keys.sorted() ?? []).compactMap { e in catalogo.eventi[e]?.tipo == "stato" ? catalogo.quando(e, in: frase, di: q).map { (e, $0) } : nil }.sorted { ($0.1, $0.0) < ($1.1, $1.0) }.map(\.0)
         return (detti + (soloCamera || tutta ? [] : ["accende"]) + ["avvicina", "allontana", "sorvola"]).filter(puo)
     }
     /// La storia dei colori di tutto il video: di che colore e' adesso ogni soggetto, da quali e' gia' passato, da quale si parte.
@@ -172,7 +185,16 @@ extension Compilatore {
         guard let P = q.eventi[e] else { return nil }
         var out: [String: String] = [:]
         let w = ScriptParser.words(frase.replacingOccurrences(of: "buco", with: "foro"))
-        for (k, p) in P where p.obbligatorio {
+        // di che colore e' la luce lo dice la frase; se dice un colore che qui non e' vero (la foglia non assorbe il verde), l'evento non si offre
+        if let p = P["luce"], p.tipo == "scelta" {
+            let detti = Set(Self.coloriLuce.filter { r, _ in w.contains { $0.hasPrefix(r) } }.map(\.value)), v = p.valori ?? []
+            if detti.isEmpty { if p.obbligatorio { return nil } }
+            else {
+                guard let x = v.filter({ $0.components(separatedBy: "_e_").allSatisfy(detti.contains) }).max(by: { $0.count < $1.count }) else { return nil }
+                out["luce"] = x
+            }
+        }
+        for (k, p) in P where p.obbligatorio && k != "luce" {
             guard p.tipo == "parte", let s else { return nil }
             let r = catalogo.parti(s).filter { x in (p.fra ?? []).contains { Catalogo.combacia(x, $0) } }
             let dette = r.filter { x in x.split(separator: ".").allSatisfy { y in w.contains { Catalogo.nomina(ScriptParser.fold(String(y)), $0) } } }
@@ -181,6 +203,7 @@ extension Compilatore {
         }
         return out
     }
+    private static let coloriLuce = ["ross": "rossa", "blu": "blu", "azzurr": "blu", "verd": "verde", "bianc": "bianca", "ultraviolett": "ultravioletta", "uv": "ultravioletta", "giall": "gialla", "aranci": "arancio", "viola": "viola"]
     func nativo(_ s: Scena.Soggetto) -> String { if case .testo(let x)? = catalogo.costruttori[s.costruttore]?.stati["colore"]?.predefinito { x } else { "" } }
     struct Colori {
         var futuri: [String] = [], frase = 0, ora: [String: String] = [:], visti: [String: Set<String>] = [:], partenza: [String: String] = [:]
@@ -199,14 +222,16 @@ extension Compilatore {
     private static let cambia = #"\b(?:divent\w*|trasform\w*|assum\w*|vira(?:no|re)?|cambia\w*|pass(?:a|ano|are)|tinge|tingono|colora(?:no)?|rend(?:e|ono)|color[ei]|colorazione|appar\w*|compa\w*)\b"#
     /// La frase dice un colore ("diventano rosse") e il soggetto lo sa prendere: si vede succedere, non basta accendere la parte. Mai sulla domanda, mai all'indietro.
     private func cambiaColore(_ o: Giro.Opzione, _ s: Scena.Soggetto, frase: String, _ C: inout Colori) -> RigaCopione.Immagine? {
-        let nega = ScriptParser.words(frase).contains { ["non", "senza", "mai", "invece"].contains($0) }, t = ScriptParser.fold(frase)
+        let nega = ScriptParser.words(frase).contains { ["non", "senza", "mai"].contains($0) }, t = ScriptParser.fold(frase)
         guard !nega, !o.parola.isEmpty, !frase.hasSuffix("?") else { return nil }
         for p in catalogo.parti(s).sorted() {
             guard let q = catalogo.parte(s, p), let v = q.eventi["trasforma"]?["colore"]?.valori else { continue }
             let nativo = nativo(s)
             // i colori nominati, nell'ordine in cui si dicono
             func detti(_ f: String) -> [String] {
-                let w = ScriptParser.fold(f).split(whereSeparator: { !$0.isLetter }).map(String.init)
+                var w = ScriptParser.fold(f).split(whereSeparator: { !$0.isLetter }).map(String.init)
+                // "assorbe la luce rossa": e' rossa la luce, non la foglia
+                for i in w.indices where w[..<i].suffix(3).contains(where: { x in ["luce", "raggi", "lunghezz", "onda", "onde"].contains { x.hasPrefix($0) } }) { w[i] = "" }
                 func parola(_ c: String) -> Int? { let r = String(c.dropLast()); return w.firstIndex { (p: String) -> Bool in p.count > 3 && p.count <= c.count + 1 && p.hasPrefix(r) } }
                 var out: [(nome: String, a: Int)] = []
                 for x in Set(v + [nativo]).sorted() where !x.isEmpty {
@@ -253,12 +278,31 @@ extension Compilatore {
             tutte[j] = qui < meta ? [m, due] : [due, m]
         }
     }
+    /// La stessa Terra o lo stesso vaso sei volte di fila sembrano un fermo immagine: quando la frase parla del soggetto e basta, si guardano a turno le sue parti.
+    /// Non tocca mai una frase che nomina la parte che si vede, ne' un'immagine in cui succede qualcosa.
+    func giraViste(_ tutte: inout [[RigaCopione.Immagine]], _ frasi: [String], _ sog: Soggetti) {
+        var viste: [String: [String]] = [:]
+        for j in tutte.indices { for i in tutte[j].indices {
+            let m = tutte[j][i], n = String(m.parte.prefix { $0 != "." }), p = String(m.parte.dropFirst(n.count + 1))
+            guard let s = sog.first(where: { $0.nome == n })?.sog, let giro = catalogo.costruttori[s.costruttore]?.giro, !giro.isEmpty else { continue }
+            let gia = viste[n] ?? [], w = ScriptParser.content(frasi[j]), q = catalogo.parte(s, p)
+            let nominata = p != "insieme" && (p.split(separator: "_").map(String.init) + (q?.parole ?? [])).contains { x in w.contains { Catalogo.nomina(ScriptParser.fold(x), $0) } }
+            guard catalogo.eventi[m.evento]?.tipo == "camera", gia.contains(p), !nominata || Array(gia.suffix(3)) == [p, p, p] else { viste[n] = gia + [p]; continue }
+            // la meno vista, mai quella di prima
+            let prove = giro.filter { x in x != gia.last && catalogo.parte(s, x) != nil }
+            guard let x = prove.min(by: { a, b in gia.filter { $0 == a }.count < gia.filter { $0 == b }.count }) else { viste[n] = gia + [p]; continue }
+            let nome = catalogo.parte(s, x).map { chiama($0, x) } ?? x
+            tutte[j][i].parte = n + "." + x; tutte[j][i].evento = "avvicina"; tutte[j][i].argomenti = [:]; tutte[j][i].vista = ["medio"]
+            tutte[j][i].prima = String("\(nome), da lontano".prefix(80)); tutte[j][i].dopo = String("\(nome), da vicino".prefix(80))
+            viste[n] = gia + [x]
+        } }
+    }
     /// Un'immagine semplice e sicura: l'evento che la frase dice, se quella parte lo sa fare, se no si accende o si guarda da vicino. Mai due volte di fila la stessa.
     func semplice(_ o: Giro.Opzione, frase: String, _ sog: Soggetti, dopo prima: RigaCopione.Immagine?, soloCamera: Bool = false, colori: inout Colori) -> RigaCopione.Immagine {
         let parte = o.nome + "." + o.parte, s = sog.first { $0.nome == o.nome }?.sog, q = s.flatMap { catalogo.parte($0, o.parte) }
         if !soloCamera, Self.diventa(ScriptParser.fold(frase)), let s, let m = cambiaColore(o, s, frase: frase, &colori) { return m }
         let pigmento = !soloCamera && !frase.hasSuffix("?") ? q?.diventa : nil
-        if let c = pigmento, let q, let e = q.eventi.keys.sorted().first(where: { catalogo.spiega(evento: $0) && catalogo.detto($0, in: frase) }), sicuri(q, frase: frase).contains(e), colori.passa(o.nome, a: c, nativo: s.flatMap { nativo($0) } ?? "") {
+        if let c = pigmento, let q, let e = q.eventi.keys.sorted().first(where: { catalogo.spiega(evento: $0) && catalogo.detto($0, in: frase, di: q) }), sicuri(q, frase: frase).contains(e), colori.passa(o.nome, a: c, nativo: s.flatMap { nativo($0) } ?? "") {
             return .init(parola: ParolaForte.buona(o.parola) ? o.parola : ParolaForte.scegli(frase) ?? o.parola, parte: parte, evento: e, argomenti: [:], prima: String("\(chiama(q, o.parte)), prima".prefix(80)), dopo: String("\(chiama(q, o.parte)): \(Self.nome(evento: e))".prefix(80)), vista: ["medio"])
         }
         if !soloCamera, let s, let m = cambiaColore(o, s, frase: frase, &colori) { return m }

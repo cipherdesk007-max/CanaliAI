@@ -6,9 +6,42 @@ extension Catalogo {
     /// Questo soggetto sa far vedere almeno una cosa che succede?
     func spiega(costruttore n: String) -> Bool { costruttori[n].map { c in c.spiega ?? c.parti.values.contains { $0.eventi.keys.contains(where: spiega(evento:)) } } ?? false }
     /// La frase dice questo evento, con la sua parola o con una di quelle del catalogo ("riflettono" -> rimbalza)?
-    func detto(_ e: String, in frase: String) -> Bool {
-        let w = ScriptParser.words(frase), c = ScriptParser.content(frase)
-        return c.contains { Self.nomina(ScriptParser.fold(e), $0) } || (eventi[e]?.parole ?? []).contains { r in w.contains { $0.hasPrefix(r) } }
+    /// `di`: certe parole valgono solo per una parte ("si agitano" scalda le molecole, non un vetro).
+    func detto(_ e: String, in frase: String, di q: Parte? = nil) -> Bool { quando(e, in: frase, di: q) != nil }
+    /// A che parola lo dice (nil = non lo dice, o lo nega: "non passa" non fa passare niente).
+    func quando(_ e: String, in frase: String, di q: Parte? = nil) -> Int? {
+        let w = ScriptParser.words(frase), nome = ScriptParser.fold(e), radici = (eventi[e]?.parole ?? []) + (q?.dicono?[e] ?? [])
+        let si = w.indices.filter { i in
+            if radici.contains(where: { w[i].hasPrefix($0) }) { return true }
+            guard !ScriptParser.content(w[i]).isEmpty, Self.nomina(nome, w[i]) else { return false }
+            // "la forma della foglia", "a forma di": un nome, non una cosa che succede
+            return i == 0 || !w[i].hasPrefix("form") || !["la", "una", "di", "in", "a", "sua", "stessa", "questa", "le", "delle", "della"].contains(w[i - 1])
+        }
+        return si.isEmpty ? nil : Self.affermate(frase, si).first
+    }
+    /// Delle parole a questi posti, quelle che la frase non nega. "Non" vale fino alla virgola, a un "ma", o a "e lo/la/li/le/si" ("non assorbe il verde e lo riflette").
+    static func affermate(_ frase: String, _ posti: [Int]) -> [Int] {
+        var w: [String] = [], pausa: Set<Int> = []
+        for t in frase.split(whereSeparator: \.isWhitespace) { w += ScriptParser.words(String(t)); if let u = t.last, ",;:.!?".contains(u) { pausa.insert(w.count) } }
+        let stacca: Set<String> = ["ma", "mentre", "perche", "quando", "quindi", "cosi", "pero", "poiche"]
+        func inizio(_ i: Int) -> Int {
+            var a = i
+            while a > 0, !pausa.contains(a), !stacca.contains(w[a - 1]) { if a + 1 <= i, w[a - 1] == "e", ["lo", "la", "li", "le", "si"].contains(w[a]) { return a }; a -= 1 }
+            return a
+        }
+        return posti.filter { i in
+            guard i < w.count else { return true }
+            let a = inizio(i)
+            return !(a..<i).contains { k in
+                switch w[k] {
+                case "non": !(k + 1 < w.count && ["solo", "soltanto"].contains(w[k + 1]))
+                case "mai", "ne": true
+                case "senza": i - k <= 4
+                case "invece": k + 1 < w.count && ["di", "che"].contains(w[k + 1])
+                default: false
+                }
+            }
+        }
     }
 }
 
@@ -38,10 +71,10 @@ extension Giro {
             if si * 5 >= n * ControlloScena.spieganoSuCinque { return }
             guard let k = mie[j].firstIndex(where: { !catalogo.spiega(evento: $0.evento) }), !mie[j].contains(where: { catalogo.spiega(evento: $0.evento) }), !frasi[j].testo.hasSuffix("?") else { continue }
             let nome = String(mie[j][k].parte.prefix { $0 != "." })
-            guard let s = sog.first(where: { $0.nome == nome })?.sog, !ScriptParser.words(frasi[j].testo).contains(where: { ["non", "senza", "mai", "invece"].contains($0) }) else { continue }
+            guard let s = sog.first(where: { $0.nome == nome })?.sog, !ScriptParser.words(frasi[j].testo).contains(where: { ["non", "senza", "mai"].contains($0) }) else { continue }
             let vicine = frasi[j - 1].testo.hasSuffix("?") ? "" : frasi[j - 1].testo
             for p in [String(mie[j][k].parte.dropFirst(nome.count + 1))] {
-                guard let q = catalogo.parte(s, p), let e = q.eventi.keys.sorted().first(where: { e in catalogo.spiega(evento: e) && e != "trasforma" && !(q.eventi[e]!.values.contains(where: \.obbligatorio)) && catalogo.detto(e, in: vicine) }), q.diventa == nil else { continue }
+                guard let q = catalogo.parte(s, p), let e = q.eventi.keys.sorted().first(where: { e in catalogo.spiega(evento: e) && e != "trasforma" && !(q.eventi[e]!.values.contains(where: \.obbligatorio)) && catalogo.detto(e, in: vicine, di: q) && Compilatore(catalogo).argomenti(q, e, frase: vicine, di: s) != nil }), q.diventa == nil else { continue }
                 mie[j][k].parte = nome + "." + p; mie[j][k].evento = e; mie[j][k].argomenti = [:]; mie[j][k].vista = [Compilatore.pianoPer(e)]
                 mie[j][k].prima = String("\(Compilatore(catalogo).chiama(q, p)), prima".prefix(80)); mie[j][k].dopo = String("\(Compilatore(catalogo).chiama(q, p)): \(Self.nome(evento: e))".prefix(80))
                 break

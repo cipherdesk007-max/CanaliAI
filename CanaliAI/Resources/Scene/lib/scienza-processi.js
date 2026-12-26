@@ -110,7 +110,7 @@ function terra(o, K, g) {
   } };
 }
 function pianeta(o, K) {
-  return { pezzi: { ruggine: [o.S], polvere: [o.fx.nubi], acqua: [o.S] }, passo(x, t) { o.fx.uRug.value = x.fatto('ruggine', 'ricopre') ? x('ruggine', 'ricopre') : 1; o.fx.uAcq.value = x.fatto('acqua', 'evapora') ? 1 - x('acqua', 'evapora') : x.vede('acqua') ? 1 : 0; const p = x('polvere', 'scorre'); o.fx.nubi.visible = p > 0.001; o.fx.uPol.value = p; void t; } };
+  return { pezzi: { ruggine: [o.S], polvere: [o.fx.nubi], acqua: [o.S] }, passo(x, t) { o.fx.uRug.value = x.fatto('ruggine', 'ricopre') ? x('ruggine', 'ricopre') : 1; o.fx.uAcq.value = x.fatto('acqua', 'evapora') && !(x('acqua', 'evapora') < 1 && x('acqua', 'riempie') < 1 && x.fatto('acqua', 'riempie')) ? 1 - x('acqua', 'evapora') : x('acqua', 'riempie'); const p = x('polvere', 'scorre'); o.fx.nubi.visible = p > 0.001; o.fx.uPol.value = p; void t; } };
 }
 function sole(o, K, g) {
   const n = 26, R = raggi(K, n, 0.014), D = caso(K, n, (i, r) => { const a = (i / n) * TAU + 0.1 * r(); return [V(Math.cos(a), Math.sin(a), 0.25 * (r() - 0.5)).normalize(), 0.5 + 0.5 * r()]; }); g.add(...R.pezzi);
