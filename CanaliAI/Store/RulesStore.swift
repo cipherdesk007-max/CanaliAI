@@ -1,51 +1,120 @@
+import Combine
 import Foundation
+import SwiftUI
 
-/// Le regole scritte dall'utente nella finestra del Mac ("Niente luci al neon", "Frasi piu' corte"…).
-/// Il Mac le copia col cavo in Documents/canaliai-regole.json: {"v": 1, "testo": "...", "regole": ["...", ...]}.
-/// "testo" e' il blocco gia' pronto da mettere in fondo alle istruzioni, identico a quello usato nell'addestramento.
+/// Il quaderno delle regole dell'agente, sul disco. Quello vero e' Documents/canaliai-regole-mie.json; con il Mac si scambia
+/// Documents/canaliai-regole.json (training/pc/dati.py): {"v": 2, "testo": "...", "regole": ["..."], "vietate": ["..."], "voci": [...]}.
+/// "testo" e "regole" sono le generali accese, come li leggono i programmi del Mac piu' vecchi; "voci" e' tutto, e si unisce
+/// nei due versi: per ogni regola vale la modifica piu' recente e nessuna si perde.
 ///
-/// Per chi scrive le istruzioni degli agenti:
-///   RulesStore.testo            il blocco pronto, "" se non ci sono regole
-///   RulesStore.regole           le regole una per una (per i controlli in codice, es. RuleBook)
-///   RulesStore.aggiungi(a:)     istruzioni + blocco; se il blocco c'e' gia' non lo ripete
-/// `RuledEngine` lo fa gia' per ogni domanda al modello: gli agenti non devono fare niente.
-enum RulesStore {
-    /// Il blocco del Mac inizia sempre cosi': serve a non aggiungerlo due volte (stesso controllo di dati.py).
-    static let segno = "REGOLE DELL'UTENTE"
+/// `RuledEngine` mette le regole in ogni domanda al modello: gli agenti non devono fare niente.
+@MainActor
+final class RulesStore: ObservableObject {
+    static let shared = RulesStore()
+    @Published private(set) var libro = LibroRegole()
 
-    private struct File: Decodable { var testo: String?; var regole: [String]? }
+    nonisolated static let mio = "canaliai-regole-mie.json", colMac = "canaliai-regole.json"
+    nonisolated static var cartella: URL { FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0] }
+    private struct FileMac: Codable {
+        var v = 2
+        var testo: String? = nil, regole: [String]? = nil
+        /// Accese ma contro le protezioni: il Mac non le deve insegnare al modello.
+        var vietate: [String]? = nil
+        var voci: [VoceFile]? = nil
+    }
+    /// In lettura una voce che non si capisce si salta.
+    private struct VoceFile: Codable {
+        var r: Regola?
+        init(_ r: Regola) { self.r = r }
+        init(from d: Decoder) throws { r = try? Regola(from: d) }
+        func encode(to e: Encoder) throws { try r?.encode(to: e) }
+    }
+    /// Il file del Mac com'era l'ultima volta: se e' uguale non c'e' niente da unire.
+    private var visto: Data?
+    /// I canali collegati, per ritrovare le regole di uno collegato di nuovo.
+    var canali: () -> [(id: String, nome: String)] = { [] }
 
-    static var url: URL {
-        FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("canaliai-regole.json")
+    private init() { avvia() }
+
+    /// Legge dal disco e collega le regole a chi scrive i video. Si puo' richiamare (copia di riserva rimessa a posto).
+    func avvia() {
+        let f = Self.cartella.appendingPathComponent(Self.mio)
+        if let d = try? Data(contentsOf: f) {
+            if let l = try? JSONDecoder().decode(LibroRegole.self, from: d) { libro = l } else { Aggiornamento.rovinato(Self.mio) }
+        }
+        visto = nil
+        RegoleVive.collega()
+        RegoleVive.fonte = { Self.copia.vive($0) }
+        Self.copia.metti(libro)
+        unisciColMac()
+    }
+    /// La copia rimessa dopo un guaio non cancella le regole scritte nel frattempo: si uniscono.
+    func riprendiDallaCopia() {
+        let ora = libro
+        avvia()
+        cambia { $0.unisci(ora.voci); if $0.passi.isEmpty { $0.passi = ora.passi } }
     }
 
-    private static func leggi() -> File? {
-        (try? Data(contentsOf: url)).flatMap { try? JSONDecoder().decode(File.self, from: $0) }
+    /// Ogni cambio passa di qui.
+    @discardableResult
+    func cambia<T>(_ f: (inout LibroRegole) -> T) -> T {
+        unisciColMac()
+        var l = libro
+        let r = f(&l)
+        if l != libro { libro = l; salva() }
+        return r
+    }
+    private func salva() {
+        Self.copia.metti(libro)
+        if let d = try? JSONEncoder().encode(libro) { try? d.write(to: Self.cartella.appendingPathComponent(Self.mio), options: .atomic) }
+        scriviPerIlMac()
     }
 
-    static var regole: [String] { leggi()?.regole ?? [] }
-
-    static var testo: String {
-        let t = (leggi()?.testo ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-        return String(t.prefix(4000))   // il contesto del telefono e' piccolo: il Mac mette gia' un limite, questo e' di riserva
+    /// Il Mac puo' aver cambiato il file col cavo: si guarda prima di ogni lavoro e quando si apre la pagina.
+    func unisciColMac() {
+        let f = Self.cartella.appendingPathComponent(Self.colMac)
+        var l = libro
+        if let d = try? Data(contentsOf: f) {
+            if d != visto, let x = try? JSONDecoder().decode(FileMac.self, from: d) {
+                if let v = x.voci { l.unisci(v.compactMap(\.r)) } else { l.unisciVecchio(x.regole ?? []) }
+            }
+            visto = d
+        }
+        let c = canali()
+        if !c.isEmpty { l.adotta(c) }
+        if l != libro { libro = l; salva() } else if visto == nil, !l.voci.isEmpty { scriviPerIlMac() }
+    }
+    private func scriviPerIlMac() {
+        let accese = libro.righe(nil).filter(\.attiva).map(\.testo), generali = accese.filter { RegolaLetta.leggi($0).vietata == nil }
+        let e = JSONEncoder(); e.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]
+        guard let d = try? e.encode(FileMac(testo: RegoleVive.blocco(generali), regole: generali, vietate: accese.filter { !generali.contains($0) }, voci: libro.voci.map(VoceFile.init))), d != visto else { return }
+        try? d.write(to: Self.cartella.appendingPathComponent(Self.colMac), options: .atomic)
+        visto = d
     }
 
-    static func aggiungi(a istruzioni: String) -> String {
-        let t = testo
-        guard !t.isEmpty, !istruzioni.contains(segno) else { return istruzioni }
-        var s = istruzioni
-        while let c = s.last, c.isWhitespace { s.removeLast() }
-        return s + "\n" + t
-    }
-}
+    // MARK: da qualunque filo
 
-/// Qualsiasi motore + le regole dell'utente in fondo alle istruzioni.
-struct RuledEngine: LLMEngine {
-    let base: any LLMEngine
-    var name: String { base.name }
-    func complete(system: String, prompt: String) async throws -> String {
-        // la risposta e' arrivata, o c'e' stato un errore, o e' stata annullata: l'app e' viva, l'adattatore non l'ha fatta chiudere
-        defer { AdapterStore.fineProva() }
-        return try await base.complete(system: RulesStore.aggiungi(a: system), prompt: prompt)
+    /// Quello che leggono gli agenti mentre scrivono, senza passare dal filo principale.
+    nonisolated static let copia = Copia()
+    final class Copia: @unchecked Sendable {
+        private let l = NSLock()
+        private var libro = LibroRegole()
+        private var pronte: [String: RegoleVive] = [:]
+        func metti(_ n: LibroRegole) { l.lock(); libro = n; pronte = [:]; l.unlock() }
+        func vive(_ c: UUID?) -> RegoleVive {
+            let k = c?.uuidString ?? ""
+            l.lock()
+            if let p = pronte[k] { l.unlock(); return p }
+            let b = libro
+            l.unlock()
+            let v = RegoleVive(b, canale: c?.uuidString)
+            l.lock(); if b == libro { pronte[k] = v }; l.unlock()
+            return v
+        }
     }
+    /// Il canale su cui si lavora adesso: quello del video, se no quello della conversazione.
+    nonisolated static var vive: RegoleVive { RegoleVive.di(RegoleVive.ora ?? ContestoChat.conversazione) }
+
+    /// Per chi non passa dal motore: istruzioni con le regole.
+    nonisolated static func aggiungi(a istruzioni: String) -> String { vive.dette(istruzioni, "").0 }
 }

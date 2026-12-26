@@ -57,6 +57,8 @@ final class AppStore: ObservableObject {
         try? FileManager.default.createDirectory(at: docs.appendingPathComponent("Models", isDirectory: true),
                                                  withIntermediateDirectories: true)
         load()
+        RulesStore.shared.canali = { [weak self] in self?.channels.map { ($0.id.uuidString, $0.title) } ?? [] }
+        RulesStore.shared.unisciColMac()
         // v2: l'AI degli agenti sta sempre sull'iPhone (le versioni prima usavano il PC dopo l'abbinamento)
         if !UserDefaults.standard.bool(forKey: "migratedOnDeviceAI") {
             engineKind = EngineKind.defaultKind
@@ -195,7 +197,7 @@ final class AppStore: ObservableObject {
 
     var engine: (any LLMEngine)? {
         switch engineKind {
-        // RuledEngine aggiunge le regole che l'utente ha scritto sul Mac (RulesStore)
+        // RuledEngine aggiunge le regole dell'utente (RulesStore)
         case .apple: return RuledEngine(base: AppleEngine())
         case .mlx: return RuledEngine(base: MLXEngine.shared)
         case .templates: return nil
@@ -309,7 +311,7 @@ final class AppStore: ObservableObject {
 
     /// Short o video lungo? Con "Shorts + lunghi" ne fa uno lungo ogni tre (dopo due Shorts).
     func nextKind(for channel: Channel) -> VideoKind {
-        switch channel.contentMix {
+        switch RegoleVive.di(channel.id).applicate(a: channel).contentMix {
         case .shorts: return .short
         case .long: return .long
         case .both:
@@ -337,6 +339,8 @@ final class AppStore: ObservableObject {
 
     /// nil = il modello non ha scritto un testo vero: nessun video (il motivo e' in `createFailure` e in `errorMessage`).
     func createProject(channel: Channel, topic: String?, slot: Int = 0, kind: VideoKind? = nil, extraResearch: String = "", pagine: [LinkReader.Page] = [], guida: String = "", indicazioni: Indicazioni? = nil) async -> VideoProject? {
+        // da qui in poi gli agenti seguono le regole di questo canale (Agents/RegoleVive.swift)
+        guard RegoleVive.ora == channel.id else { return await RegoleVive.$ora.withValue(channel.id) { await createProject(channel: channel, topic: topic, slot: slot, kind: kind, extraResearch: extraResearch, pagine: pagine, guida: guida, indicazioni: indicazioni) } }
         createFailure = ""
         provaAltroArgomento = false
         let chat = ChatStore.shared
@@ -349,7 +353,7 @@ final class AppStore: ObservableObject {
         let collector = PromptCollector()
         var team = self.team
         team.record = { agent, rec in await collector.add(agent, rec) }
-        var channel = self.channel(channel.id) ?? channel // sempre la versione piu' recente (lezioni comprese)
+        var channel = regolato(self.channel(channel.id) ?? channel) // sempre la versione piu' recente (lezioni comprese), con le tue regole
         let kind = kind ?? nextKind(for: channel)
         let long = kind == .long
         RitmoVivo.apri(UUID(), lungo: long)   // il diario del calore: quanto costa questo video
@@ -449,7 +453,7 @@ final class AppStore: ObservableObject {
                 p.shots += shots
                 previous = lines.last
             }
-        } else if guida.isEmpty, richieste?.alGiroNuovo ?? true, channel.contentMix != .shorts || channel.format == .vertical, try await scriviGiro(&p, team: team, canale: channel) {
+        } else if guida.isEmpty, richieste?.alGiroNuovo ?? true, RegoleVive.di(channel.id).alGiroNuovo, channel.contentMix != .shorts || channel.format == .vertical, try await scriviGiro(&p, team: team, canale: channel) {
             // Short spiegato: frasi, immagini e scena insieme (AppStore+Giro.swift)
         } else {
             var script = try await team.screenwriter(topic: chosen, channel: channel)
@@ -482,7 +486,16 @@ final class AppStore: ObservableObject {
             await MLXEngine.shared.unload()
             return nil
         }
-        if p.giro != true { richieste?.applica(&p) }
+        let regole = RegoleVive.di(channel.id)
+        var giudizio: [String: String] = [:]
+        if p.giro == true {
+            // frasi, voce e figure nascono insieme: qui si sistemano titolo, descrizione e tag; il resto lo segnala il controllo delle regole
+            var q = p; regole.applica(&q, richieste: richieste); q.shots = p.shots; p = q
+        } else {
+            giudizio = await team.rispetta(&p, regole: regole, richieste: richieste, channel: channel)
+            regole.applica(&p, richieste: richieste)
+            richieste?.applica(&p)     // quello che hai chiesto adesso ha l'ultima parola
+        }
         let choice = LookPicker.pick(topic: chosen, title: p.youtubeTitle, firstLine: p.shots.first?.narration ?? "", channel: channel,
                                      recent: recent.map { $0.look ?? .neon }, seed: p.seed)
         p.brandPalette = channel.brandPalette
@@ -490,11 +503,15 @@ final class AppStore: ObservableObject {
                   brand: channel.brandPalette == true ? channel.palette : nil)
         p.mood = choice.mood
         p.lookReasons = choice.reasons
-        log("Art director", "aspetto: \(choice.look.label) · atmosfera: \(choice.mood.label) (\(choice.reasons.joined(separator: "; ")))")
+        regole.aspetto(&p, canale: channel)
+        log("Art director", "aspetto: \((p.look ?? choice.look).label) · atmosfera: \((p.mood ?? choice.mood).label) (\((p.lookReasons ?? []).joined(separator: "; ")))")
         var probe = p
         let issues = RuleBook.enforce(&probe, channel: channel)
         if p.giro != true { await team.qa(&p, channel: channel) }
-        if p.giro != true { p.factsChecked = p.fuoriCatalogo == nil && Grounding.trusted([p.youtubeTitle] + p.shots.map(\.narration), facts: team.memory.library, topic: chosen,
+        // le frasi dettate da una tua regola sono parole tue: non si cercano, ma i loro numeri e nomi non fanno da fonte per le altre
+        let dettate = Set(regole.frasiFisse.map(Indicazioni.piega))
+        let titolo = regole.frasiFisse.reduce(p.youtubeTitle) { $0.replacingOccurrences(of: " | " + $1, with: "") }
+        if p.giro != true { p.factsChecked = p.fuoriCatalogo == nil && Grounding.trusted([titolo] + p.shots.map(\.narration).filter { !dettate.contains(Indicazioni.piega($0)) }, facts: team.memory.library, topic: chosen,
                                            extra: [channel.title, channel.niche, extraResearch].joined(separator: " ")) }
         let usate = p.giro == true ? [] : Fonti.usate(p.shots.map(\.narration), fatti: team.memory.library, tema: chosen)
         if !usate.isEmpty { p.fonti = usate; p.description = Fonti.conFonti(p.description, usate, gdelt: await Fonti.Stato.shared.ultimo.gdelt) }
@@ -503,6 +520,7 @@ final class AppStore: ObservableObject {
         imparaDa(p, consiglio: consiglio, qa: Self.lessons(fromQA: issues))
         await rifinisci(&p, team: team, canale: channel, richieste: richieste)
         await team.copertinista(&p, channel: channel)
+        segnaRegole(&p, regole, richieste: richieste, ai: giudizio)
         await traduci(&p, team: team, canale: self.channel(channel.id) ?? channel)
         p.prompts = await collector.all()
         guard self.channel(channel.id) != nil else {      // tolto mentre si scriveva: niente video senza canale
@@ -605,6 +623,7 @@ final class AppStore: ObservableObject {
     }
 
     func narrationRequest(_ p: VideoProject, channel: Channel) -> NarrationRequest {
+        let channel = RegoleVive.di(channel.id).applicate(a: channel)
         var ask = NarrationRequest(lines: p.shots.map(\.narration), styles: p.shots.map(\.style.rawValue),
                                    hasTitle: p.shots.map { !$0.title.isEmpty }, chapters: p.shots.map(\.chapter), duels: p.shots.map(\.duel))
         ask.voiceId = channel.voiceIdentifier
@@ -1018,7 +1037,7 @@ final class AppStore: ObservableObject {
                     if haOrdini(channel.id) { await giroGuidato(channel.id); if only != nil { continue } }
                     if autoUpload && channel.isConnected { await uploadPending(channel: channel) }
                     let done = projects.filter { $0.channelId == channel.id && $0.createdAt > Date().addingTimeInterval(-20 * 3600) }.count
-                    giri: for slot in done..<(done + max(1, channel.videosPerDay)) {
+                    giri: for slot in done..<(done + max(1, regolato(channel).videosPerDay)) {
                         if Task.isCancelled { break }
                         // prima le idee approvate nel piano (tipo, data e richieste loro), poi quelle nuove
                         var made: VideoProject?
@@ -1042,7 +1061,7 @@ final class AppStore: ObservableObject {
                         }
                         if Task.isCancelled { break }
                         // col Mac collegato: lui fa questo video mentre l'iPhone passa al prossimo
-                        if p.giro != true, MacStudio.shared.affida(p, altri: done + max(1, channel.videosPerDay) - slot - 1, store: self) { continue }
+                        if p.giro != true, MacStudio.shared.affida(p, altri: done + max(1, regolato(channel).videosPerDay) - slot - 1, store: self) { continue }
                         await render(p)
                         dopoIlVideo(p.id)
                         if autoUpload, let ready = projects.first(where: { $0.id == p.id }), ready.status == .rendered, caricaDaSolo(ready) {

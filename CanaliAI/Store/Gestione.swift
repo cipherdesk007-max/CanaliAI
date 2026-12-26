@@ -126,11 +126,11 @@ extension AppStore {
     func decisione(_ p: VideoProject, _ ordine: Regia.Ordine) -> Regia.Esito {
         let c = channel(p.channelId), m = Pubblicazione.motivi(p), lavori = LavoriStore.shared
         var u = Regia.Uscita(
-            modo: c?.decide, ordine: ordine, originale: true,
+            modo: c.flatMap(chiDecide), ordine: ordine, originale: true,
             pronto: (projects.first { $0.id == p.id } ?? p).status == .rendered && !lavori.ciLavora(p.id) && videoURL(p).map { FileManager.default.fileExists(atPath: $0.path) } ?? false,
             testoVero: !m.contains(.modello), giaSu: p.youtubeVideoId != nil, collegato: c?.isConnected ?? false, daSolo: autoUpload,
             approvato: approvatoValido(p), fatti: !m.contains(.fatti), richieste: p.indicazioni?.problemi(p).isEmpty ?? true, aMano: m.contains(.aMano), fantasia: m.contains(.fantasia),
-            dubbio: m.first { $0 == .bocciato || $0 == .immagini || $0 == .inProva }.map { "\($0.testo.prefix(1).uppercased() + $0.testo.dropFirst()): decidi tu." } ?? lavori.dubbio(p.id))
+            dubbio: m.first { $0 == .bocciato || $0 == .immagini || $0 == .inProva }.map { "\($0.testo.prefix(1).uppercased() + $0.testo.dropFirst()): decidi tu." } ?? lavori.dubbio(p.id) ?? RegoleVive.problemi(p).first.map { "\($0.prefix(1).uppercased() + $0.dropFirst()). Decidi tu." })
         let r = Regia.decidi(.caricare(u))
         guard r.ok, ordine == .autopilota || u.modo == .io, !u.approvato else { return r }
         let g = Originalita.valuta(p, tutti: projects)
@@ -141,8 +141,12 @@ extension AppStore {
     /// Tutto quello che va guardato prima di dire si': lo mostrano la chat e l'anteprima.
     func dubbi(_ p: VideoProject) -> [String] {
         let g = Originalita.valuta(p, tutti: projects)
-        return Pubblicazione.motivi(p).filter { $0 != .aMano }.map { $0 == .fatti ? "i fatti non sono tutti ritrovati nelle fonti: leggilo bene" : $0.testo }
-            + (g.livello > .bene ? [g.testo] : []) + (LavoriStore.shared.dubbio(p.id).map { [$0] } ?? []) + (p.indicazioni?.problemi(p) ?? [])
+        var out: [String] = Pubblicazione.motivi(p).filter { $0 != .aMano }.map { $0 == .fatti ? "i fatti non sono tutti ritrovati nelle fonti: leggilo bene" : $0.testo }
+        if g.livello > .bene { out.append(g.testo) }
+        if let d = LavoriStore.shared.dubbio(p.id) { out.append(d) }
+        out += p.indicazioni?.problemi(p) ?? []
+        out += RegoleVive.problemi(p)
+        return out
     }
     /// Si puo' fare un video nuovo su questo canale, senza un'idea gia' nel piano?
     func puoProdurre(_ c: Channel, _ ordine: Regia.Ordine) -> Bool { Regia.decidi(.produrre(.init(modo: c.decide, ordine: ordine, idea: nil, acceso: c.autopilot))).ok }
@@ -258,7 +262,7 @@ extension AppStore {
         p.indicazioni = r
         // le frasi dettate da te sono parole tue: si controllano le altre
         if p.factsChecked != true, !r.obbligatorie.isEmpty {
-            let mie = Set(r.obbligatorie.map(Indicazioni.piega)), altre = p.shots.map(\.narration).filter { !mie.contains(Indicazioni.piega($0)) }
+            let dette = r.obbligatorie + RegoleVive.di(c.id).frasiFisse, mie = Set(dette.map(Indicazioni.piega)), altre = p.shots.map(\.narration).filter { !mie.contains(Indicazioni.piega($0)) }
             p.factsChecked = Grounding.trusted([p.youtubeTitle] + altre, facts: team.memory.library, topic: p.topic, extra: ([c.title, c.niche, team.memory.extraResearch] + r.obbligatorie).joined(separator: " "))
         }
         let g = r.problemi(p)
@@ -332,7 +336,7 @@ extension AppStore {
         guard ContestoChat.conversazione == id else { await ContestoChat.$conversazione.withValue(id) { await giroGuidato(id) }; return }     // scrive nella conversazione del canale
         let g = Gestione.shared, soloOrdini = !inizio.autopilot || !inizio.guidato || haOrdini(id)     // "solo questo video" vuol dire solo questo
         await riprovaApprovati(id)
-        for _ in 0..<max(1, soloOrdini ? 20 : inizio.videosPerDay) {
+        for _ in 0..<max(1, soloOrdini ? 20 : regolato(inizio).videosPerDay) {
             if Task.isCancelled || (soloOrdini && !haOrdini(id)) { break }
             let r = haOrdini(id) ? await scriviDalPiano(id, ordine: .utente, solo: g.adesso) : await scriviDalPiano(id)
             if case .fermata = r { continue }
@@ -401,7 +405,7 @@ extension AppStore {
             for a in Commenti.unici(com.compactMap { Commenti.argomento($0.testo) }).filter({ a in !storia.contains { ScriptParser.similar($0, a) } }).prefix(1) {
                 nuove.append(IdeaPiano(testo: a, perche: Piano.motivi(a, lungo: false, canale: c, miei: miei, tendenze: [], richieste: Commenti.quanti(a, com))))
             }
-            let resto = max(0, quante - nuove.count), lunghi = c.contentMix == .long ? resto : c.contentMix == .both ? (nextKind(for: c) == .long || resto >= 3 ? min(1, resto) : 0) : 0
+            let mix = RegoleVive.di(id).applicate(a: c).contentMix, resto = max(0, quante - nuove.count), lunghi = mix == .long ? resto : mix == .both ? (nextKind(for: c) == .long || resto >= 3 ? min(1, resto) : 0) : 0
             await cerca(c, resto - lunghi, lungo: false)
             await cerca(c, lunghi, lungo: true)
         }

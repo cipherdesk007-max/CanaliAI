@@ -4,17 +4,19 @@ Un esempio = una riga JSON {"messages": [system, user, assistant]} nei file ~/Ca
   canaliai-training.jsonl   i tuoi: arrivano dall'iPhone col cavo
   seed-*.jsonl              quelli di partenza, già imparati (servono da ripasso e da controllo)
   altri *.jsonl             aggiunti a mano
-~/CanaliAI-PC/regole.json: {"v":1, "regole":[{"testo","attiva"}], "file_spenti":["nome.jsonl"]}
+~/CanaliAI-PC/regole.json: {"v":2, "voci":[...] (quaderno.py), "regole":[{"id","testo","attiva"}], "vietate":[...], "file_spenti":["nome.jsonl"]}
 """
-import hashlib, json, random, re, shutil, time
+import hashlib, json, random, re, shutil, threading, time
 
+import quaderno
 from comune import DATI, HERE, HOME, leggi_json, scrivi, scrivi_json
 
 SEMI = HERE.parent / "data"
 MIEI = "canaliai-training.jsonl"
 REGOLE = HOME / "regole.json"
 MASSIMO_PER_GIRO = 60
-MAX_REGOLE, MAX_LUNGHEZZA = 15, 200
+MAX_REGOLE, MAX_LUNGHEZZA = 40, 600         # la lunghezza come sull'iPhone
+_quaderno = threading.Lock()
 INTESTAZIONE = "REGOLE DELL'UTENTE (valgono più delle altre):"
 IDEE = ["Niente luci al neon: colori naturali e realistici.", "Frasi ancora più corte: massimo 15 parole.",
         "Non iniziare mai con \"Lo sapevi che\".", "Dai del tu a chi guarda.", "Almeno un numero concreto in ogni video."]
@@ -94,46 +96,108 @@ def impronte_iniziali(info):
 
 # ---------------------------------------------------------------- regole e scelte dell'utente
 
+def _voci(s):
+    """Tutto il quaderno. Un file di prima ha solo "regole": diventano voci con l'ora del file."""
+    if isinstance(s.get("voci"), list):
+        return [v for v in s["voci"] if quaderno.buona(v)]
+    vecchie = [r for r in s.get("regole", []) if isinstance(r, dict) and r.get("testo")]
+    return quaderno.dal_vecchio(vecchie, REGOLE.stat().st_mtime if REGOLE.exists() else 0)
+
+
+def _vietate(voci, dal_telefono):
+    """Quelle segnate dall'iPhone, più le chiare che non sono ancora passate di là."""
+    accese = {quaderno.chiave(v["testo"]): v["testo"] for v in quaderno.righe(voci) if v.get("attiva", True)}
+    dette = [str(x) for x in dal_telefono if quaderno.chiave(str(x)) in accese] if isinstance(dal_telefono, list) else []
+    return dette + [t for k, t in accese.items() if quaderno.contro_protezioni(t) and k not in {quaderno.chiave(x) for x in dette}]
+
+
 def impostazioni():
     s = leggi_json(REGOLE, {})
     s = s if isinstance(s, dict) else {}
-    return {"v": 1, "regole": [r for r in s.get("regole", []) if isinstance(r, dict) and r.get("testo")],
-            "file_spenti": [str(x) for x in s.get("file_spenti", [])]}
+    voci = _voci(s)
+    return {"v": 2, "regole": [{"id": v["id"], "testo": v["testo"], "attiva": bool(v.get("attiva", True))} for v in quaderno.righe(voci)],
+            "voci": voci, "vietate": _vietate(voci, s.get("vietate")), "file_spenti": [str(x) for x in s.get("file_spenti", [])]}
 
 
-def salva_regole(regole):
-    """Controlla e salva. Ritorna un messaggio d'errore oppure None."""
-    pulite = []
-    for r in regole if isinstance(regole, list) else []:
-        t = re.sub(r"\s+", " ", str((r or {}).get("testo", ""))).strip()
-        if not t:
-            continue
-        if len(t) > MAX_LUNGHEZZA:
-            return f"Regola troppo lunga ({len(t)} caratteri, massimo {MAX_LUNGHEZZA}): dividila in due."
-        pulite.append({"testo": t, "attiva": bool(r.get("attiva", True))})
-    if len(pulite) > MAX_REGOLE:
-        return f"Troppe regole ({len(pulite)}, massimo {MAX_REGOLE}): il modello dell'iPhone è piccolo e ne segue meglio poche."
-    scrivi_json(REGOLE, dict(impostazioni(), regole=pulite))
-    return None
-
-
-def usa_file(nome, si):
-    s = impostazioni()
-    spenti = set(s["file_spenti"]) - {nome}
-    s["file_spenti"] = sorted(spenti if si else spenti | {nome})
+def _salva(**cambi):
+    s = dict(impostazioni(), **cambi)
+    s["regole"] = [{"id": v["id"], "testo": v["testo"], "attiva": bool(v.get("attiva", True))} for v in quaderno.righe(s["voci"])]
     scrivi_json(REGOLE, s)
 
 
-def testo_regole():
+def salva_regole(regole, viste=None):
+    """Controlla e salva quello che ha scritto la finestra. Ritorna un messaggio d'errore oppure None."""
+    pulite = []
+    for r in regole if isinstance(regole, list) else []:
+        r = r if isinstance(r, dict) else {}
+        t = quaderno.pulisci(r.get("testo", ""))
+        if not quaderno.chiave(t):
+            continue
+        if len(t) > MAX_LUNGHEZZA:
+            return f"Regola troppo lunga ({len(t)} caratteri, massimo {MAX_LUNGHEZZA}): dividila in due."
+        pulite.append({"id": r.get("id"), "testo": t, "attiva": bool(r.get("attiva", True))})
+    with _quaderno:
+        prima = len(impostazioni()["regole"])
+        # quelle arrivate dal telefono non si rifiutano: il limite vale solo se qui ne aggiungi altre
+        if len(pulite) > MAX_REGOLE and len(pulite) > prima:
+            return f"Troppe regole ({len(pulite)}, massimo {MAX_REGOLE}): il modello dell'iPhone è piccolo e ne segue meglio poche."
+        _salva(voci=quaderno.riscrivi(impostazioni()["voci"], pulite, viste if isinstance(viste, list) else None))
+    return None
+
+
+def unisci_iphone(testo):
+    """Prende le novità dal file delle regole dell'iPhone. Un file illeggibile o di un'app vecchia non cambia niente."""
+    try:
+        d = json.loads(testo)
+    except (TypeError, ValueError):
+        return False
+    if not isinstance(d, dict) or not isinstance(d.get("voci"), list):
+        return False
+    with _quaderno:
+        s = impostazioni()
+        voci = quaderno.unisci(s["voci"], d["voci"])
+        vietate = _vietate(voci, d["vietate"] if isinstance(d.get("vietate"), list) else s["vietate"])
+        if voci == s["voci"] and vietate == s["vietate"]:
+            return False
+        _salva(voci=voci, vietate=vietate)
+        return True
+
+
+def usa_file(nome, si):
+    with _quaderno:
+        spenti = set(impostazioni()["file_spenti"]) - {nome}
+        _salva(file_spenti=sorted(spenti if si else spenti | {nome}))
+
+
+def _accese(s):
+    # quelle contro le protezioni le riconosce l'app e le segna: restano scritte ma non si imparano
+    return [x["testo"] for x in s["regole"] if x["attiva"] and quaderno.chiave(x["testo"]) not in {quaderno.chiave(v) for v in s["vietate"]}]
+
+
+def testo_regole(s=None):
     """Il blocco aggiunto in fondo alle istruzioni degli agenti, identico sul Mac e sull'iPhone ("" = nessuna)."""
-    r = [x["testo"] for x in impostazioni()["regole"] if x.get("attiva", True)]
+    r = _accese(s or impostazioni())
     return INTESTAZIONE + "\n" + "\n".join("- " + x for x in r) if r else ""
 
 
 def file_regole_iphone():
-    """Contenuto di Documents/canaliai-regole.json sull'iPhone."""
-    r = [x["testo"] for x in impostazioni()["regole"] if x.get("attiva", True)]
-    return {"v": 1, "testo": testo_regole(), "regole": r}
+    """Contenuto di Documents/canaliai-regole.json sull'iPhone: "testo" e "regole" per l'app di prima, "voci" è tutto il quaderno."""
+    s = impostazioni()
+    return {"v": 2, "testo": testo_regole(s), "regole": _accese(s), "vietate": s["vietate"], "voci": s["voci"]}
+
+
+def per_l_iphone(la):
+    """Cosa scrivere sull'iPhone, o None se ha già le stesse regole. `la`: il file che c'è adesso (bytes) o None."""
+    nostro = file_regole_iphone()
+    try:
+        d = json.loads(la) if la else {}
+    except ValueError:
+        d = {}
+    d = d if isinstance(d, dict) else {}
+    per_id = lambda l: sorted((v for v in l if quaderno.buona(v)), key=lambda v: v["id"]) if isinstance(l, list) else []
+    if per_id(d.get("voci")) == per_id(nostro["voci"]):
+        return None
+    return nostro
 
 
 def con_regole(msgs):

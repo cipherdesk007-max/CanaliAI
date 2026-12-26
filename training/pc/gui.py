@@ -24,7 +24,8 @@ def stato(m):
         "modello": dict(a["info"], precedente=a["precedente"], sul_telefono=not m.da_inviare(), visto=m.sul_telefono is not None),
         "nuovi": len(dati.nuovi(noti)), "file": dati.elenco_file(noti),
         "regole": {"regole": imp["regole"], "testo": dati.testo_regole(), "idee": dati.IDEE, "max": dati.MAX_REGOLE,
-                   "lunghezza": dati.MAX_LUNGHEZZA},
+                   "lunghezza": dati.MAX_LUNGHEZZA, "vietate": imp["vietate"],
+                   "altre": sum(1 for v in imp["voci"] if dati.quaderno.viva(v)) - len(imp["regole"])},
         "registro": coda_file(DAL_VIVO, 80) if lavora and m.figlio else coda_file(REGISTRO, 60),
         "esame": leggi_json(ESAME, {}) or {}, "storico": (leggi_json(RISULTATI / "storico.json", []) or [])[-10:],
         "risultato": report.RISULTATO.exists(),
@@ -64,7 +65,7 @@ def azione(m, nome, o):
         m.riprendi()
         return True, "Riprendo."
     if nome == "regole":
-        errore = dati.salva_regole(o.get("regole"))
+        errore = dati.salva_regole(o.get("regole"), o.get("viste"))
         return not errore, errore or "Regole salvate: le uso dal prossimo addestramento e le copio nell'iPhone appena è collegato."
     if nome == "file":
         if str(o.get("nome")) not in [f.name for f in dati.file_dati() if not dati.di_controllo(f.name)]:

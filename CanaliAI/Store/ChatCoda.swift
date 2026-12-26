@@ -120,6 +120,7 @@ extension ChatStore {
                 Task { await ContestoChat.$conversazione.withValue(c) { await scegliUscita(.adesso, m.id, store: store) } }
                 return
             }
+            if regole(testo, in: c, store: store) { return }
             if let v, lascia(v, testo, in: c, store: store) { return }
             if let v { ContestoChat.$conversazione.withValue(c) { veloce(v, testo, store: store) }; return }
             let b = AgentBrowser.shared
@@ -157,7 +158,7 @@ extension ChatStore {
         return true
     }
 
-    private func scrivi(_ testo: String, media: [ChatMedia]? = nil, in c: UUID) {
+    func scrivi(_ testo: String, media: [ChatMedia]? = nil, in c: UUID) {
         var m = ChatMessage(fromUser: true, text: testo)
         m.conversazione = c
         m.media = media

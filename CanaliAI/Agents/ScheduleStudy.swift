@@ -8,6 +8,22 @@ enum ScheduleStudy {
     static let shortPrior: [Int: Double] = [12: 1.0, 13: 0.95, 18: 0.9, 19: 0.95, 20: 1.0, 21: 0.95, 14: 0.8, 17: 0.8, 22: 0.75, 9: 0.6, 8: 0.55, 23: 0.5]
     static let longPrior: [Int: Double] = [18: 1.0, 19: 1.0, 20: 0.95, 17: 0.9, 21: 0.85, 14: 0.75, 15: 0.7, 16: 0.75, 12: 0.6, 10: 0.5]
 
+    /// Ore e giorni voluti dalle regole dell'utente (Agents/RegoleVive.swift). Una data chiesta per un video preciso vince sempre.
+    struct Orari: Equatable {
+        /// nil = tutte.
+        var ore: Set<Int>? = nil
+        /// Come in Calendar: 1 = domenica.
+        var giorniNo: Set<Int> = []
+        var aSettimana: Int? = nil
+        func giorno(_ d: Date, _ cal: Calendar) -> Bool { !giorniNo.contains(cal.component(.weekday, from: d)) }
+        /// Le ore migliori fra quelle volute; una voluta fuori classifica va in fondo.
+        func scegli(_ classifica: [Int]) -> [Int] {
+            guard let ore else { return classifica }
+            return classifica.filter(ore.contains) + ore.sorted().filter { !classifica.contains($0) }
+        }
+    }
+    nonisolated(unsafe) static var voluti: (UUID) -> Orari = { _ in Orari() }
+
     struct HourScore: Hashable { let hour: Int; let score: Double; let samples: Int }
 
     /// Classifica delle ore per un canale e un tipo di video (le migliori prima).
@@ -32,7 +48,8 @@ enum ScheduleStudy {
     /// `perDay` video al giorno per canale e mai a meno di 40 minuti da un'altra uscita (di qualsiasi canale).
     static func nextSlot(channel: Channel, long: Bool, all: [VideoProject], now: Date = Date(), calendar: Calendar = .current) -> Date {
         let mine = all.filter { $0.channelId == channel.id }
-        let hours = ranking(mine, long: long, calendar: calendar).prefix(6).map(\.hour)
+        let regole = voluti(channel.id)
+        let hours = regole.scegli(ranking(mine, long: long, calendar: calendar).map(\.hour)).prefix(6)
         let taken = all.compactMap { $0.status == .uploaded || $0.status == .rendered || $0.status == .draft || $0.status == .uploading ? $0.publishAt : nil }
             .filter { $0 > now }
         let perDay = max(1, channel.videosPerDay)
@@ -40,7 +57,8 @@ enum ScheduleStudy {
         for day in 1...60 {
             guard let d = calendar.date(byAdding: .day, value: day, to: calendar.startOfDay(for: now)) else { continue }
             let today = mine.compactMap(\.publishAt).filter { calendar.isDate($0, inSameDayAs: d) }
-            if today.count >= perDay { continue }
+            if today.count >= perDay || !regole.giorno(d, calendar) { continue }
+            if let n = regole.aSettimana, mine.compactMap(\.publishAt).filter({ calendar.isDate($0, equalTo: d, toGranularity: .weekOfYear) }).count >= n { continue }
             for h in hours {
                 guard let slot = calendar.date(bySettingHour: h, minute: offset, second: 0, of: d) else { continue }
                 if today.contains(where: { abs($0.timeIntervalSince(slot)) < 3 * 3600 }) { continue }   // stesso canale: almeno 3 ore
@@ -48,7 +66,10 @@ enum ScheduleStudy {
                 return slot
             }
         }
-        return calendar.date(byAdding: .day, value: 1, to: now) ?? now
+        // nessun posto libero in due mesi: domani, ma sempre in un giorno e a un'ora voluti
+        let ora = hours.first ?? 18
+        return (1...8).lazy.compactMap { calendar.date(byAdding: .day, value: $0, to: calendar.startOfDay(for: now)) }.first { regole.giorno($0, calendar) }
+            .flatMap { calendar.date(bySettingHour: ora, minute: offset, second: 0, of: $0) } ?? now.addingTimeInterval(86_400)
     }
 
     /// Testo per lo studio del canale e per la chat.

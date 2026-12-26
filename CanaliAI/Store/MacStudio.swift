@@ -380,6 +380,8 @@ final class MacStudio: ObservableObject {
 
     /// Il motore di testo degli agenti: l'iPhone, e il Mac solo se conviene o se vuoi testi piu' curati. Domande e controlli non cambiano.
     func scrittore(_ telefono: (any LLMEngine)?) -> (any LLMEngine)? {
+        // le regole dell'utente stanno fuori: valgono chiunque scriva. (E il motore dell'app e' sempre avvolto cosi': senza aprirlo il Mac non scriveva mai.)
+        if let r = telefono as? RuledEngine { return RuledEngine(base: scrittore(r.base) ?? r.base) }
         guard let telefono, telefono is MLXEngine || telefono is AppleEngine else { return telefono }
         return MacScrittore(telefono: telefono)
     }

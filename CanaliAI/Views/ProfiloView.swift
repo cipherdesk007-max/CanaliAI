@@ -17,6 +17,7 @@ struct GestioneRighe: View {
     var body: some View {
         let c = store.channel(id)
         NavigationLink { PianoView(id: id) } label: { riga("Piano", "calendar", (c?.piano ?? []).filter(Piano.viva).count) }
+        NavigationLink { RegoleView(canale: id) } label: { Label("Regole", systemImage: "list.bullet.rectangle") }
         NavigationLink { ProfiloView(id: id) } label: { Label("Profilo YouTube: cosa manca", systemImage: "checklist") }
         NavigationLink { CommentiView(id: id) } label: { Label("Commenti", systemImage: "text.bubble") }
         NavigationLink { MonetizzaView(channelId: id) } label: { Label("Monetizza: a che punto sei", systemImage: "eurosign.circle") }

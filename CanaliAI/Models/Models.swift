@@ -421,6 +421,8 @@ struct VideoProject: Identifiable, Codable, Hashable {
     var soloAMano: Bool? = nil
     /// Provenienza e licenza delle immagini vere usate: finiscono nella descrizione.
     var crediti: [CreditoImmagine]? = nil
+    /// Le regole che valevano quando e' stato scritto.
+    var regole: [EsitoRegola]? = nil
 
     /// Cambia aspetto tenendo allineata la palette (la usano anche miniatura e video vecchi).
     mutating func setLook(_ l: VideoLook, variant: Int, brand: Palette? = nil) {
@@ -436,6 +438,16 @@ struct VideoProject: Identifiable, Codable, Hashable {
     }
 
     var totalDuration: Double { shots.reduce(0) { $0 + $1.duration } }
+}
+
+/// Una regola dell'utente com'e' andata in questo video (Agents/RegoleVive.swift).
+struct EsitoRegola: Codable, Hashable {
+    var testo: String
+    /// true = seguita, false = non riuscita, nil = affidata all'AI: l'app non lo puo' dire.
+    var ok: Bool? = nil
+    var nota: String? = nil
+    /// Per questo video avevi chiesto altro: vince la richiesta.
+    var saltata: Bool? = nil
 }
 
 struct FonteVideo: Codable, Hashable {

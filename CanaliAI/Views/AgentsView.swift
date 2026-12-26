@@ -102,6 +102,7 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
+                Section { NavigationLink { RegoleView() } label: { Label("Regole", systemImage: "list.bullet.rectangle") } }
                 Section {
                     NavigationLink { IntelligenzaView() } label: { Label("Intelligenza artificiale", systemImage: "brain") }
                     NavigationLink { SpazioView() } label: { Label("Spazio e pulizia", systemImage: "internaldrive") }

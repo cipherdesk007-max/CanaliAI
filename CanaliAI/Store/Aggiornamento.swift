@@ -66,6 +66,7 @@ enum Aggiornamento {
             if r.file.contains(Migrazione.database) { store.riprendiDallaCopia() }
             ChatStore.shared.riprendiDallaCopia(r.file)
             if r.file.contains(Migrazione.gestione) { Gestione.shared.riprendiDallaCopia() }
+            if r.file.contains(RulesStore.mio) { RulesStore.shared.riprendiDallaCopia() }
             if r.file.contains(Migrazione.lavori) { LavoriStore.shared.riprendiDallaCopia() }
             store.log("Spazio", "rimessi \(r.cose) dalla copia del \(r.data)")
         } else if !m.accetta() { return "Non riesco a scrivere sul telefono: libera un po' di spazio e riprova." }
