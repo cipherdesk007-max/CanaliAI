@@ -43,12 +43,16 @@ extension Giro {
                 if p == "insieme" { if let w = intero.first(where: { !altrui($0) }) { out.append(.init(nome: n, parte: p, parola: w, punti: 2 + succede, sicura: domanda.contains(n), dice: c.dice)) }; continue }
                 // "la luce rossa" non parla dei globuli rossi: di un nome in due parole conta la prima, l'aggettivo da solo no
                 let cosa = p.split(separator: "_").first.map(String.init) ?? p, nome = p.contains("_") && trova([cosa]).isEmpty
-                let suoi = (nome ? [] : trova(p.split(whereSeparator: { "._".contains($0) }).map(String.init))), altri = trova(q.parole ?? []), detti = nome || q.parole != nil ? [] : trova(ScriptParser.content(q.dice).filter { $0.count >= 5 && !vuota($0) })
+                let suoi = (nome ? [] : trova(p.split(whereSeparator: { "._".contains($0) }).map(String.init))), altri = trova(q.parole ?? []), detti = nome || q.parole != nil ? [] : trova(ScriptParser.content(q.dice).filter { x in x.count >= 5 && !vuota(x) && (q.diventa == nil || !c.parole.contains { Catalogo.nomina(ScriptParser.fold($0), x) }) })
+                // "le foglie perdono acqua" non parla della clorofilla: per un pigmento il nome del soggetto intero non basta (sopra)
                 // "il nucleo di Edinger-Westphal" non e' quello della cellula: un pezzo vale se il suo soggetto e' della domanda o lo nomina la frase
                 guard domanda.contains(n) || !intero.isEmpty else { continue }
                 // "la pelle arrossisce": la parte non e' nominata, ma il verbo e' proprio il suo
                 func verbo() -> String? {
                     guard succede > 0, !frase.hasSuffix("?"), !intero.isEmpty, let d = q.dicono else { return nil }
+                    // "queste sostanze arrivano al cervello": il soggetto e' solo il posto dove qualcosa arriva, il verbo e' di qualcos'altro
+                    let w = ScriptParser.words(frase), nomi = Set(intero.map(pulita))
+                    if w.indices.filter({ nomi.contains(w[$0]) }).allSatisfy({ $0 > 0 && ["al", "allo", "alla", "all", "ai", "agli", "alle"].contains(w[$0 - 1]) }) { return nil }
                     // "la Terra gira", "si muove": verbi di tutti, da soli non dicono che si parla di un pezzo di dentro
                     return parole.first { x in !Catalogo.verboDiTutti(pulita(x)) && d.contains { e, r in sa.contains(e) && r.contains { ScriptParser.fold(pulita(x)).hasPrefix($0) } } }
                 }

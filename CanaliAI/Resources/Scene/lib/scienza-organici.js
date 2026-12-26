@@ -49,15 +49,15 @@ const ZOCC = `
 float cornea(vec3 p){return length(p-vec3(.62,0.,0.))-.98;}
 float bulbo(vec3 p){return min(length(p)-1.5,cornea(p));}`;
 function occhio(p, K) {
-  const g = new G(), uQ = { value: 9 }, iride = new THREE.Color(p.colore || '#3f7fa6'), R = 1.5, raggio = (d) => { const xx = 0.62 * d.x, disc = xx * xx - 0.62 * 0.62 + 0.98 * 0.98; return Math.max(R, xx + Math.sqrt(Math.max(0, disc))); };
+  const g = new G(), uPu = { value: 0.36 }, uQ = { value: 9 }, iride = new THREE.Color(p.colore || '#3f7fa6'), R = 1.5, raggio = (d) => { const xx = 0.62 * d.x, disc = xx * xx - 0.62 * 0.62 + 0.98 * 0.98; return Math.max(R, xx + Math.sqrt(Math.max(0, disc))); };
   const est = new THREE.SphereGeometry(1, 144, 96); est.rotateZ(-Math.PI / 2); { const q = est.attributes.position, v = V(); for (let i = 0; i < q.count; i++) { v.fromBufferAttribute(q, i).normalize(); v.multiplyScalar(raggio(v)); q.setXYZ(i, v.x, v.y, v.z); } est.computeVertexNormals(); }
-  const sclera = maglia(est, K.M({ taglio: 'z', r: 0.22, lacca: 1, laccaR: 0.05, laccaN: 0.12, sss: '#ff8a70', sssK: 0.35, u: { uI: { value: iride } }, funz: ZOCC, glsl: `
+  const sclera = maglia(est, K.M({ taglio: 'z', r: 0.22, lacca: 1, laccaR: 0.05, laccaN: 0.12, sss: '#ff8a70', sssK: 0.35, u: { uI: { value: iride }, uPu }, funz: ZOCC, glsl: `
 float a=atan(vP.y,vP.z),d=length(vP.yz),fr=step(0.,vP.x);
 float ve=pow(1.-abs(2.*vn(vec3(a*5.,vP.x*3.,1.)+1.6*fbm(vP*2.4))-1.),14.)+.7*pow(1.-abs(2.*fbm(vP*5.+3.)-1.),18.);float van=smoothstep(.75,1.35,mix(9.,d,fr));
 col=mix(vec3(.93,.9,.86),vec3(.75,.12,.1),clamp(ve*.75,0.,.8)*van);col=mix(col,vec3(.86,.62,.55),smoothstep(.1,-1.2,vP.x)*.45);
 if(fr>.5&&d<.78){float r=d/.72,f=fbm(vec3(cos(a)*7.,sin(a)*7.,r*1.6)),fi=.5+.5*sin(a*90.+f*16.),f2=vn(vec3(a*22.,r*3.,2.));
  vec3 ir=mix(uI*.42,uI*1.75,smoothstep(.2,.8,f*.6+.35*fi*f2+.12));ir=mix(ir,vec3(.75,.5,.2),.55*smoothstep(.62,.36,r)*(.5+f));ir*=smoothstep(1.03,.84,r)*mix(.55,1.1,smoothstep(.36,.6,r));
- float pu=smoothstep(.36,.385,r);col=mix(vec3(.004),ir,pu);col=mix(col,vec3(.9,.87,.83),smoothstep(.98,1.09,r));rug=.35;alt=.0;}
+ float pu=smoothstep(uPu,uPu+.025,r);col=mix(vec3(.004),ir,pu);col=mix(col,vec3(.9,.87,.83),smoothstep(.98,1.09,r));rug=.35;alt=.0;}
 else alt=ve*.006*van;` })); sclera.customDepthMaterial = ombraTagliata(K.u, 'z'); g.add(sclera);
   // interno (guscio) e faccia del taglio
   const faccia = maglia(new THREE.PlaneGeometry(3.6, 3.2, 1, 1), K.M({ r: 0.35, lacca: 0.6, laccaR: 0.2, lati: 2, u: { uI: { value: iride }, uQ }, funz: ZOCC, glsl: `
@@ -74,7 +74,7 @@ rug=.32;` }), { cast: false }); g.add(faccia);
   const nervo = maglia(tubo([V(-1.36, -0.18, 0), V(-1.8, -0.2, 0), V(-2.3, -0.34, 0)], 0.215, 30, 24), K.M({ taglio: 'z', c: '#e3b48f', r: 0.45, sss: '#ff7a55', glsl: 'col*=.8+.3*vn(vec3(vP.x*3.,atan(vP.y+.2,vP.z)*7.,1.));alt=.012*vn(vec3(vP.x*3.,atan(vP.y+.2,vP.z)*7.,1.));' })); nervo.customDepthMaterial = ombraTagliata(K.u, 'z'); g.add(nervo);
   const raggi = p.raggi === true ? [-0.62, 0, 0.62].map((y) => { const m = maglia(new THREE.CylinderGeometry(1, 1, 1, 8), K.M({ c: '#ffd36b', r: 1, somma: true, glsl: 'luce=col*1.6;' }), { cast: false, riceve: false, ordine: 4 }); const b = m.clone(); g.add(m, b); return { y, a: m, b }; }) : [];
   const t0 = num(p.taglio?.da, 0), t1 = p.taglio === false ? 0 : num(p.taglio?.a, num(p.taglio, 1)); // 0 = intero, 1 = tagliato a meta'
-  return { g, dim: [1.95, 1.55, 1.2], mira: V(-0.15, 0, 0), vista: t1 > 0.3 ? { az: [0.62, 0.1], el: [0.14, 0.05], zoom: [1.0, 0.98] } : { az: [1.25, 0.8], el: [0.06, 0.1], zoom: [0.95, 0.78] }, fuoco: V(-1.32, 0.1, 0), lente: 0.03,
+  return { g, fx: { uPu }, dim: [1.95, 1.55, 1.2], mira: V(-0.15, 0, 0), vista: t1 > 0.3 ? { az: [0.62, 0.1], el: [0.14, 0.05], zoom: [1.0, 0.98] } : { az: [1.25, 0.8], el: [0.06, 0.1], zoom: [0.95, 0.78] }, fuoco: V(-1.32, 0.1, 0), lente: 0.03,
     ancore: { cornea: V(1.58, 0.12, 0), iride: V(1.1, 0.55, 0.02), pupilla: V(1.12, 0, 0), cristallino: V(0.76, -0.2, 0.3), retina: V(-1.02, 0.78, 0), 'nervo ottico': V(-1.75, -0.2, 0.05), nervo: V(-1.75, -0.2, 0.05), vitreo: V(-0.4, 0.2, 0), sclera: V(-0.4, 1.4, 0), coroide: V(-0.7, -1.16, 0) },
     anima(t, k) { const c = lerp(t0, t1, ease.inOutCubic(clamp01((k - 0.1) / 0.5))), z = c > 0.001 ? lerp(1.52, 0.0, clamp01(c)) : 9; K.u.uZ.value = z; faccia.visible = z < 1.5; faccia.position.z = z; uQ.value = z; lente.visible = z < 0.4; const L = clamp01((k - 0.5) / 0.3); raggi.forEach((r) => { asta(r.a, V(2.6, r.y, 0.05), V(lerp(2.6, 0.78, clamp01(L * 2)), r.y * lerp(1, 0.82, clamp01(L * 2)), 0.05), 0.012); const e = clamp01(L * 2 - 1); r.b.visible = e > 0; asta(r.b, V(0.78, r.y * 0.82, 0.05), V(lerp(0.78, -1.26, e), r.y * 0.82 * (1 - e), 0.05), 0.012); r.a.visible = L > 0; }); }};
 }
