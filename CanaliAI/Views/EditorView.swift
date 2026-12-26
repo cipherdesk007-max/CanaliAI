@@ -131,6 +131,7 @@ struct EditorView: View {
                 if let e = p.lastError { Text(e).font(.caption).foregroundStyle(.red) }
             }
 
+            RegoleVideoSection(project: p)
             CopertineSection(projectId: projectId)
             LingueVideoSection(projectId: projectId)
 

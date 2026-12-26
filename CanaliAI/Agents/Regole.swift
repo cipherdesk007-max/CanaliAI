@@ -100,16 +100,21 @@ struct LibroRegole: Codable, Equatable {
         if !morte.isEmpty { let via = Set(morte.map(\.id)); voci.removeAll { via.contains($0.id) } }
     }
 
-    /// Aggiunge una riga. Se c'e' gia' (anche spenta) la riaccende invece di fare un doppione. nil = vuota.
+    /// In cima: in alto comanda di piu', e quello che hai detto per ultimo vince finche' non sposti le righe.
+    private func inCima(_ canale: String?) -> Double { (righe(canale).first?.ordine ?? 1) - 1 }
+    /// Aggiunge una riga, in cima. Se c'e' gia' (anche spenta) la riaccende e la porta in cima invece di fare un doppione. nil = vuota.
     @discardableResult
     mutating func aggiungi(_ testo: String, canale: String? = nil, nome: String? = nil, adesso: Date = Date()) -> Regola? {
         let t = String(Self.pulita(testo).prefix(Self.massimoRiga))
         guard !Self.chiave(t).isEmpty else { return nil }
         if var r = righe(canale).first(where: { Self.chiave($0.testo) == Self.chiave(t) }) {
-            if !r.attiva { r.attiva = true; scrivi([r], "riaccesa \"\(t)\"", adesso) }
+            let spenta = !r.attiva, sotto = righe(canale).first?.id != r.id
+            if sotto { r.ordine = inCima(canale) }
+            r.attiva = true
+            if spenta || sotto { scrivi([r], "\(spenta ? "riaccesa" : "portata in cima") \"\(t)\"", adesso) }
             return voce(r.id)
         }
-        let r = Regola(testo: t, ordine: (righe(canale).last?.ordine ?? 0) + 1)
+        let r = Regola(testo: t, ordine: inCima(canale))
         var n = r; n.canale = canale; n.nomeCanale = nome
         scrivi([n], "aggiunta \"\(t)\"", adesso)
         return voce(n.id)
@@ -200,7 +205,7 @@ struct LibroRegole: Codable, Equatable {
             if let i = voci.firstIndex(where: { $0.viva && $0.tipo == .riga && $0.canale == nil && Self.chiave($0.testo) == Self.chiave(t) }) {
                 if !voci[i].attiva, !dalMac.contains(Self.chiave(t)) { voci[i].attiva = true; voci[i].cambiata = dopo(voci[i], adesso) }     // l'ha riaccesa sul Mac
             } else if !dalMac.contains(Self.chiave(t)) {     // se c'era e non c'e' piu', l'hai tolta tu dal telefono
-                voci.append(Regola(id: Self.idDalTesto(t), testo: Self.pulita(t), ordine: (righe(nil).last?.ordine ?? 0) + 1, cambiata: adesso.timeIntervalSince1970))
+                voci.append(Regola(id: Self.idDalTesto(t), testo: Self.pulita(t), ordine: inCima(nil), cambiata: adesso.timeIntervalSince1970))
             }
         }
         for i in voci.indices where voci[i].viva && voci[i].attiva && voci[i].tipo == .riga && voci[i].canale == nil {

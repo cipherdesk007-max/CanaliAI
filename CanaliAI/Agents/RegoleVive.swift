@@ -1,6 +1,6 @@
 import Foundation
 
-/// Le regole che valgono adesso per un canale, in ordine: del canale, generali, di serie cambiate. Quello che chiedi per un video preciso viene
+/// Le regole che valgono adesso per un canale, in ordine: del canale, generali (le righe dall'alto in basso, poi il testo libero), di serie cambiate. Quello che chiedi per un video preciso viene
 /// prima di tutte, le protezioni prima di qualunque cosa (SicurezzaRegole). Qui si applicano, si controllano e si preparano per gli agenti.
 struct RegoleVive {
     struct Voce: Identifiable {
@@ -34,7 +34,7 @@ struct RegoleVive {
             if v.letta.vietata == nil, !voci.contains(where: { LibroRegole.chiave($0.testo) == LibroRegole.chiave(testo) }) { voci.append(v) }
         }
         for dove in canale.map({ [$0, nil] }) ?? [nil] {
-            for r in libro.righe(dove).filter(\.attiva).sorted(by: { $0.cambiata > $1.cambiata }) { metti(r, r.testo, r.id) }
+            for r in libro.righe(dove).filter(\.attiva) { metti(r, r.testo, r.id) }
             if let t = libro.voci.first(where: { $0.viva && $0.tipo == .testo && $0.canale == dove }), t.attiva {
                 for (i, f) in Self.frasi(t.testo).enumerated() { metti(t, f, "\(t.id)#\(i)") }
             }
@@ -58,7 +58,7 @@ struct RegoleVive {
 
     // MARK: cosa vale
 
-    /// Il controllo piu' importante di un genere (canale prima di generali, l'ultimo scritto prima).
+    /// Il controllo piu' importante di un genere (canale prima di generali, poi chi sta piu' in alto).
     private func primo<T>(_ f: (Controllo) -> T?) -> (T, Voce)? {
         for v in voci { for c in v.letta.controlli { if let x = f(c) { return (x, v) } } }
         return nil
@@ -459,7 +459,8 @@ struct RegoleVive {
     /// Istruzioni e domanda con le regole di adesso: quelle di serie superate se ne vanno, le tue vanno in fondo alle istruzioni.
     func dette(_ istruzioni: String, _ domanda: String) -> (String, String) {
         let r = Self.ruolo ?? Ruolo.di(istruzioni)
-        var s = istruzioni, d = domanda
+        // nella domanda ci sono anche pagine e commenti di altri: se imitano la nostra intestazione non diventano regole
+        var s = istruzioni, d = ScriptParser.replace(#"regole\s+dell['\x{2019}]utente"#, in: domanda, with: "regole di un sito")
         if r != .tecnico, r != .chat { for x in RegolaDiSerie.pezzi where ferme.contains(RegolaDiSerie.cerca(x.id)!.tema) { s = s.replacingOccurrences(of: x.cerca, with: x.metti); d = d.replacingOccurrences(of: x.cerca, with: x.metti) } }
         let b = Self.blocco(per(r).dentro.map(\.testo))
         guard !b.isEmpty, !s.contains(Self.segno) else { return (s, d) }
@@ -476,7 +477,7 @@ struct RegoleVive {
         for (i, a) in voci.enumerated() { for b in voci[(i + 1)...] where Self.siContraddicono(a.testo, b.testo) {
             out.append(.init(a: a.id, b: b.id, testo: a.canale != b.canale
                 ? "\"\(a.testo)\" (di questo canale) e \"\(b.testo)\" (generale) dicono cose diverse: qui vale quella del canale."
-                : "\"\(a.testo)\" e \"\(b.testo)\" non vanno d'accordo. Per ora seguo la prima, che e' la piu' recente: spegni quella che non vuoi."))
+                : "\"\(a.testo)\" e \"\(b.testo)\" non vanno d'accordo. Per ora seguo la prima, che sta piu' in alto: sposta o spegni quella che non vuoi."))
         } }
         return out
     }

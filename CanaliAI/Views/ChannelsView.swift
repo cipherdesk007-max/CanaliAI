@@ -88,7 +88,7 @@ struct ChannelSettingsView: View {
 
     var body: some View {
         Form {
-            Section("Regole del canale (le seguono gli agenti)") {
+            Section("Il canale") {
                 TextField("Nome", text: $c.title)
                 TextField("Nicchia / argomento", text: $c.niche, axis: .vertical)
                 TextField("Tono di voce", text: $c.tone)
