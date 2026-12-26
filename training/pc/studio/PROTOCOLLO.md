@@ -7,6 +7,8 @@ Tutto passa da file nella cartella Documents dell'app (AFC, solo USB): nessuna p
 |---|---|
 | App | `CanaliAI/Store/MacProtocollo.swift` (formato e decisioni), `CanaliAI/Store/MacStudio.swift` (uso nell'app) |
 | Mac | `studio/protocollo.py` (controlli), `studio/studio.py` (coda e cavo) |
+| Atti divisi, app | `CanaliAI/Store/Direttore.swift` (decide), `LavoriInsieme.swift` (file), `Insieme.swift` (uso), `Render/AttiRenderer.swift` (disegno) |
+| Atti divisi, Mac | `studio/atti.py` (cavo ed elenco), `studio/fai_atti.py` (disegno) |
 
 ## File in `Documents/lavori-mac/`
 
@@ -27,7 +29,28 @@ Tutto passa da file nella cartella Documents dell'app (AFC, solo USB): nessuna p
   ritmo, musica, seme), `scena` (impronta).
 - **`testo`**: istruzioni e domanda già scritte dall'app. La risposta torna com'è, e la controlla l'app con ScriptParser come sempre.
 
-## Regole
+## Telefono e Mac insieme: `Documents/lavori-mac/atti/`
+È la strada normale quando `mac.json` ha `atti: {pronto, ms_fotogramma, versione, motivo}`. Senza (programma vecchio) vale la strada dei video interi qui sotto.
+
+| File | Chi scrive | Cosa contiene |
+|---|---|---|
+| `scena/<impronta>/` | app | tutta la pagina 3D, con `elenco.json` `[{nome, byte, sha256}]`; l'impronta è lo sha256 di `nome\nbyte\nsha256\n` di ogni voce |
+| `<ID>/lavoro.json` | app | `{v, id, titolo, formato, scena, campioni, quadri, spec, rms, basso, atti:[{n, da, a, passo}]}`; lo `spec` passa intero |
+| `<ID>/correzioni.json` | chi comincia il video | il controllo immagini, uguale per tutti e due; se sono due diversi vale quello del telefono |
+| `compiti.json` | app | `{v, rev, lista:[{id, n}], telefono, coda:[{titolo, frase, fatti, atti, attivo}]}`; `rev` cresce sempre |
+| `stato.json` | Mac, a ogni novità e ogni 4 s | `{v, letta, corso:{id, n, progresso, manca, fase}, pronti, guasti:[{id, n, rev, perche}]}` |
+| `<ID>/fatti/<nnn>/` | Mac | `atto.mp4` (senza suono) e `esito.json` `{v, id, n, quadri, byte, sha256, secondi}`; compare tutta insieme |
+
+1. **Il Mac fa solo quello che c'è nell'ultimo elenco letto.** Scrive `letta` dopo aver fermato ciò che non gli tocca più: solo allora l'app dà
+   quell'atto al telefono. Così nessun atto si fa due volte.
+2. **Mac muto 60 s**: il telefono si riprende gli atti non finiti (uno Short), quelli finiti restano. Un video lungo aspetta il Mac.
+3. **Quanto a ciascuno**: dai tempi veri degli atti fatti. Chi è libero prende il prossimo, o si riprende uno non ancora cominciato.
+4. **Prova dei 10 fotogrammi**: al primo collegamento, e quando cambia `versione`, scena o iOS. Se non passa, ogni video lo disegna una macchina sola.
+5. **Atto rovinato sul cavo**: il Mac lo rimanda una volta, poi lo rifà; dopo due errori lo fa il telefono.
+6. **Voce, musica e unione** le fa sempre il telefono.
+7. **Addestramento**: fermo finché `coda` ha un video `attivo` (o per 15 minuti senza novità dall'app).
+
+## Regole dei video interi
 1. **Tutto o niente.** Cartelle e file compaiono con un cambio di nome, mai a metà.
 2. **Decide l'app.** Un lavoro finisce in un modo solo: l'app importa `consegna/` oppure scrive `ritirato.json` e fa da sola.
    Se c'è già `consegna/` non si può ritirare; se è ritirato, una consegna arrivata dopo non vale.
@@ -46,7 +69,7 @@ bloccato: il Mac continua e consegna; l'app importa quando torna davanti. Un'app
 fermo, e se il cavo manca aspetta 10 minuti (di app aperta) prima di rifare da sola i video in coda. Un lavoro interrotto a metà 3 volte
 (programma o Mac spenti di colpo) torna all'iPhone.
 
-## Chi lavora
+## Chi lavora (solo col programma del Mac senza `atti`)
 L'iPhone è il lavoratore principale e sa fare tutto da solo. Un video lo fa sempre un apparecchio solo, per intero. Il Mac entra:
 - **in parallelo**, quando l'autopilota ha altri video da fare: il Mac ne fa uno mentre l'iPhone fa gli altri, se finisce prima di
   quando l'iPhone da solo sarebbe arrivato in fondo. Un video non finito torna all'iPhone;
