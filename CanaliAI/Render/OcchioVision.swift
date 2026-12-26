@@ -159,7 +159,22 @@ struct OcchioVision: OcchioImmagini {
         var griglia: [Double] = []
         if let q = disegna(k, n, n, grigio: true), let e = q.dataProvider?.data as Data? { for y in 0..<n { for x in 0..<n { griglia.append(Double(e[y * q.bytesPerRow + x]) / 255) } } }
         let lato = max((m.box[2] - m.box[0]) * Double(grande.width), (m.box[3] - m.box[1]) * Double(grande.height))
-        return Scontorno(immagine: ij, maschera: kj, area: m.area, bordi: m.bordi, unico: m.unico, lato: Int(lato), volti: o.volti.count, persone: o.persone.count, testo: o.testo, griglia: griglia)
+        return Scontorno(immagine: ij, maschera: kj, area: m.area, bordi: m.bordi, unico: m.unico, lato: Int(lato), volti: o.volti.count, persone: o.persone.count, testo: o.testo, griglia: griglia, ritaglio: sulNero(i, k).flatMap { jpeg($0, 0.85) })
+    }
+    /// Un pezzo della foto con un po' di margine: per farlo riguardare da solo.
+    static func ritaglia(_ d: Data, _ b: [Double]) -> Data? {
+        guard b.count == 4, let s = CGImageSourceCreateWithData(d as CFData, nil), let i = CGImageSourceCreateImageAtIndex(s, 0, nil) else { return nil }
+        let m = 0.03, z = Osservazione.Zona(x0: max(0, b[0] - m), y0: max(0, b[1] - m), x1: min(1, b[2] + m), y1: min(1, b[3] + m))
+        return taglia(i, z, massimo: 320, inAltezza: false).flatMap { jpeg($0, 0.85) }
+    }
+    /// L'immagine dove la sagoma e' chiara, nero altrove.
+    private static func sulNero(_ i: CGImage, _ sagoma: CGImage) -> CGImage? {
+        let w = min(640, i.width), h = max(1, i.height * w / max(1, i.width)), r = CGRect(x: 0, y: 0, width: w, height: h)
+        guard let c = CGContext(data: nil, width: w, height: h, bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue) else { return nil }
+        c.setFillColor(red: 0, green: 0, blue: 0, alpha: 1); c.fill(r)
+        c.clip(to: r, mask: sagoma)          // immagine grigia senza canale alfa: il chiaro lascia passare
+        c.draw(i, in: r)
+        return c.makeImage()
     }
     /// Luminanze 16x9.
     private static func luci(_ i: CGImage) -> [Double]? {

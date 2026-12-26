@@ -19,18 +19,30 @@ for r in try String(contentsOf: URL(fileURLWithPath: A[1]), encoding: .utf8).spl
         let f = String(decoding: x, as: UTF8.self), o = dir.appendingPathComponent(k + "-" + URL(fileURLWithPath: f).deletingPathExtension().lastPathComponent).path, t0 = Date()
         if !FileManager.default.fileExists(atPath: o + ".json") { _ = try? corri("/usr/bin/env", ["python3", "-I", A[5], A[6], f, o]); print("   sagoma", o.split(separator: "/").last!, Int(Date().timeIntervalSince(t0)), "s") }
         guard let j = try? Data(contentsOf: URL(fileURLWithPath: o + ".json")), let m = try? JSONDecoder().decode(Misure.self, from: j), let a = try? Data(contentsOf: URL(fileURLWithPath: o + ".jpg")), let b = try? Data(contentsOf: URL(fileURLWithPath: o + "-m.jpg")) else { return nil }
-        return Scontorno(immagine: a, maschera: b, area: m.area, bordi: m.bordi, unico: m.unico, lato: m.lato, griglia: m.griglia)
-    }, guarda: { img, dom, tetto in
+        return Scontorno(immagine: a, maschera: b, area: m.area, bordi: m.bordi, unico: m.unico, lato: m.lato, griglia: m.griglia, ritaglio: try? Data(contentsOf: URL(fileURLWithPath: o + "-r.jpg")))
+    }, guarda: { imgs, dom, tetto in
         let tmp = FileManager.default.temporaryDirectory.appendingPathComponent("fg-\(UUID().uuidString)"), foto = tmp.path + ".jpg", piccola = tmp.path + "-p.jpg"
-        try img.write(to: URL(fileURLWithPath: foto)); defer { for x in [foto, piccola, tmp.path + ".json"] { try? FileManager.default.removeItem(atPath: x) } }
-        // sul telefono le immagini per il modello si riducono a circa 450 punti (MediaFiles)
-        _ = try corri("/usr/bin/env", ["python3", "-I", "-c", "import sys;from PIL import Image;i=Image.open(sys.argv[1]);i.thumbnail((448,448));i.save(sys.argv[2],quality=90)", foto, piccola])
-        let b = try JSONSerialization.data(withJSONObject: ["messages": [["role": "user", "content": [["type": "image_url", "image_url": ["url": "data:image/jpeg;base64," + (try Data(contentsOf: URL(fileURLWithPath: piccola))).base64EncodedString()]], ["type": "text", "text": dom]] as [[String: Any]]]] as [[String: Any]], "temperature": 0.1, "max_tokens": tetto, "chat_template_kwargs": ["enable_thinking": false]] as [String: Any])
+        defer { for x in [foto, piccola, tmp.path + ".json"] { try? FileManager.default.removeItem(atPath: x) } }
+        var parti: [[String: Any]] = []
+        for img in imgs {
+            try img.write(to: URL(fileURLWithPath: foto))
+            // sul telefono le immagini per il modello si riducono a circa 450 punti (MediaFiles)
+            _ = try corri("/usr/bin/env", ["python3", "-I", "-c", "import sys;from PIL import Image;i=Image.open(sys.argv[1]);i.thumbnail((448,448));i.save(sys.argv[2],quality=90)", foto, piccola])
+            parti.append(["type": "image_url", "image_url": ["url": "data:image/jpeg;base64," + (try Data(contentsOf: URL(fileURLWithPath: piccola))).base64EncodedString()]])
+        }
+        parti.append(["type": "text", "text": dom])
+        let b = try JSONSerialization.data(withJSONObject: ["messages": [["role": "user", "content": parti]] as [[String: Any]], "temperature": 0.1, "max_tokens": tetto, "chat_template_kwargs": ["enable_thinking": false]] as [String: Any])
         try b.write(to: URL(fileURLWithPath: tmp.path + ".json"))
         let t0 = Date(), d = try corri("/usr/bin/curl", ["-s", "--noproxy", "*", "-H", "Content-Type: application/json", "--data-binary", "@" + tmp.path + ".json", "http://127.0.0.1:\(porta)/v1/chat/completions"])
         guard let j = try JSONSerialization.jsonObject(with: d) as? [String: Any], let t = ((j["choices"] as? [[String: Any]])?.first?["message"] as? [String: Any])?["content"] as? String else { throw ErroreGiro.nonRiuscito(String(decoding: d.prefix(200), as: UTF8.self)) }
         let u = j["usage"] as? [String: Any]; K.v.append([Double(u?["prompt_tokens"] as? Int ?? 0), Double(u?["completion_tokens"] as? Int ?? 0), Date().timeIntervalSince(t0)]); K.testi.append("### richiesta\n\(dom)\n### risposta\n\(t)")
         return t
+    }, ritaglia: { d, b in
+        let f = FileManager.default.temporaryDirectory.appendingPathComponent("rt-\(UUID().uuidString)").path
+        defer { for x in [f, f + ".jpg"] { try? FileManager.default.removeItem(atPath: x) } }
+        guard (try? d.write(to: URL(fileURLWithPath: f))) != nil else { return nil }
+        _ = try? corri("/usr/bin/env", ["python3", "-I", "-c", "import sys;from PIL import Image;i=Image.open(sys.argv[1]);w,h=i.size;b=[float(x) for x in sys.argv[3:]];i=i.crop((int(max(0,b[0]-.03)*w),int(max(0,b[1]-.03)*h),int(min(1,b[2]+.03)*w),int(min(1,b[3]+.03)*h)));i.thumbnail((320,320));i.save(sys.argv[2],quality=85)", f, f + ".jpg"] + b.map { String($0) })
+        return try? Data(contentsOf: URL(fileURLWithPath: f + ".jpg"))
     }, log: { print("  ", $0) })
     // come nella catena: prima la famiglia (testo), che da' i nomi delle parti da cercare
     let bf = try JSONSerialization.data(withJSONObject: ["messages": [["role": "system", "content": Scultura.famigliaSystem], ["role": "user", "content": Scultura.famigliaPrompt(cosa)]], "temperature": 0.1, "max_tokens": 8, "chat_template_kwargs": ["enable_thinking": false]] as [String: Any]), ff = FileManager.default.temporaryDirectory.appendingPathComponent("fm-\(k).json")

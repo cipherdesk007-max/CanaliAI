@@ -284,7 +284,7 @@ enum Scultura {
             righe.removeSubrange(..<i)
         }
         for var r in righe {
-            if out.isEmpty { r.dove = "base"; r.su = nil; r.verso = nil; r.quante = 1; out.append(r); continue }
+            if out.isEmpty { r.dove = "base"; r.su = nil; r.verso = nil; r.quante = f.nome == "organo del corpo" && r.quante == 2 ? 2 : 1; out.append(r); continue }
             if let s = r.su, let t = trova(s, out) { r.su = t } else { note.append("\(r.nome): si attaccava a \"\(r.su ?? "")\" che non c'e': messa su \(out[0].nome)"); r.su = out[0].id }
             let p = out.first { $0.id == r.su }!
             if r.dove == "attorno", ["scatola", "tetto"].contains(p.forma), !["anello", "foglia"].contains(r.forma) { note.append("\(r.nome): non puo' stare attorno a \(p.nome), tolta"); continue }
@@ -293,6 +293,8 @@ enum Scultura {
             // una parte attaccata non e' molto piu' grande del corpo, tranne le cose lunghe e sottili
             let corpo = out[0].m.max()!, mio = r.m.max()!, sottile = r.m.sorted()[1] < mio * 0.35
             if mio > corpo * 1.5, !sottile { let k = corpo * 1.2 / mio; r.m = r.m.map { $0 * k }; note.append("\(r.nome): troppo grande, ridotta") }
+            // venti alveoli grandi quanto il polmone lo coprirebbero: tante copie sono sempre piccole
+            if r.quante > 4, r.dove != "dentro", r.m.max()! > corpo * 0.3, !sottile { let k = corpo * 0.24 / r.m.max()!; r.m = r.m.map { max(0.6, $0 * k) } }
             // copie che non ci stanno: si stringono
             if r.quante > 2, ["davanti", "dietro", "sopra", "lati"].contains(r.dove), !["zampa", "filo", "corde", "gamba"].contains(r.forma) {
                 let aiLati = r.dove == "lati", sopra = r.dove == "sopra"

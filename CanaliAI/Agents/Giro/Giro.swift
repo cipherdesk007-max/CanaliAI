@@ -50,7 +50,15 @@ struct Giro: Sendable {
         var creati: [String: SoggettoCreato]? = nil, creatiVisti: Bool? = nil
         /// Le foto gia' viste e scartate con "Rifallo" (pagina dell'archivio).
         var scartate: [String]? = nil
-        /// Quelli che nel video si vedono davvero.
+        /// Soggetto scolpito -> che cosa ci vede l'AI che guarda le immagini, senza sapere che cosa doveva essere. "si" in testa = lo riconosce.
+        var creatiGuardati: [String: String]? = nil
+        /// La figura dove si vede intero, per farla guardare.
+        func figura(di chiave: String) -> String? {
+            guard let s = scena else { return nil }
+            let suoi = s.immagini.filter { s.soggetti[String($0.parte.prefix { $0 != "." })]?.costruttore == chiave }, interi = suoi.filter { $0.parte.hasSuffix(".insieme") }
+            return (interi.first { $0.vista.piano == "intero" } ?? interi.first ?? suoi.first)?.id
+        }
+        /// Quelli che si vedono nel video.
         var creatiUsati: [SoggettoCreato] { let u = Set(scena?.soggetti.values.map(\.costruttore) ?? []); return (creati ?? [:]).filter { u.contains($0.key) }.sorted { $0.key < $1.key }.map(\.value) }
         /// Ogni frase con un fatto poggia su una frase della fonte ed e' passata al controllo.
         var fattiProvati: Bool {

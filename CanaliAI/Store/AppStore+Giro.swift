@@ -171,6 +171,7 @@ extension AppStore {
             let r = try await Officina(cartella: c, giro: g, log: { [weak self] a, t in await MainActor.run { self?.log(a, t) } }).scheda(pagina)
             await MLXEngine.shared.unload()
             SchedeGiro.shared.avviso[id] = r.difetti.isEmpty ? nil : "Da guardare: " + r.difetti.prefix(3).map { "\($0.dove): \($0.messaggio)" }.joined(separator: "; ")
+            await guardaCreati(id, c)
             if let l = c.lavoro { modifica(id) { self.applica(l, a: &$0) } }
             return true
         } catch {

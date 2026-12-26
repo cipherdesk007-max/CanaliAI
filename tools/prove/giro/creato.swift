@@ -39,7 +39,9 @@ func provaCreato() async {
     let p = FotoCreata.leggiParti(j, cosa: "bicicletta", griglia: g)
     ok("parti nella foto: niente doppioni, stesso riquadro con due nomi, tutto o niente", p.map(\.nome) == ["ruota davanti", "sella"], "\(p)")
     ok("parti nella foto: fuori dalla sagoma non valgono", FotoCreata.leggiParti(j, cosa: "bicicletta", griglia: g.map { _ in 0 }).isEmpty)
-    ok("chi guarda: serve un SI", FotoCreata.risposta("1. Ape\n2. SI", cosa: "ape", altri: []).ok && FotoCreata.risposta("1. Ape\n2. SI", cosa: "ape", altri: []).forte && !FotoCreata.risposta("1. Fiore\n2. NO", cosa: "ape", altri: []).ok && !FotoCreata.risposta("", cosa: "ape", altri: []).ok)
+    func chi(_ r: String) -> (ok: Bool, nome: String, forte: Bool) { FotoCreata.risposta(r, cosa: "ape", altri: []) }     // le prime tre sono risposte vere del 4B
+    ok("chi guarda: servono due SI, e la cosa da sola vale di piu'", chi("Ape  \nSI  \nSI").ok && chi("Ape  \nSI  \nSI").forte && chi("1. Ape e fiore  \n2. SI  \n3. SI").ok && !chi("1. Ape e fiore  \n2. SI  \n3. SI").forte && !chi("Girasole  \nNO  \nSI").ok && !chi("").ok && !chi("SI").ok)
+    ok("pezzi riguardati: restano solo quelli confermati", FotoCreata.leggiPezzi("1. SI\n2. NO\n3. SI", 3) == [0, 2] && FotoCreata.leggiPezzi("SI\nNO", 2) == [0] && FotoCreata.leggiPezzi("", 2).isEmpty && FotoCreata.leggiPezzi("1 SI\n1 NO", 1).isEmpty)
     var sg = Scontorno(immagine: Data([1]), maschera: Data([2]), area: 0.3, bordi: 0, unico: 0.98, lato: 1200)
     let buona = FotoCreata.voto(sg) ?? 0
     ok("sagoma: intera va bene", buona > 3); sg.bordi = 1; ok("sagoma: tagliata vale meno", (FotoCreata.voto(sg) ?? 9) < buona); sg.bordi = 3; ok("sagoma: tagliata da tre lati no", FotoCreata.voto(sg) == nil)
@@ -101,6 +103,7 @@ func provaCreato() async {
     // mai pubblicato da solo finche' nessuno l'ha guardato
     var l = Giro.Lavoro(id: "x", seme: 1, domanda: "d", fonti: []); l.creati = [s.chiave: s, fo.chiave: fo]; l.scena = monta(s, "ali", "accende")
     ok("lavoro: si dice quale soggetto creato si vede", l.creatiUsati.map(\.nome) == ["ape"], "\(l.creatiUsati.map(\.nome))")
+    ok("lavoro: la figura da far guardare e' quella intera", l.figura(di: s.chiave).flatMap { f in l.scena?.immagini.first { $0.id == f } }?.parte == "creato_ape.insieme" && l.figura(di: "creato_altro") == nil)
     // conti con la pagina: gli stessi eventi, parte per parte (la prova della pagina rilegge questo file)
     var tutti: [[String: Any]] = []
     for x in [s, fo] + Scultura.famiglie.map({ f in var n: [String] = []; return SoggettoCreato.scultura(f.nome, righe: Scultura.ripara(Scultura.leggi(f.pulite, note: &n), f, note: &n), famiglia: f) }) {

@@ -24,7 +24,7 @@ struct SchedaGiroSection: View {
             if let l = lavoro, let s = l.scena {
                 Text(s.risposta).font(.subheadline)
                 if l.forzata == true { Label("Nelle fonti non ho trovato conferma di questa domanda: hai scelto tu di andare avanti. Il pilota automatico non pubblica questo video.", systemImage: "hand.raised").font(.footnote).foregroundStyle(.orange) }
-                ForEach(l.creatiUsati, id: \.chiave) { c in CreatoRiga(projectId: projectId, creato: c, visto: l.creatiVisti == true) }
+                ForEach(l.creatiUsati, id: \.chiave) { c in CreatoRiga(projectId: projectId, creato: c, visto: l.creatiVisti == true, guardato: l.creatiGuardati?[c.chiave]) }
                 if let k = l.immaginiSemplici, !k.isEmpty { Label("\(k.count) frasi hanno un'immagine semplice, segnate qui sotto: non so ancora far vedere bene questa cosa mentre succede. Puoi cambiarle o andare avanti cosi'. Il pilota automatico non pubblica questo video.", systemImage: "photo.badge.exclamationmark").font(.footnote).foregroundStyle(.orange) }
                 ForEach(s.atti, id: \.id) { a in
                     VStack(alignment: .leading, spacing: 10) {
@@ -104,12 +104,14 @@ struct CreatoRiga: View {
     let projectId: UUID
     let creato: SoggettoCreato
     let visto: Bool
+    let guardato: String?
     @State private var mia: PhotosPickerItem?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Label("\(creato.nome.prefix(1).uppercased() + creato.nome.dropFirst()): creato apposta \(creato.via == .foto ? (creato.foto?.propria == true ? "dalla tua foto" : "da una foto libera") : "scolpendolo pezzo per pezzo")", systemImage: "wand.and.stars").font(.subheadline)
             Text(visto ? "L'hai approvato: e' nella tua libreria, la prossima volta e' pronto." : "Non era fra i soggetti pronti. Guarda le figure: si riconosce? Finche' non dici che va bene, il pilota automatico non pubblica questo video.").font(.footnote).foregroundStyle(.secondary)
+            if let g = guardato, !visto { Text("L'AI, guardando la figura, ci vede: \(g.dropFirst(4))").font(.caption).foregroundStyle(g.hasPrefix("si") ? Color.secondary : Color.orange) }
             if let c = creato.foto?.credito, let u = URL(string: c.pagina) { Link("Foto di \(c.autore), \(c.licenza)", destination: u).font(.caption) }
             HStack {
                 if !visto { Button("Va bene") { store.approvaCreati(projectId) }.buttonStyle(.borderedProminent) }

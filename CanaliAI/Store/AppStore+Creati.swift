@@ -30,10 +30,11 @@ extension AppStore {
             await MLXEngine.shared.unload()
             return await Task.detached(priority: .userInitiated) { autoreleasepool { OcchioVision.scontorna(d) } }.value
         }, guarda: { jpeg, domanda, tetto in
-            let f = FileManager.default.temporaryDirectory.appendingPathComponent("creato-\(UUID().uuidString).jpg")
-            try jpeg.write(to: f); defer { try? FileManager.default.removeItem(at: f) }
-            return try await MLXEngine.shared.look(images: [f], prompt: domanda, maxTokens: tetto)
-        }, log: { [weak self] t in await MainActor.run { self?.log("Scultore", t) } })
+            var f: [URL] = []
+            defer { for u in f { try? FileManager.default.removeItem(at: u) } }
+            for d in jpeg { let u = FileManager.default.temporaryDirectory.appendingPathComponent("creato-\(UUID().uuidString).jpg"); f.append(u); try d.write(to: u) }
+            return try await MLXEngine.shared.look(images: f, prompt: domanda, maxTokens: tetto)
+        }, ritaglia: { d, b in OcchioVision.ritaglia(d, b) }, log: { [weak self] t in await MainActor.run { self?.log("Scultore", t) } })
     }
 
     /// Quelli che c'erano piu' quelli nuovi. Vuoto = non ci sono riuscito.
@@ -45,6 +46,20 @@ extension AppStore {
         let e = try await C.crea(domanda, fonti: fonti)
         for n in e.note { log("Scultore", n) }
         return creati.merging(e.creati) { a, _ in a }
+    }
+
+    /// Una scultura puo' venire irriconoscibile: finita la figura, il modello che guarda le immagini dice che cosa ci vede. Informa, non boccia: decide la persona.
+    func guardaCreati(_ id: UUID, _ c: CartellaGiro) async {
+        guard var l = c.lavoro, l.creatiVisti != true else { return }
+        var no: [String] = []
+        for s in l.creatiUsati where s.via == .scultura && l.creatiGuardati?[s.chiave] == nil {
+            guard let f = l.figura(di: s.chiave), c.c_e(f + ".jpg"), let r = try? await MLXEngine.shared.look(images: [c.file(f + ".jpg")], prompt: FotoCreata.domanda(s.nome), maxTokens: 40) else { continue }
+            let e = FotoCreata.risposta(r, cosa: s.nome, altri: Array(s.parole.dropFirst()))
+            l.creatiGuardati = (l.creatiGuardati ?? [:]).merging([s.chiave: (e.ok ? "si: " : "no: ") + e.nome.lowercased()]) { $1 }
+            if !e.ok { no.append("\(s.nome) (l'AI ci vede: \(e.nome.lowercased()))") }
+        }
+        try? c.salva(l)
+        if !no.isEmpty { SchedeGiro.shared.avviso[id] = "Forse non si riconosce: \(no.joined(separator: ", ")). Prova Rifallo, oppure usa una foto tua." }
     }
 
     /// "Va bene": da qui il pilota automatico puo' pubblicare, e il soggetto resta nella libreria.
@@ -75,7 +90,7 @@ extension AppStore {
                 return
             }
             n.parole = Array((vecchio.parole + n.parole.filter { !vecchio.parole.contains($0) }).prefix(8))
-            l.creati?[chiave] = n; l.creatiVisti = nil
+            l.creati?[chiave] = n; l.creatiVisti = nil; l.creatiGuardati?[chiave] = nil
             // le frasi corrette a mano sulla scheda restano quelle
             if let s = l.scena, let f = l.frasi, s.frasi.count == f.count { for i in f.indices { l.frasi?[i].testo = s.frasi[i].testo } }
             l.scena = nil
