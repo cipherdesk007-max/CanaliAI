@@ -13,15 +13,16 @@ const cam = (durata, prova, cambia_min = 0.02) => ({ tipo: 'camera', durata, pro
 // persiste: false = vale solo nel suo piano. Cosi' "accende", "carica", "apre" non sporcano le immagini dopo.
 export const EVENTI = {
   avvicina: cam([0.4, 0.7, 1.5], 'distanza_cala'), allontana: cam([0.6, 1, 2], 'distanza_cresce'), sorvola: cam([0.6, 1, 2.5], 'camera_si_sposta'), zoom_scala: cam([0.6, 1.4, 3], 'soggetto_cambia', 0.2),
-  apre: st([0.8, 1.5, 2.5], 'stato_cambia', false, 'stacco', { premette: { aperto: 0 } }), chiude: st([0.6, 1.1, 2], 'stato_cambia', false, 'stacco', { premette: { aperto: 1 } }), seziona: st([0.5, 0.9, 1.8], 'stato_cambia', true),
-  attraversa: st([0.7, 1, 2.5], 'stato_cambia', false, 'soffio', { premette: { aria_intercapedine: 0 } }), scorre: st([0.8, 1.5, 3], 'movimento', false),
-  riempie: st([0.6, 1.2, 2.5], 'livello_sale', true, 'soffio'), svuota: st([0.6, 1.2, 2.5], 'livello_scende', true, 'soffio'), conta: st([0.6, 1.25, 2.5], 'numero_cresce', false),
+  apre: st([0.8, 1.5, 2.5], 'stato_cambia', false, 'stacco', { parole: ['apr', 'apert'], premette: { aperto: 0 } }), chiude: st([0.6, 1.1, 2], 'stato_cambia', false, 'stacco', { premette: { aperto: 1 } }), seziona: st([0.5, 0.9, 1.8], 'stato_cambia', true),
+  attraversa: st([0.7, 1, 2.5], 'stato_cambia', false, 'soffio', { parole: ['attravers', 'passa', 'lascia'], premette: { aria_intercapedine: 0 } }), scorre: st([0.8, 1.5, 3], 'movimento', false, null, { parole: ['scorr', 'fluisc', 'circol', 'traspor', 'linfa'] }),
+  riempie: st([0.6, 1.2, 2.5], 'livello_sale', true, 'soffio', { parole: ['riemp', 'compa', 'accumul', 'produc'] }), svuota: st([0.6, 1.2, 2.5], 'livello_scende', true, 'soffio', { parole: ['svuot', 'degrad', 'scompa', 'spari', 'diminui', 'interromp', 'cala', 'riduc', 'perd'] }), conta: st([0.6, 1.25, 2.5], 'numero_cresce', false),
   confronta: st([0.4, 0.6, 1.5], 'stato_cambia', false), trasforma: st([0.8, 1.5, 3], 'stato_cambia', true, null, { cambia_min: 0.05 }), accende: st([0.3, 0.6, 1.2], 'stato_cambia', false),
-  spinge: st([0.4, 0.6, 1.2], 'stato_cambia', false, 'spinta'), carica: st([0.4, 0.8, 1.5], 'livello_sale', false, 'spinta'), scarica: st([0.4, 0.7, 1.5], 'livello_scende', false, null, { premette: { sforzo: 1 } }),
-  graffia: st([0.8, 1.4, 2.5], 'stato_cambia', true, 'graffio', { cambia_min: 0.003 }), incrina: st([0.3, 0.55, 1], 'stato_cambia', true, 'crepa'), cede: st([0.5, 0.95, 2], 'stato_cambia', true, 'scoppio'),
-  asciuga: st([1, 2.6, 3.5], 'livello_scende', true, null, { premette: { appannamento: 1 } }), immerge: st([0.7, 1.2, 2.5], 'stato_cambia', true, 'acqua', { premette: { immerso: 0 } }),
-  colpisce: st([1.2, 1.9, 3], 'stato_cambia', true, 'scoppio', { premette: { colpo: 0 }, cambia_min: 0.012 }), rimbalza: st([1.2, 2, 3.2], 'stato_cambia', true, null, { premette: { raggi: 0 }, cambia_min: 0.012 }),
-  increspa: st([0.8, 1.6, 3], 'livello_sale', true), spiana: st([0.6, 1.2, 2.5], 'livello_scende', true), batte: st([0.6, 1.4, 2.6], 'livello_sale', true, 'colpo'), stringe: st([0.6, 1.3, 2.5], 'livello_sale', true),
+  spinge: st([0.4, 0.6, 1.2], 'stato_cambia', false, 'spinta', { parole: ['sping', 'spint', 'preme', 'pression'] }), carica: st([0.4, 0.8, 1.5], 'livello_sale', false, 'spinta', { parole: ['regge', 'reggono', 'sopport', 'sforz'] }), scarica: st([0.4, 0.7, 1.5], 'livello_scende', false, null, { premette: { sforzo: 1 } }),
+  graffia: st([0.8, 1.4, 2.5], 'stato_cambia', true, 'graffio', { parole: ['graffi'], cambia_min: 0.003 }), incrina: st([0.3, 0.55, 1], 'stato_cambia', true, 'crepa', { parole: ['crep', 'incrin'] }), cede: st([0.5, 0.95, 2], 'stato_cambia', true, 'scoppio', { parole: ['cede', 'cedon', 'romp', 'rott'] }),
+  asciuga: st([1, 2.6, 3.5], 'livello_scende', true, null, { parole: ['asciug'], premette: { appannamento: 1 } }), immerge: st([0.7, 1.2, 2.5], 'stato_cambia', true, 'acqua', { parole: ['immer', 'bagn', 'affond'], premette: { immerso: 0 } }),
+  colpisce: st([1.2, 1.9, 3], 'stato_cambia', true, 'scoppio', { parole: ['colpi', 'impatt', 'meteor', 'asteroid', 'bombard', 'precipit', 'scava', 'urt', 'collision'], premette: { colpo: 0 }, cambia_min: 0.012 }), rimbalza: st([1.2, 2, 3.2], 'stato_cambia', true, null, { parole: ['rimbalz', 'riflett', 'rifless', 'diffond', 'diffus', 'restitui', 'rimand', 'sparpagli', 'deviat', 'rifra', 'rifratt'], premette: { raggi: 0 }, cambia_min: 0.012 }),
+  cade: st([1, 1.8, 3], 'stato_cambia', false, null, { parole: ['cad', 'stacc', 'distacc'] }),
+  increspa: st([0.8, 1.6, 3], 'livello_sale', true, null, { parole: ['ond', 'agita', 'increspa'] }), spiana: st([0.6, 1.2, 2.5], 'livello_scende', true), batte: st([0.6, 1.4, 2.6], 'livello_sale', true, 'colpo', { parole: ['batt', 'puls'] }), stringe: st([0.6, 1.3, 2.5], 'livello_sale', true, null, { parole: ['string', 'restring'] }),
 };
 /** Aiuti per scrivere le schede senza ripetere. */
 export const CAMERA = { avvicina: {}, allontana: {}, sorvola: {} };

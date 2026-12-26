@@ -1,6 +1,6 @@
 {
  "versione": 1,
- "impronta": "6f9f519f9bc81d84",
+ "impronta": "4982897c3951b8fb",
  "piani": {
   "intero": {
    "copre": 0.25
@@ -185,6 +185,10 @@
    "cambia_min": 0.02,
    "persiste": false,
    "suono": "stacco",
+   "parole": [
+    "apr",
+    "apert"
+   ],
    "premette": {
     "aperto": 0
    }
@@ -227,6 +231,11 @@
    "cambia_min": 0.02,
    "persiste": false,
    "suono": "soffio",
+   "parole": [
+    "attravers",
+    "passa",
+    "lascia"
+   ],
    "premette": {
     "aria_intercapedine": 0
    }
@@ -241,7 +250,14 @@
    "prova": "movimento",
    "cambia_min": 0.02,
    "persiste": false,
-   "suono": null
+   "suono": null,
+   "parole": [
+    "scorr",
+    "fluisc",
+    "circol",
+    "traspor",
+    "linfa"
+   ]
   },
   "riempie": {
    "tipo": "stato",
@@ -253,7 +269,13 @@
    "prova": "livello_sale",
    "cambia_min": 0.02,
    "persiste": true,
-   "suono": "soffio"
+   "suono": "soffio",
+   "parole": [
+    "riemp",
+    "compa",
+    "accumul",
+    "produc"
+   ]
   },
   "svuota": {
    "tipo": "stato",
@@ -265,7 +287,18 @@
    "prova": "livello_scende",
    "cambia_min": 0.02,
    "persiste": true,
-   "suono": "soffio"
+   "suono": "soffio",
+   "parole": [
+    "svuot",
+    "degrad",
+    "scompa",
+    "spari",
+    "diminui",
+    "interromp",
+    "cala",
+    "riduc",
+    "perd"
+   ]
   },
   "conta": {
    "tipo": "stato",
@@ -325,7 +358,13 @@
    "prova": "stato_cambia",
    "cambia_min": 0.02,
    "persiste": false,
-   "suono": "spinta"
+   "suono": "spinta",
+   "parole": [
+    "sping",
+    "spint",
+    "preme",
+    "pression"
+   ]
   },
   "carica": {
    "tipo": "stato",
@@ -337,7 +376,13 @@
    "prova": "livello_sale",
    "cambia_min": 0.02,
    "persiste": false,
-   "suono": "spinta"
+   "suono": "spinta",
+   "parole": [
+    "regge",
+    "reggono",
+    "sopport",
+    "sforz"
+   ]
   },
   "scarica": {
    "tipo": "stato",
@@ -364,7 +409,10 @@
    "prova": "stato_cambia",
    "cambia_min": 0.003,
    "persiste": true,
-   "suono": "graffio"
+   "suono": "graffio",
+   "parole": [
+    "graffi"
+   ]
   },
   "incrina": {
    "tipo": "stato",
@@ -376,7 +424,11 @@
    "prova": "stato_cambia",
    "cambia_min": 0.02,
    "persiste": true,
-   "suono": "crepa"
+   "suono": "crepa",
+   "parole": [
+    "crep",
+    "incrin"
+   ]
   },
   "cede": {
    "tipo": "stato",
@@ -388,7 +440,13 @@
    "prova": "stato_cambia",
    "cambia_min": 0.02,
    "persiste": true,
-   "suono": "scoppio"
+   "suono": "scoppio",
+   "parole": [
+    "cede",
+    "cedon",
+    "romp",
+    "rott"
+   ]
   },
   "asciuga": {
    "tipo": "stato",
@@ -401,6 +459,9 @@
    "cambia_min": 0.02,
    "persiste": true,
    "suono": null,
+   "parole": [
+    "asciug"
+   ],
    "premette": {
     "appannamento": 1
    }
@@ -416,6 +477,11 @@
    "cambia_min": 0.02,
    "persiste": true,
    "suono": "acqua",
+   "parole": [
+    "immer",
+    "bagn",
+    "affond"
+   ],
    "premette": {
     "immerso": 0
    }
@@ -431,6 +497,17 @@
    "cambia_min": 0.012,
    "persiste": true,
    "suono": "scoppio",
+   "parole": [
+    "colpi",
+    "impatt",
+    "meteor",
+    "asteroid",
+    "bombard",
+    "precipit",
+    "scava",
+    "urt",
+    "collision"
+   ],
    "premette": {
     "colpo": 0
    }
@@ -446,9 +523,39 @@
    "cambia_min": 0.012,
    "persiste": true,
    "suono": null,
+   "parole": [
+    "rimbalz",
+    "riflett",
+    "rifless",
+    "diffond",
+    "diffus",
+    "restitui",
+    "rimand",
+    "sparpagli",
+    "deviat",
+    "rifra",
+    "rifratt"
+   ],
    "premette": {
     "raggi": 0
    }
+  },
+  "cade": {
+   "tipo": "stato",
+   "durata": [
+    1,
+    1.8,
+    3
+   ],
+   "prova": "stato_cambia",
+   "cambia_min": 0.02,
+   "persiste": false,
+   "suono": null,
+   "parole": [
+    "cad",
+    "stacc",
+    "distacc"
+   ]
   },
   "increspa": {
    "tipo": "stato",
@@ -460,7 +567,12 @@
    "prova": "livello_sale",
    "cambia_min": 0.02,
    "persiste": true,
-   "suono": null
+   "suono": null,
+   "parole": [
+    "ond",
+    "agita",
+    "increspa"
+   ]
   },
   "spiana": {
    "tipo": "stato",
@@ -484,7 +596,11 @@
    "prova": "livello_sale",
    "cambia_min": 0.02,
    "persiste": true,
-   "suono": "colpo"
+   "suono": "colpo",
+   "parole": [
+    "batt",
+    "puls"
+   ]
   },
   "stringe": {
    "tipo": "stato",
@@ -496,7 +612,11 @@
    "prova": "livello_sale",
    "cambia_min": 0.02,
    "persiste": true,
-   "suono": null
+   "suono": null,
+   "parole": [
+    "string",
+    "restring"
+   ]
   }
  },
  "costruttori": {
@@ -1829,8 +1949,29 @@
      "eventi": {
       "avvicina": {},
       "allontana": {},
-      "sorvola": {}
+      "sorvola": {},
+      "cade": {}
      }
+    },
+    "clorofilla": {
+     "dice": "la clorofilla, il verde della foglia",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "svuota": {}
+     },
+     "diventa": "giallo"
+    },
+    "antocianine": {
+     "dice": "le antocianine, il rosso della foglia",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "riempie": {}
+     },
+     "diventa": "rosso"
     },
     "nervatura": {
      "dice": "la nervatura centrale",
@@ -1902,6 +2043,8 @@
    },
    "ancore": [
     "insieme",
+    "clorofilla",
+    "antocianine",
     "nervatura",
     "gocce",
     "superficie"
@@ -2970,7 +3113,8 @@
    "parole": [
     "prisma",
     "arcobaleno",
-    "spettro"
+    "luce si divide",
+    "luce bianca si divide"
    ],
    "scheda_visiva": {
     "semplificato": [

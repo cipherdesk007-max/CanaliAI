@@ -60,6 +60,7 @@ extension Giro {
         let t = Self.dice(testo), schede = (l.schede ?? []).filter { $0.valore == nil }
         if t.isEmpty { return .init(problema: nil, schede: citate) }
         func contro(_ s: [SchedaFatto]) -> String? {
+            if let p = altroSoggetto(t, s, domanda: l.domanda) { return p }
             if let p = Frasi.fuoriFonte(t, [], s.map(\.citazione), domanda: l.domanda).first { return p + (p.contains("altro fatto") ? "" : " che non e' nella fonte") }
             return Self.rovesciata(t, s.map(\.citazione).joined(separator: " "))
         }

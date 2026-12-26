@@ -188,7 +188,11 @@
    "suono": "stacco",
    "premette": {
     "aperto": 0
-   }
+   },
+   "parole": [
+    "apr",
+    "apert"
+   ]
   },
   "chiude": {
    "tipo": "stato",
@@ -230,7 +234,12 @@
    "suono": "soffio",
    "premette": {
     "aria_intercapedine": 0
-   }
+   },
+   "parole": [
+    "attravers",
+    "passa",
+    "lascia"
+   ]
   },
   "scorre": {
    "tipo": "stato",
@@ -242,7 +251,14 @@
    "prova": "movimento",
    "cambia_min": 0.02,
    "persiste": false,
-   "suono": null
+   "suono": null,
+   "parole": [
+    "scorr",
+    "fluisc",
+    "circol",
+    "traspor",
+    "linfa"
+   ]
   },
   "riempie": {
    "tipo": "stato",
@@ -254,7 +270,13 @@
    "prova": "livello_sale",
    "cambia_min": 0.02,
    "persiste": true,
-   "suono": "soffio"
+   "suono": "soffio",
+   "parole": [
+    "riemp",
+    "compa",
+    "accumul",
+    "produc"
+   ]
   },
   "svuota": {
    "tipo": "stato",
@@ -266,7 +288,18 @@
    "prova": "livello_scende",
    "cambia_min": 0.02,
    "persiste": true,
-   "suono": "soffio"
+   "suono": "soffio",
+   "parole": [
+    "svuot",
+    "degrad",
+    "scompa",
+    "spari",
+    "diminui",
+    "interromp",
+    "cala",
+    "riduc",
+    "perd"
+   ]
   },
   "conta": {
    "tipo": "stato",
@@ -326,7 +359,13 @@
    "prova": "stato_cambia",
    "cambia_min": 0.02,
    "persiste": false,
-   "suono": "spinta"
+   "suono": "spinta",
+   "parole": [
+    "sping",
+    "spint",
+    "preme",
+    "pression"
+   ]
   },
   "carica": {
    "tipo": "stato",
@@ -338,7 +377,13 @@
    "prova": "livello_sale",
    "cambia_min": 0.02,
    "persiste": true,
-   "suono": "spinta"
+   "suono": "spinta",
+   "parole": [
+    "regge",
+    "reggono",
+    "sopport",
+    "sforz"
+   ]
   },
   "scarica": {
    "tipo": "stato",
@@ -365,7 +410,10 @@
    "prova": "stato_cambia",
    "cambia_min": 0.003,
    "persiste": true,
-   "suono": "graffio"
+   "suono": "graffio",
+   "parole": [
+    "graffi"
+   ]
   },
   "incrina": {
    "tipo": "stato",
@@ -377,7 +425,11 @@
    "prova": "stato_cambia",
    "cambia_min": 0.02,
    "persiste": true,
-   "suono": "crepa"
+   "suono": "crepa",
+   "parole": [
+    "crep",
+    "incrin"
+   ]
   },
   "cede": {
    "tipo": "stato",
@@ -389,7 +441,13 @@
    "prova": "stato_cambia",
    "cambia_min": 0.02,
    "persiste": true,
-   "suono": "scoppio"
+   "suono": "scoppio",
+   "parole": [
+    "cede",
+    "cedon",
+    "romp",
+    "rott"
+   ]
   },
   "asciuga": {
    "tipo": "stato",
@@ -404,7 +462,10 @@
    "suono": null,
    "premette": {
     "appannamento": 1
-   }
+   },
+   "parole": [
+    "asciug"
+   ]
   },
   "immerge": {
    "tipo": "stato",
@@ -419,7 +480,12 @@
    "suono": "acqua",
    "premette": {
     "immerso": 0
-   }
+   },
+   "parole": [
+    "immer",
+    "bagn",
+    "affond"
+   ]
   }
  },
  "costruttori": {

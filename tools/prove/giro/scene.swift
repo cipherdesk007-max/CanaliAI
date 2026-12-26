@@ -16,4 +16,86 @@ func provaScene() {
     ok("i crediti dei pezzi sono tutti leggibili e stanno in Crediti e licenze", vero.tuttiICrediti.count == Set(vero.costruttori.values.flatMap { ($0.crediti ?? []).map(\.id) }).count && !vero.tuttiICrediti.isEmpty)
     let pezzi = (try? FileManager.default.contentsOfDirectory(atPath: "CanaliAI/Resources/Scene/modelli")) ?? []
     ok("ogni modello 3D preso da fuori ha il suo credito", pezzi.count == vero.tuttiICrediti.count, "\(pezzi)")
+    provaColori(); provaParole(); provaSpiega(); provaSoggettoFonte(); provaVarieta()
+}
+extension Compilatore {
+    /// Una frase da sola, senza la storia dei colori delle altre.
+    func semplice(_ o: Giro.Opzione, frase: String, _ sog: Soggetti, dopo: RigaCopione.Immagine?) -> RigaCopione.Immagine { var c = Colori(futuri: [frase]); return semplice(o, frase: frase, sog, dopo: dopo, colori: &c) }
+}
+private let comp = Compilatore(vero), giroVero = Giro(catalogo: vero, controllo: ControlloScena(catalogo: vero), chiedi: { _, _, _, _ in "" })
+private func fonte(_ id: String, _ titolo: String, _ t: String) -> SchedaFatto { var s = SchedaFatto(id: id, soggetto: titolo, proprieta: "x", citazione: t); s.titolo = titolo; return s }
+/// Frasi gia' controllate -> scena, senza modello.
+private func monta(_ domanda: String, _ frasi: [String]) async -> Result<Giro.Lavoro, Error> {
+    var l = Giro.Lavoro(id: "prova", seme: 3, domanda: domanda, fonti: []); l.schede = [fonte("S1", domanda, frasi.joined(separator: " "))]
+    l.frasi = frasi.map { .init(testo: $0, citate: $0.hasSuffix("?") ? [] : ["S1"]) }
+    do { try await giroVero.immagini(&l); return .success(l) } catch { return .failure(error) }
+}
+let luna = ["Perché la Luna ha tanti crateri?", "I meteoroidi colpiscono la superficie della Luna ad alta velocità.", "Ogni impatto scava un cratere largo e lancia rocce tutto intorno.", "Sulla Luna non c'è aria che freni i sassi in arrivo.", "Il cratere resta uguale per milioni di anni, perché niente lo cancella.", "Così la Luna ha tanti crateri: ogni impatto lascia il suo segno."]
+let neve = ["Perché la neve è bianca?", "La neve è fatta di tanti piccoli cristalli di ghiaccio.", "La luce entra nella neve e rimbalza da un cristallo all'altro.", "I cristalli riflettono tutti i colori della luce nello stesso modo.", "Quasi tutta la luce esce di nuovo dalla neve, in tutte le direzioni.", "La neve è bianca perché riflette tutti i colori insieme."]
+let foglie = ["Perché le foglie diventano rosse in autunno?", "D'estate la clorofilla rende le foglie verdi.", "In autunno il verde scompare, perché la clorofilla si degrada.", "Nelle foglie compare allora il rosso delle antocianine.", "Le antocianine proteggono la foglia dalla luce troppo forte.", "Così le foglie diventano rosse quando la clorofilla scompare."]
+
+private func provaColori() {
+    let fg = comp.predefiniti(["foglia"], testo: "foglia")
+    var C = Compilatore.Colori(futuri: foglie)
+    let m = foglie.indices.map { i -> RigaCopione.Immagine in C.frase = i; return comp.semplice(.init(nome: "foglia", parte: "superficie", parola: "foglie", punti: 2, sicura: true, dice: ""), frase: foglie[i], fg, dopo: nil, colori: &C) }
+    ok("colore: sulla domanda non cambia niente", m[0].evento != "trasforma")
+    ok("colore: 'il verde scompare' parte dal verde e va al colore di cui si parla dopo", m[2].evento == "trasforma" && m[2].argomenti["colore"] == "rosso" && m[2].prima.hasSuffix("verde") && m[2].dopo.hasSuffix("rosso"), "\(m[2])")
+    ok("colore: mai indietro, mai due volte", m.filter { $0.evento == "trasforma" }.count == 1 && C.partenza.isEmpty, "\(m.map(\.evento))")
+    var D = Compilatore.Colori(futuri: ["Il giallo sparisce.", "La foglia diventa bruna."])
+    let g = comp.semplice(.init(nome: "foglia", parte: "superficie", parola: "giallo", punti: 2, sicura: true, dice: ""), frase: "Il giallo sparisce.", fg, dopo: nil, colori: &D)
+    ok("colore: quello di partenza sta nello stato", g.argomenti["colore"] == "bruno" && D.partenza == ["foglia": "giallo"], "\(g) \(D.partenza)")
+}
+private func provaParole() {
+    ok("gancio: mai una parola di servizio", ParolaForte.scegli("Ha una struttura aperta ed è quindi soffice, a meno che non sia sottoposta a una pressione esterna.").map(ParolaForte.buona) == true && !["man", "mano", "sia", "meno", "quindi", "essere", "avere"].contains(where: ParolaForte.buona))
+    ok("gancio: prima il nome della parte, poi l'azione", ParolaForte.scegli("Il cratere nasce da un impatto.", parti: ["cratere"], azioni: ["impatt"]) == "cratere" && ParolaForte.scegli("I sassi impattano forte.", parti: ["cratere"], azioni: ["impatt"]) == "impattano")
+    let brutte = Sottotitoli.legano
+    for t in luna + neve + foglie + ["La colorazione delle foglie si riduce man mano che la clorofilla diminuisce, e l'aria è più fredda di prima.", "Gli elefanti pesano fino a 6.000 kg."] {
+        let r = Sottotitoli.righe(t)
+        ok("righe: nessuna finisce con una parolina", r.dropLast().allSatisfy { !brutte.contains(($0.split(separator: " ").last ?? "").lowercased()) } && r.allSatisfy { $0.count <= 28 } && r.joined(separator: " ") == t, "\(r)")
+    }
+    var f = Scena.Frase(id: "F1", testo: "L'aria pesa 1,2 kg e l'umidità resta fuori.", detto: "x"); f.immagini = [.init(id: "I1", parola: "umidità", parte: "a.b", evento: "accende", prima: "a", dopo: "b", taglio: "frase", vista: .init(piano: "medio", ambiente: "vuoto", lato: nil, mossa: nil))]
+    let r = Sottotitoli.fai(f).joined(separator: " ")
+    ok("righe: forti il numero e la parola d'aggancio", r.contains("*1,2*") && r.contains("l'*umidità*") && ControlloScena.norma(r) == ControlloScena.norma(f.testo), r)
+}
+private func provaSpiega() {
+    ok("catalogo: Luna, neve, sangue, capello e acqua fanno succedere qualcosa", ["luna", "neve", "sangue", "capello", "liquido", "foglia"].allSatisfy(vero.spiega(costruttore:)) && vero.costruttori["sole"]?.spiega == false && vero.costruttori["prisma"]?.spiega == false)
+    ok("neve: niente prisma", vero.adatti("Perché la neve è bianca e riflette la luce?").contains("neve") && !vero.adatti("Perché la neve è bianca e riflette i colori della luce?").contains("prisma") && vero.adatti("Perché vediamo l'arcobaleno?").contains("prisma") && vero.adatti("La luce si divide nei suoi colori").contains("prisma"), "\(vero.adatti("Perché la neve è bianca e riflette i colori della luce?"))")
+    var fermo = ""; do { try giroVero.soggetto(.init(id: "x", seme: 1, domanda: "Perché Saturno è così grande?", fonti: [])) } catch { fermo = error.localizedDescription }
+    ok("un soggetto che si puo' solo guardare: fermi prima di scrivere", fermo.contains("Non so ancora mostrare"), fermo)
+}
+private func provaSoggettoFonte() {
+    let q = "Perché la Luna ha tanti crateri?"
+    var l = Giro.Lavoro(id: "x", seme: 1, domanda: q, fonti: [])
+    l.schede = [fonte("S1", "Cratere d'impatto", "Sulla Terra i crateri si trovano preferibilmente nell'interno dei continenti."), fonte("S2", "Luna", "I crateri della Luna sono causati da impatti di meteoroidi e asteroidi.")]
+    ok("la frase sulla Terra non passa in un video sulla Luna", giroVero.prova("I crateri si trovano preferibilmente nell'interno dei continenti.", ["S1"], l).problema != nil)
+    ok("se dice 'sulla Terra' passa", giroVero.prova("Sulla Terra i crateri si trovano preferibilmente nell'interno dei continenti.", ["S1"], l).problema == nil, "\(giroVero.prova("Sulla Terra i crateri si trovano preferibilmente nell'interno dei continenti.", ["S1"], l))")
+    ok("la frase sulla Luna passa", giroVero.prova("I crateri della Luna sono causati da impatti di meteoroidi.", ["S2"], l).problema == nil, "\(giroVero.prova("I crateri della Luna sono causati da impatti di meteoroidi.", ["S2"], l))")
+    ok("un verbo senza il suo oggetto non chiude una frase", Frasi.senzaSenso("La colorazione si riduce man mano che la clorofilla inizia.", prima: "x") && !Frasi.senzaSenso("La colorazione si riduce quando la clorofilla scompare.", prima: "x"))
+}
+/// Le tre domande dei campioni, dalle frasi alla scena.
+func provaTreShort() async {
+    for (q, F, e) in [(luna, luna, "colpisce"), (neve, neve, "rimbalza"), (foglie, foglie, "trasforma")] {
+        switch await monta(q[0], F) {
+        case .failure(let x): ok("\(e): la scena si fa", false, x.localizedDescription)
+        case .success(let l):
+            let s = l.scena!, m = s.immagini
+            ok("\(e): si vede succedere, anche dove si dice la causa", m.contains { $0.evento == e } && ControlloScena.nonSpiega(s, vero) == nil, "\(m.map(\.evento))")
+            ok("\(e): comincia e finisce nel suo posto", m.first?.vista.ambiente == "luogo" && m.last?.vista.ambiente == "luogo", "\(m.map(\.vista.ambiente))")
+            ok("\(e): righe scritte e parole piene", s.frasi.allSatisfy { !$0.sottotitoli.isEmpty } && m.allSatisfy { ParolaForte.buona($0.parola) }, "\(m.map(\.parola))")
+            if e == "trasforma" { ok("trasforma: una volta sola", m.filter { $0.evento == e }.count >= 1 && Set(m.filter { $0.evento == e }.map { $0.argomenti["colore"] }).count == m.filter { $0.evento == e }.count) }
+        }
+    }
+    let r = await monta("Perché il Sole brilla?", ["Perché il Sole brilla?", "Il Sole è una stella molto calda.", "La stella manda luce da miliardi di anni.", "Il Sole pesa molto più della Terra.", "Così il Sole brilla."])
+    if case .failure(let e) = r { ok("solo camera: fermata, e si dice perche'", e.localizedDescription.contains("Non so ancora mostrare"), e.localizedDescription) } else { ok("solo camera: fermata", false) }
+}
+private func provaVarieta() {
+    func s(_ q: String, _ e: [String]) -> Scena {
+        var s = Scena(id: "s", catalogo: vero.impronta, seme: 1, domanda: q, risposta: "r", struttura: "viaggio", aspetto: .init(tinta: "viola", luce: "studio_nero", ritmo: "normale"), fatti: [], soggetti: ["luna": .init(costruttore: "luna", parametri: [:])], atti: [])
+        for (k, x) in e.enumerated() { var a = Scena.Atto(id: "A\(k + 1)", causa: "c", continua: k > 0); a.frasi = [.init(id: "F\(k + 1)", testo: "La Luna gira piano intorno.", detto: "La Luna gira piano intorno.")]; a.frasi[0].immagini = [.init(id: "I\(k + 1)", parola: "Luna", parte: x == "colpisce" ? "luna.cratere" : "luna.insieme", evento: x, prima: "a", dopo: "b", taglio: "frase", vista: .init(piano: "medio", ambiente: "vuoto", lato: "tre_quarti", mossa: "entra"))]; s.atti.append(a) }
+        return s
+    }
+    let a = s("uno", ["sorvola", "avvicina", "sorvola", "avvicina"]), b = s("due", ["avvicina", "colpisce", "sorvola", "colpisce"])
+    ok("varieta': conta il nero e la camera", Varieta.troppoSimile(b, a: [a], vero)?.contains("fondo nero") == true && Varieta.soloCamera(a, vero) == 1)
+    let d = comp.diversa(b, da: [a])
+    ok("varieta': le viste si rifanno, gli eventi no", d.scena != b && d.scena.immagini.map(\.evento) == b.immagini.map(\.evento) && Varieta.nero(d.scena) < 0.7, "\(d.resta ?? "")")
 }

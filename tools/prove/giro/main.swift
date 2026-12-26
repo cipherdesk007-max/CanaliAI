@@ -31,5 +31,6 @@ do {   // la stessa figura non torna mai uguale: cambiano lato e distanza, non p
     ok("un cambiamento gia' avvenuto non si ripete", due[0].immagini.map(\.evento) == ["trasforma", "trasforma", "trasforma", "accende", "sorvola", "sorvola"], "\(due[0].immagini.map(\.evento))")
 }
 await provaGiro()
+await provaTreShort()
 print(no == 0 ? "GIRO: \(si) prove riuscite" : "KO \(no) prove fallite, \(si) riuscite")
 exit(no == 0 ? 0 : 1)

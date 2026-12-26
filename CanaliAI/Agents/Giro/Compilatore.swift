@@ -84,7 +84,7 @@ struct Compilatore {
             let n = String(m.parte.prefix { $0 != "." })
             return soggetti[n].flatMap { catalogo.parte($0, String(m.parte.dropFirst(n.count + 1)))?.eventi[e] } != nil
         })
-        for a in atti.indices { for f in atti[a].frasi.indices { etichetta(&atti[a].frasi[f], soggetti, schede) } }
+        for a in atti.indices { for f in atti[a].frasi.indices { etichetta(&atti[a].frasi[f], soggetti, schede); atti[a].frasi[f].sottotitoli = Sottotitoli.fai(atti[a].frasi[f]) } }
 
         // solo i soggetti usati davvero
         let usati = Set(atti.flatMap(\.immagini).compactMap { $0.parte.split(separator: ".").first.map(String.init) })
@@ -358,7 +358,14 @@ extension TempiScena {
 
 /// I video non devono somigliarsi (contratto, sezione 7): impronta contro gli ultimi del canale. E' un avviso, mai una tinta a caso.
 enum Varieta {
-    static func troppoSimile(_ s: Scena, a ultimi: [Scena]) -> String? {
+    /// Quanta parte delle immagini sta sul nero, e in quante si muove solo la camera.
+    static func nero(_ s: Scena) -> Double { let m = s.immagini; return s.aspetto.luce == "studio_nero" || s.aspetto.luce.isEmpty ? Double(m.filter { $0.vista.ambiente == "vuoto" }.count) / Double(max(1, m.count)) : 0 }
+    static func soloCamera(_ s: Scena, _ cat: Catalogo) -> Double { let m = s.immagini; return Double(m.filter { !cat.spiega(evento: $0.evento) }.count) / Double(max(1, m.count)) }
+    static func troppoSimile(_ s: Scena, a ultimi: [Scena], _ cat: Catalogo? = nil) -> String? {
+        if let u = ultimi.first {
+            if nero(s) > 0.7, nero(u) > 0.7 { return "anche \"\(u.domanda)\" e' quasi tutto su fondo nero" }
+            if let cat, soloCamera(s, cat) > 0.6, soloCamera(u, cat) > 0.6 { return "come in \"\(u.domanda)\" si muove quasi solo la camera" }
+        }
         for (i, u) in ultimi.prefix(10).enumerated() {
             if i < 3, u.aspetto.tinta == s.aspetto.tinta, u.aspetto.luce == s.aspetto.luce, u.struttura == s.struttura { return "stessa struttura, tinta e luce di \"\(u.domanda)\"" }
             let a = s.immagini.map { $0.evento }, b = u.immagini.map { $0.evento }
