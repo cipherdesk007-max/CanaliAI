@@ -135,9 +135,14 @@ struct Studio {
     func cerca(_ cosa: String, _ tipo: Tipo? = nil) -> [Voce] {
         let c = Self.radici(cosa)
         guard !c.isEmpty else { return [] }
-        return voci.filter { tipo == nil || $0.tipo == tipo }.map { v in (v, Double(c.intersection(Self.radici(v.nome + " " + v.parole.joined(separator: " "))).count) / Double(c.count)) }
+        var trovate: [(voce: Voce, quanto: Double)] = []
+        for v in voci where tipo == nil || v.tipo == tipo {
+            let sue = Self.radici(v.nome + " " + v.parole.joined(separator: " "))
+            let quanto = Double(c.intersection(sue).count) / Double(c.count)
             // tutte le parole che contano, o quasi: "gatto nero" non e' "cielo nero"
-            .filter { $0.1 >= 0.67 }.sorted { ($0.1, $0.0.usi) > ($1.1, $1.0.usi) }.map(\.0)
+            if quanto >= 0.67 { trovate.append((v, quanto)) }
+        }
+        return trovate.sorted { $0.quanto != $1.quanto ? $0.quanto > $1.quanto : $0.voce.usi > $1.voce.usi }.map(\.voce)
     }
     func trova(_ cosa: String, _ tipo: Tipo, rete: Bool) -> Dove {
         if let v = cerca(cosa, tipo).first(where: { ($0.file == nil && $0.altrove == nil) || file($0).map { fm.fileExists(atPath: $0.path) } == true }) { return .qui(v.id) }
