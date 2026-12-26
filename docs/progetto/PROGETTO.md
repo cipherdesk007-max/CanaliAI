@@ -190,6 +190,14 @@ In Impostazioni, sezione **"Cosa puo' fare la tua AI"**: l'utente decide lui. Va
 
 ---
 
+### 3.8 quinquies La tua AI: gia' pronta, e impara da sola (utente, 26/12)
+- **Arriva gia' modificata da noi**: 4B addestrato qui sul nostro formato, con esempi di origine permessa (maestro aperto con licenza libera, fonti vere, testi approvati dall'utente). Entra solo se all'esame congelato batte quella di partenza; altrimenti si consegna la base con prompt e controlli, e lo si dice.
+- **Impara da sola, senza cavo:** regole, correzioni ("cambia questa"), pollici e numeri dopo 7 giorni diventano lezioni ed esempi buoni usati dal video dopo. Subito, senza calore.
+- **Impara piu' a fondo (LoRA)** solo se serve: con abbastanza esempi approvati, a Mac collegato e libero, da sola e in pausa se c'e' un video. L'adattatore nuovo entra solo se passa l'esame, si torna indietro con un tasto. Se il Mac del 2017 non regge il 4B si dice e resta il passo sopra.
+- **Scelta dei fatti:** favorire le frasi che dicono la causa ("perche'", "a causa di", "serve a"): con 30 domande il motivo c'era in 19 col metodo di oggi, in 22 cosi' (conteggio approssimato, sessione del modello). Se il motivo non c'e' in nessuna fonte si cerca altrove o si dice: non si scrive lo Short.
+
+---
+
 ### 3.9 LiveContainer e i dati dell'utente
 LETTO nel [README](https://github.com/LiveContainer/LiveContainer): i permessi dell'app ospite non passano a chi la ospita; niente estensioni; niente notifiche dalla rete; le app ospiti non sono isolate fra loro; 128 gruppi di portachiavi dati a caso ai contenitori.
 - **Memoria:** LiveContainer chiede il permesso per la memoria allargata (LETTO, `entitlements.xml`); se il profilo di firma lo concede lo dice M1.
