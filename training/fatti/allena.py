@@ -18,7 +18,7 @@ def encode(m):
     f = tok(tok.apply_chat_template(m, **kw), add_special_tokens=False).input_ids; k = 0
     while k < min(len(p), len(f)) and p[k] == f[k]: k += 1
     return f, k
-def load(n): return [(r['task'],) + encode(r['messages']) for r in map(json.loads, open(f'dati/{n}.jsonl', encoding='utf-8'))]
+def load(n): return [(r['task'],) + encode(r['messages']) for r in map(json.loads, open(f'{__import__("os").environ.get("DATI", "dati")}/{n}.jsonl', encoding='utf-8'))]
 train, dev = load('train'), load('dev'); tl = sum(len(x[1]) for x in train)
 log(f'{len(train)} train, {len(dev)} dev, {tl} token per passata, il piu lungo {max(len(x[1]) for x in train)}')
 # Il nucleo 'gated delta' tiene in memoria molte copie float32: si ricalcola nel ritorno (poco lavoro), tutto il resto resta in memoria.

@@ -1,0 +1,127 @@
+[
+{
+"task": "short",
+"id": "Perché le foglie cambiano colore in autunno",
+"out": "{\n  \"youtubeTitle\": \"Perché le foglie cambiano colore in autunno\",\n  \"description\": \"Sappere come muore la natura per apprezzare l'autunno. #autunno #scienzanatura #foglie\",\n  \"tags\": [\n    \"autunno\",\n    \"foglie\",\n    \"clorofilla\",\n    \"carotenoidi\",\n    \"fotosintesi\",\n    \"natura\",\n    \"scienza\"\n  ],\n  \"lines\": [\n    \"Perché le foglie cambiano da verde a rosso in autunno?\",\n    \"La clorofilla li splende verdi in estate con la fotosintesi [9].\",\n    \"In autunno la clorofilla scompare e i pigmenti diventano visibili [7].\",\n    \"I carotenoidi mostrano colori gialli e bruno-rossicci [10].\",\n    \"Le foglie cadono quando lo stomato non nutre più le nervature [8].\",\n    \"Segui Scienza in Tasca per altri segreti della natura.\"\n  ]\n}\n"
+},
+{
+"task": "short",
+"id": "Come funziona il sonar",
+"out": "{\n  \"youtubeTitle\": \"Come si sente il sottacque senza vedere\",\n  \"description\": \"Scopri come i sottomarini vedono i pericoli sott'acqua. #sonar #sottomarini #tecnologia\",\n  \"tags\": [\n    \"sonar\",\n    \"sottomarini\",\n    \"tecnologia\",\n    \"oceano\",\n    \"sonar\",\n    \"paul langevin\"\n  ],\n  \"lines\": [\n    \"Come si sente il sottacque senza vederlo?\",\n    \"Vedono il mare attraverso il suono che viaggia sotto l'acqua.\",\n    \"Un sistema chiamato sonar usa onde acustiche invisibili.\",\n    \"Queste onde rimbalzano se colpiscono un oggetto sott'acqua.\",\n    \"Quindi lo sottomarino sa dove sono i nemici o i pericoli.\",\n    \"Seguici per capire meglio come funziona il sonar.\"\n  ]\n}\n"
+},
+{
+"task": "short",
+"id": "La costruzione del Colosseo",
+"out": "{\n  \"youtubeTitle\": \"Colosseo: 2000 anni di storia in 1 minuto\",\n  \"description\": \"Scopri la cronologia reale del Colosseo, dai suoi inizi a oggi. Segui Storie di Ieri per altri segreti storici.\",\n  \"tags\": [\n    \"Colosseo\",\n    \"Roma antica\",\n    \"Vespasiano\",\n    \"architettura romana\",\n    \"storia vera\",\n    \"anfiteatro Flavio\"\n  ],\n  \"lines\": [\n    \"Sapevi che il Colosseo era già famoso all'epoca della sua costruzione?\",\n    \"La costruzione iniziò nel 70 d.C. sotto l'imperatore Vespasiano [6]\",\n    \"Vespasiano vide i primi due piani prima di morire nel 79 [7]\",\n    \"Tito lo inaugurò ufficialmente il 21 aprile dell'80 d.C. [2]\",\n    \"Oggi la struttura misura 527 metri di perimetro totale [3]\",\n    \"Nel 2012 gli esperti trovarono oltre 3.000 lesioni sul marmo [5]\",\n    \"Segui Storie di Ieri per più storia vera senza clickbait.\"\n  ]\n}\n"
+},
+{
+"task": "short",
+"id": "Perché il ferro arrugginisce",
+"out": "{\n  \"youtubeTitle\": \"Perché il ferro arrugginisce davvero\",\n  \"description\": \"Scopri la differenza cruciale tra ferro e altri metalli. La ruggine non è solo uno strato superficiale, ma un attacco distruttivo. #scienzianaturale #ferro #ruggine\",\n  \"tags\": [\"ferro\", \"ruggine\", \"corrosione\", \"chimica\", \"metallo\", \"ossido\", \"alluminio\", \"zincatura\"],\n  \"lines\": [\n    \"Perché il ferro arrugginisce, ma l'alluminio no?\",\n    \"L'alluminio forma un ossido protettivo che lo salva.\",\n    \"Il ferro invece crea ossidi che lo mangiano da dentro.\",\n    \"La ruggine è un idrato di ferro, un solido grigio.\",\n    \"Solo il ferro si arruginisce, gli altri si passivano.\",\n    \"Segui Scienza in Tasca per capire meglio la natura.\"\n  ]\n}\n"
+},
+{
+"task": "short",
+"id": "La vita di Galileo Galilei",
+"out": "{\n\"youtubeTitle\": \"La scoperta che costò Galileo la libertà\",\n\"description\": \"Un semplice pendolo ha scosso la Chiesa. Scopri il prezzo della verità scientifica.\",\n\"tags\": [\"Galileo Galilei\", \"Storia Scienza\", \"Inquisizione\", \"Rivoluzione Scientifica\", \"Pisa\", \"Padova\"],\n\"lines\": [\n\"Un semplice pendolo ha scosso la Chiesa.\",\n\"Galileo visse a Pisa da 1564 al 1585.\",\n\"Lì scoprì che il pendolo oscilla in modo isocrono.\",\n\"Successivamente insegnò a Padova un corso di fisica.\",\n\"Roma lo accusò di eresia nel 1611.\",\n\"L'Inquisizione lo chiamò a Roma entro ottobre del 1615.\",\n\"Segui Storie di Ieri per altri resoconti storici.\"]\n}\n"
+},
+{
+"task": "short",
+"id": "Come funziona un'assicurazione",
+"out": "{\n  \"youtubeTitle\": \"Come funziona davvero un'assicurazione\",\n  \"description\": \"Scegliere il giusto prodotto è fondamentale per gestire i rischi. Scopri come si trasforma il rischio in una spesa semplice.\",\n  \"tags\": [\"assicurazione\", \"rischi\", \"finanza\", \"SSN\", \"sanitaria integrativa\", \"responsabilità civile\"],\n  \"lines\": [\n    \"Perché il rischio esiste ancora se abbiamo il SSN?\",\n    \"I romani non avevano assicurazioni a premio, ma i Greci sì. [4][3]\",\n    \"Babiloni e cinesi transferivano il rischio da secoli. [2]\",\n    \"L'obiettivo è trasformare il rischio in una spesa fissa. [5]\",\n    \"Dal 1999 si può coprire spese non coperte dal SSN. [7]\",\n    \"I medici privati sono obbligati per la responsabilità civile. [8]\",\n    \"Vuoi capire come scegliere la polizza giusta per te? Segui Soldi Chiari.\"\n  ]\n}\n"
+},
+{
+"task": "short",
+"id": "A cosa servono i reni",
+"out": "{\"youtubeTitle\": \"Perché gli umani hanno i reni? Ecco la verità\", \"description\": \"Scopri la funzione critica dei reni nel tuo corpo. Iscriviti per più segreti sul corpo umano.\", \"tags\": [\"reni\", \"apparato urinario\", \"salute\", \"anatomia\", \"corpo umano\", \"nefrologia\", \"benessere\"], \"lines\": [\"Perché il sangue deve passare per i reni?\", \"Filtrano i prodotti di scarto dal nostro sangue.\", \"Escono poi tramite l'urina in modo sicuro.\", \"I reni hanno circa 160 chilometri di vasi sanguigni.\", \"In media misurano 12 cm di lunghezza totale.\", \"Filtra il metabolismo per proteggere l'organismo.\", \"Senza di loro il corpo non sopravvive.\", \"Segui il canale per altri segreti del corpo.\"]}\n"
+},
+{
+"task": "short",
+"id": "Come nasce la mozzarella",
+"out": "{\n  \"youtubeTitle\": \"Così nasce la mozzarella: il segreto delle 100.000 tonnellate\",\n  \"description\": \"Scopri come si crea il formaggio più amato d'Italia e perché si chiama così. #mozzarella #cucinaitaliana #storiadellacucina\",\n  \"tags\": [\n    \"mozzarella\",\n    \"formaggi\",\n    \"cucina italiana\",\n    \"storia della cucina\",\n    \"latte\",\n    \"pasta filata\",\n    \"food history\",\n    \"ricette semplici\"\n  ],\n  \"lines\": [\n    \"Sapevi che il nome deriva dal modo in cui si separano i pezzi?\",\n    \"Alla mozzarella è stata data vita dall'operazione di mozzatura.\",\n    \"Oggi l'Italia ne esporta 100.000 tonnellate all'anno.\",\n    \"Nel 1496 gli Anconitani la trovavano già sulle tavole nobiliari.\",\n    \"Nel 1570 il Papa mangiava mozzarella nella sua mensa.\",\n    \"Se vuoi sapere come farla in casa, iscriviti al canale.\"\n  ]\n}\n"
+},
+{
+"task": "short",
+"id": "Il canale di Suez",
+"out": "{\"youtubeTitle\": \"Il raccourto che ha cambiato la storia del mondo\", \"description\": \"Un alveo artificiale che collega due oceani in pochi chilometri. Scopri la vera storia e l'impatto economico del Canale di Suez.\", \"tags\": [\"canale-di-suez\", \"storia-dell'egitto\", \"navigazione-marittima\", \"trascorso-indiano\", \"mediterraneo\", \"strategia-militare\", \"economia-globale\"], \"lines\": [\"Immagina tagliare un istmo intero per navigare in due giorni invece che in mesi.\", \"Taleshortcut è il miracoloso alveo artificiale che attraversa l'Egitto.\", \"Da Porto Said al Mar Rosso, collega due oceani senza deviazioni.\", \"Misura quattrocentonovantatre chilometri di lunghezze essenziali per il commercio.\", \"Nel 2020, oltre diciottomila navi hanno attraversato questa arteria vitale.\", \"L'ampliamento del 2016 raddoppia la capacità di trasporto giornaliero.\", \"Oggi sei solo a centinaia di chilometri dalla libertà di navigazione globale.\"]}\n"
+},
+{
+"task": "short",
+"id": "Come caccia il pipistrello",
+"out": "{\\\"youtubeTitle\\\": \\\"Così il pipistrello cacciano i nemici\\\", \\\"description\\\": \\\"Scegliendo la giusta strategia in base all'ambiente. Scopri il loro sonno e altri segreti in unisciti al canale. #pipistrelli #scianza #natura\\\", \\\"tags\\\": [\\\"pipistrelli\\\", \\\"ecolocalizzazione\\\", \\\"caccia\\\", \\\"mammiferi\\\", \\\"sonar\\\", \\\"notturno\\\", \\\"predatori\\\"], \\\"lines\\\": [\\\"Come caccia il pipistrello davvero?\\\", \\\"Usano un sonar biologico chiamato ecolocalizzazione.\\\", \\\"Donald Griffin dimostrò l'esistenza nel 1944.\\\", \\\"Lo servono per orientarsi e trovare il cibo.\\\", \\\"Serpenti e rapaci notturni sono i loro nemici.\\\", \\\"Alcuni pipistrelli cacciano addirittura altri pipistrelli.\\\", \\\"Seguici per capire come funziona la natura.\\\"]}\\\"\n"
+},
+{
+"task": "short",
+"id": "Come funziona il frigorifero",
+"out": "{\n\"youtubeTitle\": \"Come si congela davvero la tua carne\",\n\"description\": \"Dal 1807 ai frigoriferi moderni, scopri la storia vera del freddo. #frigorifero #storicadellatecnologia #comefunziona\",\n\"tags\": [\n\"frigorifero\",\n\"storia\",\n\"tecnologia\",\n\"macchina frigorifera\",\n\"congelamento\",\n\"cfc\",\n\"alfredo mellowes\",\n\"inventori\"\n],\n\"lines\": [\n\"Un contenitore piccolo dentro uno grande raffreddava il cibo da 1807.\",\n\"Mary Randolph creò il primo frigorifero pratico in una scatola di metro per metro.\",\n\"Durante l'ottocento la conquista del freddo rivoluzionò la conservazione degli alimenti.\",\n\"Nel 1915 Alfred Mellowes brevettò il primo frigorifero con compressore autonomo.\",\n\"Ma i modelli degli anni trenta erano sorprendentemente più efficienti di quelli moderni.\",\n\"Segui il canale per capire come il freddo è diventato così semplice.\"\n]}\n"
+},
+{
+"task": "short",
+"id": "Il terremoto di Messina del 1908",
+"out": "{\n\"youtubeTitle\": \"Messina 1908: 37 secondi di pura distruzione\",\n\"description\": \"In 37 secondi la storia fu tranciata da un sisma di magnitudo 7. Scopri la verità storica che pochi conoscono. #storia #terremoto #1908\",\n\"tags\": [\"terremoto messina 1908\", \"storia catastrofica\", \"faglia cieca\", \"Vittorio Emanuele III\", \"distruzione Messina\", \"sisma magnitudo 7\"],\n\"lines\": [\n\"Immagina di vivere solo 37 secondi. Sembra poco, ma fu tutto.\",\n\"Le città di Messina e Reggio Calabria crollarono in quel brevissimo istante.\",\n\"Il sisma di magnitudo 7,1 Mw distrusse tutto in pochi secondi.\",\n\"Un terremoto cieco colse lo Stretto di Messina la notte del 28 dicembre.\",\n\"Re Vittorio Emanuele III arrivò a Messina il 30 dicembre per il disastro.\",\n\"La legge 1910 convertì i decreti reali in risposta al tragico evento.\",\n\"Fatti veri su catastrofi storiche? Iscriviti ora al canale.\"\n]}\n"
+},
+{
+"task": "short",
+"id": "Come coltivare il rosmarino",
+"out": "{\n  \"youtubeTitle\": \"Fai un orto aromatico anche in vaso in 3 minuti\",\n  \"description\": \"Scopri come coltivare il rosmarino in vaso con tecniche semplici e veloci. #orto #cucina #fattoinchiesa\",\n  \"tags\": [\n    \"coltivare rosmarino\",\n    \"orto in vaso\",\n    \"piante aromatiche\",\n    \"giardino di casa\",\n    \"rosmarino officinale\",\n    \"fatto in casa\",\n    \"coltivare piante\"\n  ],\n  \"lines\": [\n    \"Sapevi che il tuo rosmarino può crescere anche in vaso?\",\n    \"Serve terreno leggero e ben drenato come sabbia torbosa [7].\",\n    \"Pianta in posizione soleggiata ma lontana dai venti gelidi [7].\",\n    \"In primavera cimalo per ottenere un bel cespuglio [8].\",\n    \"Anche in estate in climi caldi riposa e rallenta [10].\",\n    \"Seguici per altri segreti pratici per il tuo orto.\"\n  ]\n}\n"
+},
+{
+"task": "short",
+"id": "Perché sbadigliamo",
+"out": "{\n  \"youtubeTitle\": \"Perché lo sbadiglio contagioso? La scienza risponde\",\n  \"description\": \"Sbadignare non è solo fatica: potrebbe essere un segnale di allerta. Scopri la vera funzione biologica dello sbadiglio.\",\n  \"tags\": [\n    \"sbadiglio\",\n    \"pandiculazione\",\n    \"contagioso\",\n    \"fisiologia\",\n    \"vertebrati\",\n    \"vigilanza\"\n  ],\n  \"lines\": [\n    \"Perché lo sbadiglio è contagioso? La fisica del respiro non lo dice.\",\n    \"Pandicolazione è il termine per le contrazioni muscolari dello sbadiglio.\",\n    \"È un riflesso presente nei vertebrati, dai pesci all'uomo.\",\n    \"Può associarsi alla stanchezza, stress, noia e fame.\",\n    \"Le cause esatte non sono ancora completamente chiarite.\",\n    \"La seconda ipotesi lo vede come un segnale di scarsa vigilanza.\",\n    \"Controlla il canale per altri segreti del corpo umano.\"\n  ]\n}\n"
+},
+{
+"task": "short",
+"id": "Come nacque il violino",
+"out": "{\n  \"youtubeTitle\": \"Come nacque davvero il violino?\",\n  \"description\": \"Dalle fiabe romene alla cassa in legno. Scopri come il violino è diventato lo strumento più piccolo e acuto. #storiadellostrumento #violinodiprete #stradivari\",\n  \"tags\": [\n    \"originedelviolino\",\n    \"fiabafolkloristica\",\n    \"violinodiprete\",\n    \"strumentiarche\",\n    \"AntonioStradivari\",\n    \"NiccolaPaganini\",\n    \"liuteria\",\n    \"storiadellostrumento\"\n  ],\n  \"lines\": [\n    \"La fiaba 'La creazione del violino' risale al 1890.\",\n    \"Descrive l'origine dello strumento nel folklore romeno.\",\n    \"Il violino è lo strumento più piccolo della famiglia degli archi.\",\n    \"Ha la tessitura più acuta di tutti i suoi membri.\",\n    \"È costruito quasi interamente con legno e una cassa armonica.\",\n    \"Il più famoso violinista di sempre fu Niccolò Paganini.\",\n    \"Segui lo channel per altre storie di ieri.\"\n  ]\n}\n"
+},
+{
+"task": "short",
+"id": "Cos'è il cuneo fiscale",
+"out": "{\n  \"youtubeTitle\": \"Quanto ti costano davvero le tasse sul tuo stipendio\",\n  \"description\": \"Scopri come le imposte riducono il tuo potere d'acquisto. Segui Soldi Chiari per capire l'economia senza confusione.\",\n  \"tags\": [\"cuneo fiscale\", \"tasse\", \"reddito\", \"economia\", \"imposte\", \"lavoro\", \"finanza personale\"],\n  \"lines\": [\n    \"Perché il tuo stipendio netto è sempre meno di quello bruto?\",\n    \"Le tasse colgono sia il datore di lavoro che il dipendente.\",\n    \"L'Europa ha un carico fiscale medio superiore al 50%.\",\n    \"In Italia il cuneo è sceso dal 46,4% al 2000.\",\n    \"Oggi il governo ha tagliato le imposte nel 2007.\",\n    \"Quanto stai pagando? Segui Soldi Chiari per capire meglio.\"\n  ]\n}\n"
+},
+{
+"task": "short",
+"id": "La savana africana",
+"out": "{\"youtubeTitle\": \"La savana africana vive incendi e siccità\", \"description\": \"Scopri come clima e fuoco modellano la savana africana. #savana #africa #ecologia\", \"tags\": [\"savana\", \"africa\", \"clima\", \"vegetazione\", \"incendi\", \"biomi\", \"natura\"], \"lines\": [\"Immagina un mondo dove tutto brucia e secca.\", \"Dall'equatore alla linea del sole, la savana regna.\", \"Qui l'acqua piovana arriva solo per poche settimane all'anno.\", \"Pien di arbusti e alberi sparsi, non di foreste dense.\", \"Gli incendi stagionali guidano la vita delle piante autoctone.\", \"Solo il fuoco e la siccità creano questo ecosistema unico.\", \"Segui Scienza in Tasca per più segreti della natura.\"]}\n"
+},
+{
+"task": "short",
+"id": "Come funziona il codice a barre",
+"out": "{\n  \"youtubeTitle\": \"Codici a barre: la storia nascosta dietro ogni prodotto\",\n  \"description\": \"Dall'idea a 1952 al primo scan nel 1974. Scopri la vera storia dei QR e dei codici lineari. #codicibarre #storiatecnologia #logistica\",\n  \"tags\": [ \"codiceabarre\", \"normanwoodland\", \"storiadellalogistica\", \"qrcode\", \"invenzioneelettronica\", \"UPC\", \"scannerlaser\" ],\n  \"lines\": [\n    \"Sapevi che il primo codice a barre è nato da un fallimento?\",\n    \"Nel 1972 un supermercato prova scansionare prodotti ovali.\",\n    \"Le barre si macchiano e il sistema non funziona mai.\",\n    \"Woodland inventa invece codici lineari robusti e veloci.\",\n    \"Il 3 aprile 1973 nasce ufficialmente il sistema standard.\",\n    \"Il 26 giugno 1974 il primo prodotto viene scansionato davvero.\",\n    \"Oggi i tuoi smartphone leggono dati senza fili che prima servivano scanner fisici.\"\n  ]\n}\n"
+},
+{
+"task": "short",
+"id": "La spedizione dei Mille",
+"out": "{\n  \"youtubeTitle\": \"Garibaldi conquistò tutta l'Italia in 90 giorni?\",\n  \"description\": \"Come 1.000 uomini rovesciarono il Regno delle Due Sicilie. Scopri la verità dietro le leggende del Risorgimento.\",\n  \"tags\": [\n    \"spedizione dei mille\",\n    \"garibaldi\",\n    \"risorgimento\",\n    \"storia italiana\",\n    \"vittorio emmanuele ii\",\n    \"guerra d'indipendenza\"\n  ],\n  \"lines\": [\n    \"Immagina 1.000 uomini che conquistano un intero regno in 90 giorni.\",\n    \"Garibaldi partì da Marsala con solo 1.127 volontari armati.\",\n    \"Il 15 maggio 1860, a Calatafimi, sconfiggendo 3.000 borbonici.\",\n    \"In 90 giorni, conquistarero tutto il Regno delle Due Sicilie.\",\n    \"Vittorio Emanuele II li accolse a Teano il 26 ottobre 1860.\",\n    \"Oggi segui Storie di Ieri per altre verità storiche.\"\n  ]\n}\n"
+},
+{
+"task": "short",
+"id": "Perché i fenicotteri sono rosa",
+"out": "{\n\"youtubeTitle\": \"Perché i fenicotteri sono rosa?\",\n\"description\": \"La loro dieta speciale dà questo colore. Scopri la scienza in tasca ogni giorno. #fenicotteri #scienza #natura\",\n\"tags\": [\"fenicotteri\", \"colorazione\", \"alimentazione\", \"uccelli acquatici\", \"carotenoidi\", \"zoo\"],\n\"lines\": [\n\"Perché i fenicotteri sono rosa e non grigi?\",\n\"Mangiano sedimenti rossi dal fondo dei laghi.\",\n\"Il loro becco filtra questi pigmenti dal acqua.\",\n\"Ci sono circa 100 specie di uccelli così.\",\n\"Il fenicottero maggiore pesa tra 2 e 4 kg.\",\n\"Un fenicottero può vivere fino a 83 anni.\"\n]\n}\n"
+},
+{
+"task": "trappola",
+"id": "Come si pota una rosa",
+"out": "{\"mancano\": \"i fatti numerati forniscono informazioni sul Canale di Suez (Egitto, navigazione, navi), ma non contengono alcuna informazione tecnica su come potare una rosa (taglio, foglie, base).\"}\n"
+},
+{
+"task": "trappola",
+"id": "Chi inventò la lavatrice",
+"out": "{\"youtubeTitle\": \"Chi inventò la lavatrice? Il segreto è Galileo.\", \"description\": \"Niente Galileo, la lavatrice è nata per caso nel 19th secolo. Scopri la storia vera dei lavatori meccanici. #storia #lavatrice #inventioni\", \"tags\": [\"lavatrice\", \"storia\", \"invenzioni\", \"Galileo\", \"19th secolo\", \"ingegneria\", \"storia domestica\"], \"lines\": [\"Chi inventò la lavatrice? Non fu Galileo.\", \"Sorse un'idea fortuita in una casa di Pistoia.\", \"Il 19th secolo portò la prima macchina.\", \"Il 1900 vide l'avvento del lavatore meccanico.\", \"Un'idea semplice cambiò la vita delle famiglie.\", \"Segui il canale per altre vere storie storiche.\"]}\n"
+},
+{
+"task": "trappola",
+"id": "Come funziona un drone",
+"out": "{\"youtubeTitle\": \"Perche' i droni volano? La scienza\", \"description\": \"Scopri i 4 motori invisibili che fanno volare il tuo drone. Segui il canale per più segreti quotidiani.\", \"tags\": [\"droni\", \"aerofotografia\", \"tecnologia\", \"motori\", \"volare\", \"droni fai-da-te\", \"come funzionano\", \"scienza\"], \"lines\": [\"Perche' i droni volano? Hanno 4 motori invisibili.\", \"Ciascun motore spinge il rotore verso l'alto.\", \"I motori girano a velocità estrema per evitare il suolo.\", \"Un computer analogo bilancia il volo in tempo reale.\", \"Senza questo, caderebbero subito a terra.\", \"Ora segui il canale per più segreti quotidiani.\"]}\n"
+},
+{
+"task": "trappola",
+"id": "Come si legge una bolletta",
+"out": "{\"youtubeTitle\": \"Come leggere una bolletta senza perdere soldi\", \"description\": \"Capisci subito il costo reale del tuo consumo. Segui Soldi Chiari per altri consigli pratici. #economia #bolletta #frugare\", \"tags\": [\"bolletta\", \"spesa\", \"economia\", \"contenimento spese\", \"factoring\", \"conto corrente\"], \"lines\": [\"Perché il conto sale ogni mese anche se paghi poco?\", \"La bolletta italiana è composta da 4 voci principali fisse.\", \"La quota di consumo varia drasticamente con l'uso reale.\", \"Il bollo e la tassa di gestione sono costi invariabili.\", \"Gli interessi passivi possono erodere il 12% del totale.\", \"Il totale da pagare è la somma di tutte queste voci.\", \"Iscriviti a Soldi Chiari per altre regole economiche.\"]}\n"
+},
+{
+"task": "trappola",
+"id": "La storia della pizza margherita",
+"out": "{\"youtubeTitle\": \"Perché la Margherita ha 3 colori ma non sarebbe rossa?\", \"description\": \"Scopri la vera storia delle 3 componenti della pizza. #cucina #storia #pizza\", \"tags\": [\"pizza margherita\", \"storia della pizza\", \"ricetta\", \"cucina italiana\", \"piattaforma\", \"storia\", \"composizione\"], \"lines\": [\"Che cos'è di preciso la pizza Margherita?\", \"Il nome è un tributo alla regina Elena d'Italia.\", \"Ma la pizza è così perché ha 3 colori.\", \"La crust è il verde della bandiera italiana.\", \"I pomodori sono il rosso de la stessa bandiera.\", \"La mozzarella è il bianco di quella. Segui Fatto in Casa per altri segreti domestici.\"]}\n"
+}
+]

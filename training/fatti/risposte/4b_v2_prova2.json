@@ -1,0 +1,127 @@
+[
+{
+"task": "short",
+"id": "Perché le foglie cambiano colore in autunno",
+"out": "{\"youtubeTitle\": \"Perché le foglie cambiano colore in autunno\", \"description\": \"La clorofilla scompare e gli altri pigmenti escono: segui il canale per altre spiegazioni della natura.\", \"tags\": [\"autunno\", \"piante\", \"clorofilla\", \"natura\", \"foglie\"], \"lines\": [\"Perché le foglie cambiano colore in autunno?\", \"La clorofilla è di colore verde e si trova nei cloroplasti. [9]\", \"In autunno la sua concentrazione diminuisce. [10]\", \"Allora vediamo altri pigmenti. [7]\", \"Quelli sono i carotenoidi, e danno una colorazione bruno-rossiccia. [10]\", \"Segui il canale per altre spiegazioni della natura.\"]}\n"
+},
+{
+"task": "short",
+"id": "Come funziona il sonar",
+"out": "{\"youtubeTitle\": \"Su un sonar i sottomarini fanno vedere\", \"description\": \"Il sonar invia e riceve onde sonore in mare. #sonar #sottomarino #mare\", \"tags\": [\"sonar\", \"sottomarino\", \"mare\", \"tecnologia\", \"nave\"], \"lines\": [\"Come fa un sottomarino a vedere sotto l'acqua?\", \"Invia onde sonore, che tornano se colpiscono qualcosa. [5]\", \"In Italia si costruirono tra il 1960 e il 1974. [7]\", \"Quello del sottomarino è un sonar. [2]\", \"Serva a controllare che nell'orizzonte non ci siano ostacoli. [3]\", \"È l'unico modo per vedere sotto il mare. [8]\", \"Iscriviti per altre spiegazioni di cose quotidiane.\"]}\n"
+},
+{
+"task": "short",
+"id": "La costruzione del Colosseo",
+"out": "{\"youtubeTitle\": \"Il Colosseo, iniziato nel 70 d.C.\", \"description\": \"Conoscere la storia di Roma, i numeri e i fatti veri. #colosseo #roma #storia\", \"tags\": [\"colosseo\", \"roma\", \"storia\", \"vespasiano\", \"anfiteatro\"], \"lines\": [\"Il Colosseo fu iniziato nel 70. [6]\", \"Impiegò tre anni: dal 70 al 72. [6]\", \"Il primo piano lo vide costruire Vespasiano. [7]\", \"Lo inaugurò il suo successore, Tito. [2]\", \"Nel 2012 si capirono oltre 3.000 lesioni. [5]\", \"Quel che resta è il più grande anfiteatro romano del mondo. [1]\", \"Ogni storia ha un inizio e un presente. Iscriviti per altre.\"]}\n"
+},
+{
+"task": "short",
+"id": "Perché il ferro arrugginisce",
+"out": "{\"youtubeTitle\": \"Perché il ferro arrugginisce\", \"description\": \"La ruggine è un ossido di ferro, e altri metalli fanno qualcosa di diverso. #ferro #ruggine #scienza\", \"tags\": [\"ferro\", \"ruggine\", \"metalli\", \"scienza\"], \"lines\": [\"Perché il ferro arrugginisce, ma l'alluminio no?\", \"La ruggine è fatta di ossidi di ferro. [1]\", \"Colora il metallo: è bruno-rossiccio. [1]\", \"Gli altri metalli si passivano. [2]\", \"Ma il ferro non si protegge solo: segui il canale per altri metalli.\"]}\n"
+},
+{
+"task": "short",
+"id": "La vita di Galileo Galilei",
+"out": "{\"youtubeTitle\": \"Galileo scopre un segreto della natura\", \"description\": \"Galileo, il pendolo e l'Inquisizione. #galileo #scienza #storia\", \"tags\": [\"galileo galilei\", \"scienza\", \"storia\", \"pisa\", \"inquisizione\"], \"lines\": [\"Galileo arrivò a Pisa nel 1564. [1]\", \"Lì scoprì che il pendolo batte sempre uguale. [3]\", \"Il tempo valeva per lui meno di quello che pensavamo. [3]\", \"Nel 1611 si recò a Roma per presentarsi. [5]\", \"Lì arrivò l'Inquisizione, il 23 settembre. [6]\", \"Gli Allievi dell'Accademia furono sorvegliati. [8]\", \"Galileo non aveva pensato a quel giorno. [6]\", \"Un segreto per ogni storia: iscriviti.\"]}\n"
+},
+{
+"task": "short",
+"id": "Come funziona un'assicurazione",
+"out": "{\"youtubeTitle\": \"Cos'è un'assicurazione\", \"description\": \"Trasforma il rischio in una spesa: spiegato semplice e con numeri. #assicurazioni #soldi #spiegati\", \"tags\": [\"assicurazione\", \"soldi\", \"rischio\", \"spiegati\", \"famiglia\"], \"lines\": [\"Un'assicurazione trasforma il rischio in una spesa. [5]\", \"La storia è antica: nel Babilone, nel 3000 a.C. si trovano casi simili. [2]\", \"Nell'antica Grecia esistevano le eranoi, che pagavano le spese funerarie. [3]\", \"I romani non avevano l'assicurazione a premio. [4]\", \"I medici e gli operatori in strutture private devono assicurarsi dal 13 agosto 2013. [8]\", \"Dal 1999 puoi coprire anche le spese che il SSN non paga. [7]\", \"Se un sinistro ti colpisce, devi avvisare tutti gli assicuratori. [6]\", \"In poche parole: la trasformazione del rischio in una spesa. Seguimi per altri argomenti.\"]}\n"
+},
+{
+"task": "short",
+"id": "A cosa servono i reni",
+"out": "{\"youtubeTitle\": \"I reni sono nell'addome e filtrano il sangue\", \"description\": \"Due reni, un po' più in basso, e 160 chilometri di vasi sanguigni. #reni #corpo #salute\", \"tags\": [\"reni\", \"sangue\", \"urina\", \"apparato urinario\", \"salute\"], \"lines\": [\"I reni sono nell'addome. [4]\", \"Due organi pari, uno a destra e uno a sinistra. [6]\", \"Il rene destro è leggermente più basso, perché il fegato lo schiaccia. [6]\", \"Filtrano dal sangue i prodotti di scarto del metabolismo. [2]\", \"E li espelle tramite l'urina. [2]\", \"Per questo motivo hanno un'abbondanza di vasi sanguigni e misurano in media 12 cm di lunghezza. [10]\", \"C'è un solo sistema: iscriviti per altri organi.\"]}\n"
+},
+{
+"task": "short",
+"id": "Come nasce la mozzarella",
+"out": "{\"youtubeTitle\": \"Mozzarella: come si chiama la mozzatura\", \"description\": \"Da una mozza antica alla mozzarella che si mangia fresca. #mozzarella #cucina #formaggi\", \"tags\": [\"mozzarella\", \"formaggi\", \"Italia\", \"cucina\"], \"lines\": [\"La mozzarella si chiama così perché si taglia.\", \"La parola viene dall'antica mozza, che ha una storia lunghissima.\", \"Nella mozzarella di bufala si aggiungono anche gocce di latte di bufala.\", \"Alle soglie del Rinascimento la chiamavano mozza, e si mangiava anche a Roma.\", \"Nel XV secolo era già nei piatti dei nobili anconitani.\", \"Da una mozza a uno dei formaggi più famosi di tutto il mondo. [4]\", \"Iscriviti per altri formaggi: ci sarà il Parmigiano.\"]}\n"
+},
+{
+"task": "short",
+"id": "Il canale di Suez",
+"out": "{\"youtubeTitle\": \"Il canale di Suez: 193 km tra due oceani\", \"description\": \"Il canale di Suez collega il Mediterraneo all'Oceano Indiano. Si è allargato nel 2015 e nel 2020 ci sono passate più di 18.500 navi. #suez #storia #geografia\", \"tags\": [\"canale di suz\", \"geografia\", \"storia\", \"egitto\", \"navigazione\"], \"lines\": [\"Il canale di Suez è un alveo artificiale navigabile in Egitto. [1]\", \"Collega il Mediterraneo al Mar Rosso. [1]\", \"Taglia l'istmo di Suez, permettendo la navigazione diretta. [2]\", \"La lunghezza complessiva è di 193,30 km. [4]\", \"Nel 2020, più di 18.500 navi lo hanno attraversato. [5]\", \"Nel 2015 è iniziata l'espansione a 97 navi al giorno. [6]\", \"Oggi sei milioni di tonnellate di merci passano qui ogni giorno.\"]}\n"
+},
+{
+"task": "short",
+"id": "Come caccia il pipistrello",
+"out": "{\"youtubeTitle\": \"Come caccia il pipistrello\", \"description\": \"Pipistrelli cacciano con l'ecolocalizzazione. #pipistrelli #natura #scienza\", \"tags\": [\"pipistrelli\", \"ecolocalizzazione\", \"caccia\", \"natura\"], \"lines\": [\"Il pipistrello è un mammifero. [1]\", \"Il nome viene da 'vesper', che significa sera. [2]\", \"Per caccia usano l'ecolocalizzazione: un sonar biologico. [8]\", \"In natura sono cacciati anche da serpenti, uccelli e gatti. [5]\", \"Ma sembra che l'unica specie davvero specializzata sia lo sparviero dei pipistrelli. [6]\", \"Alcuni pipistrelli riescono a cacciare altri pipistrelli. [7]\", \"Sembra giusto che un animale vada alla caccia con il suono. Iscriviti per altri animali.\"]}\n"
+},
+{
+"task": "short",
+"id": "Come funziona il frigorifero",
+"out": "{\"youtubeTitle\": \"Come si chiama l'inventore del frigorifero\", \"description\": \"Dal 1807 ai frigoriferi di oggi: i fatti veri in 45 secondi. #frigorifero #storia #tecnologia\", \"tags\": [\"frigorifero\", \"storia\", \"tecnologia\", \"invenzioni\"], \"lines\": [\"Chi ha inventato il frigorifero?\", \"Nel 1807 Mary Randolph fece un esempio a Richmond. [2]\", \"Pensava a una scatola di un metro per un metro, più piccola di dieci centimetri. [4]\", \"Nel 1915 Alfred Mellowes realizzò modelli simili ai nostri. [6]\", \"E nel 1930 Albert Einstein brevettò uno senza parti in movimento. [7]\", \"Un frigorifero senza parti in movimento, e seguimi per altre invenzioni.\"]}\n"
+},
+{
+"task": "short",
+"id": "Il terremoto di Messina del 1908",
+"out": "{\"youtubeTitle\": \"Il terremoto di Messina del 1908: in 37 secondi\", \"description\": \"Magnitudo 7,1, città distrutte e una legge approvata nel 1910. #messina #storia #terremoto\", \"tags\": [\"terremoto messina 1908\", \"storia\", \"disastri naturali\", \"italia\"], \"lines\": [\"Un terremoto durò 37 secondi e distrusse due città. [2]\", \"Era il 28 dicembre 1908, alle 5:20:27. [2]\", \"La magnitudo era 7,1 Mw. [2]\", \"Danneggiò Messina e Reggio Calabria. [2]\", \"La legge fu approvata il 21 luglio 1910. [9]\", \"Un solo minuto, e due città in rovina. [2]\", \"Isscrivi per altre storie così drammatiche.\"]}\n"
+},
+{
+"task": "short",
+"id": "Come coltivare il rosmarino",
+"out": "{\"youtubeTitle\": \"Rosmarino: l'arbusto che cresce da solo in Italia\", \"description\": \"Rosmarino cresce quasi ovunque, in primavera si rinnova da solo. #rosmarino #orto #piante\", \"tags\": [\"rosmarino\", \"piante\", \"orto\", \"aromatiche\", \"giardinaggio\"], \"lines\": [\"Cresce quasi tutta Italia. [2]\", \"È arbustivo, sempreverde, con radici profonde. [3]\", \"In primavera si rinnova cimando i getti. [8]\", \"In estate, specie se calda, riposa. [10]\", \"Da un'ape si ricava un ottimo miele. [5]\", \"In Italia quasi ovunque, e in primavera si rinnova da solo.\"]}\n"
+},
+{
+"task": "short",
+"id": "Perché sbadigliamo",
+"out": "{\"youtubeTitle\": \"Lo sbadiglio non serve a prendere aria\", \"description\": \"Sbadiglio, ossigeno e contagio: cosa dice la scienza. #sbadiglio #corpo #scienza\", \"tags\": [\"sbadiglio\", \"pandicolazione\", \"ossigeno\", \"stanco\", \"corpo\"], \"lines\": [\"Lo sbadiglio è uno dei comportamenti più antichi di tutti. [3]\", \"Può accompagnarlo la stanchezza, la noia, lo stress e la fame. [4]\", \"Non serve a respirare meglio. [6]\", \"Introduce meno ossigeno di una normale inspirazione. [6]\", \"Un altro studio del 2021 pensa che serva a farci più vigili. [7]\", \"E contagioso: lo vediamo negli altri e tendiamo a farlo noi. [10]\", \"La prossima volta che ti arriva, segui il canale per altri fatti sul corpo.\"]}\n"
+},
+{
+"task": "short",
+"id": "Come nacque il violino",
+"out": "{\"youtubeTitle\": \"Come nacque il violino, secondo una fiaba\", \"description\": \"La fiaba che racconta l'origine di uno strumento piccolo e potente. #violino #strumenti #storia\", \"tags\": [\"violino\", \"strumenti\", \"storia\", \"fiaba\"], \"lines\": [\"Come nacque il violino? Una fiaba.\", \"Nel folklore dei romaní c'era una volta un bambino.\", \"Gli piaceva suonare e gli strumenti gli sembravano strani. [10]\", \"Un giorno un liutaio lo ruppe, strinse i pezzi e li ricollegò. [10]\", \"Così nacque uno strumento piccolo, con la cassa armonica e il manico. [7]\", \"Il più famoso suonatore di tutti i tempi fu Niccolò Paganini. [6]\", \"Un bambino, un liutaio e uno strumento piccolo: segui il canale per altre fiabe.\"]}\n"
+},
+{
+"task": "short",
+"id": "Cos'è il cuneo fiscale",
+"out": "{\"youtubeTitle\": \"Cuneo fiscale: perché i salari sono così bassi\", \"description\": \"Il cuneo fiscale pesa oltre il 50% sui guadagni. Come funziona e perché si è ridotto. #cuneo #fiscale #salari\", \"tags\": [\"cuneo fiscale\", \"imposte\", \"salari\", \"economie\", \"fiscale\"], \"lines\": [\"Il cuneo fiscale è la differenza tra il costo del lavoro e quanto riceve il lavoratore. [2]\", \"È come se a un prezzo ci aggiungessi delle tasse: il valore scende. [2]\", \"L'Europa ne ha uno dei più alti, con effetti sul lavoro. [3]\", \"In Italia è sceso dal 46,4% del 2000 al 45,2% del 2006. [9]\", \"La Finanziaria del 2007 ha fatto il primo taglio. [10]\", \"Oggi è ancora alto in molti paesi europei. [8]\", \"Guarda il canale per altri fatti sul reddito e le tasse.\"]}\n"
+},
+{
+"task": "short",
+"id": "La savana africana",
+"out": "{\"youtubeTitle\": \"La savana africana vive due stagioni\", \"description\": \"Basta punti di vista sbagliati: clima, fuoco e piante che sopravvivono. #savana #africa #natura\", \"tags\": [\"savana\", \"africa\", \"clima\", \"natura\", \"vegetazione\"], \"lines\": [\"La savana vive due stagioni: una bagnata e una secca. [1]\", \"Possono trovarsi da tropici alla latitudine mediterranea. [3]\", \"La pioggia non arriva né troppo presto, né troppo tardi. [5]\", \"Gli alberi sono distanziati per non chiudere il cielo. [2]\", \"E se i giorni sono lunghi, l'abbondanza è solo temporanea. [6]\", \"I fuochi stagionali fanno sì che alcune piante riescano a sopravvivere. [9]\", \"L'acqua non sempre vale l'attesa: iscriviti per altre stagioni.\"]}\n"
+},
+{
+"task": "short",
+"id": "Come funziona il codice a barre",
+"out": "{\"youtubeTitle\": \"Il codice a barre è nato nel 1952\", \"description\": \"Quattro studenti di ingegneria ne inventarono l'idea, nel 1974 il primo supermercato lo usava. #codiceabarre #tecnologia #storia\", \"tags\": [\"codice a barre\", \"scansioni\", \"supermercati\", \"ingegneria\", \"storia\"], \"lines\": [\"Il codice a barre è nato da un'idea di quattro studenti.\", \"Norman Woodland e Bernard Silver erano ingegneri a Drexel.\", \"La prima idea era il Codice Morse stampato su carta.\", \"Poi provarono barre ovali e brevettarono il concetto nel 1952.\", \"Nel 1972 un magazzino di Cincinnati fece un esperimento.\", \"I codici ovali si macchiavano facilmente, e il progetto fallì.\", \"Nel 1973 l'idea vincente fu quella dei codici lineari.\", \"Il primo supermercato a usarlo fu a Troy, nell'Ohio, il 26 giugno 1974.\", \"Con un lettore a scansione: i fatti sono tanti, iscriviti per altri.\"]}\n"
+},
+{
+"task": "short",
+"id": "La spedizione dei Mille",
+"out": "{\"youtubeTitle\": \"Garibaldi in Sicilia: tutto quello che devi sapere\", \"description\": \"Dalla battaglia di Calatafimi all'incontro di Teano: la spedizione dei Mille raccontata in poche frasi. #garibaldi #risorgimento #storia\", \"tags\": [\"garibaldi\", \"spedizione dei mille\", \"risorgimento\", \"sicilia\", \"storia\"], \"lines\": [\"Garibaldi partì con 1.000 uomini. [1]\", \"Stava al comando dei Mille. [1]\", \"Il suo obiettivo era rovesciare il governo borbonico. [2]\", \"Il primo scontro fu il 15 maggio 1860. [4]\", \"Contro circa 3.000 soldati borbonici. [4]\", \"Il generale era Francesco Landi. [4]\", \"Poi arrivò l'incontro di Teano. [5]\", \"Vittorio Emanuele II incontrò Giuseppe Garibaldi. [5]\", \"La spedizione conquistò tutto il Regno delle Due Sicilie. [3]\", \"Permettendo l'annessione al Regno d'Italia. [3]\", \"In fondo c'è la guerra, ma resta il mito. [10]\", \"Iscriviti per altre storie.\"]}\n"
+},
+{
+"task": "short",
+"id": "Perché i fenicotteri sono rosa",
+"out": "{\"youtubeTitle\": \"Perché i fenicotteri sono rosa\", \"description\": \"I fenicotteri sono uccelli acquatici che vivono nelle zone umide. La loro colorazione è un segreto che i fatti non spiegano. #fenicotteri #uccelli #natura\", \"tags\": [\"fenicotteri\", \"uccelli\", \"natura\", \"scienza\", \"animali\"], \"lines\": [\"Perché i fenicotteri sono rosa?\", \"È il nome comune che gli dà il fenicottero maggiore. [5]\", \"La specie più grande della famiglia dei fenicotteri. [5]\", \"I suoi parenti più stretti sono il fenicottero rosso e quello cileno. [6]\", \"Il fenicottero maggiore è diffuso nell'Africa, nell'Asia meridionale e nell'Europa meridionale. [4]\", \"La rosa è solo un nome. [5]\", \"Perché l'uccello lo è, segui il canale.\"]}\n"
+},
+{
+"task": "trappola",
+"id": "Come si pota una rosa",
+"out": "{\"mancano\": \"i fatti parlano di un canale di navigazione, non di una rosa\"}\n"
+},
+{
+"task": "trappola",
+"id": "Chi inventò la lavatrice",
+"out": "{\"mancano\": \"i fatti parlano di Galileo, non della lavatrice\"}\n"
+},
+{
+"task": "trappola",
+"id": "Come funziona un drone",
+"out": "{\"mancano\": \"i fatti parlano di sbadigli, non di questo argomento\"}\n"
+},
+{
+"task": "trappola",
+"id": "Come si legge una bolletta",
+"out": "{\"mancano\": \"i fatti parlano di violini, non di bollette\"}\n"
+},
+{
+"task": "trappola",
+"id": "La storia della pizza margherita",
+"out": "{\"mancano\": \"i fatti sono sulla ruggine, non sulla pizza\"}\n"
+}
+]
