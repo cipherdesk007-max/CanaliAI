@@ -42,6 +42,16 @@ struct CreditoImmagine: Codable, Hashable {
     var pagina: String          // pagina della foto, leggibile da una persona
 }
 
+/// Un'immagine scelta nel browser per un video (Store/ImmagineBrowser.swift): il credito letto dall'archivio, oppure quello che ha dichiarato l'utente.
+struct ImmagineScelta: Codable, Hashable {
+    var file: String                        // come in Shot.media: "Esempi/....jpg"
+    var pagina: String                      // dove l'aveva davanti
+    var credito: CreditoImmagine? = nil
+    /// Le parole dell'utente ("e' mia", "ho il permesso") e quando le ha scritte: la licenza non l'ha trovata l'app, l'ha detta lui.
+    var dichiarato: String? = nil
+    var quando = Date()
+}
+
 /// Un'immagine vera montata in una scena: nomi dei file nel cassetto, riquadro del soggetto e provenienza.
 struct ClipReale: Codable, Hashable {
     var file: String

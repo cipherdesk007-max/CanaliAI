@@ -502,6 +502,8 @@ struct VideoProject: Identifiable, Codable, Hashable {
     var soloAMano: Bool? = nil
     /// Provenienza e licenza delle immagini vere usate: finiscono nella descrizione.
     var crediti: [CreditoImmagine]? = nil
+    /// Immagini scelte nel browser e messe nelle scene: credito o dichiarazione dell'utente.
+    var dalWeb: [ImmagineScelta]? = nil
     /// Le regole che valevano quando e' stato scritto.
     var regole: [EsitoRegola]? = nil
     var numeri: NumeriVideo? = nil
@@ -509,6 +511,12 @@ struct VideoProject: Identifiable, Codable, Hashable {
     var raccontati: [Int]? = nil
     /// L'esperimento attivo quando e' stato scritto.
     var esperimento: UUID? = nil
+
+    /// Tutto quello che la descrizione deve citare: le immagini del browser rimaste nelle scene e quelle cercate dall'app.
+    var daCitare: [CreditoImmagine] {
+        let usati = Set(shots.flatMap { $0.media ?? [] })
+        return (dalWeb ?? []).filter { usati.contains($0.file) }.compactMap(\.credito) + (crediti ?? [])
+    }
 
     /// Il Mac puo' disegnare gli atti di questo video: le immagini libere cercate dall'app viaggiano dentro al lavoro, quelle tue restano sul telefono.
     /// Degli Short spiegati (giro) viaggiano scena.json e tempi.json.

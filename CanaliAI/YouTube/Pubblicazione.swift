@@ -12,7 +12,7 @@ enum Pubblicazione {
             case .modello: "il testo e' quello fisso di prova, non un copione vero"
             case .bocciato: "gli hai messo il pollice in giu'"
             case .fantasia: "e' una storia o un'ipotesi di fantasia"
-            case .immagini: "contiene immagini tue"
+            case .immagini: "contiene immagini scelte da te"
             case .fatti: "i fatti non sono stati controllati"
             case .semplici: "alcune immagini sono semplici e non fanno vedere la cosa mentre succede"
             case .inProva: "e' uno Short spiegato: finche' non e' misurato che dice sempre il vero, lo guardi tu e tocchi Pubblica"

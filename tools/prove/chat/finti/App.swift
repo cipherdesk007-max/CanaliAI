@@ -7,6 +7,8 @@ import SwiftUI
 struct ChatMedia: Codable, Hashable, Identifiable { var id = UUID(); var video = false; var anteprima = "Esempi/a.jpg"; var fotogrammi: [String] = []; var secondi: Double? = nil; var visione: Visione? = nil; var verticale: Bool? = nil; var descrizione: String { "una foto" } }
 enum MediaFiles {
     nonisolated(unsafe) static var eliminati = 0
+    struct Rotta: Error {}
+    static func foto(_ d: Data) throws -> ChatMedia { guard d.starts(with: [0xFF, 0xD8]) else { throw Rotta() }; let i = UUID(); return ChatMedia(id: i, anteprima: "Esempi/\(i.uuidString).jpg") }
     static func elimina(_ m: ChatMedia) { eliminati += 1 }
     static func scelte(_ m: [ChatMedia]) -> [(media: ChatMedia, file: [String])] { m.map { ($0, []) } }
     static func url(_ s: String) -> URL { URL(fileURLWithPath: s) }
@@ -56,6 +58,8 @@ actor MLXEngine: LLMEngine {
     var url: URL?, acting = false, expanded = false, fermate = 0, conversazione: UUID?, inCompito = false, haPagina = false, dette: [String] = [], mostrate: [URL] = []
     /// Come quello vero: durante un compito prende le istruzioni, ma i lavori dell'app tornano alla chat.
     func istruzione(_ t: String) -> Bool { guard acting, ChatBrain.quickIntent(t) == nil, Storie.azione(t, titolo: nil) == nil else { return false }; dette.append(t); return true }
+    var immagine: ImmagineVista?
+    func immagineVista() async -> ImmagineVista? { immagine }
     func leggiAperta() async -> LinkReader.Page? { nil }
     func show(_ u: URL) { url = u; mostrate.append(u) }
     func fattaVedere(_ scheda: UUID?) async {}
