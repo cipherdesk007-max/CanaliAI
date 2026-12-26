@@ -40,6 +40,7 @@ for (i, q) in domande.enumerated() where A.count < 6 || Int(A[5]) == i + 1 {
         let l = try await g.scrivi(inizio) { try dir.salva($0) }
         print("== \(i + 1). \(q.domanda)  (\(Int(Date().timeIntervalSince(t0))) s, durata \(Int(TempiScena.stima(l.scena!).durata)) s, tutte provate: \(l.tutteProvate))")
         for f in l.scena!.frasi { print("\(f.id) \(f.testo)  [\((l.citate?[f.id] ?? []).joined(separator: " "))]" + (l.dubbi?[f.id].map { "  DUBBIO: \($0)" } ?? "")) }
+        try? dir.scrivi(TempiScena.stima(l.scena!), "tempi.json")      // con scena.json si apre nella pagina vera
         for n in l.note { print("  nota: \(n)") }
     } catch { print("== \(i + 1). \(q.domanda)  (\(Int(Date().timeIntervalSince(t0))) s)\nFERMATO: \(error.localizedDescription)") }
 }

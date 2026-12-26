@@ -174,6 +174,8 @@ enum SceltaFatti {
     private static let origine = #"\b(?:ha(?:nno)? origine|dovut[oaie] a\w*|causat[oaie] da\w*|conseguenza|serv(?:e|ono) (?:a|per)|perche|si form(?:a|ano))\b"#
     /// Una frase che comincia riferendosi a quella di prima non si puo' dire da sola.
     static func appesa(_ t: String) -> Bool { ScriptParser.fold(t).range(of: #"^(?:quest\w*|tal[ei]|cio|ess[oaie]|inoltre|infatti|tuttavia|pero|quindi|percio|anche|ma|e|egli|di conseguenza|come risultato|ecco|al contrario|invece|si pensa)\b"#, options: .regularExpression) != nil }
+    /// "Quest'ultimo riduce l'affinita'...": chi e' non si sa, e il modello ci mette un nome a caso (con "il ferro" ne e' uscita una frase falsa data per provata).
+    static func senzaNome(_ t: String) -> Bool { ScriptParser.fold(t).range(of: #"^(?:quest['’]? ?ultim\w*|ess[oaie]|egli|ella|l[ae] (?:sua|sue)|il suo|i suoi)\b"#, options: .regularExpression) != nil }
     static func diceIlMotivo(_ t: String) -> Bool { ScriptParser.fold(t).range(of: motivo, options: .regularExpression) != nil }
     static func chiedeIlMotivo(_ domanda: String) -> Bool { ScriptParser.fold(domanda).range(of: #"\b(?:perche|come mai|come (?:fa|fanno|funziona|funzionano)|a cosa serv\w*|che cosa succede|cosa succede|why|how)\b"#, options: .regularExpression) != nil }
 
@@ -195,7 +197,7 @@ enum SceltaFatti {
         }
         cause.sort { $0.voto != $1.voto ? $0.voto > $1.voto : $0.i < $1.i }
         var out: [Grounding.Fact] = []
-        func metti(_ f: Grounding.Fact) { if out.count < limite, !out.contains(where: { $0.text == f.text || Grounding.jaccard(ScriptParser.content($0.text), ScriptParser.content(f.text)) > 0.6 }) { out.append(f) } }
+        func metti(_ f: Grounding.Fact) { if out.count < limite, !senzaNome(f.text), !out.contains(where: { $0.text == f.text || Grounding.jaccard(ScriptParser.content($0.text), ScriptParser.content(f.text)) > 0.6 }) { out.append(f) } }
         // la spiegazione continua nelle frasi subito dopo: "La luce viene prima rifratta..., poi riflessa..."
         for c in cause.prefix(2) {
             metti(c.f)
