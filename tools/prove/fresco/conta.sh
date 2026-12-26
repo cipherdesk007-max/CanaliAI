@@ -10,7 +10,7 @@ detta='team.ideas(team.outliner(team.chapterWriter(team.direct(team.screenwriter
 conta() { # cartella nome opzioni
   local A=$1/CanaliAI
   ${SWC:-swiftc} -swift-version 5 $3 $A/Agents/{Agents,RuleBook,ScriptParser,LookPicker,LLMEngine,Research,Grounding,ScheduleStudy,Curatore,WebFinder,LinkReader,TestoCopertina,Traduttore}.swift $A/Agents/Fonti/*.swift \
-    $A/Models/{Models,Duello}.swift $A/Store/{Diario,Sottotitoli}.swift $A/Render/{AudioPipeline,AudioMaster,MusicEngine,SFXEngine,SpeechEngine,Doppiaggio}.swift $A/Voice/{VoiceDisclosure,ItalianTextNormalizer}.swift \
+    $A/Models/{Models,Duello,ImmagineVera}.swift $A/Store/{Diario,Sottotitoli}.swift $A/Render/{AudioPipeline,AudioMaster,MusicEngine,SFXEngine,SpeechEngine,Doppiaggio}.swift $A/Voice/{VoiceDisclosure,ItalianTextNormalizer}.swift \
     $1/training/distill/Sources/distill/Platform.swift $QUI/conta/{main,finto}.swift -o $T/$2 && $T/$2 $T/$2.json
   [ -z "$CHAT" ] || bash $QUI/conta/chat.sh $1 $T/$2-chat.json
 }

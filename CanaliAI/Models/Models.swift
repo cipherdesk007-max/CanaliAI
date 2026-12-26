@@ -111,7 +111,7 @@ extension Channel {
     var briefPieno: String? {
         let r = istruzioni?.risposte ?? [:]
         let pezzi = [brief] + [("pubblico", "Per chi"), ("esempi", "Gli piacciono (solo come forma, mai da copiare)"), ("aspetto", "Aspetto")]
-            .map { k, n in r[k].flatMap { $0.isEmpty ? nil : "\(n): \($0)" } } + [esperimento.flatMap { Leva(rawValue: $0.leva)?.istruzione }]
+            .map { k, n in r[k].flatMap { $0.isEmpty ? nil : "\(n): \($0)" } } + [esperimento.flatMap { LevaCanale(rawValue: $0.leva)?.istruzione }]
         let t = pezzi.compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ". ")
         return t.isEmpty ? nil : t
     }
@@ -120,7 +120,7 @@ extension Channel {
 }
 
 /// Le modifiche che l'app sa provare, sempre con parole nostre.
-enum Leva: String, Codable, CaseIterable {
+enum LevaCanale: String, Codable, CaseIterable {
     case gancio, durata, titolo
     var nome: String { ["gancio": "un inizio piu' diretto", "durata": "video piu' corti", "titolo": "titoli piu' chiari"][rawValue]! }
     var istruzione: String {

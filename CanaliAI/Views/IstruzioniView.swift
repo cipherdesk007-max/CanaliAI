@@ -21,7 +21,7 @@ struct IstruzioniView: View {
                 }
                 ForEach(IstruzioniCanale.domande, id: \.self) { p in domanda(p, c) }
                 prova(c)
-                if let e = c.esperimento, let l = Leva(rawValue: e.leva) {
+                if let e = c.esperimento, let l = LevaCanale(rawValue: e.leva) {
                     Section("Modifica in prova") {
                         Text("Sto provando \(l.nome), una modifica per volta.")
                         Button("Ferma questa prova", role: .destructive) { store.cambiaIstruzioni(id) { $0.esperimento = nil } }

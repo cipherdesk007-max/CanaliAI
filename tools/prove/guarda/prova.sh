@@ -3,7 +3,7 @@
 set -e
 cd "$(dirname "$0")/../../.."; A=CanaliAI/Agents; T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 ${SWC:-swiftc} $A/{Agents,RuleBook,ScriptParser,LookPicker,LLMEngine,Research,Grounding,ScheduleStudy,Curatore,WebFinder,LinkReader,Storie,ChatBrain,BrowserPilot,BrowserCompiti,Occhiata,Scaletta,ScalettaProva,SceltaUscita}.swift $A/Fonti/*.swift \
-  CanaliAI/Models/{Models,Duello}.swift CanaliAI/Store/{Diario,PuliziaVideo}.swift training/distill/Sources/distill/Platform.swift tools/prove/guarda/*.swift -o "$T/prova"
+  CanaliAI/Models/{Models,Duello,ImmagineVera}.swift CanaliAI/Store/{Diario,PuliziaVideo}.swift training/distill/Sources/distill/Platform.swift tools/prove/guarda/*.swift -o "$T/prova"
 "$T/prova"
 # la pulizia uccisa davvero in momenti diversi, poi ripresa
 for s in 0 0.1 0.2 0.3 0.45 0.7; do

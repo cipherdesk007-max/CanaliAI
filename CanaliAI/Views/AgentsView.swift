@@ -152,6 +152,18 @@ struct MacView: View {
     }
 }
 
+struct LaboratorioProvaSection: View {
+    @EnvironmentObject var store: AppStore
+    @State private var esito: [String] = []
+    @State private var gira = false
+    var body: some View {
+        Section {
+            Button(gira ? "Provo..." : "Prova il laboratorio") { gira = true; Task { esito = await LaboratorioBanco.shared.provino(); gira = false } }.disabled(gira || store.working)
+            ForEach(esito, id: \.self) { Text($0).font(.caption).textSelection(.enabled) }
+        } footer: { Text("Controlla su questo telefono che i programmini dell'AI restino chiusi: niente rete, niente cicli infiniti.") }
+    }
+}
+
 struct AvanzateView: View {
     @EnvironmentObject var store: AppStore
     @State private var eliminaBase = false
@@ -165,6 +177,7 @@ struct AvanzateView: View {
                 Button("Elimina il modello base (libera 1,7 GB)", role: .destructive) { eliminaBase = true }
                     .disabled(store.working || !BaseModel.scaricato)
             }
+            LaboratorioProvaSection()
             Section("Informazioni") {
                 LabeledContent("Versione", value: AppVersione.testo)
                 LabeledContent("Bundle ID", value: Bundle.main.bundleIdentifier ?? "")

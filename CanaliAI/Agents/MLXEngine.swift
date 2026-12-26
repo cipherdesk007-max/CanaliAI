@@ -134,6 +134,12 @@ actor MLXEngine: LLMEngine {
         libera()
     }
     func fine3D() { esci() }
+    /// Come cediAl3D, ma se il lavoro viene fermato mentre aspetta torna subito e il turno non e' suo: allora niente fine3D().
+    func cediSeNonFermato() async throws {
+        try await turno.entra()
+        Livelli.occupata = true
+        libera()
+    }
 
     /// iOS avvisa che la memoria scarseggia. Prima si buttano le comodita'; il modello solo se non basta, perche'
     /// ricaricarlo a ogni risposta costerebbe piu' memoria e piu' calore.

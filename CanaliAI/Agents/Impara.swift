@@ -102,7 +102,14 @@ struct LaboratorioImpara {
     /// cosa serve; ogni passo si vede nella scheda
     var crea: (String, @escaping @Sendable (String) async -> Void) async -> Esito
     /// programmino, dati scritti dall'utente ("" = l'esempio con cui e' nato) -> risultato, o perche' no
-    var usa: (UUID, String) async -> (ok: Bool, testo: String)
+    var usa: (UUID, String) async -> Risposta
+    struct Risposta {
+        var ok: Bool, testo: String
+        /// File dentro Documents, gia' pronti per la chat o per una scena.
+        var immagini: [String] = []
+        /// false = non e' andata per altri motivi (dati non capiti, telefono caldo, app chiusa): l'abilita' non c'entra.
+        var suaColpa = true
+    }
     var cancella: (UUID) -> Void
 }
 

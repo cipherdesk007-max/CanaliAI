@@ -61,30 +61,30 @@ enum Numeri {
 
     // MARK: una modifica per volta
 
-    private static func misura(_ l: Leva, _ p: VideoProject) -> Double? { l == .titolo ? p.numeri?.viste.map(Double.init) : p.numeri?.percento }
+    private static func misura(_ l: LevaCanale, _ p: VideoProject) -> Double? { l == .titolo ? p.numeri?.viste.map(Double.init) : p.numeri?.percento }
     /// Contano solo i video fuori da almeno 7 giorni e visti abbastanza.
-    private static func validi(_ v: [VideoProject], _ l: Leva, _ adesso: Date) -> [Double] {
+    private static func validi(_ v: [VideoProject], _ l: LevaCanale, _ adesso: Date) -> [Double] {
         v.filter { eta($0, adesso) >= 168 && ($0.numeri?.viste ?? 0) >= minimoViste }.compactMap { misura(l, $0) }
     }
     /// Short e lunghi non si mescolano: di un lungo si guarda sempre una parte piu' piccola. Conta il tipo che ne ha di piu'.
     private static func delTipo(_ v: [VideoProject]) -> [VideoProject] { let l = v.filter(\.isLong), s = v.filter { !$0.isLong }; return l.count > s.count ? l : s }
     /// Cosa provare. nil = nessun motivo nei dati, o dati pochi.
-    static func proponi(_ miei: [VideoProject], fatti: [Esperimento] = [], adesso: Date = Date()) -> (leva: Leva, perche: String)? {
+    static func proponi(_ miei: [VideoProject], fatti: [Esperimento] = [], adesso: Date = Date()) -> (leva: LevaCanale, perche: String)? {
         let v = delTipo(miei.filter { eta($0, adesso) >= 168 && ($0.numeri?.viste ?? 0) >= minimoViste }).sorted { uscito($0) > uscito($1) }.prefix(10)
         guard v.count >= minimoConfronto else { return nil }
         let gia = Set(fatti.map(\.leva)), cali = v.compactMap { $0.numeri?.calo }, pc = v.compactMap { $0.numeri?.percento }
         let presto = cali.filter { $0 < 0.2 }.count
-        if !gia.contains(Leva.gancio.rawValue), cali.count >= minimoConfronto, presto * 3 >= cali.count * 2 { return (.gancio, "in \(presto) video su \(cali.count) smettono di piu' proprio all'inizio") }
+        if !gia.contains(LevaCanale.gancio.rawValue), cali.count >= minimoConfronto, presto * 3 >= cali.count * 2 { return (.gancio, "in \(presto) video su \(cali.count) smettono di piu' proprio all'inizio") }
         if pc.count >= minimoConfronto, let m = mediana(pc) {
-            if !gia.contains(Leva.durata.rawValue), m < 50 { return (.durata, "in media guardano il \(Int(m.rounded()))% dei video") }
+            if !gia.contains(LevaCanale.durata.rawValue), m < 50 { return (.durata, "in media guardano il \(Int(m.rounded()))% dei video") }
             let viste = v.compactMap { $0.numeri?.viste }.map(Double.init)
-            if !gia.contains(Leva.titolo.rawValue), m >= 70, let mv = mediana(viste), mv < 1_000 { return (.titolo, "chi li apre li guarda (\(Int(m.rounded()))%), ma li aprono in pochi") }
+            if !gia.contains(LevaCanale.titolo.rawValue), m >= 70, let mv = mediana(viste), mv < 1_000 { return (.titolo, "chi li apre li guarda (\(Int(m.rounded()))%), ma li aprono in pochi") }
         }
         return nil
     }
     enum Verdetto: Equatable { case aspetta(Int), tieni(String), lascia(String) }
     static func giudica(_ e: Esperimento, _ miei: [VideoProject], adesso: Date = Date()) -> Verdetto {
-        guard let l = Leva(rawValue: e.leva) else { return .lascia("non e' piu' una modifica che so provare") }
+        guard let l = LevaCanale(rawValue: e.leva) else { return .lascia("non e' piu' una modifica che so provare") }
         let fuori = miei.filter { $0.youtubeVideoId != nil }
         let provati = delTipo(fuori.filter { $0.esperimento == e.id }), lungo = provati.first?.isLong
         let prima = fuori.filter { $0.esperimento == nil && uscito($0) < e.inizio && (lungo == nil || $0.isLong == lungo) }.sorted { uscito($0) > uscito($1) }.prefix(10).map { $0 }
@@ -108,10 +108,10 @@ enum Numeri {
             + ". Dimmi con i numeri: 1) in che punto le persone smettono di guardare, 2) quali video portano iscritti, 3) con quali parole cercate mi trovano, 4) una sola cosa da cambiare nei prossimi video e perche'."
     }
     /// La risposta incollata e' un dato: se ne leggono percentuali e tema, le frasi non diventano mai ordini ne' regole.
-    static func confronta(_ risposta: String, _ miei: [VideoProject], permesso: Bool) -> (testo: String, leva: Leva?) {
+    static func confronta(_ risposta: String, _ miei: [VideoProject], permesso: Bool) -> (testo: String, leva: LevaCanale?) {
         let t = ScriptParser.fold(String(risposta.prefix(6_000)))
         func c(_ m: String) -> Bool { t.range(of: m, options: .regularExpression) != nil }
-        let leva: Leva? = c(#"\b(?:primi (?:\d+ )?second|inizio|apertura|gancio|introduzion|hook)"#) ? .gancio : c(#"\b(?:titol|miniatur|copertin|clic|ctr)"#) ? .titolo : c(#"\b(?:durata|piu' cort|piu' brev|troppo lung|accorcia)"#) ? .durata : nil
+        let leva: LevaCanale? = c(#"\b(?:primi (?:\d+ )?second|inizio|apertura|gancio|introduzion|hook)"#) ? .gancio : c(#"\b(?:titol|miniatur|copertin|clic|ctr)"#) ? .titolo : c(#"\b(?:durata|piu' cort|piu' brev|troppo lung|accorcia)"#) ? .durata : nil
         let re = try! NSRegularExpression(pattern: #"(\d{1,3}(?:[.,]\d+)?)\s?%"#)
         let detti = re.matches(in: t, range: NSRange(t.startIndex..., in: t)).prefix(8).compactMap { Range($0.range(at: 1), in: t).flatMap { Double(t[$0].replacingOccurrences(of: ",", with: ".")) } }
         let pc = miei.compactMap { $0.numeri?.percento }, cali = miei.compactMap { $0.numeri?.calo }

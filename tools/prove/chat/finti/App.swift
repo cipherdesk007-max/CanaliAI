@@ -222,3 +222,14 @@ enum Keychain {
     func accendiSottotitoli(_ id: UUID) async { if var c = channel(id) { c.sottotitoliSuYouTube = true; update(c) } }
 }
 actor PromptCollector { private var r: [String: PromptRecord] = [:]; func add(_ a: String, _ x: PromptRecord) { r[a] = x }; func all() -> [String: PromptRecord] { r } }
+
+// il banco vero (Render/LaboratorioBanco.swift) e' una pagina WebKit: qui risponde sempre no
+struct BancoFinto: BancoLab {
+    func apri() async throws { throw BancoFermo(motivo: "qui non c'e' il laboratorio") }
+    func prova(_ r: RichiestaBanco) async -> EsitoBanco { EsitoBanco() }
+    func chiudi() async {}
+}
+extension Laboratorio {
+    @MainActor static func dellApp(_ m: any LLMEngine) -> Laboratorio { Laboratorio(scrivi: { s, p, _ in try await m.complete(system: s, prompt: p) }, banco: BancoFinto()) }
+    @MainActor static func perLaScena(_ r: RisultatoLab, _ p: Programmino) throws -> [String] { [] }
+}

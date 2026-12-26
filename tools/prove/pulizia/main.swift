@@ -21,7 +21,7 @@ let D = "Documents/", S = "Library/Application Support/", C = "Library/Caches/"
 let id = (0..<6).map { _ in UUID().uuidString }
 
 // necessario
-let tenere = [D + "canaliai.json", D + "canaliai-chat.json", D + "canaliai-training.jsonl", D + "canaliai-training.json", D + "canaliai-regole.json", D + "canaliai-log.txt", D + "canaliai-chat-nuova.json", D + "Videos/\(id[0]).en.m4a",
+let tenere = [D + "canaliai.json", D + "canaliai-chat.json", D + "canaliai-training.jsonl", D + "canaliai-training.json", D + "canaliai-regole.json", D + "canaliai-log.txt", D + "canaliai-chat-nuova.json", D + "canaliai-programmino-\(id[0]).json", D + "Videos/\(id[0]).en.m4a",
               D + "Videos/\(id[0]).mp4", D + "Videos/\(id[0]).jpg", D + "Models/in-uso/model.safetensors", D + "Adattatori/buono/adapters.safetensors",
               D + "lavori-mac/\(id[3])/lavoro.json", D + "lavori-mac/mac.json", D + "Esempi/a.jpg", D + "Canali/Mio/memoria.md", D + "canaliai-conversazioni.json", D + "canaliai-chat.rotta.json",
               D + "Canali/Mio/copertine/2026-12-24 Il mare (ab12)/1-fianco.jpg", D + "Canali/Mio/lingue/2026-12-24 Il mare (ab12)/audio-en.m4a", S + "fatti.json", C + "fonti/a1b2c3",
@@ -68,7 +68,7 @@ let peso = inv.reduce(Int64(0)) { $0 + $1.byte }
 prova(peso == Int64(10 * (tenere.count + avanzi.count + chiedere.count) + 500), "il totale torna (niente contato due volte): \(peso)")
 
 // neppure con la conferma, e nemmeno le preferenze delle parti nuove
-prova(pulitore().togli([S + "fatti.json", C + "fonti", D + "canaliai-conversazioni.json", D + "Canali/Mio"], confermate: true).tolte.isEmpty, "fatti, fonti, conversazioni e cartelle dei canali: mai, nemmeno confermate")
+prova(pulitore().togli([S + "fatti.json", C + "fonti", D + "canaliai-conversazioni.json", D + "Canali/Mio", D + "canaliai-programmino-\(id[0]).json"], confermate: true).tolte.isEmpty, "fatti, fonti, conversazioni e cartelle dei canali: mai, nemmeno confermate")
 let chiaviVive = ["macStudio.aperti", "macStudio.coda", "caricamenti.aperti", "autopilota.aperto", "avvisi", "avvisoPersonaggi", "quotaSottotitoli", "quotaBlockedUntil", "chatAperta", "notte.luce", "browserMode", "monetizza-\(id[0])"]
 prova(StorageCleaner.chiaviMorte(chiaviVive, canali: []).isEmpty, "le preferenze delle parti nuove restano")
 

@@ -280,6 +280,9 @@ private struct MessageRow: View {
                 if let l = message.link, let u = URL(string: l) {
                     LinkPreview(url: u) { browser = BrowserLink(url: u) }
                 }
+                if let media = message.media {
+                    LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: media.count == 1 ? 1 : 3), spacing: 6) { ForEach(media) { MediaThumb(media: $0, lato: media.count == 1 ? 260 : 100) } }
+                }
                 if let path = message.image, let img = UIImage(contentsOfFile: store.docs.appendingPathComponent(path).path) {
                     Image(uiImage: img).resizable().scaledToFit()
                         .clipShape(RoundedRectangle(cornerRadius: 14))

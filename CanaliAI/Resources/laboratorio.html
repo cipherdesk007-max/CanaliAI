@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'nonce-laboratorio'; worker-src blob:; base-uri 'none'; form-action 'none'">
+<title>Laboratorio</title></head><body>
+<!-- La pagina chiusa del laboratorio. Il programmino gira nel Worker; qui si accende, si conta il tempo, si spegne e si misura la risposta.
+     Nessun ponte verso l'app: l'app chiama laboratorio(richiesta) e riceve UNA riga di testo con un tetto di grandezza. -->
+<script nonce="laboratorio">
+'use strict';
+(() => {
+  const TESTO = 200000, IMMAGINE = 3900000, TUTTO = 24000000;
+  const FOTO = /^data:image\/(?:jpeg|png);base64,[A-Za-z0-9+/]+=*$/;
+  let acceso = false;
+  const no = (tipo, errore, altro) => JSON.stringify({ ok: false, tipo, errore: String(errore).slice(0, 400), ...altro });
+  // la risposta arriva da codice non fidato: si ricontrolla tutto e si ricopia solo quello che serve
+  function controlla(s, disegno) {
+    if (typeof s !== 'string') return no('risposta', 'Il programmino ha mandato una risposta che non si capisce.');
+    if (s.length > TUTTO) return no('grande', 'Risposta troppo grande.');
+    let r; try { r = JSON.parse(s); } catch { return no('risposta', 'La risposta non e\' leggibile.'); }
+    if (!r || typeof r !== 'object') return no('risposta', 'La risposta non e\' leggibile.');
+    const log = (Array.isArray(r.log) ? r.log : []).slice(0, 20).map((x) => String(x).slice(0, 200));
+    if (r.ok !== true) return no(['errore', 'grande', 'memoria', 'manca'].includes(r.tipo) ? r.tipo : 'errore', r.errore, { riga: Number.isInteger(r.riga) ? r.riga : 0, log });
+    if (!disegno) {
+      if (typeof r.valore !== 'string') return no('risposta', 'Manca il risultato.');
+      if (r.valore.length > TESTO) return no('grande', 'Risultato troppo grande: massimo ' + TESTO + ' caratteri.');
+      return JSON.stringify({ ok: true, valore: r.valore, log });
+    }
+    if (!Array.isArray(r.immagini) || !r.immagini.length || r.immagini.length > 48) return no('risposta', 'Mancano le immagini.');
+    for (const i of r.immagini) if (typeof i !== 'string' || i.length > IMMAGINE || !FOTO.test(i)) return no('risposta', 'Un\'immagine non e\' valida o e\' troppo grande.');
+    const m = r.misure || {}, n = (x) => (Number.isFinite(x) ? x : 0);
+    return JSON.stringify({ ok: true, immagini: r.immagini, log, misure: { vuote: n(m.vuote), diverse: n(m.diverse), stabile: m.stabile === true, fuori: (Array.isArray(m.fuori) ? m.fuori : []).slice(0, 5).map((x) => String(x).slice(0, 80)), scritte: (Array.isArray(m.scritte) ? m.scritte : []).slice(0, 60).map((x) => String(x).slice(0, 120)) } });
+  }
+  window.laboratorio = (testo) => new Promise((fine) => {
+    if (acceso) return fine(no('occupato', 'C\'e\' gia\' un programmino acceso.'));
+    let q; try { q = JSON.parse(testo); } catch { return fine(no('risposta', 'Richiesta non leggibile.')); }
+    acceso = true;
+    const righe = q.lib.split('\n').length, u = URL.createObjectURL(new Blob([q.lib, '\n', 'programmino(() => {', q.codice, '\n;return { fai: typeof fai === "function" ? fai : null, disegna: typeof disegna === "function" ? disegna : null };\n});\n'], { type: 'text/javascript' }));
+    let w, orologio, finito = false;
+    const chiudi = (r) => { if (finito) return; finito = true; clearTimeout(orologio); if (w) { w.onmessage = w.onerror = null; w.terminate(); } URL.revokeObjectURL(u); acceso = false; fine(r); };
+    orologio = setTimeout(() => chiudi(no('tempo', 'Il programmino non ha finito in tempo (' + q.secondi + ' secondi): forse c\'e\' un ciclo che non finisce mai, o troppo lavoro.')), q.secondi * 1000);
+    try { w = new Worker(u); } catch (e) { return chiudi(no('errore', e)); }
+    w.onerror = (e) => { e.preventDefault(); chiudi(no('errore', e.message || 'il codice non parte', { riga: Math.min(q.codice.split('\n').length, Math.max(0, (e.lineno || 0) - righe)) })); };
+    w.onmessageerror = () => chiudi(no('risposta', 'Risposta non leggibile.'));
+    w.onmessage = (e) => chiudi(controlla(e.data, q.disegno === true));
+    w.postMessage({ dati: q.dati, disegno: q.disegno === true, tempi: q.tempi, larghezza: q.larghezza, altezza: q.altezza, scala: q.scala, trasparente: q.trasparente === true, ora: q.ora, righe });
+  });
+})();
+</script></body></html>

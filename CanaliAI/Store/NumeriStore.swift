@@ -43,7 +43,7 @@ extension AppStore {
     func passaEsperimento(_ id: UUID, adesso: Date = Date()) -> String {
         guard var c = channel(id) else { return "" }
         let miei = projects.filter { $0.channelId == id }
-        if var e = c.esperimento, let l = Leva(rawValue: e.leva) {
+        if var e = c.esperimento, let l = LevaCanale(rawValue: e.leva) {
             switch Numeri.giudica(e, miei, adesso: adesso) {
             case .aspetta(let n): return "Sto provando \(l.nome): servono ancora almeno \(n) video con i loro 7 giorni per dire se funziona."
             case .tieni(let k):
@@ -81,7 +81,7 @@ extension AppStore {
     static func sembra(_ t: String) -> Bool {
         (t.count >= 160 || t.split(separator: "\n").count >= 3) && t.range(of: #"%|spettator|visualizzazion|fidelizzazion|retention|iscritt|clic|viewer|views|subscriber|minut|second"#, options: .regularExpression) != nil
     }
-    static var regola: [UUID: (messaggio: UUID, leva: Leva)] = [:]
+    static var regola: [UUID: (messaggio: UUID, leva: LevaCanale)] = [:]
 }
 @MainActor
 extension ChatStore {
@@ -107,7 +107,7 @@ extension ChatStore {
         if let r = StudioAperto.regola[c.id], r.messaggio == vista {
             if e(#"^(?:si'?|ok|va bene|prova(?:la)?|certo)$"#) {
                 StudioAperto.regola[c.id] = nil
-                if let gia = store.channel(c.id)?.esperimento.flatMap({ Leva(rawValue: $0.leva) }) { post("Sto gia' provando \(gia.nome): una modifica per volta, se no non si capisce quale ha funzionato. Quando finisce richiedimelo."); return true }
+                if let gia = store.channel(c.id)?.esperimento.flatMap({ LevaCanale(rawValue: $0.leva) }) { post("Sto gia' provando \(gia.nome): una modifica per volta, se no non si capisce quale ha funzionato. Quando finisce richiedimelo."); return true }
                 if r.leva != .titolo, !AppStore.permessoNumeri(c.id) { post("Non la comincio: senza il permesso delle statistiche non potrei dire se funziona (Canali > Monetizza > Leggi anche le ore). Se la vuoi lo stesso come regola fissa scrivi \"da adesso \(r.leva.istruzione.prefix(1).lowercased() + r.leva.istruzione.dropFirst())\"."); return true }
                 store.cambiaIstruzioni(c.id) { $0.esperimento = Esperimento(leva: r.leva.rawValue) }
                 post("La provo dal prossimo video: \(r.leva.nome). La tengo solo se piu' video vanno meglio."); return true

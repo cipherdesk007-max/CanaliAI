@@ -3,5 +3,5 @@
 set -e
 cd "$(dirname "$0")/../../../.."; A=CanaliAI
 ${SWC:-swiftc} -swift-version 5 $A/Agents/Giro/*.swift $A/Agents/{Agents,RuleBook,ScriptParser,LookPicker,LLMEngine,Research,Grounding,ScheduleStudy,ChatBrain,Storie,Racconti,Curatore,WebFinder,LinkReader}.swift \
-  $A/Agents/Fonti/*.swift $A/Models/{Models,Duello}.swift $A/Voice/VoiceDisclosure.swift $A/Render/{SpeechEngine,AudioMaster,MusicEngine,SFXEngine,AudioPipeline}.swift training/distill/Sources/distill/Platform.swift \
+  $A/Agents/Fonti/*.swift $A/Models/{Models,Duello,ImmagineVera}.swift $A/Voice/VoiceDisclosure.swift $A/Render/{SpeechEngine,AudioMaster,MusicEngine,SFXEngine,AudioPipeline}.swift training/distill/Sources/distill/Platform.swift \
   tools/prove/giro/vera/main.swift -o "$1"

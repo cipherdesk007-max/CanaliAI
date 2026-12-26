@@ -19,7 +19,7 @@ done < $Q/versioni/elenco.txt
   echo "enum GoogleAuth {"; sed -n '/^    struct Tokens/,/^    }/p' $A/YouTube/GoogleAuth.swift; echo "}"
   echo "enum PartnerDati { static let permesso = \"\" }; enum RuleBook { static let speechLead = 0.2 }"
 } > "$O/tipi.swift"
-${SWC:-swiftc} -swift-version 5 "$O/tipi.swift" $A/Models/{Models,Duello}.swift $A/Agents/Curatore.swift $A/Store/{StorageCleaner,Migrazione,Archivio}.swift $Q/main.swift -o "$O/prova"
+${SWC:-swiftc} -swift-version 5 "$O/tipi.swift" $A/Models/{Models,Duello,ImmagineVera}.swift $A/Agents/Curatore.swift $A/Store/{StorageCleaner,Migrazione,Archivio}.swift $Q/main.swift -o "$O/prova"
 P=""
 if [ "$(uname)" = Linux ] && [ "$(id -u)" = 0 ] && mkdir "$O/piccola" && mount -t tmpfs -o size=1m tmpfs "$O/piccola" 2>/dev/null; then P="$O/piccola"; fi
 "$O/prova" "$O/semi" "$O/lavoro" $P

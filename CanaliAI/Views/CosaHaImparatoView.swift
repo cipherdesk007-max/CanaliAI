@@ -82,6 +82,7 @@ struct AbilitaView: View {
                     ForEach(a.consigli, id: \.self) { Text($0) }
                         .onDelete { q in if a.leve.count + a.consigli.count > q.count { archivio.cambia(id) { $0.consigli.remove(atOffsets: q) } } }
                 }
+                if let p = a.programma { ProgramminoView(id: p) }
                 Section("Come va") {
                     LabeledContent("Imparata", value: a.nata.formatted(date: .abbreviated, time: .omitted))
                     LabeledContent("Riuscita", value: a.riuscite == 1 ? "1 volta" : "\(a.riuscite) volte")
