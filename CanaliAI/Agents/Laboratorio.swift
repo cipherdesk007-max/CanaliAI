@@ -250,6 +250,7 @@ struct Laboratorio: Sendable {
             let e = await banco.prova(RichiestaBanco(codice: codice, dati: x.dati.json))
             if e.tipo == "interrotto" { return (nil, r, nil, false, e.errore) }
             guard e.ok, let v = e.valore.flatMap(Dato.init(json:)) else { return ("Con d = \(x.dati.json.prefix(200)):\n" + Self.racconta(e, codice), r, nil, false, nil) }
+            if i == 0 { r.dato = v }   // senza dati veri si mostra il primo esempio, mai un risultato vuoto
             guard !x.atteso.torna(v) else { continue }
             note.append("Con d = \(x.dati.json.prefix(200)) doveva uscire \(x.atteso.json.prefix(200)) e invece esce \(v.json.prefix(200))")
             if primo == nil { primo = (i, v) }
@@ -264,6 +265,7 @@ struct Laboratorio: Sendable {
             if v.testi.contains(where: Self.html) { return ("Il risultato contiene HTML: restituisci testo semplice, senza tag.", r, nil, false, nil) }
             r.dato = v
         }
+        else if r.dato.testi.contains(where: Self.html) { return ("Il risultato contiene HTML: restituisci testo semplice, senza tag.", r, nil, false, nil) }
         return (note.isEmpty ? nil : note.joined(separator: "\n"), r, primo, primo != nil && !certi, nil)
     }
 

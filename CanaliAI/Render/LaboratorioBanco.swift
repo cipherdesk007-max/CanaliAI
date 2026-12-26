@@ -58,6 +58,8 @@ final class LaboratorioBanco: NSObject, BancoLab {
     func prova(_ r: RichiestaBanco) async -> EsitoBanco {
         guard aperto, let regola, let lib = Self.lib else { return .no("interrotto", "Il laboratorio non e' aperto.") }
         guard web == nil else { return .no("occupato", "C'e' gia' un programmino acceso.") }
+        // fuori dallo schermo iOS ferma la pagina: sembrerebbe un programmino lento, e l'AI correggerebbe codice buono
+        guard UIApplication.shared.applicationState != .background else { return .no("interrotto", "L'app e' uscita dallo schermo: riapri e riprova.") }
         guard let richiesta = Self.richiesta(r, lib) else { return .no("grande", "Dati troppo grandi per il laboratorio.") }
         guard let finestra = UIApplication.shared.connectedScenes.compactMap({ ($0 as? UIWindowScene)?.keyWindow }).first else { return .no("interrotto", "Tieni aperta l'app mentre provo il programmino.") }
 

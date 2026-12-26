@@ -59,6 +59,9 @@ let somma = "// Somma tutti i valori della lista.\nfunction fai(d) { return somm
 // 1. buono al primo colpo: due domande, un'accensione
 var (e, q) = await giro([esempi, js(somma)]) { await $0.crea("somma i valori", dati: d) }
 if case .fatto(let p, let r) = e { check(r.dato == .numero(35) && p.correzioni == 0 && p.esempi.count == 2 && p.spiegazione == "Somma tutti i valori della lista." && q.count == 2, "primo colpo") } else { check(false, "primo colpo \(e)") }
+// senza dati veri il risultato e' quello del primo esempio
+(e, _) = await giro([esempi, js(somma)]) { await $0.crea("somma i valori") }
+if case .fatto(_, let r) = e { check(r.dato == .numero(3), "senza dati veri \(r)") } else { check(false, "senza dati veri \(e)") }
 // 2. rotto, poi sbagliato, poi buono: l'errore arriva al modello con la riga
 (e, q) = await giro([esempi, js("// Prova sbagliata numero uno\nfunction fai(d) {\n  return somma(d.valori);\n}"), js("function fai(d) { return somma(d.v) + 1; }"), js(somma)]) { await $0.crea("somma i valori", dati: d) }
 if case .fatto(let p, let r) = e { check(r.testo == "35" && p.correzioni == 2, "due correzioni") } else { check(false, "due correzioni \(e)") }
