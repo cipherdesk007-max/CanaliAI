@@ -566,13 +566,17 @@ class Motore:
             corpo = await t.leggi("canaliai-log.txt")
             if corpo:
                 (HOME / "registro-iphone.txt").write_bytes(corpo[-2**20:])
-        regole = dati.file_regole_iphone()
-        if visti.get("regole") != regole:
+        # le regole vanno nei due versi: prima si prendono le novità del telefono, poi si dà il quaderno intero
+        nostre = json.dumps(dati.file_regole_iphone(), ensure_ascii=False)
+        if await cambiato("canaliai-regole.json") or visti.get("regole") != nostre:
             la = await t.leggi("canaliai-regole.json")
-            if json.dumps(regole, ensure_ascii=False).encode() != la and (la or regole["testo"]):
-                await t.scrivi_json("canaliai-regole.json", regole)
-                log(f"regole copiate nell'iPhone: {len(regole['regole'])}")
-            visti["regole"] = regole
+            if await asyncio.to_thread(dati.unisci_iphone, la):
+                log("regole nuove prese dall'iPhone")
+            da_scrivere = dati.per_l_iphone(la)
+            if da_scrivere and (la or da_scrivere["voci"]):
+                await t.scrivi_json("canaliai-regole.json", da_scrivere)
+                log(f"regole copiate nell'iPhone: {len(da_scrivere['regole'])}")
+            visti["regole"] = json.dumps(dati.file_regole_iphone(), ensure_ascii=False)
         if await cambiato("canaliai-richiesta.json"):
             try:
                 r = json.loads(await t.leggi("canaliai-richiesta.json") or b"{}")

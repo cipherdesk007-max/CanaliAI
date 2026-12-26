@@ -8,7 +8,7 @@ File scambiati (tutti in Documents dell'app). Il Mac scrive sempre un file provv
                canaliai-app-stato.json                  adattatore in uso ed eventuale errore (facoltativo)
                canaliai-log.txt                         registro dell'app
   Mac -> app   canaliai-pc-stato.json                   avanzamento (vedi motore.stato_iphone)
-               canaliai-regole.json                     {"v":1,"testo","regole":[...]}
+               canaliai-regole.json                     {"v":2,"testo","regole","vietate","voci"} (due versi)
                Adattatori/<nome>/                       adattatore nuovo, compare tutto insieme
 """
 import asyncio, hashlib, json, re

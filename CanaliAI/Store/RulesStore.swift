@@ -3,7 +3,7 @@ import Foundation
 import SwiftUI
 
 /// Il quaderno delle regole dell'agente, sul disco. Quello vero e' Documents/canaliai-regole-mie.json; con il Mac si scambia
-/// Documents/canaliai-regole.json (training/pc/dati.py): {"v": 2, "testo": "...", "regole": ["..."], "voci": [...]}.
+/// Documents/canaliai-regole.json (training/pc/dati.py): {"v": 2, "testo": "...", "regole": ["..."], "vietate": ["..."], "voci": [...]}.
 /// "testo" e "regole" sono le generali accese, come li leggono i programmi del Mac piu' vecchi; "voci" e' tutto, e si unisce
 /// nei due versi: per ogni regola vale la modifica piu' recente e nessuna si perde.
 ///
@@ -18,6 +18,8 @@ final class RulesStore: ObservableObject {
     private struct FileMac: Codable {
         var v = 2
         var testo: String? = nil, regole: [String]? = nil
+        /// Accese ma contro le protezioni: il Mac non le deve insegnare al modello.
+        var vietate: [String]? = nil
         var voci: [VoceFile]? = nil
     }
     /// In lettura una voce che non si capisce si salta.
@@ -83,9 +85,9 @@ final class RulesStore: ObservableObject {
         if l != libro { libro = l; salva() } else if visto == nil, !l.voci.isEmpty { scriviPerIlMac() }
     }
     private func scriviPerIlMac() {
-        let generali = libro.righe(nil).filter { $0.attiva && RegolaLetta.leggi($0.testo).vietata == nil }.map(\.testo)
+        let accese = libro.righe(nil).filter(\.attiva).map(\.testo), generali = accese.filter { RegolaLetta.leggi($0).vietata == nil }
         let e = JSONEncoder(); e.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]
-        guard let d = try? e.encode(FileMac(testo: RegoleVive.blocco(generali), regole: generali, voci: libro.voci.map(VoceFile.init))), d != visto else { return }
+        guard let d = try? e.encode(FileMac(testo: RegoleVive.blocco(generali), regole: generali, vietate: accese.filter { !generali.contains($0) }, voci: libro.voci.map(VoceFile.init))), d != visto else { return }
         try? d.write(to: Self.cartella.appendingPathComponent(Self.colMac), options: .atomic)
         visto = d
     }

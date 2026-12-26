@@ -88,7 +88,8 @@
   <div id="t-regole" hidden>
     <section>
       <h2>Le tue regole</h2>
-      <p class="dim">Scrivi come vuoi i video, una regola per riga. Valgono sull'iPhone appena lo colleghi, e il modello le impara con gli esempi nuovi. Restano anche quando aggiorni il programma.</p>
+      <p class="dim">Scrivi come vuoi i video, una regola per riga. Valgono sull'iPhone appena lo colleghi, e il modello le impara con gli esempi nuovi. Quelle scritte sull'iPhone arrivano qui, e in alto comanda di più. Restano anche quando aggiorni il programma.</p>
+      <p class="dim piccolo" id="altreRegole" hidden></p>
       <div id="regole"></div>
       <button class="link" id="bAggiungi">+ Aggiungi una regola</button>
       <div class="dim piccolo" id="ideeTitolo" style="margin-top:12px">Idee pronte da aggiungere:</div>
@@ -140,7 +141,7 @@
 const $ = (id) => document.getElementById(id);
 const FASI = { attesa: "Pronto", preparo: "Mi preparo", addestro: "Sto imparando", converto: "Preparo il modello per l'iPhone", invio: "Copio il modello nell'iPhone",
   pronto: "Modello nuovo pronto", esame: "Provo il modello nuovo", fatto: "Tutto a posto", niente: "Niente di nuovo da imparare", errore: "C'è un problema", pausa: "In pausa" };
-let S = null, mie = null, disegnate = null, letto = null, chiudi = 0;
+let S = null, viste = [], mie = null, disegnate = null, letto = null, chiudi = 0;
 
 function el(tag, props = {}, ...figli) {
   const e = document.createElement(tag);
@@ -194,6 +195,9 @@ function disegna(d) {
 
   // si ridisegna solo se sono cambiate, e mai mentre il cursore è in una casella: altrimenti si perde quello che si scrive
   if (!mie && JSON.stringify(disegnate) !== JSON.stringify(d.regole.regole) && !$("regole").contains(document.activeElement)) disegnaRegole(d.regole.regole);
+  $("altreRegole").hidden = !d.regole.altre && !d.regole.vietate.length;
+  $("altreRegole").textContent = (d.regole.altre ? `Altre ${d.regole.altre} fra regole dei singoli canali, testo libero e regole dell'app: si cambiano sull'iPhone. ` : "")
+    + (d.regole.vietate.length ? `Non valgono, perché toccano le protezioni: ${d.regole.vietate.join(" · ")}` : "");
   $("testoRegole").textContent = d.regole.testo; $("blocco").hidden = !d.regole.testo;
   const f = JSON.stringify(d.file);
   if ($("file").dataset.v !== f) { $("file").dataset.v = f; $("file").replaceChildren(...d.file.map(rigaFile)); }
@@ -230,17 +234,17 @@ function disegnaRegole(lista) {
   $("idee").replaceChildren(...idee.map((x) => el("button", { textContent: x, onclick: () => aggiungi(x) })));
   $("bSalva").disabled = $("bAnnulla").disabled = !mie; $("bDefault").disabled = !lista.length;
 }
-function modifica() { if (!mie) mie = structuredClone(disegnate || S.regole.regole); $("bSalva").disabled = $("bAnnulla").disabled = false; }
+function modifica() { if (!mie) { mie = structuredClone(disegnate || S.regole.regole); viste = mie.map((r) => r.id); } $("bSalva").disabled = $("bAnnulla").disabled = false; }
 function aggiungi(testo) {
   modifica();
   if (mie.length >= S.regole.max) return avvisa(`Massimo ${S.regole.max} regole: poche regole chiare funzionano meglio.`, false);
-  mie.push({ testo, attiva: true }); disegnaRegole(mie);
-  if (!testo) $("regole").querySelector(".regola:last-child input[type=text]").focus();
+  mie.unshift({ testo, attiva: true }); disegnaRegole(mie);
+  if (!testo) $("regole").querySelector(".regola:first-child input[type=text]").focus();
 }
 $("bAggiungi").onclick = () => aggiungi("");
 $("bAnnulla").onclick = () => { mie = null; disegnaRegole(S.regole.regole); };
-$("bDefault").onclick = () => { mie = []; disegnaRegole(mie); avvisa("Tocca Salva per confermare.", true); };
-$("bSalva").onclick = async () => { if (await comando("regole", { regole: mie })) { mie = disegnate = null; document.activeElement.blur(); aggiorna(); } };
+$("bDefault").onclick = () => { modifica(); mie = []; disegnaRegole(mie); avvisa("Tocca Salva per confermare.", true); };
+$("bSalva").onclick = async () => { if (await comando("regole", { regole: mie, viste })) { mie = disegnate = null; document.activeElement.blur(); aggiorna(); } };
 
 async function mostra(nome, da) {
   const r = await fetch(`/gui/esempi?nome=${encodeURIComponent(nome)}&da=${da}`);

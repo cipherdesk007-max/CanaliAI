@@ -207,7 +207,7 @@ class Prova(unittest.TestCase):
         r = self.aspetta(lambda: (self.docs / "canaliai-regole.json").exists() and json.loads((self.docs / "canaliai-regole.json").read_text()), "regole")
         self.assertEqual(r["regole"], ["Niente neon."])
         self.assertTrue(r["testo"].startswith("REGOLE DELL'UTENTE") and r["testo"].endswith("\n- Niente neon."))
-        self.assertFalse(self.tocca("regole", regole=[{"testo": "x" * 500}])["ok"])
+        self.assertFalse(self.tocca("regole", regole=[{"testo": "x" * 700}])["ok"])
         self.aspetta(lambda: self.gui()["nuovi"] == 2, "esempi letti")
         self.assertTrue(self.tocca("file", nome="canaliai-training.jsonl", usa=False)["ok"])
         self.assertEqual(self.gui()["nuovi"], 0)
