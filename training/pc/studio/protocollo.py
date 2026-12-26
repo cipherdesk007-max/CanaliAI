@@ -7,15 +7,15 @@ import json, math, re
 
 VERSIONE = 1
 RADICE = "lavori-mac"
-ID = re.compile(r"^[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}$")
-IMPRONTA = re.compile(r"^[0-9a-f]{64}$")
+ID = re.compile(r"^[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}\Z")
+IMPRONTA = re.compile(r"^[0-9a-f]{64}\Z")
 SCENA = {"index.html": 2_000_000, "scene.bundle.js": 20_000_000}     # file della scena e misura massima
 MASSIMO = 4_000_000                                                  # byte di lavoro.json
 STILI = {"reveal", "turntable", "flythrough", "city", "orbs"}
 MOOD = {"energetic", "tense", "calm", "epic", "warm", "mysterious"}
 LOOK = {"documentary", "cinematic", "blueprint", "nature", "luxury", "pastel", "synthwave", "neon"}
 VOCI = ("F2F5", "F1", "F2", "F3", "F4", "F5", "M1", "M2", "M3", "M4", "M5")
-COLORE = re.compile(r"^#[0-9a-fA-F]{6}$")
+COLORE = re.compile(r"^#[0-9a-fA-F]{6}\Z")
 
 
 class NonValido(ValueError):

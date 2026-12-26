@@ -486,7 +486,7 @@ struct MacStudioSection: View {
             if let v = s.mac?.video, let m = MacScelta.totale(v, durata: 45) { LabeledContent("Mac, cavo compreso", value: String(format: "%.1f s per ogni secondo di video", m / 45)) }
             if let m = s.mac?.testo, m.pronto, let n = m.modello { LabeledContent("Modello per i testi sul Mac", value: n) }
         } header: { Text("Aiuto dal Mac") } footer: {
-            Text("Gli Short che spiegano, quelli di serie, per ora li disegna solo il telefono. Gli altri Short li fanno insieme telefono e Mac, oppure il telefono da solo: la qualità è la stessa. I video lunghi si disegnano col Mac collegato; se ci sono foto tue dentro li fa tutti il telefono, perché le tue foto non escono da qui. Se stacchi il cavo, quello che è finito resta. Voce e musica le fa sempre il telefono. Con la coda accesa, scritti i copioni puoi bloccare il telefono: lascia il cavo collegato, il Mac va avanti e i video entrano nell'app quando la riapri.")
+            Text("Gli Short li fanno insieme telefono e Mac, un atto a testa, oppure il telefono da solo: la qualità è la stessa. Prima di usare un atto del Mac il telefono ne ridisegna un fotogramma e controlla che sia uguale. I video lunghi si disegnano col Mac collegato; se ci sono foto tue dentro li fa tutti il telefono, perché le tue foto non escono da qui. Se stacchi il cavo, quello che è finito resta. Voce e musica le fa sempre il telefono. Con la coda accesa, scritti i copioni puoi bloccare il telefono: lascia il cavo collegato, il Mac va avanti e i video entrano nell'app quando la riapri.")
         }
     }
 }

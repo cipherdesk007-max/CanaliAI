@@ -18,7 +18,7 @@ struct InsiemeRighe: View {
             .swipeActions { if v.id != ProvaUguali.id { Button("Togli", role: .destructive) { s.togliAMano(v.id, store) } } }
         }
         if let e = s.uguali {
-            Text(e.ok ? "Telefono e Mac disegnano uguale: ogni video se lo dividono." : "Ogni video lo disegna una macchina sola: \(e.perche ?? "le immagini non sono uguali").").font(.caption).foregroundStyle(.secondary)
+            Text(e.ok ? "Telefono e Mac disegnano uguale: ogni video se lo dividono, un atto a testa." : "Ogni video lo disegna una macchina sola: \(e.perche ?? "le immagini non sono uguali").").font(.caption).foregroundStyle(.secondary)
             if !e.ok { Button("Rifai la prova delle immagini") { s.rifaiProva() }.font(.caption) }
         }
     }

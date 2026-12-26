@@ -7,6 +7,7 @@ import UIKit
 /// Telefono e Mac insieme, dalla parte dell'app. Le decisioni sono in Direttore.swift, i file in LavoriInsieme.swift, il disegno in AttiRenderer.swift.
 ///
 /// Agganci: AppStore.renderUnaVolta (voce, spec, disegna, "aspetta il Mac"), MacStudio (affida, mettiInCoda, raccogli, prova, avvia).
+/// Gli Short del giro nuovo (scena.json) passano da qui con `disegnaGiro`: stessa coda, stessi atti, un'altra pagina (PaginaWebKit).
 /// La voce, la musica e l'unione le fa sempre il telefono: cosi' la voce del canale e' una sola e il Mac disegna soltanto.
 @MainActor
 final class Insieme: ObservableObject {
@@ -27,7 +28,8 @@ final class Insieme: ObservableObject {
     private let lavori: LavoriInsieme
     private var casa: URL { lavori.casa }
     private var scena: String?
-    private var pagina: PaginaAtti?, paginaDi: String?
+    private var pagina: PaginaAtti?, paginaGiro: PaginaWebKit?, paginaDi: String?
+    private var confronto: String?                  // "controlla l'atto 3 del Mac"
     private var disegno: String?                    // il video che AppStore sta aspettando
     private var dietro = false
     private var affidati: [UUID] = []               // preparati dall'autopilota: li finisce `raccogli`
@@ -106,10 +108,10 @@ final class Insieme: ObservableObject {
             return
         }
         // l'app e' libera: si riprende quello che aspettava. Uno alla volta, e non di continuo se qualcosa non va.
-        // Senza Mac: solo gli Short che erano stati affidati a lui (restano "in lavorazione"); i lunghi aspettano il cavo.
+        // Senza Mac: quello che e' tutto disegnato (manca l'unione) e gli Short che erano stati affidati a lui (restano "in lavorazione"); i lunghi aspettano il cavo.
         for v in lavori.d.coda where !v.prova && !v.fermo && Date().timeIntervalSince(ripreso[v.id] ?? .distantPast) > 300 {
             guard let p = store.projects.first(where: { $0.id.uuidString == v.id }), p.status != .failed, !affidati.contains(p.id),
-                  m.vivo || !v.vuoleIlMac && p.status == .rendering else { continue }
+                  m.vivo || v.finito || !v.vuoleIlMac && p.status == .rendering else { continue }
             ripreso[v.id] = Date()
             Task { await store.render(p) }
             return
@@ -118,9 +120,9 @@ final class Insieme: ObservableObject {
 
     private func mostra() {
         let m = momento(), r = lavori.d.chiFaCosa(m)
-        let t = dietro ? "in pausa: l'app non era davanti" : r.telefono == "libero" ? (store?.busy ?? "libero") : r.telefono
+        let t = dietro ? "in pausa: l'app non era davanti" : confronto ?? (r.telefono == "libero" ? (store?.busy ?? "libero") : r.telefono)
         if telefono != t { telefono = t }
-        let x = MacStudio.shared.modo == .telefono ? "non usato: hai scelto solo l'iPhone" : !Self.guida ? "programma da aggiornare" : macAtti.map { $0.pronto ? r.mac : $0.motivo ?? "non e' pronto" } ?? r.mac
+        let x = MacStudio.shared.modo == .telefono ? "non usato: hai scelto solo l'iPhone" : !Self.guida ? "programma da aggiornare" : macAtti.map { $0.pronto ? ($0.giro != true && lavori.d.coda.contains { $0.giro == true && !$0.finito } ? "programma da aggiornare: gli Short che spiegano li disegna il telefono" : r.mac) : $0.motivo ?? "non e' pronto" } ?? r.mac
         if mac != x { mac = x }
         let c = lavori.d.coda.map { v in Riga(id: v.id, titolo: v.prova ? "Prova delle immagini" : v.titolo, frase: lavori.d.frase(v, m), fatto: Double(v.fatti) / Double(max(1, v.quadri)), fermo: v.fermo) }
         if coda != c { coda = c }
@@ -188,14 +190,27 @@ final class Insieme: ObservableObject {
 
     /// Al posto di SceneRenderer.render: disegna `p` con chi c'e', e mette in `dest` il video senza suono. Riparte dagli atti gia' fatti.
     func disegna(_ p: VideoProject, spec: SceneSpec, narration n: Narration, to dest: URL, thumbnail: URL, store: AppStore, onFrame: @escaping (Double, UIImage?) -> Void) async throws -> [String] {
-        let id = try metti(p, spec: spec, n)
+        let note = try await porta(try metti(p, spec: spec, n), in: dest, store: store, onFrame: onFrame)
+        await miniatura(dest, spec, thumbnail)
+        return note
+    }
+
+    /// Lo stesso per uno Short del giro nuovo: scena e tempi sono gli stessi byte sulle due macchine, e i tagli li ha gia' decisi la linea del tempo.
+    func disegnaGiro(_ p: VideoProject, _ q: Officina.DaDisegnare, to dest: URL, store: AppStore, onFrame: @escaping (Double, UIImage?) -> Void) async throws -> [String] {
+        let id = try metti(p, q)
+        await MLXEngine.shared.cediAl3D()   // il 3D e l'AI non stanno mai insieme in memoria
+        defer { Task { await MLXEngine.shared.fine3D() } }
+        return try await porta(id, in: dest, store: store, onFrame: onFrame)
+    }
+
+    /// Dal video in coda al file senza suono.
+    private func porta(_ id: String, in dest: URL, store: AppStore, onFrame: @escaping (Double, UIImage?) -> Void) async throws -> [String] {
         disegno = id
         SchermoAcceso.tieni("insieme")
         defer { disegno = nil; chiudiPagina(); SchermoAcceso.lascia("insieme"); mostra() }
         do {
             var note = try await lavora(finche: id, onFrame: onFrame)
             note += try await unisci(id, in: dest, onFrame: onFrame)
-            await miniatura(dest, spec, thumbnail)
             return note.isEmpty ? ["tutto a posto"] : note
         } catch where error is CancellationError || Task.isCancelled {
             lavori.ferma(id)
@@ -229,16 +244,36 @@ final class Insieme: ObservableObject {
         return v.id
     }
 
+    private func metti(_ p: VideoProject, _ q: Officina.DaDisegnare) throws -> String {
+        guard let r = SceneSchemeHandler.root else { throw SceneRenderer.RenderError.notReady("cartella Scene non trovata nell'app") }
+        let s = try scena ?? lavori.pubblicaScena(r)
+        scena = s
+        var v = VideoInCoda(id: p.id.uuidString, impronta: Self.sha(q.scena + Data([0]) + q.tempi + Data(s.utf8)), titolo: p.youtubeTitle, lungo: p.isLong,
+                            // un programma del Mac che non conosce scena.json non va nemmeno provato; un video lungo invece lo aspetta aggiornato
+                            soloTelefono: !p.isLong && macAtti != nil && macAtti?.giro != true,
+                            atti: q.linea.atti.enumerated().map { AttoVideo(n: $0, da: $1.da, a: $1.a) })
+        v.giro = true
+        try lavori.aggiungi(v, file: ["scena.json": q.scena, "tempi.json": q.tempi]) { x in
+            LavoroAtti(id: x.lavoro, titolo: x.titolo, formato: p.format.rawValue, scena: s, campioni: Self.campioni, quadri: q.linea.fotogrammi, spec: nil,
+                       giro: .init(scena: Self.sha(q.scena), tempi: Self.sha(q.tempi)), rms: [], basso: [],
+                       atti: zip(x.atti, q.linea.atti).map { .init(n: $0.n, da: $0.da, a: $0.a, passo: 1, id: $1.id) })
+        }
+        lavori.corretto(v.id, Data("{}".utf8))       // niente correzioni: i conti li ha gia' fatti la scheda, e la pagina ricalcola tutto da scena e tempi
+        return v.id
+    }
+
     /// Il telefono prende un atto dopo l'altro finche' `id` non e' finito. Intanto `batti` ascolta il Mac ogni secondo.
     private func lavora(finche id: String, onFrame: @escaping (Double, UIImage?) -> Void) async throws -> [String] {
         var note: [String] = [], fermoDa: Date?, macFermoDa: Date?
         while true {
             try Task.checkCancellation()
             guard let v = lavori.d.video(id) else { throw CancellationError() }
-            if v.finito { return note }
+            // un atto del Mac entra nel video solo se il telefono lo disegna uguale: si guarda appena arriva, tra un atto e l'altro
+            if let a = v.daProvare.first, !dietro, PrimoPiano.davanti { try await prova(a, di: v); continue }
+            if v.finito, v.daProvare.isEmpty { return note }
             if let q = lavori.d.video(ProvaUguali.id), id != ProvaUguali.id { await guardaProva(q) }
             var m = momento()
-            if v.vuoleIlMac || v.prova, !m.vivo { throw AspettaMac(motivo: motivo) }
+            if v.vuoleIlMac && !v.finito || v.prova, !m.vivo { throw AspettaMac(motivo: motivo) }
             if v.prova, v.atti.contains(where: { $0.noMac >= 2 }) { return note }
             if uguali == nil, m.vivo, !v.soloTelefono, id != ProvaUguali.id { try? mettiProva() }
             // col Mac al lavoro il telefono caldo o scarico si riposa; se il Mac non prende niente, dopo un po' lavora lo stesso
@@ -272,9 +307,53 @@ final class Insieme: ObservableObject {
         }
     }
 
+    /// Apre (o riusa) la pagina di uno Short del giro nuovo. Il turno del 3D e' gia' nostro.
+    private func apriGiro(_ v: VideoInCoda) async throws -> (PaginaWebKit, LavoroAtti) {
+        guard let l = lavori.lavoro(v) else { throw SceneRenderer.RenderError.notReady("lavoro non leggibile") }
+        if paginaDi == v.lavoro, let g = paginaGiro { return (g, l) }
+        chiudiPagina()
+        let c = lavori.cartella(v), g = PaginaWebKit(scritta: "Disegno il video: non chiudere l'app", conTurno: false) { [weak self] in self?.store?.previewFrame = $0 }
+        paginaGiro = g; paginaDi = v.lavoro
+        let e = try await g.carica(Data(contentsOf: c.appendingPathComponent("scena.json")), Data(contentsOf: c.appendingPathComponent("tempi.json")))
+        guard e.ok else { throw SceneRenderer.RenderError.notReady(e.errori?.first { $0.blocca }?.messaggio ?? "la pagina non accetta la scena") }
+        return (g, l)
+    }
+    private func prova(_ a: AttoVideo, di v: VideoInCoda) async throws {
+        confronto = "controlla l'atto \(a.n + 1) del Mac di «\(v.titolo)»"
+        defer { confronto = nil }
+        mostra()
+        let q = Atti.diProva(a), uscite = PrimoPiano.uscite
+        do {
+            let (g, l) = try await apriGiro(v)
+            g.dici("Controllo che il Mac disegni uguale: non chiudere l'app")
+            let mio = try await g.fotogramma(a.da + q, atto: l.atti.first { $0.n == a.n }?.id ?? "")
+            lavori.confrontato(SceltaAtto(id: v.id, n: a.n), await UnisciAtti.confronta(lavori.file(v, a.n), q, con: mio, solo: v.padrone == .mac))
+        } catch {
+            chiudiPagina()
+            guard !(error is CancellationError), !Task.isCancelled, PrimoPiano.uscite != uscite else { throw error }
+            try await PrimoPiano.aspetta()          // l'app non era davanti: si riguarda al ritorno
+        }
+    }
+
     private func disegna(_ s: SceltaAtto, per id: String, onFrame: @escaping (Double, UIImage?) -> Void) async throws -> [String] {
         guard let v = lavori.d.video(s.id), let a = v.atti.first(where: { $0.n == s.n }) else { return [] }
         var note: [String] = []
+        if v.giro == true {
+            let (g, l) = try await apriGiro(v)
+            mostra()
+            g.dici(coda.first { $0.id == v.id }.map { "\($0.frase): non chiudere l'app" } ?? "Disegno il video: non chiudere l'app")
+            guard let nome = l.atti.first(where: { $0.n == a.n })?.id else { throw SceneRenderer.RenderError.notReady("atto senza nome") }
+            let t0 = Date(), dove = lavori.provvisorio(v, a.n)
+            try? FileManager.default.removeItem(at: dove)
+            try await g.scrivi(LineaScena.Atto(id: nome, da: a.da, a: a.a), in: dove) { [weak self] f in
+                await MainActor.run {
+                    guard let self, s.id == id, let ora = self.lavori.d.video(id) else { return }
+                    onFrame((Double(ora.fatti) + f * Double(a.quadri)) / Double(max(1, ora.quadri)), nil)
+                }
+            }
+            try lavori.disegnato(s, secondi: Date().timeIntervalSince(t0))
+            return note
+        }
         if paginaDi != v.lavoro {
             chiudiPagina()
             guard let l = lavori.lavoro(v) else { throw SceneRenderer.RenderError.notReady("lavoro non leggibile") }
@@ -295,7 +374,7 @@ final class Insieme: ObservableObject {
         try lavori.disegnato(s, secondi: Date().timeIntervalSince(t0))
         return note
     }
-    private func chiudiPagina() { pagina?.chiudi(); pagina = nil; paginaDi = nil }
+    private func chiudiPagina() { pagina?.chiudi(); pagina = nil; paginaGiro?.chiudi(); paginaGiro = nil; paginaDi = nil }
 
     private func unisci(_ id: String, in dest: URL, onFrame: @escaping (Double, UIImage?) -> Void) async throws -> [String] {
         chiudiPagina()
@@ -404,10 +483,21 @@ final class Insieme: ObservableObject {
 
     /// Prepara testo e voce, mette il video in coda e torna subito: il Mac comincia, il telefono passa al prossimo. false = lo fa `render`.
     func affida(_ progetto: VideoProject, altri: Int, store: AppStore) async -> Bool {
-        guard macPuo, momento().vivo, altri > 0 || MacStudio.shared.coda, affidati.count < CodaMac.massimo, progetto.puoFarloIlMac else { return false }
+        guard macPuo, momento().vivo, altri > 0 || MacStudio.shared.coda, affidati.count < CodaMac.massimo, progetto.giro == true ? macAtti?.giro == true : progetto.puoFarloIlMac else { return false }
         return await prepara(progetto, store: store)
     }
     private func prepara(_ progetto: VideoProject, store: AppStore) async -> Bool {
+        if progetto.giro == true {
+            guard let (p, q) = await store.preparaGiro(progetto) else { return false }
+            do { _ = try metti(p, q) } catch {          // spazio finito, di solito: il video torna com'era, non resta "in lavorazione"
+                store.modifica(p.id) { $0.status = .draft }
+                store.log("Mac", "non riesco a preparare \(p.youtubeTitle) (\(error.localizedDescription))")
+                return false
+            }
+            affidati.append(p.id)
+            store.log("Mac", "testo, voce e figure pronti, comincia il Mac: \(p.youtubeTitle)")
+            return true
+        }
         guard let canale = store.channel(progetto.channelId), var p = store.prepared(progetto, channel: canale) else { return false }
         if VoiceEngine.isNatural(canale.voiceIdentifier), !VoiceModelStore.isReady { return false }      // lo scaricamento lo racconta `render`
         let cartello = Cartello(store)
@@ -445,10 +535,13 @@ final class Insieme: ObservableObject {
     }
     /// "Manda al Mac i video gia' scritti". Restituisce quanti ne prende.
     func mettiInCoda(_ progetti: [VideoProject], store: AppStore) -> Int {
-        let posto = max(0, CodaMac.massimo - lavori.d.coda.count), presi = Array(progetti.filter(CodaMac.adatto).prefix(posto))
+        let posto = max(0, CodaMac.massimo - lavori.d.coda.count), conosce = macAtti?.giro == true
+        // uno Short spiegato, se il programma del Mac e' vecchio, lo farebbe comunque il telefono: non si promette
+        let presi = Array(progetti.filter { CodaMac.adatto($0) && (conosce || $0.giro != true) }.prefix(posto))
         guard macPuo, !presi.isEmpty else { return 0 }
         Task {
             for var p in presi {
+                if p.giro == true { _ = try? await RitmoVivo.pronto() }     // figure e voce scaldano: telefono caldo o scarico, si aspetta
                 while store.working { try? await Task.sleep(nanoseconds: 1_000_000_000) }
                 p.soloAMano = true       // promesso nella schermata: non va mai online da solo
                 if await prepara(p, store: store) { affidati.removeAll { $0 == p.id } }     // li finisce `batti`, quando l'app e' libera

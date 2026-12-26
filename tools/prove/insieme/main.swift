@@ -81,6 +81,8 @@ final class Mondo {
     var ora = Date(timeIntervalSince1970: 1_800_000_000), sec = 0
     var ms = 100.0, uguali: Bool? = true, davanti = true, stanco = false, soloIPhone = false
     var mano: (s: SceltaAtto, lavoro: String, fatto: Double, tot: Double)?
+    /// Titoli dei video che questo Mac disegna diversi dal telefono, e atti confrontati.
+    var diversi: Set<String> = [], scarto = 40.0, confronti = 0, nonProvati = 0
     var disegnati: [Chiave: Int] = [:], doppi: [String] = [], insieme = 0, lunghiSenzaMac = 0
 
     init(ms: Double = 100, mac x: Double = 100) {
@@ -90,14 +92,17 @@ final class Mondo {
         mac = MacFinto(l.cavo, ms: x)
         self.ms = ms
     }
-    func video(_ id: String, _ secondi: Int = 60, lungo: Bool = false, testo: String = "a", media: Bool = false) {
+    func video(_ id: String, _ secondi: Int = 60, lungo: Bool = false, testo: String = "a", media: Bool = false, giro: Bool = false) {
         let durate = [Double](repeating: 3, count: secondi / 3)
-        let v = VideoInCoda(id: id, impronta: testo, titolo: id, lungo: lungo, soloTelefono: media, atti: Atti.dividi(durate: durate, minimo: lungo ? 20 : 6))
+        var v = VideoInCoda(id: id, impronta: testo, titolo: id, lungo: lungo, soloTelefono: media, atti: Atti.dividi(durate: durate, minimo: lungo ? 20 : 6))
+        if giro { v.giro = true }
         metti(v)
     }
     func metti(_ v: VideoInCoda) {
-        try! l.aggiungi(v) { q in LavoroAtti(id: q.lavoro, titolo: q.titolo, formato: "short", scena: "x", campioni: 8, quadri: 1, spec: SceneSpec(project: VideoProject(channelId: UUID(), topic: "x")), rms: [], basso: [],
+        let g = v.giro == true
+        try! l.aggiungi(v, file: g ? ["scena.json": Data("{}".utf8), "tempi.json": Data("{}".utf8)] : [:]) { q in LavoroAtti(id: q.lavoro, titolo: q.titolo, formato: "short", scena: "x", campioni: 8, quadri: 1, spec: g ? nil : SceneSpec(project: VideoProject(channelId: UUID(), topic: "x")), giro: g ? .init(scena: "s", tempi: "t") : nil, rms: [], basso: [],
                                              atti: q.atti.map { .init(n: $0.n, da: $0.da, a: $0.a, passo: $0.passo) }) }
+        if g { l.corretto(v.id, Data("{}".utf8)) }          // come Insieme.metti
     }
     func momento() -> Momento {
         var m = l.momento(ora: ora, macPuo: !soloIPhone, uguali: uguali)
@@ -112,6 +117,13 @@ final class Mondo {
         guard davanti || sec == ultimo + 1 else { return }          // dietro l'app e' ferma: fa solo il giro dei saluti
         let m = momento()
         if !m.vivo { perso = sec }
+        // come Insieme.lavora: appena un atto del Mac e' arrivato, tra un atto e l'altro, il telefono ne ridisegna un fotogramma
+        if davanti, mano == nil, let v = l.d.coda.first(where: { !$0.daProvare.isEmpty }), let a = v.daProvare.first {
+            confronti += 1
+            if !fm.fileExists(atPath: l.file(v, a.n).path) { nonProvati += 1 }
+            l.confrontato(SceltaAtto(id: v.id, n: a.n), ProvaUguali.giudicaAtto(diversi.contains(v.titolo) ? (scarto, 0.2) : (0.8, 0), solo: v.padrone == .mac), ora: ora)
+            return
+        }
         if let s = l.giro(m), let v = l.d.video(s.id), let a = v.atti.first(where: { $0.n == s.n }) {
             mano = (s, v.lavoro, 0, Double(a.quadri) * ms / 1000)
             if v.lungo, !m.vivo { lunghiSenzaMac += 1 }
@@ -136,7 +148,7 @@ final class Mondo {
     var ultimo = -1, perso = -1000
     func vai(dietro: Bool) { davanti = !dietro; if dietro { ultimo = sec; if let c = mano { l.lasciato(c.s, ora: ora); mano = nil } } }
     func chiudi() { mano = nil; l = LavoriInsieme(casa: casa, documenti: doc, impronta: impronta) }
-    func finiti(_ ids: [String]? = nil) -> Bool { let c = l.d.coda.filter { ids?.contains($0.id) ?? true }; return !c.isEmpty && c.allSatisfy(\.finito) }
+    func finiti(_ ids: [String]? = nil) -> Bool { let c = l.d.coda.filter { ids?.contains($0.id) ?? true }; return !c.isEmpty && c.allSatisfy { $0.finito && $0.daProvare.isEmpty } }
     @discardableResult func corri(_ max: Int = 4000, _ stop: (() -> Bool)? = nil, ogni: ((Int) -> Void)? = nil) -> Int {
         let da = sec
         while sec - da < max, !(stop?() ?? finiti()) { ogni?(sec - da); passo() }
@@ -190,6 +202,56 @@ if CommandLine.arguments.count == 5, CommandLine.arguments[1] == "--telefono" {
         print("\(v.id)/\(x.n) \(x.di?.rawValue ?? "nessuno") \(t == (x.di == .mac ? "mac \(v.lavoro) \(x.n)" : "tel") ? "giusto" : "SBAGLIATO")")
     } }
     exit(l.d.coda.allSatisfy(\.finito) ? 0 : 1)
+}
+
+// prova --giro DOCUMENTI CASA SCENA LAVORO TELEFONO: uno Short vero del giro nuovo. Decisioni, file e confronto sono il codice dell'app; il disegno del telefono e'
+// quello di vera/telefono_finto.py, gia' fatto (qui un solo Chrome per volta, e lo usa il Mac), consegnato col passo a cui era stato disegnato (PASSO = altri secondi a fotogramma).
+if CommandLine.arguments.count == 7, CommandLine.arguments[1] == "--giro" {
+    let a = CommandLine.arguments.map { URL(fileURLWithPath: $0) }
+    func esegui(_ c: String, _ x: [String]) -> Data {
+        let p = Process(), o = Pipe()
+        p.executableURL = URL(fileURLWithPath: c); p.arguments = x; p.standardOutput = o
+        guard (try? p.run()) != nil else { return Data() }
+        let d = o.fileHandleForReading.readDataToEndOfFile(); p.waitUntilExit(); return d
+    }
+    func sha(_ u: URL) -> String? { String(decoding: esegui("/usr/bin/sha256sum", [u.path]), as: UTF8.self).split(separator: " ").first.map(String.init) }
+    func bgra(_ u: URL, _ filtro: String) -> [UInt8] { [UInt8](esegui("/usr/bin/ffmpeg", ["-v", "error", "-i", u.path, "-vf", filtro, "-frames:v", "1", "-f", "rawvideo", "-pix_fmt", "bgra", "-"])) }
+    struct Lavoro: Decodable { var titolo: String, quadri: Int, atti: [LavoroAtti.Atto] }
+    let passo = ProcessInfo.processInfo.environment["PASSO"].flatMap(Double.init), tel = a[6], lav = try! JSONDecoder().decode(Lavoro.self, from: Data(contentsOf: a[5].appendingPathComponent("lavoro.json")))
+    let file = ["scena.json", "tempi.json"].map { ($0, try! Data(contentsOf: a[5].appendingPathComponent($0))) }
+    let l = LavoriInsieme(casa: a[3], documenti: a[2], impronta: sha), scena = try! l.pubblicaScena(a[4]), inizio = Date()
+    func dico(_ s: String) { print(String(format: "%6.0f s  ", Date().timeIntervalSince(inizio)) + s) }
+    l.diario = { dico($0) }
+    var v = VideoInCoda(id: "short", impronta: "1", titolo: lav.titolo, atti: lav.atti.map { AttoVideo(n: $0.n, da: $0.da, a: $0.a) })
+    v.giro = true
+    try! l.aggiungi(v, file: Dictionary(uniqueKeysWithValues: file)) { q in
+        LavoroAtti(id: q.lavoro, titolo: q.titolo, formato: "vertical", scena: scena, campioni: 8, quadri: lav.quadri, spec: nil, giro: .init(scena: sha(a[5].appendingPathComponent("scena.json"))!, tempi: sha(a[5].appendingPathComponent("tempi.json"))!),
+                   rms: [], basso: [], atti: lav.atti)
+    }
+    l.corretto("short", Data("{}".utf8))
+    var mano: (s: SceltaAtto, fine: Date, sec: Double)?, frase = "", visto = false
+    while let v = l.d.video("short"), !v.finito || !v.daProvare.isEmpty {
+        var m = l.momento(macPuo: true, uguali: true)
+        visto = visto || m.vivo
+        m.telefonoLibero = mano == nil && visto; m.telefonoDisegna = true
+        if mano == nil, let x = v.daProvare.first {
+            let q = Atti.diProva(x), mio = bgra(tel.appendingPathComponent(String(format: "f%05d.png", x.da + q)), "null"), suo = bgra(l.file(v, x.n), "select=eq(n\\,\(q)),scale=in_color_matrix=bt709:in_range=tv:flags=bicubic+accurate_rnd+full_chroma_int")
+            l.confrontato(SceltaAtto(id: v.id, n: x.n), ProvaUguali.giudicaAtto(mio.count == 1080 * 1920 * 4 && suo.count == mio.count ? ProvaUguali.differenza(mio, suo, larga: 1080, alta: 1920, rigaA: 4320, rigaB: 4320) : nil))
+            continue
+        }
+        if let s = l.giro(m), let x = v.atti.first(where: { $0.n == s.n }) {
+            let ogni = passo ?? Double(try! String(contentsOf: tel.appendingPathComponent(String(format: "%03d.secondi", s.n)), encoding: .utf8))!
+            mano = (s, Date().addingTimeInterval(ogni * Double(x.quadri)), ogni * Double(x.quadri))
+        }
+        let f = l.d.chiFaCosa(m), t = "telefono: \(f.telefono) | Mac: \(f.mac)".replacingOccurrences(of: "[0-9]+ ?%", with: "", options: .regularExpression)
+        if t != frase { frase = t; dico(t) }
+        if let (s, fine, sec) = mano, Date() >= fine, let v = l.d.video(s.id) {
+            try! fm.copyItem(at: tel.appendingPathComponent(String(format: "%03d.mp4", s.n)), to: l.provvisorio(v, s.n)); try! l.disegnato(s, secondi: sec); mano = nil
+        }
+        usleep(300_000)
+    }
+    for x in l.d.video("short")!.atti { print("ATTO \(x.n) \(x.di!.rawValue) \(l.file(l.d.video("short")!, x.n).path)") }
+    exit(0)
 }
 
 print("== atti")
@@ -369,6 +431,53 @@ do {
     q.metti(v); q.l.corretto(v.id, Data("{}".utf8)); q.corri(400)
     prova(q.l.d.video(v.id)!.atti.contains { $0.noMac >= 2 }, "prova delle immagini col Mac che non comincia: si rinuncia, non si aspetta per sempre")
 }
+print("== Short del giro nuovo (scena.json)")
+do {
+    let w = Mondo(); w.video("g", giro: true); w.passo()
+    let q = w.l.d.video("g")!, c = w.l.cavo.appendingPathComponent(q.lavoro), j = leggi(c.appendingPathComponent("lavoro.json"))
+    prova(j?["spec"] == nil && j?["giro"] != nil && ["scena.json", "tempi.json"].allSatisfy { fm.fileExists(atPath: c.appendingPathComponent($0).path) }, "sul cavo scena.json e tempi.json, niente spec")
+    w.corri(4000, { w.l.d.video("g")!.finito && !w.l.d.video("g")!.daProvare.isEmpty })
+    let aspetta = w.finiti(); w.corri()
+    let mac = w.l.d.video("g")!.atti.filter { $0.di == .mac }
+    prova(!aspetta && w.finiti() && w.aPosto() && w.di("g").count == 2 && w.due == 0 && w.doppi.isEmpty, "fatto da tutte e due, niente due volte")
+    prova(!mac.isEmpty && mac.allSatisfy { $0.provato == true } && w.confronti == mac.count, "ogni atto del Mac confrontato una volta prima di usarlo (\(mac.count))")
+    let d = Mondo(); d.diversi = ["g"]; d.scarto = 3; d.video("g", giro: true); d.video("h", giro: true); d.corri()
+    prova(d.finiti() && d.aPosto() && d.di("g") == [.telefono], "atto diverso: buttato, il video lo finisce il telefono")
+    prova(d.di("h").contains(.mac), "e gli altri video il Mac li fa ancora")
+    let u = Mondo(mac: 60); u.uguali = false; u.diversi = ["g"]; u.stanco = true; u.video("g", giro: true); u.corri(20); u.stanco = false; u.corri()
+    prova(u.finiti() && u.aPosto() && u.di("g") == [.telefono], "tutto del Mac ma e' un'altra immagine: si rifa' sul telefono, mai mescolato")
+    let u2 = Mondo(mac: 60); u2.uguali = false; u2.scarto = 3; u2.diversi = ["g"]; u2.stanco = true; u2.video("g", giro: true); u2.corri(20); u2.stanco = false; u2.corri()
+    prova(u2.finiti() && u2.aPosto() && u2.di("g") == [.mac], "tutto del Mac e solo un po' diverso (la prova delle immagini non e' passata): resta, non si butta un video intero")
+    let u3 = Mondo(mac: 60); u3.uguali = false; u3.scarto = 3; u3.diversi = ["g"]; u3.stanco = true; u3.video("g", giro: true); u3.corri(400, { u3.l.d.video("g")!.atti.contains { $0.di == .mac } })
+    u3.stanco = false; u3.corri(3); let prov = u3.l.d.video("g")!.atti.contains { $0.provato == true }; u3.uguali = true; u3.corri()
+    prova(prov && u3.finiti() && u3.aPosto() && u3.di("g") == [.telefono], "se poi la prova passa e il telefono entra nel video, gli atti del Mac si riguardano col confronto stretto")
+    var tutto = true, doppi = 0, rifatti = 0, saltati = 0
+    for quando in stride(from: 0, through: 120, by: 2) { for (quanto, chiude) in [(10, false), (90, true), (9999, false), (9999, true)] {
+        let x = Mondo(); x.video("g", giro: true)
+        x.corri(ogni: { if $0 == quando { x.mac.attaccato = false }; if $0 == quando + quanto { x.mac.attaccato = true }; if chiude, $0 == quando + 5 { x.chiudi(); x.video("g", giro: true) } })
+        tutto = tutto && x.finiti() && x.aPosto(); doppi += x.doppi.count; if quanto == 10 { rifatti += x.due }
+        saltati += x.nonProvati + x.l.d.video("g")!.atti.filter { $0.di == .mac && $0.provato != true }.count
+    } }
+    prova(tutto && doppi == 0 && rifatti == 0 && saltati == 0, "cavo staccato e app chiusa in 244 modi: sempre finito, niente doppio, niente usato senza confronto (\(doppi), \(rifatti), \(saltati))")
+    let l = Mondo(); l.mac.attaccato = false; l.video("L", 240, lungo: true, giro: true); l.corri(200)
+    prova(l.l.d.video("L")!.fatti == 0, "video lungo del giro nuovo: senza Mac aspetta"); l.mac.attaccato = true; l.corri(); prova(l.finiti() && l.aPosto() && l.lunghiSenzaMac == 0, "col Mac si fa")
+    // esame: programma del Mac vecchio, poi aggiornato con lo stesso video in coda, e il contrario
+    let ag = Mondo(); ag.video("g", 120, media: true, giro: true); ag.corri(30); prova(!fm.fileExists(atPath: ag.l.cavo.appendingPathComponent(ag.l.d.video("g")!.lavoro).path), "Mac che non conosce scena.json: niente sul cavo")
+    ag.video("g", 120, giro: true); ag.corri(); prova(ag.finiti() && ag.aPosto() && ag.di("g").count == 2, "programma aggiornato, stesso video: da qui aiuta anche il Mac")
+    let gi = Mondo(); gi.video("g", 120, giro: true); gi.corri(30); gi.mac.acceso = false; gi.video("g", 120, media: true, giro: true); gi.corri(); prova(gi.finiti() && gi.aPosto(), "e al contrario non resta fermo niente")
+    // esame: numeri assurdi dal cavo, non devono chiudere l'app ne' impedirle di salvare la coda
+    let nu = Mondo(); nu.video("g", giro: true); nu.passo(); nu.l.misuraMac(1e300)
+    let gg = nu.l.d.video("g")!, ul = gg.atti.last!.n, dg = nu.l.cavo.appendingPathComponent("\(gg.lavoro)/fatti/\(LavoriInsieme.numero(ul))")
+    try! fm.createDirectory(at: dg, withIntermediateDirectories: true); try! Data("mac \(gg.lavoro) \(ul)".utf8).write(to: dg.appendingPathComponent("atto.mp4"))
+    try! JSONSerialization.data(withJSONObject: ["v": 1, "id": gg.lavoro, "n": ul, "quadri": gg.atti.last!.quadri, "byte": fm.contents(atPath: dg.appendingPathComponent("atto.mp4").path)!.count, "sha256": impronta(dg.appendingPathComponent("atto.mp4"))!, "secondi": 1e307]).write(to: dg.appendingPathComponent("esito.json"))
+    for altro in ["-01", "1", "0002", "../x".replacingOccurrences(of: "/", with: ":"), "999"] { try! fm.createDirectory(at: dg.deletingLastPathComponent().appendingPathComponent(altro), withIntermediateDirectories: true) }
+    try! JSONSerialization.data(withJSONObject: ["v": 1, "letta": nu.l.d.rev, "corso": ["id": gg.lavoro, "n": 0, "progresso": 1e300, "manca": 1e300]]).write(to: nu.l.cavo.appendingPathComponent("stato.json"))
+    try! fm.setAttributes([.modificationDate: nu.ora], ofItemAtPath: nu.l.cavo.appendingPathComponent("stato.json").path)
+    let mm = nu.momento(); nu.l.giro(mm); let frasi = nu.l.d.chiFaCosa(mm).mac + nu.l.d.frase(nu.l.d.video("g")!, mm); nu.chiudi()
+    prova(nu.l.d.video("g")?.atti.last?.di == .mac && !frasi.contains("e+"), "numeri assurdi e cartelle strane dal cavo: si va avanti e la coda si salva (\(frasi))")
+    nu.corri(); prova(nu.finiti() && nu.aPosto(), "e il video si finisce")
+    let k = Mondo(); k.mac.incapace = true; k.video("g", giro: true); k.corri(); prova(k.finiti() && k.di("g") == [.telefono], "programma del Mac vecchio, che lo rifiuta: lo fa il telefono")
+}
 print("== a caso")
 do {
     struct R: RandomNumberGenerator { var s: UInt64; mutating func next() -> UInt64 { s = s &* 6364136223846793005 &+ 1442695040888963407; return s ^ (s >> 29) } }
@@ -378,7 +487,9 @@ do {
         var r = R(s: UInt64(seme) &* 7919 &+ 3)
         let w = Mondo(ms: Double.random(in: 40...300, using: &r), mac: Double.random(in: 25...900, using: &r))
         let fissa = Int.random(in: 0..<3, using: &r) > 0; w.uguali = [true, true, false, nil][Int.random(in: 0..<4, using: &r)]
-        for i in 0..<Int.random(in: 1...3, using: &r) { w.video("v\(i)", Int.random(in: 4...40, using: &r) * 3, lungo: Int.random(in: 0..<4, using: &r) == 0) }
+        for i in 0..<Int.random(in: 1...3, using: &r) { w.video("v\(i)", Int.random(in: 4...40, using: &r) * 3, lungo: Int.random(in: 0..<4, using: &r) == 0, giro: seme % 2 == 0) }
+        if seme % 6 == 0 { w.diversi = ["v0"] }
+        w.scarto = seme % 12 == 0 ? 3 : 40
         w.mac.rompe = Int.random(in: 0...2, using: &r)
         w.corri(1200, ogni: { _ in
             switch Int.random(in: 0..<400, using: &r) {

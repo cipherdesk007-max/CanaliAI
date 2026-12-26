@@ -16,7 +16,8 @@ final class PaginaAtti {
     /// Apre la pagina e controlla le immagini. `correzioni`: quelle gia' decise dall'altra macchina, che qui si usano uguali.
     /// Restituisce le correzioni di questo video e le note per il registro.
     func apri(_ correzioni: Data?) async throws -> (Data, [String]) {
-        let w = try disegno.makeWebView(spec: lavoro.spec, rms: lavoro.rms.map(Float.init), low: lavoro.basso.map(Float.init), format: formato)
+        guard let spec = lavoro.spec else { throw SceneRenderer.RenderError.notReady("mancano le scene") }
+        let w = try disegno.makeWebView(spec: spec, rms: lavoro.rms.map(Float.init), low: lavoro.basso.map(Float.init), format: formato)
         if let c = correzioni.flatMap({ String(data: $0, encoding: .utf8) }) {
             w.configuration.userContentController.addUserScript(WKUserScript(source: "(function(){ var c = \(c); for (var i in c) { var s = window.__spec.shots[i]; if (s) Object.assign(s, c[i]); } })();",
                                                                              injectionTime: .atDocumentStart, forMainFrameOnly: true))
@@ -48,10 +49,10 @@ final class PaginaAtti {
 
     /// Disegna i fotogrammi dell'atto in `url`. Se il controllo trova un difetto nuovo, l'atto si rifa' una volta sola con la correzione.
     func atto(_ a: AttoVideo, in url: URL, avanza: @escaping (Double, UIImage?) -> Void) async throws -> [String] {
-        guard let wv, let overlay else { throw SceneRenderer.RenderError.notReady("pagina chiusa") }
+        guard let wv, let overlay, let spec = lavoro.spec else { throw SceneRenderer.RenderError.notReady("pagina chiusa") }
         var note: [String] = []
         for giro in 0..<2 {
-            try await disegno.encode(wv, spec: lavoro.spec, duration: durata, format: formato, to: url, thumbnail: nil, overlay: overlay, da: a.da, a: a.a, passo: a.passo, onFrame: avanza)
+            try await disegno.encode(wv, spec: spec, duration: durata, format: formato, to: url, thumbnail: nil, overlay: overlay, da: a.da, a: a.a, passo: a.passo, onFrame: avanza)
             guard a.passo == 1, let q = await SceneQA.verdict(wv, repair: giro == 0), !q.freshList.isEmpty else { break }
             note += q.notes(after: true)
             if q.fixes.isEmpty { break }
@@ -114,14 +115,35 @@ enum UnisciAtti {
             guard let p = CMSampleBufferGetImageBuffer(b) else { continue }
             if primi.count < n { primi.append(p); continue }
             guard out.count < n else { out.append((255, 1)); break }
-            let q = primi[out.count]
-            CVPixelBufferLockBaseAddress(p, .readOnly); CVPixelBufferLockBaseAddress(q, .readOnly)
-            defer { CVPixelBufferUnlockBaseAddress(p, .readOnly); CVPixelBufferUnlockBaseAddress(q, .readOnly) }
-            let w = CVPixelBufferGetWidth(p), h = CVPixelBufferGetHeight(p)
-            guard w == CVPixelBufferGetWidth(q), h == CVPixelBufferGetHeight(q), let x = CVPixelBufferGetBaseAddress(p), let y = CVPixelBufferGetBaseAddress(q) else { return ProvaUguali.giudica([]) }
-            out.append(ProvaUguali.differenza(x.assumingMemoryBound(to: UInt8.self), y.assumingMemoryBound(to: UInt8.self), larga: w, alta: h,
-                                              rigaA: CVPixelBufferGetBytesPerRow(p), rigaB: CVPixelBufferGetBytesPerRow(q)))
+            guard let d = differenza(p, primi[out.count]) else { return ProvaUguali.giudica([]) }
+            out.append(d)
         }
         return ProvaUguali.giudica(out)
+    }
+
+    /// nil = misure diverse: non si possono nemmeno confrontare.
+    private static func differenza(_ p: CVPixelBuffer, _ q: CVPixelBuffer) -> (media: Double, riquadri: Double)? {
+        CVPixelBufferLockBaseAddress(p, .readOnly); CVPixelBufferLockBaseAddress(q, .readOnly)
+        defer { CVPixelBufferUnlockBaseAddress(p, .readOnly); CVPixelBufferUnlockBaseAddress(q, .readOnly) }
+        let w = CVPixelBufferGetWidth(p), h = CVPixelBufferGetHeight(p)
+        guard w == CVPixelBufferGetWidth(q), h == CVPixelBufferGetHeight(q), let x = CVPixelBufferGetBaseAddress(p), let y = CVPixelBufferGetBaseAddress(q) else { return nil }
+        return ProvaUguali.differenza(x.assumingMemoryBound(to: UInt8.self), y.assumingMemoryBound(to: UInt8.self), larga: w, alta: h,
+                                      rigaA: CVPixelBufferGetBytesPerRow(p), rigaB: CVPixelBufferGetBytesPerRow(q))
+    }
+
+    /// Il fotogramma `n` di un atto del Mac contro lo stesso fotogramma ridisegnato dal telefono.
+    static func confronta(_ u: URL, _ n: Int, con mio: CVPixelBuffer, solo: Bool) async -> ProvaUguali.Esito {
+        let a = AVURLAsset(url: u)
+        guard let t = try? await a.loadTracks(withMediaType: .video).first, let r = try? AVAssetReader(asset: a) else { return ProvaUguali.giudicaAtto(nil) }
+        let o = AVAssetReaderTrackOutput(track: t, outputSettings: [kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA])
+        r.add(o)
+        guard r.startReading() else { return ProvaUguali.giudicaAtto(nil) }
+        var i = 0
+        while let b = o.copyNextSampleBuffer() {
+            guard let p = CMSampleBufferGetImageBuffer(b) else { continue }
+            if i == n { r.cancelReading(); return ProvaUguali.giudicaAtto(differenza(p, mio), solo: solo) }
+            i += 1
+        }
+        return ProvaUguali.giudicaAtto(nil)
     }
 }

@@ -218,7 +218,8 @@ enum T {
         if let nome { foto(nome) }
         let prima = registro().count
         try scorri(pulsante("Renderizza video")).tap()
-        guard aspetta(30, { stato(id) != "draft" }) else { chiudiAvviso(); throw Guasto("il rendering non parte") }
+        // prima di disegnare l'app cerca foto vere con licenza libera: puo' metterci piu' di un minuto
+        guard aspetta(min(150, resta), { stato(id) != "draft" }) else { foto("non-parte-" + id.suffix(2)); chiudiAvviso(); throw Guasto("il rendering non parte; registro: \(nuove(prima).suffix(400))") }
         return prima
     }
 

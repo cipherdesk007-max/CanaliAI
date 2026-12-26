@@ -7,12 +7,10 @@ protocol PaginaScena: Sendable {
     func linea() async throws -> LineaScena
     func conti(_ ids: [String]?) async throws -> ContiScena
     func ferma(_ id: String, lato: Int) async throws -> FermaScena
-    /// Scrive un pezzo di video muto, dai fotogrammi `da` (compreso) ad `a` (escluso).
-    func scrivi(_ atto: LineaScena.Atto, in file: URL, avanzamento: @Sendable @escaping (Double) async -> Void) async throws
     func libera() async
 }
 
-/// Dalla scena scritta alla scheda, e dalla scheda ai pezzi di video. Senza sapere niente di WebKit o AVFoundation.
+/// Dalla scena scritta alla scheda, e dalla scheda a quello che serve per disegnare gli atti (li disegnano telefono e Mac: Store/Insieme.swift). Senza sapere niente di WebKit o AVFoundation.
 struct Officina: Sendable {
     let cartella: CartellaGiro, giro: Giro
     var log: @Sendable (String, String) async -> Void = { _, _ in }
@@ -99,12 +97,15 @@ struct Officina: Sendable {
         } catch { await p.libera(); throw error }
     }
 
-    /// I pezzi di video, un atto per volta. Quelli gia' fatti con la stessa scena e gli stessi tempi non si rifanno.
-    func pezzi(_ tempi: TempiScena, _ pagina: @Sendable () async throws -> any PaginaScena, avanzamento: @Sendable @escaping (Double) async -> Void) async throws -> (LineaScena, [URL]) {
+    /// Tutto quello che serve per disegnare gli atti, qui o sul Mac: gli stessi byte per tutti e due, e i tagli al fotogramma.
+    struct DaDisegnare: Sendable { var scena: Data, tempi: Data, linea: LineaScena }
+
+    /// Prima degli atti: scena e tempi veri nel motore 3D, linea del tempo, conti. Con la stessa scena e gli stessi tempi non si rifa' (app chiusa, video in coda).
+    func prepara(_ tempi: TempiScena, _ pagina: @Sendable () async throws -> any PaginaScena) async throws -> DaDisegnare {
         guard let s = try cartella.lavoro?.scena.map(aggiornata) else { throw ErroreGiro.nonRiuscito("Manca il copione.") }
         try cartella.scrivi(tempi, "tempi.json")
-        let k = CartellaGiro.impronta(try s.json(), try tempi.json())
-        if let l = cartella.leggi(LineaScena.self, "linea.json"), l.intera, l.atti.allSatisfy({ cartella.finito($0.id, k) }) { return (l, l.atti.map { cartella.atto($0.id) }) }
+        let sj = try s.json(), tj = try tempi.json(), k = CartellaGiro.impronta(sj, tj)
+        if let l = cartella.linea(k), l.intera { return .init(scena: sj, tempi: tj, linea: l) }
         let p = try await pagina()
         do {
             let l = try await apri(p, s, tempi)
@@ -115,16 +116,9 @@ struct Officina: Sendable {
             try cartella.scrivi(f, "conti.json")
             if !f.difetti.isEmpty { await log("Conti", f.difetti.map { "\($0.dove): \($0.messaggio)" }.joined(separator: "; ")) }
             if let e = f.difetti.first(where: { $0.codice == "immagine_nera" }) { throw ErroreGiro.nonRiuscito("L'immagine \(e.dove) esce nera: cambiala sulla scheda.") }
-            try cartella.scrivi(l, "linea.json")
-            for a in l.atti where !cartella.finito(a.id, k) {
-                try Task.checkCancellation()
-                let provvisorio = cartella.file("parziale-\(a.id).mp4")
-                try? FileManager.default.removeItem(at: provvisorio)
-                try await p.scrivi(a, in: provvisorio) { q in await avanzamento((Double(a.da) + q * Double(a.a - a.da)) / Double(l.fotogrammi)) }
-                try cartella.chiudi(a.id, da: provvisorio, k)
-            }
+            try cartella.segna(l, k)
             await p.libera()
-            return (l, l.atti.map { cartella.atto($0.id) })
+            return .init(scena: sj, tempi: tj, linea: l)
         } catch { await p.libera(); throw error }
     }
 }

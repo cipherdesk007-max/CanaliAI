@@ -17,7 +17,9 @@ from .fai_atti import nome, quadri
 CASA = HOME / "studio" / "atti"
 LAVORATORE = HERE / "studio" / "fai_atti.py"
 MASSIMO, SCENA_TOTALE, SCENA_FILE = 40_000_000, 600_000_000, 3000      # byte di lavoro.json, byte e numero dei file della pagina
-NOME_FILE = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9_ .@+-]*(/[A-Za-z0-9_][A-Za-z0-9_ .@+-]*)*$")
+NOME_FILE = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9_ .@+-]*(/[A-Za-z0-9_][A-Za-z0-9_ .@+-]*)*\Z")
+ATTO = re.compile(r"^A[0-9]{1,3}\Z")
+SPAZIO = 500_000_000      # byte che restano liberi sul Mac dopo aver copiato la pagina
 TENTATIVI = 3             # un atto che fa cadere il programma non si riprova all'infinito
 BATTITO = 4               # secondi tra due segni di vita
 VIDEO_VIVO = 15 * 60      # l'elenco fermo da tanto: l'app e' chiusa, l'addestramento puo' ripartire
@@ -47,16 +49,23 @@ def valida(corpo, atteso):
         P.serve(P.ID.match(str(atteso)) and o.get("id") == atteso, "identificativo sbagliato")
         P.serve(o.get("formato") in ("vertical", "horizontal"), "formato sconosciuto")
         P.serve(isinstance(o.get("scena"), str) and P.IMPRONTA.match(o["scena"]), "scena non indicata")
-        P.serve(isinstance(o.get("spec"), dict) and isinstance(o["spec"].get("shots"), list) and 1 <= len(o["spec"]["shots"]) <= 1000, "scene mancanti o troppe")
-        _json(o["spec"])
+        giro = o.get("giro")
+        if giro is not None:                              # Short del giro nuovo: scena.json e tempi.json stanno accanto, con la loro impronta
+            P.serve(isinstance(giro, dict) and all(P.IMPRONTA.match(str(giro.get(k))) for k in ("scena", "tempi")), "scena e tempi senza impronta")
+            P.serve(o["formato"] == "vertical" and all(ATTO.match(str(a.get("id"))) for a in o["atti"]), "atti della scena")
+            dati = {"giro": {k: giro[k] for k in ("scena", "tempi")}}
+        else:
+            dati = {"spec": o.get("spec")}
+        P.serve(giro is not None or isinstance(o.get("spec"), dict) and isinstance(o["spec"].get("shots"), list) and 1 <= len(o["spec"]["shots"]) <= 1000, "scene mancanti o troppe")
+        _json(dati)
         tot = int(P.numero(o.get("quadri"), 1, 30 * 3600, "fotogrammi"))
         suono = {}
         for k in ("rms", "basso"):
             P.serve(isinstance(o.get(k), list) and len(o[k]) <= tot * 2 + 1000, "volumi")
             suono[k] = [P.numero(x, -10, 10, "volume") for x in o[k]]
-        atti = [{k: int(P.numero(a.get(k), 0, tot, "atto")) for k in ("n", "da", "a", "passo")} for a in o["atti"]]
+        atti = [{k: int(P.numero(a.get(k), 0, tot, "atto")) for k in ("n", "da", "a", "passo")} | ({"id": a["id"]} if giro is not None else {}) for a in o["atti"]]
         P.serve(1 <= len(atti) <= 999 and len({a["n"] for a in atti}) == len(atti) and all(a["n"] <= 999 and a["da"] < a["a"] and a["passo"] >= 1 for a in atti), "atti")
-        return {"v": P.VERSIONE, "id": atteso, "titolo": str(o.get("titolo") or "Video")[:200], "formato": o["formato"], "scena": o["scena"], "quadri": tot, "spec": o["spec"], **suono, "atti": atti}
+        return {"v": P.VERSIONE, "id": atteso, "titolo": str(o.get("titolo") or "Video")[:200], "formato": o["formato"], "scena": o["scena"], "quadri": tot, **dati, **suono, "atti": atti}
     except (ValueError, TypeError, AttributeError, KeyError, RecursionError, OverflowError) as e:
         raise e if isinstance(e, P.NonValido) else P.NonValido("lavoro scritto male") from e
 
@@ -100,7 +109,7 @@ class Atti:
         mis = leggi_json(MISURA, {}) or {}
         ok, perche = self.s.disegno_pronto()
         v = hashlib.sha256(b"".join((HERE / "studio" / f).read_bytes() for f in ("pagina.js", "fai_atti.py", "browser.py"))).hexdigest()[:12]
-        x = {"pronto": ok, "ms_fotogramma": mis.get("ms_fotogramma"), "versione": f"{v} {mis.get('chrome') or ''} {mis.get('grafica') or ''} {(mis.get('strada') or {}).get('nome') or ''}".strip(), "motivo": perche}
+        x = {"pronto": ok, "ms_fotogramma": mis.get("ms_fotogramma"), "versione": f"{v} {mis.get('chrome') or ''} {mis.get('grafica') or ''} {(mis.get('strada') or {}).get('nome') or ''}".strip(), "motivo": perche, "giro": True}      # sa disegnare anche scena.json
         return {k: y for k, y in x.items() if y is not None}
 
     # ------------------------------------------------------------ disegno (filo dei lavori del motore)
@@ -229,6 +238,9 @@ class Atti:
                     self._no[i] = time.time() + 60
                     with self.blocco:
                         self.guasti.update({k: (rev, str(e)) for k in lista if k[0] == i})
+                except OSError as e:                  # disco pieno, o il cavo che balbetta: non e' colpa del lavoro, si riprova
+                    log(f"non riesco a prendere gli atti dell'iPhone, riprovo: {e}")
+                    self._no[i] = time.time() + 20
         with self.blocco:
             nuova = rev != self.letta or lista != self.lista
             self.lista = lista
@@ -254,6 +266,16 @@ class Atti:
         lav = valida(corpo, i)
         d = CASA / i
         d.mkdir(parents=True, exist_ok=True)
+        for k, sha in (lav.get("giro") or {}).items():    # gli stessi byte che ha disegnato il telefono, o niente
+            x = await c.leggi(f"atti/{i}/{k}.json", MASSIMO)
+            P.serve(x is not None and hashlib.sha256(x).hexdigest() == sha, f"{k}.json rovinato o mancante")
+            try:
+                o = json.loads(x)
+                _json(o)
+            except (ValueError, RecursionError) as e:
+                raise P.NonValido(f"{k}.json scritto male") from e
+            P.serve(isinstance(o, dict), f"{k}.json")
+            scrivi_json(d / f"{k}.json", o)
         scrivi_json(d / "lavoro.json", lav)
         scrivi_json(d / "breve.json", {"titolo": lav["titolo"], "scena": lav["scena"], "atti": len(lav["atti"]), "quadri": {str(a["n"]): len(quadri(a)) for a in lav["atti"]}})
 
@@ -293,14 +315,16 @@ class Atti:
                 voci = json.loads(await c.leggi(f"atti/scena/{n}/elenco.json", 4_000_000) or b"null")
                 P.serve(isinstance(voci, list) and 1 <= len(voci) <= SCENA_FILE and all(isinstance(v.get("nome"), str) and NOME_FILE.match(v["nome"]) and ".." not in v["nome"] and P.IMPRONTA.match(str(v.get("sha256"))) for v in voci), "elenco dei file")
                 P.serve(hashlib.sha256("".join(f"{v['nome']}\n{int(v['byte'])}\n{v['sha256']}\n" for v in voci).encode()).hexdigest() == n, "impronta dell'elenco")
-                P.serve(sum(int(v["byte"]) for v in voci) <= SCENA_TOTALE, "scena troppo grande")
+                peso = sum(int(v["byte"]) for v in voci)
+                P.serve(peso <= SCENA_TOTALE, "scena troppo grande")
+                P.serve(shutil.disk_usage(HOME).free > peso + SPAZIO, "spazio finito sul Mac")
                 for v in voci:
                     x = await c.leggi(f"atti/scena/{n}/{v['nome']}", int(v["byte"]))
                     P.serve(x is not None and hashlib.sha256(x).hexdigest() == v["sha256"], f"file {v['nome']}")
                     (tmp / v["nome"]).parent.mkdir(parents=True, exist_ok=True)
                     (tmp / v["nome"]).write_bytes(x)
                     await self._battito(c)
-            except (ValueError, TypeError, AttributeError, KeyError) as e:
+            except (ValueError, TypeError, AttributeError, KeyError, OSError) as e:      # OSError: disco pieno, o un nome che qui non si puo' scrivere
                 log(f"pagina 3D dell'app non leggibile ({e}): riprovo tra un minuto")
                 self._no[n] = time.time() + 60
                 shutil.rmtree(tmp, ignore_errors=True)

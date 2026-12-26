@@ -31,11 +31,16 @@ Tutto passa da file nella cartella Documents dell'app (AFC, solo USB): nessuna p
 
 ## Telefono e Mac insieme: `Documents/lavori-mac/atti/`
 È la strada normale quando `mac.json` ha `atti: {pronto, ms_fotogramma, versione, motivo}`. Senza (programma vecchio) vale la strada dei video interi qui sotto.
+`atti.giro: true` = sa disegnare anche `scena.json`; se manca, gli Short del giro nuovo li fa il telefono. Il Mac rifiuta (e l'atto torna al telefono) se un'impronta non torna,
+se la pagina non accetta la scena o se gli atti escono tagliati in un punto diverso. Ogni atto che arriva si usa solo dopo che il telefono ne ha ridisegnato
+il fotogramma di mezzo e lo ha trovato uguale (`ProvaUguali.giudicaAtto`): se è diverso si butta e quel video lo finisce il telefono.
+Se il video è tutto del Mac (prova dei 10 fotogrammi non passata) non deve attaccarsi a niente: si butta solo se è proprio un'altra immagine.
 
 | File | Chi scrive | Cosa contiene |
 |---|---|---|
 | `scena/<impronta>/` | app | tutta la pagina 3D, con `elenco.json` `[{nome, byte, sha256}]`; l'impronta è lo sha256 di `nome\nbyte\nsha256\n` di ogni voce |
 | `<ID>/lavoro.json` | app | `{v, id, titolo, formato, scena, campioni, quadri, spec, rms, basso, atti:[{n, da, a, passo}]}`; lo `spec` passa intero |
+| `<ID>/scena.json`, `tempi.json` | app | solo Short del giro nuovo: gli stessi byte che disegna il telefono. In `lavoro.json` c'è `giro: {scena, tempi}` (sha256) al posto di `spec`, e ogni atto ha il suo `id` (`A1`…) |
 | `<ID>/correzioni.json` | chi comincia il video | il controllo immagini, uguale per tutti e due; se sono due diversi vale quello del telefono |
 | `compiti.json` | app | `{v, rev, lista:[{id, n}], telefono, coda:[{titolo, frase, fatti, atti, attivo}]}`; `rev` cresce sempre |
 | `stato.json` | Mac, a ogni novità e ogni 4 s | `{v, letta, corso:{id, n, progresso, manca, fase}, pronti, guasti:[{id, n, rev, perche}]}` |

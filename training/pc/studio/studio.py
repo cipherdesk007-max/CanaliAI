@@ -378,7 +378,11 @@ class Studio:
                 presenza, ultimo = nuova, ora
             nomi = await c.elenco("")
             if "scena" in nomi and (s := await c.elenco("scena")) != scene:
-                scene = s if await self._scene(c, s) else None
+                try:
+                    scene = s if await self._scene(c, s) else None
+                except OSError as e:                   # disco del Mac pieno: il telefono fa da solo, il resto va avanti
+                    log(f"scena 3D dell'app non copiata: {e}")
+                    self._scena_no.update({n: time.time() + 60 for n in s})
             for i in sorted(n for n in nomi if P.ID.match(n)):
                 try:
                     await self._lavoro(c, i, visto.setdefault(i, {}))
@@ -391,7 +395,7 @@ class Studio:
                     self.annulla(j)
             try:
                 await self.atti.cavo(c)
-            except (P.NonValido, AfcException, FileNotFoundError) as e:      # una cartella tolta dall'app mentre la leggevo
+            except (P.NonValido, OSError) as e:      # una cartella tolta dall'app mentre la leggevo (AfcException e' un OSError), disco del Mac pieno
                 log(f"atti: riprovo ({e})")
             self.fai_spazio()
             if not CAVO.exists() and not self.aperti() and nuova["video"]["pronto"]:

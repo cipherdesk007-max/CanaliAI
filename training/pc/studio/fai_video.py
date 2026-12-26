@@ -141,7 +141,7 @@ def apri_scena(b, scena, spec, r, formato):
     return p
 
 
-def disegna(p, da, a, strada, dest, su_passo=lambda i: None, impronte=None):
+def disegna(p, da, a, strada, dest, su_passo=lambda i: None, impronte=None, silenzio=60):
     """I fotogrammi [da, a) in un pezzo H.264. Restituisce i millisecondi per fotogramma."""
     W, H = p.esegui("[document.querySelector('canvas').width, document.querySelector('canvas').height]")
     tmp = dest.with_name("." + dest.name)
@@ -172,7 +172,7 @@ def disegna(p, da, a, strada, dest, su_passo=lambda i: None, impronte=None):
             impronte[m["i"]] = m["h"]
     p.ricevi = ricevi
     try:
-        ms = p.esegui(f"window.__accelera = {json.dumps(strada.get('accelera'))}; window.__impronte = {json.dumps(impronte is not None)}; window.__scritti = 0; __mac.pezzo({da}, {a}, {json.dumps(strada['via'])})", silenzio=60)
+        ms = p.esegui(f"window.__accelera = {json.dumps(strada.get('accelera'))}; window.__impronte = {json.dumps(impronte is not None)}; window.__scritti = 0; __mac.pezzo({da}, {a}, {json.dumps(strada['via'])})", silenzio=silenzio)
     finally:
         p.ricevi = None
         try:
