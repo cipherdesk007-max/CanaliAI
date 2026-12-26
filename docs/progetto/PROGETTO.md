@@ -139,7 +139,7 @@ Mai sotto 8: sotto, crescono scintille e copie, e a 4 si accende un altro antial
 ### 3.7 Pubblicazione
 - Il tasto dice visibilita' e ora: "Programma: pubblico, domani 19:10". Prima di quel tasto niente esce, salvo "Fa lui", acceso apposta e offerto dopo 5 video accettati senza correzioni.
 - **`containsSyntheticMedia` sempre vero**, piu' la riga in descrizione. Perche': la licenza della voce chiede di dire in modo chiaro che il contenuto e' generato (LETTO, `VoiceDisclosure.swift`). YouTube dichiara che l'etichetta non cambia il posizionamento ([blog](https://blog.youtube/news-and-events/improving-ai-labels-viewers-creators/), LETTO-estratto).
-- Massimo 1 al giorno; avviso a 2 e blocco a 4 automatici in 24 ore. YouTube non pubblica soglie: scelta nostra contro la regola spam.
+- **Quanti video (utente, 26/12): lo decide lui, anche a raffica.** Produzione senza numero massimo: coda lunga, telefono e Mac insieme, di notte in carica; la fermano solo calore, batteria e spazio. Pubblicazione: numero al giorno scelto per canale, di serie 1; sopra 3 un avviso solo sul rischio spam, poi si fa come dice lui, distanziando gli orari. Resta la quota di YouTube. Con l'automatico due video troppo simili non escono: si cambia il secondo. (Sostituisce "massimo 1, blocco a 4".)
 - Diversita': domanda, soggetto, struttura e musica confrontati con gli ultimi video. La scheda dice "di nostro c'e'...": se e' vuoto, l'automatico non pubblica.
 - Dopo il caricamento si leggono stato e motivo di un rifiuto. Oggi l'app non lo fa.
 
@@ -207,6 +207,9 @@ Se l'utente chiede una cosa che l'app non sa fare: la **cerca su internet** (piu
 - Un'abilita' fallita due volte si spegne; una riuscita passa prima nelle ricerche successive.
 
 ---
+
+### Ambito: solo YouTube (utente, 26/12)
+Abilita', laboratorio, browser e ricerca servono a **fare video e gestire canali**: idee, fatti, copioni, scene, voce, musica, effetti, montaggio, sottotitoli, lingue, copertine, titoli, pubblicazione, numeri. Fuori da questo l'app risponde in breve e non costruisce strumenti. Nessun aiuto a pagamento: tutto gratis e sul telefono (piu' Mac).
 
 ### 3.8 septies Come deve presentarsi all'utente (26/12): elenco di consegna
 Ogni riga si prova prima di consegnare; se una non passa si dice.
