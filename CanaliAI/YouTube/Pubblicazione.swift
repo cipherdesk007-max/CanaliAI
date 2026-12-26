@@ -6,7 +6,7 @@ enum Pubblicazione {
     static let giroProvato = false
 
     enum Motivo: Equatable {
-        case modello, bocciato, fantasia, immagini, fatti, semplici, inProva, aMano
+        case modello, bocciato, fantasia, immagini, fatti, semplici, creato, inProva, aMano
         var testo: String {
             switch self {
             case .modello: "il testo e' quello fisso di prova, non un copione vero"
@@ -15,6 +15,7 @@ enum Pubblicazione {
             case .immagini: "contiene immagini tue"
             case .fatti: "i fatti non sono stati controllati"
             case .semplici: "alcune immagini sono semplici e non fanno vedere la cosa mentre succede"
+            case .creato: "un soggetto l'ho creato apposta e non l'hai ancora guardato"
             case .inProva: "e' uno Short spiegato: finche' non e' misurato che dice sempre il vero, lo guardi tu e tocchi Pubblica"
             case .aMano: "l'hai mandato tu al Mac e aspetta che lo pubblichi tu"
             }
@@ -29,6 +30,7 @@ enum Pubblicazione {
         if p.fiction == true { m.append(.fantasia) }
         if p.shots.contains(where: { $0.media != nil }) { m.append(.immagini) }
         if p.immaginiSemplici == true { m.append(.semplici) }
+        if p.creato == true { m.append(.creato) }
         if p.factsChecked != true, p.fiction != true { m.append(.fatti) }
         if p.giro == true, !giroProvato, m.isEmpty { m.append(.inProva) }
         if p.soloAMano == true { m.append(.aMano) }

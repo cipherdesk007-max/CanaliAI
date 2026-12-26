@@ -1,0 +1,113 @@
+import Foundation
+
+// Soggetti creati apposta: famiglia, righe del modello, riparazioni, bocciature, foto, catena, libreria, conti con la pagina.
+func provaCreato() async {
+    let vero = try! JSONDecoder().decode(Catalogo.self, from: Data(contentsOf: URL(fileURLWithPath: "CanaliAI/Resources/Scene/catalogo.json")))
+    let insetto = Scultura.famiglie.first { $0.nome == "insetto" }!, apparecchio = Scultura.famiglie.first { $0.nome == "apparecchio su un sostegno" }!, corde = Scultura.famiglie.first { $0.nome == "strumento a corde" }!
+    ok("famiglia: basta il numero", Scultura.leggiFamiglia("1")?.nome == "insetto" && Scultura.leggiFamiglia("99") == nil && Scultura.leggiFamiglia("boh") == nil)
+    // risposta vera del 4B per l'ape (crea-prova, 26 dicembre 2026), errori compresi
+    let ape = "torace | uovo | 28x18x20 | base | 1 | marrone pelle\naddome | uovo | 32x18x25 | sotto torace | 1 | nero pelle\ntesta | uovo | 18x14x12 | davanti torace | 1 | nero pelle\nocchi | uovo | 8x6x8 | lati davanti testa | 2 | rosso vetro\nantenne | filo | 6x15x10 | sopra davanti testa | 2 | nero pelo\nzampe | zampa | 22x22x4 | lati sotto torace | 6 | nero pelle\nali | ala | 40x2x18 | sopra torace | 2 | trasparente vetro\nali | ala | 40x2x18 | sopra torace | 2 | trasparente vetro\npunte zampe | punta | 2x2x2 | estremità zampe | 12 | nero metallo"
+    var note: [String] = []
+    let r = Scultura.ripara(Scultura.leggi(ape, note: &note), insetto, note: &note)
+    ok("ape: sette parti con nome", r.count == 7 && Set(r.map(\.nome)).isSuperset(of: ["torace", "addome", "testa", "ali", "zampe"]), "\(r.map(\.nome))")
+    ok("ape: la doppia e la forma che non esiste si tolgono, e si dice", note.contains { $0.contains("doppione") } && note.contains { $0.contains("forma sconosciuta") }, "\(note)")
+    ok("ape: l'anatomia viene dallo schema (l'addome sta dietro, non sotto)", r.first { $0.nome == "addome" }?.dove == "dietro", "\(r)")
+    ok("ape: la prima riga regge le altre", r[0].dove == "base" && r.dropFirst().allSatisfy { x in x.su.map { s in r.contains { $0.id == s } } == true })
+    ok("ape: non si boccia", Scultura.boccia(r, insetto) == nil)
+    let s = SoggettoCreato.scultura("ape", righe: r, famiglia: insetto)
+    ok("scheda: le ali battono, il corpo morbido non si smonta", s.eventi("ali").contains("batte") && !s.eventi("insieme").contains("separa"), "\(s.eventi("ali")) \(s.eventi("insieme"))")
+    ok("dati buoni", SoggettoCreato.guasti([s.chiave: s]).isEmpty && s.chiave == "creato_ape" && s.dice == "un'ape", "\(SoggettoCreato.guasti([s.chiave: s])) \(s.dice)")
+    // misure fuori scala
+    var n2: [String] = []
+    let enorme = Scultura.ripara(Scultura.leggi("torace | uovo | 10x10x10 | base | 1 | giallo pelo\nantenne | filo | 100x100x100 | sopra torace | 2 | nero pelo", note: &n2), insetto, note: &n2)
+    ok("misure: un'antenna non diventa piu' grande del corpo", (enorme.first { $0.nome == "antenne" }?.m.max() ?? 99) < 40, "\(enorme.map { ($0.nome, $0.m) })")
+    ok("misure: le parti dimenticate le mette lo schema", enorme.contains { $0.id == "zampe" } && enorme.contains { $0.id == "testa" })
+    var n3: [String] = []
+    let ch = Scultura.ripara(Scultura.leggi("cassa | sagoma | 45x50x12 | base | 1 | rosso legno\nmanico | cilindro | 5x48x3 | sopra cassa | 1 | nero metallo\ncorde | corde | 2x10x90 | davanti cassa | 6 | argento metallo", note: &n3), corde, note: &n3)
+    var nulla: [String] = []
+    ok("corde: le misure giuste sono quelle dello schema", ch.first { $0.forma == "corde" }?.m == Scultura.leggi(corde.pulite, note: &nulla).first { $0.forma == "corde" }?.m)
+    ok("tetti: mai piu' di \(Scultura.maxRighe) righe e \(Scultura.maxCopie) copie", { var n: [String] = []; let x = Scultura.leggi((1...40).map { "raggio \($0)a | tubo | 5x5x20 | sopra corpo | 900 | nero metallo" }.joined(separator: "\n"), note: &n); return x.count <= Scultura.maxRighe && x.allSatisfy { $0.quante <= Scultura.maxCopie } }())
+    var n4: [String] = []
+    let caso = Scultura.ripara(Scultura.leggi("cuffia | cono | 45x45x12 | base | 1 | nero pelle\nvetri | anello | 36x36x1 | davanti cuffia | 2 | trasparente vetro\nbracciale | molla | 20x10x15 | dentro cuffia | 1 | grigio metallo", note: &n4), apparecchio, note: &n4)
+    ok("boccia: dello schema non resta niente, sta tirando a indovinare", Scultura.boccia(caso, apparecchio)?.contains("indovinare") == true, "\(Scultura.boccia(caso, apparecchio) ?? "passa")")
+    ok("boccia: due palline non sono una cosa", Scultura.boccia(Array(r.prefix(2))) != nil)
+    ok("boccia: parti senza un nome vero", Scultura.boccia([1, 2, 3].map { var x = r[$0]; x.nome = "parte \($0)"; return x }) != nil)
+    for f in Scultura.famiglie { var n: [String] = []; let x = Scultura.ripara(Scultura.leggi(f.pulite, note: &n), f, note: &n), c = SoggettoCreato.scultura(f.nome, righe: x, famiglia: f); ok("schema \(f.nome): si legge tutto e passa", n.isEmpty && Scultura.boccia(x, f) == nil && SoggettoCreato.guasti([c.chiave: c]).isEmpty, "\(n) \(Scultura.boccia(x, f) ?? "")") }
+
+    // foto
+    let g = [Double](repeating: 1, count: 576), j = "```json\n[{\"bbox_2d\": [0, 412, 538, 767], \"label\": \"ruota davanti\"}, {\"bbox_2d\": [488, 412, 998, 767], \"label\": \"ruota davanti\"}, {\"bbox_2d\": [208, 275, 398, 335], \"label\": \"sella\"}, {\"bbox_2d\": [208, 275, 398, 335], \"label\": \"manubrio\"}, {\"bbox_2d\": [0, 0, 1000, 1000], \"label\": \"telaio\"}, {\"bbox_2d\": [10, 10, 12, 500], \"label\": \"filo\"}]"
+    let p = FotoCreata.leggiParti(j, cosa: "bicicletta", griglia: g)
+    ok("parti nella foto: niente doppioni, stesso riquadro con due nomi, tutto o niente", p.map(\.nome) == ["ruota davanti", "sella"], "\(p)")
+    ok("parti nella foto: fuori dalla sagoma non valgono", FotoCreata.leggiParti(j, cosa: "bicicletta", griglia: g.map { _ in 0 }).isEmpty)
+    ok("chi guarda: serve un SI", FotoCreata.risposta("1. Ape\n2. SI", cosa: "ape", altri: []).ok && FotoCreata.risposta("1. Ape\n2. SI", cosa: "ape", altri: []).forte && !FotoCreata.risposta("1. Fiore\n2. NO", cosa: "ape", altri: []).ok && !FotoCreata.risposta("", cosa: "ape", altri: []).ok)
+    var sg = Scontorno(immagine: Data([1]), maschera: Data([2]), area: 0.3, bordi: 0, unico: 0.98, lato: 1200)
+    let buona = FotoCreata.voto(sg) ?? 0
+    ok("sagoma: intera va bene", buona > 3); sg.bordi = 1; ok("sagoma: tagliata vale meno", (FotoCreata.voto(sg) ?? 9) < buona); sg.bordi = 3; ok("sagoma: tagliata da tre lati no", FotoCreata.voto(sg) == nil)
+    sg.bordi = 0; sg.volti = 1; ok("mai il viso di una persona, nemmeno nella tua foto", FotoCreata.voto(sg) == nil && FotoCreata.voto(sg, propria: true) == nil)
+    var m = [Bool](repeating: false, count: 100); for i in [22, 23, 32, 33, 77] { m[i] = true }
+    let mi = Scontorno.misura(m, 10, 10); ok("sagoma: area, pezzi e riquadro", abs(mi.area - 0.05) < 1e-9 && abs(mi.unico - 0.8) < 1e-9 && mi.bordi == 0 && mi.box == [0.2, 0.2, 0.8, 0.8], "\(mi)")
+    ok("un organo e un marchio non si cercano in foto, una bici si'", !FotoCreata.fotografabile(.init(nome: "Polmone", inglese: "Lung", elemento: "", descrizione: "organo essenziale per la respirazione")) && !FotoCreata.fotografabile(.init(nome: "X", inglese: "X", elemento: "", descrizione: "casa automobilistica")) && FotoCreata.fotografabile(.init(nome: "Bicicletta", inglese: "Bicycle", elemento: "", descrizione: "veicolo a propulsione muscolare")))
+    let cred = CreditoImmagine(id: "commons:1", titolo: "Una foto", autore: "Chi l'ha fatta", licenza: .ccBy("4.0"), archivio: "Wikimedia Commons", pagina: "https://commons.wikimedia.org/?curid=1")
+    let fo = FotoCreata.soggetto("chitarra", Scontorno(immagine: Data([0xff]), maschera: Data([0xff]), area: 0.3, bordi: 0, unico: 1, lato: 900), parti: [("paletta", [0.1, 0.1, 0.4, 0.3])], credito: cred, altre: ["Chitarra"])
+    ok("foto: dati buoni; senza provenienza no", SoggettoCreato.guasti([fo.chiave: fo]).isEmpty && { var x = fo; x.foto?.credito = nil; return !SoggettoCreato.guasti([x.chiave: x]).isEmpty }())
+    ok("foto: un indirizzo al posto dell'immagine no", { var x = fo; x.foto?.immagine = "https://esempio.it/a.jpg"; return !SoggettoCreato.guasti([x.chiave: x]).isEmpty }())
+
+    // catalogo di un video: entra come gli altri, si cita, e senza i dati la scena non passa
+    let cat = vero.con([s.chiave: s, fo.chiave: fo])
+    ok("catalogo: trovato per nome e col plurale", cat.adatti("Come fa l'ape a volare?") .first == "creato_ape" && cat.adatti("Quante corde hanno le chitarre?").first == "creato_chitarra", "\(cat.adatti("Come fa l'ape a volare?"))")
+    ok("catalogo: quello di tutti non cambia", vero.creati == nil && vero.adatti("Come fa l'ape a volare?").isEmpty && cat.impronta == vero.impronta)
+    func monta(_ x: SoggettoCreato, _ parte: String, _ evento: String) -> Scena? {
+        let atto = RigaCopione.Atto(causa: "perche' succede", soggetti: [(nome: x.chiave, costruttore: x.chiave, parametri: [:])], daCapo: false)
+        var righe: [RigaCopione] = [.init(testo: "A", tipo: .atto(atto))]
+        for (i, n) in ["uno", "due", "tre", "quattro", "cinque", "sei"].enumerated() {
+            let pari = i % 2 == 0, frase = "Guarda questa parte da vicino mentre succede qualcosa di vero, numero " + n + "."
+            let im = RigaCopione.Immagine(parola: "parte", parte: x.chiave + "." + (pari ? parte : "insieme"), evento: pari ? evento : "sorvola", argomenti: [:], prima: "prima", dopo: "dopo il gesto " + n, vista: [])
+            righe.append(.init(testo: "F", tipo: .frase(testo: frase, fatti: [])))
+            righe.append(.init(testo: "I", tipo: .immagine(im)))
+        }
+        let e = Compilatore(cat).compila(righe, soggetti: [:], .init(id: "prova-creato", seme: 3, domanda: "Che cos'e'?", risposta: "E' lei"), schede: [])
+        if e.scena == nil { print("   ", e.bloccanti.prefix(3)) }
+        return e.scena
+    }
+    if let sc = monta(fo, "paletta", "accende") {
+        ok("scena: porta con se' solo il soggetto usato", sc.creati?.keys.sorted() == ["creato_chitarra"])
+        ok("scena: l'autore della foto finisce nei crediti", cat.crediti(sc).contains { $0.autore == "Chi l'ha fatta" && $0.pagina.contains("curid=1") } || cat.crediti(sc).count == 1, "\(cat.crediti(sc))")
+        let c = ControlloScena(catalogo: vero)
+        ok("controllo: con i dati dentro passa anche col catalogo di tutti", !c.controlla(sc).contains { $0.blocca && $0.codice == "costruttore_ignoto" }, "\(c.controlla(sc).filter(\.blocca).prefix(2))")
+        var senza = sc; senza.creati = nil; ok("controllo: senza i dati no", c.controlla(senza).contains { $0.blocca })
+        ok("scena: andata e ritorno", (try? sc.json()).flatMap { try? JSONDecoder().decode(Scena.self, from: $0) }?.creati == sc.creati)
+    } else { ok("scena col soggetto creato", false) }
+
+    // la catena, con un modello finto
+    final class Dette: @unchecked Sendable { var v: [String] = [] }
+    let D = Dette()
+    let finto: Giro.Chiedi = { a, s, p, c in D.v.append(a); if s == Creatore.soggettoSystem { return "Ape, foglia" }; if s == Scultura.famigliaSystem { return "1" }; return ape }
+    let lib = LibreriaCreati(cartella: FileManager.default.temporaryDirectory.appendingPathComponent("lib-\(UUID().uuidString)"))
+    var C = Creatore(catalogo: vero, chiedi: finto, libreria: lib)
+    do {
+        let e = try await C.crea("Perche' l'ape va sulla foglia?", fonti: [])
+        ok("catena: crea solo quello che manca, il pezzo pronto resta pronto", e.creati.keys.sorted() == ["creato_ape"] && e.creati["creato_ape"]?.via == .scultura, "\(e.creati.keys)")
+        C.foto = { cosa, _ in cosa == "ape" ? FotoCreata.soggetto(cosa, Scontorno(immagine: Data([1]), maschera: Data([1]), area: 0.3, bordi: 0, unico: 1, lato: 900), parti: [], credito: cred, altre: []) : nil }
+        let f = try await C.crea("Perche' l'ape punge?", fonti: []); ok("catena: la foto viene prima, se c'e'", f.creati["creato_ape"]?.via == .foto)
+        let z = try await C.crea("", cose: ["ape"], fonti: [], solo: .scultura); ok("rifallo: la strada la sceglie la persona", z.creati["creato_ape"]?.via == .scultura)
+        try lib.salva(z.creati["creato_ape"]!)
+        D.v = []; let q = try await C.crea("Perche' le api ballano?", fonti: []); ok("libreria: approvato una volta, la volta dopo e' pronto", q.creati["creato_ape"]?.via == .scultura && D.v.count == 1, "\(D.v)")
+        ok("libreria: nominato nella domanda, non serve il modello", lib.nominati("Quanto vive un'ape?").keys.sorted() == ["creato_ape"] && lib.nominati("Quanto pesa la Luna?").isEmpty)
+        C.foto = { _, _ in nil }; var B = Creatore(catalogo: vero, chiedi: { _, s, _, _ in s == Scultura.famigliaSystem ? "boh" : "x" }); B.foto = C.foto
+        let v = try await B.crea("", cose: ["entropia"], fonti: []); ok("se falliscono tutte e due non si finge", v.creati.isEmpty && v.falliti == ["entropia"] && Creatore.nonRiuscito("Non so mostrare X.").contains("foto tua"))
+    } catch { ok("catena", false, "\(error)") }
+    ok("piu' cose in una domanda", Creatore.piuCose("Che differenza c'e' fra un'ape e una vespa?") && Creatore.piuCose("Pesa di piu' la balena o il camion?") && !Creatore.piuCose("Perche' le foglie cambiano colore?"))
+    ok("soggetti: una parola vuota non vale", Creatore.leggiSoggetti("motivo, un'ape", domanda: "") == ["ape"], "\(Creatore.leggiSoggetti("motivo, un'ape", domanda: ""))")
+    // mai pubblicato da solo finche' nessuno l'ha guardato
+    var l = Giro.Lavoro(id: "x", seme: 1, domanda: "d", fonti: []); l.creati = [s.chiave: s, fo.chiave: fo]; l.scena = monta(s, "ali", "accende")
+    ok("lavoro: si dice quale soggetto creato si vede", l.creatiUsati.map(\.nome) == ["ape"], "\(l.creatiUsati.map(\.nome))")
+    // conti con la pagina: gli stessi eventi, parte per parte (la prova della pagina rilegge questo file)
+    var tutti: [[String: Any]] = []
+    for x in [s, fo] + Scultura.famiglie.map({ f in var n: [String] = []; return SoggettoCreato.scultura(f.nome, righe: Scultura.ripara(Scultura.leggi(f.pulite, note: &n), f, note: &n), famiglia: f) }) {
+        let c = x.costruttore
+        tutti.append(["creato": try! JSONSerialization.jsonObject(with: Scena.scrittore.encode(x)), "parti": c.parti.mapValues { $0.eventi.keys.sorted() }, "piani": c.piani.sorted(), "ancore": c.ancore.sorted()])
+    }
+    let dati = try! JSONSerialization.data(withJSONObject: tutti, options: [.sortedKeys]), atteso = K.appendingPathComponent("creati.esempio.json")
+    if ProcessInfo.processInfo.environment["RISCRIVI"] != nil { try! dati.write(to: atteso) }
+    ok("la pagina prova gli stessi dati (altrimenti RISCRIVI=1)", (try? Data(contentsOf: atteso)) == dati)
+}

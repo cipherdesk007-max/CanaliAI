@@ -1,7 +1,8 @@
 // Da scena.json + tempi.json al video: tempi -> piani, stato ricalcolato da zero, camera dalle misure del soggetto, testi. Qui non c'e' niente scritto per un video in particolare.
 import { creaMotore, creaVideo, gruppi, THREE, ease, smoothstep, clamp01, lerp } from './spiega.js';
 import { controlla, norm, taglia, strumenti } from './scena-controlla.js';
-import { catalogo, VOCI } from './costruttori.js';
+import { guastiCreati, schedaDi } from './cs-creato.js';
+import { catalogo, conCreati } from './costruttori.js';
 import { creaM, V, maglia } from './scienza-mat.js';
 import { numero } from './scienza-misure.js';
 import { rng } from './math.js';
@@ -57,7 +58,8 @@ function spezzaRighe(s) {
 let MOTORE = null, X = null; const ERR = (codice, messaggio, dove = '') => ({ livello: 'blocca', codice, dove, messaggio });
 /** Costruisce il video: i soggetti nascono al primo piano che li usa e muoiono quando l'atto cambia. */
 async function monta(sc, te, base) {
-  const cat = catalogo(), errori = controlla(cat, sc, te); if (errori.some((e) => e.livello === 'blocca')) return { errori };
+  // i soggetti creati apposta viaggiano dentro la scena: valgono solo per lei
+  const guasti = guastiCreati(sc?.creati); if (guasti.length) return { errori: guasti }; const { cat, VOCI } = conCreati(sc?.creati), errori = controlla(cat, sc, te); if (errori.some((e) => e.livello === 'blocca')) return { errori };
   await Promise.all([500, 800].map((p) => document.fonts.load(`${p} 60px Figtree`, 'perché 1,79'))); const E = MOTORE || (MOTORE = preparaAmbienti(creaMotore({}))), L = compila(sc, te, cat), tinta = cat.tinte[sc.aspetto.tinta].hex, vivi = new Map(), P0 = {};
   const F = Object.fromEntries(sc.fatti.map((f) => [f.id, f]));
   for (const n in sc.soggetti) { const c = cat.costruttori[sc.soggetti[n].costruttore], A = {}; for (const k in c.parametri) { let v = sc.soggetti[n].parametri[k] ?? c.parametri[k].predefinito; if (v && typeof v === 'object') v = F[v.fatto].valore; if (v !== undefined) A[k] = v; } P0[n] = A; const voce = VOCI[sc.soggetti[n].costruttore]; if (voce.risorse) await voce.risorse(E, base, A); }
@@ -155,6 +157,7 @@ export function installa() {
     disegna: sicuro((t, o = {}) => { const a = adesso(), T = X.disegna(t, o || {}); return { ok: true, t, ms: arr(adesso() - a), testi: testiJ(T) }; }),
     ferma: sicuro(async (id, { lato = 540, campioni = 16 } = {}) => { const I = X.L.immagini.find((q) => q.id === id); if (!I) return { ok: false, id, errori: [ERR('immagine_ignota', 'questa immagine non c\'e\'', id)] }; X.disegna(Math.max(I.istante, Math.min(X.L.piani[I.n].a - 0.25, I.istante + 0.35)), { campioni }); const w = Math.max(180, Math.min(1080, lato)), c = document.createElement('canvas'); c.width = w; c.height = Math.round(w * X.video.H / X.video.W); c.getContext('2d').drawImage(X.video.tela, 0, 0, c.width, c.height); const u = c.toDataURL('image/jpeg', 0.9); c.width = 1; return { ok: true, id, t: I.istante, larghezza: w, altezza: Math.round(w * 16 / 9), jpeg: u.slice(u.indexOf(',') + 1) }; }),
     conti: sicuro((ids = null) => { const im = X.L.immagini.filter((I) => !ids || ids.includes(I.id)).map((I) => { const c = conto(X, I); c.triangoli = triangoli(); return c; }); filiGiusti(X, ids); const testi = ids ? [] : difettiTesti(X); return { ok: im.every((c) => c.ok) && !testi.length, immagini: im, testi, avvisi: X.L.avvisi.filter((a) => /parte_piccola|etichetta_fuori|fuori_centro/.test(a.codice)) }; }),
+    schedaCreato: (c) => J({ ok: true, guasti: guastiCreati({ creato_prova: c }), scheda: schedaDi(c) }),
     memoria: () => J(MOTORE ? { geometrie: MOTORE.renderer.info.memory.geometries, texture: MOTORE.renderer.info.memory.textures } : { geometrie: 0, texture: 0 }),
     libera: () => { via(); if (MOTORE) MOTORE.liberaCieli?.(); return J({ ok: true }); },
   };

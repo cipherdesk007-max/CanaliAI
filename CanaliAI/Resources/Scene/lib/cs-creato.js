@@ -1,0 +1,141 @@
+// "creato": un soggetto che nel catalogo non c'e', fatto apposta per un video. Entra coi dati dentro scena.json (campo `creati`): o le righe di una scultura, o una foto libera scontornata.
+// Qui non si esegue niente che venga dal modello: solo forme, misure e parole di elenchi chiusi. La scheda che esce e' come quella degli altri costruttori.
+import { THREE, V, maglia, istanze, palla } from './scienza-mat.js';
+import { clamp01, lerp, smoothstep } from './math.js';
+import { CAMERA, STUDI, scheda } from './catalogo-base.js';
+import { accendibile } from './cs-scienza.js';
+import { costruisci, FORME, fuse } from './creato-forme.js';
+
+export const TETTI = { pezzi: 12, copie: 12, triangoli: 9e5, creati: 3, foto: 3.2e6 };
+const COL = { nero: '#33353b', grigio: '#8d9298', bianco: '#e6e4de', marrone: '#6f4a2e', giallo: '#d9a62a', rosso: '#a83226', arancio: '#c96f2c', verde: '#4d7a3a', blu: '#3d5f8a', rosa: '#c98d86', beige: '#bfa883' };
+/** Livello approvato: quasi tutto grigio. Il colore vero resta come un'ombra di tinta, il solo colore forte e' quello della parte accesa. */
+/** Il nero grande sul fondo nero sparirebbe: diventa antracite. */
+const tintaDi = (r, righe) => (r.colore === 'nero' && Math.max(...r.m) > 0.4 * Math.max(...righe.flatMap((q) => q.m)) ? '#565a63' : COL[r.colore] || COL.grigio);
+const sobrio = (hex, k) => { const c = new THREE.Color(hex), l = c.r * 0.3 + c.g * 0.55 + c.b * 0.15; return c.lerp(new THREE.Color(l, l * 1.0, l * 1.02), k); };
+const v3 = (c) => `vec3(${c.r.toFixed(4)},${c.g.toFixed(4)},${c.b.toFixed(4)})`;
+const MAT = {
+  pelle: { r: 0.5, spec: 0.5, lacca: 0.25, laccaR: 0.4, glsl: 'float n=fbm(vP*3.1),p=vn(vP*26.);col*=.72+.5*n;alt=.012*p+.02*n;rug=.42+.2*p;' },
+  pelo: { r: 0.8, env: 0.7, glsl: 'vec3 q=vP*vec3(34.,9.,20.)+2.5*fbm(vP*3.);float n=vn(q),m=vn(q*2.3);col*=.55+.62*n*m+.32*fbm(vP*2.4);alt=.03*n+.016*m;rug=.75;' },
+  metallo: { r: 0.32, m: 0.85, env: 1.25, glsl: 'float n=vn(vec3(vP.x*3.,vP.y*60.,vP.z*3.)),g=fbm(vP*4.);col*=.82+.26*g;rug=.24+.14*n+.14*g;' },
+  legno: { r: 0.42, lacca: 0.35, laccaR: 0.25, glsl: 'float a=fbm(vec3(vP.x*3.2,vP.y*.7,vP.z*3.2)+.3),v=vn(vec3(vP.x*38.,vP.y*2.2,vP.z*38.)),an=fract(a*9.);col*=.62+.42*smoothstep(0.,.8,an)*(1.-smoothstep(.85,1.,an))+.26*v;alt=.006*v;rug=.36+.2*v;' },
+  vetro: { r: 0.05, vetro: 0.12, vetroMax: 0.95, rifra: 0.4, lacca: 1, env: 1.5 },
+  pietra: { r: 0.85, env: 0.7, glsl: 'float n=fbm(vP*5.),m=vn(vP*30.);col*=.55+.7*n+.14*m;alt=.05*n+.012*m;rug=.8;' },
+  plastica: { r: 0.32, lacca: 0.6, laccaR: 0.18, glsl: 'col*=.93+.12*vn(vP*3.);' },
+  gomma: { r: 0.75, env: 0.6, glsl: 'float n=vn(vP*18.);col*=.8+.3*n;alt=.008*n;' },
+  ossa: { r: 0.4, sss: '#ffd9a8', sssK: 0.4, glsl: 'float n=fbm(vP*4.);col*=.76+.4*n;alt=.012*n;' },
+  stoffa: { r: 0.9, env: 0.5, glsl: 'float w=sin(vP.x*150.)*sin(vP.y*150.+vP.z*150.);col*=.84+.12*w+.16*fbm(vP*3.);alt=.003*w;' },
+  foglia: { r: 0.5, lacca: 0.2, sss: '#cfe88a', sssK: 0.6, glsl: 'float n=fbm(vP*5.);col*=.68+.55*n;alt=.012*n;' },
+};
+const MOT = {
+  strisce: (a) => `{float s=smoothstep(-.12,.12,sin(vP.${a}*11.+.7*vn(vP*3.)));col=mix(col,vec3(.018),s*.9);}`,
+  macchie: () => '{vec3 w=vor(vP.xy*2.6+vP.z*1.7);col=mix(col,col*.16,smoothstep(.34,.22,w.x));}',
+  mattoni: () => '{vec3 b=vP*vec3(5.,8.5,5.);float r=floor(b.y),x=(abs(vO.x)>.6?b.z:b.x)+.5*mod(r,2.),fy=fract(b.y),fx=fract(x);float c=smoothstep(0.,.09,fy)*smoothstep(1.,.91,fy)*smoothstep(0.,.06,fx)*smoothstep(1.,.94,fx);col*=mix(.42,.8+.4*h31(vec3(floor(x),r,3.)),c);alt+=.03*c;}',
+};
+/** Che cosa sa fare ogni parte: dipende dalla forma, non dal nome. Lo stesso elenco sta in Creato.swift (una prova li confronta). */
+export function eventiDi(c, p) {
+  if (c.via === 'foto') return p === 'insieme' ? ['propaga', 'libera', 'assorbe'] : ['accende', 'scalda', 'libera', 'assorbe', 'propaga'];
+  const M = fuse(c.righe); if (p === 'insieme') return [...(M.size ? [] : ['separa']), ...(c.righe.some((r) => r.dove === 'dentro') ? ['seziona'] : []), 'libera', 'assorbe', 'propaga'];
+  if (M.has(p)) return ['accende', 'scalda', 'libera', 'assorbe', 'propaga', 'riempie', 'svuota'];
+  const f = c.righe.find((r) => r.id === p)?.forma, E = ['accende', 'scalda', 'gonfia', 'libera', 'assorbe', 'propaga'];
+  if (['ala', 'pinna', 'foglia', 'zampa'].includes(f)) E.push('batte'); if (['ruota', 'ingranaggio', 'pedali', 'lancetta', 'molla'].includes(f)) E.push('orbita'); if (['tubo', 'filo', 'corno', 'corde', 'cilindro', 'capsula'].includes(f)) E.push('scorre'); if (['tornio', 'uovo', 'palla', 'scatola', 'cilindro', 'sagoma', 'goccia', 'capsula', 'cupola'].includes(f)) E.push('riempie', 'svuota');
+  return E;
+}
+export function schedaDi(c) {
+  const parti = { insieme: { dice: c.dice, eventi: { ...CAMERA, ...Object.fromEntries(eventiDi(c, 'insieme').map((e) => [e, {}])) } } }; for (const p of c.parti) parti[p.id] = { dice: p.dice, eventi: { ...CAMERA, ...Object.fromEntries(eventiDi(c, p.id).map((e) => [e, {}])) }, parole: p.parole };
+  return scheda({ dice: c.dice, parole: c.parole, tinta_su: 'la parte nominata', parti, piani: c.righe?.some((r) => r.dove === 'dentro') ? ['intero', 'medio', 'macro', 'sezione'] : ['intero', 'medio', 'macro'], ambienti: { vuoto: STUDI }, non_sa: ['persone'], scheda_visiva: { semplificato: [c.via === 'foto' ? 'foto vera con un rilievo aggiunto: di dietro non si vede' : 'forma semplificata, creata apposta per questo video'], fonti: [], controllata: null } });
+}
+
+const PR = ['scalda', 'gonfia', 'libera', 'assorbe', 'propaga', 'batte', 'orbita', 'scorre', 'separa', 'riempie', 'svuota'];
+export const EV = { accende: (S, k, a, p) => { S.acceso = p; S.forza = k; }, seziona: (S, k) => { S.taglio = k; } };
+for (const e of PR) EV[e] = (S, k, a, p) => { S.pr[p + ' ' + e] = k; if (e === 'svuota' || e === 'riempie') for (const c of ['svuota', 'riempie']) if (c !== e) delete S.pr[p + ' ' + c]; };
+
+/** Particelle e onde: le stesse per scultura e foto. Partono dalla parte nominata. */
+function processi(ctx, g) {
+  const n = 46, M = maglia; void M; const mat = ctx.M({ c: ctx.tintaHex, r: 0.3, lacca: 0.5, glsl: 'luce=col*.55;' }), P = Array.from({ length: n }, () => { const a = ctx.rnd() * 6.283, z = ctx.rnd() * 1.7 - 0.7, r = Math.sqrt(1 - Math.min(1, z * z)); return { d: V(Math.cos(a) * r, 0.25 + Math.sin(a) * r * 0.9, z * 0.8).normalize(), f: ctx.rnd(), s: 0.018 + 0.03 * ctx.rnd() ** 2, o: V(ctx.rnd() - 0.5, ctx.rnd() - 0.5, ctx.rnd() - 0.5) }; });
+  const pal = istanze(palla(14, 10), mat, n, () => {}, { colori: false, cast: false }); pal.userData.tinta = 'processo'; g.add(pal);
+  const onde = Array.from({ length: 4 }, () => { const m = maglia(new THREE.TorusGeometry(1, 0.012, 8, 90), new THREE.MeshBasicMaterial({ color: ctx.tinta, transparent: true, depthWrite: false }), { cast: false, riceve: false, ordine: 8 }); m.userData.tinta = 'processo'; g.add(m); return m; });
+  return (S, box, t) => {
+    const k = Object.entries(S.pr).filter(([q, v]) => /(libera|assorbe)$/.test(q) && v > 0.002 && v <= 1).at(-1), w = Object.entries(S.pr).filter(([q, v]) => q.endsWith('propaga') && v > 0.002).at(-1); pal.visible = Boolean(k); onde.forEach((o) => (o.visible = Boolean(w)));
+    if (k) { const [p, e] = k[0].split(' '), b = box(p), c = b.getCenter(V()), s = b.getSize(V()), via = e === 'libera'; pal.userData.poni((i, o) => { const q = P[i], u = clamp01(k[1] * 1.7 - q.f * 0.7), x = via ? u : 1 - u; o.position.copy(c).add(V(q.o.x * s.x, q.o.y * s.y, q.o.z * s.z).multiplyScalar(0.7)).addScaledVector(q.d, x * 1.5); o.position.z += via ? 0.15 * x : 0.1 * x; o.position.y += 0.02 * Math.sin(t * 3 + q.f * 9); o.scale.setScalar(q.s * smoothstep(0, 0.12, u) * (via ? 1 - 0.35 * u : smoothstep(1, 0.9, u)) + 1e-5); }, false); }
+    if (w) { const b = box(w[0].split(' ')[0]), c = b.getCenter(V()), s = b.getSize(V()), r0 = Math.min(0.5, Math.max(s.x, s.y) * 0.35); onde.forEach((o, i) => { const u = clamp01(w[1] * 1.6 - i * 0.2); o.position.set(c.x, c.y, b.max.z + 0.05); o.scale.setScalar(r0 + u * 1.6); o.material.opacity = 0.85 * smoothstep(0, 0.1, u) * (1 - u); o.visible = u > 0 && u < 1; }); }
+  };
+}
+
+function scolpito(ctx, c) {
+  const g = new THREE.Group(), F = costruisci(c.righe.slice(0, TETTI.pezzi)), U = { k: { value: 0 }, tinta: { value: ctx.tinta }, q: { value: new THREE.Vector4() }, c: { value: V() } }, per = {}, corsa = {}; if (F.triangoli > TETTI.triangoli) throw new Error('scultura troppo pesante');
+  const haDentro = F.pezzi.some((q) => q.riga.dove === 'dentro');
+  // la pelle unica: colore per punto, e in uv.x dove va il disegno (strisce, macchie), in uv.y quanto appartiene alla parte accesa
+  const PL = F.pelle, uPl = { uKp: { value: 0 }, uLv: { value: new THREE.Vector2(-99, 99) }, uTi: { value: ctx.tinta } }; let lucida = ''; if (PL) {
+    const n = PL.geo.attributes.position.count, C = new Float32Array(n * 3), uv = PL.geo.attributes.uv, col = PL.righe.map((r) => sobrio(tintaDi(r, c.righe), 0.45)), mo = PL.righe.map((r) => r.motivo).find(Boolean); for (let i = 0; i < n; i++) { let a = 0, b = 0, c0 = 0, m = 0; PL.pesi.forEach((w, k) => { const x = w[i]; a += col[k].r * x; b += col[k].g * x; c0 += col[k].b * x; if (PL.righe[k].motivo) m += x; }); C.set([a, b, c0], i * 3); uv.setXY(i, m, 0); } PL.geo.setAttribute('color', new THREE.BufferAttribute(C, 3)); const r0 = PL.righe[0], lungo = PL.righe.find((r) => r.motivo) || r0, a = 'xyz'[lungo.m.indexOf(Math.max(...lungo.m))];
+    PL.mat = ctx.M({ ...MAT[r0.mat], c: '#ffffff', vivi: true, u: uPl, ...(haDentro ? { taglio: 'x' } : {}), glsl: MAT[r0.mat].glsl + (mo && MOT[mo] ? `{vec3 c0=col;float a0=alt;${MOT[mo](a)}col=mix(c0,col,smoothstep(.35,.65,vU.x));alt=a0;}` : '') + 'float w_=smoothstep(.3,.62,vU.y)*uKp*smoothstep(uLv.x-.03,uLv.x+.03,vP.y)*smoothstep(uLv.y+.03,uLv.y-.03,vP.y),l_=dot(col,vec3(.3,.55,.15));col=mix(col*(1.-.55*uKp*(1.-w_)),uTi*(.3+1.1*l_),w_*.8);luce+=uTi*.08*w_;' + (haDentro ? 'if(!gl_FrontFacing){col=vec3(.32,.30,.29)*(.8+.3*fbm(vP*6.));alt=0.;rug=.8;}' : '') }); PL.mesh = maglia(PL.geo, PL.mat); PL.mesh.userData.tinta = 'pelle'; g.add(PL.mesh); }
+  const pesaPelle = (id) => { if (!PL || lucida === id) return; lucida = id; const k = PL.righe.findIndex((r) => r.id === id), uv = PL.geo.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setY(i, k < 0 ? 0 : PL.pesi[k][i]); uv.needsUpdate = true; };
+  for (const q of F.pezzi) {
+    if (q.fusa) { q.g = new THREE.Group(); q.mesh = []; q.mat = PL.mat; corsa[q.riga.id] = { value: -1 }; per[q.riga.id] = q; continue; }
+    const r = q.riga, m = MAT[r.mat] || MAT.plastica, a = (() => { const s = q.is[0].m; return 'xyz'[s.indexOf(Math.max(...s))]; })(), dentro = r.dove === 'dentro', uS = (corsa[r.id] = { value: -1 }), vetro = m.vetro !== undefined && r.colore !== 'nero' && (q === F.pezzi[0] || r.m[1] > 14 || ['ala', 'disco'].includes(r.forma)), base = vetro || r.mat !== 'vetro' ? m : MAT.plastica, ala = r.forma === 'ala';
+    const glsl = (base.glsl || '') + (r.motivo && MOT[r.motivo] ? MOT[r.motivo](r.motivo === 'strisce' ? a : '') : '') + (ala ? 'float ve=1.-smoothstep(.0,.05,vor(vP.xz*7.).y-vor(vP.xz*7.).x);col=mix(col,vec3(.05),ve*.7);' + (vetro ? 'alfa=max(alfa,.35+ve*.5);' : '') : '') + `if(uS>=0.){float b=vP.y*3.+vP.x*2.+vP.z*2.-uT*4.;float o=smoothstep(.55,.95,sin(b*2.2))*smoothstep(0.,.15,uS)*smoothstep(1.6,1.,uS);col=mix(col,uTi,o);luce+=uTi*o*.5;}` + (haDentro && !dentro ? 'if(!gl_FrontFacing){col=vec3(.32,.30,.29)*(.8+.3*fbm(vP*6.));alt=0.;rug=.8;}' : '');
+    const mat = ctx.M({ ...base, c: sobrio(tintaDi(r, c.righe), 0.45), glsl, u: { uS, uTi: { value: ctx.tinta } }, ...(haDentro && !dentro ? { taglio: 'x' } : {}), ...(ala ? { lati: 2 } : {}) }); accendibile(mat, U);
+    q.g = new THREE.Group(); q.mesh = q.is.map((i) => { const x = maglia(i.geo, mat, { cast: !vetro }); if (['ala', 'foglia', 'pinna'].includes(r.forma)) mat.side = THREE.DoubleSide; x.userData.tinta = 'p_' + r.id; const t = new THREE.Group(); t.position.copy(i.a); x.position.copy(i.a).negate(); t.add(x); t.userData = i; q.g.add(t); return t; }); q.mat = mat; g.add(q.g); per[r.id] = q;
+  }
+  const base = F.pezzi[0], fuori = (q) => { if (q === base) return V(); const d = q.centro.clone().sub(base.centro); if (d.length() < 0.12) d.set(0, 0, 1); const r = q.riga.dove; if (r === 'dentro') d.set(0, 0, 1); return d.normalize().multiplyScalar(r === 'dentro' ? 1.35 : 0.42 + 0.35 * q.centro.distanceTo(base.centro)); };
+  const box = (p) => { const q = per[p]; if (!q) return new THREE.Box3().setFromCenterAndSize(V(), F.dim.clone()); return q.box.clone(); }, passo = processi(ctx, g), minimoBox = (b) => { const c0 = b.getCenter(V()), s = b.getSize(V()); return new THREE.Box3().setFromCenterAndSize(c0, V(Math.max(s.x, 0.5), Math.max(s.y, 0.5), Math.max(s.z, 0.3))); }, ax = V(), mp = V();
+  return {
+    gruppo: g, triangoli: F.triangoli, note: F.note, tinte: { insieme: null, ...Object.fromEntries(F.pezzi.map((q) => [q.riga.id, [q.fusa ? 'pelle' : 'p_' + q.riga.id]])) },
+    posa(S, t, v) {
+      const interno = v.parti.some((p) => per[p]?.riga.dove === 'dentro'), tg = haDentro ? Math.max(S.taglio, v.piano === 'sezione' && !v.eventi.includes('seziona') || interno ? 1 : 0) : 0; ctx.liv.uX.value = tg > 0.001 ? lerp(F.dim.x / 2 + 0.05, 0.0, tg) : 1e3;
+      const ap = S.pr['insieme separa'] || 0, pr = (p, e) => S.pr[p + ' ' + e] ?? 0; let attiva = S.acceso, forza = S.forza, zona = [0, 0, 0, 0];
+      for (const q of F.pezzi) {
+        const id = q.riga.id, gf = 1 + 0.35 * pr(id, 'gonfia'), bt = pr(id, 'batte'), or = pr(id, 'orbita'), sc = pr(id, 'scorre'); q.g.position.copy(fuori(q)).multiplyScalar(ap); corsa[id].value = sc > 0.001 && sc < 1 ? 0.2 + sc : sc >= 1 ? 1 : -1;
+        for (const i of q.mesh) { const d = i.userData; i.scale.setScalar(gf); i.rotation.set(0, 0, 0); if (['ruota', 'ingranaggio', 'pedali', 'molla'].includes(q.riga.forma)) { mp.copy(d.geo.boundingBox.getCenter(V())); i.position.copy(mp); i.children[0].position.copy(mp).negate(); const e = d.m.indexOf(q.riga.forma === 'molla' ? Math.max(...d.m) : Math.min(...d.m)); ax.set(e === 0 ? 1 : 0, e === 1 ? 1 : 0, e === 2 ? 1 : 0); i.quaternion.setFromAxisAngle(ax, or * 6.283); } else if (q.riga.forma === 'lancetta') i.rotation.z = -or * 6.283 * (d.lancetta === -0.9 ? 1 : 0.0833); else if (bt) { const w = Math.sin(bt * 6.283 * 5) * 0.55 * smoothstep(0, 0.1, bt) * smoothstep(1, 0.9, bt); if (ab(d.dir[0]) > 0.5 || d.lato) i.rotation.z = w * (d.lato || 1); else i.rotation.x = w; } }
+        for (const [e, z] of [['scalda', 1], ['riempie', 1], ['svuota', 1]]) if (pr(id, e) > 0.001) { const k = pr(id, e); attiva = id; forza = 1; if (e === 'scalda') forza = k; else { const y0 = q.box.min.y, y1 = q.box.max.y, l = e === 'riempie' ? k : 1 - k; zona = [2, -9, lerp(y0 - 0.05, y1 + 0.05, l), 0.025]; } void z; }
+      }
+      if (PL) { const f = per[attiva]?.fusa; if (f) pesaPelle(attiva); uPl.uKp.value = per[attiva] ? forza : 0; if (!f) pesaPelle(''); uPl.uLv.value.set(-99, zona[0] === 2 && f ? zona[2] : 99); }
+      U.k.value = per[attiva] ? forza : 0; for (const q of F.pezzi) if (q.mat.userData.acc) q.mat.userData.acc.value = q.riga.id === attiva ? 1 : 0; U.q.value.set(...zona); passo(S, box, t);
+    },
+    scatola: (p) => (p === 'insieme' ? box(p) : minimoBox(box(p))), centraSu: (p) => (p === 'insieme' ? null : undefined),
+    ancora(p) { const q = per[p]; if (!q) return V(0, F.dim.y * 0.5, 0); if (q.fusa) { if (!q.anc) { const k = PL.righe.findIndex((r) => r.id === p), P = PL.geo.attributes.position, c0 = q.is[0].lato && q.is[1] ? V(q.box.max.x, q.centro.y, q.centro.z) : q.centro, dv = V(0.35, 0.3, 1).normalize(); let b = -1e9; q.anc = q.centro.clone(); for (let j = 0; j < P.count; j += 2) if (PL.pesi[k][j] > 0.6) { const e = V(P.getX(j), P.getY(j), P.getZ(j)), x = e.dot(dv) - 1.4 * e.distanceTo(c0); if (x > b) { b = x; q.anc = e; } } } return q.anc.clone(); } const i = q.is.reduce((a, b) => ((b.geo.boundingBox?.max.z ?? 0) + (b.lato > 0 ? 0.05 : 0) > (a.geo.boundingBox?.max.z ?? 0) ? b : a)), P = i.geo.attributes.position; if (!q.anc) { const c0 = i.geo.boundingBox.getCenter(V()), dv = V(0.35, 0.3, 1).normalize(); let b = -1e9; for (let j = 0; j < P.count; j += 3) { const e = V(P.getX(j), P.getY(j), P.getZ(j)), k = e.dot(dv) - 1.6 * Math.hypot(e.x - c0.x, e.y - c0.y); if (k > b) { b = k; q.anc = e; } } } return q.anc.clone().add(q.g.position); },
+    vista({ lato, parte: p, evento, piano }) { const L = { davanti: [14, 8], tre_quarti: [38, 14], fianco: [78, 6], dietro: [205, 9], alto: [34, 52], basso: [30, -14] }[lato], q = per[p]; if (evento === 'seziona' || q?.riga.dove === 'dentro' || (haDentro && piano === 'sezione')) return { az: 62, el: 12 }; if (evento === 'separa') return { az: 48, el: 14, riempie: [0.62, 0.5] }; const lungo = F.dim.z > F.dim.x * 1.7; const piatto = F.dim.z < F.dim.x * 0.5; const tutto = p === 'insieme' ? { riempie: { intero: [0.76, 0.64], medio: [0.98, 0.78] }[piano] } : {}; let az = L[0]; if (lungo && lato !== 'dietro') az = Math.min(66, az + 22); if (piatto && lato !== 'dietro') az = Math.min(30, az * 0.6); if (q && q.box.getCenter(V()).z < -0.35 && lungo) az = Math.max(az, 74); return { az, el: L[1], ...(tutto.riempie ? tutto : {}) }; },
+    luci: { k: 1.35, env: 1.1 }, libera() {},
+  };
+}
+const ab = Math.abs;
+
+/** Foto scontornata con un rilievo: la sagoma si gonfia dal bordo verso il centro. La camera non gira mai dietro. */
+async function caricaFoto(c) {
+  const img = async (u) => { if (!/^data:image\/(?:jpeg|png);base64,/.test(u) || u.length > TETTI.foto) throw new Error('foto non valida'); const x = new Image(); x.src = u; await x.decode(); return x; }, [f, m] = await Promise.all([img(c.foto.immagine), img(c.foto.maschera)]);
+  const tex = (x, srgb) => { const t = new THREE.Texture(x); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.needsUpdate = true; t.userData.condivisa = true; return t; };
+  const W = 150, H = Math.max(20, Math.round((W * m.height) / m.width)), k = document.createElement('canvas'); k.width = W; k.height = H; const x = k.getContext('2d', { willReadFrequently: true }); x.drawImage(m, 0, 0, W, H); const d = x.getImageData(0, 0, W, H).data, A = new Float32Array(W * H); for (let i = 0; i < W * H; i++) A[i] = d[i * 4] / 255;
+  // distanza dal bordo (due passate), poi gonfiata come un cuscino e lisciata
+  const D = new Float32Array(W * H); for (let i = 0; i < W * H; i++) D[i] = A[i] > 0.5 ? 1e4 : 0; const S2 = Math.SQRT2, at = (i, j) => (i < 0 || j < 0 || i >= W || j >= H ? 0 : D[j * W + i]); for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) if (D[j * W + i]) D[j * W + i] = Math.min(D[j * W + i], at(i - 1, j) + 1, at(i, j - 1) + 1, at(i - 1, j - 1) + S2, at(i + 1, j - 1) + S2); for (let j = H - 1; j >= 0; j--) for (let i = W - 1; i >= 0; i--) if (D[j * W + i]) D[j * W + i] = Math.min(D[j * W + i], at(i + 1, j) + 1, at(i, j + 1) + 1, at(i + 1, j + 1) + S2, at(i - 1, j + 1) + S2);
+  let mx = 1; for (const q of D) mx = Math.max(mx, q); let Z = Float32Array.from(D, (q) => Math.sqrt(1 - (1 - Math.min(1, q / (mx * 0.75))) ** 2) * Math.sqrt(mx)); for (let n = 0; n < 5; n++) { const B = new Float32Array(Z.length); for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { let s = 0, w = 0; for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { const p = i + a, q = j + b; if (p >= 0 && q >= 0 && p < W && q < H) { s += Z[q * W + p]; w++; } } B[j * W + i] = s / w; } Z = B; }
+  let x0 = W, x1 = 0, y0 = H, y1 = 0; for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) if (A[j * W + i] > 0.5) { x0 = Math.min(x0, i); x1 = Math.max(x1, i + 1); y0 = Math.min(y0, j); y1 = Math.max(y1, j + 1); } const zm = Math.max(...Z, 1e-3);
+  return { f: tex(f, true), m: tex(m, false), ar: f.width / f.height, Z: Z.map((q) => q / zm), W, H, box: x1 > x0 ? [x0 / W, y0 / H, x1 / W, y1 / H] : [0, 0, 1, 1] };
+}
+function fotografato(ctx, c, T) {
+  const g = new THREE.Group(), [bx0, by0, bx1, by1] = T.box, larg = (bx1 - bx0) * T.ar, alt = by1 - by0, k = 3.5 / Math.max(larg * 1.15, alt), PX = (u) => (u - (bx0 + bx1) / 2) * T.ar * k, PY = (v) => ((by0 + by1) / 2 - v) * k, prof = 0.2 * Math.min(larg, alt) * k + 0.12;
+  const alt3 = (u, v) => { const x = clamp01(u) * (T.W - 1), y = clamp01(v) * (T.H - 1), i = Math.min(T.W - 2, x | 0), j = Math.min(T.H - 2, y | 0), a = x - i, b = y - j, q = (p, r) => T.Z[r * T.W + p]; return (q(i, j) * (1 - a) + q(i + 1, j) * a) * (1 - b) + (q(i, j + 1) * (1 - a) + q(i + 1, j + 1) * a) * b; };
+  const nx = 170, ny = Math.min(260, Math.max(40, Math.round(nx * alt / larg))), geo = new THREE.PlaneGeometry(1, 1, nx, ny), p = geo.attributes.position, uv = geo.attributes.uv; for (let i = 0; i < p.count; i++) { const u = lerp(bx0, bx1, uv.getX(i)), v = lerp(by1, by0, uv.getY(i)); p.setXYZ(i, PX(u), PY(v), prof * (alt3(u, v) - 0.5)); uv.setXY(i, u, 1 - v); } geo.computeVertexNormals();
+  const U = { uF: { value: T.f }, uMk: { value: T.m }, uZo: { value: new THREE.Vector4(0.5, 0.5, 0.1, 0.1) }, uK: { value: 0 }, uTi: { value: ctx.tinta }, uOr: { value: 0 } };
+  // la foto porta gia' la sua luce: il materiale ne aggiunge poca, dal bordo, come negli studi approvati
+  const mat = ctx.M({ c: '#ffffff', r: 0.62, spec: 0.35, env: 0.35, rilK: 0.5, u: U, lati: 2, glsl: `float mk=texture2D(uMk,vU).r;if(mk<.42)discard;vec3 f=texture2D(uF,vU).rgb;float l=dot(f,vec3(.3,.55,.15));vec2 q=(vec2(vU.x,1.-vU.y)-uZo.xy)/uZo.zw;float z=1.-smoothstep(.72,1.08,pow(pow(abs(q.x),2.6)+pow(abs(q.y),2.6),1./2.6));if(uOr>.5)z*=step(1.-uZo.y-uZo.w+2.*uZo.w*uK,vU.y)>.5?0.:1.;float a=z*(uOr>.5?1.:uK);vec3 gr=mix(vec3(l),f,.38);gr=pow(gr,vec3(1.12))*1.12;col=mix(gr*(1.-.5*uK),uTi*(.16+1.5*l),a*.88);luce=col*(.30+.30*a);col*=.86;float bo=smoothstep(.42,.72,mk);col*=bo;luce*=bo;alt=.05*l;rug=.62;` }), M = maglia(geo, mat); M.userData.tinta = 'foto'; g.add(M);
+  const Z = Object.fromEntries(c.parti.map((q) => [q.id, c.foto.zone?.[q.id] || [bx0, by0, bx1, by1]])), box = (q) => { const z = Z[q] || [bx0, by0, bx1, by1]; return new THREE.Box3(V(PX(z[0]), PY(z[3]), -prof * 0.5), V(PX(z[2]), PY(z[1]), prof * 0.5)); }, passo = processi(ctx, g), cent = (z) => [(z[0] + z[2]) / 2, (z[1] + z[3]) / 2];
+  return {
+    gruppo: g, triangoli: nx * ny * 2, tinte: Object.fromEntries(['insieme', ...c.parti.map((q) => q.id)].map((q) => [q, ['foto']])),
+    posa(S, t) { const sc = Object.entries(S.pr).find(([q, v]) => q.endsWith('scalda') && v > 0.001), id = sc ? sc[0].split(' ')[0] : S.acceso, z = Z[id]; U.uK.value = z ? (sc ? sc[1] : S.forza) : 0; if (z) { const [x, y] = cent(z); U.uZo.value.set(x, y, Math.max(0.03, (z[2] - z[0]) / 2), Math.max(0.03, (z[3] - z[1]) / 2)); } passo(S, box, t); },
+    scatola: (q) => { const b = box(q); if (q === 'insieme') return b; const s = b.getSize(V()), m = b.getCenter(V()); return new THREE.Box3().setFromCenterAndSize(m, V(Math.max(s.x, 0.7), Math.max(s.y, 0.7), prof)); }, centraSu: (q) => (q === 'insieme' ? null : undefined),
+    ancora(q) { const z = Z[q] || [bx0, by0, bx1, by1], [x, y] = cent(z); return V(PX(x), PY(y), prof * (alt3(x, y) - 0.5) + 0.02); }, giri: [-17, 17],
+    vista({ parte, piano, lato }) { const az = { davanti: 2, tre_quarti: 9, fianco: 13, dietro: -13, alto: 6, basso: -6 }[lato], el = { alto: 9, basso: -7 }[lato] ?? 2; const r = parte === 'insieme' ? { intero: [0.86, 0.68], medio: [1.08, 0.82] }[piano] : null; return { az, el, ...(r ? { riempie: r } : {}) }; }, luci: { k: 0.7, env: 0.7 }, libera() { T.f.dispose(); T.m.dispose(); },
+  };
+}
+
+/** Voce come quelle del catalogo, fatta dai dati di un video. */
+export function voceCreata(c) {
+  let foto = null; return { scheda: schedaDi(c), eventi: EV, premetti: (S, k, v, p, e) => { if (k === 'pr') delete S.pr[p + ' ' + e]; else if (k in S) S[k] = v; }, stato0: () => ({ pr: {}, acceso: '', forza: 0, taglio: 0 }), scala: 1, risorse: c.via === 'foto' ? async () => { foto = await caricaFoto(c); } : undefined, crea: (ctx) => (c.via === 'foto' ? fotografato(ctx, c, foto) : scolpito(ctx, c)) };
+}
+const ID = /^[a-z][a-z0-9_]{0,39}$/;
+/** Controllo dei dati: elenchi chiusi e tetti. [] = va bene. */
+export function guastiCreati(cr) {
+  const E = [], no = (d, m) => E.push({ codice: 'creato_non_valido', dove: d, messaggio: m, livello: 'blocca' }), N = Object.entries(cr || {}); if (N.length > TETTI.creati) no('creati', 'troppi soggetti creati');
+  for (const [n, c] of N) { if (!ID.test(n) || !n.startsWith('creato_')) no(n, 'nome non valido'); if (!Array.isArray(c.parti) || c.parti.length > TETTI.pezzi || c.parti.some((p) => !ID.test(p.id) || p.id === 'insieme')) no(n, 'parti non valide');
+    if (c.via === 'scultura') { const R = c.righe || [], v = new Set(); if (R.length < 2 || R.length > TETTI.pezzi) no(n, 'numero di righe'); for (const r of R) { if (!FORME[r.forma] || !COL[r.colore] || !MAT[r.mat] || !ID.test(r.id) || v.has(r.id) || !Array.isArray(r.m) || r.m.length !== 3 || r.m.some((x) => !(x > 0 && x <= 110)) || !(r.quante >= 1 && r.quante <= TETTI.copie) || (r.motivo && !MOT[r.motivo]) || (r.su && !v.has(r.su)) || (r.s && r.s.some((x) => !(x > 0 && x <= 100)))) no(n + '.' + r.id, 'riga non valida'); v.add(r.id); } } else if (c.via === 'foto') { if (!c.foto?.immagine?.startsWith('data:image/') || !c.foto?.maschera?.startsWith('data:image/') || c.foto.immagine.length > TETTI.foto) no(n, 'foto non valida'); for (const z of Object.values(c.foto?.zone || {})) if (z.length !== 4 || z.some((x) => !(x >= 0 && x <= 1)) || z[2] <= z[0] || z[3] <= z[1]) no(n, 'zona non valida'); } else no(n, 'via sconosciuta'); }
+  return E;
+}

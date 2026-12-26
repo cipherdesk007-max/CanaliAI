@@ -1,3 +1,4 @@
+import PhotosUI
 import SwiftUI
 
 /// La scheda di uno Short spiegato, dentro l'Editor: frasi con la loro fonte, figure ferme, "Cambia questa", "Senti", "Fallo".
@@ -23,6 +24,7 @@ struct SchedaGiroSection: View {
             if let l = lavoro, let s = l.scena {
                 Text(s.risposta).font(.subheadline)
                 if l.forzata == true { Label("Nelle fonti non ho trovato conferma di questa domanda: hai scelto tu di andare avanti. Il pilota automatico non pubblica questo video.", systemImage: "hand.raised").font(.footnote).foregroundStyle(.orange) }
+                ForEach(l.creatiUsati, id: \.chiave) { c in CreatoRiga(projectId: projectId, creato: c, visto: l.creatiVisti == true) }
                 if let k = l.immaginiSemplici, !k.isEmpty { Label("\(k.count) frasi hanno un'immagine semplice, segnate qui sotto: non so ancora far vedere bene questa cosa mentre succede. Puoi cambiarle o andare avanti cosi'. Il pilota automatico non pubblica questo video.", systemImage: "photo.badge.exclamationmark").font(.footnote).foregroundStyle(.orange) }
                 ForEach(s.atti, id: \.id) { a in
                     VStack(alignment: .leading, spacing: 10) {
@@ -96,6 +98,37 @@ struct SchedaGiroSection: View {
     }
 }
 
+/// Un soggetto che non avevo pronto: si dice com'e' fatto, si puo' rifare, cambiare con una foto o approvare.
+struct CreatoRiga: View {
+    @EnvironmentObject var store: AppStore
+    let projectId: UUID
+    let creato: SoggettoCreato
+    let visto: Bool
+    @State private var mia: PhotosPickerItem?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Label("\(creato.nome.prefix(1).uppercased() + creato.nome.dropFirst()): creato apposta \(creato.via == .foto ? (creato.foto?.propria == true ? "dalla tua foto" : "da una foto libera") : "scolpendolo pezzo per pezzo")", systemImage: "wand.and.stars").font(.subheadline)
+            Text(visto ? "L'hai approvato: e' nella tua libreria, la prossima volta e' pronto." : "Non era fra i soggetti pronti. Guarda le figure: si riconosce? Finche' non dici che va bene, il pilota automatico non pubblica questo video.").font(.footnote).foregroundStyle(.secondary)
+            if let c = creato.foto?.credito, let u = URL(string: c.pagina) { Link("Foto di \(c.autore), \(c.licenza)", destination: u).font(.caption) }
+            HStack {
+                if !visto { Button("Va bene") { store.approvaCreati(projectId) }.buttonStyle(.borderedProminent) }
+                Menu("Rifallo") {
+                    Button(creato.via == .foto ? "Con un'altra foto libera" : "Scolpiscilo di nuovo") { Task { await store.rifaiCreato(projectId, creato.chiave, via: creato.via) } }
+                    Button(creato.via == .foto ? "Scolpiscilo" : "Usa una foto libera") { Task { await store.rifaiCreato(projectId, creato.chiave, via: creato.via == .foto ? .scultura : .foto) } }
+                }.buttonStyle(.bordered)
+                PhotosPicker("Usa una foto mia", selection: $mia, matching: .images).buttonStyle(.bordered)
+            }.font(.footnote)
+        }
+        .disabled(store.working)
+        .onChange(of: mia) { _, x in
+            guard let x else { return }
+            mia = nil
+            Task { if let d = try? await x.loadTransferable(type: Data.self) { await store.rifaiCreato(projectId, creato.chiave, via: .foto, mia: d) } }
+        }
+    }
+}
+
 /// "Cambia questa": un piano, un evento o una richiesta a parole.
 struct CambiaImmagineView: View {
     @EnvironmentObject var store: AppStore
@@ -107,7 +140,7 @@ struct CambiaImmagineView: View {
     var body: some View {
         NavigationStack {
             Form {
-                if let c = store.cartellaGiro(projectId), let s = c.lavoro?.scena, let m = s.immagini.first(where: { $0.id == immagine }), let cat = AppStore.catalogoGiro {
+                if let c = store.cartellaGiro(projectId), let s = c.lavoro?.scena, let m = s.immagini.first(where: { $0.id == immagine }), let cat = AppStore.catalogoGiro?.con(c.lavoro?.creati) {
                     let comp = Compilatore(cat, controllo: AppStore.controlloGiro)
                     if let i = UIImage(contentsOfFile: c.file(immagine + ".jpg").path) { Image(uiImage: i).resizable().scaledToFit().frame(maxHeight: 300).frame(maxWidth: .infinity) }
                     if let d = c.figure.difetti.first(where: { $0.dove == immagine }) { Label(d.messaggio, systemImage: "exclamationmark.triangle").foregroundStyle(.orange) }
