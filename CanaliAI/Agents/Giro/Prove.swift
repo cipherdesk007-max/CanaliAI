@@ -84,9 +84,9 @@ extension Giro {
     }
     private static let muta = "non sono riuscito a controllarla"
     /// Le frasi che il modello non conferma. Senza risposta = non confermata.
-    private func confronta(_ frasi: [(id: String, f: FraseDetta)], _ l: Lavoro) async throws -> [String: String] {
+    private func confronta(_ frasi: [(id: String, f: FraseDetta)], _ l: Lavoro, ancora: Bool = true) async throws -> [String: String] {
         guard !frasi.isEmpty else { return [:] }
-        let testo = "Domanda del video: \(l.domanda)\n\n" + frasi.map { "\($0.id)) \(Self.dice($0.f.testo))\n   fonte: \(fonteDi($0.f.citate, l))" }.joined(separator: "\n")
+        let testo = "Domanda del video: \(l.domanda)\n\n" + frasi.map { "\($0.id)) \(Self.dice($0.f.testo))\n   fonte: \(fonteDi($0.f.citate, l))" }.joined(separator: "\n") + (ancora ? "" : MetodoFrasi.controlloreAncora(frasi.map(\.id)))
         var no: [String: String] = Dictionary(uniqueKeysWithValues: frasi.map { ($0.id, Self.muta) })
         for r in LettoreFatti.righe(try await chiedi("Controllore", MetodoFrasi.controlloreSystem, testo, MetodoFrasi.controllore)) {
             guard let m = r.range(of: #"^F\d{1,2}(?=\s*[).:|-]|\s+(?:[Ss][IiìÌ]|[Nn][Oo])\b)"#, options: .regularExpression), no[String(r[m])] != nil else { continue }
@@ -94,6 +94,12 @@ extension Giro {
             let v = r[m.upperBound...].replacingOccurrences(of: #"^[ ).:|-]*(?:F\d{1,2}[ ).:|-]+)?"#, with: "", options: .regularExpression)
             if v.range(of: #"^s[iì](?![\p{L}])"#, options: [.regularExpression, .caseInsensitive]) != nil { no[String(r[m])] = nil }
             else if v.range(of: #"^no\b"#, options: [.regularExpression, .caseInsensitive]) != nil { let p = v.dropFirst(2).trimmingCharacters(in: CharacterSet(charactersIn: " |:,.-")); no[String(r[m])] = p.isEmpty ? "la fonte non dice questo" : String(p.prefix(160)) }
+        }
+        // risposta illeggibile ("F1) F2)"): si richiedono solo quelle, una volta. Se non risponde ancora restano da guardare
+        let mute = frasi.filter { no[$0.id] == Self.muta }
+        if ancora, !mute.isEmpty {
+            for m in mute { no[m.id] = nil }
+            no.merge(try await confronta(mute, l, ancora: false)) { _, b in b }
         }
         return no
     }
@@ -169,7 +175,8 @@ extension Giro {
             // l'ultima deve ancora dare la risposta: se riscritta parla d'altro vale quella dello Spiegatore, che passa gli stessi controlli
             let u = F.count - 1
             if rotte.contains(u), !(rifatte[u].map { Frasi.risponde($0.testo, domanda: l.domanda, risposta: ris) } ?? false) {
-                rifatte[u] = (6...ControlloScena.paroleFrase).contains(Frasi.parole(ris)) ? .init(testo: ris, citate: prova(ris, [], l).schede) : nil
+                // ma non se dice la stessa cosa appena bocciata: cambierebbe solo il giro di parole
+                rifatte[u] = Self.giaDetto(ris, F[u].testo) < 0.6 && (6...ControlloScena.paroleFrase).contains(Frasi.parole(ris)) ? .init(testo: ris, citate: prova(ris, [], l).schede) : nil
             }
             ignote.formUnion(await sconosciute(rifatte.values.map(\.testo), l))
             var nuove: [(id: String, f: FraseDetta)] = []

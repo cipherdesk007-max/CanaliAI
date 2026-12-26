@@ -106,6 +106,7 @@ enum MetodoFrasi {
     F2) NO | che cosa non torna   se la frase aggiunge, cambia o rovescia qualcosa
     Attento a: causa ed effetto scambiati, cose diverse confuse, "sempre" o "solo" che la fonte non dice. Niente altro testo.
     """
+    static func controlloreAncora(_ ids: [String]) -> String { "\n\nRispondi adesso, una riga per ogni frase, con SI oppure NO:\n" + ids.map { "\($0)) SI oppure \($0)) NO | motivo" }.joined(separator: "\n") }
     static let riparatoreSystem = """
     Riscrivi frasi di un video in modo che dicano solo quello che c'è nella fonte. Italiano corretto con gli accenti, parole semplici, frasi intere da 7 a 16 parole.
     Per ogni frase scrivi una riga sola: F2) la frase nuova
