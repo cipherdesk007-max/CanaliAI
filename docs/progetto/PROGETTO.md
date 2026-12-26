@@ -42,7 +42,7 @@ TELEFONO (decide sempre lui)
    -> [modello dentro] OCCHIO -> RIPARATORE (max 2 giri)
    -> SCHEDA DEL VIDEO  <- l'utente: "Fallo" o "cambia questa"
    -> VOCE -> TEMPI DELLE PAROLE -> LINEA DEL TEMPO
-   -> RESA per atti  (telefono, oppure Mac col cavo: mai meta' e meta')
+   -> RESA per atti  (telefono da solo, oppure telefono e Mac insieme col cavo: 3.8 bis)
    -> musica e unione -> CONTROLLO -> l'utente: "Programma" -> YOUTUBE
    -> REGISTRO e numeri dopo 7 giorni
 ```
@@ -152,7 +152,7 @@ Nessun rapporto lo copriva. Il programma c'e' gia' in `v3-uno/training/pc`.
 | Come saperlo | avviare "misura" di `fai_video.py`: scrive scheda grafica, ms a fotogramma, tempo della voce (LETTO) |
 | Come lavora | Chrome senza finestra apre la **stessa pagina** del telefono, 8 campioni, pezzi da 150 fotogrammi uniti senza ricomprimere |
 | Cavo | file in `Documents/lavori-mac`, scritti per intero e con impronta. Se il Mac tace 60 s il telefono si riprende il lavoro (LETTO, `PROTOCOLLO.md`) |
-| Lavoro diviso | **no**: un video lo fa una macchina sola. Perche': due schede grafiche e due codificatori possono dare colori diversi a meta' video |
+| Lavoro diviso | **si', deciso dall'utente il 26/12**: vedi 3.8 bis (la vecchia scelta "una macchina sola per video" non vale piu') |
 | Stesso aspetto | da provare: 10 fotogrammi, telefono contro Mac, differenza media sotto 2 su 255 (IPOTESI) e nessuna differenza a occhio |
 | Cavo vero con iOS 27 | **mai provato**. `pymobiledevice3` cita iOS 27 ma il README non parla della via file che usiamo noi (LETTO) |
 | Aggiornamenti | Chrome dalla 151 chiede macOS 13 ([9to5Mac](https://9to5mac.com/2026/01/12/google-chrome-151-to-drop-support-for-macos-12-monterey/), LETTO-estratto): prima o poi lascera' anche Ventura. **Fissare una versione** di Chrome for Testing |
@@ -160,6 +160,18 @@ Nessun rapporto lo copriva. Il programma c'e' gia' in `v3-uno/training/pc`.
 | Addestramento | del 4B, no: si fa altrove |
 
 Il Mac e' un **aiuto facoltativo**. Nessun obiettivo dipende da lui finche' "misura" non dice che e' almeno un quinto piu' veloce del telefono caldo.
+
+### 3.8 bis Telefono e Mac insieme (richiesta dell'utente, 26/12, vince su tutto il resto di questo documento)
+Col cavo collegato lavorano **tutti e due**, per fare prima. Senza cavo il telefono fa tutto da solo.
+- **Piu' video in coda:** uno per macchina, nello stesso momento; chi finisce prende il prossimo. Mentre il Mac disegna, il telefono scrive, fa la voce o disegna un altro video.
+- **Un video solo:** si divide per **atti interi**, mai dentro un atto (il cambio cade su un taglio). Vale solo se la prova dei 10 fotogrammi uguali passa su quelle due macchine; la prova la fa l'app da sola al primo collegamento e la ripete se cambia versione. Se non passa, quel video lo fa la macchina piu' veloce e l'altra va avanti con il prossimo.
+- **Quanto a ciascuno:** in base ai tempi veri misurati, non a meta'. Se il Mac e' lento gli si danno meno atti; mai aspettare la macchina lenta: chi e' libero si riprende l'atto non ancora cominciato.
+- **Cavo staccato o Mac muto 60 s:** il telefono si riprende gli atti mancanti, quelli finiti restano.
+- **Qualita':** mai sotto la soglia di 3.4 col solo telefono: ci mette di piu', non viene peggio. Col Mac il tempo guadagnato si puo' spendere in piu' campioni, uguali per tutto il video.
+- L'addestramento sul Mac si ferma o rallenta mentre c'e' un video da fare.
+- A schermo: chi sta facendo cosa ("Mac: atto 3 - Telefono: voce del prossimo video").
+
+---
 
 ### 3.9 LiveContainer e i dati dell'utente
 LETTO nel [README](https://github.com/LiveContainer/LiveContainer): i permessi dell'app ospite non passano a chi la ospita; niente estensioni; niente notifiche dalla rete; le app ospiti non sono isolate fra loro; 128 gruppi di portachiavi dati a caso ai contenitori.
