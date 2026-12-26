@@ -21,6 +21,8 @@ extension Catalogo {
         }
         return si.isEmpty ? nil : Self.affermate(frase, si).first
     }
+    /// "la temperatura a cui l'acqua gela": nomi di misure.
+    private static let misure: Set<String> = ["temperatura", "pressione", "velocita", "punto", "quota", "profondita", "altezza", "distanza"]
     /// Delle parole a questi posti, quelle che la frase non nega. "Non" vale fino alla virgola, a un "ma", o a "e lo/la/li/le/si" ("non assorbe il verde e lo riflette").
     static func affermate(_ frase: String, _ posti: [Int]) -> [Int] {
         var w: [String] = [], pausa: Set<Int> = []
@@ -34,8 +36,12 @@ extension Catalogo {
         return posti.filter { i in
             guard i < w.count else { return true }
             let a = inizio(i)
+            // "abbassa la temperatura a cui l'acqua gela": e' una misura, l'acqua qui non sta gelando
+            if (a..<i).contains(where: { k in k >= 2 && ["cui", "quale"].contains(w[k]) && ["a", "alla", "al"].contains(w[k - 1]) && Self.misure.contains(w[k - 2]) }) { return false }
             return !(a..<i).contains { k in
-                switch w[k] {
+                // "impediscono loro di legarsi": non si legano
+                if w[k].hasPrefix("impedi") { return w[k..<i].contains("di") || w[k..<i].contains("che") }
+                return switch w[k] {
                 case "non": !(k + 1 < w.count && ["solo", "soltanto"].contains(w[k + 1]))
                 case "mai", "ne": true
                 case "senza": i - k <= 4

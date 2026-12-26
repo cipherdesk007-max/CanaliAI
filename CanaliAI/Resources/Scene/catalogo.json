@@ -1,6 +1,6 @@
 {
  "versione": 1,
- "impronta": "108308f2edfc7257",
+ "impronta": "91177851d5549a44",
  "piani": {
   "intero": {
    "copre": 0.25
@@ -1468,23 +1468,7 @@
     },
     "appannamento": {
      "dice": "velo di goccioline",
-     "parole": [
-      "goccioline",
-      "vapore",
-      "umidita",
-      "condensa",
-      "appannato",
-      "appannati"
-     ],
-     "dicono": {
-      "condensa": [
-       "appann",
-       "goccioline",
-       "bagna"
-      ]
-     },
      "eventi": {
-      "condensa": {},
       "riempie": {
        "livello": {
         "tipo": "numero",
@@ -2578,7 +2562,7 @@
      "pochi raggi e granelli ingranditi al posto di tutti"
     ],
     "fonti": [],
-    "controllata": null
+    "controllata": ""
    },
    "spiega": true
   },
@@ -2651,16 +2635,12 @@
      "dicono": {
       "stringe": [
        "chiud",
-       "rimpicciol",
-       "stretta",
-       "piccola"
+       "rimpicciol"
       ],
       "gonfia": [
-       "allarg",
-       "dilat",
        "apre",
        "aprono",
-       "grande"
+       "ingrand"
       ]
      }
     },
@@ -2740,8 +2720,11 @@
      "colori scelti per distinguere le parti",
      "i raggi sono pochi e ingranditi"
     ],
-    "fonti": [],
-    "controllata": null
+    "fonti": [
+     "https://www.ncbi.nlm.nih.gov/books/NBK537180/",
+     "https://www.ncbi.nlm.nih.gov/books/NBK381/"
+    ],
+    "controllata": "2026-12-26"
    },
    "spiega": true
   },
@@ -2986,7 +2969,7 @@
      "molecole ingrandite e poche"
     ],
     "fonti": [],
-    "controllata": null
+    "controllata": ""
    },
    "spiega": true
   },
@@ -3068,10 +3051,8 @@
      ],
      "dicono": {
       "arriccia": [
-       "cresc",
        "ripieg",
-       "pieg",
-       "spiral",
+       "piega",
        "arrotol"
       ],
       "raddrizza": [
@@ -3099,9 +3080,9 @@
      ],
      "dicono": {
       "unisce": [
-       "leg",
+       "lega",
        "aggan",
-       "tir",
+       "tira",
        "collega"
       ]
      }
@@ -3158,10 +3139,14 @@
    "scheda_visiva": {
     "semplificato": [
      "colori scelti per distinguere le parti",
-     "i legami sono disegnati enormemente ingranditi"
+     "i legami sono disegnati enormemente ingranditi",
+     "la forma del capello dipende soprattutto dal follicolo: i legami sono solo una parte della spiegazione"
     ],
-    "fonti": [],
-    "controllata": null
+    "fonti": [
+     "https://pubmed.ncbi.nlm.nih.gov/15840091/",
+     "https://library.scconline.org/v072nSE/28"
+    ],
+    "controllata": "2026-12-26"
    },
    "spiega": true
   },
@@ -3275,7 +3260,7 @@
      "colori scelti per distinguere le parti"
     ],
     "fonti": [],
-    "controllata": null
+    "controllata": ""
    },
    "spiega": true
   },
@@ -3399,7 +3384,7 @@
      "velocita rallentata"
     ],
     "fonti": [],
-    "controllata": null
+    "controllata": ""
    },
    "spiega": true
   },
@@ -3537,7 +3522,7 @@
      "cellula ridotta rispetto al virus"
     ],
     "fonti": [],
-    "controllata": null
+    "controllata": ""
    },
    "spiega": true
   },
@@ -3677,7 +3662,7 @@
      "l'antibiotico e' disegnato come piccole capsule"
     ],
     "fonti": [],
-    "controllata": null
+    "controllata": ""
    },
    "spiega": true
   },
@@ -3751,7 +3736,7 @@
      "colori scelti per distinguere le parti"
     ],
     "fonti": [],
-    "controllata": null
+    "controllata": ""
    },
    "spiega": false
   },
@@ -3889,7 +3874,7 @@
      "colori scelti per distinguere le parti"
     ],
     "fonti": [],
-    "controllata": null
+    "controllata": ""
    },
    "spiega": true
   },
@@ -3963,7 +3948,7 @@
      "colori scelti per distinguere le parti"
     ],
     "fonti": [],
-    "controllata": null
+    "controllata": ""
    },
    "spiega": false
   },
@@ -4036,7 +4021,7 @@
      "colori scelti per distinguere le parti"
     ],
     "fonti": [],
-    "controllata": null
+    "controllata": ""
    },
    "spiega": false
   },
@@ -4112,7 +4097,7 @@
      "nucleo enormemente ingrandito"
     ],
     "fonti": [],
-    "controllata": null
+    "controllata": ""
    },
    "spiega": false
   },
@@ -4291,7 +4276,7 @@
      "colori scelti per distinguere le parti"
     ],
     "fonti": [],
-    "controllata": null
+    "controllata": ""
    },
    "spiega": true
   },
@@ -4375,7 +4360,7 @@
      "colori scelti per distinguere le parti"
     ],
     "fonti": [],
-    "controllata": null
+    "controllata": ""
    },
    "spiega": false
   },
@@ -4479,7 +4464,7 @@
      "spessore del velo ingrandito"
     ],
     "fonti": [],
-    "controllata": null
+    "controllata": ""
    },
    "spiega": true
   },
@@ -4602,7 +4587,7 @@
      "atomi disegnati come aghetti"
     ],
     "fonti": [],
-    "controllata": null
+    "controllata": ""
    },
    "spiega": true
   },
@@ -4684,7 +4669,7 @@
      "pochi raggi disegnati al posto di tutta la luce"
     ],
     "fonti": [],
-    "controllata": null
+    "controllata": ""
    },
    "spiega": true
   },
@@ -4744,8 +4729,7 @@
        "cresc",
        "attacc",
        "congel",
-       "ghiacc",
-       "form",
+       "forma",
        "svilupp",
        "ramific",
        "allung"
@@ -4798,8 +4782,11 @@
      "colori scelti per distinguere le parti",
      "le molecole di vapore sono ingrandite"
     ],
-    "fonti": [],
-    "controllata": null
+    "fonti": [
+     "https://arxiv.org/abs/2106.09809",
+     "https://physicsworld.com/a/the-enigmatic-snowflake/"
+    ],
+    "controllata": "2026-12-26"
    },
    "spiega": true
   },
@@ -5017,7 +5004,7 @@
      "la Terra bitorzoluta di partenza non e mai esistita cosi: serve a far vedere che cosa fa la gravita"
     ],
     "fonti": [],
-    "controllata": null
+    "controllata": ""
    },
    "spiega": true
   },
@@ -5058,22 +5045,19 @@
      },
      "parole": [
       "fase",
-      "mezza luna",
+      "fasi",
       "spicchio",
-      "luna piena",
-      "luna nuova",
       "orbita",
-      "faccia illuminata",
-      "parte illuminata"
+      "mese",
+      "attorno",
+      "intorno"
      ],
      "dicono": {
       "orbita": [
        "gira",
        "illumin",
-       "cambia forma",
-       "vediamo",
        "mostra",
-       "cresc"
+       "angol"
       ]
      }
     }
@@ -5122,8 +5106,11 @@
      "colori scelti per distinguere le parti",
      "Terra, Luna e distanza fra loro non sono in scala"
     ],
-    "fonti": [],
-    "controllata": null
+    "fonti": [
+     "https://spaceplace.nasa.gov/moon-phases/",
+     "https://science.nasa.gov/moon/moon-phases"
+    ],
+    "controllata": "2026-12-26"
    },
    "spiega": true
   },
@@ -5202,7 +5189,7 @@
      "colori scelti per distinguere le parti"
     ],
     "fonti": [],
-    "controllata": null
+    "controllata": ""
    },
    "spiega": true
   },
@@ -5254,7 +5241,7 @@
      "colori scelti per distinguere le parti"
     ],
     "fonti": [],
-    "controllata": null
+    "controllata": ""
    },
    "spiega": false
   },
@@ -5317,7 +5304,7 @@
      "colori scelti per distinguere le parti"
     ],
     "fonti": [],
-    "controllata": null
+    "controllata": ""
    },
    "spiega": false
   },
@@ -5371,7 +5358,7 @@
      "colori scelti per distinguere le parti"
     ],
     "fonti": [],
-    "controllata": null
+    "controllata": ""
    },
    "spiega": false
   },
@@ -5425,7 +5412,7 @@
      "aspetto da simulazione, colori scelti"
     ],
     "fonti": [],
-    "controllata": null
+    "controllata": ""
    },
    "spiega": false
   },
@@ -5604,7 +5591,7 @@
      "il disegno dei mari antichi e' un'ipotesi"
     ],
     "fonti": [],
-    "controllata": null
+    "controllata": ""
    },
    "spiega": true
   },
@@ -5724,7 +5711,7 @@
      "poche molecole, molto ingrandite"
     ],
     "fonti": [],
-    "controllata": null
+    "controllata": ""
    },
    "spiega": true
   },
@@ -5850,7 +5837,7 @@
      "molecole molto ingrandite e avvicinate"
     ],
     "fonti": [],
-    "controllata": null
+    "controllata": ""
    },
    "spiega": true
   },
@@ -6038,7 +6025,7 @@
      "gocce e cariche ingrandite"
     ],
     "fonti": [],
-    "controllata": null
+    "controllata": ""
    },
    "spiega": true
   },
@@ -6187,7 +6174,7 @@
      "lieviti e gas enormemente ingranditi"
     ],
     "fonti": [],
-    "controllata": null
+    "controllata": ""
    },
    "spiega": true
   },
@@ -6310,7 +6297,7 @@
      "ossigeno enormemente ingrandito"
     ],
     "fonti": [],
-    "controllata": null
+    "controllata": ""
    },
    "spiega": true
   },
@@ -6417,7 +6404,7 @@
      "ossigeno e acqua enormemente ingranditi"
     ],
     "fonti": [],
-    "controllata": null
+    "controllata": ""
    },
    "spiega": true
   },
@@ -6539,7 +6526,7 @@
      "molecole enormemente ingrandite"
     ],
     "fonti": [],
-    "controllata": null
+    "controllata": ""
    },
    "spiega": true
   },
@@ -6663,8 +6650,7 @@
      ],
      "dicono": {
       "propaga": [
-       "parte",
-       "part",
+       "parton",
        "arriva",
        "gener",
        "attravers",
@@ -6723,8 +6709,11 @@
      "le quattro camere sono messe sullo stesso piano",
      "il sangue povero di ossigeno e' disegnato blu: dal vero e' rosso scuro"
     ],
-    "fonti": [],
-    "controllata": null
+    "fonti": [
+     "https://www.nhlbi.nih.gov/health/heart/heart-beats",
+     "https://www.merckmanuals.com/home/heart-and-blood-vessel-disorders/biology-of-the-heart-and-blood-vessels/heart"
+    ],
+    "controllata": "2026-12-26"
    },
    "spiega": true
   },
@@ -6760,7 +6749,7 @@
      ],
      "dicono": {
       "scorre": [
-       "corr",
+       "corre",
        "passa",
        "veloc",
        "divid",
@@ -6768,12 +6757,11 @@
        "attravers"
       ],
       "devia": [
-       "spin",
+       "sping",
+       "spint",
        "piega",
-       "verso il basso",
        "butta",
-       "curva",
-       "giu"
+       "curva"
       ]
      }
     },
@@ -6794,18 +6782,17 @@
      ],
      "dicono": {
       "solleva": [
-       "spin",
+       "sping",
+       "spint",
        "regge",
-       "sost",
+       "sosten",
+       "sosti",
        "tien",
        "crea",
-       "alto",
-       "tir"
+       "tira"
       ],
       "attira": [
        "risucch",
-       "minor",
-       "bass",
        "abbass",
        "diminui"
       ]
@@ -6830,8 +6817,11 @@
      "dicono": {
       "solleva": [
        "decoll",
-       "vol",
-       "sal",
+       "vola",
+       "volo",
+       "sale",
+       "salgono",
+       "salire",
        "alza",
        "stacca",
        "regg",
@@ -6881,14 +6871,21 @@
    "parole": [
     "ala",
     "ali",
-    "volo",
-    "volare",
-    "vola",
-    "volano",
     "portanza",
     "decollo",
-    "decolla",
-    "decollare",
+    "aereo vola",
+    "aerei volano",
+    "aeroplano vola",
+    "aeroplani volano",
+    "aereo a volare",
+    "aerei a volare",
+    "vola un aereo",
+    "volano gli aerei",
+    "aereo decolla",
+    "aerei decollano",
+    "aereo in volo",
+    "aereo sta in aria",
+    "aerei stanno in aria",
     "aliante",
     "alianti"
    ],
@@ -6904,8 +6901,11 @@
      "l'ala e' mostrata piu' inclinata che in crociera",
      "le strade dell'aria sono quelle di un'aria senza attrito"
     ],
-    "fonti": [],
-    "controllata": null
+    "fonti": [
+     "https://www.nasa.gov/aeronautics/aeronautics-stem/bga/equal-transit-theory-interactive/",
+     "https://arxiv.org/abs/2110.00690v1"
+    ],
+    "controllata": "2026-12-26"
    },
    "spiega": true
   },
@@ -6928,9 +6928,7 @@
      "dicono": {
       "galleggia": [
        "galleg",
-       "sta a galla",
-       "a galla",
-       "resta su"
+       "galla"
       ]
      }
     },
@@ -6948,13 +6946,10 @@
      ],
      "dicono": {
       "immerge": [
-       "entra",
        "affond",
        "scend",
        "immer",
-       "pesa",
-       "sposta",
-       "spost"
+       "sposta"
       ]
      }
     },
@@ -6972,10 +6967,10 @@
      ],
      "dicono": {
       "spinge": [
-       "spost",
-       "spin",
-       "occup",
-       "fa posto"
+       "sposta",
+       "sping",
+       "spint",
+       "occup"
       ]
      }
     },
@@ -6994,13 +6989,12 @@
      ],
      "dicono": {
       "solleva": [
-       "spin",
+       "sping",
+       "spint",
        "regg",
        "sosten",
        "tien",
-       "alto",
-       "uguagl",
-       "pari"
+       "uguagl"
       ]
      }
     },
@@ -7035,8 +7029,6 @@
      "dicono": {
       "immerge": [
        "affond",
-       "fondo",
-       "cola",
        "scend"
       ]
      }
@@ -7086,8 +7078,8 @@
     "traghetto",
     "traghetti",
     "transatlantico",
-    "galleggiare",
-    "galleggiamento",
+    "portaerei",
+    "petroliera",
     "archimede"
    ],
    "giro": [
@@ -7102,8 +7094,11 @@
      "la nave e' piu' corta e alta del vero",
      "l'acqua e' tagliata sullo stesso piano della nave"
     ],
-    "fonti": [],
-    "controllata": null
+    "fonti": [
+     "https://openstax.org/books/college-physics-ap-courses-2e/pages/11-7-archimedes-principle",
+     "https://manoa.hawaii.edu/exploringourfluidearth/node/148"
+    ],
+    "controllata": "2026-12-26"
    },
    "spiega": true
   },
@@ -7139,11 +7134,7 @@
      ],
      "dicono": {
       "evapora": [
-       "vapore",
        "scald",
-       "umid",
-       "energi",
-       "carbur",
        "aliment"
       ]
      }
@@ -7163,11 +7154,12 @@
      ],
      "dicono": {
       "solleva": [
-       "sal",
+       "sale",
+       "salgono",
+       "salire",
+       "salendo",
        "alza",
-       "risal",
-       "alto",
-       "su"
+       "risal"
       ]
      }
     },
@@ -7187,12 +7179,11 @@
      ],
      "dicono": {
       "scorre": [
-       "gir",
+       "gira",
        "ruot",
        "soffi",
        "richiam",
        "risucch",
-       "corr",
        "devi",
        "vortic",
        "avvit"
@@ -7288,8 +7279,11 @@
      "gira in senso antiorario, come nel nostro emisfero",
      "il vapore e' invisibile: qui e' disegnato con palline azzurre"
     ],
-    "fonti": [],
-    "controllata": null
+    "fonti": [
+     "https://earthobservatory.nasa.gov/features/Hurricanes/hurricanes_2.php",
+     "https://www.aoml.noaa.gov/hrd/tcfaq/A11.html"
+    ],
+    "controllata": "2026-12-26"
    },
    "spiega": true
   },
@@ -7327,10 +7321,10 @@
      ],
      "dicono": {
       "unisce": [
-       "leg",
-       "form",
+       "lega",
+       "forma",
        "dispon",
-       "ordin",
+       "ordina",
        "incastr",
        "string",
        "diventa",
@@ -7358,10 +7352,10 @@
      "dicono": {
       "spinge": [
        "schiacc",
-       "prem",
-       "compr",
-       "pression",
-       "spin"
+       "preme",
+       "premon",
+       "comprim",
+       "compress"
       ]
      }
     },
@@ -7433,10 +7427,8 @@
    "parole": [
     "diamante",
     "diamanti",
-    "brillante",
-    "brillanti",
-    "gemma",
-    "gemme"
+    "pietra preziosa",
+    "pietre preziose"
    ],
    "giro": [
     "facce",
@@ -7449,8 +7441,11 @@
      "gli atomi sono palline ingrandite miliardi di volte",
      "si vede un pezzetto del reticolo"
     ],
-    "fonti": [],
-    "controllata": null
+    "fonti": [
+     "https://gia.edu/gems-gemology/winter-2018-how-do-diamonds-form-in-the-deep-earth",
+     "https://link.springer.com/10.1007/s40766-023-00045-6"
+    ],
+    "controllata": "2026-12-26"
    },
    "spiega": true
   },
@@ -7487,10 +7482,9 @@
      "dicono": {
       "colpisce": [
        "cadd",
-       "cad",
+       "cade",
+       "cadut",
        "schiant",
-       "impatt",
-       "precipit",
        "esplo",
        "colp",
        "arriv"
@@ -7520,11 +7514,10 @@
        "avvol",
        "oscur",
        "riemp",
-       "copr",
        "invad",
-       "bui",
        "spars",
-       "alz"
+       "alza",
+       "alzo"
       ]
      }
     },
@@ -7544,14 +7537,9 @@
      ],
      "dicono": {
       "blocca": [
-       "ferm",
-       "blocc",
-       "imped",
+       "ferma",
        "oscur",
-       "non pass",
-       "non arriv",
-       "raffredd",
-       "spar"
+       "spari"
       ]
      }
     },
@@ -7622,10 +7610,8 @@
     "dinosauri",
     "tirannosauro",
     "tirannosauri",
-    "t-rex",
-    "estinzione",
-    "meteorite",
-    "asteroide"
+    "rex",
+    "cretaceo"
    ],
    "giro": [
     "testa",
@@ -7640,8 +7626,11 @@
      "i continenti sono quelli di oggi",
      "i colori della pelle non si conoscono: sono scelti"
     ],
-    "fonti": [],
-    "controllata": null
+    "fonti": [
+     "https://www.amnh.org/explore/news-blogs/t-rex-centennial",
+     "https://link.springer.com/10.1038/s43017-022-00283-y"
+    ],
+    "controllata": "2026-12-26"
    },
    "spiega": true
   },
@@ -7680,10 +7669,10 @@
       "riempie": [
        "accumul",
        "raccogl",
-       "fond",
-       "riemp",
-       "form",
-       "sciol"
+       "fonde",
+       "fondon",
+       "forma",
+       "sciogl"
       ]
      }
     },
@@ -7702,10 +7691,12 @@
      ],
      "dicono": {
       "solleva": [
-       "sal",
+       "sale",
+       "salgono",
+       "salire",
        "risal",
-       "spin",
-       "spinge",
+       "sping",
+       "spint",
        "legger"
       ]
      }
@@ -7727,9 +7718,9 @@
      "dicono": {
       "gonfia": [
        "bolle",
-       "press",
+       "pression",
        "aument",
-       "spin",
+       "sping",
        "liber",
        "ingrand"
       ]
@@ -7783,7 +7774,8 @@
       "scorre": [
        "scend",
        "cola",
-       "corr"
+       "colano",
+       "corre"
       ]
      }
     }
@@ -7842,8 +7834,11 @@
      "la camera del magma e' molto piu' vicina e grande del vero",
      "gli strati del monte sono un disegno"
     ],
-    "fonti": [],
-    "controllata": null
+    "fonti": [
+     "https://www.usgs.gov/faqs/how-do-volcanoes-erupt",
+     "https://www.nps.gov/subjects/volcanoes/volcanic-eruptions.htm"
+    ],
+    "controllata": "2026-12-26"
    },
    "spiega": true
   },
@@ -7867,9 +7862,8 @@
       "stringe": [
        "contra",
        "accorc",
-       "tir",
-       "lavor",
-       "tend"
+       "tira",
+       "lavora"
       ]
      }
     },
@@ -7890,12 +7884,12 @@
      ],
      "dicono": {
       "scorre": [
-       "sciv",
+       "scivol",
        "accorc",
        "contra",
        "avvicin",
        "sovrappo",
-       "tir"
+       "tira"
       ]
      }
     },
@@ -7992,8 +7986,11 @@
      "colori scelti per distinguere le parti",
      "pochi filamenti, ingranditi milioni di volte"
     ],
-    "fonti": [],
-    "controllata": null
+    "fonti": [
+     "https://www.ncbi.nlm.nih.gov/books/NBK537140/",
+     "https://www.nature.com/scitable/topicpage/the-sliding-filament-theory-of-muscle-contraction-14567666/"
+    ],
+    "controllata": "2026-12-26"
    },
    "spiega": true
   },
@@ -8016,11 +8013,9 @@
      "dicono": {
       "cuoce": [
        "bianc",
-       "cuoc",
-       "cott",
        "solid",
-       "sod",
-       "cambia"
+       "sodo",
+       "soda"
       ]
      }
     },
@@ -8040,10 +8035,9 @@
       "cuoce": [
        "bianc",
        "solid",
-       "sod",
-       "opac",
-       "cambia",
-       "diventa"
+       "sodo",
+       "soda",
+       "opac"
       ]
      }
     },
@@ -8077,15 +8071,16 @@
      ],
      "dicono": {
       "apre": [
-       "sroto",
+       "srotolan",
+       "srotolar",
        "apron",
        "svolg",
        "disfa",
-       "denatur",
-       "sciol"
+       "denatur"
       ],
       "unisce": [
-       "leg",
+       "lega",
+       "attacca",
        "intrecci",
        "aggrov",
        "rete",
@@ -8111,9 +8106,7 @@
      ],
      "dicono": {
       "scalda": [
-       "cald",
-       "calor",
-       "grad"
+       "scald"
       ]
      }
     }
@@ -8162,8 +8155,11 @@
      "colori scelti per distinguere le parti",
      "poche proteine, ingrandite milioni di volte e disegnate come catene"
     ],
-    "fonti": [],
-    "controllata": null
+    "fonti": [
+     "https://annex.exploratorium.edu/cooking/eggs/eggscience.html",
+     "https://news.ncsu.edu/2019/01/why-do-egg-whites-turn-white-when-you-cook-them"
+    ],
+    "controllata": "2026-12-26"
    },
    "spiega": true
   },
@@ -8185,11 +8181,14 @@
      },
      "dicono": {
       "solleva": [
-       "sal",
+       "sale",
+       "salgono",
+       "salire",
        "alza",
        "decoll",
-       "vol",
-       "spin",
+       "vola",
+       "volo",
+       "sping",
        "galleg"
       ]
      }
@@ -8238,10 +8237,7 @@
      ],
      "dicono": {
       "scalda": [
-       "muov",
-       "veloc",
-       "agit",
-       "cald"
+       "agita"
       ]
      }
     },
@@ -8314,8 +8310,11 @@
      "l'aria e' disegnata con poche palline ingrandite",
      "il cesto e' piccolo come dal vero, la fiamma piu' grande"
     ],
-    "fonti": [],
-    "controllata": null
+    "fonti": [
+     "https://howthingsfly.si.edu/ask-an-explainer/how-does-hot-air-balloon-fly",
+     "https://www.grc.nasa.gov/WWW/k-12/TRC/Aeronautics/Hot_Air_Balloon.html"
+    ],
+    "controllata": "2026-12-26"
    },
    "spiega": true
   },
@@ -8346,9 +8345,7 @@
      "parole": [
       "raggio",
       "raggi",
-      "sole",
-      "luce bianca",
-      "luce del sole"
+      "sole"
      ],
      "dicono": {
       "attraversa": [
@@ -8399,12 +8396,11 @@
      ],
      "dicono": {
       "separa": [
-       "esc",
-       "apr",
+       "esce",
+       "escono",
+       "aprono",
        "ventagl",
-       "divers",
-       "sparpagl",
-       "angol"
+       "sparpagl"
       ]
      }
     },
@@ -8424,11 +8420,10 @@
      ],
      "dicono": {
       "forma": [
-       "vedi",
        "vediamo",
        "appar",
        "compar",
-       "form",
+       "forma",
        "disegn"
       ]
      }
@@ -8464,9 +8459,7 @@
    "parole": [
     "arcobaleno",
     "arcobaleni",
-    "goccia d'acqua",
     "goccia di pioggia",
-    "gocce d'acqua",
     "gocce di pioggia"
    ],
    "giro": [
@@ -8481,8 +8474,167 @@
      "la separazione dei colori e' esagerata, se no non si vedrebbe",
      "sei colori al posto di infinite sfumature"
     ],
-    "fonti": [],
-    "controllata": null
+    "fonti": [
+     "https://www.weather.gov/fgz/Rainbow",
+     "https://metoffice.gov.uk/learning/optics/rainbows/how-are-rainbows-formed"
+    ],
+    "controllata": "2026-12-26"
+   },
+   "spiega": true
+  },
+  "vetro_appannato": {
+   "stato": "pronto",
+   "unita": "",
+   "scala_vera": false,
+   "tinta_su": "la parte nominata",
+   "parametri": {},
+   "modelli": {},
+   "parti": {
+    "insieme": {
+     "dice": "tutto il soggetto",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {}
+     }
+    },
+    "vapore": {
+     "dice": "il vapore dell'aria calda che tocca il vetro freddo",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "condensa": {}
+     },
+     "parole": [
+      "umidita",
+      "aria",
+      "molecole",
+      "respiro",
+      "fiato"
+     ],
+     "dicono": {
+      "condensa": [
+       "raffredd",
+       "tocca",
+       "incontr",
+       "trasform",
+       "diventa"
+      ]
+     }
+    },
+    "goccioline": {
+     "dice": "le goccioline sul vetro",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "forma": {},
+      "scorre": {}
+     },
+     "parole": [
+      "gocce",
+      "gocciolina",
+      "acqua",
+      "condensa"
+     ],
+     "dicono": {
+      "forma": [
+       "deposit",
+       "attacc",
+       "ingrand",
+       "unisc",
+       "cresc"
+      ],
+      "scorre": [
+       "cola",
+       "colano",
+       "scend",
+       "scivol",
+       "cadono"
+      ]
+     }
+    },
+    "vetro": {
+     "dice": "il vetro della finestra",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "condensa": {},
+      "evapora": {}
+     },
+     "parole": [
+      "vetri",
+      "finestra",
+      "finestre",
+      "specchio",
+      "velo",
+      "nebbia"
+     ],
+     "dicono": {
+      "condensa": [
+       "appann",
+       "opac",
+       "bianc"
+      ],
+      "evapora": [
+       "asciug",
+       "spari",
+       "scompa"
+      ]
+     }
+    }
+   },
+   "stati": {},
+   "piani": [
+    "intero",
+    "medio",
+    "macro"
+   ],
+   "ambienti": {
+    "vuoto": [
+     "studio_nero",
+     "studio_freddo",
+     "studio_caldo"
+    ]
+   },
+   "ancore": [
+    "insieme",
+    "vapore",
+    "goccioline",
+    "vetro"
+   ],
+   "misure": {},
+   "esagera": {},
+   "non_sa": [
+    "persone",
+    "altri casi della stessa famiglia"
+   ],
+   "dice": "un vetro di finestra che si appanna: dentro caldo, fuori freddo",
+   "parole": [
+    "appannato",
+    "appannati",
+    "appanna",
+    "appannano",
+    "appannarsi"
+   ],
+   "giro": [
+    "vapore",
+    "goccioline",
+    "vetro"
+   ],
+   "scheda_visiva": {
+    "semplificato": [
+     "colori scelti per distinguere le parti",
+     "il vapore vero e' invisibile: le palline sono molecole enormemente ingrandite",
+     "poche gocce, piu grandi del vero"
+    ],
+    "fonti": [
+     "https://andersenwindows.com/ideas-and-inspiration/blog/tips/window-condensation-101",
+     "https://www.ag.ndsu.edu/news/newsreleases/2008/jan-17-2008/window-condensation-a-relatively-common-problem"
+    ],
+    "controllata": "2026-12-26"
    },
    "spiega": true
   }

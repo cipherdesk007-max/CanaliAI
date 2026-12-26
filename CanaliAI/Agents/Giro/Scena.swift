@@ -189,7 +189,7 @@ struct Catalogo: Codable, Sendable {
     private static let dopoVocale: Set<String> = Set("re rsi to ta ti te ndo nte nti va vano sce scono zione zioni mento menti tura co ca ci che le li".split(separator: " ").map(String.init))
     private static let desinenze: Set<String> = Set("a e i o ie he hi are ere ire arsi ersi irsi ato ata ati ate uto uta uti ute ito ita iti ite ando endo ante ente anti enti ano ono iamo ava eva iva avano evano ivano isce iscono azione azioni izione izioni amento amenti imento imenti atura ico ica ici iche ale ali oso osa osi ose ina ino ini ismo ifero igno igna igni igne ita icita".split(separator: " ").map(String.init))
 
-    static let vaghe: Set<String> = ["luce", "colori", "strati", "gravita", "universo", "mondo"]
+    static let vaghe: Set<String> = ["luce", "colori", "strati", "gravita", "universo", "mondo", "nucleo"]
     /// I costruttori pronti che c'entrano con queste parole, dal piu' vicino.
     func adatti(_ testo: String) -> [String] {
         let w = ScriptParser.content(testo)
