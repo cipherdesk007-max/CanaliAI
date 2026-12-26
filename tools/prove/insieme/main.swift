@@ -111,11 +111,15 @@ final class Mondo {
         mac.passo(ora, sec)
         guard davanti || sec == ultimo + 1 else { return }          // dietro l'app e' ferma: fa solo il giro dei saluti
         let m = momento()
+        if !m.vivo { perso = sec }
         if let s = l.giro(m), let v = l.d.video(s.id), let a = v.atti.first(where: { $0.n == s.n }) {
             mano = (s, v.lavoro, 0, Double(a.quadri) * ms / 1000)
             if v.lungo, !m.vivo { lunghiSenzaMac += 1 }
             // dall'altra parte del cavo lo stanno disegnando adesso?
-            if mac.corso?.k == Chiave(lavoro: v.lavoro, n: s.n), mac.attaccato, mac.acceso { doppi.append("\(v.titolo)/\(s.n)") }
+            // (non conta il Mac appena riattaccato, ancora all'elenco vecchio, su un video che senza la prova delle immagini e' ormai tutto del
+            // telefono: quel suo atto non si potrebbe usare, e lo lascia al primo elenco che legge)
+            let superato = uguali != true && v.padrone == .telefono && m.letta < l.d.rev && sec - perso < 60
+            if !superato, m.vivo, mac.corso?.k == Chiave(lavoro: v.lavoro, n: s.n), mac.attaccato, mac.acceso { doppi.append("\(v.titolo)/\(s.n) al secondo \(sec), Mac muto da \(Int(m.silenzio)) s, letta \(m.letta) di \(l.d.rev), perso \(sec - perso) s fa") }
         }
         if mano != nil, mac.corso != nil { insieme += 1 }
         guard let c = mano, davanti else { return }
@@ -129,7 +133,7 @@ final class Mondo {
             mano = nil
         }
     }
-    var ultimo = -1
+    var ultimo = -1, perso = -1000
     func vai(dietro: Bool) { davanti = !dietro; if dietro { ultimo = sec; if let c = mano { l.lasciato(c.s, ora: ora); mano = nil } } }
     func chiudi() { mano = nil; l = LavoriInsieme(casa: casa, documenti: doc, impronta: impronta) }
     func finiti(_ ids: [String]? = nil) -> Bool { let c = l.d.coda.filter { ids?.contains($0.id) ?? true }; return !c.isEmpty && c.allSatisfy(\.finito) }
@@ -353,6 +357,7 @@ do {
         })
         w.mac.attaccato = true; w.vai(dietro: false); w.stanco = false; w.mac.lento = 1; w.corri(12000)
         if !w.finiti() || !w.aPosto() { male.append(seme) }
+        for x in w.doppi { print("  giornata \(seme): \(x)") }
         doppi += w.doppi.count; lunghi += w.lunghiSenzaMac
         if w.uguali != true { misti += w.l.d.coda.filter { w.di($0.id).count > 1 }.count }
     }
