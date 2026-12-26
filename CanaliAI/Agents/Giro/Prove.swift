@@ -184,6 +184,8 @@ extension Giro {
         let domanda = l.domanda.trimmingCharacters(in: CharacterSet(charactersIn: " ?.")) + "?"
         // una domanda, ma un'altra ("Perche' le foglie sono verdi?"): vale la tua
         if F[0].testo.hasSuffix("?"), Self.giaDetto(l.domanda, F[0].testo) < 0.7, Frasi.parole(domanda) <= ControlloScena.paroleGancio { F[0] = .init(testo: domanda, citate: []) }
+        // si comincia sempre con la domanda: se la sua e' stata scartata, o non c'era, si mette la tua
+        if !F[0].testo.hasSuffix("?"), !F.contains(where: { $0.testo.hasSuffix("?") }), Frasi.parole(domanda) <= ControlloScena.paroleGancio { F.insert(.init(testo: domanda, citate: []), at: 0); await log("Autore", "mancava la domanda, messa in cima") }
         // il modello ha chiuso con altro: si aggiunge la risposta dello Spiegatore, che poi passa gli stessi controlli delle altre
         let ris = l.spiegazione?.risposta ?? ""
         if !Frasi.risponde(F[F.count - 1].testo, domanda: l.domanda, risposta: ris), (6...ControlloScena.paroleFrase).contains(Frasi.parole(ris)), !F.contains(where: { Frasi.stessa($0.testo, ris) || Self.giaDetto(ris, $0.testo) >= 0.8 }) {
@@ -196,7 +198,9 @@ extension Giro {
             if let x = Frasi.difettiInPiu([r], domanda: l.domanda, risposta: "", ignote: ignote).detti.first(where: { $0.hasPrefix("la parola") }) { return (.init(perche: x.components(separatedBy: ":")[0], grave: true), p.schede) }
             if Frasi.senzaSenso(f.testo, prima: i > 0 ? F[i - 1].testo : nil, dopoTaglio: tagliata) { return (.init(perche: "da sola non si capisce di che cosa parla", grave: true), p.schede) }
             if i > 0, Frasi.riempitivo(f.testo, domanda: l.domanda) { return (.init(perche: "non spiega niente", grave: true), p.schede) }
-            if i > 1, (1..<i).contains(where: { Frasi.stessa(F[$0].testo, f.testo) }) { return (.init(perche: "ripete un'idea gia' detta", grave: true), p.schede) }
+            // stessa fonte e quasi le stesse parole, girate: "indispensabile per la crescita estiva" e "...per la crescita durante l'estate". L'ultima puo' riassumere
+            func girata(_ g: FraseDetta) -> Bool { i < F.count - 1 && !f.citate.isEmpty && Set(f.citate) == Set(g.citate) && ScriptParser.content(f.testo).count >= 4 && Self.giaDetto(f.testo, g.testo) >= 0.65 }
+            if i > 1, (1..<i).contains(where: { Frasi.stessa(F[$0].testo, f.testo) || girata(F[$0]) }) { return (.init(perche: "ripete un'idea gia' detta", grave: true), p.schede) }
             return (p.problema.map { .init(perche: $0, grave: p.certo) }, p.schede)
         }
         /// La frase controllata dal codice, gia' col "probabilmente" se la fonte lo dice come ipotesi.

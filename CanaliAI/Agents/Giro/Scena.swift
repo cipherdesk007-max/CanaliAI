@@ -228,7 +228,8 @@ struct Catalogo: Codable, Sendable {
     }
     func nonSo(_ cosa: String) -> String {
         let q = cosa.trimmingCharacters(in: CharacterSet(charactersIn: " .?!\""))
-        return pronti.isEmpty ? "Non so mostrare \(q): in questa versione non c'e' ancora nessun soggetto 3D pronto." : "Non so mostrare \(q). Posso mostrare: \(elenco)."
+        let nomi = pronti.compactMap { costruttori[$0]?.parole.first }.reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }
+        return pronti.isEmpty ? "Non so mostrare \(q): in questa versione non c'e' ancora nessun soggetto 3D pronto." : "Non so mostrare \(q). Posso mostrare: \(nomi.joined(separator: ", "))."
     }
 }
 

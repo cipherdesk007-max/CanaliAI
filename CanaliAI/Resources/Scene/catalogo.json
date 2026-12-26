@@ -1,6 +1,6 @@
 {
  "versione": 1,
- "impronta": "f6490a0e8403d9b8",
+ "impronta": "86db86775be7780f",
  "piani": {
   "intero": {
    "copre": 0.25
@@ -2241,7 +2241,22 @@
       "avvicina": {},
       "allontana": {},
       "sorvola": {},
-      "accende": {}
+      "accende": {},
+      "solleva": {}
+     },
+     "parole": [
+      "peli",
+      "pelo"
+     ],
+     "dicono": {
+      "solleva": [
+       "tira",
+       "raddrizz",
+       "drizz",
+       "rizz",
+       "erig",
+       "eret"
+      ]
      }
     },
     "vasi": {

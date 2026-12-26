@@ -74,6 +74,11 @@ enum Frasi {
         if f.range(of: #"\b(?:su|in|di|da|a|per|con) (?:quest|quell)[aoie] (?:il|lo|la|i|gli|le|l|un|una|non|si|e|sono)\b"#, options: .regularExpression) != nil { return true }
         // "man mano che la clorofilla inizia": che cosa? Un verbo che vuole altro non chiude una frase
         if f.range(of: #"\b(?:inizia(?:no)?|comincia(?:no)?|produc(?:e|ono)|rend(?:e|ono)|provoca(?:no)?|permett(?:e|ono)|consent(?:e|ono)|contien(?:e|gono)|divent(?:a|ano)|fornisc(?:e|ono)|impedisc(?:e|ono)|riguarda(?:no)?)$"#, options: .regularExpression) != nil { return true }
+        // "La loro struttura...", "Il suo colore...": di chi, se prima non c'e' nessuno? "Loro" vuole anche piu' di uno
+        if let m = f.range(of: #"^(?:il|la|i|gli|le) (?:loro|suo|sua|suoi|sue)\b"#, options: .regularExpression) {
+            if prima == nil || dopoTaglio { return true }
+            if f[m].hasSuffix("loro"), prima?.hasSuffix("?") == true, !ScriptParser.words(prima ?? "").contains(where: { ["i", "gli", "le", "dei", "degli", "delle", "ai", "agli", "alle", "nei", "negli", "nelle"].contains($0) }) { return true }
+        }
         guard let r = f.range(of: #"^(?:quest[oaie]?|quell[oaie]?|quel|quei|tal[ei]|tutto quest[oa])\b['’ ]*"#, options: .regularExpression) else {
             return (prima == nil || dopoTaglio) && f.range(of: #"^(?:ess[oaie]|egli|ella)\b"#, options: .regularExpression) != nil
         }
