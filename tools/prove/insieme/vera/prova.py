@@ -43,16 +43,17 @@ class Vera(Insieme):
         self.cavo(collegato=True)
         self.parti()
         t0, tolto, casa = time.time(), None, self.home / "telefono"
-        p = subprocess.Popen(["stdbuf", "-oL", str(A.app), "--giro", str(self.docs), str(casa), str(SCENA), str(d), str(tel)], stdout=subprocess.PIPE, text=True)
+        p = subprocess.Popen(["stdbuf", "-oL", str(A.app), "--giro", str(self.docs), str(casa), str(SCENA), str(d), str(tel)], stdout=subprocess.PIPE, bufsize=0)
         os.set_blocking(p.stdout.fileno(), False)
-        righe, resto, tornato = [], "", False
-        while p.poll() is None or resto:
-            resto += p.stdout.read() or ""
+        righe, resto = [], ""
+        while True:
+            finita = p.poll() is not None
+            resto += (p.stdout.read() or b"").decode()
             *nuove, resto = resto.split("\n")
             for r in nuove:
                 righe.append(r)
                 print(r, flush=True)
-            if p.poll() is not None:
+            if finita:
                 break
             c = self.stato_atti().get("corso") or {}
             if A.stacca and tolto is None and c.get("progresso", 0) > 0.05:
@@ -60,8 +61,6 @@ class Vera(Insieme):
                 self.cavo(collegato=False)
                 print(f"{time.time() - t0:6.0f} s  CAVO STACCATO: il Mac era all'atto {c['n'] + 1}, {c['progresso'] * 100:.0f}%", flush=True)
             time.sleep(0.5)
-        for r in (p.stdout.read() or "").splitlines():
-            righe.append(r)
         self.assertEqual(p.returncode, 0)
         atti = [r.split(" ", 3)[1:] for r in righe if r.startswith("ATTO ")]
         print(f"finito in {time.time() - t0:.0f} s; atti: " + ", ".join(f"{int(n) + 1} {chi}" for n, chi, _ in atti))
