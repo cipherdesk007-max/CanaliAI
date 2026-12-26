@@ -1,0 +1,22 @@
+# Prova breve: unisce gli atti di un video dentro un iPhone simulato, senza compilare l'app.
+name: Unione degli atti
+on:
+  workflow_dispatch:
+  push:
+    branches: ["unione/**"]
+permissions:
+  contents: read
+jobs:
+  unione:
+    runs-on: macos-26
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          X=$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1); sudo xcode-select -s "$X/Contents/Developer"
+          python3 tools/telefono/crea_telefono.py "$(xcrun --sdk iphonesimulator --show-sdk-version)" /tmp/tel.txt | tee /tmp/env; T=$(tail -1 /tmp/env | cut -d= -f2)
+          xcrun simctl boot "$T" || true
+          V=$(xcrun --sdk iphonesimulator --show-sdk-version)
+          mkdir u && xcrun -sdk iphonesimulator swiftc -swift-version 5 -target "$(uname -m)-apple-ios$V-simulator" CanaliAI/Render/UnisciAtti.swift tools/telefono/unione/main.swift -o u/unione
+          xcrun simctl bootstatus "$T" -b | tail -1
+          xcrun simctl spawn "$T" "$PWD/u/unione" "$PWD/tools/telefono/unione/mac.mp4"

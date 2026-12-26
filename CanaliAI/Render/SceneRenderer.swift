@@ -392,5 +392,6 @@ enum Muxer {
         }
         export.shouldOptimizeForNetworkUse = true
         try await export.export(to: out, as: .mp4)
+        withExtendedLifetime((vAsset, aAsset)) {}      // la traccia non tiene vivo il suo file
     }
 }
