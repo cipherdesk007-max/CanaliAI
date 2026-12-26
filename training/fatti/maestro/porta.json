@@ -1,0 +1,1308 @@
+{
+"Come funziona la velocità di un razzo?": {
+"vera": {},
+"falsa": {
+"q": "Perché la velocità di un razzo dipende dalla velocità della luce?",
+"pr": "la velocità di un razzo dipende dalla velocità della luce",
+"n": "0",
+"k": 0
+}
+},
+"Come si formano le nebulose?": {
+"vera": {
+"q": "Come si formano le nebulose?",
+"pr": "si formano le nebulose",
+"n": "3",
+"k": 3,
+"si": "SÌ"
+},
+"falsa": {
+"q": "Perché le nebulose si formano per espansione gravitazionale del gas?",
+"pr": "le nebulose si formano per espansione gravitazionale del gas",
+"n": "0",
+"k": 0,
+"contro": "NO"
+}
+},
+"Come funziona l'effetto delay senza togliere le mani dalla chitarra?": {
+"vera": {},
+"falsa": {
+"q": "Perché il delay sostituisce sempre il suono originale invece di aggiungerlo?",
+"pr": "il delay sostituisce sempre il suono originale invece di aggiungerlo",
+"n": "0",
+"k": 0
+}
+},
+"Come resistono le palette alle alte temperature?": {
+"vera": {
+"q": "Come resistono le palette alle alte temperature?",
+"pr": "resistono le palette alle alte temperature",
+"n": "5",
+"k": 5,
+"si": "SÌ"
+},
+"falsa": {
+"q": "Perché le palette resistono alle alte temperature grazie ai rivestimenti ceramici.",
+"pr": "le palette resistono alle alte temperature grazie ai rivestimenti ceramici.",
+"n": "6",
+"k": 6,
+"si": "NON LO DICE",
+"contro": "NO"
+}
+},
+"Perché un sistema vibra senza forzante esterna?": {
+"vera": {
+"q": "Perché un sistema vibra senza forzante esterna?",
+"pr": "un sistema vibra senza forzante esterna",
+"n": "4",
+"k": 4,
+"si": "SÌ"
+},
+"falsa": {
+"q": "Perché un sistema vibra senza forzante esterna grazie a un'oscillazione smorzata?",
+"pr": "un sistema vibra senza forzante esterna grazie a un'oscillazione smorzata",
+"n": "0",
+"k": 0,
+"contro": "NO"
+}
+},
+"Come la ferrovia evita gli incidenti?": {
+"vera": {
+"q": "Come la ferrovia evita gli incidenti?",
+"pr": "la ferrovia evita gli incidenti",
+"n": "0",
+"k": 0
+},
+"falsa": {
+"q": "Perché la ferrovia affida la sicurezza alla mutua visibilità dei conducenti?",
+"pr": "la ferrovia affida la sicurezza alla mutua visibilità dei conducenti",
+"n": "0",
+"k": 0
+}
+},
+"Come si misura il profilo altimetrico di una regione?": {
+"vera": {
+"q": "Come si misura il profilo altimetrico di una regione?",
+"pr": "si misura il profilo altimetrico di una regione",
+"n": "10",
+"k": 10,
+"si": "SÌ"
+},
+"falsa": {
+"q": "Perché il profilo altimetrico si misura calcolando l'angolo di parallasse?",
+"pr": "il profilo altimetrico si misura calcolando l'angolo di parallasse",
+"n": "0",
+"k": 0,
+"contro": "NON LO DICE"
+}
+},
+"Come fanno le capriate a superare luci libere?": {
+"vera": {
+"q": "Come fanno le capriate a superare luci libere?",
+"pr": "le capriate riescono davvero a superare luci libere",
+"n": "4",
+"k": 4,
+"si": "SÌ"
+},
+"falsa": {
+"q": "Perché le capriate riducono la capacità portante delle travi semplici?",
+"pr": "le capriate riducono la capacità portante delle travi semplici",
+"n": "0",
+"k": 0,
+"contro": "NO"
+}
+},
+"Perché l'acciaio inossidabile non arrugginisce?": {
+"vera": {
+"q": "Perché l'acciaio inossidabile non arrugginisce?",
+"pr": "l'acciaio inossidabile non arrugginisce",
+"n": "0",
+"k": 0
+},
+"falsa": {
+"q": "Perché l'acciaio inossidabile non arrugginisce grazie all'azoto?",
+"pr": "l'acciaio inossidabile non arrugginisce grazie all'azoto",
+"n": "0",
+"k": 0
+}
+},
+"Come funziona il motore a reazione con la turbina?": {
+"vera": {},
+"falsa": {
+"q": "Perché la turbina estrae energia per alimentare il compressore, non il motore stesso?",
+"pr": "la turbina estrae energia per alimentare il compressore, non il motore stesso",
+"n": "8",
+"k": 8,
+"si": "SÌ"
+}
+},
+"Come si è formato l'universo trasparente?": {
+"vera": {
+"q": "Come si è formato l'universo trasparente?",
+"pr": "si è formato l'universo trasparente",
+"n": "10",
+"k": 10,
+"si": "SÌ"
+},
+"falsa": {
+"q": "Perché la radiazione di fondo prova che l'universo è sempre stato opaco?",
+"pr": "la radiazione di fondo prova che l'universo è sempre stato opaco",
+"n": "0",
+"k": 0,
+"contro": "NO"
+}
+},
+"Come funziona il Bluetooth per risparmiare energia?": {
+"vera": {},
+"falsa": {
+"q": "Perché Bluetooth usa segnali radio ad alta potenza per risparmiare energia?",
+"pr": "Bluetooth usa segnali radio ad alta potenza per risparmiare energia",
+"n": "0",
+"k": 0
+}
+},
+"Come funziona il sistema vestibolare per mantenere l'equilibrio?": {
+"vera": {},
+"falsa": {
+"q": "Perché i canali semicircolari indicano accelerazioni lineari?",
+"pr": "i canali semicircolari indicano accelerazioni lineari",
+"n": "0",
+"k": 0
+}
+},
+"Perché i monoliti di Göbekli Tepe sono senza testa?": {
+"vera": {
+"q": "Perché i monoliti di Göbekli Tepe sono senza testa?",
+"pr": "i monoliti di Göbekli Tepe sono senza testa",
+"n": "7",
+"k": 7,
+"si": "SÌ"
+},
+"falsa": {
+"q": "Perché i monoliti di Göbekli Tepe sono privi di teste?",
+"pr": "i monoliti di Göbekli Tepe sono privi di teste",
+"n": "7",
+"k": 7,
+"si": "SÌ",
+"contro": "SÌ"
+}
+},
+"Come il fulmine produce il suono del tuono?": {
+"vera": {
+"q": "Come il fulmine produce il suono del tuono?",
+"pr": "il fulmine produce il suono del tuono",
+"n": "1",
+"k": 1,
+"si": "SÌ"
+},
+"falsa": {
+"q": "Perché il tuono è causato dal vuoto prodotto dal fulmine?",
+"pr": "il tuono è causato dal vuoto prodotto dal fulmine",
+"n": "0",
+"k": 0,
+"contro": "NO"
+}
+},
+"Come funziona il water moderno per eliminare gli odori?": {
+"vera": {},
+"falsa": {
+"q": "Perché i water moderni usano sifoni asciutti per evitare odori?",
+"pr": "i water moderni usano sifoni asciutti per evitare odori",
+"n": "0",
+"k": 0
+}
+},
+"Come la bicicletta migliora il rendimento rispetto alla corsa?": {
+"vera": {
+"q": "Come la bicicletta migliora il rendimento rispetto alla corsa?",
+"pr": "la bicicletta migliora il rendimento rispetto alla corsa",
+"n": "6",
+"k": 6,
+"si": "SÌ"
+},
+"falsa": {
+"q": "Perché la bicicletta ha un rendimento minore della corsa a piedi?",
+"pr": "la bicicletta ha un rendimento minore della corsa a piedi",
+"n": "0",
+"k": 0,
+"contro": "NO"
+}
+},
+"Come il grafene cambia forma?": {
+"vera": {
+"q": "Come il grafene cambia forma?",
+"pr": "il grafene cambia forma",
+"n": "5",
+"k": 5,
+"si": "SÌ"
+},
+"falsa": {
+"q": "Perché il grafene perde flessibilità se si passa al doppio strato?",
+"pr": "il grafene perde flessibilità se si passa al doppio strato",
+"n": "0",
+"k": 0,
+"contro": "NON LO DICE"
+}
+},
+"Come l'orecchio percepisce il movimento del corpo?": {
+"vera": {
+"q": "Come l'orecchio percepisce il movimento del corpo?",
+"pr": "l'orecchio percepisce il movimento del corpo",
+"n": "6",
+"k": 6,
+"si": "SÌ"
+},
+"falsa": {
+"q": "Perché il sistema vestibolare è contenuto nell'orecchio medio?",
+"pr": "il sistema vestibolare è contenuto nell'orecchio medio",
+"n": "0",
+"k": 0,
+"contro": "NON LO DICE"
+}
+},
+"Come protegge la crittografia end-to-end i messaggi?": {
+"vera": {
+"q": "Come protegge la crittografia end-to-end i messaggi?",
+"pr": "protegge la crittografia end-to-end i messaggi",
+"n": "1",
+"k": 1,
+"si": "SÌ"
+},
+"falsa": {
+"q": "Perché i provider possono leggere i messaggi end-to-end?",
+"pr": "i provider possono leggere i messaggi end-to-end",
+"n": "0",
+"k": 0,
+"contro": "NO"
+}
+},
+"Come funziona un motore asincrono?": {
+"vera": {},
+"falsa": {
+"q": "Perché il rotore gira alla stessa velocità del campo magnetico dello statore?",
+"pr": "il rotore gira alla stessa velocità del campo magnetico dello statore",
+"n": "0",
+"k": 0
+}
+},
+"Come funziona l'ammortizzatore quando si estende?": {
+"vera": {},
+"falsa": {
+"q": "Perché l'olio esce dal cilindro interno durante l'estensione?",
+"pr": "l'olio esce dal cilindro interno durante l'estensione",
+"n": "6",
+"k": 6,
+"si": "SÌ"
+}
+},
+"Perché le barriere coralline sono rare lungo le coste occidentali?": {
+"vera": {
+"q": "Perché le barriere coralline sono rare lungo le coste occidentali?",
+"pr": "le barriere coralline sono rare lungo le coste occidentali",
+"n": "10",
+"k": 10,
+"si": "SÌ"
+},
+"falsa": {
+"q": "Perché le barriere coralline sono abbondanti lungo le coste occidentali?",
+"pr": "le barriere coralline sono abbondanti lungo le coste occidentali",
+"n": "10",
+"k": 10,
+"si": "NO",
+"contro": "NO"
+}
+},
+"Come funziona l'osmosi inversa per purificare l'acqua?": {
+"vera": {},
+"falsa": {
+"q": "Perché l'osmosi inversa forza il solvente da diluita a concentrata?",
+"pr": "l'osmosi inversa forza il solvente da diluita a concentrata",
+"n": "1",
+"k": 1,
+"si": "NO"
+}
+},
+"Come avviene un'eruzione vulcanica?": {
+"vera": {
+"q": "Come avviene un'eruzione vulcanica?",
+"pr": "avviene un'eruzione vulcanica",
+"n": "0",
+"k": 0
+},
+"falsa": {
+"q": "Perché la vulcanologia studia solo i terremoti e non i vulcani attivi?",
+"pr": "la vulcanologia studia solo i terremoti e non i vulcani attivi",
+"n": "0",
+"k": 0
+}
+},
+"Perché ci sono le stagioni sulla Terra?": {
+"vera": {
+"q": "Perché ci sono le stagioni sulla Terra?",
+"pr": "ci sono le stagioni sulla Terra",
+"n": "1",
+"k": 1,
+"si": "SÌ"
+},
+"falsa": {
+"q": "Perché la Terra ruota su un asse verticale senza inclinazione?",
+"pr": "la Terra ruota su un asse verticale senza inclinazione",
+"n": "0",
+"k": 0,
+"contro": "NON LO DICE"
+}
+},
+"Come funziona un quasar?": {
+"vera": {},
+"falsa": {
+"q": "Perché i quasar cessano di brillare quando il buco nero assorbe meno gas?",
+"pr": "i quasar cessano di brillare quando il buco nero assorbe meno gas",
+"n": "5",
+"k": 5,
+"si": "SÌ"
+}
+},
+"Come il common rail migliora la combustione?": {
+"vera": {
+"q": "Come il common rail migliora la combustione?",
+"pr": "il common rail migliora la combustione",
+"n": "7",
+"k": 7,
+"si": "SÌ"
+},
+"falsa": {
+"q": "Perché il common rail riduce le pressioni per una combustione meno uniforme?",
+"pr": "il common rail riduce le pressioni per una combustione meno uniforme",
+"n": "0",
+"k": 0,
+"contro": "NO"
+}
+},
+"Come si formano le cascate?": {
+"vera": {
+"q": "Come si formano le cascate?",
+"pr": "si formano le cascate",
+"n": "1",
+"k": 1,
+"si": "NO"
+},
+"falsa": {
+"q": "Perché le cascate si formano solo in ambiente pianeggiare?",
+"pr": "le cascate si formano solo in ambiente pianeggiare",
+"n": "0",
+"k": 0,
+"contro": "NO"
+}
+},
+"Come viene stampato in 3D con la resina liquida?": {
+"vera": {
+"q": "Come viene stampato in 3D con la resina liquida?",
+"pr": "viene stampato in 3D con la resina liquida",
+"n": "1",
+"k": 1,
+"si": "SÌ"
+},
+"falsa": {
+"q": "Perché la stampa in 3D con resina liquida può produrre oggetti metallici?",
+"pr": "la stampa in 3D con resina liquida può produrre oggetti metallici",
+"n": "0",
+"k": 0,
+"contro": "NO"
+}
+},
+"Come funziona il violino elettrico?": {
+"vera": {},
+"falsa": {
+"q": "Perché non usa il pick-up per amplificare il suono?",
+"pr": "non usa il pick-up per amplificare il suono",
+"n": "0",
+"k": 0
+}
+},
+"Perché le piante carnivore mangiano gli insetti?": {
+"vera": {
+"q": "Perché le piante carnivore mangiano gli insetti?",
+"pr": "le piante carnivore mangiano gli insetti",
+"n": "1",
+"k": 1,
+"si": "SÌ"
+},
+"falsa": {
+"q": "Perché le piante carnivore mangiano insetti per ottenere nutrienti in terreni fertili?",
+"pr": "le piante carnivore mangiano insetti per ottenere nutrienti in terreni fertili",
+"n": "0",
+"k": 0,
+"contro": "NO"
+}
+},
+"Perché il corpo del re era incollato al sarcofago?": {
+"vera": {
+"q": "Perché il corpo del re era incollato al sarcofago?",
+"pr": "il corpo del re era incollato al sarcofago",
+"n": "10",
+"k": 10,
+"si": "SÌ"
+},
+"falsa": {
+"q": "Perché il corpo era incollato al sarcofago per la mancanza di unguenti?",
+"pr": "il corpo era incollato al sarcofago per la mancanza di unguenti",
+"n": "0",
+"k": 0,
+"contro": "NO"
+}
+},
+"Come ha fatto a raggiungere 165 km/h?": {
+"vera": {
+"q": "Come ha fatto a raggiungere 165 km/h?",
+"pr": "ha fatto a raggiungere 165 km/h",
+"n": "9",
+"k": 9,
+"si": "SÌ"
+},
+"falsa": {
+"q": "Perché i materiali pesanti ne permettevano i 165 km/h?",
+"pr": "i materiali pesanti ne permettevano i 165 km/h",
+"n": "0",
+"k": 0,
+"contro": "NO"
+}
+},
+"Perché il violoncello ha le effe?": {
+"vera": {
+"q": "Perché il violoncello ha le effe?",
+"pr": "il violoncello ha le effe",
+"n": "2",
+"k": 2,
+"si": "SÌ"
+},
+"falsa": {
+"q": "Perché le effe servono a far entrare l'aria nel violoncello?",
+"pr": "le effe servono a far entrare l'aria nel violoncello",
+"n": "0",
+"k": 0,
+"contro": "NON LO DICE"
+}
+},
+"Come i ghiacciai creano crepacci e morene?": {
+"vera": {
+"q": "Come i ghiacciai creano crepacci e morene?",
+"pr": "i ghiacciai creano crepacci e morene",
+"n": "5",
+"k": 5,
+"si": "SÌ"
+},
+"falsa": {
+"q": "Perché l'attrito delle rocce impedisce lo scorrimento del ghiaccio verso valle?",
+"pr": "l'attrito delle rocce impedisce lo scorrimento del ghiaccio verso valle",
+"n": "0",
+"k": 0,
+"contro": "NO"
+}
+},
+"Come viene compressa la miscela nel motore Wankel?": {
+"vera": {
+"q": "Come viene compressa la miscela nel motore Wankel?",
+"pr": "viene compressa la miscela nel motore Wankel",
+"n": "6",
+"k": 6,
+"si": "SÌ"
+},
+"falsa": {
+"q": "Perché il rotore espande la camera prima della compressione?",
+"pr": "il rotore espande la camera prima della compressione",
+"n": "0",
+"k": 0,
+"contro": "NO"
+}
+},
+"Perché l'aria calda sale nell'effetto camino?": {
+"vera": {
+"q": "Perché l'aria calda sale nell'effetto camino?",
+"pr": "l'aria calda sale nell'effetto camino",
+"n": "5",
+"k": 5,
+"si": "SÌ"
+},
+"falsa": {
+"q": "Perché l'aria calda scende nell'effetto camino?",
+"pr": "l'aria calda scende nell'effetto camino",
+"n": "0",
+"k": 0,
+"contro": "NO"
+}
+},
+"Come si formano le coppie particella-antiparticella vicino ai buchi neri?": {
+"vera": {
+"q": "Come si formano le coppie particella-antiparticella vicino ai buchi neri?",
+"pr": "si formano le coppie particella-antiparticella vicino ai buchi neri",
+"n": "6",
+"k": 6,
+"si": "SÌ"
+},
+"falsa": {
+"q": "Perché l'orizzonte degli eventi distrugge le coppie particella-antiparticella invece di separarle?",
+"pr": "l'orizzonte degli eventi distrugge le coppie particella-antiparticella invece di separarle",
+"n": "0",
+"k": 0,
+"contro": "NO"
+}
+},
+"Come funziona la stabilità dei ponti a sbalzo?": {
+"vera": {},
+"falsa": {
+"q": "Perché le travi a sbalzo sono vincolate ad entrambe le estremità?",
+"pr": "le travi a sbalzo sono vincolate ad entrambe le estremità",
+"n": "0",
+"k": 0
+}
+},
+"Come i delfini risparmiano energia nuotando?": {
+"vera": {
+"q": "Come i delfini risparmiano energia nuotando?",
+"pr": "i delfini risparmiano energia nuotando",
+"n": "0",
+"k": 0
+},
+"falsa": {
+"q": "Perché i delfini nuotano sempre a bassa velocità per risparmiare energia?",
+"pr": "i delfini nuotano sempre a bassa velocità per risparmiare energia",
+"n": "0",
+"k": 0
+}
+},
+"Perché la penicillina perde efficacia contro molti batteri?": {
+"vera": {
+"q": "Perché la penicillina perde efficacia contro molti batteri?",
+"pr": "la penicillina perde efficacia contro molti batteri",
+"n": "5",
+"k": 5,
+"si": "SÌ"
+},
+"falsa": {
+"q": "Perché la penicillina perde efficacia contro molti batteri perché i batteri producono enzimi che la proteggono?",
+"pr": "la penicillina perde efficacia contro molti batteri perché i batteri producono enzimi che la proteggono",
+"n": "5",
+"k": 5,
+"si": "SÌ",
+"contro": "SÌ"
+}
+},
+"Perché l'attrito si verifica tra i materiali?": {
+"vera": {
+"q": "Perché l'attrito si verifica tra i materiali?",
+"pr": "l'attrito si verifica tra i materiali",
+"n": "1",
+"k": 1,
+"si": "SÌ"
+},
+"falsa": {
+"q": "Perché l'attrito è indipendente dal tipo di contatto tra i corpi?",
+"pr": "l'attrito è indipendente dal tipo di contatto tra i corpi",
+"n": "0",
+"k": 0,
+"contro": "NO"
+}
+},
+"Come si ricostruisce il processo di fabbricazione delle statue?": {
+"vera": {
+"q": "Come si ricostruisce il processo di fabbricazione delle statue?",
+"pr": "si ricostruisce il processo di fabbricazione delle statue",
+"n": "9",
+"k": 9,
+"si": "SÌ"
+},
+"falsa": {
+"q": "Perché il processo di fabbricazione è ricostruibile grazie alle statue ancora nella cava?",
+"pr": "il processo di fabbricazione è ricostruibile grazie alle statue ancora nella cava",
+"n": "9",
+"k": 9,
+"si": "SÌ",
+"contro": "SÌ"
+}
+},
+"Perché i crauti favoriscono la digestione?": {
+"vera": {
+"q": "Perché i crauti favoriscono la digestione?",
+"pr": "i crauti favoriscono la digestione",
+"n": "5",
+"k": 5,
+"si": "SÌ"
+},
+"falsa": {
+"q": "Perché i crauti rallentano la digestione?",
+"pr": "i crauti rallentano la digestione",
+"n": "0",
+"k": 0,
+"contro": "NO"
+}
+},
+"Come viene prodotta la vibrazione nella tromba?": {
+"vera": {
+"q": "Come viene prodotta la vibrazione nella tromba?",
+"pr": "viene prodotta la vibrazione nella tromba",
+"n": "10",
+"k": 10,
+"si": "SÌ"
+},
+"falsa": {
+"q": "Perché il musicista soffia aria nel bocchino senza far vibrare le labbra?",
+"pr": "il musicista soffia aria nel bocchino senza far vibrare le labbra",
+"n": "0",
+"k": 0,
+"contro": "NO"
+}
+},
+"Come funziona il cambio nelle auto ibride?": {
+"vera": {},
+"falsa": {
+"q": "Perché i motori elettrici richiedono un cambio complesso per variare i regimi?",
+"pr": "i motori elettrici richiedono un cambio complesso per variare i regimi",
+"n": "0",
+"k": 0
+}
+},
+"Perché si ionizzano gli atomi del meteoroide e le molecole atmosferiche?": {
+"vera": {
+"q": "Perché si ionizzano gli atomi del meteoroide e le molecole atmosferiche?",
+"pr": "si ionizzano gli atomi del meteoroide e le molecole atmosferiche",
+"n": "4",
+"k": 4,
+"si": "SÌ"
+},
+"falsa": {
+"q": "Perché non si ionizzano gli atomi del meteoroide e le molecole atmosferiche?",
+"pr": "non si ionizzano gli atomi del meteoroide e le molecole atmosferiche",
+"n": "0",
+"k": 0,
+"contro": "NO"
+}
+},
+"Perché il calcestruzzo della diga di Hoover si crepò?": {
+"vera": {
+"q": "Perché il calcestruzzo della diga di Hoover si crepò?",
+"pr": "il calcestruzzo della diga di Hoover si crepò",
+"n": "8",
+"k": 8,
+"si": "SÌ"
+},
+"falsa": {
+"q": "Perché il calcestruzzo della diga di Hoover si raffreddò durante la solidificazione?",
+"pr": "il calcestruzzo della diga di Hoover si raffreddò durante la solidificazione",
+"n": "8",
+"k": 8,
+"si": "SÌ",
+"contro": "SÌ"
+}
+},
+"Perché la chitarra elettrica non ha bisogno di una cassa di risonanza?": {
+"vera": {
+"q": "Perché la chitarra elettrica non ha bisogno di una cassa di risonanza?",
+"pr": "la chitarra elettrica non ha bisogno di una cassa di risonanza",
+"n": "6",
+"k": 6,
+"si": "SÌ"
+},
+"falsa": {
+"q": "Perché la chitarra elettrica ha bisogno di una cassa di risonanza?",
+"pr": "la chitarra elettrica ha bisogno di una cassa di risonanza",
+"n": "0",
+"k": 0,
+"contro": "NO"
+}
+},
+"Come fanno le piante xerofile ad assorbire acqua nel deserto?": {
+"vera": {
+"q": "Come fanno le piante xerofile ad assorbire acqua nel deserto?",
+"pr": "le piante xerofile riescono davvero a assorbire acqua nel deserto",
+"n": "9",
+"k": 9,
+"si": "SÌ"
+},
+"falsa": {
+"q": "Perché le xerofite chiudono gli stomi per assorbire più acqua dal suolo?",
+"pr": "le xerofite chiudono gli stomi per assorbire più acqua dal suolo",
+"n": "0",
+"k": 0,
+"contro": "NO"
+}
+},
+"Come funziona la ventilazione del motore elettrico?": {
+"vera": {},
+"falsa": {
+"q": "Perché i motori brushless non hanno magneti permanenti nel rotore?",
+"pr": "i motori brushless non hanno magneti permanenti nel rotore",
+"n": "0",
+"k": 0
+}
+},
+"Come si formano le nuvole?": {
+"vera": {
+"q": "Come si formano le nuvole?",
+"pr": "si formano le nuvole",
+"n": "1",
+"k": 1,
+"si": "SÌ"
+},
+"falsa": {
+"q": "Perché le nuvole si formano perché l'aria si riscalda salendo e l'umidità evapora?",
+"pr": "le nuvole si formano perché l'aria si riscalda salendo e l'umidità evapora",
+"n": "0",
+"k": 0,
+"contro": "NO"
+}
+},
+"Perché i dirigibili possono sollevarsi?": {
+"vera": {
+"q": "Perché i dirigibili possono sollevarsi?",
+"pr": "i dirigibili possono sollevarsi",
+"n": "4",
+"k": 4,
+"si": "SÌ"
+},
+"falsa": {
+"q": "Perché i dirigibili si sollevano grazie a celle riempite d'aria?",
+"pr": "i dirigibili si sollevano grazie a celle riempite d'aria",
+"n": "4",
+"k": 4,
+"si": "NO",
+"contro": "NO"
+}
+},
+"Perché il microfono ad archetto evita i fischi?": {
+"vera": {
+"q": "Perché il microfono ad archetto evita i fischi?",
+"pr": "il microfono ad archetto evita i fischi",
+"n": "7",
+"k": 7,
+"si": "SÌ"
+},
+"falsa": {
+"q": "Perché il microfono ad archetto evita i fischi grazie al suo posizionamento lontano dalla bocca?",
+"pr": "il microfono ad archetto evita i fischi grazie al suo posizionamento lontano dalla bocca",
+"n": "0",
+"k": 0,
+"contro": "NO"
+}
+},
+"Perché i recettori del dolore sono presenti in quasi tutti gli organismi viventi?": {
+"vera": {
+"q": "Perché i recettori del dolore sono presenti in quasi tutti gli organismi viventi?",
+"pr": "i recettori del dolore sono presenti in quasi tutti gli organismi viventi",
+"n": "5",
+"k": 5,
+"si": "SÌ"
+},
+"falsa": {
+"q": "Perché i recettori del dolore sono assenti in quasi tutti gli organismi viventi?",
+"pr": "i recettori del dolore sono assenti in quasi tutti gli organismi viventi",
+"n": "0",
+"k": 0,
+"contro": "NO"
+}
+},
+"Perché la ISS deve essere rialzata?": {
+"vera": {
+"q": "Perché la ISS deve essere rialzata?",
+"pr": "la ISS deve essere rialzata",
+"n": "8",
+"k": 8,
+"si": "SÌ"
+},
+"falsa": {
+"q": "Perché la ISS deve essere abbassata per evitare collisioni con detriti spaziali?",
+"pr": "la ISS deve essere abbassata per evitare collisioni con detriti spaziali",
+"n": "0",
+"k": 0,
+"contro": "NO"
+}
+},
+"Perché gli OLED sono chiamati così?": {
+"vera": {
+"q": "Perché gli OLED sono chiamati così?",
+"pr": "gli OLED sono chiamati così",
+"n": "2",
+"k": 2,
+"si": "SÌ"
+},
+"falsa": {
+"q": "Perché gli OLED conducono corrente in entrambe le direzioni?",
+"pr": "gli OLED conducono corrente in entrambe le direzioni",
+"n": "0",
+"k": 0,
+"contro": "NO"
+}
+},
+"Perché la riparazione del DNA influenza l'evoluzione?": {
+"vera": {
+"q": "Perché la riparazione del DNA influenza l'evoluzione?",
+"pr": "la riparazione del DNA influenza l'evoluzione",
+"n": "7",
+"k": 7,
+"si": "SÌ"
+},
+"falsa": {
+"q": "Perché l'assenza di riparazione del DNA rallenta l'evoluzione?",
+"pr": "l'assenza di riparazione del DNA rallenta l'evoluzione",
+"n": "7",
+"k": 7,
+"si": "SÌ",
+"contro": "SÌ"
+}
+},
+"Perché le giganti rosse diventano più luminose?": {
+"vera": {
+"q": "Perché le giganti rosse diventano più luminose?",
+"pr": "le giganti rosse diventano più luminose",
+"n": "7",
+"k": 7,
+"si": "SÌ"
+},
+"falsa": {
+"q": "Perché le giganti rosse diventano più luminose perché il nucleo si raffredda e si contrae?",
+"pr": "le giganti rosse diventano più luminose perché il nucleo si raffredda e si contrae",
+"n": "0",
+"k": 0,
+"contro": "NO"
+}
+},
+"Perché la crosta del pane diventa dorata e croccante?": {
+"vera": {
+"q": "Perché la crosta del pane diventa dorata e croccante?",
+"pr": "la crosta del pane diventa dorata e croccante",
+"n": "10",
+"k": 10,
+"si": "SÌ"
+},
+"falsa": {
+"q": "Perché la crosta diventa scura per l'evaporazione dell'acqua durante la lievitazione?",
+"pr": "la crosta diventa scura per l'evaporazione dell'acqua durante la lievitazione",
+"n": "0",
+"k": 0,
+"contro": "NO"
+}
+},
+"Perché il vetro temprato è più resistente?": {
+"vera": {
+"q": "Perché il vetro temprato è più resistente?",
+"pr": "il vetro temprato è più resistente",
+"n": "7",
+"k": 7,
+"si": "SÌ"
+},
+"falsa": {
+"q": "Perché il vetro temprato è più resistente perché la struttura cristallina ordinata resiste meglio agli urti?",
+"pr": "il vetro temprato è più resistente perché la struttura cristallina ordinata resiste meglio agli urti",
+"n": "0",
+"k": 0,
+"contro": "NO"
+}
+},
+"Come il lievito diventa un modello per studiare la genetica?": {
+"vera": {
+"q": "Come il lievito diventa un modello per studiare la genetica?",
+"pr": "il lievito diventa un modello per studiare la genetica",
+"n": "6",
+"k": 6,
+"si": "SÌ"
+},
+"falsa": {
+"q": "Perché i lieviti sono procarioti semplici adatti alla genetica?",
+"pr": "i lieviti sono procarioti semplici adatti alla genetica",
+"n": "0",
+"k": 0,
+"contro": "NO"
+}
+},
+"Come si crea l'elettricità nelle tempeste di sabbia?": {
+"vera": {
+"q": "Come si crea l'elettricità nelle tempeste di sabbia?",
+"pr": "si crea l'elettricità nelle tempeste di sabbia",
+"n": "5",
+"k": 5,
+"si": "SÌ"
+},
+"falsa": {
+"q": "Perché la pioggia, non l'attrito, genera l'elettricità nelle tempeste?",
+"pr": "la pioggia, non l'attrito, genera l'elettricità nelle tempeste",
+"n": "0",
+"k": 0,
+"contro": "NO"
+}
+},
+"Come la lava si forma dal magma?": {
+"vera": {
+"q": "Come la lava si forma dal magma?",
+"pr": "la lava si forma dal magma",
+"n": "1",
+"k": 1,
+"si": "SÌ"
+},
+"falsa": {
+"q": "Perché la lava si forma quando il magma perde i gas e la pressione?",
+"pr": "la lava si forma quando il magma perde i gas e la pressione",
+"n": "1",
+"k": 1,
+"si": "SÌ",
+"contro": "SÌ"
+}
+},
+"Perché i fiumi curvano e creano i meandri?": {
+"vera": {
+"q": "Perché i fiumi curvano e creano i meandri?",
+"pr": "i fiumi curvano e creano i meandri",
+"n": "1",
+"k": 1,
+"si": "SÌ"
+},
+"falsa": {
+"q": "Perché i meandri si formano per deposizione sulla sponda concava?",
+"pr": "i meandri si formano per deposizione sulla sponda concava",
+"n": "0",
+"k": 0,
+"contro": "NO"
+}
+},
+"Come il calore del mantello muove le placche tettoniche?": {
+"vera": {
+"q": "Come il calore del mantello muove le placche tettoniche?",
+"pr": "il calore del mantello muove le placche tettoniche",
+"n": "9",
+"k": 9,
+"si": "SÌ"
+},
+"falsa": {
+"q": "Perché il mantello inferiore muove le placche con celle più lente di quelle superficiali?",
+"pr": "il mantello inferiore muove le placche con celle più lente di quelle superficiali",
+"n": "9",
+"k": 9,
+"si": "SÌ",
+"contro": "SÌ"
+}
+},
+"Come funziona la meccanica del pianoforte?": {
+"vera": {},
+"falsa": {
+"q": "Perché la tastiera del pianofonte ha solo 52 tasti bianchi e nessun nero?",
+"pr": "la tastiera del pianofonte ha solo 52 tasti bianchi e nessun nero",
+"n": "0",
+"k": 0
+}
+},
+"Perché la barba era simbolo di rivoluzione?": {
+"vera": {
+"q": "Perché la barba era simbolo di rivoluzione?",
+"pr": "la barba era simbolo di rivoluzione",
+"n": "8",
+"k": 8,
+"si": "SÌ"
+},
+"falsa": {
+"q": "Perché la barba era simbolo di rivoluzione, perché i ribelli potevano permettersi il rasoio?",
+"pr": "la barba era simbolo di rivoluzione, perché i ribelli potevano permettersi il rasoio",
+"n": "0",
+"k": 0,
+"contro": "NO"
+}
+},
+"Perché non si sono formati pianeti oltre Nettuno?": {
+"vera": {
+"q": "Perché non si sono formati pianeti oltre Nettuno?",
+"pr": "non si sono formati pianeti oltre Nettuno",
+"n": "6",
+"k": 6,
+"si": "SÌ"
+},
+"falsa": {
+"q": "Perché i corpi oltre Nettuno non si condensarono in pianeti?",
+"pr": "i corpi oltre Nettuno non si condensarono in pianeti",
+"n": "6",
+"k": 6,
+"si": "SÌ",
+"contro": "SÌ"
+}
+},
+"Come funziona il cambio a doppia frizione?": {
+"vera": {},
+"falsa": {
+"q": "Perché i cambi a doppia frizione sono lenti, dato che usano due alberi?",
+"pr": "i cambi a doppia frizione sono lenti, dato che usano due alberi",
+"n": "0",
+"k": 0
+}
+},
+"Come funziona l'acquedotto senza colla?": {
+"vera": {},
+"falsa": {
+"q": "Perché l'acquedotto usa la colla per unire i blocchi?",
+"pr": "l'acquedotto usa la colla per unire i blocchi",
+"n": "6",
+"k": 6,
+"si": "NO"
+}
+},
+"Come viene prodotta l'insulina sintetica?": {
+"vera": {
+"q": "Come viene prodotta l'insulina sintetica?",
+"pr": "viene prodotta l'insulina sintetica",
+"n": "6",
+"k": 6,
+"si": "SÌ"
+},
+"falsa": {
+"q": "Perché l'insulina sintetica è prodotta da organi suini?",
+"pr": "l'insulina sintetica è prodotta da organi suini",
+"n": "0",
+"k": 0,
+"contro": "NO"
+}
+},
+"Perché i bruchi sembrano foglie o rametti?": {
+"vera": {
+"q": "Perché i bruchi sembrano foglie o rametti?",
+"pr": "i bruchi sembrano foglie o rametti",
+"n": "5",
+"k": 5,
+"si": "SÌ"
+},
+"falsa": {
+"q": "Perché i bruchi sembrano foglie o rametti?",
+"pr": "i bruchi sembrano foglie o rametti",
+"n": "5",
+"k": 5,
+"si": "SÌ",
+"contro": "SÌ"
+}
+},
+"Perché durante la pubertà ci vengono i brufoli?": {
+"vera": {
+"q": "Perché durante la pubertà ci vengono i brufoli?",
+"pr": "durante la pubertà ci vengono i brufoli",
+"n": "1",
+"k": 1,
+"si": "NON LO DICE"
+},
+"falsa": {
+"q": "Perché la poca igiene del viso causa i brufoli?",
+"pr": "la poca igiene del viso causa i brufoli",
+"n": "4",
+"k": 4,
+"si": "NO",
+"contro": "NON LO DICE"
+}
+},
+"Come si definisce la temperatura di colore?": {
+"vera": {
+"q": "Come si definisce la temperatura di colore?",
+"pr": "si definisce la temperatura di colore",
+"n": "2",
+"k": 2,
+"si": "SÌ"
+},
+"falsa": {
+"q": "Perché la temperatura di colore misura l'indice di resa cromatica?",
+"pr": "la temperatura di colore misura l'indice di resa cromatica",
+"n": "0",
+"k": 0,
+"contro": "NO"
+}
+},
+"Perché la tromba marina ha un involucro visibile?": {
+"vera": {
+"q": "Perché la tromba marina ha un involucro visibile?",
+"pr": "la tromba marina ha un involucro visibile",
+"n": "7",
+"k": 7,
+"si": "SÌ"
+},
+"falsa": {
+"q": "Perché la tromba marina ha un involucro visibile?",
+"pr": "la tromba marina ha un involucro visibile",
+"n": "7",
+"k": 7,
+"si": "SÌ",
+"contro": "SÌ"
+}
+},
+"Come si separano le cariche nel fotodiodo?": {
+"vera": {
+"q": "Come si separano le cariche nel fotodiodo?",
+"pr": "si separano le cariche nel fotodiodo",
+"n": "6",
+"k": 6,
+"si": "SÌ"
+},
+"falsa": {
+"q": "Perché le cariche si separano per polarizzazione diretta del fotodiodo?",
+"pr": "le cariche si separano per polarizzazione diretta del fotodiodo",
+"n": "0",
+"k": 0,
+"contro": "NO"
+}
+},
+"Perché l'ombelico si rigonfia durante la gravidanza?": {
+"vera": {
+"q": "Perché l'ombelico si rigonfia durante la gravidanza?",
+"pr": "l'ombelico si rigonfia durante la gravidanza",
+"n": "6",
+"k": 6,
+"si": "SÌ"
+},
+"falsa": {
+"q": "Perché l'ombelico si rigonfia perché il feto preme su di esso?",
+"pr": "l'ombelico si rigonfia perché il feto preme su di esso",
+"n": "6",
+"k": 6,
+"si": "SÌ",
+"contro": "SÌ"
+}
+},
+"Come funzionava l'eolipila di Erone?": {
+"vera": {},
+"falsa": {
+"q": "Perché il vapore usciva da tubi diritti e non a forma di L?",
+"pr": "il vapore usciva da tubi diritti e non a forma di L",
+"n": "0",
+"k": 0
+}
+},
+"Come si prepara la miscela prima della sedimentazione?": {
+"vera": {
+"q": "Come si prepara la miscela prima della sedimentazione?",
+"pr": "si prepara la miscela prima della sedimentazione",
+"n": "6",
+"k": 6,
+"si": "NON LO DICE"
+},
+"falsa": {
+"q": "Perché la miscela viene lasciata ferma prima della sedimentazione?",
+"pr": "la miscela viene lasciata ferma prima della sedimentazione",
+"n": "0",
+"k": 0,
+"contro": "NO"
+}
+},
+"Come funziona l'imboccatura di un flauto traverso?": {
+"vera": {},
+"falsa": {
+"q": "Perché l'imboccatura si trova all'estremità del flauto per dirigere l'aria?",
+"pr": "l'imboccatura si trova all'estremità del flauto per dirigere l'aria",
+"n": "4",
+"k": 4,
+"si": "NON LO DICE"
+}
+},
+"Come l'acqua evapora dal mare lasciando il sale?": {
+"vera": {
+"q": "Come l'acqua evapora dal mare lasciando il sale?",
+"pr": "l'acqua evapora dal mare lasciando il sale",
+"n": "7",
+"k": 7,
+"si": "SÌ"
+},
+"falsa": {
+"q": "Perché il sale evapora insieme all'acqua lasciando il mare dolce?",
+"pr": "il sale evapora insieme all'acqua lasciando il mare dolce",
+"n": "0",
+"k": 0,
+"contro": "NO"
+}
+},
+"Come funziona il motore a vapore?": {
+"vera": {},
+"falsa": {
+"q": "Perché funzionava ad alta pressione fin dall'inizio?",
+"pr": "funzionava ad alta pressione fin dall'inizio",
+"n": "0",
+"k": 0
+}
+},
+"Come fanno le piante a trasportare acqua e minerali?": {
+"vera": {
+"q": "Come fanno le piante a trasportare acqua e minerali?",
+"pr": "le piante riescono davvero a trasportare acqua e minerali",
+"n": "6",
+"k": 6,
+"si": "SÌ"
+},
+"falsa": {
+"q": "Perché l'acqua assorbita dalle radici serve solo per raffreddare le piante e non per la crescita?",
+"pr": "l'acqua assorbita dalle radici serve solo per raffreddare le piante e non per la crescita",
+"n": "4",
+"k": 4,
+"si": "NO",
+"contro": "NO"
+}
+},
+"Come funziona il magazzino fonologico?": {
+"vera": {},
+"falsa": {
+"q": "Perché gli stimoli visivi entrano direttamente nel magazzino fonologico?",
+"pr": "gli stimoli visivi entrano direttamente nel magazzino fonologico",
+"n": "4",
+"k": 4,
+"si": "NO"
+}
+},
+"Perché si sente l'eco?": {
+"vera": {
+"q": "Perché si sente l'eco?",
+"pr": "si sente l'eco",
+"n": "0",
+"k": 0
+},
+"falsa": {
+"q": "Perché si sente l'eco quando la distanza è inferiore a 17 metri?",
+"pr": "si sente l'eco quando la distanza è inferiore a 17 metri",
+"n": "0",
+"k": 0
+}
+},
+"Come si apre l'aria nelle canne dell'organo?": {
+"vera": {
+"q": "Come si apre l'aria nelle canne dell'organo?",
+"pr": "si apre l'aria nelle canne dell'organo",
+"n": "7",
+"k": 7,
+"si": "SÌ"
+},
+"falsa": {
+"q": "Perché l'aria viene immessa nelle canne tramite la tastiera senza passare dal somiere?",
+"pr": "l'aria viene immessa nelle canne tramite la tastiera senza passare dal somiere",
+"n": "0",
+"k": 0,
+"contro": "NO"
+}
+},
+"Perché i glomeromiceti dipendono dalle piante?": {
+"vera": {
+"q": "Perché i glomeromiceti dipendono dalle piante?",
+"pr": "i glomeromiceti dipendono dalle piante",
+"n": "5",
+"k": 5,
+"si": "SÌ"
+},
+"falsa": {
+"q": "Perché i glomeromiceti non dipendono completamente dalle piante fotosintetiche?",
+"pr": "i glomeromiceti non dipendono completamente dalle piante fotosintetiche",
+"n": "0",
+"k": 0,
+"contro": "NO"
+}
+},
+"Perché l'elica guadagna giri quando aumenta la velocità?": {
+"vera": {
+"q": "Perché l'elica guadagna giri quando aumenta la velocità?",
+"pr": "l'elica guadagna giri quando aumenta la velocità",
+"n": "9",
+"k": 9,
+"si": "SÌ"
+},
+"falsa": {
+"q": "Perché l'elica perde giri quando aumenta la velocità?",
+"pr": "l'elica perde giri quando aumenta la velocità",
+"n": "0",
+"k": 0,
+"contro": "NO"
+}
+}
+}

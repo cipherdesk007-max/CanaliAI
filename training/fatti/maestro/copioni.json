@@ -1,0 +1,2779 @@
+{
+"Come funziona il sistema vestibolare per mantenere l'equilibrio?": {
+"catena2": "RISPOSTA: Il sistema vestibolare mantiene l'equilibrio rilevando i movimenti e inviando segnali al cervello per coordinare gli occhi e i muscoli.\n\n1. Il sistema vestibolare rileva rotazioni e accelerazioni lineari del corpo [4].\n2. Esso fornisce il contributo principale al senso di equilibrio [2].\n3. Invia segnali ai muscoli che mantengono la posizione verticale [5].\n4. Il cervello usa queste informazioni per comprendere la dinamica del corpo [7].",
+"giri": [
+{
+"testo": "Come funziona il sistema vestibolare per mantenere l'equilibrio? | 0\nIl sistema vestibolare rileva rotazioni e accelerazioni lineari del corpo. | 4\nEsso fornisce il contributo principale al senso di equilibrio. | 2\nInvia segnali ai muscoli che mantengono la posizione verticale. | 5\nIl cervello usa queste informazioni per comprendere la dinamica del corpo. | 7\nCosì coordina gli occhi e i muscoli per stare in piedi. | 5\nIl sistema vestibolare mantiene l'equilibrio rilevando i movimenti e inviando segnali al cervello per coordinare gli occhi e i muscoli. | 5",
+"difetti": []
+}
+],
+"frasi": [
+"Come funziona il sistema vestibolare per mantenere l'equilibrio?",
+"Il sistema vestibolare rileva rotazioni e accelerazioni lineari del corpo.",
+"Esso fornisce il contributo principale al senso di equilibrio.",
+"Invia segnali ai muscoli che mantengono la posizione verticale.",
+"Il cervello usa queste informazioni per comprendere la dinamica del corpo.",
+"Così coordina gli occhi e i muscoli per stare in piedi.",
+"Il sistema vestibolare mantiene l'equilibrio rilevando i movimenti e inviando segnali al cervello per coordinare gli occhi e i muscoli."
+],
+"giudizio": "1 | 2, 4, 5\n2 | 4\n3 | 2\n4 | 5\n5 | 7\n6 | 5, 6\n7 | 2, 4, 5, 7\nRISPOSTA | SÌ\n---\n2 | SÌ\n3 | SÌ\n4 | SÌ\n5 | SÌ\n6 | SÌ\n7 | SÌ",
+"cit": [
+[],
+[
+4
+],
+[
+2
+],
+[
+5
+],
+[
+7
+],
+[
+5,
+6
+],
+[
+2,
+4,
+5
+]
+],
+"utile": "NESSUNA",
+"ok": true
+},
+"Come si formano le nebulose?": {
+"catena2": "RISPOSTA: Le nebulose si formano quando il gas nello spazio si raggruppa per gravità.\n\n1. Il gas presente nello spazio viene attratto dalla gravità. [3]\n2. La materia si accumula e si schiaccia sotto il suo stesso peso. [3]\n3. Al centro si formano stelle molto grandi. [4]\n4. Queste stelle emettono luce ultravioletta. [4]\n5. La luce trasforma il gas in plasma. [4]",
+"giri": [
+{
+"testo": "Come si formano le nebulose? | 0\nIl gas nello spazio si raggruppa grazie alla forza di gravità. | 3\nLa materia si accumula e si schiaccia sotto il suo stesso peso. | 3\nAl centro si formano stelle molto grandi e massive. | 4\nQueste stelle emettono radiazione ultravioletta molto intensa. | 4\nLa luce trasforma il gas circostante in plasma. | 4\nQuindi le nebulose nascono dal collasso gravitazionale del gas. | 3",
+"difetti": []
+}
+],
+"frasi": [
+"Come si formano le nebulose?",
+"Il gas nello spazio si raggruppa grazie alla forza di gravità.",
+"La materia si accumula e si schiaccia sotto il suo stesso peso.",
+"Al centro si formano stelle molto grandi e massive.",
+"Queste stelle emettono radiazione ultravioletta molto intensa.",
+"La luce trasforma il gas circostante in plasma.",
+"Quindi le nebulose nascono dal collasso gravitazionale del gas."
+],
+"giudizio": "1 | 1, 3\n2 | 3\n3 | 4\n4 | 4\n5 | 4\n6 | 4\n7 | 3\nRISPOSTA | SÌ\n---\n2 | SÌ\n3 | SÌ\n4 | SÌ\n5 | SÌ\n6 | SÌ\n7 | SÌ",
+"cit": [
+[],
+[
+3
+],
+[
+4
+],
+[
+4
+],
+[
+4
+],
+[
+4
+],
+[
+3
+]
+],
+"utile": "NESSUNA",
+"ok": true
+},
+"Come funziona la velocità di un razzo?": {
+"catena2": "RISPOSTA: La velocità dipende dalla velocità dei gas che escono e dal rapporto tra il peso iniziale e quello finale del razzo.\n\n1. La velocità si calcola con l'equazione dei razzi di Tsiolkovsky [6].\n2. Questa equazione lega la velocità alla velocità dello scarico dei gas [6].\n3. Essa considera anche il rapporto tra la massa iniziale e quella finale [6].",
+"giri": [
+{
+"testo": "Come fa un razzo a raggiungere quelle velocità pazzesche? | 0\nLa risposta sta nell'equazione dei razzi, scoperta da Tsiolkovsky. | 1\nQuesta formula collega la spinta alla velocità dei gas che escono. | 2\nMa non basta, conta anche quanto pesa prima di decollare. | 3\nInfatti, più il razzo brucia carburante, più diventa leggero. | 4\nQuesto rapporto tra peso iniziale e finale determina l'accelerazione. | 5\nQuindi, la velocità dipende dai gas e dal peso perso. | 6",
+"difetti": [
+"nome Tsiolkovsky non sta nella frase della fonte citata: \"La risposta sta nell'equazione dei razzi, scoperta da Tsiolkovsky.\""
+]
+},
+{
+"testo": "Come fa un razzo a raggiungere quelle velocità? | 0\nLa risposta sta nell'equazione dei razzi di Tsiolkovsky. | 6\nQuesta formula lega la velocità alla velocità dello scarico. | 6\nEssa considera anche il rapporto tra masse iniziale e finale. | 6\nPiù il razzo brucia carburante, più diventa leggero. | 6\nQuesto rapporto determina la differenza di velocità complessiva. | 6\nQuindi, la velocità dipende dai gas e dal peso perso. | 6",
+"difetti": [
+"la fonte non dice questo: \"Più il razzo brucia carburante, più diventa leggero.\"",
+"la fonte non dice questo: \"Quindi, la velocità dipende dai gas e dal peso perso.\""
+]
+},
+{
+"testo": "Come cambia la velocità di un razzo durante il volo? | 0\nLa risposta si trova nell'equazione dei razzi di Tsiolkovsky. | 6\nQuesta formula collega la variazione di velocità alla velocità di scarico. | 6\nPrende in considerazione anche il rapporto tra massa iniziale e finale. | 6\nLa spinta propulsiva dipende quindi da questi due fattori fondamentali. | 6\nMentre il razzo accelera, la sua massa diminuisce progressivamente. | 6\nPer questo motivo il calcolo finale richiede entrambi i valori. | 6\nLa velocità dipende dai gas che escono e dal peso perso. | 6",
+"difetti": [
+"la fonte non dice questo: \"La spinta propulsiva dipende quindi da questi due fattori fondamentali.\""
+]
+},
+{
+"testo": "Come si calcola la velocità di un razzo? | 0\nLa risposta è nell'equazione dei razzi di Tsiolkovsky. | 6\nQuesta formula lega la velocità alla velocità di scarico. | 6\nConsidera anche il rapporto tra massa iniziale e finale. | 6\nI gas escono a gran velocità, spingendo il veicolo. | 6\nMentre vola, il razzo perde peso bruciando il carburante. | 6\nQuesto cambia il rapporto tra massa iniziale e finale. | 6\nLa velocità dipende dai gas e da quel rapporto. | 6",
+"difetti": [
+"ripete un'idea già detta: \"Questo cambia il rapporto tra massa iniziale e finale.\""
+]
+}
+],
+"frasi": [
+"Come cambia la velocità di un razzo durante il volo?",
+"La risposta si trova nell'equazione dei razzi di Tsiolkovsky.",
+"Questa formula collega la variazione di velocità alla velocità di scarico.",
+"Prende in considerazione anche il rapporto tra massa iniziale e finale.",
+"La spinta propulsiva dipende quindi da questi due fattori fondamentali.",
+"Mentre il razzo accelera, la sua massa diminuisce progressivamente.",
+"Per questo motivo il calcolo finale richiede entrambi i valori.",
+"La velocità dipende dai gas che escono e dal peso perso."
+],
+"giudizio": "1 | 6\n2 | 6\n3 | 6\n4 | 6\n5 | 0\n6 | 6\n7 | 6\n8 | 6\nRISPOSTA | SÌ",
+"cit": [
+[],
+[
+6
+],
+[
+6
+],
+[
+6
+],
+[],
+[
+6
+],
+[
+6
+],
+[
+6
+]
+],
+"utile": "NESSUNA",
+"ok": false
+},
+"Come funziona l'effetto delay senza togliere le mani dalla chitarra?": {
+"catena2": "RISPOSTA: Il delay è un effetto a pedale che permette di attivarlo o disattivarlo senza interrompere la suonata.\n\n1. Il delay registra il suono e lo riproduce con un ritardo temporale [2].\n2. Questo suono ritardato si aggiunge a quello originale, creando un effetto simile all'eco [3].\n3. Lo strumento per applicare questo effetto è spesso un pedale [5].\n4. Il pedale consente di inserire o togliere l'effetto a piacere [5].\n5. Questo permette di evitare di togliere le mani dalla chitarra [5].",
+"giri": [
+{
+"testo": "Come funziona il delay senza togliere le mani dalla chitarra? | 0\nIl delay registra il suono in ingresso e lo riproduce con un ritardo. | 2\nQuesto suono ritardato si aggiunge a quello originale, creando un effetto simile all'eco. | 3\nLo strumento per applicare questo effetto è spesso un pedale dedicato. | 5\nIl pedale consente di inserire o togliere l'effetto a piacere. | 5\nQuesto permette di evitare di togliere le mani dalla chitarra. | 5\nIl delay è un effetto a pedale che permette di attivarlo o disattivarlo senza interrompere la suonata. | 5",
+"difetti": [
+"la fonte non dice questo: \"Lo strumento per applicare questo effetto è spesso un pedale dedicato.\"",
+"la fonte non dice questo: \"Il pedale consente di inserire o togliere l'effetto a piacere.\"",
+"la fonte non dice questo: \"Questo permette di evitare di togliere le mani dalla chitarra.\""
+]
+},
+{
+"testo": "Come funziona il delay senza togliere le mani dalla chitarra? | 0\nIl delay registra il suono in ingresso e lo riproduce con un ritardo temporale. | 2\nIl suono ritardato si aggiunge a quello originale, creando un effetto simile all'eco. | 3\nSi tratta in genere di un effetto a pedale per inserirlo o disinserirlo a piacere. | 5\nQuesto evita di dover togliere le mani dallo strumento, senza interruzioni. | 5\nIl delay è un effetto a pedale che permette di attivarlo o disattivarlo senza interrompere la suonata. | 5",
+"difetti": [
+"la fonte non dice questo: \"Si tratta in genere di un effetto a pedale per inserirlo o disinserirlo a piacere.\"",
+"la fonte non dice questo: \"Questo evita di dover togliere le mani dallo strumento, senza interruzioni.\"",
+"la fonte non dice questo: \"Il delay è un effetto a pedale che permette di attivarlo o disattivarlo senza interrompere la suonata.\""
+]
+},
+{
+"testo": "Come si usa il delay senza togliere le mani dalla chitarra? | 0\nL'effetto registra il suono e lo riproduce con un ritardo temporale. | 2\nIl suono ritardato si aggiunge a quello originale, creando un effetto simile all'eco. | 3\nSi tratta in genere di un effetto a pedale che consente di inserirlo o disinserirlo a piacere. | 5\nQuesto permette di evitare interruzioni senza dover togliere le mani dallo strumento. | 5",
+"difetti": []
+}
+],
+"frasi": [
+"Come si usa il delay senza togliere le mani dalla chitarra?",
+"L'effetto registra il suono e lo riproduce con un ritardo temporale.",
+"Il suono ritardato si aggiunge a quello originale, creando un effetto simile all'eco.",
+"Si tratta in genere di un effetto a pedale che consente di inserirlo o disinserirlo a piacere.",
+"Questo permette di evitare interruzioni senza dover togliere le mani dallo strumento."
+],
+"giudizio": "1 | 5\n2 | 2\n3 | 3\n4 | 5\n5 | 5\nRISPOSTA | SÌ\n---\n2 | SÌ\n3 | SÌ\n4 | SÌ\n5 | SÌ",
+"cit": [
+[],
+[
+2
+],
+[
+3
+],
+[
+5
+],
+[
+5
+]
+],
+"utile": "NESSUNA",
+"ok": true
+},
+"Come resistono le palette alle alte temperature?": {
+"catena2": "RISPOSTA: Le palette resistono alle alte temperature grazie all'uso di materiali speciali come il titanio, le leghe al nichel e le superleghe, spesso protette da rivestimenti ceramici.\n\n1. I primi stadi devono resistere a impatti e forze elevate, quindi si usa il titanio per la sua resistenza meccanica [2].\n2. Negli stadi successivi la temperatura sale per la compressione, quindi si impiegano leghe al nichel [3].\n3. Le moderne pale usano superleghe e tecniche avanzate per sopportare fino a 900 gradi sotto sforzo [5].\n4. I rivestimenti ceramici proteggono ulteriormente il componente da temperature ancora più alte [6].",
+"giri": [
+{
+"testo": "Come resistono le palette alle alte temperature? | 0\nNei primi stadi si usa il titanio per resistere agli impatti. | 2\nNegli stadi successivi, dove la temperatura sale, si impiegano leghe al nichel. | 3\nLe moderne pale usano superleghe per sopportare fino a 900 gradi sotto sforzo. | 5\nI rivestimenti ceramici proteggono ulteriormente il componente da temperature ancora più alte. | 6\nIn sintesi, materiali speciali e protezioni permettono di resistere al calore estremo. | 4",
+"difetti": []
+}
+],
+"frasi": [
+"Come resistono le palette alle alte temperature?",
+"Nei primi stadi si usa il titanio per resistere agli impatti.",
+"Negli stadi successivi, dove la temperatura sale, si impiegano leghe al nichel.",
+"Le moderne pale usano superleghe per sopportare fino a 900 gradi sotto sforzo.",
+"I rivestimenti ceramici proteggono ulteriormente il componente da temperature ancora più alte.",
+"In sintesi, materiali speciali e protezioni permettono di resistere al calore estremo."
+],
+"giudizio": "1 | 5, 6\n2 | 2\n3 | 3\n4 | 5\n5 | 6\n6 | 5, 6\nRISPOSTA | SÌ\n---\n2 | SÌ\n3 | SÌ\n4 | SÌ\n5 | SÌ\n6 | SÌ",
+"cit": [
+[],
+[
+2
+],
+[
+3
+],
+[
+5
+],
+[
+6
+],
+[
+5,
+6
+]
+],
+"utile": "NESSUNA",
+"ok": true
+},
+"Perché un sistema vibra senza forzante esterna?": {
+"catena2": "RISPOSTA: Un sistema vibra senza forzante esterna perché ha ricevuto un'energia iniziale che si trasforma continuamente tra energia cinetica e potenziale.\n\n1. Il sistema riceve un impulso iniziale che gli dà velocità o posizione diversa da zero [5].\n2. Questa energia iniziale fa muovere il sistema lontano dal suo punto di equilibrio [1].\n3. L'energia si conserva trasformandosi continuamente durante il movimento [7].\n4. Questa conservazione dell'energia mantiene l'oscillazione senza bisogno di altre forze [4].",
+"giri": [
+{
+"testo": "Perché un sistema vibra senza forzante esterna? | 0\nUn impulso iniziale sposta il sistema dall'equilibrio. | 1\nQuesta energia fa muovere il corpo lontano dal punto di quiete. | 2\nL'energia si conserva trasformandosi continuamente tra cinetica e potenziale. | 3\nQuesta trasformazione mantiene l'oscillazione senza bisogno di altre forze. | 4\nIl sistema vibra perché le sue condizioni iniziali erano diverse da zero. | 5",
+"difetti": [
+"la fonte non dice questo: \"Un impulso iniziale sposta il sistema dall'equilibrio.\"",
+"la fonte non dice questo: \"Questa energia fa muovere il corpo lontano dal punto di quiete.\"",
+"la fonte non dice questo: \"Questa trasformazione mantiene l'oscillazione senza bisogno di altre forze.\""
+]
+},
+{
+"testo": "Perché un sistema vibra senza forzante esterna? | 0\nUn sistema meccanico non ha bisogno di forze esterne per vibrare. | 4\nBasta che le sue condizioni iniziali non siano nulle. | 5\nQuesto spostamento iniziale lo allontana dal punto di equilibrio. | 1\nL'energia si conserva trasformandosi continuamente tra cinetica e potenziale. | 7\nQuesta conservazione mantiene l'oscillazione senza altre forzanti. | 4",
+"difetti": [
+"la fonte non dice questo: \"Un sistema meccanico non ha bisogno di forze esterne per vibrare.\"",
+"la fonte non dice questo: \"Questo spostamento iniziale lo allontana dal punto di equilibrio.\""
+]
+},
+{
+"testo": "Perché vibra senza spinte esterne? | 0\nLe vibrazioni libere avvengono senza forzanti. | 4\nBasta un impulso iniziale non nullo. | 5\nCosì il sistema oscilla attorno all'equilibrio. | 1\nIl movimento dura grazie alla conservazione dell'energia. | 7\nQuesta regola spiega l'oscillazione continua. | 7\nPerché l'energia si trasforma mantenendo il moto. | 7",
+"difetti": [
+"frase telegrafica, falla intera e naturale: \"Questa regola spiega l'oscillazione continua.\"",
+"il testo sembra una lista di appunti: scrivi frasi parlate, legate fra loro"
+]
+},
+{
+"testo": "Perché un sistema vibra senza spinte esterne? | 0\nBasta un impulso iniziale per spostarlo dall'equilibrio. | 5\nCosì il sistema inizia a oscillare liberamente. | 4\nL'energia non si perde, ma si trasforma. | 7\nSi passa da cinetica a potenziale e viceversa. | 7\nQuesta conservazione mantiene il moto senza altre forze. | 4\nPerché l'energia iniziale si trasforma continuamente nel tempo. | 7",
+"difetti": [
+"il testo sembra una lista di appunti: scrivi frasi parlate, legate fra loro"
+]
+}
+],
+"frasi": [
+"Perché un sistema vibra senza forzante esterna?",
+"Un sistema meccanico non ha bisogno di forze esterne per vibrare.",
+"Basta che le sue condizioni iniziali non siano nulle.",
+"Questo spostamento iniziale lo allontana dal punto di equilibrio.",
+"L'energia si conserva trasformandosi continuamente tra cinetica e potenziale.",
+"Questa conservazione mantiene l'oscillazione senza altre forzanti."
+],
+"giudizio": "1 | 4, 5\n2 | 4\n3 | 5\n4 | 1\n5 | 7\n6 | 7\n\nRISPOSTA | SÌ\n---\n2 | NO\n3 | SÌ\n4 | NO\n5 | SÌ\n6 | SÌ",
+"cit": [
+[],
+[
+4
+],
+[
+5
+],
+[
+1
+],
+[
+7
+],
+[
+7
+]
+],
+"utile": "NESSUNA",
+"ok": false
+},
+"Come la ferrovia evita gli incidenti?": {
+"catena2": "RISPOSTA: La ferrovia usa sistemi di distanziamento indipendenti dalla visibilità perché i treni hanno spazi di frenatura molto lunghi.\n\n1. I treni hanno spazi di frenatura molto maggiori della distanza di visibilità [7].\n2. La visibilità non basta per evitare collisioni [7].\n3. Servono sistemi di distanziamento indipendenti dalla mutua visibilità [7].",
+"giri": [
+{
+"testo": "Come fa la ferrovia a evitare gli incidenti? | 0\nI treni hanno spazi di frenatura molto maggiori della distanza di visibilità. | 7\nPer questo la semplice visibilità non basta per evitare collisioni. | 7\nServono sistemi di distanziamento indipendenti dalla mutua visibilità dei veicoli. | 7\nQuesti sistemi separano i treni in modo sicuro e preciso. | 7\nCosì si prevengono gli scontri anche quando non si vedono. | 7\nLa ferrovia usa questi sistemi perché i treni fermano in lungo. | 7",
+"difetti": [
+"la fonte non dice questo: \"Questi sistemi separano i treni in modo sicuro e preciso.\"",
+"la fonte non dice questo: \"Così si prevengono gli scontri anche quando non si vedono.\""
+]
+},
+{
+"testo": "Come evita incidenti la ferrovia? | 0\nI treni fermano in spazi molto maggiori della visibilità. | 7\nLa vista da sola non basta per evitare collisioni. | 7\nServono sistemi di distanziamento indipendenti dalla mutua visibilità. | 7\nQuesti garantiscono la circolazione sicura sulle linee. | 7\nLa ferrovia usa questi sistemi per prevenire gli incidenti. | 7",
+"difetti": [
+"la fonte non dice questo: \"I treni fermano in spazi molto maggiori della visibilità.\"",
+"la fonte non dice questo: \"Questi garantiscono la circolazione sicura sulle linee.\"",
+"la fonte non dice questo: \"La ferrovia usa questi sistemi per prevenire gli incidenti.\""
+]
+},
+{
+"testo": "Come fa la ferrovia a evitare gli incidenti? | 0\nI treni hanno spazi di frenatura molto maggiori della visibilità. | 7\nPer questo la sola vista non basta per evitare collisioni. | 7\nServono quindi sistemi di distanziamento indipendenti dalla mutua visibilità. | 7\nQuesti garantiscono la circolazione sicura dei treni sulle linee. | 7\nLa ferrovia usa questi sistemi per prevenire gli incidenti. | 7",
+"difetti": [
+"la fonte non dice questo: \"Questi garantiscono la circolazione sicura dei treni sulle linee.\"",
+"la fonte non dice questo: \"La ferrovia usa questi sistemi per prevenire gli incidenti.\""
+]
+},
+{
+"testo": "Come fa la ferrovia a evitare gli incidenti? | 0\nI treni hanno spazi di frenatura molto maggiori della visibilità. | 7\nPer questo la sola vista non basta per evitare collisioni. | 7\nServono quindi sistemi di distanziamento indipendenti dalla mutua visibilità. | 7\nQuesti sistemi sono essenziali perché la visibilità reciproca è insufficiente. | 7\nLa ferrovia usa questi dispositivi per garantire la circolazione sicura. | 7",
+"difetti": [
+"la fonte non dice questo: \"La ferrovia usa questi dispositivi per garantire la circolazione sicura.\""
+]
+}
+],
+"frasi": [
+"Come fa la ferrovia a evitare gli incidenti?",
+"I treni hanno spazi di frenatura molto maggiori della visibilità.",
+"Per questo la sola vista non basta per evitare collisioni.",
+"Servono quindi sistemi di distanziamento indipendenti dalla mutua visibilità.",
+"Questi sistemi sono essenziali perché la visibilità reciproca è insufficiente.",
+"La ferrovia usa questi dispositivi per garantire la circolazione sicura."
+],
+"giudizio": "1 | 7\n2 | 7\n3 | 7\n4 | 7\n5 | 7\n6 | 7\nRISPOSTA | SÌ\n---\n2 | SÌ\n3 | SÌ\n4 | SÌ\n5 | SÌ\n6 | NO",
+"cit": [
+[],
+[
+7
+],
+[
+7
+],
+[
+7
+],
+[
+7
+],
+[
+7
+]
+],
+"utile": "NESSUNA",
+"ok": false
+},
+"Come fanno le capriate a superare luci libere?": {
+"catena2": "RISPOSTA: Le capriate usano una struttura a triangoli per aumentare l'altezza e la forza, superando così distanze maggiori.\n\n1. Le capriate sono sistemi di travi unite a formare maglie triangolari [3].\n2. Questa forma triangolare crea una struttura più alta e resistente di una trave semplice [4].\n3. Maggiore resistenza permette di sostenere distanze più ampie [4].\n4. Quindi si possono superare luci libere più grandi [4].",
+"giri": [
+{
+"testo": "Come fanno le capriate a superare luci libere? | 0\nSono travi assemblate a formare maglie triangolari. | 3\nQuesta struttura è più alta e resistente di una semplice trave. | 4\nLa maggiore capacità portante permette di sostenere distanze più ampie. | 4\nCosì si possono superare luci libere più grandi. | 4",
+"difetti": []
+}
+],
+"frasi": [
+"Come fanno le capriate a superare luci libere?",
+"Sono travi assemblate a formare maglie triangolari.",
+"Questa struttura è più alta e resistente di una semplice trave.",
+"La maggiore capacità portante permette di sostenere distanze più ampie.",
+"Così si possono superare luci libere più grandi."
+],
+"giudizio": "1 | 3, 4\n2 | 3\n3 | 4\n4 | 4\n5 | 4\nRISPOSTA | SÌ\n---\n2 | SÌ\n3 | SÌ\n4 | SÌ\n5 | SÌ",
+"cit": [
+[],
+[
+3
+],
+[
+4
+],
+[
+4
+],
+[
+4
+]
+],
+"utile": "NESSUNA",
+"ok": true
+},
+"Come si misura il profilo altimetrico di una regione?": {
+"catena2": "RISPOSTA: Si usano fotografie aeree sovrapposte per avere più immagini degli stessi punti.\n\n1. Si scattano foto aeree con intervalli regolari [10].\n2. Le foto si sovrappongono parzialmente [10].\n3. Così ogni punto ha almeno due immagini distinte [10].",
+"giri": [
+{
+"testo": "Come si misura l'altezza di una regione? | 0\nSi scattano fotografie aeree a intervalli regolari. | 10\nQueste foto si sovrappongono parzialmente tra loro. | 10\nIn questo modo ogni punto ha due immagini distinte. | 10\nSi può così calcolare con precisione il profilo. | 10\nLe foto sovrapposte permettono di mappare il territorio. | 10\nIl profilo altimetrico si ottiene da queste immagini. | 10",
+"difetti": [
+"la fonte non dice questo: \"Si può così calcolare con precisione il profilo.\"",
+"la fonte non dice questo: \"Le foto sovrapposte permettono di mappare il territorio.\"",
+"la fonte non dice questo: \"Il profilo altimetrico si ottiene da queste immagini.\""
+]
+},
+{
+"testo": "Come si misura il profilo altimetrico di una regione? | 0\nSi usano fotografie aeree scattate a intervalli regolari. | 10\nQueste immagini si sovrappongono parzialmente per coprire l'area. | 10\nIn questo modo ogni punto ha almeno due viste. | 10\nAvere più immagini degli stessi punti è essenziale. | 10\nCosì si possono analizzare le differenze di altezza. | 10\nLa risposta sta nell'uso di foto sovrapposte. | 10",
+"difetti": [
+"la fonte non dice questo: \"Avere più immagini degli stessi punti è essenziale.\"",
+"la fonte non dice questo: \"Così si possono analizzare le differenze di altezza.\"",
+"la fonte non dice questo: \"La risposta sta nell'uso di foto sovrapposte.\""
+]
+},
+{
+"testo": "Come si misura il profilo altimetrico di una regione? | 0\nIn geografia si scattano fotografie aeree a intervalli regolari. | 10\nQueste foto si sovrappongono parzialmente per coprire la zona. | 10\nIn questo modo ogni punto ha almeno due immagini distinte. | 10\nQuesto metodo permette di determinare il profilo altimetrico. | 10",
+"difetti": []
+}
+],
+"frasi": [
+"Come si misura il profilo altimetrico di una regione?",
+"In geografia si scattano fotografie aeree a intervalli regolari.",
+"Queste foto si sovrappongono parzialmente per coprire la zona.",
+"In questo modo ogni punto ha almeno due immagini distinte.",
+"Questo metodo permette di determinare il profilo altimetrico."
+],
+"giudizio": "1 | 10\n2 | 10\n3 | 10\n4 | 10\n5 | 10\nRISPOSTA | SÌ\n---\n2 | SÌ\n3 | SÌ\n4 | SÌ\n5 | SÌ",
+"cit": [
+[],
+[
+10
+],
+[
+10
+],
+[
+10
+],
+[
+10
+]
+],
+"utile": "NESSUNA",
+"ok": true
+},
+"Perché l'acciaio inossidabile non arrugginisce?": {
+"catena2": "RISPOSTA: L'acciaio inossidabile non arrugginisce perché contiene cromo, che crea uno strato protettivo sulla superficie.\n\n1. L'acciaio contiene almeno il 10,5% di cromo libero [4].\n2. La presenza di cromo nella lega permette di evitare l'ossidazione del ferro [2].\n3. Questo cromo forma uno strato di ossido continuo e protettivo contro la corrosione [4].",
+"giri": [
+{
+"testo": "Perché l'acciaio inossidabile non arrugginisce? | 0\nL'acciaio inox contiene almeno il 10,5% di cromo libero. | 4\nQuesta presenza di cromo evita l'ossidazione del ferro nella lega. | 2\nIl cromo reagisce formando uno strato di ossido continuo. | 4\nQuesto strato è protettivo e blocca la corrosione. | 4\nPer questo motivo l'acciaio non si corrode. | 4",
+"difetti": [
+"la fonte non dice questo: \"Per questo motivo l'acciaio non si corrode.\""
+]
+},
+{
+"testo": "Perché l'acciaio inossidabile non arrugginisce? | 0\nL'acciaio inox contiene almeno il 10,5% di cromo libero. | 4\nQuesta presenza di cromo evita l'ossidazione del ferro nella lega. | 2\nIl cromo reagisce formando uno strato di ossido continuo. | 4\nQuesto strato è protettivo e blocca la corrosione. | 4\nPer questo motivo l'acciaio non si corrode. | 4",
+"difetti": [
+"la fonte non dice questo: \"Per questo motivo l'acciaio non si corrode.\""
+]
+},
+{
+"testo": "Perché l'acciaio inossidabile non arrugginisce? | 0\nPer essere definito tale, deve contenere almeno il 10,5% di cromo libero. | 4\nQuesta presenza di cromo nella lega evita l'ossidazione del ferro. | 2\nGrazie al cromo si forma uno strato di ossido continuo. | 4\nQuesto strato è protettivo nei confronti della corrosione. | 4\nLo strato passivante impedisce all'acciaio di arrugginire. | 4",
+"difetti": [
+"la fonte non dice questo: \"Lo strato passivante impedisce all'acciaio di arrugginire.\""
+]
+},
+{
+"testo": "Perché l'acciaio inossidabile non arrugginisce? | 0\nL'acciaio inox contiene almeno il 10,5% di cromo libero. | 4\nQuesta presenza di cromo nella lega permette di evitare l'ossidazione del ferro. | 2\nIl cromo forma uno strato di ossido continuo. | 4\nQuesto strato è protettivo nei confronti della corrosione. | 4\nPer questo motivo l'acciaio può essere ritenuto inossidabile. | 4",
+"difetti": []
+}
+],
+"frasi": [
+"Perché l'acciaio inossidabile non arrugginisce?",
+"L'acciaio inox contiene almeno il 10,5% di cromo libero.",
+"Questa presenza di cromo nella lega permette di evitare l'ossidazione del ferro.",
+"Il cromo forma uno strato di ossido continuo.",
+"Questo strato è protettivo nei confronti della corrosione.",
+"Per questo motivo l'acciaio può essere ritenuto inossidabile."
+],
+"giudizio": "1 | 2, 3\n2 | 4\n3 | 2\n4 | 4\n5 | 4\n6 | 4\nRISPOSTA | SÌ\n---\n2 | SÌ\n3 | SÌ\n4 | SÌ\n5 | SÌ\n6 | SÌ",
+"cit": [
+[],
+[
+4
+],
+[
+2
+],
+[
+4
+],
+[
+4
+],
+[
+4
+]
+],
+"utile": "NESSUNA",
+"ok": true
+},
+"Come funziona il motore a reazione con la turbina?": {
+"catena2": "RISPOSTA: La turbina estrae energia dai gas per azionare il compressore, che fa entrare l'aria nel motore.\n1. La turbina a gas estrae energia dai gas di scarico del motore [8].\n2. Questa energia serve a far funzionare il compressore [8].\n3. Il compressore spinge l'aria all'interno del motore [8].\n4. L'aria entra nel motore per permettere la combustione e la produzione di spinta [1].",
+"giri": [
+{
+"testo": "Come fa la turbina a far girare il motore a reazione? | 0\nLa turbina a gas estrae energia dai gas di scarico del motore. | 8\nQuesta energia serve a far funzionare il compressore. | 8\nIl compressore spinge l'aria all'interno del motore. | 8\nL'aria entra così per permettere la combustione e la produzione di spinta. | 1",
+"difetti": [
+"la fonte non dice questo: \"Il compressore spinge l'aria all'interno del motore.\"",
+"la fonte non dice questo: \"L'aria entra così per permettere la combustione e la produzione di spinta.\""
+]
+},
+{
+"testo": "Come fa la turbina a far girare il motore a reazione? | 0\nLa turbina a gas estrae energia dal flusso dei gas. | 8\nQuesta energia serve a pilotare il compressore. | 8\nIl compressore fa entrare l'aria nel motore. | 8\nL'aria entra così da trasformare l'energia chimica in getto. | 1\nQuesto getto crea la spinta che muove l'aereo. | 1",
+"difetti": [
+"frase inutile, ripetuta o scritta male: \"Come fa la turbina a far girare il motore a reazione?\"",
+"frase inutile, ripetuta o scritta male: \"L'aria entra così da trasformare l'energia chimica in getto.\""
+]
+},
+{
+"testo": "Come funziona il motore a reazione con la turbina? | 0\nLa turbina a gas estrae energia dai gas di scarico. | 8\nQuesta energia serve a far funzionare il compressore. | 8\nIl compressore spinge l'aria all'interno del motore. | 8\nL'aria entra così da permettere la combustione. | 1\nLa reazione chimica produce un getto di gas. | 1\nQuesto getto genera la spinta che muove l'aereo. | 2",
+"difetti": [
+"la fonte non dice questo: \"La turbina a gas estrae energia dai gas di scarico.\"",
+"la fonte non dice questo: \"Il compressore spinge l'aria all'interno del motore.\"",
+"la fonte non dice questo: \"L'aria entra così da permettere la combustione.\""
+]
+},
+{
+"testo": "Come funziona il motore a reazione con la turbina? | 0\nL'introduzione della turbina a gas ha fatto da punto di svolta. | 8\nQuesta macchina estrae energia dal propulsore stesso per pilotare il compressore. | 8\nIl compressore fa entrare l'aria nel motore per la combustione. | 1\nLa reazione chimica trasforma il combustibile in un getto di gas. | 1\nQuesto getto genera la spinta di reazione che muove l'aereo. | 2",
+"difetti": [
+"la fonte non dice questo: \"Il compressore fa entrare l'aria nel motore per la combustione.\""
+]
+}
+],
+"frasi": [
+"Come funziona il motore a reazione con la turbina?",
+"L'introduzione della turbina a gas ha fatto da punto di svolta.",
+"Questa macchina estrae energia dal propulsore stesso per pilotare il compressore.",
+"Il compressore fa entrare l'aria nel motore per la combustione.",
+"La reazione chimica trasforma il combustibile in un getto di gas.",
+"Questo getto genera la spinta di reazione che muove l'aereo."
+],
+"giudizio": "1 | 1, 8\n2 | 8\n3 | 8\n4 | 0\n5 | 1\n6 | 2\nRISPOSTA | NO",
+"cit": [
+[],
+[
+8
+],
+[
+8
+],
+[],
+[
+1
+],
+[
+2
+]
+],
+"utile": "NESSUNA",
+"ok": false
+},
+"Come si è formato l'universo trasparente?": {
+"catena2": "RISPOSTA: L'universo è diventato trasparente quando si è raffreddato abbastanza da permettere agli elettroni di legarsi ai protoni, formando atomi che non bloccavano più la luce.\n\n1. L'universo era molto caldo e pieno di particelle cariche che bloccavano la luce [3].\n2. L'alta energia impediva agli elettroni di unirsi ai protoni per formare atomi [4].\n3. L'universo si è espanso e raffreddato, riducendo l'energia delle particelle [5].\n4. Questo raffreddamento ha permesso agli elettroni di legarsi ai protoni, creando atomi stabili [6].\n5. La presenza di questi atomi ha reso l'universo trasparente alla radiazione [10].",
+"giri": [
+{
+"testo": "Come si è formato l'universo trasparente? | 0\nAll'inizio il cosmo era un plasma caldo e denso. | 3\nI fotoni avevano troppa energia per permettere agli atomi di formarsi. | 4\nCon l'espansione, però, la temperatura è iniziata a scendere gradualmente. | 5\nQuesto raffreddamento ha infine consentito agli elettroni di legarsi ai protoni. | 6\nLa nascita degli atomi di idrogeno ha liberato la luce. | 10",
+"difetti": [
+"la fonte non dice questo: \"Con l'espansione, però, la temperatura è iniziata a scendere gradualmente.\""
+]
+},
+{
+"testo": "Come si è formato l'universo trasparente? | 0\nPrima l'universo era un plasma caldo che bloccava la luce. | 3\nL'alta energia impediva agli elettroni di legarsi ai protoni. | 4\nCon l'espansione, il raffreddamento ha ridotto l'energia dei fotoni. | 5\nGli elettroni si sono uniti ai protoni formando atomi stabili. | 6\nQuesti atomi hanno reso l'universo trasparente alle radiazioni. | 10",
+"difetti": []
+}
+],
+"frasi": [
+"Come si è formato l'universo trasparente?",
+"Prima l'universo era un plasma caldo che bloccava la luce.",
+"L'alta energia impediva agli elettroni di legarsi ai protoni.",
+"Con l'espansione, il raffreddamento ha ridotto l'energia dei fotoni.",
+"Gli elettroni si sono uniti ai protoni formando atomi stabili.",
+"Questi atomi hanno reso l'universo trasparente alle radiazioni."
+],
+"giudizio": "1 | 3, 4, 5\n2 | 3, 4\n3 | 4\n4 | 5, 6\n5 | 5, 6\n6 | 10\nRISPOSTA | SÌ\n---\n2 | SÌ\n3 | SÌ\n4 | SÌ\n5 | SÌ\n6 | SÌ",
+"cit": [
+[],
+[
+3,
+4
+],
+[
+4
+],
+[
+5,
+6
+],
+[
+5,
+6
+],
+[
+10
+]
+],
+"utile": "NESSUNA",
+"ok": true
+},
+"Come funziona il Bluetooth per risparmiare energia?": {
+"catena2": "RISPOSTA: Il Bluetooth risparmia energia usando segnali radio a bassa potenza.\n\n1. Lo standard Bluetooth permette il collegamento senza fili tra dispositivi. [5]\n2. I dispositivi usano chip Bluetooth per comunicare senza cavi. [6]\n3. Viene impiegata una modalità con segnali radio di minore potenza. [9]\n4. Questo dimezza la potenza utilizzata per la trasmissione. [9]\n5. Di conseguenza, si evita uno spreco inutile di energia. [10]",
+"giri": [
+{
+"testo": "Come fa il Bluetooth a risparmiare energia? | 0\nLo standard collega dispositivi senza fili, eliminando i cavi. | 5\nI chip integrati permettono di comunicare liberamente. | 6\nLa tecnologia usa segnali radio a bassa potenza. | 9\nQuesto dimezza la potenza necessaria per la trasmissione. | 9\nDi conseguenza, si evita uno spreco inutile di energia. | 10",
+"difetti": [
+"la fonte non dice questo: \"I chip integrati permettono di comunicare liberamente.\"",
+"la fonte non dice questo: \"La tecnologia usa segnali radio a bassa potenza.\"",
+"la fonte non dice questo: \"Questo dimezza la potenza necessaria per la trasmissione.\""
+]
+},
+{
+"testo": "Come fa il Bluetooth a risparmiare energia? | 0\nLo standard collega senza fili periferiche come telefoni e tastiere. | 5\nI dispositivi usano chip per riconoscere le periferiche e togliere i cavi. | 6\nViene impiegata una modalità con segnali radio di minore potenza. | 9\nQuesto dimezza la potenza utilizzata per la trasmissione. | 9\nCosì si evitano inutili sprechi di energia. | 10",
+"difetti": [
+"la fonte non dice questo: \"I dispositivi usano chip per riconoscere le periferiche e togliere i cavi.\"",
+"la fonte non dice questo: \"Viene impiegata una modalità con segnali radio di minore potenza.\"",
+"la fonte non dice questo: \"Questo dimezza la potenza utilizzata per la trasmissione.\""
+]
+},
+{
+"testo": "Come funziona il Bluetooth per risparmiare energia? | 0\nLo standard collega senza fili periferiche come telefoni e tastiere. | 5\nI dispositivi integrano chip che riconoscono le periferiche, svincolandosi dai cavi in rame. | 6\nNella versione 2.0 è stata aggiunta una modalità con velocità più elevata. | 7\nQuesta utilizza segnali radio di minore potenza, dimezzando la potenza utilizzata. | 9\nCiò evita inutili sprechi di energia, consentendo connessioni più veloci. | 10",
+"difetti": [
+"la fonte non dice questo: \"Questa utilizza segnali radio di minore potenza, dimezzando la potenza utilizzata.\"",
+"la fonte non dice questo: \"Ciò evita inutili sprechi di energia, consentendo connessioni più veloci.\""
+]
+},
+{
+"testo": "Come funziona il Bluetooth per risparmiare energia? | 0\nLo standard collega senza fili dispositivi come telefoni e tastiere. | 5\nI chip integrati permettono di comunicare senza cavi in rame. | 6\nViene impiegata una modalità con segnali radio di minore potenza. | 9\nQuesto dimezza la potenza utilizzata per la trasmissione dei dati. | 9\nDi conseguenza si evita uno spreco inutile di energia. | 10",
+"difetti": [
+"la fonte non dice questo: \"Viene impiegata una modalità con segnali radio di minore potenza.\"",
+"la fonte non dice questo: \"Questo dimezza la potenza utilizzata per la trasmissione dei dati.\""
+]
+}
+],
+"frasi": [
+"Come funziona il Bluetooth per risparmiare energia?",
+"Lo standard collega senza fili dispositivi come telefoni e tastiere.",
+"I chip integrati permettono di comunicare senza cavi in rame.",
+"Viene impiegata una modalità con segnali radio di minore potenza.",
+"Questo dimezza la potenza utilizzata per la trasmissione dei dati.",
+"Di conseguenza si evita uno spreco inutile di energia."
+],
+"giudizio": "1 | 9, 10\n2 | 1, 5\n3 | 6\n4 | 9\n5 | 9\n6 | 10\nRISPOSTA | SÌ\n---\n2 | SÌ\n3 | SÌ\n4 | NO\n5 | NO\n6 | SÌ",
+"cit": [
+[],
+[
+1,
+5
+],
+[
+6
+],
+[
+9
+],
+[
+9
+],
+[
+10
+]
+],
+"utile": "NESSUNA",
+"ok": false
+},
+"Perché i monoliti di Göbekli Tepe sono senza testa?": {
+"catena2": "RISPOSTA: I monoliti sono senza testa perché non rappresentano uomini, ma narrazioni di miti.\n\n1. Le statue \"T\" non raffigurano uomini, ma storie con gli animali [8].\n2. Queste storie servono a tramandare antichi miti [8].\n3. I costruttori potevano scolpire le teste, come visto in altre statuette [7].\n4. Quindi hanno scelto volutamente di non mettere la testa [7].",
+"giri": [
+{
+"testo": "Perché i monoliti di Göbekli Tepe sono senza testa? | 0\nI costruttori potevano scolpirle, come mostrano altre statuette con volti ben definiti. | 7\nHanno scelto volutamente di non mettere la testa su questi pilastri. | 7\nQuesto perché non rappresentano uomini, ma narrazioni che si combinano con gli animali. | 12\nQueste storie servono a tramandare antichi miti alle generazioni future. | 10",
+"difetti": [
+"la fonte non dice questo: \"Queste storie servono a tramandare antichi miti alle generazioni future.\""
+]
+},
+{
+"testo": "Perché i monoliti di Göbekli Tepe sono senza testa? | 0\nI costruttori potevano scolpire i volti, come mostrano altre statuette. | 7\nHanno scelto volutamente di non mettere la testa su questi pilastri. | 7\nNon rappresentano uomini, ma narrazioni combinate con gli animali. | 8\nQueste combinazioni servono a tramandare antichi miti. | 8",
+"difetti": [
+"la fonte non dice questo: \"Non rappresentano uomini, ma narrazioni combinate con gli animali.\"",
+"la fonte non dice questo: \"Queste combinazioni servono a tramandare antichi miti.\""
+]
+},
+{
+"testo": "Perché i monoliti di Göbek Tepe sono senza testa? | 0\nLe teste erano già ben scolpite in altre statuette del sito. | 7\nI costruttori potevano farlo, ma hanno scelto di non mettere la testa. | 7\nI pilastri a forma di T non rappresentano uomini. | 8\nQueste figure si combinano con gli animali per creare narrazioni. | 8\nL'obiettivo era tramandare i miti, non ritrarre persone. | 8\nI monoliti sono senza testa perché raccontano storie di miti. | 8",
+"difetti": [
+"la fonte non dice questo: \"I pilastri a forma di T non rappresentano uomini.\"",
+"la fonte non dice questo: \"L'obiettivo era tramandare i miti, non ritrarre persone.\"",
+"la fonte non dice questo: \"I monoliti sono senza testa perché raccontano storie di miti.\""
+]
+},
+{
+"testo": "Perché i monoliti di Göbek Tepe sono senza testa? | 0\nIn altre statuette le teste erano già ben rappresentate. | 7\nI costruttori potevano scolpirle, ma hanno scelto di non farlo. | 7\nQueste figure \"T\" non rappresentano uomini, ma narrazioni. | 8\nCombinandosi con gli animali, raccontano miti da tramandare. | 8\nI monoliti sono senza testa perché raccontano storie di miti. | 8",
+"difetti": [
+"la fonte non dice questo: \"In altre statuette le teste erano già ben rappresentate.\"",
+"la fonte non dice questo: \"Queste figure \"T\" non rappresentano uomini, ma narrazioni.\"",
+"la fonte non dice questo: \"Combinandosi con gli animali, raccontano miti da tramandare.\"",
+"la fonte non dice questo: \"I monoliti sono senza testa perché raccontano storie di miti.\""
+]
+}
+],
+"frasi": [
+"Perché i monoliti di Göbek Tepe sono senza testa?",
+"In altre statuette le teste erano già ben rappresentate.",
+"I costruttori potevano scolpirle, ma hanno scelto di non farlo.",
+"Queste figure \"T\" non rappresentano uomini, ma narrazioni.",
+"Combinandosi con gli animali, raccontano miti da tramandare.",
+"I monoliti sono senza testa perché raccontano storie di miti."
+],
+"giudizio": "1 | 7, 8\n2 | 7\n3 | 7\n4 | 8\n5 | 8\n6 | 8\nRISPOSTA | SÌ\n---\n2 | NO\n3 | SÌ\n4 | NO\n5 | NO\n6 | NO",
+"cit": [
+[],
+[
+7
+],
+[
+7
+],
+[
+8
+],
+[
+8
+],
+[
+8
+]
+],
+"utile": "NESSUNA",
+"ok": false
+},
+"Come funziona il water moderno per eliminare gli odori?": {
+"catena2": "RISPOSTA: Il water elimina gli odori grazie a un sifone pieno d'acqua che blocca i cattivi odosi.\n\n1. Il vaso è collegato alle tubazioni tramite un sifone [3].\n2. Questo sifone viene riempito con acqua [3].\n3. L'acqua crea una barriera fisica [3].\n4. La barriera impedisce ai cattivi odori di passare [3].",
+"giri": [
+{
+"testo": "Come fa il water a non fare cattivi odori? | 0\nIl vaso è collegato alle tubazioni tramite un sifone. | 3\nQuesto sifone si riempie costantemente di acqua. | 3\nL'acqua crea una barriera fisica nella tubatura. | 3\nQuesta barriera impedisce ai gas fognari di risalire. | 3\nQuindi i cattivi odori restano bloccati sotto l'acqua. | 3",
+"difetti": []
+}
+],
+"frasi": [
+"Come fa il water a non fare cattivi odori?",
+"Il vaso è collegato alle tubazioni tramite un sifone.",
+"Questo sifone si riempie costantemente di acqua.",
+"L'acqua crea una barriera fisica nella tubatura.",
+"Questa barriera impedisce ai gas fognari di risalire.",
+"Quindi i cattivi odori restano bloccati sotto l'acqua."
+],
+"giudizio": "1 | 3\n2 | 3\n3 | 3\n4 | 3\n5 | 3\n6 | 3\nRISPOSTA | SÌ\n---\n2 | SÌ\n3 | SÌ\n4 | SÌ\n5 | SÌ\n6 | SÌ",
+"cit": [
+[],
+[
+3
+],
+[
+3
+],
+[
+3
+],
+[
+3
+],
+[
+3
+]
+],
+"utile": "NESSUNA",
+"ok": true
+},
+"Come il fulmine produce il suono del tuono?": {
+"catena2": "RISPOSTA: Il fulmine riscalda l'aria che si espande velocemente creando un'onda sonora.\n\n1. Il fulmine aumenta forte la temperatura dell'aria. [2]\n2. L'aria calda si espande in modo rapido. [2]\n3. Questa espansione crea un'onda di pressione. [1]",
+"giri": [
+{
+"testo": "Come fa un fulmine a produrre il suono del tuono? | 0\nIl lampo riscalda l'aria circostante con una temperatura fortissima. | 10\nQuesta aria calda si espande in modo rapidissimo e violento. | 10\nLa rapida espansione genera un'onda di pressione nell'atmosfera. | 9\nL'onda d'urto si propaga nell'aria circostante. | 8\nL'onda di pressione arriva alle nostre orecchie. | 8\nQuesto movimento dell'aria è ciò che sentiamo come tuono. | 10",
+"difetti": [
+"la fonte non dice questo: \"Il lampo riscalda l'aria circostante con una temperatura fortissima.\"",
+"la fonte non dice questo: \"L'onda d'urto si propaga nell'aria circostante.\"",
+"la fonte non dice questo: \"L'onda di pressione arriva alle nostre orecchie.\"",
+"la fonte non dice questo: \"Questo movimento dell'aria è ciò che sentiamo come tuono.\""
+]
+},
+{
+"testo": "Come fa il fulmine a produrre il tuono? | 0\nIl lampo riscalda l'aria fino a causare un forte aumento di temperatura. | 2\nQuesta improvvisa espansione termica del plasma nel canale ionizzato genera un'onda d'urto. | 5\nL'aria si espande in modo rapido, producendo un'onda di pressione. | 1\nQuesta onda si manifesta con un rumore forte, come un colpo secco o un rombo. | 1\nIl tuono è quindi l'onda di pressione provocata dal fulmine. | 1",
+"difetti": [
+"la fonte non dice questo: \"Il lampo riscalda l'aria fino a causare un forte aumento di temperatura.\"",
+"la fonte non dice questo: \"L'aria si espande in modo rapido, producendo un'onda di pressione.\"",
+"la fonte non dice questo: \"Questa onda si manifesta con un rumore forte, come un colpo secco o un rombo.\""
+]
+},
+{
+"testo": "Come il fulmine produce il suono del tuono? | 0\nIl fulmine causa un forte aumento di temperatura nell'aria. | 2\nQuesta improvvisa espansione termica del plasma crea un canale ionizzato. | 5\nL'aria si espande in modo rapido a causa di questa pressione. | 2\nL'espansione dell'aria produce infine un'onda d'urto nell'atmosfera. | 2\nIl tuono è proprio quest'onda di pressione che sentiamo come rumore. | 1",
+"difetti": [
+"la fonte non dice questo: \"Questa improvvisa espansione termica del plasma crea un canale ionizzato.\""
+]
+},
+{
+"testo": "Come si forma il suono del tuono? | 0\nIl fulmine scalda l'aria con un forte aumento di temperatura. | 2\nQuesto calore provoca la rapida espansione del canale ionizzato. | 2\nL'aria si dilata velocemente generando un'onda d'urto. | 2\nSi tratta di un'onda di pressione che viaggia nell'atmosfera. | 1\nQuesta pressione si manifesta come il rumore del tuono. | 1\nIl suono è quindi l'effetto dell'espansione termica improvvisa. | 2",
+"difetti": [
+"la fonte non dice questo: \"Si tratta di un'onda di pressione che viaggia nell'atmosfera.\"",
+"la fonte non dice questo: \"Questa pressione si manifesta come il rumore del tuono.\""
+]
+},
+{
+"testo": "",
+"difetti": []
+}
+],
+"frasi": [
+"Come si forma il suono del tuono?",
+"Il fulmine scalda l'aria con un forte aumento di temperatura.",
+"Questo calore provoca la rapida espansione del canale ionizzato.",
+"L'aria si dilata velocemente generando un'onda d'urto.",
+"Il suono è quindi l'effetto dell'espansione termica improvvisa."
+],
+"giudizio": "1 | 1, 2\n2 | 2\n3 | 2\n4 | 2\n5 | 2, 5\nRISPOSTA | SÌ\n---\n2 | SÌ\n3 | SÌ\n4 | SÌ\n5 | SÌ",
+"cit": [
+[],
+[
+2
+],
+[
+2
+],
+[
+2
+],
+[
+2,
+5
+]
+],
+"utile": "NESSUNA",
+"ok": true,
+"tagliate": [
+"Si tratta di un'onda di pressione che viaggia nell'atmosfera.",
+"Questa pressione si manifesta come il rumore del tuono."
+]
+},
+"Come il grafene cambia forma?": {
+"catena2": "RISPOSTA: Il grafene cambia forma grazie all'inserimento di strutture geometriche diverse come pentagoni o ettagoni.\n\n1. La presenza di singoli pentagoni o ettagoni provoca increspature della superficie. [5]\n2. Una cella isolata ettagonale causa una deformazione che trasforma la struttura planare in una sella. [6]\n3. L'inserimento controllato di queste celle permette la realizzazione di strutture molto complesse. [6]",
+"giri": [
+{
+"testo": "Come fa il grafene a cambiare forma? | 0\nI singoli pentagoni o ettagoni creano increspature sulla superficie. | 5\nUna cella ettagonale isolata deforma la struttura in una sella. | 6\nInserendo queste celle in modo controllato si ottengono forme complesse. | 6\nQuesto metodo promette grandi quantità di ottimo grafene. | 7\nLa deformazione può anche rilasciare gas come l'idrogeno. | 8\nIl grafene cambia forma grazie all'inserimento di strutture geometriche diverse come pentagoni o ettagoni. | 6",
+"difetti": [
+"la fonte non dice questo: \"La deformazione può anche rilasciare gas come l'idrogeno.\"",
+"frase inutile, ripetuta o scritta male: \"Questo metodo promette grandi quantità di ottimo grafene.\""
+]
+},
+{
+"testo": "Come fa il grafene a cambiare forma? | 0\nI singoli pentagoni o ettagoni creano increspature sulla superficie. | 5\nUna cella ettagonale isolata deforma la struttura in una sella. | 6\nInserendo queste celle in modo controllato si ottengono forme complesse. | 6\nIl grafene cambia forma grazie all'inserimento di strutture geometriche diverse come pentagoni o ettagoni. | 6",
+"difetti": []
+}
+],
+"frasi": [
+"Come fa il grafene a cambiare forma?",
+"I singoli pentagoni o ettagoni creano increspature sulla superficie.",
+"Una cella ettagonale isolata deforma la struttura in una sella.",
+"Inserendo queste celle in modo controllato si ottengono forme complesse.",
+"Il grafene cambia forma grazie all'inserimento di strutture geometriche diverse come pentagoni o ettagoni."
+],
+"giudizio": "1 | 5, 6\n2 | 5\n3 | 6\n4 | 6\n5 | 5, 6\nRISPOSTA | SÌ\n---\n2 | SÌ\n3 | SÌ\n4 | SÌ\n5 | SÌ",
+"cit": [
+[],
+[
+5
+],
+[
+6
+],
+[
+6
+],
+[
+5,
+6
+]
+],
+"utile": "NESSUNA",
+"ok": true
+},
+"Come la bicicletta migliora il rendimento rispetto alla corsa?": {
+"catena2": "RISPOSTA: La bicicletta ha un rendimento maggiore perché funziona come una leva che trasforma il movimento delle gambe in rotazione delle ruote.\n\n1. La bicicletta è una leva meccanica basata sul movimento delle pedivelle attorno al perno centrale [6].\n2. Questa struttura permette di collegare le ruote al telaio per rotolare sul terreno [4].\n3. Lo sterzo consente di variare la direzione della ruota anteriore per eseguire le curve [5].\n4. La combinazione di questi elementi meccanici rende il trasporto più efficiente rispetto alla corsa a piedi [6].",
+"giri": [
+{
+"testo": "Perché la bicicletta rende più della corsa? | 0\nLa bici è una leva che usa le pedivelle. | 6\nQueste girano attorno al perno centrale del movimento. | 6\nIl telaio triangolare collega le ruote al sistema. | 4\nLo sterzo permette di curvare la ruota anteriore. | 5\nTutto questo trasforma lo sforzo umano in rotazione. | 6\nPer questo la bicicletta ha un rendimento maggiore. | 6",
+"difetti": [
+"la fonte non dice questo: \"Tutto questo trasforma lo sforzo umano in rotazione.\"",
+"frase inutile, ripetuta o scritta male: \"Perché la bicicletta rende più della corsa?\"",
+"frase inutile, ripetuta o scritta male: \"Per questo la bicicletta ha un rendimento maggiore.\""
+]
+},
+{
+"testo": "La bici batte la corsa perché è una leva meccanica. | 6\nLe pedivelle ruotano attorno al perno centrale del movimento. | 6\nQuesto sistema aggancia i pedali alle ruote del telaio. | 4\nLo sterzo guida la ruota anteriore per fare le curve. | 5\nLa combinazione di questi elementi rende il trasporto più efficiente. | 6",
+"difetti": [
+"la fonte non dice questo: \"La bici batte la corsa perché è una leva meccanica.\"",
+"la fonte non dice questo: \"Questo sistema aggancia i pedali alle ruote del telaio.\"",
+"la fonte non dice questo: \"La combinazione di questi elementi rende il trasporto più efficiente.\"",
+"frase inutile, ripetuta o scritta male: \"Lo sterzo guida la ruota anteriore per fare le curve.\""
+]
+},
+{
+"testo": "Come migliora la bici il rendimento rispetto alla corsa? | 0\nLa bicicletta ha un rendimento maggiore perché è una leva. | 6\nLe pedivelle ruotano attorno al perno centrale del movimento centrale. | 6\nLe ruote collegate al telaio rotolano sul terreno d'appoggio. | 4\nLo sterzo permette di variare la direzione per le curve. | 5\nQuesta struttura meccanica rende il movimento più efficiente della corsa. | 6",
+"difetti": [
+"la fonte non dice questo: \"La bicicletta ha un rendimento maggiore perché è una leva.\"",
+"la fonte non dice questo: \"Questa struttura meccanica rende il movimento più efficiente della corsa.\"",
+"frase inutile, ripetuta o scritta male: \"Come migliora la bici il rendimento rispetto alla corsa?\"",
+"frase inutile, ripetuta o scritta male: \"Lo sterzo permette di variare la direzione per le curve.\""
+]
+},
+{
+"testo": "Come fa la bici a rendere meglio della corsa? | 0\nLa bicicletta offre un rendimento maggiore grazie alla sua struttura a leva. | 6\nLe pedivelle ruotano attorno al perno centrale, trasformando il movimento delle gambe. | 6\nIl telaio triangolare collega le ruote, permettendo loro di rotolare sul terreno. | 4\nLo sterzo guida la ruota anteriore per cambiare direzione nelle curve. | 5\nQuesti elementi meccanici lavorano insieme per ottimizzare lo sforzo rispetto alla corsa. | 6\nPer questo motivo, la bici è meccanicamente più efficiente dei piedi. | 6",
+"difetti": [
+"la fonte non dice questo: \"La bicicletta offre un rendimento maggiore grazie alla sua struttura a leva.\"",
+"la fonte non dice questo: \"Questi elementi meccanici lavorano insieme per ottimizzare lo sforzo rispetto alla corsa.\""
+]
+}
+],
+"frasi": [
+"Come fa la bici a rendere meglio della corsa?",
+"La bicicletta offre un rendimento maggiore grazie alla sua struttura a leva.",
+"Le pedivelle ruotano attorno al perno centrale, trasformando il movimento delle gambe.",
+"Il telaio triangolare collega le ruote, permettendo loro di rotolare sul terreno.",
+"Lo sterzo guida la ruota anteriore per cambiare direzione nelle curve.",
+"Questi elementi meccanici lavorano insieme per ottimizzare lo sforzo rispetto alla corsa.",
+"Per questo motivo, la bici è meccanicamente più efficiente dei piedi."
+],
+"giudizio": "1 | 6\n2 | 6\n3 | 6\n4 | 4\n5 | 5\n6 | 6\n7 | 6\nRISPOSTA | SÌ\n---\n2 | NO\n3 | SÌ\n4 | SÌ\n5 | SÌ\n6 | NO\n7 | SÌ",
+"cit": [
+[],
+[
+6
+],
+[
+6
+],
+[
+4
+],
+[
+5
+],
+[
+6
+],
+[
+6
+]
+],
+"utile": "NESSUNA",
+"ok": false
+},
+"Come protegge la crittografia end-to-end i messaggi?": {
+"catena2": "RISPOSTA: La crittografia end-to-end protegge i messaggi impedendo a terzi di leggerli o modificarli, perché solo mittente e destinatario hanno le chiavi per decifrarli.\n\n1. I messaggi passano spesso attraverso server di terze parti durante il transito [4].\n2. Queste terze parti potrebbero leggere o alterare i dati se avessero accesso [5].\n3. La crittografia end-to-end impedisce l'accesso alle chiavi di decrittazione agli intermediari [3].\n4. Di conseguenza, solo il mittente e il destinatario possono leggere il messaggio [1].\n5. I dati rimangono protetti e segreti anche attraverso nodi potenzialmente insicuri [7].",
+"giri": [
+{
+"testo": "Come protegge la crittografia end-to-end i messaggi? | 0\nSpesso i messaggi transitano su server di terze parti. | 4\nQueste parti potrebbero leggere o alterare i dati scambiati. | 5\nLa crittografia impedisce agli intermediari di accedere alle chiavi. | 3\nSolo mittente e destinatario possiedono le chiavi per decifrare. | 1\nI dati restano segreti anche attraverso nodi potenzialmente insicuri. | 7\nCosì solo i due interlocutori possono leggere il messaggio. | 6",
+"difetti": []
+}
+],
+"frasi": [
+"Come protegge la crittografia end-to-end i messaggi?",
+"Spesso i messaggi transitano su server di terze parti.",
+"Queste parti potrebbero leggere o alterare i dati scambiati.",
+"La crittografia impedisce agli intermediari di accedere alle chiavi.",
+"Solo mittente e destinatario possiedono le chiavi per decifrare.",
+"I dati restano segreti anche attraverso nodi potenzialmente insicuri.",
+"Così solo i due interlocutori possono leggere il messaggio."
+],
+"giudizio": "1 | 1, 6\n2 | 4\n3 | 5\n4 | 3\n5 | 1, 6\n6 | 7\n7 | 1, 6\nRISPOSTA | SÌ\n---\n2 | SÌ\n3 | SÌ\n4 | SÌ\n5 | SÌ\n6 | SÌ\n7 | SÌ",
+"cit": [
+[],
+[
+4
+],
+[
+5
+],
+[
+3
+],
+[
+1,
+6
+],
+[
+7
+],
+[
+1,
+6
+]
+],
+"utile": "NESSUNA",
+"ok": true
+},
+"Come l'orecchio percepisce il movimento del corpo?": {
+"catena2": "RISPOSTA: Il movimento del corpo crea un flusso di liquido nell'orecchio interno che piega delle ciglia, permettendo di percepire il movimento.\n\n1. L'orecchio interno contiene il sistema vestibolare, responsabile dell'equilibrio [1].\n2. Questo sistema è situato nell'orecchio interno [2].\n3. Il movimento del corpo provoca un flusso del liquido endolinfa [6].\n4. Questo flusso spinge una cupola gelatinosa sulle ciglia dei recettori [6].\n5. Le ciglia piegate percepiscono così il movimento del corpo [6].",
+"giri": [
+{
+"testo": "Come fa l'orecchio a capire se ti muovi? | 0\nL'orecchio interno contiene il sistema vestibolare, che governa l'equilibrio. | 1\nIl movimento del corpo genera un flusso di endolinfa. | 3\nQuesto liquido spinge una cupola gelatinosa contro delle ciglia. | 4\nLe ciglia piegate dal fluido percepiscono direttamente il movimento. | 5\nCosì il cervello capisce come ti stai muovendo. | 6",
+"difetti": [
+"la fonte non dice questo: \"Così il cervello capisce come ti stai muovendo.\""
+]
+},
+{
+"testo": "Come fa l'orecchio a percepire il movimento del corpo? | 0\nL'orecchio interno ospita il sistema vestibolare, responsabile dell'equilibrio. | 1\nIl movimento corporeo provoca un flusso dell'endolinfa. | 3\nQuesto liquido spinge una cupola gelatinosa sulle ciglia dei recettori. | 6\nLe ciglia piegate percepiscono così il movimento del corpo. | 6",
+"difetti": [
+"la fonte non dice questo: \"Questo liquido spinge una cupola gelatinosa sulle ciglia dei recettori.\"",
+"la fonte non dice questo: \"Le ciglia piegate percepiscono così il movimento del corpo.\""
+]
+},
+{
+"testo": "Come percepisce il corpo il suo movimento? | 0\nL'orecchio interno custodisce il sistema vestibolare per l'equilibrio. | 1\nIl movimento corporeo muove l'endolinfa all'interno. | 6\nIl flusso spinge la cupola sulle ciglia dei recettori. | 6\nQueste ciglia percepiscono così il movimento del corpo. | 6",
+"difetti": [
+"la fonte non dice questo: \"Queste ciglia percepiscono così il movimento del corpo.\""
+]
+},
+{
+"testo": "Come fa l'orecchio a capire il movimento del corpo? | 0\nL'orecchio interno contiene il sistema vestibolare, che regola l'equilibrio. | 1\nQuando ci muoviamo, il corpo genera un flusso di endolinfa. | 6\nQuesto liquido spinge una cupola gelatinosa sulle ciglia dei recettori. | 6\nLe ciglia si piegano e percepiscono così il movimento del corpo. | 6",
+"difetti": [
+"la fonte non dice questo: \"Quando ci muoviamo, il corpo genera un flusso di endolinfa.\"",
+"la fonte non dice questo: \"Questo liquido spinge una cupola gelatinosa sulle ciglia dei recettori.\"",
+"la fonte non dice questo: \"Le ciglia si piegano e percepiscono così il movimento del corpo.\""
+]
+}
+],
+"frasi": [
+"Come fa l'orecchio a capire il movimento del corpo?",
+"L'orecchio interno contiene il sistema vestibolare, che regola l'equilibrio.",
+"Quando ci muoviamo, il corpo genera un flusso di endolinfa.",
+"Questo liquido spinge una cupola gelatinosa sulle ciglia dei recettori.",
+"Le ciglia si piegano e percepiscono così il movimento del corpo."
+],
+"giudizio": "1 | 1, 6\n2 | 1, 2\n3 | 6\n4 | 6\n5 | 6\nRISPOSTA | SÌ\n---\n2 | SÌ\n3 | NO\n4 | NO\n5 | NO",
+"cit": [
+[],
+[
+1,
+2
+],
+[
+6
+],
+[
+6
+],
+[
+6
+]
+],
+"utile": "NESSUNA",
+"ok": false
+},
+"Come funziona un motore asincrono?": {
+"catena2": "RISPOSTA: Il motore asincrono funziona perché il rotore gira più lentamente del campo magnetico, creando correnti che lo fanno muovere.\n\n1. Lo statore crea un campo magnetico che ruota. [1]\n2. Il rotore gira più lentamente di questo campo. [1]\n3. Questa differenza fa variare il flusso magnetico sul rotore. [7]\n4. Il flusso variabile induce delle correnti nel rotore. [7]\n5. Queste correnti fanno girare il motore. [7]",
+"giri": [
+{
+"testo": "Come funziona davvero un motore asincrono? | 0\nLo statore crea un campo magnetico che ruota. | 1\nIl rotore gira più lentamente di questo campo. | 1\nQuesta differenza fa variare il flusso magnetico sul rotore. | 7\nIl flusso variabile induce delle correnti nel rotore. | 7\nQueste correnti fanno girare il motore. | 7",
+"difetti": [
+"la fonte non dice questo: \"Queste correnti fanno girare il motore.\""
+]
+},
+{
+"testo": "",
+"difetti": []
+}
+],
+"frasi": [
+"Come funziona davvero un motore asincrono?",
+"Lo statore crea un campo magnetico che ruota.",
+"Il rotore gira più lentamente di questo campo.",
+"Questa differenza fa variare il flusso magnetico sul rotore.",
+"Il flusso variabile induce delle correnti nel rotore."
+],
+"giudizio": "1 | 1, 7\n2 | 1\n3 | 1, 7\n4 | 7\n5 | 7\nRISPOSTA | SÌ\n---\n2 | SÌ\n3 | SÌ\n4 | SÌ\n5 | SÌ",
+"cit": [
+[],
+[
+1
+],
+[
+1,
+7
+],
+[
+7
+],
+[
+7
+]
+],
+"utile": "NESSUNA",
+"ok": true,
+"tagliate": [
+"Queste correnti fanno girare il motore."
+]
+},
+"Come funziona l'ammortizzatore quando si estende?": {
+"catena2": "RISPOSTA: Quando l'ammortizzatore si estende, l'olio torna indietro grazie alla depressione creata dallo stantuffo che apre le valvole.\n\n1. L'ammortizzatore si allunga durante la fase di estensione [6].\n2. Lo stantuffo crea una depressione che tira l'olio dal cilindro esterno a quello interno [6].\n3. Contemporaneamente, l'olio nel cilindro interno scende perché lo stantuffo sale e apre la valvola [7].",
+"giri": [
+{
+"testo": "Come funziona l'ammortizzatore quando si estende? | 0\nL'ammortizzatore si allunga durante questa fase di rimbalzo. | 6\nLo stantuffo crea una depressione che tira l'olio dal cilindro esterno a quello interno. | 6\nContemporaneamente, l'olio nel cilindro interno scende perché lo stantuffo sale e apre la valvola. | 7\nQuesta pressione controlla il movimento della sospensione. | 9\nLa resistenza all'estensione regola la velocità di risposta. | 10\nCosì l'olio torna indietro grazie alla depressione creata dallo stantuffo che apre le valvole. | 6",
+"difetti": [
+"la fonte non dice questo: \"Questa pressione controlla il movimento della sospensione.\""
+]
+},
+{
+"testo": "Quando l'ammortizzatore si estende, il pistone si alza lentamente. | 6\nQuesta salita crea una depressione che attira l'olio dal cilindro esterno verso quello interno. | 6\nNello stesso momento, l'olio nel cilindro interno scende seguendo il movimento dello stantuffo. | 7\nLa salita del pistone apre la valvola di compensazione, permettendo il passaggio del fluido. | 7\nL'olio torna indietro grazie alla depressione creata dallo stantuffo che apre le valvole. | 6",
+"difetti": [
+"la fonte non dice questo: \"Quando l'ammortizzatore si estende, il pistone si alza lentamente.\"",
+"la fonte non dice questo: \"Nello stesso momento, l'olio nel cilindro interno scende seguendo il movimento dello stantuffo.\"",
+"frase inutile, ripetuta o scritta male: \"La salita del pistone apre la valvola di compensazione, permettendo il passaggio del fluido.\"",
+"frase inutile, ripetuta o scritta male: \"L'olio torna indietro grazie alla depressione creata dallo stantuffo che apre le valvole.\""
+]
+},
+{
+"testo": "Quando si allunga, l'ammortizzatore usa una depressione per richiudere l'olio. | 6\nLo stantuffo tira il fluido dal cilindro esterno verso quello interno. | 6\nNel cilindro interno, l'olio scende mentre lo stantuffo sale. | 7\nQuesto movimento apre la valvola di compensazione per far passare il liquido. | 7\nCosì l'energia viene assorbita e smorzata correttamente. | 2",
+"difetti": [
+"la fonte non dice questo: \"Quando si allunga, l'ammortizzatore usa una depressione per richiudere l'olio.\"",
+"la fonte non dice questo: \"Nel cilindro interno, l'olio scende mentre lo stantuffo sale.\"",
+"la fonte non dice questo: \"Così l'energia viene assorbita e smorzata correttamente.\"",
+"frase inutile, ripetuta o scritta male: \"Lo stantuffo tira il fluido dal cilindro esterno verso quello interno.\"",
+"frase inutile, ripetuta o scritta male: \"Questo movimento apre la valvola di compensazione per far passare il liquido.\""
+]
+},
+{
+"testo": "Come funziona l'ammortizzatore quando si estende? | 0\nL'ammortizzatore si allunga durante la fase di estensione. | 6\nLo stantuffo crea una depressione che tira l'olio dal cilindro esterno a quello interno. | 6\nNel cilindro interno, l'olio passa dalla parte superiore a quella inferiore. | 7\nLa salita dello stantuffo apre la valvola di compensazione per permettere questo passaggio. | 7\nCosì il fluido si sposta per bilanciare la pressione interna. | 7\nL'olio rientra nel cilindro interno grazie alla depressione creata dallo stantuffo. | 6",
+"difetti": [
+"la fonte non dice questo: \"Così il fluido si sposta per bilanciare la pressione interna.\""
+]
+}
+],
+"frasi": [
+"Come funziona l'ammortizzatore quando si estende?",
+"L'ammortizzatore si allunga durante la fase di estensione.",
+"Lo stantuffo crea una depressione che tira l'olio dal cilindro esterno a quello interno.",
+"Nel cilindro interno, l'olio passa dalla parte superiore a quella inferiore.",
+"La salita dello stantuffo apre la valvola di compensazione per permettere questo passaggio.",
+"Così il fluido si sposta per bilanciare la pressione interna.",
+"L'olio rientra nel cilindro interno grazie alla depressione creata dallo stantuffo."
+],
+"giudizio": "1 | 6\n2 | 6\n3 | 6\n4 | 7\n5 | 7\n6 | 0\n7 | 6\nRISPOSTA | SÌ",
+"cit": [
+[],
+[
+6
+],
+[
+6
+],
+[
+7
+],
+[
+7
+],
+[],
+[
+6
+]
+],
+"utile": "NESSUNA",
+"ok": false
+},
+"Come funziona l'osmosi inversa per purificare l'acqua?": {
+"catena2": "RISPOSTA: L'osmosi inversa purifica l'acqua applicando pressione per forzare il passaggio dell'acqua pura attraverso una membrana che trattiene gli inquinanti.\n\n1. Si applica una forte pressione all'acqua contaminata per invertire il flusso naturale [1].\n2. Questa forza spinge l'acqua verso una membrana speciale che agisce come un filtro sottilissimo [5].\n3. La membrana blocca i sali, i metalli e gli altri corpi estranei da una parte [2].\n4. Dall'altra parte esce solo l'acqua pura, libera da quasi tutti gli inquinanti [3].",
+"giri": [
+{
+"testo": "Come funziona l'osmosi inversa per purificare l'acqua? | 0\nSi applica una forte pressione per invertire il flusso naturale. | 1\nL'acqua viene spinta verso una membrana speciale a pellicola. | 5\nQuesta barriera blocca sali e metalli pesanti da una parte. | 3\nCosì gli inquinanti restano intrappolati e non passano. | 2\nDall'altra parte esce solo solvente puro, senza sostanze nocive. | 3\nIl risultato è acqua depurata da quasi tutti i contaminanti. | 3",
+"difetti": []
+}
+],
+"frasi": [
+"Come funziona l'osmosi inversa per purificare l'acqua?",
+"Si applica una forte pressione per invertire il flusso naturale.",
+"L'acqua viene spinta verso una membrana speciale a pellicola.",
+"Questa barriera blocca sali e metalli pesanti da una parte.",
+"Così gli inquinanti restano intrappolati e non passano.",
+"Dall'altra parte esce solo solvente puro, senza sostanze nocive.",
+"Il risultato è acqua depurata da quasi tutti i contaminanti."
+],
+"giudizio": "1 | 1, 2\n2 | 1\n3 | 2, 5\n4 | 2, 3\n5 | 2\n6 | 1, 2\n7 | 3\n\nRISPOSTA | SÌ\n---\n2 | SÌ\n3 | SÌ\n4 | SÌ\n5 | SÌ\n6 | SÌ\n7 | SÌ",
+"cit": [
+[],
+[
+1
+],
+[
+2,
+5
+],
+[
+2,
+3
+],
+[
+2
+],
+[
+1,
+2
+],
+[
+3
+]
+],
+"utile": "NESSUNA",
+"ok": true
+},
+"Perché le barriere coralline sono rare lungo le coste occidentali?": {
+"catena2": "RISPOSTA: Le barriere coralline sono rare lungo le coste occidentali perché le correnti fredde abbassano troppo la temperatura dell'acqua.\n\n1. Le coste occidentali hanno forti correnti costiere fredde e risalita di acque profonde [10].\n2. Queste correnti riducono drasticamente la temperatura dell'acqua in quelle zone [10].\n3. I coralli hanno bisogno di acque calde per sopravvivere e crescere [10].\n4. Il freddo eccessivo impedisce la formazione delle barriere coralline [10].",
+"giri": [
+{
+"testo": "Perché le barriere coralline sono rare sulle coste occidentali? | 0\nLì soffiano forti correnti fredde che risalgono dalle profondità. | 8\nQueste acque freddissime abbassano drasticamente la temperatura locale. | 7\nI coralli, però, hanno bisogno di acque calde per vivere. | 9\nIl freddo eccessivo impedisce loro di sopravvivere e crescere. | 8\nPer questo motivo, le barriere coralline sono assenti in quelle zone. | 10",
+"difetti": [
+"la fonte non dice questo: \"I coralli, però, hanno bisogno di acque calde per vivere.\"",
+"la fonte non dice questo: \"Il freddo eccessivo impedisce loro di sopravvivere e crescere.\""
+]
+},
+{
+"testo": "Perché le barriere coralline sono rare sulle coste occidentali? | 0\nLà dominano forti correnti costiere fredde e risalite di acque profonde. | 10\nQueste correnti riducono drasticamente la temperatura dell'acqua in quelle zone. | 10\nI coralli hanno bisogno di acque calde per sopravvivere e crescere. | 10\nIl freddo eccessivo impedisce quindi la formazione delle barriere coralline. | 10\nPer questo motivo, le barriere coralline sono rare lungo le coste occidentali. | 10",
+"difetti": [
+"la fonte non dice questo: \"I coralli hanno bisogno di acque calde per sopravvivere e crescere.\"",
+"la fonte non dice questo: \"Il freddo eccessivo impedisce quindi la formazione delle barriere coralline.\""
+]
+},
+{
+"testo": "Perché le barriere coralline sono rare sulle coste occidentali? | 0\nLà dominano forti correnti costiere fredde e risalite di acque profonde. | 10\nQueste correnti riducono drasticamente la temperatura dell'acqua in quelle zone. | 10\nLa temperatura fredda non favorisce la vita dei coralli. | 10\nDi conseguenza, le barriere coralline sono rare lungo le coste occidentali. | 10",
+"difetti": [
+"la fonte non dice questo: \"La temperatura fredda non favorisce la vita dei coralli.\""
+]
+},
+{
+"testo": "Perché le barriere coralline sono rare sulle coste occidentali? | 0\nLà dominano forti correnti costiere fredde e risalite di acque profonde. | 10\nQueste correnti riducono drasticamente la temperatura dell'acqua in quelle zone. | 10\nI coralli hanno bisogno di acque calde per sopravvivere e crescere. | 10\nIl freddo eccessivo impedisce la formazione delle barriere coralline. | 10\nPer questo motivo, le barriere coralline sono rare lungo le coste occidentali. | 10",
+"difetti": [
+"la fonte non dice questo: \"I coralli hanno bisogno di acque calde per sopravvivere e crescere.\"",
+"la fonte non dice questo: \"Il freddo eccessivo impedisce la formazione delle barriere coralline.\""
+]
+}
+],
+"frasi": [
+"Perché le barriere coralline sono rare sulle coste occidentali?",
+"Là dominano forti correnti costiere fredde e risalite di acque profonde.",
+"Queste correnti riducono drasticamente la temperatura dell'acqua in quelle zone.",
+"I coralli hanno bisogno di acque calde per sopravvivere e crescere.",
+"Il freddo eccessivo impedisce la formazione delle barriere coralline.",
+"Per questo motivo, le barriere coralline sono rare lungo le coste occidentali."
+],
+"giudizio": "1 | 10\n2 | 10\n3 | 10\n4 | 0\n5 | 0\n6 | 10\nRISPOSTA | SÌ",
+"cit": [
+[],
+[
+10
+],
+[
+10
+],
+[],
+[],
+[
+10
+]
+],
+"utile": "NESSUNA",
+"ok": false
+},
+"Perché ci sono le stagioni sulla Terra?": {
+"catena2": "RISPOSTA: Le stagioni esistono perché l'asse della Terra è inclinato, il che cambia la quantità di luce solare che riceviamo durante l'anno.\n\n1. La Terra ruota su se stessa con un'asse inclinato [4].\n2. Questa inclinazione cambia l'angolo con cui i raggi del Sole colpiscono la superficie terrestre [4].\n3. Di conseguenza, le zone del pianeta ricevono quantità diverse di calore e luce nel corso dell'anno [6].",
+"giri": [
+{
+"testo": "Perché sulla Terra cambiano le stagioni? | 0\nLa Terra ruota con l'asse inclinato. | 4\nQuesto inclina l'angolo dei raggi solari. | 4\nDi conseguenza, riceviamo luce e calore diversi. | 6\nL'emisfero nord ha il massimo sole a giugno. | 6\nMentre quello sud ha il massimo a dicembre. | 6\nLe stagioni esistono per questa inclinazione terrestre. | 4",
+"difetti": [
+"il testo sembra una lista di appunti: scrivi frasi parlate, legate fra loro"
+]
+},
+{
+"testo": "Perché sulla Terra cambiano le stagioni? | 0\nLa Terra ruota inclinata rispetto al Sole. | 4\nQuesto cambia l'angolo con cui colpiscono i raggi. | 4\nDi conseguenza, le zone ricevono calore diverso. | 6\nL'emisfero nord ha più sole a giugno. | 6\nMentre quello sud ne ha meno in quel periodo. | 6\nLe stagioni esistono perché l'asse terrestre è inclinato. | 4",
+"difetti": [
+"il testo sembra una lista di appunti: scrivi frasi parlate, legate fra loro"
+]
+},
+{
+"testo": "Perché sulla Terra cambiano le stagioni? | 0\nLa Terra ruota con un asse inclinato rispetto al Sole. | 4\nQuesta inclinazione modifica l'angolo con cui colpiscono i raggi. | 4\nDi conseguenza, le zone ricevono quantità diverse di calore. | 6\nAd esempio, un emisfero ha più sole quando l'altro ne ha meno. | 6\nLe stagioni esistono proprio per questo cambiamento nell'irraggiamento solare. | 4",
+"difetti": [
+"la fonte non dice questo: \"La Terra ruota con un asse inclinato rispetto al Sole.\"",
+"la fonte non dice questo: \"Di conseguenza, le zone ricevono quantità diverse di calore.\"",
+"la fonte non dice questo: \"Le stagioni esistono proprio per questo cambiamento nell'irraggiamento solare.\""
+]
+}
+],
+"frasi": [
+"Perché sulla Terra cambiano le stagioni?",
+"La Terra ruota con un asse inclinato rispetto al Sole.",
+"Questa inclinazione modifica l'angolo con cui colpiscono i raggi.",
+"Di conseguenza, le zone ricevono quantità diverse di calore.",
+"Ad esempio, un emisfero ha più sole quando l'altro ne ha meno.",
+"Le stagioni esistono proprio per questo cambiamento nell'irraggiamento solare."
+],
+"giudizio": "1 | 4, 6\n2 | 4\n3 | 4\n4 | 4, 6\n5 | 6\n6 | 4, 6\nRISPOSTA | SÌ\n---\n2 | NO\n3 | SÌ\n4 | NO\n5 | SÌ\n6 | NO",
+"cit": [
+[],
+[
+4
+],
+[
+4
+],
+[
+4,
+6
+],
+[
+6
+],
+[
+4,
+6
+]
+],
+"utile": "NESSUNA",
+"ok": false
+},
+"Come avviene un'eruzione vulcanica?": {
+"catena2": "RISPOSTA: Un'eruzione vulcanica avviene perché il magma sale, preme e fa scoppiare il vulcano.\n\n1. Il magma arriva nella camera magmatica [5].\n2. Questo aumenta la pressione interna [5].\n3. La pressione gonfia il vulcano e le rocce si dilatano [6].\n4. Il magma spinge verso l'alto e fuoriesce [5].",
+"giri": [
+{
+"testo": "Come funziona esattamente un'eruzione vulcanica? | 0\nIl magma sale verso la camera magmatica sotterranea. | 5\nQuesto arrivo fa aumentare drasticamente la pressione interna. | 5\nLa forza del magma gonfia il vulcano e dilata le rocce. | 6\nI pendii si inclinano e il terreno si deforma visibilmente. | 10\nI microsismi e i gas indicano che l'eruzione è imminente. | 8\nAlla fine, il magma schizza fuori per la troppa pressione. | 5",
+"difetti": [
+"la fonte non dice questo: \"Il magma sale verso la camera magmatica sotterranea.\"",
+"la fonte non dice questo: \"Alla fine, il magma schizza fuori per la troppa pressione.\""
+]
+},
+{
+"testo": "Come scoppia un'eruzione vulcanica? | 0\nIl magma arriva nella camera magmatica e aumenta la pressione. | 5\nQuesta forza gonfia il vulcano e dilata le rocce. | 6\nDi conseguenza, i pendii si inclinano e si deformano. | 10\nI microsismi e i gas confermano l'imminenza dell'eruzione. | 8\nAlla fine, il magma spinge verso l'alto e fuoriesce. | 5",
+"difetti": [
+"la fonte non dice questo: \"Alla fine, il magma spinge verso l'alto e fuoriesce.\""
+]
+},
+{
+"testo": "Come avviene un'eruzione vulcanica? | 0\nIl magma sale nella camera magmatica e aumenta la pressione. | 5\nQuesta forza gonfia il vulcano e dilata le rocce. | 6\nI pendii si inclinano e si deformano visibilmente. | 10\nI microsismi confermano l'imminenza dell'eruzione. | 8\nIl magma spinge e fuoriesce dall'apertura. | 5",
+"difetti": [
+"frase telegrafica, falla intera e naturale: \"I microsismi confermano l'imminenza dell'eruzione.\"",
+"il testo sembra una lista di appunti: scrivi frasi parlate, legate fra loro"
+]
+}
+],
+"frasi": [
+"Come scoppia un'eruzione vulcanica?",
+"Il magma arriva nella camera magmatica e aumenta la pressione.",
+"Questa forza gonfia il vulcano e dilata le rocce.",
+"Di conseguenza, i pendii si inclinano e si deformano.",
+"I microsismi e i gas confermano l'imminenza dell'eruzione.",
+"Alla fine, il magma spinge verso l'alto e fuoriesce."
+],
+"giudizio": "1 | 5, 6, 10\n2 | 5\n3 | 6\n4 | 10\n5 | 7, 8, 9\n6 | 0\nRISPOSTA | SÌ",
+"cit": [
+[],
+[
+5
+],
+[
+6
+],
+[
+10
+],
+[
+7,
+8,
+9
+],
+[]
+],
+"utile": "NESSUNA",
+"ok": false
+},
+"Come funziona un quasar?": {
+"catena2": "RISPOSTA: Un quasar funziona grazie all'energia rilasciata da un buco nero supermassiccio che consuma materia.\n\n1. Le collisioni tra galassie spingono gas verso i nuclei centrali [3].\n2. Questo gas entra in contatto con i buchi neri supermassicci [3].\n3. Il buco nero consuma gas, polveri e stelle attorno a sé [5].\n4. Questo processo rilascia enormi quantità di energia radiativa [3].",
+"giri": [
+{
+"testo": "Come funziona davvero un quasar? | 0\nLe collisioni tra galassie spingono il gas verso i nuclei centrali. | 3\nLì il gas entra in contatto con i buchi neri supermassicci. | 3\nIl buco nero consuma gas, polveri e stelle attorno a sé. | 5\nQuesto processo rilascia enormi quantità di energia radiativa nello spazio. | 3\nEcco perché un quasar funziona grazie all'energia di un buco nero. | 5",
+"difetti": [
+"la fonte non dice questo: \"Lì il gas entra in contatto con i buchi neri supermassicci.\"",
+"la fonte non dice questo: \"Ecco perché un quasar funziona grazie all'energia di un buco nero.\""
+]
+},
+{
+"testo": "Come funziona un quasar? | 0\nLe collisioni tra galassie spingono il gas verso i nuclei centrali. | 3\nQuesto materiale arriva a contatto con i buchi neri supermassicci. | 3\nLì il buco nero consuma gas, polveri e stelle. | 5\nDi conseguenza viene rilasciata un'enorme quantità di energia radiativa. | 3\nQuindi un quasar funziona grazie all'energia di un buco nero. | 5",
+"difetti": []
+},
+{
+"testo": "",
+"difetti": []
+}
+],
+"frasi": [
+"Come funziona un quasar?",
+"Le collisioni tra galassie spingono il gas verso i nuclei centrali.",
+"Questo materiale arriva a contatto con i buchi neri supermassicci.",
+"Lì il buco nero consuma gas, polveri e stelle.",
+"Di conseguenza viene rilasciata un'enorme quantità di energia radiativa."
+],
+"giudizio": "1 | 3, 5\n2 | 3\n3 | 3\n4 | 5\n5 | 3, 5\nRISPOSTA | SÌ\n---\n2 | SÌ\n3 | SÌ\n4 | SÌ\n5 | SÌ",
+"cit": [
+[],
+[
+3
+],
+[
+3
+],
+[
+5
+],
+[
+3,
+5
+]
+],
+"utile": "NESSUNA",
+"ok": true,
+"tagliate": [
+"Quindi un quasar funziona grazie all'energia di un buco nero."
+]
+},
+"Come il common rail migliora la combustione?": {
+"catena2": "RISPOSTA: Il common rail migliora la combustione fornendo altissime pressioni di iniezione che nebulizzano bene il gasolio, garantendo una combustione uniforme.\n\n1. Il sistema fornisce altissime pressioni di iniezione anche a bassi regimi [8].\n2. Questo permette un'ottima nebulizzazione del gasolio [8].\n3. La nebulizzazione corretta favorisce una combustione uniforme [8].",
+"giri": [
+{
+"testo": "Come fa il common rail a migliorare la combustione? | 0\nIl sistema eroga altissime pressioni di iniezione anche a bassi regimi. | 8\nQuesto permette una nebulizzazione ottima del gasolio all'interno del motore. | 8\nUna nebulizzazione corretta favorisce poi una combustione uniforme e completa. | 8\nMigliora così il rendimento e riduce gli inquinanti dello scarico. | 8\nIl common rail garantisce quindi una combustione più efficiente e pulita. | 8",
+"difetti": [
+"la fonte non dice questo: \"Una nebulizzazione corretta favorisce poi una combustione uniforme e completa.\"",
+"la fonte non dice questo: \"Migliora così il rendimento e riduce gli inquinanti dello scarico.\"",
+"la fonte non dice questo: \"Il common rail garantisce quindi una combustione più efficiente e pulita.\""
+]
+},
+{
+"testo": "Come fa il common rail a migliorare la combustione? | 0\nIl sistema fornisce altissime pressioni di iniezione anche a regimi bassissimi. | 8\nQuesto permette un'ottima nebulizzazione del gasolio. | 8\nLa nebulizzazione corretta favorisce una combustione uniforme. | 8",
+"difetti": [
+"le frasi sono 4, devono essere 6-8"
+]
+},
+{
+"testo": "Come fa il common rail a migliorare la combustione? | 0\nIl sistema eroga altissime pressioni di iniezione anche a bassi regimi. | 8\nQuesto garantisce un'ottima nebulizzazione del gasolio. | 8\nUna nebulizzazione precisa evita la combustione incompleta. | 6\nIl risultato è una combustione uniforme e più efficiente. | 8\nEcco perché il common rail ottimizza il motore. | 8",
+"difetti": [
+"la fonte non dice questo: \"Una nebulizzazione precisa evita la combustione incompleta.\"",
+"la fonte non dice questo: \"Ecco perché il common rail ottimizza il motore.\""
+]
+}
+],
+"frasi": [
+"Come fa il common rail a migliorare la combustione?",
+"Il sistema eroga altissime pressioni di iniezione anche a bassi regimi.",
+"Questo garantisce un'ottima nebulizzazione del gasolio.",
+"Una nebulizzazione precisa evita la combustione incompleta.",
+"Il risultato è una combustione uniforme e più efficiente.",
+"Ecco perché il common rail ottimizza il motore."
+],
+"giudizio": "1 | 7, 8\n2 | 8\n3 | 8\n4 | 6, 10\n5 | 8\n6 | 7\nRISPOSTA | SÌ\n---\n2 | SÌ\n3 | SÌ\n4 | NO\n5 | SÌ\n6 | NO",
+"cit": [
+[],
+[
+8
+],
+[
+8
+],
+[
+6,
+10
+],
+[
+8
+],
+[
+7
+]
+],
+"utile": "NESSUNA",
+"ok": false
+},
+"Come si formano le cascate?": {
+"catena2": "RISPOSTA: Le cascate si formano quando l'acqua cade da un disliviso creato dall'erosione o da eventi geologici improvvisi.\n\n1. L'acqua scorre lungo un fiume o un torrente [1].\n2. L'erosione o eventi violenti creano un disliviso nella roccia [7].\n3. L'acqua non può più scorrere normalmente e precipita in basso [1].",
+"giri": [
+{
+"testo": "Come si formano le cascate? | 0\nL'acqua scorre lungo un fiume o un torrente. | 1\nL'erosione o eventi geologici creano un disliviso nella roccia. | 7\nA causa di questa discontinuità, l'acqua precipita invece di scorrere normalmente. | 1\nIn alcune zone montane l'erosione è rapida e basta poco tempo. | 2\nIn altri casi, terremoti o eruzioni vulcaniche creano il salto in modo istantaneo. | 4\nLe cascate si formano quindi quando l'acqua cade da un disliviso creato dall'erosione o da eventi geologici improvvisi. | 7",
+"difetti": [
+"parola inesistente: disliviso"
+]
+},
+{
+"testo": "Come si formano le cascate? | 0\nL'acqua scorre lungo un fiume o un torrente. | 1\nL'erosione o eventi geologici creano un dislivello nella roccia. | 7\nA causa di questa discontinuità, l'acqua precipita invece di scorrere normalmente. | 1\nIn alcune zone montane l'erosione è rapida e basta poco tempo. | 2\nIn altri casi, terremoti o eruzioni vulcaniche creano il salto in modo istantaneo. | 4\nLe cascate si formano quindi quando l'acqua cade da un dislivello creato dall'erosione o da eventi geologici improvvisi. | 7",
+"difetti": []
+},
+{
+"testo": "",
+"difetti": []
+}
+],
+"frasi": [
+"Come si formano le cascate?",
+"L'acqua scorre lungo un fiume o un torrente.",
+"L'erosione o eventi geologici creano un dislivello nella roccia.",
+"A causa di questa discontinuità, l'acqua precipita invece di scorrere normalmente.",
+"In altri casi, terremoti o eruzioni vulcaniche creano il salto in modo istantaneo.",
+"Le cascate si formano quindi quando l'acqua cade da un dislivello creato dall'erosione o da eventi geologici improvvisi."
+],
+"giudizio": "1 | 1, 7\n2 | 1\n3 | 1, 7, 8\n4 | 1\n5 | 4, 8\n6 | 1, 4, 8\nRISPOSTA | SÌ\n---\n2 | SÌ\n3 | SÌ\n4 | SÌ\n5 | SÌ\n6 | SÌ",
+"cit": [
+[],
+[
+1
+],
+[
+1,
+7,
+8
+],
+[
+1
+],
+[
+4,
+8
+],
+[
+1,
+4,
+8
+]
+],
+"utile": "NESSUNA",
+"ok": true,
+"tagliate": [
+"In alcune zone montane l'erosione è rapida e basta poco tempo."
+]
+},
+"Come viene stampato in 3D con la resina liquida?": {
+"catena2": "RISPOSTA: La resina liquida si solidifica strato per strato grazie alla luce UV proiettata su di essa.\n\n1. Una vasca contiene una resina liquida che diventa solida se colpita dalla luce [4].\n2. Una sorgente di luce UV, come un laser o un proiettore, illumina la superficie del liquido [1].\n3. La luce fa indurire la resina solo dove colpisce, creando il primo strato dell'oggetto [5].\n4. Questo processo si ripete strato dopo strato fino a completare la stampa [7].",
+"giri": [
+{
+"testo": "Come si stampa la resina liquida in 3D? | 0\nLa vasca contiene una speciale resina che indurisce con la luce. | 4\nUna sorgente UV, come un laser o un proiettore, illumina la superficie. | 1\nLa luce fa polimerizzare la resina solo dove colpisce, creando il primo strato. | 5\nQuesto processo si ripete strato dopo strato fino a completare l'oggetto. | 7\nCosì si ottengono modelli precisi, come i denti o gli stampi dentali. | 10",
+"difetti": []
+},
+{
+"testo": "",
+"difetti": []
+}
+],
+"frasi": [
+"Come si stampa la resina liquida in 3D?",
+"La vasca contiene una speciale resina che indurisce con la luce.",
+"Una sorgente UV, come un laser o un proiettore, illumina la superficie.",
+"La luce fa polimerizzare la resina solo dove colpisce, creando il primo strato.",
+"Così si ottengono modelli precisi, come i denti o gli stampi dentali."
+],
+"giudizio": "1 | 1, 4, 5\n2 | 4\n3 | 1, 5, 6\n4 | 4, 5\n5 | 10\nRISPOSTA | SÌ\n---\n2 | SÌ\n3 | SÌ\n4 | SÌ\n5 | SÌ",
+"cit": [
+[],
+[
+4
+],
+[
+1,
+5,
+6
+],
+[
+4,
+5
+],
+[
+10
+]
+],
+"utile": "NESSUNA",
+"ok": true,
+"tagliate": [
+"Questo processo si ripete strato dopo strato fino a completare l'oggetto."
+]
+},
+"Perché le piante carnivore mangiano gli insetti?": {
+"catena2": "RISPOSTA: Le piante carnivore mangiano gli insetti per ottenere i nutrienti essenziali che mancano nel terreno povero.\n\n1. Il terreno in cui vivono è povero di sostanze nutritive come azoto e fosforo [10].\n2. Per questo motivo, queste piante hanno sviluppato un vantaggio evolutivo intrappolando gli insetti [9].\n3. Consumano gli insetti per assorbire direttamente i nutrienti necessari alla loro crescita [1].",
+"giri": [
+{
+"testo": "Perché le piante carnivore mangiano gli insetti? | 0\nIl terreno in cui vivono è povero di azoto e fosforo. | 10\nPer questo motivo, hanno sviluppato un vantaggio evolutivo intrappolando gli insetti. | 9\nConsumano gli animali per assorbire direttamente i nutrienti necessari alla loro crescita. | 1",
+"difetti": [
+"le frasi sono 4, devono essere 6-8"
+]
+},
+{
+"testo": "Perché le piante carnivore mangiano gli insetti? | 0\nIl loro terreno è povero di nutrienti essenziali come azoto e fosforo. | 10\nIn questi ambienti, intrappolare insetti offre un vantaggio selettivo per la sopravvivenza. | 9\nCosì, hanno sviluppato un meccanismo evolutivo per catturare piccoli animali. | 9\nIntrapponendo gli insetti, ottengono direttamente i nutrienti necessari per crescere. | 1\nLi consumano per integrare la scarsa alimentazione del suolo. | 1",
+"difetti": [
+"parola inesistente: intrapponendo"
+]
+},
+{
+"testo": "Perché le piante carnivore mangiano gli insetti? | 0\nIl loro terreno è povero di nutrienti essenziali come azoto e fosforo. | 10\nIn questi ambienti, intrappolare insetti offre un vantaggio selettivo per la sopravvivenza. | 9\nCosì, hanno sviluppato un meccanismo evolutivo per catturare piccoli animali. | 9\nConsumandoli, ottengono direttamente i nutrienti necessari per crescere. | 1\nLi mangiano per integrare la scarsa alimentazione del suolo. | 1\nLo fanno per ottenere i nutrienti essenziali che mancano nel terreno povero. | 1",
+"difetti": [
+"parola inesistente: consumandoli"
+]
+}
+]
+},
+"Come funziona il violino elettrico?": {
+"catena2": "RISPOSTA: Il violino elettrico funziona grazie a un pick-up che cattura le vibrazioni e le trasforma in segnale elettrico per l'amplificazione.\n\n1. Lo strumento ha un corpo solido o è adattato con componenti elettronici [2].\n2. All'interno è presente un pick-up elettrico [3].\n3. Il pick-up cattura le vibrazioni delle corde [5].\n4. Il segnale viene amplificato elettricamente [1].\n5. Il suono viene così prodotto e amplificato [5].",
+"giri": [
+{
+"testo": "Come funziona davvero il violino elettrico? | 0\nSi tratta di uno strumento con il corpo solido o adattato elettronicamente. | 2\nAl suo interno è montato un pick-up elettrico speciale. | 3\nQuesto componente cattura le vibrazioni prodotte dalle corde dello strumento. | 5\nIl pick-up trasforma queste vibrazioni in un segnale elettrico. | 5\nGrazie all'amplificazione, il suono viene così prodotto e potenziato. | 1",
+"difetti": [
+"la fonte non dice questo: \"Si tratta di uno strumento con il corpo solido o adattato elettronicamente.\"",
+"la fonte non dice questo: \"Al suo interno è montato un pick-up elettrico speciale.\"",
+"la fonte non dice questo: \"Questo componente cattura le vibrazioni prodotte dalle corde dello strumento.\"",
+"la fonte non dice questo: \"Il pick-up trasforma queste vibrazioni in un segnale elettrico.\"",
+"la fonte non dice questo: \"Grazie all'amplificazione, il suono viene così prodotto e potenziato.\""
+]
+},
+{
+"testo": "Come funziona il violino elettrico? | 0\nÈ uno strumento dal corpo solido o adattato con pick-up integrati. | 2\nAl suo interno è presente un pick-up elettrico. | 3\nQuesto componente cattura le vibrazioni delle corde. | 5\nIl segnale viene così amplificato elettricamente. | 1\nIl suono viene prodotto e potenziato. | 5",
+"difetti": [
+"il testo sembra una lista di appunti: scrivi frasi parlate, legate fra loro"
+]
+},
+{
+"testo": "Come funziona il violino elettrico? | 0\nSi tratta di uno strumento dal corpo solido o adattato con pick-up. | 2\nAll'interno è presente proprio un pick-up elettrico. | 3\nQuesto componente cattura le vibrazioni delle corde. | 5\nIl segnale viene così amplificato elettricamente. | 1\nDi conseguenza, il suono viene prodotto e potenziato. | 5",
+"difetti": [
+"la fonte non dice questo: \"Si tratta di uno strumento dal corpo solido o adattato con pick-up.\"",
+"la fonte non dice questo: \"All'interno è presente proprio un pick-up elettrico.\"",
+"la fonte non dice questo: \"Questo componente cattura le vibrazioni delle corde.\"",
+"la fonte non dice questo: \"Il segnale viene così amplificato elettricamente.\"",
+"la fonte non dice questo: \"Di conseguenza, il suono viene prodotto e potenziato.\""
+]
+}
+],
+"frasi": [
+"Come funziona il violino elettrico?",
+"Si tratta di uno strumento dal corpo solido o adattato con pick-up.",
+"All'interno è presente proprio un pick-up elettrico.",
+"Questo componente cattura le vibrazioni delle corde.",
+"Il segnale viene così amplificato elettricamente.",
+"Di conseguenza, il suono viene prodotto e potenziato."
+],
+"giudizio": "1 | 1, 2, 5\n2 | 2, 3\n3 | 1, 5\n4 | 5\n5 | 1, 5\n6 | 5\nRISPOSTA | SÌ\n---\n2 | NO\n3 | NO\n4 | NO\n5 | NO\n6 | NO",
+"cit": [
+[],
+[
+2,
+3
+],
+[
+1,
+5
+],
+[
+5
+],
+[
+1,
+5
+],
+[
+5
+]
+],
+"utile": "NESSUNA",
+"ok": false
+},
+"Come ha fatto a raggiungere 165 km/h?": {
+"catena2": "RISPOSTA: Ha raggiunto 165 km/h grazie alle sue forme aerodinamiche e ai materiali leggeri.\n1. Le locomotive avevano forme streamline molto aerodinamiche [9].\n2. Venivano usati nuovi materiali leggeri [9].\n3. Queste caratteristiche permettevano di raggiungere 165 km/h [9].",
+"giri": [
+{
+"testo": "Come ha fatto a raggiungere 165 km/h? | 0\nLe locomotive avevano forme streamline molto aerodinamiche | 9\nVenivano usati nuovi materiali leggeri | 9\nQueste caratteristiche permettevano di raggiungere 165 km/h | 9",
+"difetti": [
+"le frasi sono 4, devono essere 6-8",
+"frase telegrafica, falla intera e naturale: \"Venivano usati nuovi materiali leggeri\"",
+"il testo sembra una lista di appunti: scrivi frasi parlate, legate fra loro"
+]
+},
+{
+"testo": "Come ha fatto a raggiungere 165 km/h? | 0\nLe locomotive avevano forme streamline molto aerodinamiche | 9\nQuesto design riduceva drasticamente la resistenza dell'aria | 9\nInoltre, venivano usati nuovi materiali leggeri | 9\nGrazie a questi accorgimenti, la velocità aumentava notevolmente | 9\nCosì si arrivava a 165 km/h | 9\nÈ stato un successo grazie alla leggerezza e all'aerodinamica | 9",
+"difetti": [
+"il testo sembra una lista di appunti: scrivi frasi parlate, legate fra loro"
+]
+},
+{
+"testo": "Come ha fatto a raggiungere 165 km/h? | 0\nLe locomotive usavano forme streamline molto aerodinamiche | 9\nQuesto design riduceva la resistenza dell'aria. | 9\nInoltre impiegavano nuovi materiali leggeri. | 9\nGrazie a queste caratteristiche tecniche, la velocità aumentava. | 9\nCosì si arrivava a 165 km/h. | 9\nLa leggerezza e l'aerodinamica erano la chiave. | 9",
+"difetti": [
+"frase telegrafica, falla intera e naturale: \"Inoltre impiegavano nuovi materiali leggeri.\"",
+"il testo sembra una lista di appunti: scrivi frasi parlate, legate fra loro"
+]
+}
+]
+},
+"Perché il corpo del re era incollato al sarcofago?": {
+"catena2": "RISPOSTA: Il corpo era incollato al sarcofago perché gli unguenti versati si erano induriti nel tempo.\n\n1. Furono versate grandi quantità di unguenti sul corpo del re [10].\n2. Nel tempo, questi unguenti si solidificarono [10].\n3. La solidificazione causò un forte aderimento tra pelle e sarcofago [10].",
+"giri": [
+{
+"testo": "Perché il corpo del re era incollato al sarcofago? | 0\nVennero versate grandi quantità di unguenti sul corpo del re. | 10\nNel tempo, questi unguenti si solidificarono completamente. | 10\nLa solidificazione causò un forte aderimento tra pelle e sarcofago. | 10\nOgni possibilità di rimozione fu impedita senza danneggiare la salma. | 10\nIl corpo era incollato al sarcofago per questo motivo. | 10",
+"difetti": [
+"parola inesistente: aderimento"
+]
+},
+{
+"testo": "Perché il corpo del re era incollato al sarcofago? | 0\nVennero versate grandi quantità di unguenti sul corpo del re. | 10\nNel tempo, questi unguenti si solidificarono. | 10\nQuesto causò un forte aderimento tra pelle e sarcofago. | 10\nOgni possibilità di rimozione fu impedita senza danneggiare la salma. | 10\nIl corpo era incollato al sarcofago per questo motivo. | 10",
+"difetti": [
+"parola inesistente: aderimento"
+]
+},
+{
+"testo": "Perché il corpo del re era incollato al sarcofago? | 0\nVennero versate grandi quantità di unguenti sul corpo del re. | 10\nNel tempo, questi unguenti si solidificarono. | 10\nLa forte adesione impedì di rimuovere la salma senza danneggiarla. | 10\nIl corpo era incollato al sarcofago per questo motivo. | 10",
+"difetti": [
+"la fonte non dice questo: \"Il corpo era incollato al sarcofago per questo motivo.\""
+]
+}
+],
+"frasi": [
+"Perché il corpo del re era incollato al sarcofago?",
+"Vennero versate grandi quantità di unguenti sul corpo del re.",
+"Nel tempo, questi unguenti si solidificarono.",
+"La forte adesione impedì di rimuovere la salma senza danneggiarla.",
+"Il corpo era incollato al sarcofago per questo motivo."
+],
+"giudizio": "1 | 10\n2 | 10\n3 | 10\n4 | 10\n5 | 10\nRISPOSTA | SÌ\n---\n2 | SÌ\n3 | SÌ\n4 | SÌ\n5 | NO",
+"cit": [
+[],
+[
+10
+],
+[
+10
+],
+[
+10
+],
+[
+10
+]
+],
+"utile": "NESSUNA",
+"ok": false
+},
+"Perché il violoncello ha le effe?": {
+"catena2": "RISPOSTA: Le effe servono a far uscire il suono e a rendere la tavola più elastica.\n1. Il violoncello ha una tavola armonica che vibra per produrre il suono [9].\n2. Questa tavola ha dei tagli a forma di f chiamati effe [2].\n3. Le effe permettono al suono di uscire dallo strumento [9].\n4. Inoltre, danno maggiore elasticità alla tavola armonica [9].",
+"giri": [
+{
+"testo": "Perché il violoncello ha quelle strane fessure chiamate effe? | 0\nLo strumento possiede una tavola armonica che vibra per produrre il suono. | 1\nQuesta parte ha dei tagli a forma di f, detti effe. | 2\nQueste aperture permettono alla musica di uscire liberamente dallo strumento. | 3\nInoltre, le effe danno maggiore elasticità alla tavola armonica. | 4\nQuindi servono a far uscire il suono e a rendere la tavola più elastica. | 5",
+"difetti": [
+"la fonte non dice questo: \"Lo strumento possiede una tavola armonica che vibra per produrre il suono.\""
+]
+},
+{
+"testo": "Perché il violoncello ha le effe? | 0\nLo strumento ha dei tagli ad \"effe\" sulla tavola armonica. | 2\nQueste fessure hanno la caratteristica forma di una f. | 9\nSono collocate ai lati del ponticello, con lo scopo di permettere al suono di fuoriuscire. | 9\nInoltre, danno maggiore elasticità alla tavola armonica. | 9\nQuindi servono a far uscire il suono e a rendere la tavola più elastica. | 9",
+"difetti": []
+}
+],
+"frasi": [
+"Perché il violoncello ha le effe?",
+"Lo strumento ha dei tagli ad \"effe\" sulla tavola armonica.",
+"Queste fessure hanno la caratteristica forma di una f.",
+"Sono collocate ai lati del ponticello, con lo scopo di permettere al suono di fuoriuscire.",
+"Inoltre, danno maggiore elasticità alla tavola armonica.",
+"Quindi servono a far uscire il suono e a rendere la tavola più elastica."
+],
+"giudizio": "1 | 9\n2 | 2\n3 | 9\n4 | 9\n5 | 9\n6 | 9\nRISPOSTA | SÌ\n---\n2 | SÌ\n3 | SÌ\n4 | SÌ\n5 | SÌ\n6 | SÌ",
+"cit": [
+[],
+[
+2
+],
+[
+9
+],
+[
+9
+],
+[
+9
+],
+[
+9
+]
+],
+"utile": "NESSUNA",
+"ok": true
+},
+"Come i ghiacciai creano crepacci e morene?": {
+"catena2": "RISPOSTA: I ghiacciai creano crepacci e morene perché la gravità li fa scendere e l'attrito con le rocce li rompe.\n\n1. La forza di gravità spinge il ghiaccio verso il basso. [5]\n2. Le rocce sotto il ghiaccio si oppongono al movimento. [5]\n3. Questo contrasto genera crepacci e morene. [5]",
+"giri": [
+{
+"testo": "Come fanno i ghiacciai a creare crepacci e morene? | 0\nLa forza di gravità spinge il ghiaccio verso il basso. | 5\nLe rocce sotto il ghiaccio si oppongono al movimento. | 5\nQuesto contrasto tra spinta e attrito genera crepacci e morene. | 5",
+"difetti": [
+"le frasi sono 4, devono essere 6-8"
+]
+},
+{
+"testo": "Come fanno i ghiacciai a creare crepacci e morene? | 0\nLa gravità spinge costantemente il ghiaccio verso valle. | 5\nLe rocce solide sotto il ghiaccio si oppongono al moto. | 5\nQuesto contrasto tra spinta e attrito genera crepacci e morene. | 5\nI crepacci si formano quando il ghiaccio si flette. | 5\nLe morene nascono dai detriti trascinati dal ghiacciaio. | 5\nQuindi, il movimento e l'attrito scolpiscono il paesaggio. | 5",
+"difetti": [
+"la fonte non dice questo: \"I crepacci si formano quando il ghiaccio si flette.\"",
+"la fonte non dice questo: \"Le morene nascono dai detriti trascinati dal ghiacciaio.\""
+]
+},
+{
+"testo": "Come fanno i ghiacciai a creare crepacci e morene? | 0\nLa gravità spinge il ghiaccio verso il basso. | 5\nLe rocce sotto il ghiaccio si oppongono al movimento. | 5\nQuesto contrasto tra spinta e attrito genera crepacci e morene. | 5",
+"difetti": [
+"le frasi sono 4, devono essere 6-8"
+]
+}
+],
+"frasi": [
+"Come fanno i ghiacciai a creare crepacci e morene?",
+"La gravità spinge costantemente il ghiaccio verso valle.",
+"Le rocce solide sotto il ghiaccio si oppongono al moto.",
+"Questo contrasto tra spinta e attrito genera crepacci e morene.",
+"I crepacci si formano quando il ghiaccio si flette.",
+"Le morene nascono dai detriti trascinati dal ghiacciaio.",
+"Quindi, il movimento e l'attrito scolpiscono il paesaggio."
+],
+"giudizio": "1 | 5\n2 | 6\n3 | 5\n4 | 5\n5 | 0\n6 | 0\n7 | 5\nRISPOSTA | SÌ",
+"cit": [
+[],
+[
+6
+],
+[
+5
+],
+[
+5
+],
+[],
+[],
+[
+5
+]
+],
+"utile": "NESSUNA",
+"ok": false
+},
+"Come viene compressa la miscela nel motore Wankel?": {
+"catena2": "RISPOSTA: La compressione avviene perché il rotore riduce lo spazio tra la sua parete e quella dello statore.\n1. Il rotore si muove all'interno dello statore. [6]\n2. Questo movimento riduce lo spazio tra le due pareti. [6]\n3. La riduzione dello spazio comprime la miscela aspirata. [6]",
+"giri": [
+{
+"testo": "Come viene compressa la miscela nel motore Wankel? | 0\nIl rotore si muove all'interno dello statore. | 6\nQuesto movimento riduce lo spazio tra le due pareti. | 6\nLa riduzione dello spazio comprime la miscela aspirata. | 6\nLa compressione avviene perché il rotore riduce lo spazio tra la sua parete e quella dello statore. | 6",
+"difetti": []
+}
+],
+"frasi": [
+"Come viene compressa la miscela nel motore Wankel?",
+"Il rotore si muove all'interno dello statore.",
+"Questo movimento riduce lo spazio tra le due pareti.",
+"La riduzione dello spazio comprime la miscela aspirata.",
+"La compressione avviene perché il rotore riduce lo spazio tra la sua parete e quella dello statore."
+],
+"giudizio": "1 | 6\n2 | 6\n3 | 6\n4 | 6\n5 | 6\nRISPOSTA | SÌ\n---\n2 | SÌ\n3 | SÌ\n4 | SÌ\n5 | SÌ",
+"cit": [
+[],
+[
+6
+],
+[
+6
+],
+[
+6
+],
+[
+6
+]
+],
+"utile": "NESSUNA",
+"ok": true
+},
+"Perché l'aria calda sale nell'effetto camino?": {
+"catena2": "RISPOSTA: L'aria calda sale perché diventa più leggera e la forza di galleggiamento la spinge verso l'alto.\n\n1. La temperatura nella parte bassa del condotto aumenta. [4]\n2. La densità del gas diminuisce perché la temperatura sale. [5]\n3. Il gas più leggero tende a spostarsi verso l'alto per galleggiamento. [5]",
+"giri": [
+{
+"testo": "Perché l'aria calda sale nell'effetto camino? | 0\nIn un condotto, la temperatura nella parte bassa aumenta improvvisamente. | 4\nSecondo la legge dei gas ideali, la densità diminuisce col calore. | 5\nIl gas diventa più leggero e tende a spostarsi verso l'alto. | 5\nLa forza di galleggiamento spinge verso l'alto il gas meno denso. | 5\nQuesto movimento naturale crea la ventilazione senza bisogno di macchine rotanti. | 2\nL'aria calda sale perché diventa più leggera e la spinge il galleggiamento. | 0",
+"difetti": []
+}
+],
+"frasi": [
+"Perché l'aria calda sale nell'effetto camino?",
+"In un condotto, la temperatura nella parte bassa aumenta improvvisamente.",
+"Secondo la legge dei gas ideali, la densità diminuisce col calore.",
+"Il gas diventa più leggero e tende a spostarsi verso l'alto.",
+"La forza di galleggiamento spinge verso l'alto il gas meno denso.",
+"Questo movimento naturale crea la ventilazione senza bisogno di macchine rotanti.",
+"L'aria calda sale perché diventa più leggera e la spinge il galleggiamento."
+],
+"giudizio": "1 | 3, 5\n2 | 4\n3 | 5\n4 | 5\n5 | 5\n6 | 2\n7 | 5\nRISPOSTA | SÌ\n---\n2 | SÌ\n3 | SÌ\n4 | SÌ\n5 | SÌ\n6 | SÌ\n7 | SÌ",
+"cit": [
+[],
+[
+4
+],
+[
+5
+],
+[
+5
+],
+[
+5
+],
+[
+2
+],
+[
+5
+]
+],
+"utile": "NESSUNA",
+"ok": true
+},
+"Come si formano le coppie particella-antiparticella vicino ai buchi neri?": {
+"catena2": "RISPOSTA: Le coppie particella-antiparticella si formano a causa delle fluttuazioni quantistiche del vuoto vicino all'orizzonte degli eventi.\n\n1. I buchi neri hanno una gravità molto forte [3].\n2. Vicino all'orizzonte degli eventi avvengono fluttuazioni quantistiche del vuoto [6].\n3. Queste fluttuazioni fanno nascere coppie particella-antiparticella nel vuoto [6].\n4. La gravità del buco nero rende queste particelle reali [5].",
+"giri": [
+{
+"testo": "Come nascono le coppie particella-antiparticella vicino ai buchi neri? | 0\nI buchi neri hanno una gravità estremamente elevata [3]. | 1\nVicino all'orizzonte degli eventi avvengono fluttuazioni quantistiche del vuoto [6]. | 2\nQueste fluttuazioni fanno nascere continuamente coppie particella-antiparticella [6]. | 3\nLa forza gravitazionale del buco nero le rende reali [5]. | 4\nQuesto fenomeno genera una radiazione termica detta di Hawking [1]. | 5\nQuindi, la gravità trasforma le fluttuazioni in particelle reali [5]. | 6",
+"difetti": [
+"numero 3 non sta nella frase della fonte citata: \"I buchi neri hanno una gravità estremamente elevata [3].\"",
+"numero 6 non sta nella frase della fonte citata: \"Vicino all'orizzonte degli eventi avvengono fluttuazioni quantistiche del vuoto [6].\"",
+"numero 6 non sta nella frase della fonte citata: \"Queste fluttuazioni fanno nascere continuamente coppie particella-antiparticella [6].\"",
+"numero 5 non sta nella frase della fonte citata: \"La forza gravitazionale del buco nero le rende reali [5].\"",
+"numero 1, nome Hawking non sta nella frase della fonte citata: \"Questo fenomeno genera una radiazione termica detta di Hawking [1].\"",
+"numero 5 non sta nella frase della fonte citata: \"Quindi, la gravità trasforma le fluttuazioni in particelle reali [5].\""
+]
+},
+{
+"testo": "Come nascono le coppie particella-antiparticella vicino ai buchi neri? | 0\nI buchi neri hanno un'attrazione gravitazionale estremamente elevata [3]. | 1\nNelle vicinanze dell'orizzonte degli eventi avvengono fluttuazioni quantistiche del vuoto [6]. | 2\nQueste fluttuazioni provocano la comparsa di coppie particella-antiparticella nel vuoto cosmico [6]. | 3\nLa forza gravitazionale del buco nero le rende reali [5]. | 4\nQuesto meccanismo genera una radiazione termica nota come radiazione di Hawking [1]. | 5\nQuindi, la gravità trasforma le fluttuazioni in particelle reali [5]. | 6",
+"difetti": [
+"numero 3 non sta nella frase della fonte citata: \"I buchi neri hanno un'attrazione gravitazionale estremamente elevata [3].\"",
+"numero 6 non sta nella frase della fonte citata: \"Nelle vicinanze dell'orizzonte degli eventi avvengono fluttuazioni quantistiche del vuoto [6].\"",
+"numero 6 non sta nella frase della fonte citata: \"Queste fluttuazioni provocano la comparsa di coppie particella-antiparticella nel vuoto cosmico [6].\"",
+"numero 5 non sta nella frase della fonte citata: \"La forza gravitazionale del buco nero le rende reali [5].\"",
+"numero 1, nome Hawking non sta nella frase della fonte citata: \"Questo meccanismo genera una radiazione termica nota come radiazione di Hawking [1].\"",
+"numero 5 non sta nella frase della fonte citata: \"Quindi, la gravità trasforma le fluttuazioni in particelle reali [5].\""
+]
+},
+{
+"testo": "Come nascono le coppie vicino ai buchi neri? | 0\nI buchi neri hanno un'attrazione gravitazionale estremamente elevata [3]. | 1\nVicino all'orizzonte degli eventi avvengono fluttuazioni quantistiche del vuoto [6]. | 2\nQueste fluttuazioni fanno nascere coppie particella-antiparticella nel vuoto [6]. | 3\nLa gravità del buco nero rende queste particelle reali [5]. | 4\nLa radiazione di Hawking è emessa a causa di effetti quantici [1]. | 5\nLa gravità trasforma le fluttuazioni in particelle reali [5]. | 6",
+"difetti": [
+"numero 3 non sta nella frase della fonte citata: \"I buchi neri hanno un'attrazione gravitazionale estremamente elevata [3].\"",
+"numero 6 non sta nella frase della fonte citata: \"Vicino all'orizzonte degli eventi avvengono fluttuazioni quantistiche del vuoto [6].\"",
+"numero 6 non sta nella frase della fonte citata: \"Queste fluttuazioni fanno nascere coppie particella-antiparticella nel vuoto [6].\"",
+"numero 5 non sta nella frase della fonte citata: \"La gravità del buco nero rende queste particelle reali [5].\"",
+"numero 1, nome Hawking non sta nella frase della fonte citata: \"La radiazione di Hawking è emessa a causa di effetti quantici [1].\"",
+"numero 5 non sta nella frase della fonte citata: \"La gravità trasforma le fluttuazioni in particelle reali [5].\""
+]
+}
+]
+},
+"Come funziona la stabilità dei ponti a sbalzo?": {
+"catena2": "RISPOSTA: La stabilità si ottiene vincolando le travi a una sola estremità e bilanciando le forze con una struttura metallica.\n\n1. Le travi sono vincolate a una sola estremità, creando una struttura a sbalzo [2].\n2. Due semi-campate si reggono a vicenda grazie alla pressione esercitata al centro [4].\n3. Una struttura metallica trasferisce le forze e bilancia l'intera struttura [5].",
+"giri": [
+{
+"testo": "Come funziona la stabilità dei ponti a sbalzo? | 0\nLe travi sono vincolate a una sola estremità, creando una struttura a sbalzo. | 2\nDue semi-campate si reggono a vicenda grazie alla pressione esercitata al centro. | 4\nUna struttura metallica trasferisce le forze e bilancia l'intera struttura. | 5",
+"difetti": [
+"le frasi sono 4, devono essere 6-8"
+]
+},
+{
+"testo": "Come funziona la stabilità dei ponti a sbalzo? | 0\nLe travi sono vincolate a una sola estremità, creando una struttura a sbalzo. | 2\nDue semi-campate si reggono a vicenda grazie alla pressione esercitata al centro. | 4\nUna struttura metallica trasferisce le forze da un punto a un altro. | 5\nQuesto sistema permette di bilanciare l'intera struttura in modo efficace. | 5\nLa stabilità si ottiene quindi vincolando le travi e bilanciando le forze. | 5",
+"difetti": [
+"la fonte non dice questo: \"Le travi sono vincolate a una sola estremità, creando una struttura a sbalzo.\"",
+"la fonte non dice questo: \"Due semi-campate si reggono a vicenda grazie alla pressione esercitata al centro.\"",
+"la fonte non dice questo: \"Una struttura metallica trasferisce le forze da un punto a un altro.\"",
+"la fonte non dice questo: \"Questo sistema permette di bilanciare l'intera struttura in modo efficace.\"",
+"la fonte non dice questo: \"La stabilità si ottiene quindi vincolando le travi e bilanciando le forze.\""
+]
+},
+{
+"testo": "Come funzionano i ponti a sbalzo? | 0\nQueste strutture usano travi vincolate a una sola estremità. | 2\nAll'inizio si usava il legno per attraversare i fiumi. | 3\nDue semi-campate si reggevano a vicenda con la pressione centrale. | 4\nOggi una struttura metallica trasferisce le forze tra i punti. | 5\nQuesto bilancia l'insieme e garantisce la stabilità del ponte. | 5",
+"difetti": [
+"chi legge non capisce la risposta alla domanda"
+]
+}
+],
+"frasi": [
+"Come funzionano i ponti a sbalzo?",
+"Queste strutture usano travi vincolate a una sola estremità.",
+"All'inizio si usava il legno per attraversare i fiumi.",
+"Due semi-campate si reggevano a vicenda con la pressione centrale.",
+"Oggi una struttura metallica trasferisce le forze tra i punti.",
+"Questo bilancia l'insieme e garantisce la stabilità del ponte."
+],
+"giudizio": "1 | 1, 2\n2 | 2\n3 | 3\n4 | 4\n5 | 5\n6 | 5\nRISPOSTA | NO",
+"cit": [
+[],
+[
+2
+],
+[
+3
+],
+[
+4
+],
+[
+5
+],
+[
+5
+]
+],
+"utile": "NESSUNA",
+"ok": false
+},
+"Perché la penicillina perde efficacia contro molti batteri?": {
+"catena2": "RISPOSTA: La penicillina perde efficacia perché i batteri producono enzimi che la distruggono.\n1. La penicillina viene usata spesso dagli uomini. [5]\n2. I batteri reagiscono producendo enzimi speciali. [5]\n3. Questi enzimi distruggono la penicillina. [7]\n4. La penicillina non funziona più contro questi batteri. [7]",
+"giri": [
+{
+"testo": "Perché la penicillina perde efficacia contro molti batteri? | 0\nL'uso intenso di questo antibiotico ha creato un problema. | 8\nI batteri reagiscono producendo enzimi speciali chiamati beta-lattamasi. | 7\nQuesti enzimi distruggono la molecola della penicillina. | 8\nDi conseguenza, l'antibiotico diventa inefficace contro questi microrganismi. | 8\nStafilococchi e E. coli sono ora resistenti. | 8\nLa penicillina perde efficacia perché i batteri producono enzimi che la distruggono. | 12",
+"difetti": [
+"la fonte non dice questo: \"I batteri reagiscono producendo enzimi speciali chiamati beta-lattamasi.\"",
+"la fonte non dice questo: \"Questi enzimi distruggono la molecola della penicillina.\"",
+"la fonte non dice questo: \"Di conseguenza, l'antibiotico diventa inefficace contro questi microrganismi.\"",
+"la fonte non dice questo: \"Stafilococchi e E. coli sono ora resistenti.\""
+]
+},
+{
+"testo": "Perché la penicillina perde efficacia contro molti batteri? | 0\nL'uso intenso ha favorito la resistenza batterica. | 5\nI batteri producono enzimi che inattivano il farmaco. | 7\nPer questo molti ceppi comuni sono diventati resistenti. | 7\nLa penicillina perde efficacia perché i batteri producono enzimi che la distruggono. | 5",
+"difetti": [
+"la fonte non dice questo: \"Per questo molti ceppi comuni sono diventati resistenti.\""
+]
+},
+{
+"testo": "Perché la penicillina perde efficacia contro molti batteri? | 0\nL'uso intenso ha spinto i batteri a reagire. | 5\nQuesti microrganismi producono enzimi speciali per difendersi. | 5\nLe beta-lattamasi sono quegli enzimi che inattivano il farmaco. | 7\nDi conseguenza, la penicillina non funziona più contro questi batteri. | 7",
+"difetti": []
+}
+],
+"frasi": [
+"Perché la penicillina perde efficacia contro molti batteri?",
+"L'uso intenso ha spinto i batteri a reagire.",
+"Questi microrganismi producono enzimi speciali per difendersi.",
+"Le beta-lattamasi sono quegli enzimi che inattivano il farmaco.",
+"Di conseguenza, la penicillina non funziona più contro questi batteri."
+],
+"giudizio": "1 | 5, 7\n2 | 5\n3 | 5, 7\n4 | 7, 8\n5 | 5, 7\nRISPOSTA | SÌ\n---\n2 | SÌ\n3 | SÌ\n4 | SÌ\n5 | SÌ",
+"cit": [
+[],
+[
+5
+],
+[
+5,
+7
+],
+[
+7,
+8
+],
+[
+5,
+7
+]
+],
+"utile": "NESSUNA",
+"ok": true
+},
+"Come i delfini risparmiano energia nuotando?": {
+"catena2": "RISPOSTA: I delfini risparmiano energia saltando fuori dall'acqua.\n\n1. Nuotare richiede di muovere il corpo contro la resistenza dell'acqua. [8]\n2. Quando i delfini saltano, escono dall'acqua per un breve istante. [8]\n3. In aria non c'è l'attrito dell'acqua che li rallenta. [8]\n4. Questo riduce lo sforzo necessario per avanzare. [8]\n5. Di conseguenza, risparmiano energia durante il viaggio. [8]",
+"giri": [
+{
+"testo": "Perché i delfini risparmiano energia nuotando? | 0\nNuotare richiede di muovere il corpo contro la resistenza dell'acqua. | 8\nQuando saltano, escono dall'acqua per un breve istante. | 8\nIn aria non c'è l'attrito dell'acqua che li rallenta. | 8\nQuesto riduce lo sforzo necessario per avanzare. | 8\nDi conseguenza, risparmiano energia durante il viaggio. | 8",
+"difetti": [
+"la fonte non dice questo: \"Nuotare richiede di muovere il corpo contro la resistenza dell'acqua.\"",
+"la fonte non dice questo: \"Quando saltano, escono dall'acqua per un breve istante.\"",
+"la fonte non dice questo: \"In aria non c'è l'attrito dell'acqua che li rallenta.\"",
+"la fonte non dice questo: \"Questo riduce lo sforzo necessario per avanzare.\"",
+"la fonte non dice questo: \"Di conseguenza, risparmiano energia durante il viaggio.\""
+]
+},
+{
+"testo": "Come fanno i delfini a risparmiare energia mentre nuotano? | 0\nQuando viaggiano, i delfini saltano fuori dall'acqua. | 8\nQuesto permette loro di evitare l'attrito dell'acqua. | 8\nIn aria c'è meno resistenza rispetto all'acqua. | 8\nDi conseguenza, risparmiano molta energia durante il viaggio. | 8",
+"difetti": [
+"la fonte non dice questo: \"Di conseguenza, risparmiano molta energia durante il viaggio.\""
+]
+},
+{
+"testo": "Come risparmiano energia i delfini mentre nuotano? | 0\nNuotare costa fatica perché l'acqua oppone resistenza. | 1\nI delfini saltano fuori per un breve istante. | 2\nIn aria non c'è l'attrito che li rallenta. | 3\nQuesto riduce lo sforzo necessario per avanzare. | 4\nCosì risparmiano energia durante il loro viaggio. | 5",
+"difetti": [
+"il testo sembra una lista di appunti: scrivi frasi parlate, legate fra loro"
+]
+}
+],
+"frasi": [
+"Come fanno i delfini a risparmiare energia mentre nuotano?",
+"Quando viaggiano, i delfini saltano fuori dall'acqua.",
+"Questo permette loro di evitare l'attrito dell'acqua.",
+"In aria c'è meno resistenza rispetto all'acqua.",
+"Di conseguenza, risparmiano molta energia durante il viaggio."
+],
+"giudizio": "1 | 8\n2 | 8\n3 | 8\n4 | 8\n5 | 8\nRISPOSTA | SÌ\n---\n2 | SÌ\n3 | SÌ\n4 | SÌ\n5 | NO",
+"cit": [
+[],
+[
+8
+],
+[
+8
+],
+[
+8
+],
+[
+8
+]
+],
+"utile": "NESSUNA",
+"ok": false
+},
+"Perché l'attrito si verifica tra i materiali?": {
+"catena2": "RISPOSTA: L'attrito nasce dalle forze di adesione tra i materiali, che derivano dall'interazione elettrostatica tra i loro atomi.\n1. I materiali a contatto hanno forze di adesione o coesione tra loro [1].\n2. Queste forze derivano dall'interazione elettrostatica tra i materiali [2].\n3. A livello microscopico, l'attrito è dovuto alle forze di interazione tra gli atomi a contatto [6].",
+"giri": [
+{
+"testo": "Perché si crea l'attrito tra i materiali? | 0\nSi tratta di un fenomeno microscopico sempre presente. | 1\nL'origine fisica risiede nelle forze di adesione o coesione tra i materiali in interazione. | 1\nQueste forze derivano dall'interazione elettrostatica tra i materiali stessi. | 2\nA livello microscopico, l'attrito è dovuto alle forze di interazione tra gli atomi a contatto. | 6\nQuindi, l'attrito nasce dalle forze di adesione tra i materiali. | 1\nQueste forze derivano dall'interazione elettrostatica tra i loro atomi. | 2",
+"difetti": [
+"ripete un'idea già detta: \"Queste forze derivano dall'interazione elettrostatica tra i loro atomi.\""
+]
+},
+{
+"testo": "Perché l'attrito si verifica tra i materiali? | 0\nSi tratta di un fenomeno microscopico sempre presente. | 1\nL'origine fisica risiede nelle forze di adesione o coesione. | 1\nQueste forze derivano dall'interazione elettrostatica tra i materiali. | 2\nA livello microscopico, l'attrito è dovuto alle forze di interazione tra gli atomi a contatto. | 6\nQuindi l'attrito nasce dalle forze di adesione tra i materiali. | 1\nQueste forze derivano dall'interazione elettrostatica tra i loro atomi. | 2",
+"difetti": [
+"ripete un'idea già detta: \"Queste forze derivano dall'interazione elettrostatica tra i loro atomi.\""
+]
+},
+{
+"testo": "Perché l'attrito si verifica tra i materiali? | 0\nL'attrito nasce dalle forze di adesione tra i materiali a contatto. | 1\nQueste forze derivano dall'interazione elettrostatica tra i materiali. | 2\nA livello microscopico, l'attrito è dovuto alle forze di interazione tra gli atomi a contatto. | 6\nQuindi l'attrito nasce dalle forze di adesione tra i materiali. | 1\nQueste forze derivano dall'interazione elettrostatica tra i loro atomi. | 2",
+"difetti": [
+"ripete un'idea già detta: \"Quindi l'attrito nasce dalle forze di adesione tra i materiali.\"",
+"ripete un'idea già detta: \"Queste forze derivano dall'interazione elettrostatica tra i loro atomi.\""
+]
+}
+]
+},
+"Come si ricostruisce il processo di fabbricazione delle statue?": {
+"catena2": "RISPOSTA: Il processo è ricostruibile perché molte statue rimangono nella cava in diversi stadi di lavorazione.\n\n1. Nella cava del Rano Raraku ci sono ancora centinaia di statue incomplete. [9]\n2. Trovarle in varie fasi di realizzazione permette di vedere come venivano create. [9]\n3. Questo permette agli studiosi di capire come sono state fabbricate. [9]",
+"giri": [
+{
+"testo": "Come si ricostruisce la fabbricazione delle statue? | 0\nNella cava del Rano Raraku restano centinaia di statue incomplete. | 9\nSi trovano ancora nel versante e nel cratere. | 9\nEssendo in varie fasi di completamento, il processo è facilmente ricostruibile. | 9\nQuesto permette di osservare come venissero create le opere. | 9\nGli studiosi possono così capire la tecnica di fabbricazione. | 9\nLa cava funziona come un museo a cielo aperto. | 9\nPer questo motivo il processo di fabbricazione è ricostruibile. | 9",
+"difetti": [
+"la fonte non dice questo: \"Questo permette di osservare come venissero create le opere.\"",
+"la fonte non dice questo: \"Gli studiosi possono così capire la tecnica di fabbricazione.\"",
+"la fonte non dice questo: \"La cava funziona come un museo a cielo aperto.\""
+]
+},
+{
+"testo": "Come si ricostruisce il processo di fabbricazione delle statue? | 0\nNel versante e nel cratere del Rano Raraku ci sono 396 statue. | 9\nSi trovano ancora in varie fasi di completamento. | 9\nPoiché sono rimaste lì, il processo di fabbricazione è facilmente ricostruibile. | 9\nQuesto perché molte statue rimangono nella cava in diversi stadi di lavorazione. | 9\nTrovarle in varie fasi di realizzazione permette di vedere come venivano create. | 9\nCosì si capisce come sono state fabbricate. | 9\nIl processo è ricostruibile perché molte statue rimangono nella cava in diversi stadi di lavorazione. | 9",
+"difetti": [
+"ripete un'idea già detta: \"Il processo è ricostruibile perché molte statue rimangono nella cava in diversi stadi di lavorazione.\""
+]
+},
+{
+"testo": "Come si ricostruisce la fabbricazione delle statue? | 0\nNel cratere del Rano Raraku giacciono 396 statue. | 9\nQueste opere sono fermate in vari stadi di completamento. | 9\nLa loro presenza in loco mostra ogni fase del lavoro. | 9\nDi conseguenza, gli studiosi possono seguire l'intera sequenza operativa. | 9\nPer questo motivo, il processo di fabbricazione risulta facilmente ricostruibile. | 9",
+"difetti": [
+"la fonte non dice questo: \"La loro presenza in loco mostra ogni fase del lavoro.\"",
+"la fonte non dice questo: \"Di conseguenza, gli studiosi possono seguire l'intera sequenza operativa.\""
+]
+}
+],
+"frasi": [
+"Come si ricostruisce la fabbricazione delle statue?",
+"Nel cratere del Rano Raraku giacciono 396 statue.",
+"Queste opere sono fermate in vari stadi di completamento.",
+"La loro presenza in loco mostra ogni fase del lavoro.",
+"Di conseguenza, gli studiosi possono seguire l'intera sequenza operativa.",
+"Per questo motivo, il processo di fabbricazione risulta facilmente ricostruibile."
+],
+"giudizio": "1 | 9\n2 | 9\n3 | 9\n4 | 9\n5 | 9\n6 | 9\nRISPOSTA | SÌ\n---\n2 | SÌ\n3 | SÌ\n4 | NO\n5 | NO\n6 | SÌ",
+"cit": [
+[],
+[
+9
+],
+[
+9
+],
+[
+9
+],
+[
+9
+],
+[
+9
+]
+],
+"utile": "NESSUNA",
+"ok": false
+},
+"Perché i crauti favoriscono la digestione?": {
+"catena2": "RISPOSTA: I crauti favoriscono la digestione perché rinforzano la flora intestinale.\n\n1. I crauti sono cavoli tagliati e fermentati con sale e aromi [4].\n2. Questa fermentazione crea batteri buoni per l'intestino [1].\n3. Questi batteri rinforzano la flora intestinale [5].\n4. Una flora sana allontana batteri e virus cattivi [5].\n5. Questo aiuta il corpo a digerire meglio il cibo [5].",
+"giri": [
+{
+"testo": "Perché i crauti aiutano davvero la digestione? | 0\nSono cavoli cappuccio tagliati e fermentati con sale e spezie. | 4\nQuesta lavorazione naturale produce batteri utili per l'intestino. | 1\nQuesti microrganismi rinforzano la flora batterica intestinale. | 5\nUna flora sana allontana batteri e virus patogeni. | 5\nDi conseguenza, il corpo digerisce il cibo in modo più efficiente. | 5",
+"difetti": [
+"la fonte non dice questo: \"Questa lavorazione naturale produce batteri utili per l'intestino.\"",
+"la fonte non dice questo: \"Questi microrganismi rinforzano la flora batterica intestinale.\"",
+"la fonte non dice questo: \"Una flora sana allontana batteri e virus patogeni.\"",
+"la fonte non dice questo: \"Di conseguenza, il corpo digerisce il cibo in modo più efficiente.\""
+]
+},
+{
+"testo": "Perché i crauti favoriscono la digestione? | 0\nI crauti sono cavoli cappuccio tagliati e fermentati con sale e aromi. | 4\nLa fermentazione lattica naturale crea batteri buoni per l'intestino. | 1\nQuesti batteri rinforzano la flora intestinale. | 5\nUna flora sana allontana batteri e virus patogeni. | 5\nQuesto processo aiuta il corpo a digerire meglio il cibo. | 5",
+"difetti": [
+"la fonte non dice questo: \"La fermentazione lattica naturale crea batteri buoni per l'intestino.\"",
+"la fonte non dice questo: \"Questi batteri rinforzano la flora intestinale.\"",
+"la fonte non dice questo: \"Una flora sana allontana batteri e virus patogeni.\"",
+"la fonte non dice questo: \"Questo processo aiuta il corpo a digerire meglio il cibo.\""
+]
+},
+{
+"testo": "Perché i crauti favoriscono la digestione? | 0\nI crauti sono cavoli cappuccio tagliati e fermentati con sale e aromi. | 4\nLa fermentazione lattica rinforza la flora intestinale. | 5\nUna flora forte allontana batteri e virus patogeni. | 5\nCosì il corpo digerisce meglio il cibo. | 5",
+"difetti": [
+"la fonte non dice questo: \"Così il corpo digerisce meglio il cibo.\""
+]
+}
+],
+"frasi": [
+"Perché i crauti favoriscono la digestione?",
+"I crauti sono cavoli cappuccio tagliati e fermentati con sale e aromi.",
+"La fermentazione lattica rinforza la flora intestinale.",
+"Una flora forte allontana batteri e virus patogeni.",
+"Così il corpo digerisce meglio il cibo."
+],
+"giudizio": "1 | 5\n2 | 1, 4\n3 | 5\n4 | 5\n5 | 5\nRISPOSTA | SÌ\n---\n2 | SÌ\n3 | SÌ\n4 | SÌ\n5 | NO",
+"cit": [
+[],
+[
+1,
+4
+],
+[
+5
+],
+[
+5
+],
+[
+5
+]
+],
+"utile": "NESSUNA",
+"ok": false
+},
+"Come viene prodotta la vibrazione nella tromba?": {
+"catena2": "RISPOSTA: La vibrazione nasce dal ronzio delle labbra del musicista a contatto con il bocchino.\n\n1. Il musicista immette aria nello strumento. [10]\n2. Le labbra vibrano a contatto con il bocchino. [10]\n3. Questa vibrazione produce un fine ronzio. [10]",
+"giri": [
+{
+"testo": "Come si crea il suono nella tromba? | 0\nIl musicista soffia aria nello strumento. | 10\nLe labbra toccano il bocchino metallico. | 10\nVibrando, producono un leggero ronzio. | 10\nQuesta vibrazione iniziale fa risuonare l'aria. | 10\nIl resto dello strumento amplifica il tono. | 10\nLa vibrazione nasce dal ronzio delle labbra a contatto con il bocchino. | 10",
+"difetti": [
+"frase telegrafica, falla intera e naturale: \"Vibrando, producono un leggero ronzio.\"",
+"il testo sembra una lista di appunti: scrivi frasi parlate, legate fra loro"
+]
+},
+{
+"testo": "Come si genera la vibrazione nella tromba? | 0\nIl musicista immette aria nello strumento. | 10\nLe labbra vibrano a contatto con il bocchino. | 10\nQuesto movimento produce un fine ronzio. | 10\nLa vibrazione nasce da quel ronzio delle labbra. | 10",
+"difetti": [
+"il testo sembra una lista di appunti: scrivi frasi parlate, legate fra loro"
+]
+},
+{
+"testo": "Come si produce la vibrazione nella tromba? | 0\nIl musicista soffia aria nello strumento. | 10\nLe labbra toccano il bocchino per vibrare. | 10\nQuesto contatto genera un sottile ronzio. | 10\nLa vibrazione deriva proprio da quel ronzio. | 10",
+"difetti": [
+"il testo sembra una lista di appunti: scrivi frasi parlate, legate fra loro"
+]
+}
+]
+},
+"Come funziona il cambio nelle auto ibride?": {
+"catena2": "RISPOSTA: Il cambio è spesso automatico continuo per ottimizzare l'efficienza del motore termico.\n\n1. I motori elettrici lavorano su molti regimi di rotazione [5].\n2. Questo permette di togliere o ridurre il cambio complesso [5].\n3. Il cambio diventa spesso automatico continuo [6].\n4. Questo ottimizza il funzionamento del motore termico [6].",
+"giri": [
+{
+"testo": "Come funziona il cambio nelle auto ibride? | 0\nI motori elettrici girano su tantissimi regimi diversi. | 5\nPer questo si può togliere o ridurre il cambio complesso. | 5\nSpesso diventa un automatico continuo per gestire tutto. | 6\nCosì si ottimizza il funzionamento del motore termico. | 6\nMantenendo sempre il regime di massima efficienza. | 6",
+"difetti": [
+"la fonte non dice questo: \"I motori elettrici girano su tantissimi regimi diversi.\"",
+"la fonte non dice questo: \"Per questo si può togliere o ridurre il cambio complesso.\"",
+"la fonte non dice questo: \"Spesso diventa un automatico continuo per gestire tutto.\"",
+"la fonte non dice questo: \"Così si ottimizza il funzionamento del motore termico.\"",
+"la fonte non dice questo: \"Mantenendo sempre il regime di massima efficienza.\""
+]
+},
+{
+"testo": "Come funziona il cambio nelle auto ibride? | 0\nI motori elettrici operano su una vasta gamma di regimi. | 5\nQuesta struttura permette di rimuovere o ridurre la trasmissione complessa. | 5\nSpesso il cambio è automatico continuo. | 6\nCosì si ottimizza il funzionamento del motore termico. | 6\nRegolando il regime a un livello di massima efficienza. | 6",
+"difetti": []
+},
+{
+"testo": "",
+"difetti": []
+}
+],
+"frasi": [
+"Come funziona il cambio nelle auto ibride?",
+"I motori elettrici operano su una vasta gamma di regimi.",
+"Spesso il cambio è automatico continuo.",
+"Così si ottimizza il funzionamento del motore termico.",
+"Regolando il regime a un livello di massima efficienza."
+],
+"giudizio": "1 | 5, 6\n2 | 5\n3 | 6\n4 | 6\n5 | 6\nRISPOSTA | SÌ\n---\n2 | SÌ\n3 | SÌ\n4 | SÌ\n5 | SÌ",
+"cit": [
+[],
+[
+5
+],
+[
+6
+],
+[
+6
+],
+[
+6
+]
+],
+"utile": "NESSUNA",
+"ok": true,
+"tagliate": [
+"Questa struttura permette di rimuovere o ridurre la trasmissione complessa."
+]
+},
+"Perché si ionizzano gli atomi del meteoroide e le molecole atmosferiche?": {
+"catena2": "RISPOSTA: Gli atomi del meteoroide e le molecole atmosferiche si ionizzano a causa degli urti reciproci.\n\n1. Il meteoroide entra nell'atmosfera ad alta velocità [2].\n2. Questo movimento provoca collisioni con le molecole d'aria [1].\n3. Ogni urto libera molta energia termica [3].\n4. Gli atomi del meteoroide e le molecole d'aria si scontrano tra loro [4].\n5. Questi urti reciproci causano la ionizzazione [4].",
+"giri": [
+{
+"testo": "Perché si ionizzano gli atomi del meteoroide e le molecole atmosferiche? | 0\nIl meteoroide entra nell'atmosfera a velocità elevatissime, fino a settantadue chilometri al secondo. | 2\nQuesto movimento rapido provoca continui urti con le molecole d'aria degli strati superiori. | 1\nOgni collisione libera un'energia termica enorme, facendo raggiungere al corpo i duemilacinquecento gradi. | 3\nA queste temperature, gli atomi del meteoroide e le molecole d'aria si scontrano violentemente. | 4\nQuesti urti reciproci sono la causa diretta della ionizzazione delle particelle coinvolte. | 4",
+"difetti": [
+"la fonte non dice questo: \"Ogni collisione libera un'energia termica enorme, facendo raggiungere al corpo i duemilacinquecento gradi.\"",
+"la fonte non dice questo: \"A queste temperature, gli atomi del meteoroide e le molecole d'aria si scontrano violentemente.\""
+]
+},
+{
+"testo": "Perché si ionizzano gli atomi del meteoroide e le molecole atmosferiche? | 0\nIl corpo celeste entra nell'atmosfera a velocità elevate, tra undici e settantadue chilometri al secondo. | 2\nQuesta corsa veloce provoca continue collisioni con le molecole d'aria degli strati superiori. | 1\nOgni urto libera energia termica, portando la temperatura del corpo a duemilaquattrocento gradi. | 3\nGli atomi del meteoroide e le molecole d'aria si scontrano tra loro. | 4\nQuesti urti reciproci causano direttamente la ionizzazione delle particelle. | 4",
+"difetti": [
+"numero 11 non sta nella frase della fonte citata: \"Il corpo celeste entra nell'atmosfera a velocità elevate, tra undici e settantadue chilometri al secondo.\"",
+"parola inesistente: duemilaquattrocento"
+]
+},
+{
+"testo": "Perché si ionizzano gli atomi del meteoroide e le molecole atmosferiche? | 0\nIl meteoroide entra nell'atmosfera con velocità elevate, tra undici e settantadue chilometri al secondo. | 2\nQuesto movimento provoca collisioni con le molecole d'aria degli strati superiori. | 1\nOgni urto libera energia termica, portando la temperatura a duemilacinquecento gradi. | 3\nGli atomi del meteoroide e le molecole d'aria si scontrano tra loro. | 4\nQuesti urti reciproci causano direttamente la ionizzazione delle particelle. | 4",
+"difetti": [
+"numero 11 non sta nella frase della fonte citata: \"Il meteoroide entra nell'atmosfera con velocità elevate, tra undici e settantadue chilometri al secondo.\""
+]
+}
+],
+"frasi": [
+"Perché si ionizzano gli atomi del meteoroide e le molecole atmosferiche?",
+"Il meteoroide entra nell'atmosfera a velocità elevatissime, fino a settantadue chilometri al secondo.",
+"Questo movimento rapido provoca continui urti con le molecole d'aria degli strati superiori.",
+"Ogni collisione libera un'energia termica enorme, facendo raggiungere al corpo i duemilacinquecento gradi.",
+"A queste temperature, gli atomi del meteoroide e le molecole d'aria si scontrano violentemente.",
+"Questi urti reciproci sono la causa diretta della ionizzazione delle particelle coinvolte."
+],
+"giudizio": "1 | 1, 3, 4\n2 | 2\n3 | 1, 3\n4 | 3\n5 | 4\n6 | 4\nRISPOSTA | SÌ\n---\n2 | SÌ\n3 | SÌ\n4 | NO\n5 | NO\n6 | SÌ",
+"cit": [
+[],
+[
+2
+],
+[
+1,
+3
+],
+[
+3
+],
+[
+4
+],
+[
+4
+]
+],
+"utile": "NESSUNA",
+"ok": false
+},
+"Perché il calcestruzzo della diga di Hoover si crepò?": {
+"catena2": "RISPOSTA: Il calcestruzzo si crepò perché il calore generato durante la sua maturazione creò tensioni termiche che si aggiunsero alle crepe da ritiro.\n\n1. Il calcestruzzo aumenta di temperatura mentre matura [8].\n2. Questo calore induce tensioni residue termiche [8].\n3. A queste si aggiungono le crepe dovute al ritiro del materiale [8].\n4. La combinazione di questi fattori causa la formazione di crepe [8].",
+"giri": [
+{
+"testo": "Perché la diga di Hoover si è crepata? | 0\nIl calcestruzzo scalda molto mentre indurisce e matura. | 8\nQuesto calore genera tensioni termiche residue nella struttura. | 8\nA queste si sommano le crepe da ritiro. | 8\nLa combinazione di stress termico e ritiro crea lesioni. | 8\nPer questo motivo la struttura presenta numerose fessure. | 8",
+"difetti": [
+"la fonte non dice questo: \"A queste si sommano le crepe da ritiro.\"",
+"la fonte non dice questo: \"Per questo motivo la struttura presenta numerose fessure.\""
+]
+},
+{
+"testo": "Perché il calcestruzzo della diga di Hoover si crepò? | 0\nIl materiale aumenta di temperatura durante la fase di maturazione. | 8\nQuesto calore induce tensioni residue dovute allo stress termico. | 8\nA queste si aggiungono le crepe dovute al ritiro del calcestruzzo. | 8\nLa combinazione di questi fattori causa la formazione di fessure. | 8",
+"difetti": [
+"la fonte non dice questo: \"A queste si aggiungono le crepe dovute al ritiro del calcestruzzo.\"",
+"la fonte non dice questo: \"La combinazione di questi fattori causa la formazione di fessure.\""
+]
+},
+{
+"testo": "Perché la diga di Hoover si crepò? | 0\nIl calcestruzzo scalda mentre matura. | 8\nQuesto calore genera tensioni residue termiche. | 8\nSi uniscono alle crepe da ritiro. | 8\nCosì il materiale si fessura. | 8\nPerché il calore e il ritiro crepano la diga. | 8",
+"difetti": [
+"frase telegrafica, falla intera e naturale: \"Il calcestruzzo scalda mentre matura.\"",
+"frase telegrafica, falla intera e naturale: \"Così il materiale si fessura.\"",
+"il testo sembra una lista di appunti: scrivi frasi parlate, legate fra loro",
+"parola inesistente: crepano"
+]
+}
+],
+"frasi": [
+"Perché il calcestruzzo della diga di Hoover si crepò?",
+"Il materiale aumenta di temperatura durante la fase di maturazione.",
+"Questo calore induce tensioni residue dovute allo stress termico.",
+"A queste si aggiungono le crepe dovute al ritiro del calcestruzzo.",
+"La combinazione di questi fattori causa la formazione di fessure."
+],
+"giudizio": "1 | 8, 9\n2 | 8\n3 | 8\n4 | 8\n5 | 8\nRISPOSTA | SÌ\n---\n2 | SÌ\n3 | SÌ\n4 | NO\n5 | NO",
+"cit": [
+[],
+[
+8
+],
+[
+8
+],
+[
+8
+],
+[
+8
+]
+],
+"utile": "NESSUNA",
+"ok": false
+},
+"Perché la chitarra elettrica non ha bisogno di una cassa di risonanza?": {
+"catena2": "RISPOSTA: La chitarra elettrica non ha bisogno della cassa di risonanza perché il suono viene prodotto dai pick-up e amplificato.\n\n1. Le corde vibrano vicino ai pick-up magnetici. [5]\n2. I pick-up generano un segnale elettrico. [1]\n3. Il segnale va all'amplificatore per essere udibile. [1]\n4. Il suono è già forte grazie all'amplificazione. [1]\n5. Quindi non serve la cassa di risonanza. [6]",
+"giri": [
+{
+"testo": "Perché la chitarra elettrica non ha bisogno della cassa di risonanza? | 0\nLe corde vibrano vicino ai pick-up magnetici che generano un campo. | 5\nQuesta vibrazione produce un segnale elettrico direttamente dalle corde. | 1\nIl segnale viene prelevato e inviato a un amplificatore. | 1\nGrazie all'amplificazione, il suono diventa finalmente udibile. | 1\nPer questo motivo non serve la cassa di risonanza. | 6",
+"difetti": [
+"la fonte non dice questo: \"Le corde vibrano vicino ai pick-up magnetici che generano un campo.\"",
+"la fonte non dice questo: \"Questa vibrazione produce un segnale elettrico direttamente dalle corde.\""
+]
+},
+{
+"testo": "Perché la chitarra elettrica non ha bisogno della cassa di risonanza? | 0\nI pick-up magnetici rilevano la vibrazione delle corde. | 5\nIl segnale viene prelevato e inviato all'amplificatore. | 1\nLì il suono diventa finalmente udibile. | 1\nPer questo non serve la cassa di risonanza. | 6",
+"difetti": [
+"la fonte non dice questo: \"I pick-up magnetici rilevano la vibrazione delle corde.\"",
+"la fonte non dice questo: \"Lì il suono diventa finalmente udibile.\""
+]
+},
+{
+"testo": "Perché la chitarra elettrica non ha bisogno della cassa di risonanza? | 0\nI pick-up magnetici generano un campo vicino alla corda. | 5\nLa vibrazione viene rilevata e convogliata all'amplificatore. | 1\nIl segnale elettrico rende il suono finalmente udibile. | 1\nPer questo motivo non serve la cassa di risonanza. | 6",
+"difetti": [
+"la fonte non dice questo: \"Il segnale elettrico rende il suono finalmente udibile.\"",
+"frase inutile, ripetuta o scritta male: \"Perché la chitarra elettrica non ha bisogno della cassa di risonanza?\"",
+"frase inutile, ripetuta o scritta male: \"Per questo motivo non serve la cassa di risonanza.\""
+]
+}
+],
+"frasi": [
+"Perché la chitarra elettrica non ha bisogno della cassa di risonanza?",
+"I pick-up magnetici generano un campo vicino alla corda.",
+"La vibrazione viene rilevata e convogliata all'amplificatore.",
+"Il segnale elettrico rende il suono finalmente udibile.",
+"Per questo motivo non serve la cassa di risonanza."
+],
+"giudizio": "1 | 1, 6\n2 | 5\n3 | 1\n4 | 1\n5 | 6\nRISPOSTA | SÌ\n---\n2 | SÌ\n3 | SÌ\n4 | NO\n5 | SÌ",
+"cit": [
+[],
+[
+5
+],
+[
+1
+],
+[
+1
+],
+[
+6
+]
+],
+"utile": "1, 4, 5",
+"ok": false
+},
+"Come fanno le piante xerofile ad assorbire acqua nel deserto?": {
+"catena2": "RISPOSTA: Le piante xerofile assorbono acqua grazie a un sofisticato meccanismo fisiologico che ne aumenta l'efficienza radicale.\n\n1. Le piante xerofile vivono in ambienti con terreni asciutti e atmosfera secca [2].\n2. In questi luoghi, il terreno lega l'acqua con una forte forza detta tensione [10].\n3. Per superare questa difficoltà, le piante hanno sviluppato un meccanismo fisiologico sofisticato [9].\n4. Questo meccanismo permette alle radici di acquisire un'elevata efficienza nell'assorbire l'acqua [9].",
+"giri": [
+{
+"testo": "Come fanno le piante del deserto ad assorbire acqua? | 0\nVivono in ambienti secchi dove il terreno lega l'acqua con forte tensione. | 2\nPer superare questa difficoltà, hanno sviluppato un sofisticato meccanismo fisiologico. | 9\nQuesto permette alle radici di acquisire un'elevata efficienza nell'assorbimento. | 9\nCosì riescono a superare le condizioni aride estreme. | 8\nAlla fine, assorbono acqua grazie a questa efficienza radicale. | 9",
+"difetti": [
+"la fonte non dice questo: \"Vivono in ambienti secchi dove il terreno lega l'acqua con forte tensione.\"",
+"la fonte non dice questo: \"Questo permette alle radici di acquisire un'elevata efficienza nell'assorbimento.\"",
+"la fonte non dice questo: \"Così riescono a superare le condizioni aride estreme.\"",
+"la fonte non dice questo: \"Alla fine, assorbono acqua grazie a questa efficienza radicale.\"",
+"frase inutile, ripetuta o scritta male: \"Per superare questa difficoltà, hanno sviluppato un sofisticato meccanismo fisiologico.\""
+]
+},
+{
+"testo": "Come assorbono acqua le piante nel deserto? | 0\nQueste piante vivono dove il terreno è asciutto. | 2\nLì l'acqua è trattenuta da una forte tensione. | 10\nPer questo hanno evoluto un sofisticato meccanismo fisiologico. | 9\nTale sistema garantisce un'alta efficienza radicale nell'assorbimento. | 9",
+"difetti": [
+"la fonte non dice questo: \"Lì l'acqua è trattenuta da una forte tensione.\"",
+"frase inutile, ripetuta o scritta male: \"Come assorbono acqua le piante nel deserto?\"",
+"frase inutile, ripetuta o scritta male: \"Per questo hanno evoluto un sofisticato meccanismo fisiologico.\"",
+"frase inutile, ripetuta o scritta male: \"Tale sistema garantisce un'alta efficienza radicale nell'assorbimento.\""
+]
+},
+{
+"testo": "Come fanno le piante del deserto ad assorbire acqua? | 0\nVivono in zone con aria secca e suolo arido. | 2\nIl terreno trattiene l'acqua con una forza detta tensione. | 10\nPer questo hanno sviluppato un sofisticato meccanismo fisiologico. | 9\nQuesto permette alle radici di assorbire l'acqua con grande efficienza. | 9",
+"difetti": [
+"la fonte non dice questo: \"Per questo hanno sviluppato un sofisticato meccanismo fisiologico.\""
+]
+}
+],
+"frasi": [
+"Come fanno le piante del deserto ad assorbire acqua?",
+"Vivono in zone con aria secca e suolo arido.",
+"Il terreno trattiene l'acqua con una forza detta tensione.",
+"Per questo hanno sviluppato un sofisticato meccanismo fisiologico.",
+"Questo permette alle radici di assorbire l'acqua con grande efficienza."
+],
+"giudizio": "1 | 9\n2 | 1, 2\n3 | 10\n4 | 9\n5 | 9\nRISPOSTA | SÌ\n---\n2 | SÌ\n3 | SÌ\n4 | NO\n5 | SÌ",
+"cit": [
+[],
+[
+1,
+2
+],
+[
+10
+],
+[
+9
+],
+[
+9
+]
+],
+"utile": "NESSUNA",
+"ok": false
+},
+"Come si formano le nuvole?": {
+"catena2": "RISPOSTA: Le nuvole si formano quando l'aria sale, si raffredda e il vapore acqueo si trasforma in goccioline sospese.\n\n1. L'aria sale verso l'alto e si raffredda [10].\n2. Il vapore acqueo presente nell'aria raggiunge il punto di saturazione [10].\n3. Il vapore si trasforma in minuscole goccioline d'acqua [10].\n4. Queste goccioline restano sospese nell'atmosfera [10].\n5. La loro aggregazione crea la nuvola visibile [10].",
+"giri": [
+{
+"testo": "Come si formano le nuvole? | 0\nL'aria sale verso l'alto e si raffredda adiabaticamente. | 10\nRaggiunge così il punto di saturazione del vapore. | 10\nIl vapore acqueo si trasforma in minuscole goccioline. | 10\nQueste restano sospese nell'aria grazie alle correnti ascensionali. | 10\nQuando si aggregano in grandi numeri, appare la nuvola. | 10\nSi formano quando il vapore diventa acqua sospesa. | 10",
+"difetti": []
+},
+{
+"testo": "",
+"difetti": []
+}
+],
+"frasi": [
+"Come si formano le nuvole?",
+"L'aria sale verso l'alto e si raffredda adiabaticamente.",
+"Raggiunge così il punto di saturazione del vapore.",
+"Il vapore acqueo si trasforma in minuscole goccioline.",
+"Quando si aggregano in grandi numeri, appare la nuvola."
+],
+"giudizio": "1 | 10\n2 | 10\n3 | 10\n4 | 10\n5 | 7\nRISPOSTA | SÌ\n---\n2 | SÌ\n3 | SÌ\n4 | SÌ\n5 | SÌ",
+"cit": [
+[],
+[
+10
+],
+[
+10
+],
+[
+10
+],
+[
+7
+]
+],
+"utile": "NESSUNA",
+"ok": true,
+"tagliate": [
+"Queste restano sospese nell'aria grazie alle correnti ascensionali.",
+"Si formano quando il vapore diventa acqua sospesa."
+]
+},
+"Come funziona la ventilazione del motore elettrico?": {
+"catena2": "RISPOSTA: La ventilazione avviene grazie a una ventola fissata all'albero che gira con il motore, creando un flusso d'aria costante lungo la carcassa.\n\n1. Il motore elettrico trasforma l'energia elettrica in energia meccanica rotazionale sull'asse [1].\n2. Questa rotazione fa muovere l'albero motore [4].\n3. La ventola è fissata direttamente a questo albero in movimento [9].\n4. La rotazione della ventola crea un flusso d'aria costante lungo la carcassa del motore [9].",
+"giri": [
+{
+"testo": "Come funziona la ventilazione del motore elettrico? | 0\nIl motore elettrico trasforma l'energia elettrica in rotazione sull'asse [1].\nQuesta rotazione fa muovere direttamente l'albero del motore [4].\nUna ventola è fissata rigidamente a questo albero in movimento [9].\nLa rotazione della ventola crea un flusso d'aria costante [9].\nL'aria scorre lungo la carcassa per raffreddare il motore [9].\nCosì il sistema si mantiene fresco senza parti esterne [9].\nLa ventilazione avviene grazie a questa ventola sull'albero [9].",
+"difetti": [
+"le frasi sono 1, devono essere 6-8"
+]
+},
+{
+"testo": "Come funziona la ventilazione del motore elettrico? | 0\nIl motore elettrico trasforma l'energia elettrica in rotazione sull'asse [1].\nQuesta rotazione fa muovere direttamente l'albero del motore [4].\nUna ventola è fissata rigidamente a questo albero in movimento [9].\nLa rotazione della ventola crea un flusso d'aria costante [9].\nL'aria scorre lungo la carcassa per mantenere il motore fresco [9].\nCosì il sistema si mantiene efficiente senza parti esterne [9].\nLa ventilazione avviene grazie a questa ventola sull'albero [9].",
+"difetti": [
+"le frasi sono 1, devono essere 6-8"
+]
+},
+{
+"testo": "Come funziona la ventilazione del motore elettrico? | 0\nIl motore trasforma l'energia elettrica in rotazione sull'asse [1].\nQuesta rotazione fa muovere l'albero motore in modo continuo [4].\nUna ventola è fissata direttamente a questo albero in movimento [9].\nLa sua rotazione crea un flusso d'aria costante [9].\nL'aria scorre lungo la carcassa del motore per raffreddarlo [9].\nLa ventilazione avviene grazie a questa ventola sull'albero [9].",
+"difetti": [
+"le frasi sono 1, devono essere 6-8"
+]
+}
+]
+},
+"Perché i dirigibili possono sollevarsi?": {
+"catena2": "RISPOSTA: I dirigibili si sollevano perché contengono gas più leggeri dell'aria.\n\n1. Il dirigibile ha molte celle interne [4].\n2. Queste celle sono riempite di gas [4].\n3. Questo gas è più leggero dell'aria [4].\n4. La leggerezza del gas fa sollevare il mezzo [4].",
+"giri": [
+{
+"testo": "Perché i dirigibili riescono a sollevarsi nel cielo? | 0\nHanno molte celle interne che ne formano la struttura. | 4\nQueste celle sono riempite di un gas speciale. | 4\nIl gas scelto è più leggero dell'aria. | 4\nQuesta leggerezza crea la forza necessaria per il sollevamento. | 4\nIl mezzo diventa quindi più leggero dell'ambiente circostante. | 4\nPer questo motivo il dirigibile si solleva da terra. | 4",
+"difetti": [
+"la fonte non dice questo: \"Hanno molte celle interne che ne formano la struttura.\"",
+"la fonte non dice questo: \"Queste celle sono riempite di un gas speciale.\"",
+"la fonte non dice questo: \"Questa leggerezza crea la forza necessaria per il sollevamento.\"",
+"la fonte non dice questo: \"Il mezzo diventa quindi più leggero dell'ambiente circostante.\"",
+"la fonte non dice questo: \"Per questo motivo il dirigibile si solleva da terra.\""
+]
+},
+{
+"testo": "Perché i dirigibili riescono a sollevarsi nel cielo? | 0\nSono dotati di numerose celle interne. | 4\nQueste celle contengono gas più leggeri dell'aria. | 4\nQuesta differenza di peso permette il sollevamento. | 4",
+"difetti": [
+"le frasi sono 4, devono essere 6-8",
+"il testo sembra una lista di appunti: scrivi frasi parlate, legate fra loro"
+]
+},
+{
+"testo": "Perché i dirigibili riescono a sollevarsi nel cielo? | 0\nHanno molte celle interne che ne determinano la struttura. | 4\nQueste celle sono riempite di gas speciale. | 4\nIl gas scelto è più leggero dell'aria. | 4\nQuesta leggerezza fa sì che l'aeronave salga. | 4\nPer questo motivo il dirigibile può librarsi. | 4\nLa spinta verso l'alto è garantita dal gas. | 4\nOra sai perché volano senza motori. | 4",
+"difetti": [
+"il testo sembra una lista di appunti: scrivi frasi parlate, legate fra loro"
+]
+}
+],
+"frasi": [
+"Perché i dirigibili riescono a sollevarsi nel cielo?",
+"Hanno molte celle interne che ne formano la struttura.",
+"Queste celle sono riempite di un gas speciale.",
+"Il gas scelto è più leggero dell'aria.",
+"Questa leggerezza crea la forza necessaria per il sollevamento.",
+"Il mezzo diventa quindi più leggero dell'ambiente circostante.",
+"Per questo motivo il dirigibile si solleva da terra."
+],
+"giudizio": "1 | 4\n2 | 0\n3 | 0\n4 | 4\n5 | 0\n6 | 0\n7 | 0\nRISPOSTA | SÌ",
+"cit": [
+[],
+[],
+[],
+[
+4
+],
+[],
+[],
+[]
+],
+"utile": "NESSUNA",
+"ok": false
+},
+"Perché il microfono ad archetto evita i fischi?": {
+"catena2": "RISPOSTA: Il microfono ad archetto evita i fischi perché è posizionato vicino alla bocca.\n1. Il microfono ad archetto si fissa vicino alla bocca dell'utente [7].\n2. Questa posizione lo rende immune ai fischi che avvengono in sale ampie [7].\n3. I microfoni lavalier, invece, sono più lontani e possono causare fischi con i diffusori [7].",
+"giri": [
+{
+"testo": "Perché il microfono ad archetto evita i fischi? | 0\nIl microfono ad archetto si fissa vicino alla bocca dell'utente. | 1\nQuesta posizione lo rende immune ai fischi che avvengono in sale ampie. | 2\nI microfoni lavalier, invece, sono più lontani e possono causare fischi con i diffusori. | 3",
+"difetti": [
+"le frasi sono 4, devono essere 6-8"
+]
+},
+{
+"testo": "Perché il microfono ad archetto evita i fischi? | 0\nSi fissa grazie a una pinzetta o calamita sul tessuto del vestito. | 6\nLa posizione naturale vicino alla bocca lo rende immune ai fischi. | 7\nIn sale ampie con diffusori, i microfoni lontani provocano spesso problemi. | 7\nI lavalier, essendo più distanti, rischiano di generare questi fischi. | 7\nIl microfono ad archetto, invece, evita il problema grazie alla vicinanza. | 7",
+"difetti": [
+"la fonte non dice questo: \"La posizione naturale vicino alla bocca lo rende immune ai fischi.\"",
+"la fonte non dice questo: \"In sale ampie con diffusori, i microfoni lontani provocano spesso problemi.\"",
+"la fonte non dice questo: \"I lavalier, essendo più distanti, rischiano di generare questi fischi.\"",
+"la fonte non dice questo: \"Il microfono ad archetto, invece, evita il problema grazie alla vicinanza.\""
+]
+},
+{
+"testo": "Perché il microfono ad archetto evita i fischi? | 0\nSi fissa vicino alla bocca dell'utente con una pinzetta o calamita. | 6\nQuesta vicinanza lo rende quasi immune ai fischi nelle sale ampie. | 7\nI microfoni lavalier, invece, sono più lontani dalla bocca. | 7\nIn quelle stanze con vari diffusori, possono provocare fastidiosi fischi. | 7\nLa posizione ravvicinata dell'archetto impedisce questo problema acustico. | 7",
+"difetti": [
+"la fonte non dice questo: \"Si fissa vicino alla bocca dell'utente con una pinzetta o calamita.\"",
+"la fonte non dice questo: \"I microfoni lavalier, invece, sono più lontani dalla bocca.\"",
+"la fonte non dice questo: \"In quelle stanze con vari diffusori, possono provocare fastidiosi fischi.\""
+]
+}
+],
+"frasi": [
+"Perché il microfono ad archetto evita i fischi?",
+"Si fissa vicino alla bocca dell'utente con una pinzetta o calamita.",
+"Questa vicinanza lo rende quasi immune ai fischi nelle sale ampie.",
+"I microfoni lavalier, invece, sono più lontani dalla bocca.",
+"In quelle stanze con vari diffusori, possono provocare fastidiosi fischi.",
+"La posizione ravvicinata dell'archetto impedisce questo problema acustico."
+],
+"giudizio": "1 | 2, 7\n2 | 6\n3 | 7\n4 | 4, 7\n5 | 7\n6 | 7\nRISPOSTA | SÌ\n---\n2 | NO\n3 | SÌ\n4 | NO\n5 | NO\n6 | SÌ",
+"cit": [
+[],
+[
+6
+],
+[
+7
+],
+[
+4,
+7
+],
+[
+7
+],
+[
+7
+]
+],
+"utile": "NESSUNA",
+"ok": false
+},
+"Perché i recettori del dolore sono presenti in quasi tutti gli organismi viventi?": {
+"catena2": "RISPOSTA: I recettori del dolore sono presenti in quasi tutti gli organismi perché la selezione naturale ha mantenuto questa funzione vitale per evitare danni.\n\n1. Il dolore funziona come un sistema di difesa che segnala un danno tissutale [1].\n2. Questo segnale d'allarme è essenziale per evitare ulteriori lesioni all'organismo [4].\n3. La selezione naturale ha preservato questa utilità nel tempo [5].",
+"giri": [
+{
+"testo": "Perché quasi tutti gli esseri viventi hanno i recettori del dolore? | 0\nIl dolore è un sistema di difesa che segnala un danno tissutale. | 1\nQuesto allarme è vitale per evitare lesioni gravi all'organismo. | 4\nLa selezione naturale ha mantenuto questa funzione perché era estremamente utile. | 5\nI recettori nocicettoriali sono presenti ovunque proprio per questa ragione. | 5\nSenza di essi, gli organismi non potrebbero proteggersi dai pericoli. | 4\nÈ per questo che la natura li ha preservati in tutti. | 5",
+"difetti": [
+"la fonte non dice questo: \"Senza di essi, gli organismi non potrebbero proteggersi dai pericoli.\"",
+"la fonte non dice questo: \"È per questo che la natura li ha preservati in tutti.\"",
+"frase inutile, ripetuta o scritta male: \"Perché quasi tutti gli esseri viventi hanno i recettori del dolore?\""
+]
+},
+{
+"testo": "I recettori del dolore sono presenti quasi ovunque | 0\nIl dolore funziona come un sistema di difesa vitale | 1\nQuesto segnale d'allarme avvisa di un danno tissutale | 4\nLa selezione naturale ha mantenuto questa funzione essenziale | 5\nPerché la sua utilità ha preservato la sopravvivenza | 5\nI nocicettori sono quindi diffusi in quasi tutti gli organismi | 5\nLa natura li ha conservati per evitare ulteriori lesioni | 4",
+"difetti": [
+"la fonte non dice questo: \"I recettori del dolore sono presenti quasi ovunque\"",
+"la fonte non dice questo: \"Perché la sua utilità ha preservato la sopravvivenza\"",
+"la fonte non dice questo: \"La natura li ha conservati per evitare ulteriori lesioni\"",
+"frase inutile, ripetuta o scritta male: \"I nocicettori sono quindi diffusi in quasi tutti gli organismi\""
+]
+},
+{
+"testo": "Perché quasi tutti gli esseri viventi provano dolore? | 0\nIl dolore è un sistema di difesa fisiologico essenziale. | 4\nSegnala un danno tissutale potenziale o già in atto. | 1\nQuesto allarme serve a evitare lesioni ulteriori all'organismo. | 4\nDurante la selezione naturale, la sua utilità ha preservato questa funzione. | 5\nEcco perché i recettori nocicettoriali sono nella quasi totalità degli organismi. | 5",
+"difetti": []
+}
+],
+"frasi": [
+"Perché quasi tutti gli esseri viventi provano dolore?",
+"Il dolore è un sistema di difesa fisiologico essenziale.",
+"Segnala un danno tissutale potenziale o già in atto.",
+"Questo allarme serve a evitare lesioni ulteriori all'organismo.",
+"Durante la selezione naturale, la sua utilità ha preservato questa funzione.",
+"Ecco perché i recettori nocicettoriali sono nella quasi totalità degli organismi."
+],
+"giudizio": "1 | 1, 2, 4\n2 | 4\n3 | 1, 2\n4 | 4\n5 | 5\n6 | 5\nRISPOSTA | SÌ\n---\n2 | SÌ\n3 | SÌ\n4 | SÌ\n5 | SÌ\n6 | SÌ",
+"cit": [
+[],
+[
+4
+],
+[
+1,
+2
+],
+[
+4
+],
+[
+5
+],
+[
+5
+]
+],
+"utile": "NESSUNA",
+"ok": true
+}
+}

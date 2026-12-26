@@ -1,0 +1,63 @@
+{
+"Come fanno le capriate a superare luci libere?": {
+"o": "1 | 1, 3\n2 | 4\n3 | 4\n4 | 4\nRISPOSTA | SÌ\n---\n1 | SÌ\n2 | NO\n3 | SÌ\n4 | SÌ",
+"ok": false
+},
+"Come funziona l'effetto delay senza togliere le mani dalla chitarra?": {
+"o": "1 | 2\n2 | 3\n3 | 5\n4 | 5\n5 | 5\nRISPOSTA | SÌ\n---\n1 | SÌ\n2 | SÌ\n3 | NO\n4 | SÌ\n5 | NO",
+"ok": false
+},
+"Come funziona il water moderno per eliminare gli odori?": {
+"o": "1 | 3\n2 | 3\n3 | 3\n4 | 3\nRISPOSTA | SÌ\n---\n1 | SÌ\n2 | SÌ\n3 | NO\n4 | SÌ",
+"ok": false
+},
+"Come si è formato l'universo trasparente?": {
+"o": "1 | 3, 4\n2 | 4\n3 | 5, 6\n4 | 5, 6\n5 | 10\nRISPOSTA | SÌ\n---\n1 | SÌ\n2 | SÌ\n3 | NO\n4 | SÌ\n5 | SÌ",
+"ok": false
+},
+"Come il fulmine produce il suono del tuono?": {
+"o": "1 | 1, 2\n2 | 2, 5\n3 | 1, 2\nRISPOSTA | SÌ\n---\n1 | SÌ\n2 | SÌ\n3 | SÌ",
+"ok": true,
+"testo": "RISPOSTA: Il fulmine riscalda l'aria che si espande velocemente creando un'onda sonora.\n\n1. Il fulmine aumenta forte la temperatura dell'aria [1, 2].\n2. L'aria calda si espande in modo rapido [2, 5].\n3. Questa espansione crea un'onda di pressione [1, 2]."
+},
+"Come il grafene cambia forma?": {
+"o": "1 | 5\n2 | 6\n3 | 6\nRISPOSTA | SÌ\n---\n1 | SÌ\n2 | SÌ\n3 | NO",
+"ok": false
+},
+"Come protegge la crittografia end-to-end i messaggi?": {
+"o": "1 | 1, 4\n2 | 2, 5\n3 | 3\n4 | 1, 6\n5 | 7\nRISPOSTA | SÌ\n---\n1 | SÌ\n2 | SÌ\n3 | NO\n4 | SÌ\n5 | SÌ",
+"ok": false
+},
+"Come funziona un motore asincrono?": {
+"o": "1 | 1, 7\n2 | 1, 7\n3 | 7\n4 | 7\n5 | 7\nRISPOSTA | SÌ\n---\n1 | SÌ\n2 | SÌ\n3 | SÌ\n4 | SÌ\n5 | NO",
+"ok": false
+},
+"Come si formano le cascate?": {
+"o": "1 | 1, 2, 4, 7\n2 | 2, 4, 7, 8\n3 | 1, 7\nRISPOSTA | SÌ\n---\n1 | SÌ\n2 | SÌ\n3 | SÌ",
+"ok": true,
+"testo": "RISPOSTA: Le cascate si formano quando l'acqua cade da un disliviso creato dall'erosione o da eventi geologici improvvisi.\n\n1. L'acqua scorre lungo un fiume o un torrente [1, 2, 4].\n2. L'erosione o eventi violenti creano un disliviso nella roccia [2, 4, 7].\n3. L'acqua non può più scorrere normalmente e precipita in basso [1, 7]."
+},
+"Come viene stampato in 3D con la resina liquida?": {
+"o": "1 | 1, 4, 5\n2 | 1, 5, 6\n3 | 1, 5\n4 | 1, 5\nRISPOSTA | SÌ\n---\n1 | SÌ\n2 | SÌ\n3 | SÌ\n4 | NO",
+"ok": false
+},
+"Perché il violoncello ha le effe?": {
+"o": "1 | 9\n2 | 9\n3 | 9\n4 | 9\nRISPOSTA | SÌ\n---\n1 | SÌ\n2 | SÌ\n3 | SÌ\n4 | SÌ",
+"ok": true,
+"testo": "RISPOSTA: Le effe servono a far uscire il suono e a rendere la tavola più elastica.\n1. Il violoncello ha una tavola armonica che vibra per produrre il suono [9].\n2. Questa tavola ha dei tagli a forma di f chiamati effe [9].\n3. Le effe permettono al suono di uscire dallo strumento [9].\n4. Inoltre, danno maggiore elasticità alla tavola armonica [9]."
+},
+"Perché la penicillina perde efficacia contro molti batteri?": {
+"o": "1 | 5\n2 | 5\n3 | 5, 7\n4 | 5, 7\nRISPOSTA | SÌ\n---\n1 | SÌ\n2 | SÌ\n3 | SÌ\n4 | SÌ",
+"ok": true,
+"testo": "RISPOSTA: La penicillina perde efficacia perché i batteri producono enzimi che la distruggono.\n1. La penicillina viene usata spesso dagli uomini [5].\n2. I batteri reagiscono producendo enzimi speciali [5].\n3. Questi enzimi distruggono la penicillina [5, 7].\n4. La penicillina non funziona più contro questi batteri [5, 7]."
+},
+"Perché i recettori del dolore sono presenti in quasi tutti gli organismi viventi?": {
+"o": "1 | 1, 4\n2 | 4\n3 | 5\nRISPOSTA | SÌ\n---\n1 | SÌ\n2 | SÌ\n3 | NO",
+"ok": false
+},
+"Come si formano le nuvole?": {
+"o": "1 | 10\n2 | 10\n3 | 10\n4 | 10\n5 | 1, 7\nRISPOSTA | SÌ\n---\n1 | SÌ\n2 | SÌ\n3 | SÌ\n4 | SÌ\n5 | SÌ",
+"ok": true,
+"testo": "RISPOSTA: Le nuvole si formano quando l'aria sale, si raffredda e il vapore acqueo si trasforma in goccioline sospese.\n\n1. L'aria sale verso l'alto e si raffredda [10].\n2. Il vapore acqueo presente nell'aria raggiunge il punto di saturazione [10].\n3. Il vapore si trasforma in minuscole goccioline d'acqua [10].\n4. Queste goccioline restano sospese nell'atmosfera [10].\n5. La loro aggregazione crea la nuvola visibile [1, 7]."
+}
+}

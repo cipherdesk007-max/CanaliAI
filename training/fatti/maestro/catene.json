@@ -1,0 +1,98 @@
+{
+"Come funziona il sistema vestibolare per mantenere l'equilibrio?": {
+"o": "1 | SÌ\n2 | SÌ\n3 | SÌ\n4 | SÌ",
+"ok": true
+},
+"Come si formano le nebulose?": {
+"o": "1 | SÌ\n2 | SÌ\n3 | SÌ\n4 | SÌ\n5 | SÌ",
+"ok": true
+},
+"Come funziona l'effetto delay senza togliere le mani dalla chitarra?": {
+"o": "1 | SÌ\n2 | SÌ\n3 | NO\n4 | SÌ\n5 | NO",
+"ok": false
+},
+"Come resistono le palette alle alte temperature?": {
+"o": "1 | SÌ\n2 | SÌ\n3 | SÌ\n4 | SÌ",
+"ok": true
+},
+"Come fanno le capriate a superare luci libere?": {
+"o": "1 | SÌ\n2 | NO\n3 | NO\n4 | NO",
+"ok": false
+},
+"Come si misura il profilo altimetrico di una regione?": {
+"o": "1 | SÌ\n2 | SÌ\n3 | SÌ",
+"ok": true
+},
+"Perché l'acciaio inossidabile non arrugginisce?": {
+"o": "1 | SÌ\n2 | SÌ\n3 | SÌ",
+"ok": true
+},
+"Come si è formato l'universo trasparente?": {
+"o": "1 | SÌ\n2 | SÌ\n3 | NO\n4 | SÌ\n5 | SÌ",
+"ok": false
+},
+"Come funziona il water moderno per eliminare gli odori?": {
+"o": "1 | SÌ\n2 | SÌ\n3 | NO\n4 | NO",
+"ok": false
+},
+"Come il fulmine produce il suono del tuono?": {
+"o": "1 | SÌ\n2 | SÌ\n3 | NO",
+"ok": false
+},
+"Come il grafene cambia forma?": {
+"o": "1 | SÌ\n2 | SÌ\n3 | NO",
+"ok": false
+},
+"Come protegge la crittografia end-to-end i messaggi?": {
+"o": "1 | SÌ\n2 | SÌ\n3 | NO\n4 | SÌ\n5 | SÌ",
+"ok": false
+},
+"Come funziona un motore asincrono?": {
+"o": "1 | SÌ\n2 | SÌ\n3 | SÌ\n4 | SÌ\n5 | NO",
+"ok": false
+},
+"Come funziona l'osmosi inversa per purificare l'acqua?": {
+"o": "1 | SÌ\n2 | SÌ\n3 | SÌ\n4 | SÌ",
+"ok": true
+},
+"Come funziona un quasar?": {
+"o": "1 | SÌ\n2 | SÌ\n3 | SÌ\n4 | SÌ",
+"ok": true
+},
+"Come si formano le cascate?": {
+"o": "1 | SÌ\n2 | NO\n3 | SÌ",
+"ok": false
+},
+"Come viene stampato in 3D con la resina liquida?": {
+"o": "1 | NO\n2 | NO\n3 | NO\n4 | NO",
+"ok": false
+},
+"Perché il violoncello ha le effe?": {
+"o": "1 | NO\n2 | SÌ\n3 | SÌ\n4 | SÌ",
+"ok": false
+},
+"Come viene compressa la miscela nel motore Wankel?": {
+"o": "1 | SÌ\n2 | SÌ\n3 | SÌ",
+"ok": true
+},
+"Perché l'aria calda sale nell'effetto camino?": {
+"o": "1 | SÌ\n2 | SÌ\n3 | SÌ",
+"ok": true
+},
+"Perché la penicillina perde efficacia contro molti batteri?": {
+"o": "1 | SÌ\n2 | SÌ\n3 | NO\n4 | NO",
+"ok": false
+},
+"Come funziona il cambio nelle auto ibride?": {
+"o": "1 | SÌ\n2 | SÌ\n3 | SÌ\n4 | SÌ",
+"ok": true
+},
+"Come si formano le nuvole?": {
+"o": "1 | SÌ\n2 | SÌ\n3 | SÌ\n4 | SÌ\n5 | NO",
+"ok": false
+},
+"Perché i recettori del dolore sono presenti in quasi tutti gli organismi viventi?": {
+"o": "1 | SÌ\n2 | SÌ\n3 | NO",
+"ok": false
+}
+}

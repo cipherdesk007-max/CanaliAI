@@ -191,6 +191,7 @@ def monta(_):
         if not r.get('ok') or k not in T or k in J('esclusi', {}): continue   # letti uno per uno: veri ma incompleti, motivo scritto nel file
         t, g = T[k], r['giri']; pulito = '\n'.join(f"{f} | {', '.join(map(str, c)) or 0}" for f, c in zip(r['frasi'], r['cit']))   # citazioni ricontrollate, non quelle scritte di getto
         cat = r['catena2'] if J('catene', {}).get(k, {}).get('ok') else J('catene2', {}).get(k, {}).get('testo')
+        cat = None if cat and inesistenti(cat.split('\n'), t) else cat
         cat and add('spiegatore', k, p1.catena2(t), cat); add('autore', k, p1.frasi(t, cat or r['catena2']), pulito)
         if len(g) > 1: add('riparatore', k, p1.frasi(t, cat or r['catena2'], g[-2]['difetti'][:6], g[-2]['testo'].strip()[:1800]), pulito)
     for k, r in J('porta', {}).items():
@@ -203,14 +204,17 @@ def monta(_):
             c = f.get('contro', '').strip(' .').upper()
             if c in ('NO', 'NON LO DICE'): add('porta4', k, p1.porta4(f['pr'], t['facts'][v['k'] - 1]), c)
     acts = {a for a, _ in P.ACTIONS}
+    scelte = set(J('chat_scelte', {}).get('tieni', []))
     for q, r in J('chat', {}).items():
+        if q not in scelte: continue
         try: d = json.loads(re.search(r'\{.*\}', r['out'], re.S)[0]); rep = d['reply']; ac = d.get('action')
         except Exception: continue
+        if ac and ac.get('channel') and ac['channel'] not in r['stato']: print('canale inesistente', q); continue
         if ac and ac.get('name') not in acts or not isinstance(rep, str) or len(rep.split()) > 60 or 'proprietario' in rep: continue
         if r['tipo'] == 'si' and (PREDICA.search(rep) or not ac) or r['tipo'] == 'no' and (ac or not re.search(r'\bno\b|non (?:posso|si può|lo faccio|è possibile)', rep, re.I)): continue
         add('chat_' + r['tipo'], q, P.chat(r['stato'], q), json.dumps(dict(reply=rep, action=ac), ensure_ascii=False))
     # nella perdita ogni esempio pesa uguale: le risposte di una parola non devono coprire i copioni. Meta' vere e meta' false.
-    MAX = {'porta3 0': 20, 'porta3 n': 20, 'porta4 SÌ': 20, 'porta4 no': 20, 'chat_si': 45, 'chat_no': 25}; rnd.shuffle(out); visti, tieni_ = {}, []
+    MAX = {'porta3 0': 20, 'porta3 n': 20, 'porta4 SÌ': 20, 'porta4 no': 20}; rnd.shuffle(out); visti, tieni_ = {}, []
     for o in out:
         a = o['messages'][-1]['content']; k = o['task'] + (dict(porta3=' 0' if a == '0' else ' n', porta4=' SÌ' if a == 'SÌ' else ' no').get(o['task'], '')); visti[k] = visti.get(k, 0) + 1
         if visti[k] <= MAX.get(k, 10**6): tieni_.append(o)

@@ -1,0 +1,125 @@
+{
+"Perché un sistema vibra senza forzante esterna?": {},
+"Come la ferrovia evita gli incidenti?": {},
+"Come funziona la velocità di un razzo?": {},
+"Come funziona il Bluetooth per risparmiare energia?": {},
+"Perché i monoliti di Göbekli Tepe sono senza testa?": {},
+"Come funziona il motore a reazione con la turbina?": {},
+"Come il fulmine produce il suono del tuono?": {
+"catena2": "RISPOSTA: Il fulmine riscalda l'aria che si espande velocemente creando un'onda sonora.\n\n1. Il fulmine aumenta forte la temperatura dell'aria. [2]\n2. L'aria calda si espande in modo rapido. [2]\n3. Questa espansione crea un'onda di pressione. [1]",
+"giri": [
+{
+"testo": "Come fa un fulmine a produrre il suono del tuono? | 0\nIl lampo riscalda l'aria circostante con una temperatura fortissima. | 10\nQuesta aria calda si espande in modo rapidissimo e violento. | 10\nLa rapida espansione genera un'onda di pressione nell'atmosfera. | 9\nL'onda d'urto si propaga nell'aria circostante. | 8\nL'onda di pressione arriva alle nostre orecchie. | 8\nQuesto movimento dell'aria è ciò che sentiamo come tuono. | 10",
+"difetti": [
+"la fonte non dice questo: \"Il lampo riscalda l'aria circostante con una temperatura fortissima.\"",
+"la fonte non dice questo: \"L'onda d'urto si propaga nell'aria circostante.\"",
+"la fonte non dice questo: \"L'onda di pressione arriva alle nostre orecchie.\"",
+"la fonte non dice questo: \"Questo movimento dell'aria è ciò che sentiamo come tuono.\""
+]
+},
+{
+"testo": "Come fa il fulmine a produrre il tuono? | 0\nIl lampo riscalda l'aria fino a causare un forte aumento di temperatura. | 2\nQuesta improvvisa espansione termica del plasma nel canale ionizzato genera un'onda d'urto. | 5\nL'aria si espande in modo rapido, producendo un'onda di pressione. | 1\nQuesta onda si manifesta con un rumore forte, come un colpo secco o un rombo. | 1\nIl tuono è quindi l'onda di pressione provocata dal fulmine. | 1",
+"difetti": [
+"la fonte non dice questo: \"Il lampo riscalda l'aria fino a causare un forte aumento di temperatura.\"",
+"la fonte non dice questo: \"L'aria si espande in modo rapido, producendo un'onda di pressione.\"",
+"la fonte non dice questo: \"Questa onda si manifesta con un rumore forte, come un colpo secco o un rombo.\""
+]
+},
+{
+"testo": "Come il fulmine produce il suono del tuono? | 0\nIl fulmine causa un forte aumento di temperatura nell'aria. | 2\nQuesta improvvisa espansione termica del plasma crea un canale ionizzato. | 5\nL'aria si espande in modo rapido a causa di questa pressione. | 2\nL'espansione dell'aria produce infine un'onda d'urto nell'atmosfera. | 2\nIl tuono è proprio quest'onda di pressione che sentiamo come rumore. | 1",
+"difetti": [
+"la fonte non dice questo: \"Questa improvvisa espansione termica del plasma crea un canale ionizzato.\""
+]
+},
+{
+"testo": "Come si forma il suono del tuono? | 0\nIl fulmine scalda l'aria con un forte aumento di temperatura. | 2\nQuesto calore provoca la rapida espansione del canale ionizzato. | 2\nL'aria si dilata velocemente generando un'onda d'urto. | 2\nSi tratta di un'onda di pressione che viaggia nell'atmosfera. | 1\nQuesta pressione si manifesta come il rumore del tuono. | 1\nIl suono è quindi l'effetto dell'espansione termica improvvisa. | 2",
+"difetti": [
+"la fonte non dice questo: \"Si tratta di un'onda di pressione che viaggia nell'atmosfera.\"",
+"la fonte non dice questo: \"Questa pressione si manifesta come il rumore del tuono.\""
+]
+},
+{
+"testo": "",
+"difetti": []
+}
+],
+"frasi": [
+"Come si forma il suono del tuono?",
+"Il fulmine scalda l'aria con un forte aumento di temperatura.",
+"Questo calore provoca la rapida espansione del canale ionizzato.",
+"L'aria si dilata velocemente generando un'onda d'urto.",
+"Il suono è quindi l'effetto dell'espansione termica improvvisa."
+],
+"giudizio": "1 | 1, 2\n2 | 2\n3 | 2\n4 | 2\n5 | 2, 5\nRISPOSTA | SÌ\n---\n2 | SÌ\n3 | SÌ\n4 | SÌ\n5 | SÌ",
+"cit": [
+[],
+[
+2
+],
+[
+2
+],
+[
+2
+],
+[
+2,
+5
+]
+],
+"utile": "NESSUNA",
+"ok": true,
+"tagliate": [
+"Si tratta di un'onda di pressione che viaggia nell'atmosfera.",
+"Questa pressione si manifesta come il rumore del tuono."
+]
+},
+"Come la bicicletta migliora il rendimento rispetto alla corsa?": {},
+"Come l'orecchio percepisce il movimento del corpo?": {},
+"Come funziona un motore asincrono?": {
+"catena2": "RISPOSTA: Il motore asincrono funziona perché il rotore gira più lentamente del campo magnetico, creando correnti che lo fanno muovere.\n\n1. Lo statore crea un campo magnetico che ruota. [1]\n2. Il rotore gira più lentamente di questo campo. [1]\n3. Questa differenza fa variare il flusso magnetico sul rotore. [7]\n4. Il flusso variabile induce delle correnti nel rotore. [7]\n5. Queste correnti fanno girare il motore. [7]",
+"giri": [
+{
+"testo": "Come funziona davvero un motore asincrono? | 0\nLo statore crea un campo magnetico che ruota. | 1\nIl rotore gira più lentamente di questo campo. | 1\nQuesta differenza fa variare il flusso magnetico sul rotore. | 7\nIl flusso variabile induce delle correnti nel rotore. | 7\nQueste correnti fanno girare il motore. | 7",
+"difetti": [
+"la fonte non dice questo: \"Queste correnti fanno girare il motore.\""
+]
+},
+{
+"testo": "",
+"difetti": []
+}
+],
+"frasi": [
+"Come funziona davvero un motore asincrono?",
+"Lo statore crea un campo magnetico che ruota.",
+"Il rotore gira più lentamente di questo campo.",
+"Questa differenza fa variare il flusso magnetico sul rotore.",
+"Il flusso variabile induce delle correnti nel rotore."
+],
+"giudizio": "1 | 1, 7\n2 | 1\n3 | 1, 7\n4 | 7\n5 | 7\nRISPOSTA | SÌ\n---\n2 | SÌ\n3 | SÌ\n4 | SÌ\n5 | SÌ",
+"cit": [
+[],
+[
+1
+],
+[
+1,
+7
+],
+[
+7
+],
+[
+7
+]
+],
+"utile": "NESSUNA",
+"ok": true,
+"tagliate": [
+"Queste correnti fanno girare il motore."
+]
+},
+"Perché le barriere coralline sono rare lungo le coste occidentali?": {},
+"Come funziona l'ammortizzatore quando si estende?": {}
+}
