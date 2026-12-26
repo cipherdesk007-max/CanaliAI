@@ -106,7 +106,7 @@ struct AbilitaView: View {
         .confirmationDialog("Dimenticare questa abilita'?", isPresented: $elimina, titleVisibility: .visible) {
             Button("Dimentica", role: .destructive) { archivio.cancella(id, engine: store.engine); chiudi() }
             Button("Annulla", role: .cancel) {}
-        }
+        } message: { Text("Non la usera' piu'. I video gia' fatti restano come sono.") }
     }
     private func salva() {
         guard let a else { return }
