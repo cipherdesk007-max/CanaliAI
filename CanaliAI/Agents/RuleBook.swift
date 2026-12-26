@@ -4,6 +4,21 @@ import Foundation
 /// (1) istruzioni per gli agenti e (2) controlli deterministici che il QA applica sempre,
 /// anche quando il modello locale sbaglia.
 enum RuleBook {
+    /// Le misure di serie. Le cambiano solo le regole dell'utente (Agents/RegoleVive.swift): senza regole, o negli strumenti del Mac, restano queste.
+    struct Parametri: Equatable {
+        var gancio = 12, gancioLungo = 16
+        var frase = 22, cartello = 6
+        var scenaMinima: Double = 2
+        /// Parole di uno Short intero.
+        var paroleMin = 45, paroleMax = 130
+        /// Toglie i saluti dall'inizio e accorcia gli inviti a iscriversi.
+        var senzaSaluti = true
+        var rivelazione = true, stiliDiversi = true, tagShorts = true, neonRaro = true
+    }
+    /// Le misure per un canale (nil = quello su cui si sta lavorando).
+    nonisolated(unsafe) static var misure: (UUID?) -> Parametri = { _ in Parametri() }
+    static var ora: Parametri { misure(nil) }
+
     static let directorRules = """
     REGOLE DI REGIA (da cinematic-3d-video):
     - Un eroe, un'idea per shot. Sfondo scuro e pulito.
@@ -44,6 +59,7 @@ enum RuleBook {
         #"^oggi\s*(?:,|vi|ti)?\s*(?:vedremo|vediamo|parleremo|parliamo|scopriremo|scopriamo|spiego|mostro|parlo)\s*(?:di\s+)?"#,
     ]
     static func stripFillers(_ s: String) -> String {
+        guard ora.senzaSaluti else { return s }
         var out = s
         for _ in 0..<3 {
             for f in fillers {
@@ -58,7 +74,8 @@ enum RuleBook {
     }
     /// Accorcia solo dove finisce una frase vera (. ! ? …). Mai a una virgola: "Se bevi acqua di mare" da solo non dice niente.
     /// Se non si puo', il gancio resta com'e' e `hookProblems` lo segnala: lo riscrive il modello.
-    static func shortenHook(_ s: String, limit: Int = 12) -> String {
+    static func shortenHook(_ s: String, limit voluto: Int? = nil) -> String {
+        let limit = max(4, voluto ?? ora.gancio)
         if ScriptParser.spoken(s).count <= limit { return s }
         if let first = ScriptParser.splitSentences(s).first, (4...limit).contains(ScriptParser.spoken(first).count) { return first }
         return s
@@ -66,7 +83,7 @@ enum RuleBook {
     /// "...risposta. Iscriviti al canale e attiva la campanella per non perderti nulla" -> "...risposta. Iscriviti al canale."
     /// Restano le parole del modello, nella sua lingua: si toglie solo la coda dell'invito. Senza un punto dove tagliare, resta intero.
     static func shortenInvite(_ s: String) -> String {
-        guard let m = ScriptParser.find(ScriptParser.callToAction, in: s) else { return s }
+        guard ora.senzaSaluti, let m = ScriptParser.find(ScriptParser.callToAction, in: s) else { return s }
         let head = String(s[..<m.lowerBound]), verb = String(s[m])
         var tail = String(s[m.lowerBound...]), rest = ""
         if let e = tail.firstIndex(where: { ".!?…".contains($0) }) {
@@ -103,13 +120,13 @@ enum RuleBook {
     static func hookProblems(lines: [String], title: String, topic: String = "", long: Bool = false) -> [String] {
         guard let first = lines.first else { return [] }
         var out: [String] = []
-        if ScriptParser.spoken(first).count > (long ? 16 : 12) { out.append("gancio troppo lungo") }
+        if ScriptParser.spoken(first).count > (long ? ora.gancioLungo : ora.gancio) { out.append("gancio troppo lungo") }
         if !ScriptParser.overlap(title, lines.prefix(long ? 3 : 2).joined(separator: " ")) { out.append("il gancio non mantiene il titolo") }
         if isOffTopic(lines: lines, title: title, topic: topic) { out.append(offTopic) }
         if !long {
             let n = lines.reduce(0) { $0 + ScriptParser.spoken($1).count }
-            if n < 45 { out.append("testo troppo corto (\(n) parole)") }
-            if n > 130 { out.append("testo troppo lungo (\(n) parole)") }
+            if n < ora.paroleMin { out.append("testo troppo corto (\(n) parole)") }
+            if n > ora.paroleMax { out.append("testo troppo lungo (\(n) parole)") }
         }
         return out
     }
@@ -126,10 +143,10 @@ enum RuleBook {
         return true
     }
 
-    static let maxTitleWords = 6
-    static let maxNarrationWords = 22
+    static var maxTitleWords: Int { ora.cartello }
+    static var maxNarrationWords: Int { ora.frase }
     static let speechLead = 0.12  // pausa prima di ogni frase (s): breve, ritmo da Short
-    static let minShot: Double = 2
+    static var minShot: Double { ora.scenaMinima }
     static let maxShots = 12
     static let maxLongShots = 60
     static let maxShortsSeconds: Double = 180
@@ -138,6 +155,7 @@ enum RuleBook {
     @discardableResult
     static func enforce(_ p: inout VideoProject, channel: Channel) -> [String] {
         var issues: [String] = []
+        let m = misure(channel.id), maxTitleWords = m.cartello, maxNarrationWords = m.frase, minShot = m.scenaMinima
         if p.shots.isEmpty {
             // niente testo inventato: senza copione il video non si fa (render lo rifiuta)
             return ["nessuna scena: il copione manca"]
@@ -147,7 +165,7 @@ enum RuleBook {
             issues.append("troppi shot (\(p.shots.count)): tagliati a \(limit)")
             p.shots = Array(p.shots.prefix(limit))
         }
-        if p.shots.first?.style != .reveal {
+        if m.rivelazione, p.shots.first?.style != .reveal {
             issues.append("il primo shot deve essere una rivelazione")
             p.shots[0].style = .reveal
         }
@@ -175,7 +193,7 @@ enum RuleBook {
                 }
                 continue
             }
-            if i > 0, p.shots[i].style == p.shots[i - 1].style {
+            if m.stiliDiversi, i > 0, p.shots[i].style == p.shots[i - 1].style {
                 let all = ShotStyle.nuovi
                 let next = all[((all.firstIndex(of: p.shots[i].style) ?? 0) + 1) % all.count]
                 issues.append("shot \(i + 1): stile ripetuto, cambiato in \(next.rawValue)")
@@ -187,7 +205,7 @@ enum RuleBook {
         }
         if p.youtubeTitle.isEmpty { p.youtubeTitle = String(p.topic.prefix(90)) }
         if p.youtubeTitle.count > 100 { p.youtubeTitle = String(p.youtubeTitle.prefix(100)) }
-        if p.format == .vertical, !p.youtubeTitle.localizedCaseInsensitiveContains("#shorts") {
+        if m.tagShorts, p.format == .vertical, !p.youtubeTitle.localizedCaseInsensitiveContains("#shorts") {
             p.youtubeTitle = String((p.youtubeTitle + " #Shorts").prefix(100))
         }
         if !p.description.localizedCaseInsensitiveContains("generat") {

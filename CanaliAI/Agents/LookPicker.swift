@@ -100,7 +100,7 @@ enum LookPicker {
             if let h, (raw[h] ?? 0) > 0 || h == channel.look || neutral { base[h, default: 0] += W.hint; why.append("suggerito: \(h.rawValue)") }
             for (penalty, l) in zip(W.recent, recent) { base[l, default: 0] -= penalty }
             // il neon solo se l'argomento lo chiede davvero, e mai due volte in quattro video
-            if channel.look != .neon && ((raw[.neon] ?? 0) == 0 || recent.prefix(3).contains(.neon)) { base[.neon] = -1e9 }
+            if RuleBook.misure(channel.id).neonRaro && channel.look != .neon && ((raw[.neon] ?? 0) == 0 || recent.prefix(3).contains(.neon)) { base[.neon] = -1e9 }
             var blocked = Set<String>()
             if sensitive {
                 blocked = Set(R.sensitiveForbidden)

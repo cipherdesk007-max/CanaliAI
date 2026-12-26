@@ -82,11 +82,14 @@ extension AppStore {
             var p = Self.progetto(q, r, a: a, b: b, nomi: suo, seme: seme, channel: channel, long: long)
             p.lezioni = Set((squadra.memory.scelte ?? [:]).values.joined().map(Curatore.chiave)).sorted()
             await squadra.qa(&p, channel: channel)
+            let regole = RegoleVive.di(channel.id)
+            regole.applica(&p); regole.aspetto(&p, canale: channel)
             if q.genere == .confronto {   // i fatti detti hanno le loro fonti, come in ogni altro video
                 let usate = Fonti.usate(p.shots.map(\.narration), fatti: fatti, tema: q.argomento)
                 if !usate.isEmpty { p.fonti = usate; p.description = Fonti.conFonti(p.description, usate, gdelt: await Fonti.Stato.shared.ultimo.gdelt) }
             }
             await squadra.copertinista(&p, channel: channel)
+            segnaRegole(&p, regole)
             await squadra.traduttore(&p, channel: self.channel(channel.id) ?? channel)
             try Task.checkCancellation()
             p.prompts = await raccolta.all()
