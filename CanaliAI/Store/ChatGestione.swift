@@ -25,7 +25,7 @@ extension ChatStore {
     }
     /// Detto mentre l'AI naviga: riguarda l'app, non la pagina aperta.
     static func perLApp(_ testo: String) -> Bool {
-        if ComandoYouTube.leggi(testo) != nil || OrdineChiaro.rifai(testo) { return true }
+        if ComandoYouTube.leggi(testo) != nil || OrdineChiaro.rifai(testo) || ImmagineDalWeb.ordine(testo).si { return true }
         switch ComandoPiano.leggi(testo) { case .proponi?, .mostra?, .oggi?, .decide?, .detta?, .fissa?, .sposta?, .serie?, .rubrica?, .quota?: return true; default: return false }
     }
     /// Un canale nominato davvero nella frase, diverso da quello della conversazione.

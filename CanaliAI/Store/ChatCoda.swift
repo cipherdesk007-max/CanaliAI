@@ -128,6 +128,7 @@ extension ChatStore {
             let app = Self.perLApp(testo) || a != nil && Self.risponde(testo) || uscitaAperta(c, store: store)?.uscita.flatMap { SceltaUscita.leggi(testo, proposta: $0, ore: []) } != nil || LavoriStore.shared.inAttesa(c) != nil && ComandoYouTube.risposta(testo) != nil
             if !app, b.acting || b.inCompito, (b.conversazione ?? c) == c, b.istruzione(testo) { scrivi(testo, in: c); return }
         }
+        if media.isEmpty { ImmagineBrowser.shared.fissa(testo, in: c) }
         // foto e video usano lo stesso posto dei lavori dell'app: servono tutti fermi
         coda.append(InAttesa(conversazione: c, testo: testo, media: media.isEmpty ? nil : media, canale: canale, tuttoLibero: media.isEmpty ? nil : true, vista: ultimoDetto(c), dopoPausa: codaInPausa ? true : nil))
         salvaConversazioni()

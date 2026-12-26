@@ -141,6 +141,7 @@ final class ChatStore: ObservableObject {
         // 1. si', no e scelte per la proposta aperta; poi i diritti sulle foto (servono parole esplicite)
         if urls.isEmpty, await rispostaAperta(text, vista: vista, store: store) { return }
         if let r = MediaScena.shared.rispondi(text) { post(r); return }
+        if urls.isEmpty, await immagineDalBrowser(text, store: store) { return }     // "usala nel video", davanti a un'immagine (ImmagineBrowser.swift)
         if urls.isEmpty, let r = MediaScena.shared.dalloStudio(text) {
             if let a = r.avviso { post(a) }
             if r.testo.isEmpty { return }

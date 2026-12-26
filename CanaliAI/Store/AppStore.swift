@@ -475,8 +475,8 @@ final class AppStore: ObservableObject {
                 p.shots += shots
                 previous = lines.last
             }
-        } else if guida.isEmpty, richieste?.alGiroNuovo ?? true, RegoleVive.di(channel.id).alGiroNuovo, channel.contentMix != .shorts || channel.format == .vertical, try await scriviGiro(&p, team: team, canale: channel) {
-            // Short spiegato: frasi, immagini e scena insieme (AppStore+Giro.swift)
+        } else if !(chat.corrente?.azione?.name.hasPrefix("crea_") == true && MediaScena.shared.haPronti), guida.isEmpty, richieste?.alGiroNuovo ?? true, RegoleVive.di(channel.id).alGiroNuovo, channel.contentMix != .shorts || channel.format == .vertical, try await scriviGiro(&p, team: team, canale: channel) {
+            // Short spiegato: frasi, immagini e scena insieme (AppStore+Giro.swift). Con foto tue o scelte nel browser no: la scena spiegata non le sa mostrare
         } else {
             var script = try await team.screenwriter(topic: chosen, channel: channel)
             if let review = await team.critic(script: script, topic: chosen, channel: channel), review.score < 8 {
@@ -763,7 +763,7 @@ final class AppStore: ObservableObject {
             chat.chiudi(voce, ok: true)
             if p.isLong { p.description = RuleBook.withChapters(p) }
             ImparaStore.shared.conVoce(&p)
-            p.description = Attribuzioni.unisci(p.description, p.crediti ?? [])
+            p.description = Attribuzioni.unisci(p.description, p.daCitare)
             log("Rendering", String(format: "%.1f s a 30 fps, %@", p.totalDuration, p.format.label))
             let silent = base.appendingPathExtension("video.mp4")
             let thumb = base.appendingPathExtension("jpg")

@@ -1,7 +1,7 @@
 import Foundation
 
 /// Foto e video DELL'UTENTE dentro al video: prima la conferma scritta dei diritti, poi si montano nel prossimo video.
-/// L'app non cerca e non scarica mai immagini di altri.
+/// Quelle scelte nel browser arrivano da ImmagineBrowser.swift, gia' con la licenza controllata o dichiarate dall'utente.
 @MainActor
 final class MediaScena {
     static let shared = MediaScena()
@@ -9,6 +9,9 @@ final class MediaScena {
     /// Ogni conversazione ha le sue: un "no" scritto altrove non c'entra, e le foto di un canale non finiscono in un altro.
     private(set) var attesa: [UUID: [ChatMedia]] = [:]
     private(set) var pronti: [UUID: [ChatMedia]] = [:]
+    /// Da dove vengono, per quelle scelte nel browser.
+    private var scelte: [UUID: [ImmagineScelta]] = [:]
+    var haPronti: Bool { !(pronti[qui] ?? []).isEmpty }
     private var qui: UUID { ContestoChat.conversazione ?? Conversazione.generale }
 
     static let domanda = "Per metterli nel video devo sapere una cosa: li hai fatti tu, oppure hai il permesso di chi li ha fatti (e di chi si vede)? Rispondi \"ho i diritti\" per confermare, oppure \"no\" e non li uso. Immagini prese da internet, film o video di altri non vanno bene: possono portare reclami."
@@ -25,13 +28,21 @@ final class MediaScena {
         return ScriptParser.find(#"\b(?:ho|abbiamo|confermo) (?:i|tutti i) diritti\b|\bho (?:il|avuto il) permesso\b|\bl[ei] ho fatt[ei] io\b"#, in: f) != nil ? .si : nil
     }
 
+    func aggiungi(_ m: ChatMedia, _ s: ImmagineScelta) { pronti[qui, default: []].append(m); scelte[qui, default: []].append(s) }
+    /// false = non c'e' piu' (gia' usata in un video).
+    func togli(_ file: String) -> Bool {
+        guard let i = pronti[qui]?.firstIndex(where: { $0.anteprima == file }) else { return false }
+        pronti[qui]?.remove(at: i); scelte[qui]?.removeAll { $0.file == file }
+        return true
+    }
+
     func chiedi(_ m: [ChatMedia]) { attesa[qui] = m }
     /// nil = il messaggio non riguarda le immagini.
     func rispondi(_ testo: String) -> String? {
         guard let mie = attesa[qui], let r = Self.risposta(testo) else { return nil }
         attesa[qui] = nil
         guard r == .si else { return "Va bene, non li uso." }
-        pronti[qui] = mie
+        pronti[qui, default: []] += mie
         for m in mie where !m.video {      // confermate tue: entrano nella libreria dello Studio, senza copiarle
             var s = Studio.vivo
             s.registra(.init(tipo: .foto, nome: "Foto tua \(m.id.uuidString.prefix(6))", altrove: m.anteprima, origine: "utente", licenza: "tua", parole: ["foto", "tua"]))
@@ -67,7 +78,11 @@ for w in testo[r.upperBound...].split(whereSeparator: { !$0.isLetter && !$0.isNu
     /// Li distribuisce nelle scene centrali (mai la prima e l'ultima). true = ha cambiato il progetto.
     func monta(_ p: inout VideoProject) -> Bool {
         guard let mie = pronti.removeValue(forKey: qui) else { return false }
-        return Self.distribuisci(mie.map { $0.video ? $0.fotogrammi : [$0.anteprima] }, in: &p)
+        let da = scelte.removeValue(forKey: qui) ?? []
+        guard Self.distribuisci(mie.map { $0.video ? $0.fotogrammi : [$0.anteprima] }, in: &p) else { return false }
+        let usati = Set(p.shots.flatMap { $0.media ?? [] }), sue = da.filter { usati.contains($0.file) }
+        if !sue.isEmpty { p.dalWeb = sue }      // il credito entra nella descrizione prima del rendering e di nuovo al caricamento (VideoProject.daCitare)
+        return true
     }
     nonisolated static func distribuisci(_ media: [[String]], in p: inout VideoProject) -> Bool {
         let posti = Array(p.shots.indices.dropFirst().dropLast())
