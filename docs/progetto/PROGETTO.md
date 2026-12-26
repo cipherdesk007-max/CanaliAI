@@ -88,6 +88,7 @@ F4 Il buco sta nella lastra di mezzo, e fa passare quell'aria. | S3
 4. **Controllore dei fatti:** il modello da' solo il numero della frase della fonte, la copia la fa il codice. Troppa severita' si corregge su domande nuove, tenendo 12 falsi fermati su 12.
 5. **Se dopo i controlli restano poche frasi buone**, Short piu' corto o avviso onesto: mai riempire ripetendo.
 **Primo riscontro (6 temi, due lettori-modello, voto su 10; pochi per una conferma):** 4B oggi 4,1, atti 2,9/3,2, SOLO FRASI 6,0 (1 copione con un falso su 6); maestro 35B 6,3, 3,5/3,3, 6,6. Il guasto era il metodo. In corso P1b: 30 temi nuovi. Istruzioni: `training/fatti/p1.py` sul ramo lavori/modello. In Swift: testi e parametri in un file solo; parole inesistenti fermate; "una seconda volta" non e' una ripetizione; ogni frase deve avere senso da sola; l'ultima risponde al perche'.
+**P1b PASSATA (30 temi nuovi, soglia 20 fissata prima):** "solo frasi" vince 22 e 23 coppie su 30. Voto 5,5 contro 3,8. Rispondono alla domanda 29 su 30. MA un copione su tre ha ancora un falso (10 su 30; prima 15): per questo ogni frase resta controllata contro la fonte e il pilota resta fermo sugli Short spiegati. Lettori = due modelli uguali. Metodo deciso: in Swift sul ramo v3-frasi. La porta sulle domande NON e' congelata: P3b ferma 12 falsi su 12 ma blocca 5 vere su 30 (massimo 3).
 **Pilota automatico:** per gli Short spiegati resta fermo sulla scheda "Fallo" finche' P1 e i falsi non passano sul giro nuovo. L'utente puo' sempre leggere, correggere e fare il video.
 
 ### 3.2 Scena
@@ -372,7 +373,7 @@ Una decisione per riga. Chi la smentisce la cambia qui.
 | D | Decisione | Stato | Chi la smentisce | Se cade |
 |---|---|---|---|---|
 | 1 | Atto / frase / immagine, 38 s | IPOTESI | passo 2 | si cambiano i numeri, non lo schema |
-| 2 | Catena dei perche' prima delle frasi | P1 PERSA col formato in un colpo solo; nuova forma in 3.1 bis, da provare | P1 rifatta su temi nuovi | rischio 1 |
+| 2 | Catena dei perche' prima delle frasi | P1 PERSA col formato in un colpo solo; nuova forma in 3.1 bis: P1b PASSATA | falsi ancora 10 su 30 | rischio 1 |
 | 3 | Righe corte con grammatica | token MISURATI | prova di compatibilita' | richiesta della sola riga rotta |
 | 4 | Numeri solo dalle schede fatto | scelta | P2 | controllo a mano |
 | 5 | 4B di serie, 2B solo comandi | ragione LETTA (il 9B ternario non accetta adattatori); voti RIFERITI | M1, M4, P5 | rischio 2 |
