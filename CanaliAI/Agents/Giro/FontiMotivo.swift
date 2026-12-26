@@ -172,6 +172,8 @@ struct Risposta {
     func casoSolo(_ titolo: String) -> Bool {
         let nudo = String(titolo.prefix { $0 != "(" }), w = nudo.split(whereSeparator: { !$0.isLetter && !$0.isNumber }).map(String.init)
         let suoi = w.dropFirst().filter { $0.first?.isUppercase == true || $0.first?.isNumber == true }.filter { !domanda.contains(ScriptParser.fold($0)) }
+        // "Filippo Neri" per gli pneumatici neri: una persona o un posto, tutto con la maiuscola
+        if w.count >= 2, w.allSatisfy({ $0.first?.isUppercase == true }), !w.allSatisfy({ domanda.contains(ScriptParser.fold($0)) }) { return true }
         if suoi.isEmpty { return false }
         return suoi.count >= 2 || suoi.contains { $0.first?.isNumber == true } || ScriptParser.fold(nudo).range(of: #"^(?:volo|incidente|disastro|collisione|attentato|naufragio|battaglia|strage|esplosione|incendio|terremoto|alluvione|eruzione|epidemia)\b"#, options: .regularExpression) != nil
     }
