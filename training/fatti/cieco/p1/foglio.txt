@@ -1,0 +1,814 @@
+
+======== 1. Come funziona un airbag?
+[1] L'airbag è un dispositivo di sicurezza passivo installato all'interno del volante, della plancia, dei sedili o del padiglione di un'automobile per proteggere i passeggeri dagli urti in caso di incidente stradale.
+[2] L'invenzione dellairbag è datata 1952 a cura di John W. Hetrick che depositò il brevetto negli Stati Uniti l'anno successivo.
+[3] L'uso di questa protezione in campo automobilistico si fa risalire alla fine degli anni sessanta con il perfezionamento degli altri componenti necessari al suo funzionamento.
+[4] Dopo prototipi presentati e testati da quasi tutte le case automobilistiche statunitensi, la prima autovettura di produzione che presentò l'innovazione fu la Oldsmobile Toronado nel 1973 seguita da altri modelli della Buick e della Cadillac.
+[5] La prima automobile italiana dotata di airbag, all'epoca denominato "cuscino d'aria", fu la show car Sinthesis 2000, realizzata da Peter Giacobbi e Tom Tjaarda nel 1971, su meccanica Lancia Flavia.
+[6] Sulle automobili è costituito da un pallone che, al momento di un violento urto della vettura, ad esempio in un incidente stradale, viene gonfiato da una piccola esplosione, da una reazione chimica o dal rilascio istantaneo di gas compresso.
+[7] Lairbag viene gonfiato in 30/50 millesimi di secondo a una velocità di circa 3,2 x 105m/s, pertanto può spingere all'indietro la testa del conducente.
+[8] Il costo dei dispositivi di sicurezza è un problema parzialmente attenuato da una diffusione su vasta scala, che consente economie di scala.
+[9] Non compare negli airbag ibridi in quanto non ci sono particelle solide nella seconda capsula contenente il gas inerte e perché il gas inerte è più freddo dei fumi originati dall'esplosione della prima capsula.
+[10] Gli airbag ibridi sono più veloci dei pirotecnici e per questo vengono utilizzati per gli airbag laterali e per gli airbag a tendina: lo spazio fra l'occupante e le porte è limitato, quindi il bag deve dispiegarsi più velocemente possibile.
+--- A
+   Un'esplosione invisibile salva la tua vita. Sapevi che basta 0,03 secondi?
+   Il sistema usa una reazione chimica per generare gas in pochi millesimi di secondo.
+   La prima auto con questa protezione fu la Oldsmobile Toränä del 1973.
+   Un pallone che si gonfia a 320.000 metri al secondo appena senti uno scontro.
+   Questo dispositivo passivo protegge la testa e il petto dall'impatto violento.
+   Inventato nel 1952 da John W. Hetrick per ridurre la morte in caso di urto.
+--- B
+   Quando la vettura subisce un urto, i sensori rilevano l'accelerazione e scattano.
+   Il sistema innesca una piccola esplosione chimica interna.
+   Il gas si espande in solo 30 a 50 millesimi di secondo.
+   L'espansione crea uno schermo che spinge indietro la testa.
+   Nei modelli ibridi si adatta per spazi laterali stretti.
+   Il meccanismo protegge chi guida in tempo record.
+
+======== 2. Perché i coralli sbiancano?
+[1] Lo sbiancamento dei coralli è un fenomeno distruttivo che può portare alla morte le barriere coralline e i loro ecosistemi, in particolare viene a mancare la simbiosi tra i polipi del corallo e alcune alghe unicellulari fotosintetizzanti note come zooxanthellae.
+[2] Il colore caratteristico di ogni specie di corallo è dato dall'alga sotto i polipi e diventa vivido in proporzione alla concentrazione di questo microorganismo; la sua funzione principale è quella di eseguire la fotosintesi e produrre nutrimento per i polipi.
+[3] In assenza dell'unica fonte di nutrimento, i polipi sono destinati a morire di fame.
+[4] Lo sbiancamento dei coralli è un segno tangibile della reazione di questi a qualche forma di stress, soprattutto all'aumento della temperatura dell'acqua.
+[5] In questo caso, se la colonia di corallo sopravvive, possono passare settimane o mesi prima che la concentrazione dei simbionti torni a livelli normali.
+[6] Non sempre su una barriera morta il corallo ricresce, ma quando ciò avviene passano diversi anni prima che la concentrazione corallina torni al livello iniziale.
+--- A
+   Acqua calda stressa il corallo
+   Lo stress rompe la simbiosi
+   Lo stress spezza il legame alghe
+   Senza alghe il corallo si sbianca
+   Senza alghe il corallo perde il nutrimento
+   Senza nutrimento il corallo muore di fame
+   Il recupero richiede settimane o mesi
+   La ricrescita completa passa solo dopo anni
+--- B
+   Perché i coralli diventano improvvisamente bianchi? È la morte del loro nutrimento.
+   C'è una simbiosi stretta tra corallo e microalghe fotosintetiche.
+   Queste alghe danno il colore vivace e producono il cibo necessario.
+   Il calore dell'acqua rompe questa relazione vitale.
+   Senza cibo, il corallo muore di fame in poche settimane.
+   Ripristinare i coralli richiede spesso anni di pazienza.
+
+======== 3. Perché la pelle si abbronza?
+[1] L'abbronzatura è quel fenomeno per il quale la pelle umana si scurisce in seguito all'esposizione ai raggi ultravioletti provenienti dalla luce solare o da luci artificiali, quali le lampade al quarzo.
+[2] Il cambiamento di colore della pelle è dovuto al maggior rilascio del pigmento melanina da parte delle cellule della pelle in seguito alle radiazioni solari.
+[3] La melanina è prodotta dai melanociti, che sono uno specifico tipo di cellule situati nell'epidermide, ed è utile per la sua azione protettiva del derma, rispetto ai possibili danni subiti a causa dei raggi.
+[4] I raggi UVB raggiungono lo strato dell'epidermide dove la melanina prodotta dai melanociti assorbe gli UVB, si ossida e si degrada, portando alla sintesi di ulteriore melanina.
+[5] Più melanina producono più ci si abbronza.
+[6] Il problema è rappresentato dalla quantità di raggi UVB a cui queste cellule sono sottoposte, perché i melanociti in seguito a un'esposizione prolungata e senza alcuna protezione non riescono a produrre abbastanza melanina e di conseguenza ci si scotta.
+[7] L'abbronzatura è quindi una sorta di filtro solare naturale che la pelle auto-produce per proteggersi seppure non sia molto efficace.
+[8] L'abbronzatura non fa abituare al sole perché la porzione di melanina è determinata geneticamente.
+[9] Gli albini sono esseri, umani e animali, privi di pigmento e quindi possono subire danni esponendosi alla luce solare e sovente mostrano problemi visivi.
+--- A
+   La luce solare colpisce la pelle umana.
+   L'impulso raggiunge i melanociti.
+   I melanociti iniziano la produzione di melanina.
+   La melanina viene rilasciata nella pelle.
+   Più melanina significa pelle più scura.
+   Se l'esposizione è lunga senza protezione, la melanina non basta.
+   La pelle si abbronza per proteggersi, anche se non è molto efficace.
+--- B
+   Perché la pelle si scurisce sotto il sole?
+   È il rilascio accelerato di un pigmento specifico.
+   La melanina viene prodotta dai melanociti dell'epidermide.
+   Gli UVB inducono la sintesi extra di questo scuro pigmento.
+   Più melanina ne produci, più scura diventa la tua pelle.
+   È un filtro naturale, ma non perfetto.
+
+======== 4. Come si forma una stalattite?
+[1] La stalattite è una formazione calcarea pendente dalla sommità delle grotte soggette a fenomeni di carsismo.
+[2] Una stalattite si forma a seguito dei continui e prolungati depositi di minerali trasportati dalle acque percolanti nella grotta, in particolare del bicarbonato di calcio che poi precipita in carbonato di calcio che si deposita e forma così la stalattite.
+[3] La formazione delle grandi stalattiti richiede tempi lunghissimi, dell'ordine anche di migliaia di anni.
+[4] La stalattite più lunga conosciuta si trova nella camera delle Rarità nella Gruta Rei do Mato, ed è lunga 20 metri.
+[5] La stalattite ha generalmente una forma cilindrica o di cono allungato, ma se la grotta è percorsa da correnti d'aria può deviare dal suo asse verticale e assumere forme bizzarre.
+[6] Quando una stalattite si congiunge a una stalagmite si ha la formazione di una colonna.
+[7] Se, per cause varie, in tale tubicino avviene una perforazione laterale, l'acqua che fuoriesce attraverso tale apertura crea un'apposizione laterale di altri romboedri.
+--- A
+   Perché nelle grotte pende solo calcare e non scende?
+   L'acqua penetra la roccia e scioglie il carbonato.
+   Trascinandosi, l'acqua porta in grotta bicarbonato.
+   I minerali si depositano lentamente formando stalattite.
+   Ci vogliono migliaia di anni per crescere fino a 20 metri.
+   Ma se si unisce alla pietra sotto diventa una colonna.
+--- B
+   L'acqua filtra nel terreno portando dolomia in soluzione.
+   L'acqua carica filtra fino a raggiungere la grotta.
+   Nell'aria umida i minerali precipitano in carbonato.
+   Le gocce lasciano cadere piccoli cristalli di calcare.
+   I cristalli si accumulano strato dopo strato lungo la parete.
+   Gli strati si accumulano lentamente lungo la roccia.
+   Il deposito continua ad allungarsi verso il basso.
+   La colonna di calcare cresce verso il pavimento.
+   Col tempo la stalattite diventa una colonna solida.
+   La stalattite lascia scendere la colonna di calcare.
+
+======== 5. Come fa un sottomarino a scendere e risalire?
+[1] Il sottomarino è un mezzo navale progettato per operare principalmente in immersione e questa caratteristica lo distingue dal sommergibile di cui costituisce un'evoluzione.
+[2] Un sottomarino può essere impiegato per scopi militari, scientifici e di soccorso, i diversi ambiti d'impiego ne determinano le caratteristiche.
+[3] Dalle 200 tonnellate di dislocamento dei sommergibili realizzati nei primi anni di quel secolo, si è passati alle tonnellate dei sottomarini tedeschi U-Boot Tipo XXI del 1944 per arrivare ai moderni sottomarini nucleari lanciamissili balistici che possono superare le tonnellate ed ospitare equipaggi di oltre 170 persone.
+[4] Il progresso tecnologico nell'ingegneria navale ha avuto un ruolo fondamentale nel successo del sottomarino persino superiore a quello rappresentato dallo sviluppo di sistemi d'arma e di sensori sempre più efficienti.
+[5] Lo spartiacque tra sommergibili e sottomarini è rappresentato dagli U-Boot Tipo XXI del 1944.
+[6] A questa categoria appartengono le unità progettate fino alla fine della seconda guerra mondiale, per lo più dotate di armamento cannoniero sul ponte proprio perché ottimizzate a combattere in superficie piuttosto che in immersione.
+[7] I primi studi teorici sulla costruzione di un sommergibile risalgono al 1680, quando Giovanni Alfonso Borelli nella sua opera De motu animalium, illustrò per la prima volta la possibilità della costruzione di un veicolo che potesse esplorare gli abissi marini.
+[8] Le casse possono assolvere a diversi compiti: le casse di zavorra sono le casse che, imbarcando acqua, aumenteranno il peso del battello.
+[9] I siluri vengono lanciati tramite i tubi lancia siluri e la loro propulsione avviene grazie a un'elica, anche se in passato furono sviluppati siluri con una propulsione a getto d'acqua.
+[10] Questo avviene non solo a causa dell'elevatissimo costo di queste armi, ma anche a causa del fatto che ogni missile imbarcato equivale a un siluro in meno a bordo.
+--- A
+   Perché un sottomarino scende semplicemente immergendo i suoi 200 tonnellati?
+   Si riempono le casse di zavorra con acqua, aumentando il peso totale.
+   Il peso diventa maggiore della spinta diArchimede che solitamente lo tiene in superficie.
+   Per risalire, si svuotano queste casse e si riempiono di aria, riducendo il peso.
+   Il mezzo diventa più leggero della spinta che lo spinge verso l'alto.
+   Ogni dettaglio di questi sistemi di zavorra è fondamentale per la sicurezza.
+--- B
+   Il sottomarino opera principalmente sott'acqua.
+   Per scendere aumenta il suo peso.
+   L'acqua aumenta il peso fino ad affondare.
+   Per risalire espelle l'acqua dalle casse.
+   Riducendo il peso il sottomarino risale.
+   In superficie usa siluri ed elica per muoversi.
+   I siluri propulsi dall'elica muocono il battello.
+   Così il sottomarino torna in profondità se necessario.
+   Dimostrato come il sottomarino scende e risale.
+   La risposta è cambiare il peso per affondare e emergere.
+
+======== 6. Perché le bolle di sapone sono colorate?
+[1] Una bolla di sapone è un fine strato di acqua e sapone che forma una sfera dalla superficie iridescente.
+[2] Le bolle di sapone spesso rimangono in formazione sferica solo per pochi secondi poi, o scoppiano da sé o dopo il contatto con altri oggetti in grado di assorbire il liquido che le circonda.
+[3] Una bolla può esistere perché lo strato superficiale di un liquido ha una certa tensione superficiale: questo lo fa comportare in maniera simile ad un foglio elastico.
+[4] In ogni caso, una bolla fatta da un liquido puro da solo non è stabile ed è necessario sciogliervi un surfattante come il sapone per stabilizzarla.
+[5] Il sapone non rinforza le bolle, ma le stabilizza grazie ad un fenomeno conosciuto come effetto Marangoni.
+[6] Quando un corpo viene lasciato cadere in un fluido esso ad un certo punto acquista una velocità definitiva, quando ciò avviene la forza trascinante che agisce su di esso è uguale al suo peso.
+[7] I colori iridescenti della bolla di sapone sono causati dall'interazione con la luce solare dovuta in particolare alla sottigliezza del film.
+[8] Un viraggio del colore visibile sulla superficie può essere osservato quando il film della bolla si assottiglia a causa di fenomeni locali come l'evaporazione.
+[9] Alla fine quando il film diventa talmente sottile da essere paragonabile alla lunghezza d'onda del raggio incidente non vi è alcune riflessione sicché la bolla non presenta colorazione.
+[10] Ecco perché bande di colore sono spesso osservabili sulla parte bassa della bolla.
+--- A
+   I colori delle bolle di sapone non dipendono dal sapone in sé.
+   Anzi, il sapone serve solo a stabilizzare la bolla grazie al Marangoni.
+   La magia nasce quando la luce colpisce lo strato d'acqua sottile.
+   Ogni colore cambia perché il film si assottiglia durante l'evaporazione.
+   Se la bolla diventa invisibile, la luce non viene più riflessa.
+--- B
+   La bolla si comporta come un foglio elastico che mantiene la sfera.
+   Il film sottile riflette tutti i colori della luce che lo colpisce.
+   La luce riflessa dall'interno si sovrappone a quella riflessa dall'esterno.
+   Lo saponetta stabilizza il film permettendo all'interferenza di vedersi chiaramente.
+   L'effetto finale è l'iridescenza che vediamo quando la luce interagisce con la bolla.
+
+======== 7. Come funziona un paracadute?
+[1] Il paracadute è un'attrezzatura utilizzata per scopi civili e militari, costruita con vari tipi di stoffe o materiali sintetici e che, assicurata mediante apposite cinghie e imbracature a un corpo umano o a un oggetto, ne permette la libera caduta controllata, sicura e senza danni anche da grandi altezze.
+[2] La pratica del lancio con paracadute si definisce paracadutismo.
+[3] Di pochi anni dopo, presumibilmente del 1485, è il celebre disegno di Leonardo da Vinci conservato nel Codice Atlantico che mostra un paracadute a forma di piramide realizzato con tessuto di lino inamidato per aumentarne la rigidità.
+[4] Nella nota autografa che accompagna il disegno, Leonardo scrive che mediante il suo paracadute "ognuno si potrà gettare da qualsiasi altezza senza alcun rischio".
+[5] Garnerin è considerato, perciò, l'inventore del paracadute con calotta emisferica.
+[6] Franz Reichelt, noto come il "sarto volante", nonostante il parere di molti che sconsigliavano una simile impresa, il 4 febbraio 1912 si lanciò dalla Torre Eiffel con un vestito di sua invenzione che avrebbe dovuto rallentarne la caduta.
+[7] Il primo lancio da un aereo in volo avvenne nel 1912 quando, utilizzando tecniche ormai perfezionate, il capitano A. Berry si lanciò presso Saint Louis.
+[8] In questo modo l'aria che passa dal foro apicale genera molta portanza, permettendo di realizzare calotte molto più piccole a parità di potere frenante.
+[9] Alcuni modelli hanno anche delle aperture che ne consentono un limitato pilotaggio, ma data la loro complessità sono usati prevalentemente in ambito militare.
+[10] Il paracadute a profilo alare è di tipo "planante" e per questo permette una notevole manovrabilità, che lo ha fatto preferire nell'impiego ludico o sportivo rispetto a quelli a calotta emisferica e a calotta rientrante.
+--- A
+   La gravità spinge l'oggetto verso il basso
+   Un inventore francese ha pensato a una tela a cupola
+   Quando la cupola si apre in aria crea resistenza
+   Questa resistenza genera una forza che si oppone alla gravità
+   Un paracadute a profilo alare permette manovre sportive
+   Alcuni modelli militari hanno fori per controllare la velocità
+   La tela aperta crea resistenza sufficiente per fermare la caduta
+   La forza verso l'alto si oppone completamente alla gravità
+   Il paracadutista scende in sicurezza anche da centinaia di metri
+   Un paracadute permette di scendere in sicurezza dall'alto
+--- B
+   Sa quel che fa quel paracadute a ridosso della Terra?
+   Leonardo da Vinci disegnò il primo modello nel 1485.
+   Scrisse che si potesse cadere da qualsiasi altezza senza rischi.
+   Ma fu Garnerin a inventare il vero paracadute con calotta emisferica.
+   Reichelt invece si lanciò con un vestito da sarto dalla Torre Eiffel.
+   Oggi il capitano A. Berry pilotò il primo lancio da un aereo nel 1912.
+
+======== 8. Perché una calamita attira il ferro?
+[1] Un campo magnetico è invisibile all'occhio umano, ma i suoi effetti sono ben noti, potendo spostare materiali ferromagnetici come il ferro e attrarre o respingere magneti.
+[2] Un magnete permanente è formato da un materiale ferromagnetico che è stato magnetizzato e crea un proprio campo magnetico.
+[3] I materiali che possono essere magnetizzati sono anche quelli fortemente attratti da una calamita, e sono chiamati ferromagnetici; questi includono ferro, nichel, cobalto, alcune leghe di terre rare e alcuni minerali naturali come la magnetite.
+[4] Anche se i materiali ferromagnetici sono gli unici attratti da una calamita così intensamente da essere comunemente considerati "magnetici", tutte le sostanze rispondono debolmente a un campo magnetico, attraverso uno dei numerosi tipi di magnetismo.
+[5] Un elettromagnete è costituito da una bobina di filo conduttore che agisce come un magnete quando una corrente elettrica passa attraverso di essa, ma che smette di essere una calamita quando la corrente si ferma.
+[6] I ferrofluidi magnetici, anche se sono costituiti da minuscole particelle ferromagnetiche sospese in un liquido, sono a volte considerati paramagnetici, poiché non possono essere magnetizzati.
+[7] Per poter essere ferromagnetico, gli elettroni spaiati del materiale devono anche interagire fra di loro a larghe scale, in modo da essere tutti orientati nella medesima direzione.
+[8] A seconda della struttura atomica dei cristalli da cui sono formati, molti metalli sono già ferromagnetici quando sono ancora minerali, per esempio minerali del ferro, del cobalto, del nichel o anche di terre rare come il gadolinio o il disprosio.
+[9] Il ferromagnetismo è la proprietà di alcuni materiali, detti materiali ferromagnetici, di magnetizzarsi molto intensamente sotto l'azione di un campo magnetico esterno e di restare a lungo magnetizzati quando il campo si annulla, diventando così magneti.
+[10] Nei materiali ferromagnetici la permeabilità magnetica relativa del materiale non è costante al variare dei campi, come invece avviene nei materiali diamagnetici e nei materiali paramagnetici: la relazione tra il campo di induzione magnetica ed il campo magnetico non è quindi lineare, e nemmeno univoca.
+--- A
+   Perché le calamite attraggono il ferro?
+   I materiali ferromagnetici reagiscono intensamente ai campi magnetici.
+   Ferro, nichel e cobalto sono gli elementi chiave in questa attrazione.
+   Gli elettroni spaiati del materiale si orientano tutti nella stessa direzione.
+   Questo alinhamento crea un campo magnetico visibile e forte.
+   Solo questi elementi si comportano in modo così intenso e magnetico.
+--- B
+   Perché una calamita attira il ferro?
+   Il campo magnetico agisce sui materiali ferromagnetici come il ferro.
+   Gli elettroni spaiati reagiscono orientandosi tutti nella stessa direzione.
+   L'allineamento degli elettroni fa sì che il materiale si magnetizzi intensamente.
+   Ogni piccolo magnetite interna punta verso il campo esterno.
+   Il campo magnetico avanza e percorre il materiale ferromagnetico.
+   La forza magnetica spinge il materiale ferromagnetico verso l'interno.
+   Il magnetismo si allontana dal nucleo fino a raggiungere la superficie esterna.
+   La corrente magnetica continua a muoversi attraverso tutta la struttura ferrosa.
+   Una calamita attira il ferro perché gli elettroni si allineano creando una forza magnetica.
+
+======== 9. Come funziona un estintore?
+[1] Lestintore d'incendio è un apparecchio che contiene un agente estinguente che può essere espulso per effetto della pressione interna e diretto su un incendio.
+[2] La pressione può essere pressione permanente o pressione ottenuta dal rilascio di un gas ausiliario contenuto in una cartuccia.
+[3] Il primo estintore di cui si ha notizia venne brevettato nel 1723 dal chimico Ambrose Godfrey.
+[4] Consisteva in una sorta di botte riempita di liquido estinguente con un contenitore in peltro riempito di polvere pirica.
+[5] Un sistema di accensione faceva esplodere la polvere, spargendo quindi la soluzione.
+[6] Il contenitore non era pressurizzato, e quindi poteva essere facilmente ricaricato.
+[7] Gli estintori a tetracloruro di carbonio vennero ritirati negli anni '50 a causa della tossicità, l'esposizione ad alte concentrazioni danneggia il sistema nervoso e gli organi interni; inoltre, esposta ad alte temperature può convertirsi nel gas tossico fosgene.
+[8] L'operatore doveva ruotare una valvola sopra l'estintore per perforare la cartuccia e quindi azionare una leva all'estremità della manichetta per rilasciare la polvere chimica.
+[9] Questo fu il primo estintore adatto a fuochi di liquidi o gas di generosa estensione, ma rimase di uso limitato fino agli anni '50, quando entrarono sul mercato estintori per uso casalingo.
+[10] Lo sviluppo di agenti estinguenti diversi e la realizzazione di serbatoi leggeri e resistenti a pressioni elevate, che consentivano il lancio dell'agente estinguente a grande distanza mediante gas compressi, hanno permesso la realizzazione degli estintori come li conosciamo oggi.
+--- A
+   Dentro il serbatoio l'aria è compressa a grande pressione.
+   Quando si apre il grilletto, l'aria espelle il liquido.
+   Il getto a grande velocità investe direttamente l'incendio.
+   Il liquido spegne il fuoco bloccando la reazione chimica.
+   È l'agente diretto sull'incendio che effettivamente spegne il fuoco.
+--- B
+   Conosci la data del primo estintore in assoluto?
+   Fu brevettato nel 1723 dal chimico Ambrose Godfrey.
+   Un contenitore in peltro riempito di polvere pirica.
+   Il sistema esplodeva la polvere per spruzzare la soluzione.
+   Tutti pensano di conoscerlo, ma la storia è diversa.
+
+======== 10. Perché il ghiaccio galleggia sull'acqua?
+[1] Ghiaccio è il nome comune usato per designare l'acqua allo stato solido.
+[2] È un solido cristallino trasparente: a pressione atmosferica standard la transizione di fase avviene quando l'acqua liquida viene raffreddata sotto lo 0 °C.
+[3] L'acqua può rimanere allo stato liquido anche sotto 0 °C a causa del fenomeno di sopraffusione oppure con pressioni superiori a quella normale; viceversa il ghiaccio può formarsi anche a temperature superiori a 0 °C con pressioni inferiori a quella normale.
+[4] Esistono 15 differenti fasi solide dell'acqua, ma la più comune è la Ih, che è l'unica presente nella biosfera, a parte una piccola percentuale di Ic rintracciabile nell'alta atmosfera.
+[5] Le varie fasi del ghiaccio formate a pressioni differenti da quella normale hanno una struttura cristallina differente da quella del ghiaccio comune.
+[6] Ghiaccio, acqua e vapore acqueo possono coesistere al punto triplo, che per questo sistema è posto alla temperatura di 273,16 K e alla pressione di 611,73 Pa.
+[7] Una caratteristica insolita del ghiaccio è che il solido ha una densità che è circa dell'8% inferiore a quella dell'acqua liquida.
+[8] Ciò è dovuto ai legami che si formano tra le molecole d'acqua per mezzo degli atomi di idrogeno, che allineano le molecole in maniera meno efficiente, in termini di volume, quando l'acqua congela.
+[9] Una delle conseguenze è che il ghiaccio galleggia sull'acqua, un fattore importante per il clima della Terra e essenziale per la vita acquatica perché, bloccando i fenomeni di convezione, impedisce che l'acqua sottostante continui a raffreddarsi e congeli tutta.
+[10] Perché si possa scivolare sul ghiaccio infine la superficie del ghiaccio deve essere abbastanza liscia; tale condizione viene ad esempio soddisfatta se il ghiaccio si forma per lenta solidificazione di uno specchio d'acqua.
+--- A
+   Quando l'acqua congela, gli atomi si allineano in modo meno compatto
+   Questa disposizione crea spazi vuoti che riducono la densità totale
+   La struttura cristallina occupa più volume con lo stesso peso specifico
+   Il ghiaccio diventa così meno denso rispetto al liquido circostante
+   Con il peso specifico inferiore, il ghiaccio rimane a galla
+   Il ghiaccio galleggia perché il suo peso specifico è inferiore all'acqua
+   La forza di galleggiamento bilancia il peso del ghiaccio immerso
+   Perciò il ghiaccio resta in superficie invece di affondare completamente
+   Il ghiaccio galleggia perché ha meno peso specifico rispetto all'acqua
+   Per questo motivo il ghiaccio galleggia sopra la superficie dell'acqua
+--- B
+   Perché il ghiaccio è più leggero dell'acqua liquida?
+   La densità del ghiaccio è circa dell'8% inferiore.
+   I legami molecolari allineano il volume in modo meno efficiente.
+   Questo crea uno spazio che mantiene il ghiaccio in superficie.
+   Il ghiaccio galleggia, proteggendo l'acqua sottostante.
+
+======== 11. Come fanno le anguille elettriche a dare la scossa?
+[1] L'elettroforo, noto anche come anguilla elettrica e in passato come gimnoto elettrico, è un pesce elettrico d'acqua dolce appartenente alla famiglia Gymnotidae, originario del Sud America.
+[2] Nonostante il nome, non è un'anguilla, ma un pesce coltello.
+[3] L'anguilla elettrica ha un corpo allungato e cilindrico, che, tipicamente, può crescere fino a circa 2 metri di lunghezza, per un peso di 20 kg, rendendola la specie più grande tra i Gymnotiformes.
+[4] L'anguilla elettrica è un pesce aerobio obbligato, e pertanto possiede un sistema respiratorio vascolarizzato con scambio di gas che avviene attraverso il tessuto epiteliale nella sua cavità buccale.
+[5] Questi organi sono composti da elettrociti, allineati in modo che una corrente di ioni possa fluire attraverso di essi, e impilati in modo che ognuno di essi si aggiunga a una differenza di potenziale.
+[6] Quando l'anguilla elettrica trova la sua preda, il cervello invia un segnale attraverso il sistema nervoso agli elettrociti.
+[7] Nelle anguille elettriche, da 5 000 a 6 000 elettroplacche impilate possono generare una scarica fino a 860 volt, e fino a 1 ampere di corrente, quindi una potenza di 500/600 watt.
+[8] Una stringa di impulsi ad alta tensione viene quindi utilizzata per attaccare e stordire o paralizzare il bersaglio, a quel punto l'anguilla elettrica inghiottirà la preda aspirandola con la bocca.
+[9] L'anguilla elettrica è l'unica Gymnotiforme a possedere grandi organi elettrici in grado di produrre scariche potenzialmente letali che consentono loro di stordire le prede.
+[10] Quando agitati, possono produrre queste scosse elettriche intermittenti per almeno un'ora senza stancarsi.
+--- A
+   Il cervello invia un segnale agli organi elettrici
+   Gli organi elettrici ricevono il segnale e si caricano
+   Gli organi elettrici generano 600 watt di potenza
+   Questa energia diventa una scarica di 860 volt
+   La scarica attraversa il corpo e la preda
+   Il corpo della preda si paralizza e viene stordita
+   L'anguilla è l'unica a generare scosse di 860 volt
+   Con questa scossa letale, l'anguilla attacca la preda
+--- B
+   Come fa un pesce a generare 860 volt senza stancarsi?
+   Non è un vero'anguilla, ma un pesce coltello del Sud America.
+   Misura fino a 2 metri e 20 kg, il gigante dei Gymnotiformes.
+   Il cervello attiva 5.000 piastre impilate per creare la corrente.
+   Questo sistema produce fino a 500 watt di potenza pura.
+   Stordisce la preda per afferrarla e inorarla con estrema precisione.
+
+======== 12. Come si forma un fiocco di neve?
+[1] Una domanda interessante è perché i bracci dei cristalli di neve che formano i fiocchi siano perfettamente simmetrici e allo stesso tempo non ci siano due cristalli di neve identici.
+[2] Se la temperatura dell'aria è al di sotto degli 0 °C è possibile che, invece di acqua liquida, si formino minuscoli cristalli di ghiaccio.
+[3] A larghe falde: è la più comune e consiste in fiocchi di neve di medie e grandi dimensioni e si verifica con temperature dagli 0 °C in su e con livelli medio-alti di umidità.
+[4] A piccole falde: è una forma di precipitazione nevosa sotto forma di piccoli fiocchi che avviene con basse temperature e bassi livelli di umidità.
+[5] Neve tonda: fiocchi di neve che, attraversando uno strato dell'atmosfera a temperatura lievemente positiva, vanno ad ampliarsi infinitamente su sé stessi o i cristalli a perdere le punte arrotondando i loro bordi e prendendo così una forma più sferica.
+[6] A queste si aggiunge infine la cosiddetta neve chimica che si forma occasionalmente in presenza di forte inquinamento atmosferico in combinazione a temperature sotto lo zero ed alta umidità.
+[7] Questa neve si forma a piccole falde a temperature tra -3 e -5°C ed è bianca, derivante dal suo nome se questa neve tocca la pelle ne causerà l'ipotermia, si verifica di notte quando fà più freddo.
+[8] Secondo il Guinness dei primati, il fiocco di neve più grande mai osservato e riferito ai media è stato di 38 cm di larghezza e 12 cm di spessore.
+[9] Il fiocco di neve è una particella di acqua allo stato solido, costituita dall'aggregazione di più cristalli di ghiaccio, la cui formazione e caduta attraverso l'atmosfera terrestre, in determinate condizioni meteorologiche di temperatura e umidità, dà luogo al fenomeno di precipitazione noto come neve.
+[10] Una volta caduti al suolo e accumulatisi, i cristalli di ghiaccio subiscono una metamorfosi per effetto dei cambiamenti di temperatura e umidità, e si fondono a formare il manto nevoso.
+--- A
+   I cristalli partono con bracci perfettamente simmetrici
+   Nessun cristallo è identico anche se tutti seguono regole
+   L'aria fredda e umida inizia a unire questi cristalli
+   Questi aggregati si trasformano in fiocchi pronti a cadere
+   Strati d'aria lievemente caldi fanno arrotondare il fiocco
+   Temperature tra -3 e -5 gradi creano neve chimica speciale
+   Il fiocco finale è un mix di ghiaccio e aria calda
+   Un fiocco di neve si forma quando i cristalli si uniscono
+   Molti cristalli diventano un unico fiocco complesso e unico
+   Nessun fiocco di neve è mai identico all'altro.
+--- B
+   Perché nessun fiocco di neve è mai identico?
+   La forma dipende dalla temperatura dell' aria che attraversa.
+   Sotto zero formano minuscoli cristalli di ghiaccio.
+   Ma sopra zero i cristalli si allargano in fiocchi grandi.
+   I bracci dei cristalli si allineano in modo perfetto.
+   Cinque miliardi di combinazioni rendono ogni fiocco unico.
+
+======== 13. Perché i camaleonti cambiano colore?
+[1] I camaleonti sono un clado distintivo e altamente specializzato di lucertole native del Vecchio Mondo, di cui fanno parte 202 specie.
+[2] Gli occhi dei camaleonti sono mobili e possono ruotare indipendentemente l'uno dall'altro, e si allineano all'unisono nel momento in cui l'animale punta la sua preda, offrendo una visione stereoscopica all'animale.
+[3] I camaleonti sono perfettamente adattati alla vita arboricola e cacciano usando prevalentemente la vista.
+[4] I camaleonti sono di dimensioni molto variabili; si va dai 3 a oltre 60 cm.
+[5] Le dita servono al camaleonte come una tenaglia per afferrarsi saldamente ai rami.
+[6] Quando punta una preda, il camaleonte rivolge verso di essa entrambi gli occhi.
+[7] Il cambiamento di colore dei camaleonti è dovuto ad alcuni strati di cellule specializzate che si trovano sotto la pelle trasparente dell'animale.
+--- A
+   I camaleonti usano la vista per cacciare
+   Gli occhi si muovono per allinearsi
+   Quando puntano, gli occhi si dirigono alla preda
+   La pelle contiene una struttura speciale
+   Cambiando colore, si proteggono e cacciano
+   La vista aiuta a trovare la preda
+   Gli occhi puntano sempre il bersaglio
+   La pelle reagisce alla luce esterna
+   Il movimento degli occhi è preciso
+   Cambiando colore, si proteggono e cacciano
+--- B
+   Perché i camaleonti cambiano colore davvero?
+   Non usano pigmenti, ma strati cellulari speciali.
+   Questi strati si trovano sotto la pelle trasparente.
+   La luce si riflette creando colori strutturali.
+   Questo cambia in base all'ambiente e all'umore.
+
+======== 14. Come fa un geco a camminare sul soffitto?
+[1] I Gekkonidi sono una famiglia di piccoli rettili comunemente noti come veri gechi.
+[2] La maggior parte dei gechi nei paesi temperati è di colore grigio o beige, maculata così finemente da ricordare la gomma.
+[3] I gechi sono i soli rettili dei paesi temperati dotati di voce, emettono cioè un verso, che non è un sibilo.
+[4] Le lamellae sono delle strutture soffici lunghe 1-2 mm che sono direttamente attaccate alle dita della zampa dell'animale, sono facilmente comprimibili e si adattano facilmente alle rugosità superficiali.
+[5] Grazie a queste strutture straordinarie i gechi possono aderire al vetro smerigliato, su superfici di arseniuro di gallio liscie a livello molecolare, su sostanze idrofile e idrofobe, oltre che nel vuoto o sott'acqua.
+[6] I gechi sono gli animali più pesanti che mostrano questo meccanismo di adesione e quindi sono quelli con il maggior numero di elementi terminali.
+[7] A causa delle grandi forze di adesione e dai meccanismi da cui dipendono, i gechi hanno sviluppato un complesso movimento della zampa durante il movimento.
+[8] Il geco è quindi capace di staccare la zampa dalla superficie di adesione andando a modificare l’angolo tra le setae e la superficie, e per angoli superiori a 30° si avrà il distacco della zampa.
+[9] Quando interagiscono con altri gechi emettono caratteristici versi, simili a gridolini o squittii.
+[10] La maggior parte dei gechi è dotata di speciali cuscinetti sulle zampe che consentono loro di arrampicarsi su superfici verticali lisce, o addirittura sui soffitti delle case, con facilità.
+--- A
+   Come fa il geco a camminare sul soffitto?
+   Le zampe hanno peli sottili chiamati setae.
+   Ciascuna seta misura meno di due millimetri.
+   Fanno contatto con la superficie a livello molecolare.
+   Lo geco dispone di speciali cuscinetti per arrampicarsi su superfici lisce.
+   Ora sei pronto a capire come funzionano gli oggetti.
+--- B
+   Il geco ha la capacità di arrampicarsi
+   Questi cuscinetti funzionano come adesivi
+   I cuscinetti si schiacciano e si fregano
+   Con questo meccanismo si fissano saldamente
+   Aggrappandosi alla superficie restano sospesi
+   Il peso è distribuito su tutte le zampe
+   Ogni passo è possibile grazie all'aderenza
+   Anche su piane verticale i gechi si muovono
+   Invertendo il pavimento cambiano la direzione
+   Per questo il geco cammina tranquillamente in alto
+
+======== 15. Come si forma una perla?
+[1] Anche le conularie producevano perle, composte, tuttavia, da fosfato di calcio.
+[2] Il termine "perla" deriva dal latino "pernula", il nome con cui si indicava la conchiglia che la contiene, e la cui forma ricorda la "coscia del maiale".
+[3] Una perla si forma quando un corpo estraneo, come parassiti o pezzi di conchiglie, si ferma nella cavità palleale.
+[4] Si depositano vari strati di calcio che, in combinazione con altri minerali, creano questi particolari oggetti preziosi.
+[5] Per creare perle con forme speciali, quando si estrae la perla dall'ostrica, si immette un frammento di plastica con la forma scelta, che l'ostrica coprirà con la madreperla.
+[6] Grazie alla tecnologia e ad anni di studio, possiamo anche avere perle con colori bizzarri come il verde, l'azzurro, l'arancione, che vengono usate soprattutto nella bigiotteria.
+[7] Quando si parla di perle nere, oltre alla Akoya e a quelle di fiume, si pensa subito alla costosissima perla di Tahiti, molto pregiate e particolarmente belle.
+--- A
+   Un granello di sabbia entra negli occhi della conchiglia.
+   Il granello non può muoversi e rimane bloccato.
+   La pelle reagisce creando una barriera protettiva.
+   I strati si accumulano lentamente formando il nucleo.
+   Con il tempo si crea una perla compatta.
+   Si possono ottenere perle di colori bizzarri.
+   La perla di Tahiti rappresenta la qualità alta.
+   La conchiglia protegge il granello con stratificazione.
+   La perla è il risultato della reazione difensiva.
+   La perla nasce così dall'azione della conchiglia.
+--- B
+   Perla: come nasce questo tesoro dentro una conchiglia?
+   Un corpo estraneo si blocca nella cavità del guscio.
+   L'ostrica produce strati di fosfato di calcio attorno a lui.
+   Questo deposito crea la madreperla che avvolge il granello.
+   Anche il maiale ha una forma simile a quella della perla.
+   Le perle colorate vengono create dall'uomo dentro l'ostrica.
+
+======== 16. Come vola una mongolfiera?
+[1] La mongolfiera è un aeromobile che utilizza aria calda, meno densa di quella circostante, per ottenere una forza o spinta verso l'alto necessaria per sollevarsi da terra secondo il noto principio di Archimede.
+[2] Fa parte della categoria degli aerostati, veicoli aerei che utilizzano gas per sollevarsi ed è il tipo più comune di pallone aerostatico.
+[3] In realtà il gas interno più leggero non è, a rigore, aria, ma una miscela di aria calda e di gas prodotti dalla combustione.
+[4] Solo inizialmente il pallone mediante un ventilatore viene riempito di aria che poi viene sostituita dai prodotti della combustione.
+[5] Le mongolfiere, quando sono in volo, vengono trasportate dal vento e dalle correnti in quanto non possiedono strumenti direzionali propri.
+[6] Purtroppo, Antonietta morì nel 1904, a seguito di un incidente provocato dal maltempo, nei pressi di Buenos Aires, in Argentina.
+[7] Le cuciture sono quindi ricoperte da nastri ad alto carico, cui vengono fissate le funi che reggono la gondola.
+[8] Naturalmente quando le prestazioni sono molto importanti un pilota può utilizzare temperature più elevate, ma sempre inferiori a 200 °C accettando un precoce invecchiamento della tela.
+[9] Tuttavia un attento studio dei venti in quota e delle loro direzioni, può consentire una certa navigabilità: il pilota può variare la quota fino a giungere all'interno di una corrente che ha la direzione da lui desiderata.
+[10] Tale gonfiaggio iniziale dà la forma di base al pallone e consente di espandere l'involucro e permettere al bruciatore di proseguire il gonfiaggio con l'aria calda.
+--- A
+   Come vola davvero una mongolfiera?
+   Usa aria calda, meno densa dell'aria circostante.
+   Questa differenza crea una spinta verso l'alto.
+   Il principio di Archimede spiega il sollevamento.
+   Il pilota non ha strumenti direzionali propri.
+   Viene trasportato solo dal vento e dalle correnti.
+--- B
+   Inizialmente il pallone viene riempito con aria.
+   Successivamente l'aria viene sostituita dai gas della combustione.
+   La miscela di gas è più leggera dell'aria circostante.
+   Questo crea una spinta verso l'alto secondo Archimede.
+   La mongolfiera è classificata come aerostato.
+   Una volta in aria, la mongolfiera viene trasportata dal vento.
+   Non possiede strumenti direzionali per cambiare rotta.
+   Purtroppo gli incidenti possono uccidere i piloti.
+   Antonietta morì nel 1904 vicino a Buenos Aires.
+   Una mongolfiera vola perché l'aria calda all'interno è più leggera dell'aria circostante.
+
+======== 17. Perché le meduse pungono?
+[1] La medusa è un animale planctonico, in prevalenza marino, appartenente al phylum degli Cnidari.
+[2] Generalmente rappresenta uno stadio del ciclo vitale che inizia dopo la riproduzione sessuata di un polipo.
+[3] Le meduse di dimensioni maggiori si ritrovano nella classe degli Scyphozoa, le cosiddette scifomeduse, tra le quali primeggia la Cyanea capillata, diffusa nei climi temperati e artici, che può arrivare ai 2,5 m di diametro.
+[4] Lo stadio polipoide è molto spesso ridotto e nella Stygiomedusa gigantea e Pelagia noctiluca, specie oloplanctoniche, risulta invece assente.
+[5] Nei Cubozoi la struttura a forma di ombrello è di forma cubica con simmetria tetraradiale.
+[6] I tentacoli ospitano gli cnidociti, particolari cellule che funzionano una volta sola, e che devono pertanto essere rigenerate, con funzioni difensive e soprattutto offensive per paralizzare la preda.
+[7] Si attivano quando vengono toccate grazie a un meccanorecettore detto cnidociglio ed estroflettono dei filamenti urticanti detti cnidae.
+[8] L'ipnotossina ha effetto anestetico, quindi paralizzante; la talassina ha un comportamento allergenico che causa una risposta infiammatoria; la congestina paralizza l'apparato circolatorio e respiratorio.
+[9] Le sostanze urticanti liberate dalle nematocisti delle meduse provocano una reazione infiammatoria acuta caratterizzata da eritema, gonfiore, vescicole e bolle, accompagnata da bruciore e sensazione di dolore.
+[10] La riproduzione delle meduse è di tipo sessuale, avviene tramite gameti che generalmente vengono emessi nell'ambiente, dove avviene la fecondazione.
+--- A
+   Le meduse pungono per difendersi e catturare prede.
+   I loro tentacoli contengono cellule che funzionano una volta sola.
+   Queste cellule si attivano solo quando vengono toccate.
+   Ciascuna cella estroflette un filamento urticante.
+   Il veleno causa dolore, gonfiore e infiammazione acuta.
+   Oggi conosci la scienza dietro questi piccoli animali.
+--- B
+   I tentacoli ospitano gli cnidociti speciali
+   I filamenti si estroflettono solo se toccati
+   Le tossine bloccano il sistema circolatorio
+   Il gonfiore e il dolore appaiono subito
+   La medusa punge per paralizzare la preda
+
+======== 18. Perché i Paesi Bassi non finiscono sott'acqua?
+[1] Essendo una porzione di terreno pianeggiante recintata da argini, un polder può avere un contatto con l'acqua "esterna" soltanto mediante i dispositivi ad azionamento artificiale.
+[2] L'acqua penetra nel polder attraverso una variazione della pressione esercitata dalle acque sotterranee o circostanti, oppure in base alle condizioni climatiche incidenti sul polder stesso, oppure per l'afflusso di acqua da drenaggi di altri polder o da tracimazione di terreni contigui.
+[3] In questi casi, di solito, il polder si ritrova a contenere acqua in eccesso, la quale deve essere rimossa o drenata con l'apertura delle chiuse approfittando della bassa marea.
+[4] Oggi oltre la metà della superficie di terreno ottenuto con questa tecnica si trova nei Paesi Bassi.
+[5] Uno dei più significativi esempi di polder è quello di Beemster, nei Paesi Bassi, dal 1999 patrimonio dell'UNESCO, creato nel 1612.
+[6] Inizialmente l'acqua veniva aspirata da pompe idrovore azionate dai mulini a vento per essere poi scaricata in mare, in modo da ottenere un ampio spazio di terra asciutta.
+[7] Nei Paesi Bassi, a causa del degradamento sotto il livello del mare, questo territorio occupato dall'acqua è stato sostituito da dighe e canali.
+--- A
+   Il suolo affonda, l'acqua invade e si accumula.
+   Si alzano i muri, si chiudono i canali e si crea la terra (S1)
+   I muri chiudono, l'acqua non entra facilmente.
+   Se piove o si alzano le acque, la pressione riempie i polder.
+   Quando l'acqua è troppo, si aprono le chiuse e scappa via (S3)
+   Si apre il valvola, l'acqua esce verso il mare.
+   Oggi oltre metà del paese è terra asciutta grazie a questi sistemi (S4)
+   Il sistema funziona: la terra resta asciutta.
+--- B
+   Perché in mezzo al mare i Paesi Bassi sono secchi?
+   Oltre metà della loro terra è creata dai polder.
+   Questi terreni si alzano solo quando scende la marea.
+   L'acqua in eccesso viene rimossa aprendo le chiuse.
+   Nel 1612 è nato il polder Beemster.
+   Inizialmente l'acqua usciva con pompe azionate dai mulini a vento.
+   Oggi le dighe e i canali controllano tutto.
+
+======== 19. Perché si formano le dune?
+[1] Una duna è tipicamente un accumulo di sedimento sabbioso di origine eolica, cioè determinato e modellato dall'azione dei venti, e quindi soggetto a continui spostamenti e ridimensionamenti dipendenti dalla direzione e forza del vento.
+[2] Le dune sono caratteristiche dei deserti sabbiosi ed anche delle coste sabbiose dove il fenomeno è meno accentuato dipendentemente dalla dimensione della spiaggia, dalle dimensioni dei granuli di sabbia e dalla forza dei venti.
+[3] Nel caso delle coste, le dune sono di solito disposte parallelamente al litorale e contribuiscono a proteggere l'entroterra dall'azione degli agenti marini e dall'azione della salsedine.
+[4] Esistono anche delle forme di fondo con morfologia simile a quella delle dune eoliche, dalle dimensioni da metriche a decametriche, dovute all'azione di correnti d'acqua unidirezionali in ambiente fluviale o deltizio e sono chiamati in sedimentologia dune subacquee.
+[5] Cadendo sul lato anteriore della duna stessa, i granuli tendono a scivolare formando piccole frane e adagiandosi sul pendio secondo l'angolo di riposo naturale.
+[6] Si formano nelle aree in cui vi è la presenza di regimi di venti multidirezionali.
+[7] Le dune a cupola sono rare e si formano solitamente ai margini sopravvento del deserto.
+[8] Questo tipo di duna si forma quando alle estremità della formazione sabbiosa si comincia a formare della vegetazione che ne ferma il movimento mentre la parte centrale continua ad essere libera di muoversi.
+[9] Si riesce a formare solamente quando il vento spira da una sola direzione predominante.
+[10] Le dune sono semplici quando il regime dei venti è rimasto costante durante la formazione della duna, mentre per le dune composte e complesse si sono avuti cambiamenti di intensità e senso del vento durante la loro creazione.
+--- A
+   Il vento soffia e trascina via la sabbia
+   Il vento cambia direzione accumulando la sabbia
+   Il vento varia intensità creando forme diverse
+   La duna si fissa dove i venti non sono unidirezionali
+   L'accumulo finale crea la duna che vediamo
+--- B
+   Come fa il vento a creare colline di sabbia?
+   È un accumulo di sedimento modellato esclusivamente dall'azione dei venti.
+   Si trovano nei deserti sabbiosi e anche sulle coste dove il fenomeno è meno accentuato.
+   Sul lato anteriore i granuli scivolano formando piccole frane.
+   Si formano solo dove vi è la presenza di regimi di venti multidirezionali.
+
+======== 20. Come funziona la pentola a pressione?
+[1] La pentola a pressione è un utensile da cucina che permette una cottura accelerata grazie alla temperatura al suo interno di circa 120 °C, più alta dei 100 °C che si possono raggiungere alla pressione ambientale.
+[2] L'idea della pentola a pressione si basa sul fatto che il punto di ebollizione dell'acqua varia in funzione della pressione.
+[3] In alta montagna, dove la pressione atmosferica è minore rispetto a quella a livello del mare, l'acqua arriva a bollire a temperature inferiori ai 100 °C, mentre se la pressione è sopra la media, saranno necessarie temperature superiori.
+[4] In qualsiasi pentola tradizionale, l'ebollizione dell'acqua avviene comunque ad una temperatura intorno ai 100 °C, indipendentemente dall'intensità del calore sviluppato dai fornelli.
+[5] Con la pentola a pressione, spesso dotata di chiusura tipo autoclave, è invece possibile bloccare più o meno completamente la fuoriuscita di aria e vapore, in tal modo al suo interno la pressione aumenterà fino a 2 bar.
+[6] Il punto di ebollizione dell'acqua, quindi, sarà innalzato 120 °C, permettendo alle pietanze di cuocere in tempi ridotti.
+[7] Oltre alla valvola di controllo è presente un'ulteriore valvola di sicurezza che interviene nel caso in cui la pressione interna superi ampiamente il valore di 2 bar, per effetto di un mancato intervento della valvola di controllo.
+[8] Entrambe le valvole hanno un funzionamento molto semplice: quando la pressione interna cresce, essa esercita una forza sul fungo delle valvole che tende a sollevarlo.
+[9] Alle pressioni più basse il sollevamento è impedito dall'azione di una molla di contrasto; quando però la pressione supera il valore di taratura della valvola, la forza esercitata sul fungo supera quella antagonista della molla e la valvola si apre.
+[10] L'uso della pentola a pressione permette anche una maggiore efficienza nei luoghi di alta montagna, dove la pressione è minore e dove, in condizioni normali, l'acqua bolle a meno di cento gradi centigradi.
+--- A
+   Perché l'acqua in una pentola normale bolle sempre a 100 gradi?
+   In realtà, l'ebollizione dipende dalla pressione esterna che agisce sull'acqua.
+   A livello del mare, la pressione è alta e blocca il punto di ebollizione.
+   In alta montagna, la pressione è bassa e l'acqua bolle a meno di 100 gradi.
+   La pentola a pressione intrappola il vapore, alzando la pressione interna a 2 bar.
+   Questo innalzamento porta il punto di ebollizione a circa 120 gradi centigradi.
+--- B
+   L'acqua si riscalda e produce vapore all'interno della pentola.
+   Il vapore cresce finché non blocca la fuga della pentola.
+   La pressione interna sale fino a due bar bloccando la fuoriuscita.
+   La pressione crescente fa alzare il fungo delle valvole in alto.
+   Quando la pressione supera la molla, la valvola si apre scaricando vapore.
+   Con la pressione alta il punto di ebollizione dell'acqua sale a centoventi gradi.
+   Questo permette alle pietanze di cuocere in tempi molto ridotti.
+   Il vapore intrappolato alza la pressione e fa bollire l'acqua a una temperatura molto più alta.
+
+======== 21. Perché la Luna ci mostra sempre la stessa faccia?
+[1] Come effetto della rotazione sincrona, il corpo orbitante mostra sempre la stessa faccia al corpo attorno al quale orbita.
+[2] Ad esempio, la Luna mostra sempre la stessa faccia alla Terra indipendentemente dal punto di osservazione sulla Terra.
+[3] La faccia nascosta della Luna fu vista per la prima volta solo nel 1959, quando la sonda sovietica Luna 3 inviò le prime immagini.
+[4] Come la Luna, che presenta alla Terra sempre la stessa faccia.
+[5] Così, oltre a presentare sempre la stessa faccia, Caronte appare immobile nel cielo di Plutone.
+[6] La faccia nascosta, sempre opposta alla Terra, della Luna venne osservata per la prima volta il 7 ottobre 1959, quando la sonda sovietica Luna 3 fu messa in orbita attorno alla Luna e inviò alcune sue fotografie alla Terra.
+[7] Quando sulla faccia che la Luna rivolge al pianeta è notte, il momento corrisponderà alla fase di novilunio sulla Terra e quindi questa apparirà sulla volta celeste completamente illuminata.
+[8] Quando sulla faccia che la Luna rivolge al pianeta è invece il dì, il momento corrisponderà alla fase di plenilunio sulla Terra e quindi questa apparirà scura.
+[9] Poiché il periodo di rotazione della Luna è esattamente uguale al suo periodo orbitale, dalla superficie della Terra è visibile sempre la stessa faccia del satellite.
+[10] La caratteristica topografica più rilevante è l'enorme Bacino Polo Sud-Aitken, situato sulla faccia nascosta della Luna e pertanto non direttamente visibile da noi.
+--- A
+   Perché la Luna ci mostra sempre la stessa faccia?
+   Si chiama rotazione sincrona e lega movimento e orbita.
+   La Luna ruota su se stessa esattamente quanto orbita.
+   Questa sincronia fa sì che veda sempre la Terra.
+   La faccia nascosta fu scattata solo nel 1959.
+   L'orbita è perfetta e il ciclo è identico.
+--- B
+   La Luna gira attorno al proprio asse
+   La Luna percorre la sua orbita intorno alla Terra
+   Il tempo di rotazione è identico al tempo di rivoluzione
+   Durante un giro completo la faccia verso la Terra non cambia
+   Da ogni punto dell'orbita si vede sempre lo stesso lato lunare
+   Anche Caronte rimane sempre legato alla faccia di Plutone
+   Due corpi insieme con periodi ugali mostrano sempre la stessa faccia
+   La Luna resta sempre orientata verso la Terra in orbita
+   La rivoluzione sincronizzata con la rotazione blocca il cambio lato
+   Questo sincronismo fa sì che la Terra veda sempre la faccia luminosa
+
+======== 22. Come nasce un diamante?
+[1] Il diamante è una delle tante forme allotropiche in cui può presentarsi il carbonio; in particolare il diamante è costituito da un reticolo cristallino di atomi di carbonio disposti secondo una struttura particolare detta tetraedrica.
+[2] Il diamante è il più duro dei minerali conosciuti e rappresenta uno dei pochi casi in cui un elemento si rinviene in discreti quantitativi in natura allo stato puro.
+[3] Si pensa che i diamanti siano stati inizialmente riconosciuti ed estratti in India, dove furono trovati in depositi alluvionali lungo i fiumi Krishna e Godavari.
+[4] I diamanti erano utilizzati nelle icone religiose ed è probabile che fossero noti e considerati preziosi già 6.000 anni fa.
+[5] Un altro testo indiano scritto all'inizio del III secolo descrive la resistenza, la regolarità, la brillantezza, la capacità di graffiare i metalli e le buone proprietà di rifrazione come qualità desiderabili di un diamante.
+[6] Il Sud Africa divenne quindi il principale centro mondiale per la produzione di questa preziosissima gemma.
+[7] La popolarità dei diamanti è aumentata a partire dal XIX secolo grazie alla maggiore offerta, al miglioramento delle tecniche di taglio e lucidatura, alla crescita dell'economia mondiale e anche grazie ad innovative campagne pubblicitarie di successo.
+[8] I diamanti hanno origine nel mantello della Terra, dove esistono le condizioni di altissima pressione necessarie alla loro formazione.
+[9] Il metodo del carbonio-14 non è efficace per la datazione del diamante, perché si limita al carbonio di origine biologica.
+[10] Risultano inefficaci a tal fine, sempre a causa della purezza chimica del diamante, anche le tecniche di geocronologia.
+--- A
+   Il carbonio si trova nel mantello terrestre.
+   Sotto pressioni altissime si trasforma in cristallo.
+   La struttura si ordina in un reticolo tetraedrico.
+   Queste pressioni creano il nucleo duro del diamante.
+   Il carbonio-14 non può datare il diamante.
+   La purezza chimica blocca anche le geocronologie.
+   Anche le tecniche tradizionali falliscono per la purezza.
+   Devi usare geocronologia speciale per datare il diamante.
+   Il carbonio-14 non registra l'età del minerale.
+   Solo pressioni estreme cristallizzano il carbonio.
+--- B
+   Un diamante nasce sotto la pelle della Terra?
+   Ci vuole una pressione immensa per crearlo.
+   Il carbonio si fonde nel mantello profondo.
+   Lì diventa cristallo sotto 1.500 gradi.
+   Sale alla superficie solo se la roccia si spezza.
+   Per milioni di anni diventa la gemma più dura.
+
+======== 23. Come sta in piedi un ponte sospeso?
+[1] Un ponte sospeso è un tipo di ponte in cui l'impalcato, la struttura orizzontale che consente l'attraversamento, è appeso per mezzo di cavi o elementi rigidi verticali ad un numero di cavi principali.
+[2] I cavi principali sono generalmente sorretti alle estremità del ponte o sopra le pile del ponte da torri.
+[3] Fin dall'antichità questo tipo di ponti è stato utilizzato dall'umanità per attraversare ostacoli.
+[4] Con il passare dei secoli, l'introduzione e la miglioria dei distinti materiali da costruzione, questo tipo di ponti sono stati capaci di sopportare il traffico stradale e perfino linee ferroviarie.
+[5] Oggi questo tipo si utilizza solo per ponti di grande luce.
+[6] L'evoluzione del sistema costruttivo e la larga diffusione di ponti sospesi fu dovuta ai fratelli Seguin.
+--- A
+   Ma perché un ponte sospeso non crolla mai?
+   I cavi principali appesano tutta la strada alle torri.
+   Queste torri reggono i cavi sopra le pile del ponte.
+   Poi, anelli verticali collegano i cavi ai ponti.
+   Oggi si usano solo per coprire lunghezze enormi.
+   Ogni dettaglio ha un preciso numero.
+--- B
+   Il pavimento del ponte è sospeso al di sopra della terra.
+   Se non fosse trattenuto, il peso dell'impalcato lo farebbe cadere.
+   Cavi principali molto robusti tengono saldamente l'impalcato in equilibrio.
+   Questi cavi principali non riescono a staccarsi da soli da soli.
+   Le torri alte reggono tutto il peso dei cavi principali.
+   Le torri enormi e forti non cedono nemmeno con tutto il carico.
+   Dalla terra alla nube, la catena di supporti tiene tutto.
+   Ogni parte del ponte è mantenuta in equilibrio dall'altra.
+
+======== 24. Perché le cicale cantano?
+[1] Appartengono a questa famiglia la maggior parte delle specie di insetti comunemente noti come cicale.
+[2] I maschi portano sotto l'addome un organo stridulatore, mentre le femmine emettono un suono secco con le ali, simile allo schioccare delle dita: esso permette al maschio di individuarle.
+[3] "Frinire" è il verbo con cui si indica il suono caratteristico emesso dalle cicale.
+[4] Non si tratta quindi di un suono prodotto da sfregamenti di parti del corpo.
+[5] Questo canto ha funzione di richiamo sessuale per le femmine; quando queste raggiungono il maschio, ha luogo il corteggiamento e poi l'accoppiamento che dura diversi minuti, durante i quali i due insetti rimangono attaccati.
+[6] La cicala si nutre della linfa degli alberi e a tal scopo possiede una proboscide; ha la testa tozza, con tre ocelli e due occhi composti, con vista eccellente.
+[7] I predatori della cicala sono prevalentemente gli uccelli; nella vita ipogea le talpe.
+[8] Il periodo in cui risuona il canto delle cicale è l'estate.
+[9] Secondo Orapollo la cicala simboleggiava l'iniziazione ai misteri, poiché essa, anziché cantare con la bocca come tutti, emette suoni dalla coda.
+--- A
+   Dal basso dell'addome il maschio vibra un organo
+   La vibrazione crea il suono noto come frinire
+   Questo canto serve a richiamare le femmine lontane
+   La femmina raggiunge il maschio per il corteggiamento
+   Durante l'accoppiamento i due rimangono attaccati
+   La femmina possiede una proboscide per nutrirsi
+   Gli uccelli e le talpe sono i predatori principali
+   Il dominio del maschio dura minuti prima di scatenarsi
+--- B
+   Perché le cicale cantano mai?
+   Solo i maschi si sfregano le zampe per suonare.
+   Il canto serve a richiamare le femmine per accoppiarsi.
+   Dall'addome usano un vero e proprio organo stridulatore.
+   Lo scopo è semplice: trovare il partner giusto.
+
+======== 25. Perché il Mar Morto fa galleggiare?
+[1] Il Mar Morto è un lago salato situato nel Vicino Oriente tra Israele, la Giordania e la Cisgiordania nel deserto della Giudea, parte della regione storico-geografica della Palestina: è il bacino idrografico più basso tra i più salati al mondo e per tale motivo è chiamato anche Mar Salato.
+[2] Situato a circa 394 metri al di sotto del Mar Mediterraneo, il Mar Morto è un lago salato che ha come immissari le acque del fiume Giordano, del fiume uadi Mujib e di altri corsi d'acqua di minore importanza, senza avere però alcun emissario, risultando dunque un bacino endoreico.
+[3] La sua caratteristica principale è che l'acqua è notevolmente salata, a causa della forte evaporazione e questo non consente forme di vita fatta eccezione per alcuni tipi di batteri, da cui deriva il nome Mar Morto.
+[4] Al 2002 il suo gradiente di salinità medio superava di dieci volte quello medio degli Oceani.
+[5] In generale con densità di 1,24 kg/l a causa dell'elevata salinità, permette a chiunque di galleggiare senza sforzo e d'altronde rende difficile la pratica del nuoto, in quanto si emerge troppo dall'acqua.
+--- A
+   Perché il Mar Morto raccoglie tanta acqua?
+   Il bacino non ha emissari e riceve solo dai fiumi
+   Perché l'acqua diventa così salata?
+   L'evaporazione forte lascia indietro enormi quantità di sali
+   Questi sali rendono l'acqua più densa
+   La densità è molto più alta dell'acqua di mare ordinaria
+   Essendo l'acqua densa, esercita una forte spinta
+   La densità alta permette di galleggiare
+   Il Mar Morto fa galleggiare perché l'acqua è salata
+--- B
+   Perché il Mar Morto ti fa galleggiare? La densità è mostruosa.
+   La salinità supera di dieci volte quella degli oceani.
+   La densità raggiunge 1,24 chilogrammi per litro.
+   Permette a chiunque di galleggiare senza nemmeno nuotare.
+   Israel e la Giordania condividono questo lago impenetrabile.
+   Il Mar Salato non ha un emissario, solo evaporazione.
+
+======== 26. Come funziona un parafulmine?
+[1] Il parafulmine è un dispositivo atto ad attrarre e disperdere le scariche elettriche atmosferiche.
+[2] Venne inventato da Benjamin Franklin, fisico statunitense, e fu applicato per la prima volta con successo a Parigi il 10 maggio 1752.
+[3] Per arrivare al parafulmine Franklin aveva fatto alcune importanti considerazioni sulle scariche elettriche atmosferiche, arrivando a stabilire che i danni da queste provocati non erano dovuti tanto alla loro potenza, quanto al calore che esse generavano nell'impatto con qualsiasi oggetto.
+[4] Inoltre scoprì che quando un fulmine, che non è altro che una scarica elettrica, colpisce un oggetto, lo attraversa soltanto per una parte: bisognava quindi pensare a qualcosa che attirasse il fulmine e ne disperdesse la forza per mezzo di un percorso obbligato.
+[5] Scoprendo la particolarità delle punte metalliche, quelle in oro soprattutto, di attirare le scariche elettriche, agendo quindi come una sorta di calamita nei confronti del fulmine, Franklin risolse la difficoltà maggiore: quella di catturarlo durante la sua scarica.
+[6] Il parafulmine consiste quindi in una lunga e sottile asta metallica con la punta rivestita di un metallo nobile posta sulla sommità dell'edificio da salvaguardare; da questa deriva un filo metallico che viene collegato a terra: la scarica elettrica viene attirata dalla punta e dispersa a terra mediante il filo.
+[7] Inoltre il parafulmine, a causa della sua forma, ha anche un'azione preventiva nei confronti del fulmine, per il fatto che il suolo e il parafulmine si polarizzano per induzione in risposta alla carica presente sulla parte inferiore della nuvola.
+[8] Il parafulmine, così polarizzato, grazie al potere disperdente delle punte, contribuisce a diminuire la differenza di potenziale esistente tra la nuvola e il suolo, rendendo meno probabile che si raggiunga il potenziale minimo capace di dare inizio alla scarica.
+[9] Nel caso di alberi, vengono repentinamente riscaldati i tessuti linfatici interni fino all'evaporazione così da provocare la lacerazione dell'albero a causa della pressione interna generata dal vapore.
+[10] Pertanto, hanno una utilità anche i captatori che provocano la scarica del fulmine, o meglio sistemi combinati captatore-parafulmine.
+--- A
+   Il parafulmine ha una punta metallica alta
+   Il fulmine passa attraverso la punta sola
+   Suolo e punta si cariche opposte prima della scarica
+   Il filo conduttore scarica il fulmine a terra
+   Questo processo riduce la probabilità di danni strutturali
+   I danni finali dipendono dal calore, non dalla potenza
+--- B
+   Perché il mare è salato? Perché gli oggetti non si scaldano.
+   Benjamin Franklin ha capito che il calore è il vero nemico.
+   Invenne un sistema che attira la scarica su una punta metallica.
+   Il filo conduce l'acqua elettrica direttamente a terra senza danno.
+   Anche gli alberi si proteggono con sistemi speciali combinati.
+   Oggi la scienza replica fedelmente il metodo di Franklin.
+
+======== 27. Come funziona un orologio a pendolo?
+[1] Lorologio a pendolo è un dispositivo per la misura del trascorrere del tempo basato sulla regolarità dell'oscillazione di un pendolo meccanico.
+[2] A partire dal XX secolo, questo strumento è stato superato in precisione dall'orologio al quarzo prima e dall'orologio atomico poi, ma continua ad avere un certo impiego per la sua valenza estetica ed artistica.
+[3] Le dimensioni spaziano da piccoli oggetti da scrivania, alle pendole da salotto, fino ai grandi meccanismi da torre.
+[4] La regolarità nel moto del pendolo fu studiata da Galileo Galilei nel XVII secolo, ma l'invenzione dell'orologio a pendolo è attribuita a Christiaan Huygens che ne depositò il brevetto nel 1656.
+[5] L'oscillatore di precisione dell'orologio è il pendolo, costituito da una barra di metallo o legno incernierata su un fulcro e con una massa collocata all'estremità libera.
+[6] Poiché il periodo di oscillazione dipende dalla distanza tra il fulcro ed il baricentro del pendolo, la massa è in genere scorrevole lungo la barra, allo scopo di potere tarare lo strumento.
+[7] Lo scappamento cede un impulso al pendolo ad ogni oscillazione contemporaneamente all'avanzamento di uno scatto della ruota dentata.
+[8] La sequenza si ripete fino a quando non si esaurisce l'energia della molla o del peso.
+[9] Poiché la misura precisa del tempo è necessaria per determinare la longitudine in mare, la necessità di un sistema alternativo fu molto sentita ai tempi delle prime navigazioni oceaniche.
+[10] Grazie al lungo periodo d'oscillazione di molti secondi ottenibile con molle a torsione è però possibile ottenere orologi con autonomia di funzionamento superiore all'anno rispetto alle settimane degli orologi a pendolo da appartamento.
+--- A
+   Il cuore dell'orologio è il pendolo che oscilla avanti e indietro
+   La durata dell'oscillazione dipende dalla posizione della massa
+   La massa si sposta cambiando la distanza dal fulcro
+   Questo movimento attiva lo scappamento che scatta con ogni oscillazione
+   La sequenza di scatti continua finché la molla svuota energia
+   L'energia si svuota fino a fermare definitivamente l'avanzamento
+--- B
+   Perche' un orologio deve sempre ticchettare allo stesso minuto?
+   Galileo intuì che la lunghezza determina la regolarità.
+   Christiaan Huygens brevettò il primo meccanismo nel 1656.
+   Una barra e una massa creano l'oscillatore preciso.
+   La massa scorrevole permette di tarare la lunghezza esatta.
+   Lo scappamento cede energia ad ogni oscillazione del pendolo.
+   La molla o il peso alimentano il ciclo fino allo sfinimento.
+
+======== 28. Come funziona una serratura a cilindro?
+[1] La serratura è un congegno atto a chiudere e bloccare una porta o uno sportello, utilizzato come sistema per il controllo degli accessi in un determinato luogo attraverso un ingresso.
+[2] Considerando il ritrovamento del primo possibile esempio di serratura, scoperto nelle rovine di Ninive, risulta che le serrature siano in uso da oltre 6000 anni.
+[3] Le prime serrature interamente in metallo apparvero tra gli anni 870 e 900 e sono attribuite agli artigiani inglesi.
+[4] I romani benestanti spesso tenevano i loro oggetti di valore in scatole chiuse a chiave all'interno delle loro case e indossavano le chiavi come anelli alle dita.
+[5] In tempi moderni sono state progettate serrature simili.
+[6] Il suo blocco a leva a doppio effetto richiedeva che la leva fosse sollevata a una certa altezza avendo una fessura tagliata nella leva, quindi alzare la leva troppo lontano era tanto male quanto non alzare la leva abbastanza.
+[7] La sua serratura utilizzava una chiave cilindrica con tacche precise lungo la superficie; queste spostavano le guide metalliche che impedivano la rotazione del chiavistello in un allineamento molto preciso, consentendo l'apertura della serratura.
+[8] Brevettata da Linus Yale nel 1865, la serratura a cilindro consiste in un dispositivo, collegato direttamente alla serratura, che permette l'apertura o la chiusura di un serramento ove ne è previsto l'utilizzo.
+[9] Esistono molti tipi diversi, in cui il sistema base è costituito da un sistema a molle e pistoncini che vengono mossi da una chiave, che permette lo sblocco della serratura.
+--- A
+   Il dispositivo si posiziona sulla porta per chiudere e bloccare.
+   La chiave gira fino a quando tutto non è perfettamente allineato.
+   Questo sistema permette di aprire o chiudere il serramento con successo.
+   Lo sblocco finale libera completamente il sistema di serratura.
+   La rotazione impedisce l'apertura finché la chiave non si allinea.
+   Il dispositivo blocca la rotazione della chiave per sicurezza.
+   Il sistema regola l'apertura solo dopo l'allineamento preciso.
+   La chiave deve ruotare fino a toccare il punto di allineamento.
+   Solo così il meccanismo si apre e permette l'uscita.
+   La serratura resta chiusa finché la chiave non si allinea.
+--- B
+   Perché le serrature moderne sembrano così semplici?
+   Già oltre 6000 anni fa si usavano a Ninive.
+   I romani ricchi indossavano le chiavi come anelli.
+   Il blocco a leva a doppio effetto è stato il primo vero sistema.
+   La chiave cilindrica sposta guide per bloccare il chiavistello.
+   Brevettata nel 1865 da Linus Yale, questa è la regola base.
+
+======== 29. Come vola un elicottero?
+[1] Rispetto all'aeroplano raggiunge in media velocità e quote più basse ed ha un'autonomia minore consentendo quindi percorsi più brevi.
+[2] Gli elicotteri non sono a rigore dei velivoli, sebbene vengano talvolta erroneamente indicati in tal modo; essi appartengono infatti ad un'altra categoria di aerodine, denominati aerogiri.
+[3] 1 vennero considerati come i primi voli con persone a bordo di un elicottero, ma non i primi voli liberi di un elicottero.
+[4] In seguito Cornu effettuò pochi altri voli, fino ad arrivare ad un'altezza di quasi due metri, ma in realtà le soluzioni adottate non consentivano un efficace controllo del velivolo per cui ogni ulteriore esperimento venne abbandonato.
+[5] Dopo quattro voli di prova la macchina finì fuori uso per un guasto al motore e fu sostituito dal più grande PKZ 2, ideato come piattaforma fissa da osservazione per l'artiglieria in sostituzione dei palloni frenati.
+[6] La costruzione del prototipo cominciò alla fine del 1917 e l'elicottero compì il primo volo il 2 aprile 1918 vicino a Budapest.
+[7] Nel suo progetto era prevista anche l'inclinazione in avanti di pochi gradi del mozzo dei rotori, in modo da consentire il moto in avanti dell'aeromobile senza dover usare un'elica separata come negli aeroplani.
+[8] Record di distanza che fu di nuovo reclamato da Oehmichen il 4 maggio, quando, col suo modello N°2, coprì la distanza di 1,69 km in 14 minuti volando ad un'altezza di 15 metri.
+[9] L'azienda consentì al progettista abruzzese, nel 1939, di costruire due prototipi di elicotteri, il "PD1" e "PD2" che andarono distrutti nel 1943, a causa dei bombardamenti alleati sugli stabilimenti di Pontedera.
+[10] Quindi le prime sviluppano una portanza maggiore delle seconde e di conseguenza l'aeromobile tende a ribaltarsi di lato.
+--- A
+   Perché gli elicotteri volano anche verticalmente così?
+   A differenza degli aerei, usano pale rotanti verticali.
+   Queste pale creano una forte ascensione verso l'alto.
+   Inclinando le pale si genera una forza propellente in avanti.
+   Il motore accelera la rotazione per compensare la resistenza dell'aria.
+--- B
+   L'elicottero è classificato diversamente dall'aereo.
+   A differenza dell'aereo, raggiunge quote e velocità basse.
+   Per volare a quote basse, tende naturalmente a ribaltarsi di lato.
+   Questo permette di volare senza occupare grandi spazi aerei.
+   L'elicottero vola con movimento laterale costante.
+   La sua velocità è generalmente inferiore all'aereo.
+   Le quote percorse sono mediamente molto inferiori.
+   L'autonomia di volo è minore rispetto al velivolo.
+   Questo design richiede percorsi più brevi e diretti.
+   Così l'elicottero vola adattandosi al terreno e allo spazio.
+
+======== 30. Come fa un ragno a costruire la tela?
+[1] La ragnatela è una sottile tela costituita da fili microscopici creata da un ragno con la seta di ragno proteica estrusa dalla sua filiera, generalmente destinata a catturare la sua preda.
+[2] La tela è realizzata mediante fili in materiale viscoso che gli stessi ragni producono secernendoli tramite apposite ghiandole, ma possono produrre anche dei fili non viscosi che servono come struttura.
+[3] Si usano diversi tipi di seta nella costruzione delle ragnatele, inclusa una "adesiva" seta di cattura, o una seta di cattura "lanuginosa" a seconda del tipo di ragno.
+[4] Le ragnatele più comuni trovate nella famiglia dei ragni che costruiscono ragnatele a foglio hanno degli agglomerati informi di seta al di sopra.
+[5] Aiutano anche il ragno a proteggersi da predatori come uccelli e vespe.
+[6] Le ragnatele vengono costruite attraverso l'unione della seta in vari punti ben precisi perché la ragnatela regga la tensione, la pressione e il peso.
+[7] Quindi risalirà fino al punto di partenza, si porterà più avanti, e si "lancerà" nuovamente, arrivando ad un altro punto dell'albero/muro/superficie che sia.
+[8] Compiuta più volte l'azione, userà i fili così costruiti per buttarsi più in basso, intrecciando man mano la tela, lavorata per mezzo di apposite zampe a "pettine", e unendo in alcuni punti i fili precedentemente costruiti con altri.
+[9] Per lo scrittore la città Ottavia, che prende forse nome dalle otto zampe dei ragni, non è più in pericolo delle altre città terrene e non aeree, perché la fragilità è condizione universale.
+--- A
+   Secerne seta viscosa e non viscosa
+   Usa zampe a "pettine" per muoversi
+   Unisce punti precisi della tela già fatta
+   Aggiunge seta adesiva o lanuginosa
+   Unisce tutto in punti precisi per reggere
+   Costruisce fili microscopici per catturare
+--- B
+   Come fa un ragno a costruire una rete che regge uccelli e vespe?
+   Non usa filo di nylon, ma secrezioni chimiche viscosissime prodotte da ghiandole specializzate.
+   Il ragno crea prima una struttura scheletrica rigida e poi aggiunge le trappole adesive.
+   Diverse seta servono a scopi diversi: una per l'impalcatura, altre per catturare le prede.
+   L'adesivo funziona grazie a micropad sulla superficie che si attiva solo al contatto.
+   La rete protegge il ragno dai predatori mentre aspetta la preda intrappolata.
