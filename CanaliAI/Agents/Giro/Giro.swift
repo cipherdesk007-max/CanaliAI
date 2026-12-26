@@ -222,7 +222,7 @@ struct Giro: Sendable {
                 let suoi = v.eventi.filter { !comuni.contains($0.key) }.sorted { $0.key < $1.key }.map { e, P in
                     e + P.filter { $0.value.obbligatorio }.sorted { $0.key < $1.key }.map { " \($0.key)=" + ControlloScena.ammessi($0.value, parti).replacingOccurrences(of: "uno fra ", with: "").replacingOccurrences(of: ", ", with: "/") }.joined()
                 }
-                r += "\n- \(n).\(p) (\(v.dice.replacingOccurrences(of: ", col nome dato dal modello", with: ""))): " + (suoi.isEmpty ? "solo gli eventi per tutte" : suoi.joined(separator: ", "))
+                r += "\n- \(n).\(p) (\(Compilatore(catalogo, controllo: controllo).chiama(v, p))): " + (suoi.isEmpty ? "solo gli eventi per tutte" : suoi.joined(separator: ", "))
             }
             r += "\neventi per tutte le parti: " + comuni.sorted().joined(separator: ", ") + "\npiani: " + c.piani.joined(separator: ", ")
             if let no = c.nonSa, !no.isEmpty { r += "\nnon si puo' mostrare: " + no.joined(separator: ", ") }

@@ -32,7 +32,7 @@ extension Compilatore {
     func cambia(_ s: Scena, _ id: String, scelta c: Scelta) -> Result<Scena, Problema> {
         cambia(s, id) { m in
             let n = String(c.parte.prefix { $0 != "." }), r = String(c.parte.dropFirst(n.count + 1))
-            let dice = s.soggetti[n].flatMap { catalogo.parte($0, r) }?.dice ?? r
+            let dice = s.soggetti[n].flatMap { catalogo.parte($0, r) }.map { chiama($0, r) } ?? r
             m.parte = c.parte; m.evento = c.evento; m.argomenti = obbligatori(s, c); m.etichette = []; m.misura = nil
             m.prima = String("\(dice), prima".prefix(80)); m.dopo = String("\(dice): \(Self.nome(evento: c.evento))".prefix(80))
         }

@@ -98,6 +98,9 @@ extension Compilatore {
         return voti.map { $0.x }
     }
 
+    /// Il nome di una parte per chi legge: quelle ripetute ("lastra.mezzo") col loro nome, le altre con la descrizione.
+    func chiama(_ q: Catalogo.Parte, _ p: String) -> String { q.dice.contains("nome dato dal modello") ? p.replacingOccurrences(of: "[._]", with: " ", options: .regularExpression) : q.dice }
+
     /// Le immagini semplici e sicure per una frase, dalla piu' vicina a quello che dice: la parte nominata che si accende o si avvicina, poi l'oggetto intero.
     func ripieghi(_ frase: String, _ sog: Soggetti) -> [RigaCopione] {
         let tutte = sog.flatMap { s in catalogo.parti(s.sog).map { (s.nome, $0, s.sog) } }, w = ScriptParser.content(frase.replacingOccurrences(of: "buco", with: "foro"))
@@ -116,7 +119,7 @@ extension Compilatore {
                 case "sorvola": (a, b) = ("da un lato", "dall'altro lato")
                 default: (a, b) = ("prima", Self.nome(evento: e))
                 }
-                let grezza = RigaCopione.Immagine(parola: "", parte: n + "." + p, evento: e, argomenti: [:], prima: "\(q.dice), \(a)", dopo: "\(q.dice), \(b)", vista: [])
+                let grezza = RigaCopione.Immagine(parola: "", parte: n + "." + p, evento: e, argomenti: [:], prima: "\(chiama(q, p)), \(a)", dopo: "\(chiama(q, p)), \(b)", vista: [])
                 let m = sistema(grezza, frase, sog)
                 let testo = [m.parola, m.parte, e, "prima: " + m.prima, "dopo: " + m.dopo, Self.pianoPer(e)].joined(separator: " | ")
                 out.append(RigaCopione(testo: testo, tipo: .immagine(m)))

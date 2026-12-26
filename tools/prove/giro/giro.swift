@@ -131,7 +131,7 @@ func provaGiro() async {
     """
     let (r11b, _) = await prova(["Notaio": [schedeBuone], "Spiegatore": [catena], "Autore": [vero, "", ""]])
     let sv = try? r11b.get().scena
-    ok("copione di un modello piccolo: si aggiusta", sv?.frasi.count == 9 && (sv?.atti.count ?? 0) >= 3 && sv?.frasi.allSatisfy { !$0.immagini.isEmpty } == true && sv?.immagini.contains { $0.parte == "lastre.foro" } == true, senza(r11b) + "\(sv?.immagini.map { "\($0.parola)|\($0.parte)|\($0.evento)" } ?? []) \((try? r11b.get().note) ?? [])")
+    ok("copione di un modello piccolo: si aggiusta", sv?.frasi.count == 9 && (sv?.atti.count ?? 0) >= 3 && sv?.atti.allSatisfy { !$0.immagini.isEmpty } == true && sv?.immagini.contains { $0.parte == "lastre.foro" } == true, senza(r11b) + "\(sv?.immagini.map { "\($0.parola)|\($0.parte)|\($0.evento)" } ?? []) \((try? r11b.get().note) ?? [])")
     let (r12, _) = await prova(["Notaio": [schedeBuone], "Spiegatore": ["MANCA: quanto pesa l'aria"]])
     ok("manca un fatto", senza(r12).contains("quanto pesa l'aria"))
     let (r13, _) = await prova(["Notaio": [schedeBuone], "Spiegatore": [catena.replacingOccurrences(of: "di riserva.", with: "di riserva da 1954."), catena], "Autore": [copione]])

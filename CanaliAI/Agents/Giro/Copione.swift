@@ -138,7 +138,7 @@ struct RigaCopione: Hashable, Sendable {
             let schede = c[1..<p].filter { $0.range(of: #"^\W*S\d{1,2}(?:\W+S\d{1,2})*\W*$"#, options: .regularExpression) != nil }
             var m = c[1..<p].filter { x in !schede.contains(x) }
             if m.count == 1 { m.append("avvicina") }
-            if m.count == 2 { m.insert("-", at: 0) }
+            if m.count == 2 { m.insert("qui", at: 0) }
             var out = leggi(c[0] + (schede.isEmpty ? "" : " | " + schede.joined(separator: " "))).map { [$0] } ?? []
             if m.count >= 3, let i = leggi((m + c[p...]).joined(separator: " | ")) { out.append(i) }
             return out
