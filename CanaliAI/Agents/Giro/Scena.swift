@@ -171,6 +171,7 @@ struct Catalogo: Codable, Sendable {
         return (a.hasSuffix("iamo") || b.hasSuffix("iamo")) && ScriptParser.sameWord(a, b)                   // sudiamo, sudore
     }
 
+    static let vaghe: Set<String> = ["luce", "colori", "strati", "gravita", "universo", "mondo"]
     /// I costruttori pronti che c'entrano con queste parole, dal piu' vicino.
     func adatti(_ testo: String) -> [String] {
         let w = ScriptParser.content(testo)
@@ -178,10 +179,12 @@ struct Catalogo: Codable, Sendable {
         var voti: [(nome: String, punti: Int)] = []
         for n in pronti {
             guard let c = costruttori[n] else { continue }
-            let forti = Set(c.parole + c.modelli.keys.flatMap { $0.split(separator: "_").map(String.init) }).filter { c_e(ScriptParser.fold($0)) }.count
+            let forti = Set(c.parole + c.modelli.keys.flatMap { $0.split(separator: "_").map(String.init) })
+                .filter { c_e(ScriptParser.fold($0)) }
             // le parole della descrizione aiutano a scegliere, ma da sole non bastano: "strati" non fa di una torta un vetro
             let deboli = Set(ScriptParser.content(c.dice)).filter { $0.count >= 5 && c_e($0) }.count
-            if forti > 0 { voti.append((n, forti * 3 + deboli)) }
+            // "la luce fa crescere lo stelo" non parla di un prisma: una parola vaga da sola non basta
+            if forti.count > 1 || forti.contains(where: { !Self.vaghe.contains($0) }) { voti.append((n, forti.count * 3 + deboli)) }
         }
         return voti.sorted { a, b in a.punti != b.punti ? a.punti > b.punti : a.nome < b.nome }.map(\.nome)
     }

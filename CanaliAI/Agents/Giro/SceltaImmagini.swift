@@ -27,7 +27,7 @@ extension Giro {
         let comp = Compilatore(catalogo)
         for (n, s) in sog {
             guard let c = catalogo.costruttori[s.costruttore] else { continue }
-            let intero = trova(c.parole + s.parametri.values.compactMap { if case .testo(let t) = $0 { t } else { nil } }.flatMap { $0.split(whereSeparator: { "._".contains($0) }).map(String.init) })
+            let intero = trova(c.parole.filter { domanda.contains(n) || !Catalogo.vaghe.contains($0) } + s.parametri.values.compactMap { if case .testo(let t) = $0 { t } else { nil } }.flatMap { $0.split(whereSeparator: { "._".contains($0) }).map(String.init) })
             for p in catalogo.parti(s) {
                 guard let q = catalogo.parte(s, p), !comp.sicuri(q, frase: frase).isEmpty else { continue }
                 if p == "insieme" { if let w = intero.first { out.append(.init(nome: n, parte: p, parola: w, punti: 2, sicura: domanda.contains(n), dice: c.dice)) }; continue }

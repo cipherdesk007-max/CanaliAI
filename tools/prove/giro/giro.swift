@@ -161,6 +161,7 @@ func provaGiro() async {
     let g = giro(f), F = l.frasi!, (sog, dom) = g.soggettiVideo(l, F)
     if case .testo("lastra.mezzo")? = s.soggetti["lastre"]?.parametri["foro"] { ok("il buco e' nella lastra giusta", true) } else { ok("il buco e' nella lastra giusta", false, "\(s.soggetti)") }
     ok("soggetti dalla domanda", sog.first?.nome == "lastre" && dom.contains("lastre"), "\(sog.map(\.nome))")
+    ok("una parola vaga non basta", Catalogo.vaghe.contains("strati") && catalogo.adatti("Perché la torta ha gli strati?").isEmpty && !catalogo.adatti("Perché il vetro ha gli strati?").isEmpty)
     ok("niente di adatto: nessuna opzione", g.opzioni("Il contadino semina il grano in primavera.", sog, domanda: dom).isEmpty)
     let o = g.opzioni("Il buco nella lastra di mezzo lascia passare l'aria.", sog, domanda: dom)
     ok("opzioni con la parola della frase", !o.isEmpty && o.allSatisfy { x in "Il buco nella lastra di mezzo lascia passare l'aria.".contains(x.parola) }, "\(o)")
