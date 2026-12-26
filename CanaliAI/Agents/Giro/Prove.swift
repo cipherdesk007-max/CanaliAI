@@ -65,7 +65,7 @@ extension Giro {
         return sue.count >= 3 ? min(tutto, Grounding.support(sue.joined(separator: " "), fonte) + 0.1) : tutto
     }
     /// Parole che dicono "questo causa quello".
-    private static let legame = #"\b(?:perche|poiche|quindi|cosi|percio|per questo|di conseguenza|grazie (?:a|al|alla|ai|agli|alle|allo)|a causa|dovut\w+|caus(?:a|ano|ando|ato|ata)|provoc\w+|cre(?:a|ano|ando|ato)|form(?:ando|ato)|produc\w+|gener(?:a|ano|ando|ato)|rend(?:e|ono|endo)|fa(?:cendo|nno)? (?:si che|diventare)|trasform\w+|reag\w+)\b"#
+    private static let legame = #"\b(?:perche|poiche|quindi|cosi|percio|per questo|di conseguenza|grazie (?:a|al|alla|ai|agli|alle|allo)|a causa|dovut\w+|caus(?:a|ano|ando|ato|ata)|provoc\w+|cre(?:a|ano|ando|ato)|form(?:ando|ato)|produc\w+|gener(?:a|ano|ando|ato)|rend(?:e|ono|endo)|stimol\w+|fa(?:cendo|nno)? (?:si che|diventare)|trasform\w+|reag\w+|per (?:la |il |l |una |lo )?(?:grande |maggior |forte )?(?:quantita|presenza|perdita|mancanza|aumento|differenza|azione|via|effetto|colpa))\b"#
     static let minimo = 0.45, minimoPezzo = 0.3
 
     /// La frase con le sue schede. Se quelle citate non la reggono si cercano quelle giuste; `problema` = non la regge nessuna.
@@ -79,8 +79,11 @@ extension Giro {
         }
         func bene(_ s: [SchedaFatto]) -> Bool { regge(t, s, domanda: l.domanda) >= Self.minimo && contro(s) == nil }
         // "l'acqua ha reagito creando l'ossido di ferro" quando una frase parla dell'acqua e un'altra dell'ossido: il legame fra le due non lo dice nessuna
-        let lega = ScriptParser.fold(t).range(of: Self.legame, options: .regularExpression) != nil
-        func vale(_ s: [SchedaFatto]) -> Bool { bene(s) && (s.count < 2 || !lega || s.contains { bene([$0]) }) }
+        // (il "Cosi'" con cui comincia una frase la lega a quella prima del video, non e' un fatto)
+        func causa(_ x: String) -> Bool { ScriptParser.fold(x).range(of: Self.legame, options: .regularExpression) != nil }
+        // "cosi'" e "quindi" dentro la frase possono solo mettere in fila; "crea", "provoca", "perche'" affermano una causa: quella deve dirla la fonte
+        let mia = Frasi.sciolta(t), lega = causa(mia), forte = causa(mia.replacingOccurrences(of: #"(?i)\b(?:così|quindi)\b"#, with: "", options: .regularExpression))
+        func vale(_ s: [SchedaFatto]) -> Bool { bene(s) && (!lega || s.contains { bene([$0]) && (!forte || causa($0.citazione) || SceltaFatti.diceIlMotivo($0.citazione)) }) }
         let mie = schede.filter { citate.contains($0.id) }
         if !mie.isEmpty, vale(mie) { return .init(problema: nil, schede: mie.map(\.id)) }
         // "la lastra esterna protegge dai graffi" quando la fonte dice quella interna: un'altra frase che le somiglia meno non la salva
@@ -91,6 +94,7 @@ extension Giro {
         let pezzi = ordine.filter { regge(t, [$0], domanda: l.domanda) >= Self.minimoPezzo }
         for (i, a) in pezzi.enumerated() { for b in pezzi.dropFirst(i + 1) where vale([a, b]) { return .init(problema: nil, schede: [a.id, b.id]) } }
         if lega, let (a, b) = pezzi.enumerated().lazy.flatMap({ i, a in pezzi.dropFirst(i + 1).map { (a, $0) } }).first(where: { bene([$0, $1]) }) { return .init(problema: "unisce due frasi della fonte: che una causi l'altra non lo dice nessuna", schede: [a.id, b.id]) }
+        if forte, let a = (mie + ordine).first(where: { bene([$0]) }) { return .init(problema: "dice che una cosa ne causa un'altra, la fonte no", schede: [a.id]) }
         let restano = mie.isEmpty ? Array(ordine.prefix(1)) : mie
         if !restano.isEmpty, let r = contro(restano) { return .init(problema: r, schede: restano.map(\.id), certo: true) }
         return .init(problema: "le parole sono lontane da quelle della fonte", schede: restano.map(\.id))
