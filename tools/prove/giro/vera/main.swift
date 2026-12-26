@@ -55,7 +55,9 @@ for (i, q) in domande.enumerated() where A.count < 6 || Int(A[5]) == i + 1 {
         if !SceltaFatti.haIlMotivo(scelti, domanda: q) { md += "**Fermato prima del modello:** nelle fonti lette non c'e' il motivo.\n"; print("== \(i + 1). \(q)\nnelle fonti non c'e' il motivo"); if porta != "0" { try salvaCopioni(); continue } }
     }
     if porta == "0" { print("== \(i + 1). \(q)"); for (k, f) in scelti.enumerated() { print("[\(k + 1)] (\(f.title)) \(f.text)") }; continue }
-    let inizio = dir.lavoro ?? Giro.Lavoro(id: "vera-\(i + 1)", seme: 7 + i, domanda: q, fonti: scelti.map { .init(titolo: $0.title, testo: $0.text, url: $0.url) })
+    var inizio = dir.lavoro ?? Giro.Lavoro(id: "vera-\(i + 1)", seme: 7 + i, domanda: q, fonti: scelti.map { .init(titolo: $0.title, testo: $0.text, url: $0.url) })
+    if ProcessInfo.processInfo.environment["AVANTI"] == "1" { inizio.forzata = true }      // come "Vai avanti lo stesso"
+    let partenza = inizio
     let g = Giro(catalogo: catalogo, controllo: ControlloScena(catalogo: catalogo), chiedi: { a, s, p, c in
         let t0 = Date(), (r, n, m) = try await modello(s, p, c)
         scrivi("\n######## \(a): \(n)+\(m) token, \(Int(Date().timeIntervalSince(t0))) s\n--- chiesto\n\(p)\n--- risposto\n\(r)")
@@ -63,7 +65,7 @@ for (i, q) in domande.enumerated() where A.count < 6 || Int(A[5]) == i + 1 {
     }, log: { a, t in scrivi("[\(a)] \(t)") })
     let t0 = Date()
     do {
-        let l = try await g.scrivi(inizio) { try dir.salva($0) }, s = l.scena!, secondi = Int(Date().timeIntervalSince(t0)), schede = Dictionary(uniqueKeysWithValues: (l.schede ?? []).map { ($0.id, $0) })
+        let l = try await g.scrivi(partenza) { try dir.salva($0) }, s = l.scena!, secondi = Int(Date().timeIntervalSince(t0)), schede = Dictionary(uniqueKeysWithValues: (l.schede ?? []).map { ($0.id, $0) })
         print("== \(i + 1). \(q)  (\(secondi) s, durata \(Int(TempiScena.stima(s).durata)) s, dubbi: \(l.dubbi?.count ?? 0))")
         md += "Durata stimata \(Int(TempiScena.stima(s).durata.rounded())) s. Tempo impiegato \(secondi) s. Frasi da controllare: \(l.dubbi?.count ?? 0).\n\n"
         for f in s.frasi {

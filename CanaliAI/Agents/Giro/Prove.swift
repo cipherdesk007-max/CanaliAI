@@ -53,6 +53,8 @@ extension Giro {
         let tutto = Grounding.support(t, fonte)
         return sue.count >= 3 ? min(tutto, Grounding.support(sue.joined(separator: " "), fonte) + 0.1) : tutto
     }
+    /// Parole che dicono "questo causa quello".
+    private static let legame = #"\b(?:perche|poiche|quindi|cosi|percio|per questo|di conseguenza|grazie (?:a|al|alla|ai|agli|alle|allo)|a causa|dovut\w+|caus(?:a|ano|ando|ato|ata)|provoc\w+|cre(?:a|ano|ando|ato)|form(?:ando|ato)|produc\w+|gener(?:a|ano|ando|ato)|rend(?:e|ono|endo)|fa(?:cendo|nno)? (?:si che|diventare)|trasform\w+|reag\w+)\b"#
     static let minimo = 0.45, minimoPezzo = 0.3
 
     /// La frase con le sue schede. Se quelle citate non la reggono si cercano quelle giuste; `problema` = non la regge nessuna.
@@ -63,7 +65,10 @@ extension Giro {
             if let p = Frasi.fuoriFonte(t, [], s.map(\.citazione), domanda: l.domanda).first { return p + (p.contains("altro fatto") ? "" : " che non e' nella fonte") }
             return Self.rovesciata(t, s.map(\.citazione).joined(separator: " "))
         }
-        func vale(_ s: [SchedaFatto]) -> Bool { regge(t, s, domanda: l.domanda) >= Self.minimo && contro(s) == nil }
+        func bene(_ s: [SchedaFatto]) -> Bool { regge(t, s, domanda: l.domanda) >= Self.minimo && contro(s) == nil }
+        // "l'acqua ha reagito creando l'ossido di ferro" quando una frase parla dell'acqua e un'altra dell'ossido: il legame fra le due non lo dice nessuna
+        let lega = ScriptParser.fold(t).range(of: Self.legame, options: .regularExpression) != nil
+        func vale(_ s: [SchedaFatto]) -> Bool { bene(s) && (s.count < 2 || !lega || s.contains { bene([$0]) }) }
         let mie = schede.filter { citate.contains($0.id) }
         if !mie.isEmpty, vale(mie) { return .init(problema: nil, schede: mie.map(\.id)) }
         // "la lastra esterna protegge dai graffi" quando la fonte dice quella interna: un'altra frase che le somiglia meno non la salva
@@ -73,6 +78,7 @@ extension Giro {
         // due frasi insieme valgono solo se ognuna regge un pezzo vero: parole raccolte qua e la' (il colore da una, il ghiaccio da un'altra che parla d'altro) non sono una fonte
         let pezzi = ordine.filter { regge(t, [$0], domanda: l.domanda) >= Self.minimoPezzo }
         for (i, a) in pezzi.enumerated() { for b in pezzi.dropFirst(i + 1) where vale([a, b]) { return .init(problema: nil, schede: [a.id, b.id]) } }
+        if lega, let (a, b) = pezzi.enumerated().lazy.flatMap({ i, a in pezzi.dropFirst(i + 1).map { (a, $0) } }).first(where: { bene([$0, $1]) }) { return .init(problema: "unisce due frasi della fonte: che una causi l'altra non lo dice nessuna", schede: [a.id, b.id]) }
         let restano = mie.isEmpty ? Array(ordine.prefix(1)) : mie
         if !restano.isEmpty, let r = contro(restano) { return .init(problema: r, schede: restano.map(\.id), certo: true) }
         return .init(problema: "le parole sono lontane da quelle della fonte", schede: restano.map(\.id))
