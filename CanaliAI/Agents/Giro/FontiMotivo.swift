@@ -8,7 +8,7 @@ import Foundation
 struct Concetto: Hashable, Sendable {
     var parola: String, radici: [String] = [], nome: String? = nil, colore = false
     /// Con una famiglia nota valgono le sue parole: l'inizio uguale, su parole corte, confonde ("ride" e "riduce", "duro" e "durante").
-    func tocca(_ w: String) -> Bool { radici.isEmpty || parola.count >= 7 && w.count >= 7 ? ScriptParser.sameWord(parola, w) || radici.contains { Self.vale($0, w) } : w == parola || radici.contains { Self.vale($0, w) } }
+    func tocca(_ w: String) -> Bool { radici.isEmpty || parola.count >= 7 && w.count >= 7 ? ScriptParser.sameWord(parola, w) || radici.contains { Self.vale($0, w) } || parola.count >= 7 && w.hasSuffix(parola) : w == parola || radici.contains { Self.vale($0, w) } || parola.count >= 7 && w.hasSuffix(parola) }     // "geomagnetico"
     /// "verd*" = comincia cosi'; senza asterisco la parola intera ("dura" non e' "durante").
     private static func vale(_ r: String, _ w: String) -> Bool { r.hasSuffix("*") ? w.hasPrefix(r.dropLast()) : w == r }
     func dentro(_ w: [String]) -> Bool { w.contains(where: tocca) }
@@ -69,6 +69,19 @@ struct Concetto: Hashable, Sendable {
     evaporazione: evapor*
     ebollizione: bolle bollon* bollir* bollent* ebolliz*
     attrazione: attrae attir* attrag* attraz*
+    terra: terra terrestr*
+    sole: sole solar*
+    luna: luna lunar*
+    mare: mare mari marin*
+    sangue: sangue sanguign* ematic*
+    cuore: cuore cuori cardiac*
+    occhio: occhi occhio ocular*
+    pelle: pelle pelli cutane* epiderm*
+    osso: osso ossa osse*
+    dente: dente denti dental* dentari*
+    stella: stella stelle stellar*
+    naso: naso nasal* nasi
+    foglia: foglia foglie fogliar* fogliam*
     adesione: attacc* aderi* aderen* adesi* incoll* appiccic*
     """.split(separator: "\n").map { r in
         let p = r.split(separator: ":"), testa = p[0].split(separator: " ").map(String.init)
@@ -79,26 +92,51 @@ struct Concetto: Hashable, Sendable {
 
     static func di(_ domanda: String) -> [Concetto] {
         let k = Grounding.keywords(domanda), piene = k.filter { !vuote.contains($0) }
-        return (piene.isEmpty ? k : piene).map { p in
+        return (piene.isEmpty ? k : piene).map(uno)
+    }
+    static func uno(_ p: String) -> Concetto {
             let f = famiglie.first { x in x.radici.contains { vale($0, p) } }
             return Concetto(parola: p, radici: f?.radici ?? [], nome: f?.nome, colore: f?.colore ?? false)
+    }
+
+    /// Che cosa si chiede: il verbo ("resistono"), o quello che sta dopo "e'", "ha", "diventa" ("verdi", "campo magnetico"). nil = si chiede solo come nasce una cosa ("vengono le carie").
+    /// In italiano davanti a un nome c'e' quasi sempre un articolo o una preposizione, davanti a un verbo no.
+    static func fenomeno(_ domanda: String, _ c: [Concetto]) -> Concetto? {
+        let w = ScriptParser.words(domanda), copule: Set<String> = ["e", "sono", "ha", "hanno", "sembra", "sembrano", "diventa", "diventano", "resta", "restano", "appare", "appaiono"]
+        let brevi: Set<String> = ["il", "lo", "la", "l", "i", "gli", "le", "un", "uno", "una", "cosi", "piu", "tanto", "molto", "sempre", "davvero", "non", "di", "colore"], prep: Set<String> = ["di", "del", "dello", "della", "dell", "dei", "degli", "delle", "in", "nel", "nella", "a", "al", "alla", "con", "da", "dal", "dalla", "per", "quando", "se", "come", "su", "sul", "sulla", "d", "sotto", "sopra", "prima", "invece", "e"]
+        func concetto(_ x: String) -> Concetto? { c.first { $0.parola == x } }
+        // "come fa una lente a ingrandire"
+        if w.count > 3, w[0] == "come", ["fa", "fanno"].contains(w[1]), let a = w.indices.dropFirst(3).first(where: { w[$0] == "a" || w[$0] == "ad" }) { if let x = w[(a + 1)...].lazy.compactMap(concetto).first { return x } }
+        if let i = w.indices.dropFirst().first(where: { copule.contains(w[$0]) && !["ci", "si"].contains(w[$0 - 1]) && $0 > 1 }) {
+            let dopo = w[(i + 1)...].drop { brevi.contains($0) }.prefix { !prep.contains($0) }
+            if let x = dopo.reversed().lazy.compactMap(concetto).first { return x }
         }
+        let clitici: Set<String> = ["si", "non", "ci", "ne", "mi", "ti", "vi", "lo"]
+        var trovato: Concetto?
+        for i in w.indices.dropFirst(2) {
+            guard let x = concetto(w[i]), w[i].range(of: #"(?:a|e|ono|ano|iamo)$"#, options: .regularExpression) != nil else { continue }
+            if clitici.contains(w[i - 1]) || concetto(w[i - 1]) != nil && c.first?.parola != w[i] { trovato = x }
+        }
+        // "perche' sudiamo?", "perche' arrossiamo?"
+        return trovato ?? (c.count == 1 && w.count > 1 && w.last == c[0].parola && w[w.count - 2] == "perche" ? c[0] : nil)
     }
 }
 
 /// Quanto una frase risponde a una domanda precisa.
 struct Risposta {
-    let concetti: [Concetto], origine: Bool, nega: Bool
+    let concetti: [Concetto], fine: Concetto?, origine: Bool, nega: Bool
     init(_ domanda: String) {
         concetti = Concetto.di(domanda)
-        origine = concetti.count == 1
+        let f = Concetto.fenomeno(domanda, concetti)
+        fine = f ?? concetti.first
+        origine = f == nil
         nega = ScriptParser.words(domanda).contains { ["non", "mai"].contains($0) }
     }
-    private static let mito = #"\b(?:leggenda|mito|credenza|si credeva|si riteneva|erroneamente|falso|romanzo|film|canzone|album|partito|squadra|stemma|bandiera)\b"#
+    private static let mito = #"\b(?:leggenda|mito|credenza|si credeva|si riteneva|erroneamente|falso|romanzo|film|canzone|album|partito|squadra|stemma|bandiera|simbol\w*|associat[oaie] (?:a|al|alla|con)|come se|puo essere (?:vist|considerat|immaginat|paragonat)[oa])\b"#
     /// Parole che legano causa ed effetto, con quanto sono chiare. `dopo` = l'effetto viene dopo ("la clorofilla RENDE verdi le foglie"); se no sta prima ("le foglie sono verdi PERCHE'...").
     private static let legami: [(re: NSRegularExpression, dopo: Bool, forza: Double)] = [
-        (#"\b(?:perche|poiche|siccome|giacche|dal momento che|visto che|in quanto|dovut[oaie]|dipend(?:e|ono) da\w*|a causa|causat[oaie]|provocat[oaie]|generat[oaie] da\w*|per via|per effetto|grazie a\w*|in seguito a\w*|a seguito|deriva(?:no)? da\w*|(?:e|sono) (?:la |una )?conseguenza)\b"#, false, 1),
-        (#"\b(?:quando|se|attraverso|mediante|tramite|per mezzo|per opera|prodott[oaie] da\w*|avviene|avvengono|con (?:il|la|lo|l|i|le))\b"#, false, 0.6),
+        (#"\b(?:perche|poiche|siccome|giacche|dal momento che|visto che|in quanto|dovut[oaie]|dipend(?:e|ono) da\w*|a causa|causat[oaie]|provocat[oaie]|generat[oaie] da\w*|per via|per effetto|grazie a\w*|in seguito a\w*|a seguito|deriva(?:no)? da\w*|(?:e|sono) (?:la |una )?conseguenza|ha(?:nno)? origine|originat[oaie]|a[d]? opera)\b"#, false, 1),
+        (#"\b(?:quando|attraverso|mediante|tramite|per mezzo|per opera|prodott[oaie] da\w*)\b"#, false, 0.6),
         (#"\b(?:caus(?:a|ano|ando)|provoc(?:a|ano|ando)|rend(?:e|ono|endo)|fa si che|fanno si che|responsabil\w*|di conseguenza|da(?:nno)? origine|determina(?:no|ndo)?|conferi\w*)\b"#, true, 1),
         (#"\b(?:quindi|percio|pertanto|cosi (?:da|che)|in modo (?:da|che)|permett\w*|consent\w*|serv(?:e|ono) (?:a|per)|lo scopo|la funzione|produc(?:e|ono|endo)|genera(?:no|ndo)?|imped\w*|evita\w*|fa(?:nno)?|appa(?:re|iono)|port(?:a|ano|ando) a\w*)\b"#, true, 0.7),
     ].map { (try! NSRegularExpression(pattern: $0.0), $0.1, $0.2) }
@@ -111,7 +149,7 @@ struct Risposta {
     }
     /// Quanto va vicino a rispondere, anche se il motivo non c'e': serve a scegliere quali voci collegate aprire.
     func vicino(_ f: Grounding.Fact, prima: Grounding.Fact? = nil) -> Double {
-        copre(f, prima: prima) * 2 + (concetti.last?.dentro(ScriptParser.content(f.text)) == true ? 0.3 : 0) + (SceltaFatti.diceIlMotivo(f.text) ? 1 : 0) - scarto(f)
+        copre(f, prima: prima) * 2 + (fine?.dentro(ScriptParser.content(f.text)) == true ? 0.3 : 0) + (SceltaFatti.diceIlMotivo(f.text) ? 1 : 0) - scarto(f)
     }
     private func scarto(_ f: Grounding.Fact) -> Double {
         let t = ScriptParser.fold(f.text)
@@ -127,7 +165,7 @@ struct Risposta {
     /// nil = non dice perche' succede proprio quello che si chiede. Il fenomeno deve stare dalla parte dell'effetto, e dalla parte della causa ci deve essere qualcosa che la domanda non dice gia'.
     /// "Le piante verdi producono il cibo" nomina il verde ma non lo spiega.
     func voto(_ f: Grounding.Fact, prima: Grounding.Fact? = nil) -> Double? {
-        guard f.text.count < 330, let fine = concetti.last else { return nil }
+        guard f.text.count < 330, let fine else { return nil }
         let t = ScriptParser.fold(f.text), titolo = ScriptParser.content(f.title), sopra = prima.map { ScriptParser.content($0.text) } ?? []
         let tutte = ScriptParser.content(t)
         guard concetti.contains(where: { $0.dentro(tutte) }), fine.dentro(tutte) || fine.dentro(titolo) else { return nil }
@@ -167,8 +205,9 @@ struct Risposta {
 enum Wikitesto {
     struct Pagina: Sendable { var testo: String, legami: [(detto: String, voce: String)] }
     /// Modelli che nel testo non si vedono; quelli con un valore dentro (misure, formule) lasciano un segno e la frase non si usa: mai un numero perso.
-    private static let invisibili = ["cita", "sfn", "nota", "vedi anche", "senza fonte", "citazione necessaria", "webarchive", "portale", "interprogetto", "controllo di autorit", "collegamenti esterni", "nota disambigua", "tassobox", "p", "s", "f", "nn", "c", "chiarire", "non chiaro", "treccani", "tmp", "infobox", "torna a", "avvisounicode", "dead link", "clear", "div col", "div col end", "references"]
+    private static let invisibili = ["cita", "sfn", "nota", "senza fonte", "citazione necessaria", "webarchive", "portale", "interprogetto", "controllo di autorit", "collegamenti esterni", "nota disambigua", "tassobox", "p", "s", "f", "nn", "c", "chiarire", "non chiaro", "treccani", "tmp", "infobox", "torna a", "avvisounicode", "dead link", "clear", "div col", "div col end", "references"]
     static let segno = "\u{FFFC}"
+    private static let segnoVoce = "\u{E000}"
 
     static func leggi(_ grezzo: String) -> Pagina {
         var s = grezzo.replacingOccurrences(of: #"(?s)<!--.*?-->"#, with: "", options: .regularExpression)
@@ -197,6 +236,9 @@ enum Wikitesto {
         // un segno mai chiuso: quello che viene dopo resta testo, non sparisce mezza pagina
         while pila.count > 1 { let x = pila.removeLast(); if x.tipo != "b" { pila[pila.count - 1].testo += x.testo } }
         s = String(decoding: pila[0].testo, as: UTF8.self)
+        // "Vedi anche: Resistenza agli antibiotici" sotto il titolo di un capitolo: un rimando scelto da chi ha scritto la voce
+        let pezzi = s.components(separatedBy: segnoVoce)
+        if pezzi.count > 2 { for k in stride(from: 1, to: pezzi.count - 1, by: 2) { legami.append((pezzi[k], pezzi[k])) }; s = stride(from: 0, to: pezzi.count, by: 2).map { pezzi[$0] }.joined() }
         for (p, r) in [(#"\[https?://[^\s\]]+ ?([^\]]*)\]"#, "$1"), (#"'{2,5}"#, ""), (#"(?i)<br ?/?>"#, " "), (#"<[^>\n]{1,200}>"#, ""), (#"(?m)^[*#:;]+ *"#, ""), (#"__[A-Z]+__"#, "")] { s = s.replacingOccurrences(of: p, with: r, options: .regularExpression) }
         for (a, z) in [("&nbsp;", " "), ("\u{A0}", " "), ("&ndash;", "–"), ("&mdash;", "—"), ("&minus;", "−"), ("&amp;", "&"), ("&deg;", "°"), ("&lt;", "<"), ("&gt;", ">"), ("&quot;", "\"")] { s = s.replacingOccurrences(of: a, with: z) }
         return Pagina(testo: s, legami: legami.map { (detto: $0.0, voce: $0.1) })
@@ -210,6 +252,7 @@ enum Wikitesto {
     }
     private static func modello(_ t: String) -> String {
         let p = t.split(separator: "|", omittingEmptySubsequences: false).map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }, nome = (p.first ?? "").lowercased()
+        if nome == "vedi anche" { return p.dropFirst().filter { !$0.contains("=") }.map { segnoVoce + $0 + segnoVoce }.joined() }
         if nome == "lang" || nome == "abbr" || nome == "ill", p.count > 1 { return nome == "lang" ? p[p.count - 1] : p[1] }
         if nome.hasPrefix("formatnum:") { return String((p.first ?? "").dropFirst(10)) }
         // {{M|100|ul=°C}}: valore e unita', quando si leggono
@@ -226,7 +269,7 @@ enum Wikitesto {
 
 /// Cerca la frase che risponde quando le fonti lette non ce l'hanno.
 enum Approfondisci {
-    struct Letta: Sendable { var titolo: String, url: String, frasi: [String], legami: [(detto: String, voce: String)] }
+    struct Letta: Sendable { var titolo: String, url: String, frasi: [String], capitoli: [String], legami: [(detto: String, voce: String)] }
     static let massimoRichieste = 4
 
     private struct Risp: Decodable {
@@ -242,26 +285,37 @@ enum Approfondisci {
         return p.sorted { ($0.index ?? 0) < ($1.index ?? 0) }.compactMap { x in
             guard x.ns ?? 0 == 0, let w = x.revisions?.first?.slots.main.content, w.count > 200, w.range(of: #"(?i)\{\{\s*disambigua|#(?:redirect|rinvia)"#, options: .regularExpression) == nil else { return nil }
             let t = Wikitesto.leggi(w), via = x.title.replacingOccurrences(of: " ", with: "_").addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? ""
-            let f = Grounding.sentences(Fiducia.pulisci(t.testo).testo).filter { !$0.contains(Wikitesto.segno) }
-            return f.isEmpty ? nil : Letta(titolo: x.title, url: "https://\(lingua).wikipedia.org/wiki/" + via, frasi: Array(f.prefix(400)), legami: t.legami)
+            var frasi: [String] = [], capitoli: [String] = [], capitolo = "", corpo = ""
+            func chiudi() { let f = Grounding.sentences(corpo).filter { !$0.contains(Wikitesto.segno) }; frasi += f; capitoli += f.map { _ in capitolo }; corpo = "" }
+            for riga in Fiducia.pulisci(t.testo).testo.split(whereSeparator: \.isNewline) {
+                guard riga.hasPrefix("=") else { corpo += riga + "\n"; continue }
+                chiudi(); capitolo = riga.trimmingCharacters(in: CharacterSet(charactersIn: "= "))
+                if ["note", "bibliografia", "voci correlate", "altri progetti", "collegamenti esterni", "nella cultura di massa"].contains(capitolo.lowercased()) { corpo = ""; break }
+            }
+            chiudi()
+            return frasi.isEmpty ? nil : Letta(titolo: x.title, url: "https://\(lingua).wikipedia.org/wiki/" + via, frasi: Array(frasi.prefix(400)), capitoli: Array(capitoli.prefix(400)), legami: t.legami)
         }
     }
     static func ricerca(_ parole: String) -> [String: String] { ["generator": "search", "gsrsearch": String(parole.prefix(200)), "gsrlimit": "8"] }
 
-    /// Le parole da cercare, in ordine: soggetto e fenomeno come li dice la domanda, poi il fenomeno col suo nome.
+    /// Le parole da cercare, in ordine: soggetto e fenomeno col suo nome ("batteri resistenza antibiotici"), poi le parole della domanda.
     static func ricerche(_ domanda: String) -> [String] {
-        let c = Concetto.di(domanda)
-        guard let u = c.last else { return [] }
-        let a = c.map(\.parola).joined(separator: " ") + (u.colore ? " colore" : c.count == 1 ? " causa formazione" : "")
-        var b = [String]()
-        if let n = u.nome, !ScriptParser.fold(n).hasPrefix(ScriptParser.fold(u.parola).prefix(5)) || c.count > 1 { b = c.dropLast().map(\.parola) + [n] + (u.colore ? ["pigmento"] : []) }
-        let due = b.isEmpty ? c.map(\.parola).joined(separator: " ") + " perché" : b.joined(separator: " ")
-        return a == due ? [a] : [a, due]
+        let r = Risposta(domanda)
+        guard let u = r.fine else { return [] }
+        let dette = r.concetti.map(\.parola)
+        let nomi = r.concetti.map { !r.origine && $0 == u && !$0.colore ? $0.nome ?? $0.parola : $0.parola }
+        let a = nomi + (u.colore ? ["colore"] : []), b = dette + (u.colore ? ["pigmento"] : r.origine ? ["causa"] : a == dette ? ["perché"] : [])
+        return a == b ? [a.joined(separator: " ")] : [a.joined(separator: " "), b.joined(separator: " ")]
     }
 
     /// Le voci da aprire: quelle collegate dalle frasi che vanno piu' vicino alla risposta.
     static func collegate(_ p: [Letta], _ r: Risposta, gia: Set<String>) -> [String] {
         var punti: [String: Double] = [:]
+        // una voce che porta nel nome due cose della domanda ("Resistenza agli antibiotici") e' quella che si cerca, dovunque sia citata
+        for x in p { for l in x.legami {
+            let w = ScriptParser.content(l.voce), n = r.concetti.filter { $0.dentro(w) }.count, voce = l.voce.prefix(1).uppercased() + l.voce.dropFirst()
+            if n >= 2 || n == 1 && w.count <= 2 && r.fine?.dentro(w) == true && r.fine?.colore != true, !gia.contains(ScriptParser.fold(voce)), !p.contains(where: { $0.titolo == voce }) { punti[voce] = Double(n * 8 - w.count) }
+        } }
         for x in p {
             var fatti: [Grounding.Fact] = []
             for (i, s) in x.frasi.enumerated() { fatti.append(.init(title: Grounding.cleanTitle(x.titolo), text: s, article: 0, index: i, url: x.url)) }
@@ -287,9 +341,12 @@ enum Approfondisci {
             let f = x.frasi.enumerated().map { Grounding.Fact(title: Grounding.cleanTitle(x.titolo), text: $1, article: n, index: $0, url: x.url, da: da) }
             guard !SceltaFatti.opere(f).contains(n) else { continue }
             var tieni: Set<Int> = []
-            for m in r.migliori(f).prefix(3) { tieni.formUnion((max(0, m.i - 1)...min(f.count - 1, m.i + 2))) }
+            // il titolo del capitolo dice di che si parla: "Resistenza" dentro la voce "Antibiotico"
+            let conCapitolo = f.enumerated().map { k, y in Grounding.Fact(title: y.title + " " + x.capitoli[k], text: y.text, article: y.article, index: y.index, url: y.url) }
+            for m in r.migliori(conCapitolo).prefix(3) { tieni.formUnion((max(0, m.i - 1)...min(f.count - 1, m.i + 2))) }
             guard !tieni.isEmpty else { continue }
-            out += tieni.sorted().map { f[$0] }; n += 1
+            let nuda = !r.migliori(f).isEmpty
+            out += tieni.sorted().map { k in nuda || x.capitoli[k].isEmpty ? f[k] : .init(title: f[k].title + " (" + x.capitoli[k] + ")", text: f[k].text, article: n, index: k, url: f[k].url, da: da) }; n += 1
         }
         return out
     }
@@ -311,7 +368,7 @@ enum Approfondisci {
             if trovata() { break }
             let gia = Set((lette.map(\.titolo) + libreria.map(\.title)).map(ScriptParser.fold))
             // la voce del fenomeno e quelle a cui rimandano le frasi piu' vicine
-            let c = collegate(lette, r, gia: gia) + [r.concetti.last?.nome].compactMap { $0 }.map { $0.prefix(1).uppercased() + $0.dropFirst() }.filter { !gia.contains(ScriptParser.fold($0)) }
+            let c = collegate(lette, r, gia: gia) + [r.fine?.nome].compactMap { $0 }.map { $0.prefix(1).uppercased() + $0.dropFirst() }.filter { !r.origine && !gia.contains(ScriptParser.fold($0)) }
             if !c.isEmpty { await aggiungi(["titles": c.reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }.joined(separator: "|"), "redirects": "1"]) }
             if trovata() { break }
         }

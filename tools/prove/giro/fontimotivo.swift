@@ -35,3 +35,10 @@ func provaFontiMotivo() async {
     let mie = Array(Approfondisci.ricerche("Perché le foglie sono verdi?"))
     ok("ricerche: soggetto e fenomeno, poi il fenomeno col suo nome", mie.first == "foglie verdi colore" && mie.count == 2 && mie[1].contains("pigmento"), "\(mie)")
 }
+func provaDomande() {
+    for (q, f) in [("Perché le foglie sono verdi?", "verdi"), ("Perché i batteri resistono agli antibiotici?", "resistono"), ("Perché la Terra ha un campo magnetico?", "magnetico"), ("Perché l'olio non si mescola con l'acqua?", "mescola"), ("Come fa una lente a ingrandire?", "ingrandire"),
+                   ("Perché il virus dell'influenza cambia ogni anno?", "cambia"), ("Perché il metallo sembra più freddo del legno?", "freddo"), ("Perché l'aria umida pesa meno?", "pesa"), ("Perché la febbre alza la temperatura del corpo?", "alza")] {
+        ok("che cosa si chiede: \(f)", Risposta(q).fine?.parola == f && !Risposta(q).origine, "\(Risposta(q).fine?.parola ?? "nil") \(Risposta(q).concetti.map(\.parola))")
+    }
+    for q in ["Come si formano le nuvole?", "Perché ci vengono i crampi?", "Perché esistono i fusi orari?"] { ok("si chiede come nasce: \(q)", Risposta(q).origine, "\(Risposta(q).fine?.parola ?? "")") }
+}
