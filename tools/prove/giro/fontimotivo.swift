@@ -36,6 +36,10 @@ func provaFontiMotivo() async {
     ok("ricerche: soggetto e fenomeno, poi il fenomeno col suo nome", mie.first == "foglie verdi colore" && mie.count == 2 && mie[1].contains("pigmento"), "\(mie)")
 }
 func provaDomande() {
+    let v = Risposta("Come fanno gli uccelli a volare?"), film = [Grounding.Fact(title: "Anche gli uccelli uccidono", text: "Anche gli uccelli uccidono è un film del regista Robert Altman.", article: 0, index: 0, url: ""), .init(title: "Anche gli uccelli uccidono", text: "Il giovane costruisce ali da uccelli che gli permettono di volare sopra lo stadio.", article: 0, index: 1, url: "")]
+    ok("un film non spiega", v.migliori(film).isEmpty)
+    let z = Risposta("Perché le zanzare pungono?"), frase = "Le zanzare pungono perché le femmine hanno bisogno delle proteine del sangue per le uova."
+    ok("si smette di cercare solo nella voce giusta", z.trovata([.init(title: "Zanzara", text: frase, article: 0, index: 3, url: "")]) && !z.trovata([.init(title: "Chikungunya", text: frase, article: 0, index: 3, url: "")]))
     let rb = Risposta("Perché i batteri resistono agli antibiotici?"), virus = Grounding.Fact(title: "Virus (Resistenza)", text: "La resistenza dei virus ai farmaci è dovuta alla rapidità con cui cambiano.", article: 0, index: 0, url: ""), batt = Grounding.Fact(title: "Batterio (Resistenza)", text: "La resistenza dei batteri ai farmaci è dovuta alla rapidità con cui cambiano.", article: 0, index: 0, url: "")
     ok("la stessa cosa in un altro soggetto vale meno", (rb.voto(batt) ?? 0) > (rb.voto(virus) ?? 0) + 0.5, "\(rb.voto(batt) ?? 0) \(rb.voto(virus) ?? 0)")
     ok("parole simili", Concetto.simile("metallo", "metalli") && !Concetto.simile("metallo", "meta") && Concetto.di("Come fanno gli uccelli a volare?").map(\.parola) == ["uccelli", "volare"], "\(Concetto.di("Come fanno gli uccelli a volare?").map(\.parola))")

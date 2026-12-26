@@ -296,11 +296,12 @@ enum SceltaFatti {
     static func continua(_ t: String) -> Bool { appesa(t) || ScriptParser.fold(t).range(of: #"\b(?:cosi|pertanto|dunque|tale|tali|quest[oaie] (?:fenomeno|process\w+|motivo|effetto|reazion\w+))\b"#, options: .regularExpression) != nil }
     /// Film, canzoni, romanzi: "Bianca come la neve e' un film" non spiega la neve.
     static func opere(_ l: [Grounding.Fact]) -> Set<Int> {
-        Set(l.filter { $0.index == 0 && ScriptParser.fold($0.text).range(of: #"\be (?:un|una|il|la|l['’]|stat[oa] un[ao]?) ?(?:\w+ ){0,2}(?:film|romanzo|racconto|fiaba|album|singolo|brano|canzone|videogioco|fumetto|manga|anime|serie|dipinto|gruppo musicale|libro|programma televisivo)\b"#, options: .regularExpression) != nil }.map(\.article))
+        Set(l.filter { $0.index == 0 && ScriptParser.fold($0.text).range(of: #"\be (?:un|una|il|la|l['’]|stat[oa] un[ao]?) ?(?:\w+ ){0,2}(?:film|romanzo|racconto|fiaba|album|singolo|brano|canzone|videogioco|fumetto|manga|anime|serie|dipinto|gruppo musicale|libro|programma|app|software|applicazione)\b"#, options: .regularExpression) != nil }.map(\.article))
     }
+    static func chiedeOpere(_ domanda: String) -> Bool { ScriptParser.fold(domanda).range(of: #"\b(?:film|romanz\w+|libr[oi]|canzon[ei]|serie|giochi?|videogioc\w+|album|dipint[oi]|quadr[oi])\b"#, options: .regularExpression) != nil }
     /// Le pagine che parlano della cosa chiesta: nel titolo, o all'inizio della prima frase ("La cipolla e' una pianta..." nella pagina "Allium cepa"). Quelle scelte dalla persona valgono sempre.
     static func pagineGiuste(_ l: [Grounding.Fact], domanda: String) -> Set<Int> {
-        let k = Grounding.keywords(domanda), no = ScriptParser.fold(domanda).range(of: #"\b(?:film|romanz\w+|libr[oi]|canzon[ei]|serie|giochi?|videogioc\w+|album|dipint[oi]|quadr[oi])\b"#, options: .regularExpression) == nil ? opere(l) : []
+        let k = Grounding.keywords(domanda), no = chiedeOpere(domanda) ? [] : opere(l)
         func nomina(_ t: String) -> Bool { let w = ScriptParser.content(t); return k.contains { x in w.contains { ScriptParser.sameWord(x, $0) } } }
         return Set(l.filter { f in f.pertinente || f.da?.tipo == .utente || !no.contains(f.article) && (nomina(f.title) || f.index == 0 && nomina(f.text.split(separator: " ").prefix(5).joined(separator: " "))) }.map(\.article))
     }
@@ -370,7 +371,7 @@ enum SceltaFatti {
         var l = prima, s = scegli(l, domanda: domanda, limite: limite)
         guard chiedeIlMotivo(domanda) else { return (l, s) }
         let r = Risposta(domanda)
-        if (r.migliori(l).first?.voto ?? 0) < Risposta.ottima {
+        if !r.trovata(l) {
             await dillo("nelle fonti trovate non c'e' la frase che risponde: cerco le voci collegate")
             let n = await Approfondisci.cerca(domanda, libreria: l, rete: rete)
             if !n.isEmpty { l += n; s = scegli(l, domanda: domanda, limite: limite); await dillo("trovato in: " + n.map(\.title).reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }.joined(separator: ", ")) }

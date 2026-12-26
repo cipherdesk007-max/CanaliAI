@@ -127,12 +127,13 @@ struct Concetto: Hashable, Sendable {
 
 /// Quanto una frase risponde a una domanda precisa.
 struct Risposta {
-    let concetti: [Concetto], fine: Concetto?, origine: Bool, nega: Bool
+    let concetti: [Concetto], fine: Concetto?, origine: Bool, nega: Bool, diOpere: Bool
     init(_ domanda: String) {
         concetti = Concetto.di(domanda)
         let f = Concetto.fenomeno(domanda, concetti)
         fine = f ?? concetti.first
         origine = f == nil
+        diOpere = SceltaFatti.chiedeOpere(domanda)
         nega = ScriptParser.words(domanda).contains { ["non", "mai"].contains($0) }
     }
     /// Di chi si chiede: la prima cosa nominata che non e' il fenomeno.
@@ -203,16 +204,25 @@ struct Risposta {
         guard meglio > 0 else { return nil }
         // la voce della cosa chiesta vale di piu'; quella di un'altra cosa ("Te'" per le foglie verdi) solo se la frase nomina tutto quello che si chiede
         let nelTitolo = concetti.filter { $0.dentro(titolo) }.count
-        let v = meglio - scarto(f) + (nelTitolo > 0 ? min(0.4, 0.2 * Double(nelTitolo)) : concetti.count > 1 && concetti.allSatisfy { $0.dentro(tutte) } ? 0 : concetti.count > 1 ? -0.5 : -1)
+        let v = meglio - scarto(f) + (nelTitolo > 0 ? min(0.4, 0.2 * Double(nelTitolo)) : concetti.count > 1 && concetti.allSatisfy { $0.dentro(tutte) } ? -0.3 : concetti.count > 1 ? -0.5 : -1)
             - (soggetto.map { $0.dentro(tutte) || $0.dentro(titolo) || $0.dentro(sopra) } ?? true ? 0 : concetti.contains { c in c.dentro(ScriptParser.content(String(f.title.prefix { $0 != "(" }))) } ? 0.25 : 0.6)     // spiega la stessa cosa di un altro: i virus per i batteri. Meno grave nella voce di una delle cose chieste: "Verde" dice "le piante", "Odore" non nomina il naso
         return v >= Self.basta ? v : nil
     }
     func risponde(_ f: Grounding.Fact, prima: Grounding.Fact? = nil) -> Bool { voto(f, prima: prima) != nil }
     /// Le frasi che rispondono, la migliore per prima, con la loro posizione.
     func migliori(_ l: [Grounding.Fact]) -> [(i: Int, voto: Double)] {
-        l.indices.compactMap { i -> (i: Int, voto: Double)? in
+        let no = diOpere ? [] : SceltaFatti.opere(l)
+        return l.indices.compactMap { i -> (i: Int, voto: Double)? in
+            no.contains(l[i].article) ? nil :
             voto(l[i], prima: Self.prima(l, i)).map { (i, $0) }
         }.sorted { $0.voto != $1.voto ? $0.voto > $1.voto : $0.i < $1.i }
+    }
+    /// Si puo' smettere di cercare: una frase risponde bene, e viene dalla voce di una delle cose chieste. La storia di un'altra malattia che nomina le zanzare non basta. Una voce aperta perche' la cita la frase piu' vicina ("Clorofilla" per le foglie verdi) vale lo stesso.
+    func trovata(_ l: [Grounding.Fact], collegate: Bool = false) -> Bool {
+        migliori(l).contains { m in
+            let w = ScriptParser.content(l[m.i].title)
+            return m.voto >= Self.ottima && collegate || m.voto >= Self.ottima && 2 * w.filter { x in concetti.contains { $0.tocca(x) } }.count >= w.count
+        }
     }
     static func prima(_ l: [Grounding.Fact], _ i: Int) -> Grounding.Fact? { i > 0 && l[i - 1].article == l[i].article && l[i - 1].index == l[i].index - 1 ? l[i - 1] : nil }
 }
@@ -393,7 +403,7 @@ enum Approfondisci {
         guard !r.concetti.isEmpty else { return [] }
         var lette: [Letta] = [], richieste = 0, chiesti: Set<String> = []
         let base = (libreria.map(\.article).max() ?? -1) + 1
-        func trovata() -> Bool { (r.migliori(utili(lette, r, da: base)).first?.voto ?? 0) >= Risposta.ottima }
+        func trovata(_ collegate: Bool) -> Bool { r.trovata(utili(lette, r, da: base), collegate: collegate) }
         func aggiungi(_ cosa: [String: String]) async {
             guard richieste < massimoRichieste, !Task.isCancelled else { return }
             richieste += 1
@@ -404,14 +414,14 @@ enum Approfondisci {
         }
         for q in ricerche(domanda) {
             await aggiungi(ricerca(q))
-            if trovata() { break }
+            if trovata(false) { break }
             let gia = Set((lette.map(\.titolo) + libreria.map(\.title)).map(ScriptParser.fold))
             // la voce del soggetto e quella del fenomeno, chieste per nome (un nome che non c'e' non costa niente), e quelle a cui rimandano le frasi piu' vicine
             let nomi = r.concetti.prefix(1).flatMap { singolari($0.parola) } + (r.origine ? [] : [r.fine?.nome ?? ""])
             let c = (collegate(lette, r, gia: gia) + nomi.filter { !$0.isEmpty }.map { $0.prefix(1).uppercased() + $0.dropFirst() }.filter { !gia.contains(ScriptParser.fold($0)) && !chiesti.contains($0) }).reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }
             chiesti.formUnion(c)
             if !c.isEmpty { await aggiungi(["titles": c.joined(separator: "|"), "redirects": "1"]) }
-            if trovata() { break }
+            if trovata(true) { break }
         }
         return utili(lette, r, da: base)
     }
