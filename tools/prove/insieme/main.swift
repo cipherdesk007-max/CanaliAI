@@ -203,6 +203,56 @@ if CommandLine.arguments.count == 5, CommandLine.arguments[1] == "--telefono" {
     exit(l.d.coda.allSatisfy(\.finito) ? 0 : 1)
 }
 
+// prova --giro DOCUMENTI CASA SCENA LAVORO TELEFONO: uno Short vero del giro nuovo. Decisioni, file e confronto sono il codice dell'app; il disegno del telefono e'
+// quello di vera/telefono_finto.py, gia' fatto (qui un solo Chrome per volta, e lo usa il Mac), consegnato col passo a cui era stato disegnato (PASSO = altri secondi a fotogramma).
+if CommandLine.arguments.count == 7, CommandLine.arguments[1] == "--giro" {
+    let a = CommandLine.arguments.map { URL(fileURLWithPath: $0) }
+    func esegui(_ c: String, _ x: [String]) -> Data {
+        let p = Process(), o = Pipe()
+        p.executableURL = URL(fileURLWithPath: c); p.arguments = x; p.standardOutput = o
+        guard (try? p.run()) != nil else { return Data() }
+        let d = o.fileHandleForReading.readDataToEndOfFile(); p.waitUntilExit(); return d
+    }
+    func sha(_ u: URL) -> String? { String(decoding: esegui("/usr/bin/sha256sum", [u.path]), as: UTF8.self).split(separator: " ").first.map(String.init) }
+    func bgra(_ u: URL, _ filtro: String) -> [UInt8] { [UInt8](esegui("/usr/bin/ffmpeg", ["-v", "error", "-i", u.path, "-vf", filtro, "-frames:v", "1", "-f", "rawvideo", "-pix_fmt", "bgra", "-"])) }
+    struct Lavoro: Decodable { var titolo: String, quadri: Int, atti: [LavoroAtti.Atto] }
+    let passo = ProcessInfo.processInfo.environment["PASSO"].flatMap(Double.init), tel = a[6], lav = try! JSONDecoder().decode(Lavoro.self, from: Data(contentsOf: a[5].appendingPathComponent("lavoro.json")))
+    let file = ["scena.json", "tempi.json"].map { ($0, try! Data(contentsOf: a[5].appendingPathComponent($0))) }
+    let l = LavoriInsieme(casa: a[3], documenti: a[2], impronta: sha), scena = try! l.pubblicaScena(a[4]), inizio = Date()
+    func dico(_ s: String) { print(String(format: "%6.0f s  ", Date().timeIntervalSince(inizio)) + s) }
+    l.diario = { dico($0) }
+    var v = VideoInCoda(id: "short", impronta: "1", titolo: lav.titolo, atti: lav.atti.map { AttoVideo(n: $0.n, da: $0.da, a: $0.a) })
+    v.giro = true
+    try! l.aggiungi(v, file: Dictionary(uniqueKeysWithValues: file)) { q in
+        LavoroAtti(id: q.lavoro, titolo: q.titolo, formato: "vertical", scena: scena, campioni: 8, quadri: lav.quadri, spec: nil, giro: .init(scena: sha(a[5].appendingPathComponent("scena.json"))!, tempi: sha(a[5].appendingPathComponent("tempi.json"))!),
+                   rms: [], basso: [], atti: lav.atti)
+    }
+    l.corretto("short", Data("{}".utf8))
+    var mano: (s: SceltaAtto, fine: Date, sec: Double)?, frase = "", visto = false
+    while let v = l.d.video("short"), !v.finito || !v.daProvare.isEmpty {
+        var m = l.momento(macPuo: true, uguali: true)
+        visto = visto || m.vivo
+        m.telefonoLibero = mano == nil && visto; m.telefonoDisegna = true
+        if mano == nil, let x = v.daProvare.first {
+            let q = Atti.diProva(x), mio = bgra(tel.appendingPathComponent(String(format: "f%05d.png", x.da + q)), "null"), suo = bgra(l.file(v, x.n), "select=eq(n\\,\(q)),scale=in_color_matrix=bt709:in_range=tv:flags=bicubic+accurate_rnd+full_chroma_int")
+            l.confrontato(SceltaAtto(id: v.id, n: x.n), ProvaUguali.giudicaAtto(mio.count == 1080 * 1920 * 4 && suo.count == mio.count ? ProvaUguali.differenza(mio, suo, larga: 1080, alta: 1920, rigaA: 4320, rigaB: 4320) : nil))
+            continue
+        }
+        if let s = l.giro(m), let x = v.atti.first(where: { $0.n == s.n }) {
+            let ogni = passo ?? Double(try! String(contentsOf: tel.appendingPathComponent(String(format: "%03d.secondi", s.n)), encoding: .utf8))!
+            mano = (s, Date().addingTimeInterval(ogni * Double(x.quadri)), ogni * Double(x.quadri))
+        }
+        let f = l.d.chiFaCosa(m), t = "telefono: \(f.telefono) | Mac: \(f.mac)".replacingOccurrences(of: "[0-9]+ ?%", with: "", options: .regularExpression)
+        if t != frase { frase = t; dico(t) }
+        if let (s, fine, sec) = mano, Date() >= fine, let v = l.d.video(s.id) {
+            try! fm.copyItem(at: tel.appendingPathComponent(String(format: "%03d.mp4", s.n)), to: l.provvisorio(v, s.n)); try! l.disegnato(s, secondi: sec); mano = nil
+        }
+        usleep(300_000)
+    }
+    for x in l.d.video("short")!.atti { print("ATTO \(x.n) \(x.di!.rawValue) \(l.file(l.d.video("short")!, x.n).path)") }
+    exit(0)
+}
+
 print("== atti")
 do {
     let a = Atti.dividi(durate: [2, 2.51, 3, 3.33, 4, 1], minimo: 6), q = Atti.quadri([2, 2.51, 3, 3.33, 4, 1]).reduce(0, +)

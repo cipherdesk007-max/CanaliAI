@@ -122,7 +122,7 @@ final class Insieme: ObservableObject {
         let m = momento(), r = lavori.d.chiFaCosa(m)
         let t = dietro ? "in pausa: l'app non era davanti" : confronto ?? (r.telefono == "libero" ? (store?.busy ?? "libero") : r.telefono)
         if telefono != t { telefono = t }
-        let x = MacStudio.shared.modo == .telefono ? "non usato: hai scelto solo l'iPhone" : !Self.guida ? "programma da aggiornare" : macAtti.map { $0.pronto ? r.mac : $0.motivo ?? "non e' pronto" } ?? r.mac
+        let x = MacStudio.shared.modo == .telefono ? "non usato: hai scelto solo l'iPhone" : !Self.guida ? "programma da aggiornare" : macAtti.map { $0.pronto ? ($0.giro != true && lavori.d.coda.contains { $0.giro == true && !$0.finito } ? "programma da aggiornare: gli Short che spiegano li disegna il telefono" : r.mac) : $0.motivo ?? "non e' pronto" } ?? r.mac
         if mac != x { mac = x }
         let c = lavori.d.coda.map { v in Riga(id: v.id, titolo: v.prova ? "Prova delle immagini" : v.titolo, frase: lavori.d.frase(v, m), fatto: Double(v.fatti) / Double(max(1, v.quadri)), fermo: v.fermo) }
         if coda != c { coda = c }
