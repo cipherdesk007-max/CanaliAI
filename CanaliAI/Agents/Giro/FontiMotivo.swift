@@ -82,6 +82,7 @@ struct Concetto: Hashable, Sendable {
     stella: stella stelle stellar*
     naso: naso nasal* nasi
     foglia: foglia foglie fogliar* fogliam*
+    sfericità: rotond* tond* sfera sfere sferic*
     adesione: attacc* aderi* aderen* adesi* incoll* appiccic*
     """.split(separator: "\n").map { r in
         let p = r.split(separator: ":"), testa = p[0].split(separator: " ").map(String.init)
@@ -138,7 +139,7 @@ struct Risposta {
         (#"\b(?:perche|poiche|siccome|giacche|dal momento che|visto che|in quanto|dovut[oaie]|dipend(?:e|ono) da\w*|a causa|causat[oaie]|provocat[oaie]|generat[oaie] da\w*|per via|per effetto|grazie a\w*|in seguito a\w*|a seguito|deriva(?:no)? da\w*|(?:e|sono) (?:la |una )?conseguenza|ha(?:nno)? origine|originat[oaie]|a[d]? opera)\b"#, false, 1),
         (#"\b(?:quando|attraverso|mediante|tramite|per mezzo|per opera|prodott[oaie] da\w*)\b"#, false, 0.6),
         (#"\b(?:caus(?:a|ano|ando)|provoc(?:a|ano|ando)|rend(?:e|ono|endo)|fa si che|fanno si che|responsabil\w*|di conseguenza|da(?:nno)? origine|determina(?:no|ndo)?|conferi\w*)\b"#, true, 1),
-        (#"\b(?:quindi|percio|pertanto|cosi (?:da|che)|in modo (?:da|che)|permett\w*|consent\w*|serv(?:e|ono) (?:a|per)|lo scopo|la funzione|produc(?:e|ono|endo)|genera(?:no|ndo)?|imped\w*|evita\w*|fa(?:nno)?|port(?:a|ano|ando) a\w*)\b"#, true, 0.7),
+        (#"\b(?:quindi|percio|pertanto|cosi (?:da|che)|in modo (?:da|che)|permett\w*|consent\w*|serv(?:e|ono) (?:a|per)|lo scopo|la funzione|produc(?:e|ono|endo)|genera(?:no|ndo)?|imped\w*|evita\w*|fa(?:nno)? (?=\w+(?:are|ere|ire)\b)|fino a (?=\w+(?:are|ere|ire)\b)|port(?:a|ano|ando) a\w*)\b"#, true, 0.7),
     ].map { (try! NSRegularExpression(pattern: $0.0), $0.1, $0.2) }
 
     /// 0...1: quante cose della domanda ci sono, nella frase o (un po' meno) nel titolo e nella frase di cui e' il seguito.

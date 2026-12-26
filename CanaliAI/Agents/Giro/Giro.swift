@@ -46,11 +46,13 @@ struct Giro: Sendable {
         var senzaImmagine: [String]? = nil
         /// Frase -> perche' la sua immagine e' semplice. C'e' solo se nell'insieme il video non fa vedere abbastanza la cosa mentre succede: allora il pilota automatico non pubblica.
         var immaginiSemplici: [String: String]? = nil
-        /// Ogni frase con un fatto poggia su una frase della fonte ed e' passata al controllo: solo cosi' il pilota automatico puo' pubblicare.
-        var tutteProvate: Bool {
-            guard forzata != true, (immaginiSemplici ?? [:]).isEmpty, let s = scena, let c = citate, let d = dubbi, d.isEmpty, !s.frasi.isEmpty else { return false }
+        /// Ogni frase con un fatto poggia su una frase della fonte ed e' passata al controllo.
+        var fattiProvati: Bool {
+            guard forzata != true, let s = scena, let c = citate, let d = dubbi, d.isEmpty, !s.frasi.isEmpty else { return false }
             return s.frasi.allSatisfy { Giro.dice($0.testo).isEmpty || !(c[$0.id] ?? []).isEmpty }
         }
+        /// Fatti provati e immagini che fanno vedere la cosa mentre succede: solo cosi' il pilota automatico puo' pubblicare.
+        var tutteProvate: Bool { fattiProvati && (immaginiSemplici ?? [:]).isEmpty }
         init(id: String, seme: Int, domanda: String, fonti: [Fonte]) { self.id = id; self.seme = seme; self.domanda = domanda; self.fonti = fonti }
     }
     struct Fonte: Codable, Hashable, Sendable {

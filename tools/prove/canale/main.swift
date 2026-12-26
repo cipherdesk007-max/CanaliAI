@@ -148,6 +148,7 @@ if CommandLine.arguments.count > 2 {     // contro il finto YouTube di finto_you
     var x = c; x.factsChecked = nil; prova(!sola(x).ok && sola(x).perche.contains("fatti") && store.dubbi(x).contains { $0.contains("fatti") }, "fatti non controllati: aspetta te e lo dice")
     x = c; x.fiction = true; prova(!sola(x).ok && !store.decisione(x, .utente).ok, "finzione: mai da sola, e la conferma sempre una persona")
     x.approvato = store.impronta(x); prova(sola(x) == .si, "finzione confermata: si carica"); x.youtubeTitle += "!"; prova(!sola(x).ok, "finzione cambiata dopo la conferma: si richiede")
+    x = c; x.immaginiSemplici = true; prova(!sola(x).ok && sola(x).perche.contains("semplici") && store.dubbi(x).contains { $0.contains("semplici") }, "immagini semplici: il pilota non pubblica e dice perche'")
     x = c; x.shots[1].media = ["Esempi/a.jpg"]; prova(sola(x).perche.contains("immagini"), "immagini tue: aspetta te")
     x = c; x.voto = -1; prova(sola(x).perche.contains("pollice") && Pubblicazione.consiglio(x) != nil, "bocciato da te: fermo")
     x = c; x.shots = ScriptParser.template.map { Shot(narration: $0) }; prova((!sola(x).ok && !store.decisione(x, .utente).ok), "frasi fisse: mai, nemmeno se lo chiedi")

@@ -137,7 +137,7 @@ extension AppStore {
         let crediti = Self.catalogoGiro?.crediti(s) ?? []
         p.crediti = crediti.isEmpty ? nil : crediti
         p.description = Attribuzioni.unisci(p.description, crediti)
-        p.factsChecked = l.tutteProvate      // il pilota automatico pubblica solo se passano tutte
+        p.factsChecked = l.fattiProvati      // il pilota automatico pubblica solo se passano tutte
         p.immaginiSemplici = (l.immaginiSemplici ?? [:]).isEmpty ? nil : true
     }
 
@@ -168,8 +168,10 @@ extension AppStore {
         await preparaScheda(p.id)
         guard !Task.isCancelled else { return }
         let dubbi = cartellaGiro(p.id)?.lavoro?.dubbi?.count ?? 0, pronta = schedaPronta(p.id)
+        let quante = cartellaGiro(p.id)?.lavoro?.immaginiSemplici?.count ?? 0
+        let figure: String = quante == 0 ? "" : " Frasi con un'immagine semplice: \(quante), nella scheda c'e' scritto quali e perche'. Questo video il pilota automatico non lo pubblica."
         chat.post((pronta ? "La scheda e' pronta: apri il video, tocca una figura per cambiarla, \"Senti\" per la voce, \"Fallo\" per girarlo." : "Il copione c'e', le figure non ancora: apri il video e tocca \"Prepara le figure\".")
-                  + (dubbi > 0 ? " Frasi da controllare, segnate nella scheda: \(dubbi)." : "") + (cartellaGiro(p.id)?.lavoro?.immaginiSemplici.flatMap { $0.isEmpty ? nil : " \($0.count) frasi hanno un'immagine semplice: nella scheda c'e' scritto quali e perche'. Questo video il pilota automatico non lo pubblica." } ?? "") + (SchedeGiro.shared.avviso[p.id].map { " " + $0 } ?? ""),
+                  + (dubbi > 0 ? " Frasi da controllare, segnate nella scheda: \(dubbi)." : "") + figure + (SchedeGiro.shared.avviso[p.id].map { " " + $0 } ?? ""),
                   projectId: p.id, image: pronta ? "Giri/\(p.id.uuidString)/I1.jpg" : nil)
     }
     func schedaPronta(_ id: UUID) -> Bool {
@@ -230,7 +232,7 @@ extension AppStore {
         guard busy == nil, let c = cartellaGiro(id), var l = c.lavoro else { return }     // intanto un altro passo riscriverebbe il file
         l.dubbi?[frase] = nil
         try? c.salva(l)
-        modifica(id) { $0.factsChecked = l.tutteProvate }
+        modifica(id) { $0.factsChecked = l.fattiProvati }
         SchedeGiro.shared.giro += 1
     }
     /// L'occhio: che cosa si riconosce nelle figure, senza sapere il titolo. Informa, non boccia.

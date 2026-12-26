@@ -53,7 +53,7 @@ for (i, q) in domande.enumerated() where A.count < 6 || Int(A[5]) == i + 1 {
         (libreria, scelti) = await SceltaFatti.raccogli(libreria, domanda: q, catalogo: catalogo, limite: MetodoFrasi.fonti, rete: rete, dillo: { print("   (\($0))") }, altre: { await Fonti.cerca(tema: $0, lingua: "it", rete: rete, secondi: 1200).fatti })
         if SceltaFatti.chiedeIlMotivo(q), !SceltaFatti.haIlMotivo(scelti, domanda: q) { md += "**Fermato prima del modello:** nelle fonti lette non c'e' il motivo.\n"; print("== \(i + 1). \(q)\nnelle fonti non c'e' il motivo"); if porta != "0" { try salvaCopioni(); continue } }
     }
-    if porta == "0" { print("== \(i + 1). \(q)"); let r = Risposta(q); print("   risponde: " + (r.migliori(libreria).first.map { "(\(libreria[$0.i].title)) \(libreria[$0.i].text) [\(String(format: "%.2f", $0.voto))]" } ?? "nessuna")); for (k, f) in scelti.enumerated() { print("[\(k + 1)] (\(f.title)) \(f.text)") }; continue }
+    if porta == "0" { print("== \(i + 1). \(q)"); let r = Risposta(q); print("   risponde: " + (r.migliori(libreria).first.map { "(\(libreria[$0.i].title)) \(libreria[$0.i].text) [\(String(format: "%.2f", $0.voto))]" } ?? "nessuna")); if let p = Porta.premessa(q) { let t = scelti; print("   porta, senza modello: " + (Porta.esiste(p, t) || Porta.scontata(p, t) ? "passa" : "la guarda il modello")) }; for (k, f) in scelti.enumerated() { print("[\(k + 1)] (\(f.title)) \(f.text)") }; continue }
     var inizio = dir.lavoro ?? Giro.Lavoro(id: "vera-\(i + 1)", seme: 7 + i, domanda: q, fonti: scelti.map { .init(titolo: $0.title, testo: $0.text, url: $0.url) })
     if ProcessInfo.processInfo.environment["AVANTI"] == "1" { inizio.forzata = true }      // come "Vai avanti lo stesso"
     let partenza = inizio
