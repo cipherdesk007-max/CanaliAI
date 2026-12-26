@@ -32,7 +32,8 @@ extension Giro {
                 guard let q = catalogo.parte(s, p), !comp.sicuri(q, frase: frase).isEmpty else { continue }
                 if p == "insieme" { if let w = intero.first { out.append(.init(nome: n, parte: p, parola: w, punti: 2, sicura: domanda.contains(n), dice: c.dice)) }; continue }
                 let suoi = trova(p.split(whereSeparator: { "._".contains($0) }).map(String.init)), detti = trova(ScriptParser.content(q.dice).filter { $0.count >= 5 && !vuota($0) })
-                guard let w = suoi.first ?? detti.first else { continue }
+                // "il nucleo di Edinger-Westphal" non e' quello della cellula: un pezzo vale se il suo soggetto e' della domanda o lo nomina la frase
+                guard let w = suoi.first ?? detti.first, domanda.contains(n) || !intero.isEmpty else { continue }
                 out.append(.init(nome: n, parte: p, parola: w, punti: Set(suoi).count * 3 + Set(detti).count, sicura: domanda.contains(n), dice: comp.chiama(q, p) + " (" + c.dice + ")"))
             }
         }
