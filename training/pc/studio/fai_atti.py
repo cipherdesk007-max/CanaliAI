@@ -28,7 +28,10 @@ def quadri(a):
     return list(range(a["da"], a["a"], a["passo"]))
 
 
-ERRORI = ("window.__errors = []; addEventListener('error', (e) => __errors.push(String(e.message)), true); addEventListener('unhandledrejection', (e) => __errors.push(String(e.reason)));")
+# __gl: i motori 3D aperti dalla pagina (negli Short del giro nuovo il canvas che si vede e' 2D, quello 3D sta dietro): serve a pagina.js per accorgersi se la scheda grafica cade
+ERRORI = ("(() => { const f = HTMLCanvasElement.prototype.getContext, l = window.__gl = []; HTMLCanvasElement.prototype.getContext = function (t, ...a) { const c = f.call(this, t, ...a); "
+          "if (c && /webgl/.test(t) && !l.includes(c)) l.push(c); return c; }; })(); "
+          "window.__errors = []; addEventListener('error', (e) => __errors.push(String(e.message)), true); addEventListener('unhandledrejection', (e) => __errors.push(String(e.reason)));")
 
 
 def file_della_pagina(lav, d):

@@ -22,7 +22,9 @@ final class PaginaWebKit: PaginaScena {
         carica = true
         let config = WKWebViewConfiguration()
         config.setURLSchemeHandler(SceneSchemeHandler(), forURLScheme: SceneSchemeHandler.scheme)
+        // __gl: i motori 3D aperti dalla pagina. Se iOS toglie la scheda grafica three.js non lo dice e l'immagine resta ferma: se ne accorge `scatta`
         let boot = """
+        (function(){ var f = HTMLCanvasElement.prototype.getContext, l = window.__gl = []; HTMLCanvasElement.prototype.getContext = function(t){ var c = f.apply(this, arguments); if (c && /webgl/.test(t) && l.indexOf(c) < 0) l.push(c); return c; }; })();
         window.__errors = [];
         window.addEventListener('error', function(e){ window.__errors.push(String(e.message || e.type) + ' @ ' + (e.filename||'').split('/').pop() + ':' + (e.lineno||'')); }, true);
         window.addEventListener('unhandledrejection', function(e){ window.__errors.push('promise: ' + String(e.reason)); });
@@ -80,7 +82,7 @@ final class PaginaWebKit: PaginaScena {
 
     /// Il fotogramma `f` del video, com'e' sullo schermo.
     private func scatta(_ wv: WKWebView, _ f: Int) async throws -> UIImage {
-        let ok = try await wv.callAsyncJavaScript("const r = JSON.parse(await window.__video.disegna(t, {})); await new Promise(x => requestAnimationFrame(() => x())); return r.ok;",
+        let ok = try await wv.callAsyncJavaScript("const r = JSON.parse(await window.__video.disegna(t, {})); await new Promise(x => requestAnimationFrame(() => x())); return r.ok && !(window.__gl || []).some(g => g.isContextLost());",
                                                   arguments: ["t": Double(f) / 30], in: nil, contentWorld: .page) as? Bool
         guard ok == true else { throw SceneRenderer.RenderError.notReady("il fotogramma \(f) non si disegna") }
         let scatto = WKSnapshotConfiguration()

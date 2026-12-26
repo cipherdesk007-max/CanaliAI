@@ -75,10 +75,10 @@ function motore() {
   if (M) return M;
   const scena = document.querySelector('canvas'), W = scena.width, H = scena.height, t = document.createElement('canvas'); t.width = W; t.height = H;
   if (W % 4 || H % 2) throw new Error(`misure non valide ${W}x${H}`);
-  return M = { scena, W, H, gs: scena.getContext('webgl2'), cx: t.getContext('2d'), u: unione(W, H), pr: $('progress') };   // `pr` manca negli Short del giro nuovo: niente barra
+  return M = { scena, W, H, cx: t.getContext('2d'), u: unione(W, H), pr: $('progress') };   // `pr` manca negli Short del giro nuovo: niente barra
 }
 async function fotogramma(i) {
-  const m = motore(); window.seek(i / FPS); if (m.gs && m.gs.isContextLost()) throw new Error('scheda grafica persa');      // three.js non lo dice: disegnerebbe nero
+  const m = motore(); window.seek(i / FPS); if ((window.__gl || []).some((g) => g.isContextLost())) throw new Error('scheda grafica persa');      // three.js non lo dice: disegnerebbe nero
   const cambiati = await testi(m.cx); if (!m.pr) return m.u.avvia(m.scena, m.cx.canvas, cambiati, [0, 0, 0, 0], [0, 0]);
   const r = m.pr.getBoundingClientRect(), k = m.W / innerWidth;
   return m.u.avvia(m.scena, m.cx.canvas, cambiati, m.barra ??= colore(getComputedStyle(m.pr).backgroundColor), [r.width * k, r.height * k]);
