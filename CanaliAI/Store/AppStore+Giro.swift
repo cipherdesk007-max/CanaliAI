@@ -1,5 +1,6 @@
 import AVFoundation
 import SwiftUI
+import UIKit
 
 /// Che cosa sta facendo l'app con la scheda di un video spiegato. Quello che c'e' da vedere sta nella cartella del video.
 @MainActor final class SchedeGiro: ObservableObject {
@@ -27,13 +28,22 @@ extension AppStore {
 
     private func giro(_ team: AgentTeam, regole: String = "") -> Giro? {
         guard let c = Self.catalogoGiro, let k = Self.controlloGiro else { return nil }
-        var g = Giro(catalogo: c, controllo: k, chiedi: { agente, s, p, tetto in
+        var g = Giro(catalogo: c, controllo: k, chiedi: { agente, s, p, come in
             guard let e = team.engine else { throw ErroreGiro.nonRiuscito("Manca il modello dell'AI: scaricalo dalle Impostazioni, poi riprova.") }
             if let r = team.record { await r(agente, PromptRecord(system: s, prompt: p)) }
-            return try await team.chiedi(e, s, p, tetto: tetto)
+            return try await EngineLimits.$temperature.withValue(come.temperatura) {
+                try await EngineLimits.$taglio.withValue(.init(topP: come.topP, topK: come.topK)) { try await team.chiedi(e, s, p, tetto: come.tetto) }
+            }
         }, log: { a, t in await team.log(a, t) })
         g.regole = regole
+        g.ignote = { w in await MainActor.run { Self.paroleIgnote(w) } }
         return g
+    }
+    /// Le parole che il correttore italiano del telefono non conosce. Se l'italiano non c'e' non si boccia niente.
+    private static func paroleIgnote(_ w: [String]) -> Set<String> {
+        guard let it = UITextChecker.availableLanguages.first(where: { $0.hasPrefix("it") }) else { return [] }
+        let c = UITextChecker()
+        return Set(w.filter { c.rangeOfMisspelledWord(in: $0, range: NSRange(location: 0, length: ($0 as NSString).length), startingAt: 0, wrap: false, language: it).location != NSNotFound })
     }
     private var pagina: @Sendable () async throws -> any PaginaScena {
         { [weak self] in await MainActor.run { PaginaWebKit(scritta: "Faccio le immagini 3D: non chiudere l'app") { self?.previewFrame = $0 } } }
@@ -51,12 +61,12 @@ extension AppStore {
     func scriviGiro(_ p: inout VideoProject, team t: AgentTeam, canale: Channel) async throws -> Bool {
         var team = t
         guard let cat = Self.catalogoGiro, canale.language.hasPrefix("it"), WebResearch.enabled, team.engine != nil, giro(team) != nil else { return false }
-        var libreria = team.memory.library, scelti = SceltaFatti.scegli(libreria, domanda: p.topic)
+        var libreria = team.memory.library, scelti = SceltaFatti.scegli(libreria, domanda: p.topic, limite: MetodoFrasi.fonti)
         if cat.adatti(p.topic).isEmpty, cat.adatti(Set(scelti.map(\.title)).joined(separator: " ")).isEmpty { fuoriCatalogo(&p, cat.nonSo(Grounding.keywords(p.topic).first ?? p.topic)); return false }
         if SceltaFatti.chiedeIlMotivo(p.topic), !SceltaFatti.haIlMotivo(scelti, domanda: p.topic) {
             log("Ricercatore", "le fonti non dicono il motivo: cerco ancora")
             libreria += await team.researcher(topic: p.topic + " causa spiegazione", channel: canale)
-            scelti = SceltaFatti.scegli(libreria, domanda: p.topic)
+            scelti = SceltaFatti.scegli(libreria, domanda: p.topic, limite: MetodoFrasi.fonti)
             guard SceltaFatti.haIlMotivo(scelti, domanda: p.topic) else { throw AgentError.rejected("Nelle fonti che ho letto non trovo il motivo di \"\(p.topic)\": non scrivo uno Short che lo inventerebbe.") }
         }
         team.memory.library = libreria
@@ -67,7 +77,8 @@ extension AppStore {
         }.first
         if let o = orfano { p.id = o.0; log("Autore", "riprendo il lavoro lasciato a meta' su \"\(p.topic)\"") }
         guard let cartella = cartellaGiro(p.id) else { return false }
-        let inizio = orfano?.1 ?? Giro.Lavoro(id: p.id.uuidString.lowercased(), seme: p.seed, domanda: p.topic, fonti: scelti.map { .init(titolo: $0.title, testo: $0.text, url: $0.url) })
+        var inizio = orfano?.1 ?? Giro.Lavoro(id: p.id.uuidString.lowercased(), seme: p.seed, domanda: p.topic, fonti: scelti.map { .init(titolo: $0.title, testo: $0.text, url: $0.url) })
+        if PortaUtente.shared.consuma(p.topic) { inizio.forzata = true; log("Autore", "vado avanti anche senza conferma: l'hai scelto tu, il pilota automatico non pubblica questo video") }
         guard let g = giro(team, regole: team.memory.lessonsBlock(.copione) + team.memory.indicazioni) else { return false }
         do {
             let l = try await g.scrivi(inizio) { try cartella.salva($0) }
@@ -81,6 +92,7 @@ extension AppStore {
             return false
         } catch let e as ErroreGiro {
             togliGiro(p.id)
+            if case .nonConferma(let n) = e, !autopilotRunning { PortaUtente.shared.attesa = .init(canale: canale.id, domanda: p.topic, testo: n.testo + "\n" + NonConferma.avviso) }
             throw AgentError.rejected(e.localizedDescription)
         }
     }
@@ -188,10 +200,13 @@ extension AppStore {
     /// La frase riscritta da te vale, ma se nelle fonti non c'e' resta un dubbio: il pilota automatico non pubblica.
     func cambiaFrase(_ id: UUID, _ frase: String, _ testo: String) async {
         guard busy == nil, let c = cartellaGiro(id), var l = c.lavoro, let s = l.scena, let cat = Self.catalogoGiro else { return }
-        switch Compilatore(cat, controllo: Self.controlloGiro).cambia(s, frase: frase, testo: testo, schede: l.schede ?? []) {
+        // un numero nuovo vale solo se e' scritto in una delle frasi lette
+        let numeri = LettoreFatti.numeri(testo, citate: l.citate?[frase] ?? [], schede: l.schede ?? [], domanda: l.domanda)
+        switch Compilatore(cat, controllo: Self.controlloGiro).cambia(s, frase: frase, testo: testo, schede: (l.schede ?? []) + numeri) {
         case .failure(let e): SchedeGiro.shared.avviso[id] = e.testo
         case .success(let (x, note)):
             l.scena = x
+            l.schede = (l.schede ?? []) + numeri
             var dubbi = l.dubbi ?? [:]
             if !Giro.dice(testo).isEmpty { dubbi[frase] = "l'hai scritta tu: controlla che sia vera" } else { dubbi[frase] = nil }
             l.dubbi = dubbi

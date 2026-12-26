@@ -241,6 +241,10 @@ final class ChatStore: ObservableObject {
             let parti = pages.isEmpty ? ComandoYouTube.discorso(said) : nil
             guard var p = await store.createProject(channel: c, topic: parti?.tema ?? (pages.isEmpty ? ind.argomento ?? a.topic : a.topic), kind: long ? .long : .short, extraResearch: extra, pagine: pages, guida: parti?.guida ?? "", indicazioni: ind) else {
                 store.errorMessage = nil
+                if let q = PortaUtente.shared.prendi(c.id) {
+                    chiedi("Mi sono fermato. \(q.testo)\nVado avanti lo stesso?", .crea(ChatBrain.Action(name: a.name, channel: c.title, topic: q.domanda, value: PortaUtente.valore), detto: said))
+                    return
+                }
                 post("Non ho fatto il video. \(store.createFailure)")
                 return
             }

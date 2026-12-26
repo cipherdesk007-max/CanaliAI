@@ -373,8 +373,8 @@ final class LavoriStore: ObservableObject {
                 let nostre = x.shots.map(\.narration)
                 var t = AntiCopia.titolo(nostre, tema: p.tema, non: v.titolo) ?? ""
                 if t.isEmpty {
-                    guard let r = AntiCopia.titoloDiRiserva(nostre, canale: c.title, numero: store.projects.filter { $0.channelId == c.id }.count, non: v.titolo) else { store.update(x); fallito("Il titolo veniva uguale a quello del video di partenza. Il copione e' nell'Editor: scrivi li' il titolo."); return }
-                    t = r; avviso = "Il titolo e' provvisorio, preso dal copione: quello proposto somigliava troppo. Sistemalo nell'Editor."
+                    guard let r = AntiCopia.titoloDiRiserva(nostre, canale: c.title, numero: store.projects.filter { $0.channelId == c.id }.count, non: v.titolo) else { store.update(x); fallito("Il titolo veniva uguale a quello del video di partenza. Il copione e' nella scheda Video: scrivi li' il titolo."); return }
+                    t = r; avviso = "Il titolo e' provvisorio, preso dal copione: quello proposto somigliava troppo. Sistemalo nella scheda Video."
                 }
                 x.youtubeTitle = t + (x.youtubeTitle.lowercased().contains("#shorts") ? " #Shorts" : "")
             }
@@ -388,7 +388,7 @@ final class LavoriStore: ObservableObject {
             if Task.isCancelled { return }
             store.update(x)
             pulito = AntiCopia.controlla(titolo: x.youtubeTitle, righe: x.shots.map(\.narration), descrizione: AppStore.agentDescription(x), con: v).pulito
-            if !pulito { avviso = "Qualche frase somiglia ancora a quelle del video di partenza: rileggilo nell'Editor prima di pubblicarlo." }
+            if !pulito { avviso = "Qualche frase somiglia ancora a quelle del video di partenza: rileggilo nella scheda Video prima di pubblicarlo." }
             fatto = x
             break
         }
@@ -405,7 +405,7 @@ final class LavoriStore: ObservableObject {
         if v.status != .rendered { await store.render(v) }
         let x = store.projects.first { $0.id == v.id } ?? v
         if Task.isCancelled { return }
-        guard x.status == .rendered else { cambia(id) { $0.stato = .fermato; $0.adesso = nil }; di(id, "Il rendering non e' riuscito: \(x.lastError ?? "errore sconosciuto"). Il copione e' salvo nell'Editor."); return }
+        guard x.status == .rendered else { cambia(id) { $0.stato = .fermato; $0.adesso = nil }; di(id, "Il rendering non e' riuscito: \(x.lastError ?? "errore sconosciuto"). Il copione e' salvo nella scheda Video."); return }
         cambia(id) { $0.stato = .fatto; $0.adesso = nil }
         chat?.chiediUscita(x, store: store, prima: "Pronto." + (lavoro(id)?.scaletta.map { " " + $0.esito(x) } ?? "") + (avviso.map { " " + $0 } ?? "") + (x.fiction == true ? " E' segnato come finzione." : x.factsChecked == true ? "" : " Ricontrolla i fatti prima di pubblicarlo.") + (x.soloWikipedia ? " Li ho trovati solo su Wikipedia." : ""))
     }
@@ -645,7 +645,7 @@ final class LavoriStore: ObservableObject {
         }
         l.righe = [tipo == .audio ? "I file li faccio io. Per caricarli YouTube non ha un comando per le app: ti apro la pagina giusta e ti guido, un file alla volta." : "Lo faccio con l'API ufficiale di YouTube, non cliccando nelle pagine: qui vedi la risposta vera per ogni riga."]
         if !lingue.isEmpty { l.righe.append("Da ora tengo queste lingue anche per i prossimi video del canale.") }
-        if tipo == .copertine { l.righe.append("Mando quelle scelte nell'Editor, al posto di quelle che ci sono adesso. Se ne vuoi una diversa, prima cambiala li'.") }
+        if tipo == .copertine { l.righe.append("Mando quelle scelte nella scheda Video, al posto di quelle che ci sono adesso. Se ne vuoi una diversa, prima cambiala li'.") }
         if l.voci.contains(where: { $0.cosa.hasPrefix("sottotitoli") }), Set(v.map(\.canale)).contains(where: { k in store.channel(k).map { !GoogleAuth.puoSottotitoli($0) } ?? false }) { l.righe.append("Per i sottotitoli Google ti chiedera' un permesso in piu': si apre il suo accesso.") }
         if let s = LavoriYouTube.spiegaQuota(l.voci) { l.righe.append(s) }
         scheda(apri(l))
@@ -723,7 +723,7 @@ final class LavoriStore: ObservableObject {
         let buone = Traduttore.buone(p, c)
         switch v.cosa {
         case "copertina":
-            guard let f = p.thumbnailFile, FileManager.default.fileExists(atPath: store.videosDir.appendingPathComponent(f).path) else { return .no("la copertina non c'e': falla dall'Editor") }
+            guard let f = p.thumbnailFile, FileManager.default.fileExists(atPath: store.videosDir.appendingPathComponent(f).path) else { return .no("la copertina non c'e': falla dalla scheda Video") }
             if p.format == .vertical, try await YouTubeExtra.elaborazione(y, token: t) == "processing" { return .dopo("YouTube sta ancora elaborando lo Short: riprova tra qualche minuto") }
             try await YouTubeAPI.setThumbnail(videoId: y, file: store.videosDir.appendingPathComponent(f), token: t)
             let s = try? await LavoriYouTube.stati([y], token: t)[y]

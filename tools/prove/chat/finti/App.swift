@@ -113,7 +113,7 @@ enum Keychain {
     var progress = 0.0, errorMessage: String?, createFailure = "", provaAltroArgomento = false, autoUpload = true, quotaBlockedUntil: Date?
     var fullAuto = true, continuous = false, everyHours = 6, runningTask: Task<Void, Never>?, giroAutopilota = UUID()
     // per le prove
-    var rotto = false, rompi: Set<String> = [], fallisci: Set<String> = [], creati: [String] = [], caricati: [UUID] = [], mandati: [String] = [], registro: [String] = []
+    var rotto = false, rompi: Set<String> = [], fallisci: Set<String> = [], senzaConferma: Set<String> = [], creati: [String] = [], caricati: [UUID] = [], mandati: [String] = [], registro: [String] = []
     var senzaRete = false, lentoCarico: UInt64 = 50, renderingDi: UUID?, giroSolo: UUID?
     var lento: UInt64 = 400, pilotaFinto = false, pilotaDa: UUID?? = nil, ritocca: ((inout VideoProject) -> Void)?, guide: [String] = [], testi: [String] = [], scelto: (String, String)?
     var titoliCaricati: [String] { caricati.compactMap { i in projects.first { $0.id == i }?.youtubeTitle } }
@@ -142,6 +142,8 @@ enum Keychain {
         createFailure = ""; provaAltroArgomento = false; creati.append(c.title)
         let s = ChatStore.shared.apri(.copione, "Scrivo", canale: c.id), t = topic ?? "senza argomento"; busy = "Scrivo"
         defer { busy = nil }
+        // come scriviGiro: la porta si ferma finche' la persona non sceglie "vai avanti lo stesso"
+        if senzaConferma.contains(t), !PortaUtente.shared.consuma(t) { ChatStore.shared.chiudi(s, ok: false); createFailure = "non trovo conferma"; PortaUtente.shared.attesa = .init(canale: c.id, domanda: t, testo: "Nelle fonti non trovo conferma. La frase piu' vicina: \"I topi mangiano semi.\""); return nil }
         if fallisci.contains(t) { ChatStore.shared.chiudi(s, ok: false); createFailure = "Non ho trovato fatti."; provaAltroArgomento = true; return nil }
         try? await Task.sleep(nanoseconds: 50_000_000)
         guard !Task.isCancelled else { ChatStore.shared.chiudi(s, ok: false); createFailure = "fermato"; return nil }
@@ -226,7 +228,7 @@ actor PromptCollector { private var r: [String: PromptRecord] = [:]; func add(_ 
 // il banco vero (Render/LaboratorioBanco.swift) e' una pagina WebKit: qui risponde sempre no
 struct BancoFinto: BancoLab {
     func apri() async throws { throw BancoFermo(motivo: "qui non c'e' il laboratorio") }
-    func prova(_ r: RichiestaBanco) async -> EsitoBanco { EsitoBanco() }
+    func prova(_ r: RichiestaBanco) async -> EsitoBanco { EsitoBanco(ok: false) }
     func chiudi() async {}
 }
 extension Laboratorio {

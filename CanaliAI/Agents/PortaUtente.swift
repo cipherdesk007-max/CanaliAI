@@ -1,0 +1,20 @@
+import Foundation
+
+/// Quando nelle fonti non si trova conferma di quello che la domanda da' per vero, decide la persona: qui si ricorda che cosa ha letto e se ha scelto "Vai avanti lo stesso".
+/// Resta in memoria apposta: vale per il video che si sta facendo adesso, non per sempre.
+@MainActor final class PortaUtente {
+    static let shared = PortaUtente()
+    struct Attesa: Hashable { var canale: UUID, domanda: String, testo: String }
+    /// L'ultima domanda fermata, finche' la persona non decide.
+    var attesa: Attesa?
+    private var forzate: Set<String> = []
+
+    static func chiave(_ d: String) -> String { ScriptParser.words(d).joined(separator: " ") }
+    /// L'ha scelto la persona, con un tocco o un "si'": mai il modello, mai il pilota automatico.
+    func vaiAvanti(_ domanda: String) { forzate.insert(Self.chiave(domanda)); attesa = nil }
+    /// Vale una volta sola.
+    func consuma(_ domanda: String) -> Bool { forzate.remove(Self.chiave(domanda)) != nil }
+    /// Quella in attesa per questo canale (si legge e si toglie).
+    func prendi(_ canale: UUID) -> Attesa? { guard let a = attesa, a.canale == canale else { return nil }; attesa = nil; return a }
+    static let valore = "avanti lo stesso"
+}

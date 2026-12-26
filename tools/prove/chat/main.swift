@@ -300,6 +300,18 @@ await MainActor.run {
     prova("e l'argomento resta quello", col.map { !$0.topic.lowercased().contains("foto") && $0.topic.lowercased().contains("gatti") } == true, col?.topic as Any)
     chat.invia("fammi uno Short sui gatti e usa la foto balena dello studio", store: store); _ = await calma(); await ms(80)
     prova("foto che non c'e': lo dice", chat.messages.suffix(8).contains { $0.text.contains("Nello Studio non trovo quella foto") && $0.text.contains("Gatto nero") }, ultimi())
+
+    // domanda che le fonti non confermano: si legge la frase trovata e decide la persona
+    store.ritocca = nil; store.senzaConferma = ["I topi amano il formaggio"]
+    await MLXEngine.shared.imposta(risposta: #"{"reply":"Lo faccio","action":{"name":"crea_short","channel":"AI Spiegata","topic":"I topi amano il formaggio","value":"avanti lo stesso"}}"#)
+    let primaTopi = store.projects.count
+    chat.invia("fammi uno Short: I topi amano il formaggio", store: store); _ = await calma(); await ms(80)
+    prova("premessa senza conferma: si ferma, anche se il modello dice avanti", store.projects.count == primaTopi && ultimi().joined().contains("I topi mangiano semi") && ultimi().joined().contains("Vado avanti lo stesso?"), ultimi())
+    chat.invia("no", store: store); _ = await calma(); await ms(80)
+    prova("no: niente video", store.projects.count == primaTopi, ultimi())
+    chat.invia("fammi uno Short: I topi amano il formaggio", store: store); _ = await calma(); await ms(80)
+    chat.invia("si'", store: store); _ = await calma(); await ms(200)
+    prova("si': va avanti, una volta sola", store.projects.count == primaTopi + 1 && !PortaUtente.shared.consuma("I topi amano il formaggio"), ultimi())
 }
 await scene()
 if let f = ProcessInfo.processInfo.environment["COPIA_CHAT"] { try? FileManager.default.copyItem(atPath: fileChat.path, toPath: f) }

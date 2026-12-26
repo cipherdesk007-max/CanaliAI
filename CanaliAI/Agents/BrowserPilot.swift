@@ -127,6 +127,9 @@ extension PilotBrowser {
 enum EngineLimits {
     @TaskLocal static var maxTokens = 1500
     @TaskLocal static var temperature: Float = 0.7
+    /// Fra quante parole sceglie. nil = quello del modello usato.
+    struct Taglio: Sendable { var topP: Float, topK: Int }
+    @TaskLocal static var taglio: Taglio?
 }
 
 enum PilotError: Error { case timeout }

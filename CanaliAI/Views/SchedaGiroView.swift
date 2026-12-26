@@ -22,6 +22,7 @@ struct SchedaGiroSection: View {
             if let a = schede.avviso[projectId] { Label(a, systemImage: "exclamationmark.triangle").font(.footnote).foregroundStyle(.orange) }
             if let l = lavoro, let s = l.scena {
                 Text(s.risposta).font(.subheadline)
+                if l.forzata == true { Label("Nelle fonti non ho trovato conferma di questa domanda: hai scelto tu di andare avanti. Il pilota automatico non pubblica questo video.", systemImage: "hand.raised").font(.footnote).foregroundStyle(.orange) }
                 ForEach(s.atti, id: \.id) { a in
                     VStack(alignment: .leading, spacing: 10) {
                         Text(a.causa).font(.caption).foregroundStyle(.secondary)
@@ -66,6 +67,7 @@ struct SchedaGiroSection: View {
                 Label("Da controllare: \(d)", systemImage: "questionmark.circle").font(.caption).foregroundStyle(.orange)
                 Button("E' giusta, l'ho controllata") { store.confermaFrase(projectId, f.id) }.font(.caption).buttonStyle(.bordered).disabled(store.working)
             }
+            if l.senzaImmagine?.contains(f.id) == true { Text("Non ho un soggetto 3D adatto a questa frase: resta l'immagine di prima.").font(.caption2).foregroundStyle(.secondary) }
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(alignment: .top) { ForEach(f.immagini, id: \.id) { m in figura(m) } }
             }

@@ -204,7 +204,7 @@ actor MLXEngine: LLMEngine {
         try Task.checkCancellation()
         let c = try await carica()
         if caricato == .base { return try await veloce(c, system, prompt) }
-        var params = GenerateParameters(maxTokens: min(PassoAI.tetto, EngineLimits.maxTokens), temperature: EngineLimits.temperature)
+        var params = GenerateParameters(maxTokens: min(PassoAI.tetto, EngineLimits.maxTokens), temperature: EngineLimits.temperature, topP: EngineLimits.taglio?.topP ?? 1, topK: EngineLimits.taglio?.topK ?? 0)
         var domanda = prompt
         // niente ragionamento lungo: piu' veloce e JSON piu' pulito
         var contesto: [String: any Sendable] = ["enable_thinking": false]
@@ -274,7 +274,7 @@ actor MLXEngine: LLMEngine {
             var regime = Livelli.regime
             regime.pausa = RitmoVivo.passo.pausa
             let r = RichiestaVeloce(sistema: system, domanda: prompt, tokenMassimi: min(PassoAI.tetto, EngineLimits.maxTokens),
-                                    temperatura: EngineLimits.temperature, topP: l == .q9b ? 0.8 : 1, topK: l == .q9b ? 20 : 0,
+                                    temperatura: EngineLimits.temperature, topP: EngineLimits.taglio?.topP ?? (l == .q9b ? 0.8 : 1), topK: EngineLimits.taglio?.topK ?? (l == .q9b ? 20 : 0),
                                     regime: regime, byteGia: regime.byteGia(l), kvPerToken: l.kvPerToken)
             do {
                 let out = try await genera(c, r, l)

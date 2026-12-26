@@ -31,8 +31,12 @@ struct RootView: View {
         .onAppear { PerformanceCenter.shared.avvia() }
         .modifier(GestioneFogli())
         .alert("Attenzione", isPresented: Binding(get: { store.errorMessage != nil }, set: { if !$0 { store.errorMessage = nil } })) {
-            Button("OK", role: .cancel) {}
-        } message: { Text(store.errorMessage ?? "") }
+            // domanda senza conferma nelle fonti: decidi tu, dopo aver letto la frase trovata
+            if let a = PortaUtente.shared.attesa, let c = store.channel(a.canale) {
+                Button("Vai avanti lo stesso") { PortaUtente.shared.vaiAvanti(a.domanda); Task { _ = await store.createProject(channel: c, topic: a.domanda, kind: .short) } }
+                Button("Lascia stare", role: .cancel) { PortaUtente.shared.attesa = nil }
+            } else { Button("OK", role: .cancel) {} }
+        } message: { Text(PortaUtente.shared.attesa?.testo ?? store.errorMessage ?? "") }
     }
 }
 
