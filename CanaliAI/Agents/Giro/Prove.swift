@@ -45,6 +45,9 @@ extension Giro {
         func vale(_ s: [SchedaFatto]) -> Bool { regge(t, s, domanda: l.domanda) >= Self.minimo && Self.rovesciata(t, s.map { "\($0.soggetto) \($0.proprieta) \($0.condizione) \($0.citazione)" }.joined(separator: " ")) == nil }
         let mie = schede.filter { citate.contains($0.id) }
         if vale(mie) { return .init(problema: nil, schede: citate) }
+        // "la lastra esterna protegge dai graffi" quando la scheda dice quella interna: un'altra scheda che le somiglia meno non la salva
+        func contro(_ s: [SchedaFatto]) -> String? { Self.rovesciata(t, s.map { "\($0.soggetto) \($0.proprieta) \($0.condizione) \($0.citazione)" }.joined(separator: " ")) }
+        if let s = schede.max(by: { regge(t, [$0], domanda: l.domanda) < regge(t, [$1], domanda: l.domanda) }), regge(t, [s], domanda: l.domanda) >= Self.minimo, let r = contro([s]) { return .init(problema: r, schede: [s.id]) }
         // i numeri restano legati alla scheda da cui vengono
         let numeri = mie.filter { s in s.valore != nil && t.contains(Numeri.scrivi(s.valore!, s.decimali)) }
         let ordine = schede.filter { s in !numeri.contains { $0.id == s.id } }.map { ($0, regge(t, [$0], domanda: l.domanda)) }.filter { $0.1 > 0 }.sorted { $0.1 > $1.1 }.prefix(4).map(\.0)
@@ -80,7 +83,15 @@ extension Giro {
             if v.range(of: #"^s[iì]\b"#, options: [.regularExpression, .caseInsensitive]) != nil { no[String(r[m])] = nil }
             else if v.range(of: #"^no\b"#, options: [.regularExpression, .caseInsensitive]) != nil { let p = v.dropFirst(2).trimmingCharacters(in: CharacterSet(charactersIn: " |:,.-")); no[String(r[m])] = p.isEmpty ? "la fonte non dice questo" : String(p.prefix(160)) }
         }
+        // la stessa frase detta due volte non puo' essere vera una volta sola
+        for f in frasi where no[f.id] == nil { if let g = frasi.first(where: { no[$0.id] != nil && Self.uguali($0.testo, f.testo) }) { no[f.id] = no[g.id] } }
         return no
+    }
+    /// Due frasi che dicono la stessa cosa con le stesse parole.
+    static func uguali(_ a: String, _ b: String) -> Bool {
+        let x = Set(ScriptParser.content(a)), y = Set(ScriptParser.content(b))
+        guard min(x.count, y.count) >= 2 else { return ScriptParser.fold(a) == ScriptParser.fold(b) }
+        return x.filter { w in y.contains { ScriptParser.sameWord(w, $0) } }.count * 5 >= max(x.count, y.count) * 4
     }
 
     /// Frase contro fonte: chi non passa si riscrive una volta, poi si toglie; se il video non regge senza, resta un dubbio e decide la persona.
@@ -105,7 +116,7 @@ extension Giro {
         for r in LettoreFatti.righe(raw) {
             guard let m = r.range(of: #"^F\d{1,2}\s*[).:]\s*"#, options: .regularExpression), let id = rotte.first(where: { r[m].hasPrefix($0.id + ")") || r[m].hasPrefix($0.id + ".") || r[m].hasPrefix($0.id + ":") || r[m].hasPrefix($0.id + " ") })?.id, let i = posto(id) else { continue }
             let t = String(r[m.upperBound...]).components(separatedBy: "|")[0].trimmingCharacters(in: .whitespaces)
-            guard ScriptParser.words(t).count >= 4, let x = RigaCopione.leggi("\(id) \(t) | \((l.citate?[id] ?? []).joined(separator: " "))") else { continue }
+            guard ScriptParser.words(t).count >= 4, !(l.scena?.frasi.contains { $0.id != id && Self.uguali($0.testo, t) } ?? false), let x = RigaCopione.leggi("\(id) \(t) | \((l.citate?[id] ?? []).joined(separator: " "))") else { continue }
             var via = righe; via[i] = x
             let e = compila(via)
             if e.bloccanti.isEmpty, let s = e.scena, (24...52).contains(TempiScena.stima(s).durata) { tieni(via, e); rifatte.insert(id) }

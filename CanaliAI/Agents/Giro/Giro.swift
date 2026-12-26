@@ -267,7 +267,7 @@ struct Giro: Sendable {
             await log("Autore", raw)
             try await salva(l)
         }
-        var righe = RigaCopione.raggruppa(RigaCopione.copione(l.copione ?? ""))
+        var righe = RigaCopione.raggruppa(senzaDoppie(RigaCopione.copione(l.copione ?? "")))
         let copia = l
         let sog = soggetti(l), schede = l.schede ?? []
         func compila(_ r: [RigaCopione]) -> Compilatore.Esito { comp.compila(comp.sistema(r, sog, schede: schede), q, schede: schede) { t, ids in prova(t, ids, copia) } }
@@ -282,7 +282,7 @@ struct Giro: Sendable {
                 let raw = try await chiedi("Autore", Self.autoreSystem, base + "\n\nHai gia' scritto:\n" + righe.map(\.testo).joined(separator: "\n") + "\n\nE' troppo corto. Scrivi solo quello che manca, da A\(n) alla risposta finale. Non ripetere le righe gia' scritte.", TettoGiro.autore / 2)
                 let gia = Set(righe.map { ScriptParser.fold($0.testo) })
                 righe += RigaCopione.copione(raw).filter { !gia.contains(ScriptParser.fold($0.testo)) }
-                righe = RigaCopione.raggruppa(righe)
+                righe = RigaCopione.raggruppa(senzaDoppie(righe))
                 e = compila(righe)
                 continue
             }
@@ -312,10 +312,37 @@ struct Giro: Sendable {
             let f = compila(nuove)
             if f.bloccanti.count <= e.bloccanti.count { righe = nuove; e = f }
         }
+        // ancora corto: le frasi della fonte non usate si dicono cosi' come sono, prima della risposta finale. Meglio la fonte che una frase allungata
+        while let s = e.scena, TempiScena.stima(s).durata < 27, let f = righe.lastIndex(where: { if case .frase = $0.tipo { true } else { false } }) {
+            let usate = Set((e.citate ?? [:]).values.flatMap { $0 })
+            guard let x = schede.first(where: { k in k.valore == nil && !usate.contains(k.id) && !k.citazione.contains(where: \.isNumber) && (4...18).contains(k.citazione.split(whereSeparator: \.isWhitespace).count) && !s.frasi.contains { Self.uguali($0.testo, k.citazione) } }),
+                  let r = RigaCopione.leggi("F1 \(x.citazione) | \(x.id)") else { break }
+            var prova = righe
+            prova.insert(contentsOf: [r] + (comp.ripieghi(x.citazione, sog).first { m in !righe.contains { $0.testo == m.testo } }.map { [$0] } ?? []), at: f)
+            let g = compila(prova)
+            guard g.bloccanti.count <= e.bloccanti.count else { break }
+            righe = prova; e = g
+            await log("Autore", "era corto: aggiunta la frase della fonte \(x.id)")
+        }
         let (scena, note) = try chiudi(&righe, compila) { comp.ripieghi($0, sog) }
         l.copione = righe.map(\.testo).joined(separator: "\n")
         l.scena = scena; l.note += note; l.citate = compila(righe).citate
         for n in note { await log("Autore", n) }
+    }
+    /// Una frase gia' detta si toglie, con le sue immagini.
+    private func senzaDoppie(_ righe: [RigaCopione]) -> [RigaCopione] {
+        var dette: [String] = [], out: [RigaCopione] = [], salta = false
+        for r in righe {
+            switch r.tipo {
+            case .frase(let t, _):
+                salta = dette.contains { Self.uguali($0, t) }
+                if !salta { dette.append(t); out.append(r) }
+            case .immagine: if !salta { out.append(r) }
+            default: salta = false; out.append(r)
+            }
+        }
+        // un atto rimasto senza frasi va via
+        return out.enumerated().filter { k, r in !isAtto(r) || (k + 1 < out.count && !isAtto(out[k + 1])) }.map(\.element)
     }
     private func nonSo(_ raw: String) -> String? {
         LettoreFatti.righe(raw).prefix(3).lazy.compactMap { r in r.range(of: #"^NON SO\s*[:|]\s*"#, options: [.regularExpression, .caseInsensitive]).map { String(r[$0.upperBound...]) } }.first
