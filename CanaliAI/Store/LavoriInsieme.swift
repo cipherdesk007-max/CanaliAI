@@ -245,6 +245,7 @@ final class LavoriInsieme {
             let fatti = base.appendingPathComponent("fatti", isDirectory: true)
             for n in ((try? fm.contentsOfDirectory(atPath: fatti.path)) ?? []).sorted() {
                 guard let k = Int(n), Self.numero(k) == n else { continue }
+                if v.atti.first(where: { $0.n == k })?.stato == .fatto { togliDalCavo(fatti.appendingPathComponent(n)); continue }     // un doppione non tocca quello buono
                 let s = SceltaAtto(id: v.id, n: k), dir = fatti.appendingPathComponent(n, isDirectory: true)
                 if let e = controlla(dir, v, k) {
                     if d.fatto(s, da: .mac, secondi: e.secondi, ora: m.ora, uguali: m.uguali) {

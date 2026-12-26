@@ -15,7 +15,7 @@ struct Chiave: Hashable { var lavoro: String; var n: Int }
 
 final class MacFinto {
     let cavo: URL
-    var ms: Double, acceso = true, attaccato = true, rompe = 0, incapace = false, lento = 1.0
+    var ms: Double, acceso = true, attaccato = true, rompe = 0, incapace = false, pigro = false, sordo = false, lento = 1.0
     var lista: [Chiave] = [], letta = 0
     var corso: (k: Chiave, fatto: Double, tot: Double, quadri: Int)?
     var pronti: [Chiave: Double] = [:], consegnati: [Chiave: Int] = [:], guasti: [(Chiave, Int)] = [], finiti: [Chiave: Int] = [:]
@@ -25,7 +25,7 @@ final class MacFinto {
     func passo(_ ora: Date, _ sec: Int) {
         guard acceso else { return }
         if attaccato, sec % 5 == 0 { sincronizza(ora) }
-        if corso == nil, let k = lista.first(where: { pronti[$0] == nil && consegnati[$0] == nil }) {
+        if corso == nil, !pigro, let k = lista.first(where: { pronti[$0] == nil && consegnati[$0] == nil }) {
             if incapace { if !guasti.contains(where: { $0.0 == k }) { guasti.append((k, letta)) }; return }
             guard let l = leggi(cavo.appendingPathComponent("\(k.lavoro)/lavoro.json")), let a = (l["atti"] as? [[String: Any]])?.first(where: { $0["n"] as? Int == k.n }) else { return }
             let q = ((a["a"] as! Int) - (a["da"] as! Int) + (a["passo"] as! Int) - 1) / (a["passo"] as! Int)
@@ -37,7 +37,7 @@ final class MacFinto {
         }
     }
     func sincronizza(_ ora: Date) {
-        if let c = leggi(cavo.appendingPathComponent("compiti.json")) {
+        if !sordo, let c = leggi(cavo.appendingPathComponent("compiti.json")) {
             let r = c["rev"] as! Int
             if r != letta {
                 lista = (c["lista"] as! [[String: Any]]).map { Chiave(lavoro: $0["id"] as! String, n: $0["n"] as! Int) }
@@ -334,6 +334,39 @@ do {
     prova(ProvaUguali.giudica([(Double, Double)](repeating: u, count: 10)).ok && !ProvaUguali.giudica([u, d] + [(Double, Double)](repeating: u, count: 8)).ok, "un pezzo diverso in un fotogramma solo: non passa")
     prova(!ProvaUguali.giudica([u]).ok, "fotogrammi mancanti: non passa")
 }
+print("== esame: cose finite che non si perdono, e niente che resta fermo per sempre")
+do {
+    // l'app dietro, il Mac finisce uno Short da solo senza la prova delle immagini, poi via il cavo e si riapre
+    let w = Mondo(); w.uguali = nil; w.stanco = true; w.video("a"); w.corri(5); w.vai(dietro: true); w.corri(400) { false }
+    w.mac.acceso = false; w.corri(90) { false }; w.stanco = false; w.vai(dietro: false); w.passo()
+    prova(w.finiti() && w.di("a") == [.mac], "finito dal Mac a telefono bloccato, cavo gia' staccato: non si ributta via (\(w.l.d.video("a")!.fatti) fotogrammi)")
+    // la prova passa quando il video e' gia' cominciato
+    let p = Mondo(mac: 60); p.uguali = nil; p.stanco = true; p.video("a"); p.corri(40); p.uguali = true; p.stanco = false; p.corri(10)
+    let prima = p.l.d.video("a")!.fatti; p.mac.acceso = false; p.corri(70) { false }
+    prova(prima > 0 && p.l.d.video("a")!.fatti >= prima, "prova passata a meta' video, poi cavo staccato: gli atti del Mac restano")
+    p.corri(); prova(p.finiti() && p.aPosto(), "e il telefono lo finisce")
+    // un video gia' diviso, e la prova non vale piu' (iOS o Mac aggiornati, app riaperta senza cavo)
+    for (u, spento) in [(nil, true), (false, true), (nil, false), (false, false)] as [(Bool?, Bool)] {
+        for chi in [Macchina.telefono, .mac, nil] {
+            let x = Mondo(ms: chi == .mac ? 600 : 100, mac: chi == .telefono ? 600 : 100); x.video("a", 120)
+            x.corri(4000, { let d = x.di("a"); return chi.map { d == [$0] } ?? (d.count == 2) })
+            x.uguali = u; if spento { x.mac.acceso = false }
+            x.chiudi(); x.video("a", 120); let t = x.corri(3000)
+            prova(x.finiti() && x.aPosto() && (u == nil || x.di("a").count == 1), "prova \(u == nil ? "da rifare" : "non passata"), Mac \(spento ? "spento" : "acceso"), fatto da \(chi?.rawValue ?? "tutti e due"): finito in \(t) s")
+        }
+    }
+    // Mac collegato e vivo che non comincia mai, o non legge gli elenchi
+    for (nome, fai) in [("non comincia mai", { $0.pigro = true }), ("non legge gli elenchi", { $0.sordo = true })] as [(String, (MacFinto) -> Void)] {
+        for u in [true, nil, false] as [Bool?] { for lungo in [false, true] {
+            let x = Mondo(); x.uguali = u; fai(x.mac); x.stanco = true; x.video("a", 120, lungo: lungo); x.corri(5); x.stanco = false; let t = x.corri(3000)
+            prova(x.finiti() && x.aPosto(), "Mac vivo che \(nome), prova \(u.map(String.init) ?? "nil"), \(lungo ? "lungo" : "Short"): finito in \(t) s")
+        } }
+    }
+    let q = Mondo(); q.uguali = nil; q.mac.pigro = true
+    var v = VideoInCoda(id: ProvaUguali.id, impronta: "p", titolo: "prova", atti: ProvaUguali.atti()); v.prova = true
+    q.metti(v); q.l.corretto(v.id, Data("{}".utf8)); q.corri(400)
+    prova(q.l.d.video(v.id)!.atti.contains { $0.noMac >= 2 }, "prova delle immagini col Mac che non comincia: si rinuncia, non si aspetta per sempre")
+}
 print("== a caso")
 do {
     struct R: RandomNumberGenerator { var s: UInt64; mutating func next() -> UInt64 { s = s &* 6364136223846793005 &+ 1442695040888963407; return s ^ (s >> 29) } }
@@ -342,7 +375,7 @@ do {
     for seme in inizio..<(inizio + giorni) {
         var r = R(s: UInt64(seme) &* 7919 &+ 3)
         let w = Mondo(ms: Double.random(in: 40...300, using: &r), mac: Double.random(in: 25...900, using: &r))
-        w.uguali = [true, true, false, nil][Int.random(in: 0..<4, using: &r)]
+        let fissa = Int.random(in: 0..<3, using: &r) > 0; w.uguali = [true, true, false, nil][Int.random(in: 0..<4, using: &r)]
         for i in 0..<Int.random(in: 1...3, using: &r) { w.video("v\(i)", Int.random(in: 4...40, using: &r) * 3, lungo: Int.random(in: 0..<4, using: &r) == 0) }
         w.mac.rompe = Int.random(in: 0...2, using: &r)
         w.corri(1200, ogni: { _ in
@@ -352,14 +385,16 @@ do {
             case 2: w.vai(dietro: w.davanti)
             case 3: w.stanco.toggle()
             case 4: w.mac.lento = Double.random(in: 0.5...6, using: &r)
+            case 5 where !fissa: w.uguali = [true, false, nil][Int.random(in: 0..<3, using: &r)]
+            case 6: w.mac.pigro.toggle()
             default: break
             }
         })
-        w.mac.attaccato = true; w.vai(dietro: false); w.stanco = false; w.mac.lento = 1; w.corri(12000)
+        w.mac.attaccato = true; w.vai(dietro: false); w.stanco = false; w.mac.lento = 1; w.mac.pigro = false; w.corri(12000)
         if !w.finiti() || !w.aPosto() { male.append(seme) }
         for x in w.doppi { print("  giornata \(seme): \(x)") }
         doppi += w.doppi.count; lunghi += w.lunghiSenzaMac
-        if w.uguali != true { misti += w.l.d.coda.filter { w.di($0.id).count > 1 }.count }
+        if fissa, w.uguali != true { misti += w.l.d.coda.filter { w.di($0.id).count > 1 }.count }
     }
     prova(male.isEmpty, "\(giorni) giornate storte (cavo, chiusure, sottofondo, file rotti): tutte finite \(male.prefix(10))")
     prova(doppi == 0, "mai lo stesso atto a tutti e due col cavo attaccato (\(doppi))")

@@ -119,6 +119,8 @@ struct Momento {
     var telefonoDisegna = false
     /// Esito della prova dei 10 fotogrammi. nil = mai fatta con queste due versioni.
     var uguali: Bool?
+    /// Perche' il Mac collegato non puo' disegnare (o l'utente non lo vuole usare). nil = va bene, o non e' collegato.
+    var motivo: String?
 
     var vivo: Bool { silenzio <= Direttore.muto && macPuo }
 }
@@ -127,6 +129,8 @@ struct Direttore: Codable {
     static let muto: TimeInterval = 60
     /// Il Mac dice di lavorare ma l'avanzamento non cambia.
     static let bloccato: TimeInterval = 10 * 60
+    /// Il Mac e' vivo ma non comincia quello che ha in mano (non legge gli elenchi, o fa altro).
+    static let inerte: TimeInterval = 3 * 60
     /// Dopo questi errori di fila il Mac riposa un po'.
     static let erroriMax = 3, riposo: TimeInterval = 10 * 60
 
@@ -234,19 +238,38 @@ struct Direttore: Codable {
     /// Guarda cosa e' successo e decide. Aggiorna `lista` (per il Mac) e restituisce l'atto per il telefono, se ne aspetta uno.
     mutating func giro(_ m: Momento) -> SceltaAtto? {
         let prima = lista
+        accorda(m.uguali)
         let macOk = m.vivo && (macFermoFino.map { m.ora >= $0 } ?? true)
         if !m.vivo { macPerso() } else { ascolta(m) }
         let mio = m.telefonoLibero ? perTelefono(m) : nil
         if let mio, let (i, k) = dove(mio) {
             coda[i].atti[k].stato = .telefono
             coda[i].atti[k].quando = m.ora
-            if m.uguali != true, !coda[i].prova, coda[i].padrone == nil { coda[i].padrone = .telefono }
+            if !uniti(coda[i], m.uguali), coda[i].padrone == nil { coda[i].padrone = .telefono }
             inizioTelefono = m.ora
         }
-        if macOk { perMac(m) }
+        if macOk, macFermoFino.map({ m.ora >= $0 }) ?? true { perMac(m) }
         rifaiLista()
         if lista != prima || riscrivi { rev += 1; segnaRev(); riscrivi = false }
         return mio
+    }
+
+    /// Tutte e due le macchine possono lavorare a questo video? Si', se la prova delle immagini e' passata; se e' solo da rifare (iOS o Mac
+    /// aggiornati, app riaperta senza cavo) un video gia' diviso si finisce com'era cominciato.
+    private func uniti(_ v: VideoInCoda, _ uguali: Bool?) -> Bool {
+        v.prova || uguali == true || uguali == nil && Set(v.atti.compactMap { $0.stato == .fatto ? $0.di : nil }).count == 2
+    }
+    /// L'esito della prova puo' cambiare a meta' video: passata, non serve piu' un padrone; non passata, il video resta a chi ne ha gia' fatto di piu'.
+    /// Senza questo passo un video cominciato in due non lo potrebbe finire nessuno.
+    private mutating func accorda(_ uguali: Bool?) {
+        for i in coda.indices where !coda[i].prova && !coda[i].finito {
+            if uguali == true { coda[i].padrone = nil; continue }
+            guard coda[i].padrone == nil, !coda[i].tiene(.telefono), !coda[i].tiene(.mac), coda[i].fatti > 0, !uniti(coda[i], uguali) else { continue }
+            func di(_ m: Macchina) -> Int { coda[i].atti.reduce(0) { $0 + ($1.stato == .fatto && $1.di == m ? $1.quadri : 0) } }
+            let chi: Macchina = di(.mac) > di(.telefono) ? .mac : .telefono
+            for k in coda[i].atti.indices where coda[i].atti[k].stato == .fatto && coda[i].atti[k].di != chi { libera(i, k) }
+            coda[i].padrone = chi
+        }
     }
 
     /// Il numero della lista che ha dato o tolto l'atto: si sa solo dopo aver deciso.
@@ -264,7 +287,8 @@ struct Direttore: Codable {
         for i in coda.indices {
             for k in coda[i].atti.indices where [.mac, .tolto].contains(coda[i].atti[k].stato) { libera(i, k) }
             // una macchina sola per video: se era il Mac, uno Short ricomincia sul telefono; un video lungo aspetta il Mac
-            if coda[i].padrone == .mac, !coda[i].lungo, !coda[i].prova { daCapo(i) }
+            // (se e' gia' tutto disegnato no: manca solo l'unione, che la fa il telefono)
+            if coda[i].padrone == .mac, !coda[i].lungo, !coda[i].prova, !coda[i].finito { daCapo(i) }
         }
         ultimoPasso = nil
     }
@@ -290,17 +314,34 @@ struct Direttore: Codable {
         for s in m.pronti + [m.corso?.atto].compactMap({ $0 }) {
             if let (i, k) = dove(s), coda[i].atti[k].stato == .libero, !coda[i].fermo, coda[i].atti[k].noMac < 2, m.letta < rev || m.pronti.contains(s), siUnisce(coda[i], m.uguali) {
                 ridai(i, k, m.ora)
-                if m.uguali != true, !coda[i].prova { coda[i].padrone = .mac }
+                if !uniti(coda[i], m.uguali) { coda[i].padrone = .mac }
             }
         }
         // fermo sullo stesso punto da minuti
-        let passo = m.corso.map { "\($0.atto.id)/\($0.atto.n)/\($0.progresso)" }
+        let passo = m.corso.map { "\($0.atto.id)/\($0.atto.n)/\($0.progresso)" } ?? "niente/\(m.letta)"
         if passo != ultimoPasso { ultimoPasso = passo; passoDa = m.ora }
         if let c = m.corso, let d = passoDa, m.ora.timeIntervalSince(d) > Self.bloccato, let (i, k) = dove(c.atto), coda[i].atti[k].stato == .mac {
             togliAlMac(i, k, m.ora)
             nonRiuscito(i, k)
             passoDa = m.ora
         }
+        if m.corso == nil, m.pronti.isEmpty, let d = passoDa, m.ora.timeIntervalSince(d) > Self.inerte { nonComincia(m) }
+    }
+    /// Vivo ma fermo: quello che ha in mano torna al telefono, e il Mac riposa un po' prima di riprovare.
+    private mutating func nonComincia(_ m: Momento) {
+        var c = false
+        for i in coda.indices {
+            var suo = false
+            for k in coda[i].atti.indices where coda[i].atti[k].stato == .mac && coda[i].atti[k].quando.map({ m.ora.timeIntervalSince($0) > Self.inerte }) ?? true {
+                togliAlMac(i, k, m.ora)
+                if coda[i].prova { coda[i].atti[k].noMac = 2 }           // la prova si rinuncia e si riprova un altro giorno
+                suo = true
+            }
+            if suo, coda[i].padrone == .mac, !coda[i].lungo || coda[i].fatti == 0 { daCapo(i); coda[i].padrone = .telefono }
+            c = c || suo
+        }
+        if c { macFermoFino = m.ora.addingTimeInterval(Self.riposo) }
+        passoDa = m.ora
     }
     private mutating func ridai(_ i: Int, _ k: Int, _ ora: Date) {
         coda[i].atti[k].stato = .mac
@@ -309,7 +350,7 @@ struct Direttore: Codable {
     }
     /// Un atto del Mac puo' stare con quelli gia' fatti dal telefono?
     private func siUnisce(_ v: VideoInCoda, _ uguali: Bool?) -> Bool {
-        if v.prova || uguali == true { return v.corretto || !v.tiene(.telefono) }
+        if uniti(v, uguali) { return v.corretto || !v.tiene(.telefono) }
         return v.padrone != .telefono && !v.tiene(.telefono) && !v.atti.contains { $0.stato == .fatto && $0.di == .telefono }
     }
     private mutating func togliAlMac(_ i: Int, _ k: Int, _ ora: Date) {
@@ -324,7 +365,7 @@ struct Direttore: Codable {
         if v.fermo || chi == .mac && v.soloTelefono { return false }
         if v.lungo || v.prova, !m.vivo { return false }
         if !v.corretto, v.tiene(chi.altra) { return false }                    // prima il controllo immagini, che lo fa chi ha cominciato
-        if m.uguali != true, !v.prova {
+        if !uniti(v, m.uguali) {
             if let p = v.padrone { if p != chi { return false } }
             else if v.tiene(chi.altra) || v.atti.contains(where: { $0.stato == .fatto && $0.di == chi.altra }) { return false }
         }
@@ -393,7 +434,7 @@ struct Direttore: Codable {
         while suoi().filter({ !m.pronti.contains($0) }).count < massimo {
             guard let s = prossimoMac(m, gia: suoi()), let (i, k) = dove(s) else { return }
             ridai(i, k, m.ora)
-            if m.uguali != true, !coda[i].prova, coda[i].padrone == nil { coda[i].padrone = .mac }
+            if !uniti(coda[i], m.uguali), coda[i].padrone == nil { coda[i].padrone = .mac }
         }
     }
     private func prossimoMac(_ m: Momento, gia: [SceltaAtto]) -> SceltaAtto? {
@@ -459,7 +500,7 @@ extension Direttore {
         let fatti = v.atti.filter { $0.stato == .fatto }.count, parte = v.atti.count > 1 ? "\(fatti) atti su \(v.atti.count)" : "\(fatti == 0 ? "da fare" : "fatto")"
         if v.fermo { return "Fermato: \(parte). Tocca Riprendi per continuare" }
         if v.finito { return "Disegnato: manca solo l'unione" }
-        if v.lungo, !m.vivo { return Self.collega + ". Testo, fatti e voce sono pronti" + (fatti > 0 ? ", \(parte) gia' disegnati." : ".") }
+        if v.lungo, !m.vivo { return (m.motivo ?? Self.collega) + ". Testo, fatti e voce sono pronti" + (fatti > 0 ? ", \(parte) gia' disegnati." : ".") }
         return parte + (manca(v.id, m).map { ", " + Self.tempo($0) } ?? "")
     }
 }
