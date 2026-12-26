@@ -138,9 +138,21 @@ extension Compilatore {
         let detti = soloCamera || nega ? [] : (q?.eventi.keys.sorted() ?? []).filter { e in catalogo.eventi[e]?.tipo == "stato" && w.contains { Catalogo.nomina(ScriptParser.fold(e), $0) } }
         return (detti + (soloCamera ? [] : ["accende"]) + ["avvicina", "allontana", "sorvola"]).filter(puo)
     }
+    /// La frase dice un colore ("diventano rosse") e il soggetto lo sa prendere: si vede succedere, non basta accendere la parte.
+    private func cambiaColore(_ o: Giro.Opzione, _ s: Scena.Soggetto, frase: String) -> RigaCopione.Immagine? {
+        let w = ScriptParser.fold(frase).split(whereSeparator: { !$0.isLetter }).map(String.init), nega = w.contains { ["non", "senza", "mai", "invece"].contains($0) }
+        guard !nega, !o.parola.isEmpty else { return nil }
+        for p in catalogo.parti(s).sorted() {
+            guard let q = catalogo.parte(s, p), let v = q.eventi["trasforma"]?["colore"]?.valori, case let c = v.filter({ x in w.contains { $0.count > 3 && $0.count <= x.count + 1 && $0.hasPrefix(x.dropLast()) } }), c.count == 1 else { continue }
+            return .init(parola: o.parola.trimmingCharacters(in: CharacterSet(charactersIn: ".,:;?!\"«»")), parte: o.nome + "." + p, evento: "trasforma", argomenti: ["colore": c[0]],
+                         prima: String("\(chiama(q, p)), del suo colore".prefix(80)), dopo: String("\(chiama(q, p)), di colore \(c[0])".prefix(80)), vista: [Self.pianoPer("trasforma")])
+        }
+        return nil
+    }
     /// Un'immagine semplice e sicura: l'evento che la frase dice, se quella parte lo sa fare, se no si accende o si guarda da vicino. Mai due volte di fila la stessa.
     func semplice(_ o: Giro.Opzione, frase: String, _ sog: Soggetti, dopo prima: RigaCopione.Immagine?, soloCamera: Bool = false) -> RigaCopione.Immagine {
         let parte = o.nome + "." + o.parte, s = sog.first { $0.nome == o.nome }?.sog, q = s.flatMap { catalogo.parte($0, o.parte) }
+        if !soloCamera, let s, let m = cambiaColore(o, s, frase: frase) { return m }
         let eventi = sicuri(q, frase: frase, soloCamera: soloCamera)
         let e = eventi.first { !(prima?.parte == parte && prima?.evento == $0) } ?? eventi.first ?? "avvicina"
         let nome = o.parte == "insieme" ? s.flatMap { catalogo.costruttori[$0.costruttore]?.dice } ?? o.parte : q.map { chiama($0, o.parte) } ?? o.parte

@@ -26,8 +26,13 @@ enum Porta {
     /// "Perche' sudiamo?", "Perche' si formano le maree?" danno per vera una cosa sola, che esiste: basta che ci sia la sua voce. "Sudiamo" e "Sudorazione" sono la stessa cosa.
     static func esiste(_ premessa: String, _ fonti: [Grounding.Fact]) -> Bool {
         let w = ScriptParser.content(premessa).filter { $0.range(of: #"^(?:form(?:a|ano)|esist(?:e|ono)|nasc(?:e|ono)|succed(?:e|ono)|avvien(?:e|gono)|abbiamo)$"#, options: .regularExpression) == nil }
-        guard w.count == 1 else { return false }
-        return fonti.contains { f in ScriptParser.content(f.title).contains { ScriptParser.sameWord($0, w[0]) } }
+        // "il sangue riesce a coagulare": c'e' la voce "Coagulazione del sangue", che nomina tutto. Non vale se il titolo dice che e' una leggenda
+        let v = w.filter { !["riesce", "riescono", "riusci", "riuscirono", "davvero"].contains($0) }
+        guard v.count == 1 || v.count == 2 && v.count < w.count, premessa.range(of: #"\b(?:non|mai|senza|solo|tutt[ie])\b"#, options: .regularExpression) == nil else { return false }
+        return fonti.contains { f in
+            let t = ScriptParser.content(f.title)
+            return !t.contains { $0.hasPrefix("mit") || $0.hasPrefix("leggend") || $0.hasPrefix("bufal") || $0.hasPrefix("falso") } && v.allSatisfy { x in t.contains { ScriptParser.sameWord($0, x) } }
+        }
     }
 
     /// Quello che la domanda da' per vero, in forma affermativa. nil = niente oltre al soggetto ("Come funziona...").

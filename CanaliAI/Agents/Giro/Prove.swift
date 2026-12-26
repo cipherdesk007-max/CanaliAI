@@ -53,7 +53,7 @@ extension Giro {
         let tutto = Grounding.support(t, fonte)
         return sue.count >= 3 ? min(tutto, Grounding.support(sue.joined(separator: " "), fonte) + 0.1) : tutto
     }
-    static let minimo = 0.45
+    static let minimo = 0.45, minimoPezzo = 0.3
 
     /// La frase con le sue schede. Se quelle citate non la reggono si cercano quelle giuste; `problema` = non la regge nessuna.
     func prova(_ testo: String, _ citate: [String], _ l: Lavoro) -> Prova {
@@ -70,7 +70,9 @@ extension Giro {
         let voti = schede.map { ($0, regge(t, [$0], domanda: l.domanda)) }.filter { $0.1 > 0 }.sorted { $0.1 > $1.1 }, ordine = voti.prefix(4).map(\.0)
         if let x = voti.first, x.1 >= Self.minimo, let r = contro([x.0]) { return .init(problema: r, schede: [x.0.id], certo: true) }
         for s in ordine where vale([s]) { return .init(problema: nil, schede: [s.id]) }
-        for (i, a) in ordine.enumerated() { for b in ordine.dropFirst(i + 1) where vale([a, b]) { return .init(problema: nil, schede: [a.id, b.id]) } }
+        // due frasi insieme valgono solo se ognuna regge un pezzo vero: parole raccolte qua e la' (il colore da una, il ghiaccio da un'altra che parla d'altro) non sono una fonte
+        let pezzi = ordine.filter { regge(t, [$0], domanda: l.domanda) >= Self.minimoPezzo }
+        for (i, a) in pezzi.enumerated() { for b in pezzi.dropFirst(i + 1) where vale([a, b]) { return .init(problema: nil, schede: [a.id, b.id]) } }
         let restano = mie.isEmpty ? Array(ordine.prefix(1)) : mie
         if !restano.isEmpty, let r = contro(restano) { return .init(problema: r, schede: restano.map(\.id), certo: true) }
         return .init(problema: "le parole sono lontane da quelle della fonte", schede: restano.map(\.id))
@@ -85,6 +87,9 @@ extension Giro {
     private static let muta = "non sono riuscito a controllarla"
     /// Le frasi che il modello non conferma. Senza risposta = non confermata.
     private func confronta(_ frasi: [(id: String, f: FraseDetta)], _ l: Lavoro, ancora: Bool = true) async throws -> [String: String] {
+        // una frase presa dalla fonte parola per parola non ha niente da confermare
+        func piatta(_ t: String) -> String { ScriptParser.words(Frasi.sciolta(t)).joined(separator: " ") }
+        let frasi = frasi.filter { x in !(l.schede ?? []).contains { x.f.citate.contains($0.id) && $0.valore == nil && piatta($0.citazione) == piatta(x.f.testo) } }
         guard !frasi.isEmpty else { return [:] }
         let testo = "Domanda del video: \(l.domanda)\n\n" + frasi.map { "\($0.id)) \(Self.dice($0.f.testo))\n   fonte: \(fonteDi($0.f.citate, l))" }.joined(separator: "\n") + (ancora ? "" : MetodoFrasi.controlloreAncora(frasi.map(\.id)))
         var no: [String: String] = Dictionary(uniqueKeysWithValues: frasi.map { ($0.id, Self.muta) })
@@ -234,16 +239,39 @@ enum SceltaFatti {
     static func diceIlMotivo(_ t: String) -> Bool { ScriptParser.fold(t).range(of: motivo, options: .regularExpression) != nil }
     static func chiedeIlMotivo(_ domanda: String) -> Bool { ScriptParser.fold(domanda).range(of: #"\b(?:perche|come mai|come (?:fa|fanno|funziona|funzionano)|a cosa serv\w*|che cosa succede|cosa succede|why|how)\b"#, options: .regularExpression) != nil }
 
-    static func scegli(_ libreria: [Grounding.Fact], domanda: String, limite: Int = 12) -> [Grounding.Fact] {
-        let base = Grounding.pick(libreria, topic: domanda, limit: limite), chiavi = Grounding.keywords(domanda)
-        func lega(_ f: Grounding.Fact) -> Int { let w = ScriptParser.content(f.text); return chiavi.filter { k in w.contains { ScriptParser.sameWord(k, $0) } }.count }
+    /// Continua un ragionamento cominciato prima.
+    static func continua(_ t: String) -> Bool { appesa(t) || ScriptParser.fold(t).range(of: #"\b(?:cosi|pertanto|dunque|tale|tali|quest[oaie] (?:fenomeno|process\w+|motivo|effetto|reazion\w+))\b"#, options: .regularExpression) != nil }
+    /// Film, canzoni, romanzi: "Bianca come la neve e' un film" non spiega la neve.
+    static func opere(_ l: [Grounding.Fact]) -> Set<Int> {
+        Set(l.filter { $0.index == 0 && ScriptParser.fold($0.text).range(of: #"\be (?:un|una|il|la|l['’]|stat[oa] un[ao]?) ?(?:\w+ ){0,2}(?:film|romanzo|racconto|fiaba|album|singolo|brano|canzone|videogioco|fumetto|manga|anime|serie|dipinto|gruppo musicale|libro|programma televisivo)\b"#, options: .regularExpression) != nil }.map(\.article))
+    }
+    /// Le pagine che parlano della cosa chiesta: nel titolo, o all'inizio della prima frase ("La cipolla e' una pianta..." nella pagina "Allium cepa"). Quelle scelte dalla persona valgono sempre.
+    static func pagineGiuste(_ l: [Grounding.Fact], domanda: String) -> Set<Int> {
+        let k = Grounding.keywords(domanda), no = ScriptParser.fold(domanda).range(of: #"\b(?:film|romanz\w+|libr[oi]|canzon[ei]|serie|giochi?|videogioc\w+|album|dipint[oi]|quadr[oi])\b"#, options: .regularExpression) == nil ? opere(l) : []
+        func nomina(_ t: String) -> Bool { let w = ScriptParser.content(t); return k.contains { x in w.contains { ScriptParser.sameWord(x, $0) } } }
+        return Set(l.filter { f in f.pertinente || f.da?.tipo == .utente || !no.contains(f.article) && (nomina(f.title) || f.index == 0 && nomina(f.text.split(separator: " ").prefix(5).joined(separator: " "))) }.map(\.article))
+    }
+    /// Una seconda ricerca serve se il motivo manca, o se quasi tutto viene da pagine che parlano d'altro.
+    static func cercaAncora(_ scelti: [Grounding.Fact], _ libreria: [Grounding.Fact], domanda: String) -> Bool {
+        guard chiedeIlMotivo(domanda) else { return false }
+        let mie = pagineGiuste(libreria, domanda: domanda)
+        return !haIlMotivo(scelti, domanda: domanda) || scelti.filter { mie.contains($0.article) }.count < 4
+    }
+
+    static func scegli(_ tutta: [Grounding.Fact], domanda: String, limite: Int = 12) -> [Grounding.Fact] {
+        let chiavi = Grounding.keywords(domanda)
+        func quante(_ t: String) -> Int { let w = ScriptParser.content(t); return chiavi.filter { k in w.contains { ScriptParser.sameWord(k, $0) } }.count }
+        func lega(_ f: Grounding.Fact) -> Int { quante(f.text) }
+        // le frasi di una pagina che parla d'altro ("Larice" per "perche' cadono le foglie") spiegherebbero quell'altro: valgono solo quelle che nominano due cose della domanda
+        let mie = pagineGiuste(tutta, domanda: domanda), strette = tutta.filter { mie.contains($0.article) || !opere(tutta).contains($0.article) && lega($0) >= 2 }
+        let libreria = strette.count >= 4 ? strette : tutta, base = Grounding.pick(libreria, topic: domanda, limit: limite)
         // il motivo conta se parla di quello che si chiede: almeno due parole della domanda, o una se la voce e' quella giusta
         var cause: [(i: Int, f: Grounding.Fact, voto: Double)] = []
         // una voce che dice proprio quello che si chiede ("la Luna mostra sempre la stessa faccia" in "Rotazione sincrona"): contano anche i motivi del suo titolo
         let risponde = Set(libreria.filter { f in chiavi.count >= 2 && lega(f) * 3 >= chiavi.count * 2 }.map(\.article))
         for (i, f) in libreria.enumerated() where f.text.count < 330 && diceIlMotivo(f.text) {
             var v = Double(lega(f)) - Double(f.article) * 0.1
-            if ScriptParser.overlap(f.title, domanda) { v += 0.6 }
+            if ScriptParser.overlap(f.title, domanda) { v += 0.6 * Double(max(1, quante(f.title))) }
             else if risponde.contains(f.article), case let t = ScriptParser.content(f.title), !t.isEmpty, case let w = ScriptParser.content(f.text), t.allSatisfy({ x in w.contains { ScriptParser.sameWord(x, $0) } }) { v += 2.2 }
             // chi l'ha scoperto e quando non dice perche' succede
             if ScriptParser.fold(f.text).range(of: storia, options: .regularExpression) != nil { v -= 1.5 }
@@ -255,6 +283,10 @@ enum SceltaFatti {
         func metti(_ f: Grounding.Fact) { if out.count < limite, !senzaNome(f.text), !out.contains(where: { $0.text == f.text || Grounding.jaccard(ScriptParser.content($0.text), ScriptParser.content(f.text)) > 0.6 }) { out.append(f) } }
         // la spiegazione continua nelle frasi subito dopo: "La luce viene prima rifratta..., poi riflessa..."
         for c in cause.prefix(2) {
+            // "Ai nostri occhi arrivano cosi' tutti i colori": il perche' sta nella frase prima, senza quella non si capisce
+            var j = c.i
+            while j > 0, c.i - j < 2, libreria[j - 1].article == c.f.article, libreria[j - 1].index == libreria[j].index - 1, continua(libreria[j].text) { j -= 1 }
+            for k in j..<c.i where libreria[k].text.count < 330 { metti(libreria[k]) }
             metti(c.f)
             for k in 1...3 where c.i + k < libreria.count {
                 let f = libreria[c.i + k]

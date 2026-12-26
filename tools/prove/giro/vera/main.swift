@@ -49,7 +49,7 @@ for (i, q) in domande.enumerated() where A.count < 6 || Int(A[5]) == i + 1 {
     // come scriviGiro nell'app: se le frasi scelte non dicono il motivo si cerca una seconda volta
     var libreria = pronte.isEmpty ? await Fonti.cerca(tema: q, lingua: "it", rete: rete, secondi: 1200).fatti : pronte[i].fonti.enumerated().map { Grounding.Fact(title: $1[0], text: $1[1], article: 0, index: $0, url: $1[2]) }
     var scelti = SceltaFatti.scegli(libreria, domanda: q, limite: MetodoFrasi.fonti)
-    if pronte.isEmpty, SceltaFatti.chiedeIlMotivo(q), !SceltaFatti.haIlMotivo(scelti, domanda: q) {
+    if pronte.isEmpty, SceltaFatti.cercaAncora(scelti, libreria, domanda: q) {
         libreria = SceltaFatti.unite(libreria, await Fonti.cerca(tema: SceltaFatti.secondaRicerca(q, catalogo), lingua: "it", rete: rete, secondi: 1200).fatti, domanda: q)
         scelti = SceltaFatti.scegli(libreria, domanda: q, limite: MetodoFrasi.fonti)
         if !SceltaFatti.haIlMotivo(scelti, domanda: q) { md += "**Fermato prima del modello:** nelle fonti lette non c'e' il motivo.\n"; print("== \(i + 1). \(q)\nnelle fonti non c'e' il motivo"); if porta != "0" { try salvaCopioni(); continue } }
