@@ -387,3 +387,11 @@ Una decisione per riga. Chi la smentisce la cambia qui.
 | 13 | Etichetta AI sempre accesa | licenza LETTA | cambio di voce | si rivaluta |
 | 14 | Mac facoltativo, stessa pagina, video intero | codice LETTO | "misura" | Mac spento |
 | 15 | Primo campione: finestrino | scelta | passo 4 | si corregge finche' passa |
+
+---
+
+## Versione dopo: il computer come server (richiesta dell'utente, 26/12)
+
+NON entra nella consegna di adesso. Un Mac con chip M (fascia 2.000 euro, Mac mini M5 Pro) fa tutto da solo giorno e notte: AI, voce, disegno, pubblicazione ufficiale; il telefono comanda e guarda.
+Serve: programma per chip M (oggi scarica Chrome per Intel e addestra solo sulla CPU), chat e agenti sul Mac, accesso YouTube sul Mac, ripartenza dopo un'interruzione, approvazione dal telefono.
+Conti, non misure: 5-10 minuti a Short; limiti di YouTube per progetto: 100 caricamenti al giorno, e circa 20 video al giorno con copertina, testi e una lingua di sottotitoli (51+52+400 unita' su 10.000).
