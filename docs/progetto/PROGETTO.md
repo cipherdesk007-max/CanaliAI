@@ -87,6 +87,7 @@ F4 Il buco sta nella lastra di mezzo, e fa passare quell'aria. | S3
 3. **Le immagini dopo:** le sceglie il codice dal catalogo; una seconda chiamata solo dove c'e' piu' di una possibilita', a scelta chiusa (numero fra opzioni). Parola d'aggancio presa dalla frase dal codice. Atti contati dal codice.
 4. **Controllore dei fatti:** il modello da' solo il numero della frase della fonte, la copia la fa il codice. Troppa severita' si corregge su domande nuove, tenendo 12 falsi fermati su 12.
 5. **Se dopo i controlli restano poche frasi buone**, Short piu' corto o avviso onesto: mai riempire ripetendo.
+**Primo riscontro (6 temi, due lettori-modello, voto su 10; pochi per una conferma):** 4B oggi 4,1, atti 2,9/3,2, SOLO FRASI 6,0 (1 copione con un falso su 6); maestro 35B 6,3, 3,5/3,3, 6,6. Il guasto era il metodo. In corso P1b: 30 temi nuovi. Istruzioni: `training/fatti/p1.py` sul ramo lavori/modello. In Swift: testi e parametri in un file solo; parole inesistenti fermate; "una seconda volta" non e' una ripetizione; ogni frase deve avere senso da sola; l'ultima risponde al perche'.
 **Pilota automatico:** per gli Short spiegati resta fermo sulla scheda "Fallo" finche' P1 e i falsi non passano sul giro nuovo. L'utente puo' sempre leggere, correggere e fare il video.
 
 ### 3.2 Scena
