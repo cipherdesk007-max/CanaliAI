@@ -84,8 +84,9 @@ final class VoiceModelStore: ObservableObject {
 
     /// Versione fissata: nomi, dimensioni e impronte sono quelli di questo commit.
     nonisolated static let revision = "aafc6e32416a594460b32413efc49d7fe4ce6d46"
-    /// Il deposito archiviato e il nome originale (Hugging Face lo inoltra al primo).
-    nonisolated private static let repositories = ["supertone-oss-archive/supertonic-3", "Supertone/supertonic-3"]
+    /// Un deposito solo: quello col nome originale, "Supertone/supertonic-3", adesso e' un altro e questa versione non ce l'ha.
+    /// Per una riserva vera serve una copia nostra degli stessi file: basta aggiungerla qui.
+    nonisolated private static let repositories = ["supertone-oss-archive/supertonic-3"]
     nonisolated static let files: [RemoteFile] = [
         .init(path: "onnx/duration_predictor.onnx", bytes: 3_700_147, sha256: "c3eb91414d5ff8a7a239b7fe9e34e7e2bf8a8140d8375ffb14718b1c639325db"),
         .init(path: "onnx/text_encoder.onnx", bytes: 36_416_150, sha256: "c7befd5ea8c3119769e8a6c1486c4edc6a3bc8365c67621c881bbb774b9902ff"),

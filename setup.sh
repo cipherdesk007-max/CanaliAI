@@ -22,15 +22,19 @@ if [ ! -d "$DEV/Platforms/iPhoneOS.platform" ]; then
     exit 1
   fi
 fi
-XV=$(xcodebuild -version | head -1 | awk '{print $2}' | cut -d. -f1)
+XCODEV=$(xcodebuild -version | head -1 | awk '{print $2}')
+XV=$(echo "$XCODEV" | cut -d. -f1); XM=$(echo "$XCODEV." | cut -d. -f2)
 SPEC=project.yml
 if [ "${XV:-0}" -lt 16 ]; then
-  echo "Hai Xcode $XV: serve almeno Xcode 16 (macOS 15) per la versione lite, o Xcode 26 per quella completa."; exit 1
+  echo "Hai Xcode $XV: serve almeno Xcode 16 (macOS 15) per la versione lite, o Xcode 26.4 per quella completa."; exit 1
+elif [ "${XV:-0}" -eq 26 ] && [ "${XM:-0}" -lt 4 ]; then
+  # MLX (project.yml) chiede gli strumenti Swift 6.3: meglio dirlo adesso che dopo aver scaricato 400 MB
+  echo "Hai Xcode $XCODEV: aggiorna Xcode almeno alla 26.4 (App Store), poi rilancia ./setup.sh"; exit 1
 elif [ "${XV:-0}" -lt 26 ]; then
   SPEC=project-lite.yml
   echo "Xcode $XV: preparo la VERSIONE LITE (senza MLX)."
   echo "  E' senza AI: capisce solo i comandi semplici."
-  echo "  Per la versione completa serve Xcode 26 (macOS 26.6+) oppure la compilazione su GitHub Actions."
+  echo "  Per la versione completa serve Xcode 26.4 o piu' nuovo oppure la compilazione su GitHub Actions."
 fi
 if ! command -v xcodegen >/dev/null; then
   if ! command -v brew >/dev/null; then

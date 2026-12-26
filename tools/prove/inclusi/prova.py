@@ -68,7 +68,7 @@ inclusi.HF = "http://127.0.0.1:%d/" % s.server_port + "%s/resolve/%s/"
 
 # il codice vero si legge tutto
 rev, repo, voce = inclusi.leggi_voce()
-ok(len(voce) == 15 and len(repo) == 2 and sum(b for _, b, _ in voce) > 390_000_000, "elenco della voce")
+ok(len(voce) == 15 and len(repo) == 1 and sum(b for _, b, _ in voce) > 390_000_000, "elenco della voce")
 base = inclusi.leggi_modello("2B")
 ok(len(base["file"]) == 10 and base["tipo"] == "base", "elenco del modello base")
 ok(sorted(inclusi.livelli()) == ["2B", "4B", "9B"], "livelli")

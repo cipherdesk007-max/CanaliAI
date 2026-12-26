@@ -64,7 +64,7 @@ pubblicare aspetta il tuo ok. Solo con *Fa tutto lui* l'autopilota crea, program
 
 ## Compilare il file .ipa (dettagli)
 
-Serve un Mac con Xcode 26 (oppure il Mac gratuito di GitHub Actions).
+Serve un Mac con Xcode 26.4 o più nuovo (oppure il Mac gratuito di GitHub Actions).
 
 **Con un Mac:**
 

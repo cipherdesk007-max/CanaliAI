@@ -1,5 +1,5 @@
 import Foundation
-#if canImport(AVFoundation)
+#if os(iOS)      // non canImport: le prove sul Mac compilano questo file senza la voce e il 3D di `fai`
 import AVFoundation
 #endif
 
@@ -69,7 +69,7 @@ enum Doppiaggio {
         return try master.render(sink: sink)
     }
 
-    #if canImport(AVFoundation)
+    #if os(iOS)
     /// Scrive il file .m4a finito. Da chiamare con il modello AI fuori dalla memoria.
     static func fai(_ q: NarrationRequest, durate: [Double], firma: String?, to url: URL) async throws {
         guard VoiceModelStore.isReady else { throw Errore.voce }

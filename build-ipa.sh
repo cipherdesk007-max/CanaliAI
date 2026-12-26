@@ -4,7 +4,9 @@
 set -e
 cd "$(dirname "$0")"
 [ -f Local.xcconfig ] || ./setup.sh
-XV=$(xcodebuild -version | head -1 | awk '{print $2}' | cut -d. -f1)
+XCODEV=$(xcodebuild -version | head -1 | awk '{print $2}')
+XV=$(echo "$XCODEV" | cut -d. -f1); XM=$(echo "$XCODEV." | cut -d. -f2)
+if [ "${XV:-0}" -eq 26 ] && [ "${XM:-0}" -lt 4 ]; then echo "Hai Xcode $XCODEV: aggiorna Xcode almeno alla 26.4, poi rilancia ./build-ipa.sh"; exit 1; fi
 if [ "${XV:-0}" -lt 26 ]; then xcodegen generate --spec project-lite.yml >/dev/null; else
   ./tools/adattatore_incluso.sh
   ./tools/voce_inclusa.sh
