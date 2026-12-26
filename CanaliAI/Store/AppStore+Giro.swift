@@ -64,12 +64,9 @@ extension AppStore {
         guard let cat = Self.catalogoGiro, canale.language.hasPrefix("it"), WebResearch.enabled, team.engine != nil, giro(team) != nil else { return false }
         var libreria = team.memory.library, scelti = SceltaFatti.scegli(libreria, domanda: p.topic, limite: MetodoFrasi.fonti)
         if cat.adatti(p.topic).isEmpty, cat.adatti(Set(scelti.map(\.title)).joined(separator: " ")).isEmpty { fuoriCatalogo(&p, cat.nonSo(Grounding.keywords(p.topic).first ?? p.topic)); return false }
-        if SceltaFatti.cercaAncora(scelti, libreria, domanda: p.topic) {
-            log("Ricercatore", "le fonti trovate spiegano poco: cerco ancora")
-            libreria = SceltaFatti.unite(libreria, await team.researcher(topic: SceltaFatti.secondaRicerca(p.topic, cat), channel: canale), domanda: p.topic)
-            scelti = SceltaFatti.scegli(libreria, domanda: p.topic, limite: MetodoFrasi.fonti)
-            guard SceltaFatti.haIlMotivo(scelti, domanda: p.topic) else { throw AgentError.rejected("Nelle fonti che ho letto non trovo il motivo di \"\(p.topic)\": non scrivo uno Short che lo inventerebbe.") }
-        }
+        let squadra = team
+        (libreria, scelti) = await SceltaFatti.raccogli(libreria, domanda: p.topic, catalogo: cat, limite: MetodoFrasi.fonti, dillo: { t in await squadra.log("Ricercatore", t) }, altre: { await squadra.researcher(topic: $0, channel: canale) })
+        if SceltaFatti.chiedeIlMotivo(p.topic), !SceltaFatti.haIlMotivo(scelti, domanda: p.topic) { throw AgentError.rejected("Nelle fonti che ho letto non trovo il motivo di \"\(p.topic)\": non scrivo uno Short che lo inventerebbe.") }
         team.memory.library = libreria
         // un lavoro sulla stessa domanda rimasto a meta' (app chiusa): si riprende da li'
         let orfano = ((try? FileManager.default.contentsOfDirectory(at: giriDir, includingPropertiesForKeys: nil)) ?? []).lazy.compactMap { u -> (UUID, Giro.Lavoro)? in

@@ -49,12 +49,11 @@ for (i, q) in domande.enumerated() where A.count < 6 || Int(A[5]) == i + 1 {
     // come scriviGiro nell'app: se le frasi scelte non dicono il motivo si cerca una seconda volta
     var libreria = pronte.isEmpty ? await Fonti.cerca(tema: q, lingua: "it", rete: rete, secondi: 1200).fatti : pronte[i].fonti.enumerated().map { Grounding.Fact(title: $1[0], text: $1[1], article: 0, index: $0, url: $1[2]) }
     var scelti = SceltaFatti.scegli(libreria, domanda: q, limite: MetodoFrasi.fonti)
-    if pronte.isEmpty, SceltaFatti.cercaAncora(scelti, libreria, domanda: q) {
-        libreria = SceltaFatti.unite(libreria, await Fonti.cerca(tema: SceltaFatti.secondaRicerca(q, catalogo), lingua: "it", rete: rete, secondi: 1200).fatti, domanda: q)
-        scelti = SceltaFatti.scegli(libreria, domanda: q, limite: MetodoFrasi.fonti)
-        if !SceltaFatti.haIlMotivo(scelti, domanda: q) { md += "**Fermato prima del modello:** nelle fonti lette non c'e' il motivo.\n"; print("== \(i + 1). \(q)\nnelle fonti non c'e' il motivo"); if porta != "0" { try salvaCopioni(); continue } }
+    if pronte.isEmpty {
+        (libreria, scelti) = await SceltaFatti.raccogli(libreria, domanda: q, catalogo: catalogo, limite: MetodoFrasi.fonti, rete: rete, dillo: { print("   (\($0))") }, altre: { await Fonti.cerca(tema: $0, lingua: "it", rete: rete, secondi: 1200).fatti })
+        if SceltaFatti.chiedeIlMotivo(q), !SceltaFatti.haIlMotivo(scelti, domanda: q) { md += "**Fermato prima del modello:** nelle fonti lette non c'e' il motivo.\n"; print("== \(i + 1). \(q)\nnelle fonti non c'e' il motivo"); if porta != "0" { try salvaCopioni(); continue } }
     }
-    if porta == "0" { print("== \(i + 1). \(q)"); for (k, f) in scelti.enumerated() { print("[\(k + 1)] (\(f.title)) \(f.text)") }; continue }
+    if porta == "0" { print("== \(i + 1). \(q)"); let r = Risposta(q); print("   risponde: " + (r.migliori(libreria).first.map { "(\(libreria[$0.i].title)) \(libreria[$0.i].text) [\(String(format: "%.2f", $0.voto))]" } ?? "nessuna")); for (k, f) in scelti.enumerated() { print("[\(k + 1)] (\(f.title)) \(f.text)") }; continue }
     var inizio = dir.lavoro ?? Giro.Lavoro(id: "vera-\(i + 1)", seme: 7 + i, domanda: q, fonti: scelti.map { .init(titolo: $0.title, testo: $0.text, url: $0.url) })
     if ProcessInfo.processInfo.environment["AVANTI"] == "1" { inizio.forzata = true }      // come "Vai avanti lo stesso"
     let partenza = inizio

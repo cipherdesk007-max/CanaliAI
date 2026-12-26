@@ -281,15 +281,16 @@ extension Giro {
 
 /// Quali frasi delle fonti dare allo Spiegatore: prima quelle che dicono il motivo, poi le altre utili.
 enum SceltaFatti {
-    private static let motivo = #"\b(?:perche|poiche|siccome|giacche|grazie a|dovut[oaie]|a causa|causat[oaie]|caus(?:a|ano)|provoc\w*|per via|per effetto|quindi|percio|di conseguenza|cosi (?:che|da)|permett\w*|serv(?:e|ono|ire) (?:a|per)|consent\w*|imped\w*|evita\w*|in modo (?:da|che)|determina\w*|produc(?:e|ono)|fa si che|rend(?:e|ono)|ha(?:nno)? origine|conseguenz\w*|dipend(?:e|ono)|si form(?:a|ano)|nasc(?:e|ono)|responsabil\w*|conferi\w*|funzion[ei]|effett[oi]|because|due to|causes?|allows?|prevents?|so that)\b"#
+    private static let motivo = #"\b(?:perche|poiche|siccome|giacche|dal momento che|in quanto|grazie a|dovut[oaie]|a causa|causat[oaie]|caus(?:a|ano)|provoc\w*|per via|per effetto|quindi|percio|di conseguenza|cosi (?:che|da)|permett\w*|serv(?:e|ono|ire) (?:a|per)|consent\w*|imped\w*|evita\w*|in modo (?:da|che)|determina\w*|produc(?:e|ono)|fa si che|rend(?:e|ono)|ha(?:nno)? origine|conseguenz\w*|dipend(?:e|ono)|si form(?:a|ano)|nasc(?:e|ono)|responsabil\w*|conferi\w*|funzion[ei]|effett[oi]|because|due to|causes?|allows?|prevents?|so that)\b"#
     private static let storia = #"\b(?:1[0-9]{3}|20[0-2][0-9]|secolo|a\.c\.|spiego|scopri|dimostro|mostro|pubblic\w*|trattato|filosof\w*|astronomo|scienziat\w*|egli|copertin\w*)\b"#
     private static let origine = #"\b(?:ha(?:nno)? origine|dovut[oaie] a\w*|causat[oaie] da\w*|conseguenza|serv(?:e|ono) (?:a|per)|perche|si form(?:a|ano))\b"#
     /// Una frase che comincia riferendosi a quella di prima non si puo' dire da sola.
     static func appesa(_ t: String) -> Bool { ScriptParser.fold(t).range(of: #"^(?:quest\w*|tal[ei]|cio|ess[oaie]|inoltre|infatti|tuttavia|pero|quindi|percio|anche|ma|e|egli|di conseguenza|come risultato|ecco|al contrario|invece|si pensa)\b"#, options: .regularExpression) != nil }
     /// "Quest'ultimo riduce l'affinita'...": chi e' non si sa, e il modello ci mette un nome a caso (con "il ferro" ne e' uscita una frase falsa data per provata).
     static func senzaNome(_ t: String) -> Bool { ScriptParser.fold(t).range(of: #"^(?:quest['’]? ?ultim\w*|ess[oaie]|egli|ella|l[ae] (?:sua|sue)|il suo|i suoi)\b"#, options: .regularExpression) != nil }
+    static func parlaDiStoria(_ t: String) -> Bool { ScriptParser.fold(t).range(of: storia, options: .regularExpression) != nil }
     static func diceIlMotivo(_ t: String) -> Bool { ScriptParser.fold(t).range(of: motivo, options: .regularExpression) != nil }
-    static func chiedeIlMotivo(_ domanda: String) -> Bool { ScriptParser.fold(domanda).range(of: #"\b(?:perche|come mai|come (?:fa|fanno|funziona|funzionano)|a cosa serv\w*|che cosa succede|cosa succede|why|how)\b"#, options: .regularExpression) != nil }
+    static func chiedeIlMotivo(_ domanda: String) -> Bool { ScriptParser.fold(domanda).range(of: #"\b(?:perche|come mai|come (?:fa|fanno|funziona|funzionano|nasc\w*|si)|a cosa serv\w*|che cosa succede|cosa succede|why|how)\b"#, options: .regularExpression) != nil }
 
     /// Continua un ragionamento cominciato prima.
     static func continua(_ t: String) -> Bool { appesa(t) || ScriptParser.fold(t).range(of: #"\b(?:cosi|pertanto|dunque|tale|tali|quest[oaie] (?:fenomeno|process\w+|motivo|effetto|reazion\w+))\b"#, options: .regularExpression) != nil }
@@ -333,6 +334,13 @@ enum SceltaFatti {
         cause.sort { $0.voto != $1.voto ? $0.voto > $1.voto : $0.i < $1.i }
         var out: [Grounding.Fact] = []
         func metti(_ f: Grounding.Fact) { if out.count < limite, !senzaNome(f.text), !out.contains(where: { $0.text == f.text || Grounding.jaccard(ScriptParser.content($0.text), ScriptParser.content(f.text)) > 0.6 }) { out.append(f) } }
+        // prima di tutto le frasi che rispondono proprio alla domanda, da qualunque voce vengano: "Le piante sono verdi dal momento che la clorofilla..." sta nella pagina del verde
+        if chiedeIlMotivo(domanda) {
+            for m in Risposta(domanda).migliori(libreria).prefix(3) {
+                if let p = Risposta.prima(libreria, m.i), continua(libreria[m.i].text), p.text.count < 330 { metti(p) }
+                metti(libreria[m.i])
+            }
+        }
         // la spiegazione continua nelle frasi subito dopo: "La luce viene prima rifratta..., poi riflessa..."
         for c in cause.prefix(2) {
             // "Ai nostri occhi arrivano cosi' tutti i colori": il perche' sta nella frase prima, senza quella non si capisce
@@ -355,6 +363,24 @@ enum SceltaFatti {
         // nell'ordine in cui le fonti le dicono: due frasi vicine si spiegano a vicenda
         let ordine = Dictionary(libreria.enumerated().map { ($0.element.text, $0.offset) }, uniquingKeysWith: { a, _ in a })
         return out.sorted { (ordine[$0.text] ?? 0) < (ordine[$1.text] ?? 0) }
+    }
+    /// Dalle frasi della prima ricerca a quelle da dare allo Spiegatore, cercando ancora solo se manca la risposta. Lo stesso passo per l'app e per le prove vere.
+    /// `altre`: la vecchia seconda ricerca, su tutte le fonti: si fa solo se nemmeno l'approfondimento basta.
+    static func raccogli(_ prima: [Grounding.Fact], domanda: String, catalogo: Catalogo, limite: Int, rete: ReteFonti = .shared, dillo: (String) async -> Void = { _ in }, altre: (String) async -> [Grounding.Fact]) async -> (libreria: [Grounding.Fact], scelti: [Grounding.Fact]) {
+        var l = prima, s = scegli(l, domanda: domanda, limite: limite)
+        guard chiedeIlMotivo(domanda) else { return (l, s) }
+        let r = Risposta(domanda)
+        if r.migliori(l).isEmpty {
+            await dillo("nelle fonti trovate non c'e' la frase che risponde: cerco le voci collegate")
+            let n = await Approfondisci.cerca(domanda, libreria: l, rete: rete)
+            if !n.isEmpty { l += n; s = scegli(l, domanda: domanda, limite: limite); await dillo("trovato in: " + n.map(\.title).reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }.joined(separator: ", ")) }
+        }
+        if r.migliori(l).isEmpty, cercaAncora(s, l, domanda: domanda) {
+            await dillo("le fonti trovate spiegano poco: cerco ancora")
+            l = unite(l, await altre(secondaRicerca(domanda, catalogo)), domanda: domanda)
+            s = scegli(l, domanda: domanda, limite: limite)
+        }
+        return (l, s)
     }
     /// Se la prima ricerca non dice il motivo si cerca la voce della cosa che si vede ("arcobaleno"): i verbi della domanda ("vediamo") portano a pagine che non c'entrano.
     static func secondaRicerca(_ domanda: String, _ catalogo: Catalogo) -> String {

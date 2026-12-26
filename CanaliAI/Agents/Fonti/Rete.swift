@@ -59,7 +59,7 @@ actor ReteFonti {
     /// `durata`: per quanti secondi la risposta resta buona su disco (0 = non si conserva).
     func prendi(_ url: URL, modo: Modo, durata: Double = 0) async -> Result<Risposta, Motivo> {
         guard let u = Self.pubblico(url) else { return .failure(.nonPubblico) }
-        if durata > 0, let v = cassetto.leggi(u.absoluteString) { segna(u); return .success(Risposta(dati: v.dati, tipo: v.tipo, url: u)) }
+        if durata > 0, let v = cassetto.leggi(u.absoluteString), !(modo == .api && Self.rotta(v.dati)) { segna(u); return .success(Risposta(dati: v.dati, tipo: v.tipo, url: u)) }
         let r = await rete(u, modo: modo)
         switch r {
         case .success(let x):
@@ -76,6 +76,9 @@ actor ReteFonti {
             return r
         }
     }
+
+    /// L'enciclopedia risponde 200 anche quando dice "troppo occupata, riprova": presa per buona restava su disco una settimana, e quella domanda non trovava piu' niente.
+    static func rotta(_ d: Data) -> Bool { d.starts(with: Data(#"{"error""#.utf8)) }
 
     private func segna(_ u: URL) { if u.host?.hasSuffix("wikipedia.org") == true { enciclopedia = Date() } }
 
@@ -104,6 +107,12 @@ actor ReteFonti {
             case 200..<300:
                 guard r.2.count <= 6_000_000 else { return .failure(.troppoGrande) }
                 if r.1["tdm-reservation"] == "1" { return .failure(.robots) }
+                if modo == .api, Self.rotta(r.2) {
+                    if riprovato { return .failure(.errore) }
+                    riprovato = true
+                    libero[host] = Date().addingTimeInterval(min(4, attesaMassima / 3))
+                    continue
+                }
                 return .success(Risposta(dati: r.2, tipo: (r.1["content-type"] ?? "").lowercased() + (r.1["x-robots-tag"].map { $0.contains("noarchive") ? ";noarchive" : "" } ?? ""), url: u))
             case 300..<400:
                 guard let l = r.1["location"], let n = URL(string: l, relativeTo: u).flatMap({ Self.pubblico($0.absoluteURL) }) else { return .failure(.nonPubblico) }

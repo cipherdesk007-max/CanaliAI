@@ -40,7 +40,7 @@ enum Grounding {
         var citate: [URL]
     }
 
-    private static func query(_ lang: String, _ items: [String: String], rete: ReteFonti) async -> Data? {
+    static func query(_ lang: String, _ items: [String: String], rete: ReteFonti) async -> Data? {
         // in ordine: lo stesso indirizzo ritrova la copia su disco
         let q = ["action": "query", "format": "json", "formatversion": "2", "utf8": "1"].merging(items) { _, b in b }.sorted { $0.key < $1.key }.map { ($0.key, $0.value) }
         guard let url = Cercatori.indirizzo("https://\(lang).wikipedia.org/w/api.php", q), case .success(let r) = await rete.prendi(url, modo: .api, durata: 7 * 86_400) else { return nil }
