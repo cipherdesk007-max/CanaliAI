@@ -1,6 +1,6 @@
 {
  "versione": 1,
- "impronta": "1bdd29b054b14545",
+ "impronta": "108308f2edfc7257",
  "piani": {
   "intero": {
    "copre": 0.25
@@ -946,6 +946,89 @@
     "pr": 0
    }
   },
+  "arriccia": {
+   "tipo": "stato",
+   "durata": [
+    1.2,
+    2.2,
+    3.4
+   ],
+   "prova": "stato_cambia",
+   "cambia_min": 0.012,
+   "persiste": true,
+   "suono": null,
+   "parole": [
+    "arricc",
+    "ricci",
+    "curva",
+    "attorcig"
+   ],
+   "premette": {
+    "pr": 0
+   }
+  },
+  "raddrizza": {
+   "tipo": "stato",
+   "durata": [
+    1.2,
+    2.2,
+    3.4
+   ],
+   "prova": "stato_cambia",
+   "cambia_min": 0.012,
+   "persiste": true,
+   "suono": null,
+   "parole": [
+    "raddrizz",
+    "liscia",
+    "stira",
+    "distend"
+   ],
+   "premette": {
+    "pr": 0
+   }
+  },
+  "orbita": {
+   "tipo": "stato",
+   "durata": [
+    1.8,
+    3.2,
+    4.5
+   ],
+   "prova": "stato_cambia",
+   "cambia_min": 0.012,
+   "persiste": true,
+   "suono": null,
+   "parole": [
+    "orbit",
+    "fasi",
+    "fase"
+   ],
+   "premette": {
+    "pr": 0
+   }
+  },
+  "separa": {
+   "tipo": "stato",
+   "durata": [
+    1.2,
+    2,
+    3.2
+   ],
+   "prova": "stato_cambia",
+   "cambia_min": 0.012,
+   "persiste": true,
+   "suono": null,
+   "parole": [
+    "separ",
+    "divid",
+    "scompon",
+    "dispers"
+   ],
+   "premette": {
+    "pr": 0
+   }
+  },
   "scalda": {
    "tipo": "stato",
    "durata": [
@@ -960,6 +1043,31 @@
    "parole": [
     "scald",
     "riscald"
+   ],
+   "premette": {
+    "pr": 0
+   }
+  },
+  "cuoce": {
+   "tipo": "stato",
+   "durata": [
+    1.2,
+    2.4,
+    3.6
+   ],
+   "prova": "stato_cambia",
+   "cambia_min": 0.012,
+   "persiste": true,
+   "suono": null,
+   "parole": [
+    "cuoc",
+    "cott",
+    "cuoci",
+    "frigg",
+    "rassod",
+    "rapprend",
+    "solidific",
+    "indur"
    ],
    "premette": {
     "pr": 0
@@ -1360,7 +1468,23 @@
     },
     "appannamento": {
      "dice": "velo di goccioline",
+     "parole": [
+      "goccioline",
+      "vapore",
+      "umidita",
+      "condensa",
+      "appannato",
+      "appannati"
+     ],
+     "dicono": {
+      "condensa": [
+       "appann",
+       "goccioline",
+       "bagna"
+      ]
+     },
      "eventi": {
+      "condensa": {},
       "riempie": {
        "livello": {
         "tipo": "numero",
@@ -2510,6 +2634,55 @@
       "sorvola": {},
       "accende": {}
      }
+    },
+    "pupilla": {
+     "dice": "la pupilla, il buco dell'iride",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "stringe": {},
+      "gonfia": {}
+     },
+     "parole": [
+      "iride",
+      "pupille"
+     ],
+     "dicono": {
+      "stringe": [
+       "chiud",
+       "rimpicciol",
+       "stretta",
+       "piccola"
+      ],
+      "gonfia": [
+       "allarg",
+       "dilat",
+       "apre",
+       "aprono",
+       "grande"
+      ]
+     }
+    },
+    "luce": {
+     "dice": "la luce che entra dalla pupilla",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "attraversa": {}
+     },
+     "parole": [
+      "raggi",
+      "raggio"
+     ],
+     "dicono": {
+      "attraversa": [
+       "entra",
+       "entrano",
+       "arriv"
+      ]
+     }
     }
    },
    "stati": {
@@ -2539,7 +2712,9 @@
     "cornea",
     "cristallino",
     "retina",
-    "nervo"
+    "nervo",
+    "pupilla",
+    "luce"
    ],
    "misure": {},
    "esagera": {},
@@ -2554,9 +2729,16 @@
     "pupilla",
     "occhiali"
    ],
+   "giro": [
+    "pupilla",
+    "cornea",
+    "cristallino",
+    "retina"
+   ],
    "scheda_visiva": {
     "semplificato": [
-     "colori scelti per distinguere le parti"
+     "colori scelti per distinguere le parti",
+     "i raggi sono pochi e ingranditi"
     ],
     "fonti": [],
     "controllata": null
@@ -2862,6 +3044,67 @@
       "sorvola": {},
       "accende": {}
      }
+    },
+    "forma": {
+     "dice": "tre capelli, dritti o ricci",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "arriccia": {},
+      "raddrizza": {}
+     },
+     "parole": [
+      "ricci",
+      "riccio",
+      "ricciolo",
+      "riccioli",
+      "lisci",
+      "liscio",
+      "dritti",
+      "dritto",
+      "mossi",
+      "piega"
+     ],
+     "dicono": {
+      "arriccia": [
+       "cresc",
+       "ripieg",
+       "pieg",
+       "spiral",
+       "arrotol"
+      ],
+      "raddrizza": [
+       "dritt",
+       "lisci"
+      ]
+     }
+    },
+    "legami": {
+     "dice": "i ponti fra le catene di cheratina, la proteina del capello",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "unisce": {}
+     },
+     "parole": [
+      "legame",
+      "ponti",
+      "cheratina",
+      "proteina",
+      "proteine",
+      "zolfo",
+      "disolfuro"
+     ],
+     "dicono": {
+      "unisce": [
+       "leg",
+       "aggan",
+       "tir",
+       "collega"
+      ]
+     }
     }
    },
    "stati": {
@@ -2892,7 +3135,9 @@
     "insieme",
     "cuticola",
     "interno",
-    "midollo"
+    "midollo",
+    "forma",
+    "legami"
    ],
    "misure": {},
    "esagera": {},
@@ -2905,9 +3150,15 @@
     "capello",
     "capelli"
    ],
+   "giro": [
+    "forma",
+    "cuticola",
+    "legami"
+   ],
    "scheda_visiva": {
     "semplificato": [
-     "colori scelti per distinguere le parti"
+     "colori scelti per distinguere le parti",
+     "i legami sono disegnati enormemente ingranditi"
     ],
     "fonti": [],
     "controllata": null
@@ -4116,7 +4367,6 @@
    "dice": "un prisma che divide la luce",
    "parole": [
     "prisma",
-    "arcobaleno",
     "luce si divide",
     "luce bianca si divide"
    ],
@@ -4471,6 +4721,36 @@
       "sorvola": {},
       "accende": {}
      }
+    },
+    "vapore": {
+     "dice": "il vapore che si attacca alle punte e fa crescere i bracci",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "forma": {}
+     },
+     "parole": [
+      "cristallo",
+      "cristalli",
+      "bracci",
+      "punte",
+      "sei punte",
+      "esagono",
+      "goccioline"
+     ],
+     "dicono": {
+      "forma": [
+       "cresc",
+       "attacc",
+       "congel",
+       "ghiacc",
+       "form",
+       "svilupp",
+       "ramific",
+       "allung"
+      ]
+     }
     }
    },
    "stati": {},
@@ -4493,7 +4773,8 @@
    "ancore": [
     "insieme",
     "braccio",
-    "centro"
+    "centro",
+    "vapore"
    ],
    "misure": {},
    "esagera": {},
@@ -4508,14 +4789,19 @@
     "cristallo di neve",
     "cristalli di ghiaccio"
    ],
+   "giro": [
+    "braccio",
+    "centro"
+   ],
    "scheda_visiva": {
     "semplificato": [
-     "colori scelti per distinguere le parti"
+     "colori scelti per distinguere le parti",
+     "le molecole di vapore sono ingrandite"
     ],
     "fonti": [],
     "controllata": null
    },
-   "spiega": false
+   "spiega": true
   },
   "terra": {
    "stato": "pronto",
@@ -4761,6 +5047,35 @@
       "accende": {},
       "colpisce": {}
      }
+    },
+    "fasi": {
+     "dice": "la Luna vista da noi, sopra, mentre gira attorno alla Terra, sotto",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "orbita": {}
+     },
+     "parole": [
+      "fase",
+      "mezza luna",
+      "spicchio",
+      "luna piena",
+      "luna nuova",
+      "orbita",
+      "faccia illuminata",
+      "parte illuminata"
+     ],
+     "dicono": {
+      "orbita": [
+       "gira",
+       "illumin",
+       "cambia forma",
+       "vediamo",
+       "mostra",
+       "cresc"
+      ]
+     }
     }
    },
    "stati": {},
@@ -4782,7 +5097,8 @@
    },
    "ancore": [
     "insieme",
-    "cratere"
+    "cratere",
+    "fasi"
    ],
    "misure": {
     "insieme": {
@@ -4803,7 +5119,8 @@
    ],
    "scheda_visiva": {
     "semplificato": [
-     "colori scelti per distinguere le parti"
+     "colori scelti per distinguere le parti",
+     "Terra, Luna e distanza fra loro non sono in scala"
     ],
     "fonti": [],
     "controllata": null
@@ -7322,6 +7639,847 @@
      "l'asteroide e' disegnato molto piu' grande del vero rispetto alla Terra",
      "i continenti sono quelli di oggi",
      "i colori della pelle non si conoscono: sono scelti"
+    ],
+    "fonti": [],
+    "controllata": null
+   },
+   "spiega": true
+  },
+  "vulcano": {
+   "stato": "pronto",
+   "unita": "",
+   "scala_vera": false,
+   "tinta_su": "la parte nominata",
+   "parametri": {},
+   "modelli": {},
+   "parti": {
+    "insieme": {
+     "dice": "tutto il soggetto",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {}
+     }
+    },
+    "camera": {
+     "dice": "la camera dove si raccoglie il magma",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "riempie": {}
+     },
+     "parole": [
+      "camera magmatica",
+      "serbatoio",
+      "mantello",
+      "crosta",
+      "rocce"
+     ],
+     "dicono": {
+      "riempie": [
+       "accumul",
+       "raccogl",
+       "fond",
+       "riemp",
+       "form",
+       "sciol"
+      ]
+     }
+    },
+    "magma": {
+     "dice": "il magma che sale nel condotto",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "solleva": {}
+     },
+     "parole": [
+      "condotto",
+      "roccia fusa",
+      "camino"
+     ],
+     "dicono": {
+      "solleva": [
+       "sal",
+       "risal",
+       "spin",
+       "spinge",
+       "legger"
+      ]
+     }
+    },
+    "gas": {
+     "dice": "i gas che si gonfiano nel magma",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "gonfia": {}
+     },
+     "parole": [
+      "bolle",
+      "pressione",
+      "bollicine",
+      "vapore"
+     ],
+     "dicono": {
+      "gonfia": [
+       "bolle",
+       "press",
+       "aument",
+       "spin",
+       "liber",
+       "ingrand"
+      ]
+     }
+    },
+    "cenere": {
+     "dice": "la cenere e i pezzi di magma che escono",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "libera": {}
+     },
+     "parole": [
+      "ceneri",
+      "lapilli",
+      "cratere",
+      "esplosione",
+      "fumo",
+      "eruzione"
+     ],
+     "dicono": {
+      "libera": [
+       "erut",
+       "esplo",
+       "scopp",
+       "schizz",
+       "lanci",
+       "sput",
+       "spara",
+       "butta",
+       "esce",
+       "fuori"
+      ]
+     }
+    },
+    "lava": {
+     "dice": "la lava che scende sui fianchi",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "scorre": {}
+     },
+     "parole": [
+      "colata",
+      "colate",
+      "fianchi"
+     ],
+     "dicono": {
+      "scorre": [
+       "scend",
+       "cola",
+       "corr"
+      ]
+     }
+    }
+   },
+   "stati": {},
+   "piani": [
+    "intero",
+    "medio",
+    "macro"
+   ],
+   "ambienti": {
+    "vuoto": [
+     "studio_nero",
+     "studio_freddo",
+     "studio_caldo"
+    ]
+   },
+   "ancore": [
+    "insieme",
+    "camera",
+    "magma",
+    "gas",
+    "cenere",
+    "lava"
+   ],
+   "misure": {},
+   "esagera": {},
+   "non_sa": [
+    "persone",
+    "altri casi della stessa famiglia"
+   ],
+   "dice": "un vulcano tagliato a meta', con la camera del magma e il condotto",
+   "parole": [
+    "vulcano",
+    "vulcani",
+    "eruzione",
+    "eruzioni",
+    "erutta",
+    "eruttano",
+    "eruttare",
+    "etna",
+    "vesuvio",
+    "stromboli",
+    "magma"
+   ],
+   "giro": [
+    "magma",
+    "camera",
+    "gas",
+    "cenere",
+    "lava"
+   ],
+   "scheda_visiva": {
+    "semplificato": [
+     "colori scelti per distinguere le parti",
+     "la camera del magma e' molto piu' vicina e grande del vero",
+     "gli strati del monte sono un disegno"
+    ],
+    "fonti": [],
+    "controllata": null
+   },
+   "spiega": true
+  },
+  "muscolo": {
+   "stato": "pronto",
+   "unita": "",
+   "scala_vera": false,
+   "tinta_su": "la parte nominata",
+   "parametri": {},
+   "modelli": {},
+   "parti": {
+    "insieme": {
+     "dice": "tutto il soggetto",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "stringe": {}
+     },
+     "dicono": {
+      "stringe": [
+       "contra",
+       "accorc",
+       "tir",
+       "lavor",
+       "tend"
+      ]
+     }
+    },
+    "filamenti": {
+     "dice": "i filamenti sottili che scorrono fra quelli grossi",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "scorre": {}
+     },
+     "parole": [
+      "filamento",
+      "fibre",
+      "fibra",
+      "actina",
+      "sarcomero"
+     ],
+     "dicono": {
+      "scorre": [
+       "sciv",
+       "accorc",
+       "contra",
+       "avvicin",
+       "sovrappo",
+       "tir"
+      ]
+     }
+    },
+    "testine": {
+     "dice": "le testine che si aggrappano e tirano",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "attira": {}
+     },
+     "parole": [
+      "miosina",
+      "energia",
+      "atp"
+     ],
+     "dicono": {
+      "attira": [
+       "aggrapp",
+       "aggan",
+       "pieg",
+       "afferr"
+      ]
+     }
+    },
+    "dischi": {
+     "dice": "i dischi alle due estremita'",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {}
+     },
+     "parole": [
+      "disco"
+     ]
+    },
+    "tendini": {
+     "dice": "i tendini",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {}
+     },
+     "parole": [
+      "tendine",
+      "osso",
+      "ossa"
+     ]
+    }
+   },
+   "stati": {},
+   "piani": [
+    "intero",
+    "medio",
+    "macro"
+   ],
+   "ambienti": {
+    "vuoto": [
+     "studio_nero",
+     "studio_freddo",
+     "studio_caldo"
+    ]
+   },
+   "ancore": [
+    "insieme",
+    "filamenti",
+    "testine",
+    "dischi",
+    "tendini"
+   ],
+   "misure": {},
+   "esagera": {},
+   "non_sa": [
+    "persone",
+    "altri casi della stessa famiglia"
+   ],
+   "dice": "un muscolo intero, o i filamenti dentro una sua fibra",
+   "parole": [
+    "muscolo",
+    "muscoli",
+    "muscolare",
+    "muscolari",
+    "crampo",
+    "crampi",
+    "bicipite"
+   ],
+   "giro": [
+    "filamenti",
+    "testine",
+    "dischi"
+   ],
+   "scheda_visiva": {
+    "semplificato": [
+     "colori scelti per distinguere le parti",
+     "pochi filamenti, ingranditi milioni di volte"
+    ],
+    "fonti": [],
+    "controllata": null
+   },
+   "spiega": true
+  },
+  "uovo": {
+   "stato": "pronto",
+   "unita": "",
+   "scala_vera": false,
+   "tinta_su": "la parte nominata",
+   "parametri": {},
+   "modelli": {},
+   "parti": {
+    "insieme": {
+     "dice": "tutto il soggetto",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "cuoce": {}
+     },
+     "dicono": {
+      "cuoce": [
+       "bianc",
+       "cuoc",
+       "cott",
+       "solid",
+       "sod",
+       "cambia"
+      ]
+     }
+    },
+    "albume": {
+     "dice": "l'albume, trasparente da crudo e bianco da cotto",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "cuoce": {}
+     },
+     "parole": [
+      "bianco",
+      "chiara"
+     ],
+     "dicono": {
+      "cuoce": [
+       "bianc",
+       "solid",
+       "sod",
+       "opac",
+       "cambia",
+       "diventa"
+      ]
+     }
+    },
+    "tuorlo": {
+     "dice": "il tuorlo",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {}
+     },
+     "parole": [
+      "rosso",
+      "giallo"
+     ]
+    },
+    "proteine": {
+     "dice": "le proteine dell'albume",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "apre": {},
+      "unisce": {}
+     },
+     "parole": [
+      "proteina",
+      "gomitoli",
+      "gomitolo",
+      "catene",
+      "rete"
+     ],
+     "dicono": {
+      "apre": [
+       "sroto",
+       "apron",
+       "svolg",
+       "disfa",
+       "denatur",
+       "sciol"
+      ],
+      "unisce": [
+       "leg",
+       "intrecci",
+       "aggrov",
+       "rete",
+       "unisc",
+       "coagul",
+       "aggreg"
+      ]
+     }
+    },
+    "calore": {
+     "dice": "il calore della padella",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "scalda": {}
+     },
+     "parole": [
+      "padella",
+      "fuoco",
+      "fiamma",
+      "temperatura"
+     ],
+     "dicono": {
+      "scalda": [
+       "cald",
+       "calor",
+       "grad"
+      ]
+     }
+    }
+   },
+   "stati": {},
+   "piani": [
+    "intero",
+    "medio",
+    "macro"
+   ],
+   "ambienti": {
+    "vuoto": [
+     "studio_nero",
+     "studio_freddo",
+     "studio_caldo"
+    ]
+   },
+   "ancore": [
+    "insieme",
+    "albume",
+    "tuorlo",
+    "proteine",
+    "calore"
+   ],
+   "misure": {},
+   "esagera": {},
+   "non_sa": [
+    "persone",
+    "altri casi della stessa famiglia"
+   ],
+   "dice": "un uovo in padella, o le proteine dell'albume da vicinissimo",
+   "parole": [
+    "uovo",
+    "uova",
+    "albume",
+    "frittata",
+    "tuorlo"
+   ],
+   "giro": [
+    "albume",
+    "proteine",
+    "tuorlo"
+   ],
+   "scheda_visiva": {
+    "semplificato": [
+     "colori scelti per distinguere le parti",
+     "poche proteine, ingrandite milioni di volte e disegnate come catene"
+    ],
+    "fonti": [],
+    "controllata": null
+   },
+   "spiega": true
+  },
+  "mongolfiera": {
+   "stato": "pronto",
+   "unita": "",
+   "scala_vera": false,
+   "tinta_su": "la parte nominata",
+   "parametri": {},
+   "modelli": {},
+   "parti": {
+    "insieme": {
+     "dice": "tutto il soggetto",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "solleva": {}
+     },
+     "dicono": {
+      "solleva": [
+       "sal",
+       "alza",
+       "decoll",
+       "vol",
+       "spin",
+       "galleg"
+      ]
+     }
+    },
+    "aria": {
+     "dice": "l'aria calda che si allarga ed esce in parte dal fondo",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "libera": {}
+     },
+     "parole": [
+      "aria",
+      "molecole",
+      "gas"
+     ],
+     "dicono": {
+      "libera": [
+       "esce",
+       "escono",
+       "usc",
+       "allarg",
+       "dilat",
+       "espand",
+       "allontan",
+       "occup",
+       "meno dens",
+       "legger"
+      ]
+     }
+    },
+    "fiamma": {
+     "dice": "il bruciatore che scalda l'aria",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "scalda": {}
+     },
+     "parole": [
+      "bruciatore",
+      "fuoco",
+      "calore",
+      "gas propano"
+     ],
+     "dicono": {
+      "scalda": [
+       "muov",
+       "veloc",
+       "agit",
+       "cald"
+      ]
+     }
+    },
+    "telo": {
+     "dice": "il telo",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {}
+     },
+     "parole": [
+      "pallone",
+      "involucro",
+      "stoffa"
+     ]
+    },
+    "cesto": {
+     "dice": "il cesto",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {}
+     },
+     "parole": [
+      "cesta",
+      "navicella"
+     ]
+    }
+   },
+   "stati": {},
+   "piani": [
+    "intero",
+    "medio",
+    "macro"
+   ],
+   "ambienti": {
+    "vuoto": [
+     "studio_nero",
+     "studio_freddo",
+     "studio_caldo"
+    ]
+   },
+   "ancore": [
+    "insieme",
+    "aria",
+    "fiamma",
+    "telo",
+    "cesto"
+   ],
+   "misure": {},
+   "esagera": {},
+   "non_sa": [
+    "persone",
+    "altri casi della stessa famiglia"
+   ],
+   "dice": "una mongolfiera col telo aperto davanti, per vedere l'aria dentro",
+   "parole": [
+    "mongolfiera",
+    "mongolfiere",
+    "pallone aerostatico"
+   ],
+   "giro": [
+    "aria",
+    "fiamma",
+    "telo"
+   ],
+   "scheda_visiva": {
+    "semplificato": [
+     "colori scelti per distinguere le parti",
+     "l'aria e' disegnata con poche palline ingrandite",
+     "il cesto e' piccolo come dal vero, la fiamma piu' grande"
+    ],
+    "fonti": [],
+    "controllata": null
+   },
+   "spiega": true
+  },
+  "goccia": {
+   "stato": "pronto",
+   "unita": "",
+   "scala_vera": false,
+   "tinta_su": "la parte nominata",
+   "parametri": {},
+   "modelli": {},
+   "parti": {
+    "insieme": {
+     "dice": "tutto il soggetto",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {}
+     }
+    },
+    "luce": {
+     "dice": "la luce bianca che entra nella goccia",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "attraversa": {}
+     },
+     "parole": [
+      "raggio",
+      "raggi",
+      "sole",
+      "luce bianca",
+      "luce del sole"
+     ],
+     "dicono": {
+      "attraversa": [
+       "entra",
+       "pieg",
+       "devi",
+       "rifra",
+       "rallent",
+       "colpisc",
+       "incontr"
+      ]
+     }
+    },
+    "fondo": {
+     "dice": "il fondo della goccia, dove la luce rimbalza",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "rimbalza": {}
+     },
+     "parole": [
+      "specchio",
+      "retro",
+      "interno"
+     ],
+     "dicono": {
+      "rimbalza": [
+       "riflett",
+       "rifless",
+       "torna"
+      ]
+     }
+    },
+    "colori": {
+     "dice": "i colori che escono divisi",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "separa": {}
+     },
+     "parole": [
+      "colore",
+      "rosso",
+      "viola",
+      "blu"
+     ],
+     "dicono": {
+      "separa": [
+       "esc",
+       "apr",
+       "ventagl",
+       "divers",
+       "sparpagl",
+       "angol"
+      ]
+     }
+    },
+    "arco": {
+     "dice": "l'arcobaleno, fatto da tante gocce",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "forma": {}
+     },
+     "parole": [
+      "cielo",
+      "pioggia",
+      "cerchio",
+      "arco"
+     ],
+     "dicono": {
+      "forma": [
+       "vedi",
+       "vediamo",
+       "appar",
+       "compar",
+       "form",
+       "disegn"
+      ]
+     }
+    }
+   },
+   "stati": {},
+   "piani": [
+    "intero",
+    "medio",
+    "macro"
+   ],
+   "ambienti": {
+    "vuoto": [
+     "studio_nero",
+     "studio_freddo",
+     "studio_caldo"
+    ]
+   },
+   "ancore": [
+    "insieme",
+    "luce",
+    "fondo",
+    "colori",
+    "arco"
+   ],
+   "misure": {},
+   "esagera": {},
+   "non_sa": [
+    "persone",
+    "altri casi della stessa famiglia"
+   ],
+   "dice": "una goccia di pioggia che divide la luce, e l'arcobaleno",
+   "parole": [
+    "arcobaleno",
+    "arcobaleni",
+    "goccia d'acqua",
+    "goccia di pioggia",
+    "gocce d'acqua",
+    "gocce di pioggia"
+   ],
+   "giro": [
+    "luce",
+    "fondo",
+    "colori",
+    "arco"
+   ],
+   "scheda_visiva": {
+    "semplificato": [
+     "colori scelti per distinguere le parti",
+     "la separazione dei colori e' esagerata, se no non si vedrebbe",
+     "sei colori al posto di infinite sfumature"
     ],
     "fonti": [],
     "controllata": null

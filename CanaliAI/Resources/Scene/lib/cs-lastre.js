@@ -27,7 +27,7 @@ export const lastre = {
       'aria.dentro': { dice: 'aria dal lato di chi guarda (+z)', eventi: { riempie: { livello: num(0, 1, 1) }, svuota: { livello: num(0, 1, 0.3) }, spinge: { su: lastraQ() }, attraversa: { attraverso: { tipo: 'parte', fra: ['foro'] } } } },
       'aria.fuori': { dice: 'aria dal lato opposto', eventi: { riempie: { livello: num(0, 1, 1) }, svuota: { livello: num(0, 1, 0.3) }, spinge: { su: lastraQ() } } },
       'aria.intercapedine': { dice: 'aria fra la lastra forata e la successiva', eventi: { riempie: { livello: num(0, 1, 1) }, spinge: { su: lastraQ(), contro: { tipo: 'parte', fra: ['aria.dentro'], facoltativo: true } } } },
-      cella: { dice: 'un centimetro quadrato di lastra', eventi: { accende: { peso: { tipo: 'numero', min: 1, max: 5000, unita: 'g', facoltativo: true } } } }, griglia: { dice: 'tutti i centimetri quadrati', eventi: { conta: {} } }, appannamento: { dice: 'velo di goccioline', eventi: { riempie: { livello: num(0, 1, 1) }, asciuga: {} } },
+      cella: { dice: 'un centimetro quadrato di lastra', eventi: { accende: { peso: { tipo: 'numero', min: 1, max: 5000, unita: 'g', facoltativo: true } } } }, griglia: { dice: 'tutti i centimetri quadrati', eventi: { conta: {} } }, appannamento: { dice: 'velo di goccioline', parole: ['goccioline', 'vapore', 'umidita', 'condensa', 'appannato', 'appannati'], dicono: { condensa: ['appann', 'goccioline', 'bagna'] }, eventi: { condensa: {}, riempie: { livello: num(0, 1, 1) }, asciuga: {} } },
     },
     stati: { aperto: num(0, 1, 0), aria_dentro: num(0, 1, 1), aria_fuori: num(0, 1, 1), aria_intercapedine: num(0, 1, 0), appannamento: num(0, 1, 0) },
     piani: ['intero', 'medio', 'macro', 'sezione', 'esploso'], ambienti: { vuoto: STUDI, luogo: ['luogo_tramonto'] }, ancore: ['insieme', 'lastra.*', 'foro', 'aria.dentro', 'aria.fuori', 'aria.intercapedine', 'cella'],
@@ -45,7 +45,7 @@ export const lastre = {
     graffia: (S, k) => { S.riga = k; }, incrina: (S, k) => { S.crepa = k; S.scossa = (1 - k) ** 2; }, cede: (S, k) => { S.crepa = 1; S.rotto = k; },
     riempie: (S, k, a, p) => { const n = p === 'appannamento' ? p : 'aria_' + p.slice(5); S[n] = lerp(S[n], a.livello, k); if (n === 'appannamento') S.asciuga = 0; }, svuota: (S, k, a, p) => { const n = 'aria_' + p.slice(5); S[n] = lerp(S[n], a.livello, k); },
     spinge: (S, k, a, p) => { const n = nomeL(a.su); if (a.contro) { S.frecce.pari_a = Math.max(k, S.frecce.pari_a || 0); S.frecce.pari_b = k; if (S.carico[n]) S.carico[n] *= 1 - 0.998 * k; } else { S.frecce['su_' + n] = k; S.preme = k; S.carico[n] = Math.max(S.carico[n] || 0, k); S.flette[n] = Math.max(S.flette[n] || 0, 0.5 * k); } },
-    attraversa: (S, k) => { S.passaggio = k; }, conta: (S, k) => { S.uno = 1; S.griglia = 40 * k; }, asciuga: (S, k) => { S.velo = S.appannamento; S.asciuga = k; S.appannamento *= 1 - k; },
+    attraversa: (S, k) => { S.passaggio = k; }, conta: (S, k) => { S.uno = 1; S.griglia = 40 * k; }, condensa: (S, k) => { S.appannamento = k; S.asciuga = 0; }, asciuga: (S, k) => { S.velo = S.appannamento; S.asciuga = k; S.appannamento *= 1 - k; },
   },
   async risorse(E, base, A) { if (A.modello !== 'finestrino_aereo') return; E.cielo ||= await creaCielo(E.renderer, base + '/cielo'); for (const k of ['ta', 'tb', 'te', 'tf']) E.cielo.u[k].value.userData.condivisa = true; if (!E.cielo.mesh.parent) { E.cielo.mesh.userData.fondo = 1; E.cielo.mesh.visible = false; E.scene.add(E.cielo.mesh); } E.chiaveModello ||= await creaChiave(base + '/modelli/chiave.js'); },
   crea(ctx, A) {
