@@ -228,7 +228,15 @@ await MainActor.run { ImparaStore.finti = attrezzi() }
     p = Permessi.ora; p.fontiScelte = true; Permessi.ora = p
     prova("solo fonti affidabili: un blog vale 0, un'enciclopedia no", Fiducia.punti("unblog.com") == 0 && Fiducia.punti("it.wikipedia.org") > 70)
     p.fontiScelte = false; Permessi.ora = p; prova("  spento: come prima", Fiducia.punti("unblog.com") == 42)
-    p.autopilota = false; Permessi.ora = p; store.runAutopilot(); prova("autopilota vietato: non parte", !store.autopilotRunning)
+    p.autopilota = false; Permessi.ora = p; store.runAutopilot(); prova("autopilota vietato: non parte", !store.autopilotRunning && store.errorMessage == Permessi.spento(.autopilota), store.errorMessage as Any)
+    // ma un video ordinato da te si fa lo stesso, e non si promette un giro che non partira'
+    store.errorMessage = nil
+    var ca = store.channels[0]; ca.autopilot = true; ca.decide = .insieme
+    let idea = IdeaPiano(testo: "Il sale del mare", stato: .approvata, tua: true)
+    ca.piano = [idea]; store.update(ca)
+    let detto = store.avviaApprovate(ca.id, [idea.id])
+    prova("autopilota spento: il video ordinato parte lo stesso", detto.contains("Comincio") && detto.contains("l'hai spento tu") && store.autopilotRunning, detto)
+    store.stopAutopilot(); Gestione.shared.adesso = []; ca.piano = []; ca.autopilot = false; store.update(ca); store.errorMessage = nil
     p.autopilota = true; p.parolacce = false; Permessi.ora = p
     let e = try? await MotoreLibero(base: Finto(["Che cazzo"])).complete(system: "s", prompt: "p"); prova("parole forti spente: tolte ovunque", e == "Che cavolo", e as Any)
     Permessi.rileggi(); prova("scelte rilette dal file", !Permessi.ora.parolacce); Permessi.ora = Permessi()

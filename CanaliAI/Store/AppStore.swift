@@ -938,7 +938,10 @@ final class AppStore: ObservableObject {
     var libero: Bool { busy == nil && (!autopilotRunning || autopilotRiposa) }
     private var giroAutopilota = UUID()
     func runAutopilot(only: UUID? = nil) {
-        guard Permessi.ora.autopilota else { log("Autopilota", Permessi.spento(.autopilota)); return }
+        // l'interruttore spegne i giri che l'app fa da sola; un video che hai ordinato tu si fa lo stesso
+        if !Permessi.ora.autopilota, !(only.map(haOrdini) ?? false) {
+            log("Autopilota", Permessi.spento(.autopilota)); errorMessage = Permessi.spento(.autopilota); return
+        }
         runningTask?.cancel()
         autopilotRiposa = false
         autopilotRunning = true
