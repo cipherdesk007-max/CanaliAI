@@ -20,6 +20,11 @@ for (q, frasi) in copioni {
     let F = l.frasi!, comp = Compilatore(cat), (sog, dom) = g.soggettiVideo(l, F), scelte = try await g.scegliImmagini(l, F, sog, domanda: dom)
     var esito = "VIDEO", scena: Scena?
     do { try g.soggetto(l); try await g.immagini(&l); scena = l.scena; video += 1 } catch { esito = "FERMO: " + error.localizedDescription }
+    // terzo argomento: cartella dove lasciare scena e tempi, da guardare con tools/prove/scena-nuova/vedi.js
+    if A.count > 3, let x = scena {
+        let nome = A[3] + "/" + ScriptParser.words(q).joined(separator: "-")
+        try JSONEncoder().encode(x).write(to: URL(fileURLWithPath: nome + ".scena.json")); try JSONEncoder().encode(TempiScena.stima(x)).write(to: URL(fileURLWithPath: nome + ".tempi.json"))
+    }
     print("\n## \(q)\n   soggetti: \(sog.map(\.nome).joined(separator: ", "))   \(esito)")
     var ultima: RigaCopione.Immagine?, C = Compilatore.Colori(futuri: frasi)
     for (i, f) in frasi.enumerated() {
