@@ -212,7 +212,8 @@ struct ErroreScena: Codable, Hashable, Sendable {
 struct EsitoPagina: Codable, Sendable { var ok: Bool, versione: Int?, impronta: String?, errori: [ErroreScena]? }
 struct LineaScena: Codable, Hashable, Sendable {
     struct Atto: Codable, Hashable, Sendable { var id: String, da: Int, a: Int }
-    struct Immagine: Codable, Hashable, Sendable { var id: String, atto: String?, frase: String?, da: Int?, istante: Int?, suono: String? }
+    /// Qui `da` e `istante` sono secondi; negli atti `da` e `a` sono fotogrammi (contratto, sezione 4).
+    struct Immagine: Codable, Hashable, Sendable { var id: String, atto: String?, frase: String?, da: Double?, istante: Double?, suono: String? }
     var ok: Bool, durata: Double, fotogrammi: Int, atti: [Atto], immagini: [Immagine], avvisi: [ErroreScena]?
     /// Gli atti devono coprire tutto senza buchi: se no il video uscirebbe piu' corto o sfasato.
     var intera: Bool {

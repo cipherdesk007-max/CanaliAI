@@ -18,6 +18,8 @@ struct NarrationRequest {
     var mood: String? = nil
     /// `signature` del video precedente del canale: la musica nuova sara' diversa.
     var avoidSignature: String? = nil
+    /// Voce un filo piu' svelta (>1) o piu' distesa (<1), per stare nei tempi di uno Short.
+    var svelta = 1.0
 }
 
 /// Audio finito e tutto cio' che serve alla scena per andare a tempo.
@@ -64,7 +66,7 @@ enum AudioPipeline {
         }
         if line == 0 { wpm *= 1.04; pitch *= 1.02 }                           // gancio: un filo piu' vivo
         if !long, line > 0, line == q.lines.count - 1 { wpm *= 0.97 }         // invito finale: piu' disteso
-        return SpeechOptions(voiceId: q.voiceId, language: q.language, wordsPerMinute: wpm, pitch: pitch)
+        return SpeechOptions(voiceId: q.voiceId, language: q.language, wordsPerMinute: wpm * q.svelta, pitch: pitch)
     }
 
     private static func pause(_ mark: Character?, mood: MusicMood, hook: Bool) -> Double {

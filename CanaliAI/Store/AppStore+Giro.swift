@@ -26,8 +26,9 @@ extension AppStore {
     func togliGiro(_ id: UUID) { try? FileManager.default.removeItem(at: giriDir.appendingPathComponent(id.uuidString)) }
 
     private func giro(_ team: AgentTeam, regole: String = "") -> Giro? {
-        guard let c = Self.catalogoGiro, let k = Self.controlloGiro, let e = team.engine else { return nil }
+        guard let c = Self.catalogoGiro, let k = Self.controlloGiro else { return nil }
         var g = Giro(catalogo: c, controllo: k, chiedi: { agente, s, p, tetto in
+            guard let e = team.engine else { throw ErroreGiro.nonRiuscito("Manca il modello dell'AI: scaricalo dalle Impostazioni, poi riprova.") }
             if let r = team.record { await r(agente, PromptRecord(system: s, prompt: p)) }
             return try await team.chiedi(e, s, p, tetto: tetto)
         }, log: { a, t in await team.log(a, t) })
@@ -49,7 +50,7 @@ extension AppStore {
     /// Lo Short spiegato, scritto dal giro nuovo. false = qui non si puo' (niente catalogo, altra lingua, soggetto che non sappiamo mostrare): si usa la strada di prima.
     func scriviGiro(_ p: inout VideoProject, team t: AgentTeam, canale: Channel) async throws -> Bool {
         var team = t
-        guard let cat = Self.catalogoGiro, canale.language.hasPrefix("it"), WebResearch.enabled, giro(team) != nil else { return false }
+        guard let cat = Self.catalogoGiro, canale.language.hasPrefix("it"), WebResearch.enabled, team.engine != nil, giro(team) != nil else { return false }
         var libreria = team.memory.library, scelti = SceltaFatti.scegli(libreria, domanda: p.topic)
         if cat.adatti(p.topic).isEmpty, cat.adatti(Set(scelti.map(\.title)).joined(separator: " ")).isEmpty { fuoriCatalogo(&p, cat.nonSo(Grounding.keywords(p.topic).first ?? p.topic)); return false }
         if SceltaFatti.chiedeIlMotivo(p.topic), !SceltaFatti.haIlMotivo(scelti) {
@@ -103,9 +104,13 @@ extension AppStore {
             return Shot(style: stili[i == 0 ? 0 : 1 + i % 2], narration: f.testo, duration: max(RuleBook.minShot, Double(f.testo.count) * 0.07))
         }
         p.format = .vertical
+        // una frase corretta sulla scheda si corregge anche nella descrizione
+        if vecchi.count == s.frasi.count { for (v, f) in zip(vecchi, s.frasi) where v.narration != f.testo { p.description = p.description.replacingOccurrences(of: Giro.dice(v.narration), with: Giro.dice(f.testo)) } }
         if p.youtubeTitle.isEmpty { p.youtubeTitle = String(s.domanda.prefix(90)) }
         if p.description.isEmpty {
-            p.description = ([l.spiegazione?.risposta ?? s.risposta] + (l.spiegazione?.anelli.map { let t = $0.testo; return t.hasSuffix(".") ? t : t + "." } ?? [])).joined(separator: " ")
+            // solo frasi passate al controllo, la risposta per prima: la spiegazione dello Spiegatore non l'ha confermata nessuno
+            let buone = s.frasi.filter { l.dubbi?[$0.id] == nil }.map { Giro.dice($0.testo) }.filter { !$0.isEmpty }
+            p.description = ((buone.last.map { [$0] } ?? []) + buone.dropLast()).joined(separator: " ")
             p.tags = Array(Grounding.keywords(l.domanda).prefix(6))
         }
         let usate = Set((l.citate ?? [:]).values.joined()), schede = (l.schede ?? []).filter { usate.contains($0.id) }
@@ -196,7 +201,7 @@ extension AppStore {
     }
     /// La persona ha letto la frase e la fonte e dice che va bene.
     func confermaFrase(_ id: UUID, _ frase: String) {
-        guard let c = cartellaGiro(id), var l = c.lavoro else { return }
+        guard busy == nil, let c = cartellaGiro(id), var l = c.lavoro else { return }     // intanto un altro passo riscriverebbe il file
         l.dubbi?[frase] = nil
         try? c.salva(l)
         modifica(id) { $0.factsChecked = l.tutteProvate }
@@ -232,7 +237,12 @@ extension AppStore {
             busy = prima
         }
         c.togli("voce.json")
-        let n = try await VoiceEngine().buildNarration(q, to: c.file("voce.caf"))
+        var n = try await VoiceEngine().buildNarration(q, to: c.file("voce.caf"))
+        if let x = TempiScena.svelta(n.shotDurations.reduce(0, +)) {
+            q.svelta = x
+            log("Voce", String(format: "dura %.0f secondi: la rifaccio %@", n.shotDurations.reduce(0, +), x > 1 ? "un po' piu' svelta" : "un po' piu' distesa"))
+            n = try await VoiceEngine().buildNarration(q, to: c.file("voce.caf"))
+        }
         var t = 0.0, frasi: [CartellaGiro.Voce.Frase] = []
         for (i, d) in n.shotDurations.enumerated() {
             let a = t + RuleBook.speechLead, da = t
@@ -265,7 +275,11 @@ extension AppStore {
         let chat = ChatStore.shared, scheda = chat.apri(.rendering, "Video: \(p.youtubeTitle)", canale: canale.id, progetto: p.id)
         defer { let ora = projects.first { $0.id == progetto.id }; chat.chiudi(scheda, ok: ora?.status == .rendered, nota: ora?.lastError) }
         // con l'automatico nessuno ha aperto la scheda: figure e conti si fanno adesso
-        if !schedaPronta(p.id), await !preparaScheda(p.id) { modifica(p.id) { $0.status = .failed; $0.lastError = SchedeGiro.shared.avviso[progetto.id] ?? "Le figure non sono riuscite." }; return }
+        if !schedaPronta(p.id), await !preparaScheda(p.id) {
+            if Task.isCancelled { modifica(p.id) { $0.status = .draft; $0.lastError = "Fermato mentre preparavo le figure: tocca Fallo per riprendere." }; return }
+            modifica(p.id) { $0.status = .failed; $0.lastError = SchedeGiro.shared.avviso[progetto.id] ?? "Le figure non sono riuscite." }
+            return
+        }
         guard let ora = projects.first(where: { $0.id == p.id }), let s = c.lavoro?.scena else { return }
         p = ora
         p.status = .rendering; p.lastError = nil

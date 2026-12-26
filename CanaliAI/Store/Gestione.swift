@@ -130,7 +130,7 @@ extension AppStore {
             pronto: (projects.first { $0.id == p.id } ?? p).status == .rendered && !lavori.ciLavora(p.id) && videoURL(p).map { FileManager.default.fileExists(atPath: $0.path) } ?? false,
             testoVero: !m.contains(.modello), giaSu: p.youtubeVideoId != nil, collegato: c?.isConnected ?? false, daSolo: autoUpload,
             approvato: approvatoValido(p), fatti: !m.contains(.fatti), richieste: p.indicazioni?.problemi(p).isEmpty ?? true, aMano: m.contains(.aMano), fantasia: m.contains(.fantasia),
-            dubbio: m.first { $0 == .bocciato || $0 == .immagini }.map { "\($0.testo.prefix(1).uppercased() + $0.testo.dropFirst()): decidi tu." } ?? lavori.dubbio(p.id))
+            dubbio: m.first { $0 == .bocciato || $0 == .immagini || $0 == .inProva }.map { "\($0.testo.prefix(1).uppercased() + $0.testo.dropFirst()): decidi tu." } ?? lavori.dubbio(p.id))
         let r = Regia.decidi(.caricare(u))
         guard r.ok, ordine == .autopilota || u.modo == .io, !u.approvato else { return r }
         let g = Originalita.valuta(p, tutti: projects)

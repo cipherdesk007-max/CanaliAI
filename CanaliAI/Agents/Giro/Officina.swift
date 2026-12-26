@@ -38,6 +38,8 @@ struct Officina: Sendable {
     func scheda(_ pagina: @Sendable () async throws -> any PaginaScena, ridisegna: Bool = true) async throws -> Preparata {
         guard var l = cartella.lavoro, var s = l.scena else { throw ErroreGiro.nonRiuscito("Manca il copione.") }
         var p = try await pagina()
+        // qualunque cosa vada storta la pagina si chiude: se no resta sopra l'app e l'AI non torna piu' in memoria
+        do {
         var linea = try await apri(p, s, .stima(s)), difetti = try await p.conti(nil).difetti
         for g in 0..<4 where !difetti.isEmpty {
             var x = s
@@ -83,6 +85,7 @@ struct Officina: Sendable {
         try cartella.scrivi(f, "conti.json")
         await p.libera()
         return .init(scena: s, linea: linea, difetti: difetti)
+        } catch { await p.libera(); throw error }
     }
 
     /// I pezzi di video, un atto per volta. Quelli gia' fatti con la stessa scena e gli stessi tempi non si rifanno.

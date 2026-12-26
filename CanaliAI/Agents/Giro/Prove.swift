@@ -31,6 +31,12 @@ extension Giro {
             return "dice \"\(w)\" ma la fonte dice \"\(v)\""
         } }
         if troppoSicura(frase, fonte) { return "la fonte lo dice come ipotesi: aggiungi \"probabilmente\"" }
+        // "e non si rompe", "sempre", "solo": se la fonte non nega e non assolutizza, non lo fa nemmeno la frase
+        let nega = "non|mai|nessun\\w*|senza|niente|nulla|neanche|nemmeno", vietaGia = nega + "|meno|imped\\w+|evita\\w*|elimin\\w+|priv[oaie]|ferm\\w+|manca\\w*|assen\\w+|scompar\\w+|esclu\\w+|solo|soltanto|protegg\\w+|perd\\w+"
+        // "Non e' un vetro solo: sono 3 lastre" corregge un'idea sbagliata, non aggiunge un fatto
+        let corregge = a.range(of: #"\bnon (?:e|sono|solo|basta|serve a|si tratta)\b[^.!?]*(?::|,? ma\b|,? sono\b|,? e\b)"#, options: .regularExpression) != nil
+        if !corregge, let w = ha(a, nega), ha(b, vietaGia) == nil { return "dice \"\(w)\" ma la fonte non lo dice" }
+        if let w = ha(a, "sempre|tutt[ie]|ogni volta|unic[oaie]|soltanto"), ha(b, "sempre|ogni|tutt[oaie]|qualsiasi|qualunque|unic[oaie]|sol[oaie]|soltanto|esclusiv\\w+|costantemente|ciascun\\w*") == nil { return "dice \"\(w)\" ma la fonte non lo dice" }
         // "impedisce l'appannamento" quando la fonte dice "si appanna meno": e' di piu' di quello che si sa
         if let w = ha(a, "imped\\w+|elimin\\w+|azzer\\w+|evita\\w*"), ha(b, "imped\\w+|elimin\\w+|azzer\\w+|evita\\w*|protegg\\w+|non") == nil, let v = ha(b, "meno|ridu\\w+|diminui\\w+|rallent\\w+") { return "dice \"\(w)\" ma la fonte dice solo \"\(v)\"" }
         return nil
@@ -87,7 +93,7 @@ extension Giro {
         let testo = "Domanda del video: \(l.domanda)\n\n" + frasi.map { "\($0.id)) \(Self.dice($0.testo))\n   fonte: \(fonteDi(l.citate?[$0.id] ?? [], l))" }.joined(separator: "\n")
         var no: [String: String] = Dictionary(uniqueKeysWithValues: frasi.map { ($0.id, "non sono riuscito a controllarla") })
         for r in LettoreFatti.righe(try await chiedi("Controllore", Self.controlloreSystem, testo, TettoGiro.controllore)) {
-            guard let m = r.range(of: #"^F\d{1,2}(?=\s*[).:|-])"#, options: .regularExpression), no[String(r[m])] != nil else { continue }
+            guard let m = r.range(of: #"^F\d{1,2}(?=\s*[).:|-]|\s+(?:[Ss][IiìÌ]|[Nn][Oo])\b)"#, options: .regularExpression), no[String(r[m])] != nil else { continue }
             let v = r[m.upperBound...].trimmingCharacters(in: CharacterSet(charactersIn: " ).:|-"))
             if v.range(of: #"^s[iì]\b"#, options: [.regularExpression, .caseInsensitive]) != nil { no[String(r[m])] = nil }
             else if v.range(of: #"^no\b"#, options: [.regularExpression, .caseInsensitive]) != nil { let p = v.dropFirst(2).trimmingCharacters(in: CharacterSet(charactersIn: " |:,.-")); no[String(r[m])] = p.isEmpty ? "la fonte non dice questo" : String(p.prefix(160)) }
@@ -101,6 +107,12 @@ extension Giro {
         let x = Set(ScriptParser.content(a)), y = Set(ScriptParser.content(b))
         guard min(x.count, y.count) >= 2 else { return ScriptParser.fold(a) == ScriptParser.fold(b) }
         return x.filter { w in y.contains { ScriptParser.sameWord(w, $0) } }.count * 5 >= max(x.count, y.count) * 4
+    }
+
+    /// Quanto di `nuova` e' gia' stato detto da `detta`: 1 = non aggiunge niente.
+    static func giaDetto(_ nuova: String, _ detta: String) -> Double {
+        let x = Set(ScriptParser.content(nuova)), y = Set(ScriptParser.content(detta))
+        return x.count < 3 ? 0 : Double(x.filter { w in y.contains { ScriptParser.sameWord(w, $0) } }.count) / Double(x.count)
     }
 
     /// Frase contro fonte: chi non passa si riscrive una volta, poi si toglie; se il video non regge senza, resta un dubbio e decide la persona.

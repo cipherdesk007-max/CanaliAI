@@ -264,6 +264,11 @@ extension TempiScena {
         return .init(scena: s.id, origine: "stima", durata: ms(t + 0.6), frasi: out)
     }
 
+    /// Il contratto vuole da 25 a 50 secondi e la voce vera non dura mai come la stima: di quanto accelerarla o distenderla. nil = va bene cosi'.
+    static func svelta(_ durata: Double) -> Double? {
+        durata > 50 ? min(1.15, durata / 48) : durata < 25 ? max(0.88, durata / 26.5) : nil
+    }
+
     /// Dalla voce vera. `inizi`: per ogni frase l'istante di ogni parola di `detto` divisa dagli spazi (come li da' AudioPipeline), nil = la voce non li ha dati.
     /// Le parole si riallineano a quelle di `testo` (contratto, sezione 2). `segno` riceve le parole senza un tempo credibile.
     static func daVoce(_ s: Scena, frasi: [(inizio: Double, fine: Double, parole: [Double]?)], durata: Double, segno: (ErroreScena) -> Void = { _ in }) -> TempiScena {

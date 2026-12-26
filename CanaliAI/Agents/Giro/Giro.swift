@@ -350,10 +350,11 @@ struct Giro: Sendable {
         // ancora corto: le frasi della fonte non usate si dicono cosi' come sono, prima della risposta finale. Meglio la fonte che una frase allungata
         while let s = e.scena, TempiScena.stima(s).durata < 27, let f = righe.lastIndex(where: { if case .frase = $0.tipo { true } else { false } }) {
             let usate = Set(e.citate.values.flatMap { $0 }), dette = s.frasi.map(\.testo)
-            func nuova(_ t: String) -> Bool { !t.contains(where: \.isNumber) && (4...18).contains(t.split(whereSeparator: \.isWhitespace).count) && !SceltaFatti.appesa(t) && !dette.contains { Self.uguali($0, t) } }
+            func nuova(_ t: String) -> Bool { !t.contains(where: \.isNumber) && (4...18).contains(t.split(whereSeparator: \.isWhitespace).count) && !SceltaFatti.appesa(t) && !dette.contains { Self.uguali($0, t) || Self.giaDetto(t, $0) > 0.6 } }
             // prima i passaggi della spiegazione rimasti fuori, poi le frasi della fonte: quelle che dicono il motivo davanti
             var idee = (l.spiegazione?.anelli ?? []).map { ($0.testo, $0.fatti.joined(separator: " ")) }
-            for giaUsate in [false, true] { idee += schede.filter { $0.valore == nil && usate.contains($0.id) == giaUsate }.sorted { SceltaFatti.diceIlMotivo($0.citazione) && !SceltaFatti.diceIlMotivo($1.citazione) }.map { ($0.citazione, $0.id) } }
+            // solo schede non ancora dette: mai riempire ripetendo (PROGETTO 3.1 bis, 5)
+            do { idee += schede.filter { $0.valore == nil && !usate.contains($0.id) }.sorted { SceltaFatti.diceIlMotivo($0.citazione) && !SceltaFatti.diceIlMotivo($1.citazione) }.map { ($0.citazione, $0.id) } }
             guard let x = idee.first(where: { nuova($0.0) && !provate.contains($0.0) }), let r = RigaCopione.leggi("F1 \(x.0) | \(x.1)") else { break }
             provate.insert(x.0)
             var prova = righe
@@ -371,10 +372,12 @@ struct Giro: Sendable {
     /// Una frase gia' detta si toglie, con le sue immagini.
     private func senzaDoppie(_ righe: [RigaCopione]) -> [RigaCopione] {
         var dette: [String] = [], out: [RigaCopione] = [], salta = false
-        for r in righe {
+        let ultima = righe.lastIndex { if case .frase = $0.tipo { true } else { false } }
+        for (i, r) in righe.enumerated() {
             switch r.tipo {
             case .frase(let t, _):
-                salta = dette.contains { Self.uguali($0, t) }
+                // la risposta finale puo' riprendere quello che si e' detto, le altre no
+                salta = dette.contains { Self.uguali($0, t) || (i != ultima && !$0.contains("?") && Self.giaDetto(t, $0) >= 0.99) }
                 if !salta { dette.append(t); out.append(r) }
             case .immagine: if !salta { out.append(r) }
             default: salta = false; out.append(r)

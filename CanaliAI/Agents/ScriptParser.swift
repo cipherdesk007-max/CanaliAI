@@ -241,7 +241,14 @@ enum ScriptParser {
         guard let x = a.first, let y = b.first, !x.isNumber, !y.isNumber else { return false }
         let n = zip(a, b).prefix(while: { $0.0 == $0.1 }).count
         let m = min(a.count, b.count)
+        if n >= 3, n < 5, coniugata(a, b) || coniugata(b, a) { return true }
         return n >= 5 || (m >= 4 && n >= m - 1 && abs(a.count - b.count) <= 3)
+    }
+    /// "sudiamo" e "sudore", "dormiamo" e "dormire": la stessa radice, corta, con una desinenza che si conosce.
+    private static func coniugata(_ v: String, _ w: String) -> Bool {
+        guard v.hasSuffix("iamo"), v.count >= 7 else { return false }
+        let r = v.dropLast(4)
+        return w.hasPrefix(r) && ["o", "a", "i", "io", "are", "ere", "ire", "ando", "endo", "ato", "uto", "ito", "ata", "ano", "ono", "ore", "ori", "orazione", "azione", "orifere", "orifera", "oripare", "oripara"].contains(w.dropFirst(r.count))
     }
     static func allFrom(_ title: String, _ source: String) -> Bool {
         let src = content(source)

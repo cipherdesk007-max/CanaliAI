@@ -66,7 +66,7 @@ struct SchedaGiroSection: View {
             }
             if let d = l.dubbi?[f.id] {
                 Label("Da controllare: \(d)", systemImage: "questionmark.circle").font(.caption).foregroundStyle(.orange)
-                Button("E' giusta, l'ho controllata") { store.confermaFrase(projectId, f.id) }.font(.caption).buttonStyle(.bordered)
+                Button("E' giusta, l'ho controllata") { store.confermaFrase(projectId, f.id) }.font(.caption).buttonStyle(.bordered).disabled(store.working)
             }
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(alignment: .top) { ForEach(f.immagini, id: \.id) { m in figura(m) } }
