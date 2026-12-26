@@ -16,6 +16,12 @@ extension Giro {
     private static let contrari: [(String, String)] = [("piu", "meno"), ("aument\\w+", "diminui\\w+"), ("cresc\\w+", "cala(?:no|re)?"), ("sal(?:gono|ire|ita)", "scend\\w+|disces\\w"), ("cald\\w+", "fredd\\w+"), ("dentro|intern\\w+", "fuori|estern\\w+"),
         ("sopra", "sotto"), ("maggior\\w*", "minor\\w*"), ("grand[ei]", "piccol\\w"), ("alt[oaie]", "bass[oaie]"), ("pesant\\w", "legger\\w"), ("dens[oaie]", "rad[oaie]|rarefatt\\w"), ("espand\\w+|dilat\\w+", "contra(?:e|ggono|rre|zione)|restring\\w+"),
         ("veloc\\w+", "lent\\w+"), ("fort[ei]", "debol\\w"), ("vicin\\w", "lontan\\w"), ("apr\\w+|apert\\w", "chiud\\w+|chius\\w"), ("assorb\\w+", "riflett\\w+|rifless\\w"), ("lungh?[oaie]", "cort\\w"), ("spess[oaie]", "sottil\\w")]
+    private static let forse = #"\b(?:forse|probabil\w*|ipotes\w*|ipotizz\w*|(?:si|ci si) (?:presuppone|presume|pensa|ritiene|suppone|crede)|dovrebb\w*|potrebb\w*|sarebb\w*|avrebb\w*|teori[ae]|suggerisc\w*|sembr\w*|secondo)\b"#
+    /// La fonte dice "dovrebbero", la frase dice "faranno": un'ipotesi raccontata come certa.
+    static func troppoSicura(_ frase: String, _ fonte: String) -> Bool {
+        func c(_ t: String) -> Bool { ScriptParser.fold(t).range(of: forse, options: .regularExpression) != nil }
+        return !dice(frase).isEmpty && c(fonte) && !c(frase)
+    }
     /// La frase usa il contrario di quello che dice la fonte: "piu' pressione" quando la fonte dice solo "meno". nil = niente da dire.
     static func rovesciata(_ frase: String, _ fonte: String) -> String? {
         let a = ScriptParser.fold(frase), b = ScriptParser.fold(fonte)
@@ -24,6 +30,7 @@ extension Giro {
             guard let w = ha(a, p), ha(a, q) == nil, ha(b, p) == nil, let v = ha(b, q) else { continue }
             return "dice \"\(w)\" ma la fonte dice \"\(v)\""
         } }
+        if troppoSicura(frase, fonte) { return "la fonte lo dice come ipotesi: aggiungi \"probabilmente\"" }
         // "impedisce l'appannamento" quando la fonte dice "si appanna meno": e' di piu' di quello che si sa
         if let w = ha(a, "imped\\w+|elimin\\w+|azzer\\w+|evita\\w*"), ha(b, "imped\\w+|elimin\\w+|azzer\\w+|evita\\w*|protegg\\w+|non") == nil, let v = ha(b, "meno|ridu\\w+|diminui\\w+|rallent\\w+") { return "dice \"\(w)\" ma la fonte dice solo \"\(v)\"" }
         return nil

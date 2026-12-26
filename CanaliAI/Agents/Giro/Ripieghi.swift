@@ -41,7 +41,16 @@ extension Compilatore {
             case .atto(var a):
                 if !buoni { a.soggetti = veri }
                 out.append(.init(testo: r.testo, tipo: .atto(a)))
-            case .frase(let t, let ids): frase = self.frase(t, ids, "", schede).frase.testo; out.append(r)
+            case .frase(let t0, let ids):
+                // un'ipotesi della fonte resta un'ipotesi
+                var t = t0
+                let f = schede.filter { ids.contains($0.id) }.map(\.citazione).joined(separator: " ")
+                if Giro.troppoSicura(t, f), !t.contains("?"), t.split(whereSeparator: \.isWhitespace).count < 18, let a = t.first {
+                    let nome = f.contains(" " + t.prefix { $0.isLetter })       // "Saturno" resta maiuscolo
+                    t = "Probabilmente " + (nome ? String(a) : a.lowercased()) + t.dropFirst()
+                }
+                if t != t0 { out.append(.init(testo: r.testo, tipo: .frase(testo: t, fatti: ids))) } else { out.append(r) }
+                frase = self.frase(t, ids, "", schede).frase.testo
             case .immagine(let m): out.append(.init(testo: r.testo, tipo: .immagine(sistema(m, frase, soggetti))))
             case .rotta: out.append(r)
             }
