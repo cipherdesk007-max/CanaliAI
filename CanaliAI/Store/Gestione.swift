@@ -141,8 +141,12 @@ extension AppStore {
     /// Tutto quello che va guardato prima di dire si': lo mostrano la chat e l'anteprima.
     func dubbi(_ p: VideoProject) -> [String] {
         let g = Originalita.valuta(p, tutti: projects)
-        return Pubblicazione.motivi(p).filter { $0 != .aMano }.map { $0 == .fatti ? "i fatti non sono tutti ritrovati nelle fonti: leggilo bene" : $0.testo }
-            + (g.livello > .bene ? [g.testo] : []) + (LavoriStore.shared.dubbio(p.id).map { [$0] } ?? []) + (p.indicazioni?.problemi(p) ?? []) + RegoleVive.problemi(p)
+        var out: [String] = Pubblicazione.motivi(p).filter { $0 != .aMano }.map { $0 == .fatti ? "i fatti non sono tutti ritrovati nelle fonti: leggilo bene" : $0.testo }
+        if g.livello > .bene { out.append(g.testo) }
+        if let d = LavoriStore.shared.dubbio(p.id) { out.append(d) }
+        out += p.indicazioni?.problemi(p) ?? []
+        out += RegoleVive.problemi(p)
+        return out
     }
     /// Si puo' fare un video nuovo su questo canale, senza un'idea gia' nel piano?
     func puoProdurre(_ c: Channel, _ ordine: Regia.Ordine) -> Bool { Regia.decidi(.produrre(.init(modo: c.decide, ordine: ordine, idea: nil, acceso: c.autopilot))).ok }

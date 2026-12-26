@@ -474,7 +474,8 @@ final class AppStore: ObservableObject {
         await team.qa(&p, channel: channel)
         // le frasi dettate da una tua regola sono parole tue: non si cercano, ma i loro numeri e nomi non fanno da fonte per le altre
         let dettate = Set(regole.frasiFisse.map(Indicazioni.piega))
-        p.factsChecked = Grounding.trusted([p.youtubeTitle] + p.shots.map(\.narration).filter { !dettate.contains(Indicazioni.piega($0)) }, facts: team.memory.library, topic: chosen,
+        let titolo = regole.frasiFisse.reduce(p.youtubeTitle) { $0.replacingOccurrences(of: " | " + $1, with: "") }
+        p.factsChecked = Grounding.trusted([titolo] + p.shots.map(\.narration).filter { !dettate.contains(Indicazioni.piega($0)) }, facts: team.memory.library, topic: chosen,
                                            extra: [channel.title, channel.niche, extraResearch].joined(separator: " "))
         let usate = Fonti.usate(p.shots.map(\.narration), fatti: team.memory.library, tema: chosen)
         if !usate.isEmpty { p.fonti = usate; p.description = Fonti.conFonti(p.description, usate, gdelt: await Fonti.Stato.shared.ultimo.gdelt) }
