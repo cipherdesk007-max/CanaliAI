@@ -94,7 +94,8 @@ extension Giro {
         var no: [String: String] = Dictionary(uniqueKeysWithValues: frasi.map { ($0.id, "non sono riuscito a controllarla") })
         for r in LettoreFatti.righe(try await chiedi("Controllore", Self.controlloreSystem, testo, TettoGiro.controllore)) {
             guard let m = r.range(of: #"^F\d{1,2}(?=\s*[).:|-]|\s+(?:[Ss][IiìÌ]|[Nn][Oo])\b)"#, options: .regularExpression), no[String(r[m])] != nil else { continue }
-            let v = r[m.upperBound...].trimmingCharacters(in: CharacterSet(charactersIn: " ).:|-"))
+            // "F3) F2) SI": copia anche il numero dell'esempio, la risposta e' quella dopo
+            let v = String(r[m.upperBound...]).replacingOccurrences(of: #"^[\s).:|-]*(?:F\d{1,2}\s*[).:|-]+\s*)*"#, with: "", options: .regularExpression)
             if v.range(of: #"^s[iì]\b"#, options: [.regularExpression, .caseInsensitive]) != nil { no[String(r[m])] = nil }
             else if v.range(of: #"^no\b"#, options: [.regularExpression, .caseInsensitive]) != nil { let p = v.dropFirst(2).trimmingCharacters(in: CharacterSet(charactersIn: " |:,.-")); no[String(r[m])] = p.isEmpty ? "la fonte non dice questo" : String(p.prefix(160)) }
         }
@@ -118,7 +119,9 @@ extension Giro {
     /// Frase contro fonte: chi non passa si riscrive una volta, poi si toglie; se il video non regge senza, resta un dubbio e decide la persona.
     func controllore(_ l: inout Lavoro) async throws {
         guard l.dubbi == nil, let s0 = l.scena else { return }
-        func daVedere(_ s: Scena) -> [Scena.Frase] { s.frasi.filter { !Self.dice($0.testo).isEmpty } }
+        // una frase presa dalla fonte parola per parola non ha niente da confermare
+        let pari = Set((l.schede ?? []).filter { $0.conto == nil }.map { ScriptParser.fold(Self.senzaAttacco($0.citazione)).trimmingCharacters(in: .punctuationCharacters) })
+        func daVedere(_ s: Scena) -> [Scena.Frase] { s.frasi.filter { !Self.dice($0.testo).isEmpty && !pari.contains(ScriptParser.fold($0.testo).trimmingCharacters(in: .punctuationCharacters)) } }
         var no = try await confronta(daVedere(s0), l)
         guard !no.isEmpty else { l.dubbi = [:]; await log("Controllore", "tutte le frasi stanno nelle fonti"); return }
         await log("Controllore", no.sorted { $0.key < $1.key }.map { "\($0.key): \($0.value)" }.joined(separator: "; "))
@@ -137,7 +140,7 @@ extension Giro {
         for r in LettoreFatti.righe(raw) {
             guard let m = r.range(of: #"^F\d{1,2}\s*[).:]\s*"#, options: .regularExpression), let id = rotte.first(where: { r[m].hasPrefix($0.id + ")") || r[m].hasPrefix($0.id + ".") || r[m].hasPrefix($0.id + ":") || r[m].hasPrefix($0.id + " ") })?.id, let i = posto(id) else { continue }
             let t = String(r[m.upperBound...]).components(separatedBy: "|")[0].trimmingCharacters(in: .whitespaces)
-            guard ScriptParser.words(t).count >= 4, !(l.scena?.frasi.contains { $0.id != id && Self.uguali($0.testo, t) } ?? false), let x = RigaCopione.leggi("\(id) \(t) | \((l.citate?[id] ?? []).joined(separator: " "))") else { continue }
+            guard ScriptParser.words(t).count >= 4, t.range(of: #"(?i)[\s,](?:sia|e|o|di|che|con|per|da|in|se|ma|non|il|la|un|una)[.!?]*$"#, options: .regularExpression) == nil, !(l.scena?.frasi.contains { $0.id != id && Self.uguali($0.testo, t) } ?? false), let x = RigaCopione.leggi("\(id) \(t) | \((l.citate?[id] ?? []).joined(separator: " "))") else { continue }
             var via = righe; via[i] = x
             let e = compila(via)
             if e.bloccanti.isEmpty, let s = e.scena, (24...52).contains(TempiScena.stima(s).durata) { tieni(via, e); rifatte.insert(id) }
@@ -161,6 +164,24 @@ extension Giro {
             tieni(via, e)
             no[id] = nil
             no = Dictionary(uniqueKeysWithValues: no.map { k, v in let m = Int(k.dropFirst()) ?? 0; return (m > n ? "F\(m - 1)" : k, v) })
+        }
+        // 3. il video sarebbe troppo corto senza: al posto della frase non confermata va una frase della fonte, parola per parola
+        let tema = Grounding.keywords(l.domanda) + ScriptParser.content(l.spiegazione?.risposta ?? "")
+        func voto(_ t: String) -> Int { let w = ScriptParser.content(t); return min(3, tema.filter { k in w.contains { ScriptParser.sameWord(k, $0) } }.count) * 2 + (SceltaFatti.diceIlMotivo(t) ? 1 : 0) }
+        for id in no.keys.sorted() {
+            guard let i = posto(id), let f = l.scena?.frasi, f.first?.id != id else { continue }
+            let usate = Set((l.citate ?? [:]).filter { $0.key != id }.values.flatMap { $0 }), dette = f.filter { $0.id != id }.map(\.testo)
+            let idee = schede.filter { $0.valore == nil && $0.conto == nil && !usate.contains($0.id) }.map { (id: $0.id, t: Self.senzaAttacco($0.citazione)) }
+                .filter { x in !x.t.contains(where: \.isNumber) && (4...18).contains(ScriptParser.words(x.t).count) && !SceltaFatti.appesa(x.t) && voto(x.t) >= 2 && Grounding.keywords(l.domanda).contains { k in ScriptParser.content(x.t).contains { ScriptParser.sameWord(k, $0) } } && !dette.contains { Self.uguali($0, x.t) || Self.giaDetto(x.t, $0) >= 0.8 } }
+            var j = i + 1
+            while j < righe.count, case .immagine = righe[j].tipo { j += 1 }
+            for x in idee.sorted(by: { voto($0.t) > voto($1.t) }) {
+                guard let r = RigaCopione.leggi("\(id) \(x.t) | \(x.id)"), let m = comp.ripieghi(x.t, sog).first(where: { m in !righe.contains { $0.testo == m.testo } }) else { continue }
+                let via = Array(righe[..<i]) + [r, m] + Array(righe[j...]), e = compila(via)
+                guard e.bloccanti.isEmpty, let s = e.scena, s.frasi.count == f.count, (25...52).contains(TempiScena.stima(s).durata) else { continue }
+                l.note.append("messa la frase della fonte (\(no[id]!)) al posto di: \(f.first { $0.id == id }?.testo ?? "")")
+                tieni(via, e); no[id] = nil; break
+            }
         }
         l.dubbi = no
         await log("Controllore", no.isEmpty ? "dopo le correzioni tutte le frasi stanno nelle fonti" : "restano da guardare: " + no.keys.sorted().joined(separator: ", "))
