@@ -16,17 +16,31 @@ enum NumeriYouTube {
     static func numero(_ v: Any?) -> Double? { (v as? NSNumber)?.doubleValue }
 
     static func video(_ d: Data) -> [String: NumeriVideo] {
-        Dictionary((righe(d) ?? []).compactMap { r in
-            guard let id = r["video"] as? String else { return nil }
-            return (id, NumeriVideo(viste: numero(r["views"]).map { Int($0) }, percento: numero(r["averageViewPercentage"]), secondi: numero(r["averageViewDuration"]), iscritti: numero(r["subscribersGained"]).map { Int($0) }))
-        }, uniquingKeysWith: { a, _ in a })
+        var out: [String: NumeriVideo] = [:]
+        for r in righe(d) ?? [] {
+            guard let id = r["video"] as? String else { continue }
+            var n = NumeriVideo()
+            n.viste = numero(r["views"]).map { Int($0) }
+            n.percento = numero(r["averageViewPercentage"])
+            n.secondi = numero(r["averageViewDuration"])
+            n.iscritti = numero(r["subscribersGained"]).map { Int($0) }
+            out[id] = n
+        }
+        return out
     }
     /// Il tratto (5% del video) in cui se ne vanno di piu'. Gli ultimi secondi non contano: li' finisce il video.
     static func calo(_ d: Data) -> (dove: Double, quanto: Double)? {
-        let p = (righe(d) ?? []).compactMap { r in numero(r["elapsedVideoTimeRatio"]).flatMap { t in numero(r["audienceWatchRatio"]).map { (t, $0) } } }.sorted { $0.0 < $1.0 }
+        var p: [(Double, Double)] = []
+        for r in righe(d) ?? [] { if let t = numero(r["elapsedVideoTimeRatio"]), let v = numero(r["audienceWatchRatio"]) { p.append((t, v)) } }
+        p.sort { $0.0 < $1.0 }
         guard p.count >= 20 else { return nil }
         let passo = max(1, p.count / 20)
-        return (0..<(p.count - passo)).filter { p[$0 + passo].0 <= 0.95 }.map { (p[$0].0, p[$0].1 - p[$0 + passo].1) }.max { $0.1 < $1.1 }.flatMap { $0.1 > 0 ? (dove: $0.0, quanto: $0.1) : nil }
+        var meglio: (dove: Double, quanto: Double)?
+        for i in 0..<(p.count - passo) where p[i + passo].0 <= 0.95 {
+            let q = p[i].1 - p[i + passo].1
+            if q > (meglio?.quanto ?? 0) { meglio = (dove: p[i].0, quanto: q) }
+        }
+        return meglio
     }
     static func cercate(_ d: Data) -> [String] { (righe(d) ?? []).compactMap { $0["insightTrafficSourceDetail"] as? String }.filter { $0.count >= 3 } }
 
@@ -34,7 +48,9 @@ enum NumeriYouTube {
         let f = DateFormatter()
         f.calendar = Calendar(identifier: .gregorian); f.locale = Locale(identifier: "en_US_POSIX"); f.timeZone = TimeZone(identifier: "America/Los_Angeles"); f.dateFormat = "yyyy-MM-dd"
         var c = URLComponents(string: base + "/v2/reports")!
-        c.queryItems = (["ids": "channel==MINE", "startDate": f.string(from: da), "endDate": f.string(from: adesso)].merging(q) { _, b in b }).sorted { $0.key < $1.key }.map { .init(name: $0.key, value: $0.value) }
+        var tutto = q
+        tutto["ids"] = "channel==MINE"; tutto["startDate"] = f.string(from: da); tutto["endDate"] = f.string(from: adesso)
+        c.queryItems = tutto.keys.sorted().map { URLQueryItem(name: $0, value: tutto[$0]) }
         return c.url!
     }
     private static func leggi(_ u: URL, _ token: String) async throws -> Data {

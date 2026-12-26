@@ -8,9 +8,9 @@ enum Freno: Equatable {
     case aspetta(String), basta(String)
 
     /// `batteria`: 0-1, nil = non si sa. `liberi`: byte liberi, nil = non si sa.
-    static func di(calore: ProcessInfo.ThermalState, batteria: Double?, inCarica: Bool, liberi: Int64?) -> Freno? {
+    static func di(caldo: Bool, batteria: Double?, inCarica: Bool, liberi: Int64?) -> Freno? {
         if let l = liberi, l < 1_500_000_000 { return .basta("Mi fermo: restano solo \(l / 1_000_000) MB liberi. Fai posto in Impostazioni > Spazio e poi riparto da qui.") }
-        if calore == .critical || calore == .serious { return .aspetta("il telefono e' caldo") }
+        if caldo { return .aspetta("il telefono e' caldo") }
         if let b = batteria, b < 0.2, !inCarica { return .aspetta("batteria sotto il 20%: collega il caricatore") }
         return nil
     }
@@ -26,11 +26,11 @@ enum Freno: Equatable {
         carica = d.batteryState == .charging || d.batteryState == .full
         #endif
         #if os(iOS)
-        let calore = ProcessInfo.processInfo.thermalState
+        let t = ProcessInfo.processInfo.thermalState, caldo = t == .serious || t == .critical
         #else
-        let calore = ProcessInfo.ThermalState.nominal
+        let caldo = false
         #endif
-        return di(calore: calore, batteria: b, inCarica: carica, liberi: (v?[.systemFreeSize] as? NSNumber)?.int64Value)
+        return di(caldo: caldo, batteria: b, inCarica: carica, liberi: (v?[.systemFreeSize] as? NSNumber)?.int64Value)
     }
 }
 

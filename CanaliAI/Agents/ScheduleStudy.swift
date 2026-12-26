@@ -56,13 +56,16 @@ enum ScheduleStudy {
     /// Le ore da provare, in ordine: prima quelle scelte da te, poi le migliori. Con piu' di 2 video al giorno le uscite si spargono
     /// fra le 8 e le 23, cosi' il numero che hai scelto ci sta davvero e non escono mai attaccati.
     static func uscite(_ c: Channel, _ classifica: [HourScore]) -> (minuti: [(minuto: Int, tua: Bool)], distanza: TimeInterval) {
-        let n = max(1, c.videosPerDay), tue = (c.oreUscita ?? []).filter { (0...23).contains($0) }.map { ($0 * 60, true) }
+        let n = max(1, c.videosPerDay), tue = (c.oreUscita ?? []).filter { (0...23).contains($0) }.map { (minuto: $0 * 60, tua: true) }
         if tue.count >= n { return (tue, 30 * 60) }
-        guard n > 2 || !tue.isEmpty else { return (classifica.prefix(6).map { ($0.hour * 60, false) }, 3 * 3600) }
+        guard n > 2 || !tue.isEmpty else { return (classifica.prefix(6).map { (minuto: $0.hour * 60, tua: false) }, 3 * 3600) }
         let passo = max(10, min(180, 14 * 60 / max(1, n)))
         let voto = Dictionary(classifica.map { ($0.hour, $0.score) }, uniquingKeysWith: { a, _ in a })
-        let resto = stride(from: 8 * 60, to: 22 * 60 + 30, by: tue.isEmpty ? passo : max(10, passo / 2)).map { ($0, false) }.sorted { (voto[$0.0 / 60] ?? 0.3, $1.0) > (voto[$1.0 / 60] ?? 0.3, $0.0) }
-        return (tue + resto, Double(tue.isEmpty ? passo : max(10, passo / 2)) * 60)
+        let salto = tue.isEmpty ? passo : max(10, passo / 2)
+        func punti(_ m: Int) -> Double { voto[m / 60] ?? 0.3 }
+        let griglia = Array(stride(from: 8 * 60, to: 22 * 60 + 30, by: salto)).sorted { a, b in punti(a) == punti(b) ? a < b : punti(a) > punti(b) }
+        let resto = griglia.map { (minuto: $0, tua: false) }
+        return (tue + resto, Double(salto) * 60)
     }
 
     /// Testo per lo studio del canale e per la chat.
