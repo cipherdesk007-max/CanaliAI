@@ -70,6 +70,7 @@ private func provaSoggettoFonte() {
     ok("la frase sulla Terra non passa in un video sulla Luna", giroVero.prova("I crateri si trovano preferibilmente nell'interno dei continenti.", ["S1"], l).problema != nil)
     ok("se dice 'sulla Terra' passa", giroVero.prova("Sulla Terra i crateri si trovano preferibilmente nell'interno dei continenti.", ["S1"], l).problema == nil, "\(giroVero.prova("Sulla Terra i crateri si trovano preferibilmente nell'interno dei continenti.", ["S1"], l))")
     ok("la frase sulla Luna passa", giroVero.prova("I crateri della Luna sono causati da impatti di meteoroidi.", ["S2"], l).problema == nil, "\(giroVero.prova("I crateri della Luna sono causati da impatti di meteoroidi.", ["S2"], l))")
+    ok("'su questa' senza il nome non passa", Frasi.senzaSenso("Poiché su questa i processi di erosione sono quasi assenti, i crateri persistono.", prima: "x") && !Frasi.senzaSenso("Su questa superficie i crateri restano a lungo.", prima: "x"))
     ok("un verbo senza il suo oggetto non chiude una frase", Frasi.senzaSenso("La colorazione si riduce man mano che la clorofilla inizia.", prima: "x") && !Frasi.senzaSenso("La colorazione si riduce quando la clorofilla scompare.", prima: "x"))
 }
 /// Le tre domande dei campioni, dalle frasi alla scena.
