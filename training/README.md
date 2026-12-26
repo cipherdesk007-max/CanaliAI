@@ -29,8 +29,8 @@ Serve un Mac con chip Apple (M1 o successivo), meglio con 16 GB di RAM o più.
 
 ## 1. Dati
 
-Sono già pronti 32 esempi scritti a mano (`seed_examples.json` → `data/seed-*.jsonl`), con fatti verificati.
-Sono pochi: servono a far partire il modello, non a renderlo bravo.
+Per gli esperimenti ci sono 32 esempi scritti da un'AI (`seed_examples.json` → `data/seed-*.jsonl`), non dall'utente.
+Non entrano nel prodotto.
 
 **Distillazione con un modello grande** (consigliata: punta ad almeno 1.000-2.000 esempi):
 

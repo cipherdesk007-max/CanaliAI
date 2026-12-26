@@ -31,10 +31,13 @@ class Insieme(Base):
         i = SHA("".join(f"{v['nome']}\n{v['byte']}\n{v['sha256']}\n" for v in voci).encode())
         d = self.at / "scena" / i
         if not d.exists():
+            t = self.at / ".scena-prova"                 # come l'app: compare tutta insieme
             for v in voci:
-                (d / v["nome"]).parent.mkdir(parents=True, exist_ok=True)
-                shutil.copy(SCENA / v["nome"], d / v["nome"])
-            (d / "elenco.json").write_text(json.dumps(voci))
+                (t / v["nome"]).parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy(SCENA / v["nome"], t / v["nome"])
+            (t / "elenco.json").write_text(json.dumps(voci))
+            d.parent.mkdir(parents=True, exist_ok=True)
+            t.rename(d)
         return i
 
     def video(self, atti=4, file=None, giro=None, **altro):

@@ -4,7 +4,7 @@ import inspect, json, struct, sys, tempfile, unittest
 from pathlib import Path
 
 QUI = Path(__file__).resolve().parent
-sys.path.insert(0, str(QUI.parent))
+sys.path[:0] = [str(QUI), str(QUI.parent)]
 
 
 class Contratto(unittest.TestCase):
