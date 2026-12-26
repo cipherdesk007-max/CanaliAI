@@ -72,7 +72,7 @@ struct OcchioVision: OcchioImmagini {
         let h = VNImageRequestHandler(cgImage: img, options: [:])
         func fai(_ r: VNRequest) -> Bool { (try? h.perform([r])) != nil }
         let testo = VNRecognizeTextRequest(); testo.recognitionLevel = .fast; testo.usesLanguageCorrection = false
-        if fai(testo) { o.testo = (testo.results ?? []).filter { $0.confidence > 0.4 }.reduce(0.0) { $0 + Double($1.boundingBox.width * $1.boundingBox.height) } }
+        if fai(testo) { for r in testo.results ?? [] where r.confidence > 0.4 { o.testo += Double(r.boundingBox.width) * Double(r.boundingBox.height) } }
         let volti = VNDetectFaceRectanglesRequest(); if fai(volti) { o.volti = (volti.results ?? []).filter { $0.confidence > 0.6 }.map { zona($0.boundingBox) } }
         let persone = VNDetectHumanRectanglesRequest(); persone.upperBodyOnly = false; if fai(persone) { o.persone = (persone.results ?? []).filter { $0.confidence > 0.6 }.map { zona($0.boundingBox) } }
         let occhio = VNGenerateAttentionBasedSaliencyImageRequest()
@@ -83,7 +83,11 @@ struct OcchioVision: OcchioImmagini {
             let s = VNGenerateForegroundInstanceMaskRequest()
             if fai(s), let r = s.results?.first, let b = try? r.generateScaledMaskForImage(forInstances: r.allInstances, from: h) { (sagoma, o.soggetti) = maschera(b) }
         }
-        if let l = luci(img) { let m = l.reduce(0, +) / Double(l.count); o.luce = m / 255; o.contrasto = (l.reduce(0) { $0 + ($1 - m) * ($1 - m) } / Double(l.count)).squareRoot() / 255 }
+        if let l = luci(img) {
+            let n = Double(l.count), m: Double = l.reduce(0, +) / n
+            let v: Double = l.map { ($0 - m) * ($0 - m) }.reduce(0, +)
+            o.luce = m / 255; o.contrasto = (v / n).squareRoot() / 255
+        }
         return (o, sagoma)
     }
 
@@ -133,14 +137,16 @@ struct OcchioVision: OcchioImmagini {
     }
     private static func jpeg(_ i: CGImage, _ q: Double) -> Data? {
         let d = NSMutableData()
-        guard let x = CGImageDestinationCreateWithData(d, UTType.jpeg.identifier as CFString, 1, nil) else { return nil }
+        guard let x = CGImageDestinationCreateWithData(d as CFMutableData, UTType.jpeg.identifier as CFString, 1, nil) else { return nil }
         CGImageDestinationAddImage(x, i, [kCGImageDestinationLossyCompressionQuality: q] as CFDictionary)
         return CGImageDestinationFinalize(x) ? d as Data : nil
     }
     /// Luminanze 16x9.
     private static func luci(_ i: CGImage) -> [Double]? {
         guard let g = disegna(i, 16, 9, grigio: true), let d = g.dataProvider?.data as Data? else { return nil }
-        return (0..<9).flatMap { y in (0..<16).map { Double(d[y * g.bytesPerRow + $0]) } }
+        var l: [Double] = []
+        for y in 0..<9 { for x in 0..<16 { l.append(Double(d[y * g.bytesPerRow + x])) } }
+        return l
     }
 }
 #endif

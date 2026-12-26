@@ -68,8 +68,14 @@ enum Giudizio {
     /// Filmato: quattro fotogrammi a un secondo l'uno dall'altro (luminanze 16x9, 0...255). Buono se si muove senza stacchi e senza cartelli neri.
     static func continuo(_ f: [[Double]]) -> Bool {
         guard f.count >= 3 else { return false }
-        for x in f { let m = x.reduce(0, +) / Double(max(1, x.count)); if m < 12 || m > 235 { return false }; if x.reduce(0, { $0 + abs($1 - m) }) / Double(max(1, x.count)) < 6 { return false } }
-        let d = zip(f, f.dropFirst()).map { a, b in zip(a, b).reduce(0) { $0 + abs($1.0 - $1.1) } / Double(max(1, a.count)) }
+        for x in f {
+            let n = Double(max(1, x.count)), m: Double = x.reduce(0, +) / n
+            if m < 12 || m > 235 { return false }
+            let scarto: Double = x.map { abs($0 - m) }.reduce(0, +)
+            if scarto / n < 6 { return false }
+        }
+        var d: [Double] = []
+        for (a, b) in zip(f, f.dropFirst()) { let s: Double = zip(a, b).map { abs($0 - $1) }.reduce(0, +); d.append(s / Double(max(1, a.count))) }
         return d.allSatisfy { $0 < 26 } && d.reduce(0, +) > 0.6
     }
 }

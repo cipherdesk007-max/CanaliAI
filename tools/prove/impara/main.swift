@@ -247,7 +247,7 @@ await MainActor.run { ImparaStore.finti = attrezzi() }
     p.autopilota = false; Permessi.ora = p; store.errorMessage = nil; store.runAutopilot(); prova("autopilota vietato: non parte", !store.autopilotRunning && store.errorMessage == Permessi.spento(.autopilota), store.errorMessage as Any)
     // ma un video ordinato da te si fa lo stesso, e non si promette un giro che non partira'
     store.errorMessage = nil
-    var ca = store.channels[0]; ca.autopilot = true; ca.decide = .insieme
+    var ca = store.channels[0]; ca.pilotaConcesso = true; ca.autopilot = true; ca.decide = .insieme
     let idea = IdeaPiano(testo: "Il sale del mare", stato: .approvata, tua: true)
     ca.piano = [idea]; store.update(ca)
     _ = await finche(20) { store.libero }

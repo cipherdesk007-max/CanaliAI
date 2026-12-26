@@ -68,7 +68,7 @@ enum Originalita {
     /// Solo quello che ha scritto l'autore: senza capitoli, nota fissa, dichiarazione della voce, hashtag e indirizzi (possono ripetersi).
     static func descrizionePulita(_ p: VideoProject) -> [String] {
         // le fonti e le note fisse delle storie le aggiunge l'app: non sono una copia
-        var t = Fonti.senzaFonti(p.descriptionWithoutChapters).components(separatedBy: "\n\n").filter { r in !Storie.noteFisse.contains { r.hasPrefix($0) } }.joined(separator: "\n\n")
+        var t = Fonti.senzaFonti(Attribuzioni.togli(p.descriptionWithoutChapters)).components(separatedBy: "\n\n").filter { r in !Storie.noteFisse.contains { r.hasPrefix($0) } }.joined(separator: "\n\n")
         for x in ["Video creato con animazioni 3D generate e voce sintetica.", VoiceDisclosure.italian, VoiceDisclosure.english] { t = t.replacingOccurrences(of: x, with: "") }
         return parole(t.split { $0.isWhitespace }.filter { !$0.hasPrefix("#") && !$0.contains("://") }.joined(separator: " "))
     }

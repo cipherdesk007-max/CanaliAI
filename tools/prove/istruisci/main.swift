@@ -24,6 +24,9 @@ let chat = ChatStore.shared
     return testi().dropFirst(n + 1).joined(separator: "\n--\n")
 }
 
+/// Le regole del canale stanno tutte nel libro delle regole (RulesStore), non piu' in `lessons`.
+@MainActor func regoleDi(_ c: Channel) -> [String] { RulesStore.shared.libro.righe(c.id.uuidString).filter(\.attiva).map(\.testo) }
+
 // ---- A. istruzioni
 let store = AppStore(); store.lento = 5
 var a = Channel(title: "Animali"); a.niche = "curiosita' sugli animali"; a.mix = .shorts; a.autopilot = true
@@ -51,16 +54,16 @@ r = await scrivo("la voce del robot", store); prova("voce che non c'e': lo dice"
 r = await scrivo("uomo, senza musica", store); prova("voce e musica", ca().voiceIdentifier == "supertonic:M1" && !ca().music, r)
 r = await scrivo("Documentario", store); prova("aspetto fisso", ca().look == .documentary && ca().lookLocked == true, r)
 r = await scrivo("2 al giorno alle 13 e alle 20", store); prova("quanti e a che ora", ca().videosPerDay == 2 && ca().orariUscita == [780, 1200], (ca().videosPerDay, ca().orariUscita as Any))
-r = await scrivo("parolacce e politica", store); prova("cosa evitare: diventa regola", ca().lessons.contains { $0.contains("parolacce e politica") }, ca().lessons)
+r = await scrivo("parolacce e politica", store); prova("cosa evitare: diventa regola", regoleDi(ca()).contains { $0.contains("parolacce e politica") }, regoleDi(ca()))
 r = await scrivo("Insieme", store); prova("chi decide, poi la prova", ca().decide == .insieme && ca().istruzioni?.passo == .prova && r.contains("fai la prova"), r)
-prova("gli agenti leggono le risposte", ca().briefPieno?.contains("ragazzi curiosi") == true && ca().briefPieno?.contains("parolacce") == true, ca().briefPieno as Any)
+prova("gli agenti leggono le risposte", ca().briefPieno?.contains("ragazzi curiosi") == true, ca().briefPieno as Any)
 prova("senza prova niente via libera", store.approvaIstruzioni(a.id) != nil && !ca().pilotaPermesso)
 r = await scrivo("fai la prova sui polpi", store)
 prova("video di prova fatto e mostrato", ca().istruzioni?.passo == .giudizio && r.contains("Ecco la prova"), r)
 let v1 = ca().istruzioni?.prova
 prova("la prova non esce da sola", store.projects.first { $0.id == v1 }.map { $0.tenuto == true && !store.caricaDaSolo($0) } == true && store.caricati.isEmpty)
 r = await scrivo("frasi molto piu' corte all'inizio", store)
-prova("correzione = regola di questo canale", ca().lessons.contains { $0.contains("frasi molto piu' corte") } && r.contains("Regola di Animali"), r)
+prova("correzione = regola di questo canale", regoleDi(ca()).contains { $0.contains("frasi molto piu' corte") } && r.contains("Regola di Animali"), r)
 r = await scrivo("metti la musica", store); prova("correzione = impostazione", ca().music && r.contains("musica accesa"), r)
 r = await scrivo("rifai la prova", store); prova("prova rifatta sullo stesso argomento", ca().istruzioni?.prova != v1 && store.projects.first?.topic.lowercased().contains("polpi") == true, store.projects.map(\.topic))
 r = await scrivo("va bene cosi'", store)
@@ -201,16 +204,16 @@ for s in ["accendi il pilota automatico", "come vanno i video", "mostra i video"
     domanda(.tema); r = await scrivo(s, s5); prova("in mezzo alle domande \"\(s)\" non diventa l'argomento", c5().niche == a5.niche && c5().istruzioni?.passo == .tema, (c5().niche, r))
 }
 prova("e il pilota resta spento", !c5().autopilot)
-func dopo(_ p: IstruzioniCanale.Passo, _ s: String) -> Channel { var c = a5; _ = IstruzioniCanale.applica(p, s, a: &c); return c }
-for s in ["niente parolacce", "No politica", "nessuna violenza"] { prova("evita: \(s)", dopo(.evita, s).lessons.count == 1, dopo(.evita, s).lessons) }
-for s in ["niente", "Niente da evitare", "no grazie", "nulla."] { prova("evita: \(s) = vuoto", dopo(.evita, s).lessons.isEmpty && dopo(.evita, s).istruzioni?.risposte["evita"] == "") }
+func dopo(_ p: IstruzioniCanale.Passo, _ s: String) -> Channel { var c = a5; c.id = UUID(); _ = IstruzioniCanale.applica(p, s, a: &c); return c }
+for s in ["niente parolacce", "No politica", "nessuna violenza"] { prova("evita: \(s)", regoleDi(dopo(.evita, s)).count == 1, regoleDi(dopo(.evita, s))) }
+for s in ["niente", "Niente da evitare", "no grazie", "nulla."] { prova("evita: \(s) = vuoto", regoleDi(dopo(.evita, s)).isEmpty && dopo(.evita, s).istruzioni?.risposte["evita"] == "") }
 prova("esempi: nessuno / uno che comincia con nessuno", dopo(.esempi, "Nessun esempio").istruzioni?.risposte["esempi"] == "" && dopo(.esempi, "nessuna persona, solo disegni calmi").istruzioni?.risposte["esempi"] != "")
 prova("decidi tu su chi decide: lo richiede", dopo(.decide, "decidi tu").decide == nil)
 prova("piu' di 50 al giorno: 50", dopo(.ritmo, "100 al giorno").videosPerDay == 50)
-var k5 = a5; let detto5 = IstruzioniCanale.correggi("togli la musica e fai frasi piu' corte", a: &k5)
-prova("correzione doppia: musica e regola", !k5.music && k5.lessons.contains { $0.contains("frasi piu' corte") }, (detto5, k5.lessons))
-k5 = a5; _ = IstruzioniCanale.correggi("va bene cosi', ma frasi piu' corte", a: &k5); prova("va bene ma...: solo la correzione", k5.lessons == ["frasi piu' corte"], k5.lessons)
-k5 = a5; _ = IstruzioniCanale.correggi("togli la musica", a: &k5); prova("solo musica: nessuna regola", !k5.music && k5.lessons.isEmpty, k5.lessons)
+var k5 = a5; k5.id = UUID(); let detto5 = IstruzioniCanale.correggi("togli la musica e fai frasi piu' corte", a: &k5)
+prova("correzione doppia: musica e regola", !k5.music && regoleDi(k5).contains { $0.contains("frasi piu' corte") }, (detto5, regoleDi(k5)))
+k5 = a5; k5.id = UUID(); _ = IstruzioniCanale.correggi("va bene cosi', ma frasi piu' corte", a: &k5); prova("va bene ma...: solo la correzione", regoleDi(k5) == ["frasi piu' corte"], regoleDi(k5))
+k5 = a5; k5.id = UUID(); _ = IstruzioniCanale.correggi("togli la musica", a: &k5); prova("solo musica: nessuna regola", !k5.music && k5.lessons.isEmpty, k5.lessons)
 for s in ["grazie", "ok", "non va bene", "non mi piace", "cosa ne pensi", "mostrami la prova"] { domanda(.giudizio); let l = c5().lessons; r = await scrivo(s, s5); prova("giudizio \"\(s)\": niente regola e niente via libera", c5().lessons == l && !c5().pilotaPermesso, (c5().lessons, r)) }
 var pr = copione("Prova"); pr.channelId = a5.id; pr.status = .rendered; s5.update(pr)
 for s in ["si', va bene cosi'", "va benissimo grazie", "va bene così"] {

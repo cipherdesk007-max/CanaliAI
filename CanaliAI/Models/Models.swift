@@ -625,7 +625,7 @@ struct Copertina: Codable, Hashable {
     struct Testo: Codable, Hashable {
         var parole: String
         var scena: Int
-        /// Scritto da una persona nell'Editor: si usa cosi' com'e'.
+        /// Scritto da una persona nella scheda Video: si usa cosi' com'e'.
         var aMano: Bool? = nil
     }
     struct Proposta: Codable, Hashable, Identifiable {

@@ -28,7 +28,7 @@ struct StatoPulizia: Sendable {
     var databaseLetto = false
     /// Nomi dei file in Videos citati dai progetti.
     var video: Set<String> = []
-    /// Progetti nell'Editor: tutto quello che comincia col loro numero e' roba loro (miniature, lingue, sottotitoli…).
+    /// Progetti nella scheda Video: tutto quello che comincia col loro numero e' roba loro (miniature, lingue, sottotitoli…).
     var progetti: Set<String> = []
     /// Fra quelli, i video gia' su YouTube da qualche giorno: nome del file -> titolo.
     var pubblicati: [String: String] = [:]
@@ -178,7 +178,7 @@ struct StorageCleaner: Sendable {
                     let vivo = !stato.databaseLetto || stato.canali.contains(f)
                     out.append(voce(p + "/" + f, vivo ? .necessario : .chiedi, .canali, "Cartella di \(f)", vivo ? "memoria, studio, copertine, sottotitoli e altre lingue" : "il canale non c'e' piu', o ha cambiato nome"))
                 }
-            case "Studio": out.append(voce(p, .necessario, .video, "Studio dell'AI", "testi, fonti, fotogrammi e libreria: si guarda e si pulisce in Agenti > Studio"))
+            case "Studio": out.append(voce(p, .necessario, .video, "Studio dell'AI", "testi, fonti, fotogrammi e libreria: si guarda e si pulisce in Impostazioni > Agenti > Studio"))
             case "Inbox": for f in nomi(p) { out.append(voce(p + "/" + f, .chiedi, .altro, f, "arrivato da un'altra app")) }
             case _ where n.lowercased().hasSuffix(".canaliai"): out.append(voce(p, .chiedi, .modelli, n, "pezzo di modello da importare"))
             default: out.append(sconosciuta(p, n))
@@ -199,7 +199,7 @@ struct StorageCleaner: Sendable {
             guard stato.databaseLetto else { return voce(q, .necessario, .video, f, "non riesco a leggere l'elenco dei video") }
             if let t = stato.pubblicati[f] { return voce(q, .chiedi, .video, t, "gia' su YouTube: copione e statistiche restano nell'app") }
             if stato.video.contains(f) || stato.progetti.contains(String(f.prefix(36))) { return voce(q, .necessario, .video, f.hasSuffix(".mp4") ? "Video da pubblicare o recente" : "Miniatura e file del video") }
-            return voce(q, .chiedi, .video, f, "non e' piu' nell'Editor")
+            return voce(q, .chiedi, .video, f, "non e' piu' nella scheda Video")
         }
     }
 

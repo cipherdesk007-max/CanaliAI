@@ -69,6 +69,7 @@ struct ChannelsView: View {
                 }
             }
             .navigationTitle("Canali")
+            .toolbar { ToolbarItem(placement: .topBarTrailing) { Ingranaggio() } }
             .sheet(isPresented: $showSetup) { GoogleSetupView() }
             .sheet(item: $browser) { WebBrowser(url: $0.url).ignoresSafeArea() }
             .navigationDestination(for: UUID.self) { id in ChannelSettingsView(channelId: id) }

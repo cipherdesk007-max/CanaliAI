@@ -458,7 +458,7 @@ final class Insieme: ObservableObject {
         lavori.togli(id)
         if let u = UUID(uuidString: id) { affidati.removeAll { $0 == u }; try? FileManager.default.removeItem(at: cartellaVoce(u)) }
     }
-    /// Tolto dalla coda a mano: il progetto resta nell'Editor.
+    /// Tolto dalla coda a mano: il progetto resta nella scheda Video.
     func togliAMano(_ id: String, _ store: AppStore) {
         guard id != disegno else { _ = store.fermaRendering(); return }
         togli(id)

@@ -11,6 +11,13 @@ extension ChatStore {
     }
     static var regoleAperte: [UUID: RegoleAperte] = [:]
 
+    /// L'ultima cosa detta e' una domanda delle istruzioni (o la richiesta per Studio): la risposta va li', e di la' finisce comunque nel libro delle regole.
+    private func rispondeAlCanale(_ c: Channel, _ testo: String) -> Bool {
+        guard let m = ultimoDetto(c.id) else { return false }
+        return c.istruzioni.map { $0.passo != .fatte && $0.messaggio == m } == true || StudioAperto.messaggio(c.id) == m || StudioAperto.regola[c.id]?.messaggio == m
+            || StudioAperto.messaggio(c.id) != nil && StudioAperto.sembra(ScriptParser.fold(testo))
+    }
+
     /// true = era sulle regole e ho gia' risposto. La chiama `invia`, prima della coda.
     func regole(_ testo: String, in c: UUID, store: AppStore) -> Bool {
         let s = RulesStore.shared
@@ -48,6 +55,7 @@ extension ChatStore {
         // il canale nuovo fa domande a cui si risponde a parole libere; il browser prende ordini suoi: li' valgono solo le frasi chiarissime
         guard var k = ComandoRegole.leggi(testo) else { return false }
         let b = AgentBrowser.shared, occupata = LavoriStore.shared.inAttesa(c) != nil || LavoriStore.shared.guidaAperta(c) != nil || uscitaAperta(c, store: store) != nil || b.acting || b.inCompito
+            || canale.map { rispondeAlCanale($0, testo) } == true
         if occupata, !testo.lowercased().contains("regol") { return false }
         var q = canale
         if let n = Self.nominato(testo, store), n.id != canale?.id { q = n; if case .aggiungi(let l, nil) = k { k = .aggiungi(l.map { Self.senzaCanale($0, n) }, .canale) } }

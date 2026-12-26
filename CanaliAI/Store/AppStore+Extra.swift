@@ -303,7 +303,7 @@ extension AppStore {
         return true
     }
 
-    /// "Aggiorna su YouTube" dall'Editor, su un video gia' online.
+    /// "Aggiorna su YouTube" dalla scheda Video, su un video gia' online.
     func aggiornaSuYouTube(_ id: UUID, soloCopertina: Bool) {
         guard let p = projects.first(where: { $0.id == id }), let c = channel(p.channelId) else { return }
         modifica(id) { if $0.approvato != nil { $0.approvato = impronta($0) }; $0.daFinire = soloCopertina ? Array(Set(($0.daFinire ?? []) + ["copertina"])).sorted() : YouTubeExtra.daFare(p, c).filter { $0 != "copertina" }; $0.tentativi = nil }

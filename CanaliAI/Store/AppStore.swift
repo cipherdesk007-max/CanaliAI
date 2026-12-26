@@ -104,7 +104,7 @@ final class AppStore: ObservableObject {
             projects[i].lastError = "L'app si era chiusa mentre faceva questo video. Tocca Renderizza: riprende da dove era."
             quanti += 1
         }
-        if quanti > 0 { save(); log("Rendering", "\(quanti) video interrotti: li trovi nell'Editor, pronti da rifare") }
+        if quanti > 0 { save(); log("Rendering", "\(quanti) video interrotti: li trovi nella scheda Video, pronti da rifare") }
     }
 
     /// iOS chiede memoria: libera subito il modello AI (si ricarica da solo quando serve).
@@ -785,7 +785,7 @@ final class AppStore: ObservableObject {
         chiudiRendering(p, da: inizio)
     }
 
-    /// Alla fine del rendering (anche del Mac): titolo, testi, scene e data cambiati intanto nell'Editor restano.
+    /// Alla fine del rendering (anche del Mac): titolo, testi, scene e data cambiati intanto nella scheda Video restano.
     func chiudiRendering(_ fatto: VideoProject, da inizio: VideoProject) {
         guard let prima = projects.first(where: { $0.id == fatto.id }) else { return }
         modifica(fatto.id) { $0.finito(fatto, da: inizio) }
@@ -833,7 +833,7 @@ final class AppStore: ObservableObject {
             if mio {
                 await primaDiCaricare(&p, channel: channel, cartello: cartello)
                 cartello.scrivi("Caricamento su \(channel.title)")
-                // la preparazione puo' durare minuti: si tengono le modifiche fatte intanto nell'Editor
+                // la preparazione puo' durare minuti: si tengono le modifiche fatte intanto nella scheda Video
                 let fatta = p
                 modifica(p.id) { $0.copertina = fatta.copertina; $0.thumbnailFile = fatta.thumbnailFile; $0.cartella = fatta.cartella; $0.traduzioni = fatta.traduzioni }
                 guard let ora = projects.first(where: { $0.id == project.id }) else { throw CancellationError() }   // cancellato nel frattempo
@@ -873,7 +873,7 @@ final class AppStore: ObservableObject {
             }
             log("Editore", "caricamento non riuscito: \(p.lastError ?? "")")
         }
-        // solo l'esito: quello che hai cambiato nell'Editor durante il caricamento resta
+        // solo l'esito: quello che hai cambiato nella scheda Video durante il caricamento resta
         let esito = p
         modifica(p.id) { $0.status = esito.status; $0.youtubeVideoId = esito.youtubeVideoId; $0.lastError = esito.lastError; $0.daFinire = esito.daFinire; $0.tentativi = esito.tentativi }
         if p.youtubeVideoId == nil, projects.first(where: { $0.id == p.id })?.tenuto == true { tieni(p.id) }     // l'hai fermato tu: l'ok di prima non vale piu'

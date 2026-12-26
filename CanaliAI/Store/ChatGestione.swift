@@ -141,14 +141,14 @@ extension ChatStore {
         if OrdineChiaro.ultimo(detto) { v = Array(v.prefix(1)) }
         else if parole.isEmpty, case .pubblica(let x)? = domandaAperta?.cosa, let y = v.first(where: { $0.id == x }) { v = [y] }     // quello dell'anteprima
         guard v.count == 1, let p = v.first else {
-            post((v.isEmpty ? "Non ho capito quale video rifare" : "Ce n'e' piu' di uno") + ". Scrivi \"rifai il video su …\" con le parole del titolo; per cambiarne il testo aprilo in Editor.\n" + (v.isEmpty ? tutti : v).prefix(4).map { "• \($0.youtubeTitle)" }.joined(separator: "\n"))
+            post((v.isEmpty ? "Non ho capito quale video rifare" : "Ce n'e' piu' di uno") + ". Scrivi \"rifai il video su …\" con le parole del titolo; per cambiarne il testo aprilo nella scheda Video.\n" + (v.isEmpty ? tutti : v).prefix(4).map { "• \($0.youtubeTitle)" }.joined(separator: "\n"))
             return
         }
         guard p.youtubeVideoId == nil else { post("\"\(p.youtubeTitle)\" e' gia' su YouTube, e li' un video non si puo' sostituire. Se ne vuoi uno nuovo sullo stesso tema scrivi \"fai un video su \(p.topic)\".", projectId: p.id); return }
         guard p.status != .rendering, p.status != .uploading else { post("Ci sto gia' lavorando: \"\(p.youtubeTitle)\".", projectId: p.id); return }
         g.domande.togli(video: p.id)
         rifacendo = p.id
-        post("\"\(p.youtubeTitle)\", con lo stesso copione (per cambiarlo aprilo in Editor). " + store.rifaiVideo(p.id), projectId: p.id)
+        post("\"\(p.youtubeTitle)\", con lo stesso copione (per cambiarlo aprilo nella scheda Video). " + store.rifaiVideo(p.id), projectId: p.id)
     }
 
     /// Un comando detto e basta, con tutta la frase riconosciuta: si esegue senza chiedere al modello. Una parola in piu' e decide il modello.
@@ -201,7 +201,7 @@ extension ChatStore {
         if !altri.isEmpty { t += "\nNelle altre lingue:\n" + altri.joined(separator: "\n") }
         t += esce
         if !dubbi.isEmpty { t += "\nDa guardare: " + dubbi.map { $0.trimmingCharacters(in: CharacterSet(charactersIn: ". ")) }.joined(separator: "; ") + "." }
-        chiedi(t + "\nVa bene cosi'? Scrivi \"si'\", dimmi quando (\"domani alle 18\"), oppure aprilo in Editor per cambiarlo.", .pubblica(p.id), projectId: p.id,
+        chiedi(t + "\nVa bene cosi'? Scrivi \"si'\", dimmi quando (\"domani alle 18\"), oppure aprilo nella scheda Video per cambiarlo.", .pubblica(p.id), projectId: p.id,
                image: p.thumbnailFile.map { "\(store.videosDir.lastPathComponent)/\($0)" })
     }
     /// Il prossimo video in fila che aspetta l'ok.
@@ -264,7 +264,7 @@ extension ChatStore {
                 let c = store.projects.first { $0.id == id }.flatMap { store.channel($0.channelId) }
                 let vuoto = g.domande.video.isEmpty && c.map { $0.decide == .insieme && Piano.proposte($0).isEmpty && Piano.prossima($0) == nil } ?? false
                 post(t + (vuoto ? "\nQuando vuoi altre idee scrivi \"dammi 3 idee\"." : ""), projectId: id)
-            } else { store.tieni(id); post("Resta pronto, non lo pubblico. Dimmi cosa cambiare, oppure aprilo in Editor.") }
+            } else { store.tieni(id); post("Resta pronto, non lo pubblico. Dimmi cosa cambiare, oppure aprilo nella scheda Video.") }
         case .tuttoLui(let id):
             guard let c = store.channel(id) else { return false }
             if si { store.scegliChiDecide(id, .lui); post("Da ora su \(c.title) faccio tutto io, con tutti i controlli. Quando vuoi dimmi \"decidiamo insieme\".") } else { post("Va bene, resta com'era.") }

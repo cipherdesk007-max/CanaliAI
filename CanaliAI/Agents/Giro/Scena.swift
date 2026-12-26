@@ -231,7 +231,7 @@ struct LineaScena: Codable, Hashable, Sendable {
     struct Atto: Codable, Hashable, Sendable { var id: String, da: Int, a: Int }
     /// Qui `da` e `istante` sono secondi; negli atti `da` e `a` sono fotogrammi (contratto, sezione 4).
     struct Immagine: Codable, Hashable, Sendable { var id: String, atto: String?, frase: String?, da: Double?, istante: Double?, suono: String? }
-    var ok: Bool, durata: Double, fotogrammi: Int, atti: [Atto], immagini: [Immagine], avvisi: [ErroreScena]?
+    var ok: Bool, durata: Double, fotogrammi: Int, atti: [Atto], immagini: [Immagine], avvisi: [ErroreScena]? = nil
     /// Gli atti devono coprire tutto senza buchi: se no il video uscirebbe piu' corto o sfasato.
     var intera: Bool {
         var u = 0
@@ -255,7 +255,9 @@ struct ContiScena: Codable, Sendable {
         }
     }
     struct Testo: Codable, Sendable { var t: Double, codice: String, testi: [String]? }
-    var ok: Bool, immagini: [Conto], testi: [Testo]?
+    var ok: Bool, immagini: [Conto], testi: [Testo]?, avvisi: [ErroreScena]? = nil
+    /// Quello che si dice sulla scheda: i difetti e anche gli avvisi della pagina (parte piccola, etichetta fuori), che non fermano niente.
+    var daMostrare: [ErroreScena] { difetti + (avvisi ?? []) }
     var difetti: [ErroreScena] {
         var out: [ErroreScena] = immagini.compactMap(\.difetto)
         for t in testi ?? [] { out.append(ErroreScena(t.codice, String(format: "%.1f s", t.t), "scritte: " + (t.testi ?? []).joined(separator: " / "))) }

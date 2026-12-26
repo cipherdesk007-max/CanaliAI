@@ -34,7 +34,7 @@ db = {"channels": [canale(0, "Mare Prova", True), canale(1, "Spazio Prova", True
                    video(1, 0, "uploaded", videoFile=P[1] + ".mp4", thumbnailFile=P[1] + ".jpg", youtubeVideoId="finto", views=1200, likes=40, publishAt=780100000),
                    video(2, 1, "draft"), video(3, 1, "failed", lastError="rete assente")]}
 chat = [{"id": M[0], "fromUser": True, "text": "fammi un video sul mare", "date": 780000001.5},
-        {"id": M[1], "fromUser": False, "text": "Fatto. E' nell'Editor.", "projectId": P[0], "date": 780000002, "record": rec, "answer": "{\"reply\":\"ok\"}", "rating": 1},
+        {"id": M[1], "fromUser": False, "text": "Fatto. E' nella scheda Video.", "projectId": P[0], "date": 780000002, "record": rec, "answer": "{\"reply\":\"ok\"}", "rating": 1},
         {"id": M[2], "fromUser": False, "text": "Guardo questa pagina", "link": "https://esempio.it/mare", "image": "Canali/Mare Prova/copertina.jpg", "date": 780000003},
         {"id": M[3], "fromUser": True, "text": "usa questa foto", "date": 780000004, "media": [{"id": M[3], "video": False, "anteprima": "Esempi/foto-mare.jpg", "fotogrammi": ["Esempi/foto-mare.jpg"]}]}]
 tokens = {"accessToken": "finto-accesso", "refreshToken": "finto-rinnovo", "expiry": 780000000, "email": "prova@esempio.it"}
