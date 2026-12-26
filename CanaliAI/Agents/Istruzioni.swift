@@ -1,0 +1,225 @@
+import Foundation
+
+/// Le istruzioni del canale: 8 domande, un video di prova, le correzioni, "va bene cosi'". Solo dati e regole, niente schermo.
+extension IstruzioniCanale {
+    static let domande: [Passo] = [.tema, .pubblico, .esempi, .voce, .aspetto, .ritmo, .evita, .decide]
+    var numero: Int? { Self.domande.firstIndex(of: passo).map { $0 + 1 } }
+    static func dopo(_ p: Passo) -> Passo { let t = Passo.allCases; return t.firstIndex(of: p).flatMap { $0 + 1 < t.count ? t[$0 + 1] : nil } ?? .fatte }
+    static func prima(_ p: Passo) -> Passo { domande.firstIndex(of: p).map { domande[max(0, $0 - 1)] } ?? (p == .prova ? .decide : p) }
+
+    static func titolo(_ p: Passo) -> String {
+        switch p {
+        case .tema: "Di cosa parla"
+        case .pubblico: "Per chi"
+        case .esempi: "Esempi che ti piacciono"
+        case .voce: "Voce e musica"
+        case .aspetto: "Aspetto"
+        case .ritmo: "Quanti video e a che ora"
+        case .evita: "Cosa evitare"
+        case .decide: "Chi decide"
+        case .prova: "Video di prova"
+        case .giudizio: "Cosa cambiare"
+        case .fatte: "Istruzioni finite"
+        }
+    }
+    static func chiede(_ p: Passo) -> String {
+        switch p {
+        case .tema: "Di cosa parla il canale?"
+        case .pubblico: "Per chi sono i video?"
+        case .esempi: "Hai 2 o 3 esempi che ti piacciono? Raccontameli a parole, oppure mandami foto o video tuoi con la graffetta. Prendo solo il modo di farli, non copio niente."
+        case .voce: "Che voce uso? E la musica di sottofondo?"
+        case .aspetto: "Che aspetto devono avere?"
+        case .ritmo: "Quanti video pubblico al giorno, e a che ora? Per esempio \"2 al giorno alle 13 e alle 20\"."
+        case .evita: "C'e' qualcosa da evitare?"
+        case .decide: "Chi decide cosa fare e cosa pubblicare?"
+        case .prova: "Le istruzioni ci sono. Adesso faccio un video di prova: non esce su YouTube. Scrivi \"fai la prova\", oppure \"fai la prova su...\" con un argomento."
+        case .giudizio: "Guarda il video di prova. Scrivi cosa cambiare, una cosa per volta: diventa una regola di questo canale. Poi \"rifai la prova\", oppure \"va bene cosi'\"."
+        case .fatte: "Le istruzioni sono finite."
+        }
+    }
+
+    /// Risposte pronte da toccare. La prima e' la proposta dell'app, ricavata dal canale e dai video gia' pubblicati.
+    static func pronte(_ p: Passo, canale c: Channel, letti d: DatiCanale? = nil) -> [String] {
+        switch p {
+        case .tema:
+            let parole = temi(d?.video.filter { $0.visibilita == "public" }.map(\.titolo) ?? [])
+            return ([c.niche] + (parole.isEmpty ? [] : [parole.joined(separator: ", ")])).filter { !$0.isEmpty }
+        case .pubblico: return uniche([c.istruzioni?.risposte["pubblico"], "Tutti", "Ragazzi", "Chi parte da zero", "Appassionati"])
+        case .esempi: return ["Nessun esempio", "Racconti con un inizio forte e un fatto per volta", "Spiegazioni calme con immagini grandi"]
+        case .voce: return ["Lascia com'e' adesso", "Donna, con musica", "Uomo, con musica", "Donna, senza musica", "Uomo, senza musica"]
+        case .aspetto: return ["Decidi tu per ogni video"] + VideoLook.allCases.map(\.label)
+        case .ritmo: return ["1 al giorno, orario scelto da te", "2 al giorno alle 13 e alle 20", "3 al giorno alle 12, alle 17 e alle 21"]
+        case .evita: return ["Niente da evitare", "Politica e cronaca nera", "Parolacce", "Toni da allarme"]
+        case .decide: return [ChiDecide.insieme, .io, .lui].map(\.label)
+        case .prova: return ["Fai la prova"]
+        case .giudizio: return ["Va bene cosi'", "Rifai la prova"]
+        case .fatte: return []
+        }
+    }
+    private static func uniche(_ l: [String?]) -> [String] { l.compactMap { $0 }.reduce(into: []) { if !$0.contains($1) { $0.append($1) } } }
+    /// Le parole che tornano in almeno due titoli gia' pubblicati.
+    static func temi(_ titoli: [String]) -> [String] {
+        var n: [(parola: String, volte: Int)] = []
+        for t in titoli {
+            for w in Set(ScriptParser.content(t)).sorted() where w.count >= 4 && w != "shorts" {
+                if let i = n.firstIndex(where: { ScriptParser.sameWord($0.parola, w) }) { n[i].volte += 1 } else { n.append((w, 1)) }
+            }
+        }
+        return n.filter { $0.volte >= 2 }.sorted { ($1.volte, $0.parola) < ($0.volte, $1.parola) }.prefix(4).map(\.parola)
+    }
+
+    // MARK: risposte
+
+    enum Esito: Equatable { case bene(String), riprova(String) }
+
+    /// Mette una risposta nel canale. Vale subito, e tocca solo questo canale.
+    static func applica(_ p: Passo, _ detto: String, a c: inout Channel) -> Esito {
+        let s = detto.trimmingCharacters(in: .whitespacesAndNewlines), t = ScriptParser.fold(s)
+        guard !s.isEmpty else { return .riprova("Scrivi una risposta, o scegline una pronta.") }
+        func c_(_ m: String) -> Bool { t.range(of: m, options: .regularExpression) != nil }
+        let tua = c_(#"^(?:decidi|scegli|fai|pensaci) tu\b"#), salta = tua || c_(#"^(?:salta|avanti|non (?:lo )?so|boh)$"#)
+        var x = c.istruzioni ?? IstruzioniCanale(), detta = String(s.prefix(400)), dico = ""
+        switch p {
+        case .tema:
+            if !salta {
+                guard !ScriptParser.content(s).isEmpty else { return .riprova("Bastano poche parole, per esempio \"storia di Roma\".") }
+                c.niche = String(s.prefix(300))
+            } else if c.niche.isEmpty { return .riprova("Il tema devi dirmelo tu.") }
+            detta = c.niche
+        case .pubblico:
+            if salta { detta = "tutti" }
+            if let l = CanaleGuidato.lingue.first(where: { t.contains("in \($0.0)") }) { c.language = l.1; dico = "Lingua: \(l.2)." }
+        case .esempi:
+            if salta || c_(#"^(?:no|nessun\w*)\b"#) { detta = "" }
+        case .voce:
+            if c_(#"\b(?:donna|femminile|ragazza)\b"#) { c.voiceIdentifier = "" }
+            else if c_(#"\b(?:uomo|maschile|ragazzo)\b"#) { c.voiceIdentifier = "supertonic:M1" }
+            else if !salta, !c_(#"\b(?:lascia|com'?e'?|adesso|cosi|stessa|solita|music\w*)\b"#) { return .riprova("Dimmi \"donna\" o \"uomo\", con o senza musica. Tutte le voci si provano in Canali > \(c.title) > Voce.") }
+            if c_(#"\b(?:senza|niente|no) (?:la )?musica\b"#) { c.music = false } else if c_(#"\bmusica\b"#) { c.music = true }
+        case .aspetto:
+            if salta || c_(#"^decidi|automatic"#) { c.look = nil; c.lookLocked = nil; detta = "" }
+            else if let l = VideoLook.allCases.first(where: { t == ScriptParser.fold($0.label) }) ?? VideoLook.parse(s) { c.look = l; c.lookLocked = true; dico = "Uso sempre \"\(l.label)\"." }
+            else { dico = "Lo passo a chi fa le immagini, con le tue parole." }
+        case .ritmo:
+            if !salta {
+                guard let r = QuantiVideo.leggi(t) else { return .riprova("Dimmi quanti video al giorno e, se vuoi, a che ora: \"2 al giorno alle 13 e alle 20\". Conto a giorni: se ne vuoi meno di uno al giorno scegli \"Decido io\" alla fine.") }
+                c.videosPerDay = r.quanti
+                c.oreUscita = r.ore.isEmpty ? nil : r.ore
+                dico = QuantiVideo.avviso(r.quanti) ?? ""
+            }
+        case .evita:
+            if let v = x.risposte["evita"], !v.isEmpty { Curatore.togli("Evita: " + v, lezioni: &c.lessons, quaderno: &c.quaderno); c.quaderno?.tolte.removeAll { $0.testo == "Evita: " + v } }
+            if salta || c_(#"^(?:no|niente|nulla|nessun\w*)\b"#) { detta = "" } else { c.learn("Evita: " + detta) }
+        case .decide:
+            guard let d = salta ? .insieme : ChiDecide.allCases.first(where: { t == ScriptParser.fold($0.label) || t.contains(["io": "decido io", "insieme": "insieme", "lui": "tutto"][$0.rawValue]!) }) else { return .riprova("Scegli: \"Insieme\", \"Decido io\" o \"Fa tutto lui\".") }
+            c.decide = d; detta = d.label; dico = d.spiega + (d == .lui ? " Parte solo quando accendi il pilota." : "")
+        case .prova, .giudizio, .fatte: return .riprova(chiede(p))
+        }
+        x.risposte[p.rawValue] = detta
+        if x.passo == p { x.passo = dopo(p) }
+        c.istruzioni = x
+        return .bene(dico)
+    }
+
+    // MARK: video di prova, correzioni, va bene cosi'
+
+    /// La correzione resta come regola di questo canale. Quello che e' gia' un'impostazione si cambia li'.
+    static func correggi(_ detto: String, a c: inout Channel) -> String {
+        let s = String(detto.trimmingCharacters(in: .whitespacesAndNewlines).prefix(Curatore.massimoTesto)), t = ScriptParser.fold(s)
+        func e(_ m: String) -> Bool { t.range(of: m, options: .regularExpression) != nil }
+        var x = c.istruzioni ?? IstruzioniCanale(), fatto: [String] = []
+        x.correzioni = Array((x.correzioni + [s]).suffix(30))
+        c.istruzioni = x
+        if e(#"\b(?:senza|niente|togli la|via la|basta) musica\b"#) { c.music = false; fatto.append("musica tolta") }
+        if e(#"\b(?:metti|aggiungi|rimetti|voglio) (?:la |un po' di |della )?musica\b"#) { c.music = true; fatto.append("musica accesa") }
+        if e(#"\bvoce (?:da |di )?(?:uomo|maschile)\b"#) { c.voiceIdentifier = "supertonic:M1"; fatto.append("voce da uomo") }
+        if e(#"\bvoce (?:da |di )?(?:donna|femminile)\b"#) { c.voiceIdentifier = ""; fatto.append("voce da donna") }
+        if !fatto.isEmpty { return "Fatto per questo canale: \(fatto.joined(separator: ", "))." }
+        let prima = c.lessons
+        c.learn(s)
+        if c.lessons == prima { return prima.contains { Curatore.chiave($0) == Curatore.chiave(s) } ? "Questa regola c'e' gia'." : "Scrivimelo con qualche parola in piu', per esempio \"frasi piu' corte\"." }
+        return "Regola di \(c.title): \"\(s)\"." + (Curatore.ruoli(s).isEmpty ? " Attenzione: voce e musica si regolano in Canali > \(c.title); la regola resta scritta ma chi scrive il testo non puo' applicarla." : "")
+    }
+
+    /// "Va bene cosi'": serve un video di prova finito. nil = fatto; se no, che cosa manca.
+    static func approva(_ c: inout Channel, prova: VideoProject?, adesso: Date = Date()) -> String? {
+        guard var x = c.istruzioni else { return "Prima rispondi alle domande sul canale." }
+        guard let prova, prova.id == x.prova, prova.channelId == c.id, prova.status == .rendered || prova.status == .uploaded else { return "Prima serve un video di prova finito: cosi' decidi guardandolo. Scrivi \"fai la prova\"." }
+        x.passo = .fatte; x.approvate = adesso; x.messaggio = nil
+        c.istruzioni = x
+        return nil
+    }
+
+    /// Si rifa' da capo: le risposte di prima restano come proposte, e chi aveva gia' detto "va bene" non perde il pilota.
+    static func ricomincia(_ c: inout Channel) {
+        var x = c.istruzioni ?? IstruzioniCanale()
+        x.passo = .tema; x.prova = nil; x.messaggio = nil
+        c.istruzioni = x
+    }
+
+    // MARK: copia da un altro canale
+
+    enum Parte: String, CaseIterable, Identifiable {
+        case pubblico, tono, voce, aspetto, ritmo, evita, decide
+        var id: String { rawValue }
+        var nome: String { ["pubblico": "per chi", "tono": "tono", "voce": "voce e musica", "aspetto": "aspetto", "ritmo": "quanti video e orari", "evita": "cosa evitare", "decide": "chi decide"][rawValue]! }
+    }
+    /// Solo le parti scelte. Argomento, memoria, video di prova e pilota non si copiano mai.
+    static func copia(_ parti: Set<Parte>, da a: Channel, a c: inout Channel) {
+        guard a.id != c.id else { return }
+        var x = c.istruzioni ?? IstruzioniCanale()
+        let r = a.istruzioni?.risposte ?? [:]
+        for p in parti {
+            switch p {
+            case .pubblico: x.risposte["pubblico"] = r["pubblico"]
+            case .tono: c.tone = a.tone
+            case .voce: c.voiceIdentifier = a.voiceIdentifier; c.music = a.music; x.risposte["voce"] = r["voce"]
+            case .aspetto: c.look = a.look; c.lookLocked = a.lookLocked; c.allowedLooks = a.allowedLooks; x.risposte["aspetto"] = r["aspetto"]
+            case .ritmo: c.videosPerDay = a.videosPerDay; c.oreUscita = a.oreUscita; c.produzione = a.produzione; x.risposte["ritmo"] = r["ritmo"]
+            case .evita: if let e = r["evita"], !e.isEmpty { c.istruzioni = x; _ = applica(.evita, e, a: &c); x = c.istruzioni ?? x }
+            case .decide: c.decide = a.decide; x.risposte["decide"] = r["decide"]
+            }
+        }
+        c.istruzioni = x
+    }
+}
+
+/// "2 al giorno alle 13 e alle 20"
+enum QuantiVideo {
+    private static let numeri = ["un": 1, "uno": 1, "una": 1, "due": 2, "tre": 3, "quattro": 4, "cinque": 5, "sei": 6, "sette": 7, "otto": 8, "nove": 9, "dieci": 10, "quindici": 15, "venti": 20]
+    static let massimo = 50
+    static func leggi(_ s: String) -> (quanti: Int, ore: [Int])? {
+        let t = ScriptParser.fold(s)
+        if t.range(of: #"\bsettiman|\bmese\b|\bogni (?:due|tre|2|3) giorni"#, options: .regularExpression) != nil { return nil }
+        func tutti(_ m: String) -> [[String]] {
+            let re = try! NSRegularExpression(pattern: m)
+            return re.matches(in: t, range: NSRange(t.startIndex..., in: t)).map { r in (0..<r.numberOfRanges).map { Range(r.range(at: $0), in: t).map { String(t[$0]) } ?? "" } }
+        }
+        // "alle 13, 17 e 20": dopo "alle" o "ore" contano tutti i numeri di fila
+        var ore: [Int] = []
+        for g in tutti(#"\b(?:alle|ore|all')\s*(\d{1,2}(?:[:.]\d{2})?(?:\s*(?:,|e|,? e alle|, alle)\s*(?:alle )?\d{1,2}(?:[:.]\d{2})?(?!\s*(?:video|al giorno)))*)"#) {
+            for p in g[1].split(whereSeparator: { ",e ".contains($0) || $0.isLetter }) { if let n = Int(p.split(whereSeparator: { ":.".contains($0) }).first ?? ""), (0...23).contains(n), !ore.contains(n) { ore.append(n) } }
+        }
+        let nomi = numeri.keys.joined(separator: "|")
+        let q = tutti(#"\b(\d{1,3}|\#(nomi))\s*(?:video|shorts?)?\s*(?:al|ogni|per) giorno"#).first?[1] ?? tutti(#"^(?:solo |circa )?(\d{1,3}|\#(nomi))(?:\s*(?:video|shorts?))?(?=$|[ ,.])(?!:)"#).first?[1]
+        guard let quanti = q.flatMap({ Int($0) ?? numeri[$0] }) ?? (ore.isEmpty ? nil : ore.count), quanti >= 1 else { return nil }
+        return (min(massimo, quanti), ore.sorted())
+    }
+    /// Una volta sola, quando si sceglie: poi si fa come dici tu.
+    static func avviso(_ n: Int) -> String? {
+        n > 3 ? "Va bene, \(n) al giorno. Una cosa sola: tanti video simili in un giorno possono sembrare spam a YouTube. Io li tengo diversi e distanziati." : nil
+    }
+}
+
+extension Channel {
+    /// Il pilota si puo' accendere: hai detto "va bene cosi'" dopo un video di prova, oppure era gia' acceso prima delle istruzioni.
+    var pilotaPermesso: Bool { istruzioni?.approvate != nil || pilotaConcesso == true }
+    static func mancaPilota(_ c: Channel) -> String {
+        "Il pilota automatico di \(c.title) si accende dopo le istruzioni: poche domande, un video di prova e il tuo \"va bene cosi'\". Scrivi \"istruisci \(c.title)\" per farle adesso."
+    }
+    /// Passa da qui ogni canale salvato: nessuna schermata, chat o lavoro puo' accendere il pilota prima del tuo "va bene cosi'". Chi l'aveva acceso lo tiene.
+    mutating func custodisciPilota(prima: Channel?) {
+        if prima?.autopilot == true || prima?.pilotaConcesso == true { pilotaConcesso = true }
+        if autopilot, prima?.autopilot != true, !pilotaPermesso { autopilot = false }
+    }
+}

@@ -59,6 +59,19 @@ struct Channel: Identifiable, Codable, Hashable {
     var sottotitoliSuYouTube: Bool? = nil
     /// Prepara anche i file audio doppiati (da caricare a mano: l'API di YouTube non lo permette).
     var audioDoppiato: Bool? = nil
+    /// Le istruzioni date una volta per canale (Agents/Istruzioni.swift). Solo dopo "va bene cosi'" sul video di prova si puo' accendere il pilota.
+    var istruzioni: IstruzioniCanale? = nil
+    /// Il pilota era gia' acceso prima delle istruzioni: resta tuo, si puo' spegnere e riaccendere.
+    var pilotaConcesso: Bool? = nil
+    /// Ore di uscita scelte da te; nil = le studia l'app.
+    var oreUscita: [Int]? = nil
+    /// Quanti video preparare a ogni giro; nil = quanti se ne pubblicano al giorno.
+    var produzione: Int? = nil
+    /// Una modifica per volta, provata sui video nuovi e giudicata coi numeri di YouTube (Agents/NumeriVideo.swift).
+    var esperimento: Esperimento? = nil
+    var esperimentiFatti: [Esperimento]? = nil
+    /// Parole con cui le persone hanno trovato il canale, lette da YouTube Analytics.
+    var cercate: ParoleCercate? = nil
     var isConnected: Bool { !youtubeChannelId.isEmpty }
 
     /// Canale pronto sull'intelligenza artificiale: Shorts 3D + video lunghi che spiegano, in italiano.
@@ -74,6 +87,71 @@ struct Channel: Identifiable, Codable, Hashable {
         c.videosPerDay = 1
         return c
     }
+}
+
+struct IstruzioniCanale: Codable, Hashable {
+    enum Passo: String, Codable, CaseIterable {
+        case tema, pubblico, esempi, voce, aspetto, ritmo, evita, decide      // le domande
+        case prova, giudizio, fatte                                           // video di prova, cosa cambiare, "va bene cosi'"
+        init(from d: Decoder) throws { self = Passo(rawValue: try d.singleValueContainer().decode(String.self)) ?? .tema }
+    }
+    var passo = Passo.tema
+    /// Le tue risposte, con parole tue: la chiave e' il passo.
+    var risposte: [String: String] = [:]
+    var prova: UUID? = nil
+    var correzioni: [String] = []
+    var approvate: Date? = nil
+    /// Il messaggio della chat a cui si sta rispondendo: un'altra frase non e' una risposta.
+    var messaggio: UUID? = nil
+}
+
+extension Channel {
+    /// Quello che vuole il proprietario: le sue note, le risposte date nelle istruzioni e la modifica in prova. Lo leggono gli agenti.
+    var briefPieno: String? {
+        let r = istruzioni?.risposte ?? [:]
+        let pezzi = [brief] + [("pubblico", "Per chi"), ("esempi", "Gli piacciono (solo come forma, mai da copiare)"), ("aspetto", "Aspetto"), ("evita", "Da evitare")]
+            .map { k, n in r[k].flatMap { $0.isEmpty ? nil : "\(n): \($0)" } } + [esperimento.flatMap { Leva(rawValue: $0.leva)?.istruzione }]
+        let t = pezzi.compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ". ")
+        return t.isEmpty ? nil : t
+    }
+    /// Video da preparare a ogni giro. Non c'e' un massimo: fermano solo calore, batteria e spazio.
+    var daPreparare: Int { max(1, produzione ?? videosPerDay) }
+}
+
+/// Le modifiche che l'app sa provare, sempre con parole nostre.
+enum Leva: String, Codable, CaseIterable {
+    case gancio, durata, titolo
+    var nome: String { ["gancio": "un inizio piu' diretto", "durata": "video piu' corti", "titolo": "titoli piu' chiari"][rawValue]! }
+    var istruzione: String {
+        switch self {
+        case .gancio: "Apri con il fatto piu' sorprendente gia' nella prima frase, senza premesse"
+        case .durata: "Taglia le frasi che ripetono: video piu' corti, un fatto nuovo a ogni frase"
+        case .titolo: "Titoli chiari: di' subito di cosa parla il video, con le parole che userebbe chi lo cerca"
+        }
+    }
+}
+
+/// Una modifica in prova: i video fatti mentre e' attiva portano il suo id.
+struct Esperimento: Codable, Hashable, Identifiable {
+    var id = UUID()
+    var leva: String
+    var inizio = Date()
+    /// Com'e' finita, detto in parole. nil = in corso.
+    var esito: String? = nil
+    var tenuta: Bool? = nil
+}
+struct ParoleCercate: Codable, Hashable { var parole: [String]; var lette = Date() }
+/// I numeri veri di un video. Quello che YouTube non ha dato resta nil: non si stima niente.
+struct NumeriVideo: Codable, Hashable {
+    var letti = Date()
+    var viste: Int? = nil
+    /// Quanta parte del video guardano in media, 0-100 (negli Shorts puo' superare 100).
+    var percento: Double? = nil
+    var secondi: Double? = nil
+    var iscritti: Int? = nil
+    /// Dove smettono di piu', 0-1 della durata, e quanti ne perde li' (0-1).
+    var calo: Double? = nil
+    var perde: Double? = nil
 }
 
 /// Chi decide su un canale. La regola che applica la scelta e' una sola: Regia.decidi.
@@ -413,6 +491,11 @@ struct VideoProject: Identifiable, Codable, Hashable {
     var approvato: String? = nil
     /// true = l'hai messo tu nella coda del Mac: lo pubblichi tu, l'autopilota non lo carica da solo.
     var soloAMano: Bool? = nil
+    var numeri: NumeriVideo? = nil
+    /// Racconti gia' fatti: 48 (ore) e 168 (7 giorni).
+    var raccontati: [Int]? = nil
+    /// L'esperimento attivo quando e' stato scritto.
+    var esperimento: UUID? = nil
 
     /// Cambia aspetto tenendo allineata la palette (la usano anche miniatura e video vecchi).
     mutating func setLook(_ l: VideoLook, variant: Int, brand: Palette? = nil) {
