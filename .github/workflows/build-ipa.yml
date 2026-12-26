@@ -65,7 +65,7 @@ jobs:
       - name: Pubblica nella release "ultima" (IPA diretto, senza zip)
         env:
           GH_TOKEN: ${{ github.token }}
-          IPA: ${{ inputs.modello != '' && 'CanaliAI-con-modello.ipa' || 'CanaliAI.ipa' }}
+          IPA: ${{ inputs.modello != '' && 'CanaliAI-con-modello.ipa' || github.ref != 'refs/heads/main' && 'CanaliAI-prova.ipa' || 'CanaliAI.ipa' }}   # da un altro ramo non copre quella buona
         run: |
           mv CanaliAI-unsigned.ipa "$IPA"
           gh release view ultima >/dev/null 2>&1 || gh release create ultima --title "YT Manager AI (ultima build)" --notes "IPA non firmato: installalo con Sideloadly, AltStore o LiveContainer."
