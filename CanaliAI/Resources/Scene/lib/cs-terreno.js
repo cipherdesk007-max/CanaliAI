@@ -40,7 +40,7 @@ export const terreno_a_strati_con_pali = {
     stati: { quanti: num(0, 1, 1), taglio: num(0, 1, 0) }, piani: ['intero', 'medio', 'macro', 'sezione', 'panorama'], ambienti: { luogo: ['luogo_giorno', 'luogo_tramonto'], vuoto: STUDI }, misure: { opera: { unita: 'm', decimali: 0 } }, non_sa: ['persone e barche', 'scavi e cantieri', 'ponti moderni in ferro'],
     scheda_visiva: { semplificato: ['spessori degli strati tipici della laguna, non misurati in quel punto', 'pali piu radi e un poco piu grossi del vero', 'zattera di fondazione in un solo pezzo'] },
   }), scala: 1, stato0: () => ({ acceso: {}, colpi: 0, affonda: 0, scesa: 1, mostraPalo: 0, mostraBlocco: 0 }),
-  premetti: (S, k, v, p) => { if (k === 'immerso') S.mostraBlocco = 1; else if (k === 'aria_intercapedine') S.scesa = 0; else if (k in S) S[k] = v; void p; },
+  premetti: (S, k, v, p) => { if (k === 'pr') return; if (k === 'immerso') S.mostraBlocco = 1; else if (k === 'aria_intercapedine') S.scesa = 0; else if (k in S) S[k] = v; void p; },
   eventi: { accende: (S, k, a, p) => { S.acceso[p] = k; }, riempie: (S, k, a) => { S.quanti = lerp(S.quanti > 0.9 ? 0.2 : S.quanti, a.livello, k); }, attraversa: (S, k) => { S.scesa = k; }, batte: (S, k) => { S.colpi = k; S.mostraPalo = 1; }, immerge: (S, k) => { S.affonda = k; S.mostraBlocco = 1; } },
   crea(ctx, A) {
     const K = ctx, g = new THREE.Group(), ponte = A.modello !== 'palazzo', U = { uZc: { value: 1e3 }, uTi: { value: ctx.tinta.clone() }, uAcc: { value: new THREE.Vector4() }, uPon: { value: 1 } }, opera = ponte ? ponteArco(K) : case_(K, [[0, 2, 30, 17, 18, '#b9765a']], 'opera'); g.add(opera);

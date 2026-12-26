@@ -51,7 +51,7 @@ export const superficie_che_si_increspa = {
     piani: ['intero', 'medio', 'macro', 'sezione'], ambienti: { vuoto: STUDI }, misure: { insieme: { unita: 'cm', decimali: 1 } }, non_sa: ['mani intere e persone', 'il fondo del bicchiere o altri oggetti', 'tagli e ferite veri'],
     scheda_visiva: { semplificato: ['pieghe un poco piu profonde del vero', 'pochi vasi e un solo nervo, ingranditi', 'colori della polpa scelti per distinguere gli strati'] },
   }), scala: 1, stato0: () => ({ gocce: 0, segnale: 0, taglionervo: 0, sforzo: 0, acceso: {}, }),
-  premetti: (S, k, v, p, e) => { if (k === 'sforzo') S.sforzo = v; else if (k === 'immerso') S.acqua = v; else if (k in S && e !== 'svuota') S[k] = v; },
+  premetti: (S, k, v, p, e) => { if (k === 'pr') return; if (k === 'sforzo') S.sforzo = v; else if (k === 'immerso') S.acqua = v; else if (k in S && e !== 'svuota') S[k] = v; },
   eventi: {
     increspa: (S, k) => { S.pieghe = Math.max(S.pieghe, k); }, spiana: (S, k) => { S.pieghe *= 1 - k; }, accende: (S, k, a, p) => { S.acceso[p] = k; }, svuota: (S, k, a) => { S.polpa = lerp(S.polpa, a.livello, k); }, riempie: (S, k, a) => { S.polpa = lerp(S.polpa, a.livello, k); },
     stringe: (S, k) => { S.vasi = lerp(S.vasi, 0, k); S.stretta = k; }, batte: (S, k) => { S.segnale = k; }, cede: (S, k) => { S.taglionervo = k; }, immerge: (S, k) => { S.acqua = k; }, spinge: (S, k) => { S.gocce = k; }, carica: (S, k, a) => { S.sforzo = a.sforzo * k; S.oggetto = 1; }, scarica: (S, k) => { S.oggetto = 1; S.sforzo *= 1 - 0.62 * k; },

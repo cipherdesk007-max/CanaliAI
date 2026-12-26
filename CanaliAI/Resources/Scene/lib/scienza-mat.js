@@ -136,7 +136,7 @@ export function istanze(geo, mat, n, fn, op = {}) {
 }
 /** Teca di vetro: spigoli sottili e pareti quasi invisibili. */
 export function teca(K, W, H, Z) {
-  const g = new THREE.Group(), v = maglia(new THREE.BoxGeometry(W * 2, H * 2, Z * 2), K.M({ c: '#dcecff', r: 0.04, vetro: 0.03, rifra: 0.05, lacca: 1 }), { cast: false, riceve: false, ordine: 5 }), m = K.M({ c: '#eaf4ff', r: 0.12, lacca: 1, glsl: 'luce=vec3(.04,.05,.06);' }), P = []; g.add(v);
+  const g = new THREE.Group(), v = maglia(new THREE.BoxGeometry(W * 2, H * 2, Z * 2), K.M({ c: '#dcecff', r: 0.04, vetro: 0.03, vetroMax: 0.16, rifra: 0.05, spec: 0.3 }), { cast: false, riceve: false, ordine: 5 }), m = K.M({ c: '#eaf4ff', r: 0.12, lacca: 1, glsl: 'luce=vec3(.04,.05,.06);' }), P = []; g.add(v);
   for (const a of [-1, 1]) for (const b of [-1, 1]) P.push([V(a * W, -H, b * Z), V(a * W, H, b * Z)], [V(-W, a * H, b * Z), V(W, a * H, b * Z)], [V(a * W, b * H, -Z), V(a * W, b * H, Z)]); g.add(istanze(cilindro(10), m, P.length, (i, o) => { asta(o, P[i][0], P[i][1], 0.016); }, { colori: false, riceve: false })); return g;
 }
 /** Mette `o` come un'asta dal punto a al punto b (geometria alta 1 lungo y, centrata). */

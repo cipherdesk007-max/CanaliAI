@@ -121,7 +121,7 @@ const piani = (o, p = '', R = {}) => { if (o && typeof o === 'object') for (cons
 /** Dove finisce il soggetto: la media dei suoi punti alla fine dell'immagine. Deve restare nel terzo di mezzo, tranne da vicinissimo e nei panorami. */
 const daCentrare = (I) => !['macro', 'panorama'].includes(I.vista.piano);
 function centro(x, I) {
-  const p = x.L.piani[I.n], fine = Math.max(p.da, Math.min(p.a, I.lim ?? p.a) - 0.07), M = x.video.mappa(fine, { ip: p.n }), T = tinteDi(x.vivi.get(p.sogg), I.parte);
+  const p = x.L.piani[I.n], fine = Math.max(p.da, Math.min(p.a, I.lim ?? p.a) - 0.07), M = x.video.mappa(fine, { ip: p.n }), so = x.vivi.get(p.sogg), cs = so.o.centraSu?.(I.parte), T = cs === undefined ? tinteDi(so, I.parte) : cs;
   const quanti = (f) => { let n = 0, s = 0; const si = M.nomi.map((k) => f(String(k))); for (let i = 0; i < M.pixel.length; i++) if (si[M.pixel[i]]) { n++; s += i % 270; } return [n / M.pixel.length, n ? s / n / 270 : 0.5]; }, c = quanti((k) => diParte(k, p.sogg, T)); return c[0] < 0.03 ? quanti((k) => k.startsWith(p.sogg + '.')) : c;
 }
 function conto(x, I) {

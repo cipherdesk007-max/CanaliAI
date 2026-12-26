@@ -37,7 +37,7 @@ export const lastre = {
     scheda_visiva: { semplificato: ['i granelli sono un segno della pressione, non molecole in scala', "la flessione e' ingrandita", 'spessori del vetro blindato e del telefono: valori tipici, non di un modello preciso'] },
   }),
   scala: 1, stato0: () => ({ separa: 0, carico: {}, flette: {}, spento: {}, frecce: {}, riga: 0, crepa: 0, rotto: 0, preme: 0, passaggio: 0, asciuga: 0, griglia: 0, uno: 0, foroAcceso: 0, scossa: 0, calma: 0, lampo: 0, sagoma: 0 }),
-  premetti: (S, k, v, p) => { if (k === 'sforzo') { S.carico[nomeL(p)] = v; S.frecce.pari_a = v; } else if (k === 'aperto') S.separa = v; else S[k] = v; },
+  premetti: (S, k, v, p) => { if (k === 'pr') return; if (k === 'sforzo') { S.carico[nomeL(p)] = v; S.frecce.pari_a = v; } else if (k === 'aperto') S.separa = v; else S[k] = v; },
   eventi: {
     apre: (S, k) => { S.aperto = k; S.separa = k; S.inFila = 1; }, chiude: (S, k) => { S.aperto = 1 - k; S.separa = 1 - k; S.inFila = -1; }, seziona: (S, k) => { S.taglio = k; },
     accende: (S, k, a, p) => { if (p === 'cella') { S.uno = 1; S.posa = k; if (a.peso) S.grammi = a.peso; } else if (p === 'foro') S.foroAcceso = k; else S.carico[nomeL(p)] = 0.5 * k; }, confronta: (S, k, a) => { S.spento[nomeL(a.con)] = k; },
