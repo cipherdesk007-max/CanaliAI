@@ -1,0 +1,515 @@
+{
+ "versione": 1,
+ "id": "ghiaccio-001",
+ "catalogo": "0f0bdffda572fba3",
+ "formato": "verticale",
+ "lingua": "it",
+ "seme": 907,
+ "domanda": "Perché il ghiaccio galleggia?",
+ "risposta": "Gelando, l'acqua si allarga e diventa più leggera",
+ "struttura": "salto_di_scala",
+ "aspetto": {
+  "tinta": "ciano",
+  "luce": "studio_freddo",
+  "ritmo": "calmo"
+ },
+ "fatti": [
+  {
+   "id": "S1",
+   "origine": "fonte",
+   "soggetto": "ghiaccio",
+   "proprieta": "densità",
+   "valore": 916.7,
+   "unita": "kg/m³",
+   "decimali": 0,
+   "condizione": "0 °C, 1 atmosfera",
+   "citazione": "",
+   "sito": "https://en.wikipedia.org/wiki/Properties_of_water",
+   "verifica": "da_riaprire"
+  },
+  {
+   "id": "S2",
+   "origine": "fonte",
+   "soggetto": "acqua liquida",
+   "proprieta": "densità",
+   "valore": 999.8,
+   "unita": "kg/m³",
+   "decimali": 0,
+   "condizione": "0 °C, 1 atmosfera",
+   "citazione": "",
+   "sito": "https://en.wikipedia.org/wiki/Properties_of_water",
+   "verifica": "da_riaprire"
+  },
+  {
+   "id": "S3",
+   "origine": "calcolo",
+   "soggetto": "ghiaccio",
+   "proprieta": "densità rispetto all'acqua",
+   "valore": 0.9169,
+   "unita": "",
+   "decimali": 2,
+   "conto": "rapporto",
+   "da": [
+    "S1",
+    "S2"
+   ]
+  },
+  {
+   "id": "S4",
+   "origine": "calcolo",
+   "soggetto": "ghiaccio che galleggia",
+   "proprieta": "parte fuori dall'acqua",
+   "valore": 8.31,
+   "unita": "%",
+   "decimali": 0,
+   "conto": "complemento",
+   "da": [
+    "S3"
+   ]
+  },
+  {
+   "id": "S5",
+   "origine": "calcolo",
+   "soggetto": "acqua che gela",
+   "proprieta": "aumento di volume",
+   "valore": 9.07,
+   "unita": "%",
+   "decimali": 0,
+   "conto": "aumento",
+   "da": [
+    "S2",
+    "S1"
+   ]
+  }
+ ],
+ "soggetti": {
+  "vasca": {
+   "costruttore": "vasca",
+   "parametri": {
+    "oggetto": "ghiaccio",
+    "densita_relativa": {
+     "fatto": "S3"
+    }
+   }
+  },
+  "molecole": {
+   "costruttore": "molecole",
+   "parametri": {
+    "sostanza": "acqua",
+    "stato": "liquido"
+   }
+  }
+ },
+ "atti": [
+  {
+   "id": "A1",
+   "causa": "il ghiaccio è acqua, eppure non affonda",
+   "continua": false,
+   "stato": {
+    "vasca": {
+     "immerso": 0
+    }
+   },
+   "frasi": [
+    {
+     "id": "F1",
+     "testo": "Perché il ghiaccio galleggia?",
+     "detto": "Perché il ghiaccio galleggia?",
+     "fatti": [],
+     "sottotitoli": [
+      "Perché il ghiaccio",
+      "*galleggia*?"
+     ],
+     "immagini": [
+      {
+       "id": "I1",
+       "parola": "galleggia",
+       "volta": 1,
+       "parte": "vasca.oggetto",
+       "evento": "immerge",
+       "argomenti": {},
+       "prima": "il cubo è sospeso sopra l'acqua",
+       "dopo": "entra, risale e resta a galla",
+       "taglio": "frase",
+       "vista": {
+        "piano": "intero",
+        "ambiente": "vuoto",
+        "lato": "davanti",
+        "mossa": "ferma"
+       },
+       "nascondi": [],
+       "insieme": [],
+       "etichette": [],
+       "misura": null
+      }
+     ]
+    },
+    {
+     "id": "F2",
+     "testo": "È acqua anche lui, eppure non affonda.",
+     "detto": "È acqua anche lui, eppure non affonda.",
+     "fatti": [],
+     "sottotitoli": [
+      "È acqua anche lui,",
+      "eppure *non affonda*."
+     ],
+     "immagini": [
+      {
+       "id": "I2",
+       "parola": "affonda",
+       "volta": 1,
+       "parte": "vasca.emersa",
+       "evento": "accende",
+       "argomenti": {},
+       "prima": "un cubo nell'acqua",
+       "dopo": "si accende la punta che resta fuori",
+       "taglio": "frase",
+       "vista": {
+        "piano": "macro",
+        "ambiente": "vuoto",
+        "lato": "basso",
+        "mossa": "scorre"
+       },
+       "nascondi": [],
+       "insieme": [],
+       "etichette": [],
+       "misura": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A2",
+   "causa": "gelando le molecole si agganciano in una griglia piena di vuoti",
+   "continua": false,
+   "stato": {},
+   "frasi": [
+    {
+     "id": "F3",
+     "testo": "Il segreto è nelle sue molecole.",
+     "detto": "Il segreto è nelle sue molecole.",
+     "fatti": [],
+     "sottotitoli": [
+      "Il segreto è",
+      "nelle sue *molecole*."
+     ],
+     "immagini": [
+      {
+       "id": "I3",
+       "parola": "molecole",
+       "volta": 1,
+       "parte": "molecole.tutte",
+       "evento": "zoom_scala",
+       "argomenti": {
+        "da": "vasca.oggetto"
+       },
+       "prima": "il cubo grande",
+       "dopo": "le molecole una per una",
+       "taglio": "no",
+       "vista": {
+        "piano": "medio",
+        "ambiente": "vuoto",
+        "lato": "tre_quarti",
+        "mossa": "entra"
+       },
+       "nascondi": [],
+       "insieme": [],
+       "etichette": [],
+       "misura": null
+      }
+     ]
+    },
+    {
+     "id": "F4",
+     "testo": "Da liquide scivolano e stanno strette.",
+     "detto": "Da liquide scivolano e stanno strette.",
+     "fatti": [],
+     "sottotitoli": [
+      "Da liquide *scivolano*",
+      "e stanno strette."
+     ],
+     "immagini": [
+      {
+       "id": "I4",
+       "parola": "scivolano",
+       "volta": 1,
+       "parte": "molecole.tutte",
+       "evento": "scorre",
+       "argomenti": {},
+       "prima": "molecole vicine",
+       "dopo": "scorrono una sull'altra",
+       "taglio": "no",
+       "vista": {
+        "piano": "medio",
+        "ambiente": "vuoto",
+        "lato": "tre_quarti",
+        "mossa": "gira"
+       },
+       "nascondi": [],
+       "insieme": [],
+       "etichette": [],
+       "misura": null
+      }
+     ]
+    },
+    {
+     "id": "F5",
+     "testo": "Quando gelano, si agganciano in una griglia piena di vuoti.",
+     "detto": "Quando gelano, si agganciano in una griglia piena di vuoti.",
+     "fatti": [],
+     "sottotitoli": [
+      "Quando gelano,",
+      "si agganciano in una *griglia*",
+      "piena di *vuoti*."
+     ],
+     "immagini": [
+      {
+       "id": "I5",
+       "parola": "griglia",
+       "volta": 1,
+       "parte": "molecole.tutte",
+       "evento": "trasforma",
+       "argomenti": {
+        "in": "solido"
+       },
+       "prima": "ammassate e in disordine",
+       "dopo": "una griglia ordinata",
+       "taglio": "frase",
+       "vista": {
+        "piano": "medio",
+        "ambiente": "vuoto",
+        "lato": "davanti",
+        "mossa": "ferma"
+       },
+       "nascondi": [],
+       "insieme": [],
+       "etichette": [],
+       "misura": null
+      },
+      {
+       "id": "I6",
+       "parola": "vuoti",
+       "volta": 1,
+       "parte": "molecole.vuoti",
+       "evento": "accende",
+       "argomenti": {},
+       "prima": "buchi che non si notano",
+       "dopo": "i buchi si accendono",
+       "taglio": "parola",
+       "vista": {
+        "piano": "macro",
+        "ambiente": "vuoto",
+        "lato": "davanti",
+        "mossa": "entra"
+       },
+       "nascondi": [],
+       "insieme": [],
+       "etichette": [
+        {
+         "ancora": "molecole.vuoti",
+         "testo": "vuoto"
+        }
+       ],
+       "misura": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A3",
+   "causa": "le stesse molecole occupano più spazio, quindi pesano meno a parità di volume",
+   "continua": true,
+   "stato": {},
+   "frasi": [
+    {
+     "id": "F6",
+     "testo": "Le molecole sono le stesse, ma lo spazio cresce.",
+     "detto": "Le molecole sono le stesse, ma lo spazio cresce.",
+     "fatti": [
+      "S5"
+     ],
+     "sottotitoli": [
+      "Le molecole sono le stesse,",
+      "ma lo *spazio* cresce."
+     ],
+     "immagini": [
+      {
+       "id": "I7",
+       "parola": "spazio",
+       "volta": 1,
+       "parte": "molecole.tutte",
+       "evento": "confronta",
+       "argomenti": {
+        "con": "liquido"
+       },
+       "prima": "la griglia da sola",
+       "dopo": "accanto al liquido è più grande",
+       "taglio": "frase",
+       "vista": {
+        "piano": "medio",
+        "ambiente": "vuoto",
+        "lato": "alto",
+        "mossa": "esce"
+       },
+       "nascondi": [],
+       "insieme": [],
+       "etichette": [
+        {
+         "ancora": "molecole.tutte",
+         "fatto": "S5"
+        }
+       ],
+       "misura": null
+      }
+     ]
+    },
+    {
+     "id": "F7",
+     "testo": "Così, a parità di spazio, il ghiaccio pesa meno.",
+     "detto": "Così, a parità di spazio, il ghiaccio pesa meno.",
+     "fatti": [
+      "S3"
+     ],
+     "sottotitoli": [
+      "Così, a parità di spazio,",
+      "il ghiaccio *pesa meno*."
+     ],
+     "immagini": [
+      {
+       "id": "I8",
+       "parola": "pesa",
+       "volta": 1,
+       "parte": "molecole.scatola",
+       "evento": "conta",
+       "argomenti": {
+        "confronto": "solido_liquido"
+       },
+       "prima": "due scatole uguali, vuote",
+       "dopo": "in quella del ghiaccio ne entrano meno",
+       "taglio": "frase",
+       "vista": {
+        "piano": "medio",
+        "ambiente": "vuoto",
+        "lato": "davanti",
+        "mossa": "ferma"
+       },
+       "nascondi": [],
+       "insieme": [],
+       "etichette": [],
+       "misura": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A4",
+   "causa": "l'acqua lo spinge su finché ne resta fuori una punta",
+   "continua": false,
+   "stato": {},
+   "frasi": [
+    {
+     "id": "F8",
+     "testo": "L'acqua lo spinge su, e ne resta fuori meno di un decimo.",
+     "detto": "L'acqua lo spinge su, e ne resta fuori meno di un decimo.",
+     "fatti": [
+      "S4"
+     ],
+     "sottotitoli": [
+      "L'acqua lo *spinge* su,",
+      "e ne resta *fuori*",
+      "meno di un decimo."
+     ],
+     "immagini": [
+      {
+       "id": "I9",
+       "parola": "spinge",
+       "volta": 1,
+       "parte": "vasca.acqua",
+       "evento": "spinge",
+       "argomenti": {
+        "su": "oggetto"
+       },
+       "prima": "il cubo è tutto sotto",
+       "dopo": "l'acqua lo solleva",
+       "taglio": "frase",
+       "vista": {
+        "piano": "sezione",
+        "ambiente": "vuoto",
+        "lato": "fianco",
+        "mossa": "ferma"
+       },
+       "nascondi": [],
+       "insieme": [],
+       "etichette": [],
+       "misura": null
+      },
+      {
+       "id": "I10",
+       "parola": "fuori",
+       "volta": 1,
+       "parte": "vasca.emersa",
+       "evento": "confronta",
+       "argomenti": {
+        "con": "oggetto"
+       },
+       "prima": "un cubo solo",
+       "dopo": "la punta fuori contro tutto il resto",
+       "taglio": "no",
+       "vista": {
+        "piano": "sezione",
+        "ambiente": "vuoto",
+        "lato": "fianco",
+        "mossa": "entra"
+       },
+       "nascondi": [],
+       "insieme": [],
+       "etichette": [
+        {
+         "ancora": "vasca.emersa",
+         "fatto": "S4"
+        }
+       ],
+       "misura": null
+      }
+     ]
+    },
+    {
+     "id": "F9",
+     "testo": "Ecco perché resta a galla: gelando, si allarga.",
+     "detto": "Ecco perché resta a galla: gelando, si allarga.",
+     "fatti": [],
+     "sottotitoli": [
+      "Ecco perché resta a galla:",
+      "gelando, si *allarga*."
+     ],
+     "immagini": [
+      {
+       "id": "I11",
+       "parola": "allarga",
+       "volta": 1,
+       "parte": "vasca.oggetto",
+       "evento": "allontana",
+       "argomenti": {},
+       "prima": "il cubo da vicino",
+       "dopo": "la vasca intera, come all'inizio",
+       "taglio": "frase",
+       "vista": {
+        "piano": "intero",
+        "ambiente": "vuoto",
+        "lato": "davanti",
+        "mossa": "esce"
+       },
+       "nascondi": [],
+       "insieme": [],
+       "etichette": [],
+       "misura": null
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

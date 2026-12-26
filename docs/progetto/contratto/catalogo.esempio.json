@@ -1,0 +1,1111 @@
+{
+ "versione": 1,
+ "impronta": "0f0bdffda572fba3",
+ "estratto": true,
+ "piani": {
+  "intero": {
+   "copre": 0.25
+  },
+  "medio": {
+   "copre": 0.25
+  },
+  "macro": {
+   "copre": 0.4
+  },
+  "sezione": {
+   "copre": 0.4
+  },
+  "esploso": {
+   "copre": 0.25
+  },
+  "panorama": {
+   "copre": 0.15
+  }
+ },
+ "luci": {
+  "studio_nero": {
+   "stato": "pronto",
+   "evoca": [
+    "meccanismo",
+    "materiale",
+    "forza"
+   ]
+  },
+  "luogo_tramonto": {
+   "stato": "pronto",
+   "evoca": [
+    "volo",
+    "quota",
+    "viaggio"
+   ]
+  },
+  "studio_freddo": {
+   "stato": "da_fare",
+   "evoca": [
+    "freddo",
+    "acqua",
+    "microscopio"
+   ]
+  },
+  "studio_caldo": {
+   "stato": "da_fare",
+   "evoca": [
+    "corpo",
+    "calore",
+    "cucina"
+   ]
+  },
+  "luogo_giorno": {
+   "stato": "da_fare",
+   "evoca": [
+    "citta",
+    "natura"
+   ]
+  },
+  "luogo_notte": {
+   "stato": "da_fare",
+   "evoca": [
+    "cielo",
+    "luci",
+    "spazio"
+   ]
+  }
+ },
+ "tinte": {
+  "arancio": {
+   "stato": "pronto",
+   "hex": "#ff5a12",
+   "evoca": [
+    "pressione",
+    "spinta",
+    "sforzo"
+   ]
+  },
+  "rosso": {
+   "stato": "da_fare",
+   "hex": "#e5322d",
+   "evoca": [
+    "sangue",
+    "calore",
+    "pericolo"
+   ]
+  },
+  "giallo": {
+   "stato": "da_fare",
+   "hex": "#ffc21a",
+   "evoca": [
+    "luce",
+    "elettricita",
+    "nervo"
+   ]
+  },
+  "verde": {
+   "stato": "da_fare",
+   "hex": "#35c46a",
+   "evoca": [
+    "pianta",
+    "crescita"
+   ]
+  },
+  "ciano": {
+   "stato": "da_fare",
+   "hex": "#25c7e8",
+   "evoca": [
+    "acqua",
+    "freddo",
+    "ghiaccio"
+   ]
+  },
+  "viola": {
+   "stato": "da_fare",
+   "hex": "#9a6bff",
+   "evoca": [
+    "magnetismo",
+    "onda",
+    "chimica"
+   ]
+  }
+ },
+ "eventi": {
+  "avvicina": {
+   "tipo": "camera",
+   "durata": [
+    0.4,
+    0.7,
+    1.5
+   ],
+   "prova": "distanza_cala",
+   "cambia_min": 0.02,
+   "persiste": true,
+   "suono": null
+  },
+  "allontana": {
+   "tipo": "camera",
+   "durata": [
+    0.6,
+    1,
+    2
+   ],
+   "prova": "distanza_cresce",
+   "cambia_min": 0.02,
+   "persiste": true,
+   "suono": null
+  },
+  "sorvola": {
+   "tipo": "camera",
+   "durata": [
+    0.6,
+    1,
+    2.5
+   ],
+   "prova": "camera_si_sposta",
+   "cambia_min": 0.02,
+   "persiste": true,
+   "suono": null
+  },
+  "zoom_scala": {
+   "tipo": "camera",
+   "durata": [
+    0.6,
+    1.4,
+    3
+   ],
+   "prova": "soggetto_cambia",
+   "cambia_min": 0.2,
+   "persiste": true,
+   "suono": null
+  },
+  "apre": {
+   "tipo": "stato",
+   "durata": [
+    0.8,
+    1.5,
+    2.5
+   ],
+   "prova": "stato_cambia",
+   "cambia_min": 0.02,
+   "persiste": true,
+   "suono": "stacco",
+   "premette": {
+    "aperto": 0
+   }
+  },
+  "chiude": {
+   "tipo": "stato",
+   "durata": [
+    0.6,
+    1.1,
+    2
+   ],
+   "prova": "stato_cambia",
+   "cambia_min": 0.02,
+   "persiste": true,
+   "suono": "stacco",
+   "premette": {
+    "aperto": 1
+   }
+  },
+  "seziona": {
+   "tipo": "stato",
+   "durata": [
+    0.5,
+    0.9,
+    1.8
+   ],
+   "prova": "stato_cambia",
+   "cambia_min": 0.02,
+   "persiste": true,
+   "suono": null
+  },
+  "attraversa": {
+   "tipo": "stato",
+   "durata": [
+    0.7,
+    1,
+    2.5
+   ],
+   "prova": "stato_cambia",
+   "cambia_min": 0.02,
+   "persiste": false,
+   "suono": "soffio",
+   "premette": {
+    "aria_intercapedine": 0
+   }
+  },
+  "scorre": {
+   "tipo": "stato",
+   "durata": [
+    0.8,
+    1.5,
+    3
+   ],
+   "prova": "movimento",
+   "cambia_min": 0.02,
+   "persiste": false,
+   "suono": null
+  },
+  "riempie": {
+   "tipo": "stato",
+   "durata": [
+    0.6,
+    1.2,
+    2.5
+   ],
+   "prova": "livello_sale",
+   "cambia_min": 0.02,
+   "persiste": true,
+   "suono": "soffio"
+  },
+  "svuota": {
+   "tipo": "stato",
+   "durata": [
+    0.6,
+    1.2,
+    2.5
+   ],
+   "prova": "livello_scende",
+   "cambia_min": 0.02,
+   "persiste": true,
+   "suono": "soffio"
+  },
+  "conta": {
+   "tipo": "stato",
+   "durata": [
+    0.6,
+    1.25,
+    2.5
+   ],
+   "prova": "numero_cresce",
+   "cambia_min": 0.02,
+   "persiste": true,
+   "suono": null
+  },
+  "confronta": {
+   "tipo": "stato",
+   "durata": [
+    0.4,
+    0.6,
+    1.5
+   ],
+   "prova": "stato_cambia",
+   "cambia_min": 0.02,
+   "persiste": true,
+   "suono": null
+  },
+  "trasforma": {
+   "tipo": "stato",
+   "durata": [
+    0.8,
+    1.5,
+    3
+   ],
+   "prova": "stato_cambia",
+   "cambia_min": 0.05,
+   "persiste": true,
+   "suono": null
+  },
+  "accende": {
+   "tipo": "stato",
+   "durata": [
+    0.3,
+    0.6,
+    1.2
+   ],
+   "prova": "stato_cambia",
+   "cambia_min": 0.02,
+   "persiste": true,
+   "suono": null
+  },
+  "spinge": {
+   "tipo": "stato",
+   "durata": [
+    0.4,
+    0.6,
+    1.2
+   ],
+   "prova": "stato_cambia",
+   "cambia_min": 0.02,
+   "persiste": false,
+   "suono": "spinta"
+  },
+  "carica": {
+   "tipo": "stato",
+   "durata": [
+    0.4,
+    0.8,
+    1.5
+   ],
+   "prova": "livello_sale",
+   "cambia_min": 0.02,
+   "persiste": true,
+   "suono": "spinta"
+  },
+  "scarica": {
+   "tipo": "stato",
+   "durata": [
+    0.4,
+    0.7,
+    1.5
+   ],
+   "prova": "livello_scende",
+   "cambia_min": 0.02,
+   "persiste": true,
+   "suono": null,
+   "premette": {
+    "sforzo": 1
+   }
+  },
+  "graffia": {
+   "tipo": "stato",
+   "durata": [
+    0.8,
+    1.4,
+    2.5
+   ],
+   "prova": "stato_cambia",
+   "cambia_min": 0.003,
+   "persiste": true,
+   "suono": "graffio"
+  },
+  "incrina": {
+   "tipo": "stato",
+   "durata": [
+    0.3,
+    0.55,
+    1
+   ],
+   "prova": "stato_cambia",
+   "cambia_min": 0.02,
+   "persiste": true,
+   "suono": "crepa"
+  },
+  "cede": {
+   "tipo": "stato",
+   "durata": [
+    0.5,
+    0.95,
+    2
+   ],
+   "prova": "stato_cambia",
+   "cambia_min": 0.02,
+   "persiste": true,
+   "suono": "scoppio"
+  },
+  "asciuga": {
+   "tipo": "stato",
+   "durata": [
+    1,
+    2.6,
+    3.5
+   ],
+   "prova": "livello_scende",
+   "cambia_min": 0.02,
+   "persiste": true,
+   "suono": null,
+   "premette": {
+    "appannamento": 1
+   }
+  },
+  "immerge": {
+   "tipo": "stato",
+   "durata": [
+    0.7,
+    1.2,
+    2.5
+   ],
+   "prova": "stato_cambia",
+   "cambia_min": 0.02,
+   "persiste": true,
+   "suono": "acqua",
+   "premette": {
+    "immerso": 0
+   }
+  }
+ },
+ "costruttori": {
+  "lastre": {
+   "stato": "pronto",
+   "dice": "lastre parallele una dietro l'altra: finestrini, vetri doppi, schermi, blindature",
+   "parole": [
+    "finestrino",
+    "vetro",
+    "schermo",
+    "blindato",
+    "strati"
+   ],
+   "unita": "cm",
+   "scala_vera": true,
+   "tinta_su": "aria e lastra sotto sforzo",
+   "parametri": {
+    "modello": {
+     "tipo": "scelta",
+     "valori": [
+      "finestrino_aereo",
+      "vetro_blindato",
+      "schermo_telefono"
+     ],
+     "predefinito": "finestrino_aereo"
+    },
+    "foro": {
+     "tipo": "parte",
+     "fra": [
+      "lastra.*"
+     ],
+     "facoltativo": true
+    }
+   },
+   "modelli": {
+    "finestrino_aereo": {
+     "lastre": [
+      "graffi",
+      "mezzo",
+      "esterna"
+     ],
+     "foro": "lastra.mezzo",
+     "ambienti": [
+      "vuoto",
+      "luogo"
+     ],
+     "senza": []
+    },
+    "vetro_blindato": {
+     "lastre": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e"
+     ],
+     "foro": null,
+     "ambienti": [
+      "vuoto"
+     ],
+     "senza": [
+      "foro",
+      "aria.*",
+      "cella",
+      "griglia",
+      "appannamento"
+     ]
+    },
+    "schermo_telefono": {
+     "lastre": [
+      "vetro",
+      "tocco",
+      "schermo",
+      "retro"
+     ],
+     "foro": null,
+     "ambienti": [
+      "vuoto"
+     ],
+     "senza": [
+      "foro",
+      "aria.*",
+      "cella",
+      "griglia",
+      "appannamento"
+     ]
+    }
+   },
+   "parti": {
+    "insieme": {
+     "dice": "tutto l'oggetto",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "apre": {},
+      "chiude": {},
+      "seziona": {}
+     }
+    },
+    "lastra.*": {
+     "dice": "una lastra, col nome dato dal modello",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "accende": {},
+      "confronta": {
+       "con": {
+        "tipo": "parte",
+        "fra": [
+         "lastra.*"
+        ]
+       }
+      },
+      "carica": {
+       "sforzo": {
+        "tipo": "numero",
+        "min": 0,
+        "max": 1,
+        "predefinito": 1,
+        "unita": ""
+       },
+       "piega": {
+        "tipo": "si_no",
+        "predefinito": false
+       }
+      },
+      "scarica": {},
+      "graffia": {
+       "con_cosa": {
+        "tipo": "scelta",
+        "valori": [
+         "chiave"
+        ],
+        "predefinito": "chiave"
+       }
+      },
+      "incrina": {},
+      "cede": {}
+     }
+    },
+    "foro": {
+     "dice": "il foro nella lastra",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "accende": {}
+     }
+    },
+    "aria.dentro": {
+     "dice": "aria dal lato di chi guarda (+z)",
+     "eventi": {
+      "riempie": {
+       "livello": {
+        "tipo": "numero",
+        "min": 0,
+        "max": 1,
+        "predefinito": 1,
+        "unita": ""
+       }
+      },
+      "svuota": {
+       "livello": {
+        "tipo": "numero",
+        "min": 0,
+        "max": 1,
+        "predefinito": 0.3,
+        "unita": ""
+       }
+      },
+      "spinge": {
+       "su": {
+        "tipo": "parte",
+        "fra": [
+         "lastra.*"
+        ]
+       }
+      },
+      "attraversa": {
+       "attraverso": {
+        "tipo": "parte",
+        "fra": [
+         "foro"
+        ]
+       }
+      }
+     }
+    },
+    "aria.fuori": {
+     "dice": "aria dal lato opposto",
+     "eventi": {
+      "riempie": {
+       "livello": {
+        "tipo": "numero",
+        "min": 0,
+        "max": 1,
+        "predefinito": 1,
+        "unita": ""
+       }
+      },
+      "svuota": {
+       "livello": {
+        "tipo": "numero",
+        "min": 0,
+        "max": 1,
+        "predefinito": 0.3,
+        "unita": ""
+       }
+      },
+      "spinge": {
+       "su": {
+        "tipo": "parte",
+        "fra": [
+         "lastra.*"
+        ]
+       }
+      }
+     }
+    },
+    "aria.intercapedine": {
+     "dice": "aria fra la lastra forata e la successiva",
+     "eventi": {
+      "riempie": {
+       "livello": {
+        "tipo": "numero",
+        "min": 0,
+        "max": 1,
+        "predefinito": 1,
+        "unita": ""
+       }
+      },
+      "spinge": {
+       "su": {
+        "tipo": "parte",
+        "fra": [
+         "lastra.*"
+        ]
+       },
+       "contro": {
+        "tipo": "parte",
+        "fra": [
+         "aria.dentro"
+        ],
+        "facoltativo": true
+       }
+      }
+     }
+    },
+    "cella": {
+     "dice": "un centimetro quadrato di lastra",
+     "eventi": {
+      "accende": {}
+     }
+    },
+    "griglia": {
+     "dice": "tutti i centimetri quadrati",
+     "eventi": {
+      "conta": {}
+     }
+    },
+    "appannamento": {
+     "dice": "velo di goccioline",
+     "eventi": {
+      "riempie": {
+       "livello": {
+        "tipo": "numero",
+        "min": 0,
+        "max": 1,
+        "predefinito": 1,
+        "unita": ""
+       }
+      },
+      "asciuga": {}
+     }
+    }
+   },
+   "stati": {
+    "aperto": {
+     "tipo": "numero",
+     "min": 0,
+     "max": 1,
+     "predefinito": 0,
+     "unita": ""
+    },
+    "aria_dentro": {
+     "tipo": "numero",
+     "min": 0,
+     "max": 1,
+     "predefinito": 1,
+     "unita": ""
+    },
+    "aria_fuori": {
+     "tipo": "numero",
+     "min": 0,
+     "max": 1,
+     "predefinito": 1,
+     "unita": ""
+    },
+    "aria_intercapedine": {
+     "tipo": "numero",
+     "min": 0,
+     "max": 1,
+     "predefinito": 0,
+     "unita": ""
+    },
+    "appannamento": {
+     "tipo": "numero",
+     "min": 0,
+     "max": 1,
+     "predefinito": 0,
+     "unita": ""
+    }
+   },
+   "piani": [
+    "intero",
+    "medio",
+    "macro",
+    "sezione",
+    "esploso"
+   ],
+   "ambienti": {
+    "vuoto": [
+     "studio_nero",
+     "studio_freddo",
+     "studio_caldo"
+    ],
+    "luogo": [
+     "luogo_tramonto"
+    ]
+   },
+   "ancore": [
+    "insieme",
+    "lastra.*",
+    "foro",
+    "aria.dentro",
+    "aria.fuori",
+    "aria.intercapedine",
+    "cella"
+   ],
+   "misure": {
+    "cella": {
+     "unita": "cm",
+     "decimali": 0
+    },
+    "foro": {
+     "unita": "cm",
+     "decimali": 1
+    },
+    "insieme": {
+     "unita": "cm",
+     "decimali": 0
+    }
+   },
+   "esagera": {
+    "carica.piega": "piega esagerata"
+   },
+   "non_sa": [
+    "mani e persone",
+    "lastre curve",
+    "vetro che cade a pezzi",
+    "fuoco"
+   ],
+   "scheda_visiva": {
+    "semplificato": [
+     "i granelli sono un segno della pressione, non molecole in scala",
+     "la flessione e' ingrandita"
+    ],
+    "fonti": [],
+    "controllata": null
+   }
+  },
+  "aereo": {
+   "stato": "pronto",
+   "dice": "un tratto di fusoliera visto da fuori",
+   "parole": [
+    "aereo",
+    "cabina",
+    "fusoliera"
+   ],
+   "unita": "cm",
+   "scala_vera": true,
+   "tinta_su": "finestrini accesi",
+   "parametri": {},
+   "modelli": {},
+   "parti": {
+    "fusoliera": {
+     "dice": "la fiancata",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {}
+     }
+    },
+    "finestrini": {
+     "dice": "la fila di finestrini",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "accende": {}
+     }
+    }
+   },
+   "stati": {},
+   "piani": [
+    "medio",
+    "panorama"
+   ],
+   "ambienti": {
+    "luogo": [
+     "luogo_tramonto"
+    ]
+   },
+   "ancore": [
+    "fusoliera",
+    "finestrini"
+   ],
+   "misure": {},
+   "esagera": {},
+   "non_sa": [
+    "ali e motori",
+    "decollo",
+    "interno della cabina"
+   ],
+   "scheda_visiva": {
+    "semplificato": [
+     "fusoliera senza ali ne' coda"
+    ],
+    "fonti": [],
+    "controllata": null
+   }
+  },
+  "vasca": {
+   "stato": "da_fare",
+   "dice": "una vasca d'acqua vista di lato, con un oggetto che galleggia o affonda",
+   "parole": [
+    "acqua",
+    "galleggia",
+    "affonda",
+    "ghiaccio"
+   ],
+   "unita": "cm",
+   "scala_vera": true,
+   "tinta_su": "acqua",
+   "parametri": {
+    "oggetto": {
+     "tipo": "scelta",
+     "valori": [
+      "ghiaccio",
+      "legno",
+      "ferro"
+     ],
+     "predefinito": "ghiaccio"
+    },
+    "densita_relativa": {
+     "tipo": "numero",
+     "min": 0.05,
+     "max": 20,
+     "predefinito": 0.92,
+     "unita": ""
+    }
+   },
+   "modelli": {},
+   "parti": {
+    "oggetto": {
+     "dice": "il cubo",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "immerge": {},
+      "accende": {},
+      "trasforma": {
+       "in": {
+        "tipo": "scelta",
+        "valori": [
+         "liquido"
+        ],
+        "predefinito": "liquido"
+       }
+      }
+     }
+    },
+    "emersa": {
+     "dice": "la parte del cubo sopra il pelo dell'acqua",
+     "eventi": {
+      "accende": {},
+      "confronta": {
+       "con": {
+        "tipo": "parte",
+        "fra": [
+         "oggetto"
+        ]
+       }
+      }
+     }
+    },
+    "acqua": {
+     "dice": "l'acqua",
+     "eventi": {
+      "accende": {},
+      "spinge": {
+       "su": {
+        "tipo": "parte",
+        "fra": [
+         "oggetto"
+        ]
+       }
+      }
+     }
+    }
+   },
+   "stati": {
+    "immerso": {
+     "tipo": "numero",
+     "min": 0,
+     "max": 1,
+     "predefinito": 1,
+     "unita": ""
+    }
+   },
+   "piani": [
+    "intero",
+    "medio",
+    "macro",
+    "sezione"
+   ],
+   "ambienti": {
+    "vuoto": [
+     "studio_nero",
+     "studio_freddo"
+    ]
+   },
+   "ancore": [
+    "oggetto",
+    "emersa",
+    "acqua"
+   ],
+   "misure": {
+    "oggetto": {
+     "unita": "cm",
+     "decimali": 0
+    }
+   },
+   "esagera": {},
+   "non_sa": [
+    "mare aperto",
+    "iceberg",
+    "bicchieri e bevande"
+   ],
+   "scheda_visiva": {
+    "semplificato": [
+     "onde piccole e regolari"
+    ],
+    "fonti": [],
+    "controllata": null
+   }
+  },
+  "molecole": {
+   "stato": "da_fare",
+   "dice": "le stesse molecole in solido, liquido o gas",
+   "parole": [
+    "molecole",
+    "gela",
+    "fonde",
+    "vapore",
+    "ghiaccio"
+   ],
+   "unita": "nm",
+   "scala_vera": false,
+   "tinta_su": "i vuoti e i legami",
+   "parametri": {
+    "sostanza": {
+     "tipo": "scelta",
+     "valori": [
+      "acqua"
+     ],
+     "predefinito": "acqua"
+    },
+    "stato": {
+     "tipo": "scelta",
+     "valori": [
+      "solido",
+      "liquido",
+      "gas"
+     ],
+     "predefinito": "liquido"
+    }
+   },
+   "modelli": {},
+   "parti": {
+    "tutte": {
+     "dice": "tutte le molecole",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "zoom_scala": {
+       "da": {
+        "tipo": "parte_altro_soggetto"
+       }
+      },
+      "scorre": {},
+      "trasforma": {
+       "in": {
+        "tipo": "scelta",
+        "valori": [
+         "solido",
+         "liquido",
+         "gas"
+        ],
+        "predefinito": "solido"
+       }
+      },
+      "confronta": {
+       "con": {
+        "tipo": "scelta",
+        "valori": [
+         "solido",
+         "liquido"
+        ],
+        "predefinito": "liquido"
+       }
+      }
+     }
+    },
+    "legami": {
+     "dice": "i legami fra le molecole",
+     "eventi": {
+      "accende": {}
+     }
+    },
+    "vuoti": {
+     "dice": "i buchi della griglia di ghiaccio",
+     "eventi": {
+      "accende": {}
+     }
+    },
+    "scatola": {
+     "dice": "una scatola uguale per i due stati",
+     "eventi": {
+      "conta": {
+       "confronto": {
+        "tipo": "scelta",
+        "valori": [
+         "solido_liquido"
+        ],
+        "predefinito": "solido_liquido"
+       }
+      }
+     }
+    }
+   },
+   "stati": {},
+   "piani": [
+    "medio",
+    "macro"
+   ],
+   "ambienti": {
+    "vuoto": [
+     "studio_nero",
+     "studio_freddo"
+    ]
+   },
+   "ancore": [
+    "tutte",
+    "vuoti",
+    "scatola"
+   ],
+   "misure": {},
+   "esagera": {},
+   "non_sa": [
+    "elettroni",
+    "reazioni chimiche",
+    "distanze in scala"
+   ],
+   "scheda_visiva": {
+    "semplificato": [
+     "molecole ingrandite rispetto ai vuoti",
+     "la griglia del ghiaccio deve essere esagonale, non cubica"
+    ],
+    "fonti": [],
+    "controllata": null
+   }
+  }
+ }
+}

@@ -1,0 +1,771 @@
+{
+ "versione": 1,
+ "id": "finestrino-001",
+ "catalogo": "0f0bdffda572fba3",
+ "formato": "verticale",
+ "lingua": "it",
+ "seme": 41,
+ "domanda": "Perché il finestrino dell'aereo ha un buco?",
+ "risposta": "Tiene a riposo la lastra di riserva",
+ "struttura": "smontaggio",
+ "aspetto": {
+  "tinta": "arancio",
+  "luce": "studio_nero",
+  "ritmo": "normale"
+ },
+ "fatti": [
+  {
+   "id": "S1",
+   "origine": "fonte",
+   "soggetto": "finestrino di aereo di linea",
+   "proprieta": "numero di lastre",
+   "valore": 3,
+   "unita": "lastre",
+   "decimali": 0,
+   "condizione": "",
+   "citazione": "",
+   "sito": "https://gizmodo.com/why-is-there-a-hole-in-airplane-windows-1703660371",
+   "verifica": "da_riaprire"
+  },
+  {
+   "id": "S2",
+   "origine": "fonte",
+   "soggetto": "aria in cabina",
+   "proprieta": "pressione",
+   "valore": 75262.36,
+   "unita": "Pa",
+   "decimali": 0,
+   "condizione": "quota di cabina 2.438 m, limite di legge, atmosfera standard",
+   "citazione": "",
+   "sito": "https://www.law.cornell.edu/cfr/text/14/25.841",
+   "verifica": "da_riaprire"
+  },
+  {
+   "id": "S3",
+   "origine": "fonte",
+   "soggetto": "aria fuori",
+   "proprieta": "pressione",
+   "valore": 22632.04,
+   "unita": "Pa",
+   "decimali": 0,
+   "condizione": "quota 11.000 m, atmosfera standard",
+   "citazione": "",
+   "sito": "https://en.wikipedia.org/wiki/International_Standard_Atmosphere",
+   "verifica": "da_riaprire"
+  },
+  {
+   "id": "S4",
+   "origine": "calcolo",
+   "soggetto": "aria fuori",
+   "proprieta": "quota di quella in cabina",
+   "valore": 0.3007,
+   "unita": "",
+   "decimali": 2,
+   "conto": "rapporto",
+   "da": [
+    "S3",
+    "S2"
+   ]
+  },
+  {
+   "id": "S5",
+   "origine": "calcolo",
+   "soggetto": "lastra esterna",
+   "proprieta": "spinta su ogni m²",
+   "valore": 52630.32,
+   "unita": "Pa",
+   "decimali": 0,
+   "conto": "differenza",
+   "da": [
+    "S2",
+    "S3"
+   ]
+  },
+  {
+   "id": "S6",
+   "origine": "calcolo",
+   "soggetto": "lastra esterna",
+   "proprieta": "spinta su ogni cm²",
+   "valore": 0.5367,
+   "unita": "kg",
+   "decimali": 2,
+   "conto": "converti",
+   "da": [
+    "S5"
+   ]
+  }
+ ],
+ "soggetti": {
+  "finestrino": {
+   "costruttore": "lastre",
+   "parametri": {
+    "modello": "finestrino_aereo",
+    "foro": "lastra.mezzo"
+   }
+  },
+  "aereo": {
+   "costruttore": "aereo",
+   "parametri": {}
+  }
+ },
+ "atti": [
+  {
+   "id": "A1",
+   "causa": "non è un vetro solo, sono tre lastre con compiti diversi",
+   "continua": false,
+   "stato": {},
+   "frasi": [
+    {
+     "id": "F1",
+     "testo": "Perché il finestrino dell'aereo ha un buco?",
+     "detto": "Perché il finestrino dell'aereo ha un buco?",
+     "fatti": [],
+     "sottotitoli": [
+      "Perché il finestrino",
+      "dell'aereo ha un *buco*?"
+     ],
+     "immagini": [
+      {
+       "id": "I1",
+       "parola": "finestrino",
+       "volta": 1,
+       "parte": "finestrino.insieme",
+       "evento": "avvicina",
+       "argomenti": {},
+       "prima": "finestrino intero, lontano",
+       "dopo": "la lastra riempie lo schermo",
+       "taglio": "frase",
+       "vista": {
+        "piano": "intero",
+        "ambiente": "luogo",
+        "lato": "tre_quarti",
+        "mossa": "entra"
+       },
+       "nascondi": [],
+       "insieme": [],
+       "etichette": [],
+       "misura": null
+      },
+      {
+       "id": "I2",
+       "parola": "buco",
+       "volta": 1,
+       "parte": "finestrino.foro",
+       "evento": "avvicina",
+       "argomenti": {},
+       "prima": "un puntino",
+       "dopo": "il foro è enorme",
+       "taglio": "no",
+       "vista": {
+        "piano": "macro",
+        "ambiente": "luogo",
+        "lato": "tre_quarti",
+        "mossa": "entra"
+       },
+       "nascondi": [],
+       "insieme": [],
+       "etichette": [],
+       "misura": null
+      }
+     ]
+    },
+    {
+     "id": "F2",
+     "testo": "Non è un vetro solo: sono tre lastre, una dietro l'altra.",
+     "detto": "Non è un vetro solo: sono tre lastre, una dietro l'altra.",
+     "fatti": [
+      "S1"
+     ],
+     "sottotitoli": [
+      "Non è un vetro solo:",
+      "sono *tre lastre*,",
+      "una dietro l'altra."
+     ],
+     "immagini": [
+      {
+       "id": "I3",
+       "parola": "tre",
+       "volta": 1,
+       "parte": "finestrino.insieme",
+       "evento": "apre",
+       "argomenti": {},
+       "prima": "un blocco solo",
+       "dopo": "tre lastre staccate",
+       "taglio": "frase",
+       "vista": {
+        "piano": "esploso",
+        "ambiente": "vuoto",
+        "lato": "fianco",
+        "mossa": "gira"
+       },
+       "nascondi": [],
+       "insieme": [],
+       "etichette": [],
+       "misura": null
+      }
+     ]
+    },
+    {
+     "id": "F3",
+     "testo": "Quella che tocchi tu serve solo contro i graffi.",
+     "detto": "Quella che tocchi tu serve solo contro i graffi.",
+     "fatti": [],
+     "sottotitoli": [
+      "Quella che tocchi tu",
+      "serve solo",
+      "contro i *graffi*."
+     ],
+     "immagini": [
+      {
+       "id": "I4",
+       "parola": "solo",
+       "volta": 1,
+       "parte": "finestrino.lastra.graffi",
+       "evento": "graffia",
+       "argomenti": {
+        "con_cosa": "chiave"
+       },
+       "prima": "nessun segno",
+       "dopo": "un graffio lungo, solo lì",
+       "taglio": "frase",
+       "vista": {
+        "piano": "macro",
+        "ambiente": "luogo",
+        "lato": "tre_quarti",
+        "mossa": "entra"
+       },
+       "nascondi": [],
+       "insieme": [],
+       "etichette": [],
+       "misura": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A2",
+   "causa": "in quota dentro c'è molta più aria che fuori, e spinge",
+   "continua": true,
+   "stato": {},
+   "frasi": [
+    {
+     "id": "F4",
+     "testo": "Ma lassù la cabina è piena d'aria, e fuori ce n'è molta meno.",
+     "detto": "Ma lassù la cabina è piena d'aria, e fuori ce n'è molta meno.",
+     "fatti": [
+      "S4"
+     ],
+     "sottotitoli": [
+      "Ma lassù la cabina",
+      "è piena d'*aria*,",
+      "e fuori",
+      "ce n'è *molta meno*."
+     ],
+     "immagini": [
+      {
+       "id": "I5",
+       "parola": "piena",
+       "volta": 1,
+       "parte": "aereo.finestrini",
+       "evento": "accende",
+       "argomenti": {},
+       "prima": "finestrini spenti",
+       "dopo": "dietro ogni finestrino c'è aria",
+       "taglio": "frase",
+       "vista": {
+        "piano": "panorama",
+        "ambiente": "luogo",
+        "lato": "tre_quarti",
+        "mossa": "scorre"
+       },
+       "nascondi": [],
+       "insieme": [],
+       "etichette": [],
+       "misura": null
+      },
+      {
+       "id": "I6",
+       "parola": "fuori",
+       "volta": 1,
+       "parte": "finestrino.aria.fuori",
+       "evento": "svuota",
+       "argomenti": {
+        "livello": {
+         "fatto": "S4"
+        }
+       },
+       "prima": "aria uguale dai due lati",
+       "dopo": "fuori ne resta meno di un terzo",
+       "taglio": "parola",
+       "vista": {
+        "piano": "sezione",
+        "ambiente": "vuoto",
+        "lato": "fianco",
+        "mossa": "entra"
+       },
+       "nascondi": [
+        "finestrino.lastra.graffi",
+        "finestrino.lastra.mezzo"
+       ],
+       "insieme": [],
+       "etichette": [
+        {
+         "ancora": "finestrino.aria.dentro",
+         "testo": "dentro"
+        },
+        {
+         "ancora": "finestrino.aria.fuori",
+         "testo": "fuori"
+        }
+       ],
+       "misura": null
+      }
+     ]
+    },
+    {
+     "id": "F5",
+     "testo": "Quell'aria spinge: più di mezzo chilo su ogni centimetro quadrato.",
+     "detto": "Quell'aria spinge: più di mezzo chilo su ogni centimetro quadrato.",
+     "fatti": [
+      "S6"
+     ],
+     "sottotitoli": [
+      "Quell'aria *spinge*:",
+      "più di *mezzo chilo*",
+      "su ogni",
+      "centimetro quadrato."
+     ],
+     "immagini": [
+      {
+       "id": "I7",
+       "parola": "spinge",
+       "volta": 1,
+       "parte": "finestrino.aria.dentro",
+       "evento": "spinge",
+       "argomenti": {
+        "su": "lastra.esterna"
+       },
+       "prima": "aria ferma",
+       "dopo": "preme sulla lastra",
+       "taglio": "no",
+       "vista": {
+        "piano": "sezione",
+        "ambiente": "vuoto",
+        "lato": "fianco",
+        "mossa": "entra"
+       },
+       "nascondi": [
+        "finestrino.lastra.graffi",
+        "finestrino.lastra.mezzo"
+       ],
+       "insieme": [],
+       "etichette": [],
+       "misura": null
+      },
+      {
+       "id": "I8",
+       "parola": "mezzo",
+       "volta": 1,
+       "parte": "finestrino.cella",
+       "evento": "accende",
+       "argomenti": {},
+       "prima": "un quadratino vuoto",
+       "dopo": "una freccia lo preme",
+       "taglio": "parola",
+       "taglio_parola": "più",
+       "vista": {
+        "piano": "macro",
+        "ambiente": "vuoto",
+        "lato": "tre_quarti",
+        "mossa": "entra"
+       },
+       "nascondi": [
+        "finestrino.lastra.graffi",
+        "finestrino.lastra.mezzo"
+       ],
+       "insieme": [],
+       "etichette": [
+        {
+         "ancora": "finestrino.cella",
+         "fatto": "S6"
+        }
+       ],
+       "misura": {
+        "quale": "finestrino.cella"
+       }
+      },
+      {
+       "id": "I9",
+       "parola": "ogni",
+       "volta": 1,
+       "parte": "finestrino.griglia",
+       "evento": "conta",
+       "argomenti": {},
+       "prima": "uno solo",
+       "dopo": "tutti quanti",
+       "taglio": "no",
+       "vista": {
+        "piano": "intero",
+        "ambiente": "vuoto",
+        "lato": "tre_quarti",
+        "mossa": "esce"
+       },
+       "nascondi": [
+        "finestrino.lastra.graffi",
+        "finestrino.lastra.mezzo"
+       ],
+       "insieme": [],
+       "etichette": [],
+       "misura": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A3",
+   "causa": "il foro porta la stessa pressione sui due lati della lastra di mezzo",
+   "continua": true,
+   "stato": {},
+   "frasi": [
+    {
+     "id": "F6",
+     "testo": "Il buco sta nella lastra di mezzo, e lascia passare l'aria.",
+     "detto": "Il buco sta nella lastra di mezzo, e lascia passare l'aria.",
+     "fatti": [],
+     "sottotitoli": [
+      "Il buco sta nella",
+      "lastra *di mezzo*,",
+      "e lascia",
+      "*passare* l'aria."
+     ],
+     "immagini": [
+      {
+       "id": "I10",
+       "parola": "passare",
+       "volta": 1,
+       "parte": "finestrino.aria.dentro",
+       "evento": "attraversa",
+       "argomenti": {
+        "attraverso": "foro"
+       },
+       "prima": "intercapedine vuota",
+       "dopo": "si riempie dal foro",
+       "taglio": "frase",
+       "vista": {
+        "piano": "macro",
+        "ambiente": "vuoto",
+        "lato": "fianco",
+        "mossa": "entra"
+       },
+       "nascondi": [
+        "finestrino.lastra.graffi"
+       ],
+       "insieme": [
+        {
+         "parte": "finestrino.aria.intercapedine",
+         "evento": "riempie",
+         "argomenti": {
+          "livello": 1
+         },
+         "quando": "dopo"
+        }
+       ],
+       "etichette": [],
+       "misura": null
+      }
+     ]
+    },
+    {
+     "id": "F7",
+     "testo": "Così la pressione è uguale sui due lati, e quella lastra riposa.",
+     "detto": "Così la pressione è uguale sui due lati, e quella lastra riposa.",
+     "fatti": [],
+     "sottotitoli": [
+      "Così la pressione",
+      "è *uguale* sui due lati,",
+      "e quella lastra *riposa*."
+     ],
+     "immagini": [
+      {
+       "id": "I11",
+       "parola": "uguale",
+       "volta": 1,
+       "parte": "finestrino.aria.intercapedine",
+       "evento": "spinge",
+       "argomenti": {
+        "su": "lastra.mezzo",
+        "contro": "aria.dentro"
+       },
+       "prima": "nessuna freccia",
+       "dopo": "frecce uguali sui due lati",
+       "taglio": "frase",
+       "vista": {
+        "piano": "sezione",
+        "ambiente": "vuoto",
+        "lato": "fianco",
+        "mossa": "gira"
+       },
+       "nascondi": [
+        "finestrino.lastra.graffi"
+       ],
+       "insieme": [],
+       "etichette": [],
+       "misura": null
+      },
+      {
+       "id": "I12",
+       "parola": "riposa",
+       "volta": 1,
+       "parte": "finestrino.lastra.mezzo",
+       "evento": "scarica",
+       "argomenti": {},
+       "prima": "accesa dallo sforzo",
+       "dopo": "torna grigia: riposa",
+       "taglio": "no",
+       "vista": {
+        "piano": "sezione",
+        "ambiente": "vuoto",
+        "lato": "fianco",
+        "mossa": "gira"
+       },
+       "nascondi": [
+        "finestrino.lastra.graffi"
+       ],
+       "insieme": [],
+       "etichette": [],
+       "misura": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A4",
+   "causa": "lo sforzo va tutto alla lastra esterna, quella di mezzo è la riserva",
+   "continua": true,
+   "stato": {},
+   "frasi": [
+    {
+     "id": "F8",
+     "testo": "Tutta la spinta arriva sull'ultima, quella esterna.",
+     "detto": "Tutta la spinta arriva sull'ultima, quella esterna.",
+     "fatti": [],
+     "sottotitoli": [
+      "Tutta la *spinta*",
+      "arriva sull'ultima,",
+      "quella *esterna*."
+     ],
+     "immagini": [
+      {
+       "id": "I13",
+       "parola": "spinta",
+       "volta": 1,
+       "parte": "finestrino.lastra.esterna",
+       "evento": "carica",
+       "argomenti": {
+        "sforzo": 1,
+        "piega": true
+       },
+       "prima": "dritta e grigia",
+       "dopo": "accesa e piegata in fuori",
+       "taglio": "frase",
+       "vista": {
+        "piano": "sezione",
+        "ambiente": "vuoto",
+        "lato": "fianco",
+        "mossa": "esce"
+       },
+       "nascondi": [
+        "finestrino.lastra.graffi"
+       ],
+       "insieme": [],
+       "etichette": [],
+       "misura": null
+      }
+     ]
+    },
+    {
+     "id": "F9",
+     "testo": "E se si rompe? Quella di mezzo è lì, pronta a reggere.",
+     "detto": "E se si rompe? Quella di mezzo è lì, pronta a reggere.",
+     "fatti": [],
+     "sottotitoli": [
+      "E se si *rompe*?",
+      "Quella di mezzo è lì,",
+      "*pronta* a reggere."
+     ],
+     "immagini": [
+      {
+       "id": "I14",
+       "parola": "rompe",
+       "volta": 1,
+       "parte": "finestrino.lastra.esterna",
+       "evento": "incrina",
+       "argomenti": {},
+       "prima": "lastra intera",
+       "dopo": "crepa da parte a parte",
+       "taglio": "frase",
+       "vista": {
+        "piano": "intero",
+        "ambiente": "vuoto",
+        "lato": "dietro",
+        "mossa": "entra"
+       },
+       "nascondi": [
+        "finestrino.lastra.graffi"
+       ],
+       "insieme": [],
+       "etichette": [],
+       "misura": null
+      },
+      {
+       "id": "I15",
+       "parola": "mezzo",
+       "volta": 1,
+       "parte": "finestrino.lastra.mezzo",
+       "evento": "carica",
+       "argomenti": {
+        "sforzo": 1,
+        "piega": true
+       },
+       "prima": "l'esterna si apre",
+       "dopo": "quella di mezzo prende la spinta",
+       "taglio": "parola",
+       "taglio_parola": "Quella",
+       "vista": {
+        "piano": "sezione",
+        "ambiente": "vuoto",
+        "lato": "fianco",
+        "mossa": "entra"
+       },
+       "nascondi": [
+        "finestrino.lastra.graffi"
+       ],
+       "insieme": [
+        {
+         "parte": "finestrino.lastra.esterna",
+         "evento": "cede",
+         "argomenti": {},
+         "quando": "taglio"
+        }
+       ],
+       "etichette": [
+        {
+         "ancora": "finestrino.lastra.mezzo",
+         "testo": "riserva"
+        }
+       ],
+       "misura": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A5",
+   "causa": "quel foro tiene a riposo la riserva, e il vetro resta limpido",
+   "continua": false,
+   "stato": {
+    "finestrino": {
+     "appannamento": 1
+    }
+   },
+   "frasi": [
+    {
+     "id": "F10",
+     "testo": "Dal buco esce anche l'umidità, così il vetro si appanna meno.",
+     "detto": "Dal buco esce anche l'umidità, così il vetro si appanna meno.",
+     "fatti": [],
+     "sottotitoli": [
+      "Dal buco esce",
+      "anche l'*umidità*,",
+      "così il vetro",
+      "si appanna meno."
+     ],
+     "immagini": [
+      {
+       "id": "I16",
+       "parola": "esce",
+       "volta": 1,
+       "parte": "finestrino.appannamento",
+       "evento": "asciuga",
+       "argomenti": {},
+       "prima": "vetro appannato",
+       "dopo": "si rivedono le nuvole",
+       "taglio": "frase",
+       "vista": {
+        "piano": "medio",
+        "ambiente": "luogo",
+        "lato": "tre_quarti",
+        "mossa": "esce"
+       },
+       "nascondi": [],
+       "insieme": [],
+       "etichette": [],
+       "misura": null
+      }
+     ]
+    },
+    {
+     "id": "F11",
+     "testo": "Ecco a cosa serve quel buco: tiene a riposo la lastra di riserva.",
+     "detto": "Ecco a cosa serve quel buco: tiene a riposo la lastra di riserva.",
+     "fatti": [],
+     "sottotitoli": [
+      "Ecco a cosa serve",
+      "quel *buco*:",
+      "tiene a riposo",
+      "la lastra di *riserva*."
+     ],
+     "immagini": [
+      {
+       "id": "I17",
+       "parola": "serve",
+       "volta": 1,
+       "parte": "finestrino.insieme",
+       "evento": "chiude",
+       "argomenti": {},
+       "prima": "lastre staccate",
+       "dopo": "di nuovo un finestrino",
+       "taglio": "frase",
+       "vista": {
+        "piano": "esploso",
+        "ambiente": "vuoto",
+        "lato": "tre_quarti",
+        "mossa": "gira"
+       },
+       "nascondi": [],
+       "insieme": [],
+       "etichette": [],
+       "misura": null
+      },
+      {
+       "id": "I18",
+       "parola": "riserva",
+       "volta": 1,
+       "parte": "finestrino.insieme",
+       "evento": "allontana",
+       "argomenti": {},
+       "prima": "il foro enorme",
+       "dopo": "la prima inquadratura",
+       "taglio": "parola",
+       "taglio_parola": "tiene",
+       "vista": {
+        "piano": "intero",
+        "ambiente": "luogo",
+        "lato": "tre_quarti",
+        "mossa": "esce"
+       },
+       "nascondi": [],
+       "insieme": [],
+       "etichette": [],
+       "misura": null
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

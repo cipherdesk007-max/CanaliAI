@@ -79,6 +79,16 @@ F4 Il buco sta nella lastra di mezzo, e fa passare quell'aria. | S3
 
 **Scheda del fatto:** `S3 | soggetto | proprieta' | valore | unita' | condizione | citazione esatta | sito`. Il codice controlla che la citazione esista davvero nella pagina e contenga valore e unita'. Il modello scrive `{S3}`, il numero lo mette il codice.
 
+### 3.1 bis Prima le frasi, poi le immagini (26/12: vince su 3.1 dove dicono cose diverse)
+**Misurato (altra sessione, ramo lavori/modello, 30 temi, due lettori-modello):** il giro con atti, frasi e immagini scritti in un colpo solo NON passa P1: vince 12 e 11 coppie su 30, ne servivano 20. Copioni con almeno un falso 20 e 16 su 30 (vecchio 15 e 16). Nessuno su 30 rispetta la forma: eventi inventati 27, parola dell'immagine assente dalla frase 24, atti in numero sbagliato 20. P3: ferma 12 falsi su 12, ma blocca 9 domande vere su 30.
+**Decisione (da provare, non ancora misurata):**
+1. **Chiamata 1, solo frasi:** domanda, schede col testo intero della fonte, catena dei perche'. Il modello scrive frasi parlate, ognuna col numero della sua scheda. Niente eventi, piani, atti ne' prima/dopo.
+2. **Controllo delle frasi prima di ogni disegno:** fonte, risposta al gancio, niente idea ripetuta (due frasi che poggiano sulla stessa scheda e dicono lo stesso: ne resta una), italiano parlato e non telegrafico.
+3. **Le immagini dopo:** le sceglie il codice dal catalogo; una seconda chiamata solo dove c'e' piu' di una possibilita', a scelta chiusa (numero fra opzioni). Parola d'aggancio presa dalla frase dal codice. Atti contati dal codice.
+4. **Controllore dei fatti:** il modello da' solo il numero della frase della fonte, la copia la fa il codice. Troppa severita' si corregge su domande nuove, tenendo 12 falsi fermati su 12.
+5. **Se dopo i controlli restano poche frasi buone**, Short piu' corto o avviso onesto: mai riempire ripetendo.
+**Pilota automatico:** per gli Short spiegati resta fermo sulla scheda "Fallo" finche' P1 e i falsi non passano sul giro nuovo. L'utente puo' sempre leggere, correggere e fare il video.
+
 ### 3.2 Scena
 ```
 scena: costruttore + parametri di significato        (mai coordinate scritte dal modello)
@@ -359,7 +369,7 @@ Una decisione per riga. Chi la smentisce la cambia qui.
 | D | Decisione | Stato | Chi la smentisce | Se cade |
 |---|---|---|---|---|
 | 1 | Atto / frase / immagine, 38 s | IPOTESI | passo 2 | si cambiano i numeri, non lo schema |
-| 2 | Catena dei perche' prima delle frasi | IPOTESI | P1 | rischio 1 |
+| 2 | Catena dei perche' prima delle frasi | P1 PERSA col formato in un colpo solo; nuova forma in 3.1 bis, da provare | P1 rifatta su temi nuovi | rischio 1 |
 | 3 | Righe corte con grammatica | token MISURATI | prova di compatibilita' | richiesta della sola riga rotta |
 | 4 | Numeri solo dalle schede fatto | scelta | P2 | controllo a mano |
 | 5 | 4B di serie, 2B solo comandi | ragione LETTA (il 9B ternario non accetta adattatori); voti RIFERITI | M1, M4, P5 | rischio 2 |
