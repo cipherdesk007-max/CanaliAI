@@ -50,9 +50,11 @@ enum EngineKind: String, Codable, CaseIterable, Identifiable {
 
 enum LLMError: LocalizedError {
     case unavailable(String), badResponse(String)
+    /// Rifiutata due volte una richiesta permessa, o riconosciuto un no vero (Permessi.swift): riprovare non serve.
+    case nonCiRiesce(String), vietato(String)
     var errorDescription: String? {
         switch self {
-        case .unavailable(let s): s
+        case .unavailable(let s), .nonCiRiesce(let s), .vietato(let s): s
         case .badResponse(let s): "Il modello ha risposto in modo non valido: \(s)"
         }
     }

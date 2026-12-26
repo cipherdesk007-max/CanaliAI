@@ -125,7 +125,7 @@ enum Fiducia {
         if c(#"(?:^|\.)(?:gov|edu|mil|int)(?:\.[a-z]{2})?$|\.europa\.eu$|\.gov\.[a-z]{2}$|\.(?:gov|governo)\.it$|\.ac\.uk$"#, h) { return 90 }
         var p = enciclopedie.contains(d) ? 78 : redazioni.contains(d) ? 80 : d == "fandom.com" || d == "wiki.gg" ? 50 : chiunque.contains(d) ? 15 : 42
         if p < 75 { p += (autore ? 5 : 0) + (data ? 5 : 0) }
-        return p
+        return p < 75 && UserDefaults.standard.bool(forKey: "soloFontiScelte") ? 0 : p     // "Solo fonti affidabili", in Cosa puo' fare la tua AI
     }
 
     // MARK: - Date

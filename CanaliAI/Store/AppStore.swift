@@ -196,8 +196,9 @@ final class AppStore: ObservableObject {
     var engine: (any LLMEngine)? {
         switch engineKind {
         // RuledEngine aggiunge le regole che l'utente ha scritto sul Mac (RulesStore)
-        case .apple: return RuledEngine(base: AppleEngine())
-        case .mlx: return RuledEngine(base: MLXEngine.shared)
+        // MotoreLibero segue "Cosa puo' fare la tua AI" e richiede una volta sola i rifiuti inutili (Permessi.swift)
+        case .apple: return MotoreLibero(base: RuledEngine(base: AppleEngine()))
+        case .mlx: return MotoreLibero(base: RuledEngine(base: MLXEngine.shared))
         case .templates: return nil
         }
     }
@@ -358,6 +359,12 @@ final class AppStore: ObservableObject {
                 return nil
             }
         }
+        // un argomento dell'elenco dei no, o di un interruttore spento, si salta: anche se l'ha scelto lo Stratega
+        if let no = NoVero.trova(chosen)?.risposta() ?? Permessi.ora.ferma(chosen).map(Permessi.spento) {
+            createFailure = no; provaAltroArgomento = true; argomentiNo.append(chosen); log("Agenti", no)
+            return nil
+        }
+        let abilita = ImparaStore.shared.perVideo(chosen), guida = guida + AbilitaAlLavoro.guida(abilita)   // cosa ha imparato
         // quello che hai chiesto tu: gli agenti lo leggono, e alla fine l'app lo applica alla lettera
         let richieste = self.richieste(indicazioni, canale: channel.id, argomento: chosen)
         if let richieste { team.memory.indicazioni = richieste.perIlModello; channel.tone = richieste.tono ?? channel.tone }
@@ -474,6 +481,9 @@ final class AppStore: ObservableObject {
         imparaDa(p, consiglio: consiglio, qa: Self.lessons(fromQA: issues))
         await rifinisci(&p, team: team, canale: channel, richieste: richieste)
         await team.copertinista(&p, channel: channel)
+        let fatti = team.memory.library, testo = p.shots.map(\.narration), sicuro = p.factsChecked == true, altro = [channel.title, channel.niche, extraResearch].joined(separator: " ")
+        await ImparaStore.shared.applica(abilita, a: &p, engine: engine) { !sicuro || Grounding.trusted([$0] + testo, facts: fatti, topic: chosen, extra: altro) }
+        richieste?.applica(&p)   // quello che hai chiesto per questo video vince su quello che ha imparato
         await traduci(&p, team: team, canale: self.channel(channel.id) ?? channel)
         p.prompts = await collector.all()
         update(p)
@@ -664,6 +674,7 @@ final class AppStore: ObservableObject {
             }
             chat.chiudi(voce, ok: true)
             if p.isLong { p.description = RuleBook.withChapters(p) }
+            ImparaStore.shared.conVoce(&p)
             log("Rendering", String(format: "%.1f s a 30 fps, %@", p.totalDuration, p.format.label))
             let silent = base.appendingPathExtension("video.mp4")
             let thumb = base.appendingPathExtension("jpg")
@@ -927,6 +938,7 @@ final class AppStore: ObservableObject {
     var libero: Bool { busy == nil && (!autopilotRunning || autopilotRiposa) }
     private var giroAutopilota = UUID()
     func runAutopilot(only: UUID? = nil) {
+        guard Permessi.ora.autopilota else { log("Autopilota", Permessi.spento(.autopilota)); return }
         runningTask?.cancel()
         autopilotRiposa = false
         autopilotRunning = true

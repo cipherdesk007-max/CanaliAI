@@ -178,6 +178,7 @@ extension ChatStore {
         lavoro = Task {
             await ContestoChat.$conversazione.withValue(x.conversazione) {
                 if let a = x.azione { await perform(a, store: store, said: x.testo) }
+                else if await primaDiTutto(x.testo, store: store) { x.media?.forEach(MediaFiles.elimina) }   // permessi e abilita' (ImparaChat.swift)
                 else if let m = x.media { await sendMedia(x.testo, media: m, channelId: x.canale, store: store) }
                 else { await elabora(x.testo, vista: x.vista, store: store) }
             }

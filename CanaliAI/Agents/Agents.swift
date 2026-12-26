@@ -98,6 +98,7 @@ struct AgentTeam {
                 await log(agent, "tentativo \(i + 1) di \(attempts.count) scartato (\(text.count) caratteri): \(shown)")
             } catch let e as LLMError {
                 if case .unavailable(let why) = e { throw AgentError.engine(why) }
+                switch e { case .nonCiRiesce(let why), .vietato(let why): throw AgentError.rejected(why); default: break }
                 await log(agent, "tentativo \(i + 1) non riuscito: \(e.localizedDescription)")
             } catch is CancellationError {
                 throw CancellationError()

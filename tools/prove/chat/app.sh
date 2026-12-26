@@ -17,7 +17,7 @@ funz() { awk -v f="    $2" 'index($0,f)==1{s=1} s{print} s&&(/^    }$/||(index($
   for f in 'func caricaDaSolo' 'func uploadPending' 'func refreshStats' 'func runAutopilot' 'func stopAutopilot'; do funz $A/Store/AppStore.swift "$f"; done | sed 's/func runAutopilot(/func runAutopilotVero(/'
   for f in 'func modifica' 'func finisciPubblicazione' 'private func tolta'; do funz "$A/Store/AppStore+Extra.swift" "$f"; done
   echo '}'; } > $O/Vere.swift
-copia $F/App.swift $A/Store/{Archivio,StorageCleaner,Migrazione,Cartella,ChatStore,ChatCoda,ChatGestione,Gestione,Conversazioni,ChatMediaActions,LavoriStore,Sottotitoli,Diario,MediaScena,MemoriaCanale,StorieStore,UscitaChat,RifaiStore}.swift \
+copia $F/App.swift $A/Store/{Archivio,StorageCleaner,Migrazione,Cartella,ChatStore,ChatCoda,ChatGestione,Gestione,Conversazioni,ChatMediaActions,LavoriStore,Sottotitoli,Diario,MediaScena,MemoriaCanale,StorieStore,UscitaChat,RifaiStore,ImparaStore,ImparaChat}.swift \
   $(ls $A/Agents/*.swift | grep -vE '/(AgentBrowser|BrowserPausa|MLXEngine|FastGeneration|ModelTier)\.swift') $A/Agents/Fonti/*.swift $A/Voice/{VoiceDisclosure,ItalianTextNormalizer}.swift \
   $A/YouTube/{YouTubeExtra,YouTubeGestione,Profilo,Quota,Pubblicazione,Originalita,RipresaCaricamento,SchedaVideo,Rifacimento,LavoriYouTube,Partner,PartnerDati}.swift \
   $A/Models/{Models,Duello}.swift training/distill/Sources/distill/Platform.swift

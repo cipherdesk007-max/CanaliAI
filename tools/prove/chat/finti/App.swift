@@ -128,7 +128,7 @@ enum Keychain {
     func visibilitaVera(_ p: VideoProject) async -> (visibilita: String, esce: Date?)? { vera?(p) }
     @discardableResult func pulisciLavoro(_ id: UUID) -> String? { puliti.append(id); return nil }
     func riprendiPulizia() {}
-    var engine: (any LLMEngine)? { MLXEngine.shared }
+    var engine: (any LLMEngine)? { MotoreLibero(base: MLXEngine.shared) }
     var team: AgentTeam { AgentTeam(engine: engine) { [weak self] a, m in await MainActor.run { self?.log(a, m) } } }
     func save() {}
     nonisolated static func diary(_ s: String) {}
@@ -144,11 +144,13 @@ enum Keychain {
         try? await Task.sleep(nanoseconds: 50_000_000)
         guard !Task.isCancelled else { ChatStore.shared.chiudi(s, ok: false); createFailure = "fermato"; return nil }
         log("Sceneggiatore", "copione pronto")
+        let abilita = ImparaStore.shared.perVideo(t), guida = guida + AbilitaAlLavoro.guida(abilita)   // gli stessi agganci dell'app vera
         var p = VideoProject(channelId: c.id, topic: topic ?? "x"); p.youtubeTitle = t; p.kind = kind ?? .short
         p.description = "Tutto su \(t.lowercased())."; p.shots = (1...5).map { Shot(narration: "\(t): cosa vera numero \($0) raccontata bene.") }; p.factsChecked = true
         ritocca?(&p); guide.append(guida); testi.append(extraResearch)
         let r = richieste(indicazioni, canale: c.id, argomento: t); r?.applica(&p)
         if ritocca == nil { await rifinisci(&p, team: team, canale: c, richieste: r) }
+        await ImparaStore.shared.applica(abilita, a: &p, engine: engine) { _ in true }
         update(p); ChatStore.shared.chiudi(s, ok: true, progetto: p.id)
         return p
     }
