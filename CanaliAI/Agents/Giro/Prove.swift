@@ -199,7 +199,7 @@ extension Giro {
             if Frasi.senzaSenso(f.testo, prima: i > 0 ? F[i - 1].testo : nil, dopoTaglio: tagliata) { return (.init(perche: "da sola non si capisce di che cosa parla", grave: true), p.schede) }
             if i > 0, Frasi.riempitivo(f.testo, domanda: l.domanda) { return (.init(perche: "non spiega niente", grave: true), p.schede) }
             // stessa fonte e quasi le stesse parole, girate: "indispensabile per la crescita estiva" e "...per la crescita durante l'estate". L'ultima puo' riassumere
-            func girata(_ g: FraseDetta) -> Bool { i < F.count - 1 && !f.citate.isEmpty && Set(f.citate) == Set(g.citate) && ScriptParser.content(f.testo).count >= 4 && Self.giaDetto(f.testo, g.testo) >= 0.65 }
+            func girata(_ g: FraseDetta) -> Bool { i < F.count - 1 && !Set(f.citate).isDisjoint(with: g.citate) && ScriptParser.content(f.testo).count >= 4 && Self.giaDetto(f.testo, g.testo) >= 0.65 }
             if i > 1, (1..<i).contains(where: { Frasi.stessa(F[$0].testo, f.testo) || girata(F[$0]) }) { return (.init(perche: "ripete un'idea gia' detta", grave: true), p.schede) }
             return (p.problema.map { .init(perche: $0, grave: p.certo) }, p.schede)
         }
