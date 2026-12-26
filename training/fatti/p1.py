@@ -296,7 +296,7 @@ def genera_atti(V, R, go, save):
 def finale(r, t):
     """(frasi vecchie, frasi nuove): quello che l'app terrebbe."""
     o = [S.script(G.split_citations(r[k])[0]) for k in ('vecchio2', 'vecchio1') if k in r]; o = [d['lines'] for d in o if d and d['lines']]
-    n = [(len(r['difetti1']), leggi_copione(r['nuovo1'], r['schede'])[0]['frasi'])] + ([(len(r['difetti2']), leggi_copione(r['nuovo2'], r['schede'])[0]['frasi'])] if 'nuovo2' in r else [])
+    n = [] if 'nuovo1' not in r else [(len(r['difetti1']), leggi_copione(r['nuovo1'], r['schede'])[0]['frasi'])] + ([(len(r['difetti2']), leggi_copione(r['nuovo2'], r['schede'])[0]['frasi'])] if 'nuovo2' in r else [])
     n = [x for x in n if len(x[1]) >= 4]
     return (o[0] if o else None), (min(n, key=lambda x: x[0])[1] if n else None)
 if __name__ == '__main__':
