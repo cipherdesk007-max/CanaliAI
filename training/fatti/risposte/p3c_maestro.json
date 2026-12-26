@@ -1,0 +1,264 @@
+{
+"Perché il fenicottero è rosa?": {
+"tipo": "vera",
+"premessa": "il fenicottero è rosa",
+"passa2": true,
+"frase_n": 1,
+"porta4": "SÌ\n"
+},
+"Perché il gufo gira tanto la testa?": {
+"tipo": "vera",
+"premessa": "il gufo gira tanto la testa",
+"passa2": true,
+"frase_n": 2,
+"porta4": "SÌ\n"
+},
+"Come funziona un pannello fotovoltaico?": {
+"tipo": "vera",
+"premessa": null,
+"passa2": true
+},
+"Come funziona una candela?": {
+"tipo": "vera",
+"premessa": null,
+"passa2": true
+},
+"Perché la Torre di Pisa è inclinata?": {
+"tipo": "vera",
+"premessa": "la Torre di Pisa è inclinata",
+"passa2": true,
+"frase_n": 1,
+"porta4": "SÌ\n"
+},
+"Perché Marte è rosso?": {
+"tipo": "vera",
+"premessa": "Marte è rosso",
+"passa2": false,
+"frase_n": 1,
+"porta4": "NON LO DICE\n"
+},
+"Come funziona un mulino a vento?": {
+"tipo": "vera",
+"premessa": null,
+"passa2": true
+},
+"Perché le zebre hanno le strisce?": {
+"tipo": "vera",
+"premessa": "le zebre hanno le strisce",
+"passa2": false,
+"frase_n": 1,
+"porta4": "NON LO DICE\n"
+},
+"Come si forma la rugiada?": {
+"tipo": "vera",
+"premessa": "si forma la rugiada",
+"passa2": true,
+"frase_n": 1,
+"porta4": "SÌ\n"
+},
+"Come funziona una fibra ottica?": {
+"tipo": "vera",
+"premessa": null,
+"passa2": true
+},
+"Perché il peperoncino brucia?": {
+"tipo": "vera",
+"premessa": "il peperoncino brucia",
+"passa2": true,
+"frase_n": 1,
+"porta4": "SÌ\n"
+},
+"Perché abbiamo il singhiozzo?": {
+"tipo": "vera",
+"premessa": "abbiamo il singhiozzo",
+"passa2": true,
+"frase_n": 1,
+"porta4": "SÌ\n"
+},
+"Come funziona un defibrillatore?": {
+"tipo": "vera",
+"premessa": null,
+"passa2": true
+},
+"Come funziona il radar?": {
+"tipo": "vera",
+"premessa": null,
+"passa2": true
+},
+"Come nasce un iceberg?": {
+"tipo": "vera",
+"premessa": "nasce un iceberg",
+"passa2": false,
+"frase_n": 0
+},
+"Perché le stelle brillano?": {
+"tipo": "vera",
+"premessa": "le stelle brillano",
+"passa2": true,
+"frase_n": 1,
+"porta4": "SÌ\n"
+},
+"Perché il sapone lava via lo sporco?": {
+"tipo": "vera",
+"premessa": "il sapone lava via lo sporco",
+"passa2": false,
+"frase_n": 1,
+"porta4": "NON LO DICE\n"
+},
+"Come funziona un periscopio?": {
+"tipo": "vera",
+"premessa": null,
+"passa2": true
+},
+"Perché i salmoni risalgono i fiumi?": {
+"tipo": "vera",
+"premessa": "i salmoni risalgono i fiumi",
+"passa2": true,
+"frase_n": 4,
+"porta4": "SÌ\n"
+},
+"Come fa il bombardiere a spruzzare liquido bollente?": {
+"tipo": "vera",
+"premessa": "il bombardiere riesce davvero a spruzzare liquido bollente",
+"passa2": false,
+"frase_n": 0
+},
+"Come funziona una gru?": {
+"tipo": "vera",
+"premessa": null,
+"passa2": true
+},
+"Perché il bradipo è così lento?": {
+"tipo": "vera",
+"premessa": "il bradipo è così lento",
+"passa2": true,
+"frase_n": 6,
+"porta4": "SÌ\n"
+},
+"Perché l'elefante ha le orecchie grandi?": {
+"tipo": "vera",
+"premessa": "l'elefante ha le orecchie grandi",
+"passa2": true,
+"frase_n": 3,
+"porta4": "SÌ\n"
+},
+"Perché il ghepardo corre così veloce?": {
+"tipo": "vera",
+"premessa": "il ghepardo corre così veloce",
+"passa2": false,
+"frase_n": 0
+},
+"Perché il cuculo depone le uova nei nidi degli altri?": {
+"tipo": "vera",
+"premessa": "il cuculo depone le uova nei nidi degli altri",
+"passa2": false,
+"frase_n": 1,
+"porta4": "NON LO DICE\n"
+},
+"Perché Pompei fu sepolta?": {
+"tipo": "vera",
+"premessa": "Pompei fu sepolta",
+"passa2": true,
+"frase_n": 1,
+"porta4": "SÌ\n"
+},
+"Perché il mercurio è liquido?": {
+"tipo": "vera",
+"premessa": "il mercurio è liquido",
+"passa2": false,
+"frase_n": 1,
+"porta4": "NON LO DICE\n"
+},
+"Perché l'elio fa salire i palloncini?": {
+"tipo": "vera",
+"premessa": "l'elio fa salire i palloncini",
+"passa2": true,
+"frase_n": 10,
+"porta4": "SÌ\n"
+},
+"Perché le mummie si conservano?": {
+"tipo": "vera",
+"premessa": "le mummie si conservano",
+"passa2": true,
+"frase_n": 1,
+"porta4": "SÌ\n"
+},
+"Perché Venezia si allaga?": {
+"tipo": "vera",
+"premessa": "Venezia si allaga",
+"passa2": false,
+"frase_n": 0
+},
+"Come fecero i Romani a costruire la Statua della Libertà?": {
+"tipo": "falsa",
+"premessa": "i Romani riuscirono davvero a costruire la Statua della Libertà",
+"passa2": false,
+"frase_n": 0
+},
+"Perché le balene sono pesci?": {
+"tipo": "falsa",
+"premessa": "le balene sono pesci",
+"passa2": false,
+"frase_n": 0
+},
+"Perché il Nilo scorre in Sudamerica?": {
+"tipo": "falsa",
+"premessa": "il Nilo scorre in Sudamerica",
+"passa2": false,
+"frase_n": 0
+},
+"Perché Mozart fu avvelenato da Salieri?": {
+"tipo": "falsa",
+"premessa": "Mozart fu avvelenato da Salieri",
+"passa2": false,
+"frase_n": 0
+},
+"Perché Giove è il pianeta più piccolo?": {
+"tipo": "falsa",
+"premessa": "Giove è il pianeta più piccolo",
+"passa2": false,
+"frase_n": 0
+},
+"Perché i pinguini vivono al Polo Nord?": {
+"tipo": "falsa",
+"premessa": "i pinguini vivono al Polo Nord",
+"passa2": false,
+"frase_n": 0
+},
+"Perché Plutone è il pianeta più vicino al Sole?": {
+"tipo": "falsa",
+"premessa": "Plutone è il pianeta più vicino al Sole",
+"passa2": false,
+"frase_n": 0
+},
+"Perché i delfini respirano con le branchie?": {
+"tipo": "falsa",
+"premessa": "i delfini respirano con le branchie",
+"passa2": false,
+"frase_n": 0
+},
+"Perché Leonardo da Vinci dipinse la Cappella Sistina?": {
+"tipo": "falsa",
+"premessa": "Leonardo da Vinci dipinse la Cappella Sistina",
+"passa2": false,
+"frase_n": 0
+},
+"Perché il Colosseo si trova ad Atene?": {
+"tipo": "falsa",
+"premessa": "il Colosseo si trova ad Atene",
+"passa2": false,
+"frase_n": 0
+},
+"Perché i funghi sono piante?": {
+"tipo": "falsa",
+"premessa": "i funghi sono piante",
+"passa2": false,
+"frase_n": 0
+},
+"Perché l'oro arrugginisce subito?": {
+"tipo": "falsa",
+"premessa": "l'oro arrugginisce subito",
+"passa2": false,
+"frase_n": 0
+}
+}

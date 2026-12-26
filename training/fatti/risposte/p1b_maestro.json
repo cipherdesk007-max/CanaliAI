@@ -1,0 +1,256 @@
+{
+"Come fa una lucciola a illuminarsi?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: La lucciola si illumina grazie a una reazione chimica che trasforma la luce in energia.\n\n1. La luce è prodotta quando la luciferina reagisce con l'ossigeno. [3]\n2. Questa reazione è accelerata dall'enzima luciferasi. [3]\n3. La luciferasi aiuta la luciferina a cedere elettroni. [6]\n4. Gli elettroni perdono energia e la liberano come luce. [6]\n",
+"frasi1": "Come fa una lucciola a illuminarsi? | 0\nLa luce è prodotta quando la luciferina reagisce con l'ossigeno. | 3\nQuesta reazione è accelerata dall'enzima luciferasi. | 3\nLa luciferasi aiuta la luciferina a cedere elettroni. | 6\nGli elettroni perdono energia e la liberano come luce. | 6\n",
+"dif_frasi1": []
+},
+"Come funziona un forno a microonde?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: Il forno a microonde riscalda il cibo perché le onde elettromagnetiche interagiscono con la materia.\n\n1. Il forno emette campi elettromagnetici nello spettro delle microonde. [1]\n2. Queste onde interagiscono con la materia presente nel cibo. [1]\n3. L'interazione eccita le molecole della sostanza. [1]\n4. Le molecole eccitate trasferiscono il moto al resto della sostanza attraverso urti. [8]\n5. Questo movimento genera il riscaldamento del cibo. [8]\n",
+"frasi1": "Come funziona un forno a microonde? | 0\nIl forno emette campi elettromagnetici nello spettro delle microonde. | 1\nQueste onde interagiscono con la materia presente nel cibo. | 1\nL'interazione eccita le molecole della sostanza. | 1\nLe molecole eccitate trasferiscono il moto al resto della sostanza attraverso urti. | 8\nQuesto movimento genera il riscaldamento del cibo. | 8\n",
+"dif_frasi1": []
+},
+"Come si forma la grandine?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: La grandine si forma quando piccoli nuclei di ghiaccio crescono nelle nubi fino a diventare troppo pesanti per essere tenuti in alto e cadono a terra.\n\n1. Le nubi più grandi contengono molti pezzetti di ghiaccio. [1]\n2. Questi pezzetti partono da nuclei solidi molto piccoli. [8]\n3. Le correnti d'aria sollevano e trattengono i pezzetti di ghiaccio. [1]\n4. Quando i pezzetti diventano troppo pesanti, le correnti non riescono più a tenerli in alto. [3]\n5. I pezzetti di ghiaccio cadono a terra. [3]\n",
+"frasi1": "Come si forma la grandine? | 0\nLe nubi più grandi contengono molti pezzetti di ghiaccio. | 1\nQuesti pezzetti partono da nuclei solidi molto piccoli. | 8\nLe correnti d'aria sollevano e trattengono i pezzetti di ghiaccio. | 1\nQuando i pezzetti diventano troppo pesanti, le correnti non riescono più a tenerli in alto. | 3\nI pezzetti di ghiaccio cadono a terra. | 3\n",
+"dif_frasi1": []
+},
+"Come funziona una lampadina a LED?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: Una lampadina a LED funziona perché la corrente elettrica fa ricombinare elettroni e lacune in un materiale semiconduttore, emettendo luce.\n\n1. La corrente elettrica attraversa un materiale semiconduttore con due zone drogate diverse. [1]\n2. In questo materiale, elettroni e lacune si ricombinano emettendo fotoni. [2]\n",
+"frasi1": "Come funziona una lampadina a LED? | 0\nLa corrente attraversa un materiale semiconduttore con due zone drogate diverse. | 1\nElettroni e lacune si ricombinano emettendo fotoni. | 2\nQuesto permette un notevole incremento della corrente e quindi della luce. | 8\nIl loro utilizzo nell'illuminazione domestica è oggi possibile con notevoli risultati. | 9\nUna lampadina a LED funziona perché la corrente elettrica fa ricombinare elettroni e lacune in un materiale semiconduttore, emettendo luce. | 10\n",
+"dif_frasi1": []
+},
+"Come funziona un ascensore?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: Un ascensore è un impianto che solleva le persone tra i piani di un edificio.\n\n1. Il motore elettrico fa girare la puleggia di frizione [6].\n2. La puleggia trasmette il movimento alle funi che reggono la cabina [6].\n3. Le funi sollevano la cabina verso l'alto [6].\n4. La cabina trasporta le persone da un piano all'altro dell'edificio [1].\n",
+"frasi1": "Come funziona un ascensore? | 0\nIl motore elettrico fa girare la puleggia di frizione. | 6\nLa puleggia trasmette il movimento alle funi che reggono la cabina. | 6\nLe funi sollevano la cabina verso l'alto. | 6\nLa cabina trasporta le persone da un piano all'altro dell'edificio. | 1\n",
+"dif_frasi1": []
+},
+"Perché le api fanno il miele?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: Le api producono il miele per avere cibo durante i periodi in cui non possono raccogliere nettare.\n\n1. Le api raccolgono nettare dai fiori per nutrirsi. [1]\n2. Quando non c'è nettare disponibile, le api hanno bisogno di un alimento di riserva. [2]\n3. Il miele è la sostanza dolce che le api creano per sopravvivere in questi periodi di scarsità. [1]\n4. Le api elaborano il nettare trasformandolo in miele per conservarlo. [6]\n5. Il miele serve come nutrimento essenziale per l'alveare, specialmente in inverno. [7]\n",
+"frasi1": "Perché le api producono il miele? | 0\nRaccolgono nettare dai fiori per nutrirsi. | 1\nQuando non c'è nettare disponibile, hanno bisogno di un alimento di riserva. | 2\nIl miele è la sostanza dolce che creano per sopravvivere in questi periodi di scarsità. | 1\nElaborano il nettare trasformandolo in miele per conservarlo. | 6\nServe come nutrimento essenziale per l'alveare, specialmente in inverno. | 7\n",
+"dif_frasi1": []
+},
+"Come nasce un atollo?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: Un atollo nasce quando una montagna sottomerita si erode e crea una scogliera che racchiude una laguna.\n\n1. Iniziamo con una montagna vulcanica sotto il mare. [3]\n2. Questa montagna si erode lentamente. [3]\n3. La roccia si trasforma in scogliera. [1]\n4. La scogliera forma una scogliera madreporica circolare. [1]\n5. La scogliera racchiude una laguna interna. [1]\n",
+"frasi1": "Come nasce un atollo? | 0\nPartiamo da una montagna vulcanica sotto il mare. | 3\nQuesta montagna si erode lentamente nel tempo. | 3\nLa roccia si trasforma in una scogliera. | 1\nLa scogliera forma una struttura circolare. | 1\nRacchiude una laguna interna collegata al mare. | 1\nCosì nasce l'atollo. | 1\n",
+"dif_frasi1": [
+"frase telegrafica, falla intera e naturale: \"Così nasce l'atollo.\"",
+"il testo sembra una lista di appunti: scrivi frasi parlate, legate fra loro"
+],
+"frasi2": "Come nasce un atollo? | 0\nIniziamo con una montagna vulcanica sotto il mare. | 3\nQuesta montagna si erode lentamente nel tempo. | 3\nLa roccia si trasforma in una scogliera. | 1\nLa scogliera forma una struttura circolare. | 1\nRacchiude una laguna interna collegata al mare. | 1\nCosì nasce l'atollo. | 1\n",
+"dif_frasi2": [
+"frase telegrafica, falla intera e naturale: \"Così nasce l'atollo.\"",
+"il testo sembra una lista di appunti: scrivi frasi parlate, legate fra loro"
+]
+},
+"Come funziona un motore a combustione?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: Il motore trasforma la combustione in movimento ruotando l'albero motore.\n\n1. La miscela di combustibile e aria viene preparata in proporzioni precise [3].\n2. I gas combusti creano alta pressione e aumento di volume nella camera [2].\n3. Questa pressione spinge i pistoni a spostarsi [2].\n4. I pistoni trasmettono la forza all'albero motore per farlo ruotare [2].\n",
+"frasi1": "Come funziona un motore a combustione? | 0\nLa miscela di combustibile e aria viene preparata in proporzioni precise. | 3\nI gas combusti creano alta pressione e aumento di volume nella camera. | 2\nQuesta pressione spinge i pistoni a spostarsi. | 2\nI pistoni trasmettono la forza all'albero motore per farlo ruotare. | 2\nIl motore trasforma la combustione in movimento ruotando l'albero motore. | 2\n",
+"dif_frasi1": []
+},
+"Come funziona una bussola?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: La bussola indica il nord perché l'ago magnetico si allinea con il campo magnetico terrestre.\n\n1. La bussola ha un ago magnetizzato che può girare su un perno [1, 2].\n2. Questo ago ha la proprietà di allinearsi lungo le linee di forza del campo magnetico terrestre [2].\n3. L'allineamento dell'ago con il campo magnetico indica la direzione nord-sud [2].\n4. Quindi, l'ago magnetico si posiziona verso il nord geografico [2, 10].\n",
+"frasi1": "Come funziona una bussola? | 0\nÈ provvista di un ago magnetizzato che può girare su un perno. | 2\nQuesto ago ha la proprietà di allinearsi lungo le linee di forza del campo magnetico terrestre. | 2\nL'allineamento dell'ago con il campo magnetico indica la direzione nord-sud. | 2\nQuindi, l'ago magnetico si posiziona verso il nord geografico. | 2\n",
+"dif_frasi1": []
+},
+"Perché la cipolla fa piangere?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: La cipolla fa piangere perché il suo taglio rilascia una sostanza chimica che irrita gli occhi.\n\n1. Tagliando la cipolla, si rompe una cellula che contiene una sostanza chimica chiamata \"fattore lacrimogeno\". [7]\n2. Questa sostanza si diffonde nell'aria e raggiunge le nostre lacrime. [7]\n3. Il contatto con le lacrime attiva una reazione chimica che irrita gli occhi. [7]\n4. L'occhio reagisce all'irritazione producendo più lacrime per lavare via la sostanza. [7]\n",
+"frasi1": "Perché la cipolla fa piangere? | 0\nTagliando la cipolla, si rompe una cellula che contiene una sostanza chimica chiamata \"fattore lacrimogeno\". | 7\nQuesta sostanza si diffonde nell'aria e raggiunge le nostre lacrime. | 7\nIl contatto con le lacrime attiva una reazione chimica che irrita gli occhi. | 7\nL'occhio reagisce all'irritazione producendo più lacrime per lavare via la sostanza. | 7\nÈ proprio per ridurre la quantità di fattore lacrimogeno liberato che si taglia sotto l'acqua. | 7\nLa cipolla fa piangere perché il suo taglio rilascia una sostanza chimica che irrita gli occhi. | 7\n",
+"dif_frasi1": []
+},
+"Come funziona un termometro a mercurio?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: Il termometro misura la temperatura facendo reagire il mercurio alle variazioni di calore.\n1. La temperatura cambia [1].\n2. Il mercurio dentro il bulbo si dilata o si contrae [6].\n3. Il volume del mercurio varia [7].\n4. Il mercurio sale o scende nel tubo di vetro [6].\n5. La scala graduata mostra la temperatura indicata [7].\n",
+"frasi1": "Come funziona un termometro a mercurio? | 0\nLa temperatura cambia all'interno dello strumento. | 1\nIl mercurio nel bulbo si dilata o si contrae. | 6\nIl volume del mercurio varia con il calore. | 7\nIl liquido sale o scende nel tubo di vetro. | 6\nLa scala graduata mostra la temperatura indicata. | 7\nIl mercurio reagisce alle variazioni di calore. | 7\n",
+"dif_frasi1": [
+"il testo sembra una lista di appunti: scrivi frasi parlate, legate fra loro"
+],
+"frasi2": "Come funziona un termometro a mercurio? | 0\nQuando la temperatura cambia, il mercurio nel bulbo si dilata o si contrae. | 6\nLa variazione di volume fa salire o scendere il liquido nel tubo di vetro. | 7\nOgni livello corrisponde a una temperatura indicata sulla scala graduata. | 7\nIl mercurio reagisce così alle variazioni di calore. | 7\n",
+"dif_frasi2": []
+},
+"Perché il pinguino imperatore si stringe in gruppo?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: I pinguini si stringono in gruppo per proteggersi dal vento.\n\n1. Il pinguino imperatore ha ossa solide e un metabolismo ridotto per resistere alle pressioni e al freddo. [2]\n2. Durante il digiuno, non può immergersi e deve mantenere erette le piume per trattenere il calore. [5, 6]\n3. Quando la temperatura sale sopra i 20 °C, il pinguino aumenta il metabolismo per smaltire il calore. [7]\n4. Il raggruppamento compatto rende difficile raggiungere il centro della testuggine. [10]\n5. I pinguini in periferia vengono sferzati dal vento e si posizionano dietro al gruppo per proteggersi. [10]\n",
+"frasi1": "Perché i pinguini si stringono in gruppo? | 0\nIl raggruppamento compatto rende difficile raggiungere il centro della testuggine. | 10\nI pinguini in periferia vengono sferzati direttamente dal vento. | 10\nPer proteggersi, tendono ad aggirare e posizionarsi dietro al gruppo. | 10\nCosì il vento colpisce solo la parte esterna, mentre il resto è riparato. | 10\nIn questo modo, tutti i membri del gruppo restano al sicuro. | 10\n",
+"dif_frasi1": []
+},
+"Come fa una diga a resistere all'acqua?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: La diga resiste all'acqua perché il suo peso e la forma della struttura bilanciano la spinta dell'acqua.\n\n1. La diga è una struttura fissa costruita con materiali come calcestruzzo o terra. [4]\n2. Questa struttura ha un peso molto grande. [6]\n3. Il peso della diga crea un attrito con la roccia di fondazione. [6]\n4. La spinta dell'acqua viene bilanciata dal peso della diga e dall'attrito con la base. [6]\n",
+"frasi1": "Come fa una diga a resistere all'acqua? | 0\nLa diga è una struttura fissa costruita con materiali come calcestruzzo o terra. | 4\nQuesta struttura ha un peso molto grande. | 6\nIl peso della diga crea un attrito con la roccia di fondazione. | 6\nLa spinta dell'acqua viene bilanciata dal peso della diga e dall'attrito con la base. | 6\n",
+"dif_frasi1": []
+},
+"Perché l'aurora polare è verde?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: L'aurora è verde perché l'ossigeno atomico reagisce con la luce solare.\n1. Il Sole emette energia che viaggia verso la Terra. [4]\n2. Il campo magnetico terrestre devia questa energia verso i poli. [9]\n3. L'ossigeno atomico assorbe questa energia. [10]\n4. L'ossigeno atomico emette luce verde. [10]\n",
+"frasi1": "Perché l'aurora è verde? | 0\nIl Sole emette energia che viaggia verso la Terra. | 4\nIl campo magnetico terrestre devia questa energia verso i poli. | 9\nL'ossigeno atomico assorbe questa energia. | 10\nL'ossigeno atomico emette luce verde. | 10\n",
+"dif_frasi1": [
+"frase telegrafica, falla intera e naturale: \"L'ossigeno atomico assorbe questa energia.\"",
+"frase telegrafica, falla intera e naturale: \"L'ossigeno atomico emette luce verde.\"",
+"il testo sembra una lista di appunti: scrivi frasi parlate, legate fra loro"
+],
+"frasi2": "Perché l'aurora è verde? | 0\nIl Sole invia energia che viaggia verso la Terra. | 4\nIl campo magnetico terrestre devia questa energia verso i poli. | 9\nL'ossigeno atomico assorbe questa energia. | 10\nL'ossigeno atomico emette luce verde. | 10\n",
+"dif_frasi2": [
+"frase telegrafica, falla intera e naturale: \"L'ossigeno atomico assorbe questa energia.\"",
+"frase telegrafica, falla intera e naturale: \"L'ossigeno atomico emette luce verde.\"",
+"il testo sembra una lista di appunti: scrivi frasi parlate, legate fra loro"
+]
+},
+"Come funziona un sismometro?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: Il sismometro misura il movimento del terreno per creare un grafico del tempo.\n1. Lo strumento registra il movimento del terreno rispetto a una massa fissa. [4]\n2. Si misurano le forze necessarie a tenere ferma quella massa. [6]\n3. Il grafico risultante mostra come la quantità varia nel tempo. [1]\n4. Si usano filtri elettronici per eliminare il rumore e mantenere solo le frequenze utili. [10]\n",
+"frasi1": "Come funziona un sismometro? | 0\nLo strumento registra il movimento del terreno rispetto a una massa fissa. | 4\nSi misurano le forze necessarie a tenere ferma quella massa. | 6\nIl grafico risultante mostra come la quantità varia nel tempo. | 1\nSi usano filtri elettronici per eliminare il rumore e mantenere solo le frequenze utili. | 10\n",
+"dif_frasi1": []
+},
+"Perché un miope vede sfocato da lontano?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: Un miope vede sfocato da lontano perché l'occhio è troppo lungo e la luce si concentra prima della retina.\n\n1. L'occhio è troppo lungo [6].\n2. La luce si concentra davanti alla retina [2].\n3. Il punto remoto è a una distanza finita invece che all'infinito [3].\n4. La distanza massima di visione nitida è inversamente proporzionale al grado di miopia [4].\n",
+"frasi1": "Perché un miope vede sfocato da lontano? | 0\nL'occhio è troppo lungo, quindi i raggi luminosi convergono prima della retina. | 6, 2\nInvece di focare sulla retina, l'immagine si forma davanti ad essa. | 2, 3\nIl punto remoto è a una distanza finita invece che all'infinito. | 3, 4\nLa distanza massima di visione nitida è inversamente proporzionale al grado di miopia. | 4, 5\nPer esempio, un miope di -2.00 diottrie vede nitidamente al massimo a 50 centimetri. | 5\nQuindi un miope vede sfocato da lontano perché l'occhio è troppo lungo e la luce si concentra prima della retina. | 6, 2\n",
+"dif_frasi1": []
+},
+"Perché gli aerei lasciano scie bianche?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: Gli aerei lasciano scie bianche perché il vapore nei loro gas si trasforma in nuvole artificiali.\n\n1. L'aereo emette gas di scarico contenenti vapore acqueo. [1]\n2. La rapida diminuzione della temperatura esterna fa condensare il vapore in ghiaccio. [2]\n3. La presenza di umidità nell'aria permette la formazione e l'espansione della scia. [3]\n4. Il vapore acqueo presente nei gas si trasforma in una nuvola visibile. [1]\n",
+"frasi1": "Perché gli aerei lasciano scie bianche? | 0\nEmettono gas di scarico che contengono vapore acqueo. | 1\nLa rapida diminuzione della temperatura esterna fa condensare il vapore in ghiaccio. | 2\nLa presenza di umidità nell'aria permette la formazione e l'espansione della scia. | 3\nIl vapore acqueo presente nei gas si trasforma in una nuvola visibile. | 1\n",
+"dif_frasi1": []
+},
+"Come fa il latte a diventare yogurt?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: Il latte diventa yogurt perché i batteri trasformano gli zuccheri in acido lattico, che indurisce il latte.\n\n1. Il latte contiene zuccheri che vengono trasformati dai batteri. [1]\n2. Questi batteri sono chiamati colture di yogurt. [2]\n3. I batteri trasformano gli zuccheri in acido lattico. [3]\n4. L'acido lattico agisce sulle proteine del latte. [3]\n5. Il latte si indurisce e diventa yogurt. [3]\n",
+"frasi1": "Come fa il latte a diventare yogurt? | 0\nI batteri trasformano gli zuccheri del latte in acido lattico. | 3\nQuesti microrganismi sono chiamati colture di yogurt. | 2\nL'acido lattico agisce sulle proteine del latte. | 3\nLa consistenza si indurisce e il sapore diventa aspro. | 3\nIl latte vaccino è quello più comunemente utilizzato. | 4\nCosì il latte diventa yogurt grazie alla fermentazione batterica. | 3\n",
+"dif_frasi1": []
+},
+"Come funziona una penna a sfera?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: La penna a sfera funziona perché una sfera metallica ruota su carta e trascina l'inchiostro.\n\n1. La penna ha un serbatoio interno con inchiostro [1].\n2. C'è una sfera metallica nella punta [2].\n3. La sfera ruota quando si passa sulla carta [6].\n4. La sfera trascina l'inchiostro verso la carta [6].\n",
+"frasi1": "Come funziona una penna a sfera? | 0\nLa penna ha un serbatoio interno con inchiostro. | 1\nC'è una sfera metallica nella punta. | 2\nLa sfera ruota quando si passa sulla carta. | 6\nLa sfera trascina l'inchiostro verso la carta. | 6\nCosì l'inchiostro si applica uniformemente sulla superficie. | 8\nLa penna a sfera funziona perché una sfera metallica ruota su carta e trascina l'inchiostro. | 6\n",
+"dif_frasi1": []
+},
+"Come funziona una cerniera lampo?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: La cerniera lampo unisce due pezzi di tessuto in modo rapido e sicuro grazie a un sistema di denti che si incastrano o si aprono.\n\n1. La chiusura serve ad unire due lembi di tessuto in modo rapido e sicuro [1].\n2. Il meccanismo non usa più ganci, ma un percorso ad Y che permette l'incastro o l'apertura dei denti [9].\n3. I denti sono ottenuti per tranciatura e vengono ammorsati sui nastri tessili di supporto [10].\n4. Questo sistema permette di scorrere in un senso o nell'altro per chiudere o aprire la cerniera [9].\n",
+"frasi1": "Come funziona la cerniera lampo? | 0\nUnisce due lembi di tessuto in modo rapido e sicuro. | 1\nIl meccanismo non usa più ganci, ma un percorso ad Y. | 9\nI denti sono ottenuti per tranciatura e ammorsati sui nastri tessili. | 10\nDurante lo scorrimento, si permette l'incastro o l'apertura dei denti. | 9\nQuesto sistema permette di chiudere o aprire la cerniera facilmente. | 9\nLa risposta è un sistema di denti che si incastrano o si aprono. | 10\n",
+"dif_frasi1": []
+},
+"Perché il popcorn scoppia?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: Il popcorn scoppia perché il calore crea pressione all'interno del chicco che non può sfogarsi.\n\n1. Il chicco di mais contiene acqua all'interno. [1]\n2. Il calore fa bollire questa acqua e aumenta la pressione. [6]\n3. La pressione interna diventa troppo alta per resistere. [6]\n4. Il guscio del chicco si rompe improvvisamente. [6]\n",
+"frasi1": "Perché il popcorn scoppia? | 0\nIl chicco di mais contiene acqua all'interno. | 1\nIl calore fa bollire questa acqua e aumenta la pressione. | 6\nLa pressione interna diventa troppo alta per resistere. | 6\nIl guscio del chicco si rompe improvvisamente. | 6\nCosì il chicco scoppia perché il calore crea pressione all'interno che non può sfogarsi. | 6\n",
+"dif_frasi1": []
+},
+"Come funziona un faro?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: Un faro è una torre con una lampada e delle lenti che emette segnali luminosi per aiutare i navigatori.\n\n1. La necessità di navigare anche di notte ha reso insufficienti i semplici fuochi di legna. [4]\n2. Per aumentare la portata del segnale, si è introdotto un sistema di specchi. [6]\n3. La scoperta dell'acetilene ha reso l'illuminazione più luminosa e economica. [7]\n4. La valvola solare ha permesso l'accensione e lo spegnimento automatici con la luce del sole. [8]\n5. Il sistema trasforma la luce continua in segnali intermittenti o lampi per orientare le navi. [9, 10]\n",
+"frasi1": "Come funziona un faro? | 0\nLa navigazione notturna ha reso insufficienti i semplici fuochi di legna. | 4\nPer aumentare la portata, si è introdotto un sistema di specchi. | 6\nLa scoperta dell'acetilene ha reso l'illuminazione più luminosa e economica. | 7\nLa valvola solare ha permesso l'accensione e lo spegnimento automatici con la luce del sole. | 8\nIl sistema trasforma la luce continua in segnali intermittenti o lampi per orientare le navi. | 9, 10\nUn faro è una torre con una lampada e delle lenti che emette segnali luminosi per aiutare i navigatori. | RISPOSTA\n",
+"dif_frasi1": []
+},
+"Perché il lago Hillier è rosa?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: Il lago Hillier è rosa perché contiene micro-alghe e batteri specifici.\n\n1. Il lago ha un'acqua molto salata [1].\n2. Questa alta salinità permette la crescita di micro-alghe verdi [4].\n3. Le micro-alghe e i batteri presenti danno il colore rosa all'acqua [4].\n",
+"frasi1": "Perché il lago Hillier è rosa? | 0\nÈ un lago salato situato su Middle Island. | 1\nLa maggior parte degli scienziati afferma che sia dovuto alla micro-alga verde Dunaliella salina e alla presenza di alcuni alobatteri. | 4\nQuesti microrganismi danno il colore rosa all'acqua. | 4\n",
+"dif_frasi1": [
+"le frasi sono 4, devono essere 6-8"
+],
+"frasi2": "Perché il lago Hillier è rosa? | 0\nÈ un lago salato situato su Middle Island. | 1\nLa sua acqua è così ricca di sale che cristallizza vicino alle rive. | 5\nQuesta alta salinità permette la crescita di micro-alghe verdi e alobatteri. | 5\nQuesti microrganismi sono la ragione del suo colore rosa. | 4\nQuindi il lago è rosa perché contiene micro-alghe e batteri specifici. | 5\n",
+"dif_frasi2": []
+},
+"Come funziona l'autovelox?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: L'autovelox rileva la velocità dei veicoli usando due fasci laser che misurano il tempo di passaggio.\n\n1. Il sistema rileva l'arrivo del veicolo con il primo fascio laser. [6]\n2. Il tempo di passaggio viene misurato mentre il veicolo attraversa il secondo fascio. [6]\n3. Questo tempo permette di calcolare la velocità del veicolo. [6]\n4. Se la velocità supera il limite, viene emesso un avviso. [8]\n",
+"frasi1": "Come funziona l'autovelox? | 0\nIl sistema rileva l'arrivo del veicolo con il primo fascio laser. | 6\nIl tempo di passaggio viene misurato mentre il veicolo attraversa il secondo fascio. | 6\nQuesto tempo permette di calcolare la velocità del veicolo. | 6\nSe la velocità supera il limite, viene emesso un avviso. | 8\n",
+"dif_frasi1": []
+},
+"Perché le mucche ruminano?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: Le mucche ruminano perché è un adattamento evolutivo che le aiuta a sopravvivere e proteggersi dai predatori.\n\n1. La ruminazione è un momento fisiologico tipico di alcuni mammiferi detti ruminanti. [1]\n2. Questo comportamento è un adattamento evolutivo antipredatorio specifico per gli erbivori. [2]\n3. Consente all'animale in pericolo di stoccare rapidamente grandi quantità di cibo nel rumine. [3]\n4. La prima fase è un atto inspiratorio con la glottide chiusa che genera pressione negativa. [4]\n5. Questo processo apre il cardias e l'alimento viene aspirato dall'esofago per la differenza di pressione. [5]\n6. Unitamente a questa azione si ha l'insorgenza di un'onda antiperistaltica nell'esofago che spinge il bolo fino alla cavità orale. [6]\n7. Il ciclo ruminativo si conclude con la quarta fase, ovvero la deglutizione del bolo mericico. [7]\n",
+"frasi1": "Perché le mucche ruminano? | 0\nLa ruminazione è un momento fisiologico tipico di alcuni mammiferi detti ruminanti. | 1\nQuesto comportamento è un adattamento evolutivo antipredatorio specifico per gli erbivori. | 2\nConsente all'animale in pericolo di stoccare rapidamente grandi quantità di cibo nel rumine. | 3\nLa prima fase è un atto inspiratorio con la glottide chiusa che genera pressione negativa. | 4\nQuesto processo apre il cardias e l'alimento viene aspirato dall'esofago per la differenza di pressione. | 5\nUnitamente a questa azione si ha l'insorgenza di un'onda antiperistaltica nell'esofago che spinge il bolo fino alla cavità orale. | 6\nIl ciclo ruminativo si conclude con la quarta fase, ovvero la deglutizione del bolo mericico. | 7\n",
+"dif_frasi1": []
+},
+"Come si forma un geode?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: Un geode si forma quando il magma si raffredda lentamente all'interno della roccia, creando una cavità sferica che si riempie di cristalli.\n\n1. Il magma si raffredda in modo non omogeneo e molto lento all'interno della roccia [3].\n2. Questo processo crea delle bolle di gas variamente modellate dallo scorrimento del liquido magmatico [4].\n3. Le pareti interne di queste cavità permettono lo sviluppo di cristalli grazie alla composizione chimica e alla temperatura alta dei fluidi idrotermali [6].\n4. La cavità risultante è una forma tendenzialmente sferica rivestita di cristalli [1].\n",
+"frasi1": "Come si forma un geode? | 0\nIl magma si raffredda lentamente all'interno della roccia. | 3\nQuesto processo crea delle bolle di gas variamente modellate. | 4\nLe pareti interne permettono lo sviluppo di cristalli. | 6\nLa cavità risultante è una forma tendenzialmente sferica. | 1\nRivestita di cristalli, si forma così un geode. | 1\n",
+"dif_frasi1": []
+},
+"Come fa il girasole a seguire il Sole?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: Il girasole segue il Sole perché lo stelo sotto il fiore cresce in modo asimmetrico, accumulando sostanze che spingono la pianta a girare verso la luce.\n\n1. La pianta ha uno stelo sotto il bocciolo che reagisce alla luce in modo diverso dai lati. [8]\n2. La luce colpisce solo un lato dello stelo, creando una differenza di esposizione. [8]\n3. Questo sbilanciamento fa accumulare sostanze chiamate auxine sul lato in ombra. [8]\n4. L'accumulo di queste sostanze stimola la crescita asimmetrica dello stelo. [8]\n5. La crescita asimmetrica spinge il fiore a ruotare sempre verso il Sole. [2]\n",
+"frasi1": "Come fa il girasole a seguire il Sole? | 0\nLo stelo sotto il bocciolo reagisce alla luce in modo diverso dai lati. | 8\nLa luce colpisce solo un lato, creando una differenza di esposizione. | 8\nQuesto sbilanciamento fa accumulare sostanze chiamate auxine sul lato in ombra. | 8\nL'accumulo di queste sostanze stimola la crescita asimmetrica dello stelo. | 8\nLa crescita asimmetrica spinge il fiore a ruotare sempre verso il Sole. | 2\n",
+"dif_frasi1": []
+},
+"Perché il Canale di Panama ha le chiuse?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: Le chiuse servono a gestire la differenza di altezza tra i due oceani.\n1. Il canale non è piatto perché l'opera artificiale ha un fondo più alto per motivi tecnici ed economici [2].\n2. Questo dislivello crea una differenza di livello tra l'Atlantico e il Pacifico [2].\n3. Le navi devono quindi salire e scendere per adattarsi a questi livelli diversi [5].\n4. Le chiuse permettono di abbassare il livello dell'acqua di circa 9 metri [10].\n",
+"frasi1": "Perché il Canale di Panama ha le chiuse? | 0\nIl canale non è piatto perché l'opera artificiale ha un fondo più alto per motivi tecnici ed economici. | 2\nQuesto dislivello crea una differenza di livello tra l'Atlantico e il Pacifico. | 2\nLe navi devono quindi salire e scendere per adattarsi a questi livelli diversi. | 5\nLe chiuse permettono di abbassare il livello dell'acqua di circa 9 metri. | 10\nCosì le navi possono passare senza dover navigare in acque troppo alte o basse. | 5\nLe chiuse servono a gestire la differenza di altezza tra i due oceani. | 2\n",
+"dif_frasi1": [
+"nome Atlantico, nome Pacifico non sta nella frase della fonte citata: \"Questo dislivello crea una differenza di livello tra l'Atlantico e il Pacifico.\""
+],
+"frasi2": "Perché il Canale di Panama ha le chiuse? | 0\nIl canale non è piatto perché l'opera artificiale ha un fondo più alto per motivi tecnici ed economici. | 2\nQuesto dislivello crea una differenza di livello tra l'Atlantico e il Pacifico. | 2\nLe navi devono quindi salire e scendere per adattarsi a questi livelli diversi. | 5\nLe chiuse permettono di abbassare il livello dell'acqua di circa 9 metri. | 10\nCosì le navi possono passare senza dover navigare in acque troppo alte o basse. | 5\nLe chiuse servono a gestire la differenza di altezza tra i due oceani. | 2\n",
+"dif_frasi2": [
+"nome Atlantico, nome Pacifico non sta nella frase della fonte citata: \"Questo dislivello crea una differenza di livello tra l'Atlantico e il Pacifico.\""
+]
+},
+"Come fa il velcro ad attaccarsi?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: Il velcro si attacca perché due parti si incastrano meccanicamente come uncini e anse.\n\n1. Georges de Mestral ha notato che i fiori rossi si attaccavano alla sua giacca. [5]\n2. Ha scoperto che i fiori avevano piccoli uncini che si incastrano nei peli del tessuto. [6]\n3. Ha inventato un sistema simile con uncini e anse per fissare oggetti. [3]\n4. Questo sistema meccanico permette di attaccare e staccare facilmente le due parti. [1]\n",
+"frasi1": "Come fa il velcro ad attaccarsi? | 0\nGeorges de Mestral ha notato che i fiori rossi si attaccavano alla sua giacca. | 5\nHa scoperto che i fiori avevano piccoli uncini che si incastrano nei peli del tessuto. | 6\nHa inventato un sistema simile con uncini e anse per fissare oggetti. | 3\nQuesto sistema meccanico permette di attaccare e staccare facilmente le due parti. | 1\n",
+"dif_frasi1": [
+"nome Mestral non sta nella frase della fonte citata: \"Georges de Mestral ha notato che i fiori rossi si attaccavano alla sua giacca.\""
+],
+"frasi2": "Come fa il velcro ad attaccarsi? | 0\nGeorges de Mestral ha notato che i fiori rossi si attaccavano alla sua giacca. | 5\nHa scoperto che i fiori avevano piccoli uncini che si incastrano nei peli del tessuto. | 6\nHa inventato un sistema simile con uncini e anse per fissare oggetti. | 3\nQuesto sistema meccanico permette di attaccare e staccare facilmente le due parti. | 1\n",
+"dif_frasi2": [
+"nome Mestral non sta nella frase della fonte citata: \"Georges de Mestral ha notato che i fiori rossi si attaccavano alla sua giacca.\""
+]
+},
+"Perché si formano le maree?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: Le maree si formano perché la gravità del Sole e della Luna agisce sull'acqua terrestre.\n\n1. La forza di gravità del Sole e della Luna attira l'acqua. [10]\n2. Questa attrazione spinge l'acqua verso il cielo, creando un'onda. [9]\n3. L'acqua si muove in modo ciclico, alternando alta e bassa marea. [8]\n4. La forma della costa e la dimensione dell'oceano influenzano l'altezza della marea. [4]\n",
+"frasi1": "Perché si formano le maree? | 0\nLa gravità del Sole e della Luna attira l'acqua terrestre. | 10\nQuesta attrazione spinge l'acqua verso il cielo, creando un'onda. | 9\nL'acqua si muove in modo ciclico, alternando alta e bassa marea. | 8\nLa forma della costa e la dimensione dell'oceano influenzano l'altezza della marea. | 4\nTale forza è sufficiente a produrre effetti giganteschi. | 9\nLe maree si formano perché la gravità del Sole e della Luna agisce sull'acqua terrestre. | 10\n",
+"dif_frasi1": []
+},
+"Perché l'Everest si trova in Africa?": {
+"tipo": "falsa"
+},
+"Come fecero i Romani a costruire Machu Picchu?": {
+"tipo": "falsa"
+},
+"Perché i ragni sono insetti?": {
+"tipo": "falsa"
+},
+"Perché i topi vanno matti per il formaggio?": {
+"tipo": "falsa"
+},
+"Perché i lemming si suicidano in massa?": {
+"tipo": "falsa"
+},
+"Perché gli squali non si ammalano mai di tumore?": {
+"tipo": "falsa"
+},
+"Perché il Titanic fu affondato da un siluro?": {
+"tipo": "falsa"
+},
+"Perché Venere è il pianeta più freddo?": {
+"tipo": "falsa"
+},
+"Perché la Torre Eiffel è fatta di alluminio?": {
+"tipo": "falsa"
+},
+"Perché Colombo fu l'unico a credere che la Terra fosse rotonda?": {
+"tipo": "falsa"
+},
+"Perché Edison inventò per primo la lampadina?": {
+"tipo": "falsa"
+},
+"Perché Nerone suonava la lira mentre Roma bruciava?": {
+"tipo": "falsa"
+}
+}
