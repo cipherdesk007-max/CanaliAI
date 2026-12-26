@@ -325,7 +325,7 @@ final class AppStore: ObservableObject {
     }
 
     /// Perche' l'ultimo `createProject` ha restituito nil (testo pronto per l'utente).
-    private(set) var createFailure = ""
+    var createFailure = ""
     /// La domanda a cui le fonti non rispondevano: se in chat arriva un link o un testo si riparte da li'.
     var senzaFonti: String?
     /// Argomenti senza fonti (o scritti male) in questa sessione: l'autopilota ne prova un altro invece di fermarsi.

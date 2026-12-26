@@ -33,5 +33,6 @@ do {   // la stessa figura non torna mai uguale: cambiano lato e distanza, non p
 }
 await provaGiro()
 await provaTreShort()
+await provaTestoTuo()
 print(no == 0 ? "GIRO: \(si) prove riuscite" : "KO \(no) prove fallite, \(si) riuscite")
 exit(no == 0 ? 0 : 1)

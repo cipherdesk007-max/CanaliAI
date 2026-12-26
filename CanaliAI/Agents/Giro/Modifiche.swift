@@ -76,6 +76,11 @@ extension Compilatore {
                 note.append("L'immagine \(m.id) ora parte su \"\(p)\".")
             }
         } }
+        // una cifra nuova porta con se' la sua scheda
+        for k in x.frasi.first(where: { $0.id == id })?.fatti ?? [] {
+            guard let n = schede.first(where: { $0.id == k })?.perLaScena else { continue }
+            if let i = x.fatti.firstIndex(where: { $0.id == k }) { x.fatti[i] = n } else { x.fatti.append(n) }
+        }
         return verificata(x).map { ($0, note) }
     }
 

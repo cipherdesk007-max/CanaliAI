@@ -22,6 +22,7 @@ struct SchedaGiroSection: View {
             if let a = schede.avviso[projectId] { Label(a, systemImage: "exclamationmark.triangle").font(.footnote).foregroundStyle(.orange) }
             if let l = lavoro, let s = l.scena {
                 Text(s.risposta).font(.subheadline)
+                if l.tuo == true { Label("Il testo e' tuo, parola per parola: i fatti non li ho controllati. Il pilota automatico non pubblica questo video.", systemImage: "person.text.rectangle").font(.footnote).foregroundStyle(.orange) }
                 if l.forzata == true { Label("Nelle fonti non ho trovato conferma di questa domanda: hai scelto tu di andare avanti. Il pilota automatico non pubblica questo video.", systemImage: "hand.raised").font(.footnote).foregroundStyle(.orange) }
                 if let k = l.immaginiSemplici, !k.isEmpty { Label("\(k.count) frasi hanno un'immagine semplice, segnate qui sotto: non so ancora far vedere bene questa cosa mentre succede. Puoi cambiarle o andare avanti cosi'. Il pilota automatico non pubblica questo video.", systemImage: "photo.badge.exclamationmark").font(.footnote).foregroundStyle(.orange) }
                 ForEach(s.atti, id: \.id) { a in
@@ -54,7 +55,8 @@ struct SchedaGiroSection: View {
         VStack(alignment: .leading, spacing: 6) {
             Button { frase = FraseScelta(id: f.id, testo: f.testo) } label: { Text(f.testo).frame(maxWidth: .infinity, alignment: .leading) }.buttonStyle(.plain)
             let usate = (l.schede ?? []).filter { (l.citate?[f.id] ?? []).contains($0.id) }
-            if !usate.isEmpty {
+            if l.tuo == true { Text("Da dove viene: testo tuo").font(.caption).foregroundStyle(.secondary) }
+            else if !usate.isEmpty {
                 DisclosureGroup("Da dove viene") {
                     ForEach(usate) { s in
                         VStack(alignment: .leading) {
@@ -148,7 +150,7 @@ struct CambiaFraseView: View {
         NavigationStack {
             Form {
                 TextField("Frase", text: $testo, axis: .vertical).lineLimit(2...5)
-                Text("I numeri devono essere quelli delle fonti. Una frase scritta da te resta \"da controllare\" finche' non la confermi.").font(.footnote).foregroundStyle(.secondary)
+                Text(store.cartellaGiro(projectId)?.lavoro?.tuo == true ? "Il testo e' tuo: anche i numeri valgono come li scrivi. Al massimo 20 parole, 14 nella prima frase." : "I numeri devono essere quelli delle fonti. Una frase scritta da te resta \"da controllare\" finche' non la confermi.").font(.footnote).foregroundStyle(.secondary)
                 Button("Salva") { let t = testo; chiudi(); Task { await store.cambiaFrase(projectId, frase, t) } }.disabled(store.working)
             }
             .navigationTitle("Cambia la frase").navigationBarTitleDisplayMode(.inline)

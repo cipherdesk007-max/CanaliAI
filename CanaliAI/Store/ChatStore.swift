@@ -61,7 +61,9 @@ final class ChatStore: ObservableObject {
         set { pagine[ContestoChat.conversazione ?? Conversazione.generale] = newValue }
     }
     /// La domanda per cui aspetto un link o un testo, conversazione per conversazione.
-    private var attesaFonte: [UUID: (domanda: String, canale: String, quando: Date)] = [:]
+    var attesaFonte: [UUID: (domanda: String, canale: String, quando: Date)] = [:]
+    /// Un testo tuo di cui ho chiesto che farne (testo nil = aspetto che lo incolli).
+    var testoInAttesa: [UUID: (testo: String?, comando: String, quando: Date)] = [:]
     private let url = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("canaliai-chat.json")
 
     init() {
@@ -224,6 +226,13 @@ final class ChatStore: ObservableObject {
         return true
     }
 
+    /// Un testo incollato usato come fonte, non letto.
+    func videoDallaFonte(_ testo: String, domanda: String, detto: String, store: AppStore) async {
+        guard let u = URL(string: FonteMandata.incollato) else { return }
+        pages = [.init(url: u, title: "Testo incollato da te", text: testo, isVideo: false)]
+        await perform(.init(name: "crea_short", topic: domanda), store: store, said: detto)
+    }
+
     // MARK: azioni
 
     func perform(_ a: ChatBrain.Action, store: AppStore, said: String = "") async {
@@ -282,6 +291,7 @@ final class ChatStore: ObservableObject {
             } else {
                 post("Il rendering non e' riuscito: \(p.lastError ?? "errore sconosciuto"). Riprovo se me lo chiedi; il registro e' in \(Cartella.inFile).")
             }
+        case CopioneMio.azione: await creaCopione(a, canale: channel(), detto: said, store: store)
         case "crea_storia":
             corrente?.azione = a
             if !store.libero { rimanda(a, detto: said, "Sto lavorando (\(store.busy ?? "autopilota")): la storia e' in coda, la faccio appena finisco."); return }

@@ -161,6 +161,17 @@ enum Keychain {
         update(p); ChatStore.shared.chiudi(s, ok: true, progetto: p.id)
         return p
     }
+    // il testo scritto dalla persona: la misura vera sta in Agents/Giro/TestoTuo.swift (prove in tools/prove/giro)
+    var dalTesto: [(titolo: String, testo: String)] = []
+    func misuraTesto(_ t: String) -> CopioneMio.Misura {
+        let w = t.split(whereSeparator: \.isWhitespace), s = w.count * 2 / 5
+        return .init(secondi: s, corto: s < 20, lungo: s > 50, parti: s > 50 ? [w.prefix(w.count / 2).joined(separator: " "), w.dropFirst(w.count / 2).joined(separator: " ")] : [])
+    }
+    func creaDalTesto(channel c: Channel, testo: String, titolo: String? = nil) async -> VideoProject? {
+        var p = VideoProject(channelId: c.id, topic: titolo ?? "x"); p.youtubeTitle = titolo ?? "x"; p.giro = true; p.factsChecked = false
+        p.shots = ScriptParser.splitSentences(testo).map { Shot(narration: $0) }
+        dalTesto.append((titolo ?? "", testo)); update(p); return p
+    }
     var inRendering: Task<Void, Never>?
     func fermaRendering() -> Bool { guard let t = inRendering, !t.isCancelled else { return false }; t.cancel(); return true }
     func presentaScheda(_ p: VideoProject, chat: ChatStore) async { chat.post("La scheda e' pronta", projectId: p.id) }

@@ -41,6 +41,8 @@ struct Giro: Sendable {
         var metodo: Int? = 2
         /// Hai letto "non trovo conferma" e hai scelto di andare avanti lo stesso: per questo video niente pilota automatico.
         var forzata: Bool? = nil
+        /// Il testo l'hai scritto tu: le parole non si toccano e i fatti non li ha controllati nessuno. Niente pilota automatico.
+        var tuo: Bool? = nil
         var portaPassata: Bool? = nil, catena: String? = nil, frasi: [FraseDetta]? = nil, controllate: Bool? = nil
         /// Le frasi per cui il catalogo non ha un soggetto adatto: resta l'immagine di prima.
         var senzaImmagine: [String]? = nil
@@ -48,7 +50,7 @@ struct Giro: Sendable {
         var immaginiSemplici: [String: String]? = nil
         /// Ogni frase con un fatto poggia su una frase della fonte ed e' passata al controllo.
         var fattiProvati: Bool {
-            guard forzata != true, let s = scena, let c = citate, let d = dubbi, d.isEmpty, !s.frasi.isEmpty else { return false }
+            guard forzata != true, tuo != true, let s = scena, let c = citate, let d = dubbi, d.isEmpty, !s.frasi.isEmpty else { return false }
             return s.frasi.allSatisfy { Giro.dice($0.testo).isEmpty || !(c[$0.id] ?? []).isEmpty }
         }
         /// Fatti provati e immagini che fanno vedere la cosa mentre succede: solo cosi' il pilota automatico puo' pubblicare.
@@ -94,9 +96,23 @@ struct Giro: Sendable {
 
     /// Prima di accendere il modello: se ne' la domanda ne' le voci lette parlano di qualcosa che sappiamo mostrare, ci si ferma qui.
     func soggetto(_ l: Lavoro) throws {
-        let suoi = catalogo.scelti(l.domanda), c = suoi.isEmpty ? catalogo.scelti(Set(l.fonti.map(\.titolo)).joined(separator: " ")) : suoi
-        if c.isEmpty { throw ErroreGiro.nonSo(catalogo.nonSo(cosa(l.domanda))) }
+        let suoi = chiesti(l), c = suoi.isEmpty ? catalogo.scelti(Set(l.fonti.map(\.titolo)).joined(separator: " ")) : suoi
+        if c.isEmpty { throw ErroreGiro.nonSo(catalogo.nonSo(cosa(l))) }
         // lo sappiamo solo guardare da vicino: si scrive lo stesso, e la scheda dira' quali immagini sono semplici
+    }
+    /// Il soggetto lo dice la domanda. In un testo scritto da te la prima frase puo' non nominarlo: allora valgono quelli detti in almeno due frasi, non uno nominato di passaggio.
+    func chiesti(_ l: Lavoro) -> [String] {
+        let a = catalogo.scelti(l.domanda)
+        guard l.tuo == true, a.isEmpty else { return a }
+        let f = (l.frasi ?? []).map(\.testo), dette = f.map { Set(catalogo.adatti($0)) }
+        return catalogo.scelti(f.joined(separator: " ")).filter { n in dette.filter { $0.contains(n) }.count >= 2 }
+    }
+    private func cosa(_ l: Lavoro) -> String {
+        guard l.tuo == true else { return cosa(l.domanda) }
+        let f = (l.frasi ?? []).map { Grounding.keywords($0.testo) }, tutte = f.joined().reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }
+        func volte(_ k: String) -> Int { f.filter { $0.contains(k) }.count }
+        // quella detta in piu' frasi; a pari merito la prima
+        return tutte.enumerated().max { volte($0.element) != volte($1.element) ? volte($0.element) < volte($1.element) : $0.offset > $1.offset }?.element ?? cosa(l.domanda)
     }
     /// "Come si forma la grandine?": la cosa e' la grandine, non "forma".
     func cosa(_ domanda: String) -> String {

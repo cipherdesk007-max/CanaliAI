@@ -166,7 +166,7 @@
         "type": "string",
         "minLength": 8,
         "maxLength": 300,
-        "pattern": "^https://"
+        "pattern": "^(?:https://|incollato:testo$|testo tuo$)"
        },
        "verifica": {
         "enum": [

@@ -88,6 +88,7 @@ struct ChannelSettingsView: View {
     let channelId: UUID
     @State private var c = Channel(title: "")
     @State private var topic = ""
+    @State private var testoMio = ""
     @State private var voices: [AVSpeechSynthesisVoice] = []
     @State private var openProject: VideoProject?
     @State private var browser: BrowserLink?
@@ -168,6 +169,14 @@ struct ChannelSettingsView: View {
                     Task { openProject = await store.createProject(channel: c, topic: topic, kind: .short) }
                 } label: { Label("Crea uno Short", systemImage: "wand.and.stars") }
                 .disabled(store.working)
+                DisclosureGroup("Ho gia' il mio testo") {
+                    TextField("Incolla qui il testo: lo leggo parola per parola", text: $testoMio, axis: .vertical).lineLimit(3...10)
+                    Button {
+                        saveSettings()
+                        Task { if let p = await store.creaDalTesto(channel: c, testo: testoMio) { testoMio = ""; openProject = p } }
+                    } label: { Label("Fai lo Short con questo testo", systemImage: "text.quote") }
+                    .disabled(store.working || testoMio.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                }
                 Button {
                     saveSettings()
                     Task { openProject = await store.createProject(channel: c, topic: topic, kind: .long) }
