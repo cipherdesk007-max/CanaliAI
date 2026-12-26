@@ -1,6 +1,6 @@
 {
  "versione": 1,
- "impronta": "8b90061bcf3e1946",
+ "impronta": "44a9c447e56b4757",
  "piani": {
   "intero": {
    "copre": 0.25
@@ -1139,6 +1139,410 @@
      "pieghe un poco piu profonde del vero",
      "pochi vasi e un solo nervo, ingranditi",
      "colori della polpa scelti per distinguere gli strati"
+    ],
+    "fonti": [],
+    "controllata": null
+   }
+  },
+  "terreno_a_strati_con_pali": {
+   "stato": "pronto",
+   "unita": "m",
+   "scala_vera": true,
+   "tinta_su": "lo strato o i pali nominati",
+   "parametri": {
+    "modello": {
+     "tipo": "scelta",
+     "valori": [
+      "ponte_di_rialto",
+      "palazzo"
+     ],
+     "predefinito": "ponte_di_rialto"
+    }
+   },
+   "modelli": {
+    "ponte_di_rialto": {},
+    "palazzo": {}
+   },
+   "parti": {
+    "insieme": {
+     "dice": "tutto, dall'opera all'argilla",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {}
+     }
+    },
+    "opera": {
+     "dice": "l'opera sopra l'acqua",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "accende": {}
+     }
+    },
+    "acqua": {
+     "dice": "l'acqua",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "accende": {}
+     }
+    },
+    "fango": {
+     "dice": "il fango molle",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "accende": {}
+     }
+    },
+    "argilla": {
+     "dice": "lo strato compatto sotto",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "accende": {}
+     }
+    },
+    "pali": {
+     "dice": "i pali piantati",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "accende": {},
+      "riempie": {
+       "livello": {
+        "tipo": "numero",
+        "min": 0,
+        "max": 1,
+        "predefinito": 1,
+        "unita": ""
+       }
+      },
+      "attraversa": {}
+     }
+    },
+    "palo": {
+     "dice": "un palo solo, con il maglio che lo batte",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "batte": {}
+     }
+    },
+    "blocco": {
+     "dice": "un blocco di pietra senza pali sotto",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "immerge": {}
+     }
+    }
+   },
+   "stati": {
+    "quanti": {
+     "tipo": "numero",
+     "min": 0,
+     "max": 1,
+     "predefinito": 1,
+     "unita": ""
+    },
+    "taglio": {
+     "tipo": "numero",
+     "min": 0,
+     "max": 1,
+     "predefinito": 0,
+     "unita": ""
+    }
+   },
+   "piani": [
+    "intero",
+    "medio",
+    "macro",
+    "sezione",
+    "panorama"
+   ],
+   "ambienti": {
+    "luogo": [
+     "luogo_giorno",
+     "luogo_tramonto"
+    ],
+    "vuoto": [
+     "studio_nero",
+     "studio_freddo",
+     "studio_caldo"
+    ]
+   },
+   "ancore": [
+    "insieme",
+    "opera",
+    "acqua",
+    "fango",
+    "argilla",
+    "pali",
+    "palo",
+    "blocco"
+   ],
+   "misure": {
+    "opera": {
+     "unita": "m",
+     "decimali": 0
+    }
+   },
+   "esagera": {},
+   "non_sa": [
+    "persone e barche",
+    "scavi e cantieri",
+    "ponti moderni in ferro"
+   ],
+   "dice": "un'opera pesante appoggiata su pali di legno piantati nel fango, vista sopra e sotto l'acqua",
+   "parole": [
+    "ponte",
+    "rialto",
+    "venezia",
+    "pali",
+    "fondamenta",
+    "laguna",
+    "fango",
+    "argilla",
+    "palazzo"
+   ],
+   "scheda_visiva": {
+    "semplificato": [
+     "spessori degli strati tipici della laguna, non misurati in quel punto",
+     "pali piu radi e un poco piu grossi del vero",
+     "zattera di fondazione in un solo pezzo"
+    ],
+    "fonti": [],
+    "controllata": null
+   }
+  },
+  "legno": {
+   "stato": "pronto",
+   "unita": "cm",
+   "scala_vera": false,
+   "tinta_su": "la parte nominata",
+   "parametri": {
+    "specie": {
+     "tipo": "scelta",
+     "valori": [
+      "ontano",
+      "larice",
+      "rovere"
+     ],
+     "predefinito": "ontano"
+    },
+    "altra": {
+     "tipo": "scelta",
+     "valori": [
+      "nessuna",
+      "ontano",
+      "larice",
+      "rovere"
+     ],
+     "predefinito": "nessuna"
+    }
+   },
+   "modelli": {},
+   "parti": {
+    "insieme": {
+     "dice": "il tronco intero",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {}
+     }
+    },
+    "anelli": {
+     "dice": "gli anelli di crescita, sulla faccia tagliata",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "accende": {}
+     }
+    },
+    "funghi": {
+     "dice": "i funghi che lo mangiano",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "riempie": {
+       "livello": {
+        "tipo": "numero",
+        "min": 0,
+        "max": 1,
+        "predefinito": 1,
+        "unita": ""
+       }
+      },
+      "svuota": {
+       "livello": {
+        "tipo": "numero",
+        "min": 0,
+        "max": 1,
+        "predefinito": 0,
+        "unita": ""
+       }
+      }
+     }
+    },
+    "fango": {
+     "dice": "il fango che chiude il legno",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "riempie": {
+       "livello": {
+        "tipo": "numero",
+        "min": 0,
+        "max": 1,
+        "predefinito": 1,
+        "unita": ""
+       }
+      }
+     }
+    },
+    "ossigeno": {
+     "dice": "bollicine d'ossigeno nell'acqua",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "scorre": {},
+      "riempie": {
+       "livello": {
+        "tipo": "numero",
+        "min": 0,
+        "max": 1,
+        "predefinito": 1,
+        "unita": ""
+       }
+      }
+     }
+    },
+    "prelievo": {
+     "dice": "un campione sottile tirato fuori dal legno",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "apre": {}
+     }
+    },
+    "fibre": {
+     "dice": "le celle del legno al microscopio",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "accende": {}
+     }
+    },
+    "batteri": {
+     "dice": "batteri dentro le celle",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "riempie": {
+       "livello": {
+        "tipo": "numero",
+        "min": 0,
+        "max": 1,
+        "predefinito": 1,
+        "unita": ""
+       }
+      }
+     }
+    }
+   },
+   "stati": {
+    "funghi": {
+     "tipo": "numero",
+     "min": 0,
+     "max": 1,
+     "predefinito": 0,
+     "unita": ""
+    },
+    "fango": {
+     "tipo": "numero",
+     "min": 0,
+     "max": 1,
+     "predefinito": 0,
+     "unita": ""
+    },
+    "ossigeno": {
+     "tipo": "numero",
+     "min": 0,
+     "max": 1,
+     "predefinito": 0,
+     "unita": ""
+    },
+    "batteri": {
+     "tipo": "numero",
+     "min": 0,
+     "max": 1,
+     "predefinito": 0,
+     "unita": ""
+    }
+   },
+   "piani": [
+    "intero",
+    "medio",
+    "macro",
+    "sezione"
+   ],
+   "ambienti": {
+    "vuoto": [
+     "studio_nero",
+     "studio_freddo",
+     "studio_caldo"
+    ]
+   },
+   "ancore": [
+    "insieme",
+    "anelli",
+    "funghi",
+    "fango",
+    "ossigeno",
+    "prelievo",
+    "fibre",
+    "batteri"
+   ],
+   "misure": {},
+   "esagera": {},
+   "non_sa": [
+    "alberi vivi con le foglie",
+    "mobili e attrezzi"
+   ],
+   "dice": "un palo di legno tagliato, con gli anelli; e le sue fibre viste al microscopio",
+   "parole": [
+    "legno",
+    "tronco",
+    "palo",
+    "anelli",
+    "ontano",
+    "larice",
+    "fibre",
+    "marcisce",
+    "funghi",
+    "batteri"
+   ],
+   "scheda_visiva": {
+    "semplificato": [
+     "batteri molto piu grandi del vero rispetto alle celle",
+     "colori delle celle scelti per leggerle",
+     "l'ossigeno si vede come bollicine"
     ],
     "fonti": [],
     "controllata": null
