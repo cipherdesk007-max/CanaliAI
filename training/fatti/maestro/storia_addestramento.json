@@ -1,0 +1,26 @@
+[
+ {
+  "passo": 38,
+  "dev": 0.3552148973788409,
+  "per_lavoro": {
+   "porta3": 0.081,
+   "chat_si": 0.392,
+   "autore": 0.721,
+   "spiegatore": 0.803,
+   "porta4": 0.006,
+   "chat_no": 1.027
+  }
+ },
+ {
+  "passo": 76,
+  "dev": 0.3427731403909788,
+  "per_lavoro": {
+   "porta3": 0.019,
+   "chat_si": 0.399,
+   "autore": 0.761,
+   "spiegatore": 0.877,
+   "porta4": 0.049,
+   "chat_no": 0.99
+  }
+ }
+]

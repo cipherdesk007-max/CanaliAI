@@ -1,0 +1,14 @@
+[21:02:24] 152 train, 17 dev, 105918 token per passata, il piu lungo 1403
+Loading weights:   0%|          | 0/426 [00:00<?, ?it/s]Loading weights:  15%|█▌        | 64/426 [00:00<00:00, 623.09it/s]Loading weights:  30%|██▉       | 127/426 [00:00<00:00, 537.11it/s]Loading weights:  43%|████▎     | 182/426 [00:00<00:00, 541.32it/s]Loading weights:  56%|█████▌    | 237/426 [00:00<00:00, 543.08it/s]Loading weights:  69%|██████▊   | 292/426 [00:00<00:00, 542.45it/s]Loading weights: 100%|██████████| 426/426 [00:00<00:00, 783.52it/s]
+[transformers] `causal_conv1d_fn` is falling back to its reference PyTorch implementation because `causal_conv1d` is either not installed or doesn't support the device or the arguments of the inputs. This is correct but much slower.
+[transformers] `chunk_gated_delta_rule` is falling back to its reference PyTorch implementation because `flash-linear-attention` is either not installed or doesn't support the device or the arguments of the inputs. This is correct but much slower.
+[21:05:03] dev iniziale 0.569 {'porta3': 0.29, 'chat_si': 0.591, 'autore': 0.809, 'spiegatore': 0.805, 'porta4': 0.285, 'chat_no': 1.393}
+[21:20:23] passo 10/76 loss 0.637 mancano ~101 min
+[21:38:05] passo 20/76 loss 0.393 mancano ~93 min
+[21:51:08] passo 30/76 loss 0.331 mancano ~71 min
+[22:06:34] salvato /home/user/work/ad6/passo-38 dev 0.355 {'porta3': 0.081, 'chat_si': 0.392, 'autore': 0.721, 'spiegatore': 0.803, 'porta4': 0.006, 'chat_no': 1.027}
+[22:10:41] passo 40/76 loss 0.230 mancano ~59 min
+[22:26:53] passo 50/76 loss 0.143 mancano ~43 min
+[22:43:42] passo 60/76 loss 0.209 mancano ~26 min
+[23:03:15] passo 70/76 loss 0.160 mancano ~10 min
+[23:18:08] salvato /home/user/work/ad6/passo-76 dev 0.343 {'porta3': 0.019, 'chat_si': 0.399, 'autore': 0.761, 'spiegatore': 0.877, 'porta4': 0.049, 'chat_no': 0.99}
