@@ -7,6 +7,7 @@ import hashlib, json, os, shutil, signal, subprocess, sys, threading, time, uuid
 
 from comune import DAL_VIVO, HERE, HOME, leggi_json, log, scrivi_json
 from . import browser, pezzi, protocollo as P
+from .atti import Atti
 from .testo import MODELLI, NonDisponibile, Testi
 
 CASA = HOME / "studio"
@@ -39,6 +40,7 @@ class Studio:
             self.mac = str(uuid.uuid4())
             scrivi_json(CASA / "mac.json", {"id": self.mac})
         self.testi.pulisci_orfano()
+        self.atti = Atti(self)                  # insieme al telefono, un atto per uno
         for d in LAVORI.iterdir():
             j = leggi_json(d / "locale.json")
             if not P.ID.match(d.name) or not j:
@@ -89,18 +91,22 @@ class Studio:
         return leggi_json(PREFERENZE, {}) or {}
 
     def scena(self):
-        """La scena piu' recente ricevuta dall'app."""
-        d = [x for x in SCENE.iterdir() if P.IMPRONTA.match(x.name)]
+        """La scena piu' recente ricevuta dall'app (quella degli atti ha tutti i suoi file)."""
+        d = [x for c in (SCENE, CASA / "atti" / "scena") for x in c.iterdir() if P.IMPRONTA.match(x.name)]
         return max(d, key=lambda x: x.stat().st_mtime, default=None)
 
     def video_pronto(self):
-        """(pronto, motivo leggibile)"""
+        """Un video intero, voce compresa: (pronto, motivo leggibile)"""
+        if not self.preferenze().get("spento") and browser.trova() and not pezzi.pronto("voce") and not os.environ.get("CANALIAI_VOCE"):
+            return False, "Manca la voce: tocca «Prepara il Mac»."
+        return self.disegno_pronto()
+
+    def disegno_pronto(self):
+        """Solo le immagini (gli atti divisi col telefono, che fa lui la voce)."""
         if self.preferenze().get("spento"):
             return False, "I video sul Mac sono spenti: li fa l'iPhone."
         if not browser.trova():
             return False, "Manca Google Chrome."
-        if not pezzi.pronto("voce") and not os.environ.get("CANALIAI_VOCE"):
-            return False, "Manca la voce: tocca «Prepara il Mac»."
         mis = leggi_json(MISURA)
         if not self.scena() and not mis:
             return False, "Collega l'iPhone: mi serve la scena 3D dell'app."
@@ -127,15 +133,17 @@ class Studio:
              "cavo_secondi_per_secondo": round(MB_AL_SECONDO / mb, 3) if (mb := (leggi_json(CAVO, {}) or {}).get("mb_s")) else None, "motivo": perche}
         t = {"pronto": t_ok, "modello": MODELLI[modello]["nome"] if modello else None, "caratteri_al_secondo": (self.testi.misure().get(modello) or {}).get("caratteri_s"), "motivo": t_perche}
         pulito = lambda d: {k: x for k, x in d.items() if x is not None}  # noqa: E731
-        return pulito({"v": P.VERSIONE, "mac": self.mac, "video": pulito(v), "testo": pulito(t), "occupato": corso["titolo"] if corso else None,
+        return pulito({"v": P.VERSIONE, "mac": self.mac, "video": pulito(v), "testo": pulito(t), "atti": self.atti.presenza(), "occupato": corso["titolo"] if corso else None,
                        "in_coda": len(self.fila()) or None})
 
     # ------------------------------------------------------------ coda (filo dei lavori del motore)
 
     def serve_misura(self):
-        if not (self.scena() and browser.trova() and (pezzi.pronto("voce") or os.environ.get("CANALIAI_VOCE"))) or self.preferenze().get("spento"):
+        if not (self.scena() and browser.trova()) or self.preferenze().get("spento"):
             return False
         mis = leggi_json(MISURA)
+        if mis and mis.get("voce_errore") and not mis.get("errore") and pezzi.pronto("voce") and time.time() - mis.get("quando", 0) > 3600:
+            return True                       # misurato prima di avere la voce: si completa
         if mis and mis.get("errore"):
             return time.time() - mis.get("quando", 0) > 86400
         return not mis or mis.get("rifai") or time.time() - mis.get("quando", 0) > 60 * 86400
@@ -148,32 +156,39 @@ class Studio:
             j = next((x for x in self.aperti(tipo) if x["stato"] == "attesa"), None)
             if j:
                 return {"tipo": "studio", "id": j["id"], "da": "iPhone"}
+            if tipo == "testo" and self.atti.da_fare():
+                return {"tipo": "studio", "id": "atti", "da": "iPhone"}
         if self.serve_misura():
             return {"tipo": "studio", "id": None, "da": "Mac"}
         if not self.preferenze().get("spento") and not self.preferenze().get("testi_spenti") and time.time() > self._testi_no and self.testi.da_misurare():
             return {"tipo": "studio", "id": "testi", "da": "Mac"}
         self.testi.riposa()
-        return False if time.time() - self.ultimo < CODA_CALDA else None
+        return False if time.time() - self.ultimo < CODA_CALDA or self.atti.video_vivo() else None
 
     def fai_spazio(self):
         """Arriva un video mentre il Mac si addestra: l'addestramento si ferma (salva i punti di ripresa) e riparte dopo."""
         m = self.m
         with m.blocco:
             f = m.figlio
-            if f and f.poll() is None and any(j["stato"] == "attesa" for j in self.aperti()):
+            if f and f.poll() is None and (self.atti.video_vivo() or any(j["stato"] == "attesa" for j in self.aperti())):
                 if m.interrotto is None:
                     m.interrotto = "Prima faccio un video per l'iPhone, poi riprendo l'addestramento da solo."
                     log("addestramento sospeso: c'e' un lavoro per l'iPhone")
                 f.terminate()
 
     def esegui(self, q):
+        if q["id"] == "atti":
+            try:
+                return self.atti.esegui()
+            finally:
+                self.ultimo = time.time()
         if q["id"] == "testi":
             self.corrente = {"titolo": "Misuro i modelli per i testi", "fase": "misura"}
             try:
                 # se arriva un lavoro dall'iPhone la prova si interrompe e si rifa' dopo
-                self.testi.misura(lambda: self.chiusura or any(x["stato"] == "attesa" for x in self.aperti()))
+                self.testi.misura(lambda: self.chiusura or self.atti.da_fare() or any(x["stato"] == "attesa" for x in self.aperti()))
             except Exception as e:  # noqa: BLE001
-                self._testi_no = time.time() + (60 if self.aperti() else 86400)
+                self._testi_no = time.time() + (60 if self.aperti() or self.atti.da_fare() else 86400)
                 log(f"misura dei testi rimandata: {e}")
             finally:
                 self.corrente = None
@@ -283,7 +298,12 @@ class Studio:
                 riga = riga.rstrip("\n")
                 if riga.startswith("@{"):
                     try:
-                        j.update({k: v for k, v in json.loads(riga[1:]).items() if k in ("fase", "progresso", "mancano_s", "dettaglio")})
+                        x = json.loads(riga[1:])
+                        if "finito" in x:                  # un atto e' pronto: il cavo lo manda subito
+                            x = {"atto": None, "progresso": 0.0}
+                        if "atto" in x:
+                            x.setdefault("manca", None)
+                        j.update({k: v for k, v in x.items() if k in ("fase", "progresso", "mancano_s", "dettaglio", "atto", "manca")})
                     except ValueError:
                         pass
                     continue
@@ -369,6 +389,10 @@ class Studio:
             for j in self.aperti():
                 if j["id"] not in nomi and not j.get("_annulla"):      # l'app l'ha tolto: ci ha gia' pensato lei
                     self.annulla(j)
+            try:
+                await self.atti.cavo(c)
+            except (P.NonValido, AfcException, FileNotFoundError) as e:      # una cartella tolta dall'app mentre la leggevo
+                log(f"atti: riprovo ({e})")
             self.fai_spazio()
             if not CAVO.exists() and not self.aperti() and nuova["video"]["pronto"]:
                 await c.misura()
@@ -486,7 +510,7 @@ class Studio:
             righe = [{k: j.get(k) for k in ("id", "tipo", "titolo", "stato", "fase", "progresso", "mancano_s", "dettaglio", "secondi", "arrivato")} | {
                 "scritta": FASI[j["stato"]], "fine_s": fine.get(j["id"]), "turno": turno.get(j["id"]), "foto": (LAVORI / j["id"] / "anteprima.jpg").exists(), "guarda": (LAVORI / j["id"] / "finale" / "video.mp4").exists()} for j in tutti]
         mostra = ["voce", "llama", "testo4b", "testo9b"] + ([] if browser.trova() and not (pezzi.dove("chrome")).exists() else ["chrome"])
-        return {"video": {"pronto": ok, "motivo": perche}, "testo": {"pronto": t_ok, "motivo": t_perche, "modello": self.testi.scelto(), "misure": self.testi.misure()},
+        return {"insieme": self.atti.per_finestra(), "atti": dict(zip(("pronto", "motivo"), self.disegno_pronto())), "video": {"pronto": ok, "motivo": perche}, "testo": {"pronto": t_ok, "motivo": t_perche, "modello": self.testi.scelto(), "misure": self.testi.misure()},
                 "misura": {k: mis.get(k) for k in ("grafica", "software", "ms_fotogramma", "secondi_per_secondo", "reale", "errore", "quando")} | {"strada": (mis.get("strada") or {}).get("nome")} if mis else None,
                 "lavoro": self.corrente and {k: v for k, v in self.corrente.items() if not k.startswith("_")}, "coda": righe, "fine_s": fila[-1][1] if fila else None, "da_fare": len(fila), "da_mandare": sum(1 for j in tutti if j["stato"] == "pronto"), "collegato": bool(self.m.telefono.get("collegato")), "preferenze": self.preferenze(), "scarica": self.scarichi.attivo(),
                 "pezzi": [{"nome": n, "titolo": pezzi.CATALOGO[n]["titolo"], "mb": int(sum(f["byte"] for f in pezzi.CATALOGO[n]["file"]) / 1e6) or None, "pronto": pezzi.pronto(n), **self.scarichi.stato.get(n, {})} for n in mostra]}
@@ -596,31 +620,48 @@ class Cavo:
 
     async def consegna(self, cartella, i):
         """Copia i file in .consegna-mac e la rinomina in `consegna`: l'app vede tutto o niente. False = l'app ha gia' fatto da sola."""
-        from telefono import Pieno, Staccato
-        file = sorted(cartella.iterdir(), key=lambda f: f.name == "esito.json")
         if "lavoro.json" not in await self.elenco(i):
             return False
+        await self._copia(cartella, f"{i}/.consegna-mac")
+        dentro = await self.elenco(i)
+        if "ritirato.json" in dentro or "lavoro.json" not in dentro:       # l'app ha fatto da sola proprio durante la copia
+            await self.t._fai(self.t.afc.rm(self._p(i), force=True))
+            return False
+        await self.t._fai(self.t.afc.rename(self._p(f"{i}/.consegna-mac"), self._p(f"{i}/consegna")))
+        return True
+
+    async def _copia(self, cartella, tmp, battito=None):
+        """Tutti i file di `cartella` in `tmp`, l'esito per ultimo, controllando spazio e misure."""
+        from telefono import Pieno, Staccato
+        file = sorted(cartella.iterdir(), key=lambda f: f.name == "esito.json")
         libero = str((await self.t._fai(self.t.afc.get_device_info())).get("FSFreeBytes", ""))
         if libero.isdigit() and int(libero) < sum(f.stat().st_size for f in file) + 200 * 2**20:
             raise Pieno("L'iPhone è pieno: libera un po' di spazio, poi ti mando il video.")
-        tmp = f"{i}/.consegna-mac"
-        if ".consegna-mac" in await self.elenco(i):
+        if tmp.rpartition("/")[2] in await self.elenco(tmp.rpartition("/")[0]):
             await self.t._fai(self.t.afc.rm(self._p(tmp), force=True))
         await self.cartella(tmp)
-        t0 = time.time()
+        t0, segno = time.time(), time.time()
         for f in file:
             h = await self.t._fai(self.t.afc.fopen(self._p(f"{tmp}/{f.name}"), "w"))
             with open(f, "rb") as x:
                 while b := x.read(BLOCCO):
                     await self.t._fai(self.t.afc.fwrite(h, b))
+                    if battito and time.time() - segno > 5:              # una copia lunga non deve sembrare un Mac muto
+                        await battito()
+                        segno = time.time()
             await self.t._fai(self.t.afc.fclose(h))
             if (await self.t._fai(self.t.afc.stat(self._p(f"{tmp}/{f.name}"))))["st_size"] != f.stat().st_size:
                 raise Staccato(f"copia incompleta di {f.name}")
         if (byte := sum(f.stat().st_size for f in file)) > 4e6:
             self.annota(byte, time.time() - t0)
-        dentro = await self.elenco(i)
-        if "ritirato.json" in dentro or "lavoro.json" not in dentro:       # l'app ha fatto da sola proprio durante la copia
-            await self.t._fai(self.t.afc.rm(self._p(i), force=True))
+
+    async def metti_cartella(self, cartella, tmp, dest, base, battito):
+        """Un atto finito: False se l'app intanto ha tolto il video, o se l'atto c'e' gia'."""
+        if "lavoro.json" not in await self.elenco(base) or dest.rpartition("/")[2] in await self.elenco(dest.rpartition("/")[0]):
             return False
-        await self.t._fai(self.t.afc.rename(self._p(tmp), self._p(f"{i}/consegna")))
+        await self._copia(cartella, tmp, battito)
+        if "lavoro.json" not in await self.elenco(base):          # tolto proprio durante la copia: niente cartelle orfane
+            await self.t._fai(self.t.afc.rm(self._p(base), force=True))
+            return False
+        await self.t._fai(self.t.afc.rename(self._p(tmp), self._p(dest)))
         return True

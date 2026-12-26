@@ -270,12 +270,12 @@ final class LavoriInsieme {
 
     /// L'elenco per il Mac, piu' quello che gli serve per dire nella sua finestra chi fa cosa.
     private func scriviCompiti(_ m: Momento?) {
-        struct Riga: Encodable { var titolo: String; var frase: String; var fatti: Int; var atti: Int }
+        struct Riga: Encodable { var titolo: String; var frase: String; var fatti: Int; var atti: Int; var attivo: Bool }
         struct Compiti: Encodable { var v = MacProtocollo.versione; var rev: Int; var lista: [StatoAtti.Uno]; var telefono: String?; var coda: [Riga]? }
         var c = Compiti(rev: d.rev, lista: d.lista.compactMap { s in d.video(s.id).map { StatoAtti.Uno(id: $0.lavoro, n: s.n) } })
         if let m {
             c.telefono = m.davanti ? d.chiFaCosa(m).telefono : "in pausa: l'app non e' davanti"
-            c.coda = d.coda.map { v in Riga(titolo: v.prova ? "Prova delle immagini" : v.titolo, frase: d.frase(v, m), fatti: v.atti.filter { $0.stato == .fatto }.count, atti: v.atti.count) }
+            c.coda = d.coda.map { v in Riga(titolo: v.prova ? "Prova delle immagini" : v.titolo, frase: d.frase(v, m), fatti: v.atti.filter { $0.stato == .fatto }.count, atti: v.atti.count, attivo: !v.fermo && !v.finito) }
         }
         let e = JSONEncoder()
         e.outputFormatting = [.sortedKeys]

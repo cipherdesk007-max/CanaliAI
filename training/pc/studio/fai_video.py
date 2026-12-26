@@ -130,7 +130,7 @@ def apri_scena(b, scena, spec, r, formato):
     rms, low = tre(r["rms"]), tre(r["basso"])
     prima = (f"window.__spec = {js(spec)}; (function(){{ var r = {js(rms)}; window.__audio = {{ rate: 60, rms: r, low: {js(low) if low else 'r'}, mid: r, high: r }}; }})();"
              "window.__errors = []; addEventListener('error', (e) => __errors.push(String(e.message)), true); addEventListener('unhandledrejection', (e) => __errors.push(String(e.reason)));")
-    p = b.pagina(w, h, 3, {"index.html": Path(scena) / "index.html", "scene.bundle.js": Path(scena) / "scene.bundle.js"}, prima)
+    p = b.pagina(w, h, 3, {x.relative_to(scena).as_posix(): x for x in Path(scena).rglob("*") if x.is_file()}, prima)
     p.vai()
     _aspetta(p, "window.__ready === true", 90)
     # come FrameQA nell'app: la pagina controlla i fotogrammi e ripara da sola testi fuori posto e immagini bruciate
