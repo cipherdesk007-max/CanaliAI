@@ -215,7 +215,7 @@ def motore(model, bs=14):
         import concurrent.futures as cf; os.environ.setdefault('POSTI', '2'); a = sys.argv; sys.argv = ['x', model[5:]]; import maestro; sys.argv = a
         def go(it, k, temp=0.7, **_):
             t0 = time.time()
-            with cf.ThreadPoolExecutor(int(os.environ['POSTI'])) as ex: o = list(ex.map(lambda x: maestro.ask(x, k, temp), it))
+            with cf.ThreadPoolExecutor(int(os.environ['POSTI'])) as ex: o = list(ex.map(lambda x: maestro.ask(x, k, temp, **_), it))
             print(len(it), 'risposte in', round(time.time() - t0), 's', flush=True); return o
         return go
     sys.path.insert(0, os.environ.get('GEN_DIR', '/home/user/work')); from gen import load, generate; m, tok = load(model, None, False)
@@ -251,6 +251,10 @@ def genera(model, out, n=0):
     if 'porta' in METODI: genera_porta(T, R, go, save)
     if 'vecchio' in METODI: genera_vecchio(T, V, R, go, save, A)
     if 'atti' in METODI: genera_atti(V, R, go, save)
+    if 'freddo' in METODI:   # il metodo di oggi con gli stessi parametri prudenti di 'frasi': separa il metodo dai parametri
+        F = {i: dict(r.get('freddo', {})) for i, r in R.items()}; g = lambda it, k, temp=0.7: go(it, k, min(temp, 0.3), top_p=0.8, top_k=20)
+        def sf(): [R[i].update(freddo=f) for i, f in F.items() if f]; save()
+        genera_vecchio(V, V, F, g, sf, A)
 def genera_porta(T, R, go, save):
     for t, o in zip(T, go([porta1(t) for t in T], 160, 0)): R[t['id']]['porta1'] = o
     q = []

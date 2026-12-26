@@ -4,8 +4,8 @@ Le istruzioni sono quelle di p1.py e dell'app; gli esami (P1, prova, prova2, esa
 import json, os, re, sys, random, time, urllib.request, concurrent.futures as cf
 import wiki, grounding as G, prompts as P, script_ref as S, p1
 PORT, POSTI = sys.argv[1], int(os.environ.get('POSTI', 3)); op = urllib.request.build_opener(urllib.request.ProxyHandler({}))
-def ask(sp, k=600, temp=0.7, seed=0):
-    b = dict(messages=[dict(role='system', content=sp[0]), dict(role='user', content=sp[1])], temperature=temp, top_p=0.95, top_k=40, seed=seed, max_tokens=k, chat_template_kwargs=dict(enable_thinking=False))
+def ask(sp, k=600, temp=0.7, seed=0, top_p=0.95, top_k=40):
+    b = dict(messages=[dict(role='system', content=sp[0]), dict(role='user', content=sp[1])], temperature=temp, top_p=top_p, top_k=top_k, seed=seed, max_tokens=k, chat_template_kwargs=dict(enable_thinking=False))
     r = json.load(op.open(urllib.request.Request(f'http://127.0.0.1:{PORT}/v1/chat/completions', json.dumps(b).encode(), {'Content-Type': 'application/json'}), timeout=3000))
     return r['choices'][0]['message']['content'].strip()
 def J(n, d=None): f = f'maestro/{n}.json'; return json.load(open(f)) if os.path.exists(f) else d
@@ -32,8 +32,8 @@ piante e funghi
 elettronica e telefoni
 mare, fiumi, vulcani e montagne
 invenzioni antiche e monumenti'''.split('\n')
-seen_v = {v for t in json.load(open('p1_temi.json')) for v in t['voci']}
-seen_q = [t['id'] for t in json.load(open('p1_temi.json'))] + [x['topic'] for a in ('short', 'lunghi') for x in json.load(open('temi_prova.json'))[a]] + [i['topic'] for i in json.load(open('prova2.json'))]
+seen_v = {v for f in ('p1_temi.json', 'p1b_temi.json') for t in json.load(open(f)) for v in t['voci']}
+seen_q = [t['id'] for t in json.load(open('p1_temi.json'))] + [x['topic'] for a in ('short', 'lunghi') for x in json.load(open('temi_prova.json'))[a]] + [i['topic'] for i in json.load(open('prova2.json'))] + [t['id'] for t in json.load(open('p1b_temi.json'))]
 NOTO = "Sei un autore curioso di divulgazione. Rispondi solo con le righe chieste, senza commenti."
 CAUSA = re.compile(r"perch[eé]\b|a causa|grazie a|dovut|in modo (?:che|da)|per effetto|permett|consent|provoc|pertanto|di conseguenza|poich[eé]|serve a|impedi", re.I)
 def spiega(c, q, must, n=10):
