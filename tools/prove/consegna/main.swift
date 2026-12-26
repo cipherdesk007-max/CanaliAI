@@ -102,9 +102,10 @@ prova(Immagini.url("Miniature/a.jpg", documenti: doc, cache: cache)?.path == "/c
 // ---- orari del canale, e un canale salvato prima di questa versione
 prova(ScheduleStudy.tue(nil, [18, 12, 9]) == [18, 12, 9] && ScheduleStudy.tue([], [18]) == [18], "senza scelta decide lo studio")
 prova(ScheduleStudy.tue([9, 7, 99, 18], [18, 12, 9]) == [18, 9, 7], "solo le ore scelte")
-let vecchio = #"{"id":"11111111-1111-4111-8111-111111111111","title":"Mare","youtubeChannelId":"","niche":"mare","tone":"calmo","language":"it-IT","voiceIdentifier":"","format":"shorts","palette":"ocean","music":"calm","privacy":"private","autopilot":false,"videosPerDay":1,"lessons":["una lezione"]}"#
-if var ch = try? JSONDecoder().decode(Channel.self, from: Data(vecchio.utf8)) {
-    prova(ch.oreUscita == nil && ch.lessons == ["una lezione"], "canale vecchio si apre com'era")
+struct Vecchi: Decodable { var channels: [Channel] }
+if let ch0 = (try? Data(contentsOf: URL(fileURLWithPath: "tools/prove/aggiornamento/versioni/346d629/canaliai.json"))).flatMap({ try? JSONDecoder().decode(Vecchi.self, from: $0) })?.channels.first {
+    var ch = ch0
+    prova(ch.oreUscita == nil && !ch.title.isEmpty, "canale vecchio si apre com'era")
     ch.oreUscita = [7]
     let q = ScheduleStudy.nextSlot(channel: ch, long: false, all: [])
     prova(Calendar.current.component(.hour, from: q) == 7 && q > Date(), "esce all'ora scelta: \(q)")

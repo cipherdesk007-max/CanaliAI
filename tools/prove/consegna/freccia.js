@@ -25,9 +25,12 @@ const righe = Array.from({ length: 80 }, (_, i) => `<p>Riga ${i} di una pagina l
     prova(r.ok && diversi >= 4 && via > 60, `${nome}: si muove a vista (${diversi} posti, ${via.toFixed(0)} punti)`);
     prova(segni.some(Boolean), `${nome}: le punte dello scorrimento si vedono`);
     prova(await p.evaluate(() => scrollY) > 100, `${nome}: la pagina scorre`);
+    const d = await p.evaluate(() => { const m = e => { const r = e.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }, c = [...__r.querySelectorAll('div')].find(e => e.style.borderRadius === '50%' && e.style.width === '44px'), q = __r.querySelector('svg').getBoundingClientRect(), o = c ? m(c) : [1e4, 1e4]; return Math.hypot(o[0] - q.x, o[1] - q.y); });
+    prova(d * k < 12, `${nome}: il cerchio batte attorno alla punta (${(d * k).toFixed(0)} punti)`);
     if (process.env.FOTO) await p.screenshot({ path: `${process.env.FOTO}-${nome}.png` });
+    await p.evaluate(() => scrollTo(0, 1e6)); await p.waitForTimeout(100);
     const e = (await p.evaluate(() => __cai.snapshot({ task: '' }))).els.find(x => x.t.includes('Mostra altro'));
-    if (e) { await p.evaluate(id => __cai.act({ azione: 'clicca', id }), e.id); prova(await p.title() === 'toccato', `${nome}: il tocco arriva`); } else prova(false, `${nome}: bottone non visto`);
+    if (e) { const t = await p.evaluate(id => __cai.act({ azione: 'clicca', id }), e.id); await p.waitForTimeout(700); prova(await p.title() === 'toccato', `${nome}: il tocco arriva ${JSON.stringify(t)}`); } else prova(false, `${nome}: bottone non visto`);
     await p.evaluate(() => { __cai.stop(); __cai.setActing(false); });
     prova(await p.evaluate(() => getComputedStyle(document.querySelector('[data-canaliai]')).display) === 'none', `${nome}: finito, la freccia sparisce`);
     await c.close();

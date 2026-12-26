@@ -413,8 +413,11 @@
     arrow.append(path);
     // mentre il modello pensa la freccia "respira" e un cerchio le batte attorno: si vede sempre che il lavoro va avanti
     try { breath = path.animate([{ transform: 'translate(0,0)' }, { transform: 'translate(3px,4px)' }], { duration: 800, direction: 'alternate', iterations: Infinity, easing: 'ease-in-out' }); } catch (_) {}
-    alone = put(document.createElement('div'), { position: 'fixed', left: '-22px', top: '-22px', width: '44px', height: '44px', 'border-radius': '50%', 'box-sizing': 'border-box', border: '3px solid #ff3d8b', opacity: '.5', 'pointer-events': 'none', 'z-index': '2' });
-    try { battito = alone.animate([{ scale: '.35', opacity: .75 }, { scale: '1', opacity: 0 }], { duration: 1300, iterations: Infinity, easing: 'ease-out' }); } catch (_) {}
+    // il cerchio sta in un contenitore fermo: chi batte e' quello dentro, se no l'animazione lo trascinerebbe lontano dalla freccia
+    alone = put(document.createElement('div'), { position: 'fixed', left: '0', top: '0', width: '0', height: '0', 'pointer-events': 'none', 'z-index': '2' });
+    const giro = put(document.createElement('div'), { position: 'absolute', left: '-22px', top: '-22px', width: '44px', height: '44px', 'border-radius': '50%', 'box-sizing': 'border-box', border: '3px solid #ff3d8b', opacity: '.5' });
+    alone.append(giro);
+    try { battito = giro.animate([{ transform: 'scale(.35)', opacity: .75 }, { transform: 'scale(1)', opacity: 0 }], { duration: 1300, iterations: Infinity, easing: 'ease-out' }); } catch (_) {}
     ring = put(document.createElement('div'), { position: 'fixed', 'box-sizing': 'border-box', border: '3px solid #ff3d8b', 'border-radius': '8px', opacity: '0', 'pointer-events': 'none', transition: 'opacity .2s' });
     pill = put(document.createElement('div'), { position: 'fixed', left: '50%', bottom: '10px', transform: 'translateX(-50%)', background: 'rgba(17,17,17,.88)', color: '#fff', font: '600 12px -apple-system,system-ui,sans-serif', padding: '6px 12px', 'border-radius': '999px', 'white-space': 'nowrap' });
     root.append(ring, pill, alone, arrow);
@@ -444,6 +447,7 @@
     arrow.style.setProperty('transform', `translate(${pos.x}px,${pos.y}px) scale(${k})`);
     arrow.style.setProperty('transform-origin', '0 0');
     alone.style.setProperty('transform', `translate(${pos.x}px,${pos.y}px) scale(${k})`);
+    alone.style.setProperty('transform-origin', '0 0');
     pill.style.setProperty('transform', `translateX(-50%) scale(${k})`);
     pill.style.setProperty('transform-origin', '50% 100%');
   };
