@@ -208,6 +208,17 @@ Se l'utente chiede una cosa che l'app non sa fare: la **cerca su internet** (piu
 
 ---
 
+### 3.8 septies Come deve presentarsi all'utente (26/12): elenco di consegna
+Ogni riga si prova prima di consegnare; se una non passa si dice.
+1. **Appena aperta e' pronta:** canali, video e impostazioni di prima al loro posto; voce gia' dentro; se manca il modello, un solo tasto con peso e avanzamento.
+2. **Impostazioni del canale** complete in un posto solo: argomento, tono, lingua, voce, musica, aspetto, orari, quanti video, chi decide, regole, cosa ha imparato.
+3. **Il browser si vede lavorare:** pannello aperto, freccia che si muove, tocco e scorrimento visibili, riga "sto facendo...", passi con miniatura della pagina nella scheda dell'attivita' (non pagine di accesso, posta o pagamenti; non il lettore YouTube). Se l'utente tocca, si ferma.
+4. **I fotogrammi si vedono:** mentre controlla il video l'app mostra in chat i fotogrammi che guarda, cosa ha trovato e cosa corregge. Vale per i nostri video e per i file dati dall'utente.
+5. **La sua area di lavoro ("Studio"):** una cartella ordinata per video (testo, fatti, immagini, voce, scene, fotogrammi, video finito) e una libreria comune (modelli 3D, suoni, foto libere, abilita', programmini) con origine e licenza. L'AI ha un indice corto con cosa c'e' e dove; prima cerca li', poi su internet nelle fonti elencate, poi crea. L'utente la vede e la pulisce.
+6. **Il telefono sta bene:** ritmo a pause gia' dall'inizio; a calore "serio" rallenta molto, a "critico" si ferma e riprende da solo; sotto il 20% senza carica i lavori lunghi aspettano; AI e 3D mai insieme; mai lavori doppi. Il diario mostra i valori veri. Limiti ricontrollati con M4 e M5 sul telefono dell'utente.
+
+---
+
 ### 3.9 LiveContainer e i dati dell'utente
 LETTO nel [README](https://github.com/LiveContainer/LiveContainer): i permessi dell'app ospite non passano a chi la ospita; niente estensioni; niente notifiche dalla rete; le app ospiti non sono isolate fra loro; 128 gruppi di portachiavi dati a caso ai contenitori.
 - **Memoria:** LiveContainer chiede il permesso per la memoria allargata (LETTO, `entitlements.xml`); se il profilo di firma lo concede lo dice M1.
