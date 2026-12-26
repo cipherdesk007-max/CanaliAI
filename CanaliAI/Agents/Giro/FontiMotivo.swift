@@ -31,7 +31,7 @@ struct Concetto: Hashable, Sendable {
     salita: sale salgon* salir* salit* risal* ascen*
     morte: muor* morir* mort*
     visione: vede vedi* vedon* veder* vista visto visiv* vision*
-    udito: udir* udit* odon* ascolt* sente senton* sentir* uditiv*
+    udito: udir* udit* odon* ascolt* uditiv*
     pianto: piang* pianto lacrim*
     riso: ride ridi* ridon* rider* risat*
     corsa: corre corri* corron* correr* corsa corse
@@ -64,7 +64,7 @@ struct Concetto: Hashable, Sendable {
     suono: suon* rumor* sonor*
     migrazione: migra*
     respirazione: respir*
-    corrosione: arruggin* ruggin* corros* ossida*
+    corrosione: arruggin* ruggin* corros* ossida* intacc* inattaccab*
     vibrazione: trema tremano tremar* vibr* scuot*
     evaporazione: evapor*
     ebollizione: bolle bollon* bollir* bollent* ebolliz*
@@ -89,7 +89,7 @@ struct Concetto: Hashable, Sendable {
         return (testa[0], p[1].split(separator: " ").map(String.init), testa.count > 1)
     }
     /// Parole che non dicono niente da cercare: "vengono i crampi" chiede dei crampi.
-    private static let vuote: Set<String> = Set("formano forma formarsi formare vengono viene venire avvengono avviene succede succedono diventano diventa diventare riesce riescono abbiamo hanno resta restano sembra sembrano proprio invece piu cosi fatto".split(separator: " ").map(String.init))
+    private static let vuote: Set<String> = Set("formano forma formarsi formare vengono viene venire avvengono avviene succede succedono diventano diventa diventare riesce riescono abbiamo hanno resta restano sembra sembrano proprio invece piu cosi fatto ai".split(separator: " ").map(String.init))
 
     static func di(_ domanda: String) -> [Concetto] {
         let k = Grounding.keywords(domanda), piene = k.filter { !vuote.contains($0) }
@@ -156,7 +156,8 @@ struct Risposta {
         let t = ScriptParser.fold(f.text)
         var v = 0.004 * Double(max(0, f.text.count - 200))
         if SceltaFatti.parlaDiStoria(f.text) { v += 0.8 }
-        if t.range(of: Self.mito, options: .regularExpression) != nil { v += 1 }
+        // l'origine della parola tra parentesi non dice niente contro la frase
+        if t.replacingOccurrences(of: #"\([^)]*\)"#, with: "", options: .regularExpression).range(of: Self.mito, options: .regularExpression) != nil { v += 1 }
         if SceltaFatti.senzaNome(f.text) { v += 0.6 } else if SceltaFatti.appesa(f.text) { v += 0.2 }
         // comincia col verbo: di chi parla lo diceva la frase prima
         if t.range(of: #"^(?:puo|possono|e|ha|sono|hanno|viene|vengono|si)\b"#, options: .regularExpression) != nil { v += 0.3 }
@@ -171,7 +172,8 @@ struct Risposta {
         guard f.text.count < 330, let fine else { return nil }
         let t = ScriptParser.fold(f.text), titolo = ScriptParser.content(f.title), sopra = SceltaFatti.continua(f.text) ? prima.map { ScriptParser.content($0.text) } ?? [] : []     // la frase prima conta solo se questa ne e' il seguito
         let tutte = ScriptParser.content(t)
-        guard concetti.contains(where: { $0.dentro(tutte) }), fine.dentro(tutte) || fine.dentro(titolo) else { return nil }
+        let dellaCosa = origine && concetti.allSatisfy { $0.dentro(titolo) }     // la voce della cosa chiesta: "A causarla sono i batteri"
+        guard dellaCosa || concetti.contains(where: { $0.dentro(tutte) }), fine.dentro(tutte) || fine.dentro(titolo) else { return nil }
         let r = NSRange(t.startIndex..., in: t)
         var meglio = 0.0
         for (re, dopo, forza) in Self.legami { for m in re.matches(in: t, range: r) {
@@ -189,11 +191,11 @@ struct Risposta {
             meglio = max(meglio, v)
         } }
         // di che cosa e' fatto il soggetto chiesto: una sola cosa chiesta, e la frase dice come si forma
-        if origine, concetti[0].dentro(tutte) || concetti[0].dentro(titolo), t.range(of: #"\b(?:si (?:form|svilupp|gener|verific)(?:a|ano)|formazione|nasc(?:e|ono)|avvien(?:e|gono)|(?:e|sono) (?:format|provocat|causat|prodott)[oaie])\b"#, options: .regularExpression) != nil { meglio = max(meglio, copre(tutte, titolo, sopra) * 2 + (concetti[0].dentro(tutte) ? 0.6 : 0.3)) }
+        if origine, concetti[0].dentro(tutte) || concetti[0].dentro(titolo), t.range(of: #"\b(?:derivant[ei] da\w*|a causar\w* (?:e|sono)|(?:causat|provocat|dovut)[oaie] (?:\w+ )?(?:da|a)\w*|si (?:form|svilupp|gener|verific)(?:a|ano)|formazione|nasc(?:e|ono)|avvien(?:e|gono)|(?:e|sono) (?:format|provocat|causat|prodott)[oaie])\b"#, options: .regularExpression) != nil { meglio = max(meglio, copre(tutte, titolo, sopra) * 2 + (concetti[0].dentro(tutte) ? 0.6 : 0.3)) }
         guard meglio > 0 else { return nil }
         // la voce della cosa chiesta vale di piu'; quella di un'altra cosa ("Te'" per le foglie verdi) solo se la frase nomina tutto quello che si chiede
         let nelTitolo = concetti.filter { $0.dentro(titolo) }.count
-        let v = meglio - scarto(f) + (nelTitolo > 0 ? min(0.4, 0.2 * Double(nelTitolo)) : concetti.count > 1 && concetti.allSatisfy { $0.dentro(tutte) } ? 0 : -0.5)
+        let v = meglio - scarto(f) + (nelTitolo > 0 ? min(0.4, 0.2 * Double(nelTitolo)) : concetti.count > 1 && concetti.allSatisfy { $0.dentro(tutte) } ? 0 : concetti.count > 1 ? -0.5 : -1)
         return v >= Self.basta ? v : nil
     }
     func risponde(_ f: Grounding.Fact, prima: Grounding.Fact? = nil) -> Bool { voto(f, prima: prima) != nil }
@@ -386,7 +388,10 @@ enum Approfondisci {
         func aggiungi(_ cosa: [String: String]) async {
             guard richieste < massimoRichieste, !Task.isCancelled else { return }
             richieste += 1
-            for x in await pagine(cosa, rete: rete) where !lette.contains(where: { $0.titolo == x.titolo }) { lette.append(x) }
+            for x in await pagine(cosa, rete: rete) {
+                // gia' letta con un altro nome: si tiene il nome chiesto
+                if let k = lette.firstIndex(where: { $0.titolo == x.titolo }) { if !x.alias.isEmpty { lette[k].alias = x.alias } } else { lette.append(x) }
+            }
         }
         for q in ricerche(domanda) {
             await aggiungi(ricerca(q))
