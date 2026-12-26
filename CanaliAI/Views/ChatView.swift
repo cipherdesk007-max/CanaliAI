@@ -31,9 +31,10 @@ struct ChatView: View {
     private var canaleQui: Channel? { store.channel(chat.aperta) }
     private var lavoraQui: Bool { chat.corrente?.conversazione == chat.aperta }
     private var suggestions: [String] {
-        canaleQui == nil ? ["Fammi uno Short sull'intelligenza artificiale", "Video lungo su come funziona ChatGPT",
+        if let c = canaleQui, let p = chat.pronteIstruzioni(c) { return p }
+        return canaleQui == nil ? ["Fammi uno Short sull'intelligenza artificiale", "Video lungo su come funziona ChatGPT",
                             "Come vanno i video?", "Pubblica l'ultimo", "Crea il canale AI"]
-            : ["Fai uno Short", "Fai un video lungo", "Organizza la settimana", "Come vanno i video?", "Pubblica l'ultimo"]
+            : (canaleQui?.istruzioni?.approvate == nil ? ["Istruisci il canale"] : []) + ["Fai uno Short", "Fai un video lungo", "Organizza la settimana", "Come vanno i video?", "Pubblica l'ultimo"]
     }
 
     var body: some View {

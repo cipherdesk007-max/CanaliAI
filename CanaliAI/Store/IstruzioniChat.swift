@@ -25,7 +25,7 @@ extension AppStore {
         ContestoChat.$conversazione.withValue(id) {
             let chat = ChatStore.shared
             let pronte = x.numero == nil ? [] : IstruzioniCanale.pronte(x.passo, canale: c, letti: Gestione.shared.profili[id])
-            let testo = [prima, (x.numero.map { "**\($0) di \(IstruzioniCanale.domande.count).** " } ?? "") + IstruzioniCanale.chiede(x.passo), pronte.enumerated().map { "\($0.offset + 1). \($0.element)" }.joined(separator: "\n")]
+            let testo = [prima, (x.numero.map { "**\($0) di \(IstruzioniCanale.domande.count).** " } ?? "") + IstruzioniCanale.chiede(x.passo), pronte.enumerated().map { (x.passo == .ritmo ? "- " : "\($0.offset + 1). ") + $0.element }.joined(separator: "\n")]
             chat.post(testo.filter { !$0.isEmpty }.joined(separator: "\n\n"), projectId: video)
             let m = chat.ultimoDetto(id)
             cambiaIstruzioni(id) { $0.istruzioni?.messaggio = m }
@@ -138,6 +138,11 @@ extension ChatStore {
         let detto = store.cambiaIstruzioni(c.id) { IstruzioniCanale.correggi(testo, a: &$0) } ?? ""
         store.chiediIstruzioni(c.id, prima: detto)
         return true
+    }
+    /// Le risposte da toccare sopra il campo della chat, solo finche' la domanda e' l'ultima cosa detta.
+    func pronteIstruzioni(_ c: Channel) -> [String]? {
+        guard let x = c.istruzioni, let m = x.messaggio, m == ultimoDetto(c.id) else { return nil }
+        return IstruzioniCanale.pronte(x.passo, canale: c, letti: Gestione.shared.profili[c.id])
     }
     nonisolated static let azioneProva = "prova_canale"
     func eseguiProva(_ a: ChatBrain.Action, store: AppStore, said: String) async {
