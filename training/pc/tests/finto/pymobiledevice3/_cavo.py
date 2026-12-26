@@ -26,5 +26,6 @@ def consuma(n):
         if c["stacca_dopo"] <= 0:
             c.update(collegato=False)
             c.pop("stacca_dopo")
-        CAVO.write_text(json.dumps(c))
+        t = CAVO.with_name(f".cavo-{os.getpid()}")      # intero o niente: le prove lo rileggono nello stesso momento
+        t.write_text(json.dumps(c)); t.replace(CAVO)
     controlla()
