@@ -1,0 +1,30 @@
+1 B 1 0 1 1 A storpia Toronado, velocità assurda
+2 B 0 0 1 1 A telegrafico e ripetitivo
+3 B 0 0 1 1 B più naturale
+4 A 0 1 1 0 B confuso, colonna senza senso
+5 A 1 1 1 0 B siluri che muovono il battello
+6 B 0 0 0 1 B spiega le due riflessioni
+7 A 1 1 1 0 B solo storia, sgrammaticato
+8 A 1 1 1 0 B inventa correnti magnetiche
+9 A 0 0 1 0 B non spiega il funzionamento
+10 B 1 0 1 1 A ripete troppo, B oscuro
+11 B 0 0 0 1 B dice delle piastre impilate, refusi
+12 A 1 1 1 0 B inventa cinque miliardi
+13 B 1 1 0 1 A non spiega
+14 A 0 0 1 0 A chiusa assurda, B nonsense
+15 B 1 1 1 1 entrambi con errori grossi
+16 A 0 0 1 1 B divaga su Antonietta
+17 A 0 1 1 1 A più chiaro
+18 A 1 1 1 0 A ha sigle (S1) da togliere
+19 A 1 1 1 0 B solo venti multidirezionali, falso
+20 A 0 1 1 1 A pulito e chiaro
+21 A 1 1 1 1 B faccia sempre luminosa
+22 B 1 1 1 1 A divaga e si contraddice
+23 A 0 0 1 0 B ripetitivo, nessun meccanismo
+24 A 0 1 1 1 B zampe sfregate, falso
+25 A 0 0 1 0 A dà la catena causale
+26 A 0 1 1 0 B delirante
+27 B 1 0 0 1 A massa che si muove
+28 A 0 1 0 0 nessuno spiega davvero
+29 A 1 1 1 0 B ribaltamento inventato
+30 B 0 1 0 1 A elenco monco, B inventa micropad

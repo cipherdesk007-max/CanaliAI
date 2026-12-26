@@ -64,3 +64,21 @@ Prova interna: gli esempi erano scritti a mano da un modello non ammesso, quindi
 
 **Non e' una vittoria chiara.** Cita di piu', inventa meno numeri e riconosce le trappole; ma l'italiano resta rotto e piu' di meta' dei copioni dice ancora qualcosa di falso. I due lettori sono due modelli diversi, senza chiave; d'accordo su 36 copioni su 40 nel dire se c'e' un falso.
 Dati: `cieco/seconda/`. Prova della fusione (`fondi_mlx.py`): rifacendo la base si riottengono i pesi ufficiali MLX al 98,7%.
+
+## P1 e P3 (4B non addestrato, 30 domande vere + 12 false, fonti congelate), 26/12
+
+**P1: il metodo nuovo NON passa.** Servivano 20 coppie su 30.
+
+| | lettore A | lettore B |
+|---|---|---|
+| preferito il nuovo (schede, catena, atti) | 12 | 11 |
+| preferito il vecchio (giro di oggi) | 18 | 19 |
+| copioni con un falso, nuovo / vecchio | 20 / 15 | 16 / 16 |
+| copioni da cui si capisce la risposta, nuovo / vecchio | 23 / 21 | 19 / 21 |
+
+I due lettori scelgono uguale in 27 coppie su 30 (10 nuovo, 17 vecchio). Il nuovo vince quando il vecchio racconta la storia dell'oggetto invece di spiegarlo (paracadute, estintore, Mar Morto); perde per testi telegrafici, ripetuti, o fuori tema quando le schede sono sbagliate (camaleonti).
+Forma: 0 copioni nuovi su 30 passano tutti i controlli, nemmeno dopo la riprova (eventi inesistenti 27, parola dell'immagine non nella frase 24, numero di atti 20, numero di frasi 6).
+
+**P3: la porta ferma 12 false su 12, ma blocca anche 9 domande vere su 30** (obiettivo: meno di 2). Da solo il modello scrive su 12 false su 12. Dei 9 errori, 4 sono copie non riconosciute, 5 giudizi troppo severi.
+
+Limiti: i lettori sono due modelli, non persone; una sola risposta per metodo; la frase col motivo e' stata aggiunta a mano dove mancava; inviti finali tolti dai due lati.

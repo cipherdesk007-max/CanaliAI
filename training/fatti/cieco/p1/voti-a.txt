@@ -1,0 +1,30 @@
+1 B 1 0 0 1 A velocità assurda, nome storpiato
+2 B 0 0 1 1 B più naturale, A a frammenti
+3 B 0 0 1 1 quasi pari, B cita gli UVB
+4 A 0 1 1 1 B dolomia e finale confuso
+5 A 1 1 1 1 B siluri che muovono il battello
+6 B 0 0 0 1 solo B spiega l'interferenza
+7 A 1 1 1 0 B solo storia, date confuse
+8 A 1 1 1 1 B corrente magnetica inventata
+9 A 1 0 1 0 B solo storia
+10 B 1 0 1 1 A si contraddice e ripete
+11 B 0 0 1 1 B spiega le piastre, ma ha refusi
+12 A 1 1 1 0 B inventa cinque miliardi
+13 B 1 1 0 1 A parla degli occhi
+14 A 0 1 1 0 A cita le setae, chiusa fuori tema
+15 A 1 1 1 1 B fosfato e maiale, A occhi
+16 A 0 0 1 1 B divaga su Antonietta
+17 A 0 1 1 1 A chiaro, B esagera le tossine
+18 A 1 1 1 0 B terreni che si alzano, A sigle residue
+19 B 1 1 0 0 entrambi deboli, B più naturale
+20 A 0 0 1 1 A più lineare, B frase insensata
+21 A 0 1 1 1 B faccia sempre luminosa è falso
+22 B 1 1 1 1 A divaga sulla datazione
+23 B 0 0 1 1 B spiega i pesi, A italiano rotto
+24 A 1 1 1 1 B zampe sfregate, A finale insensato
+25 A 0 0 1 1 A catena causale completa
+26 A 0 1 1 0 B assurdo, acqua elettrica
+27 B 1 0 0 1 A massa che si sposta da sola
+28 A 1 1 0 0 A vago, B solo storia
+29 A 1 1 1 0 B non spiega il volo
+30 B 1 1 0 1 B inventa micropad ma spiega l'ordine
