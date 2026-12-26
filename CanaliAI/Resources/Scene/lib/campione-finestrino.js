@@ -25,7 +25,7 @@ export const SPEC = {
   graffio: { strato: 'graffi', punti: [[-2.9, 2.7], [-1.9, 3.5], [-0.9, 3.6], [0.1, 4.4], [1.0, 4.5], [1.9, 5.3]], largo: 0.10 },
 };
 
-export const RIGHE = ["Perché il finestrino | dell'aereo ha un *buco*?", "Non è un vetro solo: | sono *tre lastre*, | una dietro l'altra.", "Quella che tocchi tu | serve solo | contro i *graffi*.", "Ma lassù la cabina | è piena d'*aria*, | e fuori | ce n'è *molta meno*.", "Quell'aria *spinge*: | più di *mezzo chilo* | su ogni | centimetro quadrato.", "Il buco sta nella | lastra *di mezzo*, | e lascia | *passare* l'aria.", "Così la pressione | è *uguale* sui due lati, | e quella lastra *riposa*.", "Tutta la *spinta* | finisce sull'ultima, | quella *esterna*.", "E se si *rompe*? | Quella di mezzo è lì, | *pronta* a reggere.", "Dal buco esce | anche l'*umidità*, | così il vetro | si appanna meno.", "Ecco a cosa serve | quel *buco*: | tiene a riposo | la lastra di *riserva*."];
+export const RIGHE = ["Perché il finestrino | dell'aereo ha un *buco*?", "Non è un vetro solo: | sono *tre lastre*, | una dietro l'altra.", "Quella che tocchi tu | serve solo | contro i *graffi*.", "Ma lassù la cabina | è piena d'*aria*, | e fuori | ce n'è *molta meno*.", "Quell'aria *spinge*: | più di *mezzo chilo* | su ogni | centimetro quadrato.", "Il buco sta nella | lastra *di mezzo*, | e lascia | *passare* l'aria.", "Così la pressione | è *uguale* sui due lati, | e quella lastra *riposa*.", "Tutta la *spinta* | arriva sull'ultima, | quella *esterna*.", "E se si *rompe*? | Quella di mezzo è lì, | *pronta* a reggere.", "Dal buco esce | anche l'*umidità*, | così il vetro | si appanna meno.", "Ecco a cosa serve | quel *buco*: | tiene a riposo | la lastra di *riserva*."];
 
 export async function crea({ voce, base = '.', campioni }) {
   await Promise.all([400, 700].map((p) => document.fonts.load(`${p} 60px Figtree`, 'perché 1,79')));
@@ -54,7 +54,7 @@ export async function crea({ voce, base = '.', campioni }) {
     { da: T[10], ambiente: 'sezione', vivo: 0.5, base: { ...sez, dentro: 1, fuori: RARA, colma: 99, carico: { esterna: 0.5 } }, cam: [[T[10], { m: [0, -12, -1.3], az: 73, el: 8, d: 19 }], [D(10), { m: [0, -12.2, -0.7], az: 64, el: 8, d: 15 }]] },
     { da: T[11], ambiente: 'cabina', vivo: 0.7, base: { brina: 1 }, cam: [[T[11], { m: [0, -9.6, 0], az: -10, el: 7, d: 36 }], [D(11), { m: [0, -4, 0], az: -4, el: 3, d: 66 }]] },
     { da: T[12], ambiente: 'vuoto', vivo: 0.5, base: { separa: [1, 0, 1], carico: {} }, cam: [[T[12], { m: [0, -3, -1], az: 50, el: 9, d: 84 }], [D(12), { m: [0, -1, -1], az: 22, el: 6, d: 92 }]] },
-    { da: T[13], ambiente: 'cabina', vivo: 0.25, cam: [[T[13], { m: h, az: -7, el: -10, d: 2.4 }], [T[13] + 0.5, { m: h, az: -8, el: -9, d: 4.2 }], [w(10, 'riserva') + 0.55, { m: [0.4, -0.2, 2], az: -13, el: 2, d: 95 }], [fine, { m: [0.4, -0.2, 2], az: -13, el: 2, d: 101 }]] },
+    { da: T[13], ambiente: 'cabina', vivo: 0.25, cam: [[T[13], { m: h, az: -7, el: -10, d: 2.4 }], [T[13] + 0.5, { m: h, az: -8, el: -9, d: 4.2 }], [w(10, 'riserva') + 0.55, { m: [0.4, -0.2, 2], az: -13, el: 2, d: 87 }], [fine, { m: [0.33, -0.17, 1.6], az: -12.7, el: 2.2, d: 92 }]] },
   ];
   const ant = 0.14, im = (piano, f, parola, evento, durata, args, altro) => ({ piano, f, parola, evento, durata, args, da: fr(w(f, parola, altro.n || 0) - ant), t: w(f, parola, altro.n || 0), ...altro });
   const immagini = [
@@ -112,12 +112,13 @@ export async function crea({ voce, base = '.', campioni }) {
     if (keyG.visible) { const a = trova(2, 'avvicina'), g = trova(2, 'graffia'), k = ease.outCubic(clamp01((t - T[2] + 0.35) / (a.t - T[2] + 0.3))), r = ease.inOutSine(clamp01((t - g.da) / g.durata)), via = ease.inCubic(clamp01((t - g.da - g.durata - 0.05) / 0.5)), cu = L.graffio.userData.curva.getPointAt(clamp01(r)), z = L.per.graffi.z + 0.135; keyG.position.set(cu.x + (1 - k) * 5 + via * 1.5, cu.y + (1 - k) * 2.5, z + (1 - k) * 5 + via * 1.6); keyG.rotation.set(0.75 + 0.015 * Math.sin(r * 40), 0, -0.62 + 0.05 * Math.sin(r * 9), 'ZXY'); spInt.position.copy(keyG.position); spInt.rotation.copy(keyG.rotation); }
   }
   // ---------------------------------------------------------------- testi
-  const sotto = gruppi(voce, RIGHE), Pt = (n, x, y, f) => () => L.punto(n, x, y, f);
+  const sotto = gruppi(voce, RIGHE); for (const g of sotto) for (const x of T) if (x > g.da + 0.3 && x < g.a && x > g.a - 0.3 && x > F[g.frase].fine - 0.05) g.a = x; // la scritta non scavalca il taglio
+  const Pt = (n, x, y, f) => () => L.punto(n, x, y, f);
   const etichette = [
     { testo: 'dentro', da: T[4] + 0.15, a: D(4), fisso: [0.17, 0.625] }, { testo: 'fuori', da: trova(4, 'riempie').da, a: D(4), fisso: [0.85, 0.625] },
     { testo: `${(CHILI).toFixed(2).replace('.', ',')} kg`, da: trova(5, 'accende').da + 0.2, a: w(4, 'ogni') + 0.02, punto: () => V(0.5, -3.5, L.per.esterna.z + 0.45 + 2.5), dx: 0, dy: -13.5 },
     { testo: 'piega esagerata', da: trova(8, 'carica').da + 0.7, a: D(8), fisso: [0.53, 0.62], size: 3.5, forte: false },
-    { testo: 'riserva', da: w(8, 'pronta') - 0.14, a: D(10), punto: () => V(0, -14.4, -0.1), filo: [-17, 15] },
+    { testo: 'riserva', da: w(8, 'pronta') - 0.14, a: D(10), punto: () => V(0, -11.6, -0.1), filo: [-17, 11] },
   ];
   const misure = [{ da: trova(5, 'accende').da + 0.05, a: w(4, 'ogni') + 0.02, punti: () => [L.punto('esterna', 1.12, -4.0, 1), L.punto('esterna', 1.12, -3.0, 1)], scrivi: (cm, n) => [[n(cm, 0), 1], [' cm', 0]] }];
   const video = creaVideo(E, { liv, frasi: F, sotto, ySotto: 0.196, piani, immagini, azioni, eventi, etichette, misure, ambienti, applica, durata: fine });

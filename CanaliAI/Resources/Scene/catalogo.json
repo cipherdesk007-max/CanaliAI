@@ -1,0 +1,2874 @@
+{
+ "versione": 1,
+ "impronta": "e8837d172502aacb",
+ "piani": {
+  "intero": {
+   "copre": 0.25
+  },
+  "medio": {
+   "copre": 0.25
+  },
+  "macro": {
+   "copre": 0.4
+  },
+  "sezione": {
+   "copre": 0.4
+  },
+  "esploso": {
+   "copre": 0.25
+  },
+  "panorama": {
+   "copre": 0.15
+  }
+ },
+ "luci": {
+  "studio_nero": {
+   "stato": "pronto",
+   "evoca": [
+    "meccanismo",
+    "materiale",
+    "forza"
+   ]
+  },
+  "studio_freddo": {
+   "stato": "pronto",
+   "evoca": [
+    "freddo",
+    "acqua",
+    "microscopio"
+   ]
+  },
+  "studio_caldo": {
+   "stato": "pronto",
+   "evoca": [
+    "corpo",
+    "calore",
+    "cucina"
+   ]
+  },
+  "luogo_tramonto": {
+   "stato": "pronto",
+   "evoca": [
+    "volo",
+    "quota",
+    "viaggio"
+   ]
+  },
+  "luogo_giorno": {
+   "stato": "pronto",
+   "evoca": [
+    "citta",
+    "natura"
+   ]
+  },
+  "luogo_notte": {
+   "stato": "da_fare",
+   "evoca": [
+    "cielo",
+    "luci",
+    "spazio"
+   ]
+  }
+ },
+ "tinte": {
+  "arancio": {
+   "stato": "pronto",
+   "hex": "#ff5a12",
+   "evoca": [
+    "pressione",
+    "spinta",
+    "sforzo"
+   ]
+  },
+  "rosso": {
+   "stato": "pronto",
+   "hex": "#e5322d",
+   "evoca": [
+    "sangue",
+    "calore",
+    "pericolo"
+   ]
+  },
+  "giallo": {
+   "stato": "pronto",
+   "hex": "#ffc21a",
+   "evoca": [
+    "luce",
+    "elettricita",
+    "nervo"
+   ]
+  },
+  "verde": {
+   "stato": "pronto",
+   "hex": "#35c46a",
+   "evoca": [
+    "pianta",
+    "crescita"
+   ]
+  },
+  "ciano": {
+   "stato": "pronto",
+   "hex": "#25c7e8",
+   "evoca": [
+    "acqua",
+    "freddo",
+    "ghiaccio"
+   ]
+  },
+  "viola": {
+   "stato": "pronto",
+   "hex": "#9a6bff",
+   "evoca": [
+    "magnetismo",
+    "onda",
+    "chimica"
+   ]
+  }
+ },
+ "eventi": {
+  "avvicina": {
+   "tipo": "camera",
+   "durata": [
+    0.4,
+    0.7,
+    1.5
+   ],
+   "prova": "distanza_cala",
+   "cambia_min": 0.02,
+   "persiste": true,
+   "suono": null
+  },
+  "allontana": {
+   "tipo": "camera",
+   "durata": [
+    0.6,
+    1,
+    2
+   ],
+   "prova": "distanza_cresce",
+   "cambia_min": 0.02,
+   "persiste": true,
+   "suono": null
+  },
+  "sorvola": {
+   "tipo": "camera",
+   "durata": [
+    0.6,
+    1,
+    2.5
+   ],
+   "prova": "camera_si_sposta",
+   "cambia_min": 0.02,
+   "persiste": true,
+   "suono": null
+  },
+  "zoom_scala": {
+   "tipo": "camera",
+   "durata": [
+    0.6,
+    1.4,
+    3
+   ],
+   "prova": "soggetto_cambia",
+   "cambia_min": 0.2,
+   "persiste": true,
+   "suono": null
+  },
+  "apre": {
+   "tipo": "stato",
+   "durata": [
+    0.8,
+    1.5,
+    2.5
+   ],
+   "prova": "stato_cambia",
+   "cambia_min": 0.02,
+   "persiste": false,
+   "suono": "stacco",
+   "premette": {
+    "aperto": 0
+   }
+  },
+  "chiude": {
+   "tipo": "stato",
+   "durata": [
+    0.6,
+    1.1,
+    2
+   ],
+   "prova": "stato_cambia",
+   "cambia_min": 0.02,
+   "persiste": false,
+   "suono": "stacco",
+   "premette": {
+    "aperto": 1
+   }
+  },
+  "seziona": {
+   "tipo": "stato",
+   "durata": [
+    0.5,
+    0.9,
+    1.8
+   ],
+   "prova": "stato_cambia",
+   "cambia_min": 0.02,
+   "persiste": true,
+   "suono": null
+  },
+  "attraversa": {
+   "tipo": "stato",
+   "durata": [
+    0.7,
+    1,
+    2.5
+   ],
+   "prova": "stato_cambia",
+   "cambia_min": 0.02,
+   "persiste": false,
+   "suono": "soffio",
+   "premette": {
+    "aria_intercapedine": 0
+   }
+  },
+  "scorre": {
+   "tipo": "stato",
+   "durata": [
+    0.8,
+    1.5,
+    3
+   ],
+   "prova": "movimento",
+   "cambia_min": 0.02,
+   "persiste": false,
+   "suono": null
+  },
+  "riempie": {
+   "tipo": "stato",
+   "durata": [
+    0.6,
+    1.2,
+    2.5
+   ],
+   "prova": "livello_sale",
+   "cambia_min": 0.02,
+   "persiste": true,
+   "suono": "soffio"
+  },
+  "svuota": {
+   "tipo": "stato",
+   "durata": [
+    0.6,
+    1.2,
+    2.5
+   ],
+   "prova": "livello_scende",
+   "cambia_min": 0.02,
+   "persiste": true,
+   "suono": "soffio"
+  },
+  "conta": {
+   "tipo": "stato",
+   "durata": [
+    0.6,
+    1.25,
+    2.5
+   ],
+   "prova": "numero_cresce",
+   "cambia_min": 0.02,
+   "persiste": false,
+   "suono": null
+  },
+  "confronta": {
+   "tipo": "stato",
+   "durata": [
+    0.4,
+    0.6,
+    1.5
+   ],
+   "prova": "stato_cambia",
+   "cambia_min": 0.02,
+   "persiste": false,
+   "suono": null
+  },
+  "trasforma": {
+   "tipo": "stato",
+   "durata": [
+    0.8,
+    1.5,
+    3
+   ],
+   "prova": "stato_cambia",
+   "cambia_min": 0.05,
+   "persiste": true,
+   "suono": null
+  },
+  "accende": {
+   "tipo": "stato",
+   "durata": [
+    0.3,
+    0.6,
+    1.2
+   ],
+   "prova": "stato_cambia",
+   "cambia_min": 0.02,
+   "persiste": false,
+   "suono": null
+  },
+  "spinge": {
+   "tipo": "stato",
+   "durata": [
+    0.4,
+    0.6,
+    1.2
+   ],
+   "prova": "stato_cambia",
+   "cambia_min": 0.02,
+   "persiste": false,
+   "suono": "spinta"
+  },
+  "carica": {
+   "tipo": "stato",
+   "durata": [
+    0.4,
+    0.8,
+    1.5
+   ],
+   "prova": "livello_sale",
+   "cambia_min": 0.02,
+   "persiste": false,
+   "suono": "spinta"
+  },
+  "scarica": {
+   "tipo": "stato",
+   "durata": [
+    0.4,
+    0.7,
+    1.5
+   ],
+   "prova": "livello_scende",
+   "cambia_min": 0.02,
+   "persiste": false,
+   "suono": null,
+   "premette": {
+    "sforzo": 1
+   }
+  },
+  "graffia": {
+   "tipo": "stato",
+   "durata": [
+    0.8,
+    1.4,
+    2.5
+   ],
+   "prova": "stato_cambia",
+   "cambia_min": 0.003,
+   "persiste": true,
+   "suono": "graffio"
+  },
+  "incrina": {
+   "tipo": "stato",
+   "durata": [
+    0.3,
+    0.55,
+    1
+   ],
+   "prova": "stato_cambia",
+   "cambia_min": 0.02,
+   "persiste": true,
+   "suono": "crepa"
+  },
+  "cede": {
+   "tipo": "stato",
+   "durata": [
+    0.5,
+    0.95,
+    2
+   ],
+   "prova": "stato_cambia",
+   "cambia_min": 0.02,
+   "persiste": true,
+   "suono": "scoppio"
+  },
+  "asciuga": {
+   "tipo": "stato",
+   "durata": [
+    1,
+    2.6,
+    3.5
+   ],
+   "prova": "livello_scende",
+   "cambia_min": 0.02,
+   "persiste": true,
+   "suono": null,
+   "premette": {
+    "appannamento": 1
+   }
+  },
+  "immerge": {
+   "tipo": "stato",
+   "durata": [
+    0.7,
+    1.2,
+    2.5
+   ],
+   "prova": "stato_cambia",
+   "cambia_min": 0.02,
+   "persiste": true,
+   "suono": "acqua",
+   "premette": {
+    "immerso": 0
+   }
+  },
+  "increspa": {
+   "tipo": "stato",
+   "durata": [
+    0.8,
+    1.6,
+    3
+   ],
+   "prova": "livello_sale",
+   "cambia_min": 0.02,
+   "persiste": true,
+   "suono": null
+  },
+  "spiana": {
+   "tipo": "stato",
+   "durata": [
+    0.6,
+    1.2,
+    2.5
+   ],
+   "prova": "livello_scende",
+   "cambia_min": 0.02,
+   "persiste": true,
+   "suono": null
+  },
+  "batte": {
+   "tipo": "stato",
+   "durata": [
+    0.6,
+    1.4,
+    2.6
+   ],
+   "prova": "livello_sale",
+   "cambia_min": 0.02,
+   "persiste": true,
+   "suono": "colpo"
+  },
+  "stringe": {
+   "tipo": "stato",
+   "durata": [
+    0.6,
+    1.3,
+    2.5
+   ],
+   "prova": "livello_sale",
+   "cambia_min": 0.02,
+   "persiste": true,
+   "suono": null
+  }
+ },
+ "costruttori": {
+  "lastre": {
+   "stato": "pronto",
+   "unita": "cm",
+   "scala_vera": true,
+   "tinta_su": "aria e lastra sotto sforzo",
+   "parametri": {
+    "modello": {
+     "tipo": "scelta",
+     "valori": [
+      "finestrino_aereo",
+      "vetro_blindato",
+      "schermo_telefono"
+     ],
+     "predefinito": "finestrino_aereo"
+    },
+    "foro": {
+     "tipo": "parte",
+     "fra": [
+      "lastra.*"
+     ],
+     "facoltativo": true
+    }
+   },
+   "modelli": {
+    "finestrino_aereo": {
+     "lastre": [
+      "graffi",
+      "mezzo",
+      "esterna"
+     ],
+     "foro": "lastra.mezzo",
+     "ambienti": [
+      "vuoto",
+      "luogo"
+     ],
+     "senza": []
+    },
+    "vetro_blindato": {
+     "lastre": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e"
+     ],
+     "foro": null,
+     "ambienti": [
+      "vuoto"
+     ],
+     "senza": [
+      "foro",
+      "aria.*",
+      "cella",
+      "griglia",
+      "appannamento"
+     ]
+    },
+    "schermo_telefono": {
+     "lastre": [
+      "vetro",
+      "tocco",
+      "schermo",
+      "retro"
+     ],
+     "foro": null,
+     "ambienti": [
+      "vuoto"
+     ],
+     "senza": [
+      "foro",
+      "aria.*",
+      "cella",
+      "griglia",
+      "appannamento"
+     ]
+    }
+   },
+   "parti": {
+    "insieme": {
+     "dice": "tutto l'oggetto",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "apre": {},
+      "chiude": {},
+      "seziona": {}
+     }
+    },
+    "lastra.*": {
+     "dice": "una lastra, col nome dato dal modello",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "accende": {},
+      "confronta": {
+       "con": {
+        "tipo": "parte",
+        "fra": [
+         "lastra.*"
+        ]
+       }
+      },
+      "carica": {
+       "sforzo": {
+        "tipo": "numero",
+        "min": 0,
+        "max": 1,
+        "predefinito": 1,
+        "unita": ""
+       },
+       "piega": {
+        "tipo": "si_no",
+        "predefinito": false
+       }
+      },
+      "scarica": {},
+      "graffia": {
+       "con_cosa": {
+        "tipo": "scelta",
+        "valori": [
+         "chiave"
+        ],
+        "predefinito": "chiave"
+       }
+      },
+      "incrina": {},
+      "cede": {}
+     }
+    },
+    "foro": {
+     "dice": "il foro nella lastra",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "accende": {}
+     }
+    },
+    "aria.dentro": {
+     "dice": "aria dal lato di chi guarda (+z)",
+     "eventi": {
+      "riempie": {
+       "livello": {
+        "tipo": "numero",
+        "min": 0,
+        "max": 1,
+        "predefinito": 1,
+        "unita": ""
+       }
+      },
+      "svuota": {
+       "livello": {
+        "tipo": "numero",
+        "min": 0,
+        "max": 1,
+        "predefinito": 0.3,
+        "unita": ""
+       }
+      },
+      "spinge": {
+       "su": {
+        "tipo": "parte",
+        "fra": [
+         "lastra.*"
+        ]
+       }
+      },
+      "attraversa": {
+       "attraverso": {
+        "tipo": "parte",
+        "fra": [
+         "foro"
+        ]
+       }
+      }
+     }
+    },
+    "aria.fuori": {
+     "dice": "aria dal lato opposto",
+     "eventi": {
+      "riempie": {
+       "livello": {
+        "tipo": "numero",
+        "min": 0,
+        "max": 1,
+        "predefinito": 1,
+        "unita": ""
+       }
+      },
+      "svuota": {
+       "livello": {
+        "tipo": "numero",
+        "min": 0,
+        "max": 1,
+        "predefinito": 0.3,
+        "unita": ""
+       }
+      },
+      "spinge": {
+       "su": {
+        "tipo": "parte",
+        "fra": [
+         "lastra.*"
+        ]
+       }
+      }
+     }
+    },
+    "aria.intercapedine": {
+     "dice": "aria fra la lastra forata e la successiva",
+     "eventi": {
+      "riempie": {
+       "livello": {
+        "tipo": "numero",
+        "min": 0,
+        "max": 1,
+        "predefinito": 1,
+        "unita": ""
+       }
+      },
+      "spinge": {
+       "su": {
+        "tipo": "parte",
+        "fra": [
+         "lastra.*"
+        ]
+       },
+       "contro": {
+        "tipo": "parte",
+        "fra": [
+         "aria.dentro"
+        ],
+        "facoltativo": true
+       }
+      }
+     }
+    },
+    "cella": {
+     "dice": "un centimetro quadrato di lastra",
+     "eventi": {
+      "accende": {}
+     }
+    },
+    "griglia": {
+     "dice": "tutti i centimetri quadrati",
+     "eventi": {
+      "conta": {}
+     }
+    },
+    "appannamento": {
+     "dice": "velo di goccioline",
+     "eventi": {
+      "riempie": {
+       "livello": {
+        "tipo": "numero",
+        "min": 0,
+        "max": 1,
+        "predefinito": 1,
+        "unita": ""
+       }
+      },
+      "asciuga": {}
+     }
+    }
+   },
+   "stati": {
+    "aperto": {
+     "tipo": "numero",
+     "min": 0,
+     "max": 1,
+     "predefinito": 0,
+     "unita": ""
+    },
+    "aria_dentro": {
+     "tipo": "numero",
+     "min": 0,
+     "max": 1,
+     "predefinito": 1,
+     "unita": ""
+    },
+    "aria_fuori": {
+     "tipo": "numero",
+     "min": 0,
+     "max": 1,
+     "predefinito": 1,
+     "unita": ""
+    },
+    "aria_intercapedine": {
+     "tipo": "numero",
+     "min": 0,
+     "max": 1,
+     "predefinito": 0,
+     "unita": ""
+    },
+    "appannamento": {
+     "tipo": "numero",
+     "min": 0,
+     "max": 1,
+     "predefinito": 0,
+     "unita": ""
+    }
+   },
+   "piani": [
+    "intero",
+    "medio",
+    "macro",
+    "sezione",
+    "esploso"
+   ],
+   "ambienti": {
+    "vuoto": [
+     "studio_nero",
+     "studio_freddo",
+     "studio_caldo"
+    ],
+    "luogo": [
+     "luogo_tramonto"
+    ]
+   },
+   "ancore": [
+    "insieme",
+    "lastra.*",
+    "foro",
+    "aria.dentro",
+    "aria.fuori",
+    "aria.intercapedine",
+    "cella"
+   ],
+   "misure": {
+    "cella": {
+     "unita": "cm",
+     "decimali": 0
+    },
+    "foro": {
+     "unita": "cm",
+     "decimali": 1
+    },
+    "insieme": {
+     "unita": "cm",
+     "decimali": 0
+    }
+   },
+   "esagera": {
+    "carica.piega": "piega esagerata"
+   },
+   "non_sa": [
+    "mani e persone",
+    "lastre curve",
+    "vetro che cade a pezzi",
+    "fuoco"
+   ],
+   "dice": "lastre parallele una dietro l'altra: finestrini, vetri doppi, schermi, blindature",
+   "parole": [
+    "finestrino",
+    "vetro",
+    "schermo",
+    "blindato",
+    "strati"
+   ],
+   "scheda_visiva": {
+    "semplificato": [
+     "i granelli sono un segno della pressione, non molecole in scala",
+     "la flessione e' ingrandita",
+     "spessori del vetro blindato e del telefono: valori tipici, non di un modello preciso"
+    ],
+    "fonti": [],
+    "controllata": null
+   }
+  },
+  "aereo": {
+   "stato": "pronto",
+   "unita": "cm",
+   "scala_vera": true,
+   "tinta_su": "finestrini accesi",
+   "parametri": {},
+   "modelli": {},
+   "parti": {
+    "fusoliera": {
+     "dice": "la fiancata",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {}
+     }
+    },
+    "finestrini": {
+     "dice": "la fila di finestrini",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "accende": {}
+     }
+    }
+   },
+   "stati": {},
+   "piani": [
+    "medio",
+    "panorama"
+   ],
+   "ambienti": {
+    "luogo": [
+     "luogo_tramonto"
+    ]
+   },
+   "ancore": [
+    "fusoliera",
+    "finestrini"
+   ],
+   "misure": {},
+   "esagera": {},
+   "non_sa": [
+    "ali e motori",
+    "decollo",
+    "interno della cabina"
+   ],
+   "dice": "un tratto di fusoliera visto da fuori",
+   "parole": [
+    "aereo",
+    "cabina",
+    "fusoliera"
+   ],
+   "scheda_visiva": {
+    "semplificato": [
+     "fusoliera senza ali ne' coda"
+    ],
+    "fonti": [],
+    "controllata": null
+   }
+  },
+  "pelle": {
+   "stato": "pronto",
+   "unita": "",
+   "scala_vera": false,
+   "tinta_su": "la parte nominata",
+   "parametri": {},
+   "modelli": {},
+   "parti": {
+    "insieme": {
+     "dice": "tutto il soggetto",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {}
+     }
+    },
+    "epidermide": {
+     "dice": "lo strato di fuori",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "accende": {}
+     }
+    },
+    "derma": {
+     "dice": "lo strato di mezzo",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "accende": {}
+     }
+    },
+    "grasso": {
+     "dice": "lo strato profondo",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "accende": {}
+     }
+    },
+    "peli": {
+     "dice": "i peli",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "accende": {}
+     }
+    },
+    "vasi": {
+     "dice": "i vasi sanguigni",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "accende": {}
+     }
+    },
+    "ghiandole": {
+     "dice": "le ghiandole del sudore",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "accende": {}
+     }
+    }
+   },
+   "stati": {},
+   "piani": [
+    "intero",
+    "medio",
+    "macro"
+   ],
+   "ambienti": {
+    "vuoto": [
+     "studio_nero",
+     "studio_freddo",
+     "studio_caldo"
+    ]
+   },
+   "ancore": [
+    "insieme",
+    "epidermide",
+    "derma",
+    "grasso",
+    "peli",
+    "vasi",
+    "ghiandole"
+   ],
+   "misure": {},
+   "esagera": {},
+   "non_sa": [
+    "persone",
+    "altri casi della stessa famiglia"
+   ],
+   "dice": "un blocchetto di pelle tagliato, con strati, peli e vasi",
+   "parole": [
+    "pelle",
+    "sudore",
+    "peli",
+    "abbronzatura"
+   ],
+   "scheda_visiva": {
+    "semplificato": [
+     "colori scelti per distinguere le parti",
+     "spessori degli strati non in scala fra loro"
+    ],
+    "fonti": [],
+    "controllata": null
+   }
+  },
+  "occhio": {
+   "stato": "pronto",
+   "unita": "",
+   "scala_vera": false,
+   "tinta_su": "la parte nominata",
+   "parametri": {},
+   "modelli": {},
+   "parti": {
+    "insieme": {
+     "dice": "tutto il soggetto",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "seziona": {}
+     }
+    },
+    "cornea": {
+     "dice": "la finestra davanti",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "accende": {}
+     }
+    },
+    "cristallino": {
+     "dice": "la lente",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "accende": {}
+     }
+    },
+    "retina": {
+     "dice": "lo strato che sente la luce",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "accende": {}
+     }
+    },
+    "nervo": {
+     "dice": "il nervo ottico",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "accende": {}
+     }
+    }
+   },
+   "stati": {
+    "taglio": {
+     "tipo": "numero",
+     "min": 0,
+     "max": 1,
+     "predefinito": 0,
+     "unita": ""
+    }
+   },
+   "piani": [
+    "intero",
+    "medio",
+    "macro",
+    "sezione"
+   ],
+   "ambienti": {
+    "vuoto": [
+     "studio_nero",
+     "studio_freddo",
+     "studio_caldo"
+    ]
+   },
+   "ancore": [
+    "insieme",
+    "cornea",
+    "cristallino",
+    "retina",
+    "nervo"
+   ],
+   "misure": {},
+   "esagera": {},
+   "non_sa": [
+    "persone",
+    "altri casi della stessa famiglia"
+   ],
+   "dice": "l'occhio, intero o aperto a meta'",
+   "parole": [
+    "occhio",
+    "vista",
+    "pupilla",
+    "occhiali"
+   ],
+   "scheda_visiva": {
+    "semplificato": [
+     "colori scelti per distinguere le parti"
+    ],
+    "fonti": [],
+    "controllata": null
+   }
+  },
+  "foglia": {
+   "stato": "pronto",
+   "unita": "",
+   "scala_vera": false,
+   "tinta_su": "la parte nominata",
+   "parametri": {},
+   "modelli": {},
+   "parti": {
+    "insieme": {
+     "dice": "tutto il soggetto",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {}
+     }
+    },
+    "nervatura": {
+     "dice": "la nervatura centrale",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "accende": {}
+     }
+    },
+    "gocce": {
+     "dice": "le gocce",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "accende": {}
+     }
+    },
+    "superficie": {
+     "dice": "la lamina",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "accende": {}
+     }
+    }
+   },
+   "stati": {},
+   "piani": [
+    "intero",
+    "medio",
+    "macro"
+   ],
+   "ambienti": {
+    "vuoto": [
+     "studio_nero",
+     "studio_freddo",
+     "studio_caldo"
+    ]
+   },
+   "ancore": [
+    "insieme",
+    "nervatura",
+    "gocce",
+    "superficie"
+   ],
+   "misure": {},
+   "esagera": {},
+   "non_sa": [
+    "persone",
+    "altri casi della stessa famiglia"
+   ],
+   "dice": "una foglia con gocce di rugiada",
+   "parole": [
+    "foglia",
+    "pianta",
+    "rugiada"
+   ],
+   "scheda_visiva": {
+    "semplificato": [
+     "colori scelti per distinguere le parti"
+    ],
+    "fonti": [],
+    "controllata": null
+   }
+  },
+  "capello": {
+   "stato": "pronto",
+   "unita": "",
+   "scala_vera": false,
+   "tinta_su": "la parte nominata",
+   "parametri": {},
+   "modelli": {},
+   "parti": {
+    "insieme": {
+     "dice": "tutto il soggetto",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {}
+     }
+    },
+    "cuticola": {
+     "dice": "le scaglie di fuori",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "accende": {}
+     }
+    },
+    "interno": {
+     "dice": "il taglio",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "accende": {}
+     }
+    },
+    "midollo": {
+     "dice": "il centro",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "accende": {}
+     }
+    }
+   },
+   "stati": {},
+   "piani": [
+    "intero",
+    "medio",
+    "macro"
+   ],
+   "ambienti": {
+    "vuoto": [
+     "studio_nero",
+     "studio_freddo",
+     "studio_caldo"
+    ]
+   },
+   "ancore": [
+    "insieme",
+    "cuticola",
+    "interno",
+    "midollo"
+   ],
+   "misure": {},
+   "esagera": {},
+   "non_sa": [
+    "persone",
+    "altri casi della stessa famiglia"
+   ],
+   "dice": "un capello enorme, tagliato in cima",
+   "parole": [
+    "capello",
+    "capelli"
+   ],
+   "scheda_visiva": {
+    "semplificato": [
+     "colori scelti per distinguere le parti"
+    ],
+    "fonti": [],
+    "controllata": null
+   }
+  },
+  "cellula": {
+   "stato": "pronto",
+   "unita": "",
+   "scala_vera": false,
+   "tinta_su": "la parte nominata",
+   "parametri": {},
+   "modelli": {},
+   "parti": {
+    "insieme": {
+     "dice": "tutto il soggetto",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "seziona": {}
+     }
+    },
+    "nucleo": {
+     "dice": "il nucleo",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "accende": {}
+     }
+    },
+    "membrana": {
+     "dice": "la membrana",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "accende": {}
+     }
+    },
+    "mitocondri": {
+     "dice": "i mitocondri",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "accende": {}
+     }
+    },
+    "reticolo": {
+     "dice": "il reticolo",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "accende": {}
+     }
+    },
+    "golgi": {
+     "dice": "l'apparato di Golgi",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "accende": {}
+     }
+    }
+   },
+   "stati": {
+    "taglio": {
+     "tipo": "numero",
+     "min": 0,
+     "max": 1,
+     "predefinito": 0,
+     "unita": ""
+    }
+   },
+   "piani": [
+    "intero",
+    "medio",
+    "macro",
+    "sezione"
+   ],
+   "ambienti": {
+    "vuoto": [
+     "studio_nero",
+     "studio_freddo",
+     "studio_caldo"
+    ]
+   },
+   "ancore": [
+    "insieme",
+    "nucleo",
+    "membrana",
+    "mitocondri",
+    "reticolo",
+    "golgi"
+   ],
+   "misure": {},
+   "esagera": {},
+   "non_sa": [
+    "persone",
+    "altri casi della stessa famiglia"
+   ],
+   "dice": "una cellula animale aperta",
+   "parole": [
+    "cellula",
+    "nucleo",
+    "mitocondri"
+   ],
+   "scheda_visiva": {
+    "semplificato": [
+     "colori scelti per distinguere le parti"
+    ],
+    "fonti": [],
+    "controllata": null
+   }
+  },
+  "sangue": {
+   "stato": "pronto",
+   "unita": "",
+   "scala_vera": false,
+   "tinta_su": "la parte nominata",
+   "parametri": {},
+   "modelli": {},
+   "parti": {
+    "insieme": {
+     "dice": "tutto il soggetto",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {}
+     }
+    },
+    "globuli_rossi": {
+     "dice": "i globuli rossi",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "accende": {}
+     }
+    },
+    "globulo_bianco": {
+     "dice": "un globulo bianco",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "accende": {}
+     }
+    },
+    "parete": {
+     "dice": "la parete del vaso",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "accende": {}
+     }
+    }
+   },
+   "stati": {},
+   "piani": [
+    "intero",
+    "medio",
+    "macro"
+   ],
+   "ambienti": {
+    "vuoto": [
+     "studio_nero",
+     "studio_freddo",
+     "studio_caldo"
+    ]
+   },
+   "ancore": [
+    "insieme",
+    "globuli_rossi",
+    "globulo_bianco",
+    "parete"
+   ],
+   "misure": {},
+   "esagera": {},
+   "non_sa": [
+    "persone",
+    "altri casi della stessa famiglia"
+   ],
+   "dice": "il sangue che scorre in un vaso",
+   "parole": [
+    "sangue",
+    "globuli",
+    "vena"
+   ],
+   "scheda_visiva": {
+    "semplificato": [
+     "colori scelti per distinguere le parti",
+     "velocita rallentata"
+    ],
+    "fonti": [],
+    "controllata": null
+   }
+  },
+  "virus": {
+   "stato": "pronto",
+   "unita": "",
+   "scala_vera": false,
+   "tinta_su": "la parte nominata",
+   "parametri": {},
+   "modelli": {},
+   "parti": {
+    "insieme": {
+     "dice": "tutto il soggetto",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "seziona": {}
+     }
+    },
+    "punte": {
+     "dice": "le punte",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "accende": {}
+     }
+    },
+    "involucro": {
+     "dice": "l'involucro",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "accende": {}
+     }
+    },
+    "rna": {
+     "dice": "il materiale genetico",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "accende": {}
+     }
+    }
+   },
+   "stati": {
+    "taglio": {
+     "tipo": "numero",
+     "min": 0,
+     "max": 1,
+     "predefinito": 0,
+     "unita": ""
+    }
+   },
+   "piani": [
+    "intero",
+    "medio",
+    "macro",
+    "sezione"
+   ],
+   "ambienti": {
+    "vuoto": [
+     "studio_nero",
+     "studio_freddo",
+     "studio_caldo"
+    ]
+   },
+   "ancore": [
+    "insieme",
+    "punte",
+    "involucro",
+    "rna"
+   ],
+   "misure": {},
+   "esagera": {},
+   "non_sa": [
+    "persone",
+    "altri casi della stessa famiglia"
+   ],
+   "dice": "un virus con le punte",
+   "parole": [
+    "virus",
+    "influenza",
+    "raffreddore"
+   ],
+   "scheda_visiva": {
+    "semplificato": [
+     "colori scelti per distinguere le parti"
+    ],
+    "fonti": [],
+    "controllata": null
+   }
+  },
+  "batterio": {
+   "stato": "pronto",
+   "unita": "",
+   "scala_vera": false,
+   "tinta_su": "la parte nominata",
+   "parametri": {},
+   "modelli": {},
+   "parti": {
+    "insieme": {
+     "dice": "tutto il soggetto",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {}
+     }
+    },
+    "corpo": {
+     "dice": "il corpo",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "accende": {}
+     }
+    },
+    "flagelli": {
+     "dice": "le code che lo spingono",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "accende": {}
+     }
+    }
+   },
+   "stati": {},
+   "piani": [
+    "intero",
+    "medio",
+    "macro"
+   ],
+   "ambienti": {
+    "vuoto": [
+     "studio_nero",
+     "studio_freddo",
+     "studio_caldo"
+    ]
+   },
+   "ancore": [
+    "insieme",
+    "corpo",
+    "flagelli"
+   ],
+   "misure": {},
+   "esagera": {},
+   "non_sa": [
+    "persone",
+    "altri casi della stessa famiglia"
+   ],
+   "dice": "un batterio con i flagelli",
+   "parole": [
+    "batterio",
+    "batteri",
+    "germi"
+   ],
+   "scheda_visiva": {
+    "semplificato": [
+     "colori scelti per distinguere le parti"
+    ],
+    "fonti": [],
+    "controllata": null
+   }
+  },
+  "dna": {
+   "stato": "pronto",
+   "unita": "",
+   "scala_vera": false,
+   "tinta_su": "la parte nominata",
+   "parametri": {},
+   "modelli": {},
+   "parti": {
+    "insieme": {
+     "dice": "tutto il soggetto",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {}
+     }
+    },
+    "filamento": {
+     "dice": "un filamento",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "accende": {}
+     }
+    },
+    "basi": {
+     "dice": "le coppie di basi",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "accende": {}
+     }
+    }
+   },
+   "stati": {},
+   "piani": [
+    "intero",
+    "medio",
+    "macro"
+   ],
+   "ambienti": {
+    "vuoto": [
+     "studio_nero",
+     "studio_freddo",
+     "studio_caldo"
+    ]
+   },
+   "ancore": [
+    "insieme",
+    "filamento",
+    "basi"
+   ],
+   "misure": {},
+   "esagera": {},
+   "non_sa": [
+    "persone",
+    "altri casi della stessa famiglia"
+   ],
+   "dice": "un pezzo di DNA",
+   "parole": [
+    "dna",
+    "gene",
+    "geni"
+   ],
+   "scheda_visiva": {
+    "semplificato": [
+     "colori scelti per distinguere le parti"
+    ],
+    "fonti": [],
+    "controllata": null
+   }
+  },
+  "neurone": {
+   "stato": "pronto",
+   "unita": "",
+   "scala_vera": false,
+   "tinta_su": "la parte nominata",
+   "parametri": {},
+   "modelli": {},
+   "parti": {
+    "insieme": {
+     "dice": "tutto il soggetto",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {}
+     }
+    },
+    "corpo": {
+     "dice": "il corpo",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "accende": {}
+     }
+    },
+    "dendriti": {
+     "dice": "i rami che ricevono",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "accende": {}
+     }
+    },
+    "assone": {
+     "dice": "il filo che porta il segnale",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "accende": {}
+     }
+    },
+    "mielina": {
+     "dice": "le guaine",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "accende": {}
+     }
+    },
+    "sinapsi": {
+     "dice": "le punte finali",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "accende": {}
+     }
+    }
+   },
+   "stati": {},
+   "piani": [
+    "intero",
+    "medio",
+    "macro"
+   ],
+   "ambienti": {
+    "vuoto": [
+     "studio_nero",
+     "studio_freddo",
+     "studio_caldo"
+    ]
+   },
+   "ancore": [
+    "insieme",
+    "corpo",
+    "dendriti",
+    "assone",
+    "mielina",
+    "sinapsi"
+   ],
+   "misure": {},
+   "esagera": {},
+   "non_sa": [
+    "persone",
+    "altri casi della stessa famiglia"
+   ],
+   "dice": "una cellula nervosa",
+   "parole": [
+    "neurone",
+    "cervello",
+    "nervo",
+    "nervi"
+   ],
+   "scheda_visiva": {
+    "semplificato": [
+     "colori scelti per distinguere le parti"
+    ],
+    "fonti": [],
+    "controllata": null
+   }
+  },
+  "cristallo": {
+   "stato": "pronto",
+   "unita": "",
+   "scala_vera": false,
+   "tinta_su": "la parte nominata",
+   "parametri": {},
+   "modelli": {},
+   "parti": {
+    "insieme": {
+     "dice": "tutto il soggetto",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {}
+     }
+    },
+    "atomi": {
+     "dice": "gli atomi",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "accende": {}
+     }
+    },
+    "legami": {
+     "dice": "i legami",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "accende": {}
+     }
+    }
+   },
+   "stati": {},
+   "piani": [
+    "intero",
+    "medio",
+    "macro"
+   ],
+   "ambienti": {
+    "vuoto": [
+     "studio_nero",
+     "studio_freddo",
+     "studio_caldo"
+    ]
+   },
+   "ancore": [
+    "insieme",
+    "atomi",
+    "legami"
+   ],
+   "misure": {},
+   "esagera": {},
+   "non_sa": [
+    "persone",
+    "altri casi della stessa famiglia"
+   ],
+   "dice": "il reticolo del sale",
+   "parole": [
+    "sale",
+    "cristallo",
+    "reticolo"
+   ],
+   "scheda_visiva": {
+    "semplificato": [
+     "colori scelti per distinguere le parti"
+    ],
+    "fonti": [],
+    "controllata": null
+   }
+  },
+  "molecola": {
+   "stato": "pronto",
+   "unita": "",
+   "scala_vera": false,
+   "tinta_su": "la parte nominata",
+   "parametri": {},
+   "modelli": {},
+   "parti": {
+    "insieme": {
+     "dice": "tutto il soggetto",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {}
+     }
+    },
+    "ossigeno": {
+     "dice": "l'atomo di ossigeno",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "accende": {}
+     }
+    },
+    "idrogeno": {
+     "dice": "gli atomi di idrogeno",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "accende": {}
+     }
+    }
+   },
+   "stati": {},
+   "piani": [
+    "intero",
+    "medio",
+    "macro"
+   ],
+   "ambienti": {
+    "vuoto": [
+     "studio_nero",
+     "studio_freddo",
+     "studio_caldo"
+    ]
+   },
+   "ancore": [
+    "insieme",
+    "ossigeno",
+    "idrogeno"
+   ],
+   "misure": {},
+   "esagera": {},
+   "non_sa": [
+    "persone",
+    "altri casi della stessa famiglia"
+   ],
+   "dice": "una molecola d'acqua",
+   "parole": [
+    "acqua",
+    "molecola",
+    "h2o"
+   ],
+   "scheda_visiva": {
+    "semplificato": [
+     "colori scelti per distinguere le parti"
+    ],
+    "fonti": [],
+    "controllata": null
+   }
+  },
+  "atomo": {
+   "stato": "pronto",
+   "unita": "",
+   "scala_vera": false,
+   "tinta_su": "la parte nominata",
+   "parametri": {},
+   "modelli": {},
+   "parti": {
+    "insieme": {
+     "dice": "tutto il soggetto",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {}
+     }
+    },
+    "nucleo": {
+     "dice": "il nucleo",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "accende": {}
+     }
+    },
+    "elettroni": {
+     "dice": "gli elettroni",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "accende": {}
+     }
+    }
+   },
+   "stati": {},
+   "piani": [
+    "intero",
+    "medio",
+    "macro"
+   ],
+   "ambienti": {
+    "vuoto": [
+     "studio_nero",
+     "studio_freddo",
+     "studio_caldo"
+    ]
+   },
+   "ancore": [
+    "insieme",
+    "nucleo",
+    "elettroni"
+   ],
+   "misure": {},
+   "esagera": {},
+   "non_sa": [
+    "persone",
+    "altri casi della stessa famiglia"
+   ],
+   "dice": "un atomo di carbonio, schema a orbite",
+   "parole": [
+    "atomo",
+    "elettroni",
+    "protoni"
+   ],
+   "scheda_visiva": {
+    "semplificato": [
+     "colori scelti per distinguere le parti",
+     "schema a orbite: gli elettroni veri non girano cosi",
+     "nucleo enormemente ingrandito"
+    ],
+    "fonti": [],
+    "controllata": null
+   }
+  },
+  "liquido": {
+   "stato": "pronto",
+   "unita": "",
+   "scala_vera": false,
+   "tinta_su": "la parte nominata",
+   "parametri": {},
+   "modelli": {},
+   "parti": {
+    "insieme": {
+     "dice": "tutto il soggetto",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {}
+     }
+    },
+    "acqua": {
+     "dice": "l'acqua",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "accende": {}
+     }
+    },
+    "superficie": {
+     "dice": "la superficie",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "accende": {}
+     }
+    }
+   },
+   "stati": {},
+   "piani": [
+    "intero",
+    "medio",
+    "macro"
+   ],
+   "ambienti": {
+    "vuoto": [
+     "studio_nero",
+     "studio_freddo",
+     "studio_caldo"
+    ]
+   },
+   "ancore": [
+    "insieme",
+    "acqua",
+    "superficie"
+   ],
+   "misure": {},
+   "esagera": {},
+   "non_sa": [
+    "persone",
+    "altri casi della stessa famiglia"
+   ],
+   "dice": "acqua in una vasca trasparente",
+   "parole": [
+    "acqua",
+    "vasca",
+    "liquido"
+   ],
+   "scheda_visiva": {
+    "semplificato": [
+     "colori scelti per distinguere le parti"
+    ],
+    "fonti": [],
+    "controllata": null
+   }
+  },
+  "prisma": {
+   "stato": "pronto",
+   "unita": "",
+   "scala_vera": false,
+   "tinta_su": "la parte nominata",
+   "parametri": {},
+   "modelli": {},
+   "parti": {
+    "insieme": {
+     "dice": "tutto il soggetto",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {}
+     }
+    },
+    "vetro": {
+     "dice": "il prisma",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "accende": {},
+      "attraversa": {}
+     }
+    },
+    "colori": {
+     "dice": "i colori che escono",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "accende": {}
+     }
+    },
+    "luce_bianca": {
+     "dice": "il raggio che entra",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "accende": {}
+     }
+    }
+   },
+   "stati": {},
+   "piani": [
+    "intero",
+    "medio",
+    "macro"
+   ],
+   "ambienti": {
+    "vuoto": [
+     "studio_nero",
+     "studio_freddo",
+     "studio_caldo"
+    ]
+   },
+   "ancore": [
+    "insieme",
+    "vetro",
+    "colori",
+    "luce_bianca"
+   ],
+   "misure": {},
+   "esagera": {},
+   "non_sa": [
+    "persone",
+    "altri casi della stessa famiglia"
+   ],
+   "dice": "un prisma che divide la luce",
+   "parole": [
+    "prisma",
+    "arcobaleno",
+    "luce",
+    "colori"
+   ],
+   "scheda_visiva": {
+    "semplificato": [
+     "colori scelti per distinguere le parti"
+    ],
+    "fonti": [],
+    "controllata": null
+   }
+  },
+  "bolla": {
+   "stato": "pronto",
+   "unita": "",
+   "scala_vera": false,
+   "tinta_su": "la parte nominata",
+   "parametri": {},
+   "modelli": {},
+   "parti": {
+    "insieme": {
+     "dice": "tutto il soggetto",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {}
+     }
+    },
+    "bolla": {
+     "dice": "la bolla grande",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "accende": {}
+     }
+    }
+   },
+   "stati": {},
+   "piani": [
+    "intero",
+    "medio",
+    "macro"
+   ],
+   "ambienti": {
+    "vuoto": [
+     "studio_nero",
+     "studio_freddo",
+     "studio_caldo"
+    ]
+   },
+   "ancore": [
+    "insieme",
+    "bolla"
+   ],
+   "misure": {},
+   "esagera": {},
+   "non_sa": [
+    "persone",
+    "altri casi della stessa famiglia"
+   ],
+   "dice": "bolle di sapone",
+   "parole": [
+    "bolla",
+    "sapone",
+    "schiuma"
+   ],
+   "scheda_visiva": {
+    "semplificato": [
+     "colori scelti per distinguere le parti"
+    ],
+    "fonti": [],
+    "controllata": null
+   }
+  },
+  "magnete": {
+   "stato": "pronto",
+   "unita": "",
+   "scala_vera": false,
+   "tinta_su": "la parte nominata",
+   "parametri": {},
+   "modelli": {},
+   "parti": {
+    "insieme": {
+     "dice": "tutto il soggetto",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {}
+     }
+    },
+    "nord": {
+     "dice": "il polo nord",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "accende": {}
+     }
+    },
+    "sud": {
+     "dice": "il polo sud",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "accende": {}
+     }
+    },
+    "campo": {
+     "dice": "le linee del campo",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "accende": {}
+     }
+    }
+   },
+   "stati": {},
+   "piani": [
+    "intero",
+    "medio",
+    "macro"
+   ],
+   "ambienti": {
+    "vuoto": [
+     "studio_nero",
+     "studio_freddo",
+     "studio_caldo"
+    ]
+   },
+   "ancore": [
+    "insieme",
+    "nord",
+    "sud",
+    "campo"
+   ],
+   "misure": {},
+   "esagera": {},
+   "non_sa": [
+    "persone",
+    "altri casi della stessa famiglia"
+   ],
+   "dice": "una calamita con le linee del campo",
+   "parole": [
+    "calamita",
+    "magnete",
+    "bussola"
+   ],
+   "scheda_visiva": {
+    "semplificato": [
+     "colori scelti per distinguere le parti",
+     "le linee del campo sono un disegno, non si vedono"
+    ],
+    "fonti": [],
+    "controllata": null
+   }
+  },
+  "fiocco": {
+   "stato": "pronto",
+   "unita": "",
+   "scala_vera": false,
+   "tinta_su": "la parte nominata",
+   "parametri": {},
+   "modelli": {},
+   "parti": {
+    "insieme": {
+     "dice": "tutto il soggetto",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {}
+     }
+    },
+    "braccio": {
+     "dice": "un braccio",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "accende": {}
+     }
+    },
+    "centro": {
+     "dice": "il centro",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "accende": {}
+     }
+    }
+   },
+   "stati": {},
+   "piani": [
+    "intero",
+    "medio",
+    "macro"
+   ],
+   "ambienti": {
+    "vuoto": [
+     "studio_nero",
+     "studio_freddo",
+     "studio_caldo"
+    ]
+   },
+   "ancore": [
+    "insieme",
+    "braccio",
+    "centro"
+   ],
+   "misure": {},
+   "esagera": {},
+   "non_sa": [
+    "persone",
+    "altri casi della stessa famiglia"
+   ],
+   "dice": "un fiocco di neve",
+   "parole": [
+    "neve",
+    "fiocco",
+    "ghiaccio"
+   ],
+   "scheda_visiva": {
+    "semplificato": [
+     "colori scelti per distinguere le parti"
+    ],
+    "fonti": [],
+    "controllata": null
+   }
+  },
+  "terra": {
+   "stato": "pronto",
+   "unita": "km",
+   "scala_vera": true,
+   "tinta_su": "la parte nominata",
+   "parametri": {},
+   "modelli": {},
+   "parti": {
+    "insieme": {
+     "dice": "tutto il soggetto",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "seziona": {}
+     }
+    },
+    "nucleo": {
+     "dice": "il nucleo",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "accende": {}
+     }
+    },
+    "mantello": {
+     "dice": "il mantello",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "accende": {}
+     }
+    },
+    "superficie": {
+     "dice": "la superficie",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "accende": {}
+     }
+    }
+   },
+   "stati": {
+    "taglio": {
+     "tipo": "numero",
+     "min": 0,
+     "max": 1,
+     "predefinito": 0,
+     "unita": ""
+    }
+   },
+   "piani": [
+    "intero",
+    "medio",
+    "macro",
+    "sezione"
+   ],
+   "ambienti": {
+    "vuoto": [
+     "studio_nero",
+     "studio_freddo",
+     "studio_caldo"
+    ]
+   },
+   "ancore": [
+    "insieme",
+    "nucleo",
+    "mantello",
+    "superficie"
+   ],
+   "misure": {
+    "insieme": {
+     "unita": "km",
+     "decimali": 0
+    }
+   },
+   "esagera": {},
+   "non_sa": [
+    "persone",
+    "altri casi della stessa famiglia"
+   ],
+   "dice": "la Terra, intera o aperta fino al nucleo",
+   "parole": [
+    "terra",
+    "mondo",
+    "nucleo",
+    "mantello"
+   ],
+   "scheda_visiva": {
+    "semplificato": [
+     "colori scelti per distinguere le parti",
+     "crosta piu spessa del vero"
+    ],
+    "fonti": [],
+    "controllata": null
+   }
+  },
+  "luna": {
+   "stato": "pronto",
+   "unita": "km",
+   "scala_vera": true,
+   "tinta_su": "la parte nominata",
+   "parametri": {},
+   "modelli": {},
+   "parti": {
+    "insieme": {
+     "dice": "tutto il soggetto",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {}
+     }
+    },
+    "cratere": {
+     "dice": "un cratere",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "accende": {}
+     }
+    }
+   },
+   "stati": {},
+   "piani": [
+    "intero",
+    "medio",
+    "macro"
+   ],
+   "ambienti": {
+    "vuoto": [
+     "studio_nero",
+     "studio_freddo",
+     "studio_caldo"
+    ]
+   },
+   "ancore": [
+    "insieme",
+    "cratere"
+   ],
+   "misure": {
+    "insieme": {
+     "unita": "km",
+     "decimali": 0
+    }
+   },
+   "esagera": {},
+   "non_sa": [
+    "persone",
+    "altri casi della stessa famiglia"
+   ],
+   "dice": "la Luna",
+   "parole": [
+    "luna",
+    "crateri",
+    "marea"
+   ],
+   "scheda_visiva": {
+    "semplificato": [
+     "colori scelti per distinguere le parti"
+    ],
+    "fonti": [],
+    "controllata": null
+   }
+  },
+  "sole": {
+   "stato": "pronto",
+   "unita": "km",
+   "scala_vera": true,
+   "tinta_su": "la parte nominata",
+   "parametri": {},
+   "modelli": {},
+   "parti": {
+    "insieme": {
+     "dice": "tutto il soggetto",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {}
+     }
+    }
+   },
+   "stati": {},
+   "piani": [
+    "intero",
+    "medio",
+    "macro"
+   ],
+   "ambienti": {
+    "vuoto": [
+     "studio_nero",
+     "studio_freddo",
+     "studio_caldo"
+    ]
+   },
+   "ancore": [
+    "insieme"
+   ],
+   "misure": {
+    "insieme": {
+     "unita": "km",
+     "decimali": 0
+    }
+   },
+   "esagera": {},
+   "non_sa": [
+    "persone",
+    "altri casi della stessa famiglia"
+   ],
+   "dice": "il Sole",
+   "parole": [
+    "sole",
+    "stella"
+   ],
+   "scheda_visiva": {
+    "semplificato": [
+     "colori scelti per distinguere le parti"
+    ],
+    "fonti": [],
+    "controllata": null
+   }
+  },
+  "pianeta": {
+   "stato": "pronto",
+   "unita": "",
+   "scala_vera": false,
+   "tinta_su": "la parte nominata",
+   "parametri": {},
+   "modelli": {},
+   "parti": {
+    "insieme": {
+     "dice": "tutto il soggetto",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {}
+     }
+    }
+   },
+   "stati": {},
+   "piani": [
+    "intero",
+    "medio",
+    "macro"
+   ],
+   "ambienti": {
+    "vuoto": [
+     "studio_nero",
+     "studio_freddo",
+     "studio_caldo"
+    ]
+   },
+   "ancore": [
+    "insieme"
+   ],
+   "misure": {},
+   "esagera": {},
+   "non_sa": [
+    "persone",
+    "altri casi della stessa famiglia"
+   ],
+   "dice": "un pianeta di roccia",
+   "parole": [
+    "pianeta",
+    "marte"
+   ],
+   "scheda_visiva": {
+    "semplificato": [
+     "colori scelti per distinguere le parti"
+    ],
+    "fonti": [],
+    "controllata": null
+   }
+  },
+  "saturno": {
+   "stato": "pronto",
+   "unita": "",
+   "scala_vera": false,
+   "tinta_su": "la parte nominata",
+   "parametri": {},
+   "modelli": {},
+   "parti": {
+    "insieme": {
+     "dice": "tutto il soggetto",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {}
+     }
+    },
+    "anelli": {
+     "dice": "gli anelli",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "accende": {}
+     }
+    }
+   },
+   "stati": {},
+   "piani": [
+    "intero",
+    "medio",
+    "macro"
+   ],
+   "ambienti": {
+    "vuoto": [
+     "studio_nero",
+     "studio_freddo",
+     "studio_caldo"
+    ]
+   },
+   "ancore": [
+    "insieme",
+    "anelli"
+   ],
+   "misure": {},
+   "esagera": {},
+   "non_sa": [
+    "persone",
+    "altri casi della stessa famiglia"
+   ],
+   "dice": "Saturno con gli anelli",
+   "parole": [
+    "saturno",
+    "anelli"
+   ],
+   "scheda_visiva": {
+    "semplificato": [
+     "colori scelti per distinguere le parti"
+    ],
+    "fonti": [],
+    "controllata": null
+   }
+  },
+  "galassia": {
+   "stato": "pronto",
+   "unita": "",
+   "scala_vera": false,
+   "tinta_su": "la parte nominata",
+   "parametri": {},
+   "modelli": {},
+   "parti": {
+    "insieme": {
+     "dice": "tutto il soggetto",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {}
+     }
+    }
+   },
+   "stati": {},
+   "piani": [
+    "intero",
+    "medio",
+    "macro"
+   ],
+   "ambienti": {
+    "vuoto": [
+     "studio_nero",
+     "studio_freddo",
+     "studio_caldo"
+    ]
+   },
+   "ancore": [
+    "insieme"
+   ],
+   "misure": {},
+   "esagera": {},
+   "non_sa": [
+    "persone",
+    "altri casi della stessa famiglia"
+   ],
+   "dice": "una galassia a spirale",
+   "parole": [
+    "galassia",
+    "stelle",
+    "universo"
+   ],
+   "scheda_visiva": {
+    "semplificato": [
+     "colori scelti per distinguere le parti"
+    ],
+    "fonti": [],
+    "controllata": null
+   }
+  },
+  "buco_nero": {
+   "stato": "pronto",
+   "unita": "",
+   "scala_vera": false,
+   "tinta_su": "la parte nominata",
+   "parametri": {},
+   "modelli": {},
+   "parti": {
+    "insieme": {
+     "dice": "tutto il soggetto",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {}
+     }
+    }
+   },
+   "stati": {},
+   "piani": [
+    "intero",
+    "medio",
+    "macro"
+   ],
+   "ambienti": {
+    "vuoto": [
+     "studio_nero",
+     "studio_freddo",
+     "studio_caldo"
+    ]
+   },
+   "ancore": [
+    "insieme"
+   ],
+   "misure": {},
+   "esagera": {},
+   "non_sa": [
+    "persone",
+    "altri casi della stessa famiglia"
+   ],
+   "dice": "un buco nero con il disco di gas",
+   "parole": [
+    "buco nero",
+    "gravita"
+   ],
+   "scheda_visiva": {
+    "semplificato": [
+     "colori scelti per distinguere le parti",
+     "aspetto da simulazione, colori scelti"
+    ],
+    "fonti": [],
+    "controllata": null
+   }
+  }
+ }
+}

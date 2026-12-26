@@ -1,0 +1,763 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "scena.json",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "versione",
+  "id",
+  "catalogo",
+  "formato",
+  "lingua",
+  "seme",
+  "domanda",
+  "risposta",
+  "struttura",
+  "aspetto",
+  "fatti",
+  "soggetti",
+  "atti"
+ ],
+ "properties": {
+  "versione": {
+   "const": 1
+  },
+  "id": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 64,
+   "pattern": "^[A-Za-z0-9_-]+$"
+  },
+  "catalogo": {
+   "type": "string",
+   "minLength": 16,
+   "maxLength": 16,
+   "pattern": "^[0-9a-f]{16}$"
+  },
+  "formato": {
+   "enum": [
+    "verticale"
+   ]
+  },
+  "lingua": {
+   "enum": [
+    "it"
+   ]
+  },
+  "seme": {
+   "type": "integer",
+   "minimum": 1,
+   "maximum": 2147483646
+  },
+  "domanda": {
+   "type": "string",
+   "minLength": 8,
+   "maxLength": 90
+  },
+  "risposta": {
+   "type": "string",
+   "minLength": 8,
+   "maxLength": 120
+  },
+  "struttura": {
+   "enum": [
+    "smontaggio",
+    "credenza_ribaltata",
+    "catena_di_cause",
+    "confronto",
+    "salto_di_scala",
+    "viaggio"
+   ]
+  },
+  "aspetto": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "tinta",
+    "luce",
+    "ritmo"
+   ],
+   "properties": {
+    "tinta": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 40,
+     "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "luce": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 40,
+     "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "ritmo": {
+     "enum": [
+      "calmo",
+      "normale",
+      "serrato"
+     ]
+    }
+   }
+  },
+  "fatti": {
+   "type": "array",
+   "items": {
+    "oneOf": [
+     {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "id",
+       "origine",
+       "soggetto",
+       "proprieta",
+       "valore",
+       "unita",
+       "decimali",
+       "condizione",
+       "citazione",
+       "sito",
+       "verifica"
+      ],
+      "properties": {
+       "id": {
+        "type": "string",
+        "minLength": 2,
+        "maxLength": 4,
+        "pattern": "^S[0-9]{1,3}$"
+       },
+       "origine": {
+        "const": "fonte"
+       },
+       "soggetto": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 80
+       },
+       "proprieta": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 80
+       },
+       "valore": {
+        "type": "number"
+       },
+       "unita": {
+        "type": "string",
+        "minLength": 0,
+        "maxLength": 24
+       },
+       "decimali": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 6
+       },
+       "condizione": {
+        "type": "string",
+        "minLength": 0,
+        "maxLength": 160
+       },
+       "citazione": {
+        "type": "string",
+        "minLength": 0,
+        "maxLength": 400
+       },
+       "sito": {
+        "type": "string",
+        "minLength": 8,
+        "maxLength": 300,
+        "pattern": "^https://"
+       },
+       "verifica": {
+        "enum": [
+         "letta",
+         "da_riaprire"
+        ]
+       }
+      }
+     },
+     {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "id",
+       "origine",
+       "soggetto",
+       "proprieta",
+       "valore",
+       "unita",
+       "decimali",
+       "conto",
+       "da"
+      ],
+      "properties": {
+       "id": {
+        "type": "string",
+        "minLength": 2,
+        "maxLength": 4,
+        "pattern": "^S[0-9]{1,3}$"
+       },
+       "origine": {
+        "const": "calcolo"
+       },
+       "soggetto": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 80
+       },
+       "proprieta": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 80
+       },
+       "valore": {
+        "type": "number"
+       },
+       "unita": {
+        "type": "string",
+        "minLength": 0,
+        "maxLength": 24
+       },
+       "decimali": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 6
+       },
+       "conto": {
+        "enum": [
+         "somma",
+         "differenza",
+         "prodotto",
+         "rapporto",
+         "complemento",
+         "aumento",
+         "converti"
+        ]
+       },
+       "da": {
+        "type": "array",
+        "items": {
+         "type": "string",
+         "minLength": 2,
+         "maxLength": 4,
+         "pattern": "^S[0-9]{1,3}$"
+        },
+        "minItems": 1,
+        "maxItems": 4
+       }
+      }
+     }
+    ]
+   },
+   "minItems": 0,
+   "maxItems": 24
+  },
+  "soggetti": {
+   "type": "object",
+   "minProperties": 1,
+   "maxProperties": 4,
+   "propertyNames": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 40,
+    "pattern": "^[a-z][a-z0-9_]*$"
+   },
+   "additionalProperties": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "costruttore",
+     "parametri"
+    ],
+    "properties": {
+     "costruttore": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40,
+      "pattern": "^[a-z][a-z0-9_]*$"
+     },
+     "parametri": {
+      "type": "object",
+      "maxProperties": 8,
+      "additionalProperties": {
+       "oneOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "boolean"
+        },
+        {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 80
+        },
+        {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "fatto"
+         ],
+         "properties": {
+          "fatto": {
+           "type": "string",
+           "minLength": 2,
+           "maxLength": 4,
+           "pattern": "^S[0-9]{1,3}$"
+          }
+         }
+        }
+       ]
+      }
+     }
+    }
+   }
+  },
+  "atti": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "causa",
+     "continua",
+     "stato",
+     "frasi"
+    ],
+    "properties": {
+     "id": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 3,
+      "pattern": "^A[1-9]$"
+     },
+     "causa": {
+      "type": "string",
+      "minLength": 4,
+      "maxLength": 160
+     },
+     "continua": {
+      "type": "boolean"
+     },
+     "stato": {
+      "type": "object",
+      "maxProperties": 8,
+      "additionalProperties": {
+       "type": "object",
+       "maxProperties": 8,
+       "additionalProperties": {
+        "oneOf": [
+         {
+          "type": "number"
+         },
+         {
+          "type": "boolean"
+         },
+         {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+         },
+         {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+           "fatto"
+          ],
+          "properties": {
+           "fatto": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 4,
+            "pattern": "^S[0-9]{1,3}$"
+           }
+          }
+         }
+        ]
+       }
+      }
+     },
+     "frasi": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "id",
+        "testo",
+        "detto",
+        "fatti",
+        "sottotitoli",
+        "immagini"
+       ],
+       "properties": {
+        "id": {
+         "type": "string",
+         "minLength": 2,
+         "maxLength": 3,
+         "pattern": "^F[0-9]{1,2}$"
+        },
+        "testo": {
+         "type": "string",
+         "minLength": 2,
+         "maxLength": 160
+        },
+        "detto": {
+         "type": "string",
+         "minLength": 2,
+         "maxLength": 240
+        },
+        "fatti": {
+         "type": "array",
+         "items": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 4,
+          "pattern": "^S[0-9]{1,3}$"
+         },
+         "minItems": 0,
+         "maxItems": 4,
+         "uniqueItems": true
+        },
+        "sottotitoli": {
+         "type": "array",
+         "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+         },
+         "minItems": 0,
+         "maxItems": 8
+        },
+        "immagini": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+           "id",
+           "parola",
+           "volta",
+           "parte",
+           "evento",
+           "argomenti",
+           "prima",
+           "dopo",
+           "taglio",
+           "vista",
+           "nascondi",
+           "insieme",
+           "etichette",
+           "misura"
+          ],
+          "properties": {
+           "id": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 3,
+            "pattern": "^I[0-9]{1,2}$"
+           },
+           "parola": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+           },
+           "volta": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9
+           },
+           "parte": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 80,
+            "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*){1,2}$"
+           },
+           "evento": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40,
+            "pattern": "^[a-z][a-z0-9_]*$"
+           },
+           "argomenti": {
+            "type": "object",
+            "maxProperties": 8,
+            "additionalProperties": {
+             "oneOf": [
+              {
+               "type": "number"
+              },
+              {
+               "type": "boolean"
+              },
+              {
+               "type": "string",
+               "minLength": 1,
+               "maxLength": 80
+              },
+              {
+               "type": "object",
+               "additionalProperties": false,
+               "required": [
+                "fatto"
+               ],
+               "properties": {
+                "fatto": {
+                 "type": "string",
+                 "minLength": 2,
+                 "maxLength": 4,
+                 "pattern": "^S[0-9]{1,3}$"
+                }
+               }
+              }
+             ]
+            }
+           },
+           "prima": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 80
+           },
+           "dopo": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 80
+           },
+           "taglio": {
+            "enum": [
+             "frase",
+             "parola",
+             "no"
+            ]
+           },
+           "taglio_parola": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+           },
+           "durata": {
+            "type": "number",
+            "minimum": 0.2,
+            "maximum": 3.5
+           },
+           "vista": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+             "piano",
+             "ambiente"
+            ],
+            "properties": {
+             "piano": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40,
+              "pattern": "^[a-z][a-z0-9_]*$"
+             },
+             "ambiente": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40,
+              "pattern": "^[a-z][a-z0-9_]*$"
+             },
+             "lato": {
+              "enum": [
+               "davanti",
+               "tre_quarti",
+               "fianco",
+               "dietro",
+               "alto",
+               "basso"
+              ]
+             },
+             "mossa": {
+              "enum": [
+               "ferma",
+               "entra",
+               "esce",
+               "gira",
+               "scorre"
+              ]
+             }
+            }
+           },
+           "nascondi": {
+            "type": "array",
+            "items": {
+             "type": "string",
+             "minLength": 3,
+             "maxLength": 80,
+             "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*){1,2}$"
+            },
+            "minItems": 0,
+            "maxItems": 6,
+            "uniqueItems": true
+           },
+           "insieme": {
+            "type": "array",
+            "items": {
+             "type": "object",
+             "additionalProperties": false,
+             "required": [
+              "parte",
+              "evento",
+              "argomenti",
+              "quando"
+             ],
+             "properties": {
+              "parte": {
+               "type": "string",
+               "minLength": 3,
+               "maxLength": 80,
+               "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*){1,2}$"
+              },
+              "evento": {
+               "type": "string",
+               "minLength": 1,
+               "maxLength": 40,
+               "pattern": "^[a-z][a-z0-9_]*$"
+              },
+              "argomenti": {
+               "type": "object",
+               "maxProperties": 8,
+               "additionalProperties": {
+                "oneOf": [
+                 {
+                  "type": "number"
+                 },
+                 {
+                  "type": "boolean"
+                 },
+                 {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80
+                 },
+                 {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                   "fatto"
+                  ],
+                  "properties": {
+                   "fatto": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 4,
+                    "pattern": "^S[0-9]{1,3}$"
+                   }
+                  }
+                 }
+                ]
+               }
+              },
+              "quando": {
+               "enum": [
+                "taglio",
+                "evento",
+                "dopo"
+               ]
+              }
+             }
+            },
+            "minItems": 0,
+            "maxItems": 3
+           },
+           "etichette": {
+            "type": "array",
+            "items": {
+             "oneOf": [
+              {
+               "type": "object",
+               "additionalProperties": false,
+               "required": [
+                "ancora",
+                "testo"
+               ],
+               "properties": {
+                "ancora": {
+                 "type": "string",
+                 "minLength": 3,
+                 "maxLength": 80,
+                 "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*){1,2}$"
+                },
+                "testo": {
+                 "type": "string",
+                 "minLength": 1,
+                 "maxLength": 24
+                }
+               }
+              },
+              {
+               "type": "object",
+               "additionalProperties": false,
+               "required": [
+                "ancora",
+                "fatto"
+               ],
+               "properties": {
+                "ancora": {
+                 "type": "string",
+                 "minLength": 3,
+                 "maxLength": 80,
+                 "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*){1,2}$"
+                },
+                "fatto": {
+                 "type": "string",
+                 "minLength": 2,
+                 "maxLength": 4,
+                 "pattern": "^S[0-9]{1,3}$"
+                }
+               }
+              }
+             ]
+            },
+            "minItems": 0,
+            "maxItems": 2
+           },
+           "misura": {
+            "oneOf": [
+             {
+              "type": "null"
+             },
+             {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+               "quale"
+              ],
+              "properties": {
+               "quale": {
+                "type": "string",
+                "minLength": 3,
+                "maxLength": 80,
+                "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*){1,2}$"
+               },
+               "fatto": {
+                "type": "string",
+                "minLength": 2,
+                "maxLength": 4,
+                "pattern": "^S[0-9]{1,3}$"
+               }
+              }
+             }
+            ]
+           }
+          }
+         },
+         "minItems": 0,
+         "maxItems": 4
+        }
+       }
+      },
+      "minItems": 1,
+      "maxItems": 3
+     }
+    }
+   },
+   "minItems": 3,
+   "maxItems": 6
+  }
+ }
+}

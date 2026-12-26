@@ -1,0 +1,4 @@
+// Scrive catalogo.json dalle schede dei costruttori. Uso: node catalogo.mjs costruttori.cjs uscita.json   (lo chiama build-scene.sh). Stampa l'impronta.
+import { createHash } from 'node:crypto'; import { writeFileSync } from 'node:fs'; import { createRequire } from 'node:module'; import { resolve } from 'node:path';
+globalThis.window ??= undefined; const m = createRequire(import.meta.url)(resolve(process.argv[2])), rotti = m.scollegati(); if (rotti.length) { console.error('catalogo scollegato dal codice:\n - ' + rotti.join('\n - ')); process.exit(1); }
+const c = JSON.parse(JSON.stringify(m.contenuto())), impronta = createHash('sha256').update(JSON.stringify(c)).digest('hex').slice(0, 16), { versione, ...resto } = c; writeFileSync(process.argv[3], JSON.stringify({ versione, impronta, ...resto }, null, 1) + '\n'); console.log(impronta);

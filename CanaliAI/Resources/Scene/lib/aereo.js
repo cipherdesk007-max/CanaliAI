@@ -1,6 +1,6 @@
 // Cose che servono solo agli argomenti d'aereo: cielo sopra le nuvole, parete della cabina, fusoliera vista da fuori, chiave che graffia.
 import { THREE, creaM, V } from './scienza-mat.js';
-import { corri, bordo } from './lastre.js';
+import { corri, bordo, tinge } from './lastre.js';
 const U = (value) => ({ value }), G = Math.PI / 180, C = (c) => new THREE.Color(c);
 export const SOLE = (() => { const a = -19 * G, e = 11 * G; return V(Math.sin(a) * Math.cos(e), Math.sin(e), -Math.cos(a) * Math.cos(e)); })();
 const figura = (src, srgb = true) => new Promise((ok, no) => { const im = new Image(); im.onload = () => { const t = new THREE.Texture(im); t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 2; t.needsUpdate = true; ok(t); }; im.onerror = () => no(new Error('manca ' + src)); im.src = src; });
@@ -26,8 +26,8 @@ export function creaParete(liv, forma) {
   const y0 = Math.min(...B.map((p) => p.y)), presa = new THREE.Mesh(new THREE.CapsuleGeometry(0.34, 7.6, 8, 20), M({ c: '#d8d5cf', r: 0.42, env: 0.6 })); presa.rotation.z = Math.PI / 2; presa.scale.set(1, 1, 0.8); presa.position.set(0, y0 + 0.42, 2.95); presa.castShadow = presa.receiveShadow = true; presa.userData.tinta = 'parete'; g.add(pan, vano, ten, presa); return g;
 }
 /** Fusoliera vista da fuori: cilindro con la fila di finestrini veri (fori), cornici, giunzioni, ribattini, ala. accesi(k) riempie d'aria colorata la cabina. */
-export function creaFusoliera(liv, forma) {
-  const M = creaM(liv), g = new THREE.Group(), R = 188, P = 50.8, uL = U(0), N = 26, zS = (y) => R - Math.sqrt(R * R - y * y); const hw = (forma.w / 2 + 0.3).toFixed(2), hh = (forma.h / 2 + 0.3).toFixed(2);
+export function creaFusoliera(liv, forma, tinta) {
+  const TT = tinge(tinta), M0 = creaM(liv), M = (o) => M0({ ...o, glsl: TT.glsl(o.glsl) }), g = new THREE.Group(), R = 188, P = 50.8, uL = U(0), N = 26, zS = (y) => R - Math.sqrt(R * R - y * y); const hw = (forma.w / 2 + 0.3).toFixed(2), hh = (forma.h / 2 + 0.3).toFixed(2);
   const sk = new THREE.PlaneGeometry(1500, 340, 60, 90), p = sk.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i) * 0.98; p.setXYZ(i, p.getX(i) - 480, y, -1.9 + zS(y)); } sk.computeVertexNormals(); sk.index.array.reverse(); sk.computeVertexNormals();
   const buco = `vec2 c=vec2(mod(vP.x+${(P / 2).toFixed(2)},${P.toFixed(2)})-${(P / 2).toFixed(2)},vP.y);`;
   const pelle = M({ c: '#c9ccd0', r: 0.3, env: 0.8, lacca: 0.8, laccaR: 0.1, rilK: 1, glsl: `${buco}vec2 e=abs(c)/vec2(${hw},${hh});float d=pow(e.x,3.4)+pow(e.y,3.4);if(d<1.)discard;float w=length(fwidth(vP.xy));

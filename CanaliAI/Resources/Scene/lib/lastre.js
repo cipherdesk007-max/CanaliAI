@@ -7,6 +7,11 @@ import { clamp01, lerp, ease, smoothstep } from './math.js';
 
 export const FORTE = '#ff5a12'; // l'unico colore forte: la spinta dell'aria
 const U = (value) => ({ value }), F = (x) => Number(x).toFixed(4);
+/** Il colore forte e' un valore: gli shader sono scritti in arancio, qui i loro arancioni diventano la tinta chiesta (stessa luce, stessa quantita' di bianco). */
+export function tinge(hex) {
+  if (!hex || hex.toLowerCase() === FORTE) return { glsl: (s) => s, hex: (h) => h }; const c = new THREE.Color(hex), m = Math.max(c.r, c.g, c.b), T = [c.r / m, c.g / m, c.b / m], conv = (r, g, b) => { const w = Math.min(0.75, Math.max(0, b / r) + Math.max(0, g / r - 0.12) * 0.5); return T.map((x) => r * (x + (1 - x) * w)); };
+  return { glsl: (s) => s && s.replace(/vec3\((1\.|\.\d+),(\.\d+),(\.\d+)\)/g, (q, r, g, b) => (+r >= 0.6 && +g <= 0.62 && +b <= 0.3 ? `vec3(${conv(+r, +g, +b).map((x) => x.toFixed(4)).join(',')})` : q)), hex: () => hex };
+}
 
 /** Bordo della lastra: rettangolo dagli angoli tondi continui (superellisse). n = 2 ellisse, 8 quasi rettangolo. */
 export function bordo({ w, h, n = 3.4 }, seg = 176) {
@@ -54,10 +59,10 @@ export const STATO0 = { taglio: 1e3, separa: 0, colma: 0, riga: 0, crepa: 0, rot
  *         aria:{y0,y1 zona disegnata, dentro, fuori}, crepa:{strato,x,y,raggio}, graffio:{strato,punti}, seme }
  */
 export function creaLastre(liv, spec, rand) {
-  const M = creaM(liv), forma = spec.forma, gruppo = new THREE.Group(), strati = [], per = {}, foroSu = spec.strati.find((q) => q.foro), foro = foroSu && foroSu.foro;
+  const TT = tinge(spec.tinta), M0 = creaM(liv), M = (o) => M0({ ...o, glsl: TT.glsl(o.glsl) }), forma = spec.forma, gruppo = new THREE.Group(), strati = [], per = {}, foroSu = spec.strati.find((q) => q.foro), foro = foroSu && foroSu.foro;
   // posizioni: dall'interno (+z) all'esterno (-z), con lo strato `centro` a z = 0
   let z = 0; const Z = spec.strati.map((q) => { const c = z - q.s / 2; z -= q.s + (q.dopo || 0); return c; }), z0 = Z[Math.max(0, spec.strati.findIndex((q) => q.nome === spec.centro))];
-  const uLuce = U(new THREE.Color(FORTE)), scuro = '#0b0d10';
+  const uLuce = U(new THREE.Color(TT.hex(FORTE))), scuro = '#0b0d10';
   const comune = `vec3 fl=vec3(0.);{vec2 q=position.xy/vec2(${F(forma.w / 2)},${F(forma.h / 2)});float a=max(0.,1.-q.x*q.x),b=max(0.,1.-q.y*q.y);`;
   spec.strati.forEach((q, i) => {
     const u = { uFl: U(0), uCar: U(0), uSp: U(0), uRot: U(0), uLato: U(0), uYb: U(spec.crepa ? spec.crepa.y : 0), uOrl: U(0) }, zc = Z[i] - z0, g = new THREE.Group(); g.position.z = zc; gruppo.add(g);
@@ -94,7 +99,7 @@ export function creaLastre(liv, spec, rand) {
   const A = spec.aria, sIn = per[A.dentro], sFu = per[A.fuori], zI = [sIn.z + sIn.q.s / 2, sIn.z - sIn.q.s / 2], zF = [sFu.z + sFu.q.s / 2, sFu.z - sFu.q.s / 2], uA = { uX: liv.uX, uT: liv.uT, uZI: U(new THREE.Vector2(...zI)), uZF: U(new THREE.Vector2(...zF)), uP: U(new THREE.Vector3()), uFr: U(0), uFlI: U(0), uFlF: U(0), uVuo: U(0), uHo: U(new THREE.Vector3(foro ? foro.x : 0, foro ? foro.y : 0, foro ? foro.r : 0)), uK: U(1), uRo: U(0), uYb: U(spec.crepa ? spec.crepa.y : 0), uTa: U(1e3) };
   const veloM = new THREE.ShaderMaterial({ uniforms: uA, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
     vertexShader: `attribute float strato;varying vec3 q;varying float s;uniform float uTa;void main(){q=position;q.x=min(uTa,${F(forma.w / 2)})-strato;s=strato;gl_Position=projectionMatrix*modelViewMatrix*vec4(q,1.);}`,
-    fragmentShader: `precision highp float;varying vec3 q;varying float s;uniform float uT,uFr,uFlI,uFlF,uVuo,uK,uRo,uYb;uniform vec2 uZI,uZF;uniform vec3 uP,uHo;
+    fragmentShader: TT.glsl(`precision highp float;varying vec3 q;varying float s;uniform float uT,uFr,uFlI,uFlF,uVuo,uK,uRo,uYb;uniform vec2 uZI,uZF;uniform vec3 uP,uHo;
 float h(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}float n(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);vec2 e=vec2(0.,1.);return mix(mix(mix(h(i),h(i+e.yxx),f.x),mix(h(i+e.xyx),h(i+e.yyx),f.x),f.y),mix(mix(h(i+e.xxy),h(i+e.yxy),f.x),mix(h(i+e.xyy),h(i+e.yyy),f.x),f.y),f.z);}
 void main(){vec2 e=q.xy/vec2(${F(forma.w / 2)},${F(forma.h / 2)});float b=max(0.,1.-e.x*e.x)*max(0.,1.-e.y*e.y);if(abs(e.y)>.995)discard;
  float zi0=uZI.x-uFlI*b,zi1=uZI.y-uFlI*b,zf0=uZF.x-uFlF*b,zf1=uZF.y-uFlF*b;float d=0.;vec3 w=q*vec3(.9,.62,.9);
@@ -106,7 +111,7 @@ void main(){vec2 e=q.xy/vec2(${F(forma.w / 2)},${F(forma.h / 2)});float b=max(0.
  else if(q.z<=zi0&&q.z>=zi1){float r=length(q.xy-uHo.xy);if(r>uHo.z)discard;d=max(uP.x*smoothstep(0.,.5,uFr),0.);}
  else discard;
  if(uRo>0.){float g=(q.y-uYb);float cono=exp(-g*g/(.5+max(0.,zf0-q.z)*1.1))*smoothstep(${F(A.zFuori + 2)},0.,zf1-q.z);if(q.z<zf0+.1)d=max(d,uRo*cono*.9*(.6+.8*fine));}
- float dd=pow(clamp(d,0.,1.4),1.6);float bd=smoothstep(0.,3.5,min(q.y-(${F(A.y0)}),(${F(A.y1)})-q.y));float a=clamp(dd*nube*uK*${F(1.1 / (A.veli ?? 9))}*bd,0.,1.);if(a<.003)discard;vec3 c=mix(vec3(.62,.035,.0015),vec3(1.,.15,.018),clamp(dd*nube,0.,1.));gl_FragColor=vec4(c*a*.52,a*.46);}` });
+ float dd=pow(clamp(d,0.,1.4),1.6);float bd=smoothstep(0.,3.5,min(q.y-(${F(A.y0)}),(${F(A.y1)})-q.y));float a=clamp(dd*nube*uK*${F(1.1 / (A.veli ?? 9))}*bd,0.,1.);if(a<.003)discard;vec3 c=mix(vec3(.62,.035,.0015),vec3(1.,.15,.018),clamp(dd*nube,0.,1.));gl_FragColor=vec4(c*a*.52,a*.46);}`) });
   const N = A.veli ?? 9, vp = [], vs = [], vi = []; for (let k = 0; k < N; k++) { const f = 1 - k / (N - 1), x = 0.004 + f * f * (A.profondo ?? 6), b = k * 4; for (const [y, zz] of [[A.y0, zI[0] + A.zDentro], [A.y1, zI[0] + A.zDentro], [A.y0, zF[1] - A.zFuori], [A.y1, zF[1] - A.zFuori]]) { vp.push(0, y, zz); vs.push(x); } vi.push(b, b + 1, b + 2, b + 1, b + 3, b + 2); }
   const vg = new THREE.BufferGeometry(); vg.setAttribute('position', new THREE.Float32BufferAttribute(vp, 3)); vg.setAttribute('strato', new THREE.Float32BufferAttribute(vs, 1)); vg.setIndex(vi); const velo = new THREE.Mesh(vg, veloM); velo.frustumCulled = false; velo.renderOrder = 30; velo.userData.tinta = 'aria'; velo.userData.velo = 1; gruppo.add(velo);
   // ---------------------------------------------------------------- granelli d'aria: reticolo regolare appena mosso; quanti se ne vedono = pressione. Uno per uno passano dal foro.
@@ -114,7 +119,7 @@ void main(){vec2 e=q.xy/vec2(${F(forma.w / 2)},${F(forma.h / 2)});float b=max(0.
   { const [ya, yb] = A.zona || [A.y0, A.y1], gap = zI[1] - zF[0], nx = Math.floor((A.profondo ?? 6) * 0.46 / ps), metti = (reg, za, zb, passo) => { const nz = Math.max(1, Math.round((zb - za) / passo)), dz = (zb - za) / nz, ny = Math.round((yb - ya) / passo); for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) for (let k = 0; k < nz; k++) { const c = (m) => casoN(i, j, k + (reg === 'f' ? 100 : reg === 'g' ? 200 : 0), m), of = (i % 2) * 0.5; GR.push({ reg, x: -0.05 - gr - (i + 0.10 * c(1)) * passo, y: ya + (j + 0.5 + of * 0.9 + 0.22 * (c(2) - 0.5)) * passo, z: za + (k + 0.5 + 0.22 * (c(3) - 0.5) + (reg === 'g' ? 0 : of * 0.6 - 0.15)) * dz, r: c(4), a: c(5) * 6.283, b: c(6) * 6.283, v: 0.7 + 0.6 * c(7) }); } };
     metti('d', zI[0] + gr * 1.4, zI[0] + A.zDentro * 0.8, ps); metti('f', zF[1] - A.zFuori * 0.8, zF[1] - gr * 1.4, ps); metti('g', zF[0] + gr * 1.3, zI[1] - gr * 1.3, Math.min(ps, gap / 2)); }
   const zfo = foro || { x: 0, y: 0, r: 0 }; for (const g of GR) { g.d = Math.hypot(g.x - zfo.x, g.y - zfo.y); g.e = spec.crepa ? Math.abs(g.y - spec.crepa.y) + Math.abs(g.x) * 0.35 : 0; }
-  const granM = M({ c: '#ff6a24', r: 0.38, env: 0.7, glsl: 'luce=vec3(1.,.13,.012)*.05;' }), gran = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 11, 7), granM, GR.length); gran.frustumCulled = false; gran.castShadow = false; gran.receiveShadow = true; gran.userData.tinta = 'aria'; gruppo.add(gran); const mG = new THREE.Matrix4(), cG = new THREE.Color(); gran.setColorAt(0, cG);
+  const granM = M({ c: TT.hex('#ff6a24'), r: 0.38, env: 0.7, glsl: 'luce=vec3(1.,.13,.012)*.05;' }), gran = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 11, 7), granM, GR.length); gran.frustumCulled = false; gran.castShadow = false; gran.receiveShadow = true; gran.userData.tinta = 'aria'; gruppo.add(gran); const mG = new THREE.Matrix4(), cG = new THREE.Color(); gran.setColorAt(0, cG);
   function posaGranelli(S) {
     const t = S.t, preme = S.preme || 0, Rp = foro ? foro.r : 0; let n = 0; const fI = S.flette[A.dentro] || 0, fF = S.flette[A.fuori] || 0;
     for (const g of GR) {
@@ -131,7 +136,7 @@ void main(){vec2 e=q.xy/vec2(${F(forma.w / 2)},${F(forma.h / 2)});float b=max(0.
   }
   // ---------------------------------------------------------------- fili d'aria: linee di corrente attraverso il foro (iperboli, come in un orifizio), con impulsi che viaggiano
   const uFi = { uT: liv.uT, uK: U(0), uTesta: U(0) }, filiM = new THREE.ShaderMaterial({ uniforms: uFi, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, vertexShader: 'attribute float seme;varying float u,m,f;void main(){u=uv.x;m=seme;vec4 p=modelViewMatrix*vec4(position,1.);f=abs(dot(normalize(normalMatrix*normal),normalize(-p.xyz)));gl_Position=projectionMatrix*p;}',
-    fragmentShader: 'varying float u,m,f;uniform float uT,uK,uTesta;void main(){float s=fract(u*1.6-uT*.95+m);float p=smoothstep(0.,.75,s)*smoothstep(1.,.93,s);float a=(.10+p)*smoothstep(0.,.10,u)*smoothstep(1.,.80,u)*step(u,uTesta)*f*uK;gl_FragColor=vec4(mix(vec3(1.,.16,.02),vec3(1.,.62,.30),p)*a*1.5,a);gl_FragColor.rgb*=.72;}' }), fili = new THREE.Group();
+    fragmentShader: TT.glsl('varying float u,m,f;uniform float uT,uK,uTesta;void main(){float s=fract(u*1.6-uT*.95+m);float p=smoothstep(0.,.75,s)*smoothstep(1.,.93,s);float a=(.10+p)*smoothstep(0.,.10,u)*smoothstep(1.,.80,u)*step(u,uTesta)*f*uK;gl_FragColor=vec4(mix(vec3(1.,.16,.02),vec3(1.,.62,.30),p)*a*1.5,a);gl_FragColor.rgb*=.72;}') }), fili = new THREE.Group();
   if (foro) {
     const zc = (zI[0] + zI[1]) / 2, gap = zI[1] - zF[0], G = []; const nA = 13, nB = 4;
     for (let b = 0; b < nB; b++) for (let a = 0; a < nA; a++) { // mezzo giro dietro il piano del taglio (x < taglio)
@@ -142,12 +147,12 @@ void main(){vec2 e=q.xy/vec2(${F(forma.w / 2)},${F(forma.h / 2)});float b=max(0.
     for (const g of G) { const m = new THREE.Mesh(g, filiM); m.frustumCulled = false; m.renderOrder = 34; m.userData.tinta = 'aria'; fili.add(m); }
   } gruppo.add(fili);
   // ---------------------------------------------------------------- frecce: una fila per faccia; lunghezza = pressione, la punta tocca la lastra
-  const fg = freccia(), fM = M({ c: FORTE, r: 0.42, env: 0.75, glsl: 'luce=vec3(1.,.10,.004)*.10;' }), file = {}, D = new THREE.Object3D();
+  const fg = freccia(), fM = M({ c: TT.hex(FORTE), r: 0.42, env: 0.75, glsl: 'luce=vec3(1.,.10,.004)*.10;' }), file = {}, D = new THREE.Object3D();
   for (const [nome, o] of Object.entries(spec.frecce || {})) { const S = per[o.strato], L = o.ogni ? celle(forma, o.ogni) : o.righe.flatMap((y) => (o.colonne || [0]).map((x) => [x, y])), m = new THREE.InstancedMesh(o.ogni ? freccia(12) : fg, fM, L.length); m.frustumCulled = false; m.castShadow = true; m.receiveShadow = true; m.userData.tinta = 'frecce'; m.renderOrder = 5; gruppo.add(m); file[nome] = { o, S, L, m }; }
   // ---------------------------------------------------------------- crepa, graffio, brina, centimetri: disegni appoggiati alle facce
-  const velino = (S, faccia, fr, u, ordine, tinta, op = {}) => { const g = new THREE.PlaneGeometry(forma.w, forma.h, 1, 1), m = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: { uT: liv.uT, uX: liv.uX, ...u }, transparent: true, depthWrite: false, side: THREE.DoubleSide, vertexShader: 'varying vec2 q;varying vec3 vv;void main(){q=position.xy;vec4 p=modelViewMatrix*vec4(position,1.);vv=p.xyz;gl_Position=projectionMatrix*p;}', fragmentShader: `precision highp float;varying vec2 q;varying vec3 vv;uniform float uT,uX;${op.testa || ''}
+  const velino = (S, faccia, fr, u, ordine, tinta, op = {}) => { const g = new THREE.PlaneGeometry(forma.w, forma.h, 1, 1), m = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: { uT: liv.uT, uX: liv.uX, ...u }, transparent: true, depthWrite: false, side: THREE.DoubleSide, vertexShader: 'varying vec2 q;varying vec3 vv;void main(){q=position.xy;vec4 p=modelViewMatrix*vec4(position,1.);vv=p.xyz;gl_Position=projectionMatrix*p;}', fragmentShader: TT.glsl(`precision highp float;varying vec2 q;varying vec3 vv;uniform float uT,uX;${op.testa || ''}
 float h(vec2 p){vec3 a=fract(vec3(p.xyx)*.1031);a+=dot(a,a.yzx+33.33);return fract((a.x+a.y)*a.z);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
-void main(){vec2 e=abs(q)/vec2(${F(forma.w / 2)},${F(forma.h / 2)});float dentro=pow(e.x,${F(forma.n ?? 3.4)})+pow(e.y,${F(forma.n ?? 3.4)});if(dentro>1.||q.x>uX)discard;${fr}}` })); m.position.z = faccia === 'fuori' ? -S.q.s / 2 - 0.015 : S.q.s / 2 + 0.015; m.renderOrder = ordine; m.frustumCulled = false; m.userData.tinta = tinta; S.g.add(m); return m; };
+void main(){vec2 e=abs(q)/vec2(${F(forma.w / 2)},${F(forma.h / 2)});float dentro=pow(e.x,${F(forma.n ?? 3.4)})+pow(e.y,${F(forma.n ?? 3.4)});if(dentro>1.||q.x>uX)discard;${fr}}`) })); m.position.z = faccia === 'fuori' ? -S.q.s / 2 - 0.015 : S.q.s / 2 + 0.015; m.renderOrder = ordine; m.frustumCulled = false; m.userData.tinta = tinta; S.g.add(m); return m; };
   const uCr = { uC: U(0), uP: U(new THREE.Vector2(spec.crepa ? spec.crepa.x : 0, spec.crepa ? spec.crepa.y : 0)) };
   const crepaO = spec.crepa ? velino(per[spec.crepa.strato], spec.crepa.faccia, `
  vec2 p=q-uP;float r=length(p)+1e-3,R=${F(spec.crepa.raggio)};float N=${F(spec.crepa.bracci ?? 13)};float s=(atan(p.y,p.x)/6.2831853+.5)*N+.42*(n(vec2(r*.30,3.))-.5)*min(1.,r*.3)+.05*(n(q*2.2)-.5);s=mod(s,N);float s2=s+.42*sin(s*2.0943951+1.)*.9;float id=mod(floor(s2),N),f=fract(s2);float dr=min(f,1.-f)*6.2831853/N*r/(1.+.79*cos(s*2.0943951+1.));
