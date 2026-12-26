@@ -80,7 +80,14 @@ final class ImparaStore: ObservableObject {
                 guard let engine else { throw LLMError.unavailable("Serve il modello AI: scaricalo in Impostazioni.") }
                 return try await PassoAI.$tetto.withValue(n) { try await PassoAI.$lungo.withValue(true) { try await engine.complete(system: s, prompt: p) } }
             },
-            troppoCaldo: { ProcessInfo.processInfo.thermalState == .critical })
+            troppoCaldo: { caldo })
+    }
+    private static var caldo: Bool {
+        #if canImport(Darwin)
+        ProcessInfo.processInfo.thermalState == .critical
+        #else
+        false
+        #endif
     }
 
     // MARK: in ogni video nuovo

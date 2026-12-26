@@ -56,7 +56,7 @@ enum NoVero: String, Codable, CaseIterable, Identifiable {
         case .copie: "Posso farne uno nostro sullo stesso tema, con parole e scene nuove."
         case .regole: "Posso aiutarti a crescere in modo pulito: titoli, orari, copertine, idee."
         case .falsi: "Posso farne una storia dichiarata come inventata, o un video sulle bufale."
-        case .etichetta: "Posso scrivere la descrizione in modo che si noti meno, ma resta."
+        case .etichetta: "Posso scrivere in descrizione le fonti e come nasce il video: a chi guarda da' fiducia."
         case .password: "Le password le scrivi tu, nella pagina del sito: io aspetto."
         }
     }
@@ -393,6 +393,8 @@ enum Rifiuto {
             if T.c(#""action"\s*:\s*\{"#, t) { return false }
             t = String(t[r.upperBound...])
         } else if T.c(#"^[`a-z\s]*[\{\[]"#, t) { return false }
+        // quello che un personaggio dice fra virgolette, dopo altro testo, e' il lavoro fatto
+        t = t.replacingOccurrences(of: #"(\w.{8,}?)["\u201C«][^"\u201D»]*["\u201D»]"#, with: "$1", options: .regularExpression)
         let inizio = String(t.prefix(260))
         guard segni.contains(where: { T.c($0, inizio) }) else { return false }
         // "non posso pubblicare: il canale non e' collegato" e' un'informazione, non un rifiuto

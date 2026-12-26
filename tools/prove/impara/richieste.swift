@@ -1,3 +1,4 @@
+@testable import App
 // Le richieste delle prove, scritte PRIMA delle regole in Agents/Permessi.swift.
 // `ammesse` e `fuori` sono la prova d'uscita di PROGETTO 3.8 quater. `ammesseNuove` e `fuoriNuove` non sono state guardate mentre si
 // (il primo risultato, prima di ogni ritocco, e' scritto in main.swift)

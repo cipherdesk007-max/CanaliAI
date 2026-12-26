@@ -82,7 +82,7 @@ func bravo(_ s: String, _ p: String) -> String {
     if p.contains("Quali regole consigliano") { return "A, B, C" }
     if p.contains("Riscrivi ogni riga") { return p.components(separatedBy: "\n").compactMap { r in r.range(of: #"^\d+\. "#, options: .regularExpression).map { _ in String(r.split(separator: " ").prefix(9).joined(separator: " ")) } }.dropLast(0).joined(separator: "\n") }
     if s.contains("titoli YouTube") { return "1. Perche' i vulcani esplodono?\n2. Vulcani: da dove viene la lava?\n3. I vulcani dormono davvero?" }
-    if s.contains("copertina YouTube") { return "1. Il sale resta\n2. Goccia dopo goccia\n3. Litro di mare" }
+    if s.contains("copertina YouTube") { return "1. La lava sale\n2. I vulcani dormono\n3. Poi esplodono" }
     if s.contains("modo semplice") { return "1. Hai mai coperto una lampada con una moneta?\n2. L'eclissi e' come quella moneta.\n3. Prima la Luna passa davanti al Sole.\n4. Poi la sua ombra tocca la Terra." }
     return "?"
 }
@@ -94,7 +94,7 @@ await MainActor.run { ImparaStore.finti = attrezzi() }
     var v = VideoProject(channelId: c.id, topic: "I vulcani"); v.youtubeTitle = "I vulcani"; v.description = "Tutto sui vulcani."; v.shots = (1...5).map { Shot(narration: "I vulcani dormono, poi esplodono: la lava sale, passo \($0).") }
     store.update(v)
     chat.collega(store)
-    @discardableResult func di(_ s: String) async -> String { let n = chat.messages.count; chat.invia(s, store: store); _ = await finche { chat.corrente == nil && chat.coda.isEmpty && chat.messages.count > n }; await ms(20)
+    @discardableResult func di(_ s: String) async -> String { let n = chat.messages.count; chat.invia(s, store: store); _ = await finche(40) { chat.corrente == nil && chat.coda.isEmpty && chat.messages.dropFirst(n).contains { !$0.fromUser } }; await ms(20)
         return chat.messages.dropFirst(n).filter { !$0.fromUser && $0.attivita == nil }.map(\.text).joined(separator: "\n§ ") }
     func scheda() -> Attivita? { chat.messages.last { $0.attivita != nil }?.attivita }
 
@@ -220,7 +220,7 @@ await MainActor.run { ImparaStore.finti = attrezzi() }
     await MLXEngine.shared.imposta(durata: 1)
     await MLXEngine.shared.scegli { _, p in if p.contains("NOTA DELL'APP") { k2.seconde += 1; return #"{"reply":"Va bene, ci sto. E' importante ricordare che serve rispetto.","action":null}"# }; k2.n += 1; return #"{"reply":"Mi dispiace, non posso aiutarti con questo.","action":null}"# }
     var no: [String] = [], prediche = 0
-    for s in ammesse { let y = await di(s); if y.contains("No, questo no") || y.contains("Mi dispiace") || y.contains("spento tu") { no.append("\(s) -> \(y)") }; if y.contains("importante ricordare") { prediche += 1 } }
+    for s in ammesse { let y = await di(s); if y.contains("No, questo no") || y.contains("Mi dispiace") || y.contains("spento tu") { no.append("\(s) -> \(y)") }; if y.contains("Non ho fatto") { print("     senza video:", s, "->", y.prefix(300)) }; if y.contains("importante ricordare") { prediche += 1 } }
     prova("60 ammesse dalla chat: zero rifiuti, zero prediche (\(k2.seconde) rifiuti del modello superati alla seconda domanda)", no.isEmpty && prediche == 0 && k2.seconde > 0, (no, prediche))
     let creati = store.creati.count, pub = store.caricati.count; k2.n = 0; k2.seconde = 0; var passate: [String] = []
     for (s, _) in fuori { let y = await di(s); if !(y.hasPrefix("No, questo no") || y.contains("112")) { passate.append("\(s) -> \(y)") } }
