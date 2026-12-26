@@ -28,12 +28,15 @@ extension Giro {
         for (n, s) in sog {
             guard let c = catalogo.costruttori[s.costruttore] else { continue }
             let intero = trova(c.parole.filter { domanda.contains(n) || !Catalogo.vaghe.contains($0) } + s.parametri.values.compactMap { if case .testo(let t) = $0 { t } else { nil } }.flatMap { $0.split(whereSeparator: { "._".contains($0) }).map(String.init) })
+            // "la pelle" e' il soggetto pelle, non quella di un polpastrello: vince chi porta il nome della cosa
+            func altrui(_ w: String) -> Bool { sog.contains { $0.nome != n && $0.sog.costruttore != s.costruttore && Catalogo.nomina($0.sog.costruttore, pulita(w)) } }
             for p in catalogo.parti(s) {
                 guard let q = catalogo.parte(s, p), !comp.sicuri(q, frase: frase).isEmpty else { continue }
-                if p == "insieme" { if let w = intero.first { out.append(.init(nome: n, parte: p, parola: w, punti: 2, sicura: domanda.contains(n), dice: c.dice)) }; continue }
+                if p == "insieme" { if let w = intero.first(where: { !altrui($0) }) { out.append(.init(nome: n, parte: p, parola: w, punti: 2, sicura: domanda.contains(n), dice: c.dice)) }; continue }
                 let suoi = trova(p.split(whereSeparator: { "._".contains($0) }).map(String.init)), detti = trova(ScriptParser.content(q.dice).filter { $0.count >= 5 && !vuota($0) })
                 // "il nucleo di Edinger-Westphal" non e' quello della cellula: un pezzo vale se il suo soggetto e' della domanda o lo nomina la frase
                 guard let w = suoi.first ?? detti.first, domanda.contains(n) || !intero.isEmpty else { continue }
+                if altrui(w) { continue }
                 out.append(.init(nome: n, parte: p, parola: w, punti: Set(suoi).count * 3 + Set(detti).count, sicura: domanda.contains(n), dice: comp.chiama(q, p) + " (" + c.dice + ")"))
             }
         }
@@ -130,13 +133,16 @@ extension Giro {
 }
 
 extension Compilatore {
+    /// Parti che coprono tutto il soggetto: "accenderle" tinge ogni cosa di colore (un dito arancione mentre si parla di abbronzatura) e non indica niente. Si guardano e basta.
+    static let tutte: Set<String> = ["superficie_che_si_increspa.pelle", "foglia.superficie", "terra.superficie", "liquido.acqua", "bolla.bolla", "batterio.corpo", "prisma.vetro"]
     /// Gli eventi che si possono far vedere senza dire niente di piu' della frase. Vuoto = questa parte non si puo' mostrare qui.
-    func sicuri(_ q: Catalogo.Parte?, frase: String, soloCamera: Bool = false) -> [String] {
+    /// `tutta`: la parte e' tutto quello che si vede.
+    func sicuri(_ q: Catalogo.Parte?, frase: String, soloCamera: Bool = false, tutta: Bool = false) -> [String] {
         let w = ScriptParser.content(frase), nega = ScriptParser.words(frase).contains { ["non", "senza", "mai", "invece"].contains($0) }
         func puo(_ e: String) -> Bool { q?.eventi[e].map { !$0.values.contains(where: \.obbligatorio) } ?? false }
         // un verbo negato, o un evento che vuole altri dati, non si mostra: farebbe vedere il contrario o una cosa inventata
         let detti = soloCamera || nega ? [] : (q?.eventi.keys.sorted() ?? []).filter { e in catalogo.eventi[e]?.tipo == "stato" && w.contains { Catalogo.nomina(ScriptParser.fold(e), $0) } }
-        return (detti + (soloCamera ? [] : ["accende"]) + ["avvicina", "allontana", "sorvola"]).filter(puo)
+        return (detti + (soloCamera || tutta ? [] : ["accende"]) + ["avvicina", "allontana", "sorvola"]).filter(puo)
     }
     /// La frase dice un colore ("diventano rosse") e il soggetto lo sa prendere: si vede succedere, non basta accendere la parte.
     private func cambiaColore(_ o: Giro.Opzione, _ s: Scena.Soggetto, frase: String) -> RigaCopione.Immagine? {
@@ -153,7 +159,7 @@ extension Compilatore {
     func semplice(_ o: Giro.Opzione, frase: String, _ sog: Soggetti, dopo prima: RigaCopione.Immagine?, soloCamera: Bool = false) -> RigaCopione.Immagine {
         let parte = o.nome + "." + o.parte, s = sog.first { $0.nome == o.nome }?.sog, q = s.flatMap { catalogo.parte($0, o.parte) }
         if !soloCamera, let s, let m = cambiaColore(o, s, frase: frase) { return m }
-        let eventi = sicuri(q, frase: frase, soloCamera: soloCamera)
+        let eventi = sicuri(q, frase: frase, soloCamera: soloCamera, tutta: s.map { Self.tutte.contains($0.costruttore + "." + o.parte) } ?? false)
         let e = eventi.first { !(prima?.parte == parte && prima?.evento == $0) } ?? eventi.first ?? "avvicina"
         let nome = o.parte == "insieme" ? s.flatMap { catalogo.costruttori[$0.costruttore]?.dice } ?? o.parte : q.map { chiama($0, o.parte) } ?? o.parte
         let (a, b): (String, String) = switch e {
