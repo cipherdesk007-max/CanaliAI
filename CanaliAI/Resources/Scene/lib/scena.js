@@ -41,7 +41,18 @@ export function compila(sc, te, cat) {
   function linea() { const q = (t) => Math.round(t * 30); return { ok: true, durata: fine, fotogrammi: q(fine), atti: atti.map((a, i) => ({ id: a.id, da: q(a.da), a: q(atti[i + 1]?.da ?? fine) })), piani: piani.map((p) => ({ n: p.n, atto: p.atto, da: p.da, a: p.a, ambiente: p.ambiente, piano: p.imm[0].vista.piano })), immagini: immagini.map((I) => ({ id: I.id, atto: I.atto, frase: I.frase, piano: I.n, da: I.da, parola_a: I.parola_a, fine: I.fine, istante: I.istante, suono: I.E.suono })), avvisi }; }
 }
 /** Righe da circa 20 lettere, senza lasciare una parolina in fondo. */
-function spezzaRighe(s) { const R = []; let r = ''; for (const w of s.split(/\s+/)) { if (r && ((r + ' ' + w).length > 22 || /[,:;.!?]$/.test(r) && r.length > 9)) { R.push(r); r = w; } else r = r ? r + ' ' + w : w; } if (r) (r.length < 5 && R.length ? (R[R.length - 1] += ' ' + r) : R.push(r)); return R; }
+// Stesse righe di Sottotitoli.righe (Agents/Giro/Spiega.swift): circa 18 lettere, a capo dopo la punteggiatura, mai in fondo una parolina che lega.
+const LEGANO = new Set("il lo la i gli le un uno una di a da in con su per tra fra e ed o od ma che se non è del dello della dei degli delle al allo alla ai agli alle dal dallo dalla dai dagli dalle nel nello nella nei negli nelle sul sullo sulla sui sugli sulle come quando dove perché né si ci più molto quasi ogni".split(' '));
+function spezzaRighe(s) {
+  const w = s.split(/\s+/).filter(Boolean), n = w.length, C = Array(n + 1).fill(Infinity), da = [], P = /[,;:.!?]$/; C[0] = 0;
+  for (let j = 1; j <= n; j++) for (let i = j - 1; i >= 0; i--) {
+    const l = w.slice(i, j).join(' ').length; if (l > 24 && i < j - 1) break;
+    let c = (l - 18) ** 2 + 8; if (j < n && LEGANO.has(w[j - 1].toLowerCase().replace(/^["«»()* ]+|["«»()* ]+$/g, ''))) c += 4000; if (j < n && P.test(w[j - 1])) c -= 40; if (l < 5 && n > 1) c += 300;
+    for (let k = i; k < j - 1; k++) if (P.test(w[k])) c += 60;
+    if (C[i] + c < C[j]) { C[j] = C[i] + c; da[j] = i; }
+  }
+  const R = []; for (let j = n; j > 0; j = da[j]) R.unshift(w.slice(da[j], j).join(' ')); return R;
+}
 
 let MOTORE = null, X = null; const ERR = (codice, messaggio, dove = '') => ({ livello: 'blocca', codice, dove, messaggio });
 /** Costruisce il video: i soggetti nascono al primo piano che li usa e muoiono quando l'atto cambia. */
