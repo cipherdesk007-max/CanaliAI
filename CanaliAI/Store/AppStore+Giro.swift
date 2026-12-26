@@ -122,7 +122,7 @@ extension AppStore {
     func misuraTesto(_ testo: String) -> CopioneMio.Misura { TestoTuo.misura(CopioneMio.titolo(testo).corpo) }
     /// Un video con le tue parole, una per una: il codice divide in frasi e sceglie le immagini, nessuno riscrive e nessuno controlla i fatti.
     /// nil = non si fa: il motivo e' in `createFailure`.
-    func creaDalTesto(channel canale: Channel, testo: String, titolo: String? = nil) async -> VideoProject? {
+    func creaDalTesto(channel canale: Channel, testo: String, titolo: String? = nil, conFoto: Bool = false) async -> VideoProject? {
         let chat = ChatStore.shared, (suo, corpo) = CopioneMio.titolo(testo), nome = titolo ?? suo
         createFailure = ""
         guard busy == nil else { createFailure = "Sto lavorando: riprova quando ho finito."; errorMessage = createFailure; return nil }
@@ -134,7 +134,7 @@ extension AppStore {
         p.kind = .short; p.format = .vertical; p.youtubeTitle = nome; p.seed = Int.random(in: 1...9999)
         let team = self.team, frasi = TestoTuo.frasi(corpo)
         do {
-            if let g = giro(team), canale.language.hasPrefix("it") {
+            if !conFoto, let g = giro(team), canale.language.hasPrefix("it") {      // la scena spiegata non sa mostrare le foto: con le tue si usano le scene di prima
                 guard let cartella = cartellaGiro(p.id) else { throw ErroreGiro.nonRiuscito("Non riesco a scrivere sul telefono: controlla lo spazio libero.") }
                 do {
                     var l = try await g.scrivi(TestoTuo.lavoro(id: p.id.uuidString.lowercased(), seme: p.seed, domanda: nome, frasi: frasi)) { try cartella.salva($0) }

@@ -74,12 +74,14 @@ extension ChatStore {
         guard let c, store.puoProdurre(c, .utente) else { return }
         let m = store.misuraTesto(testo), (titolo, corpo) = CopioneMio.titolo(testo), parti = m.parti.count > 1 ? m.parti : [corpo]
         for (i, x) in parti.enumerated() {
+            let foto = MediaScena.shared.haPronti
             guard !Task.isCancelled else { return }
-            guard let p = await store.creaDalTesto(channel: c, testo: x, titolo: parti.count > 1 ? "\(titolo) (parte \(i + 1))" : titolo) else {
+            guard var p = await store.creaDalTesto(channel: c, testo: x, titolo: parti.count > 1 ? "\(titolo) (parte \(i + 1))" : titolo, conFoto: foto) else {
                 store.errorMessage = nil
                 post("Non ho fatto il video. \(store.createFailure)"); return
             }
             if p.giro == true { await store.presentaScheda(p, chat: self); continue }
+            if foto, MediaScena.shared.monta(&p) { store.update(p) }
             post((p.fuoriCatalogo.map { $0 + " " } ?? "") + "Lo faccio con le scene di prima, con le tue parole. I fatti non li ho controllati: guardalo prima di pubblicarlo.", projectId: p.id)
             await store.render(p)
             guard let q = store.projects.first(where: { $0.id == p.id }) else { return }
