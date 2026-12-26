@@ -82,14 +82,16 @@ extension Giro {
         let s = (l.schede ?? []).filter { ids.contains($0.id) }
         return s.isEmpty ? "nessuna" : s.map { "(\($0.titolo)) \($0.citazione)" }.joined(separator: " ")
     }
+    private static let muta = "non sono riuscito a controllarla"
     /// Le frasi che il modello non conferma. Senza risposta = non confermata.
     private func confronta(_ frasi: [(id: String, f: FraseDetta)], _ l: Lavoro) async throws -> [String: String] {
         guard !frasi.isEmpty else { return [:] }
         let testo = "Domanda del video: \(l.domanda)\n\n" + frasi.map { "\($0.id)) \(Self.dice($0.f.testo))\n   fonte: \(fonteDi($0.f.citate, l))" }.joined(separator: "\n")
-        var no: [String: String] = Dictionary(uniqueKeysWithValues: frasi.map { ($0.id, "non sono riuscito a controllarla") })
+        var no: [String: String] = Dictionary(uniqueKeysWithValues: frasi.map { ($0.id, Self.muta) })
         for r in LettoreFatti.righe(try await chiedi("Controllore", MetodoFrasi.controlloreSystem, testo, MetodoFrasi.controllore)) {
             guard let m = r.range(of: #"^F\d{1,2}(?=\s*[).:|-]|\s+(?:[Ss][IiìÌ]|[Nn][Oo])\b)"#, options: .regularExpression), no[String(r[m])] != nil else { continue }
-            let v = r[m.upperBound...].trimmingCharacters(in: CharacterSet(charactersIn: " ).:|-"))
+            // a volte ricopia l'esempio: "F3) F2) SI". Vale il primo numero
+            let v = r[m.upperBound...].replacingOccurrences(of: #"^[ ).:|-]*(?:F\d{1,2}[ ).:|-]+)?"#, with: "", options: .regularExpression)
             if v.range(of: #"^s[iì](?![\p{L}])"#, options: [.regularExpression, .caseInsensitive]) != nil { no[String(r[m])] = nil }
             else if v.range(of: #"^no\b"#, options: [.regularExpression, .caseInsensitive]) != nil { let p = v.dropFirst(2).trimmingCharacters(in: CharacterSet(charactersIn: " |:,.-")); no[String(r[m])] = p.isEmpty ? "la fonte non dice questo" : String(p.prefix(160)) }
         }
@@ -142,7 +144,7 @@ extension Giro {
             F[i].citate = ids
             return g
         }
-        func durata(_ F: [FraseDetta]) -> Double { TempiScena.stima("x", F.map { .init(id: "F", testo: $0.testo, detto: Unita.detto($0.testo), fatti: []) }).durata }
+        func durata(_ F: [FraseDetta]) -> Double { TempiScena.stima(F.map(\.testo)) }
 
         var ignote = await sconosciute(F.map(\.testo), l), no: [String: Guaio] = [:]
         for i in F.indices {
@@ -150,18 +152,24 @@ extension Giro {
             no["F\(i + 1)"] = prudente(&F, i, ignote)
         }
         let daVedere = F.enumerated().map { (id: "F\($0 + 1)", f: $1) }.filter { !Self.dice($0.f.testo).isEmpty && no[$0.id]?.grave != true }
-        for (id, p) in try await confronta(daVedere, l) { no[id] = .init(perche: p, grave: true) }
+        for (id, p) in try await confronta(daVedere, l) where p != Self.muta || no[id] == nil { no[id] = .init(perche: p, grave: p != Self.muta) }
         if no.isEmpty { await log("Controllore", "tutte le frasi stanno nelle fonti") } else {
             await log("Controllore", no.sorted { $0.key < $1.key }.map { "\($0.key): \($0.value.perche)" }.joined(separator: "; "))
             // 1. riscritte, una volta sola
-            let rotte = F.indices.filter { no["F\($0 + 1)"] != nil }
-            let raw = try await chiedi("Riparatore", MetodoFrasi.riparatoreSystem, "Domanda del video: \(l.domanda)\n\n" + rotte.map { i in
+            // quelle su cui il Controllore non si e' espresso non sono sbagliate: non si riscrivono, restano da guardare
+            let rotte = F.indices.filter { no["F\($0 + 1)"].map { $0.perche != Self.muta } ?? false }
+            let raw = rotte.isEmpty ? "" : try await chiedi("Riparatore", MetodoFrasi.riparatoreSystem, "Domanda del video: \(l.domanda)\n\n" + rotte.map { i in
                 "F\(i + 1)) \(F[i].testo)\n   non va: \(no["F\(i + 1)"]!.perche)\n   fonte: \(fonteDi(F[i].citate, l))" }.joined(separator: "\n"), MetodoFrasi.riparatore)
             var rifatte: [Int: FraseDetta] = [:]
             for r in LettoreFatti.righe(raw) {
                 guard let m = r.range(of: #"^F\d{1,2}\s*[).:]\s*"#, options: .regularExpression), let n = Int(r[m].filter(\.isNumber)), rotte.contains(n - 1) else { continue }
                 let t = String(r[m.upperBound...]).components(separatedBy: "|")[0].trimmingCharacters(in: CharacterSet(charactersIn: " \""))
                 if Frasi.parole(t) >= 6, t != F[n - 1].testo { rifatte[n - 1] = .init(testo: Grounding.accents(t), citate: F[n - 1].citate) }
+            }
+            // l'ultima deve ancora dare la risposta: se riscritta parla d'altro vale quella dello Spiegatore, che passa gli stessi controlli
+            let u = F.count - 1
+            if rotte.contains(u), !(rifatte[u].map { Frasi.risponde($0.testo, domanda: l.domanda, risposta: ris) } ?? false) {
+                rifatte[u] = (6...ControlloScena.paroleFrase).contains(Frasi.parole(ris)) ? .init(testo: ris, citate: prova(ris, [], l).schede) : nil
             }
             ignote.formUnion(await sconosciute(rifatte.values.map(\.testo), l))
             var nuove: [(id: String, f: FraseDetta)] = []
@@ -172,7 +180,7 @@ extension Giro {
                 if g?.grave == true || G.indices.contains(where: { $0 != i && $0 > 0 && (Frasi.stessa(G[$0].testo, f.testo) || Self.giaDetto(f.testo, G[$0].testo) >= 0.8) }) { continue }
                 nuove.append(("F\(i + 1)", G[i])); F = G; no["F\(i + 1)"] = g
             }
-            for (id, p) in try await confronta(nuove, l) { no[id] = .init(perche: p, grave: true) }
+            for (id, p) in try await confronta(nuove, l) { no[id] = .init(perche: p, grave: p != Self.muta) }
         }
         for (id, g) in no { F[Int(id.dropFirst())! - 1].dubbio = g.perche }
         // 2. tolte, dall'ultima. La prima se non passa diventa la tua domanda; la risposta non si toglie

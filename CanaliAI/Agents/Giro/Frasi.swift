@@ -112,6 +112,8 @@ enum Frasi {
             if senzaSenso(f, prima: k > 0 ? F[k - 1].testo : nil) { out.append("frase che da sola non si capisce, di' la cosa col suo nome: \"\(f)\""); no.insert(k) }
             if k > 0, riempitivo(f, domanda: domanda) { out.append("frase che non spiega niente: \"\(f)\""); no.insert(k) }
         }
+        // cinque frasi corte passano il conto ma non fanno un video
+        if (5...7).contains(F.count), TempiScena.stima(F.map(\.testo)) < ControlloScena.durate.lowerBound { out.append("le frasi sono troppo poche e corte: aggiungi altre cose della fonte che servono a capire") }
         if let u = F.last?.testo, F.count > 1, !risponde(u, domanda: domanda, risposta: risposta) { out.append("l'ultima frase non risponde alla domanda: \"\(u)\"") }
         return (out, no)
     }

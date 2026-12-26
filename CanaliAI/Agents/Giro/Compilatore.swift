@@ -250,6 +250,8 @@ extension TempiScena {
 
     /// Prima della voce: dalle lettere. 0,0467 s a punto e 0,42 s fra le frasi tornano con la voce dei due esempi (tools/prove/giro).
     static func stima(_ s: Scena) -> TempiScena { stima(s.id, s.frasi) }
+    /// Quanto dura questo testo detto a voce, circa.
+    static func stima(_ testi: [String]) -> Double { stima("x", testi.map { .init(id: "F", testo: $0, detto: Unita.detto($0), fatti: []) }).durata }
     static func stima(_ id: String, _ frasi: [Scena.Frase]) -> TempiScena {
         var t = 0.5, out: [Frase] = []
         for f in frasi {
