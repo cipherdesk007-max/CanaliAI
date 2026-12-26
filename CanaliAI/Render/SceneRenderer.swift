@@ -129,14 +129,9 @@ final class SceneRenderer: NSObject {
         return notes
     }
 
-    /// Una passata completa: fotogrammi -> H.264.
-    private func encode(_ wv: WKWebView, spec: SceneSpec, duration: Double, format: VideoFormat, to videoURL: URL, thumbnail: URL?,
-                        overlay: RenderOverlay, onFrame: @escaping (Double, UIImage?) -> Void) async throws {
-
-        try? FileManager.default.removeItem(at: videoURL)
-        let writer = try AVAssetWriter(outputURL: videoURL, fileType: .mp4)
-        let px = format.pixels
-        let input = AVAssetWriterInput(mediaType: .video, outputSettings: [
+    /// H.264 uguale per il video intero e per i singoli atti (PaginaWebKit).
+    static func uscitaVideo(_ px: CGSize, fps: Int32) -> [String: Any] {
+        [
             AVVideoCodecKey: AVVideoCodecType.h264,
             AVVideoWidthKey: Int(px.width),
             AVVideoHeightKey: Int(px.height),
@@ -150,7 +145,17 @@ final class SceneRenderer: NSObject {
                 AVVideoTransferFunctionKey: AVVideoTransferFunction_ITU_R_709_2,
                 AVVideoYCbCrMatrixKey: AVVideoYCbCrMatrix_ITU_R_709_2,
             ],
-        ])
+        ]
+    }
+
+    /// Una passata completa: fotogrammi -> H.264.
+    private func encode(_ wv: WKWebView, spec: SceneSpec, duration: Double, format: VideoFormat, to videoURL: URL, thumbnail: URL?,
+                        overlay: RenderOverlay, onFrame: @escaping (Double, UIImage?) -> Void) async throws {
+
+        try? FileManager.default.removeItem(at: videoURL)
+        let writer = try AVAssetWriter(outputURL: videoURL, fileType: .mp4)
+        let px = format.pixels
+        let input = AVAssetWriterInput(mediaType: .video, outputSettings: Self.uscitaVideo(px, fps: fps))
         input.expectsMediaDataInRealTime = false
         let adaptor = AVAssetWriterInputPixelBufferAdaptor(assetWriterInput: input, sourcePixelBufferAttributes: [
             kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA,
@@ -229,7 +234,7 @@ final class SceneRenderer: NSObject {
         if writer.status != .completed { throw RenderError.writer(writer.error?.localizedDescription ?? "finish") }
     }
 
-    private static func pixelBuffer(from image: UIImage, pool: CVPixelBufferPool, size: CGSize) -> CVPixelBuffer? {
+    static func pixelBuffer(from image: UIImage, pool: CVPixelBufferPool, size: CGSize) -> CVPixelBuffer? {
         var pb: CVPixelBuffer?
         CVPixelBufferPoolCreatePixelBuffer(nil, pool, &pb)
         guard let pb, let cg = image.cgImage else { return nil }

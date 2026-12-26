@@ -23,6 +23,8 @@ func provaRighe() {
     ok("numero scambiato", male("S3 | aria fuori | pressione | 75262 | Pa | - | [3]").contains("altra cosa"), "\(s("S3 | aria fuori | pressione | 75262 | Pa | - | [3]"))")
     ok("frase che non esiste", male("S3 | aria | pressione | 3 | Pa | - | [9]").contains("numero della frase"))
     ok("fatto a parole", bene("S3 | lastra che tocca il passeggero | protegge dai graffi | - | - | - | [2]")?.valore == nil && bene("S3 | lastra che tocca il passeggero | protegge dai graffi | - | - | - | [2]") != nil)
+    let sp = bene("S3 | lastra del passeggero | funzione | proteggere | dai graffi | [2]")
+    ok("parole nel posto del numero", sp?.valore == nil && sp?.proprieta == "funzione proteggere dai graffi", "\(s("S3 | lastra del passeggero | funzione | proteggere | dai graffi | [2]"))")
     ok("fatto a parole inventato", male("S3 | pilota | dorme durante il volo | - | - | - | [2]").contains("non dice"))
     let r = bene("S4 | aria fuori | quota di quella dentro | = rapporto S2 S1 | - | - |", [dentro!, fuori!])
     ok("conto", abs((r?.valore ?? 0) - 0.3007) < 0.001 && r?.perLaScena?.origine == "calcolo", "\(s("S4 | aria fuori | quota di quella dentro | = rapporto S2 S1 | - | - |", [dentro!, fuori!]))")

@@ -396,6 +396,10 @@ struct VideoProject: Identifiable, Codable, Hashable {
     var tenuto: Bool? = nil
     /// Pagine da cui vengono i fatti del video (anche in fondo alla descrizione). nil = video vecchi o senza ricerca.
     var fonti: [FonteVideo]? = nil
+    /// true = Short spiegato scritto dal giro nuovo: scena, figure e atti stanno in Documents/Giri (Store/AppStore+Giro.swift). nil = strada di prima.
+    var giro: Bool? = nil
+    /// "Non so mostrare X. Posso mostrare Y": il soggetto non c'e' in 3D e il video usa le scene di prima, quindi lo guarda una persona.
+    var fuoriCatalogo: String? = nil
 
     /// Le proposte di copertina e quella scelta (Render/CopertinaMaker.swift).
     var copertina: Copertina? = nil

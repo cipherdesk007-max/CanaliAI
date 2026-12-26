@@ -1,0 +1,318 @@
+import AVFoundation
+import SwiftUI
+
+/// Che cosa sta facendo l'app con la scheda di un video spiegato. Quello che c'e' da vedere sta nella cartella del video.
+@MainActor final class SchedeGiro: ObservableObject {
+    static let shared = SchedeGiro()
+    @Published var lavoro: [UUID: String] = [:]         // "Preparo le figure..."
+    @Published var avviso: [UUID: String] = [:]
+    @Published var giro = 0                             // cambia quando cambia un file
+    var suono: AVAudioPlayer?
+}
+
+/// Il giro nuovo degli Short che spiegano, collegato all'app: scrittura, scheda, correzioni, voce, atti, unione.
+extension AppStore {
+    /// Il catalogo dei soggetti 3D dentro l'app. nil = questa versione non ce l'ha: gli Short si fanno sulla strada di prima.
+    static let catalogoGiro: Catalogo? = {
+        guard let r = SceneSchemeHandler.root, let d = try? Data(contentsOf: r.appendingPathComponent("catalogo.json")) else { return nil }
+        do { let c = try JSONDecoder().decode(Catalogo.self, from: d); return c.pronti.isEmpty ? nil : c } catch { diary("Catalogo 3D non leggibile: \(error)"); return nil }
+    }()
+    static let controlloGiro: ControlloScena? = catalogoGiro.map { c in
+        func schema(_ n: String) -> SchemaJSON.J? { SceneSchemeHandler.root.flatMap { try? Data(contentsOf: $0.appendingPathComponent("contratto/" + n)) }.flatMap { try? SchemaJSON.leggi($0) } }
+        return ControlloScena(catalogo: c, schemaScena: schema("scena.schema.json"), schemaTempi: schema("tempi.schema.json"))
+    }
+    var giriDir: URL { docs.appendingPathComponent("Giri", isDirectory: true) }
+    func cartellaGiro(_ id: UUID) -> CartellaGiro? { try? CartellaGiro(giriDir.appendingPathComponent(id.uuidString)) }
+    func togliGiro(_ id: UUID) { try? FileManager.default.removeItem(at: giriDir.appendingPathComponent(id.uuidString)) }
+
+    private func giro(_ team: AgentTeam, regole: String = "") -> Giro? {
+        guard let c = Self.catalogoGiro, let k = Self.controlloGiro, let e = team.engine else { return nil }
+        var g = Giro(catalogo: c, controllo: k, chiedi: { agente, s, p, tetto in
+            if let r = team.record { await r(agente, PromptRecord(system: s, prompt: p)) }
+            return try await team.chiedi(e, s, p, tetto: tetto)
+        }, log: { a, t in await team.log(a, t) })
+        g.regole = regole
+        return g
+    }
+    private var pagina: @Sendable () async throws -> any PaginaScena {
+        { [weak self] in await MainActor.run { PaginaWebKit(scritta: "Faccio le immagini 3D: non chiudere l'app") { self?.previewFrame = $0 } } }
+    }
+
+    /// Idee che si possono mostrare bene in 3D per prime; le altre restano in fondo.
+    static func primaMostrabili(_ idee: [String], lungo: Bool) -> [String] {
+        guard !lungo, let c = catalogoGiro else { return idee }
+        return idee.filter { !c.adatti($0).isEmpty } + idee.filter { c.adatti($0).isEmpty }
+    }
+
+    // MARK: scrittura
+
+    /// Lo Short spiegato, scritto dal giro nuovo. false = qui non si puo' (niente catalogo, altra lingua, soggetto che non sappiamo mostrare): si usa la strada di prima.
+    func scriviGiro(_ p: inout VideoProject, team t: AgentTeam, canale: Channel) async throws -> Bool {
+        var team = t
+        guard let cat = Self.catalogoGiro, canale.language.hasPrefix("it"), WebResearch.enabled, giro(team) != nil else { return false }
+        var libreria = team.memory.library, scelti = SceltaFatti.scegli(libreria, domanda: p.topic)
+        if cat.adatti(p.topic).isEmpty, cat.adatti(Set(scelti.map(\.title)).joined(separator: " ")).isEmpty { fuoriCatalogo(&p, cat.nonSo(Grounding.keywords(p.topic).first ?? p.topic)); return false }
+        if SceltaFatti.chiedeIlMotivo(p.topic), !SceltaFatti.haIlMotivo(scelti) {
+            log("Ricercatore", "le fonti non dicono il motivo: cerco ancora")
+            libreria += await team.researcher(topic: p.topic + " causa spiegazione", channel: canale)
+            scelti = SceltaFatti.scegli(libreria, domanda: p.topic)
+            guard SceltaFatti.haIlMotivo(scelti) else { throw AgentError.rejected("Nelle fonti che ho letto non trovo il motivo di \"\(p.topic)\": non scrivo uno Short che lo inventerebbe.") }
+        }
+        team.memory.library = libreria
+        // un lavoro sulla stessa domanda rimasto a meta' (app chiusa): si riprende da li'
+        let orfano = ((try? FileManager.default.contentsOfDirectory(at: giriDir, includingPropertiesForKeys: nil)) ?? []).lazy.compactMap { u -> (UUID, Giro.Lavoro)? in
+            guard let id = UUID(uuidString: u.lastPathComponent), !self.projects.contains(where: { $0.id == id }), let c = try? CartellaGiro(u), let l = c.lavoro, l.domanda == p.topic else { return nil }
+            return (id, l)
+        }.first
+        if let o = orfano { p.id = o.0; log("Autore", "riprendo il lavoro lasciato a meta' su \"\(p.topic)\"") }
+        guard let cartella = cartellaGiro(p.id) else { return false }
+        let inizio = orfano?.1 ?? Giro.Lavoro(id: p.id.uuidString.lowercased(), seme: p.seed, domanda: p.topic, fonti: scelti.map { .init(titolo: $0.title, testo: $0.text, url: $0.url) })
+        guard let g = giro(team, regole: team.memory.lessonsBlock(.copione) + team.memory.indicazioni) else { return false }
+        do {
+            let l = try await g.scrivi(inizio) { try cartella.salva($0) }
+            p.giro = true
+            applica(l, a: &p)
+            let altri = projects.filter { $0.channelId == canale.id && $0.giro == true && $0.id != p.id }.sorted { $0.createdAt > $1.createdAt }.prefix(10).compactMap { cartellaGiro($0.id)?.lavoro?.scena }
+            if let s = l.scena, let v = Varieta.troppoSimile(s, a: Array(altri)) { log("Art director", "attenzione, somiglia a un altro video: \(v)") }
+            return true
+        } catch ErroreGiro.nonSo(let s) {
+            togliGiro(p.id); fuoriCatalogo(&p, s)
+            return false
+        } catch let e as ErroreGiro {
+            togliGiro(p.id)
+            throw AgentError.rejected(e.localizedDescription)
+        }
+    }
+    /// Lo si dice e lo si segna: l'elenco decide quali soggetti 3D costruire dopo.
+    private func fuoriCatalogo(_ p: inout VideoProject, _ s: String) {
+        p.fuoriCatalogo = s
+        log("Autore", s + " Faccio il video con le scene di prima: guardalo tu prima di pubblicarlo.")
+        try? FileManager.default.createDirectory(at: giriDir, withIntermediateDirectories: true)
+        let f = giriDir.appendingPathComponent("mancanti.txt")
+        var righe = ((try? String(contentsOf: f, encoding: .utf8)) ?? "").split(separator: "\n").map(String.init)
+        if !righe.contains(p.topic) { righe.append(p.topic) }
+        try? righe.suffix(300).joined(separator: "\n").write(to: f, atomically: true, encoding: .utf8)
+    }
+
+    /// Quello che serve al resto dell'app (Editor, sottotitoli, lingue, originalita'): una scena per frase, titolo e descrizione dai fatti.
+    private func applica(_ l: Giro.Lavoro, a p: inout VideoProject) {
+        guard let s = l.scena else { return }
+        let vecchi = p.shots, stili: [ShotStyle] = [.reveal, .turntable, .flythrough]
+        p.shots = s.frasi.enumerated().map { i, f in
+            if vecchi.indices.contains(i), vecchi[i].narration == f.testo { return vecchi[i] }
+            return Shot(style: stili[i == 0 ? 0 : 1 + i % 2], narration: f.testo, duration: max(RuleBook.minShot, Double(f.testo.count) * 0.07))
+        }
+        p.format = .vertical
+        if p.youtubeTitle.isEmpty { p.youtubeTitle = String(s.domanda.prefix(90)) }
+        if p.description.isEmpty {
+            p.description = ([l.spiegazione?.risposta ?? s.risposta] + (l.spiegazione?.anelli.map { let t = $0.testo; return t.hasSuffix(".") ? t : t + "." } ?? [])).joined(separator: " ")
+            p.tags = Array(Grounding.keywords(l.domanda).prefix(6))
+        }
+        let usate = Set((l.citate ?? [:]).values.joined()), schede = (l.schede ?? []).filter { usate.contains($0.id) }
+        var fonti: [FonteVideo] = []
+        for k in schede where !k.sito.isEmpty && !fonti.contains(where: { $0.url == k.sito }) { fonti.append(FonteVideo(titolo: k.titolo, sito: k.sito.contains("wikipedia.org") ? "Wikipedia" : URL(string: k.sito)?.host ?? k.sito, url: k.sito, licenza: k.sito.contains("wikipedia.org") ? "CC BY-SA" : nil)) }
+        if !fonti.isEmpty { p.fonti = Array(fonti.prefix(5)); p.description = Fonti.conFonti(p.description, p.fonti!) }
+        p.factsChecked = l.tutteProvate      // il pilota automatico pubblica solo se passano tutte
+    }
+
+    // MARK: scheda
+
+    /// Le figure ferme e i conti. Quelle gia' buone non si rifanno.
+    @discardableResult func preparaScheda(_ id: UUID) async -> Bool {
+        guard let c = cartellaGiro(id), let g = giro(team), SchedeGiro.shared.lavoro[id] == nil else { return false }
+        let mio = busy == nil
+        if mio { busy = "Preparo le figure della scheda" }
+        SchedeGiro.shared.lavoro[id] = "Preparo le figure: non chiudere l'app"
+        defer { SchedeGiro.shared.lavoro[id] = nil; SchedeGiro.shared.giro += 1; if mio { busy = nil }; previewFrame = nil }
+        do {
+            let r = try await Officina(cartella: c, giro: g, log: { [weak self] a, t in await MainActor.run { self?.log(a, t) } }).scheda(pagina)
+            await MLXEngine.shared.unload()
+            SchedeGiro.shared.avviso[id] = r.difetti.isEmpty ? nil : "Da guardare: " + r.difetti.prefix(3).map { "\($0.dove): \($0.messaggio)" }.joined(separator: "; ")
+            if let l = c.lavoro { modifica(id) { self.applica(l, a: &$0) } }
+            return true
+        } catch {
+            await MLXEngine.shared.unload()
+            if !(error is CancellationError) { SchedeGiro.shared.avviso[id] = error.localizedDescription; log("Scheda", error.localizedDescription) }
+            return false
+        }
+    }
+    func schedaPronta(_ id: UUID) -> Bool {
+        guard let c = cartellaGiro(id), let s = c.lavoro?.scena, let j = try? s.json() else { return false }
+        return c.figure.scena == CartellaGiro.impronta(j) && s.immagini.allSatisfy { c.c_e($0.id + ".jpg") }
+    }
+
+    /// La scena corretta: si salva, il video gia' fatto e' da rifare, si rifanno solo le figure cambiate.
+    private func nuovaScena(_ id: UUID, _ c: CartellaGiro, _ l: Giro.Lavoro) async {
+        do { try c.salva(l) } catch { SchedeGiro.shared.avviso[id] = error.localizedDescription; return }
+        modifica(id) { p in
+            self.applica(l, a: &p)
+            if p.status == .rendered || p.status == .failed { p.status = .draft; p.lastError = "La scheda e' cambiata: tocca Fallo per rifare il video." }
+        }
+        await preparaScheda(id)
+    }
+    func cambiaImmagine(_ id: UUID, _ immagine: String, _ fai: (Compilatore, Scena) -> Result<Scena, Problema>) async {
+        guard busy == nil, let c = cartellaGiro(id), var l = c.lavoro, let s = l.scena, let cat = Self.catalogoGiro else { return }
+        switch fai(Compilatore(cat, controllo: Self.controlloGiro), s) {
+        case .failure(let e): SchedeGiro.shared.avviso[id] = e.testo
+        case .success(let x): SchedeGiro.shared.avviso[id] = nil; l.scena = x; await nuovaScena(id, c, l)
+        }
+    }
+    /// "Voglio vedere...": la riscrive l'AI, con i soggetti che ci sono.
+    func chiediImmagine(_ id: UUID, _ immagine: String, _ richiesta: String) async {
+        guard busy == nil, let c = cartellaGiro(id), var l = c.lavoro, let s = l.scena, let g = giro(team) else { return }
+        busy = "L'AI cambia l'immagine"; SchedeGiro.shared.lavoro[id] = busy
+        do {
+            let (x, no) = try await g.ridisegna(l, s, [(immagine, richiesta)])
+            await MLXEngine.shared.unload()
+            busy = nil; SchedeGiro.shared.lavoro[id] = nil
+            if let p = no[immagine] { SchedeGiro.shared.avviso[id] = "Non ci sono riuscito: \(p). L'immagine e' rimasta com'era."; return }
+            SchedeGiro.shared.avviso[id] = nil
+            l.scena = x; await nuovaScena(id, c, l)
+        } catch { await MLXEngine.shared.unload(); busy = nil; SchedeGiro.shared.lavoro[id] = nil; SchedeGiro.shared.avviso[id] = error.localizedDescription }
+    }
+    /// La frase riscritta da te vale, ma se nelle fonti non c'e' resta un dubbio: il pilota automatico non pubblica.
+    func cambiaFrase(_ id: UUID, _ frase: String, _ testo: String) async {
+        guard busy == nil, let c = cartellaGiro(id), var l = c.lavoro, let s = l.scena, let cat = Self.catalogoGiro else { return }
+        switch Compilatore(cat, controllo: Self.controlloGiro).cambia(s, frase: frase, testo: testo, schede: l.schede ?? []) {
+        case .failure(let e): SchedeGiro.shared.avviso[id] = e.testo
+        case .success(let (x, note)):
+            l.scena = x
+            var dubbi = l.dubbi ?? [:]
+            if !Giro.dice(testo).isEmpty { dubbi[frase] = "l'hai scritta tu: controlla che sia vera" } else { dubbi[frase] = nil }
+            l.dubbi = dubbi
+            SchedeGiro.shared.avviso[id] = note.isEmpty ? nil : note.joined(separator: " ")
+            await nuovaScena(id, c, l)
+        }
+    }
+    /// La persona ha letto la frase e la fonte e dice che va bene.
+    func confermaFrase(_ id: UUID, _ frase: String) {
+        guard let c = cartellaGiro(id), var l = c.lavoro else { return }
+        l.dubbi?[frase] = nil
+        try? c.salva(l)
+        modifica(id) { $0.factsChecked = l.tutteProvate }
+        SchedeGiro.shared.giro += 1
+    }
+    /// L'occhio: che cosa si riconosce nelle figure, senza sapere il titolo. Informa, non boccia.
+    func occhio(_ id: UUID) async {
+        guard busy == nil, let c = cartellaGiro(id), let s = c.lavoro?.scena else { return }
+        busy = "L'AI guarda le figure"; SchedeGiro.shared.lavoro[id] = busy
+        defer { busy = nil; SchedeGiro.shared.lavoro[id] = nil; SchedeGiro.shared.giro += 1 }
+        var f = c.figure
+        do {
+            for m in s.immagini where f.visto[m.id] == nil && c.c_e(m.id + ".jpg") {
+                f.visto[m.id] = Giro.visto(try await MLXEngine.shared.look(images: [c.file(m.id + ".jpg")], prompt: Giro.occhioPrompt, maxTokens: TettoGiro.occhio))
+                try c.scrivi(f, "conti.json")
+                SchedeGiro.shared.giro += 1
+            }
+        } catch { if !(error is CancellationError) { SchedeGiro.shared.avviso[id] = error.localizedDescription } }
+    }
+
+    // MARK: voce
+
+    /// La voce con musica, una volta sola: la stessa di "Senti" finisce nel video.
+    private func voceGiro(_ p: VideoProject, _ canale: Channel, _ c: CartellaGiro, _ s: Scena) async throws -> CartellaGiro.Voce {
+        var q = narrationRequest(p, channel: canale)
+        q.lines = s.frasi.map(\.detto)
+        let k = CartellaGiro.impronta(Data(q.lines.joined(separator: "\n").utf8), Data([q.voiceId, q.language, "\(q.music)", "\(q.seed)", q.look ?? "", q.mood ?? ""].joined(separator: "|").utf8))
+        if let v = c.voce(k) { return v }
+        if VoiceEngine.isNatural(canale.voiceIdentifier), !VoiceModelStore.isReady {
+            let prima = busy
+            busy = "Scarico la voce naturale (\(VoiceModelStore.totalMB) MB, solo questa volta)"
+            if await !VoiceModelStore.shared.downloadAndWait(wifiOnly: true) { log("Voce", VoiceModelStore.shared.state.message) }
+            busy = prima
+        }
+        c.togli("voce.json")
+        let n = try await VoiceEngine().buildNarration(q, to: c.file("voce.caf"))
+        var t = 0.0, frasi: [CartellaGiro.Voce.Frase] = []
+        for (i, d) in n.shotDurations.enumerated() {
+            let a = t + RuleBook.speechLead, da = t
+            frasi.append(.init(inizio: a, fine: a + n.speechDurations[i], parole: n.wordTimes[i].map { $0.map { $0 + da } }))
+            t += d
+        }
+        let v = CartellaGiro.Voce(impronta: k, durata: t, frasi: frasi, firma: n.signature)
+        try c.scrivi(v, "voce.json")
+        return v
+    }
+    func senti(_ id: UUID) async {
+        guard busy == nil, let p = projects.first(where: { $0.id == id }), let ch = channel(p.channelId), let c = cartellaGiro(id), let s = c.lavoro?.scena else { return }
+        busy = "Preparo la voce"; SchedeGiro.shared.lavoro[id] = busy
+        defer { busy = nil; SchedeGiro.shared.lavoro[id] = nil }
+        do {
+            _ = try await voceGiro(p, ch, c, s)
+            try AVAudioSession.sharedInstance().setCategory(.playback)
+            let a = try AVAudioPlayer(contentsOf: c.file("voce.caf"))
+            SchedeGiro.shared.suono = a
+            a.play()
+        } catch { if !(error is CancellationError) { SchedeGiro.shared.avviso[id] = error.localizedDescription } }
+    }
+
+    // MARK: video
+
+    /// "Fallo": voce, tempi delle parole, un atto per volta, unione. Riparte dagli atti gia' finiti.
+    func renderGiro(_ progetto: VideoProject, channel canale: Channel) async {
+        guard let c = cartellaGiro(progetto.id), let g = giro(team) else { errorMessage = "Questo video usa il giro nuovo, ma in questa versione mancano i soggetti 3D."; return }
+        var p = progetto
+        let chat = ChatStore.shared, scheda = chat.apri(.rendering, "Video: \(p.youtubeTitle)", canale: canale.id, progetto: p.id)
+        defer { let ora = projects.first { $0.id == progetto.id }; chat.chiudi(scheda, ok: ora?.status == .rendered, nota: ora?.lastError) }
+        // con l'automatico nessuno ha aperto la scheda: figure e conti si fanno adesso
+        if !schedaPronta(p.id), await !preparaScheda(p.id) { modifica(p.id) { $0.status = .failed; $0.lastError = SchedeGiro.shared.avviso[progetto.id] ?? "Le figure non sono riuscite." }; return }
+        guard let ora = projects.first(where: { $0.id == p.id }), let s = c.lavoro?.scena else { return }
+        p = ora
+        p.status = .rendering; p.lastError = nil
+        update(p)
+        let inizio = p
+        SchedeGiro.shared.suono?.stop()
+        busy = "Rendering \(p.youtubeTitle)"; progress = 0
+        defer { busy = nil; previewFrame = nil }
+        RitmoVivo.apri(p.id, lungo: false)
+        defer { let ok = projects.first { $0.id == progetto.id }?.status == .rendered; RitmoVivo.chiudi(riuscito: ok, girato: ok) }
+        do {
+            await MLXEngine.shared.unload()
+            let v = try await voceGiro(p, canale, c, s)
+            let tempi = TempiScena.daVoce(s, frasi: v.frasi.map { ($0.inizio, $0.fine, $0.parole) }, durata: v.durata) { [weak self] e in self?.log("Voce", "\(e.dove): \(e.messaggio)") }
+            var da = 0.0
+            for i in p.shots.indices where v.frasi.indices.contains(i) {
+                let fine = i + 1 < v.frasi.count ? v.frasi[i + 1].inizio - RuleBook.speechLead : v.durata
+                p.shots[i].duration = fine - da; p.shots[i].speech = v.frasi[i].fine - v.frasi[i].inizio
+                p.shots[i].wordTimes = v.frasi[i].parole.flatMap { w in w.count == p.shots[i].narration.split(separator: " ").count ? w.map { $0 - da } : nil }
+                da = fine
+            }
+            p.audioSignature = v.firma
+            let (_, atti) = try await Officina(cartella: c, giro: g, log: { [weak self] a, t in await MainActor.run { self?.log(a, t) } })
+                .pezzi(tempi, pagina) { [weak self] q in await MainActor.run { self?.progress = q * 0.95; AppStore.diary(String(format: "Rendering: %.0f%%", q * 100)) } }
+            log("Rendering", "unisco \(atti.count) atti, voce e musica")
+            let base = videosDir.appendingPathComponent(p.id.uuidString), muto = c.file("parziale-tutto.mp4"), final = base.appendingPathExtension("mp4")
+            try await Muxer.unisci(atti, in: muto)
+            try await Muxer.mux(video: muto, narration: c.file("voce.caf"), to: final)
+            c.togli("voce.m4a")
+            if let i = s.immagini.first(where: { c.c_e($0.id + ".jpg") }) {
+                let t = base.appendingPathExtension("jpg")
+                try? FileManager.default.removeItem(at: t); try? FileManager.default.copyItem(at: c.file(i.id + ".jpg"), to: t); p.thumbnailFile = t.lastPathComponent
+            }
+            c.pulisci()
+            progress = 1
+            p.videoFile = final.lastPathComponent
+            p.status = .rendered
+            guard projects.contains(where: { $0.id == p.id }) else { throw CancellationError() }
+            await dopoIlVideo(&p, channel: canale, nelRendering: true)
+            log("Rendering", "pronto: \(p.youtubeTitle)")
+        } catch where error is CancellationError || Task.isCancelled {
+            p.status = .draft; p.lastError = "Fermato prima della fine: gli atti gia' fatti restano, tocca Fallo per riprendere."
+            log("Rendering", "fermato: \(p.youtubeTitle)")
+        } catch {
+            p.status = .failed; p.lastError = error.localizedDescription
+            log("Rendering", "errore: \(error.localizedDescription)")
+        }
+        guard projects.contains(where: { $0.id == p.id }) else {
+            for e in ["mp4", "jpg"] { try? FileManager.default.removeItem(at: videosDir.appendingPathComponent(p.id.uuidString).appendingPathExtension(e)) }
+            togliGiro(progetto.id)
+            return
+        }
+        chiudiRendering(p, da: inizio)
+    }
+}
+
+extension Indicazioni {
+    /// Il giro nuovo segue tono e cose da evitare; durata, frasi dettate, inizio e fine li sa rispettare alla lettera la strada di prima.
+    var alGiroNuovo: Bool { secondi == nil && (frasi ?? []).isEmpty && inizio == nil && fine == nil && (evita ?? []).isEmpty }
+}

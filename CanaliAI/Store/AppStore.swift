@@ -280,6 +280,7 @@ final class AppStore: ObservableObject {
         guard let p = projects.first(where: { $0.id == id }) else { return }
         fermaLavori(id)
         if let u = videoURL(p) { try? FileManager.default.removeItem(at: u) }
+        if p.giro == true { togliGiro(id) }
         projects.removeAll { $0.id == id }
         save()
     }
@@ -371,7 +372,7 @@ final class AppStore: ObservableObject {
                 // l'idea in piu' di ieri, se va ancora bene; se no quattro in una volta, le altre restano per i prossimi video
                 let chiave = ScorteIdee.chiave(channel, lungo: long, lezioni: team.memory.lessonsBlock(.strategia)), storia = history + argomentiNo
                 if let pronta = scorteIdee.prendi(chiave, storia: storia) { chosen = pronta; log("Stratega", "uso un'idea gia' pensata: \(pronta)") } else {
-                    let idee = try await team.ideas(channel: channel, history: storia, count: AgentTeam.scortaIdee, performance: performance, long: long)
+                    let idee = Self.primaMostrabili(try await team.ideas(channel: channel, history: storia, count: AgentTeam.scortaIdee, performance: performance, long: long), lungo: long)
                     scorteIdee.metti(Array(idee.dropFirst()), chiave)
                     chosen = idee.first ?? channel.niche
                 }
@@ -448,6 +449,8 @@ final class AppStore: ObservableObject {
                 p.shots += shots
                 previous = lines.last
             }
+        } else if guida.isEmpty, richieste?.alGiroNuovo ?? true, channel.contentMix != .shorts || channel.format == .vertical, try await scriviGiro(&p, team: team, canale: channel) {
+            // Short spiegato: frasi, immagini e scena insieme (AppStore+Giro.swift)
         } else {
             var script = try await team.screenwriter(topic: chosen, channel: channel)
             if let review = await team.critic(script: script, topic: chosen, channel: channel), review.score < 8 {
@@ -479,7 +482,7 @@ final class AppStore: ObservableObject {
             await MLXEngine.shared.unload()
             return nil
         }
-        richieste?.applica(&p)
+        if p.giro != true { richieste?.applica(&p) }
         let choice = LookPicker.pick(topic: chosen, title: p.youtubeTitle, firstLine: p.shots.first?.narration ?? "", channel: channel,
                                      recent: recent.map { $0.look ?? .neon }, seed: p.seed)
         p.brandPalette = channel.brandPalette
@@ -490,10 +493,10 @@ final class AppStore: ObservableObject {
         log("Art director", "aspetto: \(choice.look.label) · atmosfera: \(choice.mood.label) (\(choice.reasons.joined(separator: "; ")))")
         var probe = p
         let issues = RuleBook.enforce(&probe, channel: channel)
-        await team.qa(&p, channel: channel)
-        p.factsChecked = Grounding.trusted([p.youtubeTitle] + p.shots.map(\.narration), facts: team.memory.library, topic: chosen,
-                                           extra: [channel.title, channel.niche, extraResearch].joined(separator: " "))
-        let usate = Fonti.usate(p.shots.map(\.narration), fatti: team.memory.library, tema: chosen)
+        if p.giro != true { await team.qa(&p, channel: channel) }
+        if p.giro != true { p.factsChecked = p.fuoriCatalogo == nil && Grounding.trusted([p.youtubeTitle] + p.shots.map(\.narration), facts: team.memory.library, topic: chosen,
+                                           extra: [channel.title, channel.niche, extraResearch].joined(separator: " ")) }
+        let usate = p.giro == true ? [] : Fonti.usate(p.shots.map(\.narration), fatti: team.memory.library, tema: chosen)
         if !usate.isEmpty { p.fonti = usate; p.description = Fonti.conFonti(p.description, usate, gdelt: await Fonti.Stato.shared.ultimo.gdelt) }
         log("Controllo fatti", p.factsChecked == true ? "numeri e nomi ritrovati nelle fonti"
             : "testo da controllare: l'autopilota non lo carica da solo, puoi caricarlo tu dall'editor")
@@ -652,6 +655,7 @@ final class AppStore: ObservableObject {
             errorMessage = "Questo video non ha un copione: scrivi le scene nell'editor oppure crea un video nuovo."
             return
         }
+        if project.giro == true { await renderGiro(project, channel: channel); return }
         guard var p = prepared(project, channel: channel) else { return }
         let chat = ChatStore.shared
         let scheda = chat.apri(.rendering, "Video: \(p.youtubeTitle)", canale: channel.id, progetto: p.id)
@@ -1031,7 +1035,7 @@ final class AppStore: ObservableObject {
                         }
                         if Task.isCancelled { break }
                         // col Mac collegato: lui fa questo video mentre l'iPhone passa al prossimo
-                        if MacStudio.shared.affida(p, altri: done + max(1, channel.videosPerDay) - slot - 1, store: self) { continue }
+                        if p.giro != true, MacStudio.shared.affida(p, altri: done + max(1, channel.videosPerDay) - slot - 1, store: self) { continue }
                         await render(p)
                         dopoIlVideo(p.id)
                         if autoUpload, let ready = projects.first(where: { $0.id == p.id }), ready.status == .rendered, caricaDaSolo(ready) {

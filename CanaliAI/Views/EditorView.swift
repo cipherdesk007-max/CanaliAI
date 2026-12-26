@@ -66,6 +66,8 @@ struct EditorView: View {
                 }
             }
 
+            if p.giro == true { SchedaGiroSection(projectId: projectId, prima: save, dopo: reload) } else {
+            if let f = p.fuoriCatalogo { Label(f, systemImage: "cube.transparent").font(.footnote) }
             Section {
                 ForEach($p.shots) { $shot in
                     ShotEditor(shot: $shot, index: p.shots.firstIndex(where: { $0.id == shot.id }) ?? 0)
@@ -88,15 +90,18 @@ struct EditorView: View {
                 Button { save(); showPreview = true } label: { Label("Anteprima 3D dal vivo", systemImage: "eye") }
                     .disabled(store.working)
             }
+            }
 
             Section("Produzione") {
-                Button {
-                    save()
-                    Task { await store.render(p); reload() }
-                } label: { Label("Renderizza video (voce + 3D)", systemImage: "film") }
-                .disabled(store.working || p.shots.isEmpty)
-                MacFalloButton(project: p, store: store, prima: save, dopo: reload)
+                if p.giro != true {      // con la scheda c'e' "Fallo"
+                    Button {
+                        save()
+                        Task { await store.render(p); reload() }
+                    } label: { Label("Renderizza video (voce + 3D)", systemImage: "film") }
                     .disabled(store.working || p.shots.isEmpty)
+                    MacFalloButton(project: p, store: store, prima: save, dopo: reload)
+                        .disabled(store.working || p.shots.isEmpty)
+                }
 
                 if let url = store.videoURL(p), FileManager.default.fileExists(atPath: url.path) {
                     VideoPlayer(player: player).frame(height: p.format == .vertical ? 420 : 220)
@@ -154,7 +159,7 @@ struct EditorView: View {
         // e applica solo i campi cambiati qui
         var copy = latest
         copy.unisci(p, base: base)
-        RuleBook.enforce(&copy, channel: ch)
+        if copy.giro != true { RuleBook.enforce(&copy, channel: ch) }     // li' le scene vengono dalla scheda
         copy.status = copy.status == .uploaded ? .uploaded : (copy.videoFile == nil ? .draft : copy.status)
         p = copy; base = copy
         store.update(copy)

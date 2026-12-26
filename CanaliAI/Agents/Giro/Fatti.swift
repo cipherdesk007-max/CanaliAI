@@ -81,6 +81,11 @@ enum LettoreFatti {
             s.citazione = usate.map(\.scritto).joined(separator: ", "); s.sito = usate[0].sito; s.titolo = usate[0].titolo
             return .success(s)
         }
+        // parole nel posto del numero ("proteggere | dai graffi"): e' un fatto a parole, scritto un campo piu' in la'
+        if !vuoti.contains(valore.lowercased()), !valore.contains(where: \.isNumber), Numeri.leggi(valore) == nil, Grounding.numbers(valore).isEmpty {
+            s.proprieta += " " + Grounding.accents([valore, unita, s.condizione].filter { !$0.isEmpty }.joined(separator: " "))
+            valore = "-"; unita = ""; s.condizione = ""
+        }
         guard let n, fonti.indices.contains(n - 1) else { return .failure(.init("manca il numero della frase usata, per esempio [2]")) }
         let f = fonti[n - 1]
         s.fonte = n - 1; s.citazione = f.text; s.sito = f.url.replacingOccurrences(of: "http://", with: "https://"); s.titolo = f.title

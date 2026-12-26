@@ -160,6 +160,7 @@ struct StorageCleaner: Sendable {
             case Self.setupVecchio: out.append(voce(p, .avanzo, .avanzi, "Impostazioni del Mac gia' applicate"))
             case _ where Self.protetto(Self.documenti, n) != nil: out.append(voce(p, .necessario, .dati, Self.protetto(Self.documenti, n)!, Self.daParte(n) ? n : ""))
             case "Videos": out += video(p)
+            case "Giri": out.append(voce(p, .necessario, .video, "Schede dei video spiegati", "testi, fatti, figure e voce: vanno via col loro video"))
             case "Models": out += modelli(p)
             case "Adattatori": out += adattatori(p)
             case "lavori-mac": out += lavori(p)
@@ -368,7 +369,7 @@ struct StorageCleaner: Sendable {
     /// Ultimo controllo, indipendente dall'inventario.
     static func vietato(_ p: String) -> Bool {
         if [documenti, supporto, cache].contains(p) || p.hasPrefix(documenti + "/") && dellApp(String(p.dropFirst(documenti.count + 1))) { return true }
-        let cartelle = ["Videos", "Models", "Adattatori", "Esempi", "Canali", "lavori-mac"].map { documenti + "/" + $0 } + ["ModelloBase", "Voce", "Voce/supertonic-3"].map { supporto + "/" + $0 }
+        let cartelle = ["Videos", "Giri", "Models", "Adattatori", "Esempi", "Canali", "lavori-mac"].map { documenti + "/" + $0 } + ["ModelloBase", "Voce", "Voce/supertonic-3"].map { supporto + "/" + $0 }
         return cartelle.contains(p) || protetti.map { $0.dove + "/" + $0.nome }.contains { p == $0 || p.hasPrefix($0 + "/") }
     }
 }

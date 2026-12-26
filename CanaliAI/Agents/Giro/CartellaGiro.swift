@@ -1,7 +1,7 @@
 import Foundation
 
 /// La cartella di uno Short: un file per passo, scritto prima da parte e poi messo al suo posto. Se l'app si chiude si riparte dal primo che manca.
-/// lavoro.json (fonti, schede, spiegazione, copione, scena) / scena.json / conti.json / I*.jpg / voce.wav e voce.json / tempi.json / atto-N.mp4
+/// lavoro.json (fonti, schede, spiegazione, copione, scena) / scena.json / conti.json / I*.jpg / voce.caf e voce.json / tempi.json / atto-N.mp4
 struct CartellaGiro: Sendable {
     let url: URL
     init(_ url: URL) throws { self.url = url; try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true) }
@@ -31,8 +31,8 @@ struct CartellaGiro: Sendable {
     // MARK: voce
 
     /// La voce gia' fatta: si riusa se testo, voce e volume sono gli stessi. `parole`: istante di ogni parola detta, dall'inizio del file.
-    struct Voce: Codable, Sendable { var impronta: String, durata: Double, frasi: [Frase]; struct Frase: Codable, Sendable { var inizio: Double, fine: Double, parole: [Double]? } }
-    func voce(_ impronta: String) -> Voce? { c_e("voce.wav") ? leggi(Voce.self, "voce.json").flatMap { $0.impronta == impronta ? $0 : nil } : nil }
+    struct Voce: Codable, Sendable { var impronta: String, durata: Double, frasi: [Frase], firma: String?; struct Frase: Codable, Sendable { var inizio: Double, fine: Double, parole: [Double]? } }
+    func voce(_ impronta: String) -> Voce? { c_e("voce.caf") ? leggi(Voce.self, "voce.json").flatMap { $0.impronta == impronta ? $0 : nil } : nil }
 
     // MARK: atti
 
