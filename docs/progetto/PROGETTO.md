@@ -90,6 +90,8 @@ F4 Il buco sta nella lastra di mezzo, e fa passare quell'aria. | S3
 **Pilota automatico:** per gli Short spiegati resta fermo sulla scheda "Fallo" finche' P1 e i falsi non passano sul giro nuovo. L'utente puo' sempre leggere, correggere e fare il video.
 
 ### 3.2 Scena
+**Livello approvato dall'utente (26/12):** finestrino corretto (campione/giro1/short.mp4) e immagini di Rialto (campione2/rialto): "gia' se facesse i video cosi' sarebbero buoni". E' il minimo per ogni Short generato dall'app: non si scende sotto, e niente altri cambi di stile. Il lavoro che resta e' farli uscire cosi' dalla catena dell'app, senza mano nostra.
+
 ```
 scena: costruttore + parametri di significato        (mai coordinate scritte dal modello)
 soggetti: nome -> gruppo 3D, ancora per etichette, unita' propria, tinta nella mappa piatta
