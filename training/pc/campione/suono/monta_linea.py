@@ -3,11 +3,11 @@
 import sys,json,subprocess,numpy as np,soundfile as sf,pyloudnorm as pl,librosa
 from scipy.ndimage import uniform_filter1d
 from scipy.signal import butter,sosfilt,resample_poly
-G,SC,VO=sys.argv[1:4]; Q='/tmp/claude-0/s/504466622366/scratchpad/campione/lavoro'; SR=48000; T=json.load(open(f'{G}/linea.json')); D=T['durata']; N=round(D*SR)
+G,SC,VO=sys.argv[1:4]; Q=__import__('os').path.dirname(__import__('os').path.abspath(__file__)); SR=48000; T=json.load(open(f'{G}/linea.json')); D=T['durata']; N=round(D*SR)
 v,sr=sf.read(f'{VO}/voce.wav'); v=v if v.ndim==1 else v.mean(1); v=librosa.resample(v,orig_sr=sr,target_sr=SR); v=np.pad(v,(0,max(0,N-len(v))))[:N]
 bp=lambda x,a,b,o=2:sosfilt(butter(o,[a,b],'bandpass',fs=SR,output='sos'),x); hp=lambda x,a,o=2:sosfilt(butter(o,a,'highpass',fs=SR,output='sos'),x); lp=lambda x,a,o=2:sosfilt(butter(o,a,'lowpass',fs=SR,output='sos'),x)
 v=hp(v,75); J=json.load(open(f'{VO}/voce.json')); json.dump([f['inizio'] for f in J['frasi']],open(f'{G}/inizi.json','w'))
-print(subprocess.run(['node',f'{Q}/suono/musica.js',str(D),f'{G}/m.f32','documentary','mysterious','7',f'{G}/inizi.json'],capture_output=True,text=True).stdout)
+print(subprocess.run(['node',f'{Q}/musica.js',str(D),f'{G}/m.f32','documentary','mysterious','7',f'{G}/inizi.json'],capture_output=True,text=True).stdout)
 m=np.fromfile(f'{G}/m.f32',np.float32).reshape(-1,2)[:N].astype(float); m=np.pad(m,((0,N-len(m)),(0,0)))
 M=pl.Meter(SR); lv=M.integrated_loudness(v); st=np.stack([v,v],1)
 R=np.random.default_rng(5); S=np.zeros((N+SR*4,2)); lista=[]

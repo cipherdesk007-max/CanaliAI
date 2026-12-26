@@ -1,7 +1,7 @@
 {
  "versione": 1,
  "id": "dita-001",
- "catalogo": "77cf344efbd11c4d",
+ "catalogo": "3b23b09ecd16e427",
  "formato": "verticale",
  "lingua": "it",
  "seme": 11,
@@ -405,6 +405,48 @@
        "insieme": [],
        "etichette": [],
        "misura": null
+      },
+      {
+       "id": "I12",
+       "parola": "tenere",
+       "volta": 1,
+       "parte": "dito.pelle",
+       "evento": "avvicina",
+       "argomenti": {},
+       "prima": "prima del gesto",
+       "dopo": "dopo il gesto",
+       "taglio": "parola",
+       "vista": {
+        "piano": "macro",
+        "ambiente": "vuoto",
+        "lato": "tre_quarti",
+        "mossa": "gira"
+       },
+       "nascondi": [],
+       "insieme": [],
+       "etichette": [],
+       "misura": null
+      },
+      {
+       "id": "I13",
+       "parola": "accordo",
+       "volta": 1,
+       "parte": "due.pelle",
+       "evento": "increspa",
+       "argomenti": {},
+       "prima": "prima del gesto",
+       "dopo": "dopo il gesto",
+       "taglio": "parola",
+       "vista": {
+        "piano": "intero",
+        "ambiente": "vuoto",
+        "lato": "tre_quarti",
+        "mossa": "entra"
+       },
+       "nascondi": [],
+       "insieme": [],
+       "etichette": [],
+       "misura": null
       }
      ]
     },
@@ -420,7 +462,7 @@
      ],
      "immagini": [
       {
-       "id": "I12",
+       "id": "I14",
        "parola": "meno",
        "volta": 1,
        "parte": "dito.forza",
@@ -471,7 +513,7 @@
      ],
      "immagini": [
       {
-       "id": "I13",
+       "id": "I15",
        "parola": "Quindi",
        "volta": 1,
        "parte": "dito.pelle",
@@ -492,7 +534,7 @@
        "misura": null
       },
       {
-       "id": "I14",
+       "id": "I16",
        "parola": "stringi",
        "volta": 1,
        "parte": "dito.pelle",
