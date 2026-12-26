@@ -13,6 +13,11 @@ extension ChatStore {
         defer { store.busy = nil }
 
         let scelte = MediaFiles.scelte(media)
+        // i fotogrammi che guarda davvero, con quello che ha misurato: si vedono in chat
+        let scheda = apri(.altro, media.contains(where: \.video) ? "Guardo il tuo video" : "Guardo \(media.count == 1 ? "la tua foto" : "le tue foto")", canale: channelId)
+        vede(scheda, Self.guardati(scelte))
+        passo(scheda, "guardo \(scelte.reduce(0) { $0 + $1.file.count }) immagini")
+        defer { chiudi(scheda, ok: false) }      // se era gia' chiusa non cambia niente
         let elenco = scelte.map { s in
             s.media.video ? "\(s.file.count) fotogrammi in ordine dallo stesso video" : "una foto"
         }.joined(separator: ", poi ")
@@ -32,6 +37,7 @@ extension ChatStore {
         }
         guard !Task.isCancelled else { return }
         let (descrizione, stile) = Self.separa(visto)
+        chiudi(scheda, ok: !descrizione.isEmpty || !stile.isEmpty)
         // "fanne uno cosi'": non si impara uno stile, si rifa' proprio quello, scena per scena
         if ComandoYouTube.rifaFile(testo) {
             store.busy = nil
@@ -59,6 +65,14 @@ extension ChatStore {
             store.busy = nil
             await perform(q, store: store, said: testo)
         }
+    }
+
+    nonisolated static func guardati(_ scelte: [(media: ChatMedia, file: [String])]) -> [FotogrammaVisto] {
+        scelte.flatMap { s in s.file.map { f -> FotogrammaVisto in
+            guard s.media.video, let d = s.media.secondi, let i = Int(f.dropLast(4).split(separator: "-").last ?? "") else { return .init(file: f, visto: s.media.video ? "fotogramma guardato" : "la tua foto") }
+            let t = d * (Double(i) - 0.5) / (d < 3 ? 3 : 5)          // come li taglia MediaFiles.video
+            return .init(file: f, t: t, visto: s.media.visione?.parole(t) ?? "fotogramma guardato")
+        } }
     }
 
     /// Divide la risposta in descrizione e riga "STILE:". Se il modello non l'ha scritta si usa l'inizio della descrizione.

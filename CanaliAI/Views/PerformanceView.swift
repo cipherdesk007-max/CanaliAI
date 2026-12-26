@@ -223,3 +223,15 @@ struct Anteprima3D: View {
         }
     }
 }
+
+/// Un lavoro lungo e' fermo per il bene del telefono: si dice perche' e cosa fare. Riparte da solo.
+struct AttesaTelefono: View {
+    @ObservedObject private var centro = PerformanceCenter.shared
+    var body: some View {
+        if let a = centro.attesa {
+            Label(a, systemImage: a.hasPrefix("Batteria") ? "battery.25" : "thermometer.high").font(.footnote.bold()).foregroundStyle(.orange)
+                .frame(maxWidth: .infinity, alignment: .leading).padding(10)
+                .background(Color.orange.opacity(0.15), in: RoundedRectangle(cornerRadius: 12)).padding(.horizontal).padding(.top, 6)
+        }
+    }
+}

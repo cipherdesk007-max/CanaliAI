@@ -59,6 +59,8 @@ struct Channel: Identifiable, Codable, Hashable {
     var sottotitoliSuYouTube: Bool? = nil
     /// Prepara anche i file audio doppiati (da caricare a mano: l'API di YouTube non lo permette).
     var audioDoppiato: Bool? = nil
+    /// Ore in cui vuoi far uscire i video (0-23); nil = le migliori secondo lo studio degli orari.
+    var oreUscita: [Int]? = nil
     var isConnected: Bool { !youtubeChannelId.isEmpty }
 
     /// Canale pronto sull'intelligenza artificiale: Shorts 3D + video lunghi che spiegano, in italiano.

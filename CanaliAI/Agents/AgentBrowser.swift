@@ -18,7 +18,8 @@ final class AgentBrowser: NSObject, ObservableObject {
     @Published private(set) var acting = false
     /// L'utente ha preso il controllo: la pagina risponde al tocco e l'AI e' ferma.
     @Published private(set) var userControl = false
-    @Published private(set) var status = ""
+    /// La riga "sto facendo...": nel pannello e, uguale, in fondo alla pagina.
+    @Published private(set) var status = "" { didSet { if status != oldValue, !status.isEmpty { dico() } } }
     @Published private(set) var question: PilotQuestion?
     @Published var notice: String?
     /// La chat che sta usando questa pagina (la imposta la chat): serve a riaprirla quando si tocca il browser.
@@ -65,6 +66,9 @@ final class AgentBrowser: NSObject, ObservableObject {
     private var tastiera = false
     private var barraInUso = false
     private var provvisoria = false                // una pagina nuova e' stata chiesta ma non e' ancora arrivata
+    private var mosse = 0                          // quante volte la freccia ha scorso la pagina mostrata con `show`
+    private var foto = MiniaturaPagina.Giro()
+    private var fotoDi: UUID?                      // la scheda a cui vanno le miniature
     private var busyWatch: AnyCancellable?
     private var memoryWatch: AnyCancellable?
     private var statoWatch: Set<AnyCancellable> = []
@@ -146,17 +150,22 @@ final class AgentBrowser: NSObject, ObservableObject {
         if reading != nil { stop() }
         guard !NavPolicy.blocked(u), !NavPolicy.isLocal(u) else { return }   // si legge comunque con LinkReader; qui non si apre
         open(u)
+        if let s = ChatStore.shared.negozio { chiudiSeRendering(s) }   // pagina e 3D mai insieme
+        // guida lei da subito: la pagina puo' metterci 10 secondi, e intanto si deve vedere chi lavora, la freccia e Stop
+        acting = true
+        mosse = 0
+        status = "apro \(u.host ?? "la pagina")"
         reading = Task { @MainActor [weak self] in
             guard let self else { return }
             let ok = await self.load(u)
             if Task.isCancelled { return }            // chi ha annullato ha gia' spento tutto
-            guard ok else { self.reading = nil; self.lascia(); return }
-            self.acting = true
+            guard ok else { self.acting = false; self.status = ""; self.reading = nil; self.lascia(); return }
             await self.sync()
             for _ in 0..<10 {
                 self.status = "leggo la pagina"
                 let r = await self.act(PilotAction(azione: "scorri", dir: "giu"), confirmed: false, label: nil)
                 if Task.isCancelled { return }
+                self.mosse += 1
                 if !r.ok { break }
                 try? await Task.sleep(nanoseconds: 500_000_000)
                 if Task.isCancelled { return }
@@ -168,6 +177,33 @@ final class AgentBrowser: NSObject, ObservableObject {
             await self.sync()
         }
     }
+
+    /// Il testo di una pagina si legge in un attimo, la pagina ci mette di piu': si aspetta (al massimo 4 secondi) che la freccia l'abbia scorsa
+    /// un po', se no con due pagine di fila la prima sparirebbe senza che si sia mosso niente. Poi la miniatura.
+    func fattaVedere(_ scheda: UUID?) async {
+        let fine = Date().addingTimeInterval(4)
+        while reading != nil, mosse < 2, Date() < fine, !Task.isCancelled { try? await Task.sleep(nanoseconds: 100_000_000) }
+        await fotografa(scheda)
+    }
+
+    /// La miniatura della pagina per l'ultimo passo della scheda. Mai accesso, posta, pagamenti, YouTube, filmati, o quello che hai scritto tu (MiniaturaPagina).
+    func fotografa(_ scheda: UUID?) async {
+        guard let scheda, web.window != nil, (acting && !userControl) || (!inCompito && !sua), let u = pagina, MiniaturaPagina.permessa(u) else { return }
+        if fotoDi != scheda { fotoDi = scheda; foto = .init() }
+        guard MiniaturaPagina.si(prima: u, dopo: pagina, await statoPagina().map(Self.perMiniatura)),
+              foto.tocca(u, scorsa: Int(web.scrollView.contentOffset.y), ora: Self.ora, calore: Livelli.calore) else { return }
+        let c = WKSnapshotConfiguration(), once = OneShot<Data?>()
+        c.snapshotWidth = NSNumber(value: MiniaturaPagina.larghezza)
+        web.takeSnapshot(with: c) { img, _ in once.finish(.success(img?.jpegData(compressionQuality: 0.55))) }
+        guard let d = (try? await once.value(timeout: 3)) ?? nil, MiniaturaPagina.si(prima: u, dopo: pagina, await statoPagina().map(Self.perMiniatura)) else { return }
+        let nome = "\(Immagini.miniature)/\(scheda.uuidString)-\(foto.fatte).jpg"
+        guard let f = Immagini.url(nome) else { return }
+        try? FileManager.default.createDirectory(at: f.deletingLastPathComponent(), withIntermediateDirectories: true)
+        guard (try? d.write(to: f, options: .atomic)) != nil else { return }
+        ChatStore.shared.miniatura(scheda, nome)
+        if foto.fatte == 1 { MiniaturaPagina.pulisci(f.deletingLastPathComponent(), vive: ChatStore.shared.messages.filter { $0.attivita?.tipo == .browser }.map(\.id)) }
+    }
+    private static func perMiniatura(_ s: StatoPagina) -> MiniaturaPagina.Pagina { .init(riservata: s.riservata, lettore: s.lettore ?? true, scritto: s.scritto) }
 
     /// Il mappamondo appena acceso: si apre subito una pagina che l'utente puo' usare da solo (l'ultima, se il browser
     /// si era chiuso per un rendering). Se poi scrive un compito in chat, l'AI prosegue da quella pagina.
@@ -358,7 +394,7 @@ final class AgentBrowser: NSObject, ObservableObject {
         mostraFase()
     }
 
-    private struct StatoPagina: Decodable { let scritto: Bool; let riservata: Bool; let video: Bool; let riquadro: Bool }
+    private struct StatoPagina: Decodable { let scritto: Bool; let riservata: Bool; let video: Bool; let riquadro: Bool; let lettore: Bool? }
     private func statoPagina() async -> StatoPagina? { decode(StatoPagina.self, await js("return JSON.stringify(window.__cai.stato())", timeout: 1.5)) }
 
     private func mondo(_ p: StatoPagina?) -> PausaAI.Mondo {
@@ -538,6 +574,8 @@ final class AgentBrowser: NSObject, ObservableObject {
             guard browser.acting, !browser.userControl else { return }
             browser.status = step > 0 ? "passo \(step)/\(of) · \(text)" : text
             store.log("Browser", text)
+            // solo quando la pagina e' ferma e la sta leggendo: subito dopo pensa, e la miniatura non rallenta niente
+            if ["guardo ", "leggo ", "ho letto"].contains(where: text.hasPrefix) { Task { await browser.fotografa(ChatStore.shared.schedaBrowser) } }
         }
         func ask(_ q: PilotQuestion) async -> Bool {
             store.log("Browser", "aspetto te: \(q.title)")
@@ -591,9 +629,13 @@ final class AgentBrowser: NSObject, ObservableObject {
         s.flatMap { try? JSONDecoder().decode(T.self, from: Data($0.utf8)) }
     }
 
+    private func dico() {
+        web.callAsyncJavaScript("return window.__cai ? window.__cai.dico(t) : false", arguments: ["t": status], in: nil, in: .defaultClient, completionHandler: nil)
+    }
+
     /// Dice alla pagina chi guida adesso (guardia sugli invii, freccia, avviso).
     private func sync() async {
-        _ = await js("window.__cai.setActing(on, x, y, p); return 'ok'", ["on": acting && !userControl, "p": guidaUtente && inCompito && question == nil, "x": Double(arrow.x), "y": Double(arrow.y)], timeout: 2)
+        _ = await js("window.__cai.dico(t); window.__cai.setActing(on, x, y, p); return 'ok'", ["t": status, "on": acting && !userControl, "p": guidaUtente && inCompito && question == nil, "x": Double(arrow.x), "y": Double(arrow.y)], timeout: 2)
     }
 }
 

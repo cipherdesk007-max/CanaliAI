@@ -173,6 +173,7 @@ struct StorageCleaner: Sendable {
                     let vivo = !stato.databaseLetto || stato.canali.contains(f)
                     out.append(voce(p + "/" + f, vivo ? .necessario : .chiedi, .canali, "Cartella di \(f)", vivo ? "memoria, studio, copertine, sottotitoli e altre lingue" : "il canale non c'e' piu', o ha cambiato nome"))
                 }
+            case "Studio": out.append(voce(p, .necessario, .video, "Studio dell'AI", "testi, fonti, fotogrammi e libreria: si guarda e si pulisce in Agenti > Studio"))
             case "Inbox": for f in nomi(p) { out.append(voce(p + "/" + f, .chiedi, .altro, f, "arrivato da un'altra app")) }
             case _ where n.lowercased().hasSuffix(".canaliai"): out.append(voce(p, .chiedi, .modelli, n, "pezzo di modello da importare"))
             default: out.append(sconosciuta(p, n))

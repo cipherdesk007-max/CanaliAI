@@ -110,21 +110,24 @@ final class SceneRenderer: NSObject {
         var duration = (try? await wv.evaluateJavaScript("window.__duration")) as? Double ?? fallback
         if !duration.isFinite || duration <= 0 || duration > 900 { duration = fallback }
 
-        var notes: [String] = []
+        var notes: [String] = [], guardato = false       // guardato = il controllo ha risposto davvero
         overlay.setText("Controllo le immagini: non chiudere l'app")
         if let q = await SceneQA.preflight(wv, duration: duration) {
             notes += q.notes(after: false)
+            guardato = true
             try Task.checkCancellation()
         }
         for attempt in 0..<2 {
             overlay.setText(attempt == 0 ? "Rendering 3D in corso: non chiudere l'app" : "Correggo le immagini e rifaccio il video: non chiudere l'app")
             try await encode(wv, spec: spec, duration: duration, format: format, to: videoURL, thumbnail: thumbnail, overlay: overlay, onFrame: onFrame)
-            guard let q = await SceneQA.verdict(wv, repair: attempt == 0 && duration <= SceneQA.maxRedoSeconds), !q.freshList.isEmpty else { break }
+            guard let q = await SceneQA.verdict(wv, repair: attempt == 0 && duration <= SceneQA.maxRedoSeconds) else { break }
+            guardato = true
+            if q.freshList.isEmpty { break }
             notes += q.notes(after: true)
             if q.fixes.isEmpty { break }
             notes.append("rifaccio il video una volta con le correzioni")
         }
-        if notes.isEmpty { notes = ["tutto a posto"] }
+        if notes.isEmpty { notes = [guardato ? "tutto a posto" : FotogrammiDelVideo.nonGuardato] }
         onFrame(1, nil)
         return notes
     }
@@ -210,9 +213,9 @@ final class SceneRenderer: NSObject {
             if i % 30 == 0 {
                 RitmoVivo.leggiBatteria()
                 RitmoVivo.segna()
-                if Livelli.calore == .critico {
-                    overlay.setText("Telefono molto caldo: aspetto che si raffreddi, poi riprendo")
-                    try await RitmoVivo.aspettaFresco()
+                if let perche = RitmoVivo.impedimento {
+                    overlay.setText(perche)
+                    try await RitmoVivo.pronto()
                     overlay.setText("Rendering 3D, riprendo: non chiudere l'app")
                 }
             }
@@ -253,6 +256,7 @@ final class RenderOverlay: UIView {
     private let bar = UIProgressView(progressViewStyle: .default)
     private let label = UILabel()
     private let notte = UIButton(type: .system)
+    private let ferma = UIButton(type: .system)
     private let webView: WKWebView
     private let size: CGSize
 
@@ -272,6 +276,11 @@ final class RenderOverlay: UIView {
         notte.setImage(UIImage(systemName: "moon.fill"), for: .normal)
         notte.addAction(UIAction { _ in ModalitaNotte.shared.entra() }, for: .touchUpInside)
         addSubview(notte)
+        // questa schermata copre tutto: senza un tasto qui un'attesa lunga (caldo, batteria) non si potrebbe fermare
+        ferma.setTitle("Ferma", for: .normal)
+        ferma.setImage(UIImage(systemName: "stop.fill"), for: .normal)
+        ferma.addAction(UIAction { [weak self] _ in if ChatStore.shared.negozio?.fermaRendering() == true { self?.setText("Mi fermo…") } }, for: .touchUpInside)
+        addSubview(ferma)
     }
     required init?(coder: NSCoder) { fatalError() }
 
@@ -286,7 +295,9 @@ final class RenderOverlay: UIView {
         let bottom = webView.center.y + size.height * k / 2
         label.frame = CGRect(x: 16, y: bottom + 12, width: bounds.width - 32, height: 20)
         bar.frame = CGRect(x: 32, y: bottom + 40, width: bounds.width - 64, height: 4)
-        notte.frame = CGRect(x: 32, y: min(bottom + 50, bounds.height - 48), width: bounds.width - 64, height: 44)
+        let meta = (bounds.width - 64) / 2, sotto = min(bottom + 50, bounds.height - 48)
+        notte.frame = CGRect(x: 32, y: sotto, width: meta, height: 44)
+        ferma.frame = CGRect(x: 32 + meta, y: sotto, width: meta, height: 44)
     }
 
     func setText(_ s: String) { label.text = s }

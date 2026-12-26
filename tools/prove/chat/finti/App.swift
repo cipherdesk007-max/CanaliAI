@@ -58,6 +58,7 @@ actor MLXEngine: LLMEngine {
     func istruzione(_ t: String) -> Bool { guard acting, ChatBrain.quickIntent(t) == nil, Storie.azione(t, titolo: nil) == nil else { return false }; dette.append(t); return true }
     func leggiAperta() async -> LinkReader.Page? { nil }
     func show(_ u: URL) { url = u; mostrate.append(u) }
+    func fattaVedere(_ scheda: UUID?) async {}
     func stop() { acting = false; fermate += 1 }
 }
 extension ChatStore {

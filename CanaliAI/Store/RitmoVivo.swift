@@ -12,8 +12,8 @@ enum RitmoVivo {
         var batteria: Double?
         var inCarica = false
         var ultimaRisposta = 0.0
-        /// aspettato gia' il massimo: fino a quest'ora si va avanti, pianissimo
-        var nonAspettare = Date.distantPast
+        /// perche' un lavoro lungo e' fermo; nil = nessuno aspetta
+        var attesa: String?
     }
     private static let lucchetto = NSLock()
     private static var file: URL { FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("diario-calore.json") }
@@ -53,7 +53,7 @@ enum RitmoVivo {
     /// Prima di una domanda di un lavoro lungo, e prima di prendere il turno: cosi' la chat passa davanti.
     static func riposa() async throws {
         guard PassoAI.lungo else { return }
-        try await aspettaFresco()
+        try await pronto()
         let s = con { x -> Double in let r = passo(&x, lungo: true).riposo(dopo: x.ultimaRisposta); x.ultimaRisposta = 0; return r }
         guard s >= 0.1 else { return }
         try await Task.sleep(nanoseconds: UInt64(s * 1_000_000_000))
@@ -81,18 +81,29 @@ enum RitmoVivo {
     }
     static func caricato() { con { $0.diario.caricato() } }
 
-    /// Calore critico: si aspetta che scenda (al massimo 10 minuti), poi si riparte piano.
-    static func aspettaFresco() async throws {
-        guard Livelli.calore == .critico, con({ $0.nonAspettare }) < Date() else { return }
-        AppStore.diary("Telefono molto caldo: aspetto che si raffreddi")
-        let s = try await Raffreddamento.aspetta(critico: { Livelli.calore == .critico }) { s in
+    /// Perche' un lavoro lungo e' fermo adesso, da mostrare; nil = nessuna attesa.
+    static var attesa: String? { con { $0.attesa } }
+    /// Il telefono non ce la fa adesso? La batteria e' quella letta per ultima.
+    static var impedimento: String? {
+        if Livelli.calore == .critico { return "Telefono molto caldo: aspetto che si raffreddi e riprendo da sola" }
+        let (b, c) = con { ($0.batteria, $0.inCarica) }
+        return Riserva.bassa(b, inCarica: c) ? Riserva.frase(b) : nil
+    }
+    /// Prima di ogni pezzo di lavoro lungo: a calore critico, o sotto il 20% senza carica, si aspetta; appena si puo' si riprende da soli.
+    static func pronto() async throws {
+        await leggiBatteria()
+        guard let perche = impedimento else { return }
+        AppStore.diary(perche)
+        con { $0.attesa = perche }
+        defer { con { $0.attesa = nil } }
+        let s = try await Raffreddamento.aspetta(critico: { impedimento != nil }) { s in
             try await Task.sleep(nanoseconds: UInt64(s * 1_000_000_000))
+            await leggiBatteria()
             segna()
+            con { $0.attesa = impedimento }
         }
-        con {
-            $0.diario.riposato(s)
-            if Livelli.calore == .critico { $0.nonAspettare = Date().addingTimeInterval(600) }
-        }
+        con { $0.diario.riposato(s) }
+        AppStore.diary("Telefono a posto: riprendo")
     }
 
     // MARK: rendering

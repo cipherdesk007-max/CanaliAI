@@ -28,11 +28,17 @@ enum ScheduleStudy {
         }.sorted { $0.score > $1.score || ($0.score == $1.score && $0.hour < $1.hour) }
     }
 
+    /// Le ore scelte nelle impostazioni del canale, le migliori prima; nessuna scelta = tutte.
+    static func tue(_ ore: [Int]?, _ classifica: [Int]) -> [Int] {
+        let v = Set((ore ?? []).filter { (0..<24).contains($0) })
+        return v.isEmpty ? classifica : classifica.filter(v.contains) + v.subtracting(classifica).sorted()
+    }
+
     /// La prossima uscita libera per questo canale: dal giorno dopo, nelle ore migliori, al massimo
     /// `perDay` video al giorno per canale e mai a meno di 40 minuti da un'altra uscita (di qualsiasi canale).
     static func nextSlot(channel: Channel, long: Bool, all: [VideoProject], now: Date = Date(), calendar: Calendar = .current) -> Date {
         let mine = all.filter { $0.channelId == channel.id }
-        let hours = ranking(mine, long: long, calendar: calendar).prefix(6).map(\.hour)
+        let hours = tue(channel.oreUscita, ranking(mine, long: long, calendar: calendar).map(\.hour)).prefix(6)
         let taken = all.compactMap { $0.status == .uploaded || $0.status == .rendered || $0.status == .draft || $0.status == .uploading ? $0.publishAt : nil }
             .filter { $0 > now }
         let perDay = max(1, channel.videosPerDay)

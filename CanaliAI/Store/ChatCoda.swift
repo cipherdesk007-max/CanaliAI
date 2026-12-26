@@ -76,11 +76,11 @@ extension ChatStore {
 
     /// Lo stato dell'app per il modello: nella chat di un canale solo quel canale, con quello che ha gia' imparato.
     func statoPerIlModello(_ store: AppStore) -> String {
-        guard let c = ContestoChat.conversazione.flatMap({ store.channel($0) }) else { return store.chatState() }
+        guard let c = ContestoChat.conversazione.flatMap({ store.channel($0) }) else { return store.chatState() + "\n" + Studio.vivo.indice() }
         var s = store.chatState(solo: c.id)
         s += "\nQuesta e' la conversazione del canale \"\(c.title)\": quello che chiede l'utente vale per questo canale. Parla di: \(c.niche.prefix(160)). Tono: \(c.tone.prefix(80))."
         if !c.lessons.isEmpty { s += "\nHai imparato: " + c.lessons.suffix(4).map { "- \($0.prefix(140))" }.joined(separator: " ") }
-        return s
+        return s + "\n" + Studio.vivo.indice()
     }
 
     /// La risposta a "stato", senza modello.
@@ -405,6 +405,7 @@ extension ChatStore {
         b.conversazione = ContestoChat.conversazione ?? Conversazione.generale
         b.show(u)
         let pg = await LinkReader.read(u)
+        await b.fattaVedere(scheda)      // il testo arriva prima della pagina: un attimo, che si veda la freccia leggerla
         chiudi(scheda, ok: pg != nil, nota: pg?.title ?? "la pagina non si apre")
         return pg
     }
@@ -451,6 +452,13 @@ extension ChatStore {
             if let m = messages.last(where: { $0.attivita?.stato == .inCorso && $0.attivita?.tipo == t }) { passo(m.id, testo); return }
         }
     }
+
+    /// La miniatura della pagina va all'ultimo passo della scheda.
+    func miniatura(_ id: UUID, _ percorso: String) { cambia(id) { a in if let i = a.passi.indices.last { a.passi[i].immagine = percorso } } }
+    /// La scheda aperta del browser, la piu' nuova.
+    var schedaBrowser: UUID? { messages.last { $0.attivita?.stato == .inCorso && $0.attivita?.tipo == .browser }?.id }
+    /// I fotogrammi guardati finora.
+    func vede(_ id: UUID, _ v: [FotogrammaVisto]) { cambia(id) { $0.visti = v.isEmpty ? nil : v } }
 
     /// Chiude la scheda (una volta sola). Un lavoro non riuscito perche' fermato risulta "fermato", non "errore".
     func chiudi(_ id: UUID, ok: Bool, nota: String? = nil, progetto: UUID? = nil, immagine: String? = nil, link: String? = nil) {

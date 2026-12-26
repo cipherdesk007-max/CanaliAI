@@ -32,6 +32,10 @@ final class MediaScena {
         attesa[qui] = nil
         guard r == .si else { return "Va bene, non li uso." }
         pronti[qui] = mie
+        for m in mie where !m.video {      // confermate tue: entrano nella libreria dello Studio, senza copiarle
+            var s = Studio.vivo
+            s.registra(.init(tipo: .foto, nome: "Foto tua \(m.id.uuidString.prefix(6))", altrove: m.anteprima, origine: "utente", licenza: "tua", parole: ["foto", "tua"]))
+        }
         AppStore.diary("Diritti confermati dall'utente per \(mie.count) allegati")
         return "Grazie, confermato. Li metto nel prossimo video che mi chiedi: dimmi cosa faccio."
     }

@@ -49,6 +49,7 @@ struct SchedaAttivita: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(attivita.titolo).font(.footnote.bold()).lineLimit(2).multilineTextAlignment(.leading)
                     if let p = attivita.passi.last { Text(p.testo).font(.caption).foregroundStyle(.secondary).lineLimit(2).multilineTextAlignment(.leading) }
+                    if let v = attivita.visti, !v.isEmpty { StrisciaVisti(visti: v) }
                     if viva, attivita.tipo == .rendering, store.progress > 0 { ProgressView(value: min(1, store.progress)) }
                 }
                 Spacer(minLength: 0)
@@ -68,6 +69,8 @@ struct SchedaAttivita: View {
     @ViewBuilder private var anteprima: some View {
         if viva, attivita.tipo == .rendering, let img = store.previewFrame {
             Image(uiImage: img).resizable().scaledToFill().frame(width: 44, height: 60).clipShape(RoundedRectangle(cornerRadius: 8))
+        } else if let f = attivita.passi.last(where: { $0.immagine != nil })?.immagine {
+            Miniatura(percorso: f, larga: 44, alta: 60)
         } else {
             Image(systemName: attivita.icona).font(.system(size: 18)).foregroundStyle(attivita.colore)
                 .frame(width: 40, height: 40).background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 10))
@@ -111,6 +114,7 @@ struct AnteprimaAttivita: View {
                             if a.tipo == .rendering { ProgressView(value: min(1, max(0, store.progress))) { Text("\(Int(store.progress * 100))%").font(.caption) } }
                             if a.tipo != .caricamento { ferma(a) }
                         }
+                        if let v = a.visti, !v.isEmpty { visti(v) }
                         passi(a)
                     }
                     .padding(16)
@@ -153,6 +157,22 @@ struct AnteprimaAttivita: View {
         .buttonStyle(.bordered).disabled(chat.fermando)
     }
 
+    private func visti(_ v: [FotogrammaVisto]) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Fotogrammi guardati").font(.caption.bold()).foregroundStyle(.secondary)
+            ForEach(v, id: \.self) { f in
+                HStack(alignment: .top, spacing: 10) {
+                    Miniatura(percorso: f.file, larga: 72, alta: 104)
+                    VStack(alignment: .leading, spacing: 4) {
+                        if !f.dove.isEmpty { Text(f.dove).font(.caption.bold()) }
+                        Label(f.didascalia, systemImage: f.corretto != nil ? "wand.and.stars" : f.trovato != nil ? "exclamationmark.triangle" : "eye").font(.caption)
+                            .foregroundStyle(f.trovato != nil && f.corretto == nil ? Color.orange : Color.primary)
+                    }
+                }
+            }
+        }
+    }
+
     private func passi(_ a: Attivita) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Passi").font(.caption.bold()).foregroundStyle(.secondary)
@@ -161,8 +181,48 @@ struct AnteprimaAttivita: View {
                 HStack(alignment: .top, spacing: 8) {
                     Text(p.data.formatted(date: .omitted, time: .standard)).font(.caption2.monospacedDigit()).foregroundStyle(.secondary)
                     Text(p.testo).font(.caption).textSelection(.enabled)
+                    if let f = p.immagine { Spacer(minLength: 0); Miniatura(percorso: f, larga: 48, alta: 66) }
                 }
             }
         }
+    }
+}
+
+/// Un'immagine piccola letta dal disco quando si vede; se e' stata pulita resta solo il testo.
+struct Miniatura: View {
+    let percorso: String
+    let larga: CGFloat
+    let alta: CGFloat
+    @State private var img: UIImage?
+    var body: some View {
+        ZStack {
+            if let img { Image(uiImage: img).resizable().scaledToFill() }
+        }
+        .frame(width: img == nil ? 0 : larga, height: img == nil ? 0 : alta).clipShape(RoundedRectangle(cornerRadius: 8))
+        .accessibilityLabel("Anteprima")
+        .onAppear {
+            guard img == nil, let u = Immagini.url(percorso), let i = UIImage(contentsOfFile: u.path) else { return }
+            // le foto dell'utente sono piu' grandi: in memoria se ne tiene una piccola
+            img = i.size.width > 260 ? i.preparingThumbnail(of: CGSize(width: 240, height: 240 * i.size.height / i.size.width)) : i
+        }
+    }
+}
+
+/// Gli ultimi fotogrammi nella scheda in chat: prima quelli con un difetto o una correzione.
+struct StrisciaVisti: View {
+    let visti: [FotogrammaVisto]
+    var body: some View {
+        let v = Array((visti.filter { $0.trovato != nil || $0.corretto != nil } + visti.filter { $0.trovato == nil && $0.corretto == nil }).prefix(4))
+        HStack(spacing: 6) {
+            ForEach(v, id: \.self) { f in
+                Miniatura(percorso: f.file, larga: 38, alta: 54)
+                    .overlay(alignment: .bottomTrailing) {
+                        if f.trovato != nil || f.corretto != nil {
+                            Image(systemName: f.corretto != nil ? "checkmark.circle.fill" : "exclamationmark.triangle.fill").font(.caption2).foregroundStyle(f.corretto != nil ? Color.green : Color.orange).padding(2)
+                        }
+                    }
+            }
+        }
+        if let f = v.first, f.trovato != nil || f.corretto != nil { Text("\(f.dove): \(f.didascalia)").font(.caption2).foregroundStyle(.secondary).lineLimit(2).multilineTextAlignment(.leading) }
     }
 }

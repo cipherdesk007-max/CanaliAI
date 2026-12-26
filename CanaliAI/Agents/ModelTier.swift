@@ -91,7 +91,7 @@ enum ModoPrestazioni: String, Codable, CaseIterable, Sendable {
     var spiegazione: String {
         switch self {
         case .automatico: "In chat risponde subito. Mentre fa un video tiene un ritmo regolare fin dall'inizio, e rallenta se scalda, se e' in carica o in risparmio energetico."
-        case .massima: "Niente pause finche' iOS non segnala un calore critico. Scalda e consuma di piu'."
+        case .massima: "Niente pause finche' il telefono non scalda davvero: a calore serio rallenta molto, a calore critico si ferma. Scalda e consuma di piu'."
         case .fresco: "Fa pause piu' lunghe: i video ci mettono di piu', il telefono lavora piu' tranquillo. Il modello resta quello scelto sopra."
         }
     }

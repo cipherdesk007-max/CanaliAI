@@ -52,14 +52,15 @@ struct Ritmo: Sendable {
 
     /// Il passo che servirebbe adesso, senza memoria di quello di prima.
     func voluto(_ s: Segnale) -> Passo {
-        if s.modo == .massima { return s.calore == .critico ? .fermo : .libero }
+        // "massima" toglie le pause di cortesia, non la protezione: quando iOS dice "serio" si rallenta molto lo stesso
+        if s.modo == .massima { return s.calore == .critico ? .fermo : s.calore == .caldo ? (s.lungo ? .moltoLento : .lento) : .libero }
         if s.calore == .critico { return .fermo }
         let f = fatica(s.ora)
         var n = 0
         if s.lungo || f > 90 { n = 1 }                                             // regolare dall'inizio
         if f > 240 { n = 2 }
         if s.calore == .tiepido, s.lungo || f > 30 { n = max(n, 1) }
-        if s.calore == .caldo { n = max(n, 2) }
+        if s.calore == .caldo { n = max(n, s.lungo ? 3 : 2) }                       // iOS lo chiama "serio": un lavoro lungo rallenta molto
         if n > 0 || s.risparmio || s.modo == .fresco {
             if s.risparmio { n += 1 }
             if s.modo == .fresco { n += 1 }
@@ -94,9 +95,10 @@ struct Ritmo: Sendable {
     }
 }
 
-/// Aspettare che si raffreddi: controlla ogni `ogni` secondi, mai oltre `massimo` (poi si riparte piano: meglio lento che perso). Si puo' fermare.
+/// Aspettare che si raffreddi (o che arrivi la carica): controlla ogni `ogni` secondi e riprende da solo. Si puo' sempre fermare; senza `massimo` non si riparte
+/// finche' il telefono non sta bene.
 enum Raffreddamento {
-    static func aspetta(massimo: Double = 600, ogni: Double = 5, critico: () -> Bool, dorme: (Double) async throws -> Void) async throws -> Double {
+    static func aspetta(massimo: Double = .infinity, ogni: Double = 5, critico: () -> Bool, dorme: (Double) async throws -> Void) async throws -> Double {
         var passati = 0.0
         while critico(), passati < massimo {
             try Task.checkCancellation()
@@ -105,4 +107,12 @@ enum Raffreddamento {
         }
         return passati
     }
+}
+
+/// Sotto il 20% senza caricatore i lavori lunghi aspettano. La chat risponde sempre.
+enum Riserva {
+    static let soglia = 0.20
+    /// nil = la batteria non si legge: si va avanti (il calore si controlla comunque).
+    static func bassa(_ livello: Double?, inCarica: Bool) -> Bool { !inCarica && (livello.map { $0 < soglia } ?? false) }
+    static func frase(_ livello: Double?) -> String { "Batteria al \(Int(((livello ?? 0) * 100).rounded()))%: collega il caricatore e riprendo da sola" }
 }

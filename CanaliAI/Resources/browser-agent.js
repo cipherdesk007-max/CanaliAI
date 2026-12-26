@@ -394,7 +394,9 @@
   // ---------------------------------------------------------------- freccia e avviso (stili via CSSOM: la CSP del sito non li blocca)
 
   let fermo = false;         // in pausa: la freccia resta dov'era, ferma
-  let host, arrow, ring, pill, breath, pos = { x: innerWidth * 0.5, y: innerHeight * 0.6 };
+  let host, arrow, ring, pill, breath, alone, battito, frase = '', pos = { x: innerWidth * 0.5, y: innerHeight * 0.6 };
+  /** I siti fatti per il computer sono larghi 980 punti e sul telefono si vedono rimpiccioliti: la freccia si ingrandisce, se no non si vede. */
+  const scala = () => Math.max(1, Math.min(3, innerWidth / Math.max(320, Math.min(screen.width || innerWidth, innerWidth))));
   function put(e, css) { for (const k in css) e.style.setProperty(k, css[k]); return e; }
   function overlay() {
     if (host && host.isConnected) return;
@@ -409,17 +411,20 @@
     path.setAttribute('d', 'M2 1 L2 19 L7 14.6 L10.2 22 L13.6 20.5 L10.4 13.3 L17 13 Z');
     put(path, { fill: '#fff', stroke: '#111', 'stroke-width': '1.4', 'stroke-linejoin': 'round' });
     arrow.append(path);
-    // mentre il modello pensa la freccia "respira": si vede sempre che il lavoro va avanti
-    try { breath = path.animate([{ transform: 'translate(0,0)' }, { transform: 'translate(1.6px,2.2px)' }], { duration: 900, direction: 'alternate', iterations: Infinity, easing: 'ease-in-out' }); } catch (_) {}
+    // mentre il modello pensa la freccia "respira" e un cerchio le batte attorno: si vede sempre che il lavoro va avanti
+    try { breath = path.animate([{ transform: 'translate(0,0)' }, { transform: 'translate(3px,4px)' }], { duration: 800, direction: 'alternate', iterations: Infinity, easing: 'ease-in-out' }); } catch (_) {}
+    alone = put(document.createElement('div'), { position: 'fixed', left: '-22px', top: '-22px', width: '44px', height: '44px', 'border-radius': '50%', 'box-sizing': 'border-box', border: '3px solid #ff3d8b', opacity: '.5', 'pointer-events': 'none', 'z-index': '2' });
+    try { battito = alone.animate([{ scale: '.35', opacity: .75 }, { scale: '1', opacity: 0 }], { duration: 1300, iterations: Infinity, easing: 'ease-out' }); } catch (_) {}
     ring = put(document.createElement('div'), { position: 'fixed', 'box-sizing': 'border-box', border: '3px solid #ff3d8b', 'border-radius': '8px', opacity: '0', 'pointer-events': 'none', transition: 'opacity .2s' });
     pill = put(document.createElement('div'), { position: 'fixed', left: '50%', bottom: '10px', transform: 'translateX(-50%)', background: 'rgba(17,17,17,.88)', color: '#fff', font: '600 12px -apple-system,system-ui,sans-serif', padding: '6px 12px', 'border-radius': '999px', 'white-space': 'nowrap' });
-    root.append(ring, pill, arrow);
+    root.append(ring, pill, alone, arrow);
     document.documentElement.append(host);
     place(); aspetto();
   }
   function aspetto() {       // chi guida si legge anche qui; ferma = niente respiro
-    pill.textContent = fermo ? 'In pausa: guidi tu' : '● L\'AI sta usando il browser';
-    if (breath) fermo || !banner ? breath.pause() : breath.play();
+    pill.textContent = fermo ? 'In pausa: guidi tu' : '● ' + (frase || 'L\'AI sta usando il browser');
+    for (const a of [breath, battito]) if (a) fermo || !banner ? a.pause() : a.play();
+    alone.style.setProperty('display', fermo ? 'none' : 'block');
     if (fermo) ring.style.setProperty('opacity', '0');
     host.style.setProperty('display', banner ? 'block' : 'none');
   }
@@ -434,7 +439,16 @@
       if (d) { host.setAttribute('popover', 'manual'); host.showPopover(); } else host.removeAttribute('popover');
     } catch (_) {}
   }
-  const place = () => arrow.style.setProperty('transform', `translate(${pos.x}px,${pos.y}px)`);
+  const place = () => {
+    const k = scala();
+    arrow.style.setProperty('transform', `translate(${pos.x}px,${pos.y}px) scale(${k})`);
+    arrow.style.setProperty('transform-origin', '0 0');
+    alone.style.setProperty('transform', `translate(${pos.x}px,${pos.y}px) scale(${k})`);
+    pill.style.setProperty('transform', `translateX(-50%) scale(${k})`);
+    pill.style.setProperty('transform-origin', '50% 100%');
+  };
+  /** La riga "sto facendo...": la stessa del pannello, scritta anche in fondo alla pagina. */
+  function dico(t) { frase = squash(t).slice(0, 70); if (host) aspetto(); return true; }
 
   async function moveTo(x, y, me) {      // setTimeout e non requestAnimationFrame: va avanti anche se il pannello e' chiuso
     overlay(); onTop();
@@ -453,11 +467,19 @@
     put(ring, { left: r.left - 4 + 'px', top: r.top - 4 + 'px', width: r.width + 8 + 'px', height: r.height + 8 + 'px', opacity: '1' });
     setTimeout(() => ring.style.setProperty('opacity', '0'), 1200);
   }
-  function ripple() {
-    const d = put(document.createElement('div'), { position: 'fixed', left: pos.x - 18 + 'px', top: pos.y - 18 + 'px', width: '36px', height: '36px', 'border-radius': '50%', background: 'rgba(255,61,139,.45)', 'pointer-events': 'none' });
+  /** Tre punte accanto alla freccia nel verso in cui la pagina scorre. */
+  function segno(su) {
+    const k = scala(), d = put(document.createElement('div'), { position: 'fixed', left: pos.x + 22 * k + 'px', top: pos.y - 24 * k + 'px', color: '#ff3d8b', font: `900 ${Math.round(20 * k)}px/${Math.round(16 * k)}px -apple-system,system-ui,sans-serif`, 'text-shadow': '0 0 3px #000', 'white-space': 'pre', 'pointer-events': 'none' });
+    d.textContent = su ? '▲\n▲\n▲' : '▼\n▼\n▼';
     ring.parentNode.append(d);
-    try { d.animate([{ transform: 'scale(.2)', opacity: 1 }, { transform: 'scale(1.6)', opacity: 0 }], { duration: 450 }); } catch (_) {}
-    setTimeout(() => d.remove(), 450);
+    try { d.animate([{ transform: `translateY(${su ? 14 * k : -14 * k}px)`, opacity: 0 }, { opacity: 1, offset: 0.3 }, { transform: `translateY(${su ? -22 * k : 22 * k}px)`, opacity: 0 }], { duration: 800 }); } catch (_) {}
+    setTimeout(() => d.remove(), 800);
+  }
+  function ripple() {
+    const d = put(document.createElement('div'), { position: 'fixed', left: pos.x - 18 + 'px', top: pos.y - 18 + 'px', width: '36px', height: '36px', 'border-radius': '50%', background: 'rgba(255,61,139,.55)', border: '2px solid #ff3d8b', 'box-sizing': 'border-box', 'pointer-events': 'none' }), k = scala();
+    ring.parentNode.append(d);
+    try { d.animate([{ transform: `scale(${.3 * k})`, opacity: 1 }, { transform: `scale(${1.8 * k})`, opacity: 0 }], { duration: 650 }); } catch (_) {}
+    setTimeout(() => d.remove(), 650);
   }
 
   // ---------------------------------------------------------------- azioni
@@ -467,6 +489,7 @@
   async function reach(e, me) {
     const r0 = rectOf(e);
     if (r0.top < 60 || r0.bottom > innerHeight - 40) {
+      overlay(); segno(r0.top < 60);
       e.scrollIntoView({ block: 'center', behavior: 'smooth' });
       let last = NaN;
       for (let i = 0; i < 15; i++) {      // aspetta che lo scorrimento si fermi
@@ -548,6 +571,7 @@
       if (a.azione === 'scorri') {
         const s = scroller(), before = s.scrollTop, up = a.dir === 'su';
         await moveTo(innerWidth * (0.35 + 0.3 * Math.random()), innerHeight * (up ? 0.35 : 0.65), me);
+        segno(up);
         s.scrollBy({ top: s.clientHeight * 0.8 * (up ? -1 : 1), behavior: 'smooth' });
         await sleep(600);
         if (me !== run) return no('fermato');
@@ -712,6 +736,8 @@
       video: !!(document.fullscreenElement || document.webkitFullscreenElement) || queryAll('video').some(pieno),
       // il cursore e' in un riquadro: cosa ci scrive non si vede, con la tastiera aperta Swift lo conta come scritto
       riquadro: !!qui && /^I?FRAME$/.test(qui.tagName),
+      // un filmato in pagina, o il lettore di YouTube messo dentro un altro sito: di quello non si fa la miniatura
+      lettore: queryAll('video,iframe[src*="youtube"],iframe[src*="youtu.be"],iframe[data-src*="youtube"]').some(e => { const r = e.getBoundingClientRect(); return r.width > 40 && r.height > 40 && r.bottom > 0 && r.top < innerHeight; }),
     };
   }
 
@@ -728,6 +754,6 @@
     });
   }
 
-  window.__cai = { version: VERSION, snapshot, act, fullText, idle, setActing, stop, pausa, riparti, stato, where: () => pos };
+  window.__cai = { version: VERSION, snapshot, act, fullText, idle, setActing, dico, stop, pausa, riparti, stato, where: () => pos };
   tell({ kind: 'ready' });
 })();
