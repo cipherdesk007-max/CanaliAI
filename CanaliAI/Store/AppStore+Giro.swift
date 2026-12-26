@@ -53,11 +53,11 @@ extension AppStore {
         guard let cat = Self.catalogoGiro, canale.language.hasPrefix("it"), WebResearch.enabled, team.engine != nil, giro(team) != nil else { return false }
         var libreria = team.memory.library, scelti = SceltaFatti.scegli(libreria, domanda: p.topic)
         if cat.adatti(p.topic).isEmpty, cat.adatti(Set(scelti.map(\.title)).joined(separator: " ")).isEmpty { fuoriCatalogo(&p, cat.nonSo(Grounding.keywords(p.topic).first ?? p.topic)); return false }
-        if SceltaFatti.chiedeIlMotivo(p.topic), !SceltaFatti.haIlMotivo(scelti) {
+        if SceltaFatti.chiedeIlMotivo(p.topic), !SceltaFatti.haIlMotivo(scelti, domanda: p.topic) {
             log("Ricercatore", "le fonti non dicono il motivo: cerco ancora")
             libreria += await team.researcher(topic: p.topic + " causa spiegazione", channel: canale)
             scelti = SceltaFatti.scegli(libreria, domanda: p.topic)
-            guard SceltaFatti.haIlMotivo(scelti) else { throw AgentError.rejected("Nelle fonti che ho letto non trovo il motivo di \"\(p.topic)\": non scrivo uno Short che lo inventerebbe.") }
+            guard SceltaFatti.haIlMotivo(scelti, domanda: p.topic) else { throw AgentError.rejected("Nelle fonti che ho letto non trovo il motivo di \"\(p.topic)\": non scrivo uno Short che lo inventerebbe.") }
         }
         team.memory.library = libreria
         // un lavoro sulla stessa domanda rimasto a meta' (app chiusa): si riprende da li'

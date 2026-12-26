@@ -169,7 +169,7 @@ extension Giro {
 
 /// Quali frasi delle fonti dare al Notaio: prima quelle che dicono il motivo, poi le altre utili.
 enum SceltaFatti {
-    private static let motivo = #"\b(?:perche|poiche|siccome|giacche|grazie a|dovut[oaie]|a causa|causat[oaie]|caus(?:a|ano)|provoc\w*|per via|per effetto|quindi|percio|di conseguenza|cosi (?:che|da)|permett\w*|serv(?:e|ono|ire) (?:a|per)|consent\w*|imped\w*|evita\w*|in modo (?:da|che)|determina\w*|produc(?:e|ono)|fa si che|rend(?:e|ono)|ha(?:nno)? origine|conseguenz\w*|dipend(?:e|ono)|si form(?:a|ano)|nasc(?:e|ono)|because|due to|causes?|allows?|prevents?|so that)\b"#
+    private static let motivo = #"\b(?:perche|poiche|siccome|giacche|grazie a|dovut[oaie]|a causa|causat[oaie]|caus(?:a|ano)|provoc\w*|per via|per effetto|quindi|percio|di conseguenza|cosi (?:che|da)|permett\w*|serv(?:e|ono|ire) (?:a|per)|consent\w*|imped\w*|evita\w*|in modo (?:da|che)|determina\w*|produc(?:e|ono)|fa si che|rend(?:e|ono)|ha(?:nno)? origine|conseguenz\w*|dipend(?:e|ono)|si form(?:a|ano)|nasc(?:e|ono)|responsabil\w*|conferi\w*|funzion[ei]|effett[oi]|because|due to|causes?|allows?|prevents?|so that)\b"#
     private static let storia = #"\b(?:1[0-9]{3}|20[0-2][0-9]|secolo|a\.c\.|spiego|scopri|dimostro|mostro|pubblic\w*|trattato|filosof\w*|astronomo|scienziat\w*|egli|copertin\w*)\b"#
     private static let origine = #"\b(?:ha(?:nno)? origine|dovut[oaie] a\w*|causat[oaie] da\w*|conseguenza|serv(?:e|ono) (?:a|per)|perche|si form(?:a|ano))\b"#
     /// Una frase che comincia riferendosi a quella di prima non si puo' dire da sola.
@@ -182,9 +182,12 @@ enum SceltaFatti {
         func lega(_ f: Grounding.Fact) -> Int { let w = ScriptParser.content(f.text); return chiavi.filter { k in w.contains { ScriptParser.sameWord(k, $0) } }.count }
         // il motivo conta se parla di quello che si chiede: almeno due parole della domanda, o una se la voce e' quella giusta
         var cause: [(i: Int, f: Grounding.Fact, voto: Double)] = []
+        // una voce che dice proprio quello che si chiede ("la Luna mostra sempre la stessa faccia" in "Rotazione sincrona"): contano anche i motivi del suo titolo
+        let risponde = Set(libreria.filter { f in chiavi.count >= 2 && lega(f) * 3 >= chiavi.count * 2 }.map(\.article))
         for (i, f) in libreria.enumerated() where f.text.count < 330 && diceIlMotivo(f.text) {
             var v = Double(lega(f)) - Double(f.article) * 0.1
             if ScriptParser.overlap(f.title, domanda) { v += 0.6 }
+            else if risponde.contains(f.article), case let t = ScriptParser.content(f.title), !t.isEmpty, case let w = ScriptParser.content(f.text), t.allSatisfy({ x in w.contains { ScriptParser.sameWord(x, $0) } }) { v += 2.2 }
             // chi l'ha scoperto e quando non dice perche' succede
             if ScriptParser.fold(f.text).range(of: storia, options: .regularExpression) != nil { v -= 1.5 }
             if ScriptParser.fold(f.text).range(of: origine, options: .regularExpression) != nil { v += 0.7 }
@@ -212,5 +215,9 @@ enum SceltaFatti {
         let ordine = Dictionary(libreria.enumerated().map { ($0.element.text, $0.offset) }, uniquingKeysWith: { a, _ in a })
         return out.sorted { (ordine[$0.text] ?? 0) < (ordine[$1.text] ?? 0) }
     }
-    static func haIlMotivo(_ f: [Grounding.Fact]) -> Bool { f.contains { diceIlMotivo($0.text) } }
+    /// Il motivo di quello che si chiede, non di un'altra cosa della stessa pagina.
+    static func haIlMotivo(_ f: [Grounding.Fact], domanda: String? = nil) -> Bool {
+        let k = domanda.map(Grounding.keywords) ?? []
+        return f.contains { x in diceIlMotivo(x.text) && (k.isEmpty || ScriptParser.content(x.text + " " + x.title).contains { w in k.contains { ScriptParser.sameWord($0, w) } }) }
+    }
 }

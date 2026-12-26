@@ -127,8 +127,7 @@ enum Grounding {
 
     static func sentences(_ text: String) -> [String] {
         var out: [String] = []
-        for para in text.split(whereSeparator: { $0.isNewline }) {
-            let raw = para.trimmingCharacters(in: .whitespaces)
+        for raw in conElenchi(text.split(whereSeparator: { $0.isNewline }).map { $0.trimmingCharacters(in: .whitespaces) }) {
             let heading = raw.trimmingCharacters(in: CharacterSet(charactersIn: "= "))
             if matches(#"^(note|bibliografia|voci correlate|altri progetti|collegamenti esterni|filmografia|discografia|riferimenti|fonti|notes|references|see also|external links)$"#, heading, caseless: true) { break }
             guard raw.count >= 40, let end = raw.last, ".!?»\"”)".contains(end) else { continue }
@@ -141,6 +140,27 @@ enum Grounding {
             if cur.count > 30 { out.append(cur) }
         }
         return out.enumerated().filter { usable($0.element, intro: $0.offset < 6) }.map(\.element)
+    }
+
+    /// "La sudorazione ha le seguenti funzioni:" e sotto le voci: il motivo sta spesso li'. Diventa una frase sola, con le parole della pagina, finche' resta corta.
+    private static func conElenchi(_ righe: [String]) -> [String] {
+        var out: [String] = [], i = 0
+        while i < righe.count {
+            let r = righe[i]; i += 1
+            guard r.hasSuffix(":"), r.count >= 20, r.count < 160, !r.hasPrefix("=") else { out.append(r); continue }
+            var f = r, n = 0, minuscole = false
+            while i < righe.count, n < 4, let u = righe[i].last, !righe[i].hasPrefix("="), u != ":" {
+                let v = righe[i].trimmingCharacters(in: CharacterSet(charactersIn: "•-–*;,. "))
+                // una riga di piu' frasi non e' una voce dell'elenco
+                guard v.count > 3, v.count < 160, !v.contains(". "), f.count + v.count < 270, (f + " " + v).split(separator: " ").count <= 38 else { break }
+                // finito l'elenco comincia il testo: maiuscola dopo voci in minuscolo, o una voce chiusa col punto
+                if n == 0 { minuscole = v.first?.isLowercase == true } else if minuscole, v.first?.isUppercase == true { break }
+                f += (n == 0 ? " " : "; ") + v; n += 1; i += 1
+                if u == "." { break }
+            }
+            out.append(n == 0 ? r : f + ".")
+        }
+        return out
     }
 
     private static func usable(_ s: String, intro: Bool) -> Bool {
