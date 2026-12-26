@@ -125,7 +125,7 @@ key.castShadow = true;
 key.shadow.mapSize.set(2048, 2048);
 Object.assign(key.shadow.camera, { left: -8, right: 8, top: 9, bottom: -8, near: 0.5, far: 40 });
 key.shadow.bias = -0.0004; key.shadow.normalBias = 0.025;
-scene.add(key, key.target, new THREE.HemisphereLight(L.hemi.sky, L.hemi.ground, L.hemi.k));
+const hemi = new THREE.HemisphereLight(L.hemi.sky, L.hemi.ground, L.hemi.k); scene.add(key, key.target, hemi);
 const rimA = new THREE.PointLight(P.a, L.rim, 0, 2), rimB = new THREE.PointLight(P.b, L.rim, 0, 2);
 if (L.rim) scene.add(rimA, rimB);
 installaLuoghi({ stage, sky, hemi, key, rimA, rimB });

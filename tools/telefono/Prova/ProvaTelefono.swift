@@ -91,6 +91,9 @@ final class ProvaTelefono: XCTestCase {
             T.foto("11-impostazioni-versione")
             // secondo iOS nome e valore stanno in un elemento solo o in due
             let tutto = "\(voce.label) \(voce.value as? String ?? "")"
+            // iOS 26 legge la riga anche come un testo solo, "Versione, 3.0 (1)"
+            let intera = T.testo("Versione, 3.0", inizio: true)
+            if intera.exists { return intera.label }
             guard tutto.contains("3.0") || T.testo("3.0 (", inizio: true).exists else {
                 let vicini = T.app.staticTexts.allElementsBoundByIndex.suffix(14).map(\.label).joined(separator: " / ")
                 throw Guasto("leggo \"\(tutto)\"; testi in fondo: \(vicini)")
