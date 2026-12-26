@@ -177,7 +177,7 @@ def chat(_):
 def monta(_):
     rnd = random.Random(7); out = []; T = {t['id']: t for t in J('domande')}; add = lambda task, k, sp, a: out.append(dict(task=task, id=k, messages=[dict(role='system', content=sp[0]), dict(role='user', content=sp[1]), dict(role='assistant', content=a)]))
     for k, r in J('copioni', {}).items():
-        if not r.get('ok') or k not in T: continue
+        if not r.get('ok') or k not in T or k in J('esclusi', {}): continue   # letti uno per uno: veri ma incompleti, motivo scritto nel file
         t, g = T[k], r['giri']; pulito = '\n'.join(f"{f} | {', '.join(map(str, c)) or 0}" for f, c in zip(r['frasi'], r['cit']))   # citazioni ricontrollate, non quelle scritte di getto
         J('catene', {}).get(k, {}).get('ok') and add('spiegatore', k, p1.catena2(t), r['catena2']); add('autore', k, p1.frasi(t, r['catena2']), pulito)
         if len(g) > 1: add('riparatore', k, p1.frasi(t, r['catena2'], g[-2]['difetti'][:6], g[-2]['testo'].strip()[:1800]), pulito)
