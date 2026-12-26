@@ -111,7 +111,7 @@ struct Catalogo: Codable, Sendable {
         var obbligatorio: Bool { predefinito == nil && facoltativo != true }
     }
     struct Modello: Codable, Sendable { var lastre: [String]?, ambienti: [String]?, senza: [String]? }
-    struct Parte: Codable, Sendable { var dice: String, eventi: [String: [String: Parametro]], diventa: String? = nil }
+    struct Parte: Codable, Sendable { var dice: String, eventi: [String: [String: Parametro]], diventa: String? = nil, parole: [String]? = nil, dicono: [String: [String]]? = nil }
     struct Misura: Codable, Sendable { var unita: String, decimali: Int }
     struct SchedaVisiva: Codable, Sendable { var semplificato: [String]?, controllata: String? }
     struct Costruttore: Codable, Sendable {
@@ -119,8 +119,10 @@ struct Catalogo: Codable, Sendable {
         var parametri: [String: Parametro], modelli: [String: Modello], parti: [String: Parte], stati: [String: Parametro]
         var piani: [String], ambienti: [String: [String]], ancore: [String], misure: [String: Misura]
         var nonSa: [String]?, schedaVisiva: SchedaVisiva?, crediti: [CreditoPezzo]?, spiega: Bool?, unita: String?
+        /// Le parti da mostrare a turno quando la frase parla del soggetto e basta; e i soggetti che valgono solo se la domanda li chiede (una vasca non e' il mare di Marte).
+        var giro: [String]? = nil, soloSeChiesto: Bool? = nil
         enum CodingKeys: String, CodingKey {
-            case stato, dice, parole, scalaVera = "scala_vera", parametri, modelli, parti, stati, piani, ambienti, ancore, misure, nonSa = "non_sa", schedaVisiva = "scheda_visiva", crediti, spiega, unita
+            case stato, dice, parole, scalaVera = "scala_vera", parametri, modelli, parti, stati, piani, ambienti, ancore, misure, nonSa = "non_sa", schedaVisiva = "scheda_visiva", crediti, spiega, unita, giro, soloSeChiesto = "solo_se_chiesto"
         }
         var pronto: Bool { stato == "pronto" }
     }
@@ -189,6 +191,18 @@ struct Catalogo: Codable, Sendable {
             if forti.count > 1 || forti.contains(where: { !Self.vaghe.contains($0) }) { voti.append((n, forti.count * 3 + deboli)) }
         }
         return voti.sorted { a, b in a.punti != b.punti ? a.punti > b.punti : a.nome < b.nome }.map(\.nome)
+    }
+    /// Come `adatti`, senza i doppioni: "le bolle" dell'acqua che bolle non sono bolle di sapone, "il ferro" di una calamita non e' un bullone.
+    /// Un soggetto cade quando tutto cio' che di lui si nomina e' gia' una parte di un altro, che e' nominato anche con una parola sua. `fra`: chi puo' coprirlo (nil = tutti).
+    func scelti(_ testo: String, fra: [String]? = nil) -> [String] {
+        let t = adatti(testo), w = Set(ScriptParser.content(testo))
+        func dette(_ p: [String]) -> Set<String> { w.filter { x in p.contains { Self.nomina(ScriptParser.fold($0), x) } } }
+        func sue(_ n: String) -> Set<String> { dette(costruttori[n]?.parole.flatMap { $0.split(separator: " ").map(String.init) } ?? []) }
+        func parti(_ n: String) -> Set<String> { dette(costruttori[n]?.parti.flatMap { k, q in q.parole == nil ? [] : k.split(separator: "_").map(String.init) + (q.parole ?? []) } ?? []) }
+        return t.filter { n in
+            let x = sue(n)
+            return x.isEmpty || !(fra ?? t).contains { m in m != n && x.isSubset(of: parti(m)) && (fra != nil || !sue(m).isSubset(of: x)) }
+        }
     }
     /// Questa cosa ha un posto in un costruttore pronto: il soggetto, una variante, una parte o la descrizione. E non e' fra quelle che dichiara di non sapere.
     func saMostrare(_ cosa: String, fra nomi: [String]? = nil) -> Bool {

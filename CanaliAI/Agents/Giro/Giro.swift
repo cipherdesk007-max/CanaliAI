@@ -88,7 +88,7 @@ struct Giro: Sendable {
 
     /// Prima di accendere il modello: se ne' la domanda ne' le voci lette parlano di qualcosa che sappiamo mostrare, ci si ferma qui.
     func soggetto(_ l: Lavoro) throws {
-        let suoi = catalogo.adatti(l.domanda), c = suoi.isEmpty ? catalogo.adatti(Set(l.fonti.map(\.titolo)).joined(separator: " ")) : suoi
+        let suoi = catalogo.scelti(l.domanda), c = suoi.isEmpty ? catalogo.scelti(Set(l.fonti.map(\.titolo)).joined(separator: " ")) : suoi
         if c.isEmpty { throw ErroreGiro.nonSo(catalogo.nonSo(cosa(l.domanda))) }
         // lo sappiamo solo guardare da vicino: si scrive lo stesso, e la scheda dira' quali immagini sono semplici
     }

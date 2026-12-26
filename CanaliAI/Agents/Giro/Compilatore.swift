@@ -188,7 +188,7 @@ struct Compilatore {
         let lati = ["davanti", "tre_quarti", "fianco", "dietro", "alto", "basso"], mosse = ["ferma", "entra", "esce", "gira", "scorre"]
         var piano = m.vista.first { catalogo.piani[$0] != nil } ?? ""
         if !piani.contains(piano) {
-            let messo = piani.first { $0 == Self.pianoPer(m.evento) } ?? piani.first ?? "medio"
+            let messo = piani.first { $0 == Self.pianoPer(m.evento) } ?? piani.first { $0 == "medio" && catalogo.spiega(evento: m.evento) } ?? piani.first ?? "medio"
             note.append("\(id): piano \(piano.isEmpty ? "mancante" : piano) -> \(messo)"); piano = messo
         }
         let camera = catalogo.eventi[m.evento]?.tipo == "camera"

@@ -26,8 +26,8 @@ col=mix(P2,L2,lab);vec3 po=vor(vP.zy*34.);alt=mix((po.y-po.x)*.0016+vn(vP*70.)*.
 function pelle(p, K) {
   const g = new G(), W = 1.75, H = 1.35, Z = 1.0, alto = (x, z) => H * 0.72 + 0.05 * rumore(x * 1.6, z * 1.6, 2) + 0.025 * rumore(x * 5, z * 5, 4), geo = new THREE.BoxGeometry(W * 2, H * 2, Z * 2, 110, 60, 60), q = geo.attributes.position, v = V();
   for (let i = 0; i < q.count; i++) { v.fromBufferAttribute(q, i); const t = (v.y + H) / (2 * H); v.y = -H + t * (alto(v.x, v.z) + H); q.setXYZ(i, v.x, v.y, v.z); } geo.computeVertexNormals();
-  const tono = new THREE.Color(p.colore || '#d9a07c');
-  g.add(maglia(geo, K.M({ r: 0.55, sss: '#ff6a4a', sssK: 0.55, lacca: 0.25, laccaR: 0.35, u: { uC: { value: tono } }, glsl: `
+  const tono = new THREE.Color(p.colore || '#d9a07c'), fx = { uMel: { value: 0 }, uRos: { value: 0 }, uGon: { value: 0 }, uFl: { value: 0 }, uFk: { value: 0 } }; // cambiano solo coi processi (scienza-processi.js)
+  g.add(maglia(geo, K.M({ r: 0.55, sss: '#ff6a4a', sssK: 0.55, lacca: 0.25, laccaR: 0.35, u: { uC: { value: tono }, uMel: fx.uMel, uRos: fx.uRos }, glsl: `
 float top=smoothstep(.55,.8,vO.y),prof=.972+.05*fbm(vec3(vP.xz*1.2,2.))-vP.y,x=abs(vO.z)>.5?vP.x:vP.z;vec2 q=vec2(x+(abs(vO.z)>.5?0.:9.),vP.y);
 float o1=.13+.05*sin(q.x*7.)*vn(vec3(q.x*2.,1.,1.))+.05*vn(vec3(q.x*6.,3.,1.)),o2=1.02+.1*fbm(vec3(q.x*2.,1.,4.));
 vec3 ep=mix(uC*1.02,vec3(.62,.24,.2),smoothstep(.35,1.,prof/o1));ep*=.9+.2*vn(vec3(q*vec2(12.,70.),1.));
@@ -35,14 +35,14 @@ float fi=fbm(vec3(q.x*3.+2.*fbm(vec3(q*2.,1.)),q.y*15.+4.*fbm(vec3(q*1.6,6.)),2.
 vec3 c=vor(q*4.6);float bo=smoothstep(0.,.32,c.y-c.x);vec3 ad=mix(vec3(.72,.38,.14),vec3(.98,.78,.4),bo)*(.88+.2*c.z);
 float s1=smoothstep(o1-.012,o1+.012,prof),s2=smoothstep(o2-.03,o2+.03,prof);vec3 lato=mix(mix(ep,de,s1),ad,s2);
 float al=mix(mix(.004*vn(vec3(q*vec2(14.,60.),1.)),.022*fi,s1),.085*bo*(1.-.5*c.x),s2);
-vec3 pl=vor(vP.xz*9.);float sol=smoothstep(0.,.16,pl.y-pl.x);vec3 ps=uC*(.8+.24*sol)*(.92+.18*fbm(vec3(vP.xz*2.,8.)));
+vec3 pl=vor(vP.xz*9.);float sol=smoothstep(0.,.16,pl.y-pl.x);vec3 ps=uC*(.8+.24*sol)*(.92+.18*fbm(vec3(vP.xz*2.,8.)));ps=mix(ps,ps*vec3(.50,.36,.27),uMel);ps=mix(ps,ps*vec3(1.12,.52,.46),uRos);lato=mix(lato,lato*vec3(.72,.58,.5),uMel*(1.-s1));lato=mix(lato,lato*vec3(1.15,.62,.58),uRos*(1.-s1)*.8);
 col=mix(lato,ps,top);alt=mix(al,.014*sol+.004*vn(vec3(vP.xz*40.,1.)),top);rug=mix(.42,.6,top);` })));
   // peli con il loro bulbo in rilievo sul taglio, ghiandola e vasi
   const peloM = K.M({ c: '#2a1a12', r: 0.4 }), guaina = K.M({ c: '#e08f78', r: 0.4, lacca: 0.6, sss: '#ff5a3a' }), P0 = [[-1.02, 0.94], [0.42, 1.0], [1.3, -0.1], [-0.35, -0.2], [0.75, 0.25], [-1.35, -0.45]];
   P0.forEach(([x, z], i) => { const y = alto(x, z), l = 0.75 + 0.35 * K.rnd(), pie = 0.35 + 0.25 * K.rnd(), davanti = z > 0.9, a = V(x - 0.18, y - 0.95, z), b = V(x, y, z); if (davanti) g.add(maglia(tubo([a, a.clone().lerp(b, 0.5), b], (t) => 0.045 + 0.05 * Math.exp(-(((t - 0.06) / 0.1) ** 2)), 40, 14), guaina)); g.add(maglia(tubo([davanti ? V(a.x, a.y + 0.05, z + 0.055) : b.clone().add(V(-0.02, -0.1, 0)), b.clone().add(V(0.0, 0.02, davanti ? 0.03 : 0)), V(x + pie * 0.35, y + l * 0.6, z + 0.04), V(x + pie, y + l, z + 0.1)], (t) => 0.026 * (1 - t * 0.75), 40, 8), peloM)); });
-  const vaso = (c, dy, dz) => maglia(tubo([V(-W, -0.42 + dy, Z), V(-1.0, -0.3 + dy, Z + dz), V(-0.3, -0.5 + dy, Z + dz), V(0.5, -0.33 + dy, Z + dz), V(1.1, -0.48 + dy, Z + dz), V(W, -0.36 + dy, Z)], 0.052, 90, 14), K.M({ c, r: 0.3, lacca: 0.8, sss: c })); g.add(vaso('#c2262a', 0, 0.02), vaso('#3d5fb0', -0.15, 0.015));
+  const vaso = (c, dy, dz) => maglia(tubo([V(-W, -0.42 + dy, Z), V(-1.0, -0.3 + dy, Z + dz), V(-0.3, -0.5 + dy, Z + dz), V(0.5, -0.33 + dy, Z + dz), V(1.1, -0.48 + dy, Z + dz), V(W, -0.36 + dy, Z)], 0.052, 90, 14), K.M({ c, r: 0.3, lacca: 0.8, sss: c, u: { uGon: fx.uGon, uFl: fx.uFl, uFk: fx.uFk }, vert: 'transformed+=normal*uGon;', glsl: 'float fg=fract(vU.x*9.-uFl);float g=smoothstep(0.,.25,fg)*smoothstep(.75,.45,fg);col=mix(col,mix(col*.45,col*1.5+vec3(.12),g),uFk);' })); g.add(vaso('#c2262a', 0, 0.02), vaso('#3d5fb0', -0.15, 0.015));
   for (const x of [-0.45, 0.95]) g.add(maglia(tubo([V(x, -0.12, Z), V(x + 0.05, 0.1, Z + 0.02), V(x - 0.02, 0.45, Z), V(x + 0.04, alto(x, Z) - 0.12, Z), V(x + 0.03, alto(x, Z), Z)], 0.026, 40, 10), guaina), maglia(tubo(Array.from({ length: 26 }, (_, i) => V(x + 0.12 * Math.sin(i * 1.9), -0.18 - 0.1 * Math.cos(i * 1.3), Z + 0.04 * Math.sin(i * 2.7))), 0.035, 160, 8), guaina));
-  return { g, dim: [2.0, 1.65, 1], mira: V(0, 0.1, 0), suolo: -H, vista: { az: [-0.5, -0.24], el: [0.42, 0.26], zoom: [1.06, 0.98] }, fuoco: V(0.35, 0.35, Z), ancore: { epidermide: V(1.25, alto(1.25, Z) - 0.06, Z), derma: V(0.1, 0.28, Z), ipoderma: V(0.2, -1.0, Z), grasso: V(-0.9, -0.95, Z), pelo: V(P0[1][0] + 0.12, alto(0.42, 1) + 0.38, 1.05), bulbo: V(0.26, 0.1, 1.08), ghiandola: V(-0.45, -0.2, 1.05), vaso: V(0.5, -0.36, 1.05), superficie: V(-0.3, alto(-0.3, 0.5), 0.5) } };
+  return { g, fx, dim: [2.0, 1.65, 1], mira: V(0, 0.1, 0), suolo: -H, vista: { az: [-0.5, -0.24], el: [0.42, 0.26], zoom: [1.06, 0.98] }, fuoco: V(0.35, 0.35, Z), ancore: { epidermide: V(1.25, alto(1.25, Z) - 0.06, Z), derma: V(0.1, 0.28, Z), ipoderma: V(0.2, -1.0, Z), grasso: V(-0.9, -0.95, Z), pelo: V(P0[1][0] + 0.12, alto(0.42, 1) + 0.38, 1.05), bulbo: V(0.26, 0.1, 1.08), ghiandola: V(-0.45, -0.2, 1.05), vaso: V(0.5, -0.36, 1.05), superficie: V(-0.3, alto(-0.3, 0.5), 0.5) } };
 }
 // ---- occhio: intero, poi il piano di taglio scorre fino al centro e mostra le parti interne vere (la faccia tagliata e' una sezione calcolata)
 const ZOCC = `
@@ -81,16 +81,16 @@ rug=.32;` }), { cast: false }); g.add(faccia);
 // ---- foglia
 function foglia(p, K) {
   const g = new G(), Lu = 3.9, largo = (t) => 1.16 * Math.pow(Math.sin(Math.PI * Math.pow(t, 0.78)), 0.82) * (1 - 0.15 * t), geo = superficie((u, v, q) => { const x = u * 2 - 1, w = largo(v) * (1 + 0.03 * Math.sin(v * 46) * Math.abs(x)), a = Math.abs(x); q.set(x * w * (1 - 0.12 * a * a), (v - 0.48) * Lu, 0.42 * Math.pow(a, 1.35) * w - 0.62 * (v - 0.35) ** 2 + 0.05 * Math.sin(v * 13 - a * 5) * a + 0.09 * rumore(x * 1.6, v * 5, 3) * a); }, 90, 170);
-  const c = new THREE.Color(p.colore || '#4f9a2e');
-  g.add(maglia(geo, K.M({ lati: 2, r: 0.42, lacca: 0.45, laccaR: 0.28, sss: '#b7ff3a', sssK: 0.95, u: { uC: { value: c } }, glsl: `
+  const c = new THREE.Color(p.colore || '#4f9a2e'), fx = { uLk: { value: 0 }, uLin: { value: 0 } };
+  g.add(maglia(geo, K.M({ lati: 2, r: 0.42, lacca: 0.45, laccaR: 0.28, sss: '#b7ff3a', sssK: 0.95, u: { uC: { value: c }, uLk: fx.uLk, uLin: fx.uLin }, glsl: `
 float x=vU.x*2.-1.,s=abs(x),t=vU.y;float n=9.5;float cv=t*n-s*1.55-.25*s*s+(x>0.?.42:0.);float ve=smoothstep(.13*(1.1-s),.0,1.-abs(fract(cv+.5)-.5)*2.);
 float mid=smoothstep(.05*(1.25-t),.0,s);vec3 z=vor(vec2(x*largo_(t)*13.,t*44.));float re=smoothstep(.13,.0,z.y-z.x);vec3 z2=vor(vec2(x*largo_(t)*34.,t*116.));float r2=smoothstep(.16,0.,z2.y-z2.x);
 float V1=max(mid,ve*.85);col=uC*(.7+.4*fbm(vP*2.5))*(.88+.18*z.z)*mix(1.,.8,s);col=mix(col,uC*1.5+vec3(.18,.2,.06),clamp(V1*.85+re*.28+r2*.1,0.,1.));
-alt=-.02*V1-.007*re-.0025*r2+.012*vn(vP*vec3(6.,6.,1.));rug=.4+.15*vn(vP*20.);col=mix(col,vec3(.62,.5,.16),smoothstep(.975,1.,s)*.6);`, funz: 'float largo_(float t){return 1.16*pow(max(0.,sin(3.14159*pow(t,.78))),.82);}' })));
+alt=-.02*V1-.007*re-.0025*r2+.012*vn(vP*vec3(6.,6.,1.));rug=.4+.15*vn(vP*20.);float lp=fract((t-.42*s)*5.-uLin);luce=vec3(.25,.75,1.)*uLk*(V1*1.3+re*.25)*(.12+smoothstep(.0,.3,lp)*smoothstep(.62,.36,lp));col=mix(col,vec3(.62,.5,.16),smoothstep(.975,1.,s)*.6);`, funz: 'float largo_(float t){return 1.16*pow(max(0.,sin(3.14159*pow(t,.78))),.82);}' })));
   g.add(maglia(tubo([V(0, -2.75, -0.55), V(0.02, -2.2, -0.42), V(0, -1.75, -0.2), V(0, -1.2, -0.06)], (t) => 0.06 * (1 - 0.55 * t), 40, 12), K.M({ c: '#8bb24a', r: 0.45, sss: '#c8ff50' })));
   if (p.rugiada !== false) { const d = K.M({ c: '#f2fff4', r: 0.03, vetro: 0.1, lacca: 1, laccaR: 0.02, rifra: 1.1 }), pos = geo.attributes.position, nn = geo.attributes.normal, N = 26, S0 = Array.from({ length: N }, () => { const i = Math.floor((0.12 + 0.7 * K.rnd()) * 170) * 91 + Math.floor((0.12 + 0.76 * K.rnd()) * 90), r = 0.035 + 0.11 * K.rnd() ** 3; return [i, r]; }); g.add(istanze(palla(28, 18), d, N, (i, o) => { const [k, r] = S0[i], z = nn.getZ(k) < 0 ? -1 : 1; o.position.set(pos.getX(k) + nn.getX(k) * r * 0.3 * z, pos.getY(k) + nn.getY(k) * r * 0.3 * z, pos.getZ(k) + nn.getZ(k) * r * 0.3 * z); o.lookAt(o.position.x + nn.getX(k), o.position.y + nn.getY(k), o.position.z + nn.getZ(k)); o.scale.set(r, r, r * 0.62); }, { colori: false, ordine: 2 })); }
   g.rotation.set(-0.3, 0, -0.32); const an = (x, y, z) => () => V(x, y, z).applyEuler(g.rotation);
-  return { g, dim: [1.75, 2.3, 0.4], mira: V(0, -0.1, 0), vista: { az: [-0.5, 0.25], el: [0.12, 0.05], zoom: [1.02, 0.9] }, fuoco: an(0.45, 0.3, 0.1), luce: { rimA: 60, rimB: 40 }, ancore: { nervatura: an(0, 0.5, 0), venatura: an(0.5, 0.9, 0.1), picciolo: an(0, -2.4, -0.45), bordo: an(1.02, 0, 0.3), superficie: an(0.45, 0.3, 0.1) } };
+  return { g, fx, dim: [1.75, 2.3, 0.4], mira: V(0, -0.1, 0), vista: { az: [-0.5, 0.25], el: [0.12, 0.05], zoom: [1.02, 0.9] }, fuoco: an(0.45, 0.3, 0.1), luce: { rimA: 60, rimB: 40 }, ancore: { nervatura: an(0, 0.5, 0), venatura: an(0.5, 0.9, 0.1), picciolo: an(0, -2.4, -0.45), bordo: an(1.02, 0, 0.3), superficie: an(0.45, 0.3, 0.1) } };
 }
 // ---- capello: cuticola a scaglie sovrapposte, taglio con corteccia e midollo
 function capello(p, K) {
