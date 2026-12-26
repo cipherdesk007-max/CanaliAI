@@ -46,7 +46,10 @@ class Prova(unittest.TestCase):
         self.tmp.cleanup()
 
     # ---- attrezzi
-    def finto(self, **k): (self.home / "finto.json").write_text(json.dumps(k))
+    def finto(self, **k):
+        t = self.home / ".finto"                         # intero o niente: i programmi finti lo rileggono mentre lavorano
+        t.write_text(json.dumps(k)); t.replace(self.home / "finto.json")
+
     def usa(self, repo, modello="base"): (self.docs / "canaliai-app-stato.json").write_text(json.dumps({"v": 1, "modello": modello, "modello_base": repo}))
     def cavo(self, **k): (self.disco.parent / "cavo.json").write_text(json.dumps(k))
 
