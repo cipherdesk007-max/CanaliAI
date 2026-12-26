@@ -78,7 +78,7 @@ extension Giro {
     /// Ci vuole almeno una frase della fonte che dica un motivo e parli proprio di quella cosa.
     static func senzaMotivo(_ t: String, _ schede: [SchedaFatto]) -> String? {
         guard let r = t.range(of: #"\s(?:perché|poiché|grazie a\w*|a causa d\w+)\s"#, options: [.regularExpression, .caseInsensitive]) else { return nil }
-        let cosa = Set(ScriptParser.content(String(t[..<r.lowerBound])))
+        let cosa = Set(ScriptParser.content(t[..<r.lowerBound].replacingOccurrences(of: #"(?i)^\s*(?:in conclusione|insomma|in breve|in sintesi|in pratica)\b"#, with: "", options: .regularExpression))).subtracting(["contro", "verso", "dentro", "sopra", "sotto", "proprio", "sempre"])
         guard cosa.count >= 2 else { return nil }
         let c = schede.contains { s in
             let w = ScriptParser.content(s.citazione + " " + s.titolo)
