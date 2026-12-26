@@ -34,11 +34,16 @@ final class ProvaTelefono: XCTestCase {
         }
         T.passo("Guida YouTube") {
             try T.tocca(try T.scorri(T.pulsante("Configura YouTube")), "Configura YouTube")
-            guard T.app.buttons["Chiudi"].waitForExistence(timeout: 10) else { throw Guasto("la guida non si apre") }
+            var due = false
+            if !T.app.buttons["Chiudi"].waitForExistence(timeout: 10) {      // un tocco perso dal simulatore si riprova una volta, e si dice
+                due = true; T.foto("03-guida-primo-tocco")
+                try T.tocca(try T.scorri(T.pulsante("Configura YouTube")), "Configura YouTube")
+            }
+            guard T.app.buttons["Chiudi"].waitForExistence(timeout: 10) else { throw Guasto("la guida non si apre, nemmeno al secondo tocco") }
             T.foto("03-canali-guida-youtube")
             T.app.buttons["Chiudi"].firstMatch.tap()
             guard T.aspetta(10, { !T.app.buttons["Chiudi"].exists }) else { throw Guasto("la guida non si chiude") }
-            return "aperta e chiusa"
+            return due ? "aperta e chiusa, ma solo al SECONDO tocco" : "aperta e chiusa"
         }
         T.passo("Impostazioni di un canale") {
             try T.avvia()
