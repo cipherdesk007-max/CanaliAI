@@ -36,6 +36,12 @@ func provaFontiMotivo() async {
     ok("ricerche: soggetto e fenomeno, poi il fenomeno col suo nome", mie.first == "foglie verdi colore" && mie.count == 2 && mie[1].contains("pigmento"), "\(mie)")
 }
 func provaDomande() {
+    let rb = Risposta("Perché i batteri resistono agli antibiotici?"), virus = Grounding.Fact(title: "Virus (Resistenza)", text: "La resistenza dei virus ai farmaci è dovuta alla rapidità con cui cambiano.", article: 0, index: 0, url: ""), batt = Grounding.Fact(title: "Batterio (Resistenza)", text: "La resistenza dei batteri ai farmaci è dovuta alla rapidità con cui cambiano.", article: 0, index: 0, url: "")
+    ok("la stessa cosa in un altro soggetto vale meno", (rb.voto(batt) ?? 0) > (rb.voto(virus) ?? 0) + 0.5, "\(rb.voto(batt) ?? 0) \(rb.voto(virus) ?? 0)")
+    ok("parole simili", Concetto.simile("metallo", "metalli") && !Concetto.simile("metallo", "meta") && Concetto.di("Come fanno gli uccelli a volare?").map(\.parola) == ["uccelli", "volare"], "\(Concetto.di("Come fanno gli uccelli a volare?").map(\.parola))")
+    let carie = Risposta("Perché vengono le carie ai denti?"), voce = { Grounding.Fact(title: "Carie dentaria", text: $0, article: 0, index: 0, url: "") }
+    let rimedio = carie.voto(voce("Il fluoro blocca le vie metaboliche dei batteri responsabili della carie e serve a ridurre l'adesività sulle superfici dentarie.")) ?? 0, causa = carie.voto(voce("Le carie sono malattie dei denti causate da batteri che producono acidi.")) ?? 0
+    ok("il rimedio non e' il motivo", causa > rimedio && causa >= Risposta.basta, "\(causa) \(rimedio)")
     ok("titoli al singolare", Approfondisci.singolari("lividi").contains("livido") && Approfondisci.singolari("foglie").contains("foglia") && Approfondisci.singolari("banche").contains("banca"))
     for (q, f) in [("Perché le foglie sono verdi?", "verdi"), ("Perché i batteri resistono agli antibiotici?", "resistono"), ("Perché la Terra ha un campo magnetico?", "magnetico"), ("Perché l'olio non si mescola con l'acqua?", "mescola"), ("Come fa una lente a ingrandire?", "ingrandire"),
                    ("Perché il virus dell'influenza cambia ogni anno?", "cambia"), ("Perché il metallo sembra più freddo del legno?", "freddo"), ("Perché l'aria umida pesa meno?", "pesa"), ("Perché la febbre alza la temperatura del corpo?", "alza")] {

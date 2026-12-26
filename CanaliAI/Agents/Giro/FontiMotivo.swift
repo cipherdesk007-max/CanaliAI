@@ -8,7 +8,7 @@ import Foundation
 struct Concetto: Hashable, Sendable {
     var parola: String, radici: [String] = [], nome: String? = nil, colore = false
     /// Con una famiglia nota valgono le sue parole: l'inizio uguale, su parole corte, confonde ("ride" e "riduce", "duro" e "durante").
-    func tocca(_ w: String) -> Bool { radici.isEmpty || parola.count >= 7 && w.count >= 7 ? ScriptParser.sameWord(parola, w) || radici.contains { Self.vale($0, w) } || parola.count >= 7 && w.hasSuffix(parola) : w == parola || radici.contains { Self.vale($0, w) } || parola.count >= 7 && w.hasSuffix(parola) }     // "geomagnetico"
+    func tocca(_ w: String) -> Bool { radici.isEmpty || parola.count >= 7 && w.count >= 7 ? Self.simile(parola, w) || radici.contains { Self.vale($0, w) } || parola.count >= 7 && w.hasSuffix(parola) : w == parola || radici.contains { Self.vale($0, w) } || parola.count >= 7 && w.hasSuffix(parola) }     // "geomagnetico"
     /// "verd*" = comincia cosi'; senza asterisco la parola intera ("dura" non e' "durante").
     private static func vale(_ r: String, _ w: String) -> Bool { r.hasSuffix("*") ? w.hasPrefix(r.dropLast()) : w == r }
     func dentro(_ w: [String]) -> Bool { w.contains(where: tocca) }
@@ -89,8 +89,10 @@ struct Concetto: Hashable, Sendable {
         return (testa[0], p[1].split(separator: " ").map(String.init), testa.count > 1)
     }
     /// Parole che non dicono niente da cercare: "vengono i crampi" chiede dei crampi.
-    private static let vuote: Set<String> = Set("formano forma formarsi formare vengono viene venire avvengono avviene succede succedono diventano diventa diventare riesce riescono abbiamo hanno resta restano sembra sembrano proprio invece piu cosi fatto ai".split(separator: " ").map(String.init))
+    private static let vuote: Set<String> = Set("formano forma formarsi formare vengono viene venire avvengono avviene succede succedono diventano diventa diventare riesce riescono abbiamo hanno resta restano sembra sembrano proprio invece piu cosi fatto fanno fare ai".split(separator: " ").map(String.init))
 
+    /// "metallo" e "metalli", non "metallo" e "meta'".
+    static func simile(_ a: String, _ b: String) -> Bool { ScriptParser.sameWord(a, b) && (a == b || Double(a.commonPrefix(with: b).count) >= 0.6 * Double(max(a.count, b.count))) }
     static func di(_ domanda: String) -> [Concetto] {
         let k = Grounding.keywords(domanda), piene = k.filter { !vuote.contains($0) }
         return (piene.isEmpty ? k : piene).map(uno)
@@ -133,6 +135,8 @@ struct Risposta {
         origine = f == nil
         nega = ScriptParser.words(domanda).contains { ["non", "mai"].contains($0) }
     }
+    /// Di chi si chiede: la prima cosa nominata che non e' il fenomeno.
+    var soggetto: Concetto? { origine ? nil : concetti.first { $0 != fine } }
     private static let mito = #"\b(?:astrolog\w*|zodiac\w*|istrionismo|etimolog\w*|latino|greco|parola|termine|leggenda|mito|credenza|si credeva|si riteneva|erroneamente|falso|romanzo|film|canzone|album|partito|squadra|stemma|bandiera|simbol\w*|associat[oaie] (?:a|al|alla|con)|assimilabil\w*|come se|puo essere (?:vist|considerat|immaginat|paragonat)[oa])\b"#
     /// Parole che legano causa ed effetto, con quanto sono chiare. `dopo` = l'effetto viene dopo ("la clorofilla RENDE verdi le foglie"); se no sta prima ("le foglie sono verdi PERCHE'...").
     private static let legami: [(re: NSRegularExpression, dopo: Bool, forza: Double)] = [
@@ -159,6 +163,8 @@ struct Risposta {
         // l'origine della parola tra parentesi non dice niente contro la frase
         if t.replacingOccurrences(of: #"\([^)]*\)"#, with: "", options: .regularExpression).range(of: Self.mito, options: .regularExpression) != nil { v += 1 }
         if SceltaFatti.senzaNome(f.text) { v += 0.6 } else if SceltaFatti.appesa(f.text) { v += 0.2 }
+        // come si evita o si cura non e' perche' viene
+        if origine, t.range(of: #"\b(?:cur(?:a|ano|are)|terapi\w*|trattament[oi]|farmac\w*|vaccin\w*|rimedi\w*|prevenzione|preven(?:ire|gono)|ridurre|bloccare|combattere)\b"#, options: .regularExpression) != nil { v += 1 }
         // comincia col verbo: di chi parla lo diceva la frase prima
         if t.range(of: #"^(?:puo|possono|e|ha|sono|hanno|viene|vengono|si)\b"#, options: .regularExpression) != nil { v += 0.3 }
         // "a causa di queste differenze": quali, non si sa
@@ -183,11 +189,13 @@ struct Risposta {
             // "Poiche' la clorofilla assorbe il rosso, le foglie sono verdi": il legame apre la frase, l'effetto viene dopo la virgola
             if !dopo, ScriptParser.content(a).count < 2 { guard let v = b.firstIndex(of: ",") else { continue }; causa = String(b[..<v]); effetto = String(b[b.index(after: v)...]) }
             let e = ScriptParser.content(effetto), vicino = dopo ? Array(e.prefix(10)) : Array(e.suffix(12)), c = ScriptParser.content(causa)
-            guard fine.dentro(vicino) || fine.dentro(titolo) && (origine || concetti.contains { $0.dentro(vicino) }) else { continue }
+            guard fine.dentro(vicino) || fine.dentro(titolo) && (origine || (soggetto ?? fine).dentro(vicino)) else { continue }
             guard c.filter({ x in !concetti.contains { $0.tocca(x) } }).count >= 1 else { continue }
             var v = copre(vicino, titolo, sopra + tutte) * 2 + forza + (fine.dentro(vicino) ? 0.3 : 0)
             // la domanda afferma, la frase nega (o il contrario): parla d'altro
             if ScriptParser.words(effetto).suffix(dopo ? 200 : 12).prefix(dopo ? 10 : 12).contains(where: { ["non", "nessun", "mai"].contains($0) }) != nega { v -= 1 }
+            // la voce di quelli che non lo fanno ("Uccelli non volatori")
+            if !nega, ScriptParser.words(f.title).contains("non") { v -= 1 }
             meglio = max(meglio, v)
         } }
         // di che cosa e' fatto il soggetto chiesto: una sola cosa chiesta, e la frase dice come si forma
@@ -196,6 +204,7 @@ struct Risposta {
         // la voce della cosa chiesta vale di piu'; quella di un'altra cosa ("Te'" per le foglie verdi) solo se la frase nomina tutto quello che si chiede
         let nelTitolo = concetti.filter { $0.dentro(titolo) }.count
         let v = meglio - scarto(f) + (nelTitolo > 0 ? min(0.4, 0.2 * Double(nelTitolo)) : concetti.count > 1 && concetti.allSatisfy { $0.dentro(tutte) } ? 0 : concetti.count > 1 ? -0.5 : -1)
+            - (soggetto.map { $0.dentro(tutte) || $0.dentro(titolo) || $0.dentro(sopra) } ?? true ? 0 : fine.dentro(ScriptParser.content(String(f.title.prefix { $0 != "(" }))) ? 0.25 : 0.6)     // spiega la stessa cosa di un altro: i virus per i batteri. Meno grave nella voce del fenomeno: "Verde" dice "le piante"
         return v >= Self.basta ? v : nil
     }
     func risponde(_ f: Grounding.Fact, prima: Grounding.Fact? = nil) -> Bool { voto(f, prima: prima) != nil }
@@ -306,7 +315,7 @@ enum Approfondisci {
                 if ["note", "bibliografia", "voci correlate", "altri progetti", "collegamenti esterni", "nella cultura di massa"].contains(capitolo.lowercased()) { corpo = ""; break }
             }
             chiudi()
-            return frasi.isEmpty ? nil : Letta(titolo: x.title, url: "https://\(lingua).wikipedia.org/wiki/" + via, frasi: Array(frasi.prefix(400)), capitoli: Array(capitoli.prefix(400)), legami: t.legami, alias: (r.query?.redirects ?? []).filter { $0.to == x.title }.map(\.from).joined(separator: " "))
+            return frasi.isEmpty ? nil : Letta(titolo: x.title, url: "https://\(lingua).wikipedia.org/wiki/" + via, frasi: Array(frasi.prefix(400)), capitoli: Array(capitoli.prefix(400)), legami: t.legami, alias: (r.query?.redirects ?? []).first { $0.to == x.title }?.from ?? "")
         }
     }
     static func ricerca(_ parole: String) -> [String: String] { ["generator": "search", "gsrsearch": String(parole.prefix(200)), "gsrlimit": "8"] }
