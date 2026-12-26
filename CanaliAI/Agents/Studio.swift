@@ -34,6 +34,8 @@ struct Studio {
         var credito: String { (origine.hasPrefix("http") ? URL(string: origine)?.host ?? origine : origine == "utente" ? "file tuo" : "fatto dall'app") + (autore.map { ", \($0)" } ?? "") + " · " + licenza }
     }
 
+    /// Una voce scritta da una versione che non conosciamo non fa perdere le altre.
+    private struct Forse: Decodable { let valore: Voce?; init(from d: Decoder) throws { valore = try? Voce(from: d) } }
     /// Quanti oggetti 3D ha gia' l'app (li dice AppStore all'avvio).
     nonisolated(unsafe) static var modelliDiSerie = 0
     static let tettoLibreria: Int64 = 400_000_000
@@ -46,7 +48,7 @@ struct Studio {
     init(_ radice: URL) {
         self.radice = radice
         if let d = try? Data(contentsOf: elenco) {
-            if let v = try? JSONDecoder().decode([Tollerante<Voce>].self, from: d) { voci = v.compactMap(\.valore) } else { rotto = true }
+            if let v = try? JSONDecoder().decode([Forse].self, from: d) { voci = v.compactMap(\.valore) } else { rotto = true }
         }
     }
     static var vivo: Studio { Studio(FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("Studio", isDirectory: true)) }
