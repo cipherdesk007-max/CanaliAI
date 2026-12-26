@@ -84,8 +84,10 @@ struct Giro: Sendable {
 
     /// Prima di accendere il modello: se ne' la domanda ne' le voci lette parlano di qualcosa che sappiamo mostrare, ci si ferma qui.
     func soggetto(_ l: Lavoro) throws {
-        guard catalogo.adatti(l.domanda).isEmpty, catalogo.adatti(Set(l.fonti.map(\.titolo)).joined(separator: " ")).isEmpty else { return }
-        throw ErroreGiro.nonSo(catalogo.nonSo(cosa(l.domanda)))
+        let suoi = catalogo.adatti(l.domanda), c = suoi.isEmpty ? catalogo.adatti(Set(l.fonti.map(\.titolo)).joined(separator: " ")) : suoi
+        if c.isEmpty { throw ErroreGiro.nonSo(catalogo.nonSo(cosa(l.domanda))) }
+        // lo sappiamo solo guardare da vicino: ci si ferma prima di scrivere
+        if !catalogo.spiega(costruttore: c[0]) { throw nonSoSpiegare(l, "di questo soggetto so solo girarci intorno") }
     }
     /// "Come si forma la grandine?": la cosa e' la grandine, non "forma".
     func cosa(_ domanda: String) -> String {

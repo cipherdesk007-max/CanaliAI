@@ -11,9 +11,11 @@ export function distanza(box, az, el, [fw, fh], asp) {
 }
 export function inquadra(q, I, p, asp) {
   const v = I.vista, mossa = v.mossa || 'entra', lato = v.lato || p.lato, sua = q.o.vista?.({ parte: I.parte, evento: I.evento, args: I.args, piano: v.piano, lato, mossa, ambiente: p.ambiente }) || {};
-  if (sua.da && sua.a) return { ...sua, da: { ...sua.da, m: [...sua.da.m] }, a: { ...sua.a, m: [...sua.a.m] } };
+  if (sua.da && sua.a) return { ...sua, propria: true, da: { ...sua.da, m: [...sua.da.m] }, a: { ...sua.a, m: [...sua.a.m] } };
   const [a0, e0] = LATI[lato], az = (sua.az ?? a0 + (q.voce.fronte || 0)) + (sua.daz || 0), el = sua.el ?? e0, box = sua.scatola || q.o.scatola(sua.parte || I.parte), c = sua.m ? new THREE.Vector3(...sua.m) : box.getCenter(new THREE.Vector3()), R = sua.riempie || RIEMPIE[v.piano], d = sua.d || distanza(box, az, el, R, asp), posa = (k, daz = 0, del = 0, lat = 0) => { const { r, u } = assi(az + daz, el + del), m = c.clone().addScaledVector(u, d * k * TAN * 0.05).addScaledVector(r, lat * d * TAN * asp); return { m: m.toArray(), az: az + daz, el: el + del, d: d * k }; };
+  // 'sorvola' gira attorno al soggetto; di lato scorre solo un panorama, o cio' che e' piu' largo dello schermo e si guarda da vicino
+  const lim = q.o.giri, giro = lim ? [Math.max(6, Math.min(18, az - lim[0])), Math.max(6, Math.min(18, lim[1] - az))] : [18, 18], largo = v.piano === 'panorama' || q.voce.largo === true;
   const forte = I.evento === 'avvicina' ? 1.9 : 1.22;
   if (I.evento === 'allontana') { const f = q.o.fuoco ? q.o.fuoco() : null, a = posa(1.0, 4), da = posa(0.42, -8); if (f) da.m = f.toArray().map((x, i) => lerp(da.m[i], x, 0.85)); return { da, a }; }
-  return { entra: { da: posa(forte, -9, 3), a: posa(0.92, 3) }, esce: { da: posa(0.84, 6), a: posa(1.12, -4, 3) }, gira: { da: posa(1.02, -17, 2), a: posa(0.96, 13) }, scorre: { da: posa(1.04, -6, 1, -0.3), a: posa(0.98, 6, 0, 0.22) }, ferma: { da: posa(1.03), a: posa(0.98) } }[I.evento === 'sorvola' && mossa === 'entra' ? 'scorre' : mossa];
+  return { entra: { da: posa(forte, -9, 3), a: posa(0.92, 3) }, esce: { da: posa(0.84, 6), a: posa(1.12, -4, 3) }, gira: { da: posa(1.02, -17, 2), a: posa(0.96, 13) }, scorre: largo ? { da: posa(1.04, -6, 1, -0.3), a: posa(0.98, 6, 0, 0.22) } : { da: posa(1.03, -giro[0], 1.5, -0.03), a: posa(0.97, giro[1], 0, 0.03) }, ferma: { da: posa(1.03), a: posa(0.98) } }[I.evento === 'sorvola' && mossa === 'entra' ? 'scorre' : mossa];
 }

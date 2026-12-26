@@ -105,22 +105,22 @@ struct TempiScena: Codable, Hashable, Sendable {
 struct Catalogo: Codable, Sendable {
     struct Piano: Codable, Sendable { var copre: Double }
     struct Colore: Codable, Sendable { var stato: String, evoca: [String]? }
-    struct Evento: Codable, Sendable { var tipo: String, durata: [Double]?, suono: String? }
+    struct Evento: Codable, Sendable { var tipo: String, durata: [Double]?, suono: String?, parole: [String]? = nil }
     struct Parametro: Codable, Sendable {
         var tipo: String, min: Double?, max: Double?, predefinito: Valore?, valori: [String]?, fra: [String]?, facoltativo: Bool?
         var obbligatorio: Bool { predefinito == nil && facoltativo != true }
     }
     struct Modello: Codable, Sendable { var lastre: [String]?, ambienti: [String]?, senza: [String]? }
-    struct Parte: Codable, Sendable { var dice: String, eventi: [String: [String: Parametro]] }
+    struct Parte: Codable, Sendable { var dice: String, eventi: [String: [String: Parametro]], diventa: String? = nil }
     struct Misura: Codable, Sendable { var unita: String, decimali: Int }
     struct SchedaVisiva: Codable, Sendable { var semplificato: [String]?, controllata: String? }
     struct Costruttore: Codable, Sendable {
         var stato: String, dice: String, parole: [String], scalaVera: Bool
         var parametri: [String: Parametro], modelli: [String: Modello], parti: [String: Parte], stati: [String: Parametro]
         var piani: [String], ambienti: [String: [String]], ancore: [String], misure: [String: Misura]
-        var nonSa: [String]?, schedaVisiva: SchedaVisiva?, crediti: [CreditoPezzo]?
+        var nonSa: [String]?, schedaVisiva: SchedaVisiva?, crediti: [CreditoPezzo]?, spiega: Bool?, unita: String?
         enum CodingKeys: String, CodingKey {
-            case stato, dice, parole, scalaVera = "scala_vera", parametri, modelli, parti, stati, piani, ambienti, ancore, misure, nonSa = "non_sa", schedaVisiva = "scheda_visiva", crediti
+            case stato, dice, parole, scalaVera = "scala_vera", parametri, modelli, parti, stati, piani, ambienti, ancore, misure, nonSa = "non_sa", schedaVisiva = "scheda_visiva", crediti, spiega, unita
         }
         var pronto: Bool { stato == "pronto" }
     }
@@ -175,7 +175,9 @@ struct Catalogo: Codable, Sendable {
     /// I costruttori pronti che c'entrano con queste parole, dal piu' vicino.
     func adatti(_ testo: String) -> [String] {
         let w = ScriptParser.content(testo)
-        func c_e(_ p: String) -> Bool { w.contains { Self.nomina(p, $0) } }
+        let intero = " " + ScriptParser.words(testo).joined(separator: " ") + " "
+        // "la luce si divide", "buco nero": piu' parole valgono solo tutte insieme
+        func c_e(_ p: String) -> Bool { p.contains(" ") ? intero.contains(" " + p + " ") : w.contains { Self.nomina(p, $0) } }
         var voti: [(nome: String, punti: Int)] = []
         for n in pronti {
             guard let c = costruttori[n] else { continue }

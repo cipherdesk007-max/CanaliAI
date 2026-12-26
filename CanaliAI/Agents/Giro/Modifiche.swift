@@ -64,13 +64,14 @@ extension Compilatore {
         for a in x.atti.indices { for i in x.atti[a].frasi.indices where x.atti[a].frasi[i].id == id {
             let vecchie = ControlloScena.taglia(x.atti[a].frasi[i].testo).map(ControlloScena.norma), nuove = ControlloScena.taglia(f.frase.testo)
             x.atti[a].frasi[i].testo = f.frase.testo; x.atti[a].frasi[i].detto = f.frase.detto; x.atti[a].frasi[i].fatti = Array(f.frase.fatti.filter { k in schede.contains { $0.id == k && $0.valore != nil } }.prefix(4)); x.atti[a].frasi[i].sottotitoli = []
+            defer { x.atti[a].frasi[i].sottotitoli = Sottotitoli.fai(x.atti[a].frasi[i]) }
             for k in x.atti[a].frasi[i].immagini.indices {
                 let m = x.atti[a].frasi[i].immagini[k], n = nuove.map(ControlloScena.norma)
                 x.atti[a].frasi[i].immagini[k].volta = 1
                 x.atti[a].frasi[i].immagini[k].etichette.removeAll { e in e.fatto.map { !f.frase.fatti.contains($0) } ?? false }
                 if n.contains(ControlloScena.norma(m.parola)) { continue }
                 let dove = Double(vecchie.firstIndex(of: ControlloScena.norma(m.parola)) ?? 0) / Double(max(1, vecchie.count))
-                let p = nuove[min(nuove.count - 1, Int(dove * Double(nuove.count)))].trimmingCharacters(in: CharacterSet(charactersIn: ".,:;?!\"«»"))
+                let tua = nuove[min(nuove.count - 1, Int(dove * Double(nuove.count)))].trimmingCharacters(in: CharacterSet(charactersIn: ".,:;?!\"«»")), p = ParolaForte.buona(tua) ? tua : ParolaForte.scegli(f.frase.testo) ?? tua
                 x.atti[a].frasi[i].immagini[k].parola = p
                 note.append("L'immagine \(m.id) ora parte su \"\(p)\".")
             }

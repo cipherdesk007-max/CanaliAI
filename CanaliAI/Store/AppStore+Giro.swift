@@ -52,7 +52,8 @@ extension AppStore {
     /// Idee che si possono mostrare bene in 3D per prime; le altre restano in fondo.
     static func primaMostrabili(_ idee: [String], lungo: Bool) -> [String] {
         guard !lungo, let c = catalogoGiro else { return idee }
-        return idee.filter { !c.adatti($0).isEmpty } + idee.filter { c.adatti($0).isEmpty }
+        func bene(_ i: String) -> Bool { c.adatti(i).contains(where: c.spiega(costruttore:)) }
+        return idee.filter(bene) + idee.filter { !bene($0) }
     }
 
     // MARK: scrittura
@@ -83,9 +84,15 @@ extension AppStore {
         do {
             let l = try await g.scrivi(inizio) { try cartella.salva($0) }
             p.giro = true
-            applica(l, a: &p)
+            var l = l
             let altri = projects.filter { $0.channelId == canale.id && $0.giro == true && $0.id != p.id }.sorted { $0.createdAt > $1.createdAt }.prefix(10).compactMap { cartellaGiro($0.id)?.lavoro?.scena }
-            if let s = l.scena, let v = Varieta.troppoSimile(s, a: Array(altri)) { log("Art director", "attenzione, somiglia a un altro video: \(v)") }
+            // somiglia a uno degli ultimi: si rifanno le viste, i fatti e gli eventi restano quelli
+            if let s = l.scena {
+                let d = Compilatore(cat, controllo: g.controllo).diversa(s, da: Array(altri))
+                if d.scena != s { l.scena = d.scena; try cartella.salva(l); log("Art director", "somigliava a un altro video: ho rifatto le viste") }
+                if let v = d.resta { log("Art director", "attenzione, somiglia ancora a un altro video: \(v)") }
+            }
+            applica(l, a: &p)
             return true
         } catch ErroreGiro.nonSo(let s) {
             togliGiro(p.id); fuoriCatalogo(&p, s)
