@@ -109,8 +109,10 @@ struct Giro: Sendable {
         else if conferma < 0.5, premessa.map({ $0.0.hasPrefix("si") && prova != nil && Grounding.support(l.domanda, prova!.title + " " + prova!.text) >= Grounding.minSupport }) != true {
             throw ErroreGiro.senzaFatti("Nelle fonti non trovo conferma di quello che chiede la domanda \"\(l.domanda)\". Prova a scriverla in un altro modo.")
         }
+        // due schede a parole dalla stessa frase dicono la stessa cosa: ne resta una, e c'e' posto per un altro fatto
+        buone = buone.enumerated().filter { k, x in x.valore != nil || !buone[..<k].contains { $0.valore == nil && $0.citazione == x.citazione } }.map(\.element)
         // una frase della fonte che il modello ha saltato e' gia' un fatto: diventa una scheda a parole, uguale alla fonte
-        for (k, f) in fonti.enumerated() where buone.count < 8 && !f.text.contains(where: \.isNumber) && !buone.contains(where: { $0.citazione == f.text }) {
+        for (k, f) in fonti.enumerated() where buone.count < 9 && !f.text.contains(where: \.isNumber) && !buone.contains(where: { $0.citazione == f.text }) {
             guard let id = (1...20).map({ "S\($0)" }).first(where: { i in !buone.contains { $0.id == i } }) else { break }
             var x = LettoreFatti.aParole(id, f); x.fonte = k; buone.append(x)
         }
@@ -313,17 +315,40 @@ struct Giro: Sendable {
             if nuove.map(\.testo) == righe.map(\.testo) || (f.bloccanti.count == e.bloccanti.count && Set(f.bloccanti.map(\.errore)) == Set(e.bloccanti.map(\.errore))) { break }     // non sa fare di meglio: chiude il codice
             if f.bloccanti.count <= e.bloccanti.count { righe = nuove; e = f }
         }
+        // la risposta chiude il video, anche se dopo ha continuato a scrivere
+        func eFrase(_ r: RigaCopione) -> String? { if case .frase(let t, _) = r.tipo { t } else { nil } }
+        if let ris = l.spiegazione?.risposta, let i = righe.lastIndex(where: { eFrase($0).map { Self.uguali($0, ris) } ?? false }), i > 0, righe[(i + 1)...].contains(where: { eFrase($0) != nil }), righe[..<i].contains(where: { eFrase($0) != nil }) {
+            var j = i + 1
+            while j < righe.count, case .immagine = righe[j].tipo { j += 1 }
+            var prova = Array(righe[..<i] + righe[j...] + righe[i..<j])
+            prova = prova.enumerated().filter { k, r in !isAtto(r) || (k + 1 < prova.count && !isAtto(prova[k + 1])) }.map(\.element)
+            let g = compila(prova)
+            if g.bloccanti.count <= e.bloccanti.count { righe = prova; e = g }
+        }
+        // si comincia dalla domanda
+        if let i = righe.firstIndex(where: { eFrase($0) != nil }), let p = eFrase(righe[i]), !p.contains("?"), l.domanda.split(separator: " ").count <= 12,
+           let r = RigaCopione.leggi("F1 " + l.domanda.trimmingCharacters(in: CharacterSet(charactersIn: " ?.")) + "?"), let m = comp.ripieghi(l.domanda, sog).first(where: { m in !righe.contains { $0.testo == m.testo } }) {
+            var prova = righe
+            prova.insert(contentsOf: [r, m], at: i)
+            let g = compila(prova)
+            if g.bloccanti.count <= e.bloccanti.count { righe = prova; e = g }
+        }
+        var provate: Set<String> = []
         // ancora corto: le frasi della fonte non usate si dicono cosi' come sono, prima della risposta finale. Meglio la fonte che una frase allungata
         while let s = e.scena, TempiScena.stima(s).durata < 27, let f = righe.lastIndex(where: { if case .frase = $0.tipo { true } else { false } }) {
-            let usate = Set(e.citate.values.flatMap { $0 })
-            guard let x = schede.sorted(by: { SceltaFatti.diceIlMotivo($0.citazione) && !SceltaFatti.diceIlMotivo($1.citazione) }).first(where: { k in !SceltaFatti.appesa(k.citazione) && k.valore == nil && !usate.contains(k.id) && !k.citazione.contains(where: \.isNumber) && (4...18).contains(k.citazione.split(whereSeparator: \.isWhitespace).count) && !s.frasi.contains { Self.uguali($0.testo, k.citazione) } }),
-                  let r = RigaCopione.leggi("F1 \(x.citazione) | \(x.id)") else { break }
+            let usate = Set(e.citate.values.flatMap { $0 }), dette = s.frasi.map(\.testo)
+            func nuova(_ t: String) -> Bool { !t.contains(where: \.isNumber) && (4...18).contains(t.split(whereSeparator: \.isWhitespace).count) && !SceltaFatti.appesa(t) && !dette.contains { Self.uguali($0, t) } }
+            // prima i passaggi della spiegazione rimasti fuori, poi le frasi della fonte: quelle che dicono il motivo davanti
+            var idee = (l.spiegazione?.anelli ?? []).map { ($0.testo, $0.fatti.joined(separator: " ")) }
+            for giaUsate in [false, true] { idee += schede.filter { $0.valore == nil && usate.contains($0.id) == giaUsate }.sorted { SceltaFatti.diceIlMotivo($0.citazione) && !SceltaFatti.diceIlMotivo($1.citazione) }.map { ($0.citazione, $0.id) } }
+            guard let x = idee.first(where: { nuova($0.0) && !provate.contains($0.0) }), let r = RigaCopione.leggi("F1 \(x.0) | \(x.1)") else { break }
+            provate.insert(x.0)
             var prova = righe
-            prova.insert(contentsOf: [r] + (comp.ripieghi(x.citazione, sog).first { m in !righe.contains { $0.testo == m.testo } }.map { [$0] } ?? []), at: f)
+            prova.insert(contentsOf: [r] + (comp.ripieghi(x.0, sog).first { m in !righe.contains { $0.testo == m.testo } }.map { [$0] } ?? []), at: f)
             let g = compila(prova)
-            guard g.bloccanti.count <= e.bloccanti.count else { break }
+            guard g.bloccanti.count <= e.bloccanti.count else { continue }
             righe = prova; e = g
-            await log("Autore", "era corto: aggiunta la frase della fonte \(x.id)")
+            await log("Autore", "era corto: aggiunta \(x.0)")
         }
         let (scena, note) = try chiudi(&righe, compila) { comp.ripieghi($0, sog) }
         l.copione = righe.map(\.testo).joined(separator: "\n")
