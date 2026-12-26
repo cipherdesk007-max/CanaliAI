@@ -147,7 +147,9 @@ def lavora(d, apri_browser=Browser):
                     b = apri_browser()
                     p = apri(b, lav, d)
                 if lav.get("giro"):                       # come il telefono prima di ogni atto: soggetti e programmi della scheda grafica gia' pronti
-                    p.esegui(f"window.__video.prepara({{ atto: {json.dumps(a['id'])} }})", attesa=300)
+                    pronto = json.loads(p.esegui(f"window.__video.prepara({{ atto: {json.dumps(a['id'])} }})", attesa=300) or "{}")
+                    if not pronto.get("ok"):
+                        raise ErroreBrowser("l'atto non si prepara: " + "; ".join(str(x.get("messaggio")) for x in (pronto.get("errori") or [])[:2]))
                 lista, t0 = pezzi_di(a, seg), time.time()
                 gia = sum(y - x for x, y, f in lista if f.exists())
                 fatti = gia

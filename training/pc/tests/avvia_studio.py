@@ -29,4 +29,13 @@ if os.environ.get("PROVA_CAVO_LENTO"):            # secondi per ogni MB copiato
         await asyncio.sleep(float(os.environ["PROVA_CAVO_LENTO"]))
         return await veloce(self, h, dati)
     H.fwrite = lento
+if os.environ.get("PROVA_DISCO_PIENO"):           # finche' c'e' questo file, una scrittura su cinque di dati sul Mac trova il disco pieno
+    vera, volte = Path.write_bytes, [0]
+
+    def piena(self, dati):
+        volte[0] += 1
+        if volte[0] % 5 == 0 and Path(os.environ["PROVA_DISCO_PIENO"]).exists():
+            raise OSError(28, "No space left on device")
+        return vera(self, dati)
+    Path.write_bytes = piena
 motore.main()

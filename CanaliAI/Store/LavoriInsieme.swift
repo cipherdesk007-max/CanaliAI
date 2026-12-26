@@ -206,7 +206,7 @@ final class LavoriInsieme {
         guard let s = leggi(StatoAtti.self, cavo.appendingPathComponent("stato.json")), s.v == MacProtocollo.versione else { return m }
         let nomi = Dictionary(d.coda.map { ($0.lavoro, $0.id) }, uniquingKeysWith: { a, _ in a })
         m.letta = s.letta
-        if let c = s.corso, let id = nomi[c.id] { m.corso = Momento.Corso(atto: SceltaAtto(id: id, n: c.n), progresso: min(1, max(0, c.progresso.isFinite ? c.progresso : 0)), manca: c.manca) }
+        if let c = s.corso, let id = nomi[c.id] { m.corso = Momento.Corso(atto: SceltaAtto(id: id, n: c.n), progresso: min(1, max(0, c.progresso.isFinite ? c.progresso : 0)), manca: c.manca.flatMap { $0 >= 0 && $0 < Direttore.assurdo ? $0 : nil }) }
         m.pronti = (s.pronti ?? []).compactMap { x in nomi[x.id].map { SceltaAtto(id: $0, n: x.n) } }
         m.guasti = (s.guasti ?? []).compactMap { x in nomi[x.id].map { Momento.Guasto(atto: SceltaAtto(id: $0, n: x.n), rev: x.rev, perche: x.perche) } }
         return m
@@ -248,7 +248,7 @@ final class LavoriInsieme {
     /// Esito del confronto di un fotogramma (vedi `ProvaUguali.giudicaAtto`). Diverso: il file si butta e l'atto lo rifa' il telefono.
     func confrontato(_ s: SceltaAtto, _ e: ProvaUguali.Esito, ora: Date = Date()) {
         guard let v = d.video(s.id) else { return }
-        diario(String(format: "Atto %d del Mac: %@ (%.2f su 255, %.1f%% dei riquadri)", s.n + 1, e.ok ? "uguale al telefono" : "diverso, lo rifa' il telefono", e.media, e.riquadri * 100))
+        diario(String(format: "Atto %d del Mac: %@ (%.2f su 255, %.1f%% dei riquadri)", s.n + 1, e.ok ? "va bene" : "diverso, lo rifa' il telefono", e.media, e.riquadri * 100))
         d.confrontato(s, uguale: e.ok, ora: ora)
         if !e.ok { try? fm.removeItem(at: file(v, s.n)) }
         salva()

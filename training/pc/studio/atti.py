@@ -17,8 +17,9 @@ from .fai_atti import nome, quadri
 CASA = HOME / "studio" / "atti"
 LAVORATORE = HERE / "studio" / "fai_atti.py"
 MASSIMO, SCENA_TOTALE, SCENA_FILE = 40_000_000, 600_000_000, 3000      # byte di lavoro.json, byte e numero dei file della pagina
-NOME_FILE = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9_ .@+-]*(/[A-Za-z0-9_][A-Za-z0-9_ .@+-]*)*$")
-ATTO = re.compile(r"^A[0-9]{1,3}$")
+NOME_FILE = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9_ .@+-]*(/[A-Za-z0-9_][A-Za-z0-9_ .@+-]*)*\Z")
+ATTO = re.compile(r"^A[0-9]{1,3}\Z")
+SPAZIO = 500_000_000      # byte che restano liberi sul Mac dopo aver copiato la pagina
 TENTATIVI = 3             # un atto che fa cadere il programma non si riprova all'infinito
 BATTITO = 4               # secondi tra due segni di vita
 VIDEO_VIVO = 15 * 60      # l'elenco fermo da tanto: l'app e' chiusa, l'addestramento puo' ripartire
@@ -237,6 +238,9 @@ class Atti:
                     self._no[i] = time.time() + 60
                     with self.blocco:
                         self.guasti.update({k: (rev, str(e)) for k in lista if k[0] == i})
+                except OSError as e:                  # disco pieno, o il cavo che balbetta: non e' colpa del lavoro, si riprova
+                    log(f"non riesco a prendere gli atti dell'iPhone, riprovo: {e}")
+                    self._no[i] = time.time() + 20
         with self.blocco:
             nuova = rev != self.letta or lista != self.lista
             self.lista = lista
@@ -311,14 +315,16 @@ class Atti:
                 voci = json.loads(await c.leggi(f"atti/scena/{n}/elenco.json", 4_000_000) or b"null")
                 P.serve(isinstance(voci, list) and 1 <= len(voci) <= SCENA_FILE and all(isinstance(v.get("nome"), str) and NOME_FILE.match(v["nome"]) and ".." not in v["nome"] and P.IMPRONTA.match(str(v.get("sha256"))) for v in voci), "elenco dei file")
                 P.serve(hashlib.sha256("".join(f"{v['nome']}\n{int(v['byte'])}\n{v['sha256']}\n" for v in voci).encode()).hexdigest() == n, "impronta dell'elenco")
-                P.serve(sum(int(v["byte"]) for v in voci) <= SCENA_TOTALE, "scena troppo grande")
+                peso = sum(int(v["byte"]) for v in voci)
+                P.serve(peso <= SCENA_TOTALE, "scena troppo grande")
+                P.serve(shutil.disk_usage(HOME).free > peso + SPAZIO, "spazio finito sul Mac")
                 for v in voci:
                     x = await c.leggi(f"atti/scena/{n}/{v['nome']}", int(v["byte"]))
                     P.serve(x is not None and hashlib.sha256(x).hexdigest() == v["sha256"], f"file {v['nome']}")
                     (tmp / v["nome"]).parent.mkdir(parents=True, exist_ok=True)
                     (tmp / v["nome"]).write_bytes(x)
                     await self._battito(c)
-            except (ValueError, TypeError, AttributeError, KeyError) as e:
+            except (ValueError, TypeError, AttributeError, KeyError, OSError) as e:      # OSError: disco pieno, o un nome che qui non si puo' scrivere
                 log(f"pagina 3D dell'app non leggibile ({e}): riprovo tra un minuto")
                 self._no[n] = time.time() + 60
                 shutil.rmtree(tmp, ignore_errors=True)

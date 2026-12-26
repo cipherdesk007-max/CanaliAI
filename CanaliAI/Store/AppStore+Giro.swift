@@ -322,7 +322,10 @@ extension AppStore {
         defer { cartello.togli() }
         p.status = .rendering; p.lastError = nil
         update(p)
-        do { return (p, try await daDisegnare(&p, canale, c, g, s)) } catch {
+        do {
+            let q = try await daDisegnare(&p, canale, c, g, s)      // prima: cambia `p` (durate, firma della voce)
+            return (p, q)
+        } catch {
             modifica(p.id) { $0.status = .draft }
             log("Mac", "non riesco a preparare \(p.youtubeTitle) (\(error.localizedDescription))")
             return nil

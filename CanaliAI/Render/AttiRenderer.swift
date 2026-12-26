@@ -132,7 +132,7 @@ enum UnisciAtti {
     }
 
     /// Il fotogramma `n` di un atto del Mac contro lo stesso fotogramma ridisegnato dal telefono.
-    static func confronta(_ u: URL, _ n: Int, con mio: CVPixelBuffer) async -> ProvaUguali.Esito {
+    static func confronta(_ u: URL, _ n: Int, con mio: CVPixelBuffer, solo: Bool) async -> ProvaUguali.Esito {
         let a = AVURLAsset(url: u)
         guard let t = try? await a.loadTracks(withMediaType: .video).first, let r = try? AVAssetReader(asset: a) else { return ProvaUguali.giudicaAtto(nil) }
         let o = AVAssetReaderTrackOutput(track: t, outputSettings: [kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA])
@@ -141,7 +141,7 @@ enum UnisciAtti {
         var i = 0
         while let b = o.copyNextSampleBuffer() {
             guard let p = CMSampleBufferGetImageBuffer(b) else { continue }
-            if i == n { r.cancelReading(); return ProvaUguali.giudicaAtto(differenza(p, mio)) }
+            if i == n { r.cancelReading(); return ProvaUguali.giudicaAtto(differenza(p, mio), solo: solo) }
             i += 1
         }
         return ProvaUguali.giudicaAtto(nil)

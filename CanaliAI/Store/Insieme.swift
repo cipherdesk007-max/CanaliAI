@@ -108,10 +108,10 @@ final class Insieme: ObservableObject {
             return
         }
         // l'app e' libera: si riprende quello che aspettava. Uno alla volta, e non di continuo se qualcosa non va.
-        // Senza Mac: solo gli Short che erano stati affidati a lui (restano "in lavorazione"); i lunghi aspettano il cavo.
+        // Senza Mac: quello che e' tutto disegnato (manca l'unione) e gli Short che erano stati affidati a lui (restano "in lavorazione"); i lunghi aspettano il cavo.
         for v in lavori.d.coda where !v.prova && !v.fermo && Date().timeIntervalSince(ripreso[v.id] ?? .distantPast) > 300 {
             guard let p = store.projects.first(where: { $0.id.uuidString == v.id }), p.status != .failed, !affidati.contains(p.id),
-                  m.vivo || !v.vuoleIlMac && p.status == .rendering else { continue }
+                  m.vivo || v.finito || !v.vuoleIlMac && p.status == .rendering else { continue }
             ripreso[v.id] = Date()
             Task { await store.render(p) }
             return
@@ -273,7 +273,7 @@ final class Insieme: ObservableObject {
             if v.finito, v.daProvare.isEmpty { return note }
             if let q = lavori.d.video(ProvaUguali.id), id != ProvaUguali.id { await guardaProva(q) }
             var m = momento()
-            if v.vuoleIlMac || v.prova, !m.vivo { throw AspettaMac(motivo: motivo) }
+            if v.vuoleIlMac && !v.finito || v.prova, !m.vivo { throw AspettaMac(motivo: motivo) }
             if v.prova, v.atti.contains(where: { $0.noMac >= 2 }) { return note }
             if uguali == nil, m.vivo, !v.soloTelefono, id != ProvaUguali.id { try? mettiProva() }
             // col Mac al lavoro il telefono caldo o scarico si riposa; se il Mac non prende niente, dopo un po' lavora lo stesso
@@ -327,7 +327,7 @@ final class Insieme: ObservableObject {
             let (g, l) = try await apriGiro(v)
             g.dici("Controllo che il Mac disegni uguale: non chiudere l'app")
             let mio = try await g.fotogramma(a.da + q, atto: l.atti.first { $0.n == a.n }?.id ?? "")
-            lavori.confrontato(SceltaAtto(id: v.id, n: a.n), await UnisciAtti.confronta(lavori.file(v, a.n), q, con: mio))
+            lavori.confrontato(SceltaAtto(id: v.id, n: a.n), await UnisciAtti.confronta(lavori.file(v, a.n), q, con: mio, solo: v.padrone == .mac))
         } catch {
             chiudiPagina()
             guard !(error is CancellationError), !Task.isCancelled, PrimoPiano.uscite != uscite else { throw error }
@@ -488,7 +488,12 @@ final class Insieme: ObservableObject {
     }
     private func prepara(_ progetto: VideoProject, store: AppStore) async -> Bool {
         if progetto.giro == true {
-            guard let (p, q) = await store.preparaGiro(progetto), (try? metti(p, q)) != nil else { return false }
+            guard let (p, q) = await store.preparaGiro(progetto) else { return false }
+            do { _ = try metti(p, q) } catch {          // spazio finito, di solito: il video torna com'era, non resta "in lavorazione"
+                store.modifica(p.id) { $0.status = .draft }
+                store.log("Mac", "non riesco a preparare \(p.youtubeTitle) (\(error.localizedDescription))")
+                return false
+            }
             affidati.append(p.id)
             store.log("Mac", "testo, voce e figure pronti, comincia il Mac: \(p.youtubeTitle)")
             return true
@@ -530,10 +535,13 @@ final class Insieme: ObservableObject {
     }
     /// "Manda al Mac i video gia' scritti". Restituisce quanti ne prende.
     func mettiInCoda(_ progetti: [VideoProject], store: AppStore) -> Int {
-        let posto = max(0, CodaMac.massimo - lavori.d.coda.count), presi = Array(progetti.filter(CodaMac.adatto).prefix(posto))
+        let posto = max(0, CodaMac.massimo - lavori.d.coda.count), conosce = macAtti?.giro == true
+        // uno Short spiegato, se il programma del Mac e' vecchio, lo farebbe comunque il telefono: non si promette
+        let presi = Array(progetti.filter { CodaMac.adatto($0) && (conosce || $0.giro != true) }.prefix(posto))
         guard macPuo, !presi.isEmpty else { return 0 }
         Task {
             for var p in presi {
+                if p.giro == true { _ = try? await RitmoVivo.pronto() }     // figure e voce scaldano: telefono caldo o scarico, si aspetta
                 while store.working { try? await Task.sleep(nanoseconds: 1_000_000_000) }
                 p.soloAMano = true       // promesso nella schermata: non va mai online da solo
                 if await prepara(p, store: store) { affidati.removeAll { $0 == p.id } }     // li finisce `batti`, quando l'app e' libera

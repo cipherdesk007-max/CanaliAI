@@ -204,6 +204,52 @@ class Insieme(Base):
         with self.assertRaises(protocollo.NonValido):
             atti.valida(b'{"v":1', "x")
 
+    def test_nomi_con_a_capo(self):
+        """`$` in Python accetta un a capo in fondo: un nome cosi' non deve passare."""
+        from studio import atti, protocollo as P
+        for r, n in ((P.ID, str(uuid.uuid4()).upper()), (P.IMPRONTA, "a" * 64), (P.COLORE, "#a0b1c2"), (atti.NOME_FILE, "index.html"), (atti.ATTO, "A1")):
+            self.assertTrue(r.match(n)); self.assertFalse(r.match(n + "\n"), n)
+
+    def test_disco_del_mac_pieno(self):
+        """La pagina 3D non ci sta: il collegamento resta su, il Mac dice perche', e quando c'e' posto si va avanti da soli."""
+        self.env["PROVA_DISCO_PIENO"] = str(self.home / "pieno")
+        (self.home / "pieno").write_text("x")
+        self.finto(pausa=0.02); self.cavo(collegato=True); self.parti()
+        i = self.giro()
+        self.elenco((i, 3))
+        self.aspetta(lambda: self.righe("No space left"), "lo dice", 30)
+        time.sleep(4)
+        self.assertEqual(self.righe("problema col telefono"), 0, "il collegamento non cade")
+        self.assertLessEqual(self.righe("pagina 3D dell'app non leggibile"), 1, "e non ritenta ogni secondo")
+        self.assertFalse(list((self.home / "studio/atti").glob(".*")), "niente copie a meta' sul disco pieno")
+        self.assertEqual(self.disegnati(), [])
+        (self.home / "pieno").unlink()
+        self.aspetta(self.arrivato(i, 3), "c'e' posto: riparte da solo", 80)
+
+    def test_due_short_in_coda(self):
+        self.finto(pausa=0.05); self.cavo(collegato=True); self.parti()
+        a, b = self.giro(), self.giro()
+        self.elenco((a, 3), (b, 3), (b, 2))
+        for i, n in ((a, 3), (b, 3), (b, 2)):
+            d = self.aspetta(self.arrivato(i, n), f"atto {n}")
+            self.assertEqual((d / "atto.mp4").read_text(), f"mac {i} {n}", "ogni atto al suo video")
+        shutil.rmtree(self.at / a); self.elenco((b, 1))                  # il primo e' finito: l'altro non ne risente
+        self.aspetta(self.arrivato(b, 1), "l'altro va avanti")
+        self.assertEqual(len(self.disegnati()), 4)
+
+    def test_cavo_che_va_e_viene(self):
+        self.finto(pausa=0.12); self.cavo(collegato=True); self.parti()
+        i = self.giro()
+        self.elenco(*[(i, n) for n in (3, 2, 1, 0)])
+        self.aspetta(self.corso(i, 3), "comincia")
+        for k in range(6):
+            self.cavo(collegato=False); time.sleep(0.4 + 0.3 * (k % 3)); self.cavo(collegato=True); time.sleep(0.9)
+        for n in range(4):
+            d = self.aspetta(self.arrivato(i, n), f"atto {n}", 60)
+            e = json.loads((d / "esito.json").read_text())
+            self.assertEqual(e["sha256"], SHA((d / "atto.mp4").read_bytes()))
+        self.assertEqual(sorted(self.disegnati()), [f"{i}/{n}" for n in range(4)], "niente rifatto")
+
     def test_addestramento_in_pausa(self):
         self.finto(pausa=0.2); self.esempi(12); self.cavo(collegato=True); self.parti()
         self.aspetta(self.fase("addestro"), "addestramento partito")

@@ -143,6 +143,8 @@ struct Direttore: Codable {
     static let bloccato: TimeInterval = 10 * 60
     /// Il Mac e' vivo ma non comincia quello che ha in mano (non legge gli elenchi, o fa altro).
     static let inerte: TimeInterval = 3 * 60
+    /// Secondi oltre i quali un numero arrivato dal cavo e' sbagliato di sicuro.
+    static let assurdo: Double = 1e6
     /// Dopo questi errori di fila il Mac riposa un po'.
     static let erroriMax = 3, riposo: TimeInterval = 10 * 60
 
@@ -170,7 +172,18 @@ struct Direttore: Codable {
             return []
         }
         coda[i].fermo = false
-        if coda[i].impronta == v.impronta { return [] }
+        if coda[i].impronta == v.impronta {
+            // stesso video, ma intanto il programma del Mac e' stato aggiornato (o e' tornato a una versione che non lo conosce)
+            if coda[i].soloTelefono != v.soloTelefono {
+                coda[i].soloTelefono = v.soloTelefono
+                if v.soloTelefono {
+                    if coda[i].padrone == .mac, !coda[i].finito { daCapo(i) }
+                    for k in coda[i].atti.indices where [.mac, .tolto].contains(coda[i].atti[k].stato) { libera(i, k) }
+                }
+                riscrivi = true
+            }
+            return []
+        }
         let via = coda[i].lavoro
         var n = v
         n.arrivato = coda[i].arrivato
@@ -221,7 +234,7 @@ struct Direttore: Codable {
         coda[i].atti[k].stato = .fatto
         coda[i].atti[k].di = m
         coda[i].atti[k].provato = nil
-        if let sec = secondi, sec > 0, coda[i].atti[k].quadri > 20 {
+        if let sec = secondi, sec > 0, sec < Self.assurdo, coda[i].atti[k].quadri > 20 {
             let ms = sec * 1000 / Double(coda[i].atti[k].quadri)
             if m == .telefono { msTelefono = msTelefono.map { $0 * 0.6 + ms * 0.4 } ?? ms } else { msMac = msMac.map { $0 * 0.6 + ms * 0.4 } ?? ms }
         }
@@ -290,7 +303,12 @@ struct Direttore: Codable {
     /// Senza questo passo un video cominciato in due non lo potrebbe finire nessuno.
     private mutating func accorda(_ uguali: Bool?) {
         for i in coda.indices where !coda[i].prova && !coda[i].finito {
-            if uguali == true { coda[i].padrone = nil; continue }
+            if uguali == true {
+                // gli atti di un video tutto del Mac sono passati con un confronto largo: per stare con quelli del telefono si riguardano
+                if coda[i].padrone == .mac { for k in coda[i].atti.indices { coda[i].atti[k].provato = nil } }
+                coda[i].padrone = nil
+                continue
+            }
             guard coda[i].padrone == nil, !coda[i].tiene(.telefono), !coda[i].tiene(.mac), coda[i].fatti > 0, !uniti(coda[i], uguali) else { continue }
             func di(_ m: Macchina) -> Int { coda[i].atti.reduce(0) { $0 + ($1.stato == .fatto && $1.di == m ? $1.quadri : 0) } }
             let chi: Macchina = di(.mac) > di(.telefono) ? .mac : .telefono
@@ -484,7 +502,7 @@ struct Direttore: Codable {
     // MARK: quanto manca
 
     /// Il Mac dice la sua velocita' prima di aver fatto un atto vero.
-    mutating func misuraMac(_ ms: Double?) { if msMac == nil, let ms, ms > 0 { msMac = ms } }
+    mutating func misuraMac(_ ms: Double?) { if msMac == nil, let ms, ms > 0, ms < Self.assurdo { msMac = ms } }
 
     /// Secondi alla fine di questo video, davanti compresi. nil = non si sa ancora.
     func manca(_ id: String, _ m: Momento) -> Double? {
@@ -519,7 +537,7 @@ extension Direttore {
         if let s = m.pronti.first { return (t, "manda \(atto(s)) al telefono") }
         return (t, lista.first.map { "sta per disegnare " + atto($0) } ?? "libero")
     }
-    static func tempo(_ s: Double) -> String { s < 90 ? "manca circa un minuto" : "mancano circa \(Int((s / 60).rounded(.up))) minuti" }
+    static func tempo(_ s: Double) -> String { s < 90 ? "manca circa un minuto" : s < assurdo ? "mancano circa \(Int((s / 60).rounded(.up))) minuti" : "non si sa quanto manca" }
 
     /// La frase sotto ogni video della coda.
     func frase(_ v: VideoInCoda, _ m: Momento) -> String {
