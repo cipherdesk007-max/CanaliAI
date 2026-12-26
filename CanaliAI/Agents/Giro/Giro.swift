@@ -109,6 +109,11 @@ struct Giro: Sendable {
         else if conferma < 0.5, premessa.map({ $0.0.hasPrefix("si") && prova != nil && Grounding.support(l.domanda, prova!.title + " " + prova!.text) >= Grounding.minSupport }) != true {
             throw ErroreGiro.senzaFatti("Nelle fonti non trovo conferma di quello che chiede la domanda \"\(l.domanda)\". Prova a scriverla in un altro modo.")
         }
+        // una frase della fonte che il modello ha saltato e' gia' un fatto: diventa una scheda a parole, uguale alla fonte
+        for (k, f) in fonti.enumerated() where buone.count < 8 && !f.text.contains(where: \.isNumber) && !buone.contains(where: { $0.citazione == f.text }) {
+            guard let id = (1...20).map({ "S\($0)" }).first(where: { i in !buone.contains { $0.id == i } }) else { break }
+            var x = LettoreFatti.aParole(id, f); x.fonte = k; buone.append(x)
+        }
         l.schede = buone
         await log("Notaio", "\(buone.count) schede: " + buone.map(\.riga).joined(separator: " / "))
     }
@@ -134,7 +139,7 @@ struct Giro: Sendable {
     private func spiegatore(_ l: inout Lavoro) async throws {
         let schede = l.schede ?? [], nomi = catalogo.adatti(l.domanda + " " + l.fonti.map(\.titolo).joined(separator: " "))
         let vedo = nomi.compactMap { catalogo.costruttori[$0] }.map { $0.dice + ": " + $0.parti.values.map(\.dice).sorted().joined(separator: ", ") }.joined(separator: "; ")
-        var base = "Domanda: \(l.domanda)\n" + (l.premessa.map { $0 + "\n" } ?? "") + "Schede:\n" + schede.map { $0.riga + ($0.valore == nil ? " (\($0.citazione))" : "") }.joined(separator: "\n")
+        var base = "Domanda: \(l.domanda)\n" + (l.premessa.map { $0 + "\n" } ?? "") + "Schede:\n" + schede.map(\.perChiScrive).joined(separator: "\n")
         base += "\nIn 3D sappiamo mostrare: \(vedo)."
         func leggi(_ raw: String) -> Spiegazione.Letta { Spiegazione.leggi(raw, schede: schede) { prova($0, $1, l) } }
         var x = leggi(try await chiedi("Spiegatore", Self.spiegatoreSystem, base + "\n\nScrivi la spiegazione.", TettoGiro.spiegatore))
@@ -230,11 +235,11 @@ struct Giro: Sendable {
         }.joined(separator: "\n\n")
     }
 
-    /// I costruttori per questa storia: prima quelli della cosa da vedere, massimo tre.
+    /// I costruttori per questa storia: prima quelli della cosa da vedere, massimo due: un elenco lungo confonde.
     func costruttori(_ l: Lavoro) -> [String] {
         let s = l.spiegazione
         let a = catalogo.adatti(l.domanda + " " + (s?.mostra ?? []).joined(separator: " ")), b = catalogo.adatti((s?.anelli.map(\.testo) ?? []).joined(separator: " ")) + catalogo.adatti(l.fonti.map(\.titolo).joined(separator: " "))
-        return Array((a + b).reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }.prefix(3))
+        return Array((a + b).reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }.prefix(2))
     }
     func soggetti(_ l: Lavoro) -> Compilatore.Soggetti {
         let s = l.spiegazione
@@ -243,7 +248,7 @@ struct Giro: Sendable {
     func richiestaAutore(_ l: Lavoro) -> String {
         let s = l.spiegazione, schede = l.schede ?? []
         return "Domanda: \(l.domanda)\nRisposta: \(s?.risposta ?? "")\nSpiegazione:\n" + (s?.anelli.enumerated().map { "\($0 + 1) \($1.testo) | \($1.fatti.joined(separator: " "))" } ?? []).joined(separator: "\n")
-            + "\nSchede:\n" + schede.map(\.riga).joined(separator: "\n") + "\n\nELENCO DI QUELLO CHE SI PUO' MOSTRARE\n" + elenco(soggetti(l)) + regole
+            + "\nSchede:\n" + schede.map(\.perChiScrive).joined(separator: "\n") + "\n\nELENCO DI QUELLO CHE SI PUO' MOSTRARE\n" + elenco(soggetti(l)) + regole
     }
 
     private func autore(_ l: inout Lavoro, salva: @Sendable (Lavoro) async throws -> Void) async throws {
@@ -277,6 +282,15 @@ struct Giro: Sendable {
                 righe += RigaCopione.copione(raw).filter { !gia.contains(ScriptParser.fold($0.testo)) }
                 e = compila(righe)
                 continue
+            }
+            // tante immagini sbagliate insieme: rifarle col modello costa minuti e spesso le sbaglia ancora, le mette il codice
+            if e.bloccanti.filter({ x in x.riga.map { isImmagine(righe[$0]) } ?? false }).count > 3 {
+                for _ in 0..<20 {
+                    var fatto = false
+                    for x in e.bloccanti { if let i = x.riga, let m = conRipiego(righe, i, x.errore, e.bloccanti.count, compila, { comp.ripieghi($0, sog) }) { righe = m.righe; fatto = true; break } }
+                    if !fatto { break }
+                    e = compila(righe)
+                }
             }
             var rotte: [Int: [String]] = [:]
             for x in e.bloccanti { if let r = x.riga { rotte[r, default: []].append(x.errore.messaggio.isEmpty ? x.errore.codice : x.errore.messaggio) } }
@@ -343,17 +357,7 @@ struct Giro: Sendable {
             }
             let perche = e.bloccanti.first { $0.riga == i }!.errore
             if perche.codice == "costruttore_ignoto" { throw ErroreGiro.nonSo(perche.messaggio) }
-            // un'immagine sbagliata o mancante: si mostra la parte di cui parla la frase
-            let manca = perche.codice == "manca_immagine"
-            if manca || (!isAtto(righe[i]) && isImmagine(righe[i])), let f = righe[...i].last(where: { if case .frase = $0.tipo { true } else { false } }), case .frase(let t, _) = f.tipo {
-                var meglio: [RigaCopione]?
-                for x in ripieghi(t).prefix(14) {
-                    var prova = righe
-                    if manca { prova.insert(x, at: i + 1) } else { if righe.contains(where: { $0.testo == x.testo }) { continue }; prova[i] = x }
-                    if compila(prova).bloccanti.count < e.bloccanti.count { meglio = prova; break }
-                }
-                if let m = meglio { note.append("immagine messa dal codice (\(perche.messaggio.prefix(80))): \(m[manca ? i + 1 : i].testo)"); righe = m; continue }
-            }
+            if let m = conRipiego(righe, i, perche, e.bloccanti.count, compila, ripieghi) { note.append("immagine messa dal codice (\(perche.messaggio.prefix(80))): \(m.nuova)"); righe = m.righe; continue }
             var via = righe; via.remove(at: i)
             if case .frase = righe[i].tipo { while i < via.count, isImmagine(via[i]) { via.remove(at: i) } }      // via anche le sue immagini
             // un atto rimasto senza frasi va via con loro
@@ -367,6 +371,17 @@ struct Giro: Sendable {
             righe = via
         }
         throw ErroreGiro.nonRiuscito("Il copione aveva troppe righe sbagliate. Riprova.")
+    }
+    /// Un'immagine sbagliata o mancante: si mostra la parte di cui parla la frase.
+    private func conRipiego(_ righe: [RigaCopione], _ i: Int, _ perche: ErroreScena, _ guai: Int, _ compila: ([RigaCopione]) -> Compilatore.Esito, _ ripieghi: (String) -> [RigaCopione]) -> (righe: [RigaCopione], nuova: String)? {
+        let manca = perche.codice == "manca_immagine"
+        guard manca || isImmagine(righe[i]), let f = righe[...i].last(where: { if case .frase = $0.tipo { true } else { false } }), case .frase(let t, _) = f.tipo else { return nil }
+        for x in ripieghi(t).prefix(14) where !righe.contains(where: { $0.testo == x.testo }) {
+            var prova = righe
+            if manca { prova.insert(x, at: i + 1) } else { prova[i] = x }
+            if compila(prova).bloccanti.count < guai { return (prova, x.testo) }
+        }
+        return nil
     }
     private func isAtto(_ r: RigaCopione) -> Bool { r.testo.range(of: #"^A\d"#, options: .regularExpression) != nil }
     private func isImmagine(_ r: RigaCopione) -> Bool { r.testo.range(of: #"^[AF]\d"#, options: .regularExpression) == nil }

@@ -15,6 +15,8 @@ struct SchedaFatto: Codable, Hashable, Sendable, Identifiable {
     var scritto: String { valore.map { Numeri.conUnita($0, decimali, unita) } ?? "" }
     /// Una riga per i prompt.
     var riga: String { "\(id) | \(soggetto) | \(proprieta)" + (valore == nil ? "" : " | \(scritto)") + (condizione.isEmpty ? "" : " | \(condizione)") }
+    /// Per lo Spiegatore e l'Autore: un fatto a parole e' la frase intera della fonte, non il riassunto in due parole che perde il motivo.
+    var perChiScrive: String { valore == nil && !citazione.isEmpty ? "\(id) | \(citazione)" : riga }
     var perLaScena: Scena.Fatto? {
         guard let valore else { return nil }
         let s = String(soggetto.prefix(80)), p = String(proprieta.prefix(80)), u = String(unita.prefix(24))
@@ -41,6 +43,10 @@ enum LettoreFatti {
         var t = s.replacingOccurrences(of: "**", with: "").replacingOccurrences(of: "`", with: "").trimmingCharacters(in: .whitespaces)
         t = t.replacingOccurrences(of: #"^(?:[-•*]\s+|\|\s*)"#, with: "", options: .regularExpression)
         return t.hasSuffix("|") ? String(t.dropLast()).trimmingCharacters(in: .whitespaces) : t
+    }
+    /// La frase della fonte presa cosi' com'e'.
+    static func aParole(_ id: String, _ f: Grounding.Fact) -> SchedaFatto {
+        .init(id: id, soggetto: Grounding.keywords(f.text).first ?? f.title, proprieta: "dalla fonte", citazione: f.text, sito: f.url, titolo: f.title)
     }
     static func campi(_ r: String) -> [String] { r.split(separator: "|", omittingEmptySubsequences: false).map { $0.trimmingCharacters(in: .whitespaces) } }
 
