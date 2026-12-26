@@ -76,7 +76,8 @@ enum Frasi {
         guard let nome = ScriptParser.words(String(f[r.upperBound...])).first, let prima else { return true }
         let detto = ScriptParser.words(prima).contains { ScriptParser.sameWord($0, nome) }
         let delTesto = nome.range(of: #"^(?:osservazion[ei]|stud[io]+|ricerc\w+|teori[ae]|scopert[ae]|definizion[ei]|voce|voci|articol[oi]|test[oi]|fras[ei]|figur[ae]|immagin[ei]|tabell[ae]|sezion[ei]|elenc\w+|notizi[ae]|affermazion[ei]|informazion[ei]|spiegazion[ei]|esperiment[oi]|ipotesi|dat[oi]|citazion[ei]|ultim[oaie])$"#, options: .regularExpression) != nil
-        return !detto && (delTesto || dopoTaglio)
+        // "Tale forza..." subito dopo la domanda: quale?
+        return !detto && (delTesto || dopoTaglio || prima.hasSuffix("?"))
     }
     /// Parole che non spiegano: complimenti all'argomento, promesse, o solo la domanda detta di nuovo.
     static func riempitivo(_ t: String, domanda: String) -> Bool {
@@ -87,12 +88,14 @@ enum Frasi {
         let q = ScriptParser.content(domanda), w = ScriptParser.content(t)
         return w.count < 6 && !w.isEmpty && w.allSatisfy { x in q.contains { ScriptParser.sameWord($0, x) } }
     }
-    /// L'ultima frase torna sulla domanda o dice la risposta dello Spiegatore.
-    static func risponde(_ ultima: String, domanda: String, risposta: String) -> Bool {
-        let w = ScriptParser.content(ultima)
-        func quante(_ t: [String]) -> Int { Set(t).filter { k in w.contains { ScriptParser.sameWord(k, $0) } }.count }
-        let q = Grounding.keywords(domanda), r = ScriptParser.content(risposta)
-        return !ultima.hasSuffix("?") && (quante(q) * 2 >= max(1, q.count) || (quante(q) > 0 && quante(r) > 1) || (!r.isEmpty && quante(r) * 5 >= Set(r).count * 2))
+    /// Dice la risposta dello Spiegatore (almeno un terzo delle sue parole, senza quelle della domanda), o torna sulla domanda dicendo un motivo.
+    static func risponde(_ frase: String, domanda: String, risposta: String) -> Bool {
+        guard !frase.hasSuffix("?") else { return false }
+        let w = ScriptParser.content(frase), q = Set(Grounding.keywords(domanda)), dq = ScriptParser.content(domanda)
+        func quante(_ t: Set<String>) -> Int { t.filter { k in w.contains { ScriptParser.sameWord(k, $0) } }.count }
+        let sue = Set(ScriptParser.content(risposta)).filter { k in !dq.contains { ScriptParser.sameWord(k, $0) } }
+        if !sue.isEmpty, quante(sue) * 3 >= sue.count { return true }
+        return quante(q) * 2 >= max(1, q.count) && ScriptParser.fold(frase).range(of: #"\b(?:perche|per questo|cosi|ecco|quindi|grazie a|serve|servono|a causa|dovut\w+|insomma|permett\w+)\b"#, options: .regularExpression) != nil
     }
     /// Le parole da cercare nel vocabolario: minuscole, senza cifre e che nella fonte non ci sono.
     static func daCercare(_ t: String, fonte: String) -> [String] {

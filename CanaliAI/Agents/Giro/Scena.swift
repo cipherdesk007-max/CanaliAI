@@ -160,10 +160,21 @@ struct Catalogo: Codable, Sendable {
 
     // MARK: che cosa si sa mostrare
 
+    /// La stessa cosa, al singolare o al plurale. Piu' severo di sameWord: per lui "mare" e "marte", "luna" e "lungo" sono uguali, e uscirebbe un'immagine che non c'entra.
+    static func nomina(_ a: String, _ b: String) -> Bool {
+        if a == b { return true }
+        guard min(a.count, b.count) >= 3, !["solo", "sola", "soli"].contains(a), !["solo", "sola", "soli"].contains(b) else { return false }
+        let r = a.dropLast(), q = b.dropLast()
+        if r == q, "aeio".contains(a.last!), "aeio".contains(b.last!) { return true }                       // foglia, foglie
+        if (a.hasSuffix("i") && a == q) || (b.hasSuffix("i") && b == r) || a + "no" == b || b + "no" == a { return true }   // occhi, occhio; gira, girano
+        if zip(a, b).prefix(while: { $0.0 == $0.1 }).count >= 5, abs(a.count - b.count) <= 3 { return true }
+        return (a.hasSuffix("iamo") || b.hasSuffix("iamo")) && ScriptParser.sameWord(a, b)                   // sudiamo, sudore
+    }
+
     /// I costruttori pronti che c'entrano con queste parole, dal piu' vicino.
     func adatti(_ testo: String) -> [String] {
         let w = ScriptParser.content(testo)
-        func c_e(_ p: String) -> Bool { w.contains { ScriptParser.sameWord(p, $0) } }
+        func c_e(_ p: String) -> Bool { w.contains { Self.nomina(p, $0) } }
         var voti: [(nome: String, punti: Int)] = []
         for n in pronti {
             guard let c = costruttori[n] else { continue }

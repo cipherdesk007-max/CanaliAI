@@ -22,7 +22,8 @@ extension Giro {
     /// La fonte dice "dovrebbero", la frase dice "faranno": un'ipotesi raccontata come certa.
     static func troppoSicura(_ frase: String, _ fonte: String) -> Bool {
         func c(_ t: String) -> Bool { ScriptParser.fold(t).range(of: forse, options: .regularExpression) != nil }
-        return !dice(frase).isEmpty && c(fonte) && !c(frase)
+        // "come potrebbe suggerire un'analisi superficiale" non e' un dubbio della fonte
+        return !dice(frase).isEmpty && c(ScriptParser.fold(fonte).replacingOccurrences(of: #"\bcome (?:potrebbe|si potrebbe|puo) \w+"#, with: "", options: .regularExpression)) && !c(frase)
     }
     /// La frase usa il contrario di quello che dice la fonte: "piu' pressione" quando la fonte dice solo "meno". nil = niente da dire.
     static func rovesciata(_ frase: String, _ fonte: String) -> String? {
@@ -120,7 +121,7 @@ extension Giro {
         if F[0].testo.hasSuffix("?"), Self.giaDetto(l.domanda, F[0].testo) < 0.7, Frasi.parole(domanda) <= ControlloScena.paroleGancio { F[0] = .init(testo: domanda, citate: []) }
         // il modello ha chiuso con altro: si aggiunge la risposta dello Spiegatore, che poi passa gli stessi controlli delle altre
         let ris = l.spiegazione?.risposta ?? ""
-        if !Frasi.risponde(F[F.count - 1].testo, domanda: l.domanda, risposta: ris), (6...ControlloScena.paroleFrase).contains(Frasi.parole(ris)), !F.contains(where: { Frasi.stessa($0.testo, ris) }) {
+        if !Frasi.risponde(F[F.count - 1].testo, domanda: l.domanda, risposta: ris), (6...ControlloScena.paroleFrase).contains(Frasi.parole(ris)), !F.contains(where: { Frasi.stessa($0.testo, ris) || Self.giaDetto(ris, $0.testo) >= 0.8 }) {
             F.append(.init(testo: ris, citate: prova(ris, [], l).schede)); await log("Autore", "mancava la risposta, aggiunta in fondo: \(ris)")
         }
         let copia = l
@@ -133,13 +134,20 @@ extension Giro {
             if i > 1, (1..<i).contains(where: { Frasi.stessa(F[$0].testo, f.testo) }) { return (.init(perche: "ripete un'idea gia' detta", grave: true), p.schede) }
             return (p.problema.map { .init(perche: $0, grave: p.certo) }, p.schede)
         }
+        /// La frase controllata dal codice, gia' col "probabilmente" se la fonte lo dice come ipotesi.
+        func prudente(_ F: inout [FraseDetta], _ i: Int, _ ignote: Set<String>) -> Guaio? {
+            var (g, ids) = codice(F, i, ignote)
+            let t = conForse(F[i].testo, ids, copia)
+            if t != F[i].testo { F[i].testo = t; F[i].citate = ids; (g, ids) = codice(F, i, ignote) }
+            F[i].citate = ids
+            return g
+        }
         func durata(_ F: [FraseDetta]) -> Double { TempiScena.stima("x", F.map { .init(id: "F", testo: $0.testo, detto: Unita.detto($0.testo), fatti: []) }).durata }
 
         var ignote = await sconosciute(F.map(\.testo), l), no: [String: Guaio] = [:]
         for i in F.indices {
-            let (g, ids) = codice(F, i, ignote)
-            F[i].citate = ids; F[i].testo = conForse(Grounding.accents(F[i].testo), ids, l)
-            no["F\(i + 1)"] = g
+            F[i].testo = Grounding.accents(F[i].testo)
+            no["F\(i + 1)"] = prudente(&F, i, ignote)
         }
         let daVedere = F.enumerated().map { (id: "F\($0 + 1)", f: $1) }.filter { !Self.dice($0.f.testo).isEmpty && no[$0.id]?.grave != true }
         for (id, p) in try await confronta(daVedere, l) { no[id] = .init(perche: p, grave: true) }
@@ -159,10 +167,9 @@ extension Giro {
             var nuove: [(id: String, f: FraseDetta)] = []
             for (i, f) in rifatte.sorted(by: { $0.key < $1.key }) {
                 var G = F; G[i] = f
-                let (g, ids) = codice(G, i, ignote)
+                let g = prudente(&G, i, ignote)
                 // riscritta ma ancora sbagliata: resta quella di prima, col suo guaio
-                if g?.grave == true || G.indices.contains(where: { $0 != i && $0 > 0 && Frasi.stessa(G[$0].testo, f.testo) }) { continue }
-                G[i].citate = ids; G[i].testo = conForse(f.testo, ids, l)
+                if g?.grave == true || G.indices.contains(where: { $0 != i && $0 > 0 && (Frasi.stessa(G[$0].testo, f.testo) || Self.giaDetto(f.testo, G[$0].testo) >= 0.8) }) { continue }
                 nuove.append(("F\(i + 1)", G[i])); F = G; no["F\(i + 1)"] = g
             }
             for (id, p) in try await confronta(nuove, l) { no[id] = .init(perche: p, grave: true) }
@@ -184,7 +191,7 @@ extension Giro {
             l.note.append("tolta perche' il video era troppo lungo: \(F[k].testo)")
             F.remove(at: k); F[k].testo = Frasi.sciolta(F[k].testo)
         }
-        if !Frasi.risponde(F[F.count - 1].testo, domanda: l.domanda, risposta: ris), F[F.count - 1].dubbio == nil { F[F.count - 1].dubbio = "non e' chiaro se risponde alla domanda" }
+        if !F.dropFirst().contains(where: { Frasi.risponde($0.testo, domanda: l.domanda, risposta: ris) }), F[F.count - 1].dubbio == nil { F[F.count - 1].dubbio = "non e' chiaro se risponde alla domanda" }
         let d = durata(F)
         guard d >= ControlloScena.durate.lowerBound else { throw ErroreGiro.nonRiuscito("Le frasi sicure bastano solo per \(Int(d)) secondi: ne servono almeno \(Int(ControlloScena.durate.lowerBound)). Non riempio con cose che non so: prova una domanda piu' ricca.") }
         l.frasi = F

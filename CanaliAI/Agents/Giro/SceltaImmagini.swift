@@ -21,7 +21,7 @@ extension Giro {
     func opzioni(_ frase: String, _ sog: Compilatore.Soggetti, domanda: Set<String>) -> [Opzione] {
         let parole = ControlloScena.taglia(frase).filter { !ScriptParser.content($0).isEmpty }
         func pulita(_ p: String) -> String { ScriptParser.fold(p).replacingOccurrences(of: "buco", with: "foro").filter { $0.isLetter || $0.isNumber } }
-        func trova(_ nomi: [String]) -> [String] { parole.filter { p in nomi.contains { ScriptParser.sameWord(ScriptParser.fold($0), pulita(p)) } } }
+        func trova(_ nomi: [String]) -> [String] { parole.filter { p in nomi.contains { Catalogo.nomina(ScriptParser.fold($0), pulita(p)) } } }
         func vuota(_ w: String) -> Bool { ["tutto", "soggetto", "nome", "dato", "modello", "insieme"].contains(w) }
         var out: [Opzione] = []
         let comp = Compilatore(catalogo)
@@ -134,7 +134,7 @@ extension Compilatore {
         let w = ScriptParser.content(frase), nega = ScriptParser.words(frase).contains { ["non", "senza", "mai", "invece"].contains($0) }
         func puo(_ e: String) -> Bool { q?.eventi[e].map { !$0.values.contains(where: \.obbligatorio) } ?? false }
         // un verbo negato, o un evento che vuole altri dati, non si mostra: farebbe vedere il contrario o una cosa inventata
-        let detti = soloCamera || nega ? [] : (q?.eventi.keys.sorted() ?? []).filter { e in catalogo.eventi[e]?.tipo == "stato" && w.contains { ScriptParser.sameWord(e, $0) } }
+        let detti = soloCamera || nega ? [] : (q?.eventi.keys.sorted() ?? []).filter { e in catalogo.eventi[e]?.tipo == "stato" && w.contains { Catalogo.nomina(ScriptParser.fold(e), $0) } }
         return (detti + (soloCamera ? [] : ["accende"]) + ["avvicina", "allontana", "sorvola"]).filter(puo)
     }
     /// Un'immagine semplice e sicura: l'evento che la frase dice, se quella parte lo sa fare, se no si accende o si guarda da vicino. Mai due volte di fila la stessa.
