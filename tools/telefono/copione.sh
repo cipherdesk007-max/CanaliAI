@@ -5,6 +5,21 @@ set -e
 cd "$(dirname "$0")/../.."
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 python3 tools/telefono/prova_aggiornamento.py
+# le schede che la prova apre ci sono davvero nell'app, e i passi attesi sono quelli che la prova fa
+python3 - <<'P'
+import re, sys
+leggi = lambda f: open(f, encoding="utf-8").read()
+app, prova = leggi("CanaliAI/App/CanaliAIApp.swift"), leggi("tools/telefono/Prova/ProvaTelefono.swift") + leggi("tools/telefono/Prova/Attrezzi.swift")
+ci_sono = set(re.findall(r'tabItem \{ Label\("([^"]+)"', app)) | set(re.findall(r'accessibilityLabel\("([^"]+)"', app))
+usate = set(re.findall(r'\bapri\("([^"]+)"\)', prova)) | set(re.findall(r'\bscheda\("([^"]+)"\)', prova))
+no = sorted(usate - ci_sono)
+viste = "".join(leggi(f) for f in __import__("glob").glob("CanaliAI/Views/*.swift"))
+no += [t for t in re.findall(r'navigationBars\["([^"]+)"\]', prova) if f'navigationTitle("{t}")' not in viste]
+passi, attesi = set(re.findall(r'T\.passo\("([^"]+)"', prova)), leggi("tools/telefono/riassunto.py").split("]")[0]
+no += [f"passo non atteso: {p}" for p in sorted(passi) if f'"{p}"' not in attesi]
+if not usate or no: print("copione: la prova del telefono cerca cose che nell'app non ci sono:", no); sys.exit(1)
+print("copione: schede e pagine della prova ci sono")
+P
 APP=${APP:-$T/app}; bash tools/prove/chat/app.sh "$APP"
 cat > "$T/main.swift" <<'S'
 import Foundation

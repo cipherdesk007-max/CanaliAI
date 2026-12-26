@@ -12,8 +12,8 @@ struct SpazioView: View {
     private var toglibili: [VoceSpazio] { pulizia.voci.filter { $0.classe != .necessario } }
     private var scelti: [VoceSpazio] { toglibili.filter { scelte.contains($0.percorso) } }
     private var notaPersi: String {
-        guard let p = persi.problema else { return "Dopo l'ultima pulizia qualcosa e' cambiato. Rimettendo la copia, quello che c'e' adesso resta anche in File > YT Manager AI." }
-        let copia = persi.rimedio == nil ? "Non ho una copia da rimettere." : "Rimettendo la copia, quello che c'e' adesso resta anche in File > YT Manager AI."
+        guard let p = persi.problema else { return "Dopo l'ultima pulizia qualcosa e' cambiato. Rimettendo la copia, quello che c'e' adesso resta anche in \(Cartella.inFile)." }
+        let copia = persi.rimedio == nil ? "Non ho una copia da rimettere." : "Rimettendo la copia, quello che c'e' adesso resta anche in \(Cartella.inFile)."
         return "Problema trovato: \(p). \(copia)"
     }
     private func peso(_ v: [VoceSpazio]) -> String { Pulizia.leggibile(v.reduce(0) { $0 + $1.byte }) }

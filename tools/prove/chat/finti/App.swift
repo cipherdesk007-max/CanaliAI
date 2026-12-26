@@ -105,6 +105,7 @@ enum Keychain {
     init() {}
     @Published var channels: [Channel] = []
     @Published var projects: [VideoProject] = []
+    func togliGiro(_ id: UUID) {}
     @Published var busy: String? = nil
     @Published var autopilotRunning = false
     @Published var autopilotRiposa = false

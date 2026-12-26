@@ -164,7 +164,11 @@ struct StorageCleaner: Sendable {
             case Self.setupVecchio: out.append(voce(p, .avanzo, .avanzi, "Impostazioni del Mac gia' applicate"))
             case _ where Self.protetto(Self.documenti, n) != nil: out.append(voce(p, .necessario, .dati, Self.protetto(Self.documenti, n)!, Self.daParte(n) ? n : ""))
             case "Videos": out += video(p)
-            case "Giri": out.append(voce(p, .necessario, .video, "Schede dei video spiegati", "testi, fatti, figure e voce: vanno via col loro video"))
+            case "Giri":
+                for f in nomi(p) {
+                    let orfana = UUID(uuidString: f) != nil && stato.databaseLetto && !stato.progetti.contains(f) && eta(p + "/" + f) > 3600      // sotto l'ora puo' essere un copione che si sta scrivendo
+                    out.append(voce(p + "/" + f, orfana ? .chiedi : .necessario, .video, orfana ? "Scheda di un video che non c'e' piu'" : f == "mancanti.txt" ? "Domande a cui manca un soggetto 3D" : "Scheda di un video spiegato", orfana ? f : f == "mancanti.txt" ? "" : "testi, fatti, figure e voce: vanno via col loro video"))
+                }
             case "Models": out += modelli(p)
             case "Adattatori": out += adattatori(p)
             case "lavori-mac": out += lavori(p)

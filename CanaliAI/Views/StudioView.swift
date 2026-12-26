@@ -48,7 +48,7 @@ struct StudioView: View {
                         ricarica()
                     } label: { Label("Togli \(orfane.count) cartelle di video che non ci sono piu'", systemImage: "trash") }
                 }
-            } header: { Text("Una cartella per video") } footer: { Text("Si vede anche in File > CanaliAI > Studio. I fotogrammi si tolgono da soli quando il video e' su YouTube.") }
+            } header: { Text("Una cartella per video") } footer: { Text("Si vede anche in \(Cartella.inFile) > Studio. I fotogrammi si tolgono da soli quando il video e' su YouTube.") }
         }
         .navigationTitle("Studio").navigationBarTitleDisplayMode(.inline)
         .onAppear(perform: ricarica)

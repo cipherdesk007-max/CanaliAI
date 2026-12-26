@@ -22,7 +22,7 @@ let id = (0..<6).map { _ in UUID().uuidString }
 
 // necessario
 let tenere = [D + "canaliai.json", D + "canaliai-chat.json", D + "canaliai-training.jsonl", D + "canaliai-training.json", D + "canaliai-regole.json", D + "canaliai-log.txt", D + "canaliai-chat-nuova.json", D + "canaliai-programmino-\(id[0]).json", D + "Videos/\(id[0]).en.m4a",
-              D + "Videos/\(id[0]).mp4", D + "Videos/\(id[0]).jpg", D + "Models/in-uso/model.safetensors", D + "Adattatori/buono/adapters.safetensors",
+              D + "Videos/\(id[0]).mp4", D + "Videos/\(id[0]).jpg", D + "Giri/\(id[0])/scena.json", D + "Giri/mancanti.txt", D + "Models/in-uso/model.safetensors", D + "Adattatori/buono/adapters.safetensors",
               D + "lavori-mac/\(id[3])/lavoro.json", D + "lavori-mac/mac.json", D + "Esempi/a.jpg", D + "Canali/Mio/memoria.md", D + "canaliai-conversazioni.json", D + "canaliai-chat.rotta.json",
               D + "Canali/Mio/copertine/2026-12-24 Il mare (ab12)/1-fianco.jpg", D + "Canali/Mio/lingue/2026-12-24 Il mare (ab12)/audio-en.m4a", S + "fatti.json", C + "fonti/a1b2c3",
               S + "tokens/\(id[0]).json", S + "ModelloBase/Qwen3.5-2B-4bit/model.safetensors", S + "ModelloBase/Ternary-Bonsai-2-9B-mlx-2bit/model.safetensors",
@@ -34,7 +34,7 @@ let avanzi = [D + "canaliai-setup.applied.json", D + "Videos/\(id[1]).video.mp4"
               D + "lavori-mac/.tolto-\(id[4])/lavoro.json", S + "ModelloBase/Qwen3.5-2B-4bit/.model.safetensors.parte", S + "Voce/supertonic-3/onnx/a.onnx.parte",
               C + "huggingface/hub/models--mlx-community--Qwen3-4B-4bit/blobs/abc.incomplete", C + "huggingface/hub/.locks/x"]
 // da chiedere
-let chiedere = [D + "Videos/\(id[2]).mp4", D + "Videos/vacanze.mp4", D + "Videos/registrazione.m4a", D + "Videos/\(id[5]).mp4", D + "Models/bonsai-mio/model.safetensors",
+let chiedere = [D + "Giri/\(id[2])/scena.json", D + "Videos/\(id[2]).mp4", D + "Videos/vacanze.mp4", D + "Videos/registrazione.m4a", D + "Videos/\(id[5]).mp4", D + "Models/bonsai-mio/model.safetensors",
                 D + "Models/.importo-import/x.safetensors", D + "Adattatori/prima/adapters.safetensors", D + "Esempi/b.jpg", D + "Canali/Tolto/memoria.md",
                 D + "Inbox/file.pdf", D + "parte1.canaliai", D + "bonsai.gguf", D + "Appunti.txt", D + "huggingface/models/x/model.safetensors",
                 S + "ModelloBase/Sconosciuto/model.safetensors", S + "Altro/x", S + "Voce/altra/x", C + "strana/x"]

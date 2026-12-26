@@ -49,6 +49,8 @@ struct VideoInCoda: Codable, Equatable, Identifiable {
     var lungo = false
     /// Con immagini dell'utente: restano sul telefono, e le disegna lui.
     var soloTelefono = false
+    /// Un video lungo aspetta il Mac solo se il Mac puo' aiutare: con le tue immagini lo disegna comunque tutto il telefono.
+    var vuoleIlMac: Bool { lungo && !soloTelefono }
     var prova = false
     /// Le correzioni del controllo immagini ci sono: tutte e due le macchine usano le stesse.
     var corretto = false
@@ -363,7 +365,7 @@ struct Direttore: Codable {
 
     private func puo(_ chi: Macchina, _ v: VideoInCoda, _ m: Momento) -> Bool {
         if v.fermo || chi == .mac && v.soloTelefono { return false }
-        if v.lungo || v.prova, !m.vivo { return false }
+        if v.vuoleIlMac || v.prova, !m.vivo { return false }
         if !v.corretto, v.tiene(chi.altra) { return false }                    // prima il controllo immagini, che lo fa chi ha cominciato
         if !uniti(v, m.uguali) {
             if let p = v.padrone { if p != chi { return false } }
@@ -462,8 +464,8 @@ struct Direttore: Codable {
     /// Secondi alla fine di questo video, davanti compresi. nil = non si sa ancora.
     func manca(_ id: String, _ m: Momento) -> Double? {
         guard let i = coda.firstIndex(where: { $0.id == id }) else { return nil }
-        if coda[i].lungo, !m.vivo { return nil }
-        let q = coda[...i].filter { !$0.fermo && (!$0.lungo || m.vivo) }.reduce(0) { $0 + $1.quadri - $1.fatti }
+        if coda[i].vuoleIlMac, !m.vivo { return nil }
+        let q = coda[...i].filter { !$0.fermo && (!$0.vuoleIlMac || m.vivo) }.reduce(0) { $0 + $1.quadri - $1.fatti }
         if q == 0 { return 0 }
         let t = m.davanti ? msTelefono : nil, c = m.vivo ? msMac : nil
         guard t != nil || c != nil else { return nil }
@@ -500,7 +502,7 @@ extension Direttore {
         let fatti = v.atti.filter { $0.stato == .fatto }.count, parte = v.atti.count > 1 ? "\(fatti) atti su \(v.atti.count)" : "\(fatti == 0 ? "da fare" : "fatto")"
         if v.fermo { return "Fermato: \(parte). Tocca Riprendi per continuare" }
         if v.finito { return "Disegnato: manca solo l'unione" }
-        if v.lungo, !m.vivo { return (m.motivo ?? Self.collega) + ". Testo, fatti e voce sono pronti" + (fatti > 0 ? ", \(parte) gia' disegnati." : ".") }
+        if v.vuoleIlMac, !m.vivo { return (m.motivo ?? Self.collega) + ". Testo, fatti e voce sono pronti" + (fatti > 0 ? ", \(parte) gia' disegnati." : ".") }
         return parte + (manca(v.id, m).map { ", " + Self.tempo($0) } ?? "")
     }
 }

@@ -45,28 +45,31 @@ final class ProvaTelefono: XCTestCase {
             try T.apri("Canali")
             try T.tocca(T.pulsante("Canale pronto"), "Canale pronto")
             try T.scorri(T.testo("AI Spiegata", inizio: true)).tap()
-            guard T.testo("Regole del canale").waitForExistence(timeout: 15) else { throw Guasto("la pagina del canale non si apre") }
+            guard T.testo("Di cosa parla").waitForExistence(timeout: 15) else { throw Guasto("la pagina del canale non si apre") }
             T.foto("04-canale")
             T.trascina()
             T.trascina()
             T.foto("05-canale-sotto")
             return "canale creato e aperto"
         }
-        T.passo("Schermata Editor") {
-            try T.apri("Editor")
+        T.passo("Schermata Video") {
+            try T.apri("Video")
             guard T.testo("Nessun video").waitForExistence(timeout: 10) else { throw Guasto("pagina vuota") }
-            T.foto("06-editor")
+            T.foto("06-video")
             return "aperta"
         }
         T.passo("Schermata Agenti") {
-            try T.apri("Agenti")
-            guard T.testo("Motore AI").waitForExistence(timeout: 10) else { throw Guasto("pagina vuota") }
+            // dall'ingranaggio: non e' piu' una scheda
+            try T.apri("Impostazioni")
+            try T.scorri(T.testo("Agenti e autopilota")).tap()
+            guard T.app.navigationBars["Agenti e autopilota"].waitForExistence(timeout: 10) else { throw Guasto("la pagina non si apre") }
             T.foto("07-agenti")
             _ = try T.scorri(T.testo("Registro"))
             T.foto("08-agenti-sotto")
             return "aperta"
         }
         T.passo("Schermata Impostazioni") {
+            try T.chiudiImpostazioni()
             try T.apri("Impostazioni")
             guard T.testo("Intelligenza artificiale").waitForExistence(timeout: 10) else { throw Guasto("pagina vuota") }
             T.foto("09-impostazioni")
@@ -261,7 +264,7 @@ final class ProvaTelefono: XCTestCase {
             guard T.stato(idChiusa) == "rendering" else { throw Guasto("il video e' finito prima della chiusura: prova non valida") }
             try T.avvia(T.semplice)
             guard T.aspetta(15, { T.stato(idChiusa) == "draft" }) else { throw Guasto("progetto bloccato: stato \(T.stato(idChiusa))") }
-            try T.apri("Editor")
+            try T.apri("Video")
             guard T.testo("Bozza").waitForExistence(timeout: 10) else { throw Guasto("nell'elenco non risulta Bozza") }
             T.foto("60-riaperta")
             try T.tocca(T.testo(titolo, inizio: true), "il progetto")

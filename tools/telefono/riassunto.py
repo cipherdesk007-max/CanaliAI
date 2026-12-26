@@ -2,7 +2,7 @@
 """Riassunto della prova sul telefono simulato, per la pagina di GitHub. Esce con 1 se qualcosa non va o non e' stato provato."""
 import glob, os, sys
 
-ATTESI = ["Aggiornamento con i dati vecchi", "Dati dopo l'aggiornamento", "Primo avvio", "Schermata Canali", "Guida YouTube", "Impostazioni di un canale", "Schermata Editor", "Schermata Agenti",
+ATTESI = ["Aggiornamento con i dati vecchi", "Dati dopo l'aggiornamento", "Primo avvio", "Schermata Canali", "Guida YouTube", "Impostazioni di un canale", "Schermata Video", "Schermata Agenti",
           "Schermata Impostazioni", "Chip e prestazioni", "Versione 3.0", "Mappamondo apre il browser", "Browser si chiude",
           "Freccia che legge una pagina", "Chat: stato", "Chat: aiuto", "Chat: suggerimento toccato", "Video completo",
           "Video pronto nell'editor", "App dietro e riaperta", "Chiusa a meta' e riaperta",

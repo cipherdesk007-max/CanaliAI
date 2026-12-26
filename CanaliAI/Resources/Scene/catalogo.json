@@ -1,6 +1,6 @@
 {
  "versione": 1,
- "impronta": "526eb0d731f209d3",
+ "impronta": "99a6a92c8956ba8b",
  "piani": {
   "intero": {
    "copre": 0.25
@@ -838,6 +838,19 @@
     "schermo",
     "blindato",
     "strati"
+   ],
+   "crediti": [
+    {
+     "id": "sketchfab:834f4e75590d432f96bc97be5065f6f6",
+     "titolo": "Door key",
+     "autore": "SusanKing",
+     "licenza": "CC BY 4.0",
+     "archivio": "Sketchfab",
+     "pagina": "https://sketchfab.com/3d-models/834f4e75590d432f96bc97be5065f6f6",
+     "eventi": [
+      "graffia"
+     ]
+    }
    ],
    "scheda_visiva": {
     "semplificato": [

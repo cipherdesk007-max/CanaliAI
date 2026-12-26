@@ -118,9 +118,9 @@ struct Catalogo: Codable, Sendable {
         var stato: String, dice: String, parole: [String], scalaVera: Bool
         var parametri: [String: Parametro], modelli: [String: Modello], parti: [String: Parte], stati: [String: Parametro]
         var piani: [String], ambienti: [String: [String]], ancore: [String], misure: [String: Misura]
-        var nonSa: [String]?, schedaVisiva: SchedaVisiva?
+        var nonSa: [String]?, schedaVisiva: SchedaVisiva?, crediti: [CreditoPezzo]?
         enum CodingKeys: String, CodingKey {
-            case stato, dice, parole, scalaVera = "scala_vera", parametri, modelli, parti, stati, piani, ambienti, ancore, misure, nonSa = "non_sa", schedaVisiva = "scheda_visiva"
+            case stato, dice, parole, scalaVera = "scala_vera", parametri, modelli, parti, stati, piani, ambienti, ancore, misure, nonSa = "non_sa", schedaVisiva = "scheda_visiva", crediti
         }
         var pronto: Bool { stato == "pronto" }
     }

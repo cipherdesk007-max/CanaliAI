@@ -72,6 +72,7 @@ extension AppStore {
             log("Originalita'", "\"\(q.youtubeTitle)\" somiglia troppo a un altro: ne scrivo uno diverso. \(perche)")
             let via = q.id
             projects.removeAll { $0.id == via }
+            togliGiro(via)      // se no il copione scartato verrebbe ripreso come lavoro a meta'
             guard let nuovo = await createProject(channel: canale, topic: nil, slot: slot) else { return nil }
             q = nuovo
         }

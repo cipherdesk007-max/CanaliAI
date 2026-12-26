@@ -129,6 +129,10 @@ extension AppStore {
         var fonti: [FonteVideo] = []
         for k in schede where !k.sito.isEmpty && !fonti.contains(where: { $0.url == k.sito }) { fonti.append(FonteVideo(titolo: k.titolo, sito: k.sito.contains("wikipedia.org") ? "Wikipedia" : URL(string: k.sito)?.host ?? k.sito, url: k.sito, licenza: k.sito.contains("wikipedia.org") ? "CC BY-SA" : nil)) }
         if !fonti.isEmpty { p.fonti = Array(fonti.prefix(5)); p.description = Fonti.conFonti(p.description, p.fonti!) }
+        // i pezzi 3D fatti da altri si citano per obbligo di licenza, se nel video si vedono
+        let crediti = Self.catalogoGiro?.crediti(s) ?? []
+        p.crediti = crediti.isEmpty ? nil : crediti
+        p.description = Attribuzioni.unisci(p.description, crediti)
         p.factsChecked = l.tutteProvate      // il pilota automatico pubblica solo se passano tutte
     }
 
@@ -287,6 +291,9 @@ extension AppStore {
     func renderGiro(_ progetto: VideoProject, channel canale: Channel) async {
         guard let c = cartellaGiro(progetto.id), let g = giro(team) else { errorMessage = "Questo video usa il giro nuovo, ma in questa versione mancano i soggetti 3D."; return }
         var p = progetto
+        // telefono troppo caldo, o batteria sotto il 20% senza carica: si aspetta prima di voce e figure, con la chat ancora libera
+        guard (try? await RitmoVivo.pronto()) != nil, let adesso = projects.first(where: { $0.id == progetto.id }) else { return }
+        p = adesso
         let chat = ChatStore.shared, scheda = chat.apri(.rendering, "Video: \(p.youtubeTitle)", canale: canale.id, progetto: p.id)
         defer { let ora = projects.first { $0.id == progetto.id }; chat.chiudi(scheda, ok: ora?.status == .rendered, nota: ora?.lastError) }
         // con l'automatico nessuno ha aperto la scheda: figure e conti si fanno adesso

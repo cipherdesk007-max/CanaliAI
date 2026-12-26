@@ -6,6 +6,7 @@ struct ChannelsView: View {
     @State private var newTitle = ""
     @State private var showSetup = false
     @State private var browser: BrowserLink?
+    @State private var daTogliere: Channel?
     @AppStorage("googleClientId") private var clientId = ""
 
     var body: some View {
@@ -65,10 +66,15 @@ struct ChannelsView: View {
                             }
                         }
                     }
-                    .onDelete { idx in idx.map { store.channels[$0] }.forEach(store.removeChannel) }
+                    .onDelete { idx in daTogliere = idx.first.map { store.channels[$0] } }
                 }
             }
             .navigationTitle("Canali")
+            // si perde tutto quello che c'e' dentro: lo dice coi numeri e lo fa solo col tuo si'
+            .confirmationDialog("Togliere questo canale dall'app?", isPresented: Binding(get: { daTogliere != nil }, set: { if !$0 { daTogliere = nil } }), titleVisibility: .visible, presenting: daTogliere) { c in
+                Button("Togli \"\(c.title)\"", role: .destructive) { store.removeChannel(c) }
+                Button("Annulla", role: .cancel) {}
+            } message: { c in Text(store.cosaSiPerde(canale: c)) }
             .toolbar { ToolbarItem(placement: .topBarTrailing) { Ingranaggio() } }
             .sheet(isPresented: $showSetup) { GoogleSetupView() }
             .sheet(item: $browser) { WebBrowser(url: $0.url).ignoresSafeArea() }
