@@ -142,7 +142,14 @@
         "mossa": "entra"
        },
        "nascondi": [],
-       "insieme": [],
+       "insieme": [
+        {
+         "parte": "finestrino.foro",
+         "evento": "accende",
+         "argomenti": {},
+         "quando": "taglio"
+        }
+       ],
        "etichette": [],
        "misura": null
       },
@@ -199,7 +206,14 @@
         "mossa": "gira"
        },
        "nascondi": [],
-       "insieme": [],
+       "insieme": [
+        {
+         "parte": "finestrino.foro",
+         "evento": "accende",
+         "argomenti": {},
+         "quando": "dopo"
+        }
+       ],
        "etichette": [],
        "misura": null
       }
@@ -402,6 +416,7 @@
        "prima": "uno solo",
        "dopo": "tutti: la lastra intera sotto le frecce",
        "taglio": "parola",
+       "taglio_parola": "ogni",
        "vista": {
         "piano": "intero",
         "ambiente": "vuoto",
@@ -641,7 +656,14 @@
        "nascondi": [
         "finestrino.lastra.graffi"
        ],
-       "insieme": [],
+       "insieme": [
+        {
+         "parte": "finestrino.foro",
+         "evento": "accende",
+         "argomenti": {},
+         "quando": "taglio"
+        }
+       ],
        "etichette": [],
        "misura": null
       },
@@ -762,7 +784,14 @@
         "mossa": "gira"
        },
        "nascondi": [],
-       "insieme": [],
+       "insieme": [
+        {
+         "parte": "finestrino.foro",
+         "evento": "accende",
+         "argomenti": {},
+         "quando": "taglio"
+        }
+       ],
        "etichette": [],
        "misura": null
       },
@@ -784,7 +813,14 @@
         "mossa": "esce"
        },
        "nascondi": [],
-       "insieme": [],
+       "insieme": [
+        {
+         "parte": "finestrino.foro",
+         "evento": "accende",
+         "argomenti": {},
+         "quando": "dopo"
+        }
+       ],
        "etichette": [],
        "misura": null
       }
