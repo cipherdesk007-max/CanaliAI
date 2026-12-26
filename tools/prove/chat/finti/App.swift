@@ -111,7 +111,7 @@ enum Keychain {
     @Published var autopilotRiposa = false
     var working: Bool { busy != nil || autopilotRunning }
     var libero: Bool { busy == nil && (!autopilotRunning || autopilotRiposa) }
-    var progress = 0.0, errorMessage: String?, createFailure = "", provaAltroArgomento = false, autoUpload = true, quotaBlockedUntil: Date?
+    var progress = 0.0, errorMessage: String?, createFailure = "", senzaFonti: String?, senzaMotivo: Set<String> = [], ultimePagine: [LinkReader.Page] = [], provaAltroArgomento = false, autoUpload = true, quotaBlockedUntil: Date?
     var fullAuto = true, continuous = false, everyHours = 6, runningTask: Task<Void, Never>?, giroAutopilota = UUID()
     // per le prove
     var rotto = false, rompi: Set<String> = [], fallisci: Set<String> = [], senzaConferma: Set<String> = [], creati: [String] = [], caricati: [UUID] = [], mandati: [String] = [], registro: [String] = []
@@ -145,6 +145,8 @@ enum Keychain {
         defer { busy = nil }
         // come scriviGiro: la porta si ferma finche' la persona non sceglie "vai avanti lo stesso"
         if senzaConferma.contains(t), !PortaUtente.shared.consuma(t) { ChatStore.shared.chiudi(s, ok: false); createFailure = "non trovo conferma"; PortaUtente.shared.attesa = .init(canale: c.id, domanda: t, testo: "Nelle fonti non trovo conferma. La frase piu' vicina: \"I topi mangiano semi.\""); return nil }
+        ultimePagine = pagine
+        if senzaMotivo.contains(t), pagine.isEmpty { ChatStore.shared.chiudi(s, ok: false); createFailure = "Non trovo il motivo: incolla qui il link o il testo."; senzaFonti = t; return nil }
         if fallisci.contains(t) { ChatStore.shared.chiudi(s, ok: false); createFailure = "Non ho trovato fatti."; provaAltroArgomento = true; return nil }
         try? await Task.sleep(nanoseconds: 50_000_000)
         guard !Task.isCancelled else { ChatStore.shared.chiudi(s, ok: false); createFailure = "fermato"; return nil }

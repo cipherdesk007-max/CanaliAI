@@ -58,15 +58,31 @@ extension AppStore {
 
     // MARK: scrittura
 
+    /// Le fonti di uno Short su una domanda, scelte dall'AI. nil = non e' il caso, o l'AI non c'e': vale la ricerca di prima.
+    func fontiScelte(_ domanda: String, team: AgentTeam, canale: Channel, pagine: [LinkReader.Page]) async -> FontiScelte.Esito? {
+        guard Self.catalogoGiro != nil, canale.language.hasPrefix("it"), WebResearch.enabled, team.engine != nil, FontiScelte.adatta(domanda), let g = giro(team) else { return nil }
+        // le pagine che hai mandato tu si guardano per prime
+        let tuoi = pagine.prefix(4).filter { !$0.isVideo }.flatMap { p in FontiScelte.tuoi(testo: p.text, titolo: p.title, url: p.url.absoluteString) }
+        do {
+            let e = try await FontiScelte.cerca(domanda, tuoi: tuoi, dillo: { t in await team.log("Ricercatore", t) }, chiedi: g.chiedi)
+            if case .nonRiuscita(let m) = e { log("Ricercatore", m + ": cerco nel modo di prima"); return nil }
+            return e
+        } catch {
+            if !(error is CancellationError) { log("Ricercatore", "l'AI non e' riuscita a scegliere le fonti: cerco nel modo di prima") }
+            return nil
+        }
+    }
+
     /// Lo Short spiegato, scritto dal giro nuovo. false = qui non si puo' (niente catalogo, altra lingua, soggetto che non sappiamo mostrare): si usa la strada di prima.
     func scriviGiro(_ p: inout VideoProject, team t: AgentTeam, canale: Channel) async throws -> Bool {
         var team = t
         guard let cat = Self.catalogoGiro, canale.language.hasPrefix("it"), WebResearch.enabled, team.engine != nil, giro(team) != nil else { return false }
-        var libreria = team.memory.library, scelti = SceltaFatti.scegli(libreria, domanda: p.topic, limite: MetodoFrasi.fonti)
+        let gia = team.memory.fontiScelte      // paragrafi interi scelti dall'AI: si usano cosi' come sono
+        var libreria = team.memory.library, scelti = gia ? libreria : SceltaFatti.scegli(libreria, domanda: p.topic, limite: MetodoFrasi.fonti)
         if cat.adatti(p.topic).isEmpty, cat.adatti(Set(scelti.map(\.title)).joined(separator: " ")).isEmpty { fuoriCatalogo(&p, cat.nonSo(Grounding.keywords(p.topic).first ?? p.topic)); return false }
         let squadra = team
-        (libreria, scelti) = await SceltaFatti.raccogli(libreria, domanda: p.topic, catalogo: cat, limite: MetodoFrasi.fonti, dillo: { t in await squadra.log("Ricercatore", t) }, altre: { await squadra.researcher(topic: $0, channel: canale) })
-        if SceltaFatti.chiedeIlMotivo(p.topic), !SceltaFatti.haIlMotivo(scelti, domanda: p.topic) { throw AgentError.rejected("Nelle fonti che ho letto non trovo il motivo di \"\(p.topic)\": non scrivo uno Short che lo inventerebbe.") }
+        if !gia { (libreria, scelti) = await SceltaFatti.raccogli(libreria, domanda: p.topic, catalogo: cat, limite: MetodoFrasi.fonti, dillo: { t in await squadra.log("Ricercatore", t) }, altre: { await squadra.researcher(topic: $0, channel: canale) }) }
+        if !gia, SceltaFatti.chiedeIlMotivo(p.topic), !SceltaFatti.haIlMotivo(scelti, domanda: p.topic) { throw AgentError.rejected(FontiScelte.avviso(p.topic, lette: [])) }
         team.memory.library = libreria
         // un lavoro sulla stessa domanda rimasto a meta' (app chiusa): si riprende da li'
         let tema = p.topic
@@ -76,7 +92,7 @@ extension AppStore {
         }.first
         if let o = orfano { p.id = o.0; log("Autore", "riprendo il lavoro lasciato a meta' su \"\(p.topic)\"") }
         guard let cartella = cartellaGiro(p.id) else { return false }
-        var inizio = orfano?.1 ?? Giro.Lavoro(id: p.id.uuidString.lowercased(), seme: p.seed, domanda: p.topic, fonti: scelti.map { .init(titolo: $0.title, testo: $0.text, url: $0.url) })
+        var inizio = orfano?.1 ?? Giro.Lavoro(id: p.id.uuidString.lowercased(), seme: p.seed, domanda: p.topic, fonti: scelti.map { .init(titolo: $0.title, testo: $0.text, url: $0.url, lingua: $0.da?.lingua == "en" ? "en" : nil) })
         if PortaUtente.shared.consuma(p.topic) { inizio.forzata = true; log("Autore", "vado avanti anche senza conferma: l'hai scelto tu, il pilota automatico non pubblica questo video") }
         guard let g = giro(team, regole: team.memory.lessonsBlock(.copione) + team.memory.indicazioni) else { return false }
         do {
@@ -131,7 +147,7 @@ extension AppStore {
         }
         let usate = Set((l.citate ?? [:]).values.joined()), schede = (l.schede ?? []).filter { usate.contains($0.id) }
         var fonti: [FonteVideo] = []
-        for k in schede where !k.sito.isEmpty && !fonti.contains(where: { $0.url == k.sito }) { fonti.append(FonteVideo(titolo: k.titolo, sito: k.sito.contains("wikipedia.org") ? "Wikipedia" : URL(string: k.sito)?.host ?? k.sito, url: k.sito, licenza: k.sito.contains("wikipedia.org") ? "CC BY-SA" : nil)) }
+        for k in schede where k.sito.hasPrefix("http") && !fonti.contains(where: { $0.url == k.sito }) { fonti.append(FonteVideo(titolo: k.titolo, sito: k.sito.contains("wikipedia.org") ? "Wikipedia" : URL(string: k.sito)?.host ?? k.sito, url: k.sito, licenza: k.sito.contains("wikipedia.org") ? "CC BY-SA" : nil)) }
         if !fonti.isEmpty { p.fonti = Array(fonti.prefix(5)); p.description = Fonti.conFonti(p.description, p.fonti!) }
         // i pezzi 3D fatti da altri si citano per obbligo di licenza, se nel video si vedono
         let crediti = Self.catalogoGiro?.crediti(s) ?? []

@@ -1,0 +1,283 @@
+import Foundation
+
+// Le fonti di una domanda: il modello SCEGLIE, il codice COPIA. Il modello scrive solo parole da cercare e numeri di un elenco; tutto quello che arriva a chi scrive
+// e' testo della pagina, a paragrafi interi e nell'ordine della pagina. Una risposta che non si legge non vale niente: mai un fatto preso da quello che dice il modello.
+// Se il modello non c'e' o non risponde come si deve, restano le regole di prima (FontiMotivo.swift).
+
+/// Quello che il modello legge e risponde quando sceglie. Chiamate corte: poche parole, o solo numeri.
+enum MetodoFonti {
+    static let ricerca = ParametriAI(tetto: 110, temperatura: 0)
+    static let ancora = ParametriAI(tetto: 110, temperatura: 0.6, topP: 0.8, topK: 20)
+    static let scelta = ParametriAI(tetto: 14, temperatura: 0)
+    static let system = "Aiuti a trovare la pagina di enciclopedia che spiega una cosa. Non rispondi alla domanda. Segui il formato chiesto, senza altro testo."
+
+    static func cerca(_ domanda: String, lette: [String] = []) -> String {
+        """
+        Domanda: \(domanda)
+        \(lette.isEmpty ? "" : "\nQueste voci non rispondono, cercane altre: \(lette.prefix(8).joined(separator: "; "))\n")
+        Quale fenomeno, processo o proprietà lo spiega? Scrivi i titoli delle voci di enciclopedia dove si trova la spiegazione: prima il nome esatto del fenomeno, poi la cosa di cui si parla.
+        Rispondi con queste quattro righe:
+        VOCI: tre o quattro titoli in italiano, separati da ;
+        CERCA: da due a quattro parole in italiano
+        TITLES: tre o quattro titoli in inglese, separati da ;
+        SEARCH: da due a quattro parole in inglese
+        """
+    }
+    static func voci(_ domanda: String, _ elenco: [String]) -> String {
+        """
+        Domanda: \(domanda)
+
+        Voci di enciclopedia:
+        \(MetodoFrasi.numerate(elenco))
+
+        In quali voci c'è di sicuro la spiegazione? Scegli quelle sul fenomeno o sulla cosa in generale, non quelle su un caso solo, un luogo, un'opera o un'altra cosa con un nome simile.
+        Scrivi da uno a tre numeri, prima il più utile, separati da virgola. Se nessuna va bene scrivi 0.
+        """
+    }
+    static func paragrafi(_ domanda: String, _ elenco: [String]) -> String {
+        """
+        Domanda: \(domanda)
+
+        Paragrafi:
+        \(MetodoFrasi.numerate(elenco))
+
+        Quali paragrafi spiegano la causa o il meccanismo, cioè rispondono proprio a questa domanda? Un paragrafo che parla dell'argomento ma non spiega questo non va bene.
+        Scrivi da uno a quattro numeri, prima quello che risponde meglio, separati da virgola. Se nessuno risponde scrivi 0.
+        """
+    }
+}
+
+enum FontiScelte {
+    struct Voce: Hashable, Sendable { var titolo: String, lingua: String, inizio: String
+        var riga: String { "\(titolo): \(inizio)" } }
+    /// Un capoverso della pagina, gia' diviso in frasi. `posto`: il suo numero nella pagina.
+    struct Paragrafo: Hashable, Sendable { var voce: String, url: String, lingua: String, capitolo: String, posto: Int, frasi: [String], utente = false
+        var testo: String { frasi.joined(separator: " ") }
+        var riga: String { "(\(voce)\(capitolo.isEmpty ? "" : ", \(capitolo)")) \(FontiScelte.assaggio(frasi, FontiScelte.mostrati))" }
+        /// Il titolo del capitolo dice che li' si spiega.
+        var capitoloCheSpiega: Bool { ScriptParser.fold(capitolo).range(of: #"\b(?:caus[ae]|origin[ei]|formazion\w+|genesi|spiegazion\w+|meccanism\w+|funzionament\w+|principi\w*|fisiologi\w+|perche|processo|interpretazion\w+|cause[s]?|formation|explanation|mechanism|physiology|how|why|principle\w*|function)\b"#, options: .regularExpression) != nil } }
+    enum Esito: Sendable {
+        /// Paragrafi interi, frase per frase.
+        case trovate([Grounding.Fact])
+        /// Letto e cercato due volte: nessun paragrafo risponde.
+        case nessuna(lette: [String])
+        /// Il modello o la rete non hanno risposto: valgono le regole di prima.
+        case nonRiuscita(String)
+    }
+    typealias Dillo = @Sendable (String) async -> Void
+
+    /// Paragrafi e caratteri mostrati al modello che sceglie, frasi e caratteri dati a chi scrive: il contesto sul telefono resta corto.
+    static let vociMostrate = 14, paragrafiMostrati = 14, mostrati = 330, frasiMassime = MetodoFrasi.frasiScelte, caratteriMassimi = 2600
+    static let massimoRichieste = 14
+
+    /// Domande che hanno una spiegazione. Le notizie restano al giro di prima: l'enciclopedia arriva tardi.
+    static func adatta(_ domanda: String) -> Bool { (SceltaFatti.chiedeIlMotivo(domanda) || domanda.hasSuffix("?")) && !Fiducia.eAttuale(domanda, adesso: Date()) }
+
+    // MARK: quello che risponde il modello
+
+    struct Ricerca: Hashable, Sendable { var voci: [String] = [], cerca = "", titles: [String] = [], search = ""
+        var vuota: Bool { voci.isEmpty && cerca.isEmpty } }
+    static func ricerca(_ raw: String) -> Ricerca {
+        var r = Ricerca()
+        func titoli(_ s: String) -> [String] {
+            s.split(whereSeparator: { ";,|".contains($0) }).map { $0.trimmingCharacters(in: CharacterSet(charactersIn: " .\"«»*[]")) }.filter { (2...60).contains($0.count) }
+                .map { $0.prefix(1).uppercased() + $0.dropFirst() }.reduce(into: []) { if !$0.contains($1), $0.count < 4 { $0.append($1) } }
+        }
+        func parole(_ s: String) -> String { ScriptParser.words(s.replacingOccurrences(of: ";", with: " ")).prefix(6).joined(separator: " ") }
+        for l in LettoreFatti.righe(raw) {
+            guard let i = l.firstIndex(of: ":") else { continue }
+            let v = String(l[l.index(after: i)...])
+            switch l[..<i].trimmingCharacters(in: .whitespaces).uppercased() {
+            case "VOCI": r.voci = titoli(v)
+            case "CERCA": r.cerca = parole(v)
+            case "TITLES": r.titles = titoli(v)
+            case "SEARCH": r.search = parole(v)
+            default: break
+            }
+        }
+        return r
+    }
+    /// Solo numeri dell'elenco, nell'ordine dato. [] = nessuno (0). nil = risposta che non si legge.
+    static func numeri(_ raw: String, fra n: Int, massimo: Int) -> [Int]? {
+        let s = ScriptParser.stripNoise(raw), x = s.split(whereSeparator: { !$0.isNumber }).compactMap { Int($0) }
+        if x.first == 0 { return [] }
+        let buoni = x.filter { (1...max(1, n)).contains($0) }.reduce(into: [Int]()) { if !$0.contains($1) { $0.append($1) } }
+        // "nessuno" detto a parole
+        if x.isEmpty { return ScriptParser.fold(s).range(of: #"\bnessun"#, options: .regularExpression) != nil ? [] : nil }
+        return buoni.isEmpty ? nil : Array(buoni.prefix(massimo))
+    }
+
+    // MARK: le voci
+
+    private struct Risp: Decodable {
+        struct Q: Decodable { let pages: [P]? }
+        struct P: Decodable { let title: String; let ns: Int?; let index: Int?; let missing: Bool?; let extract: String?; let fullurl: String?; let pageprops: [String: String]?; let description: String? }
+        let query: Q?
+    }
+    static func leggiVoci(_ d: Data, lingua: String) -> [Voce] {
+        ((try? JSONDecoder().decode(Risp.self, from: d))?.query?.pages ?? []).sorted { ($0.index ?? 0) < ($1.index ?? 0) }.compactMap { p in
+            guard p.ns ?? 0 == 0, p.missing != true, p.pageprops?["disambiguation"] == nil, let e = p.extract, e.count > 30 else { return nil }
+            let inizio = e.split(whereSeparator: \.isWhitespace).joined(separator: " ")
+            return scarta(p.title, inizio + " " + (p.description ?? "")) ? nil : Voce(titolo: p.title, lingua: lingua, inizio: corto(inizio, 170))
+        }
+    }
+    /// Un caso solo, un'opera, una persona, un posto, un elenco: raccontano quello, non spiegano la cosa in generale.
+    static func scarta(_ titolo: String, _ inizio: String) -> Bool {
+        let t = ScriptParser.fold(titolo), i = ScriptParser.fold(inizio)
+        func c(_ s: String, _ p: String) -> Bool { s.range(of: p, options: .regularExpression) != nil }
+        if c(t, #"^(?:lista|elenco|cronologia|storia|glossario|list|timeline|history|glossary|outline)\b"#) { return true }
+        if c(t, #"\((?:film|album|singolo|brano|romanzo|serie|gruppo|programma|videogioco|personaggio|disambigua|novel|song|band|tv series|video game|disambiguation)\b[^)]*\)$"#) || c(i, #"\b(?:puo riferirsi a|puo indicare|may refer to|may also refer to)\b"#) { return true }
+        if c(t, #"^(?:volo|incidente|disastro|collisione|attentato|naufragio|battaglia|strage|esplosione|incendio|terremoto|alluvione|eruzione|uragano|tempesta|flight|battle)\b"#), c(titolo.dropFirst().description, #"\s\p{Lu}|\d"#) { return true }
+        if c(titolo, #"\b(?:1[0-9]|20)\d\d\b"#) { return true }
+        // "(Torino, 9 agosto 1776 – ...) e' stato un chimico"
+        if c(i, #"^[^.]{0,60}\([^)]*\b1?\d{3}\b[^)]*\)[, ]*(?:e|e'|fu|e stat[oa]|was|is) (?:un|una|a|an)\b"#), titolo.split(separator: " ").count >= 2, titolo.split(separator: " ").allSatisfy({ $0.first?.isUppercase == true }) { return true }
+        return c(i, #"^[^.]{0,120}?\b(?:e|e'|sono|fu|e stat[oa]|is|was|are|were) (?:un['’]?|una|uno|il|la|l['’]|a|an|the)? ?(?:\S+ ){0,3}?(?:film|romanzo|album|singolo|brano musicale|canzone|videogioco|fumetto|manga|anime|serie televisiva|dipinto|gruppo musicale|squadra|societa calcistica|comune (?:italiano|francese|spagnolo|tedesco|sparso)|frazione|asteroide|cratere|incidente aereo|attrice|attore|cantante|calciatore|politico|novel|song|band|television series|video game|footballer|municipality|village|commune|asteroid)\b"#)
+    }
+    /// Un paragrafo lungo si mostra con le frasi che spiegano, non solo con l'inizio: chi sceglie deve vedere il motivo, se c'e'.
+    static func assaggio(_ frasi: [String], _ n: Int) -> String {
+        guard frasi.reduce(0, { $0 + $1.count + 1 }) > n, frasi.count > 1 else { return corto(frasi.joined(separator: " "), n) }
+        var presi: Set<Int> = [], c = 0
+        for i in frasi.indices.sorted(by: { (SceltaFatti.diceIlMotivo(frasi[$0]) ? 0 : 1, $0) < (SceltaFatti.diceIlMotivo(frasi[$1]) ? 0 : 1, $1) }) where presi.isEmpty || c + frasi[i].count <= n { presi.insert(i); c += frasi[i].count + 1 }
+        return corto(presi.sorted().map { frasi[$0] }.joined(separator: " "), n)
+    }
+    static func corto(_ s: String, _ n: Int) -> String {
+        guard s.count > n else { return s }
+        return s.prefix(n).split(separator: " ").dropLast().joined(separator: " ") + "..."
+    }
+
+    // MARK: i paragrafi
+
+    private static let inutili: Set<String> = ["note", "bibliografia", "voci correlate", "altri progetti", "collegamenti esterni", "riferimenti", "fonti", "esplicative", "bibliografiche", "nella cultura di massa", "nella cultura", "nei media", "galleria d'immagini", "etimologia", "notes", "references", "see also", "external links", "further reading", "bibliography", "sources", "in popular culture", "etymology", "gallery"]
+    /// La pagina intera a capoversi. I corti si uniscono al seguente dello stesso capitolo, i lunghissimi si dividono fra una frase e l'altra.
+    static func paragrafi(_ testo: String, voce: String, url: String, lingua: String) -> [Paragrafo] {
+        var out: [Paragrafo] = [], capitolo = "", salta = false, corpo: [String] = []
+        func chiudi() {
+            var insieme: [String] = []
+            func metti() { if insieme.joined().count >= 60 { out.append(.init(voce: Grounding.cleanTitle(voce), url: url, lingua: lingua, capitolo: capitolo, posto: out.count, frasi: insieme)) }; insieme = [] }
+            for r in Grounding.conElenchi(corpo) {
+                let f = Grounding.frasiIntere(r)
+                if insieme.joined().count >= 220 || insieme.joined().count + f.joined().count > 900 { metti() }
+                for x in f { if insieme.joined().count + x.count > 900 { metti() }; insieme.append(x) }
+            }
+            metti(); corpo = []
+        }
+        for r in Fiducia.pulisci(testo).testo.split(whereSeparator: \.isNewline).map({ $0.trimmingCharacters(in: .whitespaces) }) where !r.isEmpty {
+            guard r.hasPrefix("="), r.hasSuffix("=") else { if !salta { corpo.append(r) }; continue }
+            chiudi()
+            capitolo = r.trimmingCharacters(in: CharacterSet(charactersIn: "= ")); salta = inutili.contains(capitolo.lowercased())
+        }
+        chiudi()
+        return Array(out.prefix(160))
+    }
+    /// Il codice toglie solo i paragrafi che non c'entrano per niente, perche' il modello ne legga pochi: chi risponde lo dice lui.
+    static func daMostrare(_ p: [Paragrafo], domanda: String, ricerca r: Ricerca, massimo: Int = paragrafiMostrati) -> [Paragrafo] {
+        guard p.count > massimo else { return p }
+        func radici(_ s: String) -> Set<String> { Set(ScriptParser.content(s)) }
+        let mie = radici(Grounding.keywords(domanda).joined(separator: " ")), sue = radici((r.voci + [r.cerca] + (p.contains { $0.lingua == "en" } ? r.titles + [r.search] : [])).joined(separator: " ")).subtracting(mie)
+        // una parola che sta in tutti i paragrafi ("aereo" nella voce Aeroplano) non ne distingue nessuno
+        let parole = p.map { ScriptParser.content($0.testo + " " + $0.capitolo) }
+        func pesi(_ k: Set<String>) -> [(String, Double)] { k.map { x in let n = parole.filter { w in w.contains { ScriptParser.sameWord(x, $0) } }.count; return (x, n == 0 ? 0 : min(1.6, log2(Double(p.count) / Double(n)) * 0.5)) } }
+        let pm = pesi(mie), ps = pesi(sue)
+        func c_e(_ k: [(String, Double)], _ w: [String]) -> Double { k.reduce(0) { t, x in t + (x.1 > 0 && w.contains { ScriptParser.sameWord(x.0, $0) } ? x.1 : 0) } }
+        var pagine: [String] = []
+        for x in p where !pagine.contains(x.url) { pagine.append(x.url) }
+        let voti = p.indices.map { i -> Double in
+            let x = p[i], motivi = x.frasi.filter { SceltaFatti.diceIlMotivo($0) }.count
+            var v = c_e(pm, parole[i]) * 1.2 + min(2.5, c_e(ps, parole[i])) + min(2, Double(motivi)) * 0.8 + (x.capitoloCheSpiega ? 1.2 : 0) - 0.3 * Double(pagine.firstIndex(of: x.url) ?? 0)
+            if x.posto == 0 { v += 1.5 } else if x.posto < 3 { v += 0.5 }
+            if SceltaFatti.parlaDiStoria(x.testo) { v -= 1.2 }
+            if x.utente { v += 1 }
+            return v
+        }
+        // ogni pagina scelta ha almeno qualche paragrafo: la prima di solito e' la piu' lunga e li prenderebbe tutti
+        let ordine = p.indices.sorted { voti[$0] != voti[$1] ? voti[$0] > voti[$1] : $0 < $1 }, tetto = pagine.count == 1 ? massimo : massimo * 6 / 10
+        var presi: [Int] = [], per: [String: Int] = [:]
+        for giro in 0..<2 { for i in ordine where presi.count < massimo && !presi.contains(i) && (giro == 1 || per[p[i].url, default: 0] < tetto) { presi.append(i); per[p[i].url, default: 0] += 1 } }
+        return presi.sorted().map { p[$0] }
+    }
+    /// I paragrafi scelti, interi, per chi scrive: prima si tengono i piu' utili, poi si rimettono nell'ordine della pagina. Pochi? Si aggiunge quello accanto.
+    static func perChiScrive(_ scelti: [Paragrafo], _ tutti: [Paragrafo]) -> [Paragrafo] {
+        var presi: [Paragrafo] = []
+        func frasi() -> Int { presi.reduce(0) { $0 + $1.frasi.count } }
+        func entra(_ x: Paragrafo) -> Bool { !presi.contains(x) && frasi() + x.frasi.count <= frasiMassime && presi.reduce(0, { $0 + $1.testo.count }) + x.testo.count <= caratteriMassimi }
+        for x in scelti where entra(x) { presi.append(x) }
+        // l'inizio della voce dice che cos'e' la cosa: senza, chi scrive comincia da meta' del discorso
+        if let x = scelti.first, let y = tutti.first(where: { $0.url == x.url && $0.posto == 0 }), frasi() + y.frasi.count <= 12, entra(y) { presi.append(y) }
+        for x in scelti where frasi() < 7 {
+            for d in [1, -1] { if frasi() < 7, let y = tutti.first(where: { $0.url == x.url && $0.posto == x.posto + d && (d == -1 || $0.capitolo == x.capitolo) }), entra(y) { presi.append(y) } }
+        }
+        let pagine = scelti.map(\.url)
+        return presi.sorted { a, b in a.url == b.url ? a.posto < b.posto : (pagine.firstIndex(of: a.url) ?? 0) < (pagine.firstIndex(of: b.url) ?? 0) }
+    }
+    static func fatti(_ p: [Paragrafo]) -> [Grounding.Fact] {
+        var n = -1, prima = "", i = 0
+        return p.flatMap { x -> [Grounding.Fact] in
+            if x.url != prima { n += 1; prima = x.url; i = 0 }
+            let da = Provenienza(sito: x.utente ? URL(string: x.url)?.host ?? "la tua pagina" : "Wikipedia", host: URL(string: x.url)?.host ?? "", tipo: x.utente ? .utente : .enciclopedia, punti: 78, lingua: x.lingua, libera: !x.utente)
+            return x.frasi.map { f in defer { i += 1 }; return .init(title: x.voce, text: f, article: n, index: i, url: x.url, da: da, pertinente: true) }
+        }
+    }
+    /// Le pagine e i testi che hai mandato tu: si guardano per primi.
+    static func tuoi(testo: String, titolo: String, url: String) -> [Paragrafo] {
+        let l = ScriptParser.language(String(testo.prefix(1500))) == "en" ? "en" : "it"
+        // un testo incollato puo' non avere il punto in fondo alle righe: si legge tutto di seguito
+        let p = paragrafi(testo, voce: titolo, url: url, lingua: l), q = p.isEmpty ? paragrafi(testo.split(whereSeparator: \.isNewline).joined(separator: " ") + ".", voce: titolo, url: url, lingua: l) : p
+        return q.map { var x = $0; x.utente = true; return x }
+    }
+    // MARK: tutto il giro
+
+    /// Due tentativi, al massimo sei chiamate corte al modello. L'italiano per primo; l'inglese solo se in italiano nessun paragrafo risponde.
+    static func cerca(_ domanda: String, tuoi: [Paragrafo] = [], rete: ReteFonti = .shared, dillo: Dillo = { _ in }, chiedi: Giro.Chiedi) async throws -> Esito {
+        var richieste = 0, viste: Set<String> = [], lette: [String] = [], risposte = 0, voci = 0
+        func api(_ lingua: String, _ x: [String: String]) async -> Data? {
+            guard richieste < massimoRichieste, !Task.isCancelled else { return nil }
+            richieste += 1
+            return await Grounding.query(lingua, x, rete: rete)
+        }
+        func scegliParagrafi(_ tutti: [Paragrafo], _ r: Ricerca) async throws -> [Paragrafo]? {
+            let m = daMostrare(tutti, domanda: domanda, ricerca: r)
+            guard !m.isEmpty else { return nil }
+            guard let n = numeri(try await chiedi("Fonti", MetodoFonti.system, MetodoFonti.paragrafi(domanda, m.map(\.riga)), MetodoFonti.scelta), fra: m.count, massimo: 4) else { return nil }
+            risposte += 1
+            let p = perChiScrive(n.map { m[$0 - 1] }, tutti)
+            return p.reduce(0) { $0 + $1.frasi.count } >= 3 ? p : nil
+        }
+        if !tuoi.isEmpty, let p = try await scegliParagrafi(tuoi, .init()) { return .trovate(fatti(p)) }
+
+        let base = ["prop": "extracts|pageprops|description", "exintro": "1", "explaintext": "1", "exchars": "260", "exlimit": "20", "ppprop": "disambiguation"]
+        for giro in 0..<2 {
+            let r = ricerca(try await chiedi("Fonti", MetodoFonti.system, MetodoFonti.cerca(domanda, lette: giro == 0 ? [] : lette), giro == 0 ? MetodoFonti.ricerca : MetodoFonti.ancora))
+            if r.vuota { continue }
+            for lingua in giro == 0 ? ["it"] : ["it", "en"] {
+                let titoli = lingua == "it" ? r.voci : r.titles, parole = lingua == "it" ? r.cerca : r.search
+                // le voci chieste per nome (quelle che non esistono non costano niente), poi quelle che trova la ricerca
+                var elenco: [Voce] = []
+                func aggiungi(_ d: Data?) { for v in d.map({ leggiVoci($0, lingua: lingua) }) ?? [] where elenco.count < vociMostrate && !elenco.contains(where: { $0.titolo == v.titolo }) && !viste.contains(lingua + v.titolo) { elenco.append(v) } }
+                if !titoli.isEmpty { aggiungi(await api(lingua, base.merging(["titles": titoli.joined(separator: "|"), "redirects": "1"]) { $1 })) }
+                let chiavi = lingua == "it" ? Grounding.keywords(domanda).joined(separator: " ") : ""
+                for q in [parole, giro == 0 ? chiavi : ""] where !q.isEmpty && elenco.count < 8 { aggiungi(await api(lingua, base.merging(["generator": "search", "gsrsearch": String(q.prefix(200)), "gsrlimit": "6"]) { $1 })) }
+                guard !elenco.isEmpty else { continue }
+                voci += elenco.count
+                guard let n = numeri(try await chiedi("Fonti", MetodoFonti.system, MetodoFonti.voci(domanda, elenco.map(\.riga)), MetodoFonti.scelta), fra: elenco.count, massimo: 3) else { continue }
+                risposte += 1
+                await dillo("voci trovate: " + elenco.map(\.titolo).joined(separator: ", ") + ". Scelte: " + (n.isEmpty ? "nessuna" : n.map { elenco[$0 - 1].titolo }.joined(separator: ", ")))
+                var tutti: [Paragrafo] = []
+                for v in n.map({ elenco[$0 - 1] }) {
+                    viste.insert(lingua + v.titolo); lette.append(v.titolo)
+                    guard let d = await api(lingua, ["prop": "extracts|info", "inprop": "url", "explaintext": "1", "titles": v.titolo]), let p = (try? JSONDecoder().decode(Risp.self, from: d))?.query?.pages?.first, let t = p.extract else { continue }
+                    tutti += paragrafi(t, voce: p.title, url: p.fullurl ?? "https://\(lingua).wikipedia.org", lingua: lingua)
+                }
+                if let p = try await scegliParagrafi(tutti, r) {
+                    await dillo("paragrafi scelti da: " + p.map { $0.voce + ($0.capitolo.isEmpty ? "" : " (\($0.capitolo))") }.reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }.joined(separator: ", "))
+                    return .trovate(fatti(p))
+                }
+            }
+        }
+        if risposte == 0 { return .nonRiuscita(voci == 0 ? "non sono riuscito a leggere le voci" : "l'AI non ha scelto fra le voci trovate") }
+        return .nessuna(lette: lette)
+    }
+    /// L'avviso quando nessun paragrafo risponde, con una via d'uscita vera.
+    static func avviso(_ domanda: String, lette: [String]) -> String {
+        "Nelle fonti che ho letto non trovo il motivo di \"\(domanda)\"" + (lette.isEmpty ? "" : " (ho guardato: \(lette.prefix(5).joined(separator: ", ")))") + ": non scrivo uno Short che lo inventerebbe. Se conosci una pagina che lo spiega, incolla qui il link o il testo e lo scrivo da quella."
+    }
+}

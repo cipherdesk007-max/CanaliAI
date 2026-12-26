@@ -57,6 +57,8 @@ struct Giro: Sendable {
     }
     struct Fonte: Codable, Hashable, Sendable {
         var titolo: String, testo: String, url: String
+        /// "en" = la frase e' in inglese: le parole non si possono confrontare con l'italiano, si controlla in un altro modo (Prove.swift). nil = italiano.
+        var lingua: String? = nil
         var fatto: Grounding.Fact { .init(title: titolo, text: testo, article: 0, index: 0, url: url) }
     }
 
@@ -67,10 +69,17 @@ struct Giro: Sendable {
         // lasciato a meta' dal giro di prima: domanda e fonti valgono, il testo si riscrive col metodo di adesso
         if l.metodo != 2 { l = Lavoro(id: inizio.id, seme: inizio.seme, domanda: inizio.domanda, fonti: inizio.fonti) }
         try soggetto(l)
+        try await testo(&l, salva: salva)
+        try await immagini(&l)
+        try await salva(l)
+        return l
+    }
+    /// La meta' che scrive: dalle fonti alle frasi controllate, senza immagini.
+    func testo(_ l: inout Lavoro, salva: @Sendable (Lavoro) async throws -> Void) async throws {
         if l.schede == nil {
-            l.fonti = Array(l.fonti.prefix(MetodoFrasi.fonti))
+            l.fonti = Array(l.fonti.prefix(MetodoFrasi.frasiScelte))
             guard l.fonti.count >= 3 else { throw ErroreGiro.senzaFatti(l.fonti.isEmpty ? "Non ho trovato fonti su questa domanda: senza fatti veri il video non si fa." : "Nelle fonti ho trovato solo \(l.fonti.count) frasi su \"\(l.domanda)\": ne servono almeno 3 per spiegarlo senza inventare.") }
-            l.schede = l.fonti.enumerated().map { k, f in var s = LettoreFatti.aParole("S\(k + 1)", f.fatto); s.fonte = k; s.sito = f.url.replacingOccurrences(of: "http://", with: "https://"); return s }
+            l.schede = l.fonti.enumerated().map { k, f in var s = LettoreFatti.aParole("S\(k + 1)", f.fatto); s.fonte = k; s.lingua = f.lingua; s.sito = f.url.replacingOccurrences(of: "http://", with: "https://"); return s }
         }
         if l.portaPassata != true, l.forzata != true, case .nonConferma(let a, let f, let u) = try await Porta.controlla(l.domanda, l.fonti.map(\.fatto), chiedi: chiedi) {
             throw ErroreGiro.nonConferma(.init(domanda: l.domanda, affermazione: a, frase: f, sito: u))
@@ -79,9 +88,6 @@ struct Giro: Sendable {
         if l.catena == nil { try await spiegatore(&l); try await salva(l) }
         if l.frasi == nil { try await autore(&l); try await salva(l) }
         if l.controllate != true { try await controllore(&l); l.controllate = true; try await salva(l) }
-        try await immagini(&l)
-        try await salva(l)
-        return l
     }
 
     // MARK: soggetto
@@ -110,9 +116,9 @@ struct Giro: Sendable {
 
     /// Le frasi, e un solo secondo tentativo se i controlli trovano difetti. Si tiene quello che ne ha meno, senza le frasi sbagliate: mai riempito.
     private func autore(_ l: inout Lavoro) async throws {
-        let fonti = l.fonti.map(\.testo), domanda = l.domanda, risposta = l.spiegazione?.risposta ?? ""
+        let fonti = l.fonti.map(\.testo), perIlCodice = l.fonti.map { $0.lingua == "en" ? Inglese.numeri($0.testo) : $0.testo }, domanda = l.domanda, risposta = l.spiegazione?.risposta ?? ""
         func leggi(_ raw: String, _ l: Lavoro) async -> (righe: [Frasi.Riga], difetti: Frasi.Difetti) {
-            let F = Frasi.leggi(raw, fonti: fonti.count), a = Frasi.difetti(F, domanda: domanda, fonti: fonti)
+            let F = Frasi.leggi(raw, fonti: fonti.count), a = Frasi.difetti(F, domanda: domanda, fonti: perIlCodice)
             let b = Frasi.difettiInPiu(F, domanda: domanda, risposta: risposta, ignote: await sconosciute(F.map(\.testo), l))
             return (F, (a.detti + b.detti, a.cattive.union(b.cattive)))
         }

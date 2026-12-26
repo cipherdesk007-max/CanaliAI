@@ -49,6 +49,8 @@ struct AgentTeam {
         /// Tutte le frasi delle fonti (Grounding.library) e quelle numerate scelte per questo video.
         var library: [Grounding.Fact] = []
         var facts: [Grounding.Fact] = []
+        /// `library` sono paragrafi interi scelti dall'AI (FontiScelte): chi scrive li riceve tutti, senza scegliere ancora.
+        var fontiScelte = false
         /// Testo di una pagina indicata dall'utente: vale come fonte insieme ai fatti.
         var extraResearch: String = ""
         /// Le richieste dell'utente per questo video (Indicazioni.perIlModello).

@@ -142,8 +142,27 @@ enum Grounding {
         return out.enumerated().filter { usable($0.element, intro: $0.offset < 6) }.map(\.element)
     }
 
+    /// Un capoverso intero, frase per frase: si toglie solo quello che non e' testo (formule) o che ha perso un numero, non le frasi corte che tengono insieme il ragionamento.
+    static func frasiIntere(_ capoverso: String) -> [String] {
+        guard capoverso.count >= 40, let fine = capoverso.last, ".!?»\"”):;".contains(fine) else { return [] }
+        var out: [String] = [], cur = ""
+        for w in cleanText(capoverso).split(separator: " ") {
+            cur += (cur.isEmpty ? "" : " ") + w
+            if w.last.map({ ".!?".contains($0) }) ?? false || w.hasSuffix(".»") || w.hasSuffix(".\"") || w.hasSuffix(".”"), !matches(abbreviation, cur) { out.append(cur); cur = "" }
+        }
+        if cur.count > 30 { out.append(cur) }
+        return out.filter(intera)
+    }
+
+    private static func intera(_ f: String) -> Bool {
+        let n = f.split(separator: " ").count
+        guard n >= 3, n <= 75, f.count <= 440, let a = f.first, a.isUppercase || a.isNumber || "«\"“".contains(a), !f.hasSuffix(":"), !f.hasSuffix(";"), !matches(#"[{}\\=|<>≃≈×⋅]|https?:|displaystyle|ISBN"#, f), f.filter({ $0 == "\"" }).count % 2 == 0, !ScriptParser.wrongScript(f) else { return false }
+        // misura o formula persa: "alta circa , con", "dove e' la densita'". "Verso l'alto, e" va bene
+        return !matches(#"\b(?:di|a|da|con|per|circa|oltre|tra|fra|fino a|(?:è|era|sono) (?:alt|lung|larg)[oaie]|pesa|pesava|in|al|del|dai|ai)\s*[,.;:]|\b(?:di|circa|oltre) e\b|,\s*,|\b(?:di|a|da|circa|oltre|tra|ai|agli) (?:km|m|cm|mm|kg|g|t|W|kW|litri|metri|chilometri|°C|anni luce)\b"#, f)
+    }
+
     /// "La sudorazione ha le seguenti funzioni:" e sotto le voci: il motivo sta spesso li'. Diventa una frase sola, con le parole della pagina, finche' resta corta.
-    private static func conElenchi(_ righe: [String]) -> [String] {
+    static func conElenchi(_ righe: [String]) -> [String] {
         var out: [String] = [], i = 0
         while i < righe.count {
             let r = righe[i]; i += 1

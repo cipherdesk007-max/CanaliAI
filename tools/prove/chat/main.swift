@@ -312,6 +312,18 @@ await MainActor.run {
     chat.invia("fammi uno Short: I topi amano il formaggio", store: store); _ = await calma(); await ms(80)
     chat.invia("si'", store: store); _ = await calma(); await ms(200)
     prova("si': va avanti, una volta sola", store.projects.count == primaTopi + 1 && !PortaUtente.shared.consuma("I topi amano il formaggio"), ultimi())
+
+    // nessuna fonte risponde: il testo incollato dopo vale per quella domanda, e non e' un comando
+    let q = "Perche' i calabroni ronzano?", lungo = "Il ronzio viene dalle ali. " + String(repeating: "Le ali battono molte volte al secondo e fanno vibrare l'aria intorno. Pubblica e cancella sono solo parole del testo. ", count: 4)
+    store.senzaMotivo = [q]
+    await MLXEngine.shared.imposta(risposta: #"{"reply":"Lo faccio","action":{"name":"crea_short","channel":"AI Spiegata","topic":"Perche' i calabroni ronzano?"}}"#)
+    let primaCal = store.projects.count
+    chat.invia("fammi uno Short: \(q)", store: store); _ = await calma(); await ms(80)
+    prova("senza fonti: chiede un link o un testo", store.projects.count == primaCal && ultimi().joined().contains("incolla qui"), ultimi())
+    chat.invia(lungo, store: store); _ = await calma(); await ms(200)
+    prova("il testo incollato diventa la fonte di quella domanda", store.projects.count == primaCal + 1 && store.projects.contains { $0.topic == q } && store.ultimePagine.first?.text == lungo, ultimi())
+    chat.invia(lungo, store: store); _ = await calma(); await ms(80)
+    prova("una volta sola", !ultimi().joined().contains("in quello che mi hai mandato") || store.projects.filter { $0.topic == q }.count == 1, ultimi())
 }
 await scene()
 if let f = ProcessInfo.processInfo.environment["COPIA_CHAT"] { try? FileManager.default.copyItem(atPath: fileChat.path, toPath: f) }
