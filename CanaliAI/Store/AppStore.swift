@@ -178,6 +178,12 @@ final class AppStore: ObservableObject {
 
     /// Registro su file (File > CanaliAI > canaliai-log.txt): resta anche se l'app si chiude di colpo,
     /// cosi' si vede l'ultimo passo prima di un crash. Il Mac lo legge col cavo.
+    /// Dominio e codice, anche dell'errore sotto: "non riuscito" da solo non dice da dove viene.
+    nonisolated static func dettaglio(_ e: Error) -> String {
+        var out: [String] = [], x: NSError? = e as NSError
+        while let n = x, out.count < 4 { out.append("\(n.domain) \(n.code)" + (n.localizedFailureReason.map { ": \($0)" } ?? "")); x = n.userInfo[NSUnderlyingErrorKey] as? NSError }
+        return out.joined(separator: " < ")
+    }
     nonisolated static func diary(_ line: String) {
         let line = Diario.breve(line)
         let url = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("canaliai-log.txt")
@@ -774,7 +780,7 @@ final class AppStore: ObservableObject {
         } catch {
             p.status = .failed
             p.lastError = error.localizedDescription
-            log("Rendering", "errore: \(error.localizedDescription)")
+            log("Rendering", "errore: \(error.localizedDescription) [\(Self.dettaglio(error))]")
         }
         guard projects.contains(where: { $0.id == p.id }) else {
             let base = videosDir.appendingPathComponent(p.id.uuidString)
