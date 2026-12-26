@@ -106,6 +106,8 @@ actor Finto {
         case "vietato.example": return (200, html, file("giornale-uno.html"))
         case "salta.example.com": return (302, ["location": "http://192.168.1.1/admin"], Data())
         case "attesa.example.com": return chieste.filter { $0 == s }.count == 1 ? (429, ["retry-after": "0"], Data()) : (200, html, Data("ok".utf8))
+        case "pensa.example.com": return s.hasSuffix("robots.txt") ? (404, [:], Data()) : (202, [:], Data("aspetta".utf8))
+        case "umano.example.com": return s.hasSuffix("robots.txt") ? (404, [:], Data()) : (200, html, Data("<title>Just a moment...</title>".utf8))
         case "no.example.com": return (403, [:], Data())
         default: return (404, [:], Data())
         }
@@ -121,6 +123,11 @@ prova(motivo(await r.prendi(u("https://salta.example.com/"), modo: .utente)) == 
 prova(motivo(await r.prendi(u("https://vietato.example/privato/a"), modo: .pagina)) == .robots, "robots non rispettato")
 prova(motivo(await r.prendi(u("https://attesa.example.com/"), modo: .api)) == nil, "429 con attesa breve: una prova in piu'")
 prova(motivo(await r.prendi(u("https://no.example.com/"), modo: .api)) == .bloccato(403), "403")
+// 202 e "dimostra di essere una persona": non sono risposte, non restano su disco e non si riprova
+for h in ["pensa", "umano"] {
+    let x = u("https://\(h).example.com/a"), a = motivo(await r.prendi(x, modo: .pagina, durata: 3600)), prima = await r.usata.richieste, b = motivo(await r.prendi(x, modo: .pagina, durata: 3600)), dopo = await r.usata.richieste
+    prova(a == .bloccato(h == "pensa" ? 202 : 200) && b == .limite && prima == dopo && prima > 0 && cassetto.leggi(x.absoluteString) == nil, "verifica anti-robot: \(h) \(String(describing: a)) \(String(describing: b)) \(prima) \(dopo)")
+}
 await finto.azzera()
 let ancora = motivo(await r.prendi(u("https://no.example.com/altro"), modo: .api)), quante = await finto.chieste.count
 prova(ancora == .limite && quante == 0, "dopo un 403 non si insiste")

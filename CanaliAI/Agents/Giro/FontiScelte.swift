@@ -23,14 +23,14 @@ enum MetodoFonti {
         SEARCH: da due a quattro parole in inglese
         """
     }
-    static func voci(_ domanda: String, _ elenco: [String]) -> String {
+    static func voci(_ domanda: String, _ elenco: [String], web: Bool = false) -> String {
         """
         Domanda: \(domanda)
 
-        Voci di enciclopedia:
+        \(web ? "Pagine trovate, col sito" : "Voci di enciclopedia"):
         \(MetodoFrasi.numerate(elenco))
 
-        In quali voci c'è di sicuro la spiegazione? Scegli quelle sul fenomeno o sulla cosa in generale, non quelle su un caso solo, un luogo, un'opera o un'altra cosa con un nome simile.
+        In quali \(web ? "pagine" : "voci") c'è di sicuro la spiegazione? Scegli quelle sul fenomeno o sulla cosa in generale, non quelle su un caso solo, un luogo, un'opera o un'altra cosa con un nome simile.
         Scrivi da uno a tre numeri, prima il più utile, separati da virgola. Se nessuna va bene scrivi 0.
         """
     }
@@ -48,10 +48,11 @@ enum MetodoFonti {
 }
 
 enum FontiScelte {
-    struct Voce: Hashable, Sendable { var titolo: String, lingua: String, inizio: String
-        var riga: String { "\(titolo): \(inizio)" } }
+    struct Voce: Hashable, Sendable { var titolo: String, lingua: String, inizio: String, web: PaginaWeb? = nil
+        var riga: String { "\(titolo)\(web.map { " (\($0.sito))" } ?? ""): \(inizio)" }
+        var chiave: String { web?.url.absoluteString ?? lingua + titolo } }
     /// Un capoverso della pagina, gia' diviso in frasi. `posto`: il suo numero nella pagina.
-    struct Paragrafo: Hashable, Sendable { var voce: String, url: String, lingua: String, capitolo: String, posto: Int, frasi: [String], utente = false
+    struct Paragrafo: Hashable, Sendable { var voce: String, url: String, lingua: String, capitolo: String, posto: Int, frasi: [String], utente = false, da: Provenienza? = nil, grado = Siti.Grado.enciclopedie
         var testo: String { frasi.joined(separator: " ") }
         var riga: String { "(\(voce)\(capitolo.isEmpty ? "" : ", \(capitolo)")) \(FontiScelte.assaggio(frasi, FontiScelte.mostrati))" }
         /// Il titolo del capitolo dice che li' si spiega.
@@ -227,7 +228,7 @@ enum FontiScelte {
         var n = -1, prima = "", i = 0
         return p.flatMap { x -> [Grounding.Fact] in
             if x.url != prima { n += 1; prima = x.url; i = 0 }
-            let da = Provenienza(sito: x.utente ? URL(string: x.url)?.host ?? "la tua pagina" : "Wikipedia", host: URL(string: x.url)?.host ?? "", tipo: x.utente ? .utente : .enciclopedia, punti: 78, lingua: x.lingua, libera: !x.utente)
+            let da = x.da ?? Provenienza(sito: x.utente ? URL(string: x.url)?.host ?? "la tua pagina" : "Wikipedia", host: URL(string: x.url)?.host ?? "", tipo: x.utente ? .utente : .enciclopedia, punti: 78, lingua: x.lingua, libera: !x.utente)
             return x.frasi.map { f in defer { i += 1 }; return .init(title: x.voce, text: f, article: n, index: i, url: x.url, da: da, pertinente: true) }
         }
     }
@@ -240,22 +241,30 @@ enum FontiScelte {
     }
     // MARK: tutto il giro
 
-    /// Due tentativi, al massimo sei chiamate corte al modello. L'italiano per primo; l'inglese solo se in italiano nessun paragrafo risponde.
-    static func cerca(_ domanda: String, tuoi: [Paragrafo] = [], rete: ReteFonti = .shared, dillo: Dillo = { _ in }, chiedi: Giro.Chiedi) async throws -> Esito {
+    /// `web`: le pagine degli altri siti (CandidatiWeb.swift); nil = solo Wikipedia. Due tentativi, al massimo sei chiamate corte al modello. L'italiano per primo; l'inglese solo se in italiano nessun paragrafo risponde.
+    static func cerca(_ domanda: String, tuoi: [Paragrafo] = [], rete: ReteFonti = .shared, web: CandidatiWeb? = nil, dillo: Dillo = { _ in }, chiedi: Giro.Chiedi) async throws -> Esito {
         var richieste = 0, viste: Set<String> = [], lette: [String] = [], risposte = 0, voci = 0
         func api(_ lingua: String, _ x: [String: String]) async -> Data? {
             guard richieste < massimoRichieste, !Task.isCancelled else { return nil }
             richieste += 1
             return await Grounding.query(lingua, x, rete: rete)
         }
-        func scegliParagrafi(_ tutti: [Paragrafo], _ r: Ricerca) async throws -> [Paragrafo]? {
+        func apri(_ v: Voce, _ gia: [Paragrafo]) async -> [Paragrafo] {
+            viste.insert(v.chiave)
+            if v.web != nil { return await web?.paragrafi(v, gia: gia) ?? [] }
+            guard let d = await api(v.lingua, ["prop": "extracts|info", "inprop": "url", "explaintext": "1", "titles": v.titolo]), let p = (try? JSONDecoder().decode(Risp.self, from: d))?.query?.pages?.first, let t = p.extract else { return [] }
+            return paragrafi(t, voce: p.title, url: p.fullurl ?? "https://\(v.lingua).wikipedia.org", lingua: v.lingua)
+        }
+        func scegliParagrafi(_ tutti: [Paragrafo], _ r: Ricerca, altre: [Voce] = []) async throws -> [Paragrafo]? {
             let m = daMostrare(tutti, domanda: domanda, ricerca: r)
             guard !m.isEmpty else { return nil }
             guard let n = numeri(try await chiedi("Fonti", MetodoFonti.system, MetodoFonti.paragrafi(domanda, m.map(\.riga)), MetodoFonti.scelta), fra: m.count, massimo: 4) else { return nil }
             risposte += 1
-            let p = perChiScrive(n.map { m[$0 - 1] }, tutti)
+            var p = perChiScrive(n.map { m[$0 - 1] }, tutti)
+            if let web { guard CandidatiWeb.reggono(p) else { return nil }; p = await web.verifica(p, letti: tutti, altre: altre) { await apri($0, tutti) } }
             return p.reduce(0) { $0 + $1.frasi.count } >= 3 ? p : nil
         }
+        func nome(_ v: Voce) -> String { v.titolo + (v.web.map { " (\($0.sito))" } ?? "") }
         if !tuoi.isEmpty, let p = try await scegliParagrafi(tuoi, .init()) { return .trovate(fatti(p)) }
 
         let base = ["prop": "extracts|pageprops|description", "exintro": "1", "explaintext": "1", "exchars": "260", "exlimit": "20", "ppprop": "disambiguation"]
@@ -271,18 +280,18 @@ enum FontiScelte {
                 if !chiesti.isEmpty { aggiungi(await api(lingua, base.merging(["titles": chiesti.joined(separator: "|"), "redirects": "1"]) { $1 })) }
                 let chiavi = lingua == "it" ? Grounding.keywords(domanda).joined(separator: " ") : ""
                 for (n, q) in [parole, giro == 0 ? chiavi : ""].enumerated() where !q.isEmpty && elenco.count < (n == 0 ? vociMostrate : 8) { aggiungi(await api(lingua, base.merging(["generator": "search", "gsrsearch": String(q.prefix(200)), "gsrlimit": "6"]) { $1 })) }
+                if let web { elenco = CandidatiWeb.insieme(elenco, await web.candidati(domanda, parole: parole, voci: titoli, lingua: lingua, viste: viste)) }
                 guard !elenco.isEmpty else { continue }
                 voci += elenco.count
-                guard let n = numeri(try await chiedi("Fonti", MetodoFonti.system, MetodoFonti.voci(domanda, elenco.map(\.riga)), MetodoFonti.scelta), fra: elenco.count, massimo: 3) else { continue }
+                guard let n = numeri(try await chiedi("Fonti", MetodoFonti.system, MetodoFonti.voci(domanda, elenco.map(\.riga), web: elenco.contains { $0.web != nil }), MetodoFonti.scelta), fra: elenco.count, massimo: 3) else { continue }
                 risposte += 1
-                await dillo("voci trovate: " + elenco.map(\.titolo).joined(separator: ", ") + ". Scelte: " + (n.isEmpty ? "nessuna" : n.map { elenco[$0 - 1].titolo }.joined(separator: ", ")))
+                await dillo("voci trovate: " + elenco.map(nome).joined(separator: ", ") + ". Scelte: " + (n.isEmpty ? "nessuna" : n.map { nome(elenco[$0 - 1]) }.joined(separator: ", ")))
                 var tutti: [Paragrafo] = []
                 for v in n.map({ elenco[$0 - 1] }) {
-                    viste.insert(lingua + v.titolo); lette.append(v.titolo)
-                    guard let d = await api(lingua, ["prop": "extracts|info", "inprop": "url", "explaintext": "1", "titles": v.titolo]), let p = (try? JSONDecoder().decode(Risp.self, from: d))?.query?.pages?.first, let t = p.extract else { continue }
-                    tutti += paragrafi(t, voce: p.title, url: p.fullurl ?? "https://\(lingua).wikipedia.org", lingua: lingua)
+                    lette.append(nome(v)); tutti += await apri(v, tutti)
                 }
-                if let p = try await scegliParagrafi(tutti, r) {
+                if let s = await web?.scartate, !s.isEmpty { await dillo("lasciate da parte: " + s.suffix(4).joined(separator: "; ")) }
+                if let p = try await scegliParagrafi(tutti, r, altre: elenco.filter { !viste.contains($0.chiave) }) {
                     await dillo("paragrafi scelti da: " + p.map { $0.voce + ($0.capitolo.isEmpty ? "" : " (\($0.capitolo))") }.reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }.joined(separator: ", "))
                     return .trovate(fatti(p))
                 }

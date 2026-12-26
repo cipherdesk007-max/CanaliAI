@@ -64,7 +64,7 @@ extension AppStore {
         // le pagine che hai mandato tu si guardano per prime
         let tuoi = pagine.prefix(4).filter { !$0.isVideo }.flatMap { p in FontiScelte.tuoi(testo: p.text, titolo: p.title, url: p.url.absoluteString) }
         do {
-            let e = try await FontiScelte.cerca(domanda, tuoi: tuoi, dillo: { t in await team.log("Ricercatore", t) }, chiedi: g.chiedi)
+            let e = try await FontiScelte.cerca(domanda, tuoi: tuoi, web: CandidatiWeb(), dillo: { t in await team.log("Ricercatore", t) }, chiedi: g.chiedi)
             if case .nonRiuscita(let m) = e { log("Ricercatore", m + ": cerco nel modo di prima"); return nil }
             return e
         } catch {
