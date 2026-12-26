@@ -62,7 +62,7 @@ func oggi(_ n: Int) -> [VideoProject] { (0..<n).map { i in var p = veri[i]; p.id
 var nuovo = veri[9]; nuovo.id = UUID(); nuovo.status = .rendered; nuovo.youtubeVideoId = nil; nuovo.createdAt = ora
 prova(g(nuovo, oggi(2)).livello == .bene, "terzo video del giorno: bene")
 prova(g(nuovo, oggi(3)).livello == .attento, "quarto del giorno: avviso")
-prova(!g(nuovo, oggi(6)).daSolo, "settimo del giorno: fermo")
+prova(g(nuovo, oggi(6)).daSolo && Originalita.valuta(nuovo, tutti: oggi(6) + [nuovo], adesso: ora, scelti: 7).livello == .bene, "settimo del giorno: avviso e basta; se l'hai scelto tu, niente")
 nuovo.publishAt = ora.addingTimeInterval(3 * 86_400)
 prova(g(nuovo, oggi(6)).daSolo, "stesso video programmato tra tre giorni: va")
 var ug = (0..<3).map { i in var p = veri[i]; p.look = .neon; p.lookVariant = 0; return p }

@@ -38,7 +38,7 @@ enum Freno: Equatable {
 enum Raffica {
     static func leggi(_ s: String) -> (quanti: Int, lunghi: Bool)? {
         let t = ScriptParser.fold(s).trimmingCharacters(in: CharacterSet(charactersIn: " .!"))
-        let m = #"^(?:fai|fammi|facciamo|crea|creami|prepara|preparami|genera|voglio|vorrei) (\d{1,3}|due|tre|quattro|cinque|sei|sette|otto|nove|dieci|quindici|venti|trenta|cinquanta|cento)(?: nuovi)? (?:video|shorts?)( lunghi)?(?: a raffica| di fila| nuovi| adesso| subito)?$"#
+        let m = #"^(?:fai|fammi|facciamo|crea|creami|prepara|preparami|genera) (\d{1,3}|due|tre|quattro|cinque|sei|sette|otto|nove|dieci|quindici|venti|trenta|cinquanta|cento)(?: nuovi)? (?:video|shorts?)( lunghi)?(?: a raffica| di fila| nuovi| adesso| subito)?$"#
         guard let r = try? NSRegularExpression(pattern: m).firstMatch(in: t, range: NSRange(t.startIndex..., in: t)), let g = Range(r.range(at: 1), in: t) else { return nil }
         let n = ["due": 2, "tre": 3, "quattro": 4, "cinque": 5, "sei": 6, "sette": 7, "otto": 8, "nove": 9, "dieci": 10, "quindici": 15, "venti": 20, "trenta": 30, "cinquanta": 50, "cento": 100]
         return (Int(t[g]) ?? n[String(t[g])]).flatMap { $0 >= 2 ? ($0, r.range(at: 2).location != NSNotFound) : nil }

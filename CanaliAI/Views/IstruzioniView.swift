@@ -82,7 +82,7 @@ struct IstruzioniView: View {
                 Task { await store.faiProvaCanale(id, argomento: a.isEmpty ? nil : a) }
             }.disabled(!store.libero || risposte < IstruzioniCanale.domande.count)
             if x?.prova != nil {
-                Button("Va bene cosi'") { avviso = store.approvaIstruzioni(id) ?? "Adesso puoi accendere il pilota automatico: l'interruttore e' nella pagina del canale." }.bold()
+                Button("Va bene cosi'") { avviso = store.approvaIstruzioni(id) ?? "Adesso puoi accendere il pilota automatico: l'interruttore e' nella pagina del canale." }.font(.body.bold())
             }
             if let d = x?.approvate { Label("Approvate il \(d.formatted(date: .abbreviated, time: .omitted))", systemImage: "checkmark.seal") }
         } header: { Text("Video di prova") } footer: {
