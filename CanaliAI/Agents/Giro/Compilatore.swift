@@ -80,7 +80,10 @@ struct Compilatore {
             }
         }
         guard !atti.isEmpty else { no(nil, "forma_non_valida", "atti", "nessun atto"); return out }
-        Self.varia(&atti, piani: { m in soggetti[String(m.parte.prefix { $0 != "." })].flatMap { catalogo.costruttori[$0.costruttore]?.piani } ?? [] }, camera: { catalogo.eventi[$0]?.tipo == "camera" })
+        Self.varia(&atti, piani: { m in soggetti[String(m.parte.prefix { $0 != "." })].flatMap { catalogo.costruttori[$0.costruttore]?.piani } ?? [] }, camera: { catalogo.eventi[$0]?.tipo == "camera" }, sa: { m, e in
+            let n = String(m.parte.prefix { $0 != "." })
+            return soggetti[n].flatMap { catalogo.parte($0, String(m.parte.dropFirst(n.count + 1)))?.eventi[e] } != nil
+        })
         for a in atti.indices { for f in atti[a].frasi.indices { etichetta(&atti[a].frasi[f], soggetti, schede) } }
 
         // solo i soggetti usati davvero
@@ -197,10 +200,18 @@ struct Compilatore {
     }
     /// La stessa parte con lo stesso evento, vista allo stesso modo, sembra un fermo immagine: dalla seconda volta cambiano lato e distanza, mai il fatto mostrato.
     /// Il lato cambia solo quando l'evento e' della camera: girare attorno a una cosa che succede potrebbe nasconderla.
-    static func varia(_ atti: inout [Scena.Atto], piani: (Scena.Immagine) -> [String], camera: (String) -> Bool) {
-        var viste: [String: [Scena.Vista]] = [:]
-        for a in atti.indices { for f in atti[a].frasi.indices { for i in atti[a].frasi[f].immagini.indices {
+    static func varia(_ atti: inout [Scena.Atto], piani: (Scena.Immagine) -> [String], camera: (String) -> Bool, sa: (Scena.Immagine, String) -> Bool = { _, _ in true }) {
+        var viste: [String: [Scena.Vista]] = [:], colori: [String: Valore] = [:], prima: Scena.Immagine?
+        for a in atti.indices { if !atti[a].continua { colori = [:]; prima = nil }; for f in atti[a].frasi.indices { for i in atti[a].frasi[f].immagini.indices {
             var m = atti[a].frasi[f].immagini[i]
+            // gia' accesa, o gia' di quel colore: rifarlo non cambia niente sullo schermo, allora si muove la camera
+            let accesa = m.evento == "accende" && m.taglio == "no" && prima?.evento == "accende" && prima?.parte == m.parte
+            let colorata = m.evento == "trasforma" && m.argomenti["colore"] != nil && colori[m.parte] == m.argomenti["colore"]
+            if m.evento == "trasforma" { colori[m.parte] = m.argomenti["colore"] }
+            prima = m
+            if accesa || colorata, let e = ["sorvola", "avvicina"].first(where: { sa(m, $0) }) {
+                m.evento = e; m.argomenti = [:]; m.vista.mossa = mossa(e, camera: true); atti[a].frasi[f].immagini[i] = m
+            }
             let k = m.parte + " " + (camera(m.evento) ? "camera" : m.evento), gia = viste[k] ?? []
             func uguale(_ v: Scena.Vista) -> Bool { gia.contains { $0.piano == v.piano && $0.lato == v.lato } }
             if m.taglio != "no", uguale(m.vista) {

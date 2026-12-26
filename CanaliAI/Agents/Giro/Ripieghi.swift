@@ -61,6 +61,7 @@ extension Compilatore {
     private func sistema(_ m: RigaCopione.Immagine, _ frase: String, _ sog: Soggetti) -> RigaCopione.Immagine {
         var m = m
         if let p = trova(m.parte, sog) { m.parte = p }
+        cambiaColore(&m, frase, sog)
         let n = String(m.parte.prefix { $0 != "." }), r = String(m.parte.dropFirst(n.count + 1))
         if let s = sog.first(where: { $0.nome == n })?.sog, let P = catalogo.parte(s, r)?.eventi[m.evento] {
             m.argomenti = m.argomenti.filter { P[$0.key] != nil }       // argomenti di un altro evento: via
@@ -84,6 +85,18 @@ extension Compilatore {
             m.parola = (piene.first { p in nomi.contains { ScriptParser.sameWord($0, ScriptParser.fold(p)) } } ?? (piene.isEmpty ? dette.first : piene[piene.count / 2]) ?? m.parola).trimmingCharacters(in: CharacterSet(charactersIn: ".,:;?!\"«»'"))
         }
         return m
+    }
+
+    /// La frase dice un colore ("diventano rosse") e il soggetto lo sa prendere: si vede succedere, non basta accendere la parte.
+    private func cambiaColore(_ m: inout RigaCopione.Immagine, _ frase: String, _ sog: Soggetti) {
+        guard ["accende", "avvicina", "allontana", "sorvola", "trasforma"].contains(m.evento), let s = sog.first(where: { $0.nome == String(m.parte.prefix { $0 != "." }) }) else { return }
+        let w = ScriptParser.fold(frase).components(separatedBy: CharacterSet.letters.inverted).filter { $0.count > 3 }
+        for p in catalogo.parti(s.sog).sorted() {
+            guard let q = catalogo.parte(s.sog, p), let c = q.eventi["trasforma"]?["colore"]?.valori?.first(where: { v in w.contains { $0.hasPrefix(v.dropLast()) } }) else { continue }
+            m.parte = s.nome + "." + p; m.evento = "trasforma"; m.argomenti = ["colore": c]
+            m.prima = "\(chiama(q, p)), del suo colore"; m.dopo = "\(chiama(q, p)), di colore \(c)"
+            return
+        }
     }
 
     /// "lastra.mezzo", "mezzo", "buco nella lastra" -> "lastre.lastra.mezzo", "lastre.foro". nil = nessuna parte ci somiglia.
