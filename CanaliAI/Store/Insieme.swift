@@ -14,8 +14,8 @@ final class Insieme: ObservableObject {
 
     /// Un video lungo senza il Mac: non e' un errore, resta in coda.
     struct AspettaMac: LocalizedError {
-        var vecchio = false
-        var errorDescription: String? { "\(vecchio ? "Aggiorna il programma sul Mac" : Direttore.collega): testo, fatti e voce sono pronti, il video resta in coda." }
+        var motivo: String?
+        var errorDescription: String? { "\(motivo ?? Direttore.collega): testo, fatti e voce sono pronti, il video resta in coda." }
     }
 
     struct Riga: Identifiable, Equatable { var id: String; var titolo: String; var frase: String; var fatto: Double; var fermo: Bool }
@@ -51,9 +51,17 @@ final class Insieme: ObservableObject {
 
     private var macAtti: MacPresenza.Atti? { MacStudio.shared.modo == .telefono ? nil : MacStudio.shared.mac?.atti }
     private var macPuo: Bool { macAtti?.pronto == true }
+    /// Il Mac c'e' ma non disegna: "Collega il Mac" sarebbe la cosa sbagliata da dire.
+    private var motivo: String? {
+        if MacStudio.shared.modo == .telefono { return "Hai scelto solo l'iPhone: i video lunghi hanno bisogno anche del Mac" }
+        if !Self.guida { return "Aggiorna il programma sul Mac" }
+        guard let a = macAtti, !a.pronto else { return nil }
+        return "Il Mac non e' ancora pronto" + (a.motivo.map { " (\($0.trimmingCharacters(in: CharacterSet(charactersIn: ". "))))" } ?? "")
+    }
     private func momento() -> Momento {
         // la presenza sparisce dopo 30 s senza battito: per riprendersi gli atti se ne aspettano 60 (cavo mosso per sbaglio)
         var m = lavori.momento(macPuo: MacStudio.shared.modo != .telefono && (macPuo || MacStudio.shared.mac == nil), uguali: uguali?.ok)
+        m.motivo = motivo
         m.davanti = !dietro
         m.telefonoDisegna = disegno != nil
         return m
@@ -92,17 +100,19 @@ final class Insieme: ObservableObject {
         mostra()
         guard !dietro, disegno == nil, !inProva, store.libero, store.busy == nil else { return }
         let m = momento()
-        guard m.vivo else { return }
-        if uguali == nil, UserDefaults.standard.object(forKey: "insieme.provaDopo") as? Date ?? .distantPast < Date() {
+        if m.vivo, uguali == nil, UserDefaults.standard.object(forKey: "insieme.provaDopo") as? Date ?? .distantPast < Date() {
             inProva = true
             Task { await self.provaDaSola(store); self.inProva = false }
             return
         }
-        // il Mac c'e' e l'app e' libera: si riprende quello che aspettava. Uno alla volta, e non di continuo se qualcosa non va.
-        if let v = lavori.d.coda.first(where: { !$0.prova && !$0.fermo && Date().timeIntervalSince(ripreso[$0.id] ?? .distantPast) > 300 }),
-           let p = store.projects.first(where: { $0.id.uuidString == v.id }), p.status != .failed, !affidati.contains(p.id) {
+        // l'app e' libera: si riprende quello che aspettava. Uno alla volta, e non di continuo se qualcosa non va.
+        // Senza Mac: solo gli Short che erano stati affidati a lui (restano "in lavorazione"); i lunghi aspettano il cavo.
+        for v in lavori.d.coda where !v.prova && !v.fermo && Date().timeIntervalSince(ripreso[v.id] ?? .distantPast) > 300 {
+            guard let p = store.projects.first(where: { $0.id.uuidString == v.id }), p.status != .failed, !affidati.contains(p.id),
+                  m.vivo || !v.lungo && p.status == .rendering else { continue }
             ripreso[v.id] = Date()
             Task { await store.render(p) }
+            return
         }
     }
 
@@ -190,6 +200,10 @@ final class Insieme: ObservableObject {
             lavori.ferma(id)
             lavori.giro(momento())
             throw CancellationError()
+        } catch where !(error is AspettaMac) {
+            lavori.ferma(id)                // un video che non riesce resta li', con gli atti fatti, ma non blocca quelli dopo
+            lavori.giro(momento())
+            throw error
         }
     }
 
@@ -213,17 +227,19 @@ final class Insieme: ObservableObject {
 
     /// Il telefono prende un atto dopo l'altro finche' `id` non e' finito. Intanto `batti` ascolta il Mac ogni secondo.
     private func lavora(finche id: String, onFrame: @escaping (Double, UIImage?) -> Void) async throws -> [String] {
-        var note: [String] = [], fermoDa: Date?
+        var note: [String] = [], fermoDa: Date?, macFermoDa: Date?
         while true {
             try Task.checkCancellation()
             guard let v = lavori.d.video(id) else { throw CancellationError() }
             if v.finito { return note }
             if let q = lavori.d.video(ProvaUguali.id), id != ProvaUguali.id { await guardaProva(q) }
             var m = momento()
-            if v.lungo || v.prova, !m.vivo { throw AspettaMac(vecchio: !Self.guida) }
+            if v.lungo || v.prova, !m.vivo { throw AspettaMac(motivo: motivo) }
             if v.prova, v.atti.contains(where: { $0.noMac >= 2 }) { return note }
             if uguali == nil, m.vivo, !v.soloTelefono, id != ProvaUguali.id { try? mettiProva() }
-            let stanco = MacStudio.shared.affaticato && m.vivo && !v.soloTelefono       // col Mac al lavoro il telefono caldo o scarico si riposa
+            // col Mac al lavoro il telefono caldo o scarico si riposa; se il Mac non prende niente, dopo un po' lavora lo stesso
+            if lavori.d.coda.contains(where: { $0.tiene(.mac) }) { macFermoDa = nil } else { macFermoDa = macFermoDa ?? Date() }
+            let stanco = MacStudio.shared.affaticato && m.vivo && !v.soloTelefono && Date().timeIntervalSince(macFermoDa ?? Date()) < 20
             m.telefonoLibero = !dietro && PrimoPiano.davanti && !stanco
             guard let s = lavori.giro(m) else {
                 fermoDa = fermoDa ?? Date()
@@ -238,7 +254,13 @@ final class Insieme: ObservableObject {
                 lavori.lasciato(s)
                 chiudiPagina()
                 if error is CancellationError || Task.isCancelled { throw CancellationError() }
-                guard PrimoPiano.uscite != uscite else { throw error }
+                if PrimoPiano.uscite == uscite {
+                    guard s.id != id else { throw error }
+                    // il difetto e' di un altro video della coda: si mette da parte lui, questo va avanti
+                    AppStore.diary("Insieme: \(lavori.d.video(s.id)?.titolo ?? "un video") non riesce (\(error.localizedDescription)), lo metto da parte")
+                    if s.id == ProvaUguali.id { rimandaProva() } else { lavori.ferma(s.id) }
+                    continue
+                }
                 AppStore.diary("Insieme: l'app non era davanti, rifaccio solo questo atto")
                 try await PrimoPiano.aspetta()
                 try await Task.sleep(nanoseconds: 700_000_000)
@@ -306,7 +328,14 @@ final class Insieme: ObservableObject {
     }
     /// L'esito vale solo per questa app, questo iOS e questo Mac: se cambia una versione si rifa'.
     private func leggiProva() {
-        guard let f = firma else { return }
+        guard let f = firma else {
+            // app riaperta senza cavo: vale l'ultimo esito, se app e iOS sono gli stessi. Serve a finire i video gia' divisi.
+            guard uguali == nil, let di = UserDefaults.standard.string(forKey: "insieme.provaDi"), let d = UserDefaults.standard.data(forKey: "insieme.prova"),
+                  let r = SceneSchemeHandler.root, let s = scena ?? (try? lavori.pubblicaScena(r)) else { return }
+            scena = s
+            if di.hasPrefix("\(s)|\(UIDevice.current.systemVersion)|"), let e = try? JSONDecoder().decode(ProvaUguali.Esito.self, from: d) { uguali = e }
+            return
+        }
         guard UserDefaults.standard.string(forKey: "insieme.provaDi") == f, let d = UserDefaults.standard.data(forKey: "insieme.prova"), let e = try? JSONDecoder().decode(ProvaUguali.Esito.self, from: d) else {
             if uguali != nil { uguali = nil }
             return
@@ -346,9 +375,12 @@ final class Insieme: ObservableObject {
             togli(v.id)
         } else if v.atti.contains(where: { $0.noMac >= 2 }) {
             AppStore.diary("Prova delle immagini: il Mac non ci riesce, riprovo tra un giorno")
-            UserDefaults.standard.set(Date().addingTimeInterval(86_400), forKey: "insieme.provaDopo")
-            togli(v.id)
+            rimandaProva()
         }
+    }
+    private func rimandaProva() {
+        UserDefaults.standard.set(Date().addingTimeInterval(86_400), forKey: "insieme.provaDopo")
+        togli(ProvaUguali.id)
     }
     /// Al primo collegamento, con l'app libera.
     private func provaDaSola(_ store: AppStore) async {
