@@ -1,6 +1,6 @@
 {
  "versione": 1,
- "impronta": "99a6a92c8956ba8b",
+ "impronta": "6f9f519f9bc81d84",
  "piani": {
   "intero": {
    "copre": 0.25
@@ -418,6 +418,36 @@
    "suono": "acqua",
    "premette": {
     "immerso": 0
+   }
+  },
+  "colpisce": {
+   "tipo": "stato",
+   "durata": [
+    1.2,
+    1.9,
+    3
+   ],
+   "prova": "stato_cambia",
+   "cambia_min": 0.012,
+   "persiste": true,
+   "suono": "scoppio",
+   "premette": {
+    "colpo": 0
+   }
+  },
+  "rimbalza": {
+   "tipo": "stato",
+   "durata": [
+    1.2,
+    2,
+    3.2
+   ],
+   "prova": "stato_cambia",
+   "cambia_min": 0.012,
+   "persiste": true,
+   "suono": null,
+   "premette": {
+    "raggi": 0
    }
   },
   "increspa": {
@@ -860,7 +890,8 @@
     ],
     "fonti": [],
     "controllata": null
-   }
+   },
+   "spiega": true
   },
   "aereo": {
    "stato": "pronto",
@@ -949,7 +980,8 @@
     ],
     "fonti": [],
     "controllata": null
-   }
+   },
+   "spiega": true
   },
   "superficie_che_si_increspa": {
    "stato": "pronto",
@@ -1155,7 +1187,8 @@
     ],
     "fonti": [],
     "controllata": null
-   }
+   },
+   "spiega": true
   },
   "terreno_a_strati_con_pali": {
    "stato": "pronto",
@@ -1334,7 +1367,8 @@
     ],
     "fonti": [],
     "controllata": null
-   }
+   },
+   "spiega": true
   },
   "legno": {
    "stato": "pronto",
@@ -1558,7 +1592,8 @@
     ],
     "fonti": [],
     "controllata": null
-   }
+   },
+   "spiega": true
   },
   "pelle": {
    "stato": "pronto",
@@ -1673,7 +1708,8 @@
     ],
     "fonti": [],
     "controllata": null
-   }
+   },
+   "spiega": false
   },
   "occhio": {
    "stato": "pronto",
@@ -1777,7 +1813,8 @@
     ],
     "fonti": [],
     "controllata": null
-   }
+   },
+   "spiega": true
   },
   "foglia": {
    "stato": "pronto",
@@ -1835,7 +1872,18 @@
      }
     }
    },
-   "stati": {},
+   "stati": {
+    "colore": {
+     "tipo": "scelta",
+     "valori": [
+      "rosso",
+      "giallo",
+      "bruno",
+      "verde"
+     ],
+     "predefinito": "verde"
+    }
+   },
    "piani": [
     "intero",
     "medio",
@@ -1846,6 +1894,10 @@
      "studio_nero",
      "studio_freddo",
      "studio_caldo"
+    ],
+    "luogo": [
+     "luogo_giorno",
+     "luogo_tramonto"
     ]
    },
    "ancore": [
@@ -1872,7 +1924,8 @@
     ],
     "fonti": [],
     "controllata": null
-   }
+   },
+   "spiega": true
   },
   "capello": {
    "stato": "pronto",
@@ -1896,7 +1949,19 @@
       "avvicina": {},
       "allontana": {},
       "sorvola": {},
-      "accende": {}
+      "accende": {},
+      "trasforma": {
+       "colore": {
+        "tipo": "scelta",
+        "valori": [
+         "bianco",
+         "castano",
+         "nero",
+         "biondo"
+        ],
+        "predefinito": "bianco"
+       }
+      }
      }
     },
     "interno": {
@@ -1918,7 +1983,18 @@
      }
     }
    },
-   "stati": {},
+   "stati": {
+    "colore": {
+     "tipo": "scelta",
+     "valori": [
+      "bianco",
+      "castano",
+      "nero",
+      "biondo"
+     ],
+     "predefinito": "castano"
+    }
+   },
    "piani": [
     "intero",
     "medio",
@@ -1954,7 +2030,8 @@
     ],
     "fonti": [],
     "controllata": null
-   }
+   },
+   "spiega": true
   },
   "cellula": {
    "stato": "pronto",
@@ -2067,7 +2144,8 @@
     ],
     "fonti": [],
     "controllata": null
-   }
+   },
+   "spiega": true
   },
   "sangue": {
    "stato": "pronto",
@@ -2091,7 +2169,18 @@
       "avvicina": {},
       "allontana": {},
       "sorvola": {},
-      "accende": {}
+      "accende": {},
+      "trasforma": {
+       "colore": {
+        "tipo": "scelta",
+        "valori": [
+         "rosso_scuro",
+         "rosso_vivo"
+        ],
+        "predefinito": "rosso_scuro"
+       }
+      },
+      "scorre": {}
      }
     },
     "globulo_bianco": {
@@ -2113,7 +2202,16 @@
      }
     }
    },
-   "stati": {},
+   "stati": {
+    "colore": {
+     "tipo": "scelta",
+     "valori": [
+      "rosso_vivo",
+      "rosso_scuro"
+     ],
+     "predefinito": "rosso_vivo"
+    }
+   },
    "piani": [
     "intero",
     "medio",
@@ -2151,7 +2249,8 @@
     ],
     "fonti": [],
     "controllata": null
-   }
+   },
+   "spiega": true
   },
   "virus": {
    "stato": "pronto",
@@ -2244,7 +2343,8 @@
     ],
     "fonti": [],
     "controllata": null
-   }
+   },
+   "spiega": true
   },
   "batterio": {
    "stato": "pronto",
@@ -2307,7 +2407,8 @@
     ],
     "fonti": [],
     "controllata": null
-   }
+   },
+   "spiega": false
   },
   "dna": {
    "stato": "pronto",
@@ -2380,7 +2481,8 @@
     ],
     "fonti": [],
     "controllata": null
-   }
+   },
+   "spiega": false
   },
   "neurone": {
    "stato": "pronto",
@@ -2484,7 +2586,8 @@
     ],
     "fonti": [],
     "controllata": null
-   }
+   },
+   "spiega": false
   },
   "cristallo": {
    "stato": "pronto",
@@ -2557,7 +2660,8 @@
     ],
     "fonti": [],
     "controllata": null
-   }
+   },
+   "spiega": false
   },
   "molecola": {
    "stato": "pronto",
@@ -2630,7 +2734,8 @@
     ],
     "fonti": [],
     "controllata": null
-   }
+   },
+   "spiega": false
   },
   "atomo": {
    "stato": "pronto",
@@ -2705,7 +2810,8 @@
     ],
     "fonti": [],
     "controllata": null
-   }
+   },
+   "spiega": false
   },
   "liquido": {
    "stato": "pronto",
@@ -2729,7 +2835,8 @@
       "avvicina": {},
       "allontana": {},
       "sorvola": {},
-      "accende": {}
+      "accende": {},
+      "riempie": {}
      }
     },
     "superficie": {
@@ -2738,11 +2845,20 @@
       "avvicina": {},
       "allontana": {},
       "sorvola": {},
-      "accende": {}
+      "accende": {},
+      "increspa": {}
      }
     }
    },
-   "stati": {},
+   "stati": {
+    "acqua": {
+     "tipo": "numero",
+     "min": 0,
+     "max": 1,
+     "predefinito": 1,
+     "unita": ""
+    }
+   },
    "piani": [
     "intero",
     "medio",
@@ -2778,7 +2894,8 @@
     ],
     "fonti": [],
     "controllata": null
-   }
+   },
+   "spiega": true
   },
   "prisma": {
    "stato": "pronto",
@@ -2853,8 +2970,7 @@
    "parole": [
     "prisma",
     "arcobaleno",
-    "luce",
-    "colori"
+    "spettro"
    ],
    "scheda_visiva": {
     "semplificato": [
@@ -2862,7 +2978,8 @@
     ],
     "fonti": [],
     "controllata": null
-   }
+   },
+   "spiega": false
   },
   "bolla": {
    "stato": "pronto",
@@ -2925,7 +3042,8 @@
     ],
     "fonti": [],
     "controllata": null
-   }
+   },
+   "spiega": false
   },
   "magnete": {
    "stato": "pronto",
@@ -3009,7 +3127,90 @@
     ],
     "fonti": [],
     "controllata": null
-   }
+   },
+   "spiega": false
+  },
+  "neve": {
+   "stato": "pronto",
+   "unita": "",
+   "scala_vera": false,
+   "tinta_su": "la parte nominata",
+   "parametri": {},
+   "modelli": {},
+   "parti": {
+    "insieme": {
+     "dice": "tutto il soggetto",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "rimbalza": {}
+     }
+    },
+    "cristalli": {
+     "dice": "i cristalli di ghiaccio",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "accende": {}
+     }
+    },
+    "luce": {
+     "dice": "la luce che rimbalza",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "accende": {},
+      "rimbalza": {}
+     }
+    }
+   },
+   "stati": {},
+   "piani": [
+    "intero",
+    "medio",
+    "macro"
+   ],
+   "ambienti": {
+    "vuoto": [
+     "studio_nero",
+     "studio_freddo",
+     "studio_caldo"
+    ],
+    "luogo": [
+     "luogo_giorno",
+     "luogo_tramonto"
+    ]
+   },
+   "ancore": [
+    "insieme",
+    "cristalli",
+    "luce"
+   ],
+   "misure": {},
+   "esagera": {},
+   "non_sa": [
+    "persone",
+    "altri casi della stessa famiglia"
+   ],
+   "dice": "neve da vicino: tanti cristalli in cui la luce entra e rimbalza",
+   "parole": [
+    "neve",
+    "nevicata",
+    "manto"
+   ],
+   "scheda_visiva": {
+    "semplificato": [
+     "colori scelti per distinguere le parti",
+     "cristalli ingranditi e diradati",
+     "pochi raggi disegnati al posto di tutta la luce"
+    ],
+    "fonti": [],
+    "controllata": null
+   },
+   "spiega": true
   },
   "fiocco": {
    "stato": "pronto",
@@ -3057,6 +3258,10 @@
      "studio_nero",
      "studio_freddo",
      "studio_caldo"
+    ],
+    "luogo": [
+     "luogo_giorno",
+     "luogo_tramonto"
     ]
    },
    "ancore": [
@@ -3070,10 +3275,11 @@
     "persone",
     "altri casi della stessa famiglia"
    ],
-   "dice": "un fiocco di neve",
+   "dice": "un solo fiocco di neve",
    "parole": [
-    "neve",
     "fiocco",
+    "fiocchi",
+    "cristallo di neve",
     "ghiaccio"
    ],
    "scheda_visiva": {
@@ -3082,7 +3288,8 @@
     ],
     "fonti": [],
     "controllata": null
-   }
+   },
+   "spiega": false
   },
   "terra": {
    "stato": "pronto",
@@ -3182,7 +3389,8 @@
     ],
     "fonti": [],
     "controllata": null
-   }
+   },
+   "spiega": true
   },
   "luna": {
    "stato": "pronto",
@@ -3197,7 +3405,8 @@
      "eventi": {
       "avvicina": {},
       "allontana": {},
-      "sorvola": {}
+      "sorvola": {},
+      "colpisce": {}
      }
     },
     "cratere": {
@@ -3206,7 +3415,8 @@
       "avvicina": {},
       "allontana": {},
       "sorvola": {},
-      "accende": {}
+      "accende": {},
+      "colpisce": {}
      }
     }
    },
@@ -3221,6 +3431,10 @@
      "studio_nero",
      "studio_freddo",
      "studio_caldo"
+    ],
+    "luogo": [
+     "luogo_giorno",
+     "luogo_tramonto"
     ]
    },
    "ancore": [
@@ -3250,7 +3464,8 @@
     ],
     "fonti": [],
     "controllata": null
-   }
+   },
+   "spiega": true
   },
   "sole": {
    "stato": "pronto",
@@ -3307,7 +3522,8 @@
     ],
     "fonti": [],
     "controllata": null
-   }
+   },
+   "spiega": false
   },
   "pianeta": {
    "stato": "pronto",
@@ -3359,7 +3575,8 @@
     ],
     "fonti": [],
     "controllata": null
-   }
+   },
+   "spiega": false
   },
   "saturno": {
    "stato": "pronto",
@@ -3421,7 +3638,8 @@
     ],
     "fonti": [],
     "controllata": null
-   }
+   },
+   "spiega": false
   },
   "galassia": {
    "stato": "pronto",
@@ -3474,7 +3692,8 @@
     ],
     "fonti": [],
     "controllata": null
-   }
+   },
+   "spiega": false
   },
   "buco_nero": {
    "stato": "pronto",
@@ -3527,7 +3746,8 @@
     ],
     "fonti": [],
     "controllata": null
-   }
+   },
+   "spiega": false
   }
  }
 }

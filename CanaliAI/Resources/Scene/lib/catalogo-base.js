@@ -20,10 +20,13 @@ export const EVENTI = {
   spinge: st([0.4, 0.6, 1.2], 'stato_cambia', false, 'spinta'), carica: st([0.4, 0.8, 1.5], 'livello_sale', false, 'spinta'), scarica: st([0.4, 0.7, 1.5], 'livello_scende', false, null, { premette: { sforzo: 1 } }),
   graffia: st([0.8, 1.4, 2.5], 'stato_cambia', true, 'graffio', { cambia_min: 0.003 }), incrina: st([0.3, 0.55, 1], 'stato_cambia', true, 'crepa'), cede: st([0.5, 0.95, 2], 'stato_cambia', true, 'scoppio'),
   asciuga: st([1, 2.6, 3.5], 'livello_scende', true, null, { premette: { appannamento: 1 } }), immerge: st([0.7, 1.2, 2.5], 'stato_cambia', true, 'acqua', { premette: { immerso: 0 } }),
+  colpisce: st([1.2, 1.9, 3], 'stato_cambia', true, 'scoppio', { premette: { colpo: 0 }, cambia_min: 0.012 }), rimbalza: st([1.2, 2, 3.2], 'stato_cambia', true, null, { premette: { raggi: 0 }, cambia_min: 0.012 }),
   increspa: st([0.8, 1.6, 3], 'livello_sale', true), spiana: st([0.6, 1.2, 2.5], 'livello_scende', true), batte: st([0.6, 1.4, 2.6], 'livello_sale', true, 'colpo'), stringe: st([0.6, 1.3, 2.5], 'livello_sale', true),
 };
 /** Aiuti per scrivere le schede senza ripetere. */
 export const CAMERA = { avvicina: {}, allontana: {}, sorvola: {} };
 export const num = (min, max, predefinito, unita = '') => ({ tipo: 'numero', min, max, predefinito, unita }), scelta = (valori, predefinito = valori[0]) => ({ tipo: 'scelta', valori, predefinito }), parte = (dice, eventi = {}) => ({ dice, eventi: { ...CAMERA, ...eventi } });
+/** Fa vedere qualcosa che succede? Non basta la camera che si muove o una parte che si illumina. */
+export const spiega = (parti) => Object.values(parti).some((p) => Object.keys(p.eventi).some((e) => EVENTI[e]?.tipo === 'stato' && e !== 'accende'));
 export const STUDI = ['studio_nero', 'studio_freddo', 'studio_caldo'];
 export const scheda = (o) => ({ stato: 'pronto', unita: '', scala_vera: false, tinta_su: '', parametri: {}, modelli: {}, parti: {}, stati: {}, piani: ['intero', 'medio', 'macro', 'sezione'], ambienti: { vuoto: STUDI }, ancore: Object.keys(o.parti || {}), misure: {}, esagera: {}, non_sa: [], ...o, scheda_visiva: { semplificato: [], fonti: [], controllata: null, ...(o.scheda_visiva || {}) } });
