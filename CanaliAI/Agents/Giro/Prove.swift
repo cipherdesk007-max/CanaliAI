@@ -112,7 +112,7 @@ extension Giro {
     /// Quanto di `nuova` e' gia' stato detto da `detta`: 1 = non aggiunge niente.
     static func giaDetto(_ nuova: String, _ detta: String) -> Double {
         let x = Set(ScriptParser.content(nuova)), y = Set(ScriptParser.content(detta))
-        return x.count < 3 ? 0 : Double(x.filter { w in y.contains { ScriptParser.sameWord(w, $0) } }.count) / Double(x.count)
+        return x.count < 2 ? 0 : Double(x.filter { w in y.contains { ScriptParser.sameWord(w, $0) } }.count) / Double(x.count)
     }
 
     /// Frase contro fonte: chi non passa si riscrive una volta, poi si toglie; se il video non regge senza, resta un dubbio e decide la persona.

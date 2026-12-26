@@ -333,6 +333,9 @@ struct Giro: Sendable {
             let g = compila(prova)
             if g.bloccanti.count <= e.bloccanti.count { righe = prova; e = g }
         }
+        // una frase rifatta puo' essere diventata uguale a un'altra: si toglie qui, prima di contare i secondi
+        let uniche = senzaDoppie(righe)
+        if uniche.count < righe.count { let g = compila(uniche); if g.scena != nil, g.bloccanti.count <= e.bloccanti.count { righe = uniche; e = g } }
         // troppo lungo: via una frase intera di mezzo, dal fondo, prima quelle la cui scheda e' gia' detta da un'altra
         while let s = e.scena, TempiScena.stima(s).durata > 48 {
             let f = righe.indices.filter { eFrase(righe[$0]) != nil }
@@ -353,8 +356,11 @@ struct Giro: Sendable {
             func nuova(_ t: String) -> Bool { !t.contains(where: \.isNumber) && (4...18).contains(t.split(whereSeparator: \.isWhitespace).count) && !SceltaFatti.appesa(t) && !dette.contains { Self.uguali($0, t) || Self.giaDetto(t, $0) > 0.6 } }
             // prima i passaggi della spiegazione rimasti fuori, poi le frasi della fonte: quelle che dicono il motivo davanti
             var idee = (l.spiegazione?.anelli ?? []).map { ($0.testo, $0.fatti.joined(separator: " ")) }
+            // prima quelle che parlano di quello che si chiede: il "cattivo odore" non spiega perche' sudiamo
+            let tema = Grounding.keywords(l.domanda) + ScriptParser.content(l.spiegazione?.risposta ?? "")
+            func voto(_ t: String) -> Int { let w = ScriptParser.content(t); return min(3, tema.filter { k in w.contains { ScriptParser.sameWord(k, $0) } }.count) * 2 + (SceltaFatti.diceIlMotivo(t) ? 1 : 0) }
             // solo schede non ancora dette: mai riempire ripetendo (PROGETTO 3.1 bis, 5)
-            do { idee += schede.filter { $0.valore == nil && !usate.contains($0.id) }.sorted { SceltaFatti.diceIlMotivo($0.citazione) && !SceltaFatti.diceIlMotivo($1.citazione) }.map { ($0.citazione, $0.id) } }
+            do { idee += schede.filter { $0.valore == nil && !usate.contains($0.id) }.sorted { voto($0.citazione) > voto($1.citazione) }.map { ($0.citazione, $0.id) } }
             guard let x = idee.first(where: { nuova($0.0) && !provate.contains($0.0) }), let r = RigaCopione.leggi("F1 \(x.0) | \(x.1)") else { break }
             provate.insert(x.0)
             var prova = righe
