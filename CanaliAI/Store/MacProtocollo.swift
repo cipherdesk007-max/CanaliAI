@@ -55,6 +55,8 @@ struct MacPresenza: Codable, Equatable {
         /// Programma, Chrome e scheda grafica: se cambia si rifa' la prova delle immagini uguali.
         var versione: String
         var motivo: String?
+        /// Sa disegnare gli Short del giro nuovo (scena.json). nil = programma da aggiornare.
+        var giro: Bool? = nil
     }
     var v: Int
     var mac: String

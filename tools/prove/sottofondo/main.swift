@@ -98,5 +98,6 @@ prova((try? dec.decode(MacPresenza.self, from: Data(#"{"v":1,"mac":"M","video":{
 var p = VideoProject(channelId: UUID(), topic: "x"); prova(!CodaMac.adatto(p), "senza copione non va in coda"); p.shots = [Shot(narration: "Una frase vera sul mare.")]; prova(CodaMac.adatto(p), "scritto: va"); p.status = .rendering; prova(!CodaMac.adatto(p), "in lavorazione: no")
 p = VideoProject(channelId: UUID(), topic: "x"); p.shots = [Shot(narration: "Il drago attacca per primo.")]; p.shots[0].duel = DuelScene(mode: .vs, a: "zefira", b: "basalto", arena: .tempio); prova(CodaMac.adatto(p), "un duello lo sa fare anche il Mac")
 p.shots[0].media = ["Esempi/a.jpg"]; prova(!CodaMac.adatto(p), "le immagini tue restano sul telefono")
+p.giro = true; prova(CodaMac.adatto(p) && p.attiAlMac == false && !p.puoFarloIlMac, "uno Short spiegato va in coda ad atti, mai con la strada vecchia")
 print(errori == 0 ? "TUTTO BENE (\(fatte) prove)" : "\(errori) PROVE FALLITE su \(fatte)")
 exit(errori == 0 ? 0 : 1)

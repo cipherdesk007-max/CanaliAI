@@ -5,6 +5,7 @@ import Foundation
 //
 //   Documents/lavori-mac/atti/scena/<impronta>/   app -> Mac   la pagina 3D di QUESTA app, tutti i suoi file, con elenco.json
 //   Documents/lavori-mac/atti/<id>/lavoro.json    app -> Mac   cosa disegnare: scene, suono, atti; la cartella compare tutta insieme
+//   Documents/lavori-mac/atti/<id>/scena.json, tempi.json      Short del giro nuovo: gli stessi byte che disegna il telefono (impronte in lavoro.json)
 //   Documents/lavori-mac/atti/<id>/correzioni.json             il controllo immagini, fatto una volta sola da chi comincia
 //   Documents/lavori-mac/atti/compiti.json        app -> Mac   l'elenco degli atti che il Mac puo' fare, in ordine, con un numero che cresce
 //   Documents/lavori-mac/atti/stato.json          Mac -> app   quale elenco ha letto, cosa disegna, cosa ha finito, cosa non riesce
@@ -12,7 +13,10 @@ import Foundation
 
 /// Quello che la pagina deve disegnare, uguale per tutte e due le macchine.
 struct LavoroAtti: Codable {
-    struct Atto: Codable { var n: Int; var da: Int; var a: Int; var passo: Int }
+    /// `id`: il nome dell'atto in scena.json (A1, A2...).
+    struct Atto: Codable { var n: Int; var da: Int; var a: Int; var passo: Int; var id: String? }
+    /// Impronte (sha256) di scena.json e tempi.json, che viaggiano accanto.
+    struct Giro: Codable { var scena: String; var tempi: String }
     var v = MacProtocollo.versione
     var id: String
     var titolo: String
@@ -22,7 +26,9 @@ struct LavoroAtti: Codable {
     var campioni: Int
     /// Fotogrammi di tutto il video.
     var quadri: Int
-    var spec: SceneSpec
+    /// Le scene di sempre. nil negli Short del giro nuovo: un programma del Mac vecchio li rifiuta invece di disegnare un'altra cosa.
+    var spec: SceneSpec?
+    var giro: Giro?
     /// Volume di voce e musica a 60 al secondo, a tre decimali.
     var rms: [Double]
     var basso: [Double]
@@ -148,17 +154,20 @@ final class LavoriInsieme {
     // MARK: la coda
 
     /// Mette (o ritrova) un video in coda e lo pubblica sul cavo, se il Mac puo' farlo.
-    func aggiungi(_ v: VideoInCoda, lavoro: (VideoInCoda) -> LavoroAtti) throws {
+    /// `file`: quello che viaggia accanto al lavoro (scena.json e tempi.json).
+    func aggiungi(_ v: VideoInCoda, file: [String: Data] = [:], lavoro: (VideoInCoda) -> LavoroAtti) throws {
         for via in d.aggiungi(v) { butta(via) }
         guard let q = d.video(v.id) else { return }
         try fm.createDirectory(at: cartella(q), withIntermediateDirectories: true)
         let mio = cartella(q).appendingPathComponent("lavoro.json")
+        for (n, x) in file { try x.write(to: cartella(q).appendingPathComponent(n), options: .atomic) }
         if !fm.fileExists(atPath: mio.path) { try scrivi(lavoro(q), mio) }
         if !q.soloTelefono, !fm.fileExists(atPath: sulCavo(q.lavoro).path) {
             let tmp = cavo.appendingPathComponent(".\(q.lavoro)", isDirectory: true)
             try? fm.removeItem(at: tmp)
             try fm.createDirectory(at: tmp, withIntermediateDirectories: true)
             try fm.copyItem(at: mio, to: tmp.appendingPathComponent("lavoro.json"))
+            for (n, x) in file { try x.write(to: tmp.appendingPathComponent(n)) }
             if let c = correzioni(q) { try c.write(to: tmp.appendingPathComponent("correzioni.json")) }
             try fm.moveItem(at: tmp, to: sulCavo(q.lavoro))
         }
@@ -197,7 +206,7 @@ final class LavoriInsieme {
         guard let s = leggi(StatoAtti.self, cavo.appendingPathComponent("stato.json")), s.v == MacProtocollo.versione else { return m }
         let nomi = Dictionary(d.coda.map { ($0.lavoro, $0.id) }, uniquingKeysWith: { a, _ in a })
         m.letta = s.letta
-        if let c = s.corso, let id = nomi[c.id] { m.corso = Momento.Corso(atto: SceltaAtto(id: id, n: c.n), progresso: min(1, max(0, c.progresso.isFinite ? c.progresso : 0)), manca: c.manca) }
+        if let c = s.corso, let id = nomi[c.id] { m.corso = Momento.Corso(atto: SceltaAtto(id: id, n: c.n), progresso: min(1, max(0, c.progresso.isFinite ? c.progresso : 0)), manca: c.manca.flatMap { $0 >= 0 && $0 < Direttore.assurdo ? $0 : nil }) }
         m.pronti = (s.pronti ?? []).compactMap { x in nomi[x.id].map { SceltaAtto(id: $0, n: x.n) } }
         m.guasti = (s.guasti ?? []).compactMap { x in nomi[x.id].map { Momento.Guasto(atto: SceltaAtto(id: $0, n: x.n), rev: x.rev, perche: x.perche) } }
         return m
@@ -234,6 +243,14 @@ final class LavoriInsieme {
         guard let v = d.video(s.id), let a = v.atti.first(where: { $0.n == s.n }) else { return }
         try? fm.removeItem(at: file(v, s.n))
         if a.di == .mac { d.guasto(s, da: .mac, ora: ora) } else { d.riaperta { [self] v, a in (taglia(file(v, a.n)) ?? 0) > 0 } }
+        salva()
+    }
+    /// Esito del confronto di un fotogramma (vedi `ProvaUguali.giudicaAtto`). Diverso: il file si butta e l'atto lo rifa' il telefono.
+    func confrontato(_ s: SceltaAtto, _ e: ProvaUguali.Esito, ora: Date = Date()) {
+        guard let v = d.video(s.id) else { return }
+        diario(String(format: "Atto %d del Mac: %@ (%.2f su 255, %.1f%% dei riquadri)", s.n + 1, e.ok ? "va bene" : "diverso, lo rifa' il telefono", e.media, e.riquadri * 100))
+        d.confrontato(s, uguale: e.ok, ora: ora)
+        if !e.ok { try? fm.removeItem(at: file(v, s.n)) }
         salva()
     }
     func misuraMac(_ ms: Double?) { d.misuraMac(ms) }

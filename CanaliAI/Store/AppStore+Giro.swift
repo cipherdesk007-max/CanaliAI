@@ -294,7 +294,45 @@ extension AppStore {
 
     // MARK: video
 
-    /// "Fallo": voce, tempi delle parole, un atto per volta, unione. Riparte dagli atti gia' finiti.
+    /// Voce con musica, tempi delle parole e linea del tempo: da qui in poi gli atti li puo' disegnare chiunque dei due, telefono o Mac.
+    private func daDisegnare(_ p: inout VideoProject, _ canale: Channel, _ c: CartellaGiro, _ g: Giro, _ s: Scena) async throws -> Officina.DaDisegnare {
+        await MLXEngine.shared.unload()
+        let v = try await voceGiro(p, canale, c, s)
+        let tempi = TempiScena.daVoce(s, frasi: v.frasi.map { ($0.inizio, $0.fine, $0.parole) }, durata: v.durata) { [weak self] e in self?.log("Voce", "\(e.dove): \(e.messaggio)") }
+        var da = 0.0
+        for i in p.shots.indices where v.frasi.indices.contains(i) {
+            let fine = i + 1 < v.frasi.count ? v.frasi[i + 1].inizio - RuleBook.speechLead : v.durata
+            p.shots[i].duration = fine - da; p.shots[i].speech = v.frasi[i].fine - v.frasi[i].inizio
+            p.shots[i].wordTimes = v.frasi[i].parole.flatMap { w in w.count == p.shots[i].narration.split(separator: " ").count ? w.map { $0 - da } : nil }
+            da = fine
+        }
+        p.audioSignature = v.firma
+        return try await Officina(cartella: c, giro: g, log: { [weak self] a, t in await MainActor.run { self?.log(a, t) } }).prepara(tempi, pagina)
+    }
+
+    /// Per la coda insieme al Mac: figure, voce e linea del tempo, senza disegnare gli atti. nil = non si puo': lo fa `render`, che dice perche'.
+    func preparaGiro(_ progetto: VideoProject) async -> (VideoProject, Officina.DaDisegnare)? {
+        guard let c = cartellaGiro(progetto.id), let g = giro(team), let canale = channel(progetto.channelId) else { return nil }
+        if VoiceEngine.isNatural(canale.voiceIdentifier), !VoiceModelStore.isReady { return nil }      // lo scaricamento lo racconta `render`
+        if !schedaPronta(progetto.id) { guard await preparaScheda(progetto.id) else { return nil } }
+        guard var p = projects.first(where: { $0.id == progetto.id }), let s = c.lavoro?.scena else { return nil }
+        if progetto.soloAMano == true { p.soloAMano = true }       // promesso nella schermata della coda
+        let cartello = Cartello(self)
+        cartello.scrivi("Voce e musica: \(p.youtubeTitle)")
+        defer { cartello.togli() }
+        p.status = .rendering; p.lastError = nil
+        update(p)
+        do {
+            let q = try await daDisegnare(&p, canale, c, g, s)      // prima: cambia `p` (durate, firma della voce)
+            return (p, q)
+        } catch {
+            modifica(p.id) { $0.status = .draft }
+            log("Mac", "non riesco a preparare \(p.youtubeTitle) (\(error.localizedDescription))")
+            return nil
+        }
+    }
+
+    /// "Fallo": voce, tempi delle parole, un atto per volta (telefono e, col cavo, anche Mac), unione. Riparte dagli atti gia' finiti.
     func renderGiro(_ progetto: VideoProject, channel canale: Channel) async {
         guard let c = cartellaGiro(progetto.id), let g = giro(team) else { errorMessage = "Questo video usa il giro nuovo, ma in questa versione mancano i soggetti 3D."; return }
         var p = progetto
@@ -317,25 +355,16 @@ extension AppStore {
         SchedeGiro.shared.suono?.stop()
         busy = "Rendering \(p.youtubeTitle)"; progress = 0
         defer { busy = nil; previewFrame = nil }
-        RitmoVivo.apri(p.id, lungo: false)
+        RitmoVivo.apri(p.id, lungo: p.isLong)
         defer { let ok = projects.first { $0.id == progetto.id }?.status == .rendered; RitmoVivo.chiudi(riuscito: ok, girato: ok) }
         do {
-            await MLXEngine.shared.unload()
-            let v = try await voceGiro(p, canale, c, s)
-            let tempi = TempiScena.daVoce(s, frasi: v.frasi.map { ($0.inizio, $0.fine, $0.parole) }, durata: v.durata) { [weak self] e in self?.log("Voce", "\(e.dove): \(e.messaggio)") }
-            var da = 0.0
-            for i in p.shots.indices where v.frasi.indices.contains(i) {
-                let fine = i + 1 < v.frasi.count ? v.frasi[i + 1].inizio - RuleBook.speechLead : v.durata
-                p.shots[i].duration = fine - da; p.shots[i].speech = v.frasi[i].fine - v.frasi[i].inizio
-                p.shots[i].wordTimes = v.frasi[i].parole.flatMap { w in w.count == p.shots[i].narration.split(separator: " ").count ? w.map { $0 - da } : nil }
-                da = fine
-            }
-            p.audioSignature = v.firma
-            let (_, atti) = try await Officina(cartella: c, giro: g, log: { [weak self] a, t in await MainActor.run { self?.log(a, t) } })
-                .pezzi(tempi, pagina) { [weak self] q in await MainActor.run { self?.progress = q * 0.95; AppStore.diary(String(format: "Rendering: %.0f%%", q * 100)) } }
-            log("Rendering", "unisco \(atti.count) atti, voce e musica")
+            let q = try await daDisegnare(&p, canale, c, g, s)
             let base = videosDir.appendingPathComponent(p.id.uuidString), muto = c.file("parziale-tutto.mp4"), final = base.appendingPathExtension("mp4")
-            try await Muxer.unisci(atti, in: muto)
+            for n in try await Insieme.shared.disegnaGiro(p, q, to: muto, store: self, onFrame: { [weak self] f, _ in
+                self?.progress = f * 0.95
+                AppStore.diary(String(format: "Rendering: %.0f%%", f * 100))
+            }) { log("Rendering", n) }
+            log("Rendering", "unisco \(q.linea.atti.count) atti, voce e musica")
             try await Muxer.mux(video: muto, narration: c.file("voce.caf"), to: final)
             c.togli("voce.m4a")
             if let i = s.immagini.first(where: { c.c_e($0.id + ".jpg") }) {
@@ -352,6 +381,9 @@ extension AppStore {
         } catch where error is CancellationError || Task.isCancelled {
             p.status = .draft; p.lastError = "Fermato prima della fine: gli atti gia' fatti restano, tocca Fallo per riprendere."
             log("Rendering", "fermato: \(p.youtubeTitle)")
+        } catch let a as Insieme.AspettaMac {
+            p.status = .draft; p.lastError = a.localizedDescription
+            log("Rendering", "\(p.youtubeTitle): \(a.localizedDescription)")
         } catch {
             p.status = .failed; p.lastError = error.localizedDescription
             log("Rendering", "errore: \(error.localizedDescription)")

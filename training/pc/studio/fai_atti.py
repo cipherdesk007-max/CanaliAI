@@ -4,7 +4,8 @@
   python fai_atti.py --lavoro CARTELLA
 
 Dentro CARTELLA: lavoro.json (gia' controllato), strada.json, fare.json = {"lista": [atti], "aspetta": bool}, riletto prima di ogni atto,
-correzioni.json (il controllo immagini: se manca lo fa questa macchina e lo scrive). Risultato: fatti/<nnn>/atto.mp4 + esito.json, che
+correzioni.json (il controllo immagini: se manca lo fa questa macchina e lo scrive). Gli Short del giro nuovo hanno in piu' scena.json e
+tempi.json, gli stessi byte del telefono, e niente correzioni: la pagina ricalcola tutto da li'. Risultato: fatti/<nnn>/atto.mp4 + esito.json, che
 compare tutto insieme. Dentro un atto si riprende dall'ultimo pezzo da 5 secondi. Voce, musica e unione le fa sempre il telefono.
 """
 import argparse, hashlib, json, os, shutil, signal, sys, time
@@ -27,22 +28,51 @@ def quadri(a):
     return list(range(a["da"], a["a"], a["passo"]))
 
 
+# __gl: i motori 3D aperti dalla pagina (negli Short del giro nuovo il canvas che si vede e' 2D, quello 3D sta dietro): serve a pagina.js per accorgersi se la scheda grafica cade
+ERRORI = ("(() => { const f = HTMLCanvasElement.prototype.getContext, l = window.__gl = []; HTMLCanvasElement.prototype.getContext = function (t, ...a) { const c = f.call(this, t, ...a); "
+          "if (c && /webgl/.test(t) && !l.includes(c)) l.push(c); return c; }; })(); "
+          "window.__errors = []; addEventListener('error', (e) => __errors.push(String(e.message)), true); addEventListener('unhandledrejection', (e) => __errors.push(String(e.reason)));")
+
+
+def file_della_pagina(lav, d):
+    scena = d.parent / "scena" / lav["scena"]
+    return {p.relative_to(scena).as_posix(): p for p in scena.rglob("*") if p.is_file()}
+
+
+def apri_giro(b, lav, d):
+    """Uno Short del giro nuovo (scena.json e tempi.json), come PaginaWebKit.apri sul telefono."""
+    js = lambda n: json.dumps(leggi(d / n), ensure_ascii=True)  # noqa: E731  - riletti e riscritti: nella pagina entrano solo dati, mai codice
+    p = b.pagina(360, 640, 3, file_della_pagina(lav, d), f"{ERRORI} window.__scena = {js('scena.json')}; window.__tempi = {js('tempi.json')};")
+    p.vai()
+    _aspetta(p, "window.__ready === true", 120)
+    e = json.loads(p.esegui("window.__video.esito()"))
+    if not e.get("ok"):
+        raise RuntimeError("la pagina non accetta la scena: " + "; ".join(str(x.get("messaggio")) for x in (e.get("errori") or [])[:2]))
+    # stessi tagli del telefono, al fotogramma: se no gli atti non si attaccano
+    linea = json.loads(p.esegui("window.__video.linea()"))
+    mia, sua = [(a["id"], a["da"], a["a"]) for a in linea["atti"]], [(a["id"], a["da"], a["a"]) for a in lav["atti"]]
+    if linea["fotogrammi"] != lav["quadri"] or mia != sua:
+        raise RuntimeError("qui gli atti vengono tagliati in un altro punto: li disegna il telefono")
+    p.esegui((QUI / "pagina.js").read_text(encoding="utf-8"))
+    return p
+
+
 def prima_della_pagina(lav, correzioni):
     """Quello che SceneRenderer.makeWebView e PaginaAtti.apri mettono nella pagina prima che parta: gli stessi dati, nello stesso ordine."""
     js = lambda o: json.dumps(o, ensure_ascii=True)  # noqa: E731  - ascii: niente separatori di riga che rompono JavaScript
     s = (f"window.__spec = {js(lav['spec'])}; (function(){{ var r = {js(lav['rms'])}; window.__audio = {{ rate: 60, rms: r, low: {js(lav['basso']) if lav['basso'] else 'r'}, mid: r, high: r }}; }})();"
-         "window.__errors = []; addEventListener('error', (e) => __errors.push(String(e.message)), true); addEventListener('unhandledrejection', (e) => __errors.push(String(e.reason)));")
+         + ERRORI)
     if correzioni is not None:
         s += f"(function(){{ var c = {js(correzioni)}; for (var i in c) {{ var s = window.__spec.shots[i]; if (s) Object.assign(s, c[i]); }} }})();"
     return s
 
 
 def apri(b, lav, d):
-    scena = d.parent / "scena" / lav["scena"]
-    file = {p.relative_to(scena).as_posix(): p for p in scena.rglob("*") if p.is_file()}
+    if lav.get("giro"):
+        return apri_giro(b, lav, d)
     c = leggi(d / "correzioni.json")
     w, h = (360, 640) if lav["formato"] == "vertical" else (640, 360)
-    p = b.pagina(w, h, 3, file, prima_della_pagina(lav, c))
+    p = b.pagina(w, h, 3, file_della_pagina(lav, d), prima_della_pagina(lav, c))
     p.vai()
     _aspetta(p, "window.__ready === true", 90)
     # lo stesso controllo del telefono (AttiRenderer.swift): le correzioni le decide solo chi arriva prima
@@ -119,6 +149,10 @@ def lavora(d, apri_browser=Browser):
                 if p is None:
                     b = apri_browser()
                     p = apri(b, lav, d)
+                if lav.get("giro"):                       # come il telefono prima di ogni atto: soggetti e programmi della scheda grafica gia' pronti
+                    pronto = json.loads(p.esegui(f"window.__video.prepara({{ atto: {json.dumps(a['id'])} }})", attesa=300) or "{}")
+                    if not pronto.get("ok"):
+                        raise ErroreBrowser("l'atto non si prepara: " + "; ".join(str(x.get("messaggio")) for x in (pronto.get("errori") or [])[:2]))
                 lista, t0 = pezzi_di(a, seg), time.time()
                 gia = sum(y - x for x, y, f in lista if f.exists())
                 fatti = gia

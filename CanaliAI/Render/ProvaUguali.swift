@@ -6,6 +6,8 @@ enum ProvaUguali {
     static let id = "prova", fotogrammi = 10
     /// Differenza media su 255, e parte dei riquadri che possono essere diversi davvero (una scritta spostata, un oggetto che manca).
     static let media = 2.0, riquadro = 20.0, riquadriDiversi = 0.01
+    /// Oltre questa differenza e' proprio un'altra immagine (IPOTESI: in uno Short vero due immagini diverse stanno a 65-75, due macchine sotto 2).
+    static let altraImmagine = 12.0
 
     struct Esito: Codable, Equatable {
         var ok: Bool
@@ -36,6 +38,13 @@ enum ProvaUguali {
         }
         let punti = nx * ny * (lato / 2) * (lato / 2) * 3
         return (Double(tot) / Double(max(1, punti)), Double(forti) / Double(nx * ny))
+    }
+    /// Un atto del Mac, da un fotogramma solo. Il telefono lo ridisegna e non lo comprime, il Mac lo ha compresso: la grana conta un po' di piu'.
+    /// `solo`: il video e' tutto del Mac (la prova dei 10 fotogrammi non e' passata), quindi non deve attaccarsi a niente: si scarta solo un'altra immagine.
+    static func giudicaAtto(_ d: (media: Double, riquadri: Double)?, solo: Bool = false) -> Esito {
+        guard let d else { return Esito(ok: false, media: 255, riquadri: 1, perche: "il fotogramma del Mac non si legge") }
+        let ok = solo ? d.media < altraImmagine : d.media < media && d.riquadri <= riquadriDiversi
+        return Esito(ok: ok, media: d.media, riquadri: d.riquadri, perche: ok ? nil : "l'atto e' diverso")
     }
     static func giudica(_ d: [(media: Double, riquadri: Double)]) -> Esito {
         guard d.count == fotogrammi else { return Esito(ok: false, media: 255, riquadri: 1, perche: "i pezzi delle due macchine non si uniscono bene") }
