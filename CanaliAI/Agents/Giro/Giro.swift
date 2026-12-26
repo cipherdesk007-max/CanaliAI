@@ -333,6 +333,19 @@ struct Giro: Sendable {
             let g = compila(prova)
             if g.bloccanti.count <= e.bloccanti.count { righe = prova; e = g }
         }
+        // troppo lungo: via una frase intera di mezzo, dal fondo, prima quelle la cui scheda e' gia' detta da un'altra
+        while let s = e.scena, TempiScena.stima(s).durata > 48 {
+            let f = righe.indices.filter { eFrase(righe[$0]) != nil }
+            guard f.count > 4, f.count == s.frasi.count else { break }
+            let mezzo = Array((1..<(f.count - 1)).reversed())
+            let k = mezzo.first { k in let mie = e.citate[s.frasi[k].id] ?? []; return mie.isEmpty || mie.allSatisfy { x in s.frasi.contains { $0.id != s.frasi[k].id && (e.citate[$0.id] ?? []).contains(x) } } } ?? mezzo[0]
+            var j = f[k] + 1
+            while j < righe.count, case .immagine = righe[j].tipo { j += 1 }
+            var prova = Array(righe[..<f[k]] + righe[j...])
+            prova = prova.enumerated().filter { k, r in !isAtto(r) || (k + 1 < prova.count && !isAtto(prova[k + 1])) }.map(\.element)
+            await log("Autore", "era lungo: tolta \(s.frasi[k].testo)")
+            righe = prova; e = compila(righe)
+        }
         var provate: Set<String> = []
         // ancora corto: le frasi della fonte non usate si dicono cosi' come sono, prima della risposta finale. Meglio la fonte che una frase allungata
         while let s = e.scena, TempiScena.stima(s).durata < 27, let f = righe.lastIndex(where: { if case .frase = $0.tipo { true } else { false } }) {
