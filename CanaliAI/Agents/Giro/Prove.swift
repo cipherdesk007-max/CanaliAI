@@ -65,11 +65,38 @@ extension Giro {
         return sue.count >= 3 ? min(tutto, Grounding.support(sue.joined(separator: " "), fonte) + 0.1) : tutto
     }
     /// Parole che dicono "questo causa quello".
-    private static let legame = #"\b(?:perche|poiche|quindi|cosi|percio|per questo|di conseguenza|grazie (?:a|al|alla|ai|agli|alle|allo)|a causa|dovut\w+|caus(?:a|ano|ando|ato|ata)|provoc\w+|cre(?:a|ano|ando|ato)|form(?:ando|ato)|produc\w+|gener(?:a|ano|ando|ato)|rend(?:e|ono|endo)|stimol\w+|fa(?:cendo|nno)? (?:si che|diventare)|trasform\w+|reag\w+|per (?:la |il |l |una |lo )?(?:grande |maggior |forte )?(?:quantita|presenza|perdita|mancanza|aumento|differenza|azione|via|effetto|colpa))\b"#
+    private static let legame = #"\b(?:perche|poiche|quindi|cosi|percio|in seguito a\w*|per questo|di conseguenza|grazie (?:a|al|alla|ai|agli|alle|allo)|a causa|dovut\w+|caus(?:a|ano|ando|ato|ata)|provoc\w+|cre(?:a|ano|ando|ato)|form(?:ando|ato)|produc\w+|gener(?:a|ano|ando|ato)|rend(?:e|ono|endo)|stimol\w+|fa(?:cendo|nno)? (?:si che|diventare)|trasform\w+|reag\w+|per (?:la |il |l |una |lo )?(?:grande |maggior |forte )?(?:quantita|presenza|perdita|mancanza|aumento|differenza|azione|via|effetto|colpa))\b"#
     static let minimo = 0.45, minimoPezzo = 0.3
 
     /// La frase con le sue schede. Se quelle citate non la reggono si cercano quelle giuste; `problema` = non la regge nessuna.
     func prova(_ testo: String, _ citate: [String], _ l: Lavoro) -> Prova {
+        var p = retta(testo, citate, l)
+        if p.problema == nil, let q = Self.senzaMotivo(Self.dice(testo), l.schede ?? []) { p.problema = q }
+        return p
+    }
+    /// "Le foglie sono verdi perche' producono zuccheri": che producono zuccheri la fonte lo dice, che per questo sono verdi no.
+    /// Ci vuole almeno una frase della fonte che dica un motivo e parli proprio di quella cosa.
+    static func senzaMotivo(_ t: String, _ schede: [SchedaFatto]) -> String? {
+        guard let r = t.range(of: #"\s(?:perché|poiché|grazie a\w*|a causa d\w+)\s"#, options: [.regularExpression, .caseInsensitive]) else { return nil }
+        let cosa = Set(ScriptParser.content(String(t[..<r.lowerBound])))
+        guard cosa.count >= 2 else { return nil }
+        let c = schede.contains { s in
+            let w = ScriptParser.content(s.citazione + " " + s.titolo)
+            return s.valore == nil && spiega(s.citazione, cosa) && cosa.filter { k in w.contains { ScriptParser.sameWord(k, $0) } }.count * 5 >= cosa.count * 3
+        }
+        return c ? nil : "nessuna frase della fonte dice il motivo per cui \(t[..<r.lowerBound].prefix(1).lowercased() + t[..<r.lowerBound].dropFirst())"
+    }
+    /// "Producono il cibo" spiega il cibo, non le piante verdi: con "crea, genera, produce" la cosa da spiegare deve venire dopo il verbo.
+    private static func spiega(_ f: String, _ cosa: Set<String>) -> Bool {
+        let x = ScriptParser.fold(f)
+        if let v = x.range(of: #"\b(?:cre(?:a|ano|ando|ato)|form(?:a|ano|ando|ato)|produc\w+|produrre|gener(?:a|ano|ando|ato)|rend(?:e|ono|endo)|trasform\w+|reag\w+)\b"#, options: .regularExpression) {
+            if ScriptParser.content(String(x[v.upperBound...])).contains(where: { w in cosa.contains { ScriptParser.sameWord(ScriptParser.fold($0), w) } }) { return true }
+            return causa(x.replacingCharacters(in: v, with: " ")) && x.range(of: #"\b(?:perche|poiche|a causa|dovut\w+|caus\w+|in seguito a\w*|per (?:la )?(?:grande )?quantita)\b"#, options: .regularExpression) != nil
+        }
+        return causa(f) || SceltaFatti.diceIlMotivo(f)
+    }
+    static func causa(_ x: String) -> Bool { ScriptParser.fold(x).range(of: legame, options: .regularExpression) != nil }
+    private func retta(_ testo: String, _ citate: [String], _ l: Lavoro) -> Prova {
         let t = Self.dice(testo), schede = (l.schede ?? []).filter { $0.valore == nil }
         if t.isEmpty { return .init(problema: nil, schede: citate) }
         func contro(_ s: [SchedaFatto]) -> String? {
@@ -80,10 +107,9 @@ extension Giro {
         func bene(_ s: [SchedaFatto]) -> Bool { regge(t, s, domanda: l.domanda) >= Self.minimo && contro(s) == nil }
         // "l'acqua ha reagito creando l'ossido di ferro" quando una frase parla dell'acqua e un'altra dell'ossido: il legame fra le due non lo dice nessuna
         // (il "Cosi'" con cui comincia una frase la lega a quella prima del video, non e' un fatto)
-        func causa(_ x: String) -> Bool { ScriptParser.fold(x).range(of: Self.legame, options: .regularExpression) != nil }
         // "cosi'" e "quindi" dentro la frase possono solo mettere in fila; "crea", "provoca", "perche'" affermano una causa: quella deve dirla la fonte
-        let mia = Frasi.sciolta(t), lega = causa(mia), forte = causa(mia.replacingOccurrences(of: #"(?i)\b(?:così|quindi)\b"#, with: "", options: .regularExpression))
-        func vale(_ s: [SchedaFatto]) -> Bool { bene(s) && (!lega || s.contains { bene([$0]) && (!forte || causa($0.citazione) || SceltaFatti.diceIlMotivo($0.citazione)) }) }
+        let mia = Frasi.sciolta(t), lega = Self.causa(mia), forte = Self.causa(mia.replacingOccurrences(of: #"(?i)\b(?:così|quindi)\b"#, with: "", options: .regularExpression))
+        func vale(_ s: [SchedaFatto]) -> Bool { bene(s) && (!lega || s.contains { bene([$0]) && (!forte || Self.causa($0.citazione) || SceltaFatti.diceIlMotivo($0.citazione)) }) }
         let mie = schede.filter { citate.contains($0.id) }
         if !mie.isEmpty, vale(mie) { return .init(problema: nil, schede: mie.map(\.id)) }
         // "la lastra esterna protegge dai graffi" quando la fonte dice quella interna: un'altra frase che le somiglia meno non la salva
