@@ -1,6 +1,6 @@
 {
  "versione": 1,
- "impronta": "44a9c447e56b4757",
+ "impronta": "77cf344efbd11c4d",
  "piani": {
   "intero": {
    "copre": 0.25
@@ -1177,8 +1177,7 @@
      "eventi": {
       "avvicina": {},
       "allontana": {},
-      "sorvola": {},
-      "accende": {}
+      "sorvola": {}
      }
     },
     "acqua": {

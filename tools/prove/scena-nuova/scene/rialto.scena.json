@@ -1,0 +1,587 @@
+{
+ "versione": 1,
+ "id": "rialto-001",
+ "catalogo": "77cf344efbd11c4d",
+ "formato": "verticale",
+ "lingua": "it",
+ "seme": 5,
+ "domanda": "Su cosa poggia davvero il ponte di Rialto?",
+ "risposta": "Su migliaia di pali di legno nel fango",
+ "struttura": "viaggio",
+ "aspetto": {
+  "tinta": "arancio",
+  "luce": "luogo_giorno",
+  "ritmo": "normale"
+ },
+ "fatti": [],
+ "soggetti": {
+  "ponte": {
+   "costruttore": "terreno_a_strati_con_pali",
+   "parametri": {
+    "modello": "ponte_di_rialto"
+   }
+  },
+  "tronco": {
+   "costruttore": "legno",
+   "parametri": {
+    "specie": "ontano"
+   }
+  },
+  "coppia": {
+   "costruttore": "legno",
+   "parametri": {
+    "specie": "ontano",
+    "altra": "larice"
+   }
+  }
+ },
+ "atti": [
+  {
+   "id": "A1",
+   "causa": "il ponte di pietra poggia su pali di legno",
+   "continua": false,
+   "stato": {},
+   "frasi": [
+    {
+     "id": "F1",
+     "testo": "Questo ponte di pietra poggia sul legno.",
+     "detto": "Questo ponte di pietra poggia sul legno.",
+     "fatti": [],
+     "sottotitoli": [
+      "Questo ponte di pietra",
+      "poggia sul *legno*."
+     ],
+     "immagini": [
+      {
+       "id": "I1",
+       "parola": "Questo",
+       "volta": 1,
+       "parte": "ponte.opera",
+       "evento": "avvicina",
+       "argomenti": {},
+       "prima": "prima del gesto",
+       "dopo": "dopo il gesto",
+       "taglio": "frase",
+       "vista": {
+        "piano": "panorama",
+        "ambiente": "luogo",
+        "lato": "tre_quarti",
+        "mossa": "entra"
+       },
+       "nascondi": [],
+       "insieme": [],
+       "etichette": [],
+       "misura": null
+      },
+      {
+       "id": "I2",
+       "parola": "poggia",
+       "volta": 1,
+       "parte": "ponte.pali",
+       "evento": "accende",
+       "argomenti": {},
+       "prima": "prima del gesto",
+       "dopo": "dopo il gesto",
+       "taglio": "parola",
+       "vista": {
+        "piano": "intero",
+        "ambiente": "luogo",
+        "lato": "tre_quarti",
+        "mossa": "entra"
+       },
+       "nascondi": [],
+       "insieme": [],
+       "etichette": [],
+       "misura": null
+      }
+     ]
+    },
+    {
+     "id": "F2",
+     "testo": "Sotto Venezia c'è acqua, e poi fango molle.",
+     "detto": "Sotto Venezia c'è acqua, e poi fango molle.",
+     "fatti": [],
+     "sottotitoli": [
+      "Sotto Venezia c'è *acqua*,",
+      "e poi *fango* molle."
+     ],
+     "immagini": [
+      {
+       "id": "I3",
+       "parola": "Sotto",
+       "volta": 1,
+       "parte": "ponte.acqua",
+       "evento": "accende",
+       "argomenti": {},
+       "prima": "prima del gesto",
+       "dopo": "dopo il gesto",
+       "taglio": "parola",
+       "vista": {
+        "piano": "sezione",
+        "ambiente": "luogo",
+        "lato": "tre_quarti",
+        "mossa": "entra"
+       },
+       "nascondi": [],
+       "insieme": [],
+       "etichette": [
+        {
+         "ancora": "ponte.acqua",
+         "testo": "acqua"
+        }
+       ],
+       "misura": null
+      },
+      {
+       "id": "I4",
+       "parola": "fango",
+       "volta": 1,
+       "parte": "ponte.blocco",
+       "evento": "immerge",
+       "argomenti": {},
+       "prima": "prima del gesto",
+       "dopo": "dopo il gesto",
+       "taglio": "parola",
+       "vista": {
+        "piano": "sezione",
+        "ambiente": "luogo",
+        "lato": "tre_quarti",
+        "mossa": "entra"
+       },
+       "nascondi": [],
+       "insieme": [],
+       "etichette": [
+        {
+         "ancora": "ponte.fango",
+         "testo": "fango"
+        }
+       ],
+       "misura": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A2",
+   "causa": "nel fango la pietra affonda, i pali invece arrivano a uno strato compatto",
+   "continua": false,
+   "stato": {
+    "ponte": {
+     "quanti": 0.25
+    }
+   },
+   "frasi": [
+    {
+     "id": "F3",
+     "testo": "Così, prima della pietra, piantarono migliaia di pali.",
+     "detto": "Così, prima della pietra, piantarono migliaia di pali.",
+     "fatti": [],
+     "sottotitoli": [
+      "Così,",
+      "prima della pietra,",
+      "piantarono",
+      "*migliaia di pali*."
+     ],
+     "immagini": [
+      {
+       "id": "I5",
+       "parola": "Così",
+       "volta": 1,
+       "parte": "ponte.palo",
+       "evento": "batte",
+       "argomenti": {},
+       "prima": "prima del gesto",
+       "dopo": "dopo il gesto",
+       "taglio": "frase",
+       "vista": {
+        "piano": "medio",
+        "ambiente": "luogo",
+        "lato": "tre_quarti",
+        "mossa": "entra"
+       },
+       "nascondi": [],
+       "insieme": [],
+       "etichette": [],
+       "misura": null
+      },
+      {
+       "id": "I6",
+       "parola": "migliaia",
+       "volta": 1,
+       "parte": "ponte.pali",
+       "evento": "riempie",
+       "argomenti": {
+        "livello": 1
+       },
+       "prima": "prima del gesto",
+       "dopo": "dopo il gesto",
+       "taglio": "parola",
+       "vista": {
+        "piano": "intero",
+        "ambiente": "luogo",
+        "lato": "tre_quarti",
+        "mossa": "gira"
+       },
+       "nascondi": [
+        "ponte.opera",
+        "ponte.acqua",
+        "ponte.fango"
+       ],
+       "insieme": [],
+       "etichette": [],
+       "misura": null
+      }
+     ]
+    },
+    {
+     "id": "F4",
+     "testo": "Soprattutto tronchi di ontano, e qualcuno di larice.",
+     "detto": "Soprattutto tronchi di ontano, e qualcuno di larice.",
+     "fatti": [],
+     "sottotitoli": [
+      "Soprattutto tronchi",
+      "di *ontano*, e qualcuno",
+      "di *larice*."
+     ],
+     "immagini": [
+      {
+       "id": "I7",
+       "parola": "Soprattutto",
+       "volta": 1,
+       "parte": "coppia.anelli",
+       "evento": "accende",
+       "argomenti": {},
+       "prima": "prima del gesto",
+       "dopo": "dopo il gesto",
+       "taglio": "parola",
+       "vista": {
+        "piano": "macro",
+        "ambiente": "vuoto",
+        "lato": "tre_quarti",
+        "mossa": "gira"
+       },
+       "nascondi": [],
+       "insieme": [],
+       "etichette": [],
+       "misura": null
+      }
+     ]
+    },
+    {
+     "id": "F5",
+     "testo": "Attraversano il fango e puntano all'argilla più compatta.",
+     "detto": "Attraversano il fango e puntano all'argilla più compatta.",
+     "fatti": [],
+     "sottotitoli": [
+      "Attraversano il fango",
+      "e puntano all'*argilla*",
+      "più compatta."
+     ],
+     "immagini": [
+      {
+       "id": "I8",
+       "parola": "Attraversano",
+       "volta": 1,
+       "parte": "ponte.pali",
+       "evento": "attraversa",
+       "argomenti": {},
+       "prima": "prima del gesto",
+       "dopo": "dopo il gesto",
+       "taglio": "parola",
+       "vista": {
+        "piano": "sezione",
+        "ambiente": "luogo",
+        "lato": "tre_quarti",
+        "mossa": "entra"
+       },
+       "nascondi": [],
+       "insieme": [],
+       "etichette": [
+        {
+         "ancora": "ponte.argilla",
+         "testo": "argilla"
+        }
+       ],
+       "misura": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A3",
+   "causa": "i funghi marciscono il legno solo se hanno ossigeno",
+   "continua": false,
+   "stato": {},
+   "frasi": [
+    {
+     "id": "F6",
+     "testo": "Ma il legno bagnato non marcisce?",
+     "detto": "Ma il legno bagnato non marcisce?",
+     "fatti": [],
+     "sottotitoli": [
+      "Ma il legno bagnato",
+      "non *marcisce*?"
+     ],
+     "immagini": [
+      {
+       "id": "I9",
+       "parola": "legno",
+       "volta": 1,
+       "parte": "tronco.funghi",
+       "evento": "riempie",
+       "argomenti": {
+        "livello": 1
+       },
+       "prima": "prima del gesto",
+       "dopo": "dopo il gesto",
+       "taglio": "frase",
+       "vista": {
+        "piano": "medio",
+        "ambiente": "vuoto",
+        "lato": "tre_quarti",
+        "mossa": "entra"
+       },
+       "nascondi": [],
+       "insieme": [],
+       "etichette": [],
+       "misura": null
+      }
+     ]
+    },
+    {
+     "id": "F7",
+     "testo": "Ai funghi serve ossigeno, e lì sotto quasi non ce n'è.",
+     "detto": "Ai funghi serve ossigeno, e lì sotto quasi non ce n'è.",
+     "fatti": [],
+     "sottotitoli": [
+      "Ai funghi serve *ossigeno*,",
+      "e lì sotto",
+      "quasi non ce n'è."
+     ],
+     "immagini": [
+      {
+       "id": "I10",
+       "parola": "ossigeno",
+       "volta": 1,
+       "parte": "tronco.ossigeno",
+       "evento": "scorre",
+       "argomenti": {},
+       "prima": "prima del gesto",
+       "dopo": "dopo il gesto",
+       "taglio": "parola",
+       "vista": {
+        "piano": "intero",
+        "ambiente": "vuoto",
+        "lato": "tre_quarti",
+        "mossa": "entra"
+       },
+       "nascondi": [],
+       "insieme": [],
+       "etichette": [
+        {
+         "ancora": "tronco.ossigeno",
+         "testo": "ossigeno"
+        }
+       ],
+       "misura": null
+      },
+      {
+       "id": "I11",
+       "parola": "sotto",
+       "volta": 1,
+       "parte": "tronco.fango",
+       "evento": "riempie",
+       "argomenti": {
+        "livello": 0.8
+       },
+       "prima": "prima del gesto",
+       "dopo": "dopo il gesto",
+       "taglio": "parola",
+       "vista": {
+        "piano": "intero",
+        "ambiente": "vuoto",
+        "lato": "tre_quarti",
+        "mossa": "gira"
+       },
+       "nascondi": [],
+       "insieme": [],
+       "etichette": [],
+       "misura": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A4",
+   "causa": "chi ha controllato i pali li ha trovati quasi tutti sani",
+   "continua": false,
+   "stato": {},
+   "frasi": [
+    {
+     "id": "F8",
+     "testo": "I ricercatori hanno esaminato quei pali: in generale stanno bene.",
+     "detto": "I ricercatori hanno esaminato quei pali: in generale stanno bene.",
+     "fatti": [],
+     "sottotitoli": [
+      "I ricercatori",
+      "hanno esaminato quei pali:",
+      "in generale",
+      "stanno *bene*."
+     ],
+     "immagini": [
+      {
+       "id": "I12",
+       "parola": "esaminato",
+       "volta": 1,
+       "parte": "tronco.prelievo",
+       "evento": "apre",
+       "argomenti": {},
+       "prima": "prima del gesto",
+       "dopo": "dopo il gesto",
+       "taglio": "frase",
+       "vista": {
+        "piano": "medio",
+        "ambiente": "vuoto",
+        "lato": "tre_quarti",
+        "mossa": "entra"
+       },
+       "nascondi": [],
+       "insieme": [],
+       "etichette": [],
+       "misura": null
+      },
+      {
+       "id": "I13",
+       "parola": "generale",
+       "volta": 1,
+       "parte": "tronco.fibre",
+       "evento": "accende",
+       "argomenti": {},
+       "prima": "prima del gesto",
+       "dopo": "dopo il gesto",
+       "taglio": "parola",
+       "vista": {
+        "piano": "macro",
+        "ambiente": "vuoto",
+        "lato": "tre_quarti",
+        "mossa": "entra"
+       },
+       "nascondi": [],
+       "insieme": [],
+       "etichette": [],
+       "misura": null
+      }
+     ]
+    },
+    {
+     "id": "F9",
+     "testo": "Un campione di ontano, però, era pieno di batteri.",
+     "detto": "Un campione di ontano, però, era pieno di batteri.",
+     "fatti": [],
+     "sottotitoli": [
+      "Un campione di ontano,",
+      "però,",
+      "era pieno di *batteri*."
+     ],
+     "immagini": [
+      {
+       "id": "I14",
+       "parola": "pieno",
+       "volta": 1,
+       "parte": "tronco.batteri",
+       "evento": "riempie",
+       "argomenti": {
+        "livello": 1
+       },
+       "prima": "prima del gesto",
+       "dopo": "dopo il gesto",
+       "taglio": "parola",
+       "vista": {
+        "piano": "macro",
+        "ambiente": "vuoto",
+        "lato": "tre_quarti",
+        "mossa": "entra"
+       },
+       "nascondi": [],
+       "insieme": [],
+       "etichette": [
+        {
+         "ancora": "tronco.batteri",
+         "testo": "batteri"
+        }
+       ],
+       "misura": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A5",
+   "causa": "sopra si vede la pietra, sotto regge il legno",
+   "continua": false,
+   "stato": {},
+   "frasi": [
+    {
+     "id": "F10",
+     "testo": "Tu fotografi la pietra del ponte: il lavoro lo fa il legno.",
+     "detto": "Tu fotografi la pietra del ponte: il lavoro lo fa il legno.",
+     "fatti": [],
+     "sottotitoli": [
+      "Tu fotografi la pietra",
+      "del ponte:",
+      "il lavoro",
+      "lo fa il *legno*."
+     ],
+     "immagini": [
+      {
+       "id": "I15",
+       "parola": "fotografi",
+       "volta": 1,
+       "parte": "ponte.opera",
+       "evento": "allontana",
+       "argomenti": {},
+       "prima": "prima del gesto",
+       "dopo": "dopo il gesto",
+       "taglio": "frase",
+       "vista": {
+        "piano": "panorama",
+        "ambiente": "luogo",
+        "lato": "tre_quarti",
+        "mossa": "esce"
+       },
+       "nascondi": [],
+       "insieme": [],
+       "etichette": [],
+       "misura": null
+      },
+      {
+       "id": "I16",
+       "parola": "lavoro",
+       "volta": 1,
+       "parte": "ponte.pali",
+       "evento": "accende",
+       "argomenti": {},
+       "prima": "prima del gesto",
+       "dopo": "dopo il gesto",
+       "taglio": "parola",
+       "vista": {
+        "piano": "sezione",
+        "ambiente": "luogo",
+        "lato": "tre_quarti",
+        "mossa": "esce"
+       },
+       "nascondi": [],
+       "insieme": [],
+       "etichette": [],
+       "misura": null
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
