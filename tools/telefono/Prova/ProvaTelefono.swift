@@ -174,7 +174,7 @@ final class ProvaTelefono: XCTestCase {
         return "risponde \"\(aspetto)…\""
     }
 
-    private func scrivi(_ frase: String) throws {
+    private func scrivi(_ frase: String, controlla: Bool = true) throws {
         let campo = T.app.descendants(matching: .any).matching(NSPredicate(format: "placeholderValue BEGINSWITH 'Scrivi a YT Manager AI'")).firstMatch
         let c = campo.waitForExistence(timeout: 5) ? campo : (T.app.textViews.firstMatch.exists ? T.app.textViews.firstMatch : T.app.textFields.firstMatch)
         try T.tocca(c, "il campo di testo")
@@ -182,7 +182,7 @@ final class ProvaTelefono: XCTestCase {
         guard T.aspetta(5, { T.app.buttons["Invia"].isEnabled }) else { throw Guasto("il pulsante Invia resta spento") }
         T.app.buttons["Invia"].tap()
         // la tastiera inglese del simulatore puo' correggere le parole: meglio saperlo
-        if !T.aspetta(5, { T.testo(frase).exists }) { T.avviso("Tastiera", "in chat non vedo esattamente \"\(frase)\"") }
+        if controlla, !T.aspetta(5, { T.testo(frase).exists }) { T.avviso("Tastiera", "in chat non vedo esattamente \"\(frase)\"") }
     }
 
     // MARK: 4. un video vero
@@ -292,7 +292,8 @@ final class ProvaTelefono: XCTestCase {
             if T.documenti() == nil { try T.avvia(T.semplice); RunLoop.current.run(until: Date().addingTimeInterval(20)) }   // prova corta: il primo avvio dopo l'installazione e' lento
             try T.avviaChat()
             let prima = Set(T.progetti().compactMap { $0["id"] as? String }), da = T.registro().count
-            try scrivi("Fai un video con questo testo: " + testo)
+            // dopo "Invia" si guardano solo i file: se l'app fosse impegnata XCTest interromperebbe la prova senza dire perche' (lo dice tools/telefono/sonda.sh)
+            try scrivi("Fai un video con questo testo: " + testo, controlla: false)
             T.aspetta(min(200, T.resta), ogni: 1) { T.risposte().last?.contains("Fallo") == true || T.risposte().last?.contains("Non ho fatto il video") == true }
             T.foto("60-spiegato-chat")
             guard let p = T.progetti().first(where: { !prima.contains($0["id"] as? String ?? "") }), let i = p["id"] as? String else { throw Guasto("nessun progetto nuovo; ultima risposta: \(T.risposte().last ?? "nessuna")") }
