@@ -7,7 +7,8 @@ import Foundation
 //   - con piu' video pronti: uno per macchina, e chi finisce aiuta l'altro solo se cosi' si finisce prima;
 //   - il Mac puo' lavorare solo agli atti dell'ultima lista che gli ha scritto l'app: un atto cambia macchina quando il Mac ha letto la lista nuova;
 //   - se il Mac tace 60 secondi il telefono si riprende gli atti non finiti; quelli finiti restano;
-//   - i video lunghi si disegnano solo con telefono e Mac collegati.
+//   - i video lunghi si disegnano solo con telefono e Mac collegati;
+//   - negli Short del giro nuovo (scena.json) un atto del Mac entra nel video solo dopo che il telefono ha ridisegnato un suo fotogramma e lo ha trovato uguale.
 
 enum Macchina: String, Codable {
     case telefono, mac
@@ -34,6 +35,8 @@ struct AttoVideo: Codable, Equatable {
     var quando: Date?
     /// Quante volte il Mac non ci e' riuscito.
     var noMac = 0
+    /// Il fotogramma di prova di questo atto del Mac e' uguale a quello del telefono.
+    var provato: Bool?
     var quadri: Int { max(0, (a - da + passo - 1) / passo) }
 
     init(n: Int, da: Int, a: Int, passo: Int = 1, solo: Macchina? = nil) { self.n = n; self.da = da; self.a = a; self.passo = passo; self.solo = solo }
@@ -52,6 +55,8 @@ struct VideoInCoda: Codable, Equatable, Identifiable {
     /// Un video lungo aspetta il Mac solo se il Mac puo' aiutare: con le tue immagini lo disegna comunque tutto il telefono.
     var vuoleIlMac: Bool { lungo && !soloTelefono }
     var prova = false
+    /// Short del giro nuovo: ogni atto del Mac si confronta col telefono prima di usarlo.
+    var giro: Bool?
     /// Le correzioni del controllo immagini ci sono: tutte e due le macchine usano le stesse.
     var corretto = false
     /// Finche' la prova delle immagini non passa, un video lo disegna una macchina sola.
@@ -62,6 +67,8 @@ struct VideoInCoda: Codable, Equatable, Identifiable {
     var fermo = false
 
     var finito: Bool { atti.allSatisfy { $0.stato == .fatto } }
+    /// Atti del Mac arrivati e non ancora confrontati.
+    var daProvare: [AttoVideo] { giro == true ? atti.filter { $0.stato == .fatto && $0.di == .mac && $0.provato != true } : [] }
     var fatti: Int { atti.reduce(0) { $0 + ($1.stato == .fatto ? $1.quadri : 0) } }
     var quadri: Int { atti.reduce(0) { $0 + $1.quadri } }
     func tiene(_ m: Macchina) -> Bool { atti.contains { m == .telefono ? $0.stato == .telefono : $0.stato == .mac || $0.stato == .tolto } }
@@ -73,6 +80,9 @@ enum Atti {
     static let fps = 30.0
     /// Fotogrammi di ogni scena, contati come li conta il montaggio.
     static func quadri(_ durate: [Double]) -> [Int] { durate.map { Int(($0 * fps).rounded()) } }
+
+    /// Il fotogramma da ridisegnare per confrontare le due macchine: a meta' dell'atto, lontano dai tagli. Conta dall'inizio dell'atto.
+    static func diProva(_ a: AttoVideo) -> Int { a.quadri / 2 }
 
     /// Atti interi, sempre tagliati su un cambio di scena. `gruppi`: l'atto (o il capitolo) di ogni scena, se il copione lo dice.
     /// Senza, si mettono insieme scene vicine fino a `minimo` secondi; non si passa mai da un capitolo all'altro.
@@ -193,7 +203,7 @@ struct Direttore: Codable {
         inizioTelefono = nil
     }
 
-    private mutating func libera(_ i: Int, _ k: Int) { coda[i].atti[k].stato = .libero; coda[i].atti[k].di = nil; coda[i].atti[k].quando = nil }
+    private mutating func libera(_ i: Int, _ k: Int) { coda[i].atti[k].stato = .libero; coda[i].atti[k].di = nil; coda[i].atti[k].quando = nil; coda[i].atti[k].provato = nil }
     private func dove(_ s: SceltaAtto) -> (Int, Int)? {
         guard let i = coda.firstIndex(where: { $0.id == s.id }), let k = coda[i].atti.firstIndex(where: { $0.n == s.n }) else { return nil }
         return (i, k)
@@ -210,6 +220,7 @@ struct Direttore: Codable {
         if m == .mac, st == .libero, !siUnisce(coda[i], uguali) { return false }
         coda[i].atti[k].stato = .fatto
         coda[i].atti[k].di = m
+        coda[i].atti[k].provato = nil
         if let sec = secondi, sec > 0, coda[i].atti[k].quadri > 20 {
             let ms = sec * 1000 / Double(coda[i].atti[k].quadri)
             if m == .telefono { msTelefono = msTelefono.map { $0 * 0.6 + ms * 0.4 } ?? ms } else { msMac = msMac.map { $0 * 0.6 + ms * 0.4 } ?? ms }
@@ -228,6 +239,20 @@ struct Direttore: Codable {
         nonRiuscito(i, k)
         erroriDiFila += 1
         if erroriDiFila >= Self.erroriMax { macFermoFino = ora.addingTimeInterval(Self.riposo); erroriDiFila = 0 }
+    }
+
+    /// Il telefono ha ridisegnato un fotogramma di un atto del Mac. Diverso: l'atto si rifa' sul telefono, e a questo video il Mac non lavora piu'
+    /// (disegnerebbe diversi anche gli altri). Quelli gia' arrivati si confrontano uno per uno.
+    mutating func confrontato(_ s: SceltaAtto, uguale: Bool, ora: Date) {
+        guard let (i, k) = dove(s), coda[i].atti[k].stato == .fatto, coda[i].atti[k].di == .mac else { return }
+        if uguale { coda[i].atti[k].provato = true; return }
+        // una macchina sola per video, e quella era il Mac: il telefono lo rifa' tutto
+        if coda[i].padrone == .mac { daCapo(i); coda[i].padrone = .telefono } else { libera(i, k) }
+        for j in coda[i].atti.indices {
+            if coda[i].atti[j].stato != .fatto { coda[i].atti[j].noMac = 2 }
+            if coda[i].atti[j].stato == .mac { togliAlMac(i, j, ora) }
+        }
+        riscrivi = true
     }
 
     private mutating func nonRiuscito(_ i: Int, _ k: Int) {
@@ -501,7 +526,7 @@ extension Direttore {
         if v.prova { return "Controllo che telefono e Mac disegnino uguale" }
         let fatti = v.atti.filter { $0.stato == .fatto }.count, parte = v.atti.count > 1 ? "\(fatti) atti su \(v.atti.count)" : "\(fatti == 0 ? "da fare" : "fatto")"
         if v.fermo { return "Fermato: \(parte). Tocca Riprendi per continuare" }
-        if v.finito { return "Disegnato: manca solo l'unione" }
+        if v.finito { return v.daProvare.isEmpty ? "Disegnato: manca solo l'unione" : "Disegnato: controllo che gli atti del Mac siano uguali a quelli del telefono" }
         if v.vuoleIlMac, !m.vivo { return (m.motivo ?? Self.collega) + ". Testo, fatti e voce sono pronti" + (fatti > 0 ? ", \(parte) gia' disegnati." : ".") }
         return parte + (manca(v.id, m).map { ", " + Self.tempo($0) } ?? "")
     }

@@ -3,19 +3,22 @@ import UIKit
 import WebKit
 
 /// La pagina 3D vera, comandata con window.__video (contratto della scena, sezione 4). Una per volta: aprirla libera il modello, chiuderla lo lascia tornare.
+/// `conTurno` = false: il turno del 3D l'ha gia' preso chi la usa (Insieme.swift, che disegna gli atti di piu' video uno dopo l'altro).
 @MainActor
 final class PaginaWebKit: PaginaScena {
     private var wv: WKWebView?
     private var overlay: RenderOverlay?
     private var carica = false
     private let anteprima: (UIImage) -> Void
-    private let scritta: String
+    private var scritta: String
+    private let conTurno: Bool
 
-    init(scritta: String, anteprima: @escaping (UIImage) -> Void = { _ in }) { self.scritta = scritta; self.anteprima = anteprima }
+    init(scritta: String, conTurno: Bool = true, anteprima: @escaping (UIImage) -> Void = { _ in }) { self.scritta = scritta; self.conTurno = conTurno; self.anteprima = anteprima }
+    func dici(_ s: String) { scritta = s; overlay?.setText(s) }
 
     /// La pagina si apre con la scena gia' dentro: `carica` la prima volta apre, dopo cambia scena.
     private func apri(_ scena: Data, _ tempi: Data) async throws {
-        await MLXEngine.shared.cediAl3D()       // il 3D e l'AI non stanno mai insieme in memoria
+        if conTurno { await MLXEngine.shared.cediAl3D() }       // il 3D e l'AI non stanno mai insieme in memoria
         carica = true
         let config = WKWebViewConfiguration()
         config.setURLSchemeHandler(SceneSchemeHandler(), forURLScheme: SceneSchemeHandler.scheme)
@@ -62,21 +65,47 @@ final class PaginaWebKit: PaginaScena {
 
     func libera() async {
         if wv != nil { _ = try? await wv?.callAsyncJavaScript("return window.__video ? await window.__video.libera() : null;", arguments: [:], in: nil, contentWorld: .page) }
+        if chiudi(), conTurno { await MLXEngine.shared.fine3D() }
+    }
+    /// Via la pagina, subito. true = era aperta (e il turno del 3D, se era suo, va ridato).
+    @discardableResult func chiudi() -> Bool {
         overlay?.removeFromSuperview(); overlay = nil; wv = nil
-        guard carica else { return }
+        guard carica else { return false }
         carica = false
         SchermoAcceso.lascia("3D")
-        await MLXEngine.shared.fine3D()
+        return true
     }
 
     private struct Pronto: Decodable { var ok: Bool }
+
+    /// Il fotogramma `f` del video, com'e' sullo schermo.
+    private func scatta(_ wv: WKWebView, _ f: Int) async throws -> UIImage {
+        let ok = try await wv.callAsyncJavaScript("const r = JSON.parse(await window.__video.disegna(t, {})); await new Promise(x => requestAnimationFrame(() => x())); return r.ok;",
+                                                  arguments: ["t": Double(f) / 30], in: nil, contentWorld: .page) as? Bool
+        guard ok == true else { throw SceneRenderer.RenderError.notReady("il fotogramma \(f) non si disegna") }
+        let scatto = WKSnapshotConfiguration()
+        scatto.afterScreenUpdates = true
+        scatto.snapshotWidth = NSNumber(value: Double(VideoFormat.vertical.points.width))
+        return try await wv.takeSnapshot(configuration: scatto)
+    }
+    /// Lo stesso, a grandezza del video: serve a confrontare un atto del Mac prima di usarlo.
+    func fotogramma(_ f: Int, atto: String) async throws -> CVPixelBuffer {
+        guard let wv else { throw SceneRenderer.RenderError.notReady("pagina chiusa") }
+        let p: Pronto = try await chiama("prepara({atto: atto})", ["atto": atto]), px = VideoFormat.vertical.pixels
+        guard p.ok else { throw SceneRenderer.RenderError.notReady("l'atto \(atto) non si prepara") }
+        var pool: CVPixelBufferPool?
+        CVPixelBufferPoolCreate(nil, nil, [kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA, kCVPixelBufferWidthKey as String: Int(px.width),
+                                           kCVPixelBufferHeightKey as String: Int(px.height), kCVPixelBufferIOSurfacePropertiesKey as String: [String: Any]()] as [String: Any] as CFDictionary, &pool)
+        guard let pool, let b = SceneRenderer.pixelBuffer(from: try await scatta(wv, f), pool: pool, size: px) else { throw SceneRenderer.RenderError.writer("fotogramma di confronto") }
+        return b
+    }
 
     /// Un atto in un file: comincia a tempo zero, comincia con un fotogramma completo, si unisce agli altri senza ricomprimere.
     func scrivi(_ atto: LineaScena.Atto, in file: URL, avanzamento: @Sendable @escaping (Double) async -> Void) async throws {
         guard let wv else { throw SceneRenderer.RenderError.notReady("pagina chiusa") }
         let px = VideoFormat.vertical.pixels, fps: Int32 = 30
         let writer = try AVAssetWriter(outputURL: file, fileType: .mp4)
-        let input = AVAssetWriterInput(mediaType: .video, outputSettings: SceneRenderer.uscitaVideo(px, fps: fps))
+        let input = AVAssetWriterInput(mediaType: .video, outputSettings: SceneRenderer.uscitaVideo(px, fps: fps, riordina: false))      // si attacca agli atti del Mac
         input.expectsMediaDataInRealTime = false
         let adaptor = AVAssetWriterInputPixelBufferAdaptor(assetWriterInput: input, sourcePixelBufferAttributes: [
             kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA,
@@ -88,18 +117,12 @@ final class PaginaWebKit: PaginaScena {
         defer { if !chiuso { writer.cancelWriting() } }
         let p: Pronto = try await chiama("prepara({atto: atto})", ["atto": atto.id])
         guard p.ok else { throw SceneRenderer.RenderError.notReady("l'atto \(atto.id) non si prepara") }
-        let scatto = WKSnapshotConfiguration()
-        scatto.afterScreenUpdates = true
-        scatto.snapshotWidth = NSNumber(value: Double(VideoFormat.vertical.points.width))
         var neri = 0
         for f in atto.da..<atto.a {
             try Task.checkCancellation()
             let partenza = Date(), n = f - atto.da
-            let ok = try await wv.callAsyncJavaScript("const r = JSON.parse(await window.__video.disegna(t, {})); await new Promise(x => requestAnimationFrame(() => x())); return r.ok;",
-                                                      arguments: ["t": Double(f) / Double(fps)], in: nil, contentWorld: .page) as? Bool
-            guard ok == true else { throw SceneRenderer.RenderError.notReady("il fotogramma \(f) non si disegna") }
+            let img = try await scatta(wv, f)
             while !input.isReadyForMoreMediaData { try await Task.sleep(nanoseconds: 5_000_000) }
-            let img = try await wv.takeSnapshot(configuration: scatto)
             if n % 10 == 0 { neri = SceneQA.isBlack(img) ? neri + 1 : 0; if neri >= 5 { throw SceneRenderer.RenderError.black } }
             let scritto: Bool = autoreleasepool {
                 guard let pool = adaptor.pixelBufferPool, let b = SceneRenderer.pixelBuffer(from: img, pool: pool, size: px) else { return false }
@@ -127,23 +150,5 @@ final class PaginaWebKit: PaginaScena {
         chiuso = true
         if writer.status != .completed { throw SceneRenderer.RenderError.writer(writer.error?.localizedDescription ?? "fine atto") }
         overlay?.setProgress(1)
-    }
-}
-
-extension Muxer {
-    /// Gli atti uno dietro l'altro, senza ricomprimere.
-    static func unisci(_ pezzi: [URL], in out: URL) async throws {
-        let comp = AVMutableComposition()
-        guard let traccia = comp.addMutableTrack(withMediaType: .video, preferredTrackID: kCMPersistentTrackID_Invalid) else { throw SceneRenderer.RenderError.writer("traccia video") }
-        var t = CMTime.zero
-        for u in pezzi {
-            let a = AVURLAsset(url: u), d = try await a.load(.duration)
-            guard let v = try await a.loadTracks(withMediaType: .video).first else { throw SceneRenderer.RenderError.writer("atto senza immagini: \(u.lastPathComponent)") }
-            try traccia.insertTimeRange(CMTimeRange(start: .zero, duration: d), of: v, at: t)
-            t = t + d
-        }
-        try? FileManager.default.removeItem(at: out)
-        guard let e = AVAssetExportSession(asset: comp, presetName: AVAssetExportPresetPassthrough) else { throw SceneRenderer.RenderError.writer("unione degli atti") }
-        try await e.export(to: out, as: .mp4)
     }
 }

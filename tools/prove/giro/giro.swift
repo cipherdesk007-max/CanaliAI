@@ -244,20 +244,18 @@ func provaGiro() async {
     await pag.metti([:], sempre: false)
 
     let tempi = TempiScena.stima(sc)
-    await pag.fermatiDopo(2)
-    let a = try? await off.pezzi(tempi, { pag }) { _ in }
-    ok("interrotto a meta'", a == nil && dir.c_e("atto-1.mp4") && dir.c_e("atto-2.mp4") && !dir.c_e("atto-3.mp4"))
-    await pag.fermatiDopo(99)
-    let b = try? await off.pezzi(tempi, { pag }) { _ in }
-    ok("ripreso dall'atto 3", b?.1.count == 4); ok("ogni atto scritto una volta", await pag.scritti == ["A1", "A2", "A3", "A4"])
-    _ = try? await off.pezzi(tempi, { pag }) { _ in }
-    ok("gia' tutto fatto", await pag.scritti.count == 4)
+    // prima degli atti: gli stessi byte e gli stessi tagli per telefono e Mac
+    let a0 = await pag.caricate, a = try? await off.prepara(tempi) { pag }
+    ok("pronto per gli atti", a?.linea.atti.map(\.id) == ["A1", "A2", "A3", "A4"] && a?.linea.intera == true && a?.tempi == (try? tempi.json()) && a?.scena == (try? sc.json()))
+    let b = try? await off.prepara(tempi) { pag }
+    ok("ripreso: la pagina non si riapre", await pag.caricate == a0 + 1 && b?.linea == a?.linea && b?.scena == a?.scena)
     var t2 = tempi; t2.durata += 0.1
-    _ = try? await off.pezzi(t2, { pag }) { _ in }
-    ok("tempi cambiati: si rifa'", await pag.scritti.count == 8)
+    _ = try? await off.prepara(t2) { pag }
+    ok("tempi cambiati: si rifa'", await pag.caricate == a0 + 2)
     await pag.bucata(true)
-    var t3 = t2; t3.durata += 0.1
-    do { _ = try await off.pezzi(t3, { pag }) { _ in }; ok("linea bucata", false) } catch { ok("linea bucata", error.localizedDescription.contains("buchi")) }
+    var t3 = t2; t3.durata += 0.1; let l3 = await pag.liberata
+    do { _ = try await off.prepara(t3) { pag }; ok("linea bucata", false) } catch { ok("linea bucata", error.localizedDescription.contains("buchi")) }
+    ok("e la pagina e' chiusa", await pag.liberata == l3 + 1)
 
     // 8. "cambia questa"
     let c = Compilatore(catalogo, controllo: controllo)
@@ -301,12 +299,12 @@ func provaGiro() async {
 
 /// Risponde secondo la sezione 4 del contratto.
 actor PaginaFinta: PaginaScena {
-    var scena: Scena!, tempi: TempiScena!, liberata = 0, figure = 0, scritti: [String] = [], difetti: [String: String] = [:], sempre = false, resta = 99, buco = false, prima: Scena?
+    var scena: Scena!, tempi: TempiScena!, liberata = 0, figure = 0, caricate = 0, difetti: [String: String] = [:], sempre = false, buco = false, prima: Scena?
     func metti(_ d: [String: String], sempre s: Bool = false) { difetti = d; sempre = s; prima = nil }
-    func fermatiDopo(_ n: Int) { resta = n }
     func bucata(_ b: Bool) { buco = b }
     func esito() -> EsitoPagina { .init(ok: scena != nil, versione: 1, impronta: catalogo.impronta, errori: []) }
     func carica(_ s: Data, _ t: Data) -> EsitoPagina {
+        caricate += 1
         let e = controllo.controlla(file: s, tempi: t)
         scena = try? JSONDecoder().decode(Scena.self, from: s); tempi = try? JSONDecoder().decode(TempiScena.self, from: t)
         prima = prima ?? scena
@@ -325,10 +323,5 @@ actor PaginaFinta: PaginaScena {
         }, testi: [])
     }
     func ferma(_ id: String, lato: Int) -> FermaScena { figure += 1; return .init(ok: true, id: id, jpeg: Data([0xff, 0xd8]).base64EncodedString()) }
-    struct Spenta: Error {}
-    func scrivi(_ a: LineaScena.Atto, in f: URL, avanzamento: @Sendable @escaping (Double) async -> Void) async throws {
-        if resta == 0 { try Data("mezzo".utf8).write(to: f); throw Spenta() }
-        resta -= 1; scritti.append(a.id); await avanzamento(1); try Data(a.id.utf8).write(to: f)
-    }
     func libera() { liberata += 1 }
 }

@@ -37,6 +37,12 @@ enum ProvaUguali {
         let punti = nx * ny * (lato / 2) * (lato / 2) * 3
         return (Double(tot) / Double(max(1, punti)), Double(forti) / Double(nx * ny))
     }
+    /// Un atto del Mac, da un fotogramma solo. Il telefono lo ridisegna e non lo comprime, il Mac lo ha compresso: la grana conta un po' di piu'.
+    static func giudicaAtto(_ d: (media: Double, riquadri: Double)?) -> Esito {
+        guard let d else { return Esito(ok: false, media: 255, riquadri: 1, perche: "il fotogramma del Mac non si legge") }
+        let ok = d.media < media && d.riquadri <= riquadriDiversi
+        return Esito(ok: ok, media: d.media, riquadri: d.riquadri, perche: ok ? nil : "l'atto e' diverso")
+    }
     static func giudica(_ d: [(media: Double, riquadri: Double)]) -> Esito {
         guard d.count == fotogrammi else { return Esito(ok: false, media: 255, riquadri: 1, perche: "i pezzi delle due macchine non si uniscono bene") }
         let m = d.map(\.media).max() ?? 255, r = d.map(\.riquadri).max() ?? 1
