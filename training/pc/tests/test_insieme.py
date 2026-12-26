@@ -55,7 +55,7 @@ class Insieme(Base):
         os.replace(self.at / ".c", self.at / "compiti.json")
         return self.rev
 
-    def stato(self):
+    def stato_atti(self):
         try:
             return json.loads((self.at / "stato.json").read_text())
         except (OSError, ValueError):
@@ -66,7 +66,7 @@ class Insieme(Base):
         return lambda: (d / "esito.json").exists() and d
 
     def disegnati(self): return (self.home / "atti.txt").read_text().split() if (self.home / "atti.txt").exists() else []
-    def corso(self, i, n): return lambda: self.stato().get("corso", {}).get("id") == i and self.stato()["corso"]["n"] == n
+    def corso(self, i, n): return lambda: self.stato_atti().get("corso", {}).get("id") == i and self.stato_atti()["corso"]["n"] == n
 
     # ------------------------------------------------------------
 
@@ -101,7 +101,7 @@ class Insieme(Base):
         self.elenco((i, 3), (i, 2))
         self.aspetta(self.corso(i, 3), "disegna il 3")
         r = self.elenco((i, 2))                                         # il 3 se lo riprende il telefono
-        s = self.aspetta(lambda: self.stato().get("letta") == r and self.stato(), "elenco letto")
+        s = self.aspetta(lambda: self.stato_atti().get("letta") == r and self.stato_atti(), "elenco letto")
         self.assertNotEqual((s.get("corso") or {}).get("n"), 3, "quando dice di aver letto l'ha gia' lasciato")
         self.finto(pausa=0.05)
         self.aspetta(self.arrivato(i, 2), "fa l'altro")
@@ -125,7 +125,7 @@ class Insieme(Base):
         self.finto(pausa=0.02, rompi_atti=[3]); self.cavo(collegato=True); self.parti()
         i = self.video()
         r = self.elenco((i, 3), (i, 2))
-        g = self.aspetta(lambda: self.stato().get("guasti"), "errore detto all'app")[0]
+        g = self.aspetta(lambda: self.stato_atti().get("guasti"), "errore detto all'app")[0]
         self.assertEqual((g["id"], g["n"], g["rev"]), (i, 3, r)); self.assertIn("scheda grafica", g["perche"])
         d = self.aspetta(self.arrivato(i, 2), "gli altri vanno avanti lo stesso")
         self.finto(pausa=0.02)
@@ -169,7 +169,7 @@ class Insieme(Base):
         lungo = self.video(atti=2, atti_=0)
         r = self.elenco((brutto, 0), (lungo, 1))
         self.aspetta(self.arrivato(lungo, 1), "quello buono si fa")
-        self.aspetta(lambda: [g["id"] for g in self.stato().get("guasti", [])] == [brutto] and self.stato()["letta"] == r, "quello scritto male lo fa il telefono")
+        self.aspetta(lambda: [g["id"] for g in self.stato_atti().get("guasti", [])] == [brutto] and self.stato_atti()["letta"] == r, "quello scritto male lo fa il telefono")
         from studio import atti, protocollo
         for n in ("../x", "/etc/passwd", ".nascosto", "a/../../b", "a//b", "a\nb"):
             self.assertFalse(atti.NOME_FILE.match(n) and ".." not in n, n)
@@ -177,16 +177,60 @@ class Insieme(Base):
             atti.valida(b'{"v":1', "x")
 
     def test_addestramento_in_pausa(self):
-        self.finto(pausa=0.05, training=60); self.cavo(collegato=True)
-        self.parti()
-        self.elenco((v := self.video(), 3))
-        self.aspetta(self.arrivato(v, 3), "atto")
-        self.assertFalse(self.addestra(), "video da finire: niente addestramento")
-        self.elenco(attivo=True); time.sleep(3)
-        self.assertFalse(self.addestra(), "il telefono sta ancora disegnando: aspetta")
+        self.finto(pausa=0.2); self.esempi(12); self.cavo(collegato=True); self.parti()
+        self.aspetta(self.fase("addestro"), "addestramento partito")
+        i = self.video()
+        self.elenco((i, 3))
+        d = self.aspetta(self.arrivato(i, 3), "atto fatto durante l'addestramento", 40)
+        self.assertEqual(self.righe("addestramento sospeso"), 1)
+        shutil.rmtree(d); self.elenco(attivo=True); time.sleep(5)        # il Mac e' libero, ma il telefono sta ancora finendo il video
+        self.assertFalse(self.fase("addestro")(), "l'addestramento aspetta la fine del video")
+        self.finto(pausa=0.02); self.elenco(attivo=False)
+        self.aspetta(self.consegnati, "poi riprende e finisce", 60)
 
-    def addestra(self):
-        return subprocess.run(["pgrep", "-f", f"finto_training.py --lavoro {self.home}"], capture_output=True).returncode == 0
+    @unittest.skipUnless(os.environ.get("INSIEME_SWIFT"), "serve il programma di tools/prove/insieme (TIENI=percorso prova.sh)")
+    def test_codice_vero_dell_app(self):
+        """Uno Short e un video lungo: le decisioni e i file sono quelli del codice Swift dell'app, dall'altra parte c'e' il motore vero."""
+        self.finto(pausa=0.1); self.cavo(collegato=True); self.parti()
+        r = subprocess.run([os.environ["INSIEME_SWIFT"], "--telefono", str(self.docs), str(self.home / "telefono"), str(SCENA)], capture_output=True, text=True, timeout=110)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr + (self.home / "uscita.txt").read_text()[-2000:])
+        righe = [x.split() for x in r.stdout.splitlines() if x.split()[-1:] in (["giusto"], ["SBAGLIATO"])]
+        self.assertTrue(righe and all(x[2] == "giusto" for x in righe), r.stdout)
+        mac = [x[0] for x in righe if x[1] == "mac"]
+        self.assertTrue(mac and len(mac) < len(righe), "hanno lavorato tutti e due")
+        self.assertEqual(len(self.disegnati()), len(mac), "il Mac non ha disegnato niente a vuoto")
+
+
+@unittest.skipUnless(os.environ.get("INSIEME_CHROME"), "disegna davvero con Chrome: lento")
+class Disegno(unittest.TestCase):
+    """fai_atti.py vero, con la pagina 3D vera."""
+
+    def test_atto_vero(self):
+        import tempfile
+        from studio import fai_atti as F, fai_video as V
+        with tempfile.TemporaryDirectory() as t:
+            d = Path(t) / "lavoro"
+            d.mkdir()
+            shutil.copytree(SCENA, Path(t) / "scena/x")
+            v, r = V.campione("vertical", "cinematic")
+            spec = V.specifica(v, r) | {"samples": int(os.environ.get("CANALIAI_CAMPIONI", "8"))}
+            atti = [{"n": 0, "da": 13, "a": 18, "passo": 1}, {"n": 1, "da": 15, "a": 75, "passo": 30}]
+            V.scrivi(d / "lavoro.json", {"v": 1, "id": "A", "formato": "vertical", "scena": "x", "quadri": 120, "spec": spec, "rms": r["rms"], "basso": [], "atti": atti})
+            V.scrivi(d / "strada.json", V.STRADE[3])
+            for lista in ([0], [1]):                                  # due aperture diverse: la seconda usa le correzioni scritte dalla prima
+                V.scrivi(d / "fare.json", {"lista": lista, "aspetta": False})
+                F.lavora(d)
+                self.assertTrue((d / "correzioni.json").exists())
+            def quadro(n, k):
+                return V.np.frombuffer(V.ff("-v", "error", "-i", d / f"fatti/{n:03d}/atto.mp4", "-vf", f"select=eq(n\\,{k})", "-frames:v", 1, "-f", "rawvideo", "-pix_fmt", "rgb24", "-").stdout, V.np.uint8).astype(int)
+            for n, tot in ((0, 5), (1, 2)):
+                self.assertEqual(json.loads((d / f"fatti/{n:03d}/esito.json").read_text())["quadri"], tot)
+            a, b, c = quadro(0, 2), quadro(1, 0), quadro(1, 1)
+            self.assertEqual(len(a), 1080 * 1920 * 3)
+            uguali, diversi = abs(a - b).mean(), abs(a - c).mean()
+            print(f"stesso fotogramma da due aperture: {uguali:.2f} su 255; scene diverse: {diversi:.2f}")
+            self.assertLess(uguali, 2, "lo stesso fotogramma viene uguale")
+            self.assertGreater(diversi, 2)
 
 
 for _n in [n for n in dir(Base) if n.startswith("test_") and n not in vars(Insieme)]:

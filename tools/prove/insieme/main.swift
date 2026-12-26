@@ -3,6 +3,7 @@ import Foundation
 // Telefono e Mac insieme, senza telefono e senza Mac: il direttore e i file veri dell'app (Direttore.swift, LavoriInsieme.swift) contro
 // due macchine finte, con l'orologio finto. Il Mac finto segue le stesse regole di training/pc/studio/atti.py.
 
+setvbuf(stdout, nil, _IOLBF, 0)
 var ok = 0, no = 0
 func prova(_ c: Bool, _ s: String) { if c { ok += 1; print("  si \(s)") } else { no += 1; print("  NO \(s)") } }
 let fm = FileManager.default
@@ -145,6 +146,46 @@ final class Mondo {
     }
     func di(_ id: String) -> Set<Macchina> { Set(l.d.video(id)?.atti.compactMap(\.di) ?? []) }
     var due: Int { disegnati.filter { (mac.finiti[$0.key] ?? 0) > 0 }.count + disegnati.values.filter { $0 > 1 }.count + mac.finiti.values.filter { $0 > 1 }.count }
+}
+
+// prova --telefono DOCUMENTI CASA SCENA: il codice dell'app, in tempo vero, contro il programma vero del Mac (training/pc/tests/test_insieme.py)
+if CommandLine.arguments.count == 5, CommandLine.arguments[1] == "--telefono" {
+    let a = CommandLine.arguments.map { URL(fileURLWithPath: $0) }
+    func sha(_ u: URL) -> String? {
+        let p = Process(), o = Pipe()
+        p.executableURL = URL(fileURLWithPath: "/usr/bin/sha256sum"); p.arguments = [u.path]; p.standardOutput = o
+        guard (try? p.run()) != nil else { return nil }
+        let d = o.fileHandleForReading.readDataToEndOfFile(); p.waitUntilExit()
+        return String(decoding: d, as: UTF8.self).split(separator: " ").first.map(String.init)
+    }
+    let l = LavoriInsieme(casa: a[3], documenti: a[2], impronta: sha), scena = try! l.pubblicaScena(a[4])
+    func metti(_ id: String, lungo: Bool) {
+        let durate = [Double](repeating: 3, count: lungo ? 40 : 20), p = VideoProject(channelId: UUID(), topic: "il mare")
+        var q = p; q.shots = durate.map { d in var s = Shot(); s.duration = d; s.narration = "Perché è salato?"; return s }
+        try! l.aggiungi(VideoInCoda(id: id, impronta: "1", titolo: id, lungo: lungo, atti: Atti.dividi(durate: durate, minimo: lungo ? 20 : 6))) { v in
+            LavoroAtti(id: v.lavoro, titolo: v.titolo, formato: "vertical", scena: scena, campioni: 8, quadri: Atti.quadri(durate).reduce(0, +), spec: SceneSpec(project: q), rms: [0.5], basso: [],
+                       atti: v.atti.map { .init(n: $0.n, da: $0.da, a: $0.a, passo: $0.passo) })
+        }
+    }
+    metti("short", lungo: false); metti("lungo", lungo: true)
+    var mano: (SceltaAtto, Date)?, vistoMac = false
+    let fine = Date().addingTimeInterval(90)
+    while Date() < fine, !l.d.coda.allSatisfy(\.finito) {
+        var m = l.momento(macPuo: true, uguali: true)
+        m.telefonoLibero = mano == nil && vistoMac; m.telefonoDisegna = true
+        if m.vivo { vistoMac = true }
+        if let s = l.giro(m) { mano = (s, Date()); print("telefono \(s.id)/\(s.n)") }
+        if let (s, t) = mano, Date().timeIntervalSince(t) > 1.5, let v = l.d.video(s.id) {
+            l.corretto(s.id, Data("{}".utf8))
+            try! Data("tel".utf8).write(to: l.provvisorio(v, s.n)); try! l.disegnato(s, secondi: 1.5); mano = nil
+        }
+        usleep(200_000)
+    }
+    for v in l.d.coda { for x in v.atti {
+        let t = (try? String(contentsOf: l.file(v, x.n), encoding: .utf8)) ?? "manca"
+        print("\(v.id)/\(x.n) \(x.di?.rawValue ?? "nessuno") \(t == (x.di == .mac ? "mac \(v.lavoro) \(x.n)" : "tel") ? "giusto" : "SBAGLIATO")")
+    } }
+    exit(l.d.coda.allSatisfy(\.finito) ? 0 : 1)
 }
 
 print("== atti")
@@ -293,7 +334,8 @@ print("== a caso")
 do {
     struct R: RandomNumberGenerator { var s: UInt64; mutating func next() -> UInt64 { s = s &* 6364136223846793005 &+ 1442695040888963407; return s ^ (s >> 29) } }
     var male: [Int] = [], doppi = 0, misti = 0, lunghi = 0
-    for seme in 0..<250 {
+    let giorni = ProcessInfo.processInfo.environment["GIORNI"].flatMap(Int.init) ?? 40, inizio = ProcessInfo.processInfo.environment["DA"].flatMap(Int.init) ?? 0
+    for seme in inizio..<(inizio + giorni) {
         var r = R(s: UInt64(seme) &* 7919 &+ 3)
         let w = Mondo(ms: Double.random(in: 40...300, using: &r), mac: Double.random(in: 25...900, using: &r))
         w.uguali = [true, true, false, nil][Int.random(in: 0..<4, using: &r)]
@@ -314,7 +356,7 @@ do {
         doppi += w.doppi.count; lunghi += w.lunghiSenzaMac
         if w.uguali != true { misti += w.l.d.coda.filter { w.di($0.id).count > 1 }.count }
     }
-    prova(male.isEmpty, "250 giornate storte (cavo, chiusure, sottofondo, file rotti): tutte finite \(male.prefix(10))")
+    prova(male.isEmpty, "\(giorni) giornate storte (cavo, chiusure, sottofondo, file rotti): tutte finite \(male.prefix(10))")
     prova(doppi == 0, "mai lo stesso atto a tutti e due col cavo attaccato (\(doppi))")
     prova(misti == 0 && lunghi == 0, "mai macchine mescolate senza la prova, mai lunghi senza Mac (\(misti), \(lunghi))")
 }

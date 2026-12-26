@@ -39,10 +39,13 @@ class Telefono(Base):
     def pubblica_scena(self):
         dati = [(SCENA / n).read_bytes() for n in ("index.html", "scene.bundle.js")]
         sha = hashlib.sha256(b"".join(dati)).hexdigest()
-        d = self.lm / "scena" / sha
-        d.mkdir(parents=True, exist_ok=True)
-        for n, x in zip(("index.html", "scene.bundle.js"), dati):
-            (d / n).write_bytes(x)
+        d, t = self.lm / "scena" / sha, self.lm / ".scena-prova"
+        if not d.exists():                               # come l'app: compare tutta insieme
+            t.mkdir(parents=True)
+            for n, x in zip(("index.html", "scene.bundle.js"), dati):
+                (t / n).write_bytes(x)
+            d.parent.mkdir(parents=True, exist_ok=True)
+            t.rename(d)
         return sha
 
     def manda(self, lav=None, **video):

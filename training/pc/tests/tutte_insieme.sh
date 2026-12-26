@@ -9,7 +9,7 @@ def giro(s):
     for t in s:
         if isinstance(t, unittest.TestSuite): giro(t)
         else: print(t.id())
-giro(unittest.defaultTestLoader.loadTestsFromName("tests.test_studio"))
+giro(unittest.defaultTestLoader.loadTestsFromNames(["tests.test_studio", "tests.test_insieme"]))
 P
 xargs -P 4 -I{} sh -c "\"$PY\" -W ignore -m unittest {} > \"$T/{}.txt\" 2>&1 && echo 'ok      {}' || { echo 'FALLITO {}'; tail -25 \"$T/{}.txt\"; }" < "$T/elenco" | tee "$T/tutto"
 if grep -q FALLITO "$T/tutto"; then exit 1; fi
