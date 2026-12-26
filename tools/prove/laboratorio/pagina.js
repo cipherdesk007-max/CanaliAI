@@ -19,6 +19,8 @@ const uguale = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     ['fai(){return [new Date("2026-12-26").getUTCDay(),new Date().getTime(),Date.now(),new Date() instanceof Date]}', null, [6, 1766700000000, 1766700000000, true]],
     ['fai(){return Math.random()!==Math.random()}', null, true], ['fai(){const a=new Float32Array(3).fill(2);return [a instanceof Float32Array,Array.from(a),new Array(3).fill(0),[1,[2]].flat(),Array.isArray(Array(2))]}', null, [true, [2, 2, 2], [0, 0, 0], [1, 2], true]],
   ];
+  conti.push(['fai(){return ["0.125","\u22125","-0,5"].map(numero)}', null, [0.125, -5, -0.5]], ['fai(){return ordina([{d:"..."},{d:"a"}],"d").length}', null, 2],
+    ['fai(d){return leggiTabella(scriviTabella(d))}', [{ a: '1' }, { a: 'x\ny;"z"', b: '2' }], [{ a: '1', b: '' }, { a: 'x\ny;"z"', b: '2' }]], ['fai(d){return leggiTabella(d)}', '\ufeff"a;b",c\r\n5\" lungo,"1,5"\r\n\r\n', [{ 'a;b': '5" lungo', c: '1,5' }]]);
   for (const [c, d, atteso] of conti) { const r = (await fa('function ' + c, d)).esito; check(r.ok && uguale(JSON.parse(r.valore), atteso), c, r); }
   let r = await fa('const media = 3; const fai = async (d) => { console.log("ciao", {a:1}); return media; }'); check(r.esito.valore === '3' && uguale(r.esito.log, ['ciao {"a":1}']), 'nomi della libreria riusati, funzione a freccia, registro', r.esito);
   const due = [await fa('function fai(){return [Math.random(),caso(3)]}'), await fa('function fai(){return [Math.random(),caso(3)]}')]; check(due[0].testo === due[1].testo, 'due prove, due risultati diversi');

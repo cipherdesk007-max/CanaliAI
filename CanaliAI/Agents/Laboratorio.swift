@@ -52,6 +52,15 @@ enum Dato: Codable, Equatable, Sendable {
         default: json
         }
     }
+    /// Stessa forma (tipo, campi, tipo degli elementi), valori diversi.
+    func come(_ f: Dato) -> Bool {
+        switch (self, f) {
+        case (.numero, .numero), (.testo, .testo), (.vero, .vero), (_, .nullo): return true
+        case (.lista(let a), .lista(let b)): return b.first.map { x in a.allSatisfy { $0.come(x) } } ?? true
+        case (.oggetto(let a), .oggetto(let b)): return b.allSatisfy { k, v in a[k]?.come(v) ?? false }
+        default: return false
+        }
+    }
     var testi: [String] {
         switch self {
         case .testo(let s): [s]
@@ -103,10 +112,53 @@ struct Programmino: Codable, Identifiable, Equatable, Sendable {
     var data = Date()
     /// Quante correzioni sono servite (0 = buono al primo colpo).
     var correzioni = 0
+    /// Gli istanti con cui e' stato provato un disegno: un'immagine ferma si rifa' ferma, non sei volte uguale.
+    var tempi: [Double]?
+
+    /// I dati che l'utente scrive in chat ("3, 5, 8") nella forma con cui il programmino e' nato ({"v":[...]}). nil = non si capiscono: si chiede, non si indovina.
+    func dati(scritti t: String) -> Dato? {
+        let t = t.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let forma = (esempi.map(\.dati).first { !$0.vuoto } ?? esempi.first?.dati), forma != .nullo else { return Dato(json: t) ?? .testo(t) }
+        if let d = Dato(json: t), d.come(forma) { return d }
+        return Self.adatta(t, forma)
+    }
+    private static func adatta(_ t: String, _ forma: Dato) -> Dato? {
+        switch forma {
+        case .testo: return t.isEmpty ? nil : .testo(t)
+        case .numero: return numeri(t).flatMap { $0.count == 1 ? .numero($0[0]) : nil }
+        case .lista(let l):
+            if case .numero? = l.first { return numeri(t).map { .lista($0.map(Dato.numero)) } }
+            guard case .testo? = l.first else { return nil }
+            let taglio: Character = t.contains("\n") ? "\n" : t.contains(";") ? ";" : ","
+            let v = t.split(separator: taglio).map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+            return v.isEmpty ? nil : .lista(v.map(Dato.testo))
+        case .oggetto(let o):
+            guard o.count == 1, let (k, v) = o.first else { return nil }
+            return adatta(t, v).map { .oggetto([k: $0]) }
+        default: return nil
+        }
+    }
+    /// "3, 5, 8", "3,5; 8", "1.200 euro e 40": numeri all'italiana. nil se manca un numero o uno non si legge (una data, "3-4").
+    static func numeri(_ t: String) -> [Double]? {
+        var out: [Double] = []
+        for p in t.split(whereSeparator: { $0.isWhitespace || $0 == ";" }) where p.contains(where: \.isNumber) {
+            let s = p.trimmingCharacters(in: CharacterSet(charactersIn: "0123456789-").inverted)
+            for x in s.filter({ $0 == "," }).count > 1 ? s.components(separatedBy: ",") : [s] {
+                var n = x
+                if n.contains(",") { n = n.replacingOccurrences(of: ".", with: "").replacingOccurrences(of: ",", with: ".") }
+                else if n.range(of: #"^-?[1-9]\d{0,2}(\.\d{3})+$"#, options: .regularExpression) != nil { n = n.replacingOccurrences(of: ".", with: "") }
+                guard n.range(of: #"^-?\d+(\.\d+)?$"#, options: .regularExpression) != nil, let v = Double(n) else { return nil }
+                out.append(v)
+            }
+        }
+        return out.isEmpty ? nil : out
+    }
 }
 
 struct RisultatoLab: Sendable, Equatable {
     var dato = Dato.nullo
+    /// Non c'erano dati veri: `dato` e' quello del primo esempio. Chi lo mostra lo dice.
+    var daEsempio = false
     /// data URL JPEG o PNG, un fotogramma per istante: la scena li prende cosi' come sono.
     var immagini: [String] = []
     var testo: String { dato.leggibile }
@@ -199,7 +251,7 @@ struct Laboratorio: Sendable {
                     (guaio, r, sospetto, soloIncerti) = try await prova(codice, tipo, dati, esempi, scritte, movimento: movimento, tempi: quando)
                 }
                 if !codice.isEmpty { provati.append(codice) }
-                let p = Programmino(scopo: scopo, tipo: tipo, codice: codice, spiegazione: Self.spiegazione(codice) ?? scopo, esempi: esempi, correzioni: giro)
+                let p = Programmino(scopo: scopo, tipo: tipo, codice: codice, spiegazione: Self.spiegazione(codice) ?? scopo, esempi: esempi, correzioni: giro, tempi: tipo == .disegno ? quando : nil)
                 guard let g = guaio else { return .fatto(p, r) }
                 // due programmini diversi danno lo stesso risultato, e a dire il contrario e' solo un esempio scritto dal modello: forse sbaglia l'esempio
                 if let (i, esce) = sospetto, soloIncerti {
@@ -218,9 +270,14 @@ struct Laboratorio: Sendable {
     static let sei = [0, 0.2, 0.4, 0.6, 0.8, 1.0]
 
     /// Riusa un programmino gia' buono con dati nuovi. Stessi controlli, nessuna AI.
-    func usa(_ p: Programmino, dati: Dato, tempi: [Double] = sei) async -> Result<RisultatoLab, BancoFermo> {
+    /// Quello che scrive l'utente. Se i dati non si capiscono si dice la forma giusta, senza accendere niente.
+    func usa(_ p: Programmino, scritti: String) async -> Result<RisultatoLab, BancoFermo> {
+        guard let d = p.dati(scritti: scritti) else { return .failure(BancoFermo(motivo: "non capisco i dati. Scrivili come in questo esempio: \(p.esempi.first?.dati.json.prefix(200) ?? "")")) }
+        return await usa(p, dati: d)
+    }
+    func usa(_ p: Programmino, dati: Dato, tempi: [Double]? = nil) async -> Result<RisultatoLab, BancoFermo> {
         do {
-            let (g, r, _, _) = try await prova(p.codice, p.tipo, dati, [], [], movimento: false, tempi: tempi)
+            let (g, r, _, _) = try await prova(p.codice, p.tipo, dati, [], [], movimento: false, tempi: tempi ?? p.tempi ?? Self.sei)
             return g.map { .failure(BancoFermo(motivo: $0)) } ?? .success(r)
         } catch { return .failure(BancoFermo(motivo: error.localizedDescription)) }
     }
@@ -250,7 +307,7 @@ struct Laboratorio: Sendable {
             let e = await banco.prova(RichiestaBanco(codice: codice, dati: x.dati.json))
             if e.tipo == "interrotto" { return (nil, r, nil, false, e.errore) }
             guard e.ok, let v = e.valore.flatMap(Dato.init(json:)) else { return ("Con d = \(x.dati.json.prefix(200)):\n" + Self.racconta(e, codice), r, nil, false, nil) }
-            if i == 0 { r.dato = v }   // senza dati veri si mostra il primo esempio, mai un risultato vuoto
+            if i == 0 { r.dato = v; r.daEsempio = true }   // senza dati veri si mostra il primo esempio, mai un risultato vuoto
             guard !x.atteso.torna(v) else { continue }
             note.append("Con d = \(x.dati.json.prefix(200)) doveva uscire \(x.atteso.json.prefix(200)) e invece esce \(v.json.prefix(200))")
             if primo == nil { primo = (i, v) }
@@ -263,9 +320,9 @@ struct Laboratorio: Sendable {
             guard e.ok, let v = e.valore.flatMap(Dato.init(json:)) else { return ("Con i dati veri:\n" + Self.racconta(e, codice), r, nil, false, nil) }
             if v.vuoto { return ("Con i dati veri il risultato e' vuoto.", r, nil, false, nil) }
             if v.testi.contains(where: Self.html) { return ("Il risultato contiene HTML: restituisci testo semplice, senza tag.", r, nil, false, nil) }
-            r.dato = v
+            r.dato = v; r.daEsempio = false
         }
-        else if r.dato.testi.contains(where: Self.html) { return ("Il risultato contiene HTML: restituisci testo semplice, senza tag.", r, nil, false, nil) }
+        else if note.isEmpty, r.dato.testi.contains(where: Self.html) { return ("Il risultato contiene HTML: restituisci testo semplice, senza tag.", r, nil, false, nil) }
         return (note.isEmpty ? nil : note.joined(separator: "\n"), r, primo, primo != nil && !certi, nil)
     }
 
@@ -290,7 +347,7 @@ struct Laboratorio: Sendable {
             return t.count >= n && stride(from: 0, through: t.count - n, by: 1).contains { pezzi.contains(Array(t[$0..<$0 + n])) }
         }
     }
-    static func html(_ s: String) -> Bool { s.range(of: #"<\s*/?\s*[a-zA-Z!][^<>]*>"#, options: .regularExpression) != nil }
+    static func html(_ s: String) -> Bool { s.range(of: #"</?[a-zA-Z!][^<>]*>"#, options: .regularExpression) != nil }
 
     static func racconta(_ e: EsitoBanco, _ codice: String) -> String {
         let l = codice.components(separatedBy: "\n"), r = e.riga ?? 0
@@ -315,6 +372,7 @@ struct Laboratorio: Sendable {
     Prepari prove per un programmino che riceve d (JSON) e restituisce un risultato (JSON).
     Scrivi 3 esempi diversi, piccoli, che si fanno a mente senza sbagliare: numeri semplici, 2-4 elementi. Uno deve essere un caso strano (lista vuota, uno zero, un solo elemento) solo se la risposta giusta e' ovvia.
     ATTESO ha solo quello che chiede lo scopo: se chiede i nomi, una lista di nomi, non le righe intere.
+    Se lo scopo contiene gia' pochi dati scritti, il primo esempio usa proprio quelli.
     Stessi nomi dei campi dei dati veri. Rispondi solo cosi', JSON valido su una riga:
     DATI: {"prezzi":[10,20]}
     ATTESO: 30
@@ -339,6 +397,10 @@ struct Laboratorio: Sendable {
         return Array(out.prefix(5))
     }
 
+    /// Dalle parole dell'utente: disegna o fa i conti? "effettua la somma" non e' un effetto.
+    static func tipo(per cosa: String) -> TipoProgrammino {
+        cosa.range(of: #"\b(?:grafic[oi]|istogramm|disegn|anima(?:zion|re|t)|effett[oi]\b|moviment|illustra|immagin)"#, options: [.regularExpression, .caseInsensitive]) != nil ? .disegno : .dati
+    }
     static func sistema(_ t: TipoProgrammino) -> String { t == .dati ? sistemaDati : sistemaDisegno }
     private static let regole = "Niente rete, file, pagine web, import, setTimeout. Prima riga: un commento che dice in parole semplici cosa fa. Rispondi solo con il codice."
     static let sistemaDati = """
@@ -408,11 +470,13 @@ struct Laboratorio: Sendable {
 
 // MARK: - Dove restano
 
-/// Un file per programmino. L'utente li vede, li prova e li cancella; un file rovinato non ferma gli altri.
+/// Un file per programmino, in Documenti col nome "canaliai-…json": cosi' la pulizia non lo propone da cancellare e la copia di riserva
+/// prima degli aggiornamenti lo prende da sola (StorageCleaner.dellApp, Migrazione.daCopiare). L'utente li vede, li prova e li cancella; un file rovinato non ferma gli altri.
 struct ArchivioProgrammini: Sendable {
     var cartella: URL
-    static var dellApp: ArchivioProgrammini { .init(cartella: FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("Laboratorio", isDirectory: true)) }
-    private func file(_ id: UUID) -> URL { cartella.appendingPathComponent(id.uuidString + ".json") }
+    static var dellApp: ArchivioProgrammini { .init(cartella: FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]) }
+    static let inizio = "canaliai-programmino-"
+    private func file(_ id: UUID) -> URL { cartella.appendingPathComponent(Self.inizio + id.uuidString + ".json") }
     func salva(_ p: Programmino) throws {
         try FileManager.default.createDirectory(at: cartella, withIntermediateDirectories: true)
         try JSONEncoder().encode(p).write(to: file(p.id), options: .atomic)
@@ -420,6 +484,6 @@ struct ArchivioProgrammini: Sendable {
     func cancella(_ id: UUID) throws { if FileManager.default.fileExists(atPath: file(id).path) { try FileManager.default.removeItem(at: file(id)) } }
     func uno(_ id: UUID) -> Programmino? { (try? Data(contentsOf: file(id))).flatMap { try? JSONDecoder().decode(Programmino.self, from: $0) } }
     var tutti: [Programmino] {
-        ((try? FileManager.default.contentsOfDirectory(atPath: cartella.path)) ?? []).compactMap { UUID(uuidString: String($0.dropLast(5))) }.compactMap(uno).sorted { $0.data > $1.data }
+        ((try? FileManager.default.contentsOfDirectory(atPath: cartella.path)) ?? []).filter { $0.hasPrefix(Self.inizio) }.compactMap { UUID(uuidString: String($0.dropFirst(Self.inizio.count).dropLast(5))) }.compactMap(uno).sorted { $0.data > $1.data }
     }
 }

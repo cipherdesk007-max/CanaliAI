@@ -18,7 +18,7 @@
   // ---- 2. memoria contata per gli array grandi: un errore chiaro prima che il telefono chiuda la pagina
   const conta = (byte) => { spesa += byte; if (spesa > RAM || !(byte >= 0)) { const e = new RangeError('troppa memoria: massimo 128 MB'); e.memoria = true; throw e; } };
   const lungo = (a, passo) => (typeof a[0] === 'number' ? a[0] * passo : a[0] && Number.isFinite(a[0].length) ? a[0].length * passo : 0);
-  for (const k of ['ArrayBuffer', 'Int8Array', 'Uint8Array', 'Uint8ClampedArray', 'Int16Array', 'Uint16Array', 'Int32Array', 'Uint32Array', 'Float32Array', 'Float64Array', 'BigInt64Array', 'BigUint64Array']) {
+  for (const k of ['ArrayBuffer', 'Int8Array', 'Uint8Array', 'Uint8ClampedArray', 'Int16Array', 'Uint16Array', 'Int32Array', 'Uint32Array', 'Float16Array', 'Float32Array', 'Float64Array', 'BigInt64Array', 'BigUint64Array']) {
     const V = G[k]; if (V) G[k] = new Proxy(V, { construct(v, a, n) { conta(lungo(a, v.BYTES_PER_ELEMENT || 1)); return Reflect.construct(v, a, n); } });
   }
   { const V = Array, c = (a) => { if (a.length === 1 && typeof a[0] === 'number') conta(a[0] * 8); }; G.Array = new Proxy(V, { construct(v, a, n) { c(a); return Reflect.construct(v, a, n); }, apply(v, t, a) { c(a); return Reflect.apply(v, t, a); } }); }
@@ -50,9 +50,15 @@
     aCapo: (t, n) => { const o = []; let r = ''; for (const w of L.pulisci(t).split(' ')) { if (r && (r + ' ' + w).length > n) { o.push(r); r = w; } else r = r ? r + ' ' + w : w; } if (r) o.push(r); return o; },
     quante: (l) => { const o = {}; for (const x of lista(l)) o[x] = (Object.hasOwn(o, x) ? o[x] : 0) + 1; return o; }, unici: (l) => [...new Set(lista(l))],
     // tabelle: liste di oggetti
-    leggiTabella: (t) => { const r = String(t).split(/\r?\n/).filter((x) => x.trim()), s = [';', '\t', ','].find((c) => (r[0] || '').includes(c)) || ';', c = (x) => { const o = []; let v = '', q = false; for (let i = 0; i < x.length; i++) { if (x[i] === '"') { if (q && x[i + 1] === '"') { v += '"'; i++; } else q = !q; } else if (x[i] === s && !q) { o.push(v.trim()); v = ''; } else v += x[i]; } o.push(v.trim()); return o; }, h = c(r[0] || ''); return r.slice(1).map((x) => { const v = c(x); return Object.fromEntries(h.map((k, i) => [k, v[i] ?? ''])); }); },
-    scriviTabella: (l, s = ';') => { const h = Object.keys(lista(l)[0] || {}), v = (x) => { const y = String(x ?? ''); return y.includes(s) || /["\n]/.test(y) ? '"' + y.replace(/"/g, '""') + '"' : y; }; return [h, ...l.map((r) => h.map((k) => r[k]))].map((r) => r.map(v).join(s)).join('\n'); },
-    ordina: (l, chiave, alContrario = false) => { const f = (r) => (chiave == null ? r : typeof chiave === 'function' ? chiave(r) : r[chiave]), n = (x) => (typeof x === 'number' ? x : /^\s*-?[\d.,]+\s*$/.test(x) ? numero(x) : NaN); return [...lista(l)].sort((a, b) => { const x = f(a), y = f(b), i = n(x), j = n(y), r = Number.isFinite(i) && Number.isFinite(j) ? i - j : String(x).localeCompare(String(y), 'it'); return alContrario ? -r : r; }); },
+    // un campo fra virgolette puo' contenere il separatore e anche andare a capo
+    leggiTabella: (t) => {
+      const x = String(t).replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n').replace(/^\s*\n/, ''), testa = x.split('\n')[0].replace(/"[^"]*"/g, ''), s = [';', '\t', ','].find((c) => testa.includes(c)) || ';', r = []; let v = '', q = false, o = [];
+      const campo = () => { o.push(v.trim()); v = ''; }, fine = () => { campo(); if (o.some(Boolean)) r.push(o); o = []; };
+      for (let i = 0; i < x.length; i++) { const c = x[i]; if (c === '"' && (q || !v.trim())) { if (q && x[i + 1] === '"') { v += '"'; i++; } else q = !q; } else if (c === s && !q) campo(); else if (c === '\n' && !q) fine(); else v += c; } fine();
+      const h = r[0] || []; return r.slice(1).map((g) => Object.fromEntries(h.map((k, i) => [k, g[i] ?? ''])));
+    },
+    scriviTabella: (l, s = ';') => { const h = [...new Set(lista(l).flatMap((r) => Object.keys(r || {})))], v = (x) => { const y = String(x ?? ''); return y.includes(s) || /["\n]/.test(y) ? '"' + y.replace(/"/g, '""') + '"' : y; }; return [h, ...l.map((r) => h.map((k) => r[k]))].map((r) => r.map(v).join(s)).join('\n'); },
+    ordina: (l, chiave, alContrario = false) => { const f = (r) => (chiave == null ? r : typeof chiave === 'function' ? chiave(r) : r[chiave]), n = (x) => (typeof x === 'number' ? x : /^\s*-?\d[\d.,]*\s*$/.test(x) ? numero(x) : NaN); return [...lista(l)].sort((a, b) => { const x = f(a), y = f(b), i = n(x), j = n(y), r = Number.isFinite(i) && Number.isFinite(j) ? i - j : String(x).localeCompare(String(y), 'it'); return alContrario ? -r : r; }); },
     raggruppa: (l, chiave) => { const o = {}; for (const r of lista(l)) { const k = typeof chiave === 'function' ? chiave(r) : r[chiave]; (Object.hasOwn(o, k) ? o[k] : (o[k] = [])).push(r); } return o; }, colonna: (l, chiave) => lista(l).map((r) => r[chiave]),
     // movimento: t va da 0 a 1
     sali: (t, da = 0, a = 1) => { const k = L.limita((t - da) / (a - da || 1e-9), 0, 1); return k * k * (3 - 2 * k); }, vai: (t, da, a) => da + (a - da) * L.limita(t, 0, 1),
@@ -65,7 +71,7 @@
     sposta: (l, secondi) => lista(l).map((r) => ({ ...r, da: Math.max(0, L.arrotonda(r.da + secondi, 3)), a: Math.max(0, L.arrotonda(r.a + secondi, 3)) })),
     tempo: (s) => { const v = Math.max(0, Math.round(N(s))), h = Math.floor(v / 3600), m = Math.floor(v / 60) % 60, d = (x) => String(x).padStart(2, '0'); return h ? `${h}:${d(m)}:${d(v % 60)}` : `${m}:${d(v % 60)}`; },
   };
-  function numero(x) { if (typeof x === 'number') return x; let s = String(x).replace(/[^\d.,-]/g, ''); const v = s.lastIndexOf(','), p = s.lastIndexOf('.'); if (v >= 0 && p >= 0) s = v > p ? s.replace(/\./g, '').replace(',', '.') : s.replace(/,/g, ''); else if (v >= 0) s = s.indexOf(',') === v ? s.replace(',', '.') : s.replace(/,/g, ''); else if (/^-?\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, ''); const n = parseFloat(s); if (!Number.isFinite(n)) throw new TypeError('"' + String(x).slice(0, 40) + '" non e\' un numero'); return n; }
+  function numero(x) { if (typeof x === 'number') return x; let s = String(x).replace(/\u2212/g, '-').replace(/[^\d.,-]/g, ''); const v = s.lastIndexOf(','), p = s.lastIndexOf('.'); if (v >= 0 && p >= 0) s = v > p ? s.replace(/\./g, '').replace(',', '.') : s.replace(/,/g, ''); else if (v >= 0) s = s.indexOf(',') === v ? s.replace(',', '.') : s.replace(/,/g, ''); else if (/^-?[1-9]\d{0,2}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, ''); const n = parseFloat(s); if (!Number.isFinite(n)) throw new TypeError('"' + String(x).slice(0, 40) + '" non e\' un numero'); return n; }
   function srt(s) { const m = Math.max(0, Math.round(s * 1000)), d = (x, n = 2) => String(x).padStart(n, '0'); return `${d(Math.floor(m / 3600000))}:${d(Math.floor(m / 60000) % 60)}:${d(Math.floor(m / 1000) % 60)},${d(m % 1000, 3)}`; }
   for (const k in L) metti(k, L[k]);
 

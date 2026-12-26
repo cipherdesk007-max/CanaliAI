@@ -5,6 +5,7 @@ import SwiftUI
 struct ProgramminoView: View {
     let id: UUID
     @State private var p: Programmino?
+    @State private var letto = false
 
     var body: some View {
         Section("Lo strumento") {
@@ -14,8 +15,8 @@ struct ProgramminoView: View {
                     LabeledContent("Provato con", value: "\(e.dati.leggibile.prefix(80)) → \(e.atteso.leggibile.prefix(60))").font(.caption)
                 }
                 DisclosureGroup("Il codice") { Text(p.codice).font(.caption.monospaced()).textSelection(.enabled) }
-            } else { Text("Lo strumento non c'è più.").foregroundStyle(.secondary) }
+            } else if letto { Text("Lo strumento non c'è più.").foregroundStyle(.secondary) } else { ProgressView() }
         }
-        .task(id: id) { p = ArchivioProgrammini.dellApp.uno(id) }
+        .task(id: id) { p = ArchivioProgrammini.dellApp.uno(id); letto = true }
     }
 }

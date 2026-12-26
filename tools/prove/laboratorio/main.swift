@@ -63,7 +63,7 @@ var (e, q) = await giro([esempi, js(somma)]) { await $0.crea("somma i valori", d
 if case .fatto(let p, let r) = e { check(r.dato == .numero(35) && p.correzioni == 0 && p.esempi.count == 2 && p.spiegazione == "Somma tutti i valori della lista." && q.count == 2, "primo colpo") } else { check(false, "primo colpo \(e)") }
 // senza dati veri il risultato e' quello del primo esempio
 (e, _) = await giro([esempi, js(somma)]) { await $0.crea("somma i valori") }
-if case .fatto(_, let r) = e { check(r.dato == .numero(3), "senza dati veri \(r)") } else { check(false, "senza dati veri \(e)") }
+if case .fatto(_, let r) = e { check(r.dato == .numero(3) && r.daEsempio, "senza dati veri \(r)") } else { check(false, "senza dati veri \(e)") }
 // 2. rotto, poi sbagliato, poi buono: l'errore arriva al modello con la riga
 (e, q) = await giro([esempi, js("// Prova sbagliata numero uno\nfunction fai(d) {\n  return somma(d.valori);\n}"), js("function fai(d) { return somma(d.v) + 1; }"), js(somma)]) { await $0.crea("somma i valori", dati: d) }
 if case .fatto(let p, let r) = e { check(r.testo == "35" && p.correzioni == 2, "due correzioni") } else { check(false, "due correzioni \(e)") }
@@ -108,6 +108,19 @@ if case .fatto(let p, let r) = e {
     let ar = ArchivioProgrammini(cartella: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)); try ar.salva(p); try Data("{".utf8).write(to: ar.cartella.appendingPathComponent(UUID().uuidString + ".json"))
     check(ar.tutti.count == 1 && ar.uno(p.id)?.codice == p.codice, "archivio"); try ar.cancella(p.id); check(ar.tutti.isEmpty, "cancellato"); try? FileManager.default.removeItem(at: ar.cartella)
 } else { check(false, "disegno \(e)") }
+// 7 bis. i dati come li scrive una persona, e l'immagine ferma che resta una
+func nato(_ s: String) -> Programmino { Programmino(scopo: "", tipo: .dati, codice: somma, spiegazione: "", esempi: [EsempioLab(dati: Dato(json: s)!, atteso: .nullo)]) }
+for (forma, scritto, esce) in [("{\"v\":[1]}", "3, 5, 8", "{\"v\":[3,5,8]}"), ("[1]", "3,5,8", "[3,5,8]"), ("[1]", "3,5; 8 e 1.200 euro", "[3.5,8,1200]"), ("7", "-2,5", "-2.5"), ("\"a\"", "ciao a tutti", "\"ciao a tutti\""), ("\"a\"", "3", "\"3\""), ("[\"a\"]", "Roma, Bari", "[\"Roma\",\"Bari\"]"),
+                               ("{\"v\":[1]}", "{\"v\":[9]}", "{\"v\":[9]}"), ("[1]", "2026-12-26", "no"), ("[1]", "ciao", "no"), ("7", "1 2", "no"), ("{\"a\":1,\"b\":2}", "3", "no"), ("[{\"a\":1}]", "3", "no")] {
+    check((nato(forma).dati(scritti: scritto)?.json ?? "no") == esce, "scritti \(forma) \(scritto) \(String(describing: nato(forma).dati(scritti: scritto)))")
+}
+let U = Laboratorio(scrivi: { _, _, _ in "" }, banco: banco)
+if case .success(let r) = await U.usa(nato("{\"v\":[1]}"), scritti: "3, 5, 8") { check(r.testo == "16" && !r.daEsempio, "usa con 3, 5, 8") } else { check(false, "usa con 3, 5, 8") }
+if case .failure(let b) = await U.usa(nato("{\"v\":[1]}"), scritti: "boh") { check(b.motivo.contains("{\"v\":[1]}"), "dice la forma giusta") } else { check(false, "dati non capiti accettati") }
+(e, _) = await giro([js("// Un cerchio che si vede solo alla fine.\nfunction disegna(p, t) { if (t === 1) p.cerchio(500, 500, 90); }")]) { await $0.crea("un cerchio", tipo: .disegno, movimento: false) }
+if case .fatto(let p, _) = e, case .success(let r) = await U.usa(p, dati: .nullo) { check(r.immagini.count == 1, "immagine ferma riusata") } else { check(false, "immagine ferma \(e)") }
+check(Laboratorio.tipo(per: "effettua la somma") == .dati && Laboratorio.tipo(per: "un'animazione della pioggia") == .disegno && Laboratorio.tipo(per: "Grafico delle visite") == .disegno, "tipo")
+check(!Laboratorio.html("a < b e c > d") && Laboratorio.html("x</b>"), "html")
 // 8. telefono caldo o app uscita: niente correzioni a vuoto, il banco resta chiuso
 await banco.imposta(fermo: "Troppo caldo."); (e, q) = await giro([esempi, js(somma)]) { await $0.crea("somma", dati: d) }
 if case .nonRiuscito(let m) = e { check(m == "Troppo caldo." && q.count == 2, "caldo") } else { check(false, "caldo") }

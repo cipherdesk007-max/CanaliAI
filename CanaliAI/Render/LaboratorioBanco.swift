@@ -38,7 +38,8 @@ final class LaboratorioBanco: NSObject, BancoLab {
         if Livelli.calore == .caldo { try await Task.sleep(nanoseconds: 10_000_000_000) }
         if regola == nil { regola = try? await WKContentRuleListStore.default().compileContentRuleList(forIdentifier: "laboratorio-1", encodedContentRuleList: Self.regole) }
         guard regola != nil else { throw BancoFermo(motivo: "Il blocco della rete non si e' acceso: senza quello il laboratorio non parte.") }
-        await MLXEngine.shared.cediAl3D()
+        // se sta nascendo un video l'attesa e' lunga: "Ferma" deve valere subito
+        try await MLXEngine.shared.cediSeNonFermato()
         let liberi = Livelli.liberiOra
         guard !Task.isCancelled, liberi == 0 || liberi > 500 * MiB else {
             await MLXEngine.shared.fine3D()
