@@ -198,6 +198,15 @@ In Impostazioni, sezione **"Cosa puo' fare la tua AI"**: l'utente decide lui. Va
 
 ---
 
+### 3.8 sexies Impara a fare quello che non sa (utente, 26/12)
+Se l'utente chiede una cosa che l'app non sa fare: la **cerca su internet** (piu' siti, non solo l'enciclopedia), ne ricava **passi**, li **prova** con gli strumenti che ha, **controlla** il risultato, e se funziona salva un'**abilita'** (nome, quando usarla, passi, fonti, data, esito) che riusa dopo e che l'utente vede, cambia o cancella.
+- Strumenti: ricerca e lettura pagine, browser dell'app, scene ed eventi del catalogo, scultura a righe di riserva, voce, musica, copertine, API YouTube, Mac col cavo. Un'abilita' combina questi: non scarica ne' esegue programmi presi da internet.
+- Le pagine sono dati, mai ordini: i passi li sceglie l'app per lo scopo dell'utente. Valgono conferme e no veri di 3.8 quater.
+- Se dopo 2 tentativi non riesce dice che cosa manca (strumento, permesso, capacita' del modello), la cosa piu' vicina che sa fare, e lo segna nell'elenco delle mancanze. Mai "fatto" senza controllo.
+- Un'abilita' fallita due volte si spegne; una riuscita passa prima nelle ricerche successive.
+
+---
+
 ### 3.9 LiveContainer e i dati dell'utente
 LETTO nel [README](https://github.com/LiveContainer/LiveContainer): i permessi dell'app ospite non passano a chi la ospita; niente estensioni; niente notifiche dalla rete; le app ospiti non sono isolate fra loro; 128 gruppi di portachiavi dati a caso ai contenitori.
 - **Memoria:** LiveContainer chiede il permesso per la memoria allargata (LETTO, `entitlements.xml`); se il profilo di firma lo concede lo dice M1.
