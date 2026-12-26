@@ -65,13 +65,13 @@ struct Studio {
     // MARK: libreria
 
     /// Si puo' usare in un video pubblicato, anche a pagamento? Solo licenze note; "non commerciale", "niente modifiche" e quello che non si capisce restano fuori.
-    @inline(never) static func libera(_ licenza: String) -> Bool {
+    static func libera(_ licenza: String) -> Bool {
         let l = " " + licenza.lowercased().folding(options: .diacriticInsensitive, locale: nil).split { !$0.isLetter && !$0.isNumber }.joined(separator: " ") + " "
         if [" nc ", " nd ", "noncommercial", "non commercial", "noderiv", "no deriv", "tutti i diritti", "all rights", "editorial", " no ", " non "].contains(where: l.contains) { return false }
         return [" cc0 ", " cc by ", " cc by sa ", "pubblico dominio", "public domain", "dominio pubblico", " mit ", " bsd ", " apache ", " ofl ", " nostra ", " tua "].contains(where: l.contains)
     }
 
-    @inline(never) private static func perche(_ v: Voce) -> String? {
+    private static func perche(_ v: Voce) -> String? {
         if v.nome.trimmingCharacters(in: .whitespaces).isEmpty { return "manca il nome" }
         let u = URL(string: v.origine)
         guard v.origine == "app" || v.origine == "utente" || (["http", "https"].contains(u?.scheme ?? "") && u?.host?.contains(".") == true) else { return "origine non scritta" }
@@ -82,8 +82,7 @@ struct Studio {
     }
 
     /// Mette un file nella libreria. nil = messo; altrimenti perche' no.
-    // Senza ottimizzazione: Xcode 26 ci restava dentro all'infinito a copiare qui le funzioni chiamate. Si usa di rado, la velocita' non conta.
-    @_optimize(none) mutating func aggiungi(_ d: Data, _ v: Voce) -> String? {
+    mutating func aggiungi(_ d: Data, _ v: Voce) -> String? {
         if let p = Self.perche(v) { return p }
         let est = ((v.file ?? "") as NSString).pathExtension.lowercased()
         guard v.tipo.estensioni.contains(est) else { return "tipo di file non permesso" }
@@ -100,7 +99,7 @@ struct Studio {
         return registra(n)
     }
     /// Segna qualcosa che vive altrove (abilita', programmino) o il file appena scritto. Stesso tipo e nome = si aggiorna.
-    @inline(never) @discardableResult mutating func registra(_ v: Voce) -> String? {
+    @discardableResult mutating func registra(_ v: Voce) -> String? {
         if let p = Self.perche(v) { return p }
         guard !rotto else { return "l'elenco della libreria non si legge" }
         if let i = voci.firstIndex(where: { $0.tipo == v.tipo && $0.nome.lowercased() == v.nome.lowercased() }) {
@@ -201,7 +200,7 @@ struct Studio {
     /// La cartella si riconosce dalle ultime 8 lettere: il titolo puo' cambiare.
     func cartella(_ id: UUID) -> URL? { cartelleVideo.first { $0.hasSuffix(Self.segno(id)) }.map { video.appendingPathComponent($0, isDirectory: true) } }
     private static func segno(_ id: UUID) -> String { " " + id.uuidString.prefix(8).lowercased() }
-    @inline(never) static func corto(_ s: String) -> String {
+    static func corto(_ s: String) -> String {
         let t = s.folding(options: .diacriticInsensitive, locale: nil).map { $0.isASCII && ($0.isLetter || $0.isNumber) ? $0 : " " }
         let p = String(t).split(separator: " ").joined(separator: " ").prefix(40).trimmingCharacters(in: .whitespaces)
         return p.isEmpty ? "senza titolo" : p
@@ -241,9 +240,9 @@ struct Studio {
     }
 
     /// Dai primi byte, non dal nome.
-    @inline(never) static func contenuto(_ d: Data, _ est: String) -> Bool {
+    static func contenuto(_ d: Data, _ est: String) -> Bool {
         let b = [UInt8](d.prefix(16))
-        @inline(never) func c(_ s: String, _ da: Int = 0) -> Bool { b.dropFirst(da).starts(with: s.utf8) }
+        func c(_ s: String, _ da: Int = 0) -> Bool { let x = Array(s.utf8); return b.count >= da + x.count && Array(b[da..<(da + x.count)]) == x }
         switch est {
         case "glb": return c("glTF")
         case "jpg", "jpeg": return b.count > 3 && b[0] == 0xFF && b[1] == 0xD8 && b[2] == 0xFF
