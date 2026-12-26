@@ -39,6 +39,8 @@ final class ImparaStore: ObservableObject {
         // imparata di nuovo: una scheda sola, con la storia di prima
         if let i = abilita.firstIndex(where: { $0.id == a.id || $0.campo == a.campo && ScriptParser.fold($0.nome) == ScriptParser.fold(a.nome) }) {
             var n = a; n.id = abilita[i].id
+            // la storia resta: quante volte e' andata bene o male, e quando l'avevi imparata la prima volta
+            n.riuscite += abilita[i].riuscite; n.fallite += abilita[i].fallite; n.nata = abilita[i].nata
             abilita[i] = n
         } else { abilita.insert(a, at: 0) }
         mancanze.removeAll { ScriptParser.fold($0.richiesta) == ScriptParser.fold(a.richiesta) }

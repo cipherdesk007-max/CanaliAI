@@ -228,6 +228,18 @@ await MainActor.run { ImparaStore.finti = attrezzi() }
     p = Permessi.ora; p.fontiScelte = true; Permessi.ora = p
     prova("solo fonti affidabili: un blog vale 0, un'enciclopedia no", Fiducia.punti("unblog.com") == 0 && Fiducia.punti("it.wikipedia.org") > 70)
     p.fontiScelte = false; Permessi.ora = p; prova("  spento: come prima", Fiducia.punti("unblog.com") == 42)
+    do {   // imparata di nuovo: una scheda sola, e la storia di prima non si perde
+        var vecchia = Abilita(nome: "Titoli corti", campo: .titoli, richiesta: "impara a fare titoli corti")
+        vecchia.esito(true); vecchia.esito(false, "x")
+        sa.metti(vecchia)
+        let id = sa.abilita.first { $0.nome == "Titoli corti" }?.id
+        var nuova = Abilita(nome: "titoli corti", campo: .titoli, richiesta: "impara di nuovo a fare titoli corti")
+        nuova.leve = [Leva(tipo: .titoloCorto, n: 50)]
+        sa.metti(nuova)
+        let x = sa.abilita.filter { ScriptParser.fold($0.nome) == "titoli corti" }
+        prova("imparata di nuovo: una scheda sola, la storia resta", x.count == 1 && x[0].id == id && x[0].riuscite == 1 && x[0].fallite == 1 && x[0].leve.count == 1, (x.count, x.first?.riuscite as Any, x.first?.fallite as Any))
+        if let id { sa.cancella(id) }
+    }
     p.autopilota = false; Permessi.ora = p; store.runAutopilot(); prova("autopilota vietato: non parte", !store.autopilotRunning && store.errorMessage == Permessi.spento(.autopilota), store.errorMessage as Any)
     // ma un video ordinato da te si fa lo stesso, e non si promette un giro che non partira'
     store.errorMessage = nil
