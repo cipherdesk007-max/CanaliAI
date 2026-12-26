@@ -75,8 +75,13 @@ extension Giro {
         var scelte = tutte.map { Self.certa($0) }
         let dubbie = frasi.indices.filter { scelte[$0] == nil && !tutte[$0].isEmpty }
         if !dubbie.isEmpty {
-            let raw = try await chiedi("Immagini", MetodoFrasi.immaginiSystem, "Domanda del video: \(l.domanda)\n\n" + dubbie.map { i in
-                "F\(i + 1)) \(frasi[i].testo)\n" + tutte[i].enumerated().map { "   \($0 + 1) = \($1.dice)" }.joined(separator: "\n") }.joined(separator: "\n"), MetodoFrasi.immagini)
+            func modello() async throws -> String { try await chiedi("Immagini", MetodoFrasi.immaginiSystem, "Domanda del video: \(l.domanda)\n\n" + dubbie.map { i in
+                "F\(i + 1)) \(frasi[i].testo)\n" + tutte[i].enumerated().map { "   \($0 + 1) = \($1.dice)" }.joined(separator: "\n") }.joined(separator: "\n"), MetodoFrasi.immagini) }
+            var raw = ""
+            // il testo e' della persona: senza il modello si prende la possibilita' piu' vicina, e la scheda la fa cambiare
+            do { raw = try await modello() } catch where l.tuo == true && !(error is CancellationError) && !Task.isCancelled {
+                for i in dubbie { scelte[i] = tutte[i].first { $0.sicura } }
+            }
             for r in LettoreFatti.righe(raw) {
                 let n = r.split(whereSeparator: { !$0.isNumber }).compactMap { Int($0) }
                 guard r.uppercased().hasPrefix("F"), n.count == 2, dubbie.contains(n[0] - 1), tutte[n[0] - 1].indices.contains(n[1] - 1) else { continue }

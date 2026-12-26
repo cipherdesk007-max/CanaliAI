@@ -282,4 +282,44 @@ final class ProvaTelefono: XCTestCase {
             return "torna Bozza e si puo' rifare"
         }
     }
+
+    // MARK: 7. uno Short spiegato, dal testo della persona: il giro nuovo (scheda, atti, unione), senza modello
+
+    func test7Spiegato() {
+        let testo = "Perché la Luna ha tanti crateri? Ogni giorno dei sassi arrivano dallo spazio. Sulla Terra l'aria li frena e li brucia. La Luna invece non ha aria. Così ogni sasso colpisce la Luna e lascia un cratere. Senza pioggia e senza vento, il cratere resta lì. Per questo la Luna conserva i segni di miliardi di anni."
+        var id = ""
+        T.passo("Short spiegato: scheda") {
+            try T.avviaChat()
+            let prima = Set(T.progetti().compactMap { $0["id"] as? String }), da = T.registro().count
+            try scrivi("Fai un video con questo testo: " + testo)
+            T.aspetta(min(200, T.resta), ogni: 1) { T.risposte().last?.contains("Fallo") == true || T.risposte().last?.contains("Non ho fatto il video") == true }
+            T.foto("60-spiegato-chat")
+            guard let p = T.progetti().first(where: { !prima.contains($0["id"] as? String ?? "") }), let i = p["id"] as? String else { throw Guasto("nessun progetto nuovo; ultima risposta: \(T.risposte().last ?? "nessuna")") }
+            id = i
+            guard p["giro"] as? Bool == true else { throw Guasto("fatto con le scene di prima: \(p["fuoriCatalogo"] as? String ?? "")") }
+            guard T.risposte().last?.contains("La scheda e' pronta") == true else { throw Guasto("figure non pronte: \(T.risposte().last ?? ""); registro: \(T.nuove(da).suffix(300))") }
+            return "scheda con le figure pronta"
+        }
+        T.passo("Short spiegato: video") {
+            guard !id.isEmpty, let titolo = T.progetto(id)?["youtubeTitle"] as? String else { throw Guasto("manca la scheda") }
+            try T.apri("Video")
+            try T.tocca(T.testo(String(titolo.prefix(24)), inizio: true), "il progetto \(titolo)")
+            let b = try T.scorri(T.pulsante("Fallo"))
+            T.foto("61-spiegato-scheda")
+            let da = T.registro().count, t = Date()
+            b.tap()
+            guard T.aspetta(min(90, T.resta), { T.stato(id) != "draft" }) else { T.chiudiAvviso(); throw Guasto("il video non parte; registro: \(T.nuove(da).suffix(300))") }
+            var visto = false
+            T.aspetta(T.resta - 60, ogni: 2) {
+                if !visto, (T.percento(da) ?? 0) >= 30 { visto = true; T.foto("62-spiegato-disegno") }
+                return !["rendering", "draft"].contains(T.stato(id))
+            }
+            guard T.stato(id) == "rendered" else { throw Guasto("stato \(T.stato(id)) (\(T.punto(da))) dopo \(Int(Date().timeIntervalSince(t))) s. \(T.progetto(id)?["lastError"] as? String ?? "")") }
+            guard let docs = T.documenti(), let nome = T.progetto(id)?["videoFile"] as? String else { throw Guasto("manca il nome del file") }
+            let copia = T.uscita.appendingPathComponent("spiegato.mp4")
+            try? FileManager.default.removeItem(at: copia)
+            try FileManager.default.copyItem(at: docs.appendingPathComponent("Videos/" + nome), to: copia)
+            return "finito in \(Int(Date().timeIntervalSince(t))) s"
+        }
+    }
 }

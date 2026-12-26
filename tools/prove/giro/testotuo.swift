@@ -34,6 +34,10 @@ func provaTestoTuo() async {
     ok("testo tuo: la fonte e' il testo tuo", (l.schede ?? []).allSatisfy { $0.sito == "testo tuo" } && s.fatti.contains { $0.valore == 100 }, "\(s.fatti)")
     ok("testo tuo: nessun dubbio da confermare, ma mai da solo", (l.dubbi ?? ["": ""]).isEmpty && !l.fattiProvati && !l.tutteProvate)
 
+    let muto = Giro(catalogo: vero, controllo: ControlloScena(catalogo: vero), chiedi: { _, _, _, _ in throw ErroreGiro.nonRiuscito("Manca il modello dell'AI") })
+    let senza = try? await muto.scrivi(TestoTuo.lavoro(id: "t", seme: 3, domanda: CopioneMio.titolo(testo).titolo, frasi: F)) { _ in }
+    ok("testo tuo: si fa anche senza il modello", senza?.scena.map { !$0.immagini.isEmpty && $0.frasi.map(\.testo) == F } == true)
+
     // una frase cambiata a mano, con una cifra che non sta in nessuna fonte
     func cambia(_ id: String, _ t: String) -> Result<Scena, Problema> {
         var n = l; n.riscrivi(id, t)
