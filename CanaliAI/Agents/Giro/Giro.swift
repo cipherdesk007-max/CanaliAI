@@ -325,6 +325,19 @@ struct Giro: Sendable {
             let g = compila(prova)
             if g.bloccanti.count <= e.bloccanti.count { righe = prova; e = g }
         }
+        // una domanda, ma un'altra ("Perche' le foglie sono verdi?"): vale quella che hai fatto tu
+        if let i = righe.firstIndex(where: { eFrase($0) != nil }), let p = eFrase(righe[i]), p.trimmingCharacters(in: .whitespaces).hasSuffix("?"), Self.giaDetto(l.domanda, p) < 0.7, l.domanda.split(separator: " ").count <= 12,
+           let r = RigaCopione.leggi("F1 " + l.domanda.trimmingCharacters(in: CharacterSet(charactersIn: " ?.")) + "?") {
+            var prova = righe
+            prova[i] = r
+            let g = compila(prova)
+            if g.bloccanti.count <= e.bloccanti.count { righe = prova; e = g }
+        }
+        // l'ultima frase risponde: se il modello ha chiuso con altro, la risposta controllata si aggiunge in fondo
+        if let ris = l.spiegazione?.risposta, let u = righe.last(where: { eFrase($0) != nil }).flatMap(eFrase), Self.giaDetto(ris, u) < 0.5, !righe.contains(where: { eFrase($0).map { Self.uguali($0, ris) } ?? false }), let r = RigaCopione.leggi("F1 \(ris) | \(prova(ris, [], l).schede.joined(separator: " "))"), let m = comp.ripieghi(ris, sog).first(where: { m in !righe.contains { $0.testo == m.testo } }) {
+            let g = compila(righe + [r, m])
+            if g.bloccanti.count <= e.bloccanti.count { righe += [r, m]; e = g; await log("Autore", "aggiunta la risposta in fondo: \(ris)") }
+        }
         // si comincia dalla domanda
         if let i = righe.firstIndex(where: { eFrase($0) != nil }), let p = eFrase(righe[i]), !p.contains("?"), l.domanda.split(separator: " ").count <= 12,
            let r = RigaCopione.leggi("F1 " + l.domanda.trimmingCharacters(in: CharacterSet(charactersIn: " ?.")) + "?"), let m = comp.ripieghi(l.domanda, sog).first(where: { m in !righe.contains { $0.testo == m.testo } }) {

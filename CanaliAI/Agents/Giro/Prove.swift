@@ -15,7 +15,7 @@ extension Giro {
 
     private static let contrari: [(String, String)] = [("piu", "meno"), ("aument\\w+", "diminui\\w+"), ("cresc\\w+", "cala(?:no|re)?"), ("sal(?:gono|ire|ita)", "scend\\w+|disces\\w"), ("cald\\w+", "fredd\\w+"), ("dentro|intern\\w+", "fuori|estern\\w+"),
         ("sopra", "sotto"), ("maggior\\w*", "minor\\w*"), ("grand[ei]", "piccol\\w"), ("alt[oaie]", "bass[oaie]"), ("pesant\\w", "legger\\w"), ("dens[oaie]", "rad[oaie]|rarefatt\\w"), ("espand\\w+|dilat\\w+", "contra(?:e|ggono|rre|zione)|restring\\w+"),
-        ("veloc\\w+", "lent\\w+"), ("fort[ei]", "debol\\w"), ("vicin\\w", "lontan\\w"), ("apr\\w+|apert\\w", "chiud\\w+|chius\\w"), ("assorb\\w+", "riflett\\w+|rifless\\w"), ("lungh?[oaie]", "cort\\w"), ("spess[oaie]", "sottil\\w")]
+        ("veloc\\w+", "lent\\w+"), ("fort[ei]", "debol\\w"), ("vicin\\w", "lontan\\w"), ("apr\\w+|apert\\w", "chiud\\w+|chius\\w"), ("assorb\\w+", "riflett\\w+|rifless\\w"), ("lungh?[oaie]", "cort\\w|brev[ei]"), ("giorn[oi]", "nott[ei]"), ("estat[ei]|estiv\\w", "invern\\w+"), ("nord", "sud"), ("spess[oaie]", "sottil\\w")]
     private static let forse = #"\b(?:forse|probabil\w*|ipotes\w*|ipotizz\w*|(?:si|ci si) (?:presuppone|presume|pensa|ritiene|suppone|crede)|dovrebb\w*|potrebb\w*|sarebb\w*|avrebb\w*|teori[ae]|suggerisc\w*|sembr\w*|secondo)\b"#
     /// La fonte dice "dovrebbero", la frase dice "faranno": un'ipotesi raccontata come certa.
     static func troppoSicura(_ frase: String, _ fonte: String) -> Bool {

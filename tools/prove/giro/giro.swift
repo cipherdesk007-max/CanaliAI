@@ -245,6 +245,11 @@ func provaGiro() async {
     var vecchio = dir.lavoro!; vecchio.scena!.catalogo = "0123456789abcdef"; try! dir.salva(vecchio)
     ok("catalogo nuovo, scena vecchia ancora buona", (try? await off.scheda { pag })?.scena.catalogo == catalogo.impronta && dir.lavoro?.scena?.catalogo == catalogo.impronta)
     ok("chi e' non si sa: la frase non entra fra i fatti", SceltaFatti.senzaNome("Quest'ultimo, presente nei globuli rossi, riduce l'affinità perché stabilizza la forma.") && SceltaFatti.senzaNome("La sua quantità è regolata dall'ossigeno.") && !SceltaFatti.senzaNome("La suola protegge il piede.") && !SceltaFatti.senzaNome("Questo processo dura quattro giorni."))
+    ok("notte e giorno, breve e lungo", Giro.rovesciata("Il freddo e la notte breve chiudono i vasi.", "In risposta al freddo e alla diminuzione della durata del giorno i vasi si chiudono.") != nil)
+    // il modello cambia domanda e chiude con altro: valgono la tua domanda e la risposta controllata
+    let storto = copione.replacingOccurrences(of: "F1 Perché il finestrino dell'aereo ha un buco?", with: "F1 Perché il finestrino si appanna?").components(separatedBy: "F10 ")[0]
+    let (rs, _) = await prova(["Notaio": [schedeBuone], "Spiegatore": [catena], "Autore": [storto]])
+    if case .success(let x) = rs { let f = x.scena!.frasi.map(\.testo); ok("domanda tua", f.first == D, f.first ?? ""); ok("chiude con la risposta", f.last?.hasPrefix("Il buco tiene a riposo") == true, f.last ?? "") } else { ok("domanda tua", false, senza(rs)) }
     ok("frase corta gia' detta dentro un'altra", Giro.giaDetto("Il sudore evapora.", "Il sudore evapora per abbassare la temperatura.") == 1)
     ok("nega cio' che la fonte non nega", Giro.rovesciata("La lastra di mezzo resta di riserva e non si rompe.", "La lastra di mezzo serve da riserva se quella esterna cede.") != nil)
     ok("correzione di un'idea sbagliata", Giro.rovesciata("Non è un vetro solo: sono 3 lastre.", "Il finestrino ha 3 lastre.") == nil)
