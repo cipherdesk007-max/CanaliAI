@@ -13,6 +13,15 @@ let controllo = ControlloScena(catalogo: catalogo, schemaScena: try! SchemaJSON.
 provaContratto()
 provaRighe()
 provaTempi()
+do {   // la stessa figura non torna mai uguale: cambiano lato e distanza, non parte ed evento
+    func im(_ i: Int, _ e: String) -> Scena.Immagine { .init(id: "I\(i)", parola: "x", parte: "luna.insieme", evento: e, argomenti: [:], prima: "a", dopo: "b", taglio: "frase", vista: .init(piano: "intero", ambiente: "vuoto", lato: "tre_quarti", mossa: "scorre")) }
+    var atti: [Scena.Atto] = [.init(id: "A1", causa: "c", continua: false)]
+    for i in 1...6 { atti[0].frasi.append(.init(id: "F\(i)", testo: "x", detto: "x", fatti: [])); atti[0].frasi[i - 1].immagini = [im(i, i == 6 ? "accende" : "sorvola")] }
+    Compilatore.varia(&atti, piani: { _ in ["intero", "medio", "macro"] }, camera: { $0 == "sorvola" })
+    let v = atti[0].immagini.prefix(5).map { $0.vista.piano + ($0.vista.lato ?? "") }
+    ok("figure ripetute: sempre viste in modo diverso", Set(v).count == 5 && zip(v, v.dropFirst()).allSatisfy { $0 != $1 }, "\(v)")
+    ok("figure ripetute: la prima e l'evento non si toccano", v[0] == "interotre_quarti" && atti[0].immagini.prefix(5).allSatisfy { $0.evento == "sorvola" } && atti[0].immagini[5].vista.lato == "tre_quarti")
+}
 await provaGiro()
 print(no == 0 ? "GIRO: \(si) prove riuscite" : "KO \(no) prove fallite, \(si) riuscite")
 exit(no == 0 ? 0 : 1)

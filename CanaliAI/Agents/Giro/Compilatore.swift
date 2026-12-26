@@ -80,6 +80,7 @@ struct Compilatore {
             }
         }
         guard !atti.isEmpty else { no(nil, "forma_non_valida", "atti", "nessun atto"); return out }
+        Self.varia(&atti, piani: { m in soggetti[String(m.parte.prefix { $0 != "." })].flatMap { catalogo.costruttori[$0.costruttore]?.piani } ?? [] }, camera: { catalogo.eventi[$0]?.tipo == "camera" })
         for a in atti.indices { for f in atti[a].frasi.indices { etichetta(&atti[a].frasi[f], soggetti, schede) } }
 
         // solo i soggetti usati davvero
@@ -193,6 +194,28 @@ struct Compilatore {
                                 mossa: m.vista.first { mosse.contains($0) } ?? Self.mossa(m.evento, camera: camera))
         let taglio = prima == nil ? "frase" : prima!.parte == parte && prima!.vista.piano == piano ? "no" : "parola"
         return .init(id: id, parola: parola.isEmpty ? m.parola : parola, parte: parte, evento: m.evento, argomenti: arg, prima: m.prima, dopo: m.dopo, taglio: taglio, vista: vista)
+    }
+    /// La stessa parte con lo stesso evento, vista allo stesso modo, sembra un fermo immagine: dalla seconda volta cambiano lato e distanza, mai il fatto mostrato.
+    /// Il lato cambia solo quando l'evento e' della camera: girare attorno a una cosa che succede potrebbe nasconderla.
+    static func varia(_ atti: inout [Scena.Atto], piani: (Scena.Immagine) -> [String], camera: (String) -> Bool) {
+        var viste: [String: [Scena.Vista]] = [:]
+        for a in atti.indices { for f in atti[a].frasi.indices { for i in atti[a].frasi[f].immagini.indices {
+            var m = atti[a].frasi[f].immagini[i]
+            let k = m.parte + " " + (camera(m.evento) ? "camera" : m.evento), gia = viste[k] ?? []
+            func uguale(_ v: Scena.Vista) -> Bool { gia.contains { $0.piano == v.piano && $0.lato == v.lato } }
+            if m.taglio != "no", uguale(m.vista) {
+                let distanze = ["intero", "medio", "macro"].filter { piani(m).contains($0) }
+                var prove: [Scena.Vista] = []
+                for l in camera(m.evento) ? ["alto", "davanti", "basso", "tre_quarti"] : [m.vista.lato] {
+                    for p in distanze.isEmpty ? [m.vista.piano] : distanze { var v = m.vista; v.lato = l; v.piano = p; prove.append(v) }
+                }
+                // la piu' lontana da quelle gia' viste, e soprattutto dall'ultima
+                func nuova(_ v: Scena.Vista) -> Int { (gia.last?.piano == v.piano ? 0 : 2) + (gia.last?.lato == v.lato ? 0 : 1) + (gia.contains { $0.lato == v.lato } ? 0 : 1) }
+                let libere = prove.filter { !uguale($0) }
+                if let v = libere.indices.max(by: { (nuova(libere[$0]), -$0) < (nuova(libere[$1]), -$1) }).map({ libere[$0] }) { m.vista = v; atti[a].frasi[f].immagini[i] = m }
+            }
+            viste[k, default: []].append(m.vista)
+        } } }
     }
     /// Contratto, sezione 7: il piano viene dall'evento.
     static func pianoPer(_ e: String) -> String {
