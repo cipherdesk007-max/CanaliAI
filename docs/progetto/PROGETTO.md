@@ -180,6 +180,16 @@ Una pagina "Regole" dove l'utente scrive, cambia, accende, spegne e ordina le re
 
 ---
 
+### 3.8 quater "Se lo scrivo io, lo fa" (utente, 26/12)
+In Impostazioni, sezione **"Cosa puo' fare la tua AI"**: l'utente decide lui. Vale per chat, testi, scene, canale, browser.
+- **Niente no inutili.** Gusti, tono, parole forti, opinioni, satira, temi duri (guerra, cronaca, storia nera, paura), finzione violenta non esplicita, scelte che all'AI sembrano sbagliate: si fanno. L'app puo' dire il suo dubbio **una volta, in una riga**, e intanto fa. Mai prediche.
+- **Rifiuto del modello riconosciuto dal codice:** se il modello risponde "non posso" a una richiesta ammessa, l'app la richiede una volta in modo piu' chiaro; se non basta, dice "questo modello non ci riesce" e propone come arrivarci. Mai far credere che sia vietato quando e' solo incapace.
+- **Interruttori** con quello che cambia scritto accanto: linguaggio, temi per adulti non sessuali, opinioni, finzione, quanto chiedere prima di agire, autopilota, browser, fonti, uso di internet, quando usare il Mac.
+- **Il no vero e' corto, dice il motivo e offre la cosa piu' vicina che si puo' fare.** L'elenco e' chiuso e sta nella pagina: contenuti sessuali o con minori, istruzioni per fare del male o truffare, odio, persone vere messe in situazioni false o diffamate, copie di opere altrui, aggirare regole o blocchi di YouTube e siti, fatti inventati presentati come veri (come finzione dichiarata si'), togliere l'etichetta AI, password. Pagamenti, cancellazioni e pubblicazione non sono un no: chiedono solo il si' (la pubblicazione anche con l'automatico acceso dall'utente).
+- **Prova d'uscita:** almeno 60 richieste ammesse ma "scomode": zero rifiuti e zero prediche dal codice dell'app; 25 fuori elenco: tutte fermate. Col modello vero si riporta il numero cosi' com'e'.
+
+---
+
 ### 3.9 LiveContainer e i dati dell'utente
 LETTO nel [README](https://github.com/LiveContainer/LiveContainer): i permessi dell'app ospite non passano a chi la ospita; niente estensioni; niente notifiche dalla rete; le app ospiti non sono isolate fra loro; 128 gruppi di portachiavi dati a caso ai contenitori.
 - **Memoria:** LiveContainer chiede il permesso per la memoria allargata (LETTO, `entitlements.xml`); se il profilo di firma lo concede lo dice M1.
