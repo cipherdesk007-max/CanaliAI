@@ -130,6 +130,20 @@ struct RigaCopione: Hashable, Sendable {
         if parola.isEmpty { return .rotta("manca la parola della frase su cui parte l'evento") }
         return .immagine(.init(parola: parola, parte: parte, evento: nome(primo), argomenti: arg, prima: String(Grounding.accents(prima).prefix(80)), dopo: String(Grounding.accents(dopo).prefix(80)), vista: vista))
     }
+    /// Un atto per ogni frase fa troppi atti: oltre sei si uniscono, due o tre frasi l'uno, tenendo la causa del primo.
+    static func raggruppa(_ righe: [RigaCopione]) -> [RigaCopione] {
+        func atto(_ r: RigaCopione) -> Bool { if case .atto = r.tipo { true } else { false } }
+        func frase(_ r: RigaCopione) -> Bool { if case .frase = r.tipo { true } else { false } }
+        guard righe.filter(atto).count > 6 else { return righe }
+        let per = max(2, Int((Double(righe.filter(frase).count) / 6).rounded(.up)))
+        var out: [RigaCopione] = [], n = per
+        for r in righe {
+            if atto(r) { if n < per { continue }; n = 0 }
+            if frase(r) { n += 1 }
+            out.append(r)
+        }
+        return out
+    }
     static func copione(_ raw: String) -> [RigaCopione] {
         ScriptParser.stripNoise(raw).split(whereSeparator: \.isNewline).flatMap { g -> [RigaCopione] in
             let r = LettoreFatti.pulita(String(g)), c = LettoreFatti.campi(r)

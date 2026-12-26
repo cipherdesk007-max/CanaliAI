@@ -129,6 +129,8 @@ func provaGiro() async {
     F8 Dal buco esce anche l'umidità, e il vetro si appanna meno. | S6 | vetro | asciuga | prima: appannato | dopo: pulito | medio
     F9 Il buco tiene a riposo la lastra di riserva. | S4 | lastra.mezzo | scarica | prima: tesa | dopo: a riposo | medio
     """
+    let nove = RigaCopione.raggruppa(RigaCopione.copione((1...9).map { "A\($0) causa: la causa vera | scena: x = lastre\nF\($0) Frase numero di prova. | S1" }.joined(separator: "\n")))
+    ok("un atto per frase: si uniscono, nessuna frase persa", nove.filter { if case .atto = $0.tipo { true } else { false } }.count == 5 && nove.filter { if case .frase = $0.tipo { true } else { false } }.count == 9)
     let (r11b, _) = await prova(["Notaio": [schedeBuone], "Spiegatore": [catena], "Autore": [vero, "", ""]])
     let sv = try? r11b.get().scena
     ok("copione di un modello piccolo: si aggiusta", sv?.frasi.count == 9 && (sv?.atti.count ?? 0) >= 3 && sv?.atti.allSatisfy { !$0.immagini.isEmpty } == true && sv?.immagini.contains { $0.parte == "lastre.foro" } == true, senza(r11b) + "\(sv?.immagini.map { "\($0.parola)|\($0.parte)|\($0.evento)" } ?? []) \((try? r11b.get().note) ?? [])")

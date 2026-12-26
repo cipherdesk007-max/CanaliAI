@@ -163,7 +163,9 @@ struct Giro: Sendable {
                 if x.spiegazione.mostra.isEmpty { x.spiegazione.mostra = prima.mostra }
             }
         }
-        let s = x.spiegazione
+        var s = x.spiegazione
+        // ha nominato un'altra cosa che sappiamo mostrare ("Sole" per l'arcobaleno): resta quella della domanda, davanti
+        if !s.mostra.contains(where: { catalogo.saMostrare($0, fra: nomi) }), s.mostra.contains(where: { catalogo.saMostrare($0) }), let c = catalogo.adatti(l.domanda).first.flatMap({ catalogo.costruttori[$0] }) { s.mostra.insert(c.parole.first ?? c.dice, at: 0) }
         guard s.anelli.count >= 2, s.risposta.count >= 8 else { throw ErroreGiro.nonRiuscito("Non sono riuscito a costruire una spiegazione che stia tutta nei fatti trovati. Prova con una domanda piu' precisa.") }
         if let p = problema(s.risposta, l, citate: nil, stretto: false) { throw ErroreGiro.nonRiuscito("La risposta \"\(s.risposta)\" non sta nei fatti trovati (\(p)): mi fermo qui invece di inventare.") }
         // la cosa da vedere dev'essere fra quelle che sappiamo mostrare
@@ -265,7 +267,7 @@ struct Giro: Sendable {
             await log("Autore", raw)
             try await salva(l)
         }
-        var righe = RigaCopione.copione(l.copione ?? "")
+        var righe = RigaCopione.raggruppa(RigaCopione.copione(l.copione ?? ""))
         let copia = l
         let sog = soggetti(l), schede = l.schede ?? []
         func compila(_ r: [RigaCopione]) -> Compilatore.Esito { comp.compila(comp.sistema(r, sog, schede: schede), q, schede: schede) { t, ids in prova(t, ids, copia) } }
@@ -280,6 +282,7 @@ struct Giro: Sendable {
                 let raw = try await chiedi("Autore", Self.autoreSystem, base + "\n\nHai gia' scritto:\n" + righe.map(\.testo).joined(separator: "\n") + "\n\nE' troppo corto. Scrivi solo quello che manca, da A\(n) alla risposta finale. Non ripetere le righe gia' scritte.", TettoGiro.autore / 2)
                 let gia = Set(righe.map { ScriptParser.fold($0.testo) })
                 righe += RigaCopione.copione(raw).filter { !gia.contains(ScriptParser.fold($0.testo)) }
+                righe = RigaCopione.raggruppa(righe)
                 e = compila(righe)
                 continue
             }
