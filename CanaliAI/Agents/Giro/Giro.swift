@@ -1,0 +1,339 @@
+import Foundation
+
+/// Perche' uno Short non si puo' fare: sempre in parole semplici, mai un ripiego a caso.
+enum ErroreGiro: LocalizedError, Hashable {
+    case nonSo(String), senzaFatti(String), nonRiuscito(String)
+    var errorDescription: String? { switch self { case .nonSo(let s), .senzaFatti(let s), .nonRiuscito(let s): s } }
+}
+
+/// I tetti in token di ogni passo: servono a non scaldare il telefono con risposte che non finiscono.
+enum TettoGiro { static let notaio = 700, spiegatore = 260, autore = 1100, righe = 400, occhio = 120 }
+
+/// Il giro che scrive uno Short: fonti -> Notaio -> Spiegatore -> Autore -> compilatore. Al modello solo testo a righe; fra un passo e l'altro decide il codice.
+struct Giro: Sendable {
+    typealias Chiedi = @Sendable (_ agente: String, _ system: String, _ prompt: String, _ tetto: Int) async throws -> String
+    let catalogo: Catalogo, controllo: ControlloScena
+    let chiedi: Chiedi
+    var log: @Sendable (_ agente: String, _ testo: String) async -> Void = { _, _ in }
+    /// Le regole e le lezioni del canale, gia' scritte in righe ("" = nessuna).
+    var regole = ""
+
+    /// Quello che resta sul disco: ogni passo finito non si rifa'.
+    struct Lavoro: Codable, Sendable {
+        var id: String, seme: Int, domanda: String
+        var fonti: [Fonte] = [], schede: [SchedaFatto]? = nil, premessa: String? = nil, spiegazione: Spiegazione? = nil
+        var copione: String? = nil, scena: Scena? = nil, note: [String] = []
+        init(id: String, seme: Int, domanda: String, fonti: [Fonte]) { self.id = id; self.seme = seme; self.domanda = domanda; self.fonti = fonti }
+    }
+    struct Fonte: Codable, Hashable, Sendable {
+        var titolo: String, testo: String, url: String
+        var fatto: Grounding.Fact { .init(title: titolo, text: testo, article: 0, index: 0, url: url) }
+    }
+
+    /// Dalla domanda alla scena, ripartendo dal primo passo che manca. `salva` si chiama a ogni passo finito.
+    func scrivi(_ inizio: Lavoro, salva: @Sendable (Lavoro) async throws -> Void) async throws -> Lavoro {
+        var l = inizio
+        if l.scena != nil { return l }
+        try soggetto(l)
+        if l.schede == nil { try await notaio(&l); try await salva(l) }
+        if l.spiegazione == nil { try await spiegatore(&l); try await salva(l) }
+        try await autore(&l, salva: salva)
+        try await salva(l)
+        return l
+    }
+
+    // MARK: soggetto
+
+    /// Prima di accendere il modello: se ne' la domanda ne' le voci lette parlano di qualcosa che sappiamo mostrare, ci si ferma qui.
+    func soggetto(_ l: Lavoro) throws {
+        guard catalogo.adatti(l.domanda).isEmpty, catalogo.adatti(Set(l.fonti.map(\.titolo)).joined(separator: " ")).isEmpty else { return }
+        throw ErroreGiro.nonSo(catalogo.nonSo(cosa(l.domanda)))
+    }
+    private func cosa(_ domanda: String) -> String { Grounding.keywords(domanda).first ?? domanda }
+
+    // MARK: Notaio
+
+    static let notaioSystem = """
+    Sei il notaio di un video che spiega. Leggi frasi numerate prese dalle fonti e ne ricavi schede dei fatti. Scrivi solo righe, niente altro testo.
+    Una scheda per riga, campi divisi da |
+    S1 | di che cosa parla | quale proprieta' | valore | unita' | condizione | [numero della frase]
+    - Una scheda per ogni numero utile: valore e unita' copiati uguali dalla frase. Un numero solo per scheda.
+    - Un fatto senza numero (a che cosa serve un pezzo, che cosa causa che cosa): al posto di valore e unita' metti -
+    - Per un conto fra due schede sopra: = rapporto S3 S2, oppure = differenza S3 S2.
+    - Da 4 a 8 schede, solo quelle che servono a rispondere alla domanda. Non aggiungere niente che non sia nelle frasi.
+    Ultima riga: P | si | [numero] se una frase conferma quello che la domanda da' per vero, oppure P | no | [numero] se una frase lo smentisce, oppure P | non si dice.
+    Esempio di forma:
+    S1 | aria nel doppio vetro | spessore | 16 | mm | finestre di casa | [2]
+    S2 | aria ferma | rallenta il calore | - | - | - | [3]
+    P | si | [3]
+    """
+    private func notaio(_ l: inout Lavoro) async throws {
+        let fonti = l.fonti.map(\.fatto)
+        guard !fonti.isEmpty else { throw ErroreGiro.senzaFatti("Non ho trovato fonti su questa domanda: senza fatti veri il video non si fa.") }
+        let testo = "Domanda: \(l.domanda)\nFrasi:\n" + fonti.enumerated().map { "[\($0 + 1)] \($1.text)" }.joined(separator: "\n") + "\n\nScrivi le schede."
+        var buone: [SchedaFatto] = [], rotte: [RigaRotta] = [], premessa: (String, Int?)?
+        func leggi(_ raw: String) {
+            for r in LettoreFatti.righe(raw) {
+                let c = LettoreFatti.campi(r)
+                if c[0].uppercased() == "P", c.count > 1 { premessa = (ScriptParser.fold(c[1]), Int(c[c.count - 1].filter(\.isNumber))); continue }
+                guard c[0].range(of: #"^[Ss]\d{1,2}$"#, options: .regularExpression) != nil else { continue }
+                switch LettoreFatti.scheda(r, fonti: fonti, gia: buone) {
+                case .success(let s): if !buone.contains(where: { $0.valore == s.valore && $0.unita == s.unita && $0.fonte == s.fonte && $0.proprieta == s.proprieta }) { buone.append(s) }
+                case .failure(let p): if !buone.contains(where: { $0.id == c[0].uppercased() }) { rotte.append(.init(testo: r, motivo: p.testo)) }
+                }
+            }
+        }
+        leggi(try await chiedi("Notaio", Self.notaioSystem, testo, TettoGiro.notaio))
+        if buone.isEmpty && rotte.isEmpty { leggi(try await chiedi("Notaio", Self.notaioSystem, testo + " Comincia subito con S1 |", TettoGiro.notaio)) }
+        if !rotte.isEmpty {
+            let r = rotte.prefix(6); rotte = []
+            await log("Notaio", "righe da rifare: " + r.map { "\($0.testo) (\($0.motivo))" }.joined(separator: " / "))
+            leggi(try await chiedi("Notaio", Self.notaioSystem, testo.replacingOccurrences(of: "\n\nScrivi le schede.", with: "") + "\n\nCorreggi solo queste righe, tenendo lo stesso nome S. Se il fatto non c'e' nelle frasi salta la riga.\n"
+                + r.map { "\($0.testo)\n  errore: \($0.motivo)" }.joined(separator: "\n"), TettoGiro.righe))
+            if !rotte.isEmpty { await log("Notaio", "schede scartate: " + rotte.map { "\($0.testo) (\($0.motivo))" }.joined(separator: " / ")) }
+        }
+        guard buone.count >= 3 else { throw ErroreGiro.senzaFatti("Nelle fonti ho trovato solo \(buone.count) fatti sicuri su \"\(l.domanda)\": ne servono almeno 3 per spiegarlo senza inventare.") }
+
+        // porta della premessa: la domanda deve partire da una cosa vera
+        let prova = premessa.flatMap { p in p.1.flatMap { fonti.indices.contains($0 - 1) ? fonti[$0 - 1] : nil } }
+        let conferma = fonti.map { Grounding.support(l.domanda, $0.title + " " + $0.text) }.max() ?? 0
+        if premessa?.0 == "no", let prova { l.premessa = "Attenzione: la domanda da' per vera una cosa che la fonte smentisce: \"\(prova.text)\" La risposta deve dirlo subito." }
+        else if conferma < 0.5, premessa.map({ $0.0.hasPrefix("si") && prova != nil && Grounding.support(l.domanda, prova!.title + " " + prova!.text) >= Grounding.minSupport }) != true {
+            throw ErroreGiro.senzaFatti("Nelle fonti non trovo conferma di quello che chiede la domanda \"\(l.domanda)\". Prova a scriverla in un altro modo.")
+        }
+        l.schede = buone
+        await log("Notaio", "\(buone.count) schede: " + buone.map(\.riga).joined(separator: " / "))
+    }
+
+    // MARK: Spiegatore
+
+    static let spiegatoreSystem = """
+    Sei uno che spiega le cose semplici. Dalle schede dei fatti costruisci la spiegazione di un video di 40 secondi, prima di scriverne il testo. Scrivi solo righe:
+    R risposta alla domanda in una frase, massimo 15 parole
+    M l'oggetto vero che si vede mentre lo spieghi (uno o due nomi)
+    1 prima causa | S2
+    2 che cosa provoca | S1 S3
+    3 che cosa succede alla fine | S4
+    Regole: da 3 a 5 righe numerate, ognuna e' la conseguenza di quella prima. Dopo | metti le schede che lo dicono. Usa solo quello che c'e' nelle schede.
+    Se per spiegarlo manca un fatto importante scrivi soltanto: MANCA: quale fatto
+    """
+    private func spiegatore(_ l: inout Lavoro) async throws {
+        let schede = l.schede ?? [], nomi = catalogo.adatti(l.domanda + " " + l.fonti.map(\.titolo).joined(separator: " "))
+        let vedo = nomi.compactMap { catalogo.costruttori[$0] }.map { $0.dice + ": " + $0.parti.values.map(\.dice).sorted().joined(separator: ", ") }.joined(separator: "; ")
+        var base = "Domanda: \(l.domanda)\n" + (l.premessa.map { $0 + "\n" } ?? "") + "Schede:\n" + schede.map { $0.riga + ($0.valore == nil ? " (\($0.citazione))" : "") }.joined(separator: "\n")
+        base += "\nIn 3D sappiamo mostrare: \(vedo)."
+        func leggi(_ raw: String) -> Spiegazione.Letta { Spiegazione.leggi(raw, schede: schede) { t, s in problema(t, l, citate: s.map(\.id), stretto: true) } }
+        var x = leggi(try await chiedi("Spiegatore", Self.spiegatoreSystem, base + "\n\nScrivi la spiegazione.", TettoGiro.spiegatore))
+        for giro in 0..<2 {
+            var cosa: [String] = []
+            if let m = x.manca, x.spiegazione.anelli.count < 3 { throw ErroreGiro.senzaFatti("Per spiegarlo bene manca un fatto che nelle fonti non c'e': \(m)") }
+            if x.spiegazione.risposta.count < 8 { cosa.append("manca la riga R con la risposta") } else if let p = problema(x.spiegazione.risposta, l, citate: nil, stretto: false) { cosa.append("riga R: \(p)") }
+            if x.spiegazione.mostra.isEmpty { cosa.append("manca la riga M con l'oggetto che si vede") }
+            if x.spiegazione.anelli.count < 3 { cosa.append("servono da 3 a 5 righe numerate") }
+            cosa += x.rotte.map { "riga \($0.posto + 1): \($0.riga.motivo)" }
+            if cosa.isEmpty { break }
+            await log("Spiegatore", "da rifare: " + cosa.joined(separator: "; "))
+            if giro == 1 { x = senzaRotti(x); break }
+            let prima = x.spiegazione
+            let righe = ["R \(prima.risposta)", "M \(prima.mostra.joined(separator: ", "))"] + prima.anelli.enumerated().map { "\($0 + 1) \($1.testo) | \($1.fatti.joined(separator: " "))" }
+            let y = leggi(try await chiedi("Spiegatore", Self.spiegatoreSystem, base + "\n\nLa tua spiegazione:\n" + righe.joined(separator: "\n") + "\n\nDa correggere: " + cosa.joined(separator: "; ") + ".\nRiscrivi tutte le righe, cambiando solo quelle sbagliate.", TettoGiro.spiegatore))
+            // si tiene la versione con meno guai
+            if y.rotte.count <= x.rotte.count, y.spiegazione.anelli.count >= min(3, x.spiegazione.anelli.count) {
+                x = y
+                if x.spiegazione.risposta.isEmpty { x.spiegazione.risposta = prima.risposta }
+                if x.spiegazione.mostra.isEmpty { x.spiegazione.mostra = prima.mostra }
+            }
+        }
+        let s = x.spiegazione
+        guard s.anelli.count >= 2, s.risposta.count >= 8 else { throw ErroreGiro.nonRiuscito("Non sono riuscito a costruire una spiegazione che stia tutta nei fatti trovati. Prova con una domanda piu' precisa.") }
+        if let p = problema(s.risposta, l, citate: nil, stretto: false) { throw ErroreGiro.nonRiuscito("La risposta \"\(s.risposta)\" non sta nei fatti trovati (\(p)): mi fermo qui invece di inventare.") }
+        // la cosa da vedere dev'essere fra quelle che sappiamo mostrare
+        if !s.mostra.contains(where: { catalogo.saMostrare($0, fra: nomi) }) { throw ErroreGiro.nonSo(catalogo.nonSo(s.mostra.first ?? cosa(l.domanda))) }
+        l.spiegazione = s
+        await log("Spiegatore", s.risposta + " / " + s.anelli.map(\.testo).joined(separator: " -> "))
+    }
+    /// Un anello senza prova si toglie, non si racconta.
+    private func senzaRotti(_ x: Spiegazione.Letta) -> Spiegazione.Letta {
+        let via = Set(x.rotte.map(\.posto))
+        var y = x; y.rotte = []
+        y.spiegazione.anelli = x.spiegazione.anelli.enumerated().filter { !via.contains($0.offset) }.map(\.element)
+        return y
+    }
+
+    /// Quello che dice il testo sta nelle schede? nil = si'. Numeri: solo dalle schede, e della cosa giusta. Nomi: dalle fonti.
+    func problema(_ testo: String, _ l: Lavoro, citate: [String]?, stretto: Bool) -> String? {
+        let schede = l.schede ?? [], mie = citate.map { c in schede.filter { c.contains($0.id) } } ?? schede
+        let n = Grounding.verify(testo, facts: (mie.isEmpty ? schede : mie).filter { $0.valore != nil }.map(\.fatto), topic: l.domanda).first { $0.hasPrefix("numero") }
+        if let n { return n + (n.contains("altro fatto") ? "" : " che non e' in una scheda") }
+        // un numero giusto ma detto di un'altra cosa: si guarda contro tutte le schede
+        if let x = Grounding.verify(testo, facts: schede.filter { $0.valore != nil }.map(\.fatto), topic: l.domanda).first(where: { $0.contains("altro fatto") }) { return x }
+        let tutto = (stretto ? mie : schede).map { Grounding.Fact(title: $0.titolo, text: "\($0.soggetto) \($0.proprieta) \($0.condizione). \($0.citazione)", article: 0, index: 0, url: "") }
+        let extra = stretto ? "" : ([l.spiegazione?.risposta ?? ""] + (l.spiegazione?.anelli.map(\.testo) ?? [])).joined(separator: " ")
+        let p = Grounding.verify(testo, facts: tutto + (extra.isEmpty ? [] : [.init(title: "", text: extra, article: 0, index: 0, url: "")]), topic: l.domanda).filter { !$0.hasPrefix("numero") }
+        return p.first.map { $0.hasPrefix("nome") ? $0 + " che non e' nelle fonti" : "non lo dicono le schede" }
+    }
+
+    // MARK: Autore
+
+    static let autoreSystem = """
+    Sei l'autore di Short in 3D che spiegano. Scrivi insieme le frasi da dire e le immagini che si vedono mentre le dici. Rispondi solo con righe fatte cosi':
+    A1 causa: perche' succede, in poche parole | scena: nome = costruttore parametro=valore
+    F1 Frase da dire. | S2
+    parola | nome.parte | evento argomento=valore | prima: come si vede prima | dopo: come si vede dopo | piano
+    Regole:
+    - 4 o 5 atti (A1, A2...). Un atto e' una causa sola: 1 o 2 frasi; ogni frase ha sotto 1 o 2 immagini.
+    - La prima frase e' la domanda, massimo 12 parole. Le altre massimo 16. In tutto 9 o 10 frasi. L'ultima risponde alla domanda.
+    - Parole semplici, si parla a una persona. Niente saluti, niente "iscriviti", niente frasi che non spiegano.
+    - parola: una parola sola, copiata uguale dalla frase sopra. L'immagine cambia quando la voce la dice.
+    - parte, evento, argomenti e piano: solo quelli dell'elenco. Mai due volte di fila lo stesso evento sulla stessa parte. Ogni immagine fa vedere quello che dice la frase.
+    - Un numero si scrive col nome della sua scheda fra graffe: {S3} diventa il valore con l'unita'. Dopo | metti la scheda usata. Mai altre cifre.
+    - Se una cosa importante non si puo' mostrare con l'elenco scrivi soltanto NON SO: quale cosa
+    """
+    /// L'elenco che l'Autore puo' usare: solo costruttori pronti e che c'entrano.
+    func elenco(_ nomi: [String]) -> String {
+        func arg(_ P: [String: Catalogo.Parametro], _ sog: Scena.Soggetto) -> String {
+            P.sorted { $0.key < $1.key }.map { "\($0.key)=" + ($0.value.tipo == "numero" ? "\(Numeri.corto($0.value.min ?? 0))..\(Numeri.corto($0.value.max ?? 1))" : ControlloScena.ammessi($0.value, catalogo.parti(sog)).replacingOccurrences(of: "uno fra ", with: "").replacingOccurrences(of: ", ", with: "/")) + ($0.value.obbligatorio ? "" : " (se serve)") }.joined(separator: " ")
+        }
+        return nomi.compactMap { n -> String? in
+            guard let c = catalogo.costruttori[n], c.pronto else { return nil }
+            let sog = Scena.Soggetto(costruttore: n, parametri: [:])
+            var r = "COSTRUTTORE \(n): \(c.dice)"
+            if !c.parametri.isEmpty { r += "\nparametri: " + arg(c.parametri, sog) }
+            for (m, v) in c.modelli.sorted(by: { $0.key < $1.key }) { r += "\nmodello=\(m)" + ((v.lastre ?? []).isEmpty ? "" : " ha lastra." + v.lastre!.joined(separator: ", lastra.")) + ((v.senza ?? []).isEmpty ? "" : "; non ha " + v.senza!.joined(separator: ", ")) }
+            // gli eventi di sola camera sono uguali quasi ovunque: si scrivono una volta
+            let camera = Set(catalogo.eventi.filter { $0.value.tipo == "camera" }.keys)
+            for (p, v) in c.parti.sorted(by: { $0.key < $1.key }) {
+                let suoi = v.eventi.filter { !camera.contains($0.key) }.sorted { $0.key < $1.key }.map { $0.key + ($0.value.isEmpty ? "" : " " + arg($0.value, sog)) }
+                r += "\n- \(p) (\(v.dice)): " + (suoi + v.eventi.keys.filter(camera.contains).sorted()).joined(separator: "; ")
+            }
+            r += "\npiani: " + c.piani.joined(separator: ", ")
+            if let no = c.nonSa, !no.isEmpty { r += "\nnon sa mostrare: " + no.joined(separator: ", ") }
+            return r
+        }.joined(separator: "\n\n")
+    }
+
+    /// I costruttori per questa storia: prima quelli della cosa da vedere, massimo tre.
+    func costruttori(_ l: Lavoro) -> [String] {
+        let s = l.spiegazione
+        let a = catalogo.adatti(l.domanda + " " + (s?.mostra ?? []).joined(separator: " ")), b = catalogo.adatti((s?.anelli.map(\.testo) ?? []).joined(separator: " ")) + catalogo.adatti(l.fonti.map(\.titolo).joined(separator: " "))
+        return Array((a + b).reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }.prefix(3))
+    }
+    func richiestaAutore(_ l: Lavoro) -> String {
+        let s = l.spiegazione, schede = l.schede ?? []
+        return "Domanda: \(l.domanda)\nRisposta: \(s?.risposta ?? "")\nSpiegazione:\n" + (s?.anelli.enumerated().map { "\($0 + 1) \($1.testo) | \($1.fatti.joined(separator: " "))" } ?? []).joined(separator: "\n")
+            + "\nSchede:\n" + schede.map(\.riga).joined(separator: "\n") + "\n\nELENCO DI QUELLO CHE SI PUO' MOSTRARE\n" + elenco(costruttori(l)) + regole
+    }
+
+    private func autore(_ l: inout Lavoro, salva: @Sendable (Lavoro) async throws -> Void) async throws {
+        let comp = Compilatore(catalogo, controllo: controllo), base = richiestaAutore(l)
+        let q = Compilatore.Domanda(id: l.id, seme: l.seme, domanda: l.domanda, risposta: l.spiegazione?.risposta ?? "")
+        if l.copione == nil {
+            var raw = try await chiedi("Autore", Self.autoreSystem, base + "\n\nScrivi il copione, dall'atto A1.", TettoGiro.autore)
+            if RigaCopione.copione(raw).filter({ if case .frase = $0.tipo { true } else { false } }).count < 3, nonSo(raw) == nil {
+                await log("Autore", "copione vuoto o fuori forma, richiesto da capo: " + raw.prefix(300))
+                raw = try await chiedi("Autore", Self.autoreSystem, base + "\n\nScrivi il copione. La prima riga comincia con: A1 causa:", TettoGiro.autore)
+            }
+            if let x = nonSo(raw) { throw ErroreGiro.nonSo(catalogo.nonSo(x)) }
+            l.copione = RigaCopione.copione(raw).map(\.testo).joined(separator: "\n")
+            await log("Autore", raw)
+            try await salva(l)
+        }
+        var righe = RigaCopione.copione(l.copione ?? "")
+        let copia = l
+        func compila(_ r: [RigaCopione]) -> Compilatore.Esito { comp.compila(r, q, schede: copia.schede ?? []) { t, ids in problema(t, copia, citate: nil, stretto: false) } }
+        var e = compila(righe), continuato = false
+        for _ in 0..<3 {
+            // mancano atti o il testo e' corto: si continua da dove si e' fermato, una volta sola
+            let d = e.scena.map { TempiScena.stima($0).durata } ?? 0
+            if !continuato, (e.scena?.atti.count ?? 0) < 3 || d < 25 {
+                continuato = true
+                await log("Autore", "copione corto (\(Int(d)) secondi, \(e.scena?.atti.count ?? 0) atti): chiedo il resto")
+                let n = (e.scena?.atti.count ?? 0) + 1
+                let raw = try await chiedi("Autore", Self.autoreSystem, base + "\n\nHai gia' scritto:\n" + righe.map(\.testo).joined(separator: "\n") + "\n\nE' troppo corto. Scrivi solo quello che manca, da A\(n) alla risposta finale. Non ripetere le righe gia' scritte.", TettoGiro.autore / 2)
+                let gia = Set(righe.map { ScriptParser.fold($0.testo) })
+                righe += RigaCopione.copione(raw).filter { !gia.contains(ScriptParser.fold($0.testo)) }
+                e = compila(righe)
+                continue
+            }
+            var rotte: [Int: [String]] = [:]
+            for x in e.bloccanti { if let r = x.riga { rotte[r, default: []].append(x.errore.messaggio.isEmpty ? x.errore.codice : x.errore.messaggio) } }
+            if d > 50, let s = e.scena { for (i, m) in accorcia(s, righe, di: d - 48) { rotte[i, default: []].append(m) } }
+            if rotte.isEmpty { break }
+            let da = rotte.sorted { $0.key < $1.key }.prefix(10)
+            await log("Autore", "righe da rifare: " + da.map { "\(righe[$0.key].testo) (\($0.value.joined(separator: "; ")))" }.joined(separator: " / "))
+            let raw = try await chiedi("Autore", Self.autoreSystem, base + "\n\nIl copione fin qui:\n" + righe.map(\.testo).joined(separator: "\n")
+                + "\n\nCorreggi solo queste righe. Riscrivi ogni riga intera, nella stessa forma, col suo numero davanti e niente altro.\n"
+                + da.map { "\($0.key + 1)) \(righe[$0.key].testo)\n   errore: \($0.value.prefix(3).joined(separator: "; "))" }.joined(separator: "\n"), TettoGiro.righe)
+            var nuove = righe
+            for (i, r) in Self.corrette(raw, attese: da.map(\.key), righe).sorted(by: { $0.0 > $1.0 }) {
+                if isImmagine(r), !isImmagine(righe[i]) { nuove.insert(r, at: i + 1) } else { nuove[i] = r }      // l'immagine che mancava sotto quella frase
+            }
+            // si tiene la versione nuova solo se non e' peggiore
+            let f = compila(nuove)
+            if f.bloccanti.count <= e.bloccanti.count { righe = nuove; e = f }
+        }
+        let (scena, note) = try chiudi(&righe, compila)
+        l.copione = righe.map(\.testo).joined(separator: "\n")
+        l.scena = scena; l.note += note
+        for n in note { await log("Autore", n) }
+    }
+    private func nonSo(_ raw: String) -> String? {
+        LettoreFatti.righe(raw).prefix(3).lazy.compactMap { r in r.range(of: #"^NON SO\s*[:|]\s*"#, options: [.regularExpression, .caseInsensitive]).map { String(r[$0.upperBound...]) } }.first
+    }
+    /// Le frasi piu' lunghe si accorciano: mai tagliate dal codice, che cambierebbe il senso.
+    private func accorcia(_ s: Scena, _ righe: [RigaCopione], di sec: Double) -> [(Int, String)] {
+        var resta = sec, out: [(Int, String)] = []
+        let idx = righe.indices.filter { if case .frase = righe[$0].tipo { true } else { false } }
+        for (i, f) in zip(idx, s.frasi).sorted(by: { $0.1.testo.count > $1.1.testo.count }) where resta > 0 { out.append((i, "il video dura troppo: stessa frase in massimo 9 parole")); resta -= max(0.5, Double(f.testo.count - 50) * 0.05) }
+        return out
+    }
+    /// "7) riga" -> la riga 7, solo se e' dello stesso tipo. Senza numeri valgono in ordine, se sono tante quante ne avevo chieste.
+    static func corrette(_ raw: String, attese: [Int], _ righe: [RigaCopione]) -> [(Int, RigaCopione)] {
+        var out: [(Int, RigaCopione)] = [], sciolte: [RigaCopione] = []
+        for r in LettoreFatti.righe(raw) where !r.lowercased().hasPrefix("errore") {
+            if let m = r.range(of: #"^\d{1,2}\s*[).:]\s*"#, options: .regularExpression) {
+                guard let n = Int(r[m].filter(\.isNumber)), attese.contains(n - 1), let x = RigaCopione.leggi(String(r[m.upperBound...])) else { continue }
+                out.append((n - 1, x))
+            } else if let x = RigaCopione.leggi(r) { sciolte.append(x) }
+        }
+        if out.isEmpty, sciolte.count == attese.count { out = Array(zip(attese, sciolte)) }
+        return out.filter { i, x in
+            switch (righe[i].testo.first, x.tipo) {
+            case (_, .rotta): return false
+            case ("A", .atto) where righe[i].testo.range(of: #"^A\d\b"#, options: .regularExpression) != nil: return true
+            case ("F", .frase) where righe[i].testo.range(of: #"^F\d"#, options: .regularExpression) != nil: return true
+            case (_, .immagine): return righe[i].testo.range(of: #"^A\d"#, options: .regularExpression) == nil
+            default: return false
+            }
+        }
+    }
+    /// Quello che resta rotto dopo due giri: si toglie se l'atto regge lo stesso, altrimenti ci si ferma e si dice perche'.
+    private func chiudi(_ righe: inout [RigaCopione], _ compila: ([RigaCopione]) -> Compilatore.Esito) throws -> (Scena, [String]) {
+        var note: [String] = []
+        for _ in 0..<40 {
+            let e = compila(righe)
+            guard let i = e.bloccanti.compactMap(\.riga).max() else {
+                guard let s = e.scena, e.bloccanti.isEmpty else { throw ErroreGiro.nonRiuscito("Il copione non sta in piedi: " + (e.bloccanti.first?.errore.messaggio ?? "e' vuoto") + ". Riprova, o cambia un po' la domanda.") }
+                let d = TempiScena.stima(s).durata
+                guard d >= 25, d <= 52 else { throw ErroreGiro.nonRiuscito("Il copione durerebbe \(Int(d)) secondi: ne servono da 25 a 50. Riprova, o fai una domanda piu' " + (d < 25 ? "ricca." : "stretta.")) }
+                return (s, note + e.note)
+            }
+            let perche = e.bloccanti.first { $0.riga == i }!.errore
+            if perche.codice == "costruttore_ignoto" { throw ErroreGiro.nonSo(perche.messaggio) }
+            var via = righe; via.remove(at: i)
+            if case .frase = righe[i].tipo { while i < via.count, isImmagine(via[i]) { via.remove(at: i) } }      // via anche le sue immagini
+            // un atto rimasto senza frasi va via con loro
+            via = via.enumerated().filter { k, r in !isAtto(r) || (k + 1 < via.count && !isAtto(via[k + 1])) }.map(\.element)
+            let dopo = compila(via)
+            let peggio = Set(dopo.bloccanti.map { $0.errore.codice }).subtracting(e.bloccanti.map { $0.errore.codice }).isDisjoint(with: ["troppe_o_poche_immagini", "forma_non_valida"])
+            guard !isAtto(righe[i]), peggio, dopo.bloccanti.count < e.bloccanti.count else {
+                throw ErroreGiro.nonRiuscito("Non sono riuscito a sistemare questa riga del copione: \"\(righe[i].testo)\" (\(perche.messaggio)). Riprova, o cambia un po' la domanda.")
+            }
+            note.append("tolta perche' non andava (\(perche.messaggio)): \(righe[i].testo)")
+            righe = via
+        }
+        throw ErroreGiro.nonRiuscito("Il copione aveva troppe righe sbagliate. Riprova.")
+    }
+    private func isAtto(_ r: RigaCopione) -> Bool { r.testo.range(of: #"^A\d"#, options: .regularExpression) != nil }
+    private func isImmagine(_ r: RigaCopione) -> Bool { r.testo.range(of: #"^[AF]\d"#, options: .regularExpression) == nil }
+}

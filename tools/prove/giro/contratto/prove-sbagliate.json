@@ -1,0 +1,15 @@
+[
+ {"nome":"costruttore che non esiste","base":"esempio-finestrino","dove":["scena","soggetti","aereo","costruttore"],"metti":"astronave","attesi":["costruttore_ignoto"]},
+ {"nome":"parte che non esiste","base":"esempio-finestrino","dove":["scena","atti",0,"frasi",2,"immagini",0,"parte"],"metti":"finestrino.lastra.quarta","attesi":["parte_ignota"]},
+ {"nome":"evento noto ma non per quella parte","base":"esempio-finestrino","dove":["scena","atti",0,"frasi",1,"immagini",0,"evento"],"metti":"asciuga","attesi":["evento_non_ammesso"]},
+ {"nome":"evento inventato","base":"esempio-finestrino","dove":["scena","atti",0,"frasi",1,"immagini",0,"evento"],"metti":"esplode","attesi":["evento_ignoto"]},
+ {"nome":"parola assente dalla frase","base":"esempio-ghiaccio","dove":["scena","atti",0,"frasi",0,"immagini",0,"parola"],"metti":"nuota","attesi":["parola_non_trovata"]},
+ {"nome":"numero scritto a mano in un'etichetta","base":"esempio-finestrino","dove":["scena","atti",1,"frasi",1,"immagini",1,"etichette",0],"metti":{"ancora":"finestrino.cella","testo":"0,54 kg"},"attesi":["numero_a_mano"]},
+ {"nome":"righello dove la scala non e' vera","base":"esempio-ghiaccio","dove":["scena","atti",1,"frasi",0,"immagini",0,"misura"],"metti":{"quale":"molecole.tutte"},"attesi":["misura_non_ammessa"]},
+ {"nome":"conto sbagliato","base":"esempio-finestrino","dove":["scena","fatti",5,"valore"],"metti":5.4,"attesi":["conto_sbagliato"]},
+ {"nome":"fatto citato ma assente","base":"esempio-ghiaccio","dove":["scena","atti",2,"frasi",0,"fatti"],"metti":["S99"],"attesi":["fatto_ignoto"]},
+ {"nome":"campo sconosciuto","base":"esempio-ghiaccio","dove":["scena","camera"],"metti":[0,1,2],"attesi":["forma_non_valida"]},
+ {"nome":"scena scritta con un altro catalogo","base":"esempio-ghiaccio","dove":["scena","catalogo"],"metti":"0000000000000000","attesi":["catalogo_diverso"]},
+ {"nome":"tempi di un'altra scena","base":"esempio-finestrino","dove":["tempi","scena"],"metti":"un-altra-scena","attesi":["tempi_non_combaciano"]},
+ {"nome":"argomento fuori limite","base":"esempio-finestrino","dove":["scena","atti",1,"frasi",0,"immagini",1,"argomenti","livello"],"metti":7,"attesi":["argomento_non_valido"]}
+]

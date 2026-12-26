@@ -1,0 +1,96 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "tempi.json",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "versione",
+  "scena",
+  "origine",
+  "durata",
+  "frasi"
+ ],
+ "properties": {
+  "versione": {
+   "const": 1
+  },
+  "scena": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 64,
+   "pattern": "^[A-Za-z0-9_-]+$"
+  },
+  "origine": {
+   "enum": [
+    "stima",
+    "voce",
+    "misurati"
+   ]
+  },
+  "durata": {
+   "type": "number",
+   "minimum": 1,
+   "maximum": 60
+  },
+  "frasi": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "inizio",
+     "fine",
+     "parole"
+    ],
+    "properties": {
+     "id": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 3,
+      "pattern": "^F[0-9]{1,2}$"
+     },
+     "inizio": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 60
+     },
+     "fine": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 60
+     },
+     "parole": {
+      "type": "array",
+      "items": {
+       "type": "array",
+       "prefixItems": [
+        {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 40
+        },
+        {
+         "type": "number",
+         "minimum": 0,
+         "maximum": 60
+        },
+        {
+         "type": "number",
+         "minimum": 0,
+         "maximum": 60
+        }
+       ],
+       "items": false,
+       "minItems": 3
+      },
+      "minItems": 1,
+      "maxItems": 40
+     }
+    }
+   },
+   "minItems": 3,
+   "maxItems": 18
+  }
+ }
+}
