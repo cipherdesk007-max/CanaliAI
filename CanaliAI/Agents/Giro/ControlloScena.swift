@@ -198,7 +198,7 @@ struct ControlloScena {
     /// "da 0 a 1", "finestrino_aereo, vetro_blindato"...: si mette nella richiesta al modello.
     static func ammessi(_ p: Catalogo.Parametro, _ parti: [String]) -> String {
         switch p.tipo {
-        case "numero": "numero da \(Numeri.corto(p.min ?? 0)) a \(Numeri.corto(p.max ?? 1))"
+        case "numero": "numero da \(NumeriIt.corto(p.min ?? 0)) a \(NumeriIt.corto(p.max ?? 1))"
         case "si_no": "si oppure no"
         case "scelta": "uno fra " + (p.valori ?? []).joined(separator: ", ")
         case "parte": "uno fra " + parti.filter { n in (p.fra ?? []).contains { Catalogo.combacia(n, $0) } }.joined(separator: ", ")
@@ -208,7 +208,7 @@ struct ControlloScena {
 }
 
 /// Numeri all'italiana, come `numero()` della pagina: 1.234,5; spazio prima dell'unita', niente spazio prima di %.
-enum Numeri {
+enum NumeriIt {
     static func scrivi(_ v: Double, _ decimali: Int) -> String {
         var s = String(format: "%.\(max(0, min(6, decimali)))f", abs(v))
         var coda = ""

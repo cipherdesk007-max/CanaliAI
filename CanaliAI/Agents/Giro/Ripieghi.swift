@@ -27,7 +27,7 @@ extension Compilatore {
     /// Le righe del modello messe in ordine prima di compilarle.
     func sistema(_ righe: [RigaCopione], _ sog: Soggetti, schede: [SchedaFatto]) -> [RigaCopione] {
         guard !sog.isEmpty else { return righe }
-        let veri = sog.map { s in (nome: s.nome, costruttore: String?.some(s.sog.costruttore), parametri: s.sog.parametri.mapValues { v -> String in switch v { case .testo(let t): t; case .numero(let n): Numeri.corto(n); case .siNo(let b): b ? "si" : "no"; case .fatto(let f): f } }) }
+        let veri = sog.map { s in (nome: s.nome, costruttore: String?.some(s.sog.costruttore), parametri: s.sog.parametri.mapValues { v -> String in switch v { case .testo(let t): t; case .numero(let n): NumeriIt.corto(n); case .siNo(let b): b ? "si" : "no"; case .fatto(let f): f } }) }
         // il modello ha dato nomi suoi a costruttori che ci sono: si tengono; se no valgono i nomi dell'elenco
         let suoi = righe.compactMap { r -> RigaCopione.Atto? in if case .atto(let a) = r.tipo { a } else { nil } }
         var visti: Set<String> = []
@@ -67,7 +67,7 @@ extension Compilatore {
             for (k, p) in P where p.obbligatorio && m.argomenti[k] == nil {
                 switch p.tipo {
                 case "scelta": m.argomenti[k] = p.valori?.first
-                case "numero": m.argomenti[k] = Numeri.corto(p.max ?? 1)
+                case "numero": m.argomenti[k] = NumeriIt.corto(p.max ?? 1)
                 case "parte":
                     let w = ScriptParser.content(frase + " " + m.dopo)
                     let x = catalogo.parti(s).filter { q in q != r && (p.fra ?? []).contains { Catalogo.combacia(q, $0) } }
