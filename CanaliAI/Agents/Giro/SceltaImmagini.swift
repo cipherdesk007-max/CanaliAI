@@ -49,7 +49,8 @@ extension Giro {
                 // "la pelle arrossisce": la parte non e' nominata, ma il verbo e' proprio il suo
                 func verbo() -> String? {
                     guard succede > 0, !frase.hasSuffix("?"), !intero.isEmpty, let d = q.dicono else { return nil }
-                    return parole.first { x in d.contains { e, r in sa.contains(e) && r.contains { ScriptParser.fold(pulita(x)).hasPrefix($0) } } }
+                    // "la Terra gira", "si muove": verbi di tutti, da soli non dicono che si parla di un pezzo di dentro
+                    return parole.first { x in !["gira", "muov"].contains(where: pulita(x).hasPrefix) && d.contains { e, r in sa.contains(e) && r.contains { ScriptParser.fold(pulita(x)).hasPrefix($0) } } }
                 }
                 guard let w = suoi.first ?? altri.first ?? detti.first ?? verbo() else { continue }
                 if altrui(w) { continue }

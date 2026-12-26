@@ -167,11 +167,27 @@ struct Catalogo: Codable, Sendable {
         if a == b { return true }
         guard min(a.count, b.count) >= 3, !["solo", "sola", "soli"].contains(a), !["solo", "sola", "soli"].contains(b) else { return false }
         let r = a.dropLast(), q = b.dropLast()
+        // "batteria" non e' il batterio, "foglio" non e' la foglia: -io e -ia sono due cose diverse, e "-ie" e' il plurale di quella in -ia
+        if a.count >= 5, b.count >= 5, r == q || a == q || b == r, a.hasSuffix("io") && ["ia", "ie"].contains(b.suffix(2)) || b.hasSuffix("io") && ["ia", "ie"].contains(a.suffix(2)) { return false }
+        if a.count >= 5, a == q && a.hasSuffix("i") && !b.hasSuffix("o") || b.count >= 5 && b == r && b.hasSuffix("i") && !a.hasSuffix("o") { return false }
         if r == q, "aeio".contains(a.last!), "aeio".contains(b.last!) { return true }                       // foglia, foglie
         if (a.hasSuffix("i") && a == q) || (b.hasSuffix("i") && b == r) || a + "no" == b || b + "no" == a { return true }   // occhi, occhio; gira, girano
-        if zip(a, b).prefix(while: { $0.0 == $0.1 }).count >= 5, abs(a.count - b.count) <= 3 { return true }
+        if stessaRadice(a, b) { return true }
         return (a.hasSuffix("iamo") || b.hasSuffix("iamo")) && ScriptParser.sameWord(a, b)                   // sudiamo, sudore
     }
+
+    /// La stessa parola con un'altra desinenza italiana: "evapora" ed "evaporazione" si', "batte" e "batteri", "elettrico" ed "elettroni", "raffreddare" e "raffreddore" no. L'inizio uguale da solo non basta.
+    private static func stessaRadice(_ a: String, _ b: String) -> Bool {
+        let n = zip(a, b).prefix(while: { $0.0 == $0.1 }).count
+        guard n >= 5 else { return false }
+        for k in [n, n - 1] where k >= 5 {
+            let x = String(a.dropFirst(k)), y = String(b.dropFirst(k))
+            if x.isEmpty || y.isEmpty { if dopoVocale.contains(x + y) { return true } } else if desinenze.contains(x), desinenze.contains(y) { return true }
+        }
+        return false
+    }
+    private static let dopoVocale: Set<String> = Set("re rsi to ta ti te ndo nte nti va vano sce scono zione zioni mento menti tura co ca ci che le li".split(separator: " ").map(String.init))
+    private static let desinenze: Set<String> = Set("a e i o ie he hi are ere ire arsi ersi irsi ato ata ati ate uto uta uti ute ito ita iti ite ando endo ante ente anti enti ano ono iamo ava eva iva avano evano ivano isce iscono azione azioni izione izioni amento amenti imento imenti atura ico ica ici iche ale ali oso osa osi ose ina ino ini ismo ifero igno igna igni igne ita icita".split(separator: " ").map(String.init))
 
     static let vaghe: Set<String> = ["luce", "colori", "strati", "gravita", "universo", "mondo"]
     /// I costruttori pronti che c'entrano con queste parole, dal piu' vicino.
