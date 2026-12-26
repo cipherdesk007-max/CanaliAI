@@ -84,7 +84,7 @@ struct Compilatore {
             let n = String(m.parte.prefix { $0 != "." })
             return soggetti[n].flatMap { catalogo.parte($0, String(m.parte.dropFirst(n.count + 1)))?.eventi[e] } != nil
         })
-        for a in atti.indices { for f in atti[a].frasi.indices { etichetta(&atti[a].frasi[f], soggetti, schede); atti[a].frasi[f].sottotitoli = Sottotitoli.fai(atti[a].frasi[f]) } }
+        for a in atti.indices { for f in atti[a].frasi.indices { etichetta(&atti[a].frasi[f], soggetti, schede); atti[a].frasi[f].sottotitoli = RigheSchermo.fai(atti[a].frasi[f]) } }
 
         // solo i soggetti usati davvero
         let usati = Set(atti.flatMap(\.immagini).compactMap { $0.parte.split(separator: ".").first.map(String.init) })

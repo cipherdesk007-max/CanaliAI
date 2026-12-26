@@ -64,7 +64,7 @@ extension Compilatore {
         for a in x.atti.indices { for i in x.atti[a].frasi.indices where x.atti[a].frasi[i].id == id {
             let vecchie = ControlloScena.taglia(x.atti[a].frasi[i].testo).map(ControlloScena.norma), nuove = ControlloScena.taglia(f.frase.testo)
             x.atti[a].frasi[i].testo = f.frase.testo; x.atti[a].frasi[i].detto = f.frase.detto; x.atti[a].frasi[i].fatti = Array(f.frase.fatti.filter { k in schede.contains { $0.id == k && $0.valore != nil } }.prefix(4)); x.atti[a].frasi[i].sottotitoli = []
-            defer { x.atti[a].frasi[i].sottotitoli = Sottotitoli.fai(x.atti[a].frasi[i]) }
+            defer { x.atti[a].frasi[i].sottotitoli = RigheSchermo.fai(x.atti[a].frasi[i]) }
             for k in x.atti[a].frasi[i].immagini.indices {
                 let m = x.atti[a].frasi[i].immagini[k], n = nuove.map(ControlloScena.norma)
                 x.atti[a].frasi[i].immagini[k].volta = 1

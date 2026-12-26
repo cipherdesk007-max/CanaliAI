@@ -70,6 +70,8 @@ enum Frasi {
     static func senzaSenso(_ t: String, prima: String?, dopoTaglio: Bool = false) -> Bool {
         let f = ScriptParser.fold(t).trimmingCharacters(in: CharacterSet(charactersIn: " .!?…\""))
         if f.range(of: #"\b(?:il|lo|la|gli|i|un|uno|una|di|del|della|dei|a|al|alla|da|dal|in|nel|nella|con|su|per|tra|fra|che|e|o|ma|se|quando|perche)$"#, options: .regularExpression) != nil { return true }
+        // "Poiche' su questa i processi di erosione...": il nome e' rimasto nella pagina copiata
+        if f.range(of: #"\b(?:su|in|di|da|a|per|con) (?:quest|quell)[aoie] (?:il|lo|la|i|gli|le|l|un|una|non|si|e|sono)\b"#, options: .regularExpression) != nil { return true }
         // "man mano che la clorofilla inizia": che cosa? Un verbo che vuole altro non chiude una frase
         if f.range(of: #"\b(?:inizia(?:no)?|comincia(?:no)?|produc(?:e|ono)|rend(?:e|ono)|provoca(?:no)?|permett(?:e|ono)|consent(?:e|ono)|contien(?:e|gono)|divent(?:a|ano)|fornisc(?:e|ono)|impedisc(?:e|ono)|riguarda(?:no)?)$"#, options: .regularExpression) != nil { return true }
         guard let r = f.range(of: #"^(?:quest[oaie]?|quell[oaie]?|quel|quei|tal[ei]|tutto quest[oa])\b['’ ]*"#, options: .regularExpression) else {

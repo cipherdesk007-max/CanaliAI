@@ -48,18 +48,19 @@ private func provaColori() {
 private func provaParole() {
     ok("gancio: mai una parola di servizio", ParolaForte.scegli("Ha una struttura aperta ed è quindi soffice, a meno che non sia sottoposta a una pressione esterna.").map(ParolaForte.buona) == true && !["man", "mano", "sia", "meno", "quindi", "essere", "avere"].contains(where: ParolaForte.buona))
     ok("gancio: prima il nome della parte, poi l'azione", ParolaForte.scegli("Il cratere nasce da un impatto.", parti: ["cratere"], azioni: ["impatt"]) == "cratere" && ParolaForte.scegli("I sassi impattano forte.", parti: ["cratere"], azioni: ["impatt"]) == "impattano")
-    let brutte = Sottotitoli.legano
+    let brutte = RigheSchermo.legano
     for t in luna + neve + foglie + ["La colorazione delle foglie si riduce man mano che la clorofilla diminuisce, e l'aria è più fredda di prima.", "Gli elefanti pesano fino a 6.000 kg."] {
-        let r = Sottotitoli.righe(t)
+        let r = RigheSchermo.righe(t)
         ok("righe: nessuna finisce con una parolina", r.dropLast().allSatisfy { !brutte.contains(($0.split(separator: " ").last ?? "").lowercased()) } && r.allSatisfy { $0.count <= 28 } && r.joined(separator: " ") == t, "\(r)")
     }
     var f = Scena.Frase(id: "F1", testo: "L'aria pesa 1,2 kg e l'umidità resta fuori.", detto: "x"); f.immagini = [.init(id: "I1", parola: "umidità", parte: "a.b", evento: "accende", prima: "a", dopo: "b", taglio: "frase", vista: .init(piano: "medio", ambiente: "vuoto", lato: nil, mossa: nil))]
-    let r = Sottotitoli.fai(f).joined(separator: " ")
+    let r = RigheSchermo.fai(f).joined(separator: " ")
     ok("righe: forti il numero e la parola d'aggancio", r.contains("*1,2*") && r.contains("l'*umidità*") && ControlloScena.norma(r) == ControlloScena.norma(f.testo), r)
 }
 private func provaSpiega() {
     provaProcessi()
     ok("catalogo: Luna, neve, sangue, capello e acqua fanno succedere qualcosa", ["luna", "neve", "sangue", "capello", "liquido", "foglia"].allSatisfy(vero.spiega(costruttore:)) && vero.costruttori["saturno"]?.spiega == false && vero.costruttori["prisma"]?.spiega == false)
+    ok("il 'non' vale per il suo pezzo di frase", vero.detto("colpisce", in: "La Luna è stata colpita da molti oggetti e non ha nulla che li cancelli.") && !vero.detto("colpisce", in: "La Luna non è stata colpita da asteroidi."))
     ok("neve: niente prisma", vero.adatti("Perché la neve è bianca e riflette la luce?").contains("neve") && !vero.adatti("Perché la neve è bianca e riflette i colori della luce?").contains("prisma") && vero.adatti("Perché vediamo l'arcobaleno?").contains("prisma") && vero.adatti("La luce si divide nei suoi colori").contains("prisma"), "\(vero.adatti("Perché la neve è bianca e riflette i colori della luce?"))")
     var fermo = ""; do { try giroVero.soggetto(.init(id: "x", seme: 1, domanda: "Perché Saturno è così grande?", fonti: [])) } catch { fermo = error.localizedDescription }
     ok("un soggetto che si puo' solo guardare: si va avanti", fermo.isEmpty, fermo)
@@ -90,6 +91,7 @@ private func provaSoggettoFonte() {
     ok("la frase sulla Terra non passa in un video sulla Luna", giroVero.prova("I crateri si trovano preferibilmente nell'interno dei continenti.", ["S1"], l).problema != nil)
     ok("se dice 'sulla Terra' passa", giroVero.prova("Sulla Terra i crateri si trovano preferibilmente nell'interno dei continenti.", ["S1"], l).problema == nil, "\(giroVero.prova("Sulla Terra i crateri si trovano preferibilmente nell'interno dei continenti.", ["S1"], l))")
     ok("la frase sulla Luna passa", giroVero.prova("I crateri della Luna sono causati da impatti di meteoroidi.", ["S2"], l).problema == nil, "\(giroVero.prova("I crateri della Luna sono causati da impatti di meteoroidi.", ["S2"], l))")
+    ok("'su questa' senza il nome non passa", Frasi.senzaSenso("Poiché su questa i processi di erosione sono quasi assenti, i crateri persistono.", prima: "x") && !Frasi.senzaSenso("Su questa superficie i crateri restano a lungo.", prima: "x"))
     ok("un verbo senza il suo oggetto non chiude una frase", Frasi.senzaSenso("La colorazione si riduce man mano che la clorofilla inizia.", prima: "x") && !Frasi.senzaSenso("La colorazione si riduce quando la clorofilla scompare.", prima: "x"))
 }
 /// Le tre domande dei campioni, dalle frasi alla scena.

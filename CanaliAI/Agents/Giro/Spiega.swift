@@ -45,6 +45,13 @@ extension Catalogo {
     }
 }
 
+extension RigaCopione.Immagine {
+    /// Questa immagine cambia il colore del soggetto?
+    func cambiaColore(_ c: Catalogo, _ sog: Compilatore.Soggetti) -> Bool {
+        evento == "trasforma" && argomenti["colore"] != nil || c.spiega(evento: evento) && sog.contains { s in parte.hasPrefix(s.nome + ".") && c.parte(s.sog, String(parte.dropFirst(s.nome.count + 1)))?.diventa != nil }
+    }
+}
+
 extension ControlloScena {
     /// Quante immagini su cinque devono far succedere qualcosa.
     static let spieganoSuCinque = 2
@@ -52,7 +59,7 @@ extension ControlloScena {
     static func nonSpiega(_ s: Scena, _ cat: Catalogo) -> ErroreScena? {
         let m = s.immagini, si = m.filter { cat.spiega(evento: $0.evento) }
         if si.count * 5 < m.count * spieganoSuCinque { return ErroreScena("non_spiega", s.id, "succede qualcosa solo in \(si.count) immagini su \(m.count): le altre muovono la camera o accendono una parte") }
-        let causa = s.atti.filter { a in a.frasi.contains { !$0.testo.hasSuffix("?") && SceltaFatti.diceIlMotivo($0.testo) } }
+        let causa = s.atti.filter { a in a.frasi.contains { !$0.testo.hasSuffix("?") && (SceltaFatti.diceIlMotivo($0.testo) || ScriptParser.words($0.testo).contains("quando")) } }
         if !causa.isEmpty, !causa.contains(where: { $0.immagini.contains { cat.spiega(evento: $0.evento) } }) { return ErroreScena("non_spiega", causa[0].id, "dove si dice la causa non si vede succedere niente") }
         return nil
     }
@@ -166,7 +173,7 @@ enum ParolaForte {
 
 // MARK: - Righe a schermo
 
-enum Sottotitoli {
+enum RigheSchermo {
     /// Non chiudono mai una riga: articoli, preposizioni, congiunzioni, "e'". Le stesse stanno in Resources/Scene/lib/righe.js.
     static let legano: Set<String> = Set("il lo la i gli le un uno una di a da in con su per tra fra e ed o od ma che se non è del dello della dei degli delle al allo alla ai agli alle dal dallo dalla dai dagli dalle nel nello nella nei negli nelle sul sullo sulla sui sugli sulle come quando dove perché né si ci più molto quasi ogni".split(separator: " ").map(String.init))
     static let largo = 24, giusto = 18
