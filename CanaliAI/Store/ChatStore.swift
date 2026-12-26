@@ -60,6 +60,10 @@ final class ChatStore: ObservableObject {
         get { pagine[ContestoChat.conversazione ?? Conversazione.generale] ?? [] }
         set { pagine[ContestoChat.conversazione ?? Conversazione.generale] = newValue }
     }
+    /// La domanda per cui aspetto un link o un testo, conversazione per conversazione.
+    var attesaFonte: [UUID: (domanda: String, canale: String, quando: Date)] = [:]
+    /// Un testo tuo di cui ho chiesto che farne (testo nil = aspetto che lo incolli).
+    var testoInAttesa: [UUID: (testo: String?, comando: String, quando: Date)] = [:]
     private let url = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("canaliai-chat.json")
 
     init() {
@@ -130,6 +134,8 @@ final class ChatStore: ObservableObject {
         if await rispostaIstruzioni(text, vista: vista, store: store) { return }
         let history = messages.di(mia).dropLast().filter { $0.attivita == nil && !$0.text.isEmpty }.suffix(8).map { ($0.fromUser, $0.text) }
         let urls = LinkReader.links(in: text)
+        // la pagina o il testo che avevo chiesto perche' le fonti non rispondevano: un testo incollato non e' mai un comando
+        if await fonteAttesa(text, urls: urls, store: store) { return }
         // 0. "quando lo pubblico?": "domani alle 18", "lo tengo"
         if urls.isEmpty, await rispostaUscita(text, vista: vista, store: store) { return }
         // 1. si', no e scelte per la proposta aperta; poi i diritti sulle foto (servono parole esplicite)
@@ -205,6 +211,28 @@ final class ChatStore: ObservableObject {
         }
     }
 
+    /// Dopo "non trovo il motivo di...": il link o il testo che mandi vale per quella domanda, e il video parte da li'.
+    private func fonteAttesa(_ text: String, urls: [URL], store: AppStore) async -> Bool {
+        let c = ContestoChat.conversazione ?? Conversazione.generale
+        guard let a = attesaFonte[c], Date().timeIntervalSince(a.quando) < 3600, store.libero, FonteMandata.riconosci(text, link: urls.count) else { return false }
+        var lette: [LinkReader.Page] = []
+        if urls.isEmpty, let u = URL(string: FonteMandata.incollato) { lette = [.init(url: u, title: "Testo incollato da te", text: text, isVideo: false)] }
+        for u in urls.prefix(2) { if let p = await guarda(u) { lette.append(p) } }
+        guard !lette.isEmpty else { post("Non riesco ad aprire il link (sito bloccato o niente rete). Puoi incollare qui il testo della pagina."); return true }
+        attesaFonte[c] = nil
+        pages = lette
+        post("Va bene, cerco la risposta a \"\(a.domanda)\" in quello che mi hai mandato.")
+        await perform(.init(name: "crea_short", channel: a.canale, topic: a.domanda), store: store, said: "")
+        return true
+    }
+
+    /// Un testo incollato usato come fonte, non letto.
+    func videoDallaFonte(_ testo: String, domanda: String, detto: String, store: AppStore) async {
+        guard let u = URL(string: FonteMandata.incollato) else { return }
+        pages = [.init(url: u, title: "Testo incollato da te", text: testo, isVideo: false)]
+        await perform(.init(name: "crea_short", topic: domanda), store: store, said: detto)
+    }
+
     // MARK: azioni
 
     func perform(_ a: ChatBrain.Action, store: AppStore, said: String = "") async {
@@ -246,6 +274,8 @@ final class ChatStore: ObservableObject {
                     return
                 }
                 post("Non ho fatto il video. \(store.createFailure)")
+                pages = []      // non rispondevano: la prossima volta non si riguardano
+                if let q = store.senzaFonti { attesaFonte[ContestoChat.conversazione ?? Conversazione.generale] = (q, c.title, Date()); store.senzaFonti = nil }
                 return
             }
             pages = []
@@ -261,6 +291,7 @@ final class ChatStore: ObservableObject {
             } else {
                 post("Il rendering non e' riuscito: \(p.lastError ?? "errore sconosciuto"). Riprovo se me lo chiedi; il registro e' in \(Cartella.inFile).")
             }
+        case CopioneMio.azione: await creaCopione(a, canale: channel(), detto: said, store: store)
         case "crea_storia":
             corrente?.azione = a
             if !store.libero { rimanda(a, detto: said, "Sto lavorando (\(store.busy ?? "autopilota")): la storia e' in coda, la faccio appena finisco."); return }

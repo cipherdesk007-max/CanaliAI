@@ -9,13 +9,13 @@ extension Giro {
     /// I soggetti di questo video: quelli della domanda, poi delle voci lette, poi quelli nominati da almeno due frasi. Al massimo quattro (contratto).
     func soggettiVideo(_ l: Lavoro, _ frasi: [FraseDetta]) -> (sog: Compilatore.Soggetti, domanda: Set<String>) {
         let usate = Set(frasi.flatMap(\.citate)), titoli = Set((l.schede ?? []).filter { usate.contains($0.id) }.map(\.titolo)).sorted()
-        let a = Array(catalogo.scelti(l.domanda).prefix(3)), b = catalogo.scelti(titoli.joined(separator: " "))
+        let suoi = chiesti(l), a = Array(suoi.prefix(3)), b = catalogo.scelti(titoli.joined(separator: " "))
         var conta: [String: Int] = [:]
         let coperti = catalogo.scelti(frasi.map(\.testo).joined(separator: " "), fra: a)
         for f in frasi { for n in catalogo.adatti(f.testo) where coperti.contains(n) { conta[n, default: 0] += 1 } }
         let c = conta.filter { $0.value >= 2 }.sorted { $0.value != $1.value ? $0.value > $1.value : $0.key < $1.key }.map(\.key)
         // una vasca d'acqua serve se la domanda parla dell'acqua; "l'acqua di Marte" non sta in un recipiente
-        let luogo = a.contains { catalogo.costruttori[$0]?.scalaVera == true }, chiesti = Set(catalogo.scelti(l.domanda))
+        let luogo = a.contains { catalogo.costruttori[$0]?.scalaVera == true }, chiesti = Set(suoi)
         func serve(_ n: String) -> Bool { catalogo.costruttori[n]?.soloSeChiesto != true || (chiesti.contains(n) && !luogo) }
         let nomi = Array((a + b + c).filter(serve).reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }.prefix(4))
         return (Compilatore(catalogo, controllo: controllo).predefiniti(nomi, testo: ([l.domanda] + frasi.map(\.testo)).joined(separator: " ")), Set(a.filter(serve)))
@@ -108,7 +108,7 @@ extension Giro {
 
     /// Frasi controllate -> scena.json, nello stesso formato di prima.
     func immagini(_ l: inout Lavoro) async throws {
-        let F = l.frasi ?? [], comp = Compilatore(catalogo, controllo: controllo), (sog, domanda) = soggettiVideo(l, F)
+        let F = l.frasi ?? [], comp = Compilatore(catalogo, controllo: controllo, comeScritto: l.tuo == true), (sog, domanda) = soggettiVideo(l, F)
         guard !sog.isEmpty else { throw ErroreGiro.nonSo(catalogo.nonSo(cosa(l.domanda))) }
         var scelte = try await scegliImmagini(l, F, sog, domanda: domanda)
         // il soggetto c'e' ma nessuna frase lo nomina: si guarda quello, e la scheda lo dice
@@ -162,7 +162,7 @@ extension Giro {
             let causa = F[i..<(i + k)].map(\.testo).first { !$0.hasSuffix("?") } ?? F[i].testo
             righe.append(.init(testo: "A", tipo: .atto(.init(causa: String(causa.prefix(160)), soggetti: veri, daCapo: daCapo && fatti == tagli.count))))
             for j in i..<(i + k) {
-                let f = F[j], n = LettoreFatti.numeri(f.testo, citate: f.citate, schede: schede, domanda: l.domanda)
+                let f = F[j], n = l.tuo == true ? TestoTuo.numeri(f.testo, da: f.citate.first ?? "", schede: schede) : LettoreFatti.numeri(f.testo, citate: f.citate, schede: schede, domanda: l.domanda)
                 schede += n
                 righe.append(.init(testo: "F\(j + 1)", tipo: .frase(testo: f.testo, fatti: f.citate + (n + schede).filter { x in x.valore != nil && (n.contains(x) || (x.da ?? []).contains(where: f.citate.contains)) }.map(\.id).reduce(into: []) { if !$0.contains($1) { $0.append($1) } })))
                 for m in tutte[j] { righe.append(.init(testo: "I", tipo: .immagine(m))) }

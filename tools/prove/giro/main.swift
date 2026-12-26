@@ -14,7 +14,7 @@ provaContratto()
 provaRighe()
 provaTempi()
 provaScene()
-provaDomande(); await provaFontiMotivo()
+provaDomande(); await provaFontiMotivo(); await provaFontiScelte()
 do {   // la stessa figura non torna mai uguale: cambiano lato e distanza, non parte ed evento
     func im(_ i: Int, _ e: String) -> Scena.Immagine { .init(id: "I\(i)", parola: "x", parte: "luna.insieme", evento: e, argomenti: [:], prima: "a", dopo: "b", taglio: "frase", vista: .init(piano: "intero", ambiente: "vuoto", lato: "tre_quarti", mossa: "scorre")) }
     var atti: [Scena.Atto] = [.init(id: "A1", causa: "c", continua: false)]
@@ -33,5 +33,6 @@ do {   // la stessa figura non torna mai uguale: cambiano lato e distanza, non p
 }
 await provaGiro()
 await provaTreShort()
+await provaTestoTuo()
 print(no == 0 ? "GIRO: \(si) prove riuscite" : "KO \(no) prove fallite, \(si) riuscite")
 exit(no == 0 ? 0 : 1)

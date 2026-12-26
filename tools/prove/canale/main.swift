@@ -56,6 +56,9 @@ prova(g(copia, [altrove]).livello == .bene, "un altro canale non si confronta")
 var bozza = base; bozza.status = .rendered; bozza.youtubeVideoId = nil
 prova(g(copia, [bozza]).livello == .bene, "si confronta solo con quelli gia' caricati")
 prova(g(video("x", []), [base]).livello == .bene, "video vuoto: nessun errore")
+// il testo scritto dalla persona (AppStore.creaDalTesto): fatti non controllati, lo pubblica solo lei. Anche il giorno in cui gli Short spiegati saranno provati
+var testoTuo = veri[0]; testoTuo.giro = true; testoTuo.factsChecked = false
+prova(Pubblicazione.daGuardare(testoTuo) == .fatti && Pubblicazione.consiglio(testoTuo)?.contains("non lo carica da solo") == true, "testo tuo: il pilota automatico non lo pubblica")
 
 // ---- 3. ritmo e aspetto
 func oggi(_ n: Int) -> [VideoProject] { (0..<n).map { i in var p = veri[i]; p.id = UUID(); p.createdAt = ora.addingTimeInterval(-Double(i) * 3_600 - 60); return p } }

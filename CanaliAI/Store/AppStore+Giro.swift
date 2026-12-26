@@ -58,15 +58,31 @@ extension AppStore {
 
     // MARK: scrittura
 
+    /// Le fonti di uno Short su una domanda, scelte dall'AI. nil = non e' il caso, o l'AI non c'e': vale la ricerca di prima.
+    func fontiScelte(_ domanda: String, team: AgentTeam, canale: Channel, pagine: [LinkReader.Page]) async -> FontiScelte.Esito? {
+        guard Self.catalogoGiro != nil, canale.language.hasPrefix("it"), WebResearch.enabled, team.engine != nil, FontiScelte.adatta(domanda), let g = giro(team) else { return nil }
+        // le pagine che hai mandato tu si guardano per prime
+        let tuoi = pagine.prefix(4).filter { !$0.isVideo }.flatMap { p in FontiScelte.tuoi(testo: p.text, titolo: p.title, url: p.url.absoluteString) }
+        do {
+            let e = try await FontiScelte.cerca(domanda, tuoi: tuoi, dillo: { t in await team.log("Ricercatore", t) }, chiedi: g.chiedi)
+            if case .nonRiuscita(let m) = e { log("Ricercatore", m + ": cerco nel modo di prima"); return nil }
+            return e
+        } catch {
+            if !(error is CancellationError) { log("Ricercatore", "l'AI non e' riuscita a scegliere le fonti: cerco nel modo di prima") }
+            return nil
+        }
+    }
+
     /// Lo Short spiegato, scritto dal giro nuovo. false = qui non si puo' (niente catalogo, altra lingua, soggetto che non sappiamo mostrare): si usa la strada di prima.
     func scriviGiro(_ p: inout VideoProject, team t: AgentTeam, canale: Channel) async throws -> Bool {
         var team = t
         guard let cat = Self.catalogoGiro, canale.language.hasPrefix("it"), WebResearch.enabled, team.engine != nil, giro(team) != nil else { return false }
-        var libreria = team.memory.library, scelti = SceltaFatti.scegli(libreria, domanda: p.topic, limite: MetodoFrasi.fonti)
+        let gia = team.memory.fontiScelte      // paragrafi interi scelti dall'AI: si usano cosi' come sono
+        var libreria = team.memory.library, scelti = gia ? libreria : SceltaFatti.scegli(libreria, domanda: p.topic, limite: MetodoFrasi.fonti)
         if cat.adatti(p.topic).isEmpty, cat.adatti(Set(scelti.map(\.title)).joined(separator: " ")).isEmpty { fuoriCatalogo(&p, cat.nonSo(Grounding.keywords(p.topic).first ?? p.topic)); return false }
         let squadra = team
-        (libreria, scelti) = await SceltaFatti.raccogli(libreria, domanda: p.topic, catalogo: cat, limite: MetodoFrasi.fonti, dillo: { t in await squadra.log("Ricercatore", t) }, altre: { await squadra.researcher(topic: $0, channel: canale) })
-        if SceltaFatti.chiedeIlMotivo(p.topic), !SceltaFatti.haIlMotivo(scelti, domanda: p.topic) { throw AgentError.rejected("Nelle fonti che ho letto non trovo il motivo di \"\(p.topic)\": non scrivo uno Short che lo inventerebbe.") }
+        if !gia { (libreria, scelti) = await SceltaFatti.raccogli(libreria, domanda: p.topic, catalogo: cat, limite: MetodoFrasi.fonti, dillo: { t in await squadra.log("Ricercatore", t) }, altre: { await squadra.researcher(topic: $0, channel: canale) }) }
+        if !gia, SceltaFatti.chiedeIlMotivo(p.topic), !SceltaFatti.haIlMotivo(scelti, domanda: p.topic) { throw AgentError.rejected(FontiScelte.avviso(p.topic, lette: [])) }
         team.memory.library = libreria
         // un lavoro sulla stessa domanda rimasto a meta' (app chiusa): si riprende da li'
         let tema = p.topic
@@ -76,7 +92,7 @@ extension AppStore {
         }.first
         if let o = orfano { p.id = o.0; log("Autore", "riprendo il lavoro lasciato a meta' su \"\(p.topic)\"") }
         guard let cartella = cartellaGiro(p.id) else { return false }
-        var inizio = orfano?.1 ?? Giro.Lavoro(id: p.id.uuidString.lowercased(), seme: p.seed, domanda: p.topic, fonti: scelti.map { .init(titolo: $0.title, testo: $0.text, url: $0.url) })
+        var inizio = orfano?.1 ?? Giro.Lavoro(id: p.id.uuidString.lowercased(), seme: p.seed, domanda: p.topic, fonti: scelti.map { .init(titolo: $0.title, testo: $0.text, url: $0.url, lingua: $0.da?.lingua == "en" ? "en" : nil) })
         if PortaUtente.shared.consuma(p.topic) { inizio.forzata = true; log("Autore", "vado avanti anche senza conferma: l'hai scelto tu, il pilota automatico non pubblica questo video") }
         guard let g = giro(team, regole: team.memory.lessonsBlock(.copione) + team.memory.indicazioni) else { return false }
         do {
@@ -99,6 +115,59 @@ extension AppStore {
             if case .nonConferma(let n) = e, !autopilotRunning { PortaUtente.shared.attesa = .init(canale: canale.id, domanda: p.topic, testo: n.testo + "\n" + NonConferma.avviso) }
             throw AgentError.rejected(e.localizedDescription)
         }
+    }
+
+    // MARK: il testo scritto da te
+
+    func misuraTesto(_ testo: String) -> CopioneMio.Misura { TestoTuo.misura(CopioneMio.titolo(testo).corpo) }
+    /// Un video con le tue parole, una per una: il codice divide in frasi e sceglie le immagini, nessuno riscrive e nessuno controlla i fatti.
+    /// nil = non si fa: il motivo e' in `createFailure`.
+    func creaDalTesto(channel canale: Channel, testo: String, titolo: String? = nil) async -> VideoProject? {
+        let chat = ChatStore.shared, (suo, corpo) = CopioneMio.titolo(testo), nome = titolo ?? suo
+        createFailure = ""
+        guard busy == nil else { createFailure = "Sto lavorando: riprova quando ho finito."; errorMessage = createFailure; return nil }
+        if let no = NoVero.trova(testo)?.risposta(testo) ?? Permessi.ora.ferma(testo).map(Permessi.spento) ?? CopioneMio.avviso(TestoTuo.misura(corpo)) { createFailure = no; errorMessage = no; return nil }
+        let scheda = chat.apri(.copione, "Preparo il tuo testo: \(nome)", canale: canale.id)
+        busy = "Preparo il tuo testo"
+        var p = VideoProject(channelId: canale.id, topic: nome), fatto = false
+        defer { busy = nil; chat.chiudi(scheda, ok: fatto, nota: fatto ? nil : createFailure, progetto: fatto ? p.id : nil) }
+        p.kind = .short; p.format = .vertical; p.youtubeTitle = nome; p.seed = Int.random(in: 1...9999)
+        let team = self.team, frasi = TestoTuo.frasi(corpo)
+        do {
+            if let g = giro(team), canale.language.hasPrefix("it") {
+                guard let cartella = cartellaGiro(p.id) else { throw ErroreGiro.nonRiuscito("Non riesco a scrivere sul telefono: controlla lo spazio libero.") }
+                do {
+                    var l = try await g.scrivi(TestoTuo.lavoro(id: p.id.uuidString.lowercased(), seme: p.seed, domanda: nome, frasi: frasi)) { try cartella.salva($0) }
+                    let altri = projects.filter { $0.channelId == canale.id && $0.giro == true }.sorted { $0.createdAt > $1.createdAt }.prefix(10).compactMap { cartellaGiro($0.id)?.lavoro?.scena }
+                    if let s = l.scena { l.scena = Compilatore(g.catalogo, controllo: g.controllo).diversa(s, da: Array(altri)).scena; try cartella.salva(l) }
+                    p.giro = true
+                    applica(l, a: &p)
+                } catch ErroreGiro.nonSo(let s) { togliGiro(p.id); fuoriCatalogo(&p, s) } catch { togliGiro(p.id); throw error }
+            }
+            if p.giro != true {
+                // le scene di prima, con le stesse parole: al massimo 12, quindi due frasi corte stanno insieme
+                var righe = frasi
+                while righe.count > RuleBook.maxShots, let k = righe.indices.dropLast().min(by: { righe[$0].count + righe[$0 + 1].count < righe[$1].count + righe[$1 + 1].count }) { righe[k] += " " + righe.remove(at: k + 1) }
+                p.shots = await team.director(script: .init(youtubeTitle: nome, description: "", tags: [], lines: righe), channel: canale)
+                var prova = p; RuleBook.enforce(&prova, channel: canale)
+                guard p.shots.map(\.narration) == righe, prova.shots.map(\.narration) == righe else { throw ErroreGiro.nonRiuscito((p.fuoriCatalogo.map { $0 + " " } ?? "") + "Con le scene di prima dovrei cambiare le tue parole, quindi non lo faccio.") }
+                p.description = corpo; p.tags = Array(Grounding.keywords(corpo).prefix(6)); p.factsChecked = false
+            }
+            try Task.checkCancellation()
+        } catch {
+            createFailure = error is CancellationError || Task.isCancelled ? "Creazione del video fermata." : error.localizedDescription
+            log("Autore", createFailure)
+            if !Task.isCancelled { errorMessage = createFailure }
+            await MLXEngine.shared.unload()
+            return nil
+        }
+        p = withLook(p)
+        await rifinisci(&p, team: team, canale: canale, richieste: nil)
+        await team.copertinista(&p, channel: canale)
+        update(p); fatto = true
+        log("Autore", "il testo e' il tuo, parola per parola: i fatti non li ho controllati")
+        await MLXEngine.shared.unload()
+        return p
     }
     /// Lo si dice e lo si segna: l'elenco decide quali soggetti 3D costruire dopo.
     private func fuoriCatalogo(_ p: inout VideoProject, _ s: String) {
@@ -126,12 +195,12 @@ extension AppStore {
         if p.description.isEmpty {
             // solo frasi passate al controllo, la risposta per prima: la spiegazione dello Spiegatore non l'ha confermata nessuno
             let buone = s.frasi.filter { l.dubbi?[$0.id] == nil }.map { Giro.dice($0.testo) }.filter { !$0.isEmpty }
-            p.description = ((buone.last.map { [$0] } ?? []) + buone.dropLast()).joined(separator: " ")
+            p.description = l.tuo == true ? s.frasi.map(\.testo).joined(separator: " ") : ((buone.last.map { [$0] } ?? []) + buone.dropLast()).joined(separator: " ")
             p.tags = Array(Grounding.keywords(l.domanda).prefix(6))
         }
         let usate = Set((l.citate ?? [:]).values.joined()), schede = (l.schede ?? []).filter { usate.contains($0.id) }
         var fonti: [FonteVideo] = []
-        for k in schede where !k.sito.isEmpty && !fonti.contains(where: { $0.url == k.sito }) { fonti.append(FonteVideo(titolo: k.titolo, sito: k.sito.contains("wikipedia.org") ? "Wikipedia" : URL(string: k.sito)?.host ?? k.sito, url: k.sito, licenza: k.sito.contains("wikipedia.org") ? "CC BY-SA" : nil)) }
+        for k in schede where k.sito.hasPrefix("http") && !fonti.contains(where: { $0.url == k.sito }) { fonti.append(FonteVideo(titolo: k.titolo, sito: k.sito.contains("wikipedia.org") ? "Wikipedia" : URL(string: k.sito)?.host ?? k.sito, url: k.sito, licenza: k.sito.contains("wikipedia.org") ? "CC BY-SA" : nil)) }
         if !fonti.isEmpty { p.fonti = Array(fonti.prefix(5)); p.description = Fonti.conFonti(p.description, p.fonti!) }
         // i pezzi 3D fatti da altri si citano per obbligo di licenza, se nel video si vedono
         let crediti = Self.catalogoGiro?.crediti(s) ?? []
@@ -171,6 +240,7 @@ extension AppStore {
         let quante = cartellaGiro(p.id)?.lavoro?.immaginiSemplici?.count ?? 0
         let figure: String = quante == 0 ? "" : " Frasi con un'immagine semplice: \(quante), nella scheda c'e' scritto quali e perche'. Questo video il pilota automatico non lo pubblica."
         chat.post((pronta ? "La scheda e' pronta: apri il video, tocca una figura per cambiarla, \"Senti\" per la voce, \"Fallo\" per girarlo." : "Il copione c'e', le figure non ancora: apri il video e tocca \"Prepara le figure\".")
+                  + (cartellaGiro(p.id)?.lavoro?.tuo == true ? " Le parole sono le tue, una per una. I fatti non li ho controllati: il pilota automatico non pubblica questo video." : "")
                   + (dubbi > 0 ? " Frasi da controllare, segnate nella scheda: \(dubbi)." : "") + figure + (SchedeGiro.shared.avviso[p.id].map { " " + $0 } ?? ""),
                   projectId: p.id, image: pronta ? "Giri/\(p.id.uuidString)/I1.jpg" : nil)
     }
@@ -213,15 +283,17 @@ extension AppStore {
     /// La frase riscritta da te vale, ma se nelle fonti non c'e' resta un dubbio: il pilota automatico non pubblica.
     func cambiaFrase(_ id: UUID, _ frase: String, _ testo: String) async {
         guard busy == nil, let c = cartellaGiro(id), var l = c.lavoro, let s = l.scena, let cat = Self.catalogoGiro else { return }
-        // un numero nuovo vale solo se e' scritto in una delle frasi lette
-        let numeri = LettoreFatti.numeri(testo, citate: l.citate?[frase] ?? [], schede: l.schede ?? [], domanda: l.domanda)
-        switch Compilatore(cat, controllo: Self.controlloGiro).cambia(s, frase: frase, testo: testo, schede: (l.schede ?? []) + numeri) {
+        // nel testo tuo le cifre sono le tue; se no un numero nuovo vale solo se e' scritto in una delle frasi lette
+        let tuo = l.tuo == true
+        l.riscrivi(frase, testo)
+        let numeri = tuo ? [] : LettoreFatti.numeri(testo, citate: l.citate?[frase] ?? [], schede: l.schede ?? [], domanda: l.domanda)
+        switch Compilatore(cat, controllo: Self.controlloGiro, comeScritto: tuo).cambia(s, frase: frase, testo: testo, schede: (l.schede ?? []) + numeri) {
         case .failure(let e): SchedeGiro.shared.avviso[id] = e.testo
         case .success(let (x, note)):
             l.scena = x
             l.schede = (l.schede ?? []) + numeri
             var dubbi = l.dubbi ?? [:]
-            if !Giro.dice(testo).isEmpty { dubbi[frase] = "l'hai scritta tu: controlla che sia vera" } else { dubbi[frase] = nil }
+            if !tuo, !Giro.dice(testo).isEmpty { dubbi[frase] = "l'hai scritta tu: controlla che sia vera" } else { dubbi[frase] = nil }
             l.dubbi = dubbi
             SchedeGiro.shared.avviso[id] = note.isEmpty ? nil : note.joined(separator: " ")
             await nuovaScena(id, c, l)

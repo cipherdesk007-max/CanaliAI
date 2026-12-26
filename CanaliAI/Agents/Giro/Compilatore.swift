@@ -5,7 +5,9 @@ import Foundation
 struct Compilatore {
     let catalogo: Catalogo
     var controllo: ControlloScena
-    init(_ c: Catalogo, controllo: ControlloScena? = nil) { catalogo = c; self.controllo = controllo ?? ControlloScena(catalogo: c) }
+    /// Il testo e' della persona: niente punti aggiunti, niente segnaposti, le cifre valgono perche' le ha scritte lei.
+    var comeScritto = false
+    init(_ c: Catalogo, controllo: ControlloScena? = nil, comeScritto: Bool = false) { catalogo = c; self.controllo = controllo ?? ControlloScena(catalogo: c); self.comeScritto = comeScritto }
 
     struct Domanda { var id: String, seme: Int, domanda: String, risposta: String }
     struct Esito {
@@ -118,6 +120,11 @@ struct Compilatore {
 
     /// {S3} -> valore e unita'. Una cifra senza scheda: si aggancia da sola se una scheda ha proprio quel valore, altrimenti la riga e' da rifare.
     func frase(_ t: String, _ citati: [String], _ id: String, _ schede: [SchedaFatto]) -> (frase: Scena.Frase, problema: String?) {
+        if comeScritto {
+            // solo gli accenti scritti con l'apostrofo, se no la voce li legge male
+            let testo = Grounding.accents(t.split(whereSeparator: \.isWhitespace).joined(separator: " ").replacingOccurrences(of: "\u{2019}", with: "'"))
+            return (.init(id: id, testo: testo, detto: String(Unita.detto(testo).prefix(240)), fatti: schede.filter { $0.citazione == t }.map(\.id)), testo.count > 160 ? "e' lunga \(testo.count) lettere, sullo schermo ce ne stanno 160: dividila in due" : nil)
+        }
         var ids = citati.filter { c in schede.contains { $0.id == c } }, problema: String?
         let ignoti = citati.filter { c in !schede.contains { $0.id == c } }
         if !ignoti.isEmpty { problema = "\(ignoti.joined(separator: ", ")) non esiste; schede: " + schede.map(\.id).joined(separator: ", ") }

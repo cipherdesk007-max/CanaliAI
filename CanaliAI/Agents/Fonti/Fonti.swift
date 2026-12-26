@@ -263,7 +263,7 @@ enum Fonti {
     /// Le fonti delle frasi del video, dalla piu' usata, al massimo 5.
     static func usate(_ frasi: [String], fatti: [Grounding.Fact], tema: String) -> [FonteVideo] {
         var n: [String: Int] = [:], f: [String: Grounding.Fact] = [:]
-        let buoni = fatti.filter { !$0.url.isEmpty }
+        let buoni = fatti.filter { !$0.url.isEmpty && !$0.url.hasPrefix("incollato:") }
         for r in frasi where !r.hasSuffix("?") && !Grounding.isInvite(r) {
             let d = Fiducia.dati(r, tema: tema)
             guard let m = buoni.map({ x -> (Grounding.Fact, Double) in

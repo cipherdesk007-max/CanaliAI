@@ -325,7 +325,9 @@ final class AppStore: ObservableObject {
     }
 
     /// Perche' l'ultimo `createProject` ha restituito nil (testo pronto per l'utente).
-    private(set) var createFailure = ""
+    var createFailure = ""
+    /// La domanda a cui le fonti non rispondevano: se in chat arriva un link o un testo si riparte da li'.
+    var senzaFonti: String?
     /// Argomenti senza fonti (o scritti male) in questa sessione: l'autopilota ne prova un altro invece di fermarsi.
     private var argomentiNo: [String] = []
     private var scorteIdee = ScorteIdee()
@@ -394,9 +396,27 @@ final class AppStore: ObservableObject {
         let richieste = self.richieste(indicazioni, canale: channel.id, argomento: chosen)
         if let richieste { team.memory.indicazioni = richieste.perIlModello; channel.tone = richieste.tono ?? channel.tone }
         if ownsBusy { busy = "Il Ricercatore legge le fonti" }
+        senzaFonti = nil
         let ricerca = chat.apri(.ricerca, "Cerco fatti su: \(chosen)", canale: channel.id)
-        team.memory.library = await team.researcher(topic: chosen, channel: channel, pagine: pagine)
-        team.memory.facts = Grounding.pick(team.memory.library, topic: chosen)
+        // Short su una domanda: le voci e i paragrafi li sceglie l'AI, il testo lo copia il codice (Agents/Giro/FontiScelte.swift). Se non ci riesce resta la ricerca di prima
+        let trovate = long ? nil : await fontiScelte(chosen, team: team, canale: channel, pagine: pagine)
+        if case .nessuna(let lette)? = trovate {
+            let no = FontiScelte.avviso(chosen, lette: lette)
+            provaAltroArgomento = true; argomentiNo.append(chosen)
+            createFailure = no; senzaFonti = chosen
+            log("Ricercatore", no)
+            chat.chiudi(ricerca, ok: false, nota: "nessuna pagina risponde alla domanda")
+            if !Task.isCancelled && !autopilotRunning { errorMessage = no }
+            if let planned, var latest = self.channel(channel.id) { latest.plan = (latest.plan ?? []) + [planned]; update(latest) }
+            await MLXEngine.shared.unload()
+            return nil
+        }
+        if case .trovate(let f)? = trovate {
+            team.memory.library = f; team.memory.facts = Array(f.prefix(Grounding.maxFacts)); team.memory.fontiScelte = true
+        } else {
+            team.memory.library = await team.researcher(topic: chosen, channel: channel, pagine: pagine)
+            team.memory.facts = Grounding.pick(team.memory.library, topic: chosen)
+        }
         chat.chiudi(ricerca, ok: !team.memory.facts.isEmpty || !WebResearch.enabled, nota: "\(team.memory.facts.count) fatti utili")
         let extraResearch = Fonti.testoUtente(extraResearch, bastano: !pagine.isEmpty && team.memory.facts.count >= Grounding.minFacts)
         team.memory.extraResearch = extraResearch + guida   // `guida`: solo la forma, non conta come fonte

@@ -105,7 +105,8 @@ extension ChatStore {
         collega(store)
         let c = conv ?? ContestoChat.conversazione ?? aperta
         guard conversazione(c)?.archiviata == nil else { return }
-        if media.isEmpty {
+        // un testo tuo da leggere e' un dato: le parole che ci sono dentro non sono comandi (ChatCopione.swift)
+        if media.isEmpty, !eTestoMio(testo, in: c) {
             // "si'" e "pubblica" sotto l'anteprima di un video: vale per quello, e subito (usa solo la rete)
             let v = ComandoVeloce.leggi(testo), a = domanda(in: c)
             if case .pubblica(let video)? = a?.cosa, corrente?.conversazione != c, !coda.contains(where: { $0.conversazione == c }), caricamenti[video] == nil,
@@ -181,7 +182,9 @@ extension ChatStore {
             await ContestoChat.$messaggio.withValue(x.id) { await ContestoChat.$conversazione.withValue(x.conversazione) {
                 if let a = x.azione { await perform(a, store: store, said: x.testo) }
                 // una risposta incollata da Studio o data alle istruzioni non deve mai diventare un comando: si guarda prima di permessi e abilita'
+                else if x.media == nil, await testoMio(x.testo, store: store) {}
                 else if x.media == nil, await rispostaAttesa(x.testo, vista: x.vista, store: store) {}
+                else if x.media == nil, testoNudo(x.testo, store: store) {}
                 else if await primaDiTutto(x.testo, store: store) { x.media?.forEach(MediaFiles.elimina) }   // permessi e abilita' (ImparaChat.swift)
                 else if let m = x.media { await sendMedia(x.testo, media: m, channelId: x.canale, store: store) }
                 else { await elabora(x.testo, vista: x.vista, store: store) }

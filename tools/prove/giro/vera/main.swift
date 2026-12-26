@@ -1,6 +1,8 @@
 import Foundation
 
 // Prova vera: domande, fonti di it.wikipedia prese col codice dell'app, modello vero dietro llama-server. Scrive ogni passo in una cartella e riparte da li'.
+// SCELTE=1: le fonti le sceglie il modello (FontiScelte), come nell'app. TESTO=1: si ferma alle frasi controllate, senza chiedere se il soggetto ha un modello 3D. CONFINE=1: solo le fonti, niente testo.
+// PAGINE=file.json ({"domanda": [{"titolo", "testo", "url", "lingua"}]}): pagine gia' prese, al posto della ricerca (per provare le fonti in inglese dove en.wikipedia non si apre).
 // uso: HOME=cartella-vuota vera catalogo.json domande.txt cartella porta [numero]     porta 0 = solo le fonti. In fondo scrive cartella/copioni.md, coi copioni cosi' come escono.
 setvbuf(stdout, nil, _IONBF, 0)
 let A = CommandLine.arguments, catalogo = try JSONDecoder().decode(Catalogo.self, from: Data(contentsOf: URL(fileURLWithPath: A[1])))
@@ -12,7 +14,7 @@ let porta = A[4]
 
 /// La rete dell'app, ma solo it.wikipedia e con curl: su Linux URLSession non conosce il certificato del proxy.
 let rete = ReteFonti(scarica: { q in
-    guard let u = q.url, u.host == "it.wikipedia.org" else { throw URLError(.cannotFindHost) }
+    guard let u = q.url, ["it.wikipedia.org", "en.wikipedia.org"].contains(u.host ?? "") else { throw URLError(.cannotFindHost) }
     // piano, e quando Wikipedia dice di aspettare si aspetta quanto dice: quello che si e' letto resta su disco
     var k = 429, d = Data()
     for _ in 0..<60 where k == 429 {
@@ -46,6 +48,43 @@ for (i, q) in domande.enumerated() where A.count < 6 || Int(A[5]) == i + 1 {
     let dir = try CartellaGiro(URL(fileURLWithPath: A[3]).appendingPathComponent("\(i + 1)")), diario = dir.file("diario.txt")
     @Sendable func scrivi(_ t: String) { if let h = try? FileHandle(forWritingTo: diario) { h.seekToEndOfFile(); h.write(Data((t + "\n").utf8)); try? h.close() } else { try? Data((t + "\n").utf8).write(to: diario) } }
     md += "\n## \(i + 1). \(q)\n\n"
+    let opzioni = ProcessInfo.processInfo.environment
+    @Sendable func domandaAI(_ a: String, _ s: String, _ p: String, _ c: ParametriAI) async throws -> String {
+        let t0 = Date(), (r, n, m) = try await modello(s, p, c)
+        scrivi("\n######## \(a): \(n)+\(m) token, \(Int(Date().timeIntervalSince(t0))) s\n--- chiesto\n\(p)\n--- risposto\n\(r)")
+        return r
+    }
+    if opzioni["SCELTE"] == "1" {
+        let t0 = Date()
+        var fonti: [Giro.Fonte] = dir.lavoro?.fonti ?? []
+        if fonti.isEmpty {
+            struct Pagina: Decodable { var titolo: String, testo: String, url: String, lingua: String }
+            let date = try opzioni["PAGINE"].map { try JSONDecoder().decode([String: [Pagina]].self, from: Data(contentsOf: URL(fileURLWithPath: $0))) }?[q] ?? []
+            switch try await FontiScelte.cerca(q, tuoi: date.flatMap { FontiScelte.paragrafi($0.testo, voce: $0.titolo, url: $0.url, lingua: $0.lingua) }, rete: rete, dillo: { scrivi("[Fonti] " + $0) }, chiedi: domandaAI) {
+            case .trovate(let f): fonti = f.map { .init(titolo: $0.title, testo: $0.text, url: $0.url, lingua: $0.da?.lingua == "en" ? "en" : nil) }
+            case .nessuna(let v): print("== \(i + 1). \(q)\nNESSUNA, \(Int(Date().timeIntervalSince(t0))) s: \(FontiScelte.avviso(q, lette: v))"); md += "**Fermato:** \(FontiScelte.avviso(q, lette: v))\n"; try salvaCopioni(); continue
+            case .nonRiuscita(let m): print("== \(i + 1). \(q)\nNON RIUSCITA: \(m)"); md += "**Non riuscita:** \(m)\n"; try salvaCopioni(); continue
+            }
+        }
+        var l = dir.lavoro ?? Giro.Lavoro(id: "vera-\(i + 1)", seme: 7 + i, domanda: q, fonti: fonti)
+        try dir.salva(l)
+        print("== \(i + 1). \(q)  (fonti \(Int(Date().timeIntervalSince(t0))) s)")
+        for (k, f) in fonti.enumerated() { print("[\(k + 1)] (\(f.titolo)\(f.lingua.map { ", " + $0 } ?? "")) \(f.testo)") }
+        if opzioni["CONFINE"] == "1" { continue }
+        if opzioni["TESTO"] == "1" {
+            if opzioni["AVANTI"] == "1" { l.forzata = true }
+            let g = Giro(catalogo: catalogo, controllo: ControlloScena(catalogo: catalogo), chiedi: domandaAI, log: { a, t in scrivi("[\(a)] \(t)") })
+            do { try await g.testo(&l) { try dir.salva($0) } } catch { print("FERMATO: \(error.localizedDescription)"); md += "**FERMATO:** \(error.localizedDescription)\n"; l = dir.lavoro ?? l }
+            print("   testo, in tutto \(Int(Date().timeIntervalSince(t0))) s")
+            for f in l.frasi ?? [] {
+                let c = f.citate.compactMap { x in l.schede?.first { $0.id == x } }
+                print("- \(f.testo)" + (f.dubbio.map { "  DUBBIO: \($0)" } ?? "") + " " + f.citate.joined(separator: ","))
+                md += "- \(f.testo)" + (f.dubbio.map { " **DUBBIO: \($0)**" } ?? "") + "\n" + c.map { "  - fonte (\($0.titolo)): \"\($0.citazione)\" \($0.sito)\n" }.joined()
+            }
+            for n in l.note { md += "Nota: \(n)\n" }
+            try salvaCopioni(); continue
+        }
+    }
     // come scriviGiro nell'app: se le frasi scelte non dicono il motivo si cerca una seconda volta
     var libreria = pronte.isEmpty ? await Fonti.cerca(tema: q, lingua: "it", rete: rete, secondi: 1200).fatti : pronte[i].fonti.enumerated().map { Grounding.Fact(title: $1[0], text: $1[1], article: 0, index: $0, url: $1[2]) }
     var scelti = SceltaFatti.scegli(libreria, domanda: q, limite: MetodoFrasi.fonti)
