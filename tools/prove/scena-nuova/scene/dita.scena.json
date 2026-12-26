@@ -1,0 +1,520 @@
+{
+ "versione": 1,
+ "id": "dita-001",
+ "catalogo": "8b90061bcf3e1946",
+ "formato": "verticale",
+ "lingua": "it",
+ "seme": 11,
+ "domanda": "Perché le dita si raggrinziscono in acqua?",
+ "risposta": "I nervi stringono i vasi e la polpa cala",
+ "struttura": "credenza_ribaltata",
+ "aspetto": {
+  "tinta": "giallo",
+  "luce": "studio_nero",
+  "ritmo": "normale"
+ },
+ "fatti": [],
+ "soggetti": {
+  "dito": {
+   "costruttore": "superficie_che_si_increspa",
+   "parametri": {}
+  },
+  "due": {
+   "costruttore": "superficie_che_si_increspa",
+   "parametri": {
+    "coppia": true
+   }
+  }
+ },
+ "atti": [
+  {
+   "id": "A1",
+   "causa": "in acqua la polpa cala e la pelle si piega, non si gonfia",
+   "continua": false,
+   "stato": {},
+   "frasi": [
+    {
+     "id": "F1",
+     "testo": "In acqua, le tue dita non si gonfiano: si restringono.",
+     "detto": "In acqua, le tue dita non si gonfiano: si restringono.",
+     "fatti": [],
+     "sottotitoli": [
+      "In acqua, le tue dita",
+      "non si gonfiano:",
+      "si *restringono*."
+     ],
+     "immagini": [
+      {
+       "id": "I1",
+       "parola": "In",
+       "volta": 1,
+       "parte": "dito.acqua",
+       "evento": "immerge",
+       "argomenti": {},
+       "prima": "prima del gesto",
+       "dopo": "dopo il gesto",
+       "taglio": "frase",
+       "vista": {
+        "piano": "intero",
+        "ambiente": "vuoto",
+        "lato": "tre_quarti",
+        "mossa": "entra"
+       },
+       "nascondi": [],
+       "insieme": [],
+       "etichette": [],
+       "misura": null
+      },
+      {
+       "id": "I2",
+       "parola": "restringono",
+       "volta": 1,
+       "parte": "dito.pelle",
+       "evento": "increspa",
+       "argomenti": {},
+       "prima": "prima del gesto",
+       "dopo": "dopo il gesto",
+       "taglio": "parola",
+       "vista": {
+        "piano": "macro",
+        "ambiente": "vuoto",
+        "lato": "tre_quarti",
+        "mossa": "entra"
+       },
+       "nascondi": [],
+       "insieme": [],
+       "etichette": [],
+       "misura": null
+      }
+     ]
+    },
+    {
+     "id": "F2",
+     "testo": "Sembra pelle che si inzuppa, come una spugna.",
+     "detto": "Sembra pelle che si inzuppa, come una spugna.",
+     "fatti": [],
+     "sottotitoli": [
+      "Sembra pelle",
+      "che si *inzuppa*,",
+      "come una spugna."
+     ],
+     "immagini": [
+      {
+       "id": "I3",
+       "parola": "pelle",
+       "volta": 1,
+       "parte": "dito.acqua",
+       "evento": "spinge",
+       "argomenti": {},
+       "prima": "prima del gesto",
+       "dopo": "dopo il gesto",
+       "taglio": "parola",
+       "vista": {
+        "piano": "sezione",
+        "ambiente": "vuoto",
+        "lato": "tre_quarti",
+        "mossa": "gira"
+       },
+       "nascondi": [],
+       "insieme": [],
+       "etichette": [],
+       "misura": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A2",
+   "causa": "il comando arriva dal nervo",
+   "continua": false,
+   "stato": {
+    "dito": {
+     "trasparente": 1
+    }
+   },
+   "frasi": [
+    {
+     "id": "F3",
+     "testo": "Ma se il nervo del dito è tagliato, le pieghe non arrivano.",
+     "detto": "Ma se il nervo del dito è tagliato, le pieghe non arrivano.",
+     "fatti": [],
+     "sottotitoli": [
+      "Ma se il *nervo* del dito",
+      "è *tagliato*,",
+      "le pieghe *non arrivano*."
+     ],
+     "immagini": [
+      {
+       "id": "I4",
+       "parola": "nervo",
+       "volta": 1,
+       "parte": "dito.nervo",
+       "evento": "accende",
+       "argomenti": {},
+       "prima": "prima del gesto",
+       "dopo": "dopo il gesto",
+       "taglio": "frase",
+       "vista": {
+        "piano": "medio",
+        "ambiente": "vuoto",
+        "lato": "tre_quarti",
+        "mossa": "entra"
+       },
+       "nascondi": [],
+       "insieme": [],
+       "etichette": [
+        {
+         "ancora": "dito.nervo",
+         "testo": "nervo"
+        }
+       ],
+       "misura": null
+      },
+      {
+       "id": "I5",
+       "parola": "tagliato",
+       "volta": 1,
+       "parte": "dito.nervo",
+       "evento": "cede",
+       "argomenti": {},
+       "prima": "prima del gesto",
+       "dopo": "dopo il gesto",
+       "taglio": "no",
+       "vista": {
+        "piano": "macro",
+        "ambiente": "vuoto",
+        "lato": "tre_quarti",
+        "mossa": "entra"
+       },
+       "nascondi": [],
+       "insieme": [],
+       "etichette": [],
+       "misura": null
+      },
+      {
+       "id": "I6",
+       "parola": "pieghe",
+       "volta": 1,
+       "parte": "due.pelle",
+       "evento": "increspa",
+       "argomenti": {},
+       "prima": "prima del gesto",
+       "dopo": "dopo il gesto",
+       "taglio": "parola",
+       "vista": {
+        "piano": "intero",
+        "ambiente": "vuoto",
+        "lato": "tre_quarti",
+        "mossa": "entra"
+       },
+       "nascondi": [],
+       "insieme": [],
+       "etichette": [],
+       "misura": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A3",
+   "causa": "i nervi fanno stringere i vasi",
+   "continua": false,
+   "stato": {
+    "dito": {
+     "trasparente": 1
+    }
+   },
+   "frasi": [
+    {
+     "id": "F4",
+     "testo": "Il comando parte dai nervi: i vasi sanguigni si stringono.",
+     "detto": "Il comando parte dai nervi: i vasi sanguigni si stringono.",
+     "fatti": [],
+     "sottotitoli": [
+      "Il comando parte",
+      "dai *nervi*:",
+      "i vasi sanguigni",
+      "si *stringono*."
+     ],
+     "immagini": [
+      {
+       "id": "I7",
+       "parola": "comando",
+       "volta": 1,
+       "parte": "dito.nervo",
+       "evento": "batte",
+       "argomenti": {},
+       "prima": "prima del gesto",
+       "dopo": "dopo il gesto",
+       "taglio": "frase",
+       "vista": {
+        "piano": "medio",
+        "ambiente": "vuoto",
+        "lato": "tre_quarti",
+        "mossa": "gira"
+       },
+       "nascondi": [],
+       "insieme": [],
+       "etichette": [],
+       "misura": null
+      },
+      {
+       "id": "I8",
+       "parola": "vasi",
+       "volta": 1,
+       "parte": "dito.vasi",
+       "evento": "stringe",
+       "argomenti": {},
+       "prima": "prima del gesto",
+       "dopo": "dopo il gesto",
+       "taglio": "parola",
+       "vista": {
+        "piano": "sezione",
+        "ambiente": "vuoto",
+        "lato": "tre_quarti",
+        "mossa": "entra"
+       },
+       "nascondi": [
+        "dito.nervo"
+       ],
+       "insieme": [],
+       "etichette": [
+        {
+         "ancora": "dito.vasi",
+         "testo": "vasi"
+        }
+       ],
+       "misura": null
+      }
+     ]
+    },
+    {
+     "id": "F5",
+     "testo": "La polpa perde volume, la pelle sopra no, e si piega.",
+     "detto": "La polpa perde volume, la pelle sopra no, e si piega.",
+     "fatti": [],
+     "sottotitoli": [
+      "La *polpa*",
+      "perde volume,",
+      "la *pelle* sopra no,",
+      "e si piega."
+     ],
+     "immagini": [
+      {
+       "id": "I9",
+       "parola": "polpa",
+       "volta": 1,
+       "parte": "dito.polpa",
+       "evento": "svuota",
+       "argomenti": {},
+       "prima": "prima del gesto",
+       "dopo": "dopo il gesto",
+       "taglio": "parola",
+       "vista": {
+        "piano": "sezione",
+        "ambiente": "vuoto",
+        "lato": "tre_quarti",
+        "mossa": "entra"
+       },
+       "nascondi": [
+        "dito.nervo"
+       ],
+       "insieme": [],
+       "etichette": [
+        {
+         "ancora": "dito.polpa",
+         "testo": "polpa"
+        }
+       ],
+       "misura": null
+      },
+      {
+       "id": "I10",
+       "parola": "pelle",
+       "volta": 1,
+       "parte": "dito.pelle",
+       "evento": "increspa",
+       "argomenti": {},
+       "prima": "prima del gesto",
+       "dopo": "dopo il gesto",
+       "taglio": "parola",
+       "vista": {
+        "piano": "sezione",
+        "ambiente": "vuoto",
+        "lato": "tre_quarti",
+        "mossa": "gira"
+       },
+       "nascondi": [
+        "dito.nervo"
+       ],
+       "insieme": [],
+       "etichette": [
+        {
+         "ancora": "dito.pelle",
+         "testo": "pelle"
+        }
+       ],
+       "misura": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A4",
+   "causa": "forse le pieghe aiutano a tenere le cose bagnate",
+   "continua": false,
+   "stato": {
+    "dito": {
+     "pieghe": 1,
+     "polpa": 0.2
+    }
+   },
+   "frasi": [
+    {
+     "id": "F6",
+     "testo": "A cosa serve? Forse a tenere meglio, ma gli studi non sono tutti d'accordo.",
+     "detto": "A cosa serve? Forse a tenere meglio, ma gli studi non sono tutti d'accordo.",
+     "fatti": [],
+     "sottotitoli": [
+      "A cosa serve?",
+      "*Forse* a tenere meglio,",
+      "ma gli studi non sono",
+      "tutti d'accordo."
+     ],
+     "immagini": [
+      {
+       "id": "I11",
+       "parola": "serve",
+       "volta": 1,
+       "parte": "dito.forza",
+       "evento": "carica",
+       "argomenti": {},
+       "prima": "prima del gesto",
+       "dopo": "dopo il gesto",
+       "taglio": "frase",
+       "vista": {
+        "piano": "intero",
+        "ambiente": "vuoto",
+        "lato": "tre_quarti",
+        "mossa": "entra"
+       },
+       "nascondi": [],
+       "insieme": [],
+       "etichette": [],
+       "misura": null
+      }
+     ]
+    },
+    {
+     "id": "F7",
+     "testo": "Uno studio ha misurato che basta meno forza sul bagnato.",
+     "detto": "Uno studio ha misurato che basta meno forza sul bagnato.",
+     "fatti": [],
+     "sottotitoli": [
+      "Uno studio ha misurato",
+      "che basta *meno forza*",
+      "sul bagnato."
+     ],
+     "immagini": [
+      {
+       "id": "I12",
+       "parola": "meno",
+       "volta": 1,
+       "parte": "dito.forza",
+       "evento": "scarica",
+       "argomenti": {},
+       "prima": "prima del gesto",
+       "dopo": "dopo il gesto",
+       "taglio": "parola",
+       "vista": {
+        "piano": "intero",
+        "ambiente": "vuoto",
+        "lato": "tre_quarti",
+        "mossa": "gira"
+       },
+       "nascondi": [],
+       "insieme": [],
+       "etichette": [
+        {
+         "ancora": "dito.forza",
+         "testo": "forza"
+        }
+       ],
+       "misura": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A5",
+   "causa": "non entra acqua: sei tu che stringi i vasi",
+   "continua": false,
+   "stato": {
+    "dito": {
+     "pieghe": 1
+    }
+   },
+   "frasi": [
+    {
+     "id": "F8",
+     "testo": "Quindi non è l'acqua che ti gonfia le dita: sei tu che stringi.",
+     "detto": "Quindi non è l'acqua che ti gonfia le dita: sei tu che stringi.",
+     "fatti": [],
+     "sottotitoli": [
+      "Quindi non è l'acqua",
+      "che ti gonfia le dita:",
+      "sei *tu* che *stringi*."
+     ],
+     "immagini": [
+      {
+       "id": "I13",
+       "parola": "Quindi",
+       "volta": 1,
+       "parte": "dito.pelle",
+       "evento": "avvicina",
+       "argomenti": {},
+       "prima": "prima del gesto",
+       "dopo": "dopo il gesto",
+       "taglio": "frase",
+       "vista": {
+        "piano": "macro",
+        "ambiente": "vuoto",
+        "lato": "tre_quarti",
+        "mossa": "entra"
+       },
+       "nascondi": [],
+       "insieme": [],
+       "etichette": [],
+       "misura": null
+      },
+      {
+       "id": "I14",
+       "parola": "stringi",
+       "volta": 1,
+       "parte": "dito.pelle",
+       "evento": "spiana",
+       "argomenti": {},
+       "prima": "prima del gesto",
+       "dopo": "dopo il gesto",
+       "taglio": "no",
+       "vista": {
+        "piano": "macro",
+        "ambiente": "vuoto",
+        "lato": "tre_quarti",
+        "mossa": "gira"
+       },
+       "nascondi": [],
+       "insieme": [],
+       "etichette": [],
+       "misura": null
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
