@@ -96,10 +96,13 @@ struct ChannelSettingsView: View {
                     ForEach(["it-IT", "en-US", "es-ES", "fr-FR", "de-DE", "pt-BR"], id: \.self) { Text($0) }
                 }
             }
-            Section("Chi decide i video") { ChiDecideRows(id: channelId) }
+            Section("Istruzioni") { NavigationLink { IstruzioniView(id: channelId) } label: { IstruzioniRiga(id: channelId) } }
+            Section("Chi decide i video") {
+                ChiDecideRows(id: channelId)
+                PilotaToggle(id: channelId, acceso: $c.autopilot)
+            }
             Section("Quanti video") {
-                Toggle("Autopilota", isOn: $c.autopilot)
-                Stepper("Video al giorno: \(c.videosPerDay)", value: $c.videosPerDay, in: 1...6)
+                QuantiVideoRows(c: $c)
             }
             OrariSection(c: $c)
             Section("Voce") {
@@ -240,40 +243,48 @@ extension ChannelSettingsView {
         let prima = latest
         latest.title = c.title; latest.niche = c.niche; latest.tone = c.tone; latest.language = c.language
         latest.voiceIdentifier = c.voiceIdentifier; latest.format = c.format; latest.palette = c.palette
-        latest.music = c.music; latest.privacy = c.privacy; latest.autopilot = c.autopilot; latest.videosPerDay = c.videosPerDay
+        latest.music = c.music; latest.privacy = c.privacy; latest.autopilot = c.autopilot; latest.videosPerDay = c.videosPerDay; latest.produzione = c.produzione
         latest.mix = c.mix
-        latest.oreUscita = c.oreUscita
+        latest.orariUscita = c.orariUscita
         latest.look = c.look; latest.brandPalette = c.brandPalette
         latest.lookLocked = c.look == nil ? nil : (c.lookLocked ?? true)
         if latest != prima { store.update(latest) }
     }
 }
 
-/// A che ora escono i video: decide l'app, o le ore che scegli.
+/// A che ora escono i video: decide l'app, o le ore che scegli. Un orario coi minuti detto in chat ("13:30") resta quello.
 struct OrariSection: View {
     @EnvironmentObject var store: AppStore
     @Binding var c: Channel
     var body: some View {
         let miei = store.projects.filter { $0.channelId == c.id }
         Section {
-            Toggle("Scelgo io le ore", isOn: Binding(get: { c.oreUscita != nil }, set: { on in
-                c.oreUscita = on ? Array(ScheduleStudy.ranking(miei, long: c.contentMix == .long).prefix(2).map(\.hour)).sorted() : nil
+            Toggle("Scelgo io le ore", isOn: Binding(get: { c.orariUscita != nil }, set: { on in
+                c.orariUscita = on ? ScheduleStudy.ranking(miei, long: c.contentMix == .long).prefix(2).map { $0.hour * 60 }.sorted() : nil
             }))
-            if let ore = c.oreUscita {
+            if let ore = c.orariUscita {
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 6), spacing: 8) {
-                    ForEach(0..<24, id: \.self) { h in
-                        let si = ore.contains(h)
-                        Button { c.oreUscita = si ? ore.filter { $0 != h } : (ore + [h]).sorted() } label: {
-                            Text("\(h)").font(.footnote.monospacedDigit()).frame(maxWidth: .infinity, minHeight: 34)
-                                .background(si ? Color.accentColor : Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 8))
-                        }
-                        .buttonStyle(.plain).accessibilityLabel("Ore \(h)").accessibilityAddTraits(si ? .isSelected : [])
-                    }
+                    ForEach(0..<24, id: \.self) { h in OraTasto(h: h, scelta: ore.contains { $0 / 60 == h }) { tocca(h) } }
                 }
+                if let s = ScheduleStudy.scelte(c) { Text(s).font(.caption).foregroundStyle(.secondary) }
             }
         } header: { Text("Orari di uscita") } footer: {
-            Text((c.oreUscita?.isEmpty == true ? "Nessuna ora scelta: uso le migliori.\n" : "") + ScheduleStudy.report(miei) + "\nVale per i video nuovi, non per quelli gia' programmati.")
+            Text((c.orariUscita?.isEmpty == true ? "Nessuna ora scelta: uso le migliori.\n" : "") + ScheduleStudy.report(miei) + "\nVale per i video nuovi, non per quelli gia' programmati.")
         }
+    }
+    private func tocca(_ h: Int) {
+        let ore = c.orariUscita ?? []
+        c.orariUscita = ore.contains { $0 / 60 == h } ? ore.filter { $0 / 60 != h } : (ore + [h * 60]).sorted()
+    }
+}
+private struct OraTasto: View {
+    let h: Int, scelta: Bool, tocco: () -> Void
+    var body: some View {
+        Button(action: tocco) {
+            Text("\(h)").font(.footnote.monospacedDigit()).frame(maxWidth: .infinity, minHeight: 34)
+                .background(scelta ? Color.accentColor : Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 8))
+        }
+        .buttonStyle(.plain).accessibilityLabel("Ore \(h)").accessibilityAddTraits(scelta ? .isSelected : [])
     }
 }
 

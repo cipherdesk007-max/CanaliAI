@@ -8,7 +8,7 @@ import Foundation
     func nuovo(_ modo: ChiDecide?, risposta: String = zitto) async -> (AppStore, Channel) {
         let s = AppStore(); s.lento = 5; s.pilotaFinto = true
         g.domande = Domande(); g.modifiche = []; g.fermaOrdini(); L.lavori = []; chat.coda = []; chat.codaInPausa = false; chat.messages = []; chat.rifacendo = nil
-        var a = Channel(title: "Animali"); a.niche = "animali"; a.youtubeChannelId = "UCmio"; a.privacy = .public; s.update(a); s.channels[0].decide = modo; s.channels[0].autopilot = false; a = s.channels[0]
+        var a = Channel(title: "Animali"); a.niche = "animali"; a.youtubeChannelId = "UCmio"; a.privacy = .public; s.update(a); s.channels[0].decide = modo; s.channels[0].pilotaConcesso = true; s.channels[0].autopilot = false; a = s.channels[0]
         chat.collega(s); try? await Task.sleep(nanoseconds: 30_000_000); chat.apriConversazione(a.id)
         await MLXEngine.shared.imposta(durata: 1, risposta: risposta)
         return (s, a)

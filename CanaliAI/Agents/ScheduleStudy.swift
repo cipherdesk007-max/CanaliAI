@@ -44,53 +44,82 @@ enum ScheduleStudy {
         }.sorted { $0.score > $1.score || ($0.score == $1.score && $0.hour < $1.hour) }
     }
 
-    /// Le ore scelte nelle impostazioni del canale, le migliori prima; nessuna scelta = tutte.
-    static func tue(_ ore: [Int]?, _ classifica: [Int]) -> [Int] {
-        let v = Set((ore ?? []).filter { (0..<24).contains($0) })
-        return v.isEmpty ? classifica : classifica.filter(v.contains) + v.subtracting(classifica).sorted()
+    /// Gli orari scelti per il canale (minuti dalla mezzanotte), i migliori prima. Vuoto = decide lo studio.
+    static func tue(_ minuti: [Int]?, _ classifica: [Int]) -> [Int] {
+        let v = Set((minuti ?? []).filter { (0..<1440).contains($0) }).sorted()
+        func posto(_ m: Int) -> Int { classifica.firstIndex(of: m / 60) ?? classifica.count }
+        return v.sorted { posto($0) == posto($1) ? $0 < $1 : posto($0) < posto($1) }
+    }
+    /// Le ore dello studio, ristrette dalle regole.
+    private static func studiate(_ c: Channel, long: Bool, all: [VideoProject], calendar: Calendar) -> [Int] {
+        voluti(c.id).scegli(ranking(all.filter { $0.channelId == c.id }, long: long, calendar: calendar).map(\.hour))
     }
 
-    /// Le ore di questo canale: quelle che ha scelto l'utente, se no quelle dello studio. Tutti passano di qui.
+    /// Gli orari di questo canale: quelli che ha scelto l'utente, se no quelli dello studio e delle regole. Tutti passano di qui.
+    static func minuti(_ c: Channel, long: Bool, all: [VideoProject], calendar: Calendar = .current) -> [Int] {
+        let s = studiate(c, long: long, all: all, calendar: calendar), t = tue(c.orariUscita, s)
+        return t.isEmpty ? s.map { $0 * 60 } : t
+    }
     static func ore(_ c: Channel, long: Bool, all: [VideoProject], calendar: Calendar = .current) -> [Int] {
-        tue(c.oreUscita, voluti(c.id).scegli(ranking(all.filter { $0.channelId == c.id }, long: long, calendar: calendar).map(\.hour)))
+        minuti(c, long: long, all: all, calendar: calendar).map { $0 / 60 }.reduce(into: []) { if !$0.contains($1) { $0.append($1) } }
     }
     /// Per capire "venerdi' sera": prima le ore scelte, poi le altre (il giorno e il momento li ha detti lui).
     static func orePerParlare(_ c: Channel, long: Bool, all: [VideoProject]) -> [Int] {
         let o = ore(c, long: long, all: all)
         return o + ranking(all.filter { $0.channelId == c.id }, long: long).map(\.hour).filter { !o.contains($0) }
     }
-    /// "Hai scelto tu: 7:00, 18:00"; nil = decide lo studio.
+    /// "Ore scelte da te: 7:00, 18:30"; nil = decide lo studio.
     static func scelte(_ c: Channel) -> String? {
-        let v = tue(c.oreUscita, [])
-        return v.isEmpty ? nil : "Ore scelte da te: " + v.map { "\($0):00" }.joined(separator: ", ")
+        let v = tue(c.orariUscita, []).sorted()
+        return v.isEmpty ? nil : "Ore scelte da te: " + v.map { String(format: "%d:%02d", $0 / 60, $0 % 60) }.joined(separator: ", ")
     }
 
-    /// La prossima uscita libera per questo canale: dal giorno dopo, nelle ore migliori, al massimo
-    /// `perDay` video al giorno per canale e mai a meno di 40 minuti da un'altra uscita (di qualsiasi canale).
+    /// La prossima uscita libera per questo canale: dal giorno dopo, nelle ore scelte o nelle migliori, al massimo
+    /// `perDay` video al giorno per canale (lo scegli tu), nei giorni voluti dalle regole e lontano dalle altre uscite.
     static func nextSlot(channel: Channel, long: Bool, all: [VideoProject], now: Date = Date(), calendar: Calendar = .current) -> Date {
         let mine = all.filter { $0.channelId == channel.id }
-        let regole = voluti(channel.id)
-        let hours = ore(channel, long: long, all: all, calendar: calendar).prefix(6)
+        let regole = voluti(channel.id), orari = uscite(channel, long: long, all: all, calendar: calendar)
         let taken = all.compactMap { $0.status == .uploaded || $0.status == .rendered || $0.status == .draft || $0.status == .uploading ? $0.publishAt : nil }
             .filter { $0 > now }
         let perDay = max(1, channel.videosPerDay)
         let offset = channel.id.uuidString.unicodeScalars.reduce(0) { $0 + Int($1.value) } % 4 * 10   // ogni canale ha i suoi minuti (0, 10, 20, 30), sempre uguali
-        for day in 1...60 {
+        // tanti video pronti e pochi al giorno: la fila puo' durare anni, mai ammucchiarli su domani
+        let date = mine.compactMap(\.publishAt), giorni = Dictionary(grouping: date) { calendar.startOfDay(for: $0) }
+        let settimane = regole.aSettimana == nil ? [:] : Dictionary(grouping: date) { calendar.dateInterval(of: .weekOfYear, for: $0)?.start ?? $0 }
+        for day in 1...3_650 {
             guard let d = calendar.date(byAdding: .day, value: day, to: calendar.startOfDay(for: now)) else { continue }
-            let today = mine.compactMap(\.publishAt).filter { calendar.isDate($0, inSameDayAs: d) }
+            let today = giorni[calendar.startOfDay(for: d)] ?? []
             if today.count >= perDay || !regole.giorno(d, calendar) { continue }
-            if let n = regole.aSettimana, mine.compactMap(\.publishAt).filter({ calendar.isDate($0, equalTo: d, toGranularity: .weekOfYear) }).count >= n { continue }
-            for h in hours {
-                guard let slot = calendar.date(bySettingHour: h, minute: offset, second: 0, of: d) else { continue }
-                if today.contains(where: { abs($0.timeIntervalSince(slot)) < 3 * 3600 }) { continue }   // stesso canale: almeno 3 ore
-                if taken.contains(where: { abs($0.timeIntervalSince(slot)) < 40 * 60 }) { continue }
+            if let n = regole.aSettimana, (settimane[calendar.dateInterval(of: .weekOfYear, for: d)?.start ?? d] ?? []).count >= n { continue }
+            for o in orari.minuti {
+                // l'ora scelta da te resta quella; le altre hanno i minuti del canale
+                let m = o.tua ? o.minuto : min(23 * 60 + 50, o.minuto + offset)
+                guard let slot = calendar.date(bySettingHour: m / 60, minute: m % 60, second: 0, of: d) else { continue }
+                if today.contains(where: { abs($0.timeIntervalSince(slot)) < orari.distanza }) { continue }   // stesso canale
+                if !o.tua, taken.contains(where: { abs($0.timeIntervalSince(slot)) < min(40 * 60, orari.distanza) }) { continue }
                 return slot
             }
         }
-        // nessun posto libero in due mesi: domani, ma sempre in un giorno e a un'ora voluti
-        let ora = hours.first ?? 18
+        // nessun posto libero: domani, ma sempre in un giorno e a un'ora voluti
+        let m = orari.minuti.first?.minuto ?? 18 * 60
         return (1...8).lazy.compactMap { calendar.date(byAdding: .day, value: $0, to: calendar.startOfDay(for: now)) }.first { regole.giorno($0, calendar) }
-            .flatMap { calendar.date(bySettingHour: ora, minute: offset, second: 0, of: $0) } ?? now.addingTimeInterval(86_400)
+            .flatMap { calendar.date(bySettingHour: m / 60, minute: m % 60, second: 0, of: $0) } ?? now.addingTimeInterval(86_400)
+    }
+
+    /// Gli orari da provare, in ordine: prima quelli scelti da te, poi i migliori. Con piu' di 2 video al giorno le uscite si spargono
+    /// fra le 8 e le 23 (o nelle ore delle tue regole), cosi' il numero che hai scelto ci sta davvero e non escono mai attaccati.
+    static func uscite(_ c: Channel, long: Bool, all: [VideoProject], calendar: Calendar = .current) -> (minuti: [(minuto: Int, tua: Bool)], distanza: TimeInterval) {
+        let ore = studiate(c, long: long, all: all, calendar: calendar), n = max(1, c.videosPerDay)
+        let scelti = tue(c.orariUscita, ore).map { (minuto: $0, tua: true) }
+        if scelti.count >= n { return (scelti, 30 * 60) }
+        guard n > 2 || !scelti.isEmpty else { return (ore.prefix(6).map { (minuto: $0 * 60, tua: false) }, 3 * 3600) }
+        let passo = max(10, min(180, 14 * 60 / max(1, n)))
+        let salto = scelti.isEmpty ? passo : max(10, passo / 2)
+        let solo = voluti(c.id).ore
+        func posto(_ m: Int) -> Int { ore.firstIndex(of: m / 60) ?? ore.count }
+        let griglia = (solo == nil ? Array(stride(from: 8 * 60, to: 22 * 60 + 30, by: salto)) : Array(stride(from: 0, to: 1440, by: salto)).filter { solo!.contains($0 / 60) })
+            .sorted { a, b in posto(a) == posto(b) ? a < b : posto(a) < posto(b) }
+        return (scelti + griglia.map { (minuto: $0, tua: false) }, Double(salto) * 60)
     }
 
     /// Testo per lo studio del canale e per la chat.

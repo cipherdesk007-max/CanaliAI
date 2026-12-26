@@ -143,8 +143,8 @@ struct OriginalitaRow: View {
         riga.font(.footnote).task(id: Originalita.Chiave(project, tutti: store.projects)) {
             if giudizio != nil { try? await Task.sleep(nanoseconds: 500_000_000) }   // mentre scrivi non si conta a ogni lettera
             guard !Task.isCancelled else { return }
-            let p = project, tutti = store.projects
-            let conto = Task.detached(priority: .utility) { Originalita.valuta(p, tutti: tutti) }
+            let p = project, tutti = store.projects, scelti = store.channel(project.channelId)?.videosPerDay ?? 1
+            let conto = Task.detached(priority: .utility) { Originalita.valuta(p, tutti: tutti, scelti: scelti) }
             let g = await conto.value
             if !Task.isCancelled { giudizio = g }
         }

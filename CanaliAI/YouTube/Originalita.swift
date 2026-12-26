@@ -22,8 +22,8 @@ enum Originalita {
 
     // soglie: (avviso, fermo)
     static let copione = (0.25, 0.45), ossatura = (0.62, 0.75), titolo = (0.60, 0.90), descrizione = (0.50, 0.85)
-    /// Uscite nello stesso giorno sullo stesso canale, questa compresa.
-    static let ritmo = (4, 7)
+    /// Uscite nello stesso giorno sullo stesso canale: oltre 3 si avvisa e basta. Quanti farne lo decide l'utente (Channel.videosPerDay).
+    static let ritmo = 3
     static let quanti = 60
 
     // MARK: testo
@@ -90,7 +90,7 @@ enum Originalita {
     }
 
     /// `tutti`: i video dell'app; si confronta solo con quelli gia' caricati sullo stesso canale.
-    static func valuta(_ p: VideoProject, tutti: [VideoProject], adesso: Date = Date()) -> Giudizio {
+    static func valuta(_ p: VideoProject, tutti: [VideoProject], adesso: Date = Date(), scelti: Int = 1) -> Giudizio {
         let altri = Array(tutti.filter { $0.channelId == p.channelId && $0.id != p.id && pubblicato($0) }.sorted { uscita($0) > uscita($1) }.prefix(quanti))
         var g = Giudizio()
         func segna(_ v: Double, _ s: (Double, Double), _ che: String, con q: VideoProject) {
@@ -123,11 +123,16 @@ enum Originalita {
         let quando = max(adesso, p.publishAt ?? adesso)
         let vicini = 1 + max(altri.filter { let d = quando.timeIntervalSince(uscita($0)); return d >= 0 && d < 86_400 }.count,
                              altri.filter { let d = uscita($0).timeIntervalSince(quando); return d >= 0 && d < 86_400 }.count)
-        if vicini >= ritmo.0 {
-            g.avvisi.append(Avviso(livello: vicini >= ritmo.1 ? .fermo : .attento,
-                                   testo: "Sarebbero \(vicini) video in 24 ore su questo canale: un ritmo da produzione in serie. Meglio meno video, piu' curati."))
+        if vicini > max(ritmo, scelti) {
+            g.avvisi.append(Avviso(livello: .attento, testo: "Sarebbero \(vicini) video in 24 ore su questo canale: YouTube potrebbe prenderli per spam."))
         }
         return g
+    }
+
+    /// Troppo simile a un video gia' uscito o pronto a uscire? Restituisce il perche'. Il ritmo non conta.
+    static func doppione(_ p: VideoProject, tutti: [VideoProject]) -> String? {
+        let g = valuta(p, tutti: tutti.map { var x = $0; if x.status == .rendered { x.status = .uploaded }; return x }, scelti: .max)
+        return g.daSolo ? nil : g.testo
     }
 
     /// Lo stato di tutto il canale: gli ultimi 20 video caricati, ognuno contro quelli usciti prima.

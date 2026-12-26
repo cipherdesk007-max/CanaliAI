@@ -47,6 +47,21 @@ final class RulesStore: ObservableObject {
         RegoleVive.fonte = { Self.copia.vive($0) }
         Self.copia.metti(libro)
         unisciColMac()
+        // istruzioni e correzioni del canale: stesso libro, stesse protezioni
+        Regolino.libro = .init(scrivi: { t, c in
+            if let v = SicurezzaRegole.vieta(t) { return .no(v) }
+            return MainActor.assumeIsolated {
+                let k = c.id.uuidString, s = RulesStore.shared
+                if s.libro.righe(k).contains(where: { $0.attiva && LibroRegole.chiave($0.testo) == LibroRegole.chiave(t) }) { return .cera }
+                return s.cambia { $0.aggiungi(t, canale: k, nome: c.title) } == nil ? .cera : .nuova
+            }
+        }, togli: { t, c in
+            MainActor.assumeIsolated {
+                let s = RulesStore.shared
+                let via = s.libro.righe(c.id.uuidString).filter { LibroRegole.chiave($0.testo) == LibroRegole.chiave(t) }.map(\.id)
+                if !via.isEmpty { s.cambia { $0.togli(via) } }
+            }
+        })
     }
     /// La copia rimessa dopo un guaio non cancella le regole scritte nel frattempo: si uniscono.
     func riprendiDallaCopia() {

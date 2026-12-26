@@ -111,7 +111,7 @@ enum Keychain {
     var working: Bool { busy != nil || autopilotRunning }
     var libero: Bool { busy == nil && (!autopilotRunning || autopilotRiposa) }
     var progress = 0.0, errorMessage: String?, createFailure = "", provaAltroArgomento = false, autoUpload = true, quotaBlockedUntil: Date?
-    var continuous = false, everyHours = 6, runningTask: Task<Void, Never>?, giroAutopilota = UUID()
+    var fullAuto = true, continuous = false, everyHours = 6, runningTask: Task<Void, Never>?, giroAutopilota = UUID()
     // per le prove
     var rotto = false, rompi: Set<String> = [], fallisci: Set<String> = [], creati: [String] = [], caricati: [UUID] = [], mandati: [String] = [], registro: [String] = []
     var senzaRete = false, lentoCarico: UInt64 = 50, renderingDi: UUID?, giroSolo: UUID?
@@ -137,7 +137,7 @@ enum Keychain {
     func log(_ a: String, _ m: String) { registro.append("\(a): \(m)"); ChatStore.shared.passo(agente: a, m) }
     func channel(_ id: UUID) -> Channel? { channels.first { $0.id == id } }
     func update(_ p: VideoProject) { if let i = projects.firstIndex(where: { $0.id == p.id }) { projects[i] = p } else { projects.insert(p, at: 0) } }
-    func update(_ c: Channel) { if let i = channels.firstIndex(where: { $0.id == c.id }) { channels[i] = c } else { var n = c; n.decide = n.decide ?? .insieme; channels.append(n) } }
+    func update(_ c: Channel) { if let i = channels.firstIndex(where: { $0.id == c.id }) { var n = c; n.custodisciPilota(prima: channels[i]); channels[i] = n } else { var n = c; n.custodisciPilota(prima: nil); n.decide = n.decide ?? .insieme; channels.append(n) } }
     func createProject(channel c: Channel, topic: String?, slot: Int = 0, kind: VideoKind? = nil, extraResearch: String = "", pagine: [LinkReader.Page] = [], guida: String = "", indicazioni: Indicazioni? = nil) async -> VideoProject? {
         createFailure = ""; provaAltroArgomento = false; creati.append(c.title)
         let s = ChatStore.shared.apri(.copione, "Scrivo", canale: c.id), t = topic ?? "senza argomento"; busy = "Scrivo"
@@ -200,7 +200,7 @@ enum Keychain {
     func makeCalendar(_ c: Channel, days: Int) async -> String { "calendario di \(c.title)" }
     func nextKind(for: Channel) -> VideoKind { .short }; func writeChannelFolder(_ c: Channel) {}
     func newChannel(title: String, brief: String) -> Channel { let c = Channel(title: title); update(c); return c }
-    func connectChannel(into: UUID?) async { if let s = scelto, let i = into, var c = channel(i) { c.youtubeChannelId = s.0; c.title = s.1; update(c) } }
+    func connectChannel(into: UUID?, istruisci: Bool = true) async { if let s = scelto, let i = into, var c = channel(i) { c.youtubeChannelId = s.0; c.title = s.1; update(c) } }
     func exportTrainingData(quiet: Bool) throws -> URL { docs }
     func memory(for c: Channel, projects: [VideoProject]) -> AgentTeam.AgentMemory { AgentTeam.AgentMemory(lessons: []) }
     static func agentDescription(_ p: VideoProject) -> String { p.description }

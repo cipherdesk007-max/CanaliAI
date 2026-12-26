@@ -9,7 +9,7 @@ struct AgentsView: View {
                 Section {
                     LabeledContent("Motore AI", value: store.engineKind.label)
                     LabeledContent("Canali in autopilota", value: "\(store.channels.filter(\.autopilot).count)")
-                    Toggle("Parti da solo quando colleghi un canale", isOn: $store.fullAuto)
+                    Toggle("Comincia le istruzioni quando colleghi un canale", isOn: $store.fullAuto)
                     Toggle("Carica automaticamente su YouTube", isOn: $store.autoUpload)
                     Toggle("Modalita' continua", isOn: $store.continuous)
                     if store.continuous {

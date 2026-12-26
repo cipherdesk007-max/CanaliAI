@@ -71,7 +71,7 @@ struct RegoleVive {
     var lingua: String? { primo { if case .lingua(let l) = $0 { return l }; return nil }?.0 }
     var musica: Bool? { primo { if case .musica(let m) = $0 { return m }; return nil }?.0 }
     var atmosfera: VideoMood? { primo { if case .atmosfera(let m) = $0 { return m }; return nil }?.0 }
-    var alGiorno: Int? { primo { if case .alGiorno(let n) = $0 { return min(n, 6) }; return nil }?.0 }
+    var alGiorno: Int? { primo { if case .alGiorno(let n) = $0 { return min(n, 50) }; return nil }?.0 }
     /// Le parole dettate da te: non sono fatti da cercare nelle fonti.
     var frasiFisse: [String] { tutti { if case .frase(let f, _) = $0 { return f }; return nil } }
     /// Il giro nuovo scrive da 25 a 50 secondi e non sa dire frasi dettate: con una regola cosi' lo Short lo scrive la strada di prima, che la rispetta alla lettera.

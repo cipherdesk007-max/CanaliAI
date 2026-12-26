@@ -62,7 +62,7 @@ func oggi(_ n: Int) -> [VideoProject] { (0..<n).map { i in var p = veri[i]; p.id
 var nuovo = veri[9]; nuovo.id = UUID(); nuovo.status = .rendered; nuovo.youtubeVideoId = nil; nuovo.createdAt = ora
 prova(g(nuovo, oggi(2)).livello == .bene, "terzo video del giorno: bene")
 prova(g(nuovo, oggi(3)).livello == .attento, "quarto del giorno: avviso")
-prova(!g(nuovo, oggi(6)).daSolo, "settimo del giorno: fermo")
+prova(g(nuovo, oggi(6)).daSolo && Originalita.valuta(nuovo, tutti: oggi(6) + [nuovo], adesso: ora, scelti: 7).livello == .bene, "settimo del giorno: avviso e basta; se l'hai scelto tu, niente")
 nuovo.publishAt = ora.addingTimeInterval(3 * 86_400)
 prova(g(nuovo, oggi(6)).daSolo, "stesso video programmato tra tre giorni: va")
 var ug = (0..<3).map { i in var p = veri[i]; p.look = .neon; p.lookVariant = 0; return p }
@@ -140,7 +140,7 @@ if CommandLine.arguments.count > 2 {     // contro il finto YouTube di finto_you
 }
 // ---- una sola decisione per tutte le strade: Regia.decidi, coi controlli presi dal video vero
 @MainActor func decisioni() {
-    let store = AppStore(); var k = canale; k.youtubeChannelId = "UC"; k.autopilot = true; k.decide = .lui; store.update(k)
+    let store = AppStore(); var k = canale; k.youtubeChannelId = "UC"; k.pilotaConcesso = true; k.autopilot = true; k.decide = .lui; store.update(k)
     var c = video("Perche' il mare e' salato", ["Il mare sembra acqua e basta, e invece nasconde sale.", "Ogni pioggia porta via dalle rocce un po' di sale.", "Segui il canale per il prossimo."], su: false)
     c.createdAt = Date(); c.factsChecked = true; c = store.girato(c)
     func sola(_ p: VideoProject) -> Regia.Esito { store.update(p); return store.decisione(p, .autopilota) }

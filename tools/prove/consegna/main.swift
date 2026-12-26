@@ -111,13 +111,13 @@ let doc = URL(fileURLWithPath: "/d"), cache = URL(fileURLWithPath: "/c")
 prova(Immagini.url("Miniature/a.jpg", documenti: doc, cache: cache)?.path == "/c/Miniature/a.jpg" && Immagini.url("Studio/a.jpg", documenti: doc, cache: cache)?.path == "/d/Studio/a.jpg" && Immagini.url("../x", documenti: doc, cache: cache) == nil, "dove stanno")
 
 // ---- orari del canale, e un canale salvato prima di questa versione
-prova(ScheduleStudy.tue(nil, [18, 12, 9]) == [18, 12, 9] && ScheduleStudy.tue([], [18]) == [18], "senza scelta decide lo studio")
-prova(ScheduleStudy.tue([9, 7, 99, 18], [18, 12, 9]) == [18, 9, 7], "solo le ore scelte")
+prova(ScheduleStudy.tue(nil, [18, 12, 9]) == [] && ScheduleStudy.tue([], [18]) == [], "senza scelta decide lo studio")
+prova(ScheduleStudy.tue([540, 420, 9999, 1110], [18, 12, 9]) == [1110, 540, 420], "solo le ore scelte")
 struct Vecchi: Decodable { var channels: [Channel] }
 if let ch0 = (try? Data(contentsOf: URL(fileURLWithPath: "tools/prove/aggiornamento/versioni/346d629/canaliai.json"))).flatMap({ try? JSONDecoder().decode(Vecchi.self, from: $0) })?.channels.first {
     var ch = ch0
-    prova(ch.oreUscita == nil && !ch.title.isEmpty, "canale vecchio si apre com'era")
-    ch.oreUscita = [7]
+    prova(ch.orariUscita == nil && !ch.title.isEmpty, "canale vecchio si apre com'era")
+    ch.orariUscita = [420]
     let q = ScheduleStudy.nextSlot(channel: ch, long: false, all: [])
     let tra3 = Calendar.current.date(byAdding: .day, value: 3, to: Date())!
     prova(Piano.ora(giorno: tra3, canale: ch, lungo: false, tutti: []).map { Calendar.current.component(.hour, from: $0) } == 7, "anche il piano usa le ore scelte")

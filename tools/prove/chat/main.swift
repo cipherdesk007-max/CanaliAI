@@ -89,7 +89,7 @@ await MainActor.run {
 @MainActor func ultimi() -> [String] { chat.messages.suffix(3).map(\.text) }
 @MainActor func scene() async {
     let ai = Channel(title: "AI Spiegata"), cucina = Channel(title: "Cucina Lampo")
-    store.channels = [ai, cucina]; store.pilotaFinto = true
+    store.channels = [ai, cucina].map { var c = $0; c.pilotaConcesso = true; return c }; store.pilotaFinto = true
     chat.collega(store); await ms(30)
     prova("una conversazione per canale piu' la generale", chat.conversazioni.map(\.titolo) == ["Generale", "AI Spiegata", "Cucina Lampo"])
 

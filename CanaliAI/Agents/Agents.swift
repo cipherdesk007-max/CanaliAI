@@ -185,7 +185,7 @@ struct AgentTeam {
         Canale: \(channel.title)
         Nicchia: \(channel.niche)
         Tono: \(channel.tone)
-        Lingua delle risposte: \(channel.language)\(channel.brief.map { "\nCosa vuole il proprietario del canale: \($0)" } ?? "")
+        Lingua delle risposte: \(channel.language)\(channel.briefPieno.map { "\nCosa vuole il proprietario del canale: \($0)" } ?? "")
         Argomenti gia' fatti (NON ripeterli e non fare varianti troppo simili): \(history.suffix(60).joined(separator: "; "))
         \(Self.performanceNote(performance))\(memory.trendingBlock)\(memory.lessonsBlock(.strategia))
 
@@ -211,7 +211,7 @@ struct AgentTeam {
         Esempio di risposta per un canale sull'intelligenza artificiale:
         {"topics": ["Come fa ChatGPT a scrivere: spiegato da zero", "Perche' l'AI a volte inventa le cose"]}
         """
-        let about = channel.niche + " " + (channel.brief ?? "")
+        let about = channel.niche + " " + (channel.briefPieno ?? "")
         func usable(_ text: String) -> [String]? {
             let fresh = ScriptParser.topics(text).filter { t in
                 !history.contains { ScriptParser.similar($0, t) }
@@ -221,7 +221,7 @@ struct AgentTeam {
         }
         let plain = """
         Canale: \(channel.title)
-        Nicchia: \(channel.niche)\(channel.brief.map { "\nCosa vuole il proprietario: \($0)" } ?? "")
+        Nicchia: \(channel.niche)\(channel.briefPieno.map { "\nCosa vuole il proprietario: \($0)" } ?? "")
         Gia' fatti, da non ripetere: \(history.suffix(20).joined(separator: "; "))
 
         Scrivi \(max(3, count)) argomenti nuovi per \(long ? "video lunghi" : "video brevi") di questo canale. Uno per riga, numerati, tra 5 e 12 parole, precisi e veri.
@@ -257,7 +257,7 @@ struct AgentTeam {
         let system = "Sei uno sceneggiatore di YouTube Shorts di successo. Scrivi testi da leggere ad alta voce: ritmo, frasi corte, nessuna parola inutile. " + Self.jsonOnly + "\n" + RuleBook.writerRules
         var prompt = """
         Argomento: \(topic)
-        Canale: \(channel.title) · nicchia: \(channel.niche) · tono: \(channel.tone) · lingua: \(channel.language)\(channel.brief.map { "\nCosa vuole il proprietario del canale: \($0)" } ?? "")
+        Canale: \(channel.title) · nicchia: \(channel.niche) · tono: \(channel.tone) · lingua: \(channel.language)\(channel.briefPieno.map { "\nCosa vuole il proprietario del canale: \($0)" } ?? "")
 
         Struttura (5-7 frasi, una per scena, 25-45 secondi in tutto):
         1. gancio: una domanda o un fatto sorprendente, max 12 parole
@@ -649,7 +649,7 @@ struct AgentTeam {
         Canale: \(channel.title)
         Nicchia: \(channel.niche)
         Tono: \(channel.tone) · lingua: \(channel.language)
-        \(channel.brief.map { "Cosa vuole il proprietario: \($0)\n" } ?? "")Video migliori del canale: \(bestTitles.prefix(5).joined(separator: "; "))
+        \(channel.briefPieno.map { "Cosa vuole il proprietario: \($0)\n" } ?? "")Video migliori del canale: \(bestTitles.prefix(5).joined(separator: "; "))
         Video che vanno forte nella nicchia: \(trending.prefix(5).joined(separator: "; "))
 
         Scrivi:
@@ -680,7 +680,7 @@ struct AgentTeam {
 /// qualcosa nel canale (nicchia, richieste, lezioni) si chiedono di nuovo.
 struct ScorteIdee {
     private var idee: [String: (quando: Date, lista: [String])] = [:]
-    static func chiave(_ c: Channel, lungo: Bool, lezioni: String) -> String { [c.id.uuidString, lungo ? "lungo" : "short", c.niche, c.tone, c.language, c.brief ?? "", lezioni].joined(separator: "\u{1}") }
+    static func chiave(_ c: Channel, lungo: Bool, lezioni: String) -> String { [c.id.uuidString, lungo ? "lungo" : "short", c.niche, c.tone, c.language, c.briefPieno ?? "", lezioni].joined(separator: "\u{1}") }
     mutating func metti(_ l: [String], _ chiave: String, adesso: Date = Date()) { idee[chiave] = l.isEmpty ? nil : (adesso, l) }
     /// La prossima idea che non somiglia a niente di gia' fatto.
     mutating func prendi(_ chiave: String, storia: [String], adesso: Date = Date()) -> String? {
