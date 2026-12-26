@@ -40,7 +40,7 @@ metti(q(5,'accende'),vetro(880,.2),-16,0,'un centimetro'); o=I[(5,'accende2')]['
 for k in range(16): metti(o+.12+1.05*(k/16)**.6,vetro(700+k*22,.12),-22,(k%5-2)/3,'')
 a=I[(6,'attraversa')]; metti(a['da'],aria(a['durata']+.9,900,5200,.12,.9,.3),-18,.1,'aria nel foro')
 metti(q(7,'spinge')+.1,tonfo(.35,64),-15,-.4,'spinta da sinistra'); metti(q(7,'spinge')+.1,tonfo(.35,64),-15,.4,'spinta da destra')
-c=I[(8,'carica')]; t=ar(int(1.2*SR)); metti(c['da'],(np.sin(2*np.pi*(58*t+4*np.sin(2*np.pi*1.7*t)/6))+.35*bp(R.normal(size=len(t)),160,420))*np.sin(np.pi*np.minimum(1,t/1.2))**1.2,-12,.2,'lastra sotto sforzo')
+c=I[(8,'carica')]; t=ar(int(1.2*SR)); metti(c['da'],(np.sin(2*np.pi*(58*t+4*np.sin(2*np.pi*1.7*t)/6))+.35*bp(R.normal(size=len(t)),160,420))*np.sin(np.pi*np.minimum(1,t/1.2))**1.2,-17,.2,'lastra sotto sforzo')
 metti(q(9,'incrina'),crepa(),-8,0,'crepa')
 metti(P[10],aria(1.3,250,3800,.04,1.),-15,.5,'aria che scappa'); metti(q(10,'carica')+.2,tonfo(.6,48),-9,-.1,'quella di mezzo regge')
 z=I[(11,'asciuga')]; metti(z['da'],aria(z['durata'],1200,4200,.8,1.3),-25,0,'umidita che esce')

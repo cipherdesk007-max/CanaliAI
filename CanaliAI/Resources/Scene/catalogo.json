@@ -1,6 +1,6 @@
 {
  "versione": 1,
- "impronta": "e8837d172502aacb",
+ "impronta": "8b90061bcf3e1946",
  "piani": {
   "intero": {
    "copre": 0.25
@@ -602,7 +602,7 @@
      }
     },
     "foro": {
-     "dice": "il foro nella lastra",
+     "dice": "il foro nella lastra: un anello di luce lo indica",
      "eventi": {
       "avvicina": {},
       "allontana": {},
@@ -712,7 +712,15 @@
     "cella": {
      "dice": "un centimetro quadrato di lastra",
      "eventi": {
-      "accende": {}
+      "accende": {
+       "peso": {
+        "tipo": "numero",
+        "min": 1,
+        "max": 5000,
+        "unita": "g",
+        "facoltativo": true
+       }
+      }
      }
     },
     "griglia": {
@@ -865,10 +873,36 @@
       "sorvola": {},
       "accende": {}
      }
+    },
+    "cabina": {
+     "dice": "la cabina tagliata a meta', con i sedili",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "riempie": {
+       "livello": {
+        "tipo": "numero",
+        "min": 0,
+        "max": 1,
+        "predefinito": 1,
+        "unita": ""
+       }
+      }
+     }
     }
    },
-   "stati": {},
+   "stati": {
+    "aria_cabina": {
+     "tipo": "numero",
+     "min": 0,
+     "max": 1,
+     "predefinito": 0,
+     "unita": ""
+    }
+   },
    "piani": [
+    "intero",
     "medio",
     "panorama"
    ],
@@ -879,16 +913,17 @@
    },
    "ancore": [
     "fusoliera",
-    "finestrini"
+    "finestrini",
+    "cabina"
    ],
    "misure": {},
    "esagera": {},
    "non_sa": [
     "ali e motori",
     "decollo",
-    "interno della cabina"
+    "persone a bordo"
    ],
-   "dice": "un tratto di fusoliera visto da fuori",
+   "dice": "un tratto di fusoliera, da fuori o tagliato a meta' per vedere la cabina",
    "parole": [
     "aereo",
     "cabina",
@@ -896,7 +931,214 @@
    ],
    "scheda_visiva": {
     "semplificato": [
-     "fusoliera senza ali ne' coda"
+     "fusoliera senza ali ne' coda",
+     "i granelli sono un segno dell'aria, non molecole in scala"
+    ],
+    "fonti": [],
+    "controllata": null
+   }
+  },
+  "superficie_che_si_increspa": {
+   "stato": "pronto",
+   "unita": "cm",
+   "scala_vera": true,
+   "tinta_su": "nervo, vasi o forza nominati",
+   "parametri": {
+    "coppia": {
+     "tipo": "si_no",
+     "predefinito": false
+    }
+   },
+   "modelli": {},
+   "parti": {
+    "insieme": {
+     "dice": "la punta del dito",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {}
+     }
+    },
+    "pelle": {
+     "dice": "la pelle del polpastrello",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "increspa": {},
+      "spiana": {},
+      "accende": {}
+     }
+    },
+    "polpa": {
+     "dice": "il cuscinetto morbido sotto la pelle",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "svuota": {
+       "livello": {
+        "tipo": "numero",
+        "min": 0,
+        "max": 1,
+        "predefinito": 0,
+        "unita": ""
+       }
+      },
+      "riempie": {
+       "livello": {
+        "tipo": "numero",
+        "min": 0,
+        "max": 1,
+        "predefinito": 1,
+        "unita": ""
+       }
+      }
+     }
+    },
+    "vasi": {
+     "dice": "i vasi sanguigni",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "stringe": {},
+      "accende": {}
+     }
+    },
+    "nervo": {
+     "dice": "il nervo che va alla punta",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "accende": {},
+      "batte": {},
+      "cede": {}
+     }
+    },
+    "acqua": {
+     "dice": "l'acqua intorno",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "immerge": {},
+      "spinge": {}
+     }
+    },
+    "forza": {
+     "dice": "quanto si stringe un oggetto bagnato",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "carica": {
+       "sforzo": {
+        "tipo": "numero",
+        "min": 0,
+        "max": 1,
+        "predefinito": 1,
+        "unita": ""
+       }
+      },
+      "scarica": {}
+     }
+    }
+   },
+   "stati": {
+    "pieghe": {
+     "tipo": "numero",
+     "min": 0,
+     "max": 1,
+     "predefinito": 0,
+     "unita": ""
+    },
+    "polpa": {
+     "tipo": "numero",
+     "min": 0,
+     "max": 1,
+     "predefinito": 1,
+     "unita": ""
+    },
+    "vasi": {
+     "tipo": "numero",
+     "min": 0,
+     "max": 1,
+     "predefinito": 1,
+     "unita": ""
+    },
+    "acqua": {
+     "tipo": "numero",
+     "min": 0,
+     "max": 1,
+     "predefinito": 0,
+     "unita": ""
+    },
+    "trasparente": {
+     "tipo": "numero",
+     "min": 0,
+     "max": 1,
+     "predefinito": 0,
+     "unita": ""
+    },
+    "oggetto": {
+     "tipo": "numero",
+     "min": 0,
+     "max": 1,
+     "predefinito": 0,
+     "unita": ""
+    }
+   },
+   "piani": [
+    "intero",
+    "medio",
+    "macro",
+    "sezione"
+   ],
+   "ambienti": {
+    "vuoto": [
+     "studio_nero",
+     "studio_freddo",
+     "studio_caldo"
+    ]
+   },
+   "ancore": [
+    "insieme",
+    "pelle",
+    "polpa",
+    "vasi",
+    "nervo",
+    "acqua",
+    "forza"
+   ],
+   "misure": {
+    "insieme": {
+     "unita": "cm",
+     "decimali": 1
+    }
+   },
+   "esagera": {},
+   "non_sa": [
+    "mani intere e persone",
+    "il fondo del bicchiere o altri oggetti",
+    "tagli e ferite veri"
+   ],
+   "dice": "la punta di un dito: pelle che si riempie di pieghe, strati, vasi, nervo",
+   "parole": [
+    "dita",
+    "dito",
+    "pieghe",
+    "raggrinziscono",
+    "polpastrello",
+    "pelle",
+    "rughe"
+   ],
+   "scheda_visiva": {
+    "semplificato": [
+     "pieghe un poco piu profonde del vero",
+     "pochi vasi e un solo nervo, ingranditi",
+     "colori della polpa scelti per distinguere gli strati"
     ],
     "fonti": [],
     "controllata": null

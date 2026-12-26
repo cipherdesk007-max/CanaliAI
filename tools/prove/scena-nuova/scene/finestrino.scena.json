@@ -211,7 +211,7 @@
      "detto": "Quella che tocchi tu serve solo contro i graffi.",
      "fatti": [],
      "sottotitoli": [
-      "Quella che tocchi tu",
+      "Quella che *tocchi* tu",
       "serve solo",
       "contro i *graffi*."
      ],
@@ -259,7 +259,7 @@
      "sottotitoli": [
       "Ma lassù la cabina",
       "è piena d'*aria*,",
-      "e fuori",
+      "e *fuori*",
       "ce n'è *molta meno*."
      ],
      "immagini": [
@@ -267,17 +267,17 @@
        "id": "I5",
        "parola": "piena",
        "volta": 1,
-       "parte": "aereo.finestrini",
-       "evento": "accende",
+       "parte": "aereo.cabina",
+       "evento": "riempie",
        "argomenti": {},
-       "prima": "finestrini spenti",
-       "dopo": "dietro ogni finestrino c'è aria",
+       "prima": "cabina tagliata a meta', vuota",
+       "dopo": "aria fitta dentro, rada fuori",
        "taglio": "frase",
        "vista": {
-        "piano": "panorama",
+        "piano": "intero",
         "ambiente": "luogo",
         "lato": "tre_quarti",
-        "mossa": "scorre"
+        "mossa": "entra"
        },
        "nascondi": [],
        "insieme": [],
@@ -305,8 +305,7 @@
         "mossa": "entra"
        },
        "nascondi": [
-        "finestrino.lastra.graffi",
-        "finestrino.lastra.mezzo"
+        "finestrino.lastra.graffi"
        ],
        "insieme": [],
        "etichette": [
@@ -344,10 +343,10 @@
        "parte": "finestrino.aria.dentro",
        "evento": "spinge",
        "argomenti": {
-        "su": "lastra.esterna"
+        "su": "lastra.mezzo"
        },
        "prima": "aria ferma",
-       "dopo": "preme sulla lastra",
+       "dopo": "preme sulla lastra, che si accende",
        "taglio": "no",
        "vista": {
         "piano": "sezione",
@@ -356,8 +355,7 @@
         "mossa": "entra"
        },
        "nascondi": [
-        "finestrino.lastra.graffi",
-        "finestrino.lastra.mezzo"
+        "finestrino.lastra.graffi"
        ],
        "insieme": [],
        "etichette": [],
@@ -369,9 +367,11 @@
        "volta": 1,
        "parte": "finestrino.cella",
        "evento": "accende",
-       "argomenti": {},
-       "prima": "un quadratino vuoto",
-       "dopo": "una freccia lo preme",
+       "argomenti": {
+        "peso": 500
+       },
+       "prima": "un centimetro quadrato inciso nel vetro",
+       "dopo": "un peso da mezzo chilo li sopra",
        "taglio": "parola",
        "taglio_parola": "più",
        "vista": {
@@ -380,10 +380,7 @@
         "lato": "tre_quarti",
         "mossa": "entra"
        },
-       "nascondi": [
-        "finestrino.lastra.graffi",
-        "finestrino.lastra.mezzo"
-       ],
+       "nascondi": [],
        "insieme": [],
        "etichette": [
         {
@@ -403,8 +400,8 @@
        "evento": "conta",
        "argomenti": {},
        "prima": "uno solo",
-       "dopo": "tutti quanti",
-       "taglio": "no",
+       "dopo": "tutti: la lastra intera sotto le frecce",
+       "taglio": "parola",
        "vista": {
         "piano": "intero",
         "ambiente": "vuoto",
@@ -413,7 +410,7 @@
        },
        "nascondi": [
         "finestrino.lastra.graffi",
-        "finestrino.lastra.mezzo"
+        "finestrino.lastra.esterna"
        ],
        "insieme": [],
        "etichette": [],
@@ -443,6 +440,34 @@
      "immagini": [
       {
        "id": "I10",
+       "parola": "mezzo",
+       "volta": 1,
+       "parte": "finestrino.foro",
+       "evento": "accende",
+       "argomenti": {},
+       "prima": "lastra di mezzo sotto sforzo",
+       "dopo": "un anello mostra il foro",
+       "taglio": "frase",
+       "vista": {
+        "piano": "macro",
+        "ambiente": "vuoto",
+        "lato": "fianco",
+        "mossa": "entra"
+       },
+       "nascondi": [
+        "finestrino.lastra.graffi"
+       ],
+       "insieme": [],
+       "etichette": [
+        {
+         "ancora": "finestrino.foro",
+         "testo": "foro"
+        }
+       ],
+       "misura": null
+      },
+      {
+       "id": "I11",
        "parola": "passare",
        "volta": 1,
        "parte": "finestrino.aria.dentro",
@@ -451,8 +476,8 @@
         "attraverso": "foro"
        },
        "prima": "intercapedine vuota",
-       "dopo": "si riempie dal foro",
-       "taglio": "frase",
+       "dopo": "si riempie passando dal foro",
+       "taglio": "no",
        "vista": {
         "piano": "macro",
         "ambiente": "vuoto",
@@ -489,7 +514,7 @@
      ],
      "immagini": [
       {
-       "id": "I11",
+       "id": "I12",
        "parola": "uguale",
        "volta": 1,
        "parte": "finestrino.aria.intercapedine",
@@ -498,11 +523,11 @@
         "su": "lastra.mezzo",
         "contro": "aria.dentro"
        },
-       "prima": "nessuna freccia",
-       "dopo": "frecce uguali sui due lati",
+       "prima": "spinta da un lato solo",
+       "dopo": "spinte uguali: la lastra si spegne",
        "taglio": "frase",
        "vista": {
-        "piano": "sezione",
+        "piano": "macro",
         "ambiente": "vuoto",
         "lato": "fianco",
         "mossa": "gira"
@@ -515,17 +540,17 @@
        "misura": null
       },
       {
-       "id": "I12",
+       "id": "I13",
        "parola": "riposa",
        "volta": 1,
        "parte": "finestrino.lastra.mezzo",
        "evento": "scarica",
        "argomenti": {},
-       "prima": "accesa dallo sforzo",
-       "dopo": "torna grigia: riposa",
+       "prima": "vetro ormai grigio",
+       "dopo": "vetro limpido e fermo",
        "taglio": "no",
        "vista": {
-        "piano": "sezione",
+        "piano": "macro",
         "ambiente": "vuoto",
         "lato": "fianco",
         "mossa": "gira"
@@ -559,7 +584,7 @@
      ],
      "immagini": [
       {
-       "id": "I13",
+       "id": "I14",
        "parola": "spinta",
        "volta": 1,
        "parte": "finestrino.lastra.esterna",
@@ -598,7 +623,7 @@
      ],
      "immagini": [
       {
-       "id": "I14",
+       "id": "I15",
        "parola": "rompe",
        "volta": 1,
        "parte": "finestrino.lastra.esterna",
@@ -621,7 +646,7 @@
        "misura": null
       },
       {
-       "id": "I15",
+       "id": "I16",
        "parola": "mezzo",
        "volta": 1,
        "parte": "finestrino.lastra.mezzo",
@@ -686,7 +711,7 @@
      ],
      "immagini": [
       {
-       "id": "I16",
+       "id": "I17",
        "parola": "esce",
        "volta": 1,
        "parte": "finestrino.appannamento",
@@ -721,7 +746,7 @@
      ],
      "immagini": [
       {
-       "id": "I17",
+       "id": "I18",
        "parola": "serve",
        "volta": 1,
        "parte": "finestrino.insieme",
@@ -742,7 +767,7 @@
        "misura": null
       },
       {
-       "id": "I18",
+       "id": "I19",
        "parola": "riserva",
        "volta": 1,
        "parte": "finestrino.insieme",
