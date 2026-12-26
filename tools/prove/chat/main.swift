@@ -198,7 +198,9 @@ await MainActor.run {
     prova("schede del duello: scritto e girato", chat.messages.di(cucina.id).compactMap(\.attivita).suffix(2).map(\.stato) == [.fatta, .fatta] && testi(cucina.id).last!.contains("Pronto da pubblicare") && testi(cucina.id).last!.contains("fantasia"), testi(cucina.id).suffix(2))
 
     // il browser lavora: un'istruzione va a lui, un video chiesto intanto va in coda e parte dopo
+    UserDefaults.standard.set(true, forKey: "webResearch")   // con Internet spento non si naviga (Permessi.swift)
     chat.invia("naviga su esempio.it", store: store); _ = await finche { AgentBrowser.shared.acting }
+    UserDefaults.standard.set(false, forKey: "webResearch")
     chat.invia("apri il secondo risultato", store: store); chat.invia("fai un video: un robot contro un drago", store: store)
     prova("istruzione al browser subito, il duello aspetta", AgentBrowser.shared.dette == ["apri il secondo risultato"] && chat.coda.map(\.testo) == ["fai un video: un robot contro un drago"])
     chat.apriConversazione(ai.id); chat.invia("clicca qui", store: store)

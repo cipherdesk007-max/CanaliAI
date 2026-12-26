@@ -64,7 +64,9 @@ import Foundation
     r = await dico("domani fai uno short sulle volpi"); await calma(); prova("ordine con un giorno: piano", store.channel(a.id)?.piano?.contains { $0.testo == "Volpi" } == true, r)
 
     // il browser lavora: le sue istruzioni a lui, il resto all'app
+    UserDefaults.standard.set(true, forKey: "webResearch")   // con Internet spento non si naviga (Permessi.swift)
     chat.invia("naviga su esempio.it", store: store); for _ in 0..<400 where !B.acting { try? await Task.sleep(nanoseconds: 5_000_000) }
+    UserDefaults.standard.set(false, forKey: "webResearch")
     B.dette = []
     chat.invia("apri il secondo risultato", store: store); chat.invia("mostrami il piano", store: store); chat.invia("fai tutto tu", store: store); chat.invia("metti le copertine a tutti i video", store: store)
     prova("browser: solo le sue istruzioni", B.dette == ["apri il secondo risultato"] && chat.coda.count == 3, (B.dette, chat.coda.map(\.testo)))
