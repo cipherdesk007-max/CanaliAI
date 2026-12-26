@@ -14,6 +14,7 @@ const ser = new XMLSerializer(), attr = (s) => String(s || '').replace(/&/g, '&a
 let testa = '', ultimoSvg = '', img = null;
 /** Ridisegna il livello dei testi solo se e' cambiato. true = cambiato. Il disegno e' vettoriale: nitido alla misura finale. */
 async function testi(cx) {
+  if (window.__video) return false;                       // giro nuovo (scena.json): le scritte le disegna gia' la scena nel suo canvas
   const de = document.documentElement, w = innerWidth, h = innerHeight;
   if (!testa) testa = `<style>${document.querySelector('style').textContent.replace(/&/g, '&amp;').replace(/</g, '&lt;')} html, body { background: none !important; }</style>`;
   const dentro = ['scrim', 'labels', 'title', 'big', 'caption'].map((i) => $(i)).filter((e) => e && e.style.opacity !== '0' && e.childNodes.length + (e.id === 'scrim')).map((e) => ser.serializeToString(e)).join('');
@@ -74,11 +75,12 @@ function motore() {
   if (M) return M;
   const scena = document.querySelector('canvas'), W = scena.width, H = scena.height, t = document.createElement('canvas'); t.width = W; t.height = H;
   if (W % 4 || H % 2) throw new Error(`misure non valide ${W}x${H}`);
-  return M = { scena, W, H, cx: t.getContext('2d'), u: unione(W, H), pr: $('progress') };
+  return M = { scena, W, H, cx: t.getContext('2d'), u: unione(W, H), pr: $('progress') };   // `pr` manca negli Short del giro nuovo: niente barra
 }
 async function fotogramma(i) {
   const m = motore(); window.seek(i / FPS);
-  const cambiati = await testi(m.cx), r = m.pr.getBoundingClientRect(), k = m.W / innerWidth;
+  const cambiati = await testi(m.cx); if (!m.pr) return m.u.avvia(m.scena, m.cx.canvas, cambiati, [0, 0, 0, 0], [0, 0]);
+  const r = m.pr.getBoundingClientRect(), k = m.W / innerWidth;
   return m.u.avvia(m.scena, m.cx.canvas, cambiati, m.barra ??= colore(getComputedStyle(m.pr).backgroundColor), [r.width * k, r.height * k]);
 }
 const CODEC = { codec: 'avc1.640028', framerate: FPS, bitrate: 12e6, bitrateMode: 'variable', latencyMode: 'quality', avc: { format: 'annexb' } };
@@ -104,7 +106,7 @@ async function pezzo(da, a, via) {
 /** Un fotogramma in JPEG (miniatura e anteprima), largo `w` pixel. */
 async function foto(i, w, q) {
   const m = motore(); window.seek(i / FPS); await testi(m.cx); const c = document.createElement('canvas'); c.width = w; c.height = Math.round(w * m.H / m.W); const x = c.getContext('2d');
-  x.drawImage(m.scena, 0, 0, c.width, c.height); x.drawImage(m.cx.canvas, 0, 0, c.width, c.height); const r = m.pr.getBoundingClientRect(), k = c.width / innerWidth; x.fillStyle = getComputedStyle(m.pr).backgroundColor; x.fillRect(0, 0, r.width * k, r.height * k);
+  x.drawImage(m.scena, 0, 0, c.width, c.height); x.drawImage(m.cx.canvas, 0, 0, c.width, c.height); if (!m.pr) return c.toDataURL('image/jpeg', q).split(',')[1]; const r = m.pr.getBoundingClientRect(), k = c.width / innerWidth; x.fillStyle = getComputedStyle(m.pr).backgroundColor; x.fillRect(0, 0, r.width * k, r.height * k);
   return c.toDataURL('image/jpeg', q).split(',')[1];
 }
 async function capacita() {

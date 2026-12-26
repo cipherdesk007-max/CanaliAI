@@ -37,16 +37,24 @@ class Insieme(Base):
             (d / "elenco.json").write_text(json.dumps(voci))
         return i
 
-    def video(self, atti=4, **altro):
+    def video(self, atti=4, file=None, giro=None, **altro):
         i = str(uuid.uuid4()).upper()
         lav = {"v": 1, "id": i, "titolo": "Il mare", "formato": "vertical", "scena": self.scena(), "campioni": 8, "quadri": atti * 90,
                "spec": {"seed": 7, "palette": {}, "campoNuovo": {"x": [1, 2]}, "shots": [{"style": "reveal", "hero": "sphere", "duration": 3, "caption": "È salato"}] * atti},
-               "rms": [0.5] * atti * 180, "basso": [], "atti": [{"n": n, "da": n * 90, "a": n * 90 + 90, "passo": 1} for n in range(atti)]} | altro
+               "rms": [0.5] * atti * 180, "basso": [], "atti": [{"n": n, "da": n * 90, "a": n * 90 + 90, "passo": 1} for n in range(atti)]} | altro | (giro or {})
         t = self.at / f".{i}"
         t.mkdir(parents=True)
         (t / "lavoro.json").write_text(json.dumps(lav))
+        for n, x in (file or {}).items():
+            (t / n).write_bytes(x)
         t.rename(self.at / i)
         return i
+
+    def giro(self, atti=4, sha=SHA, tempi=b'{"versione": 1, "durata": 12.000000000000002}', **altro):
+        """Uno Short del giro nuovo, come lo mette sul cavo LavoriInsieme.swift: niente spec, scena.json e tempi.json accanto."""
+        scena = '{"versione": 1, "atti": [], "titolo": "Perché è salato"}'.encode()
+        dati = {"spec": None, "rms": [], "giro": {"scena": SHA(scena), "tempi": sha(tempi)}, "atti": [{"n": n, "da": n * 90, "a": n * 90 + 90, "passo": 1, "id": f"A{n + 1}"} for n in range(atti)]}
+        return self.video(atti, {"scena.json": scena, "tempi.json": tempi, "correzioni.json": b"{}"}, dati, **altro)
 
     def elenco(self, *lista, attivo=None):
         self.rev += 1
@@ -162,6 +170,26 @@ class Insieme(Base):
         self.finto(pausa=0.02); self.parti()
         self.aspetta(self.arrivato(i, 2), "riprende da solo", 40); self.aspetta(self.arrivato(i, 3), "il primo c'e'")
         self.assertEqual(self.disegnati().count(f"{i}/3"), 1, "quello finito resta")
+
+    def test_giro_nuovo(self):
+        self.finto(pausa=0.3); self.cavo(collegato=True); self.parti()
+        p = self.aspetta(lambda: (self.lm / "mac.json").exists() and json.loads((self.lm / "mac.json").read_text()), "Mac presente")
+        self.assertIs(p["atti"]["giro"], True, "dice di saperlo fare")
+        i, rotto, brutto = self.giro(), self.giro(sha=lambda x: "0" * 64), self.giro(tempi=b"[1, 2")
+        r = self.elenco((i, 3), (i, 2), (rotto, 1), (brutto, 0))
+        self.aspetta(self.corso(i, 3), "disegna")
+        self.cavo(collegato=False)                                      # cavo staccato a meta' atto
+        self.aspetta(lambda: len(self.disegnati()) >= 2, "il Mac continua", 40)
+        self.elenco((i, 2), (rotto, 1), (brutto, 0))                    # il 3 se l'e' ripreso il telefono
+        self.cavo(collegato=True)
+        self.aspetta(self.arrivato(i, 2), "consegna al ritorno", 40)
+        self.assertFalse(self.arrivato(i, 3)(), "quello del telefono non si manda")
+        g = self.aspetta(lambda: len(self.stato_atti().get("guasti", [])) == 2 and self.stato_atti()["guasti"], "gli altri li fa il telefono")
+        self.assertEqual({x["id"]: x["perche"] for x in g}, {rotto: "tempi.json rovinato o mancante", brutto: "tempi.json scritto male"})
+        self.assertEqual(self.disegnati(), [f"{i}/3", f"{i}/2"], "niente rifatto, niente disegnato da file rovinati")
+        d = self.home / "studio/atti" / i
+        self.assertEqual(json.loads((d / "tempi.json").read_text())["durata"], 12.000000000000002, "stessi numeri del telefono")
+        self.assertEqual([a["id"] for a in json.loads((d / "lavoro.json").read_text())["atti"]], ["A1", "A2", "A3", "A4"])
 
     def test_lavori_non_validi(self):
         self.cavo(collegato=True); self.parti()
