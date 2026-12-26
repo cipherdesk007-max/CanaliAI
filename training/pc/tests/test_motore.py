@@ -15,6 +15,10 @@ def es(testo, risposta="Va bene."):
                                     {"role": "assistant", "content": risposta}]}, ensure_ascii=False)
 
 
+PRIMI = 29       # sotto a questi, più uno, il primo addestramento non parte (dati.MINIMO = 30)
+DUEB, QUATTROB = "mlx-community/Qwen3.5-2B-4bit", "mlx-community/Qwen3.5-4B-MLX-4bit"
+
+
 class Prova(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -28,6 +32,7 @@ class Prova(unittest.TestCase):
                 (d / "canaliai.json").write_text("{}")
         os.utime(vecchia / "canaliai.json", (1e9, 1e9))
         self.finto(pausa=0.05)
+        self.usa(DUEB)
         self.cavo(collegato=False)
         with socket.socket() as s:
             s.bind(("127.0.0.1", 0))
@@ -42,6 +47,7 @@ class Prova(unittest.TestCase):
 
     # ---- attrezzi
     def finto(self, **k): (self.home / "finto.json").write_text(json.dumps(k))
+    def usa(self, repo, modello="base"): (self.docs / "canaliai-app-stato.json").write_text(json.dumps({"v": 1, "modello": modello, "modello_base": repo}))
     def cavo(self, **k): (self.disco.parent / "cavo.json").write_text(json.dumps(k))
 
     def accendi(self, **env):
@@ -72,7 +78,8 @@ class Prova(unittest.TestCase):
             time.sleep(0.2)
         self.fail(f"mai successo: {nome}\n" + (self.home / "uscita.txt").read_text()[-3000:])
 
-    def esempi(self, n, da=0):
+    def esempi(self, n, da=0, primi=PRIMI):
+        da += primi
         corpo = "".join(es(f"domanda {i}") + "\n" for i in range(da + n)).encode()
         (self.docs / "canaliai-training.jsonl").write_bytes(corpo)
         (self.docs / "canaliai-training.json").write_text(json.dumps({"v": 1, "righe": da + n, "sha256": hashlib.sha256(corpo).hexdigest()}))
@@ -98,16 +105,22 @@ class Prova(unittest.TestCase):
         return s
 
     # ---- prove
-    def test_01_prima_volta_senza_novita(self):
+    def test_01_prima_volta_pochi_esempi(self):
         self.accendi()
         self.assertFalse(self.gui()["iphone"]["collegato"])
-        self.cavo(collegato=True)
-        self.aspetta(self.fase("fatto"), "stato scritto")
-        time.sleep(3)
-        self.assertEqual(self.consegnati(), [], "il modello iniziale è già nell'app: non si copia")
-        self.assertEqual(self.righe("addestro"), 0)
-        s = self.stato()
-        self.assertEqual((s["v"], s["esempi"]), (2, 109))
+        self.assertIn("collega il cavo", self.gui()["addestramento"]["testo"])
+        self.esempi(12, primi=0); self.cavo(collegato=True)
+        self.aspetta(lambda: "ne mancano 18" in self.stato().get("dettaglio", ""), "dice quanti ne mancano")
+        self.assertFalse(self.tocca("addestra")["ok"])
+        self.assertFalse(self.tocca("esame")["ok"])
+        (self.docs / "canaliai-richiesta.json").write_text(json.dumps({"id": "P", "azione": "addestra", "completo": False}))
+        self.aspetta(lambda: self.stato().get("id") == "P" and self.stato()["fase"] == "niente", "lo dice anche all'app")
+        time.sleep(2)
+        self.assertEqual((self.consegnati(), self.partenze()), ([], 0))
+        s, g = self.stato(), self.gui()
+        self.assertEqual((s["v"], s.get("esempi"), s.get("modello")), (2, None, None))
+        self.assertEqual((g["addestramento"]["puo"], g["addestramento"]["mancano"], g["modello"]["c_e"]), (False, 18, False))
+        self.assertEqual([f["nome"] for f in g["file"]], ["canaliai-training.jsonl"], "nessun esempio del programma")
         self.assertFalse((self.disco / "Documents/Data/Application/B2/Documents/canaliai-pc-stato.json").exists())
 
     def test_02_dati_nuovi_poi_niente_poi_altri(self):
@@ -115,24 +128,25 @@ class Prova(unittest.TestCase):
         self.aspetta(self.consegnati, "adattatore consegnato")
         self.aspetta(self.fase("fatto"), "fatto")
         nome = self.consegnati()[0]
-        self.assertEqual(self.buono(nome)["esempi"], 115)
+        s = self.buono(nome)
+        self.assertEqual((s["esempi"], s["origine"], "iniziale" in s), (30, "utente", False), "35 esempi, 5 di controllo")
         self.assertEqual(self.stato()["modello"], nome)
         time.sleep(4)
         self.assertEqual((self.consegnati(), self.righe("parto da")), ([nome], 0))   # niente di nuovo: non rifa'
         self.esempi(5, da=6)
         self.aspetta(lambda: len(self.consegnati()) == 2, "secondo adattatore")
-        self.assertEqual(self.buono(self.consegnati()[1])["esempi"], 120)
+        self.assertEqual(self.buono(self.consegnati()[1])["esempi"], 35)
         self.assertEqual(self.gui()["modello"]["precedente"], nome)
         self.assertTrue(self.tocca("indietro")["ok"])
         self.aspetta(lambda: len(self.consegnati()) == 2 and nome not in self.consegnati(), "modello di prima rimesso")
         s = self.buono(self.consegnati()[1])
-        self.assertEqual((s["ripristino"], s["esempi"]), (nome, 115))
+        self.assertEqual((s["ripristino"], s["esempi"]), (nome, 30))
         self.assertEqual(s["id"], json.loads((self.home / "modelli/adattatori" / s["nome"] / "mlx/canaliai.json").read_text())["id"])
         time.sleep(2)
         self.assertEqual(self.gui()["nuovi"], 0, "dopo il ritorno non deve riaddestrare da solo")
 
     def test_03_staccato_durante_addestramento(self):
-        self.finto(pausa=0.6); self.esempi(5); self.cavo(collegato=True); self.accendi()
+        self.finto(pausa=0.1); self.esempi(5); self.cavo(collegato=True); self.accendi()
         self.aspetta(self.fase("addestro"), "addestro")
         self.cavo(collegato=False)
         self.aspetta(lambda: not self.gui()["iphone"]["collegato"], "staccato")
@@ -182,7 +196,7 @@ class Prova(unittest.TestCase):
         self.aspetta(lambda: self.stato().get("id") == "R2" and self.stato()["fase"] == "niente", "niente di nuovo")
         (self.docs / "canaliai-richiesta.json").write_text(json.dumps({"id": "R3", "azione": "addestra", "completo": True}))
         self.aspetta(lambda: len(self.consegnati()) == 2, "da zero")
-        self.assertEqual(self.buono(self.consegnati()[1])["esempi"], 110, "da zero: 109 di partenza + 1 tuo")
+        self.assertEqual(self.buono(self.consegnati()[1])["esempi"], 25, "da zero: 30 esempi tuoi, 5 di controllo")
 
     def test_07_errore_non_insiste(self):
         self.finto(pausa=0, errore="disco rotto"); self.esempi(5); self.cavo(collegato=True); self.accendi()
@@ -199,28 +213,33 @@ class Prova(unittest.TestCase):
         self.aspetta(self.fase("errore"), "scartato")
         self.assertIn("peggio", self.stato()["dettaglio"])
         time.sleep(3)
-        self.assertEqual((self.consegnati(), self.gui()["modello"]["iniziale"]), ([], True))
+        self.assertEqual((self.consegnati(), self.gui()["modello"]["c_e"]), ([], False))
+        self.assertIn("il modello base", self.stato()["dettaglio"])
 
     def test_09_regole_file_e_protezioni(self):
-        self.esempi(2); self.cavo(collegato=True); self.accendi()
+        self.esempi(5); self.usa(QUATTROB); self.cavo(collegato=True); self.accendi()
         self.assertTrue(self.tocca("regole", regole=[{"testo": "Niente neon.", "attiva": True}, {"testo": "Spenta", "attiva": False}])["ok"])
         r = self.aspetta(lambda: (self.docs / "canaliai-regole.json").exists() and json.loads((self.docs / "canaliai-regole.json").read_text()), "regole")
         self.assertEqual(r["regole"], ["Niente neon."])
         self.assertTrue(r["testo"].startswith("REGOLE DELL'UTENTE") and r["testo"].endswith("\n- Niente neon."))
         self.assertFalse(self.tocca("regole", regole=[{"testo": "x" * 700}])["ok"])
-        self.aspetta(lambda: self.gui()["nuovi"] == 2, "esempi letti")
+        self.aspetta(lambda: self.gui()["nuovi"] == 34, "esempi letti")
         self.assertTrue(self.tocca("file", nome="canaliai-training.jsonl", usa=False)["ok"])
         self.assertEqual(self.gui()["nuovi"], 0)
         self.assertFalse(self.tocca("file", nome="../regole.json", usa=False)["ok"])
-        self.assertFalse(self.tocca("file", nome="seed-valid.jsonl", usa=False)["ok"])
+        self.assertFalse(self.tocca("file", nome="controllo-valid.jsonl", usa=False)["ok"])
+        self.finto(pausa=0.5); self.usa(DUEB)
+        self.aspetta(lambda: self.gui()["addestramento"].get("codice") == "esempi", "file spento: esempi pochi")
         self.tocca("file", nome="canaliai-training.jsonl", usa=True)
-        self.finto(pausa=0.5)
         self.assertTrue(self.tocca("addestra")["ok"])
         righe = self.aspetta(lambda: (self.home / "lavoro/esempi.jsonl").exists() and (self.home / "lavoro/esempi.jsonl").read_text().splitlines(), "lavoro")
-        mie = [x for x in righe if '"domanda 0"' in x or '"domanda 1"' in x]
-        self.assertEqual((len(mie), all("Niente neon." in x for x in mie)), (4, True))
-        self.assertFalse(any("Niente neon." in x for x in righe if x not in mie), "il ripasso resta com'era")
-        self.assertEqual(self.http("/gui/esempi?nome=canaliai-training.jsonl")["totale"], 2)
+        self.assertEqual((len(righe), all("Niente neon." in x for x in righe)), (58, True), "29 esempi, due passate")
+        controllo = (self.home / "dati/controllo-valid.jsonl").read_text().splitlines()
+        self.assertEqual((len(controllo), any("Niente neon." in x for x in controllo)), (5, False))
+        domande = lambda l: {json.loads(x)["messages"][1]["content"] for x in l}
+        self.assertFalse(domande(controllo) & domande(righe), "quelli di controllo non si imparano")
+        self.assertEqual(domande(controllo) | domande(righe), {f"domanda {i}" for i in range(34)}, "solo esempi dell'utente")
+        self.assertEqual(self.http("/gui/esempi?nome=canaliai-training.jsonl")["totale"], 34)
         for via, dati, h in (("/gui/stato", None, {"Host": "sito.it"}), ("/gui/azione/ferma", b"{}", {}),
                              ("/gui/azione/ferma", b"{}", {"X-CanaliAI-GUI": "1", "Origin": "https://sito.it"})):
             with self.assertRaises(urllib.error.HTTPError) as e:
@@ -228,7 +247,7 @@ class Prova(unittest.TestCase):
             self.assertEqual(e.exception.code, 403)
 
     def test_10_pausa_e_riprendi(self):
-        self.finto(pausa=0.5); self.esempi(5); self.accendi(); self.cavo(collegato=True)
+        self.finto(pausa=0.2); self.esempi(5); self.accendi(); self.cavo(collegato=True)
         self.aspetta(lambda: (self.gui()["lavoro"].get("passo") or 0) >= 2, "in corso")
         self.tocca("ferma")
         self.aspetta(self.fase("pausa"), "pausa")
@@ -270,6 +289,12 @@ class Prova(unittest.TestCase):
         self.assertIn("già acceso", r.stderr)
         self.tocca("pacchetto")
         with zipfile.ZipFile(self.home / "CanaliAI-per-Claude.zip") as z:
+            self.assertEqual(z.namelist(), ["risultato.txt"], "senza addestramenti c'è solo il testo")
+        self.assertIn("ancora nessuno", (self.home / "risultati/ultimo-risultato.txt").read_text())
+        self.esempi(5); self.cavo(collegato=True)
+        self.aspetta(self.consegnati, "addestrato")
+        self.tocca("pacchetto")
+        with zipfile.ZipFile(self.home / "CanaliAI-per-Claude.zip") as z:
             self.assertIn("adattatore/adapter_model.safetensors", z.namelist())
 
     # ---- esame, pausa, qualità, copia rifiutata
@@ -278,8 +303,10 @@ class Prova(unittest.TestCase):
     def partenze(self): return self.righe("preparo l'addestramento")
 
     def test_14_esame_interrotto_non_rifa_l_addestramento(self):
-        self.esempi(1); self.cavo(collegato=True); self.finto(pausa=0.01, pausa_esame=60); self.accendi(CANALIAI_ESAME="3")
+        self.esempi(1); self.cavo(collegato=True); self.finto(pausa=0.05, pausa_esame=60)
+        # chiesto "da zero" mentre sta già partendo da solo da vuoto: si addestra una volta sola
         (self.docs / "canaliai-richiesta.json").write_text(json.dumps({"id": "Z", "azione": "addestra", "completo": True}))
+        self.accendi(CANALIAI_ESAME="3")
         self.aspetta(lambda: self.gui()["lavoro"]["fase"] == "esame" and self.esami() == 1, "esame in corso")
         self.assertNotEqual(self.stato()["fase"], "fatto")
         uno = self.consegnati()
@@ -309,8 +336,8 @@ class Prova(unittest.TestCase):
         self.assertEqual(self.partenze(), 1)
 
     def test_16_tanti_piccoli_peggioramenti(self):
-        self.cavo(collegato=True); self.finto(pausa=0, loss_dopo=0.72); self.esempi(5); self.accendi()
-        self.aspetta(self.consegnati, "0.72 accettato")
+        self.cavo(collegato=True); self.finto(pausa=0, loss_dopo=0.66); self.esempi(5); self.accendi()
+        self.aspetta(self.consegnati, "0.66 accettato: il modello base faceva 0.70")
         self.finto(pausa=0, loss_dopo=0.75); self.esempi(5, da=5)
         self.aspetta(lambda: len(self.consegnati()) == 2, "0.75 accettato")
         buoni = self.consegnati()
@@ -347,6 +374,66 @@ class Prova(unittest.TestCase):
         self.aspetta(lambda: self.gui()["iphone"]["codice"] == "sblocca", "non resta appeso")
         self.cavo(collegato=True)
         self.aspetta(lambda: self.gui()["iphone"]["collegato"], "si collega appena risponde")
+
+
+    # ---- modello diverso, versione di prima
+    def test_19_l_iphone_scrive_con_un_altro_modello(self):
+        self.usa(QUATTROB); self.esempi(5); self.cavo(collegato=True); self.accendi()
+        self.aspetta(lambda: "Qwen3.5 4B" in self.stato().get("dettaglio", ""), "lo dice all'iPhone")
+        self.assertIn("solo Qwen3.5 2B", self.stato()["dettaglio"])
+        self.assertEqual(self.stato()["fase"], "niente")
+        r = self.tocca("addestra")
+        self.assertEqual((r["ok"], "non addestro" in r["messaggio"]), (False, True))
+        (self.docs / "canaliai-richiesta.json").write_text(json.dumps({"id": "Q", "azione": "addestra", "completo": True}))
+        self.aspetta(lambda: self.stato().get("id") == "Q" and self.stato()["fase"] == "niente", "richiesta chiusa col perché")
+        self.p.terminate(); self.p.wait(20); self.cavo(collegato=False); self.accendi()
+        time.sleep(2)
+        self.assertEqual((self.gui()["addestramento"]["codice"], self.partenze()), ("modello", 0), "se lo ricorda anche senza cavo")
+        self.usa("prism-ml/Ternary-Bonsai-2-9B-mlx-2bit"); self.cavo(collegato=True)
+        self.aspetta(lambda: "Bonsai 2 9B" in self.stato().get("dettaglio", ""), "9B")
+        self.usa(None, modello="mio-modello")
+        self.aspetta(lambda: "importato" in self.stato().get("dettaglio", ""), "importato")
+        self.usa(DUEB)                                   # scelto 2B in Chip e prestazioni: parte da solo
+        self.aspetta(self.consegnati, "addestrato")
+        self.assertEqual(self.buono(self.consegnati()[0])["base"], DUEB)
+
+    def test_20_aggiorna_dalla_versione_di_prima(self):
+        """Mac con la 3.0: esempi di partenza copiati, adattatore iniziale e uno ricavato, un addestramento a metà."""
+        from adattatore_finto import crea
+        import converti_adattatore as c
+        dati, ada = self.home / "dati", self.home / "modelli/adattatori"
+        dati.mkdir(); (self.home / "risultati").mkdir()
+        mio = "".join(es(f"domanda {i}") + "\n" for i in range(10))
+        for n in ("seed-train", "seed-valid", "seed-claude-train", "seed-claude-valid"):
+            (dati / f"{n}.jsonl").write_text(es("esempio non dell'utente " + n) + "\n")
+        (dati / "canaliai-training.jsonl").write_text(mio); (dati / "miei-aggiunti.jsonl").write_text(es("aggiunto a mano") + "\n")
+        regole = {"v": 2, "voci": [], "regole": [], "vietate": [], "file_spenti": ["seed-train.jsonl", "miei-aggiunti.jsonl"]}
+        (self.home / "regole.json").write_text(json.dumps(regole))
+        for n, iniziale in (("canaliai-20261221-074900", True), ("canaliai-20261223-120000", False)):
+            crea(ada / n); s = c.converti(ada / n, ada / n / "mlx", n, n[9:])
+            (ada / n / "mlx/canaliai.json").write_text(json.dumps(dict(s, iniziale=iniziale, esempi=115, valid_loss=0.6)))
+            (ada / n / "imparati.json").write_text("[]")
+        (ada / "attuale.json").write_text(json.dumps({"nome": "canaliai-20261223-120000", "precedente": "canaliai-20261221-074900"}))
+        (self.home / "lavoro").mkdir()
+        (self.home / "lavoro/lavoro.json").write_text(json.dumps({"base": "canaliai-20261223-120000", "partenza": "x", "nuove": []}))
+        (self.home / "lavoro/esempi.jsonl").write_text(es("esempio non dell'utente") + "\n")
+        (self.home / "CanaliAI-per-Claude.zip").write_bytes(b"vecchio"); (self.home / "risultati/esame.json").write_text("{}")
+        (self.home / "risultati/servizio.txt").write_text("registro\n")
+        self.accendi()
+        g = self.gui()
+        self.assertEqual(sorted(x.name for x in dati.iterdir()), ["canaliai-training.jsonl", "miei-aggiunti.jsonl"])
+        self.assertEqual((dati / "canaliai-training.jsonl").read_text(), mio, "gli esempi dell'utente non si toccano")
+        self.assertEqual((list(ada.iterdir()), (self.home / "lavoro").exists(), (self.home / "CanaliAI-per-Claude.zip").exists()), ([], False, False))
+        self.assertEqual(json.loads((self.home / "regole.json").read_text())["file_spenti"], ["miei-aggiunti.jsonl"])
+        self.assertIn("esempi non tuoi", g["addestramento"]["avviso"])
+        self.assertTrue((self.home / "risultati/servizio.txt").read_text().startswith("registro\n"))
+        self.assertEqual((g["modello"]["c_e"], g["nuovi"], g["addestramento"]["mancano"]), (False, 10, 20))
+        self.p.terminate(); self.p.wait(20); self.accendi()
+        self.assertEqual(self.righe("Ho tolto il modello di partenza"), 1, "una volta sola")
+        self.assertIn("esempi non tuoi", self.gui()["addestramento"]["avviso"])
+        self.esempi(5); self.cavo(collegato=True)
+        self.aspetta(self.consegnati, "poi impara dai tuoi")
+        self.assertIsNone(self.gui()["addestramento"]["avviso"])
 
 
 if __name__ == "__main__":

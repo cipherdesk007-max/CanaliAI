@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Esame del modello: scrive copione e regia per alcuni video di prova, sempre sugli stessi argomenti (mai usati per
-addestrare), e controlla ogni risposta con le regole dell'app. Lo lancia motore.py dopo ogni addestramento.
+"""Esame del modello: scrive copione e regia per alcuni video di prova, sempre sugli stessi argomenti, con le istruzioni prese
+dai tuoi video (gli esempi arrivati dall'iPhone), e controlla ogni risposta con le regole dell'app. Lo lancia motore.py dopo ogni addestramento.
 
   python esame.py --adattatore ~/CanaliAI-PC/modelli/adattatori/<nome> -n 3
 
@@ -15,7 +15,7 @@ if __name__ == "__main__":
     _python_giusto.assicura()
 
 from comune import BASE, ESAME, scrivi_json
-from dati import SEMI, con_regole
+from dati import con_regole, file_dati, leggi_file
 
 STYLES = {"reveal", "turntable", "flythrough", "city", "orbs"}
 HEROES = {"knot", "sphere", "crystal", "cube", "torus", "capsule"}
@@ -26,22 +26,19 @@ MAX_LINE_WORDS, MAX_HOOK_WORDS, MAX_TITLE_WORDS, MAX_SUB_WORDS = 22, 14, 6, 6
 
 def load_templates():
     writer, director, channels = None, None, {}
-    for f in sorted(SEMI.glob("seed-*.jsonl")):
-        for line in open(f, encoding="utf-8"):
-            if not line.strip():
-                continue
-            m = json.loads(line)["messages"]
-            u = m[1]["content"]
-            if u.startswith("Argomento:"):
+    for f in file_dati():
+        for _, m in leggi_file(f)[0]:
+            u = m[1]["content"] if [x["role"] for x in m[:2]] == ["system", "user"] else ""
+            if u.startswith("Argomento:") and "\nCanale:" in u:
                 writer = writer or m
                 ch = u.split("\n")[1]
                 key = next((k for k, words in {"Cosmo": "Cosmo", "Storia": "Storia", "Corpo": "Corpo",
                                                "Tech": "Tech"}.items() if words in ch), ch)
                 channels.setdefault(key, ch)
-            elif u.startswith("Narrazione"):
+            elif u.startswith("Narrazione") and "\n\nPer ogni riga" in u:
                 director = director or m
     if not writer or not director:
-        sys.exit("mancano gli esempi iniziali (training/data/seed-*.jsonl)")
+        sys.exit("Per l'esame mi serve almeno un tuo video fra gli esempi (copione e regia): con le sole chat non si può fare.")
     return writer, director, channels
 
 
@@ -175,7 +172,7 @@ def check_director(obj, n):
     return errs
 
 
-# Esame fisso: sempre gli stessi argomenti (mai usati per addestrare), cosi' i voti di oggi e di domani si confrontano.
+# Esame fisso: sempre gli stessi argomenti cosi' i voti di oggi e di domani si confrontano.
 EXAM = [("Cosmo", "Perche' Marte e' rosso"), ("Corpo", "Perche' sbadigliamo quando altri sbadigliano"),
         ("Tech", "Come fa il telefono a sapere dove sei senza internet"), ("Storia", "Come si scriveva prima della carta"),
         ("Cosmo", "Perche' le stelle brillano a intermittenza"), ("Tech", "Perche' la batteria si consuma di piu' al freddo")]

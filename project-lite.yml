@@ -14,7 +14,6 @@ targets:
       - path: CanaliAI
         excludes:
           - Resources/Scene
-          - Resources/AdattatoreIncluso
           - Resources/VoceInclusa
           - Resources/ModelloIncluso
       # la cartella della scena 3D va copiata intera (stessa struttura), come "folder reference"

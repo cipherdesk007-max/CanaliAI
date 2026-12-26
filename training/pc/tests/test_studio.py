@@ -299,8 +299,8 @@ class Addestramento(Telefono):
     def test_testi_in_fila(self):
         self.cavo(collegato=True); self.parti()
         a, b, c = self.domanda("uno"), self.domanda("due"), self.manda()
-        self.aspetta(self.consegnato(c), "tutto fatto")
-        self.assertTrue(self.consegnato(a)() and self.consegnato(b)())
+        # l'ordine lo prova Coda: qui il motore puo' vedere il video un attimo prima dei testi, se lo trova per primo nella cartella
+        self.aspetta(lambda: all(self.consegnato(x)() for x in (a, b, c)), "tutto fatto")
 
 
 class Finestra(Telefono):

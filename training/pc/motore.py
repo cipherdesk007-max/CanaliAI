@@ -6,8 +6,9 @@ Tre parti nello stesso processo:
   - lavori:   un addestramento o un esame alla volta, in un processo figlio che si può interrompere e riprendere;
   - finestra: serve la pagina http://127.0.0.1:8765/gui, visibile solo da questo Mac (gui.py).
 
-Quando si addestra: richiesta dall'app o dalla finestra; oppure da solo con almeno 5 esempi nuovi, o anche 1 solo
-se l'ultima volta (o l'installazione) è stata più di 3 giorni fa.
+Quando si addestra: solo dagli esempi dell'utente. La prima volta ne servono dati.MINIMO; poi su richiesta, oppure da solo con almeno
+5 nuovi, o anche 1 solo se l'ultima volta è stata più di 3 giorni fa. Mai se l'iPhone scrive con un modello diverso da quello che
+questo Mac sa addestrare (BASE): il risultato non si potrebbe usare. Vedi ostacolo().
 """
 import asyncio, fcntl, hashlib, json, os, re, shutil, signal, subprocess, sys, threading, time
 
@@ -17,6 +18,7 @@ if __name__ == "__main__":
     _python_giusto.assicura()
 
 import adattatori
+import converti_adattatore
 import dati
 from comune import (ADATTATORI, BASE, DAL_VIVO, ESAME, HERE, HOME, LAVORO, PORTA, RISULTATI, VERSIONE, leggi_json, log,
                     scrivi_json)
@@ -31,6 +33,13 @@ DISCO_MINIMO, DISCO_BASE = 2.0, 5.5      # GB: per lavorare, e in più se manca 
 PAUSA = 120                              # secondi prima di ricontrollare batteria, memoria, disco
 RICOPIA = [60, 300, 1800, 7200]          # secondi di attesa se l'iPhone rifiuta la copia del modello
 MEMO, CODA, ERRORI = HOME / "memo.json", HOME / "coda.json", HOME / "ultimo-errore.json"
+
+
+NOMI = {"qwen3.5-2b": "Qwen3.5 2B", "qwen3.5-4b": "Qwen3.5 4B", "bonsai-2-9b": "Bonsai 2 9B"}
+
+
+def nome_modello(repo):
+    return next((n for k, n in NOMI.items() if k in str(repo).lower()), str(repo).split("/")[-1])
 
 
 class Fermato(Exception):
@@ -66,8 +75,8 @@ class Motore:
         self.stato = {"fase": "attesa", "dettaglio": "Sono pronto.", "ts": time.time()}
         self.telefono = {"collegato": False, "codice": "assente", "messaggio": "Collega l'iPhone al Mac col cavo USB.", "nome": ""}
         self.sul_telefono = None         # adattatori presenti sull'iPhone all'ultimo controllo
-        self.app = {}                    # canaliai-app-stato.json
         self.memo = leggi_json(MEMO, {}) or {}
+        self.app = self.memo.get("app") or {}      # canaliai-app-stato.json, l'ultimo letto: vale anche col cavo staccato
         self.coda = leggi_json(CODA, []) or []
         self.pausa = bool(self.memo.get("pausa"))
         self.figlio = None
@@ -138,6 +147,29 @@ class Motore:
 
     # ------------------------------------------------------------ decisioni
 
+    def ostacolo(self):
+        """Perché adesso addestrare non serve o non si può: {"codice", "testo"} e "mancano", oppure None."""
+        mio, suo = converti_adattatore.base_app(BASE), self.app.get("modello_base")
+        mancano = 0 if adattatori.attuale()["nome"] else dati.mancano()
+        pochi = (f"Ho {dati.tutti()} esempi tuoi: per cominciare ne servono {dati.MINIMO}, ne mancano {mancano}. Arrivano dai video "
+                 "andati meglio (dopo 3 giorni) e dalle risposte della chat con 👍.") if mancano else ""
+        sa = nome_modello(BASE)
+        if not self.app:
+            codice, testo = "sconosciuto", "Non so ancora con quale modello scrive l'iPhone: collega il cavo e apri YT Manager AI."
+        elif self.app.get("modello") == "nessuno":
+            codice, testo = "sconosciuto", "Sull'iPhone non c'è ancora il modello AI: appena c'è controllo se è quello che so addestrare."
+        elif self.app.get("modello") != "base" or not suo:
+            codice, testo = "modello", (f"L'iPhone scrive con un modello importato a mano, e questo Mac sa addestrare solo {sa}: quello che impara "
+                                        "non servirebbe, quindi non addestro. Per farlo imparare scegli «Automatico» nei modelli importati e 2B in Chip e prestazioni.")
+        elif not mio or suo.lower() != mio[0].lower():
+            codice, testo = "modello", (f"L'iPhone scrive con {nome_modello(suo)}, e questo Mac sa addestrare solo {sa}: quello che impara non servirebbe, "
+                                        "quindi non addestro. Se vuoi che impari dai tuoi video, sull'iPhone scegli 2B in Impostazioni > Chip e prestazioni.")
+        elif mancano:
+            codice, testo = "esempi", pochi
+        else:
+            return None
+        return {"codice": codice, "testo": testo + (" " + pochi if pochi and codice != "esempi" else ""), "mancano": mancano}
+
     def nuovi(self):
         return dati.nuovi(adattatori.imparati())
 
@@ -170,7 +202,7 @@ class Motore:
                 if j["tipo"] == "esame":     # inutile provare un modello che l'utente ha già chiesto di togliere
                     j = next((x for x in self.coda if x["tipo"] == "indietro"), j)
                 return j
-        if self.in_attesa_errore():
+        if self.in_attesa_errore() or self.ostacolo():
             return None
         if self.sospeso():
             return {"tipo": "addestra", "da": "ripresa"}
@@ -249,29 +281,35 @@ class Motore:
     def prepara_lavoro(self, zero, da):
         """Cartella di lavoro nuova. Ritorna lavoro.json oppure None se non c'è niente da imparare."""
         att = adattatori.attuale()
-        if zero:   # riparte dal modello iniziale e rifà solo i TUOI esempi
-            partenza, noti = adattatori.INIZIALE / "adapter", dati.impronte_iniziali(adattatori.iniziale()[2])
-            loss = adattatori.iniziale()[1]["valid_loss"]
+        vuoto = zero or not att["nome"]
+        if vuoto:   # adattatore nuovo sul modello base: la loss di partenza è quella del modello base, la misura chi addestra
+            partenza, noti, loss = None, set(), None
+            dati.metti_da_parte()
         else:
-            partenza, noti, loss = att["cartella"], adattatori.imparati(att["nome"]), att["info"].get("valid_loss")
-        nuove, ordine, quanti_ripasso = dati.componi(noti)
+            partenza, noti, loss = str(att["cartella"]), adattatori.imparati(att["nome"]), att["info"].get("valid_loss")
+        nuove, ordine, quanti_ripasso = dati.componi(noti, vuoto)
         if not nuove:
             return None
         shutil.rmtree(LAVORO, ignore_errors=True)
         LAVORO.mkdir(parents=True)
         for nome, righe in (("esempi", ordine), ("controllo", dati.controllo())):
             (LAVORO / f"{nome}.jsonl").write_text("".join(dati.compatto({"messages": m}) + "\n" for m in righe), encoding="utf-8")
-        j = {"chiave": hashlib.sha1("".join(nuove).encode()).hexdigest() + str(time.time()), "base": att["nome"], "partenza": str(partenza),
-             "zero": zero, "da": da, "nuove": nuove, "ripasso": quanti_ripasso, "lr": 1e-4, "loss_prima": loss, "creato": time.time()}
+        j = {"chiave": hashlib.sha1("".join(nuove).encode()).hexdigest() + str(time.time()), "base": att["nome"], "partenza": partenza,
+             "origine": "utente", "zero": vuoto, "da": da, "nuove": nuove, "ripasso": quanti_ripasso, "lr": 1e-4, "loss_prima": loss, "creato": time.time()}
         scrivi_json(LAVORO / "lavoro.json", j)
         return j
 
     def addestra(self, j):
+        no = self.ostacolo()
+        if no:
+            return self.imposta("niente", no["testo"])
         zero = j["tipo"] == "da_zero"
+        if zero and not j.get("iniziato") and self.appena_da_vuoto(j):
+            return self.riposo()
         lav = None if zero and not j.get("iniziato") else self.sospeso()
         if not lav:
-            if not (dati.nuovi(dati.impronte_iniziali(adattatori.iniziale()[2])) if zero else self.nuovi()):
-                if self.memo["ultimo_training"] > j.get("quando", time.time()):   # imparato mentre la richiesta aspettava
+            if not (dati.nuovi(()) if zero else self.nuovi()):
+                if self.memo.get("ultimo_training", 0) > j.get("quando", time.time()):   # imparato mentre la richiesta aspettava
                     return self.riposo()
                 return self.imposta("niente", "Niente di nuovo da imparare: il modello è già aggiornato. Impara dai video andati "
                                               "meglio (dopo 3 giorni) e dalle risposte della chat con 👍.")
@@ -296,23 +334,30 @@ class Motore:
         # l'addestramento è finito: la richiesta esce subito dalla coda, così niente può farlo rifare da capo. Se il
         # programma si chiude proprio adesso, la cartella di lavoro col risultato c'è ancora e si riparte da qui.
         self.tolto(j)
-        # si confronta anche col migliore di sempre: tanti piccoli peggioramenti di fila non devono sommarsi
+        # si confronta anche col migliore di sempre: tanti piccoli peggioramenti di fila non devono sommarsi. Partendo da vuoto il
+        # confronto è col modello base, e lì peggiorare anche di poco vuol dire che non è servito
         dopo = esito.get("loss_dopo")
-        prima = min((x for x in (esito.get("loss_prima"), adattatori.migliore(None if lav["zero"] else lav["base"])) if x is not None), default=None)
-        if prima is not None and dopo is not None and dopo > prima + PEGGIORE:
+        prima = min((x for x in (esito.get("loss_prima"), None if lav["zero"] else adattatori.migliore(lav["base"])) if x is not None), default=None)
+        if prima is not None and dopo is not None and dopo > prima + (0 if lav["zero"] else PEGGIORE):
             shutil.rmtree(LAVORO, ignore_errors=True)
             scrivi_json(ERRORI, {"dati": self.chiave(), "quando": time.time(), "scartato": True})
-            self.imposta("errore", f"Il modello nuovo è venuto peggio (errore {dopo:.2f}, il migliore finora {prima:.2f}): l'ho scartato e "
-                                   "tengo quello di adesso. Riprovo quando ci sono esempi nuovi.")
+            self.imposta("errore", f"Il modello nuovo è venuto peggio (errore {dopo:.2f}, {'il modello base' if lav['zero'] else 'il migliore finora'} {prima:.2f}): l'ho scartato e "
+                                   "resta tutto com'era. Riprovo quando ci sono esempi nuovi.")
             return self._rapporto("modello nuovo scartato")
         self.imposta("converto", "preparo il modello per l'iPhone", da=lav["da"])
         a = adattatori.promuovi(LAVORO / "nuovo", lav["nuove"], esito, lav["base"], lav["zero"])
         shutil.rmtree(LAVORO, ignore_errors=True)
         ERRORI.unlink(missing_ok=True)
+        self.ricorda(avviso=None)
         if self.esame_video:     # un lavoro a parte: se si interrompe si rifà solo l'esame, mai l'addestramento
             self.accoda_esame(lav["da"], a["nome"], j.get("id"))
         self.riposo()
         self._rapporto()
+
+    def appena_da_vuoto(self, j):
+        """"Da zero" chiesto mentre finiva proprio un addestramento da vuoto con gli stessi esempi: rifarlo sarebbe solo tempo perso."""
+        i = adattatori.attuale()["info"]
+        return bool(i) and not i.get("partenza") and not i.get("ripristino") and self.memo.get("ultimo_training", 0) > j.get("quando", 0) and not self.nuovi()
 
     def accoda_esame(self, da, modello, richiesta):
         """Esame automatico dopo un addestramento. Non tocca la pausa: se l'utente ha premuto Ferma, aspetta anche lui."""
@@ -370,9 +415,9 @@ class Motore:
     # ------------------------------------------------------------ dopo l'addestramento
 
     def da_inviare(self):
-        """Il modello di adesso manca sull'iPhone? (Quello iniziale è già dentro l'app.)"""
+        """Il modello di adesso manca sull'iPhone?"""
         a = adattatori.attuale()
-        if a["info"].get("iniziale"):
+        if not a["nome"]:
             return None
         if self.sul_telefono is None:
             return a if self.memo.get("inviato") != a["nome"] else None
@@ -398,11 +443,20 @@ class Motore:
         if self.da_inviare():
             return self.pronto(a)
         voto = (leggi_json(ESAME, {}) or {}) if ESAME.exists() else {}
+        no = self.ostacolo()
+        if not a["nome"]:
+            return self.imposta("niente", no["testo"]) if no else self.imposta("fatto", "Gli esempi bastano: comincio appena il Mac è libero.")
         extra = {"esame": voto.get("voto")} if voto.get("modello") == a["nome"] else {}
-        self.imposta("fatto", "Il modello nuovo è nell'iPhone: l'app lo usa da sola." if not a["info"].get("iniziale")
-                     else "Tutto aggiornato: l'iPhone usa il modello iniziale.", modello=a["nome"], **extra)
+        self.imposta("fatto", "Il modello nuovo è nell'iPhone." + (" " + no["testo"] if no else " L'app lo usa da sola."), modello=a["nome"], **extra)
+
+    def aggiorna_riposo(self):
+        """Sono arrivati esempi, o l'iPhone ha cambiato modello: se il Mac è fermo la frase si riscrive."""
+        if self.stato["fase"] in ("attesa", "niente", "fatto") and not self.coda and not self.figlio:
+            self.riposo()
 
     def esame(self, j):
+        if not adattatori.attuale()["nome"]:
+            return self.imposta("niente", "Non c'è ancora un modello da provare: prima serve un addestramento coi tuoi esempi.")
         if not j.get("modello"):         # chiesto dall'utente
             self.controlla_mac()
             return self._esame(j)
@@ -556,12 +610,21 @@ class Motore:
                 self.dati_letti = time.time()
                 self.ricorda(n_nuovi=nuovi, iphone=t.nome)
                 log(f"dati letti dall'iPhone: {n} esempi, {nuovi} da imparare")
+                await asyncio.to_thread(self.aggiorna_riposo)
                 self.sveglia.set()
         if await cambiato("canaliai-app-stato.json"):
             try:
-                self.app = json.loads(await t.leggi("canaliai-app-stato.json") or b"{}")
+                app = json.loads(await t.leggi("canaliai-app-stato.json") or b"{}")
             except ValueError:
-                pass
+                app = None
+            if isinstance(app, dict) and app:
+                prima = {k: self.app.get(k) for k in ("modello", "modello_base")}
+                self.app = app
+                if prima != {k: app.get(k) for k in prima}:
+                    self.ricorda(app={k: app[k] for k in prima if app.get(k)})
+                    await asyncio.to_thread(self.aggiorna_riposo)
+                    if not await asyncio.to_thread(self.ostacolo):
+                        self.sveglia.set()       # adesso si può addestrare
         if await cambiato("canaliai-log.txt"):
             corpo = await t.leggi("canaliai-log.txt")
             if corpo:
@@ -636,8 +699,8 @@ class Motore:
 
     def avvio(self):
         """Riparte da dove si era: niente stato inventato."""
-        dati.prepara_semi()
         adattatori.pulisci_versione_vecchia()
+        self.togli_partenza()
         a = adattatori.attuale()
         self.ricorda(n_nuovi=len(self.nuovi()), ultimo_training=self.memo.get("ultimo_training", time.time()))
         e = leggi_json(ERRORI)
@@ -651,6 +714,19 @@ class Motore:
             self.imposta("errore", e["errore"])
         else:
             self.riposo()
+
+    def togli_partenza(self):
+        """Fino alla 3.0 il programma partiva da un modello addestrato su esempi non dell'utente e se li copiava fra i dati: si tolgono
+        loro e quello che ne è venuto. Gli esempi dell'utente restano e tornano da imparare."""
+        vecchi, semi = adattatori.vecchi(), dati.togli_semi()
+        if not vecchi and not semi:
+            return
+        testo = "Ho tolto il modello di partenza e gli esempi non tuoi della versione di prima. I tuoi esempi, le regole e i registri ci sono ancora: adesso si impara solo da quelli."
+        for k in ("inviato", "ultimo_esito"):
+            self.memo.pop(k, None)
+        self.ricorda(avviso=testo)           # prima si scrive: se il Mac si spegne a metà si finisce la volta dopo
+        ERRORI.unlink(missing_ok=True)
+        log(f"{testo} Liberati {adattatori.togli_vecchi() / 1e6:.0f} MB.")
 
     def spegni(self, *_):
         self.interrotto = "Il programma si è riavviato: riprendo da solo."

@@ -104,5 +104,13 @@ prova(leggi(["Ciao {nome}", " come va"]) == ("Ciao {nome} come va", false), "tes
 prova(leggi(["{\"a\": [1,", "2"]) == ("{\"a\": [1,2", false), "non finito")
 prova(leggi(["[1]", " dice di si'"]) == ("[1] dice di si'", false), "fonte all'inizio")
 
+// quale modello dire al Mac: addestra solo se sa addestrare proprio quello
+func abituale(_ disco: Set<ModelTier>, mano: ModelTier? = nil, nostro: ModelTier? = nil, bloccato: Bool = false) -> ModelTier { SceltaModello.abituale(sulTelefono: disco, aMano: mano, nostro: nostro, bloccato: bloccato) }
+prova(abituale([.q2b, .q4b]) == .q4b, "al Mac: scrive il 4B")
+prova(abituale([.q2b, .q4b, .q9b]) == .q9b, "al Mac: col 9B dice 9B, non un modello che non usa")
+prova(abituale([.q2b, .q4b], mano: .q2b) == .q2b, "al Mac: scelto il 2B")
+prova(abituale([.q2b, .q4b], bloccato: true) == .q2b && abituale([.q2b]) == .q2b, "al Mac: solo il 2B")
+prova(abituale([.q2b, .q4b, .q9b], nostro: .q4b) == .q4b && abituale([.q2b, .q4b], nostro: .q4b, bloccato: true) == .q2b, "al Mac: il modello nostro")
+
 print(errori == 0 ? "Prove della logica: tutte passate" : "Prove della logica: \(errori) sbagliate")
 exit(errori == 0 ? 0 : 1)

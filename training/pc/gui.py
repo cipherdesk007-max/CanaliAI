@@ -17,11 +17,12 @@ def stato(m):
     a = adattatori.attuale()
     noti = adattatori.imparati(a["nome"])
     imp = dati.impostazioni()
-    lavora = m.lavorando()
+    lavora, no = m.lavorando(), m.ostacolo()
     return {
         "versione": VERSIONE, "iphone": dict(m.telefono, dati_letti=m.dati_letti), "app": m.app,
         "lavoro": dict(m.stato, attivo=lavora, in_coda=[j["tipo"] for j in m.coda], pausa=m.pausa, si_ferma=bool(m.figlio)),
-        "modello": dict(a["info"], precedente=a["precedente"], sul_telefono=not m.da_inviare(), visto=m.sul_telefono is not None),
+        "addestramento": dict(no or {}, puo=not no, avviso=m.memo.get("avviso")),
+        "modello": dict(a["info"], c_e=bool(a["nome"]), precedente=a["precedente"], sul_telefono=not m.da_inviare(), visto=m.sul_telefono is not None),
         "nuovi": len(dati.nuovi(noti)), "file": dati.elenco_file(noti),
         "regole": {"regole": imp["regole"], "testo": dati.testo_regole(), "idee": dati.IDEE, "max": dati.MAX_REGOLE,
                    "lunghezza": dati.MAX_LUNGHEZZA, "vietate": imp["vietate"],
@@ -39,6 +40,8 @@ def _apri(*args):
 
 def azione(m, nome, o):
     """(riuscita, messaggio per l'utente)."""
+    if nome in ("addestra", "da_zero") and m.ostacolo():
+        return False, m.ostacolo()["testo"]
     if nome == "addestra":
         if not m.nuovi() and not m.sospeso():
             return False, ("Non c'è niente di nuovo da imparare. Metti 👍 alle risposte buone della chat o carica dei video: "
@@ -46,16 +49,16 @@ def azione(m, nome, o):
         m.accoda("addestra", "Mac")
         return True, "Addestramento avviato."
     if nome == "da_zero":
-        if not dati.nuovi(dati.impronte_iniziali(adattatori.iniziale()[2])):
-            return False, "Non ci sono ancora esempi tuoi: il modello è già quello iniziale."
         m.accoda("da_zero", "Mac")
-        return True, "Riparto dal modello iniziale e imparo di nuovo tutti i tuoi esempi."
+        return True, "Riparto da vuoto, sul modello base, e imparo di nuovo i tuoi esempi."
     if nome == "esame":
+        if not adattatori.attuale()["nome"]:
+            return False, "Non c'è ancora un modello da provare: prima serve un addestramento coi tuoi esempi."
         m.accoda("esame", "Mac")
         return True, "Esame avviato: 3 video di prova."
     if nome == "indietro":
         if not adattatori.attuale()["precedente"]:
-            return False, "Non c'è un modello precedente."
+            return False, "Non c'è un modello precedente. Per usare il modello base, sull'iPhone: Impostazioni, Intelligenza artificiale, «Usa il modello base»."
         m.accoda("indietro", "Mac")
         return True, "Rimetto il modello di prima."
     if nome == "ferma":

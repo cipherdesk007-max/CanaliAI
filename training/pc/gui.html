@@ -74,10 +74,12 @@
     <section>
       <h2>Modello in uso</h2>
       <p id="modello" class="dim"></p>
+      <p id="perche" hidden></p>
+      <p id="novita" class="dim" hidden></p>
       <div class="numeri" id="mNumeri"></div>
       <div class="bottoni">
         <button id="bIndietro" data-a="indietro" data-c="Rimettere il modello di prima? Quello di adesso resta come precedente.">Torna al modello di prima</button>
-        <button id="bZero" data-a="da_zero" data-c="Ripartire dal modello iniziale e imparare di nuovo tutti i tuoi esempi? Può durare ore.">Riaddestra da zero</button>
+        <button id="bZero" data-a="da_zero" data-c="Ripartire da vuoto, sul modello base, e imparare di nuovo tutti i tuoi esempi? Può durare ore.">Riaddestra da zero</button>
       </div>
     </section>
     <section>
@@ -140,7 +142,7 @@
 <script>
 const $ = (id) => document.getElementById(id);
 const FASI = { attesa: "Pronto", preparo: "Mi preparo", addestro: "Sto imparando", converto: "Preparo il modello per l'iPhone", invio: "Copio il modello nell'iPhone",
-  pronto: "Modello nuovo pronto", esame: "Provo il modello nuovo", fatto: "Tutto a posto", niente: "Niente di nuovo da imparare", errore: "C'è un problema", pausa: "In pausa" };
+  pronto: "Modello nuovo pronto", esame: "Provo il modello nuovo", fatto: "Tutto a posto", niente: "Per ora non addestro", errore: "C'è un problema", pausa: "In pausa" };
 let S = null, viste = [], mie = null, disegnate = null, letto = null, chiudi = 0;
 
 function el(tag, props = {}, ...figli) {
@@ -181,14 +183,18 @@ function disegna(d) {
   }
   if (!l.attivo) n.push(numero(d.nuovi, d.nuovi === 1 ? "esempio nuovo da imparare" : "esempi nuovi da imparare"));
   $("numeri").replaceChildren(...n);
-  $("bAddestra").hidden = l.attivo || l.pausa || l.in_coda.length > 0; $("bAddestra").disabled = !d.nuovi;
+  $("bAddestra").hidden = l.attivo || l.pausa || l.in_coda.length > 0; $("bAddestra").disabled = !d.nuovi || !d.addestramento.puo;
   $("bRiprendi").hidden = !l.pausa && l.fase !== "pausa"; $("bFerma").hidden = !l.si_ferma;
   for (const b of ["bIndietro", "bZero", "bEsame"]) $(b).disabled = l.attivo;
   if (!m.precedente) $("bIndietro").disabled = true;
-  $("modello").textContent = m.iniziale ? "Quello iniziale, già dentro l'app. Migliora con i tuoi video e con i 👍 nella chat."
+  if (!d.addestramento.puo) $("bZero").disabled = true;
+  if (!m.c_e) $("bEsame").disabled = $("bZero").disabled = true;
+  $("modello").textContent = !m.c_e ? "Quello base, con le istruzioni dell'app. Qui non c'è ancora niente di imparato."
     : (m.ripristino ? "Hai rimesso il modello di prima. " : "") + (m.sul_telefono ? "È già nell'iPhone." : "Aspetta il cavo per andare nell'iPhone.");
-  $("mNumeri").replaceChildren(numero(m.esempi ?? "?", "esempi imparati"), ...(m.valid_loss != null ? [numero(cifre(m.valid_loss), "errore di verifica")] : []),
+  $("mNumeri").replaceChildren(...(m.c_e ? [numero(m.esempi ?? "?", "esempi imparati")] : []), ...(m.valid_loss != null ? [numero(cifre(m.valid_loss), "errore di verifica")] : []),
     ...(m.data ? [el("span", { textContent: `del ${m.data}` })] : []));
+  $("perche").textContent = d.addestramento.testo || ""; $("perche").hidden = !d.addestramento.testo || l.dettaglio.includes(d.addestramento.testo);
+  $("novita").textContent = d.addestramento.avviso || ""; $("novita").hidden = !d.addestramento.avviso;
   if (d.app && d.app.adattatore_errore) $("modello").textContent += ` L'app dice: ${d.app.adattatore_errore}`;
   const r = $("registro"), giu = r.scrollTop + r.clientHeight >= r.scrollHeight - 30, testo = d.registro.join("\n");
   if (r.textContent !== testo) { r.textContent = testo; if (giu) r.scrollTop = r.scrollHeight; }

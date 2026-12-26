@@ -2,19 +2,22 @@
 
 Un esempio = una riga JSON {"messages": [system, user, assistant]} nei file ~/CanaliAI-PC/dati/*.jsonl:
   canaliai-training.jsonl   i tuoi: arrivano dall'iPhone col cavo
-  seed-*.jsonl              quelli di partenza, già imparati (servono da ripasso e da controllo)
+  controllo-valid.jsonl     alcuni dei tuoi, messi da parte al primo addestramento: servono solo a misurare, non si imparano mai
   altri *.jsonl             aggiunti a mano
+Il programma non porta esempi suoi: si impara solo da questi.
 ~/CanaliAI-PC/regole.json: {"v":2, "voci":[...] (quaderno.py), "regole":[{"id","testo","attiva"}], "vietate":[...], "file_spenti":["nome.jsonl"]}
 """
-import hashlib, json, random, re, shutil, threading, time
+import hashlib, json, random, threading, time
 
 import quaderno
-from comune import DATI, HERE, HOME, leggi_json, scrivi, scrivi_json
+from comune import DATI, HOME, leggi_json, scrivi, scrivi_json
 
-SEMI = HERE.parent / "data"
 MIEI = "canaliai-training.jsonl"
+CONTROLLO = "controllo-valid.jsonl"
+SEMI_VECCHI = ("seed-train.jsonl", "seed-valid.jsonl", "seed-claude-train.jsonl", "seed-claude-valid.jsonl")   # li copiava il programma fino alla 3.0
 REGOLE = HOME / "regole.json"
 MASSIMO_PER_GIRO = 60
+MINIMO = 30                 # esempi per cominciare: con meno il modello li imparerebbe a memoria. Scelta prudente, non misurata
 MAX_REGOLE, MAX_LUNGHEZZA = 40, 600         # la lunghezza come sull'iPhone
 _quaderno = threading.Lock()
 INTESTAZIONE = "REGOLE DELL'UTENTE (valgono più delle altre):"
@@ -74,24 +77,17 @@ def di_controllo(nome):
     return "valid" in nome
 
 
-def prepara_semi():
-    """Gli esempi di partenza sono del programma: si aggiornano insieme a lui."""
+def togli_semi():
+    """Gli esempi di partenza che il programma copiava qui fino alla 3.0: non erano dell'utente. Ritorna quanti file ha tolto."""
     DATI.mkdir(parents=True, exist_ok=True)
-    for f in SEMI.glob("seed-*.jsonl"):
-        d = DATI / f.name
-        if not d.exists() or d.read_bytes() != f.read_bytes():
-            shutil.copy(f, d)
-
-
-def impronte_iniziali(info):
-    """Esempi già imparati dal modello iniziale (info.json li elenca con l'impronta della riga grezza)."""
-    grezze = set(info.get("learned", []))
-    out = set()
-    for f in SEMI.glob("seed-*.jsonl"):
-        for riga in f.read_text(encoding="utf-8").splitlines():
-            if hashlib.sha1(riga.strip().encode()).hexdigest() in grezze:
-                out.add(impronta(json.loads(riga)["messages"]))
-    return out
+    via = [DATI / n for n in SEMI_VECCHI if (DATI / n).exists()]
+    for f in via:
+        f.unlink()
+    with _quaderno:
+        spenti = impostazioni()["file_spenti"]
+        if set(spenti) & set(SEMI_VECCHI):
+            _salva(file_spenti=[n for n in spenti if n not in SEMI_VECCHI])
+    return len(via)
 
 
 # ---------------------------------------------------------------- regole e scelte dell'utente
@@ -220,8 +216,8 @@ def attivi():
 
 
 def nuovi(imparati, massimo=None):
-    """Esempi dei file accesi che il modello non ha ancora imparato, senza doppioni."""
-    out, visti = [], set(imparati)
+    """Esempi dei file accesi che il modello non ha ancora imparato, senza doppioni e senza quelli di controllo."""
+    out, visti = [], set(imparati) | {h for h, _ in _controllo()}
     for f in attivi():
         for h, m in leggi_file(f)[0]:
             if h not in visti:
@@ -237,13 +233,37 @@ def ripasso(imparati, quanti, seme):
     return [(h, vecchi[h]) for h in random.Random(seme).sample(chiavi, min(quanti, len(chiavi)))]
 
 
+def _controllo():
+    f = DATI / CONTROLLO
+    return leggi_file(f)[0] if f.exists() else []
+
+
 def controllo():
     """Esempi fissi per misurare il modello, sempre gli stessi e senza regole: le loss si confrontano nel tempo."""
-    return [m for f in sorted(SEMI.glob("seed-*valid*.jsonl")) for _, m in leggi_file(f)[0]]
+    return [m for _, m in _controllo()]
 
 
-def componi(imparati):
-    """Prepara un giro: (impronte nuove, esempi in ordine, quanti di ripasso)."""
+def tutti():
+    """Quanti esempi tuoi ci sono in tutto, compresi quelli di controllo."""
+    return len(nuovi(())) + len(_controllo())
+
+
+def mancano():
+    """Quanti esempi servono ancora per il primo addestramento."""
+    return max(0, MINIMO - tutti())
+
+
+def metti_da_parte():
+    """Al primo addestramento: uno su sei dei tuoi esempi, da 5 a 10, resta fuori per sempre e serve a misurare."""
+    if _controllo():
+        return
+    es = sorted(nuovi(()), key=lambda x: x[0])
+    scelti = random.Random("controllo").sample(es, min(10, max(5, len(es) // 6)))
+    scrivi(DATI / CONTROLLO, "".join(compatto({"messages": m}) + "\n" for _, m in scelti))
+
+
+def componi(imparati, vuoto=False):
+    """Prepara un giro: (impronte nuove, esempi in ordine, quanti di ripasso). vuoto: si parte da un adattatore nuovo."""
     n = nuovi(imparati, MASSIMO_PER_GIRO)
     if not n:
         return [], [], 0
@@ -253,8 +273,8 @@ def componi(imparati):
 
     def mio(m):
         return con_regole(m)
-    # pochi esempi nuovi: due passate; il ripasso una volta sola, metà per passata
-    giri = [n + r[::2], n + r[1::2]] if len(n) <= 20 else [n + r]
+    # pochi esempi nuovi, o adattatore che non sa ancora niente: due passate; il ripasso una volta sola, metà per passata
+    giri = [n + r[::2], n + r[1::2]] if vuoto or len(n) <= 20 else [n + r]
     ordine = []
     nuove = {h for h, _ in n}
     for g in giri:
@@ -339,15 +359,15 @@ def salva_miei(testo):
 def descrizione(nome):
     if nome == MIEI:
         return "I tuoi: i video andati meglio e le risposte della chat a cui hai messo 👍. Arrivano dall'iPhone col cavo."
+    if nome == CONTROLLO:
+        return "Messi da parte dai tuoi esempi: servono solo a misurare se il modello nuovo è migliore. Non vengono mai imparati."
     if di_controllo(nome):
         return "Verifica: servono solo a misurare se il modello nuovo è migliore. Non vengono mai imparati."
-    if nome.startswith("seed-"):
-        return "Esempi di partenza, già imparati dal modello iniziale. Tornano ogni tanto come ripasso, per non dimenticare."
     return "File aggiunto da te."
 
 
 def elenco_file(imparati):
-    spenti = set(impostazioni()["file_spenti"])
+    spenti, fermi = set(impostazioni()["file_spenti"]), {h for h, _ in _controllo()}
     out = []
     for f in file_dati():
         es, rotte = leggi_file(f)
@@ -355,10 +375,10 @@ def elenco_file(imparati):
         for _, m in es:
             conta[tipo(m)] = conta.get(tipo(m), 0) + 1
         out.append({"nome": f.name, "descrizione": descrizione(f.name), "esempi": len(es), "rotte": rotte,
-                    "nuovi": 0 if di_controllo(f.name) else sum(1 for h, _ in es if h not in imparati),
+                    "nuovi": 0 if di_controllo(f.name) else sum(1 for h, _ in es if h not in imparati and h not in fermi),
                     "tipi": sorted(conta.items(), key=lambda x: -x[1]), "controllo": di_controllo(f.name),
-                    "usato": f.name not in spenti, "tuo": not f.name.startswith("seed-")})
-    return sorted(out, key=lambda x: (x["nome"] != MIEI, not x["tuo"], x["controllo"], x["nome"]))
+                    "usato": f.name not in spenti})
+    return sorted(out, key=lambda x: (x["nome"] != MIEI, x["controllo"], x["nome"]))
 
 
 def mostra_esempi(nome, da, quanti, imparati):

@@ -48,13 +48,27 @@ struct StatoPulizia: Sendable {
     var bundle = "com.canaliai.app"
 }
 
+/// L'adattatore che stava dentro l'app fino alla versione di prima, imparato da esempi non scritti dall'utente, e quelli che il Mac ha
+/// ricavato da lui. Non si usano piu' e la pulizia li toglie; quelli senza questi segni (importati a mano, o del programma nuovo) non si toccano.
+enum AdattatoreVecchio {
+    /// Impronta dei suoi pesi.
+    static let impronta = "ffc7e9fb23ac55f2"
+
+    /// `scheda`: canaliai.json. Il programma del Mac di prima ci scriveva sempre "iniziale", quello nuovo ci scrive "origine": "utente".
+    static func e(_ scheda: Data) -> Bool {
+        guard let j = (try? JSONSerialization.jsonObject(with: scheda)) as? [String: Any], j["origine"] as? String != "utente" else { return false }
+        return j["id"] as? String == impronta || j["iniziale"] != nil
+    }
+    static func e(in cartella: URL) -> Bool { (try? Data(contentsOf: cartella.appendingPathComponent("canaliai.json"))).map { e($0) } ?? false }
+}
+
 /// L'inventario di tutto quello che l'app (di oggi e delle versioni vecchie) ha scritto, e l'unico posto che cancella.
 /// Regole fisse: guarda solo Documents, Library/Application Support e Library/Caches dell'app; non segue i collegamenti
 /// (dentro LiveContainer tmp e' un collegamento a una cartella condivisa con altre app: non si tocca mai); prima di
 /// cancellare rifa' l'inventario; quello che non conosce non lo toglie senza chiedere.
 struct StorageCleaner: Sendable {
     /// Si alza quando la lista degli avanzi cambia: la pulizia automatica si fa una volta per numero.
-    static let versione = 2
+    static let versione = 3
 
     /// Vedi Migrazione.swift.
     static let riserva = "Riserva", aggiornamento = "aggiornamento.json"
@@ -225,6 +239,7 @@ struct StorageCleaner: Sendable {
             if f == ".importo", eta(q) > 86_400 { return voce(q, .avanzo, .avanzi, "Importazione interrotta") }
             if f.hasPrefix("."), f.hasSuffix("-usb"), eta(q) > 3 * 86_400 { return voce(q, .avanzo, .avanzi, "Copia interrotta dal Mac", f) }
             if f.hasPrefix("."), f.hasSuffix("-usb") || f == ".importo" { return voce(q, .necessario, .modelli, "Copia in corso") }
+            if let u = percorsoVero(q), AdattatoreVecchio.e(in: u) { return voce(q, .avanzo, .avanzi, "Addestramento vecchio, fatto con esempi non tuoi", f) }
             return voce(q, stato.adattatoriInUso.contains(f) ? .necessario : .chiedi, .modelli, "Addestramento \(f)", stato.adattatoriInUso.contains(f) ? "in uso" : "non in uso: serve solo per tornare indietro")
         }
     }

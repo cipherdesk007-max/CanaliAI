@@ -4,7 +4,8 @@
 #   2. ferma la versione di prima, anche se era bloccata
 #   3. copia il programma in ~/CanaliAI-PC/programma e accende il servizio che aspetta l'iPhone sul cavo USB
 #   4. crea l'app "CanaliAI PC" (Applicazioni e Scrivania) e la apre
-# I tuoi dati (esempi, regole, modelli) stanno in ~/CanaliAI-PC e non vengono mai cancellati.
+# I tuoi dati (esempi, regole, addestramenti fatti coi tuoi esempi) stanno in ~/CanaliAI-PC e non vengono mai cancellati.
+# Si tolgono solo il modello di partenza e gli esempi non tuoi che copiava la versione 3.0 (li toglie motore.py, e lo dice).
 cd "$(dirname "$0")" || exit 1
 QUI="$(pwd)"
 HOME_DIR="$HOME/CanaliAI-PC"; CONDA="$HOME_DIR/miniforge"; ENV="$HOME_DIR/env"; PY="$ENV/bin/python"
@@ -43,7 +44,7 @@ if [ ! -x "$PY" ] || ! "$PY" -c "import torch" 2>/dev/null; then
     bash "$HOME_DIR/miniforge.sh" -b -u -p "$CONDA" >/dev/null || fail "installazione di Python non riuscita"
     rm -f "$HOME_DIR/miniforge.sh"
   fi
-  echo "Installo PyTorch (una volta sola, 10-20 minuti)…"
+  echo "Installo PyTorch (una volta sola: può volerci un po')…"
   rm -rf "$ENV"
   "$CONDA/bin/conda" create -y -q -p "$ENV" -c conda-forge "python=3.12" "pytorch>=2.6" "numpy<3" \
     || fail "installazione di PyTorch non riuscita"
@@ -86,12 +87,13 @@ fi
 
 # ---- 3. programma e servizio. Il servizio non può leggere la Scrivania: per questo il programma si copia.
 if [ "$QUI" != "$PROG/pc" ]; then
-  mkdir -p "$PROG"
-  for D in pc data modello-iniziale; do
-    [ -d "../$D" ] || fail "manca la cartella $D: scarica di nuovo la cartella training completa"
-    rsync -a --delete --exclude __pycache__ --exclude tests "../$D/" "$PROG/$D/" || fail "copia del programma non riuscita"
+  for F in motore.py gui.html studio/innesto.py; do
+    [ -f "$F" ] || fail "manca il file $F: scompatta di nuovo lo zip in una cartella nuova e riapri questo file da lì"
   done
+  mkdir -p "$PROG"
+  rsync -a --delete --exclude __pycache__ --exclude tests --exclude campione "$QUI/" "$PROG/pc/" || fail "copia del programma non riuscita"
 fi
+rm -rf "$PROG/data" "$PROG/modello-iniziale" "$PROG/pc/campione"   # c'erano nella 3.0: esempi e modello non dell'utente
 mkdir -p "$HOME/Library/LaunchAgents"
 cat > "$PLIST" <<PL
 <?xml version="1.0" encoding="UTF-8"?>

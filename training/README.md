@@ -1,13 +1,13 @@
 # YT Manager AI: allenamento
 
-**Per il tuo Mac (anche Intel): usa `pc/CanaliAI-PC.command`, con un doppio clic. Le istruzioni sono in [`pc/README.md`](pc/README.md).**
-Lo script installa, parte dal modello iniziale gia' addestrato (`modello-iniziale/`), addestra, fa l'esame e scrive
-`CanaliAI-risultato.txt` sulla Scrivania, da mandare a Claude.
+**Per il tuo Mac (anche Intel): usa `pc/CanaliAI-PC.command`, con un doppio clic. Le istruzioni sono in [`pc/README.md`](pc/README.md); lo zip da consegnare si fa con `bash tools/consegna_mac.sh`.**
+Impara solo dagli esempi dell'utente e parte dal modello base.
 
-Esempi pronti: `data/seed-claude-*.jsonl` (84, con i prompt esatti dell'app: Short e video lunghi sull'AI, regia,
-idee, critiche, chat e brand) + `data/seed-*.jsonl` (32 iniziali).
+**`data/seed-*.jsonl` e `seed_examples.json` non sono dell'utente e non vanno nel prodotto**: non entrano nell'app e nemmeno nel programma del Mac.
+Restano qui solo come materiale di prova (`tools/prove/canale`) e per gli esperimenti a mano di questa pagina.
 
-Il resto di questa pagina (distillazione con un modello grande su Mac con chip Apple, Colab) e' una strada alternativa.
+Il resto di questa pagina (distillazione con un modello grande su Mac con chip Apple, Colab) e' una strada alternativa, fuori dal prodotto: se
+usi i file `seed-*`, il modello che ne esce ha imparato da esempi non tuoi.
 
 ---
 

@@ -58,7 +58,7 @@ struct PerformanceView: View {
                     Button("Riprova i modelli grandi") { Livelli.riprovaGrandi() }
                 }
             } header: { Text("Modello") } footer: {
-                Text("In automatico uso il piu' grande che entra davvero nella memoria: scrive copioni e idee. Se c'e' molto da tradurre, quella parte la fa il 2B. I modelli grandi capiscono e scrivono meglio, ma sono piu' lenti e scaldano di piu'. Se l'app si chiude mentre ne usa uno, alla riapertura torna da sola al 2B.\n\nQuello che hai insegnato all'AI col Mac oggi vale solo per il 2B. Il 9B non puo' impararlo: se i video col tuo stile ti piacciono di piu', scegli 2B.")
+                Text("In automatico uso il piu' grande che entra davvero nella memoria: scrive copioni e idee. Se c'e' molto da tradurre, quella parte la fa il 2B. I modelli grandi capiscono e scrivono meglio, ma sono piu' lenti e scaldano di piu'. Se l'app si chiude mentre ne usa uno, alla riapertura torna da sola al 2B.\n\nIl Mac sa addestrare solo il 2B: con un altro modello non addestra, e lo dice. Se vuoi che l'AI impari dai tuoi video, scegli 2B qui sopra.")
             }
 
             ScaricaGrande(.q9b, nota: "Ternary Bonsai 2 di Prism ML: Qwen3.5 9B compresso. Occupa in memoria quasi come il 4B. E' la prima scelta se ci sta.")

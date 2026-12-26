@@ -21,8 +21,6 @@ jobs:
           X=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
           [ -n "$X" ] && sudo xcode-select -s "$X/Contents/Developer"
           xcodebuild -version
-      - name: Adattatore iniziale dentro l'app
-        run: ./tools/adattatore_incluso.sh
       - name: Voce gia' scaricata
         id: chiave
         run: echo "voce=$(python3 tools/inclusi.py chiave)" >> "$GITHUB_OUTPUT"
@@ -51,7 +49,7 @@ jobs:
       - name: Crea IPA
         run: |
           APP=build/Build/Products/Release-iphoneos/CanaliAI.app
-          test -s "$APP/AdattatoreIncluso/adapters.safetensors" -a -s "$APP/AdattatoreIncluso/adapter_config.json" -a -d "$APP/Scene" -a -s "$APP/browser-agent.js"
+          test -d "$APP/Scene" -a -s "$APP/browser-agent.js" -a ! -e "$APP/AdattatoreIncluso"   # nessun addestramento di serie
           python3 tools/inclusi.py controlla "$APP"
           mkdir -p Payload
           mv "$APP" Payload/     # non cp: con un modello dentro il disco conta

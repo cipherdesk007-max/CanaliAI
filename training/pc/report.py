@@ -2,7 +2,7 @@
 """Il risultato da mandare a Claude: computer, versioni, addestramento, esame con le risposte vere, errori, registri.
 
   risultati/ultimo-risultato.txt   testo (pulsante Copia nella finestra)
-  CanaliAI-per-Claude.zip          testo + esame + adattatore attuale (~30 MB)
+  CanaliAI-per-Claude.zip          testo + esame + adattatore attuale, se c'è (~30 MB)
 
   python report.py --errore "..."  # usato dall'installer quando qualcosa va storto
 """
@@ -42,8 +42,8 @@ def computer():
 def modello():
     a = adattatori.attuale()
     i, e = a["info"], (leggi_json(HOME / "memo.json", {}) or {}).get("ultimo_esito")
-    out = [f"Adattatore: {a['nome']}" + (" (iniziale)" if i.get("iniziale") else "")
-           + f" · {i.get('esempi')} esempi · errore di controllo {i.get('valid_loss')}", f"Precedente: {a['precedente'] or 'nessuno'}"]
+    out = [f"Adattatore: {a['nome']} · {i.get('esempi')} esempi · errore di controllo {i.get('valid_loss')}" if a["nome"]
+           else f"Adattatore: ancora nessuno (esempi tuoi: {dati.tutti()}, per cominciare ne servono {dati.MINIMO})", f"Precedente: {a['precedente'] or 'nessuno'}"]
     if e:
         out += [f"Ultimo addestramento: {e['esempi']} passaggi · errore {e.get('loss_prima')} -> {e.get('loss_dopo')} · "
                 f"{e.get('secondi_per_esempio')} s per esempio · memoria {e.get('picco_gb')} GB · {e.get('modo')}",
@@ -87,9 +87,10 @@ def crea_pacchetto():
     a = adattatori.attuale()
     tmp = PACCHETTO.with_name(".pacchetto.tmp")
     with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as z:
-        for f in adattatori.PEFT:
+        for f in adattatori.PEFT if a["nome"] else ():
             z.write(a["cartella"] / f, f"adattatore/{f}")
-        z.write(a["mlx"] / "canaliai.json", "adattatore/canaliai.json")
+        if a["nome"]:
+            z.write(a["mlx"] / "canaliai.json", "adattatore/canaliai.json")
         for f, nome in ((RISULTATO, "risultato.txt"), (ESAME, "esame.json")):
             if f.exists():
                 z.write(f, nome)

@@ -32,7 +32,7 @@ pubblicare aspetta il tuo ok. Solo con *Fa tutto lui* l'autopilota crea, program
 | Parte | Come funziona | File |
 |---|---|---|
 | **Agenti AI locali** | Ruoli con istruzioni fisse: ricercatore, stratega, sceneggiatore, SEO, revisore, autore di storie, copertinista, traduttore. Rispondono in JSON; una risposta scritta male viene recuperata (`Agents/ScriptParser.swift`) o richiesta in un formato più semplice. Se il testo non arriva, il video non si fa e l'app dice perché: mai frasi già pronte. L'aspetto di ogni video lo sceglie `Agents/LookPicker.swift` (regole in `Resources/Rules/looks.json`). | `Agents/Agents.swift` |
-| **Motore AI** | Il modello gira dentro l'iPhone con MLX, senza server: da 2, 4 o 9 miliardi di parametri secondo la memoria libera davvero (*Chip e prestazioni*). Quello da 2 miliardi usa gli adattatori imparati sul Mac. Dove c'è, si può usare Apple Intelligence. Vedi `docs/motore.md`. | `Agents/MLXEngine.swift`, `Agents/ModelTier.swift` |
+| **Motore AI** | Il modello gira dentro l'iPhone con MLX, senza server: da 2, 4 o 9 miliardi di parametri secondo la memoria libera davvero (*Chip e prestazioni*). Dentro l'app non c'è nessun addestramento già fatto: si parte dal modello base con le istruzioni. Il Mac può addestrare solo quello da 2 miliardi, coi soli esempi dell'utente. Dove c'è, si può usare Apple Intelligence. Vedi `docs/motore.md`. | `Agents/MLXEngine.swift`, `Agents/ModelTier.swift` |
 | **Fonti** | Prima di scrivere legge Wikipedia e Wikidata, notizie (GDELT), siti ufficiali e i loro feed, wiki di settore e i link mandati in chat. I numeri e i nomi detti da due siti indipendenti sono confermati, gli altri si dicono con "secondo ..."; le voci restano voci. Il testo delle pagine e' solo un dato: gli ordini per l'AI fanno scartare la pagina. Rispetta robots.txt, pause e blocchi. Senza internet usa le copie su disco e i fatti in memoria. Prove: `tools/prove/fonti/prova.sh`. | `Agents/Fonti/`, `Agents/Grounding.swift` |
 | **Regole** | Le regole di `cinematic-3d-video` (un eroe per scena, camera sempre in movimento, max 6 parole a schermo, scene ≥ 2 s, palette di 3 colori, area sicura degli Shorts) sono istruzioni per gli agenti **e** controlli automatici del QA. | `Agents/RuleBook.swift` |
 | **3D** | Motore Three.js costruito sul template di `cinematic-3d-video` (MIT), con 4 stili: rivelazione titolo, prodotto girevole, volo nel tunnel, città. Si vede quello che la frase nomina; se il video non nomina niente si vede solo il luogo, mai una forma astratta (le sfere restano solo per aprire i video vecchi). Gli agenti scrivono solo uno *spec* JSON e la pagina lo trasforma in scene. Le scene pulsano col volume della voce. | `Resources/Scene/index.html` |
@@ -53,7 +53,7 @@ pubblicare aspetta il tuo ok. Solo con *Fa tutto lui* l'autopilota crea, program
 | **Copertine** | Tre proposte per ogni video: soggetto 3D della scena e 2-4 parole enormi, prese dal copione. Il voto si misura sui pixel a 160 px. Short: anche 1080x1920, messa a elaborazione finita. Si scelgono e riscrivono nella scheda Video (serve il canale verificato su youtube.com/verify). | `Resources/Scene/copertina.js`, `Render/CopertinaMaker.swift`, `Agents/TestoCopertina.swift` |
 | **Altre lingue** | Per canale: titolo, descrizione, sottotitoli .srt e, se vuoi, audio doppiato. Ogni riga tradotta passa i controlli (numeri, nomi, lingua) o non va online. L'audio si carica a mano da YouTube Studio: l'API non lo permette. | `Agents/Traduttore.swift`, `Store/Sottotitoli.swift`, `Render/Doppiaggio.swift`, `YouTube/YouTubeExtra.swift` |
 | **Foto e filmati veri** | Con la rete, l'app cerca il soggetto di ogni scena su Wikimedia Commons, archivio della NASA e (per ultimo) Openverse: solo pubblico dominio, CC0 e CC BY, mai SA, NC, ND o licenze poco chiare; niente marchi, scritte o persone riconoscibili. Il telefono guarda ogni foto, la taglia e la monta a strati con camera lenta e tagli a tempo. Autore, licenza e pagina finiscono nella descrizione; accanto a ogni file nel telefono resta scritta la provenienza (al massimo 250 MB). Agli archivi arrivano solo le parole del soggetto. Senza rete, o con l'interruttore spento in Agenti, il video resta in 3D. | `Agents/Immagini/`, `Models/ImmagineVera.swift`, `Render/OcchioVision.swift`, `lib/reale.js`, `lib/inquadra.js` |
-| **Addestramento** | Distillazione da un modello grande + LoRA sul Mac; esempi scritti a mano già pronti. Vedi `training/README.md`. | `training/` |
+| **Addestramento** | LoRA sul Mac, partendo da zero e solo dai video approvati e dai 👍 dell'utente. Vedi `training/pc/README.md`. Distillazione e Colab sono esperimenti a parte: `training/README.md`. | `training/` |
 | **Video** | Titolo, descrizione, tag, data di uscita; scene modificabili (stile, oggetto, narrazione, testo), anteprima 3D dal vivo, rendering, condivisione, caricamento. | `Views/EditorView.swift` |
 
 ## Da Off Grid AI e colibri
@@ -74,7 +74,7 @@ brew install xcodegen
 ```
 
 ```bash
-cd CanaliAI && ./tools/adattatore_incluso.sh && ./tools/voce_inclusa.sh && xcodegen generate && open CanaliAI.xcodeproj
+cd CanaliAI && ./tools/voce_inclusa.sh && xcodegen generate && open CanaliAI.xcodeproj
 ```
 
 `setup.sh` fa tutto questo da solo: installa XcodeGen, crea `Local.xcconfig` con il tuo Team e un bundle ID unico,
@@ -172,7 +172,7 @@ L'app di prova si genera da `telefono.yml` (stesso codice, più `tools/telefono/
 - **Secondo piano e schermo bloccato:** la prova manda davvero l'app dietro, ma iOS su un telefono vero è più severo con la GPU.
 
 ## Novità: PC collegato, training su Mac Intel, browser YouTube
-- **CanaliAI PC** (`training/pc/`, la finestra si chiama YT Manager AI): programma per il Mac, collegato solo col cavo USB. Addestra il modello e aiuta l'iPhone a fare i video. Sull'iPhone tutto sta in *Impostazioni > Aiuto dal Mac*. I video con foto o filmati tuoi si fanno sempre sul telefono. Guida: `training/pc/README.md`.
+- **CanaliAI PC** (`training/pc/`, la finestra si chiama YT Manager AI): programma per il Mac, collegato solo col cavo USB. Aiuta l'iPhone a fare i video e può addestrare il modello 2B coi tuoi esempi (non il 4B di serie: in quel caso lo dice e non addestra). Sull'iPhone tutto sta in *Impostazioni > Aiuto dal Mac*. I video con foto o filmati tuoi si fanno sempre sul telefono. Guida: `training/pc/README.md`; zip da consegnare: `bash tools/consegna_mac.sh`.
 - **Modello dentro l'iPhone**: il notebook Colab `training/colab/CanaliAI_training_iPhone.ipynb` addestra il modello sulla GPU gratuita, lo converte in MLX 4-bit e lo carica su Hugging Face.
 - **Browser interno**: in ogni canale ci sono "Apri YouTube Studio", le statistiche e il canale; nell'editor "Modifica in YouTube Studio". Usa Safari, quindi gli accessi a Google restano validi.
 - **Browser dell'AI** (mappamondo nella chat): si apre con un tocco e navighi tu (indirizzo o ricerca, avanti, indietro, ricarica). Poi scrivi in chat

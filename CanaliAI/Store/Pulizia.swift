@@ -147,7 +147,7 @@ final class Pulizia: ObservableObject {
             s.foto = Self.fotoCitate(u(.documentDirectory))
         }
         if case .importato(let n)? = MLXEngine.scelta() { s.modelloInUso = n }
-        s.adattatoriInUso = Set(ModelTier.allCases.flatMap { [AdapterStore.daUsare(per: $0, nostro: false), AdapterStore.daUsare(per: $0, nostro: true)] }.compactMap { $0 }.filter { !$0.incluso }.map(\.cartella.lastPathComponent))
+        s.adattatoriInUso = Set(ModelTier.allCases.flatMap { [AdapterStore.daUsare(per: $0, nostro: false), AdapterStore.daUsare(per: $0, nostro: true)] }.compactMap { $0 }.map(\.cartella.lastPathComponent))
         for t in [ModelTier.q2b] + ModelTier.grandi { s.modelliApp[BigModel.dir(t).lastPathComponent] = "Modello AI \(t.rawValue)" }
         s.modelliApp[BaseModel.dir.lastPathComponent] = "Modello AI 2B"
         s.basePronto = BaseModel.pronto

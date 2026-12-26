@@ -1,7 +1,9 @@
 """Al posto di train_torch.py nelle prove: stesse cartelle, stesso protocollo "@{json}", nessun modello.
-Si comanda con $CANALIAI_HOME/finto.json: {"pausa": secondi per esempio, "errore": testo, "loss_dopo": numero}."""
+Si comanda con $CANALIAI_HOME/finto.json: {"pausa": secondi per esempio, "errore": testo, "loss_dopo": numero, "loss_base": errore del modello base}."""
 import json, os, shutil, sys, time
 from pathlib import Path
+
+from adattatore_finto import crea
 
 d = Path(sys.argv[sys.argv.index("--lavoro") + 1])
 c = json.loads((Path(os.environ["CANALIAI_HOME"]) / "finto.json").read_text())
@@ -20,9 +22,12 @@ while visti < n:
     os.replace(q, p)
     print("@" + json.dumps({"fase": "addestro", "dettaglio": f"esempio {visti} di {n}", "passo": visti, "passi": n,
                             "progresso": visti / n, "loss": 0.7, "mancano_min": 1.0}), flush=True)
-shutil.copytree(job["partenza"], d / "nuovo", dirs_exist_ok=True, ignore=shutil.ignore_patterns("mlx", "*.json.x", "imparati.json"))
+if job["partenza"]:
+    shutil.copytree(job["partenza"], d / "nuovo", dirs_exist_ok=True, ignore=shutil.ignore_patterns("mlx", "*.json.x", "imparati.json"))
+else:                # adattatore nuovo, vuoto
+    crea(d / "nuovo")
 f = d / "nuovo" / "adapter_model.safetensors"
 b = bytearray(f.read_bytes())
 b[-2] ^= 1          # un numero appena diverso: adattatore nuovo, impronta nuova
 f.write_bytes(b)
-(d / "esito.json").write_text(json.dumps({"esempi": n, "loss_prima": job["loss_prima"], "loss_dopo": c.get("loss_dopo", 0.6), "storia": [0.7]}))
+(d / "esito.json").write_text(json.dumps({"esempi": n, "loss_prima": c.get("loss_base", 0.7) if job["loss_prima"] is None else job["loss_prima"], "loss_dopo": c.get("loss_dopo", 0.6), "storia": [0.7]}))

@@ -132,6 +132,12 @@ enum Livelli {
     }
     static var attuale: ModelTier { caricato ?? previsto?.livello ?? .q2b }
 
+    /// Il modello che scrive di solito (repo): un addestramento serve solo se e' fatto per lui.
+    static var daAddestrare: String {
+        let t = SceltaModello.abituale(sulTelefono: sulTelefono, aMano: aMano, nostro: ModelTier.allCases.first(where: nostro), bloccato: Guardia.stato.bloccato != nil)
+        return ModelloIncluso.attivo(t).flatMap { $0.tipo == .specializzato ? $0.repo : nil } ?? t.repo
+    }
+
     /// "Riprova i modelli grandi": toglie il blocco messo dopo una chiusura improvvisa.
     static func riprovaGrandi() {
         Guardia.sblocca()

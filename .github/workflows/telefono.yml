@@ -42,7 +42,6 @@ jobs:
       - name: XcodeGen
         timeout-minutes: 4
         run: |
-          ./tools/adattatore_incluso.sh
           printf 'DEVELOPMENT_TEAM =\nPRODUCT_BUNDLE_IDENTIFIER = %s\n' "$BUNDLE" > Local.xcconfig
           HOMEBREW_NO_AUTO_UPDATE=1 brew install xcodegen || brew install xcodegen
           xcodegen generate --spec telefono.yml

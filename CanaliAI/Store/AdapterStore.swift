@@ -6,8 +6,6 @@ struct Adapter: Identifiable, Equatable, Sendable {
     /// yyyyMMdd-HHmmss: il piu' recente vince.
     let versione: String
     let cartella: URL
-    /// true = e' dentro l'app, false = arrivato dal Mac o importato.
-    let incluso: Bool
     /// Impronta dei pesi (canaliai.json); se manca si usa il nome.
     let impronta: String
     let esempi: Int?
@@ -22,8 +20,8 @@ struct Adapter: Identifiable, Equatable, Sendable {
     var id: String { chiave }
 }
 
-/// Gli adattatori sul telefono: quello dentro l'app (AdattatoreIncluso) e quelli che il Mac mette col cavo in
-/// Documents/Adattatori/<nome>/. Formato di mlx-swift-lm (LoRAContainer.from(directory:)), creato da
+/// Gli adattatori sul telefono: quelli che il Mac mette col cavo in Documents/Adattatori/<nome>/, imparati solo dai tuoi esempi.
+/// Dentro l'app non ce n'e' nessuno: finche' non ne arriva uno si usa il modello base con le istruzioni. Formato di mlx-swift-lm (LoRAContainer.from(directory:)), creato da
 /// tools/converti_adattatore.py: adapter_config.json, adapters.safetensors, canaliai.json, canaliai-versione.txt.
 /// Il Mac copia in Adattatori/.<nome>-usb e poi rinomina: le cartelle che iniziano con "." sono a meta' e si ignorano.
 enum AdapterStore {
@@ -33,17 +31,16 @@ enum AdapterStore {
     static var dir: URL {
         FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("Adattatori", isDirectory: true)
     }
-    static var incluso: URL { Bundle.main.bundleURL.appendingPathComponent("AdattatoreIncluso", isDirectory: true) }
 
     // MARK: elenco e scelta
 
-    /// Tutti gli adattatori completi, dal piu' recente.
+    private static func cartelle() -> [URL] {
+        ((try? FileManager.default.contentsOfDirectory(atPath: dir.path)) ?? []).filter { !$0.hasPrefix(".") }.map { dir.appendingPathComponent($0, isDirectory: true) }
+    }
+
+    /// Tutti gli adattatori completi, dal piu' recente. Quelli vecchi (AdattatoreVecchio) non ci sono: non si usano piu'.
     static func tutti() -> [Adapter] {
-        var out: [Adapter] = []
-        for n in ((try? FileManager.default.contentsOfDirectory(atPath: dir.path)) ?? []) where !n.hasPrefix(".") {
-            if let a = leggi(dir.appendingPathComponent(n, isDirectory: true), incluso: false) { out.append(a) }
-        }
-        if let a = leggi(incluso, incluso: true), !out.contains(where: { $0.chiave == a.chiave }) { out.append(a) }
+        let out = cartelle().filter { !AdattatoreVecchio.e(in: $0) }.compactMap { leggi($0) }
         return out.sorted { ($0.versione, $0.nome) > ($1.versione, $1.nome) }
     }
 
@@ -56,6 +53,9 @@ enum AdapterStore {
     }
     static func daUsare() -> Adapter? { daUsare(per: Livelli.attuale) }
 
+    /// Ce n'e' ancora uno vecchio: lo toglie la pulizia, ma un programma del Mac non aggiornato puo' rimandarlo.
+    static var ceNeUnoVecchio: Bool { cartelle().contains { AdattatoreVecchio.e(in: $0) } }
+
     /// Memoria che occupa l'adattatore da usare col modello `l`.
     static func byte(per l: ModelTier) -> Int64 {
         guard let a = daUsare(per: l) else { return 0 }
@@ -67,12 +67,12 @@ enum AdapterStore {
         var base: String?; var base_revisione: String?
     }
 
-    private static func leggi(_ d: URL, incluso: Bool) -> Adapter? {
+    private static func leggi(_ d: URL) -> Adapter? {
         let fm = FileManager.default
         guard fm.fileExists(atPath: d.appendingPathComponent(configFile).path),
               fm.fileExists(atPath: d.appendingPathComponent(pesiFile).path) else { return nil }
         let s = (try? Data(contentsOf: d.appendingPathComponent("canaliai.json"))).flatMap { try? JSONDecoder().decode(Scheda.self, from: $0) }
-        let nome = incluso ? (s?.nome ?? "iniziale") : d.lastPathComponent
+        let nome = d.lastPathComponent
         let scritta = (try? String(contentsOf: d.appendingPathComponent("canaliai-versione.txt"), encoding: .utf8)) ?? s?.versione ?? ""
         var v = normalizza(scritta)
         if v.isEmpty { v = normalizza(nome.replacingOccurrences(of: "canaliai-", with: "")) }
@@ -81,7 +81,7 @@ enum AdapterStore {
             v = timbro(data ?? .distantPast)
         }
         let suo = ModelloIncluso.presente.flatMap { $0.suo(base: s?.base, revisione: s?.base_revisione) ? $0.livello : nil }
-        return Adapter(nome: nome, versione: v, cartella: d, incluso: incluso, impronta: s?.id ?? nome, esempi: s?.esempi, loss: s?.valid_loss,
+        return Adapter(nome: nome, versione: v, cartella: d, impronta: s?.id ?? nome, esempi: s?.esempi, loss: s?.valid_loss,
                        livello: suo ?? BaseAdattatore.livello(base: s?.base, revisione: s?.base_revisione), nostro: suo != nil)
     }
 
@@ -257,14 +257,15 @@ enum AdapterStore {
     /// Mette in Adattatori i file scelti con "Importa modello". Restituisce l'adattatore pronto.
     static func importa(cartella: URL, nome: String) throws -> Adapter {
         let fm = FileManager.default
-        guard let a = leggi(cartella, incluso: false) else { throw Errore.rovinato("servono i file \(configFile) e \(pesiFile)") }
+        guard !AdattatoreVecchio.e(in: cartella) else { throw Errore.rovinato("viene dall'addestramento vecchio, fatto con esempi non tuoi") }
+        guard let a = leggi(cartella) else { throw Errore.rovinato("servono i file \(configFile) e \(pesiFile)") }
         guard a.livello != nil else { throw Errore.rovinato("e' fatto per un altro modello") }
         if let base = Livelli.pesi(per: a) { try verifica(a, base: base) } else { _ = try intestazione(cartella.appendingPathComponent(pesiFile)) }
         try fm.createDirectory(at: dir, withIntermediateDirectories: true)
         let dest = dir.appendingPathComponent(nome, isDirectory: true)
         try? fm.removeItem(at: dest)
         try fm.moveItem(at: cartella, to: dest)
-        guard let nuovo = leggi(dest, incluso: false) else { throw Errore.rovinato("copia non riuscita") }
+        guard let nuovo = leggi(dest) else { throw Errore.rovinato("copia non riuscita") }
         if esclusi[nuovo.chiave] != nil { rimetti(nuovo) }
         return nuovo
     }
