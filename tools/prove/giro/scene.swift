@@ -58,10 +58,30 @@ private func provaParole() {
     ok("righe: forti il numero e la parola d'aggancio", r.contains("*1,2*") && r.contains("l'*umidità*") && ControlloScena.norma(r) == ControlloScena.norma(f.testo), r)
 }
 private func provaSpiega() {
-    ok("catalogo: Luna, neve, sangue, capello e acqua fanno succedere qualcosa", ["luna", "neve", "sangue", "capello", "liquido", "foglia"].allSatisfy(vero.spiega(costruttore:)) && vero.costruttori["sole"]?.spiega == false && vero.costruttori["prisma"]?.spiega == false)
+    provaProcessi()
+    ok("catalogo: Luna, neve, sangue, capello e acqua fanno succedere qualcosa", ["luna", "neve", "sangue", "capello", "liquido", "foglia"].allSatisfy(vero.spiega(costruttore:)) && vero.costruttori["saturno"]?.spiega == false && vero.costruttori["prisma"]?.spiega == false)
     ok("neve: niente prisma", vero.adatti("Perché la neve è bianca e riflette la luce?").contains("neve") && !vero.adatti("Perché la neve è bianca e riflette i colori della luce?").contains("prisma") && vero.adatti("Perché vediamo l'arcobaleno?").contains("prisma") && vero.adatti("La luce si divide nei suoi colori").contains("prisma"), "\(vero.adatti("Perché la neve è bianca e riflette i colori della luce?"))")
     var fermo = ""; do { try giroVero.soggetto(.init(id: "x", seme: 1, domanda: "Perché Saturno è così grande?", fonti: [])) } catch { fermo = error.localizedDescription }
     ok("un soggetto che si puo' solo guardare: fermi prima di scrivere", fermo.contains("Non so ancora mostrare"), fermo)
+}
+/// I processi: si vede succedere solo quello che la frase dice, e mai una cosa falsa.
+func provaProcessi() {
+    func eventi(_ f: String, _ n: String, _ p: String) -> [String] { let s = Scena.Soggetto(costruttore: n, parametri: [:]); return Compilatore(vero).sicuri(vero.parte(s, p), frase: f, di: s).filter(vero.spiega(evento:)) }
+    func luce(_ f: String, _ e: String) -> String? { let s = Scena.Soggetto(costruttore: "foglia", parametri: [:]); return Compilatore(vero).argomenti(vero.parte(s, "luce")!, e, frase: f, di: s)?["luce"] }
+    ok("processi: assorbe e riflette, ognuno col suo colore", luce("La foglia assorbe la luce rossa e blu e riflette la verde.", "assorbe") == "rossa_e_blu" && luce("La foglia assorbe la luce rossa e blu e riflette la verde.", "rimbalza") == "verde")
+    ok("processi: una foglia non riflette il rosso", luce("La foglia riflette la luce rossa.", "rimbalza") == nil && eventi("La foglia riflette la luce rossa.", "foglia", "luce").isEmpty)
+    ok("processi: 'non' vale per il suo verbo", eventi("La foglia non assorbe il verde e lo riflette.", "foglia", "luce") == ["rimbalza"], "\(eventi("La foglia non assorbe il verde e lo riflette.", "foglia", "luce"))")
+    ok("processi: 'non' fino alla virgola", eventi("Quando fa freddo non evapora, il sudore esce lo stesso.", "pelle", "sudore") == ["libera"] && eventi("Il sudore non evapora.", "pelle", "sudore").isEmpty && eventi("Non solo evapora, ma raffredda.", "pelle", "sudore") == ["evapora"])
+    ok("processi: 'la forma' non fa formare niente", vero.quando("forma", in: "La forma della goccia è tonda.") == nil && vero.quando("forma", in: "Sul fondo si forma una bolla.") != nil && vero.quando("forma", in: "Le bolle si formano sul fondo.") != nil)
+    ok("processi: prima quello detto prima", eventi("Il sudore esce dai pori e poi evapora.", "pelle", "sudore") == ["libera", "evapora"])
+    ok("doppioni: le bolle dell'acqua non sono di sapone", vero.scelti("Perché l'acqua bolle?").first == "liquido" && !vero.scelti("Perché l'acqua bolle?").contains("bolla") && vero.scelti("Perché le bolle di sapone sono colorate?").contains("bolla"), "\(vero.scelti("Perché l'acqua bolle?"))")
+    let F = ["Su Marte c'era l'acqua.", "L'acqua scorreva nei fiumi di Marte.", "L'acqua di Marte è evaporata."].map { FraseDetta(testo: $0, citate: []) }
+    let s = giroVero.soggettiVideo(.init(id: "x", seme: 1, domanda: "Perché Marte non ha più acqua?", fonti: []), F).sog.map(\.nome)
+    ok("l'acqua di Marte non sta in una vasca", s.first == "marte" && !s.contains("liquido"), "\(s)")
+    let sog: Compilatore.Soggetti = [(nome: "terra", sog: .init(costruttore: "terra", parametri: [:]))]
+    var m: [[RigaCopione.Immagine]] = (0..<6).map { _ in [.init(parola: "Terra", parte: "terra.insieme", evento: "avvicina", argomenti: [:], prima: "a", dopo: "b", vista: ["medio"])] }
+    Compilatore(vero).giraViste(&m, Array(repeating: "La Terra è il nostro pianeta.", count: 6), sog); let p = m.joined().map(\.parte)
+    ok("sei frasi sulla Terra: mai due volte di fila la stessa vista", Set(p).count >= 5 && zip(p, p.dropFirst()).allSatisfy { $0 != $1 }, "\(p)")
 }
 private func provaSoggettoFonte() {
     let q = "Perché la Luna ha tanti crateri?"
@@ -85,7 +105,7 @@ func provaTreShort() async {
             if e == "trasforma" { ok("trasforma: una volta sola", m.filter { $0.evento == e }.count >= 1 && Set(m.filter { $0.evento == e }.map { $0.argomenti["colore"] }).count == m.filter { $0.evento == e }.count) }
         }
     }
-    let r = await monta("Perché il Sole brilla?", ["Perché il Sole brilla?", "Il Sole è una stella molto calda.", "La stella manda luce da miliardi di anni.", "Il Sole pesa molto più della Terra.", "Così il Sole brilla."])
+    let r = await monta("Perché Saturno è grande?", ["Perché Saturno è grande?", "Saturno è un pianeta di gas.", "Gli anelli di Saturno sono larghi.", "Saturno pesa molto più di altri pianeti.", "Così Saturno è grande."])
     if case .failure(let e) = r { ok("solo camera: fermata, e si dice perche'", e.localizedDescription.contains("Non so ancora mostrare"), e.localizedDescription) } else { ok("solo camera: fermata", false) }
 }
 private func provaVarieta() {
