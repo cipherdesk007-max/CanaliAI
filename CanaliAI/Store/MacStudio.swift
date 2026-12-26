@@ -303,8 +303,10 @@ final class MacStudio: ObservableObject {
     private func importa(_ id: String, _ project: VideoProject, canale: Channel, store: AppStore) async throws {
         let c = cartella
         let e = try await Task.detached { try c.esito(id, tipo: "video", impronta: Self.impronta) }.value
-        var p = store.projects.first { $0.id == project.id } ?? project
-        p.shots = project.shots                      // le scene mandate al Mac, anche se nel frattempo l'editor le ha toccate
+        guard var p = store.projects.first(where: { $0.id == project.id }) else { throw LLMError.badResponse("il video e' stato cancellato") }
+        p.shots = project.shots                      // le scene mandate al Mac: se intanto l'Editor le ha cambiate lo dice `chiudiRendering`
+        p.format = project.format; p.seed = project.seed; p.look = project.look; p.lookVariant = project.lookVariant; p.mood = project.mood; p.palette = project.palette
+        let inizio = p
         guard MacCartella.applica(e, a: &p), let da = c.lavoro(id)?.appendingPathComponent("consegna", isDirectory: true) else { throw LLMError.badResponse("il video del Mac non corrisponde a queste scene") }
         let base = store.videosDir.appendingPathComponent(p.id.uuidString), fm = FileManager.default
         for (nome, est) in [("video.mp4", "mp4"), ("miniatura.jpg", "jpg")] where e.file.contains(where: { $0.nome == nome }) {
@@ -317,7 +319,7 @@ final class MacStudio: ObservableObject {
         if fm.fileExists(atPath: base.appendingPathExtension("jpg").path) { p.thumbnailFile = base.appendingPathExtension("jpg").lastPathComponent }
         p.status = .rendered
         p.lastError = nil
-        store.update(p)
+        store.chiudiRendering(p, da: inizio)
         c.elimina(id)
         await store.copertineSeMancano(p.id)
         store.log("Mac", String(format: "video pronto: %.0f s di video fatti in %.0f s%@", p.totalDuration, e.video?.secondi_lavoro ?? 0, e.video?.lufs.map { String(format: ", %.1f LUFS", $0) } ?? ""))

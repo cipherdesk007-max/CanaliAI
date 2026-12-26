@@ -91,6 +91,7 @@ extension AppStore {
             try Task.checkCancellation()
             p.prompts = await raccolta.all()
             p.publishAt = nil
+            guard self.channel(channel.id) != nil else { throw LLMError.badResponse("il canale non c'e' piu'") }     // tolto mentre si scriveva
             update(p)
             scritto = p.id
             await MLXEngine.shared.unload()

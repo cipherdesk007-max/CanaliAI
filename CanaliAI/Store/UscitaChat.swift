@@ -82,6 +82,9 @@ extension ChatStore {
         switch SceltaUscita.leggi(testo, proposta: .init(video: v, quando: Date(), perche: ""), ore: ore) {
         case .programma(let d, let nota)?: p.publishAt = d; store.update(p); chiediOk(p, store: store, prima: nota.map { "\($0.prefix(1).uppercased() + $0.dropFirst())." })
         case .no(let t)?: chiediOk(p, store: store, prima: t)
+        case .adesso? where SceltaUscita.subito(testo):      // e' un si' a questa anteprima, senza l'ora segnata
+            p.publishAt = nil; store.update(p)
+            return await rispondi(a.cosa, true, store: store)
         default: return false        // si', no e il resto: rispostaAperta
         }
         return true

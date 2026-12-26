@@ -25,6 +25,7 @@ enum Scheda { case caricamento }
     nonisolated static func diary(_ s: String) {}
     func log(_ a: String, _ m: String) {}
     func save() {}
+    func tieni(_ id: UUID) { modifica(id) { $0.tenuto = true; $0.approvato = nil } }
     var ferma = false      // l'esito di Regia, deciso dalla prova
     func fermaPubblicazione(_ p: VideoProject) -> Bool { ferma }
     func decisioneTua(_ p: VideoProject) -> Bool { true }

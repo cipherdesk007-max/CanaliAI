@@ -47,6 +47,8 @@ final class ChatStore: ObservableObject {
     var rifacendo: UUID?
     var lavoro: Task<Void, Never>?
     var caricamenti: [UUID: Task<String?, Never>] = [:]
+    /// Il video che sta caricando il messaggio in corso (non un tasto): fermando la risposta si ferma lui.
+    var caricoInMano: UUID?
     weak var negozio: AppStore?
     var ascolti: Set<AnyCancellable> = []
     var salvataggio: Task<Void, Never>?

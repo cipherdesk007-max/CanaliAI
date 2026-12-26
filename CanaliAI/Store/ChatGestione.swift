@@ -237,7 +237,7 @@ extension ChatStore {
         return true
     }
 
-    private func rispondi(_ d: Domande.Aperta.Cosa, _ si: Bool, store: AppStore) async -> Bool {
+    func rispondi(_ d: Domande.Aperta.Cosa, _ si: Bool, store: AppStore) async -> Bool {
         if case .proposte = d {} else { g.domande.chiudi(in: conversazioneOra) }
         defer { prossimaDomanda(store) }
         switch d {
@@ -256,7 +256,9 @@ extension ChatStore {
             g.domande.togli(video: id)
             if si, inMano?.ripreso == true, let p = store.projects.first(where: { $0.id == id }), p.status == .rendered { chiediOk(p, store: store) }      // un "si'" rimasto fermo in coda: si richiede
             else if si {
+                caricaIlMessaggio(id)
                 let t = await store.pubblicaApprovato(id)
+                if Task.isCancelled { arrivatoLoStesso(id, store); return true }
                 // il giro non ha proposto altro per non coprire questa domanda
                 let c = store.projects.first { $0.id == id }.flatMap { store.channel($0.channelId) }
                 let vuoto = g.domande.video.isEmpty && c.map { $0.decide == .insieme && Piano.proposte($0).isEmpty && Piano.prossima($0) == nil } ?? false

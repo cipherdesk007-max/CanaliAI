@@ -110,6 +110,7 @@ extension ChatStore {
             let v = ComandoVeloce.leggi(testo), a = domanda(in: c)
             if case .pubblica(let video)? = a?.cosa, corrente?.conversazione != c, !coda.contains(where: { $0.conversazione == c }), caricamenti[video] == nil,
                v == .pubblica && !testo.lowercased().contains("ultim") || ComandoPiano.leggi(testo) == .si {
+                if SceltaUscita.subito(testo) { store.modifica(video) { $0.publishAt = nil } }     // "adesso" vuol dire adesso: l'ora segnata non vale
                 rispondi("si'", testo, a!, in: c, video: video, store: store); return
             }
             // lo stesso sotto "quando lo pubblico?": quel video, adesso. "L'ultimo", o un video nuovo in lavorazione qui, no
@@ -176,11 +177,11 @@ extension ChatStore {
         fermando = false
         if x.azione == nil { scrivi(x.testo, media: x.media, in: x.conversazione) }
         lavoro = Task {
-            await ContestoChat.$conversazione.withValue(x.conversazione) {
+            await ContestoChat.$messaggio.withValue(x.id) { await ContestoChat.$conversazione.withValue(x.conversazione) {
                 if let a = x.azione { await perform(a, store: store, said: x.testo) }
                 else if let m = x.media { await sendMedia(x.testo, media: m, channelId: x.canale, store: store) }
                 else { await elabora(x.testo, vista: x.vista, store: store) }
-            }
+            } }
             finito(x.id)
         }
     }
@@ -188,6 +189,7 @@ extension ChatStore {
     private func finito(_ id: UUID) {
         guard corrente?.id == id else { return }   // abbandonato da ferma(): non tocca il lavoro nuovo
         corrente = nil
+        caricoInMano = nil
         lavoro = nil
         thinking = false
         fermando = false
@@ -251,18 +253,41 @@ extension ChatStore {
     }
     static var attesaStop: UInt64 = 12_000_000_000
 
+    /// Un caricamento fermato dalla persona: il video resta qui, e nessuno (autopilota, ritorno nell'app) lo ricarica da solo.
+    /// Rete caduta e quota finita non passano di qui: li' l'ok resta. Torna la frase da dire, vuota se non c'era niente.
+    @discardableResult private func trattieni(_ video: some Sequence<UUID>) -> String {
+        guard let store = negozio else { return "" }
+        let v = store.projects.filter { p in p.youtubeVideoId == nil && video.contains(p.id) }
+        // se sta gia' salendo l'ok si toglie alla fine (`upload`): potrebbe arrivare lo stesso
+        for p in v { if p.status == .uploading { store.modifica(p.id) { $0.tenuto = true } } else { store.tieni(p.id) } }
+        return v.isEmpty ? "" : v.count == 1 ? " \"\(v[0].youtubeTitle)\" lo tengo qui: quando vuoi scrivi \"pubblica\"." : " I \(v.count) video che stavo caricando li tengo qui: quando vuoi scrivi \"pubblica\"."
+    }
+    private func inSalita(_ store: AppStore) -> Set<UUID> { Set(caricamenti.keys).union(store.projects.filter { $0.status == .uploading }.map(\.id)) }
+    /// Il messaggio in corso comincia a caricare questo video.
+    func caricaIlMessaggio(_ video: UUID) { if let m = ContestoChat.messaggio, m == corrente?.id { caricoInMano = video } }
+    /// Fermato, ma YouTube l'aveva gia' preso: si dice, se no sembra rimasto qui.
+    func arrivatoLoStesso(_ video: UUID, _ store: AppStore) {
+        guard let p = store.projects.first(where: { $0.id == video }), let y = p.youtubeVideoId else { return }
+        Task { post("Non ho fatto in tempo a fermarlo: \"\(p.youtubeTitle)\" e' gia' su YouTube, https://youtu.be/\(y). Per nasconderlo apri YouTube Studio.", projectId: video) }
+    }
+
     /// Il tasto Stop.
     func fermaRisposta() {
-        let c = corrente?.conversazione ?? aperta
-        if ferma() { ContestoChat.$conversazione.withValue(c) { post("Fermato.") } }
+        let c = corrente?.conversazione ?? aperta, v = caricoInMano
+        if ferma() { ContestoChat.$conversazione.withValue(c) { post("Fermato." + trattieni([v].compactMap { $0 })) } }
     }
 
     /// Ferma dalla scheda di un lavoro: quello, chiunque l'abbia chiesto (chat, Editor, autopilota).
     func fermaScheda(_ id: UUID, store: AppStore) {
         guard let m = messages.last(where: { $0.id == id }), let a = m.attivita, a.stato == .inCorso else { return }
         if a.tipo == .rendering || a.tipo == .voce, store.fermaRendering() { return }
+        if a.tipo == .caricamento, let v = a.progetto, v != caricoInMano, let t = caricamenti[v] {
+            t.cancel()
+            ContestoChat.$conversazione.withValue(m.conversazione ?? Conversazione.generale) { post("Fermo il caricamento." + trattieni([v])) }
+            return
+        }
         if let c = corrente, c.conversazione == m.conversazione ?? Conversazione.generale { fermaRisposta() }
-        else if store.autopilotRunning { store.stopAutopilot() }
+        else if store.autopilotRunning { if a.tipo == .caricamento { trattieni([a.progetto].compactMap { $0 }) }; store.stopAutopilot() }
     }
 
     // MARK: comandi subito
@@ -304,6 +329,7 @@ extension ChatStore {
             store.stopAutopilot()
             return "Autopilota fermato."
         case .tutto:
+            let su = trattieni(inSalita(store))
             var fatto = store.autopilotRunning
             if fatto { store.stopAutopilot() }
             coda.map(\.id).forEach(togli)
@@ -311,17 +337,24 @@ extension ChatStore {
             fatto = !caricamenti.isEmpty || fatto
             fatto = ferma() || fatto
             fatto = store.fermaRendering() || fatto
-            return fatto ? "Fermo tutto e svuoto la coda." : "Non sto facendo niente."
+            return fatto ? "Fermo tutto e svuoto la coda." + su : "Non sto facendo niente."
         case .video:
             if corrente.map(Smistamento.creaVideo) == true { ferma(); return "Fermo il video. Quello che e' gia' scritto resta nell'Editor." }
-            return store.fermaRendering() ? "Fermo il video: resta nell'Editor, pronto da rifare." : "Non sto facendo nessun video."
+            if store.fermaRendering() { return "Fermo il video: resta nell'Editor, pronto da rifare." }
+            return caricamenti.isEmpty ? "Non sto facendo nessun video." : fermaCaricamenti()
         case .risposta:
-            if ferma() { return "Mi fermo." }
-            if !caricamenti.isEmpty { caricamenti.values.forEach { $0.cancel() }; return "Fermo il caricamento." }
+            let v = caricoInMano
+            if ferma() { return "Mi fermo." + trattieni([v].compactMap { $0 }) }
+            if !caricamenti.isEmpty { return fermaCaricamenti() }
             if store.fermaRendering() { return "Fermo il video: resta nell'Editor, pronto da rifare." + (store.autopilotRunning ? " L'autopilota va avanti: per spegnerlo scrivi \"ferma l'autopilota\"." : "") }
-            if store.autopilotRunning { store.stopAutopilot(); return "Autopilota fermato." }
+            if store.autopilotRunning { let su = trattieni(inSalita(store)); store.stopAutopilot(); return "Autopilota fermato." + su }
             return "Non sto facendo niente."
         }
+    }
+    private func fermaCaricamenti() -> String {
+        let su = trattieni(caricamenti.keys)
+        caricamenti.values.forEach { $0.cancel() }
+        return "Fermo il caricamento." + su
     }
 
     // MARK: YouTube
@@ -351,11 +384,14 @@ extension ChatStore {
                 post("La quota gratuita di YouTube per oggi e' finita: il video resta pronto\((per ?? ora.publishAt).map { ", con l'uscita segnata per \(SceltaUscita.detta($0))" } ?? ""). Si azzera \(SceltaUscita.detta(q)): da allora scrivimi \"pubblica\", oppure ci pensa l'autopilota se e' acceso.", projectId: ora.id); return
             }
         }
+        if ora.tenuto != nil, store.approvatoValido(ora) { ora.tenuto = nil; store.update(ora) }
         let t = Task { [ora] in await store.caricaEDici(ora) }
         caricamenti[ora.id] = t
+        caricaIlMessaggio(ora.id)
         let esito = await withTaskCancellationHandler { await t.value } onCancel: { t.cancel() }
         caricamenti[ora.id] = nil
-        guard !t.isCancelled, let esito else { return }
+        guard !t.isCancelled else { arrivatoLoStesso(ora.id, store); return }
+        guard let esito else { return }
         post(esito, projectId: ora.id)
         store.riprendiPulizia()
     }

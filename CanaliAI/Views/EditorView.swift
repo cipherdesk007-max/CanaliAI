@@ -29,12 +29,7 @@ struct ProjectsView: View {
                                 }
                             }
                             .onDelete { idx in
-                                for i in idx {
-                                    let p = items[i]
-                                    if let u = store.videoURL(p) { try? FileManager.default.removeItem(at: u) }
-                                    store.projects.removeAll { $0.id == p.id }
-                                }
-                                store.save()
+                                for id in idx.map({ items[$0].id }) { store.cancellaVideo(id) }
                             }
                         }
                     }
@@ -115,7 +110,7 @@ struct EditorView: View {
                     Button {
                         save()
                         if let d = p.publishAt, d < Date() { store.errorMessage = "L'ora di uscita e' gia' passata: scegline un'altra, oppure togli la programmazione."; return }
-                        Task { await store.upload(p); reload() }
+                        Task { await store.upload(p, dallUtente: true); reload() }
                     } label: { Label("Carica su YouTube", systemImage: "icloud.and.arrow.up") }
                     .disabled(store.working || p.youtubeVideoId != nil || store.inCaricamento.contains(p.id) || !(store.channel(p.channelId)?.isConnected ?? false))
                 }

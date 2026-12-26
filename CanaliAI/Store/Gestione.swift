@@ -214,10 +214,17 @@ extension AppStore {
             if approvatoValido(f) { riprovaDopo(q) }
             return "Non e' ancora su YouTube: la quota di oggi e' finita, si azzera \(ChannelFolder.dateFormat.string(from: q)). " + (approvatoValido(f) ? "Lo carico da sola se l'app e' aperta, se no appena la riapri." : "Riprova dopo.") + resta
         }
-        return "Non e' ancora su YouTube: \(f.lastError ?? "il caricamento non e' partito"). Lo trovi in Oggi, con il tasto Riprova." + resta
+        let dove = daRiprovare(f) || daRiprendere(f) ? "Lo trovi in Oggi, con il tasto Riprova." : "Scrivimi \"pubblica\" per riprovare."
+        return "Non e' ancora su YouTube: \(f.lastError ?? "il caricamento non e' partito"). " + dove + resta
     }
     /// Approvato da te ma non ancora su YouTube (rete, quota).
-    func daRiprovare(_ p: VideoProject) -> Bool { p.status == .rendered && p.youtubeVideoId == nil && approvatoValido(p) && channel(p.channelId)?.isConnected == true }
+    func daRiprovare(_ p: VideoProject) -> Bool { p.status == .rendered && p.youtubeVideoId == nil && p.tenuto != true && approvatoValido(p) && channel(p.channelId)?.isConnected == true }
+    /// Un caricamento non riuscito dove il tuo ok non serve (fa tutto lui, o non hai ancora scelto). Un video pronto ha `lastError` solo per questo.
+    /// Non riparte da solo come quelli approvati: lo ritenta l'autopilota se e' acceso, o tu da Oggi.
+    func daRiprendere(_ p: VideoProject) -> Bool {
+        guard p.status == .rendered, p.youtubeVideoId == nil, p.tenuto != true, p.lastError != nil, !ChatStore.shared.aspettaRisposta(p.id), case .si = decisione(p, .utente) else { return false }
+        return true
+    }
     /// All'apertura dell'app, quando si azzera la quota e a ogni giro. L'ok l'hai gia' dato, quindi non dipende da "carica da solo".
     func riprovaApprovati(_ canale: UUID? = nil) async {
         for p in projects.filter({ daRiprovare($0) && (canale == nil || $0.channelId == canale) }) {
@@ -628,6 +635,7 @@ extension AppStore {
             let chi = channel(p.channelId), idea = chi?.piano?.first { $0.video == p.id }
             if p.status == .rendered && p.youtubeVideoId == nil {
                 if daRiprovare(p) { v.append(.init(id: "a\(p.id)", cosa: .riprova(p.id), titolo: "Approvato, da caricare: \(p.youtubeTitle)", dice: quotaBlockedUntil.map { $0 > Date() } == true ? "La quota di oggi e' finita: riparte da sola." : p.lastError ?? "Tocca per riprovare.")); continue }
+                if daRiprendere(p) { v.append(.init(id: "a\(p.id)", cosa: .riprova(p.id), titolo: "Non ancora caricato: \(p.youtubeTitle)", dice: quotaBlockedUntil.map { $0 > Date() } == true ? "La quota di oggi e' finita: riprova quando si azzera." : p.lastError ?? "Tocca per riprovare.")); continue }
                 // dove decidi tu ogni video pronto aspetta te, anche con "carica da solo" spento
                 let d = decisione(p, .autopilota)
                 let aspetta: String? = if case .chiedi(let s) = d { s } else if chi?.guidato == true, !ScriptParser.isTemplateScript(p.shots.map(\.narration)) { chi?.isConnected == true ? "Guarda titolo, copertina e testo." : "Prima collega il canale a YouTube." } else { nil }

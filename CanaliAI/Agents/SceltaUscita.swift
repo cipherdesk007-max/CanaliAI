@@ -46,6 +46,11 @@ enum SceltaUscita {
         "Quando lo pubblico? Ti consiglio \(detta(x.quando, adesso: adesso, calendario: calendario)): \(x.perche).\nScegli qui sotto, oppure scrivimi il giorno e l'ora (\"domani alle 18\", \"venerdi' sera\")." + (privato.map { "\n" + $0 } ?? "")
     }
 
+    /// Nella frase c'e' "adesso": vale piu' dell'ora segnata. ("a quell'ora", "per ora" e "tra un'ora" no.)
+    static func subito(_ s: String) -> Bool {
+        ScriptParser.fold(s).replacingOccurrences(of: "\u{2019}", with: "'").range(of: #"(?<!')(?<!\bper )\b(?:adesso|ora|subito)\b"#, options: .regularExpression) != nil
+    }
+
     // MARK: - La risposta
 
     private static func gruppi(_ p: String, _ s: String) -> [String]? {

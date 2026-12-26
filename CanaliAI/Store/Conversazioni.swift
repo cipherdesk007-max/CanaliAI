@@ -4,6 +4,8 @@ import Foundation
 /// finisce li', anche se intanto l'utente ne guarda un'altra.
 enum ContestoChat {
     @TaskLocal static var conversazione: UUID?
+    /// Il messaggio a cui la chat sta rispondendo (`ChatStore.corrente`): distingue il suo lavoro da quelli partiti da un tasto.
+    @TaskLocal static var messaggio: UUID?
     /// Un messaggio che nessuno ha chiesto dalla chat (autopilota, Oggi, Editor) va nella conversazione del suo canale.
     static func nelCanale<T>(_ c: UUID, _ f: () -> T) -> T { conversazione == nil ? $conversazione.withValue(c, operation: f) : f() }
 }

@@ -65,7 +65,7 @@ private struct VoceOggiRow: View {
             case .proposte(let c), .ferma(let c): NavigationLink { PianoView(id: c) } label: { testo("lightbulb") }
             case .scelta(let c): Button { scelta = c } label: { testo("person.2") }
             case .video(let p): Button { Gestione.shared.daPubblicare = .init(id: p) } label: { testo("play.rectangle") }
-            case .riprova(let p): Button { store.quotaBlockedUntil.map { $0 > Date() } == true ? (store.errorMessage = "La quota di YouTube di oggi e' finita: lo carico appena si azzera, con l'app aperta.") : riprova(p) } label: { testo("arrow.clockwise.icloud") }
+            case .riprova(let p): Button { riprova(p) } label: { testo("arrow.clockwise.icloud") }
             case .rifai(let p): Button { let t = store.rifaiVideo(p); scrivi(t, p) } label: { testo("arrow.counterclockwise") }
             case .modifica(let m): Button { modifica = Gestione.shared.modifiche.first { $0.id == m } } label: { testo("pencil.line") }
             }
@@ -74,7 +74,18 @@ private struct VoceOggiRow: View {
         .sheet(item: Binding(get: { scelta.map { Gestione.DaVedere(id: $0) } }, set: { scelta = $0?.id })) { ChiDecideFoglio(id: $0.id) }
         .sheet(item: $modifica) { ModificaFoglio(m: $0) }
     }
-    private func riprova(_ p: UUID) { Task { let t = await store.pubblicaApprovato(p); scrivi(t, p) } }
+    private func riprova(_ id: UUID) {
+        guard let p = store.projects.first(where: { $0.id == id }) else { return }
+        let ok = store.daRiprovare(p)
+        if let q = store.quotaBlockedUntil, q > Date() {
+            store.errorMessage = "La quota di YouTube di oggi e' finita: " + (ok ? "lo carico appena si azzera, con l'app aperta." : "si azzera alle \(AppStore.hourFormatter.string(from: q)), riprova dopo."); return
+        }
+        // senza un tuo ok gia' dato si passa da `carica`, che richiede a Regia: qui non si approva niente
+        Task {
+            if ok { let t = await store.pubblicaApprovato(id); scrivi(t, id) }
+            else { await ContestoChat.$conversazione.withValue(p.channelId) { await ChatStore.shared.carica(p, store: store) } }
+        }
+    }
     private func scrivi(_ t: String, _ p: UUID) { ContestoChat.nelCanale(store.projects.first { $0.id == p }?.channelId ?? Conversazione.generale) { ChatStore.shared.post(t, projectId: p) } }
     private func testo(_ icona: String) -> some View {
         Label { VStack(alignment: .leading, spacing: 2) { Text(v.titolo).lineLimit(2); Text(v.dice).font(.caption).foregroundStyle(.secondary).lineLimit(2) } } icon: { Image(systemName: icona) }

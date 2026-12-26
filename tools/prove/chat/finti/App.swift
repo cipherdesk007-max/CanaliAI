@@ -113,6 +113,7 @@ enum Keychain {
     var continuous = false, everyHours = 6, runningTask: Task<Void, Never>?, giroAutopilota = UUID()
     // per le prove
     var rotto = false, rompi: Set<String> = [], fallisci: Set<String> = [], creati: [String] = [], caricati: [UUID] = [], mandati: [String] = [], registro: [String] = []
+    var senzaRete = false, lentoCarico: UInt64 = 50, renderingDi: UUID?, giroSolo: UUID?
     var lento: UInt64 = 400, pilotaFinto = false, pilotaDa: UUID?? = nil, ritocca: ((inout VideoProject) -> Void)?, guide: [String] = [], testi: [String] = [], scelto: (String, String)?
     var titoliCaricati: [String] { caricati.compactMap { i in projects.first { $0.id == i }?.youtubeTitle } }
     let docs = FileManager.default.temporaryDirectory
@@ -171,10 +172,16 @@ enum Keychain {
     func upload(_ p: VideoProject) async {
         if fermaPubblicazione(p) { return }
         if let u = quotaBlockedUntil, u > Date() { return }
-        update(conOrarioBuono(p))
-        try? await Task.sleep(nanoseconds: 50_000_000)
+        let uscita = conOrarioBuono(p).publishAt
+        modifica(p.id) { $0.status = .uploading; $0.publishAt = uscita }
+        do { try await Task.sleep(nanoseconds: lentoCarico * 1_000_000); if senzaRete { throw URLError(.notConnectedToInternet) } } catch {
+            modifica(p.id) { $0.status = .rendered; $0.lastError = "\(error.localizedDescription)" }
+            if projects.first(where: { $0.id == p.id })?.tenuto == true { tieni(p.id) }
+            return
+        }
         if let i = projects.firstIndex(where: { $0.id == p.id }) { projects[i].status = .uploaded; projects[i].youtubeVideoId = "yt\(caricati.count)" }; caricati.append(p.id)
     }
+    static let hourFormatter = DateFormatter()
     // caricaDaSolo, uploadPending, refreshStats, runAutopilotVero, stopAutopilot, modifica, finisciPubblicazione e tolta sono quelle vere (app.sh)
     func runAutopilot(only: UUID? = nil) {
         guard pilotaFinto else { runAutopilotVero(only: only); return }

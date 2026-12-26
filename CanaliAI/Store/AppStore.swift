@@ -245,21 +245,47 @@ final class AppStore: ObservableObject {
             }
             if let ora = channel(c.id) { c.decide = ora.decide; c.piano = ora.piano; c.plan = ora.plan; c.rubriche = ora.rubriche }   // approvati durante l'accesso
             update(c)
-            if isNew, fullAuto {
-                log("Autopilota", "\(c.title) e' pronto: parto con il primo video")
-                runAutopilot(only: c.id)
-            }
+            if isNew, fullAuto { avviaNuovo(c) }
         } catch {
             errorMessage = error.localizedDescription
         }
     }
 
+    /// Il primo video di un canale appena collegato. Mai al posto di un lavoro in corso: `runAutopilot` fermerebbe quello che c'e'.
+    private func avviaNuovo(_ c: Channel) {
+        let t: String
+        if autopilotRunning, giroSolo == nil {
+            t = autopilotRiposa ? "comincio dal prossimo giro dell'autopilota." : "comincio in questo giro dell'autopilota, dopo i canali che ci sono gia'."
+        } else if autopilotRunning || !libero {
+            t = "adesso sto finendo un altro lavoro e non lo fermo. L'autopilota di questo canale e' acceso: comincia al prossimo avvio dell'autopilota."
+        } else {
+            log("Autopilota", "\(c.title) e' pronto: parto con il primo video")
+            runAutopilot(only: c.id); return
+        }
+        log("Autopilota", "\(c.title) e' collegato: \(t)")
+        ContestoChat.nelCanale(c.id) { ChatStore.shared.post("\(c.title) e' collegato: \(t)") }
+    }
+
     func removeChannel(_ c: Channel) {
+        for p in projects where p.channelId == c.id { fermaLavori(p.id) }
         Gestione.shared.dimentica(c.id)
         Keychain.delete(c.id)
         channels.removeAll { $0.id == c.id }
         projects.removeAll { $0.channelId == c.id }
         save()
+    }
+
+    /// Cancellato dalla persona: si ferma anche quello che ci stava lavorando, se no a fine lavoro tornerebbe nell'elenco.
+    func cancellaVideo(_ id: UUID) {
+        guard let p = projects.first(where: { $0.id == id }) else { return }
+        fermaLavori(id)
+        if let u = videoURL(p) { try? FileManager.default.removeItem(at: u) }
+        projects.removeAll { $0.id == id }
+        save()
+    }
+    private func fermaLavori(_ id: UUID) {
+        if renderingDi == id { _ = fermaRendering() }
+        ChatStore.shared.caricamenti[id]?.cancel()
     }
 
     // MARK: pipeline
@@ -476,6 +502,11 @@ final class AppStore: ObservableObject {
         await team.copertinista(&p, channel: channel)
         await traduci(&p, team: team, canale: self.channel(channel.id) ?? channel)
         p.prompts = await collector.all()
+        guard self.channel(channel.id) != nil else {      // tolto mentre si scriveva: niente video senza canale
+            createFailure = "Il canale non c'e' piu'."
+            await MLXEngine.shared.unload()
+            return nil
+        }
         update(p)
         scritto = p.id
         if let latest = self.channel(channel.id) { writeChannelFolder(latest) }
@@ -589,11 +620,14 @@ final class AppStore: ObservableObject {
     func render(_ project: VideoProject) async {
         let t = Task { await rendi(project) }
         inRendering = t
+        renderingDi = project.id
         await withTaskCancellationHandler { await t.value } onCancel: { t.cancel() }
         inRendering = nil
+        renderingDi = nil
     }
     /// Il rendering in corso, chiunque l'abbia chiesto: cosi' si puo' fermare anche dalla chat.
     private var inRendering: Task<Void, Never>?
+    private var renderingDi: UUID?
     func fermaRendering() -> Bool {
         guard let t = inRendering, !t.isCancelled else { return false }
         t.cancel()
@@ -612,7 +646,8 @@ final class AppStore: ObservableObject {
     }
 
     private func renderUnaVolta(_ project: VideoProject) async {
-        guard let channel = channel(project.channelId) else { return }
+        // si parte sempre dalla versione di adesso: chi chiama puo' averne una vecchia, o il video puo' essere stato cancellato
+        guard let project = projects.first(where: { $0.id == project.id }), let channel = channel(project.channelId) else { return }
         guard project.shots.contains(where: { !$0.narration.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }) else {
             errorMessage = "Questo video non ha un copione: scrivi le scene nell'editor oppure crea un video nuovo."
             return
@@ -626,9 +661,13 @@ final class AppStore: ObservableObject {
         }
         // le immagini dell'utente restano sul telefono: quei video li gira lui
         if p.shots.allSatisfy({ $0.media == nil }), await MacStudio.shared.prova(p, canale: channel, store: self) { return }  // l'ha fatto il Mac
+        // l'attesa del Mac puo' durare minuti: intanto il video puo' essere stato cambiato o cancellato
+        guard let ora = projects.first(where: { $0.id == p.id }) else { return }
+        if ora != project { guard let q = prepared(ora, channel: channel) else { return }; p = q }
         p.status = .rendering
         p.lastError = nil
         update(p)
+        let inizio = p       // com'era: alla fine si riscrive solo quello che produce il rendering (UnisciVideo.swift)
         busy = "Rendering \(p.youtubeTitle)"
         progress = 0
         defer { busy = nil; previewFrame = nil }
@@ -688,6 +727,7 @@ final class AppStore: ObservableObject {
             p.videoFile = final.lastPathComponent
             if FileManager.default.fileExists(atPath: thumb.path) { p.thumbnailFile = thumb.lastPathComponent }
             p.status = .rendered
+            guard projects.contains(where: { $0.id == p.id }) else { throw CancellationError() }     // cancellato nel frattempo
             await dopoIlVideo(&p, channel: channel, nelRendering: true)   // copertine, sottotitoli, lingue
             log("Rendering", "pronto: \(p.youtubeTitle)")
         } catch where error is CancellationError || Task.isCancelled {
@@ -699,13 +739,29 @@ final class AppStore: ObservableObject {
             p.lastError = error.localizedDescription
             log("Rendering", "errore: \(error.localizedDescription)")
         }
-        update(p)
+        guard projects.contains(where: { $0.id == p.id }) else {
+            let base = videosDir.appendingPathComponent(p.id.uuidString)
+            for e in ["mp4", "jpg", "video.mp4", "caf", "m4a"] { try? FileManager.default.removeItem(at: base.appendingPathExtension(e)) }
+            log("Rendering", "\(p.youtubeTitle): cancellato, tolgo quello che avevo fatto")
+            return
+        }
+        chiudiRendering(p, da: inizio)
+    }
+
+    /// Alla fine del rendering (anche del Mac): titolo, testi, scene e data cambiati intanto nell'Editor restano.
+    func chiudiRendering(_ fatto: VideoProject, da inizio: VideoProject) {
+        guard let prima = projects.first(where: { $0.id == fatto.id }) else { return }
+        modifica(fatto.id) { $0.finito(fatto, da: inizio) }
+        if projects.first(where: { $0.id == fatto.id })?.lastError == VideoProject.copioneCambiato { log("Rendering", "\(prima.youtubeTitle): \(VideoProject.copioneCambiato)") }
+        // la copertina scelta a mano durante il rendering vince anche come miniatura
+        if let s = prima.copertina?.scelta, prima.copertina?.sceltaAMano == true, s != inizio.copertina?.scelta { scegliCopertina(fatto.id, s) }
     }
 
     /// Video che si stanno caricando adesso: mai due volte lo stesso.
     private(set) var inCaricamento: Set<UUID> = []
 
-    func upload(_ project: VideoProject) async {
+    /// `dallUtente`: il tasto dell'Editor. Se non si puo', si dice subito (chat e Oggi lo dicono da soli).
+    func upload(_ project: VideoProject, dallUtente: Bool = false) async {
         // si parte sempre dalla versione di adesso: chi chiama puo' averne una vecchia
         guard let project = projects.first(where: { $0.id == project.id }), !inCaricamento.contains(project.id) else { return }
         guard project.youtubeVideoId == nil, project.status != .uploaded else {
@@ -718,6 +774,7 @@ final class AppStore: ObservableObject {
         if fermaPubblicazione(project) { return }      // Regia.decidi: serve il tuo ok?
         if let until = quotaBlockedUntil, until > Date() {
             log("Editore", "quota YouTube del giorno finita: \(project.youtubeTitle) resta pronto e parte dopo le \(Self.hourFormatter.string(from: until))")
+            if dallUtente { errorMessage = "La quota di YouTube di oggi e' finita, si azzera alle \(Self.hourFormatter.string(from: until)): il video resta pronto." }
             return
         }
         var p = conOrarioBuono(project)
@@ -725,7 +782,7 @@ final class AppStore: ObservableObject {
         inCaricamento.insert(p.id)
         defer { inCaricamento.remove(project.id) }
         let uscita = p.publishAt
-        modifica(p.id) { $0.status = .uploading; $0.publishAt = uscita }
+        modifica(p.id) { $0.status = .uploading; $0.publishAt = uscita; if dallUtente { $0.tenuto = nil } }
         // chiesto dalla chat durante un altro lavoro: barra e stato restano di quel lavoro
         let cartello = Cartello(self), mio = cartello.scrivi("Caricamento su \(channel.title)")
         if mio { progress = 0 }
@@ -759,6 +816,7 @@ final class AppStore: ObservableObject {
                 modifica(p.id) { $0.publishAt = nuova }
                 log("Editore", "l'ora di uscita era passata: \(p.publishAt.map { "nuova uscita " + $0.formatted(date: .abbreviated, time: .shortened) } ?? "lo carico senza data")")
             }
+            try Task.checkCancellation()       // fermato mentre si preparava: non parte niente
             let id = try await YouTubeAPI.upload(file: file, project: p, channel: channel, token: token) { f in
                 Task { @MainActor [weak self] in if cartello.nostro { self?.progress = f } }
             }
@@ -771,15 +829,16 @@ final class AppStore: ObservableObject {
         } catch {
             // il video resta pronto: si ritenta al prossimo giro dell'autopilota (o a mano)
             p.status = .rendered
-            p.lastError = error.localizedDescription
+            p.lastError = Task.isCancelled ? "Caricamento fermato: il video resta pronto." : error.localizedDescription
             if "\(error)".contains("quotaExceeded") || error.localizedDescription.contains("Quota") {
                 quotaBlockedUntil = Self.nextQuotaReset()
             }
-            log("Editore", "caricamento non riuscito: \(error.localizedDescription)")
+            log("Editore", "caricamento non riuscito: \(p.lastError ?? "")")
         }
         // solo l'esito: quello che hai cambiato nell'Editor durante il caricamento resta
         let esito = p
         modifica(p.id) { $0.status = esito.status; $0.youtubeVideoId = esito.youtubeVideoId; $0.lastError = esito.lastError; $0.daFinire = esito.daFinire; $0.tentativi = esito.tentativi }
+        if p.youtubeVideoId == nil, projects.first(where: { $0.id == p.id })?.tenuto == true { tieni(p.id) }     // l'hai fermato tu: l'ok di prima non vale piu'
         if p.youtubeVideoId != nil { RipresaCaricamento.dimentica(p.id) }   // solo ora che l'ID e' salvato
         if p.status == .uploaded { pulisciLavoro(p.id) }
         if p.status == .uploaded { Task { await finisciPubblicazione(p.id) } }   // lingue, sottotitoli e copertina
@@ -926,10 +985,13 @@ final class AppStore: ObservableObject {
     /// Nessun lavoro in corso, nemmeno dell'autopilota (`working` resta vero anche quando riposa: lo schermo non si deve spegnere).
     var libero: Bool { busy == nil && (!autopilotRunning || autopilotRiposa) }
     private var giroAutopilota = UUID()
+    /// Il giro in corso e' solo per questo canale (nil = per tutti).
+    private(set) var giroSolo: UUID?
     func runAutopilot(only: UUID? = nil) {
         runningTask?.cancel()
         autopilotRiposa = false
         autopilotRunning = true
+        giroSolo = only
         Sottofondo.autopilotaPartito(only)
         let giro = UUID()
         giroAutopilota = giro
@@ -938,7 +1000,9 @@ final class AppStore: ObservableObject {
             repeat {
                 log("Autopilota", "avvio giro")
                 await refreshStats()
-                for channel in channels where (channel.autopilot || haOrdini(channel.id)) && (only == nil || channel.id == only) {
+                var visti: Set<UUID> = []       // si rilegge l'elenco ogni volta: un canale collegato durante il giro ci entra
+                while let channel = channels.first(where: { !visti.contains($0.id) && ($0.autopilot || haOrdini($0.id)) && (only == nil || $0.id == only) }) {
+                    visti.insert(channel.id)
                     if self.channel(channel.id)?.guidato == true || !channel.autopilot { await giroGuidato(channel.id); continue }
                     if haOrdini(channel.id) { await giroGuidato(channel.id); if only != nil { continue } }
                     if autoUpload && channel.isConnected { await uploadPending(channel: channel) }

@@ -91,11 +91,12 @@ final class Sottofondo: ObservableObject {
         var fermi = 0
         for i in store.projects.indices where store.projects[i].status == .uploading {
             store.projects[i].status = .rendered
-            store.projects[i].lastError = "Il caricamento si era interrotto: riparte da dove era."
+            store.projects[i].lastError = "Il caricamento si era interrotto: quando riparte continua da dove era."
+            if store.projects[i].tenuto == true { store.projects[i].approvato = nil }       // l'avevi fermato tu
             fermi += 1
         }
         RipresaCaricamento.pulisci(tieni: Set(store.projects.filter { $0.youtubeVideoId == nil && $0.videoFile != nil }.map(\.id)))
-        if fermi > 0 { store.save(); store.log("Editore", "\(fermi) caricamenti interrotti: ripartono da dove erano") }
+        if fermi > 0 { store.save(); store.log("Editore", "\(fermi) caricamenti interrotti: quando ripartono continuano da dove erano") }
 
         if let d = UserDefaults.standard.data(forKey: Self.chiave), let p = try? JSONDecoder().decode(Proposta.self, from: d),
            Date().timeIntervalSince(p.quando) < 3 * 86_400, p.canale.map({ store.channel($0) != nil }) ?? store.channels.contains(where: \.autopilot) { proposta = p }
