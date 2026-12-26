@@ -36,6 +36,7 @@ func provaFontiMotivo() async {
     ok("ricerche: soggetto e fenomeno, poi il fenomeno col suo nome", mie.first == "foglie verdi colore" && mie.count == 2 && mie[1].contains("pigmento"), "\(mie)")
 }
 func provaDomande() {
+    ok("un'app non spiega", SceltaFatti.opere([Grounding.Fact(title: "Lente di ingrandimento", text: "Lente di ingrandimento (già Magnifier), è un'app per l'ingrandimento dello schermo.", article: 3, index: 0, url: "")]) == [3])
     let v = Risposta("Come fanno gli uccelli a volare?"), film = [Grounding.Fact(title: "Anche gli uccelli uccidono", text: "Anche gli uccelli uccidono è un film del regista Robert Altman.", article: 0, index: 0, url: ""), .init(title: "Anche gli uccelli uccidono", text: "Il giovane costruisce ali da uccelli che gli permettono di volare sopra lo stadio.", article: 0, index: 1, url: "")]
     ok("un film non spiega", v.migliori(film).isEmpty)
     let z = Risposta("Perché le zanzare pungono?"), frase = "Le zanzare pungono perché le femmine hanno bisogno delle proteine del sangue per le uova."

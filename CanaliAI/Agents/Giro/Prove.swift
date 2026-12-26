@@ -296,7 +296,7 @@ enum SceltaFatti {
     static func continua(_ t: String) -> Bool { appesa(t) || ScriptParser.fold(t).range(of: #"\b(?:cosi|pertanto|dunque|tale|tali|quest[oaie] (?:fenomeno|process\w+|motivo|effetto|reazion\w+))\b"#, options: .regularExpression) != nil }
     /// Film, canzoni, romanzi: "Bianca come la neve e' un film" non spiega la neve.
     static func opere(_ l: [Grounding.Fact]) -> Set<Int> {
-        Set(l.filter { $0.index == 0 && ScriptParser.fold($0.text).range(of: #"\be (?:un|una|il|la|l['’]|stat[oa] un[ao]?) ?(?:\w+ ){0,2}(?:film|romanzo|racconto|fiaba|album|singolo|brano|canzone|videogioco|fumetto|manga|anime|serie|dipinto|gruppo musicale|libro|programma|app|software|applicazione)\b"#, options: .regularExpression) != nil }.map(\.article))
+        Set(l.filter { $0.index == 0 && ScriptParser.fold($0.text).range(of: #"\be (?:un['’]?|una|il|la|l['’]|stat[oa] un[ao]?['’]?) ?(?:\w+ ){0,2}(?:film|romanzo|racconto|fiaba|album|singolo|brano|canzone|videogioco|fumetto|manga|anime|serie|dipinto|gruppo musicale|libro|programma|app|software|applicazione)\b"#, options: .regularExpression) != nil }.map(\.article))
     }
     static func chiedeOpere(_ domanda: String) -> Bool { ScriptParser.fold(domanda).range(of: #"\b(?:film|romanz\w+|libr[oi]|canzon[ei]|serie|giochi?|videogioc\w+|album|dipint[oi]|quadr[oi])\b"#, options: .regularExpression) != nil }
     /// Le pagine che parlano della cosa chiesta: nel titolo, o all'inizio della prima frase ("La cipolla e' una pianta..." nella pagina "Allium cepa"). Quelle scelte dalla persona valgono sempre.

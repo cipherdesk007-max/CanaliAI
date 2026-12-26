@@ -195,6 +195,8 @@ struct Risposta {
             var v = copre(vicino, titolo, sopra + tutte) * 2 + forza + (fine.dentro(vicino) ? 0.3 : 0)
             // la domanda afferma, la frase nega (o il contrario): parla d'altro
             if ScriptParser.words(effetto).suffix(dopo ? 200 : 12).prefix(dopo ? 10 : 12).contains(where: { ["non", "nessun", "mai"].contains($0) }) != nega { v -= 1 }
+            // il fenomeno lo dice solo il titolo: la frase puo' spiegare un'altra cosa della stessa voce
+            if !origine, !fine.dentro(tutte) { v -= 0.5 }
             // la voce di quelli che non lo fanno ("Uccelli non volatori")
             if !nega, ScriptParser.words(f.title).contains("non") { v -= 1 }
             meglio = max(meglio, v)
