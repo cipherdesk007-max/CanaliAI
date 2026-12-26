@@ -41,6 +41,7 @@ let rete = ReteFonti(scarica: { q in
     return (t, u?["prompt_tokens"] as? Int ?? 0, u?["completion_tokens"] as? Int ?? 0)
 }
 var md = "# Copioni usciti dalla prova vera\n\nCosi' come escono: niente e' stato corretto a mano. Fonti: solo it.wikipedia, prese col codice dell'app. Il controllo delle parole inesistenti qui era SPENTO (il vocabolario italiano c'e' solo su iPhone). La durata e' stimata, non misurata sulla voce.\n"
+func salvaCopioni() throws { try Data(md.utf8).write(to: URL(fileURLWithPath: A[3]).appendingPathComponent("copioni.md")) }
 for (i, q) in domande.enumerated() where A.count < 6 || Int(A[5]) == i + 1 {
     let dir = try CartellaGiro(URL(fileURLWithPath: A[3]).appendingPathComponent("\(i + 1)")), diario = dir.file("diario.txt")
     @Sendable func scrivi(_ t: String) { if let h = try? FileHandle(forWritingTo: diario) { h.seekToEndOfFile(); h.write(Data((t + "\n").utf8)); try? h.close() } else { try? Data((t + "\n").utf8).write(to: diario) } }
@@ -51,7 +52,7 @@ for (i, q) in domande.enumerated() where A.count < 6 || Int(A[5]) == i + 1 {
     if pronte.isEmpty, SceltaFatti.chiedeIlMotivo(q), !SceltaFatti.haIlMotivo(scelti, domanda: q) {
         libreria = SceltaFatti.unite(libreria, await Fonti.cerca(tema: SceltaFatti.secondaRicerca(q, catalogo), lingua: "it", rete: rete, secondi: 1200).fatti, domanda: q)
         scelti = SceltaFatti.scegli(libreria, domanda: q, limite: MetodoFrasi.fonti)
-        if !SceltaFatti.haIlMotivo(scelti, domanda: q) { md += "**Fermato prima del modello:** nelle fonti lette non c'e' il motivo.\n"; print("== \(i + 1). \(q)\nnelle fonti non c'e' il motivo"); if porta != "0" { continue } }
+        if !SceltaFatti.haIlMotivo(scelti, domanda: q) { md += "**Fermato prima del modello:** nelle fonti lette non c'e' il motivo.\n"; print("== \(i + 1). \(q)\nnelle fonti non c'e' il motivo"); if porta != "0" { try salvaCopioni(); continue } }
     }
     if porta == "0" { print("== \(i + 1). \(q)"); for (k, f) in scelti.enumerated() { print("[\(k + 1)] (\(f.title)) \(f.text)") }; continue }
     let inizio = dir.lavoro ?? Giro.Lavoro(id: "vera-\(i + 1)", seme: 7 + i, domanda: q, fonti: scelti.map { .init(titolo: $0.title, testo: $0.text, url: $0.url) })
@@ -82,5 +83,5 @@ for (i, q) in domande.enumerated() where A.count < 6 || Int(A[5]) == i + 1 {
         // il testo c'era, ma le immagini no: si legge lo stesso
         if let l = dir.lavoro, let F = l.frasi { md += "\nFrasi scritte (\(l.controllate == true ? "gia' controllate" : "non ancora controllate")), senza video:\n"; for f in F { md += "- \(f.testo)" + (f.dubbio.map { " **DUBBIO: \($0)**" } ?? "") + " [" + f.citate.compactMap { c in l.schede?.first { $0.id == c }?.citazione }.joined(separator: " / ") + "]\n" } }
     }
-    try Data(md.utf8).write(to: URL(fileURLWithPath: A[3]).appendingPathComponent("copioni.md"))
+    try salvaCopioni()
 }
