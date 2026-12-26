@@ -1,0 +1,9 @@
+// Oggetti che tutti conoscono, per dare il senso di una misura. Generali. Unita': centimetri.
+import { THREE, creaM } from './scienza-mat.js';
+/** Peso d'ottone da bilancia, forma classica col pomello. Misure vere: 500 g d'ottone (8,4 g/cm3) = circa 60 cm3. Appoggiato su y = 0, asse lungo y. */
+export function creaPeso(liv, { scritta = '500 g', grammi = 500 } = {}) {
+  const M = creaM(liv), g = new THREE.Group(), k = Math.cbrt(grammi / 500), P = [[0, 0], [1.72, 0], [1.86, 0.05], [1.9, 0.16], [1.9, 4.2], [1.86, 4.33], [1.74, 4.4], [1.05, 4.46], [0.74, 4.56], [0.6, 4.78], [0.58, 5.0], [0.68, 5.18], [0.98, 5.4], [1.1, 5.68], [1.06, 5.96], [0.86, 6.2], [0.5, 6.33], [0, 6.36]], V2 = P.map(([r, y]) => new THREE.Vector2(r, y)), C = []; V2.forEach((p, i) => { C.push(p); if (i && i < V2.length - 1) C.push(p.clone()); });
+  const c = document.createElement('canvas'); c.width = 1024; c.height = 512; const x = c.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, 1024, 512); x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '800 250px Figtree, sans-serif'; x.filter = 'blur(1.5px)'; x.fillText(scritta, 512, 268); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.NoColorSpace; t.anisotropy = 4;
+  const m = new THREE.Mesh(new THREE.LatheGeometry(V2, 96), M({ c: '#c79a4b', r: 0.27, m: 1, env: 1.25, rilK: 1, u: { tS: { value: t } }, glsl: `float a=atan(vP.x,vP.z);vec2 p=vec2(a*1.9/4.4+.5,(vP.y-1.25)/2.2);float s=(p.x>0.&&p.x<1.&&p.y>0.&&p.y<1.&&vP.y<4.2)?texture2D(tS,p).r:0.;alt=-.05*s;col=mix(col,vec3(.10,.060,.018),s*.85);rug=mix(rug,.6,s);float w=length(fwidth(vP));rug+=.10*vn(vec3(a*3.,vP.y*40.,1.))*smoothstep(.05,.01,w);col*=.93+.10*vn(vP*1.7);` }));
+  m.castShadow = m.receiveShadow = true; m.userData.tinta = 'peso'; m.scale.setScalar(k); g.add(m); return g;
+}
