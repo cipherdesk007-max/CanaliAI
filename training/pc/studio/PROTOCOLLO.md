@@ -34,6 +34,7 @@ Tutto passa da file nella cartella Documents dell'app (AFC, solo USB): nessuna p
 `atti.giro: true` = sa disegnare anche `scena.json`; se manca, gli Short del giro nuovo li fa il telefono. Il Mac rifiuta (e l'atto torna al telefono) se un'impronta non torna,
 se la pagina non accetta la scena o se gli atti escono tagliati in un punto diverso. Ogni atto che arriva si usa solo dopo che il telefono ne ha ridisegnato
 il fotogramma di mezzo e lo ha trovato uguale (`ProvaUguali.giudicaAtto`): se è diverso si butta e quel video lo finisce il telefono.
+Se il video è tutto del Mac (prova dei 10 fotogrammi non passata) non deve attaccarsi a niente: si butta solo se è proprio un'altra immagine.
 
 | File | Chi scrive | Cosa contiene |
 |---|---|---|
