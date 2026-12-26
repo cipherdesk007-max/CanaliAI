@@ -3,9 +3,15 @@ import { cuore } from './scienza-cuore.js';
 import { ala } from './scienza-ala.js';
 import { nave } from './scienza-nave.js';
 import { uragano } from './scienza-tempesta.js';
+import { diamante } from './scienza-diamante.js';
+import { dinosauro } from './scienza-dinosauro.js';
+/** Una parte fatta di gruppi diventa l'elenco delle sue maglie: la tinta e i conti lavorano sulle maglie. */
+const piatti = (f) => (p, K) => { const o = f(p, K); for (const k in o.pezzi) o.pezzi[k] = o.pezzi[k].flatMap((m) => { const L = []; m.traverse((q) => q.isMesh && L.push(q)); return L; }); return o; };
 export const TEMI = {
-  cuore: { parole: ['cuore', 'battito'], m: 0.12, crea: cuore },
-  ala: { parole: ['ala', 'ali', 'volare'], m: 4, crea: ala },
-  nave: { parole: ['nave', 'galleggiare'], m: 300, crea: nave },
-  uragano: { parole: ['uragano', 'ciclone'], m: 5e5, crea: uragano },
+  cuore: { parole: ['cuore', 'battito'], m: 0.12, crea: piatti(cuore) },
+  ala: { parole: ['ala', 'ali', 'volare'], m: 4, crea: piatti(ala) },
+  nave: { parole: ['nave', 'galleggiare'], m: 300, crea: piatti(nave) },
+  uragano: { parole: ['uragano', 'ciclone'], m: 5e5, crea: piatti(uragano) },
+  diamante: { parole: ['diamante', 'gemma'], m: 0.01, crea: piatti(diamante) },
+  dinosauro: { parole: ['dinosauro', 'tirannosauro'], m: 12, crea: piatti(dinosauro) },
 };

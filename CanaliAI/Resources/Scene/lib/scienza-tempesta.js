@@ -12,7 +12,7 @@ export function uragano(p, K) {
   // mare
   const mg = new THREE.PlaneGeometry(9, 9, 1, 1); mg.rotateX(-Math.PI / 2); const mare = maglia(mg, K.M({ c: '#0a2f52', r: 0.35, lacca: 0.6, laccaR: 0.3, glsl: 'float r=length(vP.xz);alt=.03*fbm(vP*9.+vec3(0.,uT*.2,0.));col=mix(vec3(.012,.07,.15),vec3(.004,.02,.05),smoothstep(.5,2.6,r));col+=vec3(.05,.10,.13)*smoothstep(.62,.8,vn(vP*26.))*smoothstep(1.4,.3,r);float bo=smoothstep(2.7,1.9,r);col*=bo;luce=col*.25;' }), { cast: false }); mare.position.y = -0.5; g.add(mare);
   // il corpo di nuvole: gusci sottili uno sull'altro; le braccia sono la stessa spirale a ogni quota (emisfero nord: antiorario visto dall'alto)
-  const nG = 34, disco = superficie((u, v, q) => { const a = u * TAU, r = 0.05 + v * 2.35; q.set(r * Math.cos(a), 0, r * Math.sin(a)); }, 180, 60), nubi = [];
+  const nG = 22, disco = superficie((u, v, q) => { const a = u * TAU, r = 0.05 + v * 2.35; q.set(r * Math.cos(a), 0, r * Math.sin(a)); }, 180, 60), nubi = [];
   for (let i = 0; i < nG; i++) { const h = i / (nG - 1), uH = { value: h }, m = maglia(disco, K.M({ vivi: true, c: '#ffffff', r: 1, env: 0.55, lati: 2, u: { uF, uR, uTa, uH }, funz: NUBE, vert: 'float rr=length(transformed.xz);float ax=smoothstep(.02,.05,uTa);transformed.y=-.36+uH*mix(.17+.12*exp(-pow((rr-.34)/.6,2.)),.36+.5*exp(-pow((rr-.34)/.55,2.)),ax)*mix(.5,1.,uF)-.04*rr*uH;', glsl: `${SPI}
     float ta=smoothstep(.02,.05,uTa);if(uTa>0.){float da=mod(an-1.5708+3.14159,6.28318)-3.14159;if(abs(da)<uTa)discard;}
     vec2 q=nube(r,an,uH);float d=q.x,a=q.y,occ=mix(.02,.21,uF),fi=fbm(vec3(vP.xz*7.,uH*2.));if(a<.02)discard;alt=.10*d;

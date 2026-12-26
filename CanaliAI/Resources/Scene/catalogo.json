@@ -1,6 +1,6 @@
 {
  "versione": 1,
- "impronta": "c463cad7fa42eb0d",
+ "impronta": "1bdd29b054b14545",
  "piani": {
   "intero": {
    "copre": 0.25
@@ -6538,8 +6538,7 @@
    "stati": {},
    "piani": [
     "intero",
-    "medio",
-    "macro"
+    "medio"
    ],
    "ambienti": {
     "vuoto": [
@@ -6971,6 +6970,358 @@
      "l'altezza delle nuvole e' esagerata: dal vero e' largo centinaia di chilometri e alto una quindicina",
      "gira in senso antiorario, come nel nostro emisfero",
      "il vapore e' invisibile: qui e' disegnato con palline azzurre"
+    ],
+    "fonti": [],
+    "controllata": null
+   },
+   "spiega": true
+  },
+  "diamante": {
+   "stato": "pronto",
+   "unita": "",
+   "scala_vera": false,
+   "tinta_su": "la parte nominata",
+   "parametri": {},
+   "modelli": {},
+   "parti": {
+    "insieme": {
+     "dice": "tutto il soggetto",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {}
+     }
+    },
+    "atomi": {
+     "dice": "gli atomi di carbonio, ognuno legato ad altri quattro",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "unisce": {}
+     },
+     "parole": [
+      "atomo",
+      "carbonio",
+      "reticolo",
+      "legami",
+      "legame",
+      "cristallo"
+     ],
+     "dicono": {
+      "unisce": [
+       "leg",
+       "form",
+       "dispon",
+       "ordin",
+       "incastr",
+       "string",
+       "diventa",
+       "trasform",
+       "nasc",
+       "cristallizz"
+      ]
+     }
+    },
+    "pressione": {
+     "dice": "la pressione che schiaccia il carbonio",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "spinge": {}
+     },
+     "parole": [
+      "peso",
+      "rocce",
+      "profondita",
+      "mantello",
+      "calore"
+     ],
+     "dicono": {
+      "spinge": [
+       "schiacc",
+       "prem",
+       "compr",
+       "pression",
+       "spin"
+      ]
+     }
+    },
+    "luce": {
+     "dice": "la luce che rimbalza dentro la pietra e torna fuori",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "rimbalza": {}
+     },
+     "parole": [
+      "raggi",
+      "raggio",
+      "riflessi"
+     ],
+     "dicono": {
+      "rimbalza": [
+       "brill",
+       "riflett",
+       "rifless",
+       "scintill",
+       "luccic",
+       "torna"
+      ]
+     }
+    },
+    "facce": {
+     "dice": "le facce tagliate",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {}
+     },
+     "parole": [
+      "faccia",
+      "taglio",
+      "sfaccettature"
+     ]
+    }
+   },
+   "stati": {},
+   "piani": [
+    "intero",
+    "medio",
+    "macro"
+   ],
+   "ambienti": {
+    "vuoto": [
+     "studio_nero",
+     "studio_freddo",
+     "studio_caldo"
+    ]
+   },
+   "ancore": [
+    "insieme",
+    "atomi",
+    "pressione",
+    "luce",
+    "facce"
+   ],
+   "misure": {},
+   "esagera": {},
+   "non_sa": [
+    "persone",
+    "altri casi della stessa famiglia"
+   ],
+   "dice": "un diamante tagliato, oppure i suoi atomi di carbonio in ordine",
+   "parole": [
+    "diamante",
+    "diamanti",
+    "brillante",
+    "brillanti",
+    "gemma",
+    "gemme"
+   ],
+   "giro": [
+    "facce",
+    "atomi",
+    "luce"
+   ],
+   "scheda_visiva": {
+    "semplificato": [
+     "colori scelti per distinguere le parti",
+     "gli atomi sono palline ingrandite miliardi di volte",
+     "si vede un pezzetto del reticolo"
+    ],
+    "fonti": [],
+    "controllata": null
+   },
+   "spiega": true
+  },
+  "dinosauro": {
+   "stato": "pronto",
+   "unita": "",
+   "scala_vera": false,
+   "tinta_su": "la parte nominata",
+   "parametri": {},
+   "modelli": {},
+   "parti": {
+    "insieme": {
+     "dice": "tutto il soggetto",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {}
+     }
+    },
+    "asteroide": {
+     "dice": "l'asteroide che colpisce la Terra",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "colpisce": {}
+     },
+     "parole": [
+      "meteorite",
+      "impatto",
+      "cratere",
+      "corpo celeste"
+     ],
+     "dicono": {
+      "colpisce": [
+       "cadd",
+       "cad",
+       "schiant",
+       "impatt",
+       "precipit",
+       "esplo",
+       "colp",
+       "arriv"
+      ]
+     }
+    },
+    "polvere": {
+     "dice": "la polvere che avvolge la Terra",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "ricopre": {}
+     },
+     "parole": [
+      "polveri",
+      "cenere",
+      "ceneri",
+      "nube",
+      "fuliggine",
+      "fumo",
+      "detriti"
+     ],
+     "dicono": {
+      "ricopre": [
+       "sollev",
+       "avvol",
+       "oscur",
+       "riemp",
+       "copr",
+       "invad",
+       "bui",
+       "spars",
+       "alz"
+      ]
+     }
+    },
+    "luce": {
+     "dice": "la luce del Sole che non arriva piu a terra",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "blocca": {}
+     },
+     "parole": [
+      "sole",
+      "raggi",
+      "buio",
+      "freddo"
+     ],
+     "dicono": {
+      "blocca": [
+       "ferm",
+       "blocc",
+       "imped",
+       "oscur",
+       "non pass",
+       "non arriv",
+       "raffredd",
+       "spar"
+      ]
+     }
+    },
+    "testa": {
+     "dice": "la testa",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {}
+     },
+     "parole": [
+      "cranio",
+      "muso"
+     ]
+    },
+    "denti": {
+     "dice": "i denti",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {}
+     },
+     "parole": [
+      "dente",
+      "bocca"
+     ]
+    },
+    "coda": {
+     "dice": "la coda",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {}
+     }
+    }
+   },
+   "stati": {},
+   "piani": [
+    "intero",
+    "medio",
+    "macro"
+   ],
+   "ambienti": {
+    "vuoto": [
+     "studio_nero",
+     "studio_freddo",
+     "studio_caldo"
+    ]
+   },
+   "ancore": [
+    "insieme",
+    "asteroide",
+    "polvere",
+    "luce",
+    "testa",
+    "denti",
+    "coda"
+   ],
+   "misure": {},
+   "esagera": {},
+   "non_sa": [
+    "persone",
+    "altri casi della stessa famiglia"
+   ],
+   "dice": "un tirannosauro; oppure l'asteroide che colpisce la Terra",
+   "parole": [
+    "dinosauro",
+    "dinosauri",
+    "tirannosauro",
+    "tirannosauri",
+    "t-rex",
+    "estinzione",
+    "meteorite",
+    "asteroide"
+   ],
+   "giro": [
+    "testa",
+    "asteroide",
+    "polvere",
+    "luce"
+   ],
+   "scheda_visiva": {
+    "semplificato": [
+     "colori scelti per distinguere le parti",
+     "l'asteroide e' disegnato molto piu' grande del vero rispetto alla Terra",
+     "i continenti sono quelli di oggi",
+     "i colori della pelle non si conoscono: sono scelti"
     ],
     "fonti": [],
     "controllata": null
