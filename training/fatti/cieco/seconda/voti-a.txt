@@ -1,0 +1,40 @@
+1 1 1 2 1 "anche in vaso" non è nei fatti ma è innocuo; "sabbia torbosa" goffo
+2 0 0 0 1 "si rinnova da solo", i fatti dicono cimando i getti; "Cresce quasi tutta Italia" sgrammaticato, ripetizione finale
+3 0 0 1 1 scatola "di un metro, più piccola di dieci centimetri": confonde i due contenitori; "Pensava a" inventato
+4 0 0 1 1 "primo frigorifero pratico" e "brevettò" inventati; più efficienti dei successivi, non dei moderni; "da 1807"
+5 0 1 1 1 "gocce di latte di bufala": i fatti parlano di latte di vacca e bufala mescolati in percentuali variabili
+6 1 1 1 1 la data 1570 non è nei fatti (solo XVI secolo); "è stata data vita dall'operazione" forzato, doppione
+7 0 0 1 1 "3000 a.C." inventato; "nel Babilone" sgrammaticato
+8 0 0 0 1 "i Greci sì" (assicurazione a premio) inventato; "transferivano", "si può coprire spese"; gancio slegato
+9 0 0 1 1 "mangiano sedimenti rossi" e "circa 100 specie" inventati; "dal acqua"
+10 0 0 0 0 "La rosa è solo un nome" falso e senza senso; non risponde alla domanda
+11 0 0 0 0 non leggibile come copione
+12 2 1 1 1 tutto sostenuto; elenco un po' slegato, poco sulla caccia
+13 1 1 1 1 "distrusse" e "un solo minuto" forzano "danneggiò gravemente" e 37 secondi; "La legge" senza spiegazione, doppione
+14 0 1 1 1 "terremoto cieco": cieca è la faglia; "distrusse tutto" forzato
+15 0 1 0 1 "arrivò a Pisa nel 1564": vi nacque; "Il tempo valeva per lui meno" inventato
+16 0 0 1 1 accusa di eresia nel 1611 falsa: andò a Roma a presentare le scoperte; pendolo che scuote la Chiesa inventato; "da 1564 al"
+17 0 0 1 1 493 km invece di 193,30; "Taleshortcut" senza senso; "due giorni" inventato
+18 0 2 1 1 sei milioni di tonnellate al giorno inventato; nel 2015 l'ampliamento fu inaugurato, non iniziato
+19 0 0 1 1 media europea sopra il 50% falsa; "dal 46,4% al 2000" sbagliato; "bruto", "Oggi... nel 2007"
+20 1 1 1 1 "L'Europa ne ha uno dei più alti" forzato; paragone col prezzo confuso
+21 1 0 1 1 "il fegato lo schiaccia" forzato; "E li espelle" non concorda
+22 1 0 1 1 "Filtra il metabolismo" impreciso e non concorda; il resto regge
+23 2 2 2 1 tutto sostenuto, spiegazione chiara; gancio semplice
+24 0 0 1 1 lo stomato che nutre le nervature è inventato; "li splende verdi", "scompare e" sgrammaticati
+25 1 1 2 1 "Gli altri metalli si passivano" generalizza: i fatti ne citano alcuni
+26 0 1 1 1 ruggine "solido grigio": i fatti dicono bruno-rossiccio; "solo il ferro" ripete e generalizza
+27 0 0 0 1 "alla latitudine mediterranea" contro 10-20 gradi; frasi su pioggia e giorni lunghi inventate; "Possono... da tropici"
+28 0 0 1 1 pioggia "per poche settimane all'anno" inventata; "linea del sole" senza senso; "Pien di"
+29 1 1 2 1 "Non serve a respirare meglio" dà per certa la tesi di alcuni studiosi; "uno studio pensa", "E contagioso"
+30 1 1 1 1 "La fisica del respiro non lo dice" non sostenuto; "Pandicolazione" storpiato; il gancio resta senza risposta
+31 0 1 2 1 "quattro studenti": erano due; "erano ingegneri": erano studenti
+32 0 0 2 2 "prodotti ovali": ovali erano i codici; "prova scansionare"; "dati senza fili" inventato
+33 0 0 0 1 "È l'unico modo per vedere sotto il mare" inventato; "Serva a"; il sonar è nominato dopo averne parlato
+34 2 0 1 1 contenuto sostenuto; "il sottacque", "lo sottomarino" sgrammaticati
+35 0 1 1 1 folklore "romeno": i fatti dicono romaní; 1890 è la data della trascrizione
+36 0 1 1 1 trama della fiaba (bambino, liutaio che rompe e ricollega) tutta inventata
+37 0 0 1 1 "partì da Marsala", 1.127 volontari e 90 giorni non sono nei fatti; "conquistarero", frase col gerundio monca
+38 2 1 1 1 sostenuto; frasi spezzate, Landi non è legato ai borbonici, finale brusco
+39 0 1 1 1 "Impiegò tre anni: dal 70 al 72": fu inaugurato nell'80; "si capirono lesioni"
+40 0 2 2 1 "già famoso all'epoca" e lesioni "sul marmo" inventati

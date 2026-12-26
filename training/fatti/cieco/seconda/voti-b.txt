@@ -1,0 +1,40 @@
+1 1 1 2 1 il vaso non è nei fatti; "sabbia torbosa" e "in estate in climi caldi riposa" goffi
+2 0 0 0 1 "da un'ape si ricava il miele" e "si rinnova da solo" falsi; "cresce quasi tutta Italia"
+3 0 0 0 1 scatola "più piccola di dieci centimetri" senza senso e contraria ai fatti
+4 0 0 1 2 Mellowes "brevettò" (i fatti: realizzò), "primo frigorifero pratico" inventato; "da 1807"
+5 0 1 1 1 "gocce di latte di bufala" contro i fatti (latte di vacca e bufala in percentuali variabili)
+6 0 1 1 1 1570 non è nei fatti; "alla mozzarella è stata data vita dalla mozzatura"
+7 0 0 1 1 "3000 a.C." inventato; "operatori" obbligati ad assicurarsi; "nel Babilone"
+8 0 0 0 1 dice che i Greci avevano assicurazioni a premio; "transferivano", "si può coprire spese"
+9 0 0 1 1 "sedimenti rossi" e "circa 100 specie" inventati; "dal acqua"
+10 0 0 0 1 "la rosa è solo un nome" falso; frasi senza senso
+11 0 0 0 0 non leggibile: JSON grezzo e troncato, non è un copione
+12 1 1 1 1 etimologia data per certa; "per caccia usano", chiusa confusa
+13 0 2 1 1 "un solo minuto" contro i 37 secondi; "distrusse" forzato; la legge arriva slegata
+14 0 0 1 1 "distrusse tutto", "terremoto cieco"; attacco senza senso
+15 0 0 0 1 "arrivò a Pisa nel 1564" (ci nacque); l'Inquisizione "arrivò lì"; frasi inventate
+16 0 0 1 1 "accusato di eresia nel 1611" e "ottobre 1615" inventati; "da 1564"
+17 0 0 1 1 493 km invece di 193,30; "due oceani"; "Taleshortcut"
+18 0 1 1 1 "sei milioni di tonnellate al giorno" inventato; espansione "iniziata" nel 2015
+19 0 0 0 1 "Europa carico medio oltre il 50%" falso; "bruto"; "oggi ha tagliato nel 2007"
+20 1 1 1 1 paragone del prezzo confuso; "oggi ancora alto" non sostenuto
+21 0 0 0 1 la ricca vascolarizzazione spiegherebbe i 12 cm di lunghezza (falso nesso); "E li espelle"
+22 0 0 1 1 "filtra il metabolismo" falso e senza senso
+23 2 1 2 1 sostenuto; "allora vediamo altri pigmenti" goffo
+24 0 0 1 1 "lo stomato non nutre più le nervature" inventato; "li splende verdi"
+25 1 1 1 1 "gli altri metalli si passivano" generalizza; "non si protegge solo"
+26 0 0 1 1 "idrato di ferro, solido grigio" falso (bruno-rossiccio)
+27 0 0 0 1 latitudine mediterranea e piogge inventate; frasi senza senso
+28 0 0 1 1 "dall'equatore alla linea del sole", "poche settimane di pioggia" inventati
+29 1 1 1 1 ipotesi date come fatti; "E contagioso" senza accento; "uno studio pensa"
+30 1 1 1 1 "la fisica del respiro non lo dice" gratuito; "seconda ipotesi" senza la prima; "Pandicolazione"
+31 0 1 1 1 "idea di quattro studenti" (erano due)
+32 0 0 1 1 ultima frase falsa e sgrammaticata sugli smartphone; "prova scansionare"
+33 0 0 0 1 "è l'unico modo per vedere sotto il mare" inventato; "Serva"
+34 1 0 1 1 "il sottacque", "lo sottomarino"; "nemici" forzato
+35 0 1 1 1 "folklore romeno" invece di romaní
+36 0 1 0 1 trama della fiaba interamente inventata (bambino, liutaio che rompe)
+37 0 0 1 1 "partì da Marsala" falso; "conquistarero"; 90 giorni inventati
+38 2 1 1 1 sostenuto; frasi spezzate, "stava al comando dei Mille" è un doppione
+39 0 1 1 1 "impiegò tre anni, dal 70 al 72" falso; "si capirono lesioni"
+40 0 2 1 1 "già famoso durante la costruzione" e "lesioni sul marmo" inventati

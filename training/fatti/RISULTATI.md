@@ -47,3 +47,20 @@ La soglia e la regola sono state ritoccate guardando ENTRAMBE le prove: 36/40 e'
 ## Prima di P1: i fatti scelti contengono il motivo?
 30 domande "perche'/come" (`crea_p1.py`) la cui voce di Wikipedia contiene la frase che spiega il motivo. Fra i 10 fatti scelti c'e' in 19 casi su 30 con la scelta di oggi, 22 su 30 aggiungendo una preferenza per le frasi di causa. Altri 6-7 temi sono stati scartati perche' la voce non lo dice proprio (Venezia, torre Eiffel, vetro, stelle marine...) o manca.
 Le parole che riconoscono il motivo le ha scritte chi ha fatto la prova, leggendo le voci. Per P1 la frase mancante e' stata aggiunta a mano: P1 misura la scrittura, non la ricerca, e con fonti vere il risultato sara' peggiore per tutti e due i giri.
+
+## Seconda prova congelata (20 temi mai visti), secondo addestramento, 26/12
+
+Prova interna: gli esempi erano scritti a mano da un modello non ammesso, quindi questo adattatore **non si consegna** comunque.
+
+| misura | 4B di partenza | 4B addestrato (passo 96) |
+|---|---|---|
+| copioni leggibili | 19/20 | 20/20 |
+| frasi con numeri o nomi fuori dai fatti | 13/125 | 4/139 |
+| frasi con la fonte citata | 18/125 | 100/139 |
+| trappole rifiutate / argomenti buoni rifiutati | 1/5, 0/20 | 5/5, 0/20 |
+| voto alla cieca su 8, lettore A / B | 2,75 / 2,35 | 3,20 / 2,70 |
+| copioni con almeno una cosa falsa, lettore A / B | 15 / 17 | 12 / 14 |
+| coppie vinte-pari-perse dall'addestrato, A / B | | 9-5-6 / 9-2-9 |
+
+**Non e' una vittoria chiara.** Cita di piu', inventa meno numeri e riconosce le trappole; ma l'italiano resta rotto e piu' di meta' dei copioni dice ancora qualcosa di falso. I due lettori sono due modelli diversi, senza chiave; d'accordo su 36 copioni su 40 nel dire se c'e' un falso.
+Dati: `cieco/seconda/`. Prova della fusione (`fondi_mlx.py`): rifacendo la base si riottengono i pesi ufficiali MLX al 98,7%.
