@@ -113,7 +113,7 @@ final class PaginaWebKit: PaginaScena {
             kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA,
             kCVPixelBufferWidthKey as String: Int(px.width), kCVPixelBufferHeightKey as String: Int(px.height)])
         writer.add(input)
-        guard writer.startWriting() else { throw SceneRenderer.RenderError.writer(writer.error?.localizedDescription ?? "") }
+        guard writer.startWriting() else { throw SceneRenderer.RenderError.writer(writer.error.map(AppStore.dettaglio) ?? "") }
         writer.startSession(atSourceTime: .zero)
         var chiuso = false
         defer { if !chiuso { writer.cancelWriting() } }
@@ -130,7 +130,7 @@ final class PaginaWebKit: PaginaScena {
                 guard let pool = adaptor.pixelBufferPool, let b = SceneRenderer.pixelBuffer(from: img, pool: pool, size: px) else { return false }
                 return adaptor.append(b, withPresentationTime: CMTime(value: CMTimeValue(n), timescale: fps))
             }
-            guard scritto else { throw SceneRenderer.RenderError.writer(writer.error?.localizedDescription ?? "fotogramma \(f)") }
+            guard scritto else { throw SceneRenderer.RenderError.writer(writer.error.map(AppStore.dettaglio) ?? "fotogramma \(f)") }
             let costo = Date().timeIntervalSince(partenza)
             if n % 30 == 0 {
                 RitmoVivo.leggiBatteria(); RitmoVivo.segna()
@@ -150,7 +150,7 @@ final class PaginaWebKit: PaginaScena {
         input.markAsFinished()
         await writer.finishWriting()
         chiuso = true
-        if writer.status != .completed { throw SceneRenderer.RenderError.writer(writer.error?.localizedDescription ?? "fine atto") }
+        if writer.status != .completed { throw SceneRenderer.RenderError.writer(writer.error.map(AppStore.dettaglio) ?? "fine atto") }
         overlay?.setProgress(1)
     }
 }

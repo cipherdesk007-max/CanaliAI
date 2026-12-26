@@ -80,10 +80,11 @@ jobs:
           done
           echo "$HOME/Library/Developer/CoreSimulator/Devices/$TELEFONO/data/Containers/Data/Application" > uscita/dati.txt
           echo $(( $(date +%s) + 27 * 60 )) > uscita/fine.txt
-          CODICE=0
+          CODICE=0; SOLO=""   # "[solo video]" nel messaggio del commit = prova corta
+          git log -1 --format=%B | grep -qF "[solo video]" && SOLO="-only-testing:ProvaTelefono/ProvaTelefono/test4Video -only-testing:ProvaTelefono/ProvaTelefono/test5Dietro"
           xcodebuild test-without-building -project CanaliTelefono.xcodeproj -scheme ProvaTelefono \
             -destination "platform=iOS Simulator,id=$TELEFONO" -derivedDataPath build -resultBundlePath prova.xcresult \
-            -parallel-testing-enabled NO -test-timeouts-enabled NO > prova.log 2>&1 || CODICE=$?
+            $SOLO -parallel-testing-enabled NO -test-timeouts-enabled NO > prova.log 2>&1 || CODICE=$?
           grep -E "^ESITO|Test Case .*(passed|failed)" prova.log || tail -30 prova.log
           exit $CODICE
       - name: Raccogli tutto
@@ -111,6 +112,10 @@ jobs:
             fi
           fi
           rm -f uscita/dati.txt uscita/fine.txt
+          if [ "${{ steps.prova.outcome }}" != success ]; then
+            echo "== diario dell'app"; grep -vE "Rendering: [0-9]+%" uscita/canaliai-log.txt | tail -70 | cut -c1-400
+            echo "== errori di sistema"; grep -iE "media|video|webkit|gpu|encod|VT|AVF" uscita/errori-sistema.log | cut -c1-300 | tail -60
+          fi
           # mai oltre i 60 MB
           [ "$(du -sm uscita | cut -f1)" -gt 55 ] && find uscita -size +20M -exec sh -c 'echo "tolto perche pesa troppo: $1" >> uscita/tolti.txt; rm "$1"' _ {} \;
           du -sh uscita; ls uscita uscita/schermate uscita/crash

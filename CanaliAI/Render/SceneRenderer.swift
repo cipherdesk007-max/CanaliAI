@@ -172,7 +172,7 @@ final class SceneRenderer: NSObject {
         ])
         writer.add(input)
         writer.shouldOptimizeForNetworkUse = true // come +faststart
-        guard writer.startWriting() else { throw RenderError.writer(writer.error?.localizedDescription ?? "") }
+        guard writer.startWriting() else { throw RenderError.writer(writer.error.map(AppStore.dettaglio) ?? "") }
         writer.startSession(atSourceTime: .zero)
 
         let snapConfig = WKSnapshotConfiguration()
@@ -212,7 +212,7 @@ final class SceneRenderer: NSObject {
                 }
                 return true
             }
-            if !ok { throw RenderError.writer(writer.error?.localizedDescription ?? "fotogramma \(i)") }
+            if !ok { throw RenderError.writer(writer.error.map(AppStore.dettaglio) ?? "fotogramma \(i)") }
             // tempo che manca, misurato davvero sui fotogrammi gia' fatti (nei video lunghi puo' essere tanto)
             if i >= 60, i % 150 == 0 {
                 let left = Date().timeIntervalSince(started) / Double(i + 1) * Double(total - i)
@@ -239,7 +239,7 @@ final class SceneRenderer: NSObject {
         input.markAsFinished()
         await writer.finishWriting()
         writerDone = true
-        if writer.status != .completed { throw RenderError.writer(writer.error?.localizedDescription ?? "finish") }
+        if writer.status != .completed { throw RenderError.writer(writer.error.map(AppStore.dettaglio) ?? "finish") }
     }
 
     static func pixelBuffer(from image: UIImage, pool: CVPixelBufferPool, size: CGSize) -> CVPixelBuffer? {
