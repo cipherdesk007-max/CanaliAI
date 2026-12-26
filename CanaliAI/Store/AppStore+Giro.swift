@@ -82,9 +82,8 @@ extension AppStore {
         if PortaUtente.shared.consuma(p.topic) { inizio.forzata = true; log("Autore", "vado avanti anche senza conferma: l'hai scelto tu, il pilota automatico non pubblica questo video") }
         guard let g = giro(team, regole: team.memory.lessonsBlock(.copione) + team.memory.indicazioni) else { return false }
         do {
-            let l = try await g.scrivi(inizio) { try cartella.salva($0) }
+            var l = try await g.scrivi(inizio) { try cartella.salva($0) }
             p.giro = true
-            var l = l
             let altri = projects.filter { $0.channelId == canale.id && $0.giro == true && $0.id != p.id }.sorted { $0.createdAt > $1.createdAt }.prefix(10).compactMap { cartellaGiro($0.id)?.lavoro?.scena }
             // somiglia a uno degli ultimi: si rifanno le viste, i fatti e gli eventi restano quelli
             if let s = l.scena {
