@@ -483,58 +483,53 @@
   },
   {
    "i": 7,
-   "testo": "Tutta la spinta finisce sull'ultima, quella esterna.",
+   "testo": "Tutta la spinta arriva sull'ultima, quella esterna.",
    "inizio": 24.787,
-   "fine": 27.568,
-   "presa": 4,
-   "testo_ok": 0.941,
-   "mos": 3.31,
+   "fine": 27.579,
+   "presa": 2,
+   "testo_ok": 1.0,
+   "mos": 3.29,
    "intonazione": 5.6,
    "parole": [
     [
      "tutta",
      24.787,
-     25.087
+     25.107
     ],
     [
      "la",
-     25.087,
-     25.167
+     25.107,
+     25.187
     ],
     [
      "spinta",
-     25.167,
-     25.507
+     25.187,
+     25.587
     ],
     [
-     "finisce",
-     25.507,
-     25.947
-    ],
-    [
-     "matte",
-     25.947,
-     25.947
+     "arriva",
+     25.587,
+     25.967
     ],
     [
      "sull",
-     25.947,
-     26.247
+     25.967,
+     26.267
     ],
     [
-     "'ultima,",
-     26.247,
+     "'ultima",
+     26.267,
      26.647
     ],
     [
      "quella",
-     26.727,
-     26.887
+     26.647,
+     26.867
     ],
     [
      "esterna.",
-     26.887,
-     27.467
+     26.867,
+     27.447
     ]
    ]
   },
