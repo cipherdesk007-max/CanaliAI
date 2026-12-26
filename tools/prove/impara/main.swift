@@ -240,12 +240,17 @@ await MainActor.run { ImparaStore.finti = attrezzi() }
         prova("imparata di nuovo: una scheda sola, la storia resta", x.count == 1 && x[0].id == id && x[0].riuscite == 1 && x[0].fallite == 1 && x[0].leve.count == 1, (x.count, x.first?.riuscite as Any, x.first?.fallite as Any))
         if let id { sa.cancella(id) }
     }
-    p.autopilota = false; Permessi.ora = p; store.runAutopilot(); prova("autopilota vietato: non parte", !store.autopilotRunning && store.errorMessage == Permessi.spento(.autopilota), store.errorMessage as Any)
+    // spento nella pagina e riacceso dicendolo: il messaggio dice di scrivere "accendi autopilota", e deve funzionare davvero
+    p.autopilota = false; Permessi.ora = p
+    r = await di("accendi l'autopilota"); prova("autopilota riacceso a voce, senza mandare in giro", Permessi.ora.autopilota && !r.contains("l'hai spento tu"), r)
+    store.stopAutopilot(); p = Permessi.ora
+    p.autopilota = false; Permessi.ora = p; store.errorMessage = nil; store.runAutopilot(); prova("autopilota vietato: non parte", !store.autopilotRunning && store.errorMessage == Permessi.spento(.autopilota), store.errorMessage as Any)
     // ma un video ordinato da te si fa lo stesso, e non si promette un giro che non partira'
     store.errorMessage = nil
     var ca = store.channels[0]; ca.autopilot = true; ca.decide = .insieme
     let idea = IdeaPiano(testo: "Il sale del mare", stato: .approvata, tua: true)
     ca.piano = [idea]; store.update(ca)
+    _ = await finche(20) { store.libero }
     let detto = store.avviaApprovate(ca.id, [idea.id])
     prova("autopilota spento: il video ordinato parte lo stesso", detto.contains("Comincio") && detto.contains("l'hai spento tu") && store.autopilotRunning, detto)
     store.stopAutopilot(); Gestione.shared.adesso = []; ca.piano = []; ca.autopilot = false; store.update(ca); store.errorMessage = nil

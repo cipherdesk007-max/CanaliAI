@@ -9,6 +9,8 @@ extension ChatStore {
         if let no = NoVero.trova(testo) { post(no.risposta(testo)); return true }
         // 2. gli interruttori, a voce
         if let c = Permessi.comando(testo) { imposta(c.voce, c.acceso, store: store); return true }
+        // "accendi l'autopilota" con l'interruttore spento: si riaccende qui (poi l'ordine va avanti da solo), se no si girerebbe a vuoto
+        if !Permessi.ora.autopilota, OrdineChiaro.autopilota(testo) == true { imposta(.autopilota, true, store: store) }
         if ChatBrain.quickIntent(testo)?.name.hasPrefix("crea_") == true, let v = Permessi.ora.ferma(testo) { post(Permessi.spento(v)); return true }
         if Self.isBrowserTask(testo), let v = Permessi.ora.ferma(azione: "naviga") { post(Permessi.spento(v)); return true }
         // 3. le abilita'
