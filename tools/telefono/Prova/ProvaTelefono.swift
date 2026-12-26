@@ -81,7 +81,9 @@ final class ProvaTelefono: XCTestCase {
         T.passo("Versione 3.0") {
             try T.avvia()
             try T.apri("Impostazioni")
-            try T.scorri(T.testo("Avanzate")).tap()
+            // la riga, non la frase sotto a Client ID che finisce con "lo trovi in Avanzate"
+            try T.scorri(T.esatto("Avanzate")).tap()
+            guard T.app.navigationBars["Avanzate"].waitForExistence(timeout: 10) else { throw Guasto("la pagina Avanzate non si apre") }
             let voce = try T.scorri(T.testo("Versione", inizio: true))
             T.foto("11-impostazioni-versione")
             // secondo iOS nome e valore stanno in un elemento solo o in due

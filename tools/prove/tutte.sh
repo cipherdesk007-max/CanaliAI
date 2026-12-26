@@ -19,6 +19,7 @@ mkdir "$T/app"; giro app bash tools/prove/chat/app.sh "$T/app"
 for p in chat/prova.sh link/prova.sh manager/run.sh manager/chat.sh canale/prova.sh caricamenti/prova.sh fonti/prova.sh sottofondo/prova.sh lingue/run.sh youtube/run.sh; do giro "${p%.sh}" bash tools/prove/$p; done
 giro numeri sola CanaliAI/Agents/{Agents,RuleBook,ScriptParser,LookPicker,LLMEngine,Research,Grounding,ScheduleStudy,ChatBrain,Storie,Racconti,Curatore,WebFinder,LinkReader}.swift CanaliAI/Agents/Fonti/*.swift CanaliAI/Models/{Models,Duello}.swift CanaliAI/Voice/VoiceDisclosure.swift training/distill/Sources/distill/Platform.swift tools/prove/numeri/main.swift tools/prove/numeri/scambi.json
 giro guarda bash tools/prove/guarda/prova.sh
+giro consegna bash tools/prove/consegna/prova.sh
 giro telefono bash tools/telefono/copione.sh
 giro storie bash tools/tests/storie/run.sh
 giro agenti bash tools/tests/run_agents.sh

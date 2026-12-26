@@ -3,6 +3,7 @@
 
   aggiornamento.py <telefono> <CanaliAI.app> <cartella uscita> [versione]
 Installa l'app, mette i dati vecchi PRIMA del primo avvio, la apre, aspetta il messaggio "App aggiornata" (la pulizia parte dopo 20 secondi)
+(PUBBLICATI=tieni: l'interruttore che toglie i video gia' su YouTube e' spento, e il loro mp4 deve restare)
 e controlla: avanzi spariti, dati rimasti, copia di riserva fatta, app ancora aperta. Scrive i passi in esiti.tsv e alla fine toglie l'app:
 le prove dopo cominciano pulite. Esce con 1 se qualcosa non va."""
 import glob, hashlib, json, os, subprocess, sys, time
@@ -47,7 +48,13 @@ def controlla(casa, prima, db, chat, atteso):
     restano = [p for p in atteso["avanzi"] if p in ora]
     if restano: male.append("cose vecchie rimaste: " + ", ".join(restano[:5]))
     # la voce scaricata prima resta: nel simulatore quella dentro l'app non si puo' provare, quindi non si toglie
-    dati = [p for p in prima if p not in atteso["avanzi"] and p not in atteso["doppioni"]]
+    dati = [p for p in prima if p not in atteso["avanzi"] and p not in atteso["doppioni"] and p not in atteso["consumati"]]
+    # quello che l'app deve consumare aprendosi: proprio questi file, nessun altro, e lasciando traccia
+    fermi = [p for p in atteso["consumati"] if p in ora]
+    if fermi: male.append("non consumati aprendosi: " + ", ".join(fermi[:5]))
+    try: diario = open(os.path.join(casa, D + "canaliai-log.txt"), encoding="utf-8", errors="replace").read()
+    except OSError: diario = ""
+    if S + "ai-al-lavoro.json" in atteso["consumati"] and "si era chiusa mentre il 9B" not in diario: male.append("il segno dell'AI al lavoro e' sparito senza essere letto")
     persi = [p for p in dati if p not in ora]
     if persi: male.append("dati persi: " + ", ".join(persi[:5]))
     cambiati = [p for p in dati if p in ora and ora[p] != prima[p] and not p.startswith(RISCRITTI)]
@@ -56,6 +63,11 @@ def controlla(casa, prima, db, chat, atteso):
     for k, nome in (("channels", "canali"), ("projects", "video")):
         mancano = {x["id"].upper() for x in db[k]} - {x["id"].upper() for x in nuovo.get(k, [])}
         if mancano: male.append("%s mancanti: %d" % (nome, len(mancano)))
+    for p in db["projects"]:
+        n = next((x for x in nuovo.get("projects", []) if x["id"].upper() == p["id"].upper()), {})
+        via = D + "Videos/" + (p.get("videoFile") or "") in atteso["consumati"]
+        if n and (n.get("youtubeVideoId") != p.get("youtubeVideoId") or n.get("status") != p["status"]): male.append("video cambiato: " + p["id"])
+        if n and p.get("videoFile") and (n.get("videoFile") is None) != via: male.append("il file del video e l'elenco non vanno d'accordo: " + p["id"])
     testi = [m.get("text") for m in leggi(casa, D + "canaliai-chat.json") or []]
     mancano = [m for m in chat if m.get("text") not in testi]
     if mancano: male.append("messaggi della chat mancanti: %d" % len(mancano))
@@ -89,7 +101,7 @@ def main(tel, app, uscita, versione=None):
     def apri():
         simctl("install", tel, app)
         casa = stato["casa"] = simctl("get_app_container", tel, BUNDLE, "data")
-        stato["atteso"] = semina(casa, versione)
+        stato["atteso"] = semina(casa, versione, togliPubblicati=os.environ.get("PUBBLICATI") != "tieni")
         stato["prima"], stato["db"], stato["chat"] = foto(casa), leggi(casa, D + "canaliai.json"), leggi(casa, D + "canaliai-chat.json") or []
         # le impostazioni appena scritte si leggono dal file, non da quelle che iOS tiene in memoria
         simctl("spawn", tel, "killall", "cfprefsd", prova=True)

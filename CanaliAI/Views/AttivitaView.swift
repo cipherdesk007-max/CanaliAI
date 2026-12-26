@@ -194,6 +194,7 @@ struct Miniatura: View {
     let larga: CGFloat
     let alta: CGFloat
     @State private var img: UIImage?
+    init(percorso: String, larga: CGFloat, alta: CGFloat) { self.percorso = percorso; self.larga = larga; self.alta = alta }
     var body: some View {
         ZStack {
             if let img { Image(uiImage: img).resizable().scaledToFill() }
