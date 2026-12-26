@@ -8,6 +8,8 @@ extension Catalogo {
     /// La frase dice questo evento, con la sua parola o con una di quelle del catalogo ("riflettono" -> rimbalza)?
     /// `di`: certe parole valgono solo per una parte ("si agitano" scalda le molecole, non un vetro).
     func detto(_ e: String, in frase: String, di q: Parte? = nil) -> Bool { quando(e, in: frase, di: q) != nil }
+    /// Verbi che vanno bene per ogni cosa intera: da soli non dicono che si parla di un suo pezzo.
+    static func verboDiTutti(_ w: String) -> Bool { ["gira", "muov"].contains(where: w.hasPrefix) }
     /// A che parola lo dice (nil = non lo dice, o lo nega: "non passa" non fa passare niente).
     func quando(_ e: String, in frase: String, di q: Parte? = nil) -> Int? {
         let w = ScriptParser.words(frase), nome = ScriptParser.fold(e), radici = (eventi[e]?.parole ?? []) + (q?.dicono?[e] ?? [])
@@ -90,7 +92,10 @@ extension Giro {
             for o in opzioni(t, sog, domanda: domanda) where scelta == nil { if let s = sog.first(where: { $0.nome == o.nome })?.sog, let e = sa(s, o.parte) { scelta = (o, e) } }
             // "la Luna viene colpita": la frase nomina la Luna e dice l'evento, e un pezzo solo della Luna lo sa fare
             if scelta == nil { for o in opzioni(t, sog, domanda: domanda) where scelta == nil && o.sicura { if let s = sog.first(where: { $0.nome == o.nome })?.sog {
-                let p = catalogo.parti(s).compactMap { p in sa(s, p).map { (p, $0) } }
+                let w = ScriptParser.words(t), p = catalogo.parti(s).compactMap { p in sa(s, p).map { (p, $0) } }.filter { p, e in
+                    // "la Terra gira" e' la Terra intera, non il ferro che le si muove dentro
+                    catalogo.quando(e, in: t, di: catalogo.parte(s, p)).map { !Catalogo.verboDiTutti(w[$0]) } ?? true
+                }
                 if p.count == 1 { var x = o; x.parte = p[0].0; scelta = (x, p[0].1) }
             } } }
             guard let (o, e) = scelta, let s = sog.first(where: { $0.nome == o.nome })?.sog, let q = catalogo.parte(s, o.parte), q.diventa == nil else { continue }

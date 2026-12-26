@@ -123,6 +123,9 @@ func provaTreShort() async {
     let sl = comp.predefiniti(["luna"], testo: "luna"); var mie = [[RigaCopione.Immagine(parola: "Luna", parte: "luna.insieme", evento: "avvicina", argomenti: [:], prima: "a", dopo: "b", vista: ["medio"])]]
     giroVero.migliora(&mie, [.init(testo: "Ogni giorno i sassi colpiscono la Luna.", citate: [])], sl, domanda: ["luna"])
     ok("immagini migliori prima di arrendersi", mie[0][0].evento == "colpisce", "\(mie[0])")
+    let st = comp.predefiniti(["terra"], testo: "terra"); var ter = [[RigaCopione.Immagine(parola: "Terra", parte: "terra.insieme", evento: "avvicina", argomenti: [:], prima: "a", dopo: "b", vista: ["medio"])]]
+    giroVero.migliora(&ter, [.init(testo: "Questa spinta spiega perché la Terra gira intorno al Sole.", citate: [])], st, domanda: ["terra"])
+    ok("la Terra intera che gira non diventa il ferro del nucleo", ter[0][0].parte == "terra.insieme", "\(ter[0])")
     var mai = [[RigaCopione.Immagine(parola: "Luna", parte: "luna.insieme", evento: "avvicina", argomenti: [:], prima: "a", dopo: "b", vista: ["medio"])]]
     giroVero.migliora(&mai, [.init(testo: "La Luna è molto lontana dalla Terra.", citate: [])], sl, domanda: ["luna"])
     ok("mai un evento che la frase non dice", mai[0][0].evento == "avvicina")
