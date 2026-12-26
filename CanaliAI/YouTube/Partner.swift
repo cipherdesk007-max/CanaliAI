@@ -87,7 +87,7 @@ enum Partner {
         } else if lunghi == 0, su.count >= 3 { r.append("Ancora nessun video lungo pubblicato: sono quelli che fanno le ore.") }
         if c.privacy != .public { r.append("Il canale carica i video come \"\(c.privacy.label.lowercased())\": contano solo quelli pubblici.") }
         if let n = d?.recenti, n < primo.recenti { r.append("Pubblica almeno \(primo.recenti) video in 90 giorni: e' richiesto per il primo livello.") }
-        if c.videosPerDay >= Originalita.ritmo.0 { r.append("\(c.videosPerDay) video al giorno sembrano una produzione in serie: meglio uno al giorno, guardato da te prima di uscire.") }
+        if c.videosPerDay > Originalita.ritmo { r.append("\(c.videosPerDay) video al giorno sembrano una produzione in serie: meglio uno al giorno, guardato da te prima di uscire.") }
         let daLeggere = miei.filter { $0.status == .rendered && Pubblicazione.daGuardare($0) == .fatti }.count
         if daLeggere > 0 { r.append("\(daLeggere) video pronti non hanno i fatti controllati: leggili prima di caricarli.") }
         let visti = su.compactMap { p in p.views.map { (p, $0) } }.sorted { $0.1 > $1.1 }

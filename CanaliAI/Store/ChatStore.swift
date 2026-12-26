@@ -124,6 +124,9 @@ final class ChatStore: ObservableObject {
         // una domanda in mezzo a quelle del canale nuovo: si risponde, poi si torna li'
         let guida = LavoriStore.shared.guidaAperta(mia)
         defer { if let guida { LavoriStore.shared.riproponi(guida, in: mia) } }
+        // istruzioni del canale e risposta incollata da YouTube Studio: sono testo dell'utente per quella domanda, mai comandi
+        if await rispostaStudio(text, vista: vista, store: store) { return }
+        if await rispostaIstruzioni(text, vista: vista, store: store) { return }
         let history = messages.di(mia).dropLast().filter { $0.attivita == nil && !$0.text.isEmpty }.suffix(8).map { ($0.fromUser, $0.text) }
         let urls = LinkReader.links(in: text)
         // 0. "quando lo pubblico?": "domani alle 18", "lo tengo"
@@ -133,6 +136,10 @@ final class ChatStore: ObservableObject {
         if let r = MediaScena.shared.rispondi(text) { post(r); return }
         // 2. rifare un video, canale nuovo, copertine e lingue
         if await LavoriStore.shared.prendi(text, vista: vista, store: store) { return }
+        if urls.isEmpty, let r = Raffica.leggi(text), let c = canaleDellaChat(detto: text, store: store) ?? (store.channels.count == 1 ? store.channels[0] : nil), store.libero {
+            post("Scelgo \(r.quanti) argomenti diversi per \(c.title), poi li faccio uno dopo l'altro.")
+            post(await store.raffica(c.id, r.quanti, lunghi: r.lunghi)); return
+        }
         // 3. piano, chi decide, profilo, commenti
         if urls.isEmpty, await gestisci(text, vista: vista, store: store) { return }
         if urls.isEmpty, OrdineChiaro.rifai(text) { rifai(text, store: store); return }
@@ -209,6 +216,7 @@ final class ChatStore: ObservableObject {
         switch a.name {
         case LavoriStore.azione:
             if let id = a.value.flatMap({ UUID(uuidString: $0) }) { await LavoriStore.shared.esegui(id, store: store) }
+        case Self.azioneProva: await eseguiProva(a, store: store, said: said)
         case "crea_short", "crea_lungo":
             corrente?.azione = a
             if !store.libero { rimanda(a, detto: said, "Sto lavorando (\(store.busy ?? "autopilota")): il video e' in coda, lo faccio appena finisco."); return }
@@ -358,10 +366,11 @@ final class ChatStore: ObservableObject {
             case "mix", "tipo":
                 let l = v.lowercased()
                 c.mix = l.contains("entramb") || l.contains("both") || l.contains("+") ? .both : (l.contains("lung") || l.contains("long") ? .long : .shorts)
-            case "videosperday", "video": if let n = Int(v.filter(\.isNumber)) { c.videosPerDay = max(1, min(6, n)) }
+            case "videosperday", "video": if let n = Int(v.filter(\.isNumber)) { c.videosPerDay = max(1, min(QuantiVideo.massimo, n)); if let a = QuantiVideo.avviso(c.videosPerDay) { post(a) } }
             case "autopilot", "autopilota":
                 let on = ["on", "si", "sì", "true", "attivo"].contains(v.lowercased())
                 if on, OrdineChiaro.autopilota(said) != true { chiediAutopilota(true); return }
+                if on, !c.autopilot, !c.pilotaPermesso { post(Channel.mancaPilota(c)); return }
                 c.autopilot = on
             case "brief", "obiettivo", "descrizione": c.brief = v
             case "privacy", "visibilita":
@@ -377,6 +386,8 @@ final class ChatStore: ObservableObject {
             if !acceso { store.stopAutopilot(); post("Autopilota fermato.") }
             else {
                 var any = false
+                let questo = canaleDellaChat(detto: said, store: store) ?? (store.channels.contains(where: \.autopilot) ? nil : channel())
+                if let c = questo, !c.autopilot, !c.pilotaPermesso { post(Channel.mancaPilota(c)); return }
                 // nella chat di un canale si accende per quel canale (gli altri gia' accesi restano accesi)
                 if let c = canaleDellaChat(detto: said, store: store), !c.autopilot { var c = c; c.autopilot = true; store.update(c); any = true }
                 if !store.channels.contains(where: \.autopilot), var c = channel() { c.autopilot = true; store.update(c); any = true }

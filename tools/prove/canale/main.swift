@@ -140,7 +140,7 @@ if CommandLine.arguments.count > 2 {     // contro il finto YouTube di finto_you
 }
 // ---- una sola decisione per tutte le strade: Regia.decidi, coi controlli presi dal video vero
 @MainActor func decisioni() {
-    let store = AppStore(); var k = canale; k.youtubeChannelId = "UC"; k.autopilot = true; k.decide = .lui; store.update(k)
+    let store = AppStore(); var k = canale; k.youtubeChannelId = "UC"; k.pilotaConcesso = true; k.autopilot = true; k.decide = .lui; store.update(k)
     var c = video("Perche' il mare e' salato", ["Il mare sembra acqua e basta, e invece nasconde sale.", "Ogni pioggia porta via dalle rocce un po' di sale.", "Segui il canale per il prossimo."], su: false)
     c.createdAt = Date(); c.factsChecked = true; c = store.girato(c)
     func sola(_ p: VideoProject) -> Regia.Esito { store.update(p); return store.decisione(p, .autopilota) }

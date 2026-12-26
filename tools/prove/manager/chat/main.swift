@@ -34,7 +34,7 @@ await MLXEngine.shared.scegli { sistema, domanda in
     store.lento = 5
     func dico(_ s: String) async -> String { await scrivo(s, store) }
     func lavora() async { while store.autopilotRunning || store.busy != nil || !g.inCoda.isEmpty { try? await Task.sleep(nanoseconds: 5_000_000) } }
-    var c = Channel(title: "Animali"); c.niche = "curiosita' sugli animali"; c.youtubeChannelId = "UCmio"; c.videosPerDay = 2; c.autopilot = true; c.privacy = .public; c.mix = .shorts
+    var c = Channel(title: "Animali"); c.pilotaConcesso = true; c.niche = "curiosita' sugli animali"; c.youtubeChannelId = "UCmio"; c.videosPerDay = 2; c.autopilot = true; c.privacy = .public; c.mix = .shorts
     store.update(c); let id = c.id
     chat.collega(store); try? await Task.sleep(nanoseconds: 30_000_000); chat.apriConversazione(id)
     prova("canale nuovo: insieme", store.channel(id)?.decide == .insieme)

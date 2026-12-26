@@ -29,10 +29,10 @@ enum ScheduleStudy {
     }
 
     /// La prossima uscita libera per questo canale: dal giorno dopo, nelle ore migliori, al massimo
-    /// `perDay` video al giorno per canale e mai a meno di 40 minuti da un'altra uscita (di qualsiasi canale).
+    /// `perDay` video al giorno per canale (lo scegli tu) e lontano dalle altre uscite.
     static func nextSlot(channel: Channel, long: Bool, all: [VideoProject], now: Date = Date(), calendar: Calendar = .current) -> Date {
         let mine = all.filter { $0.channelId == channel.id }
-        let hours = ranking(mine, long: long, calendar: calendar).prefix(6).map(\.hour)
+        let orari = uscite(channel, ranking(mine, long: long, calendar: calendar))
         let taken = all.compactMap { $0.status == .uploaded || $0.status == .rendered || $0.status == .draft || $0.status == .uploading ? $0.publishAt : nil }
             .filter { $0 > now }
         let perDay = max(1, channel.videosPerDay)
@@ -41,14 +41,28 @@ enum ScheduleStudy {
             guard let d = calendar.date(byAdding: .day, value: day, to: calendar.startOfDay(for: now)) else { continue }
             let today = mine.compactMap(\.publishAt).filter { calendar.isDate($0, inSameDayAs: d) }
             if today.count >= perDay { continue }
-            for h in hours {
-                guard let slot = calendar.date(bySettingHour: h, minute: offset, second: 0, of: d) else { continue }
-                if today.contains(where: { abs($0.timeIntervalSince(slot)) < 3 * 3600 }) { continue }   // stesso canale: almeno 3 ore
-                if taken.contains(where: { abs($0.timeIntervalSince(slot)) < 40 * 60 }) { continue }
+            for o in orari.minuti {
+                // l'ora scelta da te resta quella; le altre hanno i minuti del canale
+                let m = o.tua ? o.minuto : min(23 * 60 + 50, o.minuto + offset)
+                guard let slot = calendar.date(bySettingHour: m / 60, minute: m % 60, second: 0, of: d) else { continue }
+                if today.contains(where: { abs($0.timeIntervalSince(slot)) < orari.distanza }) { continue }   // stesso canale
+                if !o.tua, taken.contains(where: { abs($0.timeIntervalSince(slot)) < min(40 * 60, orari.distanza) }) { continue }
                 return slot
             }
         }
         return calendar.date(byAdding: .day, value: 1, to: now) ?? now
+    }
+
+    /// Le ore da provare, in ordine: prima quelle scelte da te, poi le migliori. Con piu' di 2 video al giorno le uscite si spargono
+    /// fra le 8 e le 23, cosi' il numero che hai scelto ci sta davvero e non escono mai attaccati.
+    static func uscite(_ c: Channel, _ classifica: [HourScore]) -> (minuti: [(minuto: Int, tua: Bool)], distanza: TimeInterval) {
+        let n = max(1, c.videosPerDay), tue = (c.oreUscita ?? []).filter { (0...23).contains($0) }.map { ($0 * 60, true) }
+        if tue.count >= n { return (tue, 30 * 60) }
+        guard n > 2 || !tue.isEmpty else { return (classifica.prefix(6).map { ($0.hour * 60, false) }, 3 * 3600) }
+        let passo = max(10, min(180, 14 * 60 / max(1, n)))
+        let voto = Dictionary(classifica.map { ($0.hour, $0.score) }, uniquingKeysWith: { a, _ in a })
+        let resto = stride(from: 8 * 60, to: 22 * 60 + 30, by: tue.isEmpty ? passo : max(10, passo / 2)).map { ($0, false) }.sorted { (voto[$0.0 / 60] ?? 0.3, $1.0) > (voto[$1.0 / 60] ?? 0.3, $0.0) }
+        return (tue + resto, Double(tue.isEmpty ? passo : max(10, passo / 2)) * 60)
     }
 
     /// Testo per lo studio del canale e per la chat.

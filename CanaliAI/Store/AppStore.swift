@@ -157,8 +157,8 @@ final class AppStore: ObservableObject {
         save()
     }
     func update(_ c: Channel) {
-        if let i = channels.firstIndex(where: { $0.id == c.id }) { channels[i] = c } else {
-            var n = c; n.decide = n.decide ?? .insieme     // canali nuovi: si decide insieme
+        if let i = channels.firstIndex(where: { $0.id == c.id }) { var n = c; n.custodisciPilota(prima: channels[i]); channels[i] = n } else {
+            var n = c; n.custodisciPilota(prima: nil); n.decide = n.decide ?? .insieme     // canali nuovi: si decide insieme
             channels.append(n)
         }
         save()
@@ -207,7 +207,7 @@ final class AppStore: ObservableObject {
 
     // MARK: canali
 
-    /// Collega un canale e lo mette subito al lavoro: l'Analista studia il canale, poi parte l'autopilota.
+    /// Collega un canale e lo studia: l'Analista propone argomento e tono, poi partono le istruzioni (Store/IstruzioniChat.swift).
     /// `into`: un canale creato nell'app (es. "AI Spiegata") a cui collegare l'account YouTube, tenendo le sue regole.
     func connectChannel(into localId: UUID? = nil) async {
         do {
@@ -240,30 +240,15 @@ final class AppStore: ObservableObject {
                 } else if !info.description.isEmpty {
                     c.niche = String(info.description.prefix(80))
                 }
-                c.autopilot = true
+                // il pilota resta spento: prima le istruzioni, un video di prova e il tuo "va bene cosi'"
                 c.privacy = .public // con pubblicazione programmata dall'Editore
             }
-            if let ora = channel(c.id) { c.decide = ora.decide; c.piano = ora.piano; c.plan = ora.plan; c.rubriche = ora.rubriche }   // approvati durante l'accesso
+            if let ora = channel(c.id) { c.decide = ora.decide; c.piano = ora.piano; c.plan = ora.plan; c.rubriche = ora.rubriche; c.istruzioni = ora.istruzioni }   // approvati durante l'accesso
             update(c)
-            if isNew, fullAuto { avviaNuovo(c) }
+            if fullAuto, LavoriStore.shared.guidaAperta(c.id) == nil { await invitaIstruzioni(c.id) }
         } catch {
             errorMessage = error.localizedDescription
         }
-    }
-
-    /// Il primo video di un canale appena collegato. Mai al posto di un lavoro in corso: `runAutopilot` fermerebbe quello che c'e'.
-    private func avviaNuovo(_ c: Channel) {
-        let t: String
-        if autopilotRunning, giroSolo == nil {
-            t = autopilotRiposa ? "comincio dal prossimo giro dell'autopilota." : "comincio in questo giro dell'autopilota, dopo i canali che ci sono gia'."
-        } else if autopilotRunning || !libero {
-            t = "adesso sto finendo un altro lavoro e non lo fermo. L'autopilota di questo canale e' acceso: comincia al prossimo avvio dell'autopilota."
-        } else {
-            log("Autopilota", "\(c.title) e' pronto: parto con il primo video")
-            runAutopilot(only: c.id); return
-        }
-        log("Autopilota", "\(c.title) e' collegato: \(t)")
-        ContestoChat.nelCanale(c.id) { ChatStore.shared.post("\(c.title) e' collegato: \(t)") }
     }
 
     func removeChannel(_ c: Channel) {
@@ -416,6 +401,7 @@ final class AppStore: ObservableObject {
         var p = VideoProject(channelId: channel.id, topic: chosen)
         p.kind = kind
         p.seed = Int.random(in: 1...9999)
+        p.esperimento = self.channel(channel.id)?.esperimento?.id
         p.lezioni = Set((team.memory.scelte ?? [:]).values.joined().map(Curatore.chiave)).sorted()
         var consiglio: String?   // del Critico
         // ultimi video del canale, dal piu' nuovo: aspetto, gancio e forme non si ripetono
@@ -897,6 +883,7 @@ final class AppStore: ObservableObject {
                 c.learn("Il pubblico preferisce video come \"\(top.youtubeTitle)\" (\(top.views ?? 0) visualizzazioni) a video come \"\(low.youtubeTitle)\" (\(low.views ?? 0)).", da: .pubblico)
                 update(c)
             }
+            await leggiNumeri(channel.id)
             curaMemoria(channel.id)
         }
         save()
@@ -1007,8 +994,8 @@ final class AppStore: ObservableObject {
                     if haOrdini(channel.id) { await giroGuidato(channel.id); if only != nil { continue } }
                     if autoUpload && channel.isConnected { await uploadPending(channel: channel) }
                     let done = projects.filter { $0.channelId == channel.id && $0.createdAt > Date().addingTimeInterval(-20 * 3600) }.count
-                    giri: for slot in done..<(done + max(1, channel.videosPerDay)) {
-                        if Task.isCancelled { break }
+                    giri: for slot in done..<(done + channel.daPreparare) {
+                        guard !Task.isCancelled, await siPuoContinuare() else { break }
                         // prima le idee approvate nel piano (tipo, data e richieste loro), poi quelle nuove
                         var made: VideoProject?
                         switch await scriviDalPiano(channel.id) {
@@ -1024,6 +1011,7 @@ final class AppStore: ObservableObject {
                             log("Autopilota", "provo un altro argomento")
                             made = await createProject(channel: channel, topic: nil, slot: slot)
                         }
+                        if let p = made { made = await diverso(p, canale: self.channel(channel.id) ?? channel, slot: slot) }
                         guard let p = made else {
                             if Task.isCancelled { break }
                             errorMessage = createFailure
@@ -1031,7 +1019,7 @@ final class AppStore: ObservableObject {
                         }
                         if Task.isCancelled { break }
                         // col Mac collegato: lui fa questo video mentre l'iPhone passa al prossimo
-                        if MacStudio.shared.affida(p, altri: done + max(1, channel.videosPerDay) - slot - 1, store: self) { continue }
+                        if MacStudio.shared.affida(p, altri: done + channel.daPreparare - slot - 1, store: self) { continue }
                         await render(p)
                         dopoIlVideo(p.id)
                         if autoUpload, let ready = projects.first(where: { $0.id == p.id }), ready.status == .rendered, caricaDaSolo(ready) {

@@ -83,7 +83,7 @@ import Foundation
     do {   // un canale collegato durante il giro ci entra, senza fermare quello in corso
         let (s, _) = await nuovo(.lui); s.projects = []; s.pilotaFinto = false; s.lento = 150; s.channels[0].autopilot = true; s.channels[0].videosPerDay = 1
         s.runAutopilot(); for _ in 0..<400 where s.creati.isEmpty { await ms(5) }
-        var c2 = Channel(title: "Cucina"); c2.niche = "ricette"; c2.autopilot = true; c2.decide = .lui; c2.videosPerDay = 1; s.update(c2)
+        var c2 = Channel(title: "Cucina"); c2.pilotaConcesso = true; c2.niche = "ricette"; c2.autopilot = true; c2.decide = .lui; c2.videosPerDay = 1; s.update(c2)
         for _ in 0..<2000 where s.autopilotRunning { await ms(5) }
         prova("canale nuovo a meta' giro: fatti tutti e due", Set(s.creati) == ["Animali", "Cucina"] && !s.projects.contains { $0.status == .draft }, (s.creati, s.projects.map(\.status)))
         s.stopAutopilot()

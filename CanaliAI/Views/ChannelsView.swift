@@ -97,9 +97,10 @@ struct ChannelSettingsView: View {
                 }
             }
             GestioneSection(id: channelId)
-            Section("Autopilota") {
-                Toggle("Attivo", isOn: $c.autopilot)
-                Stepper("Video per esecuzione: \(c.videosPerDay)", value: $c.videosPerDay, in: 1...6)
+            Section("Istruzioni e pilota automatico") {
+                NavigationLink { IstruzioniView(id: channelId) } label: { IstruzioniRiga(id: channelId) }
+                PilotaToggle(id: channelId, acceso: $c.autopilot)
+                QuantiVideoRows(c: $c)
             }
             Section("Voce") {
                 Picker("Voce", selection: $c.voiceIdentifier) {
@@ -231,7 +232,7 @@ extension ChannelSettingsView {
         guard var latest = store.channel(channelId) else { return }
         latest.title = c.title; latest.niche = c.niche; latest.tone = c.tone; latest.language = c.language
         latest.voiceIdentifier = c.voiceIdentifier; latest.format = c.format; latest.palette = c.palette
-        latest.music = c.music; latest.privacy = c.privacy; latest.autopilot = c.autopilot; latest.videosPerDay = c.videosPerDay
+        latest.music = c.music; latest.privacy = c.privacy; latest.autopilot = c.autopilot; latest.videosPerDay = c.videosPerDay; latest.produzione = c.produzione
         latest.mix = c.mix
         latest.look = c.look; latest.brandPalette = c.brandPalette
         latest.lookLocked = c.look == nil ? nil : (c.lookLocked ?? true)

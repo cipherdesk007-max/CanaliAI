@@ -136,7 +136,7 @@ enum Keychain {
     func log(_ a: String, _ m: String) { registro.append("\(a): \(m)"); ChatStore.shared.passo(agente: a, m) }
     func channel(_ id: UUID) -> Channel? { channels.first { $0.id == id } }
     func update(_ p: VideoProject) { if let i = projects.firstIndex(where: { $0.id == p.id }) { projects[i] = p } else { projects.insert(p, at: 0) } }
-    func update(_ c: Channel) { if let i = channels.firstIndex(where: { $0.id == c.id }) { channels[i] = c } else { var n = c; n.decide = n.decide ?? .insieme; channels.append(n) } }
+    func update(_ c: Channel) { if let i = channels.firstIndex(where: { $0.id == c.id }) { var n = c; n.custodisciPilota(prima: channels[i]); channels[i] = n } else { var n = c; n.custodisciPilota(prima: nil); n.decide = n.decide ?? .insieme; channels.append(n) } }
     func createProject(channel c: Channel, topic: String?, slot: Int = 0, kind: VideoKind? = nil, extraResearch: String = "", pagine: [LinkReader.Page] = [], guida: String = "", indicazioni: Indicazioni? = nil) async -> VideoProject? {
         createFailure = ""; provaAltroArgomento = false; creati.append(c.title)
         let s = ChatStore.shared.apri(.copione, "Scrivo", canale: c.id), t = topic ?? "senza argomento"; busy = "Scrivo"

@@ -12,7 +12,7 @@ import Foundation
         g.domande = Domande(); g.modifiche = []; g.profili = [:]; g.inCoda = []; g.sveglia = []; g.adesso = []; g.avvisati = []
         chat.messages = []
         await MLXEngine.shared.imposta(durata: 1, risposta: #"{"reply":"ciao","action":null}"#)
-        var c = Channel(title: "Animali"); c.niche = "curiosita' sugli animali"; c.youtubeChannelId = "UCmio"; c.privacy = .public; c.mix = .shorts; c.autopilot = autopilota; c.decide = decide; c.videosPerDay = 2
+        var c = Channel(title: "Animali"); c.pilotaConcesso = true; c.niche = "curiosita' sugli animali"; c.youtubeChannelId = "UCmio"; c.privacy = .public; c.mix = .shorts; c.autopilot = autopilota; c.decide = decide; c.videosPerDay = 2
         store.update(c); chat.collega(store); try? await Task.sleep(nanoseconds: 30_000_000); chat.apriConversazione(c.id); return c.id
     }
     func pronto(_ id: UUID, _ t: String) async -> VideoProject {

@@ -133,14 +133,14 @@ extension AppStore {
             dubbio: m.first { $0 == .bocciato || $0 == .immagini }.map { "\($0.testo.prefix(1).uppercased() + $0.testo.dropFirst()): decidi tu." } ?? lavori.dubbio(p.id))
         let r = Regia.decidi(.caricare(u))
         guard r.ok, ordine == .autopilota || u.modo == .io, !u.approvato else { return r }
-        let g = Originalita.valuta(p, tutti: projects)
+        let g = Originalita.valuta(p, tutti: projects, scelti: channel(p.channelId)?.videosPerDay ?? 1)
         u.originale = g.daSolo
         if !g.testo.isEmpty { u.somiglia = g.testo }
         return Regia.decidi(.caricare(u))
     }
     /// Tutto quello che va guardato prima di dire si': lo mostrano la chat e l'anteprima.
     func dubbi(_ p: VideoProject) -> [String] {
-        let g = Originalita.valuta(p, tutti: projects)
+        let g = Originalita.valuta(p, tutti: projects, scelti: channel(p.channelId)?.videosPerDay ?? 1)
         return Pubblicazione.motivi(p).filter { $0 != .aMano }.map { $0 == .fatti ? "i fatti non sono tutti ritrovati nelle fonti: leggilo bene" : $0.testo }
             + (g.livello > .bene ? [g.testo] : []) + (LavoriStore.shared.dubbio(p.id).map { [$0] } ?? []) + (p.indicazioni?.problemi(p) ?? [])
     }
@@ -150,7 +150,7 @@ extension AppStore {
     func decisioneTua(_ p: VideoProject) -> Bool {
         let r = decisione(p, .autopilota)
         if !r.ok { if Gestione.shared.avvisati.insert(p.id).inserted { log("Editore", "\"\(p.youtubeTitle)\" non lo carico da solo: \(r.perche)") } }
-        else if case let g = Originalita.valuta(p, tutti: projects), g.livello > .bene { log("Editore", "\"\(p.youtubeTitle)\": \(g.testo)") }
+        else if case let g = Originalita.valuta(p, tutti: projects, scelti: channel(p.channelId)?.videosPerDay ?? 1), g.livello > .bene { log("Editore", "\"\(p.youtubeTitle)\": \(g.testo)") }
         return r.ok
     }
     /// Prima di ogni caricamento. true = fermati: serve il tuo ok (si apre l'anteprima) o non si puo'.
@@ -252,6 +252,7 @@ extension AppStore {
     /// Alla fine del copione: testi nei limiti, orario, richieste e piano. Sostituisce la chiamata diretta all'Editore.
     func rifinisci(_ p: inout VideoProject, team: AgentTeam, canale c: Channel, richieste r: Indicazioni?) async {
         for x in TestiYouTube.sistema(&p, canale: c) { log("Testi", x) }
+        for x in DescrizioneStudiata.studia(&p, canale: channel(c.id) ?? c) { log("Testi", x) }
         await team.publisher(&p, channel: c, all: projects)
         if let q = ideaPer(c.id, p.topic)?.quando, q > Date(), c.privacy == .public { p.publishAt = q; log("Editore", "all'ora che hai chiesto: \(ChannelFolder.dateFormat.string(from: q))") }
         guard let r else { return }
@@ -332,8 +333,9 @@ extension AppStore {
         guard ContestoChat.conversazione == id else { await ContestoChat.$conversazione.withValue(id) { await giroGuidato(id) }; return }     // scrive nella conversazione del canale
         let g = Gestione.shared, soloOrdini = !inizio.autopilot || !inizio.guidato || haOrdini(id)     // "solo questo video" vuol dire solo questo
         await riprovaApprovati(id)
-        for _ in 0..<max(1, soloOrdini ? 20 : inizio.videosPerDay) {
+        for _ in 0..<max(1, soloOrdini ? max(20, g.adesso.count) : inizio.daPreparare) {
             if Task.isCancelled || (soloOrdini && !haOrdini(id)) { break }
+            guard await siPuoContinuare() else { break }
             let r = haOrdini(id) ? await scriviDalPiano(id, ordine: .utente, solo: g.adesso) : await scriviDalPiano(id)
             if case .fermata = r { continue }
             guard case .fatto(let p) = r else { if case .motoreFermo = r, !Task.isCancelled { errorMessage = createFailure }; break }
