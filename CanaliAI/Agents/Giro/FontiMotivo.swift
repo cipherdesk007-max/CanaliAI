@@ -204,7 +204,7 @@ struct Risposta {
         // la voce della cosa chiesta vale di piu'; quella di un'altra cosa ("Te'" per le foglie verdi) solo se la frase nomina tutto quello che si chiede
         let nelTitolo = concetti.filter { $0.dentro(titolo) }.count
         let v = meglio - scarto(f) + (nelTitolo > 0 ? min(0.4, 0.2 * Double(nelTitolo)) : concetti.count > 1 && concetti.allSatisfy { $0.dentro(tutte) } ? 0 : concetti.count > 1 ? -0.5 : -1)
-            - (soggetto.map { $0.dentro(tutte) || $0.dentro(titolo) || $0.dentro(sopra) } ?? true ? 0 : fine.dentro(ScriptParser.content(String(f.title.prefix { $0 != "(" }))) ? 0.25 : 0.6)     // spiega la stessa cosa di un altro: i virus per i batteri. Meno grave nella voce del fenomeno: "Verde" dice "le piante"
+            - (soggetto.map { $0.dentro(tutte) || $0.dentro(titolo) || $0.dentro(sopra) } ?? true ? 0 : concetti.contains { c in c.dentro(ScriptParser.content(String(f.title.prefix { $0 != "(" }))) } ? 0.25 : 0.6)     // spiega la stessa cosa di un altro: i virus per i batteri. Meno grave nella voce di una delle cose chieste: "Verde" dice "le piante", "Odore" non nomina il naso
         return v >= Self.basta ? v : nil
     }
     func risponde(_ f: Grounding.Fact, prima: Grounding.Fact? = nil) -> Bool { voto(f, prima: prima) != nil }
