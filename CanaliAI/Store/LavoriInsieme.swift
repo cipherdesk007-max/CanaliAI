@@ -48,7 +48,7 @@ final class LavoriInsieme {
     private(set) var d = Direttore()
     private let impronta: (URL) -> String?
     private var fm: FileManager { .default }
-    private var ultimiCompiti: Data?, ultimoGiro: Date?
+    private var ultimiCompiti: Data?, ultimaCoda: Data?
     var diario: (String) -> Void = { _ in }
 
     /// `casa`: dove il telefono tiene i pezzi. `documenti`: la cartella che il Mac vede col cavo.
@@ -78,7 +78,12 @@ final class LavoriInsieme {
         guard let n = taglia(u), n < 16_000_000, let x = try? Data(contentsOf: u) else { return nil }
         return try? JSONDecoder().decode(t, from: x)
     }
-    private func salva() { try? scrivi(d, casa.appendingPathComponent("coda.json")) }
+    private func salva() {
+        let e = JSONEncoder()
+        e.outputFormatting = [.sortedKeys]
+        guard let x = try? e.encode(d), x != ultimaCoda else { return }          // un giro al secondo: si scrive solo se cambia qualcosa
+        if (try? x.write(to: casa.appendingPathComponent("coda.json"), options: .atomic)) != nil { ultimaCoda = x }
+    }
 
     /// Toglie in un colpo solo: prima cambia nome, cosi' il Mac non vede mai una cartella a meta'.
     private func togliDalCavo(_ u: URL) {

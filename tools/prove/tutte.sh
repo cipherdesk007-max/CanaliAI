@@ -13,6 +13,7 @@ giro pulizia sola CanaliAI/Store/StorageCleaner.swift tools/prove/pulizia/main.s
 giro aggiornamento bash tools/prove/aggiornamento/prova.sh
 giro inclusi bash tools/prove/inclusi/prova.sh
 giro primo-piano sola CanaliAI/Store/PrimoPiano.swift tools/prove/primo-piano/main.swift
+giro insieme bash tools/prove/insieme/prova.sh
 # la chat vera e tutto quello che comanda, compilati una volta sola e provati da cinque parti
 mkdir "$T/app"; giro app bash tools/prove/chat/app.sh "$T/app"
 [ -f "$T/app/libApp.a" ] && export APP="$T/app"
