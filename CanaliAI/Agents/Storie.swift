@@ -151,6 +151,8 @@ enum Storie {
             let s = p.trimmingCharacters(in: .whitespacesAndNewlines), f = ScriptParser.fold(s)
             // articolo indeterminativo o parole comuni: non e' un nome
             if ScriptParser.find(#"^(?:un|uno|una|un'.*|due|tre|dei|degli|delle|alcuni|alcune)\b"#, in: f) != nil, !s.dropFirst().contains(where: \.isUppercase) { continue }
+            // un ruolo ("il protagonista ruba") o un modo di dire ("la fa franca") tutto minuscolo: nessuno da cercare
+            if !s.contains(where: \.isUppercase), ScriptParser.find(#"^(?:(?:il|lo|la|i|gli|le) |l')?(?:protagonist\w+|ladr\w+|detective|poliziott\w+|scienziat\w+|cattiv\w+|banca)\b|^(?:la|lo|li|le|si|ci) (?:fa|fanno|prende|prendono|trova|trovano|scappa|vince|vincono|salva)\b"#, in: f) != nil { continue }
             guard let n = nome(ScriptParser.replace(#"(?i)\s+(?:di|del|della)\s+.*$"#, in: s, with: "")), n.count >= 3, !generico(n), !ScriptParser.content(n).isEmpty else { continue }
             // un verbo o un aggettivo da solo costa solo una ricerca: conta cosa dicono le fonti
             out.append(n)

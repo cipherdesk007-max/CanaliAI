@@ -91,10 +91,18 @@ extension ChatStore {
         }
         if let r = c(#"^(?:dimentica|cancella|togli) (?:l'abilita'? |quello che hai imparato su |come si |di aver imparato )"#) ?? (archivio.abilita.contains { t.hasPrefix("dimentica ") && ScriptParser.fold($0.nome) == String(t.dropFirst(10)) } ? c("^dimentica ") : nil) {
             guard let a = archivio.cerca(String(t[r.upperBound...])) else { post("Non ho imparato niente con questo nome. Scrivi \"cosa hai imparato\" per l'elenco."); return true }
-            archivio.cancella(a.id); post("Dimenticato: \(a.nome)."); return true
+            archivio.cancella(a.id, engine: store.engine); post("Dimenticato: \(a.nome)."); return true
         }
         if let r = c(#"^(?:prova|riprova|usa) (?:l'abilita'? )?"#), let a = archivio.abilita.first(where: { ScriptParser.fold($0.nome) == String(t[r.upperBound...]) }) ?? (t.contains("abilita") ? archivio.cerca(String(t[r.upperBound...])) : nil) {
             await prova(a, store: store); return true
+        }
+        // "usa Grafico delle visite con 3, 5, 8": lo strumento del laboratorio coi tuoi dati, senza AI
+        if let a = archivio.abilita.first(where: { $0.campo == .strumento && t.hasPrefix("usa " + ScriptParser.fold($0.nome) + " con ") }), let id = a.programma {
+            guard a.stato != .spenta else { post("\(a.nome) e' spenta: la riaccendi in Impostazioni > Cosa ha imparato."); return true }
+            let dati = testo.range(of: " con ", options: .caseInsensitive, range: (testo.index(testo.startIndex, offsetBy: min(testo.count, 4 + a.nome.count), limitedBy: testo.endIndex) ?? testo.startIndex)..<testo.endIndex).map { String(testo[$0.upperBound...]) } ?? ""
+            let r = await ImparaStore.strumenti(store.engine).laboratorio?.usa(id, dati) ?? (false, "il laboratorio non c'e' su questo telefono")
+            archivio.cambia(a.id) { $0.esito(r.ok, r.ok ? nil : r.testo) }
+            post(r.ok ? r.testo : "Non riuscita: \(r.testo)"); return true
         }
         if let r = c(#"^(?:si'?,? |no,? )?(non )?ha funzionato$|^(?:no,? )?(?:non funziona|non va)$"#), let a = archivio.abilita.first(where: { $0.stato == .daProvare && $0.problema == Self.inProva }) {
             let ok = !t[r].contains("non ")

@@ -50,6 +50,7 @@ struct RichiestaImpara: Equatable {
         (.descrizione, #"\b(?:descrizion\w+|capitol\w+|hashtag\w*|timestamp\w*)\b"#), (.musica, #"\b(?:music\w+|colonna sonora|sottofondo)\b"#),
         (.aspetto, #"\b(?:color\w+|luc[ei]|illuminazion\w+|palette|atmosfer\w+)\b"#),
         (.sito, #"\b(?:sul sito|su un sito|youtube studio|nel sito|pagina di|compilare|esportare|scaricare i dati|moduli?)\b"#),
+        (.strumento, #"\b(?:grafic[oi]|tabell\w+|calcol\w+|cont[oi]|disegn\w+|effett[oi])\b"#),
         (.spiegazione, #"\b(?:spieg\w+|raccont\w+|insegn\w+|semplific\w+|frasi|ganc\w+|copion\w+|narrazion\w+|esempi|paragoni|far capire)\b"#)]
     /// Lo strumento, dalle parole. nil = non si capisce: lo sceglie il modello da un elenco chiuso.
     var campo: CampoAbilita? {
@@ -91,6 +92,18 @@ struct StrumentiImpara {
     /// Il telefono scotta davvero: si rimanda.
     var troppoCaldo: () -> Bool = { false }
     var ora: () -> Date = { Date() }
+    /// Il laboratorio, quando c'e' (Store/ImparaLaboratorio.swift). nil = l'app non sa scriversi strumenti nuovi.
+    var laboratorio: LaboratorioImpara? = nil
+}
+
+/// L'aggancio col laboratorio, senza conoscerne i tipi: crea un programmino, lo riusa, lo cancella. I controlli e i tetti sono i suoi.
+struct LaboratorioImpara {
+    enum Esito { case fatto(UUID, spiegazione: String, risultato: String), dubbio(String), no(String) }
+    /// cosa serve; ogni passo si vede nella scheda
+    var crea: (String, @escaping @Sendable (String) async -> Void) async -> Esito
+    /// programmino, dati scritti dall'utente ("" = l'esempio con cui e' nato) -> risultato, o perche' no
+    var usa: (UUID, String) async -> (ok: Bool, testo: String)
+    var cancella: (UUID) -> Void
 }
 
 /// I tetti: finiti questi si chiude con quello che c'e', o si dice che non basta.
@@ -161,7 +174,7 @@ final class Imparatore {
     private static let solo = "Scegli da un elenco. Rispondi solo con numeri o lettere, senza spiegare."
 
     func scegliCampo(_ cosa: String) async throws -> CampoAbilita? {
-        let c = CampoAbilita.allCases
+        let c = CampoAbilita.allCases.filter { $0 != .strumento || s.laboratorio != nil }
         let r = try await chiedi(Self.solo, "Un'app fa video YouTube in 3D. L'utente vuole: \"\(cosa.prefix(160))\"\nQuale di questi strumenti serve?\n"
             + c.enumerated().map { "\($0.offset + 1). \($0.element.menu)" }.joined(separator: "\n") + "\n0. nessuno di questi\nRispondi con un numero solo.", 6)
         // vale il primo numero: 0 o niente = nessuno
@@ -250,6 +263,10 @@ final class Imparatore {
             let ok = a.leve.allSatisfy { $0.tipo == .musica ? q.mood?.rawValue == $0.valore : q.look?.rawValue == $0.valore }
             return (ok, a.leve.map(\.testo).joined(separator: ", "), ok ? nil : "questa scelta non c'e' nell'app")
         case .sito: return (true, "", nil)
+        case .strumento:
+            guard let l = s.laboratorio, let id = a.programma else { return (false, "", "il programmino non c'e' piu'") }
+            let r = await l.usa(id, "")
+            return (r.ok, r.ok ? r.testo : "", r.ok ? nil : r.testo)
         case .descrizione:
             var q = p
             let e = AbilitaAlLavoro.descrizione(&q, a)
@@ -285,6 +302,20 @@ final class Imparatore {
             }
             guard let campo else { return manca("uno strumento per questa cosa: io faccio titoli, copertine, testi, descrizioni, musica, aspetto e passi su un sito", "farne un video che lo spiega") }
             if campo == .descrizione, RichiestaImpara.capitoli("fai " + r.cosa + " youtube") || r.cosa.lowercased().contains("capitol") { return .imparata(Self.abilitaCapitoli(r)) }
+
+            if campo == .strumento {
+                guard let l = s.laboratorio else { return manca("uno strumento per questa cosa", "farne un video che lo spiega") }
+                let passo = passo
+                switch await l.crea(r.cosa, { t in await passo(t) }) {
+                case .fatto(let id, let spiegazione, let risultato):
+                    if Task.isCancelled { l.cancella(id); return .fermata }
+                    var a = Abilita(nome: Self.nome(r, campo), campo: campo, richiesta: r.testo)
+                    a.nata = s.ora(); a.programma = id; a.consigli = [spiegazione]; a.prova = risultato; a.esito(true)
+                    return .imparata(a)
+                case .dubbio(let domanda): return manca("un esempio sicuro. \(domanda)", "richiedimelo scrivendo anche un esempio col risultato giusto")
+                case .no(let perche): return Task.isCancelled ? .fermata : manca("capacita' del modello: \(perche)", "farne un video che lo spiega")
+                }
+            }
 
             // la rete, tutta insieme e prima del modello
             await passo("Cerco: \(r.cosa)")

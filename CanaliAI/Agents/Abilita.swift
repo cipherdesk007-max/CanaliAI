@@ -7,6 +7,8 @@ import Foundation
 /// La parte del lavoro su cui agisce, cioe' lo strumento che la usa.
 enum CampoAbilita: String, Codable, CaseIterable, Identifiable {
     case titoli, copertine, spiegazione, descrizione, musica, aspetto, sito
+    /// Un programmino scritto dal laboratorio: si usa quando lo chiedi tu, non da solo nei video.
+    case strumento
     var id: String { rawValue }
     var nome: String {
         switch self {
@@ -17,6 +19,7 @@ enum CampoAbilita: String, Codable, CaseIterable, Identifiable {
         case .musica: "Musica"
         case .aspetto: "Colori e luce"
         case .sito: "Passi su un sito"
+        case .strumento: "Strumento fatto da lei"
         }
     }
     /// Come lo capisce il modello nel menu a scelta chiusa.
@@ -29,6 +32,7 @@ enum CampoAbilita: String, Codable, CaseIterable, Identifiable {
         case .musica: "scegliere la musica di fondo"
         case .aspetto: "scegliere colori e luce del video"
         case .sito: "fare qualcosa su un sito internet col browser"
+        case .strumento: "fare un conto, un grafico, un disegno o sistemare dati per un video"
         }
     }
     /// Parole da aggiungere alla ricerca, italiano e inglese: i consigli migliori sui video sono quasi sempre in inglese.
@@ -41,6 +45,7 @@ enum CampoAbilita: String, Codable, CaseIterable, Identifiable {
         case .musica: ("musica di sottofondo video quale scegliere", "background music for videos how to choose")
         case .aspetto: ("colori e luce nei video", "color and lighting for videos")
         case .sito: ("come si fa passo passo", "step by step how to")
+        case .strumento: ("", "")
         }
     }
 }
@@ -198,6 +203,8 @@ struct Abilita: Codable, Identifiable, Hashable {
     /// L'ultima volta che non ha funzionato, e perche'.
     var problema: String? = nil
     var spentaDaSola: Bool? = nil
+    /// Il programmino del laboratorio (campo `.strumento`).
+    var programma: UUID? = nil
 
     init(nome: String, campo: CampoAbilita, richiesta: String) { self.nome = nome; self.campo = campo; self.richiesta = richiesta }
     /// Quello che manca prende il valore di serie; una regola che questa versione non conosce si salta, il resto dell'abilita' resta.
@@ -220,15 +227,16 @@ struct Abilita: Codable, Identifiable, Hashable {
         prova = (try? c.decode(String.self, forKey: .prova)) ?? ""
         problema = try? c.decode(String.self, forKey: .problema)
         spentaDaSola = try? c.decode(Bool.self, forKey: .spentaDaSola)
+        programma = try? c.decode(UUID.self, forKey: .programma)
     }
 
     func vale(per argomento: String) -> Bool {
-        guard stato == .attiva, campo != .sito else { return false }
+        guard stato == .attiva, campo != .sito, campo != .strumento else { return false }
         if quando.isEmpty { return true }
         let w = ScriptParser.content(argomento)
         return quando.contains { q in w.contains { ScriptParser.sameWord(q, $0) } }
     }
-    var quandoDetto: String { quando.isEmpty ? "in tutti i video" : "nei video su " + quando.joined(separator: ", ") }
+    var quandoDetto: String { campo == .strumento ? "quando me lo chiedi (\"usa \(nome)\")" : quando.isEmpty ? "in tutti i video" : "nei video su " + quando.joined(separator: ", ") }
 
     /// Due volte di fila male e si spegne da sola; una volta bene azzera il conto.
     mutating func esito(_ ok: Bool, _ perche: String? = nil) {

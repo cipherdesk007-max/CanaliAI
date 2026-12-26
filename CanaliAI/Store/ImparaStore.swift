@@ -11,6 +11,8 @@ final class ImparaStore: ObservableObject {
     @Published private(set) var mancanze: [Mancanza] = []
     /// Le prove mettono qui i loro strumenti.
     static var finti: StrumentiImpara?
+    /// Il laboratorio con questo motore; lo mette ImparaLaboratorio.swift.
+    static var laboratorio: ((any LLMEngine) -> LaboratorioImpara)?
 
     private struct File: Codable {
         var abilita: [Abilita] = [], mancanze: [Mancanza] = []
@@ -43,7 +45,10 @@ final class ImparaStore: ObservableObject {
         salva()
     }
     func cambia(_ id: UUID, _ f: (inout Abilita) -> Void) { if let i = abilita.firstIndex(where: { $0.id == id }) { f(&abilita[i]); salva() } }
-    func cancella(_ id: UUID) { abilita.removeAll { $0.id == id }; salva() }
+    func cancella(_ id: UUID, engine: (any LLMEngine)? = nil) {
+        if let p = abilita.first(where: { $0.id == id })?.programma { Self.strumenti(engine).laboratorio?.cancella(p) }
+        abilita.removeAll { $0.id == id }; salva()
+    }
     func manca(_ m: Mancanza) {
         mancanze.removeAll { ScriptParser.fold($0.richiesta) == ScriptParser.fold(m.richiesta) }
         mancanze.insert(m, at: 0); mancanze = Array(mancanze.prefix(40)); salva()
@@ -64,7 +69,7 @@ final class ImparaStore: ObservableObject {
         guard !w.isEmpty else { return nil }
         return abilita.first { a in
             let v = Set(ScriptParser.content(RichiestaImpara.leggi(a.richiesta)?.cosa ?? a.nome).map(ScriptParser.fold))
-            return a.stato == .attiva && (r.campo == nil || a.campo == r.campo) && a.quando == (a.campo == .sito ? [] : r.tema) && w.intersection(v).count * 4 >= max(w.count, v.count) * 3
+            return a.stato == .attiva && (r.campo == nil || a.campo == r.campo) && a.quando == (a.campo == .sito || a.campo == .strumento ? [] : r.tema) && w.intersection(v).count * 4 >= max(w.count, v.count) * 3
         }
     }
 
@@ -80,7 +85,8 @@ final class ImparaStore: ObservableObject {
                 guard let engine else { throw LLMError.unavailable("Serve il modello AI: scaricalo in Impostazioni.") }
                 return try await PassoAI.$tetto.withValue(n) { try await PassoAI.$lungo.withValue(true) { try await engine.complete(system: s, prompt: p) } }
             },
-            troppoCaldo: { caldo })
+            troppoCaldo: { caldo },
+            laboratorio: engine.flatMap { m in laboratorio?(m) })
     }
     private static var caldo: Bool {
         #if canImport(Darwin)
@@ -125,7 +131,7 @@ final class ImparaStore: ObservableObject {
                 }
                 if a.leve.contains(where: { $0.tipo == .copertinaNumero }) { testi = testi.filter { $0.parole.contains(where: \.isNumber) } + testi.filter { !$0.parole.contains(where: \.isNumber) } }
                 if !testi.isEmpty { c.testi = testi; p.copertina = c }
-            case .sito: continue
+            case .sito, .strumento: continue
             }
             if Task.isCancelled { return }
             cambia(a.id) { $0.esito(problema == nil, problema) }
