@@ -193,7 +193,7 @@ enum FontiScelte {
     static func scarta(_ titolo: String, _ inizio: String) -> Bool {
         let t = ScriptParser.fold(titolo), i = ScriptParser.fold(inizio)
         func c(_ s: String, _ p: String) -> Bool { s.range(of: p, options: .regularExpression) != nil }
-        if c(t, #"^(?:lista|elenco|cronologia|storia|glossario|list|timeline|history|glossary|outline)\b"#) { return true }
+        if c(t, #"^(?:lista|elenco|cronologia|storia|glossario|(?:episodi|puntate|personaggi|stagioni) d(?:i|el|ella|ell|ei)|list|timeline|history|glossary|outline)\b"#) { return true }
         if c(t, #"\((?:film|album|singolo|brano|romanzo|serie|gruppo|programma|videogioco|personaggio|nome|cognome|prenome|disambigua|novel|song|band|tv series|video game|disambiguation)\b[^)]*\)$"#) || c(i, #"\b(?:puo riferirsi a|puo indicare|may refer to|may also refer to)\b"#) { return true }
         if c(t, #"^(?:volo|incidente|disastro|collisione|attentato|naufragio|battaglia|strage|esplosione|incendio|terremoto|alluvione|eruzione|uragano|tempesta|flight|battle)\b"#), c(titolo.dropFirst().description, #"\s\p{Lu}|\d"#) { return true }
         if c(titolo, #"\b(?:1[0-9]|20)\d\d\b"#) { return true }
