@@ -52,7 +52,7 @@ extension ChatStore {
     private func chiediTesto(_ x: String, _ comando: String) {
         if vietato(x) { return }
         testoInAttesa[conversazioneOra] = (x, comando, Date())
-        post(CopioneMio.domanda)
+        post(CopioneMio.domanda, tasti: .init(.testo, [.init("Leggilo parola per parola", "1"), .init("Usalo come fonte", "2"), .init("Lascia stare", TastiChat.no)]))
     }
 
     private func leggiTesto(_ x: String, _ comando: String, store: AppStore) async {
@@ -77,7 +77,6 @@ extension ChatStore {
             let foto = MediaScena.shared.haPronti
             guard !Task.isCancelled else { return }
             guard var p = await store.creaDalTesto(channel: c, testo: x, titolo: parti.count > 1 ? "\(titolo) (parte \(i + 1))" : titolo, conFoto: foto) else {
-                store.errorMessage = nil
                 post("Non ho fatto il video. \(store.createFailure)"); return
             }
             if p.giro == true { await store.presentaScheda(p, chat: self); continue }

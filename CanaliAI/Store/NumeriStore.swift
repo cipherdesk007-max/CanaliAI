@@ -118,7 +118,7 @@ extension ChatStore {
         StudioAperto.aspetta(c.id, nil)
         let (r, leva) = Numeri.confronta(testo, store.projects.filter { $0.channelId == c.id }, permesso: AppStore.permessoNumeri(c.id))
         post(r)
-        if let leva, let m = ultimoDetto(conversazioneOra) { StudioAperto.regola[c.id] = (m, leva) }
+        if let leva, let m = ultimoDetto(conversazioneOra) { StudioAperto.regola[c.id] = (m, leva); tasti(.siNo(.studio, "Sì, provala"), su: m) }
         return true
     }
 }

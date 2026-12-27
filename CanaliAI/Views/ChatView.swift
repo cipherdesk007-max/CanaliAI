@@ -31,8 +31,7 @@ struct ChatView: View {
     private var canaleQui: Channel? { store.channel(chat.aperta) }
     private var lavoraQui: Bool { chat.corrente?.conversazione == chat.aperta }
     private var suggestions: [String] {
-        if let c = canaleQui, let p = chat.pronteIstruzioni(c) { return p }
-        return canaleQui == nil ? ["Fammi uno Short sull'intelligenza artificiale", "Video lungo su come funziona ChatGPT",
+        canaleQui == nil ? ["Fammi uno Short sull'intelligenza artificiale", "Video lungo su come funziona ChatGPT",
                             "Come vanno i video?", "Pubblica l'ultimo", "Crea il canale AI"]
             : (canaleQui?.istruzioni?.approvate == nil ? ["Istruisci il canale"] : []) + ["Fai uno Short", "Fai un video lungo", "Organizza la settimana", "Come vanno i video?", "Pubblica l'ultimo"]
     }
@@ -72,7 +71,7 @@ struct ChatView: View {
 
     private var contenuto: some View {
         VStack(spacing: 0) {
-            if eye.url != nil { LivePreviewPanel() }
+            if eye.url != nil || eye.question != nil { LivePreviewPanel() }
             ModelBanner()
             USBBanner()
             AttesaTelefono()
@@ -296,6 +295,7 @@ private struct MessageRow: View {
                     VideoCard(project: p, sceglie: message.uscita != nil)
                     if let x = message.uscita, p.status == .rendered, chat.caricamenti[p.id] == nil { sceltaUscita(x) }
                 }
+                if let t = message.tasti, !t.voci.isEmpty { TastiMessaggio(message: message, tasti: t) }
                 if message.record != nil || message.projectId != nil {
                     HStack(spacing: 18) {
                         Button { UIPasteboard.general.string = message.text } label: { Image(systemName: "doc.on.doc") }

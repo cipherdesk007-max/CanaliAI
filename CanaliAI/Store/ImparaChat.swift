@@ -59,7 +59,7 @@ extension ChatStore {
             chiudi(scheda, ok: true, nota: a.stato == .daProvare ? "passi scritti, da provare" : "imparata e provata")
             let siti = Array(Set(a.fonti.map(\.sito))).sorted().joined(separator: ", ")
             if a.stato == .daProvare {
-                post("Ho scritto i passi, ma non li ho ancora provati: **\(a.nome)**.\n\(Self.cosaFa(a))\nLetto su: \(siti).\nScrivi \"prova \(a.nome)\" e li faccio nel browser davanti a te. Poi dimmi \"ha funzionato\" o \"non ha funzionato\".")
+                post("Ho scritto i passi, ma non li ho ancora provati: **\(a.nome)**.\n\(Self.cosaFa(a))\nLetto su: \(siti).\nScrivi \"prova \(a.nome)\" e li faccio nel browser davanti a te. Poi dimmi \"ha funzionato\" o \"non ha funzionato\".", tasti: .comando(.init("Prova", "prova \(a.nome)")))
             } else {
                 post("Imparato: **\(a.nome)**.\n\(Self.cosaFa(a))" + (a.prova.isEmpty ? "" : "\nLa prova:\n\(a.prova)") + (siti.isEmpty ? "" : "\nLetto su: \(siti).") + "\nLo uso \(a.campo == .strumento ? "" : "da sola ")\(a.quandoDetto). Lo trovi in Impostazioni > Cosa ha imparato.")
                 proponi(r, a)
@@ -127,7 +127,7 @@ extension ChatStore {
             ImparaStore.shared.cambia(a.id) { $0.stato = .daProvare; $0.problema = Self.inProva }
             // il browser chiede da solo la conferma per pagare, cancellare e pubblicare
             _ = await naviga(a.richiesta, hint: a.consigli.enumerated().map { "\($0.offset + 1). \($0.element)" }.joined(separator: " "), store: store)
-            post("Ha funzionato? Scrivi \"ha funzionato\" o \"non ha funzionato\"."); return
+            post("Ha funzionato? Scrivi \"ha funzionato\" o \"non ha funzionato\".", tasti: .init(.impara, [.init("Ha funzionato", "ha funzionato"), .init("Non ha funzionato", "non ha funzionato")])); return
         }
         let scheda = apri(.altro, "Provo: \(a.nome)"), video = store.projects.filter { !$0.shots.isEmpty }.max { $0.createdAt < $1.createdAt }
         do {

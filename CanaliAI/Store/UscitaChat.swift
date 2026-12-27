@@ -99,6 +99,8 @@ extension ChatStore {
     func scegliUscita(_ r: SceltaUscita.Risposta, _ messaggio: UUID, store: AppStore) async {
         guard let i = messages.firstIndex(where: { $0.id == messaggio }), let x = messages[i].uscita,
               var p = store.projects.first(where: { $0.id == x.video }), p.status == .rendered, caricamenti[p.id] == nil else { return }
+        // i tasti si spengono, la scelta resta scritta
+        func scelto(_ t: String) { messages[i].uscita = nil; messages[i].tasti = .init(.uscita, [.init(t)]); messages[i].tasti?.scelta = t }
         func ancora(_ t: String, _ nuova: SceltaUscita.Proposta? = nil) {   // la domanda resta aperta, sul messaggio nuovo
             messages[i].uscita = nil
             var m = ChatMessage(fromUser: false, text: t)
@@ -112,7 +114,7 @@ extension ChatStore {
             if let q, d < q.addingTimeInterval(SceltaUscita.anticipo) {
                 richiediUscita(p, "\(SceltaUscita.detta(d).prefix(1).uppercased() + SceltaUscita.detta(d).dropFirst()) non si puo': la quota di YouTube e' finita e si azzera \(SceltaUscita.detta(q)), prima non lo posso caricare.", store: store); return
             }
-            messages[i].uscita = nil
+            scelto("Esce \(SceltaUscita.detta(d))")
             p.publishAt = d
             store.update(p)
             if q == nil || nota != nil { post((q == nil ? "Va bene: lo carico adesso e YouTube lo pubblica \(SceltaUscita.detta(d))." : "Va bene, \(SceltaUscita.detta(d)).") + (nota.map { " (\($0.prefix(1).uppercased() + $0.dropFirst()).)" } ?? "")) }
@@ -120,7 +122,7 @@ extension ChatStore {
         }
         switch r {
         case .adesso:
-            messages[i].uscita = nil
+            scelto("Pubblico adesso")
             p.publishAt = nil
             store.update(p)
             await carica(p, store: store)
@@ -133,7 +135,7 @@ extension ChatStore {
         case .altro: ancora("Dimmi quando, per esempio \"domani alle 18\", \"venerdi' sera\" o \"il 3 gennaio alle 12:30\".")
         case .no(let t): ancora(t)
         case .tieni:
-            messages[i].uscita = nil
+            scelto("Lo tengo")
             p.publishAt = nil
             store.update(p)
             store.tieni(p.id)

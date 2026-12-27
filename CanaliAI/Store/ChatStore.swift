@@ -28,6 +28,8 @@ struct ChatMessage: Identifiable, Codable, Hashable {
     var lavoro: UUID? = nil
     /// "Quando lo pubblico?" (Store/UscitaChat.swift).
     var uscita: SceltaUscita.Proposta? = nil
+    /// I tasti per rispondere a questa domanda (Agents/Tasti.swift).
+    var tasti: TastiChat? = nil
 }
 
 /// La chat: parli con l'AI del telefono, lei lavora nell'app e ti manda qui i video.
@@ -62,6 +64,9 @@ final class ChatStore: ObservableObject {
         get { pagine[ContestoChat.conversazione ?? Conversazione.generale] ?? [] }
         set { pagine[ContestoChat.conversazione ?? Conversazione.generale] = newValue }
     }
+    /// La pagina di cui si parla in una conversazione: serve ai tasti "Uno Short" / "Un video lungo".
+    func paginaLetta(_ c: UUID) -> String? { pagine[c]?.first?.title }
+    private func chiediCheFarne() -> TastiChat { .init(.pagina, [.init("Uno Short", "crea_short"), .init("Un video lungo", "crea_lungo")], rif: pages.first?.title) }
     /// La domanda per cui aspetto un link o un testo, conversazione per conversazione.
     var attesaFonte: [UUID: (domanda: String, canale: String, quando: Date)] = [:]
     /// Un testo tuo di cui ho chiesto che farne (testo nil = aspetto che lo incolli).
@@ -212,7 +217,7 @@ final class ChatStore: ObservableObject {
             }
             await perform(action, store: store, said: text)
         } else if !urls.isEmpty, store.engine == nil, let pg = pages.first {
-            post("Ho letto \"\(pg.title)\": \(pg.text.prefix(400))…\nVuoi che ci faccia uno Short o un video lungo?")
+            post("Ho letto \"\(pg.title)\": \(pg.text.prefix(400))…\nVuoi che ci faccia uno Short o un video lungo?", tasti: chiediCheFarne())
         }
     }
 
@@ -270,10 +275,10 @@ final class ChatStore: ObservableObject {
                 chiedi("Questo non so farlo o non l'ho capito: \(no.map { "\"\($0)\"" }.joined(separator: ", ")). Faccio lo stesso il video senza?", .crea(ChatBrain.Action(name: a.name, channel: c.title, topic: ind.argomento ?? a.topic), detto: pulito))
                 return
             }
+            PortaUtente.shared.inChat = nil
             // "in cui parli di…, poi di…, infine di…": l'argomento e' uno, le parti sono l'ordine
             let parti = pages.isEmpty ? ComandoYouTube.discorso(ChatBrain.senzaWeb(said) ?? said) : nil
             guard var p = await Siti.$chiesto.withValue(ChatBrain.senzaWeb(said) != nil, operation: { await store.createProject(channel: c, topic: parti?.tema ?? (pages.isEmpty ? ind.argomento ?? a.topic : a.topic), kind: long ? .long : .short, extraResearch: extra, pagine: pages, guida: parti?.guida ?? "", indicazioni: ind) }) else {
-                store.errorMessage = nil
                 if let q = PortaUtente.shared.prendi(c.id) {
                     chiedi("Mi sono fermato. \(q.testo)\nVado avanti lo stesso?", .crea(ChatBrain.Action(name: a.name, channel: c.title, topic: q.domanda, value: PortaUtente.valore), detto: said))
                     return
@@ -371,14 +376,14 @@ final class ChatStore: ObservableObject {
                 post("Ecco cosa ho trovato:")
             }
             for (i, r) in results.prefix(3).enumerated() { post("[\(i + 1)] **\(r.title)**\n\(r.snippet)", link: r.url.absoluteString) }
-            post("Vuoi che ci faccia uno Short o un video lungo? Uso queste pagine come fonti.")
+            post("Vuoi che ci faccia uno Short o un video lungo? Uso queste pagine come fonti.", tasti: chiediCheFarne())
         case "apri":
             guard let s = a.value ?? a.topic, let u = LinkReader.links(in: s).first ?? URL(string: s), u.host != nil else {
                 post("Mandami l'indirizzo da aprire."); return
             }
             if let pg = await guarda(u) {
                 pages = [pg]
-                post("**\(pg.title)**\n\(pg.text.prefix(500))…\nVuoi che ne parli o che ci faccia un video?")
+                post("**\(pg.title)**\n\(pg.text.prefix(500))…\nVuoi che ne parli o che ci faccia un video?", tasti: chiediCheFarne())
             } else { post("Non riesco ad aprirla (sito bloccato o niente rete).") }
         case "naviga":
             pages = await naviga(a.topic ?? said, said: said, hint: a.value, store: store)
@@ -481,11 +486,12 @@ final class ChatStore: ObservableObject {
             let target = channel().flatMap { $0.isConnected ? nil : $0 }
             post("Apro l'accesso Google\(target.map { " per \($0.title)" } ?? ""): scegli l'account del canale.")
             let before = Set(store.channels.filter(\.isConnected).map(\.id))
+            store.erroreChat = nil
             await store.connectChannel(into: target?.id, istruisci: false)
             if let c = store.channels.first(where: { $0.isConnected && !before.contains($0.id) }) {
                 post("Collegato **\(c.title)**. Da ora posso pubblicare e programmare i video, e aggiornare descrizione e copertina.")
                 await store.invitaIstruzioni(c.id)      // dopo questo messaggio: la domanda deve restare l'ultima cosa detta
-            } else if let e = store.errorMessage { post("Non collegato: \(e)"); store.errorMessage = nil }
+            } else if let e = store.erroreChat { post("Non collegato: \(e)"); store.erroreChat = nil }
         case "nuovo_canale_ai":
             store.update(Channel.aiPreset())
             post("Creato \"AI Spiegata\": Shorts + video lunghi in italiano, le idee le propongo io e le approvi tu (o dimmi \"fai tutto tu\"). Collegalo a YouTube da Canali quando vuoi.")

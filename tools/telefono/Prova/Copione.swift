@@ -3,8 +3,16 @@ import Foundation
 /// Il file canaliai.json (Archivio) con un canale e un progetto. Servono tutti i campi non facoltativi di Models.swift:
 /// se ne aggiungi uno nell'app, aggiungilo anche qui (lo controlla tools/telefono/copione.sh, anche senza Mac).
 enum Copione {
+    static let canale = "00000000-0000-4000-8000-0000000000CA"
+    /// La chat ferma su "Vado avanti lo stesso?", com'e' dopo una domanda che le fonti non confermano: nel simulatore non c'e' un modello che ci arrivi da solo.
+    static func chat(domanda: String, messaggio: String) -> [[String: Any]] {
+        let azione: [String: Any] = ["name": "crea_short", "channel": "Canale di prova", "topic": domanda, "value": "avanti lo stesso"]
+        return [["id": messaggio, "fromUser": false, "date": Date().timeIntervalSinceReferenceDate,
+                 "text": "Mi sono fermato. Nelle fonti non trovo conferma di quello che la domanda da' per vero.\nVado avanti lo stesso?",
+                 "tasti": ["tipo": "domanda", "voci": [["testo": "Vai avanti lo stesso", "frase": "si'"], ["testo": "Lascia stare", "frase": "no"]],
+                           "cosa": ["crea": ["_0": azione, "detto": "fammi uno Short: " + domanda] as [String: Any]]] as [String: Any]]]
+    }
     static func db(id: String, titolo: String, look: String, frasi: [(String, String)]) -> [String: Any] {
-        let canale = "00000000-0000-4000-8000-0000000000CA"
         let colori = ["bg": "#e9e4db", "a": "#d3213a", "b": "#1c4163"]
         let stili = ["reveal", "orbs", "turntable"], forme = ["sphere", "crystal", "torus"]
         return [

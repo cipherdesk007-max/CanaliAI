@@ -90,6 +90,21 @@ final class LavoriStore: ObservableObject {
         chat.messages.append(m)
         chat.save()
         cambia(id) { $0.messaggio = m.id }
+        if let t = tasti(id) { chat.tasti(t, su: m.id) }
+    }
+    /// Le risposte da toccare alla domanda di adesso. Un "si'" qui vale come scritto: le conferme restano le stesse.
+    private func tasti(_ id: UUID) -> TastiChat? {
+        guard let l = lavoro(id), l.aperto, l.stato == .proposto || l.stato == .aspettaTe else { return nil }
+        guard let n = l.nuovo else { return l.stato == .aspettaTe ? .init(.lavoro, [.init("Fatto", "fatto")]) : temaManca(id) ? nil : .siNo(.lavoro) }
+        switch n.passo {
+        case .pubblico: return .init(.lavoro, [.init("Decidi tu", "decidi tu")])
+        case .nome: return n.proposte.isEmpty ? nil : .init(.lavoro, n.proposte.enumerated().map { .init($0.element, "\($0.offset + 1)") } + [.init("Altri nomi", "altri nomi")])
+        case .riassunto: return .init(.lavoro, [.init("Sì, va bene cosi'", TastiChat.si)])
+        case .crea, .collega: return .init(.lavoro, [.init("Fatto", "fatto")])
+        case .verifica: return .siNo(.lavoro, "Sì, e' lui")
+        case .applica: return .siNo(.lavoro, "Sì, metti online", "Non adesso")
+        case .tema, .finito: return nil
+        }
     }
     /// La scheda viva: se ce n'e' gia' una si aggiorna quella, `nuova` la rimette in fondo.
     func scheda(_ id: UUID, nuova: Bool = true) {
@@ -354,7 +369,6 @@ final class LavoriStore: ObservableObject {
             adesso(id, giro == 0 ? "Scrivo il copione" : "Il testo somigliava troppo: lo riscrivo da capo")
             guard var x = await store.createProject(channel: c, topic: p.tema, kind: p.lungo ? .long : .short, extraResearch: mioTesto, pagine: pagine, guida: p.guida(v) + "\n" + s.guida()) else {
                 let perche = store.createFailure
-                store.errorMessage = nil
                 if !Task.isCancelled { fallito("Non ho fatto il video. \(perche)") }
                 return
             }
@@ -508,13 +522,13 @@ final class LavoriStore: ObservableObject {
         cambia(id) { $0.stato = .aspettaTe; $0.nuovo?.passo = .collega; $0.adesso = "Aspetto l'accesso di Google" }
         if store.channel(loc)?.isConnected != true {
             di(id, n.domandaCollega)
-            store.errorMessage = nil
+            store.erroreChat = nil
             try? await Task.sleep(nanoseconds: 700_000_000)   // la guida finisce di chiudersi prima dell'accesso
             await store.connectChannel(into: loc, istruisci: false)     // le istruzioni vengono alla fine della guida
         }
         adesso(id, nil)
         guard let c = store.channel(loc), c.isConnected else {
-            let e = store.errorMessage; store.errorMessage = nil
+            let e = store.erroreChat; store.erroreChat = nil
             // accesso riuscito ma su un canale che l'app aveva gia'
             di(id, (e.map { "Non collegato: \($0)" } ?? "Hai scelto un canale che era gia' collegato, non quello nuovo.") + "\nScrivi \"fatto\" per riprovare e scegli **\(n.nome)**.")
             return
@@ -677,7 +691,7 @@ final class LavoriStore: ObservableObject {
             if v.cosa == "copertina", p.thumbnailFile.map({ !FileManager.default.fileExists(atPath: store.videosDir.appendingPathComponent($0).path) }) ?? true { await store.copertineSeMancano(pid) }
             if v.cosa != "copertina", Self.daTradurre(p, c, v.lingua), tradotti.insert(pid).inserted { await store.rifaiTraduzioni(pid) }
             if v.cosa.hasPrefix("sottotitoli"), c.sottotitoliSuYouTube != true || !GoogleAuth.puoSottotitoli(c) {
-                if chiesto.insert(c.id).inserted { await store.accendiSottotitoli(c.id); store.errorMessage = nil }
+                if chiesto.insert(c.id).inserted { await store.accendiSottotitoli(c.id) }
                 c = store.channel(c.id) ?? c
                 guard GoogleAuth.puoSottotitoli(c) else { voce(id, v.id, .saltata, "Google non ha dato il permesso per i sottotitoli"); continue }
             }

@@ -199,6 +199,66 @@ final class ProvaTelefono: XCTestCase {
         if controlla, !T.aspetta(5, { T.testo(frase).exists }) { T.avviso("Tastiera", "in chat non vedo esattamente \"\(frase)\"") }
     }
 
+    // MARK: 3b. le domande della chat hanno i tasti, e i tasti restano
+
+    /// Un tasto dentro un messaggio: se dopo e' arrivato altro si torna su a cercarlo, come farebbe una persona.
+    private func tastoInChat(_ s: String) throws -> XCUIElement {
+        let b = T.app.buttons.matching(NSPredicate(format: "identifier == %@", "tasto-" + s)).firstMatch
+        for _ in 0..<8 {
+            if b.exists, b.isHittable { return b }
+            T.trascina(da: CGVector(dx: 0.02, dy: 0.3), a: CGVector(dx: 0.02, dy: 0.5))
+        }
+        T.foto("35-tasto-mancante")
+        throw Guasto("non trovo il tasto \"\(s)\"")
+    }
+
+    func test3bDomande() {
+        T.passo("Domanda: voce coi tasti") {
+            try T.semina("00000000-0000-4000-8000-0000000000D5", titolo: "Prova dei tasti", look: "neon", frasi: [("Le api ballano.", "Le api")])
+            try T.avviaChat()       // la prima volta nasce la conversazione del canale, la seconda si apre quella
+            try T.avvia(T.semplice + ["-chatAperta", Copione.canale])
+            func dico(_ s: String, _ aspetto: String) throws {
+                try scrivi(s, controlla: false)
+                guard T.aspetta(25, { T.risposte().last?.contains(aspetto) == true }) else { throw Guasto("dopo \"\(s)\" non arriva \"\(aspetto)\": \(T.risposte().last ?? "nessuna")") }
+            }
+            try dico("istruisci il canale", "1 di 8")
+            try dico("animali curiosi", "2 di 8")
+            try dico("ragazzi", "3 di 8")
+            try dico("documentari calmi con immagini grandi", "4 di 8")
+            T.foto("31-domanda-voce")
+            try dico("stato", "Adesso: libera")       // un messaggio in piu': la domanda non e' piu' l'ultima cosa detta
+            RunLoop.current.run(until: Date().addingTimeInterval(4))
+            let b = try tastoInChat("Uomo, senza musica")
+            guard b.isEnabled else { throw Guasto("il tasto c'e' ma e' spento") }
+            b.tap()
+            guard T.aspetta(25, { T.risposte().last?.contains("5 di 8") == true }) else { T.foto("32-voce-ferma"); throw Guasto("toccato, ma non va avanti: \(T.risposte().last ?? "nessuna")") }
+            T.foto("32-dopo-la-voce")
+            return "tasto toccato dopo un messaggio in piu': passo dopo"
+        }
+        T.passo("Domanda: vai avanti coi tasti") {
+            let domanda = "Perché i topi amano il formaggio?", id = "00000000-0000-4000-8000-0000000000D4"
+            T.app.terminate()
+            guard let file = T.documenti()?.appendingPathComponent("canaliai-chat.json") else { throw Guasto("non trovo i Documenti dell'app") }
+            try JSONSerialization.data(withJSONObject: Copione.chat(domanda: domanda, messaggio: id)).write(to: file, options: .atomic)
+            try T.avvia(T.semplice + ["-chatAperta", "00000000-0000-4000-8000-00000000CA11"])    // la chat Generale
+            _ = try tastoInChat("Vai avanti lo stesso")
+            RunLoop.current.run(until: Date().addingTimeInterval(6))
+            guard !T.app.alerts.firstMatch.exists else { T.chiudiAvviso(); throw Guasto("si e' aperto un avviso sopra la chat") }
+            let b = try tastoInChat("Vai avanti lo stesso")
+            guard b.isEnabled else { throw Guasto("dopo qualche secondo il tasto e' spento") }
+            T.foto("33-vado-avanti")
+            b.tap()
+            // senza modello il copione non si finisce: qui si guarda che il lavoro sul video parta davvero, per quella domanda
+            func lavori() -> [String] {
+                guard let d = try? Data(contentsOf: file), let j = (try? JSONSerialization.jsonObject(with: d)) as? [[String: Any]] else { return [] }
+                return j.compactMap { ($0["attivita"] as? [String: Any])?["titolo"] as? String }
+            }
+            guard T.aspetta(30, { lavori().contains { $0.contains(domanda) } }) else { T.foto("34-non-parte"); throw Guasto("il video non parte: \(T.risposte().last ?? "nessuna")") }
+            T.foto("34-video-partito")
+            return "tasto ancora li' dopo 6 secondi, toccato: il video parte"
+        }
+    }
+
     // MARK: 4. un video vero
 
     func test4Video() {

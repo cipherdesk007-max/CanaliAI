@@ -98,7 +98,7 @@ struct CodaMessaggi: View {
                     HStack(spacing: 8) {
                         if x.media != nil { Image(systemName: "photo").font(.caption) }
                         Button {
-                            guard x.media == nil, x.azione == nil else { return }
+                            guard x.media == nil, x.azione == nil, x.tasto == nil else { return }
                             chat.togli(x.id)
                             modifica(x.testo)
                         } label: { Text(x.testo.isEmpty ? "Foto o video" : x.testo).font(.footnote).lineLimit(1).frame(maxWidth: .infinity, alignment: .leading) }

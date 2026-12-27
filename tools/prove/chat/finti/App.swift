@@ -127,9 +127,16 @@ enum Keychain {
     @Published var autopilotRiposa = false
     var working: Bool { busy != nil || autopilotRunning }
     var libero: Bool { busy == nil && (!autopilotRunning || autopilotRiposa) }
-    var progress = 0.0, errorMessage: String?, createFailure = "", senzaFonti: String?, senzaMotivo: Set<String> = [], ultimePagine: [LinkReader.Page] = [], provaAltroArgomento = false, autoUpload = true, quotaBlockedUntil: Date?
+    var progress = 0.0, createFailure = "", senzaFonti: String?, senzaMotivo: Set<String> = [], ultimePagine: [LinkReader.Page] = [], provaAltroArgomento = false, autoUpload = true, quotaBlockedUntil: Date?
     var fullAuto = true, continuous = false, everyHours = 6, runningTask: Task<Void, Never>?, giroAutopilota = UUID()
+    /// L'avviso a tutto schermo: quante volte si e' aperto e quante si e' chiuso senza che nessuno lo toccasse.
+    var errorMessage: String? { didSet { if errorMessage != nil { avvisi += 1 } else if oldValue != nil { spariti += 1 } } }
+    var avvisi = 0, spariti = 0, erroreChat: String?
+    func avvisa(_ t: String) { if ContestoChat.conversazione == nil { errorMessage = t } else { erroreChat = t } }
     // per le prove
+    var sentite: [UUID] = []
+    func senti(_ id: UUID) async { sentite.append(id) }
+    func avvisoScheda(_ id: UUID) -> String? { nil }
     var rotto = false, rompi: Set<String> = [], fallisci: Set<String> = [], senzaConferma: Set<String> = [], creati: [String] = [], caricati: [UUID] = [], mandati: [String] = [], registro: [String] = []
     var senzaRete = false, lentoCarico: UInt64 = 50, renderingDi: UUID?, giroSolo: UUID?
     var lento: UInt64 = 400, pilotaFinto = false, pilotaDa: UUID?? = nil, ritocca: ((inout VideoProject) -> Void)?, guide: [String] = [], testi: [String] = [], scelto: (String, String)?
@@ -160,7 +167,7 @@ enum Keychain {
         let s = ChatStore.shared.apri(.copione, "Scrivo", canale: c.id), t = topic ?? "senza argomento"; busy = "Scrivo"
         defer { busy = nil }
         // come scriviGiro: la porta si ferma finche' la persona non sceglie "vai avanti lo stesso"
-        if senzaConferma.contains(t), !PortaUtente.shared.consuma(t) { ChatStore.shared.chiudi(s, ok: false); createFailure = "non trovo conferma"; PortaUtente.shared.attesa = .init(canale: c.id, domanda: t, testo: "Nelle fonti non trovo conferma. La frase piu' vicina: \"I topi mangiano semi.\""); return nil }
+        if senzaConferma.contains(t), !PortaUtente.shared.consuma(t) { ChatStore.shared.chiudi(s, ok: false); createFailure = "non trovo conferma"; PortaUtente.shared.ferma(.init(canale: c.id, domanda: t, testo: "Nelle fonti non trovo conferma. La frase piu' vicina: \"I topi mangiano semi.\"")); avvisa(createFailure); return nil }
         ultimePagine = pagine
         if senzaMotivo.contains(t), pagine.isEmpty { ChatStore.shared.chiudi(s, ok: false); createFailure = "Non trovo il motivo: incolla qui il link o il testo."; senzaFonti = t; return nil }
         if fallisci.contains(t) { ChatStore.shared.chiudi(s, ok: false); createFailure = "Non ho trovato fatti."; provaAltroArgomento = true; return nil }
@@ -190,7 +197,7 @@ enum Keychain {
     }
     var inRendering: Task<Void, Never>?
     func fermaRendering() -> Bool { guard let t = inRendering, !t.isCancelled else { return false }; t.cancel(); return true }
-    func presentaScheda(_ p: VideoProject, chat: ChatStore) async { chat.post("La scheda e' pronta", projectId: p.id) }
+    func presentaScheda(_ p: VideoProject, chat: ChatStore) async { chat.post("La scheda e' pronta", tasti: .init(.scheda, [.init("Senti la voce", TastiChat.senti, resta: true), .init("Fallo", TastiChat.fallo), .init("Apri il video", TastiChat.apri, resta: true)]), projectId: p.id) }
     func render(_ p: VideoProject) async {
         let t = Task { await rendi(p) }; inRendering = t
         await withTaskCancellationHandler { await t.value } onCancel: { t.cancel() }; inRendering = nil

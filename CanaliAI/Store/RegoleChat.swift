@@ -30,6 +30,12 @@ extension ChatStore {
             scrivi(testo, in: c)
             ContestoChat.$conversazione.withValue(c) { post(t) }
             Self.regoleAperte[c] = apri.flatMap { k in ultimoDetto(c).map { RegoleAperte(messaggio: $0, cosa: k) } }
+            switch apri {
+            case .fatta?: tasti(.init(.regole, [.init("Annulla", "annulla")]), su: ultimoDetto(c))
+            case .durata?: tasti(.init(.regole, [.init("Sempre", "sempre"), .init("Solo adesso", "solo adesso")]), su: ultimoDetto(c))
+            case .tutte?: tasti(.siNo(.regole, "Sì, spegnile"), su: ultimoDetto(c))
+            case nil: break
+            }
             return true
         }
         let canale = store.channel(c), aperta = Self.regoleAperte[c].flatMap { $0.messaggio == ultimoDetto(c) ? $0 : nil }

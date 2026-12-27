@@ -8,7 +8,7 @@ extension ChatStore {
     func sendMedia(_ raw: String, media: [ChatMedia], channelId: UUID?, store: AppStore) async {
         let testo = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !media.isEmpty else { return }
-        if MediaScena.vuole(testo) { MediaScena.shared.chiedi(media); post(MediaScena.domanda); return }
+        if MediaScena.vuole(testo) { MediaScena.shared.chiedi(media); post(MediaScena.domanda, tasti: .init(.media, [.init("Ho i diritti", "ho i diritti"), .init("No, non usarli", TastiChat.no)])); return }
         store.busy = "Guardo \(media.count == 1 ? media[0].descrizione : "\(media.count) allegati")"
         defer { store.busy = nil }
 

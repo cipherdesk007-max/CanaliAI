@@ -131,7 +131,7 @@ extension AppStore {
             return false
         } catch let e as ErroreGiro {
             togliGiro(p.id)
-            if case .nonConferma(let n) = e, !autopilotRunning { PortaUtente.shared.attesa = .init(canale: canale.id, domanda: p.topic, testo: n.testo + "\n" + NonConferma.avviso) }
+            if case .nonConferma(let n) = e, !autopilotRunning { PortaUtente.shared.ferma(.init(canale: canale.id, domanda: p.topic, testo: n.testo + "\n" + NonConferma.avviso)) }
             throw AgentError.rejected(e.localizedDescription)
         }
     }
@@ -144,8 +144,8 @@ extension AppStore {
     func creaDalTesto(channel canale: Channel, testo: String, titolo: String? = nil, conFoto: Bool = false) async -> VideoProject? {
         let chat = ChatStore.shared, (suo, corpo) = CopioneMio.titolo(testo), nome = titolo ?? suo
         createFailure = ""
-        guard busy == nil else { createFailure = "Sto lavorando: riprova quando ho finito."; errorMessage = createFailure; return nil }
-        if let no = NoVero.trova(testo)?.risposta(testo) ?? Permessi.ora.ferma(testo).map(Permessi.spento) ?? CopioneMio.avviso(TestoTuo.misura(corpo)) { createFailure = no; errorMessage = no; return nil }
+        guard busy == nil else { createFailure = "Sto lavorando: riprova quando ho finito."; avvisa(createFailure); return nil }
+        if let no = NoVero.trova(testo)?.risposta(testo) ?? Permessi.ora.ferma(testo).map(Permessi.spento) ?? CopioneMio.avviso(TestoTuo.misura(corpo)) { createFailure = no; avvisa(no); return nil }
         let scheda = chat.apri(.copione, "Preparo il tuo testo: \(nome)", canale: canale.id)
         busy = "Preparo il tuo testo"
         var p = VideoProject(channelId: canale.id, topic: nome), fatto = false
@@ -183,7 +183,7 @@ extension AppStore {
         } catch {
             createFailure = error is CancellationError || Task.isCancelled ? "Creazione del video fermata." : error.localizedDescription
             log("Autore", createFailure)
-            if !Task.isCancelled { errorMessage = createFailure }
+            if !Task.isCancelled { avvisa(createFailure) }
             await MLXEngine.shared.unload()
             return nil
         }
@@ -274,8 +274,10 @@ extension AppStore {
         chat.post((pronta ? "La scheda e' pronta: apri il video, tocca una figura per cambiarla, \"Senti\" per la voce, \"Fallo\" per girarlo." : "Il copione c'e', le figure non ancora: apri il video e tocca \"Prepara le figure\".")
                   + (cartellaGiro(p.id)?.lavoro?.tuo == true ? " Le parole sono le tue, una per una. I fatti non li ho controllati: il pilota automatico non pubblica questo video." : "")
                   + (dubbi > 0 ? " Frasi da controllare, segnate nella scheda: \(dubbi)." : "") + figure + creato + (SchedeGiro.shared.avviso[p.id].map { " " + $0 } ?? ""),
+                  tasti: .init(.scheda, [.init("Senti la voce", TastiChat.senti, resta: true), .init("Fallo", TastiChat.fallo), .init("Apri il video", TastiChat.apri, resta: true)]),
                   projectId: p.id, image: pronta ? "Giri/\(p.id.uuidString)/I1.jpg" : nil)
     }
+    func avvisoScheda(_ id: UUID) -> String? { SchedeGiro.shared.avviso[id] }
     func schedaPronta(_ id: UUID) -> Bool {
         guard let c = cartellaGiro(id), let s = c.lavoro?.scena, s.catalogo == Self.catalogoGiro?.impronta, let j = try? s.json() else { return false }
         return c.figure.scena == CartellaGiro.impronta(j) && s.immagini.allSatisfy { c.c_e($0.id + ".jpg") }

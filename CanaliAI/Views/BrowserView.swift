@@ -7,12 +7,12 @@ struct LivePreviewPanel: View {
     @ObservedObject var eye = AgentBrowser.shared
     @State private var tastiera = false
 
-    private var altezza: CGFloat { tastiera ? 220 : (eye.acting || eye.userControl ? 360 : 260) }
+    private var altezza: CGFloat { tastiera ? (eye.question == nil ? 220 : 110) : (eye.acting || eye.userControl ? 360 : 260) }
 
     var body: some View {
         VStack(spacing: 0) {
             BrowserHeader()
-            BrowserNotices()
+            BrowserNotices(tastiera: tastiera)
             if eye.expanded { BrowserBar() }
             // ridotto = nascosto, non tolto: una pagina fuori dallo schermo iOS la rallenta e il lavoro si blocca
             if eye.expanded || eye.acting {
@@ -171,15 +171,16 @@ private struct BrowserPausaCard: View {
     }
 }
 
-/// Le domande (Conferma / Annulla) e gli avvisi: si vedono anche col pannello ridotto.
-private struct BrowserNotices: View {
+/// La domanda dell'AI che naviga, coi suoi tasti. Sta sopra la pagina: si vede col pannello ridotto, con la tastiera e a schermo intero.
+struct DomandaBrowser: View {
     @ObservedObject var eye = AgentBrowser.shared
+    var tastiera = false
 
     var body: some View {
         if let q = eye.question {
             VStack(alignment: .leading, spacing: 8) {
-                Text(q.title).font(.footnote.bold())
-                if !q.detail.isEmpty { Text(q.detail).font(.caption).foregroundStyle(.secondary).lineLimit(8) }
+                Text(q.title).font(.footnote.bold()).fixedSize(horizontal: false, vertical: true)
+                if !q.detail.isEmpty { Text(q.detail).font(.caption).foregroundStyle(.secondary).lineLimit(tastiera ? 2 : 8) }
                 HStack {
                     Button("Annulla", role: .cancel) { eye.reply(q, yes: false) }.buttonStyle(.bordered)
                     Spacer()
@@ -191,12 +192,36 @@ private struct BrowserNotices: View {
                         Button("Compilo io") { eye.fillYourself(q) }.buttonStyle(.borderedProminent)
                     }
                 }
-                .font(.footnote)
+                .font(.footnote).controlSize(.regular)
             }
             .padding(10)
             .background(Color.orange.opacity(0.18), in: RoundedRectangle(cornerRadius: 12))
             .padding(.horizontal, 10).padding(.bottom, 8)
         }
+    }
+}
+
+/// Hai cambiato scheda mentre l'AI aspetta una conferma: la domanda ti segue. Per compilare un campo riservato serve la pagina, che e' in Chat.
+struct DomandaBrowserAltrove: View {
+    @ObservedObject var eye = AgentBrowser.shared
+    var body: some View {
+        if let q = eye.question {
+            if q.kind == .action { DomandaBrowser().background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 12)) }
+            else {
+                HStack { Text(q.title).font(.footnote.bold()); Spacer(); Text("Ti aspetto in Chat").font(.caption) }
+                    .padding(10).background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 12)).padding(.horizontal, 10)
+            }
+        }
+    }
+}
+
+/// Le domande (Conferma / Annulla) e gli avvisi: si vedono anche col pannello ridotto.
+private struct BrowserNotices: View {
+    @ObservedObject var eye = AgentBrowser.shared
+    var tastiera = false
+
+    var body: some View {
+        DomandaBrowser(tastiera: tastiera)
         BrowserPausaCard()
         if eye.userControl, !eye.inCompito, !eye.acting, eye.question == nil, eye.notice == nil {
             Text("Scrivi in chat cosa devo fare o cercare qui: vedrai la freccia muoversi.").font(.caption).foregroundStyle(.secondary)

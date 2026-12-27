@@ -44,7 +44,7 @@ extension ChatStore {
         guard p.giro == true else {
             // le scene di prima: le parole "ma piu' veloce" non si possono promettere
             if o.richiesta.isEmpty, !o.meglio { rigira(p, store); return true }
-            post("\"\(p.youtubeTitle)\" e' fatto con le scene di prima: da solo so migliorare solo gli Short spiegati. Puoi cambiarlo tu nella scheda Video, oppure scrivi \"rifallo uguale\".", projectId: p.id); return true
+            post("\"\(p.youtubeTitle)\" e' fatto con le scene di prima: da solo so migliorare solo gli Short spiegati. Puoi cambiarlo tu nella scheda Video, oppure scrivi \"rifallo uguale\".", tasti: .comando(.init("Rifallo uguale", "rifallo uguale")), projectId: p.id); return true
         }
         if o.uguale || rotto && !o.meglio && o.richiesta.isEmpty { rigira(p, store); return true }
         await migliora(p, o.richiesta, store)

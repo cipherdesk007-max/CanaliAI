@@ -24,11 +24,11 @@ struct RootView: View {
             ChannelsView().tabItem { Label("Canali", systemImage: "play.rectangle.on.rectangle") }.tag(2)
         }
         // in chat i lavori si vedono nella striscia e nelle schede: la barra coprirebbe il menu delle conversazioni
-        .overlay(alignment: .top) { if pagina != 0 { BusyBanner() } }
+        .overlay(alignment: .top) { if pagina != 0 { VStack(spacing: 8) { BusyBanner(); DomandaBrowserAltrove() } } }
         .modifier(SottofondoUI())
         .onAppear { PerformanceCenter.shared.avvia() }
         .modifier(GestioneFogli())
-        .alert("Attenzione", isPresented: Binding(get: { store.errorMessage != nil }, set: { if !$0 { store.errorMessage = nil } })) {
+        .alert("Attenzione", isPresented: Binding(get: { store.errorMessage != nil }, set: { if !$0 { store.errorMessage = nil; PortaUtente.shared.attesa = nil } })) {
             // domanda senza conferma nelle fonti: decidi tu, dopo aver letto la frase trovata
             if let a = PortaUtente.shared.attesa, let c = store.channel(a.canale) {
                 Button("Vai avanti lo stesso") { PortaUtente.shared.vaiAvanti(a.domanda); Task { _ = await store.createProject(channel: c, topic: a.domanda, kind: .short) } }

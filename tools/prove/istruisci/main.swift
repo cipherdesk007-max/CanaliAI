@@ -42,7 +42,7 @@ var r = await scrivo("accendi il pilota automatico", store)
 prova("pilota chiesto prima delle istruzioni: no, e dice come", !ca().autopilot && r.contains("istruisci Animali"), r)
 r = await scrivo("istruisci il canale", store)
 prova("prima domanda con risposte pronte", r.contains("1 di 8") && r.contains("1. curiosita' sugli animali"), r)
-prova("risposte da toccare sopra la chat", chat.pronteIstruzioni(ca())?.first == "curiosita' sugli animali")
+prova("risposte da toccare dentro la domanda", chat.messages.last?.tasti?.voci.first?.testo == "curiosita' sugli animali")
 r = await scrivo("1", store); prova("numero = risposta pronta", ca().niche == "curiosita' sugli animali" && r.contains("2 di 8"), r)
 r = await scrivo("ragazzi, in italiano", store); prova("per chi", ca().istruzioni?.risposte["pubblico"] == "ragazzi, in italiano" && r.contains("3 di 8"), r)
 r = await scrivo("indietro", store); prova("indietro", r.contains("2 di 8"), r)
@@ -51,14 +51,38 @@ r = await scrivo("documentari calmi con immagini grandi", store); prova("esempi"
 r = await scrivo("stato", store).lowercased(); _ = r
 r = await scrivo("continua le istruzioni", store); prova("si riprende da dov'era", r.contains("4 di 8"), r)
 r = await scrivo("la voce del robot", store); prova("voce che non c'e': lo dice", r.contains("donna") && ca().istruzioni?.passo == .voce, r)
-r = await scrivo("uomo, senza musica", store); prova("voce e musica", ca().voiceIdentifier == "supertonic:M1" && !ca().music, r)
+// il passo voce coi tasti: valgono anche se l'app ha detto altro dopo, e una volta sola
+@MainActor func calmo() async { for _ in 0..<2000 { try? await Task.sleep(nanoseconds: 5_000_000); if chat.corrente == nil, chat.coda.isEmpty, store.busy == nil { break } }; try? await Task.sleep(nanoseconds: 30_000_000) }
+let domandaVoce = chat.messages.last { $0.tasti?.tipo == .istruzioni }!
+prova("voce: i tasti ci sono e si toccano", domandaVoce.tasti?.voci.map(\.testo).contains("Uomo, senza musica") == true && domandaVoce.tasti!.voci.allSatisfy { chat.attivo($0, domandaVoce) }, domandaVoce)
+_ = await scrivo("come vanno i video?", store); _ = await scrivo("stato", store)
+prova("voce: dopo altri messaggi i tasti sono ancora li'", chat.ultimoDetto(a.id) != domandaVoce.id && chat.attivo(domandaVoce.tasti!.voci[0], domandaVoce))
+store.busy = "Rendering"
+let quale = domandaVoce.tasti!.voci.firstIndex { $0.testo == "Uomo, senza musica" }!
+chat.tocca(domandaVoce.id, quale, store: store); chat.tocca(domandaVoce.id, 0, store: store)
+prova("voce: l'app lavora, il tocco e' in coda e si vede", chat.coda.map(\.testo) == ["Uomo, senza musica"] && chat.messages.first { $0.id == domandaVoce.id }?.tasti?.scelta == "Uomo, senza musica" && ca().istruzioni?.passo == .voce, chat.coda)
+chat.togli(chat.coda[0].id)
+prova("voce: tolto dalla coda, si puo' scegliere di nuovo", chat.messages.first { $0.id == domandaVoce.id }?.tasti?.scelta == nil)
+chat.tocca(domandaVoce.id, quale, store: store); store.busy = nil; await calmo()
+prova("voce: un tasto dopo altri messaggi va avanti", ca().voiceIdentifier == "supertonic:M1" && !ca().music && ca().istruzioni?.passo == .aspetto, (ca().voiceIdentifier as Any, ca().istruzioni?.passo as Any))
+prova("voce: la scelta resta segnata e i tasti sono spenti", chat.messages.first { $0.id == domandaVoce.id }.map { $0.tasti?.scelta == "Uomo, senza musica" && !chat.attivo($0.tasti!.voci[0], $0) } == true)
+r = await scrivo("indietro", store)
+r = await scrivo("uomo, senza musica", store); prova("scritto a mano: anche li' si vede la scelta", chat.messages.last { $0.tasti?.tipo == .istruzioni && $0.tasti?.scelta != nil }?.tasti?.scelta == "Uomo, senza musica", chat.messages.suffix(4).map { $0.tasti?.scelta as Any })
+prova("voce e musica", ca().voiceIdentifier == "supertonic:M1" && !ca().music, r)
 r = await scrivo("Documentario", store); prova("aspetto fisso", ca().look == .documentary && ca().lookLocked == true, r)
 r = await scrivo("2 al giorno alle 13 e alle 20", store); prova("quanti e a che ora", ca().videosPerDay == 2 && ca().orariUscita == [780, 1200], (ca().videosPerDay, ca().orariUscita as Any))
 r = await scrivo("parolacce e politica", store); prova("cosa evitare: diventa regola", regoleDi(ca()).contains { $0.contains("parolacce e politica") }, regoleDi(ca()))
 r = await scrivo("Insieme", store); prova("chi decide, poi la prova", ca().decide == .insieme && ca().istruzioni?.passo == .prova && r.contains("fai la prova"), r)
 prova("gli agenti leggono le risposte", ca().briefPieno?.contains("ragazzi curiosi") == true, ca().briefPieno as Any)
 prova("senza prova niente via libera", store.approvaIstruzioni(a.id) != nil && !ca().pilotaPermesso)
+// le fonti non confermano l'argomento della prova: anche qui si sceglie con un tasto
+store.senzaConferma = ["i polpi"]
 r = await scrivo("fai la prova sui polpi", store)
+let fermo = chat.messages.last { $0.tasti?.tipo == .domanda }!
+prova("prova senza conferma: chiede, coi tasti", r.contains("Vado avanti lo stesso?") && fermo.tasti?.voci.map(\.testo) == ["Vai avanti lo stesso", "Lascia stare"] && ca().istruzioni?.passo == .prova, r)
+chat.tocca(fermo.id, 0, store: store); await calmo()
+store.senzaConferma = []
+r = chat.messages.di(a.id).suffix(3).map(\.text).joined(separator: "\n")
 prova("video di prova fatto e mostrato", ca().istruzioni?.passo == .giudizio && r.contains("Ecco la prova"), r)
 let v1 = ca().istruzioni?.prova
 prova("la prova non esce da sola", store.projects.first { $0.id == v1 }.map { $0.tenuto == true && !store.caricaDaSolo($0) } == true && store.caricati.isEmpty)
