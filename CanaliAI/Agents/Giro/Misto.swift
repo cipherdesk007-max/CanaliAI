@@ -30,7 +30,7 @@ extension Giro {
     /// Lo stesso giro con un altro catalogo: regole, registro e correttore restano.
     func con(_ c: Catalogo) -> Giro {
         var g = Giro(catalogo: c, controllo: ControlloScena(catalogo: c, schemaScena: controllo.schemaScena, schemaTempi: controllo.schemaTempi), chiedi: chiedi, log: log)
-        g.ignote = ignote; g.regole = regole; g.daSolo = daSolo
+        g.ignote = ignote; g.regole = regole; g.daSolo = daSolo; g.ricettario = ricettario
         return g
     }
 

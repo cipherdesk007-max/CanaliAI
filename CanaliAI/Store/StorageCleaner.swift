@@ -114,6 +114,7 @@ struct StorageCleaner: Sendable {
         (documenti, "canaliai-regole-mie.json", "Le tue regole", .prezioso),
         (documenti, "canaliai-abilita.json", "Cosa ha imparato la tua AI", .prezioso),
         (documenti, "canaliai-permessi.json", "Cosa puo' fare la tua AI", .prezioso),
+        (documenti, "canaliai-esempi.json", "I tuoi esempi fatti bene", .prezioso),
         (documenti, "canaliai-training.jsonl", "Esempi per l'addestramento", .copiato),
         (documenti, "canaliai-training.json", "Esempi per l'addestramento (controllo)", .copiato),
         (documenti, "canaliai-setup.json", "Impostazioni dal Mac", .copiato),

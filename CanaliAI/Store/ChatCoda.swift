@@ -187,6 +187,7 @@ extension ChatStore {
                 else if x.media == nil, await rispostaAttesa(x.testo, vista: x.vista, store: store) {}
                 else if x.media == nil, testoNudo(x.testo, store: store) {}
                 else if await primaDiTutto(x.testo, store: store) { x.media?.forEach(MediaFiles.elimina) }   // permessi e abilita' (ImparaChat.swift)
+                else if x.media == nil, await comeEsempio(x.testo, store: store) {}      // EsempiStore.swift
                 else if let m = x.media { await sendMedia(x.testo, media: m, channelId: x.canale, store: store) }
                 else { await elabora(x.testo, vista: x.vista, store: store) }
             } }

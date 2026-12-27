@@ -1,0 +1,14 @@
+[
+ {"id":"forma","nome":"Come si forma","domande":["^come (si |ci si )?(?:sono |e' |è )?(?:form|nasc|crea|genera)","^da (?:cosa|dove) (?:nasc|si form)"],
+  "perche":"La cosa finita all'inizio e alla fine; in mezzo si vede mentre nasce, un passo per frase.",
+  "apertura":["panorama","intero","medio"],"chiusura":["intero"],"dettaglio":["macro","medio"],"camera":["entra","entra","gira"],"fermaAlMassimo":3.4},
+ {"id":"funziona","vicina":"fatto_cosi","nome":"Come funziona","domande":["^come (?:funzion|lavor|fa |fanno |riesc|batte|vola|si muov|vien|pass|arriv)"],
+  "perche":"L'oggetto intero, poi i pezzi uno alla volta col loro nome mentre lavorano, poi di nuovo intero.",
+  "apertura":["intero","medio"],"chiusura":["intero"],"dettaglio":["sezione","macro","medio"],"camera":["entra","gira","entra"],"fermaAlMassimo":3.0},
+ {"id":"fatto_cosi","nome":"Perche' e' fatto cosi'","domande":["^(?:perche|perché|come mai) .*\\b(?:ha|hanno|è fatt|e' fatt|sono fatt|sta in piedi|stanno in piedi)\\b","^(?:su|di|con) (?:che )?cosa ","^a (?:che )?cosa serv"],
+  "perche":"Il dettaglio strano subito, poi si entra dentro per vedere a che serve, e si torna fuori con la risposta.",
+  "apertura":["intero","panorama","medio"],"chiusura":["intero"],"dettaglio":["macro","sezione","medio"],"camera":["entra","entra","gira"],"fermaAlMassimo":3.0},
+ {"id":"succede","nome":"Perche' succede","domande":["^(?:perche|perché|come mai|cosa succede|che cosa succede|quando) "],
+  "perche":"Causa dopo causa: ogni frase cambia qualcosa che si vede, l'ultima torna alla cosa della domanda.",
+  "apertura":["intero","medio"],"chiusura":["intero"],"dettaglio":["macro","medio"],"camera":["entra","gira","entra"],"fermaAlMassimo":3.2}
+]

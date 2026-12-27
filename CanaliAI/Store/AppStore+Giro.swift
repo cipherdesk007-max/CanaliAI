@@ -35,7 +35,7 @@ extension AppStore {
                 try await EngineLimits.$taglio.withValue(.init(topP: come.topP, topK: come.topK)) { try await team.chiedi(e, s, p, tetto: come.tetto) }
             }
         }, log: { a, t in await team.log(a, t) })
-        g.regole = regole; g.daSolo = autopilotRunning
+        g.regole = regole; g.daSolo = autopilotRunning; g.ricettario = EsempiStore.shared.raccolta.ricettario
         g.ignote = { w in await MainActor.run { Self.paroleIgnote(w) } }
         return g
     }
@@ -110,6 +110,7 @@ extension AppStore {
         if PortaUtente.shared.consuma(p.topic) { inizio.forzata = true; log("Autore", "vado avanti anche senza conferma: l'hai scelto tu, il pilota automatico non pubblica questo video") }
         if inizio.creati == nil, !creati.isEmpty, !schema { inizio.creati = creati }
         if inizio.scena == nil { inizio.schema = schema || manca && creati.isEmpty ? true : nil; inizio.esclusi = esclusi.isEmpty ? nil : esclusi }
+        inizio.esempio = inizio.esempio ?? EsempiStore.shared.scelto(p.topic)
         guard let g = giro(team, creati: inizio.creati, regole: team.memory.lessonsBlock(.copione) + team.memory.indicazioni, esclusi: esclusi) else { return false }
         do {
             // un soggetto pronto sembrava andare bene e invece non c'entra: si crea quello giusto; se non ci si riesce, lo schema. Si riprende da dove si era

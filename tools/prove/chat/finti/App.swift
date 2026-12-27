@@ -268,3 +268,6 @@ extension Laboratorio {
 }
 
 @MainActor enum DoveVive { static func adesso() -> String { "Tu giri sul telefono dell'utente." } }
+
+// "fanne uno come quello del finestrino": la lettura vera sta in Agents/Giro/RaccoltaEsempi.swift (prove in tools/prove/giro)
+extension ChatStore { func comeEsempio(_ t: String, store: AppStore) async -> Bool { false } }

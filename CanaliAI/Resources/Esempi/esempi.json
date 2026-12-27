@@ -1,0 +1,20 @@
+[
+ {"id":"finestrino","titolo":"Il buco nel finestrino","nomi":["finestrino","aereo","buco"],"ricetta":"fatto_cosi",
+  "perche":"Parte dal dettaglio strano, smonta il vetro pezzo per pezzo e chiude tornando al buco.",
+  "fonti":["https://gizmodo.com/why-is-there-a-hole-in-airplane-windows-1703660371","https://www.law.cornell.edu/cfr/text/14/25.841","https://en.wikipedia.org/wiki/International_Standard_Atmosphere"]},
+ {"id":"rialto","titolo":"Su cosa poggia il ponte di Rialto","nomi":["rialto","ponte","venezia"],"ricetta":"fatto_cosi",
+  "perche":"Dal ponte che conosci scende sott'acqua, strato dopo strato, e risale con la risposta.",
+  "fonti":["https://www.sciencedirect.com/science/article/abs/pii/S1296207418303868","https://visit.venice.it/things-to-do/rialto-bridge"]},
+ {"id":"dita","titolo":"Le dita raggrinzite in acqua","nomi":["dita","dito","polpastrelli"],"ricetta":"succede",
+  "perche":"Smentisce subito quello che credi, poi fa vedere dentro il dito che cosa si stringe.",
+  "fonti":["https://onlinelibrary.wiley.com/doi/10.1002/mus.10323","https://pmc.ncbi.nlm.nih.gov/articles/PMC8294484/","https://pubmed.ncbi.nlm.nih.gov/24416318/"]},
+ {"id":"terremoti","titolo":"Perche' ci sono i terremoti","nomi":["terremoti","terremoto"],"ricetta":"succede",
+  "perche":"Poche parole e un blocco che si muove per ogni frase: si capisce anche senza audio.",
+  "fonti":["https://it.wikipedia.org/wiki/Terremoto"]},
+ {"id":"diamanti","titolo":"Come si formano i diamanti","nomi":["diamanti","diamante"],"ricetta":"forma",
+  "perche":"Prima il diamante vero, poi il viaggio dal profondo alla superficie, un passo per frase.",
+  "fonti":["https://it.wikipedia.org/wiki/Diamante"]},
+ {"id":"neve","titolo":"Come si forma la neve","nomi":["neve","fiocco"],"ricetta":"forma",
+  "perche":"Dalla neve vera alle molecole: il fiocco cresce mentre la voce lo dice.",
+  "fonti":["https://it.wikipedia.org/wiki/Neve","https://it.wikipedia.org/wiki/Fiocco_di_neve"]}
+]
