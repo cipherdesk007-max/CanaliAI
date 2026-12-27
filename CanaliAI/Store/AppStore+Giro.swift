@@ -247,11 +247,14 @@ extension AppStore {
 
     /// Le figure ferme e i conti. Quelle gia' buone non si rifanno.
     @discardableResult func preparaScheda(_ id: UUID) async -> Bool {
-        guard let c = cartellaGiro(id), let g = giro(team, creati: c.lavoro?.creati), SchedeGiro.shared.lavoro[id] == nil else { return false }
+        guard let c = cartellaGiro(id), SchedeGiro.shared.lavoro[id] == nil else { return false }
         let mio = busy == nil
         if mio { busy = "Preparo le figure della scheda" }
         SchedeGiro.shared.lavoro[id] = "Preparo le figure: non chiudere l'app"
         defer { SchedeGiro.shared.lavoro[id] = nil; SchedeGiro.shared.giro += 1; if mio { busy = nil }; previewFrame = nil }
+        await oggettiDelloSchema(id, c)
+        SchedeGiro.shared.lavoro[id] = "Preparo le figure: non chiudere l'app"
+        guard let g = giro(team, creati: c.lavoro?.creati) else { return false }
         do {
             let r = try await Officina(cartella: c, giro: g, log: { [weak self] a, t in await MainActor.run { self?.log(a, t) } }).scheda(pagina)
             await MLXEngine.shared.unload()
@@ -274,7 +277,8 @@ extension AppStore {
         let quante = cartellaGiro(p.id)?.lavoro?.immaginiSemplici?.count ?? 0
         let figure: String = quante == 0 ? "" : " Frasi con un'immagine semplice: \(quante), nella scheda c'e' scritto quali e perche'. Questo video il pilota automatico non lo pubblica."
         let nuovi = cartellaGiro(p.id)?.lavoro?.creatiVisti == true ? [] : cartellaGiro(p.id)?.lavoro?.creatiUsati ?? []
-        let creato: String = nuovi.isEmpty ? "" : nuovi.contains { $0.via == .schema } ? " Questa cosa non ha una forma: l'ho fatta vedere con uno schema, coi nomi presi dalle tue frasi. Guarda nella scheda se ogni figura dice quello che dice la frase." : " Non avevo pronto: \(nuovi.map(\.nome).joined(separator: ", ")). L'ho creato apposta \(nuovi.contains { $0.via == .foto } ? "da una foto libera" : "scolpendolo pezzo per pezzo"): guardalo nella scheda, puoi rifarlo o usare una foto tua."
+        let nuoviOggetti = cartellaGiro(p.id)?.lavoro?.oggettiFatti.filter { $0.simile == nil }.map(\.nome) ?? []
+        let creato: String = nuovi.isEmpty ? "" : nuovi.contains { $0.via == .schema } ? " Questa cosa non ha una forma: l'ho fatta vedere con uno schema, coi nomi presi dalle tue frasi. Guarda nella scheda se ogni figura dice quello che dice la frase." + (nuoviOggetti.isEmpty ? "" : " Per \(nuoviOggetti.joined(separator: ", ")) non avevo un oggetto pronto: l'ho fatto io, e se non ti piace nella scheda c'e' Rifallo.") : " Non avevo pronto: \(nuovi.map(\.nome).joined(separator: ", ")). L'ho creato apposta \(nuovi.contains { $0.via == .foto } ? "da una foto libera" : "scolpendolo pezzo per pezzo"): guardalo nella scheda, puoi rifarlo o usare una foto tua."
         chat.post((pronta ? "La scheda e' pronta: apri il video, tocca una figura per cambiarla, \"Senti\" per la voce, \"Fallo\" per girarlo." : "Il copione c'e', le figure non ancora: apri il video e tocca \"Prepara le figure\".")
                   + (cartellaGiro(p.id)?.lavoro?.tuo == true ? " Le parole sono le tue, una per una. I fatti non li ho controllati: il pilota automatico non pubblica questo video." : "")
                   + (dubbi > 0 ? " Frasi da controllare, segnate nella scheda: \(dubbi)." : "") + figure + creato + (SchedeGiro.shared.avviso[p.id].map { " " + $0 } ?? ""),

@@ -42,6 +42,7 @@ struct SchedaGiroSection: View {
                 if l.forzata == true { Label("Nelle fonti non ho trovato conferma di questa domanda: hai scelto tu di andare avanti. Il pilota automatico non pubblica questo video.", systemImage: "hand.raised").font(.footnote).foregroundStyle(.orange) }
                 if let d = Fiducia.delicata(l.domanda) { Label("Parla di \(d): leggilo tu prima di pubblicarlo. Il pilota automatico non pubblica questo video.", systemImage: "hand.raised").font(.footnote).foregroundStyle(.orange) }
                 ForEach(l.creatiUsati, id: \.chiave) { c in CreatoRiga(projectId: projectId, creato: c, visto: l.creatiVisti == true, guardato: l.creatiGuardati?[c.chiave]) }
+                ForEach(l.oggettiFatti, id: \.nome) { o in OggettoRiga(projectId: projectId, oggetto: o) }
                 if let k = l.immaginiSemplici, !k.isEmpty { Label("\(k.count) frasi hanno un'immagine semplice, segnate qui sotto: non so ancora far vedere bene questa cosa mentre succede. Puoi cambiarle o andare avanti cosi'. Il pilota automatico non pubblica questo video.", systemImage: "photo.badge.exclamationmark").font(.footnote).foregroundStyle(.orange) }
                 ForEach(s.atti, id: \.id) { a in
                     VStack(alignment: .leading, spacing: 10) {
@@ -149,6 +150,24 @@ struct CreatoRiga: View {
             }.buttonStyle(.bordered)
             PhotosPicker("Usa una foto mia", selection: $mia, matching: .images).buttonStyle(.bordered)
         }.font(.footnote)
+    }
+}
+
+/// Un oggetto che l'AI si e' procurata per una parola dello schema: si puo' rifare o togliere.
+struct OggettoRiga: View {
+    @EnvironmentObject var store: AppStore
+    let projectId: UUID
+    let oggetto: OggettoCreato
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Label("\(oggetto.nome.prefix(1).uppercased() + oggetto.nome.dropFirst()): \(oggetto.simile != nil ? "ho usato un oggetto che avevo gia'" : oggetto.foto != nil ? "da una foto libera" : "fatto dall'AI pezzo per pezzo")", systemImage: "cube").font(.footnote)
+            if let c = oggetto.foto?.credito, let u = URL(string: c.pagina) { Link("Foto di \(c.autore), \(c.licenza)", destination: u).font(.caption) }
+            HStack {
+                Button("Rifallo") { Task { await store.rifaiOggetto(projectId, oggetto.nome) } }
+                Button("Solo la scritta") { Task { await store.togliOggetto(projectId, oggetto.nome) } }
+            }.buttonStyle(.bordered).font(.caption)
+        }.disabled(store.working)
     }
 }
 

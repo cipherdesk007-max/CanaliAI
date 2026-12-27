@@ -156,9 +156,17 @@ function fotografato(ctx, c, T) {
   };
 }
 
+/** La stessa foto, piccola, come oggetto di uno schema: un pezzo solo, nello stile degli altri. */
+const rilievo = (T) => (B) => {
+  const [x0, y0, x1, y1] = T.box, ar = (x1 - x0) * T.ar / (y1 - y0), k = 2.2 / Math.max(ar, 1), w = ar * k, h = k, n = Math.round(Math.sqrt(6000 * ar)), nx = Math.min(110, Math.max(24, n)), ny = Math.min(110, Math.max(24, Math.round(6000 / nx))), g = new THREE.PlaneGeometry(1, 1, nx, ny), p = g.attributes.position, uv = g.attributes.uv, pr = 0.22 * Math.min(w, h) + 0.08;
+  for (let i = 0; i < p.count; i++) { const u = lerp(x0, x1, uv.getX(i)), v = lerp(y1, y0, uv.getY(i)), a = Math.min(T.W - 1, Math.round(u * (T.W - 1))), b = Math.min(T.H - 1, Math.round(v * (T.H - 1))); p.setXYZ(i, (uv.getX(i) - 0.5) * w, (uv.getY(i) - 0.5) * h, pr * (T.Z[b * T.W + a] - 0.5)); uv.setXY(i, u, 1 - v); } g.computeVertexNormals(); B.p('f', g);
+  return { gira: [-0.1, 0.02], u: { uF: { value: T.f }, uMk: { value: T.m }, uLu: { value: new THREE.Vector3(T.luce.k, T.luce.g, T.luce.n) } } };
+};
+
 /** Voce come quelle del catalogo, fatta dai dati di un video. */
 export function voceCreata(c) {
-  if (c.via === 'schema') return { scheda: schedaSchema(c), eventi: EV_SCHEMA, premetti: (S, k, v, p, e) => { if (k === 'pr') delete S.pr[p + ' ' + e]; }, stato0: () => statoSchema(c), scala: 1, crea: (ctx) => schematico(ctx, c) };
+  const pronte = {}, conFoto = c.via === 'schema' ? (c.schema.oggetti || []).map((o, i) => [i, o]).filter(([, o]) => o.foto) : [];
+  if (c.via === 'schema') return { risorse: conFoto.length ? async () => { for (const [i, o] of conFoto) pronte[i] ||= rilievo(await caricaFoto(o)); } : undefined, scheda: schedaSchema(c), eventi: EV_SCHEMA, premetti: (S, k, v, p, e) => { if (k === 'pr') delete S.pr[p + ' ' + e]; }, stato0: () => statoSchema(c), scala: 1, crea: (ctx) => schematico(ctx, c, pronte) };
   let foto = null; return { scheda: schedaDi(c), eventi: EV, premetti: (S, k, v, p, e) => { if (k === 'pr') delete S.pr[p + ' ' + e]; else if (k in S) S[k] = v; }, stato0: () => ({ pr: {}, acceso: '', forza: 0, taglio: 0 }), scala: 1, risorse: c.via === 'foto' ? async () => { foto = await caricaFoto(c); } : undefined, crea: (ctx) => (c.via === 'foto' ? fotografato(ctx, c, foto) : scolpito(ctx, c)) };
 }
 const ID = /^[a-z][a-z0-9_]{0,39}$/, DOVE = ['base', 'sopra', 'sotto', 'davanti', 'dietro', 'lati', 'dentro', 'attorno'];
@@ -179,7 +187,7 @@ export function guastiCreati(cr) {
     if (!Array.isArray(c.parti) || c.parti.length > (c.via === 'schema' ? TETTO_PASSI : TETTI.pezzi) || c.parti.some((p) => !ID.test(p.id) || p.id === 'insieme' || !breve(p.dice, 60) || !Array.isArray(p.parole)) || new Set(c.parti.map((p) => p.id)).size !== c.parti.length) no(n, 'parti non valide');
     if (c.via === 'scultura') { const R = c.righe, v = new Set(); if (!Array.isArray(R) || R.length < 2 || R.length > TETTI.pezzi) { no(n, 'numero di righe'); continue; }
       for (const r of R) { if (!voce(FORME, r.forma) || !voce(COL, r.colore) || !voce(MAT, r.mat) || !ID.test(r.id) || v.has(r.id) || !DOVE.includes(r.dove) || (r.verso && (!Array.isArray(r.verso) || r.verso.length > 2 || r.verso.some((x) => !DOVE.includes(x)))) || !Array.isArray(r.m) || r.m.length !== 3 || r.m.some((x) => !num(x, 0.1, 110)) || !Number.isInteger(r.quante) || !num(r.quante, 1, TETTI.copie) || (r.motivo && !voce(MOT, r.motivo)) || (r.su && !v.has(r.su)) || (r.s && (!Array.isArray(r.s) || r.s.length > 9 || r.s.some((x) => !num(x, 0.1, 100))))) no(n + '.' + r.id, 'riga non valida'); v.add(r.id); }
-    } else if (c.via === 'foto') { if (!immagine(c.foto?.immagine, TETTI.foto, 'data:image/jpeg') || !immagine(c.foto?.maschera, 8e5)) no(n, 'foto non valida'); if (!c.foto?.credito && c.foto?.propria !== true) no(n, 'foto senza provenienza'); for (const [k, z] of Object.entries(c.foto?.zone || {})) if (!ID.test(k) || !Array.isArray(z) || z.length !== 4 || z.some((x) => !num(x, 0, 1)) || z[2] <= z[0] || z[3] <= z[1]) no(n, 'zona non valida'); } else if (c.via === 'schema') { for (const x of guastiSchema(c)) no(n, x); } else no(n, 'via sconosciuta');
+    } else if (c.via === 'foto') { if (!immagine(c.foto?.immagine, TETTI.foto, 'data:image/jpeg') || !immagine(c.foto?.maschera, 8e5)) no(n, 'foto non valida'); if (!c.foto?.credito && c.foto?.propria !== true) no(n, 'foto senza provenienza'); for (const [k, z] of Object.entries(c.foto?.zone || {})) if (!ID.test(k) || !Array.isArray(z) || z.length !== 4 || z.some((x) => !num(x, 0, 1)) || z[2] <= z[0] || z[3] <= z[1]) no(n, 'zona non valida'); } else if (c.via === 'schema') { for (const x of guastiSchema(c)) no(n, x); const F = (c.schema.oggetti || []).filter((o) => o?.foto !== undefined); if (F.length > 3) no(n, 'troppe foto'); for (const o of F) if (!immagine(o.foto?.immagine, 9e5, 'data:image/jpeg') || !immagine(o.foto?.maschera, 3e5) || !o.foto?.credito && o.foto?.propria !== true) no(n, 'foto non valida'); } else no(n, 'via sconosciuta');
   } catch { no(n, 'dati storti'); }
   return E;
 }

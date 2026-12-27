@@ -154,6 +154,6 @@ function attrezzi(P, cx, i) {
 }
 /** La scena di un passo se almeno un nome ha un corpo, o se il passo e' "chi, che cosa fa": se no null e si disegnano i blocchi di sempre. */
 export function scenaConOggetti(P, p, i, passi) {
-  const cx = contesto(passi.flatMap(nomiDi)), q = { ...p, voci: p.voci || [] }; /* giri di verbi ("legge, calcola, scrive"): non e' la legge */ if (p.azione === 'ripete' && q.voci.length > 1 && q.voci.some((v) => piega(v) === 'legge')) return null; const frase = p.azione === 'passaggi' && q.voci.length > 1; if (frase || !REGIE[p.azione] || !(p.azione === 'fa' || nomiDi(q).some((n) => quale(n, cx)))) return null;
+  const cx = Object.assign(contesto(passi.flatMap(nomiDi)), P.A.creati), q = { ...p, voci: p.voci || [] }; /* giri di verbi ("legge, calcola, scrive"): non e' la legge */ if (p.azione === 'ripete' && q.voci.length > 1 && q.voci.some((v) => piega(v) === 'legge')) return null; const frase = p.azione === 'passaggi' && q.voci.length > 1; if (frase || !REGIE[p.azione] || !(p.azione === 'fa' || nomiDi(q).some((n) => quale(n, cx)))) return null;
   return REGIE[p.azione](attrezzi(P, cx, i), q);
 }

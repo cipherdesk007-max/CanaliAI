@@ -130,6 +130,8 @@ struct Catalogo: Codable, Sendable {
     }
     var versione: Int, impronta: String
     var piani: [String: Piano], luci: [String: Colore], tinte: [String: Colore], eventi: [String: Evento], costruttori: [String: Costruttore]
+    /// Quali parole hanno gia' un oggetto negli schemi.
+    var oggetti: ParoleOggetti? = nil
     /// Solo nel catalogo di un video (vedi `con`): nel file dell'app non c'e' mai.
     var creati: [String: SoggettoCreato]? = nil
 

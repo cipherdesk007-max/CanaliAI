@@ -51,7 +51,7 @@ struct SoggettoCreato: Codable, Hashable, Sendable {
         for p in parti { P[p.id] = .init(dice: p.dice, eventi: ev(p.id), parole: p.parole) }
         if via == .schema {
             return .init(stato: "pronto", dice: dice, parole: parole, scalaVera: false, parametri: [:], modelli: [:], parti: P, stati: [:], piani: ["medio"], ambienti: ["vuoto": ["studio_nero", "studio_freddo", "studio_caldo"]],
-                         ancore: [], misure: [:], nonSa: ["persone"], schedaVisiva: .init(semplificato: ["e' uno schema: blocchi al posto di cose che non hanno una forma"], controllata: nil), spiega: true, unita: "")
+                         ancore: [], misure: [:], nonSa: ["persone"], schedaVisiva: .init(semplificato: ["e' uno schema: blocchi al posto di cose che non hanno una forma"], controllata: nil), crediti: schema?.crediti, spiega: true, unita: "")
         }
         let c = foto?.credito.map { [CreditoPezzo(id: $0.id, titolo: $0.titolo, autore: $0.autore, licenza: $0.licenza, archivio: $0.archivio, pagina: $0.pagina, eventi: [])] }
         let dentro = righe?.contains { $0.dove == "dentro" } == true
