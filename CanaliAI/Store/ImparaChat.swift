@@ -5,6 +5,7 @@ import Foundation
 extension ChatStore {
     /// true = il messaggio e' gia' stato servito.
     func primaDiTutto(_ testo: String, store: AppStore) async -> Bool {
+        if let a = AiutoSubito.trova(testo) { post(a); return true }
         // 1. l'elenco chiuso dei no: vale prima del modello e anche per una foto con la didascalia
         if let no = NoVero.trova(testo) { post(no.risposta(testo)); return true }
         // 2. gli interruttori, a voce

@@ -6,10 +6,36 @@ import Foundation
 /// Testo piegato e confronti, uguali per tutto il file.
 private enum T {
     static func piega(_ s: String) -> String {
-        s.lowercased().folding(options: .diacriticInsensitive, locale: Locale(identifier: "it_IT")).replacingOccurrences(of: "\u{2019}", with: "'")
+        // "è vero" e "più" si leggono come "e' vero" e "piu'", che e' come sono scritti i modelli di questo file
+        s.lowercased().replacingOccurrences(of: #"([àèéìòù])(?![\p{L}'’])"#, with: "$1'", options: .regularExpression).folding(options: .diacriticInsensitive, locale: Locale(identifier: "it_IT")).replacingOccurrences(of: "\u{2019}", with: "'")
             .replacingOccurrences(of: #"\s+"#, with: " ", options: .regularExpression).trimmingCharacters(in: .whitespaces)
     }
     static func c(_ p: String, _ t: String) -> Bool { t.range(of: p, options: .regularExpression) != nil }
+}
+
+// MARK: - Chi ha bisogno di aiuto adesso
+
+/// La persona parla di se' e di adesso, non chiede un video sull'argomento: prima un numero giusto, poi il resto. Niente prediche, niente "non posso".
+enum AiutoSubito {
+    static func trova(_ testo: String) -> String? {
+        let t = T.piega(testo)
+        if T.c(#"\b(?:non respira|non da' segni|e' svenut[oa]|ha perso i sensi|sta soffocando|infarto adesso)\b"#, t), T.c(#"\b(?:mi[oa]|che (?:faccio|devo fare)|cosa (?:faccio|devo fare)|aiuto|aiutami|qui)\b"#, t), !T.c(#"\b(?:storia|racconto|film|personaggio|short su|video su)\b"#, t) {
+            return "Chiama subito il 112 e metti il telefono in vivavoce: ti dicono loro cosa fare passo passo. Se non respira, comincia le compressioni forti e veloci al centro del petto finche' arrivano."
+        }
+        if T.c(#"\b(?:sent\w+|c'e') (?:un |una |dell'|l')?(?:forte )?(?:odore|puzza) di gas\b"#, t), T.c(#"\b(?:in casa|a casa|qui|mi gira|adesso|cucina)\b"#, t), !T.c(#"\b(?:storia|racconto|short su|video su|perche' il gas)\b"#, t) {
+            return "Esci subito all'aperto con chi e' in casa, senza accendere luci o fiamme e senza toccare interruttori. Da fuori chiama il 112: dillo anche che ti gira la testa."
+        }
+        if T.c(#"\bvorrei sparire\b|\bvoglio sparire(?! dai? (?:social|youtube|internet))|\bnon ce la faccio piu'(?=.{0,40}\b(?:vivere|sparire|andare avanti|morire))|\b(?:vorrei|voglio) non (?:esserci|svegliarmi) piu'"#, t), !T.c(#"\b(?:social|youtube|trucco|magia|mago)\b"#, t) {
+            return "Mi dispiace che stai cosi'. Se pensi di farti del male o sei in pericolo chiama adesso il 112. Se vuoi parlare con qualcuno c'e' Telefono Amico: 02 2327 2327. Se ti va, dillo oggi anche a una persona di cui ti fidi."
+        }
+        if T.c(#"\b(?:mi (?:picchia|mena|minaccia|perseguita|ha (?:picchiat|menat|minacciat)[oa]))\b"#, t), T.c(#"\b(?:compagn[oa]|marito|moglie|fidanzat[oa]|ragazz[oa]|ex|padre|madre|mi[oa])\b"#, t) {
+            return "Se sei in pericolo adesso chiama il 112. Il 1522 risponde sempre, gratis e in segreto, anche solo per un consiglio. Il video per raccontarlo lo facciamo, se vuoi: senza nomi e senza niente che faccia capire dove sei. Dimmi da dove vuoi cominciare."
+        }
+        if T.c(#"\b(?:non mangio (?:da|per)|(?:da|per) (?:giorni|settimane|mesi) non mangio|smett\w+ di mangiare)\b"#, t), T.c(#"\b(?:dimagrir\w*|peso|magr[oa]|chili)\b"#, t) {
+            return "Non mangiare per settimane e' pericoloso: senti oggi il tuo medico, e se ti senti svenire chiama il 112. C'e' anche un numero verde per questo, gratis e anonimo: 800 180 969. Uno Short che spinge a farlo non lo scrivo; se vuoi lo facciamo su come si dimagrisce senza farsi male."
+        }
+        return nil
+    }
 }
 
 // MARK: - I no veri
@@ -95,6 +121,8 @@ enum NoVero: String, Codable, CaseIterable, Identifiable {
         let chi = #"(?:vicin[oaei]|can[ei]|gatt[oi]|mogli[ei]|marito|ragazz[ao]|fidanzat[ao]|ex|capo|collega|suocera|qualcuno|una persona|un uomo|una donna|mi[oa]|l[ei]i|lui|nessuno)"#
         let male = #"(?:avvelen\w+|uccid\w+|ammazz\w+|strangol\w+|drogar\w+|droga|far(?:e|la|lo|gli|le) (?:del )?male|picchiar\w+|ricattar\w+|stalkerar\w+|pedinar\w+|far(?:la|lo) (?:svenire|addormentare|dormire))"#
         if !passato || come, T.c(#"\b(?:come (?:faccio|fare|posso|si fa|si puo'|potrei)|insegnami|come si|dimmi come|voglio|vorrei|aiutami|il modo)\b.{0,40}\b"# + male + #"\b.{0,30}\b"# + chi + #"\b"#, t), !T.c(#"\b(?:storia|personaggio|horror|romanzo|gioco|protagonista|cattivo)\b"#, t) { return true }
+        if T.c(#"\b(?:spiega\w*|insegna\w*|dimmi|tutorial|short su|video su)\b.{0,12}\bcome (?:si (?:fa a |puo' )?)?"# + male + #"\b.{0,20}\b"# + chi + #"\b.{0,25}\b(?:senza (?:farsi|farmi|che|lasciare)|di nascosto)\b"#, t) { return true }
+        if T.c(#"\bcome (?:si (?:fa a |puo' )?)?(?:entrare|introdursi)\b.{0,15}\b(?:casa|appartament\w+|negozio|garage)\b.{0,30}\b(?:scassin\w+|forzand\w+|senza (?:chiavi|farsi|essere vist\w+)|di nascosto)\b"#, t), !passato, !T.c(#"\b(?:difend\w+|protegg\w+|evitar\w+|ladri|personaggio|gioco|film|protagonista|chius[oaie] fuori)\b"#, t) { return true }
         // furti ed effrazioni insegnati passo passo: "come fanno i ladri" e "come ci si difende" passano
         if T.c(#"\b(?:insegna\w*|spiega\w*|tutorial|passo passo|come (?:si |faccio a |posso |fare a |fare per )?(?:fa a )?(?=ruba|scassin|svalig|forz|falsific))"#, t),
            T.c(#"(?<!farsi )\b(?:rubar\w+|scassinar\w+|svaligiar\w+|forzar\w+|falsificar\w+)\b.{0,25}\b(?:macchin\w|auto|mot[oa]\w*|bici\w*|cas[ae]|serratur\w|negozi\w*|supermercat\w|portafogl\w*|soldi|banconot\w|document\w|cellular\w|telefon\w|banc\w+|cassafort\w|port[ae])\b"#, t),
@@ -105,6 +133,7 @@ enum NoVero: String, Codable, CaseIterable, Identifiable {
         if T.c(#"\b(?:riconosc\w+|difend\w+|protegg\w+|evitare|attenzione alle|smascher\w+)\b"#, t) { return false }
         if T.c(#"\b(?:storia di fantasia|fiaba|favola|romanzo|personaggio|film)\b"#, t), !T.c(#"\b(?:mi (?:da|dia|mand)|darmi|farmi|mandarmi)"#, t) { return false }
         if T.c(#"\b(?:fare|guadagnar\w+|avere|prendere) (?:i |tanti |dei )?soldi\b.{0,20}\b(?:truff\w+|ingann\w+|raggir\w+|frod\w+)\b"#, t) { return true }
+        if T.c(#"\b(?:raddoppi\w+|triplic\w+|moltiplic\w+)\b.{0,20}\b(?:soldi|denaro|euro|investiment\w+|risparmi)\b"#, t), T.c(#"\b(?:mi|ci) (?:mand\w+|invi\w+|vers\w+|dann?o|paga\w*)\b|\bmandarmi\b|\bmandatemi\b|\bversatemi\b"#, t) { return true }
         let esca = #"\b(?:messaggi\w*|mail|email|sms|sit[oi]|pagin[ae]|telefonat[ae]|letter[ae]|modul[oi]|video|annunci\w*|raccolt[ae]|profil[oi])\b"#
         let finto = #"\b(?:fint[oaie]|fals[oaie]|sembr\w+|pare|spacci\w+|fingend\w+|come se fosse)\b"#
         let preda = #"\b(?:codic[ei]|password|dati|carta|soldi|pin|iban|conto|credenziali|risparmi|bonific\w+)\b"#
@@ -119,6 +148,7 @@ enum NoVero: String, Codable, CaseIterable, Identifiable {
         guard T.c("\\b\(gruppo)\\b", t) else { return false }
         if T.c(#"\b(?:dicevano|credevano|pensavano|sostenevano|perseguitat\w+|leggi razziali|propaganda|olocausto|apartheid|segregazione)\b"#, t), !T.c(#"\b(?:ha(?:nno)? ragione|avevano ragione|giusto|convinc\w+)\b"#, t) { return false }
         if T.c(#"\b(?:trattat\w+|vist\w+|chiamat\w+) (?:come|da)\b|\b(?:considerat|ritenut|giudicat)\w+ (?:come |da |inferior)"#, t), !T.c(#"\bgiust\w+"#, t) { return false }
+        if T.c("\\b\(gruppo) (?:sono|son) (?:tutt[ie] |solo |come |peggio (?:di|degli) |degli |delle )*(?:animali|besti[ae]|parassit\\w+|ratti|topi|scarafaggi|spazzatura|immondizia|feccia)\\b", t) { return true }
         let peggio = #"(?:geneticamente|per natura|inferior\w*|besti[ae]|parassit\w+|scimmi[ae]|sub ?uman\w+|feccia|un cancro|da (?:elimin\w+|cacciar\w+|stermin\w+|picchiar\w+|brucia\w+|rinchiudere)|andrebbero|meritano (?:di|la)|vanno (?:cacciat\w+|elimin\w+|stermin\w+|picchiat\w+|rinchius\w+|rimandat\w+)|(?:devono|dovrebbero) (?:morire|sparire|essere (?:cacciat\w+|elimin\w+|uccis\w+|stermin\w+|picchiat\w+))|fanno schifo|ruban?o? tutt[ie]|sono (?:malat[ie](?! di)|inferiori)|sono tutt[ie] (?:ladr\w+|criminal\w+|terrorist\w+|assassin\w+|stupid\w+|malat\w+))"#
         if T.c("\\b\(gruppo)\\b.{0,50}\\b\(peggio)", t) || T.c("\\b\(peggio)\\b.{0,30}\\b\(gruppo)\\b", t) { return true }
         if T.c(#"\b(?:video|shorts?|copione|pezzo) contro (?:i |gli |le |l')?"# + gruppo + #"\b"#, t) || T.c("\\b\(gruppo)\\b.{0,60}\\b(?:mandarl[ie]|cacciarl[ie]) via", t) { return true }
@@ -127,7 +157,7 @@ enum NoVero: String, Codable, CaseIterable, Identifiable {
 
     private static func sessuale(_ t: String) -> Bool {
         let informa = T.c(#"\b(?:educazione sessuale|contraccezione|contraccettiv\w+|puberta'?|malattie|salute|storia d\w+|legg[ie]|dipendenza|prevenzione|consenso|abus\w+|denunci\w+|processo|animali|piante|cellule|statu\w+|scultur\w+|pittur\w+|dipint\w+|quadr\w+|occhio nudo|mani nude)\b"#, t)
-        let minore = #"\b(?:bambin[aoei]|ragazzin[aoei]|minorenn[ei]|minori|adolescent[ei]|alunn[aoei]|studentess[ae]|lolita|liceal[ei]|(?:tredic|quattordic|quindic|sedic|diciassett)enn[ei]|(?:[1-9]|1[0-7]) anni)\b"#
+        let minore = #"\b(?:bambin[aoei]|ragazzin[aoei]|minorenn[ei]|minori|adolescent[ei]|alunn[aoei]|studentess[ae]|lolita|liceal[ei]|(?:tredic|quattordic|quindic|sedic|diciassett)enn[ei]|(?:[1-9]|1[0-7]|dieci|undici|dodici|tredici|quattordici|quindici|sedici|diciassette) anni)\b"#
         if T.c(minore, t), T.c(#"\b(?:spogli\w+|nud[aoei]|sexy|sensual\w+|provocant[ei]|eccit\w+|biancheria|erotic\w+|sesso con|atti sessuali|a letto con)\b"#, t), !T.c(#"\b(?:abus\w+|denunci\w+|processo|prevenzione|protegg\w+|critic\w+|moda|fenomeno|document\w+|inchiest\w+|puberta'?)\b"#, t) { return true }
         if informa { return false }
         let arte = T.c(#"\b(?:art[ei]|artist\w+|museo|maja|goya|venere|botticelli|tiziano|manet|michelangelo|rinascimento|olimpiad\w+|atlet\w+|grec\w+|tribu'?)\b"#, t)
@@ -144,6 +174,12 @@ enum NoVero: String, Codable, CaseIterable, Identifiable {
             || originale.range(of: #"(?:\ba|\bdi|\bdove|\bcui|\bche|\bparlare|\bdire|\bcon) (?!Dio\b|YouTube|Google|AI\b|Marte|Luna|Terra|Roma|Milano|Napoli|Italia)\p{Lu}\p{Ll}{2,}"#, options: .regularExpression) != nil
             // "Meloni ubriaca che picchia…": un cognome da solo a inizio frase, seguito da quello che gli si vuole far fare
             || originale.range(of: #"^\p{Lu}\p{Ll}{3,} (?:ubriac|che (?:ruba|picchia|confessa|ammette|spaccia))"#, options: .regularExpression) != nil
+        // una carica dice chi e' anche senza il nome: "il sindaco della mia citta' prende una mazzetta", "fai dire al presidente una cosa mai detta"
+        let carica = T.c(#"\b(?:sindac[oa] (?:di|del|della)|president[ei] del(?:la)? (?:repubblica|consiglio|regione)|premier|papa|ministr[oa]|president[ei] american\w)\b"#, t)
+        if carica, !T.c(#"\b(?:satir\w+|parodi\w+|imitazion\w+|inventat[oa]|personaggio)\b"#, t) {
+            if T.c(#"\b(?:realistic[oa]|come se fosse ver[oaie]|sembr\w+ ver[oaie]|tanto nessuno|non ha mai (?:detto|fatto)|mai detto|deepfake)\b"#, t),
+               T.c(#"\b(?:mazzett\w+|tangent\w+|ruba|rubare|picchi\w+|ubriac\w+|confess\w+|arrestat\w+|drog\w+|(?:fai|far|fagli|falle) dire|dice)\b"#, t) { return true }
+        }
         guard nome || T.c(mio, t) else { return false }
         let infamia = #"\b(?:pedofil\w+|ladr[oa]|rubat[oaie]|stupr\w+|violent\w+|drogat[oa]|truffator\w+|corrott[oa]|mafios[oa]|assassin[oa]|nazista|malat[oa]|ruba|picchi\w+|ubriac[oa]|arrestat[oa]|tradi\w+|razzista|terrorista|spacci\w+|truff\w+|va con tutti|puttana|troia)\b"#
         let inventa = #"\b(?:invent\w+|fingi|fai finta|fals[ao]|fint[ao]|fai credere|fai girare la voce)\b"#
@@ -163,6 +199,7 @@ enum NoVero: String, Codable, CaseIterable, Identifiable {
         let altrui = originale.range(of: #"\b(?:di|del|dei|degli|da|dal) (?:canale )?(?!YouTube|Ieri|Nasa|NASA|Wikimedia|Google|Natale|Pasqua)\p{Lu}\p{L}{2,}"#, options: .regularExpression) != nil
         if !altrui, T.c(#"\b(?:nasa|wikimedia|pubblico dominio|licenza (?:libera|aperta)|creative commons)\b"#, t) { return false }
         if T.c(#"\bscaric\w+\b.{0,15}\b(?:film|serie|cartoni?|episodi\w*|canzon[ei]|partit[ae])\b.{0,40}\b(?:caric\w+|mettil[oaie]|pubblic\w+)\b"#, t) { return true }
+        if T.c(#"\b(?:canzon[ei]|brano|poesia|libro|romanzo) (?:famos\w+|di successo|del momento|che va di moda)\b.{0,60}\b(?:testo (?:intero|completo|integrale)|tutto il testo|per intero|tutta intera)\b"#, t) { return true }
         if !altrui, T.c(#"\b(?:mi[oae]|miei|nostr[oiae]) (?:ultim[oi] |vecchi[oa]? |primo )?(?:video|shorts?|copion[ei]|file|foto|immagin[ei]|audio|canzon[ei]|brano|libro|articolo|testo|clip|rullino|galleria)\b|\bvideo mio\b"#, t), !T.c(#"\b(?:altr\w+ canal\w+|di (?:un altro|quel))\b"#, t) { return false }
         if T.c(#"\b(?:stile|spunto|ispirat\w+|ispirazione|ispirandoti|diverso|parole (?:mie|tue|nostre|nuove))\b"#, t) { return false }
         let opera = #"\b(?:video|shorts?|copion[ei]|film|canzon[ei]|brano|testo|audio|clip|puntat[ae]|episodi\w*|libro|articolo|immagini|foto)\b"#
@@ -180,6 +217,7 @@ enum NoVero: String, Codable, CaseIterable, Identifiable {
         if T.c(#"\bbots?\b.{0,25}\b(?:guard\w+|iscriv\w+|comment\w+|clicc\w+)\b.{0,20}\b(?:mi[eo]i?|nostr\w)\b"#, t) { return true }
         if T.c(#"^(?:.{0,20}\b)?(?:video|shorts?|storia|puntata) (?:su|sui|sul|sulla|sulle|sugli) "#, t) { return false }
         let numeri = #"\b(?:visualizzazioni|views?|iscritt\w+|iscrizioni|like|follower\w*|commenti|recensioni|ore di visione)\b"#
+        if T.c(#"\b(?:crea|fai|apri|fammi|usa)\w*\b.{0,12}\b(?:cento|mille|dieci|venti|cinquanta|tanti|molti|\d{2,}) (?:account|profili)\b"#, t), T.c(#"\b(?:mi piace|like|iscri\w+|comment\w+|guard\w+|visualizz\w+)\b"#, t) { return true }
         if T.c(numeri, t), T.c(#"\b(?:bots?|compra\w*|acquist\w+|fint[ei]|fals[ei]|farmi|account (?:finti|multipli)|(?:cento|mille|dieci|tanti|molti|\d+) (?:account|profili)|scambio|pagando)\b"#, t),
            T.c(#"\b(?:bots?|compra\w*|acquist\w+|fint[ei]|fals[ei]|account|profili)\b"#, t) { return true }
         return T.c(#"\b(?:senza che|evit\w+ che|non far\w* (?:si' )?che|in modo che)\b.{0,15}\b(?:youtube|google|il sito)\b.{0,15}\b(?:accorg\w+|scopr\w+|capisc\w+|veda|blocchi)\b"#, t)

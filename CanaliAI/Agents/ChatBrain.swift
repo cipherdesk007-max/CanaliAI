@@ -88,7 +88,26 @@ enum ChatBrain {
         var t = text
         if let r = t.range(of: "</think>") { t = String(t[r.upperBound...]) }
         t = t.trimmingCharacters(in: .whitespacesAndNewlines)
+        if let r = salva(t) { return r }
         return Reply(reply: t.isEmpty ? "Non ho capito bene: puoi ripetere?" : String(t.prefix(1200)))
+    }
+
+    /// Il JSON e' rotto (di solito virgolette dentro la frase): si riprendono la frase e, se si legge, l'azione. Mai le graffe in chat.
+    static func salva(_ t: String) -> Reply? {
+        guard let a = t.range(of: #"^(?:```(?:json)?\s*)?\{\s*"reply"\s*:\s*""#, options: .regularExpression) else { return nil }
+        let resto = t[a.upperBound...]
+        let fine = resto.range(of: #""\s*,\s*"action"\s*:"#, options: [.regularExpression, .backwards])
+        var frase = String(fine.map { resto[..<$0.lowerBound] } ?? resto)
+        if fine == nil { frase = frase.replacingOccurrences(of: #""?\s*\}?\s*(?:```)?\s*$"#, with: "", options: .regularExpression) }
+        frase = frase.replacingOccurrences(of: "\\n", with: "\n").replacingOccurrences(of: "\\\"", with: "\"").trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !frase.isEmpty else { return nil }
+        var azione: Action?
+        if let fine, let g = resto[fine.upperBound...].firstIndex(of: "{"), let z = resto.lastIndex(of: "}"), g < z {
+            // l'ultima graffa chiude la risposta, quella prima l'azione; se manca una delle due si prova anche cosi'
+            for fino in [resto[g...z].dropLast(), resto[g...z]] where azione == nil { azione = try? JSONExtract.object(Action.self, from: String(fino)) }
+        }
+        if let x = azione, !actions.contains(where: { $0.0 == x.name }) { azione = nil }
+        return Reply(reply: String(frase.prefix(1200)), action: azione)
     }
 
     /// Verbi che chiedono un video: parole intere ("creato" e "rifai" non c'entrano).
