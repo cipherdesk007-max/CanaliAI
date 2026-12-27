@@ -30,6 +30,7 @@ extension ChatStore {
         negozio = store
         allinea(store.channels)
         LavoriStore.shared.collega(self, store)
+        rimettiTasti(store)
         store.riprendiPulizia()
         ascolti = [
             store.$channels.sink { [weak self] c in Task { @MainActor in self?.allinea(c) } },
@@ -126,7 +127,8 @@ extension ChatStore {
                 Task { await ContestoChat.$conversazione.withValue(c) { let t = await Pulizia.shared.anteprima(); chiedi(t + "\nScrivi \"si'\" per farlo.", .pulisciTutto) } }
                 return
             }
-            if regole(testo, in: c, store: store) { return }
+            let davanti = ultimoDetto(c)
+            if regole(testo, in: c, store: store) { segnaScritta(testo, davanti); return }
             if let v, lascia(v, testo, in: c, store: store) { return }
             if let v { ContestoChat.$conversazione.withValue(c) { veloce(v, testo, store: store) }; return }
             let b = AgentBrowser.shared
@@ -144,7 +146,7 @@ extension ChatStore {
     private func rispondi(_ si: String, _ testo: String, _ a: Domande.Aperta, in c: UUID, video: UUID? = nil, store: AppStore) {
         scrivi(testo, in: c)
         let t = Task { () -> String? in
-            await ContestoChat.$conversazione.withValue(c) { _ = await gestisci(si, vista: a.messaggio, store: store) }
+            await ContestoChat.$conversazione.withValue(c) { _ = await gestisci(si, vista: a.messaggio, store: store); segnaScritta(testo, a.messaggio) }
             if let video { caricamenti[video] = nil }
             return nil
         }
@@ -160,8 +162,10 @@ extension ChatStore {
         guard libera || v == .ferma(.risposta) && testo.lowercased().hasPrefix("annulla") else { return false }
         if let a = domanda(in: c) { rispondi("annulla", testo, a, in: c, store: store); return true }
         guard LavoriStore.shared.inAttesa(c) != nil else { return false }
+        let davanti = ultimoDetto(c)
         scrivi(testo, in: c)
         LavoriStore.shared.annullaDallaChat(c)
+        segnaScritta(testo, davanti)
         return true
     }
 
@@ -183,10 +187,12 @@ extension ChatStore {
         corrente = x
         thinking = true
         fermando = false
-        if x.azione == nil { scrivi(x.testo, media: x.media, in: x.conversazione) }
+        if x.azione == nil, x.frase != TastiChat.senti { scrivi(x.testo, media: x.media, in: x.conversazione) }
+        UserDefaults.standard.set(x.tasto?.uuidString, forKey: Self.tastoInCorso)
         lavoro = Task {
             await ContestoChat.$messaggio.withValue(x.id) { await ContestoChat.$conversazione.withValue(x.conversazione) {
-                if let a = x.azione { await perform(a, store: store, said: x.testo) }
+                if let t = x.tasto { await esegui(tasto: t, frase: x.frase ?? x.testo, store: store) }
+                else if let a = x.azione { await perform(a, store: store, said: x.testo) }
                 // una risposta incollata da Studio o data alle istruzioni non deve mai diventare un comando: si guarda prima di permessi e abilita'
                 else if x.media == nil, await testoMio(x.testo, store: store) {}
                 else if x.media == nil, await rispostaAttesa(x.testo, vista: x.vista, store: store) {}
@@ -194,6 +200,7 @@ extension ChatStore {
                 else if await primaDiTutto(x.testo, store: store) { x.media?.forEach(MediaFiles.elimina) }   // permessi e abilita' (ImparaChat.swift)
                 else if let m = x.media { await sendMedia(x.testo, media: m, channelId: x.canale, store: store) }
                 else { await elabora(x.testo, vista: x.vista, store: store) }
+                if x.tasto == nil, x.azione == nil { segnaScritta(x.testo, x.vista) }
             } }
             finito(x.id)
         }
@@ -207,6 +214,7 @@ extension ChatStore {
     private func finito(_ id: UUID) {
         guard corrente?.id == id else { return }   // abbandonato da ferma(): non tocca il lavoro nuovo
         corrente = nil
+        UserDefaults.standard.removeObject(forKey: Self.tastoInCorso)
         caricoInMano = nil
         lavoro = nil
         thinking = false
@@ -228,7 +236,9 @@ extension ChatStore {
 
     func togli(_ id: UUID) {
         guard let i = coda.firstIndex(where: { $0.id == id }) else { return }
-        coda.remove(at: i).media?.forEach(MediaFiles.elimina)
+        let x = coda.remove(at: i)
+        x.media?.forEach(MediaFiles.elimina)
+        riapri(x)
         sbloccaSeVuota()
         salvaConversazioni()
     }

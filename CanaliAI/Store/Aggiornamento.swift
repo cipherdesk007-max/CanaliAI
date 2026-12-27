@@ -17,11 +17,13 @@ enum Aggiornamento {
         m.libero = { BaseModel.spazioLibero() }
         m.salvabili = Archivio.salvabili
         m.maiPubblicati = { Archivio.leggi($0).dati.projects.filter { $0.youtubeVideoId == nil }.map(\.id.uuidString) }
-        m.chatNuova = { id, n in
+        m.chatNuova = { id, n, chat in
+            let domande = chat.map { ChatStore.ancoraAperte($0, documenti: u(.documentDirectory)) } ?? [], n = max(0, n - domande.count)
             let t = "Ciao! " + (n > 0 ? "Ho tolto \(n == 1 ? "1 messaggio vecchio" : "\(n) messaggi vecchi"). " : "") + "Restano canali, accessi Google, regole e impostazioni. Fra poco tolgo anche i file vecchi."
-            return (try? JSONEncoder().encode([ChatMessage(id: id, fromUser: false, text: t, conversazione: nil)])) ?? Data("[]".utf8)
+            // prima lui, poi le domande: devono restare l'ultima cosa detta
+            return ((try? JSONEncoder().encode([ChatMessage(id: id, fromUser: false, text: t, conversazione: nil)] + domande)) ?? Data("[]".utf8), n)
         }
-        m.senzaChat = { nome, d in nome == Migrazione.gestione ? Gestione.senzaAperte(d) : LavoriStore.senzaChiusi(d) }
+        m.senzaChat = { nome, d in nome == Migrazione.gestione ? Gestione.senzaAperte(d, messaggi: Set(((try? Data(contentsOf: u(.documentDirectory).appendingPathComponent(Migrazione.chat))).flatMap([ChatMessage].leggi) ?? []).map(\.id))) : LavoriStore.senzaChiusi(d) }
         m.leggibile = { nome, d in
             switch nome {
             case Migrazione.database: Archivio.leggibile(d)
@@ -97,9 +99,8 @@ enum Aggiornamento {
         let prima = grande?.chat == true
         prepara()
         guard !prima, grande?.chat == true else { return }
-        ChatStore.shared.ricomincia()
-        Gestione.shared.domande.soloFila()
         LavoriStore.shared.togliChiusi()
+        ChatStore.shared.ricomincia()
     }
 
     /// "Pulisci tutto, tieni solo Google e canali", chiesto da te. nil = partita.
@@ -114,19 +115,19 @@ enum Aggiornamento {
 
     static func modelliVecchi(_ p: StorageCleaner) -> [String] { migrazione.modelliVecchi(p) }
 
-    /// Il modello di questa versione (quello dentro l'app, se no quello scaricato) e' intero, si apre e scrive?
-    static func provaModello() async -> Bool {
+    /// Il modello di questa versione (quello dentro l'app, se no quello scaricato) e' intero, si apre e scrive? nil = adesso non si puo' provare.
+    static func provaModello() async -> Bool? {
         if let m = ModelloIncluso.presente {
             let intero = await Task.detached(priority: .utility) {
                 m.file.allSatisfy { (try? BaseModel.impronta(ModelloIncluso.cartella.appendingPathComponent($0.nome))) == $0.sha }
             }.value
             Inclusi.segna(m.chiave, rovinato: !intero)
-            if intero { return await MLXEngine.shared.provaIncluso() == true }
+            if intero { return await MLXEngine.shared.provaIncluso() }
         }
         let sul = Set(ModelTier.allCases.filter(Livelli.scaricato))
-        guard !sul.isEmpty else { return false }
+        guard !sul.isEmpty else { return nil }
         let t = SceltaModello.abituale(sulTelefono: sul, aMano: Livelli.aMano.flatMap { sul.contains($0) ? $0 : nil }, nostro: nil, bloccato: Guardia.stato.bloccato != nil)
-        return sul.contains(t) ? await MLXEngine.shared.prova(Livelli.dirScaricato(t), t, pesi: nil) == true : false
+        return sul.contains(t) ? await MLXEngine.shared.prova(Livelli.dirScaricato(t), t, pesi: nil) : nil
     }
     /// Provato: l'app usa quello, non un modello importato prima.
     static func usaModelloGiusto(vecchi: [String]) {
@@ -193,7 +194,7 @@ enum Aggiornamento {
 
     // MARK: alla fine
 
-    static func finisci(_ p: StorageCleaner, _ doppioni: Doppioni, _ store: AppStore) {
+    static func finisci(_ p: StorageCleaner, _ doppioni: Doppioni, modelloRotto: Bool = false, _ store: AppStore) {
         let m = migrazione
         func accessi() -> [String: String] {
             var a = ["Client ID": UserDefaults.standard.string(forKey: "googleClientId") ?? ""]
@@ -204,7 +205,7 @@ enum Aggiornamento {
         // mai fatto un canale: l'elenco vuoto non era ancora stato scritto
         if store.channels.isEmpty, store.projects.isEmpty, !FileManager.default.fileExists(atPath: store.docs.appendingPathComponent(Migrazione.database).path), !m.daNonSvuotare { store.save() }
         if d.fase == .pulizia {
-            d = m.pulisci(p, rimandati: doppioni.rimandati, altro: accessi) {
+            d = m.pulisci(p, rimandati: doppioni.rimandati, modelloRotto: modelloRotto, altro: accessi) {
                 guard p.stato.databaseLetto else { return }
                 let u = UserDefaults.standard
                 for k in StorageCleaner.chiaviMorte(Array(u.dictionaryRepresentation().keys), canali: Set(store.channels.map(\.id.uuidString))) { u.removeObject(forKey: k) }
@@ -227,6 +228,7 @@ enum Aggiornamento {
             c.daRicollegare = store.channels.filter { $0.isConnected && Keychain.load($0.id) == nil }.map(\.title)
             c.dentro = [VoiceModelStore.usaInclusa ? "la voce naturale" : nil, ModelloIncluso.attivo.map { "il modello \($0.nome)" }].compactMap { $0 }
             c.rimedio = m.rimedio
+            c.domande = chat.domandeInAttesa
             c.lavori = LavoriStore.shared.lavori.filter(\.aperto).count
             let testo = Migrazione.messaggio(d, c, leggibile: Pulizia.leggibile)
             if let gia, !testo.isEmpty { chat.messages[gia].text = testo; chat.save() } else if !testo.isEmpty {

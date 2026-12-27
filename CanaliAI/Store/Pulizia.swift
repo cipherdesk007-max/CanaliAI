@@ -76,7 +76,7 @@ final class Pulizia: ObservableObject {
         guard Aggiornamento.daFare else { pulendo = false; return }
         giro?.cancel()
         giro = Task { [weak self] in
-            var provati: Aggiornamento.Doppioni?, buono = false
+            var provati: Aggiornamento.Doppioni?, buono: Bool?
             while !Task.isCancelled {
                 try? await Task.sleep(nanoseconds: subito ? 500_000_000 : 20_000_000_000)   // prima si finisce di aprire l'app
                 guard let self, !Task.isCancelled else { return }
@@ -89,8 +89,8 @@ final class Pulizia: ObservableObject {
                 // mentre si provava puo' essere cominciato un lavoro
                 guard !Task.isCancelled else { return }
                 guard self.impegno == nil, let provati, let store = self.store else { continue }
-                if buono { Aggiornamento.usaModelloGiusto(vecchi: Aggiornamento.modelliVecchi(self.pulitore())) }
-                Aggiornamento.finisci(self.pulitore(doppioni: provati.sicuri, modelloBuono: buono), provati, store)
+                if buono == true { Aggiornamento.usaModelloGiusto(vecchi: Aggiornamento.modelliVecchi(self.pulitore())) }
+                Aggiornamento.finisci(self.pulitore(doppioni: provati.sicuri, modelloBuono: buono == true), provati, modelloRotto: buono == false, store)
                 if self.pulendo { self.pulendo = false; self.esito = ChatStore.shared.messages.di(Conversazione.generale).last?.text }
                 self.guardaVecchi()
                 await self.aggiorna()
@@ -246,7 +246,7 @@ final class Pulizia: ObservableObject {
             }
             s.finiti = Set(finiti.map(\.id.uuidString))
             s.suYouTube = Dictionary(finiti.compactMap { x in x.videoFile.map { ($0, x.youtubeTitle.isEmpty ? x.topic : x.youtubeTitle) } }, uniquingKeysWith: { a, _ in a })
-            s.foto = Self.fotoCitate(u(.documentDirectory))
+            s.foto = Self.fotoCitate(u(.documentDirectory)).map { $0.union(MediaScena.shared.file) }
         }
         if case .importato(let n)? = MLXEngine.scelta() { s.modelloInUso = n }
         s.adattatoriInUso = Set(ModelTier.allCases.flatMap { [AdapterStore.daUsare(per: $0, nostro: false), AdapterStore.daUsare(per: $0, nostro: true)] }.compactMap { $0 }.map(\.cartella.lastPathComponent))

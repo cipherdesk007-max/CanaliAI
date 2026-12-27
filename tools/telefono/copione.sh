@@ -32,6 +32,10 @@ guard problemi.isEmpty && p.projects[0].look == .documentary && !ScriptParser.is
 let q = try JSONSerialization.jsonObject(with: JSONEncoder().encode(p)) as! [String: Any]
 let primo = (q["projects"] as! [[String: Any]])[0]
 guard primo["id"] as? String == "00000000-0000-4000-8000-0000000000A1" && primo["status"] as? String == "draft" else { print("copione: stato"); exit(1) }
+// la domanda seminata per la prova dei tasti e' quella che scrive l'app
+let m = [ChatMessage].leggi(try JSONSerialization.data(withJSONObject: Copione.chat(domanda: "I topi", messaggio: "00000000-0000-4000-8000-0000000000D4")))?.first
+let vera = TastiChat.per(.crea(.init(name: "crea_short", channel: "Canale di prova", topic: "I topi", value: PortaUtente.valore), detto: "fammi uno Short: I topi"))
+guard m?.tasti == vera else { print("copione: i tasti della prova non sono quelli dell'app: \(m?.tasti as Any)"); exit(1) }
 print("copione: a posto")
 S
 read -r -a SWIFTC <<< "${SWC:-swiftc}"

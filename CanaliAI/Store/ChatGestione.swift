@@ -9,7 +9,12 @@ extension ChatStore {
     /// La conversazione in cui si lavora: quella del canale, o Generale.
     var conversazioneOra: UUID { ContestoChat.conversazione ?? Conversazione.generale }
     /// L'ultima cosa detta dall'app qui (le schede dei lavori non contano): un "si'" risponde solo a quella.
-    func ultimoDetto(_ c: UUID) -> UUID? { messages.di(c).last { !$0.fromUser && $0.attivita == nil }?.id }
+    /// Durante un tocco vale la domanda toccata, finche' non dico altro.
+    func ultimoDetto(_ c: UUID) -> UUID? {
+        let u = messages.di(c).last { !$0.fromUser && $0.attivita == nil }?.id
+        if let t = ContestoChat.tasto, t.conversazione == c, t.ultimo == u { return t.messaggio }
+        return u
+    }
     /// La domanda a cui risponde un "si'" scritto adesso: solo se e' l'ultima cosa che ho detto in questa conversazione.
     var domandaAperta: Domande.Aperta? { domanda(in: conversazioneOra) }
     func domanda(in c: UUID) -> Domande.Aperta? { g.domande.aperta(in: c, ultimo: ultimoDetto(c)) }
@@ -54,7 +59,8 @@ extension ChatStore {
                 // "annulla", "lascia stare", "no grazie" sotto le idee: si chiude la domanda e non si scarta niente
                 if case .no = k, case .proposte = aperta.cosa, ScriptParser.words(testo) != ["no"] {
                     g.domande.chiudi(in: conv)
-                    post("Va bene, restano nel piano: quando vuoi scrivi \"il piano\".")
+                    segna(aperta.cosa, false)
+                    post("Va bene, restano nel piano: quando vuoi scrivi \"il piano\".", tasti: .comando(.init("Il piano", "il piano")))
                     prossimaDomanda(store)
                     return true
                 }
@@ -183,8 +189,11 @@ extension ChatStore {
     }
 
     func chiedi(_ testo: String, _ cosa: Domande.Aperta.Cosa, projectId: UUID? = nil, image: String? = nil) {
+        guard !Task.isCancelled else { return }
         post(testo, projectId: projectId, image: image)
-        if let id = messages.last?.id { g.domande.apri(cosa, messaggio: id, in: conversazioneOra) }
+        guard let id = messages.last?.id else { return }
+        g.domande.apri(cosa, messaggio: id, in: conversazioneOra)
+        tasti(per(cosa), su: id)
     }
     /// `daSola`: non l'hai chiesta tu adesso. Se c'e' gia' una domanda che aspetta un si', non la copre.
     func mostraProposte(_ testo: String, canale: UUID, daSola: Bool = false) {
@@ -227,7 +236,7 @@ extension ChatStore {
         case .tuttoLui(let c): guard let x = store.channel(c) else { return false }; chiedi(prima + "Fa tutto lui su \(x.title)? \(ChiDecide.lui.spiega)", d)
         case .dettato(_, let l): chiedi(prima + "Vuoi un video su \(l.map { "\"\($0.testo)\"" }.joined(separator: " e "))?", d)
         case .crea(let a, _) where a.name == "autopilota": chiediAutopilota(a.value != "off")
-        case .crea(let a, _) where a.value == PortaUtente.valore: chiedi(prima + "Nelle fonti non ho trovato conferma di \"\(a.topic ?? "")\". Faccio il video lo stesso?", d)
+        case .crea(let a, _) where a.value == PortaUtente.valore || a.field == PortaUtente.valore: chiedi(prima + "Nelle fonti non ho trovato conferma di \"\(a.topic ?? "")\". Faccio il video lo stesso?", d)
         case .crea(let a, _): chiedi(prima + "Faccio il video\(a.topic.map { " \"\($0)\"" } ?? "")?", d)
         case .componente(let v, _), .serve(let v, _): return mostraComponenti(v, store: store)
         case .qualeCanale: return false
@@ -245,7 +254,7 @@ extension ChatStore {
     }
 
     func rispondi(_ d: Domande.Aperta.Cosa, _ si: Bool, store: AppStore) async -> Bool {
-        if case .proposte = d {} else { g.domande.chiudi(in: conversazioneOra) }
+        if case .proposte = d {} else { g.domande.chiudi(in: conversazioneOra); segna(d, si) }
         defer { prossimaDomanda(store) }
         switch d {
         case .pulisciTutto:
@@ -272,6 +281,7 @@ extension ChatStore {
                 let c = store.projects.first { $0.id == id }.flatMap { store.channel($0.channelId) }
                 let vuoto = g.domande.video.isEmpty && c.map { $0.decide == .insieme && Piano.proposte($0).isEmpty && Piano.prossima($0) == nil } ?? false
                 post(t + (vuoto ? "\nQuando vuoi altre idee scrivi \"dammi 3 idee\"." : ""), projectId: id)
+                if vuoto { tasti(.comando(.init("Dammi 3 idee", "dammi 3 idee")), su: messages.last?.id) }
             } else { store.tieni(id); post("Resta pronto, non lo pubblico. Dimmi cosa cambiare, oppure aprilo nella scheda Video.") }
         case .tuttoLui(let id):
             guard let c = store.channel(id) else { return false }
@@ -283,8 +293,8 @@ extension ChatStore {
             guard let c = store.channel(id) else { return false }
             if si { await esegui(.detta(l), canale: c, frase: "", store: store) } else { post("Va bene, niente video.") }
         case .crea(let a, let detto):
-            if si, a.value == PortaUtente.valore, let q = a.topic { PortaUtente.shared.vaiAvanti(q) }
-            if si { await perform(a, store: store, said: detto) } else if a.name == "autopilota" { post("Va bene, resta com'e'.") } else if a.value == PortaUtente.valore { post("Va bene, niente video su questo.") } else { post("Va bene. Riscrivimi la richiesta con altre parole.") }
+            if si, a.value == PortaUtente.valore || a.field == PortaUtente.valore, let q = a.topic { PortaUtente.shared.vaiAvanti(q) }
+            if si { await perform(a, store: store, said: detto) } else if a.name == "autopilota" { post("Va bene, resta com'e'.") } else if a.value == PortaUtente.valore || a.field == PortaUtente.valore { post("Va bene, niente video su questo.") } else { post("Va bene. Riscrivimi la richiesta con altre parole.") }
         case .componente(let v, let f): await rispondiComponente(v, f, si, store: store)
         case .serve(let v, let f): if si { chiediFoto(v, f, store: store) } else { await rispondiServe(v, f, store: store) }
         case .qualeCanale: return false
@@ -376,7 +386,7 @@ extension ChatStore {
             mostraProposte(await store.proponi(id, quante: min(n ?? 3, 6), serie: (nome, lungo)), canale: id)
         case .rubrica(let nome, let giorno, let lungo):
             store.modificaPiano(id) { x in x.rubriche = (x.rubriche ?? []).filter { !ScriptParser.similar($0.nome, nome) } + [Rubrica(nome: nome, giorno: giorno, lungo: lungo)] }
-            post("Segnato: ogni \(Quando.settimana[giorno - 1]) \"\(nome)\" su \(c.title). Quando prepari le idee ne trovi una per quel giorno. Vuoi vederla adesso? Scrivi \"dammi un'idea\" o \"dammi 3 idee\".")
+            post("Segnato: ogni \(Quando.settimana[giorno - 1]) \"\(nome)\" su \(c.title). Quando prepari le idee ne trovi una per quel giorno. Vuoi vederla adesso? Scrivi \"dammi un'idea\" o \"dammi 3 idee\".", tasti: .comando(.init("Dammi un'idea", "dammi un'idea"), .init("Dammi 3 idee", "dammi 3 idee")))
         case .proponi(let n):
             post("Cerco idee per \(c.title): guardo statistiche, tendenze e fonti…")
             mostraProposte(await store.proponi(id, quante: max(1, min(n ?? 3, 6))), canale: id)

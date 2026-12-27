@@ -29,6 +29,7 @@ extension AppStore {
             chat.post(testo.filter { !$0.isEmpty }.joined(separator: "\n\n"), projectId: video)
             let m = chat.ultimoDetto(id)
             cambiaIstruzioni(id) { $0.istruzioni?.messaggio = m }
+            chat.tasti(.init(.istruzioni, IstruzioniCanale.pronte(x.passo, canale: c, letti: Gestione.shared.profili[id]).map { .init($0) }), su: m)
         }
     }
     /// Una risposta alla domanda di adesso (testo libero, numero o risposta pronta). Restituisce cosa dire.
@@ -48,10 +49,14 @@ extension AppStore {
         await ContestoChat.$conversazione.withValue(id) {
             let chat = ChatStore.shared
             let vecchio = c.istruzioni?.prova.flatMap { v in projects.first { $0.id == v } }
+            PortaUtente.shared.inChat = nil
             chat.post("Scrivo il video di prova di \(c.title). Tieni l'app aperta.")
             guard var p = await createProject(channel: c, topic: argomento ?? vecchio?.topic, kind: c.contentMix == .long ? .long : .short) else {
-                errorMessage = nil
-                chat.post("Il video di prova non e' riuscito. \(createFailure) Le risposte restano: scrivi \"fai la prova\" per riprovare, anche con un argomento tuo.")
+                if let q = PortaUtente.shared.prendi(id) {
+                    chat.chiedi("Mi sono fermato. \(q.testo)\nVado avanti lo stesso?", .crea(.init(name: ChatStore.azioneProva, topic: q.domanda, field: PortaUtente.valore, value: id.uuidString), detto: "fai la prova"))
+                    rimetti(id, .prova); return
+                }
+                chat.post("Il video di prova non e' riuscito. \(createFailure) Le risposte restano: scrivi \"fai la prova\" per riprovare, anche con un argomento tuo.", tasti: Self.rifaiProva)
                 rimetti(id, .prova); return
             }
             p.tenuto = true; p.publishAt = nil         // mai online da solo, e non occupa un'uscita
@@ -59,13 +64,14 @@ extension AppStore {
             await render(p)
             let f = projects.first { $0.id == p.id } ?? p
             guard f.status == .rendered else {
-                chat.post("Il video di prova si e' fermato: \(f.lastError ?? "non e' stato finito"). Scrivi \"fai la prova\" per riprovare.")
+                chat.post("Il video di prova si e' fermato: \(f.lastError ?? "non e' stato finito"). Scrivi \"fai la prova\" per riprovare.", tasti: Self.rifaiProva)
                 rimetti(id, .prova); return
             }
             cambiaIstruzioni(id) { $0.istruzioni?.prova = f.id; $0.istruzioni?.passo = .giudizio }
             chiediIstruzioni(id, prima: "Ecco la prova: \"\(f.youtubeTitle)\".", video: f.id)
         }
     }
+    private static var rifaiProva: TastiChat { .comando(.init("Fai la prova", "fai la prova")) }
     private func rimetti(_ id: UUID, _ p: IstruzioniCanale.Passo) {
         cambiaIstruzioni(id) { $0.istruzioni?.passo = p }
         let m = ChatStore.shared.ultimoDetto(id)
@@ -122,7 +128,7 @@ extension ChatStore {
         if t.hasSuffix("?") || !LinkReader.links(in: testo).isEmpty && x.passo != .esempi { return false }
         if e(#"basta|ferma(?:ti)?|dopo|piu' tardi|annulla|esci|lascia stare"#) {
             store.cambiaIstruzioni(c.id) { $0.istruzioni?.messaggio = nil }
-            post("Va bene, le risposte date restano. Per riprendere scrivi \"continua le istruzioni\"."); return true
+            post("Va bene, le risposte date restano. Per riprendere scrivi \"continua le istruzioni\".", tasti: .comando(.init("Continua le istruzioni", "continua le istruzioni"))); return true
         }
         if e(#"(?:torna )?indietro"#), x.numero != nil || x.passo == .prova {
             store.cambiaIstruzioni(c.id) { $0.istruzioni?.passo = IstruzioniCanale.prima(x.passo) }
@@ -133,7 +139,9 @@ extension ChatStore {
             let scelta = IstruzioniCanale.pronte(x.passo, canale: c, letti: Gestione.shared.profili[c.id]).contains { ScriptParser.fold($0) == ScriptParser.fold(testo) }
             if !scelta, Self.ordinePerLApp(testo, x.passo) { return false }
             switch store.rispondiIstruzioni(c.id, x.passo, testo) {
-            case .riprova(let s): post(s); let m = ultimoDetto(c.id); store.cambiaIstruzioni(c.id) { $0.istruzioni?.messaggio = m }
+            case .riprova(let s):
+                post(s); let m = ultimoDetto(c.id); store.cambiaIstruzioni(c.id) { $0.istruzioni?.messaggio = m }
+                tasti(.init(.istruzioni, IstruzioniCanale.pronte(x.passo, canale: c, letti: Gestione.shared.profili[c.id]).map { .init($0) }), su: m)
             case .bene(let s): store.chiediIstruzioni(c.id, prima: s)
             }
             return true
@@ -144,7 +152,7 @@ extension ChatStore {
         if e(#"(?:grazie|ok|okay|si'?|bene|bello|bella|bellissimo|bravo|brava|aspetta|un attimo|ciao|carino|niente male)(?:[ ,]+grazie)?"#) { store.chiediIstruzioni(c.id, prima: "Se il video e' a posto scrivi \"va bene cosi'\": non lo do per detto."); return true }
         if e(#"(?:(?:ok|okay|si'?|perfetto|ecco|bello|bellissimo|bene|adesso|ora)[ ,.!]+)*(?:va bene|va benissimo|mi piace|perfetto)(?: cosi'?)?(?:[ ,.!]+(?:grazie|perfetto|bello))*"#) {
             if let manca = store.approvaIstruzioni(c.id) { post(manca) }
-            else { post("Istruzioni di \(c.title) finite. Adesso puoi accendere il **Pilota automatico**: e' spento, lo accendi tu qui scrivendo \"accendi il pilota automatico\" o in Canali > \(c.title). Il video di prova e' pronto: se vuoi pubblicarlo scrivi \"pubblica\".") }
+            else { post("Istruzioni di \(c.title) finite. Adesso puoi accendere il **Pilota automatico**: e' spento, lo accendi tu qui scrivendo \"accendi il pilota automatico\" o in Canali > \(c.title). Il video di prova e' pronto: se vuoi pubblicarlo scrivi \"pubblica\".", tasti: .comando(.init("Accendi il pilota automatico", "accendi il pilota automatico")), projectId: x.prova) }
             return true
         }
         let detto = store.cambiaIstruzioni(c.id) { IstruzioniCanale.correggi(testo, a: &$0) } ?? ""
@@ -156,11 +164,6 @@ extension ChatStore {
         if comandoEsatto(s) != nil || OrdineChiaro.autopilota(s) != nil || OrdineChiaro.pubblica(s) || OrdineChiaro.vuoleOnline(s) || Raffica.leggi(s) != nil { return true }
         if p == .ritmo || p == .decide { return false }           // "2 al giorno", "decido io": qui sono risposte
         return p == .giudizio ? perLApp(s) : !LavoriStore.eRisposta(s) && LinkReader.links(in: s).isEmpty
-    }
-    /// Le risposte da toccare sopra il campo della chat, solo finche' la domanda e' l'ultima cosa detta.
-    func pronteIstruzioni(_ c: Channel) -> [String]? {
-        guard let x = c.istruzioni, let m = x.messaggio, m == ultimoDetto(c.id) else { return nil }
-        return IstruzioniCanale.pronte(x.passo, canale: c, letti: Gestione.shared.profili[c.id])
     }
     nonisolated static let azioneProva = "prova_canale", azioneRaffica = "raffica"
     /// "fai 10 video": se sto lavorando si mette in coda, se ci sono piu' canali si chiede quale. Mai un video solo al posto di dieci.

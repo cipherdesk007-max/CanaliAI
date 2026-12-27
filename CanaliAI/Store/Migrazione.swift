@@ -102,8 +102,9 @@ struct Migrazione {
     var leggibile: (String, Data) -> Bool = { _, d in (try? JSONSerialization.jsonObject(with: d, options: .fragmentsAllowed)) != nil }
     /// Quanti canali e video si salvano da un elenco rovinato.
     var salvabili: (Data) -> Int = { _ in 0 }
-    /// Il file della chat con un solo messaggio, che ha gia' il suo numero. Il secondo e' quanti se ne sono tolti.
-    var chatNuova: (UUID, Int) -> Data = { _, _ in Data("[]".utf8) }
+    /// Il file della chat con un solo messaggio, che ha gia' il suo numero, piu' le domande ancora aperte. Il secondo e' quanti messaggi
+    /// c'erano, il terzo la chat di prima. Torna anche quanti se ne sono tolti.
+    var chatNuova: (UUID, Int, Data?) -> (Data, tolti: Int) = { _, n, _ in (Data("[]".utf8), n) }
     /// I video mai pubblicati di un elenco.
     var maiPubblicati: (Data) -> [String] = { _ in [] }
     /// Domande e lavori senza quelli che parlavano delle chat vecchie; nil = resta com'e'.
@@ -234,13 +235,16 @@ struct Migrazione {
         if d.fase == .fatta, d.problema == nil { pulisciRiserve(&d) }
     }
 
-    /// Via le chat vecchie: resta un solo messaggio. Ce n'e' gia' la copia, riletta. Col telefono pieno il file si toglie e basta.
+    /// Via le chat vecchie: resta un solo messaggio, e le domande che aspettano ancora la tua risposta. Ce n'e' gia' la copia, riletta. Col telefono pieno il file si toglie e basta.
     private func svuota(_ d: inout Diario) {
         guard d.grande?.chat == false, d.grande?.fino != nil else { return }
         let c = documenti.appendingPathComponent(Self.chat), v = documenti.appendingPathComponent(Self.conversazioni)
         // se il messaggio c'e' gia', l'avevamo fatto: quello che hai scritto dopo resta
-        if (try? Data(contentsOf: c)).map({ String(decoding: $0, as: UTF8.self).contains(d.messaggio.uuidString) }) != true {
-            if !scriviRiletto(chatNuova(d.messaggio, d.grande?.messaggi ?? 0), c) { try? fm.removeItem(at: c); guard !fm.fileExists(atPath: c.path) else { return } }
+        let vecchia = try? Data(contentsOf: c)
+        if vecchia.map({ String(decoding: $0, as: UTF8.self).contains(d.messaggio.uuidString) }) != true {
+            let nuova = chatNuova(d.messaggio, d.grande?.messaggi ?? 0, vecchia)
+            d.grande?.messaggi = nuova.tolti
+            if !scriviRiletto(nuova.0, c) { try? fm.removeItem(at: c); guard !fm.fileExists(atPath: c.path) else { return } }
             passo("via conversazioni")
             try? fm.removeItem(at: v)
             guard !fm.fileExists(atPath: v.path) else { return }
@@ -464,7 +468,8 @@ struct Migrazione {
     /// - altro: cose che non stanno in questi file (accessi nel Portachiavi, Client ID): si confrontano prima e dopo.
     /// - inoltre: pulizie che non riguardano i file (preferenze morte), fatte prima dell'ultimo controllo.
     /// - rimandati: c'e' un doppione che non si e' riusciti a provare.
-    func pulisci(_ p: StorageCleaner, rimandati: Bool = false, altro: () -> [String: String] = { [:] }, inoltre: () -> Void = {}) -> Diario? {
+    /// - modelloRotto: provato, e non va: i vecchi restano e si riprova con la prossima versione, non a ogni apertura.
+    func pulisci(_ p: StorageCleaner, rimandati: Bool = false, modelloRotto: Bool = false, altro: () -> [String: String] = { [:] }, inoltre: () -> Void = {}) -> Diario? {
         guard var d = diario, d.fase == .pulizia, d.persi == nil else { return diario }
         func fermo(_ perche: String, rifai: Bool = false) -> Diario {
             d.problema = perche
@@ -488,7 +493,7 @@ struct Migrazione {
         // quello giusto non si e' provato: i modelli vecchi restano, e si riprova alla prossima apertura
         if p.stato.grande == .tutto { d.grande?.sciolti = p.sciolti().map(\.percorso) }
         d.grande?.modelli = p.stato.modelloBuono ? [] : modelliVecchi(p)
-        d.rimandati = rimandati || d.grande?.modelli.isEmpty == false
+        d.rimandati = rimandati || !modelloRotto && d.grande?.modelli.isEmpty == false
         let prima = segni(p, senza: nomi), primaAltro = altro()
         do { try scrivi(d) } catch { d.problema = "non riesco a scrivere sul telefono (\(error.localizedDescription))"; return d }
         _ = p.togliAvanzi()
@@ -591,6 +596,8 @@ struct Migrazione {
         var rimedio: Rimedio?
         /// Lavori su YouTube non finiti.
         var lavori = 0
+        /// Domande rimaste in chat, coi loro tasti.
+        var domande = 0
     }
 
     static func messaggio(_ d: Diario, _ c: Conto, leggibile: (Int64) -> String) -> String {
@@ -627,6 +634,7 @@ struct Migrazione {
         if let p = d.problema { r.append("\(d.fase == .fatta ? "Attenzione" : "Il resto non l'ho toccato"): \(p).") }
         if let x = d.problema == nil ? nil : c.rimedio { r.append("Ho una copia di riserva con \(x.cose), del \(x.data): la rimetti da Impostazioni > Spazio e pulizia.") }
         if !g.modelli.isEmpty { r.append("Il modello vecchio lo tolgo appena riesco a provare quello nuovo.") } else if d.rimandati { r.append("Una copia doppia la tolgo piu' avanti.") }
+        if c.domande > 0 { r.append(c.domande == 1 ? "C'e' 1 domanda che ti aspetta in chat, coi suoi tasti." : "Ci sono \(c.domande) domande che ti aspettano in chat, coi loro tasti.") }
         if c.lavori > 0 { r.append(c.lavori == 1 ? "C'e' 1 lavoro su YouTube non finito: scrivi \"riprendi\" nella chat del suo canale." : "Ci sono \(c.lavori) lavori su YouTube non finiti: scrivi \"riprendi\" nella chat del loro canale.") }
         if !c.daRicollegare.isEmpty { r.append("Da ricollegare a YouTube (Canali > Collega): \(c.daRicollegare.joined(separator: ", ")).") }
         return r.joined(separator: " ")

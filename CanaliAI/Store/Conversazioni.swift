@@ -6,6 +6,8 @@ enum ContestoChat {
     @TaskLocal static var conversazione: UUID?
     /// Il messaggio a cui la chat sta rispondendo (`ChatStore.corrente`): distingue il suo lavoro da quelli partiti da un tasto.
     @TaskLocal static var messaggio: UUID?
+    /// Il tasto toccato (Store/ChatTasti.swift): la domanda a cui risponde, anche se dopo ho detto altro.
+    @TaskLocal static var tasto: Tocco?
     /// Un messaggio che nessuno ha chiesto dalla chat (autopilota, Oggi, Editor) va nella conversazione del suo canale.
     static func nelCanale<T>(_ c: UUID, _ f: () -> T) -> T { conversazione == nil ? $conversazione.withValue(c, operation: f) : f() }
 }
@@ -42,6 +44,11 @@ struct InAttesa: Codable, Identifiable, Hashable {
     var dopoPausa: Bool? = nil
     /// Era rimasto fermo (Stop o app chiusa): prima di mettere un video online si richiede conferma.
     var ripreso: Bool? = nil
+    /// Non l'hai scritto, hai toccato un tasto: il messaggio con la domanda e la risposta da dare.
+    var tasto: UUID? = nil
+    var frase: String? = nil
+    /// Quel tasto fa un video: un "pubblica" detto dopo aspetta quello.
+    var creaVideo: Bool? = nil
     var data = Date()
 }
 
@@ -214,7 +221,7 @@ enum Smistamento {
     }
 
     static func creaVideo(_ m: InAttesa) -> Bool {
-        (m.azione ?? ChatStore.comandoSicuro(m.testo))?.name.hasPrefix("crea_") == true
+        m.creaVideo == true || (m.azione ?? ChatStore.comandoSicuro(m.testo))?.name.hasPrefix("crea_") == true
     }
 
     /// Nella conversazione di un canale i comandi valgono per quel canale, qualunque cosa scriva il modello. Un altro canale

@@ -9,7 +9,7 @@ extension ChatStore {
         let testo = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !media.isEmpty else { return }
         if await fotoChiesta(media, store: store) { return }      // "Mi serve una foto di..." (ComponentiStore.swift)
-        if MediaScena.vuole(testo) { MediaScena.shared.chiedi(media); post(MediaScena.domanda); return }
+        if MediaScena.vuole(testo) { MediaScena.shared.chiedi(media); post(MediaScena.domanda, tasti: .init(.media, [.init("Ho i diritti", "ho i diritti"), .init("No, non usarli", TastiChat.no)])); return }
         store.busy = "Guardo \(media.count == 1 ? media[0].descrizione : "\(media.count) allegati")"
         defer { store.busy = nil }
 

@@ -30,8 +30,13 @@ struct Domande: Codable, Equatable {
         aperte.removeAll { $0.conversazione == conv }
         aperte.append(Aperta(cosa: cosa, messaggio: messaggio, conversazione: conv))
     }
-    /// Le chat vecchie se ne vanno: restano solo i video che aspettano il tuo ok.
-    mutating func soloFila() { fila = video; aperte = [] }
+    /// Le domande il cui messaggio non c'e' piu' si chiudono; un video che aspetta il tuo ok torna in fila, cosi' si richiede.
+    mutating func solo(_ messaggi: Set<UUID>) {
+        let via = aperte.filter { !messaggi.contains($0.messaggio) }
+        guard !via.isEmpty else { return }
+        aperte.removeAll { !messaggi.contains($0.messaggio) }
+        for a in via { if case .pubblica(let v) = a.cosa, !fila.contains(v) { fila.append(v) } }
+    }
     mutating func chiudi(in conv: UUID) { aperte.removeAll { $0.conversazione == conv } }
     mutating func inFila(_ video: UUID) { if !fila.contains(video), !aperte.contains(where: { $0.cosa == .pubblica(video) }) { fila.append(video) } }
     mutating func togli(video: UUID) { fila.removeAll { $0 == video }; aperte.removeAll { $0.cosa == .pubblica(video) } }

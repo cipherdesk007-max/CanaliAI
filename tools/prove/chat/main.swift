@@ -320,6 +320,180 @@ await MainActor.run {
     chat.invia("si'", store: store); _ = await calma(); await ms(200)
     prova("si': va avanti, una volta sola", store.projects.count == primaTopi + 1 && !PortaUtente.shared.consuma("I topi amano il formaggio"), ultimi())
 
+    // la stessa domanda coi tasti: stanno nel messaggio, valgono anche dopo, e una volta sola
+    func conTasti(_ t: TastiChat.Tipo) -> ChatMessage? { chat.messages.last { $0.tasti?.tipo == t } }
+    func ora(_ m: ChatMessage) -> ChatMessage { chat.messages.first { $0.id == m.id }! }
+    func quale(_ m: ChatMessage, _ s: String) -> Int { m.tasti!.voci.firstIndex { $0.testo == s } ?? 99 }
+    let avvisi = store.avvisi, spariti = store.spariti, primaTasti = store.projects.count
+    await MLXEngine.shared.imposta(risposta: #"{"reply":"Lo faccio","action":{"name":"crea_short","channel":"AI Spiegata","topic":"I topi amano il formaggio","value":"avanti lo stesso"}}"#)
+    chat.invia("fammi uno Short: I topi amano il formaggio", store: store); _ = await calma(); await ms(80)
+    prova("in chat nessun avviso che si apre e sparisce", store.avvisi == avvisi && store.spariti == spariti, (store.avvisi - avvisi, store.spariti - spariti))
+    let topi = conTasti(.domanda)!
+    prova("la domanda ha i suoi tasti", topi.text.contains("Vado avanti lo stesso?") && topi.tasti?.voci.map(\.testo) == ["Vai avanti lo stesso", "Lascia stare"], topi)
+    await MLXEngine.shared.imposta(risposta: #"{"reply":"Ciao!","action":null}"#)
+    chat.invia("ma i topi sono simpatici?", store: store); _ = await calma(); await ms(80)
+    prova("dopo un altro messaggio i tasti si toccano ancora", chat.ultimoDetto(topi.conversazione ?? Conversazione.generale) != topi.id && chat.attivo(topi.tasti!.voci[0], ora(topi)))
+    chat.save()
+    let riletta = [ChatMessage].leggi(try! Data(contentsOf: fileChat))!.first { $0.id == topi.id }
+    prova("app riaperta: la domanda e i tasti ci sono ancora", riletta?.tasti == topi.tasti && riletta.map { chat.attivo($0.tasti!.voci[0], $0) } == true)
+    store.busy = "Rendering"
+    chat.tocca(topi.id, 0, store: store); chat.tocca(topi.id, 0, store: store); chat.tocca(topi.id, 1, store: store)
+    prova("l'app lavora: un tocco solo in coda, gia' segnato", chat.coda.count == 1 && chat.coda[0].tasto == topi.id && ora(topi).tasti?.scelta == "Vai avanti lo stesso", chat.coda)
+    store.busy = nil; _ = await calma(); await ms(200)
+    prova("poi il video si fa, uno solo", store.projects.count == primaTasti + 1 && ora(topi).tasti?.scelta == "Vai avanti lo stesso" && !chat.attivo(topi.tasti!.voci[1], ora(topi)), ultimi())
+    // due domande aperte: rispondere alla prima non risponde alla seconda, e scrivere "no" spegne i tasti
+    await MLXEngine.shared.imposta(risposta: #"{"reply":"Lo faccio","action":{"name":"crea_short","channel":"AI Spiegata","topic":"I topi amano il formaggio"}}"#)
+    chat.invia("fammi uno Short: I topi amano il formaggio", store: store); _ = await calma(); await ms(80)
+    let una = conTasti(.domanda)!, dove = una.conversazione ?? Conversazione.generale
+    ContestoChat.$conversazione.withValue(una.conversazione) { chat.chiediAutopilota(false) }
+    let due = conTasti(.domanda)!
+    chat.tocca(una.id, 1, store: store); _ = await calma(); await ms(80)
+    prova("no alla prima: la seconda resta aperta", ora(una).tasti?.scelta == "Lascia stare" && ora(due).tasti?.scelta == nil && Gestione.shared.domande.ultima(in: dove)?.messaggio == due.id && ultimi().joined().contains("niente video su questo"), ultimi())
+    ContestoChat.$conversazione.withValue(una.conversazione) { chat.chiediAutopilota(false) }
+    prova("richiesta: i tasti vecchi si spengono", ora(due).tasti?.scelta == "" && !chat.attivo(due.tasti!.voci[0], ora(due)))
+    let tre = conTasti(.domanda)!
+    chat.invia("no", in: tre.conversazione, store: store); _ = await calma(); await ms(80)
+    prova("scritto a mano: funziona come prima e la scelta si vede nei tasti", ora(tre).tasti?.scelta == "No" && ultimi().joined().contains("resta com'e'"), (ora(tre).tasti as Any, ultimi()))
+    // una domanda che non vale piu' non fa niente
+    var pr = store.girato(VideoProject(channelId: ai.id, topic: "vulcani")); pr.youtubeTitle = "Vulcani"; store.projects.insert(pr, at: 0)
+    let online = store.caricati.count
+    if let i = store.channels.firstIndex(where: { $0.id == ai.id }) { store.channels[i].youtubeChannelId = "UC2" }
+    ContestoChat.$conversazione.withValue(ai.id) { chat.chiediOk(pr, store: store) }
+    let ok = chat.messages.last { $0.tasti?.cosa == .pubblica(pr.id) }!
+    prova("l'ok per pubblicare ha i tasti e niente parte da solo", ok.tasti?.voci.map(\.testo) == ["Sì, pubblica", "Non pubblicarlo"] && store.caricati.count == online)
+    store.modifica(pr.id) { $0.status = .draft }
+    chat.tocca(ok.id, 0, store: store); await ms(150)
+    prova("video cambiato intanto: il si' di prima non pubblica", store.caricati.count == online && !chat.attivo(ok.tasti!.voci[0], ora(ok)))
+    store.modifica(pr.id) { $0.status = .rendered }
+    chat.tocca(ok.id, 0, store: store); chat.tocca(ok.id, 0, store: store); _ = await calma(); await ms(400)
+    prova("toccato due volte: pubblicato una volta", store.caricati.count == online + 1 && ora(ok).tasti?.scelta == "Sì, pubblica", (store.caricati.count - online, ultimi()))
+    if let i = store.channels.firstIndex(where: { $0.id == ai.id }) { store.channels[i].youtubeChannelId = ai.youtubeChannelId }
+    // la scheda pronta: "Fallo" lo preme la persona
+    var sc = VideoProject(channelId: ai.id, topic: "scheda"); sc.youtubeTitle = "La scheda"; sc.giro = true; sc.shots = [Shot(narration: "Una frase.")]; store.projects.insert(sc, at: 0)
+    await ContestoChat.$conversazione.withValue(ai.id) { await store.presentaScheda(sc, chat: chat) }
+    let m3 = chat.messages.last { $0.tasti?.tipo == .scheda }!
+    prova("scheda pronta: Senti la voce, Fallo, Apri il video; e da sola non parte", m3.tasti?.voci.map(\.testo) == ["Senti la voce", "Fallo", "Apri il video"] && store.projects.first { $0.id == sc.id }?.status == .draft)
+    chat.tocca(m3.id, 0, store: store); _ = await calma(); await ms(50)
+    prova("la voce si sente e i tasti restano", store.sentite == [sc.id] && chat.attivo(m3.tasti!.voci[0], ora(m3)) && chat.attivo(m3.tasti!.voci[1], ora(m3)))
+    chat.tocca(m3.id, 1, store: store); chat.tocca(m3.id, 1, store: store); _ = await calma(); await ms(200)
+    prova("Fallo: il video si gira e si chiede quando esce", store.projects.first { $0.id == sc.id }?.status == .rendered && ora(m3).tasti?.scelta == "Fallo" && chat.attivo(m3.tasti!.voci[0], ora(m3)) && !chat.attivo(m3.tasti!.voci[1], ora(m3)), ultimi())
+    // scelte sulle regole e sui diritti
+    chat.invia("da adesso niente musica nei video", in: ai.id, store: store); _ = await calma()
+    if let q = chat.messages.last(where: { $0.tasti?.tipo == .regole }) { chat.tocca(q.id, 0, store: store); prova("regole: il tasto vale subito", ora(q).tasti?.scelta != nil && ora(q).tasti?.scelta != "") } else { prova("regole: ci sono i tasti", false, ultimi()) }
+    // ogni tasto porta una frase che chi legge capisce: nessuno finisce al modello
+    func chiede(_ m: ChatMessage?, _ s: String) async -> [String] {
+        guard let m, let n = m.tasti?.voci.firstIndex(where: { $0.testo == s }) else { return ["manca il tasto \(s): \(m?.tasti?.voci.map(\.testo) ?? [])"] }
+        let prima = await MLXEngine.shared.chiamate.count, qui = chat.messages.count
+        chat.tocca(m.id, n, store: store); _ = await calma(); await ms(80)
+        let dopo = await MLXEngine.shared.chiamate.count
+        return dopo > prima ? ["ha svegliato il modello"] : chat.messages.dropFirst(qui).map(\.text)
+    }
+    store.modificaPiano(ai.id) { Piano.salva(&$0, [IdeaPiano(testo: "I lupi"), IdeaPiano(testo: "Le balene"), IdeaPiano(testo: "I gufi")]); Piano.numera(&$0) }
+    chat.mostraProposte("Ecco le idee", canale: ai.id)
+    let idee = conTasti(.domanda)
+    prova("idee: un tasto per numero, poi tutte, nessuna, decido dopo", idee?.tasti?.voci.map(\.testo).suffix(3) == ["Tutte", "Nessuna", "Decido dopo"] && idee!.tasti!.voci.count == 6, idee?.tasti as Any)
+    var det = await chiede(idee, "Decido dopo")
+    prova("idee, decido dopo: restano tutte", store.channel(ai.id).map { Piano.proposte($0).count } == 3 && ora(idee!).tasti?.scelta == "Decido dopo", det)
+    chat.mostraProposte("Ecco le idee", canale: ai.id)
+    det = await chiede(conTasti(.domanda), "Nessuna")
+    prova("idee, nessuna: scartate tutte", store.channel(ai.id).map { Piano.proposte($0).isEmpty } == true, det)
+    let incollato = "Fai un video su questo testo: Il ghiaccio galleggia perche' e' piu' leggero dell'acqua. Succede quasi solo a lei, e per questo i laghi gelano da sopra. Sotto l'acqua resta liquida e i pesci passano l'inverno al riparo dal freddo. Se il ghiaccio andasse a fondo, i laghi gelerebbero tutti interi, e in primavera non si scioglierebbero piu'."
+    chat.invia(incollato, store: store); _ = await calma(); await ms(50)
+    det = await chiede(conTasti(.testo), "Lascia stare"); prova("testo tuo: si sceglie coi tasti", det.last == "Va bene, non ne faccio niente.", det)
+    MediaScena.shared.chiedi([])
+    chat.post(MediaScena.domanda, tasti: .init(.media, [.init("Ho i diritti", "ho i diritti"), .init("No, non usarli", TastiChat.no)]))
+    if let m = conTasti(.media) { prova("foto: senza la richiesta di quella conversazione i tasti sono spenti", MediaScena.shared.attesa[m.conversazione ?? Conversazione.generale] != nil || !chat.attivo(m.tasti!.voci[0], m)) }
+    chat.invia("creiamo un canale nuovo sui dinosauri", in: Conversazione.generale, store: store); _ = await calma(); await ms(80)
+    let pub = conTasti(.lavoro); chat.invia("stato", in: Conversazione.generale, store: store); _ = await calma(); await ms(80)
+    let guida = LavoriStore.shared.lavori.last?.nuovo?.passo
+    prova("canale nuovo: a chi parla, col tasto Decidi tu", pub?.tasti?.voci.map(\.testo) == ["Decidi tu"] && guida == .pubblico, (pub?.tasti as Any, guida as Any))
+    await MLXEngine.shared.imposta(risposta: #"{"reply":"ok","action":null}"#)
+    if let p = conTasti(.lavoro) { chat.tocca(p.id, 0, store: store) }; _ = await calma(); await ms(200)
+    prova("canale nuovo: il tasto va al passo dopo", LavoriStore.shared.lavori.last?.nuovo?.passo == .nome, LavoriStore.shared.lavori.last?.nuovo as Any)
+    if let l = LavoriStore.shared.lavori.last { LavoriStore.shared.annulla(l.id) }
+    // il pilota automatico: per quello che fa lui nessuna domanda; per un video chiesto in chat mentre lui riposa si'
+    PortaUtente.shared.attesa = nil; PortaUtente.shared.inChat = nil
+    ContestoChat.$conversazione.withValue(nil) { PortaUtente.shared.ferma(.init(canale: ai.id, domanda: "x", testo: "x"), pilota: true) }
+    prova("pilota: si ferma e non chiede, e non va avanti da solo", PortaUtente.shared.attesa == nil && PortaUtente.shared.inChat == nil && !PortaUtente.shared.consuma("x"))
+    ContestoChat.$conversazione.withValue(nil) { PortaUtente.shared.ferma(.init(canale: ai.id, domanda: "x", testo: "x"), pilota: false) }
+    prova("fuori dalla chat: la domanda resta per l'avviso, e la chat non la porta via", PortaUtente.shared.attesa != nil && PortaUtente.shared.prendi(ai.id) == nil && PortaUtente.shared.attesa != nil); PortaUtente.shared.attesa = nil
+    store.senzaConferma = ["I gatti vedono al buio"]; store.autopilotRunning = true; store.autopilotRiposa = true
+    await MLXEngine.shared.imposta(risposta: #"{"reply":"Lo faccio","action":{"name":"crea_short","channel":"AI Spiegata","topic":"I gatti vedono al buio"}}"#)
+    chat.invia("fammi uno Short: I gatti vedono al buio", in: Conversazione.generale, store: store); _ = await calma(); await ms(80)
+    let gatti = conTasti(.domanda)
+    prova("video chiesto mentre il pilota riposa: la domanda c'e', coi tasti", gatti?.text.contains("Vado avanti lo stesso?") == true && gatti?.tasti?.scelta == nil, ultimi())
+    store.autopilotRunning = false; store.autopilotRiposa = false; await MLXEngine.shared.imposta()
+
+    // due lavori che aspettano: la domanda del secondo non spegne quella del primo
+    func aspetta(_ t: LavoroYT.Tipo) -> UUID {
+        var l = LavoroYT(tipo: t, titolo: "Lavoro", conversazione: Conversazione.generale); l.stato = .aspettaTe
+        let id = LavoriStore.shared.apri(l); LavoriStore.shared.di(id, "Aspetto te."); return id
+    }
+    let lA = aspetta(.copertine), mA = chat.messages.last!, lB = aspetta(.lingue), mB = chat.messages.last!
+    prova("due lavori aperti: valgono i tasti di tutti e due", chat.attivo(mA.tasti!.voci[0], ora(mA)) && chat.attivo(mB.tasti!.voci[0], ora(mB)), (ora(mA).tasti as Any, ora(mB).tasti as Any))
+    LavoriStore.shared.di(lA, "Aspetto ancora te.")
+    prova("la stessa domanda rifatta spegne quella di prima", !chat.attivo(mA.tasti!.voci[0], ora(mA)) && chat.attivo(mB.tasti!.voci[0], ora(mB)))
+    let mA2 = chat.messages.last!
+
+    // toccato e l'app si chiude a meta': la domanda vale ancora e si puo' toccare di nuovo
+    let iG = chat.messages.firstIndex { $0.id == gatti!.id }!
+    chat.messages[iG].tasti?.scelta = "Vai avanti lo stesso"; UserDefaults.standard.set(gatti!.id.uuidString, forKey: ChatStore.tastoInCorso)
+    chat.rimettiTasti(store)
+    prova("app chiusa durante il tocco: i tasti tornano", chat.attivo(gatti!.tasti!.voci[0], ora(gatti!)) && UserDefaults.standard.string(forKey: ChatStore.tastoInCorso) == nil, ora(gatti!).tasti as Any)
+
+    // la pulizia grande con domande aperte: le chat vanno via, le domande tornano coi tasti e funzionano
+    store.channels[store.channels.firstIndex { $0.id == ai.id }!].istruzioni = nil
+    await store.istruisci(ai.id)
+    let voce = conTasti(.istruzioni)!
+    var usc = store.girato(VideoProject(channelId: ai.id, topic: "uscita")); usc.youtubeTitle = "Uscita"; store.projects.insert(usc, at: 0)
+    var mU = ChatMessage(fromUser: false, text: "Quando lo pubblico?", projectId: usc.id); mU.conversazione = ai.id; mU.uscita = .init(video: usc.id, quando: Date().addingTimeInterval(90_000), perche: ""); chat.messages.append(mU)
+    var oks = store.girato(VideoProject(channelId: ai.id, topic: "ok")); oks.youtubeTitle = "Ok"; store.projects.insert(oks, at: 0)
+    ContestoChat.$conversazione.withValue(ai.id) { chat.chiediOk(oks, store: store) }
+    let mO = conTasti(.domanda)!
+    chat.testoInAttesa[Conversazione.generale] = ("Un testo tutto mio.", "", Date())
+    ContestoChat.$conversazione.withValue(Conversazione.generale) { chat.post("Che ne faccio?", tasti: .init(.testo, [.init("Leggilo", "1"), .init("Lascia stare", TastiChat.no)])) }
+    let mT = chat.messages.last!
+    // un tocco fermo in coda, mai eseguito
+    chat.messages[iG].tasti?.scelta = "Lascia stare"; var fermo = InAttesa(conversazione: Conversazione.generale, testo: "Lascia stare"); fermo.tasto = gatti!.id; fermo.frase = TastiChat.no
+    chat.coda = [fermo]; chat.codaInPausa = true
+    ContestoChat.$conversazione.withValue(Conversazione.generale) { chat.chiedi("Pulisco tutto?", .pulisciTutto) }
+    chat.save(); chat.salvaConversazioni()
+    try! JSONEncoder().encode(Archivio(channels: store.channels, projects: store.projects)).write(to: docs.appendingPathComponent(Migrazione.database))
+    let restano = ChatStore.ancoraAperte(try! Data(contentsOf: fileChat), documenti: docs), idR = Set(restano.map(\.id))
+    prova("pulizia: le domande aperte restano tutte", [gatti!.id, voce.id, mU.id, mO.id, mA2.id, mB.id].allSatisfy(idR.contains), restano.map(\.text))
+    prova("pulizia: il resto se ne va", restano.allSatisfy { !$0.fromUser && $0.attivita == nil && $0.tasti?.cosa != .pulisciTutto && ($0.tasti == nil || $0.tasti!.scelta == nil) } && restano.count < 20 && !idR.contains(mA.id), restano.map { ($0.text, $0.tasti?.scelta as Any) })
+    let ciao = ChatMessage(fromUser: false, text: "Pulizia fatta.")
+    // come una versione vecchia: le domande erano senza tasti
+    var senzaTasti = restano; for i in senzaTasti.indices where senzaTasti[i].id == mO.id || senzaTasti[i].id == voce.id { senzaTasti[i].tasti = nil }
+    try! JSONEncoder().encode([ciao] + senzaTasti).write(to: fileChat); try? FileManager.default.removeItem(at: fileConv)
+    chat.ricomincia()
+    prova("pulizia: i tasti ci sono anche se la versione di prima non li metteva", ora(mO).tasti?.voci.map(\.testo) == ["Sì, pubblica", "Non pubblicarlo"] && ora(voce).tasti?.voci == voce.tasti?.voci, (ora(mO).tasti as Any, ora(voce).tasti as Any))
+    prova("pulizia: si toccano tutte", [gatti!, voce, mO, mT, mA2, mB].allSatisfy { chat.attivo(ora($0).tasti!.voci[0], ora($0)) } && chat.domandeInAttesa >= 7, chat.domandeInAttesa)
+    prova("pulizia: riaperta, non rifa' le domande", { let n = chat.messages.count; chat.rimettiTasti(store); return chat.messages.count == n }())
+    chat.tocca(voce.id, 0, store: store); _ = await calma(); await ms(80)
+    prova("pulizia: il tasto delle istruzioni va avanti", ora(voce).tasti?.scelta == voce.tasti!.voci[0].testo && store.channel(ai.id)?.istruzioni?.messaggio != voce.id, ultimi())
+    chat.tocca(gatti!.id, 1, store: store); _ = await calma(); await ms(80)
+    prova("pulizia: anche quello di Vado avanti", ora(gatti!).tasti?.scelta == "Lascia stare" && ultimi().joined().contains("niente video su questo"), ultimi())
+    chat.tocca(mT.id, 1, store: store); _ = await calma(); await ms(80)
+    prova("pulizia: e il testo tuo", ultimi().last == "Va bene, non ne faccio niente.", ultimi())
+    chat.tocca(mO.id, 1, store: store); _ = await calma(); await ms(80)
+    prova("pulizia: e l'ok a un video", ora(mO).tasti?.scelta == "Non pubblicarlo" && store.projects.first { $0.id == oks.id }?.tenuto == true, ultimi())
+    // chat persa del tutto (telefono pieno): la domanda si rifa' da capo, non resta bloccata
+    let passoOra = store.channel(ai.id)?.istruzioni?.messaggio
+    try! JSONEncoder().encode([ciao]).write(to: fileChat); chat.ricomincia()
+    let rifatta = conTasti(.istruzioni)
+    prova("chat persa: la domanda si rifa' coi tasti", rifatta != nil && rifatta?.id != passoOra && rifatta?.text.hasPrefix("Riprendiamo da qui.") == true && chat.attivo(rifatta!.tasti!.voci[0], rifatta!), chat.messages.map(\.text))
+    // la domanda della pulizia ha i suoi tasti
+    let partite = Pulizia.shared.partite
+    chat.invia("Pulisci tutto, tieni solo Google e canali", in: Conversazione.generale, store: store); await ms(100)
+    let pul = conTasti(.domanda)!; chat.tocca(pul.id, 0, store: store); chat.tocca(pul.id, 0, store: store); _ = await calma(); await ms(80)
+    prova("pulisci tutto: coi tasti, una volta sola", pul.tasti?.voci.map(\.testo) == ["Sì, pulisci tutto", "No"] && Pulizia.shared.partite == partite + 1, ultimi())
+    for l in [lA, lB] { LavoriStore.shared.annulla(l) }
+    store.projects.removeAll { [usc.id, oks.id].contains($0.id) }; store.senzaConferma = []; store.channels[store.channels.firstIndex { $0.id == ai.id }!].istruzioni = nil; Gestione.shared.domande.solo([])
+
+    // un messaggio con tasti di una versione futura si legge lo stesso
+    prova("tasti sconosciuti: il messaggio resta", [ChatMessage].leggi(Data(#"[{"id":"\#(UUID().uuidString)","fromUser":false,"text":"x","date":1,"tasti":{"tipo":"marziano","voci":[]}}]"#.utf8))?.first?.text == "x")
+
     // nessuna fonte risponde: il testo incollato dopo vale per quella domanda, e non e' un comando
     let q = "Perche' i calabroni ronzano?", lungo = "Il ronzio viene dalle ali. " + String(repeating: "Le ali battono molte volte al secondo e fanno vibrare l'aria intorno. Pubblica e cancella sono solo parole del testo. ", count: 4)
     store.senzaMotivo = [q]

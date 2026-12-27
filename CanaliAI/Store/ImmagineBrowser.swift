@@ -32,7 +32,7 @@ extension ChatStore {
                 await usaDichiarata(v, detto, alPostoDi: a.messa, store: store)
                 return true
             }
-            let no = testo.range(of: #"^\s*no(?: grazie)?[ .!]*$"#, options: [.regularExpression, .caseInsensitive]) != nil && messages.di(c).last { !$0.fromUser }?.id == a.messaggio
+            let no = testo.range(of: #"^\s*no(?: grazie)?[ .!]*$"#, options: [.regularExpression, .caseInsensitive]) != nil && ultimoDetto(c) == a.messaggio
             if no || ImmagineDalWeb.toglila(testo) {
                 b.aperte[c] = nil
                 if let f = a.messa { post(MediaScena.shared.togli(f) ? "Va bene, non la uso." : "Quella foto e' gia' in un video: per toglierla fammi rifare il video."); return true }
@@ -72,6 +72,8 @@ extension ChatStore {
         let vista = motivo == .youtube ? nil : v
         if let (m, k) = messa { metti(m, .init(file: m.anteprima, pagina: k.pagina, credito: k), testo, vista: vista, in: c) }
         else { post(testo); b.aperte[c] = .init(vista: vista, messaggio: messages.di(c).last { !$0.fromUser }?.id) }
+        let scelte = (vista == nil ? [] : [TastiChat.Voce("E' mia", "e' mia"), .init("Ho il permesso", "ho il permesso")]) + (messa == nil ? [] : [.init("Toglila", "toglila")])
+        tasti(.init(.immagine, scelte), su: b.aperte[c]?.messaggio)
         return true
     }
 

@@ -232,9 +232,9 @@ final class AgentBrowser: NSObject, ObservableObject {
     }
 
     private func vai(_ u: URL) {
+        notice = nil
         barraToccata()
         guida?.cancel()
-        notice = nil
         sua = true
         if url == nil { url = u }
         richiesta = u
@@ -246,12 +246,12 @@ final class AgentBrowser: NSObject, ObservableObject {
 
     private func fermaGuida() { guida?.cancel(); guida = nil; richiesta = nil }
 
-    func indietro() { barraToccata(); if puoIndietro { notice = nil; sua = true; web.goBack() } }
-    func avanti() { barraToccata(); if puoAvanti { notice = nil; sua = true; web.goForward() } }
+    func indietro() { notice = nil; barraToccata(); if puoIndietro { sua = true; web.goBack() } }
+    func avanti() { notice = nil; barraToccata(); if puoAvanti { sua = true; web.goForward() } }
     func ricarica() {
+        notice = nil
         barraToccata()
         if carica { fermaGuida(); web.stopLoading(); return }
-        notice = nil
         if let u = daRiaprire ?? (pagina == nil ? url : nil) { let era = sua; vai(u); sua = era } else { web.reload() }
     }
 
@@ -323,7 +323,10 @@ final class AgentBrowser: NSObject, ObservableObject {
         if provvisoria, metodo == "GET", let qui = web.backForwardList.currentItem, qui.url.absoluteString != "about:blank" { web.stopLoading() }
         pausa.prendi(Self.ora)
         giveToUser()
-        if question != nil { question = nil; answer?.finish(.success(false)) }   // la domanda cade: non si fa niente
+        if let q = question {      // la domanda cade: non si fa niente, e si dice
+            question = nil; answer?.finish(.success(false))
+            notice = "Guidi tu, quindi ho messo da parte la domanda: \(q.title) Non ho fatto niente. Quando riparto, se serve te la rifaccio."
+        }
     }
 
     // MARK: tocchi dell'utente
@@ -591,15 +594,16 @@ final class AgentBrowser: NSObject, ObservableObject {
         }
     }
 
+    private static let attesaRisposta = 600.0
     private func ask(_ q: PilotQuestion) async -> Bool {
         guard acting, !userControl else { return false }
         let once = OneShot<Bool>(), prima = volte
         answer = once
         expanded = true
         question = q
-        // nessuna risposta = no
-        let yes = (try? await once.value(timeout: q.kind == .secret ? 300 : 120)) ?? false
-        if question?.id == q.id { question = nil }
+        // nessuna risposta = no, ma non in silenzio: i tasti restano dieci minuti e poi si dice
+        let yes = (try? await once.value(timeout: Self.attesaRisposta)) ?? false
+        if question?.id == q.id { question = nil; if acting { notice = "Non mi hai risposto: \(q.title) Non ho fatto niente. Per riprendere scrivi \"continua\"." } }
         if q.kind == .secret, userControl, acting, volte == prima {   // se l'utente ha preso la guida per altro, resta sua
             userControl = false
             web.isUserInteractionEnabled = false
@@ -919,7 +923,9 @@ extension AgentBrowser: WKNavigationDelegate, WKUIDelegate {
         crashes += 1
         if crashes > 1 { daRiaprire = web.url ?? url }
         AppStore.diary("Browser: iOS ha chiuso la pagina (memoria), volta \(crashes)")
-        if crashes == 1 { webView.reload() } else { stop(); notice = "La pagina e' troppo pesante per la memoria del telefono: mi fermo." }
+        let aperta = question      // la domanda resta coi suoi tasti: se la pagina non e' piu' la stessa, `act` non preme
+        if crashes == 1 { webView.reload(); if aperta != nil { notice = "La pagina si e' ricaricata: guardala prima di confermare." } }
+        else { stop(); notice = "La pagina e' troppo pesante per la memoria del telefono: mi fermo." + (aperta.map { " \($0.title) Non l'ho fatto." } ?? "") }
     }
 }
 

@@ -40,7 +40,7 @@ func migrazione(_ casa: URL, _ versione: String = VERSIONE) -> Migrazione {
     m.leggibile = leggibile
     m.salvabili = Archivio.salvabili
     m.maiPubblicati = { Archivio.leggi($0).dati.projects.filter { $0.youtubeVideoId == nil }.map(\.id.uuidString) }
-    m.chatNuova = { id, n in try! JSONEncoder().encode([ChatMessage(id: id, fromUser: false, text: "tolti \(n)", conversazione: nil)]) }
+    m.chatNuova = { id, n, _ in (try! JSONEncoder().encode([ChatMessage(id: id, fromUser: false, text: "tolti \(n)", conversazione: nil)]), n) }
     m.senzaChat = { _, d in d == Data(#"{"chiuso":1}"#.utf8) ? Data("{}".utf8) : nil }
     return m
 }
@@ -66,7 +66,7 @@ func pulitore(_ casa: URL, doppioni: [String], buono: Bool = true) -> StorageCle
     return StorageCleaner(documenti: casa.appendingPathComponent("Documents"), supporto: casa.appendingPathComponent(String(S.dropLast())), cache: casa.appendingPathComponent("Library/Caches"), stato: s)
 }
 /// Un'apertura dell'app: copia di riserva, pulizia, messaggio in chat (qui un file fuori dalla casa, una riga per messaggio).
-func apri(_ casa: URL, chiudi: Int = 0, doppioni: [String] = [], rimandati: Bool = false, versione: String = VERSIONE, buono: Bool = true, altro: @escaping () -> [String: String] = { [:] }) -> Migrazione.Diario? {
+func apri(_ casa: URL, chiudi: Int = 0, doppioni: [String] = [], rimandati: Bool = false, versione: String = VERSIONE, buono: Bool = true, rotto: Bool = false, altro: @escaping () -> [String: String] = { [:] }) -> Migrazione.Diario? {
     var m = migrazione(casa, versione)
     let passi = Passi(); passi.chiudi = chiudi
     m.passo = { passi.passo($0) }
@@ -74,7 +74,7 @@ func apri(_ casa: URL, chiudi: Int = 0, doppioni: [String] = [], rimandati: Bool
     m.completa()
     if let d = m.diario, d.fase != .riserva { if d.rimandati { m.riprovaDoppioni() } } else { preparato = m.prepara(preferenze: Data("impostazioni".utf8)) }
     var d = m.diario ?? preparato   // col disco pieno il diario non si riesce nemmeno a scrivere
-    if d?.fase == .pulizia { d = m.pulisci(pulitore(casa, doppioni: doppioni, buono: buono), rimandati: rimandati, altro: altro) }
+    if d?.fase == .pulizia { d = m.pulisci(pulitore(casa, doppioni: doppioni, buono: buono), rimandati: rimandati, modelloRotto: rotto, altro: altro) }
     if var x = d, x.detto != x.chiave, !x.nuova {
         let chat = casa.deletingLastPathComponent().appendingPathComponent(casa.lastPathComponent + ".chat")
         var t = (try? String(contentsOf: chat, encoding: .utf8)) ?? ""
@@ -564,6 +564,19 @@ do {   // il modello giusto non si e' potuto provare: quelli vecchi restano; uno
     scrivi(c, "Documents/Models/nuovo/model.safetensors", Data(count: 50))
     let e = apri(c, buono: true)
     ok(e?.rimandati == false && vecchi.allSatisfy { leggi(c, $0) == nil } && leggi(c, "Documents/Models/nuovo/model.safetensors") != nil && messaggi(c) == 1, "provato dopo: vecchi \(vecchi.filter { leggi(c, $0) != nil })")
+}
+do {   // il modello giusto e' provato e non va: i vecchi restano, e non si riprova a ogni apertura
+    let c = copiaDi(U), d = apri(c, doppioni: ultimo.doppioni, buono: false, rotto: true), prima = foto(c, tutto: true)
+    ok(d?.fase == .fatta && d?.rimandati == false && d?.grande?.modelli.isEmpty == false && d?.grande?.modelli.contains { $0.hasPrefix("Documents/Models/") } == true, "modello rotto: \(String(describing: d?.grande))")
+    _ = apri(c); ok(foto(c, tutto: true) == prima, "modello rotto: la seconda apertura non tocca niente")
+}
+do {   // le domande che aspettano una risposta restano, e non si contano fra i messaggi tolti
+    let c = copiaDi(U); var m = migrazione(c), vista: Data?
+    let domanda = ChatMessage(fromUser: false, text: "Vado avanti lo stesso?"), prima = foto(c)
+    m.chatNuova = { id, n, chat in vista = chat; return (try! JSONEncoder().encode([ChatMessage(id: id, fromUser: false, text: "ciao"), domanda]), n - 1) }
+    let d = m.prepara(preferenze: nil)
+    ok(vista?.base64EncodedString() == prima[CHATTE[0]]?.split(separator: " ").first.map(String.init) && messaggiVeri(c).map(\.id) == [d.messaggio, domanda.id] && m.diario?.grande?.messaggi == 3, "domande aperte: \(String(describing: m.diario?.grande))")
+    m.completa(); ok(messaggiVeri(c).count == 2 && apri(c, doppioni: ultimo.doppioni)?.fase == .fatta && messaggiVeri(c).count == 2, "domande aperte: restano fino in fondo")
 }
 do {   // diario rovinato: nel dubbio non si toglie niente di tuo
     let c = copiaDi(U); scrivi(c, S + "aggiornamento.json", Data("{".utf8))

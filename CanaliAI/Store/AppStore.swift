@@ -15,6 +15,9 @@ final class AppStore: ObservableObject {
     @Published var progress: Double = 0
     @Published var previewFrame: UIImage? = nil
     @Published var errorMessage: String? = nil
+    /// Un problema nato da qualcosa chiesto in chat: lo dice la chat. L'avviso a tutto schermo e' per il resto, e resta finche' lo tocchi.
+    var erroreChat: String?
+    func avvisa(_ t: String) { if ContestoChat.conversazione == nil { errorMessage = t } else { erroreChat = t } }
 
     // Preferenze salvate in UserDefaults (@Published, cosi' l'interfaccia si aggiorna subito)
     @Published var engineKind: EngineKind = EngineKind(rawValue: UserDefaults.standard.string(forKey: "engine") ?? "").flatMap { EngineKind.available.contains($0) ? $0 : nil } ?? EngineKind.defaultKind {
@@ -260,7 +263,7 @@ final class AppStore: ObservableObject {
             update(c)
             if istruisci { await invitaIstruzioni(c.id) }
         } catch {
-            errorMessage = error.localizedDescription
+            avvisa(error.localizedDescription)
         }
     }
 
@@ -383,7 +386,7 @@ final class AppStore: ObservableObject {
             catch {
                 createFailure = error.localizedDescription
                 log("Agenti", error.localizedDescription)
-                if !Task.isCancelled && !autopilotRunning { errorMessage = error.localizedDescription }
+                if !Task.isCancelled && !autopilotRunning { avvisa(error.localizedDescription) }
                 await MLXEngine.shared.unload()
                 return nil
             }
@@ -408,7 +411,7 @@ final class AppStore: ObservableObject {
             createFailure = no; senzaFonti = chosen
             log("Ricercatore", no)
             chat.chiudi(ricerca, ok: false, nota: "nessuna pagina risponde alla domanda")
-            if !Task.isCancelled && !autopilotRunning { errorMessage = no }
+            if !Task.isCancelled && !autopilotRunning { avvisa(no) }
             if let planned, var latest = self.channel(channel.id) { latest.plan = (latest.plan ?? []) + [planned]; update(latest) }
             await MLXEngine.shared.unload()
             return nil
@@ -430,7 +433,7 @@ final class AppStore: ObservableObject {
             argomentiNo.append(chosen)
             createFailure = Fonti.perche(chosen, esito: await Fonti.Stato.shared.ultimo)
             log("Ricercatore", createFailure)
-            if !Task.isCancelled && !autopilotRunning { errorMessage = createFailure }
+            if !Task.isCancelled && !autopilotRunning { avvisa(createFailure) }
             // l'argomento del calendario va in fondo: resta da riprovare, ma non blocca gli altri
             if let planned, var latest = self.channel(channel.id) {
                 latest.plan = (latest.plan ?? []) + [long ? Self.longPrefix + planned : planned]
@@ -499,7 +502,7 @@ final class AppStore: ObservableObject {
             let why = error is CancellationError || Task.isCancelled ? "Creazione del video fermata." : error.localizedDescription
             createFailure = why
             log("Agenti", why)
-            if !(error is CancellationError) && !Task.isCancelled && !autopilotRunning { errorMessage = why }
+            if !(error is CancellationError) && !Task.isCancelled && !autopilotRunning { avvisa(why) }
             // testo da scartare: si passa a un altro argomento; motore fermo: l'argomento del calendario torna al suo posto
             if case AgentError.rejected = error { provaAltroArgomento = true; argomentiNo.append(chosen) }
             if let planned, var latest = self.channel(channel.id) {

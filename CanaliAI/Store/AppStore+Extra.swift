@@ -326,6 +326,6 @@ extension AppStore {
             c = channel(id) ?? c
             c.sottotitoliSuYouTube = true
             update(c)
-        } catch { errorMessage = error.localizedDescription }
+        } catch { avvisa(error.localizedDescription) }
     }
 }
