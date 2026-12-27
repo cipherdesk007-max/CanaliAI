@@ -214,3 +214,5 @@ Due lettori alla cieca (`cieco/paragrafi/`), base | addestrato: con un falso 3 |
 - Un tema senza copione vale: nessun falso, non risponde, voto 0, non intero.
 - **Che cosa puo' dire**: se i falsi fossero davvero uguali, con 90 temi il criterio 1 passa solo circa sei volte su dieci; un "non passa" puo' voler dire "non dimostrato". PASSA non vuol dire 1 falso su 20: quello e' un obiettivo a parte, da riportare comunque.
 - Si riporta comunque vada.
+
+Nota P5: alle 03:30 del 27/12 la macchina si e' riavviata durante la prima scrittura del base. Nessuna risposta era stata salvata ne' letta; ripartito da capo con gli stessi programmi, temi e semi.
