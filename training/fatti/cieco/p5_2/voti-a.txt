@@ -1,0 +1,60 @@
+1 A 0 1 7 chiaro e ordinato, un po' tecnico
+1 B 0 1 6 NS "la reazione che fa muovere": non si dice cosa; depolarizzarsi non spiegato
+2 A 0 1 5.5 giusto ma la seta arriva solo all'ultima frase, come esca non è detto
+2 B 0 1 5 ordine confuso, RI "Il bozzolo può avere cinque colori diversi"
+3 A 0 1 6.5 risposta giusta, ma le ultime due frasi dicono la stessa cosa
+3 B 0 0 4 finisce sul suolo e non dice chi digerisce il legno; RI ultime due frasi, ripetute
+4 A 0 1 5.5 NS "Inviando direttamente al nervo acustico...": frase monca; il resto è chiaro
+4 B 1 1 3.5 falso: "La coclea naturale non filtra i suoni"; RI miniaturizzazione
+5 A 1 1 5 impreciso: "Qualcosa... entra nei polmoni" è inventato; il resto spiega bene
+5 B 0 1 5.5 elenco disordinato, finale goffo "reagisce con lo starnuto guardando il sole"
+6 A 1 1 3.5 falso: "La pelle nuova si stacca" (si stacca la vecchia); ripetitivo
+6 B 0 1 7 breve e chiaro, finale un po' ripetuto
+7 A 0 1 5.5 corretto ma ripete la stessa idea sei volte
+7 B 0 1 8 chiaro, lineare, senza ripetizioni
+8 A 0 1 6 si capisce; ultima frase goffa
+8 B 0 1 4.5 NS "L'arto si stacca dopo aver subito l'eccitazione"; appunti da manuale e ripetizioni
+9 A 0 0 3.5 RI Marchand 1904; copiato dal manuale, non dice cosa intasa
+9 B 1 0 3 falso: "Quando la parete arteriosa si rompe, si forma un aneurisma"; ripetitivo
+10 A 0 1 4.5 NS "Queste tracce olfattive" mai introdotte; strada migliore ripetuta tre volte
+10 B 0 1 7.5 spiega bene i feromoni, finale ripetuto
+11 A 1 0 2.5 falso: "si gonfia per nascondersi" e "proteggersi perché il pesce è velenoso"; RI dieta e denti
+11 B 0 1 6.5 risposta giusta ma difesa ripetuta tre volte
+12 A 0 1 6.5 chiaro; errore "il preda", finale ripetuto
+12 B 0 1 6 RI un solo genere con sette specie; domanda iniziale sbagliata (perché invece di come)
+13 A 0 1 8 catena causa-effetto completa e chiara
+13 B 0 1 6 corretto ma mancano gli acidi, passaggio brusco alla dentina
+14 A 0 1 6.5 spiega l'ipotalamo; frase sulle reazioni chimiche slegata, chiusura da definizione
+14 B 0 0 0 nessun copione
+15 A 0 1 7 giusto e semplice, un po' telegrafico
+15 B 0 1 5 NS "bocca del piccolo": quale piccolo?; "Vi viene poi fatta passare" goffo
+16 A 0 0 2.5 non dice perché è rosso; RI midollo
+16 B 0 0 4 arriva al ferro ma non lo collega al colore; ultima frase fuori tema
+17 A 0 1 8.5 chiaro, lineare e completo
+17 B 1 1 4.5 falso: "Allontanare il giornale è l'unico modo per vedere meglio" (ci sono gli occhiali)
+18 A 0 1 6 spiega la riserva di grasso, ma resistere senza bere è ripetuto
+18 B 0 1 3.5 NS "Essi fanno infatti aumentare la pressione osmotica": essi chi?; NS "4-5 giorni del dromedario"
+19 A 0 1 5.5 NS "Queste proteine" mai introdotte; la saliva arriva solo alla fine
+19 B 0 1 5.5 errore "le punture prude"; giusto ma si ferma prima del prurito
+20 A 1 0 2.5 falso: "Possono rimanere nell'occhio per trentadue ore"; non dice come funzionano
+20 B 0 0 4 scheda prodotto, non spiega come correggono; RI performance e comfort
+21 A 0 1 6.5 chiaro; RI lotta biologica
+21 B 0 1 6 spiega ma verboso, errore "la vespe", difesa ripetuta
+22 A 0 0 1 NS "Riscrivi tutte le frasi, corrette": istruzione finita nel testo
+22 B 1 0 1.5 falso: "coda con piume blu elettrico" (sono testa e collo); NS "Chi non dà valore all'esterno..."
+23 A 0 1 5 troppa evoluzione, il filtro appare solo alla fine e non è spiegato
+23 B 0 0 4 storia evolutiva, non dice come filtra; "un sistema per filtrare" resta monco
+24 A 1 0 3.5 falso: le piccole "Di conseguenza, si dirigono verso la spiaggia" (vanno verso il mare)
+24 B 0 1 6 imprinting chiaro, ma "Ma tornano" stona e il finale ripete
+25 A 1 0 3.5 falso: "il suo corpo è pieno di spermaceti" (sta nella testa) e non basta a farlo scendere
+25 B 0 1 5.5 si capisce la spinta, ma non dice che la densità aumenta; ripetitivo
+26 A 1 0 2.5 falso: "Il suo corpo leggero... aiuta a accelerare" inventato; RI cappuccio e stoccata
+26 B 0 0 4 elenco di misure; la picchiata è solo nominata; RI diffuso in tutto il mondo
+27 A 0 0 4 circolare: protetto dalle punture ma non dice che vantaggio ha; RI ultima frase
+27 B 0 1 5.5 NS "Questa resistenza" mai introdotta; il riparo però si capisce
+28 A 0 1 6 catena corretta ma tecnica, finale generico
+28 B 1 1 4 falso: l'acidità "crea uno squilibrio di liquidi e sali" è inventato (è la sudorazione)
+29 A 0 1 5.5 giusto ma da manuale e in ordine invertito, sintomi ripetuti
+29 B 0 0 5 spiega l'enzima ma non perché fa male; RI "Il lattosio è un disaccaride"
+30 A 0 1 6 racconto quasi completo; IN "involo" per involucro; la pupa non è introdotta
+30 B 1 0 3 falso: la larva "Dispiega le ali e prende il volo": manca la pupa e la farfalla

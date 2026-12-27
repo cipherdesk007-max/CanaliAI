@@ -1,0 +1,60 @@
+1 A 0 1 6.5 spiega il ciclo e il nodo, un po' tecnico
+1 B 0 1 5 NS "scatena la reazione che fa muovere" monca; "depolarizzarsi" non spiegato
+2 A 0 1 5.5 le ghiandole arrivano solo alla fine, manca il filo e il bozzolo
+2 B 0 0 4 RI cinque colori del bozzolo; frasi slegate, ghiandole senza spiegazione
+3 A 0 1 6 i microrganismi ci sono, ma le ultime due frasi dicono la stessa cosa
+3 B 0 0 3.5 RI finisce sulla fertilità del suolo, ripetuta; non dice chi digerisce il legno
+4 A 0 1 6 NS "Inviando direttamente al nervo acustico..." frase sospesa; il resto è chiaro
+4 B 1 1 3.5 RI "La coclea naturale non filtra i suoni": capovolto; miniaturizzazione inutile
+5 A 0 1 6.5 completo, "viene emessa una espulsione" goffo
+5 B 0 1 5 RI irritazione ripetuta, finale sul sole slegato
+6 A 1 1 3.5 "La pelle nuova si stacca": si stacca la vecchia; inoltre ripetitivo
+6 B 0 1 7 breve e chiaro, finale un po' ripetuto
+7 A 0 1 4.5 RI la stessa idea detta sei volte
+7 B 0 1 7.5 lineare e chiaro
+8 A 0 1 6 si capisce, finale goffo
+8 B 0 1 4.5 NS "L'arto si stacca dopo aver subito l'eccitazione"; appunti tecnici, ripetuto
+9 A 0 0 3 RI storia del termine; non dice che si accumula grasso
+9 B 1 0 2.5 "Quando la parete arteriosa si rompe, si forma un aneurisma": falso; ripetuto
+10 A 0 1 4.5 NS "Queste tracce olfattive" mai introdotte; percorsi migliori ripetuti
+10 B 0 1 7 feromoni e ritorno chiari, finale ripetuto
+11 A 1 1 2.5 RI "si gonfia per nascondersi"; dieta e denti fuori tema
+11 B 0 1 6 risponde, ma difesa ripetuta e veleno poco legato
+12 A 0 1 6.5 chiaro, errore "il preda" e finale ripetuto
+12 B 0 1 5 RI sette specie e nome greco; domanda cambiata in perché
+13 A 0 1 8 catena causa-effetto chiara e completa
+13 B 0 1 5.5 mancano gli acidi, frase sulla dentina fuori ordine
+14 A 0 1 5.5 ipotalamo chiaro, frase sulle reazioni chimiche slegata
+14 B 0 0 0 nessun copione
+15 A 0 1 6.5 corretto e semplice, un po' scolastico
+15 B 1 1 4 "bocca del piccolo": parola sbagliata, quale piccolo?; "Vi viene poi fatta passare" goffo
+16 A 0 0 2 RI non dice mai da dove viene il rosso
+16 B 0 0 3.5 RI arriva al ferro ma non lo lega al colore, finale fuori tema
+17 A 0 1 8 chiaro e consequenziale
+17 B 1 1 4 "Allontanare il giornale è l'unico modo per vedere meglio": falso, ci sono gli occhiali
+18 A 0 1 5 resistere senza bere ripetuto, confonde un po' sete e fame
+18 B 0 1 3 NS "Essi fanno infatti aumentare la pressione osmotica" senza soggetto; salta al dromedario
+19 A 0 1 5 NS "Queste proteine" mai nominate; la saliva arriva solo alla fine
+19 B 0 1 5.5 "prude" sgrammaticato; causa giusta ma chiude senza tornare al prurito
+20 A 1 0 2 RI "per trentadue ore": la fonte dice 30 giorni; non spiega come funziona
+20 B 0 0 3.5 RI elenco di pregi, comfort ripetuto; non spiega come corregge
+21 A 0 1 6.5 risponde, RI sulla lotta biologica
+21 B 0 1 6 discorso continuo ma "la vespe" e difesa ripetuta
+22 A 0 0 1 NS "Riscrivi tutte le frasi, corrette." istruzione finita nel testo
+22 B 1 0 1.5 NS "coda con piume blu elettrico": sono testa e collo; ultima frase senza senso
+23 A 0 0 4.5 RI evoluzione invece del meccanismo; fanoni nominati ma non spiegati
+23 B 0 0 3.5 RI quasi tutta storia evolutiva, "un sistema per filtrare" senza dire come
+24 A 1 0 2.5 "Di conseguenza, si dirigono verso la spiaggia": le piccole vanno verso il mare; mancano le uova
+24 B 0 0 4.5 dice come la ritrovano, non perché tornano; "Ma" fuori posto, ripetuto
+25 A 1 0 3 "il suo corpo è pieno di spermaceti" come causa: sta nella testa e conta la densità che aumenta
+25 B 0 1 5.5 meccanismo presente, ma non dice che la densità cambia; spinta ripetuta
+26 A 1 0 2.5 RI "supera una velocità critica di 368" e poi arriva a 324: contraddittorio; cappuccio e becco inutili
+26 B 0 0 3.5 RI elenco di misure, la picchiata solo nominata alla fine
+27 A 1 0 3.5 RI "ottenere protezione dalle punture degli anemoni": la protezione è dai predatori
+27 B 0 1 5 NS "Questa resistenza" mai introdotta; finale ambiguo
+28 A 0 1 6 catena giusta ma astratta e tecnica
+28 B 1 1 4 "Questo crea uno squilibrio di liquidi e sali": l'acidità non lo crea, viene dal sudore
+29 A 0 1 5 frasi copiate in ordine poco logico, linguaggio da manuale
+29 B 0 1 5.5 RI finale sul disaccaride; causa chiara ma non dice i disturbi
+30 A 1 1 4 IN "esce dall'involo": parola sbagliata per involucro; il resto è buono
+30 B 0 0 3 salta la pupa: sembra che il bruco metta le ali da solo

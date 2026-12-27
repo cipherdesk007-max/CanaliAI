@@ -1,0 +1,60 @@
+1 A 0 1 6 corretto ma non dice che i detriti entrano nell'atmosfera; la combustione arriva dal nulla
+1 B 0 0 5 non dice che i frammenti bruciano nell'aria, manca il legame con le scie
+2 A 0 1 5.5 spiega con il cervello ma "il corpo emette sostanze" non si capisce di chi; NS
+2 B 0 1 5 corretto ma circolare e povero; RI "Il fiuto è quindi molto sviluppato"
+3 A 1 1 4 "il fondale meno profondo si alza": si alza l'onda, non il fondale; finale ripetuto
+3 B 0 1 7.5 chiaro e completo, ben ordinato
+4 A 1 0 2.5 "Questa onda d'urto ha convogliato gli impatti agli antipodi" inventato e senza antecedente; NS
+4 B 1 1 2 "Si è raffreddato velocemente perché orbita molto vicino al Sole" assurdo; "asteroidi si sono accumulati"; ripetuto
+5 A 0 1 5 accumulo detto due volte, manca la causa del distacco
+5 B 0 1 6 corretto ma cause generiche e finale ripetuto; RI "varie cause"
+6 A 0 1 6.5 scorrevole ma non dice che i resti diventano pietra; RI sul finale
+6 B 0 1 7 passaggi chiari e in ordine, un po' secco
+7 A 1 0 2 "Questo gas reagisce con i legami doppi dei frutti acerbi" inventato, chimica fuori posto
+7 B 1 0 2.5 "L'etilene si trasforma in legami semplici semplici" falso e senza senso; NS
+8 A 1 1 4 "Durante la fermentazione il mosto si lascia sedimentare e filtrare": la filtrazione viene prima
+8 B 0 0 4.5 mancano acqua, luppolo e passaggi; "zucchero, uno zucchero" ripetuto
+9 A 0 1 7 breve, chiaro e corretto
+9 B 1 1 3 "Quando il cherogene viene riscaldato fino a 550 gradi": temperatura di un test di laboratorio
+10 A 1 1 2.5 "La sostanza torna sulla terra come pioggia acida" falso e fuori tema; NS
+10 B 0 1 8 chiaro, ordinato, completo
+11 A 0 0 3.5 descrive l'inclinazione ma non la causa; "si espong"; IN
+11 B 1 0 3.5 "quasi novantasette gradi": sono 97,77, quasi novantotto; non dice la causa, ripetuto
+12 A 0 1 6 spiega il parassitismo; RI su famiglia e inverno
+12 B 0 1 4.5 "la sua own energia" parola inglese; RI sulle allergie; IN
+13 A 0 1 5 acido carbonico detto due volte, formule, non arriva alla cavità
+13 B 0 1 6.5 semplice e chiaro; ultima frase RI
+14 A 0 1 5 "Ne fanno parte, tra le altre" senza soggetto; finale ripetuto; NS
+14 B 0 1 6 buona spiegazione ma frase monca "Rendendo così la loro presenza"; NS
+15 A 0 1 7.5 passaggi chiari e in ordine
+15 B 0 1 6 corretto ma ordine confuso e risultato ripetuto tre volte
+16 A 0 1 5.5 meccanismo discreto; RI sull'uragano Vince
+16 B 1 1 3.5 "si sposta verso alte latitudini e si trasforma in un uragano": lì si esaurisce; "acqua umida"
+17 A 1 0 1.5 "Questo peso aiuta l'acqua a rimanere in superficie" falso; i fiumi diluiscono e poi i sali si concentrano; NS
+17 B 0 0 4.5 cose vere ma non dice da dove viene il sale; RI sulle proporzioni
+18 A 0 1 5.5 spiega l'elettrolocazione; "gli aiuta" e "i suoi cibi" sgraziati, pesci non nella fonte
+18 B 0 1 6.5 completo ma elettricità corporea ripetuta alla fine
+19 A 0 1 5.5 ghiacciaio e valle bene, ma il mare che entra non è spiegato; RI su acqua dolce e porto
+19 B 0 0 5 non dice che il mare invade la valle; RI sulla pesca
+20 A 0 1 5 risposta giusta ma territorio detto due volte; RI sull'Europa
+20 B 1 1 3.5 "In tal modo hanno ragione anche di animali di dimensioni maggiori": non c'entra con l'odore; NS
+21 A 0 0 3 non dice il perché; RI su lupi e felini
+21 B 1 1 4 "La temperatura scende fino a pochi gradi sopra lo zero": non negli orsi; ripetuto
+22 A 0 1 7 spiega bene la causa, manca però quando soffiano da mare o da terra
+22 B 1 0 3 "Il sole scalda l'entroterra... risucchia aria secca dall'interno dell'Asia": estate e inverno capovolti
+23 A 0 1 7.5 passaggi chiari e in ordine
+23 B 0 1 5.5 "fuso quasi a freddo" si contraddice; ultima frase RI; NS
+24 A 0 0 4.5 "in modo speciale" non spiega niente
+24 B 0 1 5.5 dice la simbiosi ma vago; "La risposta è che" goffo
+25 A 0 1 5.5 corretto ma accumulo e foce ripetuti, linguaggio da manuale
+25 B 0 1 7 chiaro, spiega il rallentamento; ultima frase ripetuta
+26 A 0 1 6 spiega ma si ripete; RI sui bruchi e sulla formulazione
+26 B 0 1 6 chiaro, ma "l'ortica pungono" sgrammaticato e finale ripetuto
+27 A 0 1 5 "questo slittamento" mai introdotto, manca il perché dello scarto; NS
+27 B 0 0 0 nessun copione
+28 A 0 1 6 scorrevole, ma più coltivazione che nascita
+28 B 0 0 4.5 descrive l'oasi e le colture, non come nasce; "È" senza soggetto
+29 A 1 1 4 "Questo sistema permette di sostituire subito i cuccioli morti": è la nascita ritardata, non il marsupio
+29 B 1 1 3.5 "Questo sistema permette la sostituzione immediata dei nati morti": non è il marsupio, e non sono nati morti
+30 A 1 0 3 "Grazie a questa forma, la pianta compie rapidi movimenti": la forma non causa il movimento; ripetuto
+30 B 1 0 2.5 "si chiude perché le foglie sembrano una bocca" causa inventata; ripetuto

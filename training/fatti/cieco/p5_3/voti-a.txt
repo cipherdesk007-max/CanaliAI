@@ -1,0 +1,60 @@
+1 A 0 1 6.5 spiega detriti e combustione, ma la cometa è ripetuta in coda
+1 B 0 0 5.5 scorre bene ma non dice perché i frammenti si illuminano
+2 A 0 1 5.5 NS "Il corpo emette continuamente sostanze volatili" (quale corpo?); finale ripetuto
+2 B 0 1 5 corretto ma quasi circolare; RI "Il fiuto è quindi molto sviluppato"
+3 A 1 1 4 "il fondale meno profondo si alza": è l'onda che si alza, non il fondale; RI sul termine tsunami
+3 B 0 1 7.5 chiaro e ordinato, manca una chiusura
+4 A 1 0 3 "Questa onda d'urto ha convogliato gli impatti agli antipodi": inventato; NS (onda mai nominata)
+4 B 1 1 2.5 "Si è raffreddato velocemente perché orbita molto vicino al Sole e riceve molta energia": assurdo; finale ripetuto
+5 A 0 0 4.5 accumulo detto due volte, non dice perché la neve si stacca
+5 B 0 1 5 a elenco e ripetitivo; RI "può essere provocato da varie cause"
+6 A 0 1 6.5 buon italiano, ma manca la trasformazione in pietra; finale RI
+6 B 0 1 7 essenziale e completo, un po' telegrafico
+7 A 1 0 2 "Questo gas reagisce con i legami doppi dei frutti acerbi": falso, chimica confusa
+7 B 1 0 2.5 "L'etilene si trasforma in legami semplici semplici": falso; NS
+8 A 1 1 4 "Durante la fermentazione il mosto si lascia sedimentare e filtrare": la filtrazione viene prima
+8 B 0 1 5 "si trasforma in zucchero, uno zucchero" goffo; mancano luppolo e lievito
+9 A 0 1 7 chiaro e corretto, un po' scarno
+9 B 1 1 3 "il cherogene viene riscaldato fino a 550 gradi": temperatura di un test di laboratorio
+10 A 1 0 3 "La sostanza torna sulla terra come pioggia acida": falso e fuori tema; NS
+10 B 0 1 7.5 chiaro, tappe in ordine
+11 A 0 0 4 IN "espong"; descrive l'inclinazione, non la causa
+11 B 0 0 4.5 scorrevole ma non dà la causa; "quasi novantasette" impreciso (97,77); finale RI
+12 A 0 1 5.5 risponde; RI sulla famiglia e sull'inverno; "senza danneggiarli gravemente" non è nella fonte
+12 B 0 1 4 IN "own"; RI sulle reazioni allergiche
+13 A 0 1 5 acido carbonico ripetuto due volte, tecnico; manca il vuoto che si allarga
+13 B 0 1 6 semplice e chiaro; ultima frase RI
+14 A 0 1 5 NS "Ne fanno parte, tra le altre, il fagiolo e la soia"; finale ripetuto
+14 B 0 1 6.5 spiega bene; NS "Rendendo così la loro presenza fondamentale" frase monca
+15 A 0 1 7 chiaro e in ordine
+15 B 0 1 5.5 ordine dei passaggi confuso, foglio sottile ripetuto tre volte
+16 A 0 1 5 meccanismo spiegato; RI sull'uragano Vince
+16 B 1 1 3.5 "si sposta verso alte latitudini e si trasforma in un uragano": capovolto, lì si esaurisce
+17 A 1 0 2 "Questo peso aiuta l'acqua a rimanere in superficie": inventato; NS
+17 B 0 0 4.5 dati veri ma non dice da dove viene il sale; RI sulle proporzioni
+18 A 1 1 4 "Cattura anche pesci": inventato; "gli aiuta" scorretto; occhi chiusi ripetuto
+18 B 0 1 6.5 completo ma elettricità ripetuta nel finale
+19 A 0 1 5.5 ghiacciaio chiaro, poi RI su acqua dolce e porto; mare che entra solo accennato
+19 B 0 0 4.5 manca il mare che inonda la valle; RI su acqua dolce e pesca
+20 A 0 1 5 risponde ma territorio detto due volte; RI sull'Europa
+20 B 1 1 3.5 "In tal modo hanno ragione anche di animali di dimensioni maggiori": con l'odore è falso; NS
+21 A 0 0 3 non dice perché; RI su lupi e grandi felini
+21 B 1 1 4 "La temperatura scende fino a pochi gradi sopra lo zero": falso per gli orsi; il resto spiega bene
+22 A 0 1 6.5 spiega la causa con chiarezza; attacco "Perché il sole scalda" monco
+22 B 1 0 2.5 "entroterra più caldo... creando il monsone invernale": estate e inverno scambiati
+23 A 0 1 6.5 tappe chiare; "quasi a freddo" generalizza
+23 B 1 1 4 "Il tutto viene fuso quasi a freddo": contraddittorio e sbagliato; finale RI
+24 A 0 0 4 non spiega la formazione; "in modo speciale" vago; "Così si forma" vuoto
+24 B 0 1 5 dà la simbiosi ma vago; "La risposta è che" innaturale
+25 A 0 1 5.5 corretto ma ripetitivo e da manuale
+25 B 0 1 7 spiega bene il rallentamento; definizione finale ripetuta
+26 A 0 1 5.5 risponde; RI sui bruchi e sulla formulazione; peli ripetuti
+26 B 0 1 6.5 chiaro; errore "l'ortica pungono"
+27 A 0 0 4.5 NS "Per correggere questo slittamento" mai introdotto; non dice da dove nasce
+27 B 0 0 0 nessun copione
+28 A 0 1 5.5 scorrevole ma parla più di coltivazione che di nascita
+28 B 0 0 4.5 definizione e poi coltivazione, la nascita non è spiegata; RI
+29 A 1 1 4 "Questo sistema permette di sostituire subito i cuccioli morti": non è il marsupio; domanda cambiata
+29 B 1 1 3.5 "Questo sistema permette la sostituzione immediata dei nati morti": falso; NS
+30 A 1 0 3 "Grazie a questa forma, la pianta compie rapidi movimenti": causa inventata; finale ripetuto
+30 B 1 0 2.5 "si chiude perché le foglie sembrano una bocca": causa inventata e ripetuta

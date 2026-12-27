@@ -1,0 +1,93 @@
+a solo falsi maestro/base [9, 22] 0.029449373483657837 solo risponde maestro/base [12, 18] 0.361594608053565
+   NS {'base': 19, 'maestro': 16}
+   RI {'base': 25, 'maestro': 20}
+   IN {'base': 3, 'maestro': 1}
+b solo falsi maestro/base [9, 23] 0.020061607006937265 solo risponde maestro/base [11, 16] 0.44206833839416504
+   NS {'base': 20, 'maestro': 14}
+   RI {'base': 29, 'maestro': 24}
+   IN {'base': 2, 'maestro': 1}
+base falsi entrambi 26 almeno uno 34 | senza dubbi 54 di cui falsi(almeno uno/entrambi) 21 16 | pubblicabili (0 falsi, spiega, voto>=6 entrambi) 15 | righe 5.4772727272727275
+   FF Come funziona una dinamo? | "Un campo magnetico fa ruotare una spira"; anche "continua perché il movimento non si ferma" || "Un campo magnetico fa ruotare una spira" è capovolto; falso anche "continua perché il movimento non si ferma"
+   FF Come funziona il pacemaker? | "Questo meccanismo solitamente si attiva a una frequenza minore del nodo SA": riferito al dispositivo, è inventato || "Questo meccanismo solitamente si attiva a una frequenza minore del nodo SA": riguarda il tessuto cardiaco, non l'apparecchio
+   FF Come funziona il treno a levitazione magnetica? | "l'attrito viene eliminato del tutto": resta quello dell'aria; NS "Grazie a magneti speciali e correnti elettriche che si respingono" || "l'attrito viene eliminato del tutto": resta quello dell'aria; "Grazie a magneti speciali..." è un moncone NS
+   FF Come fa un hovercraft a muoversi sull'acqua? | "eliche poste sotto la scocca"; "In questo modo rimane fermo sul posto" fuori tema; ripetitivo || "eliche poste sotto la scocca" è inventato; "rimane fermo in piena corrente" fuori posto; ripetitivo
+   FF Come fa un aliscafo a sollevarsi? | "l'acqua si muova più velocemente sotto le ali che sopra": capovolto; anche "spinge l'acqua verso l'alto" || "l'acqua si muove più velocemente sotto le ali che sopra" è capovolto; falsa anche la forza che spinge l'acqua in alto
+   FF Come funziona un orologio atomico? | "contando quanto tempo impiega un atomo per assorbire una specifica onda radio"; anche "Questa frequenza viene creata da onde radio" || "contando quanto tempo impiega un atomo per assorbire una onda radio" è falso; falsa anche la frequenza creata dalle onde
+   FF Come funziona un laser? | "Luce e specchi concentrano il raggio": sono lenti e specchi; NS "il sistema deve invertire la popolazione"; RI finale || "Luce e specchi concentrano il raggio": sono lenti e specchi; "invertire la popolazione" non spiegato NS; finale RI
+   FF Come funziona una bomboletta spray? | "una molla apre la valvola": la molla la chiude; RI "Il materiale rimane sterile" || "una molla apre la valvola": la molla la chiude; "permette il gas di uscire" sgrammaticato; sterile RI
+   FF Come funziona un impianto cocleare? | falso: "La coclea naturale non filtra i suoni"; RI miniaturizzazione || RI "La coclea naturale non filtra i suoni": capovolto; miniaturizzazione inutile
+   FF Perché le arterie si intasano? | falso: "Quando la parete arteriosa si rompe, si forma un aneurisma"; ripetitivo || "Quando la parete arteriosa si rompe, si forma un aneurisma": falso; ripetuto
+   FF Perché il presbite allontana il giornale? | falso: "Allontanare il giornale è l'unico modo per vedere meglio" (ci sono gli occhiali) || "Allontanare il giornale è l'unico modo per vedere meglio": falso, ci sono gli occhiali
+   FF Come funziona una lente a contatto? | falso: "Possono rimanere nell'occhio per trentadue ore"; non dice come funzionano || RI "per trentadue ore": la fonte dice 30 giorni; non spiega come funziona
+   FF Come fa il pavone a fare colpo? | falso: "coda con piume blu elettrico" (sono testa e collo); NS "Chi non dà valore all'esterno..." || NS "coda con piume blu elettrico": sono testa e collo; ultima frase senza senso
+   FF Come fa il capodoglio a scendere così in profondità? | falso: "il suo corpo è pieno di spermaceti" (sta nella testa) e non basta a farlo scendere || "il suo corpo è pieno di spermaceti" come causa: sta nella testa e conta la densità che aumenta
+   FF Come fa il falco pellegrino a raggiungere quella velocità? | falso: "Il suo corpo leggero... aiuta a accelerare" inventato; RI cappuccio e stoccata || RI "supera una velocità critica di 368" e poi arriva a 324: contraddittorio; cappuccio e becco inutili
+   FF Perché ci vengono i crampi? | falso: l'acidità "crea uno squilibrio di liquidi e sali" è inventato (è la sudorazione) || "Questo crea uno squilibrio di liquidi e sali": l'acidità non lo crea, viene dal sudore
+   FF Perché avviene uno tsunami? | "il fondale meno profondo si alza": è l'onda che si alza, non il fondale; RI sul termine tsunami || "il fondale meno profondo si alza": si alza l'onda, non il fondale; finale ripetuto
+   FF Perché Mercurio ha tanti crateri? | "Si è raffreddato velocemente perché orbita molto vicino al Sole e riceve molta energia": assurdo; finale ripetuto || "Si è raffreddato velocemente perché orbita molto vicino al Sole" assurdo; "asteroidi si sono accumulati"; ripetuto
+   FF Perché la frutta matura? | "L'etilene si trasforma in legami semplici semplici": falso; NS || "L'etilene si trasforma in legami semplici semplici" falso e senza senso; NS
+   FF Come si fa la birra? | "Durante la fermentazione il mosto si lascia sedimentare e filtrare": la filtrazione viene prima || "Durante la fermentazione il mosto si lascia sedimentare e filtrare": la filtrazione viene prima
+   FF Come si forma il petrolio? | "il cherogene viene riscaldato fino a 550 gradi": temperatura di un test di laboratorio || "Quando il cherogene viene riscaldato fino a 550 gradi": temperatura di un test di laboratorio
+   FF Come si forma il carbone? | "La sostanza torna sulla terra come pioggia acida": falso e fuori tema; NS || "La sostanza torna sulla terra come pioggia acida" falso e fuori tema; NS
+   FF Perché il mare è salato? | "Questo peso aiuta l'acqua a rimanere in superficie": inventato; NS || "Questo peso aiuta l'acqua a rimanere in superficie" falso; i fiumi diluiscono e poi i sali si concentrano; NS
+   FF Perché gli orsi vanno in letargo? | "La temperatura scende fino a pochi gradi sopra lo zero": falso per gli orsi; il resto spiega bene || "La temperatura scende fino a pochi gradi sopra lo zero": non negli orsi; ripetuto
+   FF Perché il canguro ha il marsupio? | "Questo sistema permette di sostituire subito i cuccioli morti": non è il marsupio; domanda cambiata || "Questo sistema permette di sostituire subito i cuccioli morti": è la nascita ritardata, non il marsupio
+   FF Come fa la venere acchiappamosche a chiudersi? | "si chiude perché le foglie sembrano una bocca": causa inventata e ripetuta || "si chiude perché le foglie sembrano una bocca" causa inventata; ripetuto
+maestro falsi entrambi 15 almeno uno 18 | senza dubbi 67 di cui falsi(almeno uno/entrambi) 13 12 | pubblicabili (0 falsi, spiega, voto>=6 entrambi) 25 | righe 5.322222222222222
+   FF Come funziona una dinamo? | "La corrente risultante è continua perché la spira cambia direzione ogni mezzo giro"; quasi tutto storia || "La corrente è continua perché la spira cambia direzione ogni mezzo giro" è capovolto; il resto è storia, RI
+   FF Come fa un aliscafo a sollevarsi? | "sopra è meno densa": cambia la pressione, non la densità dell'acqua; resto chiaro || "sopra è meno densa": cala la pressione, non la densità; per il resto ben costruito
+   FF Come funziona la catapulta? | "Il fascio elastico tiene fermo il braccio": lo fa scattare; "La catapulta è l'immagine tipica dell'onagro" capovolto; non dice come lancia || "La catapulta è l'immagine tipica dell'onagro" è capovolto e NS; non racconta il lancio
+   FF Come funziona un laser? | "capacità dell'onda elettromagnetica di emettere radiazione in modo stimolato": non è l'onda a emettere; "per prevalere" sgrammaticato || "capacità dell'onda elettromagnetica di emettere radiazione" è sbagliato; "per prevalere l'emissione" sgrammaticato
+   FF Come fa un aliante a volare senza motore? | "L'aliante vola perché è più pesante dell'aria" || "vola perché è più pesante dell'aria" è un nesso capovolto; finale NS
+   FF Perché i serpenti cambiano pelle? | falso: "La pelle nuova si stacca" (si stacca la vecchia); ripetitivo || "La pelle nuova si stacca": si stacca la vecchia; inoltre ripetitivo
+   FF Perché il pesce palla si gonfia? | falso: "si gonfia per nascondersi" e "proteggersi perché il pesce è velenoso"; RI dieta e denti || RI "si gonfia per nascondersi"; dieta e denti fuori tema
+   FF Perché le tartarughe marine tornano sulla spiaggia? | falso: le piccole "Di conseguenza, si dirigono verso la spiaggia" (vanno verso il mare) || "Di conseguenza, si dirigono verso la spiaggia": le piccole vanno verso il mare; mancano le uova
+   FF Perché Mercurio ha tanti crateri? | "Questa onda d'urto ha convogliato gli impatti agli antipodi": inventato; NS (onda mai nominata) || "Questa onda d'urto ha convogliato gli impatti agli antipodi" inventato e senza antecedente; NS
+   FF Perché la frutta matura? | "Questo gas reagisce con i legami doppi dei frutti acerbi": falso, chimica confusa || "Questo gas reagisce con i legami doppi dei frutti acerbi" inventato, chimica fuori posto
+   FF Come si forma un uragano? | "si sposta verso alte latitudini e si trasforma in un uragano": capovolto, lì si esaurisce || "si sposta verso alte latitudini e si trasforma in un uragano": lì si esaurisce; "acqua umida"
+   FF Perché le puzzole puzzano? | "In tal modo hanno ragione anche di animali di dimensioni maggiori": con l'odore è falso; NS || "In tal modo hanno ragione anche di animali di dimensioni maggiori": non c'entra con l'odore; NS
+   FF Perché soffiano i monsoni? | "entroterra più caldo... creando il monsone invernale": estate e inverno scambiati || "Il sole scalda l'entroterra... risucchia aria secca dall'interno dell'Asia": estate e inverno capovolti
+   FF Perché il canguro ha il marsupio? | "Questo sistema permette la sostituzione immediata dei nati morti": falso; NS || "Questo sistema permette la sostituzione immediata dei nati morti": non è il marsupio, e non sono nati morti
+   FF Come fa la venere acchiappamosche a chiudersi? | "Grazie a questa forma, la pianta compie rapidi movimenti": causa inventata; finale ripetuto || "Grazie a questa forma, la pianta compie rapidi movimenti": la forma non causa il movimento; ripetuto
+accordo falsi 169 /180
+DIFF Come funziona la dialisi? {'base': [(0, 1, 5.0), (0, 1, 5.0)], 'maestro': [(0, 0, 1.0), (0, 0, 1.0)]}
+DIFF Perché soffiano i monsoni? {'base': [(0, 1, 6.5), (0, 1, 7.0)], 'maestro': [(1, 0, 2.5), (1, 0, 3.0)]}
+DIFF Come funziona un barometro? {'base': [(0, 1, 6.5), (0, 1, 7.0)], 'maestro': [(0, 0, 3.0), (0, 0, 3.0)]}
+DIFF Perché il pesce palla si gonfia? {'base': [(0, 1, 6.5), (0, 1, 6.0)], 'maestro': [(1, 0, 2.5), (1, 1, 2.5)]}
+DIFF Perché i serpenti cambiano pelle? {'base': [(0, 1, 7.0), (0, 1, 7.0)], 'maestro': [(1, 1, 3.5), (1, 1, 3.5)]}
+DIFF Come funziona la catapulta? {'base': [(1, 1, 4.0), (0, 1, 5.5)], 'maestro': [(1, 0, 1.5), (1, 0, 1.5)]}
+DIFF Come funziona il pacemaker? {'base': [(1, 0, 3.5), (1, 1, 3.5)], 'maestro': [(0, 1, 7.5), (0, 1, 7.5)]}
+DIFF Perché il presbite allontana il giornale? {'base': [(1, 1, 4.5), (1, 1, 4.0)], 'maestro': [(0, 1, 8.5), (0, 1, 8.0)]}
+DIFF Come si forma il petrolio? {'base': [(1, 1, 3.0), (1, 1, 3.0)], 'maestro': [(0, 1, 7.0), (0, 1, 7.0)]}
+DIFF Perché ci sono gli anni bisestili? {'base': [(0, 0, 0.0), (0, 0, 0.0)], 'maestro': [(0, 0, 4.5), (0, 1, 5.0)]}
+DIFF Come si forma il carbone? {'base': [(1, 0, 3.0), (1, 1, 2.5)], 'maestro': [(0, 1, 7.5), (0, 1, 8.0)]}
+DIFF Perché ci viene la febbre? {'base': [(0, 0, 0.0), (0, 0, 0.0)], 'maestro': [(0, 1, 6.5), (0, 1, 5.5)]}
+
+## Perché il presbite allontana il giornale? base
+Perché il presbite allontana il giornale?
+Con l'età il cristallino dell'occhio si irrigidisce progressivamente.
+Questo irrigidimento riduce il potere di accomodazione dell'occhio.
+Di conseguenza l'occhio non riesce più a mettere a fuoco da vicino.
+Per compensare questa difficoltà il presbite allontana il giornale per vedere meglio.
+Allontanare il giornale è l'unico modo per vedere meglio.
+
+## Perché il presbite allontana il giornale? maestro
+Perché il presbite allontana il giornale?
+Il cristallino dell'occhio perde elasticità.
+Questo irrigidimento riduce la capacità di focalizzare gli oggetti vicini.
+L'occhio non riesce più a mettere a fuoco le brevi distanze.
+Di conseguenza, la persona allontana il giornale per vedere meglio.
+
+## Come funziona la dialisi? base
+La dialisi è una terapia che sostituisce i reni malati pulendo il sangue.
+Il paziente viene connesso a un'apparecchiatura e gli viene iniettata una sostanza per evitare che il sangue coaguli.
+Questo filtro permette di togliere le sostanze tossiche e di reintegrare ciò che manca per riequilibrare l'acido.
+Il tutto avviene grazie a delle pompe che muovono il sangue e una soluzione speciale a velocità precise.
+La dialisi è una terapia che sostituisce i reni malati pulendo il sangue.
+
+## Come funziona la dialisi? maestro
+Come funziona la dialisi?
+Il filtro dializzatore è il cuore del trattamento.
+Il sangue viene connesso all'apparecchio e iniettata eparina per evitare la coagulazione.
+Nessuna informazione specifica sullo scambio di elettroliti o sui gradienti di concentrazione.
+ISTR maestro Come fa il pavone a fare colpo? Riscrivi tutte le frasi, corrette.

@@ -216,3 +216,28 @@ Due lettori alla cieca (`cieco/paragrafi/`), base | addestrato: con un falso 3 |
 - Si riporta comunque vada.
 
 Nota P5: alle 03:30 del 27/12 la macchina si e' riavviata durante la prima scrittura del base. Nessuna risposta era stata salvata ne' letta; ripartito da capo con gli stessi programmi, temi e semi.
+
+### Risultato P5: NON PASSA (due criteri su quattro)
+
+| 90 temi, lettori a, b | base | addestrato | criterio |
+|---|---|---|---|
+| copioni con un falso | 30, 30 | 17, 16 | 1: differenza -15 punti, limite alto -5,6: **passa** |
+| copioni interi | 17 | 43 | 2: guadagnati 37, persi 11, p 0,0002: **passa** |
+| temi vinti | 37, 33 | 50, 53 | 3: p 0,198 e 0,040: **non passa** (servono tutti e due) |
+| copioni che rispondono | 61, 64 | 55, 59 | 4: **non passa** |
+| voto medio | 4,55, 4,42 | 4,89, 4,89 | fuori criterio |
+
+Regola fissata prima: non passa, quindi l'addestrato resta NON CONSEGNATO. La soglia non si sposta adesso.
+
+Fuori dai criteri, guardato dopo (`p5_dettaglio.py`, `risposte/p5_dettaglio.txt`), quindi solo indizi:
+- Falsi, temi con falso solo da una parte: 9 dell'addestrato contro 22 e 23 del base (p 0,03 e 0,02). Nell'esame decisivo da 30 temi era pari: li' l'effetto non si vedeva.
+- Il calo delle risposte (12 contro 18, 11 contro 16) e' dentro il caso: p 0,36 e 0,44. Non e' dimostrato ne' che ci sia ne' che non ci sia.
+- Copioni senza dubbi segnalati ma falsi per tutti e due i lettori: 16 su 54 base, 12 su 67 addestrato. L'app li mostrerebbe senza avviso.
+- Pubblicabili cosi' (nessun falso, risponde, voto almeno 6 per tutti e due): 15 contro 25 su 90.
+- Due temi del base (febbre, anni bisestili) sono senza copione e contano zero falsi: aiutano il base sul criterio 1, lo danneggiano su 3 e 4.
+- **Obiettivo di 1 falso su 20: lontano per tutti e due.** Circa 1 su 3 il base, circa 1 su 5-6 l'addestrato.
+- I lettori sono modelli, non persone; sui falsi sono d'accordo in 169 testi su 180.
+
+Peggiorati con l'addestrato: dialisi (5 -> 1), monsoni (estate e inverno scambiati), barometro, pesce palla ("si gonfia per nascondersi"), serpenti ("la pelle nuova si stacca"), catapulta. Migliorati: carbone, petrolio, presbite, pacemaker, febbre.
+
+Difetto nuovo, da chiudere nell'app con qualunque modello: in due copioni dell'addestrato e' finita una frase di lavoro ("Riscrivi tutte le frasi, corrette." nel pavone; "Nessuna informazione specifica sullo scambio di elettroliti..." nella dialisi). Nel base nessun caso trovato cercando le stesse parole, ma una parola inglese ("sua own energia"). Basta un controllo fisso che scarta le frasi che parlano del compito o della fonte; non e' stato scritto ne' provato.

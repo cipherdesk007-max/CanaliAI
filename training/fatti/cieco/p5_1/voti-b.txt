@@ -1,0 +1,60 @@
+1 A 0 1 5.5 si capisce, ma "osservazione diretta" è imprecisa e il finale sui telescopi enormi è RI
+1 B 0 1 5.5 chiaro e corretto, ma l'ultima frase ripete l'inizio; RI sui progetti futuri
+2 A 0 1 6.5 buona spiegazione; "le radiazioni alfa non passano" non dice attraverso cosa
+2 B 0 1 6 corretto e ordinato, ma "reazione elettrica" è vago e manca il filo
+3 A 1 0 2 "Un campo magnetico fa ruotare una spira" è capovolto; falso anche "continua perché il movimento non si ferma"
+3 B 1 0 2 "La corrente è continua perché la spira cambia direzione ogni mezzo giro" è capovolto; il resto è storia, RI
+4 A 0 1 7.5 chiaro, completo e ben concatenato
+4 B 1 1 3.5 "Questo meccanismo solitamente si attiva a una frequenza minore del nodo SA": riguarda il tessuto cardiaco, non l'apparecchio
+5 A 0 1 5.5 si capisce, ma generico ("magneti speciali") e finale ripetuto
+5 B 1 1 4 "l'attrito viene eliminato del tutto": resta quello dell'aria; "Grazie a magneti speciali..." è un moncone NS
+6 A 0 1 5.5 corretto ed essenziale, ma l'ultima frase ripete la seconda; RI
+6 B 1 1 3 "eliche poste sotto la scocca" è inventato; "rimane fermo in piena corrente" fuori posto; ripetitivo
+7 A 0 0 4 non spiega perché il gas si illumina; finale vuoto RI
+7 B 0 0 2 "gli elettrodi invertano" è sgrammaticato e confuso; non dice che si produce luce; ultima frase senza soggetto NS
+8 A 0 1 6 semplice e chiaro, ma manca il generatore
+8 B 0 1 5.5 spiega, ma ripete la conversione tre volte; bacini intasati RI
+9 A 0 1 7 buon filo logico, un po' ripetitivo alla fine
+9 B 0 0 3 "Queste tecniche" non si riferisce a niente NS; manca il legame con la risoluzione
+10 A 0 0 2 appunti slegati; il rene non c'entra, RI
+10 B 0 1 5.5 dà un'idea generale, ma linguaggio tecnico e frase sui sensori poco chiara
+11 A 0 1 6.5 catena chiara; "verso un sistema" è vago e calore ripetuto
+11 B 0 0 4.5 corretto ma troppo vago: "sistema termodinamico" non spiega nulla
+12 A 0 1 7.5 chiaro e ordinato; ultima frase un po' ripetuta
+12 B 0 1 7 completo e corretto, ma tono da manuale e la pressione arriva alla fine
+13 A 0 0 3 "la discesa si interrompe" senza dire di cosa NS; finale tautologico RI
+13 B 0 1 7 spiega bene e in parlato; finale un po' ripetuto
+14 A 1 1 4 "sopra è meno densa": cala la pressione, non la densità; per il resto ben costruito
+14 B 1 0 2 "l'acqua si muove più velocemente sotto le ali che sopra" è capovolto; falsa anche la forza che spinge l'acqua in alto
+15 A 0 1 5 si capisce, ma l'ultima frase è una ripetizione monca RI e il cursore non è spiegato
+15 B 0 1 7 chiaro e completo; finale superfluo RI
+16 A 0 1 5.5 si capisce, ma "colpisce il proiettile" è impreciso e il finale ripete
+16 B 1 0 1.5 "La catapulta è l'immagine tipica dell'onagro" è capovolto e NS; non racconta il lancio
+17 A 0 1 4 dice la stessa cosa tre o quattro volte RI
+17 B 0 1 6.5 breve e chiaro; ultima frase RI
+18 A 0 0 4 parla di precisione ma non di come si legge l'angolo; "devia in modo preciso e stabile" vago NS
+18 B 0 1 5 corretto ma tecnico; manca l'allineamento con l'orizzonte; finale RI
+19 A 0 1 5 il meccanismo c'è, ma telegrafico; l'ultima frase è fuori posto RI
+19 B 1 1 3.5 "contando quanto tempo impiega un atomo per assorbire una onda radio" è falso; falsa anche la frequenza creata dalle onde
+20 A 1 1 5 "alimenta il carico, modificando così il valore della tensione": causa sbagliata; il resto spiega bene
+20 B 0 1 6 corretto e conciso; "Applica una tensione" ha il soggetto sbagliato
+21 A 0 0 3.5 pesante e ripetitivo; non dice cosa fa il capello; finale confuso NS
+21 B 0 1 5 "Le due temperature" mai presentate NS; si intuisce il principio
+22 A 0 0 4.5 dice cosa fa, non come; la frase sulle vibrazioni resta appesa
+22 B 0 1 5.5 lega pressione, ruote e sterzo; ma "attiva vibrazioni" sembra lo scopo
+23 A 0 1 6.5 scorrevole e chiaro; "l'ora esatta" è un po' ottimistico
+23 B 0 1 5 informazioni giuste ma slegate; l'ombra arriva solo alla fine
+24 A 0 0 3 frasi copiate e slegate; "Con questa pompa usata come premente" NS; RI
+24 B 0 0 3.5 "dinamicità indotta" ripetuta e incomprensibile NS
+25 A 0 0 2.5 ripete tre volte che il vento muove le parti; non arriva alla misura; RI
+25 B 0 1 5.5 percorso completo fino alla lettura; "lame o frecce" è goffo e ripetuto
+26 A 1 0 2 "capacità dell'onda elettromagnetica di emettere radiazione" è sbagliato; "per prevalere l'emissione" sgrammaticato
+26 B 1 0 4 "Luce e specchi concentrano il raggio": sono lenti e specchi; "invertire la popolazione" non spiegato NS; finale RI
+27 A 0 1 7 semplice e chiaro; "grazie al passo della vite" non spiegato
+27 B 0 1 5.5 inizio buono, poi "queste turbine" spuntano dal nulla NS; coda RI
+28 A 0 0 1 "Nessuna informazione specifica sullo scambio..." è un appunto di lavorazione NS; "e iniettata eparina" sgrammaticato
+28 B 0 1 5 si capisce, ma "Questo filtro" mai presentato, "riequilibrare l'acido" goffo, prima frase ripetuta in fondo RI
+29 A 1 1 3 "una molla apre la valvola": la molla la chiude; "permette il gas di uscire" sgrammaticato; sterile RI
+29 B 0 1 5.5 corretto ma manca la valvola; ultima frase ripetuta
+30 A 0 1 5.5 si capisce la portanza, ma "queste correnti" mai nominate NS; ripetitivo
+30 B 1 0 3 "vola perché è più pesante dell'aria" è un nesso capovolto; finale NS

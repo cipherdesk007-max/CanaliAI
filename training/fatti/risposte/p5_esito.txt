@@ -1,0 +1,8 @@
+a {'base': {'falsi': 30, 'spiega': 61, 'voto': 4.55}, 'maestro': {'falsi': 17, 'spiega': 55, 'voto': 4.89}}
+b {'base': {'falsi': 30, 'spiega': 64, 'voto': 4.42}, 'maestro': {'falsi': 16, 'spiega': 59, 'voto': 4.89}}
+1. falsi, differenza media -0.150, limite alto 95% -0.056 (massimo +0,10): True
+2. interi {'base': 17, 'maestro': 43} guadagnati 37 persi 11 p 0.0002: True
+3. preferiti [(50, 37), (53, 33)] [0.198, 0.0399] False
+4. rispondono non meno, tutti e due i lettori: False
+ESITO: NON PASSA
+copioni mancanti {'base': ['Perché ci viene la febbre?', 'Perché ci sono gli anni bisestili?'], 'maestro': []}

@@ -1,0 +1,60 @@
+1 A 0 1 5.5 meccanismo comprensibile ma percorso della luce confuso; RI "si possono costruire telescopi enormi"
+1 B 0 1 5 chiaro ma scarno; finale ripetuto; RI "stanno nascendo progetti"
+2 A 0 1 6.5 buona spiegazione, ordine un po' confuso (alfa prima della ionizzazione)
+2 B 0 1 6 corretto e lineare, finale vago su come si misura
+3 A 1 0 2.5 "Un campo magnetico fa ruotare una spira"; anche "continua perché il movimento non si ferma"
+3 B 1 0 2.5 "La corrente risultante è continua perché la spira cambia direzione ogni mezzo giro"; quasi tutto storia
+4 A 0 1 7.5 chiaro, completo e ordinato
+4 B 1 0 3.5 "Questo meccanismo solitamente si attiva a una frequenza minore del nodo SA": riferito al dispositivo, è inventato
+5 A 0 1 5.5 comprensibile ma generico; finale ripetuto
+5 B 1 1 4 "l'attrito viene eliminato del tutto": resta quello dell'aria; NS "Grazie a magneti speciali e correnti elettriche che si respingono"
+6 A 0 1 5 corretto ma povero; finale ripetuto
+6 B 1 1 3 "eliche poste sotto la scocca"; "In questo modo rimane fermo sul posto" fuori tema; ripetitivo
+7 A 0 0 4 non dice perché il gas si illumina; RI "Così la lampada al neon emette luce"
+7 B 1 0 2 "gli elettrodi invertano spesso la direzione": si inverte la corrente; IN "invertano" (forma sbagliata); RI finale
+8 A 0 1 5.5 essenziale, manca il generatore; finale brusco
+8 B 0 1 6 spiega bene salto e turbine, ma ripetuto; RI "I bacini si intasano"
+9 A 0 1 6.5 catena logica chiara, finale un po' ripetuto
+9 B 0 0 3 si ferma alla lunghezza d'onda; NS "Queste tecniche consentono prestazioni ancora migliori"
+10 A 0 0 2.5 non spiega nulla; NS "La risonanza differenzia la corticale e la midollare del rene"
+10 B 0 1 5.5 idea generale presente ma linguaggio tecnico e pesante
+11 A 0 1 7 semplice e completo; "verso un sistema" vago
+11 B 0 0 4.5 corretto ma non dice da dove viene il calore né come nasce l'elettricità; NS "sistema termodinamico"
+12 A 0 1 7 chiaro e ordinato, finale un po' ripetuto
+12 B 0 1 6.5 corretto ma linguaggio da manuale ("solidale al telaio", "coppia")
+13 A 0 0 3 NS "La pressione alla base controbilancia la pressione esterna", "la discesa si interrompe"; RI finale
+13 B 0 1 6.5 si capisce il principio; finale ripetuto
+14 A 1 1 4 "sopra è meno densa": cambia la pressione, non la densità dell'acqua; resto chiaro
+14 B 1 0 2 "l'acqua si muova più velocemente sotto le ali che sopra": capovolto; anche "spinge l'acqua verso l'alto"
+15 A 0 1 5 si capisce ma frase sui pesi standard ripetuta in chiusura
+15 B 0 1 7 chiaro e parlato, finale un po' ripetuto
+16 A 1 1 4 "colpisce il proiettile": il braccio lo porta nella cucchiara, non lo colpisce; resto comprensibile
+16 B 1 0 1.5 "Il fascio elastico tiene fermo il braccio": lo fa scattare; "La catapulta è l'immagine tipica dell'onagro" capovolto; non dice come lancia
+17 A 0 1 4.5 la stessa frase detta tre volte; RI "Una macchina elettro-meccanica trasforma l'energia del vento"
+17 B 0 1 6 breve e chiaro; RI "progettate per resistere"
+18 A 0 0 4 non spiega specchi e lettura; NS "devia il raggio in modo preciso e stabile"; RI finale
+18 B 0 0 4.5 dettagli giusti ma non si capisce come si allinea l'astro all'orizzonte; NS "sottraggono il moto della nave"
+19 A 0 0 4.5 appunti tecnici slegati; RI "a singolo ione ha una bassa stabilità"
+19 B 1 0 3.5 "contando quanto tempo impiega un atomo per assorbire una specifica onda radio"; anche "Questa frequenza viene creata da onde radio"
+20 A 0 1 6.5 catena completa ma lunga; non dice cosa determina la tensione
+20 B 0 1 6 corretto e compatto; "Applica una tensione" ha soggetto sbagliato
+21 A 0 0 4 definisce l'umidità, non come il capello la misura; finale confuso e ripetuto; RI "adimensionali"
+21 B 0 0 4.5 NS "Le due temperature" mai presentate; RI finale
+22 A 0 0 4.5 dice a cosa serve ma non come evita il blocco; vibrazioni slegate
+22 B 0 1 5.5 si intuisce la variazione di pressione, ma "Attiva vibrazioni" è goffo
+23 A 0 1 5.5 abbastanza chiaro sull'ombra, ma solo per mezzogiorno
+23 B 0 0 4.5 l'ombra arriva solo alla fine; NS "La differenza si risolve"
+24 A 0 0 3 elenco di dati; NS "Con questa pompa usata come premente... 20 atmosfere"
+24 B 0 0 3 non spiega aspirazione e spinta; NS "tramite la dinamicità indotta nel fluido stesso"
+25 A 0 0 2.5 stessa cosa detta tre volte, non dice come misura; RI finale
+25 B 0 1 5.5 passaggi logici ma ripetitivi e generici ("lame o frecce")
+26 A 1 0 2.5 "capacità dell'onda elettromagnetica di emettere radiazione in modo stimolato": non è l'onda a emettere; "per prevalere" sgrammaticato
+26 B 1 0 4 "Luce e specchi concentrano il raggio": sono lenti e specchi; NS "il sistema deve invertire la popolazione"; RI finale
+27 A 0 1 7 chiaro, breve e completo
+27 B 0 1 5 buon inizio, poi ripete "in serie"; NS "Questo permette a queste turbine di operare senza bisogno di essere intubate"
+28 A 0 0 1 non spiega; NS "Nessuna informazione specifica sullo scambio di elettroliti": nota di lavoro finita nel testo
+28 B 0 1 5 si capisce, ma "Questo filtro" mai presentato, "riequilibrare l'acido" goffo; finale identico all'inizio
+29 A 1 1 3.5 "una molla apre la valvola": la molla la chiude; RI "Il materiale rimane sterile"
+29 B 0 1 5.5 corretto ma manca la valvola; finale ripetuto
+30 A 0 1 5.5 si capisce il sostegno delle ali; NS "Sfruttando queste correnti" mai presentate; ripetitivo
+30 B 1 0 3 "L'aliante vola perché è più pesante dell'aria"
