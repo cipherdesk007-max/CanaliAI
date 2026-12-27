@@ -119,6 +119,12 @@ extension Giro {
         } else {
             l.senzaImmagine = scelte.indices.filter { scelte[$0].isEmpty }.map { "F\($0 + 1)" }
         }
+        // un soggetto da foto ha poche parti con un nome: se e' l'unico del video, le frasi che non lo nominano ("si deposita sulle penne") non lasciano lo schermo fermo sull'immagine di prima
+        var riempitive = Set<Int>()
+        if sog.count == 1, let s = sog.first, catalogo.creati?[s.sog.costruttore]?.via == .foto {
+            for i in scelte.indices where i > 0 && scelte[i].isEmpty { scelte[i] = [.init(nome: s.nome, parte: "insieme", parola: "", punti: 0, sicura: false, dice: "")]; riempitive.insert(i) }
+            l.senzaImmagine?.removeAll { x in riempitive.contains { "F\($0 + 1)" == x } }
+        }
         // si comincia sempre con qualcosa: il soggetto del video
         if scelte[0].isEmpty, let p = scelte.first(where: { !$0.isEmpty })?[0] {
             var o = p
@@ -142,7 +148,9 @@ extension Giro {
                 var d = c, o = colori
                 if !cambia(&o), cambia(&d) { colori = c; daCapo = true; if !comincia { tagli[tagli.count - 1] -= 1; tagli.append(1); comincia = true } }
             }
-            var mie = scelte[j].map { comp.semplice($0, frase: f.testo, sog, dopo: ultima, colori: &colori) }
+            // quelle muovono solo la camera, a meno che la frase parli di qualcosa che si deposita sul soggetto: il gas "che si libera" potrebbe essere di qualcos'altro
+            let ferme = riempitive.contains(j) && !(catalogo.parte(sog[0].sog, "insieme").map { comp.sicuri($0, frase: f.testo, di: sog[0].sog).contains("ricopre") } ?? false)
+            var mie = scelte[j].map { comp.semplice($0, frase: f.testo, sog, dopo: ultima, soloCamera: ferme, colori: &colori) }
             // un atto comincia con un'immagine: se la frase non ne ha una sua si resta su quella di prima, muovendo solo la camera
             if mie.isEmpty, comincia, let u = ultima, let (n, r) = Self.spezza(u.parte), let s = sog.first(where: { $0.nome == n })?.sog {
                 // se quella parte non si puo' inquadrare da sola, si inquadra tutto il soggetto

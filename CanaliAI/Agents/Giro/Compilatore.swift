@@ -271,7 +271,15 @@ struct Compilatore {
         for m in s.immagini { if let x = s.soggetti[String(m.parte.prefix { $0 != "." })], m.vista.ambiente == "vuoto" { usate.formUnion(catalogo.costruttori[x.costruttore]?.ambienti["vuoto"] ?? []) } }
         let luce = meglio(catalogo.luci, fra: usate)
         let d = TempiScena.stima(s).durata
-        return .init(tinta: meglio(catalogo.tinte), luce: luce.isEmpty ? meglio(catalogo.luci) : luce, ritmo: d > 43 ? "serrato" : d < 30 ? "calmo" : "normale")
+        // il colore che ricopre una foto e' quello di cui si parla: "si deposita un pigmento rosso" tingeva di verde un fenicottero
+        var tinta = meglio(catalogo.tinte)
+        if s.immagini.contains(where: { ["ricopre", "scalda"].contains($0.evento) }), s.soggetti.values.contains(where: { catalogo.creati?[$0.costruttore]?.via == .foto }) {
+            let nomi = [("ross", "rosso"), ("rosa", "rosso"), ("aranc", "arancio"), ("giall", "giallo"), ("dorat", "giallo"), ("verd", "verde"), ("blu", "ciano"), ("azzurr", "ciano"), ("viol", "viola")]
+            var conta: [String: Int] = [:]
+            for w in t { if let c = nomi.first(where: { w.hasPrefix($0.0) })?.1, catalogo.tinte[c]?.stato == "pronto" { conta[c, default: 0] += 1 } }
+            tinta = conta.max { a, b in a.value != b.value ? a.value < b.value : a.key < b.key }?.key ?? tinta
+        }
+        return .init(tinta: tinta, luce: luce.isEmpty ? meglio(catalogo.luci) : luce, ritmo: d > 43 ? "serrato" : d < 30 ? "calmo" : "normale")
     }
 }
 

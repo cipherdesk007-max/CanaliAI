@@ -27,7 +27,7 @@ struct SoggettoCreato: Codable, Hashable, Sendable {
 
     /// Quello che ogni parte sa fare dipende dalla forma, non dal nome. Stesso elenco di eventiDi in cs-creato.js: una prova li confronta.
     func eventi(_ parte: String) -> [String] {
-        if via == .foto { return parte == "insieme" ? ["propaga", "libera", "assorbe"] : ["accende", "scalda", "libera", "assorbe", "propaga"] }
+        if via == .foto { return parte == "insieme" ? ["propaga", "libera", "assorbe", "ricopre", "scalda"] : ["accende", "scalda", "libera", "assorbe", "propaga", "ricopre"] }
         let R = righe ?? []
         let molli = Scultura.fuse(R)
         if parte == "insieme" { return (molli.isEmpty ? ["separa"] : []) + (R.contains { $0.dove == "dentro" } ? ["seziona"] : []) + ["libera", "assorbe", "propaga"] }

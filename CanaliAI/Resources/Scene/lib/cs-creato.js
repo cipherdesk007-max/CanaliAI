@@ -33,7 +33,7 @@ const MOT = {
 };
 /** Che cosa sa fare ogni parte: dipende dalla forma, non dal nome. Lo stesso elenco sta in Creato.swift (una prova li confronta). */
 export function eventiDi(c, p) {
-  if (c.via === 'foto') return p === 'insieme' ? ['propaga', 'libera', 'assorbe'] : ['accende', 'scalda', 'libera', 'assorbe', 'propaga'];
+  if (c.via === 'foto') return p === 'insieme' ? ['propaga', 'libera', 'assorbe', 'ricopre', 'scalda'] : ['accende', 'scalda', 'libera', 'assorbe', 'propaga', 'ricopre'];
   const M = fuse(c.righe); if (p === 'insieme') return [...(M.size ? [] : ['separa']), ...(c.righe.some((r) => r.dove === 'dentro') ? ['seziona'] : []), 'libera', 'assorbe', 'propaga'];
   if (M.has(p)) return ['accende', 'scalda', 'libera', 'assorbe', 'propaga', 'riempie', 'svuota'];
   const f = c.righe.find((r) => r.id === p)?.forma, E = ['accende', 'scalda', 'gonfia', 'libera', 'assorbe', 'propaga'];
@@ -45,7 +45,7 @@ export function schedaDi(c) {
   return scheda({ dice: c.dice, parole: c.parole, tinta_su: 'la parte nominata', parti, piani: c.righe?.some((r) => r.dove === 'dentro') ? ['intero', 'medio', 'macro', 'sezione'] : ['intero', 'medio', 'macro'], ambienti: { vuoto: STUDI }, non_sa: ['persone'], scheda_visiva: { semplificato: [c.via === 'foto' ? 'foto vera con un rilievo aggiunto: di dietro non si vede' : 'forma semplificata, creata apposta per questo video'], fonti: [], controllata: null } });
 }
 
-const PR = ['scalda', 'gonfia', 'libera', 'assorbe', 'propaga', 'batte', 'orbita', 'scorre', 'separa', 'riempie', 'svuota'];
+const PR = ['scalda', 'gonfia', 'libera', 'assorbe', 'propaga', 'batte', 'orbita', 'scorre', 'separa', 'riempie', 'svuota', 'ricopre'];
 export const EV = { accende: (S, k, a, p) => { S.acceso = p; S.forza = k; }, seziona: (S, k) => { S.taglio = k; } };
 for (const e of PR) EV[e] = (S, k, a, p) => { S.pr[p + ' ' + e] = k; if (e === 'svuota' || e === 'riempie') for (const c of ['svuota', 'riempie']) if (c !== e) delete S.pr[p + ' ' + c]; };
 
@@ -117,8 +117,9 @@ function pulisci(m) {
 /** Quanto schiarire (o smorzare) la foto: una balena scura sul fondo nero non si vedeva. Guarda solo il soggetto. */
 function esposizione(f, m) {
   const w = 160, h = Math.max(20, Math.round((w * f.height) / f.width)), leggi = (i) => { const k = document.createElement('canvas'); k.width = w; k.height = h; const x = k.getContext('2d', { willReadFrequently: true }); x.drawImage(i, 0, 0, w, h); return x.getImageData(0, 0, w, h).data; }, a = leggi(f), b = leggi(m), L = [];
-  for (let i = 0; i < w * h; i++) if (b[i * 4] > 170) L.push((0.3 * a[i * 4] + 0.55 * a[i * 4 + 1] + 0.15 * a[i * 4 + 2]) / 255); if (L.length < 30) return { k: 1, g: 1 }; L.sort((p, q) => p - q);
-  const alto = L[(L.length * 0.92) | 0] ** 2.2, mezzo = L[(L.length * 0.5) | 0] ** 2.2, k = Math.min(3.2, Math.max(0.72, 0.5 / Math.max(0.02, alto))), g = Math.min(1, Math.max(0.55, Math.log(0.16) / Math.log(Math.min(0.9, Math.max(1e-3, mezzo * k))))); return { k, g };
+  for (let i = 0; i < w * h; i++) if (b[i * 4] > 170) L.push((0.3 * a[i * 4] + 0.55 * a[i * 4 + 1] + 0.15 * a[i * 4 + 2]) / 255); if (L.length < 30) return { k: 1, g: 1, n: 0 }; L.sort((p, q) => p - q);
+  // una foto con la foschia davanti (campana dietro un vetro) non ha neri: si toglie il velo
+  const n = Math.min(0.2, 0.85 * L[(L.length * 0.02) | 0] ** 2.2), alto = L[(L.length * 0.92) | 0] ** 2.2 - n, mezzo = Math.max(1e-3, L[(L.length * 0.5) | 0] ** 2.2 - n), k = Math.min(3.2, Math.max(0.72, 0.5 / Math.max(0.02, alto))), g = Math.min(1, Math.max(0.62, Math.log(0.16) / Math.log(Math.min(0.9, Math.max(1e-3, mezzo * k))))); return { k, g, n };
 }
 /** Foto scontornata con un rilievo: la sagoma si gonfia dal bordo verso il centro. La camera non gira mai dietro. */
 async function caricaFoto(c) {
@@ -139,16 +140,17 @@ function fotografato(ctx, c, T) {
   const g = new THREE.Group(), [bx0, by0, bx1, by1] = T.box, larg = (bx1 - bx0) * T.ar, alt = by1 - by0, k = 3.5 / Math.max(larg * 1.15, alt), PX = (u) => (u - (bx0 + bx1) / 2) * T.ar * k, PY = (v) => ((by0 + by1) / 2 - v) * k, prof = 0.2 * Math.min(larg, alt) * k + 0.12;
   const alt3 = (u, v) => { const x = clamp01(u) * (T.W - 1), y = clamp01(v) * (T.H - 1), i = Math.min(T.W - 2, x | 0), j = Math.min(T.H - 2, y | 0), a = x - i, b = y - j, q = (p, r) => T.Z[r * T.W + p]; return (q(i, j) * (1 - a) + q(i + 1, j) * a) * (1 - b) + (q(i, j + 1) * (1 - a) + q(i + 1, j + 1) * a) * b; };
   const nx = 170, ny = Math.min(260, Math.max(40, Math.round(nx * alt / larg))), geo = new THREE.PlaneGeometry(1, 1, nx, ny), p = geo.attributes.position, uv = geo.attributes.uv; for (let i = 0; i < p.count; i++) { const u = lerp(bx0, bx1, uv.getX(i)), v = lerp(by1, by0, uv.getY(i)); p.setXYZ(i, PX(u), PY(v), prof * (alt3(u, v) - 0.5)); uv.setXY(i, u, 1 - v); } geo.computeVertexNormals();
-  const U = { uF: { value: T.f }, uMk: { value: T.m }, uZo: { value: new THREE.Vector4(0.5, 0.5, 0.1, 0.1) }, uK: { value: 0 }, uTi: { value: ctx.tinta }, uOr: { value: 0 }, uLu: { value: new THREE.Vector2(T.luce.k, T.luce.g) } };
+  const U = { uF: { value: T.f }, uMk: { value: T.m }, uZo: { value: new THREE.Vector4(0.5, 0.5, 0.1, 0.1) }, uK: { value: 0 }, uTi: { value: ctx.tinta }, uOr: { value: 0 }, uLu: { value: new THREE.Vector3(T.luce.k, T.luce.g, T.luce.n) } };
   // la foto porta gia' la sua luce: il materiale ne aggiunge poca, dal bordo, come negli studi approvati
-  const mat = ctx.M({ c: '#ffffff', r: 0.62, spec: 0.35, env: 0.35, rilK: 0.5, u: U, lati: 2, glsl: `float mk=texture2D(uMk,vU).r;if(mk<.42)discard;vec3 f=texture2D(uF,vU).rgb*uLu.x;{float l0=max(1e-3,dot(f,vec3(.3,.55,.15)));f*=pow(min(l0,1.),uLu.y)/min(l0,1.);f=f/(1.+max(0.,l0-.75)*.7);}float l=dot(f,vec3(.3,.55,.15));vec2 q=(vec2(vU.x,1.-vU.y)-uZo.xy)/uZo.zw;float z=1.-smoothstep(.72,1.08,pow(pow(abs(q.x),2.6)+pow(abs(q.y),2.6),1./2.6));if(uOr>.5)z*=step(1.-uZo.y-uZo.w+2.*uZo.w*uK,vU.y)>.5?0.:1.;float a=z*(uOr>.5?1.:uK);vec3 gr=mix(vec3(l),f,.55);gr=pow(gr,vec3(.92))*1.16;col=mix(gr*(1.-.5*uK),uTi*(.16+1.5*l),a*.88);luce=col*(.30+.30*a);col*=.86;float bo=smoothstep(.42,.72,mk);col*=bo;luce*=bo;alt=.05*l;rug=.62;` }), M = maglia(geo, mat); M.userData.tinta = 'foto'; g.add(M);
+  const mat = ctx.M({ c: '#ffffff', r: 0.62, spec: 0.35, env: 0.35, rilK: 0.5, u: U, lati: 2, glsl: `float mk=texture2D(uMk,vU).r;if(mk<.42)discard;vec3 f=max(vec3(0.),texture2D(uF,vU).rgb-uLu.z)*uLu.x;{float l0=max(1e-3,dot(f,vec3(.3,.55,.15)));f*=pow(min(l0,1.),uLu.y)/min(l0,1.);f=f/(1.+max(0.,l0-.75)*.7);}float l=dot(f,vec3(.3,.55,.15));vec2 q=(vec2(vU.x,1.-vU.y)-uZo.xy)/uZo.zw;float z=1.-smoothstep(.72,1.08,pow(pow(abs(q.x),2.6)+pow(abs(q.y),2.6),1./2.6));if(uOr>1.5)z=1.;if(uOr>.5&&uOr<2.5){float su=1.-uZo.y-uZo.w,li=su+2.1*uZo.w*uK+.03*(vn(vP*4.)-.5);z*=smoothstep(li+.02,li-.02,vU.y);}float a=z*(uOr>.5&&uOr<2.5?step(.001,uK):uK);vec3 gr=mix(vec3(l),f,.55);gr=pow(gr,vec3(.92))*1.16;col=mix(gr*(1.-.5*uK),uTi*(.04+1.05*l)+.10*l*l,a*.84);luce=col*(.30+.12*a);col*=.86;float bo=smoothstep(.42,.72,mk);col*=bo;luce*=bo;alt=.05*l;rug=.62;` }), M = maglia(geo, mat); M.userData.tinta = 'foto'; g.add(M);
   const Z = Object.fromEntries(c.parti.map((q) => [q.id, c.foto.zone?.[q.id] || [bx0, by0, bx1, by1]])), box = (q) => { const z = Z[q] || [bx0, by0, bx1, by1]; return new THREE.Box3(V(PX(z[0]), PY(z[3]), -prof * 0.5), V(PX(z[2]), PY(z[1]), prof * 0.5)); }, passo = processi(ctx, g), cent = (z) => [(z[0] + z[2]) / 2, (z[1] + z[3]) / 2];
   return {
     gruppo: g, triangoli: nx * ny * 2, tinte: Object.fromEntries(['insieme', ...c.parti.map((q) => q.id)].map((q) => [q, ['foto']])),
-    posa(S, t) { const sc = Object.entries(S.pr).find(([q, v]) => q.endsWith('scalda') && v > 0.001), id = sc ? sc[0].split(' ')[0] : S.acceso, z = Z[id]; U.uK.value = z ? (sc ? sc[1] : S.forza) : 0; if (z) { const [x, y] = cent(z); U.uZo.value.set(x, y, Math.max(0.03, (z[2] - z[0]) / 2), Math.max(0.03, (z[3] - z[1]) / 2)); } passo(S, box, t); },
+    posa(S, t) { // ricopre: il colore sale dal basso e resta; scalda: prende tutta la zona insieme. Sull'intero vale la sagoma, senza bordo ovale
+      const sc = Object.entries(S.pr).filter(([q, v]) => /(scalda|ricopre)$/.test(q) && v > 0.001).at(-1), id = sc ? sc[0].split(' ')[0] : S.acceso, z = Z[id] || (id === 'insieme' ? [bx0, by0, bx1, by1] : null), tutto = id === 'insieme'; U.uOr.value = sc?.[0].endsWith('ricopre') ? (tutto ? 2 : 1) : tutto ? 3 : 0; U.uK.value = z ? (sc ? sc[1] : S.forza) : 0; if (z) { const [x, y] = cent(z); U.uZo.value.set(x, y, Math.max(0.03, (z[2] - z[0]) / 2), Math.max(0.03, (z[3] - z[1]) / 2)); } passo(S, box, t); },
     scatola: (q) => { const b = box(q); if (q === 'insieme') return b; const s = b.getSize(V()), m = b.getCenter(V()); return new THREE.Box3().setFromCenterAndSize(m, V(Math.max(s.x, 0.7), Math.max(s.y, 0.7), prof)); }, centraSu: (q) => (q === 'insieme' ? null : undefined),
-    ancora(q) { const z = Z[q] || [bx0, by0, bx1, by1], [x, y] = cent(z); return V(PX(x), PY(y), prof * (alt3(x, y) - 0.5) + 0.02); }, giri: [-17, 17],
-    vista({ parte, piano, lato }) { const az = { davanti: 2, tre_quarti: 9, fianco: 13, dietro: -13, alto: 6, basso: -6 }[lato], el = { alto: 9, basso: -7 }[lato] ?? 2; const r = parte === 'insieme' ? { intero: [0.92, 0.72], medio: [1.05, 0.84] }[piano] : null; return { az, el, ...(r ? { riempie: r } : {}) }; }, luci: { k: 0.7, env: 0.7 }, libera() { T.f.dispose(); T.m.dispose(); },
+    ancora(q) { const z = Z[q] || [bx0, by0, bx1, by1], [x, y] = cent(z); return V(PX(x), PY(y), prof * (alt3(x, y) - 0.5) + 0.02); }, giri: [-17, 17], lontano: 1.34,
+    vista({ parte, piano, lato }) { const az = { davanti: 2, tre_quarti: 9, fianco: 13, dietro: -13, alto: 6, basso: -6 }[lato], el = { alto: 9, basso: -7 }[lato] ?? 2; const r = parte === 'insieme' ? { intero: [0.92, 0.72], medio: [0.94, 0.84] }[piano] : null; return { az, el, ...(r ? { riempie: r } : {}) }; }, luci: { k: 0.7, env: 0.7 }, libera() { T.f.dispose(); T.m.dispose(); },
   };
 }
 

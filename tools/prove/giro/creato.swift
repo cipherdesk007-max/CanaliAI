@@ -44,6 +44,7 @@ func provaCreato() async {
     ok("parti nella foto: niente doppioni, stesso riquadro con due nomi, tutto o niente", p.map(\.nome) == ["ruota davanti", "sella"], "\(p)")
     ok("parti nella foto: un riquadro minuscolo non vale (vero: gli occhi del ragno messi sull'addome)", FotoCreata.leggiParti("[{\"bbox_2d\": [288, 24, 720, 474], \"label\": \"addome\"}, {\"bbox_2d\": [418, 224, 484, 264], \"label\": \"occhi\"}]", cosa: "ragno", griglia: g).map(\.nome) == ["addome"])
     ok("parti nella foto: fuori dalla sagoma non valgono", FotoCreata.leggiParti(j, cosa: "bicicletta", griglia: g.map { _ in 0 }).isEmpty)
+    ok("foto: un pezzo della cosa non e' la cosa", FotoCreata.pezzo("fiore di cactus", di: ["cactus"]) && FotoCreata.pezzo("Coda di balena", di: ["balena"]) && !FotoCreata.pezzo("pianta di cactus", di: ["cactus"]) && !FotoCreata.pezzo("balena", di: ["balena"]) && !FotoCreata.pezzo("fiore di loto", di: ["fiore di loto"]) && !FotoCreata.pezzo("gatto delle nevi", di: ["gatto"]))
     func chi(_ r: String) -> (ok: Bool, nome: String, forte: Bool) { FotoCreata.risposta(r, cosa: "ape", altri: []) }     // le prime tre sono risposte vere del 4B
     ok("chi guarda: servono due SI, e la cosa da sola vale di piu'", chi("Ape  \nSI  \nSI").ok && chi("Ape  \nSI  \nSI").forte && chi("1. Ape e fiore  \n2. SI  \n3. SI").ok && !chi("1. Ape e fiore  \n2. SI  \n3. SI").forte && !chi("Girasole  \nNO  \nSI").ok && !chi("").ok && !chi("SI").ok)
     ok("chi guarda: con una persona nella foto no (risposta vera del 4B)", !chi("1. Ape  \n2. SI  \n3. SI  \n4. SI").ok && chi("1. Ape  \n2. SI  \n3. SI  \n4. NO").ok && !chi("1. Ape  \n2. NO  \n3. SI  \n4. SI").ok)
@@ -110,6 +111,18 @@ func provaCreato() async {
         var senza = sc; senza.creati = nil; ok("controllo: senza i dati no", c.controlla(senza).contains { $0.blocca })
         ok("scena: andata e ritorno", (try? sc.json()).flatMap { try? JSONDecoder().decode(Scena.self, from: $0) }?.creati == sc.creati)
     } else { ok("scena col soggetto creato", false) }
+
+    // copione vero del 4B sul fenicottero: le frasi che non lo nominano non lasciano lo schermo fermo, il pigmento lo ricopre e il colore e' quello detto
+    do {
+        let fen = FotoCreata.soggetto("fenicottero", Scontorno(immagine: bianca, maschera: bianca, area: 0.3, bordi: 0, unico: 1, lato: 900), parti: [("testa", [0.6, 0.6, 0.9, 0.9])], credito: cred, altre: ["Phoenicopteridae"]), K = vero.con([fen.chiave: fen])
+        var l = Giro.Lavoro(id: "fen", seme: 8, domanda: "Perche' i fenicotteri sono rosa?", fonti: [])
+        l.frasi = ["Perché i fenicotteri rosa hanno quel colore unico?", "Mangiano gamberi, alghe e altri cibi ricchi di betacarotene.", "Il betacarotene è un pigmento di colore rosso-arancione.", "Questo pigmento si deposita sulle penne mentre queste stanno crescendo.", "Le penne ricoperte dal pigmento rosso appaiono rosa agli occhi.", "I fenicotteri sono rosa perché il pigmento si deposita sulle loro penne."].map { FraseDetta(testo: $0, citate: []) }
+        let G = Giro(catalogo: K, controllo: ControlloScena(catalogo: K), chiedi: { _, _, _, _ in "" })
+        try await G.immagini(&l)
+        ok("fenicottero: il pigmento che si deposita lo ricopre", l.scena?.frasi[3].immagini.contains { $0.evento == "ricopre" } == true, "\(l.scena?.immagini.map(\.evento) ?? [])")
+        ok("fenicottero: rosso, non verde", l.scena?.aspetto.tinta == "rosso", l.scena?.aspetto.tinta ?? "-")
+        ok("fenicottero: \"mangiano gamberi\" non fa mangiare niente al soggetto", l.scena?.frasi[1].immagini.allSatisfy { ["avvicina", "allontana", "sorvola"].contains($0.evento) } == true)
+    } catch { ok("fenicottero", false, "\(error)") }
 
     // la catena, con un modello finto
     final class Dette: @unchecked Sendable { var v: [String] = [] }

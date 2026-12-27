@@ -84,7 +84,15 @@ struct FotoCreata: Sendable {
         let si = l.dropFirst().prefix(2).filter { Scultura.piatto($0).hasPrefix("si") }.count
         // Vision cerca gia' volti e corpi: questa e' la seconda rete, per il suonatore dietro la tromba e il macchinista nella cabina
         let gente = l.count > 3 && Scultura.piatto(l[3]).hasPrefix("si")
-        return (l.count >= 3 && si >= 2 && !gente, nome, !n.contains("e") && n.contains { x in voluti.contains { Catalogo.nomina($0, x) } })
+        return (l.count >= 3 && si >= 2 && !gente && !pezzo(nome, di: [cosa] + altri), nome, !n.contains("e") && n.contains { x in voluti.contains { Catalogo.nomina($0, x) } })
+    }
+    /// "fiore di cactus", "coda di balena": un pezzo della cosa, o un'altra cosa fatta da lei, non e' la cosa. VISTO: alla domanda sulle spine del cactus si vedeva un fiore senza una spina.
+    static func pezzo(_ nome: String, di nomi: [String]) -> Bool {
+        let w = Scultura.piatto(nome).split(separator: " ").map(String.init)
+        guard let k = w.firstIndex(where: { ["di", "del", "dello", "della", "dell", "dei", "degli", "delle"].contains($0) }), k > 0, k + 1 < w.count else { return false }
+        let interi = ["pianta", "albero", "esemplare", "gruppo", "coppia", "paio", "foto", "immagine", "tipo", "specie", "corpo", "modello"]
+        func nomina(_ x: ArraySlice<String>) -> Bool { nomi.contains { n in let v = Scultura.piatto(n).split(separator: " ").map(String.init); return v.first.map { a in x.contains { $0.count > 2 && Catalogo.nomina($0, a) } } ?? false } }
+        return !interi.contains(w[0]) && !nomina(w[..<k]) && nomina(w[(k + 1)...])
     }
     /// Per la figura finita, scolpita o da foto: senza dire che cosa dovrebbe essere. Chiedendo "e' una lampadina?" il modello diceva SI a una ciambella; cosi' ha risposto "ciambella".
     static let domandaCieca = "Che cosa si vede in questa immagine? Rispondi solo col nome della cosa in italiano, una o due parole."
