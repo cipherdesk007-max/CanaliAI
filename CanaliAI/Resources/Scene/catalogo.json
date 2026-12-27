@@ -1,6 +1,6 @@
 {
  "versione": 1,
- "impronta": "fd9e8caa5ea53d5d",
+ "impronta": "5a8083705b77ffe7",
  "piani": {
   "intero": {
    "copre": 0.25
@@ -9531,6 +9531,8 @@
    "nuvola": "nuvola",
    "nuvole": "nuvola",
    "cloud": "nuvola",
+   "nube": "nuvola",
+   "nubi": "nuvola",
    "satellite": "satellite",
    "satelliti": "satellite",
    "foto": "foto",
@@ -9642,7 +9644,107 @@
    "elezione": "urna",
    "elezioni": "urna",
    "referendum": "urna",
-   "urna": "urna"
+   "urna": "urna",
+   "roccia": "roccia",
+   "rocce": "roccia",
+   "sasso": "roccia",
+   "sassi": "roccia",
+   "pietra": "roccia",
+   "pietre": "roccia",
+   "masso": "roccia",
+   "massi": "roccia",
+   "minerale": "roccia",
+   "minerali": "roccia",
+   "meteorite": "roccia",
+   "meteoriti": "roccia",
+   "asteroide": "roccia",
+   "asteroidi": "roccia",
+   "diamante": "gemma",
+   "diamanti": "gemma",
+   "cristallo": "gemma",
+   "cristalli": "gemma",
+   "gemma": "gemma",
+   "gemme": "gemma",
+   "acqua": "goccia",
+   "goccia": "goccia",
+   "gocce": "goccia",
+   "liquido": "goccia",
+   "liquidi": "goccia",
+   "pioggia": "goccia",
+   "sangue": "goccia",
+   "sudore": "goccia",
+   "umidita": "goccia",
+   "terreno": "terreno",
+   "terreni": "terreno",
+   "suolo": "terreno",
+   "faglia": "placca",
+   "faglie": "placca",
+   "terremoto": "placca",
+   "terremoti": "placca",
+   "sisma": "placca",
+   "sismi": "placca",
+   "montagna": "montagna",
+   "montagne": "montagna",
+   "monte": "montagna",
+   "monti": "montagna",
+   "vulcano": "vulcano",
+   "vulcani": "vulcano",
+   "fuoco": "fiamma",
+   "fiamma": "fiamma",
+   "fiamme": "fiamma",
+   "combustione": "fiamma",
+   "incendio": "fiamma",
+   "sole": "sole",
+   "luna": "luna",
+   "albero": "albero",
+   "alberi": "albero",
+   "foglia": "foglia",
+   "foglie": "foglia",
+   "neve": "fiocco",
+   "ghiaccio": "fiocco",
+   "fiocco": "fiocco",
+   "fiocchi": "fiocco",
+   "gelo": "fiocco",
+   "temperatura": "termometro",
+   "temperature": "termometro",
+   "calore": "termometro",
+   "febbre": "termometro",
+   "termometro": "termometro",
+   "candela": "candela",
+   "candele": "candela",
+   "nave": "nave",
+   "navi": "nave",
+   "barca": "nave",
+   "barche": "nave",
+   "osso": "osso",
+   "ossa": "osso",
+   "cuore": "cuore",
+   "cuori": "cuore",
+   "molecola": "molecola",
+   "molecole": "molecola",
+   "ossigeno": "molecola",
+   "anidride": "molecola",
+   "idrogeno": "molecola",
+   "azoto": "molecola",
+   "glucosio": "molecola",
+   "zucchero": "molecola",
+   "zuccheri": "molecola",
+   "proteina": "molecola",
+   "proteine": "molecola",
+   "atomo": "atomo",
+   "atomi": "atomo",
+   "elettrone": "atomo",
+   "elettroni": "atomo",
+   "cellula": "cellula",
+   "cellule": "cellula",
+   "fulmine": "fulmine",
+   "fulmini": "fulmine",
+   "elettricita": "fulmine",
+   "saetta": "fulmine",
+   "calamita": "calamita",
+   "calamite": "calamita",
+   "magnete": "calamita",
+   "magneti": "calamita"
   },
   "dubbie": {
    "virus": [
@@ -9980,6 +10082,70 @@
      "oggetto": "globo"
     }
    ],
+   "placca": [
+    {
+     "re": "tettonic",
+     "oggetto": "placca"
+    },
+    {
+     "campo": "terra",
+     "oggetto": "placca"
+    }
+   ],
+   "placche": [
+    {
+     "re": "tettonic",
+     "oggetto": "placca"
+    },
+    {
+     "campo": "terra",
+     "oggetto": "placca"
+    }
+   ],
+   "crosta": [
+    {
+     "re": "terrestre",
+     "oggetto": "terreno"
+    },
+    {
+     "campo": "terra",
+     "oggetto": "terreno"
+    }
+   ],
+   "superficie": [
+    {
+     "re": "acqua|mare|pelle|foglia|lago"
+    },
+    {
+     "re": "terrestre|della terra",
+     "oggetto": "terreno"
+    },
+    {
+     "campo": "terra",
+     "oggetto": "terreno"
+    }
+   ],
+   "zucchero": [
+    {
+     "re": "sangue|glucosio",
+     "oggetto": "molecola"
+    }
+   ],
+   "zuccheri": [],
+   "sole": [
+    {
+     "re": "^sole$",
+     "oggetto": "sole"
+    }
+   ],
+   "monte": [],
+   "monti": [],
+   "osso": [
+    {
+     "re": "^osso( di| della| lungo|$)",
+     "oggetto": "osso"
+    }
+   ],
    "servizio": [],
    "modello": [],
    "campo": [],
@@ -10084,6 +10250,30 @@
    ]
   },
   "campi": {
+   "terra": [
+    "terremoto",
+    "terremoti",
+    "faglia",
+    "faglie",
+    "crosta",
+    "placca",
+    "placche",
+    "tettonica",
+    "tettoniche",
+    "mantello",
+    "vulcano",
+    "vulcani",
+    "sisma",
+    "roccia",
+    "rocce",
+    "magma",
+    "lava",
+    "erosione",
+    "minerale",
+    "minerali",
+    "terreno",
+    "suolo"
+   ],
    "rete": [
     "router",
     "modem",
@@ -10207,7 +10397,7 @@
    "finlandia",
    "irlanda"
   ],
-  "cambia": "^(sito|siti) (archeolog|storic|di )|^letter[ae] (dell'alfabeto|maiuscol|minuscol)|^caten[ae] (montuos|aliment|di montagn|di negozi)|^cas[ae] (editric|discograf|automobil)|^lent[ei] a contatto|^cervello elettronico|^mondo del|^libr[oi] paga|^muro del suono|^satellit[ei] natural|^documento storico|^satellite di giove|^ricerca scientific|^scud[oi] termic|^battaglia naval|^parol[ae] chiave|^porta logica|^file indiana|^scala|^corona solare|^caten[ae] di montaggio|^regn[oi] (animale|vegetale|minerale)|^cartell[ae] clinic|^indirizzo (di studi|politic)|^cors[ao]|^prodott[oi] (di|scalare|vettoriale)|^foto di gruppo|^pagin[ae] di storia",
+  "cambia": "^(sito|siti) (archeolog|storic|di )|^letter[ae] (dell'alfabeto|maiuscol|minuscol)|^caten[ae] (montuos|aliment|di montagn|di negozi)|^cas[ae] (editric|discograf|automobil)|^lent[ei] a contatto|^cervello elettronico|^mondo del|^libr[oi] paga|^muro del suono|^satellit[ei] natural|^documento storico|^satellite di giove|^ricerca scientific|^scud[oi] termic|^battaglia naval|^parol[ae] chiave|^porta logica|^file indiana|^scala|^corona solare|^caten[ae] di montaggio|^regn[oi] (animale|vegetale|minerale)|^cartell[ae] clinic|^indirizzo (di studi|politic)|^cors[ao]|^prodott[oi] (di|scalare|vettoriale)|^foto di gruppo|^pagin[ae] di storia|^cellul[ae] (solar|fotovolt|telefon)|^cuore (dell|del|di )|^fuoco amico|^sangue freddo|^acqua di colonia",
   "dice": {
    "telefono": "un telefono cellulare",
    "computer": "un computer portatile",
@@ -10273,7 +10463,30 @@
    "password": "una casella con gli asterischi",
    "percento": "il segno di percento",
    "muro": "un muro di mattoni",
-   "urna": "un'urna per votare"
+   "urna": "un'urna per votare",
+   "albero": "un albero",
+   "atomo": "un atomo",
+   "calamita": "una calamita",
+   "candela": "una candela accesa",
+   "cellula": "una cellula",
+   "cuore": "un cuore",
+   "fiamma": "una fiamma",
+   "fiocco": "un fiocco di neve",
+   "foglia": "una foglia",
+   "fulmine": "un fulmine",
+   "gemma": "una pietra preziosa",
+   "goccia": "una goccia d'acqua",
+   "luna": "la Luna",
+   "molecola": "una molecola",
+   "montagna": "una montagna",
+   "nave": "una nave",
+   "osso": "un osso",
+   "placca": "due placche della crosta terrestre",
+   "roccia": "una roccia",
+   "sole": "il Sole",
+   "termometro": "un termometro",
+   "terreno": "gli strati del terreno",
+   "vulcano": "un vulcano"
   }
  }
 }

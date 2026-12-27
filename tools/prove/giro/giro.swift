@@ -29,7 +29,7 @@ Dal buco esce anche l'umidità, e il vetro si appanna meno. | 6
 Il buco tiene quella di mezzo di riserva, se la lastra esterna si rompe. | 5
 """
 let D = "Perché il finestrino dell'aereo ha un buco?"
-func giro(_ f: Finto, ignote: Set<String> = []) -> Giro { var g = Giro(catalogo: catalogo, controllo: controllo, chiedi: { a, _, p, c in await f.rispondi(a, p, c) }); g.ignote = { Set($0).intersection(ignote) }; return g }
+func giro(_ f: Finto, ignote: Set<String> = []) -> Giro { var g = Giro(catalogo: catalogo, controllo: controllo, chiedi: { a, _, p, c in await f.rispondi(a, p, c) }); g.ignote = { Set($0).intersection(ignote) }; g.daSolo = true; return g }
 func lavoro(_ d: String = D, _ fonti: [Giro.Fonte] = fontiFinestrino) -> Giro.Lavoro { .init(id: "prova-1", seme: 7, domanda: d, fonti: fonti) }
 let risposteBase = ["Porta": ["4", "SÌ"], "Spiegatore": [catena]]
 func prova(_ c: [String: [String]], _ l: Giro.Lavoro = lavoro(), ignote: Set<String> = []) async -> (Result<Giro.Lavoro, ErroreGiro>, Finto) {
@@ -108,6 +108,16 @@ func provaGiro() async {
     ok("le parole della fonte non si cercano", Frasi.daCercare("La clorofilla menomasse Rossi le foglie.", fonte: "le clorofille della foglia") == ["menomasse"], "\(Frasi.daCercare("La clorofilla menomasse Rossi le foglie.", fonte: "le clorofille della foglia"))")
     ok("da sola non si capisce", Frasi.senzaSenso("Questa osservazione dimostra che il ghiaccio galleggia.", prima: "Il ghiaccio è leggero.") && Frasi.senzaSenso("Il buco serve a far passare la", prima: "x") && Frasi.senzaSenso("Quello esce dal vetro piano piano.", prima: nil)
         && !Frasi.senzaSenso("Questa differenza preme sul finestrino, che ha due lastre.", prima: "Fuori l'aria spinge poco, dentro tanto.") && Frasi.senzaSenso("Questa differenza preme sul finestrino.", prima: "Il vetro è spesso.", dopoTaglio: true))
+    // chi lo fa, che cos'e', di che cosa si parla
+    for (x, prima, no) in [("Si uniscono tra loro formando fiocchi enormi.", "Il vapore incontra impurità nell'aria e inizia a cristallizzare.", true), ("Si uniscono tra loro formando fiocchi enormi.", "I cristalli incontrano altri cristalli.", false), ("Secondo loro la fine fu causata dai vulcani.", "Un asteroide ha colpito la Terra.", true),
+                           ("Si forma quindi un canale carico.", "Le cariche si separano.", false), ("Si pensa che nascano a grande profondità.", "Il carbonio diventa diamante.", false), ("Catturano la luce con le foglie.", "Usano il sole per crescere.", false), ("Usano la luce per crescere.", "Perché le piante hanno bisogno di luce?", false),
+                           ("Deve crescere per vivere bene.", "Perché i serpenti cambiano pelle?", true), ("Il sole e la luna girano.", "Perché?", false), ("Succede quando fa freddo.", "Perché?", false), ("Vulcano è un'isola.", "Dove?", false), ("Girano insieme per ore.", "Il sole e la luna si vedono.", false)] {
+        ok("soggetto \(no ? "che manca" : "chiaro"): \(x)", Frasi.senzaSoggetto(x, prima: prima) == no)
+    }
+    ok("mai nominata", Frasi.maiNominata("Questa arteria porta sangue al cervello.", prime: ["Perché ci fa male la testa?", "I vasi del palato si stringono."]) == "arteria" && Frasi.maiNominata("Questa arteria porta sangue al cervello.", prime: ["Un'arteria del palato si allarga."]) == nil
+        && Frasi.maiNominata("Questo fenomeno dura poco.", prime: ["x"]) == nil && Frasi.maiNominata("Questi animali dormono.", prime: ["Gli orsi mangiano."]) == nil && Frasi.maiNominata("Questo permette di volare.", prime: ["x"]) == nil && Frasi.maiNominata("Questa contrazione scalda.", prime: ["I muscoli si muovono."]) == nil)
+    for x in ["Riscrivi tutte le frasi con parole semplici.", "Nessuna informazione specifica su come nasce il vento.", "La fonte dice che il ghiaccio galleggia.", "Secondo il testo le api volano.", "Non è specificato quanto dura.", "Non ci sono informazioni sul colore."] { ok("parla del compito: \(x)", Frasi.parlaDelCompito(x)) }
+    for x in ["La fonte di calore scalda l'acqua.", "Il Sole è la fonte dell'energia.", "La voce cambia quando cresciamo.", "Il cervello riceve informazioni dagli occhi.", "Le frasi lunghe stancano chi ascolta.", "Il testo del DNA è scritto con quattro lettere."] { ok("parla della cosa: \(x)", !Frasi.parlaDelCompito(x)) }
     ok("subito dopo la domanda: quale forza?", Frasi.senzaSenso("Tale forza produce effetti giganteschi.", prima: "Perché si formano le maree?") && !Frasi.senzaSenso("Quel buco serve all'aria.", prima: D))
     ok("nomi: mare non e' marte, luna non e' lungo", !Catalogo.nomina("mare", "marte") && !Catalogo.nomina("mare", "marea") && !Catalogo.nomina("luna", "lungo") && !Catalogo.nomina("sole", "solo") && !Catalogo.nomina("apre", "aprile") && [("foglia", "foglie"), ("occhio", "occhi"), ("batterio", "batteri"), ("gira", "girano"), ("crateri", "cratere"), ("sudiamo", "sudore"), ("neve", "nevi")].allSatisfy { Catalogo.nomina($0.0, $0.1) && Catalogo.nomina($0.1, $0.0) })
     ok("un'ipotesi negata non e' un'ipotesi", !Giro.troppoSicura("La marea torna due volte al giorno.", "La marea torna due volte al giorno e non una, come potrebbe suggerire un'analisi superficiale.") && Giro.troppoSicura("Il buco serve all'aria.", "Il buco forse serve all'aria."))
@@ -152,10 +162,31 @@ func provaGiro() async {
     // 5. porta sulle domande: isolata, non definitiva, decide la persona
     let falsa = lavoro("Perché il finestrino cambia colore quando dorme il pilota?")
     let (p1, fp1) = await prova(["Porta": ["0"]], falsa), dopo = await fp1.chieste.map(\.0)
-    if case .failure(.nonConferma(let n)) = p1 { ok("premessa senza conferma: si legge la frase trovata", n.testo.contains("non trovo conferma") && n.frase != nil && dopo == ["Porta"], n.testo) } else { ok("premessa senza conferma", false, senza(p1)) }
+    if case .failure(.nonConferma(let n)) = p1 { ok("premessa senza conferma: si legge la frase trovata", n.testo.contains("non trovo conferma") && n.frase != nil && dopo == ["Porta", "Porta"], n.testo) } else { ok("premessa senza conferma", false, senza(p1)) }
     let (p2, _) = await prova(["Porta": ["4", "NON LO DICE"]])
     if case .failure(.nonConferma(let n)) = p2 { ok("frase che non conferma", n.frase == fontiFinestrino[3].testo) } else { ok("frase che non conferma", false) }
     var forzato = lavoro(); forzato.forzata = true
+    // una frase scelta male non basta a fermare: le altre che nominano tutta la premessa si guardano comunque
+    func fatto(_ t: String, _ v: String = "X") -> Grounding.Fact { .init(title: v, text: t, article: 0, index: 0, url: "u") }
+    func porta(_ d: String, _ f: [Grounding.Fact], _ r: @escaping @Sendable (String) -> String) async -> Porta.Esito? { try? await Porta.controlla(d, f, chiedi: { _, _, p, _ in r(p) }) }
+    let letargo = [fatto("L'ibernazione è uno stato di quiescenza."), fatto("Fra gli animali che vanno in letargo ci sono gli orsi e i ghiri.")]
+    ok("porta: la frase giusta si guarda anche se il modello non la sceglie", await porta("Perché gli orsi vanno in letargo?", letargo) { $0.contains("Rispondi solo con un numero") ? "0" : $0.contains("luogo comune") ? "VERA" : $0.contains("ghiri") ? "SÌ" : "NO" } == .passa)
+    if case .nonConferma? = await porta("Perché gli orsi vanno in letargo?", letargo, { $0.contains("Rispondi solo con un numero") ? "0" : "NON LO DICE" }) { ok("porta: se nessuna conferma si ferma", true) } else { ok("porta: se nessuna conferma si ferma", false) }
+    if case .nonConferma(_, let f, _)? = await porta("Perché gli struzzi nascondono la testa sotto la sabbia?", [fatto("È una leggenda che gli struzzi nascondano la testa sotto la sabbia.")], { _ in "1 SÌ" }) { ok("porta: una leggenda ferma sempre", f?.contains("leggenda") == true) } else { ok("porta: una leggenda ferma sempre", false) }
+    // il soggetto sta in un'altra frase della stessa pagina: le due si leggono insieme
+    let bruno = [fatto("L'orso bruno è un mammifero diffuso in Asia.", "Ursus arctos"), fatto("Durante l'inverno cade in letargo.", "Ursus arctos")]
+    ok("porta: il soggetto dalla stessa pagina", Porta.dice("gli orsi vanno in letargo", bruno[1], pagina: bruno) && !Porta.dice("gli orsi vanno in letargo", bruno[1])
+        && Porta.colSoggetto("gli orsi vanno in letargo", bruno[1], bruno) == "L'orso bruno è un mammifero diffuso in Asia. Durante l'inverno cade in letargo." && Porta.colSoggetto("gli orsi vanno in letargo", letargo[1], letargo) == letargo[1].text)
+    ok("porta: dalle pagine lette arrivano soggetto e frase insieme", Porta.perLaPremessa("Perché gli orsi vanno in letargo?", fra: bruno).map(\.text) == bruno.map(\.text))
+    let nega = [fatto("Gli orsi neri asiatici non vanno in letargo quasi mai."), fatto("Gli orsi bruni vanno in letargo.")]
+    ok("porta: chi afferma prima di chi nega, ma si leggono tutti e due", Porta.candidate("gli orsi vanno in letargo", nega, pagina: nega).map(\.text) == [nega[1].text, nega[0].text] && Porta.perLaPremessa("Perché gli orsi vanno in letargo?", fra: nega).map(\.text) == [nega[1].text, nega[0].text])
+    // nessuna frase sola la dice, tutte insieme si': servono due si', sui fatti e su quello che si sa. Uno solo non basta
+    let eco = [fatto("L'eco è la riflessione di onde sonore contro un ostacolo.", "Eco"), fatto("Il suono torna indietro con un certo ritardo.", "Eco")]
+    for (fatti, sapere, passa) in [("SÌ", "VERA", true), ("SÌ", "FALSA", false), ("NON SI SA", "VERA", false), ("NO", "VERA", false), ("SÌ", "", false)] {
+        let e = await porta("Perché l'eco ripete la voce?", eco) { $0.contains("solo con un numero") ? "0" : $0.contains("Mettendo insieme") ? fatti : $0.contains("luogo comune") ? sapere : "NON LO DICE" }
+        ok("porta: fatti insieme \(fatti), sapere \(sapere)", (e == .passa) == passa, "\(String(describing: e))")
+    }
+    ok("porta: la premessa intera, non un pezzo", Porta.dice("gli orsi vanno in letargo", letargo[1]) && !Porta.dice("gli orsi vanno in letargo", letargo[0]) && Porta.dice("gli orsi vanno in letargo", fatto("Alcuni orsi dormono tutto l'inverno.", "Letargo")))
     let (p3, fp3) = await prova(["Autore": [frasiBuone]], forzato), q3 = await fp3.quante("Porta")
     ok("vai avanti lo stesso: il video si fa, il pilota no", testi(p3).count == 7 && q3 == 0 && (try? p3.get().dubbi?.isEmpty) == true && (try? p3.get().tutteProvate) == false, senza(p3))
     ok("sudiamo e' la voce Sudorazione", Porta.esiste("sudiamo", [.init(title: "Sudorazione", text: "x", article: 0, index: 0, url: "")]) && !Porta.esiste("i topi amano il formaggio", [.init(title: "Topo", text: "x", article: 0, index: 0, url: "")]))

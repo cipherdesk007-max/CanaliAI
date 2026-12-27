@@ -122,7 +122,7 @@ struct CreatoRiga: View {
         VStack(alignment: .leading, spacing: 8) {
             if creato.via == .schema {
                 Label("Schema: blocchi coi nomi delle tue frasi", systemImage: "square.stack.3d.up").font(.subheadline)
-                Text(visto ? "Hai detto che va bene." : "La domanda parla di una cosa che non ha una forma. Guarda le figure: ognuna dice quello che dice la sua frase? Finche' non dici che va bene, il pilota automatico non pubblica questo video.").font(.footnote).foregroundStyle(.secondary)
+                Text(visto ? "Hai detto che va bene." : "Dove non ho una figura vera che faccia vedere quello che dice la frase, lo dice uno schema. Guarda le figure: ognuna dice quello che dice la sua frase? Finche' non dici che va bene, il pilota automatico non pubblica questo video.").font(.footnote).foregroundStyle(.secondary)
                 if !visto { Button("Va bene") { store.approvaCreati(projectId) }.buttonStyle(.borderedProminent).font(.footnote) }
             } else {
                 soggetto
@@ -161,8 +161,8 @@ struct OggettoRiga: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Label("\(oggetto.nome.prefix(1).uppercased() + oggetto.nome.dropFirst()): \(oggetto.simile != nil ? "ho usato un oggetto che avevo gia'" : oggetto.foto != nil ? "da una foto libera" : "fatto dall'AI pezzo per pezzo")", systemImage: "cube").font(.footnote)
-            if let c = oggetto.foto?.credito, let u = URL(string: c.pagina) { Link("Foto di \(c.autore), \(c.licenza)", destination: u).font(.caption) }
+            Label("\(oggetto.nome.prefix(1).uppercased() + oggetto.nome.dropFirst()): \(oggetto.simile != nil ? "ho usato un oggetto che avevo gia'" : oggetto.foto != nil ? "da una foto libera" : "da un modello 3D libero")", systemImage: "cube").font(.footnote)
+            if let c = oggetto.modello?.credito ?? oggetto.foto?.credito, let u = URL(string: c.pagina) { Link("\(oggetto.modello != nil ? "Modello" : "Foto") di \(c.autore), \(c.licenza)", destination: u).font(.caption) }
             HStack {
                 Button("Rifallo") { Task { await store.rifaiOggetto(projectId, oggetto.nome) } }
                 Button("Solo la scritta") { Task { await store.togliOggetto(projectId, oggetto.nome) } }

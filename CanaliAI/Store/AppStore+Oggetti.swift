@@ -6,9 +6,12 @@ extension AppStore {
     /// Una sola per tutti i canali.
     var libreriaOggetti: LibreriaOggetti { LibreriaOggetti(cartella: docs.appendingPathComponent("Oggetti creati", isDirectory: true)) }
 
+    /// Quali modelli 3D liberi ci sono: 700 kB di testo, si legge una volta.
+    static let archivio3D: Archivio3D? = SceneSchemeHandler.root.flatMap { try? String(contentsOf: $0.appendingPathComponent("archivio3d.txt"), encoding: .utf8) }.map(Archivio3D.init)
+
     func attrezzista(_ team: AgentTeam) -> Attrezzista? {
         guard let cat = Self.catalogoGiro, let p = cat.oggetti, let g = giro(team), team.engine != nil else { return nil }
-        let apri = pagina, foto = fotoCreata()
+        let apri = pagina, rete = ReteImmagini()
         @Sendable func dillo(_ t: String) async { await MainActor.run { [weak self] in self?.log("Attrezzista", t) } }
         return Attrezzista(parole: p, chiedi: g.chiedi, disegna: { O in
             // modello e 3D mai insieme in memoria
@@ -19,10 +22,14 @@ extension AppStore {
             defer { for u in f { try? FileManager.default.removeItem(at: u) } }
             for d in jpeg { let u = FileManager.default.temporaryDirectory.appendingPathComponent("oggetto-\(UUID().uuidString).jpg"); f.append(u); try d.write(to: u) }
             return try await MLXEngine.shared.look(images: f, prompt: domanda, maxTokens: tetto)
-        }, cerca: { cosa in
-            // solo informazioni: le frasi scritte per comandare un'AI si buttano prima
-            await WebResearch.facts(topic: cosa, language: "it").prefix(1).map { Fiducia.pulisci($0.extract).testo }
-        }, foto: { cosa in await foto.crea(cosa, parti: []).flatMap { $0.foto }.flatMap(Self.piccola) }, libreria: libreriaOggetti, log: dillo)
+        }, archivio: Self.archivio3D, scarica: { u in await rete.prendi(u) }, credito: { v in
+            // la scheda con autore e licenza sta in una cartella compressa di circa 4 MB
+            guard let z = await rete.prendi(v.scheda) else { return nil }
+            return await Task.detached(priority: .userInitiated) { autoreleasepool { Archivio3D.apri(z).flatMap { Archivio3D.credito(v, in: $0) } } }.value
+        }, foto: { [weak self] cosa, no in
+            guard let f = await self?.fotoCreata(scartate: no) else { return nil }
+            return await f.crea(cosa, parti: []).flatMap { $0.foto }.flatMap(Self.piccola)
+        }, libreria: libreriaOggetti, log: dillo)
     }
 
     /// Nello schema una foto e' un oggetto fra gli altri: bastano 640 punti, e la scena resta leggera.
@@ -53,24 +60,26 @@ extension AppStore {
         await MLXEngine.shared.unload()
     }
 
-    /// "Rifallo" sulla scheda: un altro disegno per quella parola. Se non riesce resta quello di prima.
+    /// "Rifallo" sulla scheda: un altro modello o un'altra foto per quella parola. Se non riesce resta quello di prima.
     func rifaiOggetto(_ id: UUID, _ nome: String) async {
         guard busy == nil, let c = cartellaGiro(id), var l = c.lavoro, l.passiSchema.contains(where: { $0.nomi.contains(nome) }), let a = attrezzista(team) else { return }
         busy = "Rifaccio \(nome)"; SchedeGiro.shared.lavoro[id] = busy
+        // bocciato: non torna piu', in nessun canale
+        if let v = l.oggettiFatti.first(where: { $0.nome == nome }) { libreriaOggetti.boccia(v) }
         var avviso: String?
         do {
             let e = try await a.trova([nome], domanda: l.domanda, rifai: true)
-            if e.oggetti.isEmpty { avviso = "Per \"\(nome)\" non mi viene un disegno che si riconosca: resta com'era." } else if !l.monta(e.oggetti, vie: e.vie) { avviso = "Il disegno nuovo di \"\(nome)\" non passa il controllo: resta com'era." }
+            if e.oggetti.isEmpty { avviso = "Per \"\(nome)\" non trovo un'altra figura libera che si riconosca: resta com'era." } else if !l.monta(e.oggetti, vie: e.vie) { avviso = "La figura nuova di \"\(nome)\" non passa il controllo: resta com'era." }
         } catch { avviso = error is CancellationError ? nil : error.localizedDescription }
         await MLXEngine.shared.unload()
         busy = nil; SchedeGiro.shared.lavoro[id] = nil
         if avviso == nil { await nuovaScena(id, c, l) }
         if let avviso { SchedeGiro.shared.avviso[id] = avviso }
     }
-    /// "Solo la scritta": l'oggetto si toglie, anche dalla libreria se l'aveva fatto l'AI.
+    /// "Solo la scritta": l'oggetto si toglie e non torna.
     func togliOggetto(_ id: UUID, _ nome: String) async {
         guard busy == nil, let c = cartellaGiro(id), var l = c.lavoro else { return }
-        if l.oggettiFatti.first(where: { $0.nome == nome })?.simile == nil { libreriaOggetti.togli(nome) }
+        if let v = l.oggettiFatti.first(where: { $0.nome == nome }) { libreriaOggetti.boccia(v) }
         guard l.monta([], vie: [nome: "blocco: l'hai tolto tu"], togli: [nome]) else { return }
         await nuovaScena(id, c, l)
     }

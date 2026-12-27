@@ -38,11 +38,11 @@ extension AppStore {
     }
 
     /// Quelli che c'erano piu' quelli nuovi. Vuoto = non ci sono riuscito.
-    func creaSoggetti(_ domanda: String, creati: [String: SoggettoCreato], fonti: [String], team: AgentTeam) async throws -> (creati: [String: SoggettoCreato], perche: String?) {
+    func creaSoggetti(_ domanda: String, creati: [String: SoggettoCreato], fonti: [String], team: AgentTeam, esclusi: [String] = []) async throws -> (creati: [String: SoggettoCreato], perche: String?) {
         guard let cat = Self.catalogoGiro, let g = giro(team) else { return (creati, nil) }
         log("Scultore", "vedo se manca un soggetto e lo creo")
         let F = fotoCreata(), libreria = libreriaCreati
-        let C = Creatore(catalogo: cat.con(creati), chiedi: g.chiedi, foto: { await F.crea($0, parti: $1) }, libreria: libreria, log: { [weak self] t in await MainActor.run { self?.log("Scultore", t) } })
+        let C = Creatore(catalogo: cat.senza(esclusi).con(creati), chiedi: g.chiedi, foto: { await F.crea($0, parti: $1) }, libreria: libreria, log: { [weak self] t in await MainActor.run { self?.log("Scultore", t) } })
         let e = try await C.crea(domanda, fonti: fonti)
         for n in e.note { log("Scultore", n) }
         if !e.falliti.isEmpty { log("Scultore", "non sono riuscito a creare: \(e.falliti.joined(separator: ", ")). Il video si fa con quello che ho") }
@@ -69,7 +69,7 @@ extension AppStore {
     func approvaCreati(_ id: UUID) {
         guard busy == nil, let c = cartellaGiro(id), var l = c.lavoro else { return }
         l.creatiVisti = true
-        do { try c.salva(l); for s in l.creatiUsati where s.via != .schema { try libreriaCreati.salva(s) } } catch { SchedeGiro.shared.avviso[id] = error.localizedDescription }
+        do { try c.salva(l); for s in l.creatiUsati where s.via != .schema { try libreriaCreati.salva(s) }; for o in l.oggettiFatti where o.nuovo { try libreriaOggetti.salva(o) } } catch { SchedeGiro.shared.avviso[id] = error.localizedDescription }
         modifica(id) { $0.creato = nil }
         SchedeGiro.shared.giro += 1
     }

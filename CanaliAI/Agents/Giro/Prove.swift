@@ -140,6 +140,7 @@ extension Giro {
         return s.isEmpty ? "nessuna" : s.map { "(\($0.titolo)) \($0.citazione)" }.joined(separator: " ")
     }
     static let muta = "non sono riuscito a controllarla"
+    private static let chi = "non si capisce chi lo fa: metti il soggetto col suo nome"
     /// Le frasi che il modello non conferma. Senza risposta = non confermata.
     func confronta(_ frasi: [(id: String, f: FraseDetta)], _ l: Lavoro, ancora: Bool = true) async throws -> [String: String] {
         // una frase presa dalla fonte parola per parola non ha niente da confermare
@@ -220,9 +221,13 @@ extension Giro {
             if n > (i == 0 ? ControlloScena.paroleGancio : ControlloScena.paroleFrase) { return (.init(perche: "e' troppo lunga: \(n) parole", grave: true), p.schede) }
             if let x = Frasi.difettiInPiu([r], domanda: l.domanda, risposta: "", ignote: ignote).detti.first(where: { $0.hasPrefix("la parola") }) { return (.init(perche: x.components(separatedBy: ":")[0], grave: true), p.schede) }
             if Frasi.senzaSenso(f.testo, prima: i > 0 ? F[i - 1].testo : nil, dopoTaglio: tagliata) { return (.init(perche: "da sola non si capisce di che cosa parla", grave: true), p.schede) }
+            if Frasi.parlaDelCompito(f.testo) { return (.init(perche: "parla della fonte o del compito, non della cosa", grave: true), p.schede) }
+            if i > 0, Frasi.senzaSoggetto(f.testo, prima: F[i - 1].testo) { return (.init(perche: Self.chi, grave: true), p.schede) }
+            if i > 0, let n = Frasi.maiNominata(f.testo, prime: [l.domanda] + F[..<i].map(\.testo)) { return (.init(perche: "\"\(n)\" non e' mai stato nominato prima: di' che cos'e'", grave: true), p.schede) }
             if i > 0, Frasi.riempitivo(f.testo, domanda: l.domanda) { return (.init(perche: "non spiega niente", grave: true), p.schede) }
             // stessa fonte e quasi le stesse parole, girate: "indispensabile per la crescita estiva" e "...per la crescita durante l'estate". L'ultima puo' riassumere
-            func girata(_ g: FraseDetta) -> Bool { i < F.count - 1 && !Set(f.citate).isDisjoint(with: g.citate) && ScriptParser.content(f.testo).count >= 4 && Self.giaDetto(f.testo, g.testo) >= 0.65 }
+            // con fonti diverse ci vuole un po' di piu': su 486 frasi uscite dal modello, da 0,7 in su erano tutte ripetizioni vere, piu' sotto anche passi nuovi della stessa catena
+            func girata(_ g: FraseDetta) -> Bool { i < F.count - 1 && ScriptParser.content(f.testo).count >= 4 && Self.giaDetto(f.testo, g.testo) >= (Set(f.citate).isDisjoint(with: g.citate) ? 0.7 : 0.65) }
             if i > 1, (1..<i).contains(where: { Frasi.stessa(F[$0].testo, f.testo) || girata(F[$0]) }) { return (.init(perche: "ripete un'idea gia' detta", grave: true), p.schede) }
             if p.problema == nil, CandidatiWeb.copiata(f.testo, (copia.schede ?? []).filter { p.schede.contains($0.id) }) { return (.init(perche: "e' uguale alla fonte: dillo con parole tue", grave: true), p.schede) }
             return (p.problema.map { .init(perche: $0, grave: p.certo) }, p.schede)
@@ -250,7 +255,8 @@ extension Giro {
             // quelle su cui il Controllore non si e' espresso non sono sbagliate: non si riscrivono, restano da guardare
             let rotte = F.indices.filter { no["F\($0 + 1)"].map { $0.perche != Self.muta } ?? false }
             let raw = rotte.isEmpty ? "" : try await chiedi("Riparatore", MetodoFrasi.riparatoreSystem, "Domanda del video: \(l.domanda)\n\n" + rotte.map { i in
-                "F\(i + 1)) \(F[i].testo)\n   non va: \(no["F\(i + 1)"]!.perche)\n   fonte: \(fonteDi(F[i].citate, l))" }.joined(separator: "\n"), MetodoFrasi.riparatore)
+                // chi manca di solito sta nella frase prima: chi riscrive la deve vedere
+                "F\(i + 1)) \(F[i].testo)\n   non va: \(no["F\(i + 1)"]!.perche)" + (i > 0 && [Self.chi, "da sola non si capisce di che cosa parla"].contains(no["F\(i + 1)"]!.perche) ? "\n   la frase prima dice: \(F[i - 1].testo)" : "") + "\n   fonte: \(fonteDi(F[i].citate, l))" }.joined(separator: "\n"), MetodoFrasi.riparatore)
             var rifatte: [Int: FraseDetta] = [:]
             for r in LettoreFatti.righe(raw) {
                 guard let m = r.range(of: #"^F\d{1,2}\s*[).:]\s*"#, options: .regularExpression), let n = Int(r[m].filter(\.isNumber)), rotte.contains(n - 1) else { continue }

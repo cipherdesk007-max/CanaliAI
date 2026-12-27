@@ -7,6 +7,7 @@ import Foundation
 /// Quello che il modello legge e risponde quando sceglie. Chiamate corte: poche parole, o solo numeri.
 enum MetodoFonti {
     static let ricerca = ParametriAI(tetto: 110, temperatura: 0)
+    static let spiega = ParametriAI(tetto: 170, temperatura: 0)
     static let ancora = ParametriAI(tetto: 110, temperatura: 0.6, topP: 0.8, topK: 20)
     static let scelta = ParametriAI(tetto: 14, temperatura: 0)
     static let system = "Aiuti a trovare la pagina di enciclopedia che spiega una cosa. Non rispondi alla domanda. Segui il formato chiesto, senza altro testo."
@@ -21,6 +22,22 @@ enum MetodoFonti {
         CERCA: da due a quattro parole in italiano
         TITLES: tre o quattro titoli in inglese, separati da ;
         SEARCH: da due a quattro parole in inglese
+        """
+    }
+    /// Il secondo giro: la pagina della cosa non risponde, si cerca il meccanismo che c'e' dietro. L'ipotesi del modello serve solo a trovare parole da cercare: a chi scrive non arriva mai.
+    static func meccanismo(_ domanda: String, lette: [String] = []) -> String {
+        """
+        Domanda: \(domanda)
+        \(lette.isEmpty ? "" : "\nQueste voci non rispondono, cercane altre: \(lette.prefix(8).joined(separator: "; "))\n")
+        Spesso la spiegazione non sta nella pagina della cosa, ma in quella della funzione, del comportamento o del meccanismo che c'è dietro, con parole diverse da quelle della domanda.
+        Esempio: "Perché le lucertole stanno ferme al sole?" si trova in Eterotermia e Termoregolazione, cercando "lucertola calore temperatura corporea".
+        Rispondi con queste righe:
+        IPOTESI: a che cosa serve o che cosa lo provoca, in massimo dodici parole
+        VOCI: tre o quattro titoli in italiano, separati da ; prima il meccanismo
+        CERCA: la cosa della domanda e due o tre parole dell'ipotesi
+        CERCA2: solo parole del meccanismo, da due a quattro
+        TITLES: tre o quattro titoli in inglese, separati da ;
+        SEARCH: da tre a cinque parole in inglese, la cosa e il meccanismo
         """
     }
     static func voci(_ domanda: String, _ elenco: [String], web: Bool = false) -> String {
@@ -56,6 +73,18 @@ enum MetodoFonti {
         C'è una frase che dà la risposta, cioè dice proprio la causa o il meccanismo di quello che si chiede? Scrivi solo il suo numero. Se nessuna lo dice scrivi 0.
         """
     }
+    /// La controprova: un numero lo trova quasi sempre, anche in una pagina vicina che non risponde. Qui deve dire si' o no.
+    static func basta(_ domanda: String, _ frasi: [String]) -> String {
+        """
+        Domanda: \(domanda)
+
+        Testo:
+        \(frasi.joined(separator: "\n"))
+
+        Chi legge solo questo testo sa rispondere alla domanda? Rispondi SÌ se nel testo c'è la causa o il meccanismo di quello che si chiede, anche spiegato in più frasi. Rispondi NO se il testo parla dell'argomento ma non dice perché, o se spiega un'altra cosa.
+        Rispondi con una parola sola: SÌ oppure NO.
+        """
+    }
 }
 
 enum FontiScelte {
@@ -82,14 +111,20 @@ enum FontiScelte {
 
     /// Paragrafi e caratteri mostrati al modello che sceglie, frasi e caratteri dati a chi scrive: il contesto sul telefono resta corto.
     static let vociMostrate = 14, paragrafiMostrati = 14, mostrati = 330, frasiMassime = MetodoFrasi.frasiScelte, caratteriMassimi = 2600
-    static let massimoRichieste = 18
+    static let massimoRichieste = 34
+    /// Tenute da parte per la frase che conferma la premessa: una ricerca e due pagine.
+    static let perPremessa = 3
+    /// Domande al modello, tutte insieme: di solito quattro o cinque. Finite queste si dice che non si e' trovato.
+    static let massimoChiamate = 24
+    /// Giri su Wikipedia: con le parole della domanda, col meccanismo che c'e' dietro, e un'altra volta con parole diverse.
+    static let giri = 3
 
     /// Domande che hanno una spiegazione. Le notizie restano al giro di prima: l'enciclopedia arriva tardi.
     static func adatta(_ domanda: String) -> Bool { (SceltaFatti.chiedeIlMotivo(domanda) || domanda.hasSuffix("?")) && !Fiducia.eAttuale(domanda, adesso: Date()) }
 
     // MARK: quello che risponde il modello
 
-    struct Ricerca: Hashable, Sendable { var voci: [String] = [], cerca = "", titles: [String] = [], search = ""
+    struct Ricerca: Hashable, Sendable { var voci: [String] = [], cerca = "", cerca2 = "", titles: [String] = [], search = ""
         var vuota: Bool { voci.isEmpty && cerca.isEmpty } }
     static func ricerca(_ raw: String) -> Ricerca {
         var r = Ricerca()
@@ -97,13 +132,18 @@ enum FontiScelte {
             s.split(whereSeparator: { ";,|".contains($0) }).map { $0.trimmingCharacters(in: CharacterSet(charactersIn: " .\"«»*[]")) }.filter { (2...60).contains($0.count) }
                 .map { $0.prefix(1).uppercased() + $0.dropFirst() }.reduce(into: []) { if !$0.contains($1), $0.count < 4 { $0.append($1) } }
         }
-        func parole(_ s: String) -> String { ScriptParser.words(s.replacingOccurrences(of: ";", with: " ")).prefix(6).joined(separator: " ") }
+        // "deserto freddo notte; calore specifico; irradianza": tutte insieme non stanno in nessuna pagina, vale il primo gruppo di almeno due parole
+        func parole(_ s: String) -> String {
+            let g = s.split(separator: ";").map { ScriptParser.words(String($0)) }
+            return (g.first { $0.count >= 2 } ?? g.flatMap { $0 }).prefix(6).joined(separator: " ")
+        }
         for l in LettoreFatti.righe(raw) {
             guard let i = l.firstIndex(of: ":") else { continue }
             let v = String(l[l.index(after: i)...])
             switch l[..<i].trimmingCharacters(in: .whitespaces).uppercased() {
             case "VOCI": r.voci = titoli(v)
             case "CERCA": r.cerca = parole(v)
+            case "CERCA2": r.cerca2 = parole(v)
             case "TITLES": r.titles = titoli(v)
             case "SEARCH": r.search = parole(v)
             default: break
@@ -146,17 +186,22 @@ enum FontiScelte {
             return scarta(p.title, inizio + " " + (p.description ?? "")) ? nil : Voce(titolo: p.title, lingua: lingua, inizio: corto(inizio, 170))
         }
     }
+    /// Una ricerca che dice anche dove ha trovato le parole.
+    static func trovateCon(_ d: Data) -> [(titolo: String, pezzo: String)] {
+        struct R: Decodable { struct Q: Decodable { struct S: Decodable { let title: String; let snippet: String? }; let search: [S]? }; let query: Q? }
+        return ((try? JSONDecoder().decode(R.self, from: d))?.query?.search ?? []).map { ($0.title, ($0.snippet ?? "").replacingOccurrences(of: "<[^>]+>", with: "", options: .regularExpression)) }
+    }
     /// Un caso solo, un'opera, una persona, un posto, un elenco: raccontano quello, non spiegano la cosa in generale.
     static func scarta(_ titolo: String, _ inizio: String) -> Bool {
         let t = ScriptParser.fold(titolo), i = ScriptParser.fold(inizio)
         func c(_ s: String, _ p: String) -> Bool { s.range(of: p, options: .regularExpression) != nil }
-        if c(t, #"^(?:lista|elenco|cronologia|storia|glossario|list|timeline|history|glossary|outline)\b"#) { return true }
-        if c(t, #"\((?:film|album|singolo|brano|romanzo|serie|gruppo|programma|videogioco|personaggio|disambigua|novel|song|band|tv series|video game|disambiguation)\b[^)]*\)$"#) || c(i, #"\b(?:puo riferirsi a|puo indicare|may refer to|may also refer to)\b"#) { return true }
+        if c(t, #"^(?:lista|elenco|cronologia|storia|glossario|(?:episodi|puntate|personaggi|stagioni) d(?:i|el|ella|ell|ei)|list|timeline|history|glossary|outline)\b"#) { return true }
+        if c(t, #"\((?:film|album|singolo|brano|romanzo|serie|gruppo|programma|videogioco|personaggio|nome|cognome|prenome|disambigua|novel|song|band|tv series|video game|disambiguation)\b[^)]*\)$"#) || c(i, #"\b(?:puo riferirsi a|puo indicare|may refer to|may also refer to)\b"#) { return true }
         if c(t, #"^(?:volo|incidente|disastro|collisione|attentato|naufragio|battaglia|strage|esplosione|incendio|terremoto|alluvione|eruzione|uragano|tempesta|flight|battle)\b"#), c(titolo.dropFirst().description, #"\s\p{Lu}|\d"#) { return true }
         if c(titolo, #"\b(?:1[0-9]|20)\d\d\b"#) { return true }
         // "(Torino, 9 agosto 1776 – ...) e' stato un chimico"
         if c(i, #"^[^.]{0,60}\([^)]*\b1?\d{3}\b[^)]*\)[, ]*(?:e|e'|fu|e stat[oa]|was|is) (?:un|una|a|an)\b"#), titolo.split(separator: " ").count >= 2, titolo.split(separator: " ").allSatisfy({ $0.first?.isUppercase == true }) { return true }
-        return c(i, #"^[^.]{0,120}?\b(?:e|e'|sono|fu|e stat[oa]|is|was|are|were) (?:un['’]?|una|uno|il|la|l['’]|a|an|the)? ?(?:\S+ ){0,3}?(?:film|romanzo|album|singolo|brano musicale|canzone|videogioco|fumetto|manga|anime|serie televisiva|dipinto|gruppo musicale|squadra|societa calcistica|comune (?:italiano|francese|spagnolo|tedesco|sparso)|frazione|asteroide|cratere|incidente aereo|attrice|attore|cantante|calciatore|politico|novel|song|band|television series|video game|footballer|municipality|village|commune|asteroid)\b"#)
+        return c(i, #"^[^.]{0,120}?\b(?:e|e'|sono|fu|e stat[oa]|is|was|are|were) (?:un['’]?|una|uno|il|la|l['’]|a|an|the)? ?(?:\S+ ){0,3}?(?:film|romanzo|album|singolo|brano musicale|canzone|videogioco|fumetto|manga|anime|serie televisiva|serie animata|serie tv|cartone animato|dipinto|gruppo musicale|squadra|societa calcistica|comune (?:italiano|francese|spagnolo|tedesco|sparso)|frazione|asteroide|cratere|incidente aereo|attrice|attore|cantante|calciatore|politico|novel|song|band|television series|video game|footballer|municipality|village|commune|asteroid)\b"#)
     }
     /// Un paragrafo lungo si mostra con le frasi che spiegano, non solo con l'inizio: chi sceglie deve vedere il motivo, se c'e'.
     static func assaggio(_ frasi: [String], _ n: Int) -> String {
@@ -208,7 +253,7 @@ enum FontiScelte {
     static func daMostrare(_ p: [Paragrafo], domanda: String, ricerca r: Ricerca, massimo: Int = paragrafiMostrati) -> [Paragrafo] {
         guard p.count > massimo else { return p }
         func radici(_ s: String) -> Set<String> { Set(ScriptParser.content(s)) }
-        let mie = radici(Grounding.keywords(domanda).joined(separator: " ")), sue = radici((r.voci + [r.cerca] + (p.contains { $0.lingua == "en" } ? r.titles + [r.search] : [])).joined(separator: " ")).subtracting(mie)
+        let mie = radici(Grounding.keywords(domanda).joined(separator: " ")), sue = radici((r.voci + [r.cerca, r.cerca2] + (p.contains { $0.lingua == "en" } ? r.titles + [r.search] : [])).joined(separator: " ")).subtracting(mie)
         // una parola che sta in tutti i paragrafi ("aereo" nella voce Aeroplano) non ne distingue nessuno
         let parole = p.map { ScriptParser.content($0.testo + " " + $0.capitolo) }
         func pesi(_ k: Set<String>) -> [(String, Double)] { k.map { x in let n = parole.filter { w in w.contains { ScriptParser.sameWord(x, $0) } }.count; return (x, n == 0 ? 0 : min(1.6, log2(Double(p.count) / Double(n)) * 0.5)) } }
@@ -267,19 +312,27 @@ enum FontiScelte {
     /// Quando si guardano gli altri siti. `dopo`: solo se Wikipedia, italiana e inglese, non da' niente che regga. `subito`: l'hai chiesto tu ("cerca sul web").
     enum QuandoWeb: Sendable { case dopo, subito }
     /// `web`: le pagine degli altri siti (CandidatiWeb.swift); nil = solo Wikipedia. L'italiano per primo; l'inglese solo se in italiano nessun paragrafo risponde. I siti che hai scelto tu si guardano insieme a Wikipedia, gli altri dopo.
-    /// Due tentativi su Wikipedia, al massimo undici chiamate corte (di solito quattro); fino a sei in piu' se tocca agli altri siti.
-    static func cerca(_ domanda: String, tuoi: [Paragrafo] = [], rete: ReteFonti = .shared, web: CandidatiWeb? = nil, quando: QuandoWeb = .dopo, dillo: Dillo = { _ in }, chiedi: Giro.Chiedi) async throws -> Esito {
+    /// Tre giri su Wikipedia, poi gli altri siti; ci si ferma appena un paragrafo risponde, o a `massimoChiamate`.
+    static func cerca(_ domanda: String, tuoi: [Paragrafo] = [], rete: ReteFonti = .shared, web: CandidatiWeb? = nil, quando: QuandoWeb = .dopo, dillo: Dillo = { _ in }, chiedi domandaAI: @escaping Giro.Chiedi) async throws -> Esito {
+        var chiamate = 0, letti: [Paragrafo] = []
+        // finite le chiamate vale "nessuna": la risposta a ogni scelta e' 0, e una ricerca vuota
+        func chiedi(_ a: String, _ s: String, _ p: String, _ c: ParametriAI) async throws -> String {
+            guard chiamate < massimoChiamate else { return "0" }
+            chiamate += 1
+            return try await domandaAI(a, s, p, c)
+        }
         var richieste = 0, viste: Set<String> = [], lette: [String] = [], dette: [String] = [], risposte = 0, voci = 0
-        func api(_ lingua: String, _ x: [String: String]) async -> Data? {
-            guard richieste < massimoRichieste, !Task.isCancelled else { return nil }
+        func api(_ lingua: String, _ x: [String: String], inPiu: Int = 0) async -> Data? {
+            guard richieste < massimoRichieste + inPiu, !Task.isCancelled else { return nil }
             richieste += 1
             return await Grounding.query(lingua, x, rete: rete)
         }
-        var prima = Ricerca(), ora = Ricerca()
-        func apri(_ v: Voce, _ gia: [Paragrafo]) async -> [Paragrafo] {
+        var prima = Ricerca(), ora = Ricerca(), dietro = Ricerca()
+        func apri(_ v: Voce, _ gia: [Paragrafo], filtra: Bool = true) async -> [Paragrafo] {
             viste.insert(v.chiave)
             if v.web != nil { return await web?.paragrafi(v, gia: gia) ?? [] }
-            guard let d = await api(v.lingua, ["prop": "extracts|info", "inprop": "url", "explaintext": "1", "titles": v.titolo]), let p = (try? JSONDecoder().decode(Risp.self, from: d))?.query?.pages?.first, let t = p.extract else { return [] }
+            guard let d = await api(v.lingua, ["prop": "extracts|info", "inprop": "url", "explaintext": "1", "titles": v.titolo], inPiu: filtra ? 0 : perPremessa), let p = (try? JSONDecoder().decode(Risp.self, from: d))?.query?.pages?.first, let t = p.extract else { return [] }
+            guard filtra else { return paragrafi(t, voce: p.title, url: p.fullurl ?? "https://\(v.lingua).wikipedia.org", lingua: v.lingua) }
             guard parlaDi(v.lingua == "it" ? Grounding.keywords(domanda) : ScriptParser.content(prima.search.isEmpty ? ora.search : prima.search), p.title + " " + t) else { await dillo("scartata, non parla di quello che si chiede: \(p.title)"); return [] }
             return paragrafi(t, voce: p.title, url: p.fullurl ?? "https://\(v.lingua).wikipedia.org", lingua: v.lingua)
         }
@@ -295,7 +348,31 @@ enum FontiScelte {
             // una conferma che non si legge non toglie niente: vale la scelta gia' fatta
             guard let c = numeri(try await chiedi("Fonti", MetodoFonti.system, MetodoFonti.conferma(domanda, f), MetodoFonti.scelta), fra: f.count, massimo: 1) else { return p }
             if c.isEmpty { await dillo("i paragrafi scelti non dicono il motivo: " + p.map(\.voce).reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }.joined(separator: ", ")) }
-            return c.isEmpty ? nil : p
+            guard !c.isEmpty else { return nil }
+            // la pagina l'hai mandata tu: la conferma basta
+            if p.contains(where: \.utente) { return p }
+            let b = try await chiedi("Fonti", MetodoFonti.system, MetodoFonti.basta(domanda, f), MetodoFonti.scelta).trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
+            if b.hasPrefix("NO") || b == "0" { await dillo("parlano dell'argomento ma non rispondono: " + p.map(\.voce).reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }.joined(separator: ", ")); return nil }
+            return p
+        }
+        /// La domanda da' per vera una cosa che le frasi scelte non dicono ("gli orsi vanno in letargo"): si cerca la frase che la dice, o che la smentisce, nelle pagine gia' lette e poi con una ricerca sola.
+        /// Qui non si decide niente: la legge la Porta. Se non c'e', la Porta si ferma come prima.
+        func conPremessa(_ p: [Paragrafo]) async -> [Grounding.Fact] {
+            let f = fatti(p)
+            guard let q = Porta.premessa(domanda), !Porta.esiste(q, f), !Porta.scontata(q, f), !f.contains(where: { Porta.dice(q, $0, pagina: f) }) else { return f }
+            var x = Porta.perLaPremessa(domanda, fra: fatti(letti.filter { $0.lingua == "it" }))
+            if x.isEmpty, let d = await api("it", ["list": "search", "srsearch": Porta.cose(q).map(\.parola).joined(separator: " "), "srlimit": "10", "srprop": "snippet"], inPiu: perPremessa) {
+                // la ricerca dice gia' il pezzo di pagina dove ha trovato le parole
+                let t = trovateCon(d).filter { !scarta($0.titolo, $0.pezzo) }, voto = { (y: (titolo: String, pezzo: String)) in let w = ScriptParser.content(y.titolo + " " + y.pezzo); return Porta.cose(q).filter { $0.dentro(w) }.count }
+                for y in t.enumerated().sorted(by: { (voto($0.element), -$0.offset) > (voto($1.element), -$1.offset) }).prefix(2).map(\.element) where x.isEmpty && voto(y) > 0 && !letti.contains(where: { $0.voce == Grounding.cleanTitle(y.titolo) }) {
+                    let l = await apri(Voce(titolo: y.titolo, lingua: "it", inizio: ""), [], filtra: false)
+                    x = Porta.perLaPremessa(domanda, fra: fatti(l))
+                }
+            }
+            guard !x.isEmpty else { return f }
+            await dillo("per la premessa aggiungo da \(x[0].title): " + x.map { corto($0.text, 160) }.joined(separator: " / "))
+            let n = (f.map(\.article).max() ?? -1) + 1
+            return x.enumerated().map { k, y in .init(title: y.title, text: y.text, article: f.first { $0.url == y.url }?.article ?? n, index: 900 + k, url: y.url, da: y.da, pertinente: true) } + f.prefix(frasiMassime - x.count)
         }
         func nome(_ v: Voce) -> String { v.titolo + (v.web.map { " (\($0.sito))" } ?? "") }
         if !tuoi.isEmpty, let p = try await scegliParagrafi(tuoi, .init()) { return .trovate(fatti(p)) }
@@ -312,20 +389,28 @@ enum FontiScelte {
                 let p = await apri(v, tutti)
                 // una pagina di un altro sito che non si e' aperta non e' una pagina che non risponde
                 if !p.isEmpty || v.web == nil { lette.append(nome(v)); if !dette.contains(v.semplice) { dette.append(v.semplice) } }
-                tutti += p
+                tutti += p; letti += p
             }
             if let s = await web?.scartate, !s.isEmpty { await dillo("lasciate da parte: " + s.suffix(4).joined(separator: "; ")) }
-            guard let p = try await scegliParagrafi(tutti, ora, altre: elenco.filter { !viste.contains($0.chiave) }) else { return nil }
+            var buoni = try await scegliParagrafi(tutti, ora, altre: elenco.filter { !viste.contains($0.chiave) })
+            if buoni == nil {
+                // le pagine scelte non rispondono, ma nell'elenco c'era anche quella della cosa ("Canis lupus familiaris" per i cani): si legge prima di cercare altro
+                let k = Concetto.di(domanda).prefix(1), sue = elenco.filter { v in v.web == nil && !viste.contains(v.chiave) && { w in k.contains { $0.dentro(w) } }(ScriptParser.content(v.titolo + " " + v.inizio)) }.prefix(2)
+                var altri: [Paragrafo] = []
+                for v in sue { let p = await apri(v, altri); lette.append(nome(v)); if !dette.contains(v.semplice) { dette.append(v.semplice) }; altri += p; letti += p }
+                if !altri.isEmpty { await dillo("guardo anche: " + sue.map(nome).joined(separator: ", ")); buoni = try await scegliParagrafi(altri, ora) }
+            }
+            guard let p = buoni else { return nil }
             await dillo("paragrafi scelti da: " + p.map { $0.voce + ($0.capitolo.isEmpty ? "" : " (\($0.capitolo))") }.reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }.joined(separator: ", "))
-            return .trovate(fatti(p))
+            return .trovate(await conPremessa(p))
         }
 
         let base = ["prop": "extracts|pageprops|description", "exintro": "1", "explaintext": "1", "exchars": "260", "exlimit": "20", "ppprop": "disambiguation"]
-        for giro in 0..<2 {
-            let r = ricerca(try await chiedi("Fonti", MetodoFonti.system, MetodoFonti.cerca(domanda, lette: giro == 0 ? [] : dette), giro == 0 ? MetodoFonti.ricerca : MetodoFonti.ancora))
+        for giro in 0..<giri where chiamate < massimoChiamate {
+            let r = ricerca(try await chiedi("Fonti", MetodoFonti.system, giro == 1 ? MetodoFonti.meccanismo(domanda, lette: dette) : MetodoFonti.cerca(domanda, lette: giro == 0 ? [] : dette), giro == 0 ? MetodoFonti.ricerca : giro == 1 ? MetodoFonti.spiega : MetodoFonti.ancora))
             if r.vuota { continue }
             ora = r
-            if giro == 0 { prima = r }
+            if giro == 0 { prima = r } else if giro == 1 { dietro = r }
             for lingua in giro == 0 ? ["it"] : ["it", "en"] {
                 let titoli = lingua == "it" ? r.voci : (prima.titles + r.titles).reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }, parole = lingua == "it" ? r.cerca : r.search
                 // le voci chieste per nome (quelle che non esistono non costano niente), poi quelle che trova la ricerca
@@ -335,8 +420,8 @@ enum FontiScelte {
                 if !chiesti.isEmpty { aggiungi(await api(lingua, base.merging(["titles": chiesti.joined(separator: "|"), "redirects": "1"]) { $1 })) }
                 let chiavi = lingua == "it" ? Grounding.keywords(domanda).joined(separator: " ") : ""
                 // in inglese le parole della prima ricerca, le piu' vicine alla domanda, non sono ancora state usate
-                let frasi: [String] = lingua == "en" ? [prima.search, parole] : [parole, giro == 0 ? chiavi : ""]
-                for (n, q) in frasi.enumerated() where !q.isEmpty && elenco.count < (n == 0 ? vociMostrate : 8) { aggiungi(await api(lingua, base.merging(["generator": "search", "gsrsearch": String(q.prefix(200)), "gsrlimit": "6"]) { $1 })) }
+                let frasi: [String] = lingua == "en" ? (giro == 1 ? [parole, prima.search] : [parole]) : [parole, giro == 0 ? chiavi : r.cerca2]
+                for (n, q) in frasi.enumerated() where !q.isEmpty && elenco.count < (n == 0 ? vociMostrate : giro == 1 ? 12 : 8) { aggiungi(await api(lingua, base.merging(["generator": "search", "gsrsearch": String(q.prefix(200)), "gsrlimit": "6"]) { $1 })) }
                 if let web, quando == .subito || !Siti.miei.isEmpty { elenco = CandidatiWeb.insieme(elenco, await web.candidati(domanda, parole: parole, voci: titoli, lingua: lingua, viste: viste, soloMiei: quando != .subito)) }
                 if let e = try await prova(elenco) { return e }
             }
@@ -344,9 +429,11 @@ enum FontiScelte {
         // Wikipedia non da' niente che regga: adesso gli altri siti, con le parole della prima ricerca
         if let web, quando == .dopo {
             await dillo("Wikipedia non lo spiega: guardo gli altri siti")
-            let r = prima.vuota ? ora : prima
-            for lingua in ["it", "en"] {
-                if let e = try await prova(await web.candidati(domanda, parole: lingua == "it" ? r.cerca : r.search, voci: lingua == "it" ? r.voci : r.titles, lingua: lingua, viste: viste)) { return e }
+            // poi con quelle del meccanismo; le pagine gia' viste non tornano, e il tetto delle richieste e' quello di prima
+            for r in [prima.vuota ? ora : prima, dietro] where !r.vuota {
+                for lingua in ["it", "en"] where chiamate < massimoChiamate {
+                    if let e = try await prova(await web.candidati(domanda, parole: lingua == "it" ? r.cerca : r.search, voci: lingua == "it" ? r.voci : r.titles, lingua: lingua, viste: viste)) { return e }
+                }
             }
         }
         if risposte == 0 { return .nonRiuscita(voci == 0 ? "non sono riuscito a leggere le voci" : "l'AI non ha scelto fra le voci trovate") }

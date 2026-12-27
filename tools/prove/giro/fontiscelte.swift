@@ -40,26 +40,38 @@ func provaFontiScelte() async {
     ok("numeri: solo quelli dell'elenco, in ordine", FontiScelte.numeri("[3], 1, 9, 3", fra: 5, massimo: 3) == [3, 1] && FontiScelte.numeri("0", fra: 5, massimo: 3) == [] && FontiScelte.numeri("Nessuno.", fra: 5, massimo: 3) == [] && FontiScelte.numeri("la portanza", fra: 5, massimo: 3) == nil && FontiScelte.numeri("77", fra: 5, massimo: 3) == nil)
     for (t, i, via) in [("Volo Malaysia Airlines 370", "Il volo era un volo di linea.", true), ("Battaglia di Anghiari", "La battaglia fu combattuta fra due eserciti.", true), ("Aerei (film)", "Aerei è un film.", true), ("Daniel Bernoulli", "Daniel Bernoulli (Groninga, 8 febbraio 1700 – Basilea, 17 marzo 1782) è stato un matematico svizzero.", true),
                         ("Lista di uragani", "Questa è una lista.", true), ("Uragano Katrina", "L'uragano Katrina è stato uno dei più gravi.", true), ("Principio di Bernoulli", "In fluidodinamica il principio di Bernoulli descrive il fenomeno per cui la pressione cala.", false), ("Terremoto", "Un terremoto è una vibrazione del suolo.", false), ("Effetto Joule-Thomson", "L'effetto Joule-Thomson è un fenomeno.", false),
-                        ("Eruzione vulcanica", "Un'eruzione è l'emissione di magma.", false), ("Goosebumps", "Goosebumps are the bumps on a person's skin.", false), ("Frozen", "Frozen is a 2013 American animated film.", true)] { ok("voce \(via ? "scartata" : "tenuta"): \(t)", FontiScelte.scarta(t, i) == via) }
+                        ("Eruzione vulcanica", "Un'eruzione è l'emissione di magma.", false), ("Goosebumps", "Goosebumps are the bumps on a person's skin.", false), ("Frozen", "Frozen is a 2013 American animated film.", true), ("Masha e Orso", "Masha e Orso è una serie animata russa.", true), ("Episodi di Masha e Orso", "Questa pagina contiene gli episodi.", true), ("Vanni (nome)", "Vanni è un nome proprio.", true), ("Orso bruno", "L'orso bruno è un mammifero.", false)] { ok("voce \(via ? "scartata" : "tenuta"): \(t)", FontiScelte.scarta(t, i) == via) }
     let p = FontiScelte.paragrafi(portanza, voce: "Portanza", url: "u", lingua: "it")
     ok("paragrafi interi, col capitolo e senza le note", p.count == 3 && p[1].capitolo == "Spiegazione" && p[1].frasi.count == 5 && !p.contains { $0.testo.contains("note e non deve") }, "\(p.map { ($0.capitolo, $0.frasi.count) })")
     let (a, c) = await giroFonti([ricercaBuona, "1", "2", "3"])
     guard case .trovate(let f)? = a else { return ok("sceglie e copia", false, "\(String(describing: a))") }
     let chieste = await c.p
     ok("arrivano paragrafi interi, in ordine, copiati dalla pagina", f.contains { $0.text == "Per reazione l'aria spinge l'ala verso l'alto, e questa spinta si chiama portanza." } && f.allSatisfy { portanza.contains($0.text) } && f.map(\.index) == Array(0..<f.count), "\(f.map(\.text))")
-    ok("quattro chiamate corte", chieste.count == 4 && chieste.allSatisfy { $0.count < 6500 }, "\(chieste.map(\.count))")
+    ok("cinque chiamate corte", chieste.count == 5 && chieste.allSatisfy { $0.count < 6500 }, "\(chieste.map(\.count))")
     ok("al modello non arrivano incidenti e disambigue", !chieste[1].contains("Malaysia") && !chieste[1].contains("riferirsi") && chieste[1].contains("[1] Portanza"), chieste[1])
     ok("quello che scrive il modello non diventa mai una fonte", !f.contains { $0.text.contains("Bernoulli") })
-    // in italiano nessuno risponde: secondo tentativo, poi l'inglese
-    let e = await giroFonti([ricercaBuona, "1", "0", ricercaBuona, "0", "1", "1"]).0
+    // in italiano nessuno risponde (nemmeno "Aereo", la pagina della cosa, letta dopo quella scelta): secondo tentativo, poi l'inglese
+    let e = await giroFonti([ricercaBuona, "1", "0", "0", ricercaBuona, "1", "1"]).0
     if case .trovate(let g)? = e { ok("secondo tentativo in inglese", g.count == 3 && g.allSatisfy { $0.da?.lingua == "en" && $0.url.contains("en.wikipedia") }, "\(g)") } else { ok("secondo tentativo in inglese", false, "\(String(describing: e))") }
     // i paragrafi scelti non dicono il motivo: la conferma li rifiuta e si cerca altrove
-    let (co, cc) = await giroFonti([ricercaBuona, "1", "2", "0", ricercaBuona, "0", "1", "1", "2"])
+    let (co, cc) = await giroFonti([ricercaBuona, "1", "2", "0", "0", ricercaBuona, "1", "1", "2"])
     let ncc = await cc.p.count
-    if case .trovate(let g)? = co { ok("conferma: rifiuta e cerca altrove", ncc == 9 && g.allSatisfy { $0.da?.lingua == "en" }, "\(ncc) \(g)") } else { ok("conferma: rifiuta e cerca altrove", false, "\(ncc) \(String(describing: co))") }
-    let (z, cz) = await giroFonti([ricercaBuona, "1", "0", ricercaBuona, "0", "1", "0"])
+    if case .trovate(let g)? = co { ok("conferma: rifiuta e cerca altrove", ncc == 10 && g.allSatisfy { $0.da?.lingua == "en" }, "\(ncc) \(g)") } else { ok("conferma: rifiuta e cerca altrove", false, "\(ncc) \(String(describing: co))") }
+    // la conferma trova un numero, ma la controprova dice che non basta: si cerca altrove
+    let (bo, bb) = await giroFonti([ricercaBuona, "1", "2", "3", "NO", "0", ricercaBuona, "1", "1", "2", "SÌ"])
+    let nbb = await bb.p.count
+    if case .trovate(let g)? = bo { ok("controprova: non basta, cerca altrove", nbb == 11 && g.allSatisfy { $0.da?.lingua == "en" }, "\(nbb) \(g)") } else { ok("controprova: non basta, cerca altrove", false, "\(nbb) \(String(describing: bo))") }
+    let (z, cz) = await giroFonti([ricercaBuona, "1", "0", "0", ricercaBuona, "1", "0"])
     if case .nessuna(let l)? = z { ok("nessun paragrafo: lo dice, e invita a mandare una pagina", l.contains("Portanza") && FontiScelte.avviso("x", lette: l).contains("incolla qui il link o il testo")) } else { ok("nessun paragrafo: lo dice", false, "\(String(describing: z))") }
-    let nz = await cz.p.count; ok("mai piu' di sette chiamate", nz <= 7, "\(nz)")
+    let nz = await cz.p.count; ok("tre giri e poi basta, sotto il tetto", nz >= 7 && nz <= FontiScelte.massimoChiamate, "\(nz)")
+    // il secondo giro cerca il meccanismo, con parole diverse; il tetto delle chiamate vale sempre
+    let meccanismo = await cz.p.filter { $0.contains("IPOTESI:") }
+    ok("secondo giro: il meccanismo", meccanismo.count == 1 && meccanismo[0].contains("Portanza"), "\(meccanismo.count)")
+    let rm = FontiScelte.ricerca("IPOTESI: serve a perdere calore dalla lingua\nVOCI: Termoregolazione; Evaporazione\nCERCA: cane calore lingua\nCERCA2: evaporazione raffreddamento\nTITLES: Thermoregulation\nSEARCH: dog panting heat")
+    ok("l'ipotesi non si tiene, le ricerche si'", rm.voci == ["Termoregolazione", "Evaporazione"] && rm.cerca == "cane calore lingua" && rm.cerca2 == "evaporazione raffreddamento" && rm.search == "dog panting heat", "\(rm)")
+    ok("ricerca a gruppi: vale il primo", FontiScelte.ricerca("VOCI: Deserto\nCERCA: deserto freddo notte; calore specifico; irradianza\nCERCA2: irradianza; notte serena").cerca == "deserto freddo notte" && FontiScelte.ricerca("CERCA2: irradianza; notte serena").cerca2 == "notte serena" && FontiScelte.ricerca("CERCA: gelo; aria").cerca == "gelo aria")
+    let ct0 = await giroFonti(Array(repeating: [ricercaBuona, "1", "2", "0"], count: 12).flatMap { $0 }).1.p.count
+    ok("mai oltre il tetto", ct0 <= FontiScelte.massimoChiamate, "\(ct0)")
     if case .nonRiuscita? = await giroFonti([ricercaBuona, "boh", ricercaBuona, "boh", "boh"]).0 { ok("risposte illeggibili: regole di prima", true) } else { ok("risposte illeggibili: regole di prima", false) }
     if case .nonRiuscita? = await giroFonti([ricercaBuona, ricercaBuona], muta: true).0 { ok("senza rete: regole di prima", true) } else { ok("senza rete: regole di prima", false) }
     ok("la pagina parla di quello che si chiede", FontiScelte.parlaDi(["dita", "raggrinziscono", "acqua"], "Le dita immerse a lungo in acqua cambiano aspetto.") && !FontiScelte.parlaDi(["dita", "raggrinziscono", "acqua"], "L'osmosi è la diffusione dell'acqua attraverso una membrana."))

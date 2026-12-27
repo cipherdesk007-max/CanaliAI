@@ -9,7 +9,7 @@ enum Provino {
         var c = SoggettoCreato.schema(passi)
         c.schema?.provino = true
         c.schema?.oggetti = V.enumerated().map { i, o in var x = o; x.nome = nomi[i]; return x }
-        let testo = "Guarda bene questa cosa con tutta la calma che serve."
+        let testo = "Guarda bene questa cosa particolare, osservandola lentamente con grandissima attenzione."
         // cinque atti ci vogliono sempre: con meno oggetti si ripete il primo
         let atti = (0..<perVolta).map { i in
             Scena.Atto(id: "A\(i + 1)", causa: "provino", continua: false, frasi: [.init(id: "F\(i + 1)", testo: testo, detto: testo, immagini: [

@@ -98,8 +98,8 @@ func fotoCreata() -> FotoCreata {
         return try? Data(contentsOf: URL(fileURLWithPath: f + ".jpg"))
     }, log: { Q.scrivi("[foto] \($0)") })
 }
-func creaSoggetti(_ creati: [String: SoggettoCreato], fonti: [String]) async throws -> [String: SoggettoCreato] {
-    let F = fotoCreata(), C = Creatore(catalogo: fisso.con(creati), chiedi: chiedi, foto: { await F.crea($0, parti: $1) }, log: { Q.scrivi("[Scultore] \($0)") })
+@Sendable func creaSoggetti(_ creati: [String: SoggettoCreato], fonti: [String], esclusi: [String]) async throws -> [String: SoggettoCreato] {
+    let F = fotoCreata(), C = Creatore(catalogo: fisso.senza(esclusi).con(creati), chiedi: chiedi, foto: { await F.crea($0, parti: $1) }, log: { Q.scrivi("[Scultore] \($0)") })
     let e = try await C.crea(q, fonti: fonti)
     for n in e.note { Q.scrivi("[Scultore] \(n)") }
     return creati.merging(e.creati) { a, _ in a }
@@ -129,21 +129,18 @@ if ProcessInfo.processInfo.environment["AVANTI"] == "1" { inizio.forzata = true 
 // 2. il soggetto, 3. testo e immagini: come scriviGiro
 do {
     var creati = inizio.creati ?? [:]
-    let manca = fisso.con(creati).adatti(q).isEmpty && fisso.con(creati).adatti(Set(scelti.map(\.titolo)).joined(separator: " ")).isEmpty
-    if creati.isEmpty, manca || Creatore.piuCose(q) {
-        creati = try await creaSoggetti(creati, fonti: scelti.map(\.testo))
-        if manca, creati.isEmpty { try fine("senza soggetto", fisso.nonSo(Grounding.keywords(q).first ?? q)) }
+    func giro(_ c: Catalogo) -> Giro { Giro(catalogo: c, controllo: ControlloScena(catalogo: c), chiedi: chiedi, log: dillo) }
+    var via = Giro.Avvio(esclusi: inizio.esclusi ?? [], schema: inizio.schema == true), provato = false
+    if inizio.schede == nil { via = try await giro(fisso.con(creati)).avvio(q, titoli: scelti.map(\.titolo)) }
+    if creati.isEmpty, via.manca || !via.schema && Creatore.piuCose(q) {
+        creati = try await creaSoggetti(creati, fonti: scelti.map(\.testo), esclusi: via.esclusi); provato = true
+        if via.manca, creati.isEmpty { Q.scrivi("[Scultore] niente figura: schema") }
     }
-    if !creati.isEmpty { inizio.creati = creati; try dir.salva(inizio) }
-    func giro(_ c: [String: SoggettoCreato]) -> Giro { let k = fisso.con(c); return Giro(catalogo: k, controllo: ControlloScena(catalogo: k), chiedi: chiedi, log: dillo) }
-    var l: Giro.Lavoro
-    do { l = try await giro(creati).scrivi(inizio) { try dir.salva($0) } } catch ErroreGiro.nonSo(let perche) {
-        Q.scrivi("[Scultore] \(perche)")
-        let nuovi = try await creaSoggetti(creati, fonti: scelti.map(\.testo))
-        guard nuovi.count > creati.count else { throw ErroreGiro.nonSo(perche) }
-        var r = dir.lavoro ?? inizio
-        r.creati = nuovi; l = try await giro(nuovi).scrivi(r) { try dir.salva($0) }
-    }
+    if !creati.isEmpty, !via.schema { inizio.creati = creati }
+    if inizio.scena == nil { inizio.schema = via.schema || via.manca && creati.isEmpty ? true : nil; inizio.esclusi = via.esclusi.isEmpty ? nil : via.esclusi }
+    try dir.salva(inizio)
+    let esclusi = via.esclusi
+    let l = try await giro(fisso.senza(esclusi).con(creati)).scriviComunque(inizio, crea: provato ? nil : { try await creaSoggetti($0, fonti: scelti.map(\.testo), esclusi: esclusi) }, salvato: { dir.lavoro }) { try dir.salva($0) }
     let t = TempiScena.stima(l.scena!)
     try dir.salva(l); try dir.scrivi(t, "tempi.json")
     Q.e.durata = t.durata; Q.e.creati = l.creatiUsati.map { "\($0.nome) (\($0.via.rawValue))" }

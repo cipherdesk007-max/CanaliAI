@@ -87,6 +87,7 @@ struct Miglioria: Sendable {
     mutating func annulla(_ f: String, _ comp: Compilatore, perche: String?) {
         guard let v = prima.scena, var s = dopo.scena else { return }
         for a in s.atti.indices { for i in s.atti[a].frasi.indices where s.atti[a].frasi[i].id == f { if let x = v.frasi.first(where: { $0.id == f }) { s.atti[a].frasi[i] = x } } }
+        s.rinumera()
         guard let x = try? comp.verificata(s).get() else { annullaTutto(perche); return }
         dopo.scena = x
         dopo.dubbi?[f] = prima.dubbi?[f]; dopo.citate?[f] = prima.citate?[f]
@@ -170,8 +171,13 @@ extension Giro {
         if schema { try await rifaiSchemi(P, &x); comp = Compilatore(catalogo.con(x.dopo.creati), controllo: controllo, comeScritto: l.tuo == true) }
         if r?.viste == true { varie(&x, comp) }
         stesse(&x, comp)
-        if !schema { try await figure(P.filter { $0.immagine != nil && $0.che != .uguali }, &x, comp) }
-        if let s = x.dopo.scena { x.dopo.immaginiSemplici = immaginiSemplici(s, senza: x.dopo.senzaImmagine ?? []) }
+        if !schema {
+            // prima un'altra figura vera; dove non si trova, e si muove ancora solo la camera, un passo di schema
+            let restano = try await rifaiPassi(P.filter { $0.immagine != nil && $0.che != .uguali }, &x), g = con(catalogo.con(x.dopo.creati)), prima = x.dopo.scena
+            try await g.figure(restano, &x, Compilatore(g.catalogo, controllo: g.controllo, comeScritto: l.tuo == true))
+            try await g.passiNuovi(restano.filter { p in x.dopo.scena?.frasi.first { $0.id == p.frase }?.immagini == prima?.frasi.first { $0.id == p.frase }?.immagini }, &x)
+        }
+        if let s = x.dopo.scena { x.dopo.immaginiSemplici = con(catalogo.con(x.dopo.creati)).immaginiSemplici(s, senza: x.dopo.senzaImmagine ?? []) }
         return x
     }
 
@@ -364,19 +370,18 @@ extension Giro {
         x.scena = nil
         try await immagini(&x)
         guard let s = x.scena, s.frasi.map(\.testo) == vecchia.frasi.map(\.testo) else { throw ErroreGiro.nonRiuscito("Col soggetto nuovo non riesco a tenere le stesse frasi.") }
-        let comp = Compilatore(catalogo, controllo: controllo, comeScritto: l.tuo == true)
+        let k = catalogo.con(x.creati), comp = Compilatore(k, controllo: ControlloScena(catalogo: k, schemaScena: controllo.schemaScena, schemaTempi: controllo.schemaTempi), comeScritto: l.tuo == true)
         func suo(_ m: Scena.Immagine) -> Bool { vecchia.soggetti[String(m.parte.prefix { $0 != "." })]?.costruttore == chiave }
         var buona = s
-        for f in vecchia.frasi where !f.immagini.contains(where: suo) {
+        for f in vecchia.frasi where !f.immagini.contains(where: { suo($0) || SchemaVideo.suo($0.parte) }) && buona.frasi.first(where: { $0.id == f.id })?.immagini.contains(where: { SchemaVideo.suo($0.parte) }) != true {
             var y = buona
             for a in y.atti.indices { for i in y.atti[a].frasi.indices where y.atti[a].frasi[i].id == f.id { y.atti[a].frasi[i].immagini = f.immagini } }
             // i nomi I1, I2... si rifanno in ordine: il numero di figure di una frase puo' essere cambiato
-            var n = 0
-            for a in y.atti.indices { for i in y.atti[a].frasi.indices { for k in y.atti[a].frasi[i].immagini.indices { n += 1; y.atti[a].frasi[i].immagini[k].id = "I\(n)" } } }
+            y.rinumera()
             if let z = try? comp.verificata(y).get() { buona = z }
         }
         x.scena = buona; x.dubbi = l.dubbi; x.citate = l.citate
-        x.immaginiSemplici = immaginiSemplici(buona, senza: x.senzaImmagine ?? [])
+        x.immaginiSemplici = con(k).immaginiSemplici(buona, senza: x.senzaImmagine ?? [])
         return x
     }
 }

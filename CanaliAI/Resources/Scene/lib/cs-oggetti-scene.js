@@ -21,12 +21,12 @@ const RIQ = [0, 0, 3.9, 4.45];
 const REGIE = {
   mostra(K, p) {
     const n = p.voci.length, L = n === 1 ? [[0, 0, 0, 3.7, 4.3]] : n === 2 ? [[-0.6 * K.s, 1.08, -0.2, 2.3, 2.1], [0.6 * K.s, -1.15, 0, 2.3, 2.2]] : K.griglia(n), B = p.voci.map((x, i) => K.metti(x, ...L[i]));
-    return { box: RIQ, el: n === 1 ? -5 : undefined, fai(k, t) { B.forEach((b, i) => { const x = fase(k, i / n * 0.6, i / n * 0.6 + 0.4); b.vivo(t); b.volto(lerp(n === 1 ? 0.95 : 0.6, 0.04, x)); b.position.z = b.z0 + 0.35 * Math.sin(x * Math.PI); b.livello(x * 1.25); /* il colore sale, poi resta solo sui suoi particolari: quasi tutto grigio */ b.acceso(x < 0.02 ? 0 : b.tinto ? 1 - fase(x, 0.78, 1) : 1); }); } };
+    return { box: RIQ, el: n === 1 ? -5 : undefined, fai(k, t) { B.forEach((b, i) => { const x = fase(k, i / n * 0.6, i / n * 0.6 + 0.4); b.vivo(t); b.volto(lerp(n === 1 ? 0.95 : 0.6, 0.04, x)); b.position.z = b.z0 + 0.35 * Math.sin(x * Math.PI); b.livello(x * 1.25); /* il colore sale, poi resta solo sui suoi particolari: quasi tutto grigio */ b.acceso(K.muto ? 0 : x < 0.02 ? 0 : b.tinto ? 1 - fase(x, 0.78, 1) : 1); }); } };
   },
   viaggia(K, p) {
     const da = p.da, a = p.a, corto = p.cosa && p.cosa !== da && p.cosa !== a ? p.cosa : '', s = K.s; let A, Z, punti, w = 1.75, h = 1.6;
     if (da && a) { A = K.metti(da, -0.78 * s, 0.98, -0.55, 2.45, 2.3); Z = K.metti(a, 0.68 * s, -1.05, 0, 2.65, 2.6); punti = [V(-0.75 * s, 0.95, 0.2), V(0.55 * s, 1.1, 1.0), V(0.95 * s, 0.25, 1.3), V(0.5 * s, -0.45, 1.2)]; w = 1.5; h = 1.4; }
-    else if (a) { Z = K.metti(a, 0, -0.75, 0, 3.8, 2.95); punti = [V(-0.3 * s, 1.35, 1.4), V(0.75 * s, 1.1, 1.1), V(0.2 * s, 0.6, 0.9)]; w = 2.4; h = 2.0; } else { A = K.metti(da, 0, -0.75, -0.2, 3.8, 2.95); punti = [V(0, -0.5, 0.4), V(-0.8 * s, 0.35, 1.2), V(0.25 * s, 1.1, 1.0)]; w = 2.4; h = 2.0; }
+    else if (a && p.esito === 'su') { Z = K.metti(a, 0, 1.25, -0.5, 3.2, 1.9); punti = [V(-0.3 * s, -1.9, 0.5), V(0.5 * s, -1.1, 0.8), V(0, -0.45, 0.7)]; w = 2.2; h = 1.8; } else if (a) { Z = K.metti(a, 0, -0.75, 0, 3.8, 2.95); punti = [V(-0.3 * s, 1.35, 1.4), V(0.75 * s, 1.1, 1.1), V(0.2 * s, 0.6, 0.9)]; w = 2.4; h = 2.0; } else { A = K.metti(da, 0, -0.75, -0.2, 3.8, 2.95); punti = [V(0, -0.5, 0.4), V(-0.8 * s, 0.35, 1.2), V(0.25 * s, 1.1, 1.0)]; w = 2.4; h = 2.0; }
     const q = corto ? K.cosa(corto, w, h) : K.pallina(0.2), c = new THREE.CatmullRomCurve3(punti), scia = K.scia(da && a ? c : new THREE.CatmullRomCurve3(punti.map((p) => p.clone().add(V(0, 0, -0.45))))), bocca = Z?.apre && Z.q.dati.bocca ? Z.bocca().add(Z.position) : null; q.acceso(1);
     return { box: RIQ, fai(k, t) { const v = fase(k, 0.12, 0.72), e = fase(k, 0.72, 0.92); A?.vivo(t); Z?.vivo(t, 0.5); q.vivo(t); A?.acceso(da && !a ? 0 : 0.0); c.getPoint(v, q.position); scia(fase(k, 0.1, 0.4) * 0 + v, 1 - e); const s0 = da ? lerp(0.25, 1, fase(k, 0.02, 0.3)) : lerp(0.8, 1, fase(k, 0, 0.2)); if (bocca) { Z.apri(fase(k, 0.1, 0.45) * (1 - fase(k, 0.88, 1))); q.position.lerp(bocca, e); q.scale.setScalar(s0 * lerp(1, 0.3, e)); q.visible = e < 0.97; } else { q.visible = true; q.scale.setScalar(s0 * (a ? lerp(1, 0.86, e) : 1)); } if (q.scritta) q.scritta.visible = e < 0.4; /* arrivata: resta accesa lei, non il posto */ if (!corto || bocca) { Z?.livello(fase(k, 0.74, 0.96) * 1.02); if (Z && k < 0.75) Z.acceso(0); } if (Z) Z.position.y = Z.y0 - 0.1 * Math.sin(Math.PI * fase(k, 0.72, 0.95)); } };
   },
@@ -133,7 +133,7 @@ const REGIE = {
 /** Gli attrezzi di scena: tutto quello che non e' un nome della frase resta senza nome. */
 function attrezzi(P, cx, i) {
   const { A, ctx, g } = P, B = bottega(P, cx), vivo = A.vivoCondiviso || (A.vivoCondiviso = A.M.vivo());
-  return { ...B, s: i % 2 ? -1 : 1, filo: P.filo, segno: P.segno,
+  return { ...B, muto: A.muto, s: i % 2 ? -1 : 1, filo: P.filo, segno: P.segno,
     metti(nome, x, y, z, w, h, o) { const q = B.cosa(nome, w, h, o); q.position.set(x, y, z); q.x0 = x; q.y0 = y; q.z0 = z; return q; }, scala: (q) => q.q.radice.scale.x, triangoli: (q) => { let n = 0; q.traverse((m) => { if (m.geometry) n += (m.geometry.index?.count || m.geometry.attributes.position.count) / 3; }); return n; },
     riduci(q, w, dove) { const k = w / Math.max(q.w, 0.1); q.scale.setScalar(k); q.position.copy(dove); return q; },
     griglia: (n, y0 = 0, H = 4.4) => (n <= 3 ? Array.from({ length: n }, (_, j) => [(j % 2 ? 0.72 : -0.72) * (i % 2 ? -1 : 1), y0 + (H / 2 - (j + 0.5) * H / n) * 0.92, 0, 2.45, H / n + (n > 2 ? 0.3 : 0.1)]) : Array.from({ length: n }, (_, j) => { const r = Math.ceil(n / 2), solo = n % 2 && j === n - 1; return [solo ? 0 : (j % 2 ? 0.98 : -0.98), y0 + H / 2 - (Math.floor(j / 2) + 0.5) * H / r, 0, 1.8, H / r - 0.12]; })),
@@ -154,6 +154,6 @@ function attrezzi(P, cx, i) {
 }
 /** La scena di un passo se almeno un nome ha un corpo, o se il passo e' "chi, che cosa fa": se no null e si disegnano i blocchi di sempre. */
 export function scenaConOggetti(P, p, i, passi) {
-  const cx = Object.assign(contesto(passi.flatMap(nomiDi)), P.A.creati), q = { ...p, voci: p.voci || [] }; /* giri di verbi ("legge, calcola, scrive"): non e' la legge */ if (p.azione === 'ripete' && q.voci.length > 1 && q.voci.some((v) => piega(v) === 'legge')) return null; const frase = p.azione === 'passaggi' && q.voci.length > 1; if (frase || !REGIE[p.azione] || !(p.azione === 'fa' || nomiDi(q).some((n) => quale(n, cx)))) return null;
+  const cx = Object.assign(contesto(passi.flatMap(nomiDi)), P.A.creati), q = { ...p, voci: p.voci || [] }; /* giri di verbi ("legge, calcola, scrive"): non e' la legge */ if (p.azione === 'ripete' && q.voci.length > 1 && q.voci.some((v) => piega(v) === 'legge')) return null; const frase = p.azione === 'passaggi' && q.voci.length > 1; /* chi sale va dal basso in alto: la regia con gli oggetti lo sa fare solo quando manca la partenza */ if ((p.esito === 'su' && !(p.azione === 'viaggia' && p.a && !p.da)) || frase || !REGIE[p.azione] || !(p.azione === 'fa' || nomiDi(q).some((n) => quale(n, cx)))) return null;
   return REGIE[p.azione](attrezzi(P, cx, i), q);
 }

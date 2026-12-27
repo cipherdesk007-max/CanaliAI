@@ -3,6 +3,9 @@ Estrattore.swift riusa idee, nomi di classe e campi con la data da:
 - htmldate (Adrien Barbaresi), https://github.com/adbar/htmldate
 Riscritti in Swift e modificati. Le frasi di fatti-iniziali.json vengono da Wikipedia in italiano (CC BY-SA 4.0, autori nella cronologia delle pagine indicate).
 
+archivio3d.txt (l'elenco dei modelli 3D liberi) contiene informazioni prese da Objaverse 1.0 (Matt Deitke e altri, Allen Institute for AI), https://huggingface.co/datasets/allenai/objaverse, messa a disposizione con la Open Data Commons Attribution License: https://opendatacommons.org/licenses/by/1-0/. Ogni modello ha la sua licenza (qui solo CC0 e CC BY 4.0): autore e licenza dei modelli usati stanno nella descrizione del video.
+I nomi dell'elenco sono scelti con WordNet 3.0, Copyright 2006 by Princeton University. All rights reserved. THIS SOFTWARE AND DATABASE IS PROVIDED "AS IS" AND PRINCETON UNIVERSITY MAKES NO REPRESENTATIONS OR WARRANTIES, EXPRESS OR IMPLIED.
+
                                  Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
