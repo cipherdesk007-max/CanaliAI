@@ -110,6 +110,18 @@ enum Keychain {
     @Published var channels: [Channel] = []
     @Published var projects: [VideoProject] = []
     func togliGiro(_ id: UUID) {}
+    // "Rifallo meglio": il lavoro vero (Agents/Giro/Miglioria.swift) si prova in tools/prove/giro. Qui: che cosa e' stato chiesto, e di quale video
+    var migliorati: [(video: UUID, richiesta: String)] = [], nienteDaMigliorare = false, conPrima: Set<UUID> = [], tornati: [UUID] = []
+    func haPrima(_ id: UUID) -> Bool { conPrima.contains(id) }
+    func tornaPrima(_ id: UUID) -> String { tornati.append(id); conPrima.remove(id); return "Fatto: e' tornata la versione di prima." }
+    func migliora(_ id: UUID, richiesta: String = "") async -> EsitoMigliora {
+        migliorati.append((id, richiesta))
+        if nienteDaMigliorare, richiesta.isEmpty { return .init(video: id, testo: "Da solo non trovo niente. Che cosa non ti piace?", chiede: true) }
+        guard var p = projects.first(where: { $0.id == id }) else { return .init(video: id, testo: "Non lo trovo.") }
+        if p.youtubeVideoId != nil { p.id = UUID(); p.youtubeVideoId = nil; p.videoFile = nil; p.tenuto = true; p.createdAt = Date() } else { conPrima.insert(id) }
+        p.status = .draft; update(p)
+        return .init(video: p.id, testo: "Ho cambiato solo questo:\n• una frase.", cambiato: true)
+    }
     @Published var busy: String? = nil
     @Published var autopilotRunning = false
     @Published var autopilotRiposa = false

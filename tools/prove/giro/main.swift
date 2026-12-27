@@ -33,6 +33,7 @@ do {   // la stessa figura non torna mai uguale: cambiano lato e distanza, non p
 }
 await provaCreato()
 await provaGiro()
+await provaMiglioria()
 await provaTreShort()
 await provaTestoTuo()
 await provaSchema()
