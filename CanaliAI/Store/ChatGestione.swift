@@ -193,9 +193,7 @@ extension ChatStore {
         post(testo, projectId: projectId, image: image)
         guard let id = messages.last?.id else { return }
         g.domande.apri(cosa, messaggio: id, in: conversazioneOra)
-        var numeri: [Int] = []
-        if case .proposte(let c) = cosa, let x = negozio?.channel(c) { numeri = Piano.proposte(x).compactMap(\.numero) }
-        tasti(.per(cosa, canali: negozio?.channels.map(\.title) ?? [], numeri: numeri), su: id)
+        tasti(per(cosa), su: id)
     }
     /// `daSola`: non l'hai chiesta tu adesso. Se c'e' gia' una domanda che aspetta un si', non la copre.
     func mostraProposte(_ testo: String, canale: UUID, daSola: Bool = false) {
@@ -232,6 +230,7 @@ extension ChatStore {
         switch d {
         case .pubblica(let v): guard let p = store.projects.first(where: { $0.id == v }), p.status == .rendered, p.youtubeVideoId == nil else { return false }; chiediOk(p, store: store)
         case .modifica(let id): guard let m = g.modifiche.first(where: { $0.id == id }) else { return false }; chiedi(prima + m.testo + "\n" + Gestione.domanda, d)
+        case .pulisciTutto: chiedi(prima + "Pulisco tutto e tengo solo Google e canali? Scrivi \"si'\" per farlo.", d)
         case .proposte(let c): guard let x = store.channel(c), !Piano.proposte(x).isEmpty else { return false }; mostraProposte(prima + store.testoProposte(c), canale: c)
         case .idea(let c, let i): guard let x = store.channel(c)?.piano?.first(where: { $0.id == i && $0.stato == .proposta }) else { return false }; chiedi(prima + "Faccio il video \"\(x.testo)\"?", d)
         case .tuttoLui(let c): guard let x = store.channel(c) else { return false }; chiedi(prima + "Fa tutto lui su \(x.title)? \(ChiDecide.lui.spiega)", d)
@@ -257,6 +256,8 @@ extension ChatStore {
         if case .proposte = d {} else { g.domande.chiudi(in: conversazioneOra); segna(d, si) }
         defer { prossimaDomanda(store) }
         switch d {
+        case .pulisciTutto:
+            if si { post("Va bene, comincio appena sono libera."); Pulizia.shared.pulisciTutto(store) } else { post("Va bene, non tolgo niente.") }
         case .proposte(let id):
             guard let c = store.channel(id) else { return false }
             let p = Piano.proposte(c)

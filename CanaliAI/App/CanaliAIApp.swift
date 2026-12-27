@@ -18,10 +18,13 @@ struct RootView: View {
     @EnvironmentObject var store: AppStore
     @State private var pagina = 0
     var body: some View {
+        VStack(spacing: 0) {
+        VecchiView()   // sopra le schede, non davanti: non copre nessun tasto
         TabView(selection: $pagina) {
             ChatView().tabItem { Label("Chat", systemImage: "bubble.left.and.text.bubble.right") }.tag(0)
             ProjectsView().tabItem { Label("Video", systemImage: "film.stack") }.tag(1)
             ChannelsView().tabItem { Label("Canali", systemImage: "play.rectangle.on.rectangle") }.tag(2)
+        }
         }
         // in chat i lavori si vedono nella striscia e nelle schede: la barra coprirebbe il menu delle conversazioni
         .overlay(alignment: .top) { if pagina != 0 { VStack(spacing: 8) { BusyBanner(); DomandaBrowserAltrove() } } }

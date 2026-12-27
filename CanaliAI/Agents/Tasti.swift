@@ -46,6 +46,7 @@ struct TastiChat: Codable, Hashable {
         switch c {
         case .pubblica: v = [.init("Sì, pubblica", si), .init("Non pubblicarlo", no)]
         case .modifica: v = [.init("Sì, mettilo su YouTube", si), .init("Lascia stare", no)]
+        case .pulisciTutto: v = [.init("Sì, pulisci tutto", si), .init("No", no)]
         case .tuttoLui, .idea, .dettato: v = [.init("Sì", si), .init("No", no)]
         case .proposte where numeri.count == 1: v = [.init("Sì, fallo", "ok la \(numeri[0])"), .init("No", "no la \(numeri[0])"), .init("Decido dopo", "lascia stare")]
         case .proposte: v = numeri.prefix(6).map { .init("Sì alla \($0)", "ok la \($0)") } + [.init("Tutte", "tutte"), .init("Nessuna", "nessuna"), .init("Decido dopo", "lascia stare")]

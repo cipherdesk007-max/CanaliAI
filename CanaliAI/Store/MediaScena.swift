@@ -11,6 +11,8 @@ final class MediaScena {
     private(set) var pronti: [UUID: [ChatMedia]] = [:]
     /// Da dove vengono, per quelle scelte nel browser.
     private var scelte: [UUID: [ImmagineScelta]] = [:]
+    /// I file che servono ancora: la pulizia non li tocca, anche se la chat non li nomina piu'.
+    var file: Set<String> { Set((Array(attesa.values.joined()) + Array(pronti.values.joined())).flatMap { [$0.anteprima] + $0.fotogrammi }) }
     var haPronti: Bool { !(pronti[qui] ?? []).isEmpty }
     private var qui: UUID { ContestoChat.conversazione ?? Conversazione.generale }
 

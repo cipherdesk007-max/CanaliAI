@@ -30,6 +30,7 @@ extension ChatStore {
         negozio = store
         allinea(store.channels)
         LavoriStore.shared.collega(self, store)
+        rimettiTasti(store)
         store.riprendiPulizia()
         ascolti = [
             store.$channels.sink { [weak self] c in Task { @MainActor in self?.allinea(c) } },
@@ -121,6 +122,11 @@ extension ChatStore {
                 Task { await ContestoChat.$conversazione.withValue(c) { await scegliUscita(.adesso, m.id, store: store) } }
                 return
             }
+            if PulisciTutto.leggi(testo) {
+                scrivi(testo, in: c)
+                Task { await ContestoChat.$conversazione.withValue(c) { let t = await Pulizia.shared.anteprima(); chiedi(t + "\nScrivi \"si'\" per farlo.", .pulisciTutto) } }
+                return
+            }
             let davanti = ultimoDetto(c)
             if regole(testo, in: c, store: store) { segnaScritta(testo, davanti); return }
             if let v, lascia(v, testo, in: c, store: store) { return }
@@ -182,6 +188,7 @@ extension ChatStore {
         thinking = true
         fermando = false
         if x.azione == nil, x.frase != TastiChat.senti { scrivi(x.testo, media: x.media, in: x.conversazione) }
+        UserDefaults.standard.set(x.tasto?.uuidString, forKey: Self.tastoInCorso)
         lavoro = Task {
             await ContestoChat.$messaggio.withValue(x.id) { await ContestoChat.$conversazione.withValue(x.conversazione) {
                 if let t = x.tasto { await esegui(tasto: t, frase: x.frase ?? x.testo, store: store) }
@@ -207,6 +214,7 @@ extension ChatStore {
     private func finito(_ id: UUID) {
         guard corrente?.id == id else { return }   // abbandonato da ferma(): non tocca il lavoro nuovo
         corrente = nil
+        UserDefaults.standard.removeObject(forKey: Self.tastoInCorso)
         caricoInMano = nil
         lavoro = nil
         thinking = false

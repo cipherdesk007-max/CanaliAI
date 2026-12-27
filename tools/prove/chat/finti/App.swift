@@ -100,6 +100,12 @@ enum Keychain {
     static func delete(_ id: UUID) { tolti += 1 }
 }
 
+@MainActor final class Pulizia {
+    static let shared = Pulizia()
+    var partite = 0
+    func anteprima() async -> String { "Tolgo 3 messaggi." }
+    func pulisciTutto(_ s: AppStore) { partite += 1 }
+}
 @MainActor enum Aggiornamento {
     static var rovinati: [String] = []
     static func rovinato(_ n: String) { rovinati.append(n) }
@@ -167,7 +173,7 @@ enum Keychain {
         let s = ChatStore.shared.apri(.copione, "Scrivo", canale: c.id), t = topic ?? "senza argomento"; busy = "Scrivo"
         defer { busy = nil }
         // come scriviGiro: la porta si ferma finche' la persona non sceglie "vai avanti lo stesso"
-        if senzaConferma.contains(t), !PortaUtente.shared.consuma(t) { ChatStore.shared.chiudi(s, ok: false); createFailure = "non trovo conferma"; PortaUtente.shared.ferma(.init(canale: c.id, domanda: t, testo: "Nelle fonti non trovo conferma. La frase piu' vicina: \"I topi mangiano semi.\"")); avvisa(createFailure); return nil }
+        if senzaConferma.contains(t), !PortaUtente.shared.consuma(t) { ChatStore.shared.chiudi(s, ok: false); createFailure = "non trovo conferma"; PortaUtente.shared.ferma(.init(canale: c.id, domanda: t, testo: "Nelle fonti non trovo conferma. La frase piu' vicina: \"I topi mangiano semi.\""), pilota: autopilotRunning); avvisa(createFailure); return nil }
         ultimePagine = pagine
         if senzaMotivo.contains(t), pagine.isEmpty { ChatStore.shared.chiudi(s, ok: false); createFailure = "Non trovo il motivo: incolla qui il link o il testo."; senzaFonti = t; return nil }
         if fallisci.contains(t) { ChatStore.shared.chiudi(s, ok: false); createFailure = "Non ho trovato fatti."; provaAltroArgomento = true; return nil }

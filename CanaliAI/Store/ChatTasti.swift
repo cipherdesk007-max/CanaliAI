@@ -15,6 +15,7 @@ extension ChatStore {
             switch t.tipo {
             case .domanda: guard v.cosa == t.cosa else { continue }
             case .comando: guard v.voci == t.voci else { continue }
+            case .lavoro: guard !vale(messages[k]) else { continue }      // di un altro lavoro, ancora aperta
             case .scheda: guard messages[k].projectId == messages[i].projectId else { continue }
             default: break
             }
@@ -38,16 +39,7 @@ extension ChatStore {
         guard conversazione(c)?.archiviata == nil else { return false }
         switch t.tipo {
         case .domanda:
-            switch t.cosa {
-            // un ok si da' al video che hai visto: rifatto, tenuto o gia' online non vale piu'
-            case .pubblica(let v)?: return g.domande.video.contains(v) && store.projects.contains { $0.id == v && $0.status == .rendered && $0.youtubeVideoId == nil }
-            case .modifica(let id)?: return g.modifiche.contains { $0.id == id }
-            case .proposte(let id)?: return store.channel(id).map { !Piano.proposte($0).isEmpty } ?? false
-            case .idea(let id, let i)?: return store.channel(id)?.piano?.contains { $0.id == i && $0.stato == .proposta } ?? false
-            case .tuttoLui(let id)?, .dettato(let id, _)?: return store.channel(id) != nil
-            case .qualeCanale?, .crea?: return true
-            case nil: return false
-            }
+            return t.cosa.map { Self.vale($0, video: store.projects, canali: store.channels, ok: g.domande.video, modifiche: Set(g.modifiche.map(\.id))) } ?? false
         case .istruzioni: return store.channel(c)?.istruzioni.map { $0.messaggio == m.id && $0.passo != .fatte } ?? false
         case .lavoro: return LavoriStore.shared.lavori.contains { $0.aperto && $0.messaggio == m.id }
         case .regole: return Self.regoleAperte[c]?.messaggio == m.id
@@ -62,6 +54,18 @@ extension ChatStore {
         case .uscita: return false
         }
     }
+    nonisolated private static func vale(_ d: Domande.Aperta.Cosa, video: [VideoProject], canali: [Channel], ok: [UUID], modifiche: Set<UUID>) -> Bool {
+        func canale(_ id: UUID) -> Channel? { canali.first { $0.id == id } }
+        switch d {
+        // un ok si da' al video che hai visto: rifatto, tenuto o gia' online non vale piu'
+        case .pubblica(let v): return ok.contains(v) && video.contains { $0.id == v && $0.status == .rendered && $0.youtubeVideoId == nil }
+        case .modifica(let id): return modifiche.contains(id)
+        case .proposte(let id): return canale(id).map { !Piano.proposte($0).isEmpty } ?? false
+        case .idea(let id, let i): return canale(id)?.piano?.contains { $0.id == i && $0.stato == .proposta } ?? false
+        case .tuttoLui(let id), .dettato(let id, _): return canale(id) != nil
+        case .qualeCanale, .crea, .pulisciTutto: return true
+        }
+    }
     func attivo(_ v: TastiChat.Voce, _ m: ChatMessage) -> Bool {
         guard let t = m.tasti, vale(m) else { return false }
         if v.resta == true { return v.frase == TastiChat.apri || !inCoda(v, m) }
@@ -70,6 +74,66 @@ extension ChatStore {
         return true
     }
     func inCoda(_ v: TastiChat.Voce, _ m: ChatMessage) -> Bool { coda.contains { $0.tasto == m.id && $0.frase == v.frase } }
+
+    // MARK: la pulizia e la riapertura non perdono una domanda
+
+    /// Della chat che se ne va restano le domande che aspettano una risposta e le schede dei lavori non finiti. Si guardano solo i file: l'app non li ha ancora letti.
+    nonisolated static func ancoraAperte(_ chat: Data, documenti: URL) -> [ChatMessage] {
+        func leggi<T>(_ n: String, _ f: (Data) -> T) -> T? { (try? Data(contentsOf: documenti.appendingPathComponent(n))).map(f) }
+        let db = leggi(Migrazione.database) { Archivio.leggi($0).dati }, video = db?.projects ?? [], canali = db?.channels ?? []
+        let (dom, modifiche) = leggi(Migrazione.gestione, Gestione.aperte) ?? (Domande(), [])
+        let lavori = (leggi(Migrazione.lavori, ArchivioLavori.leggi) ?? []).filter(\.aperto)
+        // un tocco rimasto in coda non e' stato eseguito: la domanda torna aperta
+        let coda = Set((leggi(Migrazione.conversazioni) { try? JSONDecoder().decode(ArchivioConversazioni.self, from: $0) } ?? nil)?.coda?.compactMap(\.tasto) ?? [])
+        func vale(_ d: Domande.Aperta.Cosa) -> Bool { d != .pulisciTutto && Self.vale(d, video: video, canali: canali, ok: dom.video, modifiche: modifiche) }
+        let domande = Set(dom.aperte.filter { vale($0.cosa) }.map(\.messaggio) + canali.compactMap { c in c.istruzioni.flatMap { $0.passo == .fatte ? nil : $0.messaggio } }
+                          + lavori.filter { $0.stato == .proposto || $0.stato == .aspettaTe }.compactMap(\.messaggio))
+        return ([ChatMessage].leggi(chat) ?? []).compactMap { m in
+            guard !m.fromUser, m.attivita == nil, m.conversazione.map({ c in c == Conversazione.generale || canali.contains { $0.id == c } }) != false else { return nil }
+            var m = m
+            if coda.contains(m.id), m.tasti?.tipo != .comando { m.tasti?.scelta = nil }
+            let uscita = m.uscita.map { x in video.contains { $0.id == x.video && $0.status == .rendered && $0.youtubeVideoId == nil } } ?? false
+            let tasti = m.tasti.map { $0.tipo == .domanda && $0.scelta == nil && $0.cosa.map(vale) == true } ?? false
+            guard domande.contains(m.id) || uscita || tasti || m.lavoro.map({ l in lavori.contains { $0.id == l } }) == true else { return nil }
+            m.record = nil; m.answer = nil
+            return m
+        }
+    }
+    /// Una domanda che vive solo finche' l'app e' aperta.
+    func inMemoria(_ m: ChatMessage) -> Bool {
+        guard let t = m.tasti, t.scelta == nil, [.testo, .media, .immagine, .pagina, .studio, .regole, .impara].contains(t.tipo), t.voci.count > 1 else { return false }
+        return vale(m)
+    }
+    /// Quante aspettano una risposta adesso.
+    var domandeInAttesa: Int {
+        messages.filter { m in m.uscita != nil || m.tasti.map { $0.scelta == nil && ![.scheda, .comando, .uscita].contains($0.tipo) && $0.voci.contains { attivo($0, m) } } == true }.count
+    }
+    nonisolated static let tastoInCorso = "tastoInCorso"
+    /// All'apertura e dopo la pulizia: ogni domanda aperta ha i suoi tasti (quelle delle versioni di prima non li avevano), e quella che ha
+    /// perso il suo messaggio si rifa'.
+    func rimettiTasti(_ store: AppStore) {
+        // toccato, e l'app si e' chiusa prima di finire: se la domanda vale ancora si puo' toccare di nuovo
+        let u = UserDefaults.standard
+        if corrente == nil, let id = u.string(forKey: Self.tastoInCorso).flatMap(UUID.init) {
+            u.removeObject(forKey: Self.tastoInCorso)
+            if let i = messages.firstIndex(where: { $0.id == id }), vale(messages[i]) { messages[i].tasti?.scelta = nil; save() }
+        }
+        func senza(_ id: UUID) -> Bool { messages.contains { $0.id == id && $0.tasti == nil && $0.lavoro == nil } }
+        g.domande.solo(Set(messages.map(\.id)))
+        for a in g.domande.aperte where senza(a.messaggio) { tasti(per(a.cosa), su: a.messaggio) }
+        for c in store.channels {
+            guard let x = c.istruzioni, x.passo != .fatte, let m = x.messaggio else { continue }
+            if !messages.contains(where: { $0.id == m }) { store.chiediIstruzioni(c.id, prima: "Riprendiamo da qui.") }
+            else if senza(m) { tasti(.init(.istruzioni, IstruzioniCanale.pronte(x.passo, canale: c, letti: g.profili[c.id]).map { .init($0) }), su: m) }
+        }
+        LavoriStore.shared.rimettiTasti()
+        if g.domande.aperte.isEmpty { prossimaDomanda(store) }      // un ok rimasto in fila
+    }
+    func per(_ cosa: Domande.Aperta.Cosa) -> TastiChat {
+        var numeri: [Int] = []
+        if case .proposte(let c) = cosa, let x = negozio?.channel(c) { numeri = Piano.proposte(x).compactMap(\.numero) }
+        return .per(cosa, canali: negozio?.channels.map(\.title) ?? [], numeri: numeri)
+    }
 
     // MARK: il tocco
 

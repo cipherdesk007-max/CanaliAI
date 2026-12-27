@@ -9,6 +9,7 @@ struct Domande: Codable, Equatable {
             case idea(canale: UUID, idea: UUID)                              // una sola, scelta dal modello: "la faccio?"
             case dettato(canale: UUID, [ComandoPiano.Dettato])               // "vuoi un video su…?"
             case crea(ChatBrain.Action, detto: String)                       // video chiesto adesso, con una richiesta non capita
+            case pulisciTutto                                               // "tieni solo Google e canali"
         }
         var cosa: Cosa
         var messaggio: UUID
@@ -27,6 +28,13 @@ struct Domande: Codable, Equatable {
         if case .pubblica(let v) = cosa { fila.removeAll { $0 == v } }
         aperte.removeAll { $0.conversazione == conv }
         aperte.append(Aperta(cosa: cosa, messaggio: messaggio, conversazione: conv))
+    }
+    /// Le domande il cui messaggio non c'e' piu' si chiudono; un video che aspetta il tuo ok torna in fila, cosi' si richiede.
+    mutating func solo(_ messaggi: Set<UUID>) {
+        let via = aperte.filter { !messaggi.contains($0.messaggio) }
+        guard !via.isEmpty else { return }
+        aperte.removeAll { !messaggi.contains($0.messaggio) }
+        for a in via { if case .pubblica(let v) = a.cosa, !fila.contains(v) { fila.append(v) } }
     }
     mutating func chiudi(in conv: UUID) { aperte.removeAll { $0.conversazione == conv } }
     mutating func inFila(_ video: UUID) { if !fila.contains(video), !aperte.contains(where: { $0.cosa == .pubblica(video) }) { fila.append(video) } }

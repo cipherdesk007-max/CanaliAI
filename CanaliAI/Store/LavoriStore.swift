@@ -37,6 +37,15 @@ final class LavoriStore: ObservableObject {
         salva()
     }
 
+    /// Con la pulizia grande vanno via solo quelli finiti; resta anche chi ha un avviso sul suo video, che si controlla prima di pubblicare.
+    nonisolated static func resta(_ l: LavoroYT) -> Bool { l.aperto || l.avviso != nil }
+    nonisolated static func senzaChiusi(_ d: Data) -> Data? {
+        guard var a = try? JSONDecoder().decode(ArchivioLavori.self, from: d), !a.lavori.allSatisfy(resta) else { return nil }
+        a.lavori.removeAll { !resta($0) }
+        return try? JSONEncoder().encode(a)
+    }
+    func togliChiusi() { lavori.removeAll { !Self.resta($0) }; salva() }
+
     func collega(_ c: ChatStore, _ s: AppStore) {
         let prima = chat == nil
         chat = c; store = s
@@ -91,6 +100,17 @@ final class LavoriStore: ObservableObject {
         chat.save()
         cambia(id) { $0.messaggio = m.id }
         if let t = tasti(id) { chat.tasti(t, su: m.id) }
+    }
+    /// All'apertura: la domanda di un lavoro ha i suoi tasti anche se l'aveva fatta una versione vecchia; se il messaggio non c'e' piu' si rifa'.
+    func rimettiTasti() {
+        guard let chat else { return }
+        for l in lavori where l.stato == .proposto || l.stato == .aspettaTe {
+            if let m = chat.messages.first(where: { $0.id == l.messaggio }) {
+                if m.tasti == nil, m.lavoro == nil, let t = tasti(l.id) { chat.tasti(t, su: m.id) }
+            } else if l.messaggio != nil {
+                if let n = l.nuovo { di(l.id, "Riprendiamo da qui. " + n.domanda) } else { scheda(l.id) }
+            }
+        }
     }
     /// Le risposte da toccare alla domanda di adesso. Un "si'" qui vale come scritto: le conferme restano le stesse.
     private func tasti(_ id: UUID) -> TastiChat? {

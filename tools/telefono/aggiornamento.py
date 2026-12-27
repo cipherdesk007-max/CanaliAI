@@ -3,8 +3,8 @@
 
   aggiornamento.py <telefono> <CanaliAI.app> <cartella uscita> [versione]
 Installa l'app, mette i dati vecchi PRIMA del primo avvio, la apre, aspetta il messaggio "App aggiornata" (la pulizia parte dopo 20 secondi)
-(PUBBLICATI=tieni: l'interruttore che toglie i video gia' su YouTube e' spento, e il loro mp4 deve restare)
-e controlla: avanzi spariti, dati rimasti, copia di riserva fatta, app ancora aperta. Scrive i passi in esiti.tsv e alla fine toglie l'app:
+(PUBBLICATI=tieni: l'interruttore che toglie i video gia' su YouTube e' spento; la pulizia di questa versione li toglie lo stesso)
+e controlla: avanzi e chat vecchie spariti, canali e video rimasti, copia di riserva fatta, app ancora aperta. Scrive i passi in esiti.tsv e alla fine toglie l'app:
 le prove dopo cominciano pulite. Esce con 1 se qualcosa non va."""
 import glob, hashlib, json, os, subprocess, sys, time
 
@@ -13,7 +13,7 @@ sys.path.insert(0, os.path.join(QUI, "..", "prove", "aggiornamento"))
 from semina import BUNDLE, semina  # noqa: E402
 
 D, S = "Documents/", "Library/Application Support/"
-# l'app li riscrive aprendosi: si guarda che ci siano (e canali, video e messaggi uno per uno), non i byte
+# l'app li riscrive aprendosi: si guarda che ci siano (e canali e video uno per uno), non i byte
 RISCRITTI = (D + "canaliai", D + "Canali/", "Library/Preferences/")
 
 
@@ -69,8 +69,11 @@ def controlla(casa, prima, db, chat, atteso):
         if n and (n.get("youtubeVideoId") != p.get("youtubeVideoId") or n.get("status") != p["status"]): male.append("video cambiato: " + p["id"])
         if n and p.get("videoFile") and (n.get("videoFile") is None) != via: male.append("il file del video e l'elenco non vanno d'accordo: " + p["id"])
     testi = [m.get("text") for m in leggi(casa, D + "canaliai-chat.json") or []]
-    mancano = [m for m in chat if m.get("text") not in testi]
-    if mancano: male.append("messaggi della chat mancanti: %d" % len(mancano))
+    vecchi = [m for m in chat if m.get("text") in testi]
+    if vecchi: male.append("messaggi vecchi rimasti: %d" % len(vecchi))
+    if len(testi) != 1: male.append("in chat deve restare un messaggio solo, ce ne sono %d" % len(testi))
+    copie = [os.path.basename(x) for x in glob.glob(os.path.join(casa, S, "Riserva", "*", "canaliai-c*")) if "-chat" in x or "-conversazioni" in x]
+    if copie: male.append("chat vecchie nella copia di riserva: " + ", ".join(copie))
     if not glob.glob(os.path.join(casa, S, "Riserva", "*", "canaliai.json")): male.append("manca la copia di riserva")
     return male
 
@@ -119,9 +122,9 @@ def main(tel, app, uscita, versione=None):
     def dati():
         if "prima" not in stato: raise RuntimeError("i dati vecchi non sono stati messi")
         m = controlla(stato["casa"], stato["prima"], stato["db"], stato["chat"], stato["atteso"])
-        if "Non ho cancellato niente" in (messaggio() or ""): m.append("l'app si e' fermata: " + messaggio())
+        if any(x in (messaggio() or "") for x in ("Non ho cancellato niente", "Il resto non l'ho toccato")): m.append("l'app si e' fermata: " + messaggio())
         if m: raise RuntimeError("; ".join(m))
-        return "%d canali, %d video e %d messaggi al loro posto, %d cose vecchie tolte" % (len(stato["db"]["channels"]), len(stato["db"]["projects"]), len(stato["chat"]), len(stato["atteso"]["avanzi"]))
+        return "%d canali e %d video al loro posto, %d messaggi e %d cose vecchie tolti" % (len(stato["db"]["channels"]), len(stato["db"]["projects"]), len(stato["chat"]), len(stato["atteso"]["avanzi"]))
 
     riga("Aggiornamento con i dati vecchi", apri)
     riga("Dati dopo l'aggiornamento", dati)

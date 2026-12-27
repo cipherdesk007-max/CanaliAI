@@ -101,6 +101,13 @@ await MainActor.run {
     _ = await calma()
     prova("quello tolto non parte, gli altri si'", testi(Conversazione.generale).suffix(4) == ["ciao", "ok", "terzo", "ok"])
 
+    // "tieni solo Google e canali": prima i numeri, poi il si'; col no non succede niente
+    for (si, n) in [("no", 0), ("si'", 1)] {
+        chat.invia("pulisci tutto, tieni solo Google e canali", store: store); _ = await finche { testi(Conversazione.generale).last?.contains("Tolgo 3 messaggi.") == true }
+        chat.invia(si, store: store); _ = await calma(); await ms(50)
+        prova("pulizia chiesta in chat, \(si)", Pulizia.shared.partite == n, testi(Conversazione.generale).suffix(3))
+    }
+
     // conversazioni separate
     chat.apriConversazione(cucina.id)
     await MLXEngine.shared.imposta(risposta: #"{"reply":"Lo faccio","action":{"name":"crea_short","channel":"AI Spiegata","topic":"La carbonara"}}"#)
@@ -404,6 +411,86 @@ await MainActor.run {
     if let p = conTasti(.lavoro) { chat.tocca(p.id, 0, store: store) }; _ = await calma(); await ms(200)
     prova("canale nuovo: il tasto va al passo dopo", LavoriStore.shared.lavori.last?.nuovo?.passo == .nome, LavoriStore.shared.lavori.last?.nuovo as Any)
     if let l = LavoriStore.shared.lavori.last { LavoriStore.shared.annulla(l.id) }
+    // il pilota automatico: per quello che fa lui nessuna domanda; per un video chiesto in chat mentre lui riposa si'
+    PortaUtente.shared.attesa = nil; PortaUtente.shared.inChat = nil
+    ContestoChat.$conversazione.withValue(nil) { PortaUtente.shared.ferma(.init(canale: ai.id, domanda: "x", testo: "x"), pilota: true) }
+    prova("pilota: si ferma e non chiede, e non va avanti da solo", PortaUtente.shared.attesa == nil && PortaUtente.shared.inChat == nil && !PortaUtente.shared.consuma("x"))
+    ContestoChat.$conversazione.withValue(nil) { PortaUtente.shared.ferma(.init(canale: ai.id, domanda: "x", testo: "x"), pilota: false) }
+    prova("fuori dalla chat: la domanda resta per l'avviso, e la chat non la porta via", PortaUtente.shared.attesa != nil && PortaUtente.shared.prendi(ai.id) == nil && PortaUtente.shared.attesa != nil); PortaUtente.shared.attesa = nil
+    store.senzaConferma = ["I gatti vedono al buio"]; store.autopilotRunning = true; store.autopilotRiposa = true
+    await MLXEngine.shared.imposta(risposta: #"{"reply":"Lo faccio","action":{"name":"crea_short","channel":"AI Spiegata","topic":"I gatti vedono al buio"}}"#)
+    chat.invia("fammi uno Short: I gatti vedono al buio", in: Conversazione.generale, store: store); _ = await calma(); await ms(80)
+    let gatti = conTasti(.domanda)
+    prova("video chiesto mentre il pilota riposa: la domanda c'e', coi tasti", gatti?.text.contains("Vado avanti lo stesso?") == true && gatti?.tasti?.scelta == nil, ultimi())
+    store.autopilotRunning = false; store.autopilotRiposa = false; await MLXEngine.shared.imposta()
+
+    // due lavori che aspettano: la domanda del secondo non spegne quella del primo
+    func aspetta(_ t: LavoroYT.Tipo) -> UUID {
+        var l = LavoroYT(tipo: t, titolo: "Lavoro", conversazione: Conversazione.generale); l.stato = .aspettaTe
+        let id = LavoriStore.shared.apri(l); LavoriStore.shared.di(id, "Aspetto te."); return id
+    }
+    let lA = aspetta(.copertine), mA = chat.messages.last!, lB = aspetta(.lingue), mB = chat.messages.last!
+    prova("due lavori aperti: valgono i tasti di tutti e due", chat.attivo(mA.tasti!.voci[0], ora(mA)) && chat.attivo(mB.tasti!.voci[0], ora(mB)), (ora(mA).tasti as Any, ora(mB).tasti as Any))
+    LavoriStore.shared.di(lA, "Aspetto ancora te.")
+    prova("la stessa domanda rifatta spegne quella di prima", !chat.attivo(mA.tasti!.voci[0], ora(mA)) && chat.attivo(mB.tasti!.voci[0], ora(mB)))
+    let mA2 = chat.messages.last!
+
+    // toccato e l'app si chiude a meta': la domanda vale ancora e si puo' toccare di nuovo
+    let iG = chat.messages.firstIndex { $0.id == gatti!.id }!
+    chat.messages[iG].tasti?.scelta = "Vai avanti lo stesso"; UserDefaults.standard.set(gatti!.id.uuidString, forKey: ChatStore.tastoInCorso)
+    chat.rimettiTasti(store)
+    prova("app chiusa durante il tocco: i tasti tornano", chat.attivo(gatti!.tasti!.voci[0], ora(gatti!)) && UserDefaults.standard.string(forKey: ChatStore.tastoInCorso) == nil, ora(gatti!).tasti as Any)
+
+    // la pulizia grande con domande aperte: le chat vanno via, le domande tornano coi tasti e funzionano
+    store.channels[store.channels.firstIndex { $0.id == ai.id }!].istruzioni = nil
+    await store.istruisci(ai.id)
+    let voce = conTasti(.istruzioni)!
+    var usc = store.girato(VideoProject(channelId: ai.id, topic: "uscita")); usc.youtubeTitle = "Uscita"; store.projects.insert(usc, at: 0)
+    var mU = ChatMessage(fromUser: false, text: "Quando lo pubblico?", projectId: usc.id); mU.conversazione = ai.id; mU.uscita = .init(video: usc.id, quando: Date().addingTimeInterval(90_000), perche: ""); chat.messages.append(mU)
+    var oks = store.girato(VideoProject(channelId: ai.id, topic: "ok")); oks.youtubeTitle = "Ok"; store.projects.insert(oks, at: 0)
+    ContestoChat.$conversazione.withValue(ai.id) { chat.chiediOk(oks, store: store) }
+    let mO = conTasti(.domanda)!
+    chat.testoInAttesa[Conversazione.generale] = ("Un testo tutto mio.", "", Date())
+    ContestoChat.$conversazione.withValue(Conversazione.generale) { chat.post("Che ne faccio?", tasti: .init(.testo, [.init("Leggilo", "1"), .init("Lascia stare", TastiChat.no)])) }
+    let mT = chat.messages.last!
+    // un tocco fermo in coda, mai eseguito
+    chat.messages[iG].tasti?.scelta = "Lascia stare"; var fermo = InAttesa(conversazione: Conversazione.generale, testo: "Lascia stare"); fermo.tasto = gatti!.id; fermo.frase = TastiChat.no
+    chat.coda = [fermo]; chat.codaInPausa = true
+    ContestoChat.$conversazione.withValue(Conversazione.generale) { chat.chiedi("Pulisco tutto?", .pulisciTutto) }
+    chat.save(); chat.salvaConversazioni()
+    try! JSONEncoder().encode(Archivio(channels: store.channels, projects: store.projects)).write(to: docs.appendingPathComponent(Migrazione.database))
+    let restano = ChatStore.ancoraAperte(try! Data(contentsOf: fileChat), documenti: docs), idR = Set(restano.map(\.id))
+    prova("pulizia: le domande aperte restano tutte", [gatti!.id, voce.id, mU.id, mO.id, mA2.id, mB.id].allSatisfy(idR.contains), restano.map(\.text))
+    prova("pulizia: il resto se ne va", restano.allSatisfy { !$0.fromUser && $0.attivita == nil && $0.tasti?.cosa != .pulisciTutto && ($0.tasti == nil || $0.tasti!.scelta == nil) } && restano.count < 20 && !idR.contains(mA.id), restano.map { ($0.text, $0.tasti?.scelta as Any) })
+    let ciao = ChatMessage(fromUser: false, text: "Pulizia fatta.")
+    // come una versione vecchia: le domande erano senza tasti
+    var senzaTasti = restano; for i in senzaTasti.indices where senzaTasti[i].id == mO.id || senzaTasti[i].id == voce.id { senzaTasti[i].tasti = nil }
+    try! JSONEncoder().encode([ciao] + senzaTasti).write(to: fileChat); try? FileManager.default.removeItem(at: fileConv)
+    chat.ricomincia()
+    prova("pulizia: i tasti ci sono anche se la versione di prima non li metteva", ora(mO).tasti?.voci.map(\.testo) == ["Sì, pubblica", "Non pubblicarlo"] && ora(voce).tasti?.voci == voce.tasti?.voci, (ora(mO).tasti as Any, ora(voce).tasti as Any))
+    prova("pulizia: si toccano tutte", [gatti!, voce, mO, mT, mA2, mB].allSatisfy { chat.attivo(ora($0).tasti!.voci[0], ora($0)) } && chat.domandeInAttesa >= 7, chat.domandeInAttesa)
+    prova("pulizia: riaperta, non rifa' le domande", { let n = chat.messages.count; chat.rimettiTasti(store); return chat.messages.count == n }())
+    chat.tocca(voce.id, 0, store: store); _ = await calma(); await ms(80)
+    prova("pulizia: il tasto delle istruzioni va avanti", ora(voce).tasti?.scelta == voce.tasti!.voci[0].testo && store.channel(ai.id)?.istruzioni?.messaggio != voce.id, ultimi())
+    chat.tocca(gatti!.id, 1, store: store); _ = await calma(); await ms(80)
+    prova("pulizia: anche quello di Vado avanti", ora(gatti!).tasti?.scelta == "Lascia stare" && ultimi().joined().contains("niente video su questo"), ultimi())
+    chat.tocca(mT.id, 1, store: store); _ = await calma(); await ms(80)
+    prova("pulizia: e il testo tuo", ultimi().last == "Va bene, non ne faccio niente.", ultimi())
+    chat.tocca(mO.id, 1, store: store); _ = await calma(); await ms(80)
+    prova("pulizia: e l'ok a un video", ora(mO).tasti?.scelta == "Non pubblicarlo" && store.projects.first { $0.id == oks.id }?.tenuto == true, ultimi())
+    // chat persa del tutto (telefono pieno): la domanda si rifa' da capo, non resta bloccata
+    let passoOra = store.channel(ai.id)?.istruzioni?.messaggio
+    try! JSONEncoder().encode([ciao]).write(to: fileChat); chat.ricomincia()
+    let rifatta = conTasti(.istruzioni)
+    prova("chat persa: la domanda si rifa' coi tasti", rifatta != nil && rifatta?.id != passoOra && rifatta?.text.hasPrefix("Riprendiamo da qui.") == true && chat.attivo(rifatta!.tasti!.voci[0], rifatta!), chat.messages.map(\.text))
+    // la domanda della pulizia ha i suoi tasti
+    let partite = Pulizia.shared.partite
+    chat.invia("Pulisci tutto, tieni solo Google e canali", in: Conversazione.generale, store: store); await ms(100)
+    let pul = conTasti(.domanda)!; chat.tocca(pul.id, 0, store: store); chat.tocca(pul.id, 0, store: store); _ = await calma(); await ms(80)
+    prova("pulisci tutto: coi tasti, una volta sola", pul.tasti?.voci.map(\.testo) == ["Sì, pulisci tutto", "No"] && Pulizia.shared.partite == partite + 1, ultimi())
+    for l in [lA, lB] { LavoriStore.shared.annulla(l) }
+    store.projects.removeAll { [usc.id, oks.id].contains($0.id) }; store.senzaConferma = []; store.channels[store.channels.firstIndex { $0.id == ai.id }!].istruzioni = nil; Gestione.shared.domande.solo([])
+
     // un messaggio con tasti di una versione futura si legge lo stesso
     prova("tasti sconosciuti: il messaggio resta", [ChatMessage].leggi(Data(#"[{"id":"\#(UUID().uuidString)","fromUser":false,"text":"x","date":1,"tasti":{"tipo":"marziano","voci":[]}}]"#.utf8))?.first?.text == "x")
 
@@ -460,6 +547,8 @@ await MainActor.run {
     prova("comando in fondo", che(corpo + "\nfai un video con questo testo") == "leggi" && che("fai un video con questo testo: https://a.it/b") == "no" && che("fai un video con questo testo") == "manca" && che("fai un video con “" + corpo + "”") == "no")
     prova("titolo a parte", K.titolo("Titolo: Il ghiaccio\n" + corpo) == ("Il ghiaccio", corpo) && K.titolo(corpo).corpo == corpo)
 }
+for t in ["Pulisci tutto, tieni solo Google e canali", "pulisci tutto", "devi pulire le cose vecchie della cartella che non usa e levare le chat, lascia solo api google e canali", "cancella tutto tranne Google e i canali"] { prova("pulizia: " + t, PulisciTutto.leggi(t)) }
+for t in ["pulisci la cucina: fai un video", "togli tutto", "non pulire niente, tieni solo Google e canali", "cosa succede se pulisco tutto e tengo solo Google e canali?", "togli la musica dal canale", "svuota la coda"] { prova("non e' la pulizia: " + t, !PulisciTutto.leggi(t)) }
 await scene()
 if let f = ProcessInfo.processInfo.environment["COPIA_CHAT"] { try? FileManager.default.copyItem(atPath: fileChat.path, toPath: f) }
 print(male == 0 ? "tutto bene" : "\(male) prove fallite")

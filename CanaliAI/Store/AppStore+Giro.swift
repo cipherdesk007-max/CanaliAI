@@ -131,7 +131,7 @@ extension AppStore {
             return false
         } catch let e as ErroreGiro {
             togliGiro(p.id)
-            if case .nonConferma(let n) = e, !autopilotRunning { PortaUtente.shared.ferma(.init(canale: canale.id, domanda: p.topic, testo: n.testo + "\n" + NonConferma.avviso)) }
+            if case .nonConferma(let n) = e { PortaUtente.shared.ferma(.init(canale: canale.id, domanda: p.topic, testo: n.testo + "\n" + NonConferma.avviso), pilota: autopilotRunning) }
             throw AgentError.rejected(e.localizedDescription)
         }
     }

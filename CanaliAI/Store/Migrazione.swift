@@ -7,6 +7,10 @@ import Foundation
 /// 2. `pulisci`, appena l'app e' libera: toglie quello che StorageCleaner dice (avanzi, e doppioni di cio' che e' dentro l'app)
 ///    e controlla che tutto il resto sia rimasto com'era.
 ///
+/// La pulizia grande ("tieni solo Google e canali", `Grande`) si fa una volta sola, con la prima versione che la conosce o quando la
+/// chiedi tu: le chat vecchie se ne vanno in `prepara`, subito dopo la copia di riserva e prima che l'app le legga, cosi' quello che scrivi dopo
+/// resta; i file vecchi in `pulisci`; le chat dentro le copie di riserva alla fine, quando tutto e' andato bene.
+///
 /// A che punto si e' sta in Application Support/aggiornamento.json. Se l'app si chiude in mezzo, la volta dopo si riparte da li'.
 /// Se qualcosa non torna non si cancella niente e il motivo va in `problema`.
 ///
@@ -15,7 +19,7 @@ import Foundation
 /// Se dei canali non si salva niente e c'e' una copia buona, `recupera` la rimette subito, prima che l'app ne scriva uno vuoto.
 struct Migrazione {
     /// Si alza se cambiano i passi qui sotto.
-    static let numero = 1
+    static let numero = 2
 
     struct Tolto: Codable, Equatable, Sendable { var percorso: String; var byte: Int64 }
     struct Diario: Codable, Equatable, Sendable {
@@ -44,6 +48,8 @@ struct Migrazione {
         var accettato: Bool?
         /// Successo dopo che l'aggiornamento era finito: non e' una novita' della versione.
         var mezzo: Bool?
+        /// nil = la pulizia grande e' ancora da fare. Passa da una versione all'altra.
+        var grande: Grande?
         /// Se era gia' finito, quello che succede adesso si racconta a parte.
         mutating func ricomincia() {
             guard fase == .fatta else { return }
@@ -51,6 +57,27 @@ struct Migrazione {
         }
         /// La cosa da dire in chat adesso; se e' uguale a `detto` si e' gia' detta.
         var chiave: String { problema ?? rimesso.map { "rimesso \($0.quando.timeIntervalSince1970)" } ?? "ok" }
+    }
+    struct Grande: Codable, Equatable, Sendable {
+        /// Messaggi vecchi tolti.
+        var messaggi = 0
+        /// Le chat vecchie non ci sono piu'.
+        var chat = false
+        /// Fino a questa copia di riserva dentro ci sono ancora le chat vecchie; nil = gia' tolte.
+        var fino: String?
+        /// I file vecchi sono ancora da togliere.
+        var file = true
+        /// Modelli vecchi che restano finche' quello giusto non si e' provato.
+        var modelli: [String] = []
+        /// Video mai pubblicati (progetti, e file in Videos senza progetto) che c'erano gia': li togli solo tu.
+        var video: [String] = []
+        var sciolti: [String] = []
+        /// Hai risposto: cancellati o tenuti.
+        var risposto = false
+        /// Detto in chat.
+        var detta = false
+        /// Niente da fare: app nuova, o un diario che non si legge piu' (nel dubbio non si toglie niente).
+        static let fatta = Grande(chat: true, file: false, risposto: true, detta: true)
     }
     struct Persi: Codable, Equatable, Sendable { var file: [String]; var cosa: String }
     /// File che si possono rimettere, dalla copia di quando.
@@ -75,6 +102,13 @@ struct Migrazione {
     var leggibile: (String, Data) -> Bool = { _, d in (try? JSONSerialization.jsonObject(with: d, options: .fragmentsAllowed)) != nil }
     /// Quanti canali e video si salvano da un elenco rovinato.
     var salvabili: (Data) -> Int = { _ in 0 }
+    /// Il file della chat con un solo messaggio, che ha gia' il suo numero, piu' le domande ancora aperte. Il secondo e' quanti messaggi
+    /// c'erano, il terzo la chat di prima. Torna anche quanti se ne sono tolti.
+    var chatNuova: (UUID, Int, Data?) -> (Data, tolti: Int) = { _, n, _ in (Data("[]".utf8), n) }
+    /// I video mai pubblicati di un elenco.
+    var maiPubblicati: (Data) -> [String] = { _ in [] }
+    /// Domande e lavori senza quelli che parlavano delle chat vecchie; nil = resta com'e'.
+    var senzaChat: (String, Data) -> Data? = { _, _ in nil }
     var libero: () -> Int64? = { nil }
     /// Ogni punto in cui l'app potrebbe chiudersi (serve alle prove).
     var passo: @Sendable (String) -> Void = { _ in }
@@ -97,7 +131,8 @@ struct Migrazione {
         if let u = ultimo {
             d.persi = u.persi; d.problema = u.persi?.cosa
             if u.detto != u.chiave { d.rimesso = u.rimesso }
-        }
+            d.grande = u.grande
+        } else if fm.fileExists(atPath: file.path) { d.grande = .fatta }
         return d
     }
     func scrivi(_ d: Diario) throws {
@@ -133,18 +168,27 @@ struct Migrazione {
     @discardableResult
     func prepara(preferenze: Data?) -> Diario {
         recupera()
+        completa()
         var d = corrente
         guard d.fase == .riserva else { return d }
+        // la pulizia grande e' da fare: le chat stanno per andare via, quindi se mancano o sono rovinate non e' un problema
+        let grande = d.grande?.chat != true, vecchie = grande ? [Self.chat, Self.conversazioni] : []
+        if grande, var x = d.persi {
+            x.file.removeAll(where: vecchie.contains)
+            d.persi = x.file.isEmpty ? nil : x
+            if x.file.isEmpty { d.problema = nil }
+        }
         do {
             let file = daCopiare()
             if file.isEmpty, d.persi == nil, !usata {
-                d.fase = .fatta; d.nuova = true; d.detto = "ok"
+                d.fase = .fatta; d.nuova = true; d.detto = "ok"; d.grande = .fatta
                 try scrivi(d)
                 return d
             }
             var guai: [String] = [], tutti: [(String, Data)] = []
             for u in file {
                 let n = u.lastPathComponent
+                if vecchie.contains(n) { if let c = try? Data(contentsOf: u) { tutti.append((n, c)) }; continue }
                 guard let c = try? Data(contentsOf: u) else {
                     // l'elenco che non si legge l'app non lo riscrive: si riguarda la prossima volta
                     if n != Self.database, Self.preziosi.contains(n) { segna(&d, n, "non riesco a leggere \(n)") } else { guai.append("non riesco a leggere \(n)") }
@@ -156,7 +200,7 @@ struct Migrazione {
             if d.accettato != true {   // cose che nell'ultima copia c'erano
                 if let e = tutti.first(where: { $0.0 == Self.database })?.1, leggibile(Self.database, e), let q = Self.quanti(e), q == (0, 0),
                    let p = buona(Self.database), p.canali + p.video > 0 { segna(&d, Self.database, "l'elenco dei canali e' vuoto") }
-                if !file.contains(where: { $0.lastPathComponent == Self.chat }), buona(Self.chat) != nil { segna(&d, Self.chat, "manca la chat") }
+                if !grande, !file.contains(where: { $0.lastPathComponent == Self.chat }), buona(Self.chat) != nil { segna(&d, Self.chat, "manca la chat") }
             }
             if let p = d.persi { guai.insert(p.cosa, at: 0) }
             if let preferenze { tutti.append((Self.impostazioni, preferenze)) }
@@ -166,7 +210,12 @@ struct Migrazione {
             d.problema = guai.isEmpty ? nil : guai.joined(separator: ", ")
             // coi dati illeggibili la copia si tiene, ma ci si ferma qui: niente pulizia
             d.fase = guai.isEmpty ? .pulizia : .riserva
+            if grande, guai.isEmpty {
+                let n = tutti.first { $0.0 == Self.chat }.flatMap { try? JSONSerialization.jsonObject(with: $0.1) as? [Any] }?.count ?? 0
+                d.grande = Grande(messaggi: max(n, d.grande?.messaggi ?? 0), fino: d.riserva, video: tutti.first { $0.0 == Self.database }.map { maiPubblicati($0.1) } ?? [])
+            }
             try scrivi(d)
+            svuota(&d)
             toglieVecchie()
         } catch {
             d.fase = .riserva
@@ -175,6 +224,70 @@ struct Migrazione {
             try? scrivi(d)
         }
         return d
+    }
+
+    // MARK: la pulizia grande
+
+    /// Quello che era rimasto a meta' della volta scorsa. Va chiamata prima che l'app legga la chat.
+    func completa() {
+        guard var d = diario else { return }
+        if d.fase != .riserva { svuota(&d) }
+        if d.fase == .fatta, d.problema == nil { pulisciRiserve(&d) }
+    }
+
+    /// Via le chat vecchie: resta un solo messaggio, e le domande che aspettano ancora la tua risposta. Ce n'e' gia' la copia, riletta. Col telefono pieno il file si toglie e basta.
+    private func svuota(_ d: inout Diario) {
+        guard d.grande?.chat == false, d.grande?.fino != nil else { return }
+        let c = documenti.appendingPathComponent(Self.chat), v = documenti.appendingPathComponent(Self.conversazioni)
+        // se il messaggio c'e' gia', l'avevamo fatto: quello che hai scritto dopo resta
+        let vecchia = try? Data(contentsOf: c)
+        if vecchia.map({ String(decoding: $0, as: UTF8.self).contains(d.messaggio.uuidString) }) != true {
+            let nuova = chatNuova(d.messaggio, d.grande?.messaggi ?? 0, vecchia)
+            d.grande?.messaggi = nuova.tolti
+            if !scriviRiletto(nuova.0, c) { try? fm.removeItem(at: c); guard !fm.fileExists(atPath: c.path) else { return } }
+            passo("via conversazioni")
+            try? fm.removeItem(at: v)
+            guard !fm.fileExists(atPath: v.path) else { return }
+        }
+        for n in [Self.gestione, Self.lavori] {
+            let u = documenti.appendingPathComponent(n)
+            if let x = try? Data(contentsOf: u), let y = senzaChat(n, x), y != x { _ = scriviRiletto(y, u) }
+        }
+        d.grande?.chat = true
+        try? scrivi(d)
+    }
+
+    /// Via le chat vecchie anche dalle copie di riserva: prima dall'elenco, poi i file. Canali e regole restano.
+    private func pulisciRiserve(_ d: inout Diario) {
+        guard let fino = d.grande?.fino else { return }
+        func via(_ n: String) -> Bool { [Self.chat, Self.conversazioni].contains(n) || StorageCleaner.chatDaParte(n) }
+        try? fm.removeItem(at: riserve.appendingPathComponent(".in-corso"))
+        var restano = false
+        for r in complete() where r <= fino {
+            let u = riserve.appendingPathComponent(r, isDirectory: true)
+            if var e = leggiElenco(r), e.file.contains(where: { via($0.nome) }) {
+                e.file.removeAll { via($0.nome) }
+                passo("elenco di \(r)")
+                guard let x = try? JSONEncoder().encode(e), (try? x.write(to: u.appendingPathComponent("elenco.json"), options: .atomic)) != nil else { restano = true; continue }
+            }
+            for n in (try? fm.contentsOfDirectory(atPath: u.path)) ?? [] where via(n) {
+                passo("chat di \(r)")
+                if (try? fm.removeItem(at: u.appendingPathComponent(n))) == nil { restano = true }
+            }
+        }
+        guard !restano else { return }
+        d.grande?.fino = nil
+        try? scrivi(d)
+    }
+
+    /// "Pulisci tutto, tieni solo Google e canali": si rifa' da capo. false = prima ci sono dati persi da sistemare, o non si riesce a scrivere.
+    func rifaiGrande() -> Bool {
+        var d = corrente
+        guard d.persi == nil else { return false }
+        d.ricomincia()
+        d.grande = nil; d.rimesso = nil; d.problema = nil; d.detto = nil; d.riserva = nil; d.fase = .riserva
+        d.messaggio = UUID()   // il messaggio di prima se ne va con gli altri
+        return (try? scrivi(d)) != nil
     }
 
     private struct Guaio: Error { let testo: String; init(_ t: String) { testo = t } }
@@ -243,7 +356,9 @@ struct Migrazione {
     /// Le copie da cui si puo' rimettere quel file, dalla piu' recente. piene: un elenco senza canali e video non serve a niente.
     private func buone(_ file: String, piene: Bool, massimo: Int) -> [Buona] {
         var out: [Buona] = []
-        for n in complete() where out.count < massimo {
+        // le chat vecchie le hai volute togliere: da li' non tornano
+        let fino = [Self.chat, Self.conversazioni].contains(file) ? ultimo?.grande?.fino : nil
+        for n in complete() where out.count < massimo && fino.map({ n > $0 }) != false {
             guard let e = leggiElenco(n), e.guasti?.contains(file) != true, let f = e.file.first(where: { $0.nome == file }),
                   let d = contenuto(f, n), leggibile(file, d) else { continue }
             var b = Buona(nome: n, quando: e.quando, dati: d)
@@ -353,7 +468,8 @@ struct Migrazione {
     /// - altro: cose che non stanno in questi file (accessi nel Portachiavi, Client ID): si confrontano prima e dopo.
     /// - inoltre: pulizie che non riguardano i file (preferenze morte), fatte prima dell'ultimo controllo.
     /// - rimandati: c'e' un doppione che non si e' riusciti a provare.
-    func pulisci(_ p: StorageCleaner, rimandati: Bool = false, altro: () -> [String: String] = { [:] }, inoltre: () -> Void = {}) -> Diario? {
+    /// - modelloRotto: provato, e non va: i vecchi restano e si riprova con la prossima versione, non a ogni apertura.
+    func pulisci(_ p: StorageCleaner, rimandati: Bool = false, modelloRotto: Bool = false, altro: () -> [String: String] = { [:] }, inoltre: () -> Void = {}) -> Diario? {
         guard var d = diario, d.fase == .pulizia, d.persi == nil else { return diario }
         func fermo(_ perche: String, rifai: Bool = false) -> Diario {
             d.problema = perche
@@ -364,13 +480,20 @@ struct Migrazione {
         guard let r = d.riserva, riservaBuona(r, versione: versione) else { return fermo("la copia di riserva non si legge piu'", rifai: true) }
         guard p.stato.databaseLetto else { return fermo("non riesco a leggere l'elenco dei canali") }
 
+        svuota(&d)
+        guard d.grande?.chat != false else { return fermo("non riesco a togliere le chat vecchie") }
+
         var p = p
         p.passo = passo
+        p.stato = conGrande(p.stato, d)
         let via = p.inventario().filter { $0.classe == .avanzo }.map { Tolto(percorso: $0.percorso, byte: $0.byte) }
         // si uniscono a quelli della volta scorsa: quelli gia' andati contano lo stesso
         d.previsti = d.previsti.filter { v in !via.contains { $0.percorso == v.percorso } } + via
         let nomi = Set(via.map(\.percorso))
-        d.rimandati = rimandati
+        // quello giusto non si e' provato: i modelli vecchi restano, e si riprova alla prossima apertura
+        if p.stato.grande == .tutto { d.grande?.sciolti = p.sciolti().map(\.percorso) }
+        d.grande?.modelli = p.stato.modelloBuono ? [] : modelliVecchi(p)
+        d.rimandati = rimandati || !modelloRotto && d.grande?.modelli.isEmpty == false
         let prima = segni(p, senza: nomi), primaAltro = altro()
         do { try scrivi(d) } catch { d.problema = "non riesco a scrivere sul telefono (\(error.localizedDescription))"; return d }
         _ = p.togliAvanzi()
@@ -381,8 +504,36 @@ struct Migrazione {
         d.byte = d.tolti.reduce(0) { $0 + $1.byte }
         d.problema = cambiati.isEmpty ? nil : "dopo la pulizia non ritrovo com'era: \(cambiati.prefix(3).joined(separator: ", "))"
         d.fase = .fatta
-        do { try scrivi(d) } catch { d.fase = .pulizia; d.problema = "non riesco a scrivere sul telefono (\(error.localizedDescription))" }
+        d.grande?.file = false
+        do { try scrivi(d) } catch { d.fase = .pulizia; d.grande?.file = true; d.problema = "non riesco a scrivere sul telefono (\(error.localizedDescription))"; return d }
+        if d.problema == nil { pulisciRiserve(&d) }
         return d
+    }
+
+    private func conGrande(_ s: StatoPulizia, _ d: Diario?) -> StatoPulizia {
+        var s = s
+        s.grande = d?.grande?.file == true ? .tutto : d?.grande?.modelli.isEmpty == false ? .modelli : .no
+        s.modelliVecchi = Set(d?.grande?.modelli ?? [])
+        // "in uso" vale per il modello giusto: quello importato prima e' fra i vecchi
+        if let n = s.modelloInUso, s.grande == .tutto || s.modelliVecchi.contains(StorageCleaner.documenti + "/Models/" + n) { s.modelloInUso = nil }
+        return s
+    }
+    /// I modelli e gli addestramenti che se ne andrebbero se quello giusto funziona: se non ce n'e', non serve provarlo.
+    func modelliVecchi(_ p: StorageCleaner) -> [String] {
+        func avanzi(_ buono: Bool) -> Set<String> {
+            var q = p
+            q.stato = conGrande(p.stato, diario)
+            q.stato.modelloBuono = buono
+            return Set(q.inventario().filter { $0.classe == .avanzo }.map(\.percorso))
+        }
+        return avanzi(true).subtracting(avanzi(false)).sorted()
+    }
+    /// Quello che la pulizia grande toglierebbe adesso, per dirlo prima.
+    static func anteprima(_ p: StorageCleaner) -> (cose: Int, byte: Int64) {
+        var p = p
+        p.stato.grande = .tutto; p.stato.modelloBuono = true; p.stato.modelloInUso = nil
+        let v = p.inventario().filter { $0.classe == .avanzo }
+        return (v.count, v.reduce(0) { $0 + $1.byte })
     }
 
     /// Doppioni rimandati: si torna alla pulizia, il messaggio in chat resta quello gia' dato.
@@ -443,6 +594,10 @@ struct Migrazione {
         var dentro: [String] = []
         /// Quello che si puo' rimettere (Migrazione.rimedio).
         var rimedio: Rimedio?
+        /// Lavori su YouTube non finiti.
+        var lavori = 0
+        /// Domande rimaste in chat, coi loro tasti.
+        var domande = 0
     }
 
     static func messaggio(_ d: Diario, _ c: Conto, leggibile: (Int64) -> String) -> String {
@@ -450,6 +605,7 @@ struct Migrazione {
         func elenco(_ v: [String]) -> String { v.count < 2 ? v.joined() : v.dropLast().joined(separator: ", ") + " e " + v.last! }
         let cose = [n(c.canali, "canale", "canali"), n(c.video, "video", "video"), n(c.messaggi, "messaggio della chat", "messaggi della chat"),
                     n(c.lezioni, "cosa imparata", "cose imparate")].compactMap { $0 }
+        if let g = d.grande, g.chat, !g.detta { return grande(d, g, c, cose, leggibile) }
         var r = d.mezzo == true ? [] : ["App aggiornata."]
         if let x = d.rimesso { r.append("Ho rimesso \(x.cose) dalla copia di riserva del \(x.data): guarda se manca qualcosa di piu' recente.") }
         if !cose.isEmpty, d.persi == nil, d.mezzo != true { r.append("Ho tenuto \(elenco(cose)), piu' accessi, regole e impostazioni.") }
@@ -465,6 +621,22 @@ struct Migrazione {
         }
         if d.rimandati { r.append("Una copia doppia la tolgo piu' avanti, quando riesco a provare quella nuova.") }
         if !c.daRicollegare.isEmpty { r.append("Da ricollegare a YouTube (Canali > Collega): \(elenco(c.daRicollegare)).") }
+        return r.joined(separator: " ")
+    }
+
+    /// Il solo messaggio che resta dopo la pulizia grande.
+    private static func grande(_ d: Diario, _ g: Grande, _ c: Conto, _ cose: [String], _ leggibile: (Int64) -> String) -> String {
+        var r = [d.mezzo == true ? "Pulizia fatta." : "App aggiornata e pulita."]
+        var via = g.messaggi > 0 ? [g.messaggi == 1 ? "1 messaggio vecchio" : "\(g.messaggi) messaggi vecchi"] : []
+        if d.byte > 0 { via.append("\(d.tolti.count == 1 ? "1 cosa vecchia" : "\(d.tolti.count) cose vecchie") (\(leggibile(d.byte)))") }
+        if !via.isEmpty { r.append("Ho tolto \(via.joined(separator: " e ")).") }
+        if d.problema == nil { r.append("Restano \(c.canali == 1 ? "1 canale" : c.canali == 0 ? "i canali" : "\(c.canali) canali"), gli accessi Google, le regole e le impostazioni.") }
+        if let p = d.problema { r.append("\(d.fase == .fatta ? "Attenzione" : "Il resto non l'ho toccato"): \(p).") }
+        if let x = d.problema == nil ? nil : c.rimedio { r.append("Ho una copia di riserva con \(x.cose), del \(x.data): la rimetti da Impostazioni > Spazio e pulizia.") }
+        if !g.modelli.isEmpty { r.append("Il modello vecchio lo tolgo appena riesco a provare quello nuovo.") } else if d.rimandati { r.append("Una copia doppia la tolgo piu' avanti.") }
+        if c.domande > 0 { r.append(c.domande == 1 ? "C'e' 1 domanda che ti aspetta in chat, coi suoi tasti." : "Ci sono \(c.domande) domande che ti aspettano in chat, coi loro tasti.") }
+        if c.lavori > 0 { r.append(c.lavori == 1 ? "C'e' 1 lavoro su YouTube non finito: scrivi \"riprendi\" nella chat del suo canale." : "Ci sono \(c.lavori) lavori su YouTube non finiti: scrivi \"riprendi\" nella chat del loro canale.") }
+        if !c.daRicollegare.isEmpty { r.append("Da ricollegare a YouTube (Canali > Collega): \(c.daRicollegare.joined(separator: ", ")).") }
         return r.joined(separator: " ")
     }
 }

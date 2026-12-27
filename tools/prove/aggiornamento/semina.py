@@ -44,8 +44,9 @@ def semina(casa, versione=None, togliPubblicati=True):
         for k in ("videoFile", "thumbnailFile"):
             if p.get(k):
                 metti(D + "Videos/" + p[k], os.urandom(3000))
-        quando = (p.get("publishAt") or p["createdAt"]) + 978307200      # le date di Swift partono dal 2001
-        if da("8be990d") and togliPubblicati and p["status"] == "uploaded" and p.get("youtubeVideoId") and p.get("videoFile") and quando < time.time() - 3 * 86400:
+        quando = (p.get("publishAt") or 0) + 978307200      # le date di Swift partono dal 2001
+        # la pulizia grande toglie i video gia' usciti, anche se l'interruttore e' spento
+        if p["status"] == "uploaded" and p.get("youtubeVideoId") and p.get("videoFile") and quando < time.time():
             consumati.append(D + "Videos/" + p["videoFile"])
     metti(D + "Videos/registrazione.mp4", os.urandom(500))
     metti(D + "Videos/%s.video.mp4" % orfano, os.urandom(900), avanzi)

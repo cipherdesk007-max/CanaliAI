@@ -92,6 +92,23 @@ final class ChatStore: ObservableObject {
         }
     }
 
+    /// Le chat vecchie sono appena andate via dal telefono: si rilegge quello che resta (un messaggio e le domande aperte) e si rifa' una chat vuota per canale.
+    func ricomincia() {
+        salvataggio?.cancel()
+        salvataggio = nil
+        // le domande che vivono solo in memoria (testo tuo, foto, regole...) sul telefono non ci sono: si riportano qui
+        let vive = messages.filter(inMemoria)
+        messages = (try? Data(contentsOf: url)).flatMap([ChatMessage].leggi) ?? []
+        let gia = Set(messages.map(\.id))
+        messages += vive.filter { !gia.contains($0.id) }
+        conversazioni = []; coda = []
+        attesaFonte = [:]; chiestoDiMigliorare = nil; testoInAttesa = testoInAttesa.filter { $0.value.testo != nil }
+        leggiConversazioni()
+        if let s = negozio { conversazioni = conversazioni.allineate(canali: s.channels.map { ($0.id, $0.title) }); rimettiTasti(s) }
+        save()
+        salvaConversazioni()
+    }
+
     /// Chat e conversazioni appena rimesse dalla copia di riserva: i messaggi arrivati nel frattempo restano in fondo.
     func riprendiDallaCopia(_ file: [String]) {
         if file.contains(Migrazione.chat), let m = (try? Data(contentsOf: url)).flatMap([ChatMessage].leggi) {

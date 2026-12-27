@@ -9,7 +9,8 @@ import Foundation
     var attesa: Attesa?
     /// La stessa, quando il video e' stato chiesto in chat: li' la domanda e' un messaggio coi suoi tasti, senza avviso.
     var inChat: Attesa?
-    func ferma(_ a: Attesa) { if Task.isCancelled { return }; if ContestoChat.conversazione == nil { attesa = a } else { inChat = a } }
+    /// `pilota`: il pilota automatico e' acceso. Quello che fa lui non chiede niente; un video chiesto in chat mentre lui riposa si'.
+    func ferma(_ a: Attesa, pilota: Bool) { if Task.isCancelled || pilota && ContestoChat.conversazione == nil { return }; if ContestoChat.conversazione == nil { attesa = a } else { inChat = a } }
     private var forzate: Set<String> = []
 
     static func chiave(_ d: String) -> String { ScriptParser.words(d).joined(separator: " ") }
