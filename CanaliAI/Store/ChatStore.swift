@@ -427,6 +427,7 @@ final class ChatStore: ObservableObject {
             let top = await store.trending(for: c, force: true)
             if top.isEmpty { post("Non sono riuscita a leggere le tendenze (quota YouTube o rete). Riprovo piu' tardi."); return }
             post("I piu' visti del mese su \"\(c.niche.components(separatedBy: ":").first ?? c.niche)\". Li uso come ispirazione per i prossimi argomenti (mai copiati):")
+            if let righe = store.tendenzeLette(c.id)?.studio?.righe, !righe.isEmpty { post("Che cosa funziona adesso:\n" + righe.map { "- " + $0 }.joined(separator: "\n")) }
             for v in top.prefix(5) {
                 post("**\(v.title)** · \(v.channel) · \(v.views.formatted()) visualizzazioni", link: "https://www.youtube.com/watch?v=\(v.id)")
             }

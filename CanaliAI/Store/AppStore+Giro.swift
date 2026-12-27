@@ -279,7 +279,7 @@ extension AppStore {
         let veri = nuovi.filter(\.cosa), tutto = cartellaGiro(p.id)?.lavoro?.schema == true
         let schema: String = (!nuovi.contains { $0.via == .schema } ? "" : tutto ? " Non ho una figura che faccia vedere questa cosa: la spiego con uno schema, coi nomi presi dalle frasi. Guarda nella scheda se ogni figura dice quello che dice la frase." : " Dove la frase dice un'azione che la figura non sa mostrare c'e' uno schema, coi nomi presi dalla frase: guarda nella scheda se dice la stessa cosa.") + (nuoviOggetti.isEmpty ? "" : " Per \(nuoviOggetti.joined(separator: ", ")) ho preso un modello 3D o una foto libera: se ti piace tocca Va bene nella scheda e resta per i prossimi video, se no Rifallo.")
         let creato: String = veri.isEmpty ? schema : schema + " Non avevo pronto: \(veri.map(\.nome).joined(separator: ", ")). L'ho creato apposta \(veri.contains { $0.via == .foto } ? "da una foto libera" : "scolpendolo pezzo per pezzo"): guardalo nella scheda, puoi rifarlo o usare una foto tua."
-        chat.post((pronta ? "La scheda e' pronta: apri il video, tocca una figura per cambiarla, \"Senti\" per la voce, \"Fallo\" per girarlo." : "Il copione c'e', le figure non ancora: apri il video e tocca \"Prepara le figure\".")
+        chat.post((pronta ? "La scheda e' pronta: guarda l'Anteprima, tocca Modifica per cambiare qualcosa, Fallo per girarlo." : "Il copione c'e', le figure non ancora: apri il video e tocca \"Prepara le figure\".")
                   + (cartellaGiro(p.id)?.lavoro?.tuo == true ? " Le parole sono le tue, una per una. I fatti non li ho controllati: il pilota automatico non pubblica questo video." : "")
                   + (dubbi > 0 ? " Frasi da controllare, segnate nella scheda: \(dubbi)." : "") + figure + creato + (SchedeGiro.shared.avviso[p.id].map { " " + $0 } ?? ""),
                   tasti: .init(.scheda, [.init("Senti la voce", TastiChat.senti, resta: true), .init("Fallo", TastiChat.fallo), .init("Apri il video", TastiChat.apri, resta: true)]),
@@ -313,6 +313,8 @@ extension AppStore {
     /// "Voglio vedere...": la riscrive l'AI, con i soggetti che ci sono.
     func chiediImmagine(_ id: UUID, _ immagine: String, _ richiesta: String) async {
         guard busy == nil, let c = cartellaGiro(id), var l = c.lavoro, let s = l.scena, let g = giro(team, creati: l.creati) else { return }
+        // una figura fatta di schema: si cambia l'oggetto o l'azione (Agents/Giro/RitoccoSchema.swift)
+        if let m = s.immagini.first(where: { $0.id == immagine }), SchemaVideo.suo(m.parte), let cat = Self.catalogoGiro?.con(l.creati) { await chiediSchema(id, c, l, RitoccoSchema(catalogo: cat, controllo: Self.controlloGiro ?? g.controllo), immagine, richiesta); return }
         busy = "L'AI cambia l'immagine"; SchedeGiro.shared.lavoro[id] = busy
         do {
             let (x, no) = try await g.ridisegna(l, s, [(immagine, richiesta)])
@@ -322,6 +324,27 @@ extension AppStore {
             SchedeGiro.shared.avviso[id] = nil
             l.scena = x; await nuovaScena(id, c, l)
         } catch { await MLXEngine.shared.unload(); busy = nil; SchedeGiro.shared.lavoro[id] = nil; SchedeGiro.shared.avviso[id] = error.localizedDescription }
+    }
+    private func chiediSchema(_ id: UUID, _ c: CartellaGiro, _ l: Giro.Lavoro, _ ritocco: RitoccoSchema, _ immagine: String, _ richiesta: String) async {
+        switch ritocco.leggi(l, immagine, richiesta) {
+        case .no(let t): SchedeGiro.shared.avviso[id] = t
+        case .fatto(let n, let nota):
+            await nuovaScena(id, c, n)
+            if let nota { SchedeGiro.shared.avviso[id] = nota }
+        case .cerca(let cosa, let per, let nota):
+            guard let a = attrezzista(team) else { SchedeGiro.shared.avviso[id] = "Per cercare \(cosa) serve il modello AI: scaricalo in Impostazioni."; return }
+            busy = "Cerco \(cosa)"; SchedeGiro.shared.lavoro[id] = busy
+            var avviso: String?, n: Giro.Lavoro?
+            do {
+                let e = try await a.trova([cosa], domanda: l.domanda)
+                if var o = e.oggetti.first { o.nome = per; n = ritocco.monta(l, o, via: e.vie[cosa] ?? "chiesto"); if n == nil { avviso = "La figura di \(cosa) non passa il controllo: e' rimasta quella di prima." } }
+                else { avviso = "Per \(cosa) non trovo una figura che si riconosca: e' rimasta quella di prima." }
+            } catch { avviso = error is CancellationError ? nil : error.localizedDescription }
+            await MLXEngine.shared.unload()
+            busy = nil; SchedeGiro.shared.lavoro[id] = nil
+            if let n { await nuovaScena(id, c, n) }
+            if let a = avviso ?? (n == nil ? nil : nota) { SchedeGiro.shared.avviso[id] = a }
+        }
     }
     /// La frase riscritta da te vale, ma se nelle fonti non c'e' resta un dubbio: il pilota automatico non pubblica.
     func cambiaFrase(_ id: UUID, _ frase: String, _ testo: String) async {

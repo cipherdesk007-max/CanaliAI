@@ -21,6 +21,15 @@ let giochi = TestoCopertina.riserva(righe: ["Super Mario 64 nasconde 120 stelle.
 print("riserva giochi:", giochi); check(giochi.contains("120 stelle") && !giochi.contains { $0.hasPrefix("64") || $0.hasPrefix("1996") }, "nomi e anni: \(giochi)")
 check(TestoCopertina.leggi("1. NOVE CERVELLI\n2) Sangue blu\nciao\n- Tre cuori.") == ["NOVE CERVELLI", "Sangue blu", "Tre cuori"], "righe lette")
 
+do {   // "PROVING VECCHIE": parole che italiane non sono
+    let r = ["La cifratura da sola non basta a proteggere la connessione.", "Il provider usa ancora versioni vecchie del protocollo.", "Con il phishing il ladro ti chiede la password.", "Il ransomware blocca i file e il ransomware chiede soldi."], t = "Perché la cifratura non basta"
+    func va(_ s: String) -> Bool { TestoCopertina.problema(s, righe: r, titolo: t) == nil }
+    check(!va("PROVING VECCHIE") && TestoCopertina.straniera("PROVING VECCHIE", righe: r, titolo: t) == "proving", "parola inglese inventata")
+    check(va("VERSIONI VECCHIE") && va("PROVIDER, VERSIONI VECCHIE") && va("Phishing e password") && va("Versione vecchia"), "parole del video, prestiti e altre forme")
+    check(TestoCopertina.straniera("Proving vecchie", righe: r + ["Proving vecchie versioni e' un rischio."], titolo: t) == "proving", "inglese scritto nel copione una volta sola")
+    check(TestoCopertina.straniera("Proving it", righe: ["This is the way that you are proving it to the world."], titolo: "How to prove it") == nil, "in inglese non si tocca")
+}
+
 // ---- numeri, nomi, lingua
 let it = Traduttore.lingua("it-IT")!, en = Traduttore.lingua("en")!, es = Traduttore.lingua("es")!, ja = Traduttore.lingua("ja")!, ar = Traduttore.lingua("ar")!
 check(Traduttore.numeri("1.250, 1,250 e 1 250; 3,5 e 3.5; 10:30") == ["1250", "1250", "1250", "3.5", "3.5", "10:30"], "\(Traduttore.numeri("1.250, 1,250 e 1 250; 3,5 e 3.5; 10:30"))")

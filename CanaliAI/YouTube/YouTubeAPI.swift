@@ -73,9 +73,9 @@ enum YouTubeAPI {
         let meta: [String: Any] = [
             "snippet": [
                 "title": project.youtubeTitle,
-                "description": VoiceDisclosure.description(Attribuzioni.unisci(project.description, project.daCitare), language: channel.language),
+                "description": hashtagInFondo(VoiceDisclosure.description(Attribuzioni.unisci(project.description, project.daCitare), language: channel.language)),
                 "tags": project.tags,
-                "categoryId": "28",
+                "categoryId": Famiglia.categoria(project, channel),
                 "defaultLanguage": String(channel.language.prefix(2)),
                 "defaultAudioLanguage": String(channel.language.prefix(2)),
             ],
@@ -215,29 +215,60 @@ enum YouTubeAPI {
 
     struct TopVideo: Codable, Hashable { let id: String; let title: String; let channel: String; let views: Int }
 
-    /// I video piu' visti dell'ultimo mese su un argomento (search.list costa 100 unita' di quota: max 1 volta al giorno per canale).
-    static func topVideos(query: String, language: String, token: String) async throws -> [TopVideo] {
-        let lang = String(language.prefix(2)).lowercased()
-        let region = language.count >= 5 ? String(language.suffix(2)).uppercased() : "IT"
-        let after = ISO8601DateFormatter().string(from: Date().addingTimeInterval(-30 * 86400))
+    /// Un video fra i piu' visti, solo per fare i conti (Agents/Tendenze.swift): non si salva, si tiene solo il riassunto.
+    struct VideoVisto: Hashable {
+        var id: String, titolo: String, canale: String, tag: [String] = [], descrizione = "", viste = 0, secondi: Int? = nil, uscito: Date, lingua: String? = nil
+        func alGiorno(_ adesso: Date = Date()) -> Double { Double(viste) / max(1, adesso.timeIntervalSince(uscito) / 86_400) }
+    }
+
+    /// I piu' visti degli ultimi 30 giorni su un argomento, nella lingua e nel paese del canale.
+    /// Costo: 1 ricerca (conto a parte, vedi Quota) + 1 unita'. `durata`: "short" sotto i 4 minuti, "medium" da 4 a 20, nil tutti.
+    static func piuVisti(_ query: String, lingua: String, durata: String? = nil, token: String, adesso: Date = Date()) async throws -> [VideoVisto] {
+        let corta = String(lingua.prefix(2)).lowercased()
+        let deiPaesi: [String: String] = ["it": "IT", "en": "US", "es": "ES", "fr": "FR", "de": "DE", "pt": "BR"]
+        let paese: String = lingua.count >= 5 ? String(lingua.suffix(2)).uppercased() : deiPaesi[corta] ?? "IT"
+        let dopo = ISO8601DateFormatter().string(from: adesso.addingTimeInterval(-30 * 86_400))
         var c = URLComponents(string: "https://www.googleapis.com/youtube/v3/search")!
-        c.queryItems = [.init(name: "part", value: "snippet"), .init(name: "type", value: "video"), .init(name: "order", value: "viewCount"),
-                        .init(name: "q", value: String(query.prefix(100))), .init(name: "maxResults", value: "10"),
-                        .init(name: "relevanceLanguage", value: lang), .init(name: "regionCode", value: region),
-                        .init(name: "publishedAfter", value: after)]
-        var req = URLRequest(url: c.url!)
-        req.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
-        let (data, resp) = try await URLSession.shared.data(for: req)
-        try check(resp, data)
-        let items = (try JSONSerialization.jsonObject(with: data) as? [String: Any])?["items"] as? [[String: Any]] ?? []
-        let found: [(String, String, String)] = items.compactMap { it in
-            guard let id = (it["id"] as? [String: Any])?["videoId"] as? String, let sn = it["snippet"] as? [String: Any],
-                  let title = sn["title"] as? String else { return nil }
-            return (id, title.replacingOccurrences(of: "&quot;", with: "\"").replacingOccurrences(of: "&#39;", with: "'").replacingOccurrences(of: "&amp;", with: "&"),
-                    sn["channelTitle"] as? String ?? "")
+        var q: [URLQueryItem] = [.init(name: "part", value: "id"), .init(name: "type", value: "video"), .init(name: "order", value: "viewCount"), .init(name: "q", value: String(query.prefix(100)))]
+        q += [.init(name: "maxResults", value: "50"), .init(name: "relevanceLanguage", value: corta), .init(name: "regionCode", value: paese), .init(name: "publishedAfter", value: dopo)]
+        if let durata { q.append(.init(name: "videoDuration", value: durata)) }
+        c.queryItems = q
+        let trovati = try await elementi(c.url!, token).compactMap { ($0["id"] as? [String: Any])?["videoId"] as? String }
+        guard !trovati.isEmpty else { return [] }
+        return try await elementi(URL(string: "https://www.googleapis.com/youtube/v3/videos?part=snippet,contentDetails,statistics&id=\(trovati.prefix(50).joined(separator: ","))")!, token).compactMap(visto)
+    }
+    private static func elementi(_ u: URL, _ token: String) async throws -> [[String: Any]] {
+        var r = URLRequest(url: u, timeoutInterval: 20)
+        r.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        let (d, resp) = try await URLSession.shared.data(for: r)
+        try check(resp, d)
+        return (try JSONSerialization.jsonObject(with: d) as? [String: Any])?["items"] as? [[String: Any]] ?? []
+    }
+    static func visto(_ v: [String: Any]) -> VideoVisto? {
+        guard let id = v["id"] as? String, let s = v["snippet"] as? [String: Any], let t = s["title"] as? String,
+              let q = (s["publishedAt"] as? String).flatMap({ ISO8601DateFormatter().date(from: $0) }), (s["liveBroadcastContent"] as? String ?? "none") == "none" else { return nil }
+        func pulito(_ x: String) -> String { [("&quot;", "\""), ("&#39;", "'"), ("&amp;", "&")].reduce(x) { $0.replacingOccurrences(of: $1.0, with: $1.1) } }
+        // "PT1M5S"
+        var secondi: Int?
+        if let d = (v["contentDetails"] as? [String: Any])?["duration"] as? String, d.hasPrefix("P") {
+            var n = 0, tot = 0
+            for c in d { if let k = c.wholeNumberValue { n = n * 10 + k } else { tot += n * (["D": 86_400, "H": 3_600, "M": 60, "S": 1][String(c)] ?? 0); n = 0 } }
+            secondi = tot > 0 ? tot : nil
         }
-        let stats = (try? await statistics(ids: found.map(\.0), token: token)) ?? [:]
-        return found.map { TopVideo(id: $0.0, title: $0.1, channel: $0.2, views: stats[$0.0]?.views ?? 0) }.sorted { $0.views > $1.views }
+        return VideoVisto(id: id, titolo: pulito(t), canale: pulito(s["channelTitle"] as? String ?? ""), tag: Array((s["tags"] as? [String] ?? []).prefix(40)),
+                          descrizione: String((s["description"] as? String ?? "").prefix(3_000)), viste: Int((v["statistics"] as? [String: Any])?["viewCount"] as? String ?? "") ?? 0,
+                          secondi: secondi, uscito: q, lingua: (s["defaultAudioLanguage"] as? String).map { String($0.prefix(2)).lowercased() })
+    }
+
+    /// La descrizione come parte: la riga degli hashtag va in fondo a tutto (dopo capitoli, fonti e crediti). Stesse parole, stessa lunghezza.
+    static func hashtagInFondo(_ d: String) -> String {
+        var r = d.components(separatedBy: "\n")
+        guard let i = r.lastIndex(where: { x in let w = x.split(separator: " "); return !w.isEmpty && w.allSatisfy { $0.hasPrefix("#") && $0.count > 1 } }), i != r.count - 1 else { return d }
+        let h = r.remove(at: i)
+        if i > 0, i < r.count, r[i - 1].isEmpty, r[i].isEmpty { r.remove(at: i) }
+        while r.last?.isEmpty == true { r.removeLast() }
+        while r.first?.isEmpty == true { r.removeFirst() }
+        return r.joined(separator: "\n") + "\n\n" + h
     }
 
     // MARK: - Gestione del canale (descrizione, parole chiave, copertina)

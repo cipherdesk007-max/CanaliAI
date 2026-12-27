@@ -265,8 +265,8 @@ extension AppStore {
     }
     /// Alla fine del copione: testi nei limiti, orario, richieste e piano. Sostituisce la chiamata diretta all'Editore.
     func rifinisci(_ p: inout VideoProject, team: AgentTeam, canale c: Channel, richieste r: Indicazioni?) async {
-        for x in TestiYouTube.sistema(&p, canale: c) { log("Testi", x) }
-        for x in DescrizioneStudiata.studia(&p, canale: channel(c.id) ?? c) { log("Testi", x) }
+        let studio = c.isConnected ? await studiaTendenze(c) : nil
+        for x in scriviTesti(&p, canale: channel(c.id) ?? c, studio: studio) { log("Testi", x) }
         await team.publisher(&p, channel: c, all: projects)
         if let q = ideaPer(c.id, p.topic)?.quando, q > Date(), c.privacy == .public { p.publishAt = q; log("Editore", "all'ora che hai chiesto: \(ChannelFolder.dateFormat.string(from: q))") }
         guard let r else { return }
@@ -389,6 +389,7 @@ extension AppStore {
         var team = self.team
         team.memory = memory(for: c, projects: miei)
         team.memory.trending = tendenze.map(\.title)
+        team.memory.tendenze = tendenzeLette(id)?.studio?.perStratega ?? ""
         var nuove: [IdeaPiano] = []
         func cerca(_ canale: Channel, _ n: Int, lungo: Bool, _ f: (inout IdeaPiano) -> Void = { _ in }) async {
             guard n > 0 else { return }
@@ -624,10 +625,11 @@ extension AppStore {
         guard let engine, let c = channel(p.channelId) else { return [] }
         let copione = p.shots.map(\.narration).joined(separator: " ")
         let r = (try? await engine.complete(system: "Scrivi titoli per video YouTube: chiari, curiosi e veri. Niente promesse, niente maiuscole urlate. Rispondi solo con righe numerate.",
-                                            prompt: "Tono del canale: \(c.tone)\nLingua: \(c.language)\nCopione: \(copione.prefix(1500))\nTitolo di adesso: \(p.youtubeTitle)\n\nScrivi 4 titoli diversi, massimo 70 caratteri l'uno, usando solo cose dette nel copione.")) ?? ""
+                                            prompt: "Tono del canale: \(c.tone)\nLingua: \(c.language)\nCopione: \(copione.prefix(1500))\nTitolo di adesso: \(p.youtubeTitle)\n\nScrivi 4 titoli diversi, massimo 70 caratteri l'uno, usando solo cose dette nel copione.\(tendenzeLette(c.id)?.studio?.perTitolo ?? "")")) ?? ""
         await MLXEngine.shared.unload()
         return Array(ScriptParser.topics(r).map { ScriptParser.capitalized($0) }.filter { t in
             t.count <= 80 && !ScriptParser.similar(t, p.youtubeTitle) && !ScriptParser.wrongScript(t) && TestiYouTube.problemi(titolo: t, descrizione: "", tag: [], copione: p.topic + " " + copione).isEmpty
+                && !(tendenzeLette(c.id)?.videos ?? []).contains { AntiCopia.titoloCopiato(t, $0.title) }
                 && Grounding.numbers(t).allSatisfy { n in Grounding.numbers(copione + " " + p.topic).contains { $0.what == n.what } }
         }.prefix(3))
     }

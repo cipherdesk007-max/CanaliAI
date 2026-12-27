@@ -402,8 +402,8 @@ final class ProvaTelefono: XCTestCase {
             guard T.testo("Bozza").waitForExistence(timeout: 10) else { throw Guasto("nell'elenco non risulta Bozza") }
             T.foto("60-riaperta")
             try T.tocca(T.testo(titolo, inizio: true), "il progetto")
-            let b = try T.scorri(T.pulsante("Renderizza video"))
-            guard b.isEnabled else { throw Guasto("Renderizza resta spento") }
+            let b = try T.scorri(T.pulsante("Fallo"))
+            guard b.isEnabled else { throw Guasto("Fallo resta spento") }
             T.foto("61-pronta-da-rifare")
             return "torna Bozza e si puo' rifare"
         }
@@ -433,7 +433,7 @@ final class ProvaTelefono: XCTestCase {
             try T.avvia(T.semplice)      // la tastiera aperta copre le schede in basso; e cosi' si prova anche che la scheda del video resta
             try T.apri("Video")
             try T.tocca(T.testo(String(titolo.prefix(24)), inizio: true), "il progetto \(titolo)")
-            guard T.testo("Programma la pubblicazione").waitForExistence(timeout: 15) else { T.foto("61-non-aperto"); throw Guasto("il video non si apre; si legge: \(T.app.staticTexts.allElementsBoundByIndex.prefix(12).map(\.label).joined(separator: " / "))") }
+            guard T.pulsante("Altro").waitForExistence(timeout: 15) else { T.foto("61-non-aperto"); throw Guasto("il video non si apre; si legge: \(T.app.staticTexts.allElementsBoundByIndex.prefix(12).map(\.label).joined(separator: " / "))") }
             let b = try T.scorri(T.pulsante("Fallo"))
             T.foto("61-spiegato-scheda")
             let da = T.registro().count, t = Date()
@@ -479,7 +479,9 @@ final class ProvaTelefono: XCTestCase {
             try T.avvia(T.semplice)
             try T.apri("Video")
             try T.tocca(T.testo(String(titolo.prefix(24)), inizio: true), "il progetto \(titolo)")
-            guard T.testo("Programma la pubblicazione").waitForExistence(timeout: 15) else { throw Guasto("il video non si apre") }
+            guard T.pulsante("Altro").waitForExistence(timeout: 15) else { throw Guasto("il video non si apre") }
+            try T.scorri(T.pulsante("Altro")).tap()
+            try T.scorri(T.pulsante("Rifallo")).tap()
             try T.scorri(T.pulsante("Rifallo meglio")).tap()
             let esito = T.app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'non lo rifaccio uguale' OR label CONTAINS 'Guarda le figure' OR label CONTAINS 'rimasto com' OR label CONTAINS 'Il resto' OR label CONTAINS 'Che cosa non ti piace'")).firstMatch
             guard esito.waitForExistence(timeout: min(240, T.resta)) else { T.foto("71-rifallo-niente"); throw Guasto("nessuna risposta; registro: \(String(T.registro().suffix(400)))") }

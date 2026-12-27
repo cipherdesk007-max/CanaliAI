@@ -379,7 +379,7 @@ enum Varieta {
     static func soloCamera(_ s: Scena, _ cat: Catalogo) -> Double { let m = s.immagini; return Double(m.filter { !cat.spiega(evento: $0.evento) }.count) / Double(max(1, m.count)) }
     static func troppoSimile(_ s: Scena, a ultimi: [Scena], _ cat: Catalogo? = nil) -> String? {
         if let u = ultimi.first {
-            if nero(s) > 0.7, nero(u) > 0.7 { return "anche \"\(u.domanda)\" e' quasi tutto su fondo nero" }
+            if nero(s) > 0.7, nero(u) > 0.7 { return "anche \"\(u.domanda)\" ha sempre la stessa luce" }
             if let cat, soloCamera(s, cat) > 0.6, soloCamera(u, cat) > 0.6 { return "come in \"\(u.domanda)\" si muove quasi solo la camera" }
         }
         for (i, u) in ultimi.prefix(10).enumerated() {

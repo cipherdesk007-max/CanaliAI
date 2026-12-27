@@ -1,5 +1,6 @@
 // Luci e fondi che valgono per tutti i soggetti: tre studi (vuoto) e un cielo semplice (luogo). Un costruttore puo' correggere i valori con `luci` o fare tutto lui con `ambiente`.
 import { THREE, lerp } from './spiega.js';
+import { preparaMondo } from './scena-mondo.js';
 const STUDI = { studio_nero: { k: '#fffaf3', c: '#dfe8f5', fondo: '#000000', kk: 1.9, kc: 1.15, env: 0.6 }, studio_freddo: { k: '#eef6ff', c: '#a9cdf2', fondo: '#01050a', kk: 1.9, kc: 1.35, env: 0.6 }, studio_caldo: { k: '#fff0dd', c: '#f2d3bd', fondo: '#080302', kk: 2.0, kc: 1.15, env: 0.58 } };
 const CIELI = { luogo_tramonto: { sole: [-0.62, 0.2, -0.76], alto: '#2c4668', basso: '#f0a468', sole_c: '#ffcf96', k: 3.4, kc: 0.9, cup: '#b7c8e8', env: 0.62 }, luogo_giorno: { sole: [0.55, 0.62, 0.56], alto: '#2f69a8', basso: '#b9d3e6', sole_c: '#fff1dc', k: 3.2, kc: 1.0, cup: '#cfe0f7', env: 0.6 } };
 export function preparaAmbienti(E) {
@@ -10,10 +11,14 @@ void main(){vec3 v=normalize(d);float e=max(v.y,0.);vec3 c=mix(uB,uA,1.-exp(-e*3
   E.cieloSemplice = (nome) => { const c = CIELI[nome]; u.uA.value.set(c.alto); u.uB.value.set(c.basso); u.uS.value.set(...c.sole).normalize(); u.uC.value.set(c.sole_c); if (!env[nome]) { const s = new THREE.Scene(), m = cielo.clone(), pm = new THREE.PMREMGenerator(E.renderer), tm = E.renderer.toneMapping; m.visible = true; m.material = cielo.material; s.add(m); E.renderer.toneMapping = THREE.NoToneMapping; env[nome] = pm.fromScene(s, 0.02); E.renderer.toneMapping = tm; pm.dispose(); } return env[nome].texture; };
   E.cieloMesh = cielo; E.liberaCieli = () => { for (const k in env) { env[k].dispose(); delete env[k]; } };
   /** Parte sempre dagli stessi valori: nessun resto del piano di prima. */
-  E.ambiente = (nome, luce, c, o) => {
+  preparaMondo(E);
+  /** mondo = { ...colori, t, ta, seme }: nello studio, al posto del nero, il fondo a colori delle copertine. */
+  E.ambiente = (nome, luce, c, o, mondo) => {
+    E.mondo.spegni();
     const f = stage.finish.u; f.gain.value = 1; f.sat.value = 1; scene.environmentRotation.set(0, 0, 0); scene.fog = null; if (E.cielo) E.cielo.mesh.visible = false; const a = stage.camera.position;
     if (nome === 'luogo') { const n = CIELI[luce] ? luce : 'luogo_giorno', s = CIELI[n]; scene.environment = E.cieloSemplice(n); scene.environmentIntensity = o.envLuogo ?? s.env; scene.background.set('#000'); cielo.visible = true; u.uK.value = o.cieloK ?? 0.86; chiave.intensity = o.kLuogo ?? s.k; chiave.color.set(s.sole_c); Luce.dir.set(...s.sole).normalize(); Luce.morbida = 0.03; Luce.r = o.rLuogo ?? c.d * 0.6; cupola.intensity = s.kc; cupola.color.set(s.cup); Luce.asse.set((a.x - c.m[0]) * 0.4, c.d, (a.z - c.m[2]) * 0.4).normalize(); f.con.value = o.con ?? 1.16; return; }
     const s = STUDI[luce] || STUDI.studio_nero; cielo.visible = false; scene.environment = E.studio; scene.environmentIntensity = (o.env ?? 1) * s.env; scene.background.copy(fondo.set(s.fondo)); chiave.intensity = (o.k ?? 1) * s.kk; chiave.color.set(s.k); cupola.intensity = (o.c ?? 1) * s.kc; cupola.color.set(s.c); Luce.morbida = 0.2; Luce.r = o.r ?? c.d * 0.42; const az = Math.atan2(a.x - c.m[0], a.z - c.m[2]), q = az + (o.giro ?? 0.75); Luce.dir.set(Math.sin(q) * 0.85, o.alta ?? 0.8, Math.cos(q) * 0.85).normalize(); Luce.asse.set(Math.sin(az) * 0.8, 0.75, Math.cos(az) * 0.8).normalize(); f.con.value = o.con ?? 1.14;
+    if (mondo && !E.senzaMondo) { E.mondo.accendi(mondo, mondo.t, mondo.ta, c, mondo.seme); scene.environmentIntensity *= 1.35; f.sat.value = 1.06; f.con.value = 1.06; }
   };
   return E;
 }

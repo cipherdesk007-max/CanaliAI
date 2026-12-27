@@ -149,7 +149,7 @@ private func provaVarieta() {
         return s
     }
     let a = s("uno", ["sorvola", "avvicina", "sorvola", "avvicina"]), b = s("due", ["avvicina", "colpisce", "sorvola", "colpisce"])
-    ok("varieta': conta il nero e la camera", Varieta.troppoSimile(b, a: [a], vero)?.contains("fondo nero") == true && Varieta.soloCamera(a, vero) == 1)
+    ok("varieta': conta la luce e la camera", Varieta.troppoSimile(b, a: [a], vero)?.contains("stessa luce") == true && Varieta.soloCamera(a, vero) == 1)
     let d = comp.diversa(b, da: [a])
     ok("varieta': le viste si rifanno, gli eventi no", d.scena != b && d.scena.immagini.map(\.evento) == b.immagini.map(\.evento) && Varieta.nero(d.scena) < 0.7, "\(d.resta ?? "")")
 }

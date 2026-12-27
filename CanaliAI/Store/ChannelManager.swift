@@ -7,10 +7,7 @@ import Foundation
 extension AppStore {
     /// Tendenze gia' lette oggi (senza spendere quota).
     func cachedTrending(_ c: Channel) -> [YouTubeAPI.TopVideo] {
-        struct Cache: Codable { let date: Date; let videos: [YouTubeAPI.TopVideo] }
-        guard let d = UserDefaults.standard.data(forKey: "trending-\(c.id.uuidString)"),
-              let cache = try? JSONDecoder().decode(Cache.self, from: d) else { return [] }
-        return cache.videos
+        tendenzeLette(c.id)?.videos ?? []
     }
 
     func writeChannelFolder(_ c: Channel) {
@@ -70,7 +67,7 @@ extension AppStore {
         let perf = mine.compactMap { p in p.views.map { (p.youtubeTitle, $0) } }
         var team = self.team
         team.memory = memory(for: c, projects: mine)
-        if c.isConnected { team.memory.trending = await trending(for: c).map(\.title) }
+        if c.isConnected { team.memory.trending = await trending(for: c).map(\.title); team.memory.tendenze = tendenzeLette(c.id)?.studio?.perStratega ?? "" }
         let s = shorts > 0 ? await team.strategist(channel: c, history: history, count: shorts, performance: perf, long: false) : []
         let l = longs > 0 ? await team.strategist(channel: c, history: history + s, count: longs, performance: perf, long: true) : []
         guard !(s.isEmpty && l.isEmpty) else { return "Lo Stratega non ha risposto (serve il modello AI: Impostazioni > Intelligenza artificiale)." }

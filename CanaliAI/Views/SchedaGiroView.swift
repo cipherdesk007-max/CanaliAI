@@ -1,112 +1,243 @@
 import PhotosUI
 import SwiftUI
 
-/// La scheda di uno Short spiegato, dentro l'Editor: frasi con la loro fonte, figure ferme, "Cambia questa", "Senti", "Fallo".
-struct SchedaGiroSection: View {
+/// Il montaggio di uno Short, in cima all'Editor: lo schermo grande, la striscia delle scene, e la scena scelta coi suoi tre tasti.
+/// Si rifa' solo quello che cambi. Avvisi, fonti e controlli stanno piu' sotto, in `ControlliGiro`.
+struct MontaggioView: View {
     @EnvironmentObject var store: AppStore
     @ObservedObject private var schede = SchedeGiro.shared
     let projectId: UUID
-    let prima: () -> Void
     let dopo: () -> Void
+    @State private var film = Proiettore()          // non osservato: qui non si ridisegna a ogni istante
     @State private var lavoro: Giro.Lavoro?
     @State private var figure = CartellaGiro.Figure()
-    @State private var scelta: Quale?
-    @State private var frase: FraseScelta?
+    @State private var cartella: URL?
+    @State private var scelta: String?
+    @State private var foglio: Foglio?
+    @State private var salta: Double?
+    @State private var togli = false
 
-    struct Quale: Identifiable { let id: String }
-    struct FraseScelta: Identifiable { let id: String; let testo: String }
-    private var cartella: CartellaGiro? { store.cartellaGiro(projectId) }
-
-    private var tastoFallo: some View {
-        Button { prima(); esegui { if let p = store.projects.first(where: { $0.id == projectId }) { await store.render(p) }; dopo() } } label: { Label("Fallo", systemImage: "film").bold() }
+    enum Foglio: Identifiable {
+        case figura(String), frase(String, String), chiedi(String)
+        var id: String { switch self { case .figura(let i): "figura" + i; case .frase(let f, _): "frase" + f; case .chiedi(let i): "chiedi" + i } }
+    }
+    private var vivo: VideoProject? { store.projects.first { $0.id == projectId } }
+    /// Il video finito al posto dell'anteprima, finche' la scheda non cambia.
+    private var finito: URL? {
+        guard let p = vivo, p.fatto, let u = store.videoURL(p), FileManager.default.fileExists(atPath: u.path) else { return nil }
+        return u
     }
 
     var body: some View {
-        Section {
-            Button { esegui { await store.senti(projectId) } } label: { Label("Senti la voce", systemImage: "speaker.wave.2") }
-            tastoFallo
-            if store.schedaPronta(projectId) {
-                Button { esegui { await store.occhio(projectId) } } label: { Label("Fai guardare le figure all'AI", systemImage: "eye") }
+        VStack(alignment: .leading, spacing: 14) {
+            if let s = lavoro?.scena {
+                if let u = finito { VideoFinito(url: u, vai: salta) } else { AnteprimaAnimata(film: film, projectId: projectId, scritta: false) }
+                if !store.schedaPronta(projectId), schede.lavoro[projectId] == nil {
+                    Button { esegui { await store.preparaScheda(projectId) } } label: { Label("Prepara le figure", systemImage: "photo.on.rectangle").frame(maxWidth: .infinity) }
+                        .buttonStyle(.bordered).disabled(store.working)
+                }
+                striscia(s)
+                if let (n, f, m) = scena(s) { dettaglio(s, n, f, m) }
             } else {
-                Button { esegui { await store.preparaScheda(projectId) } } label: { Label("Prepara le figure", systemImage: "photo.on.rectangle") }
+                Text("Il copione di questo video non c'e' piu': crealo di nuovo.").foregroundStyle(.secondary)
             }
         }
-        .disabled(store.working || lavoro?.scena == nil)
-        MiglioraSection(projectId: projectId, prima: prima) { leggi(); dopo() }.disabled(store.working || lavoro?.scena == nil)
-        Section {
-            if let a = schede.lavoro[projectId] { HStack { ProgressView(); Text(a).font(.footnote) } }
-            if let a = schede.avviso[projectId] { Label(a, systemImage: "exclamationmark.triangle").font(.footnote).foregroundStyle(.orange) }
-            if let l = lavoro, let s = l.scena {
-                Text(s.risposta).font(.subheadline)
-                if l.tuo == true { Label("Il testo e' tuo, parola per parola: i fatti non li ho controllati. Il pilota automatico non pubblica questo video.", systemImage: "person.text.rectangle").font(.footnote).foregroundStyle(.orange) }
-                if l.forzata == true { Label("Nelle fonti non ho trovato conferma di questa domanda: hai scelto tu di andare avanti. Il pilota automatico non pubblica questo video.", systemImage: "hand.raised").font(.footnote).foregroundStyle(.orange) }
-                if let d = Fiducia.delicata(l.domanda) { Label("Parla di \(d): leggilo tu prima di pubblicarlo. Il pilota automatico non pubblica questo video.", systemImage: "hand.raised").font(.footnote).foregroundStyle(.orange) }
-                ForEach(l.creatiUsati, id: \.chiave) { c in CreatoRiga(projectId: projectId, creato: c, visto: l.creatiVisti == true, guardato: l.creatiGuardati?[c.chiave]) }
-                ForEach(l.oggettiFatti, id: \.nome) { o in OggettoRiga(projectId: projectId, oggetto: o) }
-                if let k = l.immaginiSemplici, !k.isEmpty { Label("\(k.count) frasi hanno un'immagine semplice, segnate qui sotto: non so ancora far vedere bene questa cosa mentre succede. Puoi cambiarle o andare avanti cosi'. Il pilota automatico non pubblica questo video.", systemImage: "photo.badge.exclamationmark").font(.footnote).foregroundStyle(.orange) }
-                ForEach(s.atti, id: \.id) { a in
-                    VStack(alignment: .leading, spacing: 10) {
-                        Text(a.causa).font(.caption).foregroundStyle(.secondary)
-                        ForEach(a.frasi, id: \.id) { f in riga(f, l) }
-                    }.padding(.vertical, 4)
-                }
-            } else { Text("Il copione di questo video non c'e' piu': crealo di nuovo.").foregroundStyle(.secondary) }
-        } header: { Text("Scheda del video") } footer: {
-            Text("Tocca una figura per cambiarla, una frase per riscriverla. Si rifa' solo quello che cambi.")
+        .padding(.vertical, 6)
+        .task(id: "\(schede.giro)|\(vivo?.status.rawValue ?? "")") { leggi() }
+        .onReceive(film.$t) { t in
+            // mentre l'anteprima va, o si muove la barra, la striscia la segue
+            if let i = film.film.quadro(a: t), film.film.quadri[i].id != scelta { scelta = film.film.quadri[i].id }
         }
-        .task(id: schede.giro) { leggi() }
-        // le frasi con le figure sono lunghe diverse schermate: i pulsanti stanno sopra, e "Fallo" anche in fondo, dove si arriva leggendo
-        Section { tastoFallo }.disabled(store.working || lavoro?.scena == nil)
-        TieniEsempio(projectId: projectId)
+        .sheet(item: $foglio) { x in
+            switch x {
+            case .figura(let i): CambiaImmagineView(projectId: projectId, immagine: i).environmentObject(store)
+            case .chiedi(let i): ChiediFiguraView(projectId: projectId, immagine: i).environmentObject(store)
+            case .frase(let i, let t): CambiaFraseView(projectId: projectId, frase: i, testo: t).environmentObject(store)
+            }
+        }
+        .confirmationDialog("Togliere questa figura?", isPresented: $togli, titleVisibility: .visible) {
+            Button("Togli", role: .destructive) { if let scelta { toglila(scelta) } }
+            Button("Annulla", role: .cancel) {}
+        } message: { Text("La frase resta, con le altre sue figure.") }
     }
 
-    private func leggi() { lavoro = cartella?.lavoro; figure = cartella?.figure ?? .init() }
-    private func esegui(_ f: @escaping () async -> Void) { Task { await f(); leggi() } }
+    private func leggi() {
+        let c = store.cartellaGiro(projectId)
+        lavoro = c?.lavoro; figure = c?.figure ?? .init(); cartella = c?.url
+        film.carica(store, projectId)
+        let ids = lavoro?.scena?.immagini.map(\.id) ?? []
+        if scelta.map({ !ids.contains($0) }) ?? true { scelta = ids.first }
+    }
+    private func esegui(_ f: @escaping () async -> Void) { Task { await f(); leggi(); dopo() } }
+    private func scena(_ s: Scena) -> (Int, Scena.Frase, Scena.Immagine)? {
+        guard let n = s.immagini.firstIndex(where: { $0.id == scelta }), let f = s.frasi.first(where: { $0.immagini.contains { $0.id == scelta } }) else { return nil }
+        return (n + 1, f, s.immagini[n])
+    }
+    private func vai(_ id: String) {
+        scelta = id
+        film.vai(figura: id)
+        salta = film.film.istante(di: id)
+    }
+    /// Solo se la frase ne ha un'altra: il controllo della scena dice comunque l'ultima parola.
+    private func toglila(_ id: String) {
+        esegui {
+            await store.cambiaImmagine(projectId, id) { comp, s in
+                var x = s
+                for a in x.atti.indices { for f in x.atti[a].frasi.indices where x.atti[a].frasi[f].immagini.count > 1 { x.atti[a].frasi[f].immagini.removeAll { $0.id == id } } }
+                return comp.verificata(x)
+            }
+        }
+    }
 
-    @ViewBuilder private func riga(_ f: Scena.Frase, _ l: Giro.Lavoro) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Button { frase = FraseScelta(id: f.id, testo: f.testo) } label: { Text(f.testo).frame(maxWidth: .infinity, alignment: .leading) }.buttonStyle(.plain)
-            let usate = (l.schede ?? []).filter { (l.citate?[f.id] ?? []).contains($0.id) }
-            if l.tuo == true { Text("Da dove viene: testo tuo").font(.caption).foregroundStyle(.secondary) }
-            else if !usate.isEmpty {
-                DisclosureGroup("Da dove viene") {
-                    ForEach(usate) { s in
-                        VStack(alignment: .leading) {
-                            Text("\"\(s.citazione)\"").font(.caption)
-                            if let u = URL(string: s.sito) { Link(u.host ?? s.sito, destination: u).font(.caption2) }
-                        }
-                    }
-                }.font(.caption).foregroundStyle(.secondary)
-            }
-            if let d = l.dubbi?[f.id] {
-                Label("Da controllare: \(d)", systemImage: "questionmark.circle").font(.caption).foregroundStyle(.orange)
-                Button("E' giusta, l'ho controllata") { store.confermaFrase(projectId, f.id) }.font(.caption).buttonStyle(.bordered).disabled(store.working)
-            }
-            if let w = l.immaginiSemplici?[f.id] { Text("Immagine semplice: \(w).").font(.caption2).foregroundStyle(.orange) }
-            else if l.senzaImmagine?.contains(f.id) == true { Text("Non ho un soggetto 3D adatto a questa frase: resta l'immagine di prima.").font(.caption2).foregroundStyle(.secondary) }
+    // MARK: la striscia
+
+    private func striscia(_ s: Scena) -> some View {
+        let tutte = s.immagini, dubbie = Set(s.frasi.filter { lavoro?.dubbi?[$0.id] != nil }.flatMap { $0.immagini.map(\.id) }).union(figure.difetti.map(\.dove))
+        return ScrollViewReader { r in
             ScrollView(.horizontal, showsIndicators: false) {
-                HStack(alignment: .top) { ForEach(f.immagini, id: \.id) { m in figura(m) } }
-            }
-        }
-        // il foglio sta sulla frase toccata: su una Section si attaccherebbe a ogni riga, anche a quelle fuori dallo schermo
-        .sheet(item: Binding(get: { f.immagini.contains { $0.id == scelta?.id } ? scelta : nil }, set: { scelta = $0 })) { q in CambiaImmagineView(projectId: projectId, immagine: q.id).environmentObject(store) }
-        .sheet(item: Binding(get: { frase?.id == f.id ? frase : nil }, set: { frase = $0 })) { x in CambiaFraseView(projectId: projectId, frase: x.id, testo: x.testo).environmentObject(store) }
-    }
-    private func figura(_ m: Scena.Immagine) -> some View {
-        Button { scelta = Quale(id: m.id) } label: {
-            VStack(spacing: 4) {
-                Group {
-                    if let c = cartella, let i = UIImage(contentsOfFile: c.file(m.id + ".jpg").path) { Image(uiImage: i).resizable().scaledToFill() }
-                    else { ZStack { Color.gray.opacity(0.2); Image(systemName: "photo").foregroundStyle(.secondary) } }
+                LazyHStack(spacing: 8) {
+                    ForEach(Array(tutte.enumerated()), id: \.element.id) { n, m in casella(n + 1, m, dubbia: dubbie.contains(m.id)).id(m.id) }
                 }
-                .frame(width: 99, height: 176).clipShape(RoundedRectangle(cornerRadius: 8))
-                .overlay(alignment: .topTrailing) { if figure.difetti.contains(where: { $0.dove == m.id }) { Image(systemName: "exclamationmark.circle.fill").foregroundStyle(.orange).padding(4) } }
-                Text(m.dopo).font(.caption2).lineLimit(2)
-                if let v = figure.visto[m.id], !v.isEmpty { Text("l'AI vede: " + v.joined(separator: ", ")).font(.caption2).foregroundStyle(.secondary).lineLimit(3) }
-            }.frame(width: 104)
+                .padding(.vertical, 3)
+            }
+            .frame(height: 112)
+            .onChange(of: scelta) { if let scelta { withAnimation { r.scrollTo(scelta, anchor: .center) } } }
+        }
+    }
+    private func casella(_ n: Int, _ m: Scena.Immagine, dubbia: Bool) -> some View {
+        Button { vai(m.id) } label: {
+            ZStack(alignment: .bottomLeading) {
+                Color.gray.opacity(0.2)
+                if let u = cartella?.appendingPathComponent(m.id + ".jpg"), let i = FotoScheda.piccola(u) { Image(uiImage: i).resizable().scaledToFill() }
+                else { Image(systemName: "photo").foregroundStyle(.secondary).frame(maxWidth: .infinity, maxHeight: .infinity) }
+                Text("\(n)").font(.caption2.bold()).foregroundStyle(.white).padding(.horizontal, 6).padding(.vertical, 2).background(Color.black.opacity(0.65), in: Capsule()).padding(4)
+            }
+            .frame(width: 59, height: 105).clipShape(RoundedRectangle(cornerRadius: 8))
+            .overlay(alignment: .topTrailing) { if dubbia { Image(systemName: "exclamationmark.circle.fill").font(.caption).foregroundStyle(.orange).padding(3) } }
+            .overlay { RoundedRectangle(cornerRadius: 8).stroke(m.id == scelta ? Color.accentColor : Color.clear, lineWidth: 3) }
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("Figura: \(m.dopo). Tocca per cambiarla.")
+        .accessibilityLabel("Scena \(n): \(m.dopo)" + (dubbia ? ", da controllare" : ""))
+    }
+
+    // MARK: la scena scelta
+
+    private func dettaglio(_ s: Scena, _ n: Int, _ f: Scena.Frase, _ m: Scena.Immagine) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Scena \(n) di \(s.immagini.count)").font(.caption).foregroundStyle(.secondary)
+                Text(f.testo).font(.title3.weight(.semibold)).fixedSize(horizontal: false, vertical: true)
+            }
+            if let d = lavoro?.dubbi?[f.id] {
+                HStack(alignment: .firstTextBaseline) {
+                    Label("Da controllare: \(d)", systemImage: "questionmark.circle").font(.footnote).foregroundStyle(.orange)
+                    Spacer(minLength: 8)
+                    Button("E' giusta") { store.confermaFrase(projectId, f.id); dopo() }.font(.footnote).buttonStyle(.bordered).disabled(store.working)
+                }
+            }
+            if let d = figure.difetti.first(where: { $0.dove == m.id }) { Label(d.messaggio, systemImage: "exclamationmark.triangle").font(.footnote).foregroundStyle(.orange) }
+            HStack(spacing: 8) {
+                tasto("Cambia figura", "photo") { foglio = .figura(m.id) }
+                tasto("Riscrivi frase", "pencil") { foglio = .frase(f.id, f.testo) }
+                tasto("Chiedi all'AI", "sparkles") { foglio = .chiedi(m.id) }
+            }
+            .disabled(store.working)
+            if let a = schede.avviso[projectId] { Label(a, systemImage: "exclamationmark.triangle").font(.footnote).foregroundStyle(.orange) }
+            DisclosureGroup("Dettagli della scena") { VStack(alignment: .leading, spacing: 8) { fonti(f, m) }.frame(maxWidth: .infinity, alignment: .leading).padding(.top, 6) }
+                .font(.footnote).foregroundStyle(.secondary)
+        }
+    }
+    private func tasto(_ t: String, _ icona: String, _ fai: @escaping () -> Void) -> some View {
+        Button { film.ferma(); fai() } label: {
+            VStack(spacing: 6) { Image(systemName: icona).font(.title3); Text(t).font(.footnote.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.8) }
+                .frame(maxWidth: .infinity, minHeight: 60)
+                .background(Color.accentColor.opacity(0.18), in: RoundedRectangle(cornerRadius: 12))
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(t)
+    }
+    @ViewBuilder private func fonti(_ f: Scena.Frase, _ m: Scena.Immagine) -> some View {
+        Text("La figura: \(m.dopo)")
+        if let v = figure.visto[m.id], !v.isEmpty { Text("L'AI ci vede: " + v.joined(separator: ", ")) }
+        if let w = lavoro?.immaginiSemplici?[f.id] { Text("Immagine semplice: \(w).").foregroundStyle(.orange) }
+        else if lavoro?.senzaImmagine?.contains(f.id) == true { Text("Non ho un soggetto 3D adatto a questa frase: resta l'immagine di prima.") }
+        let usate = (lavoro?.schede ?? []).filter { (lavoro?.citate?[f.id] ?? []).contains($0.id) }
+        if lavoro?.tuo == true { Text("Da dove viene: testo tuo") }
+        else if !usate.isEmpty {
+            Text("Da dove viene").bold()
+            ForEach(usate) { s in
+                VStack(alignment: .leading) {
+                    Text("\"\(s.citazione)\"").font(.caption)
+                    if let u = URL(string: s.sito) { Link(u.host ?? s.sito, destination: u).font(.caption) }
+                }
+            }
+        }
+        if f.immagini.count > 1 { Button("Togli questa figura", role: .destructive) { togli = true }.buttonStyle(.bordered).disabled(store.working) }
+    }
+}
+
+extension VideoProject {
+    /// C'e' il video di questa scheda, non di una versione di prima.
+    var fatto: Bool { [.rendered, .uploading, .uploaded].contains(status) }
+}
+
+/// Dentro "Altro", Avvisi e fonti: tutto quello che c'e' da sapere prima di pubblicare, e le cose fatte apposta da approvare.
+struct ControlliGiro: View {
+    @EnvironmentObject var store: AppStore
+    @ObservedObject private var schede = SchedeGiro.shared
+    let projectId: UUID
+    @State private var lavoro: Giro.Lavoro?
+
+    var body: some View {
+        Group {
+            if let l = lavoro, let s = l.scena {
+                Text(s.risposta).font(.subheadline)
+                if l.tuo == true { avviso("Il testo e' tuo, parola per parola: i fatti non li ho controllati. Il pilota automatico non pubblica questo video.", "person.text.rectangle") }
+                if l.forzata == true { avviso("Nelle fonti non ho trovato conferma di questa domanda: hai scelto tu di andare avanti. Il pilota automatico non pubblica questo video.", "hand.raised") }
+                if let d = Fiducia.delicata(l.domanda) { avviso("Parla di \(d): leggilo tu prima di pubblicarlo. Il pilota automatico non pubblica questo video.", "hand.raised") }
+                if let n = l.dubbi?.count, n > 0 { avviso("Frasi da controllare: \(n). Sono quelle col segno arancione nella striscia.", "questionmark.circle") }
+                if let k = l.immaginiSemplici, !k.isEmpty { avviso("\(k.count) frasi hanno un'immagine semplice: non so ancora far vedere bene questa cosa mentre succede. Il perche' e' nei dettagli della scena. Puoi cambiarle o andare avanti cosi'. Il pilota automatico non pubblica questo video.", "photo.badge.exclamationmark") }
+                ForEach(l.creatiUsati, id: \.chiave) { c in CreatoRiga(projectId: projectId, creato: c, visto: l.creatiVisti == true, guardato: l.creatiGuardati?[c.chiave]) }
+                ForEach(l.oggettiFatti, id: \.nome) { o in OggettoRiga(projectId: projectId, oggetto: o) }
+                if store.schedaPronta(projectId) {
+                    Button { Task { await store.occhio(projectId) } } label: { Label("Fai guardare le figure all'AI", systemImage: "eye") }.disabled(store.working)
+                }
+            }
+        }
+        .task(id: schede.giro) { lavoro = store.cartellaGiro(projectId)?.lavoro }
+    }
+    private func avviso(_ t: String, _ icona: String) -> some View { Label(t, systemImage: icona).font(.footnote).foregroundStyle(.orange) }
+}
+
+/// "Chiedi all'AI": si scrive che cosa si vuole vedere in questa scena.
+struct ChiediFiguraView: View {
+    @EnvironmentObject var store: AppStore
+    @Environment(\.dismiss) private var chiudi
+    let projectId: UUID
+    let immagine: String
+    @State private var richiesta = ""
+    @FocusState private var scrive: Bool
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                if let c = store.cartellaGiro(projectId), let i = FotoScheda.grande(c.file(immagine + ".jpg")) { Image(uiImage: i).resizable().scaledToFit().frame(maxHeight: 220).frame(maxWidth: .infinity) }
+                Section { TextField("Per esempio: un lucchetto al posto di cifratura", text: $richiesta, axis: .vertical).lineLimit(2...5).focused($scrive) } footer: { Text("Cambia solo questa scena. Se non ci riesce, resta com'era e te lo dice.") }
+            }
+            .safeAreaInset(edge: .bottom) {
+                Button {
+                    let r = richiesta
+                    chiudi()
+                    Task { await store.chiediImmagine(projectId, immagine, r) }
+                } label: { Text("Chiedi").bold().frame(maxWidth: .infinity) }
+                    .buttonStyle(.borderedProminent).controlSize(.large).padding()
+                    .disabled(store.working || richiesta.trimmingCharacters(in: .whitespaces).count < 4)
+            }
+            .navigationTitle("Che cosa vuoi vedere?").navigationBarTitleDisplayMode(.inline)
+            .toolbar { Button("Chiudi") { chiudi() } }
+            .onAppear { scrive = true }
+        }
     }
 }
 
@@ -176,41 +307,37 @@ struct OggettoRiga: View {
     }
 }
 
-/// "Cambia questa": un piano, un evento o una richiesta a parole.
+/// "Cambia figura": un altro punto di vista o un altro evento. Le richieste a parole stanno in `ChiediFiguraView`.
 struct CambiaImmagineView: View {
     @EnvironmentObject var store: AppStore
     @Environment(\.dismiss) private var chiudi
     let projectId: UUID
     let immagine: String
-    @State private var richiesta = ""
 
     var body: some View {
         NavigationStack {
             Form {
                 if let c = store.cartellaGiro(projectId), let s = c.lavoro?.scena, let m = s.immagini.first(where: { $0.id == immagine }), let cat = AppStore.catalogoGiro?.con(c.lavoro?.creati) {
-                    let comp = Compilatore(cat, controllo: AppStore.controlloGiro)
+                    let comp = Compilatore(cat, controllo: AppStore.controlloGiro), piani = comp.piani(s, immagine), scelte = comp.scelte(s, immagine)
                     if let i = UIImage(contentsOfFile: c.file(immagine + ".jpg").path) { Image(uiImage: i).resizable().scaledToFit().frame(maxHeight: 300).frame(maxWidth: .infinity) }
                     if let d = c.figure.difetti.first(where: { $0.dove == immagine }) { Label(d.messaggio, systemImage: "exclamationmark.triangle").foregroundStyle(.orange) }
-                    Section("Dimmi che cosa vuoi vedere") {
-                        TextField("Per esempio: fai vedere il buco da vicino", text: $richiesta, axis: .vertical)
-                        Button("Chiedi all'AI") { let r = richiesta; fai { await store.chiediImmagine(projectId, immagine, r) } }.disabled(richiesta.trimmingCharacters(in: .whitespaces).count < 4)
-                    }
-                    Section("Da dove si guarda") {
-                        ForEach(comp.piani(s, immagine), id: \.self) { p in
+                    if piani.isEmpty, scelte.isEmpty { Text("Per questa scena non ho altre figure pronte: usa \"Chiedi all'AI\" o riscrivi la frase.").foregroundStyle(.secondary) }
+                    if !piani.isEmpty { Section("Da dove si guarda") {
+                        ForEach(piani, id: \.self) { p in
                             Button { fai { await store.cambiaImmagine(projectId, immagine) { $0.cambia($1, immagine) { $0.vista.piano = p } } } } label: {
                                 HStack { Text(Compilatore.nome(piano: p)); Spacer(); if m.vista.piano == p { Image(systemName: "checkmark") } }
                             }
                         }
-                    }
-                    Section("Che cosa succede") {
-                        ForEach(comp.scelte(s, immagine)) { x in
+                    } }
+                    if !scelte.isEmpty { Section("Che cosa succede") {
+                        ForEach(scelte) { x in
                             Button(x.dice) { fai { await store.cambiaImmagine(projectId, immagine) { $0.cambia($1, immagine, scelta: x) } } }
                         }
-                    }
+                    } }
                 }
             }
             .disabled(store.working)
-            .navigationTitle("Cambia questa").navigationBarTitleDisplayMode(.inline)
+            .navigationTitle("Cambia figura").navigationBarTitleDisplayMode(.inline)
             .toolbar { Button("Chiudi") { chiudi() } }
         }
     }

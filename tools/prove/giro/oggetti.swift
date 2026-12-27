@@ -9,7 +9,7 @@ func provaOggetti() async {
     let casi = try! JSONDecoder().decode([Caso].self, from: file("parole.esempio.json"))
     let diversi = casi.filter { P.quale($0.nome, fra: [$0.nome] + $0.altri) != $0.oggetto }
     ok("oggetti: Swift e pagina leggono le parole allo stesso modo (\(casi.count))", casi.count > 60 && diversi.isEmpty, "\(diversi.map { "\($0.nome) = \(P.quale($0.nome, fra: [$0.nome] + $0.altri) ?? "niente")" })")
-    ok("oggetti: ognuno dei pronti ha la sua descrizione", P.dice.count >= 88 && Set(P.parole.values).isSubset(of: Set(P.dice.keys)), "\(P.dice.count)")
+    ok("oggetti: ognuno dei pronti ha la sua descrizione", P.dice.count >= 117 && Set(P.parole.values).isSubset(of: Set(P.dice.keys)), "\(P.dice.count)")
 
     // un GLB piccolo fatto qui: un cubo (o una palla fitta) su un pavimento largo, con un colore
     struct G { var p: [Float], i: [UInt32] }
@@ -106,7 +106,7 @@ func provaOggetti() async {
             f.prompt.append(p); f.ora += f.lentezza
             if p.contains("che cos'e' \"") { return f.genere.first { p.contains("\"\($0.key)\"?") }?.value ?? "1" }
             if p.contains("figure gia' disegnate") { return f.simile }
-            if p.contains("Chi lo guarda dice") { return f.conferma }
+            if p.contains("Chi lo guarda dice") || p.contains("accanto alla parola") { return f.conferma }
             return p.contains("teiera") ? "Teapot" : "Refrigerator"
         }, disegna: { O in f.disegni += 1; return O.map { _ in Data([1]) } }, guarda: { _, _, _ in if f.visto.isEmpty { return "rock" }; return f.visto.removeFirst() }, archivio: arch, scarica: { u in f.scaricati.append(u); return cubetto }, credito: { v in f.licenza ? .init(id: "objaverse_" + v.codice, titolo: "t", autore: "chi l'ha fatto", licenza: "CC0", archivio: "Objaverse", pagina: v.pagina) : nil }, foto: { _, no in f.scartate = no; return f.foto }, libreria: l, adesso: { f.ora })
     }
@@ -135,12 +135,17 @@ func provaOggetti() async {
         f = Finto(); f.genere = ["fiducia": "5", "tale": "2", "marca": "3"]
         e = try await mastro(f).trova(["fiducia", "tale", "marca"], domanda: "x")
         ok("oggetti: un'idea, una persona e una marca restano scritte", e.oggetti.isEmpty && f.scaricati.isEmpty && e.vie.values.allSatisfy { $0.hasPrefix("blocco") })
+        let cerv = P.dice.keys.sorted().firstIndex(of: "cervello")! + 1
+        f = Finto(); f.genere = ["saggezza": "5"]; f.simile = "\(cerv)"; f.conferma = "1"; e = try await mastro(f).trova(["saggezza"], domanda: "x")
+        ok("oggetti: un'idea prende la figura pronta che la fa capire", e.oggetti == [.init(nome: "saggezza", simile: "cervello")] && f.scaricati.isEmpty, "\(e.vie)")
+        f.conferma = "2"; e = try await mastro(f).trova(["saggezza"], domanda: "x"); ok("oggetti: se confonde resta la scritta", e.oggetti.isEmpty && f.scaricati.isEmpty)
+        f = Finto(); f.genere = ["teiera": "boh"]; f.visto = ["teapot"]; e = try await mastro(f).trova(["teiera"], domanda: "x"); ok("oggetti: senza una risposta chiara si prova lo stesso", e.vie["teiera"] == "modello", "\(e.vie)")
         let casaN = P.dice.keys.sorted().firstIndex(of: "casa")! + 1
         f = Finto(); f.simile = "\(casaN)"; f.conferma = "1"; e = try await mastro(f).trova(["villetta"], domanda: "x")
         ok("oggetti: la stessa cosa gia' pronta si usa", e.oggetti == [.init(nome: "villetta", simile: "casa")] && f.scaricati.isEmpty)
         for (s, n) in [("\(casaN)", "senza la conferma il simile non si usa"), ("900", "un numero fuori elenco vale nessuno")] { f = Finto(); f.simile = s; f.visto = ["teapot"]; e = try await mastro(f).trova(["teiera"], domanda: "x"); ok("oggetti: \(n)", e.oggetti.first?.modello != nil) }
         f = Finto(); e = try await mastro(f).trova(["aaa", "bbb", "ccc", "ddd", "eee"], domanda: "x")
-        ok("oggetti: al massimo tre nuovi per video", e.vie.values.filter { $0.contains("troppi") }.count == 2 && e.vie.count == 5, "\(e.vie)")
+        ok("oggetti: al massimo quattro nuovi per video", e.vie.values.filter { $0.contains("troppi") }.count == 1 && e.vie.count == 5, "\(e.vie)")
         f = Finto(); f.lentezza = 200; e = try await mastro(f).trova(["teiera", "bbb", "ccc"], domanda: "x")
         ok("oggetti: finito il tempo resta la scritta, senza scaricare", e.oggetti.isEmpty && f.scaricati.isEmpty && e.vie.count == 3 && e.vie.values.allSatisfy { $0.contains("tempo") }, "\(e.vie)")
         var solo = mastro(Finto()); solo.scarica = { _ in nil }; e = try await solo.trova(["teiera"], domanda: "x")
@@ -166,5 +171,31 @@ func provaOggetti() async {
         ok("oggetti: il credito del modello arriva nella descrizione", Attribuzioni.unisci("Il video.", cat.con(l.creati).crediti(l.scena!)).contains("autrice di prova"), "\(cat.con(l.creati).crediti(l.scena!))")
         ok("oggetti: rifatto lo schema, restano quelli delle parole rimaste", Giro.tieni(l.oggettiFatti, l.passiSchema)?.count == 1 && Giro.tieni(l.oggettiFatti, []) == nil)
         ok("oggetti: tolto, torna la scritta", l.monta([], vie: ["serbatoio": "blocco"], togli: ["serbatoio"]) && l.oggettiFatti.isEmpty && l.oggetti?["serbatoio"] == "blocco")
+
+        // "Chiedi all'AI" su una figura di schema
+        let k = RitoccoSchema(catalogo: cat, controllo: controllo), base = l
+        func di(_ i: Int) -> (id: String, passo: SchemaVideo.Passo)? { let m = base.scena!.frasi[i].immagini[0]; return base.passiSchema.first { "schema." + $0.id == m.parte }.map { (m.id, $0) } }
+        func chiesto(_ i: Int, _ r: String) -> String {
+            guard let d = di(i) else { return "niente schema" }
+            switch k.leggi(base, d.id, r) {
+            case .no(let t): return "no: " + t
+            case .cerca(let x, let per, _): return "cerca \(x) per \(per)"
+            case .fatto(let n, let nota):
+                let p = n.passiSchema.first { $0.id == d.passo.id }!, o = n.oggettiFatti.map { "\($0.nome)=\($0.simile ?? "?")" }.joined(separator: ",")
+                let sano = controllo.controlla(n.scena!, tempi: .stima(n.scena!)).filter(\.blocca).isEmpty && n.scena!.frasi.map(\.testo) == base.scena!.frasi.map(\.testo) && n.passiSchema.filter { $0.id != p.id } == base.passiSchema.filter { $0.id != p.id }
+                return "\(sano ? "" : "GUASTO ")\(p.azione.rawValue) \(p.nomi.joined(separator: "+")) \(o)\(nota == nil ? "" : " nota")"
+            }
+        }
+        let attesi: [(Int, String, String)] = [
+            (0, "un lucchetto al posto di serbatoio", "viaggia acqua+serbatoio+casa serbatoio=lucchetto"),
+            (0, "metti un lucchetto rosso al posto del serbatoio", "viaggia acqua+serbatoio+casa serbatoio=lucchetto nota"),
+            (0, "invece della casa voglio un server", "viaggia acqua+serbatoio+casa casa=server"),
+            (0, "metti una clessidra", "no: Al posto di che cosa"),
+            (0, "un samovar al posto del serbatoio", "cerca samovar per serbatoio"),
+            (0, "il serbatoio si rompe", "rompe serbatoio "),
+            (0, "fai vedere che la casa si riempie di acqua", "riempie "),
+            (0, "piu' bello", "no: "),
+        ]
+        for (i, r, x) in attesi { let y = chiesto(i, r); ok("ritocco schema: \(r)", y.hasPrefix(x), y) }
     } catch { ok("oggetti: lo schema di prova", false, "\(error)") }
 }

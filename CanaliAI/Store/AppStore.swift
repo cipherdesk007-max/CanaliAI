@@ -295,19 +295,10 @@ final class AppStore: ObservableObject {
     // MARK: pipeline
 
     /// Gli agenti scrivono e dirigono un video nuovo (senza renderizzarlo).
-    /// I video piu' visti del mese nella nicchia del canale (una ricerca al giorno per canale: costa quota YouTube).
+    /// I video piu' visti del mese nella nicchia del canale: letti una volta al giorno insieme allo studio (AppStore+Tendenze.swift).
     func trending(for channel: Channel, force: Bool = false) async -> [YouTubeAPI.TopVideo] {
-        let key = "trending-\(channel.id.uuidString)"
-        struct Cache: Codable { let date: Date; let videos: [YouTubeAPI.TopVideo] }
-        if !force, let d = UserDefaults.standard.data(forKey: key), let c = try? JSONDecoder().decode(Cache.self, from: d),
-           Date().timeIntervalSince(c.date) < 20 * 3600 { return c.videos }
-        guard channel.isConnected, quotaBlockedUntil.map({ $0 < Date() }) ?? true,
-              let token = try? await GoogleAuth.shared.accessToken(for: channel) else { return [] }
-        let query = channel.niche.components(separatedBy: CharacterSet(charactersIn: ":,;")).first ?? channel.niche
-        guard let videos = try? await YouTubeAPI.topVideos(query: query, language: channel.language, token: token) else { return [] }
-        if let d = try? JSONEncoder().encode(Cache(date: Date(), videos: videos)) { UserDefaults.standard.set(d, forKey: key) }
-        log("Analista", "video piu' visti del mese su \"\(query)\": \(videos.prefix(3).map(\.title).joined(separator: " · "))")
-        return videos
+        await studiaTendenze(channel, force: force)
+        return tendenzeLette(channel.id)?.videos ?? []
     }
 
     /// Short o video lungo? Con "Shorts + lunghi" ne fa uno lungo ogni tre (dopo due Shorts).
@@ -344,6 +335,9 @@ final class AppStore: ObservableObject {
     func createProject(channel: Channel, topic: String?, slot: Int = 0, kind: VideoKind? = nil, extraResearch: String = "", pagine: [LinkReader.Page] = [], guida: String = "", indicazioni: Indicazioni? = nil) async -> VideoProject? {
         // da qui in poi gli agenti seguono le regole di questo canale (Agents/RegoleVive.swift)
         guard RegoleVive.ora == channel.id else { return await RegoleVive.$ora.withValue(channel.id) { await createProject(channel: channel, topic: topic, slot: slot, kind: kind, extraResearch: extraResearch, pagine: pagine, guida: guida, indicazioni: indicazioni) } }
+        // tutti gli argomenti passano di qui: le note di formato e di canale ("(Short ShowGamers)") si tolgono prima di tutto, se no la voce le legge
+        let nomi = channels.map(\.title)
+        if let t = topic { let p = Indicazioni.senzaNote(t, canali: nomi); if p != t { return await createProject(channel: channel, topic: p, slot: slot, kind: kind, extraResearch: extraResearch, pagine: pagine, guida: guida, indicazioni: indicazioni) } }
         createFailure = ""
         provaAltroArgomento = false
         let chat = ChatStore.shared
@@ -371,8 +365,9 @@ final class AppStore: ObservableObject {
         let planned = (topic?.isEmpty ?? true) ? Self.takePlanned(&channel, long: long) : nil
         if let planned, var latest = self.channel(channel.id) { latest.plan = channel.plan; update(latest) }
         if (topic?.isEmpty ?? true) && planned == nil { team.memory.trending = await trending(for: channel).map(\.title) }
+        if let s = tendenzeLette(channel.id)?.studio { team.memory.tendenze = s.perStratega; team.memory.tendenzeTitolo = s.perTitolo }
         if let topic, !topic.isEmpty { chosen = topic }
-        else if let planned { chosen = planned }
+        else if let planned { chosen = Indicazioni.senzaNote(planned, canali: nomi) }
         else if WebResearch.enabled, await Fonti.Stato.shared.ultimo.senzaRete, let noto = Libreria.shared.argomenti(escludi: history + argomentiNo).first { chosen = noto }  // offline: si resta su cio' che si sa
         else {
             do {

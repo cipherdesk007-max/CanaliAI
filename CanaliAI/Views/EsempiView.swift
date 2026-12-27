@@ -12,7 +12,7 @@ struct EsempiView: View {
                 }
             }
             Section { ForEach(esempi.raccolta.dentro.map(\.esempio)) { riga($0) } } header: { Text("Dentro l'app") } footer: {
-                Text("L'AI prende da qui inquadrature, ritmo e colori. Mai le parole e i fatti. Per aggiungere un tuo video: apri la sua scheda e tocca \"Tienilo come esempio\".")
+                Text("L'AI prende da qui inquadrature, ritmo e colori. Mai le parole e i fatti. Per aggiungere un tuo video: aprilo, poi Altro, Rifallo, \"Tienilo come esempio\".")
             }
         }
         .navigationTitle("Esempi fatti bene").navigationBarTitleDisplayMode(.inline)

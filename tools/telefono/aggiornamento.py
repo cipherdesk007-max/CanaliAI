@@ -48,7 +48,8 @@ def controlla(casa, prima, db, chat, atteso):
     restano = [p for p in atteso["avanzi"] if p in ora]
     if restano: male.append("cose vecchie rimaste: " + ", ".join(restano[:5]))
     # la voce scaricata prima resta: nel simulatore quella dentro l'app non si puo' provare, quindi non si toglie
-    dati = [p for p in prima if p not in atteso["avanzi"] and p not in atteso["doppioni"] and p not in atteso["consumati"]]
+    dati = [p for p in prima if p not in atteso["avanzi"] and p not in atteso["doppioni"] and p not in atteso["consumati"]
+            and p != D + "Esempi/foto-mare.jpg"]   # la cita solo la chat vecchia, che con l'aggiornamento se ne va: puo' andarsene anche lei
     # quello che l'app deve consumare aprendosi: proprio questi file, nessun altro, e lasciando traccia
     fermi = [p for p in atteso["consumati"] if p in ora]
     if fermi: male.append("non consumati aprendosi: " + ", ".join(fermi[:5]))
@@ -71,7 +72,8 @@ def controlla(casa, prima, db, chat, atteso):
     testi = [m.get("text") for m in leggi(casa, D + "canaliai-chat.json") or []]
     vecchi = [m for m in chat if m.get("text") in testi]
     if vecchi: male.append("messaggi vecchi rimasti: %d" % len(vecchi))
-    if len(testi) != 1: male.append("in chat deve restare un messaggio solo, ce ne sono %d" % len(testi))
+    # il messaggio "App aggiornata" e, se c'e' un video finito e mai pubblicato, la domanda su quello
+    if not 1 <= len(testi) <= 2: male.append("in chat devono restare uno o due messaggi, ce ne sono %d: %s" % (len(testi), " | ".join(str(x)[:60] for x in testi)))
     copie = [os.path.basename(x) for x in glob.glob(os.path.join(casa, S, "Riserva", "*", "canaliai-c*")) if "-chat" in x or "-conversazioni" in x]
     if copie: male.append("chat vecchie nella copia di riserva: " + ", ".join(copie))
     if not glob.glob(os.path.join(casa, S, "Riserva", "*", "canaliai.json")): male.append("manca la copia di riserva")

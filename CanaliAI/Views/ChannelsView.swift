@@ -105,6 +105,7 @@ struct ChannelSettingsView: View {
                 }
             }
             Section("Istruzioni") { NavigationLink { IstruzioniView(id: channelId) } label: { IstruzioniRiga(id: channelId) } }
+            TendenzeSection(channelId: channelId)
             Section("Chi decide i video") {
                 ChiDecideRows(id: channelId)
                 PilotaToggle(id: channelId, acceso: $c.autopilot)

@@ -8,12 +8,13 @@ struct TastiMessaggio: View {
     let message: ChatMessage
     let tasti: TastiChat
     @State private var apre = false
+    @State private var guarda = false
 
     private var inCoda: Bool { chat.coda.contains { $0.tasto == message.id } }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Righe(spazio: 8) { ForEach(Array(tasti.voci.enumerated()), id: \.offset) { n, v in tasto(n, v) } }
+            if tasti.tipo == .scheda { scheda } else { Righe(spazio: 8) { ForEach(Array(tasti.voci.enumerated()), id: \.offset) { n, v in tasto(n, v) } } }
             if inCoda {
                 Label(chat.codaInPausa ? "In coda, ferma: tocca Riprendi" : "In coda: lo faccio appena finisco", systemImage: "clock").font(.caption).foregroundStyle(.secondary)
             } else if tasti.tipo != .scheda, tasti.scelta == "" || tasti.scelta == nil && !tasti.voci.contains(where: { chat.attivo($0, message) }) {
@@ -28,6 +29,36 @@ struct TastiMessaggio: View {
                 }
             }
         }
+    }
+
+    /// Sotto la carta di un video: guardarlo, cambiarlo, farlo. La voce si sente dentro l'anteprima.
+    private var scheda: some View {
+        let p = store.projects.first { $0.id == message.projectId }, fallo = tasti.voci.firstIndex { $0.frase == TastiChat.fallo }
+        return HStack(spacing: 8) {
+            if p?.giro == true, p?.fatto != true { grande("Anteprima", "play.fill") { guarda = true } }
+            if p != nil { grande("Modifica", "slider.horizontal.3") { apre = true } }
+            if let fallo, p?.fatto != true {
+                let v = tasti.voci[fallo], attivo = chat.attivo(v, message)
+                Button { chat.tocca(message.id, fallo, store: store) } label: { Self.etichetta(tasti.scelta == v.testo ? "In corso" : v.testo, "film", forte: attivo) }
+                    .buttonStyle(.plain).disabled(!attivo).opacity(attivo ? 1 : 0.5)
+                    .accessibilityIdentifier("tasto-\(v.testo)").accessibilityLabel(v.testo).accessibilityValue(tasti.scelta == v.testo ? "Scelto" : "")
+            }
+        }
+        .sheet(isPresented: $guarda) {
+            if let id = message.projectId {
+                AnteprimaVideoView(projectId: id, fallo: fallo.flatMap { n in chat.attivo(tasti.voci[n], message) ? { chat.tocca(message.id, n, store: store) } : nil }).environmentObject(store)
+            }
+        }
+    }
+    private func grande(_ t: String, _ icona: String, _ fai: @escaping () -> Void) -> some View {
+        Button(action: fai) { Self.etichetta(t, icona, forte: false) }.buttonStyle(.plain).accessibilityIdentifier("tasto-\(t)")
+    }
+    private static func etichetta(_ t: String, _ icona: String, forte: Bool) -> some View {
+        Label(t, systemImage: icona).font(.footnote.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.8)
+            .frame(maxWidth: .infinity, minHeight: 44)
+            .foregroundStyle(forte ? Color.black : Color.primary)
+            .background(forte ? Color.accentColor : Color.accentColor.opacity(0.22), in: RoundedRectangle(cornerRadius: 12))
+            .contentShape(Rectangle())
     }
 
     private func tasto(_ n: Int, _ v: TastiChat.Voce) -> some View {

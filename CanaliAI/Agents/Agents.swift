@@ -61,8 +61,10 @@ struct AgentTeam {
         var seed: Int = 0
         /// I video piu' visti dell'ultimo mese nella nicchia (YouTube): ispirazione per lo Stratega, mai da copiare.
         var trending: [String] = []
+        /// Il riassunto dello studio delle tendenze (StudioTendenze.perStratega e .perTitolo); vuoti = istruzioni come nell'addestramento.
+        var tendenze = "", tendenzeTitolo = ""
         var trendingBlock: String {
-            trending.isEmpty ? "" : "\nSu YouTube nell'ultimo mese, in questa nicchia, vanno forte questi video (prendi ispirazione dal tipo di curiosita', NON copiarli): " + trending.prefix(8).joined(separator: "; ")
+            (trending.isEmpty ? "" : "\nSu YouTube nell'ultimo mese, in questa nicchia, vanno forte questi video (prendi ispirazione dal tipo di curiosita', NON copiarli): " + trending.prefix(8).joined(separator: "; ")) + tendenze
         }
 
         /// Quelle scelte per questo argomento, per ruolo (Curatore.scegli). Senza scelta decide il curatore dal solo testo.
@@ -217,7 +219,7 @@ struct AgentTeam {
         let about = channel.niche + " " + (channel.briefPieno ?? "")
         func usable(_ text: String) -> [String]? {
             let fresh = ScriptParser.topics(text).filter { t in
-                !history.contains { ScriptParser.similar($0, t) }
+                !history.contains { ScriptParser.similar($0, t) } && !memory.trending.contains { ScriptParser.similar($0, t) }   // il titolo di un altro non e' un'idea
                     && !(Self.topicExamples.contains { ScriptParser.similar($0, t) } && !ScriptParser.overlap(t, about))
             }
             return fresh.isEmpty ? nil : Array(fresh.prefix(count))
@@ -275,7 +277,7 @@ struct AgentTeam {
         if let best = memory.bestScript {
             prompt += "\n\nIl video piu' visto di questo canale (\(memory.bestViews) visualizzazioni) aveva questo copione: imitane ritmo e stile, NON l'argomento:\n\(best)"
         }
-        prompt += RuleBook.hookRules(memory.hook, long: false) + writingFacts(memory.facts) + memory.lessonsBlock(.copione)
+        prompt += RuleBook.hookRules(memory.hook, long: false) + writingFacts(memory.facts) + memory.lessonsBlock(.copione) + memory.tendenzeTitolo
         if let feedback { prompt += "\n\nConsigli del Critico da applicare: \(feedback)" }
         let plain = """
         Argomento: \(topic)

@@ -172,7 +172,7 @@ enum Piano {
     // MARK: perche' (solo motivi veri)
 
     /// Parole da titolo che stanno in mezzo YouTube: averle in comune non vuol dire parlare della stessa cosa.
-    private static let generiche: Set<String> = Set("""
+    static let generiche: Set<String> = Set("""
     funziona funzionano funzionare storia storie quanto quanta quanti quante segreto segreti segreta segrete cose vero vera veri vere mondo giorno giorni anno anni mese mesi \
     ora ore minuti secondi tempo volta volte primo prima primi prime ultimo ultima ultimi grande grandi piccolo piccola piccoli gigante giganti nuovo nuova nuovi nuove \
     migliore migliori peggiore peggiori incredibile incredibili strano strana strani strane curiosita fatto fatti verita mistero misteri misterioso spiegato spiegata spiegati semplice \

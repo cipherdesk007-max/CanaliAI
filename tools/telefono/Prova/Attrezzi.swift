@@ -219,10 +219,10 @@ enum T {
         guard stato(id) == "draft" else { throw Guasto("il progetto di prova non e' stato letto dall'app (stato: \(stato(id)))") }
         try apri("Video")
         try tocca(testo(titolo, inizio: true), "il progetto \(titolo)")
-        guard testo("Programma la pubblicazione").waitForExistence(timeout: 15) else { throw Guasto("l'editor non si apre") }
+        guard pulsante("Altro").waitForExistence(timeout: 15) else { throw Guasto("l'editor non si apre") }
         if let nome { foto(nome) }
         let prima = registro().count
-        try scorri(pulsante("Renderizza video")).tap()
+        try scorri(pulsante("Fallo")).tap()
         // prima di disegnare l'app cerca foto vere con licenza libera: puo' metterci piu' di un minuto
         guard aspetta(min(150, resta), { stato(id) != "draft" }) else { foto("non-parte-" + id.suffix(2)); chiudiAvviso(); throw Guasto("il rendering non parte; registro: \(nuove(prima).suffix(400))") }
         return prima

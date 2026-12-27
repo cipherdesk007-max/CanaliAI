@@ -26,7 +26,23 @@ enum TestoCopertina {
         if testo.count > massimoLettere { return "troppo lungo: in piccolo non si legge" }
         if ScriptParser.find(esche, in: ScriptParser.fold(testo)) != nil && ScriptParser.find(esche, in: ScriptParser.fold(righe.joined(separator: " "))) == nil { return "parole da esca: il video non le dice" }
         if ScriptParser.content(testo).isEmpty { return "non dice niente" }
+        if let w = straniera(testo, righe: righe, titolo: titolo) { return "\"\(w)\" non e' una parola italiana" }
         return frase(testo, righe: righe, titolo: titolo) == nil ? "promette qualcosa che il video non dice" : nil
+    }
+
+    /// Parole inglesi in -ing che in italiano si usano davvero.
+    private static let prestiti: Set<String> = Set("marketing trading streaming gaming phishing hacking shopping training coaching ranking rating branding learning computing camping parking jogging casting leasing banking bowling zapping doping piercing lifting peeling brainstorming mining staking crowdfunding fracking bullying stalking mobbing restyling smishing spoofing ghosting overthinking multitasking networking screening clustering spamming ring king ping".split(separator: " ").map(String.init))
+    /// In un video in italiano: la parola che italiana non e' ("PROVING VECCHIE"), o nil. Sta scritta uguale nel video? Allora va bene, tranne una forma inglese in -ing detta una volta sola.
+    /// Se no il modello l'ha cambiata, e una forma italiana di una parola del video finisce per vocale e non ha j, k, w, x, y.
+    static func straniera(_ testo: String, righe: [String], titolo: String) -> String? {
+        let tutto = ([titolo] + righe).joined(separator: " ")
+        guard ScriptParser.language(tutto) == "it" else { return nil }
+        let dette = ScriptParser.words(tutto), nelTitolo = Set(ScriptParser.words(titolo)), nomi = Set(righe.flatMap { ScriptParser.spoken($0).dropFirst() }.filter { $0.first?.isUppercase == true }.flatMap { ScriptParser.words($0) })
+        return ScriptParser.words(testo).first { w in
+            guard w.count >= 4, !w.contains(where: \.isNumber), !ScriptParser.stopWords.contains(w), !assolute.contains(w) else { return false }
+            guard dette.contains(w) else { return !"aeiou".contains(w.last ?? "a") || w.contains { "jkwxy".contains($0) } }
+            return w.hasSuffix("ing") && !prestiti.contains(w) && !nelTitolo.contains(w) && !nomi.contains(w) && dette.filter { $0 == w }.count < 2
+        }
     }
 
     /// Indice della frase che mantiene la promessa (-1 = il titolo); nil = nessuna.
@@ -103,7 +119,7 @@ enum TestoCopertina {
         \(righe.filter { !Grounding.isInvite($0) }.prefix(14).map { "- \($0)" }.joined(separator: "\n"))
 
         Scrivi 5 testi diversi per la copertina, lingua \(lingua), uno per riga, numerati.
-        Ogni testo: da 2 a 4 parole prese da UNA sola frase qui sopra, con la cosa piu' curiosa (un numero, un nome, un contrasto). Niente esagerazioni, niente punti esclamativi.
+        Ogni testo: da 2 a 4 parole prese da UNA sola frase qui sopra, con la cosa piu' curiosa (un numero, un nome, un contrasto). Niente esagerazioni, niente punti esclamativi. Copia le parole come sono scritte: non tradurle e non inventarne.
         Esempio per la frase "Il polpo ha tre cuori e nove cervelli.": 1. NOVE CERVELLI
         """)
     }

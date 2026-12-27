@@ -285,13 +285,13 @@ private struct MessageRow: View {
                     HStack(spacing: 6) { ForEach(media.prefix(3)) { MediaThumb(media: $0, lato: media.count == 1 ? 260 : 100) } }
                     HStack(spacing: 6) { ForEach(media.dropFirst(3)) { MediaThumb(media: $0, lato: 100) } }
                 }
-                if let path = message.image, let img = UIImage(contentsOfFile: store.docs.appendingPathComponent(path).path) {
+                if !inScheda, let path = message.image, let img = UIImage(contentsOfFile: store.docs.appendingPathComponent(path).path) {
                     Image(uiImage: img).resizable().scaledToFit()
                         .clipShape(RoundedRectangle(cornerRadius: 14))
                         .contextMenu { ShareLink(item: store.docs.appendingPathComponent(path)) }
                 }
                 if let id = message.projectId, let p = store.projects.first(where: { $0.id == id }) {
-                    VideoCard(project: p, sceglie: message.uscita != nil)
+                    if !cartaDopo { VideoCard(project: p, sceglie: message.uscita != nil) }
                     if let x = message.uscita, p.status == .rendered, chat.caricamenti[p.id] == nil { sceltaUscita(x) }
                 }
                 if let t = message.tasti, !t.voci.isEmpty { TastiMessaggio(message: message, tasti: t) }
@@ -310,6 +310,14 @@ private struct MessageRow: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
+    }
+
+    /// La figura della scheda e' gia' dentro la carta del video: non si mostra due volte.
+    private var inScheda: Bool { message.tasti?.tipo == .scheda && message.projectId != nil }
+    /// Lo stesso video ha una carta piu' sotto (la scheda, o "quando esce"): qui resta solo il testo.
+    private var cartaDopo: Bool {
+        guard let i = chat.messages.lastIndex(where: { $0.id == message.id }) else { return false }
+        return chat.messages[(i + 1)...].contains { $0.projectId == message.projectId && $0.conversazione == message.conversazione && $0.attivita == nil && ($0.uscita != nil || $0.tasti?.tipo == .scheda) }
     }
 
     /// Una scelta sola: quando esce.
@@ -362,14 +370,17 @@ private struct MediaThumb: View {
     }
 }
 
-/// Il video allegato in chat: miniatura, play, condividi/salva, pubblica, apri nell'editor.
+/// Il video in chat. Finito: si guarda, si condivide, si pubblica. Prima: la prima figura, e toccandola l'anteprima.
 private struct VideoCard: View {
     @EnvironmentObject var store: AppStore
     @ObservedObject var chat = ChatStore.shared
     let project: VideoProject
     /// Sotto ci sono gia' i tasti con la scelta di quando.
     var sceglie = false
+    @ObservedObject private var schede = SchedeGiro.shared
     @State private var player: AVPlayer?
+    @State private var figura: UIImage?
+    @State private var guarda = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -399,14 +410,31 @@ private struct VideoCard: View {
                     }
                 }.font(.footnote)
             } else {
-                HStack { thumbnail.frame(width: 90); VStack(alignment: .leading) {
-                    Text(project.youtubeTitle).font(.footnote.bold()).lineLimit(2)
-                    Text(project.status.label + (project.isLong ? " · video lungo" : " · Short")).font(.caption).foregroundStyle(.secondary)
-                } }
+                HStack(alignment: .top, spacing: 12) {
+                    if let figura {
+                        Button { guarda = true } label: {
+                            Image(uiImage: figura).resizable().scaledToFill().frame(width: 108, height: 192).clipShape(RoundedRectangle(cornerRadius: 12))
+                                .overlay { Image(systemName: "play.circle.fill").font(.system(size: 36)).foregroundStyle(.white.opacity(0.9)).shadow(radius: 4) }
+                        }
+                        .buttonStyle(.plain).accessibilityLabel("Guarda l'anteprima")
+                    } else { thumbnail.frame(width: 90) }
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(project.youtubeTitle).font(.subheadline.bold()).lineLimit(4)
+                        Text(project.status.label + (project.isLong ? " · video lungo" : " · Short")).font(.caption).foregroundStyle(.secondary)
+                        if let a = schede.lavoro[project.id] { HStack(spacing: 6) { ProgressView().controlSize(.mini); Text(a).font(.caption).foregroundStyle(.secondary) } }
+                    }
+                }
             }
+            if !sceglie { AvvisoCorto(project: project) }
         }
         .padding(10)
         .background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 14))
+        // appena le figure ci sono la prima prende il posto dell'icona
+        .task(id: schede.giro) {
+            guard project.giro == true, !project.fatto, let c = store.cartellaGiro(project.id), let m = c.lavoro?.scena?.immagini.first(where: { c.c_e($0.id + ".jpg") }) else { figura = nil; return }
+            figura = FotoScheda.piccola(c.file(m.id + ".jpg"))
+        }
+        .sheet(isPresented: $guarda) { AnteprimaVideoView(projectId: project.id).environmentObject(store) }
     }
 
     @ViewBuilder private var thumbnail: some View {

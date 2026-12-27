@@ -32,6 +32,9 @@ struct OggettoCreato: Codable, Hashable, Sendable {
 /// Quali parole hanno gia' un oggetto. Le liste sono quelle di cs-parole.js, scritte in catalogo.json: qui la stessa lettura, e una prova confronta le due.
 struct ParoleOggetti: Codable, Sendable {
     struct Senso: Codable, Sendable { var re: String?, campo: String?, oggetto: String? }
+    struct Coppia: Codable, Sendable { var re: String, oggetto: String }
+    /// Due parole insieme con un senso preciso, e le parole che da sole dicono poco ("suite di cifratura"). nil = catalogo di prima.
+    var coppie: [Coppia]? = nil, vuote: [String]? = nil
     var parole: [String: String], dubbie: [String: [Senso]], campi: [String: [String]], nazioni: [String], cambia: String
     /// oggetto -> che cos'e', in due parole: l'elenco chiuso da cui sceglie il modello.
     var dice: [String: String]
@@ -43,6 +46,8 @@ struct ParoleOggetti: Codable, Sendable {
         guard let t = w.first, !c(cambia, f) else { return nil }
         if f.hasPrefix("banca dati") { return "database" }
         if w.count > 1, ["i", "gli", "le", "lo", "la", "il", "l", "un", "una", "si", "ci", "non", "sono", "e", "ha", "hanno"].contains(w[1]) { return nil }
+        if let k = coppie?.first(where: { c($0.re, f, maiuscole: true) }) { return k.oggetto }
+        if vuote?.contains(t) == true, let r = f.range(of: "^\\S+ (?:\\S+ )?(?:(?:di|del|dello|della|dei|degli|delle) |dell'|d')(?=.)", options: .regularExpression), let o = quale(String(f[r.upperBound...]), fra: nomi) { return o }
         if let D = dubbie[t] {
             let tutte = Set(nomi.flatMap { Self.piega($0).split { !($0.isASCII && ($0.isLetter || $0.isNumber)) }.map(String.init) })
             for d in D {
@@ -57,7 +62,7 @@ struct ParoleOggetti: Codable, Sendable {
     }
 }
 
-/// Chi trova gli oggetti che mancano a uno schema. In ordine: gia' approvato un'altra volta, uno dei pronti che e' la stessa cosa, un modello 3D libero, una foto libera. Modelli e foto si usano solo se chi guarda, senza sapere che cosa sono, dice proprio quel nome. Se niente va bene resta il blocco con la scritta: il video non si ferma mai per questo.
+/// Chi trova gli oggetti che mancano a uno schema. In ordine: gia' approvato un'altra volta, uno dei pronti che e' la stessa cosa (per un'idea: che la fa capire), un modello 3D libero, una foto libera. Modelli e foto si usano solo se chi guarda, senza sapere che cosa sono, dice proprio quel nome. Se niente va bene resta il blocco con la scritta: il video non si ferma mai per questo.
 struct Attrezzista: Sendable {
     let parole: ParoleOggetti
     let chiedi: Giro.Chiedi
@@ -75,7 +80,7 @@ struct Attrezzista: Sendable {
     var adesso: @Sendable () -> Date = { Date() }
 
     /// Quanti se ne cercano per un video, quanti modelli si guardano per volta e quante volte, e i secondi dopo i quali non se ne cominciano altri.
-    static let massimo = 3, perGiro = 3, giri = 2, tempo = 300.0
+    static let massimo = 4, perGiro = 3, giri = 2, tempo = 300.0
 
     struct Esito: Sendable {
         var oggetti: [OggettoCreato] = []
@@ -107,16 +112,22 @@ struct Attrezzista: Sendable {
     func similePrompt(_ c: String, _ d: String, _ L: [String]) -> String {
         "Ho queste figure gia' disegnate:\n" + L.enumerated().map { "\($0 + 1) = \(parole.dice[$1] ?? $1)" }.joined(separator: "\n") + "\n\nIn un video su \"\(d)\" devo far vedere: \(c).\nC'e' una figura che e' proprio quella cosa, o quasi uguale? Scrivi il suo numero. Se e' solo un argomento vicino, o non c'e', scrivi 0."
     }
+    /// Un'idea non ha una forma sua, ma spesso una figura la dice subito a tutti: il cervello per la memoria, la catena per un legame.
+    func simboloPrompt(_ c: String, _ d: String, _ L: [String]) -> String {
+        "Ho queste figure gia' disegnate:\n" + L.enumerated().map { "\($0 + 1) = \(parole.dice[$1] ?? $1)" }.joined(separator: "\n") + "\n\nIn un video su \"\(d)\" devo far capire questa idea: \(c).\nQuale figura la fa capire subito, anche senza parole? Scrivi il suo numero. Se nessuna la fa capire, scrivi 0."
+    }
+    static func confermaSimbolo(_ c: String, _ y: String) -> String { "In un video, accanto alla parola \"\(c)\", si vede: \(y).\n1 = va bene, la figura c'entra con la parola\n2 = no, confonde" }
     static func confermaPrompt(_ c: String, _ y: String) -> String { "Si vede il disegno di: \(y).\nChi lo guarda dice che e': \(c)?\n1 = si', e' la stessa cosa\n2 = no, e' un'altra cosa" }
     static func inglesePrompt(_ c: String, _ d: String) -> String { "In un video su \"\(d)\" si vede questo oggetto: \(c). Come si chiama quell'oggetto in inglese? Solo il nome." }
     static func numeri(_ r: String) -> [Int] { r.split { !$0.isNumber }.compactMap { Int($0) } }
     // MARK: il lavoro
 
     /// Uno dei pronti che e' la stessa cosa, o nil. Due domande: la seconda, al contrario, ferma le scelte per argomento.
-    func simile(_ c: String, _ d: String) async throws -> String? {
+    /// `idea`: non si cerca la stessa cosa ma una figura che la faccia capire.
+    func simile(_ c: String, _ d: String, idea: Bool = false) async throws -> String? {
         let L = parole.dice.keys.sorted()
-        guard let n = Self.numeri(try await chiedi("Attrezzista", Self.sistemaNumero, similePrompt(c, d, L), .init(tetto: 5, temperatura: 0))).first, L.indices.contains(n - 1) else { return nil }
-        let si = Self.numeri(try await chiedi("Attrezzista", Self.sistemaNumero, Self.confermaPrompt(c, parole.dice[L[n - 1]] ?? L[n - 1]), .init(tetto: 4, temperatura: 0))).first == 1
+        guard let n = Self.numeri(try await chiedi("Attrezzista", Self.sistemaNumero, idea ? simboloPrompt(c, d, L) : similePrompt(c, d, L), .init(tetto: 5, temperatura: 0))).first, L.indices.contains(n - 1) else { return nil }
+        let si = Self.numeri(try await chiedi("Attrezzista", Self.sistemaNumero, (idea ? Self.confermaSimbolo : Self.confermaPrompt)(c, parole.dice[L[n - 1]] ?? L[n - 1]), .init(tetto: 4, temperatura: 0))).first == 1
         await log("\(c): \(si ? "uso" : "scarto") \(L[n - 1]), gia' pronto")
         return si ? L[n - 1] : nil
     }
@@ -167,7 +178,12 @@ struct Attrezzista: Sendable {
             if !rifai, var o = libreria?.cerca(c) { o.nome = c; out.oggetti.append(o); out.vie[c] = "libreria"; await log("\(c): l'hai gia' approvato"); continue }
             guard adesso() < fine else { out.vie[c] = "blocco: tempo finito"; continue }
             let g = Self.numeri(try await chiedi("Attrezzista", Self.sistemaNumero, Self.corpoPrompt(c, d), .init(tetto: 4, temperatura: 0))).first
-            guard g == 1 else { out.vie[c] = g == 5 ? "blocco: e' un'idea" : "blocco: non si puo' fare"; await log("\(c): \(g == 5 ? "non ha una forma" : "e' una persona, una marca o un personaggio"), resta la scritta"); continue }
+            // senza una risposta chiara si prova come una cosa: chi guarda alla cieca ferma comunque quello che non torna
+            guard ![2, 3, 4].contains(g) else { out.vie[c] = "blocco: non si puo' fare"; await log("\(c): e' una persona, una marca o un personaggio, resta la scritta"); continue }
+            if g == 5 {
+                if let s = try await simile(c, d, idea: true), !no.contains("pronto:" + s) { out.oggetti.append(.init(nome: c, simile: s)); out.vie[c] = "pronto: \(s)"; continue }
+                out.vie[c] = "blocco: e' un'idea"; await log("\(c): non ha una forma e nessuna figura la fa capire, resta la scritta"); continue
+            }
             if !rifai, let s = try await simile(c, d), !no.contains("pronto:" + s) { out.oggetti.append(.init(nome: c, simile: s)); out.vie[c] = "pronto: \(s)"; continue }
             guard C.count < Self.massimo else { out.vie[c] = "blocco: troppi oggetti nuovi"; continue }
             let e = Scultura.piatto(String(try await chiedi("Attrezzista", "Rispondi solo con la traduzione.", Self.inglesePrompt(c, d), .init(tetto: 10, temperatura: 0)).prefix(50))).split(separator: " ").filter { !["the", "a", "an"].contains($0) }.joined(separator: " ")

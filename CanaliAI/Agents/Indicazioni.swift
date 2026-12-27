@@ -72,6 +72,34 @@ extension Indicazioni {
     }
 
 
+    /// "Perche' la cifratura non basta (Short ShowGamers)" -> senza la nota: formato e canale non sono argomento, e la voce li leggerebbe. `canali` = i nomi dei canali che ci sono.
+    /// Una parentesi che spiega ("la fusione (nucleare)", "(short squeeze)") resta.
+    static func senzaNote(_ s: String, canali: [String] = []) -> String {
+        func unito(_ x: String) -> String { x.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: Locale(identifier: "it_IT")).lowercased().filter { $0.isLetter || $0.isNumber } }
+        let noti = canali.map(unito).filter { $0.count >= 3 }
+        let formati: Set<String> = ["short", "shorts", "video", "lungo", "corto", "breve", "verticale", "orizzontale", "formato", "youtube", "916", "169", "canale", "per", "il", "lo", "uno", "un", "di", "del", "su", "sul", "da", "secondi", "minuti", "sec", "min"], forti: Set<String> = ["short", "shorts", "video", "formato", "canale", "youtube", "verticale", "orizzontale", "916", "169"]
+        func nota(_ x: String) -> Bool {
+            let tutta = unito(x)
+            if noti.contains(tutta) { return true }
+            var w = x.split(whereSeparator: { " ,;-–—|·/".contains($0) }).map(String.init)
+            guard (1...8).contains(w.count), w.contains(where: { forti.contains(unito($0)) }) else { return false }
+            w.removeAll { formati.contains(unito($0)) || Int(unito($0)) != nil }
+            let resto = unito(w.joined())
+            // quello che avanza deve essere un canale: uno dei tuoi, o un nome scritto come un canale (ShowGamers, @tizio)
+            return w.isEmpty || noti.contains(resto) || w.count == 1 && (w[0].hasPrefix("@") || w[0].dropFirst().contains(where: \.isUppercase) && w[0].contains(where: \.isLowercase))
+        }
+        var t = s
+        for re in [#"\s*[(\[]([^()\[\]]{1,60})[)\]]"#, #"\s+[-–—|·]\s+([^-–—|·]{1,60})$"#] {
+            let r = try! NSRegularExpression(pattern: re)
+            for m in r.matches(in: t, range: NSRange(t.startIndex..., in: t)).reversed() {
+                guard let tutto = Range(m.range, in: t), let g = Range(m.range(at: 1), in: t), nota(String(t[g])) else { continue }
+                t.removeSubrange(tutto)
+            }
+        }
+        t = ScriptParser.replace(#"\s+([,.;:?!])"#, in: ScriptParser.replace(#"\s+"#, in: t, with: " "), with: "$1").trimmingCharacters(in: .whitespaces)
+        return ScriptParser.content(t).isEmpty ? s : t
+    }
+
     /// "uno short su come i gatti cadono su quattro zampe" -> "Come i gatti cadono su quattro zampe" (il primo "su", non l'ultimo).
     static func argomento(_ x: String) -> String? {
         let t = x.replacingOccurrences(of: "\u{2019}", with: "'")

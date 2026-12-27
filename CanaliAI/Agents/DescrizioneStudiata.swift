@@ -32,12 +32,12 @@ enum DescrizioneStudiata {
     }
 
     /// Restituisce cosa ha cambiato. Rifarlo due volte non cambia niente.
-    @discardableResult static func studia(_ p: inout VideoProject, canale c: Channel) -> [String] {
+    @discardableResult static func studia(_ p: inout VideoProject, canale c: Channel, studio: StudioTendenze? = nil) -> [String] {
         guard !p.shots.isEmpty else { return [] }
         var fatto: [String] = []
         let copione = p.shots.map(\.narration).joined(separator: " "), dentro = ScriptParser.content(p.topic + " " + copione)
-        // solo le parole cercate di cui il video parla davvero
-        let cercate = (c.cercate?.parole ?? []).filter { let w = ScriptParser.content($0); return !w.isEmpty && parla(w, di: dentro) == w.count }
+        // solo le parole cercate di cui il video parla davvero: prima quelle con cui trovano il canale, poi quelle dello studio delle tendenze
+        let cercate = ((c.cercate?.parole ?? []) + (studio?.parole ?? []).prefix(20).map(\.nome)).filter { let w = ScriptParser.content($0); return !w.isEmpty && parla(w, di: dentro) == w.count }
 
         // titolo: un numero che il video non dice e' una promessa falsa
         let cifre = numeri(p.youtubeTitle).filter { !dice($0, copione + " " + p.topic, c.language) }
@@ -62,13 +62,20 @@ enum DescrizioneStudiata {
             righe = [r] + (righe.isEmpty ? [] : [""] + righe)
             fatto.append("prima riga: la risposta del video")
         }
+        // sotto la prima riga serve un riassunto: se l'agente non l'ha scritto, le frasi del copione (senza la risposta, che c'e' gia')
+        let resto = righe.dropFirst().joined(separator: " ")
+        if p.fiction != true, !righe.isEmpty, ScriptParser.content(ScriptParser.replace(#"#[\p{L}\p{N}_]+"#, in: resto, with: "")).count < 4 {
+            let gia = ScriptParser.fold(righe[0])
+            let frasi = p.shots.flatMap { ScriptParser.splitSentences(pulita($0.narration)) }.filter { let k = ScriptParser.fold($0); return !k.hasSuffix("?") && !gia.contains(k) && ScriptParser.spoken($0).count >= 5 && ScriptParser.find(ScriptParser.callToAction, in: k) == nil }.prefix(2)
+            if !frasi.isEmpty { righe.insert(contentsOf: ["", frasi.joined(separator: " ")], at: 1); fatto.append("riassunto dal copione") }
+        }
         let limite = TestiYouTube.massimoDescrizione - coda.utf8.count - fonti.utf8.count - TestiYouTube.spazioVoce
         var d = righe.joined(separator: "\n")
         while d.utf8.count > max(0, limite) { d.removeLast() }
         p.description = d + fonti + coda
 
         let tag = TestiYouTube.tagBuoni(p.tags + cercate, fonte: dentro + ScriptParser.content(c.niche + " " + c.title))
-        if !cercate.isEmpty, tag.count > p.tags.count { fatto.append("tag: aggiunte \(tag.count - p.tags.count) parole con cui ti trovano"); p.tags = tag }
+        if !cercate.isEmpty, tag.count > p.tags.count { fatto.append("tag: aggiunte \(tag.count - p.tags.count) parole che la gente cerca"); p.tags = tag }
         return fatto
     }
     /// Il testo dice quel numero, in cifre o a parole? I copioni sono da leggere ad alta voce: "tre cuori" vale 3.

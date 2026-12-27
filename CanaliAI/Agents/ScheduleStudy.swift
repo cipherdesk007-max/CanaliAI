@@ -24,10 +24,16 @@ enum ScheduleStudy {
     }
     nonisolated(unsafe) static var voluti: (UUID) -> Orari = { _ in Orari() }
 
+    /// Le ore in cui escono i video piu' visti della nicchia (Agents/Tendenze.swift), 0...1: spostano poco le fasce di partenza, i numeri del canale contano di piu'.
+    static func segnaViste(_ canale: UUID, _ ore: [Int: Double]) { fila.lock(); viste[canale] = ore; fila.unlock() }
+    private static func viste(_ canale: UUID) -> [Int: Double] { fila.lock(); defer { fila.unlock() }; return viste[canale] ?? [:] }
+    nonisolated(unsafe) private static var viste: [UUID: [Int: Double]] = [:]
+    private static let fila = NSLock()
+
     struct HourScore: Hashable { let hour: Int; let score: Double; let samples: Int }
 
     /// Classifica delle ore per un canale e un tipo di video (le migliori prima).
-    static func ranking(_ projects: [VideoProject], long: Bool, calendar: Calendar = .current) -> [HourScore] {
+    static func ranking(_ projects: [VideoProject], long: Bool, calendar: Calendar = .current, viste: [Int: Double] = [:]) -> [HourScore] {
         let prior = long ? longPrior : shortPrior
         let seen = projects.filter { $0.isLong == long && $0.status == .uploaded && $0.views != nil }
         let mean = seen.isEmpty ? 1.0 : max(1.0, Double(seen.compactMap(\.views).reduce(0, +)) / Double(seen.count))
@@ -39,7 +45,7 @@ enum ScheduleStudy {
         let k = 3.0  // "peso" delle fasce di partenza: servono ~3 video in un'ora per contare quanto loro
         return Set(prior.keys).union(byHour.keys).map { h in
             let v = byHour[h] ?? []
-            let p = prior[h] ?? 0.4
+            let p = (prior[h] ?? 0.4) * (1 + 0.15 * (viste[h] ?? 0))
             return HourScore(hour: h, score: (v.reduce(0, +) + p * k) / (Double(v.count) + k), samples: v.count)
         }.sorted { $0.score > $1.score || ($0.score == $1.score && $0.hour < $1.hour) }
     }
@@ -52,7 +58,7 @@ enum ScheduleStudy {
     }
     /// Le ore dello studio, ristrette dalle regole.
     private static func studiate(_ c: Channel, long: Bool, all: [VideoProject], calendar: Calendar) -> [Int] {
-        voluti(c.id).scegli(ranking(all.filter { $0.channelId == c.id }, long: long, calendar: calendar).map(\.hour))
+        voluti(c.id).scegli(ranking(all.filter { $0.channelId == c.id }, long: long, calendar: calendar, viste: viste(c.id)).map(\.hour))
     }
 
     /// Gli orari di questo canale: quelli che ha scelto l'utente, se no quelli dello studio e delle regole. Tutti passano di qui.
