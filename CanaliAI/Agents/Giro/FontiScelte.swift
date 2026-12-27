@@ -73,6 +73,18 @@ enum MetodoFonti {
         C'è una frase che dà la risposta, cioè dice proprio la causa o il meccanismo di quello che si chiede? Scrivi solo il suo numero. Se nessuna lo dice scrivi 0.
         """
     }
+    /// La controprova: un numero lo trova quasi sempre, anche in una pagina vicina che non risponde. Qui deve dire si' o no.
+    static func basta(_ domanda: String, _ frasi: [String]) -> String {
+        """
+        Domanda: \(domanda)
+
+        Testo:
+        \(frasi.joined(separator: "\n"))
+
+        Chi legge solo questo testo sa rispondere alla domanda? Rispondi SÌ se nel testo c'è la causa o il meccanismo di quello che si chiede, anche spiegato in più frasi. Rispondi NO se il testo parla dell'argomento ma non dice perché, o se spiega un'altra cosa.
+        Rispondi con una parola sola: SÌ oppure NO.
+        """
+    }
 }
 
 enum FontiScelte {
@@ -99,7 +111,7 @@ enum FontiScelte {
 
     /// Paragrafi e caratteri mostrati al modello che sceglie, frasi e caratteri dati a chi scrive: il contesto sul telefono resta corto.
     static let vociMostrate = 14, paragrafiMostrati = 14, mostrati = 330, frasiMassime = MetodoFrasi.frasiScelte, caratteriMassimi = 2600
-    static let massimoRichieste = 30
+    static let massimoRichieste = 34
     /// Domande al modello, tutte insieme: di solito quattro o cinque. Finite queste si dice che non si e' trovato.
     static let massimoChiamate = 24
     /// Giri su Wikipedia: con le parole della domanda, col meccanismo che c'e' dietro, e un'altra volta con parole diverse.
@@ -330,7 +342,12 @@ enum FontiScelte {
             // una conferma che non si legge non toglie niente: vale la scelta gia' fatta
             guard let c = numeri(try await chiedi("Fonti", MetodoFonti.system, MetodoFonti.conferma(domanda, f), MetodoFonti.scelta), fra: f.count, massimo: 1) else { return p }
             if c.isEmpty { await dillo("i paragrafi scelti non dicono il motivo: " + p.map(\.voce).reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }.joined(separator: ", ")) }
-            return c.isEmpty ? nil : p
+            guard !c.isEmpty else { return nil }
+            // la pagina l'hai mandata tu: la conferma basta
+            if p.contains(where: \.utente) { return p }
+            let b = try await chiedi("Fonti", MetodoFonti.system, MetodoFonti.basta(domanda, f), MetodoFonti.scelta).trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
+            if b.hasPrefix("NO") || b == "0" { await dillo("parlano dell'argomento ma non rispondono: " + p.map(\.voce).reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }.joined(separator: ", ")); return nil }
+            return p
         }
         /// La domanda da' per vera una cosa che le frasi scelte non dicono ("gli orsi vanno in letargo"): si cerca la frase che la dice, o che la smentisce, nelle pagine gia' lette e poi con una ricerca sola.
         /// Qui non si decide niente: la legge la Porta. Se non c'e', la Porta si ferma come prima.
@@ -398,9 +415,11 @@ enum FontiScelte {
         // Wikipedia non da' niente che regga: adesso gli altri siti, con le parole della prima ricerca
         if let web, quando == .dopo {
             await dillo("Wikipedia non lo spiega: guardo gli altri siti")
-            let r = prima.vuota ? ora : prima
-            for lingua in ["it", "en"] {
-                if let e = try await prova(await web.candidati(domanda, parole: lingua == "it" ? r.cerca : r.search, voci: lingua == "it" ? dietro.voci.isEmpty ? r.voci : dietro.voci : r.titles, lingua: lingua, viste: viste)) { return e }
+            // poi con quelle del meccanismo; le pagine gia' viste non tornano, e il tetto delle richieste e' quello di prima
+            for r in [prima.vuota ? ora : prima, dietro] where !r.vuota {
+                for lingua in ["it", "en"] where chiamate < massimoChiamate {
+                    if let e = try await prova(await web.candidati(domanda, parole: lingua == "it" ? r.cerca : r.search, voci: lingua == "it" ? r.voci : r.titles, lingua: lingua, viste: viste)) { return e }
+                }
             }
         }
         if risposte == 0 { return .nonRiuscita(voci == 0 ? "non sono riuscito a leggere le voci" : "l'AI non ha scelto fra le voci trovate") }
