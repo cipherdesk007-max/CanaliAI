@@ -1,6 +1,6 @@
 import Foundation
 
-// Le pagine del web fra cui sceglie il modello, oltre a Wikipedia: enti, musei, universita' e riviste, Treccani, stampa, e i siti di cui ti fidi tu (PROGETTO 3.6, punto 5).
+// Le pagine del web fra cui sceglie il modello quando Wikipedia non basta, o quando lo chiedi tu: enti, musei, universita' e riviste, Treccani, stampa, e i siti di cui ti fidi tu (PROGETTO 3.6, punto 5).
 // Qui si trovano i candidati e si leggono le pagine; chi sceglie e' FontiScelte.cerca, sempre per numero. Se la rete manca o i siti dicono di no la lista resta vuota e vale solo Wikipedia.
 // Il testo delle pagine e' di chiunque: arriva al modello solo dentro un elenco numerato, mai nelle istruzioni; una pagina che prova a dare ordini a un'AI si butta tutta.
 
@@ -14,7 +14,7 @@ actor CandidatiWeb {
     static let mostrate = 7, massimoRichieste = 16, massimoByte = 12_000_000
 
     private let rete: ReteFonti, cassetto: Cassetto, fine: Date
-    private var fatte = 0, byte = 0, motoreFermo = false
+    private var fatte = 0, byte = 0, motoreFermo = false, treccaniLetta = false
     /// Pagine non usate, col perche': va nel diario.
     private(set) var scartate: [String] = []
 
@@ -32,17 +32,18 @@ actor CandidatiWeb {
 
     // MARK: i candidati
 
-    /// `parole`: due o quattro parole scelte dal modello. In italiano: Treccani, i tuoi siti, il motore di ricerca. In inglese: NASA, Europe PMC, il motore.
-    func candidati(_ domanda: String, parole: String, voci: [String], lingua: String, viste: Set<String>) async -> [Voce] {
+    /// `soloMiei`: soltanto i siti scelti da te. `parole`: due o quattro parole scelte dal modello. In italiano: Treccani, i tuoi siti, il motore di ricerca. In inglese: NASA, Europe PMC, il motore.
+    func candidati(_ domanda: String, parole: String, voci: [String], lingua: String, viste: Set<String>, soloMiei: Bool = false) async -> [Voce] {
         guard puo else { return [] }
         // "come si forma la nebbia" -> "forma nebbia": queste ricerche vogliono solo le parole che contano
         let buone = ScriptParser.content(parole.isEmpty ? domanda : parole), chiavi = (buone.isEmpty ? Grounding.keywords(domanda) : buone).prefix(4).joined(separator: " ")
         let trovate = await conta { () -> [[Cercatori.Trovata]] in
+            if soloMiei { return [await self.miei(chiavi, lingua).filter { Siti.mio($0.url.host ?? "") }] }
             // siti diversi insieme; dentro lo stesso sito la fila la tiene ReteFonti
             async let motore = self.motore(lingua == "it" ? domanda : chiavi, lingua)
             async let miei = self.miei(chiavi, lingua)
             if lingua == "it" { async let t = self.treccani(chiavi, voci); return await [t, miei, motore] }
-            async let n = self.wordpress("www.nasa.gov", chiavi, modo: .api)
+            async let n = self.wordpress("www.nasa.gov", chiavi)
             async let s = self.studi(chiavi)
             return await [n, s, miei, motore]
         }
@@ -106,8 +107,8 @@ actor CandidatiWeb {
         return trovate.prefix(6).enumerated().sorted { ($0.element.posto, $0.offset) < ($1.element.posto, $1.offset) }.map(\.element.t) + trovate.dropFirst(6).map(\.t)
     }
     /// Molti siti di enti e redazioni usano WordPress, che ha una ricerca pubblica fatta per i programmi. Chi non ce l'ha risponde di no, e basta.
-    private func wordpress(_ host: String, _ parole: String, modo: ReteFonti.Modo = .pagina) async -> [Cercatori.Trovata] {
-        guard puo, let u = Cercatori.indirizzo("https://\(host)/wp-json/wp/v2/search", [("search", parole), ("per_page", "10"), ("_fields", "url,title")]), case .success(let r) = await rete.prendi(u, modo: modo, durata: 7 * 86_400) else { return [] }
+    private func wordpress(_ host: String, _ parole: String) async -> [Cercatori.Trovata] {
+        guard puo, let u = Cercatori.indirizzo("https://\(host)/wp-json/wp/v2/search", [("search", parole), ("per_page", "10"), ("_fields", "url,title")]), case .success(let r) = await rete.prendi(u, modo: .pagina, durata: 7 * 86_400) else { return [] }
         return Self.leggiWordpress(r.dati, host: host)
     }
     static func leggiWordpress(_ d: Data, host: String) -> [Cercatori.Trovata] {
@@ -145,6 +146,8 @@ actor CandidatiWeb {
     func paragrafi(_ v: Voce, gia: [Paragrafo]) async -> [Paragrafo] {
         guard let w = v.web else { return [] }
         func no(_ perche: String) -> [Paragrafo] { scartate.append("\(w.sito): \(perche)"); return [] }
+        // Treccani: un articolo solo per domanda
+        if Fiducia.dominio(w.url.host ?? "") == "treccani.it" { if treccaniLetta { return no("un articolo solo per domanda") }; treccaniLetta = true }
         var a = Articolo(url: w.url, titolo: v.titolo, testo: w.testo, sito: w.sito)
         if w.testo.isEmpty {
             guard puo else { return [] }

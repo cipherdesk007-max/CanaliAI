@@ -15,7 +15,7 @@ private func treccani(_ r: [(String, String, String)]) -> Pag {
 }
 private let wikiSale = "Il sale è un composto formato da cloro e sodio che si trova in natura. Nel mare il sale arriva dalle rocce della terraferma."
 /// `siti`: pezzo dell'indirizzo -> pagina. Wikipedia risponde solo se `wiki`. `risposte`: quello che dice il modello, per tipo di domanda.
-private func giroWeb(_ siti: [(String, Pag)], wiki: Bool = true, muta: Bool = false, voci: @escaping @Sendable (String) -> String, paragrafi: @escaping @Sendable (String) -> String, web: Bool = true) async -> (FontiScelte.Esito?, Visto, [String], (richieste: Int, byte: Int)) {
+private func giroWeb(_ siti: [(String, Pag)], wiki: Bool = true, lunga: Bool = false, muta: Bool = false, voci: @escaping @Sendable (String) -> String, paragrafi: @escaping @Sendable (String) -> String, conferma: @escaping @Sendable (String) -> String = { _ in "1" }, web: Bool = true, quando: FontiScelte.QuandoWeb = .subito) async -> (FontiScelte.Esito?, Visto, [String], (richieste: Int, byte: Int)) {
     let v = Visto(), dir = FileManager.default.temporaryDirectory.appendingPathComponent("web-\(UUID().uuidString)")
     defer { try? FileManager.default.removeItem(at: dir) }
     let cassetto = Cassetto(dir)
@@ -26,16 +26,17 @@ private func giroWeb(_ siti: [(String, Pag)], wiki: Bool = true, muta: Bool = fa
         if u.hasSuffix("/robots.txt") { return (200, ["content-type": "text/plain"], Data((siti.first { u.contains($0.0) && $0.0.hasSuffix("robots.txt") }?.1.2 ?? "User-agent: *\nAllow: /").utf8)) }
         if u.contains(".wikipedia.org") {
             guard wiki, u.contains("//it.") else { return (200, ["content-type": "application/json"], Data(#"{"query":{"pages":[]}}"#.utf8)) }
-            let p: [[String: Any]] = [["title": "Sale", "ns": 0, "index": 1, "extract": wikiSale, "fullurl": "https://it.wikipedia.org/wiki/Sale"]]
+            let p: [[String: Any]] = [["title": "Sale", "ns": 0, "index": 1, "extract": wikiSale + (lunga ? " Il sale del mare resta nell'acqua quando questa evapora al sole." : ""), "fullurl": "https://it.wikipedia.org/wiki/Sale"]]
             return (200, ["content-type": "application/json"], try JSONSerialization.data(withJSONObject: ["query": ["pages": p]]))
         }
         guard let p = siti.first(where: { u.contains($0.0) })?.1 else { return (404, [:], Data()) }
         return (p.0, ["content-type": p.1], Data(p.2.utf8))
     })
     let c = CandidatiWeb(rete: rete, cassetto: cassetto)
-    let e = try? await FontiScelte.cerca("Perché il mare è salato?", rete: rete, web: web ? c : nil, chiedi: { _, s, p, _ in
+    let e = try? await FontiScelte.cerca("Perché il mare è salato?", rete: rete, web: web ? c : nil, quando: quando, chiedi: { _, s, p, _ in
         await v.chiesto(s, p)
         if p.contains("VOCI:") { return "VOCI: Salinità; Sale\nCERCA: mare salato\nTITLES: Salinity\nSEARCH: sea salt" }
+        if p.contains("Frasi:") { return conferma(p) }
         return p.contains("Paragrafi:") ? paragrafi(p) : voci(p)
     })
     return (e, v, await c.scartate, await c.usato())
@@ -82,7 +83,7 @@ func provaCandidatiWeb() async {
     ok("si aprono solo le pagine scelte", !uv.contains { $0.contains("unblog") || $0.contains("reddit") }, "\(uv)")
     ok("robots.txt letto prima di ogni sito", uv.firstIndex { $0.hasSuffix("ingv.it/robots.txt") } ?? 99 < uv.firstIndex(of: ente) ?? 0)
     let sis = await a.1.s
-    ok("tre chiamate, un solo testo di sistema", pv.count == 3 && sis == [MetodoFonti.system])
+    ok("quattro chiamate, un solo testo di sistema", pv.count == 4 && sis == [MetodoFonti.system])
 
     // sito sconosciuto: mai da solo, insieme a un altro si'
     let solo = await giroWeb(base, voci: { numero($0, "blogqual") }, paragrafi: { numero($0, "(Il mare del blog)") })
@@ -103,9 +104,30 @@ func provaCandidatiWeb() async {
         let e = await x.1.p
         ok("motore che risponde \(nome): restano Treccani e Wikipedia", e[1].contains("(Treccani)") && e[1].contains("Sale: "), e[1])
     }
+    // MARK: prima Wikipedia
+    let w1 = await giroWeb(base, lunga: true, voci: { numero($0, "Sale:") }, paragrafi: { numero($0, "terraferma") }, quando: .dopo)
+    let uw = await w1.1.u
+    ok("Wikipedia spiega: nessun altro sito viene chiamato", trovati(w1.0).isEmpty == false && uw.allSatisfy { $0.contains("wikipedia.org") } && w1.3.richieste == 0, "\(uw)")
+    let w2 = await giroWeb(base, lunga: true, voci: { let n = numero($0, "ingv.it"); return n == "0" ? numero($0, "Sale:") : n }, paragrafi: { let n = numero($0, "rocce e li"); return n == "0" ? numero($0, "terraferma") : n }, conferma: { $0.contains("terraferma") ? "0" : "1" }, quando: .dopo)
+    let p2 = await w2.1.p
+    ok("la conferma boccia Wikipedia: si va sugli altri siti", trovati(w2.0).first?.url == ente && !p2.contains { $0.contains("Pagine trovate") && $0.contains("Sale: ") }, "\(trovati(w2.0))")
+    let w3 = await giroWeb(base, voci: { numero($0, "ingv.it") }, paragrafi: { numero($0, "rocce") }, conferma: { _ in "0" }, quando: .dopo)
+    ok("la conferma vale anche per gli altri siti", trovati(w3.0).isEmpty)
+    Siti.miei = ["ingv.it"]
+    let w4 = await giroWeb(base, voci: { numero($0, "ingv.it") }, paragrafi: { numero($0, "rocce") }, quando: .dopo)
+    Siti.miei = []
+    let p4 = await w4.1.p, u4 = await w4.1.u
+    ok("i siti scelti da te stanno subito con Wikipedia, gli altri no", trovati(w4.0).first?.url == ente && p4[1].contains("Sale: ") && !p4[1].contains("Treccani") && !p4[1].contains("blogqual") && !u4.contains { $0.contains("treccani") }, p4[1])
+    let tr = duck([]), dt = "<div class=\"paywall term-paragraph0\">\(spiega)</div>"
+    let w5 = await giroWeb([("duckduckgo", tr), ("treccani.it/enciclopedia/ricerca", treccani([("/enciclopedia/mare", "mare", "Massa di acqua."), ("/enciclopedia/sale", "sale marino", "Cloruro di sodio.")])), ("treccani.it/enciclopedia/", html("Mare", dt))], voci: { numero($0, "Mare (Trecc") + "," + numero($0, "Sale marino") }, paragrafi: { numero($0, "rocce") }, quando: .dopo)
+    let u5 = await w5.1.u.filter { $0.contains("treccani.it/enciclopedia/") && !$0.contains("ricerca") }
+    ok("Treccani: un articolo solo per domanda", u5.count == 1 && !trovati(w5.0).isEmpty, "\(u5) \(w5.2)")
+    for (s, v) in [("fai uno short su perché il mare è salato, cerca sul web", "fai uno short su perché il mare è salato"), ("Fammi un video sui vulcani cercando anche su internet.", "Fammi un video sui vulcani")] { ok("chiede il web: \(s)", ChatBrain.senzaWeb(s) == v && ChatBrain.quickIntent(s)?.name == "crea_short" && ChatBrain.quickIntent(s)?.topic == ChatBrain.quickIntent(v)?.topic && ChatBrain.quickIntent(s)?.topic != nil, "\(ChatBrain.senzaWeb(s) ?? "nil") \(String(describing: ChatBrain.quickIntent(s)))") }
+    ok("una ricerca resta una ricerca", ChatBrain.quickIntent("cerca sul web come fare un video")?.name == "cerca" && ChatBrain.senzaWeb("fai un video su come si cerca lavoro online") == nil && ChatBrain.senzaWeb("fai un video sul web") == nil)
+
     // rete muta o siti chiusi: come prima
     if case .nonRiuscita? = await giroWeb([], muta: true, voci: { _ in "1" }, paragrafi: { _ in "1" }).0 { ok("senza rete: regole di prima", true) } else { ok("senza rete: regole di prima", false) }
-    let niente = await giroWeb([], voci: { numero($0, "Sale:") }, paragrafi: { numero($0, "Sale") }), senza = await giroWeb([], voci: { numero($0, "Sale:") }, paragrafi: { numero($0, "Sale") }, web: false)
+    let niente = await giroWeb([], voci: { numero($0, "Sale:") }, paragrafi: { numero($0, "Sale") }, quando: .dopo), senza = await giroWeb([], voci: { numero($0, "Sale:") }, paragrafi: { numero($0, "Sale") }, web: false)
     let pn = await niente.1.p, ps = await senza.1.p
     ok("tutti i siti chiusi: stesse domande al modello e stesso esito di prima", pn == ps && trovati(niente.0) == trovati(senza.0), "\(pn)\n\(ps)")
 

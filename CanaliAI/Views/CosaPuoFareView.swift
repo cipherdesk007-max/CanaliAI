@@ -43,7 +43,7 @@ struct CosaPuoFareView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     TextField("Siti di cui ti fidi, per esempio museo.it", text: $sitiFidati).textInputAutocapitalization(.never).autocorrectionDisabled().keyboardType(.URL)
                         .onSubmit { sitiFidati = Siti.leggi(sitiFidati).joined(separator: " ") }
-                    Text("Separati da uno spazio, al massimo \(Siti.massimo). Per gli Short cerca anche li', se il sito lo permette.").font(.caption).foregroundStyle(.secondary)
+                    Text("Separati da uno spazio, al massimo \(Siti.massimo). Per gli Short guarda li' insieme a Wikipedia, se il sito lo permette. Gli altri siti solo se Wikipedia non basta.").font(.caption).foregroundStyle(.secondary)
                 }.disabled(!p.internet)
                 Toggle(isOn: $immaginiVere) {
                     VStack(alignment: .leading, spacing: 2) {

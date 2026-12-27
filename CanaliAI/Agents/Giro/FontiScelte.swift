@@ -45,6 +45,17 @@ enum MetodoFonti {
         Scrivi da uno a quattro numeri, prima quello che risponde meglio, separati da virgola. Se nessuno risponde scrivi 0.
         """
     }
+    /// L'ultima domanda, sulle frasi che riceverebbe chi scrive: qual e' quella che da' il motivo? Scegliere fra tanti paragrafi spinge a prenderne comunque uno.
+    static func conferma(_ domanda: String, _ frasi: [String]) -> String {
+        """
+        Domanda: \(domanda)
+
+        Frasi:
+        \(MetodoFrasi.numerate(frasi))
+
+        C'è una frase che dà la risposta, cioè dice proprio la causa o il meccanismo di quello che si chiede? Scrivi solo il suo numero. Se nessuna lo dice scrivi 0.
+        """
+    }
 }
 
 enum FontiScelte {
@@ -71,7 +82,7 @@ enum FontiScelte {
 
     /// Paragrafi e caratteri mostrati al modello che sceglie, frasi e caratteri dati a chi scrive: il contesto sul telefono resta corto.
     static let vociMostrate = 14, paragrafiMostrati = 14, mostrati = 330, frasiMassime = MetodoFrasi.frasiScelte, caratteriMassimi = 2600
-    static let massimoRichieste = 14
+    static let massimoRichieste = 18
 
     /// Domande che hanno una spiegazione. Le notizie restano al giro di prima: l'enciclopedia arriva tardi.
     static func adatta(_ domanda: String) -> Bool { (SceltaFatti.chiedeIlMotivo(domanda) || domanda.hasSuffix("?")) && !Fiducia.eAttuale(domanda, adesso: Date()) }
@@ -159,6 +170,16 @@ enum FontiScelte {
         return s.prefix(n).split(separator: " ").dropLast().joined(separator: " ") + "..."
     }
 
+    /// Verbi e parole che dicono solo "succede", non di che cosa si parla.
+    private static let generiche: Set<String> = ["fanno", "facciamo", "forma", "formano", "forme", "viene", "vengono", "avviene", "avvengono", "succede", "diventa", "diventano", "bisogno", "causa", "cause", "motivo", "how", "why", "what", "does", "form", "forms", "formed", "formation", "make", "makes", "work", "works", "causes", "reason", "process", "explanation", "mechanism", "have", "need"]
+    /// La pagina intera nomina almeno meta' delle parole di quello che si cerca. "Osmosi" non parla mai di dita che si raggrinziscono: che sia la causa lo direbbe solo il modello, non la fonte.
+    static func parlaDi(_ parole: [String], _ testo: String) -> Bool {
+        let k = parole.filter { !generiche.contains($0) }.reduce(into: [String]()) { a, x in if !a.contains(where: { ScriptParser.sameWord($0, x) }) { a.append(x) } }
+        guard !k.isEmpty else { return true }
+        let t = Set(ScriptParser.content(testo))
+        return k.filter { x in t.contains { ScriptParser.sameWord(x, $0) } }.count * 2 >= k.count
+    }
+
     // MARK: i paragrafi
 
     private static let inutili: Set<String> = ["note", "bibliografia", "voci correlate", "altri progetti", "collegamenti esterni", "riferimenti", "fonti", "esplicative", "bibliografiche", "nella cultura di massa", "nella cultura", "nei media", "galleria d'immagini", "etimologia", "notes", "references", "see also", "external links", "further reading", "bibliography", "sources", "in popular culture", "etymology", "gallery"]
@@ -243,18 +264,23 @@ enum FontiScelte {
     }
     // MARK: tutto il giro
 
-    /// `web`: le pagine degli altri siti (CandidatiWeb.swift); nil = solo Wikipedia. Due tentativi, al massimo sei chiamate corte al modello. L'italiano per primo; l'inglese solo se in italiano nessun paragrafo risponde.
-    static func cerca(_ domanda: String, tuoi: [Paragrafo] = [], rete: ReteFonti = .shared, web: CandidatiWeb? = nil, dillo: Dillo = { _ in }, chiedi: Giro.Chiedi) async throws -> Esito {
+    /// Quando si guardano gli altri siti. `dopo`: solo se Wikipedia, italiana e inglese, non da' niente che regga. `subito`: l'hai chiesto tu ("cerca sul web").
+    enum QuandoWeb: Sendable { case dopo, subito }
+    /// `web`: le pagine degli altri siti (CandidatiWeb.swift); nil = solo Wikipedia. L'italiano per primo; l'inglese solo se in italiano nessun paragrafo risponde. I siti che hai scelto tu si guardano insieme a Wikipedia, gli altri dopo.
+    /// Due tentativi su Wikipedia, al massimo undici chiamate corte (di solito quattro); fino a sei in piu' se tocca agli altri siti.
+    static func cerca(_ domanda: String, tuoi: [Paragrafo] = [], rete: ReteFonti = .shared, web: CandidatiWeb? = nil, quando: QuandoWeb = .dopo, dillo: Dillo = { _ in }, chiedi: Giro.Chiedi) async throws -> Esito {
         var richieste = 0, viste: Set<String> = [], lette: [String] = [], dette: [String] = [], risposte = 0, voci = 0
         func api(_ lingua: String, _ x: [String: String]) async -> Data? {
             guard richieste < massimoRichieste, !Task.isCancelled else { return nil }
             richieste += 1
             return await Grounding.query(lingua, x, rete: rete)
         }
+        var prima = Ricerca(), ora = Ricerca()
         func apri(_ v: Voce, _ gia: [Paragrafo]) async -> [Paragrafo] {
             viste.insert(v.chiave)
             if v.web != nil { return await web?.paragrafi(v, gia: gia) ?? [] }
             guard let d = await api(v.lingua, ["prop": "extracts|info", "inprop": "url", "explaintext": "1", "titles": v.titolo]), let p = (try? JSONDecoder().decode(Risp.self, from: d))?.query?.pages?.first, let t = p.extract else { return [] }
+            guard parlaDi(v.lingua == "it" ? Grounding.keywords(domanda) : ScriptParser.content(prima.search.isEmpty ? ora.search : prima.search), p.title + " " + t) else { await dillo("scartata, non parla di quello che si chiede: \(p.title)"); return [] }
             return paragrafi(t, voce: p.title, url: p.fullurl ?? "https://\(v.lingua).wikipedia.org", lingua: v.lingua)
         }
         func scegliParagrafi(_ tutti: [Paragrafo], _ r: Ricerca, altre: [Voce] = []) async throws -> [Paragrafo]? {
@@ -263,43 +289,64 @@ enum FontiScelte {
             guard let n = numeri(try await chiedi("Fonti", MetodoFonti.system, MetodoFonti.paragrafi(domanda, m.map(\.riga)), MetodoFonti.scelta), fra: m.count, massimo: 4) else { return nil }
             risposte += 1
             var p = perChiScrive(n.map { m[$0 - 1] }, tutti)
-            if let web { guard CandidatiWeb.reggono(p) else { return nil }; p = await web.verifica(p, letti: tutti, altre: altre) { await apri($0, tutti) } }
-            return p.reduce(0) { $0 + $1.frasi.count } >= 3 ? p : nil
+            if let web, p.contains(where: { $0.da != nil }) { guard CandidatiWeb.reggono(p) else { return nil }; p = await web.verifica(p, letti: tutti, altre: altre) { await apri($0, tutti) } }
+            let f = p.flatMap(\.frasi)
+            guard f.count >= 3 else { return nil }
+            // una conferma che non si legge non toglie niente: vale la scelta gia' fatta
+            guard let c = numeri(try await chiedi("Fonti", MetodoFonti.system, MetodoFonti.conferma(domanda, f), MetodoFonti.scelta), fra: f.count, massimo: 1) else { return p }
+            if c.isEmpty { await dillo("i paragrafi scelti non dicono il motivo: " + p.map(\.voce).reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }.joined(separator: ", ")) }
+            return c.isEmpty ? nil : p
         }
         func nome(_ v: Voce) -> String { v.titolo + (v.web.map { " (\($0.sito))" } ?? "") }
         if !tuoi.isEmpty, let p = try await scegliParagrafi(tuoi, .init()) { return .trovate(fatti(p)) }
+
+        // un elenco numerato, le pagine scelte, i paragrafi scelti, la conferma. nil = qui niente risponde
+        func prova(_ elenco: [Voce]) async throws -> Esito? {
+            guard !elenco.isEmpty else { return nil }
+            voci += elenco.count
+            guard let n = numeri(try await chiedi("Fonti", MetodoFonti.system, MetodoFonti.voci(domanda, elenco.map(\.riga), web: elenco.contains { $0.web != nil }), MetodoFonti.scelta), fra: elenco.count, massimo: 3) else { return nil }
+            risposte += 1
+            await dillo("voci trovate: " + elenco.map(nome).joined(separator: ", ") + ". Scelte: " + (n.isEmpty ? "nessuna" : n.map { nome(elenco[$0 - 1]) }.joined(separator: ", ")))
+            var tutti: [Paragrafo] = []
+            for v in n.map({ elenco[$0 - 1] }) {
+                let p = await apri(v, tutti)
+                // una pagina di un altro sito che non si e' aperta non e' una pagina che non risponde
+                if !p.isEmpty || v.web == nil { lette.append(nome(v)); if !dette.contains(v.semplice) { dette.append(v.semplice) } }
+                tutti += p
+            }
+            if let s = await web?.scartate, !s.isEmpty { await dillo("lasciate da parte: " + s.suffix(4).joined(separator: "; ")) }
+            guard let p = try await scegliParagrafi(tutti, ora, altre: elenco.filter { !viste.contains($0.chiave) }) else { return nil }
+            await dillo("paragrafi scelti da: " + p.map { $0.voce + ($0.capitolo.isEmpty ? "" : " (\($0.capitolo))") }.reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }.joined(separator: ", "))
+            return .trovate(fatti(p))
+        }
 
         let base = ["prop": "extracts|pageprops|description", "exintro": "1", "explaintext": "1", "exchars": "260", "exlimit": "20", "ppprop": "disambiguation"]
         for giro in 0..<2 {
             let r = ricerca(try await chiedi("Fonti", MetodoFonti.system, MetodoFonti.cerca(domanda, lette: giro == 0 ? [] : dette), giro == 0 ? MetodoFonti.ricerca : MetodoFonti.ancora))
             if r.vuota { continue }
+            ora = r
+            if giro == 0 { prima = r }
             for lingua in giro == 0 ? ["it"] : ["it", "en"] {
-                let titoli = lingua == "it" ? r.voci : r.titles, parole = lingua == "it" ? r.cerca : r.search
+                let titoli = lingua == "it" ? r.voci : (prima.titles + r.titles).reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }, parole = lingua == "it" ? r.cerca : r.search
                 // le voci chieste per nome (quelle che non esistono non costano niente), poi quelle che trova la ricerca
                 var elenco: [Voce] = []
                 func aggiungi(_ d: Data?) { for v in d.map({ leggiVoci($0, lingua: lingua) }) ?? [] where elenco.count < vociMostrate && !elenco.contains(where: { $0.titolo == v.titolo }) && !viste.contains(lingua + v.titolo) { elenco.append(v) } }
                 let chiesti = titoli + (lingua == "it" && giro == 0 ? soggetti(domanda) : [])
                 if !chiesti.isEmpty { aggiungi(await api(lingua, base.merging(["titles": chiesti.joined(separator: "|"), "redirects": "1"]) { $1 })) }
                 let chiavi = lingua == "it" ? Grounding.keywords(domanda).joined(separator: " ") : ""
-                for (n, q) in [parole, giro == 0 ? chiavi : ""].enumerated() where !q.isEmpty && elenco.count < (n == 0 ? vociMostrate : 8) { aggiungi(await api(lingua, base.merging(["generator": "search", "gsrsearch": String(q.prefix(200)), "gsrlimit": "6"]) { $1 })) }
-                if let web { elenco = CandidatiWeb.insieme(elenco, await web.candidati(domanda, parole: parole, voci: titoli, lingua: lingua, viste: viste)) }
-                guard !elenco.isEmpty else { continue }
-                voci += elenco.count
-                guard let n = numeri(try await chiedi("Fonti", MetodoFonti.system, MetodoFonti.voci(domanda, elenco.map(\.riga), web: elenco.contains { $0.web != nil }), MetodoFonti.scelta), fra: elenco.count, massimo: 3) else { continue }
-                risposte += 1
-                await dillo("voci trovate: " + elenco.map(nome).joined(separator: ", ") + ". Scelte: " + (n.isEmpty ? "nessuna" : n.map { nome(elenco[$0 - 1]) }.joined(separator: ", ")))
-                var tutti: [Paragrafo] = []
-                for v in n.map({ elenco[$0 - 1] }) {
-                    let p = await apri(v, tutti)
-                    // una pagina che non si e' aperta non e' una pagina che non risponde
-                    if !p.isEmpty { lette.append(nome(v)); if !dette.contains(v.semplice) { dette.append(v.semplice) } }
-                    tutti += p
-                }
-                if let s = await web?.scartate, !s.isEmpty { await dillo("lasciate da parte: " + s.suffix(4).joined(separator: "; ")) }
-                if let p = try await scegliParagrafi(tutti, r, altre: elenco.filter { !viste.contains($0.chiave) }) {
-                    await dillo("paragrafi scelti da: " + p.map { $0.voce + ($0.capitolo.isEmpty ? "" : " (\($0.capitolo))") }.reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }.joined(separator: ", "))
-                    return .trovate(fatti(p))
-                }
+                // in inglese le parole della prima ricerca, le piu' vicine alla domanda, non sono ancora state usate
+                let frasi: [String] = lingua == "en" ? [prima.search, parole] : [parole, giro == 0 ? chiavi : ""]
+                for (n, q) in frasi.enumerated() where !q.isEmpty && elenco.count < (n == 0 ? vociMostrate : 8) { aggiungi(await api(lingua, base.merging(["generator": "search", "gsrsearch": String(q.prefix(200)), "gsrlimit": "6"]) { $1 })) }
+                if let web, quando == .subito || !Siti.miei.isEmpty { elenco = CandidatiWeb.insieme(elenco, await web.candidati(domanda, parole: parole, voci: titoli, lingua: lingua, viste: viste, soloMiei: quando != .subito)) }
+                if let e = try await prova(elenco) { return e }
+            }
+        }
+        // Wikipedia non da' niente che regga: adesso gli altri siti, con le parole della prima ricerca
+        if let web, quando == .dopo {
+            await dillo("Wikipedia non lo spiega: guardo gli altri siti")
+            let r = prima.vuota ? ora : prima
+            for lingua in ["it", "en"] {
+                if let e = try await prova(await web.candidati(domanda, parole: lingua == "it" ? r.cerca : r.search, voci: lingua == "it" ? r.voci : r.titles, lingua: lingua, viste: viste)) { return e }
             }
         }
         if risposte == 0 { return .nonRiuscita(voci == 0 ? "non sono riuscito a leggere le voci" : "l'AI non ha scelto fra le voci trovate") }

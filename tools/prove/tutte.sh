@@ -2,8 +2,8 @@
 # Tutte le prove della logica in Swift, una alla volta (senza telefono e senza rete). Su Linux: SWC="percorso/swiftc ..." tools/prove/tutte.sh
 cd "$(dirname "$0")/../.."; SWC="${SWC:-swiftc} -swift-version 5"; export SWC SWIFTC="$SWC"
 # SOLO="fresco giro/prova" = solo quelle, per dividere il lavoro; APP=cartella = la chat gia' compilata
-T=$(mktemp -d); trap 'rm -rf "$T"' EXIT; male=()
-giro() { local n=$1; shift; [[ -n $SOLO && " $SOLO " != *" $n "* ]] && return; echo "== $n"; if "$@" > "$T/uscita" 2>&1; then tail -1 "$T/uscita"; else male+=("$n"); grep -E "error:|^ *NO |^KO" "$T/uscita" | head -20; tail -5 "$T/uscita"; fi; }
+T=$(mktemp -d); trap 'rm -rf "$T"' EXIT; male=(); fatte=" "
+giro() { local n=$1; shift; [[ -n $SOLO && " $SOLO " != *" $n "* ]] && return; fatte+="$n "; echo "== $n"; if "$@" > "$T/uscita" 2>&1; then tail -1 "$T/uscita"; else male+=("$n"); grep -E "error:|^ *NO |^KO" "$T/uscita" | head -20; tail -5 "$T/uscita"; fi; }
 sola() { local s=() d=(); for a in "$@"; do [[ $a == *.swift ]] && s+=("$a") || d+=("$a"); done; $SWC "${s[@]}" -o "$T/sola" && "$T/sola" "${d[@]}"; }
 giro modelli sola CanaliAI/Agents/ModelTier.swift tools/prove/main.swift
 giro fresco env HOME="$T" CFFIXED_USER_HOME="$T" bash -c "\$SWC CanaliAI/Agents/{ModelTier,FastGeneration,LLMEngine}.swift CanaliAI/Store/{Ritmo,RitmoVivo,DiarioCalore}.swift training/distill/Sources/distill/Platform.swift tools/prove/fresco/main.swift -o $T/fresco && $T/fresco"
@@ -28,4 +28,6 @@ giro laboratorio bash tools/prove/laboratorio/prova.sh
 giro telefono bash tools/telefono/copione.sh
 giro storie bash tools/tests/storie/run.sh
 giro agenti bash tools/tests/run_agents.sh
+# un nome sbagliato in SOLO non deve sembrare una prova riuscita
+for n in $SOLO; do [[ $fatte == *" $n "* ]] || male+=("$n: non esiste, non ho provato niente"); done
 [ ${#male[@]} = 0 ] && echo "TUTTE LE PROVE RIUSCITE" || { echo "FALLITE: ${male[*]}"; exit 1; }

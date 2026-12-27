@@ -2,6 +2,8 @@ import Foundation
 
 // Quanto ci si fida di un sito quando si cerca una spiegazione (PROGETTO 3.6, punto 5). Lo decide il codice dall'indirizzo, mai quello che la pagina dice di se'.
 enum Siti {
+    /// L'hai chiesto tu in chat ("cerca sul web"): gli altri siti si guardano subito, insieme a Wikipedia.
+    @TaskLocal static var chiesto = false
     /// L'ordine in cui si guardano. `altri`: siti che non conosciamo, mai da soli. `mai`: forum, copie di Wikipedia, negozi, satira.
     enum Grado: Int, Comparable, Sendable { case enti = 1, enciclopedie, stampa, altri, mai
         static func < (a: Grado, b: Grado) -> Bool { a.rawValue < b.rawValue } }

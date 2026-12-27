@@ -43,21 +43,26 @@ func provaFontiScelte() async {
                         ("Eruzione vulcanica", "Un'eruzione è l'emissione di magma.", false), ("Goosebumps", "Goosebumps are the bumps on a person's skin.", false), ("Frozen", "Frozen is a 2013 American animated film.", true)] { ok("voce \(via ? "scartata" : "tenuta"): \(t)", FontiScelte.scarta(t, i) == via) }
     let p = FontiScelte.paragrafi(portanza, voce: "Portanza", url: "u", lingua: "it")
     ok("paragrafi interi, col capitolo e senza le note", p.count == 3 && p[1].capitolo == "Spiegazione" && p[1].frasi.count == 5 && !p.contains { $0.testo.contains("note e non deve") }, "\(p.map { ($0.capitolo, $0.frasi.count) })")
-    let (a, c) = await giroFonti([ricercaBuona, "1", "2"])
+    let (a, c) = await giroFonti([ricercaBuona, "1", "2", "3"])
     guard case .trovate(let f)? = a else { return ok("sceglie e copia", false, "\(String(describing: a))") }
     let chieste = await c.p
     ok("arrivano paragrafi interi, in ordine, copiati dalla pagina", f.contains { $0.text == "Per reazione l'aria spinge l'ala verso l'alto, e questa spinta si chiama portanza." } && f.allSatisfy { portanza.contains($0.text) } && f.map(\.index) == Array(0..<f.count), "\(f.map(\.text))")
-    ok("tre chiamate corte", chieste.count == 3 && chieste.allSatisfy { $0.count < 6500 }, "\(chieste.map(\.count))")
+    ok("quattro chiamate corte", chieste.count == 4 && chieste.allSatisfy { $0.count < 6500 }, "\(chieste.map(\.count))")
     ok("al modello non arrivano incidenti e disambigue", !chieste[1].contains("Malaysia") && !chieste[1].contains("riferirsi") && chieste[1].contains("[1] Portanza"), chieste[1])
     ok("quello che scrive il modello non diventa mai una fonte", !f.contains { $0.text.contains("Bernoulli") })
     // in italiano nessuno risponde: secondo tentativo, poi l'inglese
     let e = await giroFonti([ricercaBuona, "1", "0", ricercaBuona, "0", "1", "1"]).0
     if case .trovate(let g)? = e { ok("secondo tentativo in inglese", g.count == 3 && g.allSatisfy { $0.da?.lingua == "en" && $0.url.contains("en.wikipedia") }, "\(g)") } else { ok("secondo tentativo in inglese", false, "\(String(describing: e))") }
+    // i paragrafi scelti non dicono il motivo: la conferma li rifiuta e si cerca altrove
+    let (co, cc) = await giroFonti([ricercaBuona, "1", "2", "0", ricercaBuona, "0", "1", "1", "2"])
+    let ncc = await cc.p.count
+    if case .trovate(let g)? = co { ok("conferma: rifiuta e cerca altrove", ncc == 9 && g.allSatisfy { $0.da?.lingua == "en" }, "\(ncc) \(g)") } else { ok("conferma: rifiuta e cerca altrove", false, "\(ncc) \(String(describing: co))") }
     let (z, cz) = await giroFonti([ricercaBuona, "1", "0", ricercaBuona, "0", "1", "0"])
     if case .nessuna(let l)? = z { ok("nessun paragrafo: lo dice, e invita a mandare una pagina", l.contains("Portanza") && FontiScelte.avviso("x", lette: l).contains("incolla qui il link o il testo")) } else { ok("nessun paragrafo: lo dice", false, "\(String(describing: z))") }
     let nz = await cz.p.count; ok("mai piu' di sette chiamate", nz <= 7, "\(nz)")
     if case .nonRiuscita? = await giroFonti([ricercaBuona, "boh", ricercaBuona, "boh", "boh"]).0 { ok("risposte illeggibili: regole di prima", true) } else { ok("risposte illeggibili: regole di prima", false) }
     if case .nonRiuscita? = await giroFonti([ricercaBuona, ricercaBuona], muta: true).0 { ok("senza rete: regole di prima", true) } else { ok("senza rete: regole di prima", false) }
+    ok("la pagina parla di quello che si chiede", FontiScelte.parlaDi(["dita", "raggrinziscono", "acqua"], "Le dita immerse a lungo in acqua cambiano aspetto.") && !FontiScelte.parlaDi(["dita", "raggrinziscono", "acqua"], "L'osmosi è la diffusione dell'acqua attraverso una membrana."))
     // quello che mandi tu viene per primo e non chiama la rete
     let tuo = FontiScelte.tuoi(testo: "L'aria che incontra l'ala viene deviata verso il basso. Per reazione l'ala riceve una spinta verso l'alto. Se l'aereo rallenta troppo, la spinta non basta e l'aereo scende", titolo: "Testo incollato da te", url: FonteMandata.incollato)
     let (t, ct) = await giroFonti(["1"], tuoi: tuo)

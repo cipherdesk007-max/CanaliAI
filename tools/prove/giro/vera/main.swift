@@ -34,6 +34,8 @@ let rete = ReteFonti(scarica: { q in
     return (k, ["content-type": u.path == "/robots.txt" ? "text/plain" : d.first == 60 ? "text/html" : "application/json"], Data(d))
 })
 
+func impronta(_ s: String) -> String { String(s.utf8.reduce(UInt64(14695981039346656037)) { ($0 ^ UInt64($1)) &* 1099511628211 }, radix: 16) }
+
 @Sendable func modello(_ s: String, _ p: String, _ come: ParametriAI) async throws -> (String, Int, Int) {
     let body = try JSONSerialization.data(withJSONObject: ["messages": [["role": "system", "content": s], ["role": "user", "content": p]], "temperature": Double(come.temperatura), "top_p": Double(come.topP), "top_k": come.topK, "min_p": 0, "seed": 7, "max_tokens": come.tetto,
                                                            "chat_template_kwargs": ["enable_thinking": false]] as [String: Any])
@@ -54,7 +56,11 @@ for (i, q) in domande.enumerated() where A.count < 6 || Int(A[5]) == i + 1 {
     md += "\n## \(i + 1). \(q)\n\n"
     let opzioni = ProcessInfo.processInfo.environment
     @Sendable func domandaAI(_ a: String, _ s: String, _ p: String, _ c: ParametriAI) async throws -> String {
+        // RISPOSTE=cartella: a temperatura 0 la stessa domanda ha la stessa risposta, non si rifa' (il diario dice "ripresa"). RIPRENDI=1: anche a temperatura piu' alta, col seme fisso, per confrontare due strade a parita' di risposte
+        let ripresa = c.temperatura == 0 || opzioni["RIPRENDI"] == "1" ? opzioni["RISPOSTE"].map { URL(fileURLWithPath: $0).appendingPathComponent(impronta(s + p) + ".txt") } : nil
+        if let f = ripresa, let r = try? String(contentsOf: f, encoding: .utf8) { scrivi("\n######## \(a): ripresa\n--- chiesto\n\(p)\n--- risposto\n\(r)"); return r }
         let t0 = Date(), (r, n, m) = try await modello(s, p, c)
+        if let f = ripresa { try? Data(r.utf8).write(to: f) }
         scrivi("\n######## \(a): \(n)+\(m) token, \(Int(Date().timeIntervalSince(t0))) s\n--- chiesto\n\(p)\n--- risposto\n\(r)")
         return r
     }

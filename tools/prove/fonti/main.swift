@@ -87,6 +87,9 @@ actor Finto {
         let s = q.url!.absoluteString, h = q.url!.host!, html = ["content-type": "text/html; charset=utf-8"], json = ["content-type": "application/json"]
         chieste.append(s)
         if modo == "offline" { throw URLError(.notConnectedToInternet) }
+        if h == "lento.example.com", s.hasSuffix("/robots.txt") { throw URLError(.timedOut) }
+        if h == "lento.example.com" { return (200, html, Data("ok".utf8)) }
+        if h == "www.treccani.it" { return s.hasSuffix("/rimando/") ? (302, ["location": "/api/dati"], Data()) : s.hasSuffix("robots.txt") ? (404, [:], Data()) : (200, html, Data("ok".utf8)) }
         if modo == "429" { return (429, ["retry-after": "3600"], Data()) }
         if s.hasSuffix("/robots.txt") {
             if h.hasPrefix("vietato") { return (200, [:], Data("User-agent: *\nDisallow: /privato/".utf8)) }
@@ -121,6 +124,12 @@ let r = nuova()
 func motivo(_ x: Result<ReteFonti.Risposta, ReteFonti.Motivo>) -> ReteFonti.Motivo? { if case .failure(let m) = x { return m }; return nil }
 prova(motivo(await r.prendi(u("https://salta.example.com/"), modo: .utente)) == .nonPubblico, "rimando alla rete di casa")
 prova(motivo(await r.prendi(u("https://vietato.example/privato/a"), modo: .pagina)) == .robots, "robots non rispettato")
+for v in ["/sys-map/a", "/.well-known/x", "/enciclopedia/unita-operativa-2/", "/archivio/etimologia-fittizia/a", "/api/x", "/API/x", "/data-archive/", "/protected-archives/x", "/%61pi/x", "/api", "/enciclopedia/rimando/"] { for m in [ReteFonti.Modo.pagina, .api] { prova(motivo(await r.prendi(u("https://www.treccani.it" + v), modo: m, trovata: true)) == .robots, "Treccani, percorso vietato aperto: \(v)") } }
+prova(motivo(await r.prendi(u("https://www.treccani.it/enciclopedia/nebbia/"), modo: .pagina)) == nil, "Treccani, voce aperta a tutti")
+prova(!(await finto.chieste).contains { $0.contains("treccani.it/api") }, "Treccani: il rimando a un percorso vietato non si segue")
+prova(motivo(await r.prendi(u("https://lento.example.com/ricerca"), modo: .pagina)) == .robots, "robots.txt muto: solo pagine trovate")
+prova(motivo(await r.prendi(u("https://lento.example.com/a"), modo: .pagina, trovata: true)) == nil, "robots.txt muto: la pagina trovata si apre")
+prova((await finto.chieste).filter { $0 == "https://lento.example.com/robots.txt" }.count == 1, "robots.txt muto: chiesto una volta sola")
 prova(motivo(await r.prendi(u("https://attesa.example.com/"), modo: .api)) == nil, "429 con attesa breve: una prova in piu'")
 prova(motivo(await r.prendi(u("https://no.example.com/"), modo: .api)) == .bloccato(403), "403")
 // 202 e "dimostra di essere una persona": non sono risposte, non restano su disco e non si riprova
