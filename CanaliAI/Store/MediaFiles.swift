@@ -102,7 +102,8 @@ enum MediaFiles {
         }
         guard let prima = foto.first else { throw Errore.video }
         let (v, alto) = await misura(asset, durata)
-        await FotogrammiTutorial.tienitieniAudio(asset, id, durata: durata)      // per "impara da questo video"trascrivi" (SapereBrowser.swift)
+        await FotogrammiTutorial.tieni(asset, id, durata: durata)      // per "impara da questo video"
+        await tieniAudio(asset, id, durata: durata)      // per "trascrivi" (SapereBrowser.swift)
         return ChatMedia(id: id, video: true, anteprima: prima, fotogrammi: foto, secondi: durata, visione: v, verticale: alto)
     }
 

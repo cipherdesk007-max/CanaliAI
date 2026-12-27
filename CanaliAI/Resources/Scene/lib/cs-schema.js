@@ -3,7 +3,7 @@
 import { THREE, V, maglia, istanze, palla, tubo, asta, cilindro } from './scienza-mat.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { CAMERA, STUDI, scheda } from './catalogo-base.js';
-import { scenaConOggetti } from './cs-oggetti-scene.js';
+import { conCorpi, scenaConOggetti } from './cs-oggetti-scene.js';
 import { OGGETTI } from './cs-oggetti.js';
 import { daModello, guastiModello } from './cs-modelli.js';
 const c01 = (x) => Math.min(1, Math.max(0, x)), lerp = (a, b, k) => a + (b - a) * k, s01 = (x) => { x = c01(x); return x * x * (3 - 2 * x); }, fase = (k, a, b) => s01((k - a) / (b - a)), molla = (x) => { x = c01(x); return x === 0 || x === 1 ? x : 1 - Math.exp(-5.5 * x) * Math.cos(9 * x); };
@@ -141,7 +141,7 @@ const VISTE = { davanti: [6, 4], tre_quarti: [20, 9], fianco: [-20, 7], dietro: 
 /** Gli oggetti che la AI ha trovato o fatto per questo schema: parola -> uno dei pronti, un modello 3D libero, o una foto ritagliata (`foto` = gia' caricate, vedi cs-creato.js). */
 const creatiDi = (c, foto) => { const creati = new Map(), fabbrica = {}; for (const [i, o] of (c.schema.oggetti || []).entries()) { const id = o.simile || 'nuovo:' + i; creati.set(o.nome, id); if (o.modello) fabbrica[id] = daModello(o.modello); else if (o.foto) fabbrica[id] = foto[i]; } return { creati, fabbrica }; };
 export function schematico(ctx, c, foto = {}) {
-  const g = new THREE.Group(), A = Object.assign(attrezzi(ctx), { creati: creatiDi(c, foto), muto: c.schema.provino === true }), Q = {}; for (const [i, p] of c.schema.passi.entries()) { const P = palco(ctx, A, p.id), f = scenaConOggetti(P, p, i, c.schema.passi) || FARE[p.azione](P, { voci: [], ...p }); P.g.visible = false; g.add(P.g); Q[p.id] = { ...f, g: P.g, ev: AZIONI[p.azione][0], chiave: p.id + ' ' + AZIONI[p.azione][0] }; }
+  const g = new THREE.Group(), A = Object.assign(attrezzi(ctx), { creati: creatiDi(c, foto), muto: c.schema.provino === true }), Q = {}; for (const [i, p] of c.schema.passi.entries()) { const P = palco(ctx, A, p.id), C = conCorpi(P, p, c.schema.passi), s = scenaConOggetti(P, p, i, c.schema.passi) || FARE[p.azione](C.P, { voci: [], ...p }), f = { ...s, box: C.box || s.box, fai(k, t) { C.vivi(t); s.fai(k, t); } }; P.g.visible = false; g.add(P.g); Q[p.id] = { ...f, g: P.g, ev: AZIONI[p.azione][0], chiave: p.id + ' ' + AZIONI[p.azione][0] }; }
   let ora = Q[c.schema.passi[0].id]; const scatola = (p) => { const [x, y, w, h] = (Q[p] || ora).box; return new THREE.Box3(V(x - w / 2, y - h / 2, -0.45), V(x + w / 2, y + h / 2, 0.45)); };
   return {
     gruppo: g, tinte: Object.fromEntries(Object.keys(Q).map((k) => [k, [k]])), giri: [-26, 26], luci: { k: 1.25, env: 1.05 },

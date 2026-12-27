@@ -209,7 +209,7 @@ final class ChatStore: ObservableObject {
             reply = ChatBrain.Reply(reply: certo.topic.map { "Va bene, preparo il video: \($0)." } ?? "", action: certo)      // detto cosi' e' chiarissimo: non serve svegliare il modello
         } else if let engine = store.engine {
             let system = ChatBrain.system(state: statoPerIlModello(store))
-            let prompt = ChatBrain.prompt(history: history, message: text) + linkContext + Tutorial.blocco(text, ImparaStore.shared.abilita) + SchedeSwift(linkContext.isEmpty ? SapereStore.blocco(text) : "")
+            let prompt = ChatBrain.prompt(history: history, message: text) + linkContext + Tutorial.blocco(text, ImparaStore.shared.abilita) + SchedeSwift.blocco(text) + (linkContext.isEmpty ? SapereStore.blocco(text) : "")
             record = PromptRecord(system: system, prompt: prompt)
             do {
                 let out = try await engine.complete(system: system, prompt: prompt)
