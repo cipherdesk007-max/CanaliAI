@@ -1,7 +1,7 @@
 import Foundation
 
 // Prova vera: domande, fonti di it.wikipedia prese col codice dell'app, modello vero dietro llama-server. Scrive ogni passo in una cartella e riparte da li'.
-// SCELTE=1: le fonti le sceglie il modello (FontiScelte), come nell'app. TESTO=1: si ferma alle frasi controllate, senza chiedere se il soggetto ha un modello 3D. CONFINE=1: solo le fonti, niente testo.
+// SCELTE=1: le fonti le sceglie il modello (FontiScelte), come nell'app. TESTO=1: si ferma alle frasi controllate, senza chiedere se il soggetto ha un modello 3D. CONFINE=1: solo le fonti, niente testo. PORTA=1: le fonti e la porta sulla premessa.
 // PAGINE=file.json ({"domanda": [{"titolo", "testo", "url", "lingua"}]}): pagine gia' prese, al posto della ricerca (per provare le fonti in inglese dove en.wikipedia non si apre).
 // WEB=1: anche Treccani, NASA ed Europe PMC, come nell'app (CandidatiWeb). Il motore di ricerca qui e' finto e risponde 202, cioe' "no", come faceva davvero dalla macchina delle prove. en.wikipedia si chiama una volta: se dice 429 non si riprova.
 // uso: HOME=cartella-vuota vera catalogo.json domande.txt cartella porta [numero]     porta 0 = solo le fonti. In fondo scrive cartella/copioni.md, coi copioni cosi' come escono.
@@ -85,6 +85,13 @@ for (i, q) in domande.enumerated() where A.count < 6 || Int(A[5]) == i + 1 {
         print("== \(i + 1). \(q)  (fonti \(Int(Date().timeIntervalSince(t0))) s)")
         for (k, f) in fonti.enumerated() { print("[\(k + 1)] (\(f.titolo)\(f.lingua.map { ", " + $0 } ?? "")) \(f.testo)") }
         if opzioni["CONFINE"] == "1" { continue }
+        if opzioni["PORTA"] == "1" {
+            switch try await Porta.controlla(q, fonti.map(\.fatto), chiedi: domandaAI) {
+            case .passa: print("PORTA passa")
+            case .nonConferma(let a, let f, _): print("PORTA ferma: \(a) | \(f ?? "niente di vicino")")
+            }
+            continue
+        }
         if opzioni["TESTO"] == "1" {
             if opzioni["AVANTI"] == "1" { l.forzata = true }
             let g = Giro(catalogo: catalogo, controllo: ControlloScena(catalogo: catalogo), chiedi: domandaAI, log: { a, t in scrivi("[\(a)] \(t)") })

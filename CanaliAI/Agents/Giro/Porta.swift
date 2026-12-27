@@ -11,16 +11,49 @@ enum Porta {
 
     static func controlla(_ domanda: String, _ fonti: [Grounding.Fact], chiedi: Giro.Chiedi) async throws -> Esito {
         guard let p = premessa(domanda), !fonti.isEmpty else { return .passa }
+        if let f = smentita(p, fonti) { return .nonConferma(affermazione: p, frase: f.text, sito: f.url) }
         if esiste(p, fonti) || scontata(p, fonti) { return .passa }
         let testi = fonti.map(\.text), raw = try await chiedi("Porta", MetodoFrasi.portaSystem, MetodoFrasi.portaCerca(p, testi), MetodoFrasi.porta)
         let k = raw.range(of: #"\d+"#, options: .regularExpression).flatMap { Int(raw[$0]) } ?? 0
+        // il modello sceglie una frase sola fra tante, e a volte sbaglia o non la vede: quelle che nominano tutta la premessa si guardano comunque, una alla volta
+        func altra(_ gia: Int?) async throws -> Bool {
+            for i in fonti.indices.filter({ $0 != gia && dice(p, fonti[$0]) }).prefix(guardate) where si(try await chiedi("Porta", MetodoFrasi.portaSystem, MetodoFrasi.portaConferma(p, testi[i]), MetodoFrasi.porta)) { return true }
+            return false
+        }
         guard fonti.indices.contains(k - 1) else {
+            if try await altra(nil) { return .passa }
             // nessuna frase scelta: si fa leggere quella che somiglia di piu', se ce n'e' una
             let f = fonti.max { Grounding.support(p, $0.text) < Grounding.support(p, $1.text) }.flatMap { Grounding.support(p, $0.text) > 0 ? $0 : nil }
             return .nonConferma(affermazione: p, frase: f?.text, sito: f?.url)
         }
         let r = try await chiedi("Porta", MetodoFrasi.portaSystem, MetodoFrasi.portaConferma(p, testi[k - 1]), MetodoFrasi.porta)
-        return r.trimmingCharacters(in: .whitespacesAndNewlines).uppercased().hasPrefix("S") ? .passa : .nonConferma(affermazione: p, frase: testi[k - 1], sito: fonti[k - 1].url)
+        if si(r) { return .passa }
+        return try await altra(k - 1) ? .passa : .nonConferma(affermazione: p, frase: testi[k - 1], sito: fonti[k - 1].url)
+    }
+    private static func si(_ r: String) -> Bool { r.trimmingCharacters(in: .whitespacesAndNewlines).uppercased().hasPrefix("S") }
+    /// Quante frasi in piu' si fanno guardare, al massimo.
+    static let guardate = 3
+
+    // MARK: le frasi che parlano proprio della premessa
+
+    /// Le cose che la premessa mette insieme: "gli orsi vanno in letargo" -> orsi, letargo.
+    static func cose(_ premessa: String) -> [Concetto] { Concetto.di(premessa).filter { !["davvero", "riusci", "riuscirono", "vanno", "volte"].contains($0.parola) } }
+    /// La frase le nomina tutte; una sola la puo' dire il titolo della voce ("Ibernazione", "Cane").
+    static func dice(_ premessa: String, _ f: Grounding.Fact) -> Bool {
+        let c = cose(premessa), w = ScriptParser.content(f.text), mancano = c.filter { !$0.dentro(w) }
+        return !c.isEmpty && (mancano.isEmpty || mancano.count == 1 && c.count >= 2 && mancano[0].dentro(ScriptParser.content(f.title)))
+    }
+    private static let mito = #"\b(?:leggend\w+|credenz[ae]|mit[oi]|bufal\w+|luog(?:o|hi) comun[ei]|erroneament\w+|(?:e|sono) (?:del tutto |completamente )?fals[oaie]|non e (?:affatto |assolutamente )?vero|contrariamente a|si (?:crede|credeva|riteneva) (?:erroneamente |comunemente |spesso )?che|convinzion[ei] (?:popolar[ei]|errat[ae]|diffus[ae]|sbagliat[ae])|pseudoscien\w+|infondat[oaie]|smentit[oaie])\b"#
+    /// Una fonte che nomina tutta la premessa e la chiama leggenda.
+    static func smentita(_ premessa: String, _ fonti: [Grounding.Fact]) -> Grounding.Fact? {
+        fonti.first { dice(premessa, $0) && ScriptParser.fold($0.text).replacingOccurrences(of: "è", with: "e").range(of: mito, options: .regularExpression) != nil }
+    }
+    /// Le frasi da mettere davanti a chi controlla quando quelle scelte non parlano della premessa: prima chi la smentisce, poi chi la dice. Vuoto = nessuna.
+    static func perLaPremessa(_ domanda: String, fra tutte: [Grounding.Fact]) -> [Grounding.Fact] {
+        guard let p = premessa(domanda) else { return [] }
+        if let no = smentita(p, tutte) { return [no] }
+        // corte per prime: una frase lunga nomina tante cose senza metterle insieme
+        return Array(tutte.filter { $0.text.count < 330 && dice(p, $0) }.sorted { $0.text.count < $1.text.count }.prefix(2))
     }
 
     /// "Perche' sudiamo?", "Perche' si formano le maree?" danno per vera una cosa sola, che esiste: basta che ci sia la sua voce. "Sudiamo" e "Sudorazione" sono la stessa cosa.

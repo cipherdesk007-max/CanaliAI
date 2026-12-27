@@ -139,6 +139,7 @@ extension Giro {
         let s = (l.schede ?? []).filter { ids.contains($0.id) }
         return s.isEmpty ? "nessuna" : s.map { "(\($0.titolo)) \($0.citazione)" }.joined(separator: " ")
     }
+    private static let chi = "non si capisce chi lo fa: metti il soggetto col suo nome"
     private static let muta = "non sono riuscito a controllarla"
     /// Le frasi che il modello non conferma. Senza risposta = non confermata.
     private func confronta(_ frasi: [(id: String, f: FraseDetta)], _ l: Lavoro, ancora: Bool = true) async throws -> [String: String] {
@@ -170,6 +171,18 @@ extension Giro {
         }
         return no
     }
+    /// L'ultima frase riassume: detta con parole che stanno gia' nelle frasi confermate, si confronta con tutte le loro fonti insieme e non con una sola.
+    /// Prima il codice (almeno tre parole su quattro gia' dette, niente numeri, nomi, contrari o assoluti in piu'), poi lo stesso Controllore, che deve dire SI. nil = resta segnalata.
+    func riassume(_ t: String, _ confermate: [FraseDetta], _ l: Lavoro) async throws -> [String]? {
+        guard confermate.count >= 2, Self.giaDetto(t, confermate.map(\.testo).joined(separator: " ") + " " + l.domanda) >= Self.giaDette else { return nil }
+        let ids = confermate.flatMap(\.citate).reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }, s = (l.schede ?? []).filter { ids.contains($0.id) && $0.valore == nil }
+        let fonte = s.map(\.perIlCodice).joined(separator: " ")
+        guard !s.isEmpty, Frasi.fuoriFonte(t, [], [fonte], domanda: l.domanda).isEmpty, Self.rovesciata(t, fonte) == nil, Self.allargata(t, fonte, domanda: l.domanda) == nil else { return nil }
+        let no = try await confronta([("F1", .init(testo: t, citate: s.map(\.id)))], l)
+        return no.isEmpty ? s.map(\.id) : nil
+    }
+    static let giaDette = 0.75
+
     /// La riscrittura corregge la frase, non la cambia con un'altra. Sulle 57 riscritture del modello base misurate il 27/12, 32 non avevano una parola in comune
     /// con la frase di partenza ("Il sole colpisce solo una parte dello stelo" -> "La pianta ha il nome greco di Helianthus") e 20 di quelle passavano il controllo.
     /// E non aggiunge un perche' che prima non c'era: li' entravano i falsi.
@@ -220,9 +233,13 @@ extension Giro {
             if n > (i == 0 ? ControlloScena.paroleGancio : ControlloScena.paroleFrase) { return (.init(perche: "e' troppo lunga: \(n) parole", grave: true), p.schede) }
             if let x = Frasi.difettiInPiu([r], domanda: l.domanda, risposta: "", ignote: ignote).detti.first(where: { $0.hasPrefix("la parola") }) { return (.init(perche: x.components(separatedBy: ":")[0], grave: true), p.schede) }
             if Frasi.senzaSenso(f.testo, prima: i > 0 ? F[i - 1].testo : nil, dopoTaglio: tagliata) { return (.init(perche: "da sola non si capisce di che cosa parla", grave: true), p.schede) }
+            if Frasi.parlaDelCompito(f.testo) { return (.init(perche: "parla della fonte o del compito, non della cosa", grave: true), p.schede) }
+            if i > 0, Frasi.senzaSoggetto(f.testo, prima: F[i - 1].testo) { return (.init(perche: Self.chi, grave: true), p.schede) }
+            if i > 0, let n = Frasi.maiNominata(f.testo, prime: [l.domanda] + F[..<i].map(\.testo)) { return (.init(perche: "\"\(n)\" non e' mai stato nominato prima: di' che cos'e'", grave: true), p.schede) }
             if i > 0, Frasi.riempitivo(f.testo, domanda: l.domanda) { return (.init(perche: "non spiega niente", grave: true), p.schede) }
             // stessa fonte e quasi le stesse parole, girate: "indispensabile per la crescita estiva" e "...per la crescita durante l'estate". L'ultima puo' riassumere
-            func girata(_ g: FraseDetta) -> Bool { i < F.count - 1 && !Set(f.citate).isDisjoint(with: g.citate) && ScriptParser.content(f.testo).count >= 4 && Self.giaDetto(f.testo, g.testo) >= 0.65 }
+            // con fonti diverse ci vuole un po' di piu': su 486 frasi uscite dal modello, da 0,7 in su erano tutte ripetizioni vere, piu' sotto anche passi nuovi della stessa catena
+            func girata(_ g: FraseDetta) -> Bool { i < F.count - 1 && ScriptParser.content(f.testo).count >= 4 && Self.giaDetto(f.testo, g.testo) >= (Set(f.citate).isDisjoint(with: g.citate) ? 0.7 : 0.65) }
             if i > 1, (1..<i).contains(where: { Frasi.stessa(F[$0].testo, f.testo) || girata(F[$0]) }) { return (.init(perche: "ripete un'idea gia' detta", grave: true), p.schede) }
             if p.problema == nil, CandidatiWeb.copiata(f.testo, (copia.schede ?? []).filter { p.schede.contains($0.id) }) { return (.init(perche: "e' uguale alla fonte: dillo con parole tue", grave: true), p.schede) }
             return (p.problema.map { .init(perche: $0, grave: p.certo) }, p.schede)
@@ -250,7 +267,8 @@ extension Giro {
             // quelle su cui il Controllore non si e' espresso non sono sbagliate: non si riscrivono, restano da guardare
             let rotte = F.indices.filter { no["F\($0 + 1)"].map { $0.perche != Self.muta } ?? false }
             let raw = rotte.isEmpty ? "" : try await chiedi("Riparatore", MetodoFrasi.riparatoreSystem, "Domanda del video: \(l.domanda)\n\n" + rotte.map { i in
-                "F\(i + 1)) \(F[i].testo)\n   non va: \(no["F\(i + 1)"]!.perche)\n   fonte: \(fonteDi(F[i].citate, l))" }.joined(separator: "\n"), MetodoFrasi.riparatore)
+                // chi manca di solito sta nella frase prima: chi riscrive la deve vedere
+                "F\(i + 1)) \(F[i].testo)\n   non va: \(no["F\(i + 1)"]!.perche)" + (i > 0 && [Self.chi, "da sola non si capisce di che cosa parla"].contains(no["F\(i + 1)"]!.perche) ? "\n   la frase prima dice: \(F[i - 1].testo)" : "") + "\n   fonte: \(fonteDi(F[i].citate, l))" }.joined(separator: "\n"), MetodoFrasi.riparatore)
             var rifatte: [Int: FraseDetta] = [:]
             for r in LettoreFatti.righe(raw) {
                 guard let m = r.range(of: #"^F\d{1,2}\s*[).:]\s*"#, options: .regularExpression), let n = Int(r[m].filter(\.isNumber)), rotte.contains(n - 1) else { continue }

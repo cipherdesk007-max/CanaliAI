@@ -59,7 +59,14 @@ func provaFontiScelte() async {
     if case .trovate(let g)? = co { ok("conferma: rifiuta e cerca altrove", ncc == 9 && g.allSatisfy { $0.da?.lingua == "en" }, "\(ncc) \(g)") } else { ok("conferma: rifiuta e cerca altrove", false, "\(ncc) \(String(describing: co))") }
     let (z, cz) = await giroFonti([ricercaBuona, "1", "0", ricercaBuona, "0", "1", "0"])
     if case .nessuna(let l)? = z { ok("nessun paragrafo: lo dice, e invita a mandare una pagina", l.contains("Portanza") && FontiScelte.avviso("x", lette: l).contains("incolla qui il link o il testo")) } else { ok("nessun paragrafo: lo dice", false, "\(String(describing: z))") }
-    let nz = await cz.p.count; ok("mai piu' di sette chiamate", nz <= 7, "\(nz)")
+    let nz = await cz.p.count; ok("tre giri e poi basta, sotto il tetto", nz >= 8 && nz <= FontiScelte.massimoChiamate, "\(nz)")
+    // il secondo giro cerca il meccanismo, con parole diverse; il tetto delle chiamate vale sempre
+    let meccanismo = await cz.p.filter { $0.contains("IPOTESI:") }
+    ok("secondo giro: il meccanismo", meccanismo.count == 1 && meccanismo[0].contains("Portanza"), "\(meccanismo.count)")
+    let rm = FontiScelte.ricerca("IPOTESI: serve a perdere calore dalla lingua\nVOCI: Termoregolazione; Evaporazione\nCERCA: cane calore lingua\nCERCA2: evaporazione raffreddamento\nTITLES: Thermoregulation\nSEARCH: dog panting heat")
+    ok("l'ipotesi non si tiene, le ricerche si'", rm.voci == ["Termoregolazione", "Evaporazione"] && rm.cerca == "cane calore lingua" && rm.cerca2 == "evaporazione raffreddamento" && rm.search == "dog panting heat", "\(rm)")
+    let ct0 = await giroFonti(Array(repeating: [ricercaBuona, "1", "2", "0"], count: 12).flatMap { $0 }).1.p.count
+    ok("mai oltre il tetto", ct0 <= FontiScelte.massimoChiamate, "\(ct0)")
     if case .nonRiuscita? = await giroFonti([ricercaBuona, "boh", ricercaBuona, "boh", "boh"]).0 { ok("risposte illeggibili: regole di prima", true) } else { ok("risposte illeggibili: regole di prima", false) }
     if case .nonRiuscita? = await giroFonti([ricercaBuona, ricercaBuona], muta: true).0 { ok("senza rete: regole di prima", true) } else { ok("senza rete: regole di prima", false) }
     ok("la pagina parla di quello che si chiede", FontiScelte.parlaDi(["dita", "raggrinziscono", "acqua"], "Le dita immerse a lungo in acqua cambiano aspetto.") && !FontiScelte.parlaDi(["dita", "raggrinziscono", "acqua"], "L'osmosi è la diffusione dell'acqua attraverso una membrana."))
