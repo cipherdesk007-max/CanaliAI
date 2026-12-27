@@ -5,6 +5,7 @@ import { clamp01, lerp, smoothstep } from './math.js';
 import { CAMERA, STUDI, scheda } from './catalogo-base.js';
 import { accendibile } from './cs-scienza.js';
 import { costruisci, FORME, fuse } from './creato-forme.js';
+import { schedaSchema, schematico, guastiSchema, EV_SCHEMA, statoSchema, TETTO_PASSI } from './cs-schema.js';
 
 export const TETTI = { pezzi: 12, copie: 12, triangoli: 9e5, creati: 3, foto: 3.2e6 };
 const COL = { nero: '#33353b', grigio: '#8d9298', bianco: '#e6e4de', marrone: '#6f4a2e', giallo: '#d9a62a', rosso: '#a83226', arancio: '#c96f2c', verde: '#4d7a3a', blu: '#3d5f8a', rosa: '#c98d86', beige: '#bfa883' };
@@ -41,6 +42,7 @@ export function eventiDi(c, p) {
   return E;
 }
 export function schedaDi(c) {
+  if (c.via === 'schema') return schedaSchema(c);
   const parti = { insieme: { dice: c.dice, eventi: { ...CAMERA, ...Object.fromEntries(eventiDi(c, 'insieme').map((e) => [e, {}])) } } }; for (const p of c.parti) parti[p.id] = { dice: p.dice, eventi: { ...CAMERA, ...Object.fromEntries(eventiDi(c, p.id).map((e) => [e, {}])) }, parole: p.parole };
   return scheda({ dice: c.dice, parole: c.parole, tinta_su: 'la parte nominata', parti, piani: c.righe?.some((r) => r.dove === 'dentro') ? ['intero', 'medio', 'macro', 'sezione'] : ['intero', 'medio', 'macro'], ambienti: { vuoto: STUDI }, non_sa: ['persone'], scheda_visiva: { semplificato: [c.via === 'foto' ? 'foto vera con un rilievo aggiunto: di dietro non si vede' : 'forma semplificata, creata apposta per questo video'], fonti: [], controllata: null } });
 }
@@ -133,13 +135,14 @@ function fotografato(ctx, c, T) {
 
 /** Voce come quelle del catalogo, fatta dai dati di un video. */
 export function voceCreata(c) {
+  if (c.via === 'schema') return { scheda: schedaSchema(c), eventi: EV_SCHEMA, premetti: (S, k, v, p, e) => { if (k === 'pr') delete S.pr[p + ' ' + e]; }, stato0: () => statoSchema(c), scala: 1, crea: (ctx) => schematico(ctx, c) };
   let foto = null; return { scheda: schedaDi(c), eventi: EV, premetti: (S, k, v, p, e) => { if (k === 'pr') delete S.pr[p + ' ' + e]; else if (k in S) S[k] = v; }, stato0: () => ({ pr: {}, acceso: '', forza: 0, taglio: 0 }), scala: 1, risorse: c.via === 'foto' ? async () => { foto = await caricaFoto(c); } : undefined, crea: (ctx) => (c.via === 'foto' ? fotografato(ctx, c, foto) : scolpito(ctx, c)) };
 }
 const ID = /^[a-z][a-z0-9_]{0,39}$/;
 /** Controllo dei dati: elenchi chiusi e tetti. [] = va bene. */
 export function guastiCreati(cr) {
   const E = [], no = (d, m) => E.push({ codice: 'creato_non_valido', dove: d, messaggio: m, livello: 'blocca' }), N = Object.entries(cr || {}); if (N.length > TETTI.creati) no('creati', 'troppi soggetti creati');
-  for (const [n, c] of N) { if (!ID.test(n) || !n.startsWith('creato_')) no(n, 'nome non valido'); if (!Array.isArray(c.parti) || c.parti.length > TETTI.pezzi || c.parti.some((p) => !ID.test(p.id) || p.id === 'insieme')) no(n, 'parti non valide');
-    if (c.via === 'scultura') { const R = c.righe || [], v = new Set(); if (R.length < 2 || R.length > TETTI.pezzi) no(n, 'numero di righe'); for (const r of R) { if (!FORME[r.forma] || !COL[r.colore] || !MAT[r.mat] || !ID.test(r.id) || v.has(r.id) || !Array.isArray(r.m) || r.m.length !== 3 || r.m.some((x) => !(x > 0 && x <= 110)) || !(r.quante >= 1 && r.quante <= TETTI.copie) || (r.motivo && !MOT[r.motivo]) || (r.su && !v.has(r.su)) || (r.s && r.s.some((x) => !(x > 0 && x <= 100)))) no(n + '.' + r.id, 'riga non valida'); v.add(r.id); } } else if (c.via === 'foto') { if (!c.foto?.immagine?.startsWith('data:image/') || !c.foto?.maschera?.startsWith('data:image/') || c.foto.immagine.length > TETTI.foto) no(n, 'foto non valida'); for (const z of Object.values(c.foto?.zone || {})) if (z.length !== 4 || z.some((x) => !(x >= 0 && x <= 1)) || z[2] <= z[0] || z[3] <= z[1]) no(n, 'zona non valida'); } else no(n, 'via sconosciuta'); }
+  for (const [n, c] of N) { if (!ID.test(n) || !n.startsWith('creato_')) no(n, 'nome non valido'); if (!Array.isArray(c.parti) || c.parti.length > (c.via === 'schema' ? TETTO_PASSI : TETTI.pezzi) || c.parti.some((p) => !ID.test(p.id) || p.id === 'insieme')) no(n, 'parti non valide');
+    if (c.via === 'scultura') { const R = c.righe || [], v = new Set(); if (R.length < 2 || R.length > TETTI.pezzi) no(n, 'numero di righe'); for (const r of R) { if (!FORME[r.forma] || !COL[r.colore] || !MAT[r.mat] || !ID.test(r.id) || v.has(r.id) || !Array.isArray(r.m) || r.m.length !== 3 || r.m.some((x) => !(x > 0 && x <= 110)) || !(r.quante >= 1 && r.quante <= TETTI.copie) || (r.motivo && !MOT[r.motivo]) || (r.su && !v.has(r.su)) || (r.s && r.s.some((x) => !(x > 0 && x <= 100)))) no(n + '.' + r.id, 'riga non valida'); v.add(r.id); } } else if (c.via === 'foto') { if (!c.foto?.immagine?.startsWith('data:image/') || !c.foto?.maschera?.startsWith('data:image/') || c.foto.immagine.length > TETTI.foto) no(n, 'foto non valida'); for (const z of Object.values(c.foto?.zone || {})) if (z.length !== 4 || z.some((x) => !(x >= 0 && x <= 1)) || z[2] <= z[0] || z[3] <= z[1]) no(n, 'zona non valida'); } else if (c.via === 'schema') { for (const x of guastiSchema(c)) no(n, x); } else no(n, 'via sconosciuta'); }
   return E;
 }

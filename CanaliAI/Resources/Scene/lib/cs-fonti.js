@@ -16,4 +16,8 @@ export const FONTI = {
   luna: ['https://spaceplace.nasa.gov/moon-phases/', 'https://science.nasa.gov/moon/moon-phases'],
   capello: ['https://pubmed.ncbi.nlm.nih.gov/15840091/', 'https://library.scconline.org/v072nSE/28'],
   fiocco: ['https://arxiv.org/abs/2106.09809', 'https://physicsworld.com/a/the-enigmatic-snowflake/'],
+  processore: ['https://openstax.org/books/introduction-computer-science/pages/5-1-computer-systems-organization', 'https://www.mks.com/n/mosfet-physics'],
+  disco_rigido: ['https://cad2e.eecs.umich.edu/techbriefs/tb13.pdf', 'https://openstax.org/books/university-physics-volume-2/pages/12-introduction'],
+  server: ['https://developer.mozilla.org/en-US/docs/Learn/Getting_started_with_the_web/How_the_Web_works'],
+  computer: ['https://openstax.org/books/introduction-computer-science/pages/5-1-computer-systems-organization', 'https://openstax.org/books/introduction-computer-science/pages/5-summary'],
 };

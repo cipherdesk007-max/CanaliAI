@@ -85,8 +85,10 @@ extension AppStore {
         if !gia { (libreria, scelti) = await SceltaFatti.raccogli(libreria, domanda: p.topic, catalogo: cat, limite: MetodoFrasi.fonti, dillo: { t in await squadra.log("Ricercatore", t) }, altre: { await squadra.researcher(topic: $0, channel: canale) }) }
         if !gia, SceltaFatti.chiedeIlMotivo(p.topic), !SceltaFatti.haIlMotivo(scelti, domanda: p.topic) { throw AgentError.rejected(FontiScelte.avviso(p.topic, lette: [])) }
         team.memory.library = libreria
-        let manca = cat.adatti(p.topic).isEmpty && cat.adatti(Set(scelti.map(\.title)).joined(separator: " ")).isEmpty
-        if manca || Creatore.piuCose(p.topic) {
+        // prima il catalogo; se la domanda chiede un procedimento o un'idea senza forma, lo schema; se e' una cosa che manca, si crea
+        let schema = try await giro(team, creati: creati.isEmpty ? nil : creati)?.senzaForma(p.topic) == true
+        let manca = !schema && cat.adatti(p.topic).isEmpty && cat.adatti(Set(scelti.map(\.title)).joined(separator: " ")).isEmpty
+        if manca || !schema && Creatore.piuCose(p.topic) {
             creati = try await creaSoggetti(p.topic, creati: creati, fonti: scelti.map(\.text), team: team)
             cat = fisso.con(creati)
             if manca, creati.isEmpty { fuoriCatalogo(&p, Creatore.nonRiuscito(cat.nonSo(Grounding.keywords(p.topic).first ?? p.topic))); return false }
@@ -101,11 +103,12 @@ extension AppStore {
         guard let cartella = cartellaGiro(p.id) else { return false }
         var inizio = orfano?.1 ?? Giro.Lavoro(id: p.id.uuidString.lowercased(), seme: p.seed, domanda: p.topic, fonti: scelti.map { .init(titolo: $0.title, testo: $0.text, url: $0.url, lingua: $0.da?.lingua == "en" ? "en" : nil) })
         if PortaUtente.shared.consuma(p.topic) { inizio.forzata = true; log("Autore", "vado avanti anche senza conferma: l'hai scelto tu, il pilota automatico non pubblica questo video") }
-        if inizio.creati == nil, !creati.isEmpty { inizio.creati = creati }
+        if inizio.creati == nil, !creati.isEmpty, !schema { inizio.creati = creati }
+        if inizio.scena == nil { inizio.schema = schema ? true : nil }
         guard var g = giro(team, creati: inizio.creati, regole: team.memory.lessonsBlock(.copione) + team.memory.indicazioni) else { return false }
         do {
             var l: Giro.Lavoro
-            do { l = try await g.scrivi(inizio) { try cartella.salva($0) } } catch ErroreGiro.nonSo(let perche) {
+            do { l = try await g.scrivi(inizio) { try cartella.salva($0) } } catch ErroreGiro.nonSo(let perche) where inizio.schema != true {
                 // un soggetto pronto sembrava andare bene e invece non c'entra: si crea quello giusto e si riprende da dove si era
                 let nuovi = try await creaSoggetti(p.topic, creati: creati, fonti: scelti.map(\.text), team: team)
                 guard nuovi.count > creati.count, let h = giro(team, creati: nuovi, regole: g.regole) else { throw ErroreGiro.nonSo(Creatore.nonRiuscito(perche)) }
@@ -155,8 +158,8 @@ extension AppStore {
                 guard let cartella = cartellaGiro(p.id) else { throw ErroreGiro.nonRiuscito("Non riesco a scrivere sul telefono: controlla lo spazio libero.") }
                 do {
                     var inizio = TestoTuo.lavoro(id: p.id.uuidString.lowercased(), seme: p.seed, domanda: nome, frasi: frasi), l: Giro.Lavoro
-                    if !creati.isEmpty { inizio.creati = creati }
-                    do { l = try await g.scrivi(inizio) { try cartella.salva($0) } } catch ErroreGiro.nonSo(let perche) {
+                    if try await g.senzaForma(nome, frasi: frasi) { inizio.schema = true } else if !creati.isEmpty { inizio.creati = creati }
+                    do { l = try await g.scrivi(inizio) { try cartella.salva($0) } } catch ErroreGiro.nonSo(let perche) where inizio.schema != true {
                         // manca il soggetto: si crea, come per gli Short scritti dall'AI, e si riparte dalle stesse frasi
                         let nuovi = try await creaSoggetti(nome, creati: creati, fonti: frasi, team: team)
                         guard nuovi.count > creati.count, let h = giro(team, creati: nuovi) else { throw ErroreGiro.nonSo(Creatore.nonRiuscito(perche)) }
@@ -268,7 +271,7 @@ extension AppStore {
         let quante = cartellaGiro(p.id)?.lavoro?.immaginiSemplici?.count ?? 0
         let figure: String = quante == 0 ? "" : " Frasi con un'immagine semplice: \(quante), nella scheda c'e' scritto quali e perche'. Questo video il pilota automatico non lo pubblica."
         let nuovi = cartellaGiro(p.id)?.lavoro?.creatiVisti == true ? [] : cartellaGiro(p.id)?.lavoro?.creatiUsati ?? []
-        let creato: String = nuovi.isEmpty ? "" : " Non avevo pronto: \(nuovi.map(\.nome).joined(separator: ", ")). L'ho creato apposta \(nuovi.contains { $0.via == .foto } ? "da una foto libera" : "scolpendolo pezzo per pezzo"): guardalo nella scheda, puoi rifarlo o usare una foto tua."
+        let creato: String = nuovi.isEmpty ? "" : nuovi.contains { $0.via == .schema } ? " Questa cosa non ha una forma: l'ho fatta vedere con uno schema, coi nomi presi dalle tue frasi. Guarda nella scheda se ogni figura dice quello che dice la frase." : " Non avevo pronto: \(nuovi.map(\.nome).joined(separator: ", ")). L'ho creato apposta \(nuovi.contains { $0.via == .foto } ? "da una foto libera" : "scolpendolo pezzo per pezzo"): guardalo nella scheda, puoi rifarlo o usare una foto tua."
         chat.post((pronta ? "La scheda e' pronta: apri il video, tocca una figura per cambiarla, \"Senti\" per la voce, \"Fallo\" per girarlo." : "Il copione c'e', le figure non ancora: apri il video e tocca \"Prepara le figure\".")
                   + (cartellaGiro(p.id)?.lavoro?.tuo == true ? " Le parole sono le tue, una per una. I fatti non li ho controllati: il pilota automatico non pubblica questo video." : "")
                   + (dubbi > 0 ? " Frasi da controllare, segnate nella scheda: \(dubbi)." : "") + figure + creato + (SchedeGiro.shared.avviso[p.id].map { " " + $0 } ?? ""),
@@ -316,6 +319,20 @@ extension AppStore {
         // nel testo tuo le cifre sono le tue; se no un numero nuovo vale solo se e' scritto in una delle frasi lette
         let tuo = l.tuo == true
         l.riscrivi(frase, testo)
+        // in uno schema i nomi vengono dalla frase: cambiata la frase, il disegno si rifa'
+        if l.schema == true, let g = giro(team), let i = s.frasi.firstIndex(where: { $0.id == frase }), l.frasi?.count == s.frasi.count {
+            busy = "Rifaccio lo schema"
+            defer { busy = nil }
+            for k in s.frasi.indices { l.frasi?[k].testo = s.frasi[k].testo }
+            l.frasi?[i].testo = testo; l.frasi?[i].dubbio = tuo || Giro.dice(testo).isEmpty ? nil : "l'hai scritta tu: controlla che sia vera"; l.scena = nil
+            do {
+                try await g.immagini(&l)
+                await MLXEngine.shared.unload()
+                SchedeGiro.shared.avviso[id] = nil; busy = nil
+                await nuovaScena(id, c, l)
+            } catch { await MLXEngine.shared.unload(); SchedeGiro.shared.avviso[id] = error.localizedDescription }
+            return
+        }
         let numeri = tuo ? [] : LettoreFatti.numeri(testo, citate: l.citate?[frase] ?? [], schede: l.schede ?? [], domanda: l.domanda)
         switch Compilatore(cat, controllo: Self.controlloGiro, comeScritto: tuo).cambia(s, frase: frase, testo: testo, schede: (l.schede ?? []) + numeri) {
         case .failure(let e): SchedeGiro.shared.avviso[id] = e.testo

@@ -12,10 +12,12 @@ struct SoggettoCreato: Codable, Hashable, Sendable {
         var zone: [String: [Double]]? = nil
         var credito: Credito? = nil, propria: Bool? = nil
     }
-    enum Via: String, Codable, Sendable { case scultura, foto }
+    enum Via: String, Codable, Sendable { case scultura, foto, schema }
     var nome: String, dice: String, parole: [String], via: Via
     var famiglia: String? = nil
     var parti: [Parte], righe: [RigaScultura]? = nil, foto: Foto? = nil
+    /// Solo per via = schema: un passo per parte (Schema.swift).
+    var schema: SchemaVideo? = nil
 
     static let maxCreati = 3
     /// Il nome nel catalogo di quel video: creato_ape.
@@ -23,6 +25,7 @@ struct SoggettoCreato: Codable, Hashable, Sendable {
 
     /// Quello che ogni parte sa fare dipende dalla forma, non dal nome. Stesso elenco di eventiDi in cs-creato.js: una prova li confronta.
     func eventi(_ parte: String) -> [String] {
+        if via == .schema { return schema?.passi.first { $0.id == parte }.map { [$0.azione.evento] } ?? [] }
         if via == .foto { return parte == "insieme" ? ["propaga", "libera", "assorbe"] : ["accende", "scalda", "libera", "assorbe", "propaga"] }
         let R = righe ?? []
         let molli = Scultura.fuse(R)
@@ -39,8 +42,13 @@ struct SoggettoCreato: Codable, Hashable, Sendable {
     /// La scheda come quelle del catalogo: da qui in poi scelta delle immagini, controllo e correzioni non sanno che e' stato creato.
     var costruttore: Catalogo.Costruttore {
         func ev(_ p: String) -> [String: [String: Catalogo.Parametro]] { Dictionary(uniqueKeysWithValues: (["avvicina", "allontana", "sorvola"] + eventi(p)).map { ($0, [:]) }) }
-        var P = ["insieme": Catalogo.Parte(dice: dice, eventi: ev("insieme"))]
+        // uno schema non ha un "tutto insieme": metterebbe accanto cose che nessuna frase lega
+        var P = via == .schema ? [:] : ["insieme": Catalogo.Parte(dice: dice, eventi: ev("insieme"))]
         for p in parti { P[p.id] = .init(dice: p.dice, eventi: ev(p.id), parole: p.parole) }
+        if via == .schema {
+            return .init(stato: "pronto", dice: dice, parole: parole, scalaVera: false, parametri: [:], modelli: [:], parti: P, stati: [:], piani: ["medio"], ambienti: ["vuoto": ["studio_nero", "studio_freddo", "studio_caldo"]],
+                         ancore: [], misure: [:], nonSa: ["persone"], schedaVisiva: .init(semplificato: ["e' uno schema: blocchi al posto di cose che non hanno una forma"], controllata: nil), spiega: true, unita: "")
+        }
         let c = foto?.credito.map { [CreditoPezzo(id: $0.id, titolo: $0.titolo, autore: $0.autore, licenza: $0.licenza, archivio: $0.archivio, pagina: $0.pagina, eventi: [])] }
         let dentro = righe?.contains { $0.dove == "dentro" } == true
         return .init(stato: "pronto", dice: dice, parole: parole, scalaVera: false, parametri: [:], modelli: [:], parti: P, stati: [:], piani: ["intero", "medio", "macro"] + (dentro ? ["sezione"] : []), ambienti: ["vuoto": ["studio_nero", "studio_freddo", "studio_caldo"]],
@@ -78,12 +86,13 @@ struct SoggettoCreato: Codable, Hashable, Sendable {
         for (n, c) in C.sorted(by: { $0.key < $1.key }) {
             func no(_ m: String) { e.append(.init("creato_non_valido", n, m)) }
             if n.range(of: #"^creato_[a-z0-9_]{1,33}$"#, options: .regularExpression) == nil { no("nome non valido") }
-            if c.parti.count > Scultura.maxRighe || Set(c.parti.map(\.id)).count != c.parti.count || c.parti.contains(where: { $0.id == "insieme" || $0.id.isEmpty }) { no("parti non valide") }
+            if c.parti.count > (c.via == .schema ? SchemaVideo.massimo : Scultura.maxRighe) || Set(c.parti.map(\.id)).count != c.parti.count || c.parti.contains(where: { $0.id == "insieme" || $0.id.isEmpty }) { no("parti non valide") }
             switch c.via {
             case .scultura:
                 let r = c.righe ?? []; var viste = Set<String>()
                 if !(2...Scultura.maxRighe).contains(r.count) { no("numero di righe") }
                 for x in r { if x.m.count != 3 || x.m.contains(where: { !($0 > 0 && $0 <= 110) }) || !(1...Scultura.maxCopie).contains(x.quante) || !viste.insert(x.id).inserted || x.su.map({ !viste.contains($0) || $0 == x.id }) == true { no("riga \(x.id) non valida") } }
+            case .schema: for x in SchemaVideo.guasti(c.schema, parti: c.parti.map(\.id)) { no(x) }
             case .foto:
                 guard let f = c.foto, f.immagine.hasPrefix("data:image/jpeg;base64,"), f.maschera.hasPrefix("data:image/"), f.immagine.utf8.count <= 3_200_000 else { no("foto non valida"); continue }
                 if f.credito == nil, f.propria != true { no("foto senza provenienza") }
@@ -164,6 +173,7 @@ struct Creatore: Sendable {
             var fatto: SoggettoCreato?
             for v in vie where fatto == nil {
                 switch v {
+                case .schema: break     // non e' una cosa: lo costruisce Giro.immaginiSchema dalle frasi
                 case .foto: fatto = await foto(cosa, f.map { Self.nomiParti($0) } ?? [])
                 case .scultura: if let f { fatto = try await scolpisci(cosa, f, fonti: fonti, seme: seme, note: &out.note) }
                 }

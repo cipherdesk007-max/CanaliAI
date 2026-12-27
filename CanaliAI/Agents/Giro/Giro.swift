@@ -50,6 +50,8 @@ struct Giro: Sendable {
         var immaginiSemplici: [String: String]? = nil
         /// I soggetti creati apposta per questo video. `creatiVisti` = la persona li ha guardati e ha detto che vanno bene: prima il pilota automatico non pubblica.
         var creati: [String: SoggettoCreato]? = nil, creatiVisti: Bool? = nil
+        /// La domanda chiede un procedimento o un'idea senza forma: le immagini sono schemi (SchemaGiro.swift), non soggetti.
+        var schema: Bool? = nil
         /// Le foto gia' viste e scartate con "Rifallo" (pagina dell'archivio).
         var scartate: [String]? = nil
         /// Soggetto scolpito -> che cosa ci vede l'AI che guarda le immagini, senza sapere che cosa doveva essere. "si" in testa = lo riconosce.
@@ -83,8 +85,8 @@ struct Giro: Sendable {
         var l = inizio
         if l.scena != nil && l.dubbi != nil { return l }
         // lasciato a meta' dal giro di prima: domanda e fonti valgono, il testo si riscrive col metodo di adesso
-        if l.metodo != 2 { l = Lavoro(id: inizio.id, seme: inizio.seme, domanda: inizio.domanda, fonti: inizio.fonti) }
-        try soggetto(l)
+        if l.metodo != 2 { l = Lavoro(id: inizio.id, seme: inizio.seme, domanda: inizio.domanda, fonti: inizio.fonti); l.schema = inizio.schema }
+        if l.schema != true { try soggetto(l) }
         try await testo(&l, salva: salva)
         try await immagini(&l)
         try await salva(l)
