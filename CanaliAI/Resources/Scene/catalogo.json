@@ -1,6 +1,6 @@
 {
  "versione": 1,
- "impronta": "a825061b4b1395fc",
+ "impronta": "83c56878f3427859",
  "piani": {
   "intero": {
    "copre": 0.25
@@ -8787,10 +8787,11 @@
      "gli elettroni sono disegnati come palline"
     ],
     "fonti": [
-     "https://openstax.org/books/introduction-computer-science/pages/5-1-computer-systems-organization",
-     "https://www.mks.com/n/mosfet-physics"
+     "https://it.wikipedia.org/wiki/Processore",
+     "https://en.wikipedia.org/wiki/Central_processing_unit",
+     "https://en.wikipedia.org/wiki/Transistor"
     ],
-    "controllata": "2026-12-26"
+    "controllata": "2026-12-27"
    },
    "spiega": true
   },
@@ -8928,10 +8929,10 @@
      "il disco gira molto piu piano del vero"
     ],
     "fonti": [
-     "https://cad2e.eecs.umich.edu/techbriefs/tb13.pdf",
-     "https://openstax.org/books/university-physics-volume-2/pages/12-introduction"
+     "https://it.wikipedia.org/wiki/Disco_rigido",
+     "https://en.wikipedia.org/wiki/Hard_disk_drive"
     ],
-    "controllata": "2026-12-26"
+    "controllata": "2026-12-27"
    },
    "spiega": true
   },
@@ -9082,9 +9083,11 @@
      "i cavi veri passano da molti altri nodi"
     ],
     "fonti": [
-     "https://developer.mozilla.org/en-US/docs/Learn/Getting_started_with_the_web/How_the_Web_works"
+     "https://it.wikipedia.org/wiki/Server",
+     "https://en.wikipedia.org/wiki/Server_(computing)",
+     "https://en.wikipedia.org/wiki/Computer_fan"
     ],
-    "controllata": "2026-12-26"
+    "controllata": "2026-12-27"
    },
    "spiega": true
   },
@@ -9229,10 +9232,12 @@
      "il segnale vero passa in millesimi di secondo"
     ],
     "fonti": [
-     "https://openstax.org/books/introduction-computer-science/pages/5-1-computer-systems-organization",
-     "https://openstax.org/books/introduction-computer-science/pages/5-summary"
+     "https://it.wikipedia.org/wiki/Computer_portatile",
+     "https://en.wikipedia.org/wiki/Laptop",
+     "https://en.wikipedia.org/wiki/Computer_keyboard",
+     "https://en.wikipedia.org/wiki/Pixel"
     ],
-    "controllata": "2026-12-26"
+    "controllata": "2026-12-27"
    },
    "spiega": true
   }
