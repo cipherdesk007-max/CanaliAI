@@ -120,6 +120,7 @@ func provaTreShort() async {
             ok("\(e): si vede succedere, anche dove si dice la causa", m.contains { $0.evento == e } && ControlloScena.nonSpiega(s, vero) == nil, "\(m.map(\.evento))")
             ok("\(e): comincia e finisce nel suo posto", m.first?.vista.ambiente == "luogo" && m.last?.vista.ambiente == "luogo", "\(m.map(\.vista.ambiente))")
             ok("\(e): righe scritte e parole piene", s.frasi.allSatisfy { !$0.sottotitoli.isEmpty } && m.allSatisfy { ParolaForte.buona($0.parola) }, "\(m.map(\.parola))")
+            if e == "rimbalza" { proveDisegno(vero, ControlloScena(catalogo: vero), s) }
             if e == "trasforma" { ok("trasforma: una volta sola", m.filter { $0.evento == e }.count >= 1 && Set(m.filter { $0.evento == e }.map { $0.argomenti["colore"] }).count == m.filter { $0.evento == e }.count) }
         }
     }

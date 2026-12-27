@@ -114,6 +114,9 @@ struct Programmino: Codable, Identifiable, Equatable, Sendable {
     var correzioni = 0
     /// Gli istanti con cui e' stato provato un disegno: un'immagine ferma si rifa' ferma, non sei volte uguale.
     var tempi: [Double]?
+    /// Che cosa sa disegnare, se e' un componente per i video (Componenti.swift): con dati nuovi della stessa forma si riusa.
+    var genere: String? = nil
+    var chiavi: [String]? = nil
 
     /// I dati che l'utente scrive in chat ("3, 5, 8") nella forma con cui il programmino e' nato ({"v":[...]}). nil = non si capiscono: si chiede, non si indovina.
     func dati(scritti t: String) -> Dato? {
@@ -184,9 +187,11 @@ struct RichiestaBanco: Codable, Sendable {
     /// 2/3: esce a 720x1280, abbastanza per un quadro nella scena e meno della meta' della memoria.
     var scala = 2.0 / 3
     var trasparente = false
+    /// Senza sfondo del programmino, ma su fondo scuro: per far guardare un componente a chi lo giudica.
+    var nudo: Bool? = nil
     var ora = (Date().timeIntervalSince1970 * 1000).rounded()
 }
-struct MisureBanco: Codable, Sendable { var vuote = 0, diverse = 0, stabile = true, fuori: [String] = [], scritte: [String] = [] }
+struct MisureBanco: Codable, Sendable { var vuote = 0, diverse = 0, stabile = true, fuori: [String] = [], scritte: [String] = []; var sopra: [String]? = nil, pieno: Double? = nil, bordo: Double? = nil }
 struct EsitoBanco: Codable, Sendable {
     var ok: Bool
     /// errore, manca, tempo, memoria, grande, risposta, occupato, interrotto
@@ -222,6 +227,11 @@ struct Laboratorio: Sendable {
     var scrivi: @Sendable (String, String, Int) async throws -> String
     var banco: any BancoLab
     static let correzioni = 3
+    /// Per i componenti dei video: istruzioni loro, foglio e controlli diversi, meno prove e un'ora entro cui smettere.
+    var componente: Foglio? = nil
+    var prove = Laboratorio.correzioni
+    var entro: Date? = nil
+    struct Foglio: Sendable { var sistema: String, altezza: Int, controlla: @Sendable (MisureBanco) -> String? }
     static let maxCodice = 12_000
 
     /// La chiamata semplice. `esempi` quelli sicuri, se ci sono; altrimenti li scrive il modello prima del programmino.
@@ -236,12 +246,13 @@ struct Laboratorio: Sendable {
                 for _ in 0..<2 where esempi.isEmpty { esempi = Self.leggiEsempi(try await scrivi(Self.sistemaEsempi, Self.chiediEsempi(scopo, dati), 500)) }
                 guard !esempi.isEmpty else { return .nonRiuscito("Non so ancora dire che risultato aspettarmi: dammi un esempio, con i dati e il risultato giusto.") }
             }
-            let sistema = Self.sistema(tipo), richiesta = Self.chiediCodice(scopo, dati, tipo, esempi, scritte, movimento)
+            let sistema = componente?.sistema ?? Self.sistema(tipo), richiesta = Self.chiediCodice(scopo, dati, tipo, esempi, scritte, movimento)
             let quando = tipo == .disegno ? tempi ?? (movimento ? Self.sei : [1]) : [0]
             var prompt = richiesta, provati: [String] = [], ultimo = "", usciti: [Int: Set<String>] = [:]
-            for giro in 0...Self.correzioni {
+            for giro in 0...prove {
                 try Task.checkCancellation()
-                await passo(giro == 0 ? "Scrivo il programmino" : "Correggo il programmino (\(giro) di \(Self.correzioni))")
+                if let e = entro, Date() > e { return .nonRiuscito("Il tempo e' finito. " + ultimo.prefix(200)) }
+                await passo(giro == 0 ? "Scrivo il programmino" : "Correggo il programmino (\(giro) di \(prove))")
                 let codice = Self.codice(try await scrivi(sistema, prompt, 1100))
                 var guaio = Self.guarda(codice, tipo, pagine: pagine), sospetto: (Int, Dato)?, r = RisultatoLab(), soloIncerti = false
                 let uguale = provati.contains(codice)
@@ -263,7 +274,7 @@ struct Laboratorio: Sendable {
                 if !uguale { ultimo = String(g.prefix(500)) }
                 prompt = richiesta + "\n\nIl tuo programmino:\n```js\n" + codice.prefix(4000) + "\n```\nNon va bene:\n" + g.prefix(700) + "\nCorreggilo e riscrivilo tutto."
             }
-            return .nonRiuscito("Ho provato \(Self.correzioni + 1) volte e non torna. Ultimo problema: " + ultimo.split(separator: "\n").joined(separator: " ").prefix(240))
+            return .nonRiuscito("Ho provato \(prove + 1) volte e non torna. Ultimo problema: " + ultimo.split(separator: "\n").joined(separator: " ").prefix(240))
         } catch is CancellationError { return .nonRiuscito("Fermato.")
         } catch { return .nonRiuscito(error.localizedDescription) }
     }
@@ -296,11 +307,12 @@ struct Laboratorio: Sendable {
                         tempi: [Double]) async -> (String?, RisultatoLab, (Int, Dato)?, Bool, String?) {
         var r = RisultatoLab()
         if tipo == .disegno {
-            let e = await banco.prova(RichiestaBanco(codice: codice, dati: dati.json, disegno: true, tempi: Array(tempi.prefix(48)), secondi: min(30, 8 + Double(tempi.count))))
+            let e = await banco.prova(RichiestaBanco(codice: codice, dati: dati.json, disegno: true, tempi: Array(tempi.prefix(48)), secondi: min(30, 8 + Double(tempi.count)), altezza: componente?.altezza ?? 1920, nudo: componente == nil ? nil : true))
             if e.tipo == "interrotto" { return (nil, r, nil, false, e.errore) }
             guard e.ok, let i = e.immagini, !i.isEmpty else { return (Self.racconta(e, codice), r, nil, false, nil) }
             r.immagini = i
-            return (Self.difetti(e.misure ?? MisureBanco(), quante: i.count, scritte: scritte, movimento: movimento), r, nil, false, nil)
+            let d = [Self.difetti(e.misure ?? MisureBanco(), quante: i.count, scritte: scritte, movimento: movimento, altezza: componente?.altezza ?? 1920), componente?.controlla(e.misure ?? MisureBanco())].compactMap { $0 }
+            return (d.isEmpty ? nil : d.joined(separator: "\n"), r, nil, false, nil)
         }
         var note: [String] = [], primo: (Int, Dato)?, certi = false
         for (i, x) in esempi.enumerated() {
@@ -354,12 +366,12 @@ struct Laboratorio: Sendable {
         return (r > 0 && r <= l.count ? "Riga \(r): \(l[r - 1].trimmingCharacters(in: .whitespaces).prefix(160))\n" : "") + (e.errore ?? "Errore non chiaro.")
             + ((e.log ?? []).isEmpty ? "" : "\nconsole: " + (e.log ?? []).prefix(5).joined(separator: " | "))
     }
-    static func difetti(_ m: MisureBanco, quante: Int, scritte: [String], movimento: Bool) -> String? {
+    static func difetti(_ m: MisureBanco, quante: Int, scritte: [String], movimento: Bool, altezza: Int = 1920) -> String? {
         var d: [String] = []
         if m.vuote == quante { d.append("Il disegno e' vuoto: non si vede niente.") } else if m.vuote > quante / 3 { d.append("\(m.vuote) fotogrammi su \(quante) sono vuoti: qualcosa si deve vedere sempre.") }
         if !m.stabile { d.append("Lo stesso t da' immagini diverse: calcola tutto da t dentro disegna, senza variabili che ricordano il fotogramma prima.") }
         if movimento, quante > 1, m.vuote < quante, m.diverse < max(2, quante / 2) { d.append("Non si muove: usa t (da 0 a 1) per posizioni e misure.") }
-        if !m.fuori.isEmpty { d.append("Queste scritte escono dal bordo: " + m.fuori.prefix(3).joined(separator: ", ") + ". L'altezza e' 1920.") }
+        if !m.fuori.isEmpty { d.append("Queste scritte escono dal bordo: " + m.fuori.prefix(3).joined(separator: ", ") + ". L'altezza e' \(altezza).") }
         func p(_ s: String) -> String { s.lowercased().split(whereSeparator: \.isWhitespace).joined(separator: " ") }
         let viste = p(m.scritte.joined(separator: " ")), mancano = scritte.filter { !viste.contains(p($0)) }
         if !mancano.isEmpty { d.append("Mancano queste scritte: " + mancano.joined(separator: ", ") + ". Usa p.scritta.") }

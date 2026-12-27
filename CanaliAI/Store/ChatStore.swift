@@ -131,6 +131,7 @@ final class ChatStore: ObservableObject {
         // una domanda in mezzo a quelle del canale nuovo: si risponde, poi si torna li'
         let guida = LavoriStore.shared.guidaAperta(mia)
         defer { if let guida { LavoriStore.shared.riproponi(guida, in: mia) } }
+        if await rispostaComponenti(text, vista: vista, store: store) { return }      // "solo qui", "fai senza", il link di una foto (ComponentiStore.swift)
         // istruzioni del canale e risposta incollata da YouTube Studio: sono testo dell'utente per quella domanda, mai comandi
         if await rispostaStudio(text, vista: vista, store: store) { return }
         if await rispostaIstruzioni(text, vista: vista, store: store) { return }

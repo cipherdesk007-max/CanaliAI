@@ -9,6 +9,7 @@ struct Domande: Codable, Equatable {
             case idea(canale: UUID, idea: UUID)                              // una sola, scelta dal modello: "la faccio?"
             case dettato(canale: UUID, [ComandoPiano.Dettato])               // "vuoi un video su…?"
             case crea(ChatBrain.Action, detto: String)                       // video chiesto adesso, con una richiesta non capita
+            case componente(UUID, frase: String), serve(UUID, frase: String)  // un disegno fatto dal laboratorio; "Mi serve ..." (ComponentiStore.swift)
         }
         var cosa: Cosa
         var messaggio: UUID

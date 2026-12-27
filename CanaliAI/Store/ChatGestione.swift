@@ -228,6 +228,7 @@ extension ChatStore {
         case .crea(let a, _) where a.name == "autopilota": chiediAutopilota(a.value != "off")
         case .crea(let a, _) where a.value == PortaUtente.valore: chiedi(prima + "Nelle fonti non ho trovato conferma di \"\(a.topic ?? "")\". Faccio il video lo stesso?", d)
         case .crea(let a, _): chiedi(prima + "Faccio il video\(a.topic.map { " \"\($0)\"" } ?? "")?", d)
+        case .componente(let v, _), .serve(let v, _): return mostraComponenti(v, store: store)
         case .qualeCanale: return false
         }
         return true
@@ -281,6 +282,8 @@ extension ChatStore {
         case .crea(let a, let detto):
             if si, a.value == PortaUtente.valore, let q = a.topic { PortaUtente.shared.vaiAvanti(q) }
             if si { await perform(a, store: store, said: detto) } else if a.name == "autopilota" { post("Va bene, resta com'e'.") } else if a.value == PortaUtente.valore { post("Va bene, niente video su questo.") } else { post("Va bene. Riscrivimi la richiesta con altre parole.") }
+        case .componente(let v, let f): await rispondiComponente(v, f, si, store: store)
+        case .serve(let v, let f): if si { chiediFoto(v, f, store: store) } else { await rispondiServe(v, f, store: store) }
         case .qualeCanale: return false
         }
         return true
