@@ -1,4 +1,4 @@
-// Le due pagine su cui e' stata controllata ogni scheda visiva (che cosa si vede, in che ordine e in che verso). Lette nei riassunti di ricerca, non per intero.
+// Le due pagine su cui e' stata controllata ogni scheda visiva (che cosa si vede, in che ordine e in che verso). Lette nei riassunti di ricerca, non per intero. Fanno eccezione le quattro voci di informatica (DATE): quelle pagine sono state aperte, e ogni parte della scheda ritrovata nel testo.
 export const FONTI = {
   cuore: ['https://www.nhlbi.nih.gov/health/heart/heart-beats', 'https://www.merckmanuals.com/home/heart-and-blood-vessel-disorders/biology-of-the-heart-and-blood-vessels/heart'],
   ala: ['https://www.nasa.gov/aeronautics/aeronautics-stem/bga/equal-transit-theory-interactive/', 'https://arxiv.org/abs/2110.00690v1'],
@@ -16,8 +16,10 @@ export const FONTI = {
   luna: ['https://spaceplace.nasa.gov/moon-phases/', 'https://science.nasa.gov/moon/moon-phases'],
   capello: ['https://pubmed.ncbi.nlm.nih.gov/15840091/', 'https://library.scconline.org/v072nSE/28'],
   fiocco: ['https://arxiv.org/abs/2106.09809', 'https://physicsworld.com/a/the-enigmatic-snowflake/'],
-  processore: ['https://openstax.org/books/introduction-computer-science/pages/5-1-computer-systems-organization', 'https://www.mks.com/n/mosfet-physics'],
-  disco_rigido: ['https://cad2e.eecs.umich.edu/techbriefs/tb13.pdf', 'https://openstax.org/books/university-physics-volume-2/pages/12-introduction'],
-  server: ['https://developer.mozilla.org/en-US/docs/Learn/Getting_started_with_the_web/How_the_Web_works'],
-  computer: ['https://openstax.org/books/introduction-computer-science/pages/5-1-computer-systems-organization', 'https://openstax.org/books/introduction-computer-science/pages/5-summary'],
+  processore: ['https://it.wikipedia.org/wiki/Processore', 'https://en.wikipedia.org/wiki/Central_processing_unit', 'https://en.wikipedia.org/wiki/Transistor'],
+  disco_rigido: ['https://it.wikipedia.org/wiki/Disco_rigido', 'https://en.wikipedia.org/wiki/Hard_disk_drive'],
+  server: ['https://it.wikipedia.org/wiki/Server', 'https://en.wikipedia.org/wiki/Server_(computing)', 'https://en.wikipedia.org/wiki/Computer_fan'],
+  computer: ['https://it.wikipedia.org/wiki/Computer_portatile', 'https://en.wikipedia.org/wiki/Laptop', 'https://en.wikipedia.org/wiki/Computer_keyboard', 'https://en.wikipedia.org/wiki/Pixel'],
 };
+/** Quando e' stata controllata una scheda, se non insieme alle altre. */
+export const DATE = { processore: '2026-12-27', disco_rigido: '2026-12-27', server: '2026-12-27', computer: '2026-12-27' };
