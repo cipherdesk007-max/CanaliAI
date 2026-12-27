@@ -342,4 +342,39 @@ final class ProvaTelefono: XCTestCase {
             return "finito in \(Int(Date().timeIntervalSince(t))) s, avanzamento \(tappe.map { "\($0)%" }.joined(separator: " "))"
         }
     }
+
+    /// Un argomento senza forma (informatica) diventa uno schema, e "Rifallo meglio" risponde senza toccare le parole di chi ha scritto. Il video non si gira: lo fa gia' test7.
+    func test8Schema() {
+        let testo = "Come viaggia un messaggio in rete? Il telefono divide il messaggio in piccoli pacchetti. Ogni pacchetto parte dal telefono e arriva al router. Se un collegamento si rompe, i pacchetti prendono un'altra strada. Alla fine il computer mette i pacchetti in ordine. Così il messaggio arriva intero, anche se ha viaggiato a pezzi."
+        var id = ""
+        func frasi() -> [String] { (T.progetto(id)?["shots"] as? [[String: Any]] ?? []).compactMap { $0["narration"] as? String } }
+        T.passo("Schema: scheda") {
+            if T.documenti() == nil { try T.avvia(T.semplice); RunLoop.current.run(until: Date().addingTimeInterval(20)) }
+            try T.avviaChat()
+            let prima = Set(T.progetti().compactMap { $0["id"] as? String }), da = T.registro().count
+            try scrivi("Fai un video con questo testo: " + testo, controlla: false)
+            T.aspetta(min(200, T.resta), ogni: 1) { T.risposte().last?.contains("Fallo") == true || T.risposte().last?.contains("Non ho fatto il video") == true }
+            T.foto("70-schema-chat")
+            guard let p = T.progetti().first(where: { !prima.contains($0["id"] as? String ?? "") }), let i = p["id"] as? String else { throw Guasto("nessun progetto nuovo; ultima risposta: \(T.risposte().last ?? "nessuna")") }
+            id = i
+            guard p["giro"] as? Bool == true else { throw Guasto("fatto con le scene di prima: \(p["fuoriCatalogo"] as? String ?? "")") }
+            guard T.risposte().last?.contains("schema") == true else { throw Guasto("niente schema: \(T.risposte().last ?? ""); registro: \(T.nuove(da).suffix(300))") }
+            return "schema pronto, \(frasi().count) frasi"
+        }
+        T.passo("Rifallo meglio") {
+            guard !id.isEmpty, let titolo = T.progetto(id)?["youtubeTitle"] as? String else { throw Guasto("manca la scheda") }
+            let parole = frasi()
+            try T.avvia(T.semplice)
+            try T.apri("Video")
+            try T.tocca(T.testo(String(titolo.prefix(24)), inizio: true), "il progetto \(titolo)")
+            guard T.testo("Programma la pubblicazione").waitForExistence(timeout: 15) else { throw Guasto("il video non si apre") }
+            try T.scorri(T.pulsante("Rifallo meglio")).tap()
+            let esito = T.app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'non lo rifaccio uguale' OR label CONTAINS 'Guarda le figure' OR label CONTAINS 'rimasto com' OR label CONTAINS 'Il resto' OR label CONTAINS 'Che cosa non ti piace'")).firstMatch
+            guard esito.waitForExistence(timeout: min(240, T.resta)) else { T.foto("71-rifallo-niente"); throw Guasto("nessuna risposta; registro: \(String(T.registro().suffix(400)))") }
+            T.foto("71-rifallo")
+            guard frasi() == parole else { throw Guasto("ha cambiato le parole della persona") }
+            guard !esito.label.contains("Non sono riuscito") else { throw Guasto(esito.label) }
+            return String(esito.label.prefix(160))
+        }
+    }
 }
