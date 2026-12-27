@@ -332,6 +332,7 @@ struct LettoreSchema {
 
     private static let giunti = insieme("e ed ma che se quando dove mentre perche poiche siccome cosi come anche o oppure eppure cioe quindi dunque finche appena chi cui")
     private static let avvio = insieme("poi infine pero cosi quindi allora intanto invece e ed ma noi voi loro tu io lui lei subito spesso oggi ora adesso alla fine all inizio se quando mentre perche")
+    private static let reggenti = insieme("permette permettono rende rendono deriva derivano serve servono aiuta aiutano consente consentono impedisce impediscono dipende dipendono contiene contengono riesce riescono rimane rimangono resta restano")
     private static let ausiliari = insieme("ha hanno e sono era erano fu furono puo possono deve devono fa fanno sta stanno va vanno viene vengono da danno avra sara")
     /// Una parola che puo' reggere la frase: non un articolo, una preposizione, un avverbio.
     private func regge(_ i: Int) -> Bool {
@@ -345,8 +346,11 @@ struct LettoreSchema {
     func legami() -> [Proposta] {
         var out: [(Proposta, Int)] = []
         func aggiungi(_ da: String?, _ porta: String?, _ a: String?, _ indici: [Int], _ punti: Int) {
+            // "prende fuoco facilmente": resta "prende fuoco"; "viene solitamente" da solo non dice che cosa
+            var porta = porta
+            if a == nil, let w = porta?.split(separator: " ").map(String.init), w.last?.hasSuffix("mente") == true { if w.count < 2 || w.count == 2 && Self.ausiliari.contains(ControlloScena.norma(w[0])) { return }; porta = w.dropLast().joined(separator: " ") }
+            if a == nil, porta?.range(of: "^(?:lo|la|li|le|gli) ", options: .regularExpression) != nil { return }      // "la fa evaporare": che cosa, qui non si sa
             let p = SchemaVideo.Passo(id: "p1", azione: .fa, da: da, a: a, porta: porta)
-            if a == nil, porta?.hasSuffix("mente") == true { return }      // "viene solitamente": che cosa, non ci sta
             guard SchemaVideo.completo(p), da != a, !out.contains(where: { $0.0.passo == p }), let d = indici.filter({ ParolaForte.buona(grezze[$0]) }).min() ?? indici.min() else { return }
             out.append((.init(passo: p, parola: grezze[d].trimmingCharacters(in: CharacterSet(charactersIn: ".,:;?!\"«»()")), punti: punti, dove: d), punti))
         }
@@ -367,6 +371,10 @@ struct LettoreSchema {
                 if let u = (i..<min(z.upperBound, i + 4)).first(where: { ["euro", "dollari", "lire", "metri", "chili", "litri", "gradi"].contains(f[$0]) }), u == i || Self.base[f[i]] != nil { i = u + 1 }
                 // "i visitatori veri restano", "il file sospetto viene chiuso": l'aggettivo non e' il verbo
                 while i < z.upperBound, Self.davanti.contains(f[i]) || Self.avvio.contains(f[i]) && f[i] != "e" || i + 1 < z.upperBound && Self.ausiliari.contains(f[i + 1]) && !Self.ausiliari.contains(f[i]) && regge(i) { i += 1 }
+                // "la pelle fresca permette", "il vestibolo interno rileva": prima del verbo c'e' l'aggettivo
+                let tetto = min(resto.first?.da ?? z.upperBound, z.upperBound)
+                if i < tetto, !Self.ausiliari.contains(f[i]), let k = (i..<min(tetto, i + 3)).first(where: { Self.reggenti.contains(f[$0]) }) { i = k }
+                else if i + 1 < tetto, regge(i), regge(i + 1), !Self.ausiliari.contains(f[i]), "oi".contains(grezze[i].last ?? "x"), f[i].range(of: "[ao]no$", options: .regularExpression) == nil { i += 1 }
                 if let o = resto.first, i < o.da, !["piu", "meno"].contains(f[o.da]), let l = etichetta(i, o), (i..<o.da).contains(where: regge), Self.base[f[i]] == nil { aggiungi(s.testo, l, o.testo, [s.h] + Array(i..<o.da), 6 - meno - n / 2) }
                 else if i < z.upperBound, Self.base[f[i]] == nil, !Self.articoli.contains(f[i]) || ["lo", "la", "li", "le"].contains(f[i]), let e = coda(i, z.upperBound), (i...e).contains(where: regge) { aggiungi(s.testo, testo(i, e), nil, [s.h] + Array(i...e), 5 - meno - n / 2) }
             } else if let o = N.first(where: { x in (max(z.lowerBound, (N.last { $0.a < x.da }?.a ?? -1) + 1)..<x.da).contains { regge($0) } }) {
@@ -445,6 +453,8 @@ struct LettoreSchema {
                     else if f[i].hasPrefix("pass"), let di = r.da, r.a == nil { metti(.viaggia, i, cosa: soggetto, a: di) }       // "passa dalle branchie": ci entra
                     else { metti(.viaggia, i, cosa: soggetto, da: r.da, a: r.a ?? r.via ?? dentro) }
                 }
+            // "segue il percorso": una cosa sola non e' una fila di passaggi
+            case .passaggi where f[i].hasPrefix("segu") && r.O.map { "oa".contains($0.testa.last ?? "x") } == true: break
             case .passaggi: if let o = r.O ?? (i > 0 && f[i - 1] == "da" ? nomi.last { $0.a < i && $0.prep.isEmpty } : nil) { metti(.passaggi, i, voci: [o.testo]) }
             case .trasforma:
                 if v.r == "diventa" { if f.indices.contains(i + 1), ["piu", "meno"].contains(f[i + 1]) { break }; if let s = r.S, let b = r.O ?? r.altri.first ?? (f.indices.contains(i + 1) && !chiude(i) && !Self.fermi.contains(f[i + 1]) ? Nome(da: i + 1, a: i + 1, prep: "", testo: testo(i + 1, i + 1), testa: f[i + 1], h: i + 1) : nil) { metti(.trasforma, i, da: s, a: b) } }
@@ -511,7 +521,7 @@ struct LettoreSchema {
                 else if f[i].hasPrefix("perd") { metti(.stacca, i, cosa: r.O, da: r.S) }
                 else { metti(.stacca, i, cosa: r.subito || r.O == nil ? soggetto : r.O, da: r.da) }
             // "la candela si spegne": sparisce la fiamma, non la candela
-            case .svanisce where f[i].hasPrefix("sp") && f[i].contains("en") && (r.subito || r.O == nil ? soggetto : r.O).map { $0.testa.range(of: "^(?:fuoc|fiamm|incend|luc|brac|stell|sol|rogo|vulcan)", options: .regularExpression) == nil } == true: break
+            case .svanisce where f[i].range(of: "^sp(?:egn|eng|ent)", options: .regularExpression) != nil && (r.subito || r.O == nil ? soggetto : r.O).map { $0.testa.range(of: "^(?:fuoc|fiamm|incend|luc|brac|stell|sol|rogo|vulcan)", options: .regularExpression) == nil } == true: break
             case .allarga, .stringe, .scalda, .raffredda, .vibra, .svanisce:
                 if r.subito || r.O == nil { metti(v.azione, i, cosa: soggetto, da: r.subito ? r.da : nil) } else { metti(v.azione, i, cosa: r.O, da: r.S) }
             case .gira: metti(.gira, i, cosa: soggetto, a: r.giro)

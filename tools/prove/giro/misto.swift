@@ -83,5 +83,14 @@ func provaMisto() async {
     ]
     for (f, a, nomi) in casi { let p = LettoreSchema(f).proposte().first?.passo; ok("verbo: \(f)", p?.azione == a && Set(p?.nomi ?? []) == Set(nomi), "\(p.map(LettoreSchema.dice) ?? "niente")") }
     ok("verbo: \"calore lega proteine\" non lega il calore", LettoreSchema("Il calore lega le proteine.").proposte().first?.passo.voci == ["proteine"])
+    let passi = { (f: String) in LettoreSchema(f).proposte().map(\.passo) }
+    ok("la candela si spegne: la candela non sparisce", !passi("Quando la cera finisce, la candela si spegne da sola.").contains { $0.azione == .svanisce && $0.cosa == "candela" })
+    ok("il fuoco si spegne: sparisce", passi("Il fuoco si spegne subito.").first?.azione == .svanisce)
+    ok("seguire una strada non e' una fila di passaggi", !passi("Questi segnali guidano altre formiche a seguire il percorso fino al cibo.").contains { $0.azione == .passaggi })
+    ok("seguire le istruzioni si'", passi("Il computer segue le istruzioni.").contains { $0.azione == .passaggi })
+    ok("chi apre non e' chi passa", !passi("Le cellule aprono i canali del sodio.").contains { $0.azione == .apre && $0.cosa?.hasPrefix("cellule") == true })
+    ok("\"la fa evaporare\" da solo non dice che cosa", !passi("Il calore la fa evaporare molto velocemente.").contains { $0.azione == .fa && $0.a == nil })
+    for (f, v) in [("Così la pelle fresca permette al serpente di muoversi meglio.", "permette al"), ("Il vestibolo interno rileva i movimenti.", "rileva"), ("La struttura parzialmente vuota rende la pianta leggera.", "rende")] { let p = passi(f).first { $0.azione == .fa }; ok("l'aggettivo non sta col verbo: \(v)", p?.porta == v, "\(p as Any)") }
+    ok("l'avverbio in fondo si toglie", passi("La carta prende fuoco facilmente.").first?.porta == "prende fuoco")
     ok("verbo: \"lontana dalla Luna\" non e' da dove parte", !LettoreSchema("Un innalzamento si crea nella parte della Terra lontana dalla Luna.").proposte().contains { $0.passo.da == "Luna" })
 }
