@@ -135,7 +135,7 @@ enum Livelli {
     /// Il modello che scrive di solito (repo): un addestramento serve solo se e' fatto per lui.
     static var daAddestrare: String {
         let t = SceltaModello.abituale(sulTelefono: sulTelefono, aMano: aMano, nostro: ModelTier.allCases.first(where: nostro), bloccato: Guardia.stato.bloccato != nil)
-        return ModelloIncluso.attivo(t).flatMap { $0.tipo == .specializzato ? $0.repo : nil } ?? t.repo
+        return ModelloIncluso.attivo(t).flatMap { $0.tipo == .specializzato ? $0.repo : nil } ?? (t == .q4b ? AINostra.inUso.map { AINostra.progetto + "/" + $0.cartella } : nil) ?? t.repo
     }
 
     /// "Riprova i modelli grandi": toglie il blocco messo dopo una chiusura improvvisa.

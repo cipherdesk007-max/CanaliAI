@@ -40,6 +40,12 @@ do {
     let b = ChatBrain.parse(#"{"reply": "Il titolo "forte" va bene", "action": null}"#); prova("JSON rotto senza azione", b.reply == #"Il titolo "forte" va bene"# && b.action == nil, b)
     let c = ChatBrain.parse(#"{"reply": "Una frase "a meta"#); prova("JSON tagliato: niente graffe in chat", !c.reply.contains("{") && c.reply.hasPrefix("Una frase"), c)
     let e = ChatBrain.parse(#"{"reply": "Scrivi "x", "action": "y" nel file", "action": {"name": "crea_short", "topic": "JSON"}}"#); prova("vale l'ultima azione, non quella nella frase", e.action?.topic == "JSON" && e.reply.hasSuffix("nel file"), e)
+    let f = ChatBrain.parse(#"{"capito": "Vuole i vulcani sotto il mare", "reply": "Va bene, sotto il mare.", "action": {"name": "crea_short", "topic": "Vulcani sottomarini"}}"#)
+    prova("quello che ha capito non finisce in chat", f.reply == "Va bene, sotto il mare." && f.action?.topic == "Vulcani sottomarini", f)
+    let h = ChatBrain.parse(#"{"capito": "Vuole il "doppio"", "reply": "Faccio "quello doppio".", "action": {"name": "crea_short", "topic": "Arcobaleno doppio"}}"#)
+    prova("JSON rotto anche in quello che ha capito", h.reply == #"Faccio "quello doppio"."# && h.action?.name == "crea_short", h)
+    let lungo = ChatBrain.Action(name: "crea_lungo", topic: "Vulcani")
+    prova("video lungo solo se lo chiede", ChatBrain.misura(lungo, detto: ["fammi uno di quelli dove spieghi sui vulcani"]).name == "crea_short" && ChatBrain.misura(lungo, detto: ["fammelo lungo", "sui vulcani"]).name == "crea_lungo", lungo)
     let d = ChatBrain.parse("Ciao! Dimmi pure."); prova("testo semplice resta testo", d.reply == "Ciao! Dimmi pure.", d)
 }
 

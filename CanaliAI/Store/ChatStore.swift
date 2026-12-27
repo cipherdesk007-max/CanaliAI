@@ -157,7 +157,7 @@ final class ChatStore: ObservableObject {
         // istruzioni del canale e risposta incollata da YouTube Studio: sono testo dell'utente per quella domanda, mai comandi
         if await rispostaStudio(text, vista: vista, store: store) { return }
         if await rispostaIstruzioni(text, vista: vista, store: store) { return }
-        let history = messages.di(mia).dropLast().filter { $0.attivita == nil && !$0.text.isEmpty }.suffix(8).map { ($0.fromUser, $0.text) }
+        let history = messages.di(mia).dropLast().filter { $0.attivita == nil && !$0.text.isEmpty }.suffix(10).map { ($0.fromUser, $0.text) }
         let urls = LinkReader.links(in: text)
         if !urls.isEmpty, await tutorialDaLink(text, urls: urls, store: store) { return }      // un video libero da cui imparare (TutorialChat.swift)
         // la pagina o il testo che avevo chiesto perche' le fonti non rispondevano: un testo incollato non e' mai un comando
@@ -215,6 +215,7 @@ final class ChatStore: ObservableObject {
                 let out = try await engine.complete(system: system, prompt: prompt)
                 reply = ChatBrain.parse(out)
                 reply.reply = Prediche.togli(reply.reply)
+                reply.action = reply.action.map { ChatBrain.misura($0, detto: history.filter(\.0).suffix(3).map(\.1) + [text]) }
                 if !reply.reply.isEmpty { reply.reply += SchedeSwift.coda(text, risposta: reply.reply) }      // i link di Apple, e che qui Swift non si compila
                 if LavoriStore.soloInfo(text) { reply.action = nil }   // ha chiesto di cosa parla un video: non se ne fa uno
                 // il comando chiaro dell'utente vince su un'azione dimenticata dal modello

@@ -1,0 +1,6 @@
+{
+  "versione": "1.0",
+  "note": "La prima: quella che l'app scarica gia' da sola.",
+  "base": "Qwen3.5 4B, licenza Apache 2.0",
+  "pezzi": []
+}

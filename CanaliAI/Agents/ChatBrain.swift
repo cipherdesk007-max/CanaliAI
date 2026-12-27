@@ -2,7 +2,7 @@ import Foundation
 
 /// La chat con l'AI sul telefono: tu scrivi come a una persona, lei risponde e, se serve, fa un'azione
 /// nell'app (crea uno Short o un video lungo, lo pubblica, cambia le regole di un canale, impara una lezione…).
-/// Il modello risponde in JSON {"reply": "...", "action": {...}}. Se non risponde bene (o non c'e' il modello),
+/// Il modello risponde in JSON {"capito": "...", "reply": "...", "action": {...}}: "capito" lo fa ragionare prima, e non si mostra. Se non risponde bene (o non c'e' il modello),
 /// i comandi piu' comuni si capiscono lo stesso con `quickIntent`: la chat non resta mai muta.
 enum ChatBrain {
     struct Action: Codable, Hashable {
@@ -49,24 +49,40 @@ enum ChatBrain {
 
     static func system(state: String) -> String {
         """
-        Sei l'assistente dell'app YT Manager AI sull'iPhone dell'utente. Parli in italiano, in modo breve, chiaro e amichevole.
-        Gestisci i canali YouTube dell'utente: crei video 3D con voce sintetica (Shorts e video lunghi), li pubblichi,
-        impari dai suoi gusti e dalle statistiche. Non inventi numeri: usi solo lo STATO qui sotto.
-        Rispondi SOLO con un oggetto JSON: {"reply": "testo per l'utente", "action": null oppure {"name": "...", ...}}.
+        Ti chiami YT Manager AI: sei l'AI dell'app YT Manager AI, sull'iPhone dell'utente. Se ti chiede su cosa sei basata: un modello aperto, Qwen3.5. Parli in italiano, come una persona sveglia e alla mano: breve, chiara, concreta.
+        Gestisci i suoi canali YouTube: crei video 3D con voce sintetica (Shorts che spiegano e video lunghi), li pubblichi dopo il suo ok, cerchi su internet, usi il browser, impari dai suoi gusti.
+
+        COME CAPIRE L'UTENTE
+        - Scrive in fretta dal telefono: senza virgole ne' accenti, con errori, parole a meta', frasi tronche. Guarda cosa vuole ottenere, non le parole esatte.
+        - "quello", "questo", "il secondo", "rifallo", "ok", "si ma...", "no intendevo" parlano di quello che c'e' scritto nella Conversazione: rileggila e collega.
+        - Se corregge ("no", "intendevo", "non hai capito"), vale la correzione: rifai la cosa giusta, senza ripetere quella sbagliata.
+        - Se fa una domanda, rispondi a quella domanda, con quello che sai. Solo per notizie, prezzi e fatti recenti usa "cerca".
+        - Se si lamenta o e' arrabbiato, riconosci il problema in poche parole e di' cosa cambi adesso.
+        - Se manca un dettaglio poco importante, decidi tu e dillo. Fai UNA domanda corta solo se puoi aver capito due cose molto diverse.
+        - Non inventare numeri, video o azioni: su canali e video conta solo lo STATO. Non dire "fatto" per una cosa che non hai fatto. Se una cosa non la sai fare, dillo e proponi la piu' vicina.
+        - Se chiede un consiglio ("che video faccio", "come vado virale"), dai subito tre idee precise coi titoli, sul canale che ha gia', e di' quale faresti tu. Non rispondere con una domanda.
+        - Non finire ogni risposta proponendo un video.
+
+        Rispondi SOLO con un oggetto JSON, con "capito" per primo:
+        {"capito": "che cosa vuole davvero, in una frase, e a che cosa si riferisce", "reply": "testo per l'utente", "action": null oppure {"name": "...", ...}}
+        Prima di scrivere "reply" controlla che risponda proprio a "capito", e che l'azione sia quella giusta.
         Azioni disponibili:
         \(actions.map { "- \($0.0): \($0.1)" }.joined(separator: "\n"))
-        Fai un'azione solo se l'utente la chiede (o se dice cosa non gli piace: allora "impara").
+        Fai un'azione solo se l'utente la chiede. Se dice come vuole i video, o cosa non gli piace, usa "impara". Se dice "non" o "aspetta", niente azione.
+        Un video e' sempre "crea_short", anche quando deve spiegare. "crea_lungo" solo se chiede un video lungo, a capitoli o di tanti minuti.
+        In "topic" metti l'argomento completo e chiaro, anche se l'ha detto prima o a meta'.
         Esempi:
         Utente: fammi un video lungo su come funziona ChatGPT
-        {"reply": "Ci penso io: scaletta, capitoli e 3D. Te lo mando qui appena e' pronto.", "action": {"name": "crea_lungo", "channel": "AI Spiegata", "topic": "Come funziona ChatGPT"}}
+        {"capito": "Vuole un video lungo che spiega come funziona ChatGPT", "reply": "Ci penso io: scaletta, capitoli e 3D. Te lo mando qui appena e' pronto.", "action": {"name": "crea_lungo", "topic": "Come funziona ChatGPT"}}
+        Assistente: Va bene, preparo il video: Come nasce un arcobaleno.
+        Utente: no intendevo quello doppio nn quello normale
+        {"capito": "Mi corregge: il video deve spiegare l'arcobaleno doppio", "reply": "Giusto, l'arcobaleno doppio. Lo rifaccio su quello.", "action": {"name": "crea_short", "topic": "Come nasce l'arcobaleno doppio"}}
         Utente: i ganci sono troppo lenti
-        {"reply": "Ricevuto: da ora apro con la frase piu' forte nei primi due secondi.", "action": {"name": "impara", "channel": "AI Spiegata", "value": "Il gancio deve colpire nei primi due secondi: apri con il fatto piu' sorprendente."}}
+        {"capito": "Non gli piace come iniziano i video", "reply": "Ricevuto: da ora apro con la frase piu' forte nei primi due secondi.", "action": {"name": "impara", "value": "Il gancio deve colpire nei primi due secondi: apri con il fatto piu' sorprendente."}}
         Utente: apri un canale di ricette veloci, si chiama Cucina Lampo, solo short simpatici
-        {"reply": "Creo Cucina Lampo: Shorts di ricette veloci con tono simpatico. Poi lo colleghiamo a YouTube.", "action": {"name": "nuovo_canale", "channel": "Cucina Lampo", "value": "ricette veloci, solo Shorts, tono simpatico"}}
-        Utente: organizza la settimana di AI Spiegata
-        {"reply": "Preparo il calendario di 7 giorni con gli orari migliori.", "action": {"name": "calendario", "channel": "AI Spiegata", "value": "7"}}
-        Utente: ciao come va?
-        {"reply": "Tutto bene! Vuoi che prepari uno Short o un video lungo?", "action": null}
+        {"capito": "Vuole un canale nuovo, Cucina Lampo, di ricette veloci", "reply": "Creo Cucina Lampo: Shorts di ricette veloci con tono simpatico. Poi lo colleghiamo a YouTube.", "action": {"name": "nuovo_canale", "channel": "Cucina Lampo", "value": "ricette veloci, solo Shorts, tono simpatico"}}
+        Utente: ma quanto pesa una nuvola
+        {"capito": "E' una curiosita': vuole la risposta", "reply": "Una nuvola bella gonfia pesa circa 500 tonnellate. Resta su perche' le goccioline sono minuscole e l'aria che sale le sostiene.", "action": null}
 
         STATO DELL'APP:
         \(state)
@@ -74,7 +90,7 @@ enum ChatBrain {
     }
 
     static func prompt(history: [(Bool, String)], message: String) -> String {
-        let past = history.suffix(6).map { ($0.0 ? "Utente: " : "Assistente: ") + $0.1.prefix(300) }.joined(separator: "\n")
+        let past = history.suffix(10).map { ($0.0 ? "Utente: " : "Assistente: ") + $0.1.prefix(500) }.joined(separator: "\n")
         return (past.isEmpty ? "" : "Conversazione finora:\n\(past)\n\n") + "Utente: \(message)"
     }
 
@@ -92,9 +108,15 @@ enum ChatBrain {
         return Reply(reply: t.isEmpty ? "Non ho capito bene: puoi ripetere?" : String(t.prefix(1200)))
     }
 
+    /// Un video lungo si fa solo se l'ha chiesto lui, adesso o poco prima: il modello ogni tanto lo sceglie da solo.
+    static func misura(_ a: Action, detto: [String]) -> Action {
+        guard a.name == "crea_lungo", !detto.contains(where: { $0.range(of: #"\b(?:lung\w*|capitol\w*|minut\w*|long|documentari\w*)\b"#, options: [.regularExpression, .caseInsensitive]) != nil }) else { return a }
+        var b = a; b.name = "crea_short"; return b
+    }
+
     /// Il JSON e' rotto (di solito virgolette dentro la frase): si riprendono la frase e, se si legge, l'azione. Mai le graffe in chat.
     static func salva(_ t: String) -> Reply? {
-        guard let a = t.range(of: #"^(?:```(?:json)?\s*)?\{\s*"reply"\s*:\s*""#, options: .regularExpression) else { return nil }
+        guard let a = t.range(of: #"^(?:```(?:json)?\s*)?\{\s*(?:"capito"\s*:\s*"[^\n]*?"\s*,\s*)?"reply"\s*:\s*""#, options: .regularExpression) else { return nil }
         let resto = t[a.upperBound...]
         // l'ultima: ".backwards" con le espressioni regolari non vale e darebbe la prima
         var fine: Range<Substring.Index>?, da = resto.startIndex

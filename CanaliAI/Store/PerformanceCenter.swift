@@ -68,6 +68,8 @@ final class PerformanceCenter: ObservableObject {
         }
         _ = Guardia.stato
         BigModel.riprendiTutti()
+        AggiornaAI.shared.controllaOgniTanto()
+        AggiornaAI.shared.togliInutili()
         aggiorna()
         Task { @MainActor [weak self] in
             while let self, !Task.isCancelled {

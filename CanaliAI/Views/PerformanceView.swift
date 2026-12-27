@@ -64,7 +64,8 @@ struct PerformanceView: View {
                 Text("In automatico uso il 4B: i video sono provati con lui. Se non c'e' uso il 9B, se la memoria non basta il 2B. Se c'e' molto da tradurre, quella parte la fa il 2B. I modelli grandi capiscono e scrivono meglio, ma sono piu' lenti e scaldano di piu'. Se l'app si chiude mentre ne usa uno, alla riapertura torna da sola al 2B.\n\nIl Mac sa addestrare solo il 2B: con un altro modello non addestra, e lo dice. Se vuoi che l'AI impari dai tuoi video, scegli 2B qui sopra.")
             }
 
-            ScaricaGrande(.q4b, nota: "Qwen3.5 4B: quello con cui sono provati i video. Il 2B resta comunque sul telefono, per le foto e come riserva.")
+            AggiornaAISection()
+            ScaricaGrande(.q4b, nota: "La nostra AI, basata su Qwen3.5 4B: quella con cui sono provati i video. Il 2B resta comunque sul telefono, per le foto e come riserva.")
             ScaricaGrande(.q9b, nota: "Ternary Bonsai 2 di Prism ML: Qwen3.5 9B compresso. Facoltativo: i controlli dei video non sono provati con lui. Quando il 4B e' pronto puoi eliminarlo.")
 
             Section {

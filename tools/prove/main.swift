@@ -112,5 +112,24 @@ prova(abituale([.q2b, .q4b], mano: .q2b) == .q2b, "al Mac: scelto il 2B")
 prova(abituale([.q2b, .q4b], bloccato: true) == .q2b && abituale([.q2b]) == .q2b, "al Mac: solo il 2B")
 prova(abituale([.q2b, .q4b, .q9b], nostro: .q4b) == .q4b && abituale([.q2b, .q4b], nostro: .q4b, bloccato: true) == .q2b, "al Mac: il modello nostro")
 
+// le versioni nuove della nostra AI, da GitHub
+do {
+    let sha = String(repeating: "a", count: 64)
+    func pezzo(_ n: String, _ u: String? = nil, _ b: Int = 10, _ s: String? = nil) -> String { "{\"nome\":\"\(n)\",\"byte\":\(b),\"sha\":\"\(s ?? sha)\",\"url\":\"\(u ?? AINostra.release + "ai-1.1/" + n)\"}" }
+    let base = ["config.json", "tokenizer.json", "tokenizer_config.json"].map { pezzo($0) }
+    func scheda(_ v: String, _ p: [String]) -> AINostra.Scheda? { AINostra.leggi(Data("{\"versione\":\"\(v)\",\"pezzi\":[\(p.joined(separator: ","))]}".utf8)) }
+    prova(scheda("1.1", base + [pezzo("model-1.safetensors")])?.cartella == "YTManagerAI-1.1", "scheda AI: buona")
+    prova(scheda("1.0", []) != nil, "scheda AI: di serie, senza file")
+    prova(scheda("../x", []) == nil && scheda("1.1", base) == nil, "scheda AI: versione strana o senza pesi")
+    let w = pezzo("model.safetensors")
+    prova(scheda("1.1", base + [w, pezzo("../fuori")]) == nil && scheda("1.1", base + [w, pezzo(".nascosto")]) == nil, "scheda AI: nome che esce dalla cartella")
+    prova(scheda("1.1", base + [pezzo("m.safetensors", "https://altro.example/m")]) == nil && scheda("1.1", base + [pezzo("m.safetensors", AINostra.release + "../../../../altro/m")]) == nil, "scheda AI: file di altri")
+    prova(scheda("1.1", base + [pezzo("m.safetensors", nil, 10, "abc")]) == nil && scheda("1.1", base + [pezzo("m.safetensors", nil, 5_000_000_000)]) == nil, "scheda AI: impronta o peso sbagliati")
+    prova(scheda("1.1", base + [w, w]) == nil, "scheda AI: nome doppio")
+    prova(AINostra.piuNuova("1.10", di: "1.9") && AINostra.piuNuova("2", di: "1.9.9") && !AINostra.piuNuova("1.0", di: "1") && !AINostra.piuNuova("0.9", di: "1.0"), "scheda AI: ordine delle versioni")
+    let mia = FileManager.default.contents(atPath: "modello/ai.json").flatMap(AINostra.leggi)
+    prova(mia?.versione == AINostra.diSerie, "scheda AI: quella del progetto")
+}
+
 print(errori == 0 ? "Prove della logica: tutte passate" : "Prove della logica: \(errori) sbagliate")
 exit(errori == 0 ? 0 : 1)

@@ -16,7 +16,7 @@ enum ModelTier: String, Codable, CaseIterable, Sendable {
         switch self { case .q2b: return due; case .q4b: return quattro; case .q9b: return nove }
     }
 
-    var nome: String { scegli("Qwen3.5 2B", "Qwen3.5 4B", "Bonsai 2 9B") }
+    var nome: String { scegli("YT Manager AI 2B", "YT Manager AI 4B", "Bonsai 2 9B") }
     /// Le lezioni dei tuoi video (LoRA) si possono applicare? mlx-swift-lm 3.33.0 le rifiuta sui pesi ruotati del 9B (LoRABase).
     var impara: Bool { self != .q9b }
     /// Identita' esatta dei pesi: un adattatore vale solo per il suo modello base.

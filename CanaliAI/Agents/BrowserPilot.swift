@@ -495,7 +495,7 @@ final class BrowserPilot {
     private var umanoChiesto: Set<String> = []
     private var viste = 0           // `browser.prese` all'inizio di questo passo
 
-    init(browser: any PilotBrowser, user: any PilotUser, maxSteps: Int = 15, maxSeconds: Double = 180, model: @escaping Model) {
+    init(browser: any PilotBrowser, user: any PilotUser, maxSteps: Int = 40, maxSeconds: Double = 900, model: @escaping Model) {
         self.browser = browser
         self.user = user
         self.model = model

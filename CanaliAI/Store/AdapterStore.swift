@@ -82,7 +82,14 @@ enum AdapterStore {
         }
         let suo = ModelloIncluso.presente.flatMap { $0.suo(base: s?.base, revisione: s?.base_revisione) ? $0.livello : nil }
         return Adapter(nome: nome, versione: v, cartella: d, impronta: s?.id ?? nome, esempi: s?.esempi, loss: s?.valid_loss,
-                       livello: suo ?? BaseAdattatore.livello(base: s?.base, revisione: s?.base_revisione), nostro: suo != nil)
+                       livello: suo ?? perNoi(BaseAdattatore.livello(base: s?.base, revisione: s?.base_revisione), s?.base), nostro: suo != nil)
+    }
+
+    /// Con una versione nuova della nostra AI i pesi sono altri: le lezioni imparate sul 4B di prima non le vanno bene.
+    private static func perNoi(_ t: ModelTier?, _ base: String?) -> ModelTier? {
+        guard let n = AINostra.inUso else { return t }
+        if base == AINostra.progetto + "/" + n.cartella { return .q4b }
+        return t == .q4b ? nil : t
     }
 
     // MARK: date

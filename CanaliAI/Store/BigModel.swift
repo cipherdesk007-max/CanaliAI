@@ -16,7 +16,7 @@ final class BigModel: ObservableObject {
     nonisolated static func pezzi(_ t: ModelTier) -> [Pezzo] {
         switch t {
         case .q2b: return BaseModel.pezzi
-        case .q4b: return pezzi4B
+        case .q4b: return AINostra.inUso?.pezzi.map { Pezzo(nome: $0.nome, byte: $0.byte, sha: $0.sha) } ?? pezzi4B
         case .q9b: return pezzi9B
         }
     }
@@ -45,7 +45,7 @@ final class BigModel: ObservableObject {
     ]
     nonisolated static func totale(_ t: ModelTier) -> Int64 { pezzi(t).reduce(0) { $0 + $1.byte } }
 
-    nonisolated static func cartella(_ t: ModelTier) -> String { t.repo.split(separator: "/").last.map(String.init) ?? t.rawValue }
+    nonisolated static func cartella(_ t: ModelTier) -> String { t == .q4b && AINostra.inUso != nil ? AINostra.inUso!.cartella : t.repo.split(separator: "/").last.map(String.init) ?? t.rawValue }
     nonisolated static func dir(_ t: ModelTier) -> URL {
         BaseModel.dir.deletingLastPathComponent().appendingPathComponent(cartella(t), isDirectory: true)
     }
@@ -183,7 +183,8 @@ final class BigModel: ObservableObject {
         if gia > p.byte { try? FileManager.default.removeItem(at: parte); gia = 0 }
         let altri = Self.pezzi(livello).reduce(Int64(0)) { $0 + ($1.nome != p.nome && Self.presente(livello, $1) ? $1.byte : 0) }
         if gia < p.byte {
-            guard let u = URL(string: "https://huggingface.co/\(livello.repo)/resolve/\(livello.revisione)/\(p.nome)") else { return }
+            let nostro = livello == .q4b ? AINostra.inUso?.pezzi.first { $0.nome == p.nome }?.url : nil
+            guard let u = URL(string: nostro ?? "https://huggingface.co/\(livello.repo)/resolve/\(livello.revisione)/\(p.nome)") else { return }
             passa(mio, .scarico)
             var r = URLRequest(url: u)
             r.setValue("identity", forHTTPHeaderField: "Accept-Encoding")
