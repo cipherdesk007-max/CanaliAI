@@ -445,6 +445,16 @@ extension ChatStore {
         return b.url != nil
     }
 
+    /// Un link toccato in chat si apre nel browser che c'e' gia', al posto della pagina di prima (Indietro la riporta). false = adesso serve all'AI o a un video.
+    func apriPagina(_ u: URL, store: AppStore) -> Bool {
+        let b = AgentBrowser.shared
+        guard b.url != nil else { return apriBrowser(u.absoluteString, store: store) }
+        guard !b.acting, !b.inCompito, store.busy == nil else { return false }
+        b.vai(u.absoluteString)
+        b.expanded = true
+        return true
+    }
+
     // MARK: schede dei lavori
 
     /// Una scheda nuova: nella conversazione che ha chiesto il lavoro, altrimenti in quella del canale (autopilota, Editor).

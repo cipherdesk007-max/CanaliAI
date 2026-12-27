@@ -2,7 +2,6 @@ import AVKit
 import PhotosUI
 import SwiftUI
 import UniformTypeIdentifiers
-import WebKit
 
 /// Chat con l'AI del telefono, nello stile di una chat con un assistente: una conversazione per canale piu' quella generale,
 /// i tuoi messaggi in bolla a destra, le risposte a tutta larghezza, i lavori come schede vive (AttivitaView.swift).
@@ -281,7 +280,7 @@ private struct MessageRow: View {
             VStack(alignment: .leading, spacing: 10) {
                 Text(Self.markdown(message.text)).textSelection(.enabled)
                 if let l = message.link, let u = URL(string: l) {
-                    LinkPreview(url: u) { browser = BrowserLink(url: u) }
+                    LinkPreview(url: u) { if !chat.apriPagina(u, store: store) { browser = BrowserLink(url: u) } }
                 }
                 if let media = message.media {
                     HStack(spacing: 6) { ForEach(media.prefix(3)) { MediaThumb(media: $0, lato: media.count == 1 ? 260 : 100) } }
@@ -421,8 +420,8 @@ private struct VideoCard: View {
     }
 }
 
-/// Anteprima di quello che l'AI sta guardando: miniatura per i video YouTube, pagina vera (ridotta) per i siti.
-/// Tocca "Apri" per navigarla tu nel browser dell'app.
+/// Un link in chat: una riga leggera, con la miniatura solo per i video YouTube. Prima ogni link teneva viva una pagina web sua: memoria e calore.
+/// La pagina si apre nell'unico browser dell'app, quello in cima alla chat.
 private struct LinkPreview: View {
     let url: URL
     let open: () -> Void
@@ -434,45 +433,23 @@ private struct LinkPreview: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            ZStack(alignment: .topTrailing) {
-                if let id = youTubeId, let thumb = URL(string: "https://i.ytimg.com/vi/\(id)/hqdefault.jpg") {
+        Button(action: open) {
+            HStack(spacing: 10) {
+                if let id = youTubeId, let thumb = URL(string: "https://i.ytimg.com/vi/\(id)/mqdefault.jpg") {
                     AsyncImage(url: thumb) { $0.resizable().scaledToFill() } placeholder: { Color.white.opacity(0.06) }
-                        .frame(height: 180).clipped()
-                        .overlay(Image(systemName: "play.circle.fill").font(.system(size: 44)).foregroundStyle(.white.opacity(0.9)))
+                        .frame(width: 96, height: 54).clipShape(RoundedRectangle(cornerRadius: 8))
                 } else {
-                    WebSnapshot(url: url).frame(height: 220).allowsHitTesting(false)
+                    Image(systemName: "globe").foregroundStyle(.secondary).frame(width: 36, height: 36)
                 }
-                Text("Anteprima").font(.caption2.bold()).padding(.horizontal, 8).padding(.vertical, 4)
-                    .background(.ultraThinMaterial, in: Capsule()).padding(8)
+                Text(url.host ?? url.absoluteString).font(.footnote).lineLimit(1)
+                Spacer(minLength: 0)
+                Text("Apri").font(.footnote.bold())
             }
-            HStack {
-                Image(systemName: youTubeId == nil ? "safari" : "play.rectangle")
-                Text(url.host ?? url.absoluteString).lineLimit(1)
-                Spacer()
-                Button("Apri", action: open)
-            }
-            .font(.caption).padding(10)
+            .padding(10)
+            .background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 14))
+            .contentShape(Rectangle())
         }
-        .background(Color.white.opacity(0.06))
-        .clipShape(RoundedRectangle(cornerRadius: 14))
-        .contentShape(Rectangle())
-        .onTapGesture(perform: open)
+        .buttonStyle(.plain)
+        .accessibilityLabel("Apri \(url.host ?? "la pagina")")
     }
-}
-
-/// La pagina vera, caricata in un WKWebView senza interazione (come un'anteprima dal vivo).
-private struct WebSnapshot: UIViewRepresentable {
-    let url: URL
-    func makeUIView(context: Context) -> WKWebView {
-        let cfg = WKWebViewConfiguration()
-        cfg.websiteDataStore = .nonPersistent()
-        cfg.mediaTypesRequiringUserActionForPlayback = .all
-        let v = WKWebView(frame: .zero, configuration: cfg)
-        v.scrollView.isScrollEnabled = false
-        v.isUserInteractionEnabled = false
-        v.load(URLRequest(url: url, timeoutInterval: 15))
-        return v
-    }
-    func updateUIView(_ v: WKWebView, context: Context) {}
 }
