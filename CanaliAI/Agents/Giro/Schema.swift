@@ -13,6 +13,10 @@ struct SchemaVideo: Codable, Hashable, Sendable {
         var nomi: [String] { [cosa, da, a, porta].compactMap { $0 } + (voci ?? []) }
     }
     var passi: [Passo]
+    /// Quello che la AI ha trovato per le parole senza oggetto (Attrezzista.swift).
+    var oggetti: [OggettoCreato]? = nil
+    /// Solo le cose, senza scritte: per farle guardare alla cieca.
+    var provino: Bool? = nil
     static let massimo = 24, lettere = 24
 
     enum Azione: String, Codable, Sendable, CaseIterable {
@@ -51,7 +55,7 @@ struct SchemaVideo: Codable, Hashable, Sendable {
         guard let P = s?.passi, (1...massimo).contains(P.count) else { return ["numero di passi"] }
         var e = P.filter { !completo($0) || $0.id.range(of: #"^p[0-9]{1,2}$"#, options: .regularExpression) == nil }.map { "passo \($0.id)" }
         if Set(P.map(\.id)).count != P.count || P.map(\.id) != parti { e.append("parti e passi diversi") }
-        return e
+        return e + OggettoCreato.guasti(s?.oggetti)
     }
 }
 

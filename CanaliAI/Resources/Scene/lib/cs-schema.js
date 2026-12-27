@@ -4,6 +4,8 @@ import { THREE, V, maglia, istanze, palla, tubo, asta, cilindro } from './scienz
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { CAMERA, STUDI, scheda } from './catalogo-base.js';
 import { scenaConOggetti } from './cs-oggetti-scene.js';
+import { OGGETTI } from './cs-oggetti.js';
+import { daModello, guastiModello } from './cs-modelli.js';
 const c01 = (x) => Math.min(1, Math.max(0, x)), lerp = (a, b, k) => a + (b - a) * k, s01 = (x) => { x = c01(x); return x * x * (3 - 2 * x); }, fase = (k, a, b) => s01((k - a) / (b - a)), molla = (x) => { x = c01(x); return x === 0 || x === 1 ? x : 1 - Math.exp(-5.5 * x) * Math.cos(9 * x); };
 /** azione -> evento del catalogo e forma. Lo stesso elenco sta in Schema.swift (una prova li confronta). */
 export const AZIONI = {
@@ -14,7 +16,7 @@ export const AZIONI = {
   allarga: ['gonfia', 'corpo'], stringe: ['stringe', 'corpo'], scalda: ['scalda', 'corpo'], raffredda: ['raffredda', 'corpo'], vibra: ['batte', 'corpo'], gira: ['orbita', 'corpo'], svanisce: ['evapora', 'corpo'], nasce: ['forma', 'corpo'],
 };
 export const ESITI = ['pari', 'primo', 'secondo', 'contrario', 'insieme', 'strada', 'su'];
-export const TETTO_PASSI = 24, LETTERE = 24;
+export const TETTO_PASSI = 24, LETTERE = 24, TETTO_OGGETTI = 24;
 export function schedaSchema(c) {
   const parti = {}; for (const p of c.schema.passi) { const q = c.parti.find((x) => x.id === p.id); parti[p.id] = { dice: q.dice, eventi: { ...CAMERA, [AZIONI[p.azione][0]]: {} }, parole: q.parole }; }
   return scheda({ dice: c.dice, parole: c.parole, tinta_su: 'la cosa che si muove o cambia', parti, ancore: [], piani: ['medio'], ambienti: { vuoto: STUDI }, non_sa: ['persone'], scheda_visiva: { semplificato: ['e\' uno schema: blocchi al posto di cose che non hanno una forma'], fonti: [], controllata: null } });
@@ -40,7 +42,7 @@ function attrezzi(ctx) {
 function palco(ctx, A, id) {
   const g = new THREE.Group(); let n = 0; const add = (m, nome, pa = g) => { m.userData.tinta = `${id}.${nome}${n++}`; pa.add(m); return m; };
   const P = { g, add, ctx, A,
-    scritta(nome, w, h, z, pa, righe) { const t = A.disegno(nome, w / h, righe), m = maglia(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, toneMapped: false, color: '#f4f4f1' }), { cast: false, riceve: false, ordine: 4 }); m.position.z = z; return add(m, 't', pa); },
+    scritta(nome, w, h, z, pa, righe) { const t = A.disegno(nome, w / h, righe), m = maglia(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, toneMapped: false, color: '#f4f4f1' }), { cast: false, riceve: false, ordine: 4 }); m.position.z = z; if (A.muto) m.material.visible = false; return add(m, 't', pa); },
     /** Blocco con nome: cornice grigia, faccia nera, scritta bianca. acceso(k) = il solo colore forte. */
     blocco(nome, w = 3.3, h = 1.1, d = 0.66, vivo = false) { const q = new THREE.Group(), uK = { value: vivo ? 1 : 0 }, b = add(maglia(new RoundedBoxGeometry(w, h, d, 4, Math.min(0.09, h * 0.16)), A.M.corpo(uK)), 'b', q), bo = Math.min(0.1, h * 0.12); if (nome !== null) { add(maglia(new RoundedBoxGeometry(w - bo * 2, h - bo * 2, 0.05, 2, 0.024), A.M.scuro()), 'f', q).position.z = d / 2 + 0.004; if (nome) q.testo = P.scritta(nome, w - bo * 2.6, h - bo * 2.6, d / 2 + 0.036, q); } g.add(q); q.corpo = b; q.w = w; q.h = h; q.d = d; q.acceso = (k) => { uK.value = k; }; q.nasce = (k) => { q.visible = k > 0.002; q.scale.setScalar(Math.max(1e-3, molla(k))); }; return q; },
     /** Tubo fra due punti che si allunga (k) e si accende (a). */
@@ -136,8 +138,10 @@ const FARE = {
 };
 
 const VISTE = { davanti: [6, 4], tre_quarti: [20, 9], fianco: [-20, 7], dietro: [-12, 12], alto: [14, 20], basso: [14, -9] };
-export function schematico(ctx, c) {
-  const g = new THREE.Group(), A = attrezzi(ctx), Q = {}; for (const [i, p] of c.schema.passi.entries()) { const P = palco(ctx, A, p.id), f = scenaConOggetti(P, p, i, c.schema.passi) || FARE[p.azione](P, { voci: [], ...p }); P.g.visible = false; g.add(P.g); Q[p.id] = { ...f, g: P.g, ev: AZIONI[p.azione][0], chiave: p.id + ' ' + AZIONI[p.azione][0] }; }
+/** Gli oggetti che la AI ha trovato o fatto per questo schema: parola -> uno dei pronti, un modello 3D libero, o una foto ritagliata (`foto` = gia' caricate, vedi cs-creato.js). */
+const creatiDi = (c, foto) => { const creati = new Map(), fabbrica = {}; for (const [i, o] of (c.schema.oggetti || []).entries()) { const id = o.simile || 'nuovo:' + i; creati.set(o.nome, id); if (o.modello) fabbrica[id] = daModello(o.modello); else if (o.foto) fabbrica[id] = foto[i]; } return { creati, fabbrica }; };
+export function schematico(ctx, c, foto = {}) {
+  const g = new THREE.Group(), A = Object.assign(attrezzi(ctx), { creati: creatiDi(c, foto), muto: c.schema.provino === true }), Q = {}; for (const [i, p] of c.schema.passi.entries()) { const P = palco(ctx, A, p.id), f = scenaConOggetti(P, p, i, c.schema.passi) || FARE[p.azione](P, { voci: [], ...p }); P.g.visible = false; g.add(P.g); Q[p.id] = { ...f, g: P.g, ev: AZIONI[p.azione][0], chiave: p.id + ' ' + AZIONI[p.azione][0] }; }
   let ora = Q[c.schema.passi[0].id]; const scatola = (p) => { const [x, y, w, h] = (Q[p] || ora).box; return new THREE.Box3(V(x - w / 2, y - h / 2, -0.45), V(x + w / 2, y + h / 2, 0.45)); };
   return {
     gruppo: g, tinte: Object.fromEntries(Object.keys(Q).map((k) => [k, [k]])), giri: [-26, 26], luci: { k: 1.25, env: 1.05 },
@@ -152,6 +156,9 @@ export const VUOLE = { viaggia: (p) => p.cosa && (p.da || p.a) || p.da && p.a, p
 export function guastiSchema(c) {
   const L = c.schema?.passi; if (!Array.isArray(L) || !L.length || L.length > TETTO_PASSI) return ['numero di passi']; const E = [], v = new Set();
   for (const p of L) if (!ID.test(p.id) || v.has(p.id) || !Object.hasOwn(AZIONI, p.azione) || !AZIONI[p.azione] || ['cosa', 'da', 'a', 'porta'].some((k) => p[k] !== undefined && !testo(p[k])) || p.voci !== undefined && (!Array.isArray(p.voci) || p.voci.length > 6 || !p.voci.every(testo)) || p.esito !== undefined && !ESITI.includes(p.esito) || p.quante !== undefined && !(Number.isInteger(p.quante) && p.quante > 1 && p.quante < 7) || !VUOLE[p.azione](p) || !c.parti.some((q) => q.id === p.id)) E.push('passo ' + p.id); else v.add(p.id);
-  if (c.parti.length !== L.length) E.push('parti e passi diversi'); return E;
+  if (c.parti.length !== L.length) E.push('parti e passi diversi');
+  const O = c.schema.oggetti; if (c.schema.provino !== undefined && typeof c.schema.provino !== 'boolean') E.push('provino'); if (O === undefined) return E; if (!Array.isArray(O) || O.length > TETTO_OGGETTI) return [...E, 'numero di oggetti'];
+  const nomi = new Set(); for (const o of O) { const modi = ['simile', 'modello', 'foto'].filter((k) => o?.[k] !== undefined); if (!testo(o?.nome) || nomi.has(o.nome) || modi.length !== 1 || o.simile !== undefined && !(typeof o.simile === 'string' && Object.hasOwn(OGGETTI, o.simile))) { E.push('oggetto ' + String(o?.nome).slice(0, 24)); continue; } nomi.add(o.nome); if (O.filter((x) => x?.modello).length > 8) { E.push('troppi modelli'); break; } if (o.modello !== undefined) for (const x of guastiModello(o.modello)) E.push(`oggetto ${o.nome}: ${x}`); }
+  return E;
 }
 void tubo;

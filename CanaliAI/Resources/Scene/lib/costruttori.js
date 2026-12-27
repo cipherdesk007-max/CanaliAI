@@ -1,4 +1,5 @@
 // L'unico elenco dei costruttori. build-scene.sh lo legge con Node e scrive catalogo.json; la pagina usa le stesse schede.
+import { datiParole } from './cs-parole.js';
 import { PIANI, LUCI, TINTE, EVENTI, spiega } from './catalogo-base.js';
 import { lastre, aereo } from './cs-lastre.js';
 import { scienza } from './cs-scienza.js';
@@ -8,7 +9,7 @@ import { terreno_a_strati_con_pali, legno } from './cs-terreno.js';
 
 export const VOCI = { lastre, aereo, superficie_che_si_increspa, terreno_a_strati_con_pali, legno, ...scienza };
 /** Contenuto senza impronta: l'impronta la calcola e la mette dentro build-scene.sh. */
-export const contenuto = () => ({ versione: 1, piani: PIANI, luci: LUCI, tinte: TINTE, eventi: EVENTI, costruttori: Object.fromEntries(Object.entries(VOCI).map(([k, v]) => [k, { ...v.scheda, spiega: spiega(v.scheda.parti) }])) });
+export const contenuto = () => ({ versione: 1, piani: PIANI, luci: LUCI, tinte: TINTE, eventi: EVENTI, costruttori: Object.fromEntries(Object.entries(VOCI).map(([k, v]) => [k, { ...v.scheda, spiega: spiega(v.scheda.parti) }])), oggetti: datiParole() });
 let C = null;
 export const catalogo = () => C || (C = JSON.parse(JSON.stringify({ impronta: typeof __IMPRONTA__ === 'undefined' ? '0000000000000000' : __IMPRONTA__, ...contenuto() }))); // eslint-disable-line no-undef
 /** Il catalogo piu' i soggetti creati apposta per una scena. Senza creati e' proprio quello di sempre. */

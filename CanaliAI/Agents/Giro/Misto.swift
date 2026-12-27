@@ -165,7 +165,8 @@ extension Giro {
         if passi.count >= SchemaVideo.massimo { passi.removeAll { !usati.contains(SchemaVideo.nome + "." + $0.id) } }
         guard passi.count < SchemaVideo.massimo, let nuovo = (1...99).map({ "p\($0)" }).first(where: { n in !passi.contains { $0.id == n } }) else { return nil }
         var p = q.passo; p.id = nuovo; passi.append(p)
-        let schema = SoggettoCreato.schema(passi), d = LettoreSchema.dice(p)
+        var schema = SoggettoCreato.schema(passi); schema.schema?.oggetti = Self.tieni(l.creati?[chiave]?.schema?.oggetti, passi)
+        let d = LettoreSchema.dice(p)
         let passo = Scena.Immagine(id: "I0", parola: q.parola, parte: SchemaVideo.nome + "." + nuovo, evento: p.azione.evento, prima: String(("prima: " + d).prefix(80)), dopo: String(d.prefix(80)), taglio: "frase",
                                    vista: .init(piano: "medio", ambiente: "vuoto", lato: ["davanti", "tre_quarti", "fianco"][passi.count % 3], mossa: "entra"))
         let w = ControlloScena.taglia(f.testo).map(ControlloScena.norma)

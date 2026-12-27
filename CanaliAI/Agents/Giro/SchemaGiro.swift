@@ -69,7 +69,10 @@ extension Giro {
         guard scelte.contains(where: { $0 != nil }) else { throw ErroreGiro.nonSo("In queste frasi non trovo niente da disegnare: ne' cose con un nome, ne' passaggi.") }
         var passi: [SchemaVideo.Passo] = [], quale: [Int?] = []
         for s in scelte { if let s, passi.count < SchemaVideo.massimo { var p = s.passo; p.id = "p\(passi.count + 1)"; quale.append(passi.count); passi.append(p) } else { quale.append(nil) } }
-        let c = SoggettoCreato.schema(passi), suoi = [c.chiave: c], cat = catalogo.con(suoi)
+        var c = SoggettoCreato.schema(passi)
+        // rifatto lo schema, gli oggetti gia' trovati per le parole rimaste non si buttano
+        c.schema?.oggetti = Self.tieni(l.creati?[SoggettoCreato.chiaveSchema]?.schema?.oggetti, passi)
+        let suoi = [c.chiave: c], cat = catalogo.con(suoi)
         let comp = Compilatore(cat, controllo: controllo, comeScritto: l.tuo == true), sog: Compilatore.Soggetti = [("schema", .init(costruttore: c.chiave, parametri: [:]))]
         l.senzaImmagine = quale.indices.filter { quale[$0] == nil }.map { "F\($0 + 1)" }
         let tagli = Self.atti(quale.map { $0 != nil })
@@ -110,6 +113,11 @@ extension Giro {
         l.dubbi = Dictionary(uniqueKeysWithValues: F.enumerated().compactMap { k, f in f.dubbio.map { ("F\(k + 1)", $0) } })
         l.note += e.note
         await log("Immagini", "schema: " + passi.map { "\($0.id) \(LettoreSchema.dice($0))" }.joined(separator: "; "))
+    }
+
+    static func tieni(_ O: [OggettoCreato]?, _ passi: [SchemaVideo.Passo]) -> [OggettoCreato]? {
+        let n = Set(passi.flatMap(\.nomi)), r = (O ?? []).filter { n.contains($0.nome) }
+        return r.isEmpty ? nil : r
     }
 
     // MARK: rifallo meglio

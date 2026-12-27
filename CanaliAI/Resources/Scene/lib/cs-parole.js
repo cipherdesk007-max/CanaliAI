@@ -17,6 +17,23 @@ export const PAROLE = {
   fiamma: 'fuoco fiamma fiamme combustione incendio', sole: 'sole', luna: 'luna', albero: 'albero alberi', foglia: 'foglia foglie', fiocco: 'neve ghiaccio fiocco fiocchi gelo', termometro: 'temperatura temperature calore febbre termometro', candela: 'candela candele', nave: 'nave navi barca barche', osso: 'osso ossa', cuore: 'cuore cuori',
   molecola: 'molecola molecole ossigeno anidride idrogeno azoto glucosio zucchero zuccheri proteina proteine', atomo: 'atomo atomi elettrone elettroni', cellula: 'cellula cellule', fulmine: 'fulmine fulmini elettricita saetta', calamita: 'calamita calamite magnete magneti',
 };
+/** Che figura e' ogni oggetto: l'elenco da cui la AI sceglie se una parola nuova e' gia' coperta (Attrezzista.swift). */
+export const DICE = {
+  telefono: 'un telefono cellulare', computer: 'un computer portatile', server: 'un armadio di server', router: 'un router con le antenne', antenna: 'un traliccio con le antenne', browser: 'una finestra di internet',
+  programma: 'una finestra con righe di codice', busta: 'una busta da lettere', pacchetto: 'un pacco di cartone', foglio: 'un foglio scritto', elenco: 'una lista con le spunte', cartella: 'una cartella per documenti',
+  archivio: 'uno schedario coi cassetti', database: 'una pila di dischi di dati', lucchetto: 'un lucchetto', chiave: 'una chiave', scudo: 'uno scudo', moneta: 'una moneta',
+  soldi: 'banconote e monete', salvadanaio: 'un salvadanaio a porcellino', banca: 'una banca con le colonne', istituzione: 'un palazzo con la cupola, come un parlamento', casa: 'una casa', fabbrica: 'una fabbrica con le ciminiere',
+  negozio: 'un negozio con la tenda', palazzo: 'un palazzo di uffici', persona: 'una persona a mezzo busto', gruppo: 'un gruppo di persone', ladro: 'un ladro mascherato al computer', cervello: 'un cervello',
+  orologio: 'un orologio da parete', calendario: 'un calendario', bilancia: 'una bilancia a due piatti', martelletto: 'un martelletto da giudice', contratto: 'un contratto firmato', libro: 'un libro',
+  lente: "una lente d'ingrandimento", ingranaggio: 'degli ingranaggi', cavo: 'un cavo di rete', nuvola: 'una nuvola', satellite: 'un satellite artificiale', foto: 'una fotografia',
+  globo: 'un mappamondo', segnaposto: 'un segnaposto da mappa', bersaglio: 'un bersaglio', lampadina: 'una lampadina', malware: 'un virus informatico', robot: 'un robot',
+  fumetto: 'una nuvoletta di dialogo', domanda: 'un punto interrogativo', catena: 'una catena', chip: 'un microchip', cifre: 'dei numeri', porta: 'una porta',
+  corona: 'una corona', spade: 'due spade incrociate', bandiera: 'una bandiera', filtro: 'un imbuto', prezzo: 'un cartellino del prezzo', allerta: 'un cartello di pericolo',
+  spesa: 'una borsa della spesa', password: 'una casella con gli asterischi', percento: 'il segno di percento', muro: 'un muro di mattoni', urna: "un'urna per votare",
+  albero: 'un albero', atomo: 'un atomo', calamita: 'una calamita', candela: 'una candela accesa', cellula: 'una cellula', cuore: 'un cuore', fiamma: 'una fiamma', fiocco: 'un fiocco di neve', foglia: 'una foglia', fulmine: 'un fulmine',
+  gemma: 'una pietra preziosa', goccia: "una goccia d'acqua", luna: 'la Luna', molecola: 'una molecola', montagna: 'una montagna', nave: 'una nave', osso: 'un osso', placca: 'due placche della crosta terrestre', roccia: 'una roccia',
+  sole: 'il Sole', termometro: 'un termometro', terreno: 'gli strati del terreno', vulcano: 'un vulcano',
+};
 const DI = {}; for (const [o, s] of Object.entries(PAROLE)) for (const w of lista(s)) DI[w] = o;
 const NAZIONI = new Set(lista('italia francia germania austria serbia russia inghilterra spagna portogallo grecia turchia polonia belgio olanda svizzera ungheria giappone cina india brasile messico canada egitto ucraina svezia norvegia danimarca finlandia irlanda'));
 /** Di che cosa si parla, visto da tutti i nomi dello schema: serve solo alle parole con piu' sensi. */
@@ -46,11 +63,13 @@ const piega = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(
 export function contesto(nomi) { const w = nomi.flatMap((n) => piega(n).split(/[^a-z0-9]+/)), R = {}; for (const k in CAMPI) R[k] = new Set(w.filter((x) => CAMPI[k].has(x))); return R; }
 /** L'oggetto che dice questo nome, o null. Comanda la prima parola ("messaggio cifrato" = messaggio); una parola dubbia vuole una conferma da un'ALTRA parola dello schema. */
 export function qualeOggetto(nome, cx = contesto([])) {
-  if (!nome) return null; const f = piega(nome).trim(), w = f.split(/[ ']+/), t = w[0]; if (CAMBIA.test(f)) return null; if (/^banca dati/.test(f)) return 'database';
+  if (!nome) return null; const suo = cx.creati?.get(nome); if (suo) return suo; // quello che la AI ha trovato o fatto apposta per questo schema
+  const f = piega(nome).trim(), w = f.split(/[ ']+/), t = w[0]; if (CAMBIA.test(f)) return null; if (/^banca dati/.test(f)) return 'database';
   // le parole verbali non sono cose: "legge i dati" comincia per "legge" ma e' un'azione
   if (w.length > 1 && /^(i|gli|le|lo|la|il|l|un|una|si|ci|non|sono|e|ha|hanno)$/.test(w[1])) return null;
   if (Object.hasOwn(DUBBIE, t)) { for (const [re, campo, o] of DUBBIE[t]) if ((!re || re.test(re.source.startsWith('^C') ? nome : f)) && (!campo || [...cx[campo]].some((x) => !w.includes(x)))) return o; return null; }
   if (NAZIONI.has(t) && w.length === 1) return 'bandiera'; const o = Object.hasOwn(DI, t) ? DI[t] : null;
   return o;
 }
-
+/** Le stesse liste come dati, per catalogo.json: Swift deve sapere quali parole non hanno un oggetto. */
+export const datiParole = () => ({ parole: DI, dubbie: Object.fromEntries(Object.entries(DUBBIE).map(([k, L]) => [k, L.map(([re, campo, oggetto]) => ({ re: re?.source, campo: campo || undefined, oggetto: oggetto || undefined }))])), campi: Object.fromEntries(Object.entries(CAMPI).map(([k, S]) => [k, [...S]])), nazioni: [...NAZIONI], cambia: CAMBIA.source, dice: DICE });

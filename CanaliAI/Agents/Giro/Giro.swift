@@ -54,6 +54,8 @@ struct Giro: Sendable {
         var creati: [String: SoggettoCreato]? = nil, creatiVisti: Bool? = nil
         /// La domanda chiede un procedimento o un'idea senza forma: le immagini sono schemi (SchemaGiro.swift), non soggetti.
         var schema: Bool? = nil
+        /// Parola dello schema -> come e' andata la ricerca del suo oggetto (Attrezzista.swift). Le parole che ci sono non si riprovano da sole.
+        var oggetti: [String: String]? = nil
         /// Soggetti del catalogo che la domanda tira dentro solo per il nome (Misto.swift): in questo video non esistono.
         var esclusi: [String]? = nil
         /// Le foto gia' viste e scartate con "Rifallo" (pagina dell'archivio).

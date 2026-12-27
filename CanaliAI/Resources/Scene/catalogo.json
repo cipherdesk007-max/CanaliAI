@@ -1,6 +1,6 @@
 {
  "versione": 1,
- "impronta": "83c56878f3427859",
+ "impronta": "5a8083705b77ffe7",
  "piani": {
   "intero": {
    "copre": 0.25
@@ -9240,6 +9240,1253 @@
     "controllata": "2026-12-27"
    },
    "spiega": true
+  }
+ },
+ "oggetti": {
+  "parole": {
+   "telefono": "telefono",
+   "telefoni": "telefono",
+   "cellulare": "telefono",
+   "cellulari": "telefono",
+   "smartphone": "telefono",
+   "telefonino": "telefono",
+   "telefonini": "telefono",
+   "computer": "computer",
+   "pc": "computer",
+   "portatile": "computer",
+   "portatili": "computer",
+   "laptop": "computer",
+   "schermo": "computer",
+   "schermi": "computer",
+   "monitor": "computer",
+   "server": "server",
+   "datacenter": "server",
+   "router": "router",
+   "modem": "router",
+   "antenna": "antenna",
+   "antenne": "antenna",
+   "ripetitore": "antenna",
+   "ripetitori": "antenna",
+   "browser": "browser",
+   "sito": "browser",
+   "siti": "browser",
+   "website": "browser",
+   "homepage": "browser",
+   "software": "programma",
+   "app": "programma",
+   "applicazione": "programma",
+   "applicazioni": "programma",
+   "algoritmo": "programma",
+   "algoritmi": "programma",
+   "messaggio": "busta",
+   "messaggi": "busta",
+   "lettera": "busta",
+   "lettere": "busta",
+   "email": "busta",
+   "mail": "busta",
+   "posta": "busta",
+   "busta": "busta",
+   "buste": "busta",
+   "sms": "busta",
+   "notifica": "busta",
+   "notifiche": "busta",
+   "invito": "busta",
+   "inviti": "busta",
+   "pacchetto": "pacchetto",
+   "pacchetti": "pacchetto",
+   "pacco": "pacchetto",
+   "pacchi": "pacchetto",
+   "scatola": "pacchetto",
+   "scatole": "pacchetto",
+   "merce": "pacchetto",
+   "merci": "pacchetto",
+   "spedizione": "pacchetto",
+   "spedizioni": "pacchetto",
+   "foglio": "foglio",
+   "fogli": "foglio",
+   "documento": "foglio",
+   "documenti": "foglio",
+   "pagina": "foglio",
+   "pagine": "foglio",
+   "testo": "foglio",
+   "testi": "foglio",
+   "modulo": "foglio",
+   "moduli": "foglio",
+   "file": "foglio",
+   "articolo": "foglio",
+   "articoli": "foglio",
+   "proposta": "foglio",
+   "proposte": "foglio",
+   "lettura": "foglio",
+   "elenco": "elenco",
+   "elenchi": "elenco",
+   "lista": "elenco",
+   "liste": "elenco",
+   "classifica": "elenco",
+   "classifiche": "elenco",
+   "istruzioni": "elenco",
+   "risultati": "elenco",
+   "compito": "elenco",
+   "compiti": "elenco",
+   "indice": "elenco",
+   "indici": "elenco",
+   "cartella": "cartella",
+   "cartelle": "cartella",
+   "archivio": "archivio",
+   "archivi": "archivio",
+   "schedario": "archivio",
+   "schedari": "archivio",
+   "database": "database",
+   "lucchetto": "lucchetto",
+   "lucchetti": "lucchetto",
+   "sicurezza": "lucchetto",
+   "crittografia": "lucchetto",
+   "chiave": "chiave",
+   "chiavi": "chiave",
+   "scudo": "scudo",
+   "scudi": "scudo",
+   "antivirus": "scudo",
+   "protezione": "scudo",
+   "protezioni": "scudo",
+   "difesa": "scudo",
+   "difese": "scudo",
+   "moneta": "moneta",
+   "monete": "moneta",
+   "spicciolo": "moneta",
+   "spiccioli": "moneta",
+   "centesimi": "moneta",
+   "soldi": "soldi",
+   "denaro": "soldi",
+   "banconota": "soldi",
+   "banconote": "soldi",
+   "contanti": "soldi",
+   "stipendio": "soldi",
+   "stipendi": "soldi",
+   "salario": "soldi",
+   "salari": "soldi",
+   "euro": "soldi",
+   "prestito": "soldi",
+   "prestiti": "soldi",
+   "pagamento": "soldi",
+   "pagamenti": "soldi",
+   "guadagno": "soldi",
+   "guadagni": "soldi",
+   "debito": "soldi",
+   "debiti": "soldi",
+   "credito": "soldi",
+   "somma": "soldi",
+   "salvadanaio": "salvadanaio",
+   "salvadanai": "salvadanaio",
+   "risparmio": "salvadanaio",
+   "risparmi": "salvadanaio",
+   "banca": "banca",
+   "banche": "banca",
+   "parlamento": "istituzione",
+   "senato": "istituzione",
+   "tribunale": "istituzione",
+   "tribunali": "istituzione",
+   "governo": "istituzione",
+   "governi": "istituzione",
+   "ministero": "istituzione",
+   "ministeri": "istituzione",
+   "casa": "casa",
+   "case": "casa",
+   "abitazione": "casa",
+   "abitazioni": "casa",
+   "fabbrica": "fabbrica",
+   "fabbriche": "fabbrica",
+   "industria": "fabbrica",
+   "industrie": "fabbrica",
+   "stabilimento": "fabbrica",
+   "negozio": "negozio",
+   "negozi": "negozio",
+   "bottega": "negozio",
+   "supermercato": "negozio",
+   "supermercati": "negozio",
+   "azienda": "palazzo",
+   "aziende": "palazzo",
+   "impresa": "palazzo",
+   "imprese": "palazzo",
+   "ufficio": "palazzo",
+   "uffici": "palazzo",
+   "grattacielo": "palazzo",
+   "citta": "palazzo",
+   "societa": "palazzo",
+   "assicurazione": "palazzo",
+   "persona": "persona",
+   "uomo": "persona",
+   "donna": "persona",
+   "cliente": "persona",
+   "utente": "persona",
+   "amico": "persona",
+   "amica": "persona",
+   "mittente": "persona",
+   "destinatario": "persona",
+   "cittadino": "persona",
+   "presidente": "persona",
+   "giudice": "persona",
+   "avvocato": "persona",
+   "medico": "persona",
+   "padrone": "persona",
+   "proprietario": "persona",
+   "visitatore": "persona",
+   "re": "persona",
+   "venditore": "persona",
+   "compratore": "persona",
+   "lavoratore": "persona",
+   "imprenditore": "persona",
+   "testimone": "persona",
+   "imputato": "persona",
+   "erede": "persona",
+   "persone": "gruppo",
+   "uomini": "gruppo",
+   "donne": "gruppo",
+   "clienti": "gruppo",
+   "utenti": "gruppo",
+   "amici": "gruppo",
+   "cittadini": "gruppo",
+   "popolo": "gruppo",
+   "popoli": "gruppo",
+   "deputati": "gruppo",
+   "senatori": "gruppo",
+   "elettori": "gruppo",
+   "visitatori": "gruppo",
+   "contatti": "gruppo",
+   "famiglia": "gruppo",
+   "famiglie": "gruppo",
+   "giudici": "gruppo",
+   "avvocati": "gruppo",
+   "investitori": "gruppo",
+   "logici": "gruppo",
+   "lavoratori": "gruppo",
+   "abitanti": "gruppo",
+   "alleati": "gruppo",
+   "gente": "gruppo",
+   "folla": "gruppo",
+   "venditori": "gruppo",
+   "compratori": "gruppo",
+   "creditori": "gruppo",
+   "testimoni": "gruppo",
+   "imputati": "gruppo",
+   "eredi": "gruppo",
+   "hacker": "ladro",
+   "attaccante": "ladro",
+   "attaccanti": "ladro",
+   "truffatore": "ladro",
+   "truffatori": "ladro",
+   "cervello": "cervello",
+   "cervelli": "cervello",
+   "mente": "cervello",
+   "orologio": "orologio",
+   "orologi": "orologio",
+   "calendario": "calendario",
+   "calendari": "calendario",
+   "scadenza": "calendario",
+   "scadenze": "calendario",
+   "data": "calendario",
+   "bilancia": "bilancia",
+   "bilance": "bilancia",
+   "giustizia": "bilancia",
+   "equilibrio": "bilancia",
+   "martelletto": "martelletto",
+   "sentenza": "martelletto",
+   "sentenze": "martelletto",
+   "verdetto": "martelletto",
+   "contratto": "contratto",
+   "contratti": "contratto",
+   "accordo": "contratto",
+   "accordi": "contratto",
+   "firma": "contratto",
+   "firme": "contratto",
+   "trattato": "contratto",
+   "trattati": "contratto",
+   "polizza": "contratto",
+   "polizze": "contratto",
+   "legge": "contratto",
+   "leggi": "contratto",
+   "decreto": "contratto",
+   "decreti": "contratto",
+   "norma": "contratto",
+   "norme": "contratto",
+   "libro": "libro",
+   "libri": "libro",
+   "dizionario": "libro",
+   "dizionari": "libro",
+   "costituzione": "libro",
+   "enciclopedia": "libro",
+   "registro": "libro",
+   "registri": "libro",
+   "manuale": "libro",
+   "manuali": "libro",
+   "vocabolario": "libro",
+   "lente": "lente",
+   "ricerca": "lente",
+   "ricerche": "lente",
+   "ingranaggio": "ingranaggio",
+   "ingranaggi": "ingranaggio",
+   "meccanismo": "ingranaggio",
+   "meccanismi": "ingranaggio",
+   "cavo": "cavo",
+   "cavi": "cavo",
+   "nuvola": "nuvola",
+   "nuvole": "nuvola",
+   "cloud": "nuvola",
+   "nube": "nuvola",
+   "nubi": "nuvola",
+   "satellite": "satellite",
+   "satelliti": "satellite",
+   "foto": "foto",
+   "fotografia": "foto",
+   "fotografie": "foto",
+   "immagine": "foto",
+   "immagini": "foto",
+   "mondo": "globo",
+   "internet": "globo",
+   "web": "globo",
+   "globo": "globo",
+   "mappamondo": "globo",
+   "pianeta": "globo",
+   "indirizzo": "segnaposto",
+   "indirizzi": "segnaposto",
+   "destinazione": "segnaposto",
+   "destinazioni": "segnaposto",
+   "posizione": "segnaposto",
+   "bersaglio": "bersaglio",
+   "bersagli": "bersaglio",
+   "obiettivo": "bersaglio",
+   "obiettivi": "bersaglio",
+   "lampadina": "lampadina",
+   "lampadine": "lampadina",
+   "idea": "lampadina",
+   "idee": "lampadina",
+   "intuizione": "lampadina",
+   "invenzione": "lampadina",
+   "malware": "malware",
+   "robot": "robot",
+   "chatbot": "robot",
+   "parola": "fumetto",
+   "parole": "fumetto",
+   "frase": "fumetto",
+   "frasi": "fumetto",
+   "discorso": "fumetto",
+   "discorsi": "fumetto",
+   "risposta": "fumetto",
+   "risposte": "fumetto",
+   "conversazione": "fumetto",
+   "catena": "catena",
+   "catene": "catena",
+   "blockchain": "catena",
+   "chip": "chip",
+   "processore": "chip",
+   "processori": "chip",
+   "microchip": "chip",
+   "cache": "chip",
+   "dati": "cifre",
+   "dato": "cifre",
+   "numeri": "cifre",
+   "numero": "cifre",
+   "cifre": "cifre",
+   "cifra": "cifre",
+   "bit": "cifre",
+   "accesso": "porta",
+   "accessi": "porta",
+   "ingresso": "porta",
+   "ingressi": "porta",
+   "impero": "corona",
+   "imperi": "corona",
+   "imperatore": "corona",
+   "imperatori": "corona",
+   "trono": "corona",
+   "troni": "corona",
+   "regno": "corona",
+   "regni": "corona",
+   "guerra": "spade",
+   "guerre": "spade",
+   "battaglia": "spade",
+   "battaglie": "spade",
+   "filtro": "filtro",
+   "filtri": "filtro",
+   "imbuto": "filtro",
+   "prezzo": "prezzo",
+   "prezzi": "prezzo",
+   "costo": "prezzo",
+   "costi": "prezzo",
+   "errore": "allerta",
+   "errori": "allerta",
+   "pericolo": "allerta",
+   "pericoli": "allerta",
+   "rischio": "allerta",
+   "rischi": "allerta",
+   "incidente": "allerta",
+   "incidenti": "allerta",
+   "allarme": "allerta",
+   "prodotto": "spesa",
+   "prodotti": "spesa",
+   "acquisto": "spesa",
+   "acquisti": "spesa",
+   "password": "password",
+   "pin": "password",
+   "tassi": "percento",
+   "inflazione": "percento",
+   "tasse": "percento",
+   "imposta": "percento",
+   "imposte": "percento",
+   "iva": "percento",
+   "muro": "muro",
+   "mura": "muro",
+   "confine": "muro",
+   "confini": "muro",
+   "barriera": "muro",
+   "barriere": "muro",
+   "firewall": "muro",
+   "voto": "urna",
+   "voti": "urna",
+   "elezione": "urna",
+   "elezioni": "urna",
+   "referendum": "urna",
+   "urna": "urna",
+   "roccia": "roccia",
+   "rocce": "roccia",
+   "sasso": "roccia",
+   "sassi": "roccia",
+   "pietra": "roccia",
+   "pietre": "roccia",
+   "masso": "roccia",
+   "massi": "roccia",
+   "minerale": "roccia",
+   "minerali": "roccia",
+   "meteorite": "roccia",
+   "meteoriti": "roccia",
+   "asteroide": "roccia",
+   "asteroidi": "roccia",
+   "diamante": "gemma",
+   "diamanti": "gemma",
+   "cristallo": "gemma",
+   "cristalli": "gemma",
+   "gemma": "gemma",
+   "gemme": "gemma",
+   "acqua": "goccia",
+   "goccia": "goccia",
+   "gocce": "goccia",
+   "liquido": "goccia",
+   "liquidi": "goccia",
+   "pioggia": "goccia",
+   "sangue": "goccia",
+   "sudore": "goccia",
+   "umidita": "goccia",
+   "terreno": "terreno",
+   "terreni": "terreno",
+   "suolo": "terreno",
+   "faglia": "placca",
+   "faglie": "placca",
+   "terremoto": "placca",
+   "terremoti": "placca",
+   "sisma": "placca",
+   "sismi": "placca",
+   "montagna": "montagna",
+   "montagne": "montagna",
+   "monte": "montagna",
+   "monti": "montagna",
+   "vulcano": "vulcano",
+   "vulcani": "vulcano",
+   "fuoco": "fiamma",
+   "fiamma": "fiamma",
+   "fiamme": "fiamma",
+   "combustione": "fiamma",
+   "incendio": "fiamma",
+   "sole": "sole",
+   "luna": "luna",
+   "albero": "albero",
+   "alberi": "albero",
+   "foglia": "foglia",
+   "foglie": "foglia",
+   "neve": "fiocco",
+   "ghiaccio": "fiocco",
+   "fiocco": "fiocco",
+   "fiocchi": "fiocco",
+   "gelo": "fiocco",
+   "temperatura": "termometro",
+   "temperature": "termometro",
+   "calore": "termometro",
+   "febbre": "termometro",
+   "termometro": "termometro",
+   "candela": "candela",
+   "candele": "candela",
+   "nave": "nave",
+   "navi": "nave",
+   "barca": "nave",
+   "barche": "nave",
+   "osso": "osso",
+   "ossa": "osso",
+   "cuore": "cuore",
+   "cuori": "cuore",
+   "molecola": "molecola",
+   "molecole": "molecola",
+   "ossigeno": "molecola",
+   "anidride": "molecola",
+   "idrogeno": "molecola",
+   "azoto": "molecola",
+   "glucosio": "molecola",
+   "zucchero": "molecola",
+   "zuccheri": "molecola",
+   "proteina": "molecola",
+   "proteine": "molecola",
+   "atomo": "atomo",
+   "atomi": "atomo",
+   "elettrone": "atomo",
+   "elettroni": "atomo",
+   "cellula": "cellula",
+   "cellule": "cellula",
+   "fulmine": "fulmine",
+   "fulmini": "fulmine",
+   "elettricita": "fulmine",
+   "saetta": "fulmine",
+   "calamita": "calamita",
+   "calamite": "calamita",
+   "magnete": "calamita",
+   "magneti": "calamita"
+  },
+  "dubbie": {
+   "virus": [
+    {
+     "re": "informatic",
+     "oggetto": "malware"
+    },
+    {
+     "campo": "informatica",
+     "oggetto": "malware"
+    }
+   ],
+   "rete": [
+    {
+     "re": "informatic|internet|di computer",
+     "oggetto": "globo"
+    },
+    {
+     "campo": "informatica",
+     "oggetto": "globo"
+    }
+   ],
+   "codice": [
+    {
+     "re": "civile|penale|strada",
+     "oggetto": "libro"
+    },
+    {
+     "re": "segret|cifrat|numeric|binari",
+     "oggetto": "cifre"
+    },
+    {
+     "campo": "informatica",
+     "oggetto": "cifre"
+    }
+   ],
+   "codici": [
+    {
+     "campo": "informatica",
+     "oggetto": "cifre"
+    }
+   ],
+   "memoria": [
+    {
+     "campo": "informatica",
+     "oggetto": "chip"
+    }
+   ],
+   "memorie": [
+    {
+     "campo": "informatica",
+     "oggetto": "chip"
+    }
+   ],
+   "programma": [
+    {
+     "campo": "informatica",
+     "oggetto": "programma"
+    }
+   ],
+   "programmi": [
+    {
+     "campo": "informatica",
+     "oggetto": "programma"
+    }
+   ],
+   "motore": [
+    {
+     "re": "^motore di ricerca",
+     "oggetto": "lente"
+    },
+    {
+     "re": "^motore$",
+     "campo": "informatica",
+     "oggetto": "lente"
+    }
+   ],
+   "camera": [
+    {
+     "re": "^Camera( dei deputati)?$",
+     "campo": "leggi",
+     "oggetto": "istituzione"
+    }
+   ],
+   "fondo": [
+    {
+     "re": "comune|pensione|risparmio",
+     "oggetto": "salvadanaio"
+    },
+    {
+     "campo": "soldi",
+     "oggetto": "salvadanaio"
+    }
+   ],
+   "cassa": [
+    {
+     "re": "comune",
+     "oggetto": "salvadanaio"
+    }
+   ],
+   "compagnia": [
+    {
+     "re": "assicurat",
+     "oggetto": "palazzo"
+    },
+    {
+     "campo": "soldi",
+     "oggetto": "palazzo"
+    }
+   ],
+   "domanda": [
+    {
+     "campo": "informatica",
+     "oggetto": "domanda"
+    }
+   ],
+   "domande": [
+    {
+     "campo": "informatica",
+     "oggetto": "domanda"
+    }
+   ],
+   "richiesta": [
+    {
+     "campo": "informatica",
+     "oggetto": "busta"
+    }
+   ],
+   "richieste": [
+    {
+     "campo": "informatica",
+     "oggetto": "busta"
+    }
+   ],
+   "allegato": [
+    {
+     "campo": "informatica",
+     "oggetto": "foglio"
+    }
+   ],
+   "finestra": [
+    {
+     "re": "browser",
+     "oggetto": "browser"
+    }
+   ],
+   "tasso": [
+    {
+     "re": "interesse|inflazione|cambio",
+     "oggetto": "percento"
+    },
+    {
+     "campo": "soldi",
+     "oggetto": "percento"
+    }
+   ],
+   "interessi": [
+    {
+     "campo": "soldi",
+     "oggetto": "percento"
+    }
+   ],
+   "spesa": [
+    {
+     "campo": "soldi",
+     "oggetto": "spesa"
+    }
+   ],
+   "spese": [
+    {
+     "campo": "soldi",
+     "oggetto": "soldi"
+    }
+   ],
+   "porta": [
+    {
+     "re": "^porta (?!di|a|logic)",
+     "oggetto": "porta"
+    }
+   ],
+   "segnale": [
+    {
+     "re": "radio|bluetooth",
+     "oggetto": "antenna"
+    }
+   ],
+   "macchina": [],
+   "banco": [],
+   "borsa": [],
+   "carta": [],
+   "stato": [],
+   "dispositivi": [
+    {
+     "campo": "informatica",
+     "oggetto": "telefono"
+    }
+   ],
+   "dispositivo": [
+    {
+     "campo": "informatica",
+     "oggetto": "telefono"
+    }
+   ],
+   "apparecchi": [
+    {
+     "campo": "informatica",
+     "oggetto": "telefono"
+    }
+   ],
+   "posta": [
+    {
+     "re": "elettronica",
+     "oggetto": "busta"
+    }
+   ],
+   "legge": [
+    {
+     "re": "fisic|natur|di (?!bilancio|stabil)"
+    },
+    {
+     "oggetto": "contratto"
+    }
+   ],
+   "ladro": [
+    {
+     "campo": "informatica",
+     "oggetto": "ladro"
+    },
+    {
+     "campo": "soldi",
+     "oggetto": "ladro"
+    }
+   ],
+   "ladri": [
+    {
+     "campo": "informatica",
+     "oggetto": "ladro"
+    },
+    {
+     "campo": "soldi",
+     "oggetto": "ladro"
+    }
+   ],
+   "intruso": [
+    {
+     "campo": "informatica",
+     "oggetto": "ladro"
+    }
+   ],
+   "spia": [
+    {
+     "campo": "informatica",
+     "oggetto": "ladro"
+    }
+   ],
+   "collegamento": [
+    {
+     "re": "di rete|elettric|in fibra",
+     "oggetto": "cavo"
+    },
+    {
+     "campo": "rete",
+     "oggetto": "cavo"
+    }
+   ],
+   "collegamenti": [
+    {
+     "re": "di rete|elettric|in fibra",
+     "oggetto": "cavo"
+    },
+    {
+     "campo": "rete",
+     "oggetto": "cavo"
+    }
+   ],
+   "lettera": [
+    {
+     "re": "d'amore|raccomandata|commerciale|di (?:un|una|mio|mia)",
+     "oggetto": "busta"
+    }
+   ],
+   "lettere": [
+    {
+     "re": "d'amore|raccomandate|commerciali",
+     "oggetto": "busta"
+    }
+   ],
+   "indice": [
+    {
+     "re": "^indice$",
+     "campo": "informatica",
+     "oggetto": "elenco"
+    }
+   ],
+   "indici": [
+    {
+     "re": "^indici$",
+     "campo": "informatica",
+     "oggetto": "elenco"
+    }
+   ],
+   "costituzione": [
+    {
+     "re": "^Costituzione",
+     "oggetto": "libro"
+    },
+    {
+     "campo": "leggi",
+     "oggetto": "libro"
+    }
+   ],
+   "accordo": [
+    {
+     "re": "commercial|di pace|scritto",
+     "oggetto": "contratto"
+    },
+    {
+     "campo": "soldi",
+     "oggetto": "contratto"
+    },
+    {
+     "campo": "leggi",
+     "oggetto": "contratto"
+    }
+   ],
+   "spie": [
+    {
+     "campo": "informatica",
+     "oggetto": "ladro"
+    }
+   ],
+   "reti": [
+    {
+     "campo": "informatica",
+     "oggetto": "globo"
+    }
+   ],
+   "placca": [
+    {
+     "re": "tettonic",
+     "oggetto": "placca"
+    },
+    {
+     "campo": "terra",
+     "oggetto": "placca"
+    }
+   ],
+   "placche": [
+    {
+     "re": "tettonic",
+     "oggetto": "placca"
+    },
+    {
+     "campo": "terra",
+     "oggetto": "placca"
+    }
+   ],
+   "crosta": [
+    {
+     "re": "terrestre",
+     "oggetto": "terreno"
+    },
+    {
+     "campo": "terra",
+     "oggetto": "terreno"
+    }
+   ],
+   "superficie": [
+    {
+     "re": "acqua|mare|pelle|foglia|lago"
+    },
+    {
+     "re": "terrestre|della terra",
+     "oggetto": "terreno"
+    },
+    {
+     "campo": "terra",
+     "oggetto": "terreno"
+    }
+   ],
+   "zucchero": [
+    {
+     "re": "sangue|glucosio",
+     "oggetto": "molecola"
+    }
+   ],
+   "zuccheri": [],
+   "sole": [
+    {
+     "re": "^sole$",
+     "oggetto": "sole"
+    }
+   ],
+   "monte": [],
+   "monti": [],
+   "osso": [
+    {
+     "re": "^osso( di| della| lungo|$)",
+     "oggetto": "osso"
+    }
+   ],
+   "servizio": [],
+   "modello": [],
+   "campo": [],
+   "piano": [],
+   "titolo": [],
+   "titoli": [],
+   "processo": [
+    {
+     "re": "tribunale|penale|civile",
+     "oggetto": "bilancia"
+    },
+    {
+     "campo": "leggi",
+     "oggetto": "bilancia"
+    }
+   ],
+   "corte": [
+    {
+     "re": "costituzionale|cassazione",
+     "oggetto": "istituzione"
+    }
+   ],
+   "blocco": [],
+   "pianeta": [],
+   "comune": [],
+   "lettura": [],
+   "proposta": [
+    {
+     "re": "di legge",
+     "oggetto": "foglio"
+    }
+   ],
+   "nodo": [],
+   "valore": [
+    {
+     "re": "soldi|denaro|moneta|euro",
+     "oggetto": "soldi"
+    }
+   ],
+   "elettori": [
+    {
+     "oggetto": "gruppo"
+    }
+   ],
+   "pin": [
+    {
+     "campo": "informatica",
+     "oggetto": "password"
+    }
+   ],
+   "re": [],
+   "mente": [],
+   "data": [],
+   "posizione": [],
+   "articolo": [],
+   "modulo": [],
+   "societa": [
+    {
+     "campo": "soldi",
+     "oggetto": "palazzo"
+    }
+   ],
+   "somma": [
+    {
+     "campo": "soldi",
+     "oggetto": "soldi"
+    }
+   ],
+   "credito": [
+    {
+     "campo": "soldi",
+     "oggetto": "soldi"
+    }
+   ],
+   "firma": [
+    {
+     "oggetto": "contratto"
+    }
+   ],
+   "numero": [
+    {
+     "oggetto": "cifre"
+    }
+   ],
+   "chiave": [
+    {
+     "re": "^chiave( segreta| privata| pubblica| di casa| digitale)?$",
+     "oggetto": "chiave"
+    }
+   ],
+   "chiavi": [
+    {
+     "re": "^chiavi( segrete| private| pubbliche| di casa)?$",
+     "oggetto": "chiave"
+    }
+   ],
+   "nuvola": [
+    {
+     "re": "^nuvola$",
+     "oggetto": "nuvola"
+    }
+   ]
+  },
+  "campi": {
+   "terra": [
+    "terremoto",
+    "terremoti",
+    "faglia",
+    "faglie",
+    "crosta",
+    "placca",
+    "placche",
+    "tettonica",
+    "tettoniche",
+    "mantello",
+    "vulcano",
+    "vulcani",
+    "sisma",
+    "roccia",
+    "rocce",
+    "magma",
+    "lava",
+    "erosione",
+    "minerale",
+    "minerali",
+    "terreno",
+    "suolo"
+   ],
+   "rete": [
+    "router",
+    "modem",
+    "pacchetto",
+    "pacchetti",
+    "antenna",
+    "nodo",
+    "nodi",
+    "cavo",
+    "cavi"
+   ],
+   "informatica": [
+    "computer",
+    "server",
+    "browser",
+    "file",
+    "software",
+    "programma",
+    "antivirus",
+    "internet",
+    "dns",
+    "router",
+    "password",
+    "utente",
+    "utenti",
+    "sito",
+    "siti",
+    "web",
+    "pacchetti",
+    "malware",
+    "email",
+    "allegato",
+    "hacker",
+    "app",
+    "database",
+    "telefono",
+    "bit",
+    "algoritmo",
+    "cache",
+    "memoria",
+    "chip",
+    "dati",
+    "bluetooth",
+    "informatico",
+    "informatica",
+    "online",
+    "digitale"
+   ],
+   "soldi": [
+    "soldi",
+    "denaro",
+    "banca",
+    "banche",
+    "prezzi",
+    "prezzo",
+    "stipendi",
+    "stipendio",
+    "inflazione",
+    "tassi",
+    "mutuo",
+    "prestito",
+    "prestiti",
+    "euro",
+    "mercato",
+    "assicurazione",
+    "polizza",
+    "cliente",
+    "clienti",
+    "spese",
+    "guadagno",
+    "somma",
+    "interessi",
+    "pagamento"
+   ],
+   "leggi": [
+    "legge",
+    "leggi",
+    "senato",
+    "parlamento",
+    "deputati",
+    "costituzione",
+    "decreto",
+    "senatori",
+    "repubblica",
+    "giudice",
+    "tribunale",
+    "governo",
+    "avvocato",
+    "imputato",
+    "sentenza"
+   ]
+  },
+  "nazioni": [
+   "italia",
+   "francia",
+   "germania",
+   "austria",
+   "serbia",
+   "russia",
+   "inghilterra",
+   "spagna",
+   "portogallo",
+   "grecia",
+   "turchia",
+   "polonia",
+   "belgio",
+   "olanda",
+   "svizzera",
+   "ungheria",
+   "giappone",
+   "cina",
+   "india",
+   "brasile",
+   "messico",
+   "canada",
+   "egitto",
+   "ucraina",
+   "svezia",
+   "norvegia",
+   "danimarca",
+   "finlandia",
+   "irlanda"
+  ],
+  "cambia": "^(sito|siti) (archeolog|storic|di )|^letter[ae] (dell'alfabeto|maiuscol|minuscol)|^caten[ae] (montuos|aliment|di montagn|di negozi)|^cas[ae] (editric|discograf|automobil)|^lent[ei] a contatto|^cervello elettronico|^mondo del|^libr[oi] paga|^muro del suono|^satellit[ei] natural|^documento storico|^satellite di giove|^ricerca scientific|^scud[oi] termic|^battaglia naval|^parol[ae] chiave|^porta logica|^file indiana|^scala|^corona solare|^caten[ae] di montaggio|^regn[oi] (animale|vegetale|minerale)|^cartell[ae] clinic|^indirizzo (di studi|politic)|^cors[ao]|^prodott[oi] (di|scalare|vettoriale)|^foto di gruppo|^pagin[ae] di storia|^cellul[ae] (solar|fotovolt|telefon)|^cuore (dell|del|di )|^fuoco amico|^sangue freddo|^acqua di colonia",
+  "dice": {
+   "telefono": "un telefono cellulare",
+   "computer": "un computer portatile",
+   "server": "un armadio di server",
+   "router": "un router con le antenne",
+   "antenna": "un traliccio con le antenne",
+   "browser": "una finestra di internet",
+   "programma": "una finestra con righe di codice",
+   "busta": "una busta da lettere",
+   "pacchetto": "un pacco di cartone",
+   "foglio": "un foglio scritto",
+   "elenco": "una lista con le spunte",
+   "cartella": "una cartella per documenti",
+   "archivio": "uno schedario coi cassetti",
+   "database": "una pila di dischi di dati",
+   "lucchetto": "un lucchetto",
+   "chiave": "una chiave",
+   "scudo": "uno scudo",
+   "moneta": "una moneta",
+   "soldi": "banconote e monete",
+   "salvadanaio": "un salvadanaio a porcellino",
+   "banca": "una banca con le colonne",
+   "istituzione": "un palazzo con la cupola, come un parlamento",
+   "casa": "una casa",
+   "fabbrica": "una fabbrica con le ciminiere",
+   "negozio": "un negozio con la tenda",
+   "palazzo": "un palazzo di uffici",
+   "persona": "una persona a mezzo busto",
+   "gruppo": "un gruppo di persone",
+   "ladro": "un ladro mascherato al computer",
+   "cervello": "un cervello",
+   "orologio": "un orologio da parete",
+   "calendario": "un calendario",
+   "bilancia": "una bilancia a due piatti",
+   "martelletto": "un martelletto da giudice",
+   "contratto": "un contratto firmato",
+   "libro": "un libro",
+   "lente": "una lente d'ingrandimento",
+   "ingranaggio": "degli ingranaggi",
+   "cavo": "un cavo di rete",
+   "nuvola": "una nuvola",
+   "satellite": "un satellite artificiale",
+   "foto": "una fotografia",
+   "globo": "un mappamondo",
+   "segnaposto": "un segnaposto da mappa",
+   "bersaglio": "un bersaglio",
+   "lampadina": "una lampadina",
+   "malware": "un virus informatico",
+   "robot": "un robot",
+   "fumetto": "una nuvoletta di dialogo",
+   "domanda": "un punto interrogativo",
+   "catena": "una catena",
+   "chip": "un microchip",
+   "cifre": "dei numeri",
+   "porta": "una porta",
+   "corona": "una corona",
+   "spade": "due spade incrociate",
+   "bandiera": "una bandiera",
+   "filtro": "un imbuto",
+   "prezzo": "un cartellino del prezzo",
+   "allerta": "un cartello di pericolo",
+   "spesa": "una borsa della spesa",
+   "password": "una casella con gli asterischi",
+   "percento": "il segno di percento",
+   "muro": "un muro di mattoni",
+   "urna": "un'urna per votare",
+   "albero": "un albero",
+   "atomo": "un atomo",
+   "calamita": "una calamita",
+   "candela": "una candela accesa",
+   "cellula": "una cellula",
+   "cuore": "un cuore",
+   "fiamma": "una fiamma",
+   "fiocco": "un fiocco di neve",
+   "foglia": "una foglia",
+   "fulmine": "un fulmine",
+   "gemma": "una pietra preziosa",
+   "goccia": "una goccia d'acqua",
+   "luna": "la Luna",
+   "molecola": "una molecola",
+   "montagna": "una montagna",
+   "nave": "una nave",
+   "osso": "un osso",
+   "placca": "due placche della crosta terrestre",
+   "roccia": "una roccia",
+   "sole": "il Sole",
+   "termometro": "un termometro",
+   "terreno": "gli strati del terreno",
+   "vulcano": "un vulcano"
   }
  }
 }

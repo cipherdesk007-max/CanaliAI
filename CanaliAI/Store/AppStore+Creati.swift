@@ -69,7 +69,7 @@ extension AppStore {
     func approvaCreati(_ id: UUID) {
         guard busy == nil, let c = cartellaGiro(id), var l = c.lavoro else { return }
         l.creatiVisti = true
-        do { try c.salva(l); for s in l.creatiUsati where s.via != .schema { try libreriaCreati.salva(s) } } catch { SchedeGiro.shared.avviso[id] = error.localizedDescription }
+        do { try c.salva(l); for s in l.creatiUsati where s.via != .schema { try libreriaCreati.salva(s) }; for o in l.oggettiFatti where o.nuovo { try libreriaOggetti.salva(o) } } catch { SchedeGiro.shared.avviso[id] = error.localizedDescription }
         modifica(id) { $0.creato = nil }
         SchedeGiro.shared.giro += 1
     }
