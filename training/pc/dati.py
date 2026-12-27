@@ -25,7 +25,7 @@ IDEE = ["Niente luci al neon: colori naturali e realistici.", "Frasi ancora più
         "Non iniziare mai con \"Lo sapevi che\".", "Dai del tu a chi guarda.", "Almeno un numero concreto in ogni video."]
 
 TIPI = [("sceneggiatore", "copioni"), ("regista", "regie"), ("stratega", "idee"), ("critico", "critiche"),
-        ("che spiegano le cose bene", "scalette"), ("divulgativi. Scrivi", "capitoli"), ("assistente dell'app", "chat"),
+        ("che spiegano le cose bene", "scalette"), ("divulgativi. Scrivi", "capitoli"), ("assistente dell'app", "chat"), ("sei l'AI dell'app", "chat"),
         ("crescita di canali", "marchio del canale"), ("analista", "analisi")]
 
 

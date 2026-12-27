@@ -3,6 +3,7 @@ import Foundation
 
 /// Frasi che piu' riconoscitori potrebbero prendersi: chi risponde dev'essere uno solo, quello dell'ultima cosa detta dall'app in QUELLA conversazione.
 @MainActor func incroci() async {
+    prova("la chat si riconosce: le regole della chat valgono", ChatBrain.system(state: "").contains(MotoreLibero.segno))
     let chat = ChatStore.shared, g = Gestione.shared, L = LavoriStore.shared, B = AgentBrowser.shared
     let store = AppStore(); store.lento = 5
     func dico(_ s: String) async -> String { await scrivo(s, store) }
