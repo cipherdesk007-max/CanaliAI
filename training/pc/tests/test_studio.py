@@ -401,7 +401,7 @@ class Scarico(unittest.TestCase):
 
 
     def test_llama_da_github(self):
-        """La pagina delle versioni di llama.cpp (finta): file giusto, impronta, estrazione, prova di avvio."""
+        """llama.cpp da GitHub (finto): file giusto per il chip, impronta, estrazione, prova di avvio, macOS troppo vecchio."""
         import io, tarfile
         b = io.BytesIO()
         with tarfile.open(fileobj=b, mode="w:gz") as t:
@@ -412,21 +412,22 @@ class Scarico(unittest.TestCase):
             def log_message(self, *a): pass
 
             def do_GET(self):
-                base = f"http://127.0.0.1:{self.server.server_port}"
-                file = [{"name": n, "size": len(arch), "browser_download_url": f"{base}/{n}", "digest": "sha256:" + prova.sha_g} for n in
-                        (f"llama-{prova.z.LLAMA_TAG}-bin-macos-arm64.tar.gz", f"llama-{prova.z.LLAMA_TAG}-bin-macos-x64.tar.gz")]
                 prova.viste.append(self.path)
-                x = json.dumps({"assets": file}).encode() if self.path.endswith("/tags/" + prova.z.LLAMA_TAG) else arch
-                self.send_response(200); self.send_header("Content-Length", str(len(x))); self.end_headers(); self.wfile.write(x)
+                self.send_response(200); self.send_header("Content-Length", str(len(arch))); self.end_headers(); self.wfile.write(arch)
         g = http.server.ThreadingHTTPServer(("127.0.0.1", 0), G)
         threading.Thread(target=g.serve_forever, daemon=True).start(); self.addCleanup(g.shutdown)
         with unittest.mock.patch.dict(os.environ, {"CANALIAI_GITHUB": f"http://127.0.0.1:{g.server_port}"}), unittest.mock.patch.object(self.z, "CARTELLA", self.tmp / "pezzi"), \
                 unittest.mock.patch.object(self.z.time, "sleep"):
             for sha, bene in (("0" * 64, False), (hashlib.sha256(arch).hexdigest(), True)):
-                self.sha_g, self.viste = sha, []
-                s = self.z.Scarichi(); s.chiedi(["llama"]); s._filo.join(30)
+                self.viste = []
+                with unittest.mock.patch.object(self.z, "LLAMA", {"x86_64": ("x64", len(arch), sha)}), unittest.mock.patch.object(self.z.platform, "machine", lambda: "x86_64"):
+                    s = self.z.Scarichi(); s.chiedi(["llama"]); s._filo.join(30)
                 self.assertEqual(bool(self.z.llama()), bene, s.stato)
-                self.assertTrue(all("arm64" not in v for v in self.viste))
+                self.assertTrue(self.viste and all(v.endswith(f"/{self.z.LLAMA_TAG}/llama-{self.z.LLAMA_TAG}-bin-macos-x64.tar.gz") for v in self.viste))
+            for v, bene in (("12.7.6", False), ("13.2", False), ("13.7.8", True), ("26.1", True), ("14", True)):
+                with unittest.mock.patch.object(self.z.platform, "mac_ver", lambda v=v: (v, ("", "", ""), "")):
+                    if bene: self.z._asset_llama()
+                    else: self.assertRaisesRegex(OSError, "macOS 13.3", self.z._asset_llama)
             self.assertTrue(self.z.llama().endswith("build/bin/llama-server"))
 
 

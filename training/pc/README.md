@@ -10,7 +10,7 @@ Senza Mac l'app funziona lo stesso, tranne i video lunghi: quelli si disegnano s
 
 ## Prima di cominciare
 
-- Un Mac acceso e attaccato alla corrente, internet, e il cavo dell'iPhone.
+- Un Mac con macOS 13.3 o più nuovo (serve per i testi), acceso e attaccato alla corrente, internet, e il cavo dell'iPhone.
 - Almeno 14 GB liberi sul disco: sotto questa misura non si installa.
 - Altro spazio per quello che scarica dopo, una volta sola: voce 0,4 GB, modello per i testi 2,7 GB (quello più grande, facoltativo, 5,7 GB),
   più Chrome per i disegni. Per addestrare servono altri 4,5 GB circa, che scarica solo se comincia davvero.

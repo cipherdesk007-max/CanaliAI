@@ -1,16 +1,20 @@
 """I pezzi da scaricare una volta sola: voce neurale, modelli di testo, llama.cpp e, se sul Mac manca, Chrome.
 
-Ogni file ha dimensione e sha256 fissati qui (o letti da GitHub insieme al file, vedi llama); si riprende da dove era rimasto, si controlla
+Ogni file ha dimensione e sha256 fissati qui; si riprende da dove era rimasto, si controlla
 lo spazio prima di cominciare e il file compare al suo posto solo quando e' intero e giusto.
 """
-import hashlib, json, os, re, shutil, stat, subprocess, sys, tarfile, threading, time, urllib.error, urllib.request, zipfile
+import hashlib, json, os, platform, shutil, stat, subprocess, sys, tarfile, threading, time, urllib.error, urllib.request, zipfile
 
 from comune import HOME, log
 
 CARTELLA = HOME / "studio" / "pezzi"
 HF = "https://huggingface.co/{}/resolve/{}/{}"
 _ST = ("Supertone/supertonic-3", "3cadd1ee6394adea1bd021217a0e650ede09a323")
-LLAMA_TAG = "b13636"          # versione provata: per cambiarla basta questo numero
+# L'ultima versione di llama.cpp col file per i Mac Intel (quelle dopo hanno solo Apple). Per cambiarla: numero, byte e sha256 dei due file.
+LLAMA_TAG = "b13171"
+LLAMA = {"x86_64": ("x64", 12864698, "bae9cd399cb4d676a85c736edbc7c0ef4e186a5be615efd0b8d17bdaaff04b86"),
+         "arm64": ("arm64", 17281988, "2aabc6be47f7287c30c734c6af2118a765b8e1db17bde84af3a34c134561d84b")}
+LLAMA_MACOS = (13, 3)         # sotto non si apre
 MARGINE = 5e9                 # byte da lasciare sempre liberi sul Mac
 
 
@@ -129,14 +133,13 @@ def scarica_file(url, dest, byte, sha, su_byte, annulla):
 
 
 def _asset_llama():
-    """Il file per Mac Intel dalla pagina ufficiale, con l'impronta sha256 che GitHub pubblica per ogni file."""
-    base = os.environ.get("CANALIAI_GITHUB", "https://api.github.com")
-    with _apri(f"{base}/repos/ggml-org/llama.cpp/releases/tags/{LLAMA_TAG}") as r:
-        file = json.load(r)["assets"]
-    a = next((x for x in file if re.fullmatch(r"llama-.*-bin-macos-x64\.(zip|tar\.gz)", x["name"])), None)
-    if not a or not str(a.get("digest", "")).startswith("sha256:"):
-        raise OSError("sul sito di llama.cpp non trovo il file per Mac Intel con la sua impronta")
-    return a["browser_download_url"], a["name"], a["size"], a["digest"][7:]
+    """Il file per questo Mac: versione, misura e impronta sono fissate qui, cosi' non serve chiedere l'elenco a GitHub."""
+    v = tuple(int(x) for x in (platform.mac_ver()[0] or "99").split(".")[:2])
+    if v < LLAMA_MACOS[:len(v)]:
+        raise OSError(f"per i testi serve macOS {LLAMA_MACOS[0]}.{LLAMA_MACOS[1]} o piu' nuovo, qui c'e' {platform.mac_ver()[0]}: aggiorna il Mac da Impostazioni di Sistema > Generali")
+    chip, byte, sha = LLAMA.get(platform.machine(), LLAMA["x86_64"])
+    nome = f"llama-{LLAMA_TAG}-bin-macos-{chip}.tar.gz"
+    return f"{os.environ.get('CANALIAI_GITHUB', 'https://github.com')}/ggml-org/llama.cpp/releases/download/{LLAMA_TAG}/{nome}", nome, byte, sha
 
 
 def _estrai(archivio, dest):
