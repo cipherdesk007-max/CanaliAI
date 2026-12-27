@@ -1,5 +1,5 @@
 // Da scena.json + tempi.json al video: tempi -> piani, stato ricalcolato da zero, camera dalle misure del soggetto, testi. Qui non c'e' niente scritto per un video in particolare.
-import { creaMotore, creaVideo, gruppi, THREE, ease, smoothstep, clamp01, lerp } from './spiega.js';
+import { creaMotore, creaVideo, gruppi, THREE, ease, smoothstep, clamp01, lerp, camera } from './spiega.js';
 import { controlla, norm, taglia, strumenti } from './scena-controlla.js';
 import { guastiCreati, schedaDi } from './cs-creato.js';
 import { catalogo, conCreati } from './costruttori.js';
@@ -7,6 +7,7 @@ import { creaM, V, maglia } from './scienza-mat.js';
 import { numero } from './scienza-misure.js';
 import { rng } from './math.js';
 import { inquadra, assi } from './scena-camera.js';
+import { provaMaterie } from './cs-materie.js';
 import { preparaAmbienti } from './scena-ambienti.js';
 
 const ANTICIPO = { evento: 0.14, frase: 0.12, parola: 0.32, taglio: 0.12 }, CORTO = 0.8, YS = 0.196; // secondi: vengono dal campione, sono ipotesi e stanno solo qui
@@ -89,7 +90,14 @@ async function monta(sc, te, base) {
   function prepara(p, q) {
     const z = p.stretta || 1, viste = p.imm.map((I) => { q.o.posa(stato(I.istante, p.n)[p.sogg], I.istante, vistaDi(p, I.istante)); q.g.updateMatrixWorld(true); const x = inquadra(q, I, p, W / H); for (const c of [x.da, x.a]) { c.d *= z; const s = !x.propria && p.spinta?.[I.id]; if (s) { const r = assi(c.az, c.el).r; c.m = c.m.map((q, i) => q + r.getComponent(i) * s * c.d); } } I.propria = x.propria; return x; }), K = [[p.da, viste[0].da]];
     viste.forEach((x, i) => { const I = p.imm[i], ult = i === viste.length - 1; if (i) K.push([Math.max(K.at(-1)[0] + 0.05, I.da - 0.05), meta(viste[i - 1].da, viste[i - 1].a, 0.8, viste[i - 1])]); if (I.E.tipo === 'camera' || i) { const te = Math.min(I.fine, (ult ? p.a : p.imm[i + 1].da) - 0.1); if (te > K.at(-1)[0] + 0.15) K.push([te, I.E.tipo === 'camera' ? meta(x.da, x.a, I.evento === 'allontana' ? 0.95 : 0.85, x) : i ? meta(x.da, x.a, 0.55, x) : x.a]); } }); K.push([Math.max(K.at(-1)[0] + 0.05, p.a), viste.at(-1).a]);
-    for (const k of K) k[1] = { ...k[1], m: [...k[1].m] }; for (let i = 1; i < K.length; i++) { while (K[i][1].az - K[i - 1][1].az > 180) K[i][1].az -= 360; while (K[i][1].az - K[i - 1][1].az < -180) K[i][1].az += 360; } p.cam = K; Object.assign(p, { su: viste[0].su, apertura: viste[0].apertura, fuoco: viste[0].fuoco, fascia: viste[0].fascia ?? q.voce.fascia }); p.vivo = p.imm[0].vista.mossa === 'ferma' ? 0 : 0.45; p.campioni = q.voce.campioni || 8;
+    for (const k of K) k[1] = { ...k[1], m: [...k[1].m] }; for (let i = 1; i < K.length; i++) { while (K[i][1].az - K[i - 1][1].az > 180) K[i][1].az -= 360; while (K[i][1].az - K[i - 1][1].az < -180) K[i][1].az += 360; } p.cam = K; Object.assign(p, { su: viste[0].su, apertura: viste[0].apertura, fuoco: viste[0].fuoco, fascia: viste[0].fascia ?? q.voce.fascia }); p.vivo = p.imm[0].vista.mossa === 'ferma' ? 0 : 0.45; p.campioni = q.voce.campioni || 8; if (q.o.sagoma) contieni(p, q);
+  }
+  /** La figura si rimette in mezzo e, se in qualche momento esce dai lati o tocca il sottotitolo, si arretra quanto basta. Ogni punto della camera guarda solo i momenti vicini a lui. */
+  const prova = new THREE.PerspectiveCamera(30, E.renderer.domElement.width / E.renderer.domElement.height, 0.01, 1e4);
+  function contieni(p, q) {
+    const v = new THREE.Vector3(), larga = Math.tan(Math.PI / 12) * W / H, Q = Array.from({ length: 9 }, (_, i) => { const t = lerp(p.da + 0.05, p.a - 0.05, i / 8); q.o.posa(stato(t, p.n)[p.sogg], t, vistaDi(p, t)); return [t, q.o.sagoma()]; }), tot = p.cam.map(() => 1), cap = 1.25 / (p.stretta || 1), cima = Math.min(0.68, 0.585 / (p.stretta || 1)); /* se resta piccola puo' salire fin dietro al sottotitolo, come prima */
+    const misura = () => Q.map(([t, L]) => { camera(prova, p.cam, t, 0, p.su); prova.updateMatrixWorld(true); let a = 9, b = -9, su = -9, giu = 9, m = 0; for (const c of L) { v.copy(c).project(prova); a = Math.min(a, v.x); b = Math.max(b, v.x); su = Math.max(su, v.y); giu = Math.min(giu, v.y); m = Math.max(m, Math.abs(v.x) / 0.985, v.y / cima, -v.y / 0.8); } return { t, a, b, su, giu, m }; });
+    for (let g = 0; g < 9; g++) { const M = misura(); p.cam.forEach((c, i) => { const da = i ? lerp(c[0], p.cam[i - 1][0], 0.6) : -1e9, a = i < p.cam.length - 1 ? lerp(c[0], p.cam[i + 1][0], 0.6) : 1e9, L = M.filter((x) => x.t >= da && x.t <= a); if (!L.length) return; if (g < 3) { const s = (Math.min(...L.map((x) => x.a)) + Math.max(...L.map((x) => x.b))) / 2 * c[1].d * larga, { r, u } = assi(c[1].az, c[1].el), alto = Math.max(...L.map((x) => x.su)) - cima, basso = Math.min(...L.map((x) => x.giu)) + 0.8, h = (alto > 0 ? (basso > alto ? alto : (alto + basso) / 2) : basso < 0 ? Math.max(basso, alto) : 0) * c[1].d * Math.tan(Math.PI / 12); c[1].m = c[1].m.map((x, j) => x + r.getComponent(j) * s + u.getComponent(j) * h); return; } const k = Math.max(1, Math.min(cap, tot[i] * Math.max(...L.map((x) => x.m)))) / tot[i]; tot[i] *= k; c[1].d *= k; }); }
   }
   const meta = (a, b, k) => ({ m: a.m.map((x, i) => lerp(x, b.m[i], k)), az: lerp(a.az, b.az, k), el: lerp(a.el, b.el, k), d: Math.exp(lerp(Math.log(a.d), Math.log(b.d), k)), fov: lerp(a.fov ?? 30, b.fov ?? 30, k), rol: lerp(a.rol || 0, b.rol || 0, k) });
   function applica(S, p, t) { for (const [n, q] of vivi) q.g.visible = n === p.sogg; const q = vivi.get(p.sogg); q.liv.uT.value = t; q.o.posa(S[p.sogg], t, vistaDi(p, t)); q.g.updateMatrixWorld(true); }
@@ -161,6 +169,7 @@ export function installa() {
     disegna: sicuro((t, o = {}) => { const a = adesso(), T = X.disegna(t, o || {}); return { ok: true, t, ms: arr(adesso() - a), testi: testiJ(T) }; }),
     ferma: sicuro(async (id, { lato = 540, campioni = 16 } = {}) => { const I = X.L.immagini.find((q) => q.id === id); if (!I) return { ok: false, id, errori: [ERR('immagine_ignota', 'questa immagine non c\'e\'', id)] }; X.disegna(Math.max(I.istante, Math.min(X.L.piani[I.n].a - 0.25, I.istante + 0.35)), { campioni }); const w = Math.max(180, Math.min(1080, lato)), c = document.createElement('canvas'); c.width = w; c.height = Math.round(w * X.video.H / X.video.W); c.getContext('2d').drawImage(X.video.tela, 0, 0, c.width, c.height); const u = c.toDataURL('image/jpeg', 0.9); c.width = 1; return { ok: true, id, t: I.istante, larghezza: w, altezza: Math.round(w * 16 / 9), jpeg: u.slice(u.indexOf(',') + 1) }; }),
     conti: sicuro((ids = null) => { const im = X.L.immagini.filter((I) => !ids || ids.includes(I.id)).map((I) => { const c = conto(X, I); c.triangoli = triangoli(); return c; }); filiGiusti(X, ids); const testi = ids ? [] : difettiTesti(X); return { ok: im.every((c) => c.ok) && !testi.length, immagini: im, testi, avvisi: X.L.avvisi.filter((a) => /parte_piccola|etichetta_fuori|fuori_centro/.test(a.codice)) }; }),
+    provaMaterie: () => J(provaMaterie(MOTORE.renderer)),
     schedaCreato: (c) => J({ ok: true, guasti: guastiCreati({ creato_prova: c }), scheda: schedaDi(c) }),
     memoria: () => J(MOTORE ? { geometrie: MOTORE.renderer.info.memory.geometries, texture: MOTORE.renderer.info.memory.textures } : { geometrie: 0, texture: 0 }),
     libera: () => { via(); if (MOTORE) MOTORE.liberaCieli?.(); return J({ ok: true }); },

@@ -16,6 +16,8 @@ let serie = 0; const SENZA = { value: 1e9 };
 /**
  * Materiale fisico con codice GLSL breve. Il codice puo' cambiare: col (colore), alt (rilievo, in unita' dell'oggetto), rug (ruvidita'), luce (emissione), alfa.
  * Ha a disposizione: vP posizione locale, vO normale locale, vU uv, vA attributo libero `aux`, uT tempo, e i rumori vn/fbm/vor.
+ *  intero: non si dissolve mai: senza scarti la scheda salta da sola i punti coperti.
+ *  svelto: il rilievo si legge dai punti vicini invece di rifare il conto tre volte (il testo e' quanto vale, in GLSL).
  *  taglio: 'z' toglie cio' che sta davanti a uZ, 'spicchio' toglie uno spicchio di ampiezza uA attorno all'asse y.  vetro: trasparente con bordi pieni.  sss: luce che passa sotto la superficie.
  */
 export function creaM(liv) {
@@ -55,7 +57,7 @@ vS*=length(instanceMatrix[1].xyz);vII=instanceMatrix[3].xyz;
 #endif`).replace('#include <begin_vertex>', `#include <begin_vertex>
 ${deforma}`);
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', frag).replace('#include <color_fragment>', `#include <color_fragment>
-if(uDis<.999&&fract(IG(gl_FragCoord.xy)+uSeme)>=uDis)discard;
+${o.intero ? '' : 'if(uDis<.999&&fract(IG(gl_FragCoord.xy)+uSeme)>=uDis)discard;'}
 #ifdef TZ
 if(vP.z>uZ)discard;
 #endif
@@ -66,7 +68,7 @@ if(abs(atan(vP.x,vP.z))<uA)discard;
 if(vP.x>uX)discard;
 #endif
 vec3 col=diffuseColor.rgb,luce=vec3(0.);float alt=0.,rug=roughness,alfa=diffuseColor.a;
-${o.glsl ? 'sup(vP,vU,col,alt,rug,luce,alfa);' : ''}${ril ? `vec2 dAlt=vec2(0.);{vec3 c2=vec3(0.),l2=vec3(0.);float a1=0.,a2=0.,r2=0.,f2=1.;sup(vP+dFdx(vP),vU+dFdx(vU),c2,a1,r2,l2,f2);sup(vP+dFdy(vP),vU+dFdy(vU),c2,a2,r2,l2,f2);dAlt=vec2(a1,a2)-alt;}` : ''}
+${o.glsl ? 'sup(vP,vU,col,alt,rug,luce,alfa);' : ''}${ril && o.svelto ? 'vec2 dAlt=vec2(dFdx(alt),dFdy(alt));{float mA=length(fwidth(vP))*.9;dAlt=clamp(dAlt,-mA,mA)*' + o.svelto + ';}' : ril ? `vec2 dAlt=vec2(0.);{vec3 c2=vec3(0.),l2=vec3(0.);float a1=0.,a2=0.,r2=0.,f2=1.;sup(vP+dFdx(vP),vU+dFdx(vU),c2,a1,r2,l2,f2);sup(vP+dFdy(vP),vU+dFdy(vU),c2,a2,r2,l2,f2);dAlt=vec2(a1,a2)-alt;}` : ''}
 diffuseColor=vec4(col,alfa);`)
         .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=clamp(rug,.03,1.);')
         .replace('#include <normal_fragment_maps>', ril ? 'normal=rilievo(-vViewPosition,normal,dAlt*vS*' + (o.rilK ?? 0.5).toFixed(2) + ');' : '')
@@ -109,7 +111,7 @@ ${o.fine || ''}
 outgoingLight*=smoothstep(0.,.45,uDis);
 #include <opaque_fragment>`);
     };
-    const id = JSON.stringify([o.glsl, o.funz, o.vert, o.vetro, o.vetroMax, o.sss, o.sssK, o.fine, o.ior, o.rifra, o.laccaN, o.rilK, Object.keys(defs), testa]); m.customProgramCacheKey = () => id;
+    const id = JSON.stringify([o.glsl, o.funz, o.vert, o.vetro, o.vetroMax, o.sss, o.sssK, o.fine, o.ior, o.rifra, o.laccaN, o.rilK, o.svelto, o.intero, Object.keys(defs), testa]); m.customProgramCacheKey = () => id;
     m.name = 'sc' + (++serie);
     if (o.glsl2) m.userData.glsl2 = o.glsl2;
     return m;

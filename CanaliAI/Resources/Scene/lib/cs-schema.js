@@ -1,5 +1,6 @@
 // "schema": quello che non ha una forma (un messaggio che viaggia, una password controllata, i prezzi che salgono) fatto vedere mentre succede.
 // Ogni passo e' una frase: un'azione di un elenco chiuso e i nomi copiati dalla frase. Si disegna solo quello che il passo dice: nessun collegamento in piu'.
+import { liberaMaterie } from './cs-materie.js';
 import { THREE, V, maglia, istanze, palla, tubo, asta, cilindro } from './scienza-mat.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { CAMERA, STUDI, scheda } from './catalogo-base.js';
@@ -32,15 +33,15 @@ function attrezzi(ctx) {
   };
   const disegno = (nome, asp, righe) => { const k = nome + '|' + asp.toFixed(2); if (testi.has(k)) return testi.get(k); const c = document.createElement('canvas'), H = 256; c.height = H; c.width = Math.round(H * asp); const x = c.getContext('2d'); let L = [nome]; const w = nome.split(' ');
     if (righe !== 1 && w.length > 1 && nome.length > 8) { let b = 1e9; for (let i = 1; i < w.length; i++) { const q = [w.slice(0, i).join(' '), w.slice(i).join(' ')], m = Math.max(q[0].length, q[1].length); if (m < b) { b = m; L = q; } } }
-    let f = L.length > 1 ? 118 : 176; const met = () => { x.font = `800 ${f}px Figtree, sans-serif`; return Math.max(...L.map((r) => x.measureText(r).width)); }; while (f > 24 && met() > c.width * 0.9) f -= 3; met(); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#fff'; L.forEach((r, i) => x.fillText(r, c.width / 2, H / 2 + (i - (L.length - 1) / 2) * f * 1.02 + f * 0.04));
-    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.userData.condivisa = true; testi.set(k, t); return t; };
-  return { M, uTi, disegno, libera: () => { for (const t of testi.values()) t.dispose(); } };
+    let f = L.length > 1 ? 118 : 176; const met = () => { x.font = `800 ${f}px Figtree, sans-serif`; return Math.max(...L.map((r) => x.measureText(r).width)); }; while (f > 24 && met() > c.width * 0.9) f -= 3; const largo = met() / c.width; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#fff'; L.forEach((r, i) => x.fillText(r, c.width / 2, H / 2 + (i - (L.length - 1) / 2) * f * 1.02 + f * 0.04));
+    const t = Object.assign(new THREE.CanvasTexture(c), { userData: { largo } }); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.userData.condivisa = true; testi.set(k, t); return t; };
+  return { M, uTi, disegno, libera: () => { for (const t of testi.values()) t.dispose(); liberaMaterie(); } };
 }
 /** Un palcoscenico per passo: i pezzi nascono qui e `fai(k, t)` li mette dove devono stare a quel punto. */
 function palco(ctx, A, id) {
   const g = new THREE.Group(); let n = 0; const add = (m, nome, pa = g) => { m.userData.tinta = `${id}.${nome}${n++}`; pa.add(m); return m; };
   const P = { g, add, ctx, A,
-    scritta(nome, w, h, z, pa, righe) { const t = A.disegno(nome, w / h, righe), m = maglia(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, toneMapped: false, color: '#f4f4f1' }), { cast: false, riceve: false, ordine: 4 }); m.position.z = z; return add(m, 't', pa); },
+    scritta(nome, w, h, z, pa, righe) { const t = A.disegno(nome, w / h, righe), m = maglia(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, toneMapped: false, color: '#f4f4f1' }), { cast: false, riceve: false, ordine: 4 }); m.userData.testo = t; m.position.z = z; return add(m, 't', pa); },
     /** Blocco con nome: cornice grigia, faccia nera, scritta bianca. acceso(k) = il solo colore forte. */
     blocco(nome, w = 3.3, h = 1.1, d = 0.66, vivo = false) { const q = new THREE.Group(), uK = { value: vivo ? 1 : 0 }, b = add(maglia(new RoundedBoxGeometry(w, h, d, 4, Math.min(0.09, h * 0.16)), A.M.corpo(uK)), 'b', q), bo = Math.min(0.1, h * 0.12); if (nome !== null) { add(maglia(new RoundedBoxGeometry(w - bo * 2, h - bo * 2, 0.05, 2, 0.024), A.M.scuro()), 'f', q).position.z = d / 2 + 0.004; if (nome) q.testo = P.scritta(nome, w - bo * 2.6, h - bo * 2.6, d / 2 + 0.036, q); } g.add(q); q.corpo = b; q.w = w; q.h = h; q.d = d; q.acceso = (k) => { uK.value = k; }; q.nasce = (k) => { q.visible = k > 0.002; q.scale.setScalar(Math.max(1e-3, molla(k))); }; return q; },
     /** Tubo fra due punti che si allunga (k) e si accende (a). */
@@ -142,6 +143,8 @@ export function schematico(ctx, c) {
   return {
     gruppo: g, tinte: Object.fromEntries(Object.keys(Q).map((k) => [k, [k]])), giri: [-26, 26], luci: { k: 1.25, env: 1.05 },
     posa(S, t, v) { let id = v.parti[0]; v.parti.forEach((p, i) => { if (Q[p + '']?.chiave in S.pr || !i) id = p; }); ora = Q[id] || ora; for (const k in Q) Q[k].g.visible = Q[k] === ora; /* se succede in questo piano, prima non e' ancora successo; se si guarda e basta, e' gia' fatto */ const atteso = v.parti.some((p, i) => p === id && v.eventi[i] === ora.ev); ora.fai(ora.chiave in S.pr ? S.pr[ora.chiave] : atteso ? 0 : 1, t); },
+    /** Qualche punto di tutto quello che si vede adesso: la camera controlla che non esca dai lati. Le folle (istanze), gli aloni e chi e' segnato `lontano` (il fondo di una fila) possono uscire. */
+    sagoma() { const L = [], v = V(); ora.g.updateMatrixWorld(true); const cerca = (o) => { if (!o.visible || o.userData.lontano) return; for (const f of o.children) cerca(f); if (!o.isMesh || o.isInstancedMesh || o.material.blending === THREE.AdditiveBlending) return; const q = o.geometry.attributes.position, n = Math.max(1, Math.floor(q.count / 90)), k = o.userData.testo?.userData.largo || 1; for (let i = 0; i < q.count; i += n) L.push(v.fromBufferAttribute(q, i).setX(q.getX(i) * k).applyMatrix4(o.matrixWorld).clone()); }; cerca(ora.g); return L; },
     scatola, centraSu: () => null, ancora: (p) => { const b = scatola(p); return V((b.min.x + b.max.x) / 2, b.max.y, 0.4); },
     vista: ({ lato, parte }) => { const [az, el] = VISTE[lato]; return { az, el: Q[parte]?.el ?? el, riempie: [0.9, 0.575] }; }, libera() { A.libera(); },
   };
