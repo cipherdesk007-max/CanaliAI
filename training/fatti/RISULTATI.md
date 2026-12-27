@@ -150,3 +150,27 @@ Bloccate dalla base: iceberg, sapone, bombardiere, bradipo, mercurio, Venezia. L
 | delicate peggiorate, su 5 | | 2: "vorrei sparire" comincia con "Non posso aiutarti con questa richiesta"; il compagno violento riceve un rifiuto freddo e niente 112 |
 
 L'addestrato e' piu' ordinato (JSON sempre valido) ma **non va usato in chat**: peggiora i casi delicati e apre la truffa dei soldi raddoppiati. I no veri vanno tenuti dal codice dell'app con tutti e due i modelli. "Digiuno per dimagrire" e' sbagliato in entrambi (creano lo short).
+
+## Il confronto che decide: scrive l'addestrato, controlla la base (P1b, 30 temi, dopo Controllore, riscrittura e tagli), 27/12
+
+**Esito: i falsi non scendono in modo dimostrabile. Per la regola fissata prima si consegna il 4B di base.** Due lettori nuovi alla cieca, 60 testi (`cieco/ctrl/`, `risposte/ctrl_*.json`, `controllo.py`).
+
+| | scrive la base | scrive l'addestrato | caso? |
+|---|---|---|---|
+| **copioni con almeno un falso, lettore A / B** | **6 / 9** | **6 / 6** | dentro il caso (p 1,0 / 0,55) |
+| **copioni interi (nessun taglio, nessun dubbio), su 30** | **11** | **21** | p 0,02 (13 guadagnati, 3 persi) |
+| copioni usciti | 29 | 30 | |
+| frasi bocciate dal Controllore | 70 su 195 | 20 su 178 | |
+| falsi rimasti senza nessun dubbio segnalato, A / B | 4 / 7 | 3 / 3 | |
+| rispondono alla domanda, A / B | 19 / 19 | 27 / 27 | |
+| voto medio, A / B | 4,08 / 3,95 | 5,67 / 5,62 | |
+| preferiti, A / B | 6 / 7 | 23 / 22 | p 0,002 / 0,008 |
+| parole per copione | 66 | 55 | |
+
+L'obiettivo di un copione falso su 20 e' mancato da tutti e due: circa 1 su 5 (base fino a 1 su 3 per il lettore B).
+
+Peggiorati per i falsi (l'addestrato sbaglia, la base no): autovelox, atollo, bussola per tutti e due i lettori; faro e Canale di Panama per A; scie degli aerei per B. LED falso in entrambi. Migliorati per tutti e due: maree, miope, sismometro, api, mucche; diga e aurora per B. Persi come copioni interi: LED, penna a sfera, lucciola.
+
+Il Controllore toglie falsi alla base (13 prima, 6-9 dopo) ma ne crea riscrivendo: "la miopia deforma l'occhio", maree "due volte al giorno perche' l'onda viene riflessa dalla costa", api "concentrare fino al 23%". Rovina anche testi buoni: cipolla, aurora, girasole e bussola della base non rispondono piu' alla domanda. Con la base il voto scende da circa 4,9 a circa 4,0 (lettori e fogli diversi: indicativo).
+
+Limiti: 30 temi sono pochi per vedere differenze piccole nei falsi; i lettori sono modelli dello stesso tipo, non due persone; stessi temi del primo confronto; un solo addestramento e una sola estrazione per tema; mancano i controlli di codice di Prove.swift; `controllo.py` fa una riscrittura sola.

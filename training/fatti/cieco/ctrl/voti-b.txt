@@ -1,0 +1,60 @@
+1 A 0 1 5.5 peso e attrito ci sono, ma RI "Tutto questo crea una resistenza forte" e finale ripetuto
+1 B 1 1 3.5 "L'acqua spinge la diga contro la roccia di fondazione": è il peso che la preme; NS "Questa spinta opposta" senza antecedente
+2 A 1 1 3 "Il design sferico evita perdite" (era solo una forma ideale) e "efficienza paragonabile alle vecchie lampadine"; RI ritardo di mercato
+2 B 1 1 4 "Questo permette un notevole incremento della corrente": causa inventata; RI "notevoli risultati"; termini non spiegati
+3 A 0 1 7.5 chiaro e ordinato, finale un po' ripetuto
+3 B 0 1 7 chiaro; RI latte vaccino
+4 A 0 0 4.5 non dice mai che la sfera rotola; RI idea del XIX secolo; "Il movimento" senza dire quale
+4 B 0 1 6.5 corretto e semplice, finale ripetuto
+5 A 1 1 4 "Se la velocità supera il limite, viene emesso un avviso": inventato; impreciso sul tempo tra i due fasci
+5 B 0 0 4 non dice mai che serve a ricavare la velocità; NS "L'avviso deve essere ripetuto"; RI polizia e pistola laser
+6 A 0 1 5.5 causa detta, ma NS "Tale forza è sufficiente a produrre effetti giganteschi" e RI altri pianeti
+6 B 1 0 2 "si alternano due volte al giorno perché l'onda di marea viene riflessa dalla costa": causa falsa; domanda sgrammaticata
+7 A 0 1 6.5 spiega bene; IN "focare"; punto remoto da manuale, finale ripetuto
+7 B 1 1 4 "La miopia deforma l'occhio rendendolo troppo lungo": causa capovolta; IN "cinquantocentimetri"
+8 A 0 1 5.5 risposta chiara nel finale, ma acqua corrente detta due volte
+8 B 0 0 4 non dice che la sostanza irrita gli occhi; NS "questa reazione chimica" mai descritta
+9 A 0 1 6 essenziale e corretto; NS "la quantità varia nel tempo"
+9 B 1 1 3.5 "Questa massa viene fissata a una certa profondità nel terreno": si fissa lo strumento; anche "massa in movimento"
+10 A 0 1 6.5 corretto ma scarno, manca il guscio che cede
+10 B 0 1 4 ultime due frasi quasi identiche; NS "riscaldato prima di cuocere"
+11 A 0 1 4.5 meccanismo giusto, ma albero motore ripetuto e RI motori marini e fuoribordo
+11 B 0 1 7.5 sequenza chiara e completa, finale un po' ripetuto
+12 A 1 1 4 "concentrare la sostanza fino al 23%": il 23% è l'acqua che resta
+12 B 0 1 7.5 risposta chiara e naturale, lieve ripetizione
+13 A 0 0 4 è una storia dei fari, non dice cos'è né come lampada e lenti fanno il fascio
+13 B 0 1 6 scorrevole, più storia che funzionamento; finale ripetuto
+14 A 0 1 3.5 risposta solo nel finale; RI ossa solide, rituale, digiuno
+14 B 0 1 6 spiega il riparo dal vento, manca il freddo; finale in parte contraddetto dai pinguini in periferia
+15 A 1 0 1 "Questo è il motivo per cui l'aurora appare così": falso, l'ossigeno non è citato; NS strumentazione e correnti spurie
+15 B 0 1 7.5 breve, chiaro, risponde al verde
+16 A 0 1 7.5 catena di cause completa e chiara
+16 B 0 0 2 non spiega luce né auxine; RI nome greco
+17 A 1 1 3.5 "evita alle navi di fare il giro del mondo": è il giro del Sud America; dislivello ripetuto con frase da manuale
+17 B 1 1 3 "Le chiuse servono a gestire la differenza di altezza tra i due oceani": falso, il dislivello è del canale
+18 A 0 1 7 corretto e ordinato, un po' da manuale
+18 B 0 0 0 nessun copione
+19 A 0 1 4.5 NS "Ha scoperto", "Ha inventato": manca chi; il meccanismo però si capisce
+19 B 0 1 6.5 chiaro; ripetitivo e finale "come due ganci" infelice
+20 A 0 1 5.5 NS "Questi microrganismi" prima di nominarli; finale chiaro
+20 B 0 0 1.5 NS "La sua proliferazione" senza dire di che; "si forma cristalli"; RI Mr. Thistle
+21 A 0 1 6 ordinato, ma non dice come crescono i chicchi
+21 B 0 0 3.5 non spiega come crescono né le correnti; caduta detta due volte
+22 A 0 0 3.5 copiato da manuale, non dice che masticano dopo con calma; termini tecnici non spiegati
+22 B 1 0 2.5 "sopravvivono in natura senza essere scoperti": inventato; il motivo non è spiegato
+23 A 0 1 6 spiega vulcano che affonda e corallo che cresce; "si affonda" goffo; RI sabbia e nome
+23 B 1 0 2.5 "La roccia si trasforma in una scogliera": falso, la fanno i coralli, mai citati
+24 A 0 1 7 chiaro e pulito, manca la discesa
+24 B 0 1 5.5 meccanismo giusto ma ripetitivo; errore "all'altra piano"
+25 A 0 0 3 non dice che l'ago si allinea al campo e indica il nord; RI meridiana e ora solare
+25 B 1 1 4 "l'ago magnetico si posiziona verso il nord geografico": è quello magnetico
+26 A 0 1 5 reazione spiegata, ma RI "perché i lampiridi appartengono a una famiglia" e finale vuoto
+26 B 0 1 7 breve e corretto, elettroni introdotti di colpo
+27 A 0 1 5.5 si capisce; definizione ripetuta, "una guscio" sgrammaticato
+27 B 0 1 5 passaggi poco legati; "variamente modellate" e "tendenzialmente" da manuale, cristalli non spiegati
+28 A 0 1 5 IN "incastarsi"; meccanismo ripetuto; RI tranciatura
+28 B 0 1 4.5 cursore mai nominato; NS "non usa più ganci"; RI tranciatura; finale "La risposta è" goffo
+29 A 0 1 3.5 la stessa frase tre volte, non dice gas di scarico né freddo in quota
+29 B 1 1 5 "La rapida diminuzione della temperatura esterna": l'aria in quota è già fredda, è il vapore che si raffredda; resto chiaro
+30 A 0 1 7 chiaro in salita e discesa, ultima frase ripete
+30 B 0 1 6.5 chiaro ma solo in salita, un po' ripetitivo
