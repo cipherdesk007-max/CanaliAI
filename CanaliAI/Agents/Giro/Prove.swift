@@ -171,18 +171,6 @@ extension Giro {
         }
         return no
     }
-    /// L'ultima frase riassume: detta con parole che stanno gia' nelle frasi confermate, si confronta con tutte le loro fonti insieme e non con una sola.
-    /// Prima il codice (almeno tre parole su quattro gia' dette, niente numeri, nomi, contrari o assoluti in piu'), poi lo stesso Controllore, che deve dire SI. nil = resta segnalata.
-    func riassume(_ t: String, _ confermate: [FraseDetta], _ l: Lavoro) async throws -> [String]? {
-        guard confermate.count >= 2, Self.giaDetto(t, confermate.map(\.testo).joined(separator: " ") + " " + l.domanda) >= Self.giaDette else { return nil }
-        let ids = confermate.flatMap(\.citate).reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }, s = (l.schede ?? []).filter { ids.contains($0.id) && $0.valore == nil }
-        let fonte = s.map(\.perIlCodice).joined(separator: " ")
-        guard !s.isEmpty, Frasi.fuoriFonte(t, [], [fonte], domanda: l.domanda).isEmpty, Self.rovesciata(t, fonte) == nil, Self.allargata(t, fonte, domanda: l.domanda) == nil else { return nil }
-        let no = try await confronta([("F1", .init(testo: t, citate: s.map(\.id)))], l)
-        return no.isEmpty ? s.map(\.id) : nil
-    }
-    static let giaDette = 0.75
-
     /// La riscrittura corregge la frase, non la cambia con un'altra. Sulle 57 riscritture del modello base misurate il 27/12, 32 non avevano una parola in comune
     /// con la frase di partenza ("Il sole colpisce solo una parte dello stelo" -> "La pianta ha il nome greco di Helianthus") e 20 di quelle passavano il controllo.
     /// E non aggiunge un perche' che prima non c'era: li' entravano i falsi.
