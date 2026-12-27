@@ -14,7 +14,7 @@ export function curva(K, t, vivo = 0.0) {
 }
 const CAM0 = { az: 0, el: 0, d: 50, fov: 30, rol: 0 };
 /** Camera attorno a un punto: distanza in scala logaritmica (avvicinarsi di 10 volte e' un moto uniforme per l'occhio). */
-function camera(cam, K, t, vivo, su = 'y') {
+export function camera(cam, K, t, vivo, su = 'y') {
   const g = (f) => curva(K.map(([a, v]) => [a, f({ ...CAM0, ...v })]), t, vivo), d = Math.exp(g((v) => Math.log(v.d))), az = g((v) => v.az) * Math.PI / 180, el = g((v) => v.el) * Math.PI / 180;
   // il bersaglio segue la distanza, non il tempo: niente sbandate durante gli zoom di molte volte
   const A = K[0][1], B = K.at(-1)[1], segue = Math.abs(Math.log(A.d / B.d)) > 0.9 ? A.m.map((x, i) => lerp(x, B.m[i], clamp01((d - A.d) / (B.d - A.d)))) : null;

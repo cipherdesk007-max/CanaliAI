@@ -1,0 +1,14 @@
+// Tutti gli oggetti degli schemi, uno per uno, a cosa fatta. node oggetti.js cartella [nomi,..|tutti] [LxA] [campioni]   Scrive cartella/nome.jpg e cartella/tempi.json (millisecondi di processore a fotogramma, triangoli).
+const P = require('./pagina.js'), fs = require('fs'), Z = require('./schemi.js'); P.schermo();
+exports.NOMI = () => [...fs.readFileSync(P.radice + '/lib/cs-oggetti.js', 'utf8').matchAll(/^  (\w+)\(B\) \{/gm)].map((m) => m[1]);
+/** Millisecondi di processore usati finora dal browser: non dipendono da quanto e' occupata la macchina, come invece l'orologio. */
+const lavoro = () => { const S = {}, giu = (p) => Object.values(S).filter((x) => x.pa === p).reduce((a, x) => a + x.t + giu(x.p), 0); for (const d of fs.readdirSync('/proc')) if (/^\d+$/.test(d)) try { const q = fs.readFileSync(`/proc/${d}/stat`, 'utf8'), w = q.slice(q.lastIndexOf(')') + 2).split(' '); S[d] = { p: d, pa: w[1], t: (+w[11] + +w[12]) * 10 }; } catch { /* finito nel frattempo */ } return giu(String(process.pid)); };
+if (require.main === module) (async () => {
+  const [, , dir, quali = 'tutti', dim = '540x960', n = '4'] = process.argv, [w, h] = dim.split('x').map(Number), N = quali === 'tutti' ? exports.NOMI() : quali.split(','), R = {}; fs.mkdirSync(dir, { recursive: true }); const M = await P.apri({ ...P.leggi('dita'), w, h });
+  for (let i = 0; i < N.length; i += 6) {
+    const q = N.slice(i, i + 6), s = Z.scena(q.map((x) => ({ azione: 'mostra', voci: ['@' + x] })), process.env.TINTA || 'arancio', ['davanti']), e = await M.video('carica', s.scena, s.tempi); if (!e.ok) { console.log('NON PARTE', q.join(), JSON.stringify(e.errori).slice(0, 500), M.log.slice(-2).join(' ').slice(0, 1500)); process.exit(1); }
+    const L = await M.video('linea'), K = process.env.CONTI ? (await M.video('conti', null)).immagini : [];
+    for (const [j, x] of q.entries()) { const I = L.immagini[j], t = I.da + (I.durata || 2) + 0.15; await M.foto(t, null, { campioni: +n, testo: false }); const c0 = lavoro(), T = [0.01, 0.02, 0.03, 0.04, 0.05, 0.06]; for (const d of T) await M.p.evaluate(([t, n]) => { window.__video.disegna(t, { campioni: n, testo: false }); const g = document.createElement('canvas').getContext('2d'); g.canvas.width = 2; g.drawImage(document.querySelector('canvas'), 0, 0, 2, 2); g.getImageData(0, 0, 1, 1); }, [t - d, +n]); const ms = Math.round((lavoro() - c0) / T.length); await M.foto(t, `${dir}/${x}.jpg`, { campioni: +n, testo: false }); R[x] = { ms, tri: K[j]?.triangoli, cop: K[j]?.copertura }; }
+  }
+  fs.writeFileSync(dir + '/tempi.json', JSON.stringify(R)); const v = Object.values(R).map((x) => x.ms); console.log(`${v.length} oggetti, media ${(v.reduce((a, b) => a + b, 0) / v.length).toFixed(0)} ms a fotogramma`, (await M.p.evaluate('window.__errors')).slice(0, 2).join(' '), M.log.slice(0, 3).join('\n').slice(0, 2500)); await M.chiudi();
+})().catch((e) => { console.error(String(e.stack || e).slice(0, 900)); process.exit(2); });
