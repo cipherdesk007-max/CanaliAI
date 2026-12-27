@@ -186,7 +186,7 @@ func provaCreato() async {
     // conti con la pagina: gli stessi eventi, parte per parte (la prova della pagina rilegge questo file)
     var tutti: [[String: Any]] = []
     let sch = SoggettoCreato.schema(["Ogni pacchetto parte dal telefono e arriva al router.", "I prezzi salgono e il valore dei soldi scende.", "Se sono diversi, il sito blocca l'accesso."].enumerated().map { var q = LettoreSchema($1).proposte()[0].passo; q.id = "p\($0 + 1)"; return q })
-    for x in [s, fo, sch] + Scultura.famiglie.map({ f in var n: [String] = []; return SoggettoCreato.scultura(f.nome, righe: Scultura.ripara(Scultura.leggi(f.pulite, note: &n), f, note: &n), famiglia: f) }) {
+    for x in [s, fo, sch, DisegnoFinto.soggetto] + Scultura.famiglie.map({ f in var n: [String] = []; return SoggettoCreato.scultura(f.nome, righe: Scultura.ripara(Scultura.leggi(f.pulite, note: &n), f, note: &n), famiglia: f) }) {
         let c = x.costruttore
         tutti.append(["creato": try! JSONSerialization.jsonObject(with: Scena.scrittore.encode(x)), "parti": c.parti.mapValues { $0.eventi.keys.sorted() }, "piani": c.piani.sorted(), "ancore": c.ancore.sorted()])
     }

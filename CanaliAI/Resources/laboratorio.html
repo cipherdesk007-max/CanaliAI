@@ -27,7 +27,7 @@
     if (!Array.isArray(r.immagini) || !r.immagini.length || r.immagini.length > 48) return no('risposta', 'Mancano le immagini.');
     for (const i of r.immagini) if (typeof i !== 'string' || i.length > IMMAGINE || !FOTO.test(i)) return no('risposta', 'Un\'immagine non e\' valida o e\' troppo grande.');
     const m = r.misure || {}, n = (x) => (Number.isFinite(x) ? x : 0);
-    return JSON.stringify({ ok: true, immagini: r.immagini, log, misure: { vuote: n(m.vuote), diverse: n(m.diverse), stabile: m.stabile === true, fuori: (Array.isArray(m.fuori) ? m.fuori : []).slice(0, 5).map((x) => String(x).slice(0, 80)), scritte: (Array.isArray(m.scritte) ? m.scritte : []).slice(0, 60).map((x) => String(x).slice(0, 120)) } });
+    return JSON.stringify({ ok: true, immagini: r.immagini, log, misure: { vuote: n(m.vuote), diverse: n(m.diverse), stabile: m.stabile === true, fuori: (Array.isArray(m.fuori) ? m.fuori : []).slice(0, 5).map((x) => String(x).slice(0, 80)), scritte: (Array.isArray(m.scritte) ? m.scritte : []).slice(0, 60).map((x) => String(x).slice(0, 120)), sopra: (Array.isArray(m.sopra) ? m.sopra : []).slice(0, 5).map((x) => String(x).slice(0, 160)), pieno: n(m.pieno), bordo: n(m.bordo) } });
   }
   window.laboratorio = (testo) => new Promise((fine) => {
     if (acceso) return fine(no('occupato', 'C\'e\' gia\' un programmino acceso.'));
@@ -41,7 +41,7 @@
     w.onerror = (e) => { e.preventDefault(); chiudi(no('errore', e.message || 'il codice non parte', { riga: Math.min(q.codice.split('\n').length, Math.max(0, (e.lineno || 0) - righe)) })); };
     w.onmessageerror = () => chiudi(no('risposta', 'Risposta non leggibile.'));
     w.onmessage = (e) => chiudi(controlla(e.data, q.disegno === true));
-    w.postMessage({ dati: q.dati, disegno: q.disegno === true, tempi: q.tempi, larghezza: q.larghezza, altezza: q.altezza, scala: q.scala, trasparente: q.trasparente === true, ora: q.ora, righe });
+    w.postMessage({ dati: q.dati, disegno: q.disegno === true, tempi: q.tempi, larghezza: q.larghezza, altezza: q.altezza, scala: q.scala, trasparente: q.trasparente === true, nudo: q.nudo === true, ora: q.ora, righe });
   });
 })();
 </script></body></html>

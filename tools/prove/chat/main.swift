@@ -376,6 +376,7 @@ await MainActor.run {
 for t in ["Pulisci tutto, tieni solo Google e canali", "pulisci tutto", "devi pulire le cose vecchie della cartella che non usa e levare le chat, lascia solo api google e canali", "cancella tutto tranne Google e i canali"] { prova("pulizia: " + t, PulisciTutto.leggi(t)) }
 for t in ["pulisci la cucina: fai un video", "togli tutto", "non pulire niente, tieni solo Google e canali", "cosa succede se pulisco tutto e tengo solo Google e canali?", "togli la musica dal canale", "svuota la coda"] { prova("non e' la pulizia: " + t, !PulisciTutto.leggi(t)) }
 await scene()
+await componenti()
 if let f = ProcessInfo.processInfo.environment["COPIA_CHAT"] { try? FileManager.default.copyItem(atPath: fileChat.path, toPath: f) }
 print(male == 0 ? "tutto bene" : "\(male) prove fallite")
 exit(male == 0 ? 0 : 1)

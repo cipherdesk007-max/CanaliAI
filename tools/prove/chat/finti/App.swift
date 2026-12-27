@@ -117,6 +117,7 @@ enum Keychain {
     @Published var channels: [Channel] = []
     @Published var projects: [VideoProject] = []
     func togliGiro(_ id: UUID) {}
+    var fattoAlVideo: [String] = []
     // "Rifallo meglio": il lavoro vero (Agents/Giro/Miglioria.swift) si prova in tools/prove/giro. Qui: che cosa e' stato chiesto, e di quale video
     var migliorati: [(video: UUID, richiesta: String)] = [], nienteDaMigliorare = false, conPrima: Set<UUID> = [], tornati: [UUID] = []
     func haPrima(_ id: UUID) -> Bool { conPrima.contains(id) }
@@ -197,7 +198,10 @@ enum Keychain {
     }
     var inRendering: Task<Void, Never>?
     func fermaRendering() -> Bool { guard let t = inRendering, !t.isCancelled else { return false }; t.cancel(); return true }
-    func presentaScheda(_ p: VideoProject, chat: ChatStore) async { chat.post("La scheda e' pronta", projectId: p.id) }
+    func presentaScheda(_ p: VideoProject, chat: ChatStore) async { chat.post("La scheda e' pronta", projectId: p.id); chat.mostraComponenti(p.id, store: self) }
+    func figuraDisegno(_ id: UUID, _ frase: String) -> String? { "Giri/\(id.uuidString)/\(frase).jpg" }
+    func togliDisegno(_ id: UUID, _ frase: String) async -> Bool { fattoAlVideo.append("togli " + frase); return true }
+    func fotoNellaFrase(_ id: UUID, _ frase: String, _ d: Data, nome: String, credito: CreditoImmagine?) async -> String? { fattoAlVideo.append("foto \(frase) \(nome) \(credito?.licenza.nome ?? "mia")"); return d.count < 5 ? "Non si vede bene." : nil }
     func render(_ p: VideoProject) async {
         let t = Task { await rendi(p) }; inRendering = t
         await withTaskCancellationHandler { await t.value } onCancel: { t.cancel() }; inRendering = nil

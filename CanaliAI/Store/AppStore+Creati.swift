@@ -53,7 +53,7 @@ extension AppStore {
     func guardaCreati(_ id: UUID, _ c: CartellaGiro) async {
         guard var l = c.lavoro, l.creatiVisti != true else { return }
         var no: [String] = []
-        for s in l.creatiUsati where s.via != .schema && s.foto?.propria != true && l.creatiGuardati?[s.chiave] == nil {
+        for s in l.creatiUsati where s.cosa && s.foto?.propria != true && l.creatiGuardati?[s.chiave] == nil {
             guard let f = l.figura(di: s.chiave), c.c_e(f + ".jpg"), let r = try? await MLXEngine.shared.look(images: [c.file(f + ".jpg")], prompt: FotoCreata.domandaCieca, maxTokens: 12) else { continue }
             var e = FotoCreata.riconosciuto(r, s)
             // in italiano sbaglia piu' spesso: prima di dare un avviso si chiede anche in inglese
@@ -69,14 +69,14 @@ extension AppStore {
     func approvaCreati(_ id: UUID) {
         guard busy == nil, let c = cartellaGiro(id), var l = c.lavoro else { return }
         l.creatiVisti = true
-        do { try c.salva(l); for s in l.creatiUsati where s.via != .schema { try libreriaCreati.salva(s) }; for o in l.oggettiFatti where o.nuovo { try libreriaOggetti.salva(o) } } catch { SchedeGiro.shared.avviso[id] = error.localizedDescription }
+        do { try c.salva(l); for s in l.creatiUsati where s.cosa { try libreriaCreati.salva(s) }; for o in l.oggettiFatti where o.nuovo { try libreriaOggetti.salva(o) } } catch { SchedeGiro.shared.avviso[id] = error.localizedDescription }
         modifica(id) { $0.creato = nil }
         SchedeGiro.shared.giro += 1
     }
 
     /// "Rifallo" e "Usa una foto": cambia solo il soggetto; le frasi restano, le immagini si riscelgono perche' le parti possono essere altre.
     func rifaiCreato(_ id: UUID, _ chiave: String, via: SoggettoCreato.Via, mia: Data? = nil) async {
-        guard busy == nil, let c = cartellaGiro(id), var l = c.lavoro, let vecchio = l.creati?[chiave], vecchio.via != .schema, let cat = Self.catalogoGiro, let g0 = giro(team) else { return }
+        guard busy == nil, let c = cartellaGiro(id), var l = c.lavoro, let vecchio = l.creati?[chiave], vecchio.cosa, let cat = Self.catalogoGiro, let g0 = giro(team) else { return }
         busy = "Rifaccio \(vecchio.nome)"; SchedeGiro.shared.lavoro[id] = busy
         func fine(_ avviso: String?) { busy = nil; SchedeGiro.shared.lavoro[id] = nil; SchedeGiro.shared.avviso[id] = avviso }
         do {
