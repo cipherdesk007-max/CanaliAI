@@ -141,6 +141,8 @@ func provaGiro() async {
     ok("la risposta bocciata non torna con altre parole", (try? b11.get().dubbi?["F7"]) == "altro", senza(b11) + "\((try? b11.get().dubbi) ?? [:])")
     let (b9, _) = await prova(["Autore": [frasiBuone.replacingOccurrences(of: "Il buco tiene quella di mezzo di riserva, se la lastra esterna si rompe.", with: "Per questo il buco serve a chi guarda dal finestrino.")], "Controllore": [voto([7: "F7) NO | altro"]), "F7) SI"], "Riparatore": ["F7) Il vetro del finestrino si appanna molto meno."]])
     ok("ultima frase riscritta che parla d'altro: vale la risposta dello Spiegatore", testi(b9).last?.hasPrefix("Il buco tiene a riposo") == true, senza(b9) + "\(testi(b9).last ?? "")")
+    let (b9c, _) = await prova(["Autore": [frasiBuone], "Controllore": [voto([7: "F7) NO | altro"]), "F7) SI"], "Riparatore": ["F7) Il buco tiene a riposo la lastra di mezzo perché l'onda viene riflessa dalla costa."]])
+    ok("nemmeno l'ultima frase riceve un perche' che non c'era", !testi(b9c).contains { $0.contains("costa") }, senza(b9c) + "\(testi(b9c))")
     let (b7, _) = await prova(["Autore": [frasiBuone.replacingOccurrences(of: "protegge le altre dai graffi. | 2", with: "protegge le altre dai graffi. | 1")]])
     ok("numero di frase sbagliato: il codice mette quello giusto", (try? b7.get().citate?["F3"]) == ["S2"], senza(b7) + "\((try? b7.get().citate) ?? [:])")
     ok("contrari", Giro.rovesciata("Fuori c'è più pressione", "all'esterno la pressione è molto meno") != nil && Giro.rovesciata("Il ghiaccio è meno denso", "il ghiaccio è meno denso dell'acqua") == nil && Giro.rovesciata("L'altro lato ha sale", "la bassa marea scende") == nil)
