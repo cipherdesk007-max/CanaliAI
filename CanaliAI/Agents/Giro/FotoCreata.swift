@@ -45,17 +45,25 @@ struct FotoCreata: Sendable {
     var ritaglia: @Sendable (_ jpeg: Data, _ box: [Double]) async -> Data? = { _, _ in nil }
     var log: @Sendable (String) async -> Void = { _ in }
     static let provate = 6, guardate = 3
-    /// Organi, malattie, persone, marchi e opere: una foto libera non c'e', non si riconosce o non si puo' usare. Si scolpisce.
+    /// Organi, malattie, persone, marchi, personaggi, opere e idee: una foto libera non c'e', non si riconosce o non si puo' usare.
     static func fotografabile(_ s: Soggetto) -> Bool {
-        s.descrizione.range(of: #"\b(?:organ[oi](?! music)|muscolo|tessuto (?:biologico|muscolare|animale)|ghiandol\w*|parte del corpo|malatti\w*|patologi\w*|disturb\w*|farmac\w*|calciator\w*|cantant\w*|attor\w*|attric\w*|politic\w*|imprenditor\w*|scrittor\w*|regista|giornalista|aziend\w*|casa automobilistica|società|marchi\w*|film|album|bran[oi]|gruppo musicale|serie televisiva|videogioc\w*|personaggi\w*|fumett\w*|romanz\w*|dipint\w*|squadra)\b|\(\d{3,4}\s*[-–]"#, options: [.regularExpression, .caseInsensitive]) == nil
+        func c(_ re: String) -> Bool { s.descrizione.range(of: re, options: [.regularExpression, .caseInsensitive]) != nil }
+        if c(#"\b(?:organ[oi](?! music)|muscolo|tessuto (?:biologico|muscolare|animale)|ghiandol\w*|parte del corpo|malatti\w*|patologi\w*|disturb\w*|farmac\w*)\b"#) { return false }
+        // persone vere, marchi, opere, personaggi inventati da altri
+        if c(#"\b(?:calciator\w*|cantant\w*|cantaut\w*|rapper|attor[ei]|attric\w*|politic[oa]|imprenditor\w*|scrittor\w*|scrittric\w*|poet\w*|pittor\w*|pittric\w*|compositor\w*|musicist\w*|filosof[oa]|scienziat[oa]|astronaut\w*|tennist\w*|cestist\w*|ciclist\w*|nuotator\w*|atleta|pilota automobilistico|pilota motociclistico|allenator\w*|conduttor\w* televisiv\w*|conduttric\w*|comic[oa]|youtuber|influencer|streamer|presidente|papa|sovran[oa]|dittator\w*|criminale|regista|giornalista|aziend\w*|impresa|casa automobilistica|casa motociclistica|società|marchi\w*|marca|linea di|modello di (?:autom|auto|smartphone|console|scarp)\w*|smartphone|automobile prodotta|autovettura|console per|film|album|bran[oi]|singolo|gruppo musicale|serie (?:televisiva|animata)|videogioc\w*|personaggi\w*|immaginari\w*|pok[eé]mon|disney|fumett\w*|manga|anime|romanz\w*|dipint\w*|squadra|franchise|supereroe|supereroina)\b|\(\d{3,4}\s*[-–]|\bn\. ?\d{4}|\bnat[oa] (?:nel|il|a)\b"#) { return false }
+        // un'idea non si fotografa: per "inflazione" uscirebbe un grafico o una banconota a caso
+        if c(#"^(?:in \w+,? )?(?:l[ao' ]+|il |un[ao']* ?)?(?:\w+ )?(?:concett\w*|teori\w*|principi[oa]|fenomeno (?:economico|sociale|psicologico|linguistico)|aument\w*|diminuzion\w*|variazion\w*|misura|grandezza|unità|legge|disciplina|scienza|branca|studio|emozion\w*|sentiment\w*|stato d'animo|stato (?:mentale|emotivo|fisiologico)|processo|attivit\w*|sistema (?:politico|economico|sociale)|imposta|tassa|dottrina|religion\w*|lingua|periodo|guerra|evento|pagina di)\b"#) { return false }
+        // due nomi propri e nessuna descrizione: quasi sempre una persona o un marchio
+        let w = s.nome.split(separator: " ")
+        return !(s.descrizione.isEmpty && w.count > 1 && w.dropFirst().contains { $0.first?.isUppercase == true })
     }
 
     /// Quanto e' adatta una sagoma; nil = non si usa. Una sagoma tagliata dal bordo o fatta di tanti pezzi non si riconosce.
     static func voto(_ s: Scontorno, propria: Bool = false) -> Double? {
         if s.area < 0.04 || s.area > 0.92 || s.lato < 420 { return nil }
         if s.volti > 0 { return nil }                       // mai il viso di una persona vera trasformato in un oggetto
-        if !propria, s.persone > 0 || s.testo > 0.04 || s.bordi > 2 || s.unico < 0.72 { return nil }
-        return 3 - 1.1 * Double(s.bordi) + 2 * (s.unico - 0.72) + min(1.2, 2.4 * s.area) + min(0.6, Double(s.lato) / 2400) - 8 * s.testo
+        if !propria, s.persone > 0 || s.testo > 0.04 || s.bordi > 1 || s.unico < 0.72 { return nil }
+        return 3 - 1.6 * Double(s.bordi) + 2 * (s.unico - 0.72) + min(1.2, 2.4 * s.area) + min(0.6, Double(s.lato) / 2400) - 8 * s.testo
     }
     static func domanda(_ cosa: String) -> String {
 "Scrivi quattro righe.\n1. il nome della cosa piu' grande che si vede, una o due parole\n2. SI se e' \(SoggettoCreato.conArticolo(cosa)), altrimenti NO\n3. SI se si vede quasi tutta, NO se ne manca un pezzo importante\n4. SI se nella foto c'e' una persona, altrimenti NO"
@@ -80,11 +88,23 @@ struct FotoCreata: Sendable {
     }
     /// Per la figura finita, scolpita o da foto: senza dire che cosa dovrebbe essere. Chiedendo "e' una lampadina?" il modello diceva SI a una ciambella; cosi' ha risposto "ciambella".
     static let domandaCieca = "Che cosa si vede in questa immagine? Rispondi solo col nome della cosa in italiano, una o due parole."
-    static func riconosciuto(_ r: String, _ s: SoggettoCreato) -> (ok: Bool, nome: String) {
+    /// La stessa in inglese. MISURATO col 4B: un fenicottero perfetto era "aquila" o "foca" in italiano e "flamingo" in inglese; giuste 7 su 7, comprese le due foto sbagliate da scartare.
+    static let domandaCiecaInglese = "What is shown in this image? Answer only with the English name of the thing, one or two words."
+    /// "bumblebee" e' un'ape, "wristwatch" un orologio: in inglese la cosa sta in fondo alla parola.
+    static func inglese(_ r: String, _ nome: String) -> Bool {
+        func w(_ s: String) -> [String] { Scultura.piatto(s).split(separator: " ").map { $0.count > 3 && $0.hasSuffix("s") && !$0.hasSuffix("ss") ? String($0.dropLast()) : String($0) } }
+        let visto = w(r.split(separator: "\n").first.map(String.init) ?? ""), voluto = w(nome)
+        guard let cosa = voluto.last, cosa.count > 2 else { return false }
+        return visto.contains { $0 == cosa || (cosa.count > 2 && $0.hasSuffix(cosa) && $0.count > cosa.count + 2) || (voluto.count > 1 && $0 == voluto.joined()) }
+    }
+    static let domandaMarchio = "Si legge una marca, un logo o una scritta? Rispondi NO, oppure SI e che cosa c'e' scritto."
+    static func haMarchio(_ r: String) -> Bool { Scultura.piatto(String(r.prefix(200))).hasPrefix("si") }
+    static func riconosciuto(_ r: String, _ s: SoggettoCreato) -> (ok: Bool, nome: String) { riconosciuto(r, parole: s.parole) }
+    static func riconosciuto(_ r: String, parole: [String]) -> (ok: Bool, nome: String) {
         let nome = (r.split(separator: "\n").first.map(String.init) ?? "").trimmingCharacters(in: CharacterSet(charactersIn: " *.\"")), v = Scultura.piatto(nome).split(separator: " ").map(String.init).filter { $0.count > 2 }
         // funghi, oche: l'acca del plurale non cambia la cosa
         func senza(_ w: String) -> String { w.replacingOccurrences(of: "([cg])h(?=[ie]$)", with: "$1", options: .regularExpression) }
-        return (v.contains { x in s.parole.contains { Catalogo.nomina($0, x) || Catalogo.nomina(senza($0), senza(x)) } }, nome)
+        return (v.contains { x in parole.contains { Catalogo.nomina($0, x) || Catalogo.nomina(senza($0), senza(x)) } }, nome)
     }
     static func domandaParti(_ cosa: String, _ parti: [String]) -> String {
         let quali = parti.isEmpty ? "Trova 4 sue parti che si vedono bene, mai la cosa intera." : "Trova queste sue parti: " + parti.joined(separator: ", ") + ". Salta quelle che non si vedono."
@@ -134,7 +154,7 @@ struct FotoCreata: Sendable {
                      parti: parti.map { .init(id: Scultura.id($0.nome), dice: $0.nome, parole: SoggettoCreato.paroleParte($0.nome)) },
                      foto: .init(immagine: "data:image/jpeg;base64," + s.immagine.base64EncodedString(), maschera: "data:image/jpeg;base64," + s.maschera.base64EncodedString(),
                                  zone: Dictionary(parti.map { (Scultura.id($0.nome), $0.box) }) { a, _ in a },
-                                 credito: c.map { .init(id: "foto_" + id, titolo: $0.titolo, autore: $0.autore.isEmpty ? "autore non indicato" : $0.autore, licenza: $0.licenza.nome, archivio: $0.archivio, pagina: $0.pagina) }, propria: c == nil ? true : nil))
+                                 credito: c.map { .init(id: "foto_" + id, titolo: String($0.titolo.prefix(400)), autore: $0.autore.isEmpty ? "autore non indicato" : String($0.autore.prefix(400)), licenza: $0.licenza.nome, archivio: $0.archivio, pagina: $0.pagina) }, propria: c == nil ? true : nil))
     }
 
     /// La migliore foto libera. nil = nessuna si riconosce abbastanza.
@@ -153,24 +173,38 @@ struct FotoCreata: Sendable {
             prime = o.map { vecchie[$0] }
             await log("\(cosa): fra \(prime.count) foto scelgo \"\(prime[0].0.credito.titolo)\"")
         }
-        var forse: (Candidata, Scontorno)?
+        // se quelle scelte non si riconoscono si guardano anche le altre
+        prime += buone.filter { x in !prime.contains { $0.0.credito.id == x.0.credito.id } }.sorted { $0.2 > $1.2 }
+        var forse: (c: Candidata, s: Scontorno, marchio: Bool)?
+        let nomi = [cosa, sog.nome, sog.inglese] + sog.altri
         for (c, s, _) in prime {
-            guard let r = try? await guarda([s.daGuardare], Self.domanda(cosa), 32) else {
+            if Task.isCancelled { return nil }
+            // prima alla cieca: chiedendo "e' una lampadina?" il modello diceva SI a una ciambella. Se da solo non dice quel nome, non lo dira' nemmeno chi guarda il video
+            guard let cieca = try? await guarda([s.daGuardare], sog.inglese.isEmpty ? Self.domandaCieca : Self.domandaCiecaInglese, 12) else {
                 // niente modello che guarda: ci si fida solo di chi l'archivio dichiara, e le parti restano senza nome
                 if c.raffigura { return Self.soggetto(cosa, s, parti: [], credito: c.credito, altre: [sog.nome]) }
                 continue
             }
+            let v = Self.riconosciuto(cieca, parole: nomi.flatMap { SoggettoCreato.parole($0) })
+            guard Self.inglese(cieca, sog.inglese) || v.ok else { await log("\(cosa), \(c.credito.titolo): alla cieca ci vede \"\(v.nome)\", non va bene"); continue }
+            guard let r = try? await guarda([s.daGuardare], Self.domanda(cosa), 32) else { continue }
             let e = Self.risposta(r, cosa: cosa, altri: [sog.nome, sog.inglese] + sog.altri)
             await log("\(cosa), \(c.credito.titolo): ci vede \"\(e.nome)\", \(e.ok ? "va bene" : "non va bene")")
-            if e.ok, e.forte { return await finisci(cosa, c, s, parti, sog) }
-            if e.ok, forse == nil { forse = (c, s) }
+            guard e.ok else { continue }
+            let m = ((try? await guarda([s.daGuardare], Self.domandaMarchio, 20)) ?? "").trimmingCharacters(in: .whitespaces), marchio = Self.haMarchio(m)
+            if marchio { await log("\(cosa), \(c.credito.titolo): sembra esserci una marca o una scritta (\(m.prefix(40)))") }
+            if e.forte, !marchio { return await finisci(cosa, c, s, parti, sog, marchio: false) }
+            if forse == nil || (forse!.marchio && !marchio) { forse = (c, s, marchio) }
         }
-        if let f = forse { return await finisci(cosa, f.0, f.1, parti, sog) }
+        if let f = forse { return await finisci(cosa, f.c, f.s, parti, sog, marchio: f.marchio) }
         return nil
     }
-    private func finisci(_ cosa: String, _ c: Candidata, _ s: Scontorno, _ parti: [String], _ sog: Soggetto) async -> SoggettoCreato {
+    private func finisci(_ cosa: String, _ c: Candidata, _ s: Scontorno, _ parti: [String], _ sog: Soggetto, marchio: Bool) async -> SoggettoCreato {
         let p = await trovaParti(cosa, s, parti)
-        return Self.soggetto(cosa, s, parti: p, credito: c.credito, altre: [sog.nome])
+        var x = Self.soggetto(cosa, s, parti: p, credito: c.credito, altre: [sog.nome])
+        if marchio { x.foto?.marchio = true }
+        x.foto?.inglese = sog.inglese.isEmpty ? nil : String(sog.inglese.prefix(80))
+        return x
     }
     private func trovaParti(_ cosa: String, _ s: Scontorno, _ parti: [String]) async -> [(nome: String, box: [Double])] {
         guard let r = try? await guarda([s.daGuardare], Self.domandaParti(cosa, Array(parti.prefix(4))), 200) else { return [] }

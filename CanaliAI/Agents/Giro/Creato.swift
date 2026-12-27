@@ -11,6 +11,10 @@ struct SoggettoCreato: Codable, Hashable, Sendable {
         /// parte -> riquadro x0 y0 x1 y1, 0...1 dall'alto a sinistra.
         var zone: [String: [Double]]? = nil
         var credito: Credito? = nil, propria: Bool? = nil
+        /// Chi ha guardato ci legge una marca: la scheda lo dice, e la persona decide.
+        var marchio: Bool? = nil
+        /// Il nome inglese: chi guarda le figure lo sa molto meglio in inglese.
+        var inglese: String? = nil
     }
     enum Via: String, Codable, Sendable { case scultura, foto }
     var nome: String, dice: String, parole: [String], via: Via
@@ -70,6 +74,8 @@ struct SoggettoCreato: Codable, Hashable, Sendable {
 
     // MARK: controllo
 
+    private static let nomeParte = "^[a-z][a-z0-9_]{0,39}$"
+
     /// Come guastiCreati della pagina: elenchi chiusi e tetti, prima che i dati arrivino al disegno.
     static func guasti(_ creati: [String: SoggettoCreato]?) -> [ErroreScena] {
         var e: [ErroreScena] = []
@@ -78,14 +84,17 @@ struct SoggettoCreato: Codable, Hashable, Sendable {
         for (n, c) in C.sorted(by: { $0.key < $1.key }) {
             func no(_ m: String) { e.append(.init("creato_non_valido", n, m)) }
             if n.range(of: #"^creato_[a-z0-9_]{1,33}$"#, options: .regularExpression) == nil { no("nome non valido") }
+            if c.nome.isEmpty || c.nome.count > 60 || c.dice.count > 90 || c.parole.count > 12 || c.parole.contains(where: { $0.isEmpty || $0.count > 40 }) { no("nome o parole non validi") }
+            if c.parti.contains(where: { $0.id.range(of: Self.nomeParte, options: .regularExpression) == nil || $0.dice.isEmpty || $0.dice.count > 60 }) { no("parti non valide") }
             if c.parti.count > Scultura.maxRighe || Set(c.parti.map(\.id)).count != c.parti.count || c.parti.contains(where: { $0.id == "insieme" || $0.id.isEmpty }) { no("parti non valide") }
             switch c.via {
             case .scultura:
                 let r = c.righe ?? []; var viste = Set<String>()
                 if !(2...Scultura.maxRighe).contains(r.count) { no("numero di righe") }
+                for x in r where !Scultura.inElenco(x) { no("riga \(x.id.prefix(40)) fuori dagli elenchi") }
                 for x in r { if x.m.count != 3 || x.m.contains(where: { !($0 > 0 && $0 <= 110) }) || !(1...Scultura.maxCopie).contains(x.quante) || !viste.insert(x.id).inserted || x.su.map({ !viste.contains($0) || $0 == x.id }) == true { no("riga \(x.id) non valida") } }
             case .foto:
-                guard let f = c.foto, f.immagine.hasPrefix("data:image/jpeg;base64,"), f.maschera.hasPrefix("data:image/"), f.immagine.utf8.count <= 3_200_000 else { no("foto non valida"); continue }
+                guard let f = c.foto, f.immagine.hasPrefix("data:image/jpeg;base64,"), f.maschera.hasPrefix("data:image/jpeg;base64,") || f.maschera.hasPrefix("data:image/png;base64,"), f.immagine.utf8.count <= 3_200_000, f.maschera.utf8.count <= 800_000 else { no("foto non valida"); continue }
                 if f.credito == nil, f.propria != true { no("foto senza provenienza") }
                 if (f.zone ?? [:]).values.contains(where: { $0.count != 4 || $0.contains { !(0...1).contains($0) } || $0[2] <= $0[0] || $0[3] <= $0[1] }) { no("zona non valida") }
             }
@@ -125,9 +134,30 @@ struct Creatore: Sendable {
     static func piuCose(_ domanda: String) -> Bool {
         " \(Scultura.piatto(domanda)) ".range(of: #" differenz\w* | rispetto a[l ]| contro (?:il|lo|la|i|gli|le|un) | (?:e|o) (?:il|lo|la|i|gli|le|un|uno|una|l) "#, options: .regularExpression) != nil
     }
-    static func nonRiuscito(_ s: String) -> String { s + " Ho provato anche a crearlo apposta, con una foto libera e scolpendolo, ma non si riconosceva: se mi mandi una foto tua della cosa, uso quella." }
+    static func nonRiuscito(_ s: String, perche: String? = nil) -> String {
+        if let p = perche { return s + " Non lo creo apposta: \(p). Prova a chiedere di una cosa che si puo' fotografare." }
+        return s + " Ho provato anche a crearlo apposta da una foto libera, ma non ne ho trovata una dove si riconosca bene: se mi mandi una foto tua della cosa, uso quella."
+    }
 
-    struct Esito: Sendable { var creati: [String: SoggettoCreato] = [:], note: [String] = [], falliti: [String] = [] }
+    struct Esito: Sendable { var creati: [String: SoggettoCreato] = [:], note: [String] = [], falliti: [String] = []
+        /// Perche' uno non si crea, detto a chi l'ha chiesto. nil = ci ho provato e non si riconosceva.
+        var perche: String? = nil
+    }
+    /// Una persona vera, un marchio, un personaggio di altri o un'idea non si creano. Nella prova col 4B vero: fermati 16 su 16 di questi, 3 cose buone su 23 fermate per sbaglio (moka, polmoni, jeans): meglio cosi' che il contrario.
+    static let genereSystem = "Scegli una voce della lista. Rispondi solo col suo numero."
+    static func generePrompt(_ cosa: String) -> String {
+        "Che cos'e': \(cosa)?\n1. un oggetto, un animale, una pianta, un cibo, un edificio o un'altra cosa che si puo' fotografare\n2. una persona famosa\n3. una marca o un prodotto di una marca precisa\n4. un personaggio inventato (film, fumetti, giochi)\n5. un'idea, un sentimento o un fenomeno che non si puo' toccare"
+    }
+    /// nil = si puo' creare.
+    static func vietato(_ raw: String, _ cosa: String) -> String? {
+        switch raw.first(where: \.isNumber) {
+        case "2": "\(cosa) e' una persona vera: non ne creo l'immagine"
+        case "3": "\(cosa) e' una marca o un prodotto di marca: non lo copio"
+        case "4": "\(cosa) e' un personaggio inventato da altri: non lo copio"
+        case "5": "\(cosa) non e' una cosa che si puo' vedere"
+        default: nil
+        }
+    }
 
     static let soggettoSystem = "Rispondi solo con il nome della cosa, al singolare, da una a tre parole."
     static func soggettoPrompt(_ domanda: String) -> String {
@@ -135,21 +165,21 @@ struct Creatore: Sendable {
     }
     /// Una o due cose, ripulite. Una parola che non e' una cosa ("motivo", "modo") non vale.
     static func leggiSoggetti(_ raw: String, domanda: String) -> [String] {
-        let vuote: Set = ["motivo", "modo", "cosa", "video", "domanda", "risposta", "nessuno", "nessuna", "niente", "persona", "uomo", "donna", "bambino", "energia", "tempo", "scienza"]
+        let vuote: Set = ["motivo", "modo", "cosa", "video", "domanda", "risposta", "nessuno", "nessuna", "niente", "persona", "uomo", "donna", "bambino", "energia", "tempo", "scienza", "concetto", "idea", "fenomeno", "processo", "emozione", "non", "nulla"]
         var out: [String] = []
         for p in (raw.split(separator: "\n").first ?? "").split(whereSeparator: { ",;/".contains($0) }).prefix(3) {
             var t = p.lowercased().trimmingCharacters(in: CharacterSet(charactersIn: " .\"'*-:"))
             t = t.replacingOccurrences(of: #"^(?:un['o]?a?|il|lo|la|i|gli|le|l')\s*(?=\p{L}{3})"#, with: "", options: .regularExpression)
             let w = Scultura.piatto(t).split(separator: " ")
-            if (1...4).contains(w.count), t.count > 2, !vuote.contains(String(w[0])), !out.contains(t) { out.append(t) }
+            if (1...4).contains(w.count), (3...40).contains(t.count), !vuote.contains(String(w[0])), !out.contains(t) { out.append(t) }
         }
         return Array(out.prefix(2))
     }
 
-    /// Quale strada prima. Deciso con le figure della prova (crea-prova/crea.md): la foto si riconosce quasi sempre, la scultura una volta su due; orologio e motore scolpiti non passavano nemmeno il controllo. Gli organi no: foto libere adatte non ce ne sono.
-    static func primaFoto(_ f: Scultura.Famiglia?) -> Bool { f?.nome != "organo del corpo" }
+    /// Una strada si usa da sola solo dove funziona. Giudizio alla cieca su 31 figure (crea-prova/crea.md): foto riconosciute 17 su 18, sculture 4 su 13 e nessuna da pubblicare. La scultura resta spenta finche' non arriva a 8 su 10: la fa solo chi la chiede dalla scheda ("Scolpiscilo").
+    static let daSole: [SoggettoCreato.Via] = [.foto]
 
-    /// `daSaltare`: le strade gia' viste e bocciate dalla persona ("Rifallo").
+    /// `solo`: la strada chiesta dalla persona ("Rifallo").
     func crea(_ domanda: String, cose: [String]? = nil, fonti: [String], solo via: SoggettoCreato.Via? = nil, seme: Int = 0) async throws -> Esito {
         var out = Esito()
         var lista = cose ?? []
@@ -159,8 +189,9 @@ struct Creatore: Sendable {
             // un pezzo pronto vale sempre piu' di uno creato: insieme nello stesso video vanno d'accordo
             if cose == nil, !catalogo.adatti(cosa).isEmpty { await log("\(cosa): c'e' gia' nel catalogo"); continue }
             if cose == nil, let s = libreria?.cerca(cosa) { out.creati[s.chiave] = s; await log("\(cosa): preso dalla tua libreria"); continue }
+            if cose == nil, let no = Self.vietato(try await chiedi("Scultore", Self.genereSystem, Self.generePrompt(cosa), .init(tetto: 4, temperatura: 0.1)), cosa) { await log(no); out.falliti.append(cosa); out.perche = out.perche ?? no; continue }
             let raw = try await chiedi("Scultore", Scultura.famigliaSystem, Scultura.famigliaPrompt(cosa), .init(tetto: 8, temperatura: 0.1)), f = Scultura.leggiFamiglia(raw)
-            let vie: [SoggettoCreato.Via] = via.map { [$0] } ?? (Self.primaFoto(f) ? [.foto, .scultura] : [.scultura, .foto])
+            let vie: [SoggettoCreato.Via] = via.map { [$0] } ?? Self.daSole
             var fatto: SoggettoCreato?
             for v in vie where fatto == nil {
                 switch v {

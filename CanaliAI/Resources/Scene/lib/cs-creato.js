@@ -103,24 +103,45 @@ function scolpito(ctx, c) {
 }
 const ab = Math.abs;
 
+/** Media su un quadrato di lato 2R+1, contando solo i punti dentro la sagoma. */
+function media(Z, A, W, H, R) {
+  const passa = (S, P, n, m, di) => { const O = new Float32Array(S.length), Q = new Float32Array(S.length); for (let j = 0; j < m; j++) { let s = 0, w = 0; for (let i = -R; i < n; i++) { const a = i + R, b = i - R - 1; if (a < n) { s += S[di(a, j)]; w += P[di(a, j)]; } if (b >= 0) { s -= S[di(b, j)]; w -= P[di(b, j)]; } if (i >= 0) { O[di(i, j)] = s; Q[di(i, j)] = w; } } } return [O, Q]; };
+  let P = A, S = Z.map((q, i) => q * A[i]); [S, P] = passa(S, P, W, H, (i, j) => j * W + i); [S, P] = passa(S, P, H, W, (i, j) => i * W + j); return S.map((q, i) => (P[i] > 0.5 ? q / P[i] : Z[i]));
+}
+/** La sagoma senza i pezzetti staccati (sassi, rami, l'altra scarpa): resta il pezzo grande e quelli almeno un decimo di lui. */
+function pulisci(m) {
+  const w = m.width, h = m.height, k = document.createElement('canvas'); k.width = w; k.height = h; const x = k.getContext('2d', { willReadFrequently: true }); x.drawImage(m, 0, 0); const I = x.getImageData(0, 0, w, h), d = I.data, di = new Int32Array(w * h), pila = new Int32Array(w * h), n = [0];
+  for (let s = 0; s < w * h; s++) { if (di[s] || d[s * 4] < 108) continue; const q = n.length; let c = 0, p = 0; pila[p++] = s; di[s] = q; while (p) { const i = pila[--p], a = i % w; c++; for (const j of [a ? i - 1 : -1, a < w - 1 ? i + 1 : -1, i - w, i + w]) if (j >= 0 && j < w * h && !di[j] && d[j * 4] >= 108) { di[j] = q; pila[p++] = j; } } n.push(c); }
+  const g = n.reduce((a, b) => Math.max(a, b), 0); for (let i = 0; i < w * h; i++) if (n[di[i]] < g * 0.1) d[i * 4] = d[i * 4 + 1] = d[i * 4 + 2] = 0; x.putImageData(I, 0, 0); return k;
+}
+/** Quanto schiarire (o smorzare) la foto: una balena scura sul fondo nero non si vedeva. Guarda solo il soggetto. */
+function esposizione(f, m) {
+  const w = 160, h = Math.max(20, Math.round((w * f.height) / f.width)), leggi = (i) => { const k = document.createElement('canvas'); k.width = w; k.height = h; const x = k.getContext('2d', { willReadFrequently: true }); x.drawImage(i, 0, 0, w, h); return x.getImageData(0, 0, w, h).data; }, a = leggi(f), b = leggi(m), L = [];
+  for (let i = 0; i < w * h; i++) if (b[i * 4] > 170) L.push((0.3 * a[i * 4] + 0.55 * a[i * 4 + 1] + 0.15 * a[i * 4 + 2]) / 255); if (L.length < 30) return { k: 1, g: 1 }; L.sort((p, q) => p - q);
+  const alto = L[(L.length * 0.92) | 0] ** 2.2, mezzo = L[(L.length * 0.5) | 0] ** 2.2, k = Math.min(3.2, Math.max(0.72, 0.5 / Math.max(0.02, alto))), g = Math.min(1, Math.max(0.55, Math.log(0.16) / Math.log(Math.min(0.9, Math.max(1e-3, mezzo * k))))); return { k, g };
+}
 /** Foto scontornata con un rilievo: la sagoma si gonfia dal bordo verso il centro. La camera non gira mai dietro. */
 async function caricaFoto(c) {
   const img = async (u) => { if (!/^data:image\/(?:jpeg|png);base64,/.test(u) || u.length > TETTI.foto) throw new Error('foto non valida'); const x = new Image(); x.src = u; await x.decode(); return x; }, [f, m] = await Promise.all([img(c.foto.immagine), img(c.foto.maschera)]);
   const tex = (x, srgb) => { const t = new THREE.Texture(x); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.needsUpdate = true; t.userData.condivisa = true; return t; };
-  const W = 150, H = Math.max(20, Math.round((W * m.height) / m.width)), k = document.createElement('canvas'); k.width = W; k.height = H; const x = k.getContext('2d', { willReadFrequently: true }); x.drawImage(m, 0, 0, W, H); const d = x.getImageData(0, 0, W, H).data, A = new Float32Array(W * H); for (let i = 0; i < W * H; i++) A[i] = d[i * 4] / 255;
+  if (f.width * f.height > 5e6 || m.width * m.height > 5e6 || Math.max(f.width / f.height, f.height / f.width) > 8) throw new Error('foto non valida');
+  const mp = pulisci(m), luce = esposizione(f, mp);
+  const W = 150, H = Math.max(20, Math.round((W * m.height) / m.width)), k = document.createElement('canvas'); k.width = W; k.height = H; const x = k.getContext('2d', { willReadFrequently: true }); x.drawImage(mp, 0, 0, W, H); const d = x.getImageData(0, 0, W, H).data, A = new Float32Array(W * H); for (let i = 0; i < W * H; i++) A[i] = d[i * 4] / 255;
   // distanza dal bordo (due passate), poi gonfiata come un cuscino e lisciata
   const D = new Float32Array(W * H); for (let i = 0; i < W * H; i++) D[i] = A[i] > 0.5 ? 1e4 : 0; const S2 = Math.SQRT2, at = (i, j) => (i < 0 || j < 0 || i >= W || j >= H ? 0 : D[j * W + i]); for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) if (D[j * W + i]) D[j * W + i] = Math.min(D[j * W + i], at(i - 1, j) + 1, at(i, j - 1) + 1, at(i - 1, j - 1) + S2, at(i + 1, j - 1) + S2); for (let j = H - 1; j >= 0; j--) for (let i = W - 1; i >= 0; i--) if (D[j * W + i]) D[j * W + i] = Math.min(D[j * W + i], at(i + 1, j) + 1, at(i, j + 1) + 1, at(i + 1, j + 1) + S2, at(i - 1, j + 1) + S2);
   let mx = 1; for (const q of D) mx = Math.max(mx, q); let Z = Float32Array.from(D, (q) => Math.sqrt(1 - (1 - Math.min(1, q / (mx * 0.75))) ** 2) * Math.sqrt(mx)); for (let n = 0; n < 5; n++) { const B = new Float32Array(Z.length); for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { let s = 0, w = 0; for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { const p = i + a, q = j + b; if (p >= 0 && q >= 0 && p < W && q < H) { s += Z[q * W + p]; w++; } } B[j * W + i] = s / w; } Z = B; }
+  // il manico di una chitarra e le gambe di un tavolo venivano a onde: la profondita' segue la forma grande, non ogni chiavetta. Media larga, pesata sulla sagoma
+  const R = Math.max(3, Math.round(Math.min(W, H) * 0.07)); for (let n = 0; n < 2; n++) Z = media(Z, A, W, H, R);
   let x0 = W, x1 = 0, y0 = H, y1 = 0; for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) if (A[j * W + i] > 0.5) { x0 = Math.min(x0, i); x1 = Math.max(x1, i + 1); y0 = Math.min(y0, j); y1 = Math.max(y1, j + 1); } const zm = Math.max(...Z, 1e-3);
-  return { f: tex(f, true), m: tex(m, false), ar: f.width / f.height, Z: Z.map((q) => q / zm), W, H, box: x1 > x0 ? [x0 / W, y0 / H, x1 / W, y1 / H] : [0, 0, 1, 1] };
+  return { f: tex(f, true), m: tex(mp, false), luce, ar: f.width / f.height, Z: Z.map((q) => q / zm), W, H, box: x1 > x0 ? [x0 / W, y0 / H, x1 / W, y1 / H] : [0, 0, 1, 1] };
 }
 function fotografato(ctx, c, T) {
   const g = new THREE.Group(), [bx0, by0, bx1, by1] = T.box, larg = (bx1 - bx0) * T.ar, alt = by1 - by0, k = 3.5 / Math.max(larg * 1.15, alt), PX = (u) => (u - (bx0 + bx1) / 2) * T.ar * k, PY = (v) => ((by0 + by1) / 2 - v) * k, prof = 0.2 * Math.min(larg, alt) * k + 0.12;
   const alt3 = (u, v) => { const x = clamp01(u) * (T.W - 1), y = clamp01(v) * (T.H - 1), i = Math.min(T.W - 2, x | 0), j = Math.min(T.H - 2, y | 0), a = x - i, b = y - j, q = (p, r) => T.Z[r * T.W + p]; return (q(i, j) * (1 - a) + q(i + 1, j) * a) * (1 - b) + (q(i, j + 1) * (1 - a) + q(i + 1, j + 1) * a) * b; };
   const nx = 170, ny = Math.min(260, Math.max(40, Math.round(nx * alt / larg))), geo = new THREE.PlaneGeometry(1, 1, nx, ny), p = geo.attributes.position, uv = geo.attributes.uv; for (let i = 0; i < p.count; i++) { const u = lerp(bx0, bx1, uv.getX(i)), v = lerp(by1, by0, uv.getY(i)); p.setXYZ(i, PX(u), PY(v), prof * (alt3(u, v) - 0.5)); uv.setXY(i, u, 1 - v); } geo.computeVertexNormals();
-  const U = { uF: { value: T.f }, uMk: { value: T.m }, uZo: { value: new THREE.Vector4(0.5, 0.5, 0.1, 0.1) }, uK: { value: 0 }, uTi: { value: ctx.tinta }, uOr: { value: 0 } };
+  const U = { uF: { value: T.f }, uMk: { value: T.m }, uZo: { value: new THREE.Vector4(0.5, 0.5, 0.1, 0.1) }, uK: { value: 0 }, uTi: { value: ctx.tinta }, uOr: { value: 0 }, uLu: { value: new THREE.Vector2(T.luce.k, T.luce.g) } };
   // la foto porta gia' la sua luce: il materiale ne aggiunge poca, dal bordo, come negli studi approvati
-  const mat = ctx.M({ c: '#ffffff', r: 0.62, spec: 0.35, env: 0.35, rilK: 0.5, u: U, lati: 2, glsl: `float mk=texture2D(uMk,vU).r;if(mk<.42)discard;vec3 f=texture2D(uF,vU).rgb;float l=dot(f,vec3(.3,.55,.15));vec2 q=(vec2(vU.x,1.-vU.y)-uZo.xy)/uZo.zw;float z=1.-smoothstep(.72,1.08,pow(pow(abs(q.x),2.6)+pow(abs(q.y),2.6),1./2.6));if(uOr>.5)z*=step(1.-uZo.y-uZo.w+2.*uZo.w*uK,vU.y)>.5?0.:1.;float a=z*(uOr>.5?1.:uK);vec3 gr=mix(vec3(l),f,.55);gr=pow(gr,vec3(.92))*1.16;col=mix(gr*(1.-.5*uK),uTi*(.16+1.5*l),a*.88);luce=col*(.30+.30*a);col*=.86;float bo=smoothstep(.42,.72,mk);col*=bo;luce*=bo;alt=.05*l;rug=.62;` }), M = maglia(geo, mat); M.userData.tinta = 'foto'; g.add(M);
+  const mat = ctx.M({ c: '#ffffff', r: 0.62, spec: 0.35, env: 0.35, rilK: 0.5, u: U, lati: 2, glsl: `float mk=texture2D(uMk,vU).r;if(mk<.42)discard;vec3 f=texture2D(uF,vU).rgb*uLu.x;{float l0=max(1e-3,dot(f,vec3(.3,.55,.15)));f*=pow(min(l0,1.),uLu.y)/min(l0,1.);f=f/(1.+max(0.,l0-.75)*.7);}float l=dot(f,vec3(.3,.55,.15));vec2 q=(vec2(vU.x,1.-vU.y)-uZo.xy)/uZo.zw;float z=1.-smoothstep(.72,1.08,pow(pow(abs(q.x),2.6)+pow(abs(q.y),2.6),1./2.6));if(uOr>.5)z*=step(1.-uZo.y-uZo.w+2.*uZo.w*uK,vU.y)>.5?0.:1.;float a=z*(uOr>.5?1.:uK);vec3 gr=mix(vec3(l),f,.55);gr=pow(gr,vec3(.92))*1.16;col=mix(gr*(1.-.5*uK),uTi*(.16+1.5*l),a*.88);luce=col*(.30+.30*a);col*=.86;float bo=smoothstep(.42,.72,mk);col*=bo;luce*=bo;alt=.05*l;rug=.62;` }), M = maglia(geo, mat); M.userData.tinta = 'foto'; g.add(M);
   const Z = Object.fromEntries(c.parti.map((q) => [q.id, c.foto.zone?.[q.id] || [bx0, by0, bx1, by1]])), box = (q) => { const z = Z[q] || [bx0, by0, bx1, by1]; return new THREE.Box3(V(PX(z[0]), PY(z[3]), -prof * 0.5), V(PX(z[2]), PY(z[1]), prof * 0.5)); }, passo = processi(ctx, g), cent = (z) => [(z[0] + z[2]) / 2, (z[1] + z[3]) / 2];
   return {
     gruppo: g, triangoli: nx * ny * 2, tinte: Object.fromEntries(['insieme', ...c.parti.map((q) => q.id)].map((q) => [q, ['foto']])),
@@ -135,11 +156,25 @@ function fotografato(ctx, c, T) {
 export function voceCreata(c) {
   let foto = null; return { scheda: schedaDi(c), eventi: EV, premetti: (S, k, v, p, e) => { if (k === 'pr') delete S.pr[p + ' ' + e]; else if (k in S) S[k] = v; }, stato0: () => ({ pr: {}, acceso: '', forza: 0, taglio: 0 }), scala: 1, risorse: c.via === 'foto' ? async () => { foto = await caricaFoto(c); } : undefined, crea: (ctx) => (c.via === 'foto' ? fotografato(ctx, c, foto) : scolpito(ctx, c)) };
 }
-const ID = /^[a-z][a-z0-9_]{0,39}$/;
-/** Controllo dei dati: elenchi chiusi e tetti. [] = va bene. */
+const ID = /^[a-z][a-z0-9_]{0,39}$/, DOVE = ['base', 'sopra', 'sotto', 'davanti', 'dietro', 'lati', 'dentro', 'attorno'];
+/** Solo le voci scritte nell'elenco: "constructor" e "toString" in un oggetto ci sono sempre, e passavano per una forma. */
+const voce = (o, k) => typeof k === 'string' && Object.hasOwn(o, k), num = (x, a, b) => typeof x === 'number' && x >= a && x <= b, breve = (x, n) => typeof x === 'string' && x.length > 0 && x.length <= n, B64 = /^data:image\/(jpeg|png);base64,/;
+/** Lati di una JPEG o PNG letti dall'intestazione, senza aprirla: 3 MB possono nascondere un'immagine da un miliardo di punti. null = non si capisce. */
+export function lati(u) {
+  let b; try { b = atob(u.slice(u.indexOf(',') + 1, u.indexOf(',') + 1 + 262144)); } catch { return null; } const c = (i) => b.charCodeAt(i), w = (i) => (c(i) << 8) | c(i + 1);
+  if (b.startsWith('\x89PNG')) return b.length > 24 ? [w(16) * 65536 + w(18), w(20) * 65536 + w(22)] : null; if (c(0) !== 0xff || c(1) !== 0xd8) return null;
+  for (let i = 2; i + 9 < b.length;) { if (c(i) !== 0xff) return null; const m = c(i + 1); if (m === 0xff) { i++; continue; } if (m >= 0xc0 && m <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(m)) return [w(i + 7), w(i + 5)]; if (m === 0xda || w(i + 2) < 2) return null; i += 2 + w(i + 2); } return null;
+}
+const immagine = (u, max, tipo) => typeof u === 'string' && u.length <= max && B64.test(u) && (!tipo || u.startsWith(tipo)) && (() => { const l = lati(u); return Boolean(l) && l[0] >= 16 && l[1] >= 16 && l[0] * l[1] <= 5e6; })();
+/** Controllo dei dati: elenchi chiusi e tetti. [] = va bene. Non si ferma mai con un errore: dati storti sono un guasto come gli altri. */
 export function guastiCreati(cr) {
-  const E = [], no = (d, m) => E.push({ codice: 'creato_non_valido', dove: d, messaggio: m, livello: 'blocca' }), N = Object.entries(cr || {}); if (N.length > TETTI.creati) no('creati', 'troppi soggetti creati');
-  for (const [n, c] of N) { if (!ID.test(n) || !n.startsWith('creato_')) no(n, 'nome non valido'); if (!Array.isArray(c.parti) || c.parti.length > TETTI.pezzi || c.parti.some((p) => !ID.test(p.id) || p.id === 'insieme')) no(n, 'parti non valide');
-    if (c.via === 'scultura') { const R = c.righe || [], v = new Set(); if (R.length < 2 || R.length > TETTI.pezzi) no(n, 'numero di righe'); for (const r of R) { if (!FORME[r.forma] || !COL[r.colore] || !MAT[r.mat] || !ID.test(r.id) || v.has(r.id) || !Array.isArray(r.m) || r.m.length !== 3 || r.m.some((x) => !(x > 0 && x <= 110)) || !(r.quante >= 1 && r.quante <= TETTI.copie) || (r.motivo && !MOT[r.motivo]) || (r.su && !v.has(r.su)) || (r.s && r.s.some((x) => !(x > 0 && x <= 100)))) no(n + '.' + r.id, 'riga non valida'); v.add(r.id); } } else if (c.via === 'foto') { if (!c.foto?.immagine?.startsWith('data:image/') || !c.foto?.maschera?.startsWith('data:image/') || c.foto.immagine.length > TETTI.foto) no(n, 'foto non valida'); for (const z of Object.values(c.foto?.zone || {})) if (z.length !== 4 || z.some((x) => !(x >= 0 && x <= 1)) || z[2] <= z[0] || z[3] <= z[1]) no(n, 'zona non valida'); } else no(n, 'via sconosciuta'); }
+  const E = [], no = (d, m) => E.push({ codice: 'creato_non_valido', dove: String(d).slice(0, 60), messaggio: m, livello: 'blocca' }); if (cr === undefined || cr === null) return E; if (typeof cr !== 'object' || Array.isArray(cr)) { no('creati', 'non e\' un elenco'); return E; } const N = Object.entries(cr); if (N.length > TETTI.creati) { no('creati', 'troppi soggetti creati'); return E; }
+  for (const [n, c] of N) try {
+    if (!ID.test(n) || !n.startsWith('creato_')) no(n, 'nome non valido'); if (!breve(c.nome, 60) || !breve(c.dice, 90) || !Array.isArray(c.parole) || c.parole.length > 12 || c.parole.some((w) => !breve(w, 40))) no(n, 'nome o parole non validi');
+    if (!Array.isArray(c.parti) || c.parti.length > TETTI.pezzi || c.parti.some((p) => !ID.test(p.id) || p.id === 'insieme' || !breve(p.dice, 60) || !Array.isArray(p.parole)) || new Set(c.parti.map((p) => p.id)).size !== c.parti.length) no(n, 'parti non valide');
+    if (c.via === 'scultura') { const R = c.righe, v = new Set(); if (!Array.isArray(R) || R.length < 2 || R.length > TETTI.pezzi) { no(n, 'numero di righe'); continue; }
+      for (const r of R) { if (!voce(FORME, r.forma) || !voce(COL, r.colore) || !voce(MAT, r.mat) || !ID.test(r.id) || v.has(r.id) || !DOVE.includes(r.dove) || (r.verso && (!Array.isArray(r.verso) || r.verso.length > 2 || r.verso.some((x) => !DOVE.includes(x)))) || !Array.isArray(r.m) || r.m.length !== 3 || r.m.some((x) => !num(x, 0.1, 110)) || !Number.isInteger(r.quante) || !num(r.quante, 1, TETTI.copie) || (r.motivo && !voce(MOT, r.motivo)) || (r.su && !v.has(r.su)) || (r.s && (!Array.isArray(r.s) || r.s.length > 9 || r.s.some((x) => !num(x, 0.1, 100))))) no(n + '.' + r.id, 'riga non valida'); v.add(r.id); }
+    } else if (c.via === 'foto') { if (!immagine(c.foto?.immagine, TETTI.foto, 'data:image/jpeg') || !immagine(c.foto?.maschera, 8e5)) no(n, 'foto non valida'); if (!c.foto?.credito && c.foto?.propria !== true) no(n, 'foto senza provenienza'); for (const [k, z] of Object.entries(c.foto?.zone || {})) if (!ID.test(k) || !Array.isArray(z) || z.length !== 4 || z.some((x) => !num(x, 0, 1)) || z[2] <= z[0] || z[3] <= z[1]) no(n, 'zona non valida'); } else no(n, 'via sconosciuta');
+  } catch { no(n, 'dati storti'); }
   return E;
 }

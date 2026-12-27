@@ -112,12 +112,13 @@ struct CreatoRiga: View {
             Label("\(creato.nome.prefix(1).uppercased() + creato.nome.dropFirst()): creato apposta \(creato.via == .foto ? (creato.foto?.propria == true ? "dalla tua foto" : "da una foto libera") : "scolpendolo pezzo per pezzo")", systemImage: "wand.and.stars").font(.subheadline)
             Text(visto ? "L'hai approvato: e' nella tua libreria, la prossima volta e' pronto." : "Non era fra i soggetti pronti. Guarda le figure: si riconosce? Finche' non dici che va bene, il pilota automatico non pubblica questo video.").font(.footnote).foregroundStyle(.secondary)
             if let g = guardato, !visto { Text("L'AI, guardando la figura, ci vede: \(g.dropFirst(4))").font(.caption).foregroundStyle(g.hasPrefix("si") ? Color.secondary : Color.orange) }
+            if creato.foto?.marchio == true, !visto { Text("Nella foto sembra esserci una marca o una scritta: guardala, e se non la vuoi scegli un'altra foto.").font(.caption).foregroundStyle(.orange) }
             if let c = creato.foto?.credito, let u = URL(string: c.pagina) { Link("Foto di \(c.autore), \(c.licenza)", destination: u).font(.caption) }
             HStack {
                 if !visto { Button("Va bene") { store.approvaCreati(projectId) }.buttonStyle(.borderedProminent) }
                 Menu("Rifallo") {
                     Button(creato.via == .foto ? "Con un'altra foto libera" : "Scolpiscilo di nuovo") { Task { await store.rifaiCreato(projectId, creato.chiave, via: creato.via) } }
-                    Button(creato.via == .foto ? "Scolpiscilo" : "Usa una foto libera") { Task { await store.rifaiCreato(projectId, creato.chiave, via: creato.via == .foto ? .scultura : .foto) } }
+                    Button(creato.via == .foto ? "Scolpiscilo (viene semplice, spesso non si riconosce)" : "Usa una foto libera") { Task { await store.rifaiCreato(projectId, creato.chiave, via: creato.via == .foto ? .scultura : .foto) } }
                 }.buttonStyle(.bordered)
                 PhotosPicker("Usa una foto mia", selection: $mia, matching: .images).buttonStyle(.bordered)
             }.font(.footnote)
