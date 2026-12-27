@@ -177,6 +177,7 @@ func provaGiro() async {
     let bruno = [fatto("L'orso bruno è un mammifero diffuso in Asia.", "Ursus arctos"), fatto("Durante l'inverno cade in letargo.", "Ursus arctos")]
     ok("porta: il soggetto dalla stessa pagina", Porta.dice("gli orsi vanno in letargo", bruno[1], pagina: bruno) && !Porta.dice("gli orsi vanno in letargo", bruno[1])
         && Porta.colSoggetto("gli orsi vanno in letargo", bruno[1], bruno) == "L'orso bruno è un mammifero diffuso in Asia. Durante l'inverno cade in letargo." && Porta.colSoggetto("gli orsi vanno in letargo", letargo[1], letargo) == letargo[1].text)
+    ok("porta: dalle pagine lette arrivano soggetto e frase insieme", Porta.perLaPremessa("Perché gli orsi vanno in letargo?", fra: bruno).map(\.text) == bruno.map(\.text))
     let nega = [fatto("Gli orsi neri asiatici non vanno in letargo quasi mai."), fatto("Gli orsi bruni vanno in letargo.")]
     ok("porta: chi afferma prima di chi nega, ma si leggono tutti e due", Porta.candidate("gli orsi vanno in letargo", nega, pagina: nega).map(\.text) == [nega[1].text, nega[0].text] && Porta.perLaPremessa("Perché gli orsi vanno in letargo?", fra: nega).map(\.text) == [nega[1].text, nega[0].text])
     // nessuna frase sola la dice, tutte insieme si': servono due si', sui fatti e su quello che si sa. Uno solo non basta
