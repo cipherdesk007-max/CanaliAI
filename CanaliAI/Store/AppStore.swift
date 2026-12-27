@@ -79,6 +79,7 @@ final class AppStore: ObservableObject {
         }
         if !FileManager.default.fileExists(atPath: dbURL.path), !Aggiornamento.daNonSvuotare { save() }  // cosi' il Mac (USB) trova l'app
         PrimoPiano.avvia()
+        Finestrella.shared.avvia(self)
         Sottofondo.shared.avvia(self)
         MacStudio.shared.avvia(self)
         Pulizia.shared.avvia(self)
@@ -690,12 +691,14 @@ final class AppStore: ObservableObject {
 
     private func rendi(_ project: VideoProject) async {
         // se l'app e' uscita dal primo piano a meta' video (schermo bloccato, telefonata), al ritorno si rifa' da solo
-        for _ in 0..<3 {
-            let uscite = PrimoPiano.uscite
+        var aVuoto = 0
+        while aVuoto < 3 {
+            let uscite = PrimoPiano.uscite, fuori = PrimoPiano.fuori
             await renderUnaVolta(project)
             guard projects.first(where: { $0.id == project.id })?.status == .failed, PrimoPiano.uscite != uscite, !Task.isCancelled else { return }
             log("Rendering", "l'app non era davanti: rifaccio il video appena torna")
-            do { try await PrimoPiano.aspetta(); try await Task.sleep(nanoseconds: 700_000_000) } catch { return }
+            if PrimoPiano.fuori == fuori { aVuoto += 1 }       // le tue uscite non contano
+            do { try await PrimoPiano.aspetta(.pagina); try await Task.sleep(nanoseconds: 700_000_000) } catch { return }
         }
     }
 

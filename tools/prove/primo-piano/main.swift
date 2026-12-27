@@ -1,5 +1,5 @@
 import Foundation
-// swiftc CanaliAI/Store/PrimoPiano.swift tools/prove/primo-piano/main.swift -o /tmp/pp && /tmp/pp
+// swiftc CanaliAI/Store/{PrimoPiano,PermessoGPU}.swift tools/prove/primo-piano/main.swift -o /tmp/pp && /tmp/pp
 struct Finto: LocalizedError { var errorDescription: String? }
 var male = 0
 func prova(_ n: String, _ ok: Bool) { print(ok ? "ok  " : "NO  ", n); if !ok { male += 1 } }

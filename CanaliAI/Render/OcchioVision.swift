@@ -12,7 +12,15 @@ import Vision
 struct OcchioVision: OcchioImmagini {
     private static let altezza = 2160, larghezza = 2560
 
+    // Vision puo' usare la scheda grafica: se l'app esce a meta' il giudizio non vale, e si riguarda
     func foto(_ dati: Data, nome: String, soggetto: Soggetto, verticale: Bool, cassetto: CassettoImmagini) async -> (clip: ClipReale, voto: Double)? {
+        await LavoroGPU.intero(.modello) { await fotoOra(dati, nome: nome, soggetto: soggetto, verticale: verticale, cassetto: cassetto) }
+    }
+    func filmato(_ u: URL, nome: String, soggetto: Soggetto, verticale: Bool, cassetto: CassettoImmagini) async -> (clip: ClipReale, voto: Double)? {
+        await LavoroGPU.intero(.modello) { await filmatoOra(u, nome: nome, soggetto: soggetto, verticale: verticale, cassetto: cassetto) }
+    }
+
+    private func fotoOra(_ dati: Data, nome: String, soggetto: Soggetto, verticale: Bool, cassetto: CassettoImmagini) async -> (clip: ClipReale, voto: Double)? {
         await Task.detached(priority: .userInitiated) {
             autoreleasepool { () -> (clip: ClipReale, voto: Double)? in
                 guard let src = CGImageSourceCreateWithData(dati as CFData, nil), let grande = Self.ridotta(src, 3840), let piccola = Self.scala(grande, 1024) else { return nil }
@@ -30,7 +38,7 @@ struct OcchioVision: OcchioImmagini {
     }
 
     /// Filmato in rete: si leggono solo i pezzi che servono. Si cerca un tratto di tre secondi senza stacchi, scritte e volti.
-    func filmato(_ u: URL, nome: String, soggetto: Soggetto, verticale: Bool, cassetto: CassettoImmagini) async -> (clip: ClipReale, voto: Double)? {
+    private func filmatoOra(_ u: URL, nome: String, soggetto: Soggetto, verticale: Bool, cassetto: CassettoImmagini) async -> (clip: ClipReale, voto: Double)? {
         let asset = AVURLAsset(url: u, options: [AVURLAssetAllowsConstrainedNetworkAccessKey: false])
         guard let durata = try? await asset.load(.duration).seconds, durata.isFinite, durata > 6 else { return nil }
         func gen(_ lato: CGFloat, _ tolleranza: Double) -> AVAssetImageGenerator {

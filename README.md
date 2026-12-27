@@ -113,6 +113,9 @@ Per avere dentro anche un modello AI: *Run workflow* e in `modello` scrivi `2B` 
   si leggono solo con un accesso Google in più (YouTube Analytics API accesa nel tuo progetto). Sono stime: il conto che vale è in YouTube Studio.
   Raggiungere le soglie permette di fare domanda, non garantisce guadagni.
 - **Background:** iOS non lascia usare la GPU alle app dietro: AI e video 3D si fermano, e riprendono quando torni. Cosa si può fare:
+  *Finestrella* (accesa di partenza): se esci mentre lavora resta una finestrella con l'ultimo fotogramma, il passo e la percentuale; si apre da sola o col tasto *Riduci*.
+  Finché è aperta vanno avanti ricerca, voce, montaggio, caricamento e lavoro sul Mac; per AI e 3D l'app fa una prova vera all'uscita: se iOS dice sì continuano, se no
+  aspettano che torni e ripartono dallo stesso punto. Cosa succede sul tuo telefono lo dice *Impostazioni > Prova la finestrella*. Poi c'è la
   *Modalità notte* (schermo nero al minimo, app davanti, telefono in carica, un tocco per uscire); *Coda sul Mac* (col cavo collegato il Mac fa i
   video anche a telefono bloccato, l'app li prende quando la riapri); i caricamenti interrotti ripartono da dove erano. Dopo una chiusura
   l'app chiede se riprendere l'autopilota. Gli avvisi sono facoltativi: dentro LiveContainer può servire *Fix Local Notifications* nelle opzioni dell'app.

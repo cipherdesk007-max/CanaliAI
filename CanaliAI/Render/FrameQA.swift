@@ -48,7 +48,7 @@ struct SceneQA: Decodable {
     @MainActor
     private static func call(_ wv: WKWebView, _ js: String, _ arguments: [String: Any]) async -> SceneQA? {
         do {
-            let r = try await wv.callAsyncJavaScript(js, arguments: arguments, in: nil, contentWorld: .page)
+            let r = try await LavoroGPU.fotogramma(limite: 900, viva: { await SceneRenderer.viva(wv) }) { try await wv.callAsyncJavaScript(js, arguments: arguments, in: nil, contentWorld: .page) }
             guard let s = r as? String else { return nil }
             return try JSONDecoder().decode(SceneQA.self, from: Data(s.utf8))
         } catch {

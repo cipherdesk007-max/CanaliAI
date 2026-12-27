@@ -180,20 +180,7 @@ actor MLXEngine: LLMEngine {
     private func davanti(_ lavoro: @Sendable () async throws -> String) async throws -> String {
         await SchermoAcceso.tieni("AI")
         defer { Task { @MainActor in SchermoAcceso.lascia("AI") } }
-        var volte = 0
-        while true {
-            try await PrimoPiano.aspetta()
-            do { return try await lavoro() } catch {
-                if error is CancellationError || Task.isCancelled { throw CancellationError() }
-                guard PrimoPiano.colpa(error) else { throw error }
-                volte += 1
-                guard volte < 6 else {
-                    throw LLMError.unavailable("L'AI si ferma quando l'app non e' davanti: lascia aperta YT Manager AI con lo schermo acceso e riprova.")
-                }
-                AppStore.diary("AI: l'app non era davanti, riprendo appena torna")
-                try await Task.sleep(nanoseconds: 700_000_000)   // al ritorno iOS impiega un attimo a ridare la GPU
-            }
-        }
+        return try await LavoroGPU.rifai(.modello, avvisa: { AppStore.diary("AI: iOS ha tolto la scheda grafica, rifaccio questa risposta appena la ridà") }, lavoro)
     }
 
     private func completa(system: String, prompt: String) async throws -> String {
@@ -422,14 +409,14 @@ actor MLXEngine: LLMEngine {
         libera()
         defer { libera() }
         let liberi = Livelli.liberiOra
-        guard PrimoPiano.davanti, liberi <= 0 || liberi >= BudgetMemoria.calcola(m.livello, regime: Livelli.regime, adattatore: 0, pesi: m.pesiTesto).minimo else { return nil }
+        guard PrimoPiano.puo(.modello), liberi <= 0 || liberi >= BudgetMemoria.calcola(m.livello, regime: Livelli.regime, adattatore: 0, pesi: m.pesiTesto).minimo else { return nil }
         do {
             let c = try await LLMModelFactory.shared.loadContainer(from: ModelloIncluso.cartella, using: #huggingFaceTokenizerLoader())
             let r = RichiestaVeloce(sistema: "Rispondi in italiano.", domanda: "Di' ciao.", tokenMassimi: 8, temperatura: 0,
                                     regime: Livelli.regime, byteGia: 0, kvPerToken: m.livello.kvPerToken)
             return try await !GenerazioneVeloce.esegui(c, r, prefissi).testo.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         } catch {
-            if error is CancellationError || Self.senzaMemoria(error) || PrimoPiano.colpa(error) || !PrimoPiano.davanti { return nil }
+            if error is CancellationError || Self.senzaMemoria(error) || PrimoPiano.colpa(error) || !PrimoPiano.puo(.modello) { return nil }
             AppStore.diary("AI: il modello dentro l'app non si apre: \(error)")
             return false
         }
@@ -483,7 +470,7 @@ actor MLXEngine: LLMEngine {
                 return true
             } catch {
                 // app in secondo piano: l'adattatore non ha colpa, si ricarica tutto al ritorno
-                if PrimoPiano.colpa(error) || !PrimoPiano.davanti { AdapterStore.fineProva(); return false }
+                if PrimoPiano.colpa(error) || !PrimoPiano.puo(.modello) { AdapterStore.fineProva(); return false }
                 AdapterStore.escludi(voluto, motivo: "non si carica (\(error.localizedDescription))")
                 return false
             }

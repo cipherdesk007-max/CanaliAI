@@ -11,27 +11,90 @@ enum PrimoPiano {
         var errorDescription: String? { "l'app non era in primo piano: tienila aperta e con lo schermo acceso" }
     }
 
-    private static let lucchetto = NSLock()
-    nonisolated(unsafe) private static var _davanti = true
-    nonisolated(unsafe) private static var _uscite = 0
-
-    static var davanti: Bool { lucchetto.withLock { _davanti } }
-    /// Quante volte l'app e' uscita dal primo piano: se cambia durante un lavoro, un errore e' colpa di quello.
-    static var uscite: Int { lucchetto.withLock { _uscite } }
-
-    static func segna(davanti si: Bool) {
-        lucchetto.withLock {
-            if _davanti && !si { _uscite += 1 }
-            _davanti = si
-        }
+    /// La prova dice si' e i lavori no: si smette di insistere.
+    struct Negata: LocalizedError {
+        var errorDescription: String? { "iOS non lascia usare la scheda grafica a YT Manager AI. Chiudi e riapri l'app, poi riprova." }
     }
 
-    static func controlla() throws { if !davanti { throw AppDietro() } }
+    private struct Tutto { var permesso = PermessoGPU(); var finestraPronta = false; var viva = false; var aspettano = 0 }
+    private static let lucchetto = NSLock()
+    nonisolated(unsafe) private static var tutto = Tutto()
+    private static func con<T>(_ f: (inout Tutto) -> T) -> T { lucchetto.withLock { f(&tutto) } }
+    /// La prova vera della scheda grafica (Render/SondaGPU.swift). nil = non c'e': da dietro vale sempre no.
+    nonisolated(unsafe) static var sonda: (@Sendable (PermessoGPU.Uso) async -> Bool)?
 
-    /// Aspetta che l'app torni davanti. Se il lavoro viene fermato lancia CancellationError.
-    static func aspetta() async throws {
-        while !davanti { try await Task.sleep(nanoseconds: 300_000_000) }
+    static var davanti: Bool { con { $0.permesso.davanti } }
+    /// Quante volte l'app e' uscita dal primo piano (o iOS ha rifiutato la GPU): se cambia durante un lavoro, un errore e' colpa di quello.
+    static var uscite: Int { con { $0.permesso.uscite } }
+    static var fuori: Int { con { $0.permesso.fuori } }
+    /// La scheda grafica si puo' usare adesso?
+    static func puo(_ u: PermessoGPU.Uso) -> Bool { con { $0.permesso.puo(u) } }
+    static func stato(_ u: PermessoGPU.Uso) -> PermessoGPU.Stato { con { $0.permesso.stato(u) } }
+    static var inDubbio: Bool { con { $0.permesso.inDubbio } }
+    /// L'app e' dietro ma continua a girare, perche' la finestrella e' aperta.
+    static var vivaDietro: Bool { con { !$0.permesso.davanti && $0.viva } }
+    /// Qualcuno e' fermo in attesa della scheda grafica.
+    static var aspettano: Bool { con { $0.aspettano > 0 } }
+
+    static func segna(davanti si: Bool) {
+        con { t in
+            if si { t.permesso.rientra(); t.viva = false } else { t.permesso.esce(finestra: t.finestraPronta && sonda != nil) }
+        }
+    }
+    /// La finestrella e' pronta ad aprirsi da sola: se esci adesso si prova la scheda grafica invece di dare per perso.
+    static func finestra(pronta si: Bool) { con { $0.finestraPronta = si } }
+    /// Dopo un'uscita: la finestrella si e' aperta davvero (e resta aperta)?
+    static func finestra(aperta si: Bool) { con { t in guard !t.permesso.davanti else { return }; t.viva = si; if !si { t.permesso.senzaFinestra() } } }
+
+    /// Una prova per ciascun uso, una volta sola per uscita.
+    static func provaUscita() async {
+        for u in PermessoGPU.Uso.allCases {
+            let giro = uscite
+            guard !davanti, stato(u) == .daProvare else { continue }
+            let ok = await sonda?(u) ?? false
+            con { $0.permesso.esito(u, ok, giro: giro, Date()) }
+        }
+    }
+    static func rifiutata(_ u: PermessoGPU.Uso, giro: Int) { con { $0.permesso.rifiutata(u, giro: giro, Date()) } }
+    static func riuscito(_ u: PermessoGPU.Uso) { con { $0.permesso.riuscito(u) } }
+    /// Un lavoro e' andato male senza dire perche' (immagini nere, pagina muta): e' la scheda grafica? Lo dice una prova. true = no, il guasto e' un altro.
+    static func verifica(_ u: PermessoGPU.Uso, giro: Int) async -> Bool {
+        guard uscite == giro, puo(u) else { return false }
+        guard let sonda else { return true }
+        if await sonda(u) { return uscite == giro }
+        rifiutata(u, giro: giro)
+        return false
+    }
+
+    static func controlla(_ u: PermessoGPU.Uso = .modello) throws { if !puo(u) { throw AppDietro() } }
+    /// Come `controlla`, ma se la prova dell'uscita e' in corso la aspetta un attimo: se iOS dice si' la risposta va avanti senza rifarla.
+    /// Tiene fermo il thread: solo dal motore, mai dal principale.
+    static func controllaAspettando() throws {
+        for _ in 0..<120 where stato(.modello) == .daProvare { Thread.sleep(forTimeInterval: 0.05) }
+        try controlla()
+    }
+
+    /// Aspetta che la scheda grafica si possa usare. Se il lavoro viene fermato lancia CancellationError.
+    static func aspetta(_ u: PermessoGPU.Uso = .modello) async throws {
         try Task.checkCancellation()
+        while !puo(u) { try await passo(u) }
+    }
+    /// Un passo dell'attesa: riprova la scheda grafica se e' ora, se no aspetta `pausa` secondi.
+    static func passo(_ u: PermessoGPU.Uso, pausa: Double = 0.3) async throws {
+        if con({ $0.permesso.negata(u, Date()) }) { throw Negata() }
+        let giro = uscite
+        if let sonda, con({ $0.permesso.iniziaRiprova(u, Date()) }) {
+            let ok = await contando(true) { await sonda(u) }
+            con { $0.permesso.esito(u, ok, giro: giro, Date()) }
+        } else { await contando(true) { try? await Task.sleep(nanoseconds: UInt64(pausa * 1_000_000_000)) } }
+        try Task.checkCancellation()
+    }
+    /// Segna che qualcuno aspetta la scheda grafica finche' dura `f` (lo dice la finestrella).
+    static func contando<T>(_ si: Bool, isolation: isolated (any Actor)? = #isolation, _ f: () async -> T) async -> T {
+        guard si else { return await f() }
+        con { $0.aspettano += 1 }
+        defer { con { $0.aspettano -= 1 } }
+        return await f()
     }
 
     /// L'errore e' quello di iOS per la GPU usata in secondo piano?

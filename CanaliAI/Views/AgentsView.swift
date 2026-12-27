@@ -111,6 +111,7 @@ struct SettingsView: View {
                     NavigationLink { MacView() } label: { Label("Aiuto dal Mac", systemImage: "desktopcomputer") }
                 } footer: { Text("Facoltativo, col cavo: video e testi più veloci, coda a telefono bloccato, addestramento.") }
                 PerformanceLink()
+                ProvaFinestrellaLink()
                 Section {
                     NavigationLink { CosaPuoFareView() } label: { Label("Cosa puo' fare la tua AI", systemImage: "hand.raised") }
                     NavigationLink { CosaHaImparatoView() } label: { Label("Cosa ha imparato", systemImage: "graduationcap") }
