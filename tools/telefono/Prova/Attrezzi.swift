@@ -233,8 +233,11 @@ enum T {
     /// L'ultima percentuale del 3D scritta dopo `da`; nil = i fotogrammi non sono ancora cominciati.
     static func percento(_ da: Int) -> Int? {
         let t = nuove(da)
-        guard let r = t.range(of: #"Rendering: \d+%"#, options: [.regularExpression, .backwards]) else { return nil }
-        return Int(t[r].filter(\.isNumber))
+        // ".backwards" con le espressioni regolari non vale: tornava sempre la prima, cioe' 0%
+        return t.components(separatedBy: "Rendering: ").dropFirst().reversed().lazy.compactMap { p -> Int? in
+            let n = p.prefix { $0.isNumber }
+            return !n.isEmpty && p.dropFirst(n.count).first == "%" ? Int(n) : nil
+        }.first
     }
     static func punto(_ da: Int) -> String { percento(da).map { "\($0)%" } ?? "prima del 3D" }
 }
