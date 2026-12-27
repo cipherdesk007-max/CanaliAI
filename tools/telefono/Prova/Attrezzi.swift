@@ -180,6 +180,10 @@ enum T {
         }
         return nil
     }
+    /// Da quanti secondi il filo principale dell'app non batte (Store/Battito.swift).
+    static func fermo() -> Double {
+        documenti().flatMap { try? String(contentsOf: $0.appendingPathComponent("battito.txt"), encoding: .utf8) }.flatMap(Double.init).map { Date().timeIntervalSince1970 - $0 } ?? 0
+    }
     static func registro() -> String {
         documenti().flatMap { try? String(contentsOf: $0.appendingPathComponent("canaliai-log.txt"), encoding: .utf8) } ?? ""
     }

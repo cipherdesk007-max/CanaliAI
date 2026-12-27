@@ -3,9 +3,10 @@ import AppKit
 import AVFoundation
 
 let dove = URL(fileURLWithPath: CommandLine.arguments[1]), uscita = URL(fileURLWithPath: CommandLine.arguments[2])
+let davanti = CommandLine.arguments.count > 3 ? CommandLine.arguments[3] : ""       // "spiegato" = lo Short del giro nuovo
 
 func riga(_ ok: Bool, _ nome: String, _ testo: String) {
-    let r = "\(ok ? "OK" : "NO")\t\(nome)\t\(testo)\t0\n"
+    let r = "\(ok ? "OK" : "NO")\t\(davanti.isEmpty ? "" : "Spiegato: ")\(nome)\t\(testo)\t0\n"
     print(r, terminator: "")
     let u = uscita.appendingPathComponent("esiti.tsv")
     if let h = try? FileHandle(forWritingTo: u) { h.seekToEndOfFile(); h.write(Data(r.utf8)); try? h.close() } else { try? Data(r.utf8).write(to: u) }
@@ -47,7 +48,7 @@ func grigi(_ cg: CGImage) -> [Double] {
 do {
     let asset = AVURLAsset(url: dove)
     let durata = try await asset.load(.duration).seconds
-    riga(durata >= 3 && durata <= 30, "Durata", String(format: "%.1f secondi", durata))
+    riga(durata >= (davanti.isEmpty ? 3 : 15) && durata <= (davanti.isEmpty ? 30 : 55), "Durata", String(format: "%.1f secondi", durata))
 
     if let v = try await asset.loadTracks(withMediaType: .video).first {
         let misura = try await v.load(.naturalSize), fps = try await v.load(.nominalFrameRate)
@@ -69,7 +70,7 @@ do {
         let cg = try await foto.image(at: t).image
         tutti.append(grigi(cg))
         try NSBitmapImageRep(cgImage: cg).representation(using: .jpeg, properties: [.compressionFactor: 0.8])?
-            .write(to: uscita.appendingPathComponent("fotogramma-\(i + 1).jpg"))
+            .write(to: uscita.appendingPathComponent("\(davanti)fotogramma-\(i + 1).jpg"))
     }
     // a piccoli passi: in una riga sola il compilatore non riesce a capire i tipi in tempo
     func media(_ v: [Double]) -> Double { v.isEmpty ? 0 : v.reduce(0.0, +) / Double(v.count) }

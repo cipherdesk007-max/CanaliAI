@@ -1,11 +1,14 @@
 #!/bin/bash
 # Prova CanaliAI-PC.command con un Mac finto (uname, launchctl, conda, pip… sono finti). Si lancia col bash 3.2 dei Mac:
-#   docker run --rm -v "$PWD/training:/t:ro" bash:3.2 bash /t/pc/tests/prova_installer.sh /t
+#   docker run --rm -v "$PWD/training:/t:ro" bash:3.2 bash /t/pc/tests/prova_installer.sh /t/pc
+# L'argomento e' la cartella del programma: training/pc, oppure quella uscita dallo zip (tools/consegna_mac.sh).
 set -u
 SRC="$1"; W="$(mktemp -d)"; export HOME="$W/casa di prova"; B="$W/bin"; export DIARIO="$W/diario" PROCESSI="$W/processi"
 mkdir -p "$HOME/Desktop" "$B" "$HOME/CanaliAI-PC/env/bin" "$HOME/CanaliAI-PC/dati" "$W/scaricati"
-BASHVERO="$(command -v bash)"; cp -R "$SRC" "$W/scaricati/training"; : > "$DIARIO"; : > "$PROCESSI"
+BASHVERO="$(command -v bash)"; cp -R "$SRC" "$W/scaricati/YT Manager AI"; : > "$DIARIO"; : > "$PROCESSI"
 echo "mio" > "$HOME/CanaliAI-PC/dati/canaliai-training.jsonl"
+mkdir -p "$HOME/CanaliAI-PC/programma/data" "$HOME/CanaliAI-PC/programma/modello-iniziale" "$HOME/CanaliAI-PC/programma/pc/campione"      # la 3.0
+touch "$HOME/CanaliAI-PC/programma/data/seed-train.jsonl" "$HOME/CanaliAI-PC/programma/modello-iniziale/info.json"
 finto() { printf '#!%s\n%s\n' "$BASHVERO" "$2" > "$1"; chmod +x "$1"; }
 finto "$B/uname" '[ "$1" = -m ] && echo x86_64 || echo Darwin'
 finto "$B/sw_vers" 'echo 13.7.8'
@@ -25,23 +28,27 @@ bash -c 'trap "" TERM; while :; do sleep 1; done' & DURO=$!      # bloccato: ign
 { echo "$V1 $PY -u $HOME/CanaliAI-PC/programma/pc/usb_sync.py auto"; echo "$V2 $PY canaliai_pc.py --gui"
   echo "$DURO $PY -u train_torch.py --lavoro x"; echo "$ALTRO /usr/bin/python3 /altro/train_torch.py"; } > "$PROCESSI"
 
-echo "== prima volta"; "$BASHVERO" "$W/scaricati/training/pc/CanaliAI-PC.command" < /dev/null > "$W/out1" 2>&1; R=$?; sleep 1
+echo "== prima volta"; "$BASHVERO" "$W/scaricati/YT Manager AI/CanaliAI-PC.command" < /dev/null > "$W/out1" 2>&1; R=$?; sleep 1
 [ "$R" = 0 ] || cat "$W/out1"
 prova "finisce bene" '[ '$R' = 0 ]'
 prova "vecchi processi fermati" '! kill -0 $V1 2>/dev/null && ! kill -0 $V2 2>/dev/null && ! kill -0 $DURO 2>/dev/null'
 prova "gli altri programmi non si toccano" 'kill -0 $ALTRO 2>/dev/null'
-prova "programma copiato" '[ -f "$HOME/CanaliAI-PC/programma/pc/motore.py" ] && [ -f "$HOME/CanaliAI-PC/programma/modello-iniziale/info.json" ]'
+prova "programma copiato" '[ -f "$HOME/CanaliAI-PC/programma/pc/motore.py" ] && [ -f "$HOME/CanaliAI-PC/programma/pc/studio/innesto.py" ]'
+prova "niente esempi ne modello di partenza" '[ "$(ls "$HOME/CanaliAI-PC/programma")" = pc ] && [ -z "$(find "$HOME/CanaliAI-PC/programma" -name "*.jsonl" -o -name "*.safetensors" -o -name campione)" ]'
 prova "servizio giusto" 'grep -q "motore.py" "$HOME/Library/LaunchAgents/com.canaliai.usb.plist" && grep -q "bootstrap" "$DIARIO"'
 prova "librerie installate coi vincoli" 'grep -q "pip install.*vincoli-mac-intel" "$DIARIO"'
 prova "app creata e aperta" '[ -x "$HOME/Applications/CanaliAI PC.app/Contents/MacOS/CanaliAI-PC" ] && grep -q "^open" "$DIARIO"'
 prova "script dell app valido" '"$BASHVERO" -n "$HOME/Applications/CanaliAI PC.app/Contents/MacOS/CanaliAI-PC"'
-echo "== seconda volta"; : > "$DIARIO"; "$BASHVERO" "$W/scaricati/training/pc/CanaliAI-PC.command" < /dev/null > "$W/out2" 2>&1; R=$?
+echo "== seconda volta"; : > "$DIARIO"; "$BASHVERO" "$W/scaricati/YT Manager AI/CanaliAI-PC.command" < /dev/null > "$W/out2" 2>&1; R=$?
 prova "finisce bene" '[ '$R' = 0 ]'
 prova "non reinstalla niente" '! grep -q "pip install" "$DIARIO"'
 prova "servizio riavviato" 'grep -q bootout "$DIARIO" && grep -q bootstrap "$DIARIO"'
 prova "dati intatti" '[ "$(cat "$HOME/CanaliAI-PC/dati/canaliai-training.jsonl")" = mio ]'
 echo "== dalla copia installata"; "$BASHVERO" "$HOME/CanaliAI-PC/programma/pc/CanaliAI-PC.command" < /dev/null > "$W/out3" 2>&1; R=$?
 prova "finisce bene" '[ '$R' = 0 ] && [ -f "$HOME/CanaliAI-PC/programma/pc/motore.py" ]'
-echo "== disinstalla"; echo "" | "$BASHVERO" "$W/scaricati/training/pc/Togli-CanaliAI-PC.command" > /dev/null 2>&1
+echo "== zip a meta"; cp -R "$W/scaricati/YT Manager AI" "$W/scaricati/rotto"; rm -rf "$W/scaricati/rotto/studio/innesto.py"
+echo "" | "$BASHVERO" "$W/scaricati/rotto/CanaliAI-PC.command" > "$W/out4" 2>&1; R=$?
+prova "lo dice e non rompe quello installato" '[ '$R' = 1 ] && grep -q "scompatta di nuovo" "$W/out4" && [ -f "$HOME/CanaliAI-PC/programma/pc/studio/innesto.py" ]'
+echo "== disinstalla"; echo "" | "$BASHVERO" "$W/scaricati/YT Manager AI/Togli-CanaliAI-PC.command" > /dev/null 2>&1
 prova "tolto ma dati salvi" '[ ! -e "$HOME/CanaliAI-PC/programma" ] && [ ! -e "$HOME/Library/LaunchAgents/com.canaliai.usb.plist" ] && [ -f "$HOME/CanaliAI-PC/dati/canaliai-training.jsonl" ]'
 kill "$ALTRO"; rm -rf "$W"; exit $errori

@@ -1,6 +1,6 @@
 {
  "versione": 1,
- "impronta": "86db86775be7780f",
+ "impronta": "91177851d5549a44",
  "piani": {
   "intero": {
    "copre": 0.25
@@ -205,8 +205,13 @@
    "cambia_min": 0.02,
    "persiste": false,
    "suono": "stacco",
+   "parole": [
+    "chiud",
+    "chius"
+   ],
    "premette": {
-    "aperto": 1
+    "aperto": 1,
+    "pr": 0
    }
   },
   "seziona": {
@@ -941,6 +946,89 @@
     "pr": 0
    }
   },
+  "arriccia": {
+   "tipo": "stato",
+   "durata": [
+    1.2,
+    2.2,
+    3.4
+   ],
+   "prova": "stato_cambia",
+   "cambia_min": 0.012,
+   "persiste": true,
+   "suono": null,
+   "parole": [
+    "arricc",
+    "ricci",
+    "curva",
+    "attorcig"
+   ],
+   "premette": {
+    "pr": 0
+   }
+  },
+  "raddrizza": {
+   "tipo": "stato",
+   "durata": [
+    1.2,
+    2.2,
+    3.4
+   ],
+   "prova": "stato_cambia",
+   "cambia_min": 0.012,
+   "persiste": true,
+   "suono": null,
+   "parole": [
+    "raddrizz",
+    "liscia",
+    "stira",
+    "distend"
+   ],
+   "premette": {
+    "pr": 0
+   }
+  },
+  "orbita": {
+   "tipo": "stato",
+   "durata": [
+    1.8,
+    3.2,
+    4.5
+   ],
+   "prova": "stato_cambia",
+   "cambia_min": 0.012,
+   "persiste": true,
+   "suono": null,
+   "parole": [
+    "orbit",
+    "fasi",
+    "fase"
+   ],
+   "premette": {
+    "pr": 0
+   }
+  },
+  "separa": {
+   "tipo": "stato",
+   "durata": [
+    1.2,
+    2,
+    3.2
+   ],
+   "prova": "stato_cambia",
+   "cambia_min": 0.012,
+   "persiste": true,
+   "suono": null,
+   "parole": [
+    "separ",
+    "divid",
+    "scompon",
+    "dispers"
+   ],
+   "premette": {
+    "pr": 0
+   }
+  },
   "scalda": {
    "tipo": "stato",
    "durata": [
@@ -955,6 +1043,31 @@
    "parole": [
     "scald",
     "riscald"
+   ],
+   "premette": {
+    "pr": 0
+   }
+  },
+  "cuoce": {
+   "tipo": "stato",
+   "durata": [
+    1.2,
+    2.4,
+    3.6
+   ],
+   "prova": "stato_cambia",
+   "cambia_min": 0.012,
+   "persiste": true,
+   "suono": null,
+   "parole": [
+    "cuoc",
+    "cott",
+    "cuoci",
+    "frigg",
+    "rassod",
+    "rapprend",
+    "solidific",
+    "indur"
    ],
    "premette": {
     "pr": 0
@@ -2449,7 +2562,7 @@
      "pochi raggi e granelli ingranditi al posto di tutti"
     ],
     "fonti": [],
-    "controllata": null
+    "controllata": ""
    },
    "spiega": true
   },
@@ -2505,6 +2618,51 @@
       "sorvola": {},
       "accende": {}
      }
+    },
+    "pupilla": {
+     "dice": "la pupilla, il buco dell'iride",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "stringe": {},
+      "gonfia": {}
+     },
+     "parole": [
+      "iride",
+      "pupille"
+     ],
+     "dicono": {
+      "stringe": [
+       "chiud",
+       "rimpicciol"
+      ],
+      "gonfia": [
+       "apre",
+       "aprono",
+       "ingrand"
+      ]
+     }
+    },
+    "luce": {
+     "dice": "la luce che entra dalla pupilla",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "attraversa": {}
+     },
+     "parole": [
+      "raggi",
+      "raggio"
+     ],
+     "dicono": {
+      "attraversa": [
+       "entra",
+       "entrano",
+       "arriv"
+      ]
+     }
     }
    },
    "stati": {
@@ -2534,7 +2692,9 @@
     "cornea",
     "cristallino",
     "retina",
-    "nervo"
+    "nervo",
+    "pupilla",
+    "luce"
    ],
    "misure": {},
    "esagera": {},
@@ -2549,12 +2709,22 @@
     "pupilla",
     "occhiali"
    ],
+   "giro": [
+    "pupilla",
+    "cornea",
+    "cristallino",
+    "retina"
+   ],
    "scheda_visiva": {
     "semplificato": [
-     "colori scelti per distinguere le parti"
+     "colori scelti per distinguere le parti",
+     "i raggi sono pochi e ingranditi"
     ],
-    "fonti": [],
-    "controllata": null
+    "fonti": [
+     "https://www.ncbi.nlm.nih.gov/books/NBK537180/",
+     "https://www.ncbi.nlm.nih.gov/books/NBK381/"
+    ],
+    "controllata": "2026-12-26"
    },
    "spiega": true
   },
@@ -2799,7 +2969,7 @@
      "molecole ingrandite e poche"
     ],
     "fonti": [],
-    "controllata": null
+    "controllata": ""
    },
    "spiega": true
   },
@@ -2857,6 +3027,65 @@
       "sorvola": {},
       "accende": {}
      }
+    },
+    "forma": {
+     "dice": "tre capelli, dritti o ricci",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "arriccia": {},
+      "raddrizza": {}
+     },
+     "parole": [
+      "ricci",
+      "riccio",
+      "ricciolo",
+      "riccioli",
+      "lisci",
+      "liscio",
+      "dritti",
+      "dritto",
+      "mossi",
+      "piega"
+     ],
+     "dicono": {
+      "arriccia": [
+       "ripieg",
+       "piega",
+       "arrotol"
+      ],
+      "raddrizza": [
+       "dritt",
+       "lisci"
+      ]
+     }
+    },
+    "legami": {
+     "dice": "i ponti fra le catene di cheratina, la proteina del capello",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "unisce": {}
+     },
+     "parole": [
+      "legame",
+      "ponti",
+      "cheratina",
+      "proteina",
+      "proteine",
+      "zolfo",
+      "disolfuro"
+     ],
+     "dicono": {
+      "unisce": [
+       "lega",
+       "aggan",
+       "tira",
+       "collega"
+      ]
+     }
     }
    },
    "stati": {
@@ -2887,7 +3116,9 @@
     "insieme",
     "cuticola",
     "interno",
-    "midollo"
+    "midollo",
+    "forma",
+    "legami"
    ],
    "misure": {},
    "esagera": {},
@@ -2900,12 +3131,22 @@
     "capello",
     "capelli"
    ],
+   "giro": [
+    "forma",
+    "cuticola",
+    "legami"
+   ],
    "scheda_visiva": {
     "semplificato": [
-     "colori scelti per distinguere le parti"
+     "colori scelti per distinguere le parti",
+     "i legami sono disegnati enormemente ingranditi",
+     "la forma del capello dipende soprattutto dal follicolo: i legami sono solo una parte della spiegazione"
     ],
-    "fonti": [],
-    "controllata": null
+    "fonti": [
+     "https://pubmed.ncbi.nlm.nih.gov/15840091/",
+     "https://library.scconline.org/v072nSE/28"
+    ],
+    "controllata": "2026-12-26"
    },
    "spiega": true
   },
@@ -3019,7 +3260,7 @@
      "colori scelti per distinguere le parti"
     ],
     "fonti": [],
-    "controllata": null
+    "controllata": ""
    },
    "spiega": true
   },
@@ -3143,7 +3384,7 @@
      "velocita rallentata"
     ],
     "fonti": [],
-    "controllata": null
+    "controllata": ""
    },
    "spiega": true
   },
@@ -3281,7 +3522,7 @@
      "cellula ridotta rispetto al virus"
     ],
     "fonti": [],
-    "controllata": null
+    "controllata": ""
    },
    "spiega": true
   },
@@ -3421,7 +3662,7 @@
      "l'antibiotico e' disegnato come piccole capsule"
     ],
     "fonti": [],
-    "controllata": null
+    "controllata": ""
    },
    "spiega": true
   },
@@ -3495,7 +3736,7 @@
      "colori scelti per distinguere le parti"
     ],
     "fonti": [],
-    "controllata": null
+    "controllata": ""
    },
    "spiega": false
   },
@@ -3633,7 +3874,7 @@
      "colori scelti per distinguere le parti"
     ],
     "fonti": [],
-    "controllata": null
+    "controllata": ""
    },
    "spiega": true
   },
@@ -3707,7 +3948,7 @@
      "colori scelti per distinguere le parti"
     ],
     "fonti": [],
-    "controllata": null
+    "controllata": ""
    },
    "spiega": false
   },
@@ -3780,7 +4021,7 @@
      "colori scelti per distinguere le parti"
     ],
     "fonti": [],
-    "controllata": null
+    "controllata": ""
    },
    "spiega": false
   },
@@ -3856,7 +4097,7 @@
      "nucleo enormemente ingrandito"
     ],
     "fonti": [],
-    "controllata": null
+    "controllata": ""
    },
    "spiega": false
   },
@@ -4035,7 +4276,7 @@
      "colori scelti per distinguere le parti"
     ],
     "fonti": [],
-    "controllata": null
+    "controllata": ""
    },
    "spiega": true
   },
@@ -4111,7 +4352,6 @@
    "dice": "un prisma che divide la luce",
    "parole": [
     "prisma",
-    "arcobaleno",
     "luce si divide",
     "luce bianca si divide"
    ],
@@ -4120,7 +4360,7 @@
      "colori scelti per distinguere le parti"
     ],
     "fonti": [],
-    "controllata": null
+    "controllata": ""
    },
    "spiega": false
   },
@@ -4224,7 +4464,7 @@
      "spessore del velo ingrandito"
     ],
     "fonti": [],
-    "controllata": null
+    "controllata": ""
    },
    "spiega": true
   },
@@ -4347,7 +4587,7 @@
      "atomi disegnati come aghetti"
     ],
     "fonti": [],
-    "controllata": null
+    "controllata": ""
    },
    "spiega": true
   },
@@ -4429,7 +4669,7 @@
      "pochi raggi disegnati al posto di tutta la luce"
     ],
     "fonti": [],
-    "controllata": null
+    "controllata": ""
    },
    "spiega": true
   },
@@ -4466,6 +4706,35 @@
       "sorvola": {},
       "accende": {}
      }
+    },
+    "vapore": {
+     "dice": "il vapore che si attacca alle punte e fa crescere i bracci",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "forma": {}
+     },
+     "parole": [
+      "cristallo",
+      "cristalli",
+      "bracci",
+      "punte",
+      "sei punte",
+      "esagono",
+      "goccioline"
+     ],
+     "dicono": {
+      "forma": [
+       "cresc",
+       "attacc",
+       "congel",
+       "forma",
+       "svilupp",
+       "ramific",
+       "allung"
+      ]
+     }
     }
    },
    "stati": {},
@@ -4488,7 +4757,8 @@
    "ancore": [
     "insieme",
     "braccio",
-    "centro"
+    "centro",
+    "vapore"
    ],
    "misure": {},
    "esagera": {},
@@ -4503,14 +4773,22 @@
     "cristallo di neve",
     "cristalli di ghiaccio"
    ],
+   "giro": [
+    "braccio",
+    "centro"
+   ],
    "scheda_visiva": {
     "semplificato": [
-     "colori scelti per distinguere le parti"
+     "colori scelti per distinguere le parti",
+     "le molecole di vapore sono ingrandite"
     ],
-    "fonti": [],
-    "controllata": null
+    "fonti": [
+     "https://arxiv.org/abs/2106.09809",
+     "https://physicsworld.com/a/the-enigmatic-snowflake/"
+    ],
+    "controllata": "2026-12-26"
    },
-   "spiega": false
+   "spiega": true
   },
   "terra": {
    "stato": "pronto",
@@ -4726,7 +5004,7 @@
      "la Terra bitorzoluta di partenza non e mai esistita cosi: serve a far vedere che cosa fa la gravita"
     ],
     "fonti": [],
-    "controllata": null
+    "controllata": ""
    },
    "spiega": true
   },
@@ -4756,6 +5034,32 @@
       "accende": {},
       "colpisce": {}
      }
+    },
+    "fasi": {
+     "dice": "la Luna vista da noi, sopra, mentre gira attorno alla Terra, sotto",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "orbita": {}
+     },
+     "parole": [
+      "fase",
+      "fasi",
+      "spicchio",
+      "orbita",
+      "mese",
+      "attorno",
+      "intorno"
+     ],
+     "dicono": {
+      "orbita": [
+       "gira",
+       "illumin",
+       "mostra",
+       "angol"
+      ]
+     }
     }
    },
    "stati": {},
@@ -4777,7 +5081,8 @@
    },
    "ancore": [
     "insieme",
-    "cratere"
+    "cratere",
+    "fasi"
    ],
    "misure": {
     "insieme": {
@@ -4798,10 +5103,14 @@
    ],
    "scheda_visiva": {
     "semplificato": [
-     "colori scelti per distinguere le parti"
+     "colori scelti per distinguere le parti",
+     "Terra, Luna e distanza fra loro non sono in scala"
     ],
-    "fonti": [],
-    "controllata": null
+    "fonti": [
+     "https://spaceplace.nasa.gov/moon-phases/",
+     "https://science.nasa.gov/moon/moon-phases"
+    ],
+    "controllata": "2026-12-26"
    },
    "spiega": true
   },
@@ -4880,7 +5189,7 @@
      "colori scelti per distinguere le parti"
     ],
     "fonti": [],
-    "controllata": null
+    "controllata": ""
    },
    "spiega": true
   },
@@ -4932,7 +5241,7 @@
      "colori scelti per distinguere le parti"
     ],
     "fonti": [],
-    "controllata": null
+    "controllata": ""
    },
    "spiega": false
   },
@@ -4995,7 +5304,7 @@
      "colori scelti per distinguere le parti"
     ],
     "fonti": [],
-    "controllata": null
+    "controllata": ""
    },
    "spiega": false
   },
@@ -5049,7 +5358,7 @@
      "colori scelti per distinguere le parti"
     ],
     "fonti": [],
-    "controllata": null
+    "controllata": ""
    },
    "spiega": false
   },
@@ -5103,7 +5412,7 @@
      "aspetto da simulazione, colori scelti"
     ],
     "fonti": [],
-    "controllata": null
+    "controllata": ""
    },
    "spiega": false
   },
@@ -5282,7 +5591,7 @@
      "il disegno dei mari antichi e' un'ipotesi"
     ],
     "fonti": [],
-    "controllata": null
+    "controllata": ""
    },
    "spiega": true
   },
@@ -5402,7 +5711,7 @@
      "poche molecole, molto ingrandite"
     ],
     "fonti": [],
-    "controllata": null
+    "controllata": ""
    },
    "spiega": true
   },
@@ -5528,7 +5837,7 @@
      "molecole molto ingrandite e avvicinate"
     ],
     "fonti": [],
-    "controllata": null
+    "controllata": ""
    },
    "spiega": true
   },
@@ -5716,7 +6025,7 @@
      "gocce e cariche ingrandite"
     ],
     "fonti": [],
-    "controllata": null
+    "controllata": ""
    },
    "spiega": true
   },
@@ -5865,7 +6174,7 @@
      "lieviti e gas enormemente ingranditi"
     ],
     "fonti": [],
-    "controllata": null
+    "controllata": ""
    },
    "spiega": true
   },
@@ -5988,7 +6297,7 @@
      "ossigeno enormemente ingrandito"
     ],
     "fonti": [],
-    "controllata": null
+    "controllata": ""
    },
    "spiega": true
   },
@@ -6095,7 +6404,7 @@
      "ossigeno e acqua enormemente ingranditi"
     ],
     "fonti": [],
-    "controllata": null
+    "controllata": ""
    },
    "spiega": true
   },
@@ -6217,7 +6526,2115 @@
      "molecole enormemente ingrandite"
     ],
     "fonti": [],
-    "controllata": null
+    "controllata": ""
+   },
+   "spiega": true
+  },
+  "cuore": {
+   "stato": "pronto",
+   "unita": "",
+   "scala_vera": false,
+   "tinta_su": "la parte nominata",
+   "parametri": {},
+   "modelli": {},
+   "parti": {
+    "insieme": {
+     "dice": "tutto il soggetto",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "batte": {}
+     },
+     "dicono": {
+      "batte": [
+       "pomp",
+       "contra"
+      ]
+     }
+    },
+    "sangue": {
+     "dice": "il sangue che entra ed esce dal cuore",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "scorre": {}
+     },
+     "parole": [
+      "globuli",
+      "ossigeno"
+     ],
+     "dicono": {
+      "scorre": [
+       "pomp",
+       "entra",
+       "esce",
+       "arriva",
+       "spin",
+       "torna",
+       "riemp",
+       "raggiung",
+       "manda",
+       "porta"
+      ]
+     }
+    },
+    "ventricoli": {
+     "dice": "i ventricoli, le due camere che spingono",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "stringe": {}
+     },
+     "parole": [
+      "ventricolo",
+      "pareti",
+      "muscolo",
+      "camere"
+     ],
+     "dicono": {
+      "stringe": [
+       "pomp",
+       "spin",
+       "spreme"
+      ]
+     }
+    },
+    "atri": {
+     "dice": "gli atri, le due camere dove arriva il sangue",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {}
+     },
+     "parole": [
+      "atrio"
+     ]
+    },
+    "valvole": {
+     "dice": "le valvole, porte che si aprono in un verso solo",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "apre": {},
+      "chiude": {}
+     },
+     "parole": [
+      "valvola"
+     ],
+     "dicono": {
+      "chiude": [
+       "chiud",
+       "sbatt"
+      ]
+     }
+    },
+    "segnale": {
+     "dice": "il segnale elettrico che fa partire il battito",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "propaga": {}
+     },
+     "parole": [
+      "impulso",
+      "impulsi",
+      "nodo",
+      "pacemaker",
+      "elettrico",
+      "elettrici"
+     ],
+     "dicono": {
+      "propaga": [
+       "parton",
+       "arriva",
+       "gener",
+       "attravers",
+       "manda",
+       "produc",
+       "raggiung"
+      ]
+     }
+    }
+   },
+   "stati": {},
+   "piani": [
+    "intero",
+    "medio",
+    "macro"
+   ],
+   "ambienti": {
+    "vuoto": [
+     "studio_nero",
+     "studio_freddo",
+     "studio_caldo"
+    ]
+   },
+   "ancore": [
+    "insieme",
+    "sangue",
+    "ventricoli",
+    "atri",
+    "valvole",
+    "segnale"
+   ],
+   "misure": {},
+   "esagera": {},
+   "non_sa": [
+    "persone",
+    "altri casi della stessa famiglia"
+   ],
+   "dice": "un cuore umano, intero o aperto a meta'",
+   "parole": [
+    "cuore",
+    "battito",
+    "battiti",
+    "cardiaco",
+    "cardiaca"
+   ],
+   "giro": [
+    "ventricoli",
+    "valvole",
+    "atri",
+    "sangue"
+   ],
+   "scheda_visiva": {
+    "semplificato": [
+     "colori scelti per distinguere le parti",
+     "battito rallentato",
+     "le quattro camere sono messe sullo stesso piano",
+     "il sangue povero di ossigeno e' disegnato blu: dal vero e' rosso scuro"
+    ],
+    "fonti": [
+     "https://www.nhlbi.nih.gov/health/heart/heart-beats",
+     "https://www.merckmanuals.com/home/heart-and-blood-vessel-disorders/biology-of-the-heart-and-blood-vessels/heart"
+    ],
+    "controllata": "2026-12-26"
+   },
+   "spiega": true
+  },
+  "ala": {
+   "stato": "pronto",
+   "unita": "",
+   "scala_vera": false,
+   "tinta_su": "la parte nominata",
+   "parametri": {},
+   "modelli": {},
+   "parti": {
+    "insieme": {
+     "dice": "tutto il soggetto",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {}
+     }
+    },
+    "aria": {
+     "dice": "l'aria che si divide sopra e sotto l'ala",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "scorre": {},
+      "devia": {}
+     },
+     "parole": [
+      "vento",
+      "flusso",
+      "corrente d'aria"
+     ],
+     "dicono": {
+      "scorre": [
+       "corre",
+       "passa",
+       "veloc",
+       "divid",
+       "segu",
+       "attravers"
+      ],
+      "devia": [
+       "sping",
+       "spint",
+       "piega",
+       "butta",
+       "curva"
+      ]
+     }
+    },
+    "portanza": {
+     "dice": "la spinta verso l'alto sull'ala",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "solleva": {},
+      "attira": {}
+     },
+     "parole": [
+      "pressione",
+      "depressione",
+      "spinta",
+      "forza"
+     ],
+     "dicono": {
+      "solleva": [
+       "sping",
+       "spint",
+       "regge",
+       "sosten",
+       "sosti",
+       "tien",
+       "crea",
+       "tira"
+      ],
+      "attira": [
+       "risucch",
+       "abbass",
+       "diminui"
+      ]
+     }
+    },
+    "aereo": {
+     "dice": "un aereo di linea intero",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "solleva": {}
+     },
+     "parole": [
+      "aereo",
+      "aerei",
+      "aeroplano",
+      "aeroplani",
+      "motori",
+      "reattori"
+     ],
+     "dicono": {
+      "solleva": [
+       "decoll",
+       "vola",
+       "volo",
+       "sale",
+       "salgono",
+       "salire",
+       "alza",
+       "stacca",
+       "regg",
+       "sosten",
+       "resta"
+      ]
+     }
+    },
+    "ala": {
+     "dice": "l'ala tagliata",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {}
+     },
+     "parole": [
+      "profilo"
+     ]
+    }
+   },
+   "stati": {},
+   "piani": [
+    "intero",
+    "medio"
+   ],
+   "ambienti": {
+    "vuoto": [
+     "studio_nero",
+     "studio_freddo",
+     "studio_caldo"
+    ]
+   },
+   "ancore": [
+    "insieme",
+    "aria",
+    "portanza",
+    "aereo",
+    "ala"
+   ],
+   "misure": {},
+   "esagera": {},
+   "non_sa": [
+    "persone",
+    "altri casi della stessa famiglia"
+   ],
+   "dice": "l'ala di un aereo tagliata, con l'aria che le passa attorno; o l'aereo intero che sale",
+   "parole": [
+    "ala",
+    "ali",
+    "portanza",
+    "decollo",
+    "aereo vola",
+    "aerei volano",
+    "aeroplano vola",
+    "aeroplani volano",
+    "aereo a volare",
+    "aerei a volare",
+    "vola un aereo",
+    "volano gli aerei",
+    "aereo decolla",
+    "aerei decollano",
+    "aereo in volo",
+    "aereo sta in aria",
+    "aerei stanno in aria",
+    "aliante",
+    "alianti"
+   ],
+   "giro": [
+    "aria",
+    "portanza",
+    "aereo"
+   ],
+   "scheda_visiva": {
+    "semplificato": [
+     "colori scelti per distinguere le parti",
+     "l'aria e' un gas invisibile: qui e' disegnata con palline",
+     "l'ala e' mostrata piu' inclinata che in crociera",
+     "le strade dell'aria sono quelle di un'aria senza attrito"
+    ],
+    "fonti": [
+     "https://www.nasa.gov/aeronautics/aeronautics-stem/bga/equal-transit-theory-interactive/",
+     "https://arxiv.org/abs/2110.00690v1"
+    ],
+    "controllata": "2026-12-26"
+   },
+   "spiega": true
+  },
+  "nave": {
+   "stato": "pronto",
+   "unita": "",
+   "scala_vera": false,
+   "tinta_su": "la parte nominata",
+   "parametri": {},
+   "modelli": {},
+   "parti": {
+    "insieme": {
+     "dice": "tutto il soggetto",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "galleggia": {}
+     },
+     "dicono": {
+      "galleggia": [
+       "galleg",
+       "galla"
+      ]
+     }
+    },
+    "scafo": {
+     "dice": "lo scafo che entra nell'acqua",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "immerge": {}
+     },
+     "parole": [
+      "carena",
+      "acciaio"
+     ],
+     "dicono": {
+      "immerge": [
+       "affond",
+       "scend",
+       "immer",
+       "sposta"
+      ]
+     }
+    },
+    "acqua": {
+     "dice": "l'acqua spostata dalla nave",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "spinge": {}
+     },
+     "parole": [
+      "mare",
+      "volume"
+     ],
+     "dicono": {
+      "spinge": [
+       "sposta",
+       "sping",
+       "spint",
+       "occup"
+      ]
+     }
+    },
+    "spinta": {
+     "dice": "la spinta dell'acqua verso l'alto",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "solleva": {}
+     },
+     "parole": [
+      "spinta",
+      "forza",
+      "pressione"
+     ],
+     "dicono": {
+      "solleva": [
+       "sping",
+       "spint",
+       "regg",
+       "sosten",
+       "tien",
+       "uguagl"
+      ]
+     }
+    },
+    "stive": {
+     "dice": "le stive, piene soprattutto d'aria",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {}
+     },
+     "parole": [
+      "stiva",
+      "aria",
+      "vuota",
+      "cava"
+     ]
+    },
+    "ferro": {
+     "dice": "un blocco di ferro pieno, che invece va a fondo",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "immerge": {}
+     },
+     "parole": [
+      "blocco",
+      "sasso",
+      "pietra",
+      "chiodo"
+     ],
+     "dicono": {
+      "immerge": [
+       "affond",
+       "scend"
+      ]
+     }
+    }
+   },
+   "stati": {
+    "acqua": {
+     "tipo": "numero",
+     "min": 0,
+     "max": 1,
+     "predefinito": 1,
+     "unita": ""
+    }
+   },
+   "piani": [
+    "intero",
+    "medio",
+    "macro"
+   ],
+   "ambienti": {
+    "vuoto": [
+     "studio_nero",
+     "studio_freddo",
+     "studio_caldo"
+    ]
+   },
+   "ancore": [
+    "insieme",
+    "scafo",
+    "acqua",
+    "spinta",
+    "stive",
+    "ferro"
+   ],
+   "misure": {},
+   "esagera": {},
+   "non_sa": [
+    "persone",
+    "altri casi della stessa famiglia"
+   ],
+   "dice": "una nave tagliata per il lungo nell'acqua, che galleggia",
+   "parole": [
+    "nave",
+    "navi",
+    "barca",
+    "barche",
+    "traghetto",
+    "traghetti",
+    "transatlantico",
+    "portaerei",
+    "petroliera",
+    "archimede"
+   ],
+   "giro": [
+    "scafo",
+    "spinta",
+    "acqua",
+    "stive"
+   ],
+   "scheda_visiva": {
+    "semplificato": [
+     "colori scelti per distinguere le parti",
+     "la nave e' piu' corta e alta del vero",
+     "l'acqua e' tagliata sullo stesso piano della nave"
+    ],
+    "fonti": [
+     "https://openstax.org/books/college-physics-ap-courses-2e/pages/11-7-archimedes-principle",
+     "https://manoa.hawaii.edu/exploringourfluidearth/node/148"
+    ],
+    "controllata": "2026-12-26"
+   },
+   "spiega": true
+  },
+  "uragano": {
+   "stato": "pronto",
+   "unita": "",
+   "scala_vera": false,
+   "tinta_su": "la parte nominata",
+   "parametri": {},
+   "modelli": {},
+   "parti": {
+    "insieme": {
+     "dice": "tutto il soggetto",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {}
+     }
+    },
+    "mare": {
+     "dice": "l'acqua calda del mare che evapora",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "evapora": {}
+     },
+     "parole": [
+      "oceano",
+      "vapore",
+      "umidita",
+      "acqua calda"
+     ],
+     "dicono": {
+      "evapora": [
+       "scald",
+       "aliment"
+      ]
+     }
+    },
+    "aria": {
+     "dice": "l'aria calda e umida che sale attorno all'occhio",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "solleva": {}
+     },
+     "parole": [
+      "aria calda",
+      "calore",
+      "correnti"
+     ],
+     "dicono": {
+      "solleva": [
+       "sale",
+       "salgono",
+       "salire",
+       "salendo",
+       "alza",
+       "risal"
+      ]
+     }
+    },
+    "venti": {
+     "dice": "i venti che girano verso il centro",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "scorre": {}
+     },
+     "parole": [
+      "vento",
+      "rotazione",
+      "coriolis",
+      "spirale"
+     ],
+     "dicono": {
+      "scorre": [
+       "gira",
+       "ruot",
+       "soffi",
+       "richiam",
+       "risucch",
+       "devi",
+       "vortic",
+       "avvit"
+      ]
+     }
+    },
+    "nuvole": {
+     "dice": "le nuvole che si avvolgono a spirale",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "forma": {}
+     },
+     "parole": [
+      "nuvola",
+      "nubi",
+      "temporali",
+      "temporale",
+      "tempesta"
+     ],
+     "dicono": {
+      "forma": [
+       "nasc",
+       "cresc",
+       "form",
+       "organizz",
+       "avvolg",
+       "condens",
+       "diventa"
+      ]
+     }
+    },
+    "occhio": {
+     "dice": "l'occhio, il centro calmo senza nuvole",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {}
+     },
+     "parole": [
+      "centro"
+     ]
+    }
+   },
+   "stati": {},
+   "piani": [
+    "intero",
+    "medio",
+    "macro"
+   ],
+   "ambienti": {
+    "vuoto": [
+     "studio_nero",
+     "studio_freddo",
+     "studio_caldo"
+    ]
+   },
+   "ancore": [
+    "insieme",
+    "mare",
+    "aria",
+    "venti",
+    "nuvole",
+    "occhio"
+   ],
+   "misure": {},
+   "esagera": {},
+   "non_sa": [
+    "persone",
+    "altri casi della stessa famiglia"
+   ],
+   "dice": "un uragano visto dallo spazio, intero o aperto a spicchio",
+   "parole": [
+    "uragano",
+    "uragani",
+    "ciclone",
+    "cicloni",
+    "tifone",
+    "tifoni",
+    "tempesta tropicale"
+   ],
+   "giro": [
+    "nuvole",
+    "aria",
+    "venti",
+    "mare"
+   ],
+   "scheda_visiva": {
+    "semplificato": [
+     "colori scelti per distinguere le parti",
+     "l'altezza delle nuvole e' esagerata: dal vero e' largo centinaia di chilometri e alto una quindicina",
+     "gira in senso antiorario, come nel nostro emisfero",
+     "il vapore e' invisibile: qui e' disegnato con palline azzurre"
+    ],
+    "fonti": [
+     "https://earthobservatory.nasa.gov/features/Hurricanes/hurricanes_2.php",
+     "https://www.aoml.noaa.gov/hrd/tcfaq/A11.html"
+    ],
+    "controllata": "2026-12-26"
+   },
+   "spiega": true
+  },
+  "diamante": {
+   "stato": "pronto",
+   "unita": "",
+   "scala_vera": false,
+   "tinta_su": "la parte nominata",
+   "parametri": {},
+   "modelli": {},
+   "parti": {
+    "insieme": {
+     "dice": "tutto il soggetto",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {}
+     }
+    },
+    "atomi": {
+     "dice": "gli atomi di carbonio, ognuno legato ad altri quattro",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "unisce": {}
+     },
+     "parole": [
+      "atomo",
+      "carbonio",
+      "reticolo",
+      "legami",
+      "legame",
+      "cristallo"
+     ],
+     "dicono": {
+      "unisce": [
+       "lega",
+       "forma",
+       "dispon",
+       "ordina",
+       "incastr",
+       "string",
+       "diventa",
+       "trasform",
+       "nasc",
+       "cristallizz"
+      ]
+     }
+    },
+    "pressione": {
+     "dice": "la pressione che schiaccia il carbonio",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "spinge": {}
+     },
+     "parole": [
+      "peso",
+      "rocce",
+      "profondita",
+      "mantello",
+      "calore"
+     ],
+     "dicono": {
+      "spinge": [
+       "schiacc",
+       "preme",
+       "premon",
+       "comprim",
+       "compress"
+      ]
+     }
+    },
+    "luce": {
+     "dice": "la luce che rimbalza dentro la pietra e torna fuori",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "rimbalza": {}
+     },
+     "parole": [
+      "raggi",
+      "raggio",
+      "riflessi"
+     ],
+     "dicono": {
+      "rimbalza": [
+       "brill",
+       "riflett",
+       "rifless",
+       "scintill",
+       "luccic",
+       "torna"
+      ]
+     }
+    },
+    "facce": {
+     "dice": "le facce tagliate",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {}
+     },
+     "parole": [
+      "faccia",
+      "taglio",
+      "sfaccettature"
+     ]
+    }
+   },
+   "stati": {},
+   "piani": [
+    "intero",
+    "medio",
+    "macro"
+   ],
+   "ambienti": {
+    "vuoto": [
+     "studio_nero",
+     "studio_freddo",
+     "studio_caldo"
+    ]
+   },
+   "ancore": [
+    "insieme",
+    "atomi",
+    "pressione",
+    "luce",
+    "facce"
+   ],
+   "misure": {},
+   "esagera": {},
+   "non_sa": [
+    "persone",
+    "altri casi della stessa famiglia"
+   ],
+   "dice": "un diamante tagliato, oppure i suoi atomi di carbonio in ordine",
+   "parole": [
+    "diamante",
+    "diamanti",
+    "pietra preziosa",
+    "pietre preziose"
+   ],
+   "giro": [
+    "facce",
+    "atomi",
+    "luce"
+   ],
+   "scheda_visiva": {
+    "semplificato": [
+     "colori scelti per distinguere le parti",
+     "gli atomi sono palline ingrandite miliardi di volte",
+     "si vede un pezzetto del reticolo"
+    ],
+    "fonti": [
+     "https://gia.edu/gems-gemology/winter-2018-how-do-diamonds-form-in-the-deep-earth",
+     "https://link.springer.com/10.1007/s40766-023-00045-6"
+    ],
+    "controllata": "2026-12-26"
+   },
+   "spiega": true
+  },
+  "dinosauro": {
+   "stato": "pronto",
+   "unita": "",
+   "scala_vera": false,
+   "tinta_su": "la parte nominata",
+   "parametri": {},
+   "modelli": {},
+   "parti": {
+    "insieme": {
+     "dice": "tutto il soggetto",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {}
+     }
+    },
+    "asteroide": {
+     "dice": "l'asteroide che colpisce la Terra",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "colpisce": {}
+     },
+     "parole": [
+      "meteorite",
+      "impatto",
+      "cratere",
+      "corpo celeste"
+     ],
+     "dicono": {
+      "colpisce": [
+       "cadd",
+       "cade",
+       "cadut",
+       "schiant",
+       "esplo",
+       "colp",
+       "arriv"
+      ]
+     }
+    },
+    "polvere": {
+     "dice": "la polvere che avvolge la Terra",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "ricopre": {}
+     },
+     "parole": [
+      "polveri",
+      "cenere",
+      "ceneri",
+      "nube",
+      "fuliggine",
+      "fumo",
+      "detriti"
+     ],
+     "dicono": {
+      "ricopre": [
+       "sollev",
+       "avvol",
+       "oscur",
+       "riemp",
+       "invad",
+       "spars",
+       "alza",
+       "alzo"
+      ]
+     }
+    },
+    "luce": {
+     "dice": "la luce del Sole che non arriva piu a terra",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "blocca": {}
+     },
+     "parole": [
+      "sole",
+      "raggi",
+      "buio",
+      "freddo"
+     ],
+     "dicono": {
+      "blocca": [
+       "ferma",
+       "oscur",
+       "spari"
+      ]
+     }
+    },
+    "testa": {
+     "dice": "la testa",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {}
+     },
+     "parole": [
+      "cranio",
+      "muso"
+     ]
+    },
+    "denti": {
+     "dice": "i denti",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {}
+     },
+     "parole": [
+      "dente",
+      "bocca"
+     ]
+    },
+    "coda": {
+     "dice": "la coda",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {}
+     }
+    }
+   },
+   "stati": {},
+   "piani": [
+    "intero",
+    "medio",
+    "macro"
+   ],
+   "ambienti": {
+    "vuoto": [
+     "studio_nero",
+     "studio_freddo",
+     "studio_caldo"
+    ]
+   },
+   "ancore": [
+    "insieme",
+    "asteroide",
+    "polvere",
+    "luce",
+    "testa",
+    "denti",
+    "coda"
+   ],
+   "misure": {},
+   "esagera": {},
+   "non_sa": [
+    "persone",
+    "altri casi della stessa famiglia"
+   ],
+   "dice": "un tirannosauro; oppure l'asteroide che colpisce la Terra",
+   "parole": [
+    "dinosauro",
+    "dinosauri",
+    "tirannosauro",
+    "tirannosauri",
+    "rex",
+    "cretaceo"
+   ],
+   "giro": [
+    "testa",
+    "asteroide",
+    "polvere",
+    "luce"
+   ],
+   "scheda_visiva": {
+    "semplificato": [
+     "colori scelti per distinguere le parti",
+     "l'asteroide e' disegnato molto piu' grande del vero rispetto alla Terra",
+     "i continenti sono quelli di oggi",
+     "i colori della pelle non si conoscono: sono scelti"
+    ],
+    "fonti": [
+     "https://www.amnh.org/explore/news-blogs/t-rex-centennial",
+     "https://link.springer.com/10.1038/s43017-022-00283-y"
+    ],
+    "controllata": "2026-12-26"
+   },
+   "spiega": true
+  },
+  "vulcano": {
+   "stato": "pronto",
+   "unita": "",
+   "scala_vera": false,
+   "tinta_su": "la parte nominata",
+   "parametri": {},
+   "modelli": {},
+   "parti": {
+    "insieme": {
+     "dice": "tutto il soggetto",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {}
+     }
+    },
+    "camera": {
+     "dice": "la camera dove si raccoglie il magma",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "riempie": {}
+     },
+     "parole": [
+      "camera magmatica",
+      "serbatoio",
+      "mantello",
+      "crosta",
+      "rocce"
+     ],
+     "dicono": {
+      "riempie": [
+       "accumul",
+       "raccogl",
+       "fonde",
+       "fondon",
+       "forma",
+       "sciogl"
+      ]
+     }
+    },
+    "magma": {
+     "dice": "il magma che sale nel condotto",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "solleva": {}
+     },
+     "parole": [
+      "condotto",
+      "roccia fusa",
+      "camino"
+     ],
+     "dicono": {
+      "solleva": [
+       "sale",
+       "salgono",
+       "salire",
+       "risal",
+       "sping",
+       "spint",
+       "legger"
+      ]
+     }
+    },
+    "gas": {
+     "dice": "i gas che si gonfiano nel magma",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "gonfia": {}
+     },
+     "parole": [
+      "bolle",
+      "pressione",
+      "bollicine",
+      "vapore"
+     ],
+     "dicono": {
+      "gonfia": [
+       "bolle",
+       "pression",
+       "aument",
+       "sping",
+       "liber",
+       "ingrand"
+      ]
+     }
+    },
+    "cenere": {
+     "dice": "la cenere e i pezzi di magma che escono",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "libera": {}
+     },
+     "parole": [
+      "ceneri",
+      "lapilli",
+      "cratere",
+      "esplosione",
+      "fumo",
+      "eruzione"
+     ],
+     "dicono": {
+      "libera": [
+       "erut",
+       "esplo",
+       "scopp",
+       "schizz",
+       "lanci",
+       "sput",
+       "spara",
+       "butta",
+       "esce",
+       "fuori"
+      ]
+     }
+    },
+    "lava": {
+     "dice": "la lava che scende sui fianchi",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "scorre": {}
+     },
+     "parole": [
+      "colata",
+      "colate",
+      "fianchi"
+     ],
+     "dicono": {
+      "scorre": [
+       "scend",
+       "cola",
+       "colano",
+       "corre"
+      ]
+     }
+    }
+   },
+   "stati": {},
+   "piani": [
+    "intero",
+    "medio",
+    "macro"
+   ],
+   "ambienti": {
+    "vuoto": [
+     "studio_nero",
+     "studio_freddo",
+     "studio_caldo"
+    ]
+   },
+   "ancore": [
+    "insieme",
+    "camera",
+    "magma",
+    "gas",
+    "cenere",
+    "lava"
+   ],
+   "misure": {},
+   "esagera": {},
+   "non_sa": [
+    "persone",
+    "altri casi della stessa famiglia"
+   ],
+   "dice": "un vulcano tagliato a meta', con la camera del magma e il condotto",
+   "parole": [
+    "vulcano",
+    "vulcani",
+    "eruzione",
+    "eruzioni",
+    "erutta",
+    "eruttano",
+    "eruttare",
+    "etna",
+    "vesuvio",
+    "stromboli",
+    "magma"
+   ],
+   "giro": [
+    "magma",
+    "camera",
+    "gas",
+    "cenere",
+    "lava"
+   ],
+   "scheda_visiva": {
+    "semplificato": [
+     "colori scelti per distinguere le parti",
+     "la camera del magma e' molto piu' vicina e grande del vero",
+     "gli strati del monte sono un disegno"
+    ],
+    "fonti": [
+     "https://www.usgs.gov/faqs/how-do-volcanoes-erupt",
+     "https://www.nps.gov/subjects/volcanoes/volcanic-eruptions.htm"
+    ],
+    "controllata": "2026-12-26"
+   },
+   "spiega": true
+  },
+  "muscolo": {
+   "stato": "pronto",
+   "unita": "",
+   "scala_vera": false,
+   "tinta_su": "la parte nominata",
+   "parametri": {},
+   "modelli": {},
+   "parti": {
+    "insieme": {
+     "dice": "tutto il soggetto",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "stringe": {}
+     },
+     "dicono": {
+      "stringe": [
+       "contra",
+       "accorc",
+       "tira",
+       "lavora"
+      ]
+     }
+    },
+    "filamenti": {
+     "dice": "i filamenti sottili che scorrono fra quelli grossi",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "scorre": {}
+     },
+     "parole": [
+      "filamento",
+      "fibre",
+      "fibra",
+      "actina",
+      "sarcomero"
+     ],
+     "dicono": {
+      "scorre": [
+       "scivol",
+       "accorc",
+       "contra",
+       "avvicin",
+       "sovrappo",
+       "tira"
+      ]
+     }
+    },
+    "testine": {
+     "dice": "le testine che si aggrappano e tirano",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "attira": {}
+     },
+     "parole": [
+      "miosina",
+      "energia",
+      "atp"
+     ],
+     "dicono": {
+      "attira": [
+       "aggrapp",
+       "aggan",
+       "pieg",
+       "afferr"
+      ]
+     }
+    },
+    "dischi": {
+     "dice": "i dischi alle due estremita'",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {}
+     },
+     "parole": [
+      "disco"
+     ]
+    },
+    "tendini": {
+     "dice": "i tendini",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {}
+     },
+     "parole": [
+      "tendine",
+      "osso",
+      "ossa"
+     ]
+    }
+   },
+   "stati": {},
+   "piani": [
+    "intero",
+    "medio",
+    "macro"
+   ],
+   "ambienti": {
+    "vuoto": [
+     "studio_nero",
+     "studio_freddo",
+     "studio_caldo"
+    ]
+   },
+   "ancore": [
+    "insieme",
+    "filamenti",
+    "testine",
+    "dischi",
+    "tendini"
+   ],
+   "misure": {},
+   "esagera": {},
+   "non_sa": [
+    "persone",
+    "altri casi della stessa famiglia"
+   ],
+   "dice": "un muscolo intero, o i filamenti dentro una sua fibra",
+   "parole": [
+    "muscolo",
+    "muscoli",
+    "muscolare",
+    "muscolari",
+    "crampo",
+    "crampi",
+    "bicipite"
+   ],
+   "giro": [
+    "filamenti",
+    "testine",
+    "dischi"
+   ],
+   "scheda_visiva": {
+    "semplificato": [
+     "colori scelti per distinguere le parti",
+     "pochi filamenti, ingranditi milioni di volte"
+    ],
+    "fonti": [
+     "https://www.ncbi.nlm.nih.gov/books/NBK537140/",
+     "https://www.nature.com/scitable/topicpage/the-sliding-filament-theory-of-muscle-contraction-14567666/"
+    ],
+    "controllata": "2026-12-26"
+   },
+   "spiega": true
+  },
+  "uovo": {
+   "stato": "pronto",
+   "unita": "",
+   "scala_vera": false,
+   "tinta_su": "la parte nominata",
+   "parametri": {},
+   "modelli": {},
+   "parti": {
+    "insieme": {
+     "dice": "tutto il soggetto",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "cuoce": {}
+     },
+     "dicono": {
+      "cuoce": [
+       "bianc",
+       "solid",
+       "sodo",
+       "soda"
+      ]
+     }
+    },
+    "albume": {
+     "dice": "l'albume, trasparente da crudo e bianco da cotto",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "cuoce": {}
+     },
+     "parole": [
+      "bianco",
+      "chiara"
+     ],
+     "dicono": {
+      "cuoce": [
+       "bianc",
+       "solid",
+       "sodo",
+       "soda",
+       "opac"
+      ]
+     }
+    },
+    "tuorlo": {
+     "dice": "il tuorlo",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {}
+     },
+     "parole": [
+      "rosso",
+      "giallo"
+     ]
+    },
+    "proteine": {
+     "dice": "le proteine dell'albume",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "apre": {},
+      "unisce": {}
+     },
+     "parole": [
+      "proteina",
+      "gomitoli",
+      "gomitolo",
+      "catene",
+      "rete"
+     ],
+     "dicono": {
+      "apre": [
+       "srotolan",
+       "srotolar",
+       "apron",
+       "svolg",
+       "disfa",
+       "denatur"
+      ],
+      "unisce": [
+       "lega",
+       "attacca",
+       "intrecci",
+       "aggrov",
+       "rete",
+       "unisc",
+       "coagul",
+       "aggreg"
+      ]
+     }
+    },
+    "calore": {
+     "dice": "il calore della padella",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "scalda": {}
+     },
+     "parole": [
+      "padella",
+      "fuoco",
+      "fiamma",
+      "temperatura"
+     ],
+     "dicono": {
+      "scalda": [
+       "scald"
+      ]
+     }
+    }
+   },
+   "stati": {},
+   "piani": [
+    "intero",
+    "medio",
+    "macro"
+   ],
+   "ambienti": {
+    "vuoto": [
+     "studio_nero",
+     "studio_freddo",
+     "studio_caldo"
+    ]
+   },
+   "ancore": [
+    "insieme",
+    "albume",
+    "tuorlo",
+    "proteine",
+    "calore"
+   ],
+   "misure": {},
+   "esagera": {},
+   "non_sa": [
+    "persone",
+    "altri casi della stessa famiglia"
+   ],
+   "dice": "un uovo in padella, o le proteine dell'albume da vicinissimo",
+   "parole": [
+    "uovo",
+    "uova",
+    "albume",
+    "frittata",
+    "tuorlo"
+   ],
+   "giro": [
+    "albume",
+    "proteine",
+    "tuorlo"
+   ],
+   "scheda_visiva": {
+    "semplificato": [
+     "colori scelti per distinguere le parti",
+     "poche proteine, ingrandite milioni di volte e disegnate come catene"
+    ],
+    "fonti": [
+     "https://annex.exploratorium.edu/cooking/eggs/eggscience.html",
+     "https://news.ncsu.edu/2019/01/why-do-egg-whites-turn-white-when-you-cook-them"
+    ],
+    "controllata": "2026-12-26"
+   },
+   "spiega": true
+  },
+  "mongolfiera": {
+   "stato": "pronto",
+   "unita": "",
+   "scala_vera": false,
+   "tinta_su": "la parte nominata",
+   "parametri": {},
+   "modelli": {},
+   "parti": {
+    "insieme": {
+     "dice": "tutto il soggetto",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "solleva": {}
+     },
+     "dicono": {
+      "solleva": [
+       "sale",
+       "salgono",
+       "salire",
+       "alza",
+       "decoll",
+       "vola",
+       "volo",
+       "sping",
+       "galleg"
+      ]
+     }
+    },
+    "aria": {
+     "dice": "l'aria calda che si allarga ed esce in parte dal fondo",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "libera": {}
+     },
+     "parole": [
+      "aria",
+      "molecole",
+      "gas"
+     ],
+     "dicono": {
+      "libera": [
+       "esce",
+       "escono",
+       "usc",
+       "allarg",
+       "dilat",
+       "espand",
+       "allontan",
+       "occup",
+       "meno dens",
+       "legger"
+      ]
+     }
+    },
+    "fiamma": {
+     "dice": "il bruciatore che scalda l'aria",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "scalda": {}
+     },
+     "parole": [
+      "bruciatore",
+      "fuoco",
+      "calore",
+      "gas propano"
+     ],
+     "dicono": {
+      "scalda": [
+       "agita"
+      ]
+     }
+    },
+    "telo": {
+     "dice": "il telo",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {}
+     },
+     "parole": [
+      "pallone",
+      "involucro",
+      "stoffa"
+     ]
+    },
+    "cesto": {
+     "dice": "il cesto",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {}
+     },
+     "parole": [
+      "cesta",
+      "navicella"
+     ]
+    }
+   },
+   "stati": {},
+   "piani": [
+    "intero",
+    "medio",
+    "macro"
+   ],
+   "ambienti": {
+    "vuoto": [
+     "studio_nero",
+     "studio_freddo",
+     "studio_caldo"
+    ]
+   },
+   "ancore": [
+    "insieme",
+    "aria",
+    "fiamma",
+    "telo",
+    "cesto"
+   ],
+   "misure": {},
+   "esagera": {},
+   "non_sa": [
+    "persone",
+    "altri casi della stessa famiglia"
+   ],
+   "dice": "una mongolfiera col telo aperto davanti, per vedere l'aria dentro",
+   "parole": [
+    "mongolfiera",
+    "mongolfiere",
+    "pallone aerostatico"
+   ],
+   "giro": [
+    "aria",
+    "fiamma",
+    "telo"
+   ],
+   "scheda_visiva": {
+    "semplificato": [
+     "colori scelti per distinguere le parti",
+     "l'aria e' disegnata con poche palline ingrandite",
+     "il cesto e' piccolo come dal vero, la fiamma piu' grande"
+    ],
+    "fonti": [
+     "https://howthingsfly.si.edu/ask-an-explainer/how-does-hot-air-balloon-fly",
+     "https://www.grc.nasa.gov/WWW/k-12/TRC/Aeronautics/Hot_Air_Balloon.html"
+    ],
+    "controllata": "2026-12-26"
+   },
+   "spiega": true
+  },
+  "goccia": {
+   "stato": "pronto",
+   "unita": "",
+   "scala_vera": false,
+   "tinta_su": "la parte nominata",
+   "parametri": {},
+   "modelli": {},
+   "parti": {
+    "insieme": {
+     "dice": "tutto il soggetto",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {}
+     }
+    },
+    "luce": {
+     "dice": "la luce bianca che entra nella goccia",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "attraversa": {}
+     },
+     "parole": [
+      "raggio",
+      "raggi",
+      "sole"
+     ],
+     "dicono": {
+      "attraversa": [
+       "entra",
+       "pieg",
+       "devi",
+       "rifra",
+       "rallent",
+       "colpisc",
+       "incontr"
+      ]
+     }
+    },
+    "fondo": {
+     "dice": "il fondo della goccia, dove la luce rimbalza",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "rimbalza": {}
+     },
+     "parole": [
+      "specchio",
+      "retro",
+      "interno"
+     ],
+     "dicono": {
+      "rimbalza": [
+       "riflett",
+       "rifless",
+       "torna"
+      ]
+     }
+    },
+    "colori": {
+     "dice": "i colori che escono divisi",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "separa": {}
+     },
+     "parole": [
+      "colore",
+      "rosso",
+      "viola",
+      "blu"
+     ],
+     "dicono": {
+      "separa": [
+       "esce",
+       "escono",
+       "aprono",
+       "ventagl",
+       "sparpagl"
+      ]
+     }
+    },
+    "arco": {
+     "dice": "l'arcobaleno, fatto da tante gocce",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "forma": {}
+     },
+     "parole": [
+      "cielo",
+      "pioggia",
+      "cerchio",
+      "arco"
+     ],
+     "dicono": {
+      "forma": [
+       "vediamo",
+       "appar",
+       "compar",
+       "forma",
+       "disegn"
+      ]
+     }
+    }
+   },
+   "stati": {},
+   "piani": [
+    "intero",
+    "medio",
+    "macro"
+   ],
+   "ambienti": {
+    "vuoto": [
+     "studio_nero",
+     "studio_freddo",
+     "studio_caldo"
+    ]
+   },
+   "ancore": [
+    "insieme",
+    "luce",
+    "fondo",
+    "colori",
+    "arco"
+   ],
+   "misure": {},
+   "esagera": {},
+   "non_sa": [
+    "persone",
+    "altri casi della stessa famiglia"
+   ],
+   "dice": "una goccia di pioggia che divide la luce, e l'arcobaleno",
+   "parole": [
+    "arcobaleno",
+    "arcobaleni",
+    "goccia di pioggia",
+    "gocce di pioggia"
+   ],
+   "giro": [
+    "luce",
+    "fondo",
+    "colori",
+    "arco"
+   ],
+   "scheda_visiva": {
+    "semplificato": [
+     "colori scelti per distinguere le parti",
+     "la separazione dei colori e' esagerata, se no non si vedrebbe",
+     "sei colori al posto di infinite sfumature"
+    ],
+    "fonti": [
+     "https://www.weather.gov/fgz/Rainbow",
+     "https://metoffice.gov.uk/learning/optics/rainbows/how-are-rainbows-formed"
+    ],
+    "controllata": "2026-12-26"
+   },
+   "spiega": true
+  },
+  "vetro_appannato": {
+   "stato": "pronto",
+   "unita": "",
+   "scala_vera": false,
+   "tinta_su": "la parte nominata",
+   "parametri": {},
+   "modelli": {},
+   "parti": {
+    "insieme": {
+     "dice": "tutto il soggetto",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {}
+     }
+    },
+    "vapore": {
+     "dice": "il vapore dell'aria calda che tocca il vetro freddo",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "condensa": {}
+     },
+     "parole": [
+      "umidita",
+      "aria",
+      "molecole",
+      "respiro",
+      "fiato"
+     ],
+     "dicono": {
+      "condensa": [
+       "raffredd",
+       "tocca",
+       "incontr",
+       "trasform",
+       "diventa"
+      ]
+     }
+    },
+    "goccioline": {
+     "dice": "le goccioline sul vetro",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "forma": {},
+      "scorre": {}
+     },
+     "parole": [
+      "gocce",
+      "gocciolina",
+      "acqua",
+      "condensa"
+     ],
+     "dicono": {
+      "forma": [
+       "deposit",
+       "attacc",
+       "ingrand",
+       "unisc",
+       "cresc"
+      ],
+      "scorre": [
+       "cola",
+       "colano",
+       "scend",
+       "scivol",
+       "cadono"
+      ]
+     }
+    },
+    "vetro": {
+     "dice": "il vetro della finestra",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "condensa": {},
+      "evapora": {}
+     },
+     "parole": [
+      "vetri",
+      "finestra",
+      "finestre",
+      "specchio",
+      "velo",
+      "nebbia"
+     ],
+     "dicono": {
+      "condensa": [
+       "appann",
+       "opac",
+       "bianc"
+      ],
+      "evapora": [
+       "asciug",
+       "spari",
+       "scompa"
+      ]
+     }
+    }
+   },
+   "stati": {},
+   "piani": [
+    "intero",
+    "medio",
+    "macro"
+   ],
+   "ambienti": {
+    "vuoto": [
+     "studio_nero",
+     "studio_freddo",
+     "studio_caldo"
+    ]
+   },
+   "ancore": [
+    "insieme",
+    "vapore",
+    "goccioline",
+    "vetro"
+   ],
+   "misure": {},
+   "esagera": {},
+   "non_sa": [
+    "persone",
+    "altri casi della stessa famiglia"
+   ],
+   "dice": "un vetro di finestra che si appanna: dentro caldo, fuori freddo",
+   "parole": [
+    "appannato",
+    "appannati",
+    "appanna",
+    "appannano",
+    "appannarsi"
+   ],
+   "giro": [
+    "vapore",
+    "goccioline",
+    "vetro"
+   ],
+   "scheda_visiva": {
+    "semplificato": [
+     "colori scelti per distinguere le parti",
+     "il vapore vero e' invisibile: le palline sono molecole enormemente ingrandite",
+     "poche gocce, piu grandi del vero"
+    ],
+    "fonti": [
+     "https://andersenwindows.com/ideas-and-inspiration/blog/tips/window-condensation-101",
+     "https://www.ag.ndsu.edu/news/newsreleases/2008/jan-17-2008/window-condensation-a-relatively-common-problem"
+    ],
+    "controllata": "2026-12-26"
    },
    "spiega": true
   }

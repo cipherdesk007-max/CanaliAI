@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Addestramento LoRA sulla CPU del Mac (PyTorch + PEFT). Lo lancia motore.py: non serve avviarlo a mano.
 
-Continua SEMPRE lo stesso adattatore: carica modello base + adattatore di partenza e impara gli esempi della
-cartella di lavoro. Non unisce niente al modello base: il risultato è un adattatore nuovo di pochi MB.
+La prima volta (o da zero) crea un adattatore vuoto sul modello base; poi continua SEMPRE lo stesso e impara gli esempi
+della cartella di lavoro, che sono solo dell'utente. Non unisce niente al modello base: il risultato è un adattatore nuovo di pochi MB.
 
 Cartella di lavoro (--lavoro):
-  lavoro.json      {"partenza": cartella PEFT, "lr": 1e-4, "gruppo": 4, "loss_prima": 0.66 | null, "chiave": "..."}
+  lavoro.json      {"partenza": cartella PEFT | null = adattatore vuoto, "lr": 1e-4, "gruppo": 4, "loss_prima": 0.66 | null, "chiave": "..."}
   esempi.jsonl     esempi da imparare, già in ordine e con le regole dell'utente
   controllo.jsonl  esempi solo per misurare (mai imparati)
   punto.pt         punto di ripresa, scritto dal programma: se il lavoro si interrompe riparte da qui
@@ -32,6 +32,9 @@ import torch
 MAX_TOKEN = 1536
 GRUPPO = 4          # esempi per ogni aggiornamento dei pesi
 SALVA_OGNI = 180    # secondi minimi tra due punti di ripresa
+# adattatore nuovo: attenzione, parte ricorrente e parte densa di ogni strato
+FORMA = dict(r=16, lora_alpha=32, lora_dropout=0.05, bias="none", task_type="CAUSAL_LM",
+             target_modules=["q_proj", "k_proj", "v_proj", "o_proj", "in_proj_qkv", "in_proj_z", "out_proj", "gate_proj", "up_proj", "down_proj"])
 FILE_BASE = ["*.json", "*.safetensors", "*.jinja", "merges.txt"]
 
 
@@ -155,9 +158,9 @@ def cartella_base(base):
 
 
 def carica(base, adattatore, addestrabile, modo="auto"):
-    """(tokenizer, modello base + adattatore) sulla CPU. Lo usa anche esame.py.
+    """(tokenizer, modello base + adattatore) sulla CPU. adattatore None: uno nuovo, vuoto. Lo usa anche esame.py.
     modo: auto | bfloat16 (solo CPU che lo fanno in hardware) | leggero (pesi bf16, calcoli f32) | float32."""
-    from peft import PeftModel
+    from peft import LoraConfig, PeftModel, get_peft_model
     from transformers import AutoModelForCausalLM, AutoTokenizer
     from transformers.utils import logging as avvisi
     avvisi.set_verbosity_error()
@@ -170,6 +173,10 @@ def carica(base, adattatore, addestrabile, modo="auto"):
     m = AutoModelForCausalLM.from_pretrained(d, dtype=torch.float32 if modo == "float32" else torch.bfloat16)
     if modo == "leggero":
         alleggerisci(m)
+    if adattatore is None:
+        m = get_peft_model(m, LoraConfig(**FORMA))
+        m.peft_config["default"].base_model_name_or_path = base     # peft ci metterebbe la cartella di questo Mac
+        return tok, m
     # torch_device="cpu": peft sceglierebbe da solo "mps", che sui Mac Intel si blocca
     m = PeftModel.from_pretrained(m, str(adattatore), is_trainable=addestrabile, torch_device="cpu")
     return tok, m
@@ -246,7 +253,7 @@ def main():
     modo = a.modo if a.modo != "auto" else "bfloat16" if bf16_vero() else "leggero"
     inizio = time.monotonic()
     avanza(fase="preparo", dettaglio="carico il modello in memoria (un paio di minuti)")
-    tok, model = carica(a.base, job["partenza"], True, modo)
+    tok, model = carica(a.base, job.get("partenza"), True, modo)
     esempi = [e for e in (codifica(tok, m) for m in leggi(dir_ / "esempi.jsonl")) if e]
     controllo = [e for e in (codifica(tok, m) for m in leggi(dir_ / "controllo.jsonl")) if e]
     if not esempi:
@@ -264,7 +271,7 @@ def main():
     passi = math.ceil(len(esempi) / ogni)
     opt = torch.optim.AdamW(param, lr=job.get("lr", 1e-4), weight_decay=0.0)
     sched = torch.optim.lr_scheduler.LambdaLR(
-        opt, lambda s: min(1.0, (s + 1) / max(3, passi // 10)) * max(0.05, 1 - s / passi))   # partenza dolce: l'adattatore sa già molto
+        opt, lambda s: min(1.0, (s + 1) / max(3, passi // 10)) * max(0.05, 1 - s / passi))   # partenza dolce
     visti, passo, prima, speso, letti, storia = 0, 0, job.get("loss_prima"), 0.0, 0, []
     punto = dir_ / "punto.pt"
     if punto.exists():

@@ -34,11 +34,16 @@ final class ProvaTelefono: XCTestCase {
         }
         T.passo("Guida YouTube") {
             try T.tocca(try T.scorri(T.pulsante("Configura YouTube")), "Configura YouTube")
-            guard T.app.buttons["Chiudi"].waitForExistence(timeout: 10) else { throw Guasto("la guida non si apre") }
+            var due = false
+            if !T.app.buttons["Chiudi"].waitForExistence(timeout: 10) {      // un tocco perso dal simulatore si riprova una volta, e si dice
+                due = true; T.foto("03-guida-primo-tocco")
+                try T.tocca(try T.scorri(T.pulsante("Configura YouTube")), "Configura YouTube")
+            }
+            guard T.app.buttons["Chiudi"].waitForExistence(timeout: 10) else { throw Guasto("la guida non si apre, nemmeno al secondo tocco") }
             T.foto("03-canali-guida-youtube")
             T.app.buttons["Chiudi"].firstMatch.tap()
             guard T.aspetta(10, { !T.app.buttons["Chiudi"].exists }) else { throw Guasto("la guida non si chiude") }
-            return "aperta e chiusa"
+            return due ? "aperta e chiusa, ma solo al SECONDO tocco" : "aperta e chiusa"
         }
         T.passo("Impostazioni di un canale") {
             try T.avvia()
@@ -151,6 +156,20 @@ final class ProvaTelefono: XCTestCase {
             for _ in 0..<4 where b.frame.minX < 0 || b.frame.maxX > T.app.frame.width { T.trascina(da: CGVector(dx: 0.85, dy: y), a: CGVector(dx: 0.35, dy: y)) }
             return try risposta("Non ho ancora statistiche") { b.tap() }
         }
+        T.passo("Chat: messaggio lungo") {
+            // un testo lungo bloccava l'app per sempre: tre di fila, guardando se il filo principale continua a battere
+            try T.avviaChat()
+            let base = "Dimmi che cosa ne pensi di questa cosa, con calma. Ogni giorno dei sassi arrivano dallo spazio. Sulla Terra l'aria li frena e li brucia. La Luna invece non ha aria. Ogni sasso colpisce la Luna e lascia un cratere. Senza pioggia e senza vento, il cratere resta lì. Per questo la Luna conserva i segni di miliardi di anni."
+            var peggio = 0.0
+            for i in 1...3 {
+                let prima = T.risposte().count
+                try scrivi("\(i). " + base, controlla: false)
+                T.aspetta(25, ogni: 1) { peggio = max(peggio, T.fermo()); return T.risposte().count > prima && peggio < 6 }
+                guard peggio < 12 else { throw Guasto("app bloccata da \(Int(peggio)) secondi dopo il messaggio \(i)") }
+                guard T.risposte().count > prima else { throw Guasto("nessuna risposta al messaggio \(i)") }
+            }
+            return "tre messaggi lunghi, pausa piu' lunga \(Int(peggio)) s"
+        }
         T.foto("30-chat-risposte")
     }
 
@@ -169,7 +188,7 @@ final class ProvaTelefono: XCTestCase {
         return "risponde \"\(aspetto)…\""
     }
 
-    private func scrivi(_ frase: String) throws {
+    private func scrivi(_ frase: String, controlla: Bool = true) throws {
         let campo = T.app.descendants(matching: .any).matching(NSPredicate(format: "placeholderValue BEGINSWITH 'Scrivi a YT Manager AI'")).firstMatch
         let c = campo.waitForExistence(timeout: 5) ? campo : (T.app.textViews.firstMatch.exists ? T.app.textViews.firstMatch : T.app.textFields.firstMatch)
         try T.tocca(c, "il campo di testo")
@@ -177,7 +196,7 @@ final class ProvaTelefono: XCTestCase {
         guard T.aspetta(5, { T.app.buttons["Invia"].isEnabled }) else { throw Guasto("il pulsante Invia resta spento") }
         T.app.buttons["Invia"].tap()
         // la tastiera inglese del simulatore puo' correggere le parole: meglio saperlo
-        if !T.aspetta(5, { T.testo(frase).exists }) { T.avviso("Tastiera", "in chat non vedo esattamente \"\(frase)\"") }
+        if controlla, !T.aspetta(5, { T.testo(frase).exists }) { T.avviso("Tastiera", "in chat non vedo esattamente \"\(frase)\"") }
     }
 
     // MARK: 4. un video vero
@@ -275,6 +294,50 @@ final class ProvaTelefono: XCTestCase {
             guard b.isEnabled else { throw Guasto("Renderizza resta spento") }
             T.foto("61-pronta-da-rifare")
             return "torna Bozza e si puo' rifare"
+        }
+    }
+
+    // MARK: 7. uno Short spiegato, dal testo della persona: il giro nuovo (scheda, atti, unione), senza modello
+
+    func test7Spiegato() {
+        let testo = "Perché la Luna ha tanti crateri? Ogni giorno dei sassi arrivano dallo spazio. Sulla Terra l'aria li frena e li brucia. La Luna invece non ha aria. Così ogni sasso colpisce la Luna e lascia un cratere. Senza pioggia e senza vento, il cratere resta lì. Per questo la Luna conserva ancora oggi i segni di miliardi di anni, e noi li vediamo da qui."
+        var id = ""
+        T.passo("Short spiegato: scheda") {
+            if T.documenti() == nil { try T.avvia(T.semplice); RunLoop.current.run(until: Date().addingTimeInterval(20)) }   // prova corta: il primo avvio dopo l'installazione e' lento
+            try T.avviaChat()
+            let prima = Set(T.progetti().compactMap { $0["id"] as? String }), da = T.registro().count
+            // dopo "Invia" si guardano solo i file: se l'app fosse impegnata XCTest interromperebbe la prova senza dire perche' (lo dice tools/telefono/sonda.sh)
+            try scrivi("Fai un video con questo testo: " + testo, controlla: false)
+            T.aspetta(min(200, T.resta), ogni: 1) { T.risposte().last?.contains("Fallo") == true || T.risposte().last?.contains("Non ho fatto il video") == true }
+            T.foto("60-spiegato-chat")
+            guard let p = T.progetti().first(where: { !prima.contains($0["id"] as? String ?? "") }), let i = p["id"] as? String else { throw Guasto("nessun progetto nuovo; ultima risposta: \(T.risposte().last ?? "nessuna")") }
+            id = i
+            guard p["giro"] as? Bool == true else { throw Guasto("fatto con le scene di prima: \(p["fuoriCatalogo"] as? String ?? "")") }
+            guard T.risposte().last?.contains("La scheda e' pronta") == true else { throw Guasto("figure non pronte: \(T.risposte().last ?? ""); registro: \(T.nuove(da).suffix(300))") }
+            return "scheda con le figure pronta"
+        }
+        T.passo("Short spiegato: video") {
+            guard !id.isEmpty, let titolo = T.progetto(id)?["youtubeTitle"] as? String else { throw Guasto("manca la scheda") }
+            try T.avvia(T.semplice)      // la tastiera aperta copre le schede in basso; e cosi' si prova anche che la scheda del video resta
+            try T.apri("Video")
+            try T.tocca(T.testo(String(titolo.prefix(24)), inizio: true), "il progetto \(titolo)")
+            guard T.testo("Programma la pubblicazione").waitForExistence(timeout: 15) else { T.foto("61-non-aperto"); throw Guasto("il video non si apre; si legge: \(T.app.staticTexts.allElementsBoundByIndex.prefix(12).map(\.label).joined(separator: " / "))") }
+            let b = try T.scorri(T.pulsante("Fallo"))
+            T.foto("61-spiegato-scheda")
+            let da = T.registro().count, t = Date()
+            b.tap()
+            guard T.aspetta(min(90, T.resta), { T.stato(id) != "draft" }) else { T.chiudiAvviso(); throw Guasto("il video non parte; registro: \(T.nuove(da).suffix(300))") }
+            var visto = false
+            T.aspetta(T.resta - 60, ogni: 2) {
+                if !visto, (T.percento(da) ?? 0) >= 30 { visto = true; T.foto("62-spiegato-disegno") }
+                return !["rendering", "draft"].contains(T.stato(id))
+            }
+            guard T.stato(id) == "rendered" else { throw Guasto("stato \(T.stato(id)) (\(T.punto(da))) dopo \(Int(Date().timeIntervalSince(t))) s. \(T.progetto(id)?["lastError"] as? String ?? "")") }
+            guard let docs = T.documenti(), let nome = T.progetto(id)?["videoFile"] as? String else { throw Guasto("manca il nome del file") }
+            let copia = T.uscita.appendingPathComponent("spiegato.mp4")
+            try? FileManager.default.removeItem(at: copia)
+            try FileManager.default.copyItem(at: docs.appendingPathComponent("Videos/" + nome), to: copia)
+            return "finito in \(Int(Date().timeIntervalSince(t))) s"
         }
     }
 }

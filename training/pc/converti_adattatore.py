@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
 """Adattatore LoRA: dal formato PEFT (quello dell'addestramento) al formato MLX che legge l'app.
 
-E' l'unico convertitore del progetto: lo usano la build dell'app (cartella AdattatoreIncluso, dentro l'app)
-e il programma del Mac (cartella da mettere in Documents/Adattatori/<nome>/ sull'iPhone).
+E' l'unico convertitore del progetto: lo usa il programma del Mac (cartella da mettere in Documents/Adattatori/<nome>/ sull'iPhone).
 Solo libreria standard; numpy serve soltanto se l'adattatore e' in float32 (lo riduce a bfloat16, meta' peso).
 
-  python3 training/pc/converti_adattatore.py modello/adattatori/01 AdattatoreIncluso --nome 01 --versione "2026-12-25 00:44"
+  python3 training/pc/converti_adattatore.py cartella-peft cartella-mlx --nome 01 --versione "2026-12-25 00:44"
 
 Entra (PEFT):  adapter_config.json (r, lora_alpha) + adapter_model.safetensors
   base_model.model.model.layers.N.<modulo>.lora_A.weight  [r, in]
@@ -33,6 +32,12 @@ CHIAVE = re.compile(r"^(?:base_model\.model\.)?(?:model\.)?(?:language_model\.)?
 
 class Errore(Exception):
     pass
+
+
+def base_app(nome):
+    """(repo, revisione) del modello dell'app che corrisponde a questo modello base, o None: per gli altri un adattatore non servirebbe."""
+    n = str(nome or "").lower()
+    return next((v for k, v in BASI.items() if k in n or v[0].lower() == n), None)
 
 
 def leggi_safetensors(path):
@@ -97,8 +102,9 @@ def versione_file(s):
     return time.strftime("%Y%m%d-%H%M%S")
 
 
-def converti(src, dst, nome=None, versione=None, info=None):
-    """Converte la cartella PEFT `src` nella cartella MLX `dst` (scritta a fianco e poi rinominata). Restituisce la scheda."""
+def converti(src, dst, nome=None, versione=None, info=None, base=None):
+    """Converte la cartella PEFT `src` nella cartella MLX `dst` (scritta a fianco e poi rinominata). Restituisce la scheda.
+    base: il modello su cui e' stato addestrato, se la configurazione non lo dice bene (per esempio una cartella)."""
     src, dst = Path(src), Path(dst)
     cfg = json.loads((src / CONFIG).read_text(encoding="utf-8"))
     if str(cfg.get("peft_type", "LORA")).upper() != "LORA" or cfg.get("use_dora"):
@@ -106,8 +112,10 @@ def converti(src, dst, nome=None, versione=None, info=None):
     if cfg.get("use_rslora") or cfg.get("rank_pattern") or cfg.get("alpha_pattern") or cfg.get("modules_to_save") \
             or cfg.get("bias", "none") != "none" or cfg.get("fan_in_fan_out"):
         raise Errore("opzioni LoRA non previste nell'app (rslora, rank_pattern, alpha_pattern, modules_to_save, bias)")
-    grande = "qwen3.5-4b" in str(cfg.get("base_model_name_or_path") or "").lower()
-    base, revisione = BASI["qwen3.5-4b" if grande else "qwen3.5-2b"]
+    nota = base_app(base or cfg.get("base_model_name_or_path"))
+    if not nota:
+        raise Errore(f"e' fatto per un modello che l'app non usa: {base or cfg.get('base_model_name_or_path')}")
+    base, revisione = nota
     r, alpha = int(cfg["r"]), float(cfg["lora_alpha"])
 
     pesi, moduli, strati, coppie = {}, set(), set(), {}
@@ -182,11 +190,12 @@ def main():
     ap = argparse.ArgumentParser(description="Converte un adattatore LoRA da PEFT a MLX per l'app CanaliAI")
     ap.add_argument("src"); ap.add_argument("dst")
     ap.add_argument("--nome"); ap.add_argument("--versione")
-    ap.add_argument("--info", help="file JSON con examples e valid_loss (es. modello/modello.json)")
+    ap.add_argument("--base", help="modello su cui e' stato addestrato, se la configurazione non lo dice")
+    ap.add_argument("--info", help="file JSON con examples e valid_loss ")
     a = ap.parse_args()
     try:
         s = converti(a.src, a.dst, a.nome, a.versione,
-                     json.loads(Path(a.info).read_text(encoding="utf-8")) if a.info else None)
+                     json.loads(Path(a.info).read_text(encoding="utf-8")) if a.info else None, a.base)
     except (Errore, OSError, ValueError, KeyError) as e:
         sys.exit(f"adattatore non convertito: {e}")
     print(f"adattatore pronto in {a.dst}: {s['nome']} · id {s['id']} · versione {s['versione']} · {s['byte'] / 2**20:.0f} MB")

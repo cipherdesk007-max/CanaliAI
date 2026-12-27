@@ -1,62 +1,69 @@
-# YT Manager AI per Mac (CanaliAI PC): il Mac addestra, l'iPhone fa girare l'AI
+# YT Manager AI per Mac
 
-Serve solo il cavo USB. Sul Mac c'è un servizio che aspetta l'iPhone, prende gli esempi nuovi, addestra e rimette nell'app
-un **adattatore** di circa 30 MB. Il modello base (Qwen3.5 2B) sull'iPhone non cambia mai, quindi non si copiano gigabyte.
+Un programma facoltativo: aiuta l'iPhone, collegato col cavo USB. Fa tre cose.
 
-## Come si usa
-1. Copia la cartella `training` sul Mac e fai doppio clic su `pc/CanaliAI-PC.command` (se macOS lo blocca: tasto destro, Apri).
-   La prima volta installa tutto in `~/CanaliAI-PC`. Riaprirlo aggiorna o ripara, senza toccare i tuoi dati.
-2. Collega l'iPhone col cavo e sbloccalo. La prima volta tocca **Autorizza**.
-3. Il resto è automatico. Parte da solo con almeno 5 esempi nuovi, oppure anche con uno solo se sono passati più di 3 giorni.
-   Per partire subito tocca **Addestra** nell'app o nella finestra.
+- Disegna i video insieme all'iPhone, o da solo se gli dai la coda.
+- Scrive i testi, se nell'app accendi "Testi più curati col Mac".
+- Insegna all'AI il tuo stile, ma solo dai tuoi esempi e solo in certi casi (leggi "L'addestramento").
 
-Il cavo serve solo per leggere gli esempi e per copiare il modello: durante l'addestramento puoi staccarlo.
-Se il Mac si spegne o il programma si ferma, riprende dall'ultimo punto salvato.
-Per togliere tutto: `Togli-CanaliAI-PC.command`.
+Senza Mac l'app funziona lo stesso, tranne i video lunghi: quelli si disegnano solo col Mac collegato.
 
-## La finestra
-- **Addestramento**: cosa sta facendo, quanto manca, pausa, ritorno al modello di prima.
-- **Regole ed esempi**: scrivi le tue regole, vedi ogni file da cui impara, leggi gli esempi, spegni i file che non vuoi.
-- **Esame e risultati**: 3 video di prova dopo ogni addestramento (controlla il formato, non se i fatti sono veri) e il risultato facoltativo per Claude.
+## Prima di cominciare
 
-- **Video**: il Mac aiuta l'iPhone. **Prepara il Mac** scarica una volta sola voce e modello per i testi.
+- Un Mac acceso e attaccato alla corrente, internet, e il cavo dell'iPhone.
+- Almeno 14 GB liberi sul disco: sotto questa misura non si installa.
+- Altro spazio per quello che scarica dopo, una volta sola: voce 0,4 GB, modello per i testi 2,7 GB (quello più grande, facoltativo, 5,7 GB),
+  più Chrome per i disegni. Per addestrare servono altri 4,5 GB circa, che scarica solo se comincia davvero.
 
-## I video
-Gli **Short** li disegnano insieme telefono e Mac, un atto per uno, oppure il telefono da solo: la qualità è la stessa. I **video lunghi** si disegnano
-solo col Mac collegato: senza, l'app prepara testo e voce e scrive "Collega il Mac per finirlo". Chi è più veloce fa più atti. Se stacchi il cavo gli
-atti finiti restano; dopo 60 secondi il telefono si riprende quelli di uno Short. Voce, musica e unione le fa il telefono. Al primo collegamento l'app
-controlla da sola 10 fotogrammi: se le due macchine non disegnano uguale, ogni video lo fa una macchina sola. L'addestramento aspetta che i video siano finiti.
+## La prima volta
 
-Con **Coda sul Mac** (app: Impostazioni, Aiuto dal Mac) l'iPhone scrive e il Mac fa tutti i video, fino a 8 in fila: scritti i copioni puoi bloccare il
-telefono, col cavo collegato. La finestra dice in alto cosa sta facendo, quanto manca, quanti ne restano e verso che ora finisce.
-Voce, musica, scene e controlli sono gli stessi. Dettagli in `studio/PROTOCOLLO.md`.
+1. Fai doppio clic sullo zip: compare la cartella "YT Manager AI per Mac".
+2. Apri la cartella e fai doppio clic su CanaliAI-PC.command.
+3. Il Mac dirà che non può aprirlo, perché non viene dall'App Store. È normale:
+   - fai clic col tasto destro (o Ctrl e clic) sul file, scegli Apri, poi di nuovo Apri;
+   - se Apri non c'è: menu Apple, Impostazioni di Sistema, Privacy e sicurezza, in fondo "Apri comunque".
+4. Si apre una finestra nera con delle scritte. Lasciala lavorare: scarica e installa tutto da sola. Quando dice "Pronto" la puoi chiudere.
+5. Si apre YT Manager AI. La trovi anche sulla Scrivania e in Applicazioni col nome "CanaliAI PC".
+6. Collega l'iPhone col cavo, sbloccalo e tocca Autorizza.
+7. Nella scheda Video tocca "Prepara il Mac": scarica la voce, il modello per i testi e Chrome.
 
-## Come impara
-- Continua sempre lo stesso adattatore: esempi nuovi (massimo 60 per giro) più un piccolo ripasso di quelli vecchi.
-- Alla fine misura il modello su 7 esempi mai imparati. Se l'errore supera di oltre 0,10 quello del modello migliore avuto finora, lo scarta e lo dice.
-- L'esame dei 3 video è un lavoro a parte: se si interrompe si rifà solo l'esame, mai l'addestramento.
-- Se l'iPhone rifiuta la copia (di solito è pieno) lo dice e riprova da solo dopo 1, 5, 30 minuti, poi ogni 2 ore; staccando e riattaccando il cavo riprova subito.
-- Tiene l'adattatore precedente per tornare indietro.
-- Lavora sulla CPU: la GPU dei Mac Intel non è supportata da PyTorch per questo.
+Se si ferma con "PROBLEMA", riapri lo stesso file: riparte da dove era. Sulla Scrivania trovi CanaliAI-risultato.txt con scritto cosa è successo.
 
-## File
-| File | Cosa fa |
-|---|---|
-| `motore.py` | il servizio: telefono, coda dei lavori, stato |
-| `telefono.py` | tutto quello che passa dal cavo (elenco dei file scambiati in cima) |
-| `train_torch.py` / `esame.py` | addestramento e prova del modello, in processi separati |
-| `dati.py` | esempi, regole, cosa imparare |
-| `quaderno.py` | le regole, le stesse dell'iPhone: si uniscono nei due versi, vale la modifica più recente |
-| `adattatori.py` / `converti_adattatore.py` | adattatore attuale e precedente, formato dell'iPhone (MLX) |
-| `gui.py` + `gui.html` / `finestra.py` | la pagina, solo su questo Mac, e la finestra che la mostra |
-| `studio/` | i video e i testi fatti dal Mac per l'iPhone; `atti.py` e `fai_atti.py`: gli atti divisi col telefono |
-| `report.py` | risultato e zip per Claude |
-| `tests/` | prove con un iPhone finto e con un Mac finto |
+## Tutti i giorni
 
-In `~/CanaliAI-PC`: `dati/` esempi, `regole.json`, `modelli/adattatori/`, `lavoro/` (addestramento in corso), `risultati/` registri.
+Collega il cavo e apri l'app sull'iPhone. Il resto va da solo, anche con la finestra del Mac chiusa.
+Se il Mac si spegne a metà di un lavoro, dopo riprende.
 
-## Prove
-```
-~/CanaliAI-PC/env/bin/python -m unittest discover -s training/pc/tests -v
-docker run --rm -v "$PWD/training:/t:ro" bash:3.2 bash /t/pc/tests/prova_installer.sh /t
-```
+## L'addestramento
+
+Il programma non contiene esempi e non parte da niente di già imparato. Impara solo da:
+- i tuoi video andati meglio, dopo 3 giorni dalla creazione e con le visualizzazioni lette;
+- le risposte della chat a cui hai messo il pollice in su.
+
+Comincia quando ci sono almeno 30 esempi: con meno il modello li imparerebbe a memoria. La finestra dice quanti ne mancano.
+Alcuni esempi restano da parte per controllare se il modello è migliorato davvero. Se viene peggio, lo butta e lo dice.
+
+Attenzione: questo Mac sa addestrare solo il modello 2B. Se l'iPhone scrive col 4B (quello di serie) o col 9B, quello che impara non servirebbe:
+allora non addestra e lo scrive nella finestra e nell'app. Se vuoi che impari dai tuoi video, sull'iPhone scegli 2B in
+Impostazioni > Chip e prestazioni. Il 2B è più piccolo: può scrivere peggio del 4B. Se non sei sicuro, lascia tutto com'è.
+
+Quanto ci mette dipende dal Mac: la finestra lo dice mentre lavora.
+
+## Se avevi già la versione di prima
+
+Apri il nuovo CanaliAI-PC.command: aggiorna quella vecchia. Toglie il modello di partenza e gli esempi che non erano tuoi, e lo scrive nella finestra.
+Non tocca i tuoi esempi, i file che hai aggiunto, le regole e i registri. I tuoi esempi tornano "da imparare".
+
+## Per toglierlo
+
+Apri Togli-CanaliAI-PC.command. I tuoi esempi, le regole e gli addestramenti restano nella cartella CanaliAI-PC, dentro la tua cartella Inizio,
+a meno che tu scriva TUTTO.
+
+## Cosa non è stato provato
+
+Le prove sono fatte su un computer Linux, con un iPhone finto e un Mac finto. Su un Mac vero non abbiamo provato:
+- l'installazione, il messaggio di sicurezza di macOS e l'apertura della finestra;
+- il cavo con un iPhone vero;
+- la scheda grafica e la velocità dei video;
+- un addestramento intero: quanto dura, quanta memoria usa, e se i testi migliorano.
+Se qualcosa non va, nella scheda "Esame e risultati" tocca "Copia il risultato" e mandalo.

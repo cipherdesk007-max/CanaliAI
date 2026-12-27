@@ -33,12 +33,16 @@ let avanzi = [D + "canaliai-setup.applied.json", D + "Videos/\(id[1]).video.mp4"
               D + "Models/.canaliai-qwen-download/tokenizer.json", D + "Adattatori/.vecchio-usb/adapters.safetensors", D + "Adattatori/.importo/adapter_config.json",
               D + "lavori-mac/.tolto-\(id[4])/lavoro.json", S + "ModelloBase/Qwen3.5-2B-4bit/.model.safetensors.parte", S + "Voce/supertonic-3/onnx/a.onnx.parte",
               C + "huggingface/hub/models--mlx-community--Qwen3-4B-4bit/blobs/abc.incomplete", C + "huggingface/hub/.locks/x"]
+// addestramenti di prima: quello di serie e quelli del Mac ricavati da lui, anche se qualcuno li credesse in uso
+let vecchiAdattatori = [("canaliai-20261221-074900", #"{"id":"ffc7e9fb23ac55f2","esempi":109}"#), ("canaliai-20261224-101010", #"{"id":"1111222233334444","iniziale":false,"esempi":115}"#)]
+let nuoviAdattatori = [("buono", #"{"id":"5555666677778888","origine":"utente","esempi":31}"#), ("prima", #"{"id":"9999000011112222","esempi":40}"#)]
 // da chiedere
 let chiedere = [D + "Giri/\(id[2])/scena.json", D + "Videos/\(id[2]).mp4", D + "Videos/vacanze.mp4", D + "Videos/registrazione.m4a", D + "Videos/\(id[5]).mp4", D + "Models/bonsai-mio/model.safetensors",
                 D + "Models/.importo-import/x.safetensors", D + "Adattatori/prima/adapters.safetensors", D + "Esempi/b.jpg", D + "Canali/Tolto/memoria.md",
                 D + "Inbox/file.pdf", D + "parte1.canaliai", D + "bonsai.gguf", D + "Appunti.txt", D + "huggingface/models/x/model.safetensors",
                 S + "ModelloBase/Sconosciuto/model.safetensors", S + "Altro/x", S + "Voce/altra/x", C + "strana/x"]
 for p in tenere + avanzi + chiedere { scrivi(p) }
+func scheda(_ n: String, _ j: String) { try! Data(j.utf8).write(to: casa.appendingPathComponent(D + "Adattatori/" + n + "/canaliai.json")) }
 // un modello intero nella vecchia cache: i pesi sono un collegamento verso blobs
 let hf = C + "huggingface/hub/models--mlx-community--Qwen3-1.7B-4bit"
 scrivi(hf + "/blobs/pesi", 500)
@@ -79,6 +83,16 @@ prova(ic.filter { $0.gruppo == .video || $0.gruppo == .foto || $0.gruppo == .can
 var senzaBase = stato; senzaBase.basePronto = false
 scrivi(C + "huggingface/hub/models--mlx-community--Qwen3.5-2B-4bit/blobs/x")
 prova(pulitore(senzaBase).inventario().first { $0.percorso.hasSuffix("Qwen3.5-2B-4bit") && $0.percorso.hasPrefix(C) }?.classe == .necessario, "la vecchia copia del modello base serve finche' non c'e' quella nuova")
+// l'addestramento vecchio si toglie, quello fatto coi tuoi esempi no
+for (n, j) in vecchiAdattatori { scrivi(D + "Adattatori/\(n)/adapters.safetensors"); scheda(n, j) }
+for (n, j) in nuoviAdattatori { scheda(n, j) }
+var conVecchi = stato; conVecchi.adattatoriInUso.formUnion(vecchiAdattatori.map(\.0))
+let ia = pulitore(conVecchi).inventario()
+prova(vecchiAdattatori.allSatisfy { v in ia.first { $0.percorso == D + "Adattatori/" + v.0 }?.classe == .avanzo }, "addestramenti di serie e ricavati: avanzi")
+prova(ia.first { $0.percorso == D + "Adattatori/buono" }?.classe == .necessario && ia.first { $0.percorso == D + "Adattatori/prima" }?.classe == .chiedi, "addestramenti dell'utente: restano")
+prova(!AdattatoreVecchio.e(Data("rotto".utf8)) && !AdattatoreVecchio.e(Data(#"{"iniziale":false,"origine":"utente"}"#.utf8)), "scheda illeggibile o dell'utente: non e' vecchio")
+let tolti = pulitore(conVecchi).togli(Set(vecchiAdattatori.map { D + "Adattatori/" + $0.0 }), confermate: false)
+prova(tolti.tolte.count == 2 && !ce(D + "Adattatori/canaliai-20261221-074900") && ce(D + "Adattatori/buono/canaliai.json") && ce(D + "canaliai-training.jsonl"), "tolti solo quelli: \(tolti)")
 // chi scrive adesso
 scrivi(D + "Models/.nuovo-download/x", nuovo: true); scrivi(D + "Adattatori/.adesso-usb/x", nuovo: true)
 let ora = pulitore().inventario()

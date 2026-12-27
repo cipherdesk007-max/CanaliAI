@@ -18,6 +18,8 @@ struct USBState: Equatable {
     var esame: String?
     var loss: Double?
     var esempi: Int?
+    /// Il programma del Mac e' quello di prima (fino alla 3.0), che partiva da un addestramento non tuo.
+    var vecchio = false
 
     init?(_ data: Data) {
         guard let j = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any], let f = j["fase"] as? String else { return nil }
@@ -34,6 +36,7 @@ struct USBState: Equatable {
         esame = j["esame"] as? String ?? n("esame").map { String(Int($0)) }
         loss = n("loss")
         esempi = n("esempi").map { Int($0) }
+        vecchio = (j["mac"] as? String).flatMap { Double($0) }.map { $0 < 3.1 } ?? false
     }
 
     /// Il Mac ci sta lavorando adesso.
@@ -53,7 +56,7 @@ struct USBState: Equatable {
         case "invio": "copia il modello nell'iPhone"
         case "pronto": "modello pronto: collega il cavo"
         case "fatto": "fatto"
-        case "niente": "niente di nuovo da imparare"
+        case "niente": "per ora non addestra"
         case "pausa": "in pausa"
         case "errore": "errore"
         default: fase
@@ -154,8 +157,9 @@ final class USBLink: ObservableObject {
     func guardaAdattatori() {
         let ora = AdapterStore.tutti()
         if ora != adattatori { adattatori = ora }
+        avvisaVecchio()
         // l'annuncio si fa una volta sola, anche se e' arrivato con l'app chiusa
-        guard let nuovo = ora.first, !nuovo.incluso, UserDefaults.standard.string(forKey: Self.chiaveAnnuncio) != nuovo.chiave else { return }
+        guard let nuovo = ora.first, UserDefaults.standard.string(forKey: Self.chiaveAnnuncio) != nuovo.chiave else { return }
         UserDefaults.standard.set(nuovo.chiave, forKey: Self.chiaveAnnuncio)
         AppStore.diary("USB: arrivato l'adattatore \(nuovo.nome)")
         Task {
@@ -178,6 +182,14 @@ final class USBLink: ObservableObject {
             }
             cambiato()
         }
+    }
+
+    /// Il Mac ha ancora il programma di prima e rimanda l'addestramento vecchio: non si usa, e si dice una volta.
+    private func avvisaVecchio() {
+        let k = "adattatoreVecchioDetto"
+        guard collegato, state?.vecchio == true, !UserDefaults.standard.bool(forKey: k), AdapterStore.ceNeUnoVecchio else { return }
+        UserDefaults.standard.set(true, forKey: k)
+        ChatStore.shared.post("Il Mac ha ancora il programma di prima, con l'addestramento fatto su esempi non tuoi: non lo uso. Installa sul Mac il programma nuovo.")
     }
 
     /// Si promette di usarlo solo se e' vero con le impostazioni di adesso.
@@ -246,7 +258,7 @@ final class USBLink: ObservableObject {
         switch MLXEngine.scelta() {
         case .base?:
             s["modello"] = "base"
-            s["modello_base"] = (Livelli.attuale.impara ? Livelli.attuale : .q2b).repo   // per quale base conviene addestrare
+            s["modello_base"] = Livelli.daAddestrare   // il Mac addestra solo se e' lo stesso modello che sa addestrare lui
             s["adattatore"] = inUso?.nome
             s["versione"] = inUso?.versione
         case .importato(let n)?:

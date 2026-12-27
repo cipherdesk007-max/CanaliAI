@@ -120,6 +120,7 @@ private struct BrowserBar: View {
             .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 10))
             Button { eye.ricarica() } label: { Image(systemName: eye.carica ? "xmark" : "arrow.clockwise").frame(width: 30, height: 34) }
                 .accessibilityLabel(eye.carica ? "Ferma il caricamento" : "Ricarica")
+            ImmagineBrowserButton()
         }
         .padding(.horizontal, 12).padding(.bottom, 6)
         .onAppear { testo = BrowserBarra.mostra(eye.url) }

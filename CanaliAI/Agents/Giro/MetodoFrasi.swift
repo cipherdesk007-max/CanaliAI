@@ -17,6 +17,8 @@ enum MetodoFrasi {
     static let immagini = ParametriAI(tetto: 80, temperatura: 0)
     /// Frasi della fonte date al modello: nella prova erano al massimo dieci.
     static let fonti = 10
+    /// Con i paragrafi interi scelti dal modello (FontiScelte) le frasi sono di piu', ma vengono dagli stessi pochi capoversi.
+    static let frasiScelte = 16
 
     // MARK: Spiegatore (catena2)
     static let spiegatoreSystem = "Sei bravo a spiegare le cause delle cose a chi non sa niente dell'argomento. Usi solo le schede che ricevi. Parole semplici, frasi corte, italiano corretto con gli accenti."

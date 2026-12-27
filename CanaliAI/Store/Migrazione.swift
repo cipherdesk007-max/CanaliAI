@@ -460,6 +460,9 @@ struct Migrazione {
             if let x = c.rimedio { r.append("Ho una copia di riserva con \(x.cose), del \(x.data): la rimetti da \(dove).") }
             if d.persi != nil { r.append((c.rimedio == nil ? "Non ho una copia da rimettere. " : "") + "Le cose vecchie non le tolgo finche' non scegli li'" + (c.rimedio == nil ? " (\(dove))." : ".")) }
         } else if d.byte > 0 { r.append("Ho tolto \(d.tolti.count == 1 ? "1 cosa vecchia" : "\(d.tolti.count) cose vecchie") e liberato \(leggibile(d.byte)).") } else if d.mezzo != true { r.append("Non c'era niente di vecchio da togliere.") }
+        if d.tolti.contains(where: { $0.percorso.hasPrefix(StorageCleaner.documenti + "/Adattatori/canaliai-") }) {
+            r.append("Fra queste c'e' l'addestramento vecchio, fatto con esempi non tuoi: adesso uso il modello base con le istruzioni. I tuoi esempi restano, e il Mac puo' imparare solo da quelli.")
+        }
         if d.rimandati { r.append("Una copia doppia la tolgo piu' avanti, quando riesco a provare quella nuova.") }
         if !c.daRicollegare.isEmpty { r.append("Da ricollegare a YouTube (Canali > Collega): \(elenco(c.daRicollegare)).") }
         return r.joined(separator: " ")

@@ -141,6 +141,41 @@ struct OcchioVision: OcchioImmagini {
         CGImageDestinationAddImage(x, i, [kCGImageDestinationLossyCompressionQuality: q] as CFDictionary)
         return CGImageDestinationFinalize(x) ? d as Data : nil
     }
+    /// Per i soggetti creati da una foto (Agents/Giro/FotoCreata.swift): il soggetto tagliato con la sua sagoma, e le misure per sapere se si riconoscera'.
+    static func scontorna(_ dati: Data) -> Scontorno? {
+        guard let src = CGImageSourceCreateWithData(dati as CFData, nil), let grande = ridotta(src, 2400), let piccola = scala(grande, 1024) else { return nil }
+        let (o, sagoma) = osserva(piccola, conSagoma: true)
+        let w = 200, h = max(20, Int(200 * Double(grande.height) / Double(grande.width)))
+        guard let s = sagoma, let g = disegna(s, w, h, grigio: true), let d = g.dataProvider?.data as Data? else { return nil }
+        var dentro = [Bool](repeating: false, count: w * h)
+        for y in 0..<h { for x in 0..<w { dentro[y * w + x] = d[y * g.bytesPerRow + x] > 127 } }
+        let m = Scontorno.misura(dentro, w, h)
+        guard m.area > 0 else { return nil }
+        let margine = 0.03 * max(m.box[2] - m.box[0], m.box[3] - m.box[1])
+        let t = Osservazione.Zona(x0: max(0, m.box[0] - margine), y0: max(0, m.box[1] - margine), x1: min(1, m.box[2] + margine), y1: min(1, m.box[3] + margine))
+        let alta = (t.y1 - t.y0) * Double(grande.height) > (t.x1 - t.x0) * Double(grande.width)
+        guard let i = taglia(grande, t, massimo: 1280, inAltezza: alta), let ij = jpeg(i, 0.84), let k = taglia(s, t, massimo: 640, inAltezza: alta), let kj = jpeg(k, 0.88) else { return nil }
+        let n = Scontorno.passo
+        var griglia: [Double] = []
+        if let q = disegna(k, n, n, grigio: true), let e = q.dataProvider?.data as Data? { for y in 0..<n { for x in 0..<n { griglia.append(Double(e[y * q.bytesPerRow + x]) / 255) } } }
+        let lato = max((m.box[2] - m.box[0]) * Double(grande.width), (m.box[3] - m.box[1]) * Double(grande.height))
+        return Scontorno(immagine: ij, maschera: kj, area: m.area, bordi: m.bordi, unico: m.unico, lato: Int(lato), volti: o.volti.count, persone: o.persone.count, testo: o.testo, griglia: griglia, ritaglio: sulNero(i, k).flatMap { jpeg($0, 0.85) })
+    }
+    /// Un pezzo della foto con un po' di margine: per farlo riguardare da solo.
+    static func ritaglia(_ d: Data, _ b: [Double]) -> Data? {
+        guard b.count == 4, let s = CGImageSourceCreateWithData(d as CFData, nil), let i = CGImageSourceCreateImageAtIndex(s, 0, nil) else { return nil }
+        let m = 0.03, z = Osservazione.Zona(x0: max(0, b[0] - m), y0: max(0, b[1] - m), x1: min(1, b[2] + m), y1: min(1, b[3] + m))
+        return taglia(i, z, massimo: 320, inAltezza: false).flatMap { jpeg($0, 0.85) }
+    }
+    /// L'immagine dove la sagoma e' chiara, nero altrove.
+    private static func sulNero(_ i: CGImage, _ sagoma: CGImage) -> CGImage? {
+        let w = min(640, i.width), h = max(1, i.height * w / max(1, i.width)), r = CGRect(x: 0, y: 0, width: w, height: h)
+        guard let c = CGContext(data: nil, width: w, height: h, bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue) else { return nil }
+        c.setFillColor(red: 0, green: 0, blue: 0, alpha: 1); c.fill(r)
+        c.clip(to: r, mask: sagoma)          // immagine grigia senza canale alfa: il chiaro lascia passare
+        c.draw(i, in: r)
+        return c.makeImage()
+    }
     /// Luminanze 16x9.
     private static func luci(_ i: CGImage) -> [Double]? {
         guard let g = disegna(i, 16, 9, grigio: true), let d = g.dataProvider?.data as Data? else { return nil }

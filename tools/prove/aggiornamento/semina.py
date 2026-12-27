@@ -78,6 +78,10 @@ def semina(casa, versione=None, togliPubblicati=True):
         A = D + "Adattatori/canaliai-20261220-101010/"
         metti(A + "adapters.safetensors", os.urandom(5000))
         metti(A + "adapter_config.json", {"fine_tune_type": "lora", "num_layers": 16})
+        # ricavato dal Mac dall'addestramento di serie: la versione nuova non lo usa e lo toglie, l'altro (senza scheda) resta
+        V = D + "Adattatori/canaliai-20261222-090000/"
+        metti(V + "adapters.safetensors", os.urandom(5000), avanzi)
+        metti(V + "canaliai.json", {"id": "0123456789abcdef", "iniziale": False, "esempi": 115, "base": "mlx-community/Qwen3.5-2B-4bit"}, avanzi)
         metti(D + "Adattatori/.importo/adapter_config.json", {}, avanzi)
         metti(D + "Adattatori/.vecchio-usb/adapters.safetensors", os.urandom(700), avanzi)
         for m in ("Qwen3.5-2B-4bit", "Ternary-Bonsai-2-9B-mlx-2bit"):

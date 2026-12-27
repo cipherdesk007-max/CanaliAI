@@ -313,7 +313,9 @@ enum Estrattore {
     private static let tipiArticolo = #"^(Article|NewsArticle|AnalysisNewsArticle|AskPublicNewsArticle|BackgroundNewsArticle|OpinionNewsArticle|ReportageNewsArticle|ReviewNewsArticle|Report|ScholarlyArticle|SocialMediaPosting|BlogPosting|LiveBlogPosting|TechArticle|WebPage|Review)$"#
 
     static func leggi(_ html: String, url: URL, adesso: Date = Date()) -> Articolo {
-        let r = albero(html)
+        // Treccani chiama "paywall" i paragrafi di tutte le voci, anche se le da' intere a chiunque (l'abbonamento toglie la pubblicita'): presi per un avviso, della pagina restava solo la riga in fondo.
+        // Se un giorno una voce fosse davvero a pagamento lo direbbe `isAccessibleForFree`, e non si legge.
+        let r = albero(Fiducia.dominio(url.host ?? "") == "treccani.it" ? html.replacingOccurrences(of: "class=\"paywall term-paragraph", with: "class=\"term-paragraph") : html)
         var meta: [String: String] = [:], feed: [URL] = []
         for m in r.tutti(["meta"]) {
             guard let k = (m.attr["property"] ?? m.attr["name"] ?? m.attr["itemprop"] ?? m.attr["http-equiv"])?.lowercased(), let v = m.attr["content"], !v.isEmpty else { continue }

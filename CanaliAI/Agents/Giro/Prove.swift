@@ -70,10 +70,16 @@ extension Giro {
 
     /// La frase con le sue schede. Se quelle citate non la reggono si cercano quelle giuste; `problema` = non la regge nessuna.
     func prova(_ testo: String, _ citate: [String], _ l: Lavoro) -> Prova {
+        // fonte in inglese: il codice guarda quello che puo', il resto lo conferma il Controllore, frase per frase (`confronta`)
+        if straniera(citate, l) || citate.isEmpty && !Self.dice(testo).isEmpty && !(l.schede ?? []).isEmpty && (l.schede ?? []).allSatisfy({ $0.lingua == "en" }) {
+            let t = Self.dice(testo), s = (l.schede ?? []).filter { citate.contains($0.id) && $0.valore == nil }
+            return .init(problema: t.isEmpty ? nil : Inglese.problema(t, s, domanda: l.domanda), schede: citate, certo: true)
+        }
         var p = retta(testo, citate, l)
         if p.problema == nil, let q = Self.senzaMotivo(Self.dice(testo), l.schede ?? []) { p.problema = q }
         return p
     }
+    func straniera(_ citate: [String], _ l: Lavoro) -> Bool { (l.schede ?? []).contains { $0.lingua == "en" && citate.contains($0.id) } }
     /// "Le foglie sono verdi perche' producono zuccheri": che producono zuccheri la fonte lo dice, che per questo sono verdi no.
     /// Ci vuole almeno una frase della fonte che dica un motivo e parli proprio di quella cosa.
     static func senzaMotivo(_ t: String, _ schede: [SchedaFatto]) -> String? {
@@ -140,6 +146,13 @@ extension Giro {
         func piatta(_ t: String) -> String { ScriptParser.words(Frasi.sciolta(t)).joined(separator: " ") }
         let frasi = frasi.filter { x in !(l.schede ?? []).contains { x.f.citate.contains($0.id) && $0.valore == nil && piatta($0.citazione) == piatta(x.f.testo) } }
         guard !frasi.isEmpty else { return [:] }
+        // con la fonte in inglese il Controllore e' l'unico che confronta il senso: le guarda una alla volta, non in un elenco
+        let inglesi = frasi.filter { straniera($0.f.citate, l) }
+        if !inglesi.isEmpty, frasi.count > 1 {
+            var out = try await confronta(frasi.filter { x in !inglesi.contains { $0.id == x.id } }, l, ancora: ancora)
+            for x in inglesi { out.merge(try await confronta([x], l, ancora: ancora)) { _, b in b } }
+            return out
+        }
         let testo = "Domanda del video: \(l.domanda)\n\n" + frasi.map { "\($0.id)) \(Self.dice($0.f.testo))\n   fonte: \(fonteDi($0.f.citate, l))" }.joined(separator: "\n") + (ancora ? "" : MetodoFrasi.controlloreAncora(frasi.map(\.id)))
         var no: [String: String] = Dictionary(uniqueKeysWithValues: frasi.map { ($0.id, Self.muta) })
         for r in LettoreFatti.righe(try await chiedi("Controllore", MetodoFrasi.controlloreSystem, testo, MetodoFrasi.controllore)) {
@@ -156,6 +169,16 @@ extension Giro {
             no.merge(try await confronta(mute, l, ancora: false)) { _, b in b }
         }
         return no
+    }
+    /// La riscrittura corregge la frase, non la cambia con un'altra. Sulle 57 riscritture del modello base misurate il 27/12, 32 non avevano una parola in comune
+    /// con la frase di partenza ("Il sole colpisce solo una parte dello stelo" -> "La pianta ha il nome greco di Helianthus") e 20 di quelle passavano il controllo.
+    /// E non aggiunge un perche' che prima non c'era: li' entravano i falsi.
+    static func stessaIdea(_ nuova: String, _ vecchia: String) -> Bool {
+        giaDetto(nuova, vecchia) >= 0.3 && !causaNuova(nuova, vecchia)
+    }
+    static func causaNuova(_ nuova: String, _ vecchia: String) -> Bool {
+        let causa = { (t: String) in ScriptParser.fold(t).range(of: #"\b(?:perche|poiche|siccome|a causa|grazie a|dovut\w+)\b"#, options: .regularExpression) != nil }
+        return causa(nuova) && !causa(vecchia)
     }
     /// Quanto di `nuova` e' gia' stato detto da `detta`: 1 = non aggiunge niente.
     static func giaDetto(_ nuova: String, _ detta: String) -> Double {
@@ -189,7 +212,7 @@ extension Giro {
         // il modello ha chiuso con altro: si aggiunge la risposta dello Spiegatore, che poi passa gli stessi controlli delle altre
         let ris = l.spiegazione?.risposta ?? ""
         if !Frasi.risponde(F[F.count - 1].testo, domanda: l.domanda, risposta: ris), (6...ControlloScena.paroleFrase).contains(Frasi.parole(ris)), !F.contains(where: { Frasi.stessa($0.testo, ris) || Self.giaDetto(ris, $0.testo) >= 0.8 }) {
-            F.append(.init(testo: ris, citate: prova(ris, [], l).schede)); await log("Autore", "mancava la risposta, aggiunta in fondo: \(ris)")
+            F.append(.init(testo: ris, citate: schedeDella(ris, l))); await log("Autore", "mancava la risposta, aggiunta in fondo: \(ris)")
         }
         let copia = l
         func codice(_ F: [FraseDetta], _ i: Int, _ ignote: Set<String>, tagliata: Bool = false) -> (Guaio?, [String]) {
@@ -201,6 +224,7 @@ extension Giro {
             // stessa fonte e quasi le stesse parole, girate: "indispensabile per la crescita estiva" e "...per la crescita durante l'estate". L'ultima puo' riassumere
             func girata(_ g: FraseDetta) -> Bool { i < F.count - 1 && !Set(f.citate).isDisjoint(with: g.citate) && ScriptParser.content(f.testo).count >= 4 && Self.giaDetto(f.testo, g.testo) >= 0.65 }
             if i > 1, (1..<i).contains(where: { Frasi.stessa(F[$0].testo, f.testo) || girata(F[$0]) }) { return (.init(perche: "ripete un'idea gia' detta", grave: true), p.schede) }
+            if p.problema == nil, CandidatiWeb.copiata(f.testo, (copia.schede ?? []).filter { p.schede.contains($0.id) }) { return (.init(perche: "e' uguale alla fonte: dillo con parole tue", grave: true), p.schede) }
             return (p.problema.map { .init(perche: $0, grave: p.certo) }, p.schede)
         }
         /// La frase controllata dal codice, gia' col "probabilmente" se la fonte lo dice come ipotesi.
@@ -231,13 +255,13 @@ extension Giro {
             for r in LettoreFatti.righe(raw) {
                 guard let m = r.range(of: #"^F\d{1,2}\s*[).:]\s*"#, options: .regularExpression), let n = Int(r[m].filter(\.isNumber)), rotte.contains(n - 1) else { continue }
                 let t = String(r[m.upperBound...]).components(separatedBy: "|")[0].trimmingCharacters(in: CharacterSet(charactersIn: " \""))
-                if Frasi.parole(t) >= 6, t != F[n - 1].testo { rifatte[n - 1] = .init(testo: Grounding.accents(t), citate: F[n - 1].citate) }
+                if Frasi.parole(t) >= 6, t != F[n - 1].testo, n == F.count ? !Self.causaNuova(t, F[n - 1].testo) : Self.stessaIdea(t, F[n - 1].testo) { rifatte[n - 1] = .init(testo: Grounding.accents(t), citate: F[n - 1].citate) }
             }
             // l'ultima deve ancora dare la risposta: se riscritta parla d'altro vale quella dello Spiegatore, che passa gli stessi controlli
             let u = F.count - 1
             if rotte.contains(u), !(rifatte[u].map { Frasi.risponde($0.testo, domanda: l.domanda, risposta: ris) } ?? false) {
                 // ma non se dice la stessa cosa appena bocciata: cambierebbe solo il giro di parole
-                rifatte[u] = Self.giaDetto(ris, F[u].testo) < 0.6 && (6...ControlloScena.paroleFrase).contains(Frasi.parole(ris)) ? .init(testo: ris, citate: prova(ris, [], l).schede) : nil
+                rifatte[u] = Self.giaDetto(ris, F[u].testo) < 0.6 && (6...ControlloScena.paroleFrase).contains(Frasi.parole(ris)) ? .init(testo: ris, citate: schedeDella(ris, l)) : nil
             }
             ignote.formUnion(await sconosciute(rifatte.values.map(\.testo), l))
             var nuove: [(id: String, f: FraseDetta)] = []
@@ -274,6 +298,11 @@ extension Giro {
         for n in l.note { await log("Controllore", n) }
         let d2 = F.filter { $0.dubbio != nil }
         await log("Controllore", d2.isEmpty ? "tutte le frasi rimaste hanno passato il controllo" : "restano da guardare: " + d2.map { "\"\($0.testo)\" (\($0.dubbio!))" }.joined(separator: "; "))
+    }
+    /// Le schede che reggono la risposta dello Spiegatore. In inglese non si trovano dalle parole: valgono quelle dei suoi passi.
+    private func schedeDella(_ ris: String, _ l: Lavoro) -> [String] {
+        guard (l.schede ?? []).contains(where: { $0.lingua == "en" }) else { return prova(ris, [], l).schede }
+        return (l.spiegazione?.anelli.flatMap(\.fatti) ?? []).reduce(into: []) { if !$0.contains($1), $0.count < 4 { $0.append($1) } }
     }
     /// Parole che il vocabolario italiano non conosce e che nella fonte non ci sono.
     func sconosciute(_ testi: [String], _ l: Lavoro) async -> Set<String> {

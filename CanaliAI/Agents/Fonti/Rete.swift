@@ -23,6 +23,13 @@ actor ReteFonti {
     private var libero: [String: Date] = [:]        // quando si puo' richiamare un sito
     private var fermi: [String: Date] = [:]         // siti che hanno detto basta, fino a quando
     private var robots: [String: (Robots, Date)] = [:]
+    private var muti: [String: Date] = [:]          // robots.txt che non ha risposto, fino a quando non si richiede
+    /// Percorsi che questi siti vietano: non si aprono mai da soli, anche se il robots.txt quel giorno non risponde.
+    private static let vietati: [String: [String]] = ["treccani.it": ["/sys-map/", "/.well-known/", "/enciclopedia/unita-operativa-2/", "/archivio/etimologia-fittizia/", "/api/", "/data-archive/", "/protected-archives/"]]
+    static func vietato(_ u: URL) -> Bool {
+        let via = (u.path.removingPercentEncoding ?? u.path).lowercased() + "/"
+        return vietati[Fiducia.dominio(u.host ?? "")]?.contains { via.hasPrefix($0) } ?? false
+    }
     /// L'ultima richiesta andata a buon fine o no: serve a dire "sei senza internet" invece di "non trovo niente".
     private(set) var senzaRete = false
     /// Ultima volta che l'enciclopedia ha risposto davvero (non una copia vecchia). Serve a distinguere "nome sconosciuto" da "non posso saperlo".
@@ -30,6 +37,19 @@ actor ReteFonti {
     /// Un sito ci ha chiesto di aspettare: "riprova tra poco" invece di "non trovo niente".
     var frenata: Bool { fermi.contains { $0.value > Date() && frenati.contains($0.key) } }
     private var frenati: Set<String> = []
+    /// Richieste uscite davvero e byte arrivati (anche robots.txt e rimandi): chi cerca ci fa il suo tetto.
+    private(set) var usata = (richieste: 0, byte: 0)
+    private func manda(_ q: URLRequest) async throws -> (Int, [String: String], Data) {
+        usata.richieste += 1
+        let r = try await scarica(q)
+        usata.byte += r.2.count
+        return r
+    }
+    /// Una pagina che al posto del contenuto chiede di dimostrare di essere una persona. Non si risponde e non si riprova: si cambia fonte.
+    static func verifica(_ d: Data) -> Bool {
+        guard d.count < 120_000 else { return false }
+        return String(decoding: d, as: UTF8.self).range(of: #"anomaly-modal|cf-challenge|<title>\s*Just a moment|captcha-delivery\.com|px-captcha|bots use DuckDuckGo"#, options: [.regularExpression, .caseInsensitive]) != nil
+    }
 
     init(cassetto: Cassetto = .shared, attesaMassima: Double = 12, scarica: @escaping Scarica = ReteFonti.vera) {
         self.cassetto = cassetto; self.attesaMassima = attesaMassima; self.scarica = scarica
@@ -57,10 +77,12 @@ actor ReteFonti {
     // MARK: - Lettura
 
     /// `durata`: per quanti secondi la risposta resta buona su disco (0 = non si conserva).
-    func prendi(_ url: URL, modo: Modo, durata: Double = 0) async -> Result<Risposta, Motivo> {
+    /// `trovata`: una pagina che viene dai risultati di una ricerca. Se il robots.txt non risponde (tempo scaduto) si aprono solo quelle.
+    func prendi(_ url: URL, modo: Modo, durata: Double = 0, trovata: Bool = false) async -> Result<Risposta, Motivo> {
         guard let u = Self.pubblico(url) else { return .failure(.nonPubblico) }
+        if modo != .utente, Self.vietato(u) { return .failure(.robots) }
         if durata > 0, let v = cassetto.leggi(u.absoluteString), !(modo == .api && Self.rotta(v.dati)) { segna(u); return .success(Risposta(dati: v.dati, tipo: v.tipo, url: u)) }
-        let r = await rete(u, modo: modo)
+        let r = await rete(u, modo: modo, trovata: trovata)
         switch r {
         case .success(let x):
             senzaRete = false
@@ -82,13 +104,14 @@ actor ReteFonti {
 
     private func segna(_ u: URL) { if u.host?.hasSuffix("wikipedia.org") == true { enciclopedia = Date() } }
 
-    private func rete(_ inizio: URL, modo: Modo) async -> Result<Risposta, Motivo> {
+    private func rete(_ inizio: URL, modo: Modo, trovata: Bool) async -> Result<Risposta, Motivo> {
         var u = inizio, riprovato = false
         for _ in 0..<6 {
             let host = u.host ?? ""
             if let f = fermi[host] { if f > Date() { return .failure(.limite) }; fermi[host] = nil }
+            if modo != .utente, Self.vietato(u) { return .failure(.robots) }
             if modo == .pagina {
-                switch await regole(host) {
+                switch await regole(host, trovata: trovata) {
                 case .failure(let m): return .failure(m)
                 case .success(let r):
                     guard r.permette(u, agente: Self.nome) else { return .failure(.robots) }
@@ -102,9 +125,12 @@ actor ReteFonti {
             var q = URLRequest(url: u)
             q.setValue(modo == .api ? "application/json, application/xml, text/xml, */*" : "text/html,application/xhtml+xml,application/rss+xml,application/atom+xml;q=0.9", forHTTPHeaderField: "Accept")
             let r: (Int, [String: String], Data)
-            do { r = try await scarica(q) } catch { return .failure(Self.fuoriRete(error) ? .offline : .errore) }
+            do { r = try await manda(q) } catch { return .failure(Self.fuoriRete(error) ? .offline : .errore) }
             switch r.0 {
+            // 202 a una lettura = "ci sto pensando", di solito perche' ti prende per un robot: non e' una risposta
+            case 202: fermi[host] = Date().addingTimeInterval(3600); return .failure(.bloccato(202))
             case 200..<300:
+                if modo == .pagina, Self.verifica(r.2) { fermi[host] = Date().addingTimeInterval(3600); return .failure(.bloccato(r.0)) }
                 guard r.2.count <= 6_000_000 else { return .failure(.troppoGrande) }
                 if r.1["tdm-reservation"] == "1" { return .failure(.robots) }
                 if modo == .api, Self.rotta(r.2) {
@@ -144,16 +170,23 @@ actor ReteFonti {
         if a > 0.01 { try? await Task.sleep(nanoseconds: UInt64(a * 1e9)) }
     }
 
-    private func regole(_ host: String) async -> Result<Robots, Motivo> {
+    private func regole(_ host: String, trovata: Bool) async -> Result<Robots, Motivo> {
         if let (r, quando) = robots[host], quando.timeIntervalSinceNow > -86_400 { return .success(r) }
         let chiave = "robots:" + host
         if let v = cassetto.leggi(chiave) { let r = Robots(String(decoding: v.dati, as: UTF8.self)); robots[host] = (r, Date()); return .success(r) }
+        let muto: Result<Robots, Motivo> = trovata ? .success(Robots("")) : .failure(.robots)
+        if let f = muti[host], f > Date() { return muto }
         guard let inizio = URL(string: "https://\(host)/robots.txt") else { return .failure(.errore) }
         var u = inizio
         for _ in 0..<5 {
             await turno(u.host ?? host, 0.3)
             let r: (Int, [String: String], Data)
-            do { r = try await scarica(URLRequest(url: u)) } catch { return .failure(Self.fuoriRete(error) ? .offline : .robots) }
+            var q = URLRequest(url: u); q.timeoutInterval = 6
+            do { r = try await manda(q) } catch {
+                if Self.fuoriRete(error) { return .failure(.offline) }
+                muti[host] = Date().addingTimeInterval(600)
+                return muto
+            }
             if (300..<400).contains(r.0), let n = r.1["location"].flatMap({ URL(string: $0, relativeTo: u) }).flatMap({ Self.pubblico($0.absoluteURL) }) { u = n; continue }
             // RFC 9309: 4xx = nessuna regola; 5xx (e 429) = non si sa, quindi non si entra
             if r.0 == 429 || r.0 >= 500 { return .failure(.robots) }

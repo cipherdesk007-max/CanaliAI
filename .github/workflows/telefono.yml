@@ -42,7 +42,6 @@ jobs:
       - name: XcodeGen
         timeout-minutes: 4
         run: |
-          ./tools/adattatore_incluso.sh
           printf 'DEVELOPMENT_TEAM =\nPRODUCT_BUNDLE_IDENTIFIER = %s\n' "$BUNDLE" > Local.xcconfig
           HOMEBREW_NO_AUTO_UPDATE=1 brew install xcodegen || brew install xcodegen
           xcodegen generate --spec telefono.yml
@@ -82,10 +81,13 @@ jobs:
           echo $(( $(date +%s) + 27 * 60 )) > uscita/fine.txt
           CODICE=0; SOLO=""   # "[solo video]" nel messaggio del commit = prova corta
           git log -1 --format=%B | grep -qF "[solo video]" && SOLO="-only-testing:ProvaTelefono/ProvaTelefono/test4Video -only-testing:ProvaTelefono/ProvaTelefono/test5Dietro"
+          git log -1 --format=%B | grep -qF "[solo spiegato]" && SOLO="-only-testing:ProvaTelefono/ProvaTelefono/test7Spiegato"
+          bash tools/telefono/sonda.sh avvia "$TELEFONO" "$BUNDLE" uscita > /dev/null 2>&1 &
           xcodebuild test-without-building -project CanaliTelefono.xcodeproj -scheme ProvaTelefono \
             -destination "platform=iOS Simulator,id=$TELEFONO" -derivedDataPath build -resultBundlePath prova.xcresult \
             $SOLO -parallel-testing-enabled NO -test-timeouts-enabled NO > prova.log 2>&1 || CODICE=$?
           grep -E "^ESITO|Test Case .*(passed|failed)" prova.log || tail -30 prova.log
+          touch uscita/sonda/basta
           exit $CODICE
       - name: Raccogli tutto
         if: always()
@@ -99,6 +101,7 @@ jobs:
             # se la prova si e' interrotta prima di copiare il video
             [ -f uscita/video.mp4 ] || cp "$APP/Documents/Videos/00000000-0000-4000-8000-0000000000A1.mp4" uscita/video.mp4 2>/dev/null
           fi
+          [ -f uscita/spiegato.mp4 ] && swift tools/telefono/controlla.swift uscita/spiegato.mp4 uscita spiegato 2>&1 | tail -20
           [ -f uscita/video.mp4 ] && swift tools/telefono/controlla.swift uscita/video.mp4 uscita 2>&1 | tail -20
           find ~/Library/Logs/DiagnosticReports -name '*.ips' \( -name 'CanaliAI*' -o -name 'ProvaTelefono*' -o -name 'com.apple.WebKit*' \) -size -2M -exec cp {} uscita/crash/ \; 2>/dev/null
           [ -f build.log ] && [ ! -f prova.log ] && tail -c 200000 build.log > uscita/compilazione-fine.log
@@ -113,6 +116,8 @@ jobs:
           fi
           rm -f uscita/dati.txt uscita/fine.txt
           if [ "${{ steps.prova.outcome }}" != success ]; then
+            echo "== filo principale"; bash tools/telefono/sonda.sh racconta uscita
+            echo "== ultimi gesti"; grep -aE "^ +t = |error:|ESITO" prova.log | tail -45 | cut -c1-220
             echo "== diario dell'app"; grep -vE "Rendering: [0-9]+%" uscita/canaliai-log.txt | tail -70 | cut -c1-400
             echo "== errori di sistema"; grep -iE "media|video|webkit|gpu|encod|VT|AVF" uscita/errori-sistema.log | cut -c1-300 | tail -60
           fi

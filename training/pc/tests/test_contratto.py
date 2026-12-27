@@ -4,7 +4,7 @@ import inspect, json, struct, sys, tempfile, unittest
 from pathlib import Path
 
 QUI = Path(__file__).resolve().parent
-sys.path.insert(0, str(QUI.parent))
+sys.path[:0] = [str(QUI), str(QUI.parent)]
 
 
 class Contratto(unittest.TestCase):
@@ -38,13 +38,14 @@ class Contratto(unittest.TestCase):
     def test_convertitore_uguale_a_peft(self):
         import numpy as np
         import converti_adattatore as c
-        src = QUI.parent.parent / "modello-iniziale" / "adapter"
+        from adattatore_finto import crea
         with tempfile.TemporaryDirectory() as t:
+            src = crea(Path(t) / "peft")
             c.converti(src, Path(t) / "a", "prova")
             nuovi = c.leggi_safetensors(Path(t) / "a" / "adapters.safetensors")
             cfg = json.loads((Path(t) / "a" / "adapter_config.json").read_text())["lora_parameters"]
-        vecchi = c.leggi_safetensors(src / "adapter_model.safetensors")
-        pc = json.loads((src / "adapter_config.json").read_text())
+            vecchi = c.leggi_safetensors(src / "adapter_model.safetensors")
+            pc = json.loads((src / "adapter_config.json").read_text())
 
         def np32(x): return (np.frombuffer(x[2], "<u2").astype("<u4") << 16).view("<f4").reshape(x[1])
         self.assertEqual(len(nuovi), len(vecchi))
@@ -55,6 +56,18 @@ class Contratto(unittest.TestCase):
             mlx = (a @ b).T * cfg["scale"]
             self.assertGreater(np.abs(peft).max(), 0)
             np.testing.assert_allclose(mlx, peft, rtol=0, atol=1e-6)
+
+    def test_base_sconosciuta_rifiutata(self):
+        """Prima diventava un adattatore "per il 2B" qualunque fosse il modello: l'app l'avrebbe scartato solo alla fine."""
+        import converti_adattatore as c
+        from adattatore_finto import crea
+        with tempfile.TemporaryDirectory() as t:
+            src = crea(Path(t) / "peft", base="Qualcuno/Altro-7B")
+            with self.assertRaises(c.Errore):
+                c.converti(src, Path(t) / "a", "prova")
+            self.assertEqual(c.converti(src, Path(t) / "a", "prova", base="Qwen/Qwen3.5-2B")["base"], "mlx-community/Qwen3.5-2B-4bit")
+        self.assertEqual(c.base_app("Qwen/Qwen3.5-4B")[0], "mlx-community/Qwen3.5-4B-MLX-4bit")
+        self.assertIsNone(c.base_app("prism-ml/Ternary-Bonsai-2-9B-mlx-2bit"))
 
 
 if __name__ == "__main__":

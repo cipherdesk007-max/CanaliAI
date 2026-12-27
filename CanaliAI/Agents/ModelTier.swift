@@ -164,6 +164,14 @@ enum SceltaModello {
         var gruppoSemplice = false
     }
 
+    /// Il modello che scrive di solito, senza guardare la memoria di questo momento: la risposta non deve ballare da un minuto all'altro.
+    /// Serve al Mac, che addestra solo se sa addestrare proprio quello.
+    static func abituale(sulTelefono: Set<ModelTier>, aMano: ModelTier?, nostro: ModelTier?, bloccato: Bool) -> ModelTier {
+        if let m = aMano { return m }
+        if let n = nostro, sulTelefono.contains(n), n == .q2b || !bloccato { return n }
+        return bloccato ? .q2b : ModelTier.grandi.first(where: sulTelefono.contains) ?? .q2b
+    }
+
     /// nil = non c'e' nessun modello che entra (o nessuno sul telefono).
     static func decidi(_ d: Dati) -> DecisioneModello? {
         func budget(_ t: ModelTier) -> BudgetMemoria { .calcola(t, regime: d.regime, adattatore: d.adattatori[t] ?? 0, pesi: d.pesi[t]) }

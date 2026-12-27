@@ -272,6 +272,7 @@ do {
     ok(d?.fase == .fatta && d?.problema == nil, "senza file degli accessi"); uguale(c, prima, meno: ultimo.avanzi + ultimo.doppioni, "senza file degli accessi")
     let t = Migrazione.messaggio(d!, .init(canali: 3, video: 4, messaggi: 4, lezioni: 1, daRicollegare: ["Mare Prova"], dentro: ["la voce naturale"]), leggibile: { "\($0) byte" })
     ok(t.contains("Da ricollegare a YouTube (Canali > Collega): Mare Prova.") && t.contains("3 canali, 4 video, 4 messaggi della chat e 1 cosa imparata"), "messaggio: \(t)")
+    ok(t.contains("l'addestramento vecchio, fatto con esempi non tuoi") && t.contains("I tuoi esempi restano"), "dice dell'addestramento vecchio: \(t)")
     print(t)
 }
 do {   // un accesso cambia durante la pulizia: lo si dice

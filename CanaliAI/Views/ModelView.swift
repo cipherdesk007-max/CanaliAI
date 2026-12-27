@@ -102,7 +102,7 @@ struct ModelSection: View {
         if case .importato(_)? = MLXEngine.scelta() { EmptyView() } else {
             Section {
                 ForEach(usb.adattatori) { a in riga(a) }
-                if usb.adattatori.isEmpty { Text("Ancora niente: uso il modello base.").foregroundStyle(.secondary) }
+                if usb.adattatori.isEmpty { Text("Ancora niente: uso il modello base con le istruzioni.").foregroundStyle(.secondary) }
             } header: { Text("Cosa ha imparato") } footer: {
                 Text(!usb.adattatori.isEmpty && !Livelli.attuale.impara
                      ? "Adesso scrive \(Livelli.attuale.nome), che non puo' usare questi addestramenti: valgono solo per il modello indicato."
@@ -141,7 +141,7 @@ struct ModelSection: View {
                 Spacer()
                 if attuale { Text("in uso").font(.caption.bold()).foregroundStyle(.green) }
             }
-            Text([a.livello.map { "per il \($0.rawValue)" } ?? "per un altro modello", a.esempi.map { "\($0) esempi" }, a.incluso ? "incluso nell'app" : "arrivato dal Mac", motivo].compactMap { $0 }.joined(separator: " · "))
+            Text([a.livello.map { "per il \($0.rawValue)" } ?? "per un altro modello", a.esempi.map { "\($0) esempi" }, "arrivato dal Mac o importato", motivo].compactMap { $0 }.joined(separator: " · "))
                 .font(.caption).foregroundStyle(motivo == nil ? Color.secondary : Color.orange)
             if attuale {
                 Button(altriBuoni(a) ? "Torna a quello di prima" : "Usa il modello base") {

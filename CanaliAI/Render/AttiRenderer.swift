@@ -68,41 +68,7 @@ final class PaginaAtti {
     }
 }
 
-/// Mette in fila gli atti in un video solo, senza ricomprimerli: i fotogrammi restano quelli usciti dalle due macchine.
-enum UnisciAtti {
-    struct Rovinato: LocalizedError { var n: Int; var errorDescription: String? { "l'atto \(n + 1) e' rovinato" } }
-
-    /// Fotogrammi scritti nel file, contati senza decodificarli.
-    static func conta(_ u: URL) async -> Int {
-        let a = AVURLAsset(url: u)
-        guard let t = try? await a.loadTracks(withMediaType: .video).first, let r = try? AVAssetReader(asset: a) else { return 0 }
-        let o = AVAssetReaderTrackOutput(track: t, outputSettings: nil)
-        guard r.canAdd(o) else { return 0 }
-        r.add(o)
-        guard r.startReading() else { return 0 }
-        var n = 0
-        while let b = o.copyNextSampleBuffer() { n += CMSampleBufferGetNumSamples(b) }
-        return r.status == .completed ? n : 0
-    }
-
-    static func unisci(_ pezzi: [(url: URL, quadri: Int)], in dest: URL) async throws {
-        for (i, p) in pezzi.enumerated() where await conta(p.url) != p.quadri { throw Rovinato(n: i) }
-        let comp = AVMutableComposition()
-        guard let ct = comp.addMutableTrack(withMediaType: .video, preferredTrackID: kCMPersistentTrackID_Invalid) else { throw SceneRenderer.RenderError.writer("traccia video") }
-        var qui = CMTime.zero
-        for (i, p) in pezzi.enumerated() {
-            guard let t = try await AVURLAsset(url: p.url).loadTracks(withMediaType: .video).first else { throw Rovinato(n: i) }
-            let d = CMTime(value: CMTimeValue(p.quadri), timescale: 30), inizio = try await t.load(.timeRange).start
-            try ct.insertTimeRange(CMTimeRange(start: inizio, duration: d), of: t, at: qui)
-            qui = qui + d
-        }
-        try? FileManager.default.removeItem(at: dest)
-        guard let e = AVAssetExportSession(asset: comp, presetName: AVAssetExportPresetPassthrough) else { throw SceneRenderer.RenderError.writer("unione degli atti") }
-        try await e.export(to: dest, as: .mp4)
-        let tot = pezzi.reduce(0) { $0 + $1.quadri }, n = await conta(dest)
-        guard n == tot else { throw SceneRenderer.RenderError.writer("il video unito ha \(n) fotogrammi invece di \(tot)") }
-    }
-
+extension UnisciAtti {
     /// Nel file della prova ci sono prima i fotogrammi del telefono, poi gli stessi del Mac.
     static func confronta(_ u: URL) async -> ProvaUguali.Esito {
         let n = ProvaUguali.fotogrammi, a = AVURLAsset(url: u)

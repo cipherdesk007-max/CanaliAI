@@ -88,14 +88,42 @@ enum ChatBrain {
         var t = text
         if let r = t.range(of: "</think>") { t = String(t[r.upperBound...]) }
         t = t.trimmingCharacters(in: .whitespacesAndNewlines)
+        if let r = salva(t) { return r }
         return Reply(reply: t.isEmpty ? "Non ho capito bene: puoi ripetere?" : String(t.prefix(1200)))
+    }
+
+    /// Il JSON e' rotto (di solito virgolette dentro la frase): si riprendono la frase e, se si legge, l'azione. Mai le graffe in chat.
+    static func salva(_ t: String) -> Reply? {
+        guard let a = t.range(of: #"^(?:```(?:json)?\s*)?\{\s*"reply"\s*:\s*""#, options: .regularExpression) else { return nil }
+        let resto = t[a.upperBound...]
+        let fine = resto.range(of: #""\s*,\s*"action"\s*:"#, options: [.regularExpression, .backwards])
+        var frase = String(fine.map { resto[..<$0.lowerBound] } ?? resto)
+        if fine == nil { frase = frase.replacingOccurrences(of: #""?\s*\}?\s*(?:```)?\s*$"#, with: "", options: .regularExpression) }
+        frase = frase.replacingOccurrences(of: "\\n", with: "\n").replacingOccurrences(of: "\\\"", with: "\"").trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !frase.isEmpty else { return nil }
+        var azione: Action?
+        if let fine, let g = resto[fine.upperBound...].firstIndex(of: "{"), let z = resto.lastIndex(of: "}"), g < z {
+            // l'ultima graffa chiude la risposta, quella prima l'azione; se manca una delle due si prova anche cosi'
+            for fino in [resto[g...z].dropLast(), resto[g...z]] where azione == nil { azione = try? JSONExtract.object(Action.self, from: String(fino)) }
+        }
+        if let x = azione, !actions.contains(where: { $0.0 == x.name }) { azione = nil }
+        return Reply(reply: String(frase.prefix(1200)), action: azione)
     }
 
     /// Verbi che chiedono un video: parole intere ("creato" e "rifai" non c'entrano).
     private static let fare = #"\b(?:fai|fare|fammi|fammelo|facciamo|facciamone|farmi|faresti|fate|crea|creami|creare|creiamo|crei|prepara|preparami|preparare|prepariamo|prepari|genera|generami|generare|realizza|realizzare|realizziamo|rifammi|voglio|vorrei|dammi|mi serve|ci serve|nuovo video)\b"#
 
+    /// La richiesta senza "cerca sul web" in fondo. nil = non l'ha chiesto cosi'.
+    static func senzaWeb(_ text: String) -> String? {
+        guard let r = text.range(of: #"[\s,.;:(]+(?:(?:e|ma|prima|anche|poi|però) )*(?:cerca|cercando|cercal[oaie]|guarda|guardando)(?: (?:anche|pure|bene|le fonti|la spiegazione|le informazioni))* (?:sul web|nel web|su internet|online|in rete|su altri siti)[\s.!)]*$"#, options: [.regularExpression, .caseInsensitive]) else { return nil }
+        let s = String(text[..<r.lowerBound])
+        return s.isEmpty ? nil : s
+    }
+
     /// Comandi riconosciuti senza AI (sempre affidabili): "fai uno short", "video lungo su…", "pubblica", "stato"…
     static func quickIntent(_ text: String) -> Action? {
+        // "fai uno short su..., cerca sul web": e' un video, e le fonti si cercano anche sugli altri siti
+        if let s = senzaWeb(text) { if let a = quickIntent(s), a.name.hasPrefix("crea_") { return a } }
         let t = text.lowercased().folding(options: .diacriticInsensitive, locale: Locale(identifier: "it_IT"))
         func has(_ words: String...) -> Bool { words.contains { t.contains($0) } }
         let topic = extractTopic(text)

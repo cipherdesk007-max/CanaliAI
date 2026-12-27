@@ -79,6 +79,8 @@ struct Scena: Codable, Hashable, Sendable {
     var seme: Int
     var domanda: String, risposta: String, struttura: String, aspetto: Aspetto
     var fatti: [Fatto], soggetti: [String: Soggetto], atti: [Atto]
+    /// I soggetti creati apposta per questo video, con tutto quello che serve a disegnarli. nil = solo pezzi del catalogo.
+    var creati: [String: SoggettoCreato]? = nil
 
     var frasi: [Frase] { atti.flatMap(\.frasi) }
     var immagini: [Immagine] { atti.flatMap(\.immagini) }
@@ -128,6 +130,8 @@ struct Catalogo: Codable, Sendable {
     }
     var versione: Int, impronta: String
     var piani: [String: Piano], luci: [String: Colore], tinte: [String: Colore], eventi: [String: Evento], costruttori: [String: Costruttore]
+    /// Solo nel catalogo di un video (vedi `con`): nel file dell'app non c'e' mai.
+    var creati: [String: SoggettoCreato]? = nil
 
     var pronti: [String] { costruttori.filter(\.value.pronto).keys.sorted() }
 
@@ -189,7 +193,7 @@ struct Catalogo: Codable, Sendable {
     private static let dopoVocale: Set<String> = Set("re rsi to ta ti te ndo nte nti va vano sce scono zione zioni mento menti tura co ca ci che le li".split(separator: " ").map(String.init))
     private static let desinenze: Set<String> = Set("a e i o ie he hi are ere ire arsi ersi irsi ato ata ati ate uto uta uti ute ito ita iti ite ando endo ante ente anti enti ano ono iamo ava eva iva avano evano ivano isce iscono azione azioni izione izioni amento amenti imento imenti atura ico ica ici iche ale ali oso osa osi ose ina ino ini ismo ifero igno igna igni igne ita icita".split(separator: " ").map(String.init))
 
-    static let vaghe: Set<String> = ["luce", "colori", "strati", "gravita", "universo", "mondo"]
+    static let vaghe: Set<String> = ["luce", "colori", "strati", "gravita", "universo", "mondo", "nucleo"]
     /// I costruttori pronti che c'entrano con queste parole, dal piu' vicino.
     func adatti(_ testo: String) -> [String] {
         let w = ScriptParser.content(testo)

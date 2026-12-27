@@ -206,7 +206,7 @@ enum Fonti {
         guard let u = ReteFonti.pubblico(url) else { return nil }
         let chiave = "pagina:" + u.absoluteString
         if let v = cassetto.leggi(chiave), let a = try? JSONDecoder().decode(Articolo.self, from: v.dati) { return a }
-        switch await rete.prendi(u, modo: modo) {
+        switch await rete.prendi(u, modo: modo, trovata: modo == .pagina) {
         case .failure(let m):
             guard m == .offline, let v = cassetto.leggi(chiave, scaduta: true) else { return nil }
             return try? JSONDecoder().decode(Articolo.self, from: v.dati)
@@ -263,7 +263,7 @@ enum Fonti {
     /// Le fonti delle frasi del video, dalla piu' usata, al massimo 5.
     static func usate(_ frasi: [String], fatti: [Grounding.Fact], tema: String) -> [FonteVideo] {
         var n: [String: Int] = [:], f: [String: Grounding.Fact] = [:]
-        let buoni = fatti.filter { !$0.url.isEmpty }
+        let buoni = fatti.filter { !$0.url.isEmpty && !$0.url.hasPrefix("incollato:") }
         for r in frasi where !r.hasSuffix("?") && !Grounding.isInvite(r) {
             let d = Fiducia.dati(r, tema: tema)
             guard let m = buoni.map({ x -> (Grounding.Fact, Double) in

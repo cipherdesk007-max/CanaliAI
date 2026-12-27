@@ -68,9 +68,9 @@ CFG
 fi
 BUNDLE=$(grep PRODUCT_BUNDLE_IDENTIFIER Local.xcconfig | cut -d= -f2 | tr -d ' ')
 
-# l'adattatore iniziale (30 MB) e la voce naturale (400 MB, si scarica qui una volta sola) vanno dentro l'app: la versione lite non li usa
+rm -rf CanaliAI/Resources/AdattatoreIncluso   # lo generavano le versioni di prima: non va piu' nell'app
+# la voce naturale (400 MB, si scarica qui una volta sola) va dentro l'app: la versione lite non la usa
 if [ "$SPEC" = project.yml ]; then
-  ./tools/adattatore_incluso.sh
   ./tools/voce_inclusa.sh
 fi
 xcodegen generate --spec "$SPEC"
