@@ -170,6 +170,13 @@ extension Giro {
         }
         return no
     }
+    /// La riscrittura corregge la frase, non la cambia con un'altra. Sulle 57 riscritture del modello base misurate il 27/12, 32 non avevano una parola in comune
+    /// con la frase di partenza ("Il sole colpisce solo una parte dello stelo" -> "La pianta ha il nome greco di Helianthus") e 20 di quelle passavano il controllo.
+    /// E non aggiunge un perche' che prima non c'era: li' entravano i falsi.
+    static func stessaIdea(_ nuova: String, _ vecchia: String) -> Bool {
+        let causa = { (t: String) in ScriptParser.fold(t).range(of: #"\b(?:perche|poiche|siccome|a causa|grazie a|dovut\w+)\b"#, options: .regularExpression) != nil }
+        return giaDetto(nuova, vecchia) >= 0.3 && (causa(vecchia) || !causa(nuova))
+    }
     /// Quanto di `nuova` e' gia' stato detto da `detta`: 1 = non aggiunge niente.
     static func giaDetto(_ nuova: String, _ detta: String) -> Double {
         let x = Set(ScriptParser.content(nuova)), y = Set(ScriptParser.content(detta))
@@ -244,7 +251,7 @@ extension Giro {
             for r in LettoreFatti.righe(raw) {
                 guard let m = r.range(of: #"^F\d{1,2}\s*[).:]\s*"#, options: .regularExpression), let n = Int(r[m].filter(\.isNumber)), rotte.contains(n - 1) else { continue }
                 let t = String(r[m.upperBound...]).components(separatedBy: "|")[0].trimmingCharacters(in: CharacterSet(charactersIn: " \""))
-                if Frasi.parole(t) >= 6, t != F[n - 1].testo { rifatte[n - 1] = .init(testo: Grounding.accents(t), citate: F[n - 1].citate) }
+                if Frasi.parole(t) >= 6, t != F[n - 1].testo, n == F.count || Self.stessaIdea(t, F[n - 1].testo) { rifatte[n - 1] = .init(testo: Grounding.accents(t), citate: F[n - 1].citate) }
             }
             // l'ultima deve ancora dare la risposta: se riscritta parla d'altro vale quella dello Spiegatore, che passa gli stessi controlli
             let u = F.count - 1
