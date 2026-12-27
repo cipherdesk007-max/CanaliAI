@@ -114,6 +114,7 @@ struct SettingsView: View {
                 ProvaFinestrellaLink()
                 Section {
                     NavigationLink { CosaPuoFareView() } label: { Label("Cosa puo' fare la tua AI", systemImage: "hand.raised") }
+                    NavigationLink { EsempiView() } label: { Label("Esempi fatti bene", systemImage: "star") }
                     NavigationLink { CosaHaImparatoView() } label: { Label("Cosa ha imparato", systemImage: "graduationcap") }
                 } footer: { Text("Parole, temi, internet, quanto chiede prima: decidi tu.") }
                 Section {

@@ -57,6 +57,7 @@ struct SchedaGiroSection: View {
         .task(id: schede.giro) { leggi() }
         // le frasi con le figure sono lunghe diverse schermate: i pulsanti stanno sopra, e "Fallo" anche in fondo, dove si arriva leggendo
         Section { tastoFallo }.disabled(store.working || lavoro?.scena == nil)
+        TieniEsempio(projectId: projectId)
     }
 
     private func leggi() { lavoro = cartella?.lavoro; figure = cartella?.figure ?? .init() }

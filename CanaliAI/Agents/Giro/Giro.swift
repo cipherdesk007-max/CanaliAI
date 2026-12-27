@@ -31,6 +31,8 @@ struct Giro: Sendable {
     var regole = ""
     /// Lavora il pilota automatico: un video che si spiega gia' da solo non prende passi di schema, se no aspetterebbe il "Va bene" di una persona.
     var daSolo = false
+    /// Le ricette e gli esempi fatti bene (RicetteVideo.swift). Vuoto = i video restano come li fa il compilatore.
+    var ricettario = RicettarioVideo()
 
     /// Quello che resta sul disco: ogni passo finito non si rifa'.
     struct Lavoro: Codable, Sendable {
@@ -62,6 +64,8 @@ struct Giro: Sendable {
         var scartate: [String]? = nil
         /// Le frasi riscritte dalla persona sulla scheda: "Rifallo meglio" non le tocca. `passo` = quanto deve andare svelta la voce (nil = normale).
         var mie: [String]? = nil, passo: Double? = nil
+        /// L'esempio indicato dalla persona: "fanne uno come quello del finestrino".
+        var esempio: String? = nil
         /// Soggetto scolpito -> che cosa ci vede l'AI che guarda le immagini, senza sapere che cosa doveva essere. "si" in testa = lo riconosce.
         var creatiGuardati: [String: String]? = nil
         /// La figura dove si vede intero, per farla guardare.
@@ -93,11 +97,12 @@ struct Giro: Sendable {
         var l = inizio
         if l.scena != nil && l.dubbi != nil { return l }
         // lasciato a meta' dal giro di prima: domanda e fonti valgono, il testo si riscrive col metodo di adesso
-        if l.metodo != 2 { l = Lavoro(id: inizio.id, seme: inizio.seme, domanda: inizio.domanda, fonti: inizio.fonti); l.schema = inizio.schema; l.esclusi = inizio.esclusi; l.creati = inizio.creati }
+        if l.metodo != 2 { l = Lavoro(id: inizio.id, seme: inizio.seme, domanda: inizio.domanda, fonti: inizio.fonti); l.schema = inizio.schema; l.esempio = inizio.esempio; l.esclusi = inizio.esclusi; l.creati = inizio.creati }
         if let e = l.esclusi, e.contains(where: { catalogo.costruttori[$0] != nil }) { return try await con(catalogo.senza(e)).scrivi(l, salva: salva) }
         if l.schema != true { try soggetto(l) }
         try await testo(&l, salva: salva)
         try await immagini(&l)
+        await conRicetta(&l)
         try await salva(l)
         return l
     }
