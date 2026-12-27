@@ -1,9 +1,11 @@
 """Il Controllore dell'app sui copioni di P1b, coi testi di MetodoFrasi.swift (telefono/blocco) copiati lettera per lettera.
-  [ADATTATORE=cartella] TEMI=p1b_temi.json python controllo.py MODELLO RISPOSTE.json USCITA.json
+  [ADATTATORE=cartella] [STESSA_IDEA=1] TEMI=p1b_temi.json python controllo.py MODELLO RISPOSTE.json USCITA.json
 Fa: controllo del modello, richiesta di nuovo a chi non ha risposto, una riscrittura del Riparatore, secondo controllo, taglio.
 NON fa i controlli di codice di Prove.swift (parole vicine alla fonte, ripetizioni, durata): l'app e' piu' severa di cosi'."""
 import json, os, re, sys
 import p1
+from stessa_idea import stessa_idea
+REGOLA = os.environ.get('STESSA_IDEA') == '1'   # la riscrittura che cambia discorso o aggiunge una causa non entra (app, 5c160a4)
 CONTR = """Confronti le frasi di un video con la loro fonte. Per ogni frase scrivi una riga sola, col suo numero:
 F2) SI   se tutto quello che dice la frase c'e' nella fonte, anche con altre parole
 F2) NO | che cosa non torna   se la frase aggiunge, cambia o rovescia qualcosa
@@ -45,7 +47,8 @@ if __name__ == '__main__':
             m = re.match(r'\s*(F\d{1,2})\s*[).:]\s*(.+)', r)
             if m and m[1] in rotte[i]:
                 x = m[2].split('|')[0].strip(' "')
-                if len(x.split()) >= 6 and x != F[i][int(m[1][1:]) - 1][0]: nuove.setdefault(i, {})[m[1]] = (x, F[i][int(m[1][1:]) - 1][1])
+                v = F[i][int(m[1][1:]) - 1][0]
+                if len(x.split()) >= 6 and x != v and (not REGOLA or int(m[1][1:]) == len(F[i]) or stessa_idea(x, v)): nuove.setdefault(i, {})[m[1]] = (x, F[i][int(m[1][1:]) - 1][1])
     J = list(nuove); N2 = dict(zip(J, confronta([(T[i], nuove[i]) for i in J], go) if J else []))
     for i in I:
         G = []; note = []
