@@ -96,7 +96,9 @@ enum ChatBrain {
     static func salva(_ t: String) -> Reply? {
         guard let a = t.range(of: #"^(?:```(?:json)?\s*)?\{\s*"reply"\s*:\s*""#, options: .regularExpression) else { return nil }
         let resto = t[a.upperBound...]
-        let fine = resto.range(of: #""\s*,\s*"action"\s*:"#, options: [.regularExpression, .backwards])
+        // l'ultima: ".backwards" con le espressioni regolari non vale e darebbe la prima
+        var fine: Range<Substring.Index>?, da = resto.startIndex
+        while let x = resto.range(of: #""\s*,\s*"action"\s*:"#, options: .regularExpression, range: da..<resto.endIndex) { fine = x; da = x.upperBound }
         var frase = String(fine.map { resto[..<$0.lowerBound] } ?? resto)
         if fine == nil { frase = frase.replacingOccurrences(of: #""?\s*\}?\s*(?:```)?\s*$"#, with: "", options: .regularExpression) }
         frase = frase.replacingOccurrences(of: "\\n", with: "\n").replacingOccurrences(of: "\\\"", with: "\"").trimmingCharacters(in: .whitespacesAndNewlines)

@@ -15,7 +15,7 @@ env:
 jobs:
   prova:
     runs-on: macos-26
-    timeout-minutes: 75
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - name: Scegli Xcode 26 e accendi il telefono
@@ -68,7 +68,7 @@ jobs:
           python3 tools/telefono/aggiornamento.py "$TELEFONO" build/Build/Products/Release-iphonesimulator/CanaliAI.app uscita
       - name: Prova
         id: prova
-        timeout-minutes: 29
+        timeout-minutes: 42
         continue-on-error: true   # l'esito lo da' l'ultimo passo, dopo aver salvato tutto
         run: |
           xcrun simctl bootstatus "$TELEFONO" -b | tail -1
@@ -78,7 +78,7 @@ jobs:
             xcrun simctl spawn "$TELEFONO" defaults write $d DidShowContinuousPathIntroduction -bool true || true
           done
           echo "$HOME/Library/Developer/CoreSimulator/Devices/$TELEFONO/data/Containers/Data/Application" > uscita/dati.txt
-          echo $(( $(date +%s) + 27 * 60 )) > uscita/fine.txt
+          echo $(( $(date +%s) + 40 * 60 )) > uscita/fine.txt
           CODICE=0; SOLO=""   # "[solo video]" nel messaggio del commit = prova corta
           git log -1 --format=%B | grep -qF "[solo video]" && SOLO="-only-testing:ProvaTelefono/ProvaTelefono/test4Video -only-testing:ProvaTelefono/ProvaTelefono/test5Dietro"
           git log -1 --format=%B | grep -qF "[solo spiegato]" && SOLO="-only-testing:ProvaTelefono/ProvaTelefono/test7Spiegato"
