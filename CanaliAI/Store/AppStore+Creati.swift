@@ -48,18 +48,18 @@ extension AppStore {
         return creati.merging(e.creati) { a, _ in a }
     }
 
-    /// Una scultura puo' venire irriconoscibile: finita la figura, il modello che guarda le immagini dice che cosa ci vede. Informa, non boccia: decide la persona.
+    /// Un soggetto creato puo' venire irriconoscibile, scolpito o da foto: finita la figura, il modello che guarda le immagini dice che cosa ci vede, senza sapere che cosa doveva essere. Informa, non boccia: decide la persona.
     func guardaCreati(_ id: UUID, _ c: CartellaGiro) async {
         guard var l = c.lavoro, l.creatiVisti != true else { return }
         var no: [String] = []
-        for s in l.creatiUsati where s.via == .scultura && l.creatiGuardati?[s.chiave] == nil {
-            guard let f = l.figura(di: s.chiave), c.c_e(f + ".jpg"), let r = try? await MLXEngine.shared.look(images: [c.file(f + ".jpg")], prompt: FotoCreata.domanda(s.nome), maxTokens: 40) else { continue }
-            let e = FotoCreata.risposta(r, cosa: s.nome, altri: Array(s.parole.dropFirst()))
+        for s in l.creatiUsati where s.foto?.propria != true && l.creatiGuardati?[s.chiave] == nil {
+            guard let f = l.figura(di: s.chiave), c.c_e(f + ".jpg"), let r = try? await MLXEngine.shared.look(images: [c.file(f + ".jpg")], prompt: FotoCreata.domandaCieca, maxTokens: 12) else { continue }
+            let e = FotoCreata.riconosciuto(r, s)
             l.creatiGuardati = (l.creatiGuardati ?? [:]).merging([s.chiave: (e.ok ? "si: " : "no: ") + e.nome.lowercased()]) { $1 }
-            if !e.ok { no.append("\(s.nome) (l'AI ci vede: \(e.nome.lowercased()))") }
+            if !e.ok { no.append("\(s.nome) (l'AI ci vede: \(e.nome.lowercased()); prova Rifallo, \(s.via == .foto ? "Scolpiscilo" : "Usa una foto libera"))") }
         }
         try? c.salva(l)
-        if !no.isEmpty { SchedeGiro.shared.avviso[id] = "Forse non si riconosce: \(no.joined(separator: ", ")). Prova Rifallo, oppure usa una foto tua." }
+        if !no.isEmpty { SchedeGiro.shared.avviso[id] = "Forse non si riconosce: \(no.joined(separator: ", ")). Oppure usa una foto tua." }
     }
 
     /// "Va bene": da qui il pilota automatico puo' pubblicare, e il soggetto resta nella libreria.

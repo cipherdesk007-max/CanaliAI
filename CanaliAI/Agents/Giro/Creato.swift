@@ -146,8 +146,8 @@ struct Creatore: Sendable {
         return Array(out.prefix(2))
     }
 
-    /// Quale strada prima. Deciso con la prova alla cieca (crea-prova/crea.md), non a gusto.
-    static func primaFoto(_ f: Scultura.Famiglia?) -> Bool { f.map { !["organo del corpo", "macchina con pezzi dentro"].contains($0.nome) } ?? true }
+    /// Quale strada prima. Deciso con le figure della prova (crea-prova/crea.md): la foto si riconosce quasi sempre, la scultura una volta su due; orologio e motore scolpiti non passavano nemmeno il controllo. Gli organi no: foto libere adatte non ce ne sono.
+    static func primaFoto(_ f: Scultura.Famiglia?) -> Bool { f?.nome != "organo del corpo" }
 
     /// `daSaltare`: le strade gia' viste e bocciate dalla persona ("Rifallo").
     func crea(_ domanda: String, cose: [String]? = nil, fonti: [String], solo via: SoggettoCreato.Via? = nil, seme: Int = 0) async throws -> Esito {

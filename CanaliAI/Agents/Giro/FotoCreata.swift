@@ -58,19 +58,40 @@ struct FotoCreata: Sendable {
         return 3 - 1.1 * Double(s.bordi) + 2 * (s.unico - 0.72) + min(1.2, 2.4 * s.area) + min(0.6, Double(s.lato) / 2400) - 8 * s.testo
     }
     static func domanda(_ cosa: String) -> String {
-"Scrivi tre righe.\n1. il nome della cosa piu' grande che si vede, una o due parole\n2. SI se e' \(SoggettoCreato.conArticolo(cosa)), altrimenti NO\n3. SI se si vede quasi tutta, NO se ne manca un pezzo importante"
+"Scrivi quattro righe.\n1. il nome della cosa piu' grande che si vede, una o due parole\n2. SI se e' \(SoggettoCreato.conArticolo(cosa)), altrimenti NO\n3. SI se si vede quasi tutta, NO se ne manca un pezzo importante\n4. SI se nella foto c'e' una persona, altrimenti NO"
     }
-    /// Servono due SI; se il modello nomina proprio quella cosa, e solo quella, vale di piu'.
+    /// Fra piu' foto buone, quella che somiglia di piu' all'idea che tutti hanno della cosa: la prima della lista puo' essere una chitarra mostruosa o un orologio di profilo.
+    static func domandaScelta(_ cosa: String, _ quante: Int) -> String {
+        "Sono \(quante) foto, numerate in ordine da 1 a \(quante). In quale si riconosce meglio, a colpo d'occhio, \(SoggettoCreato.conArticolo(cosa)) come lo immaginano tutti, intero e senza stranezze? Rispondi solo col numero."
+    }
+    /// L'ordine in cui guardarle: prima quella scelta, poi le altre com'erano. Una risposta che non si capisce non cambia niente.
+    static func leggiScelta(_ r: String, _ quante: Int) -> [Int] {
+        guard let n = r.split(whereSeparator: { !$0.isNumber }).first.flatMap({ Int($0) }), (1...max(1, quante)).contains(n) else { return Array(0..<quante) }
+        return [n - 1] + (0..<quante).filter { $0 != n - 1 }
+    }
+    /// Servono due SI e nessuna persona; se il modello nomina proprio quella cosa, e solo quella, vale di piu'.
     static func risposta(_ r: String, cosa: String, altri: [String]) -> (ok: Bool, nome: String, forte: Bool) {
-        let l = r.split(separator: "\n").map { $0.replacingOccurrences(of: #"^\s*[123][.):]\s*"#, with: "", options: .regularExpression).trimmingCharacters(in: CharacterSet(charactersIn: " *.")) }.filter { !$0.isEmpty }
+        let l = r.split(separator: "\n").map { $0.replacingOccurrences(of: #"^\s*[1234][.):]\s*"#, with: "", options: .regularExpression).trimmingCharacters(in: CharacterSet(charactersIn: " *.")) }.filter { !$0.isEmpty }
         let nome = l.first ?? "", n = Scultura.piatto(nome).split(separator: " ").map(String.init), voluti = ([cosa] + altri).flatMap { Scultura.piatto($0).split(separator: " ").map(String.init) }.filter { $0.count > 2 }
-        let si = l.dropFirst().filter { Scultura.piatto($0).hasPrefix("si") }.count
-        return (l.count >= 3 && si >= 2, nome, !n.contains("e") && n.contains { x in voluti.contains { Catalogo.nomina($0, x) } })
+        let si = l.dropFirst().prefix(2).filter { Scultura.piatto($0).hasPrefix("si") }.count
+        // Vision cerca gia' volti e corpi: questa e' la seconda rete, per il suonatore dietro la tromba e il macchinista nella cabina
+        let gente = l.count > 3 && Scultura.piatto(l[3]).hasPrefix("si")
+        return (l.count >= 3 && si >= 2 && !gente, nome, !n.contains("e") && n.contains { x in voluti.contains { Catalogo.nomina($0, x) } })
+    }
+    /// Per la figura finita, scolpita o da foto: senza dire che cosa dovrebbe essere. Chiedendo "e' una lampadina?" il modello diceva SI a una ciambella; cosi' ha risposto "ciambella".
+    static let domandaCieca = "Che cosa si vede in questa immagine? Rispondi solo col nome della cosa in italiano, una o due parole."
+    static func riconosciuto(_ r: String, _ s: SoggettoCreato) -> (ok: Bool, nome: String) {
+        let nome = (r.split(separator: "\n").first.map(String.init) ?? "").trimmingCharacters(in: CharacterSet(charactersIn: " *.\"")), v = Scultura.piatto(nome).split(separator: " ").map(String.init).filter { $0.count > 2 }
+        // funghi, oche: l'acca del plurale non cambia la cosa
+        func senza(_ w: String) -> String { w.replacingOccurrences(of: "([cg])h(?=[ie]$)", with: "$1", options: .regularExpression) }
+        return (v.contains { x in s.parole.contains { Catalogo.nomina($0, x) || Catalogo.nomina(senza($0), senza(x)) } }, nome)
     }
     static func domandaParti(_ cosa: String, _ parti: [String]) -> String {
         let quali = parti.isEmpty ? "Trova 4 sue parti che si vedono bene, mai la cosa intera." : "Trova queste sue parti: " + parti.joined(separator: ", ") + ". Salta quelle che non si vedono."
         return "Questa foto mostra \(SoggettoCreato.conArticolo(cosa)). \(quali) Nomi in italiano, ogni parte una volta sola, riquadri stretti.\nRispondi solo con un JSON: [{\"bbox_2d\": [x1, y1, x2, y2], \"label\": \"nome\"}]"
     }
+    /// Sotto questa parte della foto il modello indica a caso: nella prova i quattro riquadri piccoli (occhi del ragno, torri, paletta, lancette) erano tutti fuori posto, anche riguardati uno per uno. Meglio nessun nome che uno sbagliato.
+    static let zonaMinima = 0.025
     /// Riquadri in millesimi (cosi' risponde Qwen). Si tengono solo quelli che cadono sul soggetto, non lo coprono tutto e non sono lo stesso riquadro con due nomi.
     static func leggiParti(_ r: String, cosa: String, griglia: [Double]) -> [(nome: String, box: [Double])] {
         let n = Scontorno.passo, re = try! NSRegularExpression(pattern: #""bbox_2d"\s*:\s*\[\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*\]\s*,\s*"label"\s*:\s*"([^"]{2,40})""#), s = r as NSString
@@ -78,7 +99,7 @@ struct FotoCreata: Sendable {
         func area(_ b: [Double]) -> Double { max(0, b[2] - b[0]) * max(0, b[3] - b[1]) }
         for m in re.matches(in: r, range: NSRange(location: 0, length: s.length)) {
             let v = (1...4).map { min(1, max(0, (Double(s.substring(with: m.range(at: $0))) ?? 0) / 1000)) }, nome = s.substring(with: m.range(at: 5)).lowercased().trimmingCharacters(in: .whitespaces), id = Scultura.id(nome)
-            guard v[2] - v[0] > 0.02, v[3] - v[1] > 0.02, area(v) < 0.75, !id.isEmpty, id != "insieme", id != Scultura.id(cosa), Scultura.piatto(nome).split(separator: " ").count <= 4 else { continue }
+            guard v[2] - v[0] > 0.02, v[3] - v[1] > 0.02, area(v) > Self.zonaMinima, area(v) < 0.75, !id.isEmpty, id != "insieme", id != Scultura.id(cosa), Scultura.piatto(nome).split(separator: " ").count <= 4 else { continue }
             if griglia.count == n * n {
                 var su = 0.0, tot = 0.0
                 for y in 0..<n { for x in 0..<n { let a = (Double(x) + 0.5) / Double(n), b = (Double(y) + 0.5) / Double(n); if a >= v[0] - 0.02, a <= v[2] + 0.02, b >= v[1] - 0.02, b <= v[3] + 0.02 { tot += 1; su += griglia[y * n + x] } } }
@@ -126,9 +147,15 @@ struct FotoCreata: Sendable {
             guard let v = Self.voto(s) else { await log("\(cosa), foto \(i): sagoma non buona (area \(Int(s.area * 100))%, bordi toccati \(s.bordi), pezzo piu' grande \(Int(s.unico * 100))%)"); continue }
             buone.append((c, s, v - 0.25 * Double(i)))
         }
+        var prime = Array(buone.sorted(by: { $0.2 > $1.2 }).prefix(Self.guardate))
+        if prime.count > 1, let r = try? await guarda(prime.map(\.1.daGuardare), Self.domandaScelta(cosa, prime.count), 6) {
+            let o = Self.leggiScelta(r, prime.count), vecchie = prime
+            prime = o.map { vecchie[$0] }
+            await log("\(cosa): fra \(prime.count) foto scelgo \"\(prime[0].0.credito.titolo)\"")
+        }
         var forse: (Candidata, Scontorno)?
-        for (c, s, _) in buone.sorted(by: { $0.2 > $1.2 }).prefix(Self.guardate) {
-            guard let r = try? await guarda([s.daGuardare], Self.domanda(cosa), 24) else {
+        for (c, s, _) in prime {
+            guard let r = try? await guarda([s.daGuardare], Self.domanda(cosa), 32) else {
                 // niente modello che guarda: ci si fida solo di chi l'archivio dichiara, e le parti restano senza nome
                 if c.raffigura { return Self.soggetto(cosa, s, parti: [], credito: c.credito, altre: [sog.nome]) }
                 continue

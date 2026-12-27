@@ -26,7 +26,7 @@ enum Scultura {
         var pulite: String { righe.replacingOccurrences(of: "*", with: "") }
     }
     static let famiglie: [Famiglia] = [
-        .init(nome: "insetto", quando: "ape, formica, mosca, coleottero", fisso: true, righe: """
+        .init(nome: "insetto", quando: "ape, farfalla, mosca, coleottero", fisso: true, righe: """
             *torace | uovo | 17x17x19 | base | 1 | marrone pelo
             *addome | uovo | 21x21x36 | dietro torace | 1 | marrone pelle
             *testa | uovo | 17x16x13 | davanti torace | 1 | nero pelle
@@ -166,9 +166,10 @@ enum Scultura {
     // MARK: prompt
 
     static let famigliaSystem = "Scegli una voce della lista. Rispondi solo col suo numero."
-    static func famigliaPrompt(_ cosa: String) -> String { "A quale forma somiglia di piu': \(cosa)?\n" + famiglie.enumerated().map { "\($0 + 1). \($1.nome) (\($1.quando))" }.joined(separator: "\n") }
+    static func famigliaPrompt(_ cosa: String) -> String { "A quale forma somiglia di piu': \(cosa)?\n" + famiglie.enumerated().map { "\($0 + 1). \($1.nome) (\($1.quando))" }.joined(separator: "\n") + "\n\(famiglie.count + 1). nessuna di queste (strumento a fiato, scarpa, ombrello, forma tutta sua)" }
+    /// nil = nessuna: senza una forma da cui partire non si scolpisce (una tromba diventava un insetto), resta la foto.
     static func leggiFamiglia(_ raw: String) -> Famiglia? {
-        if let n = raw.split(whereSeparator: { !$0.isNumber }).first.flatMap({ Int($0) }), famiglie.indices.contains(n - 1) { return famiglie[n - 1] }
+        if let n = raw.split(whereSeparator: { !$0.isNumber }).first.flatMap({ Int($0) }) { return famiglie.indices.contains(n - 1) ? famiglie[n - 1] : nil }
         return famiglia(raw)
     }
 
@@ -229,7 +230,9 @@ enum Scultura {
             for (a, b) in [("lato", "lati"), ("laterale", "lati"), ("intorno", "attorno"), ("interno", "dentro"), ("fronte", "davanti"), ("retro", "dietro"), ("fianco", "lati"), ("fianchi", "lati")] { dw = dw.map { $0 == a ? b : $0 } }
             let posti = dw.prefix { dove.contains($0) }
             if let p = posti.first { primo = out.isEmpty ? "base" : p == "base" ? "sopra" : p; verso = Array(posti.dropFirst().filter { !["base", "dentro", "attorno"].contains($0) }.prefix(2)) }
-            let resto = id(dw.dropFirst(posti.count).joined(separator: " "))
+            // "sopra base": se una parte si chiama proprio "base" e' quella, non il posto
+            let suBase = posti.count > 1 && posti.count == dw.count && posti.last == "base" && out.contains { $0.id == "base" }
+            let resto = suBase ? "base" : id(dw.dropFirst(posti.count).joined(separator: " "))
             let detta: Int = c.count > 4 ? Int(String(c[4].split(whereSeparator: { !$0.isNumber }).first ?? "1")) ?? 1 : 1, quante = min(maxCopie, max(1, detta))
             let cw = piatto(c.count > 5 ? c[5] : c.last!).split(separator: " ").map(String.init)
             func colorato(_ w: String) -> String? { colori.first { $0.dropLast() == w.dropLast() && w.count > 2 } ?? tinte[w] }

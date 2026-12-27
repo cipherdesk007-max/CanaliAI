@@ -5,6 +5,7 @@ func provaCreato() async {
     let vero = try! JSONDecoder().decode(Catalogo.self, from: Data(contentsOf: URL(fileURLWithPath: "CanaliAI/Resources/Scene/catalogo.json")))
     let insetto = Scultura.famiglie.first { $0.nome == "insetto" }!, apparecchio = Scultura.famiglie.first { $0.nome == "apparecchio su un sostegno" }!, corde = Scultura.famiglie.first { $0.nome == "strumento a corde" }!
     ok("famiglia: basta il numero", Scultura.leggiFamiglia("1")?.nome == "insetto" && Scultura.leggiFamiglia("99") == nil && Scultura.leggiFamiglia("boh") == nil)
+    ok("famiglia: l'ultima voce e' \"nessuna\", e una tromba non diventa un insetto", Scultura.leggiFamiglia("\(Scultura.famiglie.count + 1). nessuna di queste") == nil && Scultura.famigliaPrompt("tromba").hasSuffix("forma tutta sua)"))
     // risposta vera del 4B per l'ape (crea-prova, 26 dicembre 2026), errori compresi
     let ape = "torace | uovo | 28x18x20 | base | 1 | marrone pelle\naddome | uovo | 32x18x25 | sotto torace | 1 | nero pelle\ntesta | uovo | 18x14x12 | davanti torace | 1 | nero pelle\nocchi | uovo | 8x6x8 | lati davanti testa | 2 | rosso vetro\nantenne | filo | 6x15x10 | sopra davanti testa | 2 | nero pelo\nzampe | zampa | 22x22x4 | lati sotto torace | 6 | nero pelle\nali | ala | 40x2x18 | sopra torace | 2 | trasparente vetro\nali | ala | 40x2x18 | sopra torace | 2 | trasparente vetro\npunte zampe | punta | 2x2x2 | estremità zampe | 12 | nero metallo"
     var note: [String] = []
@@ -30,18 +31,37 @@ func provaCreato() async {
     var n4: [String] = []
     let caso = Scultura.ripara(Scultura.leggi("cuffia | cono | 45x45x12 | base | 1 | nero pelle\nvetri | anello | 36x36x1 | davanti cuffia | 2 | trasparente vetro\nbracciale | molla | 20x10x15 | dentro cuffia | 1 | grigio metallo", note: &n4), apparecchio, note: &n4)
     ok("boccia: dello schema non resta niente, sta tirando a indovinare", Scultura.boccia(caso, apparecchio)?.contains("indovinare") == true, "\(Scultura.boccia(caso, apparecchio) ?? "passa")")
+    var n5: [String] = []     // righe vere del 4B per "mulino a vento"
+    let mul = Scultura.leggi("base | scatola | 60x38x44 | 1 | beige pietra\ntetto | cono | 66x20x50 | sopra base | 1 | rosso scuro legno\nalabiste | tubo | 12x40x12 | sopra base | 2 | grigio metallo", note: &n5)
+    ok("lettura: una parte che si chiama \"base\" regge le altre", mul.count == 3 && mul[1].su == "base" && mul[2].su == "base" && mul[1].dove == "sopra", "\(mul.map { $0.su ?? "-" })")
     ok("boccia: due palline non sono una cosa", Scultura.boccia(Array(r.prefix(2))) != nil)
     ok("boccia: parti senza un nome vero", Scultura.boccia([1, 2, 3].map { var x = r[$0]; x.nome = "parte \($0)"; return x }) != nil)
     for f in Scultura.famiglie { var n: [String] = []; let x = Scultura.ripara(Scultura.leggi(f.pulite, note: &n), f, note: &n), c = SoggettoCreato.scultura(f.nome, righe: x, famiglia: f); ok("schema \(f.nome): si legge tutto e passa", n.isEmpty && Scultura.boccia(x, f) == nil && SoggettoCreato.guasti([c.chiave: c]).isEmpty, "\(n) \(Scultura.boccia(x, f) ?? "")") }
 
     // foto
-    let g = [Double](repeating: 1, count: 576), j = "```json\n[{\"bbox_2d\": [0, 412, 538, 767], \"label\": \"ruota davanti\"}, {\"bbox_2d\": [488, 412, 998, 767], \"label\": \"ruota davanti\"}, {\"bbox_2d\": [208, 275, 398, 335], \"label\": \"sella\"}, {\"bbox_2d\": [208, 275, 398, 335], \"label\": \"manubrio\"}, {\"bbox_2d\": [0, 0, 1000, 1000], \"label\": \"telaio\"}, {\"bbox_2d\": [10, 10, 12, 500], \"label\": \"filo\"}]"
+    let g = [Double](repeating: 1, count: 576), j = "```json\n[{\"bbox_2d\": [0, 412, 538, 767], \"label\": \"ruota davanti\"}, {\"bbox_2d\": [488, 412, 998, 767], \"label\": \"ruota davanti\"}, {\"bbox_2d\": [208, 175, 398, 335], \"label\": \"sella\"}, {\"bbox_2d\": [208, 175, 398, 335], \"label\": \"manubrio\"}, {\"bbox_2d\": [0, 0, 1000, 1000], \"label\": \"telaio\"}, {\"bbox_2d\": [10, 10, 12, 500], \"label\": \"filo\"}]"
     let p = FotoCreata.leggiParti(j, cosa: "bicicletta", griglia: g)
     ok("parti nella foto: niente doppioni, stesso riquadro con due nomi, tutto o niente", p.map(\.nome) == ["ruota davanti", "sella"], "\(p)")
+    ok("parti nella foto: un riquadro minuscolo non vale (vero: gli occhi del ragno messi sull'addome)", FotoCreata.leggiParti("[{\"bbox_2d\": [288, 24, 720, 474], \"label\": \"addome\"}, {\"bbox_2d\": [418, 224, 484, 264], \"label\": \"occhi\"}]", cosa: "ragno", griglia: g).map(\.nome) == ["addome"])
     ok("parti nella foto: fuori dalla sagoma non valgono", FotoCreata.leggiParti(j, cosa: "bicicletta", griglia: g.map { _ in 0 }).isEmpty)
     func chi(_ r: String) -> (ok: Bool, nome: String, forte: Bool) { FotoCreata.risposta(r, cosa: "ape", altri: []) }     // le prime tre sono risposte vere del 4B
     ok("chi guarda: servono due SI, e la cosa da sola vale di piu'", chi("Ape  \nSI  \nSI").ok && chi("Ape  \nSI  \nSI").forte && chi("1. Ape e fiore  \n2. SI  \n3. SI").ok && !chi("1. Ape e fiore  \n2. SI  \n3. SI").forte && !chi("Girasole  \nNO  \nSI").ok && !chi("").ok && !chi("SI").ok)
+    ok("chi guarda: con una persona nella foto no (risposta vera del 4B)", !chi("1. Ape  \n2. SI  \n3. SI  \n4. SI").ok && chi("1. Ape  \n2. SI  \n3. SI  \n4. NO").ok && !chi("1. Ape  \n2. NO  \n3. SI  \n4. SI").ok)
+    // figure vere della prova, risposte vere del 4B
+    let viste: [(String, String, Bool)] = [("ape", "Pipistrello", false), ("lampadina a incandescenza", "Ciambella", false), ("balena", "Balena", true), ("fungo", "Funghi", true), ("scarpa", "Scarpe", true), ("giraffa", "Cane", false), ("motore a scoppio", "Motore VW", true), ("telescopio", "Telescopio.", true), ("polmoni", "Cervello", false), ("mulino a vento", "Casa", false)]
+    for (cosa, r, atteso) in viste { let q = SoggettoCreato(nome: cosa, dice: cosa, parole: SoggettoCreato.parole(cosa), via: .foto, parti: []); ok("figura finita: \(cosa) -> \(r)", FotoCreata.riconosciuto(r, q).ok == atteso, "\(q.parole)") }
     ok("pezzi riguardati: restano solo quelli confermati", FotoCreata.leggiPezzi("1. SI\n2. NO\n3. SI", 3) == [0, 2] && FotoCreata.leggiPezzi("SI\nNO", 2) == [0] && FotoCreata.leggiPezzi("", 2).isEmpty && FotoCreata.leggiPezzi("1 SI\n1 NO", 1).isEmpty)
+    ok("scelta fra le foto: prima quella indicata, e una risposta storta non cambia niente", FotoCreata.leggiScelta("2", 3) == [1, 0, 2] && FotoCreata.leggiScelta("La foto 3.", 3) == [2, 0, 1] && FotoCreata.leggiScelta("0", 3) == [0, 1, 2] && FotoCreata.leggiScelta("nessuna", 2) == [0, 1])
+    do {
+        // tre foto buone: il modello indica la seconda, ma guardandola da sola non e' una chitarra: si passa alla prossima
+        final class Viste: @unchecked Sendable { var v: [Data] = [], n: [Int] = [] }
+        let V = Viste(), foto = (0..<3).map { i in Candidata(credito: CreditoImmagine(id: "c\(i)", titolo: "Foto \(i)", autore: "A\(i)", licenza: .cc0, archivio: "Prova", pagina: "https://esempio.it/\(i)"), file: URL(string: "https://esempio.it/\(i).jpg")!, larga: 2000, alta: 2000, parole: "", ordine: i) }
+        let F = FotoCreata(cerca: { _ in (Soggetto(nome: "Chitarra", inglese: "Guitar", elemento: "", descrizione: "strumento"), foto) }, scarica: { c in Data([UInt8(c.ordine)]) },
+                           scontorna: { d in Scontorno(immagine: d, maschera: d, area: 0.3, bordi: 0, unico: 1, lato: 1200, griglia: [Double](repeating: 1, count: 576)) },
+                           guarda: { im, dom, _ in V.v += im; V.n.append(im.count); if dom.hasPrefix("Sono 3 foto") { return "2" }; if dom.hasPrefix("Scrivi quattro righe") { return im[0] == Data([1]) ? "Violino\nNO\nSI" : "Chitarra\nSI\nSI" }; return "[]" })
+        let c = await F.crea("chitarra", parti: [])
+        ok("foto: la scelta si riguarda da sola, e se non e' lei si prova la prossima", c?.foto?.credito?.autore == "A0" && V.n == [3, 1, 1, 1] && V.v[3] == Data([1]), "\(c?.foto?.credito?.autore ?? "niente") \(V.n)")
+    }
     var sg = Scontorno(immagine: Data([1]), maschera: Data([2]), area: 0.3, bordi: 0, unico: 0.98, lato: 1200)
     let buona = FotoCreata.voto(sg) ?? 0
     ok("sagoma: intera va bene", buona > 3); sg.bordi = 1; ok("sagoma: tagliata vale meno", (FotoCreata.voto(sg) ?? 9) < buona); sg.bordi = 3; ok("sagoma: tagliata da tre lati no", FotoCreata.voto(sg) == nil)
@@ -91,6 +111,7 @@ func provaCreato() async {
         ok("catena: crea solo quello che manca, il pezzo pronto resta pronto", e.creati.keys.sorted() == ["creato_ape"] && e.creati["creato_ape"]?.via == .scultura, "\(e.creati.keys)")
         C.foto = { cosa, _ in cosa == "ape" ? FotoCreata.soggetto(cosa, Scontorno(immagine: Data([1]), maschera: Data([1]), area: 0.3, bordi: 0, unico: 1, lato: 900), parti: [], credito: cred, altre: []) : nil }
         let f = try await C.crea("Perche' l'ape punge?", fonti: []); ok("catena: la foto viene prima, se c'e'", f.creati["creato_ape"]?.via == .foto)
+        ok("catena: prima la foto, tranne per gli organi", Creatore.primaFoto(nil) && Scultura.famiglie.filter { !Creatore.primaFoto($0) }.map(\.nome) == ["organo del corpo"])
         let z = try await C.crea("", cose: ["ape"], fonti: [], solo: .scultura); ok("rifallo: la strada la sceglie la persona", z.creati["creato_ape"]?.via == .scultura)
         try lib.salva(z.creati["creato_ape"]!)
         D.v = []; let q = try await C.crea("Perche' le api ballano?", fonti: []); ok("libreria: approvato una volta, la volta dopo e' pronto", q.creati["creato_ape"]?.via == .scultura && D.v.count == 1, "\(D.v)")
