@@ -159,6 +159,8 @@ struct LettoreSchema {
         var t = ""
         for k in i...j { t += grezze[k]; if k < j, !grezze[k].hasSuffix("'"), !grezze[k].hasSuffix("\u{2019}") { t += " " } }
         t = t.trimmingCharacters(in: CharacterSet(charactersIn: " .,:;?!\"«»()"))
+        // "faglia di Sant'": tagliato a meta', resta "faglia"
+        if j > i, t.range(of: "['\u{2019}]$", options: .regularExpression) != nil, grezze[j].range(of: "^(?i:sant|all|dell|dall|nell|sull|un|l|d)['\u{2019}]", options: .regularExpression) != nil { t = t.replacingOccurrences(of: "(?: (?:di|del|della|a|da|in))? [^ ]+$", with: "", options: .regularExpression) }
         // a inizio frase la maiuscola e' della frase, non del nome
         if i == 0 || chiude(i - 1, ".?!:"), let c = t.first, c.isUppercase, !t.dropFirst().contains(where: \.isUppercase), t.count > 1 { t = c.lowercased() + t.dropFirst() }
         return t
@@ -409,6 +411,8 @@ struct LettoreSchema {
         func dice(_ re: String) -> Bool { frase.range(of: re, options: .regularExpression) != nil }
         func metti(_ a: A, _ i: Int, cosa: Nome? = nil, da: Nome? = nil, a verso: Nome? = nil, porta: Nome? = nil, voci: [String]? = nil, esito: SchemaVideo.Esito? = nil, quante: Int? = nil, piu: Int = 0) {
             var p = SchemaVideo.Passo(id: "p1", azione: a, cosa: cosa?.testo, da: da?.testo, a: verso?.testo, porta: porta?.testo, voci: voci, esito: esito, quante: quante)
+            // "erutta in superficie", "vola in cielo": va in alto, se il verbo non dice che cade
+            if a == .viaggia, p.esito == nil, let x = verso, x.prep == "in" && x.testa.hasPrefix("superfic") || ["in", "a"].contains(x.prep) && ["cielo", "alto", "cima"].contains(x.testa), f[i].range(of: "^(?:cad|scend|sces|affond|precip|piov)", options: .regularExpression) == nil { p.esito = .su }
             // la stessa parola due volte non e' un collegamento
             if p.da != nil, p.da == p.a { p.da = nil }
             if p.porta != nil, p.porta == p.cosa || p.porta == p.a { p.porta = nil }

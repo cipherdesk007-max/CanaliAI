@@ -92,5 +92,8 @@ func provaMisto() async {
     ok("\"la fa evaporare\" da solo non dice che cosa", !passi("Il calore la fa evaporare molto velocemente.").contains { $0.azione == .fa && $0.a == nil })
     for (f, v) in [("Così la pelle fresca permette al serpente di muoversi meglio.", "permette al"), ("Il vestibolo interno rileva i movimenti.", "rileva"), ("La struttura parzialmente vuota rende la pianta leggera.", "rende")] { let p = passi(f).first { $0.azione == .fa }; ok("l'aggettivo non sta col verbo: \(v)", p?.porta == v, "\(p as Any)") }
     ok("l'avverbio in fondo si toglie", passi("La carta prende fuoco facilmente.").first?.porta == "prende fuoco")
+    ok("in superficie: verso l'alto", passi("Questa roccia viene eruttata in superficie dal vulcano.").first { $0.azione == .viaggia }?.esito == .su)
+    ok("sulla superficie: dall'alto", passi("La luce arriva sulla superficie del mare.").first { $0.azione == .viaggia }.map { $0.esito == nil } == true)
+    ok("un nome tagliato non resta con l'apostrofo", passi("La faglia di Sant'Andrea è un margine sismico.").allSatisfy { !$0.nomi.contains { $0.hasSuffix("'") } })
     ok("verbo: \"lontana dalla Luna\" non e' da dove parte", !LettoreSchema("Un innalzamento si crea nella parte della Terra lontana dalla Luna.").proposte().contains { $0.passo.da == "Luna" })
 }
