@@ -1,0 +1,728 @@
+
+======== 1. Come funziona un telescopio riflettore?
+[1] Il telescopio riflettore è un tipo di telescopio che raccoglie la luce per mezzo di uno specchio concavo, più frequentemente ma non esclusivamente parabolico, concentrandola nel fuoco, dal quale può essere osservata, fotografata o analizzata mediante strumenti.
+[2] Più semplici da costruire e più efficaci rispetto ai telescopi rifrattori, sono oggi i telescopi più utilizzati per l'osservazione ottica.
+[3] Negli obiettivi a riflessione si utilizza un tipo di vetro speciale, definito ottico perché esso risponde a questi requisiti fondamentali: facilità di lavorazione, bassissimo coefficiente di dilatazione termica, omogeneità e purezza dell'impasto.
+[4] Fino agli anni quaranta del Novecento il vetro pyrex era tra i materiali più usati: con questo tipo di vetro è stato costruito il telescopio Hale di Monte Palomar.
+[5] Per configurazione ottica o schema ottico si intende il particolare tipo di percorso che la radiazione luminosa compie in funzione delle superfici riflettenti e rifrangenti che incontra nel suo percorso.
+[6] Lo specchio primario è forato e l'osservazione della sorgente luminosa avviene dietro a questo.
+[7] Il percorso luminoso segue in questo caso un doppio tragitto all'interno del tubo ottico, il che consente di avere focali lunghe in uno strumento abbastanza compatto.
+[8] Grazie a questa tecnologia, stanno nascendo progetti per telescopi del diametro di 30, 50 e addirittura 100 metri.
+[9] L'osservazione della sorgente avviene così all'estremità dell'asse di declinazione ove sono collocati gli strumenti di osservazione.
+[10] Telescopio spaziale: trasportando il telescopio al di fuori dell'atmosfera è possibile eliminare i disturbi da questa provocati e poter utilizzare con successo specchi di diametro ridotto.
+--- 1 A
+   Come funziona un telescopio riflettore per vedere le stelle lontane?
+   Raccoglie la luce usando uno specchio concavo che concentra i raggi nel fuoco.
+   La luce riflessa dallo specchio segue un percorso lungo all'interno del tubo ottico.
+   Lo specchio primario è forato al centro per permettere l'osservazione diretta della sorgente.
+   Alla fine del percorso della luce si trovano gli strumenti per osservare o fotografare l'oggetto.
+   Grazie a questa tecnologia si possono costruire telescopi enormi con specchi di grandi dimensioni.
+--- 1 B
+   Come funziona un telescopio riflettore?
+   Raccoglie la luce grazie a uno specchio concavo.
+   Questo specchio concentra la luce nel fuoco.
+   La luce viene osservata o fotografata da questo punto focale.
+   Grazie a questa tecnologia, stanno nascendo progetti per telescopi di grandi dimensioni.
+   Un telescopio riflettore usa uno specchio per raccogliere e concentrare la luce.
+
+======== 2. Come funziona un contatore Geiger?
+[1] Il contatore Geiger è uno strumento di misura delle radiazioni ionizzanti, in particolare le radiazioni provenienti da decadimenti di tipo alfa, beta e gamma.
+[2] Il cuore del contatore è costituito da un tubo contenente un gas a bassa pressione, per esempio una miscela di argon e vapore di alcol etilico alla pressione di 0,1 atmosfere.
+[3] Lungo l'asse del sottile tubo metallico è teso un filo metallico isolato dal tubo stesso.
+[4] Attraverso il metallo non riescono a passare i raggi alfa, perciò le sonde sensibili a essi hanno una finestra di sottile mica.
+[5] Quando una radiazione attraversa il tubo e colpisce una molecola del gas, la ionizza creando una coppia ione-elettrone.
+[6] La dinamica di questi rivelatori è abbastanza ridotta, a causa del tempo morto durante il quale avviene un conteggio, dell'ordine dei microsecondi.
+--- 2 A
+   Come funziona un contatore Geiger per misurare le radiazioni?
+   Il suo cuore è un tubo sottile pieno di gas a bassa pressione.
+   Un filo metallico centrale trasporta gli elettroni liberati dalle radiazioni.
+   Le radiazioni alfa non passano, quindi si usano finestre di mica sottili.
+   Quando una radiazione colpisce il gas, crea coppie di ioni ed elettroni.
+   Così il contatore trasforma ogni passaggio di radiazione in un segnale elettrico.
+--- 2 B
+   Come funziona un contatore Geiger?
+   Le radiazioni alfa e beta attraversano una finestra di mica sottile per entrare nel tubo.
+   Il tubo contiene un gas a bassa pressione.
+   Quando una radiazione colpisce una molecola di gas, la ionizza creando una coppia ione-elettrone.
+   Questa reazione elettrica è ciò che il contatore usa per misurare le radiazioni ionizzanti.
+
+======== 3. Come funziona una dinamo?
+[1] Una dìnamo è una macchina elettrica che trasforma un lavoro meccanico, ricevuto da una fonte di energia meccanica, in energia elettrica sotto forma di corrente continua.
+[2] Prima dell'invenzione della dinamo, l'unico modo di produrre corrente elettrica era tramite la pila e la batteria piombo-acido, metodi molto costosi e poco efficienti, tanto che l'unico utilizzo pratico dell'elettricità riguardava unicamente il telegrafo.
+[3] L'origine del concetto di elettricità prodotta mediante moto si fa risalire a quando, nel 1831, Michael Faraday e Joseph Henry notarono che in un conduttore, che si spostasse all'interno di un campo magnetico, si induceva corrente elettrica.
+[4] La prima dinamo basata sui principi di Faraday fu costruita nel 1860 in Italia da Antonio Pacinotti.
+[5] In Francia, l'invenzione della dinamo è attribuita a Zénobe-Théophile Gramme e datata al 1869, anno nel quale iniziò l'utilizzo pratico.
+[6] Infatti, la differenza di potenziale nella singola spira varia con legge sinusoidale con l'angolo di rotazione e quindi cambia segno ogni mezzo giro.
+--- 3 A
+   Una dinamo trasforma il movimento meccanico in corrente elettrica.
+   Un campo magnetico fa ruotare una spira all'interno di sé.
+   La rotazione cambia la direzione del campo rispetto alla spira.
+   Questo cambiamento induce una corrente elettrica nella spira stessa.
+   La macchina mantiene il movimento continuo per generare corrente.
+   La corrente risultante è continua perché il movimento non si ferma.
+   Così la dinamo trasforma il lavoro meccanico in energia elettrica.
+--- 3 B
+   Come funziona una dinamo?
+   È una macchina che trasforma lavoro meccanico in energia elettrica.
+   Prima della dinamo, l'elettricità era costosa e usata solo per il telegrafo.
+   Nel 1831, Faraday e Henry notarono che lo spostamento in un campo magnetico induce corrente.
+   La prima dinamo fu costruita in Italia da Antonio Pacinotti nel 1860.
+   In Francia, Zénobe-Théophile Gramme perfezionò l'invenzione nel 1869.
+   La corrente risultante è continua perché la spira cambia direzione ogni mezzo giro.
+
+======== 4. Come funziona il pacemaker?
+[1] Per pacemaker, termine inglese, conosciuto anche come cardiostimolatore o stimolatore cardiaco, si intende un apparecchio capace di stimolare elettricamente la contrazione del cuore quando questa non viene assicurata in maniera normale dal tessuto di conduzione cardiaca.
+[2] Il tessuto cardiaco dal quale, in condizioni normali, prende origine l'impulso fisiologico che provoca il battito del cuore, è chiamato con il nome di nodo senoatriale ed è posizionato nella sommità dell'atrio destro.
+[3] Da qui l'impulso elettrico si propaga ad entrambi gli atri, facendoli contrarre, e poi fino al nodo atrioventricolare, una struttura collocata in prossimità della valvola tricuspide, che ha la funzione di trasmettere il segnale elettrico verso i ventricoli, permettendo al contempo un suo rallentamento.
+[4] Se il nodo senoatriale non funziona, un'altra porzione del tessuto cardiaco assumerà il ruolo di pacemaker, solitamente a una frequenza minore del nodo SA.
+[5] Se il cuore batte a una frequenza inferiore a 40 battiti per minuto, oppure sono presenti frequenti e prolungate pause, la contrazione cardiaca non sarà emodinamicamente stabile, e si renderà necessario l'utilizzo di uno stimolatore cardiaco.
+[6] Poiché apparecchi elettromagnetici possono interferire con lo stimolatore cardiaco, il portatore di pacemaker deve portare sempre con sé un documento che identifichi il proprio stato e le caratteristiche tecniche dello strumento.
+[7] Dal punto di vista tecnologico, il Pacemaker applica gli impulsi elettrici al cuore mediante uno, due o tre elettrocateteri.
+[8] Gli elettrocateteri, o elettrodi, sono dei fili conduttori che permettono che l'impulso elettrico emesso dal Pacemaker venga trasmesso al tessuto muscolare cardiaco.
+[9] Attraverso questa incisione, viene creata una "tasca" sottocutanea che permette di accogliere il pacemaker.
+[10] Tale elettrocatetere viene inserito percorrendo a ritroso il seno coronarico e permette di sincronizzare l'attività elettrica, e di conseguenza la contrazione, dei due ventricoli tra loro.
+--- 4 A
+   Come funziona il pacemaker?
+   Il cuore ha un sistema naturale di impulsi elettrici che parte dal nodo senoatriale.
+   Se questo nodo non funziona o il battito è troppo lento, serve un aiuto esterno.
+   Il pacemaker applica impulsi elettrici tramite fili conduttori chiamati elettrocateteri.
+   Questi fili trasmettono l'elettricità al muscolo cardiaco per far contrarre il cuore.
+   Così il dispositivo stimola elettricamente il cuore quando non batte con la frequenza giusta.
+--- 4 B
+   Perché serve un pacemaker?
+   Il battito parte dal nodo senoatriale, nella sommità dell'atrio destro.
+   L'impulso va agli atri, poi al nodo atrioventricolare che rallenta il segnale.
+   Il pacemaker invia impulsi elettrici tramite fili conduttori chiamati elettrocateteri.
+   Un filo conduttore trasmette l'impulso al muscolo cardiaco per farlo contrarre.
+   Questo meccanismo solitamente si attiva a una frequenza minore del nodo SA.
+
+======== 5. Come funziona il treno a levitazione magnetica?
+[1] Un treno a levitazione magnetica o Maglev è un tipo di treno che viaggia senza toccare le rotaie per mezzo della levitazione magnetica.
+[2] Dato che il convoglio non tocca le rotaie, l'unica forza che si oppone al suo moto è l'attrito dell'aria, il che consente ai Maglev di viaggiare a velocità elevatissime con un consumo di energia limitato e un livello di rumore accettabile.
+[3] Sebbene la velocità dei Maglev consenta loro di fare concorrenza all'aereo anche nei lunghi percorsi, gli alti costi per la realizzazione delle infrastrutture ne hanno limitato finora l'utilizzo a brevi tratte molto frequentate.
+[4] I magneti, attirati verso i binari laminati in ferro, sorreggono il treno.
+[5] Questo sistema però è instabile, perché bisogna controllare costantemente la distanza tra il treno e il binario, che deve essere sempre di 1 cm.
+[6] Sospensione elettrodinamica: il treno ottiene la levitazione sfruttando le polarità opposte dei magneti del veicolo e gli avvolgimenti siti sul binario, o viceversa.
+[7] Tale tecnica presenta il vantaggio di poter impiegare magneti più piccoli e leggeri e quindi meno costosi, vi è però un aumento del consumo di energia elettrica.
+[8] La teoria si basa sull'utilizzo delle correnti indotte dai magneti permanenti negli elettromagneti quando questi attraversano, in movimento, le linee di campo prodotte dai magneti permanenti.
+[9] Il treno utilizza magneti superconduttori e sospensioni elettrodinamiche.
+[10] Il motore lineare a levitazione magnetica ha una velocità massima di 100 km/h e copre la tratta in 17 minuti, soste incluse.
+--- 5 A
+   Come funziona il treno a levitazione magnetica?
+   Il treno ha dei magneti speciali che si oppongono alla gravità.
+   Questi magneti creano una forza che tiene il treno sospeso nell'aria.
+   La mancanza di contatto con le rotaie riduce l'attrito.
+   Con meno attrito, il treno può viaggiare a velocità molto elevate.
+   Il treno si solleva e si muove senza toccare le rotaie grazie all'uso di magneti speciali.
+--- 5 B
+   Immaginate un treno che vola senza mai toccare le rotaie.
+   Grazie a magneti speciali e correnti elettriche che si respingono.
+   Il treno si stacca completamente dal binario per effetto magnetico.
+   Senza contatto con il suolo, l'attrito viene eliminato del tutto.
+   Il treno corre così a velocità elevate con poco rumore.
+   In questo modo viaggia con un consumo di energia limitato.
+
+======== 6. Come fa un hovercraft a muoversi sull'acqua?
+[1] Un hovercraft o aeroscafo è un veicolo sostentato da un "cuscino d'aria" e mosso da una o più eliche.
+[2] Realizzato in forma industriale o hobbystica in misure che vanno da 2 metri di lunghezza sino ai 57 metri degli hovercraft da sbarco russi della Classe Zubr.
+[3] L'hovercraft è stato classificato come penultima invenzione nel settore trasporti, prima dello Space Shuttle.
+[4] Secondo alcuni autori, tecnicamente un hovercraft può essere classificato come appartenente alla classe degli aeromobili e in questo ambito può essere quindi definito come un'aerodina a sostentazione per reazione diretta e anche alla classe delle imbarcazioni, sebbene non abbia eliche immerse in acqua.
+[5] Specificamente per gli Hovercraft, non è possibile la marcatura "CE" 2003/44/CE e anche i motori sono esentati dall'adeguarsi alle normative antinquinamento.
+[6] La categoria del diporto è destinata alle attività ricreative e non consente alcun tipo di lavoro o attività professionale, se non quella inquadrata nella citata legge 472 o del noleggio.
+[7] Non fu mai costruito nessun veicolo con questo principio, senza dubbio nessuno avrebbe mai potuto farlo funzionare a causa della scarsa potenza disponibile.
+[8] Il cuscino d'aria permetteva di spostarsi su terreni fangosi, acqua, paludi come se fosse su terreni compatti.
+[9] Christopher Fitzgerald, che consente una più efficace manovrabilità anche in ambienti ristretti, oltre alle rotazioni sull'asse, alla frenata ed alla retromarcia.
+[10] Questo sistema si rivela molto utile sul ghiaccio e per operazioni di soccorso in acque veloci, consentendo all'hovercraft di restare fermo sul posto in piena corrente.
+--- 6 A
+   Come fa un hovercraft a muoversi sull'acqua?
+   È un veicolo sostentato da un cuscino d'aria e mosso da eliche.
+   Le eliche spingono questo veicolo in avanti.
+   Il cuscino d'aria solleva il veicolo dall'acqua.
+   Un hovercraft si muove grazie a un cuscino d'aria e a delle eliche.
+--- 6 B
+   Un hovercraft si muove sull'acqua perché crea un cuscino d'aria che lo solleva.
+   Il veicolo è sostentato da un cuscino d'aria.
+   Una volta sollevato, il veicolo viene mosso da una o più eliche poste sotto la scocca.
+   Così il veicolo si sposta come se fosse su terreni compatti invece che sull'acqua.
+   In questo modo l'hovercraft rimane fermo sul posto anche in piena corrente.
+   La risposta è che si muove creando aria sotto di sé e spingendosi con le eliche.
+
+======== 7. Come funziona un tubo al neon?
+[1] La lampada al neon è un tipo di lampada a scarica costituita da un bulbo di vetro trasparente contenente gas neon a bassa pressione.
+[2] Fu inventata da Georges Claude e venne presentata al Grand Palais di Parigi il 9 novembre del 1909.
+[3] Nel linguaggio comune vengono chiamate erroneamente lampade al neon le lampade fluorescenti usate per l'illuminazione di uffici ed abitazioni, le quali sfruttano un meccanismo leggermente differente per produrre luce.
+[4] A differenza di queste, le lampade al neon propriamente dette sono trasparenti ed emettono una luce arancione di debole intensità.
+[5] Sono impiegate più per funzioni di segnalazione che di illuminazione.
+[6] Applicando corrente alternata, come per esempio nelle insegne dei locali pubblici, entrambi gli elettrodi sembrano emettere luce a causa della frequente inversione.
+[7] Questa caratteristica permette di scoprire il tipo di elettricità, ed eventualmente la sua polarità.
+--- 7 A
+   Come funziona un tubo al neon?
+   È un bulbo di vetro con gas neon a bassa pressione.
+   Applicando corrente alternata agli elettrodi, entrambi sembrano emettere luce.
+   Il gas emette una luce arancione di debole intensità.
+   Così la lampada al neon emette luce.
+--- 7 B
+   Come funziona un tubo al neon?
+   La lampada contiene gas neon a bassa pressione dentro un bulbo di vetro.
+   Applicando corrente alternata, gli elettrodi invertano spesso la direzione.
+   Sono impiegate più per funzioni di segnalazione che di illuminazione.
+
+======== 8. Come funziona una centrale idroelettrica?
+[1] Una centrale idroelettrica è un insieme di opere di ingegneria idraulica posizionate in una certa successione, accoppiate ad una serie di macchinari elettrici idonei allo scopo di ottenere la produzione di energia elettrica da masse d'acqua in movimento ovvero idonee alla conversione da energia cinetica a energia elettrica.
+[2] Le centrali idroelettriche hanno la particolarità di poter essere attivate e disattivate in pochi minuti con l'immediata apertura delle saracinesche idrauliche, dando quindi la possibilità di coprire facilmente gli improvvisi picchi di richiesta di produzione di energia elettrica che si possono verificare.
+[3] Al contrario, gran parte delle centrali termoelettriche e nucleari hanno tempi di accensione più lunghi, anche di decine di ore, necessari per la regimazione termica del macchinario e sono pertanto una tipologia di impianti di tipo "sempre acceso".
+[4] Un problema connesso alle centrali idroelettriche è il progressivo interramento in cui inevitabilmente vanno incontro, nel tempo, i bacini di accumulo.
+[5] Per evitare ciò, questi devono essere periodicamente dragati.
+[6] Solo così si potranno evitare tragedie quali quella della valle del Vajont, che nell'autunno del 1963 cancellò la cittadina di Longarone e altri due centri del fondovalle causando 1917 vittime.
+[7] La velocità impressa dall'acqua alle turbine viene generata attraverso una differenza di quota, detta "salto", che si traduce in pressione idrodinamica alla quota in cui sono posizionate le turbine.
+[8] In altre parole il bacino di monte viene "ricaricato" durante la notte e le masse d'acqua riportate a monte possono quindi essere riutilizzate nelle ore di maggiore richiesta energetica.
+[9] Contribuisce alla riduzione dell'effetto serra, e quindi beneficia dei certificati verdi per la produzione di energia da fonti rinnovabili.
+--- 8 A
+   Come funziona una centrale idroelettrica?
+   L'acqua si muove grazie alla differenza di quota tra monte e valle.
+   Questa acqua spinge le turbine che girano velocemente.
+   L'acqua in movimento produce energia elettrica.
+--- 8 B
+   Una centrale idroelettrica trasforma l'energia dell'acqua in movimento in energia elettrica.
+   L'acqua in movimento possiede energia cinetica che viene convertita in energia elettrica.
+   Questa conversione avviene quando l'acqua, spinta da una differenza di quota chiamata salto, colpisce le turbine.
+   Le turbine girano a causa dell'acqua che scende dal monte.
+   Il bacino di monte viene riempito per essere riutilizzato quando serve energia.
+   I bacini si intasano col tempo e devono essere dragati periodicamente.
+   Così l'acqua in movimento diventa energia elettrica senza produrre gas serra.
+
+======== 9. Come funziona un microscopio elettronico?
+[1] Il microscopio elettronico è un microscopio che utilizza come radiazione gli elettroni anziché la luce, utilizzata nel tradizionale microscopio ottico.
+[2] Si basa sul fatto che il potere di risoluzione è inversamente proporzionale alla lunghezza d'onda della radiazione utilizzata, che è minore per un fascio di elettroni rispetto a uno di fotoni, permettendo un guadagno di parecchi ordini di grandezza.
+[3] La prima lente elettromagnetica fu sviluppata nel 1926 da Hans Busch.
+[4] Secondo Denes Gäbor, il fisico Leó Szilárd tentò nel 1928 di convincere Busch a fabbricare un microscopio elettronico, per il quale egli aveva ottenuto un brevetto.
+[5] Il fisico tedesco Ernst Ruska e l'ingegnere elettronico Max Knoll costruirono nel 1931 il prototipo di un microscopio elettronico con un potere d'ingrandimento di quattrocento; l'apparato costituì la prima dimostrazione dei principi sui quali si basa il microscopio elettronico.
+[6] Nell'ambito della microscopia elettronica, sono state messe a punto diverse altre tecniche, che consentono prestazioni ancora migliori di quelle dei modelli tradizionali.
+--- 9 A
+   Come funziona il microscopio elettronico?
+   Usa un fascio di elettroni invece della luce.
+   Gli elettroni hanno una lunghezza d'onda molto più corta.
+   Questa lunghezza d'onda più corta permette una risoluzione migliore.
+   Con una risoluzione migliore si vedono dettagli più piccoli.
+   L'ingrandimento maggiore è possibile grazie a questa maggiore risoluzione.
+--- 9 B
+   Come funziona davvero il microscopio elettronico?
+   A differenza del normale, usa elettroni invece della luce.
+   Gli elettroni hanno lunghezze d'onda molto più piccole.
+   Queste tecniche consentono prestazioni ancora migliori di quelle dei modelli tradizionali.
+
+======== 10. Come funziona lo scanner della risonanza magnetica?
+[1] L'imaging a risonanza magnetica, oppure semplicemente RM o RMN, è una tecnica di generazione di immagini usata prevalentemente a scopi diagnostici in campo medico, basata sul principio fisico della risonanza magnetica nucleare.
+[2] Nel 1971 alla Stony Brook University, Paul Lauterbur provò ad applicare gradienti di campo magnetico in tutte e tre le dimensioni e una tecnica di retroproiezione per creare immagini.
+[3] Lauterbur chiamò questo suo metodo "zeugmatografia", un termine che è stato successivamente sostituito da "imaging a risonanza magnetica".
+[4] I progressi effettuati nella tecnologia dei semiconduttori si sono rivelati fondamentali per lo sviluppo della risonanza magnetica nella pratica che, infatti, richiede una grande quantità di potenza computazionale.
+[5] Mansfield e Lauterbur hanno ricevuto il premio Nobel per la fisiologia o la medicina nel 2003 per le loro "scoperte sull'imaging a risonanza magnetica".
+[6] La risonanza magnetica permette un'ottima differenziazione tra la parte corticale e la parte midollare del rene, poiché la prima ha tempi di rilassamento più brevi per T1 e T2.
+[7] Lo studio dei vasi arteriosi renali avviene solitamente dopo somministrazione di mezzo di contrasto a base di gadolinio ed è utilizzato maggiormente per la diagnosi di un'ipertensione nefrovascolare dovuta a una stenosi dell'arteria renale.
+[8] Per realizzare questo tipo di esame è necessario disporre di apparecchiature ad alto campo magnetico con accessori che permettono di monitorare il battito cardiaco e la respirazione in modo da sincronizzare l'acquisizione e ridurre gli artefatti da movimento.
+[9] Le tecniche RM, pur non consentendo di studiare il tessuto osseo, permettono comunque uno studio accurato del midollo osseo; utile in ambito sia oncologico sia traumatologico.
+[10] Quando il field of view nella direzione di codifica di fase dell'immagine acquisita è più piccolo dell'oggetto nello scanner, si ha un fenomeno detto aliasing.
+--- 10 A
+   Come funziona lo scanner della risonanza magnetica?
+   La tecnica si basa sul principio fisico della risonanza magnetica nucleare.
+   Vengono applicati gradienti di campo magnetico in tre dimensioni.
+   La risonanza differenzia la corticale e la midollare del rene.
+--- 10 B
+   Come funziona lo scanner della risonanza magnetica?
+   La tecnica si basa sul principio fisico della risonanza magnetica nucleare.
+   Si applicano gradienti di campo magnetico in tre dimensioni per creare l'immagine.
+   Il computer elabora i dati per differenziare i tessuti con tempi di rilassamento diversi.
+   Le apparecchiature ad alto campo magnetico e i sensori sincronizzano l'acquisizione per ridurre gli errori.
+   La risonanza magnetica crea immagini dettagliate usando campi magnetici e onde radio per analizzare i tessuti interni del corpo.
+
+======== 11. Come funziona una centrale nucleare?
+[1] Una centrale nucleare è un impianto industriale in cui l'energia nucleare viene trasformata in energia termica ed elettrica.
+[2] Generalmente le centrali nucleari operano come centrali elettriche quindi un impianto di questo tipo può essere indicato più precisamente come centrale nucleotermoelettrica o più brevemente come centrale elettronucleare.
+[3] Una centrale nucleare si caratterizza per la presenza di uno o più reattori nucleari, impianti che consentono di scaldare un fluido termovettore attraverso l'energia liberata dalle reazioni nucleari.
+[4] Analogamente alle centrali termoelettriche, in una centrale nucleare il fluido caldo in uscita dal reattore è inviato a un sistema che attraverso un ciclo termodinamico consente la produzione di energia elettrica.
+[5] Tutte le centrali nucleari operative sfruttano nei loro reattori le reazioni di fissione nucleare dell'uranio-235 e del plutonio-239 contenuti nel combustibile composto principalmente da uranio-238.
+[6] Sono ancora in fase sperimentale centrali nucleari che sfruttano in appositi reattori la fusione nucleare tra deuterio e trizio e quelli che consentono la fissione dell'uranio-233 ricavato dal torio-232.
+[7] In questo modo molti dei neutroni che altrimenti andrebbero dispersi partecipano alle reazioni di fissione, consentendo quindi di utilizzare una piccola quantità di materiale fissile per raggiungere la massa critica.
+[8] Il recipiente può essere soggetto a forti stress termici dovuti ai raggi gamma emessi dal nocciolo quindi per proteggersi può essere rivestito all'interno da uno scudo termico.
+[9] L'acqua proveniente dal condensatore quindi non può essere sempre reimmessa direttamente nel bacino idrografico da cui viene prelevata, in quanto provocherebbe l'inquinamento termico dell'area danneggiando l'ecosistema acquatico locale.
+[10] Il plasma di fusione viene quindi trattenuto grazie all'ausilio di campi magnetici di intensità elevatissima, e le alte temperature vengono raggiunte con vari metodi, come l'iniezione di neutri, radioonde e nella prima fase di riscaldamento con correnti indotte.
+--- 11 A
+   Come funziona una centrale nucleare?
+   Un reattore spezza il combustibile liberando una grande quantità di calore.
+   Questo calore scalda un liquido che trasporta il calore verso un sistema.
+   Il liquido caldo fa girare una turbina che genera l'elettricità.
+--- 11 B
+   Come funziona una centrale nucleare?
+   Uno o più reattori nucleari scaldano un fluido termovettore.
+   Il fluido caldo in uscita viene inviato a un sistema termodinamico.
+   Questo sistema produce energia elettrica.
+
+======== 12. Come funziona il freno a disco?
+[1] Il freno a disco è un dispositivo meccanico il cui scopo è rallentare o fermare la rotazione di una ruota e il mezzo a cui essa è vincolata.
+[2] In altre parole la "pinza" del freno è solidale al telaio ed è la sede che ospita le "pastiglie" frenanti.
+[3] Durante la frenata, un meccanismo preme le pastiglie contro il disco generando così una forza d'attrito direttamente proporzionale alla pressione.
+[4] Di conseguenza la ruota riceve una coppia che contrasta la sua rotazione, cioè un'azione frenante.
+[5] I primi esperimenti con freni a disco iniziarono in Inghilterra negli ultimi anni del XIX secolo; i primi freni a disco vennero brevettati da Frederick William Lanchester di Birmingham nel 1902.
+[6] Come spesso avviene il primo impulso alla diffusione dei freni a disco venne dalle competizioni automobilistiche, dove le qualità sopra menzionate costituivano un grande vantaggio competitivo.
+[7] L'unica ad anticipare i tempi fu l'italiana Innocenti con lo scooter Lambretta che, grazie alla Campagnolo, nel 1962 produsse in serie il primo scooter al mondo con freno a disco anteriore.
+[8] Un concetto quasi sparito, quello appunto della modularità, a causa dell'abuso di foratura sulle piste frenanti e all'impiego da parte di molti produttori di acciai inossidabili molto belli a vedersi ma non sempre all'altezza quanto a durata e prestazioni.
+[9] I freni a disco, in campo fisico, sono inoltre soggetti a un fenomeno chiamato Stick-slip, che è dovuto al veloce passaggio dall'attrito statico a quello dinamico, che provoca quei fastidiosi rumori di stridio.
+[10] La pressione di spinta della pinza è generata grazie ad un dispositivo idraulico o, talvolta, meccanico.
+--- 12 A
+   Come funziona il freno a disco?
+   La pinza ospita le pastiglie frenanti.
+   Un dispositivo idraulico o meccanico genera la pressione.
+   Questa pressione spinge le pastiglie contro il disco.
+   L'attrito crea una forza che contrasta la rotazione.
+   Il freno rallenta la ruota creando attrito.
+--- 12 B
+   Che cos'è il freno a disco?
+   È un dispositivo meccanico che rallenta o ferma la rotazione di una ruota.
+   La pinza del freno è solidale al telaio e ospita le pastiglie frenanti.
+   Durante la frenata, il meccanismo preme le pastiglie contro il disco.
+   Di conseguenza la ruota riceve una coppia che contrasta la sua rotazione.
+   La pressione di spinta è generata da un dispositivo idraulico o meccanico.
+
+======== 13. Come funziona un barometro?
+[1] Il barometro è lo strumento di misura della pressione atmosferica.
+[2] Usato nell'ambito della meteorologia per rilevare dati utili per le previsioni del tempo, è di fatto un manometro differenziale, in cui la misura di riferimento è il vuoto assoluto.
+[3] Il primo barometro della storia fu il barometro ad acqua, sviluppato ufficialmente nel 1641 da Giovanni Battista Baliani; tuttavia sembrerebbe che tale strumento, sebbene in versioni più rudimentali, fosse già in utilizzo dai Padri Pellegrini durante le navigazioni verso il Nuovo Mondo.
+[4] Sicuramente lo strumento aveva già una grande diffusione in Europa nella seconda metà del Seicento grazie all'abilità raggiunta dai mastri vetrai.
+[5] Questo barometro oggi è conosciuto con il nome di barometro di Goethe, in quanto ne fu trovato uno nella camera dove morì il grande pensatore tedesco.
+[6] Quando la colonna ha raggiunto un'altezza tale che la pressione esercitata alla base controbilancia perfettamente la pressione atmosferica allora la discesa si interrompe.
+[7] La pressione atmosferica si misura quindi in ettopascal, multiplo del pascal, corrispondente, quanto al valore, al millibar, unità di misura precedentemente accettata a livello internazionale.
+[8] Quando l'elemento sensibile è costituito da un cilindro appiattito in cui è stato praticato il vuoto, si parla di un barometro olosterico.
+[9] Quando il barometro è costituito da un tubo Bourdon a sezione lenticolare, si parla di barometro aneroide.
+[10] Le ampie basi sono corrugate in modo da presentare un'ampia escursione per effetto della pressione atmosferica agente su di esse.
+--- 13 A
+   Come si misura la pressione atmosferica?
+   Il barometro è uno strumento di misura della pressione atmosferica.
+   È un manometro differenziale che usa il vuoto come riferimento.
+   La pressione alla base controbilancia la pressione esterna.
+   Quando le pressioni si eguagliano, la discesa si interrompe.
+   L'elemento sensibile si muove per effetto della pressione atmosferica agente su di esso.
+   La pressione atmosferica è ciò che il barometro misura.
+--- 13 B
+   Come funziona davvero il barometro?
+   È uno strumento che misura la pressione dell'aria che ci circonda.
+   La sua misura di riferimento è il vuoto assoluto.
+   Al centro c'è un elemento sensibile come un tubo flessibile o un cilindro vuoto.
+   L'aria esterna comprime o spinge questo elemento, facendolo deformare.
+   In pratica, il barometro funziona perché l'aria spinge su un elemento vuoto.
+
+======== 14. Come fa un aliscafo a sollevarsi?
+[1] Laliscafo è una particolare imbarcazione che ferma o a bassa velocità è tenuta a galla dalla spinta idrostatica ossia dal dislocamento.
+[2] Quando raggiunge una sufficiente velocità propulso da un motore o da una vela, grazie alla portanza di particolari superfici immerse emerge totalmente, con una conseguente importante riduzione della resistenza di avanzamento.
+[3] In queste condizioni, tale imbarcazione può raggiungere velocità di oltre con moderato dispendio energetico.
+[4] Per un lungo periodo rimase in una fase sperimentale finché negli anni cinquanta cominciò ad operare nelle acque interne degli Stati Uniti.
+[5] L'aliscafo, del modello "PT10", era costruito dalla Supramar, società Svizzera che concesse poi la licenza di costruzione ai Cantieri Navali Rodriquez di Messina.
+[6] Destinato alle rotte Messina-Reggio Calabria e Messina-Napoli, la sua velocità di crociera era di 35 nodi, grazie a due motori da 650 CV ciascuno.
+[7] Man mano che la velocità aumenta, la pressione dell'acqua sotto le ali, unita alla depressione che si forma sopra le stesse, genera una forza di portanza opposta al peso del mezzo.
+[8] Oltre una certa velocità questa forza causa la completa fuoriuscita dello scafo dall'acqua.
+[9] Quando lo scafo risulta del tutto sollevato, la sola resistenza di avanzamento in acqua è quella prodotta dalle ali che lo tengono sollevato, resistenza inferiore a quella che lo stesso avrebbe prodotto a pari velocità nel caso fosse rimasto immerso.
+[10] A causa della difficile tenuta in mare grosso e delle mutate scelte strategiche avvenute dal 1990 in poi, la Marina Militare Italiana ha sostituito i propri aliscafi con mezzi convenzionali, come pattugliatori e corvette.
+--- 14 A
+   Come fa un aliscafo a sollevarsi?
+   Il motore spinge la barca ad una velocità sufficiente.
+   L'acqua sotto le ali è più compressa, mentre sopra è meno densa.
+   Questa differenza di pressione crea una forza verso l'alto.
+   La forza verso l'alto supera il peso dello scafo.
+   Lo scafo si solleva completamente dall'acqua.
+--- 14 B
+   Un aliscafo si solleva perché la sua velocità crea una forza che spinge l'acqua verso l'alto.
+   Prima deve raggiungere una velocità sufficiente grazie al motore o alla vela.
+   Questa velocità fa sì che l'acqua si muova più velocemente sotto le ali che sopra di esse.
+   Così l'aliscafo si solleva completamente dall'acqua.
+
+======== 15. Come funziona una bilancia a due piatti?
+[1] Una bilancia di misura è uno strumento per la misura della massa di un oggetto.
+[2] Nella sua accezione standard, questo tipo di strumento di misura confronta l'oggetto, posizionato in uno dei piatti di misura, e sospeso tramite una leva, con una massa di riferimento o combinazione di masse nel piatto opposto.
+[3] Per pesare un oggetto nel piatto di misura, una serie di pesi standard viene aggiunta al piatto di riferimento finché il braccio si trova il più possibile vicino alla sua posizione di equilibrio meccanico.
+[4] Tale cursore consente la correzione della massa di riferimento in modo molto più preciso.
+[5] La struttura originale di una bilancia consiste in un braccio con un fulcro al centro.
+[6] Per determinare la massa di un oggetto, si posizionano in un piatto una serie di pesi di riferimento, e nell'altro piatto il peso incognito.
+[7] L'interferenza di questo peso nel sistema di misura consente la determinazione dell'ulteriore massa necessaria al perfetto equilibrio del braccio.
+[8] Ciò consente la trasmissione di una forza inferiore e l'utilizzo di un braccio ragionevolmente più piccolo.
+[9] Il piatto di misura è racchiuso in un recipiente trasparente fornito di aperture, dove la polvere non possa entrare e fare in modo che le correnti d'aria della stanza non falsino il delicato meccanismo e quindi la misura.
+[10] Le bilance da supermercato misurano la forza peso perché si basano sulla misurazione della deformazione di cristalli sottoposti a accorciamento quindi effettuano una misura indiretta della massa.
+--- 15 A
+   Come funziona una bilancia a due piatti?
+   È uno strumento che confronta due pesi per trovare l'equilibrio.
+   Il braccio ha un fulcro al centro.
+   Si pone l'oggetto incognito in un piatto e i pesi nell'altro.
+   Si aggiungono pesi standard al piatto di riferimento finché il braccio si avvicina all'equilibrio.
+   Il cursore permette una correzione più precisa della massa di riferimento.
+   Si aggiungono pesi standard al piatto di riferimento.
+--- 15 B
+   Una bilancia a due piatti funziona confrontando l'oggetto con dei pesi fino a farla fermare perfettamente in equilibrio.
+   La sua struttura base è un braccio che gira su un punto centrale chiamato fulcro.
+   Si mette il peso incognito in un piatto e i pesi nell'altro.
+   Si continua ad aggiungere pesi di riferimento finché il braccio non si ferma quasi esattamente al centro.
+   Se serve maggiore precisione, si usa un cursore per aggiustare la massa di riferimento.
+   Quando i pesi e il cursore sono regolati, il braccio è in equilibrio.
+
+======== 16. Come funziona la catapulta?
+[1] La catapulta indica genericamente un tipo di macchina da assedio che sfrutta un braccio per scagliare con tiro curvo grosse pietre di cento, duecento e più chili, proiettili di metallo o dardi e frecce.
+[2] Il nome deriva dal greco "kata pelta", ovvero "attraverso lo scudo": il pelta è il piccolo scudo di legno e cuoio dei peltasti, schermagliatori greci.
+[3] Originariamente i greci chiamavano "catapulta" le baliste che lanciavano dardi invece che pietre ma presso i romani e macedoni il termine assunse il significato moderno.
+[4] Anche se oggi questo termine sta ad indicare un insieme di armi, nel gergo popolare con "catapulta" ci si riferisce alla versione romana, il cui nome specifico è onagro.
+[5] Le prime catapulte della storia sono le baliste che appaiono nel mondo greco verso la fine dell'epoca classica; tra i primi ad adottarle furono Dionisio di Siracusa e Onomarco di Foci.
+[6] Le catapulte aumentarono potenza e gittata nel periodo ellenistico, soprattutto grazie all'introduzione delle catapulte a torsione e al loro perfezionamento.
+[7] L'immagine tipica di catapulta è quella dell'onagro e quindi costituita da due montanti verticali, disposto orizzontalmente un fascio di materiale elastico, in mezzo alla quale viene piazzata l'estremità di un braccio di legno.
+[8] Quando si libera il braccio, esso, ritornando con forza per mezzo del fascio elastico, scaglia il proiettile, il quale abbandona la cucchiara descrivendo una traiettoria parabolica.
+[9] Un principio utilizzato spesso nelle catapulte medioevali grazie alla sua semplicità di realizzazione.
+--- 16 A
+   La catapulta è una macchina che usa un braccio e un materiale elastico per lanciare oggetti pesanti.
+   Il braccio di legno viene fissato in mezzo a un fascio elastico come una corda o una pelle.
+   Il braccio, tornando alla posizione iniziale, colpisce il proiettile e lo scaglia verso l'alto.
+   Il proiettile esce dalla parte curva del braccio e vola in una traiettoria parabolica.
+   Così si scaglia il proiettile con un tiro curvo potente.
+--- 16 B
+   Come funziona la catapulta?
+   La macchina ha un braccio di legno fissato a un fascio elastico.
+   Il fascio elastico tiene fermo il braccio di legno.
+   La catapulta è l'immagine tipica dell'onagro antico.
+
+======== 17. Come funziona una pala eolica?
+[1] Un generatore eolico è una struttura o una macchina elettro-meccanica costruita per sfruttare/trasformare l'energia cinetica del vento in energia elettrica attraverso l'utilizzo di pale.
+[2] Un insieme di turbine eoliche raggruppate in un unico luogo è detto parco eolico.
+[3] Le prime turbine eoliche sono state costruite verso la fine del diciannovesimo secolo dal professor James Blyth in Scozia, Charles F. Bush a Cleveland, Ohio e Poul la Cour in Danimarca.
+[4] La turbina eolica di Cour dal 1896 diventò la fonte di energia elettrica per il villaggio di Aaskov.
+[5] Dal 1908 erano presenti 72 generatori eolici in Danimarca, che producevano dai 5 fino a 25 kW.
+[6] Controllo di stallo: le pale sono costruite “svergolate”, in modo che a velocità elevate del vento lo stallo inizi a partire dalla punta delle pale e propagandosi verso il centro.
+[7] Controllo di imbardata passivo: il sistema è dimensionato in modo da abbandonare automaticamente l'assetto frontale, oltre una certa spinta del vento.
+[8] I materiali utilizzati sono frequentemente di tipo metallico che garantiscono la massima robustezza a stress interni meccanici dovuti alle sollecitazioni esterne durante il funzionamento dell'aerogeneratore.
+[9] La sostanziale differenza rispetto alle turbine ad asse orizzontale è la forte variazione di coppia sulle pale durante la rotazione, che provoca una grande fatica rischiando di spezzarle.
+[10] Col tempo, tuttavia, si sono trovati dei rimedi verso questi difetti impiegando materiali compositi e modificando la forma delle turbine in versioni elicoidali, permettendo di distribuire meglio le forze.
+--- 17 A
+   Una pala eolica trasforma l'energia del vento in elettricità.
+   Il vento esercita una forza fisica che spinge le pale.
+   Il generatore elettrico trasforma il movimento meccanico in energia elettrica.
+   Il generatore eolico trasforma l'energia del vento in elettricità.
+   Una macchina elettro-meccanica trasforma l'energia del vento.
+--- 17 B
+   Come funziona una pala eolica?
+   Il vento spinge le pale che girano.
+   Il generatore trasforma la rotazione in elettricità.
+   Le pale sono progettate per resistere alle forze del vento.
+
+======== 18. Come funziona un sestante?
+[1] Il sestante è uno strumento utilizzato per misurare l'angolo di elevazione di un oggetto celeste sopra l'orizzonte.
+[2] Tecnicamente la misura si effettua facendo allineare l'oggetto con l'orizzonte.
+[3] La scala di un sestante è di 60°, pari ad 1/6 di circonferenza, mentre un ottante dispone di una scala pari ad 1/8 di circonferenza, o 45°.
+[4] Questo dispositivo fu utilizzato fino al 1767, anno in cui fu pubblicata la prima edizione dell'almanacco nautico, carta sulla quale erano riportate le distanze lunari, che consentivano ai navigatori dell'epoca di individuare la data in relazione all'angolo tra il sole e la luna.
+[5] Il sestante sfrutta il principio della doppia riflessione: se un raggio luminoso subisce una doppia riflessione sullo stesso piano, l'angolo di deviazione è il doppio dell'angolo formato dalle superfici riflettenti.
+[6] La scala del sestante è di 60° reali ma è graduata in maniera doppia in modo da leggere direttamente il doppio dell'angolo formato dai due specchi.
+[7] Rispetto all'astrolabio il sestante ha il vantaggio che è possibile traguardare un oggetto rispetto all'orizzonte, piuttosto che in relazione allo strumento, consentendo una misura più precisa.
+[8] Questo avviene in quanto la collimazione dei due punti avviene tramite la riflessione di due specchi che sottraggono il moto causato dalla nave.
+[9] È ovvio che, in entrambi i tipi, uno specchio di dimensioni più grandi consente un maggior campo visuale e di conseguenza una ricerca più agevole dell'oggetto celeste.
+[10] Quando l'orizzonte non è visibile si utilizza un orizzonte artificiale: nel caso di nebbia, di notti senza luna, quando si osserva attraverso una finestra o quando l'orizzonte è nascosto dietro alberi o edifici.
+--- 18 A
+   Come funziona davvero un sestante per misurare l'angolo di un oggetto celeste?
+   Misura l'elevazione dell'oggetto sopra l'orizzonte allineando i due punti.
+   La doppia riflessione devia il raggio in modo preciso e stabile.
+   L'allineamento visivo è molto più preciso rispetto agli strumenti precedenti.
+   Infine, l'osservatore ottiene così la misura esatta dell'elevazione celeste.
+--- 18 B
+   Come si misura l'angolo di un oggetto celeste sopra l'orizzonte?
+   Il sestante sfrutta il principio della doppia riflessione per deviare la luce.
+   I due specchi allineati sottraggono il moto della nave.
+   L'angolo di deviazione è il doppio dell'angolo formato dai due specchi.
+   La scala è graduata in modo da leggere direttamente questo doppio angolo.
+   La doppia riflessione misura l'angolo dell'oggetto celeste.
+
+======== 19. Come funziona un orologio atomico?
+[1] L'orologio atomico è un tipo di orologio in cui la base del tempo è determinata dalla frequenza di risonanza di un atomo.
+[2] I primi orologi atomici erano semplici maser, integrati da opportuni sistemi di rilevamento.
+[3] Al giorno d'oggi i migliori orologi per la determinazione del tempo standard si basano su princìpi fisici più complessi implicanti l'uso di atomi freddi e fontane di atomi.
+[4] Gli istituti di metrologia mantengono il tempo standard con una accuratezza di 1 nanosecondo al giorno, e una precisione pari a quella della frequenza del trasmettitore radio utilizzato per "pompare" il maser.
+[5] Su questa base viene mantenuta una scala del tempo stabile e continua: il Tempo atomico internazionale.
+[6] Solitamente è usato il cesio, perché questo elemento è stato alla base della definizione del secondo per un lungo periodo della seconda metà del XX secolo.
+[7] Il trasmettitore riempie la cavità con onde stazionarie; quando la frequenza coincide con la frequenza atomica, gli elettroni atomici assorbono le onde radio e saltano al livello energetico superiore.
+[8] Una fotocellula rileva quindi la variazione e un circuito corregge la frequenza per riportare l'intensità luminosa al suo valore massimo.
+[9] Quando il sistema viene acceso è necessario un certo tempo affinché vada a regime e dia segnali di orario affidabili.
+[10] L'orologio a singolo ione ha una bassa stabilità nel breve periodo poiché lo ione è soggetto a continue vibrazioni dovute alla temperatura.
+--- 19 A
+   Come si misura il tempo con gli atomi?
+   La base è la frequenza di risonanza di un atomo.
+   Le onde radio riempiono una cavità con onde stazionarie.
+   Gli elettroni assorbono queste onde e saltano a un livello superiore.
+   Una fotocellula rileva la variazione e un circuito corregge la frequenza.
+   Il sistema mantiene così una scala del tempo stabile e continua.
+   L'orologio atomico a singolo ione ha una bassa stabilità.
+--- 19 B
+   Che cos'è un orologio atomico?
+   Misura il tempo contando quanto tempo impiega un atomo per assorbire una specifica onda radio.
+   La base del tempo è la frequenza di risonanza di un atomo.
+   Questa frequenza viene creata da onde radio che riempiono una cavità con onde stazionarie.
+   Quando la frequenza delle onde radio coincide con quella atomica, gli elettroni assorbono l'energia e salgono a un livello superiore.
+   Un sistema rileva questa variazione e corregge la frequenza per mantenere l'intensità luminosa al massimo.
+   Il risultato è un segnale orario stabile e affidabile.
+
+======== 20. Come funziona un trasformatore elettrico?
+[1] Il trasformatore è una macchina elettrica statica, funzionante in corrente alternata e basata sul fenomeno dell'induzione elettromagnetica.
+[2] Esistono vari tipi di trasformatori, generalmente adatti per modificare i valori di tensione tra l'ingresso e l'uscita, conservando la potenza elettrica.
+[3] Nel trasferimento di energia elettrica, tendono a separare il circuito elettrico di ingresso da quello di uscita, tramite il tipico accoppiamento induttivo.
+[4] Un trasformatore a corrente elettrica nell'avvolgimento primario genera un flusso magnetico variabile nel nucleo del trasformatore e di conseguenza un campo magnetico variabile attraverso l'avvolgimento primario.
+[5] Il trasformatore è una macchina in grado di operare esclusivamente in corrente alternata, perché sfrutta i principi dell'elettromagnetismo legati ai flussi variabili.
+[6] Quando sul primario viene applicata una tensione elettrica alternata sinusoidale, per effetto dell'induzione magnetica si crea nel nucleo un flusso magnetico con andamento sinusoidale.
+[7] Se l'avvolgimento secondario è collegato a un carico che consenta alla corrente di fluire, dell'energia elettrica viene trasferita dal circuito primario al circuito secondario.
+[8] Quando la potenza è poi riapplicata, il campo residuo provocherà un'elevata corrente di irruzione fino a quando l'effetto del magnetismo rimanente non sia ridotto, normalmente dopo pochi cicli della corrente alternata applicata.
+[9] Quando il circuito secondario assorbe troppa corrente, le forze elettromagnetiche provocano l'allargamento del traferro, da cui ne deriva una diminuzione del flusso e quindi la diminuzione della tensione indotta.
+[10] Si ha quando non ci sono carichi alimentati dal circuito secondario, quindi e quindi è nulla anche mentre circola solo corrente nella prima parte del circuito primario quindi.
+--- 20 A
+   Un trasformatore è una macchina che usa la corrente alternata per cambiare la tensione.
+   La corrente alternata applicata all'avvolgimento primario crea un campo magnetico che varia nel tempo.
+   Questo campo magnetico variabile si propaga nel nucleo e attraversa anche l'avvolgimento secondario.
+   L'avvolgimento secondario, attraversato dal campo magnetico variabile, genera una nuova corrente elettrica.
+   Questa nuova corrente alimenta il carico collegato all'uscita, modificando così il valore della tensione.
+   In questo modo il trasformatore trasferisce l'energia dal circuito di ingresso a quello di uscita.
+   Così la macchina cambia la tensione mantenendo costante la potenza elettrica.
+--- 20 B
+   Come funziona un trasformatore elettrico?
+   È una macchina statica che usa l'induzione elettromagnetica.
+   Modifica la tensione tra ingresso e uscita, mantenendo la potenza.
+   Applica una tensione alternata all'avvolgimento primario.
+   Questo crea un campo magnetico variabile nel nucleo.
+   L'energia elettrica viene così trasferita dal circuito di ingresso a quello di uscita.
+
+======== 21. Come funziona un igrometro?
+[1] L'igrometro è uno strumento che misura l'umidità relativa dell'aria, ovvero il rapporto tra l'umidità assoluta, definita come la quantità di vapore acqueo presente nell'atmosfera in un dato istante, e l'umidità di saturazione, cioè la quantità massima di vapore acqueo che può essere presente ad una data temperatura e pressione.
+[2] Entrambe si esprimono in termini di peso del vapore acqueo per unità di peso di aria secca e sono quindi adimensionali.
+[3] Mentre l'umidità relativa, anch'essa adimensionale, si esprime in percentuale come rapporto tra le due umidità assolute.
+[4] Uno strumento analogo, l'igrografo, misura la variazione dell'umidità in un dato intervallo di tempo.
+[5] Si compone essenzialmente di un igrometro associato ad un registratore, sia esso meccanico o elettronico.
+[6] La variazione è opportunamente amplificata da un sistema di leve meccaniche e poi è registrata in modo meccanico, grazie ad una punta scrivente ed un congegno ad orologeria, o trasformata in impulsi elettrici poi elaborati con strumenti elettronici.
+[7] Cuore dello strumento è un lungo capello, accuratamente sgrassato ad esempio con etere, montato verticalmente nello strumento per prevenire problemi di accuratezza e stabilità della misura, dovuti ad effetti di sospensione.
+[8] L'estremità superiore è fissata, tramite una pinzetta, ad una vite di taratura che, regolandone la tensione, permette di calibrare lo strumento.
+[9] L'igrometro a bulbo umido, o igrometro di Assman, sfrutta l'abbassamento di temperatura causato dall'evaporazione naturale dell'acqua.
+[10] Le due temperature consentono di misurare l'umidità ambientale relativa tramite un grafico, detto diagramma psicrometrico, che oltre all'umidità relativa può fornire informazioni anche rispetto all'entalpia ed all'umidità assoluta, oppure attraverso specifiche formule.
+--- 21 A
+   Un igrometro misura l'umidità dell'aria confrontando quanto vapore acqueo c'è ora con quanto può contenere l'aria a quella temperatura.
+   L'igrometro confronta l'umidità assoluta attuale con la massima possibile a quella temperatura.
+   Entrambi i valori si esprimono come rapporto di pesi e sono quindi adimensionali.
+   L'umidità relativa viene infine espressa in percentuale dividendo l'umidità assoluta per la saturazione.
+   Per registrare questo dato nel tempo, si usa un igrografo che amplifica la variazione con leve meccaniche o impulsi elettrici.
+   Il cuore dello strumento è un lungo capello sgrassato che, fissato in alto e tarato, permette una misura stabile e precisa.
+   Così lo strumento calcola esattamente quanto vapore può contenere l'aria rispetto a quello presente.
+--- 21 B
+   Come funziona un igrometro?
+   È uno strumento che misura l'umidità relativa dell'aria.
+   Questo rapporto confronta la quantità di vapore acqueo presente con quella massima possibile.
+   L'igrometro a bulbo umido sfrutta l'abbassamento di temperatura causato dall'evaporazione naturale dell'acqua.
+   Le due temperature consentono di misurare l'umidità ambientale relativa tramite un grafico.
+   Così si ottiene un valore preciso dell'umidità presente nell'aria.
+
+======== 22. Come funziona l'ABS dell'auto?
+[1] Il sistema anti bloccaggio, meglio noto con l'acronimo ABS, evoluzione del precedente sistema "anti-slittamento", è un'unità di controllo elettronico o sistema integrato di sicurezza che evita il bloccaggio delle ruote dei veicoli garantendone la guidabilità durante le frenate.
+[2] Da allora lo sviluppo dell'ABS ha portato a una continua diminuzione del peso e del costo di produzione, permettendo la sua adozione su automobili sempre più piccole ed economiche fino ad arrivare anche su moto e scooter.
+[3] Dalla sua immissione sul mercato fino a oggi, l'ABS si è evoluto e diversificato, divenendo un sistema complesso e caratterizzato dai vari produttori.
+[4] Il funzionamento basilare però, fatte le dovute considerazioni, è rimasto lo stesso.
+[5] In più, se l'automobile rallenta eccessivamente a frizione non premuta, il motore potrebbe spegnersi provocando di conseguenza lo spegnimento del servofreno, rendendo la frenata più difficoltosa.
+[6] Quando entra in funzione il sistema ABS il conducente avverte delle vibrazioni provenire dal comando del freno, causate dalla variazione della pressione del fluido nel circuito frenante.
+[7] La spia luminosa dell'ABS si accende all'avvio per effettuare il check del sistema, per poi spegnersi se il check è stato superato con successo.
+[8] Se la spia ABS resta accesa o si accende durante la marcia, allora l'ABS è in avaria: è necessario recarsi in officina per un controllo perché in caso di brusca frenata le ruote potrebbero bloccarsi.
+[9] Un veicolo è capace di girare sterzando le ruote grazie alla forza di attrito radente statico che agisce tra esse e l'asfalto.
+[10] L'accumulo di neve davanti alle ruote durante le frenate senza ABS permette al veicolo una decelerazione maggiore; inoltre il bordo di entrata dell'impronta, strisciando, pulisce la strada portando ad un aumento dell'attrito sviluppato dal resto dell'impronta.
+--- 22 A
+   Come funziona l'ABS dell'auto?
+   È un sistema elettronico che evita il bloccaggio delle ruote durante la frenata.
+   Le vibrazioni al comando del freno indicano che la pressione del fluido varia.
+   Di conseguenza, il veicolo rimane guidabile anche in caso di frenata brusca.
+--- 22 B
+   Come funziona davvero l'ABS per evitare il blocco delle ruote?
+   Il sistema è un'unità elettronica che impedisce il blocco delle ruote durante le frenate.
+   Attiva vibrazioni nel comando del freno variando la pressione del fluido frenante.
+   Le ruote rimangono in movimento così il veicolo rimane guidabile e sterzabile.
+
+======== 23. Come funziona una meridiana?
+[1] La meridiana, detta anche, impropriamente, orologio solare o quadrante solare, è uno strumento di misurazione del tempo basato sul rilevamento della posizione del Sole.
+[2] In senso stretto, con meridiana si deve intendere unicamente l'indicatore del passaggio del Sole a mezzogiorno, anche se nella sua accezione più generale il termine viene utilizzato per indicare, erroneamente, gli orologi solari presenti sui muri degli edifici.
+[3] Il termine "quadrante solare", che caratterizza 'non' le meridiane bensì gli orologi solari, trae la sua origine dal latino quadrans che indicava nel Rinascimento la quarta parte di cerchio sulla quale veniva generalmente tracciato un orologio solare portatile, denominato appunto quadrante.
+[4] Tuttavia, il suo significato è stato generalizzato nel linguaggio popolare, in tempi moderni, divenendo sinonimo di meridiana e orologio solare.
+[5] A differenza dell'orologio solare, la meridiana indica ogni giorno, lungo una linea retta, l'istante in cui il Sole transita sul meridiano del luogo.
+[6] Questo orario differisce dall'orario dell'orologio che portiamo al polso perché quest'ultimo indica l'ora media in vigore nei vari paesi.
+[7] In questi quadranti, quando l'ombra segna le 12, il Sole transita sul meridiano centrale.
+[8] Pertanto per confrontare l'ora indicata da queste meridiane con quella di un orologio da polso è sufficiente apportare solo la correzione dell'equazione del tempo.
+[9] Lo stilo polare è invece posizionato in modo da risultare parallelo all'asse di rotazione terrestre, quindi punta il polo celeste e la sua ombra coincide con la linea oraria in tutta la sua lunghezza.
+[10] Quando il tutto era tenuto in mano in modo che penzolasse verticalmente, un foro nell'anello proiettava un punto luminoso all'interno, dove una scala indicava l'ora.
+--- 23 A
+   Una meridiana misura il tempo rilevando la posizione del Sole nel cielo.
+   Segnala il momento esatto in cui il Sole transita al centro del cielo.
+   In quel punto, l'ombra dello stilo si allinea perfettamente con la linea delle 12.
+   Per confrontarla con un orologio da polso, basta aggiungere una piccola correzione.
+   Questa correzione è nota come equazione del tempo.
+   Così la meridiana ci dice l'ora esatta del giorno.
+--- 23 B
+   Come si misura il tempo con il Sole?
+   La meridiana rileva la posizione del Sole per indicarlo.
+   Questo strumento segnala il passaggio del Sole a mezzogiorno.
+   Questo orario differisce dall'orario dell'orologio da polso.
+   La differenza si risolve con la correzione dell'equazione del tempo.
+   Quando il Sole è al centro, l'ombra segna le 12.
+
+======== 24. Come funziona una pompa idraulica?
+[1] Una pompa è una macchina idraulica che sfrutta organi meccanici in movimento rotatorio o rettilineo alternativo per sollevare o comunque spostare e eventualmente raccogliere materiale fluido.
+[2] Una pompa opera in ambiente chiuso, tra un condotto di aspirazione e uno di mandata.
+[3] Nelle pompe dinamiche il flusso è continuo, mentre nelle volumetriche è discontinuo.
+[4] Si intende normalmente per pompa il dispositivo usato per spostare liquidi, mentre si designa solitamente come compressore il dispositivo destinato allo spostamento di fluidi gassosi.
+[5] La noria, che risale al Medioevo, consente il superamento di prevalenze più alte, limitate solo dalla complessità tecnica della realizzazione della pompa.
+[6] L'avvento del vapore ha perfezionato questo tipo di pompe, ed ha consentito di raggiungere potenze assai più alte.
+[7] Con questa pompa usata come premente si potevano ottenere fino a 20 atmosfere; poteva essere utilizzata anche come aspirante grazie alla disposizione delle valvole.
+[8] Il sifone è fissato su una tavoletta graduata la cui scala ha lo zero a metà: si misurerebbe una pressione uguale a zero quando le altezze delle due branche del mercurio coincidessero fra loro e con lo zero della scala.
+[9] Quindi il dislivello massimo, dal pelo libero, da cui è possibile teoricamente pompare acqua è pari a 10,332 metri.
+[10] Fluido-dinamiche o idrauliche - il pompaggio del fluido avviene per mezzo della dinamicità indotta nel fluido stesso.
+--- 24 A
+   Una pompa è una macchina che usa organi meccanici in movimento per spostare liquidi.
+   Opera in un ambiente chiuso che collega un condotto di aspirazione a uno di mandata.
+   Nelle pompe dinamiche il flusso è continuo, mentre nelle volumetriche è discontinuo.
+   Si intende normalmente per pompa il dispositivo usato per spostare liquidi.
+   Con questa pompa usata come premente si potevano ottenere fino a 20 atmosfere.
+   Il dislivello massimo teorico da cui è possibile pompare acqua è pari a 10,332 metri.
+--- 24 B
+   Come funziona una pompa idraulica?
+   È una macchina che usa organi meccanici in movimento per spostare liquidi.
+   Opera in un circuito chiuso tra aspirazione e mandata.
+   Il movimento meccanico crea la dinamicità necessaria per spostare il fluido.
+   Questo spostamento avviene tramite la dinamicità indotta nel fluido stesso.
+
+======== 25. Come funziona un anemometro?
+[1] Lanemometro è uno strumento di misura utilizzato in meteorologia per la misurazione della velocità o pressione del vento.
+[2] Il primo anemometro fu inventato da Leon Battista Alberti nel 1450; era costituito da una tavoletta mobile, la cui inclinazione forniva una misura dell'intensità del vento.
+[3] Intorno al 1500, Leonardo da Vinci costruì un anemoscopio per rilevare la direzione del vento e progettò un anemometro a lamina meccanica per misurarne la velocità.
+[4] Nel 1667 Robert Hooke costruì una propria versione di anemometro.
+[5] Nel 1846 John Thomas Romney Robinson costruì un anemometro formato da coppette e frecce meccaniche.
+--- 25 A
+   Come funziona un anemometro?
+   Il vento spinge le parti meccaniche dello strumento.
+   Queste parti si muovono perché il vento esercita una forza su di esse.
+   Le sue parti si muovono con il vento.
+--- 25 B
+   Come funziona un anemometro per misurare il vento?
+   Il vento spinge direttamente contro le parti mobili dell'apparato.
+   Questa spinta fa inclinare o muovere le lame o le frecce.
+   Il movimento delle lame o delle frecce viene registrato.
+   Il movimento registrato viene convertito in una lettura numerica.
+   Così lo strumento misura la velocità del vento.
+
+======== 26. Come funziona un laser?
+[1] Il laser (acronimo dell'inglese «light amplification by stimulated emission of radiation», in italiano "amplificazione della luce mediante emissione stimolata della radiazione") è un dispositivo optoelettronico in grado di emettere un fascio di luce coerente.
+[2] Il termine si riferisce oltre che al dispositivo anche al fenomeno fisico dell'amplificazione per emissione stimolata di un'onda elettromagnetica.
+[3] Nel 1917 Albert Einstein formulò le basi teoriche del laser e del maser nell'articolo Zur Quantentheorie der Strahlung attraverso una riderivazione delle leggi sulla radiazione di Max Planck.
+[4] Nel 1928 Rudolf W. Ladenburg dimostrò l'esistenza dell'emissione stimolata e dell'assorbimento negativo.
+[5] Nel 1939, Valentin A. Fabrikant predisse l'uso dell'emissione stimolata per amplificare onde corte.
+[6] Questa ultima superficie è l'unica che permette la fuoriuscita del raggio, il quale viene successivamente lavorato e riposizionato attraverso una serie di lenti e specchi per far sì che il raggio risultante abbia la posizione, concentrazione nonché ampiezza desiderate.
+[7] In condizioni di equilibrio N1 è sempre maggiore di N2 e quindi per ottenere prevalenza dell'emissione stimolata è necessario mantenere il sistema lontano dall'equilibrio, attuando l'inversione di popolazione.
+[8] In spettroscopia si ha la possibilità di aumentare notevolmente il cammino ottico e quindi la sensibilità usando una sorgente laser che attraversa il campione con una traiettoria a zig-zag grazie a un sistema di specchi.
+[9] Nel giro di 2 anni al massimo quindi, l'USAF avrebbe dovuto avere a disposizione un'arma laser per aerei da poco più di 1600 libbre.
+[10] La saldatura laser permette inoltre, dati i tempi ridotti di esposizione del materiale all'impulso, di non surriscaldare il metallo con conseguenti vantaggi nello scongiurare deformazioni e dilatazioni dovute al calore.
+--- 26 A
+   Come funziona un laser?
+   Il laser amplifica la luce tramite emissione stimolata.
+   Questo fenomeno si basa sulla capacità dell'onda elettromagnetica di emettere radiazione in modo stimolato.
+   Per ottenere questa emissione stimolata, il sistema deve essere lontano dall'equilibrio.
+   Si crea quindi un'inversione di popolazione per prevalere l'emissione stimolata.
+--- 26 B
+   Come funziona un laser?
+   È un dispositivo che crea un fascio di luce speciale e coerente.
+   La luce ordinata nasce dall'emissione stimolata di onde identiche.
+   Per amplificare questo fenomeno, il sistema deve invertire la popolazione.
+   La luce esce da un solo lato attraverso una superficie speciale.
+   Luce e specchi concentrano il raggio per dare la forma desiderata.
+   Il risultato finale è un fascio potente, ordinato e pronto all'uso.
+
+======== 27. Come funziona la vite di Archimede?
+[1] La vite idraulica di Archimede, detta anche còclea, è un dispositivo elementare usato per sollevare un liquido o un materiale granulare o per sfruttare l'energia cinetica associata alla discesa del fluido lungo tale dispositivo.
+[2] La vite di Archimede è attribuita ad Archimede sulla base delle testimonianze di Diodoro Siculo e di Ateneo di Naucrati.
+[3] Recenti studi indicano però che essa potrebbe essere molto anteriore ad Archimede e che fosse utilizzata per irrigare i giardini pensili di Babilonia.
+[4] Archimede, ad Alessandria d'Egitto per studi, avrebbe così importato in Italia tale strumento già conosciuto in area medio-orientale; la testimonianza di Ateneo potrebbe supportare questa teoria.
+[5] L'uso più comune che se ne fa è come macchina operatrice per sollevare liquidi o materiali granulari, ma anche fanghi.
+[6] Attraverso la rotazione della vite si raccoglie una certa quantità di materiale che per ogni giro avanza di una distanza pari al passo della vite finché arrivata in cima non viene scaricata in un serbatoio di immagazzinamento.
+[7] Poiché la capacità di sollevamento è limitata dalla lunghezza del dispositivo, spesso vengono utilizzate più viti che lavorano in serie sollevando l'acqua su livelli successivi.
+[8] Il contatto tra la vite ed il tubo non deve necessariamente essere a tenuta stagna, poiché la quantità di acqua sollevata ad ogni giro è elevata rispetto alle possibili perdite.
+[9] Ciò consente a questa tipologia di turbine di operare senza necessità di essere intubate, ma utilizzando ad esempio corsi d’acqua a pelo libero.
+--- 27 A
+   Come funziona la vite di Archimede?
+   La vite ruota per raccogliere il materiale.
+   Il materiale si sposta verso l'alto grazie al passo della vite.
+   Più giri si fanno, più l'acqua sale fino alla cima.
+   L'acqua raggiunge la cima e viene scaricata in un serbatoio.
+--- 27 B
+   La vite di Archimede ruota e intrappola il materiale.
+   Con ogni giro avanza di una distanza pari al passo.
+   Questo movimento continuo sposta il materiale verso l'alto.
+   Arrivato in cima, il materiale viene scaricato in un serbatoio.
+   Per raggiungere altezze maggiori si usano più viti in serie.
+   Queste lavorano in serie sollevando il liquido su livelli successivi.
+   Il contatto tra vite e tubo non deve necessariamente essere a tenuta stagna.
+   Questo permette a queste turbine di operare senza bisogno di essere intubate.
+
+======== 28. Come funziona la dialisi?
+[1] L'emodialisi, o dialisi extrarenale, è una terapia fisica sostitutiva della funzionalità renale somministrata a soggetti nei quali essa è criticamente ridotta, condizione che rappresenta lo stadio più grave dell'insufficienza renale.
+[2] Nell'emodialisi le prime due funzioni vengono svolte sottoponendo il sangue del paziente al principio fisico della dialisi.
+[3] Il filtro consente, oltre alla rimozione di sostanze, anche il reintegro di radicali alcalini, quindi il riequilibrio acido-base.
+[4] All'inizio della seduta dialitica il paziente viene connesso all'apparecchio per emodialisi, quindi gli viene iniettata una dose di eparina che evita che il sangue coaguli nel circuito extracoproreo.
+[5] Il punto centrale del trattamento è il filtro dializzatore.
+[6] Per consentire una adeguata depurazione, il flusso sanguigno viene indotto da una pompa con portate tipiche di 250 ÷ 300 ml/min mentre la soluzione dializzante scorre tipicamente a 500 ml/min.
+[7] Lo scambio nel sangue di questi elettroliti avviene per dialisi e la massa scambiata è in relazione al gradiente.
+[8] Ad esempio lo ione potassio è più elevato nel sangue del soggetto nefropatico e quindi viene sottratto; lo ione bicarbonato è invece in difetto quindi viene ceduto.
+[9] Le sostanze tossiche, quali urea, acido urico, creatinina vengono sottratte in ogni momento con il massimo gradiente poiché il liquido dializzante ne è totalmente privo.
+[10] Successivamente l'evoluzione tecnica ha consentito la produzione di dispositivi di maggiore capacità depurativa, poiché dotati di pompe che comunque mantenevano la caratteristica di essere facilmente trasportabili ed utilizzabili in situazioni critiche.
+--- 28 A
+   Come funziona la dialisi?
+   Il filtro dializzatore è il cuore del trattamento.
+   Il sangue viene connesso all'apparecchio e iniettata eparina per evitare la coagulazione.
+   Nessuna informazione specifica sullo scambio di elettroliti o sui gradienti di concentrazione.
+--- 28 B
+   La dialisi è una terapia che sostituisce i reni malati pulendo il sangue.
+   Il paziente viene connesso a un'apparecchiatura e gli viene iniettata una sostanza per evitare che il sangue coaguli.
+   Questo filtro permette di togliere le sostanze tossiche e di reintegrare ciò che manca per riequilibrare l'acido.
+   Il tutto avviene grazie a delle pompe che muovono il sangue e una soluzione speciale a velocità precise.
+   La dialisi è una terapia che sostituisce i reni malati pulendo il sangue.
+
+======== 29. Come funziona una bomboletta spray?
+[1] La bomboletta spray è un contenitore, in banda stagnata o alluminio, contenente del liquido la cui espulsione avviene grazie ad un gas liquefatto che ha lo scopo di diffondere il contenuto della bomboletta sotto forma di aerosol.
+[2] L'invenzione di questo processo, risalente al 1926, si deve al chimico norvegese Erik Rotheim, che ne vendette il brevetto a una azienda statunitense.
+[3] Nel 1939 Julian Seth Kahn produsse la prima bomboletta spray.
+[4] Una delle prime applicazioni importanti dell'invenzione avvenne durante la seconda guerra mondiale, quando fu approntato uno spray destinato a diffondere insetticida contro gli insetti portatori della malaria.
+[5] Nel 1949 Edward Seymour introdusse per la prima volta nelle bombolette spray della vernice.
+[6] Inizialmente il gas più usato nelle bombolette era il freon ma, dal 1989, in tutto il mondo è stato messo al bando a causa dei danni causati dallo stesso allo strato di ozono dell'atmosfera.
+[7] Per il fatto che contengono gas sotto pressione molto spesso infiammabile, si consiglia cautela sia nell'utilizzo, sia nel trasporto.
+[8] Pressurizzata da gas liquefatto, che le conferiva qualità propellenti, la piccola lattina portatile consentiva ai soldati di difendersi dalle zanzare portatrici della malaria spruzzando all'interno di tende e aeroplani nel Pacifico durante la seconda guerra mondiale.
+[9] Il materiale è sterile quando viene erogato dalla bomboletta spray o dalla pistola.
+[10] L'attuatore viene premuto dall'utente per aprire la valvola; una molla chiude nuovamente la valvola quando viene rilasciata.
+--- 29 A
+   La bomboletta è un contenitore pieno di liquido e di gas liquefatto sotto pressione.
+   Quando si preme il pulsante, una molla apre la valvola che permette il gas di uscire.
+   Un gas liquefatto serve a diffondere il contenuto.
+   Questo gas trasforma il liquido sotto forma di aerosol.
+   Il materiale rimane sterile quando viene erogato.
+--- 29 B
+   Come funziona una bomboletta spray?
+   È un contenitore con liquido e gas liquefatto sotto pressione.
+   Questo gas funge da propellente per espellere il contenuto.
+   La bomboletta spruzza il liquido grazie a un gas compresso all'interno.
+
+======== 30. Come fa un aliante a volare senza motore?
+[1] L'aliante è un'aerodina, cioè un aeromobile più pesante dell'aria, che si sostiene in volo grazie alla reazione dinamica dell'aria contro le superfici alari e il cui volo libero non dipende da un motore.
+[2] Alcuni alianti, noti come motoalianti sono utilizzati per il volo libero, ma hanno dei motori che possono, in alcuni casi, essere utilizzati per il decollo o per estendere il volo.
+[3] Gli alianti vengono usati principalmente a scopo sportivo, ma hanno avuto anche utilizzi militari e per la ricerca scientifica.
+[4] Questi accorgimenti progettuali consentono di ottenere i più alti valori di efficienza aerodinamica tra gli aeromobili e di veleggiare per lunghe distanze e alte velocità, pur con piccole perdite di quota.
+[5] Questi ultimi, infatti, hanno una modesta efficienza aerodinamica e non sono quindi in grado di effettuare lunghi voli liberi.
+[6] Nell'Ottocento gli alianti vennero progettati e costruiti per studiare i problemi del volo dei mezzi più pesanti dell'aria.
+[7] L'aliante di Chanute fu preso a modello dai fratelli Wright per la realizzazione del loro aeroplano a motore.
+[8] Oltre all'elemento strategico della sorpresa dovuto al volo silenzioso, l'utilizzo dell'aliante consentiva di sbarcare una squadra compatta e già equipaggiata pronta a entrare in combattimento.
+[9] Quando gli alianti non si trovano in spirale o in altre fasi particolari del volo, effettuano generalmente planate rettilinee verso un'altra ascensione o un punto determinato.
+[10] Queste superfici, generalmente perpendicolari al flusso dell'aria sulle ali, spuntano solo sul dorso dell'ala o su entrambe le parti, quando viene azionata la rispettiva leva e tendono a ritrarsi quando il pilota non esercita più alcuna azione su di essa.
+--- 30 A
+   Un aliante è un aeromobile più pesante dell'aria che non ha motore.
+   Si sostiene in volo grazie alla reazione dinamica dell'aria contro le sue ali.
+   Questa reazione permette all'aliante di rimanere sospeso senza bisogno di propulsione.
+   Sfruttando queste correnti, l'aliante vola liberamente senza alcun motore.
+   Così l'aria che si muove contro le ali crea la forza che lo tiene in aria.
+--- 30 B
+   Come fa un aliante a volare senza motore?
+   È un aeromobile più pesante dell'aria che non ha bisogno di un motore.
+   Si sostiene in volo grazie alla reazione dinamica dell'aria contro le sue ali.
+   Le ali creano una spinta verso l'alto.
+   L'aliante vola perché è più pesante dell'aria ma si sostiene con l'aria.

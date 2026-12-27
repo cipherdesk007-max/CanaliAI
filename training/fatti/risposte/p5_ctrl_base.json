@@ -1,0 +1,2407 @@
+{
+"Come funziona una bilancia a due piatti?": {
+"righe": [
+"Una bilancia a due piatti funziona confrontando l'oggetto con dei pesi fino a farla fermare perfettamente in equilibrio.",
+"La sua struttura base è un braccio che gira su un punto centrale chiamato fulcro.",
+"Si mette il peso incognito in un piatto e i pesi nell'altro.",
+"Si continua ad aggiungere pesi di riferimento finché il braccio non si ferma quasi esattamente al centro.",
+"Se serve maggiore precisione, si usa un cursore per aggiustare la massa di riferimento.",
+"Quando i pesi e il cursore sono regolati, il braccio è in equilibrio."
+],
+"dubbi": [
+[
+"Una bilancia a due piatti funziona confrontando l'oggetto con dei pesi fino a farla fermare perfettamente in equilibrio.",
+"la fonte è assente, quindi non è possibile verificare se la frase è corretta o meno"
+],
+[
+"Quando i pesi e il cursore sono regolati, il braccio è in equilibrio.",
+"la fonte non dice questo"
+]
+],
+"bocciate": [
+[
+"Una bilancia a due piatti funziona confrontando l'oggetto con dei pesi fino a farla fermare perfettamente in equilibrio.",
+"la fonte è assente, quindi non è possibile verificare se la frase è corretta o meno"
+],
+[
+"Per misurare l'oggetto, si mette il peso incognito in un piatto e si aggiungono dei pesi di riferimento nell'altro.",
+"la fonte inverte i piatti: pesi di riferimento in un piatto e peso incognito nell'altro, mentre la frase li colloca in ordine opposto"
+],
+[
+"Quando i pesi e il cursore sono regolati, il braccio è in equilibrio e si sa la massa dell'oggetto.",
+"la frase conclude che si sa la massa dell'oggetto, mentre la fonte spiega che l'interferenza dei pesi consente solo la determinazione della massa aggiuntiva nec"
+]
+],
+"note": [
+"riscritta: Per misurare l'oggetto, si mette il peso incognito in un piatto e si aggiungono dei pesi di riferimento nell'altro. -> Si mette il peso incognito in un piatto e i pesi nell'altro. [SI]",
+"riscritta: Quando i pesi e il cursore sono regolati, il braccio è in equilibrio e si sa la massa dell'oggetto. -> Quando i pesi e il cursore sono regolati, il braccio è in equilibrio. [la fonte non dice questo]"
+]
+},
+"Come funziona un telescopio riflettore?": {
+"righe": [
+"Come funziona un telescopio riflettore per vedere le stelle lontane?",
+"Raccoglie la luce usando uno specchio concavo che concentra i raggi nel fuoco.",
+"La luce riflessa dallo specchio segue un percorso lungo all'interno del tubo ottico.",
+"Lo specchio primario è forato al centro per permettere l'osservazione diretta della sorgente.",
+"Alla fine del percorso della luce si trovano gli strumenti per osservare o fotografare l'oggetto.",
+"Grazie a questa tecnologia si possono costruire telescopi enormi con specchi di grandi dimensioni."
+],
+"dubbi": [],
+"bocciate": [
+[
+"Questo specchio è fatto di un vetro speciale resistente alle variazioni di temperatura.",
+"la fonte non specifica che lo specchio sia fatto di vetro speciale resistente alle variazioni di temperatura"
+]
+],
+"note": [
+"riscritta: Questo specchio è fatto di un vetro speciale resistente alle variazioni di temperatura. -> Gli obiettivi a riflessione usano un vetro speciale. [la fonte specifica che gli obiettivi a riflessione utilizzano un vetro speciale definito ottico, non che siano semplicemente \"un vetro speciale\"]",
+"tolta: Gli obiettivi a riflessione usano un vetro speciale."
+]
+},
+"Come funziona un microscopio elettronico?": {
+"righe": [
+"Come funziona davvero il microscopio elettronico?",
+"A differenza del normale, usa elettroni invece della luce.",
+"Gli elettroni hanno lunghezze d'onda molto più piccole.",
+"Queste tecniche consentono prestazioni ancora migliori di quelle dei modelli tradizionali."
+],
+"dubbi": [],
+"bocciate": [
+[
+"Queste onde minuscole permettono di vedere dettagli piccolissimi.",
+"la fonte parla della prima lente elettromagnetica sviluppata nel 1926, non dei dettagli visibili grazie alle onde minuscole"
+],
+[
+"Grazie a questo, otteniamo un ingrandimento enormemente superiore.",
+"la fonte cita lo sviluppo della prima lente nel 1926, non il guadagno di ingrandimento"
+],
+[
+"Possiamo così osservare oggetti invisibili con il microscopio ottico.",
+"la fonte parla di tecniche con prestazioni migliori dei modelli tradizionali, non di oggetti invisibili all'ottico"
+],
+[
+"In pratica, il microscopio elettronico ingrandisce moltissimo grazie agli elettroni.",
+"la fonte parla di tecniche con prestazioni migliori dei modelli tradizionali, non di un ingrandimento dovuto agli elettroni"
+]
+],
+"note": [
+"riscritta: In pratica, il microscopio elettronico ingrandisce moltissimo grazie agli elettroni. -> Queste tecniche consentono prestazioni ancora migliori di quelle dei modelli tradizionali. [SI]",
+"tolta: Possiamo così osservare oggetti invisibili con il microscopio ottico.",
+"tolta: Grazie a questo, otteniamo un ingrandimento enormemente superiore.",
+"tolta: Queste onde minuscole permettono di vedere dettagli piccolissimi."
+]
+},
+"Come funziona lo scanner della risonanza magnetica?": {
+"righe": [
+"Come funziona lo scanner della risonanza magnetica?",
+"La tecnica si basa sul principio fisico della risonanza magnetica nucleare.",
+"Vengono applicati gradienti di campo magnetico in tre dimensioni.",
+"La risonanza differenzia la corticale e la midollare del rene."
+],
+"dubbi": [
+[
+"Vengono applicati gradienti di campo magnetico in tre dimensioni.",
+"la fonte descrive un esperimento specifico del 1971 di Paul Lauterbur, non una regola generale sull'applicazione di gradienti in tre dimensioni"
+]
+],
+"bocciate": [
+[
+"Vengono applicati gradienti di campo magnetico in tre dimensioni.",
+"la fonte descrive un esperimento specifico del 1971 di Paul Lauterbur, non una regola generale sull'applicazione di gradienti in tre dimensioni"
+],
+[
+"Questi metodi permettono di differenziare i tessuti in base ai loro tempi di rilassamento.",
+"la fonte parla del nome \"zeugmatografia\" e del suo sostitutivo, non dei tempi di rilassamento per differenziare i tessuti"
+],
+[
+"L'esame richiede apparecchiature ad alto campo magnetico e monitoraggi per sincronizzare l'acquisizione.",
+"la fonte cita la potenza computazionale necessaria, non l'esistenza di apparecchiature ad alto campo magnetico né il monitoraggio per sincronizzare l'acquisizio"
+],
+[
+"Così lo scanner crea immagini dettagliate sfruttando campi magnetici e onde radio.",
+"la fonte celebra il premio Nobel di Mansfield e Lauterbur nel 2003, non descrive il funzionamento dello scanner tramite campi magnetici e onde radio"
+],
+[
+"Distinguendo così organi e strutture interne in modo accurato.",
+"la fonte cita un esempio specifico sulla differenziazione del rene (corticale e midollare), non una regola generale per distinguere tutti gli organi e le strutt"
+]
+],
+"note": [
+"riscritta: Distinguendo così organi e strutture interne in modo accurato. -> La risonanza differenzia la corticale e la midollare del rene. [SI]",
+"tolta: Così lo scanner crea immagini dettagliate sfruttando campi magnetici e onde radio.",
+"tolta: L'esame richiede apparecchiature ad alto campo magnetico e monitoraggi per sincronizzare l'acquisizione.",
+"tolta: Questi metodi permettono di differenziare i tessuti in base ai loro tempi di rilassamento."
+]
+},
+"Come funziona una dinamo?": {
+"righe": [
+"Una dinamo trasforma il movimento meccanico in corrente elettrica.",
+"Un campo magnetico fa ruotare una spira all'interno di sé.",
+"La rotazione cambia la direzione del campo rispetto alla spira.",
+"Questo cambiamento induce una corrente elettrica nella spira stessa.",
+"La macchina mantiene il movimento continuo per generare corrente.",
+"La corrente risultante è continua perché il movimento non si ferma.",
+"Così la dinamo trasforma il lavoro meccanico in energia elettrica."
+],
+"dubbi": [
+[
+"Una dinamo trasforma il movimento meccanico in corrente elettrica.",
+"la fonte è assente, quindi non è possibile verificare se la frase è corretta o meno"
+]
+],
+"bocciate": [
+[
+"Una dinamo trasforma il movimento meccanico in corrente elettrica.",
+"la fonte è assente, quindi non è possibile verificare se la frase è corretta o meno"
+]
+],
+"note": []
+},
+"Come funziona un trasformatore elettrico?": {
+"righe": [
+"Un trasformatore è una macchina che usa la corrente alternata per cambiare la tensione.",
+"La corrente alternata applicata all'avvolgimento primario crea un campo magnetico che varia nel tempo.",
+"Questo campo magnetico variabile si propaga nel nucleo e attraversa anche l'avvolgimento secondario.",
+"L'avvolgimento secondario, attraversato dal campo magnetico variabile, genera una nuova corrente elettrica.",
+"Questa nuova corrente alimenta il carico collegato all'uscita, modificando così il valore della tensione.",
+"In questo modo il trasformatore trasferisce l'energia dal circuito di ingresso a quello di uscita.",
+"Così la macchina cambia la tensione mantenendo costante la potenza elettrica."
+],
+"dubbi": [],
+"bocciate": [],
+"note": []
+},
+"Come funziona un tubo al neon?": {
+"righe": [
+"Come funziona un tubo al neon?",
+"La lampada contiene gas neon a bassa pressione dentro un bulbo di vetro.",
+"Applicando corrente alternata, gli elettrodi invertano spesso la direzione.",
+"Sono impiegate più per funzioni di segnalazione che di illuminazione."
+],
+"dubbi": [
+[
+"Applicando corrente alternata, gli elettrodi invertano spesso la direzione.",
+"la fonte non menziona che gli elettrodi invertano la direzione"
+],
+[
+"Sono impiegate più per funzioni di segnalazione che di illuminazione.",
+"la fonte non menziona le funzioni di segnalazione né di illuminazione"
+]
+],
+"bocciate": [
+[
+"Applicando corrente alternata, gli elettrodi invertano spesso la direzione.",
+"la fonte non menziona che gli elettrodi invertano la direzione"
+],
+[
+"Questa inversione frequente fa sì che entrambi gli elettrodi sembrino emettere luce.",
+"la fonte non afferma che l'inversione frequente faccia emettere luce"
+],
+[
+"La scarica elettrica attraverso il gas genera una luce arancione di debole intensità.",
+"la fonte non dice che la scarica elettrica genera luce arancione"
+],
+[
+"Le lampade al neon propriamente dette sono trasparenti e usate per segnali luminosi.",
+"la fonte non specifica che le lampade al neon sono trasparenti"
+],
+[
+"Un tubo al neon produce luce quando una scarica elettrica attraversa il gas.",
+"la fonte non spiega come funziona un tubo al neon né menziona la scarica elettrica"
+]
+],
+"note": [
+"riscritta: Un tubo al neon produce luce quando una scarica elettrica attraversa il gas. -> Sono impiegate più per funzioni di segnalazione che di illuminazione. [la fonte non menziona le funzioni di segnalazione né di illuminazione]",
+"tolta: Le lampade al neon propriamente dette sono trasparenti e usate per segnali luminosi.",
+"tolta: La scarica elettrica attraverso il gas genera una luce arancione di debole intensità.",
+"tolta: Questa inversione frequente fa sì che entrambi gli elettrodi sembrino emettere luce."
+]
+},
+"Come funziona un laser?": {
+"righe": [
+"Come funziona un laser?",
+"È un dispositivo che crea un fascio di luce speciale e coerente.",
+"La luce ordinata nasce dall'emissione stimolata di onde identiche.",
+"Per amplificare questo fenomeno, il sistema deve invertire la popolazione.",
+"La luce esce da un solo lato attraverso una superficie speciale.",
+"Luce e specchi concentrano il raggio per dare la forma desiderata.",
+"Il risultato finale è un fascio potente, ordinato e pronto all'uso."
+],
+"dubbi": [
+[
+"Il risultato finale è un fascio potente, ordinato e pronto all'uso.",
+"la fonte non dice questo"
+]
+],
+"bocciate": [
+[
+"Il risultato finale è un fascio potente, ordinato e pronto all'uso.",
+"la fonte non dice questo"
+]
+],
+"note": []
+},
+"Come funziona un contatore Geiger?": {
+"righe": [
+"Come funziona un contatore Geiger per misurare le radiazioni?",
+"Il suo cuore è un tubo sottile pieno di gas a bassa pressione.",
+"Un filo metallico centrale trasporta gli elettroni liberati dalle radiazioni.",
+"Le radiazioni alfa non passano, quindi si usano finestre di mica sottili.",
+"Quando una radiazione colpisce il gas, crea coppie di ioni ed elettroni.",
+"Così il contatore trasforma ogni passaggio di radiazione in un segnale elettrico."
+],
+"dubbi": [
+[
+"Così il contatore trasforma ogni passaggio di radiazione in un segnale elettrico.",
+"la fonte definisce il contatore come uno strumento di misura delle radiazioni ionizzanti senza descrivere il processo di trasformazione in segnale elettrico"
+]
+],
+"bocciate": [
+[
+"Gli elettroni liberi vengono attratti dal filo centrale generando corrente.",
+"la fonte non menziona l'attrazione degli elettroni verso il filo centrale né la generazione di corrente"
+],
+[
+"Così il contatore trasforma ogni passaggio di radiazione in un segnale elettrico.",
+"la fonte definisce il contatore come uno strumento di misura delle radiazioni ionizzanti senza descrivere il processo di trasformazione in segnale elettrico"
+]
+],
+"note": [
+"tolta: Gli elettroni liberi vengono attratti dal filo centrale generando corrente."
+]
+},
+"Come funziona una bomboletta spray?": {
+"righe": [
+"La bomboletta è un contenitore pieno di liquido e di gas liquefatto sotto pressione.",
+"Quando si preme il pulsante, una molla apre la valvola che permette il gas di uscire.",
+"Un gas liquefatto serve a diffondere il contenuto.",
+"Questo gas trasforma il liquido sotto forma di aerosol.",
+"Il materiale rimane sterile quando viene erogato."
+],
+"dubbi": [],
+"bocciate": [
+[
+"Il gas in espansione spinge il liquido contenuto verso l'esterno.",
+"la fonte non menziona che il gas spinge il liquido verso l'esterno"
+],
+[
+"Il gas trasformato in aerosol diffonde il liquido sotto forma di spruzzo.",
+"la fonte non descrive il meccanismo di trasformazione in aerosol né il ruolo del gas nella diffusione"
+],
+[
+"La bomboletta spruzza il liquido perché contiene gas sotto pressione che, quando si apre il tappo, spinge fuori il contenuto.",
+"la fonte non parla di gas sotto pressione né di come il tappo spinga fuori il contenuto"
+]
+],
+"note": [
+"riscritta: Il gas in espansione spinge il liquido contenuto verso l'esterno. -> Un gas liquefatto serve a diffondere il contenuto. [SI]",
+"riscritta: Il gas trasformato in aerosol diffonde il liquido sotto forma di spruzzo. -> Questo gas trasforma il liquido sotto forma di aerosol. [SI]",
+"riscritta: La bomboletta spruzza il liquido perché contiene gas sotto pressione che, quando si apre il tappo, spinge fuori il contenuto. -> Il materiale rimane sterile quando viene erogato. [SI]"
+]
+},
+"Come funziona una pompa idraulica?": {
+"righe": [
+"Una pompa è una macchina che usa organi meccanici in movimento per spostare liquidi.",
+"Opera in un ambiente chiuso che collega un condotto di aspirazione a uno di mandata.",
+"Nelle pompe dinamiche il flusso è continuo, mentre nelle volumetriche è discontinuo.",
+"Si intende normalmente per pompa il dispositivo usato per spostare liquidi.",
+"Con questa pompa usata come premente si potevano ottenere fino a 20 atmosfere.",
+"Il dislivello massimo teorico da cui è possibile pompare acqua è pari a 10,332 metri."
+],
+"dubbi": [],
+"bocciate": [
+[
+"La noria consente il superamento di prevalenze più alte limitate solo dalla complessità tecnica.",
+"la fonte specifica che il limite è determinato dalla complessità tecnica della realizzazione della pompa, non solo dalla complessità tecnica in generale"
+]
+],
+"note": [
+"tolta: La noria consente il superamento di prevalenze più alte limitate solo dalla complessità tecnica."
+]
+},
+"Come funziona la vite di Archimede?": {
+"righe": [
+"La vite di Archimede ruota e intrappola il materiale.",
+"Con ogni giro avanza di una distanza pari al passo.",
+"Questo movimento continuo sposta il materiale verso l'alto.",
+"Arrivato in cima, il materiale viene scaricato in un serbatoio.",
+"Per raggiungere altezze maggiori si usano più viti in serie.",
+"Queste lavorano in serie sollevando il liquido su livelli successivi.",
+"Il contatto tra vite e tubo non deve necessariamente essere a tenuta stagna.",
+"Questo permette a queste turbine di operare senza bisogno di essere intubate."
+],
+"dubbi": [],
+"bocciate": [
+[
+"Il contatto con il tubo non deve essere a tenuta stagna.",
+"la fonte specifica che il contatto \"non deve necessariamente\" essere a tenuta stagna, mentre la frase afferma come regola generale che \"non deve essere\""
+],
+[
+"Così la vite solleva il materiale fino a scaricarlo in alto.",
+"la fonte descrive l'uso di turbine a pelo libero o corsi d'acqua, non il funzionamento di una vite che solleva materiale fino a scaricarlo in alto"
+]
+],
+"note": [
+"riscritta: Il contatto con il tubo non deve essere a tenuta stagna. -> Il contatto tra vite e tubo non deve necessariamente essere a tenuta stagna. [SI]",
+"riscritta: Così la vite solleva il materiale fino a scaricarlo in alto. -> Questo permette a queste turbine di operare senza bisogno di essere intubate. [SI]"
+]
+},
+"Come funziona una centrale idroelettrica?": {
+"righe": [
+"Una centrale idroelettrica trasforma l'energia dell'acqua in movimento in energia elettrica.",
+"L'acqua in movimento possiede energia cinetica che viene convertita in energia elettrica.",
+"Questa conversione avviene quando l'acqua, spinta da una differenza di quota chiamata salto, colpisce le turbine.",
+"Le turbine girano a causa dell'acqua che scende dal monte.",
+"Il bacino di monte viene riempito per essere riutilizzato quando serve energia.",
+"I bacini si intasano col tempo e devono essere dragati periodicamente.",
+"Così l'acqua in movimento diventa energia elettrica senza produrre gas serra."
+],
+"dubbi": [
+[
+"Una centrale idroelettrica trasforma l'energia dell'acqua in movimento in energia elettrica.",
+"la fonte è assente, quindi non è possibile verificare se la frase è corretta o meno"
+]
+],
+"bocciate": [
+[
+"Una centrale idroelettrica trasforma l'energia dell'acqua in movimento in energia elettrica.",
+"la fonte è assente, quindi non è possibile verificare se la frase è corretta o meno"
+],
+[
+"Le turbine girano a causa della pressione idrodinamica creata dall'acqua che scende dal bacino di monte.",
+"la fonte non menziona il bacino di monte né la causa diretta del movimento delle turbine"
+],
+[
+"Il bacino di monte viene ricaricato durante la notte per essere riutilizzato quando serve più energia.",
+"la fonte non contiene informazioni sul ricaricamento notturno o sulla gestione temporale dei bacini"
+],
+[
+"I bacini di accumulo si intasano col tempo e devono essere periodicamente dragati per evitare tragedie.",
+"la fonte non parla di intasamenti, dragaggi o tragedie causate dall'accumulo"
+]
+],
+"note": [
+"riscritta: Le turbine girano a causa della pressione idrodinamica creata dall'acqua che scende dal bacino di monte. -> Le turbine girano a causa dell'acqua che scende dal monte. [SI]",
+"riscritta: Il bacino di monte viene ricaricato durante la notte per essere riutilizzato quando serve più energia. -> Il bacino di monte viene riempito per essere riutilizzato quando serve energia. [SI]",
+"riscritta: I bacini di accumulo si intasano col tempo e devono essere periodicamente dragati per evitare tragedie. -> I bacini si intasano col tempo e devono essere dragati periodicamente. [SI]"
+]
+},
+"Come funziona una centrale nucleare?": {
+"righe": [
+"Come funziona una centrale nucleare?",
+"Un reattore spezza il combustibile liberando una grande quantità di calore.",
+"Questo calore scalda un liquido che trasporta il calore verso un sistema.",
+"Il liquido caldo fa girare una turbina che genera l'elettricità."
+],
+"dubbi": [
+[
+"Questo calore scalda un liquido che trasporta il calore verso un sistema.",
+"la fonte non dice questo"
+],
+[
+"Il liquido caldo fa girare una turbina che genera l'elettricità.",
+"la fonte non dice questo"
+]
+],
+"bocciate": [
+[
+"Questo calore scalda un liquido che trasporta il calore verso un sistema.",
+"la fonte non dice questo"
+],
+[
+"Il liquido caldo fa girare una turbina che genera l'elettricità.",
+"la fonte non dice questo"
+]
+],
+"note": []
+},
+"Come funziona una pala eolica?": {
+"righe": [
+"Una pala eolica trasforma l'energia del vento in elettricità.",
+"Il vento esercita una forza fisica che spinge le pale.",
+"Il generatore elettrico trasforma il movimento meccanico in energia elettrica.",
+"Il generatore eolico trasforma l'energia del vento in elettricità.",
+"Una macchina elettro-meccanica trasforma l'energia del vento."
+],
+"dubbi": [],
+"bocciate": [
+[
+"Questa spinta fa ruotare le pale attorno a un asse centrale.",
+"la fonte non menziona la spinta del vento né il ruotamento attorno a un asse centrale"
+],
+[
+"La rotazione delle pale fa girare un generatore elettrico.",
+"la fonte non descrive il passaggio dalla rotazione delle pale al movimento del generatore"
+],
+[
+"L'energia elettrica prodotta viene distribuita alla rete.",
+"la fonte non parla di distribuzione alla rete"
+],
+[
+"Così la macchina eolica genera corrente per l'uso umano.",
+"la fonte non cita l'uso umano della corrente generata"
+]
+],
+"note": [
+"riscritta: L'energia elettrica prodotta viene distribuita alla rete. -> Il generatore eolico trasforma l'energia del vento in elettricità. [SI]",
+"riscritta: Così la macchina eolica genera corrente per l'uso umano. -> Una macchina elettro-meccanica trasforma l'energia del vento. [SI]",
+"tolta: La rotazione delle pale fa girare un generatore elettrico.",
+"tolta: Questa spinta fa ruotare le pale attorno a un asse centrale."
+]
+},
+"Come funziona il freno a disco?": {
+"righe": [
+"Che cos'è il freno a disco?",
+"È un dispositivo meccanico che rallenta o ferma la rotazione di una ruota.",
+"La pinza del freno è solidale al telaio e ospita le pastiglie frenanti.",
+"Durante la frenata, il meccanismo preme le pastiglie contro il disco.",
+"Di conseguenza la ruota riceve una coppia che contrasta la sua rotazione.",
+"La pressione di spinta è generata da un dispositivo idraulico o meccanico."
+],
+"dubbi": [],
+"bocciate": [
+[
+"Questa pressione genera una forza d'attrito direttamente proporzionale alla forza applicata.",
+"la fonte parla di Stick-slip e attrito statico/dinamico, non di una forza d'attrito direttamente proporzionale alla pressione applicata"
+]
+],
+"note": [
+"tolta: Questa pressione genera una forza d'attrito direttamente proporzionale alla forza applicata."
+]
+},
+"Come funziona l'ABS dell'auto?": {
+"righe": [
+"Come funziona davvero l'ABS per evitare il blocco delle ruote?",
+"Il sistema è un'unità elettronica che impedisce il blocco delle ruote durante le frenate.",
+"Attiva vibrazioni nel comando del freno variando la pressione del fluido frenante.",
+"Le ruote rimangono in movimento così il veicolo rimane guidabile e sterzabile."
+],
+"dubbi": [],
+"bocciate": [
+[
+"Rileva se l'auto rallenta troppo senza che tu prenda la frizione manualmente.",
+"la fonte non dice questo"
+],
+[
+"Mantiene l'attrito statico tra le ruote e l'asfalto per evitare lo slittamento.",
+"la fonte non dice questo"
+]
+],
+"note": [
+"tolta: Mantiene l'attrito statico tra le ruote e l'asfalto per evitare lo slittamento.",
+"tolta: Rileva se l'auto rallenta troppo senza che tu prenda la frizione manualmente."
+]
+},
+"Come funziona il treno a levitazione magnetica?": {
+"righe": [
+"Immaginate un treno che vola senza mai toccare le rotaie.",
+"Grazie a magneti speciali e correnti elettriche che si respingono.",
+"Il treno si stacca completamente dal binario per effetto magnetico.",
+"Senza contatto con il suolo, l'attrito viene eliminato del tutto.",
+"Il treno corre così a velocità elevate con poco rumore.",
+"In questo modo viaggia con un consumo di energia limitato."
+],
+"dubbi": [],
+"bocciate": [
+[
+"Questa repulsione crea una forza che spinge il veicolo verso l'alto.",
+"la fonte non menziona la repulsione come causa della spinta verso l'alto"
+]
+],
+"note": [
+"tolta: Questa repulsione crea una forza che spinge il veicolo verso l'alto."
+]
+},
+"Come fa un hovercraft a muoversi sull'acqua?": {
+"righe": [
+"Un hovercraft si muove sull'acqua perché crea un cuscino d'aria che lo solleva.",
+"Il veicolo è sostentato da un cuscino d'aria.",
+"Una volta sollevato, il veicolo viene mosso da una o più eliche poste sotto la scocca.",
+"Così il veicolo si sposta come se fosse su terreni compatti invece che sull'acqua.",
+"In questo modo l'hovercraft rimane fermo sul posto anche in piena corrente.",
+"La risposta è che si muove creando aria sotto di sé e spingendosi con le eliche."
+],
+"dubbi": [],
+"bocciate": [
+[
+"Questo cuscino d'aria permette al veicolo di galleggiare sopra l'acqua senza affondare.",
+"il testo dice che il veicolo è \"sostentato\" dal cuscino d'aria, non che galleggi \"senza affondare\""
+],
+[
+"Le eliche girano e spingono il cuscino d'aria, facendo avanzare il veicolo sull'acqua.",
+"la fonte non menziona che le eliche spingono il cuscino d'aria, ma solo che il veicolo è mosso da esse"
+]
+],
+"note": [
+"riscritta: Questo cuscino d'aria permette al veicolo di galleggiare sopra l'acqua senza affondare. -> Il veicolo è sostentato da un cuscino d'aria. [SI]",
+"tolta: Le eliche girano e spingono il cuscino d'aria, facendo avanzare il veicolo sull'acqua."
+]
+},
+"Come fa un aliscafo a sollevarsi?": {
+"righe": [
+"Un aliscafo si solleva perché la sua velocità crea una forza che spinge l'acqua verso l'alto.",
+"Prima deve raggiungere una velocità sufficiente grazie al motore o alla vela.",
+"Questa velocità fa sì che l'acqua si muova più velocemente sotto le ali che sopra di esse.",
+"Così l'aliscafo si solleva completamente dall'acqua."
+],
+"dubbi": [
+[
+"Un aliscafo si solleva perché la sua velocità crea una forza che spinge l'acqua verso l'alto.",
+"la fonte non menziona la velocità, la forza di spinta verso l'alto o il meccanismo di sollevamento, descrivendo invece solo la spinta idrostatica dovuta al disl"
+],
+[
+"Questa velocità fa sì che l'acqua si muova più velocemente sotto le ali che sopra di esse.",
+"la fonte non menziona il movimento dell'acqua sotto le ali rispetto a quella sopra"
+]
+],
+"bocciate": [
+[
+"Un aliscafo si solleva perché la sua velocità crea una forza che spinge l'acqua verso l'alto.",
+"la fonte non menziona la velocità, la forza di spinta verso l'alto o il meccanismo di sollevamento, descrivendo invece solo la spinta idrostatica dovuta al disl"
+],
+[
+"Questa velocità fa sì che l'acqua si muova più velocemente sotto le ali che sopra di esse.",
+"la fonte non menziona il movimento dell'acqua sotto le ali rispetto a quella sopra"
+],
+[
+"La differenza di velocità crea una pressione più bassa sopra le ali e una pressione più alta sotto di esse.",
+"la fonte parla della storia e dell'operatività dell'aliscafo negli anni '50, non della fisica della portanza"
+],
+[
+"Questa differenza di pressione genera una forza verso l'alto chiamata portanza che contrasta il peso dell'imbarcazione.",
+"la fonte descrive la costruzione e la licenza del modello PT10, non il meccanismo della portanza"
+],
+[
+"Quando la portanza diventa abbastanza forte, lo scafo si stacca dall'acqua e rimane sollevato.",
+"la fonte cita le rotte di navigazione e la potenza dei motori, non lo stacco dello scafo dall'acqua"
+],
+[
+"Ogni volta che emerge, la sola resistenza è quella prodotta dalle ali che lo tengono sollevato.",
+"la fonte spiega la generazione della forza di portanza, non afferma che la resistenza sia prodotta solo dalle ali"
+]
+],
+"note": [
+"tolta: Ogni volta che emerge, la sola resistenza è quella prodotta dalle ali che lo tengono sollevato.",
+"tolta: Quando la portanza diventa abbastanza forte, lo scafo si stacca dall'acqua e rimane sollevato.",
+"tolta: Questa differenza di pressione genera una forza verso l'alto chiamata portanza che contrasta il peso dell'imbarcazione.",
+"tolta: La differenza di velocità crea una pressione più bassa sopra le ali e una pressione più alta sotto di esse."
+]
+},
+"Come fa un aliante a volare senza motore?": {
+"righe": [
+"Un aliante è un aeromobile più pesante dell'aria che non ha motore.",
+"Si sostiene in volo grazie alla reazione dinamica dell'aria contro le sue ali.",
+"Questa reazione permette all'aliante di rimanere sospeso senza bisogno di propulsione.",
+"Sfruttando queste correnti, l'aliante vola liberamente senza alcun motore.",
+"Così l'aria che si muove contro le ali crea la forza che lo tiene in aria."
+],
+"dubbi": [
+[
+"Così l'aria che si muove contro le ali crea la forza che lo tiene in aria.",
+"la fonte non dice questo"
+]
+],
+"bocciate": [
+[
+"Gli alianti sfruttano le correnti d'aria per continuare a salire o planare.",
+"la fonte non dice questo"
+],
+[
+"Così l'aria che si muove contro le ali crea la forza che lo tiene in aria.",
+"la fonte non dice questo"
+]
+],
+"note": [
+"tolta: Gli alianti sfruttano le correnti d'aria per continuare a salire o planare."
+]
+},
+"Come funziona la catapulta?": {
+"righe": [
+"La catapulta è una macchina che usa un braccio e un materiale elastico per lanciare oggetti pesanti.",
+"Il braccio di legno viene fissato in mezzo a un fascio elastico come una corda o una pelle.",
+"Il braccio, tornando alla posizione iniziale, colpisce il proiettile e lo scaglia verso l'alto.",
+"Il proiettile esce dalla parte curva del braccio e vola in una traiettoria parabolica.",
+"Così si scaglia il proiettile con un tiro curvo potente."
+],
+"dubbi": [],
+"bocciate": [
+[
+"Quando si tira il braccio indietro, il fascio elastico si allunga e si carica di energia.",
+"la fonte descrive lo scatto del proiettile, non l'allungamento del fascio elastico durante la trazione"
+],
+[
+"Liberando il braccio, l'elasticità lo fa rimbalzare verso l'alto con grande forza.",
+"la fonte non menziona il rimbalzo verso l'alto né descrive il meccanismo di rilascio"
+]
+],
+"note": [
+"tolta: Liberando il braccio, l'elasticità lo fa rimbalzare verso l'alto con grande forza.",
+"tolta: Quando si tira il braccio indietro, il fascio elastico si allunga e si carica di energia."
+]
+},
+"Come funziona un orologio atomico?": {
+"righe": [
+"Che cos'è un orologio atomico?",
+"Misura il tempo contando quanto tempo impiega un atomo per assorbire una specifica onda radio.",
+"La base del tempo è la frequenza di risonanza di un atomo.",
+"Questa frequenza viene creata da onde radio che riempiono una cavità con onde stazionarie.",
+"Quando la frequenza delle onde radio coincide con quella atomica, gli elettroni assorbono l'energia e salgono a un livello superiore.",
+"Un sistema rileva questa variazione e corregge la frequenza per mantenere l'intensità luminosa al massimo.",
+"Il risultato è un segnale orario stabile e affidabile."
+],
+"dubbi": [],
+"bocciate": [],
+"note": []
+},
+"Come funziona una meridiana?": {
+"righe": [
+"Una meridiana misura il tempo rilevando la posizione del Sole nel cielo.",
+"Segnala il momento esatto in cui il Sole transita al centro del cielo.",
+"In quel punto, l'ombra dello stilo si allinea perfettamente con la linea delle 12.",
+"Per confrontarla con un orologio da polso, basta aggiungere una piccola correzione.",
+"Questa correzione è nota come equazione del tempo.",
+"Così la meridiana ci dice l'ora esatta del giorno."
+],
+"dubbi": [],
+"bocciate": [
+[
+"Questo indica l'ora reale del luogo, diversa dall'ora media degli orologi comuni.",
+"la fonte parla di una correzione da apportare per confrontare l'ora indicata dalla meridiana con quella di un orologio da polso, non di un'indicazione diretta d"
+]
+],
+"note": [
+"tolta: Questo indica l'ora reale del luogo, diversa dall'ora media degli orologi comuni."
+]
+},
+"Come funziona un sestante?": {
+"righe": [
+"Come funziona davvero un sestante per misurare l'angolo di un oggetto celeste?",
+"Misura l'elevazione dell'oggetto sopra l'orizzonte allineando i due punti.",
+"La doppia riflessione devia il raggio in modo preciso e stabile.",
+"L'allineamento visivo è molto più preciso rispetto agli strumenti precedenti.",
+"Infine, l'osservatore ottiene così la misura esatta dell'elevazione celeste."
+],
+"dubbi": [
+[
+"Infine, l'osservatore ottiene così la misura esatta dell'elevazione celeste.",
+"la fonte non dice questo"
+]
+],
+"bocciate": [
+[
+"Due specchi riflettono la luce per sottrarre il moto della nave.",
+"la fonte non dice questo"
+],
+[
+"La scala graduata in modo doppio permette di leggere direttamente l'angolo.",
+"la fonte non dice questo"
+],
+[
+"Infine, l'osservatore ottiene così la misura esatta dell'elevazione celeste.",
+"la fonte non dice questo"
+]
+],
+"note": [
+"riscritta: La scala graduata in modo doppio permette di leggere direttamente l'angolo. -> La scala graduata in modo doppio permette di leggere direttamente il doppio dell'angolo. [la fonte non menziona la scala graduata in modo doppio né afferma che questa permetta di leggere direttamente il doppio dell'angolo]",
+"tolta: La scala graduata in modo doppio permette di leggere direttamente il doppio dell'angolo.",
+"tolta: Due specchi riflettono la luce per sottrarre il moto della nave."
+]
+},
+"Come funziona un barometro?": {
+"righe": [
+"Come funziona davvero il barometro?",
+"È uno strumento che misura la pressione dell'aria che ci circonda.",
+"La sua misura di riferimento è il vuoto assoluto.",
+"Al centro c'è un elemento sensibile come un tubo flessibile o un cilindro vuoto.",
+"L'aria esterna comprime o spinge questo elemento, facendolo deformare.",
+"In pratica, il barometro funziona perché l'aria spinge su un elemento vuoto."
+],
+"dubbi": [],
+"bocciate": [
+[
+"Questa pressione viene confrontata con il vuoto assoluto presente dentro.",
+"la fonte specifica che è un manometro differenziale, non confronta la pressione esterna con il vuoto interno"
+],
+[
+"Lo spostamento si traduce in una lettura numerica precisa dei valori.",
+"la fonte descrive l'unità di misura (ettopascal/millibar), non il meccanismo di traduzione dello spostamento in lettura"
+]
+],
+"note": [
+"riscritta: Questa pressione viene confrontata con il vuoto assoluto presente dentro. -> La sua misura di riferimento è il vuoto assoluto. [SI]",
+"tolta: Lo spostamento si traduce in una lettura numerica precisa dei valori."
+]
+},
+"Come funziona un igrometro?": {
+"righe": [
+"Un igrometro misura l'umidità dell'aria confrontando quanto vapore acqueo c'è ora con quanto può contenere l'aria a quella temperatura.",
+"L'igrometro confronta l'umidità assoluta attuale con la massima possibile a quella temperatura.",
+"Entrambi i valori si esprimono come rapporto di pesi e sono quindi adimensionali.",
+"L'umidità relativa viene infine espressa in percentuale dividendo l'umidità assoluta per la saturazione.",
+"Per registrare questo dato nel tempo, si usa un igrografo che amplifica la variazione con leve meccaniche o impulsi elettrici.",
+"Il cuore dello strumento è un lungo capello sgrassato che, fissato in alto e tarato, permette una misura stabile e precisa.",
+"Così lo strumento calcola esattamente quanto vapore può contenere l'aria rispetto a quello presente."
+],
+"dubbi": [
+[
+"Un igrometro misura l'umidità dell'aria confrontando quanto vapore acqueo c'è ora con quanto può contenere l'aria a quella temperatura.",
+"la fonte è assente, quindi non è possibile verificare se la frase è corretta o meno"
+]
+],
+"bocciate": [
+[
+"Un igrometro misura l'umidità dell'aria confrontando quanto vapore acqueo c'è ora con quanto può contenere l'aria a quella temperatura.",
+"la fonte è assente, quindi non è possibile verificare se la frase è corretta o meno"
+]
+],
+"note": []
+},
+"Come funziona un anemometro?": {
+"righe": [
+"Come funziona un anemometro per misurare il vento?",
+"Il vento spinge direttamente contro le parti mobili dell'apparato.",
+"Questa spinta fa inclinare o muovere le lame o le frecce.",
+"Il movimento delle lame o delle frecce viene registrato.",
+"Il movimento registrato viene convertito in una lettura numerica.",
+"Così lo strumento misura la velocità del vento."
+],
+"dubbi": [],
+"bocciate": [],
+"note": []
+},
+"Come funziona il pacemaker?": {
+"righe": [
+"Perché serve un pacemaker?",
+"Il battito parte dal nodo senoatriale, nella sommità dell'atrio destro.",
+"L'impulso va agli atri, poi al nodo atrioventricolare che rallenta il segnale.",
+"Il pacemaker invia impulsi elettrici tramite fili conduttori chiamati elettrocateteri.",
+"Un filo conduttore trasmette l'impulso al muscolo cardiaco per farlo contrarre.",
+"Questo meccanismo solitamente si attiva a una frequenza minore del nodo SA."
+],
+"dubbi": [
+[
+"Questo meccanismo solitamente si attiva a una frequenza minore del nodo SA.",
+"la fonte parla di una tasca sottocutanea creata tramite incisione per accogliere il pacemaker, non del meccanismo di attivazione a frequenza minore del nodo SA"
+]
+],
+"bocciate": [
+[
+"Se il nodo non funziona o il battito è sotto 40 battiti al minuto.",
+"la fonte menziona pause frequenti e prolungate oltre alla frequenza inferiore a 40 battiti al minuto"
+],
+[
+"Il corpo attiva uno stimolatore cardiaco per garantire un ritmo stabile.",
+"la fonte descrive un meccanismo fisiologico di backup naturale, non l'attivazione di uno stimolatore cardiaco"
+],
+[
+"Così il dispositivo sincronizza i ventricoli e mantiene il cuore in funzione.",
+"la fonte parla della creazione di una tasca sottocutanea per accogliere il dispositivo, non della sincronizzazione dei ventricoli"
+]
+],
+"note": [
+"riscritta: Il corpo attiva uno stimolatore cardiaco per garantire un ritmo stabile. -> La contrazione cardiaca non sarà emodinamicamente stabile. [la fonte non menziona la contrazione cardiaca instabile, ma descrive come il tessuto cardiaco assuma il ruolo di pacemaker a frequenza minore del nodo SA]",
+"riscritta: Così il dispositivo sincronizza i ventricoli e mantiene il cuore in funzione. -> Questo meccanismo solitamente si attiva a una frequenza minore del nodo SA. [la fonte parla di una tasca sottocutanea creata tramite incisione per accogliere il pacemaker, non del meccanismo di attivazione a frequenza minore del nodo SA]",
+"tolta: La contrazione cardiaca non sarà emodinamicamente stabile.",
+"tolta: Se il nodo non funziona o il battito è sotto 40 battiti al minuto."
+]
+},
+"Come funziona la dialisi?": {
+"righe": [
+"La dialisi è una terapia che sostituisce i reni malati pulendo il sangue.",
+"Il paziente viene connesso a un'apparecchiatura e gli viene iniettata una sostanza per evitare che il sangue coaguli.",
+"Questo filtro permette di togliere le sostanze tossiche e di reintegrare ciò che manca per riequilibrare l'acido.",
+"Il tutto avviene grazie a delle pompe che muovono il sangue e una soluzione speciale a velocità precise.",
+"La dialisi è una terapia che sostituisce i reni malati pulendo il sangue."
+],
+"dubbi": [
+[
+"La dialisi è una terapia che sostituisce i reni malati pulendo il sangue.",
+"la fonte non è presente"
+]
+],
+"bocciate": [
+[
+"La dialisi è una terapia che sostituisce i reni malati pulendo il sangue.",
+"la fonte non è presente"
+],
+[
+"Il sangue viene fatto scorrere attraverso un filtro speciale che agisce come una sorta di lavagna per il corpo.",
+"la fonte non menziona il filtro né il paragone con una lavagna"
+]
+],
+"note": [
+"tolta: Il sangue viene fatto scorrere attraverso un filtro speciale che agisce come una sorta di lavagna per il corpo."
+]
+},
+"Come funziona un impianto cocleare?": {
+"righe": [
+"Un impianto cocleare è un orecchio artificiale usato quando gli apparecchi normali non bastano.",
+"La coclea naturale non filtra i suoni, così il suono non arriva al nervo acustico.",
+"Questo permette alla persona con sordità profonda di percepire nuovamente il suono.",
+"La miniaturizzazione dell'elettronica ha permesso di ridurre le dimensioni dei componenti esterni.",
+"Infine, l'impianto cocleare trasforma i suoni in segnali elettrici per farli arrivare al nervo."
+],
+"dubbi": [
+[
+"Infine, l'impianto cocleare trasforma i suoni in segnali elettrici per farli arrivare al nervo.",
+"la fonte non dice questo"
+]
+],
+"bocciate": [
+[
+"Il dispositivo invia direttamente al nervo i suoni convertiti in segnali elettrici.",
+"la fonte non dice questo"
+],
+[
+"Infine, l'impianto cocleare trasforma i suoni in segnali elettrici per farli arrivare al nervo.",
+"la fonte non dice questo"
+]
+],
+"note": [
+"tolta: Il dispositivo invia direttamente al nervo i suoni convertiti in segnali elettrici."
+]
+},
+"Come funziona una lente a contatto?": {
+"righe": [
+"Come funzionano le lenti a contatto per correggere la vista?",
+"Sono piccole calotte trasparenti applicate direttamente sulla superficie oculare.",
+"Correggono ametropie e presbiopie che gli occhiali non riescono a risolvere.",
+"Morbide in silicone idrogel, sono le più diffuse e economiche.",
+"Soprattutto se gli occhi hanno differenze elevate, offrono la correzione migliore.",
+"Permettono un uso quotidiano o saltuario con un campo visivo più ampio.",
+"Possono rimanere nell'occhio per trentadue ore senza doverle rimuovere."
+],
+"dubbi": [],
+"bocciate": [
+[
+"Possono rimanere in occhio fino a trentadue ore senza doverle rimuovere.",
+"la fonte non dice questo"
+]
+],
+"note": [
+"riscritta: Possono rimanere in occhio fino a trentadue ore senza doverle rimuovere. -> Possono rimanere nell'occhio per trentadue ore senza doverle rimuovere. [SI]"
+]
+},
+"Perché il presbite allontana il giornale?": {
+"righe": [
+"Perché il presbite allontana il giornale?",
+"Con l'età il cristallino dell'occhio si irrigidisce progressivamente.",
+"Questo irrigidimento riduce il potere di accomodazione dell'occhio.",
+"Di conseguenza l'occhio non riesce più a mettere a fuoco da vicino.",
+"Per compensare questa difficoltà il presbite allontana il giornale per vedere meglio.",
+"Allontanare il giornale è l'unico modo per vedere meglio."
+],
+"dubbi": [
+[
+"Allontanare il giornale è l'unico modo per vedere meglio.",
+"la fonte non dice questo"
+]
+],
+"bocciate": [
+[
+"Inoltre le lenti correttive rendono la visione da vicino ancora più sfocata.",
+"la fonte non dice questo"
+],
+[
+"Allontanare il giornale è l'unico modo per vedere meglio.",
+"la fonte non dice questo"
+]
+],
+"note": [
+"tolta: Inoltre le lenti correttive rendono la visione da vicino ancora più sfocata."
+]
+},
+"Perché starnutiamo?": {
+"righe": [
+"Perché starnutiamo quando qualcosa irrita le nostre mucose?",
+"Spesso è dovuto a un'infiammazione virale come nel raffreddore.",
+"Il corpo attiva un meccanismo per eliminare gli agenti patogeni.",
+"Si può starnutire per irritazione delle mucose nasali.",
+"La muscolatura si contrae violentemente per espellere l'aria dai polmoni.",
+"L'aria esce dal naso con grande velocità creando lo starnuto.",
+"Il corpo reagisce con lo starnuto guardando il sole."
+],
+"dubbi": [],
+"bocciate": [
+[
+"Si può starnutire anche per irritazione da polvere o luce forte.",
+"la fonte cita solo polvere e irritazione delle mucose, non luce forte"
+],
+[
+"In questo modo il corpo cerca di espellere sostanze nocive.",
+"la fonte attribuisce lo starnuto da luce a una reazione riflessa, non a un tentativo espellente di sostanze nocive"
+]
+],
+"note": [
+"riscritta: Si può starnutire anche per irritazione da polvere o luce forte. -> Si può starnutire per irritazione delle mucose nasali. [SI]",
+"riscritta: In questo modo il corpo cerca di espellere sostanze nocive. -> Il corpo reagisce con lo starnuto guardando il sole. [SI]"
+]
+},
+"Perché ci vengono i crampi?": {
+"righe": [
+"Perché ci vengono i crampi ai muscoli?",
+"Spesso si produce troppa acidità all'interno delle fibre muscolari.",
+"Questo crea uno squilibrio di liquidi e sali nel corpo.",
+"L'alterazione del livello di calcio rende i nervi troppo eccitati.",
+"I nervi si attivano in modo violento causando contrazioni improvvise.",
+"Le contrazioni involontarie dei muscoli formano il crampo.",
+"In breve, lo squilibrio idro-elettrolitico scatena la contrazione muscolare."
+],
+"dubbi": [],
+"bocciate": [],
+"note": []
+},
+"Perché il cuore batte da solo?": {
+"righe": [
+"Perché il cuore batte da solo senza bisogno di comandi esterni?",
+"Le sue cellule hanno la capacità speciale di depolarizzarsi da sole.",
+"L'ingresso di ioni specifici scatena la reazione che fa muovere.",
+"Il nodo seno-atriale regola autonomamente il battito cardiaco."
+],
+"dubbi": [],
+"bocciate": [
+[
+"Questo crea un segnale elettrico iniziale che parte spontaneamente.",
+"la fonte non menziona l'idea di un segnale elettrico iniziale che parte spontaneamente"
+],
+[
+"Il segnale si propaga fino al nodo seno-atriale, il vero conduttore.",
+"la fonte descrive il termine del segnale e la ripolarizzazione, non la sua propagazione al nodo seno-atriale"
+],
+[
+"Qui il segnale ordina all'intero muscolo di contrarsi immediatamente.",
+"la fonte parla del termine del segnale e della ripolarizzazione, non di un ordine immediato alla contrazione muscolare"
+],
+[
+"La contrazione muscolare è esattamente ciò che percepiamo come battito.",
+"la fonte definisce il nodo seno-atriale come un componente del sistema neuro-elettrico che regola il battito, non descrive il meccanismo della contrazione musco"
+]
+],
+"note": [
+"riscritta: La contrazione muscolare è esattamente ciò che percepiamo come battito. -> Il nodo seno-atriale regola autonomamente il battito cardiaco. [SI]",
+"tolta: Qui il segnale ordina all'intero muscolo di contrarsi immediatamente.",
+"tolta: Il segnale si propaga fino al nodo seno-atriale, il vero conduttore.",
+"tolta: Questo crea un segnale elettrico iniziale che parte spontaneamente."
+]
+},
+"Perché il sangue è rosso?": {
+"righe": [
+"Perché il sangue è rosso?",
+"È un tessuto fluido con cellule sospese in un liquido.",
+"Tra queste cellule dominano i globuli rossi.",
+"Il midollo rosso produce miliardi di cellule."
+],
+"dubbi": [],
+"bocciate": [
+[
+"Ogni globulo rosso contiene una proteina chiamata emoglobina.",
+"la fonte parla del trasporto di ossigeno e del complesso pigmento-ossigeno, non dell'emoglobina come componente del singolo globulo rosso"
+],
+[
+"L'emoglobina ha un gruppo eme che lega il ferro.",
+"la fonte menziona l'influenza del colore da parte di farmaci (es. solfoemoglobinemia), non la struttura dell'emoglobina"
+],
+[
+"Questo ferro reagisce con l'ossigeno per diventare rosso.",
+"la fonte descrive la produzione cellulare nel midollo osseo negli animali, non la reazione chimica del ferro con l'ossigeno"
+],
+[
+"Quindi il sangue è rosso proprio per questo scambio.",
+"la fonte elenca i volumi di globuli prodotti dal midollo rosso, non il motivo per cui il sangue è rosso"
+]
+],
+"note": [
+"riscritta: Quindi il sangue è rosso proprio per questo scambio. -> Il midollo rosso produce miliardi di cellule. [SI]",
+"tolta: Questo ferro reagisce con l'ossigeno per diventare rosso.",
+"tolta: L'emoglobina ha un gruppo eme che lega il ferro.",
+"tolta: Ogni globulo rosso contiene una proteina chiamata emoglobina."
+]
+},
+"Perché le arterie si intasano?": {
+"righe": [
+"Le arterie si intasano perché la loro parete si ispessisce e si indurisce.",
+"Il restringimento riduce la capacità del vaso di aumentare il flusso quando serve.",
+"Quando il sovvertimento della struttura è estremo, si forma un aneurisma.",
+"La parete indurita rende il flusso incapace di aumentare adeguatamente.",
+"Quando la parete arteriosa si rompe, si forma un aneurisma."
+],
+"dubbi": [],
+"bocciate": [
+[
+"Questo ispessimento porta a una riduzione stabile del diametro dell'arteria.",
+"la fonte parla di flusso fisso e incapace di aumentare, non di riduzione stabile del diametro"
+],
+[
+"Il sangue non circola più abbastanza bene, causando un'intasamento funzionale dell'arteria.",
+"la fonte cita l'ischemia nel letto vasale, non un'intasamento funzionale"
+],
+[
+"Infine, l'ispessimento progressivo restringe il passaggio del sangue.",
+"la fonte descrive la formazione di un aneurisma, non il restringimento progressivo"
+]
+],
+"note": [
+"riscritta: Infine, l'ispessimento progressivo restringe il passaggio del sangue. -> Quando la parete arteriosa si rompe, si forma un aneurisma. [SI]",
+"tolta: Il sangue non circola più abbastanza bene, causando un'intasamento funzionale dell'arteria.",
+"tolta: Questo ispessimento porta a una riduzione stabile del diametro dell'arteria."
+]
+},
+"Perché le ossa diventano fragili con l'età?": {
+"righe": [
+"Con l'avanzare dell'età, il corpo perde normalmente la massa ossea.",
+"Con l'età le ossa perdono densità e diventano più fragili.",
+"L'indebolimento delle ossa fa sì che si fratturino anche con piccoli urti.",
+"Le ossa diventano fragili perché, con l'età, la massa ossea si riduce.",
+"E questo indebolimento rende le ossa vulnerabili anche a lievi traumi.",
+"In definitiva, la fragilità ossea è la conseguenza diretta della perdita di massa."
+],
+"dubbi": [],
+"bocciate": [
+[
+"Questa perdita rende le ossa meno dense e più porose.",
+"\"più porose\" non è presente nella fonte"
+],
+[
+"La frattura rende l'osso fragile e soggetto a rotture future.",
+"la fonte non collega la frattura passata a una maggiore fragilità futura"
+]
+],
+"note": [
+"riscritta: Questa perdita rende le ossa meno dense e più porose. -> Con l'età le ossa perdono densità e diventano più fragili. [SI]",
+"tolta: La frattura rende l'osso fragile e soggetto a rotture future."
+]
+},
+"Perché i denti si cariano?": {
+"righe": [
+"Perché i denti si cariano?",
+"I batteri normali diventano dannosi quando le condizioni del cavo orale cambiano.",
+"La dentina è attraversata da canali microscopici che facilitano l'accesso alla polpa.",
+"In sintesi, i denti si cariano perché i batteri distruggono lo smalto e poi la dentina."
+],
+"dubbi": [],
+"bocciate": [
+[
+"Questi microrganismi producono acidi che reagiscono con il minerale del dente.",
+"la fonte non dice questo"
+],
+[
+"Gli acidi disgregano lo smalto, permettendo ai batteri di penetrare nella dentina.",
+"la fonte non dice questo"
+],
+[
+"L'infiammazione nella polpa provoca il dolore caratteristico della carie avanzata.",
+"la fonte non dice questo"
+]
+],
+"note": [
+"tolta: L'infiammazione nella polpa provoca il dolore caratteristico della carie avanzata.",
+"tolta: Gli acidi disgregano lo smalto, permettendo ai batteri di penetrare nella dentina.",
+"tolta: Questi microrganismi producono acidi che reagiscono con il minerale del dente."
+]
+},
+"Perché il latte fa male a chi è intollerante al lattosio?": {
+"righe": [
+"Perché il latte fa male a chi è intollerante al lattosio?",
+"Il corpo non produce abbastanza lattasi per digerire il lattosio presente nel latte.",
+"Senza questo enzima, il lattosio non viene idrolizzato in glucosio e galattosio.",
+"Il lattosio è un disaccaride presente negli alimenti."
+],
+"dubbi": [],
+"bocciate": [
+[
+"Il disaccaride rimane intatto nell'intestino e non viene scomposto correttamente.",
+"la fonte non menziona che il disaccaride rimane intatto e non viene scomposto"
+],
+[
+"Il lattosio non digerito attira acqua e irrita le pareti intestinali.",
+"la fonte non descrive il meccanismo di attrazione dell'acqua o l'irritazione delle pareti intestinali"
+],
+[
+"Questa reazione provoca sintomi clinici come gonfiore e diarrea.",
+"la fonte non specifica che la reazione provoca gonfiore e diarrea"
+],
+[
+"Il latte fa male perché il corpo non riesce a digerire il suo zucchero principale.",
+"la fonte non definisce il lattosio come lo zucchero principale del latte"
+]
+],
+"note": [
+"riscritta: Il latte fa male perché il corpo non riesce a digerire il suo zucchero principale. -> Il lattosio è un disaccaride presente negli alimenti. [SI]",
+"tolta: Questa reazione provoca sintomi clinici come gonfiore e diarrea.",
+"tolta: Il lattosio non digerito attira acqua e irrita le pareti intestinali.",
+"tolta: Il disaccaride rimane intatto nell'intestino e non viene scomposto correttamente."
+]
+},
+"Perché le punture di zanzara prudono?": {
+"righe": [
+"Perché le punture di zanzara fanno prudere?",
+"La femmina perfora la pelle usando gli stiletti boccali.",
+"Queste proteine irritano la pelle creando una reazione allergica.",
+"La reazione allergica si manifesta come una forte irritazione.",
+"L'irritazione provoca il prurito che si avverte sulla pelle.",
+"La saliva è quindi la causa diretta del prurito dopo la puntura."
+],
+"dubbi": [],
+"bocciate": [
+[
+"Inietta subito nella ferita una saliva ricca di proteine.",
+"la fonte non dice questo"
+],
+[
+"Questa irritazione cutanea provoca esattamente il prurito che si avverte.",
+"la fonte non dice questo"
+]
+],
+"note": [
+"riscritta: Inietta subito nella ferita una saliva ricca di proteine. -> La saliva inietta contiene proteine che causano irritazione. [la fonte non menziona le proteine come causa diretta dell'irritazione, ma descrive lo scopo biologico della saliva (ridurre i tempi di suzione) e cita l'irritaz]",
+"riscritta: Questa irritazione cutanea provoca esattamente il prurito che si avverte. -> L'irritazione provoca il prurito che si avverte sulla pelle. [SI]",
+"tolta: La saliva inietta contiene proteine che causano irritazione."
+]
+},
+"Perché le vespe pungono?": {
+"righe": [
+"Le vespe vivono in gruppi con ruoli diversi per sopravvivere insieme.",
+"Le femmine di questo gruppo possiedono uno strumento specifico chiamato aculeo velenoso.",
+"Questo aculeo è creato dall'evoluzione esclusivamente per proteggere la colonia.",
+"Viene utilizzato solo come ultima risorsa quando la vespe si sente attaccata.",
+"La puntura è quindi una reazione immediata per scacciare l'aggressore.",
+"Le vespe pungono solo per difendersi quando si sentono minacciate."
+],
+"dubbi": [],
+"bocciate": [],
+"note": []
+},
+"Come fanno le formiche a trovare la strada?": {
+"righe": [
+"Le formiche cercano il cibo e scelgono i percorsi migliori.",
+"Più formiche percorrono una strada, più diventa il percorso ideale.",
+"In prima fila, le operaie rilasciano tracce di feromoni.",
+"Queste tracce olfattive guidano il resto del gruppo lungo la via.",
+"Grazie a queste tracce, le formiche trovano quasi sempre il ritorno.",
+"Così, le formiche trovano la strada migliore grazie alle tracce olfattive."
+],
+"dubbi": [],
+"bocciate": [
+[
+"In questo modo, il gruppo intero individua sempre la strada migliore.",
+"la fonte non dice questo"
+]
+],
+"note": [
+"tolta: In questo modo, il gruppo intero individua sempre la strada migliore."
+]
+},
+"Come fa il baco a produrre la seta?": {
+"righe": [
+"Il baco mangia foglie di gelso giorno e notte senza fermarsi.",
+"Così cresce molto velocemente fino a diventare grande.",
+"Il bozzolo è prodotto dai bachi da seta.",
+"La seta viene prodotta in due ghiandole parallele.",
+"Il bozzolo può avere cinque colori diversi."
+],
+"dubbi": [],
+"bocciate": [
+[
+"Quando è cresciuto, il baco crea un bozzolo avvolgendosi su se stesso.",
+"la fonte non menziona l'azione di avvolgere il baco su se stesso"
+],
+[
+"Dentro il corpo ci sono due ghiandole speciali che contengono la materia.",
+"la fonte non cita la presenza di due ghiandole speciali"
+],
+[
+"Quando il baco muore dentro il bozzolo, le ghiandole rilasciano la fibra.",
+"la fonte non afferma che il baco muore dentro il bozzolo né descrive il rilascio della fibra"
+],
+[
+"Questa fibra si trasforma in seta per formare il prezioso bozzolo.",
+"la fonte non spiega come la fibra si trasforma in seta né menziona la formazione del prezioso bozzolo"
+]
+],
+"note": [
+"riscritta: Quando è cresciuto, il baco crea un bozzolo avvolgendosi su se stesso. -> Il bozzolo è prodotto dai bachi da seta. [SI]",
+"riscritta: Dentro il corpo ci sono due ghiandole speciali che contengono la materia. -> La seta viene prodotta in due ghiandole parallele. [SI]",
+"riscritta: Questa fibra si trasforma in seta per formare il prezioso bozzolo. -> Il bozzolo può avere cinque colori diversi. [SI]",
+"tolta: Quando il baco muore dentro il bozzolo, le ghiandole rilasciano la fibra."
+]
+},
+"Come fa il bruco a diventare farfalla?": {
+"righe": [
+"Il bruco nasce dall'uovo e mangia foglie con le robuste mandibole.",
+"Il suo corpo cresce troppo per la vecchia pelle, quindi deve mutare rivestimento diverse volte.",
+"Quando la pelle della pupa si lacera, fuoriesce faticosamente la farfalla.",
+"La farfalla dispiega le ali e prende il volo.",
+"Così il bruco diventa farfalla perché cresce, si trasforma e esce dall'involo."
+],
+"dubbi": [
+[
+"Così il bruco diventa farfalla perché cresce, si trasforma e esce dall'involo.",
+"la frase menziona l'involo (pupa) come se fosse una pelle che si laceri, ma la fonte specifica che è il rivestimento della pupa a lacerarsi, non l'involo in sé"
+]
+],
+"bocciate": [
+[
+"Dopo le mute, il bruco si trasforma in una pupa dove il corpo si riorganizza internamente.",
+"la frase dice che il corpo si riorganizza internamente mentre la fonte descrive solo il momento in cui la farfalla esce dalla pupa"
+],
+[
+"Così il bruco diventa farfalla perché cresce, si trasforma e esce dall'involo.",
+"la frase menziona l'involo (pupa) come se fosse una pelle che si laceri, ma la fonte specifica che è il rivestimento della pupa a lacerarsi, non l'involo in sé"
+]
+],
+"note": [
+"tolta: Dopo le mute, il bruco si trasforma in una pupa dove il corpo si riorganizza internamente."
+]
+},
+"Come fanno le termiti a digerire il legno?": {
+"righe": [
+"Le termiti hanno mandibole robuste per frantumare il legno.",
+"L'alimento viene poi distribuito tra tutti gli individui della colonia.",
+"Durante la trofallassi si passano anche i protozoi e i batteri simbionti.",
+"In questo modo, la distruzione del legno assicura la fertilità del suolo.",
+"Il legno viene distrutto e i nutrienti si liberano nel terreno fertile."
+],
+"dubbi": [
+[
+"Il legno viene distrutto e i nutrienti si liberano nel terreno fertile.",
+"la fonte non menziona come le termiti digeriscono il legno, ma descrive solo il meccanismo di trasmissione dei simbionti tramite trofallassi"
+]
+],
+"bocciate": [
+[
+"Questi microrganismi simbionti permettono alle termiti di digerire il legno.",
+"la fonte non menziona il ruolo digestivo dei microrganismi"
+],
+[
+"Grazie a loro, le termiti trasformano il legno in nutrienti per il terreno.",
+"la fonte parla di nutrienti nel terreno, non di trasformazione in nutrienti per il terreno"
+],
+[
+"Le termiti digeriscono il legno proprio grazie a questi microrganismi simbionti.",
+"la fonte non afferma che i microrganismi permettono la digestione"
+]
+],
+"note": [
+"riscritta: Le termiti digeriscono il legno proprio grazie a questi microrganismi simbionti. -> Il legno viene distrutto e i nutrienti si liberano nel terreno fertile. [la fonte non menziona come le termiti digeriscono il legno, ma descrive solo il meccanismo di trasmissione dei simbionti tramite trofallassi]",
+"tolta: Grazie a loro, le termiti trasformano il legno in nutrienti per il terreno.",
+"tolta: Questi microrganismi simbionti permettono alle termiti di digerire il legno."
+]
+},
+"Perché il pesce palla si gonfia?": {
+"righe": [
+"Perché il pesce palla si gonfia quando si sente minacciato?",
+"Le sue spine sottili e nascoste emergono solo quando si gonfia a palla.",
+"La maggior parte dei pesci palla è velenosa e molto pericolosa.",
+"Il pesce si gonfia per rendere difficile essere catturato o mangiato.",
+"In questo modo diventa un bersaglio difficile e quasi impossibile da afferrare.",
+"Quindi il gonfiore serve proprio a difendersi efficacemente."
+],
+"dubbi": [],
+"bocciate": [
+[
+"Questo gonfiore è una reazione di difesa per proteggersi dai predatori.",
+"la fonte non menziona la reazione di difesa né la protezione dai predatori"
+]
+],
+"note": [
+"tolta: Questo gonfiore è una reazione di difesa per proteggersi dai predatori."
+]
+},
+"Come fa il pesce arciere a catturare gli insetti?": {
+"righe": [
+"Perché il pesce arciere cattura gli insetti?",
+"Questi pesci sono molto voraci e si nutrono solo di cibo vivo.",
+"Cacciano insetti che si posano inconsapevolmente su foglie o rami.",
+"Per colpirli, emettono un violento getto d'acqua dalla bocca.",
+"Questa tecnica così violenta ha dato il nome greco toxotes.",
+"La famiglia Toxotidae comprende un solo genere con sette specie.",
+"Il pesce arciere cattura gli insetti sparando acqua dalla bocca."
+],
+"dubbi": [],
+"bocciate": [
+[
+"Di conseguenza la famiglia prende il nome scientifico di Toxotidae.",
+"la fonte non menziona che la famiglia comprende un solo genere con 7 specie"
+]
+],
+"note": [
+"riscritta: Di conseguenza la famiglia prende il nome scientifico di Toxotidae. -> La famiglia Toxotidae comprende un solo genere con sette specie. [SI]"
+]
+},
+"Perché il pesce pagliaccio vive negli anemoni?": {
+"righe": [
+"Perché il pesce pagliaccio vive con gli anemoni?",
+"Gli anemoni hanno tentacoli velenosi che pungono chiunque si avvicini.",
+"Questa resistenza è un esempio di simbiosi mutualistica dove entrambi si aiutano.",
+"Gli anemoni offrono così un riparo sicuro grazie ai loro veleni.",
+"Vivendo insieme, il pesce trova un luogo dove non viene attaccato.",
+"In questo modo il pesce pagliaccio vive protetto dalle punture degli anemoni."
+],
+"dubbi": [],
+"bocciate": [
+[
+"Il pesce pagliaccio ha sviluppato una protezione naturale contro queste punture.",
+"la fonte non dice questo"
+]
+],
+"note": [
+"riscritta: Il pesce pagliaccio ha sviluppato una protezione naturale contro queste punture. -> Il pesce pagliaccio ha sviluppato una protezione naturale. [la fonte non conferma che il pesce pagliaccio abbia sviluppato una protezione naturale, ma afferma solo che il meccanismo dell'immunità è oggetto di dibattito]",
+"tolta: Il pesce pagliaccio ha sviluppato una protezione naturale."
+]
+},
+"Come fanno i pesci a respirare sott'acqua?": {
+"righe": [
+"I pesci respirano sott'acqua grazie alle loro branchie specializzate.",
+"L'acqua entra direttamente dalla bocca del piccolo.",
+"Vi viene poi fatta passare attraverso le branchie.",
+"In questo passaggio il pesce prende l'ossigeno.",
+"Così respira perfettamente l'ossigeno dell'acqua."
+],
+"dubbi": [],
+"bocciate": [
+[
+"E espelle l'anidride carbonica fuori.",
+"la fonte parla di recettori del gusto sulle pinne ventrali degli osfronemidi, non dell'espulsione di anidride carbonica"
+]
+],
+"note": [
+"tolta: E espelle l'anidride carbonica fuori."
+]
+},
+"Come fa la balena a filtrare il cibo?": {
+"righe": [
+"Le antiche balene avevano i denti invece dei fanoni.",
+"Nel tempo si è evoluta una specie intermedia.",
+"Questa specie ha iniziato a passare dai denti ai fanoni.",
+"I primi antenati vivevano in un ambiente ricco di zooplancton.",
+"I fanoni si sono sviluppati come un sistema per filtrare.",
+"Le balene ingeriscono grandi quantità di krill per nutrirsi."
+],
+"dubbi": [],
+"bocciate": [],
+"note": []
+},
+"Come fa il capodoglio a scendere così in profondità?": {
+"righe": [
+"Perché il capodoglio scende così in profondità?",
+"Il suo corpo è pieno di una sostanza chiamata spermaceti.",
+"L'innalzamento della densità specifica genera una spinta verso il basso.",
+"Così il capodoglio scende in profondità perché il suo corpo è pieno di spermaceti."
+],
+"dubbi": [],
+"bocciate": [
+[
+"Questa sostanza è molto più leggera dell'acqua circostante.",
+"la fonte non dice questo"
+],
+[
+"Grazie a questa spinta il capodoglio inabissarsi senza sforzo.",
+"la fonte non dice questo"
+],
+[
+"Ora solamente le forze idrodinamiche mantengono il capodoglio in profondità.",
+"la fonte non dice questo"
+]
+],
+"note": [
+"riscritta: Ora solamente le forze idrodinamiche mantengono il capodoglio in profondità. -> Ora solo le forze idrodinamiche lo mantengono in profondità. [la fonte non menziona le forze idrodinamiche e specifica che la densità specifica genera una spinta verso il basso]",
+"tolta: Ora solo le forze idrodinamiche lo mantengono in profondità.",
+"tolta: Grazie a questa spinta il capodoglio inabissarsi senza sforzo.",
+"tolta: Questa sostanza è molto più leggera dell'acqua circostante."
+]
+},
+"Perché le tartarughe marine tornano sulla spiaggia?": {
+"righe": [
+"Le piccole tartarughe appena nate imparano a riconoscere il luogo di nascita.",
+"Memorizzano così le coordinate magnetiche e le caratteristiche ambientali del nido.",
+"Questo processo di imprinting è fondamentale per orientarsi in futuro.",
+"Ma tornano alla spiaggia seguendo la memoria acquisita durante l'infanzia.",
+"Tornano sulla spiaggia perché imparano a riconoscere il luogo di nascita."
+],
+"dubbi": [],
+"bocciate": [
+[
+"Tuttavia, i cellulari vicino ai nidi potrebbero disturbare questa percezione.",
+"la fonte non dice questo"
+],
+[
+"Le tartarughe trascorrono la maggior parte della vita in mare profondo.",
+"la fonte non dice questo"
+]
+],
+"note": [
+"tolta: Le tartarughe trascorrono la maggior parte della vita in mare profondo.",
+"tolta: Tuttavia, i cellulari vicino ai nidi potrebbero disturbare questa percezione."
+]
+},
+"Perché i serpenti cambiano pelle?": {
+"righe": [
+"Perché i serpenti cambiano pelle?",
+"La loro pelle attuale diventa troppo stretta per il corpo in espansione.",
+"La pelle rimossa permette al serpente di continuare a crescere.",
+"Quindi i serpenti cambiano pelle per crescere."
+],
+"dubbi": [],
+"bocciate": [
+[
+"Quando la pelle è troppo stretta, il serpente deve liberarsi della vecchia pelle.",
+"la fonte non dice questo"
+],
+[
+"Per liberarsi, il serpente strofina la testa contro rocce o legno duri.",
+"la fonte non dice questo"
+],
+[
+"Una volta creata la scollatura, il serpente si strappa via la vecchia pelle.",
+"la fonte non dice questo"
+],
+[
+"La pelle rimossa permette al serpente di continuare a crescere e mantenere la vista chiara.",
+"la fonte non dice questo"
+]
+],
+"note": [
+"riscritta: Una volta creata la scollatura, il serpente si strappa via la vecchia pelle. -> La pelle rimossa permette al serpente di continuare a crescere. [SI]",
+"tolta: La pelle rimossa permette al serpente di continuare a crescere e mantenere la vista chiara.",
+"tolta: Per liberarsi, il serpente strofina la testa contro rocce o legno duri.",
+"tolta: Quando la pelle è troppo stretta, il serpente deve liberarsi della vecchia pelle."
+]
+},
+"Perché la lucertola perde la coda?": {
+"righe": [
+"Un predatore afferra la coda della lucertola.",
+"Le lucertole con la coda praticano l'autotomia.",
+"L'autotomia immediata si verifica quando l'arto si distacca subito.",
+"La lucertola si auto-mutila per staccare quella parte del corpo.",
+"L'arto si stacca dopo aver subito l'eccitazione.",
+"La lucertola riesce a scappare dal predatore.",
+"La lucertola perde la coda per difendersi dai predatori."
+],
+"dubbi": [],
+"bocciate": [
+[
+"Praticano l'autotomia le lucertole con la coda.",
+"la fonte non dice questo"
+],
+[
+"La coda si stacca immediatamente o dopo qualche ora o giorno.",
+"la fonte non dice questo"
+]
+],
+"note": [
+"riscritta: Praticano l'autotomia le lucertole con la coda. -> Le lucertole con la coda praticano l'autotomia. [SI]",
+"riscritta: La coda si stacca immediatamente o dopo qualche ora o giorno. -> L'arto si stacca dopo aver subito l'eccitazione. [SI]"
+]
+},
+"Come fa il pavone a fare colpo?": {
+"righe": [
+"Perché il pavone fa colpo?",
+"Il maschio ha una coda con piume blu elettrico e riflessi metallici.",
+"Questa coda è così bella che lo fa sembrare un essere magico o divino.",
+"Chi non dà valore all'esterno cerca la vita eterna nel vero valore."
+],
+"dubbi": [
+[
+"Questa coda è così bella che lo fa sembrare un essere magico o divino.",
+"la fonte parla di un mito greco-romano e di un simbolo religioso, non di una magia divina"
+]
+],
+"bocciate": [
+[
+"Questa coda è così bella che lo fa sembrare un essere magico o divino.",
+"la fonte parla di un mito greco-romano e di un simbolo religioso, non di una magia divina"
+],
+[
+"La sua bellezza estrema attira immediatamente l'attenzione di tutti gli altri.",
+"la fonte descrive il significato simbolico dell'umiltà quando la coda è chiusa, non l'effetto visivo di attirare l'attenzione"
+],
+[
+"Per questo motivo, quando si vede un pavone con la coda aperta, tutti si fermano a guardarlo.",
+"la fonte parla dell'allevamento romano per cibo e uova, non del comportamento di fermarsi a guardare il pavone"
+],
+[
+"Il risultato è che il pavone diventa il centro dell'attenzione per la sua unicità.",
+"la fonte definisce solo la classificazione scientifica e il nome comune dell'uccello, non il suo ruolo sociale come centro dell'attenzione"
+],
+[
+"In definitiva, il pavone fa colpo perché la sua coda colorata lo rende unico e attraente.",
+"la fonte non menziona affatto il concetto di \"fare colpo\" o di attrarre l'attenzione, ma parla esclusivamente di umiltà"
+]
+],
+"note": [
+"riscritta: In definitiva, il pavone fa colpo perché la sua coda colorata lo rende unico e attraente. -> Chi non dà valore all'esterno cerca la vita eterna nel vero valore. [SI]",
+"tolta: Il risultato è che il pavone diventa il centro dell'attenzione per la sua unicità.",
+"tolta: Per questo motivo, quando si vede un pavone con la coda aperta, tutti si fermano a guardarlo.",
+"tolta: La sua bellezza estrema attira immediatamente l'attenzione di tutti gli altri."
+]
+},
+"Come fa il falco pellegrino a raggiungere quella velocità?": {
+"righe": [
+"Il falco pellegrino è famoso per le sue incredibili velocità.",
+"Il suo corpo leggero, con peso tra 439 e 750 grammi, aiuta a accelerare.",
+"Le penne scure del capo ricordano un cappuccio nero dei pellegrini.",
+"Questo uccello supera una velocità critica di 368 chilometri all'ora.",
+"Dall'alto, come da un campanile, può arrivare a 324 chilometri all'ora.",
+"Usa una stoccata con gli artigli per colpire la preda.",
+"Infine, la preda cade e viene uccisa dal potente becco."
+],
+"dubbi": [],
+"bocciate": [],
+"note": []
+},
+"Perché il cammello ha le gobbe?": {
+"righe": [
+"Il cammello vive nel deserto dove spesso manca il cibo.",
+"In questi periodi di scarsità, il grasso nelle gobbe diventa una riserva energetica fondamentale.",
+"Questo grasso permette all'animale di resistere senza bere per lunghi periodi.",
+"Le gobbe conferiscono a questi animali la loro proverbiale capacità di resistere senza bere.",
+"Il cammello ha le gobbe perché sono sacchi di grasso che gli servono per sopravvivere alla fame."
+],
+"dubbi": [
+[
+"Il cammello vive nel deserto dove spesso manca il cibo.",
+"la fonte non menziona la causa delle gobbe (risparmio di acqua/energia) ma definisce solo le due specie di cammello"
+]
+],
+"bocciate": [
+[
+"Il cammello vive nel deserto dove spesso manca il cibo.",
+"la fonte non menziona la causa delle gobbe (risparmio di acqua/energia) ma definisce solo le due specie di cammello"
+],
+[
+"Senza questa riserva, il cammello non potrebbe sopravvivere alle lunghe siccità.",
+"causa ed effetto scambiati"
+]
+],
+"note": [
+"riscritta: Senza questa riserva, il cammello non potrebbe sopravvivere alle lunghe siccità. -> Senza queste gobbe il cammello non sopravviverebbe. [la fonte non menziona il motivo per cui il cammello ha le gobbe, ma solo che senza di esse non sopravviverebbe]",
+"tolta: Senza queste gobbe il cammello non sopravviverebbe."
+]
+},
+"Perché gli orsi vanno in letargo?": {
+"righe": [
+"Gli orsi vanno in letargo per sopravvivere all'inverno quando il cibo è scarso.",
+"In inverno le regioni fredde non offrono agli orsi abbastanza cibo.",
+"Per non morire di fame riducono le proprie funzioni vitali e si mettono in letargo.",
+"Durante la fase letargica la temperatura corporea dell'animale si abbassa notevolmente.",
+"La temperatura scende fino a pochi gradi sopra lo zero.",
+"L'ipotermia permette loro di sopravvivere senza mangiare.",
+"Così l'orso sopravvive all'inverno senza cercare cibo."
+],
+"dubbi": [],
+"bocciate": [
+[
+"In inverno le regioni fredde privano gli orsi di cibo sufficiente per nutrirsi.",
+"la fonte non menziona che le regioni fredde \"privano\" gli orsi di cibo, ma descrive solo la scarsità di cibo in inverno come condizione generale per diversi ani"
+],
+[
+"La temperatura scende fino a pochi gradi sopra lo zero per risparmiare energia.",
+"la fonte specifica che non si raggiungono mai temperature inferiori a pochi gradi sopra lo zero, mentre la frase afferma che la temperatura scende fino a \"pochi"
+],
+[
+"Questa combinazione di freddo esterno e corpo freddo permette loro di sopravvivere senza mangiare.",
+"la fonte non menziona la combinazione di \"freddo esterno e corpo freddo\" come meccanismo specifico per sopravvivere senza mangiare, ma parla solo di ipotermia p"
+],
+[
+"Così l'orso sopravvive all'inverno senza dover cercare cibo.",
+"la fonte non afferma che l'orso sopravvive all'inverno senza dover cercare cibo, ma solo che non si raggiungono temperature inferiori a pochi gradi sopra lo zer"
+]
+],
+"note": [
+"riscritta: In inverno le regioni fredde privano gli orsi di cibo sufficiente per nutrirsi. -> In inverno le regioni fredde non offrono agli orsi abbastanza cibo. [SI]",
+"riscritta: La temperatura scende fino a pochi gradi sopra lo zero per risparmiare energia. -> La temperatura scende fino a pochi gradi sopra lo zero. [SI]",
+"riscritta: Questa combinazione di freddo esterno e corpo freddo permette loro di sopravvivere senza mangiare. -> L'ipotermia permette loro di sopravvivere senza mangiare. [SI]",
+"riscritta: Così l'orso sopravvive all'inverno senza dover cercare cibo. -> Così l'orso sopravvive all'inverno senza cercare cibo. [SI]"
+]
+},
+"Perché le puzzole puzzano?": {
+"righe": [
+"Perché le puzzole puzzano?",
+"La puzzola è un mammifero carnivoro che vive in tutta l'Europa.",
+"Il suo odore serve a delimitare il territorio.",
+"L'odore aiuta a segnalare il proprio territorio."
+],
+"dubbi": [
+[
+"L'odore aiuta a segnalare il proprio territorio.",
+"la fonte non dice questo"
+]
+],
+"bocciate": [
+[
+"Questo animale ha un comportamento territoriale e non si difende con il suo odore.",
+"la fonte non menziona che l'animale non si difende con l'odore"
+],
+[
+"Quando si sente minacciata, la puzzola reagisce con una rabbia improvvisa.",
+"la fonte non descrive una reazione di rabbia improvvisa"
+],
+[
+"Questa rabbia provoca l'espulsione di un liquido speciale dal suo corpo.",
+"la fonte non collega l'espulsione del liquido a una rabbia improvvisa"
+],
+[
+"Il liquido espulso è proprio quello che crea l'odore forte e fastidioso.",
+"la fonte non afferma che il liquido espulso crea l'odore forte"
+],
+[
+"In realtà, la puzzola puzza solo per marcare il suo territorio.",
+"la fonte non dice che la puzzola puzza solo per marcare il territorio"
+]
+],
+"note": [
+"riscritta: Questo animale ha un comportamento territoriale e non si difende con il suo odore. -> Il suo odore serve a delimitare il territorio. [SI]",
+"riscritta: In realtà, la puzzola puzza solo per marcare il suo territorio. -> L'odore aiuta a segnalare il proprio territorio. [la fonte non dice questo]",
+"tolta: Il liquido espulso è proprio quello che crea l'odore forte e fastidioso.",
+"tolta: Questa rabbia provoca l'espulsione di un liquido speciale dal suo corpo.",
+"tolta: Quando si sente minacciata, la puzzola reagisce con una rabbia improvvisa."
+]
+},
+"Perché i cani hanno un fiuto così fine?": {
+"righe": [
+"Perché i cani hanno un fiuto così fine?",
+"Il loro cervello possiede una corteccia olfattiva molto più grande di quella umana.",
+"Il corpo emette continuamente sostanze volatili che il fiuto raccoglie.",
+"Il cervello traduce queste informazioni in un'immagine olfattiva precisa.",
+"Il fiuto fine è dovuto alla specializzazione del cervello."
+],
+"dubbi": [
+[
+"Il fiuto fine è dovuto alla specializzazione del cervello.",
+"la fonte è assente, quindi non è possibile verificare se il contenuto è corretto o meno"
+]
+],
+"bocciate": [
+[
+"Questa struttura elabora i segnali che arrivano dal sistema nervoso del cane.",
+"la fonte non dice questo"
+],
+[
+"Grazie a questa specializzazione, i cani percepiscono gli odori con estrema nitidezza.",
+"la fonte non dice questo"
+],
+[
+"In sintesi, il fiuto fine è dovuto alla specializzazione del cervello per l'olfatto.",
+"la fonte non dice questo"
+]
+],
+"note": [
+"riscritta: In sintesi, il fiuto fine è dovuto alla specializzazione del cervello per l'olfatto. -> Il fiuto fine è dovuto alla specializzazione del cervello. [la fonte è assente, quindi non è possibile verificare se il contenuto è corretto o meno]",
+"tolta: Grazie a questa specializzazione, i cani percepiscono gli odori con estrema nitidezza.",
+"tolta: Questa struttura elabora i segnali che arrivano dal sistema nervoso del cane."
+]
+},
+"Come fa l'ornitorinco a trovare le prede?": {
+"righe": [
+"L'ornitorinco è un mammifero che nuota con gli occhi chiusi.",
+"Tiene gli occhi chiusi per affidarsi solo agli altri sensi.",
+"Il suo becco molto sensibile gli permette di cacciare senza la vista.",
+"Cattura anche pesci rilevando la loro elettricità corporea.",
+"Questo senso raro chiamato elettrolocazione gli aiuta a localizzare le prede.",
+"Così trova facilmente i suoi cibi mentre nuota."
+],
+"dubbi": [],
+"bocciate": [
+[
+"Scava nel letto del fiume per trovare vermi e larve.",
+"la fonte non menziona lo scavo specifico nel letto del fiume come metodo primario, ma descrive una dieta mista che include vermi e larve trovati scavando o catt"
+]
+],
+"note": [
+"tolta: Scava nel letto del fiume per trovare vermi e larve."
+]
+},
+"Perché il canguro ha il marsupio?": {
+"righe": [
+"Perché il marsupio serve ai piccoli canguri?",
+"Quando nasce il piccolo pesa solo un grammo ed è lungo due centimetri.",
+"Il piccolo nasce troppo debole per vivere subito fuori dalla madre.",
+"La femmina ha bisogno di un posto sicuro per farli crescere.",
+"Il marsupio è una tasca speciale che funge da incubatore.",
+"Questo sistema permette di sostituire subito i cuccioli morti prematuramente.",
+"Il marsupio protegge i piccoli mentre si sviluppano lentamente."
+],
+"dubbi": [],
+"bocciate": [
+[
+"È troppo immaturo per sopravvivere subito fuori dalla madre.",
+"la fonte non dice questo"
+],
+[
+"Questo sistema permette ai cuccioli di svilupparsi gradualmente senza morire.",
+"la fonte non dice questo"
+]
+],
+"note": [
+"riscritta: È troppo immaturo per sopravvivere subito fuori dalla madre. -> Il piccolo nasce troppo debole per vivere subito fuori dalla madre. [SI]",
+"riscritta: Questo sistema permette ai cuccioli di svilupparsi gradualmente senza morire. -> Questo sistema permette di sostituire subito i cuccioli morti prematuramente. [SI]"
+]
+},
+"Come fa la venere acchiappamosche a chiudersi?": {
+"righe": [
+"La venere acchiappamosche si chiude perché le sue foglie hanno una forma speciale.",
+"Le foglie ricordano una bocca piena di denti affilati.",
+"Questa forma particolare permette alla pianta di muoversi velocemente.",
+"La venere acchiappamosche si chiude perché le foglie sembrano una bocca pronta a catturare."
+],
+"dubbi": [
+[
+"Questa forma particolare permette alla pianta di muoversi velocemente.",
+"la fonte non menziona che la forma particolare permette movimenti veloci, ma solo che la pianta ha la capacità di compierli"
+]
+],
+"bocciate": [
+[
+"Questa forma particolare permette alla pianta di muoversi velocemente.",
+"la fonte non menziona che la forma particolare permette movimenti veloci, ma solo che la pianta ha la capacità di compierli"
+],
+[
+"Grazie a questi rapidi movimenti, la pianta riesce a chiudere le foglie.",
+"la fonte non afferma che la pianta riesce a chiudere le foglie grazie ai movimenti, ma che la capacità di compierli è una caratteristica della pianta"
+],
+[
+"Quando si chiude, la pianta ha preso la preda.",
+"la fonte non dice che quando si chiude la pianta ha preso la preda, ma solo che è diventata pianta carnivora nel tempo"
+]
+],
+"note": [
+"tolta: Quando si chiude, la pianta ha preso la preda.",
+"tolta: Grazie a questi rapidi movimenti, la pianta riesce a chiudere le foglie."
+]
+},
+"Perché le ortiche pungono?": {
+"righe": [
+"Perché le ortiche pungono?",
+"L'ortica comune è una pianta erbacea perenne.",
+"Possiede peli che, quando si rompono, rilasciano un fluido.",
+"Questo fluido causa bruciore e prurito sulla pelle.",
+"La rottura dei peli fa uscire il liquido irritante.",
+"L'esatta formulazione della sostanza chimica non è completamente studiata.",
+"Le foglie sono alimento dei bruchi delle farfalle.",
+"In sintesi, le ortiche pungono perché i loro peli rilasciano una sostanza bruciante."
+],
+"dubbi": [
+[
+"In sintesi, le ortiche pungono perché i loro peli rilasciano una sostanza bruciante.",
+"la fonte non dice questo"
+]
+],
+"bocciate": [
+[
+"In sintesi, le ortiche pungono perché i loro peli rilasciano una sostanza bruciante.",
+"la fonte non dice questo"
+]
+],
+"note": []
+},
+"Perché il vischio cresce sugli alberi?": {
+"righe": [
+"Il vischio si attacca agli alberi per nutrirsi.",
+"Grazie a questi nutrienti cresce lungo i rami nudi.",
+"In inverno appare chiaramente perché le foglie dell'albero sono cadute.",
+"La foglia verde mostra che produce anche la sua own energia.",
+"Quindi vive attaccandosi per prendere cibo ma fa anche la fotosintesi.",
+"Gli estratti di vischio possono causare reazioni allergiche sulla pelle."
+],
+"dubbi": [
+[
+"Gli estratti di vischio possono causare reazioni allergiche sulla pelle.",
+"la fonte parla solo di estratti di vischio iniettati sottocute che causano allergie, non del vischio che cresce sugli alberi"
+]
+],
+"bocciate": [
+[
+"Usa radici speciali per assorbire acqua e sali dall'albero.",
+"la fonte non menziona radici speciali per assorbire acqua e sali dall'albero"
+],
+[
+"Il vischio cresce sugli alberi perché è una pianta che vive attaccandosi ai tronchi per nutrirsi.",
+"la fonte parla di studi clinici e reazioni allergiche, non del meccanismo di crescita del vischio sugli alberi"
+]
+],
+"note": [
+"riscritta: Il vischio cresce sugli alberi perché è una pianta che vive attaccandosi ai tronchi per nutrirsi. -> Gli estratti di vischio possono causare reazioni allergiche sulla pelle. [la fonte parla solo di estratti di vischio iniettati sottocute che causano allergie, non del vischio che cresce sugli alberi]",
+"tolta: Usa radici speciali per assorbire acqua e sali dall'albero."
+]
+},
+"Perché i fagioli arricchiscono il terreno?": {
+"righe": [
+"I fagioli e simili hanno radici dove vive un batterio speciale.",
+"Questo batterio è in grado di fissare l'azoto atmosferico.",
+"Rendendo così la loro presenza fondamentale per gli agro-ecosistemi.",
+"In agricoltura si usa proprio questa proprietà per concimare il terreno.",
+"I fagioli arricchiscono il terreno trasformando l'azoto dell'aria in nutrienti."
+],
+"dubbi": [],
+"bocciate": [
+[
+"Le piante crescono grazie all'azoto trasformato e arricchiscono il suolo.",
+"la fonte non menziona esplicitamente che le piante crescono grazie all'azoto trasformato"
+]
+],
+"note": [
+"tolta: Le piante crescono grazie all'azoto trasformato e arricchiscono il suolo."
+]
+},
+"Come si forma il tartufo?": {
+"righe": [
+"Il tartufo è un fungo commestibile che vive in natura.",
+"Questo fungo si lega alle radici delle piante formando una connessione speciale.",
+"Questa connessione permette al fungo di vivere all'interno del terreno.",
+"La risposta è che il tartufo si forma in simbiosi con le radici."
+],
+"dubbi": [
+[
+"Questa connessione permette al fungo di vivere all'interno del terreno.",
+"la fonte parla di coltivazione sperimentale in Nuova Aquitania, non del fungo che vive all'interno del terreno in modo naturale"
+],
+[
+"La risposta è che il tartufo si forma in simbiosi con le radici.",
+"la fonte non contiene alcuna informazione sulla formazione del tartufo in simbiosi con le radici"
+]
+],
+"bocciate": [
+[
+"Questa connessione permette al fungo di vivere all'interno del terreno.",
+"la fonte parla di coltivazione sperimentale in Nuova Aquitania, non del fungo che vive all'interno del terreno in modo naturale"
+],
+[
+"Quando le condizioni del terreno sono giuste, il fungo sviluppa le sue caratteristiche.",
+"la fonte elenca le regioni ricche di tartufi bianchi in Italia, non descrive come si formano le caratteristiche del fungo in base alle condizioni del terreno"
+],
+[
+"In questo modo si crea il tartufo bianco.",
+"la fonte parla della diffusione del tartufo bianco e di una fiera annuale, non del meccanismo di creazione del tartufo bianco"
+],
+[
+"La risposta è che il tartufo si forma in simbiosi con le radici.",
+"la fonte non contiene alcuna informazione sulla formazione del tartufo in simbiosi con le radici"
+]
+],
+"note": [
+"tolta: In questo modo si crea il tartufo bianco.",
+"tolta: Quando le condizioni del terreno sono giuste, il fungo sviluppa le sue caratteristiche."
+]
+},
+"Perché la frutta matura?": {
+"righe": [
+"Perché la frutta matura?",
+"La pianta produce etilene per superare ostacoli durante la crescita.",
+"L'accumulo esponenziale fa maturare tutti i frutti insieme contemporaneamente.",
+"Se raccolti acerbi, l'etilene dai frutti maturi li riattiva.",
+"I frutti acerbi ricevono così il segnale per trasformarsi.",
+"L'etilene si trasforma in legami semplici semplici."
+],
+"dubbi": [],
+"bocciate": [
+[
+"Questo gas reagisce con calore, innescando processi di invecchiamento.",
+"la fonte non menziona l'innescare processi di invecchiamento, descrivendo invece reazioni chimiche esotermiche"
+],
+[
+"La frutta matura perché l'etilene completa la sua crescita.",
+"la fonte non afferma che l'etilene completa la crescita, ma descrive reazioni chimiche e sviluppo di calore"
+]
+],
+"note": [
+"riscritta: La frutta matura perché l'etilene completa la sua crescita. -> L'etilene si trasforma in legami semplici semplici. [SI]",
+"tolta: Questo gas reagisce con calore, innescando processi di invecchiamento."
+]
+},
+"Come nasce un'oasi?": {
+"righe": [
+"Un'oasi nasce quando si trova acqua in mezzo al deserto.",
+"Questa risorsa permette di coltivare datteri, fichi e altre piante.",
+"Le palme alte vengono piantate prima per dare ombra agli alberi più bassi.",
+"Questi ultimi creano un ambiente adatto per verdure e cereali.",
+"Il sistema protegge le piante dal sole diretto e usa bene l'acqua.",
+"Così l'oasi diventa un punto verde vitale nel cuore del deserto."
+],
+"dubbi": [],
+"bocciate": [
+[
+"In questo modo la vegetazione si mantiene viva e prospera.",
+"la fonte parla di efficienza idrica e minimizzazione della dispersione, non di \"mantenimento vivo e prospero\" come risultato diretto del sistema descritto"
+]
+],
+"note": [
+"tolta: In questo modo la vegetazione si mantiene viva e prospera."
+]
+},
+"Come si forma un delta di un fiume?": {
+"righe": [
+"Un delta si forma quando un fiume porta sedimenti in mare e questi si accumulano.",
+"Il fiume trasporta sedimenti grossolani verso il mare.",
+"Quando il fiume incontra l'acqua del mare, la corrente rallenta.",
+"L'acqua del mare è relativamente ferma e non spazza via i sedimenti.",
+"I sedimenti si depositano e si accumulano formando una nuova terra.",
+"Con il tempo, questi depositi creano una pianura chiamata delta.",
+"Un delta è un accumulo di sedimenti che si forma in un'area di foce."
+],
+"dubbi": [
+[
+"Un delta si forma quando un fiume porta sedimenti in mare e questi si accumulano.",
+"la fonte è indicata come \"nessuna\", quindi non è possibile verificare che la frase sia supportata dalla fonte"
+]
+],
+"bocciate": [
+[
+"Un delta si forma quando un fiume porta sedimenti in mare e questi si accumulano.",
+"la fonte è indicata come \"nessuna\", quindi non è possibile verificare che la frase sia supportata dalla fonte"
+]
+],
+"note": []
+},
+"Come si forma un fiordo?": {
+"righe": [
+"Un fiordo si forma quando un ghiacciaio scolpisce una valle e poi si ritira.",
+"La morena rimane sotto l'acqua, creando un ostacolo che riduce la profondità.",
+"I torrenti e lo scioglimento delle nevi aggiungono acqua dolce fredda sul fondo.",
+"Le pareti ripide dei fiordi offrono protezione alle attività di pesca."
+],
+"dubbi": [],
+"bocciate": [
+[
+"Il ghiacciaio si ritira e lascia una morena di roccia e detriti.",
+"che cosa non torna se la frase aggiunge, cambia o rovescia qualcosa"
+],
+[
+"L'acqua dolce fredda scende sul fondo senza mescolarsi al mare.",
+"la fonte parla dell'utilizzo dei fiordi come porti naturali e per attività di pesca e cantieri, non del meccanismo di scollamento dell'acqua dolce sul fondo"
+],
+[
+"Così si crea il fiordo perfetto.",
+"la fonte descrive l'utilità dei fiordi come porti naturali e aree di attività, non menziona la creazione di un \"fiordo perfetto\""
+]
+],
+"note": [
+"riscritta: Così si crea il fiordo perfetto. -> Le pareti ripide dei fiordi offrono protezione alle attività di pesca. [SI]",
+"tolta: L'acqua dolce fredda scende sul fondo senza mescolarsi al mare.",
+"tolta: Il ghiacciaio si ritira e lascia una morena di roccia e detriti."
+]
+},
+"Come si forma una grotta?": {
+"righe": [
+"Una grotta è una cavità sotterranea che si forma quando l'acqua scioglie la roccia.",
+"L'acqua dell'aria si inacidisce e diventa un acido debole.",
+"Questo acido incontra la roccia e inizia a scioglierla.",
+"La presenza di acqua è essenziale per la formazione."
+],
+"dubbi": [
+[
+"Questo acido incontra la roccia e inizia a scioglierla.",
+"la fonte non dice questo"
+]
+],
+"bocciate": [
+[
+"Questo acido incontra la roccia e inizia a scioglierla.",
+"la fonte non dice questo"
+],
+[
+"L'acqua continua a sciogliere la roccia fino a crearne dei vuoti.",
+"la fonte non dice questo"
+],
+[
+"Questi vuoti si allargano e formano una grotta.",
+"la fonte non dice questo"
+],
+[
+"Così si crea una cavità naturale sotto il suolo.",
+"la fonte non dice questo"
+],
+[
+"Il risultato finale è proprio la grotta che conosciamo.",
+"la fonte non dice questo"
+]
+],
+"note": [
+"riscritta: Il risultato finale è proprio la grotta che conosciamo. -> La presenza di acqua è essenziale per la formazione. [SI]",
+"tolta: Così si crea una cavità naturale sotto il suolo.",
+"tolta: Questi vuoti si allargano e formano una grotta.",
+"tolta: L'acqua continua a sciogliere la roccia fino a crearne dei vuoti."
+]
+},
+"Come si forma il petrolio?": {
+"righe": [
+"Immagina un oceano antico dove piante e animali si accumulano sotto la superficie.",
+"Millioni di anni fa questi resti vengono sepolti in profondità sotto strati di roccia.",
+"Il calore e la pressione della terra trasformano questa materia organica in una sostanza chiamata cherogene.",
+"Quando il cherogene viene riscaldato fino a 550 gradi, le sue molecole si rompono.",
+"Così il petrolio è il risultato di una lenta trasformazione di antichi esseri viventi."
+],
+"dubbi": [],
+"bocciate": [
+[
+"Da questa rottura chimica nasce finalmente il petrolio liquido che oggi estraiamo.",
+"la fonte non menziona la rottura chimica come causa diretta della nascita del petrolio liquido, ma descrive solo il processo di trasformazione del cherogene in "
+]
+],
+"note": [
+"tolta: Da questa rottura chimica nasce finalmente il petrolio liquido che oggi estraiamo."
+]
+},
+"Come si forma il carbone?": {
+"righe": [
+"Il carbone è un combustibile fossile estratto da miniere sotterranee.",
+"Si forma prevalentemente da piante cresciute in ecosistemi paludosi.",
+"Queste piante muoiono e si decompongono in zone umide e fredde.",
+"Questo processo continuo crea i carboni fossili che conosciamo oggi.",
+"La sostanza torna sulla terra come pioggia acida."
+],
+"dubbi": [
+[
+"La sostanza torna sulla terra come pioggia acida.",
+"la fonte non menziona la formazione del carbone, ma descrive solo il meccanismo della pioggia acida causato dall'anidride solforosa"
+]
+],
+"bocciate": [
+[
+"Il calore del tempo trasforma la materia vegetale in roccia solida.",
+"la fonte non dice questo"
+],
+[
+"La qualità del carbone dipende dal tempo trascorso per la sua formazione.",
+"la fonte non dice questo"
+],
+[
+"In definitiva, il carbone nasce dalla lenta trasformazione di antiche piante.",
+"la fonte non dice questo"
+]
+],
+"note": [
+"riscritta: In definitiva, il carbone nasce dalla lenta trasformazione di antiche piante. -> La sostanza torna sulla terra come pioggia acida. [la fonte non menziona la formazione del carbone, ma descrive solo il meccanismo della pioggia acida causato dall'anidride solforosa]",
+"tolta: La qualità del carbone dipende dal tempo trascorso per la sua formazione.",
+"tolta: Il calore del tempo trasforma la materia vegetale in roccia solida."
+]
+},
+"Come si forma un fossile?": {
+"righe": [
+"Un fossile si forma quando un organismo muore e viene sepolto rapidamente.",
+"Questo rapido seppellimento avviene spesso con sabbia o fango che coprono il corpo.",
+"La rapida copertura impedisce ai batteri e agli animali di distruggere i resti.",
+"Il risultato è un reperto che permette ai geologi di datare le rocce.",
+"Questa trasformazione è rara ma fondamentale per capire la storia della Terra."
+],
+"dubbi": [],
+"bocciate": [
+[
+"Nel tempo, la pressione e la silice trasformano i resti in pietra.",
+"la fonte specifica che la silice o la calcite sono solo esempi di materiali \"pietrificanti\", non afferma che la trasformazione avviene sempre con silice o calci"
+],
+[
+"Un fossile è quindi la prova che un organismo è diventato pietra.",
+"la fonte definisce la tafonomia come lo studio dei processi che portano alla fossilizzazione, non definisce il fossile come \"pietra\""
+]
+],
+"note": [
+"tolta: Un fossile è quindi la prova che un organismo è diventato pietra.",
+"tolta: Nel tempo, la pressione e la silice trasformano i resti in pietra."
+]
+},
+"Perché avviene uno tsunami?": {
+"righe": [
+"Perché avviene uno tsunami?",
+"Un terremoto provoca uno spostamento improvviso di enormi masse d'acqua.",
+"Questo movimento crea onde superficiali molto lunghe che si propagano in superficie.",
+"Quando l'onda raggiunge la costa, il fondale meno profondo si alza.",
+"L'acqua si solleva e si riversa violentemente nell'entroterra.",
+"Il termine tsunami indica proprio un'onda capace di superare le difese portuali.",
+"In pratica, il maremoto diventa distruttivo proprio quando arriva vicino alla riva."
+],
+"dubbi": [],
+"bocciate": [],
+"note": []
+},
+"Come si forma un uragano?": {
+"righe": [
+"Un uragano nasce quando l'oceano caldo rilascia vapore che sale in aria.",
+"Questo vapore condensa liberando calore che crea una depressione atmosferica.",
+"Sull'oceano tropicale, tra i quindici gradi e l'equatore, la tempesta si intensifica.",
+"Nell'ottobre 2005 si formò l'uragano Vince che raggiunse la terraferma in Spagna come tempesta tropicale."
+],
+"dubbi": [
+[
+"Questo vapore condensa liberando calore che crea una depressione atmosferica.",
+"la fonte non descrive un processo di intensificazione fino a diventare uragano né menziona la terraferma come condizione finale"
+]
+],
+"bocciate": [
+[
+"Questo vapore condensa liberando calore che crea una depressione atmosferica.",
+"la fonte non descrive un processo di intensificazione fino a diventare uragano né menziona la terraferma come condizione finale"
+],
+[
+"La depressione si forma quando l'aria calda sale creando correnti verticali.",
+"la fonte specifica che la convezione in profondità si produce quando una depressione occasionale si fa strada fino ai livelli di bassa quota, non che l'aria cal"
+],
+[
+"Infine la tempesta si trasforma in un uragano che raggiunge la terraferma.",
+"la fonte descrive un caso specifico dell'uragano Vince che si trasformò in tempesta tropicale prima di raggiungere la terraferma, non affermando che la tempesta"
+]
+],
+"note": [
+"riscritta: Infine la tempesta si trasforma in un uragano che raggiunge la terraferma. -> Nell'ottobre 2005 si formò l'uragano Vince che raggiunse la terraferma in Spagna come tempesta tropicale. [SI]",
+"tolta: La depressione si forma quando l'aria calda sale creando correnti verticali."
+]
+},
+"Perché soffiano i monsoni?": {
+"righe": [
+"Perché il sole scalda terra e mare in modo diverso.",
+"Questo crea pressioni diverse che fanno muovere l'aria.",
+"Di conseguenza i venti si invertono e cambiano direzione a seconda della stagione.",
+"I monsoni soffiano proprio per queste differenze di pressione tra terra e mare."
+],
+"dubbi": [],
+"bocciate": [
+[
+"In estate l'entroterra si scalda, l'aria sale e risucchia vento umido dal mare.",
+"causa ed effetto scambiati"
+],
+[
+"L'aria marina sale lungo le montagne, si raffredda e crea piogge intense.",
+"causa ed effetto scambiati"
+],
+[
+"In inverno l'oceano è più caldo, l'aria sale e tira vento secco dalla terra.",
+"causa ed effetto scambiati"
+]
+],
+"note": [
+"riscritta: In estate l'entroterra si scalda, l'aria sale e risucchia vento umido dal mare. -> In inverno l'aria calda sale e tira vento secco dalla terra. [la fonte specifica che in inverno l'aria calda sale dall'Oceano Indiano, non dalla terra]",
+"riscritta: L'aria marina sale lungo le montagne, si raffredda e crea piogge intense. -> L'aria marina sale e crea piogge intense lungo le montagne. [la fonte indica che i monsoni secchi soffiano dalla terra verso l'oceano, non l'aria marina che sale]",
+"tolta: In inverno l'oceano è più caldo, l'aria sale e tira vento secco dalla terra.",
+"tolta: L'aria marina sale e crea piogge intense lungo le montagne.",
+"tolta: In inverno l'aria calda sale e tira vento secco dalla terra."
+]
+},
+"Perché il mare è salato?": {
+"righe": [
+"Perché il mare è salato?",
+"I fiumi portano acqua dolce che diluisce i sali nel mare.",
+"I sali si concentrano sempre più nell'acqua.",
+"Questo peso aiuta l'acqua a rimanere in superficie."
+],
+"dubbi": [
+[
+"I sali si concentrano sempre più nell'acqua.",
+"la fonte è assente"
+],
+[
+"Questo peso aiuta l'acqua a rimanere in superficie.",
+"la fonte è assente"
+]
+],
+"bocciate": [
+[
+"Ma l'evaporazione rimuove solo l'acqua, lasciando i sali indietro.",
+"la fonte non dice questo"
+],
+[
+"Quindi i sali si concentrano sempre di più nell'acqua restante.",
+"la fonte non dice questo"
+],
+[
+"Con l'evaporazione continua, la concentrazione finale sale a 35 g/L.",
+"la fonte non dice questo"
+],
+[
+"Il cloruro di sodio diventa così il sale più abbondante.",
+"la fonte non dice questo"
+],
+[
+"E questo rende l'acqua salata e densa per far galleggiare.",
+"la fonte non dice questo"
+]
+],
+"note": [
+"riscritta: Ma l'evaporazione rimuove solo l'acqua, lasciando i sali indietro. -> I sali si concentrano sempre più nell'acqua. [la fonte è assente]",
+"riscritta: Il cloruro di sodio diventa così il sale più abbondante. -> L'acqua diventa salata e più pesante. [la fonte è assente]",
+"riscritta: E questo rende l'acqua salata e densa per far galleggiare. -> Questo peso aiuta l'acqua a rimanere in superficie. [la fonte è assente]",
+"tolta: L'acqua diventa salata e più pesante.",
+"tolta: Con l'evaporazione continua, la concentrazione finale sale a 35 g/L.",
+"tolta: Quindi i sali si concentrano sempre di più nell'acqua restante."
+]
+},
+"Come si forma una valanga?": {
+"righe": [
+"Ma come si forma una valanga?",
+"Si crea una grande quantità di neve che si accumula sul pendio.",
+"La neve si accumula su un pendio molto ripido.",
+"Una valanga si forma quando la neve si stacca e scende velocemente giù per una montagna."
+],
+"dubbi": [
+[
+"La neve si accumula su un pendio molto ripido.",
+"la fonte non dice questo"
+],
+[
+"Una valanga si forma quando la neve si stacca e scende velocemente giù per una montagna.",
+"la fonte non dice questo"
+]
+],
+"bocciate": [
+[
+"La neve si accumula su un pendio molto ripido.",
+"la fonte non dice questo"
+],
+[
+"Il vento o altre cause naturali fanno perdere la coesione della neve.",
+"la fonte non dice questo"
+],
+[
+"La neve instabile si stacca improvvisamente dalla montagna.",
+"la fonte non dice questo"
+],
+[
+"La massa di neve inizia a scendere con grande velocità.",
+"la fonte non dice questo"
+],
+[
+"Una valanga si forma quando la neve si stacca e scende velocemente giù per una montagna.",
+"la fonte non dice questo"
+]
+],
+"note": [
+"tolta: La massa di neve inizia a scendere con grande velocità.",
+"tolta: La neve instabile si stacca improvvisamente dalla montagna.",
+"tolta: Il vento o altre cause naturali fanno perdere la coesione della neve."
+]
+},
+"Perché Mercurio ha tanti crateri?": {
+"righe": [
+"Mercurio ha tanti crateri perché la sua superficie è rimasta invariata per miliardi di anni.",
+"La superficie non è stata cancellata perché il pianeta non ha abbastanza energia interna.",
+"Si è raffreddato velocemente perché orbita molto vicino al Sole e riceve molta energia.",
+"Gli asteroidi si sono accumulati senza essere cancellati dalla geologia.",
+"Mercurio ha tanti crateri proprio perché la sua superficie è rimasta invariata per miliardi di anni."
+],
+"dubbi": [],
+"bocciate": [
+[
+"Il pianeta non ha energia interna sufficiente perché è piccolo e si è raffreddato velocemente.",
+"la fonte non dice questo"
+],
+[
+"L'energia termica generò il grande Bacino Caloris, ma non bastò a distruggere tutti i crateri.",
+"la fonte non dice questo"
+],
+[
+"Così gli impatti di asteroidi si sono accumulati senza essere cancellati dalla geologia attiva.",
+"la fonte non dice questo"
+]
+],
+"note": [
+"riscritta: Così gli impatti di asteroidi si sono accumulati senza essere cancellati dalla geologia attiva. -> Gli asteroidi si sono accumulati senza essere cancellati dalla geologia. [SI]",
+"tolta: L'energia termica generò il grande Bacino Caloris, ma non bastò a distruggere tutti i crateri.",
+"tolta: Il pianeta non ha energia interna sufficiente perché è piccolo e si è raffreddato velocemente."
+]
+},
+"Perché Urano è inclinato su un fianco?": {
+"righe": [
+"Urano ruota quasi come se fosse sdraiato su un fianco.",
+"Il suo asse è inclinato di quasi novantasette gradi rispetto all'orbita.",
+"Per questo l'asse giace quasi perfettamente sul piano del suo viaggio.",
+"Di conseguenza il pianeta espone uno dei suoi poli al Sole per metà dell'anno.",
+"L'altro polo riceve la luce solare per l'altra metà del periodo di rivoluzione.",
+"Questo crea stagioni estreme con un emisfero completamente illuminato o in ombra.",
+"In pratica Urano passa metà del tempo con un polo rivolto verso il Sole."
+],
+"dubbi": [],
+"bocciate": [],
+"note": []
+},
+"Perché ad agosto si vedono le stelle cadenti?": {
+"righe": [
+"Perché ad agosto si vedono le stelle cadenti?",
+"La Terra attraversa un flusso di detriti spaziali lasciati da una cometa.",
+"La combustione crea scie luminose visibili ad occhio nudo.",
+"Lo sciame è causato dalla cometa Swift-Tuttle."
+],
+"dubbi": [],
+"bocciate": [
+[
+"I piccoli frammenti si scontrano violentemente contro l'atmosfera terrestre.",
+"la fonte non dice questo"
+],
+[
+"L'attrito intenso fa scaldare e bruciare questi frammenti celesti.",
+"la fonte non dice questo"
+],
+[
+"Così le stelle cadenti ad agosto sono solo detriti che bruciano.",
+"la fonte non dice questo"
+]
+],
+"note": [
+"riscritta: Così le stelle cadenti ad agosto sono solo detriti che bruciano. -> Lo sciame è causato dalla cometa Swift-Tuttle. [SI]",
+"tolta: L'attrito intenso fa scaldare e bruciare questi frammenti celesti.",
+"tolta: I piccoli frammenti si scontrano violentemente contro l'atmosfera terrestre."
+]
+},
+"Come si fa la carta?": {
+"righe": [
+"La carta nasce trasformando fibre vegetali in fogli sottili.",
+"Si parte da materie prime unite per feltrazione.",
+"Le fibre vengono separate e lavate per pulirle.",
+"La pasta vegetale viene pressata e asciugata.",
+"Il risultato finale è un foglio sottile.",
+"Così la carta si fa trasformando fibre in fogli."
+],
+"dubbi": [
+[
+"La carta nasce trasformando fibre vegetali in fogli sottili.",
+"la fonte è assente, quindi non è possibile verificare se la frase è corretta o meno"
+]
+],
+"bocciate": [
+[
+"La carta nasce trasformando fibre vegetali in fogli sottili.",
+"la fonte è assente, quindi non è possibile verificare se la frase è corretta o meno"
+]
+],
+"note": []
+},
+"Come si fa il cioccolato?": {
+"righe": [
+"Il cioccolato nasce dai semi dell'albero del cacao.",
+"Vengono tostati e macinati per ottenere la pasta di cacao.",
+"Si aggiungono zucchero e aromi per condirla.",
+"Il tutto viene fuso quasi a freddo per conservare il sapore.",
+"La bevanda o la tavoletta si ottengono così.",
+"Questa è la vera origine del dolce che tutti conoscono."
+],
+"dubbi": [
+[
+"Questa è la vera origine del dolce che tutti conoscono.",
+"la fonte è esplicitamente indicata come \"nessuna\""
+]
+],
+"bocciate": [
+[
+"Questa è la vera origine del dolce che tutti conoscono.",
+"la fonte è esplicitamente indicata come \"nessuna\""
+]
+],
+"note": []
+},
+"Come si fa la birra?": {
+"righe": [
+"Come si fa la birra?",
+"Il malto d'orzo contiene amido che si trasforma in zucchero.",
+"La miscela di zucchero e acqua diventa il mosto da fermentare.",
+"Durante la fermentazione il mosto si lascia sedimentare e filtrare.",
+"Il risultato finale è una bevanda alcolica aromatizzata con luppolo."
+],
+"dubbi": [],
+"bocciate": [
+[
+"Questo zucchero si trasforma naturalmente in alcol per fermentazione.",
+"la fonte non dice questo"
+]
+],
+"note": [
+"tolta: Questo zucchero si trasforma naturalmente in alcol per fermentazione."
+]
+}
+}
