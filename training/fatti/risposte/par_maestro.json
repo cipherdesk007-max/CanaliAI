@@ -1,0 +1,82 @@
+{
+"Come funziona una clessidra?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: La clessidra misura il tempo perché la sabbia scorre dai recipienti uno nell'altro.\n\n1. La clessidra è uno strumento per misurare il tempo [1].\n2. La sabbia scorre con regolarità dal recipiente superiore a quello inferiore [4].\n3. La durata del tempo misurato dipende dalla quantità di sabbia e dalla forma dei recipienti [6].\n4. Quando la sabbia è finita, si capovolge lo strumento per ricominciare [5].\n",
+"frasi1": "Come si misura il tempo con una clessidra? | 0\nÈ uno strumento per misurare il tempo. | 1\nLa sabbia scorre con regolarità dal recipiente superiore a quello inferiore. | 4\nLa durata del tempo misurato dipende dalla quantità di sabbia e dalla forma dei recipienti. | 6\nQuando la sabbia è finita, si capovolge lo strumento per ricominciare. | 5\nLa clessidra misura il tempo perché la sabbia scorre dai recipienti uno nell'altro. | 1\n",
+"dif_frasi1": []
+},
+"Perché il sughero galleggia?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: Il sughero galleggia perché le sue cellule si riempiono di aria.\n\n1. Le cellule del sughero muoiono e vengono sostituite da aria [5].\n2. La parete delle cellule è fatta di strati di cera e suberina [4].\n3. Queste cellule sono prive di spazi vuoti tra loro [3].\n4. Il sughero è un tessuto vegetale che riveste le radici e il fusto delle piante legnose [1].\n",
+"frasi1": "Perché il sughero galleggia? | 0\nLe sue cellule muoiono e vengono sostituite da aria. | 5\nLa parete è fatta di strati di cera e suberina. | 4\nQueste cellule sono prive di spazi vuoti tra loro. | 3\nIl sughero è un tessuto vegetale che riveste le radici e il fusto delle piante legnose. | 1\nIl sughero galleggia perché le sue cellule si riempiono di aria. | 5\n",
+"dif_frasi1": []
+},
+"Perché nelle sabbie mobili si sprofonda?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: Le sabbie mobili si sprofondono perché la pressione allenta i legami tra i granelli, rendendo la sabbia un liquido.\n\n1. La massa di sabbia è un gel idrocolloidale con una debole capacità di sostenere pesi. [1]\n2. Quando viene sollecitata meccanicamente, la viscosità della massa diminuisce. [2]\n3. La pressione allenta i legami tra i granelli di sabbia. [5]\n4. I granelli perdono il contatto reciproco e restano sospesi nell'acqua. [5]\n5. In assenza di attrito, la massa si muove liberamente come un liquido. [6]\n",
+"frasi1": "Perché le sabbie mobili si sprofondono? | 0\nÈ un gel idrocolloidale con una debole capacità di sostenere pesi. | 1\nQuando viene sollecitata meccanicamente, la sua viscosità diminuisce. | 2\nLa pressione allenta i legami tra i granelli di sabbia. | 5\nEssi perdono il contatto reciproco e restano sospesi nell'acqua. | 5\nIn assenza di attrito, la massa si muove liberamente come un liquido. | 6\n",
+"dif_frasi1": []
+},
+"Perché la mimosa pudica chiude le foglie se la tocchi?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: La mimosa chiude le foglie perché il tocco innesca una reazione chimica che cambia la pressione delle cellule, facendole restringersi.\n\n1. Il tocco stimola la pianta a reagire con una contrazione immediata delle foglie. [3]\n2. Questa reazione è definita tigmonastia. [4]\n3. Il movimento è provocato dal cambio di turgore cellulare del pulvino. [6]\n4. La diffusione di ioni di K+ rende la soluzione interna più concentrata. [7]\n5. Le cellule si restringono e le foglie si chiudono. [8]\n",
+"frasi1": "Perché la mimosa chiude le foglie se la tocchi? | 0\nIl tocco stimola la pianta a reagire con una contrazione immediata delle foglie. | 3\nQuesto movimento è definito tigmonastia. | 4\nIl cambio di turgore cellulare del pulvino provoca la chiusura. | 6\nLa diffusione di ioni di K+ rende la soluzione interna più concentrata. | 7\nLe cellule si restringono e le foglie si chiudono. | 8\nLa pianta si ripiega per proteggersi dai predatori o dal vento. | 9\n",
+"dif_frasi1": [
+"frase telegrafica, falla intera e naturale: \"Questo movimento è definito tigmonastia.\""
+],
+"frasi2": "Perché la mimosa chiude le foglie se la tocchi? | 0\nIl tocco stimola la pianta a reagire con una contrazione immediata delle foglie. | 3\nQuesto movimento è definito tigmonastia. | 4\nIl cambio di turgore cellulare del pulvino provoca la chiusura. | 6\nLa diffusione di ioni di K+ rende la soluzione interna più concentrata. | 7\nLe cellule si restringono e le foglie si chiudono. | 8\n",
+"dif_frasi2": [
+"frase telegrafica, falla intera e naturale: \"Questo movimento è definito tigmonastia.\""
+]
+},
+"Perché l'istrice ha gli aculei?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: L'istrice ha gli aculei perché è un animale che vive in terra e cerca rifugi sicuri.\n\n1. L'istrice è una specie terricola che si rifugia in grotte, buche o crepacci per proteggersi. [18]\n2. Per proteggersi in questi spazi stretti, ha bisogno di una difesa fisica contro i predatori. [1]\n3. Gli aculei lungo la groppa servono come scudo naturale per difendersi quando è minacciata. [2]\n4. Questa caratteristica è evoluta per garantire la sopravvivenza dell'animale in suo ambiente naturale. [1]\n",
+"frasi1": "Perché l'istrice ha gli aculei? | 0\nÈ un animale che vive in terra e cerca rifugi sicuri. | 18\nLe grotte e le buche offrono protezione contro i predatori. | 1, 18\nGli aculei lungo la groppa servono come scudo naturale. | 2, 13\nQuesta caratteristica è evoluta per garantire la sopravvivenza. | 1, 13\nL'istrice ha gli aculei perché è un animale che vive in terra e cerca rifugi sicuri. | 18\n",
+"dif_frasi1": [
+"ripete un'idea già detta: \"L'istrice ha gli aculei perché è un animale che vive in terra e cerca rifugi sicuri.\""
+],
+"frasi2": "Perché l'istrice ha gli aculei? | 0\nÈ un animale che vive in terra e cerca rifugi sicuri. | 18\nLe grotte e le buche offrono protezione contro i predatori. | 1, 18\nGli aculei lungo la groppa servono come scudo naturale. | 2, 13\nQuesta caratteristica è evoluta per garantire la sopravvivenza. | 1, 13\nL'istrice ha gli aculei perché è un animale che vive in terra e cerca rifugi sicuri. | 18\n",
+"dif_frasi2": [
+"ripete un'idea già detta: \"L'istrice ha gli aculei perché è un animale che vive in terra e cerca rifugi sicuri.\""
+]
+},
+"Come fa un'ancora a tenere ferma una nave?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: Un'ancora tiene ferma la nave perché si aggrappa al fondo o perché è troppo pesante.\n\n1. L'ancora è un oggetto metallico usato per fissare la nave al fondo dell'acqua [1].\n2. L'ancora tiene fermo il mezzo perché si aggrappa al fondo o perché pesa molto [3].\n3. Le ancore moderne hanno denti metallici che si aggrappano alle rocce o si seppelliscono nella sabbia morbida [6].\n4. La capacità di trattenere la nave dipende dal tipo di materiale del fondo marino [8].\n",
+"frasi1": "Come fa un'ancora a tenere ferma una nave? | 0\nÈ un oggetto metallico usato per fissare la nave al fondo dell'acqua. | 1\nTiene fermo il mezzo perché si aggrappa al fondo o perché pesa molto. | 3\nLe ancore moderne hanno denti metallici che si aggrappano alle rocce o si seppelliscono nella sabbia morbida. | 6\nLa capacità di trattenere la nave dipende dal tipo di materiale del fondo marino. | 8\nIn fondo, l'ancora agisce con il peso e l'aggrappo. | 12\n",
+"dif_frasi1": []
+},
+"Perché i castori costruiscono le dighe?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: I castori costruiscono le dighe per creare un lago dove vivere e proteggersi dai predatori.\n\n1. I castori hanno bisogno di alberi e cespugli per costruire materiali per le dighe e le loro case [8, 15].\n2. Usano questi materiali per costruire dighe che limitano il flusso dell'acqua [8, 15].\n3. Le dighe creano un lago o uno stagno [15].\n4. Questo lago serve come rifugio contro i predatori e gli elementi naturali [15].\n",
+"frasi1": "Perché i castori costruiscono le dighe? | 0\nHanno bisogno di alberi e cespugli per costruire materiali. | 8\nUsano questi materiali per costruire dighe che limitano il flusso dell'acqua. | 8\nLe dighe creano un lago o uno stagno. | 5\nQuesto lago serve come rifugio contro i predatori e gli elementi naturali. | 15\n",
+"dif_frasi1": []
+},
+"Come fa l'aspirina a togliere il dolore?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: L'aspirina blocca un enzima chiave che produce sostanze che causano il dolore.\n\n1. L'aspirina inattiva in modo permanente un enzima specifico necessario per creare certe sostanze chimiche [5].\n2. Questo enzima è quello che produce le prostaglandine e i trombossani [3].\n3. La produzione di queste sostanze è la causa diretta del dolore [1].\n",
+"frasi1": "Come fa l'aspirina a togliere il dolore? | 0\nL'aspirina inattiva in modo permanente un enzima specifico. | 5\nQuesto enzima è quello che produce le prostaglandine e i trombossani. | 5, 3\nLa produzione di queste sostanze è la causa diretta del dolore. | 5, 1\n",
+"dif_frasi1": [
+"le frasi sono 4, devono essere 6-8"
+],
+"frasi2": "Come fa l'aspirina a togliere il dolore? | 0\nL'aspirina inattiva in modo permanente un enzima specifico. | 5\nQuesto enzima è quello che produce le prostaglandine e i trombossani. | 5, 3\nLa produzione di queste sostanze è la causa diretta del dolore. | 5, 1\nL'aspirina blocca quindi l'origine chimica del dolore. | 5, 1\n",
+"dif_frasi2": []
+},
+"Come fa l'albatro a volare senza battere le ali?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: L'albatro vola senza battere le ali perché usa l'aria per spingersi avanti.\n\n1. L'albatro ha ali molto lunghe e usa due tecniche di volo chiamate \"soffio dinamico\" e \"soffio su pendenza\" per coprire grandi distanze con poco sforzo. [6]\n2. Per usare queste tecniche, l'albatro ha bisogno di misurare con precisione la velocità dell'aria mentre vola. [17]\n3. Le sue narili laterali funzionano come tubi di Pitot moderni per misurare esattamente questa velocità dell'aria. [16]\n4. Queste narili laterali sono un tratto unico tra gli albatro e gli altri uccelli della stessa famiglia. [15]\n",
+"frasi1": "Come fa l'albatro a volare senza battere le ali? | 0\nL'albatro usa l'aria per spingersi avanti. | 6\n",
+"dif_frasi1": [
+"le frasi sono 2, devono essere 6-8"
+],
+"frasi2": "Come fa l'albatro a volare senza battere le ali? | 0\nL'albatro ha ali lunghe e usa due tecniche di volo per coprire grandi distanze con poco sforzo. | 16\nPer queste tecniche, l'albatro ha bisogno di misurare con precisione la velocità dell'aria mentre vola. | 17\nLe sue narili laterali funzionano come tubi di Pitot moderni per misurare esattamente questa velocità dell'aria. | 16\nQueste narili laterali sono un tratto unico tra gli albatro e gli altri uccelli della stessa famiglia. | 15\nCosì l'albatro usa l'aria per spingersi avanti. | 6\n",
+"dif_frasi2": []
+},
+"Perché il boomerang torna indietro?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: Il boomerang torna indietro perché la sua rotazione crea un effetto fisico che fa inclinare il suo piano di volo.\n\n1. La rotazione del boomerang fa sì che un lato veda un'aria più veloce e l'altro più lenta. [11]\n2. Questo crea più portanza nella parte superiore rispetto a quella inferiore. [12]\n3. La forza risultante fa inclinare il piano di rotazione del boomerang. [13]\n4. L'inclinazione fa sì che il boomerang si giri e torni verso il punto di partenza. [13]\n",
+"frasi1": "Perché il boomerang torna indietro? | 0\nLa rotazione fa sì che un lato veda aria più veloce e l'altro più lenta. | 11\nQuesto crea più portanza nella parte superiore rispetto a quella inferiore. | 12\nLa forza risultante fa inclinare il piano di rotazione del boomerang. | 13\nL'inclinazione fa sì che il boomerang si giri e torni verso il punto di partenza. | 13\n",
+"dif_frasi1": []
+}
+}

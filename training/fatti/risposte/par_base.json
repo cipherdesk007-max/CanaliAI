@@ -1,0 +1,68 @@
+{
+"Come funziona una clessidra?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: Una clessidra misura il tempo facendo scorrere la sabbia da un recipiente all'altro.\n\n1. La clessidra è uno strumento fatto da due recipienti collegati tra loro. [1]\n2. Tra i due recipienti scorre una polvere finissima. [1]\n3. La sabbia fluisce con regolarità dal recipiente superiore a quello inferiore. [4]\n4. La durata del tempo misurato dipende dalla quantità di sabbia e dalla forma dei recipienti. [6]\n5. Quando la sabbia è finita, si capovolge lo strumento per ricominciare a misurare. [5]\n",
+"frasi1": "Immagina due vasi collegati tra loro. | 1\nTra di essi scorre una polvere finissima. | 1\nLa sabbia scende con regolarità dal vaso alto. | 4\nIl tempo misurato dipende dalla quantità di sabbia. | 6\nQuando finisce, basta ribaltare tutto per ricominciare. | 5\nCosì la clessidra conta il tempo con la sabbia. | 8\n",
+"dif_frasi1": []
+},
+"Perché il sughero galleggia?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: Il sughero galleggia perché le sue cellule si riempiono di aria dopo essere morte.\n\n1. Il sughero è un tessuto vegetale che riveste le radici e il fusto delle piante legnose [1].\n2. Le pareti delle sue cellule sono formate da strati alternati di suberina e cere [4].\n3. Queste cellule contengono poco spazio tra loro e sono disposte in file sovrapposte [3].\n4. Quando il sughero è maturo, le cellule muoiono e il loro contenuto viene sostituito dall'aria [5].\n5. L'aria intrappolata nelle cellule rende il sughero leggero e capace di galleggiare.\n",
+"frasi1": "Perché il sughero galleggia davvero? | 0\nÈ un tessuto vegetale che riveste le radici e il fusto delle piante legnose. | 1\nLe sue pareti cellulari sono formate da strati alternati di suberina e cere. | 4\nLe cellule sono disposte in file sovrapposte e prive di spazi intercellulari. | 3\nA maturità le cellule muoiono e il loro contenuto viene sostituito dall'aria. | 5\nQuesta aria intrappolata rende il sughero leggero e capace di galleggiare. | 5\nCosì il sughero galleggia perché le sue cellule si riempiono di aria dopo essere morte. | 5\n",
+"dif_frasi1": []
+},
+"Perché nelle sabbie mobili si sprofonda?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: Le sabbie mobili collassano perché il loro peso rompe i legami tra i granelli, facendoli fluttuare nell'acqua e perdere resistenza.\n\n1. Il peso o il movimento di una persona (o di un oggetto) agiscono sulla massa di sabbia. [5]\n2. Questa sollecitazione meccanica allenta i legami che tengono uniti i granelli di sabbia. [5]\n3. I granelli perdono il contatto reciproco e restano sospesi nell'acqua, permettendo loro di muoversi liberamente. [5]\n4. Con il contatto interrotto e senza attrito significativo, la massa si comporta come un liquido e la sua viscosità cala drasticamente. [4]\n",
+"frasi1": "Perché le sabbie mobili collassano quando ci passi sopra? | 0\nUn tuo peso o una scossa agiscono sulla massa di sabbia. | 1\nQuesta sollecitazione allenta i legami che tenevano uniti i granelli. | 2\nI grani perdono il contatto reciproco e fluttuano nell'acqua. | 3\nSenza attrito significativo, la massa si comporta come un liquido. | 4\nLa viscosità cala drasticamente e la struttura collassa. | 5\nIn breve, il loro peso rompe i legami e la sabbia liquefà. | 6\n",
+"dif_frasi1": []
+},
+"Perché la mimosa pudica chiude le foglie se la tocchi?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: La mimosa chiude le foglie perché il tocco innesca una reazione chimica che cambia la pressione delle cellule, facendole collassare e ripiegare la foglia.\n\n1. Il minimo stimolo tattile provoca una contrazione immediata delle foglie e un abbassamento dei rami più sottili. [3]\n2. Questo movimento di chiusura è definito tigmonastia. [4]\n3. Il cambio di angolazione delle foglie è provocato dal cambiamento di turgore cellulare del pulvino. [6]\n4. La diffusione di ioni di potassio fa sì che la soluzione interna diventi ipertonica, generando turgore cellulare. [7]\n5. A seconda che il cambiamento di turgore avvenga nelle cellule flessorie o estensorie, le pinne delle foglie si chiudono. [8]\n",
+"frasi1": "Perché la mimosa chiude le foglie se la tocchi? | 0\nUn minimo tocco fa contrarre subito le foglie e abbassa i rami sottili. | 3\nA questo movimento di chiusura si dà il nome di tigmonastia. | 4\nLa chiusura è causata dal cambio di turgore cellulare nel pulvino. | 6\nGli ioni di potassio diffondono la soluzione interna rendendola ipertonica. | 7\nSe il turgore cambia nelle cellule flessorie, le pinne delle foglie si chiudono. | 8\nIn pratica, il ripiegamento fa sembrare la pianta marcia per difendersi dai predatori. | 9\n",
+"dif_frasi1": []
+},
+"Perché l'istrice ha gli aculei?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: L'istrice ha gli aculei perché sono una difesa naturale contro i predatori.\n\n1. L'istrice è un animale che vive in Europa meridionale e in Africa e ha bisogno di proteggersi. [1]\n2. Il suo corpo è coperto da lunghi aculei nella parte centrale e sulla groppa. [2]\n3. Quando l'istrice si sente impaurita o minacciata, questi aculei si drizzano per difendersi. [6]\n4. Gli aculei sono quindi una caratteristica fisica che permette all'istrice di proteggersi fisicamente. [3]\n",
+"frasi1": "Perché l'istrice ha gli aculei? | 0\nVive in Europa meridionale e Africa, dove deve proteggersi. | 1\nIl suo corpo è coperto da lunghi aculei nella groppa. | 2\nQuando si sente minacciata, questi aculei si drizzano. | 6\nSono quindi una caratteristica fisica per difendersi. | 3\nGli aculei formano una barriera contro i predatori. | 4\nL'istrice ha gli aculei proprio per proteggersi fisicamente. | 15\n",
+"dif_frasi1": []
+},
+"Come fa un'ancora a tenere ferma una nave?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: Un'ancora tiene ferma una nave perché il suo peso e la sua forma le permettono di aggrapparsi al fondo dell'acqua.\n\n1. L'ancora è un dispositivo fatto di metallo usato per bloccare la nave al fondo dell'acqua [1].\n2. L'ancora tiene fermo il mezzo aggrappandosi al fondale o usando il suo peso [3].\n3. Le ancore moderne hanno denti di metallo che si affondano nelle rocce o nel fango morbido [6].\n4. Se il fondo è buono, l'ancora si incide e la nave resta ferma; se è cattivo, basta solo il peso dell'ancora [12].\n5. La zona del fondo che tiene l'ancora e la nave è chiamata \"terreno di tenuta\" [7].\n",
+"frasi1": "Un'ancora è un dispositivo metallico che blocca la nave al fondo dell'acqua. | 1\nTiene ferma la nave aggrappandosi al fondale o usando il suo peso. | 3\nLe ancore moderne hanno denti di metallo che si affondano nelle rocce o nel fango morbido. | 6\nSe il fondo è buono, l'ancora si incide e la nave resta ferma. | 12\nSe il fondo è cattivo, invece basta solo il peso dell'ancora per trattenere. | 12\nLa zona del fondo che tiene l'ancora e la nave è chiamata terreno di tenuta. | 7\nIn pratica, il peso e la forma permettono all'ancora di aggrapparsi al fondo. | 12\n",
+"dif_frasi1": []
+},
+"Perché i castori costruiscono le dighe?": {
+"tipo": "vera",
+"catena2": "I castori costruiscono le dighe per creare un lago dove vivere e trovare riparo.\n\n1. I castori hanno bisogno di alberi e cespugli per costruire le loro dighe e le loro tane. [15]\n2. Senza questi materiali, i castori scavano buche nella riva per vivere. [16]\n3. Le dighe costruite dai castori limitano il flusso dell'acqua. [9]\n4. Questo crea un ambiente umido (paludi) che molti altri animali utilizzano. [10]\n5. Di conseguenza, le dighe servono a creare un lago dove i castori possono vivere in sicurezza. [15]\n",
+"frasi1": "I castori hanno bisogno di alberi e cespugli per costruire le loro dighe. | 15\nSenza questi materiali, i castori scavano buche nella riva per vivere. | 16\nLe dighe costruite dai castori limitano il flusso dell'acqua. | 9\nQuesto crea un ambiente umido che molti altri animali utilizzano. | 10\nDi conseguenza, le dighe servono a creare un lago dove i castori possono vivere. | 15\nIn questo modo trovano riparo sicuro dai predatori e dagli elementi. | 15\n",
+"dif_frasi1": []
+},
+"Come fa l'aspirina a togliere il dolore?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: L'aspirina fa funzionare in questo modo: si lega all'enzima che crea le sostanze che causano il dolore e si bloca per sempre.\n\n1. L'aspirina si lega all'enzima chiamato COX e lo inattiva in modo permanente. [6]\n2. Questo blocca la produzione delle sostanze chiamate prostaglandine e trombossani. [5]\n3. Poiché queste sostanze sono responsabili del dolore, il dolore diminuisce. [3]\n",
+"frasi1": "L'aspirina si lega all'enzima COX e lo inattiva per sempre.\nQuesto blocca la produzione delle prostaglandine e dei trombossani.\nQueste sostanze sono proprio quelle che causano il dolore.\nQuindi, con il loro blocco, il dolore diminuisce.\nLa scoperta è stata fatta da John Robert Vane nel 1971.\nPer questo meccanismo ha vinto il Premio Nobel nel 1982.\nCosì l'aspirina toglie il dolore bloccando per sempre la causa.\n",
+"dif_frasi1": [
+"le frasi sono 0, devono essere 6-8"
+],
+"frasi2": "L'aspirina si lega all'enzima COX e lo inattiva in modo permanente. | 6\nAgisce come un agente acetilante che si lega covalentemente al sito attivo. | 5\nQuesto meccanismo è definito inibizione suicida e blocca l'enzima per sempre. | 6\nDi conseguenza, l'aspirina inattiva irreversibilmente l'enzima necessario alla sintesi. | 7\nPer questo, la produzione di prostaglandine e trombossani viene completamente bloccata. | 7\nEssendo queste sostanze responsabili del dolore, l'aspirina ne riduce la formazione. | 7\n",
+"dif_frasi2": [
+"nome COX non sta nella frase della fonte citata: \"L'aspirina si lega all'enzima COX e lo inattiva in modo permanente.\""
+]
+},
+"Come fa l'albatro a volare senza battere le ali?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: L'albatro vola senza battere le ali perché misura la velocità dell'aria per sfruttare le correnti.\n1. L'albatro ha bisogno di misurare con precisione la velocità dell'aria per eseguire il volo dinamico [17].\n2. I tubi nasali dell'albatro gli permettono di misurare esattamente la velocità dell'aria in volo [16].\n3. Questi tubi nasali funzionano come tubi pitot moderni per rilevare la velocità dell'aria [14].\n4. L'albatro è un uccello molto efficiente in volo che usa il volo dinamico per coprire grandi distanze con poco sforzo [6].\n",
+"frasi1": "Perché l'albatro vola senza battere le ali? | 0\nMisura la velocità dell'aria per sfruttare le correnti. | 17\nI suoi tubi nasali gli permettono di rilevare esattamente questa velocità. | 16\nQuesti tubi funzionano come i tubi pitot degli aerei moderni. | 14\nGrazie a questa misurazione, l'uccello è molto efficiente in volo. | 6\nUsa il volo dinamico per coprire grandi distanze con poco sforzo. | 6\nCosì l'albatro vola senza battere le ali sfruttando le correnti. | 18\n",
+"dif_frasi1": []
+},
+"Perché il boomerang torna indietro?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: Il boomerang torna indietro perché, una volta lanciato con un forte spin, l'aria che lo colpisce crea una forza che lo fa inclinare e girare in un cerchio.\n\n1. Il boomerang è progettato con ali che girano su un asse mentre volano, creando una forma simile a un profilo aerodinamico. [1]\n2. Quando l'ala ruota e il boomerang si muove nell'aria, l'aria che passa sopra crea una forza di sollevamento (lift) su entrambe le ali. [10]\n3. Durante la rotazione, l'ala vede una velocità dell'aria diversa a seconda della posizione: in una metà della rotazione le velocità si sommano e in quella opposta si sottraggono. [11]\n4. Questo crea una differenza di pressione che fa sì che ogni ala generi più sollevamento in alto che in basso, inclinando il piano di rotazione. [12]\n5. Questa inclinazione, dovuta alla conservazione della quantità di moto angolare, fa sì che il boomerang giri lateralmente e torni al punto di lancio. [13]\n",
+"frasi1": "Perché il boomerang torna indietro? | 0\nÈ fatto con ali che girano creando una forma aerodinamica. | 1\nL'aria che passa sopra genera una forza di sollevamento. | 2\nDurante la rotazione la velocità dell'aria varia su ogni ala. | 3\nQuesto fa sì che l'ala superiore generi più sollevamento. | 4\nIl piano di rotazione si inclina per questo motivo. | 5\nIl boomerang gira lateralmente e torna al punto di lancio. | 6\n",
+"dif_frasi1": []
+}
+}

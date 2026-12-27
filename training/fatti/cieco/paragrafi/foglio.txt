@@ -1,0 +1,280 @@
+
+======== 1. Perché il sughero galleggia?
+[1] Il sughero è un tessuto vegetale di rivestimento di origine secondaria, che riveste il fusto e le radici delle piante legnose nelle quali sostituisce l'epidermide, che viene lacerata dall'accrescimento secondario dell'organo.
+[2] Particolarmente pregiato commercialmente è quello della sughera.
+[3] Il sughero viene prodotto dal fellogeno, un meristema pluristratificato, con cellule regolarmente e precisamente distribuite in file sovrapposte e privo di spazi intercellulari.
+[4] La parete secondaria delle cellule è costituita da strati alternati di suberina e cere.
+[5] A maturità le cellule del sughero muoiono, il protoplasto degenera e viene sostituito da aria (diventando così anche un buon isolante termico).
+[6] Le cellule del sughero possono apparire colorate (in giallo, bruno) a causa di tannini e/o resine presenti nel lume cellulare.
+[7] Il sughero con la sua struttura compatta e impermeabile rallenta gli scambi gassosi fra esterno e strati profondi del fusto: sono presenti delle strutture dette lenticelle il cui tessuto non è suberificato, che sono zone di passaggio dei gas.
+--- 1 A
+   Perché il sughero galleggia davvero?
+   È un tessuto vegetale che riveste le radici e il fusto delle piante legnose.
+   Le sue pareti cellulari sono formate da strati alternati di suberina e cere.
+   Le cellule sono disposte in file sovrapposte e prive di spazi intercellulari.
+   A maturità le cellule muoiono e il loro contenuto viene sostituito dall'aria.
+   Questa aria intrappolata rende il sughero leggero e capace di galleggiare.
+   Così il sughero galleggia perché le sue cellule si riempiono di aria dopo essere morte.
+--- 1 B
+   Perché il sughero galleggia?
+   Le sue cellule muoiono e vengono sostituite da aria.
+   La parete è fatta di strati di cera e suberina.
+   Queste cellule sono prive di spazi vuoti tra loro.
+   Il sughero è un tessuto vegetale che riveste le radici e il fusto delle piante legnose.
+   Il sughero galleggia perché le sue cellule si riempiono di aria.
+
+======== 2. Perché i castori costruiscono le dighe?
+[1] Beavers (genus Castor) are large, semiaquatic rodents of the Northern Hemisphere.
+[2] There are two existing species: the North American beaver (Castor canadensis) and the Eurasian beaver (C. fiber).
+[3] Beavers are the second-largest living rodents, after capybaras, weighing up to .
+[4] They have stout bodies with large heads, long chisel-like incisors, brown or gray fur, hand-like front feet, webbed back feet, and tails that are flat and scaly.
+[5] The two species differ in skull and tail shape and fur color.
+[6] Beavers can be found in a number of freshwater habitats, such as rivers, streams, lakes and ponds.
+[7] They are herbivorous, consuming tree bark, aquatic plants, grasses and sedges.
+[8] Beavers build dams and lodges using tree branches, vegetation, rocks and mud; they chew down trees for building material.
+[9] Dams restrict water flow, and lodges serve as shelters.
+[10] Their infrastructure creates wetlands used by many other species, and because of their effect on other organisms in the ecosystem, beavers are considered a keystone species.
+[11] Adult males and females live in monogamous pairs with their offspring.
+[12] After their first year, the young help their parents repair dams and lodges; older siblings may also help raise newly-born offspring.
+[13] Beavers hold territories and mark them using scent mounds made of mud, debris, and castoreum—a liquid substance excreted through the beaver's urethra-based castor sacs.
+[14] Beavers can also recognize their kin by their anal gland secretions and are more likely to tolerate them as neighbors.
+[15] Beavers need trees and shrubs to use as building material for dams, which restrict flowing water to create a pond for them to live in, and for lodges, which act as shelters and refuges from predators and the elements.
+[16] Without such material, beavers dig burrows into a bank to live.
+[17] Dam construction begins in late summer or early fall, and they repair them whenever needed.
+[18] Beavers can cut down trees up to wide in less than 50 minutes.
+--- 2 A
+   I castori hanno bisogno di alberi e cespugli per costruire le loro dighe.
+   Senza questi materiali, i castori scavano buche nella riva per vivere.
+   Le dighe costruite dai castori limitano il flusso dell'acqua.
+   Questo crea un ambiente umido che molti altri animali utilizzano.
+   Di conseguenza, le dighe servono a creare un lago dove i castori possono vivere.
+   In questo modo trovano riparo sicuro dai predatori e dagli elementi.
+--- 2 B
+   Perché i castori costruiscono le dighe?
+   Hanno bisogno di alberi e cespugli per costruire materiali.
+   Usano questi materiali per costruire dighe che limitano il flusso dell'acqua.
+   Le dighe creano un lago o uno stagno.
+   Questo lago serve come rifugio contro i predatori e gli elementi naturali.
+
+======== 3. Come fa l'aspirina a togliere il dolore?
+[1] Aspirin, also known as acetylsalicylic acid (ASA), is a nonsteroidal anti-inflammatory drug (NSAID) used to reduce pain, fever, and/or inflammation, and as an antithrombotic.
+[2] Specific inflammatory conditions which aspirin is used to treat include Kawasaki disease, pericarditis, and rheumatic fever.
+[3] Discovery of the mechanism In 1971, British pharmacologist John Robert Vane, then employed by the Royal College of Surgeons in London, showed aspirin suppressed the production of prostaglandins and thromboxanes.
+[4] For this discovery he was awarded the 1982 Nobel Prize in Physiology or Medicine, jointly with Sune Bergström and Bengt Ingemar Samuelsson.
+[5] Prostaglandins and thromboxanes Aspirin's ability to suppress the production of prostaglandins and thromboxanes is due to its irreversible inactivation of the cyclooxygenase (COX; officially known as prostaglandin-endoperoxide synthase, PTGS) enzyme required for prostaglandin and thromboxane synthesis.
+[6] Aspirin acts as an acetylating agent where an acetyl group is covalently attached to a serine residue in the active site of the PTGS enzyme (Suicide inhibition).
+[7] This makes aspirin different from other NSAIDs (such as diclofenac and ibuprofen), which are reversible inhibitors.
+--- 3 A
+   Come fa l'aspirina a togliere il dolore?
+   L'aspirina inattiva in modo permanente un enzima specifico.
+   Questo enzima è quello che produce le prostaglandine e i trombossani.
+   La produzione di queste sostanze è la causa diretta del dolore.
+   L'aspirina blocca quindi l'origine chimica del dolore.
+--- 3 B
+   Agisce come un agente acetilante che si lega covalentemente al sito attivo.
+   Questo meccanismo è definito inibizione suicida e blocca l'enzima per sempre.
+   Di conseguenza, l'aspirina inattiva irreversibilmente l'enzima necessario alla sintesi.
+   Per questo, la produzione di prostaglandine e trombossani viene completamente bloccata.
+   Essendo queste sostanze responsabili del dolore, l'aspirina ne riduce la formazione.
+
+======== 4. Come fa l'albatro a volare senza battere le ali?
+[1] Albatrosses, of the biological family Diomedeidae, are large seabirds related to the procellariids, storm petrels, and diving petrels in the order Procellariiformes (the tubenoses).
+[2] They range widely in the Southern Ocean and the North Pacific.
+[3] They are absent from the North Atlantic, although fossil remains show they once occurred there and occasional vagrants are found.
+[4] Albatrosses are among the largest of flying birds, and species of the genus Diomedea (great albatrosses) have the longest wingspans of any extant birds, reaching up to .
+[5] The albatrosses are usually regarded as falling into four genera, but disagreement exists over the number of species.
+[6] Albatrosses are highly efficient in the air, using dynamic soaring and slope soaring to cover great distances with little exertion.
+[7] They feed on squid, fish, and krill by either scavenging, surface seizing, or diving.
+[8] Albatrosses are colonial, nesting for the most part on remote oceanic islands, often with several species nesting together.
+[9] Pair bonds between males and females form over several years, with the use of "ritualised dances", and last for the life of the pair.
+[10] A breeding season can take over a year from laying to fledging, with a single egg laid in each breeding attempt.
+[11] A Laysan albatross, named Wisdom, on Midway Island is the oldest-known wild bird in the world; she was first banded in 1956 by Chandler Robbins.
+[12] The albatrosses are a group of large to very large birds; they are the largest of the Procellariiformes.
+[13] The bill is large, strong, and sharp-edged, with the upper mandible terminating in a large hook.
+[14] This bill is composed of several horny plates, and along the sides are the two "tubes", long nostrils that give the order its former name (Tubinares, or tubenoses).
+[15] The tubes of all albatrosses are along the sides of the bill, unlike the rest of the Procellariiformes, where the tubes run along the top of the bill.
+[16] These tubes allow the albatrosses to measure the exact airspeed in flight; the nostrils are analogous to the pitot tubes in modern aircraft.
+[17] The albatross needs accurate airspeed measurement to perform dynamic soaring.
+[18] Like other Procellariiformes, they use their uniquely developed sense of smell to locate potential food sources, whereas most birds depend on eyesight.
+--- 4 A
+   Perché l'albatro vola senza battere le ali?
+   Misura la velocità dell'aria per sfruttare le correnti.
+   I suoi tubi nasali gli permettono di rilevare esattamente questa velocità.
+   Questi tubi funzionano come i tubi pitot degli aerei moderni.
+   Grazie a questa misurazione, l'uccello è molto efficiente in volo.
+   Usa il volo dinamico per coprire grandi distanze con poco sforzo.
+   Così l'albatro vola senza battere le ali sfruttando le correnti.
+--- 4 B
+   Come fa l'albatro a volare senza battere le ali?
+   L'albatro ha ali lunghe e usa due tecniche di volo per coprire grandi distanze con poco sforzo.
+   Per queste tecniche, l'albatro ha bisogno di misurare con precisione la velocità dell'aria mentre vola.
+   Le sue narili laterali funzionano come tubi di Pitot moderni per misurare esattamente questa velocità dell'aria.
+   Queste narili laterali sono un tratto unico tra gli albatro e gli altri uccelli della stessa famiglia.
+   Così l'albatro usa l'aria per spingersi avanti.
+
+======== 5. Perché l'istrice ha gli aculei?
+[1] L'istrice crestato (Hystrix cristata ), noto anche come porcospino, spinosa o semplicemente istrice, è un roditore della famiglia degli Istricidi diffuso in Europa meridionale e in Africa.
+[2] Le parti dorsali sono ricoperte da lunghe setole nere o bianche anteriormente e con lunghi aculei nella parte centrale e sulla groppa.
+[3] Gli aculei presentano anelli bianchi e neri alternati, solitamente 4 o 5 e terminano con una lunga punta bianca.
+[4] La loro lunghezza è variabile e possono raggiungere i 30 cm sulla groppa.
+[5] La cresta nucale è formata da lunghi peli sottili fino a 45 cm, principalmente neri.
+[6] Sia la cresta che gli aculei si drizzano quando l'animale è impaurito o minacciato.
+[7] La testa, il collo e gli arti sono ricoperti con setole scure lunghe fino a 50 mm.
+[8] La parte centrale della groppa è nera o chiazzata.
+[9] La testa è alquanto larga con un muso corto, la regione nasale rigonfia e ricoperta da lunghe vibrisse scure.
+[10] Gli occhi sono piccoli e scuri.
+[11] Le orecchie sono corte e scure.
+[12] Gli arti sono brevi, le zampe sono corte e larghe, ognuna provvista di cinque dita munita di artiglio, il primo dito delle zampe anteriori è notevolmente ridotto.
+[13] La coda è corta, di solito nascosta dagli aculei della groppa ed è ricoperta da aculei più corti e fragili, alcuni modificati in maniera tale da ottenere un crepitio quando la coda è scossa.
+[14] Il cranio è grande e di forma arrotondata, gli incisivi sono lisci, mentre la superficie occlusale dei molari è formata da pieghe complesse di smalto e dentina, le ossa nasali sono molto lunghe, larghe e si estendono posteriormente quasi fino al margine posteriore delle orbite.
+[15] Le femmine hanno due o tre paia di mammelle pettorali.
+[16] Il cariotipo è 2n=66 FN=114.
+[17] È una specie terricola e notturna, sebbene in cattività risulti essere attiva anche di giorno.
+[18] Durante le ore diurne si rifugia nelle grotte, nelle buche sotto gli alberi o in tane abbandonate di altri animali e nei crepacci rocciosi.
+--- 5 A
+   Perché l'istrice ha gli aculei?
+   È un animale che vive in terra e cerca rifugi sicuri.
+   Le grotte e le buche offrono protezione contro i predatori.
+   Gli aculei lungo la groppa servono come scudo naturale.
+   Questa caratteristica è evoluta per garantire la sopravvivenza.
+--- 5 B
+   Perché l'istrice ha gli aculei?
+   Vive in Europa meridionale e Africa, dove deve proteggersi.
+   Il suo corpo è coperto da lunghi aculei nella groppa.
+   Quando si sente minacciata, questi aculei si drizzano.
+   Sono quindi una caratteristica fisica per difendersi.
+   Gli aculei formano una barriera contro i predatori.
+   L'istrice ha gli aculei proprio per proteggersi fisicamente.
+
+======== 6. Perché nelle sabbie mobili si sprofonda?
+[1] Le sabbie mobili sono costituite da una massa di sabbia fine, più o meno satura di acqua, caratterizzata da una debole capacità di sostenere pesi: dal punto di vista fisico, si tratta di un gel idrocolloidale.
+[2] Caratteristiche Il fenomeno delle sabbie mobili si ritrova in diverse forme in natura ed è conosciuto sotto il nome di tissotropia; può essere sperimentato in casa scuotendo un flacone di ketchup e osservando come la massa di pomodoro diventi più liquida dopo essere stata agitata: la sua viscosità varia a causa delle sollecitazioni a cui è sottoposta; è possibile inoltre notare una variazione della viscosità di un vasetto di yogurt in seguito al mescolamento con un cucchiaino.
+[3] Se non disturbata, la massa di sabbia può formare effettivamente un corpo solido.
+[4] Disturbata, la massa tende a liquefarsi: a causa della presenza di acqua, essa può reagire vistosamente alla tensione interna e comportarsi come un liquido se meccanicamente sollecitata.
+[5] Può bastare che il corpo di una persona agisca sulla massa (o con la pressione esercitata dal suo peso, o semplicemente con una scossa) affinché i legami presenti tra i granelli di sabbia vengano allentati: infatti, essi perdono il contatto tra di loro e restano sospesi nell'acqua.
+[6] Per questo, in assenza di attrito, potranno muoversi più liberamente, con conseguente calo della viscosità.
+--- 6 A
+   Perché le sabbie mobili si sprofondono?
+   È un gel idrocolloidale con una debole capacità di sostenere pesi.
+   Quando viene sollecitata meccanicamente, la sua viscosità diminuisce.
+   La pressione allenta i legami tra i granelli di sabbia.
+   Essi perdono il contatto reciproco e restano sospesi nell'acqua.
+   In assenza di attrito, la massa si muove liberamente come un liquido.
+--- 6 B
+   Perché le sabbie mobili collassano quando ci passi sopra?
+   Un tuo peso o una scossa agiscono sulla massa di sabbia.
+   Questa sollecitazione allenta i legami che tenevano uniti i granelli.
+   I grani perdono il contatto reciproco e fluttuano nell'acqua.
+   Senza attrito significativo, la massa si comporta come un liquido.
+   La viscosità cala drasticamente e la struttura collassa.
+   In breve, il loro peso rompe i legami e la sabbia liquefà.
+
+======== 7. Come funziona una clessidra?
+[1] La clessidra (anticamente clepsidra; chiamata anche orologio a sabbia o molto meno comunemente con il neologismo clepsamia) è uno strumento per la misura del tempo costituito da due recipienti di forma approssimativamente conica collegati tra di loro, tra i quali scorre una polvere finissima.
+[2] Il termine clessidra in italiano può indicare (più raramente) anche il tipo ad acqua.
+[3] Già nell'antico Egitto veniva utilizzata per misurare piccole quantità di tempo.
+[4] La sabbia fluisce con regolarità dal bulbo superiore a quello inferiore in un tempo preciso.
+[5] Al termine è sufficiente capovolgere lo strumento per cominciare un altro periodo.
+[6] La durata del ciclo dipende dalla quantità e qualità di sabbia, dalla dimensione del collo e dalla forma dei bulbi.
+[7] In alternativa alla sabbia sono utilizzate anche polveri di calcare (da gusci di uovo o marmo polverizzati).
+[8] Benché la durata di una clessidra non sia determinata esclusivamente dalla sua dimensione, se però la sabbia scorre per diversi giorni o settimane, si tratta di certo di un esemplare di dimensioni notevoli.
+--- 7 A
+   Immagina due vasi collegati tra loro.
+   Tra di essi scorre una polvere finissima.
+   La sabbia scende con regolarità dal vaso alto.
+   Il tempo misurato dipende dalla quantità di sabbia.
+   Quando finisce, basta ribaltare tutto per ricominciare.
+   Così la clessidra conta il tempo con la sabbia.
+--- 7 B
+   Come si misura il tempo con una clessidra?
+   È uno strumento per misurare il tempo.
+   La sabbia scorre con regolarità dal recipiente superiore a quello inferiore.
+   La durata del tempo misurato dipende dalla quantità di sabbia e dalla forma dei recipienti.
+   Quando la sabbia è finita, si capovolge lo strumento per ricominciare.
+   La clessidra misura il tempo perché la sabbia scorre dai recipienti uno nell'altro.
+
+======== 8. Perché la mimosa pudica chiude le foglie se la tocchi?
+[1] La sensitiva (Mimosa pudica L.) è una pianta appartenente alla famiglia delle Fabacee.
+[2] Deve il nome comune alla sua capacità di rispondere a stimoli tattili o alle vibrazioni richiudendo le foglie su se stesse (tigmonastia).
+[3] Sensibilità Una caratteristica immediatamente evidente di questa pianta è la contrazione immediata delle sue foglie al minimo stimolo tattile, che causa anche un abbassamento dei rami più sottili.
+[4] Questo movimento è definito tigmonastia.
+[5] I movimenti serali e notturni delle foglie si conoscono come nictinastia, e sono un esempio ben descritto di un ritmo circadiano vegetale regolato dalla luce.
+[6] Il cambio di angolazione delle foglie paripennate è provocato dal cambio di turgore cellulare del pulvino, una struttura specializzata alla base del picciolo; in pratica un meccanismo provocato per osmosi.
+[7] La diffusione di ioni di K+ fa sì che la soluzione interna risulti ipertonica rispetto all'esterna e che si produca così un turgore cellulare.
+[8] A seconda che esso abbia luogo nelle cellule flessorie o estensorie, le pinne delle foglie si aprono o si chiudono.
+[9] Il meccanismo si presenta ottimale come difesa contro i predatori che al ripiegarsi delle foglie si ritroveranno di fronte a una pianta apparentemente marcia, ma è anche funzionale alla limitazione di perdita di liquidi utili durante le ore di caldo eccessivo o per proteggersi dal vento riducendo la superficie esposta.
+--- 8 A
+   Perché la mimosa chiude le foglie se la tocchi?
+   Il tocco stimola la pianta a reagire con una contrazione immediata delle foglie.
+   Questo movimento è definito tigmonastia.
+   Il cambio di turgore cellulare del pulvino provoca la chiusura.
+   La diffusione di ioni di K+ rende la soluzione interna più concentrata.
+   Le cellule si restringono e le foglie si chiudono.
+   La pianta si ripiega per proteggersi dai predatori o dal vento.
+--- 8 B
+   Perché la mimosa chiude le foglie se la tocchi?
+   Un minimo tocco fa contrarre subito le foglie e abbassa i rami sottili.
+   A questo movimento di chiusura si dà il nome di tigmonastia.
+   La chiusura è causata dal cambio di turgore cellulare nel pulvino.
+   Gli ioni di potassio diffondono la soluzione interna rendendola ipertonica.
+   Se il turgore cambia nelle cellule flessorie, le pinne delle foglie si chiudono.
+   In pratica, il ripiegamento fa sembrare la pianta marcia per difendersi dai predatori.
+
+======== 9. Come fa un'ancora a tenere ferma una nave?
+[1] An anchor is a device, normally made of metal, used to secure a vessel to the bed of a body of water to prevent the craft from drifting due to wind or current.
+[2] The word derives from Latin , which itself comes from the Greek ().
+[3] Anchors achieve holding power either by "hooking" into the seabed, or weight, or a combination of the two.
+[4] Permanent moorings use large masses (commonly a block or slab of concrete) resting on the seabed.
+[5] Semi-permanent mooring anchors (such as mushroom anchors) and large ship's anchors derive a significant portion of their holding power from their weight, while also hooking or embedding in the bottom.
+[6] Modern anchors for smaller vessels have metal flukes that hook on to rocks on the bottom or bury themselves in soft seabed.
+[7] Holding ground Holding ground is the area of sea floor that holds an anchor, and thus the attached ship or boat.
+[8] Different types of anchor are designed to hold in different types of holding ground.
+[9] Some bottom materials hold better than others; for instance, hard sand holds well, shell holds poorly.
+[10] Holding ground may be fouled with obstacles.
+[11] An anchorage location may be chosen for its holding ground.
+[12] In poor holding ground, only the weight of an anchor matters; in good holding ground, it is able to dig in, and the holding power can be significantly higher.
+--- 9 A
+   Un'ancora è un dispositivo metallico che blocca la nave al fondo dell'acqua.
+   Tiene ferma la nave aggrappandosi al fondale o usando il suo peso.
+   Le ancore moderne hanno denti di metallo che si affondano nelle rocce o nel fango morbido.
+   Se il fondo è buono, l'ancora si incide e la nave resta ferma.
+   Se il fondo è cattivo, invece basta solo il peso dell'ancora per trattenere.
+   La zona del fondo che tiene l'ancora e la nave è chiamata terreno di tenuta.
+   In pratica, il peso e la forma permettono all'ancora di aggrapparsi al fondo.
+--- 9 B
+   Come fa un'ancora a tenere ferma una nave?
+   È un oggetto metallico usato per fissare la nave al fondo dell'acqua.
+   Tiene fermo il mezzo perché si aggrappa al fondo o perché pesa molto.
+   Le ancore moderne hanno denti metallici che si aggrappano alle rocce o si seppelliscono nella sabbia morbida.
+   La capacità di trattenere la nave dipende dal tipo di materiale del fondo marino.
+   In fondo, l'ancora agisce con il peso e l'aggrappo.
+
+======== 10. Perché il boomerang torna indietro?
+[1] A boomerang () is a thrown tool typically constructed with aerofoil sections and designed to spin about an axis perpendicular to the direction of its flight.
+[2] A returning boomerang is designed to return to the thrower, while a non-returning boomerang is designed as a weapon to be thrown straight and is traditionally used by some Aboriginal Australians for hunting.
+[3] The modern boomerang is often computer-aided designed with precision airfoils.
+[4] The number of "wings" is often more than 2 as more lift is provided by 3 or 4 wings than by 2.
+[5] Among the latest inventions is a round-shaped boomerang, which has a different look but using the same returning principle as traditional boomerangs.
+[6] This allows for safer catch for players.
+[7] A falling boomerang starts spinning, and most then fall in a spiral.
+[8] When the boomerang is thrown with high spin, a boomerang flies in a curved rather than a straight line.
+[9] When thrown correctly, a boomerang returns to its starting point.
+[10] As the wing rotates and the boomerang moves through the air, the airflow over the wings creates lift on both "wings".
+[11] However, during one-half of each blade's rotation, it sees a higher airspeed, because the rotation tip speed and the forward speed add, and when it is in the other half of the rotation, the tip speed subtracts from the forward speed.
+[12] Thus if thrown nearly upright, each blade generates more lift at the top than the bottom.
+[13] While it might be expected that this would cause the boomerang to tilt around the axis of travel, because the boomerang has significant angular momentum, the gyroscopic precession causes the plane of rotation to tilt about an axis that is 90 degrees to the direction of flight, causing it to turn.
+[14] When thrown in the horizontal plane, as with a Frisbee, instead of in the vertical, the same gyroscopic precession will cause the boomerang to fly violently, straight up into the air and then crash.
+--- 10 A
+   Perché il boomerang torna indietro?
+   La rotazione fa sì che un lato veda aria più veloce e l'altro più lenta.
+   Questo crea più portanza nella parte superiore rispetto a quella inferiore.
+   La forza risultante fa inclinare il piano di rotazione del boomerang.
+   L'inclinazione fa sì che il boomerang si giri e torni verso il punto di partenza.
+--- 10 B
+   Perché il boomerang torna indietro?
+   È fatto con ali che girano creando una forma aerodinamica.
+   L'aria che passa sopra genera una forza di sollevamento.
+   Durante la rotazione la velocità dell'aria varia su ogni ala.
+   Questo fa sì che l'ala superiore generi più sollevamento.
+   Il piano di rotazione si inclina per questo motivo.
+   Il boomerang gira lateralmente e torna al punto di lancio.
