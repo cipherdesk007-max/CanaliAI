@@ -169,6 +169,9 @@ struct ChannelSettingsView: View {
                     Task { openProject = await store.createProject(channel: c, topic: topic, kind: .short) }
                 } label: { Label("Crea uno Short", systemImage: "wand.and.stars") }
                 .disabled(store.working)
+                NavigationLink {
+                    ScrittoFuoriView(canale: c, fatto: { openProject = $0 }, argomento: topic)
+                } label: { Label("Fallo scrivere a Claude (col tuo account)", systemImage: "text.bubble") }
                 DisclosureGroup("Ho gia' il mio testo") {
                     TextField("Incolla qui il testo: lo leggo parola per parola", text: $testoMio, axis: .vertical).lineLimit(3...10)
                     Button {
