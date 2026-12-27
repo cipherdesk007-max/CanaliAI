@@ -351,7 +351,10 @@ struct LettoreSchema {
             // "prende fuoco facilmente": resta "prende fuoco"; "viene solitamente" da solo non dice che cosa
             var porta = porta
             if a == nil, let w = porta?.split(separator: " ").map(String.init), w.last?.hasSuffix("mente") == true { if w.count < 2 || w.count == 2 && Self.ausiliari.contains(ControlloScena.norma(w[0])) { return }; porta = w.dropLast().joined(separator: " ") }
+            if a == nil, let w = porta, Self.ausiliari.contains(ControlloScena.norma(w)) { return }      // "i terremoti sono": da solo non dice niente
             if a == nil, porta?.range(of: "^(?:lo|la|li|le|gli) ", options: .regularExpression) != nil { return }      // "la fa evaporare": che cosa, qui non si sa
+            // "il risultato della rottura improvvisa delle placche": e' l'aggettivo del nome, non quello che fa
+            if a != nil, da?.range(of: " d(?:i|ella) [a-zà-ù]+a$", options: .regularExpression) != nil, porta?.range(of: "^[a-zà-ù]+a d(?:i|el|ell[oae]|ei|egli)$", options: .regularExpression) != nil { return }
             let p = SchemaVideo.Passo(id: "p1", azione: .fa, da: da, a: a, porta: porta)
             guard SchemaVideo.completo(p), da != a, !out.contains(where: { $0.0.passo == p }), let d = indici.filter({ ParolaForte.buona(grezze[$0]) }).min() ?? indici.min() else { return }
             out.append((.init(passo: p, parola: grezze[d].trimmingCharacters(in: CharacterSet(charactersIn: ".,:;?!\"«»()")), punti: punti, dove: d), punti))
