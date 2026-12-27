@@ -162,7 +162,7 @@ func provaGiro() async {
     // 5. porta sulle domande: isolata, non definitiva, decide la persona
     let falsa = lavoro("Perché il finestrino cambia colore quando dorme il pilota?")
     let (p1, fp1) = await prova(["Porta": ["0"]], falsa), dopo = await fp1.chieste.map(\.0)
-    if case .failure(.nonConferma(let n)) = p1 { ok("premessa senza conferma: si legge la frase trovata", n.testo.contains("non trovo conferma") && n.frase != nil && dopo == ["Porta"], n.testo) } else { ok("premessa senza conferma", false, senza(p1)) }
+    if case .failure(.nonConferma(let n)) = p1 { ok("premessa senza conferma: si legge la frase trovata", n.testo.contains("non trovo conferma") && n.frase != nil && dopo == ["Porta", "Porta"], n.testo) } else { ok("premessa senza conferma", false, senza(p1)) }
     let (p2, _) = await prova(["Porta": ["4", "NON LO DICE"]])
     if case .failure(.nonConferma(let n)) = p2 { ok("frase che non conferma", n.frase == fontiFinestrino[3].testo) } else { ok("frase che non conferma", false) }
     var forzato = lavoro(); forzato.forzata = true
@@ -173,6 +173,12 @@ func provaGiro() async {
     ok("porta: la frase giusta si guarda anche se il modello non la sceglie", await porta("Perché gli orsi vanno in letargo?", letargo) { $0.contains("Rispondi solo con un numero") ? "0" : $0.contains("ghiri") ? "SÌ" : "NO" } == .passa)
     if case .nonConferma? = await porta("Perché gli orsi vanno in letargo?", letargo, { $0.contains("Rispondi solo con un numero") ? "0" : "NON LO DICE" }) { ok("porta: se nessuna conferma si ferma", true) } else { ok("porta: se nessuna conferma si ferma", false) }
     if case .nonConferma(_, let f, _)? = await porta("Perché gli struzzi nascondono la testa sotto la sabbia?", [fatto("È una leggenda che gli struzzi nascondano la testa sotto la sabbia.")], { _ in "1 SÌ" }) { ok("porta: una leggenda ferma sempre", f?.contains("leggenda") == true) } else { ok("porta: una leggenda ferma sempre", false) }
+    // nessuna frase sola la dice, tutte insieme si': servono due si', sui fatti e su quello che si sa. Uno solo non basta
+    let eco = [fatto("L'eco è la riflessione di onde sonore contro un ostacolo.", "Eco"), fatto("Il suono torna indietro con un certo ritardo.", "Eco")]
+    for (fatti, sapere, passa) in [("SÌ", "VERA", true), ("SÌ", "FALSA", false), ("NON SI SA", "VERA", false), ("NO", "VERA", false), ("SÌ", "", false)] {
+        let e = await porta("Perché l'eco ripete la voce?", eco) { $0.contains("solo con un numero") ? "0" : $0.contains("Mettendo insieme") ? fatti : $0.contains("luogo comune") ? sapere : "NON LO DICE" }
+        ok("porta: fatti insieme \(fatti), sapere \(sapere)", (e == .passa) == passa, "\(String(describing: e))")
+    }
     ok("porta: la premessa intera, non un pezzo", Porta.dice("gli orsi vanno in letargo", letargo[1]) && !Porta.dice("gli orsi vanno in letargo", letargo[0]) && Porta.dice("gli orsi vanno in letargo", fatto("Alcuni orsi dormono tutto l'inverno.", "Letargo")))
     let (p3, fp3) = await prova(["Autore": [frasiBuone]], forzato), q3 = await fp3.quante("Porta")
     ok("vai avanti lo stesso: il video si fa, il pilota no", testi(p3).count == 7 && q3 == 0 && (try? p3.get().dubbi?.isEmpty) == true && (try? p3.get().tutteProvate) == false, senza(p3))

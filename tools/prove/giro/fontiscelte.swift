@@ -69,6 +69,7 @@ func provaFontiScelte() async {
     ok("secondo giro: il meccanismo", meccanismo.count == 1 && meccanismo[0].contains("Portanza"), "\(meccanismo.count)")
     let rm = FontiScelte.ricerca("IPOTESI: serve a perdere calore dalla lingua\nVOCI: Termoregolazione; Evaporazione\nCERCA: cane calore lingua\nCERCA2: evaporazione raffreddamento\nTITLES: Thermoregulation\nSEARCH: dog panting heat")
     ok("l'ipotesi non si tiene, le ricerche si'", rm.voci == ["Termoregolazione", "Evaporazione"] && rm.cerca == "cane calore lingua" && rm.cerca2 == "evaporazione raffreddamento" && rm.search == "dog panting heat", "\(rm)")
+    ok("ricerca a gruppi: vale il primo", FontiScelte.ricerca("VOCI: Deserto\nCERCA: deserto freddo notte; calore specifico; irradianza\nCERCA2: irradianza; notte serena").cerca == "deserto freddo notte" && FontiScelte.ricerca("CERCA2: irradianza; notte serena").cerca2 == "notte serena" && FontiScelte.ricerca("CERCA: gelo; aria").cerca == "gelo aria")
     let ct0 = await giroFonti(Array(repeating: [ricercaBuona, "1", "2", "0"], count: 12).flatMap { $0 }).1.p.count
     ok("mai oltre il tetto", ct0 <= FontiScelte.massimoChiamate, "\(ct0)")
     if case .nonRiuscita? = await giroFonti([ricercaBuona, "boh", ricercaBuona, "boh", "boh"]).0 { ok("risposte illeggibili: regole di prima", true) } else { ok("risposte illeggibili: regole di prima", false) }

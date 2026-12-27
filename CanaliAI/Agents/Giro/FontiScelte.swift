@@ -130,7 +130,11 @@ enum FontiScelte {
             s.split(whereSeparator: { ";,|".contains($0) }).map { $0.trimmingCharacters(in: CharacterSet(charactersIn: " .\"«»*[]")) }.filter { (2...60).contains($0.count) }
                 .map { $0.prefix(1).uppercased() + $0.dropFirst() }.reduce(into: []) { if !$0.contains($1), $0.count < 4 { $0.append($1) } }
         }
-        func parole(_ s: String) -> String { ScriptParser.words(s.replacingOccurrences(of: ";", with: " ")).prefix(6).joined(separator: " ") }
+        // "deserto freddo notte; calore specifico; irradianza": tutte insieme non stanno in nessuna pagina, vale il primo gruppo di almeno due parole
+        func parole(_ s: String) -> String {
+            let g = s.split(separator: ";").map { ScriptParser.words(String($0)) }
+            return (g.first { $0.count >= 2 } ?? g.flatMap { $0 }).prefix(6).joined(separator: " ")
+        }
         for l in LettoreFatti.righe(raw) {
             guard let i = l.firstIndex(of: ":") else { continue }
             let v = String(l[l.index(after: i)...])

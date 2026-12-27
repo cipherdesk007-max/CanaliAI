@@ -100,6 +100,27 @@ enum MetodoFrasi {
         Rispondi con una parola sola: SÌ, NO oppure NON LO DICE.
         """
     }
+    /// L'ultima possibilita': nessuna frase la dice da sola, ma tutte insieme la descrivono ("l'eco ripete la voce" e il suono che torna indietro in ritardo).
+    static func portaInsieme(_ affermazione: String, _ fonti: [String]) -> String {
+        """
+        Fatti:
+        \(numerate(fonti))
+
+        Affermazione: \(affermazione)
+
+        Mettendo insieme questi fatti, l'affermazione è vera? Rispondi SÌ se i fatti la dicono o la descrivono, anche con altre parole o spiegando come succede. Rispondi NO se i fatti dicono il contrario. Rispondi NON SI SA se ne parlano ma non basta per dirlo.
+        Rispondi con SÌ, NO oppure NON SI SA.
+        """
+    }
+    /// Un secondo parere senza fonti, che puo' solo fermare: vale insieme a quello di sopra, mai al suo posto.
+    static func portaSaputa(_ affermazione: String) -> String {
+        """
+        Affermazione: \(affermazione)
+
+        È una cosa vera, o è falsa, un luogo comune o una leggenda?
+        Rispondi con una parola sola: VERA oppure FALSA.
+        """
+    }
 
     // MARK: Controllore e Riparatore
     static let controlloreSystem = """

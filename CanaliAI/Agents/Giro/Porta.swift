@@ -20,15 +20,22 @@ enum Porta {
             for i in fonti.indices.filter({ $0 != gia && dice(p, fonti[$0]) }).prefix(guardate) where si(try await chiedi("Porta", MetodoFrasi.portaSystem, MetodoFrasi.portaConferma(p, testi[i]), MetodoFrasi.porta)) { return true }
             return false
         }
+        /// Nessuna frase la dice da sola: la dicono tutte insieme? Servono due si' diversi, uno sui fatti e uno su quello che si sa gia'.
+        func insieme() async throws -> Bool {
+            guard si(try await chiedi("Porta", MetodoFrasi.portaSystem, MetodoFrasi.portaInsieme(p, testi), MetodoFrasi.porta)) else { return false }
+            return try await chiedi("Porta", MetodoFrasi.portaSystem, MetodoFrasi.portaSaputa(p), MetodoFrasi.porta).trimmingCharacters(in: .whitespacesAndNewlines).uppercased().hasPrefix("VER")
+        }
         guard fonti.indices.contains(k - 1) else {
             if try await altra(nil) { return .passa }
+            if try await insieme() { return .passa }
             // nessuna frase scelta: si fa leggere quella che somiglia di piu', se ce n'e' una
             let f = fonti.max { Grounding.support(p, $0.text) < Grounding.support(p, $1.text) }.flatMap { Grounding.support(p, $0.text) > 0 ? $0 : nil }
             return .nonConferma(affermazione: p, frase: f?.text, sito: f?.url)
         }
         let r = try await chiedi("Porta", MetodoFrasi.portaSystem, MetodoFrasi.portaConferma(p, testi[k - 1]), MetodoFrasi.porta)
         if si(r) { return .passa }
-        return try await altra(k - 1) ? .passa : .nonConferma(affermazione: p, frase: testi[k - 1], sito: fonti[k - 1].url)
+        if try await altra(k - 1) { return .passa }
+        return try await insieme() ? .passa : .nonConferma(affermazione: p, frase: testi[k - 1], sito: fonti[k - 1].url)
     }
     private static func si(_ r: String) -> Bool { r.trimmingCharacters(in: .whitespacesAndNewlines).uppercased().hasPrefix("S") }
     /// Quante frasi in piu' si fanno guardare, al massimo.
