@@ -318,6 +318,7 @@ final class ProvaTelefono: XCTestCase {
         }
         T.passo("Short spiegato: video") {
             guard !id.isEmpty, let titolo = T.progetto(id)?["youtubeTitle"] as? String else { throw Guasto("manca la scheda") }
+            try T.avvia(T.semplice)      // la tastiera aperta copre le schede in basso; e cosi' si prova anche che la scheda del video resta
             try T.apri("Video")
             try T.tocca(T.testo(String(titolo.prefix(24)), inizio: true), "il progetto \(titolo)")
             guard T.testo("Programma la pubblicazione").waitForExistence(timeout: 15) else { T.foto("61-non-aperto"); throw Guasto("il video non si apre; si legge: \(T.app.staticTexts.allElementsBoundByIndex.prefix(12).map(\.label).joined(separator: " / "))") }
