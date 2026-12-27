@@ -5,7 +5,7 @@ import glob, os, sys
 ATTESI = ["Aggiornamento con i dati vecchi", "Dati dopo l'aggiornamento", "Primo avvio", "Schermata Canali", "Guida YouTube", "Impostazioni di un canale", "Schermata Video", "Schermata Agenti",
           "Schermata Impostazioni", "Chip e prestazioni", "Versione 3.0", "Mappamondo apre il browser", "Browser si chiude",
           "Freccia che legge una pagina", "Chat: stato", "Chat: aiuto", "Chat: suggerimento toccato", "Chat: messaggio lungo", "Video completo",
-          "Video pronto nell'editor", "App dietro e riaperta", "Chiusa a meta' e riaperta", "Short spiegato: scheda", "Short spiegato: video", "Schema: scheda", "Rifallo meglio",
+          "Video pronto nell'editor", "App dietro e riaperta", "Chiusa a meta' e riaperta", "Short spiegato: scheda", "Short spiegato: video", "Schema: scheda", "Rifallo meglio", "Pulisci tutto, scritto in chat", "Video mai pubblicati: Tienili",
           "Durata", "Risoluzione", "Audio", "Fotogrammi non neri", "Fotogrammi diversi",
           "Spiegato: Durata", "Spiegato: Risoluzione", "Spiegato: Audio", "Spiegato: Fotogrammi non neri", "Spiegato: Fotogrammi diversi"]
 

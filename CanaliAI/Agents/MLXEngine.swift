@@ -417,20 +417,25 @@ actor MLXEngine: LLMEngine {
 
     /// Il modello dentro l'app si apre e scrive? Si prova prima di togliere la copia scaricata. nil = adesso non si puo' provare.
     func provaIncluso() async -> Bool? {
-        guard let m = ModelloIncluso.presente, (try? await entra()) != nil else { return nil }
+        guard let m = ModelloIncluso.presente else { return nil }
+        return await prova(ModelloIncluso.cartella, m.livello, pesi: m.pesiTesto)
+    }
+    /// Lo stesso per una cartella qualsiasi.
+    func prova(_ cartella: URL, _ livello: ModelTier, pesi: Int64?) async -> Bool? {
+        guard (try? await entra()) != nil else { return nil }
         defer { esci() }
         libera()
         defer { libera() }
         let liberi = Livelli.liberiOra
-        guard PrimoPiano.davanti, liberi <= 0 || liberi >= BudgetMemoria.calcola(m.livello, regime: Livelli.regime, adattatore: 0, pesi: m.pesiTesto).minimo else { return nil }
+        guard PrimoPiano.davanti, liberi <= 0 || liberi >= BudgetMemoria.calcola(livello, regime: Livelli.regime, adattatore: 0, pesi: pesi).minimo else { return nil }
         do {
-            let c = try await LLMModelFactory.shared.loadContainer(from: ModelloIncluso.cartella, using: #huggingFaceTokenizerLoader())
+            let c = try await LLMModelFactory.shared.loadContainer(from: cartella, using: #huggingFaceTokenizerLoader())
             let r = RichiestaVeloce(sistema: "Rispondi in italiano.", domanda: "Di' ciao.", tokenMassimi: 8, temperatura: 0,
-                                    regime: Livelli.regime, byteGia: 0, kvPerToken: m.livello.kvPerToken)
+                                    regime: Livelli.regime, byteGia: 0, kvPerToken: livello.kvPerToken)
             return try await !GenerazioneVeloce.esegui(c, r, prefissi).testo.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         } catch {
             if error is CancellationError || Self.senzaMemoria(error) || PrimoPiano.colpa(error) || !PrimoPiano.davanti { return nil }
-            AppStore.diary("AI: il modello dentro l'app non si apre: \(error)")
+            AppStore.diary("AI: il modello \(livello.rawValue) non si apre: \(error)")
             return false
         }
     }
@@ -505,6 +510,7 @@ actor MLXEngine: LLMEngine {
     #if !canImport(MLXLLM)
     func misuraVelocita() async throws -> ProvaVelocita { throw LLMError.unavailable(Self.nonCompilato) }
     func provaIncluso() async -> Bool? { nil }
+    func prova(_ cartella: URL, _ livello: ModelTier, pesi: Int64?) async -> Bool? { nil }
     #endif
 
     private static let nonCompilato = "Questa versione dell'app e' senza AI (compilata con Xcode 16): serve la versione completa."

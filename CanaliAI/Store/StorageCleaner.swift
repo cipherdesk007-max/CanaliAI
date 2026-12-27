@@ -46,6 +46,23 @@ struct StatoPulizia: Sendable {
     /// File scaricati che adesso sono, identici e gia' provati, dentro l'app: percorso -> nome. Vale solo in ModelloBase e Voce.
     var doppioni: [String: String] = [:]
     var bundle = "com.canaliai.app"
+    /// La pulizia grande ("tieni solo Google e canali", vedi Migrazione): anche le cose vecchie che di solito si chiedono si tolgono da sole.
+    enum Grande: Sendable {
+        case no
+        /// Solo i modelli vecchi, rimasti dalla volta scorsa perche' quello giusto non si era potuto provare.
+        case modelli
+        case tutto
+    }
+    var grande = Grande.no
+    /// Il modello di questa versione e' intero e si e' aperto: solo allora i vecchi si possono togliere da soli.
+    var modelloBuono = false
+    /// Cartelle di ModelloBase che l'app non apre piu', perche' quel modello e' dentro l'app.
+    var superati: Set<String> = []
+    /// In `modelli` si tolgono solo questi: quello che hai aggiunto dopo non e' vecchio.
+    var modelliVecchi: Set<String> = []
+    /// Progetti gia' pubblicati su YouTube, e i loro file video (nome -> titolo) anche se sono di oggi.
+    var finiti: Set<String> = []
+    var suYouTube: [String: String] = [:]
 }
 
 /// L'adattatore che stava dentro l'app fino alla versione di prima, imparato da esempi non scritti dall'utente, e quelli che il Mac ha
@@ -80,7 +97,7 @@ enum AdattatoreVecchio {
 /// cancellare rifa' l'inventario; quello che non conosce non lo toglie senza chiedere.
 struct StorageCleaner: Sendable {
     /// Si alza quando la lista degli avanzi cambia: la pulizia automatica si fa una volta per numero.
-    static let versione = 3
+    static let versione = 4
 
     /// Vedi Migrazione.swift.
     static let riserva = "Riserva", aggiornamento = "aggiornamento.json"
@@ -136,6 +153,8 @@ struct StorageCleaner: Sendable {
     }
     /// Copia di un file rovinato, messa da parte da Migrazione.
     static func daParte(_ n: String) -> Bool { n.hasPrefix("canaliai") && n.contains("rott") }
+    /// Chat vecchie messe da parte: con la pulizia grande vanno via come le altre.
+    static func chatDaParte(_ n: String) -> Bool { daParte(n) && ["canaliai-chat.", "canaliai-conversazioni."].contains(where: n.hasPrefix) }
     static func nomi(_ dove: String, _ cura: Cura) -> [String] { protetti.filter { $0.dove == dove && $0.cura == cura }.map(\.nome) }
     private static let setupVecchio = "canaliai-setup.applied.json"
     /// I file "canaliai-….json" sono sempre nostri, anche se li aggiunge una versione che non e' in elenco.
@@ -163,11 +182,37 @@ struct StorageCleaner: Sendable {
         var v = documentiVoci() + supportoVoci() + cacheVoci()
         for i in v.indices {
             // un collegamento, o una cosa dentro un collegamento, non e' roba da toccare
+            if v[i].classe == .chiedi, vecchia(v[i]) { v[i].classe = .avanzo }
             if v[i].classe != .necessario, percorsoVero(v[i].percorso) == nil { v[i].classe = .necessario; v[i].nota = "e' un collegamento: non lo tocco" }
             // qualcuno ci sta scrivendo adesso (importazione, copia dal Mac)
             if v[i].classe != .necessario, v[i].percorso.contains("/."), adesso.timeIntervalSince(v[i].modificata) < 600 { v[i].classe = .necessario; v[i].nota = "in uso adesso" }
         }
         return v.filter { $0.byte > 0 || $0.classe != .necessario }.sorted { ($0.byte, $1.percorso) > ($1.byte, $0.percorso) }
+    }
+
+    /// Nella pulizia grande: e' una cosa vecchia che l'app rifa' o non usa piu'? Un video mai pubblicato, una cartella di canale o un file
+    /// che non conosciamo non lo e' mai.
+    private func vecchia(_ v: VoceSpazio) -> Bool {
+        guard stato.grande != .no else { return false }
+        func in_(_ c: String) -> Bool { v.percorso.hasPrefix(c + "/") }
+        let modello = in_(Self.documenti + "/Models") || in_(Self.documenti + "/Adattatori") || in_(Self.supporto + "/ModelloBase") || in_(Self.cache + "/huggingface")
+            || v.percorso == Self.documenti + "/huggingface" || in_(Self.documenti) && v.percorso.lowercased().hasSuffix(".canaliai")
+        if modello { return stato.modelloBuono && (stato.grande == .tutto || stato.modelliVecchi.contains(v.percorso)) }
+        guard stato.grande == .tutto else { return false }
+        if in_(Self.documenti + "/Videos") { return pubblicati[(v.percorso as NSString).lastPathComponent] != nil }
+        return in_(Self.documenti + "/Giri") || in_(Self.documenti + "/Esempi") || in_(Self.documenti + "/Studio") || in_(Self.supporto + "/Voce") || in_(Self.cache)
+            || in_(Self.documenti) && Self.chatDaParte(String(v.percorso.dropFirst(Self.documenti.count + 1)))
+    }
+
+    private var pubblicati: [String: String] { stato.grande == .tutto ? stato.suYouTube.merging(stato.pubblicati) { a, _ in a } : stato.pubblicati }
+
+    /// Quello che si perderebbe per sempre: i file in Videos che non sono di nessun progetto.
+    func sciolti() -> [VoceSpazio] {
+        inventario().filter { $0.classe == .chiedi && $0.gruppo == .video && $0.percorso.hasPrefix(Self.documenti + "/Videos/") && stato.pubblicati[($0.percorso as NSString).lastPathComponent] == nil }
+    }
+    func peso(video id: Set<String>) -> Int64 {
+        let v = Self.documenti + "/Videos", altri = [Self.documenti + "/Giri", Self.cache + "/LavoroVideo"]
+        return nomi(v).filter { id.contains(String($0.prefix(36))) }.reduce(0) { $0 + misura(v + "/" + $1).byte } + altri.flatMap { a in id.map { a + "/" + $0 } }.reduce(0) { $0 + misura($1).byte }
     }
 
     private func nomi(_ percorso: String) -> [String] {
@@ -188,6 +233,7 @@ struct StorageCleaner: Sendable {
             let p = Self.documenti + "/" + n
             switch n {
             case Self.setupVecchio: out.append(voce(p, .avanzo, .avanzi, "Impostazioni del Mac gia' applicate"))
+            case _ where stato.grande == .tutto && Self.chatDaParte(n): out.append(voce(p, .chiedi, .dati, "Chat vecchia", n))
             case _ where Self.protetto(Self.documenti, n) != nil: out.append(voce(p, .necessario, .dati, Self.protetto(Self.documenti, n)!, Self.daParte(n) ? n : ""))
             case "Videos": out += video(p)
             case "Giri":
@@ -208,13 +254,27 @@ struct StorageCleaner: Sendable {
                     let vivo = !stato.databaseLetto || stato.canali.contains(f)
                     out.append(voce(p + "/" + f, vivo ? .necessario : .chiedi, .canali, "Cartella di \(f)", vivo ? "memoria, studio, copertine, sottotitoli e altre lingue" : "il canale non c'e' piu', o ha cambiato nome"))
                 }
-            case "Studio": out.append(voce(p, .necessario, .video, "Studio dell'AI", "testi, fonti, fotogrammi e libreria: si guarda e si pulisce in Impostazioni > Agenti > Studio"))
+            case "Studio":
+                let fatti = stato.grande == .tutto ? studio(p + "/Video") : []
+                out += fatti
+                out.append(voce(p, .necessario, .video, "Studio dell'AI", "testi, fonti, fotogrammi e libreria: si guarda e si pulisce in Impostazioni > Agenti > Studio", meno: fatti))
             case "Inbox": for f in nomi(p) { out.append(voce(p + "/" + f, .chiedi, .altro, f, "arrivato da un'altra app")) }
             case _ where n.lowercased().hasSuffix(".canaliai"): out.append(voce(p, .chiedi, .modelli, n, "pezzo di modello da importare"))
             default: out.append(sconosciuta(p, n))
             }
         }
         return out
+    }
+
+    /// Fotogrammi gia' guardati, e cartelle di video che non ci sono piu' (il nome finisce con le prime 8 lettere del video).
+    private func studio(_ p: String) -> [VoceSpazio] {
+        guard stato.databaseLetto else { return [] }
+        let vivi = Set(stato.progetti.map { $0.prefix(8).lowercased() })
+        return nomi(p).filter { !$0.hasPrefix(".") }.compactMap { f in
+            let q = p + "/" + f, fine = String(f.suffix(9))
+            if Self.comincia(fine, "^ [0-9a-f]{8}$"), !vivi.contains(String(fine.dropFirst())) { return voce(q, .chiedi, .video, "Appunti di un video che non c'e' piu'", f) }
+            return esiste(q + "/fotogrammi") ? voce(q + "/fotogrammi", .chiedi, .video, "Fotogrammi gia' guardati", f) : nil
+        }
     }
 
     private func sconosciuta(_ p: String, _ n: String) -> VoceSpazio {
@@ -227,7 +287,7 @@ struct StorageCleaner: Sendable {
             let q = p + "/" + f
             if Self.diRendering(f) { return voce(q, .avanzo, .avanzi, "Pezzo di un video interrotto", f) }
             guard stato.databaseLetto else { return voce(q, .necessario, .video, f, "non riesco a leggere l'elenco dei video") }
-            if let t = stato.pubblicati[f] { return voce(q, .chiedi, .video, t, "gia' su YouTube: copione e statistiche restano nell'app") }
+            if let t = pubblicati[f] { return voce(q, .chiedi, .video, t, "gia' su YouTube: copione e statistiche restano nell'app") }
             if stato.video.contains(f) || stato.progetti.contains(String(f.prefix(36))) { return voce(q, .necessario, .video, f.hasSuffix(".mp4") ? "Video da pubblicare o recente" : "Miniatura e file del video") }
             return voce(q, .chiedi, .video, f, "non e' piu' nella scheda Video")
         }
@@ -274,6 +334,7 @@ struct StorageCleaner: Sendable {
             case "ModelloBase":
                 for f in nomi(p) {
                     let q = p + "/" + f
+                    if stato.superati.contains(f), stato.modelloBuono, stato.grande != .no { out.append(voce(q, .chiedi, .modelli, "Modello scaricato prima", "adesso e' dentro l'app")); continue }
                     guard let nome = stato.modelliApp[f] else { out.append(voce(q, .chiedi, .modelli, f, "modello che l'app di adesso non usa")); continue }
                     let doppi = giaFiniti(q) + copie(q)
                     out.append(voce(q, .necessario, .modelli, nome, "si toglie in Intelligenza artificiale o in Chip e prestazioni", meno: doppi))
@@ -313,13 +374,17 @@ struct StorageCleaner: Sendable {
         var out: [VoceSpazio] = []
         for n in nomi(Self.cache) {
             let p = Self.cache + "/" + n
-            if n == "fonti" { out.append(voce(p, .necessario, .dati, "Copie delle fonti lette", "hanno un limite: le vecchie si tolgono da sole")) }
+            if n == "LavoroVideo" {
+                for f in nomi(p) {
+                    let serve = !stato.databaseLetto || stato.progetti.contains(f) && !stato.finiti.contains(f)
+                    out.append(voce(p + "/" + f, serve ? .necessario : .chiedi, .video, serve ? "File di lavoro di un video non finito" : "File di lavoro gia' usati"))
+                }
+            } else if n == "fonti" { out.append(voce(p, stato.grande == .tutto ? .chiedi : .necessario, .dati, "Copie delle fonti lette", "hanno un limite: le vecchie si tolgono da sole")) }
             else if n == "huggingface" {
                 for a in nomi(p) where a != "hub" { out.append(sconosciuta(p + "/" + a, a)) }
                 for f in nomi(p + "/hub") { out.append(huggingFace(p + "/hub/" + f, f)) }
             } else if n == stato.bundle || n.hasPrefix("com.apple") || n.hasPrefix("Cache.db") || ["WebKit", "fsCachedData"].contains(n) || esiste(p + "/Cache.db") {
                 out.append(voce(p, .necessario, .altro, "Memoria di iOS e del browser", "la svuota iOS quando serve"))
-            } else if n == "fonti" { out.append(voce(p, .necessario, .altro, "Pagine lette da poco", "la svuota iOS quando serve"))
             } else { out.append(sconosciuta(p, n)) }
         }
         return out
@@ -404,7 +469,7 @@ struct StorageCleaner: Sendable {
 
     /// Ultimo controllo, indipendente dall'inventario.
     static func vietato(_ p: String) -> Bool {
-        if [documenti, supporto, cache].contains(p) || p.hasPrefix(documenti + "/") && dellApp(String(p.dropFirst(documenti.count + 1))) { return true }
+        if [documenti, supporto, cache].contains(p) || p.hasPrefix(documenti + "/") && dellApp(String(p.dropFirst(documenti.count + 1))) && !chatDaParte(String(p.dropFirst(documenti.count + 1))) { return true }
         let cartelle = ["Videos", "Giri", "Models", "Adattatori", "Esempi", "Canali", "lavori-mac"].map { documenti + "/" + $0 } + ["ModelloBase", "Voce", "Voce/supertonic-3"].map { supporto + "/" + $0 }
         return cartelle.contains(p) || protetti.map { $0.dove + "/" + $0.nome }.contains { p == $0 || p.hasPrefix($0 + "/") }
     }

@@ -100,6 +100,12 @@ enum Keychain {
     static func delete(_ id: UUID) { tolti += 1 }
 }
 
+@MainActor final class Pulizia {
+    static let shared = Pulizia()
+    var partite = 0
+    func anteprima() async -> String { "Tolgo 3 messaggi." }
+    func pulisciTutto(_ s: AppStore) { partite += 1 }
+}
 @MainActor enum Aggiornamento {
     static var rovinati: [String] = []
     static func rovinato(_ n: String) { rovinati.append(n) }

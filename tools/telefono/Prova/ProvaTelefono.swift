@@ -377,4 +377,31 @@ final class ProvaTelefono: XCTestCase {
             return String(esito.label.prefix(160))
         }
     }
+
+    /// "Tieni solo Google e canali", chiesto in chat: prima i numeri, poi il si'. Resta un messaggio solo, e i video mai pubblicati aspettano una risposta.
+    func test9Pulizia() {
+        let id = "00000000-0000-4000-8000-0000000000D4", titolo = "Il gatto beve poco"
+        T.passo("Pulisci tutto, scritto in chat") {
+            try T.semina(id, titolo: titolo, look: "neon", frasi: [("Il gatto beve poco.", "Beve poco"), ("Viene dal deserto.", "Il deserto")])
+            try T.avviaChat()
+            try scrivi("Pulisci tutto, tieni solo Google e canali", controlla: false)
+            guard T.aspetta(30, { T.risposte().last?.contains("per farlo") == true }) else { throw Guasto("non chiede conferma: \(T.risposte().last ?? "")") }
+            T.foto("80-pulizia-domanda")
+            try scrivi("si'", controlla: false)
+            guard T.aspetta(min(120, T.resta), ogni: 1, { T.risposte().last?.hasPrefix("Pulizia fatta") == true }) else { throw Guasto("non finisce: \(T.risposte().last ?? ""); registro: \(T.registro().suffix(300))") }
+            T.foto("81-pulizia-fatta")
+            guard T.risposte().count == 1 else { throw Guasto("in chat restano \(T.risposte().count) risposte") }
+            guard T.stato(id) == "draft" else { throw Guasto("il video mai pubblicato e' sparito senza chiedere") }
+            return T.risposte().last ?? ""
+        }
+        T.passo("Video mai pubblicati: Tienili") {
+            try T.avvia(T.semplice)      // riaperta: il riquadro c'e' ancora
+            try T.tocca(T.pulsante("Tienili"), "Tienili", attesa: 30)
+            guard T.aspetta(10, { !T.pulsante("Tienili").exists }) else { throw Guasto("il riquadro non se ne va") }
+            try T.avvia(T.semplice)
+            guard !T.pulsante("Tienili").waitForExistence(timeout: 5) else { throw Guasto("lo chiede un'altra volta") }
+            guard T.stato(id) == "draft" else { throw Guasto("il video tenuto non c'e' piu'") }
+            return "tenuto, e non lo chiede piu'"
+        }
+    }
 }
