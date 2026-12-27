@@ -250,7 +250,8 @@ extension AppStore {
         SchedeGiro.shared.lavoro[id] = "Preparo le figure: non chiudere l'app"
         guard let g = giro(team, creati: c.lavoro?.creati) else { return false }
         do {
-            let r = try await Officina(cartella: c, giro: g, log: { [weak self] a, t in await MainActor.run { self?.log(a, t) } }).scheda(pagina)
+            let o = Officina(cartella: c, giro: g, log: { [weak self] a, t in await MainActor.run { self?.log(a, t) } }), pagina = pagina
+            let r = try await LavoroGPU.rifai(.pagina, aspettaPrima: false) { try await o.scheda(pagina) }      // le figure gia' fatte restano
             await MLXEngine.shared.unload()
             SchedeGiro.shared.avviso[id] = r.difetti.isEmpty ? nil : "Da guardare: " + r.difetti.prefix(3).map { "\($0.dove): \($0.messaggio)" }.joined(separator: "; ")
             await guardaCreati(id, c)
@@ -436,7 +437,8 @@ extension AppStore {
             da = fine
         }
         p.audioSignature = v.firma
-        return try await Officina(cartella: c, giro: g, log: { [weak self] a, t in await MainActor.run { self?.log(a, t) } }).prepara(tempi, pagina)
+        let o = Officina(cartella: c, giro: g, log: { [weak self] a, t in await MainActor.run { self?.log(a, t) } }), pagina = pagina
+        return try await LavoroGPU.rifai(.pagina, aspettaPrima: false) { try await o.prepara(tempi, pagina) }
     }
 
     /// Per la coda insieme al Mac: figure, voce e linea del tempo, senza disegnare gli atti. nil = non si puo': lo fa `render`, che dice perche'.
@@ -471,6 +473,15 @@ extension AppStore {
         let chat = ChatStore.shared, scheda = chat.apri(.rendering, "Video: \(p.youtubeTitle)", canale: canale.id, progetto: p.id)
         defer { let ora = projects.first { $0.id == progetto.id }; chat.chiudi(scheda, ok: ora?.status == .rendered, nota: ora?.lastError) }
         // con l'automatico nessuno ha aperto la scheda: figure e conti si fanno adesso
+        // l'app e' dietro e le figure vogliono la scheda grafica: intanto la voce, che non la usa. E' la stessa di dopo (`voceGiro` la ritrova).
+        if !schedaPronta(p.id), PrimoPiano.vivaDietro, let s = c.lavoro?.scena, !VoiceEngine.isNatural(canale.voiceIdentifier) || VoiceModelStore.isReady,
+           OrdineFurbo.prossimo([.init(id: "figure", usaGPU: true), .init(id: "voce", usaGPU: false, indipendente: true)], gpu: PrimoPiano.puo(.pagina))?.id == "voce" {
+            let cartello = Cartello(self)
+            cartello.scrivi("Voce e musica: \(p.youtubeTitle)")
+            await MLXEngine.shared.unload()
+            _ = try? await voceGiro(p, canale, c, s)
+            cartello.togli()
+        }
         if !schedaPronta(p.id), await !preparaScheda(p.id) {
             if Task.isCancelled { modifica(p.id) { $0.status = .draft; $0.lastError = "Fermato mentre preparavo le figure: tocca Fallo per riprendere." }; return }
             modifica(p.id) { $0.status = .failed; $0.lastError = SchedeGiro.shared.avviso[progetto.id] ?? "Le figure non sono riuscite." }

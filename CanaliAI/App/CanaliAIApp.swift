@@ -62,6 +62,7 @@ struct BusyBanner: View {
                     ProgressView(value: store.progress)
                     Text("\(Int(store.progress * 100))% · tieni l'app aperta").font(.caption2).foregroundStyle(.secondary)
                 }
+                RiduciButton(corto: true).buttonStyle(.borderless)
                 NotteButton(corto: true).buttonStyle(.borderless)
             }
             .padding(10)

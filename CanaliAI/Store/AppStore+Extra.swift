@@ -45,7 +45,8 @@ extension AppStore {
     private func faiCopertine(_ p: inout VideoProject, _ c: Channel) async {
         let id = p.id, ultimo = projects.filter { $0.channelId == c.id && $0.id != id && $0.copertina?.scelta != nil }.max { $0.createdAt < $1.createdAt }?.copertina?.scelta
         do {
-            let k = try await CopertinaMaker.fai(p, lingua: c.language, cartella: cartella("copertine", p, c), docs: docs, ultimo: ultimo)
+            let fatto = p, dove = cartella("copertine", p, c)
+            let k = try await LavoroGPU.rifai(.pagina, aspettaPrima: false) { try await CopertinaMaker.fai(fatto, lingua: c.language, cartella: dove, docs: docs, ultimo: ultimo) }
             p.copertina = k
             metti(&p)
             log("Copertinista", "\(k.proposte.count) copertine: " + k.proposte.map { "\($0.stile) \(Int($0.punti))/100" + ($0.difetti.isEmpty ? "" : " (\($0.difetti.joined(separator: ", ")))") }.joined(separator: " · ") + ", scelta \(k.scelta ?? "-")")
@@ -88,7 +89,7 @@ extension AppStore {
 
     /// Video fatti dal Mac o da versioni vecchie: le copertine si fanno appena l'app e' davanti.
     func copertineSeMancano(_ id: UUID) async {
-        guard PrimoPiano.davanti, var p = projects.first(where: { $0.id == id }), p.copertina?.proposte.isEmpty ?? true, let c = channel(p.channelId) else { return }
+        guard PrimoPiano.davanti || PrimoPiano.vivaDietro, var p = projects.first(where: { $0.id == id }), p.copertina?.proposte.isEmpty ?? true, let c = channel(p.channelId) else { return }
         await MLXEngine.shared.cediAl3D()
         await dopoIlVideo(&p, channel: c)
         await MLXEngine.shared.fine3D()
@@ -203,7 +204,7 @@ extension AppStore {
             await copertineSeMancano(id)
             if let x = projects.first(where: { $0.id == id }) { p.copertina = x.copertina; p.thumbnailFile = x.thumbnailFile; p.cartella = x.cartella; p.traduzioni = x.traduzioni }
         }
-        if PrimoPiano.davanti, !Traduttore.mancanti(p, c).isEmpty {
+        if PrimoPiano.davanti || PrimoPiano.vivaDietro, !Traduttore.mancanti(p, c).isEmpty {
             cartello.scrivi("Traduco titolo, descrizione e sottotitoli")
             await traduci(&p, c)
             p.cartella = p.cartella ?? Self.nomeCartella(p)

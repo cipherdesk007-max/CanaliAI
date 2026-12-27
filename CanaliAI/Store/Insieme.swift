@@ -31,7 +31,8 @@ final class Insieme: ObservableObject {
     private var pagina: PaginaAtti?, paginaGiro: PaginaWebKit?, paginaDi: String?
     private var confronto: String?                  // "controlla l'atto 3 del Mac"
     private var disegno: String?                    // il video che AppStore sta aspettando
-    private var dietro = false
+    /// Il telefono non puo' disegnare: app dietro, o iOS nega la scheda grafica.
+    private var dietro: Bool { !PrimoPiano.puo(.pagina) }
     private var affidati: [UUID] = []               // preparati dall'autopilota: li finisce `raccogli`
     private var battito: Task<Void, Never>?
     private var ripreso: [String: Date] = [:]
@@ -77,10 +78,7 @@ final class Insieme: ObservableObject {
         let n = NotificationCenter.default
         n.addObserver(forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main) { [weak self] _ in
             // iOS sta per fermare l'app: il Mac deve avere gia' tutto quello che puo' fare
-            MainActor.assumeIsolated { guard let self else { return }; self.dietro = true; _ = self.lavori.giro(self.momento()); self.mostra() }
-        }
-        n.addObserver(forName: UIApplication.willEnterForegroundNotification, object: nil, queue: .main) { [weak self] _ in
-            MainActor.assumeIsolated { self?.dietro = false }
+            MainActor.assumeIsolated { guard let self else { return }; _ = self.lavori.giro(self.momento()); self.mostra() }
         }
         battito = Task { [weak self, weak store] in
             while !Task.isCancelled {
@@ -100,9 +98,10 @@ final class Insieme: ObservableObject {
         }
         if !lavori.d.coda.isEmpty { lavori.giro(momento()) }
         mostra()
-        guard !dietro, disegno == nil, !inProva, store.libero, store.busy == nil else { return }
+        // da dietro, con la finestrella aperta, si riprende solo quello che e' tutto disegnato: manca l'unione
+        guard !dietro || PrimoPiano.vivaDietro, disegno == nil, !inProva, store.libero, store.busy == nil else { return }
         let m = momento()
-        if m.vivo, uguali == nil, UserDefaults.standard.object(forKey: "insieme.provaDopo") as? Date ?? .distantPast < Date() {
+        if !dietro, m.vivo, uguali == nil, UserDefaults.standard.object(forKey: "insieme.provaDopo") as? Date ?? .distantPast < Date() {
             inProva = true
             Task { await self.provaDaSola(store); self.inProva = false }
             return
@@ -111,7 +110,7 @@ final class Insieme: ObservableObject {
         // Senza Mac: quello che e' tutto disegnato (manca l'unione) e gli Short che erano stati affidati a lui (restano "in lavorazione"); i lunghi aspettano il cavo.
         for v in lavori.d.coda where !v.prova && !v.fermo && Date().timeIntervalSince(ripreso[v.id] ?? .distantPast) > 300 {
             guard let p = store.projects.first(where: { $0.id.uuidString == v.id }), p.status != .failed, !affidati.contains(p.id),
-                  m.vivo || v.finito || !v.vuoleIlMac && p.status == .rendering else { continue }
+                  !dietro || v.finito && v.daProvare.isEmpty, m.vivo || v.finito || !v.vuoleIlMac && p.status == .rendering else { continue }
             ripreso[v.id] = Date()
             Task { await store.render(p) }
             return
@@ -120,7 +119,7 @@ final class Insieme: ObservableObject {
 
     private func mostra() {
         let m = momento(), r = lavori.d.chiFaCosa(m)
-        let t = dietro ? "in pausa: l'app non era davanti" : confronto ?? (r.telefono == "libero" ? (store?.busy ?? "libero") : r.telefono)
+        let t = dietro ? (PrimoPiano.davanti ? "in pausa: iOS non da' la scheda grafica" : "in pausa: l'app non era davanti") : confronto ?? (r.telefono == "libero" ? (store?.busy ?? "libero") : r.telefono)
         if telefono != t { telefono = t }
         let x = MacStudio.shared.modo == .telefono ? "non usato: hai scelto solo l'iPhone" : !Self.guida ? "programma da aggiornare" : macAtti.map { $0.pronto ? ($0.giro != true && lavori.d.coda.contains { $0.giro == true && !$0.finito } ? "programma da aggiornare: gli Short che spiegano li disegna il telefono" : r.mac) : $0.motivo ?? "non e' pronto" } ?? r.mac
         if mac != x { mac = x }
@@ -264,12 +263,12 @@ final class Insieme: ObservableObject {
 
     /// Il telefono prende un atto dopo l'altro finche' `id` non e' finito. Intanto `batti` ascolta il Mac ogni secondo.
     private func lavora(finche id: String, onFrame: @escaping (Double, UIImage?) -> Void) async throws -> [String] {
-        var note: [String] = [], fermoDa: Date?, macFermoDa: Date?
+        var note: [String] = [], fermoDa: Date?, macFermoDa: Date?, persi = 0
         while true {
             try Task.checkCancellation()
             guard let v = lavori.d.video(id) else { throw CancellationError() }
             // un atto del Mac entra nel video solo se il telefono lo disegna uguale: si guarda appena arriva, tra un atto e l'altro
-            if let a = v.daProvare.first, !dietro, PrimoPiano.davanti { try await prova(a, di: v); continue }
+            if let a = v.daProvare.first, !dietro { try await prova(a, di: v); continue }
             if v.finito, v.daProvare.isEmpty { return note }
             if let q = lavori.d.video(ProvaUguali.id), id != ProvaUguali.id { await guardaProva(q) }
             var m = momento()
@@ -279,29 +278,37 @@ final class Insieme: ObservableObject {
             // col Mac al lavoro il telefono caldo o scarico si riposa; se il Mac non prende niente, dopo un po' lavora lo stesso
             if lavori.d.coda.contains(where: { $0.tiene(.mac) }) { macFermoDa = nil } else { macFermoDa = macFermoDa ?? Date() }
             let stanco = MacStudio.shared.affaticato && m.vivo && !v.soloTelefono && Date().timeIntervalSince(macFermoDa ?? Date()) < 20
-            m.telefonoLibero = !dietro && PrimoPiano.davanti && !stanco
+            m.telefonoLibero = !dietro && !stanco
             guard let s = lavori.giro(m) else {
                 fermoDa = fermoDa ?? Date()
                 if Date().timeIntervalSince(fermoDa!) > 5 { chiudiPagina() }
                 onFrame(Double(v.fatti) / Double(max(1, v.quadri)), nil)
-                try await Task.sleep(nanoseconds: 1_000_000_000)
+                // senza scheda grafica si aspetta lei (o il Mac); se no e' solo il turno di qualcun altro
+                if dietro { try await PrimoPiano.passo(.pagina, pausa: 1) } else { try await Task.sleep(nanoseconds: 1_000_000_000) }
                 continue
             }
             fermoDa = nil
-            let uscite = PrimoPiano.uscite
-            do { note += try await disegna(s, per: id, onFrame: onFrame) } catch {
+            let uscite = PrimoPiano.uscite, fuori = PrimoPiano.fuori
+            // col Mac al lavoro un atto interrotto lo finisce lui; da solo il telefono si ferma a quel fotogramma e riprende da li'
+            let cedi: @MainActor @Sendable () -> Bool = { [weak self] in
+                guard let self, let v = self.lavori.d.video(s.id) else { return false }
+                return !v.soloTelefono && self.momento().vivo
+            }
+            do { note += try await LavoroGPU.$cedi.withValue(cedi) { try await disegna(s, per: id, onFrame: onFrame) }; persi = 0 } catch {
                 lavori.lasciato(s)
                 chiudiPagina()
                 if error is CancellationError || Task.isCancelled { throw CancellationError() }
-                if PrimoPiano.uscite == uscite {
+                // interrotto senza che l'app sia mai uscita: qualche volta passa, sempre no
+                if PrimoPiano.fuori == fuori { persi += 1 } else { persi = 0 }
+                if PrimoPiano.uscite == uscite, !PrimoPiano.colpa(error) || persi > PermessoGPU.massimoSmentite {
                     guard s.id != id else { throw error }
                     // il difetto e' di un altro video della coda: si mette da parte lui, questo va avanti
                     AppStore.diary("Insieme: \(lavori.d.video(s.id)?.titolo ?? "un video") non riesce (\(error.localizedDescription)), lo metto da parte")
                     if s.id == ProvaUguali.id { rimandaProva() } else { lavori.ferma(s.id) }
                     continue
                 }
-                AppStore.diary("Insieme: l'app non era davanti, rifaccio solo questo atto")
-                try await PrimoPiano.aspetta()
+                guard persi <= PermessoGPU.massimoSmentite else { throw PrimoPiano.Negata() }
+                AppStore.diary("Insieme: iOS ha tolto la scheda grafica, rifaccio solo questo atto")
                 try await Task.sleep(nanoseconds: 700_000_000)
             }
         }
@@ -331,7 +338,7 @@ final class Insieme: ObservableObject {
         } catch {
             chiudiPagina()
             guard !(error is CancellationError), !Task.isCancelled, PrimoPiano.uscite != uscite else { throw error }
-            try await PrimoPiano.aspetta()          // l'app non era davanti: si riguarda al ritorno
+            // l'app non era davanti: si riguarda quando la scheda grafica torna
         }
     }
 

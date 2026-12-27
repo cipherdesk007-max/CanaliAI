@@ -114,7 +114,7 @@ final class Mondo {
     func passo() {
         ora += 1; sec += 1
         mac.passo(ora, sec)
-        guard davanti || sec == ultimo + 1 else { return }          // dietro l'app e' ferma: fa solo il giro dei saluti
+        guard davanti || finestrella || sec == ultimo + 1 else { return }          // dietro l'app e' ferma: fa solo il giro dei saluti
         let m = momento()
         if !m.vivo { perso = sec }
         // come Insieme.lavora: appena un atto del Mac e' arrivato, tra un atto e l'altro, il telefono ne ridisegna un fotogramma
@@ -145,7 +145,7 @@ final class Mondo {
             mano = nil
         }
     }
-    var ultimo = -1, perso = -1000
+    var ultimo = -1, perso = -1000, finestrella = false           // finestrella: da dietro l'app gira, ma non disegna
     func vai(dietro: Bool) { davanti = !dietro; if dietro { ultimo = sec; if let c = mano { l.lasciato(c.s, ora: ora); mano = nil } } }
     func chiudi() { mano = nil; l = LavoriInsieme(casa: casa, documenti: doc, impronta: impronta) }
     func finiti(_ ids: [String]? = nil) -> Bool { let c = l.d.coda.filter { ids?.contains($0.id) ?? true }; return !c.isEmpty && c.allSatisfy { $0.finito && $0.daProvare.isEmpty } }
@@ -512,6 +512,25 @@ do {
     prova(male.isEmpty, "\(giorni) giornate storte (cavo, chiusure, sottofondo, file rotti): tutte finite \(male.prefix(10))")
     prova(doppi == 0, "mai lo stesso atto a tutti e due col cavo attaccato (\(doppi))")
     prova(misti == 0 && lunghi == 0, "mai macchine mescolate senza la prova, mai lunghi senza Mac (\(misti), \(lunghi))")
+}
+print("finestrella: da dietro l'app gira, ma il telefono non puo' disegnare")
+do {
+    let w = Mondo(); w.uguali = true
+    w.video("a", 60, giro: true)
+    w.corri(8)                                                  // il telefono ha cominciato, e si esce a meta' atto
+    let miei = w.disegnati.count
+    w.finestrella = true; w.vai(dietro: true)
+    w.corri(4000) { w.l.d.video("a")!.finito }
+    prova(w.l.d.video("a")!.finito && w.disegnati.count == miei, "col cavo il Mac finisce tutto mentre sei fuori, compreso l'atto lasciato a meta'")
+    prova(w.doppi.isEmpty && w.due == 0, "nessun atto disegnato due volte")
+    w.vai(dietro: false); w.vai(dietro: true); w.vai(dietro: false)      // rientro, doppia uscita
+    w.corri(400)
+    prova(w.finiti() && w.aPosto(), "al ritorno si guardano gli atti del Mac e il video e' pronto da unire")
+    let q = Mondo()
+    q.video("b", 30, giro: true); q.corri(8); q.finestrella = true; q.vai(dietro: true); q.corri(600)
+    prova(!q.finiti() && q.mano == nil, "senza cavo aspetta te, e non prende atti che non puo' disegnare")
+    q.vai(dietro: false); q.corri(4000)
+    prova(q.finiti() && q.aPosto() && q.due == 0, "e al ritorno riparte senza rifare gli atti gia' fatti")
 }
 try? fm.removeItem(at: radice)
 print(no == 0 ? "OK: \(ok) prove riuscite" : "FALLITE \(no) su \(ok + no)")

@@ -3,6 +3,7 @@ import XCTest
 
 private let idVideo = "00000000-0000-4000-8000-0000000000A1"
 private let idDietro = "00000000-0000-4000-8000-0000000000B2"
+private let idFinestra = "00000000-0000-4000-8000-0000000000F6"
 private let idChiusa = "00000000-0000-4000-8000-0000000000C3"
 
 /// La prova sul telefono simulato. Ogni test riparte da solo: se uno fallisce (o l'app si chiude) gli altri si fanno lo stesso.
@@ -270,6 +271,57 @@ final class ProvaTelefono: XCTestCase {
                 throw Guasto("stato \(T.stato(idDietro)), era a: \(quando), adesso: \(T.punto(da)). \(T.progetto(idDietro)?["lastError"] as? String ?? "")")
             }
             return "dietro a: \(quando), poi \(rifatto) e finito"
+        }
+    }
+
+    // MARK: 5b. la finestrella. Il simulatore puo' non averla: allora lo si scrive, e vale il comportamento di sempre (il video finisce lo stesso)
+
+    func test5bFinestrella() {
+        let titolo = "Il polpo ha tre cuori"
+        var da = 0
+        T.passo("Finestrella: si apre da sola") {
+            guard T.resta > 150 else { throw Guasto("tempo finito prima di provarlo") }
+            try T.semina(idFinestra, titolo: titolo, look: "neon", frasi: [("Il polpo ha tre cuori.", "Tre cuori"), ("Due servono alle branchie.", "Alle branchie"), ("Uno serve al corpo.", "Al corpo")])
+            da = try T.gira(idFinestra, titolo: titolo)
+            guard T.aspetta(min(120, T.resta), ogni: 0.3, { T.percento(da) != nil }) else { throw Guasto("il 3D non e' partito: \(T.nuove(da).suffix(200))") }
+            XCUIDevice.shared.press(.home)
+            guard T.aspetta(15, { !T.viva }) else { throw Guasto("l'app non va dietro") }
+            RunLoop.current.run(until: Date().addingTimeInterval(8))
+            T.foto("52-finestrella")
+            T.app.activate()
+            guard T.aspetta(20, { T.viva }) else { throw Guasto("l'app non torna davanti") }
+            let r = T.nuove(da).components(separatedBy: "\n").filter { $0.contains("Finestrella") }
+            guard let ultima = r.last else { return "il simulatore non permette la finestrella: comportamento di sempre" }
+            return String(ultima.suffix(160))
+        }
+        T.passo("Finestrella: tasto Riduci") {
+            let b = T.pulsante("Riduci")
+            guard T.stato(idFinestra) == "rendering" else { return "video gia' finito: tasto non provato" }
+            guard b.waitForExistence(timeout: 5) else { return "il simulatore non permette la finestrella: tasto non mostrato" }
+            b.tap()
+            let uscita = T.aspetta(8) { !T.viva }
+            T.foto("53-riduci")
+            T.app.activate()
+            guard T.aspetta(20, { T.viva }) else { throw Guasto("l'app non torna davanti") }
+            // dopo un'uscita doppia il video deve finire da solo
+            T.aspetta(min(6 * 60, T.resta - 60), ogni: 1) { !T.viva || T.stato(idFinestra) == "rendered" }
+            guard T.viva, T.stato(idFinestra) == "rendered" else { throw Guasto("video non finito: \(T.stato(idFinestra)), \(T.punto(da))") }
+            return (uscita ? "l'app si e' ridotta" : "finestrella non aperta, l'app e' rimasta davanti") + ", e il video e' finito"
+        }
+        T.passo("Prova la finestrella") {
+            guard T.resta > 90 else { throw Guasto("tempo finito prima di provarlo") }
+            try T.avvia(T.semplice)
+            try T.apri("Impostazioni")
+            try T.scorri(T.pulsante("Prova la finestrella")).tap()
+            guard T.app.navigationBars["Prova la finestrella"].waitForExistence(timeout: 10) else { throw Guasto("la pagina non si apre") }
+            try T.tocca(T.pulsante("Comincia la prova"), "Comincia la prova")
+            guard T.testo("Esci", inizio: false).waitForExistence(timeout: 25) else { throw Guasto("la prova non chiede di uscire") }
+            XCUIDevice.shared.press(.home)
+            RunLoop.current.run(until: Date().addingTimeInterval(20))
+            T.app.activate()
+            guard T.testo("Copia il risultato").waitForExistence(timeout: 30) else { throw Guasto("manca il risultato") }
+            T.foto("54-prova-finestrella")
+            return "risultato in una schermata"
         }
     }
 

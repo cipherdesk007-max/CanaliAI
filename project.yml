@@ -76,3 +76,4 @@ targets:
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         UIFileSharingEnabled: true          # video visibili in File > YT Manager AI
         LSSupportsOpeningDocumentsInPlace: true
+        UIBackgroundModes: [audio]          # serve alla finestrella (Store/Finestrella.swift); l'app non suona niente per restare viva

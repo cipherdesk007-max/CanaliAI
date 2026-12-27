@@ -45,11 +45,13 @@ enum CopertinaMaker {
         }
         var orizzontali: [String: Risposta] = [:]
         if alto {
+            let uscite = PrimoPiano.uscite
             orizzontali = (try? await sessione(spec, .horizontal) { wv in
                 var out: [String: Risposta] = [:]
                 for x in prime { out[x.stile] = try await disegna(wv, x.testo, x.stile, p, lingua, CGSize(width: 1280, height: 720)) }
                 return out
             }) ?? [:]
+            if orizzontali.isEmpty, PrimoPiano.uscite != uscite { throw PrimoPiano.AppDietro() }
         }
         func salva(_ r: Risposta?, _ nome: String) -> String? {
             guard let r, let k = r.jpg.firstIndex(of: ","), let d = Data(base64Encoded: String(r.jpg[r.jpg.index(after: k)...])), d.count > 5_000 else { return nil }
@@ -72,10 +74,13 @@ enum CopertinaMaker {
 
     private static func disegna(_ wv: WKWebView, _ t: Copertina.Testo, _ stile: String, _ p: VideoProject, _ lingua: String, _ px: CGSize) async throws -> Risposta {
         try Task.checkCancellation()
-        try PrimoPiano.controlla()   // in secondo piano la scheda grafica non disegna
         let q: [String: Any] = ["righe": [t.parole], "stile": stile, "scena": min(max(0, t.scena), p.shots.count - 1), "larghezza": Int(px.width), "altezza": Int(px.height),
                                 "seme": p.seed, "lingua": String(lingua.prefix(2)), "campioni": 8]
-        let r = try await wv.callAsyncJavaScript("return JSON.stringify(window.__copertina.fai(q));", arguments: ["q": q], in: nil, contentWorld: .page)
+        // da dietro, senza permesso, si aspetta qui
+        let r = try await LavoroGPU.fotogramma(viva: { await SceneRenderer.viva(wv) }) {
+            try await wv.callAsyncJavaScript("const r = window.__copertina.fai(q); return (window.__gl || []).some(g => g.isContextLost()) ? 'persa' : JSON.stringify(r);", arguments: ["q": q], in: nil, contentWorld: .page)
+        }
+        if r as? String == "persa" { throw PrimoPiano.AppDietro() }
         guard let s = r as? String, let d = s.data(using: .utf8) else { throw SceneRenderer.RenderError.snapshot }
         return try JSONDecoder().decode(Risposta.self, from: d)
     }

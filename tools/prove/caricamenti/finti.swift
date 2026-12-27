@@ -1,7 +1,7 @@
 import Foundation
 // Attorno alle funzioni vere (vedi estrai.py): YouTube, chat e copertine finte.
 struct TempoInPiu { init(_ s: String) {}; func fine() {} }
-enum PrimoPiano { nonisolated(unsafe) static var davanti = true }
+enum PrimoPiano { nonisolated(unsafe) static var vivaDietro = false; static var davanti = true }
 struct GoogleAuth { static let shared = GoogleAuth(); func accessToken(for c: Channel) async throws -> String { "t" } }
 enum YouTubeAPI {
     nonisolated(unsafe) static var caricati: [String] = [], secondi = 0.3, rotto = false

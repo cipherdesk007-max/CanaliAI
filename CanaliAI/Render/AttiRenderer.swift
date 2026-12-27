@@ -37,11 +37,16 @@ final class PaginaAtti {
         o.setText("Controllo le immagini: non chiudere l'app")
         // tutte e due le macchine fanno il controllo; le correzioni le decide solo chi arriva prima
         let hz = max(0.3, min(3, 150 / max(1, durata)))
-        let r = try? await w.callAsyncJavaScript("return JSON.stringify(await window.__qa.preflight({ hz: hz, repair: repair }));", arguments: ["hz": hz, "repair": correzioni == nil], in: nil, contentWorld: .page) as? String
+        let uscite = PrimoPiano.uscite
+        let r = try? await LavoroGPU.fotogramma(limite: 900, viva: { await SceneRenderer.viva(w) }) {
+            try await w.callAsyncJavaScript("return JSON.stringify(await window.__qa.preflight({ hz: hz, repair: repair }));", arguments: ["hz": hz, "repair": correzioni == nil], in: nil, contentWorld: .page) as? String
+        }
+        // le correzioni valgono per tutto il video: se il controllo e' stato interrotto si rifa', non si va avanti senza
+        if r == nil, PrimoPiano.uscite != uscite { throw PrimoPiano.AppDietro() }
         try Task.checkCancellation()
-        let q = r.flatMap { try? JSONDecoder().decode(SceneQA.self, from: Data($0.utf8)) }
+        let q = r.flatMap { $0 }.flatMap { try? JSONDecoder().decode(SceneQA.self, from: Data($0.utf8)) }
         if let correzioni { return (correzioni, []) }
-        let fatte = r.flatMap { try? JSONSerialization.jsonObject(with: Data($0.utf8)) as? [String: Any] }?["fixes"] as? [String: Any] ?? [:]
+        let fatte = r.flatMap { $0 }.flatMap { try? JSONSerialization.jsonObject(with: Data($0.utf8)) as? [String: Any] }?["fixes"] as? [String: Any] ?? [:]
         return ((try? JSONSerialization.data(withJSONObject: fatte, options: [.sortedKeys])) ?? Data("{}".utf8), q?.notes(after: false) ?? [])
     }
 

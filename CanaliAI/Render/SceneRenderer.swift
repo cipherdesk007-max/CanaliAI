@@ -38,6 +38,7 @@ final class SceneRenderer: NSObject {
         config.userContentController.addUserScript(WKUserScript(source: boot, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         // raccoglie gli errori JavaScript: se la scena non parte, sappiamo perche'
         let errs = """
+        \(Self.contaMotori)
         window.__errors = [];
         window.addEventListener('error', function(e){ window.__errors.push(String(e.message || e.type) + ' @ ' + (e.filename||'').split('/').pop() + ':' + (e.lineno||'')); }, true);
         window.addEventListener('unhandledrejection', function(e){ window.__errors.push('promise: ' + String(e.reason)); });
@@ -51,16 +52,25 @@ final class SceneRenderer: NSObject {
         return wv
     }
 
-    /// Aspetta window.__ready (fino a 60 s). Se la scena e' caricata e window.seek esiste ma __ready
+    /// __gl: i motori 3D aperti dalla pagina. Se iOS toglie la scheda grafica three.js non lo dice e l'immagine resta ferma: cosi' ce ne accorgiamo.
+    static let contaMotori = "(function(){ var f = HTMLCanvasElement.prototype.getContext, l = window.__gl = []; HTMLCanvasElement.prototype.getContext = function(t){ var c = f.apply(this, arguments); if (c && /webgl/.test(t) && l.indexOf(c) < 0) l.push(c); return c; }; })();"
+    /// La pagina ha ancora la sua scheda grafica?
+    static func viva(_ wv: WKWebView) async -> Bool {
+        ((try? await wv.evaluateJavaScript("!(window.__gl || []).some(function(g){ return g.isContextLost(); })")) as? Bool) ?? false
+    }
+
+    /// Aspetta window.__ready (fino a 60 s, contati solo mentre l'app puo' disegnare). Se la scena e' caricata e window.seek esiste ma __ready
     /// non e' stato impostato, lo imposta l'app e prosegue. Altrimenti spiega il motivo (anche nel registro).
     static func waitReady(_ wv: WKWebView) async throws {
+        let uscite = PrimoPiano.uscite
+        func chiedi(_ js: String) async throws -> Any? { try await LavoroGPU.fotogramma(limite: 30) { try? await wv.evaluateJavaScript(js) } }
         for i in 0..<600 {
             try await Task.sleep(nanoseconds: 100_000_000)
-            if (try? await wv.evaluateJavaScript("window.__ready === true")) as? Bool == true { return }
+            if try await chiedi("window.__ready === true") as? Bool == true { return }
             if i == 150 || i == 599 {  // dopo 15 s e alla fine: se la scena c'e', imposta __ready
-                let forced = (try? await wv.evaluateJavaScript(
+                let forced = try await chiedi(
                     "(document.readyState === 'complete' && typeof window.seek === 'function') ? (window.__ready = true, true) : false"
-                )) as? Bool ?? false
+                ) as? Bool ?? false
                 if forced {
                     AppStore.diary("Scena 3D: window.__ready impostato dall'app")
                     return
@@ -70,6 +80,7 @@ final class SceneRenderer: NSObject {
         let state = (try? await wv.evaluateJavaScript(
             "JSON.stringify({stato: document.readyState, seek: typeof window.seek, three: typeof window.THREE, errori: (window.__errors||[]).slice(0,5)})"
         )) as? String ?? "pagina non caricata"
+        if PrimoPiano.uscite != uscite { throw PrimoPiano.AppDietro() }       // interrotta mentre si apriva: si riapre
         let why = SceneSchemeHandler.root == nil ? "cartella Scene non trovata nell'app" : state
         AppStore.diary("Scena 3D NON pronta: \(why)")
         throw RenderError.notReady(why)
@@ -191,15 +202,20 @@ final class SceneRenderer: NSObject {
             try Task.checkCancellation()
             let partenza = Date()
             let t = Double(quadri[i]) / Double(fps)
-            _ = try await wv.callAsyncJavaScript(
-                "window.seek(t); if (qa && window.__qa) { try { window.__qa.sample(t); } catch (e) {} } await new Promise(r => requestAnimationFrame(() => r())); return 1;",
-                arguments: ["t": t, "qa": i % qaEvery == 0], in: nil, contentWorld: .page)
-            while !input.isReadyForMoreMediaData { try await Task.sleep(nanoseconds: 5_000_000) }
-            let image = try await wv.takeSnapshot(configuration: snapConfig)
+            // se l'app esce qui ci si ferma, e si riprende da questo fotogramma
+            let image = try await LavoroGPU.fotogramma(viva: { await Self.viva(wv) }) {
+                let r = try await wv.callAsyncJavaScript(
+                    "window.seek(t); if (qa && window.__qa) { try { window.__qa.sample(t); } catch (e) {} } await new Promise(r => requestAnimationFrame(() => r())); return (window.__gl || []).some(g => g.isContextLost()) ? 2 : 1;",
+                    arguments: ["t": t, "qa": i % qaEvery == 0], in: nil, contentWorld: .page) as? Int
+                if r == 2 { throw PrimoPiano.AppDietro() }
+                return try await wv.takeSnapshot(configuration: snapConfig)
+            }
+            // `writing`: se iOS ha interrotto la codifica mentre l'app era dietro, non torna piu' pronta
+            while writer.status == .writing, !input.isReadyForMoreMediaData { try await Task.sleep(nanoseconds: 5_000_000) }
             if i % qaEvery == 0 {
                 // la pagina puo' disegnare bene e la cattura uscire nera (app in secondo piano, memoria grafica finita): meglio dirlo subito
                 blackRun = SceneQA.isBlack(image) ? blackRun + 1 : 0
-                if blackRun >= 5 { throw RenderError.black }
+                if blackRun >= 5 { throw await PrimoPiano.verifica(.pagina, giro: PrimoPiano.uscite) ? RenderError.black : PrimoPiano.AppDietro() }
             }
             // autoreleasepool: ogni fotogramma 1080x1920 pesa ~8 MB, senza svuotare la memoria cresce fino al crash
             let ok: Bool = autoreleasepool {
@@ -267,6 +283,7 @@ final class RenderOverlay: UIView {
     private let label = UILabel()
     private let notte = UIButton(type: .system)
     private let ferma = UIButton(type: .system)
+    private let riduci = UIButton(type: .system)
     private let webView: WKWebView
     private let size: CGSize
 
@@ -276,6 +293,7 @@ final class RenderOverlay: UIView {
         super.init(frame: .zero)
         backgroundColor = .black
         addSubview(webView)
+        SondaGPU.aperta = webView
         label.text = "Rendering 3D in corso: non chiudere l'app"
         label.textColor = .white
         label.font = .preferredFont(forTextStyle: .footnote)
@@ -286,6 +304,13 @@ final class RenderOverlay: UIView {
         notte.setImage(UIImage(systemName: "moon.fill"), for: .normal)
         notte.addAction(UIAction { _ in ModalitaNotte.shared.entra() }, for: .touchUpInside)
         addSubview(notte)
+        riduci.setTitle("Riduci", for: .normal)
+        riduci.setImage(UIImage(systemName: "pip.enter"), for: .normal)
+        riduci.addAction(UIAction { [weak self] _ in
+            Task { @MainActor in if await !Finestrella.shared.riduci() { self?.setText(Finestrella.shared.problema ?? "La finestrella non si apre.") } }
+        }, for: .touchUpInside)
+        riduci.isHidden = !(Finestrella.possibile && Finestrella.shared.accesa)
+        addSubview(riduci)
         // questa schermata copre tutto: senza un tasto qui un'attesa lunga (caldo, batteria) non si potrebbe fermare
         ferma.setTitle("Ferma", for: .normal)
         ferma.setImage(UIImage(systemName: "stop.fill"), for: .normal)
@@ -305,9 +330,9 @@ final class RenderOverlay: UIView {
         let bottom = webView.center.y + size.height * k / 2
         label.frame = CGRect(x: 16, y: bottom + 12, width: bounds.width - 32, height: 20)
         bar.frame = CGRect(x: 32, y: bottom + 40, width: bounds.width - 64, height: 4)
-        let meta = (bounds.width - 64) / 2, sotto = min(bottom + 50, bounds.height - 48)
-        notte.frame = CGRect(x: 32, y: sotto, width: meta, height: 44)
-        ferma.frame = CGRect(x: 32 + meta, y: sotto, width: meta, height: 44)
+        let tasti = riduci.isHidden ? [notte, ferma] : [notte, riduci, ferma]
+        let largo = (bounds.width - 32) / CGFloat(tasti.count), sotto = min(bottom + 50, bounds.height - 48)
+        for (i, t) in tasti.enumerated() { t.frame = CGRect(x: 16 + largo * CGFloat(i), y: sotto, width: largo, height: 44) }
     }
 
     func setText(_ s: String) { label.text = s }

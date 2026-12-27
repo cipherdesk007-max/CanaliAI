@@ -28,7 +28,7 @@ extension AppStore {
             return (s, buone())
         }, scarica: { c in await rete.prendi(c.file) }, scontorna: { d in
             await MLXEngine.shared.unload()
-            return await Task.detached(priority: .userInitiated) { autoreleasepool { OcchioVision.scontorna(d) } }.value
+            return await LavoroGPU.intero(.modello) { await Task.detached(priority: .userInitiated) { autoreleasepool { OcchioVision.scontorna(d) } }.value }
         }, guarda: { jpeg, domanda, tetto in
             var f: [URL] = []
             defer { for u in f { try? FileManager.default.removeItem(at: u) } }

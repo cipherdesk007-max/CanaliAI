@@ -124,7 +124,7 @@ enum GenerazioneVeloce {
 
     private static func genera(_ ctx: ModelContext, _ r: RichiestaVeloce, _ p: PrefissiInMemoria, _ errore: ErrorBox) throws -> RispostaVeloce {
         var m = MisuraRisposta()
-        try PrimoPiano.controlla()
+        try PrimoPiano.controllaAspettando()
         p.svuotaSeChiesto()
         Memory.peakMemory = 0   // MLX lo azzera qualunque sia il valore
         let partenza = Date()
@@ -152,7 +152,7 @@ enum GenerazioneVeloce {
             let inizio = ctx.tokenizer.convertTokenToId("<|im_start|>")
             let utente = r.sistema.isEmpty ? nil : prompt.indices.dropFirst().first { prompt[$0] == inizio }
             for fino in PianoPrefissi.confini(prompt, fineIstruzioni: utente, recenti: p.recenti, gia: letti) {
-                try PrimoPiano.controlla()
+                try PrimoPiano.controllaAspettando()
                 try leggi(Array(prompt[letti..<fino]), ctx.model, cache, parametri.prefill)
                 try errore.check()
                 letti = fino
@@ -182,7 +182,7 @@ enum GenerazioneVeloce {
         while let t = passi.next() {
             try errore.check()
             if Task.isCancelled { throw CancellationError() }
-            try PrimoPiano.controlla()   // in secondo piano iOS rifiuta la GPU: ci si ferma e si rifa' al ritorno
+            try PrimoPiano.controllaAspettando()   // in secondo piano iOS rifiuta la GPU: ci si ferma e si rifa' al ritorno
             let ora = Date()
             if prima == nil {
                 prima = ora

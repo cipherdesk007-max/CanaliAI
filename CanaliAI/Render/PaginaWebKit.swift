@@ -22,9 +22,8 @@ final class PaginaWebKit: PaginaScena {
         carica = true
         let config = WKWebViewConfiguration()
         config.setURLSchemeHandler(SceneSchemeHandler(), forURLScheme: SceneSchemeHandler.scheme)
-        // __gl: i motori 3D aperti dalla pagina. Se iOS toglie la scheda grafica three.js non lo dice e l'immagine resta ferma: se ne accorge `scatta`
         let boot = """
-        (function(){ var f = HTMLCanvasElement.prototype.getContext, l = window.__gl = []; HTMLCanvasElement.prototype.getContext = function(t){ var c = f.apply(this, arguments); if (c && /webgl/.test(t) && l.indexOf(c) < 0) l.push(c); return c; }; })();
+        \(SceneRenderer.contaMotori)
         window.__errors = [];
         window.addEventListener('error', function(e){ window.__errors.push(String(e.message || e.type) + ' @ ' + (e.filename||'').split('/').pop() + ':' + (e.lineno||'')); }, true);
         window.addEventListener('unhandledrejection', function(e){ window.__errors.push('promise: ' + String(e.reason)); });
@@ -50,7 +49,9 @@ final class PaginaWebKit: PaginaScena {
 
     private func chiama<T: Decodable>(_ corpo: String, _ arg: [String: Any] = [:]) async throws -> T {
         guard let wv else { throw SceneRenderer.RenderError.notReady("pagina chiusa") }
-        guard let s = try await wv.callAsyncJavaScript("return await window.__video.\(corpo);", arguments: arg, in: nil, contentWorld: .page) as? String else {
+        guard let s = try await LavoroGPU.fotogramma(limite: 300, viva: { await SceneRenderer.viva(wv) }, {
+            try await wv.callAsyncJavaScript("return await window.__video.\(corpo);", arguments: arg, in: nil, contentWorld: .page) as? String
+        }) else {
             throw SceneRenderer.RenderError.notReady("la pagina non ha risposto a \(corpo.prefix { $0 != "(" })")
         }
         return try JSONDecoder().decode(T.self, from: Data(s.utf8))
@@ -66,7 +67,7 @@ final class PaginaWebKit: PaginaScena {
     func ferma(_ id: String, lato: Int) async throws -> FermaScena { try await chiama("ferma(id, {lato: lato, campioni: 16})", ["id": id, "lato": lato]) }
 
     func libera() async {
-        if wv != nil { _ = try? await wv?.callAsyncJavaScript("return window.__video ? await window.__video.libera() : null;", arguments: [:], in: nil, contentWorld: .page) }
+        if let wv, PrimoPiano.puo(.pagina) { _ = try? await LavoroGPU.conLimite(10, sempre: true) { try await wv.callAsyncJavaScript("return window.__video ? await window.__video.libera() : null;", arguments: [:], in: nil, contentWorld: .page) } }
         if chiudi(), conTurno { await MLXEngine.shared.fine3D() }
     }
     /// Via la pagina, subito. true = era aperta (e il turno del 3D, se era suo, va ridato).
@@ -82,9 +83,13 @@ final class PaginaWebKit: PaginaScena {
 
     /// Il fotogramma `f` del video, com'e' sullo schermo.
     private func scatta(_ wv: WKWebView, _ f: Int) async throws -> UIImage {
-        let ok = try await wv.callAsyncJavaScript("const r = JSON.parse(await window.__video.disegna(t, {})); await new Promise(x => requestAnimationFrame(() => x())); return r.ok && !(window.__gl || []).some(g => g.isContextLost());",
-                                                  arguments: ["t": Double(f) / 30], in: nil, contentWorld: .page) as? Bool
-        guard ok == true else { throw SceneRenderer.RenderError.notReady("il fotogramma \(f) non si disegna") }
+        try await LavoroGPU.fotogramma(viva: { await SceneRenderer.viva(wv) }) { try await self.scattaOra(wv, f) }
+    }
+    private func scattaOra(_ wv: WKWebView, _ f: Int) async throws -> UIImage {
+        let ok = try await wv.callAsyncJavaScript("const r = JSON.parse(await window.__video.disegna(t, {})); await new Promise(x => requestAnimationFrame(() => x())); return (window.__gl || []).some(g => g.isContextLost()) ? 2 : r.ok ? 1 : 0;",
+                                                  arguments: ["t": Double(f) / 30], in: nil, contentWorld: .page) as? Int
+        if ok == 2 { throw PrimoPiano.AppDietro() }          // iOS ha tolto la scheda grafica alla pagina: si rifa' l'atto con una nuova
+        guard ok == 1 else { throw SceneRenderer.RenderError.notReady("il fotogramma \(f) non si disegna") }
         let scatto = WKSnapshotConfiguration()
         scatto.afterScreenUpdates = true
         scatto.snapshotWidth = NSNumber(value: Double(VideoFormat.vertical.points.width))
@@ -124,8 +129,8 @@ final class PaginaWebKit: PaginaScena {
             try Task.checkCancellation()
             let partenza = Date(), n = f - atto.da
             let img = try await scatta(wv, f)
-            while !input.isReadyForMoreMediaData { try await Task.sleep(nanoseconds: 5_000_000) }
-            if n % 10 == 0 { neri = SceneQA.isBlack(img) ? neri + 1 : 0; if neri >= 5 { throw SceneRenderer.RenderError.black } }
+            while writer.status == .writing, !input.isReadyForMoreMediaData { try await Task.sleep(nanoseconds: 5_000_000) }
+            if n % 10 == 0 { neri = SceneQA.isBlack(img) ? neri + 1 : 0; if neri >= 5 { throw await PrimoPiano.verifica(.pagina, giro: PrimoPiano.uscite) ? SceneRenderer.RenderError.black : PrimoPiano.AppDietro() } }
             let scritto: Bool = autoreleasepool {
                 guard let pool = adaptor.pixelBufferPool, let b = SceneRenderer.pixelBuffer(from: img, pool: pool, size: px) else { return false }
                 return adaptor.append(b, withPresentationTime: CMTime(value: CMTimeValue(n), timescale: fps))
