@@ -6,6 +6,7 @@ struct CosaPuoFareView: View {
     @ObservedObject private var mac = MacStudio.shared
     @State private var p = Permessi.ora
     @AppStorage("immaginiVere") private var immaginiVere = true
+    @AppStorage(Siti.chiave) private var sitiFidati = ""
 
     private func voce(_ v: Permessi.Voce) -> some View {
         let acceso = p[keyPath: v.tasto]
@@ -39,6 +40,11 @@ struct CosaPuoFareView: View {
                 voce(.internet)
                 voce(.fontiScelte).disabled(!p.internet)
                 voce(.browser).disabled(!p.internet)
+                VStack(alignment: .leading, spacing: 2) {
+                    TextField("Siti di cui ti fidi, per esempio museo.it", text: $sitiFidati).textInputAutocapitalization(.never).autocorrectionDisabled().keyboardType(.URL)
+                        .onSubmit { sitiFidati = Siti.leggi(sitiFidati).joined(separator: " ") }
+                    Text("Separati da uno spazio, al massimo \(Siti.massimo). Per gli Short guarda li' insieme a Wikipedia, se il sito lo permette. Gli altri siti solo se Wikipedia non basta.").font(.caption).foregroundStyle(.secondary)
+                }.disabled(!p.internet)
                 Toggle(isOn: $immaginiVere) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Foto e filmati veri")

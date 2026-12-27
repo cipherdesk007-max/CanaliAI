@@ -68,11 +68,15 @@ struct ControlloScena {
     }
 
     func controlla(_ sc: Scena, tempi te: TempiScena? = nil, pubblica: Bool = false) -> [ErroreScena] {
-        let cat = catalogo
+        // i soggetti creati apposta viaggiano dentro la scena: prima si controllano loro, poi valgono come gli altri
+        let guasti = SoggettoCreato.guasti(sc.creati)
+        if !guasti.isEmpty { return guasti }
+        let cat = catalogo.con(sc.creati)
         var E: [ErroreScena] = []
         func e(_ c: String, _ dove: String, _ che: String = "", avvisa: Bool = false) { E.append(ErroreScena(c, dove, che, avvisa: avvisa)) }
         guard sc.catalogo == cat.impronta else { return [ErroreScena("catalogo_diverso", "catalogo", "la scena e' scritta per un altro catalogo")] }
 
+        for (n, s) in sc.soggetti where s.costruttore.hasPrefix("creato_") && sc.creati?[s.costruttore] == nil { e("costruttore_ignoto", n, "il soggetto creato non viaggia con la scena") }
         var F: [String: Scena.Fatto] = [:]
         for f in sc.fatti {
             if F[f.id] != nil { e("doppione", f.id, "due schede con lo stesso nome") }

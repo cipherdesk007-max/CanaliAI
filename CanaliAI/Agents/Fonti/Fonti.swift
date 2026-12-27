@@ -206,7 +206,7 @@ enum Fonti {
         guard let u = ReteFonti.pubblico(url) else { return nil }
         let chiave = "pagina:" + u.absoluteString
         if let v = cassetto.leggi(chiave), let a = try? JSONDecoder().decode(Articolo.self, from: v.dati) { return a }
-        switch await rete.prendi(u, modo: modo) {
+        switch await rete.prendi(u, modo: modo, trovata: modo == .pagina) {
         case .failure(let m):
             guard m == .offline, let v = cassetto.leggi(chiave, scaduta: true) else { return nil }
             return try? JSONDecoder().decode(Articolo.self, from: v.dati)

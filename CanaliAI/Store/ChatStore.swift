@@ -260,15 +260,15 @@ final class ChatStore: ObservableObject {
             guard let c, store.puoProdurre(c, .utente) else { return }
             let long = a.name == "crea_lungo"
             let extra = pages.isEmpty ? "" : "\n\nFONTE MANDATA DALL'UTENTE:\n" + pages.map { "[\($0.title)] \($0.text.prefix(1200))" }.joined(separator: "\n")
-            let (ind, _) = Indicazioni.leggi(Self.senzaCanale(said, c))      // durata, tono, frasi, cosa evitare: alla lettera
+            let (ind, _) = Indicazioni.leggi(Self.senzaCanale(ChatBrain.senzaWeb(said) ?? said, c))      // durata, tono, frasi, cosa evitare: alla lettera
             if let no = ind.nonCapite, Permessi.ora.chiede != .poco {
                 let pulito = no.reduce(said) { $0.replacingOccurrences(of: $1, with: "") }
                 chiedi("Questo non so farlo o non l'ho capito: \(no.map { "\"\($0)\"" }.joined(separator: ", ")). Faccio lo stesso il video senza?", .crea(ChatBrain.Action(name: a.name, channel: c.title, topic: ind.argomento ?? a.topic), detto: pulito))
                 return
             }
             // "in cui parli di…, poi di…, infine di…": l'argomento e' uno, le parti sono l'ordine
-            let parti = pages.isEmpty ? ComandoYouTube.discorso(said) : nil
-            guard var p = await store.createProject(channel: c, topic: parti?.tema ?? (pages.isEmpty ? ind.argomento ?? a.topic : a.topic), kind: long ? .long : .short, extraResearch: extra, pagine: pages, guida: parti?.guida ?? "", indicazioni: ind) else {
+            let parti = pages.isEmpty ? ComandoYouTube.discorso(ChatBrain.senzaWeb(said) ?? said) : nil
+            guard var p = await Siti.$chiesto.withValue(ChatBrain.senzaWeb(said) != nil, operation: { await store.createProject(channel: c, topic: parti?.tema ?? (pages.isEmpty ? ind.argomento ?? a.topic : a.topic), kind: long ? .long : .short, extraResearch: extra, pagine: pages, guida: parti?.guida ?? "", indicazioni: ind) }) else {
                 store.errorMessage = nil
                 if let q = PortaUtente.shared.prendi(c.id) {
                     chiedi("Mi sono fermato. \(q.testo)\nVado avanti lo stesso?", .crea(ChatBrain.Action(name: a.name, channel: c.title, topic: q.domanda, value: PortaUtente.valore), detto: said))

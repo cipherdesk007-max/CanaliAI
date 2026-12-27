@@ -3,6 +3,7 @@ import Foundation
 // Prova vera: domande, fonti di it.wikipedia prese col codice dell'app, modello vero dietro llama-server. Scrive ogni passo in una cartella e riparte da li'.
 // SCELTE=1: le fonti le sceglie il modello (FontiScelte), come nell'app. TESTO=1: si ferma alle frasi controllate, senza chiedere se il soggetto ha un modello 3D. CONFINE=1: solo le fonti, niente testo.
 // PAGINE=file.json ({"domanda": [{"titolo", "testo", "url", "lingua"}]}): pagine gia' prese, al posto della ricerca (per provare le fonti in inglese dove en.wikipedia non si apre).
+// WEB=1: anche Treccani, NASA ed Europe PMC, come nell'app (CandidatiWeb). Il motore di ricerca qui e' finto e risponde 202, cioe' "no", come faceva davvero dalla macchina delle prove. en.wikipedia si chiama una volta: se dice 429 non si riprova.
 // uso: HOME=cartella-vuota vera catalogo.json domande.txt cartella porta [numero]     porta 0 = solo le fonti. In fondo scrive cartella/copioni.md, coi copioni cosi' come escono.
 setvbuf(stdout, nil, _IONBF, 0)
 let A = CommandLine.arguments, catalogo = try JSONDecoder().decode(Catalogo.self, from: Data(contentsOf: URL(fileURLWithPath: A[1])))
@@ -13,11 +14,14 @@ let domande = pronte.isEmpty ? try String(contentsOf: URL(fileURLWithPath: A[2])
 let porta = A[4]
 
 /// La rete dell'app, ma solo it.wikipedia e con curl: su Linux URLSession non conosce il certificato del proxy.
+let ancheWeb = ProcessInfo.processInfo.environment["WEB"] == "1"
 let rete = ReteFonti(scarica: { q in
-    guard let u = q.url, ["it.wikipedia.org", "en.wikipedia.org"].contains(u.host ?? "") else { throw URLError(.cannotFindHost) }
+    guard let u = q.url, let h = u.host else { throw URLError(.cannotFindHost) }
+    if ancheWeb, h == "html.duckduckgo.com" { return u.path == "/robots.txt" ? (200, ["content-type": "text/plain"], Data("User-agent: *\nAllow: /".utf8)) : (202, ["content-type": "text/html"], Data()) }
+    guard (["it.wikipedia.org", "en.wikipedia.org"] + (ancheWeb ? ["www.treccani.it", "www.nasa.gov", "www.ebi.ac.uk"] : [])).contains(h) else { throw URLError(.cannotFindHost) }
     // piano, e quando Wikipedia dice di aspettare si aspetta quanto dice: quello che si e' letto resta su disco
     var k = 429, d = Data()
-    for _ in 0..<60 where k == 429 {
+    for _ in 0..<(h == "en.wikipedia.org" ? 1 : 60) where k == 429 {
         try await Task.sleep(nanoseconds: 2_000_000_000)
         let c = Process(), tubo = Pipe(); c.executableURL = URL(fileURLWithPath: "/usr/bin/curl")
         c.arguments = ["-sS", "--max-time", "25", "-A", "prova-fonti/1.0", "-w", "\n%{http_code} %header{retry-after}", u.absoluteString]; c.standardOutput = tubo
@@ -25,9 +29,9 @@ let rete = ReteFonti(scarica: { q in
         guard c.terminationStatus == 0, let i = d.lastIndex(of: 10) else { throw URLError(.badServerResponse) }
         let coda = String(decoding: d[(i + 1)...], as: UTF8.self).split(separator: " ").compactMap { Int($0) }
         k = coda.first ?? 0; d = d[..<i]
-        if k == 429 { try await Task.sleep(nanoseconds: UInt64(min(120, coda.dropFirst().first ?? 60) + 2) * 1_000_000_000) }
+        if k == 429, h != "en.wikipedia.org" { try await Task.sleep(nanoseconds: UInt64(min(120, coda.dropFirst().first ?? 60) + 2) * 1_000_000_000) }
     }
-    return (k, ["content-type": u.path == "/robots.txt" ? "text/plain" : "application/json"], Data(d))
+    return (k, ["content-type": u.path == "/robots.txt" ? "text/plain" : d.first == 60 ? "text/html" : "application/json"], Data(d))
 })
 
 func impronta(_ s: String) -> String { String(s.utf8.reduce(UInt64(14695981039346656037)) { ($0 ^ UInt64($1)) &* 1099511628211 }, radix: 16) }
@@ -52,8 +56,8 @@ for (i, q) in domande.enumerated() where A.count < 6 || Int(A[5]) == i + 1 {
     md += "\n## \(i + 1). \(q)\n\n"
     let opzioni = ProcessInfo.processInfo.environment
     @Sendable func domandaAI(_ a: String, _ s: String, _ p: String, _ c: ParametriAI) async throws -> String {
-        // RISPOSTE=cartella: a temperatura 0 la stessa domanda ha la stessa risposta, non si rifa' (il diario dice "ripresa")
-        let ripresa = c.temperatura == 0 ? opzioni["RISPOSTE"].map { URL(fileURLWithPath: $0).appendingPathComponent(impronta(s + p) + ".txt") } : nil
+        // RISPOSTE=cartella: a temperatura 0 la stessa domanda ha la stessa risposta, non si rifa' (il diario dice "ripresa"). RIPRENDI=1: anche a temperatura piu' alta, col seme fisso, per confrontare due strade a parita' di risposte
+        let ripresa = c.temperatura == 0 || opzioni["RIPRENDI"] == "1" ? opzioni["RISPOSTE"].map { URL(fileURLWithPath: $0).appendingPathComponent(impronta(s + p) + ".txt") } : nil
         if let f = ripresa, let r = try? String(contentsOf: f, encoding: .utf8) { scrivi("\n######## \(a): ripresa\n--- chiesto\n\(p)\n--- risposto\n\(r)"); return r }
         let t0 = Date(), (r, n, m) = try await modello(s, p, c)
         if let f = ripresa { try? Data(r.utf8).write(to: f) }
@@ -66,7 +70,9 @@ for (i, q) in domande.enumerated() where A.count < 6 || Int(A[5]) == i + 1 {
         if fonti.isEmpty {
             struct Pagina: Decodable { var titolo: String, testo: String, url: String, lingua: String }
             let date = try opzioni["PAGINE"].map { try JSONDecoder().decode([String: [Pagina]].self, from: Data(contentsOf: URL(fileURLWithPath: $0))) }?[q] ?? []
-            switch try await FontiScelte.cerca(q, tuoi: date.flatMap { FontiScelte.paragrafi($0.testo, voce: $0.titolo, url: $0.url, lingua: $0.lingua) }, rete: rete, dillo: { scrivi("[Fonti] " + $0) }, chiedi: domandaAI) {
+            let web = ancheWeb ? CandidatiWeb(rete: rete, secondi: 1200) : nil
+            defer { if let web { Task { let u = await web.usato(); scrivi("[web] richieste \(u.richieste), byte \(u.byte)") } } }
+            switch try await FontiScelte.cerca(q, tuoi: date.flatMap { FontiScelte.paragrafi($0.testo, voce: $0.titolo, url: $0.url, lingua: $0.lingua) }, rete: rete, web: web, dillo: { scrivi("[Fonti] " + $0) }, chiedi: domandaAI) {
             case .trovate(let f): fonti = f.map { .init(titolo: $0.title, testo: $0.text, url: $0.url, lingua: $0.da?.lingua == "en" ? "en" : nil) }
             case .nessuna(let v): print("== \(i + 1). \(q)\nNESSUNA, \(Int(Date().timeIntervalSince(t0))) s: \(FontiScelte.avviso(q, lette: v))"); md += "**Fermato:** \(FontiScelte.avviso(q, lette: v))\n"; try salvaCopioni(); continue
             case .nonRiuscita(let m): print("== \(i + 1). \(q)\nNON RIUSCITA: \(m)"); md += "**Non riuscita:** \(m)\n"; try salvaCopioni(); continue
