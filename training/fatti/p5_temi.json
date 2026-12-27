@@ -1,0 +1,4103 @@
+[
+{
+"id": "Come funziona una bilancia a due piatti?",
+"tipo": "vera",
+"voci": [
+"Bilancia"
+],
+"facts": [
+[
+"Bilancia",
+"Una bilancia di misura è uno strumento per la misura della massa di un oggetto."
+],
+[
+"Bilancia",
+"Nella sua accezione standard, questo tipo di strumento di misura confronta l'oggetto, posizionato in uno dei piatti di misura, e sospeso tramite una leva, con una massa di riferimento o combinazione di masse nel piatto opposto."
+],
+[
+"Bilancia",
+"Per pesare un oggetto nel piatto di misura, una serie di pesi standard viene aggiunta al piatto di riferimento finché il braccio si trova il più possibile vicino alla sua posizione di equilibrio meccanico."
+],
+[
+"Bilancia",
+"Tale cursore consente la correzione della massa di riferimento in modo molto più preciso."
+],
+[
+"Bilancia",
+"La struttura originale di una bilancia consiste in un braccio con un fulcro al centro."
+],
+[
+"Bilancia",
+"Per determinare la massa di un oggetto, si posizionano in un piatto una serie di pesi di riferimento, e nell'altro piatto il peso incognito."
+],
+[
+"Bilancia",
+"L'interferenza di questo peso nel sistema di misura consente la determinazione dell'ulteriore massa necessaria al perfetto equilibrio del braccio."
+],
+[
+"Bilancia",
+"Ciò consente la trasmissione di una forza inferiore e l'utilizzo di un braccio ragionevolmente più piccolo."
+],
+[
+"Bilancia",
+"Il piatto di misura è racchiuso in un recipiente trasparente fornito di aperture, dove la polvere non possa entrare e fare in modo che le correnti d'aria della stanza non falsino il delicato meccanismo e quindi la misura."
+],
+[
+"Bilancia",
+"Le bilance da supermercato misurano la forza peso perché si basano sulla misurazione della deformazione di cristalli sottoposti a accorciamento quindi effettuano una misura indiretta della massa."
+]
+]
+},
+{
+"id": "Come funziona un telescopio riflettore?",
+"tipo": "vera",
+"voci": [
+"Telescopio riflettore"
+],
+"facts": [
+[
+"Telescopio riflettore",
+"Il telescopio riflettore è un tipo di telescopio che raccoglie la luce per mezzo di uno specchio concavo, più frequentemente ma non esclusivamente parabolico, concentrandola nel fuoco, dal quale può essere osservata, fotografata o analizzata mediante strumenti."
+],
+[
+"Telescopio riflettore",
+"Più semplici da costruire e più efficaci rispetto ai telescopi rifrattori, sono oggi i telescopi più utilizzati per l'osservazione ottica."
+],
+[
+"Telescopio riflettore",
+"Negli obiettivi a riflessione si utilizza un tipo di vetro speciale, definito ottico perché esso risponde a questi requisiti fondamentali: facilità di lavorazione, bassissimo coefficiente di dilatazione termica, omogeneità e purezza dell'impasto."
+],
+[
+"Telescopio riflettore",
+"Fino agli anni quaranta del Novecento il vetro pyrex era tra i materiali più usati: con questo tipo di vetro è stato costruito il telescopio Hale di Monte Palomar."
+],
+[
+"Telescopio riflettore",
+"Per configurazione ottica o schema ottico si intende il particolare tipo di percorso che la radiazione luminosa compie in funzione delle superfici riflettenti e rifrangenti che incontra nel suo percorso."
+],
+[
+"Telescopio riflettore",
+"Lo specchio primario è forato e l'osservazione della sorgente luminosa avviene dietro a questo."
+],
+[
+"Telescopio riflettore",
+"Il percorso luminoso segue in questo caso un doppio tragitto all'interno del tubo ottico, il che consente di avere focali lunghe in uno strumento abbastanza compatto."
+],
+[
+"Telescopio riflettore",
+"Grazie a questa tecnologia, stanno nascendo progetti per telescopi del diametro di 30, 50 e addirittura 100 metri."
+],
+[
+"Telescopio riflettore",
+"L'osservazione della sorgente avviene così all'estremità dell'asse di declinazione ove sono collocati gli strumenti di osservazione."
+],
+[
+"Telescopio riflettore",
+"Telescopio spaziale: trasportando il telescopio al di fuori dell'atmosfera è possibile eliminare i disturbi da questa provocati e poter utilizzare con successo specchi di diametro ridotto."
+]
+]
+},
+{
+"id": "Come funziona un microscopio elettronico?",
+"tipo": "vera",
+"voci": [
+"Microscopio elettronico"
+],
+"facts": [
+[
+"Microscopio elettronico",
+"Il microscopio elettronico è un microscopio che utilizza come radiazione gli elettroni anziché la luce, utilizzata nel tradizionale microscopio ottico."
+],
+[
+"Microscopio elettronico",
+"Si basa sul fatto che il potere di risoluzione è inversamente proporzionale alla lunghezza d'onda della radiazione utilizzata, che è minore per un fascio di elettroni rispetto a uno di fotoni, permettendo un guadagno di parecchi ordini di grandezza."
+],
+[
+"Microscopio elettronico",
+"La prima lente elettromagnetica fu sviluppata nel 1926 da Hans Busch."
+],
+[
+"Microscopio elettronico",
+"Secondo Denes Gäbor, il fisico Leó Szilárd tentò nel 1928 di convincere Busch a fabbricare un microscopio elettronico, per il quale egli aveva ottenuto un brevetto."
+],
+[
+"Microscopio elettronico",
+"Il fisico tedesco Ernst Ruska e l'ingegnere elettronico Max Knoll costruirono nel 1931 il prototipo di un microscopio elettronico con un potere d'ingrandimento di quattrocento; l'apparato costituì la prima dimostrazione dei principi sui quali si basa il microscopio elettronico."
+],
+[
+"Microscopio elettronico",
+"Nell'ambito della microscopia elettronica, sono state messe a punto diverse altre tecniche, che consentono prestazioni ancora migliori di quelle dei modelli tradizionali."
+]
+]
+},
+{
+"id": "Come funziona lo scanner della risonanza magnetica?",
+"tipo": "vera",
+"voci": [
+"Imaging a risonanza magnetica"
+],
+"facts": [
+[
+"Imaging a risonanza magnetica",
+"L'imaging a risonanza magnetica, oppure semplicemente RM o RMN, è una tecnica di generazione di immagini usata prevalentemente a scopi diagnostici in campo medico, basata sul principio fisico della risonanza magnetica nucleare."
+],
+[
+"Imaging a risonanza magnetica",
+"Nel 1971 alla Stony Brook University, Paul Lauterbur provò ad applicare gradienti di campo magnetico in tutte e tre le dimensioni e una tecnica di retroproiezione per creare immagini."
+],
+[
+"Imaging a risonanza magnetica",
+"Lauterbur chiamò questo suo metodo \"zeugmatografia\", un termine che è stato successivamente sostituito da \"imaging a risonanza magnetica\"."
+],
+[
+"Imaging a risonanza magnetica",
+"I progressi effettuati nella tecnologia dei semiconduttori si sono rivelati fondamentali per lo sviluppo della risonanza magnetica nella pratica che, infatti, richiede una grande quantità di potenza computazionale."
+],
+[
+"Imaging a risonanza magnetica",
+"Mansfield e Lauterbur hanno ricevuto il premio Nobel per la fisiologia o la medicina nel 2003 per le loro \"scoperte sull'imaging a risonanza magnetica\"."
+],
+[
+"Imaging a risonanza magnetica",
+"La risonanza magnetica permette un'ottima differenziazione tra la parte corticale e la parte midollare del rene, poiché la prima ha tempi di rilassamento più brevi per T1 e T2."
+],
+[
+"Imaging a risonanza magnetica",
+"Lo studio dei vasi arteriosi renali avviene solitamente dopo somministrazione di mezzo di contrasto a base di gadolinio ed è utilizzato maggiormente per la diagnosi di un'ipertensione nefrovascolare dovuta a una stenosi dell'arteria renale."
+],
+[
+"Imaging a risonanza magnetica",
+"Per realizzare questo tipo di esame è necessario disporre di apparecchiature ad alto campo magnetico con accessori che permettono di monitorare il battito cardiaco e la respirazione in modo da sincronizzare l'acquisizione e ridurre gli artefatti da movimento."
+],
+[
+"Imaging a risonanza magnetica",
+"Le tecniche RM, pur non consentendo di studiare il tessuto osseo, permettono comunque uno studio accurato del midollo osseo; utile in ambito sia oncologico sia traumatologico."
+],
+[
+"Imaging a risonanza magnetica",
+"Quando il field of view nella direzione di codifica di fase dell'immagine acquisita è più piccolo dell'oggetto nello scanner, si ha un fenomeno detto aliasing."
+]
+]
+},
+{
+"id": "Come funziona una dinamo?",
+"tipo": "vera",
+"voci": [
+"Dinamo"
+],
+"facts": [
+[
+"Dinamo",
+"Una dìnamo è una macchina elettrica che trasforma un lavoro meccanico, ricevuto da una fonte di energia meccanica, in energia elettrica sotto forma di corrente continua."
+],
+[
+"Dinamo",
+"Prima dell'invenzione della dinamo, l'unico modo di produrre corrente elettrica era tramite la pila e la batteria piombo-acido, metodi molto costosi e poco efficienti, tanto che l'unico utilizzo pratico dell'elettricità riguardava unicamente il telegrafo."
+],
+[
+"Dinamo",
+"L'origine del concetto di elettricità prodotta mediante moto si fa risalire a quando, nel 1831, Michael Faraday e Joseph Henry notarono che in un conduttore, che si spostasse all'interno di un campo magnetico, si induceva corrente elettrica."
+],
+[
+"Dinamo",
+"La prima dinamo basata sui principi di Faraday fu costruita nel 1860 in Italia da Antonio Pacinotti."
+],
+[
+"Dinamo",
+"In Francia, l'invenzione della dinamo è attribuita a Zénobe-Théophile Gramme e datata al 1869, anno nel quale iniziò l'utilizzo pratico."
+],
+[
+"Dinamo",
+"Infatti, la differenza di potenziale nella singola spira varia con legge sinusoidale con l'angolo di rotazione e quindi cambia segno ogni mezzo giro."
+]
+]
+},
+{
+"id": "Come funziona un trasformatore elettrico?",
+"tipo": "vera",
+"voci": [
+"Trasformatore"
+],
+"facts": [
+[
+"Trasformatore",
+"Il trasformatore è una macchina elettrica statica, funzionante in corrente alternata e basata sul fenomeno dell'induzione elettromagnetica."
+],
+[
+"Trasformatore",
+"Esistono vari tipi di trasformatori, generalmente adatti per modificare i valori di tensione tra l'ingresso e l'uscita, conservando la potenza elettrica."
+],
+[
+"Trasformatore",
+"Nel trasferimento di energia elettrica, tendono a separare il circuito elettrico di ingresso da quello di uscita, tramite il tipico accoppiamento induttivo."
+],
+[
+"Trasformatore",
+"Un trasformatore a corrente elettrica nell'avvolgimento primario genera un flusso magnetico variabile nel nucleo del trasformatore e di conseguenza un campo magnetico variabile attraverso l'avvolgimento primario."
+],
+[
+"Trasformatore",
+"Il trasformatore è una macchina in grado di operare esclusivamente in corrente alternata, perché sfrutta i principi dell'elettromagnetismo legati ai flussi variabili."
+],
+[
+"Trasformatore",
+"Quando sul primario viene applicata una tensione elettrica alternata sinusoidale, per effetto dell'induzione magnetica si crea nel nucleo un flusso magnetico con andamento sinusoidale."
+],
+[
+"Trasformatore",
+"Se l'avvolgimento secondario è collegato a un carico che consenta alla corrente di fluire, dell'energia elettrica viene trasferita dal circuito primario al circuito secondario."
+],
+[
+"Trasformatore",
+"Quando la potenza è poi riapplicata, il campo residuo provocherà un'elevata corrente di irruzione fino a quando l'effetto del magnetismo rimanente non sia ridotto, normalmente dopo pochi cicli della corrente alternata applicata."
+],
+[
+"Trasformatore",
+"Quando il circuito secondario assorbe troppa corrente, le forze elettromagnetiche provocano l'allargamento del traferro, da cui ne deriva una diminuzione del flusso e quindi la diminuzione della tensione indotta."
+],
+[
+"Trasformatore",
+"Si ha quando non ci sono carichi alimentati dal circuito secondario, quindi e quindi è nulla anche mentre circola solo corrente nella prima parte del circuito primario quindi."
+]
+]
+},
+{
+"id": "Come funziona un tubo al neon?",
+"tipo": "vera",
+"voci": [
+"Lampada al neon"
+],
+"facts": [
+[
+"Lampada al neon",
+"La lampada al neon è un tipo di lampada a scarica costituita da un bulbo di vetro trasparente contenente gas neon a bassa pressione."
+],
+[
+"Lampada al neon",
+"Fu inventata da Georges Claude e venne presentata al Grand Palais di Parigi il 9 novembre del 1909."
+],
+[
+"Lampada al neon",
+"Nel linguaggio comune vengono chiamate erroneamente lampade al neon le lampade fluorescenti usate per l'illuminazione di uffici ed abitazioni, le quali sfruttano un meccanismo leggermente differente per produrre luce."
+],
+[
+"Lampada al neon",
+"A differenza di queste, le lampade al neon propriamente dette sono trasparenti ed emettono una luce arancione di debole intensità."
+],
+[
+"Lampada al neon",
+"Sono impiegate più per funzioni di segnalazione che di illuminazione."
+],
+[
+"Lampada al neon",
+"Applicando corrente alternata, come per esempio nelle insegne dei locali pubblici, entrambi gli elettrodi sembrano emettere luce a causa della frequente inversione."
+],
+[
+"Lampada al neon",
+"Questa caratteristica permette di scoprire il tipo di elettricità, ed eventualmente la sua polarità."
+]
+]
+},
+{
+"id": "Come funziona un laser?",
+"tipo": "vera",
+"voci": [
+"Laser"
+],
+"facts": [
+[
+"Laser",
+"Il laser (acronimo dell'inglese «light amplification by stimulated emission of radiation», in italiano \"amplificazione della luce mediante emissione stimolata della radiazione\") è un dispositivo optoelettronico in grado di emettere un fascio di luce coerente."
+],
+[
+"Laser",
+"Il termine si riferisce oltre che al dispositivo anche al fenomeno fisico dell'amplificazione per emissione stimolata di un'onda elettromagnetica."
+],
+[
+"Laser",
+"Nel 1917 Albert Einstein formulò le basi teoriche del laser e del maser nell'articolo Zur Quantentheorie der Strahlung attraverso una riderivazione delle leggi sulla radiazione di Max Planck."
+],
+[
+"Laser",
+"Nel 1928 Rudolf W. Ladenburg dimostrò l'esistenza dell'emissione stimolata e dell'assorbimento negativo."
+],
+[
+"Laser",
+"Nel 1939, Valentin A. Fabrikant predisse l'uso dell'emissione stimolata per amplificare onde corte."
+],
+[
+"Laser",
+"Questa ultima superficie è l'unica che permette la fuoriuscita del raggio, il quale viene successivamente lavorato e riposizionato attraverso una serie di lenti e specchi per far sì che il raggio risultante abbia la posizione, concentrazione nonché ampiezza desiderate."
+],
+[
+"Laser",
+"In condizioni di equilibrio N1 è sempre maggiore di N2 e quindi per ottenere prevalenza dell'emissione stimolata è necessario mantenere il sistema lontano dall'equilibrio, attuando l'inversione di popolazione."
+],
+[
+"Laser",
+"In spettroscopia si ha la possibilità di aumentare notevolmente il cammino ottico e quindi la sensibilità usando una sorgente laser che attraversa il campione con una traiettoria a zig-zag grazie a un sistema di specchi."
+],
+[
+"Laser",
+"Nel giro di 2 anni al massimo quindi, l'USAF avrebbe dovuto avere a disposizione un'arma laser per aerei da poco più di 1600 libbre."
+],
+[
+"Laser",
+"La saldatura laser permette inoltre, dati i tempi ridotti di esposizione del materiale all'impulso, di non surriscaldare il metallo con conseguenti vantaggi nello scongiurare deformazioni e dilatazioni dovute al calore."
+]
+]
+},
+{
+"id": "Come funziona un contatore Geiger?",
+"tipo": "vera",
+"voci": [
+"Contatore Geiger"
+],
+"facts": [
+[
+"Contatore Geiger",
+"Il contatore Geiger è uno strumento di misura delle radiazioni ionizzanti, in particolare le radiazioni provenienti da decadimenti di tipo alfa, beta e gamma."
+],
+[
+"Contatore Geiger",
+"Il cuore del contatore è costituito da un tubo contenente un gas a bassa pressione, per esempio una miscela di argon e vapore di alcol etilico alla pressione di 0,1 atmosfere."
+],
+[
+"Contatore Geiger",
+"Lungo l'asse del sottile tubo metallico è teso un filo metallico isolato dal tubo stesso."
+],
+[
+"Contatore Geiger",
+"Attraverso il metallo non riescono a passare i raggi alfa, perciò le sonde sensibili a essi hanno una finestra di sottile mica."
+],
+[
+"Contatore Geiger",
+"Quando una radiazione attraversa il tubo e colpisce una molecola del gas, la ionizza creando una coppia ione-elettrone."
+],
+[
+"Contatore Geiger",
+"La dinamica di questi rivelatori è abbastanza ridotta, a causa del tempo morto durante il quale avviene un conteggio, dell'ordine dei microsecondi."
+]
+]
+},
+{
+"id": "Come funziona una bomboletta spray?",
+"tipo": "vera",
+"voci": [
+"Bomboletta spray",
+"Aerosol"
+],
+"facts": [
+[
+"Bomboletta spray",
+"La bomboletta spray è un contenitore, in banda stagnata o alluminio, contenente del liquido la cui espulsione avviene grazie ad un gas liquefatto che ha lo scopo di diffondere il contenuto della bomboletta sotto forma di aerosol."
+],
+[
+"Bomboletta spray",
+"L'invenzione di questo processo, risalente al 1926, si deve al chimico norvegese Erik Rotheim, che ne vendette il brevetto a una azienda statunitense."
+],
+[
+"Bomboletta spray",
+"Nel 1939 Julian Seth Kahn produsse la prima bomboletta spray."
+],
+[
+"Bomboletta spray",
+"Una delle prime applicazioni importanti dell'invenzione avvenne durante la seconda guerra mondiale, quando fu approntato uno spray destinato a diffondere insetticida contro gli insetti portatori della malaria."
+],
+[
+"Bomboletta spray",
+"Nel 1949 Edward Seymour introdusse per la prima volta nelle bombolette spray della vernice."
+],
+[
+"Bomboletta spray",
+"Inizialmente il gas più usato nelle bombolette era il freon ma, dal 1989, in tutto il mondo è stato messo al bando a causa dei danni causati dallo stesso allo strato di ozono dell'atmosfera."
+],
+[
+"Bomboletta spray",
+"Per il fatto che contengono gas sotto pressione molto spesso infiammabile, si consiglia cautela sia nell'utilizzo, sia nel trasporto."
+],
+[
+"Bomboletta spray",
+"Pressurizzata da gas liquefatto, che le conferiva qualità propellenti, la piccola lattina portatile consentiva ai soldati di difendersi dalle zanzare portatrici della malaria spruzzando all'interno di tende e aeroplani nel Pacifico durante la seconda guerra mondiale."
+],
+[
+"Bomboletta spray",
+"Il materiale è sterile quando viene erogato dalla bomboletta spray o dalla pistola."
+],
+[
+"Bomboletta spray",
+"L'attuatore viene premuto dall'utente per aprire la valvola; una molla chiude nuovamente la valvola quando viene rilasciata."
+]
+]
+},
+{
+"id": "Come funziona una pompa idraulica?",
+"tipo": "vera",
+"voci": [
+"Pompa"
+],
+"facts": [
+[
+"Pompa",
+"Una pompa è una macchina idraulica che sfrutta organi meccanici in movimento rotatorio o rettilineo alternativo per sollevare o comunque spostare e eventualmente raccogliere materiale fluido."
+],
+[
+"Pompa",
+"Una pompa opera in ambiente chiuso, tra un condotto di aspirazione e uno di mandata."
+],
+[
+"Pompa",
+"Nelle pompe dinamiche il flusso è continuo, mentre nelle volumetriche è discontinuo."
+],
+[
+"Pompa",
+"Si intende normalmente per pompa il dispositivo usato per spostare liquidi, mentre si designa solitamente come compressore il dispositivo destinato allo spostamento di fluidi gassosi."
+],
+[
+"Pompa",
+"La noria, che risale al Medioevo, consente il superamento di prevalenze più alte, limitate solo dalla complessità tecnica della realizzazione della pompa."
+],
+[
+"Pompa",
+"L'avvento del vapore ha perfezionato questo tipo di pompe, ed ha consentito di raggiungere potenze assai più alte."
+],
+[
+"Pompa",
+"Con questa pompa usata come premente si potevano ottenere fino a 20 atmosfere; poteva essere utilizzata anche come aspirante grazie alla disposizione delle valvole."
+],
+[
+"Pompa",
+"Il sifone è fissato su una tavoletta graduata la cui scala ha lo zero a metà: si misurerebbe una pressione uguale a zero quando le altezze delle due branche del mercurio coincidessero fra loro e con lo zero della scala."
+],
+[
+"Pompa",
+"Quindi il dislivello massimo, dal pelo libero, da cui è possibile teoricamente pompare acqua è pari a 10,332 metri."
+],
+[
+"Pompa",
+"Fluido-dinamiche o idrauliche - il pompaggio del fluido avviene per mezzo della dinamicità indotta nel fluido stesso."
+]
+]
+},
+{
+"id": "Come funziona la vite di Archimede?",
+"tipo": "vera",
+"voci": [
+"Vite di Archimede"
+],
+"facts": [
+[
+"Vite di Archimede",
+"La vite idraulica di Archimede, detta anche còclea, è un dispositivo elementare usato per sollevare un liquido o un materiale granulare o per sfruttare l'energia cinetica associata alla discesa del fluido lungo tale dispositivo."
+],
+[
+"Vite di Archimede",
+"La vite di Archimede è attribuita ad Archimede sulla base delle testimonianze di Diodoro Siculo e di Ateneo di Naucrati."
+],
+[
+"Vite di Archimede",
+"Recenti studi indicano però che essa potrebbe essere molto anteriore ad Archimede e che fosse utilizzata per irrigare i giardini pensili di Babilonia."
+],
+[
+"Vite di Archimede",
+"Archimede, ad Alessandria d'Egitto per studi, avrebbe così importato in Italia tale strumento già conosciuto in area medio-orientale; la testimonianza di Ateneo potrebbe supportare questa teoria."
+],
+[
+"Vite di Archimede",
+"L'uso più comune che se ne fa è come macchina operatrice per sollevare liquidi o materiali granulari, ma anche fanghi."
+],
+[
+"Vite di Archimede",
+"Attraverso la rotazione della vite si raccoglie una certa quantità di materiale che per ogni giro avanza di una distanza pari al passo della vite finché arrivata in cima non viene scaricata in un serbatoio di immagazzinamento."
+],
+[
+"Vite di Archimede",
+"Poiché la capacità di sollevamento è limitata dalla lunghezza del dispositivo, spesso vengono utilizzate più viti che lavorano in serie sollevando l'acqua su livelli successivi."
+],
+[
+"Vite di Archimede",
+"Il contatto tra la vite ed il tubo non deve necessariamente essere a tenuta stagna, poiché la quantità di acqua sollevata ad ogni giro è elevata rispetto alle possibili perdite."
+],
+[
+"Vite di Archimede",
+"Ciò consente a questa tipologia di turbine di operare senza necessità di essere intubate, ma utilizzando ad esempio corsi d’acqua a pelo libero."
+]
+]
+},
+{
+"id": "Come funziona una centrale idroelettrica?",
+"tipo": "vera",
+"voci": [
+"Centrale idroelettrica"
+],
+"facts": [
+[
+"Centrale idroelettrica",
+"Una centrale idroelettrica è un insieme di opere di ingegneria idraulica posizionate in una certa successione, accoppiate ad una serie di macchinari elettrici idonei allo scopo di ottenere la produzione di energia elettrica da masse d'acqua in movimento ovvero idonee alla conversione da energia cinetica a energia elettrica."
+],
+[
+"Centrale idroelettrica",
+"Le centrali idroelettriche hanno la particolarità di poter essere attivate e disattivate in pochi minuti con l'immediata apertura delle saracinesche idrauliche, dando quindi la possibilità di coprire facilmente gli improvvisi picchi di richiesta di produzione di energia elettrica che si possono verificare."
+],
+[
+"Centrale idroelettrica",
+"Al contrario, gran parte delle centrali termoelettriche e nucleari hanno tempi di accensione più lunghi, anche di decine di ore, necessari per la regimazione termica del macchinario e sono pertanto una tipologia di impianti di tipo \"sempre acceso\"."
+],
+[
+"Centrale idroelettrica",
+"Un problema connesso alle centrali idroelettriche è il progressivo interramento in cui inevitabilmente vanno incontro, nel tempo, i bacini di accumulo."
+],
+[
+"Centrale idroelettrica",
+"Per evitare ciò, questi devono essere periodicamente dragati."
+],
+[
+"Centrale idroelettrica",
+"Solo così si potranno evitare tragedie quali quella della valle del Vajont, che nell'autunno del 1963 cancellò la cittadina di Longarone e altri due centri del fondovalle causando 1917 vittime."
+],
+[
+"Centrale idroelettrica",
+"La velocità impressa dall'acqua alle turbine viene generata attraverso una differenza di quota, detta \"salto\", che si traduce in pressione idrodinamica alla quota in cui sono posizionate le turbine."
+],
+[
+"Centrale idroelettrica",
+"In altre parole il bacino di monte viene \"ricaricato\" durante la notte e le masse d'acqua riportate a monte possono quindi essere riutilizzate nelle ore di maggiore richiesta energetica."
+],
+[
+"Centrale idroelettrica",
+"Contribuisce alla riduzione dell'effetto serra, e quindi beneficia dei certificati verdi per la produzione di energia da fonti rinnovabili."
+]
+]
+},
+{
+"id": "Come funziona una centrale nucleare?",
+"tipo": "vera",
+"voci": [
+"Centrale nucleare"
+],
+"facts": [
+[
+"Centrale nucleare",
+"Una centrale nucleare è un impianto industriale in cui l'energia nucleare viene trasformata in energia termica ed elettrica."
+],
+[
+"Centrale nucleare",
+"Generalmente le centrali nucleari operano come centrali elettriche quindi un impianto di questo tipo può essere indicato più precisamente come centrale nucleotermoelettrica o più brevemente come centrale elettronucleare."
+],
+[
+"Centrale nucleare",
+"Una centrale nucleare si caratterizza per la presenza di uno o più reattori nucleari, impianti che consentono di scaldare un fluido termovettore attraverso l'energia liberata dalle reazioni nucleari."
+],
+[
+"Centrale nucleare",
+"Analogamente alle centrali termoelettriche, in una centrale nucleare il fluido caldo in uscita dal reattore è inviato a un sistema che attraverso un ciclo termodinamico consente la produzione di energia elettrica."
+],
+[
+"Centrale nucleare",
+"Tutte le centrali nucleari operative sfruttano nei loro reattori le reazioni di fissione nucleare dell'uranio-235 e del plutonio-239 contenuti nel combustibile composto principalmente da uranio-238."
+],
+[
+"Centrale nucleare",
+"Sono ancora in fase sperimentale centrali nucleari che sfruttano in appositi reattori la fusione nucleare tra deuterio e trizio e quelli che consentono la fissione dell'uranio-233 ricavato dal torio-232."
+],
+[
+"Centrale nucleare",
+"In questo modo molti dei neutroni che altrimenti andrebbero dispersi partecipano alle reazioni di fissione, consentendo quindi di utilizzare una piccola quantità di materiale fissile per raggiungere la massa critica."
+],
+[
+"Centrale nucleare",
+"Il recipiente può essere soggetto a forti stress termici dovuti ai raggi gamma emessi dal nocciolo quindi per proteggersi può essere rivestito all'interno da uno scudo termico."
+],
+[
+"Centrale nucleare",
+"L'acqua proveniente dal condensatore quindi non può essere sempre reimmessa direttamente nel bacino idrografico da cui viene prelevata, in quanto provocherebbe l'inquinamento termico dell'area danneggiando l'ecosistema acquatico locale."
+],
+[
+"Centrale nucleare",
+"Il plasma di fusione viene quindi trattenuto grazie all'ausilio di campi magnetici di intensità elevatissima, e le alte temperature vengono raggiunte con vari metodi, come l'iniezione di neutri, radioonde e nella prima fase di riscaldamento con correnti indotte."
+]
+]
+},
+{
+"id": "Come funziona una pala eolica?",
+"tipo": "vera",
+"voci": [
+"Turbina eolica"
+],
+"facts": [
+[
+"Turbina eolica",
+"Un generatore eolico è una struttura o una macchina elettro-meccanica costruita per sfruttare/trasformare l'energia cinetica del vento in energia elettrica attraverso l'utilizzo di pale."
+],
+[
+"Turbina eolica",
+"Un insieme di turbine eoliche raggruppate in un unico luogo è detto parco eolico."
+],
+[
+"Turbina eolica",
+"Le prime turbine eoliche sono state costruite verso la fine del diciannovesimo secolo dal professor James Blyth in Scozia, Charles F. Bush a Cleveland, Ohio e Poul la Cour in Danimarca."
+],
+[
+"Turbina eolica",
+"La turbina eolica di Cour dal 1896 diventò la fonte di energia elettrica per il villaggio di Aaskov."
+],
+[
+"Turbina eolica",
+"Dal 1908 erano presenti 72 generatori eolici in Danimarca, che producevano dai 5 fino a 25 kW."
+],
+[
+"Turbina eolica",
+"Controllo di stallo: le pale sono costruite “svergolate”, in modo che a velocità elevate del vento lo stallo inizi a partire dalla punta delle pale e propagandosi verso il centro."
+],
+[
+"Turbina eolica",
+"Controllo di imbardata passivo: il sistema è dimensionato in modo da abbandonare automaticamente l'assetto frontale, oltre una certa spinta del vento."
+],
+[
+"Turbina eolica",
+"I materiali utilizzati sono frequentemente di tipo metallico che garantiscono la massima robustezza a stress interni meccanici dovuti alle sollecitazioni esterne durante il funzionamento dell'aerogeneratore."
+],
+[
+"Turbina eolica",
+"La sostanziale differenza rispetto alle turbine ad asse orizzontale è la forte variazione di coppia sulle pale durante la rotazione, che provoca una grande fatica rischiando di spezzarle."
+],
+[
+"Turbina eolica",
+"Col tempo, tuttavia, si sono trovati dei rimedi verso questi difetti impiegando materiali compositi e modificando la forma delle turbine in versioni elicoidali, permettendo di distribuire meglio le forze."
+]
+]
+},
+{
+"id": "Come funziona il freno a disco?",
+"tipo": "vera",
+"voci": [
+"Freno a disco"
+],
+"facts": [
+[
+"Freno a disco",
+"Il freno a disco è un dispositivo meccanico il cui scopo è rallentare o fermare la rotazione di una ruota e il mezzo a cui essa è vincolata."
+],
+[
+"Freno a disco",
+"In altre parole la \"pinza\" del freno è solidale al telaio ed è la sede che ospita le \"pastiglie\" frenanti."
+],
+[
+"Freno a disco",
+"Durante la frenata, un meccanismo preme le pastiglie contro il disco generando così una forza d'attrito direttamente proporzionale alla pressione."
+],
+[
+"Freno a disco",
+"Di conseguenza la ruota riceve una coppia che contrasta la sua rotazione, cioè un'azione frenante."
+],
+[
+"Freno a disco",
+"I primi esperimenti con freni a disco iniziarono in Inghilterra negli ultimi anni del XIX secolo; i primi freni a disco vennero brevettati da Frederick William Lanchester di Birmingham nel 1902."
+],
+[
+"Freno a disco",
+"Come spesso avviene il primo impulso alla diffusione dei freni a disco venne dalle competizioni automobilistiche, dove le qualità sopra menzionate costituivano un grande vantaggio competitivo."
+],
+[
+"Freno a disco",
+"L'unica ad anticipare i tempi fu l'italiana Innocenti con lo scooter Lambretta che, grazie alla Campagnolo, nel 1962 produsse in serie il primo scooter al mondo con freno a disco anteriore."
+],
+[
+"Freno a disco",
+"Un concetto quasi sparito, quello appunto della modularità, a causa dell'abuso di foratura sulle piste frenanti e all'impiego da parte di molti produttori di acciai inossidabili molto belli a vedersi ma non sempre all'altezza quanto a durata e prestazioni."
+],
+[
+"Freno a disco",
+"I freni a disco, in campo fisico, sono inoltre soggetti a un fenomeno chiamato Stick-slip, che è dovuto al veloce passaggio dall'attrito statico a quello dinamico, che provoca quei fastidiosi rumori di stridio."
+],
+[
+"Freno a disco",
+"La pressione di spinta della pinza è generata grazie ad un dispositivo idraulico o, talvolta, meccanico."
+]
+]
+},
+{
+"id": "Come funziona l'ABS dell'auto?",
+"tipo": "vera",
+"voci": [
+"Sistema anti bloccaggio"
+],
+"facts": [
+[
+"Sistema anti bloccaggio",
+"Il sistema anti bloccaggio, meglio noto con l'acronimo ABS, evoluzione del precedente sistema \"anti-slittamento\", è un'unità di controllo elettronico o sistema integrato di sicurezza che evita il bloccaggio delle ruote dei veicoli garantendone la guidabilità durante le frenate."
+],
+[
+"Sistema anti bloccaggio",
+"Da allora lo sviluppo dell'ABS ha portato a una continua diminuzione del peso e del costo di produzione, permettendo la sua adozione su automobili sempre più piccole ed economiche fino ad arrivare anche su moto e scooter."
+],
+[
+"Sistema anti bloccaggio",
+"Dalla sua immissione sul mercato fino a oggi, l'ABS si è evoluto e diversificato, divenendo un sistema complesso e caratterizzato dai vari produttori."
+],
+[
+"Sistema anti bloccaggio",
+"Il funzionamento basilare però, fatte le dovute considerazioni, è rimasto lo stesso."
+],
+[
+"Sistema anti bloccaggio",
+"In più, se l'automobile rallenta eccessivamente a frizione non premuta, il motore potrebbe spegnersi provocando di conseguenza lo spegnimento del servofreno, rendendo la frenata più difficoltosa."
+],
+[
+"Sistema anti bloccaggio",
+"Quando entra in funzione il sistema ABS il conducente avverte delle vibrazioni provenire dal comando del freno, causate dalla variazione della pressione del fluido nel circuito frenante."
+],
+[
+"Sistema anti bloccaggio",
+"La spia luminosa dell'ABS si accende all'avvio per effettuare il check del sistema, per poi spegnersi se il check è stato superato con successo."
+],
+[
+"Sistema anti bloccaggio",
+"Se la spia ABS resta accesa o si accende durante la marcia, allora l'ABS è in avaria: è necessario recarsi in officina per un controllo perché in caso di brusca frenata le ruote potrebbero bloccarsi."
+],
+[
+"Sistema anti bloccaggio",
+"Un veicolo è capace di girare sterzando le ruote grazie alla forza di attrito radente statico che agisce tra esse e l'asfalto."
+],
+[
+"Sistema anti bloccaggio",
+"L'accumulo di neve davanti alle ruote durante le frenate senza ABS permette al veicolo una decelerazione maggiore; inoltre il bordo di entrata dell'impronta, strisciando, pulisce la strada portando ad un aumento dell'attrito sviluppato dal resto dell'impronta."
+]
+]
+},
+{
+"id": "Come funziona il treno a levitazione magnetica?",
+"tipo": "vera",
+"voci": [
+"Treno a levitazione magnetica"
+],
+"facts": [
+[
+"Treno a levitazione magnetica",
+"Un treno a levitazione magnetica o Maglev è un tipo di treno che viaggia senza toccare le rotaie per mezzo della levitazione magnetica."
+],
+[
+"Treno a levitazione magnetica",
+"Dato che il convoglio non tocca le rotaie, l'unica forza che si oppone al suo moto è l'attrito dell'aria, il che consente ai Maglev di viaggiare a velocità elevatissime con un consumo di energia limitato e un livello di rumore accettabile."
+],
+[
+"Treno a levitazione magnetica",
+"Sebbene la velocità dei Maglev consenta loro di fare concorrenza all'aereo anche nei lunghi percorsi, gli alti costi per la realizzazione delle infrastrutture ne hanno limitato finora l'utilizzo a brevi tratte molto frequentate."
+],
+[
+"Treno a levitazione magnetica",
+"I magneti, attirati verso i binari laminati in ferro, sorreggono il treno."
+],
+[
+"Treno a levitazione magnetica",
+"Questo sistema però è instabile, perché bisogna controllare costantemente la distanza tra il treno e il binario, che deve essere sempre di 1 cm."
+],
+[
+"Treno a levitazione magnetica",
+"Sospensione elettrodinamica: il treno ottiene la levitazione sfruttando le polarità opposte dei magneti del veicolo e gli avvolgimenti siti sul binario, o viceversa."
+],
+[
+"Treno a levitazione magnetica",
+"Tale tecnica presenta il vantaggio di poter impiegare magneti più piccoli e leggeri e quindi meno costosi, vi è però un aumento del consumo di energia elettrica."
+],
+[
+"Treno a levitazione magnetica",
+"La teoria si basa sull'utilizzo delle correnti indotte dai magneti permanenti negli elettromagneti quando questi attraversano, in movimento, le linee di campo prodotte dai magneti permanenti."
+],
+[
+"Treno a levitazione magnetica",
+"Il treno utilizza magneti superconduttori e sospensioni elettrodinamiche."
+],
+[
+"Treno a levitazione magnetica",
+"Il motore lineare a levitazione magnetica ha una velocità massima di 100 km/h e copre la tratta in 17 minuti, soste incluse."
+]
+]
+},
+{
+"id": "Come fa un hovercraft a muoversi sull'acqua?",
+"tipo": "vera",
+"voci": [
+"Hovercraft"
+],
+"facts": [
+[
+"Hovercraft",
+"Un hovercraft o aeroscafo è un veicolo sostentato da un \"cuscino d'aria\" e mosso da una o più eliche."
+],
+[
+"Hovercraft",
+"Realizzato in forma industriale o hobbystica in misure che vanno da 2 metri di lunghezza sino ai 57 metri degli hovercraft da sbarco russi della Classe Zubr."
+],
+[
+"Hovercraft",
+"L'hovercraft è stato classificato come penultima invenzione nel settore trasporti, prima dello Space Shuttle."
+],
+[
+"Hovercraft",
+"Secondo alcuni autori, tecnicamente un hovercraft può essere classificato come appartenente alla classe degli aeromobili e in questo ambito può essere quindi definito come un'aerodina a sostentazione per reazione diretta e anche alla classe delle imbarcazioni, sebbene non abbia eliche immerse in acqua."
+],
+[
+"Hovercraft",
+"Specificamente per gli Hovercraft, non è possibile la marcatura \"CE\" 2003/44/CE e anche i motori sono esentati dall'adeguarsi alle normative antinquinamento."
+],
+[
+"Hovercraft",
+"La categoria del diporto è destinata alle attività ricreative e non consente alcun tipo di lavoro o attività professionale, se non quella inquadrata nella citata legge 472 o del noleggio."
+],
+[
+"Hovercraft",
+"Non fu mai costruito nessun veicolo con questo principio, senza dubbio nessuno avrebbe mai potuto farlo funzionare a causa della scarsa potenza disponibile."
+],
+[
+"Hovercraft",
+"Il cuscino d'aria permetteva di spostarsi su terreni fangosi, acqua, paludi come se fosse su terreni compatti."
+],
+[
+"Hovercraft",
+"Christopher Fitzgerald, che consente una più efficace manovrabilità anche in ambienti ristretti, oltre alle rotazioni sull'asse, alla frenata ed alla retromarcia."
+],
+[
+"Hovercraft",
+"Questo sistema si rivela molto utile sul ghiaccio e per operazioni di soccorso in acque veloci, consentendo all'hovercraft di restare fermo sul posto in piena corrente."
+]
+]
+},
+{
+"id": "Come fa un aliscafo a sollevarsi?",
+"tipo": "vera",
+"voci": [
+"Aliscafo"
+],
+"facts": [
+[
+"Aliscafo",
+"Laliscafo è una particolare imbarcazione che ferma o a bassa velocità è tenuta a galla dalla spinta idrostatica ossia dal dislocamento."
+],
+[
+"Aliscafo",
+"Quando raggiunge una sufficiente velocità propulso da un motore o da una vela, grazie alla portanza di particolari superfici immerse emerge totalmente, con una conseguente importante riduzione della resistenza di avanzamento."
+],
+[
+"Aliscafo",
+"In queste condizioni, tale imbarcazione può raggiungere velocità di oltre con moderato dispendio energetico."
+],
+[
+"Aliscafo",
+"Per un lungo periodo rimase in una fase sperimentale finché negli anni cinquanta cominciò ad operare nelle acque interne degli Stati Uniti."
+],
+[
+"Aliscafo",
+"L'aliscafo, del modello \"PT10\", era costruito dalla Supramar, società Svizzera che concesse poi la licenza di costruzione ai Cantieri Navali Rodriquez di Messina."
+],
+[
+"Aliscafo",
+"Destinato alle rotte Messina-Reggio Calabria e Messina-Napoli, la sua velocità di crociera era di 35 nodi, grazie a due motori da 650 CV ciascuno."
+],
+[
+"Aliscafo",
+"Man mano che la velocità aumenta, la pressione dell'acqua sotto le ali, unita alla depressione che si forma sopra le stesse, genera una forza di portanza opposta al peso del mezzo."
+],
+[
+"Aliscafo",
+"Oltre una certa velocità questa forza causa la completa fuoriuscita dello scafo dall'acqua."
+],
+[
+"Aliscafo",
+"Quando lo scafo risulta del tutto sollevato, la sola resistenza di avanzamento in acqua è quella prodotta dalle ali che lo tengono sollevato, resistenza inferiore a quella che lo stesso avrebbe prodotto a pari velocità nel caso fosse rimasto immerso."
+],
+[
+"Aliscafo",
+"A causa della difficile tenuta in mare grosso e delle mutate scelte strategiche avvenute dal 1990 in poi, la Marina Militare Italiana ha sostituito i propri aliscafi con mezzi convenzionali, come pattugliatori e corvette."
+]
+]
+},
+{
+"id": "Come fa un aliante a volare senza motore?",
+"tipo": "vera",
+"voci": [
+"Aliante"
+],
+"facts": [
+[
+"Aliante",
+"L'aliante è un'aerodina, cioè un aeromobile più pesante dell'aria, che si sostiene in volo grazie alla reazione dinamica dell'aria contro le superfici alari e il cui volo libero non dipende da un motore."
+],
+[
+"Aliante",
+"Alcuni alianti, noti come motoalianti sono utilizzati per il volo libero, ma hanno dei motori che possono, in alcuni casi, essere utilizzati per il decollo o per estendere il volo."
+],
+[
+"Aliante",
+"Gli alianti vengono usati principalmente a scopo sportivo, ma hanno avuto anche utilizzi militari e per la ricerca scientifica."
+],
+[
+"Aliante",
+"Questi accorgimenti progettuali consentono di ottenere i più alti valori di efficienza aerodinamica tra gli aeromobili e di veleggiare per lunghe distanze e alte velocità, pur con piccole perdite di quota."
+],
+[
+"Aliante",
+"Questi ultimi, infatti, hanno una modesta efficienza aerodinamica e non sono quindi in grado di effettuare lunghi voli liberi."
+],
+[
+"Aliante",
+"Nell'Ottocento gli alianti vennero progettati e costruiti per studiare i problemi del volo dei mezzi più pesanti dell'aria."
+],
+[
+"Aliante",
+"L'aliante di Chanute fu preso a modello dai fratelli Wright per la realizzazione del loro aeroplano a motore."
+],
+[
+"Aliante",
+"Oltre all'elemento strategico della sorpresa dovuto al volo silenzioso, l'utilizzo dell'aliante consentiva di sbarcare una squadra compatta e già equipaggiata pronta a entrare in combattimento."
+],
+[
+"Aliante",
+"Quando gli alianti non si trovano in spirale o in altre fasi particolari del volo, effettuano generalmente planate rettilinee verso un'altra ascensione o un punto determinato."
+],
+[
+"Aliante",
+"Queste superfici, generalmente perpendicolari al flusso dell'aria sulle ali, spuntano solo sul dorso dell'ala o su entrambe le parti, quando viene azionata la rispettiva leva e tendono a ritrarsi quando il pilota non esercita più alcuna azione su di essa."
+]
+]
+},
+{
+"id": "Come funziona la catapulta?",
+"tipo": "vera",
+"voci": [
+"Catapulta"
+],
+"facts": [
+[
+"Catapulta",
+"La catapulta indica genericamente un tipo di macchina da assedio che sfrutta un braccio per scagliare con tiro curvo grosse pietre di cento, duecento e più chili, proiettili di metallo o dardi e frecce."
+],
+[
+"Catapulta",
+"Il nome deriva dal greco \"kata pelta\", ovvero \"attraverso lo scudo\": il pelta è il piccolo scudo di legno e cuoio dei peltasti, schermagliatori greci."
+],
+[
+"Catapulta",
+"Originariamente i greci chiamavano \"catapulta\" le baliste che lanciavano dardi invece che pietre ma presso i romani e macedoni il termine assunse il significato moderno."
+],
+[
+"Catapulta",
+"Anche se oggi questo termine sta ad indicare un insieme di armi, nel gergo popolare con \"catapulta\" ci si riferisce alla versione romana, il cui nome specifico è onagro."
+],
+[
+"Catapulta",
+"Le prime catapulte della storia sono le baliste che appaiono nel mondo greco verso la fine dell'epoca classica; tra i primi ad adottarle furono Dionisio di Siracusa e Onomarco di Foci."
+],
+[
+"Catapulta",
+"Le catapulte aumentarono potenza e gittata nel periodo ellenistico, soprattutto grazie all'introduzione delle catapulte a torsione e al loro perfezionamento."
+],
+[
+"Catapulta",
+"L'immagine tipica di catapulta è quella dell'onagro e quindi costituita da due montanti verticali, disposto orizzontalmente un fascio di materiale elastico, in mezzo alla quale viene piazzata l'estremità di un braccio di legno."
+],
+[
+"Catapulta",
+"Quando si libera il braccio, esso, ritornando con forza per mezzo del fascio elastico, scaglia il proiettile, il quale abbandona la cucchiara descrivendo una traiettoria parabolica."
+],
+[
+"Catapulta",
+"Un principio utilizzato spesso nelle catapulte medioevali grazie alla sua semplicità di realizzazione."
+]
+]
+},
+{
+"id": "Come funziona un orologio atomico?",
+"tipo": "vera",
+"voci": [
+"Orologio atomico"
+],
+"facts": [
+[
+"Orologio atomico",
+"L'orologio atomico è un tipo di orologio in cui la base del tempo è determinata dalla frequenza di risonanza di un atomo."
+],
+[
+"Orologio atomico",
+"I primi orologi atomici erano semplici maser, integrati da opportuni sistemi di rilevamento."
+],
+[
+"Orologio atomico",
+"Al giorno d'oggi i migliori orologi per la determinazione del tempo standard si basano su princìpi fisici più complessi implicanti l'uso di atomi freddi e fontane di atomi."
+],
+[
+"Orologio atomico",
+"Gli istituti di metrologia mantengono il tempo standard con una accuratezza di 1 nanosecondo al giorno, e una precisione pari a quella della frequenza del trasmettitore radio utilizzato per \"pompare\" il maser."
+],
+[
+"Orologio atomico",
+"Su questa base viene mantenuta una scala del tempo stabile e continua: il Tempo atomico internazionale."
+],
+[
+"Orologio atomico",
+"Solitamente è usato il cesio, perché questo elemento è stato alla base della definizione del secondo per un lungo periodo della seconda metà del XX secolo."
+],
+[
+"Orologio atomico",
+"Il trasmettitore riempie la cavità con onde stazionarie; quando la frequenza coincide con la frequenza atomica, gli elettroni atomici assorbono le onde radio e saltano al livello energetico superiore."
+],
+[
+"Orologio atomico",
+"Una fotocellula rileva quindi la variazione e un circuito corregge la frequenza per riportare l'intensità luminosa al suo valore massimo."
+],
+[
+"Orologio atomico",
+"Quando il sistema viene acceso è necessario un certo tempo affinché vada a regime e dia segnali di orario affidabili."
+],
+[
+"Orologio atomico",
+"L'orologio a singolo ione ha una bassa stabilità nel breve periodo poiché lo ione è soggetto a continue vibrazioni dovute alla temperatura."
+]
+]
+},
+{
+"id": "Come funziona una meridiana?",
+"tipo": "vera",
+"voci": [
+"Meridiana",
+"Orologio solare"
+],
+"facts": [
+[
+"Meridiana",
+"La meridiana, detta anche, impropriamente, orologio solare o quadrante solare, è uno strumento di misurazione del tempo basato sul rilevamento della posizione del Sole."
+],
+[
+"Meridiana",
+"In senso stretto, con meridiana si deve intendere unicamente l'indicatore del passaggio del Sole a mezzogiorno, anche se nella sua accezione più generale il termine viene utilizzato per indicare, erroneamente, gli orologi solari presenti sui muri degli edifici."
+],
+[
+"Meridiana",
+"Il termine \"quadrante solare\", che caratterizza 'non' le meridiane bensì gli orologi solari, trae la sua origine dal latino quadrans che indicava nel Rinascimento la quarta parte di cerchio sulla quale veniva generalmente tracciato un orologio solare portatile, denominato appunto quadrante."
+],
+[
+"Meridiana",
+"Tuttavia, il suo significato è stato generalizzato nel linguaggio popolare, in tempi moderni, divenendo sinonimo di meridiana e orologio solare."
+],
+[
+"Meridiana",
+"A differenza dell'orologio solare, la meridiana indica ogni giorno, lungo una linea retta, l'istante in cui il Sole transita sul meridiano del luogo."
+],
+[
+"Meridiana",
+"Questo orario differisce dall'orario dell'orologio che portiamo al polso perché quest'ultimo indica l'ora media in vigore nei vari paesi."
+],
+[
+"Meridiana",
+"In questi quadranti, quando l'ombra segna le 12, il Sole transita sul meridiano centrale."
+],
+[
+"Meridiana",
+"Pertanto per confrontare l'ora indicata da queste meridiane con quella di un orologio da polso è sufficiente apportare solo la correzione dell'equazione del tempo."
+],
+[
+"Meridiana",
+"Lo stilo polare è invece posizionato in modo da risultare parallelo all'asse di rotazione terrestre, quindi punta il polo celeste e la sua ombra coincide con la linea oraria in tutta la sua lunghezza."
+],
+[
+"Meridiana",
+"Quando il tutto era tenuto in mano in modo che penzolasse verticalmente, un foro nell'anello proiettava un punto luminoso all'interno, dove una scala indicava l'ora."
+]
+]
+},
+{
+"id": "Come funziona un sestante?",
+"tipo": "vera",
+"voci": [
+"Sestante"
+],
+"facts": [
+[
+"Sestante",
+"Il sestante è uno strumento utilizzato per misurare l'angolo di elevazione di un oggetto celeste sopra l'orizzonte."
+],
+[
+"Sestante",
+"Tecnicamente la misura si effettua facendo allineare l'oggetto con l'orizzonte."
+],
+[
+"Sestante",
+"La scala di un sestante è di 60°, pari ad 1/6 di circonferenza, mentre un ottante dispone di una scala pari ad 1/8 di circonferenza, o 45°."
+],
+[
+"Sestante",
+"Questo dispositivo fu utilizzato fino al 1767, anno in cui fu pubblicata la prima edizione dell'almanacco nautico, carta sulla quale erano riportate le distanze lunari, che consentivano ai navigatori dell'epoca di individuare la data in relazione all'angolo tra il sole e la luna."
+],
+[
+"Sestante",
+"Il sestante sfrutta il principio della doppia riflessione: se un raggio luminoso subisce una doppia riflessione sullo stesso piano, l'angolo di deviazione è il doppio dell'angolo formato dalle superfici riflettenti."
+],
+[
+"Sestante",
+"La scala del sestante è di 60° reali ma è graduata in maniera doppia in modo da leggere direttamente il doppio dell'angolo formato dai due specchi."
+],
+[
+"Sestante",
+"Rispetto all'astrolabio il sestante ha il vantaggio che è possibile traguardare un oggetto rispetto all'orizzonte, piuttosto che in relazione allo strumento, consentendo una misura più precisa."
+],
+[
+"Sestante",
+"Questo avviene in quanto la collimazione dei due punti avviene tramite la riflessione di due specchi che sottraggono il moto causato dalla nave."
+],
+[
+"Sestante",
+"È ovvio che, in entrambi i tipi, uno specchio di dimensioni più grandi consente un maggior campo visuale e di conseguenza una ricerca più agevole dell'oggetto celeste."
+],
+[
+"Sestante",
+"Quando l'orizzonte non è visibile si utilizza un orizzonte artificiale: nel caso di nebbia, di notti senza luna, quando si osserva attraverso una finestra o quando l'orizzonte è nascosto dietro alberi o edifici."
+]
+]
+},
+{
+"id": "Come funziona un barometro?",
+"tipo": "vera",
+"voci": [
+"Barometro"
+],
+"facts": [
+[
+"Barometro",
+"Il barometro è lo strumento di misura della pressione atmosferica."
+],
+[
+"Barometro",
+"Usato nell'ambito della meteorologia per rilevare dati utili per le previsioni del tempo, è di fatto un manometro differenziale, in cui la misura di riferimento è il vuoto assoluto."
+],
+[
+"Barometro",
+"Il primo barometro della storia fu il barometro ad acqua, sviluppato ufficialmente nel 1641 da Giovanni Battista Baliani; tuttavia sembrerebbe che tale strumento, sebbene in versioni più rudimentali, fosse già in utilizzo dai Padri Pellegrini durante le navigazioni verso il Nuovo Mondo."
+],
+[
+"Barometro",
+"Sicuramente lo strumento aveva già una grande diffusione in Europa nella seconda metà del Seicento grazie all'abilità raggiunta dai mastri vetrai."
+],
+[
+"Barometro",
+"Questo barometro oggi è conosciuto con il nome di barometro di Goethe, in quanto ne fu trovato uno nella camera dove morì il grande pensatore tedesco."
+],
+[
+"Barometro",
+"Quando la colonna ha raggiunto un'altezza tale che la pressione esercitata alla base controbilancia perfettamente la pressione atmosferica allora la discesa si interrompe."
+],
+[
+"Barometro",
+"La pressione atmosferica si misura quindi in ettopascal, multiplo del pascal, corrispondente, quanto al valore, al millibar, unità di misura precedentemente accettata a livello internazionale."
+],
+[
+"Barometro",
+"Quando l'elemento sensibile è costituito da un cilindro appiattito in cui è stato praticato il vuoto, si parla di un barometro olosterico."
+],
+[
+"Barometro",
+"Quando il barometro è costituito da un tubo Bourdon a sezione lenticolare, si parla di barometro aneroide."
+],
+[
+"Barometro",
+"Le ampie basi sono corrugate in modo da presentare un'ampia escursione per effetto della pressione atmosferica agente su di esse."
+]
+]
+},
+{
+"id": "Come funziona un igrometro?",
+"tipo": "vera",
+"voci": [
+"Igrometro"
+],
+"facts": [
+[
+"Igrometro",
+"L'igrometro è uno strumento che misura l'umidità relativa dell'aria, ovvero il rapporto tra l'umidità assoluta, definita come la quantità di vapore acqueo presente nell'atmosfera in un dato istante, e l'umidità di saturazione, cioè la quantità massima di vapore acqueo che può essere presente ad una data temperatura e pressione."
+],
+[
+"Igrometro",
+"Entrambe si esprimono in termini di peso del vapore acqueo per unità di peso di aria secca e sono quindi adimensionali."
+],
+[
+"Igrometro",
+"Mentre l'umidità relativa, anch'essa adimensionale, si esprime in percentuale come rapporto tra le due umidità assolute."
+],
+[
+"Igrometro",
+"Uno strumento analogo, l'igrografo, misura la variazione dell'umidità in un dato intervallo di tempo."
+],
+[
+"Igrometro",
+"Si compone essenzialmente di un igrometro associato ad un registratore, sia esso meccanico o elettronico."
+],
+[
+"Igrometro",
+"La variazione è opportunamente amplificata da un sistema di leve meccaniche e poi è registrata in modo meccanico, grazie ad una punta scrivente ed un congegno ad orologeria, o trasformata in impulsi elettrici poi elaborati con strumenti elettronici."
+],
+[
+"Igrometro",
+"Cuore dello strumento è un lungo capello, accuratamente sgrassato ad esempio con etere, montato verticalmente nello strumento per prevenire problemi di accuratezza e stabilità della misura, dovuti ad effetti di sospensione."
+],
+[
+"Igrometro",
+"L'estremità superiore è fissata, tramite una pinzetta, ad una vite di taratura che, regolandone la tensione, permette di calibrare lo strumento."
+],
+[
+"Igrometro",
+"L'igrometro a bulbo umido, o igrometro di Assman, sfrutta l'abbassamento di temperatura causato dall'evaporazione naturale dell'acqua."
+],
+[
+"Igrometro",
+"Le due temperature consentono di misurare l'umidità ambientale relativa tramite un grafico, detto diagramma psicrometrico, che oltre all'umidità relativa può fornire informazioni anche rispetto all'entalpia ed all'umidità assoluta, oppure attraverso specifiche formule."
+]
+]
+},
+{
+"id": "Come funziona un anemometro?",
+"tipo": "vera",
+"voci": [
+"Anemometro"
+],
+"facts": [
+[
+"Anemometro",
+"Lanemometro è uno strumento di misura utilizzato in meteorologia per la misurazione della velocità o pressione del vento."
+],
+[
+"Anemometro",
+"Il primo anemometro fu inventato da Leon Battista Alberti nel 1450; era costituito da una tavoletta mobile, la cui inclinazione forniva una misura dell'intensità del vento."
+],
+[
+"Anemometro",
+"Intorno al 1500, Leonardo da Vinci costruì un anemoscopio per rilevare la direzione del vento e progettò un anemometro a lamina meccanica per misurarne la velocità."
+],
+[
+"Anemometro",
+"Nel 1667 Robert Hooke costruì una propria versione di anemometro."
+],
+[
+"Anemometro",
+"Nel 1846 John Thomas Romney Robinson costruì un anemometro formato da coppette e frecce meccaniche."
+]
+]
+},
+{
+"id": "Come funziona il pacemaker?",
+"tipo": "vera",
+"voci": [
+"Pacemaker"
+],
+"facts": [
+[
+"Pacemaker",
+"Per pacemaker, termine inglese, conosciuto anche come cardiostimolatore o stimolatore cardiaco, si intende un apparecchio capace di stimolare elettricamente la contrazione del cuore quando questa non viene assicurata in maniera normale dal tessuto di conduzione cardiaca."
+],
+[
+"Pacemaker",
+"Il tessuto cardiaco dal quale, in condizioni normali, prende origine l'impulso fisiologico che provoca il battito del cuore, è chiamato con il nome di nodo senoatriale ed è posizionato nella sommità dell'atrio destro."
+],
+[
+"Pacemaker",
+"Da qui l'impulso elettrico si propaga ad entrambi gli atri, facendoli contrarre, e poi fino al nodo atrioventricolare, una struttura collocata in prossimità della valvola tricuspide, che ha la funzione di trasmettere il segnale elettrico verso i ventricoli, permettendo al contempo un suo rallentamento."
+],
+[
+"Pacemaker",
+"Se il nodo senoatriale non funziona, un'altra porzione del tessuto cardiaco assumerà il ruolo di pacemaker, solitamente a una frequenza minore del nodo SA."
+],
+[
+"Pacemaker",
+"Se il cuore batte a una frequenza inferiore a 40 battiti per minuto, oppure sono presenti frequenti e prolungate pause, la contrazione cardiaca non sarà emodinamicamente stabile, e si renderà necessario l'utilizzo di uno stimolatore cardiaco."
+],
+[
+"Pacemaker",
+"Poiché apparecchi elettromagnetici possono interferire con lo stimolatore cardiaco, il portatore di pacemaker deve portare sempre con sé un documento che identifichi il proprio stato e le caratteristiche tecniche dello strumento."
+],
+[
+"Pacemaker",
+"Dal punto di vista tecnologico, il Pacemaker applica gli impulsi elettrici al cuore mediante uno, due o tre elettrocateteri."
+],
+[
+"Pacemaker",
+"Gli elettrocateteri, o elettrodi, sono dei fili conduttori che permettono che l'impulso elettrico emesso dal Pacemaker venga trasmesso al tessuto muscolare cardiaco."
+],
+[
+"Pacemaker",
+"Attraverso questa incisione, viene creata una \"tasca\" sottocutanea che permette di accogliere il pacemaker."
+],
+[
+"Pacemaker",
+"Tale elettrocatetere viene inserito percorrendo a ritroso il seno coronarico e permette di sincronizzare l'attività elettrica, e di conseguenza la contrazione, dei due ventricoli tra loro."
+]
+]
+},
+{
+"id": "Come funziona la dialisi?",
+"tipo": "vera",
+"voci": [
+"Emodialisi"
+],
+"facts": [
+[
+"Emodialisi",
+"L'emodialisi, o dialisi extrarenale, è una terapia fisica sostitutiva della funzionalità renale somministrata a soggetti nei quali essa è criticamente ridotta, condizione che rappresenta lo stadio più grave dell'insufficienza renale."
+],
+[
+"Emodialisi",
+"Nell'emodialisi le prime due funzioni vengono svolte sottoponendo il sangue del paziente al principio fisico della dialisi."
+],
+[
+"Emodialisi",
+"Il filtro consente, oltre alla rimozione di sostanze, anche il reintegro di radicali alcalini, quindi il riequilibrio acido-base."
+],
+[
+"Emodialisi",
+"All'inizio della seduta dialitica il paziente viene connesso all'apparecchio per emodialisi, quindi gli viene iniettata una dose di eparina che evita che il sangue coaguli nel circuito extracoproreo."
+],
+[
+"Emodialisi",
+"Il punto centrale del trattamento è il filtro dializzatore."
+],
+[
+"Emodialisi",
+"Per consentire una adeguata depurazione, il flusso sanguigno viene indotto da una pompa con portate tipiche di 250 ÷ 300 ml/min mentre la soluzione dializzante scorre tipicamente a 500 ml/min."
+],
+[
+"Emodialisi",
+"Lo scambio nel sangue di questi elettroliti avviene per dialisi e la massa scambiata è in relazione al gradiente."
+],
+[
+"Emodialisi",
+"Ad esempio lo ione potassio è più elevato nel sangue del soggetto nefropatico e quindi viene sottratto; lo ione bicarbonato è invece in difetto quindi viene ceduto."
+],
+[
+"Emodialisi",
+"Le sostanze tossiche, quali urea, acido urico, creatinina vengono sottratte in ogni momento con il massimo gradiente poiché il liquido dializzante ne è totalmente privo."
+],
+[
+"Emodialisi",
+"Successivamente l'evoluzione tecnica ha consentito la produzione di dispositivi di maggiore capacità depurativa, poiché dotati di pompe che comunque mantenevano la caratteristica di essere facilmente trasportabili ed utilizzabili in situazioni critiche."
+]
+]
+},
+{
+"id": "Come funziona un impianto cocleare?",
+"tipo": "vera",
+"voci": [
+"Impianto cocleare"
+],
+"facts": [
+[
+"Impianto cocleare",
+"Un impianto cocleare è un orecchio artificiale elettronico in grado di ripristinare la percezione uditiva nelle persone con sordità profonda, ed è utilizzato quando gli apparecchi acustici non ottengono il risultato sperato."
+],
+[
+"Impianto cocleare",
+"L'impianto cocleare è definito come “coclea artificiale” o “orecchio bionico” ed è uno strumento che si sostituisce alla coclea \"naturale\" inviando direttamente al nervo acustico linguaggio e rumori ambientali."
+],
+[
+"Impianto cocleare",
+"Si comporta come una vera e propria coclea, che ha funzione di filtro acustico e di traduzione."
+],
+[
+"Impianto cocleare",
+"L'impianto cocleare è costituito da una componente esterna e una interna."
+],
+[
+"Impianto cocleare",
+"Nel 1961, il dottor William F. House, professore di otologia considerato essere il padre dell'impianto cocleare, il neurochirurgo John Doyle e l'ingegnere elettrotecnico James Doyle, intrapresero la progettazione di un dispositivo cocleare a canale singolo."
+],
+[
+"Impianto cocleare",
+"Il congegno sfruttava un collegamento percutaneo così da permettere una stimolazione individuale degli elettrodi."
+],
+[
+"Impianto cocleare",
+"Nel 1972, a uno dei pazienti di Michelson, venne fatta ascoltare una versione di \"Where Have All the Flowers Gone?\" attraverso l'impianto cocleare, riproducendola grazie a un Moog synthesizer."
+],
+[
+"Impianto cocleare",
+"Infatti, il fine ultimo degli impianti cocleari è “percepire” o “demodulare” informazioni dalla voce umana quando quelle informazioni sono presenti in un segnale elettronico."
+],
+[
+"Impianto cocleare",
+"A partire dagli anni novanta, i componenti esterni dell'impianto iniziarono a ridurre le proprie dimensioni grazie alla miniaturizzazione dell'elettronica."
+],
+[
+"Impianto cocleare",
+"La privazione della stimolazione acustica provoca un'atrofia dei nuclei uditivi centrali con conseguente involuzione morfologica delle aree uditive, che a sua volta influenza l'organizzazione del sistema nervoso centrale."
+]
+]
+},
+{
+"id": "Come funziona una lente a contatto?",
+"tipo": "vera",
+"voci": [
+"Lente a contatto"
+],
+"facts": [
+[
+"Lente a contatto",
+"Le lenti a contatto sono dispositivi medici a forma di piccola calotta trasparente, che vengono applicati sulla superficie oculare indicate per la correzione della maggior parte dei difetti di rifrazione o ametropie."
+],
+[
+"Lente a contatto",
+"Specifiche lenti a contatto sono in grado di correggere sia l'ametropia sia la presbiopia."
+],
+[
+"Lente a contatto",
+"Le lenti a contatto permettono di compensare alcuni anomalie refrattive che non sono compensabili con occhiali."
+],
+[
+"Lente a contatto",
+"Le più diffuse sono le lenti a contatto morbide in silicone idrogel, nonché le più economiche."
+],
+[
+"Lente a contatto",
+"Rimangono meno diffuse delle lenti morbide a causa della necessità di una costruzione su misura e del discomfort iniziale."
+],
+[
+"Lente a contatto",
+"Ad ogni modo, le lenti a contatto risultano essere una soluzione molto vantaggiosa sia per un uso quotidiano, da mattina a sera, sia per un uso saltuario o finalizzato ad un'attività specifica, permettendo infatti un maggiore campo visivo."
+],
+[
+"Lente a contatto",
+"Inoltre, quando sussiste una differenza molto elevata tra un occhio e un altro, le lenti a contatto risultano essere lo strumento di correzione più efficace."
+],
+[
+"Lente a contatto",
+"Questo fa sì che le lenti a contatto oggi possano permettere performance elevate nel massimo comfort."
+],
+[
+"Lente a contatto",
+"Per definire quindi l'esatto apporto di ossigeno proveniente alla cornea con l'applicazione di lenti a contatto, bisogna parlare di trasmissibilità all'ossigeno, ovvero del valore Dk posto in relazione con lo spessore t: Dk/t."
+],
+[
+"Lente a contatto",
+"Il dispositivi in commercio permettono un uso e porto senza rimuovere la Lac è 30 giorni."
+]
+]
+},
+{
+"id": "Perché il presbite allontana il giornale?",
+"tipo": "vera",
+"voci": [
+"Presbiopia"
+],
+"facts": [
+[
+"Presbiopia",
+"La presbiopia [dal greco presbys vecchio e op-, radice dei termini riguardanti la vista; detta anche presbitismo] è una condizione parafisiologica del cristallino dell'occhio che perde elasticità e dunque la facoltà di focalizzare in modo nitido gli oggetti anche a distanze inferiori di 25 cm."
+],
+[
+"Presbiopia",
+"Non appartenente, in senso stretto, ai difetti di rifrazione, non fa quindi parte delle ametropie."
+],
+[
+"Presbiopia",
+"Si tratta di un calo del potere di accomodazione dell'occhio al di sotto delle 3 o 4 diottrie, dovuto a un progressivo irrigidimento e sclerosi di alcune aree del cristallino."
+],
+[
+"Presbiopia",
+"Con la tecnologia moderna, è possibile ridurre o in alcuni casi eliminare il difetto tramite interventi più invasivi di sostituzione del cristallino o meno invasivi di correzione col laser."
+],
+[
+"Presbiopia",
+"La presbiopia, in un occhio emmetrope, si manifesta come difficoltà a mettere a fuoco da vicino: si ha difficoltà a leggere, a lavorare al computer, ecc. Questo avviene perché il livello di accomodazione disponibile è diventato insufficiente a garantire una buona messa a fuoco alle brevi distanze."
+],
+[
+"Presbiopia",
+"Le lenti correttive della presbiopia vanno tolte per vedere da lontano, perché danno una visione tanto più sfocata quanto maggiore è il loro potere diottrico."
+],
+[
+"Presbiopia",
+"A chi è affetto da ipermetropia o forte miopia, invece, le lenti multifocali consentono di vedere bene a ogni distanza, senza dover cambiare continuamente occhiali per lontano e per vicino."
+]
+]
+},
+{
+"id": "Perché ci viene la febbre?",
+"tipo": "vera",
+"voci": [
+"Febbre"
+],
+"facts": [
+[
+"Febbre",
+"La febbre è un segno clinico; si definisce come uno stato patologico temporaneo che comporta un'alterazione del sistema di termoregolazione ipotalamico e una conseguente elevazione della temperatura corporea al di sopra del valore considerato normale."
+],
+[
+"Febbre",
+"Si distingue dall'ipertermia che invece è uno stato dovuto a fattori esogeni che comporta l'aumento della temperatura corporea senza variazione dell'attività di termoregolazione."
+],
+[
+"Febbre",
+"La febbre può essere indotta da numerosi processi patologici innescati da stimoli endogeni o esogeni."
+],
+[
+"Febbre",
+"Le reazioni chimiche che consentono la vita possono avvenire solamente entro un determinato intervallo di temperatura."
+],
+[
+"Febbre",
+"Gli animali omeotermi utilizzano dei meccanismi endogeni di termoregolazione, che consentono di mantenere una determinata temperatura corporea media, diversa da specie a specie, per il corretto mantenimento delle funzioni vitali."
+],
+[
+"Febbre",
+"La temperatura aumenta nel corso della giornata, perché diminuisce da parte del nostro organismo la produzione di cortisolo."
+],
+[
+"Febbre",
+"Il cortisolo viene prodotto soprattutto nelle prime ore dopo il risveglio ed è un potente antinfiammatorio perché blocca la produzione di prostaglandine, che sono responsabili dell'insorgenza della febbre."
+],
+[
+"Febbre",
+"Il suddetto slittamento determina l'innesco di risposte termoconservative e termodispersive non più quando la temperatura corporea si abbassa al di sotto o si alza al di sopra dei 37 °C, ma a temperature superiori."
+],
+[
+"Febbre",
+"L'ipotalamo è quindi \"istruito\" a mantenere una temperatura corporea più elevata."
+],
+[
+"Febbre",
+"Questi farmaci agiscono bloccando la sintesi di prostaglandine, ma non eliminano la causa che sta dietro la febbre."
+]
+]
+},
+{
+"id": "Perché starnutiamo?",
+"tipo": "vera",
+"voci": [
+"Starnuto"
+],
+"facts": [
+[
+"Starnuto",
+"Lo starnuto è una violenta emissione d'aria dai polmoni."
+],
+[
+"Starnuto",
+"Viene solitamente correlata ad uno stato di infiammazione virale, tipicamente nel raffreddore."
+],
+[
+"Starnuto",
+"La funzione del meccanismo per cui si starnutisce è eliminare tramite le vie aeree gli agenti patogeni."
+],
+[
+"Starnuto",
+"Si può anche starnutire a seguito di una reazione allergica verso qualche sostanza particolare oppure semplicemente per irritazione delle mucose nasali causata da polvere, pepe, ammoniaca e altre sostanze."
+],
+[
+"Starnuto",
+"Si può starnutire anche guardando il sole o altre fonti di luce, in questo caso si parla di starnuto riflesso fotico."
+],
+[
+"Starnuto",
+"Quando una persona starnutisce, la velocità con la quale l'aria esce dal naso può aggirarsi intorno ai e lo sbuffo emesso dallo starnuto arriverebbe fino a 60 cm di distanza visibile."
+],
+[
+"Starnuto",
+"Il risultato è quindi la violenta espulsione dell'aria contenuta nei polmoni e la contrazione coordinata della muscolatura laringea e faringea."
+],
+[
+"Starnuto",
+"Quando infatti i caproni hanno il raffreddore, i caprari prendono il loro sterco e ne impiastrano le loro narici per provocare con quel fetore lo starnutamento e così la malattia e così liberarli dal morbo."
+],
+[
+"Starnuto",
+"Stercus, quo pastores utuntur ad fricandas ut ad sternutandum cos provocent."
+]
+]
+},
+{
+"id": "Perché ci vengono i crampi?",
+"tipo": "vera",
+"voci": [
+"Crampo"
+],
+"facts": [
+[
+"Crampo",
+"I crampi sono dolori muscolari improvvisi e violenti causati dalla contrazione involontaria di uno o più muscoli."
+],
+[
+"Crampo",
+"Il crampo può essere definito anche come uno stato di affaticamento che può trarre origine da uno squilibrio idro-elettrolitico o da un deficit energetico che influenza la stabilità della membrana del moto neurone alfa."
+],
+[
+"Crampo",
+"Uno stato di fatica acuta determina un'alterazione del turnover del calcio, ponendo la membrana del motoneurone in un nuovo livello di equilibrio in corrispondenza di un potenziale ben più elevato di quello di riposo."
+],
+[
+"Crampo",
+"I crampi notturni alle gambe sono contrazioni involontarie di uno o più muscoli delle gambe che avvengono durante il sonno."
+],
+[
+"Crampo",
+"Sono più frequenti con l'avanzare dell'età, ma possono colpire chiunque essendo dovuti alla sovrapproduzione di acido lattico delle fibre muscolari."
+],
+[
+"Crampo",
+"La sudorazione per esempio può provocare disidratazione e perdita di sali minerali e ciò può portare all'insorgenza del crampo muscolare."
+]
+]
+},
+{
+"id": "Perché il cuore batte da solo?",
+"tipo": "vera",
+"voci": [
+"Cuore",
+"Nodo senoatriale"
+],
+"facts": [
+[
+"Cuore",
+"Il cuore è un organo muscolare che costituisce il centro motore dell'apparato circolatorio e propulsore del sangue e della linfa in diversi organismi animali, compresi gli esseri umani, nei quali è formato da un particolare tessuto, il miocardio ed è rivestito da una membrana, il pericardio."
+],
+[
+"Cuore",
+"Per gli antichi Egizi, e nelle dottrine esoteriche in generale, il cuore oltre a essere preposto al sentimento, è anche l'organo dell'intelligenza e della conoscenza."
+],
+[
+"Cuore",
+"Nella Grecia classica, e in particolare per il filosofo e scienziato Aristotele, il cuore era ritenuto sede della memoria."
+],
+[
+"Cuore",
+"Il verbo ricordare deriva infatti dal verbo latino recordari e questo dal sostantivo cŏr, cuore col suffisso re- di movimento all'incontrario: quindi, propriamente, rimettere nel cuore."
+],
+[
+"Cuore",
+"Ancora oggi l'espressione \"a memoria\" si traduce par coeur in francese, by heart in inglese e de cor in portoghese."
+],
+[
+"Cuore",
+"La circolazione in questi animali è definita semplice perché il sangue compie un intero ciclo passando una sola volta per il cuore, da dove raggiunge le branchie per essere ossigenato così da arrivare ai tessuti trasportato dalle arterie."
+],
+[
+"Cuore",
+"Le cellule auto ritmiche possiedono la capacità di auto depolarizzarsi, grazie all'apertura canali del sodio, che spostano il potenziale di membrana verso valori più positivi, consentendo l'apertura dei canali del calcio."
+],
+[
+"Cuore",
+"Il segnale termina grazie all'apertura dei canali del potassio, che riportano il potenziale di membrana a valori negativi e consentono ai canali funny di aprirsi nuovamente."
+],
+[
+"Cuore",
+"La contrazione del miocardio inizia grazie all'ingresso del calcio nella cellula, che provoca la fuoriuscita di altro calcio dal reticolo sarcoplasmatico e quindi la contrazione."
+],
+[
+"Nodo senoatriale",
+"Il nodo seno-atriale o nodo di Keith-Flack è un piccolo componente del complesso sistema neuro-elettrico cardiaco e che ne regola autonomamente il battito."
+]
+]
+},
+{
+"id": "Perché il sangue è rosso?",
+"tipo": "vera",
+"voci": [
+"Sangue",
+"Emoglobina"
+],
+"facts": [
+[
+"Sangue",
+"Il sangue è un tessuto fluido presente negli animali dotati di apparato circolatorio, quindi anche nell'uomo; esso ha colore rosso e sapore ferroso."
+],
+[
+"Sangue",
+"Il sangue è composto da elementi corpuscolati come cellule e frazioni cellulari, sospesi in un liquido plasmatico costituito da acqua, sali minerali in forma ionica, proteine, glicidi ed altri soluti."
+],
+[
+"Sangue",
+"La circolazione permette di prelevare ossigeno dall'ambiente per poi cederlo facilmente a livello dei tessuti grazie alla particolare curva di dissociazione del complesso \"pigmento respiratorio - ossigeno\" che concorda con le necessità fisiologiche."
+],
+[
+"Sangue",
+"Il colore può essere influenzato anche da farmaci come nel caso della solfoemoglobinemia."
+],
+[
+"Sangue",
+"Fanno eccezione gli uccelli, privi di midollo osseo, nei quali la produzione di alcune cellule del sangue avviene in un organo chiamato Borsa di Fabrizio."
+],
+[
+"Sangue",
+"Da questo litro e mezzo di midollo rosso vengono fabbricati in un giorno circa 250 miliardi di globuli rossi, 15 miliardi di globuli bianchi e 500 miliardi di piastrine."
+],
+[
+"Sangue",
+"Immaginando che la fabbricazione di cellule sia abbastanza uniforme, in un minuto vengono riversati nella circolazione 170 milioni di globuli rossi, 10 milioni di globuli bianchi e 340 milioni di piastrine."
+],
+[
+"Sangue",
+"Il progenitore comune dei globuli rossi, globuli bianchi e piastrine, detto emocitoblasto, è una cellula che genera la parte corpuscolare del sangue: globuli rossi, globuli bianchi e piastrine."
+],
+[
+"Sangue",
+"Il plasma contiene anche glucidi, principalmente sotto forma di glucosio, nonché lipidi quali i trigliceridi e i fosfolipidi, quindi numerosi ioni, magnesio, sodio, potassio, cloruro, calcio, acido urico, urea, e altri cataboliti."
+],
+[
+"Sangue",
+"La particolare posizione del gruppo eme determina la difficoltà per agenti esterni di ossidare il ferro bivalente al suo interno in ferro trivalente, in tal caso infatti l'ossigeno sarebbe legato irreversibilmente alla proteina e quindi inutilizzabile per gli scambi."
+]
+]
+},
+{
+"id": "Perché le arterie si intasano?",
+"tipo": "vera",
+"voci": [
+"Aterosclerosi"
+],
+"facts": [
+[
+"Aterosclerosi",
+"Poiché è impensabile restituire integrità alle pareti vasali dell'intero sistema arterioso, l'intervento terapeutico deve essere rivolto in primo luogo alla prevenzione primaria attraverso il controllo dei fattori di rischio CV, con misure comportamentali e farmacologiche."
+],
+[
+"Aterosclerosi",
+"Le stenosi severe delle arterie possono essere trattate chirurgicamente."
+],
+[
+"Aterosclerosi",
+"Nel 1829 il francese Jean Lobstein nel suo Traité d'Anatomie Pathologique introdusse il termine arteriosclerosi per descrivere l'ispessimento e l'aumento di consistenza delle arterie."
+],
+[
+"Aterosclerosi",
+"Il termine aterosclerosi è stato invece suggerito da Marchand nel 1904 per indicare la presenza contemporanea dell'ateroma e dell'indurimento della parete arteriosa."
+],
+[
+"Aterosclerosi",
+"Clinicamente l'aterosclerosi può essere asintomatica oppure può manifestarsi, di solito dai 40-50 anni in su, con fenomeni ischemici acuti o cronici che colpiscono principalmente cuore, encefalo, arti inferiori e intestino."
+],
+[
+"Aterosclerosi",
+"Pertanto i clinici europei usarono empiricamente in modo ampio gli ioduri orali e parenterali nei pazienti affetti da arteriosclerosi e da malattie cardiovascolari."
+],
+[
+"Aterosclerosi",
+"Nel 1843 George Gulliver, grazie all'utilizzo combinato dell'osservazione microscopica e dell'analisi chimica, riconosceva la natura grassa della materia ateromatosa e parlava esplicitamente di degenerazione grassa delle arterie."
+],
+[
+"Aterosclerosi",
+"Le manifestazioni cliniche dell'aterosclerosi compaiono in genere dopo i 40-50 anni di età e sono dovute alla ischemia nel letto vasale dipendente dall'arteria lesa."
+],
+[
+"Aterosclerosi",
+"Le manifestazioni croniche sono provocate dal restringimento stabile dell'arteria colpita, che rende il flusso ematico relativamente fisso, cioè incapace di aumentare adeguatamente quando necessario."
+],
+[
+"Aterosclerosi",
+"Quando il sovvertimento della struttura della parete arteriosa è estremo, il risultato è la formazione di un aneurisma."
+]
+]
+},
+{
+"id": "Perché le ossa diventano fragili con l'età?",
+"tipo": "vera",
+"voci": [
+"Osteoporosi"
+],
+"facts": [
+[
+"Osteoporosi",
+"Con la parola osteoporosi si intende una condizione clinica caratterizzata da una ridotta densità ossea; si parla di osteoporosi \"severa\" quando alla ridotta densità ossea si aggiunge anche almeno 1 frattura nella storia clinica."
+],
+[
+"Osteoporosi",
+"La ridotta densità ossea predispone a fratture delle ossa anche in seguito a urti/traumi che con una normale densità ossea non avrebbero portato alla frattura."
+],
+[
+"Osteoporosi",
+"Si manifestano principalmente nell'osso trabecolare, che è soggetto al maggior numero di fratture."
+],
+[
+"Osteoporosi",
+"Fra le varie malattie ossee è la più diffusa, colpisce entrambi i sessi, maggiormente quello femminile dopo la menopausa, che aumenta considerevolmente il rischio sino a 4 volte."
+],
+[
+"Osteoporosi",
+"La sua incidenza sta aumentando, nell'America Meridionale raggiungendo quella europea, mentre negli USA la maggioranza degli adulti che hanno superato i 50 anni presenta osteoporosi o comunque una bassa densità ossea."
+],
+[
+"Osteoporosi",
+"Età - costituisce il più elevato fattore di rischio, in quanto nella vecchiaia avviene normalmente il deterioramento della massa ossea."
+],
+[
+"Osteoporosi",
+"Una forma di attività fisica è necessaria in tutti i casi, parallelamente ai farmaci, poiché è in grado di prevenire la perdita di massa ossea e inoltre di incrementarla dell'1% circa all'anno."
+],
+[
+"Osteoporosi",
+"Questa classe di farmaci è attualmente la più utilizzata: le molecole dei bifosfonati hanno azione inibitoria sugli osteoclasti, portando a un minore riassorbimento dell'osso e quindi a una minore perdita."
+],
+[
+"Osteoporosi",
+"Bloccando la sclerostina il romosozumab \"libera\" gli osteoblasti, favorendo quindi la deposizione di nuovo tessuto osseo."
+],
+[
+"Osteoporosi",
+"Stimolazione degli osteoblasti con fluoruri per via sistemica: utilizzata in passato, ma non più consigliata perché associata a difetti della mineralizzazione dell'osso."
+]
+]
+},
+{
+"id": "Perché i denti si cariano?",
+"tipo": "vera",
+"voci": [
+"Carie dentaria"
+],
+"facts": [
+[
+"Carie dentaria",
+"La carie dentaria è una malattia degenerativa dei tessuti duri del dente ad eziologia batterica, che origina dalla superficie dell'organo e procede in profondità, coinvolgendo la polpa dentale mediante un processo infiammatorio."
+],
+[
+"Carie dentaria",
+"Il sintomo principale è il dolore, che compare qualora il processo sia sceso più apicalmente ad interessare la dentina e il parenchima pulpare."
+],
+[
+"Carie dentaria",
+"Esistono indici standard per il rilevamento della carie dentale."
+],
+[
+"Carie dentaria",
+"Esistono però processi o condizioni che possono alterare questi fini equilibri e slatentizzarne il potenziale patogeno: quando questo si verifica nel cavo orale, essi portano all'insorgenza della carie."
+],
+[
+"Carie dentaria",
+"La carie pertanto è una patologia infettiva per la quale, a causa del mutarsi delle condizioni, batteri normalmente non nocivi provocano dei danni."
+],
+[
+"Carie dentaria",
+"Quando lo smalto viene totalmente oltrepassato, i batteri trovano la dentina, tessuto con maggiore contenuto organico e attraversato da canali microscopici detti tubuli."
+],
+[
+"Carie dentaria",
+"Questo spiega perché si ritrovano tipicamente cavità ampie in dentina con accessi coronali smaltei molto limitati."
+],
+[
+"Carie dentaria",
+"La carie, come si è già detto, ha una patogenesi chimica: il dente si compone di un minerale particolare appartenente al gruppo delle apatiti; questi minerali si disgregano a contatto con acidi."
+],
+[
+"Carie dentaria",
+"Nella progressione della carie si dà importanza al Bifidobacterium dentium che è stato isolato nei denti già cariati e in alcune forme di carie precoci dell'infanzia."
+],
+[
+"Carie dentaria",
+"Il processo infettivo a questo punto tenderà a spostarsi oltre il dente, provocando infiammazioni periapicali croniche o acute, in cui i processi infettivi dall'osso tenderanno quindi a cercare un'uscita."
+]
+]
+},
+{
+"id": "Perché il latte fa male a chi è intollerante al lattosio?",
+"tipo": "vera",
+"voci": [
+"Intolleranza al lattosio"
+],
+"facts": [
+[
+"Intolleranza al lattosio",
+"Non si tratta, come alle volte discorsivamente si può riferire, di un'allergia: le eventuali allergie al latte sono infatti sostenute da particolari proteine contenute nello stesso."
+],
+[
+"Intolleranza al lattosio",
+"L'intolleranza al lattosio è una sindrome clinica che si manifesta con segni e sintomi caratteristici dopo il consumo di alimenti contenenti lattosio, un disaccaride."
+],
+[
+"Intolleranza al lattosio",
+"Normalmente, dopo il consumo di lattosio, esso viene idrolizzato in glucosio e galattosio dall'enzima lattasi, che si trova sulla spazzola del piccolo intestino."
+],
+[
+"Intolleranza al lattosio",
+"La carenza di lattasi dovuta a cause primarie o secondarie provoca sintomi clinici."
+],
+[
+"Intolleranza al lattosio",
+"Nel mondo animale, i mammiferi non umani generalmente perdono la capacità di digerire il lattosio nei suoi componenti quando raggiungono l'età adulta."
+],
+[
+"Intolleranza al lattosio",
+"È la causa più comune della carenza di lattasi, nota anche come non persistenza della lattasi."
+],
+[
+"Intolleranza al lattosio",
+"Più recentemente è stato osservato che la non persistenza della lattasi è nella forma ancestrale, e la persistenza della lattasi è dovuta a una mutazione."
+],
+[
+"Intolleranza al lattosio",
+"A causa di diverse malattie infettive, infiammatorie o di altre malattie, le lesioni alla mucosa intestinale possono causare una carenza secondaria di lattasi."
+],
+[
+"Intolleranza al lattosio",
+"L'intolleranza al lattosio è una patologia comune, ma rara nei bambini al di sotto dei 5 anni."
+],
+[
+"Intolleranza al lattosio",
+"In media, il 65% della popolazione mondiale è intollerante al lattosio."
+]
+]
+},
+{
+"id": "Perché le punture di zanzara prudono?",
+"tipo": "vera",
+"voci": [
+"Culicidae"
+],
+"facts": [
+[
+"Culicidae",
+"Le zanzare sono una famiglia di insetti dell'ordine dei Ditteri."
+],
+[
+"Culicidae",
+"Caratteristica generale propria dei Culicidi è la capacità del particolare apparato boccale, presente esclusivamente nelle femmine, che consente loro di pungere altri animali e prelevarne i fluidi vitali, ricchi di proteine necessarie per il completamento della maturazione delle uova."
+],
+[
+"Culicidae",
+"Secondo un'analisi statistica di ScienceAlert del 28 febbraio 2018, dal titolo \"Deadliest creatures worldwide by annual number of human deaths as of 2018\", le zanzare sono al primo posto tra gli animali che ogni anno provocano maggiori morti umane."
+],
+[
+"Culicidae",
+"All'inizio del proctodeo si innestano i tubi malpighiani, che nelle zanzare sono in numero di cinque."
+],
+[
+"Culicidae",
+"La deposizione può dunque avvenire anche sopra l'acqua, per fare in modo che il processo si avvii solo a seguito di un innalzamento del livello, sulla vegetazione di piante acquatiche oppure su supporti solidi di varia natura."
+],
+[
+"Culicidae",
+"L'individuazione della vittima da parte della zanzara avviene seguendo in controcorrente il flusso di aria calda emessa, con il percorso a zig zag tipico degli approcci mediati dai feromoni."
+],
+[
+"Culicidae",
+"Una volta raggiunto l'ospite, la femmina sceglie il punto da perforare sfruttando i sensilli del labellum del labbro superiore."
+],
+[
+"Culicidae",
+"A questo punto la zanzara introduce nella ferita tutti gli stiletti boccali, ad eccezione della proboscide."
+],
+[
+"Culicidae",
+"Lo scopo biologico sarebbe quello di ridurre i tempi di svolgimento della suzione e permettere perciò alla zanzara di completare il pasto prima della reazione della vittima."
+],
+[
+"Culicidae",
+"La puntura delle zanzare non è di per sé particolarmente dannosa: la saliva provoca infatti un effetto rubefacente e una reazione allergica cutanea che si manifesta sotto forma di irritazione cutanea di gravità variabile secondo il grado di sensibilità dell'individuo."
+]
+]
+},
+{
+"id": "Perché le vespe pungono?",
+"tipo": "vera",
+"voci": [
+"Vespidae",
+"Vespula germanica"
+],
+"facts": [
+[
+"Vespidae",
+"I Vespidi sono una famiglia di insetti dell'ordine degli Imenotteri, comunemente noti come vespe."
+],
+[
+"Vespidae",
+"Lunghe da 1 a 5 cm, le specie dei Vespidi hanno corpo bruno o nero a strisce gialle, di tinte diverse e vivaci in quelle di paesi tropicali."
+],
+[
+"Vespidae",
+"Le vespe comunemente dette sono insetti sociali: le loro società comprendono femmine sterili, operaie, ed una o più femmine fertili dette regine."
+],
+[
+"Vespidae",
+"I maschi appaiono solo nel periodo riproduttivo."
+],
+[
+"Vespidae",
+"Nell'ordine degli Imenotteri si riscontrano molti altri esempi di socialità più o meno evoluta: il livello di socialità delle vespe, anche se spesso complesso, è meno \"specializzato\" di quello delle api e di molte specie di formiche che rappresentano gli esempi evolutivi più alti della socialità fra gli insetti."
+],
+[
+"Vespidae",
+"Le femmine sono dotate di un aculeo velenoso che utilizzano esclusivamente per difesa, la cui puntura è dolorosa, in alcuni casi pericolosa per l'uomo perché potenzialmente in grado di scatenare forme allergiche."
+],
+[
+"Vespula germanica",
+"È considerato, spesso erroneamente, un insetto dall'impatto negativo, soprattutto nell'ambito della frutticoltura, perché non disdegna di nutrirsi di frutta matura e dolce, ma deve anche essere considerato un insetto utile nella lotta biologica contro alcuni parassiti."
+],
+[
+"Vespula germanica",
+"Il nido quindi viene ampliato dalle operaie nascenti, aggiungendo sempre più strati attorno alla copertura iniziale che viene quindi demolita, per far aumentare il numero di cellette."
+],
+[
+"Vespula germanica",
+"Le poche operaie rimaste si dedicano esclusivamente al nutrimento e alla difesa delle nuove femmine fertili e dei maschi per prepararli al volo nuziale che solitamente si svolge quando le temperature sono ormai basse."
+],
+[
+"Vespula germanica",
+"Le giovani regine ed i maschi, quindi, volano via dal nido di appartenenza e si disperdono assieme ad altri sessuati di altri nidi."
+]
+]
+},
+{
+"id": "Come fanno le formiche a trovare la strada?",
+"tipo": "vera",
+"voci": [
+"Formicidae"
+],
+"facts": [
+[
+"Formicidae",
+"Formicidae è una vasta famiglia di insetti imenotteri, comunemente conosciuti con il nome generico di formiche."
+],
+[
+"Formicidae",
+"Le formiche arrivano a mezzo centimetro di grandezza."
+],
+[
+"Formicidae",
+"Finora si conoscono circa 5 sottofamiglie estinte."
+],
+[
+"Formicidae",
+"I migliori percorsi sono seguiti da più formiche; questo metodo in maniera graduale fa sì che i gruppi di formiche alla ricerca di cibo trovino sempre la strada migliore."
+],
+[
+"Formicidae",
+"Quando le formiche operaie di questo genere vengono disturbate, provocano la rottura della membrana dell'addome emettendo uno scoppio di secrezioni contenenti acetofenoni e altre sostanze chimiche che immobilizzano gli aggressori."
+],
+[
+"Formicidae",
+"A uno dei gruppi viene sempre permesso di trovare del cibo mentre si fa in modo che l'altro subisca sempre degli insuccessi."
+],
+[
+"Formicidae",
+"La raccolta del cibo può condurre le formiche anche fino a 200 metri di distanza dalla colonia; di solito trovano la via del ritorno quasi sempre grazie alle tracce olfattive."
+],
+[
+"Formicidae",
+"Le colonne si formano grazie alle tracce di feromoni rilasciate dalle operaie in prima fila durante il percorso."
+],
+[
+"Formicidae",
+"Le operaie non fanno sviluppare, dal micelio del fungo, corpi fruttiferi, poiché esse si nutrono solamente delle ife."
+],
+[
+"Formicidae",
+"La lotta contro le formiche è difficile perché per eliminarle veramente occorre sopprimere le regine, cosa assai difficoltosa perché raramente queste escono all'aperto."
+]
+]
+},
+{
+"id": "Come fa il baco a produrre la seta?",
+"tipo": "vera",
+"voci": [
+"Bombyx mori",
+"Seta"
+],
+"facts": [
+[
+"Bombyx mori",
+"La sua larva, conosciuta come baco da seta, ha una notevole importanza economica in quanto utilizzata nella produzione della seta."
+],
+[
+"Bombyx mori",
+"Il baco produce la seta in due ghiandole che sono collocate parallele all'interno del corpo."
+],
+[
+"Bombyx mori",
+"I bachi da seta hanno un notevole appetito: mangiano foglie di gelso giorno e notte, senza interruzione, e di conseguenza crescono rapidamente."
+],
+[
+"Bombyx mori",
+"A causa della sua lunga storia e della sua importanza economica, il genoma del baco da seta è stato oggetto di approfonditi studi da parte della scienza moderna."
+],
+[
+"Bombyx mori",
+"Quando conquistarono la Sicilia, i saraceni vi introdussero l'allevamento dei bachi da seta."
+],
+[
+"Seta",
+"La seta è una fibra proteica di origine animale con la quale si possono fabbricare tessuti pregiati."
+],
+[
+"Seta",
+"Si ricava dal bozzolo prodotto da bachi da seta; il bozzolo può presentarsi in 5 diversi colori."
+],
+[
+"Seta",
+"La crescente domanda di prodotti in seta rese questa fibra una materia prima delle più importanti per il commercio internazionale e portò all'industrializzazione della sua produzione."
+],
+[
+"Seta",
+"Dalla Calabria e dalla Sicilia la coltivazione del baco e la lavorazione della seta si diffuse prima nel resto d'Italia, quindi in Europa."
+],
+[
+"Seta",
+"La produzione di bozzoli in Italia comincia a declinare nel periodo tra le due guerre mondiali fino a scomparire dopo l'ultima, a causa di due fattori: la produzione di fibre sintetiche e il cambiamento dell'organizzazione agricola."
+]
+]
+},
+{
+"id": "Come fa il bruco a diventare farfalla?",
+"tipo": "vera",
+"voci": [
+"Metamorfosi",
+"Lepidoptera"
+],
+"facts": [
+[
+"Lepidoptera",
+"I lepidotteri sono un vasto ordine di insetti olometaboli a cui appartengono oltre specie, note come farfalle e falene."
+],
+[
+"Lepidoptera",
+"La distinzione tra farfalle e falene non risponde a una classificazione scientifica tassonomica ma deriva dall'uso comune."
+],
+[
+"Lepidoptera",
+"La testa è piccola e arrotondata ed è occupata da un paio di occhi composti, così chiamati perché ognuno di essi è costituito da centinaia talvolta migliaia di piccole lenti."
+],
+[
+"Lepidoptera",
+"Molte farfalle posseggono anche un paio di occhi semplici, detti ocelli, posti sopra a quelli composti."
+],
+[
+"Lepidoptera",
+"Questo è aspirato grazie alla presenza di un apparato boccale succhiante, detto spiritromba, formato dai lobi esterni delle mascelle, le galee, che molto sviluppate si uniscono a formare un lungo tubo."
+],
+[
+"Lepidoptera",
+"Dopo un certo tempo le uova schiudono e nasce una larva detta bruco, priva di ali e incapace di volare, che si muove grazie a tre paia di zampe toraciche e alle pseudozampe addominali."
+],
+[
+"Lepidoptera",
+"Il bruco è privo di occhi composti e di spirotromba."
+],
+[
+"Lepidoptera",
+"Possiede però un apparato boccale masticatore con delle robuste mandibole, grazie alle quali si nutre principalmente di parti vegetali, soprattutto foglie."
+],
+[
+"Lepidoptera",
+"Il rivestimento della larva non si accresce e quindi deve essere cambiato periodicamente per 3-5 volte."
+],
+[
+"Lepidoptera",
+"Quando il rivestimento della pupa si lacera, fuoriesce faticosamente la farfalla che, dispiegate le ali, prende il volo."
+]
+]
+},
+{
+"id": "Come fanno le termiti a digerire il legno?",
+"tipo": "vera",
+"voci": [
+"Isoptera"
+],
+"facts": [
+[
+"Isoptera",
+"Gli isotteri o tèrmiti sono un ordine di insetti terrestri, sociali, di piccole o medie dimensioni, noti allo stato fossile già nel Terziario."
+],
+[
+"Isoptera",
+"Le termiti sono organismi xilofagi; la loro importanza ecologica dipende dal fatto che l'equivalente di un terzo di tutta la materia prodotta ogni anno dalle piante viene divorata da loro."
+],
+[
+"Isoptera",
+"La distruzione del legno, delle altre parti vegetali e degli altri residui organici, assicura la liberazione di nutrienti nel terreno che, in tal modo, diviene fertile."
+],
+[
+"Isoptera",
+"Con le loro robuste mandibole esse frantumano la massa legnosa e se ne nutrono; inoltre l'alimento viene distribuito tra gli individui della colonia mediante il rigurgito bocca a bocca o anche mediante trofallassi oro-anale."
+],
+[
+"Isoptera",
+"Con la trofallassi le termiti si passano anche i protozoi e i batteri simbionti."
+],
+[
+"Isoptera",
+"L'ordine raccoglie circa 2800 specie raggruppate in cinque famiglie: Mastotermitidae, Hodotermitidae, Kalotermitidae, Rhinotermitidae e Termitidae."
+],
+[
+"Isoptera",
+"Può però accadere che in un termitaio privato solo del re o della regina, si formino neotenici maschi e femmine."
+],
+[
+"Isoptera",
+"Nella maggior parte dei nidi la produzione delle caste avviene ritmicamente in reazione alle stagioni, e ciò può fissarsi ritmicamente."
+],
+[
+"Isoptera",
+"Solo una piccola parte di esse, inoltre, si salva perché la maggior parte vengono divorate da artropodi vari, anfibi, rettili, uccelli, mammiferi e anche dalle popolazioni indigene."
+],
+[
+"Isoptera",
+"Insieme al Termitomyces vegeta poi Xylaria HILL, che non fruttifica mai nelle spugne, probabilmente a causa della natura chimica del substrato, del particolare microclima e dell'azione di una sostanza antibiotica del Basidiomicete."
+]
+]
+},
+{
+"id": "Perché il pesce palla si gonfia?",
+"tipo": "vera",
+"voci": [
+"Tetraodontidae"
+],
+"facts": [
+[
+"Tetraodontidae",
+"I tetraodontidi sono una famiglia di pesci ossei d'acqua dolce e salata, appartenenti all'ordine Tetraodontiformes, conosciuti comunemente come pesci palla."
+],
+[
+"Tetraodontidae",
+"I pesci palla sono morfologicamente molto simili ai Diodontidae, comunemente noti come pesci istrice, i quali presentano grandi spine esterne sul corpo a differenza dei pesci palla che portano spine molto più sottili e generalmente nascoste che si possono osservare solo quando il pesce si gonfia a palla."
+],
+[
+"Tetraodontidae",
+"La maggior parte dei pesci palla è velenosa e alcuni sono addirittura tra i più velenosi vertebrati esistenti."
+],
+[
+"Tetraodontidae",
+"I pesci palla si cibano prevalentemente di molluschi, crostacei, meduse e polipi dei coralli, di cui spezzano i gusci o la struttura esoscheletrica con i loro 4 denti durissimi e potenti muscoli."
+]
+]
+},
+{
+"id": "Come fa il pesce arciere a catturare gli insetti?",
+"tipo": "vera",
+"voci": [
+"Toxotidae"
+],
+"facts": [
+[
+"Toxotidae",
+"Toxotidae è il nome di una famiglia di pesci ben più conosciuti con il nome volgare di Pesci arcieri: essa comprende un solo genere, a sua volta composto di 7 specie di pesci predatori."
+],
+[
+"Toxotidae",
+"Questi pesci sono diffusi nelle lagune e nelle zone costiere dell'Asia e dell'Australia."
+],
+[
+"Toxotidae",
+"Il nome scientifico della famiglia deriva dalla parola greca toxotes, arciere: nome dovuto alla particolare tecnica di caccia di questi pesci."
+],
+[
+"Toxotidae",
+"Sono pesci molto voraci, con carattere predatorio, che si nutrono esclusivamente di cibo vivo o comunque fresco."
+],
+[
+"Toxotidae",
+"Il nome di Pesce arciere deriva dalla capacità che hanno questi pesci di emettere dalla bocca un violento getto d'acqua per colpire gli insetti che sostano inconsapevolmente su foglie o rami vicini alla superficie dell'acqua."
+]
+]
+},
+{
+"id": "Perché il pesce pagliaccio vive negli anemoni?",
+"tipo": "vera",
+"voci": [
+"Amphiprioninae",
+"Amphiprion ocellaris"
+],
+"facts": [
+[
+"Amphiprioninae",
+"La sottofamiglia Amphiprioninae comprende un gruppo di pesci teleostei comunemente chiamati pesci pagliaccio o pesci anemone, e in passato amfiprioni."
+],
+[
+"Amphiprioninae",
+"Uno di questi pesci, Amphiprion ocellaris, è probabilmente uno dei pesci più conosciuti al mondo, grazie al film d'animazione Alla ricerca di Nemo che lo ritrae come protagonista."
+],
+[
+"Amphiprioninae",
+"Sono detti pesci pagliaccio per via delle loro livree estremamente colorate, tendenti al rosso-arancio e striate di bianco o azzurro, che ricordano i trucchi da clown."
+],
+[
+"Amphiprioninae",
+"L'appellativo di pagliacci è però anche usato per ricordare il goffo e buffo modo di nuotare."
+],
+[
+"Amphiprioninae",
+"Vengono altrimenti detti, anche se meno comunemente, pesci anemone per via del loro famoso rapporto di simbiosi mutualistica con una decina di specie di anemoni di mare."
+],
+[
+"Amphiprioninae",
+"I pesci pagliaccio sono lunghi dai 7 ai 15 centimetri e la lunghezza del corpo è fino a 2,5 volte maggiore rispetto all'altezza."
+],
+[
+"Amphiprioninae",
+"L'esatto meccanismo che consenta al pesce l'immunità alle punture è tuttora oggetto di dibattito."
+],
+[
+"Amphiprioninae",
+"L'esemplare femminile è quello che mantiene inalterata la formazione degli ormoni sessuali degli altri pesci: quando la sua presenza viene meno, il componente maschile più grande ne prende le veci."
+],
+[
+"Amphiprioninae",
+"La schiusa avviene nell'arco di una settimana o poco più, nelle ore immediatamente successive al tramonto o in orari notturni."
+],
+[
+"Amphiprion ocellaris",
+"Si tratta probabilmente di uno dei pesci più conosciuti al mondo, grazie al film d'animazione Alla ricerca di Nemo che lo ritrae come protagonista, ed è una specie, come tutti i pesci pagliaccio, nota per il suo rapporto di simbiosi con alcune specie di anemoni di mare."
+]
+]
+},
+{
+"id": "Come fanno i pesci a respirare sott'acqua?",
+"tipo": "vera",
+"voci": [
+"Branchia",
+"Pesce"
+],
+"facts": [
+[
+"Branchia",
+"La branchia è un organo di respirazione presente non solo in animali acquatici, ma anche in alcuni animali terrestri quali molluschi, anellidi e artropodi."
+],
+[
+"Branchia",
+"Nei pesci l'acqua entra dalla bocca ed esce dalle branchie attraverso aperture ai lati della testa, che nei pesci ossei, a differenza dei pesci cartilaginei, sono coperte da opercoli."
+],
+[
+"Branchia",
+"Da alcuni anni si sta cercando di realizzare una sorta di branchia artificiale, ovvero un sistema in grado di separare l'ossigeno dall'acqua e renderlo disponibile per la respirazione."
+],
+[
+"Branchia",
+"Questo sistema permetterebbe agli uomini di poter andare sott'acqua utilizzando un apparato che sostituisce le bombole permettendogli una autonomia teoricamente infinita."
+],
+[
+"Pesce",
+"I pesci sono un gruppo eterogeneo di organismi vertebrati fondamentalmente acquatici, coperti di scaglie e dotati di pinne, che respirano attraverso le branchie."
+],
+[
+"Pesce",
+"Gli osfronemidi addirittura presentano recettori del gusto sulle pinne ventrali, trasformate in sottili appendici mobili che il pesce usa tastando quel che ha intorno."
+],
+[
+"Pesce",
+"Quando il pesce assume acqua ricca di ossigeno attraverso la bocca la fa passare attraverso le branchie a livello delle quali avviene l'assunzione dell'ossigeno e l'eliminazione dell'anidride carbonica."
+],
+[
+"Pesce",
+"Quando questo avviene, i pesci che si affidano solo alla respirazione dell'ossigeno presente nell'acqua moriranno velocemente per asfissia, mentre quelli capaci di respirare aria possono sopravvivere per più tempo, in alcuni casi anche all'interno del fango."
+],
+[
+"Pesce",
+"La vescica natatoria nasce nel corso dell'evoluzione per permettere a determinati organismi, quali vertebrati teleostei, movimenti lungo una colonna d'acqua."
+],
+[
+"Pesce",
+"Poiché vivono sott'acqua, i pesci sono molto più difficili da studiare rispetto agli animali ed alle piante terrestri e le informazioni sulle popolazioni ittiche sono piuttosto carenti."
+]
+]
+},
+{
+"id": "Come fa la balena a filtrare il cibo?",
+"tipo": "vera",
+"voci": [
+"Mysticeti"
+],
+"facts": [
+[
+"Mysticeti",
+"I Misticeti sono un sottordine di Cetacei, rappresentato dalle balenottere, dalla megattera, dalla caperea, dalla balena grigia e dalle balene propriamente dette."
+],
+[
+"Mysticeti",
+"L'insieme dei fanoni costituisce un sistema per filtrare i minuscoli organismi zooplanctonici, il krill, che le balene ingeriscono in grandi quantità."
+],
+[
+"Mysticeti",
+"È opinione degli esperti che la culla dei Misticeti sia stato il Sud Pacifico occidentale, dove i fecondi depositi di zooplancton negli strati oligocenici e la presenza di fossili delle prime forme progenitrici suggeriscono una possibile evoluzione del fanone e un adattamento a un'alimentazione imperniata sull'uso di un filtro."
+],
+[
+"Mysticeti",
+"Le prime balene possedevano denti veri e propri, eredità dei loro antenati, al contrario dei fanoni presenti nelle specie odierne."
+],
+[
+"Mysticeti",
+"La specie oligocenica Aetiocetus cotylalveus è considerata un importante passaggio intermedio tra le balene dotate di denti e le balene dotate di fanoni."
+],
+[
+"Mysticeti",
+"Probabilmente queste balene non potevano ancora utilizzare l'ecolocazione, poiché in nessun fossile di questi animali è stata rinvenuta alcuna prova, conservata nei crani e nella regione dell'orecchio, che mostri gli adattamenti associati all'ecolocazione."
+]
+]
+},
+{
+"id": "Come fa il capodoglio a scendere così in profondità?",
+"tipo": "vera",
+"voci": [
+"Physeter macrocephalus"
+],
+"facts": [
+[
+"Physeter macrocephalus",
+"Il capodoglio o fisetere è il più grande di tutti gli Odontoceti e il più grande animale vivente munito di denti: misura infatti fino a 18 metri di lunghezza."
+],
+[
+"Physeter macrocephalus",
+"L'enorme testa e la forma caratteristica del capodoglio, così come il ruolo centrale che ricopre in Moby-Dick di Herman Melville, hanno consentito a molti di descriverlo come l'archetipo della balena."
+],
+[
+"Physeter macrocephalus",
+"Anche a causa di Melville il capodoglio viene associato comunemente con il Leviatano della Bibbia."
+],
+[
+"Physeter macrocephalus",
+"A causa della caccia intensiva le dimensioni dei capodogli sono diminuite drammaticamente, soprattutto perché i maschi più grandi venivano uccisi per primi e più intensamente, dal momento che erano più ricchi di spermaceti."
+],
+[
+"Physeter macrocephalus",
+"L'innalzamento della densità specifica genera una spinta verso il basso e consente al capodoglio di inabissarsi senza sforzo."
+],
+[
+"Physeter macrocephalus",
+"Ora solamente le forze idrodinamiche mantengono il capodoglio in profondità, prima che riemerga senza sforzo."
+],
+[
+"Physeter macrocephalus",
+"I capodogli, insieme agli iperodonti e agli elefanti marini, sono i mammiferi che si immergono più in profondità al mondo."
+],
+[
+"Physeter macrocephalus",
+"Quasi tutto ciò che conosciamo sui calamari di acque profonde è stato ricavato dagli esemplari trovati negli stomaci dei capodogli catturati."
+],
+[
+"Physeter macrocephalus",
+"Nonostante i capodogli siano ben adattati per immergersi, immersioni ripetute a grandi profondità provocano effetti a lungo termine sulle balene."
+],
+[
+"Physeter macrocephalus",
+"A causa delle grandi profondità delle loro immersioni, i capodogli a volte annegano quando rimangono intrappolati nei cavi telefonici transoceanici."
+]
+]
+},
+{
+"id": "Perché le tartarughe marine tornano sulla spiaggia?",
+"tipo": "vera",
+"voci": [
+"Caretta caretta"
+],
+"facts": [
+[
+"Caretta caretta",
+"La tartaruga comune o tartaruga caretta (Caretta caretta ) è la tartaruga marina più comune del mar Mediterraneo."
+],
+[
+"Caretta caretta",
+"Fortemente minacciata in tutto il bacino del Mediterraneo, la specie è diffusa in molti mari del mondo: oltre che negli oceani Atlantico, Indiano e Pacifico, si può trovare nel mar Nero."
+],
+[
+"Caretta caretta",
+"Le tartarughe marine sono animali che si sono adattati alla vita acquatica grazie alla forma allungata del corpo ricoperto da un robusto guscio ed alla presenza di 4 zampe al posto delle pinne come un comune animale marino."
+],
+[
+"Caretta caretta",
+"I maschi si distinguono dalle femmine per la lunga coda che si sviluppa con il raggiungimento della maturità sessuale, che avviene intorno ai 13 anni."
+],
+[
+"Caretta caretta",
+"Di Caretta caretta, come della maggior parte delle tartarughe marine, si conosce ancora molto poco."
+],
+[
+"Caretta caretta",
+"Trascorrono la maggior parte della loro vita in mare profondo, tornando di tanto in tanto in superficie per respirare."
+],
+[
+"Caretta caretta",
+"Alcuni studi hanno dimostrato che le piccole appena nate sono capaci di immagazzinare le coordinate geomagnetiche del nido ed altre caratteristiche ambientali che consentono un imprinting della zona di origine."
+],
+[
+"Caretta caretta",
+"Un grave problema è quindi la presenza di cellulari allo schiudersi delle uova, che potrebbero modificare la percezione della tartarughe appena nate."
+],
+[
+"Caretta caretta",
+"Quindi le ricoprono con cura, per garantire una temperatura d'incubazione costante e per nascondere la loro presenza ai predatori."
+],
+[
+"Caretta caretta",
+"Usciti dal guscio impiegano dai due ai sette giorni per scavare lo strato di sabbia che sormonta il nido e raggiungere la superficie e quindi, in genere col calare della sera, dirigersi verso il mare."
+]
+]
+},
+{
+"id": "Perché i serpenti cambiano pelle?",
+"tipo": "vera",
+"voci": [
+"Serpentes",
+"Muta (biologia)"
+],
+"facts": [
+[
+"Serpentes",
+"I Serpenti sono indicati comunemente come i rettili squamati appartenenti al sottordine Serpentes."
+],
+[
+"Serpentes",
+"La filogenesi dei serpenti è collegata strettamente a quella delle lucertole, nome comune dei rettili appartenenti al sottordine Sauria, con cui costituiscono l'ordine Squamata."
+],
+[
+"Serpentes",
+"Nelle zone temperate quando arriva l'inverno i serpenti, inadatti a vivere in un clima freddo, si abbandonano a una sorta di coma letargico fino alla fine della stagione fredda."
+],
+[
+"Serpentes",
+"Secondo un'analisi statistica di ScienceAlert del 28 febbraio 2018, dal titolo \"Deadliest creatures worldwide by annual number of human deaths as of 2018\", i serpenti sono tra gli animali che ogni anno provocano maggiori morti umane."
+],
+[
+"Serpentes",
+"Precisamente i serpenti si trovano al terzo posto, dopo le zanzare e gli stessi esseri umani, e a seguire i cani al quarto posto."
+],
+[
+"Serpentes",
+"Per l'uomo quindi il pericolo maggiore che deriva dai serpenti non è quello di essere mangiati, ma di essere morsi, perché alcune specie sono velenose: la diversa composizione del veleno può comportare vari sintomi per ogni morso."
+],
+[
+"Muta",
+"La muta per i serpenti avviene ad intervalli regolari, da poche settimane ad alcuni mesi: per poter crescere, i serpenti cambiano tutta la loro pelle, quasi sempre in un solo colpo."
+],
+[
+"Muta",
+"L'esempio più familiare di muta in tali rettili è quando i serpenti \"cambiano pelle\"."
+],
+[
+"Muta",
+"Questo di solito si ottiene strofinando la testa del serpente contro un oggetto duro, come una roccia o un pezzo di legno, provocando la spaccatura della pelle già tesa."
+],
+[
+"Muta",
+"La pelle del serpente viene spesso lasciata in un unico pezzo dopo il processo di muta, compresa la brille scartata, in modo che la muta sia vitale per mantenere la qualità della vista dell'animale."
+]
+]
+},
+{
+"id": "Perché la lucertola perde la coda?",
+"tipo": "vera",
+"voci": [
+"Autotomia",
+"Podarcis muralis"
+],
+"facts": [
+[
+"Autotomia",
+"L'autotomìa è la capacità di alcuni animali di perdere una parte del corpo o di automutilarsi."
+],
+[
+"Autotomia",
+"Praticano l'autotomia le lucertole con la coda, gli insetti con le zampe, alcuni granchi con le chele."
+],
+[
+"Autotomia",
+"L'autotomia immediata si verifica quando l'arto si distacca subito."
+],
+[
+"Autotomia",
+"L'autotomia differita si verifica quando l'arto si distacca alcune ore, o alcuni giorni, dopo avere subito l'eccitazione."
+],
+[
+"Autotomia",
+"Le sue conseguenze sono quasi sempre importanti per le forme adulte, molto più gravi per quelle preimmaginali, particolarmente se il fenomeno avviene poco prima di una muta."
+],
+[
+"Podarcis muralis",
+"La lucertola muraiola, nota anche come lucertola dei muri, lucertola delle muraglie, lucertola murale o semplicemente muraiola, è un rettile appartenente alla famiglia Lacertidae."
+],
+[
+"Podarcis muralis",
+"Si distingue dalla lucertola campestre per l'assenza delle livrea color verde cianuro caratteristica di quest'ultima."
+],
+[
+"Podarcis muralis",
+"Le lucertole hanno la particolarità di poter perdere la coda se questa viene afferrata da un eventuale predatore; tale parte del corpo può in seguito riformarsi, crescendo fino a 2 mm al giorno."
+]
+]
+},
+{
+"id": "Come fa il pavone a fare colpo?",
+"tipo": "vera",
+"voci": [
+"Pavo cristatus"
+],
+"facts": [
+[
+"Pavo cristatus",
+"Il pavone reale o pavone blu, anche noto come pavone indiano, è un uccello appartenente alla famiglia dei Fasianidi."
+],
+[
+"Pavo cristatus",
+"Originario delle foreste dell'India, era già noto all'antica Grecia."
+],
+[
+"Pavo cristatus",
+"I Romani lo allevavano sia per la sua bellezza che per la prelibatezza di carni e uova."
+],
+[
+"Pavo cristatus",
+"La livrea di questi uccelli è uno dei casi più rappresentativi di dimorfismo sessuale: la testa e il collo del maschio sono ricoperte di piume blu elettrico dai riflessi metallici."
+],
+[
+"Pavo cristatus",
+"La zona intorno all'occhio è nuda, con pelle bianca interrotta da una striscia nera."
+],
+[
+"Pavo cristatus",
+"Nella mitologia greca e in quella romana, il pavone era simbolo della dea Giunone/Era, a causa del mito di Argo: il piumaggio della coda del pavone maschio deriverebbe dal gigante Argo Panoptes, un essere dotato di cento occhi."
+],
+[
+"Pavo cristatus",
+"Secondo la tradizione più antica, che arrivò in Europa dall'India, il pavone, con gli occhi e il colore della sua splendida coda, evoca il cielo stellato e quindi il luogo che accoglie il defunto nella sua apoteosi."
+],
+[
+"Pavo cristatus",
+"Quando poi si trovano due pavoni affrontati con al centro un cantharos o una croce, essi simboleggiano anche più chiaramente le anime dei defunti, che non abbandonano mai la fonte sacra della vita."
+],
+[
+"Pavo cristatus",
+"In base alla credenza secondo la quale il pavone perde ogni anno in autunno le penne che rinascono in primavera, l'animale può essere anche simbolo della rinascita spirituale e quindi della resurrezione."
+],
+[
+"Pavo cristatus",
+"Quando è raffigurato con la coda abbassata e chiusa, il pavone, oltre a significati anzidetti, rappresenta anche l'umiltà, ricordando chi, non dando importanza all'esteriorità, vuole dedicare la propria vita a ciò che veramente ha un valore eterno."
+]
+]
+},
+{
+"id": "Come fa il falco pellegrino a raggiungere quella velocità?",
+"tipo": "vera",
+"voci": [
+"Falco peregrinus"
+],
+"facts": [
+[
+"Falco peregrinus",
+"Il falco pellegrino è un uccello rapace della famiglia dei Falconidi diffuso quasi in tutto il mondo:."
+],
+[
+"Falco peregrinus",
+"Nel nome scientifico la parola peregrinus fa riferimento alla colorazione scura delle penne del capo, che ricordano un cappuccio nero simile a quello che erano soliti indossare i pellegrini."
+],
+[
+"Falco peregrinus",
+"Il falco pellegrino è noto per l'elevata velocità."
+],
+[
+"Falco peregrinus",
+"Il peso varia quindi dai 439- dei maschi, ai 750- delle femmine."
+],
+[
+"Falco peregrinus",
+"La punta del becco ha un intaglio, risultato di un adattamento biologico, che permette al falco di uccidere le prede spezzando loro le vertebre cervicali del collo."
+],
+[
+"Falco peregrinus",
+"Al contrario, nella picchiata, il falco pellegrino è imbattibile."
+],
+[
+"Falco peregrinus",
+"Mebs ha cronometrato più volte un esemplare, lanciatosi dal campanile della cattedrale di Colonia, a velocità fra i 252 e i 324 chilometri all'ora."
+],
+[
+"Falco peregrinus",
+"Hangte, nel 1968, ha potuto calcolare che la velocità critica del falco pellegrino è da collocarsi fra i 368 e i 384 chilometri all'ora."
+],
+[
+"Falco peregrinus",
+"Quindi la cattura deve sempre avvenire in spazi aperti, evitando il rischio di colpi con rami e perfino fogliame."
+],
+[
+"Falco peregrinus",
+"La cattura vera e propria avviene con la cosiddetta \"stoccata\", un colpo sferrato con entrambi gli artigli, che dovrebbe tramortire, sbilanciare, o ferire la preda, che cade a terra, dove viene uccisa con il potente becco."
+]
+]
+},
+{
+"id": "Perché il cammello ha le gobbe?",
+"tipo": "vera",
+"voci": [
+"Camelus",
+"Camelus bactrianus",
+"Camelus dromedarius"
+],
+"facts": [
+[
+"Camelus",
+"Camelus è un genere di mammiferi artiodattili della famiglia dei Camelidi, che comprende gli animali comunemente conosciuti come cammelli."
+],
+[
+"Camelus",
+"Le gobbe conferiscono a questi animali la loro proverbiale capacità di resistere senza bere per lunghi periodi."
+],
+[
+"Camelus",
+"Dal 2004 è riconoscono lo status di specie al cammello selvatico, che vive allo stato brado nel deserto di Gobi."
+],
+[
+"Camelus bactrianus",
+"Il cammello è un mammifero della famiglia dei Camelidi."
+],
+[
+"Camelus bactrianus",
+"Cammello è comunemente utilizzato per identificare entrambe le specie del genere Camelus, ovvero anche per il dromedario; in tal caso vengono distinti come \"cammello a due gobbe\" e \"cammello a una gobba\"."
+],
+[
+"Camelus bactrianus",
+"Tali appendici sono depositi di grasso, utile come riserva nei periodi di scarsità di cibo; esse, rispetto al dromedario, presentano inoltre la caratteristica di afflosciarsi lateralmente quando sono vuote, invece di ridursi semplicemente di volume."
+],
+[
+"Camelus bactrianus",
+"Il nome scientifico gli fu dato da Carl von Linné nel 1758 perché lo riteneva originario della Battriana, una regione fra l'Afghanistan e l'Uzbekistan."
+],
+[
+"Camelus bactrianus",
+"A differenza degli altri mammiferi, il plasma del cammello può resistere a elevati sbalzi di pressione osmotica, pertanto anche un'elevata emoconcentrazione non manda il cammello in ipertermia."
+],
+[
+"Camelus bactrianus",
+"Il suo volume plasmatico resta costante anche durante la grave disidratazione; questo poiché i liquidi persi vengono sottratti dai liquidi interstiziali e da quelli intracellulari."
+],
+[
+"Camelus dromedarius",
+"Essi fanno infatti aumentare la pressione osmotica delle cellule dell'animale, impedendo l'evaporazione dei liquidi organici e consentendo quindi una sopravvivenza supplementare di 4-5 giorni del dromedario."
+]
+]
+},
+{
+"id": "Perché gli orsi vanno in letargo?",
+"tipo": "vera",
+"voci": [
+"Ibernazione",
+"Ursus arctos"
+],
+"facts": [
+[
+"Ibernazione",
+"Può essere intesa come letargo negli animali o anche come ipotermia preventiva in medicina, anche se non si raggiungono mai temperature inferiori a pochi gradi sopra lo zero."
+],
+[
+"Ibernazione",
+"Il letargo è un comportamento caratteristico di alcuni mammiferi e rettili che durante la stagione fredda riducono le proprie funzioni vitali e rimangono in stato di quiescenza."
+],
+[
+"Ibernazione",
+"Ricorrono alla quiescenza diversi tipi di invertebrati, ma anche anfibi, rettili e mammiferi come l'orso bruno, il tasso, la marmotta, in special modo in inverno nelle regioni fredde o temperate."
+],
+[
+"Ibernazione",
+"Fra gli animali che vanno in letargo ricordiamo gli orsi, i procioni, i gliridi, i pipistrelli, le tartarughe di terra del genere Testudo e altri rettili."
+],
+[
+"Ibernazione",
+"Durante la fase letargica, la temperatura corporea dell'animale si abbassa, di poco in alcune specie fino a raggiungere anche i -2 °C in altre specie."
+],
+[
+"Ursus arctos",
+"Gli orsi bruni adulti non hanno timore di scontrarsi con altri predatori carnivori: possono competere da soli con branchi di lupi e grandi felini, scacciandoli spesso dalle prede che questi ultimi hanno ucciso, perché hanno forza e dimensioni tali da non essere predati."
+],
+[
+"Ursus arctos",
+"Sempre perseguitato dalla caccia, l'orso bruno ebbe la sua prima tutela nel 1923 grazie alla istituzione del Parco nazionale d'Abruzzo nel cui territorio, ben più piccolo dell'attuale, la caccia all'orso era vietata."
+],
+[
+"Ursus arctos",
+"Presso il comune di Spormaggiore nella provincia di Trento, si trova un parco faunistico che permette ai visitatori di osservare da vicino tre esemplari di orsi, oltre che altri animali autoctoni.."
+],
+[
+"Ursus arctos",
+"Non sappiamo perché l'orso delle caverne si estinse."
+],
+[
+"Ursus arctos",
+"Localmente, in alcune aree della Russia e dell'Alaska, gli orsi bruni si nutrono soprattutto di salmoni carichi di uova e questa nutrizione e l'abbondanza di questo cibo permettono agli orsi di queste aree di raggiungere dimensioni enormi."
+]
+]
+},
+{
+"id": "Perché le puzzole puzzano?",
+"tipo": "vera",
+"voci": [
+"Mustela putorius",
+"Mephitidae"
+],
+"facts": [
+[
+"Mustela putorius",
+"La puzzola, nota anche come puzzola comune, nero o puzzola della foresta, furetto europeo, o furetto selvaggio, è un mammifero carnivoro della famiglia dei Mustelidi."
+],
+[
+"Mustela putorius",
+"La puzzola europea è diffusa in tutta l'Europa, a nord fino alla Svezia meridionale e alla Finlandia meridionale: manca invece sul versante adriatico della Croazia e in Grecia, mentre la si trova, seppure sia ivi assai rara, in Gran Bretagna."
+],
+[
+"Mustela putorius",
+"Il corpo ha forma cilindrica ed è allungato e affusolato, in contrasto con le zampe corte e tozze: quando l'animale corre, compie ampie falcate piegandosi come un bruco, acquistando una velocità del tutto inaspettata."
+],
+[
+"Mustela putorius",
+"Tale liquido non ha scopo difensivo come spesso si è pensato, quanto piuttosto una funzione territoriale, in quanto le puzzole prese in cattività non emanano quasi del tutto l'odore molesto."
+],
+[
+"Mustela putorius",
+"In tal modo le puzzole hanno ragione anche di animali di dimensioni assai maggiori, come i grossi conigli."
+],
+[
+"Mustela putorius",
+"Del tutto infondata è la credenza secondo cui la puzzola sia immune al veleno delle vipere, che è solita cacciare."
+],
+[
+"Mephitidae",
+"Quando visita un alveare, la moffetta inizia a grattarne l'ingresso e divora le api guardiane che escono fuori a indagare."
+],
+[
+"Mephitidae",
+"Aprono gli occhi verso le tre settimane e vengono svezzate a due mesi, ma generalmente rimangono con la madre fino a quando non sono in grado di riprodursi a loro volta, intorno a un anno di età."
+],
+[
+"Mephitidae",
+"L'esplosione della rabbia avviene quando i movimenti delle moffette sono più estesi, cioè nella stagione autunnale e in quella estiva."
+],
+[
+"Mephitidae",
+"La trasmissione della malattia, tra moffette, può avvenire durante l'inverno quando condividono la stessa tana, quando i territori si sovrappongono e anche durante le aggressioni compiute dai maschi nei riguardi delle femmine e dei loro piccoli."
+]
+]
+},
+{
+"id": "Perché i cani hanno un fiuto così fine?",
+"tipo": "vera",
+"voci": [
+"Canis lupus familiaris"
+],
+"facts": [
+[
+"Canis lupus familiaris",
+"Il cane è un mammifero appartenente all'ordine Carnivora, della famiglia dei canidi."
+],
+[
+"Canis lupus familiaris",
+"Si tratta di un canino di taglia da piccola a grande, dotato di una plasticità fenotipica molto variabile."
+],
+[
+"Canis lupus familiaris",
+"Nel 2001 la popolazione stimata di cani era di 400 milioni."
+],
+[
+"Canis lupus familiaris",
+"Ha un ciclo estrale che si ripete due volte l'anno: questa caratteristica è dovuta in parte alla selezione effettuata nei secoli dall'uomo, in parte alla selezione naturale."
+],
+[
+"Canis lupus familiaris",
+"L'esposizione diretta al sole sarebbe da evitare, in quanto il folto mantello, sia a pelo lungo che corto, è progettato per resistere alle gelate invernali, ma non permette la dispersione diretta del calore attraverso la pelle."
+],
+[
+"Canis lupus familiaris",
+"Dopo le cinque settimane possono essere avviati allo svezzamento, nel quale deve essere sostituito gradualmente il latte materno con della carne, fino ad arrivare al completamento del secondo mese, che sancisce la fine di questo processo."
+],
+[
+"Canis lupus familiaris",
+"Dalla nascita fino al terzo mese di vita, i pasti regrediscono da 6 a 3 al giorno, così da assumere un’alimentazione da cane adulto."
+],
+[
+"Canis lupus familiaris",
+"Il cane ha un senso dell'olfatto molto sviluppato; la corteccia olfattiva ha un ruolo predominante nel cervello del cane, analogamente a quanto avviene per la corteccia visiva dell'uomo."
+],
+[
+"Canis lupus familiaris",
+"Ciò perché questi soggetti emetterebbero sostanze volatili, individuate dal fiuto del cane, che sono possibili indicatori della patologia sin dalle prime fasi di sviluppo della stessa."
+],
+[
+"Canis lupus familiaris",
+"Un cane può vivere fino a quindici anni, quindi fare una buona scelta è essenziale per un futuro padrone/amico di un cane."
+]
+]
+},
+{
+"id": "Come fa l'ornitorinco a trovare le prede?",
+"tipo": "vera",
+"voci": [
+"Ornithorhynchus anatinus"
+],
+"facts": [
+[
+"Ornithorhynchus anatinus",
+"Lornitorinco, detto anche platipo, è un piccolo mammifero semi-acquatico endemico della parte orientale dell'Australia."
+],
+[
+"Ornithorhynchus anatinus",
+"È l'unico rappresentante della sua famiglia e del suo genere, sebbene siano stati trovati alcuni parenti fossili, alcuni dei quali anche nel genere Ornithorhynchus."
+],
+[
+"Ornithorhynchus anatinus",
+"Il nome scientifico del genere è composto da due parole greche: òrnis, che significa \"uccello\", e rhýnchos, che significa \"muso\"."
+],
+[
+"Ornithorhynchus anatinus",
+"Comunque l'apertura esterna dell'orecchio si trova ancora alla base della mandibola."
+],
+[
+"Ornithorhynchus anatinus",
+"L'assenza dello sperone cavo nella femmina di ornitorinco, tuttavia, non consente di affermare con assoluta certezza che l'uso dello sperone cavo sia esclusivamente finalizzato alla difesa."
+],
+[
+"Ornithorhynchus anatinus",
+"Tiene gli occhi completamente chiusi quando nuota, affidandosi interamente agli altri sensi."
+],
+[
+"Ornithorhynchus anatinus",
+"Quando nuota si spinge pagaiando con le zampe anteriori."
+],
+[
+"Ornithorhynchus anatinus",
+"Si ciba di vermi e larve di insetti, gamberi d'acqua dolce che trova scavando nel letto del fiume con il muso o che cattura nuotando, e all'occasione anche piccoli mammiferi."
+],
+[
+"Ornithorhynchus anatinus",
+"Il suo becco molto sensibile gli consente di cacciare il cibo senza dover usare la vista."
+],
+[
+"Ornithorhynchus anatinus",
+"È uno dei pochi mammiferi di cui si sa che possiedano un senso di elettrolocazione: localizza la sua preda in parte rilevando la sua elettricità corporea."
+]
+]
+},
+{
+"id": "Perché il canguro ha il marsupio?",
+"tipo": "vera",
+"voci": [
+"Macropodidae"
+],
+"facts": [
+[
+"Macropodidae",
+"Canguro è un nome comune con cui si indicano alcune delle circa 60 specie della famiglia dei macropodidi."
+],
+[
+"Macropodidae",
+"Le più comuni sono il canguro rosso e il canguro grigio."
+],
+[
+"Macropodidae",
+"Non si tenne però conto che in Australia esistevano moltissime tribù diverse e lo stesso valeva per le sottospecie di canguri e wallaby."
+],
+[
+"Macropodidae",
+"In realtà alla fine si scoprì che Cook non era caduto in errore: il termine veniva effettivamente utilizzato da alcune tribù locali per identificare la sottospecie del canguro grigio."
+],
+[
+"Macropodidae",
+"Le dimensioni sono molto variabili: la specie più piccola di canguro lepre può pesare 1 kg, mentre le più grandi del genere Macropus possono superare i 90 kg."
+],
+[
+"Macropodidae",
+"Sono pericolosi per i raccolti e per tal motivo il governo federale australiano consente ogni anno l'uccisione di un milione di capi."
+],
+[
+"Macropodidae",
+"Alcune specie presentano il fenomeno della nascita ritardata: la femmina subito dopo il parto concepisce di nuovo, ma l'embrione rimane quiescente, senza svilupparsi, fino a quando il primo nato lascia il marsupio, a meno che non muoia prima."
+],
+[
+"Macropodidae",
+"Questo sistema permette l'immediata sostituzione dei cuccioli morti prematuramente."
+],
+[
+"Macropodidae",
+"Quando il piccolo nasce pesa soltanto un grammo ed è lungo non più di 2 centimetri."
+]
+]
+},
+{
+"id": "Come fa la venere acchiappamosche a chiudersi?",
+"tipo": "vera",
+"voci": [
+"Dionaea muscipula"
+],
+"facts": [
+[
+"Dionaea muscipula",
+"La dionea o venere acchiappamosche è una pianta carnivora appartenente alla famiglia delle Droseracee."
+],
+[
+"Dionaea muscipula",
+"Grazie alla sua capacità di compiere rapidi movimenti tigmonastici e alla forma delle foglie, che ricordano una bocca piena di denti acuminati, è col tempo divenuta la pianta carnivora per antonomasia."
+],
+[
+"Dionaea muscipula",
+"Questa pianta misura fra i 10 e i 14 centimetri quando è adulta."
+],
+[
+"Dionaea muscipula",
+"Per questo motivo si consiglia di non somministrare prede morte poiché queste non verrebbero riconosciute e costituirebbero esclusivamente uno stress per la pianta."
+],
+[
+"Dionaea muscipula",
+"Il loro numero è variabile, da uno a quindici, sbocciano in giugno."
+],
+[
+"Dionaea muscipula",
+"La pianta è sessualmente matura quando raggiunge i quattro o cinque anni di età."
+],
+[
+"Dionaea muscipula",
+"È quindi consigliato recidere lo stelo fiorale se la pianta è ancora giovane, finché la \"rosetta\" non raggiunge un diametro di almeno 15–20 cm."
+],
+[
+"Dionaea muscipula",
+"Durante questo periodo molte foglie anneriscono e solitamente le trappole cessano di chiudersi, ma rimane inalterata l'attività radicale."
+],
+[
+"Dionaea muscipula",
+"La pianta deve essere rinvasata quando sono visibili le radici che escono dai fori del vaso o quando la torba che ne costituisce il substrato inizia a dare segnali di marcescenza."
+],
+[
+"Dionaea muscipula",
+"D. muscipula \"Akai Ryu\": la pianta ha un colore rosso scuro poiché ha assorbito, per molte ore di seguito, luminosità e radiazione solare; ciò comporta un maggior rinforzo della pianta e maggior potenza di scatto delle trappole."
+]
+]
+},
+{
+"id": "Perché le ortiche pungono?",
+"tipo": "vera",
+"voci": [
+"Urtica dioica",
+"Urtica"
+],
+"facts": [
+[
+"Urtica dioica",
+"L'ortica comune è una pianta erbacea perenne dioica, nativa dell'Europa, dell'Asia e del Nord Africa."
+],
+[
+"Urtica dioica",
+"Possiede peli che, quando si rompono, rilasciano un fluido che causa bruciore e prurito."
+],
+[
+"Urtica dioica",
+"L'ortica è una pianta erbacea perenne, decidua, alta tra i 30 e i 250 centimetri."
+],
+[
+"Urtica dioica",
+"La pianta si diffonde anche grazie al vigoroso rizoma strisciante, cavo e molto ramificato, da cui nascono nuove piante."
+],
+[
+"Urtica dioica",
+"L'esatta formulazione non è stata completamente studiata, a causa della difficoltà di estrarre le sostanze chimiche dai peli."
+],
+[
+"Urtica dioica",
+"L'ortica ospita almeno un centinaio di insetti, ad esempio il miride Liocoris tripustulatus e la trioza dell'ortica."
+],
+[
+"Urtica dioica",
+"Le foglie sono alimento dei bruchi delle farfalle Occhio di pavone e Vanessa dell'ortica."
+],
+[
+"Urtica dioica",
+"L'ortica è stata classificata nel 1753 da Linneo nel suo Species Plantarum."
+]
+]
+},
+{
+"id": "Perché il vischio cresce sugli alberi?",
+"tipo": "vera",
+"voci": [
+"Viscum album"
+],
+"facts": [
+[
+"Viscum album",
+"Il vischio è una pianta cespugliosa che appartiene alla famiglia delle Santalacee."
+],
+[
+"Viscum album",
+"È una sempreverde, epifita, emiparassita di numerosi alberi ospiti, in particolare conifere e alcune latifoglie."
+],
+[
+"Viscum album",
+"Se ne può notare la presenza specialmente nei boschi caduchi in inverno, quando i suoi cespugli cresciuti sui tronchi e sui rami sono più evidenti grazie all'assenza di foglie della pianta ospite."
+],
+[
+"Viscum album",
+"Il vischio ha fusti lunghi 30-100 centimetri con ramificazioni dicotomiche."
+],
+[
+"Viscum album",
+"I frutti sono bacche sferiche o ovoidi, bianche o giallastre translucide, contenenti semi di 5–6 mm, appiattiti sui lati e immersi in una polpa gelatinosa e vischiosa."
+],
+[
+"Viscum album",
+"La foglia verde del vischio indica la presenza di clorofilla, quindi questa pianta è in grado di compiere la fotosintesi."
+],
+[
+"Viscum album",
+"Inoltre, la possibilità di condurre studi di controllo randomizzati in doppio cieco con estratti di vischio è limitata a causa di reazioni allergiche osservati sulla pelle dopo le iniezioni sottocutanee."
+]
+]
+},
+{
+"id": "Perché i fagioli arricchiscono il terreno?",
+"tipo": "vera",
+"voci": [
+"Fabaceae"
+],
+"facts": [
+[
+"Fabaceae",
+"Ne fanno parte, tra le altre, il fagiolo, il pisello, la fava, il lupino, il cece, il caiano, l'arachide, la soia (Glycine max Merr.), la lenticchia, la cicerchia e alberi come la mimosa, l'albero di giuda, la robinia o acacia, il carrubo, il tamarindo, la grenadilla, il maggiociondolo."
+],
+[
+"Fabaceae",
+"Altra caratteristica comune a molte delle leguminose è la presenza sulle radici di un batterio, Rhizobium leguminosarum, che è in grado di fissare l'azoto atmosferico, rendendo la loro presenza fondamentale per la sostenibilità degli agro-ecosistemi."
+],
+[
+"Fabaceae",
+"Tale proprietà è infatti utilizzata in agricoltura per effettuare la rotazione delle colture erbacee concimando così il terreno."
+],
+[
+"Fabaceae",
+"Le Fabacee hanno una ampia distribuzione cosmopolita estesa a tutti i continenti fino alle terre più isolate, come la Groenlandia e le isole del Pacifico, con capacità di adattamento agli habitat più disparati."
+]
+]
+},
+{
+"id": "Come si forma il tartufo?",
+"tipo": "vera",
+"voci": [
+"Tuber (micologia)",
+"Tuber magnatum"
+],
+"facts": [
+[
+"Tuber magnatum",
+"Tuber magnatum è un fungo ascomicete commestibile noto comunemente come tartufo bianco."
+],
+[
+"Tuber magnatum",
+"Il tartufo bianco è molto diffuso nell'area di Alba, dove si svolge annualmente la più antica Fiera del Tartufo bianco promossa da Giacomo Morra."
+],
+[
+"Tuber magnatum",
+"Poco lontano dalla cittadina piemontese, precisamente nel Castello di Grinzane Cavour, ogni anno si tiene l'Asta Mondiale del Tartufo bianco d'Alba."
+],
+[
+"Tuber magnatum",
+"Comunque tutto il Basso Piemonte, vale a dire Langhe, Roero, Tortonese, Monferrato e Monregalese, è ricco di tartufi bianchi."
+],
+[
+"Tuber magnatum",
+"In Toscana rinomato è il Tartufo bianco delle Colline Sanminiatesi che da circa 40 anni celebra in novembre la sua Fiera Nazionale."
+],
+[
+"Tuber magnatum",
+"Utilizzando piantine con radici micorrizate, una coltivazione sperimentale in Nuova Aquitania ha dato risultati promettenti."
+]
+]
+},
+{
+"id": "Perché la frutta matura?",
+"tipo": "vera",
+"voci": [
+"Etilene",
+"Frutto"
+],
+"facts": [
+[
+"Etilene",
+"La reattività dell'etilene e di tutti gli alcheni si esplica principalmente attraverso la reazione di addizione al doppio legame e la sua conversione in due legami semplici; tale reazione è esotermica ed è accompagnata quindi da uno sviluppo di calore."
+],
+[
+"Etilene",
+"Va tenuto ben lontano da scintille o altre fonti di ignizione, occorre avere inoltre cura di evitare scariche dovute all'accumulo di elettricità statica."
+],
+[
+"Etilene",
+"L'etilene trova uso anche per completare la maturazione dei frutti acerbi di alcune piante."
+],
+[
+"Etilene",
+"Provoca la maturazione dei frutti, lo sviluppo dei germogli, la caduta delle foglie in autunno e la morte di parti della pianta."
+],
+[
+"Etilene",
+"Lo scopo biologico si suppone essere il superamento di ostacoli, l'etilene si forma durante l'intera crescita e si accumula a monte degli ostacoli stimolando l'ispessimento e aumentando quindi la forza espressa dalla punta della radice."
+],
+[
+"Etilene",
+"La seconda funzione dell'etilene riguarda i diversi processi legati all'invecchiamento della pianta, tra cui la maturazione dei frutti, lo sviluppo dei germogli, la caduta delle foglie e la morte di parti della pianta."
+],
+[
+"Etilene",
+"Per queste funzioni è essenziale l'effetto di crescita esponenziale dell'etilene disponibile, da cui si deduce che la sintesi dell'etilene è un processo auto-catalitico che consente, per esempio, a tutti i frutti della pianta di maturare contemporaneamente."
+],
+[
+"Etilene",
+"Questo effetto è sfruttato in agricoltura per riattivare in un secondo tempo i processi metabolici e quindi far completare la maturazione di frutti raccolti acerbi."
+],
+[
+"Etilene",
+"Spesso i pomodori vengono raccolti non ancora maturi, trasportati e solo a destinazione fatti maturare con l'aiuto dell'etilene o anche mettendoli a contatto con frutti già maturi che, liberando etilene, ne completano la maturazione."
+],
+[
+"Frutto",
+"I frutti aggregati sono quindi considerati un unico frutto dal momento che derivano dal gineceo di un solo fiore."
+]
+]
+},
+{
+"id": "Come nasce un'oasi?",
+"tipo": "vera",
+"voci": [
+"Oasi"
+],
+"facts": [
+[
+"Oasi",
+"In geografia, un'oasi è un'area di vegetazione isolata in un deserto, che di solito circonda una sorgente o una simile fonte d'acqua naturale."
+],
+[
+"Oasi",
+"La parola, attestata già nell'Antico Regno, in origine era un toponimo che designava una specifica località, sembra nell'attuale oasi di Dakhla, e probabilmente era un termine della lingua locale."
+],
+[
+"Oasi",
+"Per ottenere una varietà di prodotti vegetali quali datteri, fichi, olive, pesche e albicocche, l'acqua disponibile deve essere utilizzata in modo accorto."
+],
+[
+"Oasi",
+"La coltivazione avviene quindi in strati altimetrici dei quali il primo e più importante è costituito dalle palme da datteri, piante a elevato sviluppo verticale che forniscono l'ombreggiatura per alberi più bassi come quelli da frutta."
+],
+[
+"Oasi",
+"A loro volta questi possono fornire un ambiente adeguato alla coltivazione di verdure ed eventualmente, se le condizioni lo consentono, di cereali."
+],
+[
+"Oasi",
+"Questo sistema minimizza la dispersione idrica dovuta all'esposizione al sole diretto e quindi consente un utilizzo efficiente dell'acqua disponibile."
+],
+[
+"Oasi",
+"Quindi in molti casi il controllo militare o politico di un'oasi può significare il controllo di un particolare commercio o di una rotta commerciale."
+]
+]
+},
+{
+"id": "Come si forma un delta di un fiume?",
+"tipo": "vera",
+"voci": [
+"Delta fluviale"
+],
+"facts": [
+[
+"Delta fluviale",
+"Un delta fluviale, o semplicemente delta, è un accumulo di sedimenti, o corpo sedimentario, che si forma in un'area di foce dove un corso d'acqua convoglia sedimenti terrigeni in un bacino con una massa d'acqua relativamente stazionaria."
+],
+[
+"Delta fluviale",
+"In base al tipo di bacino, si può avere quindi un delta marino o un delta lacustre."
+],
+[
+"Delta fluviale",
+"L'immagine riportata è una sezione geologica ideale in senso longitudinale di un edificio deltizio."
+],
+[
+"Delta fluviale",
+"La parte emersa del delta si definisce piana deltizia, spesso in continuità con una pianura alluvionale, ed è caratterizzata da fenomeni e morfologie simili a quelli alluvionali e dai sedimenti più grossolani."
+],
+[
+"Delta fluviale",
+"La fronte deltizia si trova in condizioni sia subaeree che subacquee, a seconda delle fluttuazioni del livello del mare."
+],
+[
+"Delta fluviale",
+"Un delta marino si forma per la combinazione di processi sedimentari fluviali e marini, in condizioni ambientali sia subaeree che subacquee."
+],
+[
+"Delta fluviale",
+"Viceversa, la prevalenza dei processi marini tende a determinare lo smantellamento dell'edificio deltizio più rapidamente di quanto si formi, redistribuendo i sedimenti lungo la costa."
+],
+[
+"Delta fluviale",
+"Se il fiume ha un carico di fondo grossolano si forma una fronte deltizia ripida e un delta conoide lacustre ad alto gradiente topografico."
+],
+[
+"Delta fluviale",
+"Si forma quando un fiume sbocca in un bacino a regime macrotidale."
+],
+[
+"Delta fluviale",
+"Quando le condizioni di attività delle maree si fanno decisamente prevalenti, non si forma alcun apparato deltizio ma il fiume sfocia direttamente in mare con un estuario."
+]
+]
+},
+{
+"id": "Come si forma un fiordo?",
+"tipo": "vera",
+"voci": [
+"Fiordo"
+],
+"facts": [
+[
+"Fiordo",
+"Un fiordo è un braccio di mare che si insinua nella costa, anche per vari chilometri, inondando un'antica valle glaciale."
+],
+[
+"Fiordo",
+"Solitamente infatti le pareti del fiordo sono molto simili a quelle dei calanchi, ripide e scoscese, ma coperte di foreste."
+],
+[
+"Fiordo",
+"La morena formata dall'espansione del ghiacciaio viene lasciata dal suo ritiro all'inizio della vallata e nel caso dei fiordi si trova sott'acqua, diminuendone la profondità all'imbocco."
+],
+[
+"Fiordo",
+"L'acqua sul fondo dei fiordi ha spesso una salinità molto bassa, a causa della sua provenienza dai torrenti e dallo scioglimento delle nevi: questa acqua dolce, più fredda tende a scendere sul fondo e a non mescolarsi con l'acqua di mare presente in superficie."
+],
+[
+"Fiordo",
+"I fiordi per la loro stretta imboccatura e per la protezione offerta dalle elevazioni che li circondano sono eccellenti porti naturali e vengono utilizzati per le flotte di pescherecci e per attività come l'allevamento ittico e i cantieri navali."
+]
+]
+},
+{
+"id": "Come si forma una grotta?",
+"tipo": "vera",
+"voci": [
+"Grotta"
+],
+"facts": [
+[
+"Grotta",
+"Una grotta è, nel suo significato più ampio, un qualsiasi tipo di vuoto o cavità sotterranea, sia naturale sia artificiale ovvero una cavità più o meno estesa del terreno sottostante il suolo, ampiamente studiato nell'ambito della speleologia."
+],
+[
+"Grotta",
+"Cavèrna deriva dal latino cavĕrna, derivato di cavus «cavo, incavato», cioè cavità a sviluppo prevalentemente orizzontale sotto le pendici di un rilievo."
+],
+[
+"Grotta",
+"Si definiscono grotte primarie quelle formatesi contestualmente alla roccia in cui si aprono, grotte secondarie quelle formatesi a seguito dell'alterazione dei materiali di costituzione."
+],
+[
+"Grotta",
+"Appartengono al primo tipo i tubi di lava, e le grotte definite tettoniche."
+],
+[
+"Grotta",
+"Appartengono al secondo tipo le grotte naturali che si formano pressoché in qualsiasi roccia, per effetto del lavoro delle acque terrestri, a spese di un ammasso roccioso fratturato."
+],
+[
+"Grotta",
+"Nei carbonati, e a loro spese, avviene un fenomeno denominato carsismo."
+],
+[
+"Grotta",
+"Tale fenomeno avviene a partire dalle acque che, più o meno inacidite dalla presenza di CO2 atmosferica, si trasformano H2CO3, intaccano il CaCO3 trasformandolo sia in idrocarbonato che calcio, ed infine asportandoli in soluzione."
+],
+[
+"Grotta",
+"Un esempio classico è il carsismo equatoriale, molto incisivo e pervasivo, caso in cui le acque sono fortemente aggressive per la presenza di acidi che si sviluppano grazie alla presenza di folta vegetazione."
+],
+[
+"Grotta",
+"La presenza di un vano sotterraneo permette la presenza a volte, in ambienti confinati, di atmosfere o presenze di fluidi particolari che derivano da tale confinamento, spesso mantenute da erogazioni dal suolo circostante."
+],
+[
+"Grotta",
+"I geologi identificano quei periodi di arresto del concrezionamento, causati dallo scarso apporto di acqua, che abitualmente separano i vari periodi di formazione delle stalattiti e stalagmiti, grazie alla presenza di strati di colorazione scura rilevabili sulle carote."
+]
+]
+},
+{
+"id": "Come si forma il petrolio?",
+"tipo": "vera",
+"voci": [
+"Petrolio"
+],
+"facts": [
+[
+"Petrolio",
+"Il petrolio è una miscela liquida di vari idrocarburi, in prevalenza alcani, che si trova in giacimenti negli strati superiori della crosta terrestre, ed è una fonte primaria energetica della modernità."
+],
+[
+"Petrolio",
+"I popoli dell'antichità conoscevano i giacimenti di petrolio superficiali, e li utilizzavano per produrre medicinali e bitume o per alimentare le lampade."
+],
+[
+"Petrolio",
+"Non mancarono anche gli usi bellici del petrolio."
+],
+[
+"Petrolio",
+"Nonostante il precedente russo, l'industria petrolifera moderna viene fatta risalire negli anni 1850 negli Stati Uniti, per l'iniziativa di Edwin Drake."
+],
+[
+"Petrolio",
+"Il 27 agosto 1859 venne aperto il primo pozzo petrolifero redditizio del mondo."
+],
+[
+"Petrolio",
+"Altre nazioni avevano considerevoli riserve petrolifere nei loro possedimenti coloniali, e incominciarono ad utilizzarli a livello industriale."
+],
+[
+"Petrolio",
+"L’utilizzo antropico dei derivati del petrolio è la causa del riscaldamento globale, ed i rifiuti da esso derivati rappresentano la prima fonte d’inquinamento ambientale."
+],
+[
+"Petrolio",
+"Il test è interrotto quando il campione raggiunge la temperatura di 550 °C, perché a questa temperatura intervengono delle reazioni di cracking che modificano la natura chimica delle molecole."
+],
+[
+"Petrolio",
+"I risultati del test TBP sono di notevole interesse perché permettono di caratterizzare i diversi tipi di petrolio."
+],
+[
+"Petrolio",
+"Tale processo di trasformazione del cherogene in petrolio avviene alla sua massima velocità quando il deposito ha raggiunto profondità intorno a 2000-2900 metri."
+]
+]
+},
+{
+"id": "Come si forma il carbone?",
+"tipo": "vera",
+"voci": [
+"Carbone"
+],
+"facts": [
+[
+"Carbone",
+"Il carbone è un combustibile fossile o roccia sedimentaria estratto da miniere sotterranee o a cielo aperto."
+],
+[
+"Carbone",
+"Questo continuo processo ha portato alla formazione di quelli che conosciamo come carboni fossili."
+],
+[
+"Carbone",
+"Dalle osservazioni paleontologiche, stratigrafiche e sedimentarie si è concluso che il carbone si sia formato prevalentemente a partire da piante cresciute in ecosistemi paludosi."
+],
+[
+"Carbone",
+"L'era geologica durante la quale si formò la maggior parte dei depositi di carbone attualmente conosciuti nel mondo è il Carbonifero, fra i 280 e i 345 milioni di anni fa."
+],
+[
+"Carbone",
+"La qualità dei combustibili, cioè la composizione chimica dei carboni è strettamente collegata al tempo trascorso per la loro formazione."
+],
+[
+"Carbone",
+"Si è formata dalla decomposizione di vegetali in zone paludose con clima umido temperato o freddo poiché in climi caldi la velocità di evaporazione dell'acqua e la decomposizione veloce e totale non consentono la formazione di torba ad alte temperature."
+],
+[
+"Carbone",
+"Il carbone di storta si forma sulle parti alte delle storte in cui avviene la distillazione di carbone fossile."
+],
+[
+"Carbone",
+"Si formano quindi dei prodotti di decomposizione liquidi che fungono da lubrificante per il resto del solido: si forma il cosiddetto semicoke, un materiale rigonfiato che si forma per solidificazione della massa solida molle."
+],
+[
+"Carbone",
+"Infine si ha la risolidificazione di S, con sviluppo di calore, dovuta alla fusione totale con distruzione della struttura originaria del carbone: questa presenta unità aromatiche condensate disposte a strati, con formazione di piani paralleli a tratti."
+],
+[
+"Carbone",
+"Quando l'anidride solforosa viene rilasciata nell'atmosfera, reagisce con il vapore acqueo ed eventualmente torna sulla terra in forma di pioggia acida."
+]
+]
+},
+{
+"id": "Come si forma un fossile?",
+"tipo": "vera",
+"voci": [
+"Fossile"
+],
+"facts": [
+[
+"Fossile",
+"Questo termine venne introdotto da Gregorio Agricola per indicare tutto quanto fosse estratto dalla terra scavando, ed inizialmente era utilizzato anche per i minerali, oltre che per i resti di animali e vegetali, al cui riferimento in seguito venne limitato l'utilizzo."
+],
+[
+"Fossile",
+"La fossilizzazione di un resto di un animale o di un vegetale è un evento raro."
+],
+[
+"Fossile",
+"Generalmente, per subire un processo completo di fossilizzazione, un organismo deve essere sepolto rapidamente dopo la sua morte, prima che ne subentri la decomposizione o venga aggredito dagli agenti demolitori."
+],
+[
+"Fossile",
+"Nella maggior parte dei casi questo seppellimento avviene ad opera della deposizione di sedimenti, come la sabbia o il fango trasportati dall'acqua, che ricoprono, depositandosi al fondo, gli organismi morti."
+],
+[
+"Fossile",
+"Lo studio di tutti i processi che vanno dalla morte dell'organismo alla sua fossilizzazione è compito della Tafonomia, quel ramo della Paleontologia che cerca appunto di ripercorrere tutte le tappe che hanno contribuito alla formazione di un fossile."
+],
+[
+"Fossile",
+"Fra gli Artropodi possiamo ricordare il Limulo, praticamente identico alle forme fossili del Giurassico."
+],
+[
+"Fossile",
+"Di solito si parla di silicizzazione quando il materiale \"pietrificante\" è la silice, o calcitizzazione, quando essa è la calcite."
+],
+[
+"Fossile",
+"Tra modello interno e modello esterno, quando il guscio originale è dissolto, si forma una cavità con la forma tridimensionale del guscio."
+],
+[
+"Fossile",
+"Quando un geologo trova uno strato di roccia contenente fossili, spesso può precisare l'età geologica, ovvero riconoscere quando si è formato."
+],
+[
+"Fossile",
+"I fossili guida sono di aiuto nella ricerca del petrolio, perché il loro ritrovamento permette al geologo di mettere in relazione i depositi di petrolio ritrovati in rocce di una particolare epoca."
+]
+]
+},
+{
+"id": "Perché avviene uno tsunami?",
+"tipo": "vera",
+"voci": [
+"Maremoto"
+],
+"facts": [
+[
+"Maremoto",
+"Di solito, per i maremoti di origine sismica le onde hanno ampiezza modesta e sono poco visibili in mare aperto e concentrano la propria forza distruttiva in prossimità della costa quando, a causa del fondale meno profondo, si sollevano e si riversano nell'entroterra."
+],
+[
+"Maremoto",
+"Il maremoto in letteratura scientifica viene indicato con la parola tsunami che si è diffuso anche nel linguaggio comune soprattutto a seguito del catastrofico maremoto dell'Oceano Indiano del 2004, che ebbe grandissima risonanza mediatica per il numero delle vittime e l'entità dei danni."
+],
+[
+"Maremoto",
+"Il termine tsunami è giapponese e letteralmente significa \"onda nel porto\", e deriva dal fatto che un maremoto è in grado di superare le difese portuali che invece proteggono dall'ordinario moto ondoso."
+],
+[
+"Maremoto",
+"Il termine tsunami è stato a volte utilizzato dai mezzi di comunicazione in modo improprio, ad esempio: tsunami di ghiaccio, tsunami di neve, tsunami di nuvole."
+],
+[
+"Maremoto",
+"È invece sbagliato denotare un maremoto con il termine onda anomala, che in oceanografia indica un fenomeno nettamente distinto, non legato a eventi improvvisi che provocano spostamenti di enormi masse d'acqua."
+],
+[
+"Maremoto",
+"Lo spostamento d'acqua prodotto si propaga progressivamente in superficie creando onde superficiali molto lunghe e quindi di lungo periodo in condizioni di mare aperto."
+],
+[
+"Maremoto",
+"Quando un maremoto si origina e si propaga nei pressi della linea costiera, lo si definisce locale."
+],
+[
+"Maremoto",
+"Il maremoto in questo caso provocò migliaia di vittime, aggravando il numero dovuto al terremoto."
+],
+[
+"Maremoto",
+"Il 26 dicembre 2004 il violento maremoto che colpì le coste thailandesi e indonesiane non provocò un efficace allarme sulle coste dell'India e dello Sri Lanka, dove l'onda distruttrice arrivò dopo circa quattro ore provocando ulteriori vittime."
+],
+[
+"Maremoto",
+"Gli allarmi generati soltanto sulla scorta di dati sismologici devono, infatti, essere considerati soltanto come \"avvisi di probabile Tsunami\" e non come allarmi veri e propri."
+]
+]
+},
+{
+"id": "Come si forma un uragano?",
+"tipo": "vera",
+"voci": [
+"Ciclone tropicale"
+],
+"facts": [
+[
+"Ciclone tropicale",
+"Questi cicloni si producono in conseguenza del calore sensibile liberato dall'oceano alimentandosi poi grazie al calore latente di condensazione liberato nell'aria dal vapore acqueo in condensazione."
+],
+[
+"Ciclone tropicale",
+"I cicloni tropicali, per questo, si formano spesso sull'oceano sopra l'equatore, a circa 15° di latitudine di distanza da esso, spostandosi poi verso alte latitudini del rispettivo emisfero fino a esaurirsi più o meno lentamente trasformandosi in comuni cicloni extratropicali."
+],
+[
+"Ciclone tropicale",
+"In relazione all'entità e alla zona geografica di formazione di un ciclone tropicale, esso è chiamato in modo diverso: uragano, tifone, tempesta tropicale, tempesta ciclonica, depressione tropicale o semplicemente ciclone."
+],
+[
+"Ciclone tropicale",
+"La parola \"uragano\" deriva dal nome di un dio della tempesta degli Amerindi dei Caraibi, Huracan, da cui proviene lo spagnolo huracán."
+],
+[
+"Ciclone tropicale",
+"I termini \"uragano\" e \"tifone\" non sono usati nell'emisfero meridionale o nell'Oceano Indiano."
+],
+[
+"Ciclone tropicale",
+"Si formano unicamente sul mare penetrando marginalmente all'interno dei continenti, dove rapidamente si attenuano, e sono tipici dei mari tropicali."
+],
+[
+"Ciclone tropicale",
+"La loro formazione avviene alla fine dell'estate e in autunno quando sui mari staziona aria calda e umida per via delle più alte temperature raggiunte dall'acqua superficiale."
+],
+[
+"Ciclone tropicale",
+"Negli Stati Uniti è in voga la Scala Saffir-Simpson che classifica l'intensità di un uragano su una scala da 1 a 5 a seconda della velocità dei venti."
+],
+[
+"Ciclone tropicale",
+"Si può formare un ciclone tropicale a interno caldo quando una di queste depressioni occasionalmente si fa strada fino ai livelli di bassa quota, producendo convezione in profondità."
+],
+[
+"Ciclone tropicale",
+"Atlantico Nordorientale: Nell'ottobre 2005, nella zona di Madera si formò l'uragano Vince, che si mosse poi verso nord-est, passando a sud della costa meridionale del Portogallo, e raggiunse la terraferma nella Spagna sudoccidentale, come tempesta tropicale."
+]
+]
+},
+{
+"id": "Perché soffiano i monsoni?",
+"tipo": "vera",
+"voci": [
+"Monsone"
+],
+"facts": [
+[
+"Monsone",
+"I monsoni condizionano le precipitazioni atmosferiche e danno origine a 2 sole stagioni che si alternano nell'anno; una umida e piovosa, quando soffiano nell'entroterra, e l'altra secca, quando soffiano dalla terra verso l'oceano."
+],
+[
+"Monsone",
+"In inverno l'aria sull'Oceano Indiano è più calda e sale, risucchia sotto di sé aria fresca e secca che proviene dall'interno dell'Asia, non ci sono piogge."
+],
+[
+"Monsone",
+"In estate è esattamente il contrario: l'aria dell'entroterra asiatico surriscaldata dal sole sale e risucchia altra aria, carica di umidità, che giunge dall'oceano Indiano, le piogge sono abbondanti."
+],
+[
+"Monsone",
+"Attualmente si tende a ricondurre i monsoni alle grandi strutture zonali della circolazione atmosferica: la cella di Hadley e la cella di Ferrel."
+],
+[
+"Monsone",
+"La circolazione al suolo dei monsoni è stata anche messa in relazione con la circolazione in quota, in particolare con le correnti a getto e con i fenomeni di convergenza e divergenza che influiscono sulle situazioni bariche al suolo."
+],
+[
+"Monsone",
+"Nel subcontinente indiano avvengono da maggio/giugno a ottobre/novembre a causa di cambiamenti direzionali del vento."
+],
+[
+"Monsone",
+"Gli oceani si raffreddano meno dei continenti e diventano zone di bassa pressione verso le quali spirano i monsoni invernali, provenienti dalla terra e quindi portatori di aria secca."
+],
+[
+"Monsone",
+"Perciò le masse d'aria si spostano dalla terra verso il mare, e quindi in inverno venti secchi e abbastanza freddi spirano dall'interno dell'Asia verso l'Oceano Indiano."
+],
+[
+"Monsone",
+"Di conseguenza si inverte anche la direzione dominante dei venti, che ora spirano dal mare verso terra."
+],
+[
+"Monsone",
+"La risalita dell'aria marittima, umida, lungo i rilievi ne provoca il raffreddamento, con conseguente condensazione del vapore ed intensissime precipitazioni."
+]
+]
+},
+{
+"id": "Perché il mare è salato?",
+"tipo": "vera",
+"voci": [
+"Acqua di mare",
+"Salinità"
+],
+"facts": [
+[
+"Acqua di mare",
+"L'acqua di mare è l'acqua che costituisce i mari e gli oceani, in cui la concentrazione media dei sali disciolti è di 35 g/L: essa varia in base al mare preso in considerazione."
+],
+[
+"Acqua di mare",
+"Negli oceani e nei mari si possono trovare molte forme di vita, tra cui vegetazione e animali."
+],
+[
+"Acqua di mare",
+"La concentrazione di sale varia a seconda dell'apporto dei fiumi e dell'intensità di evaporazione; poiché solo l'acqua pura evapora, i sali rimangono nella soluzione acquosa."
+],
+[
+"Acqua di mare",
+"Dunque più fiumi affluiscono nel mare, minore sarà la concentrazione salina, per effetto della diluizione."
+],
+[
+"Acqua di mare",
+"La proporzione tra i diversi sali, invece, rimane approssimativamente uguale: in tutte le distese di acqua salata il sale più abbondante è il cloruro di sodio, più comunemente detto \"sale da cucina\", presente tra il 70% e l'80% in peso rispetto al totale dei sali disciolti."
+],
+[
+"Acqua di mare",
+"Nelle acque marine si trovano anche nitrati e fosfati, che risalgono in superficie grazie alle correnti e favoriscono lo sviluppo degli organismi autotrofi."
+],
+[
+"Acqua di mare",
+"Senza le correnti marine, l'ossigeno sarebbe presente solo nei venti metri più superficiali, per diffusione dall'aria sovrastante, ma grazie a questi movimenti arriva anche in zone molto profonde, la zona afotica."
+],
+[
+"Acqua di mare",
+"A causa dei sali disciolti ha una densità maggiore rispetto all'acqua dolce e per questo gli oggetti immersi in essa, ricevendo una spinta idrostatica maggiore, galleggiano meglio."
+]
+]
+},
+{
+"id": "Come si forma una valanga?",
+"tipo": "vera",
+"voci": [
+"Valanga"
+],
+"facts": [
+[
+"Valanga",
+"Durante la discesa la valanga può coinvolgere altra massa nevosa assumendo così dimensioni via via maggiori e raggiungere velocità anche superiori ai 300 km/h."
+],
+[
+"Valanga",
+"Il distacco della massa di neve può essere provocato da varie cause: naturali, umane, azione del vento, ecc. I meccanismi fisici e la dinamica sono dunque simili per certi versi a quelli di una frana, con il manto nevoso a minor coesione che sostituisce il terreno."
+],
+[
+"Valanga",
+"In base alla morfologia dei pendii si classificano come valanghe: di versante o di colatoio."
+],
+[
+"Valanga",
+"In base al tipo di movimento si classificano in valanghe: aeree, nubiformi, radenti, terrestri."
+],
+[
+"Valanga",
+"La probabilità di una valanga aumenta quindi proporzionalmente con l'accumulo nevoso, la pendenza e la particolare geomorfologia del pendio, condizioni meteorologiche sfavorevoli, la temperatura e il vento."
+],
+[
+"Valanga",
+"Da allora il Servizio Valanghe Italiano ha proseguito nella sua opera principale di formazione di personale qualificato e di informazione al pubblico, di coordinamento e contatto tra persone interessate all'argomento nonché di sostegno alla ricerca scientifica."
+],
+[
+"Valanga",
+"In alcuni paesi viene utilizzata la tecnica che consiste nel provocare il distacco preventivo e controllato delle masse di neve instabile per mezzo di cariche di esplosivo."
+],
+[
+"Valanga",
+"Presero forma difatti in quel tempo le attività ludiche legate alla montagna e con loro gli incidenti che le stesse comportavano."
+],
+[
+"Valanga",
+"Tra il 19 e il 27 febbraio del 1888, a causa di grandi nevicate, diverse valanghe si abbatterono sui centri abitati delle Alpi."
+],
+[
+"Valanga",
+"Nell'inverno del 1916/17, durante la prima guerra mondiale ci furono più di 10.000 vittime a causa delle valanghe tra i soldati italiani e austriaci impegnati al fronte."
+]
+]
+},
+{
+"id": "Perché ci sono gli anni bisestili?",
+"tipo": "vera",
+"voci": [
+"Anno bisestile"
+],
+"facts": [
+[
+"Anno bisestile",
+"Un anno bisestile è un anno solare in cui avviene la periodica intercalazione di un giorno aggiuntivo nell'anno stesso, un accorgimento utilizzato in quasi tutti i calendari solari per evitare lo slittamento delle stagioni."
+],
+[
+"Anno bisestile",
+"Per correggere questo slittamento, agli anni \"normali\" di 365 giorni si intercalano gli anni \"bisestili\" di 366: il giorno in più viene inserito nel mese di febbraio, il più corto dell'anno, che negli anni bisestili arriva a contare 29 giorni anziché 28."
+],
+[
+"Anno bisestile",
+"L'aggiunta dell'anno bisestile non compensa completamente lo slittamento delle stagioni: ogni 128 anni e ogni anni si accumula comunque un giorno in più di ritardo rispetto all'evento astronomico."
+],
+[
+"Anno bisestile",
+"Nella tradizione popolare l'anno bisestile sarebbe foriero di sventure, secondo il detto anno bisesto, anno funesto."
+],
+[
+"Anno bisestile",
+"Nel calendario giuliano è bisestile un anno ogni quattro."
+],
+[
+"Anno bisestile",
+"Inoltre, per ritrovare un mese con gli stessi giorni della settimana di luglio, e quindi anche di gennaio e aprile dell'anno bisestile, bisogna attendere il settembre dell'anno successivo."
+]
+]
+},
+{
+"id": "Perché Mercurio ha tanti crateri?",
+"tipo": "vera",
+"voci": [
+"Mercurio (astronomia)"
+],
+"facts": [
+[
+"Mercurio",
+"Mercurio è il pianeta più interno del sistema solare e il più vicino al Sole."
+],
+[
+"Mercurio",
+"Mercurio orbita in senso diretto a una distanza media di dal Sole con un periodo siderale di 87,969 giorni terrestri."
+],
+[
+"Mercurio",
+"Mercurio è anche in risonanza orbitale-rotazionale: completa tre rotazioni intorno al proprio asse ogni due orbite attorno al Sole."
+],
+[
+"Mercurio",
+"La superficie fortemente craterizzata indica che Mercurio è geologicamente inattivo da miliardi di anni."
+],
+[
+"Mercurio",
+"Il pianeta è stato associato a Mercurio, messaggero degli dèi, probabilmente a causa della rapidità del suo movimento nel cielo."
+],
+[
+"Mercurio",
+"Inoltre l'estrema brevità del suo moto di rivoluzione ne permette l'osservazione solamente per pochi giorni consecutivi, dopo di che il pianeta è inosservabile dalla Terra."
+],
+[
+"Mercurio",
+"A causa dell'inclinazione dell'eclittica sull'orizzonte, i periodi migliori per l'osservazione sono dopo il tramonto attorno all'equinozio di primavera per l'emisfero boreale e prima dell'alba attorno all'equinozio di autunno per l'emisfero australe."
+],
+[
+"Mercurio",
+"Suggerì che nessun transito era stato fino ad allora osservato o a causa delle dimensioni del pianeta, troppo piccolo perché il fenomeno risultasse osservabile o perché l'evento era poco frequente."
+],
+[
+"Mercurio",
+"Osservazioni successive hanno permesso di ipotizzare l'esistenza di un cratere d'impatto più grande del Bacino Caloris nell'emisfero non fotografato dal Mariner 10, cratere a cui è stato informalmente dato il nome di Bacino Skinakas."
+],
+[
+"Mercurio",
+"Si è formato probabilmente quando un grosso asteroide, impattando su Mercurio, ha generato il bacino Caloris provocando un'onda d'urto che ha convogliato agli antipodi."
+]
+]
+},
+{
+"id": "Perché Urano è inclinato su un fianco?",
+"tipo": "vera",
+"voci": [
+"Urano (astronomia)"
+],
+"facts": [
+[
+"Urano",
+"Urano è il settimo pianeta del sistema solare in ordine di distanza dal Sole, il terzo per diametro e il quarto per massa."
+],
+[
+"Urano",
+"Il suo simbolo astronomico Unicode è U+26E2."
+],
+[
+"Urano",
+"Porta il nome del dio greco del cielo Urano, padre di Crono, a sua volta padre di Zeus."
+],
+[
+"Urano",
+"Ruota quindi esponendo al Sole uno dei suoi poli per metà del periodo di rivoluzione, con conseguente estremizzazione delle fasi stagionali."
+],
+[
+"Urano",
+"Tuttavia, osservazioni successive condotte dalla Terra hanno mostrato delle evidenze di cambiamenti legati alle stagioni e un aumento dell'attività climatica quando il pianeta si è avvicinato all'equinozio."
+],
+[
+"Urano",
+"Le osservazioni di Urano con telescopi da Terra e in orbita sono rese difficoltose dalla lontananza del pianeta dalla Terra; esse non permettono di rivelare molti dettagli, come avviene invece per i pianeti più vicini."
+],
+[
+"Urano",
+"L'intensità della luce solare su Urano è quindi circa 1/400 che sulla Terra."
+],
+[
+"Urano",
+"La principale particolarità di Urano sta nell'inclinazione del suo asse, che misura 97,77° rispetto al piano dell'orbita; pertanto l'asse di rotazione di Urano giace quasi sul suo piano orbitale."
+],
+[
+"Urano",
+"Il riscaldamento che si verifica nella stratosfera è dovuto all'assorbimento di radiazione solare, nell'ultravioletto e nell'infrarosso, da parte del metano e di altri idrocarburi, che si formano in questa regione dell'atmosfera in conseguenza della fotolisi del metano."
+],
+[
+"Urano",
+"Fu quindi una sorpresa quando i dati della Voyager permisero di rivelare un campo magnetico inclinato di 59° rispetto all'asse di rotazione del pianeta, con i poli magnetici che si trovano in pratica all'equatore e non nei pressi dei poli."
+]
+]
+},
+{
+"id": "Perché ad agosto si vedono le stelle cadenti?",
+"tipo": "vera",
+"voci": [
+"Perseidi"
+],
+"facts": [
+[
+"Perseidi",
+"La pioggia meteorica si manifesta dalla fine di luglio fino oltre il 20 agosto e il picco di visibilità è concentrato attorno al 10 /12 agosto, con una media di circa un centinaio di scie luminose osservabili ad occhio nudo ogni ora."
+],
+[
+"Perseidi",
+"La cometa che ha dato origine a questo sciame è la Swift-Tuttle, che ha un nucleo di circa 10 km."
+],
+[
+"Perseidi",
+"La perdita, avvenuta il 12 agosto 1993, del satellite per comunicazioni Olympus lanciato dall'Agenzia Spaziale Europea è stata attribuita alla collisione con una Perseide."
+],
+[
+"Perseidi",
+"Le Perseidi in Italia sono note come Lacrime di San Lorenzo e il fenomeno, tradizionalmente collegato alla notte del 10 agosto intitolata a San Lorenzo martire, è noto anche come la notte di San Lorenzo."
+],
+[
+"Perseidi",
+"In Grecia il fenomeno viene religiosamente associato alla trasfigurazione del Signore che cade il 6 agosto."
+],
+[
+"Perseidi",
+"Si ritiene che la figura del santo venne scelta in quanto foneticamente assonante con quella di Acca Larenzia, controparte femminile di Priapo, anch'essa festeggiata il 10 agosto."
+]
+]
+},
+{
+"id": "Come si fa la carta?",
+"tipo": "vera",
+"voci": [
+"Carta"
+],
+"facts": [
+[
+"Carta",
+"La carta è un materiale igroscopico, composto da materie prime soprattutto vegetali, unite per feltrazione ed essiccate."
+],
+[
+"Carta",
+"Si presenta nella forma di fogli sottili."
+],
+[
+"Carta",
+"Il significato della parola carta è piuttosto incerto."
+],
+[
+"Carta",
+"La tecnologia di fabbricazione della carta da corteccia è nata in Cina, descritta per la prima volta nell'anno 105 dall'ufficiale di corte Cai Lun."
+],
+[
+"Carta",
+"Secondo la tradizione, la carta fu prodotta per la prima volta nel 105 da Cai Lun, un eunuco della corte cinese Han dell'imperatore He."
+],
+[
+"Carta",
+"Si parla quindi di una cartiera costruita in al-Andalus, a Játiva, intorno al 1150."
+],
+[
+"Carta",
+"L'introduzione del carattere tipografico mobile, nella metà circa del XV secolo grazie a Johannes Gutenberg, 1400 ca.-1465, rese più facile la stampa dei libri e stimolò notevolmente la fabbricazione della carta."
+],
+[
+"Carta",
+"Le cose cambiarono dal 1264 quando a Fabriano, nelle Marche, nella prima cartiera europea si cominciò a preparare la pasta utilizzando la pila idraulica a magli multipli azionati da un albero a camme collegato a una ruota idraulica."
+],
+[
+"Carta",
+"Poiché le fibre derivano da fonti naturali, sono necessari diversi passaggi di separazione e lavaggio, quindi candeggio o tintura per alterarne l'aspetto fino a ottenere quello del prodotto finale."
+],
+[
+"Carta",
+"La qualità del prodotto era quindi sempre più scadente e la carta prodotta tendeva con estrema facilità a ingiallire e a diventare fragile, a causa della maggiore quantità di lignina."
+]
+]
+},
+{
+"id": "Come si fa il cioccolato?",
+"tipo": "vera",
+"voci": [
+"Cioccolato"
+],
+"facts": [
+[
+"Cioccolato",
+"Il cioccolato, o la cioccolata, è un alimento derivato dai semi dell'albero del cacao, ampiamente diffuso e consumato in tutto il mondo."
+],
+[
+"Cioccolato",
+"Il termine \"cioccolata\" viene utilizzato come sinonimo di \"cioccolato\" oppure per indicare una bevanda liquida a base di polvere di semi di cacao, nell'uso occidentale contemporaneo invariabilmente con l'aggiunta di zucchero."
+],
+[
+"Cioccolato",
+"Nella produzione artigianale di qualità, il cioccolato è preparato utilizzando la pasta di cacao come realizzata e imballata nei paesi d'origine con l'aggiunta di ingredienti e aromi."
+],
+[
+"Cioccolato",
+"In alcuni casi il produttore parte direttamente dalle fave di cacao procedendo alla tostatura e alle successive fasi della lavorazione."
+],
+[
+"Cioccolato",
+"Oltre a ciò, il cioccolato è anche un ingrediente di svariati dolciumi, tra cui gelati, torte, biscotti e budini."
+],
+[
+"Cioccolato",
+"Cristoforo Colombo è il primo europeo a provare il cacao nel 1502 quando durante il suo quarto viaggio nelle Americhe tocca l'isola di Gunaja, al largo della costa dell'Honduras."
+],
+[
+"Cioccolato",
+"Con la Conquista spagnola, si impone l'uso del molinillo, che ruotato velocemente avanti e indietro tra le mani consentiva di ottenere in tempi più brevi la densa schiuma tanto amata dai consumatori della bevanda."
+],
+[
+"Cioccolato",
+"Arriva nel Nuovo Mondo dalla Spagna e la popolazione locale lo scambia per il dio Quetzalcoatl, che secondo la leggenda sarebbe dovuto tornare proprio in quell'anno."
+],
+[
+"Cioccolato",
+"In realtà bisogna aspettare il 1820 perché il sistema fosse messo a punto, e la prima tavoletta di cioccolata di tipo commerciale fu prodotta in Inghilterra."
+],
+[
+"Cioccolato",
+"La sua lavorazione, che avviene quasi a freddo, permette di mantenere inalterate le sue caratteristiche organolettiche."
+]
+]
+},
+{
+"id": "Come si fa la birra?",
+"tipo": "vera",
+"voci": [
+"Birra"
+],
+"facts": [
+[
+"Birra",
+"La birra è una bevanda alcolica ottenuta tipicamente dalla fermentazione di mosto a base di malto d'orzo, aromatizzata e amaricata con luppolo."
+],
+[
+"Birra",
+"Poiché quasi qualsiasi sostanza contenente carboidrati, come ad esempio zucchero e amido, può andare naturalmente incontro a fermentazione, è probabile che bevande simili alla birra siano state inventate l'una indipendentemente dall'altra da diverse culture in ogni parte del mondo."
+],
+[
+"Birra",
+"Si hanno testimonianze di produzione della birra già presso i Sumeri."
+],
+[
+"Birra",
+"Proprio in Mesopotamia sembra sia nata la professione del birraio e testimonianze riportano che parte della retribuzione dei lavoratori veniva corrisposta in birra."
+],
+[
+"Birra",
+"Due erano i principali tipi prodotti nelle case della birra: una birra d'orzo chiamata sikaru e un'altra di farro detta kurunnu."
+],
+[
+"Birra",
+"Addirittura una birra a bassa gradazione o diluita con acqua e miele veniva somministrata ai neonati quando le madri non avevano latte."
+],
+[
+"Birra",
+"Lo stesso avviene durante la festività del Purim."
+],
+[
+"Birra",
+"In Inghilterra in particolare, la birra divenne bevanda nazionale in quanto l'acqua usata per la sua produzione veniva bollita e quindi sterilizzata."
+],
+[
+"Birra",
+"Precisamente questo avviene quando l'amido ancora presente nel malto si trasforma in maltosio, uno zucchero."
+],
+[
+"Birra",
+"Quando tutto il mosto è stato trasferito, si lascia che le trebbie sedimentino sul falso fondo forato, e si procede quindi alla filtrazione."
+]
+]
+}
+]

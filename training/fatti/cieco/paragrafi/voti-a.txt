@@ -1,0 +1,20 @@
+1 A 0 1 7 chiaro e corretto, ma ultima frase ripete la penultima; RI
+1 B 1 1 4 "Le sue cellule muoiono e vengono sostituite da aria": è il contenuto a essere sostituito, non le cellule; ordine slegato
+2 A 0 1 6 risposta presente ma arriva tardi; la frase sulle buche nella riva distrae; RI
+2 B 0 1 4.5 NS "Hanno bisogno di alberi e cespugli per costruire materiali"; "costruire" ripetuto, finale comprensibile
+3 A 0 1 7 chiaro e diretto, un po' semplificato su "causa diretta del dolore"; finale quasi ripetuto
+3 B 0 1 4.5 troppo tecnico, parte senza soggetto, ripete il blocco dell'enzima; "completamente bloccata" e poi "riduce" stonano
+4 A 0 1 5.5 si capisce che sfrutta le correnti, ma non come; troppo spazio ai tubi nasali; finale ripetuto
+4 B 1 0 2.5 "un tratto unico tra gli albatro e gli altri uccelli della stessa famiglia": la fonte dice che distingue gli albatri dagli altri Procellariiformi; IN "narili"; NS "usa l'aria per spingersi avanti"; RI
+5 A 0 1 4.5 solo una frase risponde (scudo naturale); grotte e tane fuori tema; "è evoluta" goffo; RI
+5 B 0 1 6 spiega difesa e aculei che si drizzano, ma ripete tre volte la protezione; "minacciata" non concorda; RI
+6 A 0 1 5 domanda sgrammaticata "le sabbie mobili si sprofondono"; IN "sprofondono"; meccanismo giusto ma tono da manuale
+6 B 0 1 5.5 meccanismo chiaro; "Un tuo peso", "il loro peso" senza riferimento e "la sabbia liquefà" sono errori di lingua; finale ripetuto
+7 A 0 1 7.5 semplice, parlato e ordinato; ultima frase un po' ovvia
+7 B 0 1 5.5 corretto ma ripete tre volte che misura il tempo; finale goffo "dai recipienti uno nell'altro"; RI
+8 A 0 1 6 catena quasi completa, ma il passaggio da soluzione più concentrata a cellule che si restringono non torna; termini tecnici non spiegati
+8 B 1 1 3.5 "Gli ioni di potassio diffondono la soluzione interna": capovolto, sono gli ioni a diffondersi; NS; troppo tecnico
+9 A 1 1 3.5 "denti di metallo che si affondano nelle rocce": alle rocce si agganciano; "basta solo il peso" sul fondo cattivo capovolge la fonte (lì la tenuta è minore); "si incide" sbagliato
+9 B 0 1 6 spiega gancio e peso; IN "aggrappo"; finale ripetuto e goffo
+10 A 0 1 7 catena causa-effetto chiara e breve; manca l'effetto giroscopico
+10 B 1 1 4 "ali che girano creando una forma aerodinamica": la forma è del profilo, non la crea la rotazione; NS; il resto è corretto ma vago

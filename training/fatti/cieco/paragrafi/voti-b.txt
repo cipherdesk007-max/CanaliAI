@@ -1,0 +1,20 @@
+1 A 0 1 7 chiaro, collega aria, leggerezza e galleggiamento; finale ripetuto
+1 B 1 1 4 "Le sue cellule muoiono e vengono sostituite da aria": è il contenuto a essere sostituito, non le cellule; ordine confuso, manca la leggerezza; RI (riveste radici e fusto)
+2 A 0 1 5.5 risposta presente ma arriva tardi; "Di conseguenza" non segue da ciò che precede; manca la domanda; RI (buche nella riva)
+2 B 1 1 4.5 "Hanno bisogno di alberi e cespugli per costruire materiali": gli alberi sono il materiale; NS; il resto è chiaro
+3 A 0 1 7 catena causale semplice e chiara; "causa diretta del dolore" un po' forzato; ultima frase quasi ripetuta
+3 B 0 1 4.5 gergo da manuale (agente acetilante, covalentemente, sito attivo); inizia senza soggetto né domanda; si ripete; "completamente bloccata" e poi "riduce"
+4 A 0 0 5 si concentra sulla misura della velocità e non dice come le correnti lo sostengono; finale che ripete la domanda
+4 B 1 0 3.5 "Queste narili laterali sono un tratto unico tra gli albatro e gli altri uccelli della stessa famiglia": la fonte dice che distinguono gli albatri dagli altri dell'ordine; NS (la stessa frase); "usa l'aria per spingersi avanti" vago; tecniche mai nominate; RI
+5 A 0 1 4 divaga su grotte e buche; una sola frase risponde; non dice che gli aculei si drizzano; "è evoluta" scorretto; RI
+5 B 0 1 6 risponde e dice che gli aculei si drizzano; difesa ripetuta tre volte; "minacciata" non concorda; RI (dove vive)
+6 A 0 1 4.5 IN "sprofondono"; domanda sgrammaticata; "È un gel idrocolloidale" senza concordanza e tecnico; meccanismo giusto ma non dice che la persona affonda
+6 B 1 1 4 "il loro peso rompe i legami": il peso è di chi ci passa sopra, non dei granelli; "la sabbia liquefà" e "Un tuo peso" scorretti; meccanismo buono
+7 A 0 1 8 semplice, parlato, in ordine; ultima frase un po' ovvia
+7 B 0 1 5.5 corretto ma "È uno strumento per misurare il tempo" ripete la domanda (RI); finale contorto "dai recipienti uno nell'altro"
+8 A 1 1 4 "rende la soluzione interna più concentrata. Le cellule si restringono": nella fonte la soluzione concentrata produce turgore, cioè gonfia; gergo non spiegato
+8 B 1 0 3.5 "Gli ioni di potassio diffondono la soluzione interna": capovolto, sono gli ioni a diffondersi; NS; troppo gergo; buono il finale sulla pianta marcia
+9 A 1 1 3.5 "Se il fondo è cattivo, invece basta solo il peso": la fonte dice che conta solo il peso e la tenuta è minore; anche "si affondano nelle rocce" (si agganciano); "si incide" scorretto; RI (terreno di tenuta)
+9 B 0 1 6 spiega bene aggancio e peso; IN "aggrappo"; "In fondo" ambiguo; finale ripetuto
+10 A 0 1 7 catena causale chiara e breve; "un lato veda aria" è un calco; manca il ruolo giroscopico
+10 B 1 1 4.5 "ali che girano creando una forma aerodinamica": la forma è delle ali, non nasce dalla rotazione; NS; il seguito è corretto ma poco collegato

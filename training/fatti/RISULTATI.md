@@ -194,3 +194,23 @@ Limiti: 30 temi sono pochi per vedere differenze piccole nei falsi; i lettori so
 Falsi tolti: Panama, miope. Falso nuovo: cipolla ("si disperde nell'aria perche' e' idrosolubile": frase bocciata che resta, col suo dubbio, perche' il copione e' gia' a 4 frasi). Yogurt perde il passaggio dell'acido lattico (7,5 -> 5,5). Nelle mucche una riscrittura e' uscita diversa fra le due corse: quel tema non dice niente sulla regola. Il guadagno di 1 sui falsi e' dentro il caso.
 
 Resta il problema a monte: il Controllore di base boccia frasi giuste (70 su 195), cosi' aurora, bussola e girasole continuano a non spiegare.
+
+## Paragrafi e inglese (10 temi, senza Controllore), 27/12: pari
+
+Due lettori alla cieca (`cieco/paragrafi/`), base | addestrato: con un falso 3 | 2 e 4 | 4; rispondono 10 | 9 e 8 | 9; voto 5,30 | 5,20 e 5,15 | 5,00; vinti dall'addestrato 4 su 10 e 5 su 10. Il vantaggio visto su P1b qui non c'e'. Dieci temi sono pochi. Con fonti inglesi il base scrive in italiano, ma traduce male ("si affondano nelle rocce", "gli ioni diffondono la soluzione").
+
+`prova.json` (controlli automatici) base | addestrato: capitoli puliti 12 | 11 su 14; frasi di capitolo con fonte 25/108 | 9/107 (peggio); trappole fermate 2 | 2 su 6; scalette leggibili 12 | 14 su 14, pulite 12 | 11; idee 5 | 5 su 8; regia 5 | 6 su 6; critica giusta 3 | 4 su 5; chat con azione 15 | 16 su 16.
+
+## P5, esame nuovo base contro addestrato: CRITERI CONGELATI PRIMA DI GENERARE, 27/12
+
+- **Domande**: 90 nuove (`p5_temi.json`, `crea_p5.py`), escluse per somiglianza e per voce tutte quelle di esami e addestramento precedenti. Il controllo che il motivo stia nelle fonti e' automatico e largo: in alcuni temi la fonte puo' spiegare male; vale per tutti e due.
+- **Due configurazioni**: base ovunque; scrive l'addestrato (passo 76) e controlla il base. Tutte e due con `STESSA_IDEA=1`, 4 bit simulati, istruzioni di p1.py e controllo.py invariate. Una sola passata, nessuna scelta dopo.
+- **Lettori**: due per ogni testo, alla cieca, in tre fogli da 30 (semi 501, 502, 503), stesse istruzioni di prima.
+- **Conto**: `p5_esito.py`, scritto prima. PASSA solo se valgono tutti:
+  1. falsi non peggiori: limite alto al 95% (una coda) della differenza di copioni con un falso, media dei due lettori, al massimo +10 punti;
+  2. copioni interi di piu' con l'addestrato, p < 0,05;
+  3. preferito l'addestrato da tutti e due i lettori, p < 0,05 per ciascuno;
+  4. copioni che rispondono non meno, per tutti e due i lettori.
+- Un tema senza copione vale: nessun falso, non risponde, voto 0, non intero.
+- **Che cosa puo' dire**: se i falsi fossero davvero uguali, con 90 temi il criterio 1 passa solo circa sei volte su dieci; un "non passa" puo' voler dire "non dimostrato". PASSA non vuol dire 1 falso su 20: quello e' un obiettivo a parte, da riportare comunque.
+- Si riporta comunque vada.

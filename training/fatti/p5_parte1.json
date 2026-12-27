@@ -1,0 +1,1382 @@
+[
+{
+"id": "Come funziona una bilancia a due piatti?",
+"tipo": "vera",
+"voci": [
+"Bilancia"
+],
+"facts": [
+[
+"Bilancia",
+"Una bilancia di misura è uno strumento per la misura della massa di un oggetto."
+],
+[
+"Bilancia",
+"Nella sua accezione standard, questo tipo di strumento di misura confronta l'oggetto, posizionato in uno dei piatti di misura, e sospeso tramite una leva, con una massa di riferimento o combinazione di masse nel piatto opposto."
+],
+[
+"Bilancia",
+"Per pesare un oggetto nel piatto di misura, una serie di pesi standard viene aggiunta al piatto di riferimento finché il braccio si trova il più possibile vicino alla sua posizione di equilibrio meccanico."
+],
+[
+"Bilancia",
+"Tale cursore consente la correzione della massa di riferimento in modo molto più preciso."
+],
+[
+"Bilancia",
+"La struttura originale di una bilancia consiste in un braccio con un fulcro al centro."
+],
+[
+"Bilancia",
+"Per determinare la massa di un oggetto, si posizionano in un piatto una serie di pesi di riferimento, e nell'altro piatto il peso incognito."
+],
+[
+"Bilancia",
+"L'interferenza di questo peso nel sistema di misura consente la determinazione dell'ulteriore massa necessaria al perfetto equilibrio del braccio."
+],
+[
+"Bilancia",
+"Ciò consente la trasmissione di una forza inferiore e l'utilizzo di un braccio ragionevolmente più piccolo."
+],
+[
+"Bilancia",
+"Il piatto di misura è racchiuso in un recipiente trasparente fornito di aperture, dove la polvere non possa entrare e fare in modo che le correnti d'aria della stanza non falsino il delicato meccanismo e quindi la misura."
+],
+[
+"Bilancia",
+"Le bilance da supermercato misurano la forza peso perché si basano sulla misurazione della deformazione di cristalli sottoposti a accorciamento quindi effettuano una misura indiretta della massa."
+]
+]
+},
+{
+"id": "Come funziona un telescopio riflettore?",
+"tipo": "vera",
+"voci": [
+"Telescopio riflettore"
+],
+"facts": [
+[
+"Telescopio riflettore",
+"Il telescopio riflettore è un tipo di telescopio che raccoglie la luce per mezzo di uno specchio concavo, più frequentemente ma non esclusivamente parabolico, concentrandola nel fuoco, dal quale può essere osservata, fotografata o analizzata mediante strumenti."
+],
+[
+"Telescopio riflettore",
+"Più semplici da costruire e più efficaci rispetto ai telescopi rifrattori, sono oggi i telescopi più utilizzati per l'osservazione ottica."
+],
+[
+"Telescopio riflettore",
+"Negli obiettivi a riflessione si utilizza un tipo di vetro speciale, definito ottico perché esso risponde a questi requisiti fondamentali: facilità di lavorazione, bassissimo coefficiente di dilatazione termica, omogeneità e purezza dell'impasto."
+],
+[
+"Telescopio riflettore",
+"Fino agli anni quaranta del Novecento il vetro pyrex era tra i materiali più usati: con questo tipo di vetro è stato costruito il telescopio Hale di Monte Palomar."
+],
+[
+"Telescopio riflettore",
+"Per configurazione ottica o schema ottico si intende il particolare tipo di percorso che la radiazione luminosa compie in funzione delle superfici riflettenti e rifrangenti che incontra nel suo percorso."
+],
+[
+"Telescopio riflettore",
+"Lo specchio primario è forato e l'osservazione della sorgente luminosa avviene dietro a questo."
+],
+[
+"Telescopio riflettore",
+"Il percorso luminoso segue in questo caso un doppio tragitto all'interno del tubo ottico, il che consente di avere focali lunghe in uno strumento abbastanza compatto."
+],
+[
+"Telescopio riflettore",
+"Grazie a questa tecnologia, stanno nascendo progetti per telescopi del diametro di 30, 50 e addirittura 100 metri."
+],
+[
+"Telescopio riflettore",
+"L'osservazione della sorgente avviene così all'estremità dell'asse di declinazione ove sono collocati gli strumenti di osservazione."
+],
+[
+"Telescopio riflettore",
+"Telescopio spaziale: trasportando il telescopio al di fuori dell'atmosfera è possibile eliminare i disturbi da questa provocati e poter utilizzare con successo specchi di diametro ridotto."
+]
+]
+},
+{
+"id": "Come funziona un microscopio elettronico?",
+"tipo": "vera",
+"voci": [
+"Microscopio elettronico"
+],
+"facts": [
+[
+"Microscopio elettronico",
+"Il microscopio elettronico è un microscopio che utilizza come radiazione gli elettroni anziché la luce, utilizzata nel tradizionale microscopio ottico."
+],
+[
+"Microscopio elettronico",
+"Si basa sul fatto che il potere di risoluzione è inversamente proporzionale alla lunghezza d'onda della radiazione utilizzata, che è minore per un fascio di elettroni rispetto a uno di fotoni, permettendo un guadagno di parecchi ordini di grandezza."
+],
+[
+"Microscopio elettronico",
+"La prima lente elettromagnetica fu sviluppata nel 1926 da Hans Busch."
+],
+[
+"Microscopio elettronico",
+"Secondo Denes Gäbor, il fisico Leó Szilárd tentò nel 1928 di convincere Busch a fabbricare un microscopio elettronico, per il quale egli aveva ottenuto un brevetto."
+],
+[
+"Microscopio elettronico",
+"Il fisico tedesco Ernst Ruska e l'ingegnere elettronico Max Knoll costruirono nel 1931 il prototipo di un microscopio elettronico con un potere d'ingrandimento di quattrocento; l'apparato costituì la prima dimostrazione dei principi sui quali si basa il microscopio elettronico."
+],
+[
+"Microscopio elettronico",
+"Nell'ambito della microscopia elettronica, sono state messe a punto diverse altre tecniche, che consentono prestazioni ancora migliori di quelle dei modelli tradizionali."
+]
+]
+},
+{
+"id": "Come funziona lo scanner della risonanza magnetica?",
+"tipo": "vera",
+"voci": [
+"Imaging a risonanza magnetica"
+],
+"facts": [
+[
+"Imaging a risonanza magnetica",
+"L'imaging a risonanza magnetica, oppure semplicemente RM o RMN, è una tecnica di generazione di immagini usata prevalentemente a scopi diagnostici in campo medico, basata sul principio fisico della risonanza magnetica nucleare."
+],
+[
+"Imaging a risonanza magnetica",
+"Nel 1971 alla Stony Brook University, Paul Lauterbur provò ad applicare gradienti di campo magnetico in tutte e tre le dimensioni e una tecnica di retroproiezione per creare immagini."
+],
+[
+"Imaging a risonanza magnetica",
+"Lauterbur chiamò questo suo metodo \"zeugmatografia\", un termine che è stato successivamente sostituito da \"imaging a risonanza magnetica\"."
+],
+[
+"Imaging a risonanza magnetica",
+"I progressi effettuati nella tecnologia dei semiconduttori si sono rivelati fondamentali per lo sviluppo della risonanza magnetica nella pratica che, infatti, richiede una grande quantità di potenza computazionale."
+],
+[
+"Imaging a risonanza magnetica",
+"Mansfield e Lauterbur hanno ricevuto il premio Nobel per la fisiologia o la medicina nel 2003 per le loro \"scoperte sull'imaging a risonanza magnetica\"."
+],
+[
+"Imaging a risonanza magnetica",
+"La risonanza magnetica permette un'ottima differenziazione tra la parte corticale e la parte midollare del rene, poiché la prima ha tempi di rilassamento più brevi per T1 e T2."
+],
+[
+"Imaging a risonanza magnetica",
+"Lo studio dei vasi arteriosi renali avviene solitamente dopo somministrazione di mezzo di contrasto a base di gadolinio ed è utilizzato maggiormente per la diagnosi di un'ipertensione nefrovascolare dovuta a una stenosi dell'arteria renale."
+],
+[
+"Imaging a risonanza magnetica",
+"Per realizzare questo tipo di esame è necessario disporre di apparecchiature ad alto campo magnetico con accessori che permettono di monitorare il battito cardiaco e la respirazione in modo da sincronizzare l'acquisizione e ridurre gli artefatti da movimento."
+],
+[
+"Imaging a risonanza magnetica",
+"Le tecniche RM, pur non consentendo di studiare il tessuto osseo, permettono comunque uno studio accurato del midollo osseo; utile in ambito sia oncologico sia traumatologico."
+],
+[
+"Imaging a risonanza magnetica",
+"Quando il field of view nella direzione di codifica di fase dell'immagine acquisita è più piccolo dell'oggetto nello scanner, si ha un fenomeno detto aliasing."
+]
+]
+},
+{
+"id": "Come funziona una dinamo?",
+"tipo": "vera",
+"voci": [
+"Dinamo"
+],
+"facts": [
+[
+"Dinamo",
+"Una dìnamo è una macchina elettrica che trasforma un lavoro meccanico, ricevuto da una fonte di energia meccanica, in energia elettrica sotto forma di corrente continua."
+],
+[
+"Dinamo",
+"Prima dell'invenzione della dinamo, l'unico modo di produrre corrente elettrica era tramite la pila e la batteria piombo-acido, metodi molto costosi e poco efficienti, tanto che l'unico utilizzo pratico dell'elettricità riguardava unicamente il telegrafo."
+],
+[
+"Dinamo",
+"L'origine del concetto di elettricità prodotta mediante moto si fa risalire a quando, nel 1831, Michael Faraday e Joseph Henry notarono che in un conduttore, che si spostasse all'interno di un campo magnetico, si induceva corrente elettrica."
+],
+[
+"Dinamo",
+"La prima dinamo basata sui principi di Faraday fu costruita nel 1860 in Italia da Antonio Pacinotti."
+],
+[
+"Dinamo",
+"In Francia, l'invenzione della dinamo è attribuita a Zénobe-Théophile Gramme e datata al 1869, anno nel quale iniziò l'utilizzo pratico."
+],
+[
+"Dinamo",
+"Infatti, la differenza di potenziale nella singola spira varia con legge sinusoidale con l'angolo di rotazione e quindi cambia segno ogni mezzo giro."
+]
+]
+},
+{
+"id": "Come funziona un trasformatore elettrico?",
+"tipo": "vera",
+"voci": [
+"Trasformatore"
+],
+"facts": [
+[
+"Trasformatore",
+"Il trasformatore è una macchina elettrica statica, funzionante in corrente alternata e basata sul fenomeno dell'induzione elettromagnetica."
+],
+[
+"Trasformatore",
+"Esistono vari tipi di trasformatori, generalmente adatti per modificare i valori di tensione tra l'ingresso e l'uscita, conservando la potenza elettrica."
+],
+[
+"Trasformatore",
+"Nel trasferimento di energia elettrica, tendono a separare il circuito elettrico di ingresso da quello di uscita, tramite il tipico accoppiamento induttivo."
+],
+[
+"Trasformatore",
+"Un trasformatore a corrente elettrica nell'avvolgimento primario genera un flusso magnetico variabile nel nucleo del trasformatore e di conseguenza un campo magnetico variabile attraverso l'avvolgimento primario."
+],
+[
+"Trasformatore",
+"Il trasformatore è una macchina in grado di operare esclusivamente in corrente alternata, perché sfrutta i principi dell'elettromagnetismo legati ai flussi variabili."
+],
+[
+"Trasformatore",
+"Quando sul primario viene applicata una tensione elettrica alternata sinusoidale, per effetto dell'induzione magnetica si crea nel nucleo un flusso magnetico con andamento sinusoidale."
+],
+[
+"Trasformatore",
+"Se l'avvolgimento secondario è collegato a un carico che consenta alla corrente di fluire, dell'energia elettrica viene trasferita dal circuito primario al circuito secondario."
+],
+[
+"Trasformatore",
+"Quando la potenza è poi riapplicata, il campo residuo provocherà un'elevata corrente di irruzione fino a quando l'effetto del magnetismo rimanente non sia ridotto, normalmente dopo pochi cicli della corrente alternata applicata."
+],
+[
+"Trasformatore",
+"Quando il circuito secondario assorbe troppa corrente, le forze elettromagnetiche provocano l'allargamento del traferro, da cui ne deriva una diminuzione del flusso e quindi la diminuzione della tensione indotta."
+],
+[
+"Trasformatore",
+"Si ha quando non ci sono carichi alimentati dal circuito secondario, quindi e quindi è nulla anche mentre circola solo corrente nella prima parte del circuito primario quindi."
+]
+]
+},
+{
+"id": "Come funziona un tubo al neon?",
+"tipo": "vera",
+"voci": [
+"Lampada al neon"
+],
+"facts": [
+[
+"Lampada al neon",
+"La lampada al neon è un tipo di lampada a scarica costituita da un bulbo di vetro trasparente contenente gas neon a bassa pressione."
+],
+[
+"Lampada al neon",
+"Fu inventata da Georges Claude e venne presentata al Grand Palais di Parigi il 9 novembre del 1909."
+],
+[
+"Lampada al neon",
+"Nel linguaggio comune vengono chiamate erroneamente lampade al neon le lampade fluorescenti usate per l'illuminazione di uffici ed abitazioni, le quali sfruttano un meccanismo leggermente differente per produrre luce."
+],
+[
+"Lampada al neon",
+"A differenza di queste, le lampade al neon propriamente dette sono trasparenti ed emettono una luce arancione di debole intensità."
+],
+[
+"Lampada al neon",
+"Sono impiegate più per funzioni di segnalazione che di illuminazione."
+],
+[
+"Lampada al neon",
+"Applicando corrente alternata, come per esempio nelle insegne dei locali pubblici, entrambi gli elettrodi sembrano emettere luce a causa della frequente inversione."
+],
+[
+"Lampada al neon",
+"Questa caratteristica permette di scoprire il tipo di elettricità, ed eventualmente la sua polarità."
+]
+]
+},
+{
+"id": "Come funziona un laser?",
+"tipo": "vera",
+"voci": [
+"Laser"
+],
+"facts": [
+[
+"Laser",
+"Il laser (acronimo dell'inglese «light amplification by stimulated emission of radiation», in italiano \"amplificazione della luce mediante emissione stimolata della radiazione\") è un dispositivo optoelettronico in grado di emettere un fascio di luce coerente."
+],
+[
+"Laser",
+"Il termine si riferisce oltre che al dispositivo anche al fenomeno fisico dell'amplificazione per emissione stimolata di un'onda elettromagnetica."
+],
+[
+"Laser",
+"Nel 1917 Albert Einstein formulò le basi teoriche del laser e del maser nell'articolo Zur Quantentheorie der Strahlung attraverso una riderivazione delle leggi sulla radiazione di Max Planck."
+],
+[
+"Laser",
+"Nel 1928 Rudolf W. Ladenburg dimostrò l'esistenza dell'emissione stimolata e dell'assorbimento negativo."
+],
+[
+"Laser",
+"Nel 1939, Valentin A. Fabrikant predisse l'uso dell'emissione stimolata per amplificare onde corte."
+],
+[
+"Laser",
+"Questa ultima superficie è l'unica che permette la fuoriuscita del raggio, il quale viene successivamente lavorato e riposizionato attraverso una serie di lenti e specchi per far sì che il raggio risultante abbia la posizione, concentrazione nonché ampiezza desiderate."
+],
+[
+"Laser",
+"In condizioni di equilibrio N1 è sempre maggiore di N2 e quindi per ottenere prevalenza dell'emissione stimolata è necessario mantenere il sistema lontano dall'equilibrio, attuando l'inversione di popolazione."
+],
+[
+"Laser",
+"In spettroscopia si ha la possibilità di aumentare notevolmente il cammino ottico e quindi la sensibilità usando una sorgente laser che attraversa il campione con una traiettoria a zig-zag grazie a un sistema di specchi."
+],
+[
+"Laser",
+"Nel giro di 2 anni al massimo quindi, l'USAF avrebbe dovuto avere a disposizione un'arma laser per aerei da poco più di 1600 libbre."
+],
+[
+"Laser",
+"La saldatura laser permette inoltre, dati i tempi ridotti di esposizione del materiale all'impulso, di non surriscaldare il metallo con conseguenti vantaggi nello scongiurare deformazioni e dilatazioni dovute al calore."
+]
+]
+},
+{
+"id": "Come funziona un contatore Geiger?",
+"tipo": "vera",
+"voci": [
+"Contatore Geiger"
+],
+"facts": [
+[
+"Contatore Geiger",
+"Il contatore Geiger è uno strumento di misura delle radiazioni ionizzanti, in particolare le radiazioni provenienti da decadimenti di tipo alfa, beta e gamma."
+],
+[
+"Contatore Geiger",
+"Il cuore del contatore è costituito da un tubo contenente un gas a bassa pressione, per esempio una miscela di argon e vapore di alcol etilico alla pressione di 0,1 atmosfere."
+],
+[
+"Contatore Geiger",
+"Lungo l'asse del sottile tubo metallico è teso un filo metallico isolato dal tubo stesso."
+],
+[
+"Contatore Geiger",
+"Attraverso il metallo non riescono a passare i raggi alfa, perciò le sonde sensibili a essi hanno una finestra di sottile mica."
+],
+[
+"Contatore Geiger",
+"Quando una radiazione attraversa il tubo e colpisce una molecola del gas, la ionizza creando una coppia ione-elettrone."
+],
+[
+"Contatore Geiger",
+"La dinamica di questi rivelatori è abbastanza ridotta, a causa del tempo morto durante il quale avviene un conteggio, dell'ordine dei microsecondi."
+]
+]
+},
+{
+"id": "Come funziona una bomboletta spray?",
+"tipo": "vera",
+"voci": [
+"Bomboletta spray",
+"Aerosol"
+],
+"facts": [
+[
+"Bomboletta spray",
+"La bomboletta spray è un contenitore, in banda stagnata o alluminio, contenente del liquido la cui espulsione avviene grazie ad un gas liquefatto che ha lo scopo di diffondere il contenuto della bomboletta sotto forma di aerosol."
+],
+[
+"Bomboletta spray",
+"L'invenzione di questo processo, risalente al 1926, si deve al chimico norvegese Erik Rotheim, che ne vendette il brevetto a una azienda statunitense."
+],
+[
+"Bomboletta spray",
+"Nel 1939 Julian Seth Kahn produsse la prima bomboletta spray."
+],
+[
+"Bomboletta spray",
+"Una delle prime applicazioni importanti dell'invenzione avvenne durante la seconda guerra mondiale, quando fu approntato uno spray destinato a diffondere insetticida contro gli insetti portatori della malaria."
+],
+[
+"Bomboletta spray",
+"Nel 1949 Edward Seymour introdusse per la prima volta nelle bombolette spray della vernice."
+],
+[
+"Bomboletta spray",
+"Inizialmente il gas più usato nelle bombolette era il freon ma, dal 1989, in tutto il mondo è stato messo al bando a causa dei danni causati dallo stesso allo strato di ozono dell'atmosfera."
+],
+[
+"Bomboletta spray",
+"Per il fatto che contengono gas sotto pressione molto spesso infiammabile, si consiglia cautela sia nell'utilizzo, sia nel trasporto."
+],
+[
+"Bomboletta spray",
+"Pressurizzata da gas liquefatto, che le conferiva qualità propellenti, la piccola lattina portatile consentiva ai soldati di difendersi dalle zanzare portatrici della malaria spruzzando all'interno di tende e aeroplani nel Pacifico durante la seconda guerra mondiale."
+],
+[
+"Bomboletta spray",
+"Il materiale è sterile quando viene erogato dalla bomboletta spray o dalla pistola."
+],
+[
+"Bomboletta spray",
+"L'attuatore viene premuto dall'utente per aprire la valvola; una molla chiude nuovamente la valvola quando viene rilasciata."
+]
+]
+},
+{
+"id": "Come funziona una pompa idraulica?",
+"tipo": "vera",
+"voci": [
+"Pompa"
+],
+"facts": [
+[
+"Pompa",
+"Una pompa è una macchina idraulica che sfrutta organi meccanici in movimento rotatorio o rettilineo alternativo per sollevare o comunque spostare e eventualmente raccogliere materiale fluido."
+],
+[
+"Pompa",
+"Una pompa opera in ambiente chiuso, tra un condotto di aspirazione e uno di mandata."
+],
+[
+"Pompa",
+"Nelle pompe dinamiche il flusso è continuo, mentre nelle volumetriche è discontinuo."
+],
+[
+"Pompa",
+"Si intende normalmente per pompa il dispositivo usato per spostare liquidi, mentre si designa solitamente come compressore il dispositivo destinato allo spostamento di fluidi gassosi."
+],
+[
+"Pompa",
+"La noria, che risale al Medioevo, consente il superamento di prevalenze più alte, limitate solo dalla complessità tecnica della realizzazione della pompa."
+],
+[
+"Pompa",
+"L'avvento del vapore ha perfezionato questo tipo di pompe, ed ha consentito di raggiungere potenze assai più alte."
+],
+[
+"Pompa",
+"Con questa pompa usata come premente si potevano ottenere fino a 20 atmosfere; poteva essere utilizzata anche come aspirante grazie alla disposizione delle valvole."
+],
+[
+"Pompa",
+"Il sifone è fissato su una tavoletta graduata la cui scala ha lo zero a metà: si misurerebbe una pressione uguale a zero quando le altezze delle due branche del mercurio coincidessero fra loro e con lo zero della scala."
+],
+[
+"Pompa",
+"Quindi il dislivello massimo, dal pelo libero, da cui è possibile teoricamente pompare acqua è pari a 10,332 metri."
+],
+[
+"Pompa",
+"Fluido-dinamiche o idrauliche - il pompaggio del fluido avviene per mezzo della dinamicità indotta nel fluido stesso."
+]
+]
+},
+{
+"id": "Come funziona la vite di Archimede?",
+"tipo": "vera",
+"voci": [
+"Vite di Archimede"
+],
+"facts": [
+[
+"Vite di Archimede",
+"La vite idraulica di Archimede, detta anche còclea, è un dispositivo elementare usato per sollevare un liquido o un materiale granulare o per sfruttare l'energia cinetica associata alla discesa del fluido lungo tale dispositivo."
+],
+[
+"Vite di Archimede",
+"La vite di Archimede è attribuita ad Archimede sulla base delle testimonianze di Diodoro Siculo e di Ateneo di Naucrati."
+],
+[
+"Vite di Archimede",
+"Recenti studi indicano però che essa potrebbe essere molto anteriore ad Archimede e che fosse utilizzata per irrigare i giardini pensili di Babilonia."
+],
+[
+"Vite di Archimede",
+"Archimede, ad Alessandria d'Egitto per studi, avrebbe così importato in Italia tale strumento già conosciuto in area medio-orientale; la testimonianza di Ateneo potrebbe supportare questa teoria."
+],
+[
+"Vite di Archimede",
+"L'uso più comune che se ne fa è come macchina operatrice per sollevare liquidi o materiali granulari, ma anche fanghi."
+],
+[
+"Vite di Archimede",
+"Attraverso la rotazione della vite si raccoglie una certa quantità di materiale che per ogni giro avanza di una distanza pari al passo della vite finché arrivata in cima non viene scaricata in un serbatoio di immagazzinamento."
+],
+[
+"Vite di Archimede",
+"Poiché la capacità di sollevamento è limitata dalla lunghezza del dispositivo, spesso vengono utilizzate più viti che lavorano in serie sollevando l'acqua su livelli successivi."
+],
+[
+"Vite di Archimede",
+"Il contatto tra la vite ed il tubo non deve necessariamente essere a tenuta stagna, poiché la quantità di acqua sollevata ad ogni giro è elevata rispetto alle possibili perdite."
+],
+[
+"Vite di Archimede",
+"Ciò consente a questa tipologia di turbine di operare senza necessità di essere intubate, ma utilizzando ad esempio corsi d’acqua a pelo libero."
+]
+]
+},
+{
+"id": "Come funziona una centrale idroelettrica?",
+"tipo": "vera",
+"voci": [
+"Centrale idroelettrica"
+],
+"facts": [
+[
+"Centrale idroelettrica",
+"Una centrale idroelettrica è un insieme di opere di ingegneria idraulica posizionate in una certa successione, accoppiate ad una serie di macchinari elettrici idonei allo scopo di ottenere la produzione di energia elettrica da masse d'acqua in movimento ovvero idonee alla conversione da energia cinetica a energia elettrica."
+],
+[
+"Centrale idroelettrica",
+"Le centrali idroelettriche hanno la particolarità di poter essere attivate e disattivate in pochi minuti con l'immediata apertura delle saracinesche idrauliche, dando quindi la possibilità di coprire facilmente gli improvvisi picchi di richiesta di produzione di energia elettrica che si possono verificare."
+],
+[
+"Centrale idroelettrica",
+"Al contrario, gran parte delle centrali termoelettriche e nucleari hanno tempi di accensione più lunghi, anche di decine di ore, necessari per la regimazione termica del macchinario e sono pertanto una tipologia di impianti di tipo \"sempre acceso\"."
+],
+[
+"Centrale idroelettrica",
+"Un problema connesso alle centrali idroelettriche è il progressivo interramento in cui inevitabilmente vanno incontro, nel tempo, i bacini di accumulo."
+],
+[
+"Centrale idroelettrica",
+"Per evitare ciò, questi devono essere periodicamente dragati."
+],
+[
+"Centrale idroelettrica",
+"Solo così si potranno evitare tragedie quali quella della valle del Vajont, che nell'autunno del 1963 cancellò la cittadina di Longarone e altri due centri del fondovalle causando 1917 vittime."
+],
+[
+"Centrale idroelettrica",
+"La velocità impressa dall'acqua alle turbine viene generata attraverso una differenza di quota, detta \"salto\", che si traduce in pressione idrodinamica alla quota in cui sono posizionate le turbine."
+],
+[
+"Centrale idroelettrica",
+"In altre parole il bacino di monte viene \"ricaricato\" durante la notte e le masse d'acqua riportate a monte possono quindi essere riutilizzate nelle ore di maggiore richiesta energetica."
+],
+[
+"Centrale idroelettrica",
+"Contribuisce alla riduzione dell'effetto serra, e quindi beneficia dei certificati verdi per la produzione di energia da fonti rinnovabili."
+]
+]
+},
+{
+"id": "Come funziona una centrale nucleare?",
+"tipo": "vera",
+"voci": [
+"Centrale nucleare"
+],
+"facts": [
+[
+"Centrale nucleare",
+"Una centrale nucleare è un impianto industriale in cui l'energia nucleare viene trasformata in energia termica ed elettrica."
+],
+[
+"Centrale nucleare",
+"Generalmente le centrali nucleari operano come centrali elettriche quindi un impianto di questo tipo può essere indicato più precisamente come centrale nucleotermoelettrica o più brevemente come centrale elettronucleare."
+],
+[
+"Centrale nucleare",
+"Una centrale nucleare si caratterizza per la presenza di uno o più reattori nucleari, impianti che consentono di scaldare un fluido termovettore attraverso l'energia liberata dalle reazioni nucleari."
+],
+[
+"Centrale nucleare",
+"Analogamente alle centrali termoelettriche, in una centrale nucleare il fluido caldo in uscita dal reattore è inviato a un sistema che attraverso un ciclo termodinamico consente la produzione di energia elettrica."
+],
+[
+"Centrale nucleare",
+"Tutte le centrali nucleari operative sfruttano nei loro reattori le reazioni di fissione nucleare dell'uranio-235 e del plutonio-239 contenuti nel combustibile composto principalmente da uranio-238."
+],
+[
+"Centrale nucleare",
+"Sono ancora in fase sperimentale centrali nucleari che sfruttano in appositi reattori la fusione nucleare tra deuterio e trizio e quelli che consentono la fissione dell'uranio-233 ricavato dal torio-232."
+],
+[
+"Centrale nucleare",
+"In questo modo molti dei neutroni che altrimenti andrebbero dispersi partecipano alle reazioni di fissione, consentendo quindi di utilizzare una piccola quantità di materiale fissile per raggiungere la massa critica."
+],
+[
+"Centrale nucleare",
+"Il recipiente può essere soggetto a forti stress termici dovuti ai raggi gamma emessi dal nocciolo quindi per proteggersi può essere rivestito all'interno da uno scudo termico."
+],
+[
+"Centrale nucleare",
+"L'acqua proveniente dal condensatore quindi non può essere sempre reimmessa direttamente nel bacino idrografico da cui viene prelevata, in quanto provocherebbe l'inquinamento termico dell'area danneggiando l'ecosistema acquatico locale."
+],
+[
+"Centrale nucleare",
+"Il plasma di fusione viene quindi trattenuto grazie all'ausilio di campi magnetici di intensità elevatissima, e le alte temperature vengono raggiunte con vari metodi, come l'iniezione di neutri, radioonde e nella prima fase di riscaldamento con correnti indotte."
+]
+]
+},
+{
+"id": "Come funziona una pala eolica?",
+"tipo": "vera",
+"voci": [
+"Turbina eolica"
+],
+"facts": [
+[
+"Turbina eolica",
+"Un generatore eolico è una struttura o una macchina elettro-meccanica costruita per sfruttare/trasformare l'energia cinetica del vento in energia elettrica attraverso l'utilizzo di pale."
+],
+[
+"Turbina eolica",
+"Un insieme di turbine eoliche raggruppate in un unico luogo è detto parco eolico."
+],
+[
+"Turbina eolica",
+"Le prime turbine eoliche sono state costruite verso la fine del diciannovesimo secolo dal professor James Blyth in Scozia, Charles F. Bush a Cleveland, Ohio e Poul la Cour in Danimarca."
+],
+[
+"Turbina eolica",
+"La turbina eolica di Cour dal 1896 diventò la fonte di energia elettrica per il villaggio di Aaskov."
+],
+[
+"Turbina eolica",
+"Dal 1908 erano presenti 72 generatori eolici in Danimarca, che producevano dai 5 fino a 25 kW."
+],
+[
+"Turbina eolica",
+"Controllo di stallo: le pale sono costruite “svergolate”, in modo che a velocità elevate del vento lo stallo inizi a partire dalla punta delle pale e propagandosi verso il centro."
+],
+[
+"Turbina eolica",
+"Controllo di imbardata passivo: il sistema è dimensionato in modo da abbandonare automaticamente l'assetto frontale, oltre una certa spinta del vento."
+],
+[
+"Turbina eolica",
+"I materiali utilizzati sono frequentemente di tipo metallico che garantiscono la massima robustezza a stress interni meccanici dovuti alle sollecitazioni esterne durante il funzionamento dell'aerogeneratore."
+],
+[
+"Turbina eolica",
+"La sostanziale differenza rispetto alle turbine ad asse orizzontale è la forte variazione di coppia sulle pale durante la rotazione, che provoca una grande fatica rischiando di spezzarle."
+],
+[
+"Turbina eolica",
+"Col tempo, tuttavia, si sono trovati dei rimedi verso questi difetti impiegando materiali compositi e modificando la forma delle turbine in versioni elicoidali, permettendo di distribuire meglio le forze."
+]
+]
+},
+{
+"id": "Come funziona il freno a disco?",
+"tipo": "vera",
+"voci": [
+"Freno a disco"
+],
+"facts": [
+[
+"Freno a disco",
+"Il freno a disco è un dispositivo meccanico il cui scopo è rallentare o fermare la rotazione di una ruota e il mezzo a cui essa è vincolata."
+],
+[
+"Freno a disco",
+"In altre parole la \"pinza\" del freno è solidale al telaio ed è la sede che ospita le \"pastiglie\" frenanti."
+],
+[
+"Freno a disco",
+"Durante la frenata, un meccanismo preme le pastiglie contro il disco generando così una forza d'attrito direttamente proporzionale alla pressione."
+],
+[
+"Freno a disco",
+"Di conseguenza la ruota riceve una coppia che contrasta la sua rotazione, cioè un'azione frenante."
+],
+[
+"Freno a disco",
+"I primi esperimenti con freni a disco iniziarono in Inghilterra negli ultimi anni del XIX secolo; i primi freni a disco vennero brevettati da Frederick William Lanchester di Birmingham nel 1902."
+],
+[
+"Freno a disco",
+"Come spesso avviene il primo impulso alla diffusione dei freni a disco venne dalle competizioni automobilistiche, dove le qualità sopra menzionate costituivano un grande vantaggio competitivo."
+],
+[
+"Freno a disco",
+"L'unica ad anticipare i tempi fu l'italiana Innocenti con lo scooter Lambretta che, grazie alla Campagnolo, nel 1962 produsse in serie il primo scooter al mondo con freno a disco anteriore."
+],
+[
+"Freno a disco",
+"Un concetto quasi sparito, quello appunto della modularità, a causa dell'abuso di foratura sulle piste frenanti e all'impiego da parte di molti produttori di acciai inossidabili molto belli a vedersi ma non sempre all'altezza quanto a durata e prestazioni."
+],
+[
+"Freno a disco",
+"I freni a disco, in campo fisico, sono inoltre soggetti a un fenomeno chiamato Stick-slip, che è dovuto al veloce passaggio dall'attrito statico a quello dinamico, che provoca quei fastidiosi rumori di stridio."
+],
+[
+"Freno a disco",
+"La pressione di spinta della pinza è generata grazie ad un dispositivo idraulico o, talvolta, meccanico."
+]
+]
+},
+{
+"id": "Come funziona l'ABS dell'auto?",
+"tipo": "vera",
+"voci": [
+"Sistema anti bloccaggio"
+],
+"facts": [
+[
+"Sistema anti bloccaggio",
+"Il sistema anti bloccaggio, meglio noto con l'acronimo ABS, evoluzione del precedente sistema \"anti-slittamento\", è un'unità di controllo elettronico o sistema integrato di sicurezza che evita il bloccaggio delle ruote dei veicoli garantendone la guidabilità durante le frenate."
+],
+[
+"Sistema anti bloccaggio",
+"Da allora lo sviluppo dell'ABS ha portato a una continua diminuzione del peso e del costo di produzione, permettendo la sua adozione su automobili sempre più piccole ed economiche fino ad arrivare anche su moto e scooter."
+],
+[
+"Sistema anti bloccaggio",
+"Dalla sua immissione sul mercato fino a oggi, l'ABS si è evoluto e diversificato, divenendo un sistema complesso e caratterizzato dai vari produttori."
+],
+[
+"Sistema anti bloccaggio",
+"Il funzionamento basilare però, fatte le dovute considerazioni, è rimasto lo stesso."
+],
+[
+"Sistema anti bloccaggio",
+"In più, se l'automobile rallenta eccessivamente a frizione non premuta, il motore potrebbe spegnersi provocando di conseguenza lo spegnimento del servofreno, rendendo la frenata più difficoltosa."
+],
+[
+"Sistema anti bloccaggio",
+"Quando entra in funzione il sistema ABS il conducente avverte delle vibrazioni provenire dal comando del freno, causate dalla variazione della pressione del fluido nel circuito frenante."
+],
+[
+"Sistema anti bloccaggio",
+"La spia luminosa dell'ABS si accende all'avvio per effettuare il check del sistema, per poi spegnersi se il check è stato superato con successo."
+],
+[
+"Sistema anti bloccaggio",
+"Se la spia ABS resta accesa o si accende durante la marcia, allora l'ABS è in avaria: è necessario recarsi in officina per un controllo perché in caso di brusca frenata le ruote potrebbero bloccarsi."
+],
+[
+"Sistema anti bloccaggio",
+"Un veicolo è capace di girare sterzando le ruote grazie alla forza di attrito radente statico che agisce tra esse e l'asfalto."
+],
+[
+"Sistema anti bloccaggio",
+"L'accumulo di neve davanti alle ruote durante le frenate senza ABS permette al veicolo una decelerazione maggiore; inoltre il bordo di entrata dell'impronta, strisciando, pulisce la strada portando ad un aumento dell'attrito sviluppato dal resto dell'impronta."
+]
+]
+},
+{
+"id": "Come funziona il treno a levitazione magnetica?",
+"tipo": "vera",
+"voci": [
+"Treno a levitazione magnetica"
+],
+"facts": [
+[
+"Treno a levitazione magnetica",
+"Un treno a levitazione magnetica o Maglev è un tipo di treno che viaggia senza toccare le rotaie per mezzo della levitazione magnetica."
+],
+[
+"Treno a levitazione magnetica",
+"Dato che il convoglio non tocca le rotaie, l'unica forza che si oppone al suo moto è l'attrito dell'aria, il che consente ai Maglev di viaggiare a velocità elevatissime con un consumo di energia limitato e un livello di rumore accettabile."
+],
+[
+"Treno a levitazione magnetica",
+"Sebbene la velocità dei Maglev consenta loro di fare concorrenza all'aereo anche nei lunghi percorsi, gli alti costi per la realizzazione delle infrastrutture ne hanno limitato finora l'utilizzo a brevi tratte molto frequentate."
+],
+[
+"Treno a levitazione magnetica",
+"I magneti, attirati verso i binari laminati in ferro, sorreggono il treno."
+],
+[
+"Treno a levitazione magnetica",
+"Questo sistema però è instabile, perché bisogna controllare costantemente la distanza tra il treno e il binario, che deve essere sempre di 1 cm."
+],
+[
+"Treno a levitazione magnetica",
+"Sospensione elettrodinamica: il treno ottiene la levitazione sfruttando le polarità opposte dei magneti del veicolo e gli avvolgimenti siti sul binario, o viceversa."
+],
+[
+"Treno a levitazione magnetica",
+"Tale tecnica presenta il vantaggio di poter impiegare magneti più piccoli e leggeri e quindi meno costosi, vi è però un aumento del consumo di energia elettrica."
+],
+[
+"Treno a levitazione magnetica",
+"La teoria si basa sull'utilizzo delle correnti indotte dai magneti permanenti negli elettromagneti quando questi attraversano, in movimento, le linee di campo prodotte dai magneti permanenti."
+],
+[
+"Treno a levitazione magnetica",
+"Il treno utilizza magneti superconduttori e sospensioni elettrodinamiche."
+],
+[
+"Treno a levitazione magnetica",
+"Il motore lineare a levitazione magnetica ha una velocità massima di 100 km/h e copre la tratta in 17 minuti, soste incluse."
+]
+]
+},
+{
+"id": "Come fa un hovercraft a muoversi sull'acqua?",
+"tipo": "vera",
+"voci": [
+"Hovercraft"
+],
+"facts": [
+[
+"Hovercraft",
+"Un hovercraft o aeroscafo è un veicolo sostentato da un \"cuscino d'aria\" e mosso da una o più eliche."
+],
+[
+"Hovercraft",
+"Realizzato in forma industriale o hobbystica in misure che vanno da 2 metri di lunghezza sino ai 57 metri degli hovercraft da sbarco russi della Classe Zubr."
+],
+[
+"Hovercraft",
+"L'hovercraft è stato classificato come penultima invenzione nel settore trasporti, prima dello Space Shuttle."
+],
+[
+"Hovercraft",
+"Secondo alcuni autori, tecnicamente un hovercraft può essere classificato come appartenente alla classe degli aeromobili e in questo ambito può essere quindi definito come un'aerodina a sostentazione per reazione diretta e anche alla classe delle imbarcazioni, sebbene non abbia eliche immerse in acqua."
+],
+[
+"Hovercraft",
+"Specificamente per gli Hovercraft, non è possibile la marcatura \"CE\" 2003/44/CE e anche i motori sono esentati dall'adeguarsi alle normative antinquinamento."
+],
+[
+"Hovercraft",
+"La categoria del diporto è destinata alle attività ricreative e non consente alcun tipo di lavoro o attività professionale, se non quella inquadrata nella citata legge 472 o del noleggio."
+],
+[
+"Hovercraft",
+"Non fu mai costruito nessun veicolo con questo principio, senza dubbio nessuno avrebbe mai potuto farlo funzionare a causa della scarsa potenza disponibile."
+],
+[
+"Hovercraft",
+"Il cuscino d'aria permetteva di spostarsi su terreni fangosi, acqua, paludi come se fosse su terreni compatti."
+],
+[
+"Hovercraft",
+"Christopher Fitzgerald, che consente una più efficace manovrabilità anche in ambienti ristretti, oltre alle rotazioni sull'asse, alla frenata ed alla retromarcia."
+],
+[
+"Hovercraft",
+"Questo sistema si rivela molto utile sul ghiaccio e per operazioni di soccorso in acque veloci, consentendo all'hovercraft di restare fermo sul posto in piena corrente."
+]
+]
+},
+{
+"id": "Come fa un aliscafo a sollevarsi?",
+"tipo": "vera",
+"voci": [
+"Aliscafo"
+],
+"facts": [
+[
+"Aliscafo",
+"Laliscafo è una particolare imbarcazione che ferma o a bassa velocità è tenuta a galla dalla spinta idrostatica ossia dal dislocamento."
+],
+[
+"Aliscafo",
+"Quando raggiunge una sufficiente velocità propulso da un motore o da una vela, grazie alla portanza di particolari superfici immerse emerge totalmente, con una conseguente importante riduzione della resistenza di avanzamento."
+],
+[
+"Aliscafo",
+"In queste condizioni, tale imbarcazione può raggiungere velocità di oltre con moderato dispendio energetico."
+],
+[
+"Aliscafo",
+"Per un lungo periodo rimase in una fase sperimentale finché negli anni cinquanta cominciò ad operare nelle acque interne degli Stati Uniti."
+],
+[
+"Aliscafo",
+"L'aliscafo, del modello \"PT10\", era costruito dalla Supramar, società Svizzera che concesse poi la licenza di costruzione ai Cantieri Navali Rodriquez di Messina."
+],
+[
+"Aliscafo",
+"Destinato alle rotte Messina-Reggio Calabria e Messina-Napoli, la sua velocità di crociera era di 35 nodi, grazie a due motori da 650 CV ciascuno."
+],
+[
+"Aliscafo",
+"Man mano che la velocità aumenta, la pressione dell'acqua sotto le ali, unita alla depressione che si forma sopra le stesse, genera una forza di portanza opposta al peso del mezzo."
+],
+[
+"Aliscafo",
+"Oltre una certa velocità questa forza causa la completa fuoriuscita dello scafo dall'acqua."
+],
+[
+"Aliscafo",
+"Quando lo scafo risulta del tutto sollevato, la sola resistenza di avanzamento in acqua è quella prodotta dalle ali che lo tengono sollevato, resistenza inferiore a quella che lo stesso avrebbe prodotto a pari velocità nel caso fosse rimasto immerso."
+],
+[
+"Aliscafo",
+"A causa della difficile tenuta in mare grosso e delle mutate scelte strategiche avvenute dal 1990 in poi, la Marina Militare Italiana ha sostituito i propri aliscafi con mezzi convenzionali, come pattugliatori e corvette."
+]
+]
+},
+{
+"id": "Come fa un aliante a volare senza motore?",
+"tipo": "vera",
+"voci": [
+"Aliante"
+],
+"facts": [
+[
+"Aliante",
+"L'aliante è un'aerodina, cioè un aeromobile più pesante dell'aria, che si sostiene in volo grazie alla reazione dinamica dell'aria contro le superfici alari e il cui volo libero non dipende da un motore."
+],
+[
+"Aliante",
+"Alcuni alianti, noti come motoalianti sono utilizzati per il volo libero, ma hanno dei motori che possono, in alcuni casi, essere utilizzati per il decollo o per estendere il volo."
+],
+[
+"Aliante",
+"Gli alianti vengono usati principalmente a scopo sportivo, ma hanno avuto anche utilizzi militari e per la ricerca scientifica."
+],
+[
+"Aliante",
+"Questi accorgimenti progettuali consentono di ottenere i più alti valori di efficienza aerodinamica tra gli aeromobili e di veleggiare per lunghe distanze e alte velocità, pur con piccole perdite di quota."
+],
+[
+"Aliante",
+"Questi ultimi, infatti, hanno una modesta efficienza aerodinamica e non sono quindi in grado di effettuare lunghi voli liberi."
+],
+[
+"Aliante",
+"Nell'Ottocento gli alianti vennero progettati e costruiti per studiare i problemi del volo dei mezzi più pesanti dell'aria."
+],
+[
+"Aliante",
+"L'aliante di Chanute fu preso a modello dai fratelli Wright per la realizzazione del loro aeroplano a motore."
+],
+[
+"Aliante",
+"Oltre all'elemento strategico della sorpresa dovuto al volo silenzioso, l'utilizzo dell'aliante consentiva di sbarcare una squadra compatta e già equipaggiata pronta a entrare in combattimento."
+],
+[
+"Aliante",
+"Quando gli alianti non si trovano in spirale o in altre fasi particolari del volo, effettuano generalmente planate rettilinee verso un'altra ascensione o un punto determinato."
+],
+[
+"Aliante",
+"Queste superfici, generalmente perpendicolari al flusso dell'aria sulle ali, spuntano solo sul dorso dell'ala o su entrambe le parti, quando viene azionata la rispettiva leva e tendono a ritrarsi quando il pilota non esercita più alcuna azione su di essa."
+]
+]
+},
+{
+"id": "Come funziona la catapulta?",
+"tipo": "vera",
+"voci": [
+"Catapulta"
+],
+"facts": [
+[
+"Catapulta",
+"La catapulta indica genericamente un tipo di macchina da assedio che sfrutta un braccio per scagliare con tiro curvo grosse pietre di cento, duecento e più chili, proiettili di metallo o dardi e frecce."
+],
+[
+"Catapulta",
+"Il nome deriva dal greco \"kata pelta\", ovvero \"attraverso lo scudo\": il pelta è il piccolo scudo di legno e cuoio dei peltasti, schermagliatori greci."
+],
+[
+"Catapulta",
+"Originariamente i greci chiamavano \"catapulta\" le baliste che lanciavano dardi invece che pietre ma presso i romani e macedoni il termine assunse il significato moderno."
+],
+[
+"Catapulta",
+"Anche se oggi questo termine sta ad indicare un insieme di armi, nel gergo popolare con \"catapulta\" ci si riferisce alla versione romana, il cui nome specifico è onagro."
+],
+[
+"Catapulta",
+"Le prime catapulte della storia sono le baliste che appaiono nel mondo greco verso la fine dell'epoca classica; tra i primi ad adottarle furono Dionisio di Siracusa e Onomarco di Foci."
+],
+[
+"Catapulta",
+"Le catapulte aumentarono potenza e gittata nel periodo ellenistico, soprattutto grazie all'introduzione delle catapulte a torsione e al loro perfezionamento."
+],
+[
+"Catapulta",
+"L'immagine tipica di catapulta è quella dell'onagro e quindi costituita da due montanti verticali, disposto orizzontalmente un fascio di materiale elastico, in mezzo alla quale viene piazzata l'estremità di un braccio di legno."
+],
+[
+"Catapulta",
+"Quando si libera il braccio, esso, ritornando con forza per mezzo del fascio elastico, scaglia il proiettile, il quale abbandona la cucchiara descrivendo una traiettoria parabolica."
+],
+[
+"Catapulta",
+"Un principio utilizzato spesso nelle catapulte medioevali grazie alla sua semplicità di realizzazione."
+]
+]
+},
+{
+"id": "Come funziona un orologio atomico?",
+"tipo": "vera",
+"voci": [
+"Orologio atomico"
+],
+"facts": [
+[
+"Orologio atomico",
+"L'orologio atomico è un tipo di orologio in cui la base del tempo è determinata dalla frequenza di risonanza di un atomo."
+],
+[
+"Orologio atomico",
+"I primi orologi atomici erano semplici maser, integrati da opportuni sistemi di rilevamento."
+],
+[
+"Orologio atomico",
+"Al giorno d'oggi i migliori orologi per la determinazione del tempo standard si basano su princìpi fisici più complessi implicanti l'uso di atomi freddi e fontane di atomi."
+],
+[
+"Orologio atomico",
+"Gli istituti di metrologia mantengono il tempo standard con una accuratezza di 1 nanosecondo al giorno, e una precisione pari a quella della frequenza del trasmettitore radio utilizzato per \"pompare\" il maser."
+],
+[
+"Orologio atomico",
+"Su questa base viene mantenuta una scala del tempo stabile e continua: il Tempo atomico internazionale."
+],
+[
+"Orologio atomico",
+"Solitamente è usato il cesio, perché questo elemento è stato alla base della definizione del secondo per un lungo periodo della seconda metà del XX secolo."
+],
+[
+"Orologio atomico",
+"Il trasmettitore riempie la cavità con onde stazionarie; quando la frequenza coincide con la frequenza atomica, gli elettroni atomici assorbono le onde radio e saltano al livello energetico superiore."
+],
+[
+"Orologio atomico",
+"Una fotocellula rileva quindi la variazione e un circuito corregge la frequenza per riportare l'intensità luminosa al suo valore massimo."
+],
+[
+"Orologio atomico",
+"Quando il sistema viene acceso è necessario un certo tempo affinché vada a regime e dia segnali di orario affidabili."
+],
+[
+"Orologio atomico",
+"L'orologio a singolo ione ha una bassa stabilità nel breve periodo poiché lo ione è soggetto a continue vibrazioni dovute alla temperatura."
+]
+]
+},
+{
+"id": "Come funziona una meridiana?",
+"tipo": "vera",
+"voci": [
+"Meridiana",
+"Orologio solare"
+],
+"facts": [
+[
+"Meridiana",
+"La meridiana, detta anche, impropriamente, orologio solare o quadrante solare, è uno strumento di misurazione del tempo basato sul rilevamento della posizione del Sole."
+],
+[
+"Meridiana",
+"In senso stretto, con meridiana si deve intendere unicamente l'indicatore del passaggio del Sole a mezzogiorno, anche se nella sua accezione più generale il termine viene utilizzato per indicare, erroneamente, gli orologi solari presenti sui muri degli edifici."
+],
+[
+"Meridiana",
+"Il termine \"quadrante solare\", che caratterizza 'non' le meridiane bensì gli orologi solari, trae la sua origine dal latino quadrans che indicava nel Rinascimento la quarta parte di cerchio sulla quale veniva generalmente tracciato un orologio solare portatile, denominato appunto quadrante."
+],
+[
+"Meridiana",
+"Tuttavia, il suo significato è stato generalizzato nel linguaggio popolare, in tempi moderni, divenendo sinonimo di meridiana e orologio solare."
+],
+[
+"Meridiana",
+"A differenza dell'orologio solare, la meridiana indica ogni giorno, lungo una linea retta, l'istante in cui il Sole transita sul meridiano del luogo."
+],
+[
+"Meridiana",
+"Questo orario differisce dall'orario dell'orologio che portiamo al polso perché quest'ultimo indica l'ora media in vigore nei vari paesi."
+],
+[
+"Meridiana",
+"In questi quadranti, quando l'ombra segna le 12, il Sole transita sul meridiano centrale."
+],
+[
+"Meridiana",
+"Pertanto per confrontare l'ora indicata da queste meridiane con quella di un orologio da polso è sufficiente apportare solo la correzione dell'equazione del tempo."
+],
+[
+"Meridiana",
+"Lo stilo polare è invece posizionato in modo da risultare parallelo all'asse di rotazione terrestre, quindi punta il polo celeste e la sua ombra coincide con la linea oraria in tutta la sua lunghezza."
+],
+[
+"Meridiana",
+"Quando il tutto era tenuto in mano in modo che penzolasse verticalmente, un foro nell'anello proiettava un punto luminoso all'interno, dove una scala indicava l'ora."
+]
+]
+},
+{
+"id": "Come funziona un sestante?",
+"tipo": "vera",
+"voci": [
+"Sestante"
+],
+"facts": [
+[
+"Sestante",
+"Il sestante è uno strumento utilizzato per misurare l'angolo di elevazione di un oggetto celeste sopra l'orizzonte."
+],
+[
+"Sestante",
+"Tecnicamente la misura si effettua facendo allineare l'oggetto con l'orizzonte."
+],
+[
+"Sestante",
+"La scala di un sestante è di 60°, pari ad 1/6 di circonferenza, mentre un ottante dispone di una scala pari ad 1/8 di circonferenza, o 45°."
+],
+[
+"Sestante",
+"Questo dispositivo fu utilizzato fino al 1767, anno in cui fu pubblicata la prima edizione dell'almanacco nautico, carta sulla quale erano riportate le distanze lunari, che consentivano ai navigatori dell'epoca di individuare la data in relazione all'angolo tra il sole e la luna."
+],
+[
+"Sestante",
+"Il sestante sfrutta il principio della doppia riflessione: se un raggio luminoso subisce una doppia riflessione sullo stesso piano, l'angolo di deviazione è il doppio dell'angolo formato dalle superfici riflettenti."
+],
+[
+"Sestante",
+"La scala del sestante è di 60° reali ma è graduata in maniera doppia in modo da leggere direttamente il doppio dell'angolo formato dai due specchi."
+],
+[
+"Sestante",
+"Rispetto all'astrolabio il sestante ha il vantaggio che è possibile traguardare un oggetto rispetto all'orizzonte, piuttosto che in relazione allo strumento, consentendo una misura più precisa."
+],
+[
+"Sestante",
+"Questo avviene in quanto la collimazione dei due punti avviene tramite la riflessione di due specchi che sottraggono il moto causato dalla nave."
+],
+[
+"Sestante",
+"È ovvio che, in entrambi i tipi, uno specchio di dimensioni più grandi consente un maggior campo visuale e di conseguenza una ricerca più agevole dell'oggetto celeste."
+],
+[
+"Sestante",
+"Quando l'orizzonte non è visibile si utilizza un orizzonte artificiale: nel caso di nebbia, di notti senza luna, quando si osserva attraverso una finestra o quando l'orizzonte è nascosto dietro alberi o edifici."
+]
+]
+},
+{
+"id": "Come funziona un barometro?",
+"tipo": "vera",
+"voci": [
+"Barometro"
+],
+"facts": [
+[
+"Barometro",
+"Il barometro è lo strumento di misura della pressione atmosferica."
+],
+[
+"Barometro",
+"Usato nell'ambito della meteorologia per rilevare dati utili per le previsioni del tempo, è di fatto un manometro differenziale, in cui la misura di riferimento è il vuoto assoluto."
+],
+[
+"Barometro",
+"Il primo barometro della storia fu il barometro ad acqua, sviluppato ufficialmente nel 1641 da Giovanni Battista Baliani; tuttavia sembrerebbe che tale strumento, sebbene in versioni più rudimentali, fosse già in utilizzo dai Padri Pellegrini durante le navigazioni verso il Nuovo Mondo."
+],
+[
+"Barometro",
+"Sicuramente lo strumento aveva già una grande diffusione in Europa nella seconda metà del Seicento grazie all'abilità raggiunta dai mastri vetrai."
+],
+[
+"Barometro",
+"Questo barometro oggi è conosciuto con il nome di barometro di Goethe, in quanto ne fu trovato uno nella camera dove morì il grande pensatore tedesco."
+],
+[
+"Barometro",
+"Quando la colonna ha raggiunto un'altezza tale che la pressione esercitata alla base controbilancia perfettamente la pressione atmosferica allora la discesa si interrompe."
+],
+[
+"Barometro",
+"La pressione atmosferica si misura quindi in ettopascal, multiplo del pascal, corrispondente, quanto al valore, al millibar, unità di misura precedentemente accettata a livello internazionale."
+],
+[
+"Barometro",
+"Quando l'elemento sensibile è costituito da un cilindro appiattito in cui è stato praticato il vuoto, si parla di un barometro olosterico."
+],
+[
+"Barometro",
+"Quando il barometro è costituito da un tubo Bourdon a sezione lenticolare, si parla di barometro aneroide."
+],
+[
+"Barometro",
+"Le ampie basi sono corrugate in modo da presentare un'ampia escursione per effetto della pressione atmosferica agente su di esse."
+]
+]
+},
+{
+"id": "Come funziona un igrometro?",
+"tipo": "vera",
+"voci": [
+"Igrometro"
+],
+"facts": [
+[
+"Igrometro",
+"L'igrometro è uno strumento che misura l'umidità relativa dell'aria, ovvero il rapporto tra l'umidità assoluta, definita come la quantità di vapore acqueo presente nell'atmosfera in un dato istante, e l'umidità di saturazione, cioè la quantità massima di vapore acqueo che può essere presente ad una data temperatura e pressione."
+],
+[
+"Igrometro",
+"Entrambe si esprimono in termini di peso del vapore acqueo per unità di peso di aria secca e sono quindi adimensionali."
+],
+[
+"Igrometro",
+"Mentre l'umidità relativa, anch'essa adimensionale, si esprime in percentuale come rapporto tra le due umidità assolute."
+],
+[
+"Igrometro",
+"Uno strumento analogo, l'igrografo, misura la variazione dell'umidità in un dato intervallo di tempo."
+],
+[
+"Igrometro",
+"Si compone essenzialmente di un igrometro associato ad un registratore, sia esso meccanico o elettronico."
+],
+[
+"Igrometro",
+"La variazione è opportunamente amplificata da un sistema di leve meccaniche e poi è registrata in modo meccanico, grazie ad una punta scrivente ed un congegno ad orologeria, o trasformata in impulsi elettrici poi elaborati con strumenti elettronici."
+],
+[
+"Igrometro",
+"Cuore dello strumento è un lungo capello, accuratamente sgrassato ad esempio con etere, montato verticalmente nello strumento per prevenire problemi di accuratezza e stabilità della misura, dovuti ad effetti di sospensione."
+],
+[
+"Igrometro",
+"L'estremità superiore è fissata, tramite una pinzetta, ad una vite di taratura che, regolandone la tensione, permette di calibrare lo strumento."
+],
+[
+"Igrometro",
+"L'igrometro a bulbo umido, o igrometro di Assman, sfrutta l'abbassamento di temperatura causato dall'evaporazione naturale dell'acqua."
+],
+[
+"Igrometro",
+"Le due temperature consentono di misurare l'umidità ambientale relativa tramite un grafico, detto diagramma psicrometrico, che oltre all'umidità relativa può fornire informazioni anche rispetto all'entalpia ed all'umidità assoluta, oppure attraverso specifiche formule."
+]
+]
+},
+{
+"id": "Come funziona un anemometro?",
+"tipo": "vera",
+"voci": [
+"Anemometro"
+],
+"facts": [
+[
+"Anemometro",
+"Lanemometro è uno strumento di misura utilizzato in meteorologia per la misurazione della velocità o pressione del vento."
+],
+[
+"Anemometro",
+"Il primo anemometro fu inventato da Leon Battista Alberti nel 1450; era costituito da una tavoletta mobile, la cui inclinazione forniva una misura dell'intensità del vento."
+],
+[
+"Anemometro",
+"Intorno al 1500, Leonardo da Vinci costruì un anemoscopio per rilevare la direzione del vento e progettò un anemometro a lamina meccanica per misurarne la velocità."
+],
+[
+"Anemometro",
+"Nel 1667 Robert Hooke costruì una propria versione di anemometro."
+],
+[
+"Anemometro",
+"Nel 1846 John Thomas Romney Robinson costruì un anemometro formato da coppette e frecce meccaniche."
+]
+]
+},
+{
+"id": "Come funziona il pacemaker?",
+"tipo": "vera",
+"voci": [
+"Pacemaker"
+],
+"facts": [
+[
+"Pacemaker",
+"Per pacemaker, termine inglese, conosciuto anche come cardiostimolatore o stimolatore cardiaco, si intende un apparecchio capace di stimolare elettricamente la contrazione del cuore quando questa non viene assicurata in maniera normale dal tessuto di conduzione cardiaca."
+],
+[
+"Pacemaker",
+"Il tessuto cardiaco dal quale, in condizioni normali, prende origine l'impulso fisiologico che provoca il battito del cuore, è chiamato con il nome di nodo senoatriale ed è posizionato nella sommità dell'atrio destro."
+],
+[
+"Pacemaker",
+"Da qui l'impulso elettrico si propaga ad entrambi gli atri, facendoli contrarre, e poi fino al nodo atrioventricolare, una struttura collocata in prossimità della valvola tricuspide, che ha la funzione di trasmettere il segnale elettrico verso i ventricoli, permettendo al contempo un suo rallentamento."
+],
+[
+"Pacemaker",
+"Se il nodo senoatriale non funziona, un'altra porzione del tessuto cardiaco assumerà il ruolo di pacemaker, solitamente a una frequenza minore del nodo SA."
+],
+[
+"Pacemaker",
+"Se il cuore batte a una frequenza inferiore a 40 battiti per minuto, oppure sono presenti frequenti e prolungate pause, la contrazione cardiaca non sarà emodinamicamente stabile, e si renderà necessario l'utilizzo di uno stimolatore cardiaco."
+],
+[
+"Pacemaker",
+"Poiché apparecchi elettromagnetici possono interferire con lo stimolatore cardiaco, il portatore di pacemaker deve portare sempre con sé un documento che identifichi il proprio stato e le caratteristiche tecniche dello strumento."
+],
+[
+"Pacemaker",
+"Dal punto di vista tecnologico, il Pacemaker applica gli impulsi elettrici al cuore mediante uno, due o tre elettrocateteri."
+],
+[
+"Pacemaker",
+"Gli elettrocateteri, o elettrodi, sono dei fili conduttori che permettono che l'impulso elettrico emesso dal Pacemaker venga trasmesso al tessuto muscolare cardiaco."
+],
+[
+"Pacemaker",
+"Attraverso questa incisione, viene creata una \"tasca\" sottocutanea che permette di accogliere il pacemaker."
+],
+[
+"Pacemaker",
+"Tale elettrocatetere viene inserito percorrendo a ritroso il seno coronarico e permette di sincronizzare l'attività elettrica, e di conseguenza la contrazione, dei due ventricoli tra loro."
+]
+]
+},
+{
+"id": "Come funziona la dialisi?",
+"tipo": "vera",
+"voci": [
+"Emodialisi"
+],
+"facts": [
+[
+"Emodialisi",
+"L'emodialisi, o dialisi extrarenale, è una terapia fisica sostitutiva della funzionalità renale somministrata a soggetti nei quali essa è criticamente ridotta, condizione che rappresenta lo stadio più grave dell'insufficienza renale."
+],
+[
+"Emodialisi",
+"Nell'emodialisi le prime due funzioni vengono svolte sottoponendo il sangue del paziente al principio fisico della dialisi."
+],
+[
+"Emodialisi",
+"Il filtro consente, oltre alla rimozione di sostanze, anche il reintegro di radicali alcalini, quindi il riequilibrio acido-base."
+],
+[
+"Emodialisi",
+"All'inizio della seduta dialitica il paziente viene connesso all'apparecchio per emodialisi, quindi gli viene iniettata una dose di eparina che evita che il sangue coaguli nel circuito extracoproreo."
+],
+[
+"Emodialisi",
+"Il punto centrale del trattamento è il filtro dializzatore."
+],
+[
+"Emodialisi",
+"Per consentire una adeguata depurazione, il flusso sanguigno viene indotto da una pompa con portate tipiche di 250 ÷ 300 ml/min mentre la soluzione dializzante scorre tipicamente a 500 ml/min."
+],
+[
+"Emodialisi",
+"Lo scambio nel sangue di questi elettroliti avviene per dialisi e la massa scambiata è in relazione al gradiente."
+],
+[
+"Emodialisi",
+"Ad esempio lo ione potassio è più elevato nel sangue del soggetto nefropatico e quindi viene sottratto; lo ione bicarbonato è invece in difetto quindi viene ceduto."
+],
+[
+"Emodialisi",
+"Le sostanze tossiche, quali urea, acido urico, creatinina vengono sottratte in ogni momento con il massimo gradiente poiché il liquido dializzante ne è totalmente privo."
+],
+[
+"Emodialisi",
+"Successivamente l'evoluzione tecnica ha consentito la produzione di dispositivi di maggiore capacità depurativa, poiché dotati di pompe che comunque mantenevano la caratteristica di essere facilmente trasportabili ed utilizzabili in situazioni critiche."
+]
+]
+}
+]
