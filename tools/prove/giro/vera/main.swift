@@ -110,13 +110,14 @@ for (i, q) in domande.enumerated() where A.count < 6 || Int(A[5]) == i + 1 {
     var inizio = dir.lavoro ?? Giro.Lavoro(id: "vera-\(i + 1)", seme: 7 + i, domanda: q, fonti: scelti.map { .init(titolo: $0.title, testo: $0.text, url: $0.url) })
     if !creati.isEmpty { inizio.creati = creati }
     if ProcessInfo.processInfo.environment["AVANTI"] == "1" { inizio.forzata = true }      // come "Vai avanti lo stesso"
-    let partenza = inizio
     let g = Giro(catalogo: catalogo, controllo: ControlloScena(catalogo: catalogo), chiedi: { a, s, p, c in
         let t0 = Date(), (r, n, m) = try await modello(s, p, c)
         scrivi("\n######## \(a): \(n)+\(m) token, \(Int(Date().timeIntervalSince(t0))) s\n--- chiesto\n\(p)\n--- risposto\n\(r)")
         return r
     }, log: { a, t in scrivi("[\(a)] \(t)") })
-    let t0 = Date()
+    // come nell'app: senza una forma si va con lo schema
+    if inizio.scena == nil, inizio.schema == nil, (try? await g.senzaForma(q)) == true { inizio.schema = true }
+    let partenza = inizio, t0 = Date()
     do {
         let l = try await g.scrivi(partenza) { try dir.salva($0) }, s = l.scena!, secondi = Int(Date().timeIntervalSince(t0)), schede = Dictionary(uniqueKeysWithValues: (l.schede ?? []).map { ($0.id, $0) })
         print("== \(i + 1). \(q)  (\(secondi) s, durata \(Int(TempiScena.stima(s).durata)) s, dubbi: \(l.dubbi?.count ?? 0))")

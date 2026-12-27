@@ -132,7 +132,7 @@ extension Giro {
     static func passi(_ frase: String, vuota: Bool) -> [LettoreSchema.Proposta] {
         guard !frase.hasSuffix("?") else { return [] }
         let p = LettoreSchema(frase).proposte(), veri = p.filter { ![.mostra, .fa].contains($0.passo.azione) }
-        return !veri.isEmpty ? veri : vuota ? Array(p.filter { $0.passo.azione == .fa && $0.passo.da != nil && legame($0.passo.porta) }.prefix(1)) : []
+        return !veri.isEmpty ? veri : vuota ? Array(p.filter { $0.passo.azione == .fa && $0.passo.da != nil && $0.passo.a != nil && legame($0.passo.porta) }.prefix(1)) : []
     }
 
     /// "rileva", "sincronizza" si'; "avviene ad", "si perde tutto in" no: li' il secondo nome non subisce niente.
