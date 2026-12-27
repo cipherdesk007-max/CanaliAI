@@ -3,6 +3,7 @@
 import { THREE, V, maglia, istanze, palla, tubo, asta, cilindro } from './scienza-mat.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { CAMERA, STUDI, scheda } from './catalogo-base.js';
+import { scenaConOggetti } from './cs-oggetti-scene.js';
 const c01 = (x) => Math.min(1, Math.max(0, x)), lerp = (a, b, k) => a + (b - a) * k, s01 = (x) => { x = c01(x); return x * x * (3 - 2 * x); }, fase = (k, a, b) => s01((k - a) / (b - a)), molla = (x) => { x = c01(x); return x === 0 || x === 1 ? x : 1 - Math.exp(-5.5 * x) * Math.cos(9 * x); };
 /** azione -> evento del catalogo e forma. Lo stesso elenco sta in Schema.swift (una prova li confronta). */
 export const AZIONI = {
@@ -115,18 +116,18 @@ const FARE = {
 
 const VISTE = { davanti: [6, 4], tre_quarti: [20, 9], fianco: [-20, 7], dietro: [-12, 12], alto: [14, 20], basso: [14, -9] };
 export function schematico(ctx, c) {
-  const g = new THREE.Group(), A = attrezzi(ctx), Q = {}; for (const p of c.schema.passi) { const P = palco(ctx, A, p.id), f = FARE[p.azione](P, { voci: [], ...p }); P.g.visible = false; g.add(P.g); Q[p.id] = { ...f, g: P.g, ev: AZIONI[p.azione][0], chiave: p.id + ' ' + AZIONI[p.azione][0] }; }
+  const g = new THREE.Group(), A = attrezzi(ctx), Q = {}; for (const [i, p] of c.schema.passi.entries()) { const P = palco(ctx, A, p.id), f = scenaConOggetti(P, p, i, c.schema.passi) || FARE[p.azione](P, { voci: [], ...p }); P.g.visible = false; g.add(P.g); Q[p.id] = { ...f, g: P.g, ev: AZIONI[p.azione][0], chiave: p.id + ' ' + AZIONI[p.azione][0] }; }
   let ora = Q[c.schema.passi[0].id]; const scatola = (p) => { const [x, y, w, h] = (Q[p] || ora).box; return new THREE.Box3(V(x - w / 2, y - h / 2, -0.45), V(x + w / 2, y + h / 2, 0.45)); };
   return {
     gruppo: g, tinte: Object.fromEntries(Object.keys(Q).map((k) => [k, [k]])), giri: [-26, 26], luci: { k: 1.25, env: 1.05 },
     posa(S, t, v) { let id = v.parti[0]; v.parti.forEach((p, i) => { if (Q[p + '']?.chiave in S.pr || !i) id = p; }); ora = Q[id] || ora; for (const k in Q) Q[k].g.visible = Q[k] === ora; /* se succede in questo piano, prima non e' ancora successo; se si guarda e basta, e' gia' fatto */ const atteso = v.parti.some((p, i) => p === id && v.eventi[i] === ora.ev); ora.fai(ora.chiave in S.pr ? S.pr[ora.chiave] : atteso ? 0 : 1, t); },
     scatola, centraSu: () => null, ancora: (p) => { const b = scatola(p); return V((b.min.x + b.max.x) / 2, b.max.y, 0.4); },
-    vista: ({ lato }) => { const [az, el] = VISTE[lato]; return { az, el, riempie: [0.9, 0.575] }; }, libera() { A.libera(); },
+    vista: ({ lato, parte }) => { const [az, el] = VISTE[lato]; return { az, el: Q[parte]?.el ?? el, riempie: [0.9, 0.575] }; }, libera() { A.libera(); },
   };
 }
 const ID = /^p[0-9]{1,2}$/, testo = (x) => typeof x === 'string' && x.length > 0 && x.length <= LETTERE && !/[<>{}]/.test(x);
 /** Che cosa serve a ogni azione: senza, il passo non si disegna. */
-export const VUOLE = { viaggia: (p) => p.cosa && (p.da || p.a) || p.da && p.a, passaggi: (p) => p.voci?.length, trasforma: (p) => p.da && p.a, nasconde: (p) => p.cosa, svela: (p) => p.cosa, elenca: (p) => p.voci?.length, divide: (p) => p.cosa, collega: (p) => p.voci?.length, rompe: (p) => p.voci?.length, moltiplica: (p) => p.cosa, riempie: (p) => p.cosa || p.a, svuota: (p) => p.cosa || p.da, ordina: (p) => p.cosa, cerca: (p) => p.cosa, confronta: (p) => p.voci?.length === 2, cresce: (p) => p.voci?.length, cala: (p) => p.voci?.length, apre: (p) => p.cosa || p.porta, blocca: (p) => p.cosa || p.porta, decide: (p) => p.cosa, ripete: (p) => p.voci?.length, aspetta: (p) => p.cosa, fa: (p) => p.a && (p.da || p.porta), mostra: (p) => p.voci?.length };
+export const VUOLE = { viaggia: (p) => p.cosa && (p.da || p.a) || p.da && p.a, passaggi: (p) => p.voci?.length, trasforma: (p) => p.da && p.a, nasconde: (p) => p.cosa, svela: (p) => p.cosa, elenca: (p) => p.voci?.length, divide: (p) => p.cosa, collega: (p) => p.voci?.length, rompe: (p) => p.voci?.length, moltiplica: (p) => p.cosa, riempie: (p) => p.cosa || p.a, svuota: (p) => p.cosa || p.da, ordina: (p) => p.cosa, cerca: (p) => p.cosa, confronta: (p) => p.voci?.length === 2, cresce: (p) => p.voci?.length, cala: (p) => p.voci?.length, apre: (p) => p.cosa || p.porta, blocca: (p) => p.cosa || p.porta, decide: (p) => p.cosa, ripete: (p) => p.voci?.length, aspetta: (p) => p.cosa, fa: (p) => p.porta && (p.da || p.a) || p.da && p.a, mostra: (p) => p.voci?.length };
 export function guastiSchema(c) {
   const L = c.schema?.passi; if (!Array.isArray(L) || !L.length || L.length > TETTO_PASSI) return ['numero di passi']; const E = [], v = new Set();
   for (const p of L) if (!ID.test(p.id) || v.has(p.id) || !Object.hasOwn(AZIONI, p.azione) || !AZIONI[p.azione] || ['cosa', 'da', 'a', 'porta'].some((k) => p[k] !== undefined && !testo(p[k])) || p.voci !== undefined && (!Array.isArray(p.voci) || p.voci.length > 6 || !p.voci.every(testo)) || p.esito !== undefined && !ESITI.includes(p.esito) || p.quante !== undefined && !(Number.isInteger(p.quante) && p.quante > 1 && p.quante < 7) || !VUOLE[p.azione](p) || !c.parti.some((q) => q.id === p.id)) E.push('passo ' + p.id); else v.add(p.id);

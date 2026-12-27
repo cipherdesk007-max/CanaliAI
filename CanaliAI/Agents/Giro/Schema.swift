@@ -35,7 +35,7 @@ struct SchemaVideo: Codable, Hashable, Sendable {
         case .trasforma: return p.da != nil && p.a != nil
         case .confronta: return n == 2
         case .passaggi, .elenca, .collega, .rompe, .cresce, .cala, .ripete, .mostra: return n >= 1
-        case .fa: return p.a != nil && (p.da != nil || p.porta != nil)
+        case .fa: return p.porta != nil && (p.da != nil || p.a != nil) || p.da != nil && p.a != nil
         case .riempie: return p.cosa != nil || p.a != nil
         case .svuota: return p.cosa != nil || p.da != nil
         case .apre, .blocca: return p.cosa != nil || p.porta != nil
@@ -87,7 +87,7 @@ struct LettoreSchema {
     /// Nomi che non sono una cosa da disegnare.
     private static let vaghi = insieme("cosa cose modo modi volta volte esempio caso casi tipo tipi parte parti fine inizio punto momento momenti tempo giorno giorni anno anni mese mesi settimana ora ore minuto minuti secondo secondi attimo motivo fatto serie base mezzo posto poco resto qualcosa niente nulla ordine giro via conto uno una altro altra altri altre meno piu tutto tutti tutte quanto mondo giusto forza capo breve genere milioni miliardi migliaia centinaia mila cui chi se")
     private static let fermi: Set<String> = ScriptParser.stopWords.union(ParolaForte.servizio).union(insieme("migliore migliori peggiore peggiori maggiore maggiori minore minori ed od poi infine quindi allora cosi ancora gia sempre mai subito solo anche pure invece altrimenti oppure appena finche mentre dove quando perche ma pero dunque insieme fu furono fosse fossero venne vennero veniva venivano sia siano uguale uguali vicino lontano davanti dietro dentro fuori sopra sotto troppo presto tardi bene male adesso oggi ieri domani lascia lasciano permette permettono vengono viene no si"))
-    private static let aggettivo = #"(?:al[ei]|cil[ei]|omun[ei]|ic[oa]|iche|ici|iv[oaie]|os[oaie]|ar[ie]|ari[oa]|es[ei]|bil[ei]|[aiu]t[oaie]|ent[ei]|ant[ei]|ern[oaie]|egret[oaie]|ibero|ibera|iberi|ibere)$"#
+    private static let aggettivo = #"(?:al[ei]|cil[ei]|omun[ei]|ic[oa]|iche|ici|iv[oaie]|os[oaie]|ar[ie]|ari[oa]|es[ei]|bil[ei]|[aiu]t[oaie]|ent[ei]|ant[ei]|ern[oaie]|egret[oaie]|fint[oaie]|fals[oaie]|ibero|ibera|iberi|ibere)$"#
     /// Radici dei verbi che sappiamo far vedere. Ogni riga: azione, sottotipo, come comincia il verbo.
     private static let radici: [(A, String, String)] = [
         (.viaggia, "manda", #"(?:mand|invi|sped|trasmett|trasmess|consegn|recapit|inoltr|distribu|restitu|condivid)\w+|(?:prest|vers|caric|pubblic|vend)(?:a|ano|are|at\w|ava|avano|e|ono|ere|ut\w)"#), (.viaggia, "riceve", #"(?:ricev|scaric|incass|guadagn)\w+"#), (.viaggia, "va", #"(?:arriv|entr|raggiung|raggiunt|torn|ritorn|giung)\w+"#), (.viaggia, "gira", #"(?:viaggi|part[eio]\w*|passa|passano|passare|esce|escono|va|vanno|spost\w+|trasport\w+)\w*"#),
@@ -133,7 +133,7 @@ struct LettoreSchema {
     private static func fermiVerbo(_ w: String) -> Bool { ["prima", "parte", "parti", "uno", "sala"].contains(w) && w != "parte" }
     private func occupata(_ i: Int) -> Bool { nomi.contains { $0.da <= i && i <= $0.a } }
     private func chiude(_ i: Int, _ s: String = ",;:.?!") -> Bool { grezze.indices.contains(i) && (grezze[i].last.map { s.contains($0) } ?? false) }
-    private func buono(_ i: Int) -> Bool { f.indices.contains(i) && f[i].count >= 2 && f[i].contains(where: \.isLetter) && !Self.fermi.contains(f[i]) && !Self.vaghi.contains(f[i]) && !Self.articoli.contains(f[i]) && Self.base[f[i]] == nil && !Self.davanti.contains(f[i]) }
+    private func buono(_ i: Int) -> Bool { f.indices.contains(i) && f[i].count >= 2 && f[i].contains(where: \.isLetter) && !Self.fermi.contains(f[i]) && (!Self.vaghi.contains(f[i]) || f[i] == "conto" && i > 0 && ["il", "un", "sul", "nel", "al", "dal", "del", "suo", "tuo", "mio"].contains(f[i - 1])) && !Self.articoli.contains(f[i]) && Self.base[f[i]] == nil && !Self.davanti.contains(f[i]) }
     private func verbale(_ w: String) -> Bool { Self.radici.contains { w.range(of: "^(?:" + $0.2 + ")$", options: .regularExpression) != nil } }
 
     /// Le parole da i a j com'erano scritte, senza la punteggiatura intorno.
@@ -169,7 +169,7 @@ struct LettoreSchema {
         while f.indices.contains(j), !chiude(j), Self.davanti.contains(f[j]) || f[j].allSatisfy(\.isNumber) || j > i && Self.davanti.contains(f[j - 1]) && Self.articoli.contains(f[j]) { j += 1 }
         // "con quello salvato": il nome e' tutto li'
         if j > i, ["quello", "quella", "quelli", "quelle"].contains(f[j - 1]), buono(j), f[j - 1] != "quella" || f[j].range(of: Self.aggettivo, options: .regularExpression) != nil || f[j].hasSuffix("tta"), testo(j - 1, j).count <= SchemaVideo.lettere { return .init(da: i, a: j, prep: prep, testo: testo(j - 1, j), testa: f[j], h: j) }
-        guard buono(j) || f.indices.contains(j) && f[j] == "stato" && Self.articoli.contains(f[j - 1]), !(Self.nude.contains(f[i]) && j == i + 1 && f[j].range(of: #"(?:are|ere|ire|arsi|ersi|irsi|arlo|arla|arli|erlo|erla|irlo)$"#, options: .regularExpression) != nil && !["potere", "mare", "cuore"].contains(f[j])) else { return nil }
+        guard buono(j) || f.indices.contains(j) && f[j] == "stato" && Self.articoli.contains(f[j - 1]), !(Self.nude.contains(f[i]) && j == i + 1 && f[j].range(of: #"(?:are|ere|ire|arsi|ersi|irsi|(?:ar|er|ir)(?:lo|la|li|le|ti|mi|ci|vi|ne|gli))$"#, options: .regularExpression) != nil && !["potere", "mare", "cuore"].contains(f[j])) else { return nil }
         // "tutti mandano": un verbo, non un nome
         if Self.quanti.contains(f[j - 1]), f[j].range(of: #"(?:ano|ono)$"#, options: .regularExpression) != nil, verbale(f[j]) { return nil }
         // "a mano a mano", "in fila", "in ordine": modi di dire, non posti
@@ -267,9 +267,10 @@ struct LettoreSchema {
     private func giunto(_ i: Int) -> Bool { !occupata(i) && Self.giunti.contains(f[i]) && !(f[i] == "e" && ControlloScena.norma(grezze[i]) != "e") }
 
     /// Quando nessuna azione dell'elenco va bene: chi, che cosa fa, a chi. Il verbo resta scritto com'e' nella frase, cosi' nessuna frase e' fatta di soli nomi e non si inventa niente.
+    /// Il verbo sta sempre in `porta`, mai al posto di una cosa: "i siti sembrano spariti" = da: siti, porta: sembrano spariti; "butta via i dettagli" = porta: butta via, a: dettagli.
     func legami() -> [Proposta] {
         var out: [(Proposta, Int)] = []
-        func aggiungi(_ da: String?, _ porta: String?, _ a: String, _ indici: [Int], _ punti: Int) {
+        func aggiungi(_ da: String?, _ porta: String?, _ a: String?, _ indici: [Int], _ punti: Int) {
             let p = SchemaVideo.Passo(id: "p1", azione: .fa, da: da, a: a, porta: porta)
             guard SchemaVideo.completo(p), da != a, !out.contains(where: { $0.0.passo == p }), let d = indici.filter({ ParolaForte.buona(grezze[$0]) }).min() ?? indici.min() else { return }
             out.append((.init(passo: p, parola: grezze[d].trimmingCharacters(in: CharacterSet(charactersIn: ".,:;?!\"«»()")), punti: punti, dove: d), punti))
@@ -281,19 +282,23 @@ struct LettoreSchema {
         for (n, z) in pezzi.enumerated() {
             // "nessuno le ha spiegato": disegnarlo direbbe il contrario
             if z.contains(where: { ["nessuno", "nessuna", "nessun", "neanche", "nemmeno", "neppure"].contains(f[$0]) }) || z.lowerBound > 0 && f[z.lowerBound] == "che" { continue }
+            // "senza prove sicure l'imputato viene assolto": quello che manca non e' il verbo
+            let inizio = f[z.lowerBound] == "senza" ? nomi.first { z.contains($0.da) && $0.prep.isEmpty }?.da ?? z.lowerBound : z.lowerBound
             let N = nomi.filter { z.contains($0.da) && z.contains($0.a) }, meno = ["se", "quando", "mentre", "chi", "come", "dove", "perche"].contains(f[z.lowerBound]) ? 3 : 0
-            if let s = N.first(where: { $0.prep.isEmpty }), !z.contains(where: { $0 < s.da && regge($0) && !Self.avvio.contains(f[$0]) && !Self.vaghi.contains(f[$0]) && !occupata($0) && !(Self.ausiliari.contains(f[$0]) && ["come", "perche"].contains(f[z.lowerBound])) }) {
+            if let s = N.first(where: { $0.prep.isEmpty }), !z.contains(where: { $0 >= inizio && $0 < s.da && regge($0) && !Self.avvio.contains(f[$0]) && !Self.vaghi.contains(f[$0]) && !occupata($0) && !(Self.ausiliari.contains(f[$0]) && ["come", "perche"].contains(f[z.lowerBound])) }) {
                 var i = s.a + 1, resto = N.filter { $0.da > s.a }
                 while let c = resto.first, c.da == i { i = c.a + 1; resto.removeFirst() }     // "l'erede al trono"
+                // "una casa da duecentomila euro costa": il prezzo sta col nome
+                if let u = (i..<min(z.upperBound, i + 4)).first(where: { ["euro", "dollari", "lire", "metri", "chili", "litri", "gradi"].contains(f[$0]) }), u == i || Self.base[f[i]] != nil { i = u + 1 }
                 // "i visitatori veri restano", "il file sospetto viene chiuso": l'aggettivo non e' il verbo
                 while i < z.upperBound, Self.davanti.contains(f[i]) || Self.avvio.contains(f[i]) && f[i] != "e" || i + 1 < z.upperBound && Self.ausiliari.contains(f[i + 1]) && !Self.ausiliari.contains(f[i]) && regge(i) { i += 1 }
                 if let o = resto.first, i < o.da, !["piu", "meno"].contains(f[o.da]), let l = etichetta(i, o), (i..<o.da).contains(where: regge), Self.base[f[i]] == nil { aggiungi(s.testo, l, o.testo, [s.h] + Array(i..<o.da), 6 - meno - n / 2) }
-                else if i < z.upperBound, Self.base[f[i]] == nil, !Self.articoli.contains(f[i]) || ["lo", "la", "li", "le"].contains(f[i]), let e = coda(i, z.upperBound), (i...e).contains(where: regge) { aggiungi(s.testo, nil, testo(i, e), [s.h] + Array(i...e), 5 - meno - n / 2) }
+                else if i < z.upperBound, Self.base[f[i]] == nil, !Self.articoli.contains(f[i]) || ["lo", "la", "li", "le"].contains(f[i]), let e = coda(i, z.upperBound), (i...e).contains(where: regge) { aggiungi(s.testo, testo(i, e), nil, [s.h] + Array(i...e), 5 - meno - n / 2) }
             } else if let o = N.first(where: { x in (max(z.lowerBound, (N.last { $0.a < x.da }?.a ?? -1) + 1)..<x.da).contains { regge($0) } }) {
                 // il verbo per primo: "butta via i dettagli", "riceve esempi"
-                var i = max(z.lowerBound, (N.last { $0.a < o.da }?.a ?? -1) + 1); let chiede = f[i] == "come" || f[i] == "dove"
+                var i = max(z.lowerBound, (N.last { $0.a < o.da }?.a ?? -1) + 1); let chiede = f[i] == "come" || f[i] == "dove"; if f[i] == "dove", i > 0, f[i - 1] == "da" { i -= 1 }
                 if i + 3 < f.count, f[i] == "come", f[i + 1] == "si", f[i + 2] == "fa", f[i + 3] == "a" { i += 4 } else if !chiede { while i < o.da, Self.avvio.contains(f[i]) || Self.giunti.contains(f[i]) && f[i] != "chi" || Self.davanti.contains(f[i]) { i += 1 } }
-                if i < o.da, Self.base[f[i]] == nil, (i..<o.da).contains(where: regge), !(i..<o.da).contains { f[$0].hasPrefix("cos'") || f[$0] == "cos" }, !(o.da == i + 1 && f[i].range(of: "[ts][oaie]$", options: .regularExpression) != nil), let l = etichetta(i, o) { aggiungi(nil, l, o.testo, Array(i..<o.da) + [o.h], 4 - (chiede ? 0 : meno) - n / 2) }
+                if i < o.da, Self.base[f[i]] == nil || chiede, (i..<o.da).contains(where: regge), !(i..<o.da).contains { f[$0].hasPrefix("cos'") || f[$0] == "cos" }, !(o.da == i + 1 && f[i].range(of: "[ts][oaie]$", options: .regularExpression) != nil), let l = etichetta(i, o) { aggiungi(nil, l, o.testo, Array(i..<o.da) + [o.h], 4 - (chiede ? 0 : meno) - n / 2) }
             }
         }
         return out.enumerated().sorted { $0.element.1 != $1.element.1 ? $0.element.1 > $1.element.1 : $0.offset < $1.offset }.map(\.element.0)
@@ -340,7 +345,7 @@ struct LettoreSchema {
             let soggetto = r.S ?? r.O
             if r.nega {
                 // "non passa", "non entra": si ferma alla porta. Le altre azioni negate non si mostrano, farebbero vedere il contrario
-                if v.azione == .apre || v.azione == .viaggia && f[i].range(of: #"^(?:pass|entr)"#, options: .regularExpression) != nil { if v.azione == .apre { metti(.blocca, i, porta: tema ?? r.S) } else { metti(.blocca, i, cosa: soggetto) } }
+                if v.azione == .apre || v.azione == .viaggia && !dice(" senza ") && f[i].range(of: #"^(?:pass|entr)"#, options: .regularExpression) != nil { if v.azione == .apre { metti(.blocca, i, porta: tema ?? r.S) } else { metti(.blocca, i, cosa: soggetto) } }
                 continue
             }
             switch v.azione {
@@ -361,6 +366,7 @@ struct LettoreSchema {
                 else { metti(.trasforma, i, da: tema ?? r.S, a: r.dentro.flatMap { $0.prep == "in" ? $0 : nil }, porta: tema == nil ? nil : r.subito ? r.da : chi) }
             case .nasconde where f[i].hasPrefix("nascond") && r.subito && r.S != nil && r.da == nil:
                 metti(.viaggia, i, cosa: r.S, a: r.dentro)     // "si nasconde in un allegato": ci entra, non diventa illeggibile
+            case .nasconde where f[i].hasPrefix("nascos") || f[i].hasPrefix("nascond") || f[i].hasPrefix("mascher"): break     // nascondere una cosa non la rende illeggibile: resta "chi nasconde che cosa"
             case .nasconde, .svela: metti(v.azione, i, cosa: tema ?? r.S)
             case .divide: metti(.divide, i, cosa: tema ?? r.S, voci: r.dentro.flatMap { $0.prep == "in" ? [$0.testo] : nil } ?? (r.tra.isEmpty ? nil : r.tra.map(\.testo)), quante: f.indices.first { $0 > i && ($0 == i + 1 || f[$0 - 1] == "in") && Self.pochi[f[$0]] != nil }.flatMap { Self.pochi[f[$0]] })
             case .collega:
@@ -408,7 +414,8 @@ struct LettoreSchema {
         func vicino(_ i: Int) -> Nome? { nomi.last { $0.a < i && $0.prep.isEmpty } ?? nomi.first { $0.da > i && $0.prep.isEmpty } }
         if dice(" lascia(?:no)? (?:passare|entrare) "), let i = indice("^lascia"), !(i > 0 && f[i - 1] == "non") { metti(.apre, i, cosa: nomi.first { $0.da > i && $0.prep.isEmpty }, porta: nomi.last { $0.a < i && $0.prep.isEmpty }, piu: 2) }
         if dice(" in (?:fila|coda) "), let i = indice("^(?:fila|coda)$") { metti(.aspetta, i, cosa: vicino(i), a: nomi.first { $0.da > i && $0.da <= i + 2 && $0.prep == "a" }, piu: 1) }
-        if dice(" in ordine "), let i = indice("^ordine$") { metti(.ordina, i, cosa: nomi.last { $0.a < i && $0.prep.isEmpty } ?? nomi.first { $0.da > i && $0.prep.isEmpty }, piu: 1) }
+        if dice(" in ordine "), let i = indice("^ordine$") { metti(.ordina, i, cosa: nomi.first { $0.da == i + 1 && $0.prep.isEmpty && !chiude(i) } ?? nomi.last { $0.a < i && $0.prep.isEmpty } ?? nomi.first { $0.da > i && $0.prep.isEmpty }, piu: 1) }     // "mettere in ordine i ricordi": quello che segue
+        if dice(" ci (?:sono|e|era|erano) "), !dice(" non ci "), let i = indice("^ci$"), i + 1 < f.count, let o = nomi.first(where: { $0.da == i + 2 && $0.prep.isEmpty }), let d = nomi.last(where: { $0.a < i && $0.prep == "in" }) ?? nomi.first(where: { $0.da > o.a && $0.prep == "in" }) { metti(.riempie, i, cosa: o, a: d) }     // "nella rata ci sono gli interessi"
         if dice(" da capo "), let i = indice("^capo$"), let s = vicino(i) { metti(.ripete, i, voci: [s.testo]) }
         if let i = indice("^val(?:e|gono)$"), let a = nomi.last(where: { $0.a < i && $0.prep.isEmpty }), i + 1 < f.count, ["piu", "meno"].contains(f[i + 1]), !(i > 0 && f[i - 1] == "non") {
             // "vale piu' di": un confronto; "vale meno" e basta: cala
@@ -477,7 +484,7 @@ struct LettoreSchema {
         case .decide: return "un bivio: \(c)" + (v.count == 2 ? " Si': \(v[0]). No: \(v[1])" : " si' o no")
         case .ripete: return "\(e): si ricomincia ogni volta da capo"
         case .aspetta: return "\(c) in fila" + (p.a.map { ", davanti a: \($0)" } ?? "")
-        case .fa: return [p.da, p.porta].compactMap { $0 }.joined(separator: " > ") + " > " + (p.a ?? "")
+        case .fa: return [p.da, p.porta, p.a].compactMap { $0 }.joined(separator: " > ")
         case .mostra: return "solo i nomi: \(e)"
         }
     }
