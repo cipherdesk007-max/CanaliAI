@@ -482,9 +482,9 @@ final class ProvaTelefono: XCTestCase {
             try T.apri("Video")
             try T.tocca(T.testo(String(titolo.prefix(24)), inizio: true), "il progetto \(titolo)")
             guard T.pulsante("Fallo").waitForExistence(timeout: 15) else { throw Guasto("il video non si apre") }
-            try T.scorri(T.pulsante("Altro")).tap()
-            try T.scorri(T.pulsante("Rifallo")).tap()
-            try T.scorri(T.pulsante("Rifallo meglio")).tap()
+            try T.scorri(T.pulsante("Altro"), fondo: 230).tap()
+            try T.scorri(T.pulsante("Rifallo"), fondo: 230).tap()
+            try T.scorri(T.pulsante("Rifallo meglio"), fondo: 230).tap()
             let esito = T.app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'non lo rifaccio uguale' OR label CONTAINS 'Guarda le figure' OR label CONTAINS 'rimasto com' OR label CONTAINS 'Il resto' OR label CONTAINS 'Che cosa non ti piace'")).firstMatch
             guard esito.waitForExistence(timeout: min(240, T.resta)) else { T.foto("71-rifallo-niente"); throw Guasto("nessuna risposta; registro: \(String(T.registro().suffix(400)))") }
             T.foto("71-rifallo")

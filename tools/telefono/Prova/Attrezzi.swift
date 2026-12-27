@@ -135,9 +135,10 @@ enum T {
     }
 
     /// Scorre in giu', un terzo di schermo alla volta e senza slancio, finche' si vede e si puo' toccare (non sotto la barra delle schede).
-    static func scorri(_ e: XCUIElement, volte: Int = 16) throws -> XCUIElement {
+    /// `fondo`: quanto e' coperto in basso; nell'editor c'e' anche il tasto fisso.
+    static func scorri(_ e: XCUIElement, volte: Int = 16, fondo: CGFloat = 110) throws -> XCUIElement {
         for _ in 0..<volte {
-            if e.exists && e.isHittable && e.frame.maxY < app.frame.maxY - 110 { return e }
+            if e.exists && e.isHittable && e.frame.maxY < app.frame.maxY - fondo { return e }
             trascina()
         }
         if e.waitForExistence(timeout: 2) { return e }
