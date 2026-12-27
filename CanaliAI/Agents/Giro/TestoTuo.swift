@@ -64,7 +64,7 @@ enum TestoTuo {
         func quanto(_ t: String) -> (Double, Bool) { let f = frasi(t), s = TempiScena.stima(f); return (s, ControlloScena.durate.contains(s) && (3...massimo).contains(f.count)) }
         let (s, bene) = quanto(testo)
         if bene { return .init(secondi: Int(s.rounded())) }
-        if s < ControlloScena.durate.lowerBound { return .init(secondi: Int(s.rounded()), corto: true) }
+        if s < ControlloScena.durate.lowerBound { return .init(secondi: Int(s.rounded(.down)), corto: true) }
         // in parti quasi uguali, divise solo fra una frase e l'altra
         let tutte = intere(testo), n = Int((s / 48).rounded(.up))
         for k in Swift.max(2, n)...Swift.max(2, n) + 2 where tutte.count >= k {
@@ -72,9 +72,9 @@ enum TestoTuo {
             let pesi = tutte.map { Double($0.count) + 9 }, tot = pesi.reduce(0, +)
             for (f, x) in zip(tutte, pesi) { parti[Swift.min(k - 1, Int((fatto + x / 2) / tot * Double(k)))].append(f); fatto += x }
             let t = parti.map { $0.joined(separator: "\n") }
-            if t.allSatisfy({ quanto($0).1 }) { return .init(secondi: Int(s.rounded()), lungo: true, parti: t) }
+            if t.allSatisfy({ quanto($0).1 }) { return .init(secondi: Int(s.rounded(.up)), lungo: true, parti: t) }
         }
-        return .init(secondi: Int(s.rounded()), lungo: true)
+        return .init(secondi: Int(s.rounded(.up)), lungo: true)
     }
 
     // MARK: schede

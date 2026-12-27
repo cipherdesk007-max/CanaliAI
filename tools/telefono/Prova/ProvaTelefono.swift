@@ -156,6 +156,20 @@ final class ProvaTelefono: XCTestCase {
             for _ in 0..<4 where b.frame.minX < 0 || b.frame.maxX > T.app.frame.width { T.trascina(da: CGVector(dx: 0.85, dy: y), a: CGVector(dx: 0.35, dy: y)) }
             return try risposta("Non ho ancora statistiche") { b.tap() }
         }
+        T.passo("Chat: messaggio lungo") {
+            // un testo lungo bloccava l'app per sempre: tre di fila, guardando se il filo principale continua a battere
+            try T.avviaChat()
+            let base = "Dimmi che cosa ne pensi di questa cosa, con calma. Ogni giorno dei sassi arrivano dallo spazio. Sulla Terra l'aria li frena e li brucia. La Luna invece non ha aria. Ogni sasso colpisce la Luna e lascia un cratere. Senza pioggia e senza vento, il cratere resta lì. Per questo la Luna conserva i segni di miliardi di anni."
+            var peggio = 0.0
+            for i in 1...3 {
+                let prima = T.risposte().count
+                try scrivi("\(i). " + base, controlla: false)
+                T.aspetta(25, ogni: 1) { peggio = max(peggio, T.fermo()); return T.risposte().count > prima && peggio < 6 }
+                guard peggio < 12 else { throw Guasto("app bloccata da \(Int(peggio)) secondi dopo il messaggio \(i)") }
+                guard T.risposte().count > prima else { throw Guasto("nessuna risposta al messaggio \(i)") }
+            }
+            return "tre messaggi lunghi, pausa piu' lunga \(Int(peggio)) s"
+        }
         T.foto("30-chat-risposte")
     }
 
@@ -286,7 +300,7 @@ final class ProvaTelefono: XCTestCase {
     // MARK: 7. uno Short spiegato, dal testo della persona: il giro nuovo (scheda, atti, unione), senza modello
 
     func test7Spiegato() {
-        let testo = "Perché la Luna ha tanti crateri? Ogni giorno dei sassi arrivano dallo spazio. Sulla Terra l'aria li frena e li brucia. La Luna invece non ha aria. Così ogni sasso colpisce la Luna e lascia un cratere. Senza pioggia e senza vento, il cratere resta lì. Per questo la Luna conserva i segni di miliardi di anni."
+        let testo = "Perché la Luna ha tanti crateri? Ogni giorno dei sassi arrivano dallo spazio. Sulla Terra l'aria li frena e li brucia. La Luna invece non ha aria. Così ogni sasso colpisce la Luna e lascia un cratere. Senza pioggia e senza vento, il cratere resta lì. Per questo la Luna conserva ancora oggi i segni di miliardi di anni, e noi li vediamo da qui."
         var id = ""
         T.passo("Short spiegato: scheda") {
             if T.documenti() == nil { try T.avvia(T.semplice); RunLoop.current.run(until: Date().addingTimeInterval(20)) }   // prova corta: il primo avvio dopo l'installazione e' lento

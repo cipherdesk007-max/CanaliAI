@@ -41,7 +41,7 @@ struct ChatView: View {
         NavigationStack {
             contenuto
             .overlay { if elenco { ElencoConversazioni(aperto: $elenco) } }
-            .onAppear { USBLink.shared.start(); chat.collega(store) }
+            .onAppear { USBLink.shared.start(); chat.collega(store); Battito.parti() }
             .onChange(of: eye.url == nil) { collegaPagina() }
             .onChange(of: eye.acting) { if eye.acting { focused = false } }     // parte l'AI: via la tastiera, il pannello torna alto
             .onChange(of: chat.aperta) { vecchia, nuova in
@@ -77,6 +77,7 @@ struct ChatView: View {
             USBBanner()
             AttesaTelefono()
             conversazione
+            if lavoraQui { StaPensando(attivita: chat.messages.di(chat.aperta).last { $0.attivita?.stato == .inCorso }?.attivita).padding(.horizontal, 16).padding(.vertical, 6) }
             CodaMessaggi { text = $0; focused = true }
             if qui?.archiviata == nil && text.isEmpty && !lavoraQui && allegati.isEmpty {
                 ScrollView(.horizontal, showsIndicators: false) {
@@ -111,12 +112,13 @@ struct ChatView: View {
                             MessageRow(message: m, browser: $browser).id(m.id)
                         }
                     }
-                    if lavoraQui { StaPensando(attivita: messaggi.last { $0.attivita?.stato == .inCorso }?.attivita).id("working") }
                 }
                 .padding(.horizontal, 16).padding(.vertical, 12)
             }
             .scrollDismissesKeyboard(.interactively)
-            .onChange(of: messaggi.count) { withAnimation { proxy.scrollTo(messaggi.last?.id, anchor: .bottom) } }
+            // niente animazione, e la rotellina sta fuori dalla lista: con un messaggio lungo le due cose insieme facevano ridisegnare SwiftUI
+            // all'infinito e l'app restava bloccata (provato sul telefono simulato, prova "Chat: messaggio lungo")
+            .onChange(of: messaggi.count) { proxy.scrollTo(messaggi.last?.id, anchor: .bottom) }
             .onChange(of: chat.aperta) { proxy.scrollTo(messaggi.last?.id, anchor: .bottom) }
             .onAppear { proxy.scrollTo(messaggi.last?.id, anchor: .bottom) }
             .guidaLavori()
