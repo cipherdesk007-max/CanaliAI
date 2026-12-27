@@ -24,7 +24,7 @@ extension AppStore {
                     defer { try? FileManager.default.removeItem(at: u) }
                     try d.write(to: u)
                     return try await MLXEngine.shared.look(images: [u], prompt: q, maxTokens: 60)
-                }, passo: { [weak self] t in await MainActor.run { self?.log("Laboratorio", t) } })
+                }, passo: { [weak self] t in await self?.log("Laboratorio", t) })
                 switch e {
                 case .fatto(let f):
                     let d = DisegnoVideo(genere: b.genere.rawValue, programma: f.programma.id.uuidString, fotogrammi: f.fotogrammi)

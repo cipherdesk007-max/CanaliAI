@@ -205,7 +205,7 @@ enum Componenti {
     enum Esito: Sendable { case fatto(Fatto), no(BucoVideo, provato: [String]) }
 
     /// Un componente per un buco: quello tenuto, o uno nuovo. Mai un errore: al massimo "non ci sono riuscito".
-    static func fai(_ b: BucoVideo, lab L: Laboratorio, tenuti: [Programmino], entro: Date, soloTenuti: Bool = false,
+    static func fai(_ b: BucoVideo, lab L: Laboratorio, tenuti: [Programmino], entro: Date, soloTenuti: Bool = false, diSerie: Bool = true,
                     guarda: (@Sendable (Data, String) async throws -> String)? = nil, passo: @escaping @Sendable (String) async -> Void = { _ in }) async -> Esito {
         var lab = L, provato: [String] = []
         lab.componente = foglio; lab.prove = prove; lab.entro = entro
@@ -239,6 +239,12 @@ enum Componenti {
             return .fatto(.init(buco: b, programma: p, fotogrammi: f, figura: img, nuovo: true, riusabile: riusabile, visto: visto))
         }
         if provato.isEmpty { provato.append("\(b.genere.dice), ma il tempo e' finito") }
+        // coi dati c'e' un disegno di serie, che non ha bisogno del modello
+        if diSerie, !Task.isCancelled, var p = ComponentiDiSerie.programma(b.genere), case .success(let r) = await lab.usa(p, dati: b.dati), let f = await fotogrammi(p, b.dati, lab.banco) {
+            await passo("Uso il disegno di serie")
+            p.esempi = [.init(dati: b.dati, atteso: .nullo)]
+            return .fatto(.init(buco: b, programma: p, fotogrammi: f, figura: r.immagini.last.flatMap(jpeg), nuovo: true, riusabile: true))
+        }
         return .no(b, provato: provato)
     }
     static func nomeTenuto(_ b: BucoVideo) -> String { b.genere.daDati ? "Per i video: \(b.genere.dice)" : "Per i video: \(b.genere.dice), \(b.titolo.lowercased())" }

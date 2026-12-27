@@ -10,6 +10,7 @@ extension ChatStore {
         guard !media.isEmpty else { return }
         if await fotoChiesta(media, store: store) { return }      // "Mi serve una foto di..." (ComponentiStore.swift)
         if MediaScena.vuole(testo) { MediaScena.shared.chiedi(media); post(MediaScena.domanda, tasti: .init(.media, [.init("Ho i diritti", "ho i diritti"), .init("No, non usarli", TastiChat.no)])); return }
+        if await tutorialMio(testo, media: media, store: store) { return }      // "impara da questo video come si..." (TutorialChat.swift)
         store.busy = "Guardo \(media.count == 1 ? media[0].descrizione : "\(media.count) allegati")"
         defer { store.busy = nil }
 

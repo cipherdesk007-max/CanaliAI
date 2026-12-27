@@ -33,13 +33,22 @@ func componentiFinti(_ banco: Banco) async {
     if case .fatto(let g) = await Componenti.fai(b, lab: lab([js(sordo)]).0, tenuti: [], entro: fra) { check(!g.riusabile, "numeri scritti nel codice: non si tiene") } else { check(false, "sordo") }
     // limiti: tre prove, il tempo, chi guarda dice no due volte
     let (L3, m3) = lab([js(fondo)])
-    if case .no(_, let p) = await Componenti.fai(b, lab: L3, tenuti: [], entro: fra) { v = await m3.chieste.count; check(v == Componenti.prove + 1 && p.count == 1, "si ferma dopo \(v) prove") } else { check(false, "non doveva riuscire") }
+    if case .no(_, let p) = await Componenti.fai(b, lab: L3, tenuti: [], entro: fra, diSerie: false) { v = await m3.chieste.count; check(v == Componenti.prove + 1 && p.count == 1, "si ferma dopo \(v) prove") } else { check(false, "non doveva riuscire") }
     let (L4, m4) = lab([js(buono)])
-    if case .no = await Componenti.fai(b, lab: L4, tenuti: [], entro: Date().addingTimeInterval(-1)) { v = await m4.chieste.count; check(v == 0, "tempo finito: non comincia") } else { check(false, "tempo") }
+    if case .no = await Componenti.fai(b, lab: L4, tenuti: [], entro: Date().addingTimeInterval(-1), diSerie: false) { v = await m4.chieste.count; check(v == 0, "tempo finito: non comincia") } else { check(false, "tempo") }
     let (L5, m5) = lab([js(buono)])
-    if case .no(_, let p) = await Componenti.fai(b, lab: L5, tenuti: [], entro: fra, guarda: { _, _ in "2. pezzi storti" }) { v = await m5.chieste.count; check(v == 2 && p.count == 2, "chi guarda dice no due volte: \(p)") } else { check(false, "guarda") }
+    if case .no(_, let p) = await Componenti.fai(b, lab: L5, tenuti: [], entro: fra, diSerie: false, guarda: { _, _ in "2. pezzi storti" }) { v = await m5.chieste.count; check(v == 2 && p.count == 2, "chi guarda dice no due volte: \(p)") } else { check(false, "guarda") }
     if case .fatto = await Componenti.fai(b, lab: lab([js(buono)]).0, tenuti: [], entro: fra, guarda: { _, _ in throw URLError(.unknown) }) {} else { check(false, "se chi guarda non risponde vale lo stesso") }
     if case .no = await Componenti.fai(b, lab: lab([js(buono)]).0, tenuti: [], entro: fra, soloTenuti: true) {} else { check(false, "da solo non ne scrive") }
+
+    // i quattro di serie: se il modello non ci riesce il disegno coi dati c'e' lo stesso, e passa gli stessi controlli
+    for (i, t) in ["Il ghepardo corre a 110 km/h, il cavallo a 70 e l'uomo a 37.", "Nel forno la temperatura passa da 20 a 180 gradi.", "La batteria scende da 12,5 a 3 volt.", "Circa il 60 per cento del corpo umano è acqua.", "Prima il chicco si scalda, poi l'acqua diventa vapore, infine la buccia scoppia.", "L'elefante pesa 6000 chili e il leone 190 chili."].enumerated() {
+        guard let x = Componenti.manca(t) else { check(false, "nessun buco: \(t)"); continue }
+        guard case .fatto(let g) = await Componenti.fai(x, lab: lab(["non lo so fare"]).0, tenuti: [], entro: fra) else { check(false, "di serie: \(x.genere)"); continue }
+        check(g.nuovo && g.riusabile && g.fotogrammi.count == Componenti.fotogrammi, "di serie \(x.genere)")
+        if let d = ProcessInfo.processInfo.environment["FOTOGRAMMI"] { try? JSONEncoder().encode(g.fotogrammi).write(to: URL(fileURLWithPath: d + ".\(i).json")) }
+        if let y = x.altri { if case .success = await lab(["no"]).0.usa(g.programma, dati: y) {} else { check(false, "di serie \(x.genere) con altri dati") } }
+    }
 
     let s = Componenti.miServe(b, provato: ["un grafico"])
     check(s.hasPrefix("**Mi serve") && s.contains("Perche'") && s.contains("Ho gia' provato") && s.contains("fai senza"), "messaggio mi serve")
