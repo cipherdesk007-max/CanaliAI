@@ -16,12 +16,16 @@ struct SoggettoCreato: Codable, Hashable, Sendable {
         /// Il nome inglese: chi guarda le figure lo sa molto meglio in inglese.
         var inglese: String? = nil
     }
-    enum Via: String, Codable, Sendable { case scultura, foto, schema }
+    enum Via: String, Codable, Sendable { case scultura, foto, schema, disegno }
     var nome: String, dice: String, parole: [String], via: Via
     var famiglia: String? = nil
     var parti: [Parte], righe: [RigaScultura]? = nil, foto: Foto? = nil
     /// Solo per via = schema: un passo per parte (Schema.swift).
     var schema: SchemaVideo? = nil
+    /// Solo per via = disegno: i componenti fatti nel laboratorio, uno per parte (Disegno.swift).
+    var disegni: [String: DisegnoVideo]? = nil
+    /// Una cosa vera (scolpita o da una foto): si puo' rifare e resta nella libreria. Schemi e disegni no.
+    var cosa: Bool { via == .scultura || via == .foto }
 
     static let maxCreati = 3
     /// Il nome nel catalogo di quel video: creato_ape.
@@ -30,6 +34,7 @@ struct SoggettoCreato: Codable, Hashable, Sendable {
     /// Quello che ogni parte sa fare dipende dalla forma, non dal nome. Stesso elenco di eventiDi in cs-creato.js: una prova li confronta.
     func eventi(_ parte: String) -> [String] {
         if via == .schema { return schema?.passi.first { $0.id == parte }.map { [$0.azione.evento] } ?? [] }
+        if via == .disegno { return disegni?[parte] == nil ? [] : [DisegnoVideo.evento] }
         if via == .foto { return parte == "insieme" ? ["propaga", "libera", "assorbe", "ricopre", "scalda"] : ["accende", "scalda", "libera", "assorbe", "propaga", "ricopre"] }
         let R = righe ?? []
         let molli = Scultura.fuse(R)
@@ -47,11 +52,11 @@ struct SoggettoCreato: Codable, Hashable, Sendable {
     var costruttore: Catalogo.Costruttore {
         func ev(_ p: String) -> [String: [String: Catalogo.Parametro]] { Dictionary(uniqueKeysWithValues: (["avvicina", "allontana", "sorvola"] + eventi(p)).map { ($0, [:]) }) }
         // uno schema non ha un "tutto insieme": metterebbe accanto cose che nessuna frase lega
-        var P = via == .schema ? [:] : ["insieme": Catalogo.Parte(dice: dice, eventi: ev("insieme"))]
+        var P = !cosa ? [:] : ["insieme": Catalogo.Parte(dice: dice, eventi: ev("insieme"))]
         for p in parti { P[p.id] = .init(dice: p.dice, eventi: ev(p.id), parole: p.parole) }
-        if via == .schema {
+        if !cosa {
             return .init(stato: "pronto", dice: dice, parole: parole, scalaVera: false, parametri: [:], modelli: [:], parti: P, stati: [:], piani: ["medio"], ambienti: ["vuoto": ["studio_nero", "studio_freddo", "studio_caldo"]],
-                         ancore: [], misure: [:], nonSa: ["persone"], schedaVisiva: .init(semplificato: ["e' uno schema: blocchi al posto di cose che non hanno una forma"], controllata: nil), spiega: true, unita: "")
+                         ancore: [], misure: [:], nonSa: ["persone"], schedaVisiva: .init(semplificato: [via == .schema ? "e' uno schema: blocchi al posto di cose che non hanno una forma" : "disegno fatto apposta: forme semplici, non una cosa vera"], controllata: nil), spiega: true, unita: "")
         }
         let c = foto?.credito.map { [CreditoPezzo(id: $0.id, titolo: $0.titolo, autore: $0.autore, licenza: $0.licenza, archivio: $0.archivio, pagina: $0.pagina, eventi: [])] }
         let dentro = righe?.contains { $0.dove == "dentro" } == true
@@ -102,6 +107,7 @@ struct SoggettoCreato: Codable, Hashable, Sendable {
                 for x in r where !Scultura.inElenco(x) { no("riga \(x.id.prefix(40)) fuori dagli elenchi") }
                 for x in r { if x.m.count != 3 || x.m.contains(where: { !($0 > 0 && $0 <= 110) }) || !(1...Scultura.maxCopie).contains(x.quante) || !viste.insert(x.id).inserted || x.su.map({ !viste.contains($0) || $0 == x.id }) == true { no("riga \(x.id) non valida") } }
             case .schema: for x in SchemaVideo.guasti(c.schema, parti: c.parti.map(\.id)) { no(x) }
+            case .disegno: for x in DisegnoVideo.guasti(c.disegni, parti: c.parti.map(\.id)) { no(x) }
             case .foto:
                 guard let f = c.foto, f.immagine.hasPrefix("data:image/jpeg;base64,"), f.maschera.hasPrefix("data:image/jpeg;base64,") || f.maschera.hasPrefix("data:image/png;base64,"), f.immagine.utf8.count <= 3_200_000, f.maschera.utf8.count <= 800_000 else { no("foto non valida"); continue }
                 if f.credito == nil, f.propria != true { no("foto senza provenienza") }
@@ -224,7 +230,7 @@ struct Creatore: Sendable {
             var fatto: SoggettoCreato?
             for v in vie where fatto == nil {
                 switch v {
-                case .schema: break     // non e' una cosa: lo costruisce Giro.immaginiSchema dalle frasi
+                case .schema, .disegno: break     // non e' una cosa: lo costruisce Giro.immaginiSchema dalle frasi
                 case .foto: fatto = await foto(cosa, f.map { Self.nomiParti($0) } ?? [])
                 case .scultura: if let f { fatto = try await scolpisci(cosa, f, fonti: fonti, seme: seme, note: &out.note) }
                 }

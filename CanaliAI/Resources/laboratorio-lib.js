@@ -77,12 +77,36 @@
 
   // ---- 5. il pennello: coordinate sempre 1080 di larghezza (1920 di altezza in verticale), le scritte non escono mai di lato
   const COLORI = ['#4cc9f0', '#f72585', '#ffd166', '#06d6a0', '#b388ff', '#ff9f1c', '#8ecae6', '#ef476f'];
-  function pennello(x, W, H, nota) {
+  /** Sagome semplici, larghe circa 100 e centrate: servono a far riconoscere la cosa con una parola sola. */
+  const FIGURE = {
+    goccia: 'M0 -50C18 -22 32 -4 32 17A32 32 0 0 1 -32 17C-32 -4 -18 -22 0 -50Z',
+    nuvola: 'M-30 26A20 20 0 0 1 -34 -13A25 25 0 0 1 12 -24A21 21 0 0 1 38 -8A17 17 0 0 1 34 26Z',
+    sole: 'M22 0A22 22 0 1 1 -22 0A22 22 0 1 1 22 0ZM-4 -48H4V-30H-4ZM-4 30H4V48H-4ZM-48 -4H-30V4H-48ZM30 -4H48V4H30ZM-37 -31L-31 -37L-18 -24L-24 -18ZM31 37L37 31L24 18L18 24ZM-31 37L-37 31L-24 18L-18 24ZM37 -31L31 -37L18 -24L24 -18Z',
+    fiamma: 'M4 -50C10 -26 34 -14 32 14A32 34 0 0 1 -32 14C-32 -2 -20 -10 -16 -26C-8 -20 -4 -14 -4 -6C6 -18 8 -34 4 -50Z',
+    fulmine: 'M8 -50L-26 8H-4L-12 50L26 -12H4L18 -50Z',
+    foglia: 'M-38 40C-46 -14 -8 -46 44 -44C46 6 18 40 -26 32L-34 46Z',
+    albero: 'M-7 50V22C-34 26 -44 0 -28 -14C-34 -38 -8 -54 6 -42C28 -48 42 -26 32 -10C46 8 30 26 7 22V50Z',
+    montagna: 'M-50 36L-14 -34L4 -4L16 -22L50 36Z',
+    onda: 'M-50 10C-36 -14 -24 -14 -12 6C0 22 10 22 22 4C32 -10 42 -10 50 2V34H-50Z',
+    persona: 'M13 -36A13 13 0 1 1 -13 -36A13 13 0 1 1 13 -36ZM-22 -18H22V18H12V50H3V22H-3V50H-12V18H-22Z',
+    cuore: 'M0 42C-60 4 -44 -40 -18 -38C-8 -37 -2 -30 0 -22C2 -30 8 -37 18 -38C44 -40 60 4 0 42Z',
+    casa: 'M0 -44L48 -4H36V42H10V14H-10V42H-36V-4H-48Z',
+    stella: 'M0 -48L13 -15L48 -14L20 8L30 42L0 22L-30 42L-20 8L-48 -14L-13 -15Z',
+    occhio: 'M-50 0C-26 -36 26 -36 50 0C26 36 -26 36 -50 0ZM16 0A16 16 0 1 0 -16 0A16 16 0 1 0 16 0Z',
+    lampadina: 'M-13 24C-14 12 -32 4 -32 -16A32 32 0 0 1 32 -16C32 4 14 12 13 24ZM-12 30H12V38H-12ZM-8 43H8V49H-8Z',
+    ingranaggio: 'M-9 -48H9L12 -35L22 -31L34 -38L46 -26L38 -14L43 -4V6L48 12L42 28L28 27L20 34L18 48H-4L-9 36L-20 31L-32 37L-44 24L-37 12L-41 2L-50 -4L-46 -20L-32 -22L-25 -31L-26 -40ZM16 0A16 16 0 1 0 -16 0A16 16 0 1 0 16 0Z',
+    batteria: 'M-46 -24H36V-10H48V10H36V24H-46ZM-38 -16V16H28V-16Z',
+    pesce: 'M-50 -22L-28 -4C-10 -30 28 -30 50 0C28 30 -10 30 -28 4L-50 22ZM32 -6A4 4 0 1 0 24 -6A4 4 0 1 0 32 -6Z',
+    uccello: 'M-50 -18C-30 -34 -12 -26 0 -4C12 -26 30 -34 50 -18C30 -20 18 -6 0 22C-18 -6 -30 -20 -50 -18Z',
+    termometro: 'M-9 -40A9 9 0 0 1 9 -40V14A20 20 0 1 1 -9 14Z',
+    calamita: 'M-40 -40H-14V2A14 14 0 0 0 14 2V-40H40V2A40 40 0 0 1 -40 2Z',
+  };
+  function pennello(x, W, H, nota, nudo) {
     const testo = (s) => `700 ${s}px -apple-system, "Helvetica Neue", Arial, sans-serif`, n = (v, chi) => { if (!Number.isFinite(v)) throw new TypeError(`${chi}: una misura non e' un numero (${v})`); return v; };
     const scatola = (o) => ({ x: o.x ?? 90, y: o.y ?? H * 0.3, l: o.larghezza ?? W - 180, a: o.altezza ?? H * 0.4, k: L.limita(o.cresce ?? 1, 0, 1), col: o.colore, nomi: o.nomi || [] });
     const p = {
       ctx: x, larghezza: W, altezza: H, colori: COLORI,
-      sfondo(a = '#0b1020', b) { let f = a; if (b) { f = x.createLinearGradient(0, 0, 0, H); f.addColorStop(0, a); f.addColorStop(1, b); } x.save(); x.fillStyle = f; x.fillRect(0, 0, W, H); x.restore(); },
+      sfondo(a = '#0b1020', b) { if (nudo) return; let f = a; if (b) { f = x.createLinearGradient(0, 0, 0, H); f.addColorStop(0, a); f.addColorStop(1, b); } x.save(); x.fillStyle = f; x.fillRect(0, 0, W, H); x.restore(); },
       cerchio(cx, cy, r, col = COLORI[0]) { x.save(); x.beginPath(); x.arc(n(cx, 'cerchio'), n(cy, 'cerchio'), Math.max(0, n(r, 'cerchio')), 0, Math.PI * 2); x.fillStyle = col; x.fill(); x.restore(); },
       rettangolo(rx, ry, l, a, col = COLORI[0], tondo = 0) { x.save(); x.beginPath(); x.roundRect(n(rx, 'rettangolo'), n(ry, 'rettangolo'), n(l, 'rettangolo'), n(a, 'rettangolo'), Math.min(tondo, Math.abs(l) / 2, Math.abs(a) / 2)); x.fillStyle = col; x.fill(); x.restore(); },
       linea(punti, col = COLORI[0], spessore = 8, piena = false) { x.save(); x.beginPath(); lista(punti).forEach((q, i) => { const [a, b] = Array.isArray(q) ? q : [q.x, q.y]; x[i ? 'lineTo' : 'moveTo'](n(a, 'linea'), n(b, 'linea')); }); x.lineJoin = x.lineCap = 'round'; x.lineWidth = spessore; if (piena) { x.closePath(); x.fillStyle = col; x.fill(); } else { x.strokeStyle = col; x.stroke(); } x.restore(); },
@@ -90,7 +114,18 @@
         const s = String(t ?? ''); if (!s.trim()) return; n(tx, 'scritta'); n(ty, 'scritta'); let g = Math.max(24, grandezza), r = [s]; const posto = Math.max(200, (lato === 'centro' ? 2 * Math.min(tx, W - tx) : lato === 'destra' ? tx : W - tx) - 80);
         x.save(); x.font = testo(g); if (x.measureText(s).width > posto) { while (g > Math.max(36, grandezza * 0.6) && x.measureText(s).width > posto) { g -= 2; x.font = testo(g); } r = []; let v = ''; for (const w of s.split(/\s+/)) { if (v && x.measureText(v + ' ' + w).width > posto) { r.push(v); v = w; } else v = v ? v + ' ' + w : w; } r.push(v); while (g > 24 && r.some((q) => x.measureText(q).width > posto)) { g -= 2; x.font = testo(g); } }
         x.textAlign = lato === 'centro' ? 'center' : lato === 'destra' ? 'right' : 'left'; x.textBaseline = 'middle'; x.fillStyle = col; const y0 = ty - ((r.length - 1) * g * 1.15) / 2; r.forEach((q, i) => x.fillText(q, tx, y0 + i * g * 1.15));
-        nota(s, x.globalAlpha > 0.05 && y0 - g / 2 >= 0 && y0 + (r.length - 0.5) * g * 1.15 <= H && r.every((q) => { const m = x.measureText(q).width, a = lato === 'centro' ? tx - m / 2 : lato === 'destra' ? tx - m : tx; return a >= -2 && a + m <= W + 2; })); x.restore();
+        nota(s, x.globalAlpha > 0.05 && y0 - g / 2 >= 0 && y0 + (r.length - 0.5) * g * 1.15 <= H && r.every((q) => { const m = x.measureText(q).width, a = lato === 'centro' ? tx - m / 2 : lato === 'destra' ? tx - m : tx; return a >= -2 && a + m <= W + 2; }), x.globalAlpha > 0.3 && (() => { const m = Math.max(...r.map((q) => x.measureText(q).width)), a = lato === 'centro' ? tx - m / 2 : lato === 'destra' ? tx - m : tx; return [a, y0 - g * 0.4, a + m, y0 + (r.length - 1) * g * 1.15 + g * 0.4]; })()); x.restore();
+      },
+      freccia(x1, y1, x2, y2, col = COLORI[0], spessore = 14) {
+        for (const v of [x1, y1, x2, y2]) n(v, 'freccia'); const a = Math.atan2(y2 - y1, x2 - x1), l = Math.hypot(x2 - x1, y2 - y1), t = Math.min(l, spessore * 3.4); if (l < 2) return;
+        const bx = x2 - Math.cos(a) * t, by = y2 - Math.sin(a) * t, s = t * 0.62; p.linea([[x1, y1], [bx, by]], col, spessore);
+        p.linea([[x2, y2], [bx - Math.sin(a) * s, by + Math.cos(a) * s], [bx + Math.sin(a) * s, by - Math.cos(a) * s]], col, 1, true);
+      },
+      curva(x1, y1, x2, y2, alta = 40, giri = 4, fase = 0, col = COLORI[0], spessore = 12) { const P = [], a = Math.atan2(n(y2, 'curva') - n(y1, 'curva'), n(x2, 'curva') - n(x1, 'curva')); for (let i = 0; i <= 120; i++) { const k = i / 120, h = Math.sin((k * giri - fase) * Math.PI * 2) * alta; P.push([x1 + (x2 - x1) * k - Math.sin(a) * h, y1 + (y2 - y1) * k + Math.cos(a) * h]); } p.linea(P, col, spessore); },
+      anello(cx, cy, r, quanto = 1, col = COLORI[0], spessore = 60) { x.save(); x.beginPath(); x.arc(n(cx, 'anello'), n(cy, 'anello'), Math.max(1, n(r, 'anello')), -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * L.limita(n(quanto, 'anello'), 0, 1)); x.lineWidth = spessore; x.strokeStyle = col; x.stroke(); x.restore(); },
+      figura(nome, cx, cy, grande = 200, col = '#9aa0a8', giro = 0) {
+        const f = FIGURE[L.pulisci(nome).toLowerCase()]; if (!f) throw new TypeError(`figura "${nome}" non c'e': ci sono ${Object.keys(FIGURE).join(', ')}`);
+        x.save(); x.translate(n(cx, 'figura'), n(cy, 'figura')); x.rotate(giro * Math.PI * 2); const k = Math.max(0, n(grande, 'figura')) / 100; x.scale(k, k); x.fillStyle = col; x.fill(new Path2D(f), 'evenodd'); x.restore();
       },
       barre(valori, o = {}) { const b = scatola(o), v = lista(valori).map(N), m = Math.max(1e-9, ...v), q = b.l / v.length; v.forEach((k, i) => { const h = (Math.max(0, k) / m) * b.a * b.k; p.rettangolo(b.x + q * (i + 0.14), b.y + b.a - h, q * 0.72, h, b.col || COLORI[i % 8], 14); p.scritta(L.formatta(k), b.x + q * (i + 0.5), b.y + b.a - h - 40, Math.min(56, q * 0.4)); if (b.nomi[i] != null) p.scritta(b.nomi[i], b.x + q * (i + 0.5), b.y + b.a + 50, Math.min(48, q * 0.32)); }); },
       linee(valori, o = {}) { const b = scatola(o), v = lista(valori).map(N), m = Math.max(...v), z = Math.min(0, ...v), q = b.l / Math.max(1, v.length - 1), P = v.map((k, i) => [b.x + q * i, b.y + b.a - ((k - z) / (m - z || 1)) * b.a]), f = b.k * (v.length - 1), i = Math.floor(f), c = P.slice(0, i + 1); if (P[i + 1]) c.push([L.vai(f - i, P[i][0], P[i + 1][0]), L.vai(f - i, P[i][1], P[i + 1][1])]); p.linea([[b.x, b.y + b.a], [b.x + b.l, b.y + b.a]], '#5b6478', 4); p.linea(c, b.col || COLORI[0], 12); const e = c[c.length - 1]; p.cerchio(e[0], e[1], 18, '#ffffff'); v.forEach((k, j) => { if (j <= f) p.scritta(L.formatta(k), P[j][0], P[j][1] - 55, Math.min(48, q * 0.4)); }); b.nomi.forEach((k, j) => p.scritta(k, b.x + q * j, b.y + b.a + 50, Math.min(44, q * 0.4))); },
@@ -122,18 +157,20 @@
         return manda(stringify({ ok: true, valore: s, log }));
       }
       const { disegna: f } = scritto; if (!f) throw manca('manca la funzione: scrivi function disegna(p, t, d) { ... }');
-      const W = q.larghezza, H = q.altezza, w = Math.round(W * q.scala), h = Math.round(H * q.scala), dentro = new Map(), immagini = [], segni = []; let vuote = 0;
+      const W = q.larghezza, H = q.altezza, w = Math.round(W * q.scala), h = Math.round(H * q.scala), dentro = new Map(), sopra = new Set(), immagini = [], segni = []; let vuote = 0, pieno = 0, bordo = 0;
       const uno = async (t, tieni) => {
         const c = new Tela(w, h), x = c.getContext('2d', { willReadFrequently: true }); if (!q.trasparente) { x.fillStyle = '#0b1020'; x.fillRect(0, 0, w, h); } x.scale(q.scala, q.scala); seme = 7; spesa = 0;
-        await f(pennello(x, W, H, (s, ok) => { if (dentro.size < 60 || dentro.has(s)) dentro.set(s, dentro.get(s) || ok); }), t, parse(q.dati));
+        const posti = []; await f(pennello(x, W, H, (s, ok, b) => { if (dentro.size < 60 || dentro.has(s)) dentro.set(s, dentro.get(s) || ok); if (b && posti.length < 40) posti.push([s, b]); }, q.trasparente === true || q.nudo === true), t, parse(q.dati));
+        for (let i = 0; i < posti.length; i++) for (let j = 0; j < i; j++) { const [a, A] = posti[i], [b, B] = posti[j], l = Math.min(A[2], B[2]) - Math.max(A[0], B[0]), h2 = Math.min(A[3], B[3]) - Math.max(A[1], B[1]); if (a !== b && l > 0 && h2 > 0 && l * h2 > 0.12 * Math.min((A[2] - A[0]) * (A[3] - A[1]), (B[2] - B[0]) * (B[3] - B[1]))) sopra.add(`"${b}" e "${a}"`); }
         const d = new Uint32Array(x.getImageData(0, 0, w, h).data.buffer); let s = 2166136261, piatta = true; for (let i = 0; i < d.length; i++) { if (d[i] !== d[0]) piatta = false; s = Math.imul(s ^ d[i], 16777619); }
+        if (tieni && (q.trasparente || q.nudo)) { const zero = q.trasparente ? 0 : 0xff20100b; /* #0b1020 */ let n1 = 0, m = 0, e = 0; for (let i = 0; i < d.length; i += 3) if (d[i] !== zero) n1++; for (let i = 0; i < w; i++) { if (d[i] !== zero) e++; if (d[(h - 1) * w + i] !== zero) e++; } for (let i = 0; i < h; i++) { if (d[i * w] !== zero) m++; if (d[i * w + w - 1] !== zero) m++; } pieno = Math.max(pieno, (n1 * 3) / d.length); bordo = Math.max(bordo, e / (2 * w), m / (2 * h)); }
         if (tieni) { if (piatta) vuote++; segni.push(s); immagini.push(new Lettore().readAsDataURL(await c.convertToBlob(q.trasparente ? { type: 'image/png' } : { type: 'image/jpeg', quality: 0.9 }))); }
         c.width = c.height = 1; return s;
       };
       for (const t of q.tempi) await uno(t, true);
       // lo stesso istante, chiesto all'indietro, deve dare la stessa immagine: il movimento dipende solo da t
       let stabile = true; for (const i of q.tempi.length > 1 ? [q.tempi.length - 1, q.tempi.length >> 1, 0] : [0]) if ((await uno(q.tempi[i], false)) !== segni[i]) stabile = false;
-      manda(stringify({ ok: true, immagini, log, misure: { vuote, diverse: new Set(segni).size, stabile, scritte: [...dentro.keys()], fuori: [...dentro].filter((e) => !e[1]).map((e) => e[0]) } }));
+      manda(stringify({ ok: true, immagini, log, misure: { vuote, diverse: new Set(segni).size, stabile, scritte: [...dentro.keys()], fuori: [...dentro].filter((e) => !e[1]).map((e) => e[0]), sopra: [...sopra].slice(0, 5), pieno, bordo } }));
     } catch (e) { rotto(e); }
   });
 })();

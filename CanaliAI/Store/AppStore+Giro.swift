@@ -124,6 +124,7 @@ extension AppStore {
                 if d.scena != s { l.scena = d.scena; try cartella.salva(l); log("Art director", "somigliava a un altro video: ho rifatto le viste") }
                 if let v = d.resta { log("Art director", "attenzione, somiglia ancora a un altro video: \(v)") }
             }
+            await riempiBuchi(&l, id: p.id, cartella: cartella, team: squadra)      // quello che manca lo scrive nel laboratorio (AppStore+Componenti.swift)
             applica(l, a: &p)
             return true
         } catch ErroreGiro.nonSo(let s) {
@@ -166,6 +167,7 @@ extension AppStore {
                     if let c = Self.catalogoGiro { g = g.con(c.senza(l.esclusi).con(l.creati)) }
                     let altri = projects.filter { $0.channelId == canale.id && $0.giro == true }.sorted { $0.createdAt > $1.createdAt }.prefix(10).compactMap { cartellaGiro($0.id)?.lavoro?.scena }
                     if let s = l.scena { l.scena = Compilatore(g.catalogo, controllo: g.controllo).diversa(s, da: Array(altri)).scena; try cartella.salva(l) }
+                    await riempiBuchi(&l, id: p.id, cartella: cartella, team: team)
                     p.giro = true
                     applica(l, a: &p)
                 } catch ErroreGiro.nonSo(let s) { togliGiro(p.id); fuoriCatalogo(&p, s) } catch { togliGiro(p.id); throw error }
@@ -268,13 +270,14 @@ extension AppStore {
         let quante = cartellaGiro(p.id)?.lavoro?.immaginiSemplici?.count ?? 0
         let figure: String = quante == 0 ? "" : " Frasi con un'immagine semplice: \(quante), nella scheda c'e' scritto quali e perche'. Questo video il pilota automatico non lo pubblica."
         let nuovi = cartellaGiro(p.id)?.lavoro?.creatiVisti == true ? [] : cartellaGiro(p.id)?.lavoro?.creatiUsati ?? []
-        let veri = nuovi.filter { $0.via != .schema }, tutto = cartellaGiro(p.id)?.lavoro?.schema == true
-        let schema: String = veri.count == nuovi.count ? "" : tutto ? " Non ho una figura che faccia vedere questa cosa: la spiego con uno schema, coi nomi presi dalle frasi. Guarda nella scheda se ogni figura dice quello che dice la frase." : " Dove la frase dice un'azione che la figura non sa mostrare c'e' uno schema, coi nomi presi dalla frase: guarda nella scheda se dice la stessa cosa."
+        let veri = nuovi.filter(\.cosa), tutto = cartellaGiro(p.id)?.lavoro?.schema == true
+        let schema: String = !nuovi.contains { $0.via == .schema } ? "" : tutto ? " Non ho una figura che faccia vedere questa cosa: la spiego con uno schema, coi nomi presi dalle frasi. Guarda nella scheda se ogni figura dice quello che dice la frase." : " Dove la frase dice un'azione che la figura non sa mostrare c'e' uno schema, coi nomi presi dalla frase: guarda nella scheda se dice la stessa cosa."
         let creato: String = veri.isEmpty ? schema : schema + " Non avevo pronto: \(veri.map(\.nome).joined(separator: ", ")). L'ho creato apposta \(veri.contains { $0.via == .foto } ? "da una foto libera" : "scolpendolo pezzo per pezzo"): guardalo nella scheda, puoi rifarlo o usare una foto tua."
         chat.post((pronta ? "La scheda e' pronta: apri il video, tocca una figura per cambiarla, \"Senti\" per la voce, \"Fallo\" per girarlo." : "Il copione c'e', le figure non ancora: apri il video e tocca \"Prepara le figure\".")
                   + (cartellaGiro(p.id)?.lavoro?.tuo == true ? " Le parole sono le tue, una per una. I fatti non li ho controllati: il pilota automatico non pubblica questo video." : "")
                   + (dubbi > 0 ? " Frasi da controllare, segnate nella scheda: \(dubbi)." : "") + figure + creato + (SchedeGiro.shared.avviso[p.id].map { " " + $0 } ?? ""),
                   projectId: p.id, image: pronta ? "Giri/\(p.id.uuidString)/I1.jpg" : nil)
+        chat.mostraComponenti(p.id, store: self)
     }
     func schedaPronta(_ id: UUID) -> Bool {
         guard let c = cartellaGiro(id), let s = c.lavoro?.scena, s.catalogo == Self.catalogoGiro?.impronta, let j = try? s.json() else { return false }

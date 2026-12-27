@@ -367,6 +367,7 @@ await MainActor.run {
     prova("titolo a parte", K.titolo("Titolo: Il ghiaccio\n" + corpo) == ("Il ghiaccio", corpo) && K.titolo(corpo).corpo == corpo)
 }
 await scene()
+await componenti()
 if let f = ProcessInfo.processInfo.environment["COPIA_CHAT"] { try? FileManager.default.copyItem(atPath: fileChat.path, toPath: f) }
 print(male == 0 ? "tutto bene" : "\(male) prove fallite")
 exit(male == 0 ? 0 : 1)

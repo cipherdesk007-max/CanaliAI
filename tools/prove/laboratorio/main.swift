@@ -38,6 +38,7 @@ let a = CommandLine.arguments
 guard a.count > 1, let porta = try? String(contentsOfFile: a[1], encoding: .utf8) else { print("manca il file con la porta"); exit(2) }
 let banco = Banco(porta)
 if a.count > 3, a[2] == "vero" { await vero(a[3], banco, a.count > 4 ? a[4] : nil); exit(0) }
+if a.count > 4, a[2] == "componenti" { await componentiVeri(a[3], banco, a[4]); exit(0) }
 
 func giro(_ copione: [String], _ f: (Laboratorio) async -> EsitoLab) async -> (EsitoLab, [String]) {
     let m = Attore(copione, banco)
@@ -130,4 +131,5 @@ await banco.imposta(); let aperto = await banco.aperto; check(!aperto, "banco la
 // 9. fermato dall'utente a meta'
 let lento = Laboratorio(scrivi: { _, _, _ in try await Task.sleep(nanoseconds: 5_000_000_000); return "" }, banco: banco), t = Task { await lento.crea("x", dati: d) }
 try await Task.sleep(nanoseconds: 100_000_000); t.cancel(); if case .nonRiuscito(let m) = await t.value { check(m == "Fermato.", "fermato") } else { check(false, "fermato") }
+await componentiFinti(banco)
 print(err == 0 ? "LABORATORIO: \(n) controlli riusciti (modello finto, pagina vera in Chromium)" : "FALLITE \(err) su \(n)"); exit(err == 0 ? 0 : 1)

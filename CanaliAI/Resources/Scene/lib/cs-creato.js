@@ -6,6 +6,7 @@ import { CAMERA, STUDI, scheda } from './catalogo-base.js';
 import { accendibile } from './cs-scienza.js';
 import { costruisci, FORME, fuse } from './creato-forme.js';
 import { schedaSchema, schematico, guastiSchema, EV_SCHEMA, statoSchema, TETTO_PASSI } from './cs-schema.js';
+import { schedaDisegno, disegnato, caricaDisegni, guastiDisegno, EV_DISEGNI } from './cs-disegno.js';
 
 export const TETTI = { pezzi: 12, copie: 12, triangoli: 9e5, creati: 3, foto: 3.2e6 };
 const COL = { nero: '#33353b', grigio: '#8d9298', bianco: '#e6e4de', marrone: '#6f4a2e', giallo: '#d9a62a', rosso: '#a83226', arancio: '#c96f2c', verde: '#4d7a3a', blu: '#3d5f8a', rosa: '#c98d86', beige: '#bfa883' };
@@ -42,7 +43,7 @@ export function eventiDi(c, p) {
   return E;
 }
 export function schedaDi(c) {
-  if (c.via === 'schema') return schedaSchema(c);
+  if (c.via === 'schema') return schedaSchema(c); if (c.via === 'disegno') return schedaDisegno(c);
   const parti = { insieme: { dice: c.dice, eventi: { ...CAMERA, ...Object.fromEntries(eventiDi(c, 'insieme').map((e) => [e, {}])) } } }; for (const p of c.parti) parti[p.id] = { dice: p.dice, eventi: { ...CAMERA, ...Object.fromEntries(eventiDi(c, p.id).map((e) => [e, {}])) }, parole: p.parole };
   return scheda({ dice: c.dice, parole: c.parole, tinta_su: 'la parte nominata', parti, piani: c.righe?.some((r) => r.dove === 'dentro') ? ['intero', 'medio', 'macro', 'sezione'] : ['intero', 'medio', 'macro'], ambienti: { vuoto: STUDI }, non_sa: ['persone'], scheda_visiva: { semplificato: [c.via === 'foto' ? 'foto vera con un rilievo aggiunto: di dietro non si vede' : 'forma semplificata, creata apposta per questo video'], fonti: [], controllata: null } });
 }
@@ -159,6 +160,7 @@ function fotografato(ctx, c, T) {
 /** Voce come quelle del catalogo, fatta dai dati di un video. */
 export function voceCreata(c) {
   if (c.via === 'schema') return { scheda: schedaSchema(c), eventi: EV_SCHEMA, premetti: (S, k, v, p, e) => { if (k === 'pr') delete S.pr[p + ' ' + e]; }, stato0: () => statoSchema(c), scala: 1, crea: (ctx) => schematico(ctx, c) };
+  if (c.via === 'disegno') { let F = null; return { scheda: schedaDisegno(c), eventi: EV_DISEGNI, premetti: (S, k, v, p, e) => { if (k === 'pr') delete S.pr[p + ' ' + e]; }, stato0: () => ({ pr: {} }), scala: 1, risorse: async () => { F = await caricaDisegni(c); }, crea: (ctx) => disegnato(ctx, c, F) }; }
   let foto = null; return { scheda: schedaDi(c), eventi: EV, premetti: (S, k, v, p, e) => { if (k === 'pr') delete S.pr[p + ' ' + e]; else if (k in S) S[k] = v; }, stato0: () => ({ pr: {}, acceso: '', forza: 0, taglio: 0 }), scala: 1, risorse: c.via === 'foto' ? async () => { foto = await caricaFoto(c); } : undefined, crea: (ctx) => (c.via === 'foto' ? fotografato(ctx, c, foto) : scolpito(ctx, c)) };
 }
 const ID = /^[a-z][a-z0-9_]{0,39}$/, DOVE = ['base', 'sopra', 'sotto', 'davanti', 'dietro', 'lati', 'dentro', 'attorno'];
@@ -179,7 +181,7 @@ export function guastiCreati(cr) {
     if (!Array.isArray(c.parti) || c.parti.length > (c.via === 'schema' ? TETTO_PASSI : TETTI.pezzi) || c.parti.some((p) => !ID.test(p.id) || p.id === 'insieme' || !breve(p.dice, 60) || !Array.isArray(p.parole)) || new Set(c.parti.map((p) => p.id)).size !== c.parti.length) no(n, 'parti non valide');
     if (c.via === 'scultura') { const R = c.righe, v = new Set(); if (!Array.isArray(R) || R.length < 2 || R.length > TETTI.pezzi) { no(n, 'numero di righe'); continue; }
       for (const r of R) { if (!voce(FORME, r.forma) || !voce(COL, r.colore) || !voce(MAT, r.mat) || !ID.test(r.id) || v.has(r.id) || !DOVE.includes(r.dove) || (r.verso && (!Array.isArray(r.verso) || r.verso.length > 2 || r.verso.some((x) => !DOVE.includes(x)))) || !Array.isArray(r.m) || r.m.length !== 3 || r.m.some((x) => !num(x, 0.1, 110)) || !Number.isInteger(r.quante) || !num(r.quante, 1, TETTI.copie) || (r.motivo && !voce(MOT, r.motivo)) || (r.su && !v.has(r.su)) || (r.s && (!Array.isArray(r.s) || r.s.length > 9 || r.s.some((x) => !num(x, 0.1, 100))))) no(n + '.' + r.id, 'riga non valida'); v.add(r.id); }
-    } else if (c.via === 'foto') { if (!immagine(c.foto?.immagine, TETTI.foto, 'data:image/jpeg') || !immagine(c.foto?.maschera, 8e5)) no(n, 'foto non valida'); if (!c.foto?.credito && c.foto?.propria !== true) no(n, 'foto senza provenienza'); for (const [k, z] of Object.entries(c.foto?.zone || {})) if (!ID.test(k) || !Array.isArray(z) || z.length !== 4 || z.some((x) => !num(x, 0, 1)) || z[2] <= z[0] || z[3] <= z[1]) no(n, 'zona non valida'); } else if (c.via === 'schema') { for (const x of guastiSchema(c)) no(n, x); } else no(n, 'via sconosciuta');
+    } else if (c.via === 'foto') { if (!immagine(c.foto?.immagine, TETTI.foto, 'data:image/jpeg') || !immagine(c.foto?.maschera, 8e5)) no(n, 'foto non valida'); if (!c.foto?.credito && c.foto?.propria !== true) no(n, 'foto senza provenienza'); for (const [k, z] of Object.entries(c.foto?.zone || {})) if (!ID.test(k) || !Array.isArray(z) || z.length !== 4 || z.some((x) => !num(x, 0, 1)) || z[2] <= z[0] || z[3] <= z[1]) no(n, 'zona non valida'); } else if (c.via === 'schema') { for (const x of guastiSchema(c)) no(n, x); } else if (c.via === 'disegno') { for (const x of guastiDisegno(c, immagine)) no(n, x); } else no(n, 'via sconosciuta');
   } catch { no(n, 'dati storti'); }
   return E;
 }
