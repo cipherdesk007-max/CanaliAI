@@ -5,6 +5,8 @@ struct CosaPuoFareView: View {
     @EnvironmentObject private var store: AppStore
     @ObservedObject private var mac = MacStudio.shared
     @State private var p = Permessi.ora
+    @AppStorage(AccessiSiti.chiave) private var ricordaAccessi = true
+    @State private var uscita: String?
     @AppStorage("immaginiVere") private var immaginiVere = true
     @AppStorage(Siti.chiave) private var sitiFidati = ""
 
@@ -51,6 +53,13 @@ struct CosaPuoFareView: View {
                         Text("Solo da archivi liberi e con licenza chiara; autore e licenza finiscono nella descrizione.").font(.caption).foregroundStyle(.secondary)
                     }
                 }.disabled(!p.internet)
+            }
+            Section {
+                Toggle("Ricorda gli accessi ai siti", isOn: $ricordaAccessi)
+                Button("Esci da tutti i siti", role: .destructive) { uscita = "Esco…"; Task { await AccessiSiti.esciDaTutti(); uscita = "Fatto: sei uscito da tutti i siti." } }
+                if let uscita { Text(uscita).font(.caption).foregroundStyle(.secondary) }
+            } header: { Text("Browser") } footer: {
+                Text("L'accesso lo fai tu una volta, poi l'AI continua da li'. Prima di inviare o cancellare qualcosa chiede sempre. Se lo spegni vale dalla prossima apertura. I canali YouTube collegati non cambiano.")
             }
             Section {
                 Picker("Chi lavora", selection: $mac.modo) { ForEach(MacStudio.Modo.allCases) { Text($0.label).tag($0) } }

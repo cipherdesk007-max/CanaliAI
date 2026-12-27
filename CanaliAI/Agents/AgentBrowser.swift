@@ -76,9 +76,11 @@ final class AgentBrowser: NSObject, ObservableObject {
     private static let script: String? = Bundle.main.url(forResource: "browser-agent", withExtension: "js")
         .flatMap { try? String(contentsOf: $0, encoding: .utf8) }
 
+    private static var accessi: WKWebsiteDataStore { AccessiSiti.ricorda ? .default() : .nonPersistent() }
+
     override init() {
         let cfg = WKWebViewConfiguration()
-        cfg.websiteDataStore = .nonPersistent()
+        cfg.websiteDataStore = Self.accessi       // gli accessi fatti dalla persona restano: vedi AccessiSiti
         cfg.mediaTypesRequiringUserActionForPlayback = .all
         cfg.allowsInlineMediaPlayback = true
         cfg.preferences.javaScriptCanOpenWindowsAutomatically = false
