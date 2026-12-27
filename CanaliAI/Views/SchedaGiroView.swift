@@ -16,7 +16,21 @@ struct SchedaGiroSection: View {
     struct FraseScelta: Identifiable { let id: String; let testo: String }
     private var cartella: CartellaGiro? { store.cartellaGiro(projectId) }
 
+    private var tastoFallo: some View {
+        Button { prima(); esegui { if let p = store.projects.first(where: { $0.id == projectId }) { await store.render(p) }; dopo() } } label: { Label("Fallo", systemImage: "film").bold() }
+    }
+
     var body: some View {
+        Section {
+            Button { esegui { await store.senti(projectId) } } label: { Label("Senti la voce", systemImage: "speaker.wave.2") }
+            tastoFallo
+            if store.schedaPronta(projectId) {
+                Button { esegui { await store.occhio(projectId) } } label: { Label("Fai guardare le figure all'AI", systemImage: "eye") }
+            } else {
+                Button { esegui { await store.preparaScheda(projectId) } } label: { Label("Prepara le figure", systemImage: "photo.on.rectangle") }
+            }
+        }
+        .disabled(store.working || lavoro?.scena == nil)
         Section {
             if let a = schede.lavoro[projectId] { HStack { ProgressView(); Text(a).font(.footnote) } }
             if let a = schede.avviso[projectId] { Label(a, systemImage: "exclamationmark.triangle").font(.footnote).foregroundStyle(.orange) }
@@ -36,16 +50,8 @@ struct SchedaGiroSection: View {
             Text("Tocca una figura per cambiarla, una frase per riscriverla. Si rifa' solo quello che cambi.")
         }
         .task(id: schede.giro) { leggi() }
-        Section {
-            Button { esegui { await store.senti(projectId) } } label: { Label("Senti la voce", systemImage: "speaker.wave.2") }
-            Button { prima(); esegui { if let p = store.projects.first(where: { $0.id == projectId }) { await store.render(p) }; dopo() } } label: { Label("Fallo", systemImage: "film").bold() }
-            if store.schedaPronta(projectId) {
-                Button { esegui { await store.occhio(projectId) } } label: { Label("Fai guardare le figure all'AI", systemImage: "eye") }
-            } else {
-                Button { esegui { await store.preparaScheda(projectId) } } label: { Label("Prepara le figure", systemImage: "photo.on.rectangle") }
-            }
-        }
-        .disabled(store.working || lavoro?.scena == nil)
+        // le frasi con le figure sono lunghe diverse schermate: i pulsanti stanno sopra, e "Fallo" anche in fondo, dove si arriva leggendo
+        Section { tastoFallo }.disabled(store.working || lavoro?.scena == nil)
     }
 
     private func leggi() { lavoro = cartella?.lavoro; figure = cartella?.figure ?? .init() }

@@ -81,7 +81,7 @@ jobs:
           echo $(( $(date +%s) + 27 * 60 )) > uscita/fine.txt
           CODICE=0; SOLO=""   # "[solo video]" nel messaggio del commit = prova corta
           git log -1 --format=%B | grep -qF "[solo video]" && SOLO="-only-testing:ProvaTelefono/ProvaTelefono/test4Video -only-testing:ProvaTelefono/ProvaTelefono/test5Dietro"
-          git log -1 --format=%B | grep -qF "[solo spiegato]" && SOLO="-only-testing:ProvaTelefono/ProvaTelefono/test3Chat -only-testing:ProvaTelefono/ProvaTelefono/test7Spiegato"
+          git log -1 --format=%B | grep -qF "[solo spiegato]" && SOLO="-only-testing:ProvaTelefono/ProvaTelefono/test7Spiegato"
           bash tools/telefono/sonda.sh avvia "$TELEFONO" "$BUNDLE" uscita > /dev/null 2>&1 &
           xcodebuild test-without-building -project CanaliTelefono.xcodeproj -scheme ProvaTelefono \
             -destination "platform=iOS Simulator,id=$TELEFONO" -derivedDataPath build -resultBundlePath prova.xcresult \
