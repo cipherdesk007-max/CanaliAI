@@ -1,0 +1,60 @@
+1 A 1 0 2.5 "Il canale evita alle navi di fare il giro del mondo": evita solo il giro del Sudamerica; NS "Queste porte" mai nominate prima; RI; finale ripetuto
+1 B 0 1 4.5 si capisce il dislivello, ma "Queste porte" non ha riferimento (NS), le chiuse sembrano solo far scendere, finale copiato e ripetuto
+2 A 0 1 5.5 catena chiara ma scolastica; errore "all'altra piano"; manca la discesa
+2 B 0 1 5.5 catena chiara ma scolastica; errore "all'altra piano"; manca la discesa
+3 A 0 0 1.5 NS "La sua proliferazione" senza dire di chi, l'alga manca; RI Mr. Thistle; "si forma cristalli"
+3 B 0 1 4 alga e batteri ci sono, ma italiano zoppo ("il lago è un'acqua salata", "si forma cristalli"); RI finale
+4 A 0 0 4 manca la sfera che rotola e si porta dietro l'inchiostro; NS "Il movimento" senza dire quale
+4 B 0 0 3.5 manca la sfera che rotola; RI sul XIX secolo; NS "Il movimento" senza dire quale
+5 A 0 0 0 nessun copione
+5 B 0 0 0 nessun copione
+6 A 1 0 2 "sopravvivono in natura senza essere scoperti" inventato; manca il mangiare in fretta e masticare dopo; RI "La sicurezza è fondamentale"; gergo
+6 B 1 0 1.5 "L'animale fa questo quando è in potenziale pericolo" capovolto: rumina quando è al sicuro; "senza essere scoperti" inventato; gergo
+7 A 1 1 3 "Il design sferico evita perdite" è solo una forma ideale; "efficienza paragonabile alle vecchie lampadine" sbagliato; RI/NS "piccolo ritardo tra il dispositivo e la lampadina"
+7 B 1 1 3 "Il design sferico evita perdite" è solo una forma ideale; "efficienza paragonabile alle vecchie lampadine" sbagliato; RI/NS "piccolo ritardo tra il dispositivo e la lampadina"
+8 A 1 0 3 "Questa massa viene fissata a una certa profondità nel terreno": si fissa lo strumento, non la massa; il principio non si capisce
+8 B 1 0 3 "Questa massa viene fissata a una certa profondità nel terreno": si fissa lo strumento, non la massa; il principio non si capisce
+9 A 1 1 2.5 "si disperde nell'aria perché è idrosolubile" capovolto; RI finale
+9 B 0 1 4.5 vero ma parla più del rimedio che della causa; "questa reazione chimica" mai spiegata
+10 A 0 1 6 scorrevole, più storia che funzionamento; finale ripete l'inizio
+10 B 0 1 6 scorrevole, più storia che funzionamento; finale ripete l'inizio
+11 A 0 1 5.5 si capisce ma ripete la stessa cosa quattro volte; "colla o incollatura"; "come due ganci" impreciso
+11 B 0 1 5.5 si capisce ma ripete la stessa cosa quattro volte; "colla o incollatura"; "come due ganci" impreciso
+12 A 0 1 7.5 chiaro e in ordine; "indurisce" un po' forte, chiusura ripetuta
+12 B 0 1 5.5 l'acido lattico spunta dal nulla e "questa fermentazione" non è mai stata introdotta
+13 A 0 0 2.5 manca che l'ago si allinea al campo magnetico terrestre; RI meridiana e ora solare
+13 B 0 0 1.5 manca il campo magnetico; NS "L'ombra della barra" senza dire della meridiana
+14 A 1 1 3.5 "Questo lento raffreddamento crea bolle di gas" causa inventata; "una guscio"; "si riempie" contro "roccia vuota"; ripetuto
+14 B 1 1 3.5 "Questo lento raffreddamento crea bolle di gas" causa inventata; "una guscio"; "si riempie" contro "roccia vuota"; ripetuto
+15 A 1 0 1.5 "si alternano due volte al giorno perché l'onda di marea viene riflessa dalla costa" falso; NS la domanda iniziale; la gravità "spinge"
+15 B 1 0 1.5 "si alternano due volte al giorno perché l'onda di marea viene riflessa dalla costa" falso; NS la domanda iniziale; la gravità "spinge"
+16 A 0 1 6 meccanismo chiaro, manca il passaggio dal tempo alla velocità; RI/NS finale sulla pistola laser
+16 B 0 1 4 inizio chiaro, poi quattro frasi RI; NS "L'avviso deve essere ripetuto"
+17 A 0 1 5 percorso a Y spiegato, ma ottone e alluminio detti due volte; IN "incastarsi"; RI tranciatura
+17 B 0 1 5.5 percorso a Y spiegato; IN "incastarsi"; RI tranciatura; finale ripetuto
+18 A 0 1 5 causa chiara, manca la buccia che cede; ripete il bollore; NS "riscaldato prima di cuocere"
+18 B 0 1 3.5 come sopra e in più due frasi finali identiche; NS "riscaldato prima di cuocere"
+19 A 0 0 3.5 ci sono stelo asimmetrico e sole su un lato, ma manca il nesso (il lato in ombra cresce di più)
+19 B 0 0 1.5 non spiega perché si gira; RI il nome greco
+20 A 0 1 3.5 la stessa frase detta tre volte; mancano gas di scarico e freddo
+20 B 0 1 6 catena chiara dai gas di scarico al ghiaccio; manca il freddo in quota, un po' ripetitivo
+21 A 0 1 4.5 peso e attrito si capiscono; NS "Questa spinta opposta" confusa con quella dell'acqua; ripetitivo, la forma non è spiegata
+21 B 0 1 4.5 peso e attrito si capiscono; NS "Questa spinta opposta" confusa con quella dell'acqua; ripetitivo, la forma non è spiegata
+22 A 0 1 6.5 reazione spiegata bene; RI "Il tutto avviene perché i lampiridi appartengono..." e finale
+22 B 0 1 6.5 reazione spiegata bene; RI "Il tutto avviene perché i lampiridi appartengono..." e finale
+23 A 0 1 3 risposta solo nel finale; RI barotraumi, rituale e digiuno
+23 B 0 1 5.5 freddo e vento si capiscono, manca come il gruppo protegge; "l'unico modo" esagerato
+24 A 0 1 6 causa e rimedio chiari; IN "cinquantocentimetri"; "l'immagine nitida si forma a una distanza finita" confusa
+24 B 1 1 4 "La miopia deforma l'occhio rendendolo troppo lungo" causa ed effetto capovolti; ripetuto; IN "cinquantocentimetri"
+25 A 0 1 4.5 inizio chiaro, poi albero motore ripetuto e due RI sui motori marini
+25 B 0 1 5.5 catena chiara, chiusura RI sui fuoribordo
+26 A 0 1 6 nascita ben raccontata; "si affonda"; RI sabbia e nome
+26 B 0 1 5.5 come sopra con una frase in più che spezza "Mentre affonda"; RI sabbia e nome
+27 A 0 1 7 completo e ordinato; un po' libresco ("Tale strumento"), finale ripetuto
+27 B 0 1 7 completo e ordinato; un po' libresco ("Tale strumento"), finale ripetuto
+28 A 0 0 1 l'ossigeno non c'è: il verde non è spiegato; RI 1859 e correnti spurie; NS "Questo è il motivo"
+28 B 0 0 2 l'ossigeno non c'è: il verde non è spiegato; NS "Questo è il motivo"
+29 A 1 1 5 "concentrare la sostanza fino al 23%": il 23% è l'acqua che resta, non la concentrazione; il resto è chiaro
+29 B 1 1 5 "concentrare la sostanza fino al 23%": il 23% è l'acqua che resta, non la concentrazione; il resto è chiaro
+30 A 0 0 3 non dice come crescono i chicchi né le correnti; il finale riduce tutto al cadere
+30 B 0 1 5 correnti e peso ci sono, manca come si ingrossa il ghiaccio; finale debole

@@ -1,0 +1,60 @@
+1 A 1 0 2.5 "evita alle navi di fare il giro del mondo": la fonte dice solo l'America meridionale; RI; "Queste porte" senza aggancio NS; finale ripetuto
+1 B 0 1 4 il dislivello si capisce, ma "Queste porte" è senza aggancio NS, manca la salita, finale ripetuto
+2 A 0 1 5.5 catena causale chiara, ma "all'altra piano" è sgrammaticato e manca la discesa
+2 B 0 1 5.5 catena causale chiara, ma "all'altra piano" è sgrammaticato e manca la discesa
+3 A 0 0 2 "La sua proliferazione" non si sa di chi NS; alga mai nominata; Mr. Thistle RI; "si forma cristalli"
+3 B 0 1 4.5 alga e batteri ci sono, ma "il lago è un'acqua salata" e "si forma cristalli" sono sgrammaticati; finale RI
+4 A 0 0 4.5 non dice mai che la sfera rotola; "Il movimento" senza aggancio NS
+4 B 0 0 4 non dice mai che la sfera rotola; "Il movimento" senza aggancio NS; storia del XIX secolo RI
+5 A 0 0 0 nessun copione
+5 B 0 0 0 nessun copione
+6 A 1 0 2.5 "sopravvivono in natura senza essere scoperti" è inventata; gergo non spiegato; "La sicurezza è fondamentale" RI
+6 B 1 0 2 "L'animale fa questo quando è in potenziale pericolo" è capovolta: rumina quando è al sicuro; "senza essere scoperti" inventata; gergo
+7 A 1 1 3.5 "Il design sferico evita perdite, permettendo un notevole incremento": è solo una forma ideale; efficienza "paragonabile alle vecchie lampadine" sbagliata; ritardo RI NS
+7 B 1 1 3.5 "Il design sferico evita perdite, permettendo un notevole incremento": è solo una forma ideale; efficienza "paragonabile alle vecchie lampadine" sbagliata; ritardo RI NS
+8 A 1 0 3 "Questa massa viene fissata a una certa profondità nel terreno": è lo strumento a essere fissato, non la massa; tecnico e poco chiaro
+8 B 1 0 3 "Questa massa viene fissata a una certa profondità nel terreno": è lo strumento a essere fissato, non la massa; tecnico e poco chiaro
+9 A 1 1 2.5 "si disperde nell'aria perché è idrosolubile" è capovolta: l'acqua ne riduce la volatilità; finale vuoto RI
+9 B 0 1 4 risposta appena accennata, poi parla del rimedio e non degli occhi; finale vuoto RI
+10 A 0 1 5.5 scorrevole ma più storia che funzionamento; finale ripete l'inizio
+10 B 0 1 5.5 scorrevole ma più storia che funzionamento; finale ripete l'inizio
+11 A 0 1 6 chiaro ma ripete l'incastro più volte; "colla o incollatura" e "come due ganci" infelici; RI
+11 B 0 1 6 chiaro ma ripete l'incastro più volte; "colla o incollatura" e "come due ganci" infelici; RI
+12 A 0 1 7.5 passaggi completi e chiari; finale un po' ripetitivo
+12 B 0 1 5.5 manca da dove viene l'acido lattico; "questa fermentazione" mai introdotta
+13 A 0 0 3 non dice che l'ago si allinea al campo magnetico; meridiana e ora solare RI
+13 B 0 0 2 non dice che l'ago si allinea al campo magnetico; l'ombra che indica l'orario arriva dal nulla NS RI
+14 A 1 1 4 "Questo lento raffreddamento crea bolle di gas": causa sbagliata, il raffreddamento lento ordina i cristalli; "una guscio"; finale ripetuto
+14 B 1 1 4 "Questo lento raffreddamento crea bolle di gas": causa sbagliata, il raffreddamento lento ordina i cristalli; "una guscio"; finale ripetuto
+15 A 1 0 2 "si alternano due volte al giorno perché l'onda di marea viene riflessa dalla costa": causa falsa; domanda iniziale NS
+15 B 1 0 2 "si alternano due volte al giorno perché l'onda di marea viene riflessa dalla costa": causa falsa; domanda iniziale NS
+16 A 0 1 5.5 meccanismo chiaro, manca il calcolo della velocità; finale sulla pistola laser RI NS
+16 B 0 1 3.5 meccanismo chiaro, poi quattro frasi fuori tema RI; "L'avviso deve essere ripetuto" NS
+17 A 0 1 5 percorso a Y spiegato, ma materiali detti due volte RI; "incastarsi" IN; finale ripetuto
+17 B 0 1 5.5 percorso a Y spiegato; tranciatura RI; "incastarsi" IN; finale ripetuto
+18 A 0 1 5 causa chiara ma ripetuta; "riscaldato prima di cuocere" NS; manca il guscio che cede
+18 B 0 1 3.5 come sopra, con l'ultima frase detta due volte quasi identica RI; "riscaldato prima di cuocere" NS
+19 A 0 0 4 non collega il lato in ombra alla crescita, quindi il movimento non si capisce; chiusa telegrafica
+19 B 0 0 2.5 manca il ruolo della luce; nome greco RI; chiusa telegrafica
+20 A 0 1 3.5 la stessa frase detta tre volte RI; non dice da dove viene il vapore
+20 B 0 1 6 scarico, vapore, ghiaccio, nuvola: chiaro; un po' ripetuto e manca il freddo in quota
+21 A 0 1 5 idea di peso e attrito chiara, ma "Questa spinta opposta" senza aggancio NS; forma ad arco non spiegata; ripetitivo
+21 B 0 1 5 idea di peso e attrito chiara, ma "Questa spinta opposta" senza aggancio NS; forma ad arco non spiegata; ripetitivo
+22 A 0 1 6 reazione spiegata bene; frase sulla famiglia dei lampiridi RI; finale ovvio RI
+22 B 0 1 6 reazione spiegata bene; frase sulla famiglia dei lampiridi RI; finale ovvio RI
+23 A 0 1 3 risposta solo in fondo; ossa, rituale e digiuno RI; "Durante questo periodo" NS
+23 B 0 1 5 freddo e vento si capiscono, ma non dice come il gruppo protegge; "Non volano" RI
+24 A 0 1 5.5 buona causa; "l'immagine nitida si forma a una distanza finita" confusa NS; "cinquantocentimetri" IN; "compensarla" senza aggancio
+24 B 1 1 3.5 "La miopia deforma l'occhio rendendolo troppo lungo" è capovolta: è l'occhio lungo a causare la miopia; "cinquantocentimetri" IN
+25 A 0 1 4.5 base chiara; albero motore ripetuto; motori marini e fuoribordo RI
+25 B 0 1 5.5 base chiara e più asciutta; finale sui fuoribordo RI
+26 A 0 1 6 nascita chiara; "si affonda" sgrammaticato; sabbia e nome RI
+26 B 0 1 5.5 nascita chiara; "in mare aperto" interrompe il filo; "si affonda" sgrammaticato; sabbia e nome RI
+27 A 0 1 7 completo e ordinato; un po' ripetitivo e finale da manuale
+27 B 0 1 7 completo e ordinato; un po' ripetitivo e finale da manuale
+28 A 0 0 1 non nomina l'ossigeno né il verde; 1859 e strumentazione RI; "Questo è il motivo" NS
+28 B 0 0 2 non nomina l'ossigeno, il verde resta senza risposta; "Questo è il motivo" NS
+29 A 1 1 5 "concentrare la sostanza fino al 23%": il 23% è l'acqua che resta, non la concentrazione; per il resto chiaro
+29 B 1 1 5 "concentrare la sostanza fino al 23%": il 23% è l'acqua che resta, non la concentrazione; per il resto chiaro
+30 A 0 0 3 non dice come crescono i chicchi né il ruolo delle correnti; finale ripetuto RI
+30 B 0 1 5 correnti e peso ci sono, ma manca come il ghiaccio si accumula; finale debole

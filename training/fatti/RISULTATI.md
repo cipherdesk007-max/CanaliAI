@@ -174,3 +174,23 @@ Peggiorati per i falsi (l'addestrato sbaglia, la base no): autovelox, atollo, bu
 Il Controllore toglie falsi alla base (13 prima, 6-9 dopo) ma ne crea riscrivendo: "la miopia deforma l'occhio", maree "due volte al giorno perche' l'onda viene riflessa dalla costa", api "concentrare fino al 23%". Rovina anche testi buoni: cipolla, aurora, girasole e bussola della base non rispondono piu' alla domanda. Con la base il voto scende da circa 4,9 a circa 4,0 (lettori e fogli diversi: indicativo).
 
 Limiti: 30 temi sono pochi per vedere differenze piccole nei falsi; i lettori sono modelli dello stesso tipo, non due persone; stessi temi del primo confronto; un solo addestramento e una sola estrazione per tema; mancano i controlli di codice di Prove.swift; `controllo.py` fa una riscrittura sola.
+
+## Regola `stessaIdea` sulle riscritture (base ovunque, stessi 30 temi), 27/12: SI TIENE
+
+**Prova di sviluppo, non un esame: la regola e' nata guardando proprio questi temi.** Una riscrittura che non e' l'ultima frase entra solo se almeno il 30% delle sue parole era nella frase di partenza e se non aggiunge una causa (app 5c160a4, copia in `stessa_idea.py`; `STESSA_IDEA=1 python controllo.py`). Criterio fissato prima: falsi non in aumento e risposte non in calo. Due lettori nuovi alla cieca (`cieco/regola/`), con numeri uguali fra loro su falsi, risposte e preferiti.
+
+| | senza regola | con la regola |
+|---|---|---|
+| copioni con un falso, A / B | 8 / 8 | 7 / 7 |
+| rispondono alla domanda, A / B | 19 / 19 | 22 / 22 |
+| preferiti, A / B (12 pari) | 4 / 4 | 14 / 14 (p 0,03) |
+| voto medio, A / B | 3,78 / 3,88 | 4,35 / 4,42 |
+| riscritture entrate | 57 | 18 |
+| copioni interi | 11 | **6** (peggio) |
+| copioni senza dubbi | 18 | **15** (peggio) |
+| copioni di 4 frasi / sotto 4 | 3 / 0 | 8 / 0 (il programma non scende mai sotto 4) |
+| parole per copione | 66 | 59 |
+
+Falsi tolti: Panama, miope. Falso nuovo: cipolla ("si disperde nell'aria perche' e' idrosolubile": frase bocciata che resta, col suo dubbio, perche' il copione e' gia' a 4 frasi). Yogurt perde il passaggio dell'acido lattico (7,5 -> 5,5). Nelle mucche una riscrittura e' uscita diversa fra le due corse: quel tema non dice niente sulla regola. Il guadagno di 1 sui falsi e' dentro il caso.
+
+Resta il problema a monte: il Controllore di base boccia frasi giuste (70 su 195), cosi' aurora, bussola e girasole continuano a non spiegare.
