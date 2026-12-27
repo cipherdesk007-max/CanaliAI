@@ -61,7 +61,7 @@ func componentiVeri(_ server: String, _ banco: Banco, _ fuori: String) async {
     @Sendable func ai(_ s: String?, _ p: Any, _ tetto: Int, _ caldo: Double) async throws -> String {
         struct R: Decodable { struct S: Decodable { struct M: Decodable { var content: String }; var message: M }; var choices: [S] }
         let corpo: [String: Any] = ["messages": (s.map { [["role": "system", "content": $0]] as [[String: Any]] } ?? []) + [["role": "user", "content": p]], "max_tokens": tetto, "temperature": caldo, "seed": 1, "cache_prompt": true, "chat_template_kwargs": ["enable_thinking": false]]
-        return try JSONDecoder().decode(R.self, from: await manda(server + "/v1/chat/completions", JSONSerialization.data(withJSONObject: corpo), 900)).choices[0].message.content
+        return try JSONDecoder().decode(R.self, from: await manda(server + "/v1/chat/completions", JSONSerialization.data(withJSONObject: corpo), 3600)).choices[0].message.content
     }
     let frasi = ["Circa il 60 per cento del corpo umano è acqua.", "Il ghepardo corre a 110 km/h, il cavallo a 70 e l'uomo a 37.", "Nel forno la temperatura passa da 20 a 180 gradi.", "Prima il chicco si scalda, poi l'acqua diventa vapore, infine la buccia scoppia.",
                  "Le corde vocali vibrano centinaia di volte al secondo.", "Il fulmine cade verso il punto più alto.", "La luna gira intorno alla Terra in 27 giorni.", "L'acqua evapora dal mare e forma le nuvole.", "La calamita attira il ferro con il suo campo magnetico.", "Le radici assorbono l'acqua dal terreno e la foglia cresce."]
@@ -70,7 +70,7 @@ func componentiVeri(_ server: String, _ banco: Banco, _ fuori: String) async {
     for i in quali {
         guard let b = Componenti.manca(frasi[i], frase: "F\(i)") else { print("\(i) NESSUN BUCO: \(frasi[i])"); continue }
         let da = Date(), L = Laboratorio(scrivi: { s, p, t in let x = try await ai(s, p, t, 0.3); try? x.write(toFile: "\(fuori)/\(i)-\(Int(Date().timeIntervalSince(da))).txt", atomically: true, encoding: .utf8); return x }, banco: banco)
-        let e = await Componenti.fai(b, lab: L, tenuti: [], entro: da.addingTimeInterval(1500), guarda: { d, q in
+        let e = await Componenti.fai(b, lab: L, tenuti: [], entro: da.addingTimeInterval(5400), guarda: { d, q in
             let r = try await ai(nil, [["type": "text", "text": q], ["type": "image_url", "image_url": ["url": "data:image/jpeg;base64," + d.base64EncodedString()]]], 60, 0)
             try? d.write(to: URL(fileURLWithPath: "\(fuori)/\(i)-visto-\(Int(Date().timeIntervalSince(da))).jpg")); print("   \(i) guarda: \(r.replacingOccurrences(of: "\n", with: " "))"); return r
         }, passo: { print("   \(i) \($0)") })
