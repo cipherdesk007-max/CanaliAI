@@ -969,3 +969,49 @@ extension ChatStore {
         u.absoluteString.replacingOccurrences(of: "(", with: "%28").replacingOccurrences(of: ")", with: "%29")
     }
 }
+
+// MARK: - Un lavoro breve dell'app su una pagina (Store/SapereBrowser.swift)
+
+extension AgentBrowser {
+    /// Apre la pagina nel pannello e ci lavora con la freccia e lo Stop di un compito. Se la persona tocca, il lavoro finisce li' e la pagina resta a lei.
+    /// nil = browser occupato, indirizzo da non aprire o pagina non arrivata.
+    func visita<T>(_ u: URL, store: AppStore, _ lavoro: @escaping @MainActor (AgentBrowser) async -> T) async -> T? {
+        guard Self.script != nil, job == nil, !NavPolicy.blocked(u), !NavPolicy.isLocal(u) else { return nil }
+        if reading != nil { stop() }
+        fermaGuida()
+        open(u)
+        codice = 0
+        web.stopLoading()
+        chiudiSeRendering(store)
+        pausa.nuovoCompito()
+        fattoDaUtente = []
+        acting = true
+        status = "apro \(u.host ?? "la pagina")"
+        let prima = volte
+        var esito: T?
+        let t = Task { @MainActor in
+            await self.sync()
+            if await self.load(u) { await self.sync(); esito = await lavoro(self) }
+            return PilotResult(outcome: .done, text: "", sources: [])
+        }
+        job = t
+        // un tocco della persona ferma il lavoro: qui non c'e' niente da riprendere
+        let guardia = Task { @MainActor in
+            while !Task.isCancelled { if self.userControl || self.volte != prima { t.cancel(); return }; try? await Task.sleep(nanoseconds: 150_000_000) }
+        }
+        _ = await t.value
+        guardia.cancel()
+        job = nil
+        fineGuardia()
+        question = nil
+        acting = false
+        status = ""
+        if url != nil { lascia() }
+        await sync()
+        return esito
+    }
+    func stoFacendo(_ t: String) { if acting, !userControl { status = t } }
+    func domanda(_ q: PilotQuestion) async -> Bool { await ask(q) }
+    /// Una lettura della pagina, con uno script dell'app.
+    func legge(_ corpo: String) async -> String? { await js(corpo, timeout: 8) }
+}

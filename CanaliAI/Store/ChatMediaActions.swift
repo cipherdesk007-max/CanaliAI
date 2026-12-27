@@ -9,6 +9,7 @@ extension ChatStore {
         let testo = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !media.isEmpty else { return }
         if MediaScena.vuole(testo) { MediaScena.shared.chiedi(media); post(MediaScena.domanda); return }
+        if await ascoltaFile(testo, media: media, store: store) { return }      // "trascrivi", "cosa dice" (SapereChat.swift)
         store.busy = "Guardo \(media.count == 1 ? media[0].descrizione : "\(media.count) allegati")"
         defer { store.busy = nil }
 

@@ -1,0 +1,10 @@
+<!doctype html><html lang="it"><head><meta charset="utf-8"><title>Finta</title></head><body>
+<!-- pagina finta, coi nomi degli elementi di YouTube: nessun contenuto di altri -->
+<ytd-watch-metadata><h1>Come nascono i vulcani</h1><ytd-channel-name><a href="#">Scienza Finta</a></ytd-channel-name></ytd-watch-metadata>
+<button id="like">Mi piace</button><button id="sub">Iscriviti</button>
+<ytd-text-inline-expander><div id="expanded"><div>Un video sui vulcani.<br>0:00 Il magma<br>1:10 La lava<br>2:30 L'Etna</div></div><button id="altro">...altro</button></ytd-text-inline-expander>
+<div id="sotto" hidden><button id="mostra">Mostra trascrizione</button></div><div id="t"></div>
+<script>
+document.getElementById('altro').onclick = () => { document.getElementById('sotto').hidden = false; };
+document.getElementById('mostra').onclick = () => { document.getElementById('t').innerHTML = [['0:00', 'La crosta si rompe'], ['0:12', '[Musica]'], ['1:10', 'Il magma  esce'], ['1:02:03', 'Fine']].map(([a, b]) => `<ytd-transcript-segment-renderer><div class="segment-timestamp">${a}</div><yt-formatted-string class="segment-text">${b}</yt-formatted-string></ytd-transcript-segment-renderer>`).join(''); };
+</script></body></html>

@@ -102,6 +102,7 @@ enum MediaFiles {
         }
         guard let prima = foto.first else { throw Errore.video }
         let (v, alto) = await misura(asset, durata)
+        await tieniAudio(asset, id, durata: durata)      // per "trascrivi" (SapereBrowser.swift)
         return ChatMedia(id: id, video: true, anteprima: prima, fotogrammi: foto, secondi: durata, visione: v, verticale: alto)
     }
 
@@ -139,6 +140,7 @@ enum MediaFiles {
 
     static func elimina(_ m: ChatMedia) {
         for f in Set(m.fotogrammi + [m.anteprima]) { try? FileManager.default.removeItem(at: url(f)) }
+        try? FileManager.default.removeItem(at: audio(m))
     }
 
     private static func ridotta(_ s: CGImageSource, _ lato: Int) throws -> CGImage {

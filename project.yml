@@ -69,6 +69,7 @@ targets:
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
         INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription: "Per salvare i video creati nel rullino."
+        INFOPLIST_KEY_NSSpeechRecognitionUsageDescription: "Per trascrivere i tuoi video quando lo chiedi. Si fa sul telefono."
     info:
       path: CanaliAI/Info.plist
       properties:

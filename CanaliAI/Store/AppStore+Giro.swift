@@ -62,7 +62,7 @@ extension AppStore {
     func fontiScelte(_ domanda: String, team: AgentTeam, canale: Channel, pagine: [LinkReader.Page]) async -> FontiScelte.Esito? {
         guard Self.catalogoGiro != nil, canale.language.hasPrefix("it"), WebResearch.enabled, team.engine != nil, FontiScelte.adatta(domanda), let g = giro(team) else { return nil }
         // le pagine che hai mandato tu si guardano per prime
-        let tuoi = pagine.prefix(4).filter { !$0.isVideo }.flatMap { p in FontiScelte.tuoi(testo: p.text, titolo: p.title, url: p.url.absoluteString) }
+        let tuoi = pagine.prefix(4).filter { !$0.isVideo }.flatMap { p in FontiScelte.tuoi(testo: p.text, titolo: p.title, url: p.url.absoluteString) } + SapereStore.paragrafi(domanda)      // e quello che ha gia' studiato
         do {
             let e = try await FontiScelte.cerca(domanda, tuoi: tuoi, web: CandidatiWeb(), quando: Siti.chiesto ? .subito : .dopo, dillo: { t in await team.log("Ricercatore", t) }, chiedi: g.chiedi)
             if case .nonRiuscita(let m) = e { log("Ricercatore", m + ": cerco nel modo di prima"); return nil }
@@ -525,4 +525,14 @@ extension AppStore {
 extension Indicazioni {
     /// Il giro nuovo segue tono e cose da evitare; durata, frasi dettate, inizio e fine li sa rispettare alla lettera la strada di prima.
     var alGiroNuovo: Bool { secondi == nil && (frasi ?? []).isEmpty && inizio == nil && fine == nil && (evita ?? []).isEmpty }
+}
+
+extension SapereStore {
+    /// Per uno Short su una domanda: le schede studiate, come paragrafi della loro pagina.
+    static func paragrafi(_ domanda: String, libreria: Libreria = .shared) -> [FontiScelte.Paragrafo] {
+        let v = libreria.trova(domanda, massimo: 12, soloStudio: true)
+        return Dictionary(grouping: v, by: \.url).values.sorted { $0.count > $1.count }.prefix(4).map { g in
+            .init(voce: g[0].titolo, url: g[0].url, lingua: g[0].da.lingua ?? "it", capitolo: "", posto: 0, frasi: g.map(\.testo), da: g[0].da)
+        }
+    }
 }

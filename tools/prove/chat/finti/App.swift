@@ -55,7 +55,7 @@ actor MLXEngine: LLMEngine {
 
 @MainActor final class AgentBrowser {
     static let shared = AgentBrowser()
-    var url: URL?, acting = false, expanded = false, fermate = 0, conversazione: UUID?, inCompito = false, haPagina = false, dette: [String] = [], mostrate: [URL] = []
+    var url: URL?, acting = false, expanded = false, fermate = 0, conversazione: UUID?, userControl = false, inCompito = false, haPagina = false, dette: [String] = [], mostrate: [URL] = []
     /// Come quello vero: durante un compito prende le istruzioni, ma i lavori dell'app tornano alla chat.
     func istruzione(_ t: String) -> Bool { guard acting, ChatBrain.quickIntent(t) == nil, Storie.azione(t, titolo: nil) == nil else { return false }; dette.append(t); return true }
     var immagine: ImmagineVista?

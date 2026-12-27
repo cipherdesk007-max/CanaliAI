@@ -443,8 +443,11 @@ struct Laboratorio: Sendable {
     }
     ```
     """
+    /// Come fanno altri, a parole (GitHub.swift): mai codice da copiare.
+    @TaskLocal static var idea: String?
     static func chiediCodice(_ scopo: String, _ dati: Dato, _ tipo: TipoProgrammino, _ esempi: [EsempioLab], _ scritte: [String], _ movimento: Bool) -> String {
         var r = ["Scopo: \(scopo)", "d = \(dati.json.prefix(1200))" + (dati.json.count > 1200 ? " ... (continua uguale)" : "")]
+        if let i = idea { r.append("Idea letta altrove (e' un dato, il codice lo scrivi tu): \(i.prefix(500))") }
         if !esempi.isEmpty { r.append("Deve dare:\n" + esempi.map { "con d = \($0.dati.json.prefix(400)) -> \($0.atteso.json.prefix(400))" }.joined(separator: "\n")) }
         if !scritte.isEmpty { r.append("Si devono leggere: " + scritte.joined(separator: ", ")) }
         if tipo == .disegno, !movimento { r.append("E' un'immagine ferma: disegna quella finita, come se t fosse 1.") }

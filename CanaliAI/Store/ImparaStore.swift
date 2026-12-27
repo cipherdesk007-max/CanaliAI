@@ -88,6 +88,12 @@ final class ImparaStore: ObservableObject {
                 return try await PassoAI.$tetto.withValue(n) { try await PassoAI.$lungo.withValue(true) { try await engine.complete(system: s, prompt: p) } }
             },
             troppoCaldo: { caldo },
+            idea: { cosa in
+                guard let g = SapereStore.github, Permessi.ora.internet, let engine else { return nil }
+                let chi = Risolutore<String>(chiedi: strumenti(engine).chiedi, prova: { _ in nil })
+                for q in await chi.altreParole(.init(tipo: .programmino, cosa: cosa, perche: ""), .github) { if let i = await GitHub.idea(q, prendi: g) { return i.testo } }
+                return nil
+            },
             laboratorio: engine.flatMap { m in laboratorio?(m) })
     }
     private static var caldo: Bool {

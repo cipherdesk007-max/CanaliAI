@@ -92,6 +92,8 @@ struct StrumentiImpara {
     /// Il telefono scotta davvero: si rimanda.
     var troppoCaldo: () -> Bool = { false }
     var ora: () -> Date = { Date() }
+    /// Come risolvono altri lo stesso problema, a parole (GitHub.swift).
+    var idea: ((String) async -> String?)? = nil
     /// Il laboratorio, quando c'e' (Store/ImparaLaboratorio.swift). nil = l'app non sa scriversi strumenti nuovi.
     var laboratorio: LaboratorioImpara? = nil
 }
@@ -313,7 +315,13 @@ final class Imparatore {
             if campo == .strumento {
                 guard let l = s.laboratorio else { return manca("uno strumento per questa cosa", "farne un video che lo spiega") }
                 let passo = passo
-                switch await l.crea(r.cosa, { t in await passo(t) }) {
+                var e = await l.crea(r.cosa, { t in await passo(t) })
+                // non ci riesce da solo: si legge come fanno altri e il programmino lo riscrive lui
+                if case .no(let perche) = e, !Task.isCancelled, let cerca = s.idea {
+                    await passo("Problema: \(perche.prefix(120)). Guardo come si fa su GitHub")
+                    if let i = await cerca(r.cosa) { e = await Laboratorio.$idea.withValue(i) { await l.crea(r.cosa, { t in await passo(t) }) } }
+                }
+                switch e {
                 case .fatto(let id, let spiegazione, let risultato):
                     if Task.isCancelled { l.cancella(id); return .fermata }
                     var a = Abilita(nome: Self.nome(r, campo), campo: campo, richiesta: r.testo)

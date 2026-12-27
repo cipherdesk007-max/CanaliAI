@@ -105,6 +105,10 @@ enum Originalita {
             if let (q, v) = peggiore({ jaccard(mie, terne(testo($0))) }), v >= copione.0 { segna(v, copione, "Il copione ripete quello di", con: q) }
             else if let (q, v) = peggiore({ let t = testo($0); return t.count >= 12 ? ordine(mio, t) : 0 }) { segna(v, ossatura, "Il copione ha la stessa ossatura, con cambiate poche parole, di", con: q) }
         }
+        // i video di altri che hai fatto studiare (CapireVideo.swift): servono da spunto, le loro frasi non si ripetono
+        if let (t, v) = VideoDiAltri.simile(mio), v >= copione.0 {
+            g.avvisi.append(Avviso(livello: v >= copione.1 ? .fermo : .attento, testo: "Il copione ripete frasi del video di altri \"\(t)\" (\(Int((min(1, v) * 100).rounded()))%): riscrivile."))
+        }
         if let (q, v) = peggiore({ similiTitoli(p.youtubeTitle, $0.youtubeTitle) }) { segna(v, titolo, "Il titolo e' quasi quello di", con: q) }
         if des.count >= 8, let (q, v) = peggiore({ jaccard(desTerne, terne(descrizionePulita($0))) }) { segna(v, descrizione, "La descrizione e' copiata da", con: q) }
 
