@@ -12,7 +12,8 @@ extension Compilatore {
     func scelte(_ s: Scena, _ id: String) -> [Scelta] {
         guard let m = s.immagini.first(where: { $0.id == id }) else { return [] }
         let n = String(m.parte.prefix { $0 != "." })
-        guard let sog = s.soggetti[n] else { return [] }
+        // un passo di schema viene dalle parole della sua frase: quelli delle altre frasi qui direbbero un'altra cosa
+        guard let sog = s.soggetti[n], sog.costruttore != SoggettoCreato.chiaveSchema else { return [] }
         return catalogo.parti(sog).flatMap { p -> [Scelta] in
             guard let q = catalogo.parte(sog, p) else { return [] }
             return q.eventi.keys.sorted().filter { "\(n).\(p)|\($0)" != m.parte + "|" + m.evento }.map { Scelta(parte: n + "." + p, evento: $0, dice: "\(p.replacingOccurrences(of: ".", with: " ")): \(Self.nome(evento: $0))") }
@@ -134,10 +135,10 @@ extension Giro {
                 guard let f = out.frasi.first(where: { $0.immagini.contains { $0.id == r.id } }), let m = f.immagini.first(where: { $0.id == r.id }) else { return nil }
                 return "Frase: \(f.testo)\n\(m.id)) \(Self.riga(m))\n   da correggere: \(no[m.id] ?? r.perche)"
             }
-            let raw = try await chiedi("Riparatore", Self.riparatoreSystem, elenco(out.soggetti.sorted { $0.key < $1.key }.map { ($0.key, $0.value) }) + "\n\n" + t.joined(separator: "\n\n"), .init(tetto: TettoGiro.righe, temperatura: 0.3))
+            let raw = try await chiedi("Riparatore", Self.riparatoreSystem, elenco(out.soggetti.filter { $0.key != SchemaVideo.nome }.sorted { $0.key < $1.key }.map { ($0.key, $0.value) }) + "\n\n" + t.joined(separator: "\n\n"), .init(tetto: TettoGiro.righe, temperatura: 0.3))
             for r in LettoreFatti.righe(raw) {
                 guard let k = r.range(of: #"^I\d{1,2}\s*[).:|]\s*"#, options: .regularExpression), let q = restano.first(where: { $0.id == r[k].filter { $0.isLetter || $0.isNumber } }) else { continue }
-                guard let riga = RigaCopione.leggi(String(r[k.upperBound...])), case .immagine(let m) = riga.tipo, let f = out.frasi.first(where: { $0.immagini.contains { $0.id == q.id } }) else { no[q.id] = "riga scritta male; serve: \(RigaCopione.formaImmagine)"; continue }
+                guard let riga = RigaCopione.leggi(String(r[k.upperBound...])), case .immagine(let m) = riga.tipo, !SchemaVideo.suo(m.parte), let f = out.frasi.first(where: { $0.immagini.contains { $0.id == q.id } }) else { no[q.id] = "riga scritta male; serve: \(RigaCopione.formaImmagine)"; continue }
                 let v = f.immagini.first { $0.id == q.id }!
                 switch comp.sostituisci(out, q.id, m, frase: f, schede: l.schede ?? []) {
                 case .failure(let p): no[q.id] = p.testo

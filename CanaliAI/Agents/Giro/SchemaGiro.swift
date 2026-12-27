@@ -22,7 +22,7 @@ extension Giro {
         let P = parole.flatMap { ScriptParser.words($0) }
         for n in LettoreSchema(domanda).nomi where P.contains(where: { Catalogo.nomina($0, n.testa) }) {
             let w = n.testo.split(separator: " ").map { ScriptParser.fold(String($0)) }
-            if w.count == 2, w[0] == n.testa, !P.contains(where: { Catalogo.nomina($0, w[1]) }) { return n.testo }
+            if w.count == 2, w[0] == n.testa, !w[1].contains("'"), !w[1].contains("’"), !P.contains(where: { Catalogo.nomina($0, w[1]) }) { return n.testo }
         }
         return nil
     }
@@ -42,10 +42,10 @@ extension Giro {
 
     static let schemaSystem = "Scegli il disegno che mostra quello che dice ogni frase. Rispondi solo con righe come: F2 1"
     /// Per ogni frase il passo da disegnare, nil = non nomina niente. Il modello sceglie solo un numero fra quelli che il codice ha letto nella frase.
-    func scegliPassi(_ l: Lavoro, _ frasi: [FraseDetta]) async throws -> [LettoreSchema.Proposta?] {
+    func scegliPassi(_ l: Lavoro, _ frasi: [FraseDetta], fra date: [[LettoreSchema.Proposta]]? = nil) async throws -> [LettoreSchema.Proposta?] {
         // "l'ansia cala": le colonne che scendono dicono piu' di una freccia. Il legame semplice si offre solo dove il disegno puo' sbagliare verso (misurato: il 4B lo preferiva)
-        let sicure: Set<SchemaVideo.Azione> = [.cresce, .cala, .divide, .ordina, .confronta, .decide, .ripete, .aspetta, .riempie, .rompe]
-        let tutte = frasi.map { f in let p = LettoreSchema(f.testo).proposte(); return p.first.map { sicure.contains($0.passo.azione) } == true ? p.filter { $0.passo.azione != .fa } : p }
+        let sicure: Set<SchemaVideo.Azione> = [.cresce, .cala, .divide, .ordina, .confronta, .decide, .ripete, .aspetta, .riempie, .rompe, .spinge, .colpisce, .attira, .attacca, .stacca, .copre, .allarga, .stringe, .scalda, .raffredda, .vibra, .gira, .svanisce, .nasce]
+        let tutte = date ?? frasi.map { f in let p = LettoreSchema(f.testo).proposte(); return p.first.map { sicure.contains($0.passo.azione) } == true ? p.filter { $0.passo.azione != .fa } : p }
         var scelte = tutte.map(\.first)
         let dubbie = tutte.indices.filter { tutte[$0].count > 1 }
         guard !dubbie.isEmpty else { return scelte }
@@ -83,7 +83,7 @@ extension Giro {
             for j in i..<(i + k) {
                 let f = F[j], n = l.tuo == true ? TestoTuo.numeri(f.testo, da: f.citate.first ?? "", schede: schede) : LettoreFatti.numeri(f.testo, citate: f.citate, schede: schede, domanda: l.domanda)
                 schede += n
-                righe.append(.init(testo: "F\(j + 1)", tipo: .frase(testo: f.testo, fatti: f.citate + (n + schede).filter { x in x.valore != nil && (n.contains(x) || (x.da ?? []).contains(where: f.citate.contains)) }.map(\.id).reduce(into: []) { if !$0.contains($1) { $0.append($1) } })))
+                righe.append(.init(testo: "F\(j + 1)", tipo: .frase(testo: f.testo, fatti: Self.fatti(f, nuove: n, schede))))
                 func metti(_ p: Int, _ evento: String, _ parola: String, _ prima: String, _ dopo: String) {
                     righe.append(.init(testo: "I", tipo: .immagine(.init(parola: parola, parte: "schema." + passi[p].id, evento: evento, argomenti: [:], prima: String(prima.prefix(80)), dopo: String(dopo.prefix(80)), vista: ["medio", lati[p % 3]]))))
                 }

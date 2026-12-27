@@ -29,7 +29,7 @@ Dal buco esce anche l'umidità, e il vetro si appanna meno. | 6
 Il buco tiene quella di mezzo di riserva, se la lastra esterna si rompe. | 5
 """
 let D = "Perché il finestrino dell'aereo ha un buco?"
-func giro(_ f: Finto, ignote: Set<String> = []) -> Giro { var g = Giro(catalogo: catalogo, controllo: controllo, chiedi: { a, _, p, c in await f.rispondi(a, p, c) }); g.ignote = { Set($0).intersection(ignote) }; return g }
+func giro(_ f: Finto, ignote: Set<String> = []) -> Giro { var g = Giro(catalogo: catalogo, controllo: controllo, chiedi: { a, _, p, c in await f.rispondi(a, p, c) }); g.ignote = { Set($0).intersection(ignote) }; g.daSolo = true; return g }
 func lavoro(_ d: String = D, _ fonti: [Giro.Fonte] = fontiFinestrino) -> Giro.Lavoro { .init(id: "prova-1", seme: 7, domanda: d, fonti: fonti) }
 let risposteBase = ["Porta": ["4", "SÌ"], "Spiegatore": [catena]]
 func prova(_ c: [String: [String]], _ l: Giro.Lavoro = lavoro(), ignote: Set<String> = []) async -> (Result<Giro.Lavoro, ErroreGiro>, Finto) {

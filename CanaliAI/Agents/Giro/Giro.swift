@@ -29,6 +29,8 @@ struct Giro: Sendable {
     var ignote: @Sendable ([String]) async -> Set<String> = { _ in [] }
     /// Le regole e le lezioni del canale, gia' scritte in righe ("" = nessuna).
     var regole = ""
+    /// Lavora il pilota automatico: un video che si spiega gia' da solo non prende passi di schema, se no aspetterebbe il "Va bene" di una persona.
+    var daSolo = false
 
     /// Quello che resta sul disco: ogni passo finito non si rifa'.
     struct Lavoro: Codable, Sendable {
@@ -52,6 +54,8 @@ struct Giro: Sendable {
         var creati: [String: SoggettoCreato]? = nil, creatiVisti: Bool? = nil
         /// La domanda chiede un procedimento o un'idea senza forma: le immagini sono schemi (SchemaGiro.swift), non soggetti.
         var schema: Bool? = nil
+        /// Soggetti del catalogo che la domanda tira dentro solo per il nome (Misto.swift): in questo video non esistono.
+        var esclusi: [String]? = nil
         /// Le foto gia' viste e scartate con "Rifallo" (pagina dell'archivio).
         var scartate: [String]? = nil
         /// Le frasi riscritte dalla persona sulla scheda: "Rifallo meglio" non le tocca. `passo` = quanto deve andare svelta la voce (nil = normale).
@@ -87,7 +91,8 @@ struct Giro: Sendable {
         var l = inizio
         if l.scena != nil && l.dubbi != nil { return l }
         // lasciato a meta' dal giro di prima: domanda e fonti valgono, il testo si riscrive col metodo di adesso
-        if l.metodo != 2 { l = Lavoro(id: inizio.id, seme: inizio.seme, domanda: inizio.domanda, fonti: inizio.fonti); l.schema = inizio.schema }
+        if l.metodo != 2 { l = Lavoro(id: inizio.id, seme: inizio.seme, domanda: inizio.domanda, fonti: inizio.fonti); l.schema = inizio.schema; l.esclusi = inizio.esclusi; l.creati = inizio.creati }
+        if let e = l.esclusi, e.contains(where: { catalogo.costruttori[$0] != nil }) { return try await con(catalogo.senza(e)).scrivi(l, salva: salva) }
         if l.schema != true { try soggetto(l) }
         try await testo(&l, salva: salva)
         try await immagini(&l)

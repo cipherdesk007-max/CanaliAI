@@ -121,7 +121,7 @@ struct CreatoRiga: View {
         VStack(alignment: .leading, spacing: 8) {
             if creato.via == .schema {
                 Label("Schema: blocchi coi nomi delle tue frasi", systemImage: "square.stack.3d.up").font(.subheadline)
-                Text(visto ? "Hai detto che va bene." : "La domanda parla di una cosa che non ha una forma. Guarda le figure: ognuna dice quello che dice la sua frase? Finche' non dici che va bene, il pilota automatico non pubblica questo video.").font(.footnote).foregroundStyle(.secondary)
+                Text(visto ? "Hai detto che va bene." : "Dove non ho una figura vera che faccia vedere quello che dice la frase, lo dice uno schema. Guarda le figure: ognuna dice quello che dice la sua frase? Finche' non dici che va bene, il pilota automatico non pubblica questo video.").font(.footnote).foregroundStyle(.secondary)
                 if !visto { Button("Va bene") { store.approvaCreati(projectId) }.buttonStyle(.borderedProminent).font(.footnote) }
             } else {
                 soggetto

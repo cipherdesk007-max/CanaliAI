@@ -114,6 +114,10 @@ extension Giro {
     /// Frasi controllate -> scena.json, nello stesso formato di prima.
     func immagini(_ l: inout Lavoro) async throws {
         if l.schema == true { return try await immaginiSchema(&l) }
+        // lo schema di prima si rifa' dalle frasi; i soggetti che non c'entrano qui non esistono
+        let via = (l.esclusi ?? []) + [SoggettoCreato.chiaveSchema]
+        l.creati?[SoggettoCreato.chiaveSchema] = nil; if l.creati?.isEmpty == true { l.creati = nil }
+        if via.contains(where: { catalogo.costruttori[$0] != nil }) { return try await con(catalogo.senza(via)).immagini(&l) }
         let F = l.frasi ?? [], comp = Compilatore(catalogo, controllo: controllo, comeScritto: l.tuo == true), (sog, domanda) = soggettiVideo(l, F)
         guard !sog.isEmpty else { throw ErroreGiro.nonSo(catalogo.nonSo(cosa(l.domanda))) }
         var scelte = try await scegliImmagini(l, F, sog, domanda: domanda)
@@ -165,7 +169,9 @@ extension Giro {
             }
             tutte.append(mie); ultima = mie.last ?? ultima
         }
+        let sole = tutte
         rinforza(&tutte, F, sog)
+        let ripetute = Set(tutte.indices.filter { j in tutte[j].map { $0.parte + $0.evento } != sole[j].map { $0.parte + $0.evento } && !sole[j].contains { catalogo.spiega(evento: $0.evento) } }.map { "F\($0 + 1)" })
         if tutte.joined().filter({ catalogo.spiega(evento: $0.evento) }).count * 5 < tutte.joined().count * ControlloScena.spieganoSuCinque { migliora(&tutte, F, sog, domanda: domanda) }
         comp.dueNelleLunghe(&tutte, F.map(\.testo), sog)
         comp.giraViste(&tutte, F.map(\.testo), sog)
@@ -178,7 +184,7 @@ extension Giro {
             for j in i..<(i + k) {
                 let f = F[j], n = l.tuo == true ? TestoTuo.numeri(f.testo, da: f.citate.first ?? "", schede: schede) : LettoreFatti.numeri(f.testo, citate: f.citate, schede: schede, domanda: l.domanda)
                 schede += n
-                righe.append(.init(testo: "F\(j + 1)", tipo: .frase(testo: f.testo, fatti: f.citate + (n + schede).filter { x in x.valore != nil && (n.contains(x) || (x.da ?? []).contains(where: f.citate.contains)) }.map(\.id).reduce(into: []) { if !$0.contains($1) { $0.append($1) } })))
+                righe.append(.init(testo: "F\(j + 1)", tipo: .frase(testo: f.testo, fatti: Self.fatti(f, nuove: n, schede))))
                 for m in tutte[j] { righe.append(.init(testo: "I", tipo: .immagine(m))) }
             }
             i += k
@@ -195,6 +201,7 @@ extension Giro {
         l.dubbi = Dictionary(uniqueKeysWithValues: F.enumerated().compactMap { k, f in f.dubbio.map { ("F\(k + 1)", $0) } })
         l.note += e.note
         await log("Immagini", s.immagini.map { "\($0.id) \"\($0.parola)\" \($0.parte) \($0.evento)" }.joined(separator: "; ") + ((l.senzaImmagine ?? []).isEmpty ? "" : ". Senza un soggetto adatto, resta l'immagine di prima: " + l.senzaImmagine!.joined(separator: ", ")))
+        try await conSchemi(&l, ripetute: ripetute)
     }
     private static func spezza(_ p: String) -> (String, String)? { p.firstIndex(of: ".").map { (String(p[..<$0]), String(p[p.index(after: $0)...])) } }
 }
