@@ -1,0 +1,669 @@
+{
+"Come funziona una bilancia a due piatti?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: Una bilancia a due piatti funziona confrontando l'oggetto con dei pesi fino a farla fermare perfettamente in equilibrio.\n\n1. La bilancia ha una struttura base con un braccio che gira su un punto centrale chiamato fulcro. [5]\n2. Per misurare l'oggetto, si mette il peso incognito in un piatto e si aggiungono dei pesi di riferimento nell'altro piatto. [6]\n3. Si continua ad aggiungere pesi di riferimento finché il braccio non si ferma quasi esattamente al centro. [3]\n4. Se serve maggiore precisione, si usa un cursore per aggiustare la massa di riferimento. [4]\n5. Quando i pesi e il cursore sono regolati, il braccio è in equilibrio e si sa la massa dell'oggetto. [7]\n",
+"frasi1": "Una bilancia a due piatti funziona confrontando l'oggetto con dei pesi fino a farla fermare perfettamente in equilibrio. | 0\nLa sua struttura base è un braccio che gira su un punto centrale chiamato fulcro. | 5\nPer misurare l'oggetto, si mette il peso incognito in un piatto e si aggiungono dei pesi di riferimento nell'altro. | 6\nSi continua ad aggiungere pesi di riferimento finché il braccio non si ferma quasi esattamente al centro. | 3\nSe serve maggiore precisione, si usa un cursore per aggiustare la massa di riferimento. | 4\nQuando i pesi e il cursore sono regolati, il braccio è in equilibrio e si sa la massa dell'oggetto. | 7\n",
+"dif_frasi1": [
+"frase troppo lunga (18 parole): \"Una bilancia a due piatti funziona confrontando l'oggetto con dei pesi fino a farla fermare perfettamente in equilibrio.\""
+],
+"frasi2": "Una bilancia a due piatti confronta un oggetto con dei pesi fino a fermarla in equilibrio. | 0\nLa sua struttura base è un braccio che gira su un punto centrale chiamato fulcro. | 5\nPer misurare l'oggetto, si mette il peso incognito in un piatto e si aggiungono pesi nell'altro. | 6\nSi continua ad aggiungere pesi finché il braccio non si ferma quasi esattamente al centro. | 3\nSe serve maggiore precisione, si usa un cursore per aggiustare la massa di riferimento. | 4\nQuando i pesi e il cursore sono regolati, il braccio è in equilibrio e si sa la massa. | 7\n",
+"dif_frasi2": [
+"frase troppo lunga (16 parole): \"Una bilancia a due piatti confronta un oggetto con dei pesi fino a fermarla in equilibrio.\""
+]
+},
+"Come funziona un telescopio riflettore?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: Un telescopio riflettore funziona raccogliendo la luce con uno specchio per focalizzarla e osservarla.\n1. Il telescopio raccoglie la luce usando uno specchio concavo che concentra i raggi nel fuoco. [1]\n2. Questo specchio concavo è fatto di un vetro speciale molto resistente alle variazioni di temperatura. [3]\n3. La luce riflessa dallo specchio segue un percorso all'interno del tubo ottico. [7]\n4. Lo specchio principale è forato al centro per permettere all'osservatore di guardare la sorgente luminosa. [6]\n5. Alla fine del percorso della luce, all'estremità del tubo, si trovano gli strumenti per osservare o fotografare l'oggetto. [9]\n",
+"frasi1": "Come funziona un telescopio riflettore per vedere le stelle lontane? | 0\nRaccoglie la luce usando uno specchio concavo che concentra i raggi nel fuoco. | 1\nQuesto specchio è fatto di un vetro speciale resistente alle variazioni di temperatura. | 3\nLa luce riflessa dallo specchio segue un percorso lungo all'interno del tubo ottico. | 7\nLo specchio primario è forato al centro per permettere l'osservazione diretta della sorgente. | 6\nAlla fine del percorso della luce si trovano gli strumenti per osservare o fotografare l'oggetto. | 9\nGrazie a questa tecnologia si possono costruire telescopi enormi con specchi di grandi dimensioni. | 8\n",
+"dif_frasi1": []
+},
+"Come funziona un microscopio elettronico?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: Il microscopio elettronico ingrandisce molto più di quello normale perché usa elettroni invece di luce, e gli elettroni hanno onde molto più piccole che permettono di vedere dettagli minuscoli.\n\n1. Il microscopio usa elettroni come radiazione invece della luce [1]\n2. Gli elettroni hanno onde molto più piccole della luce [2]\n3. Onde più piccole permettono di vedere dettagli più piccoli [2]\n4. Vedere dettagli più piccoli significa ottenere un ingrandimento molto maggiore [2]\n5. Questo permette di osservare oggetti invisibili con il normale microscopio [6]\n",
+"frasi1": "Come funziona davvero il microscopio elettronico? | 0\nA differenza del normale, usa elettroni invece della luce. | 1\nGli elettroni hanno lunghezze d'onda molto più piccole. | 2\nQueste onde minuscole permettono di vedere dettagli piccolissimi. | 3\nGrazie a questo, otteniamo un ingrandimento enormemente superiore. | 2\nPossiamo così osservare oggetti invisibili con il microscopio ottico. | 6\nIn pratica, il microscopio elettronico ingrandisce moltissimo grazie agli elettroni. | 6\n",
+"dif_frasi1": []
+},
+"Come funziona lo scanner della risonanza magnetica?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: Lo scanner della risonanza magnetica crea immagini dettagliate del corpo sfruttando campi magnetici e onde radio per far vibrare gli atomi dei tessuti, distinguendo così organi e strutture interne.\n\n1. La tecnica si basa sul principio fisico della risonanza magnetica nucleare per generare immagini diagnostiche. [1]\n2. Per ottenere immagini precise, vengono applicati gradienti di campo magnetico in tre dimensioni e tecniche di retroproiezione. [2]\n3. Questi metodi permettono di differenziare i tessuti in base ai loro tempi di rilassamento, come nel caso della corteccia e del midollo del rene. [6]\n4. L'esame richiede apparecchiature ad alto campo magnetico e monitoraggi per sincronizzare l'acquisizione e evitare errori dovuti ai movimenti. [8]\n",
+"frasi1": "Come funziona lo scanner della risonanza magnetica? | 0\nLa tecnica si basa sul principio fisico della risonanza magnetica nucleare. | 1\nVengono applicati gradienti di campo magnetico in tre dimensioni. | 2\nQuesti metodi permettono di differenziare i tessuti in base ai loro tempi di rilassamento. | 3\nL'esame richiede apparecchiature ad alto campo magnetico e monitoraggi per sincronizzare l'acquisizione. | 4\nCosì lo scanner crea immagini dettagliate sfruttando campi magnetici e onde radio. | 5\nDistinguendo così organi e strutture interne in modo accurato. | 6\n",
+"dif_frasi1": []
+},
+"Come funziona una dinamo?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: Una dinamo è una macchina che trasforma il movimento meccanico in corrente elettrica usando un campo magnetico.\n1. Il movimento meccanico fa ruotare una spira all'interno di un campo magnetico [3].\n2. Questa rotazione fa cambiare la direzione del campo magnetico rispetto alla spira [6].\n3. Il cambiamento del campo magnetico induce una corrente elettrica nella spira [3].\n4. La corrente generata è continua perché la macchina mantiene il movimento continuo [1].\n",
+"frasi1": "Una dinamo trasforma il movimento meccanico in corrente elettrica. | 0\nUn campo magnetico fa ruotare una spira all'interno di sé. | 3\nLa rotazione cambia la direzione del campo rispetto alla spira. | 6\nQuesto cambiamento induce una corrente elettrica nella spira stessa. | 3\nLa macchina mantiene il movimento continuo per generare corrente. | 1\nLa corrente risultante è continua perché il movimento non si ferma. | 1\nCosì la dinamo trasforma il lavoro meccanico in energia elettrica. | 1\n",
+"dif_frasi1": []
+},
+"Come funziona un trasformatore elettrico?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: Un trasformatore è una macchina che usa la corrente alternata per cambiare la tensione elettrica da un circuito all'altro.\n\n1. La corrente alternata applicata all'avvolgimento primario crea un campo magnetico che varia nel tempo. [4]\n2. Questo campo magnetico variabile si propaga nel nucleo e attraversa anche l'avvolgimento secondario. [6]\n3. L'avvolgimento secondario, attraversato dal campo magnetico variabile, genera una nuova corrente elettrica. [7]\n4. Questa nuova corrente alimenta il carico collegato all'uscita, modificando così il valore della tensione. [2]\n",
+"frasi1": "Un trasformatore è una macchina che usa la corrente alternata per cambiare la tensione. | 1\nLa corrente alternata applicata all'avvolgimento primario crea un campo magnetico che varia nel tempo. | 4\nQuesto campo magnetico variabile si propaga nel nucleo e attraversa anche l'avvolgimento secondario. | 6\nL'avvolgimento secondario, attraversato dal campo magnetico variabile, genera una nuova corrente elettrica. | 7\nQuesta nuova corrente alimenta il carico collegato all'uscita, modificando così il valore della tensione. | 2\nIn questo modo il trasformatore trasferisce l'energia dal circuito di ingresso a quello di uscita. | 2\nCosì la macchina cambia la tensione mantenendo costante la potenza elettrica. | 2\n",
+"dif_frasi1": []
+},
+"Come funziona un tubo al neon?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: Un tubo al neon produce luce quando una corrente elettrica fa passare una scarica attraverso il gas contenuto dentro il bulbo.\n\n1. La lampada contiene un gas neon a bassa pressione all'interno di un bulbo di vetro. [1]\n2. Quando si applica una corrente alternata agli elettrodi, la corrente inverte spesso la sua direzione. [6]\n3. Questa inversione frequente fa sì che entrambi gli elettrodi sembrino emettere luce. [6]\n4. La scarica elettrica attraverso il gas genera una luce arancione di debole intensità. [4]\n5. Il risultato finale è che il tubo si illumina, spesso usato per segnali luminosi. [5]\n",
+"frasi1": "Come funziona un tubo al neon? | 0\nLa lampada contiene gas neon a bassa pressione dentro un bulbo di vetro. | 1\nApplicando corrente alternata, gli elettrodi invertano spesso la direzione. | 6\nQuesta inversione frequente fa sì che entrambi gli elettrodi sembrino emettere luce. | 6\nLa scarica elettrica attraverso il gas genera una luce arancione di debole intensità. | 4\nLe lampade al neon propriamente dette sono trasparenti e usate per segnali luminosi. | 5\nUn tubo al neon produce luce quando una scarica elettrica attraversa il gas. | 7\n",
+"dif_frasi1": []
+},
+"Come funziona un laser?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: Un laser funziona creando un fascio di luce molto intenso e ordinato attraverso un processo specifico che parte dalla natura della luce e termina con la forma finale del raggio.\n\n1. Tutto inizia perché il laser è un dispositivo progettato per emettere un fascio di luce speciale che è coerente, ovvero le onde della luce sono allineate tra loro. [1]\n2. Per ottenere questo tipo di luce ordinata, è necessario innescare un fenomeno fisico specifico chiamato emissione stimolata, dove una particella di luce fa emettere altre particelle di luce identiche. [2]\n3. Per far sì che l'emissione stimolata prevalga e amplifichi la luce, il sistema deve essere preparato in modo particolare, creando una condizione in cui gli atomi sono eccitati in modo specifico. [7]\n4. Una volta generata questa luce amplificata, essa esce da un solo lato del dispositivo attraverso una superficie speciale che funge da finestra. [6]\n5. Infine, il raggio che esce viene indirizzato e concentrato da lenti e specchi per diventare il fascio laser finale con la forma e la potenza desiderate. [6]\n",
+"frasi1": "Come funziona un laser? | 0\nÈ un dispositivo che crea un fascio di luce speciale e coerente. | 1\nLa luce ordinata nasce dall'emissione stimolata di onde identiche. | 2\nPer amplificare questo fenomeno, il sistema deve invertire la popolazione. | 7\nLa luce esce da un solo lato attraverso una superficie speciale. | 6\nLuce e specchi concentrano il raggio per dare la forma desiderata. | 6\nIl risultato finale è un fascio potente, ordinato e pronto all'uso. | 10\n",
+"dif_frasi1": []
+},
+"Come funziona un contatore Geiger?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: Il contatore Geiger misura le radiazioni ionizzanti trasformando il loro passaggio nel gas in segnali elettrici misurabili.\n1. Le radiazioni alfa non riescono a passare attraverso il metallo del tubo, quindi si usano finestre di mica sottili per far passare solo raggi beta e gamma. [4]\n2. Queste radiazioni attraversano la finestra e colpiscono le molecole del gas presente all'interno del tubo. [5]\n3. L'impatto ionizza il gas, creando coppie di ioni ed elettroni liberi. [5]\n4. Gli elettroni liberi vengono attratti dal filo metallico centrale, generando una corrente elettrica rilevabile. [3]\n5. Il contatore registra ogni evento di ionizzazione come un \"click\" o un impulso elettrico. [1]\n",
+"frasi1": "Come funziona un contatore Geiger per misurare le radiazioni? | 0\nIl suo cuore è un tubo sottile pieno di gas a bassa pressione. | 2\nUn filo metallico centrale trasporta gli elettroni liberati dalle radiazioni. | 3\nLe radiazioni alfa non passano, quindi si usano finestre di mica sottili. | 4\nQuando una radiazione colpisce il gas, crea coppie di ioni ed elettroni. | 5\nGli elettroni liberi vengono attratti dal filo centrale generando corrente. | 3\nCosì il contatore trasforma ogni passaggio di radiazione in un segnale elettrico. | 1\n",
+"dif_frasi1": []
+},
+"Come funziona una bomboletta spray?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: La bomboletta spruzza il liquido perché contiene gas sotto pressione che, quando si apre il tappo, spinge fuori il contenuto.\n\n1. La bomboletta è un contenitore pieno di liquido e di gas liquefatto sotto pressione. [1]\n2. Quando si preme il pulsante, una molla apre la valvola che permette il gas di uscire. [10]\n3. Il gas in espansione spinge il liquido contenente verso l'esterno. [1]\n4. Il gas trasformato in aerosol diffonde il liquido sotto forma di spruzzo. [1]\n",
+"frasi1": "La bomboletta è un contenitore pieno di liquido e di gas liquefatto sotto pressione. | 1\nQuando si preme il pulsante, una molla apre la valvola che permette il gas di uscire. | 10\nIl gas in espansione spinge il liquido contenuto verso l'esterno. | 1\nIl gas trasformato in aerosol diffonde il liquido sotto forma di spruzzo. | 1\nLa bomboletta spruzza il liquido perché contiene gas sotto pressione che, quando si apre il tappo, spinge fuori il contenuto. | 9\n",
+"dif_frasi1": []
+},
+"Come funziona una pompa idraulica?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: Una pompa è una macchina che usa organi meccanici in movimento per spostare liquidi in un circuito chiuso.\n1. La pompa è definita come una macchina idraulica che utilizza organi meccanici in movimento per spostare fluidi [1].\n2. Questo movimento avviene all'interno di un ambiente chiuso che collega un condotto di aspirazione a uno di mandata [2].\n3. Il movimento meccanico genera una dinamicità nel fluido, che è il principio fondamentale del pompaggio idraulico [10].\n4. Questa dinamicità indotta nel fluido permette effettivamente di spostare il liquido attraverso il sistema [10].\n5. Di conseguenza, la pompa riesce a sollevare o spostare il materiale fluido come previsto dalla sua funzione [1].\n",
+"frasi1": "Una pompa è una macchina che usa organi meccanici in movimento per spostare liquidi. | 1\nOpera in un ambiente chiuso che collega un condotto di aspirazione a uno di mandata. | 2\nNelle pompe dinamiche il flusso è continuo, mentre nelle volumetriche è discontinuo. | 3\nSi intende normalmente per pompa il dispositivo usato per spostare liquidi. | 4\nLa noria consente il superamento di prevalenze più alte limitate solo dalla complessità tecnica. | 5\nCon questa pompa usata come premente si potevano ottenere fino a 20 atmosfere. | 7\nIl dislivello massimo teorico da cui è possibile pompare acqua è pari a 10,332 metri. | 9\n",
+"dif_frasi1": []
+},
+"Come funziona la vite di Archimede?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: La vite di Archimede funziona perché la sua rotazione intrappola il materiale e lo sposta verso l'alto fino a scaricarlo.\n\n1. La vite ruota e intrappola il materiale, avanzandolo di un passo per ogni giro [6].\n2. Questo movimento continuo sposta il materiale verso l'alto finché non raggiunge il punto di scarico [6].\n3. Il materiale viene scaricato in un serbatoio quando arriva in cima [6].\n4. Per raggiungere altezze maggiori, si usano più viti in serie che lavorano una dopo l'altra [7].\n5. Più viti in serie permettono di sollevare il liquido o il materiale su livelli successivi [7].\n",
+"frasi1": "La vite di Archimede funziona perché la sua rotazione intrappola il materiale e lo sposta verso l'alto. | 6\nAttraverso la rotazione della vite si raccoglie una certa quantità di materiale. | 6\nPer ogni giro avanza di una distanza pari al passo della vite. | 6\nFinché arrivata in cima non viene scaricata in un serbatoio di immagazzinamento. | 6\nPoiché la capacità di sollevamento è limitata, spesso si usano più viti in serie. | 7\nQueste lavorano in serie sollevando l'acqua su livelli successivi. | 7\nIl contatto con il tubo non deve essere a tenuta stagna. | 8\nCosì la vite solleva il liquido fino a scaricarlo in alto. | 9\n",
+"dif_frasi1": [
+"frase troppo lunga (17 parole): \"La vite di Archimede funziona perché la sua rotazione intrappola il materiale e lo sposta verso l'alto.\""
+],
+"frasi2": "La vite di Archimede ruota e intrappola il materiale. | 6\nCon ogni giro avanza di una distanza pari al passo. | 6\nQuesto movimento continuo sposta il materiale verso l'alto. | 6\nArrivato in cima, il materiale viene scaricato in un serbatoio. | 6\nPer raggiungere altezze maggiori si usano più viti in serie. | 7\nQueste lavorano in serie sollevando il liquido su livelli successivi. | 7\nIl contatto con il tubo non deve essere a tenuta stagna. | 8\nCosì la vite solleva il materiale fino a scaricarlo in alto. | 9\n",
+"dif_frasi2": []
+},
+"Come funziona una centrale idroelettrica?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: Una centrale idroelettrica trasforma l'energia dell'acqua in movimento in energia elettrica.\n1. L'acqua in movimento possiede energia cinetica che viene convertita in energia elettrica grazie a macchinari elettrici specifici. [1]\n2. Questa conversione avviene quando l'acqua, spinta da una differenza di quota chiamata \"salto\", colpisce le turbine generando una pressione idrodinamica. [7]\n3. Le turbine girano a causa della pressione idrodinamica creata dall'acqua che scende dal bacino di monte. [7]\n4. L'acqua nel bacino di monte viene \"ricaricata\" durante la notte per essere riutilizzata quando serve più energia. [8]\n5. I bacini di accumulo si intasano col tempo e devono essere periodicamente dragati per evitare tragedie come quella del Vajont. [5]\n",
+"frasi1": "Una centrale idroelettrica trasforma l'energia dell'acqua in movimento in energia elettrica. | 0\nL'acqua in movimento possiede energia cinetica che viene convertita in energia elettrica. | 1\nQuesta conversione avviene quando l'acqua, spinta da una differenza di quota chiamata salto, colpisce le turbine. | 7\nLe turbine girano a causa della pressione idrodinamica creata dall'acqua che scende dal bacino di monte. | 13\nIl bacino di monte viene ricaricato durante la notte per essere riutilizzato quando serve più energia. | 14\nI bacini di accumulo si intasano col tempo e devono essere periodicamente dragati per evitare tragedie. | 14\nCosì l'acqua in movimento diventa energia elettrica senza produrre gas serra. | 11\n",
+"dif_frasi1": []
+},
+"Come funziona una centrale nucleare?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: Una centrale nucleare produce elettricità trasformando l'energia del nucleo in calore e poi in corrente.\n1. Il combustibile nucleare si spezza liberando una grande quantità di calore [5].\n2. Questo calore scalda un liquido che trasporta il calore verso un sistema di produzione [3].\n3. Il liquido caldo fa girare una turbina che genera l'elettricità [4].\n",
+"frasi1": "Come funziona una centrale nucleare? | 0\nUn reattore spezza il combustibile liberando una grande quantità di calore. | 5\nQuesto calore scalda un liquido che trasporta il calore verso un sistema. | 12\nIl liquido caldo fa girare una turbina che genera l'elettricità. | 11\nUn reattore spezza il combustibile liberando una grande quantità di calore. | 12\nQuesto calore scalda un liquido che trasporta il calore verso un sistema. | 12\nIl liquido caldo fa girare una turbina che genera l'elettricità. | 11\n",
+"dif_frasi1": [
+"ripete un'idea già detta: \"Un reattore spezza il combustibile liberando una grande quantità di calore.\"",
+"ripete un'idea già detta: \"Questo calore scalda un liquido che trasporta il calore verso un sistema.\"",
+"ripete un'idea già detta: \"Il liquido caldo fa girare una turbina che genera l'elettricità.\""
+],
+"frasi2": "Come funziona una centrale nucleare? | 0\nUn reattore spezza il combustibile liberando una grande quantità di calore. | 5\nQuesto calore scalda un liquido che trasporta il calore verso un sistema. | 12\nIl liquido caldo fa girare una turbina che genera l'elettricità. | 11\nUn reattore spezza il combustibile liberando una grande quantità di calore. | 12\nQuesto calore scalda un liquido che trasporta il calore verso un sistema. | 12\nIl liquido caldo fa girare una turbina che genera l'elettricità. | 11\n",
+"dif_frasi2": [
+"ripete un'idea già detta: \"Un reattore spezza il combustibile liberando una grande quantità di calore.\"",
+"ripete un'idea già detta: \"Questo calore scalda un liquido che trasporta il calore verso un sistema.\"",
+"ripete un'idea già detta: \"Il liquido caldo fa girare una turbina che genera l'elettricità.\""
+]
+},
+"Come funziona una pala eolica?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: Una pala eolica trasforma l'energia del vento in elettricità grazie a una serie di meccanismi che gestiscono la forza del vento e la struttura della pala.\n\n1. Il vento esercita una forza fisica che spinge le pale della macchina. [1]\n2. Questa spinta fa ruotare le pale attorno a un asse centrale. [1]\n3. La rotazione delle pale fa girare un generatore elettrico. [1]\n4. Il generatore elettrico trasforma il movimento meccanico in energia elettrica. [1]\n5. L'energia elettrica prodotta viene distribuita alla rete. [1]\n",
+"frasi1": "Una pala eolica trasforma l'energia del vento in elettricità. | 1\nIl vento esercita una forza fisica che spinge le pale. | 1\nQuesta spinta fa ruotare le pale attorno a un asse centrale. | 1\nLa rotazione delle pale fa girare un generatore elettrico. | 1\nIl generatore elettrico trasforma il movimento meccanico in energia elettrica. | 1\nL'energia elettrica prodotta viene distribuita alla rete. | 1\nCosì la macchina eolica genera corrente per l'uso umano. | 1\n",
+"dif_frasi1": []
+},
+"Come funziona il freno a disco?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: Il freno a disco funziona perché la pressione della pinza spinge le pastiglie contro il disco per creare attrito e fermare la ruota.\n\n1. La pinza preme le pastiglie contro il disco generando attrito [3].\n2. La pinza che esegue questa pressione è solidale al telaio e ospita le pastiglie frenanti [2].\n3. L'attrito creato genera una forza che contrasta la rotazione della ruota [4].\n4. La pressione necessaria per premere le pastiglie è generata da un dispositivo idraulico o meccanico [10].\n",
+"frasi1": "Il freno a disco funziona perché la pinza preme le pastiglie contro il disco per creare attrito e fermare la ruota. | 1\nLa pinza che esegue questa pressione è solidale al telaio e ospita le pastiglie frenanti. | 2\nL'attrito creato genera una forza che contrasta la rotazione della ruota. | 4\nLa pressione necessaria per premere le pastiglie è generata da un dispositivo idraulico o meccanico. | 10\nQuesto meccanismo trasforma la forza di spinto in un'azione frenante efficace. | 3\nInfine, è proprio questo attrito controllato a rallentare o fermare completamente la rotazione. | 1\n",
+"dif_frasi1": [
+"frase troppo lunga (21 parole): \"Il freno a disco funziona perché la pinza preme le pastiglie contro il disco per creare attrito e fermare la ruota.\""
+],
+"frasi2": "Che cos'è il freno a disco? | 0\nÈ un dispositivo meccanico che rallenta o ferma la rotazione di una ruota. | 1\nLa pinza del freno è solidale al telaio e ospita le pastiglie frenanti. | 2\nDurante la frenata, il meccanismo preme le pastiglie contro il disco. | 3\nQuesta pressione genera una forza d'attrito direttamente proporzionale alla forza applicata. | 9\nDi conseguenza la ruota riceve una coppia che contrasta la sua rotazione. | 4\nLa pressione di spinta è generata da un dispositivo idraulico o meccanico. | 10\n",
+"dif_frasi2": []
+},
+"Come funziona l'ABS dell'auto?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: L'ABS evita che le ruote si bloccino durante la frenata, permettendo di continuare a sterzare e controllare l'auto.\n1. Il sistema è un'unità elettronica progettata per evitare il blocco delle ruote durante le frenate [1].\n2. Quando si applica il freno, il sistema rileva se l'auto rallenta troppo senza che il conducente prenda la frizione [5].\n3. Se il rallentamento è eccessivo, il sistema attiva vibrazioni nel comando del freno variando la pressione del fluido [6].\n4. Queste vibrazioni e la variazione di pressione servono a mantenere l'attrito statico tra le ruote e l'asfalto per evitare lo slittamento [9].\n5. Mantenendo le ruote in movimento invece di bloccarle, il veicolo rimane guidabile e può sterzare anche mentre si frena [1].\n",
+"frasi1": "Come funziona davvero l'ABS per evitare il blocco delle ruote? | 0\nIl sistema è un'unità elettronica che impedisce il blocco delle ruote durante le frenate. | 1\nRileva se l'auto rallenta troppo senza che tu prenda la frizione manualmente. | 5\nAttiva vibrazioni nel comando del freno variando la pressione del fluido frenante. | 6\nMantiene l'attrito statico tra le ruote e l'asfalto per evitare lo slittamento. | 9\nLe ruote rimangono in movimento così il veicolo rimane guidabile e sterzabile. | 1\n",
+"dif_frasi1": []
+},
+"Come funziona il treno a levitazione magnetica?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: Il treno a levitazione magnetica vola senza toccare le rotaie grazie a una combinazione di magneti speciali e correnti elettriche che creano una forza repulsiva.\n\n1. Il treno è dotato di magneti speciali e di avvolgimenti elettrici che interagiscono tra loro. [6]\n2. Questa interazione crea una forza che spinge il treno verso l'alto, facendolo staccare dal binario. [9]\n3. Poiché il treno non tocca il binario, l'attrito con la superficie è eliminato. [2]\n4. Senza attrito, il treno può viaggiare a velocità molto elevate con poco rumore. [2]\n5. La mancanza di attrito permette al treno di raggiungere velocità elevate con un consumo di energia limitato. [2]\n",
+"frasi1": "Immaginate un treno che vola senza mai toccare le rotaie. | 1\nGrazie a magneti speciali e correnti elettriche che si respingono. | 6\nQuesta repulsione crea una forza che spinge il veicolo verso l'alto. | 9\nIl treno si stacca completamente dal binario per effetto magnetico. | 6\nSenza contatto con il suolo, l'attrito viene eliminato del tutto. | 2\nIl treno corre così a velocità elevate con poco rumore. | 2\nIn questo modo viaggia con un consumo di energia limitato. | 2\n",
+"dif_frasi1": []
+},
+"Come fa un hovercraft a muoversi sull'acqua?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: Un hovercraft si muove sull'acqua perché crea un cuscino d'aria che lo solleva e poi usa delle eliche per spingerlo.\n\n1. Il veicolo è sostenuto in aria da un cuscino d'aria generato artificialmente. [1]\n2. Questo cuscino d'aria permette al veicolo di galleggiare sopra l'acqua senza affondare. [1]\n3. Una volta sollevato, il veicolo viene mosso da una o più eliche poste sotto la scocca. [1]\n4. Le eliche girano e spingono il cuscino d'aria, facendo avanzare il veicolo sull'acqua. [1]\n",
+"frasi1": "Un hovercraft si muove sull'acqua perché crea un cuscino d'aria che lo solleva. | 1\nQuesto cuscino d'aria permette al veicolo di galleggiare sopra l'acqua senza affondare. | 1\nUna volta sollevato, il veicolo viene mosso da una o più eliche poste sotto la scocca. | 1\nLe eliche girano e spingono il cuscino d'aria, facendo avanzare il veicolo sull'acqua. | 1\nCosì il veicolo si sposta come se fosse su terreni compatti invece che sull'acqua. | 8\nIn questo modo l'hovercraft rimane fermo sul posto anche in piena corrente. | 10\nLa risposta è che si muove creando aria sotto di sé e spingendosi con le eliche. | 1\n",
+"dif_frasi1": []
+},
+"Come fa un aliscafo a sollevarsi?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: Un aliscafo si solleva perché la sua velocità crea una forza che spinge l'acqua verso l'alto, facendolo emergere completamente.\n\n1. L'aliscafo deve prima raggiungere una velocità sufficiente grazie al motore o alla vela. [2]\n2. Questa velocità fa sì che l'acqua si muova più velocemente sotto le ali che sopra di esse. [7]\n3. La differenza di velocità crea una pressione più bassa sopra le ali e una pressione più alta sotto di esse. [7]\n4. Questa differenza di pressione genera una forza verso l'alto chiamata portanza che contrasta il peso dell'imbarcazione. [7]\n5. Quando la portanza diventa abbastanza forte, lo scafo si stacca dall'acqua e rimane sollevato. [8]\n",
+"frasi1": "Un aliscafo si solleva perché la sua velocità crea una forza che spinge l'acqua verso l'alto. | 1\nPrima deve raggiungere una velocità sufficiente grazie al motore o alla vela. | 2\nQuesta velocità fa sì che l'acqua si muova più velocemente sotto le ali che sopra di esse. | 3\nLa differenza di velocità crea una pressione più bassa sopra le ali e una pressione più alta sotto di esse. | 4\nQuesta differenza di pressione genera una forza verso l'alto chiamata portanza che contrasta il peso dell'imbarcazione. | 5\nQuando la portanza diventa abbastanza forte, lo scafo si stacca dall'acqua e rimane sollevato. | 6\nOgni volta che emerge, la sola resistenza è quella prodotta dalle ali che lo tengono sollevato. | 7\nCosì l'aliscafo si solleva completamente dall'acqua. | 8\n",
+"dif_frasi1": [
+"frase troppo lunga (16 parole): \"Un aliscafo si solleva perché la sua velocità crea una forza che spinge l'acqua verso l'alto.\""
+],
+"frasi2": "Un aliscafo si solleva perché la sua velocità crea una forza che spinge l'acqua verso l'alto. | 0\nPrima deve raggiungere una velocità sufficiente grazie al motore o alla vela. | 2\nQuesta velocità fa sì che l'acqua si muova più velocemente sotto le ali che sopra di esse. | 3\nLa differenza di velocità crea una pressione più bassa sopra le ali e una pressione più alta sotto di esse. | 4\nQuesta differenza di pressione genera una forza verso l'alto chiamata portanza che contrasta il peso dell'imbarcazione. | 5\nQuando la portanza diventa abbastanza forte, lo scafo si stacca dall'acqua e rimane sollevato. | 6\nCosì l'aliscafo emerge completamente dall'acqua. | 8\n",
+"dif_frasi2": [
+"frase troppo lunga (16 parole): \"Un aliscafo si solleva perché la sua velocità crea una forza che spinge l'acqua verso l'alto.\"",
+"frase telegrafica, falla intera e naturale: \"Così l'aliscafo emerge completamente dall'acqua.\""
+]
+},
+"Come fa un aliante a volare senza motore?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: Un aliante vola senza motore perché l'aria che si muove contro le sue ali crea una forza che lo tiene in aria.\n\n1. L'aliante è un aeromobile più pesante dell'aria che si sostiene in volo grazie alla reazione dinamica dell'aria contro le sue superfici alari. [1]\n2. Questa reazione dinamica dell'aria contro le ali permette all'aliante di rimanere sospeso nell'aria senza bisogno di un motore. [1]\n3. L'aliante è progettato per veleggiare per lunghe distanze con piccole perdite di quota, ottimizzando l'efficienza aerodinamica. [4]\n4. Questa efficienza aerodinamica permette all'aliante di sfruttare le correnti d'aria per continuare a salire o planare verso punti di ascensione. [9]\n5. Sfruttando queste correnti d'aria, l'aliante riesce a volare liberamente senza alcun motore. [1]\n",
+"frasi1": "Un aliante è un aeromobile più pesante dell'aria che non ha motore. | 1\nSi sostiene in volo grazie alla reazione dinamica dell'aria contro le sue ali. | 1\nQuesta reazione permette all'aliante di rimanere sospeso senza bisogno di propulsione. | 1\nGli alianti sfruttano le correnti d'aria per continuare a salire o planare. | 9\nSfruttando queste correnti, l'aliante vola liberamente senza alcun motore. | 1\nCosì l'aria che si muove contro le ali crea la forza che lo tiene in aria. | 10\n",
+"dif_frasi1": []
+},
+"Come funziona la catapulta?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: La catapulta è una macchina che usa un braccio e un materiale elastico per lanciare oggetti pesanti.\n1. Il braccio di legno viene fissato in mezzo a un fascio elastico (come una corda o una pelle) [7].\n2. Quando si tira il braccio indietro, lo fascio elastico si allunga e si carica di energia [7].\n3. Liberando il braccio, l'elasticità lo fa rimbalzare verso l'alto con grande forza [8].\n4. Il braccio, tornando alla posizione iniziale, colpisce il proiettile e lo scaglia verso l'alto [8].\n5. Il proiettile esce dalla parte curva del braccio e vola in una traiettoria parabolica [8].\n",
+"frasi1": "La catapulta è una macchina che usa un braccio e un materiale elastico per lanciare oggetti pesanti. | 1\nIl braccio di legno viene fissato in mezzo a un fascio elastico come una corda o una pelle. | 7\nQuando si tira il braccio indietro, il fascio elastico si allunga e si carica di energia. | 8\nLiberando il braccio, l'elasticità lo fa rimbalzare verso l'alto con grande forza. | 9\nIl braccio, tornando alla posizione iniziale, colpisce il proiettile e lo scaglia verso l'alto. | 8\nIl proiettile esce dalla parte curva del braccio e vola in una traiettoria parabolica. | 8\nCosì si scaglia il proiettile con un tiro curvo potente. | 7\n",
+"dif_frasi1": [
+"frase troppo lunga (17 parole): \"La catapulta è una macchina che usa un braccio e un materiale elastico per lanciare oggetti pesanti.\""
+],
+"frasi2": "La catapulta è una macchina che usa un braccio e un materiale elastico per scagliare pietre. | 1\nIl braccio di legno viene fissato in mezzo a un fascio elastico di pelle o corda. | 7\nQuando si tira il braccio indietro, il fascio si allunga e si carica di energia. | 8\nLiberando il braccio, l'elasticità lo fa rimbalzare verso l'alto con grande forza. | 9\nIl braccio, tornando alla posizione iniziale, colpisce il proiettile e lo scaglia verso l'alto. | 8\nIl proiettile esce dalla parte curva del braccio e vola in una traiettoria parabolica. | 8\nCosì si scaglia il proiettile con un tiro curvo potente. | 7\n",
+"dif_frasi2": [
+"frase troppo lunga (16 parole): \"La catapulta è una macchina che usa un braccio e un materiale elastico per scagliare pietre.\""
+]
+},
+"Come funziona un orologio atomico?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: Un orologio atomico misura il tempo contando quanto tempo impiega un atomo per assorbire una specifica onda radio.\n1. La base del tempo è la frequenza di risonanza di un atomo. [1]\n2. Questa frequenza viene creata da onde radio che riempiono una cavità con onde stazionarie. [7]\n3. Quando la frequenza delle onde radio coincide con quella atomica, gli elettroni assorbono l'energia e salgono a un livello superiore. [7]\n4. Un sistema rileva questa variazione e corregge la frequenza per mantenere l'intensità luminosa al massimo. [8]\n5. Il risultato è un segnale orario stabile e affidabile. [9]\n",
+"frasi1": "Un orologio atomico misura il tempo contando quanto tempo impiega un atomo per assorbire una specifica onda radio. | 0\nLa base del tempo è la frequenza di risonanza di un atomo. | 1\nQuesta frequenza viene creata da onde radio che riempiono una cavità con onde stazionarie. | 7\nQuando la frequenza delle onde radio coincide con quella atomica, gli elettroni assorbono l'energia e salgono a un livello superiore. | 7\nUn sistema rileva questa variazione e corregge la frequenza per mantenere l'intensità luminosa al massimo. | 8\nIl risultato è un segnale orario stabile e affidabile. | 5\n",
+"dif_frasi1": [
+"frase troppo lunga (18 parole): \"Un orologio atomico misura il tempo contando quanto tempo impiega un atomo per assorbire una specifica onda radio.\""
+],
+"frasi2": "Che cos'è un orologio atomico? | 0\nMisura il tempo contando quanto tempo impiega un atomo per assorbire una specifica onda radio. | 1\nLa base del tempo è la frequenza di risonanza di un atomo. | 1\nQuesta frequenza viene creata da onde radio che riempiono una cavità con onde stazionarie. | 7\nQuando la frequenza delle onde radio coincide con quella atomica, gli elettroni assorbono l'energia e salgono a un livello superiore. | 7\nUn sistema rileva questa variazione e corregge la frequenza per mantenere l'intensità luminosa al massimo. | 8\nIl risultato è un segnale orario stabile e affidabile. | 5\n",
+"dif_frasi2": []
+},
+"Come funziona una meridiana?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: Una meridiana funziona misurando la posizione del Sole per indicare l'ora esatta del giorno.\n\n1. Lo strumento misura il tempo rilevando dove si trova il Sole nel cielo. [1]\n2. In particolare, segnala il momento esatto in cui il Sole passa al centro del cielo a mezzogiorno. [5]\n3. Questo passaggio centrale fa sì che l'ombra dello stilo si allinei esattamente con la linea delle 12. [7]\n4. L'ombra così formata corrisponde all'ora reale del luogo, diversa dall'ora media indicata dagli orologi comuni. [6]\n5. Per ottenere l'ora corretta, basta aggiungere una piccola correzione chiamata equazione del tempo. [8]\n",
+"frasi1": "Una meridiana è uno strumento che misura il tempo guardando dove si trova il Sole. | 1\nSegnala esattamente l'istante in cui il Sole passa al centro del cielo a mezzogiorno. | 5\nIn quel momento, l'ombra dello stilo si allinea perfettamente con la linea delle 12. | 7\nQuesto indica l'ora reale del luogo, diversa dall'ora media degli orologi comuni. | 8\nPer confrontarla con un orologio da polso, basta aggiungere una piccola correzione. | 8\nQuesta correzione è nota come equazione del tempo. | 5\nCosì la meridiana ci dice l'ora esatta del giorno. | 7\n",
+"dif_frasi1": [
+"frase troppo lunga (15 parole): \"Una meridiana è uno strumento che misura il tempo guardando dove si trova il Sole.\""
+],
+"frasi2": "Una meridiana misura il tempo rilevando la posizione del Sole nel cielo. | 1\nSegnala il momento esatto in cui il Sole transita al centro del cielo. | 5\nIn quel punto, l'ombra dello stilo si allinea perfettamente con la linea delle 12. | 7\nQuesto indica l'ora reale del luogo, diversa dall'ora media degli orologi comuni. | 8\nPer confrontarla con un orologio da polso, basta aggiungere una piccola correzione. | 8\nQuesta correzione è nota come equazione del tempo. | 5\nCosì la meridiana ci dice l'ora esatta del giorno. | 7\n",
+"dif_frasi2": []
+},
+"Come funziona un sestante?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: Il sestante funziona allineando l'oggetto celeste con l'orizzonte grazie a due specchi che riflettono la luce.\n1. Il sestante misura l'angolo di elevazione di un oggetto celeste sopra l'orizzonte [1].\n2. Per farlo, si allinea l'oggetto con l'orizzonte [2].\n3. Questo allineamento avviene perché due specchi riflettono la luce in modo da sottrarre il movimento della nave [8].\n4. La luce subisce una doppia riflessione che fa deviare il raggio in modo preciso [5].\n5. L'osservatore legge direttamente l'angolo sulla scala graduata in modo doppio [6].\n",
+"frasi1": "Come funziona davvero un sestante per misurare l'angolo di un oggetto celeste? | 0\nMisura l'elevazione dell'oggetto sopra l'orizzonte allineando i due punti. | 1\nDue specchi riflettono la luce per sottrarre il moto della nave. | 8\nLa doppia riflessione devia il raggio in modo preciso e stabile. | 5\nLa scala graduata in modo doppio permette di leggere direttamente l'angolo. | 7\nL'allineamento visivo è molto più preciso rispetto agli strumenti precedenti. | 7\nInfine, l'osservatore ottiene così la misura esatta dell'elevazione celeste. | 6\n",
+"dif_frasi1": []
+},
+"Come funziona un barometro?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: Il barometro funziona perché la pressione atmosferica spinge su un elemento vuoto o flessibile, facendolo muovere e così indicare il tempo.\n\n1. L'aria esterna esercita una pressione sulla superficie terrestre che deve essere misurata. [1]\n2. Questa pressione viene rilevata confrontandola con il vuoto assoluto all'interno di un dispositivo speciale. [2]\n3. Il dispositivo contiene un elemento sensibile (come un tubo flessibile o un cilindro vuoto) che reagisce alla forza dell'aria. [8]\n4. La pressione dell'aria comprime o spinge l'elemento sensibile, facendolo deformare o spostarsi. [10]\n5. Lo spostamento dell'elemento viene tradotto in una lettura numerica che indica la pressione atmosferica. [7]\n",
+"frasi1": "Come funziona davvero il barometro? | 0\nÈ uno strumento che misura la pressione dell'aria che ci circonda. | 1\nQuesta pressione viene confrontata con il vuoto assoluto presente dentro. | 2\nAl centro c'è un elemento sensibile come un tubo flessibile o un cilindro vuoto. | 8\nL'aria esterna comprime o spinge questo elemento, facendolo deformare. | 10\nLo spostamento si traduce in una lettura numerica precisa dei valori. | 7\nIn pratica, il barometro funziona perché l'aria spinge su un elemento vuoto. | 9\n",
+"dif_frasi1": []
+},
+"Come funziona un igrometro?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: Un igrometro misura l'umidità dell'aria confrontando quanto vapore acqueo c'è ora con quanto può contenere l'aria a quella temperatura.\n1. Lo strumento misura l'umidità relativa come rapporto tra l'umidità attuale e la massima possibile [1].\n2. Entrambi i valori si esprimono come rapporto di pesi e sono quindi adimensionali [2].\n3. L'umidità relativa viene infine espressa in percentuale dividendo l'umidità assoluta per la saturazione [3].\n4. Per registrare questo dato nel tempo, si usa un igrografo che amplifica la variazione con leve meccaniche o impulsi elettrici [5].\n5. Il cuore dello strumento è un lungo capello sgrassato che, fissato in alto e tarato, permette una misura stabile e precisa [7].\n",
+"frasi1": "Un igrometro misura l'umidità dell'aria confrontando quanto vapore acqueo c'è ora con quanto può contenere l'aria a quella temperatura. | 0\nL'igrometro confronta l'umidità assoluta attuale con la massima possibile a quella temperatura. | 1\nEntrambi i valori si esprimono come rapporto di pesi e sono quindi adimensionali. | 2\nL'umidità relativa viene infine espressa in percentuale dividendo l'umidità assoluta per la saturazione. | 3\nPer registrare questo dato nel tempo, si usa un igrografo che amplifica la variazione con leve meccaniche o impulsi elettrici. | 5\nIl cuore dello strumento è un lungo capello sgrassato che, fissato in alto e tarato, permette una misura stabile e precisa. | 7\nCosì lo strumento calcola esattamente quanto vapore può contenere l'aria rispetto a quello presente. | 10\n",
+"dif_frasi1": [
+"frase troppo lunga (19 parole): \"Un igrometro misura l'umidità dell'aria confrontando quanto vapore acqueo c'è ora con quanto può contenere l'aria a quella temperatura.\"",
+"frase troppo lunga (21 parole): \"Il cuore dello strumento è un lungo capello sgrassato che, fissato in alto e tarato, permette una misura stabile e precisa.\""
+],
+"frasi2": "Un igrometro misura l'umidità dell'aria confrontando quanto vapore acqueo c'è ora con quanto può contenere l'aria a quella temperatura. | 0\nConfronta l'umidità attuale con la massima possibile per quella specifica temperatura. | 1\nEntrambi i valori si esprimono come rapporto di pesi e sono quindi adimensionali. | 2\nL'umidità relativa viene infine espressa in percentuale dividendo l'umidità assoluta per la saturazione. | 3\nPer registrare questo dato nel tempo, si usa un igrografo che amplifica la variazione con leve meccaniche o impulsi elettrici. | 5\nIl cuore dello strumento è un lungo capello sgrassato che, fissato in alto e tarato, permette una misura stabile e precisa. | 7\nCosì lo strumento calcola esattamente quanto vapore può contenere l'aria rispetto a quello presente. | 10\n",
+"dif_frasi2": [
+"frase troppo lunga (19 parole): \"Un igrometro misura l'umidità dell'aria confrontando quanto vapore acqueo c'è ora con quanto può contenere l'aria a quella temperatura.\"",
+"frase troppo lunga (21 parole): \"Il cuore dello strumento è un lungo capello sgrassato che, fissato in alto e tarato, permette una misura stabile e precisa.\""
+]
+},
+"Come funziona un anemometro?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: Un anemometro misura la velocità del vento usando parti meccaniche che si muovono quando il vento soffia.\n\n1. Il vento spinge contro le parti mobili dell'apparato. [1]\n2. Questa spinta fa inclinare o muovere le lame o le frecce. [2]\n3. Il movimento delle lame o delle frecce viene registrato. [3]\n4. Il movimento registrato viene convertito in una lettura numerica. [5]\n",
+"frasi1": "Come funziona un anemometro per misurare il vento? | 0\nIl vento spinge direttamente contro le parti mobili dell'apparato. | 1\nQuesta spinta fa inclinare o muovere le lame o le frecce. | 2\nIl movimento delle lame o delle frecce viene registrato. | 3\nIl movimento registrato viene convertito in una lettura numerica. | 4\nCosì lo strumento misura la velocità del vento. | 5\n",
+"dif_frasi1": []
+},
+"Come funziona il pacemaker?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: Il pacemaker è un dispositivo che si attiva quando il cuore non batte con la frequenza giusta e invia impulsi elettrici per far contrarre correttamente il muscolo cardiaco.\n\n1. Il battito normale parte dal nodo senoatriale, che si trova nella sommità dell'atrio destro e genera l'impulso elettrico iniziale. [2]\n2. Questo impulso si diffonde agli atri e poi arriva al nodo atrioventricolare, che trasmette il segnale verso i ventricoli rallentandolo leggermente. [3]\n3. Se il nodo senoatriale non funziona o se il battito è troppo lento (sotto 40 battiti al minuto), il cuore non ha un ritmo stabile. [5]\n4. In questo caso, il corpo attiva uno stimolatore cardiaco (pacemaker) per compensare la mancanza di impulsi naturali. [4]\n5. Il pacemaker invia impulsi elettrici tramite fili conduttori (elettrocateteri) inseriti nel cuore per forzare la contrazione muscolare. [7]\n6. Infine, viene creata una tasca sottocutanea per ospitare il dispositivo, che emette gli impulsi necessari per sincronizzare i ventricoli. [9]\n",
+"frasi1": "Il battito normale parte dal nodo senoatriale, che si trova nella sommità dell'atrio destro e genera l'impulso elettrico iniziale. | 2\nQuesto impulso si diffonde agli atri e poi arriva al nodo atrioventricolare, che trasmette il segnale verso i ventricoli rallentandolo leggermente. | 3\nSe il nodo senoatriale non funziona o se il battito è troppo lento (sotto 40 battiti al minuto), il cuore non ha un ritmo stabile. | 5\nIn questo caso, il corpo attiva uno stimolatore cardiaco (pacemaker) per compensare la mancanza di impulsi naturali. | 4\nIl pacemaker invia impulsi elettrici tramite fili conduttori (elettrocateteri) inseriti nel cuore per forzare la contrazione muscolare. | 7\nInfine, viene creata una tasca sottocutanea per ospitare il dispositivo, che emette gli impulsi necessari per sincronizzare i ventricoli. | 9\n",
+"dif_frasi1": [
+"frase troppo lunga (19 parole): \"Il battito normale parte dal nodo senoatriale, che si trova nella sommità dell'atrio destro e genera l'impulso elettrico iniziale.\"",
+"frase troppo lunga (21 parole): \"Questo impulso si diffonde agli atri e poi arriva al nodo atrioventricolare, che trasmette il segnale verso i ventricoli rallentandolo leggermente.\"",
+"frase troppo lunga (25 parole): \"Se il nodo senoatriale non funziona o se il battito è troppo lento (sotto 40 battiti al minuto), il cuore non ha un ritmo stabile.\""
+],
+"frasi2": "Perché serve un pacemaker? | 0\nIl battito parte dal nodo senoatriale, nella sommità dell'atrio destro. | 2\nL'impulso va agli atri, poi al nodo atrioventricolare che rallenta il segnale. | 3\nSe il nodo non funziona o il battito è sotto 40 battiti al minuto. | 5\nIl corpo attiva uno stimolatore cardiaco per garantire un ritmo stabile. | 4\nIl pacemaker invia impulsi elettrici tramite fili conduttori chiamati elettrocateteri. | 7\nUn filo conduttore trasmette l'impulso al muscolo cardiaco per farlo contrarre. | 8\nCosì il dispositivo sincronizza i ventricoli e mantiene il cuore in funzione. | 9\n",
+"dif_frasi2": []
+},
+"Come funziona la dialisi?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: La dialisi è una terapia che sostituisce i reni malati pulendo il sangue.\n1. Il paziente viene connesso a un'apparecchiatura e gli viene iniettata una sostanza per evitare che il sangue coaguli [4].\n2. Il sangue viene fatto scorrere attraverso un filtro speciale che agisce come una sorta di \"lavagna\" per il corpo [2].\n3. Questo filtro permette di togliere le sostanze tossiche (come l'urea) e di reintegrare ciò che manca, come gli alcali, per riequilibrare l'acido del sangue [3].\n4. Il tutto avviene grazie a delle pompe che muovono il sangue e una soluzione speciale a velocità precise per garantire una pulizia efficace [6].\n",
+"frasi1": "La dialisi è una terapia che sostituisce i reni malati pulendo il sangue. | 0\nIl paziente viene connesso a un'apparecchiatura e gli viene iniettata una sostanza per evitare che il sangue coaguli. | 4\nIl sangue viene fatto scorrere attraverso un filtro speciale che agisce come una sorta di lavagna per il corpo. | 2\nQuesto filtro permette di togliere le sostanze tossiche e di reintegrare ciò che manca per riequilibrare l'acido. | 3\nIl tutto avviene grazie a delle pompe che muovono il sangue e una soluzione speciale a velocità precise. | 6\nLa dialisi è una terapia che sostituisce i reni malati pulendo il sangue. | 10\n",
+"dif_frasi1": []
+},
+"Come funziona un impianto cocleare?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: Un impianto cocleare funziona come un orecchio artificiale che trasforma i suoni in segnali elettrici per farli arrivare direttamente al nervo uditivo.\n\n1. Il problema nasce perché l'orecchio naturale non funziona bene e gli apparecchi normali non bastano. [1]\n2. La causa è che il suono non viene filtrato correttamente dalla parte esterna dell'orecchio. [3]\n3. Questo fa sì che il suono non riesca a raggiungere il nervo acustico in modo naturale. [2]\n4. L'impianto cocleare risolve il problema inviando direttamente al nervo i suoni convertiti in segnali elettrici. [2]\n5. Il risultato finale è che la persona con sordità profonda riprende a percepire il suono. [1]\n",
+"frasi1": "Un impianto cocleare è un orecchio artificiale usato quando gli apparecchi normali non bastano. | 1\nLa coclea naturale non filtra i suoni, così il suono non arriva al nervo acustico. | 2\nIl dispositivo invia direttamente al nervo i suoni convertiti in segnali elettrici. | 4\nQuesto permette alla persona con sordità profonda di percepire nuovamente il suono. | 1\nLa miniaturizzazione dell'elettronica ha permesso di ridurre le dimensioni dei componenti esterni. | 9\nInfine, l'impianto cocleare trasforma i suoni in segnali elettrici per farli arrivare al nervo. | 8\n",
+"dif_frasi1": []
+},
+"Come funziona una lente a contatto?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: Le lenti a contatto funzionano come piccole calotte trasparenti che si applicano direttamente sull'occhio per correggere i difetti della vista.\n\n1. Le lenti a contatto sono dispositivi medici a forma di piccola calotta trasparente che vengono applicati sulla superficie oculare [1].\n2. Questa calotta trasparente permette di correggere sia l'ametropia sia la presbiopia [2].\n3. Le lenti a contatto permettono di compensare alcune anomalie refrattive che non possono essere corrette con gli occhiali [3].\n4. Le lenti a contatto morbide in silicone idrogel sono le più diffuse e le più economiche [4].\n5. Quando c'è una grande differenza tra gli occhi, le lenti a contatto sono lo strumento di correzione più efficace [7].\n6. Questo permette un uso quotidiano o saltuario con un campo visivo maggiore e un comfort elevato [6].\n7. Il dispositivo permette un uso e un porto senza rimuovere la lente per 30 giorni [10].\n",
+"frasi1": "Come funzionano le lenti a contatto per correggere la vista? | 0\nSono piccole calotte trasparenti applicate direttamente sulla superficie oculare. | 1\nCorreggono ametropie e presbiopie che gli occhiali non riescono a risolvere. | 2\nMorbide in silicone idrogel, sono le più diffuse e economiche. | 4\nSoprattutto se gli occhi hanno differenze elevate, offrono la correzione migliore. | 7\nPermettono un uso quotidiano o saltuario con un campo visivo più ampio. | 6\nPossono rimanere in occhio fino a trentadue ore senza doverle rimuovere. | 10\n",
+"dif_frasi1": []
+},
+"Perché il presbite allontana il giornale?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: Il presbite allontana il giornale perché, con l'età, il cristallino dell'occhio si indurisce e perde la capacità di accomodarsi per vedere da vicino.\n\n1. Il cristallino dell'occhio perde elasticità e si irrigidisce progressivamente [3].\n2. Questo irrigidimento riduce il potere di accomodazione dell'occhio [3].\n3. Di conseguenza, l'occhio non riesce più a mettere a fuoco gli oggetti a brevi distanze [5].\n4. Per compensare questa difficoltà, il presbite allontana il giornale per vedere meglio [5].\n5. Inoltre, se indossa lenti correttive, queste rendono la visione da vicino ancora più sfocata [6].\n",
+"frasi1": "Perché il presbite allontana il giornale? | 0\nCon l'età il cristallino dell'occhio si irrigidisce progressivamente. | 3\nQuesto irrigidimento riduce il potere di accomodazione dell'occhio. | 3\nDi conseguenza l'occhio non riesce più a mettere a fuoco da vicino. | 5\nPer compensare questa difficoltà il presbite allontana il giornale per vedere meglio. | 5\nInoltre le lenti correttive rendono la visione da vicino ancora più sfocata. | 6\nAllontanare il giornale è l'unico modo per vedere meglio. | 5\n",
+"dif_frasi1": []
+},
+"Perché ci viene la febbre?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: La febbre è il risultato di una catena di reazioni chimiche e ormonali che alterano il nostro sistema di regolazione della temperatura.\n\n1. La vita richiede temperature stabili e gli organismi usano meccanismi interni per mantenerle. [5]\n2. Quando entrano stimoli esterni o interni, avvengono reazioni chimiche che alterano questi meccanismi. [3]\n3. Questi stimoli bloccano un ormone antinfiammatorio che normalmente abbassa la temperatura. [7]\n4. Senza questo ormone, il cervello (ipotalamo) viene \"istruito\" a mantenere una temperatura più alta. [9]\n",
+"frasi1": "La febbre è il risultato di una catena di reazioni chimiche e ormonali.\nLa vita richiede temperature stabili e gli organismi usano meccanismi interni per mantenerle.\nQuando entrano stimoli esterni o interni, avvengono reazioni che alterano questi meccanismi.\nQuesti stimoli bloccano un ormone antinfiammatorio che normalmente abbassa la temperatura.\nSenza questo ormone, il cervello viene istruito a mantenere una temperatura più alta.\nL'ipotalamo si \"istruisce\" così a mantenere una temperatura corporea più elevata.\nLa febbre altera il sistema di regolazione della temperatura per rispondere a stimoli esterni.\n",
+"dif_frasi1": [
+"le frasi sono 0, devono essere 6-8"
+],
+"frasi2": "La febbre è il risultato di una catena di reazioni chimiche e ormonali.\nLa vita richiede temperature stabili e gli organismi usano meccanismi interni per mantenerle.\nQuando entrano stimoli esterni o interni, avvengono reazioni che alterano questi meccanismi.\nQuesti stimoli bloccano un ormone antinfiammatorio che normalmente abbassa la temperatura.\nSenza questo ormone, il cervello viene istruito a mantenere una temperatura più alta.\nL'ipotalamo si \"istruisce\" così a mantenere una temperatura corporea più elevata.\nLa febbre altera il sistema di regolazione della temperatura per rispondere a stimoli esterni.\n",
+"dif_frasi2": [
+"le frasi sono 0, devono essere 6-8"
+]
+},
+"Perché starnutiamo?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: Starnutiamo perché il nostro corpo cerca di espellere sostanze nocive o irritanti dalle vie respiratorie.\n\n1. Qualcosa irrita le mucose nasali (come polvere, pepe o luce forte) [4].\n2. Questa irritazione provoca un'infiammazione virale o una reazione allergica [2].\n3. Il corpo attiva un meccanismo per eliminare gli agenti patogeni [3].\n4. La muscolatura si contrae violentemente per espellere l'aria dai polmoni [7].\n5. L'aria esce dal naso con grande velocità, creando lo starnuto visibile [1].\n",
+"frasi1": "Perché starnutiamo quando qualcosa irrita le nostre mucose? | 0\nSpesso è dovuto a un'infiammazione virale come nel raffreddore. | 2\nIl corpo attiva un meccanismo per eliminare gli agenti patogeni. | 3\nSi può starnutire anche per irritazione da polvere o luce forte. | 4\nLa muscolatura si contrae violentemente per espellere l'aria dai polmoni. | 7\nL'aria esce dal naso con grande velocità creando lo starnuto. | 1\nIn questo modo il corpo cerca di espellere sostanze nocive. | 5\n",
+"dif_frasi1": []
+},
+"Perché ci vengono i crampi?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: I crampi sono contrazioni muscolari improvvise causate da squilibri nel corpo che alterano il funzionamento dei nervi.\n1. Si produce troppa acidità nei muscoli [5].\n2. Questo crea uno squilibrio di liquidi e sali nel corpo [6].\n3. Lo squilibrio altera il livello di calcio necessario per i nervi [3].\n4. I nervi si eccitano troppo e causano contrazioni violente [2].\n5. I muscoli si contraggono involontariamente formando il crampo [1].\n",
+"frasi1": "Perché ci vengono i crampi ai muscoli? | 0\nSpesso si produce troppa acidità all'interno delle fibre muscolari. | 5\nQuesto crea uno squilibrio di liquidi e sali nel corpo. | 6\nL'alterazione del livello di calcio rende i nervi troppo eccitati. | 3\nI nervi si attivano in modo violento causando contrazioni improvvise. | 2\nLe contrazioni involontarie dei muscoli formano il crampo. | 1\nIn breve, lo squilibrio idro-elettrolitico scatena la contrazione muscolare. | 6\n",
+"dif_frasi1": []
+},
+"Perché il cuore batte da solo?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: Il cuore batte da solo perché le sue cellule hanno la capacità di generare e trasmettere segnali elettrici autonomi.\n\n1. Le cellule del cuore possiedono una proprietà speciale che le fa depolarizzarsi da sole, creando un segnale elettrico iniziale. [7]\n2. Questo segnale elettrico si propaga attraverso il cuore fino a raggiungere un piccolo centro di comando specifico. [10]\n3. Il centro di comando, chiamato nodo seno-atriale, genera il segnale che ordina all'intero cuore di contrarsi. [10]\n4. L'ingresso di ioni specifici nelle cellule scatena una reazione a catena che porta alla contrazione muscolare. [9]\n5. La contrazione muscolare del cuore è ciò che noi percepiamo come il battito. [1]\n",
+"frasi1": "Perché il cuore batte da solo senza bisogno di comandi esterni? | 0\nLe sue cellule hanno la capacità speciale di depolarizzarsi da sole. | 7\nQuesto crea un segnale elettrico iniziale che parte spontaneamente. | 7\nIl segnale si propaga fino al nodo seno-atriale, il vero conduttore. | 8\nQui il segnale ordina all'intero muscolo di contrarsi immediatamente. | 8\nL'ingresso di ioni specifici scatena la reazione che fa muovere. | 9\nLa contrazione muscolare è esattamente ciò che percepiamo come battito. | 10\n",
+"dif_frasi1": []
+},
+"Perché il sangue è rosso?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: Il sangue è rosso perché il suo componente principale, l'emoglobina, contiene ferro che reagisce con l'ossigeno.\n\n1. Il sangue è un tessuto fluido che contiene elementi corpuscolari come le cellule sospese in un liquido. [1]\n2. Tra questi elementi corpuscolari si trovano i globuli rossi, che sono la parte responsabile del colore. [2]\n3. I globuli rossi contengono una proteina chiamata emoglobina, che lega l'ossigeno per trasportarlo ai tessuti. [3]\n4. L'emoglobina ha un gruppo eme che contiene ferro; quando lega l'ossigeno, questo ferro cambia stato e assume un colore rosso. [10]\n",
+"frasi1": "Perché il sangue è rosso? | 0\nÈ un tessuto fluido con cellule sospese in un liquido. | 1\nTra queste cellule dominano i globuli rossi. | 2\nOgni globulo rosso contiene una proteina chiamata emoglobina. | 3\nL'emoglobina ha un gruppo eme che lega il ferro. | 4\nQuesto ferro reagisce con l'ossigeno per diventare rosso. | 5\nQuindi il sangue è rosso proprio per questo scambio. | 6\n",
+"dif_frasi1": []
+},
+"Perché le arterie si intasano?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: Le arterie si intasano perché la loro parete si ispessisce e si indurisce, restringendo progressivamente il passaggio del sangue.\n\n1. La parete delle arterie si ispessisce e diventa dura (aterosclerosi) [4]\n2. Questo ispessimento porta a una riduzione stabile del diametro dell'arteria [9]\n3. Il restringimento riduce la capacità del vaso di aumentare il flusso quando serve [9]\n4. Il sangue non circola più abbastanza bene, causando un'intasamento funzionale dell'arteria [8]\n",
+"frasi1": "Le arterie si intasano perché la loro parete si ispessisce e si indurisce. | 4\nQuesto ispessimento porta a una riduzione stabile del diametro dell'arteria. | 9\nIl restringimento riduce la capacità del vaso di aumentare il flusso quando serve. | 9\nIl sangue non circola più abbastanza bene, causando un'intasamento funzionale dell'arteria. | 8\nQuando il sovvertimento della struttura è estremo, si forma un aneurisma. | 10\nLa parete indurita rende il flusso incapace di aumentare adeguatamente. | 9\nInfine, l'ispessimento progressivo restringe il passaggio del sangue. | 10\n",
+"dif_frasi1": []
+},
+"Perché le ossa diventano fragili con l'età?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: Le ossa diventano fragili perché, con l'età, la massa ossea si riduce e le ossa si indeboliscono.\n\n1. Con l'avanzare dell'età, il corpo perde normalmente la massa ossea. [6]\n2. Questa perdita rende le ossa meno dense e più porose. [1]\n3. L'indebolimento delle ossa fa sì che si fratturino anche con piccoli urti. [2]\n4. La frattura rende l'osso fragile e soggetto a rotture future. [3]\n",
+"frasi1": "Con l'avanzare dell'età, il corpo perde normalmente la massa ossea. | 6\nQuesta perdita rende le ossa meno dense e più porose. | 1\nL'indebolimento delle ossa fa sì che si fratturino anche con piccoli urti. | 2\nLa frattura rende l'osso fragile e soggetto a rotture future. | 3\nLe ossa diventano fragili perché, con l'età, la massa ossea si riduce. | 1\nE questo indebolimento rende le ossa vulnerabili anche a lievi traumi. | 2\nIn definitiva, la fragilità ossea è la conseguenza diretta della perdita di massa. | 1\n",
+"dif_frasi1": []
+},
+"Perché i denti si cariano?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: I denti si cariano perché i batteri normali diventano dannosi quando producono acidi che distruggono lo smalto e poi la dentina.\n\n1. I batteri normalmente presenti nella bocca iniziano a causare danni quando le condizioni del cavo orale cambiano. [5]\n2. Questi batteri producono acidi che reagiscono con il minerale del dente, facendolo disgregare. [8]\n3. Quando l'acido dissolve lo smalto, i batteri penetrano nella dentina sottostante. [6]\n4. La dentina contiene canali microscopici che permettono ai batteri di raggiungere la polpa interna. [6]\n5. L'infiammazione nella polpa provoca il dolore caratteristico della carie avanzata. [2]\n",
+"frasi1": "Perché i denti si cariano? | 0\nI batteri normali diventano dannosi quando le condizioni del cavo orale cambiano. | 1\nQuesti microrganismi producono acidi che reagiscono con il minerale del dente. | 2\nGli acidi disgregano lo smalto, permettendo ai batteri di penetrare nella dentina. | 3\nLa dentina è attraversata da canali microscopici che facilitano l'accesso alla polpa. | 4\nL'infiammazione nella polpa provoca il dolore caratteristico della carie avanzata. | 5\nIn sintesi, i denti si cariano perché i batteri distruggono lo smalto e poi la dentina. | 6\n",
+"dif_frasi1": []
+},
+"Perché il latte fa male a chi è intollerante al lattosio?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: Il latte fa male perché il corpo non riesce a digerire il suo zucchero principale, il lattosio.\n\n1. Il corpo non produce abbastanza enzima (lattasi) necessario per digerire il lattosio presente nel latte. [4]\n2. Senza questo enzima, il lattosio non viene scomposto correttamente e rimane intatto nell'intestino. [2]\n3. Il lattosio non digerito attira acqua e irrita le pareti intestinali, causando gonfiore e diarrea. [3]\n",
+"frasi1": "Perché il latte fa male a chi è intollerante al lattosio? | 0\nIl corpo non produce abbastanza lattasi per digerire il lattosio presente nel latte. | 4\nSenza questo enzima, il lattosio non viene idrolizzato in glucosio e galattosio. | 3\nIl disaccaride rimane intatto nell'intestino e non viene scomposto correttamente. | 2\nIl lattosio non digerito attira acqua e irrita le pareti intestinali. | 3\nQuesta reazione provoca sintomi clinici come gonfiore e diarrea. | 4\nIl latte fa male perché il corpo non riesce a digerire il suo zucchero principale. | 2\n",
+"dif_frasi1": []
+},
+"Perché le punture di zanzara prudono?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: Le punture di zanzara pruriscono perché la saliva iniettata provoca una reazione allergica nella pelle.\n\n1. La zanzara perfora la pelle dell'ospite per prelevare sangue, utilizzando gli stiletti boccali. [8]\n2. Per fare questo pasto velocemente, la zanzara inietta nella ferita una saliva contenente proteine. [9]\n3. Queste proteine presenti nella saliva agiscono come un veleno che irrita la pelle. [2]\n4. L'irritazione cutanea causata dalla saliva si manifesta come una reazione allergica. [10]\n5. Questa reazione allergica provoca il prurito che si avverte dopo la puntura. [10]\n",
+"frasi1": "Perché le punture di zanzara fanno prudere? | 0\nLa femmina perfora la pelle usando gli stiletti boccali. | 8\nInietta subito nella ferita una saliva ricca di proteine. | 9\nQueste proteine irritano la pelle creando una reazione allergica. | 10\nLa reazione allergica si manifesta come una forte irritazione. | 10\nQuesta irritazione cutanea provoca esattamente il prurito che si avverte. | 10\nLa saliva è quindi la causa diretta del prurito dopo la puntura. | 10\n",
+"dif_frasi1": []
+},
+"Perché le vespe pungono?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: Le vespe pungono solo per difendersi quando si sentono minacciate.\n\n1. Le vespe sono insetti sociali che vivono in gruppi con ruoli diversi, dove le operaie e le regine collaborano per la sopravvivenza della colonia. [3]\n2. In questo gruppo, le femmine possiedono uno strumento specifico chiamato aculeo velenoso, creato dall'evoluzione per proteggere la colonia. [6]\n3. Questo aculeo viene utilizzato esclusivamente come ultima risorsa quando la vespe si sente attaccata o in pericolo. [6]\n4. La puntura è quindi una reazione di difesa immediata per scacciare l'aggressore o difendere il nido. [6]\n",
+"frasi1": "Le vespe vivono in gruppi con ruoli diversi per sopravvivere insieme.\nLe femmine di questo gruppo possiedono uno strumento specifico chiamato aculeo velenoso.\nQuesto aculeo è creato dall'evoluzione esclusivamente per proteggere la colonia.\nViene utilizzato solo come ultima risorsa quando la vespe si sente attaccata.\nLa puntura è quindi una reazione immediata per scacciare l'aggressore.\nLe vespe pungono solo per difendersi quando si sentono minacciate. | 6\n",
+"dif_frasi1": [
+"le frasi sono 1, devono essere 6-8"
+],
+"frasi2": "Le vespe vivono in gruppi con ruoli diversi per sopravvivere insieme. | 1\nLe femmine di questo gruppo possiedono uno strumento specifico chiamato aculeo velenoso. | 2\nQuesto aculeo è creato dall'evoluzione esclusivamente per proteggere la colonia. | 3\nViene utilizzato solo come ultima risorsa quando la vespe si sente attaccata. | 6\nLa puntura è quindi una reazione immediata per scacciare l'aggressore. | 6\nLe vespe pungono solo per difendersi quando si sentono minacciate. | 6\n",
+"dif_frasi2": []
+},
+"Come fanno le formiche a trovare la strada?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: Le formiche trovano la strada migliore seguendo una catena di cause che parte dalla loro ricerca di cibo e termina con l'uso delle tracce olfattive.\n\n1. Le formiche cercano il cibo e seguono i percorsi migliori perché più formiche li percorrono, creando un metodo graduale che guida il gruppo verso la via migliore. [4]\n2. Durante il percorso, le formiche in prima fila rilasciano tracce di feromoni che permettono alle altre di seguire la strada. [8]\n3. Queste tracce olfattive lasciate dai feromoni fungono da guida per le formiche che seguono il gruppo. [8]\n4. Grazie alle tracce olfattive lasciate dal gruppo, le formiche riescono a trovare quasi sempre la via del ritorno. [7]\n",
+"frasi1": "Le formiche cercano il cibo e scelgono i percorsi migliori. | 4\nPiù formiche percorrono una strada, più diventa il percorso ideale. | 4\nIn prima fila, le operaie rilasciano tracce di feromoni. | 8\nQueste tracce olfattive guidano il resto del gruppo lungo la via. | 8\nGrazie a queste tracce, le formiche trovano quasi sempre il ritorno. | 7\nIn questo modo, il gruppo intero individua sempre la strada migliore. | 6\nCosì, le formiche trovano la strada migliore grazie alle tracce olfattive. | 7\n",
+"dif_frasi1": []
+},
+"Come fa il baco a produrre la seta?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: Il baco produce la seta perché mangia molto, cresce grande, crea un bozzolo e dentro di questo il suo corpo rilascia la fibra.\n\n1. Il baco mangia foglie di gelso giorno e notte senza fermarsi, così cresce molto velocemente. [3]\n2. Quando è cresciuto, il baco crea un bozzolo avvolgendosi su se stesso per proteggersi. [7]\n3. Dentro il corpo del baco ci sono due ghiandole speciali che contengono la materia per la seta. [2]\n4. Quando il baco muore dentro il bozzolo, le ghiandole rilasciano la fibra che forma la seta. [1]\n",
+"frasi1": "Il baco mangia foglie di gelso giorno e notte senza fermarsi. | 3\nCosì cresce molto velocemente fino a diventare grande. | 3\nQuando è cresciuto, il baco crea un bozzolo avvolgendosi su se stesso. | 7\nDentro il corpo ci sono due ghiandole speciali che contengono la materia. | 2\nQuando il baco muore dentro il bozzolo, le ghiandole rilasciano la fibra. | 1\nQuesta fibra si trasforma in seta per formare il prezioso bozzolo. | 7\n",
+"dif_frasi1": []
+},
+"Come fa il bruco a diventare farfalla?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: Il bruco diventa farfalla perché cresce, si trasforma in pupa e poi esce dall'involo.\n\n1. Il bruco nasce dall'uovo e mangia foglie con le mandibole [8].\n2. Il suo corpo cresce troppo per la vecchia pelle, quindi deve cambiare rivestimento diverse volte [9].\n3. Dopo le mute, il bruco si trasforma in una pupa dove il corpo si riorganizza [10].\n4. Quando la pelle della pupa si rompe, la farfalla esce e si allarga le ali [10].\n",
+"frasi1": "Il bruco nasce dall'uovo e mangia foglie con le robuste mandibole. | 8\nIl suo corpo cresce troppo per la vecchia pelle, quindi deve mutare rivestimento diverse volte. | 9\nDopo le mute, il bruco si trasforma in una pupa dove il corpo si riorganizza internamente. | 10\nQuando la pelle della pupa si lacera, fuoriesce faticosamente la farfalla. | 10\nLa farfalla dispiega le ali e prende il volo. | 10\nCosì il bruco diventa farfalla perché cresce, si trasforma e esce dall'involo. | 10\n",
+"dif_frasi1": []
+},
+"Come fanno le termiti a digerire il legno?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: Le termiti digeriscono il legno grazie a microrganismi simbionti che loro stessi si passano.\n1. Le termiti frantumano il legno con le loro mandibole per nutrirsi. [4]\n2. L'alimento viene distribuito tra gli individui della colonia tramite il rigurgito o la trofallassi. [4]\n3. Durante la trofallassi, le termiti si passano anche i protozoi e i batteri simbionti. [5]\n4. Questi microrganismi simbionti permettono alle termiti di digerire il legno. [5]\n",
+"frasi1": "Le termiti hanno mandibole robuste per frantumare il legno. | 4\nL'alimento viene poi distribuito tra tutti gli individui della colonia. | 4\nDurante la trofallassi si passano anche i protozoi e i batteri simbionti. | 5\nQuesti microrganismi simbionti permettono alle termiti di digerire il legno. | 5\nGrazie a loro, le termiti trasformano il legno in nutrienti per il terreno. | 3\nIn questo modo, la distruzione del legno assicura la fertilità del suolo. | 3\nLe termiti digeriscono il legno proprio grazie a questi microrganismi simbionti. | 5\n",
+"dif_frasi1": []
+},
+"Perché il pesce palla si gonfia?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: Il pesce palla si gonfia per difendersi dai predatori.\n\n1. Il pesce ha spine sottili e nascoste che emergono solo quando si gonfia a palla. [2]\n2. Questo gonfiore è una reazione di difesa per proteggersi. [2]\n3. La maggior parte dei pesci palla è velenosa e molto pericolosa. [3]\n4. Il pesce si gonfia per rendere difficile essere catturato o mangiato. [2]\n",
+"frasi1": "Perché il pesce palla si gonfia quando si sente minacciato? | 0\nLe sue spine sottili e nascoste emergono solo quando si gonfia a palla. | 2\nQuesto gonfiore è una reazione di difesa per proteggersi dai predatori. | 2\nLa maggior parte dei pesci palla è velenosa e molto pericolosa. | 3\nIl pesce si gonfia per rendere difficile essere catturato o mangiato. | 2\nIn questo modo diventa un bersaglio difficile e quasi impossibile da afferrare. | 2\nQuindi il gonfiore serve proprio a difendersi efficacemente. | 2\n",
+"dif_frasi1": []
+},
+"Come fa il pesce arciere a catturare gli insetti?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: Il pesce arciere cattura gli insetti sparando un potente getto d'acqua dalla bocca.\n1. Questi pesci sono molto voraci e si nutrono solo di cibo vivo o fresco. [4]\n2. Per questo motivo, cacciano insetti che si posano inconsapevolmente su foglie o rami vicino alla superficie dell'acqua. [5]\n3. Per colpire questi insetti, il pesce emette un violento getto d'acqua dalla bocca. [5]\n4. Questa tecnica di caccia violenta è così caratteristica che ha dato il nome greco \"toxotes\", che significa arciere. [3]\n5. Di conseguenza, la famiglia di pesci prende il nome scientifico di Toxotidae, ovvero Pesci arcieri. [1]\n",
+"frasi1": "Perché il pesce arciere cattura gli insetti? | 0\nQuesti pesci sono molto voraci e si nutrono solo di cibo vivo. | 4\nCacciano insetti che si posano inconsapevolmente su foglie o rami. | 5\nPer colpirli, emettono un violento getto d'acqua dalla bocca. | 5\nQuesta tecnica così violenta ha dato il nome greco toxotes. | 3\nDi conseguenza la famiglia prende il nome scientifico di Toxotidae. | 1\nIl pesce arciere cattura gli insetti sparando acqua dalla bocca. | 5\n",
+"dif_frasi1": []
+},
+"Perché il pesce pagliaccio vive negli anemoni?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: Il pesce pagliaccio vive con gli anemoni perché ha bisogno della loro protezione per difendersi dalle punture di coda.\n\n1. Gli anemoni hanno tentacoli velenosi che pungono i pesci che si avvicinano. [5]\n2. Il pesce pagliaccio ha sviluppato una protezione naturale che gli permette di resistere a queste punture. [7]\n3. Questa protezione è un esempio di una relazione di simbiosi mutualistica, dove entrambi i pesci e gli anemoni si aiutano a vicenda. [5]\n4. Gli anemoni offrono un riparo sicuro grazie ai loro veleni, che il pesce pagliaccio non può subire. [5]\n5. Vivendo insieme, il pesce pagliaccio trova così un luogo sicuro dove non viene attaccato. [5]\n",
+"frasi1": "Perché il pesce pagliaccio vive con gli anemoni? | 0\nGli anemoni hanno tentacoli velenosi che pungono chiunque si avvicini. | 5\nIl pesce pagliaccio ha sviluppato una protezione naturale contro queste punture. | 7\nQuesta resistenza è un esempio di simbiosi mutualistica dove entrambi si aiutano. | 5\nGli anemoni offrono così un riparo sicuro grazie ai loro veleni. | 5\nVivendo insieme, il pesce trova un luogo dove non viene attaccato. | 5\nIn questo modo il pesce pagliaccio vive protetto dalle punture degli anemoni. | 5\n",
+"dif_frasi1": []
+},
+"Come fanno i pesci a respirare sott'acqua?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: I pesci respirano sott'acqua perché hanno le branchie, gli organi specializzati per estrarre l'ossigeno dall'acqua.\n\n1. I pesci respirano attraverso le branchie perché sono organismi acquatici vertebrati dotati di questo organo specifico per la respirazione. [5]\n2. L'acqua entra nella branchia dalla bocca del pesce. [2]\n3. Il pesce fa passare l'acqua assunta attraverso le branchie. [7]\n4. Durante il passaggio dell'acqua attraverso le branchie, il pesce assorbe l'ossigeno e scarta l'anidride carbonica. [7]\n",
+"frasi1": "I pesci respirano sott'acqua grazie alle loro branchie specializzate. | 5\nL'acqua entra direttamente dalla bocca del piccolo. | 2\nVi viene poi fatta passare attraverso le branchie. | 7\nIn questo passaggio il pesce prende l'ossigeno. | 7\nE espelle l'anidride carbonica fuori. | 6\nCosì respira perfettamente l'ossigeno dell'acqua. | 7\n",
+"dif_frasi1": [
+"frase telegrafica, falla intera e naturale: \"E espelle l'anidride carbonica fuori.\"",
+"frase telegrafica, falla intera e naturale: \"Così respira perfettamente l'ossigeno dell'acqua.\"",
+"il testo sembra una lista di appunti: scrivi frasi parlate, legate fra loro"
+],
+"frasi2": "I pesci respirano sott'acqua grazie alle loro branchie specializzate. | 5\nL'acqua entra direttamente dalla bocca del piccolo. | 2\nVi viene poi fatta passare attraverso le branchie. | 7\nIn questo passaggio il pesce prende l'ossigeno. | 7\nE espelle l'anidride carbonica fuori. | 6\nCosì respira perfettamente l'ossigeno dell'acqua. | 7\n",
+"dif_frasi2": [
+"frase telegrafica, falla intera e naturale: \"E espelle l'anidride carbonica fuori.\"",
+"frase telegrafica, falla intera e naturale: \"Così respira perfettamente l'ossigeno dell'acqua.\"",
+"il testo sembra una lista di appunti: scrivi frasi parlate, legate fra loro"
+]
+},
+"Come fa la balena a filtrare il cibo?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: Le balene filtrano il cibo usando speciali bocche chiamate fanoni che agiscono come una griglia per catturare il krill.\n\n1. Le antiche balene avevano i denti invece dei fanoni, ereditati dai loro antenati. [4]\n2. Nel tempo, si è evoluta una specie intermedia (Aetiocetus) che ha iniziato a passare dai denti ai fanoni. [5]\n3. Questa evoluzione è avvenuta perché i primi antenati vivevano in un ambiente ricco di zooplancton. [3]\n4. I fanoni si sono sviluppati come un sistema per filtrare e mangiare grandi quantità di zooplancton. [2]\n",
+"frasi1": "Le antiche balene avevano i denti invece dei fanoni. | 4\nNel tempo si è evoluta una specie intermedia. | 5\nQuesta specie ha iniziato a passare dai denti ai fanoni. | 5\nI primi antenati vivevano in un ambiente ricco di zooplancton. | 3\nI fanoni si sono sviluppati come un sistema per filtrare. | 2\nLe balene ingeriscono grandi quantità di krill per nutrirsi. | 2\n",
+"dif_frasi1": []
+},
+"Come fa il capodoglio a scendere così in profondità?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: Il capodoglio scende in profondità perché il suo corpo è pieno di una sostanza chiamata spermaceto che è molto più leggera dell'acqua.\n\n1. Il capodoglio ha una grande quantità di spermaceti nel suo cervello, una sostanza grassa che è meno densa dell'acqua circostante. [4]\n2. Questa sostanza leggera crea una spinta verso il basso che aiuta il capodoglio a scendere senza dover fare molto sforzo. [5]\n3. La forma del corpo e la testa grande del capodoglio permettono a questa spinta di funzionare correttamente in modo efficiente. [2]\n4. Grazie a queste caratteristiche fisiche, il capodoglio può immergersi in profondità molto più di altri mammiferi marini. [7]\n",
+"frasi1": "Perché il capodoglio scende così in profondità? | 0\nIl suo corpo è pieno di una sostanza chiamata spermaceti. | 1\nQuesta sostanza è molto più leggera dell'acqua circostante. | 2\nL'innalzamento della densità specifica genera una spinta verso il basso. | 3\nGrazie a questa spinta il capodoglio inabissarsi senza sforzo. | 4\nOra solamente le forze idrodinamiche mantengono il capodoglio in profondità. | 5\nCosì il capodoglio scende in profondità perché il suo corpo è pieno di spermaceti. | 6\n",
+"dif_frasi1": []
+},
+"Perché le tartarughe marine tornano sulla spiaggia?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: Le tartarughe marine tornano sulla spiaggia perché le loro piccole, appena nate, imparano a riconoscere il luogo di nascita.\n\n1. Le piccole tartarughe nate dal guscio imparano subito a riconoscere il luogo dove sono state deposte, memorizzando le caratteristiche magnetiche e ambientali del nido. [7]\n2. Questo processo di apprendimento è fondamentale perché permette loro di orientarsi correttamente verso la loro zona di origine una volta cresciute. [7]\n3. Tuttavia, l'uso di cellulari vicino ai nidi può disturbare questa percezione, creando un problema che potrebbe farle non tornare al posto giusto. [8]\n4. Nonostante questo rischio, le tartarughe adulte, dopo aver trascorso la maggior parte della vita in mare, seguono questa memoria per tornare alla spiaggia. [6]\n",
+"frasi1": "Le piccole tartarughe nate dal guscio imparano subito a riconoscere il luogo dove sono state deposte. | 7\nMemorizzano le coordinate geomagnetiche del nido e altre caratteristiche ambientali. | 8\nQuesto imprinting della zona di origine permette loro di orientarsi correttamente in futuro. | 10\nTuttavia, i cellulari vicino al nido potrebbero disturbare questa percezione magnetica. | 8\nLe tartarughe adulte trascorrono la maggior parte della vita in mare profondo. | 6\nMa tornano alla spiaggia seguendo la memoria acquisita durante l'infanzia. | 6\nTornano sulla spiaggia perché imparano a riconoscere il luogo di nascita. | 10\n",
+"dif_frasi1": [
+"frase troppo lunga (16 parole): \"Le piccole tartarughe nate dal guscio imparano subito a riconoscere il luogo dove sono state deposte.\""
+],
+"frasi2": "Le piccole tartarughe appena nate imparano a riconoscere il luogo di nascita. | 7\nMemorizzano così le coordinate magnetiche e le caratteristiche ambientali del nido. | 10\nQuesto processo di imprinting è fondamentale per orientarsi in futuro. | 10\nTuttavia, i cellulari vicino ai nidi potrebbero disturbare questa percezione. | 10\nLe tartarughe trascorrono la maggior parte della vita in mare profondo. | 10\nMa tornano alla spiaggia seguendo la memoria acquisita durante l'infanzia. | 10\nTornano sulla spiaggia perché imparano a riconoscere il luogo di nascita. | 10\n",
+"dif_frasi2": []
+},
+"Perché i serpenti cambiano pelle?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: I serpenti cambiano pelle per crescere.\n\n1. I serpenti devono crescere perché la loro pelle attuale diventa troppo stretta per il loro corpo in espansione. [7]\n2. Quando la pelle diventa troppo stretta, il serpente non può più espandersi e deve liberarsi della vecchia pelle. [7]\n3. Per liberarsi, il serpente strofina la testa contro oggetti duri come rocce o legno per creare una scollatura nella pelle. [9]\n4. Una volta creata la scollatura, il serpente si strappa via la vecchia pelle, che rimane spesso attaccata agli occhi. [10]\n5. Con la vecchia pelle rimossa, il serpente può continuare a crescere e mantenere la vista chiara. [10]\n",
+"frasi1": "Perché i serpenti cambiano pelle? | 0\nLa loro pelle attuale diventa troppo stretta per il corpo in espansione. | 7\nQuando la pelle è troppo stretta, il serpente deve liberarsi della vecchia pelle. | 12\nPer liberarsi, il serpente strofina la testa contro rocce o legno duri. | 12\nUna volta creata la scollatura, il serpente si strappa via la vecchia pelle. | 12\nLa pelle rimossa permette al serpente di continuare a crescere e mantenere la vista chiara. | 15\nQuindi i serpenti cambiano pelle per crescere. | 7\n",
+"dif_frasi1": []
+},
+"Perché la lucertola perde la coda?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: La lucertola perde la coda per difendersi dai predatori.\n\n1. Un predatore afferra la coda della lucertola. [8]\n2. La lucertola si auto-mutila per staccare quella parte del corpo. [1]\n3. La coda si stacca immediatamente o dopo qualche ora/giorno. [3]\n4. La lucertola riesce a scappare dal predatore. [8]\n",
+"frasi1": "Un predatore afferra la coda della lucertola. | 1\nPraticano l'autotomia le lucertole con la coda. | 2\nL'autotomia immediata si verifica quando l'arto si distacca subito. | 3\nLa lucertola si auto-mutila per staccare quella parte del corpo. | 1\nLa coda si stacca immediatamente o dopo qualche ora o giorno. | 4\nLa lucertola riesce a scappare dal predatore. | 8\nLa lucertola perde la coda per difendersi dai predatori. | 8\n",
+"dif_frasi1": []
+},
+"Come fa il pavone a fare colpo?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: Il pavone fa colpo perché la sua coda colorata lo rende unico e attraente.\n1. Il maschio ha una coda con piume blu elettrico e riflessi metallici [4].\n2. Questa coda è così bella che lo fa sembrare un essere magico o divino [6].\n3. La sua bellezza estrema attira immediatamente l'attenzione di tutti gli altri [10].\n4. Per questo motivo, quando si vede un pavone con la coda aperta, tutti si fermano a guardarlo [3].\n",
+"frasi1": "Perché il pavone fa colpo? | 0\nIl maschio ha una coda con piume blu elettrico e riflessi metallici. | 4\nQuesta coda è così bella che lo fa sembrare un essere magico o divino. | 6\nLa sua bellezza estrema attira immediatamente l'attenzione di tutti gli altri. | 10\nPer questo motivo, quando si vede un pavone con la coda aperta, tutti si fermano a guardarlo. | 3\nIl risultato è che il pavone diventa il centro dell'attenzione per la sua unicità. | 1\nIn definitiva, il pavone fa colpo perché la sua coda colorata lo rende unico e attraente. | 10\n",
+"dif_frasi1": []
+},
+"Come fa il falco pellegrino a raggiungere quella velocità?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: Il falco pellegrino raggiunge velocità enormi grazie a una combinazione di corpo leggero, ali adatte al volo veloce e una tecnica di attacco specifica.\n\n1. Il falco ha un corpo leggero e un peso ridotto (dai 439 ai 750 grammi) che gli permette di accelerare molto velocemente. [4]\n2. Le sue penne del capo sono scure e simili a un cappuccio nero, un adattamento che aiuta a identificarlo e probabilmente a volare in modo silenzioso e agile. [2]\n3. Questo uccello è specializzato per volare a velocità molto elevate, con una velocità critica che supera i 360 chilometri all'ora. [8]\n4. Quando si lancia dall'alto, come da un campanile, può raggiungere velocità fino a 324 chilometri all'ora. [7]\n5. Alla fine, usa una tecnica chiamata \"stoccata\" con gli artigli per colpire la preda, permettendole di cadere e essere uccisa dal becco. [10]\n",
+"frasi1": "Il falco pellegrino è famoso per le sue incredibili velocità. | 3\nIl suo corpo leggero, con peso tra 439 e 750 grammi, aiuta a accelerare. | 4\nLe penne scure del capo ricordano un cappuccio nero dei pellegrini. | 2\nQuesto uccello supera una velocità critica di 368 chilometri all'ora. | 8\nDall'alto, come da un campanile, può arrivare a 324 chilometri all'ora. | 7\nUsa una stoccata con gli artigli per colpire la preda. | 10\nInfine, la preda cade e viene uccisa dal potente becco. | 10\n",
+"dif_frasi1": []
+},
+"Perché il cammello ha le gobbe?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: Il cammello ha le gobbe perché sono sacchi di grasso che gli servono per sopravvivere alla fame.\n1. Il cammello è un animale che vive nel deserto dove spesso manca il cibo. [5]\n2. In questi periodi di scarsità, il grasso nelle gobbe diventa una riserva energetica fondamentale. [6]\n3. Questo grasso permette all'animale di resistere senza bere per lunghi periodi. [2]\n4. Senza questa riserva, il cammello non potrebbe sopravvivere alle lunghe siccità. [1]\n",
+"frasi1": "Il cammello vive nel deserto dove spesso manca il cibo. | 5\nIn questi periodi di scarsità, il grasso nelle gobbe diventa una riserva energetica fondamentale. | 6\nQuesto grasso permette all'animale di resistere senza bere per lunghi periodi. | 2\nSenza questa riserva, il cammello non potrebbe sopravvivere alle lunghe siccità. | 1\nLe gobbe conferiscono a questi animali la loro proverbiale capacità di resistere senza bere. | 2\nIl cammello ha le gobbe perché sono sacchi di grasso che gli servono per sopravvivere alla fame. | 6\n",
+"dif_frasi1": []
+},
+"Perché gli orsi vanno in letargo?": {
+"tipo": "vera",
+"catena2": "Gli orsi vanno in letargo per sopravvivere all'inverno quando il cibo è scarso.\n\n1. Gli orsi vivono in regioni fredde dove in inverno il cibo manca e non possono trovare abbastanza da mangiare. [3]\n2. Per non morire di fame, questi animali riducono le proprie funzioni vitali e si mettono in uno stato di riposo profondo. [2]\n3. Durante questo riposo, la temperatura del loro corpo si abbassa per risparmiare energia e non scaldarsi troppo. [5]\n4. Questa combinazione di freddo esterno, scarsità di cibo e corpo freddo permette loro di sopravvivere senza mangiare per mesi. [1]\n",
+"frasi1": "Gli orsi vanno in letargo per sopravvivere all'inverno quando il cibo è scarso. | 0\nVivono in regioni fredde dove in inverno il cibo manca e non possono trovare abbastanza da mangiare. | 3\nPer non morire di fame, questi animali riducono le proprie funzioni vitali e si mettono in uno stato di riposo profondo. | 2\nDurante questo riposo, la temperatura del loro corpo si abbassa per risparmiare energia e non scaldarsi troppo. | 5\nQuesta combinazione di freddo esterno, scarsità di cibo e corpo freddo permette loro di sopravvivere senza mangiare per mesi. | 1\nIn questo modo riescono a passare l'inverno in uno stato di quiescenza. | 3\nCosì l'orso sopravvive all'inverno senza dover cercare cibo. | 1\n",
+"dif_frasi1": [
+"frase troppo lunga (21 parole): \"Per non morire di fame, questi animali riducono le proprie funzioni vitali e si mettono in uno stato di riposo profondo.\""
+],
+"frasi2": "Gli orsi vanno in letargo per sopravvivere all'inverno quando il cibo è scarso. | 0\nIn inverno le regioni fredde privano gli orsi di cibo sufficiente per nutrirsi. | 3\nPer non morire di fame riducono le proprie funzioni vitali e si mettono in letargo. | 2\nDurante la fase letargica la temperatura corporea dell'animale si abbassa notevolmente. | 5\nLa temperatura scende fino a pochi gradi sopra lo zero per risparmiare energia. | 1\nQuesta combinazione di freddo esterno e corpo freddo permette loro di sopravvivere senza mangiare. | 1\nCosì l'orso sopravvive all'inverno senza dover cercare cibo. | 1\n",
+"dif_frasi2": []
+},
+"Perché le puzzole puzzano?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: Le puzzole puzzano perché usano un liquido speciale per marcare il loro territorio.\n1. La puzzola è un animale che vive in Europa e ha un comportamento territoriale. [1]\n2. Questo animale produce un liquido specifico che non serve a difendersi ma a delimitare il suo spazio. [4]\n3. Quando l'animale si sente minacciato o vuole difendere il suo territorio, reagisce con rabbia. [5]\n4. Questa rabbia provoca l'espulsione del liquido odoroso che caratterizza il suo odore. [9]\n5. Di conseguenza, il liquido espulso crea l'odore forte e fastidioso che sentiamo. [10]\n",
+"frasi1": "Perché le puzzole puzzano? | 0\nLa puzzola è un mammifero carnivoro che vive in tutta l'Europa. | 1\nQuesto animale ha un comportamento territoriale e non si difende con il suo odore. | 4\nQuando si sente minacciata, la puzzola reagisce con una rabbia improvvisa. | 5\nQuesta rabbia provoca l'espulsione di un liquido speciale dal suo corpo. | 9\nIl liquido espulso è proprio quello che crea l'odore forte e fastidioso. | 10\nIn realtà, la puzzola puzza solo per marcare il suo territorio. | 10\n",
+"dif_frasi1": []
+},
+"Perché i cani hanno un fiuto così fine?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: I cani hanno un fiuto così fine perché il loro cervello è specializzato per elaborare gli odori.\n\n1. Il cervello del cane ha una parte dedicata all'olfatto molto più grande di quella dell'uomo. [8]\n2. Questa parte del cervello è collegata a un sistema nervoso che raccoglie informazioni da tutto il corpo. [2]\n3. Il corpo del cane produce e rilascia continuamente sostanze odorose nell'ambiente. [9]\n4. Il sistema nervoso rileva queste sostanze e invia segnali rapidi al cervello. [9]\n5. Il cervello elabora i segnali e crea l'immagine dell'odore con grande precisione. [8]\n",
+"frasi1": "Perché i cani hanno un fiuto così fine? | 0\nIl loro cervello possiede una corteccia olfattiva molto più grande di quella umana. | 8\nQuesta struttura elabora i segnali che arrivano dal sistema nervoso del cane. | 10\nIl corpo emette continuamente sostanze volatili che il fiuto raccoglie. | 9\nIl cervello traduce queste informazioni in un'immagine olfattiva precisa. | 8\nGrazie a questa specializzazione, i cani percepiscono gli odori con estrema nitidezza. | 12\nIn sintesi, il fiuto fine è dovuto alla specializzazione del cervello per l'olfatto. | 15\n",
+"dif_frasi1": []
+},
+"Come fa l'ornitorinco a trovare le prede?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: L'ornitorinco trova le prede usando il suo muso sensibile e un senso speciale che gli permette di sentire l'elettricità dei pesci.\n\n1. L'ornitorinco ha un becco molto sensibile che gli permette di cacciare senza usare la vista. [9]\n2. Questo becco gli consente di scavare nel fiume o di catturare i pesci nuotando. [8]\n3. Inoltre, possiede un senso raro chiamato elettrolocazione che gli permette di rilevare l'elettricità del corpo delle prede. [10]\n4. Grazie a questa capacità, sa esattamente dove si trovano i pesci anche con gli occhi chiusi. [6]\n5. Di conseguenza, riesce a trovare e mangiare i suoi cibi (vermi, larve, gamberi) mentre nuota. [8]\n",
+"frasi1": "L'ornitorinco è un mammifero che nuota con gli occhi chiusi. | 6\nTiene gli occhi chiusi per affidarsi solo agli altri sensi. | 6\nIl suo becco molto sensibile gli permette di cacciare senza la vista. | 9\nScava nel letto del fiume per trovare vermi e larve. | 8\nCattura anche pesci rilevando la loro elettricità corporea. | 10\nQuesto senso raro chiamato elettrolocazione gli aiuta a localizzare le prede. | 10\nCosì trova facilmente i suoi cibi mentre nuota. | 8\n",
+"dif_frasi1": []
+},
+"Perché il canguro ha il marsupio?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: Il marsupio serve a proteggere i piccoli mentre si sviluppano lentamente all'interno della madre.\n\n1. I canguri partoriscono piccoli che pesano pochissimo e sono molto immaturi. [9]\n2. Questi piccoli nascono troppo piccoli per sopravvivere subito fuori dalla madre. [9]\n3. La madre ha bisogno di un posto sicuro per farli crescere prima che siano pronti a vivere da soli. [7]\n4. Il marsupio è una tasca speciale sul corpo della femmina che funge da incubatore. [7]\n5. Questo sistema permette ai cuccioli di svilupparsi gradualmente senza morire se nascono troppo piccoli. [8]\n",
+"frasi1": "Perché il marsupio serve ai piccoli canguri? | 9\nQuando nasce il piccolo pesa solo un grammo ed è lungo due centimetri. | 9\nÈ troppo immaturo per sopravvivere subito fuori dalla madre. | 9\nLa femmina ha bisogno di un posto sicuro per farli crescere. | 7\nIl marsupio è una tasca speciale che funge da incubatore. | 7\nQuesto sistema permette ai cuccioli di svilupparsi gradualmente senza morire. | 8\nIl marsupio protegge i piccoli mentre si sviluppano lentamente. | 7\n",
+"dif_frasi1": []
+},
+"Come fa la venere acchiappamosche a chiudersi?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: La venere acchiappamosche si chiude perché le sue foglie hanno una forma speciale che le fa sembrare una bocca pronta a catturare.\n\n1. La pianta ha foglie che ricordano una bocca piena di denti affilati. [2]\n2. Questa forma particolare permette alla pianta di muoversi molto velocemente. [2]\n3. Grazie a questi movimenti rapidi, la pianta riesce a chiudere le foglie. [2]\n4. Quando si chiude, la pianta ha preso la preda. [2]\n",
+"frasi1": "La venere acchiappamosche si chiude perché le sue foglie hanno una forma speciale. | 2\nGrazie alla forma delle foglie, che ricordano una bocca piena di denti acuminati, è col tempo divenuta la pianta carnivora per antonomasia. | 2\nQuesta capacità di compiere rapidi movimenti tigmonastici permette alla pianta di agire con grande velocità. | 2\nQuando le foglie si chiudono rapidamente, la pianta ha preso la preda. | 2\nLa venere acchiappamosche si chiude quindi perché la sua forma di foglie le fa sembrare una bocca pronta a catturare. | 2\n",
+"dif_frasi1": [
+"frase troppo lunga (22 parole): \"Grazie alla forma delle foglie, che ricordano una bocca piena di denti acuminati, è col tempo divenuta la pianta carnivora per antonomasia.\""
+],
+"frasi2": "La venere acchiappamosche si chiude perché le sue foglie hanno una forma speciale. | 2\nLe foglie ricordano una bocca piena di denti affilati. | 2\nQuesta forma particolare permette alla pianta di muoversi velocemente. | 2\nGrazie a questi rapidi movimenti, la pianta riesce a chiudere le foglie. | 2\nQuando si chiude, la pianta ha preso la preda. | 2\nLa venere acchiappamosche si chiude perché le foglie sembrano una bocca pronta a catturare. | 2\n",
+"dif_frasi2": []
+},
+"Perché le ortiche pungono?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: Le ortiche pungono perché i loro peli si rompono e rilasciano una sostanza che brucia.\n1. L'ortica ha dei peli sulla sua superficie. [1]\n2. Quando ci si tocca, questi peli si rompono. [2]\n3. La rottura dei peli fa uscire un liquido dentro. [2]\n4. Questo liquido irrita la pelle e fa bruciare. [2]\n",
+"frasi1": "Perché le ortiche pungono? | 0\nL'ortica comune è una pianta erbacea perenne. | 1\nPossiede peli che, quando si rompono, rilasciano un fluido. | 2\nQuesto fluido causa bruciore e prurito sulla pelle. | 2\nLa rottura dei peli fa uscire il liquido irritante. | 2\nL'esatta formulazione della sostanza chimica non è completamente studiata. | 5\nLe foglie sono alimento dei bruchi delle farfalle. | 7\nIn sintesi, le ortiche pungono perché i loro peli rilasciano una sostanza bruciante. | 8\n",
+"dif_frasi1": []
+},
+"Perché il vischio cresce sugli alberi?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: Il vischio cresce sugli alberi perché è una pianta che vive attaccandosi ai tronchi per nutrirsi.\n\n1. Il vischio ha bisogno di assorbire nutrienti dal terreno, ma non riesce a farlo da solo, quindi si attacca ai fusti degli alberi per prendere cibo. [2]\n2. Una volta attaccato al fusto, il vischio usa le radici specializzate per penetrare nei vasi dell'albero e assorbire l'acqua e i sali minerali. [2]\n3. Con l'acqua e i nutrienti assorbiti dall'albero, il vischio può crescere lungo il ramo e svilupparsi visibilmente. [3]\n4. Quando l'inverno arriva e le foglie dell'albero cadono, il vischio rimane visibile perché i rami nudi lo rendono più evidente. [3]\n",
+"frasi1": "Il vischio si attacca agli alberi per nutrirsi. | 2\nUsa radici speciali per assorbire acqua e sali dall'albero. | 2\nGrazie a questi nutrienti cresce lungo i rami nudi. | 3\nIn inverno appare chiaramente perché le foglie dell'albero sono cadute. | 3\nLa foglia verde mostra che produce anche la sua own energia. | 6\nQuindi vive attaccandosi per prendere cibo ma fa anche la fotosintesi. | 6\nIl vischio cresce sugli alberi perché è una pianta che vive attaccandosi ai tronchi per nutrirsi. | 7\n",
+"dif_frasi1": []
+},
+"Perché i fagioli arricchiscono il terreno?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: I fagioli arricchiscono il terreno perché trasformano l'azoto dell'aria in nutrienti utili per la pianta.\n1. I fagioli e altre piante simili hanno radici dove vive un batterio speciale. [1]\n2. Questo batterio ha la capacità di catturare l'azoto presente nell'aria. [2]\n3. Il batterio fissa quell'azoto e lo trasforma in una forma utile per la pianta. [2]\n4. La pianta usa questo azoto per crescere e poi lascia il terreno arricchito. [3]\n",
+"frasi1": "I fagioli e simili hanno radici dove vive un batterio speciale. | 1\nQuesto batterio è in grado di fissare l'azoto atmosferico. | 2\nRendendo così la loro presenza fondamentale per gli agro-ecosistemi. | 2\nIn agricoltura si usa proprio questa proprietà per concimare il terreno. | 3\nLe piante crescono grazie all'azoto trasformato e arricchiscono il suolo. | 3\nI fagioli arricchiscono il terreno trasformando l'azoto dell'aria in nutrienti. | 2\n",
+"dif_frasi1": []
+},
+"Come si forma il tartufo?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: Il tartufo si forma quando un fungo specifico cresce in simbiosi con le radici delle piante.\n\n1. Il tartufo è un fungo commestibile che vive in natura. [1]\n2. Questo fungo si lega alle radici delle piante formando una connessione speciale. [6]\n3. Questa connessione permette al fungo di vivere all'interno del terreno. [6]\n4. Quando le condizioni del terreno sono giuste, il fungo sviluppa le sue caratteristiche caratteristiche. [4]\n5. In questo modo si crea il tartufo bianco. [2]\n",
+"frasi1": "Il tartufo è un fungo commestibile che vive in natura. | 1\nQuesto fungo si lega alle radici delle piante formando una connessione speciale. | 6\nQuesta connessione permette al fungo di vivere all'interno del terreno. | 6\nQuando le condizioni del terreno sono giuste, il fungo sviluppa le sue caratteristiche. | 4\nIn questo modo si crea il tartufo bianco. | 2\nLa risposta è che il tartufo si forma in simbiosi con le radici. | 0\n",
+"dif_frasi1": []
+},
+"Perché la frutta matura?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: La frutta matura perché l'etilene, un gas naturale che si forma nella pianta, agisce come un acceleratore che trasforma i legami chimici semplici in reazioni che rilasciano calore e completano la crescita.\n\n1. La pianta produce naturalmente etilene durante la sua crescita per superare ostacoli, accumulandolo e stimolando la forza delle radici. [5]\n2. Questo gas etilene si comporta come un alchene reattivo che reagisce con il calore sviluppato, innescando processi di invecchiamento e maturazione. [1]\n3. L'accumulo esponenziale di etilene permette a tutti i frutti di maturare insieme, completando i processi metabolici anche dopo la raccolta. [7]\n4. Quando i frutti vengono raccolti acerbi, l'etilene liberato dai frutti già maturi o aggiunto artificialmente riattiva questi processi metabolici. [8]\n5. Di conseguenza, i frutti acerbi ricevono il segnale chimico necessario per trasformarsi completamente in frutti maturi. [9]\n",
+"frasi1": "Perché la frutta matura? | 0\nLa pianta produce etilene per superare ostacoli durante la crescita. | 5\nQuesto gas reagisce con calore, innescando processi di invecchiamento. | 1\nL'accumulo esponenziale fa maturare tutti i frutti insieme contemporaneamente. | 7\nSe raccolti acerbi, l'etilene dai frutti maturi li riattiva. | 8\nI frutti acerbi ricevono così il segnale per trasformarsi. | 9\nLa frutta matura perché l'etilene completa la sua crescita. | 1\n",
+"dif_frasi1": []
+},
+"Come nasce un'oasi?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: Un'oasi nasce quando si trova acqua in un deserto, permettendo la crescita di piante che creano un ambiente protetto per colture più alte e basse.\n\n1. Si trova una fonte d'acqua naturale in mezzo al deserto [1].\n2. Questa acqua permette di coltivare diverse piante come datteri e fichi [3].\n3. Le palme da datteri vengono piantate prima per dare ombra agli alberi più bassi [4].\n4. Gli alberi più bassi offrono a loro volta un ambiente adatto per verdure e cereali [5].\n5. Questo sistema protegge le piante dal sole, facendo sì che l'acqua si usi bene e si mantenga la vegetazione [6].\n",
+"frasi1": "Un'oasi nasce quando si trova acqua in mezzo al deserto. | 1\nQuesta risorsa permette di coltivare datteri, fichi e altre piante. | 3\nLe palme alte vengono piantate prima per dare ombra agli alberi più bassi. | 4\nQuesti ultimi creano un ambiente adatto per verdure e cereali. | 5\nIl sistema protegge le piante dal sole diretto e usa bene l'acqua. | 6\nIn questo modo la vegetazione si mantiene viva e prospera. | 6\nCosì l'oasi diventa un punto verde vitale nel cuore del deserto. | 1\n",
+"dif_frasi1": []
+},
+"Come si forma un delta di un fiume?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: Un delta si forma quando un fiume porta sedimenti in mare e questi si accumulano.\n1. Il fiume trasporta sedimenti grossolani verso il mare. [1]\n2. Quando il fiume incontra l'acqua del mare, la corrente rallenta. [1]\n3. L'acqua del mare è relativamente ferma e non spazza via i sedimenti. [1]\n4. I sedimenti si depositano e si accumulano formando una nuova terra. [1]\n5. Con il tempo, questi depositi creano una pianura chiamata delta. [4]\n",
+"frasi1": "Un delta si forma quando un fiume porta sedimenti in mare e questi si accumulano. | 0\nIl fiume trasporta sedimenti grossolani verso il mare. | 1\nQuando il fiume incontra l'acqua del mare, la corrente rallenta. | 1\nL'acqua del mare è relativamente ferma e non spazza via i sedimenti. | 1\nI sedimenti si depositano e si accumulano formando una nuova terra. | 1\nCon il tempo, questi depositi creano una pianura chiamata delta. | 4\nUn delta è un accumulo di sedimenti che si forma in un'area di foce. | 1\n",
+"dif_frasi1": [
+"frase troppo lunga (15 parole): \"Un delta si forma quando un fiume porta sedimenti in mare e questi si accumulano.\""
+],
+"frasi2": "Un delta si forma quando un fiume porta sedimenti in mare e questi si accumulano. | 0\nIl fiume trasporta sedimenti grossolani verso il mare. | 1\nQuando il fiume incontra l'acqua del mare, la corrente rallenta. | 1\nL'acqua del mare è relativamente ferma e non spazza via i sedimenti. | 1\nI sedimenti si depositano e si accumulano formando una nuova terra. | 1\nCon il tempo, questi depositi creano una pianura chiamata delta. | 4\nUn delta è un accumulo di sedimenti che si forma in un'area di foce. | 1\n",
+"dif_frasi2": [
+"frase troppo lunga (15 parole): \"Un delta si forma quando un fiume porta sedimenti in mare e questi si accumulano.\""
+]
+},
+"Come si forma un fiordo?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: Un fiordo si forma quando un ghiacciaio scolpisce una valle e poi si ritira, lasciando dietro di sé una morena che blocca l'acqua.\n\n1. Un ghiacciaio si espande e scolpisce una valle profonda nella costa. [1]\n2. Il ghiacciaio si ritira e lascia una morena di roccia e detriti. [3]\n3. La morena rimane sotto l'acqua, creando un ostacolo che riduce la profondità dell'imbocco. [3]\n4. I torrenti e lo scioglimento delle nevi aggiungono acqua dolce fredda sul fondo. [4]\n5. L'acqua dolce fredda scende sul fondo senza mescolarsi al mare, formando il fiordo. [4]\n",
+"frasi1": "Un fiordo si forma quando un ghiacciaio scolpisce una valle e poi si ritira. | 1\nIl ghiacciaio si ritira e lascia una morena di roccia e detriti. | 2\nLa morena rimane sotto l'acqua, creando un ostacolo che riduce la profondità. | 3\nI torrenti e lo scioglimento delle nevi aggiungono acqua dolce fredda sul fondo. | 4\nL'acqua dolce fredda scende sul fondo senza mescolarsi al mare. | 5\nCosì si crea il fiordo perfetto. | 5\n",
+"dif_frasi1": []
+},
+"Come si forma una grotta?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: Una grotta si forma quando l'acqua inacidita scioglie la roccia, creando vuoti sotterranei.\n\n1. L'acqua dell'aria si inacidisce e diventa un acido debole. [7]\n2. Questo acido incontra la roccia e inizia a scioglierla. [7]\n3. L'acqua continua a sciogliere la roccia fino a crearne dei vuoti. [5]\n4. Questi vuoti si allargano e formano una grotta. [1]\n",
+"frasi1": "Una grotta è una cavità sotterranea che si forma quando l'acqua scioglie la roccia. | 7\nL'acqua dell'aria si inacidisce e diventa un acido debole. | 10\nQuesto acido incontra la roccia e inizia a scioglierla. | 10\nL'acqua continua a sciogliere la roccia fino a crearne dei vuoti. | 11\nQuesti vuoti si allargano e formano una grotta. | 9\nCosì si crea una cavità naturale sotto il suolo. | 10\nIl risultato finale è proprio la grotta che conosciamo. | 10\n",
+"dif_frasi1": []
+},
+"Come si forma il petrolio?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: Il petrolio si forma quando la materia organica sottoterra viene trasformata da calore e pressione.\n1. La materia organica (come piante e animali antichi) si accumula in grandi quantità sotto la superficie terrestre. [1]\n2. Questa materia viene sepolta in profondità sotto strati di roccia per milioni di anni. [1]\n3. Il calore e la pressione generati dalla profondità trasformano questa materia in una sostanza chiamata \"cherogene\". [10]\n4. Il petrolio vero si crea quando il cherogene viene riscaldato ulteriormente fino a 550 °C, rompendo le sue molecole. [8]\n5. Questo processo finale produce il petrolio liquido che si trova oggi nei giacimenti. [10]\n",
+"frasi1": "Immagina un oceano antico dove piante e animali si accumulano sotto la superficie. | 1\nMillioni di anni fa questi resti vengono sepolti in profondità sotto strati di roccia. | 1\nIl calore e la pressione della terra trasformano questa materia organica in una sostanza chiamata cherogene. | 10\nQuando il cherogene viene riscaldato fino a 550 gradi, le sue molecole si rompono. | 8\nDa questa rottura chimica nasce finalmente il petrolio liquido che oggi estraiamo. | 10\nCosì il petrolio è il risultato di una lenta trasformazione di antichi esseri viventi. | 10\n",
+"dif_frasi1": []
+},
+"Come si forma il carbone?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: Il carbone si forma quando le piante antiche in zone paludose muoiono e si trasformano lentamente in roccia grazie a un processo di decomposizione e calore nel tempo.\n\n1. Le piante crescono in zone paludose e umide [3]\n2. Queste piante muoiono e si decompongono in un ambiente con poco ossigeno [6]\n3. La decomposizione continua e il calore del tempo trasformano la materia vegetale in una roccia solida [2]\n4. Questo processo lungo crea il carbone fossile che oggi estraiamo dalle miniere [1]\n",
+"frasi1": "Il carbone è un combustibile fossile estratto da miniere sotterranee. | 1\nSi forma prevalentemente da piante cresciute in ecosistemi paludosi. | 3\nQueste piante muoiono e si decompongono in zone umide e fredde. | 6\nIl calore del tempo trasforma la materia vegetale in roccia solida. | 7\nQuesto processo continuo crea i carboni fossili che conosciamo oggi. | 6\nLa qualità del carbone dipende dal tempo trascorso per la sua formazione. | 10\nIn definitiva, il carbone nasce dalla lenta trasformazione di antiche piante. | 10\n",
+"dif_frasi1": []
+},
+"Come si forma un fossile?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: Un fossile si forma quando un organismo muore e viene rapidamente sepolto da sedimenti, impedendo la decomposizione e trasformando i suoi resti in pietra.\n\n1. Un organismo muore e viene sepolto rapidamente da sedimenti come sabbia o fango prima che decomponga. [4]\n2. Questo seppellimento rapido evita che batteri o animali distruggano i resti dell'organismo. [3]\n3. I sedimenti che coprono il corpo agiscono come una barriera che protegge i resti dall'ambiente esterno. [4]\n4. Nel tempo, la pressione e la mineralizzazione trasformano gradualmente i resti organici in roccia. [7]\n5. Il risultato finale è un fossile, un reperto che permette ai geologi di datare le rocce e studiare la storia della Terra. [9]\n",
+"frasi1": "Un fossile si forma quando un organismo muore e viene sepolto rapidamente. | 1\nQuesto rapido seppellimento avviene spesso con sabbia o fango che coprono il corpo. | 4\nLa rapida copertura impedisce ai batteri e agli animali di distruggere i resti. | 3\nNel tempo, la pressione e la silice trasformano i resti in pietra. | 7\nIl risultato è un reperto che permette ai geologi di datare le rocce. | 9\nUn fossile è quindi la prova che un organismo è diventato pietra. | 5\nQuesta trasformazione è rara ma fondamentale per capire la storia della Terra. | 10\n",
+"dif_frasi1": []
+},
+"Perché avviene uno tsunami?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: Un tsunami avviene quando un terremoto provoca uno spostamento improvviso di grandi masse d'acqua che si propaga in mare e diventa distruttivo vicino alla costa.\n\n1. Un evento improvviso, come un terremoto, provoca uno spostamento di enormi masse d'acqua. [1]\n2. Questo spostamento crea onde superficiali molto lunghe che si propagano in superficie. [6]\n3. Quando queste onde raggiungono la costa, il fondale più profondo si alza e concentra la forza dell'acqua. [1]\n4. L'acqua si solleva e si riversa violentemente nell'entroterra, causando danni e vittime. [1]\n5. Il fenomeno viene chiamato tsunami perché in origine indicava un'onda che supera le difese portuali. [3]\n",
+"frasi1": "Perché avviene uno tsunami? | 0\nUn terremoto provoca uno spostamento improvviso di enormi masse d'acqua. | 1\nQuesto movimento crea onde superficiali molto lunghe che si propagano in superficie. | 6\nQuando l'onda raggiunge la costa, il fondale meno profondo si alza. | 1\nL'acqua si solleva e si riversa violentemente nell'entroterra. | 1\nIl termine tsunami indica proprio un'onda capace di superare le difese portuali. | 3\nIn pratica, il maremoto diventa distruttivo proprio quando arriva vicino alla riva. | 1\n",
+"dif_frasi1": []
+},
+"Come si forma un uragano?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: Un uragano si forma quando l'aria calda e umida dell'oceano crea cicloni tropicali che si intensificano fino a diventare tempeste violente.\n\n1. L'acqua calda dell'oceano rilascia calore che fa salire il vapore acqueo nell'aria. [1]\n2. Questo vapore si condensa formando nuvole che liberano ulteriore calore e creano una depressione atmosferica. [1]\n3. La depressione si forma all'interno dell'aria calda quando l'aria calda sale in profondità creando correnti verticali. [9]\n4. Questa depressione si sviluppa sull'oceano tropicale (dai 15° all'equatore) alimentandosi dal calore latente. [2]\n5. Man mano che la tempesta si sposta verso latitudini più alte, i venti diventano sempre più forti fino a diventare un uragano. [2]\n",
+"frasi1": "Un uragano nasce quando l'oceano caldo rilascia vapore che sale in aria. | 1\nQuesto vapore condensa liberando calore che crea una depressione atmosferica. | 1\nLa depressione si forma quando l'aria calda sale creando correnti verticali. | 9\nSull'oceano tropicale, tra i quindici gradi e l'equatore, la tempesta si intensifica. | 2\nSpostandosi verso latitudini più alte, i venti diventano sempre più violenti. | 2\nInfine la tempesta si trasforma in un uragano che raggiunge la terraferma. | 10\n",
+"dif_frasi1": [
+"numero 20 non sta nella frase della fonte citata: \"Spostandosi verso latitudini più alte, i venti diventano sempre più violenti.\""
+],
+"frasi2": "Un uragano nasce quando l'oceano caldo rilascia vapore che sale in aria. | 1\nQuesto vapore condensa liberando calore che crea una depressione atmosferica. | 1\nLa depressione si forma quando l'aria calda sale creando correnti verticali. | 9\nSull'oceano tropicale, tra i quindici gradi e l'equatore, la tempesta si intensifica. | 2\nSpostandosi verso latitudini più alte, i venti diventano sempre più violenti. | 2\nInfine la tempesta si trasforma in un uragano che raggiunge la terraferma. | 10\n",
+"dif_frasi2": [
+"numero 20 non sta nella frase della fonte citata: \"Spostandosi verso latitudini più alte, i venti diventano sempre più violenti.\""
+]
+},
+"Perché soffiano i monsoni?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: I monsoni soffiano perché il diverso riscaldamento tra terra e mare crea differenze di pressione che fanno muovere l'aria in direzioni opposte a seconda della stagione.\n\n1. Il sole scalda molto l'entroterra asiatico, facendole salire e creare una zona di bassa pressione [3].\n2. Questo movimento risucchia aria fresca e secca dall'interno dell'Asia verso l'oceano Indiano [2].\n3. In estate, l'oceano Indiano rimane più caldo rispetto alla terra, creando una zona di bassa pressione sul mare [7].\n4. L'aria umida dal mare sale lungo le montagne, si raffredda e produce abbondanti piogge [10].\n5. Di conseguenza, i venti si invertono e soffiano dal mare verso la terra, portando con sé le piogge [9].\n",
+"frasi1": "Perché il sole scalda terra e mare in modo diverso. | 3\nQuesto crea pressioni diverse che fanno muovere l'aria. | 1\nIn estate l'entroterra si scalda, l'aria sale e risucchia vento umido dal mare. | 2\nL'aria marina sale lungo le montagne, si raffredda e crea piogge intense. | 1\nIn inverno l'oceano è più caldo, l'aria sale e tira vento secco dalla terra. | 2\nDi conseguenza i venti si invertono e cambiano direzione a seconda della stagione. | 9\nI monsoni soffiano proprio per queste differenze di pressione tra terra e mare. | 7\n",
+"dif_frasi1": []
+},
+"Perché il mare è salato?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: Il mare è salato perché l'acqua evapora lasciando indietro i sali, che si concentrano man mano che i fiumi aggiungono acqua dolce.\n\n1. I fiumi portano acqua dolce nel mare, ma l'evaporazione rimuove solo l'acqua, facendo rimanere i sali nella soluzione. [3]\n2. Quando l'acqua evapora, i sali non possono andare via e rimangono concentrati nell'acqua restante. [3]\n3. Più acqua evapora e meno acqua dolce viene dai fiumi, più la concentrazione di sali aumenta. [3]\n4. La concentrazione finale di sali nel mare è di circa 35 grammi per litro, rendendo l'acqua salata. [1]\n",
+"frasi1": "Perché il mare è salato? | 0\nI fiumi portano acqua dolce che diluisce i sali nel mare. | 4\nMa l'evaporazione rimuove solo l'acqua, lasciando i sali indietro. | 12\nQuindi i sali si concentrano sempre di più nell'acqua restante. | 11\nCon l'evaporazione continua, la concentrazione finale sale a 35 g/L. | 13\nIl cloruro di sodio diventa così il sale più abbondante. | 10\nE questo rende l'acqua salata e densa per far galleggiare. | 12\n",
+"dif_frasi1": []
+},
+"Come si forma una valanga?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: Una valanga si forma quando la neve si stacca e scende velocemente giù per una montagna.\n\n1. Si crea una grande quantità di neve che si accumula sul pendio [5].\n2. La neve si accumula su un pendio molto ripido [5].\n3. Il vento o altre cause naturali fanno perdere la coesione della neve [2].\n4. La neve instabile si stacca improvvisamente dalla montagna [2].\n5. La massa di neve inizia a scendere con grande velocità [1].\n",
+"frasi1": "Ma come si forma una valanga? | 0\nSi crea una grande quantità di neve che si accumula sul pendio. | 5\nLa neve si accumula su un pendio molto ripido. | 6\nIl vento o altre cause naturali fanno perdere la coesione della neve. | 10\nLa neve instabile si stacca improvvisamente dalla montagna. | 6\nLa massa di neve inizia a scendere con grande velocità. | 9\nUna valanga si forma quando la neve si stacca e scende velocemente giù per una montagna. | 16\n",
+"dif_frasi1": []
+},
+"Perché ci sono gli anni bisestili?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: Gli anni bisestili servono a correggere il piccolo errore annuale che si accumula nel tempo se si contassero solo 365 giorni.\n\n1. Il Sole impiega circa 365 giorni e 6 ore per fare un giro completo intorno alla Terra, ma il calendario solare standard conta solo 365 giorni.\n2. Per colmare queste sei ore mancanti, si aggiunge un giorno extra ogni quattro anni, trasformando l'anno normale in uno bisestile di 366 giorni.\n3. Questo giorno aggiuntivo viene inserito nel mese di febbraio, che diventa così lungo 29 giorni invece di 28.\n4. Anche con questo aggiustamento, il calendario non è perfetto: ogni 128 anni si accumula comunque un giorno di ritardo rispetto all'evento astronomico reale.\n5. Di conseguenza, le stagioni e i mesi non rimangono mai perfettamente allineati con il ciclo naturale del Sole e della Terra.\n",
+"frasi1": "Il Sole impiega circa trecentosessantacinque giorni e sei ore per girare intorno alla Terra. | 1\nPer colmare queste sei ore mancanti si aggiunge un giorno extra ogni quattro anni. | 2\nQuesto giorno aggiuntivo viene inserito nel mese di febbraio, che diventa così lungo 29 giorni. | 3\nAnche con questo aggiustamento il calendario non è perfetto e ogni 128 anni si accumula un giorno. | 4\nDi conseguenza le stagioni e i mesi non rimangono mai perfettamente allineati con il ciclo naturale. | 5\nGli anni bisestili servono a correggere il piccolo errore annuale che si accumula nel tempo. | 6\n",
+"dif_frasi1": [
+"numero 6 non sta nella frase della fonte citata: \"Il Sole impiega circa trecentosessantacinque giorni e sei ore per girare intorno alla Terra.\"",
+"numero 6, numero 4 non sta nella frase della fonte citata: \"Per colmare queste sei ore mancanti si aggiunge un giorno extra ogni quattro anni.\"",
+"numero 29 non sta nella frase della fonte citata: \"Questo giorno aggiuntivo viene inserito nel mese di febbraio, che diventa così lungo 29 giorni.\"",
+"numero 128 non sta nella frase della fonte citata: \"Anche con questo aggiustamento il calendario non è perfetto e ogni 128 anni si accumula un giorno.\""
+],
+"frasi2": "Un anno solare dura circa trecentosessantacinque giorni e sei ore. | 1\nPer colmare queste sei ore si aggiunge un giorno extra ogni quattro anni. | 2\nQuesto giorno aggiuntivo viene inserito nel mese di febbraio, che diventa così lungo 29 giorni. | 3\nAnche con questo aggiustamento il calendario non è perfetto e ogni 128 anni si accumula un giorno. | 4\nDi conseguenza le stagioni e i mesi non rimangono mai perfettamente allineati con il ciclo naturale. | 5\nGli anni bisestili servono a correggere il piccolo errore annuale che si accumula nel tempo. | 6\n",
+"dif_frasi2": [
+"numero 6 non sta nella frase della fonte citata: \"Un anno solare dura circa trecentosessantacinque giorni e sei ore.\"",
+"numero 6, numero 4 non sta nella frase della fonte citata: \"Per colmare queste sei ore si aggiunge un giorno extra ogni quattro anni.\"",
+"numero 29 non sta nella frase della fonte citata: \"Questo giorno aggiuntivo viene inserito nel mese di febbraio, che diventa così lungo 29 giorni.\"",
+"numero 128 non sta nella frase della fonte citata: \"Anche con questo aggiustamento il calendario non è perfetto e ogni 128 anni si accumula un giorno.\""
+]
+},
+"Perché Mercurio ha tanti crateri?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: Mercurio ha tanti crateri perché la sua superficie è rimasta invariata per miliardi di anni, permettendo agli impatti di asteroidi di accumularsi senza essere cancellati.\n\n1. Mercurio ha una superficie molto dura e piena di crateri perché non ha attività geologica da miliardi di anni. [4]\n2. La superficie non è stata cancellata perché il pianeta non ha abbastanza energia interna per fondere e riorganizzare la crosta. [4]\n3. Il pianeta non ha energia interna sufficiente perché è piccolo e si è raffreddato molto velocemente dopo la sua formazione. [10]\n4. Il pianeta si è raffreddato velocemente perché orbita molto vicino al Sole e riceve molta più energia termica. [1]\n5. L'energia termica accumulata è stata sufficiente per generare un grande impatto che ha creato il Bacino Caloris, ma non abbastanza per distruggere tutti i crateri precedenti. [10]\n",
+"frasi1": "Mercurio ha tanti crateri perché la sua superficie è rimasta invariata per miliardi di anni. | 4\nLa superficie non è stata cancellata perché il pianeta non ha abbastanza energia interna. | 4\nIl pianeta non ha energia interna sufficiente perché è piccolo e si è raffreddato velocemente. | 10\nSi è raffreddato velocemente perché orbita molto vicino al Sole e riceve molta energia. | 1\nL'energia termica generò il grande Bacino Caloris, ma non bastò a distruggere tutti i crateri. | 10\nCosì gli impatti di asteroidi si sono accumulati senza essere cancellati dalla geologia attiva. | 10\nMercurio ha tanti crateri proprio perché la sua superficie è rimasta invariata per miliardi di anni. | 4\n",
+"dif_frasi1": [
+"frase troppo lunga (15 parole): \"Mercurio ha tanti crateri perché la sua superficie è rimasta invariata per miliardi di anni.\""
+],
+"frasi2": "Perché Mercurio ha tanti crateri? | 0\nLa sua superficie è rimasta invariata da miliardi di anni. | 9\nQuesto perché il pianeta non ha energia interna sufficiente. | 9\nÈ piccolo e si è raffreddato velocemente dopo la formazione. | 10\nOrbita vicino al Sole e riceve molta energia termica. | 9\nUn grande impatto ha creato il Bacino Caloris. | 8\nMa non bastò a cancellare tutti i crateri precedenti. | 9\n",
+"dif_frasi2": [
+"nome Bacino, nome Caloris non sta nella frase della fonte citata: \"Un grande impatto ha creato il Bacino Caloris.\""
+]
+},
+"Perché Urano è inclinato su un fianco?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: Urano è inclinato su un fianco perché il suo asse di rotazione è quasi parallelo al piano della sua orbita.\n1. L'asse di rotazione di Urano giace quasi sul piano orbitale. [8]\n2. Questo asse è inclinato di 97,77° rispetto al piano dell'orbita. [8]\n3. Questa inclinazione estrema fa sì che il pianeta ruota esponendo ai poli uno dei poli verso il Sole. [4]\n4. Di conseguenza, Urano passa metà del suo anno con un polo rivolto verso il Sole e l'altra metà con l'altro polo. [4]\n",
+"frasi1": "Urano ruota quasi come se fosse sdraiato su un fianco. | 8\nIl suo asse è inclinato di quasi novantasette gradi rispetto all'orbita. | 8\nPer questo l'asse giace quasi perfettamente sul piano del suo viaggio. | 8\nDi conseguenza il pianeta espone uno dei suoi poli al Sole per metà dell'anno. | 4\nL'altro polo riceve la luce solare per l'altra metà del periodo di rivoluzione. | 4\nQuesto crea stagioni estreme con un emisfero completamente illuminato o in ombra. | 4\nIn pratica Urano passa metà del tempo con un polo rivolto verso il Sole. | 4\n",
+"dif_frasi1": []
+},
+"Perché ad agosto si vedono le stelle cadenti?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: Le stelle cadenti ad agosto si vedono perché la Terra passa attraverso un flusso di detriti spaziali lasciati da una cometa.\n\n1. La Terra si muove nello spazio e incontra un gruppo di piccoli frammenti di polvere e roccia che viaggiano insieme a essa. [1]\n2. Questi frammenti provengono da un corpo celeste chiamato cometa Swift-Tuttle, che ha lasciato questi detriti sulla sua orbita. [2]\n3. Quando la Terra attraversa questo flusso di detriti, i piccoli pezzi si scontrano contro l'atmosfera terrestre. [1]\n4. L'attrito con l'atmosfera fa scaldare e bruciare questi frammenti, creando le scie luminose che vediamo come stelle cadenti. [1]\n",
+"frasi1": "Perché ad agosto si vedono le stelle cadenti? | 0\nLa Terra attraversa un flusso di detriti spaziali lasciati da una cometa. | 2\nQuesto sciame di polvere e roccia proviene dalla cometa Swift-Tuttle. | 3\nI piccoli frammenti si scontrano violentemente contro l'atmosfera terrestre. | 1\nL'attrito intenso fa scaldare e bruciare questi frammenti celesti. | 1\nLa combustione crea scie luminose visibili ad occhio nudo. | 1\nCosì le stelle cadenti ad agosto sono solo detriti che bruciano. | 2\n",
+"dif_frasi1": [
+"nome Swift, nome Tuttle non sta nella frase della fonte citata: \"Questo sciame di polvere e roccia proviene dalla cometa Swift-Tuttle.\""
+],
+"frasi2": "Perché ad agosto si vedono le stelle cadenti? | 0\nLa Terra attraversa un flusso di detriti spaziali lasciati da una cometa. | 2\nQuesto sciame di polvere e roccia proviene dalla cometa Swift-Tuttle. | 3\nI piccoli frammenti si scontrano violentemente contro l'atmosfera terrestre. | 1\nL'attrito intenso fa scaldare e bruciare questi frammenti celesti. | 1\nLa combustione crea scie luminose visibili ad occhio nudo. | 1\nCosì le stelle cadenti ad agosto sono solo detriti che bruciano. | 2\n",
+"dif_frasi2": [
+"nome Swift, nome Tuttle non sta nella frase della fonte citata: \"Questo sciame di polvere e roccia proviene dalla cometa Swift-Tuttle.\""
+]
+},
+"Come si fa la carta?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: La carta si fa trasformando fibre vegetali in fogli sottili.\n1. Si parte da materie prime vegetali unite per feltrazione [1].\n2. Le fibre vengono separate e lavate per pulirle [9].\n3. La pasta vegetale viene pressata e asciugata per formare i fogli [1].\n4. Il risultato finale è un foglio sottile di carta [2].\n",
+"frasi1": "La carta nasce trasformando fibre vegetali in fogli sottili. | 0\nSi parte da materie prime unite per feltrazione. | 1\nLe fibre vengono separate e lavate per pulirle. | 9\nLa pasta vegetale viene pressata e asciugata. | 1\nIl risultato finale è un foglio sottile. | 2\nCosì la carta si fa trasformando fibre in fogli. | 2\n",
+"dif_frasi1": []
+},
+"Come si fa il cioccolato?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: Il cioccolato si fa trasformando i semi dell'albero del cacao in una pasta che poi si condisce e si fonde.\n\n1. Si parte dai semi dell'albero del cacao. [1]\n2. I semi vengono tostati e macinati per creare la pasta di cacao. [4]\n3. Alla pasta si aggiungono ingredienti come lo zucchero e gli aromi. [3]\n4. Il miscuglio viene fuso quasi a freddo per mantenere il suo sapore. [10]\n5. Il liquido risultante diventa il cioccolato. [2]\n",
+"frasi1": "Il cioccolato nasce dai semi dell'albero del cacao. | 1\nVengono tostati e macinati per ottenere la pasta di cacao. | 4\nSi aggiungono zucchero e aromi per condirla. | 3\nIl tutto viene fuso quasi a freddo per conservare il sapore. | 10\nLa bevanda o la tavoletta si ottengono così. | 2\nQuesta è la vera origine del dolce che tutti conoscono. | 0\n",
+"dif_frasi1": []
+},
+"Come si fa la birra?": {
+"tipo": "vera",
+"catena2": "RISPOSTA: La birra si fa trasformando l'amido del malto in zucchero, che poi diventa alcol.\n1. Il malto d'orzo contiene amido che si trasforma in zucchero (maltosio) [9].\n2. Questo zucchero, insieme ad altri carboidrati, si trasforma naturalmente in alcol per fermentazione [2].\n3. La miscela di zucchero e acqua diventa il mosto che viene fermentato [1].\n4. Durante la fermentazione, il mosto si lascia sedimentare e viene filtrato per separare il liquido dalla parte solida [10].\n5. Il risultato finale è una bevanda alcolica aromatizzata con luppolo [1].\n",
+"frasi1": "Come si fa la birra? | 0\nIl malto d'orzo contiene amido che si trasforma in zucchero. | 9\nQuesto zucchero si trasforma naturalmente in alcol per fermentazione. | 2\nLa miscela di zucchero e acqua diventa il mosto da fermentare. | 1\nDurante la fermentazione il mosto si lascia sedimentare e filtrare. | 10\nIl risultato finale è una bevanda alcolica aromatizzata con luppolo. | 1\n",
+"dif_frasi1": []
+}
+}
