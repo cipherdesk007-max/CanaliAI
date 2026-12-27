@@ -194,12 +194,12 @@ enum FontiScelte {
         let t = ScriptParser.fold(titolo), i = ScriptParser.fold(inizio)
         func c(_ s: String, _ p: String) -> Bool { s.range(of: p, options: .regularExpression) != nil }
         if c(t, #"^(?:lista|elenco|cronologia|storia|glossario|list|timeline|history|glossary|outline)\b"#) { return true }
-        if c(t, #"\((?:film|album|singolo|brano|romanzo|serie|gruppo|programma|videogioco|personaggio|disambigua|novel|song|band|tv series|video game|disambiguation)\b[^)]*\)$"#) || c(i, #"\b(?:puo riferirsi a|puo indicare|may refer to|may also refer to)\b"#) { return true }
+        if c(t, #"\((?:film|album|singolo|brano|romanzo|serie|gruppo|programma|videogioco|personaggio|nome|cognome|prenome|disambigua|novel|song|band|tv series|video game|disambiguation)\b[^)]*\)$"#) || c(i, #"\b(?:puo riferirsi a|puo indicare|may refer to|may also refer to)\b"#) { return true }
         if c(t, #"^(?:volo|incidente|disastro|collisione|attentato|naufragio|battaglia|strage|esplosione|incendio|terremoto|alluvione|eruzione|uragano|tempesta|flight|battle)\b"#), c(titolo.dropFirst().description, #"\s\p{Lu}|\d"#) { return true }
         if c(titolo, #"\b(?:1[0-9]|20)\d\d\b"#) { return true }
         // "(Torino, 9 agosto 1776 – ...) e' stato un chimico"
         if c(i, #"^[^.]{0,60}\([^)]*\b1?\d{3}\b[^)]*\)[, ]*(?:e|e'|fu|e stat[oa]|was|is) (?:un|una|a|an)\b"#), titolo.split(separator: " ").count >= 2, titolo.split(separator: " ").allSatisfy({ $0.first?.isUppercase == true }) { return true }
-        return c(i, #"^[^.]{0,120}?\b(?:e|e'|sono|fu|e stat[oa]|is|was|are|were) (?:un['’]?|una|uno|il|la|l['’]|a|an|the)? ?(?:\S+ ){0,3}?(?:film|romanzo|album|singolo|brano musicale|canzone|videogioco|fumetto|manga|anime|serie televisiva|dipinto|gruppo musicale|squadra|societa calcistica|comune (?:italiano|francese|spagnolo|tedesco|sparso)|frazione|asteroide|cratere|incidente aereo|attrice|attore|cantante|calciatore|politico|novel|song|band|television series|video game|footballer|municipality|village|commune|asteroid)\b"#)
+        return c(i, #"^[^.]{0,120}?\b(?:e|e'|sono|fu|e stat[oa]|is|was|are|were) (?:un['’]?|una|uno|il|la|l['’]|a|an|the)? ?(?:\S+ ){0,3}?(?:film|romanzo|album|singolo|brano musicale|canzone|videogioco|fumetto|manga|anime|serie televisiva|serie animata|serie tv|cartone animato|dipinto|gruppo musicale|squadra|societa calcistica|comune (?:italiano|francese|spagnolo|tedesco|sparso)|frazione|asteroide|cratere|incidente aereo|attrice|attore|cantante|calciatore|politico|novel|song|band|television series|video game|footballer|municipality|village|commune|asteroid)\b"#)
     }
     /// Un paragrafo lungo si mostra con le frasi che spiegano, non solo con l'inizio: chi sceglie deve vedere il motivo, se c'e'.
     static func assaggio(_ frasi: [String], _ n: Int) -> String {
@@ -393,7 +393,7 @@ enum FontiScelte {
             var buoni = try await scegliParagrafi(tutti, ora, altre: elenco.filter { !viste.contains($0.chiave) })
             if buoni == nil {
                 // le pagine scelte non rispondono, ma nell'elenco c'era anche quella della cosa ("Canis lupus familiaris" per i cani): si legge prima di cercare altro
-                let k = Grounding.keywords(domanda), sue = elenco.filter { v in v.web == nil && !viste.contains(v.chiave) && { w in k.contains { x in w.contains { ScriptParser.sameWord(x, $0) } } }(ScriptParser.content(v.titolo + " " + v.inizio)) }.prefix(2)
+                let k = Concetto.di(domanda).prefix(1), sue = elenco.filter { v in v.web == nil && !viste.contains(v.chiave) && { w in k.contains { $0.dentro(w) } }(ScriptParser.content(v.titolo + " " + v.inizio)) }.prefix(2)
                 var altri: [Paragrafo] = []
                 for v in sue { let p = await apri(v, altri); lette.append(nome(v)); if !dette.contains(v.semplice) { dette.append(v.semplice) }; altri += p; letti += p }
                 if !altri.isEmpty { await dillo("guardo anche: " + sue.map(nome).joined(separator: ", ")); buoni = try await scegliParagrafi(altri, ora) }
