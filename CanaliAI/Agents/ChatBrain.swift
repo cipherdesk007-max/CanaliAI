@@ -113,8 +113,17 @@ enum ChatBrain {
     /// Verbi che chiedono un video: parole intere ("creato" e "rifai" non c'entrano).
     private static let fare = #"\b(?:fai|fare|fammi|fammelo|facciamo|facciamone|farmi|faresti|fate|crea|creami|creare|creiamo|crei|prepara|preparami|preparare|prepariamo|prepari|genera|generami|generare|realizza|realizzare|realizziamo|rifammi|voglio|vorrei|dammi|mi serve|ci serve|nuovo video)\b"#
 
+    /// La richiesta senza "cerca sul web" in fondo. nil = non l'ha chiesto cosi'.
+    static func senzaWeb(_ text: String) -> String? {
+        guard let r = text.range(of: #"[\s,.;:(]+(?:(?:e|ma|prima|anche|poi|però) )*(?:cerca|cercando|cercal[oaie]|guarda|guardando)(?: (?:anche|pure|bene|le fonti|la spiegazione|le informazioni))* (?:sul web|nel web|su internet|online|in rete|su altri siti)[\s.!)]*$"#, options: [.regularExpression, .caseInsensitive]) else { return nil }
+        let s = String(text[..<r.lowerBound])
+        return s.isEmpty ? nil : s
+    }
+
     /// Comandi riconosciuti senza AI (sempre affidabili): "fai uno short", "video lungo su…", "pubblica", "stato"…
     static func quickIntent(_ text: String) -> Action? {
+        // "fai uno short su..., cerca sul web": e' un video, e le fonti si cercano anche sugli altri siti
+        if let s = senzaWeb(text) { if let a = quickIntent(s), a.name.hasPrefix("crea_") { return a } }
         let t = text.lowercased().folding(options: .diacriticInsensitive, locale: Locale(identifier: "it_IT"))
         func has(_ words: String...) -> Bool { words.contains { t.contains($0) } }
         let topic = extractTopic(text)

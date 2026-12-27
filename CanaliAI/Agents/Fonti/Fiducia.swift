@@ -207,10 +207,12 @@ enum Fiducia {
 
     /// Frasi di una pagina che si possono usare come fatti.
     static func frasi(_ testo: String, adesso: Date = Date()) -> [String] {
-        Grounding.sentences(testo).filter { s in
-            !eOrdine(s) && !c(contorno, s) && !relativa(s) && !scaduta(s, adesso: adesso) && !c(#"^[«"“]"#, s)
-                && !c(#"\b(?:noi|ho|abbiamo|secondo me|we|our|my)\b"#, s)
-        }
+        Grounding.sentences(testo).filter { usabile($0, adesso: adesso) }
+    }
+    /// `noi`: "quando guardiamo il cielo" va bene se lo scrive un ente o un'enciclopedia, che spiega; altrove e' un parere.
+    static func usabile(_ s: String, adesso: Date = Date(), noi: Bool = false) -> Bool {
+        !eOrdine(s) && !c(contorno, s) && !relativa(s) && !scaduta(s, adesso: adesso) && !c(#"^[«"“]"#, s)
+            && (noi || !c(#"\b(?:noi|ho|abbiamo|secondo me|we|our|my)\b"#, s))
     }
 
     // MARK: - Conferme

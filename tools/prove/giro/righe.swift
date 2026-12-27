@@ -7,7 +7,7 @@ let fontiFinestrino: [Giro.Fonte] = [
     ("Finestrino degli aerei", "Il buco nella lastra di mezzo lascia passare l'aria e porta la stessa pressione sui due lati della lastra di mezzo."),
     ("Finestrino degli aerei", "Tutta la spinta dell'aria arriva sulla lastra esterna, e quella di mezzo resta di riserva se la lastra esterna si rompe."),
     ("Finestrino degli aerei", "Dal buco esce anche l'umidità, e il vetro del finestrino si appanna meno."),
-].map { .init(titolo: $0.0, testo: $0.1, url: "https://example.org/finestrino") }
+].map { .init(titolo: $0.0, testo: $0.1, url: "https://it.wikipedia.org/wiki/Finestrino") }
 
 func provaRighe() {
     let f = fontiFinestrino.map(\.fatto)

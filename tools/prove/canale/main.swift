@@ -155,6 +155,7 @@ if CommandLine.arguments.count > 2 {     // contro il finto YouTube di finto_you
     x = c; x.shots[1].media = ["Esempi/a.jpg"]; prova(sola(x).perche.contains("immagini"), "immagini tue: aspetta te")
     x = c; x.voto = -1; prova(sola(x).perche.contains("pollice") && Pubblicazione.consiglio(x) != nil, "bocciato da te: fermo")
     x = c; x.shots = ScriptParser.template.map { Shot(narration: $0) }; prova((!sola(x).ok && !store.decisione(x, .utente).ok), "frasi fisse: mai, nemmeno se lo chiedi")
+    x = c; x.topic = "Come fa un vaccino a proteggerci?"; prova(sola(x).perche.contains("salute") && store.decisione(x, .utente) == .si, "salute, soldi, legge, politica: mai da solo, tu si'")
     x = c; x.soloAMano = true; prova(sola(x).perche.contains("Mac") && store.decisione(x, .utente) == .si && Pubblicazione.consiglio(x) != nil, "messo da te nella coda del Mac: l'autopilota non lo carica, tu si'")
     var senza = try! JSONSerialization.jsonObject(with: JSONEncoder().encode(c)) as! [String: Any]; senza["soloAMano"] = nil
     prova(try! JSONDecoder().decode(VideoProject.self, from: JSONSerialization.data(withJSONObject: senza)).soloAMano == nil, "progetti vecchi: si leggono")

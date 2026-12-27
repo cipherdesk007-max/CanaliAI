@@ -38,6 +38,7 @@ struct SchedaGiroSection: View {
                 Text(s.risposta).font(.subheadline)
                 if l.tuo == true { Label("Il testo e' tuo, parola per parola: i fatti non li ho controllati. Il pilota automatico non pubblica questo video.", systemImage: "person.text.rectangle").font(.footnote).foregroundStyle(.orange) }
                 if l.forzata == true { Label("Nelle fonti non ho trovato conferma di questa domanda: hai scelto tu di andare avanti. Il pilota automatico non pubblica questo video.", systemImage: "hand.raised").font(.footnote).foregroundStyle(.orange) }
+                if let d = Fiducia.delicata(l.domanda) { Label("Parla di \(d): leggilo tu prima di pubblicarlo. Il pilota automatico non pubblica questo video.", systemImage: "hand.raised").font(.footnote).foregroundStyle(.orange) }
                 if let k = l.immaginiSemplici, !k.isEmpty { Label("\(k.count) frasi hanno un'immagine semplice, segnate qui sotto: non so ancora far vedere bene questa cosa mentre succede. Puoi cambiarle o andare avanti cosi'. Il pilota automatico non pubblica questo video.", systemImage: "photo.badge.exclamationmark").font(.footnote).foregroundStyle(.orange) }
                 ForEach(s.atti, id: \.id) { a in
                     VStack(alignment: .leading, spacing: 10) {
