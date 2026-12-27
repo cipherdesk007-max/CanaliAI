@@ -157,3 +157,15 @@ export function scenaConOggetti(P, p, i, passi) {
   const cx = Object.assign(contesto(passi.flatMap(nomiDi)), P.A.creati), q = { ...p, voci: p.voci || [] }; /* giri di verbi ("legge, calcola, scrive"): non e' la legge */ if (p.azione === 'ripete' && q.voci.length > 1 && q.voci.some((v) => piega(v) === 'legge')) return null; const frase = p.azione === 'passaggi' && q.voci.length > 1; /* chi sale va dal basso in alto: la regia con gli oggetti lo sa fare solo quando manca la partenza */ if ((p.esito === 'su' && !(p.azione === 'viaggia' && p.a && !p.da)) || frase || !REGIE[p.azione] || !(p.azione === 'fa' || nomiDi(q).some((n) => quale(n, cx)))) return null;
   return REGIE[p.azione](attrezzi(P, cx, i), q);
 }
+/** Azioni della natura (spinge, scalda, gira...): la regia resta quella dei blocchi, ma la cosa che ha un corpo prende il posto del suo blocco. [altezza, quanto si scosta dal centro perche' i due si tocchino senza entrare uno nell'altro] */
+const NATURA = { spinge: [1.55, 0.26], colpisce: [1.6, 0.16], attira: [1.55, 0.25], attacca: [1.55, 0.24], stacca: [1.55, 0.25], copre: [1.2, 0], allarga: [2, 0], stringe: [2, 0], scalda: [2.5, 0], raffredda: [2.5, 0], vibra: [2.3, 0], gira: [2.3, 0], svanisce: [2.3, 0], nasce: [2.3, 0] };
+export function conCorpi(P, p, passi) {
+  const N = NATURA[p.azione], cx = N && Object.assign(contesto(passi.flatMap(nomiDi)), P.A.creati); if (!N || !nomiDi(p).some((n) => quale(n, cx))) return { P, vivi() {} };
+  const B = bottega(P, cx), Q = [], solo = !N[1], sopra = p.azione === 'attacca' ? p.voci[0] : p.azione === 'stacca' || p.da ? p.da : null;
+  const grande = p.azione === 'nasce' && !p.da, terra = () => { const m = P.blocco(null, 4.6, 0.07, 1.1); m.position.set(0, p.azione === 'attira' ? 2.95 : -2.72, -0.1); return m; }; if (p.azione === 'spinge') terra();
+  const blocco = (nome, w, h, d, acceso) => { // chi copre resta un blocco: e' il coperchio che si chiude
+    if (nome === '' && p.azione === 'svanisce') return P.blocco('', 3.5, (p.da ? 2.1 : N[0]) + 0.35, d); /* il posto vuoto resta */ if (!nome || !quale(nome, cx) || (p.azione === 'copre' && nome === p.da)) return P.blocco(nome, w, h, d, acceso);
+    const su = nome === sopra, giro = p.azione === 'gira' && p.a, H = giro ? (nome === p.a ? 1.5 : 1.05) : solo && su ? 1.3 : solo && p.da ? Math.min(N[0], 2.1) : grande ? 4.2 : N[0], q = B.cosa(nome, w, H, { su }), dy = solo ? (su ? 0.12 : 0) : su ? N[1] : -N[1];
+    for (const m of q.children) m.position.y += dy; q.acceso(acceso ? 1 : 0); Q.push(q); return q; };
+  return { P: Object.assign(Object.create(P), { blocco }), vivi: (t) => Q.forEach((q) => q.vivo(t, 0.6)), box: p.azione === 'spinge' ? [0, 0, 3.3, 5.8] : grande ? RIQ : undefined };
+}
