@@ -194,6 +194,7 @@ extension ChatStore {
                 if let t = x.tasto { await esegui(tasto: t, frase: x.frase ?? x.testo, store: store) }
                 else if let a = x.azione { await perform(a, store: store, said: x.testo) }
                 // una risposta incollata da Studio o data alle istruzioni non deve mai diventare un comando: si guarda prima di permessi e abilita'
+                else if x.media == nil, await rispostaSapere(x.testo, store: store) {}     // la trascrizione che avevo chiesto (SapereChat.swift)
                 else if x.media == nil, await testoMio(x.testo, store: store) {}
                 else if x.media == nil, await rispostaAttesa(x.testo, vista: x.vista, store: store) {}
                 else if x.media == nil, testoNudo(x.testo, store: store) {}

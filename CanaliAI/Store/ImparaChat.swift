@@ -14,7 +14,9 @@ extension ChatStore {
         if !Permessi.ora.autopilota, OrdineChiaro.autopilota(testo) == true { imposta(.autopilota, true, store: store) }
         if ChatBrain.quickIntent(testo)?.name.hasPrefix("crea_") == true, let v = Permessi.ora.ferma(testo) { post(Permessi.spento(v)); return true }
         if Self.isBrowserTask(testo), let v = Permessi.ora.ferma(azione: "naviga") { post(Permessi.spento(v)); return true }
-        // 3. le abilita'
+        // 3. video da capire, strumenti gratis, GitHub, studio, domande di oggi (SapereChat.swift)
+        if await sapere(testo, store: store) { return true }
+        // 4. le abilita'
         if await comandoAbilita(testo, store: store) { return true }
         if RichiestaImpara.capitoli(testo) { capitoliAdesso(testo, store: store); return true }
         if let r = RichiestaImpara.leggi(testo) { await impara(r, store: store); return true }

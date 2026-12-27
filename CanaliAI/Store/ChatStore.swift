@@ -60,7 +60,7 @@ final class ChatStore: ObservableObject {
     /// Le pagine dei link dell'ultimo messaggio: servono se poi chiedi "fai un video su questo".
     /// Ogni conversazione ha le sue.
     private var pagine: [UUID: [LinkReader.Page]] = [:]
-    private var pages: [LinkReader.Page] {
+    var pages: [LinkReader.Page] {
         get { pagine[ContestoChat.conversazione ?? Conversazione.generale] ?? [] }
         set { pagine[ContestoChat.conversazione ?? Conversazione.generale] = newValue }
     }
@@ -189,6 +189,9 @@ final class ChatStore: ObservableObject {
             for u in urls.prefix(2) {
                 if let pg = await guarda(u) { read.append(pg) }
             }
+            if read.isEmpty, let p = await altraPagina(urls[0], store: store) {      // SapereChat.swift
+                read = [p]; post("\(urls[0].host ?? "Quel sito") non si apre. Ho trovato la stessa cosa qui: **\(p.title)** (\(p.url.host ?? "")).", link: p.url.absoluteString)
+            }
             if read.isEmpty { post("Non riesco ad aprire il link (sito bloccato o niente rete). Puoi aprirlo tu nel browser qui sopra.") }
             else { pages = read }
         }
@@ -206,7 +209,7 @@ final class ChatStore: ObservableObject {
             reply = ChatBrain.Reply(reply: certo.topic.map { "Va bene, preparo il video: \($0)." } ?? "", action: certo)      // detto cosi' e' chiarissimo: non serve svegliare il modello
         } else if let engine = store.engine {
             let system = ChatBrain.system(state: statoPerIlModello(store))
-            let prompt = ChatBrain.prompt(history: history, message: text) + linkContext + Tutorial.blocco(text, ImparaStore.shared.abilita) + SchedeSwift.blocco(text)
+            let prompt = ChatBrain.prompt(history: history, message: text) + linkContext + Tutorial.blocco(text, ImparaStore.shared.abilita) + SchedeSwift(linkContext.isEmpty ? SapereStore.blocco(text) : "")
             record = PromptRecord(system: system, prompt: prompt)
             do {
                 let out = try await engine.complete(system: system, prompt: prompt)
@@ -303,7 +306,17 @@ final class ChatStore: ObservableObject {
                     chiedi("Mi sono fermato. \(q.testo)\nVado avanti lo stesso?", .crea(ChatBrain.Action(name: a.name, channel: c.title, topic: q.domanda, value: PortaUtente.valore), detto: said))
                     return
                 }
-                post("Non ho fatto il video. \(store.createFailure)")
+                // prima di chiedere una fonte a te: altre parole, inglese, GitHub (SapereChat.swift)
+                let gia = SapereStore.shared
+                if !SapereStore.riprovo { gia.provate = "" }
+                if !SapereStore.riprovo, pages.isEmpty, let q = store.senzaFonti, let altre = await altraFonte(q, store: store) {
+                    store.senzaFonti = nil; pages = altre
+                    var b = a; b.topic = q; b.field = Self.confermata
+                    await SapereStore.$riprovo.withValue(true) { await perform(b, store: store, said: said) }
+                    return
+                }
+                guard !Task.isCancelled else { return }
+                post("Non ho fatto il video. \(store.createFailure)\(gia.provate.isEmpty ? "" : " " + gia.provate)")
                 pages = []      // non rispondevano: la prossima volta non si riguardano
                 if let q = store.senzaFonti { attesaFonte[ContestoChat.conversazione ?? Conversazione.generale] = (q, c.title, Date()); store.senzaFonti = nil }
                 return

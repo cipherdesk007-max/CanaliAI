@@ -7,6 +7,7 @@ struct CosaHaImparatoView: View {
 
     var body: some View {
         List {
+            Section { NavigationLink("Strumenti e schede") { SapereView() } }
             Section {
                 if archivio.abilita.isEmpty { Text("Ancora niente.").foregroundStyle(.secondary) }
                 ForEach(archivio.abilita) { a in

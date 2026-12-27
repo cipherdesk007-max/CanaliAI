@@ -140,6 +140,10 @@ enum Fonti {
             }
         }
 
+        // quello che si e' studiato su questo argomento conta insieme al resto (Agents/Sapere.swift)
+        for f in Libreria.fatti(libreria.trova(tema, massimo: 20, soloStudio: true, adesso: adesso)) where !fatti.contains(where: { $0.text == f.text }) {
+            fatti.append(.init(title: f.title, text: f.text, article: n + f.article, index: f.index, url: f.url, da: f.da, pertinente: true))
+        }
         // 6. conferme incrociate; se bastano i fatti nella lingua del canale gli altri servono solo a confermarli
         fatti = Fiducia.conferma(Array(fatti.prefix(1000)), tema: tema)
         let miei = fatti.filter { ($0.da?.lingua ?? l) == l }

@@ -42,7 +42,11 @@ enum LinkReader {
         return h.hasSuffix("youtube.com") || h == "youtu.be"
     }
 
+    /// Chi sa leggere meglio certi indirizzi: un progetto GitHub si legge dalla sua API (lo mette SapereStore).
+    nonisolated(unsafe) static var prima: ((URL) async -> Page?)?
+
     static func read(_ url: URL) async -> Page? {
+        if let p = await prima?(url) { return p }
         if isYouTube(url) {
             var c = URLComponents(string: "https://www.youtube.com/oembed")!
             c.queryItems = [.init(name: "url", value: url.absoluteString), .init(name: "format", value: "json")]

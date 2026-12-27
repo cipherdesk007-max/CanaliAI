@@ -63,6 +63,7 @@ final class AppStore: ObservableObject {
         RulesStore.shared.canali = { [weak self] in self?.channels.map { ($0.id.uuidString, $0.title) } ?? [] }
         RulesStore.shared.unisciColMac()
         ImparaStore.collegaLaboratorio()
+        SapereStore.collega()
         // v2: l'AI degli agenti sta sempre sull'iPhone (le versioni prima usavano il PC dopo l'abbinamento)
         if !UserDefaults.standard.bool(forKey: "migratedOnDeviceAI") {
             engineKind = EngineKind.defaultKind

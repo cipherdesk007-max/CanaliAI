@@ -13,7 +13,7 @@ extension AppStore {
             if let d = await rete.prendi(u) { cassetto.scrivi(nome, d); return d }
             return cassetto.leggi(nome)
         }
-        return FotoCreata(cerca: { cosa in
+        @Sendable func trova(_ cosa: String) async -> (soggetto: Soggetto, foto: [Candidata])? {
             let intero = cosa.prefix(1).uppercased() + cosa.dropFirst()
             var titoli = [intero]
             for t in Soggetti.titoli(cosa) where !titoli.contains(t) { titoli.append(t) }
@@ -26,6 +26,12 @@ extension AppStore {
             if buone().count < FotoCreata.provate, let x = await risposta(Archivi.commons(s, .testo)) { c += Archivi.leggiCommons(x, ritrae: false) }
             if buone().count < 2, let x = await risposta(Archivi.openverse(s)) { c += Archivi.leggiOpenverse(x) }
             return (s, buone())
+        }
+        return FotoCreata(cerca: { cosa in
+            let prima = await trova(cosa)
+            if let p = prima, !p.foto.isEmpty { return p }
+            // niente foto libere con quel nome: lo stesso soggetto detto in un altro modo (SapereChat.swift)
+            return await SapereStore.altroNome(cosa, engine: MLXEngine.shared) { n in await trova(n).flatMap { $0.foto.isEmpty ? nil : $0 } } ?? prima
         }, scarica: { c in await rete.prendi(c.file) }, scontorna: { d in
             await MLXEngine.shared.unload()
             return await LavoroGPU.intero(.modello) { await Task.detached(priority: .userInitiated) { autoreleasepool { OcchioVision.scontorna(d) } }.value }
