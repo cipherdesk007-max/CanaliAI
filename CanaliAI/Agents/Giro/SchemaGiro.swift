@@ -44,7 +44,7 @@ extension Giro {
     /// Per ogni frase il passo da disegnare, nil = non nomina niente. Il modello sceglie solo un numero fra quelli che il codice ha letto nella frase.
     func scegliPassi(_ l: Lavoro, _ frasi: [FraseDetta], fra date: [[LettoreSchema.Proposta]]? = nil) async throws -> [LettoreSchema.Proposta?] {
         // "l'ansia cala": le colonne che scendono dicono piu' di una freccia. Il legame semplice si offre solo dove il disegno puo' sbagliare verso (misurato: il 4B lo preferiva)
-        let sicure: Set<SchemaVideo.Azione> = [.cresce, .cala, .divide, .ordina, .confronta, .decide, .ripete, .aspetta, .riempie, .rompe, .spinge, .colpisce, .attira, .attacca, .stacca, .copre, .allarga, .stringe, .scalda, .raffredda, .vibra, .gira, .svanisce, .nasce]
+        let sicure: Set<SchemaVideo.Azione> = [.collega, .cresce, .cala, .divide, .ordina, .confronta, .decide, .ripete, .aspetta, .riempie, .rompe, .spinge, .colpisce, .attira, .attacca, .stacca, .copre, .allarga, .stringe, .scalda, .raffredda, .vibra, .gira, .svanisce, .nasce]
         let tutte = date ?? frasi.map { f in let p = LettoreSchema(f.testo).proposte(); return p.first.map { sicure.contains($0.passo.azione) } == true ? p.filter { $0.passo.azione != .fa } : p }
         var scelte = tutte.map(\.first)
         let dubbie = tutte.indices.filter { tutte[$0].count > 1 }

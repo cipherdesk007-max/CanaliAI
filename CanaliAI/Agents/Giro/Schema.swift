@@ -346,6 +346,7 @@ struct LettoreSchema {
         var out: [(Proposta, Int)] = []
         func aggiungi(_ da: String?, _ porta: String?, _ a: String?, _ indici: [Int], _ punti: Int) {
             let p = SchemaVideo.Passo(id: "p1", azione: .fa, da: da, a: a, porta: porta)
+            if a == nil, porta?.hasSuffix("mente") == true { return }      // "viene solitamente": che cosa, non ci sta
             guard SchemaVideo.completo(p), da != a, !out.contains(where: { $0.0.passo == p }), let d = indici.filter({ ParolaForte.buona(grezze[$0]) }).min() ?? indici.min() else { return }
             out.append((.init(passo: p, parola: grezze[d].trimmingCharacters(in: CharacterSet(charactersIn: ".,:;?!\"«»()")), punti: punti, dove: d), punti))
         }
@@ -493,7 +494,7 @@ struct LettoreSchema {
                 if n + 1 < verbi.count, [.cresce, .cala].contains(verbi[n + 1].azione), case let q = ruoli(n + 1), !q.nega, let b = q.O ?? q.S, b.testo != s.testo { voci.append(b.testo); esito = verbi[n + 1].azione == v.azione ? .insieme : .contrario }
                 metti(v.azione, i, voci: voci, esito: esito)
             case .apre:
-                if v.r == "apre" { if r.subito || r.O == nil { metti(.apre, i, porta: soggetto) } else { metti(.apre, i, cosa: r.S, porta: r.O) } }
+                if v.r == "apre" { if r.subito || r.O == nil { metti(.apre, i, porta: soggetto) } else { metti(.apre, i, cosa: r.a, porta: r.O) } }      // chi apre non e' chi passa
                 else { metti(.apre, i, cosa: r.subito ? soggetto : r.O ?? r.S, porta: r.subito ? r.da : r.O == nil ? nil : r.S) }
             case .blocca: metti(.blocca, i, cosa: r.subito ? soggetto : r.O, porta: r.subito ? r.da ?? r.dentro : r.O == nil ? nil : r.S)
             case .ripete: if let s = r.subito ? soggetto : r.O ?? r.S { metti(.ripete, i, voci: [s.testo]) }
@@ -509,6 +510,8 @@ struct LettoreSchema {
                 if f[i].hasPrefix("cad"), let s = soggetto, r.a ?? r.dentro != nil { metti(.viaggia, i, cosa: s, da: r.da, a: r.a ?? r.dentro) }
                 else if f[i].hasPrefix("perd") { metti(.stacca, i, cosa: r.O, da: r.S) }
                 else { metti(.stacca, i, cosa: r.subito || r.O == nil ? soggetto : r.O, da: r.da) }
+            // "la candela si spegne": sparisce la fiamma, non la candela
+            case .svanisce where f[i].hasPrefix("sp") && f[i].contains("en") && (r.subito || r.O == nil ? soggetto : r.O).map { $0.testa.range(of: "^(?:fuoc|fiamm|incend|luc|brac|stell|sol|rogo|vulcan)", options: .regularExpression) == nil } == true: break
             case .allarga, .stringe, .scalda, .raffredda, .vibra, .svanisce:
                 if r.subito || r.O == nil { metti(v.azione, i, cosa: soggetto, da: r.subito ? r.da : nil) } else { metti(v.azione, i, cosa: r.O, da: r.S) }
             case .gira: metti(.gira, i, cosa: soggetto, a: r.giro)

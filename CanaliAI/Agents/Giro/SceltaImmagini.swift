@@ -171,7 +171,9 @@ extension Giro {
         }
         let sole = tutte
         rinforza(&tutte, F, sog)
-        let ripetute = Set(tutte.indices.filter { j in tutte[j].map { $0.parte + $0.evento } != sole[j].map { $0.parte + $0.evento } && !sole[j].contains { catalogo.spiega(evento: $0.evento) } }.map { "F\($0 + 1)" })
+        // un evento ripreso dalla frase prima, ma che anche questa dice ("l'acqua che evapora raffredda la pelle"), e' il suo
+        func suo(_ m: RigaCopione.Immagine, _ t: String) -> Bool { guard let (n, r) = Self.spezza(m.parte), let s = sog.first(where: { $0.nome == n })?.sog else { return false }; return catalogo.spiega(evento: m.evento) && catalogo.detto(m.evento, in: t, di: catalogo.parte(s, r)) }
+        let ripetute = Set(tutte.indices.filter { j in tutte[j].map { $0.parte + $0.evento } != sole[j].map { $0.parte + $0.evento } && !sole[j].contains { catalogo.spiega(evento: $0.evento) } && !tutte[j].contains { suo($0, F[j].testo) } }.map { "F\($0 + 1)" })
         if tutte.joined().filter({ catalogo.spiega(evento: $0.evento) }).count * 5 < tutte.joined().count * ControlloScena.spieganoSuCinque { migliora(&tutte, F, sog, domanda: domanda) }
         comp.dueNelleLunghe(&tutte, F.map(\.testo), sog)
         comp.giraViste(&tutte, F.map(\.testo), sog)
