@@ -122,6 +122,10 @@ extension ChatStore {
 
     /// Anche dal tasto "Prova" della pagina.
     func prova(_ a: Abilita, store: AppStore) async {
+        if a.campo == .sito, a.nome.hasPrefix("Tutorial: ") {      // passi visti in un video: li fai tu, il browser non c'entra
+            ImparaStore.shared.cambia(a.id) { $0.stato = .daProvare; $0.problema = Self.inProva }
+            post("Provali tu, uno alla volta:\n" + a.consigli.enumerated().map { "\($0.offset + 1). \($0.element)" }.joined(separator: "\n") + "\nHa funzionato? Scrivi \"ha funzionato\" o \"non ha funzionato\"."); return
+        }
         if a.campo == .sito {
             if let v = Permessi.ora.ferma(azione: "naviga") { post(Permessi.spento(v)); return }
             ImparaStore.shared.cambia(a.id) { $0.stato = .daProvare; $0.problema = Self.inProva }

@@ -137,6 +137,7 @@ final class ChatStore: ObservableObject {
         if await rispostaIstruzioni(text, vista: vista, store: store) { return }
         let history = messages.di(mia).dropLast().filter { $0.attivita == nil && !$0.text.isEmpty }.suffix(8).map { ($0.fromUser, $0.text) }
         let urls = LinkReader.links(in: text)
+        if !urls.isEmpty, await tutorialDaLink(text, urls: urls, store: store) { return }      // un video libero da cui imparare (TutorialChat.swift)
         // la pagina o il testo che avevo chiesto perche' le fonti non rispondevano: un testo incollato non e' mai un comando
         if await fonteAttesa(text, urls: urls, store: store) { return }
         // 0. "quando lo pubblico?": "domani alle 18", "lo tengo"
@@ -183,7 +184,7 @@ final class ChatStore: ObservableObject {
             reply = ChatBrain.Reply(reply: certo.topic.map { "Va bene, preparo il video: \($0)." } ?? "", action: certo)      // detto cosi' e' chiarissimo: non serve svegliare il modello
         } else if let engine = store.engine {
             let system = ChatBrain.system(state: statoPerIlModello(store))
-            let prompt = ChatBrain.prompt(history: history, message: text) + linkContext
+            let prompt = ChatBrain.prompt(history: history, message: text) + linkContext + Tutorial.blocco(text, ImparaStore.shared.abilita)
             record = PromptRecord(system: system, prompt: prompt)
             do {
                 let out = try await engine.complete(system: system, prompt: prompt)

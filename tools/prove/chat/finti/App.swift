@@ -11,6 +11,7 @@ enum MediaFiles {
     static func foto(_ d: Data) throws -> ChatMedia { guard d.starts(with: [0xFF, 0xD8]) else { throw Rotta() }; let i = UUID(); return ChatMedia(id: i, anteprima: "Esempi/\(i.uuidString).jpg") }
     static func elimina(_ m: ChatMedia) { eliminati += 1 }
     static func scelte(_ m: [ChatMedia]) -> [(media: ChatMedia, file: [String])] { m.map { ($0, []) } }
+    nonisolated(unsafe) static var docs = URL(fileURLWithPath: NSTemporaryDirectory())
     static func url(_ s: String) -> URL { URL(fileURLWithPath: s) }
 }
 @MainActor final class USBLink { static let shared = USBLink(); func request(full: Bool) {} }
@@ -49,8 +50,18 @@ actor MLXEngine: LLMEngine {
         let s = r.enumerated().map { i, x in "{\"testo\":\"\(x)\",\"tipo\":\"\(["vs", "corsa", "dialogo", "azione", "azione", "azione", "vittoria"][i])\"}" }.joined(separator: ",")
         return "{\"titolo\":\"La sfida del ponte\",\"descrizione\":\"Due campioni sul ponte.\",\"scene\":[\(s)],\"vince\":\"a\"}"
     }
-    func look(images: [URL], prompt: String) async throws -> String { try await complete(system: "foto", prompt: prompt); return "Un tramonto molto rosso sul mare.\nSTILE: rosso caldo, luce bassa, ritmo lento" }
+    /// I passi che "vede" in un tutorial, uno per immagine. Vuoto = non si capisce.
+    nonisolated(unsafe) static var passi: [String] = []
+    func look(images: [URL], prompt: String) async throws -> String { if prompt.contains("PASSO:") { return "VEDO: una pagina\nPASSO: " + (Self.passi.isEmpty ? "non si capisce" : Self.passi.removeFirst()) }; try await complete(system: "foto", prompt: prompt); return "Un tramonto molto rosso sul mare.\nSTILE: rosso caldo, luce bassa, ritmo lento" }
     func unload() {}
+}
+
+/// I fotogrammi veri li prende AVFoundation (Store/FotogrammiTutorial.swift): qui niente rete e niente attese.
+enum FotogrammiTutorial {
+    static func respira(_ i: Int) async throws {}
+    static func pagina(_ u: URL) async -> Data? { nil }
+    static func scarica(_ u: URL) async throws -> ChatMedia { throw MediaFiles.Rotta() }
+    static func togli(_ id: UUID) {}
 }
 
 @MainActor final class AgentBrowser {
