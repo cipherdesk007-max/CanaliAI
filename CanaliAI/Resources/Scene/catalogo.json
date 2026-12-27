@@ -1,6 +1,6 @@
 {
  "versione": 1,
- "impronta": "91177851d5549a44",
+ "impronta": "a825061b4b1395fc",
  "piani": {
   "intero": {
    "copre": 0.25
@@ -8633,6 +8633,604 @@
     "fonti": [
      "https://andersenwindows.com/ideas-and-inspiration/blog/tips/window-condensation-101",
      "https://www.ag.ndsu.edu/news/newsreleases/2008/jan-17-2008/window-condensation-a-relatively-common-problem"
+    ],
+    "controllata": "2026-12-26"
+   },
+   "spiega": true
+  },
+  "processore": {
+   "stato": "pronto",
+   "unita": "",
+   "scala_vera": false,
+   "tinta_su": "la parte nominata",
+   "parametri": {},
+   "modelli": {},
+   "parti": {
+    "insieme": {
+     "dice": "tutto il soggetto",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {}
+     }
+    },
+    "nuclei": {
+     "dice": "i nuclei, le zone che fanno i calcoli",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "scalda": {}
+     },
+     "parole": [
+      "nucleo",
+      "core",
+      "calcoli",
+      "calcolo",
+      "operazioni",
+      "istruzioni"
+     ],
+     "dicono": {
+      "scalda": [
+       "calcol",
+       "lavor",
+       "esegu",
+       "somm",
+       "elabor"
+      ]
+     }
+    },
+    "segnali": {
+     "dice": "i segnali che entrano ed escono dalle piste",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "attraversa": {}
+     },
+     "parole": [
+      "segnale",
+      "dati",
+      "piste",
+      "corrente",
+      "bit"
+     ],
+     "dicono": {
+      "attraversa": [
+       "entra",
+       "esc",
+       "arriva",
+       "viagg",
+       "corr",
+       "manda",
+       "riceve",
+       "legg"
+      ]
+     }
+    },
+    "transistor": {
+     "dice": "un transistor: un interruttore senza parti che si muovono",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "apre": {},
+      "chiude": {}
+     },
+     "parole": [
+      "interruttore",
+      "interruttori",
+      "porta",
+      "elettroni"
+     ],
+     "dicono": {
+      "apre": [
+       "accend",
+       "passa",
+       "lascia",
+       "scorr"
+      ],
+      "chiude": [
+       "spegn",
+       "ferm",
+       "blocc",
+       "interromp"
+      ]
+     }
+    }
+   },
+   "stati": {},
+   "piani": [
+    "intero",
+    "medio",
+    "macro"
+   ],
+   "ambienti": {
+    "vuoto": [
+     "studio_nero",
+     "studio_freddo",
+     "studio_caldo"
+    ]
+   },
+   "ancore": [
+    "insieme",
+    "nuclei",
+    "segnali",
+    "transistor"
+   ],
+   "misure": {},
+   "esagera": {},
+   "non_sa": [
+    "persone",
+    "altri casi della stessa famiglia"
+   ],
+   "dice": "un processore aperto sulla sua scheda, coi nuclei e le piste; o un solo transistor ingrandito",
+   "parole": [
+    "processore",
+    "processori",
+    "microprocessore",
+    "cpu",
+    "chip",
+    "microchip",
+    "transistor"
+   ],
+   "giro": [
+    "nuclei",
+    "segnali",
+    "transistor"
+   ],
+   "scheda_visiva": {
+    "semplificato": [
+     "colori scelti per distinguere le parti",
+     "un processore vero ha miliardi di transistor, qui se ne vede uno",
+     "piste e nuclei sono molti meno del vero",
+     "gli elettroni sono disegnati come palline"
+    ],
+    "fonti": [
+     "https://openstax.org/books/introduction-computer-science/pages/5-1-computer-systems-organization",
+     "https://www.mks.com/n/mosfet-physics"
+    ],
+    "controllata": "2026-12-26"
+   },
+   "spiega": true
+  },
+  "disco_rigido": {
+   "stato": "pronto",
+   "unita": "",
+   "scala_vera": false,
+   "tinta_su": "la parte nominata",
+   "parametri": {},
+   "modelli": {},
+   "parti": {
+    "insieme": {
+     "dice": "tutto il soggetto",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {}
+     }
+    },
+    "piatti": {
+     "dice": "i piatti che girano",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "scorre": {}
+     },
+     "parole": [
+      "piatto",
+      "disco",
+      "dischi",
+      "motore"
+     ],
+     "dicono": {
+      "scorre": [
+       "gira",
+       "ruot",
+       "veloc"
+      ]
+     }
+    },
+    "testina": {
+     "dice": "la testina in punta al braccio, che si sposta sul piatto",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "attraversa": {}
+     },
+     "parole": [
+      "braccio",
+      "testine"
+     ],
+     "dicono": {
+      "attraversa": [
+       "spost",
+       "muov",
+       "salta",
+       "cerca",
+       "legg",
+       "raggiung",
+       "arriva"
+      ]
+     }
+    },
+    "bit": {
+     "dice": "i bit, i segni magnetici sul piatto",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "riempie": {}
+     },
+     "parole": [
+      "dati",
+      "file",
+      "informazioni",
+      "segni magnetici",
+      "zeri"
+     ],
+     "dicono": {
+      "riempie": [
+       "scriv",
+       "scritt",
+       "salv",
+       "registr",
+       "memorizz",
+       "magnetizz",
+       "conserv"
+      ]
+     }
+    }
+   },
+   "stati": {},
+   "piani": [
+    "intero",
+    "medio",
+    "macro"
+   ],
+   "ambienti": {
+    "vuoto": [
+     "studio_nero",
+     "studio_freddo",
+     "studio_caldo"
+    ]
+   },
+   "ancore": [
+    "insieme",
+    "piatti",
+    "testina",
+    "bit"
+   ],
+   "misure": {},
+   "esagera": {},
+   "non_sa": [
+    "persone",
+    "altri casi della stessa famiglia"
+   ],
+   "dice": "un disco rigido aperto: piatti, braccio, testina e i bit scritti in cerchio",
+   "parole": [
+    "disco rigido",
+    "dischi rigidi",
+    "hard disk",
+    "disco fisso"
+   ],
+   "giro": [
+    "piatti",
+    "testina",
+    "bit"
+   ],
+   "scheda_visiva": {
+    "semplificato": [
+     "colori scelti per distinguere le parti",
+     "i bit sono enormi e pochi: dal vero sono miliardi e non si vedono",
+     "il disco gira molto piu piano del vero"
+    ],
+    "fonti": [
+     "https://cad2e.eecs.umich.edu/techbriefs/tb13.pdf",
+     "https://openstax.org/books/university-physics-volume-2/pages/12-introduction"
+    ],
+    "controllata": "2026-12-26"
+   },
+   "spiega": true
+  },
+  "server": {
+   "stato": "pronto",
+   "unita": "",
+   "scala_vera": false,
+   "tinta_su": "la parte nominata",
+   "parametri": {},
+   "modelli": {},
+   "parti": {
+    "insieme": {
+     "dice": "tutto il soggetto",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {}
+     }
+    },
+    "pacchetti": {
+     "dice": "la domanda che arriva al server e la risposta che torna",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "attraversa": {}
+     },
+     "parole": [
+      "pacchetto",
+      "dati",
+      "richiesta",
+      "richieste",
+      "risposta",
+      "rete",
+      "cavi",
+      "cavo",
+      "messaggi",
+      "pagina",
+      "pagine"
+     ],
+     "dicono": {
+      "attraversa": [
+       "arriva",
+       "parte",
+       "parton",
+       "viagg",
+       "manda",
+       "spedi",
+       "invi",
+       "rispond",
+       "chied",
+       "torna",
+       "riceve"
+      ]
+     }
+    },
+    "cassetto": {
+     "dice": "una macchina tirata fuori: dentro ha processori e memoria",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "apre": {}
+     },
+     "parole": [
+      "macchina",
+      "macchine",
+      "processori",
+      "memoria",
+      "dentro"
+     ],
+     "dicono": {
+      "apre": [
+       "tira",
+       "contien",
+       "nascond",
+       "trov"
+      ]
+     }
+    },
+    "ventole": {
+     "dice": "le ventole che buttano fuori l'aria calda",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "raffredda": {}
+     },
+     "parole": [
+      "ventola",
+      "aria",
+      "calore",
+      "raffreddamento"
+     ],
+     "dicono": {
+      "raffredda": [
+       "raffredd",
+       "soffi",
+       "gira",
+       "scald",
+       "butt"
+      ]
+     }
+    }
+   },
+   "stati": {},
+   "piani": [
+    "intero",
+    "medio",
+    "macro"
+   ],
+   "ambienti": {
+    "vuoto": [
+     "studio_nero",
+     "studio_freddo",
+     "studio_caldo"
+    ]
+   },
+   "ancore": [
+    "insieme",
+    "pacchetti",
+    "cassetto",
+    "ventole"
+   ],
+   "misure": {},
+   "esagera": {},
+   "non_sa": [
+    "persone",
+    "altri casi della stessa famiglia"
+   ],
+   "dice": "un armadio di server coi cavi e tre schermi collegati",
+   "parole": [
+    "server",
+    "data center",
+    "centro dati",
+    "centri dati"
+   ],
+   "giro": [
+    "pacchetti",
+    "cassetto",
+    "ventole"
+   ],
+   "scheda_visiva": {
+    "semplificato": [
+     "colori scelti per distinguere le parti",
+     "tre schermi al posto di migliaia",
+     "i dati sono segnali: qui sono disegnati come pacchetti",
+     "i cavi veri passano da molti altri nodi"
+    ],
+    "fonti": [
+     "https://developer.mozilla.org/en-US/docs/Learn/Getting_started_with_the_web/How_the_Web_works"
+    ],
+    "controllata": "2026-12-26"
+   },
+   "spiega": true
+  },
+  "computer": {
+   "stato": "pronto",
+   "unita": "",
+   "scala_vera": false,
+   "tinta_su": "la parte nominata",
+   "parametri": {},
+   "modelli": {},
+   "parti": {
+    "insieme": {
+     "dice": "tutto il soggetto",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {}
+     }
+    },
+    "tasti": {
+     "dice": "un tasto premuto, e la lettera che arriva sullo schermo",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "spinge": {}
+     },
+     "parole": [
+      "tasto",
+      "tastiera",
+      "lettera",
+      "lettere"
+     ],
+     "dicono": {
+      "spinge": [
+       "prem",
+       "schiacc",
+       "scriv",
+       "batt",
+       "tocch"
+      ]
+     }
+    },
+    "schermo": {
+     "dice": "lo schermo, fatto di puntini che si accendono",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "forma": {}
+     },
+     "parole": [
+      "pixel",
+      "puntini",
+      "immagine",
+      "immagini",
+      "monitor",
+      "display"
+     ],
+     "dicono": {
+      "forma": [
+       "accend",
+       "compar",
+       "appar",
+       "disegn",
+       "mostr",
+       "illumin"
+      ]
+     }
+    },
+    "interno": {
+     "dice": "i pezzi dentro: processore, memoria, disco, batteria",
+     "eventi": {
+      "avvicina": {},
+      "allontana": {},
+      "sorvola": {},
+      "apre": {}
+     },
+     "parole": [
+      "processore",
+      "memoria",
+      "disco",
+      "batteria",
+      "pezzi",
+      "scheda madre",
+      "dentro"
+     ],
+     "dicono": {
+      "apre": [
+       "contien",
+       "lavor",
+       "smont",
+       "trov",
+       "collega"
+      ]
+     }
+    }
+   },
+   "stati": {},
+   "piani": [
+    "intero",
+    "medio",
+    "macro"
+   ],
+   "ambienti": {
+    "vuoto": [
+     "studio_nero",
+     "studio_freddo",
+     "studio_caldo"
+    ]
+   },
+   "ancore": [
+    "insieme",
+    "tasti",
+    "schermo",
+    "interno"
+   ],
+   "misure": {},
+   "esagera": {},
+   "non_sa": [
+    "persone",
+    "altri casi della stessa famiglia"
+   ],
+   "dice": "un computer portatile: tasti, schermo a puntini e, tolto il coperchio, i pezzi dentro",
+   "parole": [
+    "computer",
+    "pc",
+    "portatile",
+    "portatili",
+    "laptop"
+   ],
+   "giro": [
+    "tasti",
+    "interno",
+    "schermo"
+   ],
+   "scheda_visiva": {
+    "semplificato": [
+     "colori scelti per distinguere le parti",
+     "pochi puntini grandi al posto di milioni",
+     "i pezzi interni sono semplificati e in posizioni inventate",
+     "il segnale vero passa in millesimi di secondo"
+    ],
+    "fonti": [
+     "https://openstax.org/books/introduction-computer-science/pages/5-1-computer-systems-organization",
+     "https://openstax.org/books/introduction-computer-science/pages/5-summary"
     ],
     "controllata": "2026-12-26"
    },

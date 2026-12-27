@@ -1,0 +1,156 @@
+[
+ {
+  "campo": "informatica",
+  "domanda": "Come viaggia un messaggio in rete?",
+  "frasi": [
+   "Come fa un messaggio ad arrivare dall'altra parte del mondo?",
+   "Il telefono divide il messaggio in piccoli pacchetti.",
+   "Ogni pacchetto parte dal telefono e arriva al router.",
+   "Il router legge l'indirizzo e manda il pacchetto verso un altro nodo.",
+   "Se un collegamento si rompe, i pacchetti prendono un'altra strada.",
+   "Alla fine il computer di chi riceve mette i pacchetti in ordine.",
+   "Così il messaggio arriva intero, anche se ha viaggiato a pezzi."
+  ]
+ },
+ {
+  "campo": "informatica",
+  "domanda": "Che cos'è un algoritmo?",
+  "frasi": [
+   "Che cos'è davvero un algoritmo?",
+   "Un algoritmo è una lista di istruzioni da seguire in ordine.",
+   "Il computer legge i dati, li confronta e poi risponde.",
+   "Se il numero è troppo grande, si ferma, altrimenti continua.",
+   "Alcune istruzioni si ripetono finché il lavoro non è finito.",
+   "Per esempio, un algoritmo può ordinare una lista di nomi.",
+   "Senza istruzioni chiare, il computer non sa che cosa fare."
+  ]
+ },
+ {
+  "campo": "informatica",
+  "domanda": "Come viene controllata una password?",
+  "frasi": [
+   "Perché il sito non conosce la tua password?",
+   "Quando ti registri, la password viene trasformata in un codice.",
+   "Il sito salva il codice in un archivio, non la password.",
+   "Quando torni, il sito trasforma di nuovo quello che scrivi.",
+   "Poi confronta il nuovo codice con quello salvato.",
+   "Se i due codici sono uguali, l'accesso si apre.",
+   "Se sono diversi, il sito blocca l'accesso."
+  ]
+ },
+ {
+  "campo": "informatica",
+  "domanda": "Come funziona la crittografia dei messaggi?",
+  "frasi": [
+   "Chi può leggere i messaggi che mandi?",
+   "Il telefono cifra il messaggio con una chiave segreta.",
+   "Il messaggio cifrato passa dal server al telefono del tuo amico.",
+   "Il server non può leggere il testo.",
+   "Solo il telefono del tuo amico decifra il messaggio.",
+   "Un ladro che ruba i dati trova soltanto segni senza senso.",
+   "Neanche chi ruba il server può aprire il messaggio."
+  ]
+ },
+ {
+  "campo": "informatica",
+  "domanda": "Come fa un motore di ricerca a trovare le pagine?",
+  "frasi": [
+   "Come trova la pagina giusta in mezzo secondo?",
+   "Un programma visita i siti e copia le pagine.",
+   "Le parole vengono salvate in un indice enorme.",
+   "Quando scrivi una domanda, il motore cerca le parole nell'indice.",
+   "Poi ordina i risultati dal più utile al meno utile.",
+   "Le pagine con molti collegamenti salgono in classifica.",
+   "Alla fine il risultato migliore arriva sul tuo schermo."
+  ]
+ },
+ {
+  "campo": "informatica",
+  "domanda": "Che cos'è una memoria cache?",
+  "frasi": [
+   "Perché la seconda volta il sito si apre prima?",
+   "La prima volta il browser scarica le immagini dal server.",
+   "Poi conserva una copia delle immagini nella memoria cache.",
+   "La volta dopo legge le immagini dalla memoria, senza aspettare il server.",
+   "Quando la memoria si riempie, le copie vecchie vengono cancellate.",
+   "Così la pagina arriva sullo schermo in un attimo."
+  ]
+ },
+ {
+  "campo": "informatica",
+  "domanda": "Come si diffonde un virus informatico?",
+  "frasi": [
+   "Come fa un virus a passare da un computer all'altro?",
+   "Il virus si nasconde dentro un allegato.",
+   "Quando apri il file, il virus si copia nella memoria.",
+   "Poi manda una copia a tutti i tuoi contatti.",
+   "Un antivirus confronta i file con un elenco di virus conosciuti.",
+   "Se trova il virus, blocca il file.",
+   "Poi il file sospetto viene chiuso in una zona isolata."
+  ]
+ },
+ {
+  "campo": "soldi",
+  "domanda": "Come funziona l'inflazione?",
+  "frasi": [
+   "Perché con gli stessi soldi compri meno cose?",
+   "Quando ci sono più soldi e le stesse merci, i prezzi aumentano.",
+   "I prezzi salgono e il valore dei soldi scende.",
+   "Se gli stipendi restano fermi, la spesa costa di più.",
+   "La banca centrale alza i tassi e i prestiti diminuiscono.",
+   "Con meno prestiti la domanda cala e i prezzi rallentano."
+  ]
+ },
+ {
+  "campo": "legge",
+  "domanda": "Come nasce una legge in Italia?",
+  "frasi": [
+   "Chi decide una legge in Italia?",
+   "Una proposta di legge arriva alla Camera.",
+   "I deputati discutono il testo e votano sì o no.",
+   "Se la Camera approva la proposta, il testo passa al Senato.",
+   "Se il Senato cambia una parola, il testo torna alla Camera.",
+   "Alla fine il Presidente della Repubblica firma la legge.",
+   "La Costituzione vale più di ogni legge."
+  ]
+ },
+ {
+  "campo": "storia",
+  "domanda": "Perché cadde l'Impero romano d'Occidente?",
+  "frasi": [
+   "Come può cadere un impero così grande?",
+   "Nel 395 l'impero fu diviso in due parti.",
+   "Le tasse aumentavano e i soldati diminuivano.",
+   "I popoli del nord attraversavano il confine.",
+   "L'esercito non riusciva a fermare le invasioni.",
+   "Nel 476 l'ultimo imperatore perse il trono e l'impero crollò.",
+   "L'impero d'Oriente invece resistette per altri mille anni."
+  ]
+ },
+ {
+  "campo": "logica",
+  "domanda": "Che cos'è un paradosso?",
+  "frasi": [
+   "Una frase può essere vera e falsa insieme?",
+   "Un uomo dice: questa frase è falsa.",
+   "Se la frase è vera, allora è falsa.",
+   "Se la frase è falsa, allora diventa vera.",
+   "Il ragionamento ricomincia sempre da capo.",
+   "Un paradosso rompe la regola del vero e del falso.",
+   "I logici dividono le frasi in due livelli per evitare il problema."
+  ]
+ },
+ {
+  "campo": "lingua",
+  "domanda": "Come nasce una parola nuova?",
+  "frasi": [
+   "Da dove vengono le parole nuove?",
+   "Una parola nasce quando qualcuno la usa per la prima volta.",
+   "Gli amici ripetono la parola e la parola si diffonde.",
+   "Molte parole arrivano da altre lingue.",
+   "Il latino è diventato italiano in molti secoli.",
+   "Alla fine la parola entra nel dizionario.",
+   "Le parole che nessuno usa spariscono dal dizionario."
+  ]
+ }
+]

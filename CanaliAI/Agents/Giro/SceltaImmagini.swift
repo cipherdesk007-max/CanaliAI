@@ -113,6 +113,7 @@ extension Giro {
 
     /// Frasi controllate -> scena.json, nello stesso formato di prima.
     func immagini(_ l: inout Lavoro) async throws {
+        if l.schema == true { return try await immaginiSchema(&l) }
         let F = l.frasi ?? [], comp = Compilatore(catalogo, controllo: controllo, comeScritto: l.tuo == true), (sog, domanda) = soggettiVideo(l, F)
         guard !sog.isEmpty else { throw ErroreGiro.nonSo(catalogo.nonSo(cosa(l.domanda))) }
         var scelte = try await scegliImmagini(l, F, sog, domanda: domanda)

@@ -135,13 +135,13 @@ extension Giro {
 
     // MARK: Controllore
 
-    private func fonteDi(_ ids: [String], _ l: Lavoro) -> String {
+    func fonteDi(_ ids: [String], _ l: Lavoro) -> String {
         let s = (l.schede ?? []).filter { ids.contains($0.id) }
         return s.isEmpty ? "nessuna" : s.map { "(\($0.titolo)) \($0.citazione)" }.joined(separator: " ")
     }
-    private static let muta = "non sono riuscito a controllarla"
+    static let muta = "non sono riuscito a controllarla"
     /// Le frasi che il modello non conferma. Senza risposta = non confermata.
-    private func confronta(_ frasi: [(id: String, f: FraseDetta)], _ l: Lavoro, ancora: Bool = true) async throws -> [String: String] {
+    func confronta(_ frasi: [(id: String, f: FraseDetta)], _ l: Lavoro, ancora: Bool = true) async throws -> [String: String] {
         // una frase presa dalla fonte parola per parola non ha niente da confermare
         func piatta(_ t: String) -> String { ScriptParser.words(Frasi.sciolta(t)).joined(separator: " ") }
         let frasi = frasi.filter { x in !(l.schede ?? []).contains { x.f.citate.contains($0.id) && $0.valore == nil && piatta($0.citazione) == piatta(x.f.testo) } }
@@ -188,7 +188,7 @@ extension Giro {
 
     private static let comuni: Set<String> = ["ogni", "quando", "questo", "questa", "questi", "queste", "anche", "dopo", "prima", "molti", "molte", "alcuni", "alcune", "tutti", "tutte", "nella", "nelle", "negli", "della", "delle", "degli", "dalla", "dalle", "alla", "alle", "sulla", "dove", "come", "perché", "secondo", "sono", "solo", "durante", "così", "quindi", "loro", "altri", "altre"]
     /// Un'ipotesi della fonte resta un'ipotesi.
-    private func conForse(_ t: String, _ citate: [String], _ l: Lavoro) -> String {
+    func conForse(_ t: String, _ citate: [String], _ l: Lavoro) -> String {
         let f = (l.schede ?? []).filter { citate.contains($0.id) }.map(\.citazione).joined(separator: " ")
         guard Self.troppoSicura(t, f), !t.contains("?"), Frasi.parole(t) < 20, let a = t.first else { return t }
         // "Saturno" resta maiuscolo: lo e' in mezzo a una frase, o le fonti non lo scrivono mai piccolo

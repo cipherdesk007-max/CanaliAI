@@ -23,6 +23,7 @@ extension AppStore {
     /// Toglie i file di lavoro di un video finito. nil = niente da dire; se adesso non si puo', ci riprova dopo.
     @discardableResult func pulisciLavoro(_ id: UUID) -> String? {
         guard let p = projects.first(where: { $0.id == id }) else { return nil }
+        if p.youtubeVideoId != nil, p.giro == true { cartellaGiro(id)?.scordaPrima() }       // online non si torna indietro: la versione di prima non serve piu'
         var s = PuliziaVideo.Stato()
         s.finito = [.rendered, .uploaded].contains(p.status)
         s.file = videoURL(p)
