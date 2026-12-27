@@ -38,7 +38,8 @@ final class PaginaAtti {
         // tutte e due le macchine fanno il controllo; le correzioni le decide solo chi arriva prima
         let hz = max(0.3, min(3, 150 / max(1, durata)))
         let uscite = PrimoPiano.uscite
-        let r = try? await LavoroGPU.fotogramma(limite: 900, viva: { await SceneRenderer.viva(w) }) {
+        // interrotto = pagina nuova: sulla stessa le correzioni sono gia' dentro, il secondo controllo direbbe "nessuna" e gli altri atti verrebbero diversi
+        let r = try? await LavoroGPU.fotogramma(limite: 900, viva: { false }) {
             try await w.callAsyncJavaScript("return JSON.stringify(await window.__qa.preflight({ hz: hz, repair: repair }));", arguments: ["hz": hz, "repair": correzioni == nil], in: nil, contentWorld: .page) as? String
         }
         // le correzioni valgono per tutto il video: se il controllo e' stato interrotto si rifa', non si va avanti senza

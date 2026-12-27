@@ -25,7 +25,10 @@ extension AppStore {
             guard let g = giro(team, creati: l.creati) else { throw ErroreGiro.nonRiuscito("In questa versione mancano i soggetti 3D.") }
             var x = try await g.migliora(l, chiesto: richiesta, difetti: difetti)
             await MLXEngine.shared.unload()
-            if x.daRigirare { x = try await Officina(cartella: c, giro: g, log: { [weak self] a, t in await MainActor.run { self?.log(a, t) } }).paragona(x, pagina) }
+            if x.daRigirare { 
+                let o = Officina(cartella: c, giro: g, log: { [weak self] a, t in await MainActor.run { self?.log(a, t) } }), pagina = pagina, prima = x
+                x = try await LavoroGPU.rifai(.pagina, aspettaPrima: false) { try await o.paragona(prima, pagina) }
+            }
             try Task.checkCancellation()
             m = x
         } catch {

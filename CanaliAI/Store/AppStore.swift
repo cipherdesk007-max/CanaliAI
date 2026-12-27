@@ -1127,7 +1127,7 @@ final class AppStore: ObservableObject {
             if giroAutopilota == giro { autopilotRunning = false; autopilotRiposa = false }   // un giro vecchio non spegne quello nuovo
         } }
     }
-    func stopAutopilot() { runningTask?.cancel(); Gestione.shared.fermaOrdini(); autopilotRunning = false; autopilotRiposa = false }
+    func stopAutopilot() { runningTask?.cancel(); Finestrella.shared.fermaAnticipo(); Gestione.shared.fermaOrdini(); autopilotRunning = false; autopilotRiposa = false }
 }
 
 /// Raccoglie le domande fatte agli agenti durante la creazione di un video.

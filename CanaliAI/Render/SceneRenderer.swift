@@ -63,7 +63,7 @@ final class SceneRenderer: NSObject {
     /// non e' stato impostato, lo imposta l'app e prosegue. Altrimenti spiega il motivo (anche nel registro).
     static func waitReady(_ wv: WKWebView) async throws {
         let uscite = PrimoPiano.uscite
-        func chiedi(_ js: String) async throws -> Any? { try await LavoroGPU.fotogramma(limite: 30) { try? await wv.evaluateJavaScript(js) } }
+        func chiedi(_ js: String) async throws -> Any? { try await LavoroGPU.fotogramma(limite: 120, disegna: false) { try? await wv.evaluateJavaScript(js) } }
         for i in 0..<600 {
             try await Task.sleep(nanoseconds: 100_000_000)
             if try await chiedi("window.__ready === true") as? Bool == true { return }

@@ -301,6 +301,14 @@ func provaGiro() async {
     let q = try? await off.scheda { pag }
     ok("riparazione che non migliora: resta la scena di prima, difetto detto", q?.scena == sc && q?.difetti.count == 1)
     await pag.metti([:], sempre: false)
+    // la pagina riaperta dopo il Riparatore si guasta (app uscita): va chiusa prima di aprirne un'altra, se no il turno del 3D non torna piu'
+    do {
+        let turno = TurnoFinto(), off2 = Officina(cartella: dir, giro: giro(Finto(["Riparatore": ["I2) \(sc.immagini[1].parola) | lastre.lastra.mezzo | accende | prima: grigia | dopo: accesa | macro"]])))
+        let r = try? await off2.scheda { await turno.apri() }
+        let (insieme, aperte) = await (turno.massimo, turno.create)
+        ok("mai due pagine 3D aperte insieme", insieme == 1 && aperte >= 3 && r != nil, "\(insieme) insieme, \(aperte) in tutto")
+        try? dir.salva({ var k = dir.lavoro!; k.scena = sc; return k }())
+    }
 
     let tempi = TempiScena.stima(sc)
     // prima degli atti: gli stessi byte e gli stessi tagli per telefono e Mac
@@ -354,6 +362,29 @@ func provaGiro() async {
     ok("sudiamo, sudore", ScriptParser.sameWord("sudiamo", "sudore") && ScriptParser.sameWord("sudorazione", "sudiamo") && ScriptParser.sameWord("dormiamo", "dormire") && !ScriptParser.sameWord("sudiamo", "sudest") && !ScriptParser.sameWord("ridiamo", "ridurre"))
     ok("voce nei tempi", TempiScena.svelta(40) == nil && 53 / (TempiScena.svelta(53) ?? 1) <= 50 && TempiScena.svelta(21) == nil && 18.5 / (TempiScena.svelta(18.5) ?? 1) >= 20)
     ok("occhio", Giro.visto("1. un vetro\n2) una crepa\n- aria") == ["un vetro", "una crepa", "aria"])
+}
+
+/// Conta le pagine aperte: la seconda si guasta appena caricata.
+actor TurnoFinto {
+    var vive = 0, massimo = 0, create = 0
+    func apri() -> PaginaTurno { create += 1; return PaginaTurno(self, guasta: create == 2) }
+    func su() { vive += 1; massimo = max(massimo, vive) }
+    func giu() { vive -= 1 }
+}
+actor PaginaTurno: PaginaScena {
+    struct Guasta: Error {}
+    let t: TurnoFinto, guasta: Bool, p = PaginaFinta(); var aperta = false
+    init(_ t: TurnoFinto, guasta: Bool) { self.t = t; self.guasta = guasta }
+    func esito() async throws -> EsitoPagina { await p.esito() }
+    func carica(_ s: Data, _ x: Data) async throws -> EsitoPagina {
+        if !aperta { aperta = true; await t.su(); await p.metti(["I2": "evento_non_avvenuto"], sempre: true) }
+        if guasta { throw Guasta() }
+        return await p.carica(s, x)
+    }
+    func linea() async throws -> LineaScena { await p.linea() }
+    func conti(_ i: [String]?) async throws -> ContiScena { await p.conti(i) }
+    func ferma(_ i: String, lato: Int) async throws -> FermaScena { await p.ferma(i, lato: lato) }
+    func libera() async { if aperta { aperta = false; await t.giu() } }
 }
 
 /// Risponde secondo la sezione 4 del contratto.

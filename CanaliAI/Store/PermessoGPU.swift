@@ -74,6 +74,17 @@ struct PermessoGPU: Sendable {
     }
 }
 
+/// Quante volte di fila un pezzo si e' interrotto senza che l'app sia mai uscita: qualche volta passa da solo, sempre no.
+struct Interruzioni: Sendable {
+    private(set) var persi = 0
+    /// `fuori`: il valore di PrimoPiano.fuori quando il pezzo e' cominciato. Le tue uscite non contano.
+    mutating func una(fuori: Int) throws {
+        persi = PrimoPiano.fuori == fuori ? persi + 1 : 0
+        if persi > PermessoGPU.massimoSmentite { throw PrimoPiano.Negata() }
+    }
+    mutating func riuscito() { persi = 0 }
+}
+
 /// I lavori che usano la scheda grafica passano di qui: aspettano il permesso, e se iOS lo toglie a meta' rifanno SOLO il pezzo interrotto.
 enum LavoroGPU {
     struct Ceduto: Error {}
@@ -89,7 +100,8 @@ enum LavoroGPU {
             let giro = PrimoPiano.uscite
             do { let r = try await lavoro(); PrimoPiano.riuscito(u); return r } catch {
                 if error is CancellationError || Task.isCancelled { throw CancellationError() }
-                guard PrimoPiano.colpa(error) else { throw error }
+                // dopo un'uscita iOS puo' rispondere con altri errori ("comandi ignorati"): la colpa e' sempre quella
+                guard PrimoPiano.colpa(error) || PrimoPiano.uscite != giro else { throw error }
                 PrimoPiano.rifiutata(u, giro: giro)
                 avvisa()
                 // interrotto tante volte senza che l'app sia mai uscita: il guasto non passa aspettando
@@ -114,7 +126,8 @@ enum LavoroGPU {
 
     /// Un fotogramma (o una domanda) alla pagina 3D aperta. Se l'app esce a meta' ci si ferma li' e al ritorno si rifa' quel fotogramma, non quelli prima.
     /// `viva`: dopo un'interruzione, la pagina ha ancora la sua scheda grafica? Se no si rifa' l'atto con una pagina nuova (AppDietro).
-    @MainActor static func fotogramma<T>(limite: Double = 90, viva: @escaping @MainActor () async -> Bool = { true }, _ lavoro: @escaping @MainActor () async throws -> T) async throws -> T {
+    /// `disegna` = false: una domanda che non usa la scheda grafica. Se risponde non vuol dire che la scheda grafica va.
+    @MainActor static func fotogramma<T>(limite: Double = 90, disegna: Bool = true, viva: @escaping @MainActor () async -> Bool = { true }, _ lavoro: @escaping @MainActor () async throws -> T) async throws -> T {
         var interrotto = false
         while true {
             while !PrimoPiano.puo(.pagina) {
@@ -131,7 +144,7 @@ enum LavoroGPU {
             }
             do {
                 let r = try await conLimite(limite, lavoro)
-                if PrimoPiano.uscite == giro { PrimoPiano.riuscito(.pagina); return r }     // se no puo' essere nero o a meta': si rifa'
+                if PrimoPiano.uscite == giro { if disegna { PrimoPiano.riuscito(.pagina) }; return r }     // se no puo' essere nero o a meta': si rifa'
             } catch {
                 if error is CancellationError || Task.isCancelled { throw CancellationError() }
                 if error is Ceduto { throw PrimoPiano.AppDietro() }

@@ -35,6 +35,21 @@ struct FinestraTesto: Equatable, Sendable {
     }
 }
 
+/// Finito il lavoro la finestrella non resta li' per sempre: terrebbe sveglia l'app e coprirebbe lo schermo.
+struct ChiusuraFinestrella: Sendable {
+    /// Da dietro resta un minuto, il tempo di leggere "Finito"; con l'app davanti copre e basta.
+    static let dietro = 60.0, davanti = 10.0
+    private var da: Date?
+    /// Ogni secondo. true = e' ora di chiuderla.
+    mutating func tocca(aperta: Bool, serve: Bool, davanti si: Bool, _ ora: Date) -> Bool {
+        guard aperta, !serve else { da = nil; return false }
+        guard let d = da else { da = ora; return false }
+        guard ora.timeIntervalSince(d) >= (si ? Self.davanti : Self.dietro) else { return false }
+        da = ora           // se iOS non la chiude si riprova piu' tardi, non ogni secondo
+        return true
+    }
+}
+
 /// Se l'app e' dietro e il prossimo passo vuole la scheda grafica, si fa prima uno che non la usa. Mai se cambierebbe il risultato.
 enum OrdineFurbo {
     struct Passo: Equatable, Sendable {
@@ -95,8 +110,10 @@ struct EsitoFinestrella: Codable, Equatable, Sendable {
         if !uscita { return "iOS non mi ha detto che sei uscito. Se eri fuori (Multitask di LiveContainer), vale quello che leggi qui; se no rifai la prova." }
         if !aperta { return "La finestrella non si apre: se esci, il lavoro si ferma e riprende quando torni." }
         if !continua { return "La finestrella si apre, ma iOS ferma l'app lo stesso." }
-        if modello == true, pagina == true { return "Se esci continua tutto, anche AI e 3D." }
-        return "Se esci continuano voce, internet e montaggio. AI e 3D aspettano che torni."
+        // solo quello che la prova ha visto davvero
+        func elenco(_ b: Bool) -> String { [("AI", modello), ("3D", pagina), ("voce", voce), ("internet", rete)].filter { $0.1 == b }.map(\.0).joined(separator: ", ") }
+        let si = elenco(true), no = elenco(false)
+        return (si.isEmpty ? "La finestrella tiene aperta l'app." : "Se esci vanno avanti: \(si).") + (no.isEmpty ? "" : " Aspettano che torni: \(no).")
     }
     var rapporto: String {
         let f = DateFormatter(); f.dateFormat = "dd/MM/yyyy HH:mm"

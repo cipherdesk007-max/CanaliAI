@@ -42,13 +42,17 @@ struct SceneQA: Decodable {
     /// Giudizio sui fotogrammi appena resi. Con `repair` la pagina e' gia' corretta per rifare il video.
     @MainActor
     static func verdict(_ wv: WKWebView, repair: Bool) async -> SceneQA? {
-        await call(wv, "return JSON.stringify(window.__qa.verdict({ repair: repair }));", ["repair": repair])
+        await call(wv, "return JSON.stringify(window.__qa.verdict({ repair: repair }));", ["repair": repair], unaVolta: true)
     }
 
+    /// `unaVolta`: legge i conti gia' fatti e li svuota. Rifarla dopo un'uscita direbbe "tutto a posto" e i difetti si perderebbero; e non disegna, quindi vale lo stesso.
     @MainActor
-    private static func call(_ wv: WKWebView, _ js: String, _ arguments: [String: Any]) async -> SceneQA? {
+    private static func call(_ wv: WKWebView, _ js: String, _ arguments: [String: Any], unaVolta: Bool = false) async -> SceneQA? {
         do {
-            let r = try await LavoroGPU.fotogramma(limite: 900, viva: { await SceneRenderer.viva(wv) }) { try await wv.callAsyncJavaScript(js, arguments: arguments, in: nil, contentWorld: .page) }
+            func chiedi() async throws -> Any? { try await wv.callAsyncJavaScript(js, arguments: arguments, in: nil, contentWorld: .page) }
+            let r: Any?
+            if unaVolta { r = try await LavoroGPU.conLimite(900) { try await chiedi() } }
+            else { r = try await LavoroGPU.fotogramma(limite: 900, viva: { await SceneRenderer.viva(wv) }) { try await chiedi() } }
             guard let s = r as? String else { return nil }
             return try JSONDecoder().decode(SceneQA.self, from: Data(s.utf8))
         } catch {

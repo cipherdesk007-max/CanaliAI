@@ -30,6 +30,7 @@ final class Finestrella: NSObject, ObservableObject, AVPictureInPictureControlle
     private var vaiVia = false
     private var anticipo: Task<Void, Never>?
     private(set) var intanto: String?
+    private var chiusura = ChiusuraFinestrella()
     /// "Prova la finestrella": che cosa scrivere durante la prova. nil = nessuna prova.
     var prova: String? { didSet { guarda() } }
 
@@ -75,18 +76,20 @@ final class Finestrella: NSObject, ObservableObject, AVPictureInPictureControlle
 
     private func guarda() {
         guard let store else { return }
-        let lavora = store.working || MacStudio.shared.quantiInCoda > 0 || prova != nil
+        // `libero`: tra un giro e l'altro dell'autopilota passano ore, e li' non si sta facendo niente
+        let lavora = !store.libero || MacStudio.shared.quantiInCoda > 0 || prova != nil
         let serve = Self.possibile && (accesa || prova != nil) && lavora
         if utile != serve { utile = serve }
         if serve { prepara() } else if !aperta, PrimoPiano.davanti { smonta() }
-        if let i = store.previewFrame { ultima = i } else if !store.working { ultima = nil }
+        if let i = store.previewFrame { ultima = i } else if store.libero { ultima = nil }
         contenuto?.mostra(testo(store), ultima)
+        if chiusura.tocca(aperta: aperta, serve: serve, davanti: PrimoPiano.davanti, Date()) { pip?.stopPictureInPicture() }
         if PrimoPiano.vivaDietro { anticipa(store) }
     }
     private func testo(_ store: AppStore) -> FinestraTesto {
         let n = MacStudio.shared.quantiInCoda
         let mac: String? = n == 0 ? nil : "\(n == 1 ? "un video" : "\(n) video")" + (MacStudio.shared.fineCoda.map { ", \(CodaMac.tempo($0))" } ?? "")
-        return .di(.init(lavora: store.working, passo: store.busy, frazione: store.busy == nil ? 0 : store.progress, aspettaGPU: PrimoPiano.aspettano, dietro: !PrimoPiano.davanti,
+        return .di(.init(lavora: !store.libero, passo: store.busy, frazione: store.busy == nil ? 0 : store.progress, aspettaGPU: PrimoPiano.aspettano, dietro: !PrimoPiano.davanti,
                          attesa: RitmoVivo.attesa, mac: mac, intanto: intanto, prova: prova))
     }
 
@@ -102,6 +105,9 @@ final class Finestrella: NSObject, ObservableObject, AVPictureInPictureControlle
             self?.anticipo = nil
         }
     }
+
+    /// "Ferma l'autopilota" ferma anche il caricamento anticipato: gira per conto suo, e senza questo il video uscirebbe lo stesso.
+    func fermaAnticipo() { anticipo?.cancel() }
 
     // MARK: aprire e chiudere
 
@@ -211,7 +217,7 @@ final class Finestrella: NSObject, ObservableObject, AVPictureInPictureControlle
         // chiusa con la X mentre l'app e' dietro: iOS tra poco la ferma, e tutto si mette in pausa al punto giusto
         if !PrimoPiano.davanti, UIApplication.shared.applicationState == .background {
             PrimoPiano.finestra(aperta: false)
-            if store?.working == true { Self.promemoria(via: false) }
+            if store?.libero == false { Self.promemoria(via: false) }
         }
     }
     /// Toccata: si torna nell'app, e l'app e' gia' com'era.

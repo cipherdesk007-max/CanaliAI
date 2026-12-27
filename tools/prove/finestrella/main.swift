@@ -249,10 +249,53 @@ prova(FinestraTesto.di(.init(dietro: true)).titolo.hasPrefix("Finito"), "alla fi
 var e = EsitoFinestrella()
 e.aperta = true; e.uscita = true; e.finita = true; e.modello = false; e.pagina = false; e.voce = true; e.rete = true; e.nomeVoce = "voce naturale"
 for _ in 0..<60 { e.battito(dopo: 0.5) }
-prova(e.continua && e.insomma.contains("AI e 3D aspettano") && e.righe.count == 7, "risultato: continua tutto meno la GPU")
+prova(e.continua && e.insomma == "Se esci vanno avanti: voce, internet. Aspettano che torni: AI, 3D." && e.righe.count == 7, "risultato: continua tutto meno la GPU")
 prova(e.rapporto.contains("NO  Modello AI") && e.rapporto.contains("SI  Voce") && e.rapporto.split(separator: "\n").count == 10, "sta in una schermata")
+do {
+    var x = e; x.modello = true; x.pagina = true; x.voce = false; x.rete = nil
+    prova(x.insomma == "Se esci vanno avanti: AI, 3D. Aspettano che torni: voce.", "dice solo quello che ha visto: \(x.insomma)")
+}
 e.battito(dopo: 25); prova(!e.continua && e.insomma.contains("ferma l'app lo stesso"), "se iOS ha fermato l'app si vede")
 prova((try? JSONDecoder().decode(EsitoFinestrella.self, from: JSONEncoder().encode(e))) == e, "si ricorda")
+
+print("Chiusura, giri a vuoto")
+do {
+    var c = ChiusuraFinestrella(), ora = Date(timeIntervalSince1970: 0), chiuse: [Int] = []
+    func giro(_ da: Int, _ a: Int, serve: Bool, davanti: Bool) { for i in da..<a { ora = Date(timeIntervalSince1970: Double(i)); if c.tocca(aperta: true, serve: serve, davanti: davanti, ora) { chiuse.append(i) } } }
+    giro(0, 3600, serve: true, davanti: false); prova(chiuse.isEmpty, "mentre lavora non si chiude mai")
+    giro(3600, 3630, serve: false, davanti: false); giro(3630, 3700, serve: true, davanti: false); prova(chiuse.isEmpty, "una pausa tra due lavori non la chiude")
+    giro(3700, 3770, serve: false, davanti: false); prova(chiuse == [3760], "finito: un minuto e si chiude, \(chiuse)")
+    chiuse = []; c = .init(); giro(0, 15, serve: false, davanti: true); prova(chiuse == [10], "con l'app davanti dieci secondi, \(chiuse)")
+    prova(!c.tocca(aperta: false, serve: false, davanti: true, ora.addingTimeInterval(999)), "se e' chiusa non si tocca")
+}
+do {
+    // la prova dice si', la pagina si riapre bene, il disegno viene sempre rifiutato (confronto degli atti del Mac)
+    torna(); tel.da(modello: true, pagina: true)
+    var i = Interruzioni(), giri = 0, negata = false
+    while giri < 20, !negata {
+        giri += 1
+        let fuori = PrimoPiano.fuori
+        PrimoPiano.rifiutata(.pagina, giro: PrimoPiano.uscite)
+        torna()                                     // la scheda grafica sembra tornata
+        do { try i.una(fuori: fuori) } catch { negata = error is PrimoPiano.Negata }
+    }
+    prova(negata && giri == PermessoGPU.massimoSmentite + 1, "rifiutato sempre: dopo \(giri) volte errore chiaro")
+    i = .init()
+    for _ in 0..<20 { let f = PrimoPiano.fuori; await esci(finestra: false); torna(); if (try? i.una(fuori: f)) == nil { prova(false, "le tue uscite non contano") } }
+    prova(i.persi == 0, "le tue uscite non contano")
+    let g = PrimoPiano.uscite
+    PrimoPiano.rifiutata(.pagina, giro: g)
+    prova(!PrimoPiano.puo(.pagina), "rifiuto segnato"); torna()
+}
+do {
+    // dopo l'uscita iOS risponde con un errore che non nomina il secondo piano
+    torna()
+    var volte = 0
+    let t = Task { @MainActor in try await LavoroGPU.rifai(.modello, dopo: 0.01) { () async throws -> Int in volte += 1; if volte == 1 { await ms(40); throw Altro() }; return 3 } }
+    await ms(10); await esci(finestra: false); await ms(60); torna()
+    let v = try? await t.value
+    prova(v == 3 && volte == 2, "errore strano dopo un'uscita: si rifa' la risposta, il video non e' perso")
+}
 
 print(no == 0 ? "TUTTO A POSTO: \(ok) prove" : "\(no) NON VANNO su \(ok + no)")
 exit(no == 0 ? 0 : 1)

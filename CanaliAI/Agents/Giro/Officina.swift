@@ -69,6 +69,7 @@ struct Officina: Sendable {
                 }
             } catch is CancellationError { throw CancellationError() } catch {
                 await log("Riparatore", error.localizedDescription)
+                await p.libera()        // se era aperta tiene il turno del 3D: una seconda pagina lo aspetterebbe per sempre
                 p = try await pagina()
             }
         }
