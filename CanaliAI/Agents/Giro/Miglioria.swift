@@ -281,13 +281,17 @@ extension Giro {
         }
     }
 
-    /// Una domanda per figura: chieste tutte insieme, il modello piccolo ricopiava la riga d'esempio (misurato il 27/12: "I3) NO" ogni volta).
-    static let guardaSystem = """
-    Guardi una figura di un video che spiega e dici se va bene per la frase che si sente.
-    SI = quello che succede nella figura e' proprio quello di cui parla la frase.
-    NO = la figura mostra un'altra cosa, o fa succedere una cosa che la frase non dice.
-    Rispondi con una parola sola: SI oppure NO.
-    """
+    /// Una domanda per figura (tutte insieme il modello piccolo ricopiava l'esempio), e a confronto con quella di adesso.
+    /// Si chiede nei due ordini: vale solo se vince tutte e due le volte, cosi' "1 per abitudine" non passa (misurato col 4B su 12 coppie: 12 giuste, col "va bene si' o no?" 11).
+    static let guardaSystem = "Una frase di un video ha due figure possibili. Scegli quella che fa capire meglio la frase. Rispondi solo con un numero: 1 o 2."
+    func meglioCosi(_ frase: String, nuova: String, adesso: String) async throws -> Bool {
+        for (a, b, due) in [(nuova, adesso, false), (adesso, nuova, true)] {
+            let raw = try await chiedi("Controllore", Self.guardaSystem, "Frase: \(frase)\n1 = \(a)\n2 = \(b)", MetodoFrasi.porta)
+            await log("Controllore", "\(nuova): \(raw)")
+            if Self.leggiForma(raw) != due { return false }      // leggiForma: 1 = false, 2 = true
+        }
+        return true
+    }
     /// Le figure rifatte dal modello, una sola richiesta per tutte. Restano quelle che fanno vedere quello che dice la frase.
     private func figure(_ P: [Miglioria.Punto], _ x: inout Miglioria, _ comp: Compilatore) async throws {
         guard !P.isEmpty, let s0 = x.dopo.scena else { return }
@@ -309,8 +313,8 @@ extension Giro {
             if p.che == .chiesto || p.che == .nonSiVede && n.evento == v.evento && n.parte == v.parte { buone.append((p, n)); continue }
             guard catalogo.spiega(evento: n.evento) || p.che == .nonSiVede else { no[p.immagine!] = "anche nella figura nuova non succedeva niente"; continue }
             let nome = String(n.parte.prefix { $0 != "." }), q = s1.soggetti[nome].flatMap { catalogo.parte($0, String(n.parte.dropFirst(nome.count + 1))) }
-            // un cambio di colore all'inizio, o su un soggetto che diventa altro, cambierebbe il resto del video
-            if p.che != .nonSiVede, n.evento == "trasforma" || q?.diventa != nil { no[p.immagine!] = "la figura nuova avrebbe cambiato anche le altre"; continue }
+            // un cambio di colore all'inizio, o su un soggetto che diventa altro, cambierebbe il resto del video: va bene solo se lo dice la frase ("la clorofilla si interrompe")
+            if p.che != .nonSiVede, n.evento == "trasforma" || q?.diventa != nil && !catalogo.detto(n.evento, in: f.testo, di: q) { no[p.immagine!] = "la figura nuova avrebbe cambiato anche le altre"; continue }
             if p.che != .prima, catalogo.detto(n.evento, in: f.testo, di: q) { buone.append((p, n)) } else { dubbie.append((p, n, f)) }
         }
         // dove il modello non ha trovato niente si prova con quello che il soggetto sa fare davvero: scegliere tra due cose gli riesce meglio che inventarne una
@@ -318,10 +322,9 @@ extension Giro {
             if let n = proposta(p, s0, comp), let f = s0.frasi.first(where: { $0.id == p.frase }) { no[p.immagine!] = nil; dubbie.append((p, n, f)) }
         }
         for d in dubbie {
-            let nome = String(d.n.parte.prefix { $0 != "." }), p = String(d.n.parte.dropFirst(nome.count + 1)), q = s1.soggetti[nome].flatMap { catalogo.parte($0, p) }
-            let raw = try await chiedi("Controllore", Self.guardaSystem, "Frase: \(d.f.testo)\nNella figura: \(q.map { comp.chiama($0, p) } ?? p): \(Self.nome(evento: d.n.evento)) (\(d.n.dopo)).", MetodoFrasi.porta)
-            await log("Controllore", "\(d.n.id) \(Self.nome(evento: d.n.evento)): \(raw)")
-            if ScriptParser.fold(raw).range(of: #"^\W*si(?![a-z])"#, options: .regularExpression) != nil { buone.append((d.p, d.n)) } else { no[d.n.id] = "la figura nuova non mostrava quello che dice la frase" }
+            func chi(_ m: Scena.Immagine) -> String { let n = String(m.parte.prefix { $0 != "." }), r = String(m.parte.dropFirst(n.count + 1)); return s1.soggetti[n].flatMap { catalogo.parte($0, r) }.map { comp.chiama($0, r) } ?? r }
+            let adesso = di(s0, d.n.id).map { v in chi(v) + (catalogo.spiega(evento: v.evento) ? ": \(Self.nome(evento: v.evento)) (\(v.dopo))" : ", ferma: si muove solo la camera") } ?? "niente"
+            if try await meglioCosi(d.f.testo, nuova: "\(chi(d.n)): \(Self.nome(evento: d.n.evento)) (\(d.n.dopo))", adesso: adesso) { buone.append((d.p, d.n)) } else { no[d.n.id] = "la figura nuova non mostrava quello che dice la frase" }
         }
         for (p, n) in buone {
             let s = x.dopo.scena!

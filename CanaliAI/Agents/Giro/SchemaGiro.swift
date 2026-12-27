@@ -130,8 +130,7 @@ extension Giro {
             var trovata: LettoreSchema.Proposta?
             for q in altre {
                 if p.che == .chiesto { trovata = q; break }
-                let raw = try await chiedi("Controllore", Self.guardaSystem, "Frase: \(f.testo)\nNella figura: \(LettoreSchema.dice(q.passo)).", MetodoFrasi.porta)
-                if ScriptParser.fold(raw).range(of: #"^\W*si(?![a-z])"#, options: .regularExpression) != nil { trovata = q; break }
+                if try await meglioCosi(f.testo, nuova: LettoreSchema.dice(q.passo), adesso: mio.map { LettoreSchema.dice($0.passo) } ?? "niente") { trovata = q; break }
             }
             guard let q = trovata else { x.no.append("figura della frase \(i + 1): in quella frase non trovo un altro disegno, resta quella di prima"); continue }
             scelte[i] = q; toccate.insert(i)
