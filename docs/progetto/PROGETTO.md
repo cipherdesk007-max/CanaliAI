@@ -223,6 +223,14 @@ Se l'utente chiede una cosa che l'app non sa fare: la **cerca su internet** (piu
 
 ---
 
+### 3.8 decies Fonti, testo tuo, immagini dal browser (27/12)
+- **Fonti:** il modello sceglie pagine e paragrafi per numero, il codice copia. Wikipedia per prima; gli altri siti se Wikipedia non basta o se lo chiede l'utente. Robots, 202, 403 e 429 si rispettano.
+- **Testo dell'utente:** parola per parola, nessuno lo riscrive; i fatti non sono controllati e l'app lo dice. Con le foto sue si usano le scene di prima.
+- **Immagini dal browser:** entrano se la licenza lo permette o se l'utente dice che sono sue o che ha il permesso. Mai da YouTube.
+- **Immagini semplici:** la frase che non sappiamo ancora far vedere mentre succede ha un'immagine semplice, segnata nella scheda; quel video il pilota automatico non lo pubblica.
+- **Chat:** l'elenco chiuso dei no lo tiene il codice, non il modello; chi sta male o e' in pericolo riceve subito il numero giusto.
+- **Riscritture del Riparatore:** correggono la frase o non entrano; la frase bocciata si toglie.
+
 ### Ambito: solo YouTube (utente, 26/12)
 Abilita', laboratorio, browser e ricerca servono a **fare video e gestire canali**: idee, fatti, copioni, scene, voce, musica, effetti, montaggio, sottotitoli, lingue, copertine, titoli, pubblicazione, numeri. Fuori da questo l'app risponde in breve e non costruisce strumenti. Nessun aiuto a pagamento: tutto gratis e sul telefono (piu' Mac).
 
@@ -293,7 +301,7 @@ Contati nel codice (MISURATO per nome; **non** vuol dire che siano belli o prova
 | Manca | dita in acqua, fulmine, uovo sodo, **finestrino**, ascensore, galleria della metropolitana, frigorifero | 7 |
 
 Conseguenza: meta' dei temi e' coperta. Non servono cento oggetti nuovi: servono **sezioni ed eventi** su quelli che ci sono, piu' pochi costruttori larghi: `lastre`, `condotto_con_flusso`, `cabina_e_contrappeso`, `terreno_a_strati_con_pali`, `superficie_che_si_increspa`. Le ore per costruttore non le so: si cronometra il primo.
-**Fuori catalogo:** l'app dice "Non so mostrare X. Posso mostrare Y" e lo scrive in un elenco: quell'elenco decide i costruttori dopo.
+**Fuori catalogo (cambiato il 27/12, richiesta dell'utente: "li deve creare"):** il soggetto che manca si crea. Nell'ordine: libreria gia' approvata, foto libera scontornata e messa in 3D, scultura a righe chiuse; se falliscono tutte, l'app lo dice e chiede una foto. Vale anche per il testo scritto dall'utente. Misurato su 19 soggetti: 14 riconosciuti su 18 da foto, 5 su 19 scolpiti (giudice: il 4B, alla cieca). Finche' l'utente non tocca "Va bene" il pilota automatico non pubblica. Organi interni: spesso serve una foto dell'utente.
 
 ---
 
@@ -389,6 +397,8 @@ Una decisione per riga. Chi la smentisce la cambia qui.
 | 15 | Primo campione: finestrino | scelta | passo 4 | si corregge finche' passa |
 
 ---
+
+- **27/12, modello consegnato: 4B di base.** Confronto finale su 30 temi, due lettori alla cieca: copioni con un falso 6 e 9 (base) contro 6 e 6 (addestrato), dentro il caso; la soglia fissata prima chiedeva meno falsi. L'addestrato scrive meglio (copioni interi 21 contro 11, preferito 23 e 22 volte contro 6 e 7) ma in chat e alla porta e' peggio: esame nuovo, coi criteri scritti prima, per la versione dopo. Obiettivo 1 falso su 20 non raggiunto da nessuno dei due.
 
 ## Versione dopo: il computer come server (richiesta dell'utente, 26/12)
 
