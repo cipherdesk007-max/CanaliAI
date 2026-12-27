@@ -160,8 +160,9 @@ extension AppStore {
                     if !creati.isEmpty { inizio.creati = creati }
                     do { l = try await g.scrivi(inizio) { try cartella.salva($0) } } catch ErroreGiro.nonSo(let perche) {
                         // manca il soggetto: si crea, come per gli Short scritti dall'AI, e si riparte dalle stesse frasi
-                        let nuovi = try await creaSoggetti(nome, creati: creati, fonti: frasi, team: team)
-                        guard nuovi.count > creati.count, let h = giro(team, creati: nuovi) else { throw ErroreGiro.nonSo(Creatore.nonRiuscito(perche)) }
+                        let e = try await creaSoggetti(nome, creati: creati, fonti: frasi, team: team)
+                        let nuovi = e.creati
+                        guard nuovi.count > creati.count, let h = giro(team, creati: nuovi) else { throw ErroreGiro.nonSo(Creatore.nonRiuscito(perche, perche: e.perche)) }
                         var ripresa = cartella.lavoro ?? inizio
                         ripresa.creati = nuovi; g = h
                         l = try await g.scrivi(ripresa) { try cartella.salva($0) }
