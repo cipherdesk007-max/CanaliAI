@@ -327,8 +327,9 @@ final class ProvaTelefono: XCTestCase {
             let da = T.registro().count, t = Date()
             b.tap()
             guard T.aspetta(min(90, T.resta), { T.stato(id) != "draft" }) else { T.chiudiAvviso(); throw Guasto("il video non parte; registro: \(T.nuove(da).suffix(300))") }
-            var visto = false
+            var visto = false, tappe: [Int] = []
             T.aspetta(T.resta - 60, ogni: 2) {
+                if let x = T.percento(da), x / 20 > (tappe.last ?? -1) / 20 || tappe.isEmpty { tappe.append(x) }
                 if !visto, (T.percento(da) ?? 0) >= 30 { visto = true; T.foto("62-spiegato-disegno") }
                 return !["rendering", "draft"].contains(T.stato(id))
             }
@@ -337,7 +338,8 @@ final class ProvaTelefono: XCTestCase {
             let copia = T.uscita.appendingPathComponent("spiegato.mp4")
             try? FileManager.default.removeItem(at: copia)
             try FileManager.default.copyItem(at: docs.appendingPathComponent("Videos/" + nome), to: copia)
-            return "finito in \(Int(Date().timeIntervalSince(t))) s"
+            guard tappe.count >= 3 else { throw Guasto("il video c'e', ma l'avanzamento non si muove: \(tappe)") }
+            return "finito in \(Int(Date().timeIntervalSince(t))) s, avanzamento \(tappe.map { "\($0)%" }.joined(separator: " "))"
         }
     }
 }

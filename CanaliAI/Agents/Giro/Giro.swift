@@ -134,6 +134,7 @@ struct Giro: Sendable {
     }
     /// "Come si forma la grandine?": la cosa e' la grandine, non "forma".
     func cosa(_ domanda: String) -> String {
+        if let n = Creatore.nominata(domanda) { return n }
         let k = Grounding.keywords(domanda)
         return k.first { $0.range(of: #"^(?:form|funzion|nasc|esist|succed|avvien|divent)"#, options: .regularExpression) == nil } ?? k.first ?? domanda
     }
