@@ -64,7 +64,9 @@ for (i, q) in domande.enumerated() where A.count < 6 || Int(A[5]) == i + 1 {
         if fonti.isEmpty {
             struct Pagina: Decodable { var titolo: String, testo: String, url: String, lingua: String }
             let date = try opzioni["PAGINE"].map { try JSONDecoder().decode([String: [Pagina]].self, from: Data(contentsOf: URL(fileURLWithPath: $0))) }?[q] ?? []
-            switch try await FontiScelte.cerca(q, tuoi: date.flatMap { FontiScelte.paragrafi($0.testo, voce: $0.titolo, url: $0.url, lingua: $0.lingua) }, rete: rete, web: ancheWeb ? CandidatiWeb(rete: rete, secondi: 1200) : nil, dillo: { scrivi("[Fonti] " + $0) }, chiedi: domandaAI) {
+            let web = ancheWeb ? CandidatiWeb(rete: rete, secondi: 1200) : nil
+            defer { if let web { Task { let u = await web.usato(); scrivi("[web] richieste \(u.richieste), byte \(u.byte)") } } }
+            switch try await FontiScelte.cerca(q, tuoi: date.flatMap { FontiScelte.paragrafi($0.testo, voce: $0.titolo, url: $0.url, lingua: $0.lingua) }, rete: rete, web: web, dillo: { scrivi("[Fonti] " + $0) }, chiedi: domandaAI) {
             case .trovate(let f): fonti = f.map { .init(titolo: $0.title, testo: $0.text, url: $0.url, lingua: $0.da?.lingua == "en" ? "en" : nil) }
             case .nessuna(let v): print("== \(i + 1). \(q)\nNESSUNA, \(Int(Date().timeIntervalSince(t0))) s: \(FontiScelte.avviso(q, lette: v))"); md += "**Fermato:** \(FontiScelte.avviso(q, lette: v))\n"; try salvaCopioni(); continue
             case .nonRiuscita(let m): print("== \(i + 1). \(q)\nNON RIUSCITA: \(m)"); md += "**Non riuscita:** \(m)\n"; try salvaCopioni(); continue

@@ -72,16 +72,16 @@ actor CandidatiWeb {
     }
 
     private func treccani(_ parole: String, _ voci: [String]) async -> [Cercatori.Trovata] {
-        var out: [Cercatori.Trovata] = []
-        // la voce col nome del fenomeno, poi le parole
+        var liste: [[Cercatori.Trovata]] = []
+        // la voce col nome del fenomeno, e le parole: un risultato dell'una e uno dell'altra
         var chieste: [String] = []
         for q in [voci.first ?? "", parole].map({ $0.lowercased().replacingOccurrences(of: "/", with: " ") }) where !q.isEmpty && !chieste.contains(q) { chieste.append(q) }
         for q in chieste where puo {
             guard let v = q.addingPercentEncoding(withAllowedCharacters: .alphanumerics), let u = URL(string: "https://www.treccani.it/enciclopedia/ricerca/\(v)/"),
                   case .success(let r) = await rete.prendi(u, modo: .pagina, durata: 7 * 86_400) else { continue }
-            out += Self.leggiTreccani(Estrattore.decodifica(r.dati, tipo: r.tipo)).filter { t in !out.contains { $0.url == t.url } }
+            liste.append(Self.leggiTreccani(Estrattore.decodifica(r.dati, tipo: r.tipo)))
         }
-        return out
+        return (0..<(liste.map(\.count).max() ?? 0)).flatMap { i in liste.compactMap { i < $0.count ? $0[i] : nil } }.reduce(into: []) { a, t in if !a.contains(where: { $0.url == t.url }) { a.append(t) } }
     }
     /// La pagina dei risultati porta l'elenco in un blocco di dati: titolo, opera, prime righe.
     static func leggiTreccani(_ html: String) -> [Cercatori.Trovata] {
@@ -95,7 +95,11 @@ actor CandidatiWeb {
             guard anno ?? 2000 >= 1970, intera.range(of: #"Biografico|Dantesca|Cinema|grammatica|Diritto|Moda|Archeologia|Papi|Arte|dello Sport"#, options: .regularExpression) == nil else { return nil }
             let opera = intera.replacingOccurrences(of: #"\s*\(\d{4}\)"#, with: "", options: .regularExpression), online = opera.isEmpty || opera.hasPrefix("Enciclopedie on")
             var nudo = t.replacingOccurrences(of: "<[^>]+>", with: "", options: .regularExpression)
+            // "Nébbia, Cesare": una persona. "Doppler, effètto" no
+            if nudo.range(of: #"^[^,]+, \p{Lu}"#, options: .regularExpression) != nil, (x.abstract ?? "").range(of: #"^[^.(]{0,90}\([^)]*\d{3}|\bNacque\b|\bnato a\b"#, options: .regularExpression) != nil { return nil }
             if nudo == nudo.uppercased() { nudo = nudo.lowercased() }
+            // gli accenti dentro le parole dicono solo come si pronunciano
+            nudo = nudo.replacingOccurrences(of: #"[àèéìòóùáíú](?=\p{L})"#, with: "§$0", options: .regularExpression).components(separatedBy: "§").enumerated().map { $0 == 0 ? $1 : $1.prefix(1).folding(options: .diacriticInsensitive, locale: nil) + $1.dropFirst() }.joined()
             return (.init(url: u, titolo: nudo.prefix(1).uppercased() + nudo.dropFirst() + (online ? "" : ", " + opera), testo: x.abstract ?? "", sito: "Treccani"), opera.contains("ragazzi") ? 0 : online ? 1 : 2)
         }
         // quella dei ragazzi spiega con parole semplici: fra voci cercate con le stesse parole viene prima, ma solo fra le prime trovate
@@ -167,11 +171,21 @@ actor CandidatiWeb {
         if g > .enciclopedie, Self.copia(p.flatMap { $0.frasi }, di: gia.filter { $0.grado == .enciclopedie }.flatMap { $0.frasi }) { return no("ricopia Wikipedia") }
         return p
     }
-    /// "nell'a. primario": Treccani accorcia il nome della voce alla prima lettera.
+    /// "nell'a. primario", "le p. coltivate": Treccani accorcia il nome della voce alla prima lettera, anche al plurale.
     static func sciolta(_ testo: String, _ titolo: String) -> String {
         let nome = titolo.components(separatedBy: ",")[0].lowercased()
-        guard let i = nome.first, i.isLetter, !"vs".contains(i), nome.count > 3, !nome.contains(" ") else { return testo }     // v. = vedi, s. = secolo
-        return testo.replacingOccurrences(of: "(?<=[ '’(])\(i) ?\\.(?= \\p{Ll}\("cn".contains(i) ? "" : "|[,;)]"))", with: nome, options: .regularExpression)
+        guard let i = nome.first, i.isLetter, !"vs".contains(i), nome.count > 3, !nome.contains(" "), let fine = nome.last,     // v. = vedi, s. = secolo
+              let re = try? NSRegularExpression(pattern: "(?<=[ '’(])\\Q\(i)\\E ?\\.(?= (\\p{Ll}+)\("cn".contains(i) ? "" : "|[,;)]"))") else { return testo }
+        let molti = "aoe".contains(fine) ? String(nome.dropLast()) + (fine == "a" ? "e" : "i") : nome
+        var out = testo
+        for m in re.matches(in: testo, range: NSRange(testo.startIndex..., in: testo)).reversed() {
+            guard let r = Range(m.range, in: out), let q = Range(m.range, in: testo) else { continue }
+            let prima = testo[..<q.lowerBound].split(whereSeparator: { " '’(".contains($0) }).last.map { $0.lowercased() } ?? "", dopo = Range(m.range(at: 1), in: testo).map { String(testo[$0]) } ?? ""
+            let uno = ["il", "lo", "la", "l", "un", "uno", "una", "del", "dello", "della", "dell", "al", "alla", "all", "nel", "nella", "nell", "dal", "dalla", "dall", "sul", "sulla", "sull", "ogni", "questa", "questo"].contains(prima)
+            let tanti = ["i", "gli", "le", "dei", "degli", "delle", "ai", "agli", "alle", "nei", "negli", "nelle", "dai", "dagli", "dalle", "sui", "sulle", "molte", "molti", "alcune", "alcuni"].contains(prima)
+            out.replaceSubrange(r, with: tanti || !uno && fine == "a" && dopo.count > 3 && "ei".contains(dopo.last ?? "x") ? molti : nome)
+        }
+        return out
     }
     private static func pezzi(_ s: [String], _ n: Int = 9) -> Set<String> {
         Set(s.flatMap { x -> [String] in let w = ScriptParser.words(x); return w.count < n ? [] : (0...(w.count - n)).map { w[$0..<($0 + n)].joined(separator: " ") } })
