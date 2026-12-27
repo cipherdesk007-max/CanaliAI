@@ -25,7 +25,9 @@ let Q = DiarioIntera(q)
 
 /// curl e non URLSession: su Linux questa non conosce il certificato del proxy. Se il sito dice di aspettare si aspetta quanto dice (fino a due minuti), poche volte; altrimenti e' un no.
 @Sendable func scarica(_ r: URLRequest) async throws -> (Int, [String: String], Data) {
-    guard let u = r.url, let h = u.host else { throw URLError(.cannotFindHost) }
+    guard var u = r.url, var h = u.host else { throw URLError(.cannotFindHost) }
+    // la rete delle prove apre upload.wikimedia.org, che da' le stesse immagini
+    if h == "thumb.wikimedia.org", var c = URLComponents(url: u, resolvingAgainstBaseURL: false) { h = "upload.wikimedia.org"; c.host = h; u = c.url ?? u }
     if h == "html.duckduckgo.com" { return u.path == "/robots.txt" ? (200, ["content-type": "text/plain"], Data("User-agent: *\nAllow: /".utf8)) : (202, ["content-type": "text/html"], Data()) }
     let f = FileManager.default.temporaryDirectory.appendingPathComponent("in-" + UUID().uuidString); defer { try? FileManager.default.removeItem(at: f) }
     for giro in 0..<(h.hasSuffix("wikipedia.org") ? 8 : 4) {
@@ -33,6 +35,7 @@ let Q = DiarioIntera(q)
         let s = String(decoding: try corri("/usr/bin/curl", ["-sSL", "--max-time", "40", "-A", "prova-fonti/1.0", "-o", f.path, "-w", "%{http_code}\n%header{retry-after}\n%{content_type}", u.absoluteString]), as: UTF8.self).split(separator: "\n", omittingEmptySubsequences: false).map(String.init)
         let k = Int(s[0]) ?? 0, attesa = Int(s.count > 1 ? s[1] : "") ?? 60
         if k == 429 || k == 503 { Q.scrivi("[rete] \(h) dice \(k), aspetta \(attesa) s"); guard attesa <= 120 else { return (k, ["retry-after": "\(attesa)"], Data()) }; try await Task.sleep(nanoseconds: UInt64(attesa + 1) * 1_000_000_000); continue }
+        if h.hasSuffix("wikimedia.org") || k != 200 { Q.scrivi("[rete] \(h) \(k)") }
         guard k > 0 else { throw URLError(.badServerResponse) }
         return (k, ["content-type": s.count > 2 ? s[2] : ""], (try? Data(contentsOf: f)) ?? Data())
     }

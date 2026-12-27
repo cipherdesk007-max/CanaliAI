@@ -120,6 +120,14 @@ func provaCreato() async {
         let v = try await B.crea("", cose: ["entropia"], fonti: []); ok("se falliscono tutte e due non si finge", v.creati.isEmpty && v.falliti == ["entropia"] && Creatore.nonRiuscito("Non so mostrare X.").contains("foto tua"))
     } catch { ok("catena", false, "\(error)") }
     ok("piu' cose in una domanda", Creatore.piuCose("Che differenza c'e' fra un'ape e una vespa?") && Creatore.piuCose("Pesa di piu' la balena o il camion?") && !Creatore.piuCose("Perche' le foglie cambiano colore?"))
+    ok("la cosa nominata nella domanda", Creatore.nominata("Perché gli orsi vanno in letargo?") == "orsi" && Creatore.nominata("Come fa l'ape a volare?") == "ape" && Creatore.nominata("Perché sogniamo?") == nil && Creatore.nominata("Perché le squadre di calcio sono di undici?") == "squadre")
+    do {
+        final class Fatte: @unchecked Sendable { var v: [String] = [] }
+        let F = Fatte(); var O = Creatore(catalogo: vero, chiedi: { _, s, p, _ in s == Scultura.famigliaSystem ? "boh" : p.hasPrefix("Scrivi al singolare") ? "orso" : "Orologio" }); O.foto = { c, _ in F.v.append(c); return nil }
+        _ = try await O.crea("Perché gli orsi vanno in letargo?", fonti: []); ok("vale la cosa della domanda, non quella inventata", F.v == ["orso"], "\(F.v)")
+        F.v = []; O = Creatore(catalogo: vero, chiedi: { _, s, p, _ in s == Scultura.famigliaSystem ? "boh" : p.hasPrefix("Scrivi al singolare") ? "cammello" : "Gobba" }); O.foto = { c, _ in F.v.append(c); return nil }
+        _ = try await O.crea("Perché i cammelli hanno le gobbe?", fonti: []); ok("prima il soggetto, poi quella del modello", F.v == ["cammello", "gobba"], "\(F.v)")
+    } catch { ok("cosa nominata", false, "\(error)") }
     ok("soggetti: una parola vuota non vale", Creatore.leggiSoggetti("motivo, un'ape", domanda: "") == ["ape"], "\(Creatore.leggiSoggetti("motivo, un'ape", domanda: ""))")
     // mai pubblicato da solo finche' nessuno l'ha guardato
     var l = Giro.Lavoro(id: "x", seme: 1, domanda: "d", fonti: []); l.creati = [s.chiave: s, fo.chiave: fo]; l.scena = monta(s, "ali", "accende")

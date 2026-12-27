@@ -89,7 +89,7 @@ extension AppStore {
         if manca || Creatore.piuCose(p.topic) {
             creati = try await creaSoggetti(p.topic, creati: creati, fonti: scelti.map(\.text), team: team)
             cat = fisso.con(creati)
-            if manca, creati.isEmpty { fuoriCatalogo(&p, Creatore.nonRiuscito(cat.nonSo(Grounding.keywords(p.topic).first ?? p.topic))); return false }
+            if manca, creati.isEmpty { fuoriCatalogo(&p, Creatore.nonRiuscito(cat.nonSo(Creatore.nominata(p.topic) ?? Grounding.keywords(p.topic).first ?? p.topic))); return false }
         }
         // un lavoro sulla stessa domanda rimasto a meta' (app chiusa): si riprende da li'
         let tema = p.topic

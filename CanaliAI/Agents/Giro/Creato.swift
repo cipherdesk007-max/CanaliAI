@@ -133,9 +133,20 @@ struct Creatore: Sendable {
     static func soggettoPrompt(_ domanda: String) -> String {
         "Un video risponde alla domanda: \"\(domanda)\"\nQuale cosa concreta, che si puo' toccare o fotografare, deve stare al centro dello schermo? Se la domanda ne nomina una, scrivi quella. Se le cose da vedere insieme sono due, scrivile separate da una virgola."
     }
+    /// La cosa che la domanda nomina per prima, dopo un articolo: "Perché gli orsi vanno in letargo?" -> orsi. Alla domanda aperta il modello ha risposto "orologio" per gli orsi e "tavolo" per le squadre di calcio.
+    static func nominata(_ domanda: String) -> String? {
+        let t = domanda.replacingOccurrences(of: "’", with: "'"), re = try! NSRegularExpression(pattern: #"(?i)(?<![\p{L}'])(?:(?:il|lo|la|i|gli|le|un|uno|una)\s+|(?:l|un)')(\p{L}{3,})"#)
+        return re.matches(in: t, range: NSRange(t.startIndex..., in: t)).lazy.compactMap { Range($0.range(at: 1), in: t).map { String(t[$0]).lowercased() } }.first { !vuote.contains($0) && !Soggetti.vuote.contains(Scultura.piatto($0)) }
+    }
+    /// "orsi" e "orso", "api" e "ape": cambia solo la desinenza.
+    static func stessa(_ a: String, _ b: String) -> Bool {
+        let x = Scultura.piatto(a), y = Scultura.piatto(b), n = x.commonPrefix(with: y).count
+        return n >= 2 && n >= min(x.count, y.count) - 1 && max(x.count, y.count) - n <= 2
+    }
+    static func singolarePrompt(_ n: String) -> String { "Scrivi al singolare, senza articolo: \(n)" }
+    private static let vuote: Set = ["motivo", "modo", "cosa", "video", "domanda", "risposta", "nessuno", "nessuna", "niente", "persona", "persone", "uomo", "donna", "bambino", "bambini", "gente", "energia", "tempo", "scienza"]
     /// Una o due cose, ripulite. Una parola che non e' una cosa ("motivo", "modo") non vale.
     static func leggiSoggetti(_ raw: String, domanda: String) -> [String] {
-        let vuote: Set = ["motivo", "modo", "cosa", "video", "domanda", "risposta", "nessuno", "nessuna", "niente", "persona", "uomo", "donna", "bambino", "energia", "tempo", "scienza"]
         var out: [String] = []
         for p in (raw.split(separator: "\n").first ?? "").split(whereSeparator: { ",;/".contains($0) }).prefix(3) {
             var t = p.lowercased().trimmingCharacters(in: CharacterSet(charactersIn: " .\"'*-:"))
@@ -154,8 +165,17 @@ struct Creatore: Sendable {
         var out = Esito()
         var lista = cose ?? []
         if lista.isEmpty { lista = Self.leggiSoggetti(try await chiedi("Scultore", Self.soggettoSystem, Self.soggettoPrompt(domanda), .init(tetto: 24, temperatura: 0.1)), domanda: domanda) }
+        // la cosa nominata nella domanda viene prima di quella pensata dal modello, che resta di riserva solo se nella domanda c'e'
+        var riserva: Set<String> = []
+        if cose == nil, let n = Self.nominata(domanda), !lista.contains(where: { $0.split(separator: " ").contains { Self.stessa(String($0), n) } }) {
+            let s = Self.leggiSoggetti(try await chiedi("Scultore", Self.soggettoSystem, Self.singolarePrompt(n), .init(tetto: 12, temperatura: 0)), domanda: domanda).first
+            let parole = domanda.split(whereSeparator: { !$0.isLetter }).map(String.init)
+            lista = lista.filter { c in c.split(separator: " ").contains { x in parole.contains { Self.stessa($0, String(x)) } } }
+            if !Self.piuCose(domanda) { riserva = Set(lista) }
+            lista.insert(s.flatMap { Self.stessa($0, n) ? $0 : nil } ?? n, at: 0)
+        }
         guard !lista.isEmpty else { return out }
-        for cosa in lista {
+        for cosa in lista where !(riserva.contains(cosa) && !out.creati.isEmpty) {
             // un pezzo pronto vale sempre piu' di uno creato: insieme nello stesso video vanno d'accordo
             if cose == nil, !catalogo.adatti(cosa).isEmpty { await log("\(cosa): c'e' gia' nel catalogo"); continue }
             if cose == nil, let s = libreria?.cerca(cosa) { out.creati[s.chiave] = s; await log("\(cosa): preso dalla tua libreria"); continue }

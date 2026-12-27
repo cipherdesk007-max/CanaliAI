@@ -97,6 +97,14 @@ private func provaSoggettoFonte() {
     var l = Giro.Lavoro(id: "x", seme: 1, domanda: q, fonti: [])
     l.schede = [fonte("S1", "Cratere d'impatto", "Sulla Terra i crateri si trovano preferibilmente nell'interno dei continenti."), fonte("S2", "Luna", "I crateri della Luna sono causati da impatti di meteoroidi e asteroidi.")]
     ok("la frase sulla Terra non passa in un video sulla Luna", giroVero.prova("I crateri si trovano preferibilmente nell'interno dei continenti.", ["S1"], l).problema != nil)
+    ok("la voce col nome scientifico parla della stessa cosa", { () -> Bool in
+        var g = Giro.Lavoro(id: "g", seme: 1, domanda: "Come fanno i gechi a camminare sui muri?", fonti: [])
+        g.schede = [.init(id: "S1", soggetto: "x", proprieta: "x", citazione: "I gekkonidi sono una famiglia di piccoli rettili noti come gechi."), .init(id: "S2", soggetto: "x", proprieta: "x", citazione: "Le lamelle sono strutture soffici che si adattano alle rugosità della superficie.")]
+        for i in 0..<2 { g.schede![i].titolo = "Gekkonidae" }
+        let t = "Le lamelle sono strutture soffici che si adattano alla superficie.", prima = giroVero.prova(t, ["S2"], g).problema
+        g.schede![0].citazione = "I gekkonidi sono una famiglia di piccoli rettili."
+        return prima == nil && giroVero.prova(t, ["S2"], g).problema?.contains("parla di Gekkonidae") == true
+    }())
     ok("se dice 'sulla Terra' passa", giroVero.prova("Sulla Terra i crateri si trovano preferibilmente nell'interno dei continenti.", ["S1"], l).problema == nil, "\(giroVero.prova("Sulla Terra i crateri si trovano preferibilmente nell'interno dei continenti.", ["S1"], l))")
     ok("la frase sulla Luna passa", giroVero.prova("I crateri della Luna sono causati da impatti di meteoroidi.", ["S2"], l).problema == nil, "\(giroVero.prova("I crateri della Luna sono causati da impatti di meteoroidi.", ["S2"], l))")
     ok("'su questa' senza il nome non passa", Frasi.senzaSenso("Poiché su questa i processi di erosione sono quasi assenti, i crateri persistono.", prima: "x") && !Frasi.senzaSenso("Su questa superficie i crateri restano a lungo.", prima: "x"))

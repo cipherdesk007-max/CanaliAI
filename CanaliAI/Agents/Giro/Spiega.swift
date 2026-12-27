@@ -139,7 +139,7 @@ extension Giro {
     // MARK: di chi parla la fonte
 
     /// La pagina o la frase parla di un'altra cosa ("sulla Terra i crateri..." in un video sulla Luna) e la frase del video non lo dice. nil = va bene.
-    func altroSoggetto(_ testo: String, _ s: [SchedaFatto], domanda: String) -> String? {
+    func altroSoggetto(_ testo: String, _ s: [SchedaFatto], domanda: String, tutte: [SchedaFatto] = []) -> String? {
         let k = Grounding.keywords(domanda), miei = Set(catalogo.adatti(domanda)), detto = ScriptParser.content(testo)
         func tocca(_ a: [String], _ b: [String]) -> Bool { a.contains { x in b.contains { ScriptParser.sameWord(x, $0) || Catalogo.nomina(x, $0) } } }
         func parole(_ n: String) -> [String] { (catalogo.costruttori[n]?.parole ?? []).map(ScriptParser.fold).filter { !Catalogo.vaghe.contains($0) } }
@@ -150,7 +150,9 @@ extension Giro {
             // la voce e' di un altro soggetto che conosciamo (Terra), e la frase della fonte non nomina il nostro (Luna)
             if !suoTitolo, !titolo.isEmpty, !tocca(titolo, detto) {
                 let altro = catalogo.pronti.contains { n in !miei.contains(n) && parole(n).contains { w in titolo.contains { Catalogo.nomina(w, $0) } } }
-                if !suaFrase || (altro && !tocca(sogg.isEmpty ? k : sogg, frase)) { return "la fonte parla di \(x.titolo), non di quello che si chiede: dillo nella frase o toglila" }
+                // "I gekkonidi sono... noti come gechi": la prima frase della voce dice che parla proprio di quello, con un altro nome
+                let conAltroNome = !altro && tutte.first { $0.titolo == x.titolo }.map { tocca(k, ScriptParser.content($0.citazione)) } == true
+                if (!suaFrase && !conAltroNome) || (altro && !tocca(sogg.isEmpty ? k : sogg, frase)) { return "la fonte parla di \(x.titolo), non di quello che si chiede: dillo nella frase o toglila" }
             }
             // "Sulla Terra i crateri si trovano...": il luogo della fonte non si puo' perdere
             let t = ScriptParser.fold(x.citazione)
