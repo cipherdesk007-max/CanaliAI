@@ -153,7 +153,7 @@ extension Giro {
 
     func migliora(_ l: Lavoro, chiesto testo: String = "", difetti: [ErroreScena] = []) async throws -> Miglioria {
         guard let s0 = l.scena else { throw ErroreGiro.nonRiuscito("Il copione di questo video non c'e' piu': crealo di nuovo.") }
-        let comp = Compilatore(catalogo, controllo: controllo, comeScritto: l.tuo == true)
+        var comp = Compilatore(catalogo, controllo: controllo, comeScritto: l.tuo == true)
         var x = Miglioria(prima: l, dopo: l)
         switch comp.verificata(s0) {
         case .success(let s): if s.catalogo != s0.catalogo { x.dopo.scena = s }
@@ -166,9 +166,11 @@ extension Giro {
         if let r { velocita(r, &x); if r.nonCapita { x.no.append("\"\(r.testo)\": nel video non trovo di che cosa parli, o e' una cosa che da solo non so cambiare") } }
         if let r, r.suTesto, r.frasi.contains(where: Self.sue(l).contains) { x.no.append(r.suFigura ? "le parole di quella frase sono tue: ho guardato solo la figura" : "le parole di quella frase sono tue e non le tocco: cambiale tu, toccandole nella scheda") }
         try await parole(P.filter { $0.immagine == nil }, &x, comp)
+        let schema = l.schema == true && l.creati?[SoggettoCreato.chiaveSchema] != nil
+        if schema { try await rifaiSchemi(P, &x); comp = Compilatore(catalogo.con(x.dopo.creati), controllo: controllo, comeScritto: l.tuo == true) }
         if r?.viste == true { varie(&x, comp) }
         stesse(&x, comp)
-        try await figure(P.filter { $0.immagine != nil && $0.che != .uguali }, &x, comp)
+        if !schema { try await figure(P.filter { $0.immagine != nil && $0.che != .uguali }, &x, comp) }
         if let s = x.dopo.scena { x.dopo.immaginiSemplici = immaginiSemplici(s, senza: x.dopo.senzaImmagine ?? []) }
         return x
     }
@@ -383,7 +385,7 @@ extension Officina {
     func paragona(_ m: Miglioria, _ pagina: @Sendable () async throws -> any PaginaScena) async throws -> Miglioria {
         var x = m
         guard let v0 = m.prima.scena, m.dopo.scena != v0 else { return x }
-        let comp = Compilatore(giro.catalogo, controllo: giro.controllo, comeScritto: m.prima.tuo == true), v = try comp.verificata(v0).get()
+        let comp = Compilatore(giro.catalogo.con(m.dopo.creati), controllo: giro.controllo, comeScritto: m.prima.tuo == true), v = try comp.verificata(v0).get()
         let p = try await pagina()
         do {
             _ = try await apri(p, v, .stima(v))

@@ -18,7 +18,7 @@ func provaSchema() async {
     ok("schema: \"neanche\" nega, e il server rubato non fa niente", neanche.first?.azione == .blocca && neanche.first?.porta == "messaggio" && !neanche.contains { $0.azione == .apre }, "\(neanche)")
     ok("schema: il numero dei pezzi e' quello detto", primo("Nel 395 l'impero fu diviso in due parti.")?.quante == 2 && primo("Il telefono divide il messaggio in piccoli pacchetti.")?.quante == nil)
     ok("schema: un verbo non entra nel nome, un comparativo non e' un nome", primo("Così la pagina arriva sullo schermo in un attimo.")?.cosa == "pagina" && primo("Alla fine il risultato migliore arriva sul tuo schermo.")?.nomi.contains { $0.hasPrefix("risultato") } == true, "\(primo("Così la pagina arriva sullo schermo in un attimo.")?.nomi ?? []) \(primo("Alla fine il risultato migliore arriva sul tuo schermo.")?.nomi ?? [])")
-    ok("schema: due nomi senza un'azione restano due nomi, nessun collegamento", LettoreSchema("Il Presidente della Repubblica firma la legge.").proposte().allSatisfy { $0.passo.azione == .mostra })
+    ok("schema: il verbo e' quello della frase", primo("Il Presidente della Repubblica firma la legge.")?.nomi == ["Presidente", "legge", "firma"], "\(primo("Il Presidente della Repubblica firma la legge.")?.nomi ?? [])")
 
     // ogni parola scritta su un blocco sta nella frase, e ogni proposta si puo' disegnare
     struct Q: Codable { var campo: String, domanda: String, frasi: [String] }
@@ -27,6 +27,17 @@ func provaSchema() async {
     let inventate = Qs.flatMap(\.frasi).flatMap { f in LettoreSchema(f).proposte().flatMap { p in p.passo.nomi.filter { !piatto(f).contains(piatto($0)) }.map { "\($0) <- \(f)" } } }
     ok("schema: nessuna parola che la frase non dice", inventate.isEmpty, "\(inventate)")
     ok("schema: ogni proposta si puo' disegnare", Qs.flatMap(\.frasi).flatMap { LettoreSchema($0).proposte() }.allSatisfy { SchemaVideo.completo($0.passo) })
+
+    // letture sbagliate trovate da chi ha ricontrollato, e la regola generale: chi, che cosa fa, a chi
+    func p1(_ f: String) -> SchemaVideo.Passo { primo(f) ?? .init(id: "", azione: .mostra) }
+    let conn = p1("A quel punto il browser si collega al sito e carica la pagina."), rest = p1("Il DNS cerca il nome in un elenco e restituisce il numero giusto.")
+    ok("schema: la pagina caricata non va verso il sito, il numero non entra nell'elenco", conn.azione == .collega && rest.azione == .cerca && rest.cosa == "nome", "\(conn) \(rest)")
+    ok("schema: \"dove si trova\" non cerca niente", !LettoreSchema("Come fa il browser a sapere dove si trova un sito?").proposte().contains { $0.passo.azione == .cerca })
+    for (f, da, porta, a) in [("L'Austria dichiarò guerra alla Serbia.", "Austria", "dichiarò guerra alla", "Serbia"), ("Così i blocchi formano una catena.", "blocchi", "formano", "catena"), ("Il server non può leggere il testo.", "server", "non può leggere", "testo"), ("I visitatori veri restano fuori.", "visitatori", nil, "restano fuori"), ("Poi il file sospetto viene chiuso in una zona isolata.", "file", "viene chiuso in", "zona isolata"), ("In ogni quadratino butta via i dettagli che l'occhio non nota.", nil, "butta via", "dettagli")] as [(String, String?, String?, String)] {
+        let p = p1(f); ok("schema, chi fa che cosa: \(f)", p.azione == .fa && p.da == da && p.porta == porta && p.a == a, "\(p)")
+    }
+    ok("schema: \"nessuno\" non diventa il contrario", !LettoreSchema("Quasi nessuno avrà un incidente nello stesso momento.").proposte().contains { $0.passo.azione != .mostra })
+    ok("schema: un processo in tribunale non e' un processore", vero.scelti("Come funziona un processo in tribunale?").isEmpty && vero.scelti("Come funziona un processore?") == ["processore"])
 
     // forma: catalogo prima, poi la domanda a due scelte, poi il testo
     func giroCon(_ r: String?) -> (Giro, Finto) { let f = Finto([:]); return (Giro(catalogo: vero, controllo: ControlloScena(catalogo: vero), chiedi: { a, s, p, c in _ = await f.rispondi(a, p, c); if let r { return s == Giro.formaSystem ? r : "" }; throw ErroreGiro.nonRiuscito("Manca il modello dell'AI") }), f) }
@@ -51,6 +62,18 @@ func provaSchema() async {
     do {   // il modello sceglie solo un numero fra quelli proposti
         let f = "Il telefono divide il messaggio in pacchetti e manda i pacchetti al server.", tutte = LettoreSchema(f).proposte(), g = Giro(catalogo: vero, controllo: ControlloScena(catalogo: vero), chiedi: { _, _, _, _ in "F1 2\nF9 1\nF1 99" })
         let s = try? await g.scegliPassi(TestoTuo.lavoro(id: "x", seme: 1, domanda: "Come?", frasi: [f]), [FraseDetta(testo: f, citate: [])]); ok("scelta: vale il numero buono, il resto si ignora", tutte.count > 1 && s?.first??.passo == tutte[1].passo, "\(tutte.map { LettoreSchema.dice($0.passo) })")
+    }
+
+    do {   // rifallo meglio su uno schema: la figura cambia coi disegni della sua frase, il resto non si muove, le parole della persona restano
+        let (g, _) = giroCon("2"); var l = TestoTuo.lavoro(id: "m", seme: 1, domanda: Qs[0].domanda, frasi: Qs[0].frasi); l.schema = true
+        l = try! await g.scrivi(l) { _ in }
+        let h = Giro(catalogo: vero.con(l.creati), controllo: ControlloScena(catalogo: vero), chiedi: { _, _, _, _ in "NO" }), i = 1, s0 = l.scena!
+        let m = try? await h.migliora(l, chiesto: "la figura della frase \(i + 1) è brutta"), s = m?.dopo.scena, P = m?.dopo.creati?["creato_schema"]?.schema?.passi ?? []
+        let altri = LettoreSchema(Qs[0].frasi[i]).proposte().filter { $0.passo.azione != .mostra }.count > 1
+        ok("schema, rifallo meglio: cambia solo la frase chiesta", altri && s != nil && zip(s!.frasi, s0.frasi).enumerated().allSatisfy { k, q in q.0.testo == q.1.testo && (k == i) == (q.0 != q.1 || k == i && P != l.creati!["creato_schema"]!.schema!.passi) } && m!.cambi.count == 1, "\(altri) \(m?.cambi as Any) \(m?.no as Any)")
+        let fuori = s?.frasi.flatMap { f in f.immagini.compactMap { m in P.first { "schema." + $0.id == m.parte } }.flatMap(\.nomi).filter { !piatto(f.testo).contains(piatto($0)) } } ?? ["niente"]
+        ok("schema, rifallo meglio: ogni nome resta sulla sua frase", fuori.isEmpty, "\(fuori)")
+        let n = try? await h.migliora(l); ok("schema, senza difetti: niente cambia", n?.dopo.scena == s0 && n?.daRigirare == false, "\(n?.cambi as Any)")
     }
 
     // dati rotti, e l'elenco delle azioni uguale a quello della pagina

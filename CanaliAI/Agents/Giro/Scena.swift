@@ -184,6 +184,8 @@ struct Catalogo: Codable, Sendable {
     private static func stessaRadice(_ a: String, _ b: String) -> Bool {
         let n = zip(a, b).prefix(while: { $0.0 == $0.1 }).count
         guard n >= 5 else { return false }
+        // "processo" non e' il processore, "editto" non e' l'editore: -o e -ore sono due nomi diversi
+        for (x, y) in [(a, b), (b, a)] where x.hasSuffix("o") && y == x + "re" || x.hasSuffix("i") && y == x.dropLast() + "ori" { return false }
         for k in [n, n - 1] where k >= 5 {
             let x = String(a.dropFirst(k)), y = String(b.dropFirst(k))
             if x.isEmpty || y.isEmpty { if dopoVocale.contains(x + y) { return true } } else if desinenze.contains(x), desinenze.contains(y) { return true }

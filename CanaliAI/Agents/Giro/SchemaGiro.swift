@@ -35,7 +35,7 @@ extension Giro {
         }
         var raw = ""
         do { raw = try await chiedi("Immagini", Self.formaSystem, Self.formaPrompt(domanda), .init(tetto: 6, temperatura: 0)) } catch where !(error is CancellationError) && !Task.isCancelled {}
-        let si = Self.leggiForma(raw) ?? (!frasi.isEmpty && frasi.filter { LettoreSchema($0).proposte().contains { $0.passo.azione != .mostra } }.count * 2 >= frasi.count)
+        let si = Self.leggiForma(raw) ?? (!frasi.isEmpty && frasi.filter { LettoreSchema($0).proposte().contains { ![.mostra, .fa].contains($0.passo.azione) } }.count * 2 >= frasi.count)
         await log("Immagini", si ? "la domanda chiede un procedimento o un'idea senza forma: la spiego con uno schema" : "la domanda parla di una cosa che si puo' vedere")
         return si
     }
@@ -43,7 +43,9 @@ extension Giro {
     static let schemaSystem = "Scegli il disegno che mostra quello che dice ogni frase. Rispondi solo con righe come: F2 1"
     /// Per ogni frase il passo da disegnare, nil = non nomina niente. Il modello sceglie solo un numero fra quelli che il codice ha letto nella frase.
     func scegliPassi(_ l: Lavoro, _ frasi: [FraseDetta]) async throws -> [LettoreSchema.Proposta?] {
-        let tutte = frasi.map { LettoreSchema($0.testo).proposte() }
+        // "l'ansia cala": le colonne che scendono dicono piu' di una freccia. Il legame semplice si offre solo dove il disegno puo' sbagliare verso (misurato: il 4B lo preferiva)
+        let sicure: Set<SchemaVideo.Azione> = [.cresce, .cala, .divide, .ordina, .confronta, .decide, .ripete, .aspetta, .riempie, .rompe]
+        let tutte = frasi.map { f in let p = LettoreSchema(f.testo).proposte(); return p.first.map { sicure.contains($0.passo.azione) } == true ? p.filter { $0.passo.azione != .fa } : p }
         var scelte = tutte.map(\.first)
         let dubbie = tutte.indices.filter { tutte[$0].count > 1 }
         guard !dubbie.isEmpty else { return scelte }
@@ -61,8 +63,9 @@ extension Giro {
     }
 
     /// Frasi controllate -> scena fatta di schemi, nello stesso formato di sempre.
-    func immaginiSchema(_ l: inout Lavoro) async throws {
-        let F = l.frasi ?? [], scelte = try await scegliPassi(l, F)
+    func immaginiSchema(_ l: inout Lavoro, scelte date: [LettoreSchema.Proposta?]? = nil) async throws {
+        let F = l.frasi ?? [], scelte: [LettoreSchema.Proposta?]
+        if let date, date.count == F.count { scelte = date } else { scelte = try await scegliPassi(l, F) }
         guard scelte.contains(where: { $0 != nil }) else { throw ErroreGiro.nonSo("In queste frasi non trovo niente da disegnare: ne' cose con un nome, ne' passaggi.") }
         var passi: [SchemaVideo.Passo] = [], quale: [Int?] = []
         for s in scelte { if let s, passi.count < SchemaVideo.massimo { var p = s.passo; p.id = "p\(passi.count + 1)"; quale.append(passi.count); passi.append(p) } else { quale.append(nil) } }
@@ -87,10 +90,10 @@ extension Giro {
                 if let p = quale[j], let s = scelte[j] {
                     let d = LettoreSchema.dice(passi[p])
                     metti(p, passi[p].azione.evento, s.parola, "prima: " + d, d); ultimo = p
-                    // una frase lunga: finito il passo la camera si avvicina, invece di restare ferma
+                    // una frase lunga: finito il passo la camera gira intorno, invece di restare ferma
                     let w = ControlloScena.taglia(f.testo), qui = w.firstIndex { ControlloScena.norma($0) == ControlloScena.norma(s.parola) } ?? 0
                     if TempiScena.stima([f.testo]) - 1.1 > Compilatore.fermaAlMassimo + 0.6, w.count > qui + 5, let z = ParolaForte.scegli(w[max(qui + 5, w.count * 2 / 3)...].joined(separator: " ")), w.filter({ ControlloScena.norma($0) == ControlloScena.norma(z) }).count == 1 {
-                        metti(p, "avvicina", z, d + ", da lontano", d + ", da vicino")
+                        metti(p, "sorvola", z, d + ", da un lato", d + ", dall'altro lato")
                     }
                 } else if j == i, let p = ultimo ?? quale.compactMap({ $0 }).first {
                     // la frase non nomina niente ma l'atto comincia qui: si resta sull'ultimo schema, muovendo la camera
@@ -107,5 +110,45 @@ extension Giro {
         l.dubbi = Dictionary(uniqueKeysWithValues: F.enumerated().compactMap { k, f in f.dubbio.map { ("F\(k + 1)", $0) } })
         l.note += e.note
         await log("Immagini", "schema: " + passi.map { "\($0.id) \(LettoreSchema.dice($0))" }.joined(separator: "; "))
+    }
+
+    // MARK: rifallo meglio
+
+    /// In uno schema il disegno viene dalle parole della frase: una figura debole si cambia con un altro disegno della STESSA frase, mai con quello di un'altra. Le altre frasi restano com'erano.
+    func rifaiSchemi(_ P: [Miglioria.Punto], _ x: inout Miglioria) async throws {
+        guard let s = x.dopo.scena, let v = x.prima.scena, let passi = x.dopo.creati?[SoggettoCreato.chiaveSchema]?.schema?.passi, var F = x.dopo.frasi, F.count == s.frasi.count, v.frasi.count == s.frasi.count else { return }
+        var scelte: [LettoreSchema.Proposta?] = [], toccate: Set<Int> = [], cambi: [Miglioria.Cambio] = []
+        for (i, f) in s.frasi.enumerated() {
+            F[i].testo = f.testo
+            let mio = f.immagini.lazy.compactMap { m in passi.first { "schema." + $0.id == m.parte && $0.azione.evento == m.evento }.map { LettoreSchema.Proposta(passo: $0, parola: m.parola, punti: 0, dove: 0) } }.first
+            guard f.testo == v.frasi[i].testo else { scelte.append(LettoreSchema(f.testo).proposte().first); toccate.insert(i); continue }
+            scelte.append(mio)
+            guard let p = P.first(where: { $0.frase == f.id && $0.immagine != nil && $0.che != .uguali }) else { continue }
+            let tutte = LettoreSchema(f.testo).proposte(), ora = tutte.firstIndex { q in var a = q.passo; a.id = mio?.passo.id ?? ""; return a == mio?.passo } ?? -1
+            // da quella di adesso in avanti, in tondo: chiedendolo ancora ne arriva un'altra
+            let altre = (tutte[(ora + 1)...] + tutte[..<max(0, ora)]).filter { $0.passo.azione != .mostra }
+            var trovata: LettoreSchema.Proposta?
+            for q in altre {
+                if p.che == .chiesto { trovata = q; break }
+                let raw = try await chiedi("Controllore", Self.guardaSystem, "Frase: \(f.testo)\nNella figura: \(LettoreSchema.dice(q.passo)).", MetodoFrasi.porta)
+                if ScriptParser.fold(raw).range(of: #"^\W*si(?![a-z])"#, options: .regularExpression) != nil { trovata = q; break }
+            }
+            guard let q = trovata else { x.no.append("figura della frase \(i + 1): in quella frase non trovo un altro disegno, resta quella di prima"); continue }
+            scelte[i] = q; toccate.insert(i)
+            cambi.append(.init(frase: f.id, dice: "figura della frase \(i + 1), \(p.che == .chiesto ? "come hai chiesto" : "prima \(p.perche)"): ora si vede \(LettoreSchema.dice(q.passo))"))
+        }
+        guard !toccate.isEmpty else { return }
+        var y = x.dopo; y.frasi = F; y.scena = nil
+        do { try await immaginiSchema(&y, scelte: scelte) } catch is CancellationError { throw CancellationError() } catch {}
+        guard var n = y.scena, n.frasi.map(\.testo) == s.frasi.map(\.testo), let nuovi = y.creati?[SoggettoCreato.chiaveSchema]?.schema?.passi else { x.annullaTutto("con quelle modifiche lo schema non si rifa'"); return }
+        let cat = catalogo.con(y.creati), comp = Compilatore(cat, controllo: controllo, comeScritto: x.prima.tuo == true)
+        // le frasi non toccate tengono le loro figure, ritocchi compresi
+        if nuovi.count == passi.count, zip(n.frasi, s.frasi).allSatisfy({ $0.immagini.count == $1.immagini.count }), n.atti.map(\.frasi.count) == s.atti.map(\.frasi.count) {
+            var z = n
+            for a in z.atti.indices { for k in z.atti[a].frasi.indices { let id = z.atti[a].frasi[k].id; if let i = s.frasi.firstIndex(where: { $0.id == id }), !toccate.contains(i) { z.atti[a].frasi[k] = s.frasi[i] } } }
+            if let b = try? comp.verificata(z).get() { n = b }
+        }
+        y.scena = n; y.dubbi = x.dopo.dubbi; y.citate = x.dopo.citate
+        x.dopo = y; x.cambi += cambi
     }
 }
