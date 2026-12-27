@@ -62,6 +62,7 @@ actor MLXEngine: LLMEngine {
     func immagineVista() async -> ImmagineVista? { immagine }
     func leggiAperta() async -> LinkReader.Page? { nil }
     func show(_ u: URL) { url = u; mostrate.append(u) }
+    func vai(_ t: String) { url = URL(string: t) }
     func fattaVedere(_ scheda: UUID?) async {}
     func stop() { acting = false; fermate += 1 }
 }
@@ -265,3 +266,5 @@ extension Laboratorio {
     @MainActor static func dellApp(_ m: any LLMEngine) -> Laboratorio { Laboratorio(scrivi: { s, p, _ in try await m.complete(system: s, prompt: p) }, banco: BancoFinto()) }
     @MainActor static func perLaScena(_ r: RisultatoLab, _ p: Programmino) throws -> [String] { [] }
 }
+
+@MainActor enum DoveVive { static func adesso() -> String { "Tu giri sul telefono dell'utente." } }
