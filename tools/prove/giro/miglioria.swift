@@ -74,14 +74,14 @@ func provaMiglioria() async {
     var y = l; y.scena = ferma; y.immaginiSemplici = [sempl.id: "si muove solo la camera"]
     if let sc = comp.scelte(ferma, im.id).first(where: { x in catalogo.spiega(evento: x.evento) && x.evento != "trasforma" && (try? comp.cambia(ferma, im.id, scelta: x).get()) != nil && !catalogo.detto(x.evento, in: sempl.testo, di: catalogo.parte(ferma.soggetti["lastre"]!, String(x.parte.dropFirst(7)))) }), let nuova = try? comp.cambia(ferma, im.id, scelta: sc).get().immagini.first(where: { $0.id == im.id }) {
         let riga = "\(im.id)) " + Giro.riga(nuova)
-        let (p1, f1) = await fai(["Riparatore": [riga, "boh"], "Controllore": ["\(im.id)) SI"]], y)
+        let (p1, f1) = await fai(["Riparatore": [riga, "boh"], "Controllore": ["SÌ"]], y)
         ok("immagine semplice: ora succede qualcosa", frase(p1?.dopo.scena, sempl.id)?.immagini[0].evento == sc.evento && p1?.cambi.contains { $0.frase == sempl.id } == true, "\(p1?.no as Any) \(riga)")
-        let visto = await f1.ultima("Controllore"); ok("e il controllo ha visto frase e figura", visto.contains(sempl.testo) && visto.contains(im.id))
-        for risposta in ["\(im.id)) NO", "", "\(im.id)) SIcuramente no"] {
+        let visto = await f1.chieste.first { $0.0 == "Controllore" }?.1 ?? ""; ok("e il controllo ha visto frase e figura", visto.contains(sempl.testo) && visto.contains("Nella figura"))
+        for risposta in ["NO", "", "Sicuramente no"] {
             let (p2, _) = await fai(["Riparatore": [riga, "boh"], "Controllore": [risposta]], y)
             ok("figura che non c'entra (\"\(risposta)\"): resta quella di prima", frase(p2?.dopo.scena, sempl.id) == frase(ferma, sempl.id) && p2?.no.isEmpty == false)
         }
-        let (p3, _) = await fai(["Riparatore": ["boh", "boh"], "Controllore": ["\(im.id)) SI"]], y), q3 = frase(p3?.dopo.scena, sempl.id)?.immagini[0]
+        let (p3, _) = await fai(["Riparatore": ["boh", "boh"], "Controllore": ["SÌ"]], y), q3 = frase(p3?.dopo.scena, sempl.id)?.immagini[0]
         ok("il modello non trova niente: si propone un evento vero del soggetto", q3.map { catalogo.spiega(evento: $0.evento) } == true && p3?.dopo.scena.map { !controllo.controlla($0).contains(where: \.blocca) } == true, "\(p3?.no as Any)")
         // 9. i conti della pagina: quello che peggiora si annulla da solo, il resto resta
         if let p1 {

@@ -279,11 +279,12 @@ extension Giro {
         }
     }
 
+    /// Una domanda per figura: chieste tutte insieme, il modello piccolo ricopiava la riga d'esempio (misurato il 27/12: "I3) NO" ogni volta).
     static let guardaSystem = """
-    Controlli le figure di un video che spiega. Per ogni figura scrivi una riga sola, col suo numero:
-    I3) SI   se quello che succede nella figura e' proprio quello di cui parla la frase
-    I3) NO   se la figura mostra un'altra cosa, o fa succedere una cosa che la frase non dice
-    Nel dubbio scrivi NO. Niente altro testo.
+    Guardi una figura di un video che spiega e dici se va bene per la frase che si sente.
+    SI = quello che succede nella figura e' proprio quello di cui parla la frase.
+    NO = la figura mostra un'altra cosa, o fa succedere una cosa che la frase non dice.
+    Rispondi con una parola sola: SI oppure NO.
     """
     /// Le figure rifatte dal modello, una sola richiesta per tutte. Restano quelle che fanno vedere quello che dice la frase.
     private func figure(_ P: [Miglioria.Punto], _ x: inout Miglioria, _ comp: Compilatore) async throws {
@@ -298,7 +299,8 @@ extension Giro {
         }()) }
         let (s1, falliti) = try await ridisegna(x.dopo, s0, R)
         func di(_ s: Scena, _ i: String) -> Scena.Immagine? { s.immagini.first { $0.id == i } }
-        func dice(_ m: Scena.Immagine) -> String { "\(Self.nome(evento: m.evento)), \(m.dopo)" }
+        // "tutto il soggetto: rimbalza" si legge "ora tutto il soggetto rimbalza"
+        func dice(_ m: Scena.Immagine) -> String { m.dopo.contains(": ") ? "ora " + m.dopo.replacingOccurrences(of: ": ", with: " ") : "ora si vede \(m.dopo)" }
         var no = falliti.mapValues { _ in "non ho trovato una figura migliore" }, dubbie: [(p: Miglioria.Punto, n: Scena.Immagine, f: Scena.Frase)] = [], buone: [(p: Miglioria.Punto, n: Scena.Immagine)] = []
         for p in P where no[p.immagine!] == nil {
             guard let n = di(s1, p.immagine!), let v = di(s0, p.immagine!), n != v, let f = s1.frasi.first(where: { $0.id == p.frase }) else { no[p.immagine!] = "non ho trovato una figura migliore"; continue }
@@ -313,21 +315,18 @@ extension Giro {
         for p in P where no[p.immagine!] != nil {
             if let n = proposta(p, s0, comp), let f = s0.frasi.first(where: { $0.id == p.frase }) { no[p.immagine!] = nil; dubbie.append((p, n, f)) }
         }
-        if !dubbie.isEmpty {
-            let raw = try await chiedi("Controllore", Self.guardaSystem, "Domanda del video: \(x.dopo.domanda)\n\n" + dubbie.map { d in
-                let nome = String(d.n.parte.prefix { $0 != "." }), p = String(d.n.parte.dropFirst(nome.count + 1)), q = s1.soggetti[nome].flatMap { catalogo.parte($0, p) }
-                return "\(d.n.id)) frase: \(d.f.testo)\n   nella figura: \(q.map { comp.chiama($0, p) } ?? p), \(Self.nome(evento: d.n.evento)) (\(d.n.prima) -> \(d.n.dopo))" }.joined(separator: "\n"), MetodoFrasi.controllore)
-            await log("Controllore", raw)
-            var si: Set<String> = []
-            for r in LettoreFatti.righe(raw) { if let m = r.range(of: #"^I\d{1,2}(?=\s*[).:|-]+\s*[Ss][IiìÌ](?![\p{L}]))"#, options: .regularExpression) { si.insert(String(r[m])) } }
-            for d in dubbie { if si.contains(d.n.id) { buone.append((d.p, d.n)) } else { no[d.n.id] = "la figura nuova non mostrava quello che dice la frase" } }
+        for d in dubbie {
+            let nome = String(d.n.parte.prefix { $0 != "." }), p = String(d.n.parte.dropFirst(nome.count + 1)), q = s1.soggetti[nome].flatMap { catalogo.parte($0, p) }
+            let raw = try await chiedi("Controllore", Self.guardaSystem, "Frase: \(d.f.testo)\nNella figura: \(q.map { comp.chiama($0, p) } ?? p): \(Self.nome(evento: d.n.evento)) (\(d.n.dopo)).", MetodoFrasi.porta)
+            await log("Controllore", "\(d.n.id) \(Self.nome(evento: d.n.evento)): \(raw)")
+            if ScriptParser.fold(raw).range(of: #"^\W*si(?![a-z])"#, options: .regularExpression) != nil { buone.append((d.p, d.n)) } else { no[d.n.id] = "la figura nuova non mostrava quello che dice la frase" }
         }
         for (p, n) in buone {
             let s = x.dopo.scena!
             guard let y = try? comp.cambia(s, n.id, { $0 = n }).get(), difettiCodice(y, chiesta: p.che == .chiesto) <= difettiCodice(s, chiesta: p.che == .chiesto) else { no[n.id] = "la figura nuova aveva piu' difetti di quella di prima"; continue }
             x.dopo.scena = y
             let era = switch p.che { case .chiesto: "come hai chiesto"; case .nonSiVede: "prima \(p.perche)"; case .prima: "all'inizio non succedeva niente"; default: "prima si muoveva solo la camera" }
-            x.cambi.append(.init(frase: p.frase, dice: "figura della frase \(p.frase.dropFirst()), \(era): ora si vede \(dice(n))"))
+            x.cambi.append(.init(frase: p.frase, dice: "figura della frase \(p.frase.dropFirst()), \(era): \(dice(n))"))
         }
         for p in P { if let q = no[p.immagine!] { x.no.append("figura della frase \(p.frase.dropFirst()): \(q), resta quella di prima") } }
     }
