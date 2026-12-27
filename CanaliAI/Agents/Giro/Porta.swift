@@ -19,7 +19,7 @@ enum Porta {
         func saputa() async throws -> Bool { try await chiedi("Porta", MetodoFrasi.portaSystem, MetodoFrasi.portaSaputa(p), MetodoFrasi.porta).trimmingCharacters(in: .whitespacesAndNewlines).uppercased().hasPrefix("VER") }
         // il modello sceglie una frase sola fra tante, e a volte sbaglia o non la vede: quelle che nominano tutta la premessa si guardano comunque, una alla volta
         func altra(_ gia: Int?) async throws -> Bool {
-            for i in fonti.indices.filter({ $0 != gia && dice(p, fonti[$0]) }).prefix(guardate) where si(try await chiedi("Porta", MetodoFrasi.portaSystem, MetodoFrasi.portaConferma(p, testi[i]), MetodoFrasi.porta)) { return try await saputa() }
+            for f in candidate(p, fonti.indices.filter { $0 != gia }.map { fonti[$0] }, pagina: fonti) where si(try await chiedi("Porta", MetodoFrasi.portaSystem, MetodoFrasi.portaConferma(p, colSoggetto(p, f, fonti)), MetodoFrasi.porta)) { return try await saputa() }
             return false
         }
         /// Nessuna frase la dice da sola: la dicono tutte insieme? Servono due si' diversi, uno sui fatti e uno su quello che si sa gia'.
@@ -47,10 +47,29 @@ enum Porta {
 
     /// Le cose che la premessa mette insieme: "gli orsi vanno in letargo" -> orsi, letargo.
     static func cose(_ premessa: String) -> [Concetto] { Concetto.di(premessa).filter { !["davvero", "riusci", "riuscirono", "vanno", "volte"].contains($0.parola) } }
-    /// La frase le nomina tutte; una sola la puo' dire il titolo della voce ("Ibernazione", "Cane").
-    static func dice(_ premessa: String, _ f: Grounding.Fact) -> Bool {
+    /// La frase le nomina tutte; una sola la puo' dire il titolo della voce ("Ibernazione", "Cane") o un'altra frase della stessa pagina: "Durante l'inverno, cade in letargo" nella voce che comincia con "L'orso bruno".
+    static func dice(_ premessa: String, _ f: Grounding.Fact, pagina: [Grounding.Fact] = []) -> Bool {
         let c = cose(premessa), w = ScriptParser.content(f.text), mancano = c.filter { !$0.dentro(w) }
-        return !c.isEmpty && (mancano.isEmpty || mancano.count == 1 && c.count >= 2 && mancano[0].dentro(ScriptParser.content(f.title)))
+        guard !c.isEmpty, !mancano.isEmpty else { return !c.isEmpty }
+        return mancano.count == 1 && c.count >= 2 && (mancano[0].dentro(ScriptParser.content(f.title)) || pagina.contains { $0.url == f.url && mancano[0].dentro(ScriptParser.content($0.text)) })
+    }
+    private static func nega(_ t: String) -> Bool { ScriptParser.words(t).contains { ["non", "mai", "nessun", "nessuno", "nessuna"].contains($0) } }
+    /// Le frasi da far guardare una per una, le piu' complete prima. Con tre cose o piu' ne puo' mancare una: poi decide il modello.
+    static func candidate(_ premessa: String, _ fonti: [Grounding.Fact], pagina: [Grounding.Fact]) -> [Grounding.Fact] {
+        let c = cose(premessa)
+        func voto(_ f: Grounding.Fact) -> Int {
+            if dice(premessa, f) { return nega(f.text) ? 3 : 4 }
+            if dice(premessa, f, pagina: pagina) { return nega(f.text) ? 1 : 3 }
+            let w = ScriptParser.content(f.text)
+            return c.count >= 3 && c.filter { !$0.dentro(w) }.count == 1 ? 1 : 0
+        }
+        return Array(fonti.enumerated().map { ($0.offset, voto($0.element), $0.element) }.filter { $0.1 > 0 }.sorted { ($0.1, -$0.0) > ($1.1, -$1.0) }.map(\.2).prefix(guardate))
+    }
+    /// "Durante l'inverno, cade in letargo" da sola non dice chi: davanti ci va la frase della stessa pagina che lo nomina.
+    static func colSoggetto(_ premessa: String, _ f: Grounding.Fact, _ pagina: [Grounding.Fact]) -> String {
+        let w = ScriptParser.content(f.text + " " + f.title)
+        guard let m = cose(premessa).first(where: { !$0.dentro(w) }), let s = pagina.first(where: { $0.url == f.url && $0.text != f.text && m.dentro(ScriptParser.content($0.text)) }) else { return f.text }
+        return s.text + " " + f.text
     }
     private static let mito = #"\b(?:leggend\w+|credenz[ae]|mit[oi]|bufal\w+|luog(?:o|hi) comun[ei]|erroneament\w+|(?:e|sono) (?:del tutto |completamente )?fals[oaie]|non e (?:affatto |assolutamente )?vero|contrariamente a|si (?:crede|credeva|riteneva) (?:erroneamente |comunemente |spesso )?che|convinzion[ei] (?:popolar[ei]|errat[ae]|diffus[ae]|sbagliat[ae])|pseudoscien\w+|infondat[oaie]|smentit[oaie])\b"#
     /// Una fonte che nomina tutta la premessa e la chiama leggenda.
@@ -61,8 +80,8 @@ enum Porta {
     static func perLaPremessa(_ domanda: String, fra tutte: [Grounding.Fact]) -> [Grounding.Fact] {
         guard let p = premessa(domanda) else { return [] }
         if let no = smentita(p, tutte) { return [no] }
-        // corte per prime: una frase lunga nomina tante cose senza metterle insieme
-        return Array(tutte.filter { $0.text.count < 330 && dice(p, $0) }.sorted { $0.text.count < $1.text.count }.prefix(2))
+        // corte per prime: una frase lunga nomina tante cose senza metterle insieme. Quella che nega ("non è un vero e proprio letargo") si legge lo stesso, ma dopo
+        return Array(tutte.filter { $0.text.count < 330 && dice(p, $0) }.sorted { (nega($0.text) ? 1 : 0, $0.text.count) < (nega($1.text) ? 1 : 0, $1.text.count) }.prefix(2))
     }
 
     /// "Perche' sudiamo?", "Perche' si formano le maree?" danno per vera una cosa sola, che esiste: basta che ci sia la sua voce. "Sudiamo" e "Sudorazione" sono la stessa cosa.

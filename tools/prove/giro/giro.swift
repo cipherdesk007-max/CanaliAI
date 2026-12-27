@@ -173,6 +173,12 @@ func provaGiro() async {
     ok("porta: la frase giusta si guarda anche se il modello non la sceglie", await porta("Perché gli orsi vanno in letargo?", letargo) { $0.contains("Rispondi solo con un numero") ? "0" : $0.contains("luogo comune") ? "VERA" : $0.contains("ghiri") ? "SÌ" : "NO" } == .passa)
     if case .nonConferma? = await porta("Perché gli orsi vanno in letargo?", letargo, { $0.contains("Rispondi solo con un numero") ? "0" : "NON LO DICE" }) { ok("porta: se nessuna conferma si ferma", true) } else { ok("porta: se nessuna conferma si ferma", false) }
     if case .nonConferma(_, let f, _)? = await porta("Perché gli struzzi nascondono la testa sotto la sabbia?", [fatto("È una leggenda che gli struzzi nascondano la testa sotto la sabbia.")], { _ in "1 SÌ" }) { ok("porta: una leggenda ferma sempre", f?.contains("leggenda") == true) } else { ok("porta: una leggenda ferma sempre", false) }
+    // il soggetto sta in un'altra frase della stessa pagina: le due si leggono insieme
+    let bruno = [fatto("L'orso bruno è un mammifero diffuso in Asia.", "Ursus arctos"), fatto("Durante l'inverno cade in letargo.", "Ursus arctos")]
+    ok("porta: il soggetto dalla stessa pagina", Porta.dice("gli orsi vanno in letargo", bruno[1], pagina: bruno) && !Porta.dice("gli orsi vanno in letargo", bruno[1])
+        && Porta.colSoggetto("gli orsi vanno in letargo", bruno[1], bruno) == "L'orso bruno è un mammifero diffuso in Asia. Durante l'inverno cade in letargo." && Porta.colSoggetto("gli orsi vanno in letargo", letargo[1], letargo) == letargo[1].text)
+    let nega = [fatto("Gli orsi neri asiatici non vanno in letargo quasi mai."), fatto("Gli orsi bruni vanno in letargo.")]
+    ok("porta: chi afferma prima di chi nega, ma si leggono tutti e due", Porta.candidate("gli orsi vanno in letargo", nega, pagina: nega).map(\.text) == [nega[1].text, nega[0].text] && Porta.perLaPremessa("Perché gli orsi vanno in letargo?", fra: nega).map(\.text) == [nega[1].text, nega[0].text])
     // nessuna frase sola la dice, tutte insieme si': servono due si', sui fatti e su quello che si sa. Uno solo non basta
     let eco = [fatto("L'eco è la riflessione di onde sonore contro un ostacolo.", "Eco"), fatto("Il suono torna indietro con un certo ritardo.", "Eco")]
     for (fatti, sapere, passa) in [("SÌ", "VERA", true), ("SÌ", "FALSA", false), ("NON SI SA", "VERA", false), ("NO", "VERA", false), ("SÌ", "", false)] {

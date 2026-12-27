@@ -112,6 +112,8 @@ enum FontiScelte {
     /// Paragrafi e caratteri mostrati al modello che sceglie, frasi e caratteri dati a chi scrive: il contesto sul telefono resta corto.
     static let vociMostrate = 14, paragrafiMostrati = 14, mostrati = 330, frasiMassime = MetodoFrasi.frasiScelte, caratteriMassimi = 2600
     static let massimoRichieste = 34
+    /// Tenute da parte per la frase che conferma la premessa: una ricerca e due pagine.
+    static let perPremessa = 3
     /// Domande al modello, tutte insieme: di solito quattro o cinque. Finite queste si dice che non si e' trovato.
     static let massimoChiamate = 24
     /// Giri su Wikipedia: con le parole della domanda, col meccanismo che c'e' dietro, e un'altra volta con parole diverse.
@@ -320,8 +322,8 @@ enum FontiScelte {
             return try await domandaAI(a, s, p, c)
         }
         var richieste = 0, viste: Set<String> = [], lette: [String] = [], dette: [String] = [], risposte = 0, voci = 0
-        func api(_ lingua: String, _ x: [String: String]) async -> Data? {
-            guard richieste < massimoRichieste, !Task.isCancelled else { return nil }
+        func api(_ lingua: String, _ x: [String: String], inPiu: Int = 0) async -> Data? {
+            guard richieste < massimoRichieste + inPiu, !Task.isCancelled else { return nil }
             richieste += 1
             return await Grounding.query(lingua, x, rete: rete)
         }
@@ -329,7 +331,7 @@ enum FontiScelte {
         func apri(_ v: Voce, _ gia: [Paragrafo], filtra: Bool = true) async -> [Paragrafo] {
             viste.insert(v.chiave)
             if v.web != nil { return await web?.paragrafi(v, gia: gia) ?? [] }
-            guard let d = await api(v.lingua, ["prop": "extracts|info", "inprop": "url", "explaintext": "1", "titles": v.titolo]), let p = (try? JSONDecoder().decode(Risp.self, from: d))?.query?.pages?.first, let t = p.extract else { return [] }
+            guard let d = await api(v.lingua, ["prop": "extracts|info", "inprop": "url", "explaintext": "1", "titles": v.titolo], inPiu: filtra ? 0 : perPremessa), let p = (try? JSONDecoder().decode(Risp.self, from: d))?.query?.pages?.first, let t = p.extract else { return [] }
             guard filtra else { return paragrafi(t, voce: p.title, url: p.fullurl ?? "https://\(v.lingua).wikipedia.org", lingua: v.lingua) }
             guard parlaDi(v.lingua == "it" ? Grounding.keywords(domanda) : ScriptParser.content(prima.search.isEmpty ? ora.search : prima.search), p.title + " " + t) else { await dillo("scartata, non parla di quello che si chiede: \(p.title)"); return [] }
             return paragrafi(t, voce: p.title, url: p.fullurl ?? "https://\(v.lingua).wikipedia.org", lingua: v.lingua)
@@ -357,9 +359,9 @@ enum FontiScelte {
         /// Qui non si decide niente: la legge la Porta. Se non c'e', la Porta si ferma come prima.
         func conPremessa(_ p: [Paragrafo]) async -> [Grounding.Fact] {
             let f = fatti(p)
-            guard let q = Porta.premessa(domanda), !Porta.esiste(q, f), !Porta.scontata(q, f), Porta.perLaPremessa(domanda, fra: f).isEmpty else { return f }
+            guard let q = Porta.premessa(domanda), !Porta.esiste(q, f), !Porta.scontata(q, f), !f.contains(where: { Porta.dice(q, $0, pagina: f) }) else { return f }
             var x = Porta.perLaPremessa(domanda, fra: fatti(letti.filter { $0.lingua == "it" }))
-            if x.isEmpty, let d = await api("it", ["list": "search", "srsearch": Porta.cose(q).map(\.parola).joined(separator: " "), "srlimit": "10", "srprop": "snippet"]) {
+            if x.isEmpty, let d = await api("it", ["list": "search", "srsearch": Porta.cose(q).map(\.parola).joined(separator: " "), "srlimit": "10", "srprop": "snippet"], inPiu: perPremessa) {
                 // la ricerca dice gia' il pezzo di pagina dove ha trovato le parole
                 let t = trovateCon(d).filter { !scarta($0.titolo, $0.pezzo) }, voto = { (y: (titolo: String, pezzo: String)) in let w = ScriptParser.content(y.titolo + " " + y.pezzo); return Porta.cose(q).filter { $0.dentro(w) }.count }
                 for y in t.enumerated().sorted(by: { (voto($0.element), -$0.offset) > (voto($1.element), -$1.offset) }).prefix(2).map(\.element) where x.isEmpty && voto(y) > 0 && !letti.contains(where: { $0.voce == Grounding.cleanTitle(y.titolo) }) {
