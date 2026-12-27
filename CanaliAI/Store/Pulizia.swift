@@ -29,6 +29,16 @@ extension AppStore {
         save()
         log("Spazio", "liberati \(Pulizia.leggibile(byte)) (video gia' su YouTube)")
     }
+    /// Video su YouTube il cui file non c'e' piu': il progetto resta, senza un file che non si apre.
+    func togliRiferimenti() {
+        var tolti = false
+        for i in projects.indices where projects[i].status == .uploaded && projects[i].youtubeVideoId != nil {
+            guard let n = projects[i].videoFile, !FileManager.default.fileExists(atPath: videosDir.appendingPathComponent(n).path) else { continue }
+            projects[i].videoFile = nil
+            tolti = true
+        }
+        if tolti { save() }
+    }
 }
 
 /// Collega StorageCleaner all'app: sa cosa e' in uso, non lavora mai insieme a un'altra cosa e toglie gli avanzi una volta per versione.
@@ -38,7 +48,12 @@ final class Pulizia: ObservableObject {
     @Published private(set) var voci: [VoceSpazio] = []
     @Published private(set) var conto = false
     @Published var esito: String?
+    /// Video mai pubblicati che c'erano prima della pulizia grande: aspettano che tu dica se tenerli.
+    struct Vecchi: Equatable { var video: [UUID] = [], sciolti: [String] = [], byte: Int64 = 0; var quanti: Int { video.count + sciolti.count } }
+    @Published private(set) var vecchi: Vecchi?
+    @Published private(set) var pulendo = false
     private weak var store: AppStore?
+    private var giro: Task<Void, Never>?
 
     static func leggibile(_ b: Int64) -> String { ByteCountFormatter.string(fromByteCount: b, countStyle: .file) }
 
@@ -55,22 +70,100 @@ final class Pulizia: ObservableObject {
     }
 
     /// Una volta per versione, appena l'app e' libera (vedi Aggiornamento.swift).
-    func avvia(_ s: AppStore) {
+    func avvia(_ s: AppStore, subito: Bool = false) {
         store = s
-        guard Aggiornamento.daFare else { return }
-        Task { [weak self] in
-            var provati: Aggiornamento.Doppioni?
+        guardaVecchi()
+        guard Aggiornamento.daFare else { pulendo = false; return }
+        giro?.cancel()
+        giro = Task { [weak self] in
+            var provati: Aggiornamento.Doppioni?, buono = false
             while !Task.isCancelled {
-                try? await Task.sleep(nanoseconds: 20_000_000_000)   // prima si finisce di aprire l'app
-                guard let self else { return }
+                try? await Task.sleep(nanoseconds: subito ? 500_000_000 : 20_000_000_000)   // prima si finisce di aprire l'app
+                guard let self, !Task.isCancelled else { return }
                 guard self.impegno == nil else { continue }
-                if provati == nil { provati = await Aggiornamento.prova() }
+                if provati == nil {
+                    provati = await Aggiornamento.prova()
+                    // solo se c'e' un modello vecchio da togliere
+                    if !Aggiornamento.modelliVecchi(self.pulitore()).isEmpty { buono = await Aggiornamento.provaModello() }
+                }
                 // mentre si provava puo' essere cominciato un lavoro
+                guard !Task.isCancelled else { return }
                 guard self.impegno == nil, let provati, let store = self.store else { continue }
-                Aggiornamento.finisci(self.pulitore(doppioni: provati.sicuri), provati, store)
+                if buono { Aggiornamento.usaModelloGiusto(vecchi: Aggiornamento.modelliVecchi(self.pulitore())) }
+                Aggiornamento.finisci(self.pulitore(doppioni: provati.sicuri, modelloBuono: buono), provati, store)
+                if self.pulendo { self.pulendo = false; self.esito = ChatStore.shared.messages.di(Conversazione.generale).last?.text }
+                self.guardaVecchi()
+                await self.aggiorna()
                 return
             }
         }
+    }
+
+    // MARK: "pulisci tutto, tieni solo Google e canali"
+
+    /// Cosa succede se dici di si', coi numeri.
+    func anteprima() async -> String {
+        let p = pulitore(), m = ChatStore.shared.messages.count
+        let a = await Task.detached(priority: .userInitiated) { Migrazione.anteprima(p) }.value
+        let via = [m == 1 ? "1 messaggio" : "\(m) messaggi", a.cose == 0 ? nil : "\(a.cose == 1 ? "1 cosa vecchia" : "\(a.cose) cose vecchie") (\(Self.leggibile(a.byte)))"].compactMap { $0 }.joined(separator: " e ")
+        return "Tolgo \(via). Restano accessi Google, canali, regole e impostazioni. Per i video mai pubblicati te lo chiedo a parte."
+    }
+    /// Parte appena l'app e' libera.
+    func pulisciTutto(_ s: AppStore) {
+        guard !pulendo else { return }
+        store = s
+        pulendo = true
+        esito = impegno.map { "Comincio appena posso: \($0)." }
+        giro?.cancel()
+        giro = Task { [weak self] in
+            while let self, !Task.isCancelled {
+                try? await Task.sleep(nanoseconds: 500_000_000)
+                guard !Task.isCancelled else { return }
+                guard self.impegno == nil, ChatStore.shared.coda.isEmpty || ChatStore.shared.codaInPausa else { continue }
+                if let no = Aggiornamento.rifai(s) {
+                    self.pulendo = false; self.esito = no
+                    ChatStore.shared.post(no)
+                    self.avvia(s)
+                } else { self.avvia(s, subito: true) }
+                return
+            }
+        }
+    }
+
+    /// Si contano di nuovo: intanto qualcuno puo' essere stato pubblicato o cancellato.
+    private func guardaVecchi() {
+        guard let store, let g = Aggiornamento.grande, g.chat, !g.risposto else { vecchi = nil; return }
+        let p = pulitore(), alMac = UserDefaults.standard.dictionary(forKey: "macStudio.aperti") ?? [:]
+        let lavori = LavoriStore.shared.lavori.filter(\.aperto)
+        let v = store.projects.filter { x in
+            g.video.contains(x.id.uuidString) && x.youtubeVideoId == nil && ![.uploading, .rendering].contains(x.status) && alMac[x.id.uuidString] == nil
+                && !lavori.contains { l in l.progetto == x.id || l.voci.contains { $0.video == x.id } }
+        }.map(\.id)
+        let altri = g.sciolti.isEmpty ? [] : p.sciolti().filter { g.sciolti.contains($0.percorso) }
+        let x = Vecchi(video: v, sciolti: altri.map(\.percorso), byte: p.peso(video: Set(v.map(\.uuidString))) + altri.reduce(0) { $0 + $1.byte })
+        vecchi = x.quanti == 0 ? nil : x
+    }
+    /// La risposta al riquadro. Finche' non c'e', restano.
+    func decidi(cancella: Bool) {
+        guard let store else { return }
+        if cancella {
+            if let perche = impegno { esito = "Adesso no: \(perche). Riprova appena finisco."; store.errorMessage = esito; return }
+            guardaVecchi()
+            guard let v = vecchi else { return }
+            for id in v.video {
+                store.cancellaVideo(id)
+                Gestione.shared.domande.togli(video: id)
+                for n in (try? FileManager.default.contentsOfDirectory(atPath: store.videosDir.path)) ?? [] where n.hasPrefix(id.uuidString) {
+                    try? FileManager.default.removeItem(at: store.videosDir.appendingPathComponent(n))
+                }
+            }
+            _ = pulitore().togli(Set(v.sciolti), confermate: true)
+            esito = "Liberati \(Self.leggibile(v.byte))."
+            store.log("Spazio", "cancellati \(v.quanti) video mai pubblicati, scelti da te (\(Self.leggibile(v.byte)))")
+        }
+        Aggiornamento.segna { $0.risposto = true }
+        guardaVecchi()
+        Task { await aggiorna() }
     }
 
     func aggiorna() async {
@@ -124,6 +217,7 @@ final class Pulizia: ObservableObject {
         var testo = ""
         // anche i messaggi in attesa e i video che usano le foto dentro le scene
         for n in (try? fm.contentsOfDirectory(atPath: docs.path)) ?? [] where n.hasPrefix("canaliai-chat") || n.hasPrefix("canaliai.") || n == "canaliai-conversazioni.json" {
+            if StorageCleaner.chatDaParte(n), Aggiornamento.grande?.file == true { continue }
             guard let t = try? String(contentsOf: docs.appendingPathComponent(n), encoding: .utf8) else { return nil }
             testo += t
         }
@@ -133,7 +227,7 @@ final class Pulizia: ObservableObject {
         return Set(foto.filter(testo.contains).map { "Esempi/" + $0 })
     }
 
-    private func pulitore(doppioni: [String: String] = [:]) -> StorageCleaner {
+    private func pulitore(doppioni: [String: String] = [:], modelloBuono: Bool = false) -> StorageCleaner {
         let fm = FileManager.default
         func u(_ d: FileManager.SearchPathDirectory) -> URL { fm.urls(for: d, in: .userDomainMask)[0] }
         var s = StatoPulizia()
@@ -144,6 +238,14 @@ final class Pulizia: ObservableObject {
             s.canali = Set(store.channels.map(ChannelFolder.name)).union(store.projects.flatMap(\.fileNelleCartelle).compactMap { f in
                 let x = f.split(separator: "/"); return x.count > 2 && x[0] == "Canali" ? String(x[1]) : nil })
             s.progetti = Set(store.projects.map(\.id.uuidString))
+            // gia' usciti: quelli programmati per dopo, o con ancora qualcosa da mandare, no
+            let lavori = LavoriStore.shared.lavori.filter(\.aperto)
+            let finiti = store.projects.filter { x in
+                x.status == .uploaded && x.youtubeVideoId != nil && (x.publishAt ?? .distantPast) <= Date() && (x.daFinire ?? []).isEmpty
+                    && !lavori.contains { l in l.progetto == x.id || l.voci.contains { $0.video == x.id } }
+            }
+            s.finiti = Set(finiti.map(\.id.uuidString))
+            s.suYouTube = Dictionary(finiti.compactMap { x in x.videoFile.map { ($0, x.youtubeTitle.isEmpty ? x.topic : x.youtubeTitle) } }, uniquingKeysWith: { a, _ in a })
             s.foto = Self.fotoCitate(u(.documentDirectory))
         }
         if case .importato(let n)? = MLXEngine.scelta() { s.modelloInUso = n }
@@ -152,6 +254,8 @@ final class Pulizia: ObservableObject {
         s.modelliApp[BaseModel.dir.lastPathComponent] = "Modello AI 2B"
         s.basePronto = BaseModel.pronto
         s.doppioni = doppioni
+        s.modelloBuono = modelloBuono
+        s.superati = Aggiornamento.superati
         s.bundle = Bundle.main.bundleIdentifier ?? s.bundle
         return StorageCleaner(documenti: u(.documentDirectory), supporto: u(.applicationSupportDirectory), cache: u(.cachesDirectory), stato: s)
     }

@@ -121,6 +121,11 @@ extension ChatStore {
                 Task { await ContestoChat.$conversazione.withValue(c) { await scegliUscita(.adesso, m.id, store: store) } }
                 return
             }
+            if PulisciTutto.leggi(testo) {
+                scrivi(testo, in: c)
+                Task { await ContestoChat.$conversazione.withValue(c) { let t = await Pulizia.shared.anteprima(); chiedi(t + "\nScrivi \"si'\" per farlo.", .pulisciTutto) } }
+                return
+            }
             if regole(testo, in: c, store: store) { return }
             if let v, lascia(v, testo, in: c, store: store) { return }
             if let v { ContestoChat.$conversazione.withValue(c) { veloce(v, testo, store: store) }; return }

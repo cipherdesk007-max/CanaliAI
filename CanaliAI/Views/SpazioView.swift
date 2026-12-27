@@ -7,6 +7,7 @@ struct SpazioView: View {
     @State private var scelte: Set<String> = []
     @State private var conferma = false
     @State private var chiedo = false
+    @State private var tutto: String?
     @State private var persi: (problema: String?, rimedio: Migrazione.Rimedio?) = (nil, nil)
 
     private var toglibili: [VoceSpazio] { pulizia.voci.filter { $0.classe != .necessario } }
@@ -35,6 +36,13 @@ struct SpazioView: View {
                 }
                 if let e = pulizia.esito { Text(e).font(.caption).foregroundStyle(.secondary) }
             }
+            Section {
+                if pulizia.vecchi != nil { VecchiView(nelModulo: true) }
+                Button(role: .destructive) { Task { tutto = await pulizia.anteprima() } } label: {
+                    if pulizia.pulendo { ProgressView("Pulisco…") } else { Text("Pulisci tutto, tieni solo Google e canali") }
+                }
+                .disabled(pulizia.pulendo || persi.problema != nil)
+            } footer: { Text("Toglie chat vecchie, video gia' pubblicati, copie, cache e modelli che non si usano piu'.") }
             ForEach(VoceSpazio.Gruppo.allCases, id: \.self) { g in
                 let v = toglibili.filter { $0.gruppo == g }
                 if !v.isEmpty { Section { ForEach(v) { riga($0) } } header: { Text("Da scegliere: \(Self.nome(g))") } }
@@ -60,7 +68,7 @@ struct SpazioView: View {
                     }
                 }
             } header: { Text("Serve all'app") } footer: {
-                Text("Qui non si tolgono canali, chat, accessi, regole ed esempi per l'addestramento. I modelli scaricati dall'app si tolgono in Chip e prestazioni o in Avanzate.")
+                Text("Qui non si tolgono canali, accessi, regole ed esempi per l'addestramento. I modelli scaricati dall'app si tolgono in Chip e prestazioni o in Avanzate.")
             }
         }
         .navigationTitle("Spazio e pulizia")
@@ -75,6 +83,10 @@ struct SpazioView: View {
                 .buttonStyle(.borderedProminent).controlSize(.large).padding()
             }
         }
+        .confirmationDialog("Pulire tutto?", isPresented: Binding(get: { tutto != nil }, set: { if !$0 { tutto = nil } }), titleVisibility: .visible, presenting: tutto) { _ in
+            Button("Pulisci tutto", role: .destructive) { pulizia.pulisciTutto(store) }
+            Button("Annulla", role: .cancel) {}
+        } message: { Text($0 + " Non si puo' tornare indietro.") }
         .confirmationDialog("Rimettere la copia di riserva?", isPresented: $chiedo, titleVisibility: .visible) {
             Button("Rimetti") { pulizia.scegli(rimetti: true); persi = Aggiornamento.persi }
             Button("Annulla", role: .cancel) {}
@@ -117,6 +129,26 @@ struct SpazioView: View {
         case .dati: "dati dell'app"
         case .avanzi: "avanzi"
         case .altro: "altro"
+        }
+    }
+}
+
+/// Dopo la pulizia grande: i video mai pubblicati che c'erano gia'. Finche' non rispondi restano.
+struct VecchiView: View {
+    var nelModulo = false
+    @ObservedObject private var pulizia = Pulizia.shared
+    var body: some View {
+        if let v = pulizia.vecchi {
+            VStack(alignment: .leading, spacing: 8) {
+                Text("\(v.quanti == 1 ? "1 video mai pubblicato" : "\(v.quanti) video mai pubblicati"), \(Pulizia.leggibile(v.byte)). Li cancello?").font(.subheadline)
+                HStack {
+                    Button("Cancella", role: .destructive) { pulizia.decidi(cancella: true) }.buttonStyle(.borderedProminent).tint(.red)
+                    Button("Tienili") { pulizia.decidi(cancella: false) }.buttonStyle(.bordered)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(nelModulo ? 0 : 12)
+            .background(nelModulo ? AnyShapeStyle(.clear) : AnyShapeStyle(.regularMaterial))
         }
     }
 }

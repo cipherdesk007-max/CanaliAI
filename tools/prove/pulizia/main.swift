@@ -71,6 +71,27 @@ prova(Set(inv.map(\.percorso)).count == inv.count, "nessuna voce doppia")
 let peso = inv.reduce(Int64(0)) { $0 + $1.byte }
 prova(peso == Int64(10 * (tenere.count + avanzi.count + chiedere.count) + 500), "il totale torna (niente contato due volte): \(peso)")
 
+// la pulizia grande: cosa va via da solo, e cosa si chiede ancora
+do {
+    var s = stato; s.grande = .tutto; s.modelloInUso = nil
+    s.finiti = [id[0]]; s.suYouTube = [:]; s.superati = ["Qwen3.5-2B-4bit"]
+    func via(_ s: StatoPulizia) -> Set<String> { Set(pulitore(s).inventario().filter { $0.classe == .avanzo }.map(\.percorso)) }
+    let senza = via(s), modello = [D + "Models/bonsai-mio", D + "Models/in-uso", D + "Models/.importo-import", D + "Adattatori/prima", S + "ModelloBase/Sconosciuto", S + "ModelloBase/Qwen3.5-2B-4bit", D + "parte1.canaliai", hf]
+    prova(senza.isDisjoint(with: modello), "modello non provato: i vecchi restano \(senza.intersection(modello))")
+    prova(senza.isSuperset(of: [D + "Giri/\(id[2])", D + "Videos/\(id[2]).mp4", D + "Esempi/b.jpg", S + "Voce/altra", C + "strana", C + "fonti", D + "canaliai-chat.rotta.json"]), "cose vecchie: \(senza.sorted())")
+    s.modelloBuono = true
+    let con = via(s)
+    prova(con.isSuperset(of: modello), "modello provato: mancano \(Set(modello).subtracting(con))")
+    let mai = [D + "Videos/vacanze.mp4", D + "Videos/registrazione.m4a", D + "Videos/\(id[5]).mp4", D + "Videos/\(id[0]).mp4", D + "Canali/Tolto", D + "Canali/Mio", D + "Inbox/file.pdf", D + "Appunti.txt", D + "bonsai.gguf", S + "Altro", S + "tokens",
+               D + "canaliai.json", D + "lavori-mac", S + "ModelloBase/Ternary-Bonsai-2-9B-mlx-2bit", D + "Adattatori/buono", S + "insieme"]
+    prova(con.isDisjoint(with: mai), "mai da soli: \(con.intersection(mai))")
+    prova(Set(pulitore(s).sciolti().map(\.percorso)) == [D + "Videos/vacanze.mp4", D + "Videos/registrazione.m4a", D + "Videos/\(id[5]).mp4"], "da chiedere: \(pulitore(s).sciolti().map(\.percorso))")
+    s.grande = .modelli; s.modelliVecchi = [D + "Models/bonsai-mio"]
+    let dopo = via(s); prova(dopo.contains(D + "Models/bonsai-mio") && dopo.isDisjoint(with: Set(modello).subtracting([D + "Models/bonsai-mio"])) && !dopo.contains(D + "Esempi/b.jpg"), "solo i modelli segnati: \(dopo.sorted())")
+    s.grande = .tutto; s.databaseLetto = false
+    prova(!via(s).contains { $0.hasPrefix(D + "Videos/") && !avanzi.contains($0) }, "elenco non letto: nessun video")
+}
+
 // neppure con la conferma, e nemmeno le preferenze delle parti nuove
 prova(pulitore().togli([S + "fatti.json", C + "fonti", D + "canaliai-conversazioni.json", D + "Canali/Mio", D + "canaliai-programmino-\(id[0]).json"], confermate: true).tolte.isEmpty, "fatti, fonti, conversazioni e cartelle dei canali: mai, nemmeno confermate")
 let chiaviVive = ["macStudio.aperti", "macStudio.coda", "caricamenti.aperti", "autopilota.aperto", "avvisi", "avvisoPersonaggi", "quotaSottotitoli", "quotaBlockedUntil", "chatAperta", "notte.luce", "browserMode", "monetizza-\(id[0])"]

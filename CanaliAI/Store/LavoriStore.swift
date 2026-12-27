@@ -37,6 +37,15 @@ final class LavoriStore: ObservableObject {
         salva()
     }
 
+    /// Con la pulizia grande vanno via solo quelli finiti; resta anche chi ha un avviso sul suo video, che si controlla prima di pubblicare.
+    nonisolated static func resta(_ l: LavoroYT) -> Bool { l.aperto || l.avviso != nil }
+    nonisolated static func senzaChiusi(_ d: Data) -> Data? {
+        guard var a = try? JSONDecoder().decode(ArchivioLavori.self, from: d), !a.lavori.allSatisfy(resta) else { return nil }
+        a.lavori.removeAll { !resta($0) }
+        return try? JSONEncoder().encode(a)
+    }
+    func togliChiusi() { lavori.removeAll { !Self.resta($0) }; salva() }
+
     func collega(_ c: ChatStore, _ s: AppStore) {
         let prima = chat == nil
         chat = c; store = s

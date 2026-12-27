@@ -41,6 +41,12 @@ final class Gestione: ObservableObject {
         pronto = true
     }
     nonisolated static func leggibile(_ d: Data) -> Bool { (try? JSONDecoder().decode(Disco.self, from: d)) != nil }
+    /// Senza le domande fatte nelle chat vecchie; modifiche, regole e video in attesa del tuo ok restano.
+    nonisolated static func senzaAperte(_ d: Data) -> Data? {
+        guard var x = try? JSONDecoder().decode(Disco.self, from: d), let q = x.domande, !q.aperte.isEmpty else { return nil }
+        x.domande?.soloFila()
+        return try? JSONEncoder().encode(x)
+    }
     /// Un pezzo rovinato non fa perdere gli altri.
     nonisolated private static func leggi(_ d: Data) -> Disco {
         if let x = try? JSONDecoder().decode(Disco.self, from: d) { return x }

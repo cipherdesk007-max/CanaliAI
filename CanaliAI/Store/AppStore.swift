@@ -89,6 +89,7 @@ final class AppStore: ObservableObject {
     /// Pezzi di rendering interrotti e, se l'hai chiesto, i video gia' pubblicati. Il resto lo fa Pulizia, con la conferma.
     func cleanStorage() {
         if keepOnlyNeeded { togliPubblicati(Set(projects.filter(\.daTogliere).compactMap(\.videoFile))) }
+        togliRiferimenti()
         guard !working else { return }
         for n in (try? FileManager.default.contentsOfDirectory(atPath: videosDir.path)) ?? [] where StorageCleaner.diRendering(n) {
             try? FileManager.default.removeItem(at: videosDir.appendingPathComponent(n))
