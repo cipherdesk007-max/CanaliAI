@@ -184,12 +184,13 @@ final class ChatStore: ObservableObject {
             reply = ChatBrain.Reply(reply: certo.topic.map { "Va bene, preparo il video: \($0)." } ?? "", action: certo)      // detto cosi' e' chiarissimo: non serve svegliare il modello
         } else if let engine = store.engine {
             let system = ChatBrain.system(state: statoPerIlModello(store))
-            let prompt = ChatBrain.prompt(history: history, message: text) + linkContext + Tutorial.blocco(text, ImparaStore.shared.abilita)
+            let prompt = ChatBrain.prompt(history: history, message: text) + linkContext + Tutorial.blocco(text, ImparaStore.shared.abilita) + SchedeSwift.blocco(text)
             record = PromptRecord(system: system, prompt: prompt)
             do {
                 let out = try await engine.complete(system: system, prompt: prompt)
                 reply = ChatBrain.parse(out)
                 reply.reply = Prediche.togli(reply.reply)
+                if !reply.reply.isEmpty { reply.reply += SchedeSwift.coda(text, risposta: reply.reply) }      // i link di Apple, e che qui Swift non si compila
                 if LavoriStore.soloInfo(text) { reply.action = nil }   // ha chiesto di cosa parla un video: non se ne fa uno
                 // il comando chiaro dell'utente vince su un'azione dimenticata dal modello
                 if let quick, reply.action == nil || quick.name == "crea_storia" { reply.action = quick }

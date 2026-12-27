@@ -369,6 +369,7 @@ await MainActor.run {
 await scene()
 await componenti()
 await tutorial()
+schedeSwift()
 quadretti()
 if let f = ProcessInfo.processInfo.environment["COPIA_CHAT"] { try? FileManager.default.copyItem(atPath: fileChat.path, toPath: f) }
 print(male == 0 ? "tutto bene" : "\(male) prove fallite")
