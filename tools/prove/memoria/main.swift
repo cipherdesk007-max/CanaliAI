@@ -129,7 +129,10 @@ prova(p1 == p2 && p1.count <= Curatore.massimoPrompt && p1.map(\.count).reduce(0
 let prima = (t.l, t.q); t.cura(); t.cura()
 prova(prima.0 == t.l && prima.1 == t.q, "curare due volte non cambia piu' niente")
 var molte = Finto()
-for i in 0..<70 { molte.impara("Consiglio " + parole[i % 24] + parole[(i / 24) + 3] + " " + parole[(i * 5 + 1) % 24] + "\(i) deciso", .critico, giorni: 1) }
+for i in 0..<70 {
+    let x = parole[i % 24], y = parole[(i / 24) + 3], z = parole[(i * 5 + 1) % 24]
+    molte.impara("Consiglio \(x)\(y) \(z)\(i) deciso", .critico, giorni: 1)
+}
 prova(molte.l.count <= Curatore.massimoTenute && molte.q!.tolte.count <= Curatore.massimoTolte, "tetto di lezioni tenute: \(molte.l.count)")
 
 // lezioni salvate prima delle schede e JSON

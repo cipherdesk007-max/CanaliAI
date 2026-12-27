@@ -8,6 +8,8 @@ cd "$(dirname "$0")/../../.."; O=$1; F=tools/prove/chat/finti; A=CanaliAI; S="${
 # Quindi i finti hanno nomi nostri, e nelle copie dei sorgenti si cambiano solo gli import.
 mkdir -p $O/src
 copia() { for f in "$@"; do sed -E 's/^((@_exported )?import )(SwiftUI|Combine)$/\1Finto\3/; s/canImport\((SwiftUI|Combine)\)/canImport(Finto\1)/' "$f" > "$O/src/$(basename "$f")"; done; }
+# Su Mac il vero Combine si vede comunque attraverso Foundation: un import con il nome preciso vince sull'altro.
+precisi() { [ "$(uname)" = Darwin ] || return 0; grep -lE '^import Finto(SwiftUI|Combine)$' "$O"/src/*.swift | while read -r f; do sed '1,/^import Finto/s/^import Finto.*/&; import protocol FintoSwiftUI.ObservableObject; import struct FintoSwiftUI.Published; import class FintoSwiftUI.AnyCancellable/' "$f" > "$f.x" && mv "$f.x" "$f"; done; }
 for m in SwiftUI Combine; do copia $F/$m.swift; $S -emit-module -emit-library -static -parse-as-library -module-name Finto$m -I $O -emit-module-path $O/Finto$m.swiftmodule -o $O/libFinto$m.a $O/src/$m.swift; rm $O/src/$m.swift; done
 # gli indirizzi fissi di YouTubeAPI vanno al server finto
 sed 's#"https://www.googleapis.com/#"\\(YouTubeExtra.base)/#' $A/YouTube/YouTubeAPI.swift > $O/YouTubeAPI.swift
@@ -21,5 +23,6 @@ copia $F/App.swift $A/Store/{Archivio,StorageCleaner,Migrazione,Cartella,ChatSto
   $(ls $A/Agents/*.swift | grep -vE '/(AgentBrowser|BrowserPausa|MLXEngine|FastGeneration|ModelTier)\.swift') $A/Agents/Fonti/*.swift $A/Agents/Immagini/*.swift $A/Voice/{VoiceDisclosure,ItalianTextNormalizer}.swift \
   $A/YouTube/{YouTubeExtra,YouTubeGestione,Profilo,Quota,Pubblicazione,Originalita,RipresaCaricamento,SchedaVideo,Rifacimento,LavoriYouTube,Partner,PartnerDati,NumeriYouTube}.swift \
   $A/Models/{Models,Duello,ImmagineVera}.swift training/distill/Sources/distill/Platform.swift
+precisi
 $S -emit-module -emit-library -static -parse-as-library -enable-testing -module-name App -I $O -emit-module-path $O/App.swiftmodule -o $O/libApp.a $O/{Vere,YouTubeAPI}.swift $O/src/*.swift
 echo "app compilata"
