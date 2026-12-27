@@ -31,6 +31,7 @@ do {   // la stessa figura non torna mai uguale: cambiano lato e distanza, non p
     Compilatore.varia(&due, piani: { _ in ["intero", "medio", "macro"] }, camera: { $0 == "sorvola" })
     ok("un cambiamento gia' avvenuto non si ripete", due[0].immagini.map(\.evento) == ["trasforma", "trasforma", "trasforma", "accende", "sorvola", "sorvola"], "\(due[0].immagini.map(\.evento))")
 }
+await provaCreato()
 await provaGiro()
 await provaTreShort()
 await provaTestoTuo()

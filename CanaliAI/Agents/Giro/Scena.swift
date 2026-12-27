@@ -79,6 +79,8 @@ struct Scena: Codable, Hashable, Sendable {
     var seme: Int
     var domanda: String, risposta: String, struttura: String, aspetto: Aspetto
     var fatti: [Fatto], soggetti: [String: Soggetto], atti: [Atto]
+    /// I soggetti creati apposta per questo video, con tutto quello che serve a disegnarli. nil = solo pezzi del catalogo.
+    var creati: [String: SoggettoCreato]? = nil
 
     var frasi: [Frase] { atti.flatMap(\.frasi) }
     var immagini: [Immagine] { atti.flatMap(\.immagini) }
@@ -128,6 +130,8 @@ struct Catalogo: Codable, Sendable {
     }
     var versione: Int, impronta: String
     var piani: [String: Piano], luci: [String: Colore], tinte: [String: Colore], eventi: [String: Evento], costruttori: [String: Costruttore]
+    /// Solo nel catalogo di un video (vedi `con`): nel file dell'app non c'e' mai.
+    var creati: [String: SoggettoCreato]? = nil
 
     var pronti: [String] { costruttori.filter(\.value.pronto).keys.sorted() }
 

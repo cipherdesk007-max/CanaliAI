@@ -48,13 +48,27 @@ struct Giro: Sendable {
         var senzaImmagine: [String]? = nil
         /// Frase -> perche' la sua immagine e' semplice. C'e' solo se nell'insieme il video non fa vedere abbastanza la cosa mentre succede: allora il pilota automatico non pubblica.
         var immaginiSemplici: [String: String]? = nil
+        /// I soggetti creati apposta per questo video. `creatiVisti` = la persona li ha guardati e ha detto che vanno bene: prima il pilota automatico non pubblica.
+        var creati: [String: SoggettoCreato]? = nil, creatiVisti: Bool? = nil
+        /// Le foto gia' viste e scartate con "Rifallo" (pagina dell'archivio).
+        var scartate: [String]? = nil
+        /// Soggetto scolpito -> che cosa ci vede l'AI che guarda le immagini, senza sapere che cosa doveva essere. "si" in testa = lo riconosce.
+        var creatiGuardati: [String: String]? = nil
+        /// La figura dove si vede intero, per farla guardare.
+        func figura(di chiave: String) -> String? {
+            guard let s = scena else { return nil }
+            let suoi = s.immagini.filter { s.soggetti[String($0.parte.prefix { $0 != "." })]?.costruttore == chiave }, interi = suoi.filter { $0.parte.hasSuffix(".insieme") }
+            return (interi.first { $0.vista.piano == "intero" } ?? interi.first ?? suoi.first)?.id
+        }
+        /// Quelli che si vedono nel video.
+        var creatiUsati: [SoggettoCreato] { let u = Set(scena?.soggetti.values.map(\.costruttore) ?? []); return (creati ?? [:]).filter { u.contains($0.key) }.sorted { $0.key < $1.key }.map(\.value) }
         /// Ogni frase con un fatto poggia su una frase della fonte ed e' passata al controllo.
         var fattiProvati: Bool {
             guard forzata != true, tuo != true, let s = scena, let c = citate, let d = dubbi, d.isEmpty, !s.frasi.isEmpty else { return false }
             return s.frasi.allSatisfy { Giro.dice($0.testo).isEmpty || !(c[$0.id] ?? []).isEmpty }
         }
         /// Fatti provati e immagini che fanno vedere la cosa mentre succede: solo cosi' il pilota automatico puo' pubblicare.
-        var tutteProvate: Bool { fattiProvati && (immaginiSemplici ?? [:]).isEmpty }
+        var tutteProvate: Bool { fattiProvati && (immaginiSemplici ?? [:]).isEmpty && (creatiVisti == true || creatiUsati.isEmpty) }
         init(id: String, seme: Int, domanda: String, fonti: [Fonte]) { self.id = id; self.seme = seme; self.domanda = domanda; self.fonti = fonti }
     }
     struct Fonte: Codable, Hashable, Sendable {

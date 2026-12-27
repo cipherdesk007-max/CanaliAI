@@ -469,6 +469,8 @@ struct VideoProject: Identifiable, Codable, Hashable {
     var factsChecked: Bool? = nil
     /// true = Short spiegato con immagini troppo semplici (la scheda dice quali): lo pubblica solo una persona.
     var immaginiSemplici: Bool? = nil
+    /// true = c'e' un soggetto creato apposta che nessuno ha ancora guardato: lo pubblica solo una persona.
+    var creato: Bool? = nil
     /// true = storia inventata o confronto ipotetico (Agents/Storie.swift): non si carica mai da solo.
     var fiction: Bool? = nil
     /// Il tuo giudizio sul video: +1 = 👍, -1 = 👎 (da un video bocciato non si impara niente).

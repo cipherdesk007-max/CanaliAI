@@ -93,6 +93,7 @@ struct Compilatore {
         for n in soggetti.keys where !usati.contains(n) && soggetti.count > 1 { soggetti[n] = nil }
         var s = Scena(id: q.id, catalogo: catalogo.impronta, seme: q.seme, domanda: String(q.domanda.prefix(90)), risposta: String(q.risposta.prefix(120)), struttura: "", aspetto: .init(tinta: "", luce: "", ritmo: "normale"),
                       fatti: usate(schede, atti).compactMap(\.perLaScena), soggetti: soggetti, atti: atti)
+        s.creati = catalogo.creati(usati: soggetti)
         s.struttura = Self.struttura(s)
         s.aspetto = aspetto(s)
         out.scena = s
