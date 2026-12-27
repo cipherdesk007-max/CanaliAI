@@ -185,6 +185,7 @@ await MainActor.run {
     prova("parte tra un giro e l'altro, senza riscrivere la domanda", store.creati.count == quanti + 1 && testi(cucina.id).filter { $0 == "fai uno Short sul gelato" }.count == 1, (store.creati, testi(cucina.id).suffix(5)))
     chat.invia("ferma l'autopilota", store: store); store.autopilotRiposa = false
     prova("ferma l'autopilota", !store.autopilotRunning)
+    prova("e ferma anche il caricamento anticipato della finestrella", Finestrella.shared.fermati == 1, Finestrella.shared.fermati)
 
     // browser
     chat.invia("naviga su esempio.it", store: store); _ = await finche { AgentBrowser.shared.acting }

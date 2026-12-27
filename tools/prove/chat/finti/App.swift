@@ -93,6 +93,7 @@ final class TempoInPiu { init(_ s: String) {}; func fine() {} }
 enum FotoProfilo { static func fai(_ n: String, palette: Palette) -> Data? { Data("foto".utf8) } }
 enum BannerMaker { static func make(title: String, tagline: String, palette: Palette) -> Data? { Data("banner".utf8) } }
 enum YouTubeLinks { static func channel(_ c: String) -> URL { URL(string: "https://m.youtube.com/channel/\(c)")! } }
+@MainActor final class Finestrella { static let shared = Finestrella(); var fermati = 0; func fermaAnticipo() { fermati += 1 } }
 enum Sottofondo { static func autopilotaPartito(_ u: UUID?) {} }
 final class GoogleAuth {
     struct Tokens: Codable { var accessToken = "t"; var permessi: String? = nil; func ha(_ p: String) -> Bool { permessi?.contains(p) == true } }

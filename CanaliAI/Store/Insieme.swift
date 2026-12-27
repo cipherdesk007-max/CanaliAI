@@ -36,6 +36,7 @@ final class Insieme: ObservableObject {
     private var affidati: [UUID] = []               // preparati dall'autopilota: li finisce `raccogli`
     private var battito: Task<Void, Never>?
     private var ripreso: [String: Date] = [:]
+    private var confrontiPersi = Interruzioni()
     private var inProva = false
     private weak var store: AppStore?
 
@@ -329,16 +330,18 @@ final class Insieme: ObservableObject {
         confronto = "controlla l'atto \(a.n + 1) del Mac di «\(v.titolo)»"
         defer { confronto = nil }
         mostra()
-        let q = Atti.diProva(a), uscite = PrimoPiano.uscite
+        let q = Atti.diProva(a), uscite = PrimoPiano.uscite, fuori = PrimoPiano.fuori
         do {
             let (g, l) = try await apriGiro(v)
             g.dici("Controllo che il Mac disegni uguale: non chiudere l'app")
             let mio = try await g.fotogramma(a.da + q, atto: l.atti.first { $0.n == a.n }?.id ?? "")
             lavori.confrontato(SceltaAtto(id: v.id, n: a.n), await UnisciAtti.confronta(lavori.file(v, a.n), q, con: mio, solo: v.padrone == .mac))
+            confrontiPersi.riuscito()
         } catch {
             chiudiPagina()
             guard !(error is CancellationError), !Task.isCancelled, PrimoPiano.uscite != uscite else { throw error }
-            // l'app non era davanti: si riguarda quando la scheda grafica torna
+            // l'app non era davanti: si riguarda quando la scheda grafica torna. Se non torna mai e' un errore, non un giro infinito
+            do { try confrontiPersi.una(fuori: fuori) } catch { confrontiPersi.riuscito(); throw error }
         }
     }
 
