@@ -36,6 +36,7 @@ func provaSchema() async {
     for (f, da, porta, a) in [("L'Austria dichiarò guerra alla Serbia.", "Austria", "dichiarò guerra alla", "Serbia"), ("Così i blocchi formano una catena.", "blocchi", "formano", "catena"), ("Il server non può leggere il testo.", "server", "non può leggere", "testo"), ("I visitatori veri restano fuori.", "visitatori", nil, "restano fuori"), ("Poi il file sospetto viene chiuso in una zona isolata.", "file", "viene chiuso in", "zona isolata"), ("In ogni quadratino butta via i dettagli che l'occhio non nota.", nil, "butta via", "dettagli")] as [(String, String?, String?, String)] {
         let p = p1(f); ok("schema, chi fa che cosa: \(f)", p.azione == .fa && p.da == da && p.porta == porta && p.a == a, "\(p)")
     }
+    ok("schema: le maiuscole di fila sono un nome solo", p1("Il Domain Name System traduce i nomi in numeri.").nomi.contains("Domain Name System"), "\(p1("Il Domain Name System traduce i nomi in numeri."))")
     ok("schema: \"nessuno\" non diventa il contrario", !LettoreSchema("Quasi nessuno avrà un incidente nello stesso momento.").proposte().contains { $0.passo.azione != .mostra })
     ok("schema: un processo in tribunale non e' un processore", vero.scelti("Come funziona un processo in tribunale?").isEmpty && vero.scelti("Come funziona un processore?") == ["processore"])
 

@@ -124,7 +124,8 @@ struct LettoreSchema {
             let maiuscola = i > 0 && !chiude(i - 1, ".?!:") && grezze[i].first?.isUppercase == true
             let dopoNome = i > 0 && !chiude(i - 1) && nomi.contains { $0.a == i - 1 && $0.prep.isEmpty }     // "il bug resta nascosto": un verbo, non un nome
             if maiuscola || !dopoNome && verbi.contains(where: { $0.i == i - 1 && !chiude(i - 1) || $0.i == i + 1 && !chiude(i) }) || i == 0 && f.count > 1 && f[1] == "e" && buono(2) {
-                nomi.append(.init(da: i, a: i, prep: "", testo: testo(i, i), testa: f[i], h: i))
+                let z = maiuscole(i) { z in !occupata(z) && testo(i, z).count <= SchemaVideo.lettere }
+                nomi.append(.init(da: i, a: z, prep: "", testo: testo(i, z), testa: f[i], h: i))
             }
         }
         nomi.sort { $0.da < $1.da }
@@ -175,6 +176,9 @@ struct LettoreSchema {
         if Self.nude.contains(f[i]), j == i + 1, ["mano", "pezzi", "passo", "fila", "coda", "ordine", "pratica", "realta", "genere", "automatico", "fretta", "circolo", "totale", "media", "vigore"].contains(f[j]) { return nil }
         var k = j
         func sta(_ z: Int) -> Bool { testo(j, z).count <= SchemaVideo.lettere }
+        // "Domain Name System": le maiuscole di fila sono un nome solo
+        k = maiuscole(j, sta)
+        if k > j { return .init(da: i, a: k, prep: prep, testo: testo(j, k), testa: f[j], h: j) }
         if !chiude(j), f.indices.contains(j + 1) {
             if Self.base[f[j + 1]] == "di", case var z = j + 2, f.indices.contains(z), !chiude(j + 1) {
                 if Self.articoli.contains(f[z]) && f[j + 1] == "di" { z += 1 }
@@ -184,6 +188,12 @@ struct LettoreSchema {
         }
         guard sta(k) else { return nil }
         return .init(da: i, a: k, prep: prep, testo: testo(j, k), testa: f[j], h: j)
+    }
+    private func maiuscole(_ j: Int, _ sta: (Int) -> Bool) -> Int {
+        func alta(_ i: Int) -> Bool { grezze[i].first?.isUppercase == true }
+        var k = j
+        if alta(j) { while f.indices.contains(k + 1), !chiude(k), alta(k + 1), sta(k + 1) { k += 1 } }
+        return k
     }
     /// "messaggio segreto" si', "messaggio arrivano" no.
     private func concorda(_ n: String, _ a: String) -> Bool {
