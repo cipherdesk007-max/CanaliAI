@@ -218,7 +218,7 @@ final class ProvaTelefono: XCTestCase {
             try T.semina("00000000-0000-4000-8000-0000000000D5", titolo: "Prova dei tasti", look: "neon", frasi: [("Le api ballano.", "Le api")])
             try T.avviaChat()       // la prima volta nasce la conversazione del canale, la seconda si apre quella
             try T.avvia(T.semplice + ["-chatAperta", Copione.canale])
-            func dico(_ s: String, _ aspetto: String) throws {
+            @MainActor func dico(_ s: String, _ aspetto: String) throws {
                 try scrivi(s, controlla: false)
                 guard T.aspetta(25, { T.risposte().last?.contains(aspetto) == true }) else { throw Guasto("dopo \"\(s)\" non arriva \"\(aspetto)\": \(T.risposte().last ?? "nessuna")") }
             }
