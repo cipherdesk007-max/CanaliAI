@@ -52,6 +52,8 @@ struct Giro: Sendable {
         var creati: [String: SoggettoCreato]? = nil, creatiVisti: Bool? = nil
         /// Le foto gia' viste e scartate con "Rifallo" (pagina dell'archivio).
         var scartate: [String]? = nil
+        /// Le frasi riscritte dalla persona sulla scheda: "Rifallo meglio" non le tocca. `passo` = quanto deve andare svelta la voce (nil = normale).
+        var mie: [String]? = nil, passo: Double? = nil
         /// Soggetto scolpito -> che cosa ci vede l'AI che guarda le immagini, senza sapere che cosa doveva essere. "si" in testa = lo riconosce.
         var creatiGuardati: [String: String]? = nil
         /// La figura dove si vede intero, per farla guardare.

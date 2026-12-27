@@ -32,6 +32,7 @@ struct SchedaGiroSection: View {
             }
         }
         .disabled(store.working || lavoro?.scena == nil)
+        MiglioraSection(projectId: projectId, prima: prima) { leggi(); dopo() }.disabled(store.working || lavoro?.scena == nil)
         Section {
             if let a = schede.lavoro[projectId] { HStack { ProgressView(); Text(a).font(.footnote) } }
             if let a = schede.avviso[projectId] { Label(a, systemImage: "exclamationmark.triangle").font(.footnote).foregroundStyle(.orange) }

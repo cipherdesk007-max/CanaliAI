@@ -25,7 +25,7 @@ extension ChatStore {
     }
     /// Detto mentre l'AI naviga: riguarda l'app, non la pagina aperta.
     static func perLApp(_ testo: String) -> Bool {
-        if ComandoYouTube.leggi(testo) != nil || OrdineChiaro.rifai(testo) || ImmagineDalWeb.ordine(testo).si { return true }
+        if ComandoYouTube.leggi(testo) != nil || OrdineChiaro.rifai(testo) || OrdineMigliora.leggi(testo) != nil || ImmagineDalWeb.ordine(testo).si { return true }
         switch ComandoPiano.leggi(testo) { case .proponi?, .mostra?, .oggi?, .decide?, .detta?, .fissa?, .sposta?, .serie?, .rubrica?, .quota?: return true; default: return false }
     }
     /// Un canale nominato davvero nella frase, diverso da quello della conversazione.
@@ -144,6 +144,10 @@ extension ChatStore {
             post((v.isEmpty ? "Non ho capito quale video rifare" : "Ce n'e' piu' di uno") + ". Scrivi \"rifai il video su …\" con le parole del titolo; per cambiarne il testo aprilo nella scheda Video.\n" + (v.isEmpty ? tutti : v).prefix(4).map { "• \($0.youtubeTitle)" }.joined(separator: "\n"))
             return
         }
+        rigira(p, store)
+    }
+    /// Lo stesso copione, girato di nuovo.
+    func rigira(_ p: VideoProject, _ store: AppStore) {
         guard p.youtubeVideoId == nil else { post("\"\(p.youtubeTitle)\" e' gia' su YouTube, e li' un video non si puo' sostituire. Se ne vuoi uno nuovo sullo stesso tema scrivi \"fai un video su \(p.topic)\".", projectId: p.id); return }
         guard p.status != .rendering, p.status != .uploading else { post("Ci sto gia' lavorando: \"\(p.youtubeTitle)\".", projectId: p.id); return }
         g.domande.togli(video: p.id)

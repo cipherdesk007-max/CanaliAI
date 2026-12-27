@@ -45,7 +45,7 @@ extension AppStore {
         let c = UITextChecker()
         return Set(w.filter { c.rangeOfMisspelledWord(in: $0, range: NSRange(location: 0, length: ($0 as NSString).length), startingAt: 0, wrap: false, language: it).location != NSNotFound })
     }
-    private var pagina: @Sendable () async throws -> any PaginaScena {
+    var pagina: @Sendable () async throws -> any PaginaScena {
         { [weak self] in await MainActor.run { PaginaWebKit(scritta: "Faccio le immagini 3D: non chiudere l'app") { self?.previewFrame = $0 } } }
     }
 
@@ -207,7 +207,7 @@ extension AppStore {
     }
 
     /// Quello che serve al resto dell'app (Editor, sottotitoli, lingue, originalita'): una scena per frase, titolo e descrizione dai fatti.
-    private func applica(_ l: Giro.Lavoro, a p: inout VideoProject) {
+    func applica(_ l: Giro.Lavoro, a p: inout VideoProject) {
         guard let s = l.scena else { return }
         let vecchi = p.shots, stili: [ShotStyle] = [.reveal, .turntable, .flythrough]
         p.shots = s.frasi.enumerated().map { i, f in
@@ -325,6 +325,7 @@ extension AppStore {
             var dubbi = l.dubbi ?? [:]
             if !tuo, !Giro.dice(testo).isEmpty { dubbi[frase] = "l'hai scritta tu: controlla che sia vera" } else { dubbi[frase] = nil }
             l.dubbi = dubbi
+            l.mie = Array(Set(l.mie ?? []).union([frase])).sorted()
             SchedeGiro.shared.avviso[id] = note.isEmpty ? nil : note.joined(separator: " ")
             await nuovaScena(id, c, l)
         }
@@ -358,7 +359,9 @@ extension AppStore {
     private func voceGiro(_ p: VideoProject, _ canale: Channel, _ c: CartellaGiro, _ s: Scena) async throws -> CartellaGiro.Voce {
         var q = narrationRequest(p, channel: canale)
         q.lines = s.frasi.map(\.detto)
-        let k = CartellaGiro.impronta(Data(q.lines.joined(separator: "\n").utf8), Data([q.voiceId, q.language, "\(q.music)", "\(q.seed)", q.look ?? "", q.mood ?? ""].joined(separator: "|").utf8))
+        let passo = c.lavoro?.passo      // "rifallo piu' veloce" (Agents/Giro/Miglioria.swift)
+        if let x = passo { q.svelta = x }
+        let k = CartellaGiro.impronta(Data(q.lines.joined(separator: "\n").utf8), Data([q.voiceId, q.language, "\(q.music)", "\(q.seed)", q.look ?? "", (q.mood ?? "") + (passo.map { "|\($0)" } ?? "")].joined(separator: "|").utf8))
         if let v = c.voce(k) { return v }
         if VoiceEngine.isNatural(canale.voiceIdentifier), !VoiceModelStore.isReady {
             let prima = busy
@@ -369,7 +372,7 @@ extension AppStore {
         c.togli("voce.json")
         var n = try await VoiceEngine().buildNarration(q, to: c.file("voce.caf"))
         if let x = TempiScena.svelta(n.shotDurations.reduce(0, +)) {
-            q.svelta = x
+            q.svelta *= x
             log("Voce", String(format: "dura %.0f secondi: la rifaccio %@", n.shotDurations.reduce(0, +), x > 1 ? "un po' piu' svelta" : "un po' piu' distesa"))
             n = try await VoiceEngine().buildNarration(q, to: c.file("voce.caf"))
         }

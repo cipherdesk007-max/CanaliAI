@@ -45,6 +45,8 @@ final class ChatStore: ObservableObject {
     @Published var fermando = false
     /// L'ultimo video che hai fatto rifare.
     var rifacendo: UUID?
+    /// Ho chiesto "che cosa non ti piace?" di questo video: la prossima frase e' la risposta (ChatMigliora.swift).
+    var chiestoDiMigliorare: (video: UUID, messaggio: UUID)?
     var lavoro: Task<Void, Never>?
     var caricamenti: [UUID: Task<String?, Never>] = [:]
     /// Il video che sta caricando il messaggio in corso (non un tasto): fermando la risposta si ferma lui.
@@ -147,6 +149,8 @@ final class ChatStore: ObservableObject {
             if r.testo.isEmpty { return }
             text = r.testo
         }
+        // "rifallo meglio", "rifai l'ultimo video ma piu' veloce": riparte da quel video (ChatMigliora.swift)
+        if urls.isEmpty, await rifalloMeglio(text, vista: vista, store: store) { return }
         // 2. rifare un video, canale nuovo, copertine e lingue
         if await LavoriStore.shared.prendi(text, vista: vista, store: store) { return }
         if urls.isEmpty, Raffica.leggi(text) != nil { await perform(.init(name: Self.azioneRaffica), store: store, said: text); return }
