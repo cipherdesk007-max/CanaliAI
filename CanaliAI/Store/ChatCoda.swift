@@ -76,11 +76,11 @@ extension ChatStore {
 
     /// Lo stato dell'app per il modello: nella chat di un canale solo quel canale, con quello che ha gia' imparato.
     func statoPerIlModello(_ store: AppStore) -> String {
-        guard let c = ContestoChat.conversazione.flatMap({ store.channel($0) }) else { return store.chatState() + "\n" + Studio.vivo.indice() }
+        guard let c = ContestoChat.conversazione.flatMap({ store.channel($0) }) else { return store.chatState() + "\n" + DoveVive.adesso() + "\n" + Studio.vivo.indice() }
         var s = store.chatState(solo: c.id)
         s += "\nQuesta e' la conversazione del canale \"\(c.title)\": quello che chiede l'utente vale per questo canale. Parla di: \(c.niche.prefix(160)). Tono: \(c.tone.prefix(80))."
         if !c.lessons.isEmpty { s += "\nHai imparato: " + c.lessons.suffix(4).map { "- \($0.prefix(140))" }.joined(separator: " ") }
-        return s + "\n" + Studio.vivo.indice()
+        return s + "\n" + DoveVive.adesso() + "\n" + Studio.vivo.indice()
     }
 
     /// La risposta a "stato", senza modello.

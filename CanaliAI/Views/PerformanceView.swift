@@ -49,20 +49,23 @@ struct PerformanceView: View {
                     .font(.caption).foregroundStyle(.secondary)
                 Picker("Scelta", selection: $scelta) {
                     Text("Automatica (consigliata)").tag("")
-                    Text("9B: il piu' grande").tag(ModelTier.q9b.rawValue)
-                    Text("4B: via di mezzo").tag(ModelTier.q4b.rawValue)
+                    Text("9B: piu' grande, meno provato").tag(ModelTier.q9b.rawValue)
+                    Text("4B: consigliato per i video").tag(ModelTier.q4b.rawValue)
                     Text("2B: piu' veloce").tag(ModelTier.q2b.rawValue)
+                }
+                if scelta == ModelTier.q9b.rawValue || !BigModel.scaricato(.q4b) {
+                    Label(BigModel.scaricato(.q4b) ? "Per i video e' consigliato il 4B: scegli Automatica." : "Per i video e' consigliato il 4B: scaricalo qui sotto, poi scegli Automatica.", systemImage: "lightbulb").font(.caption).foregroundStyle(.orange)
                 }
                 if Livelli.sulTelefono.contains(where: { $0 != .q2b }), let b = Livelli.inPausa {
                     Label("I modelli grandi sono in pausa: \(b).", systemImage: "exclamationmark.triangle").font(.caption).foregroundStyle(.orange)
                     Button("Riprova i modelli grandi") { Livelli.riprovaGrandi() }
                 }
             } header: { Text("Modello") } footer: {
-                Text("In automatico uso il piu' grande che entra davvero nella memoria: scrive copioni e idee. Se c'e' molto da tradurre, quella parte la fa il 2B. I modelli grandi capiscono e scrivono meglio, ma sono piu' lenti e scaldano di piu'. Se l'app si chiude mentre ne usa uno, alla riapertura torna da sola al 2B.\n\nIl Mac sa addestrare solo il 2B: con un altro modello non addestra, e lo dice. Se vuoi che l'AI impari dai tuoi video, scegli 2B qui sopra.")
+                Text("In automatico uso il 4B: i video sono provati con lui. Se non c'e' uso il 9B, se la memoria non basta il 2B. Se c'e' molto da tradurre, quella parte la fa il 2B. I modelli grandi capiscono e scrivono meglio, ma sono piu' lenti e scaldano di piu'. Se l'app si chiude mentre ne usa uno, alla riapertura torna da sola al 2B.\n\nIl Mac sa addestrare solo il 2B: con un altro modello non addestra, e lo dice. Se vuoi che l'AI impari dai tuoi video, scegli 2B qui sopra.")
             }
 
-            ScaricaGrande(.q9b, nota: "Ternary Bonsai 2 di Prism ML: Qwen3.5 9B compresso. Occupa in memoria quasi come il 4B. E' la prima scelta se ci sta.")
-            ScaricaGrande(.q4b, nota: "Qwen3.5 4B: serve solo se il 9B non ci sta o non ti convince. Il 2B resta comunque sul telefono, per le foto e come riserva.")
+            ScaricaGrande(.q4b, nota: "Qwen3.5 4B: quello con cui sono provati i video. Il 2B resta comunque sul telefono, per le foto e come riserva.")
+            ScaricaGrande(.q9b, nota: "Ternary Bonsai 2 di Prism ML: Qwen3.5 9B compresso. Facoltativo: i controlli dei video non sono provati con lui. Quando il 4B e' pronto puoi eliminarlo.")
 
             Section {
                 Picker("Modo", selection: $modo) { ForEach(ModoPrestazioni.allCases, id: \.self) { Text($0.nome).tag($0) } }

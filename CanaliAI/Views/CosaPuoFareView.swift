@@ -65,6 +65,11 @@ struct CosaPuoFareView: View {
                 Picker("Chi lavora", selection: $mac.modo) { ForEach(MacStudio.Modo.allCases) { Text($0.label).tag($0) } }
             } header: { Text("Mac") } footer: { Text("Facoltativo, solo col cavo.") }
             Section {
+                NavigationLink { RegoleView() } label: { Label("Le tue regole e i tuoi divieti", systemImage: "list.bullet.rectangle") }
+            } header: { Text("Decidi tu") } footer: {
+                Text("Scrivi, cambia o togli quello che vuoi, per tutti i canali o per uno solo. Vale anche dirlo in chat: \"non parlare mai di politica\".")
+            }
+            Section {
                 ForEach(NoVero.allCases) { n in
                     DisclosureGroup(n.nome) { Text(n.vicino).font(.caption).foregroundStyle(.secondary) }
                 }

@@ -56,12 +56,12 @@ prova(scegli(1.3, disco: [.q2b], caricato: .q2b) == .q2b && scegli(1.3, disco: [
 // tre modelli
 let tutti: Set<ModelTier> = [.q2b, .q4b, .q9b]
 let stretto = Double(b9.comodo + BudgetMemoria.calcola(.q4b, regime: auto, adattatore: 0).comodo) / 2 / Double(GB)
-prova(scegli(5, disco: tutti) == .q9b, "molta memoria: 9B")
+prova(scegli(5, disco: tutti) == .q4b, "molta memoria: il 4B, provato coi video, prima del 9B")
 prova(scegli(stretto, disco: tutti) == .q4b, "il 9B non ci sta: 4B")
 prova(scegli(2.5, disco: tutti) == .q2b, "nessuno dei grandi: 2B")
 prova(scegli(5, disco: tutti, mano: .q4b) == .q4b && scegli(5, disco: tutti, mano: .q9b) == .q9b, "a mano fra i grandi")
 prova(scegli(3.0, disco: tutti, mano: .q9b) == .q2b, "9B a mano ma non ci sta: 2B, non il 4B")
-prova(scegli(5, disco: tutti, caricato: .q4b) == .q4b, "quello in memoria non si cambia")
+prova(scegli(5, disco: tutti, caricato: .q9b) == .q9b, "quello in memoria non si cambia")
 prova(scegli(5, disco: tutti, blocco: "x") == .q2b, "bloccati tutti i grandi")
 prova(scegli(5, disco: [.q2b, .q9b], mano: .q4b) == .q9b, "scelto uno non scaricato: il migliore che c'e'")
 prova(scegli(5, disco: [.q2b, .q9b], regime: caldo) == .q9b, "caldo: resta il 9B")
@@ -107,7 +107,7 @@ prova(leggi(["[1]", " dice di si'"]) == ("[1] dice di si'", false), "fonte all'i
 // quale modello dire al Mac: addestra solo se sa addestrare proprio quello
 func abituale(_ disco: Set<ModelTier>, mano: ModelTier? = nil, nostro: ModelTier? = nil, bloccato: Bool = false) -> ModelTier { SceltaModello.abituale(sulTelefono: disco, aMano: mano, nostro: nostro, bloccato: bloccato) }
 prova(abituale([.q2b, .q4b]) == .q4b, "al Mac: scrive il 4B")
-prova(abituale([.q2b, .q4b, .q9b]) == .q9b, "al Mac: col 9B dice 9B, non un modello che non usa")
+prova(abituale([.q2b, .q4b, .q9b]) == .q4b && abituale([.q2b, .q9b]) == .q9b, "al Mac: dice il modello che usa davvero")
 prova(abituale([.q2b, .q4b], mano: .q2b) == .q2b, "al Mac: scelto il 2B")
 prova(abituale([.q2b, .q4b], bloccato: true) == .q2b && abituale([.q2b]) == .q2b, "al Mac: solo il 2B")
 prova(abituale([.q2b, .q4b, .q9b], nostro: .q4b) == .q4b && abituale([.q2b, .q4b], nostro: .q4b, bloccato: true) == .q2b, "al Mac: il modello nostro")

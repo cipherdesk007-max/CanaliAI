@@ -9,8 +9,8 @@ import Foundation
 enum ModelTier: String, Codable, CaseIterable, Sendable {
     case q2b = "2B", q4b = "4B", q9b = "9B"
 
-    /// Quelli da provare per primi, dal migliore.
-    static let grandi: [ModelTier] = [.q9b, .q4b]
+    /// Quelli da provare per primi. Il 4B viene prima del 9B: metodo, porta delle fonti e controlli sono provati col 4B, che pesa e scalda meno.
+    static let grandi: [ModelTier] = [.q4b, .q9b]
 
     private func scegli<T>(_ due: T, _ quattro: T, _ nove: T) -> T {
         switch self { case .q2b: return due; case .q4b: return quattro; case .q9b: return nove }
