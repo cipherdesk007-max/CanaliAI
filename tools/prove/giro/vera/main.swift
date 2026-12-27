@@ -6,7 +6,9 @@ import Foundation
 // WEB=1: anche Treccani, NASA ed Europe PMC, come nell'app (CandidatiWeb). Il motore di ricerca qui e' finto e risponde 202, cioe' "no", come faceva davvero dalla macchina delle prove. en.wikipedia si chiama una volta: se dice 429 non si riprova.
 // uso: HOME=cartella-vuota vera catalogo.json domande.txt cartella porta [numero]     porta 0 = solo le fonti. In fondo scrive cartella/copioni.md, coi copioni cosi' come escono.
 setvbuf(stdout, nil, _IONBF, 0)
-let A = CommandLine.arguments, catalogo = try JSONDecoder().decode(Catalogo.self, from: Data(contentsOf: URL(fileURLWithPath: A[1])))
+// CREATI=a.json,b.json = soggetti creati apposta (li scrive fotografa): il giro li trova nel catalogo, come nell'app.
+let A = CommandLine.arguments, creati = Dictionary(uniqueKeysWithValues: try (ProcessInfo.processInfo.environment["CREATI"] ?? "").split(separator: ",").map { try JSONDecoder().decode(SoggettoCreato.self, from: Data(contentsOf: URL(fileURLWithPath: String($0)))) }.map { ($0.chiave, $0) })
+let catalogo = try JSONDecoder().decode(Catalogo.self, from: Data(contentsOf: URL(fileURLWithPath: A[1]))).con(creati)
 /// .json = fonti gia' pronte ([{"domanda", "fonti": [[titolo, testo, url]]}]): per provare il giro senza rete.
 struct Pronta: Codable { var domanda: String, fonti: [[String]] }
 let pronte = A[2].hasSuffix(".json") ? try JSONDecoder().decode([Pronta].self, from: Data(contentsOf: URL(fileURLWithPath: A[2]))) : []
@@ -106,6 +108,7 @@ for (i, q) in domande.enumerated() where A.count < 6 || Int(A[5]) == i + 1 {
     }
     if porta == "0" { print("== \(i + 1). \(q)"); let r = Risposta(q); print("   risponde: " + (r.migliori(libreria).first.map { "(\(libreria[$0.i].title)) \(libreria[$0.i].text) [\(String(format: "%.2f", $0.voto))]" } ?? "nessuna")); if let p = Porta.premessa(q) { let t = scelti; print("   porta, senza modello: " + (Porta.esiste(p, t) || Porta.scontata(p, t) ? "passa" : "la guarda il modello")) }; for (k, f) in scelti.enumerated() { print("[\(k + 1)] (\(f.title)) \(f.text)") }; continue }
     var inizio = dir.lavoro ?? Giro.Lavoro(id: "vera-\(i + 1)", seme: 7 + i, domanda: q, fonti: scelti.map { .init(titolo: $0.title, testo: $0.text, url: $0.url) })
+    if !creati.isEmpty { inizio.creati = creati }
     if ProcessInfo.processInfo.environment["AVANTI"] == "1" { inizio.forzata = true }      // come "Vai avanti lo stesso"
     let partenza = inizio
     let g = Giro(catalogo: catalogo, controllo: ControlloScena(catalogo: catalogo), chiedi: { a, s, p, c in

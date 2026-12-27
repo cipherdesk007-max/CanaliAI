@@ -38,14 +38,15 @@ extension AppStore {
     }
 
     /// Quelli che c'erano piu' quelli nuovi. Vuoto = non ci sono riuscito.
-    func creaSoggetti(_ domanda: String, creati: [String: SoggettoCreato], fonti: [String], team: AgentTeam) async throws -> [String: SoggettoCreato] {
-        guard let cat = Self.catalogoGiro, let g = giro(team) else { return creati }
+    func creaSoggetti(_ domanda: String, creati: [String: SoggettoCreato], fonti: [String], team: AgentTeam) async throws -> (creati: [String: SoggettoCreato], perche: String?) {
+        guard let cat = Self.catalogoGiro, let g = giro(team) else { return (creati, nil) }
         log("Scultore", "vedo se manca un soggetto e lo creo")
         let F = fotoCreata(), libreria = libreriaCreati
         let C = Creatore(catalogo: cat.con(creati), chiedi: g.chiedi, foto: { await F.crea($0, parti: $1) }, libreria: libreria, log: { [weak self] t in await MainActor.run { self?.log("Scultore", t) } })
         let e = try await C.crea(domanda, fonti: fonti)
         for n in e.note { log("Scultore", n) }
-        return creati.merging(e.creati) { a, _ in a }
+        if !e.falliti.isEmpty { log("Scultore", "non sono riuscito a creare: \(e.falliti.joined(separator: ", ")). Il video si fa con quello che ho") }
+        return (creati.merging(e.creati) { a, _ in a }, e.perche)
     }
 
     /// Un soggetto creato puo' venire irriconoscibile, scolpito o da foto: finita la figura, il modello che guarda le immagini dice che cosa ci vede, senza sapere che cosa doveva essere. Informa, non boccia: decide la persona.
@@ -54,9 +55,11 @@ extension AppStore {
         var no: [String] = []
         for s in l.creatiUsati where s.foto?.propria != true && l.creatiGuardati?[s.chiave] == nil {
             guard let f = l.figura(di: s.chiave), c.c_e(f + ".jpg"), let r = try? await MLXEngine.shared.look(images: [c.file(f + ".jpg")], prompt: FotoCreata.domandaCieca, maxTokens: 12) else { continue }
-            let e = FotoCreata.riconosciuto(r, s)
+            var e = FotoCreata.riconosciuto(r, s)
+            // in italiano sbaglia piu' spesso: prima di dare un avviso si chiede anche in inglese
+            if !e.ok, let nome = s.foto?.inglese, let q = try? await MLXEngine.shared.look(images: [c.file(f + ".jpg")], prompt: FotoCreata.domandaCiecaInglese, maxTokens: 12), FotoCreata.inglese(q, nome) { e = (true, s.nome) }
             l.creatiGuardati = (l.creatiGuardati ?? [:]).merging([s.chiave: (e.ok ? "si: " : "no: ") + e.nome.lowercased()]) { $1 }
-            if !e.ok { no.append("\(s.nome) (l'AI ci vede: \(e.nome.lowercased()); prova Rifallo, \(s.via == .foto ? "Scolpiscilo" : "Usa una foto libera"))") }
+            if !e.ok { no.append("\(s.nome) (l'AI ci vede: \(e.nome.lowercased()); prova Rifallo, con un'altra foto libera)") }
         }
         try? c.salva(l)
         if !no.isEmpty { SchedeGiro.shared.avviso[id] = "Forse non si riconosce: \(no.joined(separator: ", ")). Oppure usa una foto tua." }

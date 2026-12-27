@@ -206,6 +206,12 @@ enum Scultura {
     static func radice(_ s: String) -> String { let w = piatto(s).split(separator: " ").first.map(String.init) ?? ""; return String(w.prefix(max(2, w.count - 1)).prefix(6)) }
     private static let speciali = ["telaio", "manubrio", "pedali", "corde", "gamba", "lancetta"]
     private static let tutteLeForme = Set(forme + speciali)
+    /// Per i dati che arrivano da un file: solo parole degli elenchi, come nella pagina.
+    static func inElenco(_ r: RigaScultura) -> Bool {
+        tutteLeForme.contains(r.forma) && colori.contains(r.colore) && materiali.contains(r.mat) && dove.contains(r.dove) && (r.motivo.map(motivi.contains) ?? true)
+            && (r.verso ?? []).count <= 2 && (r.verso ?? []).allSatisfy(dove.contains) && (r.s ?? []).count <= 9 && (r.s ?? []).allSatisfy { $0 > 0 && $0 <= 100 } && r.nome.count <= 40
+            && r.id.range(of: "^[a-z][a-z0-9_]{0,39}$", options: .regularExpression) != nil
+    }
     private static let simili: [String: String] = ["sfera": "palla", "ovale": "uovo", "ellissoide": "uovo", "cubo": "scatola", "box": "scatola", "parallelepipedo": "scatola", "lastra": "scatola", "asta": "cilindro", "barra": "cilindro", "colonna": "cilindro", "cerchio": "disco", "corda": "filo", "cavo": "filo", "antenna": "filo", "gambe": "gamba", "ruote": "ruota", "ali": "ala", "pinne": "pinna", "zampe": "zampa", "corna": "corno", "foglie": "foglia", "lancette": "lancetta", "semisfera": "cupola", "spirale": "molla", "tubi": "tubo", "vela": "pinna", "elica": "ingranaggio"]
     private static let tinte: [String: String] = ["oro": "giallo", "dorato": "giallo", "argento": "grigio", "bronzo": "marrone", "ottone": "giallo", "rame": "arancio", "trasparente": "bianco", "crema": "beige", "avorio": "beige", "azzurro": "blu", "celeste": "blu", "viola": "blu", "porpora": "rosso"]
     private static let stoffe: [String: String] = ["acciaio": "metallo", "ferro": "metallo", "ottone": "metallo", "oro": "metallo", "argento": "metallo", "piume": "pelo", "peli": "pelo", "pelliccia": "pelo", "squame": "pelle", "chitina": "pelle", "carne": "pelle", "cuoio": "pelle", "marmo": "pietra", "cemento": "pietra", "mattoni": "pietra", "osso": "ossa", "avorio": "ossa", "tessuto": "stoffa", "vernice": "plastica", "cristallo": "vetro"]
@@ -213,8 +219,9 @@ enum Scultura {
     /// Dal testo del modello alle righe. Una riga che non si capisce si salta e resta una nota; le parole vicine a una dell'elenco valgono quella.
     static func leggi(_ raw: String, note: inout [String]) -> [RigaScultura] {
         var out: [RigaScultura] = []
-        for l in raw.split(separator: "\n") {
-            let c = l.split(separator: "|", omittingEmptySubsequences: false).map { $0.trimmingCharacters(in: CharacterSet(charactersIn: " *\t")) }
+        // un modello che si incanta scrive all'infinito: contano le prime righe, e di una riga i primi caratteri
+        for l in raw.prefix(20_000).split(separator: "\n").prefix(80) {
+            let c = l.prefix(300).split(separator: "|", omittingEmptySubsequences: false).map { $0.trimmingCharacters(in: CharacterSet(charactersIn: " *\t")) }
             guard c.count >= 4 else { continue }
             guard out.count < maxRighe else { note.append("troppe righe: tolte le ultime"); break }
             let nome = String(c[0].lowercased().replacingOccurrences(of: #"^[\d.)\-\s]+"#, with: "", options: .regularExpression).prefix(40)), ident = id(nome)
