@@ -402,7 +402,8 @@ final class ProvaTelefono: XCTestCase {
             guard T.testo("Bozza").waitForExistence(timeout: 10) else { throw Guasto("nell'elenco non risulta Bozza") }
             T.foto("60-riaperta")
             try T.tocca(T.testo(titolo, inizio: true), "il progetto")
-            let b = try T.scorri(T.pulsante("Fallo"))
+            let b = T.pulsante("Fallo")
+            guard b.waitForExistence(timeout: 15) else { throw Guasto("non c'e' Fallo") }
             guard b.isEnabled else { throw Guasto("Fallo resta spento") }
             T.foto("61-pronta-da-rifare")
             return "torna Bozza e si puo' rifare"
@@ -417,10 +418,10 @@ final class ProvaTelefono: XCTestCase {
         T.passo("Short spiegato: scheda") {
             if T.documenti() == nil { try T.avvia(T.semplice); RunLoop.current.run(until: Date().addingTimeInterval(20)) }   // prova corta: il primo avvio dopo l'installazione e' lento
             try T.avviaChat()
-            let prima = Set(T.progetti().compactMap { $0["id"] as? String }), da = T.registro().count
+            let prima = Set(T.progetti().compactMap { $0["id"] as? String }), da = T.registro().count, gia = T.risposte().count      // quelle del video di prima non contano
             // dopo "Invia" si guardano solo i file: se l'app fosse impegnata XCTest interromperebbe la prova senza dire perche' (lo dice tools/telefono/sonda.sh)
             try scrivi("Fai un video con questo testo: " + testo, controlla: false)
-            T.aspetta(min(200, T.resta), ogni: 1) { T.risposte().last?.contains("Fallo") == true || T.risposte().last?.contains("Non ho fatto il video") == true }
+            T.aspetta(min(200, T.resta), ogni: 1) { T.risposte().dropFirst(gia).contains { $0.contains("Fallo") || $0.contains("Non ho fatto il video") } }
             T.foto("60-spiegato-chat")
             guard let p = T.progetti().first(where: { !prima.contains($0["id"] as? String ?? "") }), let i = p["id"] as? String else { throw Guasto("nessun progetto nuovo; ultima risposta: \(T.risposte().last ?? "nessuna")") }
             id = i
@@ -433,8 +434,9 @@ final class ProvaTelefono: XCTestCase {
             try T.avvia(T.semplice)      // la tastiera aperta copre le schede in basso; e cosi' si prova anche che la scheda del video resta
             try T.apri("Video")
             try T.tocca(T.testo(String(titolo.prefix(24)), inizio: true), "il progetto \(titolo)")
-            guard T.pulsante("Altro").waitForExistence(timeout: 15) else { T.foto("61-non-aperto"); throw Guasto("il video non si apre; si legge: \(T.app.staticTexts.allElementsBoundByIndex.prefix(12).map(\.label).joined(separator: " / "))") }
-            let b = try T.scorri(T.pulsante("Fallo"))
+            guard T.pulsante("Fallo").waitForExistence(timeout: 15) else { T.foto("61-non-aperto"); throw Guasto("il video non si apre; si legge: \(T.app.staticTexts.allElementsBoundByIndex.prefix(12).map(\.label).joined(separator: " / "))") }
+            let b = T.pulsante("Fallo")
+            guard b.waitForExistence(timeout: 15) else { throw Guasto("non c'e' Fallo") }
             T.foto("61-spiegato-scheda")
             let da = T.registro().count, t = Date()
             b.tap()
@@ -463,9 +465,9 @@ final class ProvaTelefono: XCTestCase {
         T.passo("Schema: scheda") {
             if T.documenti() == nil { try T.avvia(T.semplice); RunLoop.current.run(until: Date().addingTimeInterval(20)) }
             try T.avviaChat()
-            let prima = Set(T.progetti().compactMap { $0["id"] as? String }), da = T.registro().count
+            let prima = Set(T.progetti().compactMap { $0["id"] as? String }), da = T.registro().count, gia = T.risposte().count      // quelle del video di prima non contano
             try scrivi("Fai un video con questo testo: " + testo, controlla: false)
-            T.aspetta(min(200, T.resta), ogni: 1) { T.risposte().last?.contains("Fallo") == true || T.risposte().last?.contains("Non ho fatto il video") == true }
+            T.aspetta(min(200, T.resta), ogni: 1) { T.risposte().dropFirst(gia).contains { $0.contains("Fallo") || $0.contains("Non ho fatto il video") } }
             T.foto("70-schema-chat")
             guard let p = T.progetti().first(where: { !prima.contains($0["id"] as? String ?? "") }), let i = p["id"] as? String else { throw Guasto("nessun progetto nuovo; ultima risposta: \(T.risposte().last ?? "nessuna")") }
             id = i
@@ -479,7 +481,7 @@ final class ProvaTelefono: XCTestCase {
             try T.avvia(T.semplice)
             try T.apri("Video")
             try T.tocca(T.testo(String(titolo.prefix(24)), inizio: true), "il progetto \(titolo)")
-            guard T.pulsante("Altro").waitForExistence(timeout: 15) else { throw Guasto("il video non si apre") }
+            guard T.pulsante("Fallo").waitForExistence(timeout: 15) else { throw Guasto("il video non si apre") }
             try T.scorri(T.pulsante("Altro")).tap()
             try T.scorri(T.pulsante("Rifallo")).tap()
             try T.scorri(T.pulsante("Rifallo meglio")).tap()
