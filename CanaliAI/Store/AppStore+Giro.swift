@@ -87,9 +87,10 @@ extension AppStore {
         team.memory.library = libreria
         let manca = cat.adatti(p.topic).isEmpty && cat.adatti(Set(scelti.map(\.title)).joined(separator: " ")).isEmpty
         if manca || Creatore.piuCose(p.topic) {
-            creati = try await creaSoggetti(p.topic, creati: creati, fonti: scelti.map(\.text), team: team)
+            let e = try await creaSoggetti(p.topic, creati: creati, fonti: scelti.map(\.text), team: team)
+            creati = e.creati
             cat = fisso.con(creati)
-            if manca, creati.isEmpty { fuoriCatalogo(&p, Creatore.nonRiuscito(cat.nonSo(Creatore.nominata(p.topic) ?? Grounding.keywords(p.topic).first ?? p.topic))); return false }
+            if manca, creati.isEmpty { fuoriCatalogo(&p, Creatore.nonRiuscito(cat.nonSo(Creatore.nominata(p.topic) ?? Grounding.keywords(p.topic).first ?? p.topic), perche: e.perche)); return false }
         }
         // un lavoro sulla stessa domanda rimasto a meta' (app chiusa): si riprende da li'
         let tema = p.topic
@@ -107,8 +108,9 @@ extension AppStore {
             var l: Giro.Lavoro
             do { l = try await g.scrivi(inizio) { try cartella.salva($0) } } catch ErroreGiro.nonSo(let perche) {
                 // un soggetto pronto sembrava andare bene e invece non c'entra: si crea quello giusto e si riprende da dove si era
-                let nuovi = try await creaSoggetti(p.topic, creati: creati, fonti: scelti.map(\.text), team: team)
-                guard nuovi.count > creati.count, let h = giro(team, creati: nuovi, regole: g.regole) else { throw ErroreGiro.nonSo(Creatore.nonRiuscito(perche)) }
+                let e = try await creaSoggetti(p.topic, creati: creati, fonti: scelti.map(\.text), team: team)
+                let nuovi = e.creati
+                guard nuovi.count > creati.count, let h = giro(team, creati: nuovi, regole: g.regole) else { throw ErroreGiro.nonSo(Creatore.nonRiuscito(perche, perche: e.perche)) }
                 var ripresa = cartella.lavoro ?? inizio
                 ripresa.creati = nuovi; g = h; cat = fisso.con(nuovi)
                 l = try await g.scrivi(ripresa) { try cartella.salva($0) }
@@ -158,8 +160,9 @@ extension AppStore {
                     if !creati.isEmpty { inizio.creati = creati }
                     do { l = try await g.scrivi(inizio) { try cartella.salva($0) } } catch ErroreGiro.nonSo(let perche) {
                         // manca il soggetto: si crea, come per gli Short scritti dall'AI, e si riparte dalle stesse frasi
-                        let nuovi = try await creaSoggetti(nome, creati: creati, fonti: frasi, team: team)
-                        guard nuovi.count > creati.count, let h = giro(team, creati: nuovi) else { throw ErroreGiro.nonSo(Creatore.nonRiuscito(perche)) }
+                        let e = try await creaSoggetti(nome, creati: creati, fonti: frasi, team: team)
+                        let nuovi = e.creati
+                        guard nuovi.count > creati.count, let h = giro(team, creati: nuovi) else { throw ErroreGiro.nonSo(Creatore.nonRiuscito(perche, perche: e.perche)) }
                         var ripresa = cartella.lavoro ?? inizio
                         ripresa.creati = nuovi; g = h
                         l = try await g.scrivi(ripresa) { try cartella.salva($0) }

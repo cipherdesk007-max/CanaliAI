@@ -39,6 +39,7 @@ do {
     prova("JSON rotto dalle virgolette: frase e azione salve", a.reply == #"Faccio lo Short "Perché piove" subito."# && a.action?.name == "crea_short" && a.action?.topic == "Perché piove", a)
     let b = ChatBrain.parse(#"{"reply": "Il titolo "forte" va bene", "action": null}"#); prova("JSON rotto senza azione", b.reply == #"Il titolo "forte" va bene"# && b.action == nil, b)
     let c = ChatBrain.parse(#"{"reply": "Una frase "a meta"#); prova("JSON tagliato: niente graffe in chat", !c.reply.contains("{") && c.reply.hasPrefix("Una frase"), c)
+    let e = ChatBrain.parse(#"{"reply": "Scrivi "x", "action": "y" nel file", "action": {"name": "crea_short", "topic": "JSON"}}"#); prova("vale l'ultima azione, non quella nella frase", e.action?.topic == "JSON" && e.reply.hasSuffix("nel file"), e)
     let d = ChatBrain.parse("Ciao! Dimmi pure."); prova("testo semplice resta testo", d.reply == "Ciao! Dimmi pure.", d)
 }
 
