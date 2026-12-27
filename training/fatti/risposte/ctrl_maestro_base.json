@@ -1,0 +1,527 @@
+{
+"Come fa una lucciola a illuminarsi?": {
+"righe": [
+"Come fa una lucciola a illuminarsi?",
+"La luce è prodotta quando la luciferina reagisce con l'ossigeno.",
+"Questa reazione è accelerata dall'enzima luciferasi.",
+"Gli elettroni perdono energia e la liberano come luce."
+],
+"dubbi": [],
+"bocciate": [
+[
+"La luciferasi aiuta la luciferina a cedere elettroni.",
+"la fonte non dice questo"
+]
+],
+"note": [
+"tolta: La luciferasi aiuta la luciferina a cedere elettroni."
+]
+},
+"Come funziona un forno a microonde?": {
+"righe": [
+"Come funziona un forno a microonde?",
+"Il forno emette campi elettromagnetici nello spettro delle microonde.",
+"Queste onde interagiscono con la materia presente nel cibo.",
+"L'interazione eccita le molecole della sostanza.",
+"Le molecole eccitate trasferiscono il moto al resto della sostanza attraverso urti.",
+"Questo movimento genera il riscaldamento del cibo."
+],
+"dubbi": [],
+"bocciate": [],
+"note": []
+},
+"Come si forma la grandine?": {
+"righe": [
+"Come si forma la grandine?",
+"Le nubi più grandi contengono molti pezzetti di ghiaccio.",
+"Questi pezzetti partono da nuclei solidi molto piccoli.",
+"Le correnti d'aria sollevano e trattengono i pezzetti di ghiaccio.",
+"Quando i pezzetti diventano troppo pesanti, le correnti non riescono più a tenerli in alto.",
+"I pezzetti di ghiaccio cadono a terra."
+],
+"dubbi": [],
+"bocciate": [],
+"note": []
+},
+"Come funziona una lampadina a LED?": {
+"righe": [
+"Come funziona una lampadina a LED?",
+"La corrente attraversa un materiale semiconduttore con due zone drogate diverse.",
+"Elettroni e lacune si ricombinano emettendo fotoni.",
+"Questo permette un notevole incremento della corrente e quindi della luce.",
+"Il loro utilizzo nell'illuminazione domestica è oggi possibile con notevoli risultati.",
+"Una lampadina a LED funziona perché la corrente elettrica fa ricombinare elettroni e lacune in un materiale semiconduttore, emettendo luce."
+],
+"dubbi": [
+[
+"Una lampadina a LED funziona perché la corrente elettrica fa ricombinare elettroni e lacune in un materiale semiconduttore, emettendo luce.",
+"la fonte non dice questo"
+]
+],
+"bocciate": [
+[
+"Una lampadina a LED funziona perché la corrente elettrica fa ricombinare elettroni e lacune in un materiale semiconduttore, emettendo luce.",
+"la fonte non dice questo"
+]
+],
+"note": []
+},
+"Come funziona un ascensore?": {
+"righe": [
+"Come funziona un ascensore?",
+"Il motore elettrico fa girare la puleggia di frizione.",
+"La puleggia trasmette il movimento alle funi che reggono la cabina.",
+"Le funi sollevano la cabina verso l'alto.",
+"La cabina trasporta le persone da un piano all'altro dell'edificio."
+],
+"dubbi": [],
+"bocciate": [],
+"note": []
+},
+"Perché le api fanno il miele?": {
+"righe": [
+"Perché le api producono il miele?",
+"Raccolgono nettare dai fiori per nutrirsi.",
+"Quando non c'è nettare disponibile, hanno bisogno di un alimento di riserva.",
+"Il miele è la sostanza dolce che creano per sopravvivere in questi periodi di scarsità.",
+"Elaborano il nettare trasformandolo in miele per conservarlo.",
+"Serve come nutrimento essenziale per l'alveare, specialmente in inverno."
+],
+"dubbi": [],
+"bocciate": [],
+"note": []
+},
+"Come nasce un atollo?": {
+"righe": [
+"Come nasce un atollo?",
+"Partiamo da una montagna vulcanica sotto il mare.",
+"Gli atolli si formano su isole vulcaniche sommerse.",
+"La roccia si trasforma in una scogliera.",
+"La scogliera forma una struttura circolare.",
+"Racchiude una laguna interna collegata al mare.",
+"Così nasce l'atollo."
+],
+"dubbi": [],
+"bocciate": [
+[
+"Questa montagna si erode lentamente nel tempo.",
+"la fonte non dice questo"
+]
+],
+"note": [
+"riscritta: Questa montagna si erode lentamente nel tempo. -> Gli atolli si formano su isole vulcaniche sommerse. [SI]"
+]
+},
+"Come funziona un motore a combustione?": {
+"righe": [
+"Come funziona un motore a combustione?",
+"La miscela di combustibile e aria viene preparata in proporzioni precise.",
+"I gas combusti creano alta pressione e aumento di volume nella camera.",
+"Questa pressione spinge i pistoni a spostarsi.",
+"I pistoni trasmettono la forza all'albero motore per farlo ruotare.",
+"Il motore trasforma la combustione in movimento ruotando l'albero motore."
+],
+"dubbi": [],
+"bocciate": [],
+"note": []
+},
+"Come funziona una bussola?": {
+"righe": [
+"Come funziona una bussola?",
+"È provvista di un ago magnetizzato che può girare su un perno.",
+"Questo ago ha la proprietà di allinearsi lungo le linee di forza del campo magnetico terrestre.",
+"L'allineamento dell'ago con il campo magnetico indica la direzione nord-sud.",
+"Quindi, l'ago magnetico si posiziona verso il nord geografico."
+],
+"dubbi": [
+[
+"Quindi, l'ago magnetico si posiziona verso il nord geografico.",
+"la fonte non dice questo"
+]
+],
+"bocciate": [
+[
+"Quindi, l'ago magnetico si posiziona verso il nord geografico.",
+"la fonte non dice questo"
+]
+],
+"note": []
+},
+"Perché la cipolla fa piangere?": {
+"righe": [
+"Perché la cipolla fa piangere?",
+"Tagliando la cipolla, si rompe una cellula che contiene una sostanza chimica chiamata \"fattore lacrimogeno\".",
+"Tagliare la cipolla sotto l'acqua riduce il fattore lacrimogeno.",
+"È proprio per ridurre la quantità di fattore lacrimogeno liberato che si taglia sotto l'acqua.",
+"La cipolla fa piangere perché il suo taglio rilascia una sostanza chimica che irrita gli occhi."
+],
+"dubbi": [],
+"bocciate": [
+[
+"Questa sostanza si diffonde nell'aria e raggiunge le nostre lacrime.",
+"la fonte non menziona la diffusione nell'aria né il contatto con le lacrime"
+],
+[
+"Il contatto con le lacrime attiva una reazione chimica che irrita gli occhi.",
+"la fonte non descrive una reazione chimica attivata dalle lacrime né l'irritazione degli occhi"
+],
+[
+"L'occhio reagisce all'irritazione producendo più lacrime per lavare via la sostanza.",
+"la fonte non descrive il meccanismo fisiologico dell'occhio che reagisce producendo lacrime"
+]
+],
+"note": [
+"riscritta: Questa sostanza si diffonde nell'aria e raggiunge le nostre lacrime. -> Tagliare la cipolla sotto l'acqua riduce il fattore lacrimogeno. [SI]",
+"riscritta: Il contatto con le lacrime attiva una reazione chimica che irrita gli occhi. -> L'acqua corrente impedisce che il composto si diffonda nell'aria. [la fonte non dice questo]",
+"tolta: L'occhio reagisce all'irritazione producendo più lacrime per lavare via la sostanza.",
+"tolta: L'acqua corrente impedisce che il composto si diffonda nell'aria."
+]
+},
+"Come funziona un termometro a mercurio?": {
+"righe": [
+"Come funziona un termometro a mercurio?",
+"Quando la temperatura cambia, il mercurio nel bulbo si dilata o si contrae.",
+"La variazione di volume fa salire o scendere il liquido nel tubo di vetro.",
+"Ogni livello mostra una temperatura sulla scala graduata.",
+"Il mercurio cambia volume con le variazioni di temperatura."
+],
+"dubbi": [],
+"bocciate": [
+[
+"Ogni livello corrisponde a una temperatura indicata sulla scala graduata.",
+"ogni livello corrisponde a una temperatura, ma la fonte non specifica che ogni livello corrisponde a una temperatura"
+],
+[
+"Il mercurio reagisce così alle variazioni di calore.",
+"il mercurio reagisce alle variazioni di temperatura, non di calore"
+]
+],
+"note": [
+"riscritta: Ogni livello corrisponde a una temperatura indicata sulla scala graduata. -> Ogni livello mostra una temperatura sulla scala graduata. [SI]",
+"riscritta: Il mercurio reagisce così alle variazioni di calore. -> Il mercurio cambia volume con le variazioni di temperatura. [SI]"
+]
+},
+"Perché il pinguino imperatore si stringe in gruppo?": {
+"righe": [
+"Perché i pinguini si stringono in gruppo?",
+"I pinguini in periferia vengono sferzati direttamente dal vento.",
+"Per proteggersi, tendono ad aggirare e posizionarsi dietro al gruppo.",
+"Così il vento colpisce solo la parte esterna, mentre il resto è riparato.",
+"In questo modo, tutti i membri del gruppo restano al sicuro."
+],
+"dubbi": [],
+"bocciate": [
+[
+"Il raggruppamento compatto rende difficile raggiungere il centro della testuggine.",
+"la fonte non menziona la \"testuggine\", ma descrive il raggruppamento di pinguini in una \"testuggine\" (probabilmente un errore di trascrizione nel testo fornito "
+]
+],
+"note": [
+"tolta: Il raggruppamento compatto rende difficile raggiungere il centro della testuggine."
+]
+},
+"Come fa una diga a resistere all'acqua?": {
+"righe": [
+"Come fa una diga a resistere all'acqua?",
+"La diga è una struttura fissa costruita con materiali come calcestruzzo o terra.",
+"Tutto questo crea una resistenza forte.",
+"Il peso della diga crea un attrito con la roccia di fondazione.",
+"La spinta dell'acqua viene bilanciata dal peso della diga e dall'attrito con la base."
+],
+"dubbi": [],
+"bocciate": [
+[
+"Questa struttura ha un peso molto grande.",
+"la fonte aggiunge anche l'attrito/coesione con la roccia di fondazione"
+]
+],
+"note": [
+"riscritta: Questa struttura ha un peso molto grande. -> Tutto questo crea una resistenza forte. [SI]"
+]
+},
+"Perché l'aurora polare è verde?": {
+"righe": [
+"Perché l'aurora è verde?",
+"Il Sole emette energia che viaggia verso la Terra.",
+"Il campo magnetico terrestre devia questa energia verso i poli.",
+"L'ossigeno atomico assorbe questa energia.",
+"L'ossigeno atomico emette luce verde."
+],
+"dubbi": [],
+"bocciate": [],
+"note": []
+},
+"Come funziona un sismometro?": {
+"righe": [
+"Come funziona un sismometro?",
+"Lo strumento registra il movimento del terreno rispetto a una massa fissa.",
+"Si misurano le forze necessarie a tenere ferma quella massa.",
+"Il grafico risultante mostra come la quantità varia nel tempo.",
+"Si usano filtri elettronici per eliminare il rumore e mantenere solo le frequenze utili."
+],
+"dubbi": [],
+"bocciate": [],
+"note": []
+},
+"Perché un miope vede sfocato da lontano?": {
+"righe": [
+"Perché un miope vede sfocato da lontano?",
+"L'occhio è troppo lungo, quindi i raggi luminosi convergono prima della retina.",
+"Invece di focare sulla retina, l'immagine si forma davanti ad essa.",
+"Il punto remoto è a una distanza finita invece che all'infinito.",
+"La distanza massima di visione nitida è inversamente proporzionale al grado di miopia.",
+"Per esempio, un miope di -2.00 diottrie vede nitidamente al massimo a 50 centimetri.",
+"Quindi un miope vede sfocato da lontano perché l'occhio è troppo lungo e la luce si concentra prima della retina."
+],
+"dubbi": [],
+"bocciate": [],
+"note": []
+},
+"Perché gli aerei lasciano scie bianche?": {
+"righe": [
+"Perché gli aerei lasciano scie bianche?",
+"Emettono gas di scarico che contengono vapore acqueo.",
+"La rapida diminuzione della temperatura esterna fa condensare il vapore in ghiaccio.",
+"La presenza di umidità nell'aria permette la formazione e l'espansione della scia.",
+"Il vapore acqueo presente nei gas si trasforma in una nuvola visibile."
+],
+"dubbi": [],
+"bocciate": [],
+"note": []
+},
+"Come fa il latte a diventare yogurt?": {
+"righe": [
+"Come fa il latte a diventare yogurt?",
+"I batteri trasformano gli zuccheri del latte in acido lattico.",
+"Questi microrganismi sono chiamati colture di yogurt.",
+"L'acido lattico agisce sulle proteine del latte.",
+"La consistenza si indurisce e il sapore diventa aspro.",
+"Il latte vaccino è quello più comunemente utilizzato.",
+"Così il latte diventa yogurt grazie alla fermentazione batterica."
+],
+"dubbi": [],
+"bocciate": [],
+"note": []
+},
+"Come funziona una penna a sfera?": {
+"righe": [
+"Come funziona una penna a sfera?",
+"La penna ha un serbatoio interno con inchiostro.",
+"C'è una sfera metallica nella punta.",
+"La sfera ruota quando si passa sulla carta.",
+"La sfera trascina l'inchiostro verso la carta.",
+"La penna a sfera funziona perché una sfera metallica ruota su carta e trascina l'inchiostro."
+],
+"dubbi": [],
+"bocciate": [
+[
+"Così l'inchiostro si applica uniformemente sulla superficie.",
+"la fonte non dice questo"
+]
+],
+"note": [
+"tolta: Così l'inchiostro si applica uniformemente sulla superficie."
+]
+},
+"Come funziona una cerniera lampo?": {
+"righe": [
+"Come funziona la cerniera lampo?",
+"Unisce due lembi di tessuto in modo rapido e sicuro.",
+"Il meccanismo non usa più ganci, ma un percorso ad Y.",
+"I denti sono ottenuti per tranciatura e ammorsati sui nastri tessili.",
+"Durante lo scorrimento, si permette l'incastro o l'apertura dei denti.",
+"Questo sistema permette di chiudere o aprire la cerniera facilmente.",
+"La risposta è un sistema di denti che si incastrano o si aprono."
+],
+"dubbi": [],
+"bocciate": [],
+"note": []
+},
+"Perché il popcorn scoppia?": {
+"righe": [
+"Perché il popcorn scoppia?",
+"Il chicco di mais contiene acqua all'interno.",
+"Il calore fa bollire questa acqua e aumenta la pressione.",
+"Questo è il motivo per cui il popcorn scoppia."
+],
+"dubbi": [
+[
+"Questo è il motivo per cui il popcorn scoppia.",
+"la fonte descrive la generazione di alta pressione interna, non il motivo per cui il popcorn scoppia"
+]
+],
+"bocciate": [
+[
+"La pressione interna diventa troppo alta per resistere.",
+"la fonte non menziona che la pressione diventa \"troppo alta per resistere\", descrivendo solo la generazione di alta pressione"
+],
+[
+"Il guscio del chicco si rompe improvvisamente.",
+"la fonte non descrive il momento in cui il guscio si rompe, limitandosi a parlare della generazione di pressione"
+],
+[
+"Così il chicco scoppia perché il calore crea pressione all'interno che non può sfogarsi.",
+"la fonte non menziona che il chicco \"scoppia\" né che il calore crea pressione che non può sfogarsi"
+]
+],
+"note": [
+"riscritta: La pressione interna diventa troppo alta per resistere. -> Il guscio non può resistere a questa forza. [la fonte descrive la generazione di alta pressione interna, non l'incapacità del guscio di resistere]",
+"riscritta: Il guscio del chicco si rompe improvvisamente. -> Il chicco si rompe in modo improvviso. [la fonte descrive la generazione di alta pressione interna, non il momento esatto della rottura improvvisa]",
+"riscritta: Così il chicco scoppia perché il calore crea pressione all'interno che non può sfogarsi. -> Questo è il motivo per cui il popcorn scoppia. [la fonte descrive la generazione di alta pressione interna, non il motivo per cui il popcorn scoppia]",
+"tolta: Il chicco si rompe in modo improvviso.",
+"tolta: Il guscio non può resistere a questa forza."
+]
+},
+"Come funziona un faro?": {
+"righe": [
+"Come funziona un faro?",
+"La navigazione notturna ha reso insufficienti i semplici fuochi di legna.",
+"Per aumentare la portata, si è introdotto un sistema di specchi.",
+"La scoperta dell'acetilene ha reso l'illuminazione più luminosa e economica.",
+"La valvola solare ha permesso l'accensione e lo spegnimento automatici con la luce del sole.",
+"Il sistema trasforma la luce continua in segnali intermittenti o lampi per orientare le navi."
+],
+"dubbi": [],
+"bocciate": [],
+"note": []
+},
+"Perché il lago Hillier è rosa?": {
+"righe": [
+"Perché il lago Hillier è rosa?",
+"È un lago salato situato su Middle Island.",
+"La sua acqua è così ricca di sale che cristallizza vicino alle rive.",
+"Questi microrganismi sono la ragione del suo colore rosa.",
+"Quindi il lago è rosa perché contiene micro-alghe e batteri specifici."
+],
+"dubbi": [],
+"bocciate": [
+[
+"Questa alta salinità permette la crescita di micro-alghe verdi e alobatteri.",
+"la fonte non dice questo"
+]
+],
+"note": [
+"tolta: Questa alta salinità permette la crescita di micro-alghe verdi e alobatteri."
+]
+},
+"Come funziona l'autovelox?": {
+"righe": [
+"Come funziona l'autovelox?",
+"Il sistema rileva l'arrivo del veicolo con il primo fascio laser.",
+"Il tempo di passaggio viene misurato mentre il veicolo attraversa il secondo fascio.",
+"Questo tempo permette di calcolare la velocità del veicolo.",
+"Se la velocità supera il limite, viene emesso un avviso."
+],
+"dubbi": [
+[
+"Se la velocità supera il limite, viene emesso un avviso.",
+"la fonte non dice questo"
+]
+],
+"bocciate": [
+[
+"Se la velocità supera il limite, viene emesso un avviso.",
+"la fonte non dice questo"
+]
+],
+"note": []
+},
+"Perché le mucche ruminano?": {
+"righe": [
+"Perché le mucche ruminano?",
+"La ruminazione è un momento fisiologico tipico di alcuni mammiferi detti ruminanti.",
+"Questo comportamento è un adattamento evolutivo antipredatorio specifico per gli erbivori.",
+"Consente all'animale in potenziale pericolo di stoccare rapidamente grandi quantità di cibo nel rumine.",
+"La prima fase è un atto inspiratorio con la glottide chiusa che genera pressione negativa.",
+"Questo processo apre il cardias e l'alimento viene aspirato dall'esofago per la differenza di pressione.",
+"Unitamente a questa azione si ha l'insorgenza di un'onda antiperistaltica nell'esofago che spinge il bolo fino alla cavità orale.",
+"Il ciclo ruminativo si conclude con la quarta fase, ovvero la deglutizione del bolo mericico."
+],
+"dubbi": [],
+"bocciate": [
+[
+"Consente all'animale in pericolo di stoccare rapidamente grandi quantità di cibo nel rumine.",
+"la fonte specifica \"animale in potenziale pericolo\", non solo \"in pericolo\", e aggiunge la funzione di ritardare lo sminuzzamento"
+]
+],
+"note": [
+"riscritta: Consente all'animale in pericolo di stoccare rapidamente grandi quantità di cibo nel rumine. -> Consente all'animale in potenziale pericolo di stoccare rapidamente grandi quantità di cibo nel rumine. [SI]"
+]
+},
+"Come si forma un geode?": {
+"righe": [
+"Come si forma un geode?",
+"Il magma si raffredda lentamente all'interno della roccia.",
+"Questo processo crea delle bolle di gas variamente modellate.",
+"Le pareti interne permettono lo sviluppo di cristalli.",
+"La cavità risultante è una forma tendenzialmente sferica.",
+"Rivestita di cristalli, si forma così un geode."
+],
+"dubbi": [],
+"bocciate": [],
+"note": []
+},
+"Come fa il girasole a seguire il Sole?": {
+"righe": [
+"Come fa il girasole a seguire il Sole?",
+"Lo stelo sotto il bocciolo reagisce alla luce in modo diverso dai lati.",
+"La luce colpisce solo un lato, creando una differenza di esposizione.",
+"Questo sbilanciamento fa accumulare sostanze chiamate auxine sul lato in ombra.",
+"L'accumulo di queste sostanze stimola la crescita asimmetrica dello stelo.",
+"La crescita asimmetrica spinge il fiore a ruotare sempre verso il Sole."
+],
+"dubbi": [],
+"bocciate": [],
+"note": []
+},
+"Perché il Canale di Panama ha le chiuse?": {
+"righe": [
+"Perché il Canale di Panama ha le chiuse?",
+"Il canale non è piatto perché l'opera artificiale ha un fondo più alto per motivi tecnici ed economici.",
+"Le navi devono quindi salire e scendere per adattarsi a questi livelli diversi.",
+"Le chiuse permettono di abbassare il livello dell'acqua di circa 9 metri.",
+"Così le navi possono passare senza dover navigare in acque troppo alte o basse.",
+"Le chiuse servono a gestire la differenza di altezza tra i due oceani."
+],
+"dubbi": [],
+"bocciate": [],
+"note": []
+},
+"Come fa il velcro ad attaccarsi?": {
+"righe": [
+"Come fa il velcro ad attaccarsi?",
+"Ha scoperto che i fiori avevano piccoli uncini che si incastrano nei peli del tessuto.",
+"Ha inventato un sistema simile con uncini e anse per fissare oggetti.",
+"Questo sistema meccanico permette di attaccare e staccare facilmente le due parti."
+],
+"dubbi": [],
+"bocciate": [],
+"note": []
+},
+"Perché si formano le maree?": {
+"righe": [
+"Perché si formano le maree?",
+"La gravità del Sole e della Luna attira l'acqua terrestre.",
+"Questa forza crea un'onda che si estende su tutta la Terra.",
+"L'acqua si muove in modo ciclico, alternando alta e bassa marea.",
+"La forma della costa e la dimensione dell'oceano influenzano l'altezza della marea.",
+"Tale forza è sufficiente a produrre effetti giganteschi.",
+"Anche gli altri pianeti esercitano una forza, ma è molto debole."
+],
+"dubbi": [],
+"bocciate": [
+[
+"Questa attrazione spinge l'acqua verso il cielo, creando un'onda.",
+"la fonte non dice questo"
+],
+[
+"Le maree si formano perché la gravità del Sole e della Luna agisce sull'acqua terrestre.",
+"la fonte non dice questo"
+]
+],
+"note": [
+"riscritta: Questa attrazione spinge l'acqua verso il cielo, creando un'onda. -> Questa forza crea un'onda che si estende su tutta la Terra. [SI]",
+"riscritta: Le maree si formano perché la gravità del Sole e della Luna agisce sull'acqua terrestre. -> Anche gli altri pianeti esercitano una forza, ma è molto debole. [SI]"
+]
+}
+}
