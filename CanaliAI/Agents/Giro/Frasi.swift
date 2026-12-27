@@ -88,6 +88,66 @@ enum Frasi {
         // "Tale forza..." subito dopo la domanda: quale?
         return !detto && (delTesto || dopoTaglio || prima.hasSuffix("?"))
     }
+    /// Parla del compito o della fonte, non della cosa: "Riscrivi tutte le frasi", "Nessuna informazione specifica su...", "la fonte dice che...".
+    /// "La fonte di calore" e "la voce cambia" restano: ci vuole un verbo che dica che la fonte racconta.
+    static func parlaDelCompito(_ t: String) -> Bool {
+        let f = ScriptParser.fold(t).replacingOccurrences(of: "’", with: "'")
+        return f.range(of: #"\b(?:riscriv(?:i|ere|iamo|ete|o)|(?:la|le|una|dalla|nella) fras[ei] (?:della fonte|citat\w+|corrett\w+|numero)|(?:secondo|come (?:dice|dicono|spiega|spiegano|scrive|riporta|riportano|indica)|dice|dicono) (?:la fonte|le fonti|il testo|il documento|l'articolo|il paragrafo)|(?:la fonte|le fonti|il testo|il documento|il paragrafo|l'articolo) (?:non )?(?:lo |ne |ci )?(?:dic|spieg|parla|menzion|specific|indic|descriv|cita|riport|fornisc|conferm|sottoline|afferm)\w*|(?:nella|nelle|dalla|dalle) font[ei] (?:non|si|c'e|fornit\w+|citat\w+|disponibil\w+)|(?:nessun\w*|non (?:ci sono|c'e|abbiamo|ho|trovo|esistono)|mancano) (?:\w+ ){0,2}informazion[ei]|informazion[ei] (?:specific|disponibil|fornit|riportat)\w+|non (?:e|viene|sono|vengono) (?:\w+ )?(?:specificat|menzionat|fornit|riportat)\w+|primo tentativo|come richiesto|ecco (?:le frasi|il testo|la spiegazione|il video)|in questo (?:video|testo)|questo (?:video|testo) (?:spiega|racconta|parla))\b"#, options: .regularExpression) != nil
+    }
+
+    // MARK: di chi si parla
+
+    private static let uno: Set<String> = Set("il lo la l un uno una del dello della dell al allo alla all dal dallo dalla dall nel nello nella nell sul sullo sulla sull questo questa quest quel quella quello ogni tale".split(separator: " ").map(String.init))
+    private static let tanti: Set<String> = Set("i gli le dei degli delle ai agli alle dai dagli dalle nei negli nelle sui sugli sulle questi queste quei quegli quelle molti molte tanti tante alcuni alcune pochi poche tutti tutte altri altre vari varie due tre quattro cinque dieci cento mille milioni miliardi migliaia centinaia noi".split(separator: " ").map(String.init))
+    private static let nomiInAno: Set<String> = Set("lontano piano invano umano vulcano grano mano sovrano strano italiano oceano uragano cristiano dono suono tono trono ozono ognuno sono buono".split(separator: " ").map(String.init))
+    /// Verbi che stanno bene senza un soggetto: quello che succede e' tutta la frase prima.
+    private static let diNessuno = #"^(?:succede|accade|avviene|capita|basta|bastano|bisogna|serve|servono|esist\w+|manca|mancano|sembra|pare|conviene|piove|nevica|fa (?:caldo|freddo|male|bene))\b"#
+    /// "Si uniscono tra loro" dopo "Il vapore incontra impurita' nell'aria": piu' di uno, e prima ce n'e' uno solo. Il soggetto si puo' sottintendere solo se la frase prima ne ha uno dello stesso numero.
+    static func senzaSoggetto(_ t: String, prima: String?) -> Bool {
+        let f = ScriptParser.fold(sciolta(t)).replacingOccurrences(of: "’", with: "'")
+        if f.range(of: #"^(?:(?:secondo|per|con|tra|fra|di|a|da) (?:loro|lui|lei|costoro)|loro)\b"#, options: .regularExpression) != nil { return true }
+        guard f.range(of: diNessuno, options: .regularExpression) == nil else { return false }
+        var w = ScriptParser.words(f)
+        while let x = w.first, ["non", "poi", "infine", "spesso", "ci", "ne", "qui", "subito", "ora", "adesso"].contains(x) { w.removeFirst() }
+        let riflessivo = w.first == "si"
+        if riflessivo { w.removeFirst() }
+        guard let v = w.first, w.count > 1 else { return false }
+        let molti: Bool
+        if ["sono", "hanno", "fanno", "vanno", "danno", "stanno"].contains(v) || v.count >= 6 && !nomiInAno.contains(v) && (v.hasSuffix("ano") || v.hasSuffix("ono")) { molti = true }
+        else if ["ha", "viene", "puo", "deve", "va", "genera", "crea", "produce", "provoca", "permette", "rende", "diventa", "contiene", "assorbe", "cresce", "inizia", "comincia", "rimane", "resta", "riesce", "usa", "trasforma"].contains(v) || riflessivo && (v.hasSuffix("a") || v.hasSuffix("e")) { molti = false }
+        else { return false }
+        // "Si forma quindi un canale", "Sono i muscoli che", "Si pensa che": il soggetto viene dopo, o non serve
+        if riflessivo || ["sono", "viene", "vengono", "nascono", "arrivano", "escono", "restano", "cadono"].contains(v) {
+            for x in w.dropFirst().prefix(3) { if uno.union(tanti).union(["che", "piu", "come", "perche", "proprio", "cosi"]).contains(x) || x.range(of: #"(?:are|ere|ire|rsi)$"#, options: .regularExpression) != nil { return false }; if ["di", "a", "da", "in", "con", "su", "per", "tra", "fra"].contains(x) { break } }
+        }
+        guard let prima else { return true }
+        let p = ScriptParser.words(prima), soli = p.filter(uno.contains).count
+        // "Usano la luce... Catturano l'energia...": continua lo stesso soggetto sottinteso
+        if molti, let q = p.first, q.count >= 5, !nomiInAno.contains(q), q.hasSuffix("ano") || q.hasSuffix("ono") { return false }
+        if molti { return !p.contains(where: tanti.contains) && p.indices.allSatisfy({ i in p[i] != "e" || i + 1 >= p.count || i < 2 || !uno.contains(p[i + 1]) || !uno.contains(p[i - 2]) }) }
+        return soli == 0
+    }
+
+    /// Nomi che riprendono tutta una cosa gia' detta, o la chiamano con una parola piu' larga ("questo fenomeno", "questi animali"): non serve averli gia' nominati.
+    private static let riprende = #"^(?:\w+(?:zion[ei]|sion[ei]|ment[oi]|enz[ae]|anz[ae]|tur[ae]|aggi[o]?|ism[oi]|ta|tudin[ei])|cos[ae]|cas[oi]|mod[oi]|motiv[oi]|punt[oi]|part[ei]|temp[oi]|period[oi]|moment[oi]|volt[ae]|giorn[oi]|ann[oi]|stagion[ei]|fas[ei]|passagg\w+|process[oi]|fenomen[oi]|effett[oi]|caus[ae]|ciclo|cicli|sistem[ai]|meccanism[oi]|trucc[oh]\w*|legg[ei]|regol[ae]|principi[o]?|lavor[oi]|compit[oi]|ruol[oi]|segnal[ei]|messagg\w+|comand[oi]|stimol[oi]|forz[ae]|spint[ae]|energi[ae]|calore|luc[ei]|suon[oi]|rumor[ei]|ond[ae]|color[ei]|animal[ei]|insett[oi]|uccell[oi]|mammifer[oi]|rettil[ei]|creatur[ae]|esser[ei]|speci[e]?|organism[oi]|piant[ae]|fior[ei]|pianet[ai]|satellit[ei]|stell[ae]|astr[oi]|corp[oi]|cellul[ae]|molecol[ae]|atom[oi]|particell[ae]|sostanz[ae]|material[ei]|liquid[oi]|gas|miscel[ae]|metall[oi]|oggett[oi]|strument[oi]|macchin[ae]|apparecchi[o]?|dispositiv[oi]|organ[oi]|strat[oi]|zon[ae]|luog\w+|post[oi]|aree?|area|lat[oi]|form[ae]|insiem[ei]|grupp[oi]|numer[oi]|element[oi]|pezz[oi]|percors[oi]|stato|stati|tipo|tipi|calo|scontr[oi]|urt[oi]|impatt[oi]|scoppi[o]?|somm[ae]|apparat[oi]|bord[oi]|antic[oa]|antich[ie]|salt[oi]|gir[oi]|squilibri[o]?|equilibri[o]?|scambi[o]?|ultim[oaie]|due|tre|quattro|picco\w+|grand[ei]|stess[oaie]|sottil[ei]|strat[oi]|semplic[ei]|enorm[ei]|minuscol[oaie]|gross[oaie]|lung[oa]|speciali?|continu[oaie]|nuov[oaie]|prim[oaie]|second[oaie]|process[oi]|reazion[ei])$"#
+    /// "Questa arteria" quando nessuna arteria e' stata nominata. `prime`: tutto quello che si e' gia' detto, domanda compresa.
+    static func maiNominata(_ t: String, prime: [String]) -> String? {
+        let w = ScriptParser.words(t), detto = prime.flatMap(ScriptParser.words)
+        for i in w.indices.dropLast() where ["questo", "questa", "questi", "queste", "quest", "quel", "quello", "quella", "quei", "quegli", "quelle"].contains(w[i]) {
+            let n = w[i + 1]
+            // "questo fa contrarre", "quella che": non e' seguito da un nome
+            guard n.count >= 4, n.range(of: riprende, options: .regularExpression) == nil, ScriptParser.content(n).count == 1, concorda(w[i], n) else { continue }
+            if (detto + w[..<i]).contains(where: { ScriptParser.sameWord($0, n) }) { continue }
+            return n
+        }
+        return nil
+    }
+    /// "Questa arteria" si', "questo permette" no: un nome finisce quasi sempre come il suo "questo".
+    private static func concorda(_ q: String, _ n: String) -> Bool {
+        guard let u = n.last else { return false }
+        return switch q { case "questa", "quella": u == "a"; case "queste", "quelle": u == "e"; case "questi", "quei", "quegli": u == "i"; case "questo", "quel", "quello": u == "o"; default: "aeio".contains(u) && n.range(of: #"(?:a|o)$"#, options: .regularExpression) != nil }
+    }
+
     /// Parole che non spiegano: complimenti all'argomento, promesse, o solo la domanda detta di nuovo.
     static func riempitivo(_ t: String, domanda: String) -> Bool {
         let f = ScriptParser.fold(t)
@@ -119,6 +179,9 @@ enum Frasi {
             let f = r.testo
             if let p = f.lowercased().split(whereSeparator: { !$0.isLetter }).map(String.init).first(where: ignote.contains) { out.append("la parola \"\(p)\" non esiste in italiano: \"\(f)\""); no.insert(k) }
             if senzaSenso(f, prima: k > 0 ? F[k - 1].testo : nil) { out.append("frase che da sola non si capisce, di' la cosa col suo nome: \"\(f)\""); no.insert(k) }
+            if parlaDelCompito(f) { out.append("parla della fonte o del compito, non della cosa: \"\(f)\""); no.insert(k) }
+            if k > 0, senzaSoggetto(f, prima: F[k - 1].testo) { out.append("non si capisce chi lo fa, metti il soggetto col suo nome: \"\(f)\""); no.insert(k) }
+            if k > 0, let n = maiNominata(f, prime: [domanda] + F[..<k].map(\.testo)) { out.append("\"\(n)\" non e' mai stato nominato prima: di' che cos'e', o togli la frase: \"\(f)\""); no.insert(k) }
             if k > 0, riempitivo(f, domanda: domanda) { out.append("frase che non spiega niente: \"\(f)\""); no.insert(k) }
         }
         // cinque frasi corte passano il conto ma non fanno un video

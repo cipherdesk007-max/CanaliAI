@@ -37,6 +37,7 @@ private func giroWeb(_ siti: [(String, Pag)], wiki: Bool = true, lunga: Bool = f
         await v.chiesto(s, p)
         if p.contains("VOCI:") { return "VOCI: Salinità; Sale\nCERCA: mare salato\nTITLES: Salinity\nSEARCH: sea salt" }
         if p.contains("Frasi:") { return conferma(p) }
+        if p.contains("Chi legge solo questo testo") { return "SÌ" }
         return p.contains("Paragrafi:") ? paragrafi(p) : voci(p)
     })
     return (e, v, await c.scartate, await c.usato())
@@ -83,7 +84,7 @@ func provaCandidatiWeb() async {
     ok("si aprono solo le pagine scelte", !uv.contains { $0.contains("unblog") || $0.contains("reddit") }, "\(uv)")
     ok("robots.txt letto prima di ogni sito", uv.firstIndex { $0.hasSuffix("ingv.it/robots.txt") } ?? 99 < uv.firstIndex(of: ente) ?? 0)
     let sis = await a.1.s
-    ok("quattro chiamate, un solo testo di sistema", pv.count == 4 && sis == [MetodoFonti.system])
+    ok("cinque chiamate, un solo testo di sistema", pv.count == 5 && sis == [MetodoFonti.system])
 
     // sito sconosciuto: mai da solo, insieme a un altro si'
     let solo = await giroWeb(base, voci: { numero($0, "blogqual") }, paragrafi: { numero($0, "(Il mare del blog)") })
