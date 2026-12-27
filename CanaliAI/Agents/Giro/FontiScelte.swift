@@ -390,7 +390,15 @@ enum FontiScelte {
                 tutti += p; letti += p
             }
             if let s = await web?.scartate, !s.isEmpty { await dillo("lasciate da parte: " + s.suffix(4).joined(separator: "; ")) }
-            guard let p = try await scegliParagrafi(tutti, ora, altre: elenco.filter { !viste.contains($0.chiave) }) else { return nil }
+            var buoni = try await scegliParagrafi(tutti, ora, altre: elenco.filter { !viste.contains($0.chiave) })
+            if buoni == nil {
+                // le pagine scelte non rispondono, ma nell'elenco c'era anche quella della cosa ("Canis lupus familiaris" per i cani): si legge prima di cercare altro
+                let k = Grounding.keywords(domanda), sue = elenco.filter { v in v.web == nil && !viste.contains(v.chiave) && { w in k.contains { x in w.contains { ScriptParser.sameWord(x, $0) } } }(ScriptParser.content(v.titolo + " " + v.inizio)) }.prefix(2)
+                var altri: [Paragrafo] = []
+                for v in sue { let p = await apri(v, altri); lette.append(nome(v)); if !dette.contains(v.semplice) { dette.append(v.semplice) }; altri += p; letti += p }
+                if !altri.isEmpty { await dillo("guardo anche: " + sue.map(nome).joined(separator: ", ")); buoni = try await scegliParagrafi(altri, ora) }
+            }
+            guard let p = buoni else { return nil }
             await dillo("paragrafi scelti da: " + p.map { $0.voce + ($0.capitolo.isEmpty ? "" : " (\($0.capitolo))") }.reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }.joined(separator: ", "))
             return .trovate(await conPremessa(p))
         }

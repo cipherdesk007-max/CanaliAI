@@ -50,20 +50,20 @@ func provaFontiScelte() async {
     ok("cinque chiamate corte", chieste.count == 5 && chieste.allSatisfy { $0.count < 6500 }, "\(chieste.map(\.count))")
     ok("al modello non arrivano incidenti e disambigue", !chieste[1].contains("Malaysia") && !chieste[1].contains("riferirsi") && chieste[1].contains("[1] Portanza"), chieste[1])
     ok("quello che scrive il modello non diventa mai una fonte", !f.contains { $0.text.contains("Bernoulli") })
-    // in italiano nessuno risponde: secondo tentativo, poi l'inglese
-    let e = await giroFonti([ricercaBuona, "1", "0", ricercaBuona, "0", "1", "1"]).0
+    // in italiano nessuno risponde (nemmeno "Aereo", la pagina della cosa, letta dopo quella scelta): secondo tentativo, poi l'inglese
+    let e = await giroFonti([ricercaBuona, "1", "0", "0", ricercaBuona, "1", "1"]).0
     if case .trovate(let g)? = e { ok("secondo tentativo in inglese", g.count == 3 && g.allSatisfy { $0.da?.lingua == "en" && $0.url.contains("en.wikipedia") }, "\(g)") } else { ok("secondo tentativo in inglese", false, "\(String(describing: e))") }
     // i paragrafi scelti non dicono il motivo: la conferma li rifiuta e si cerca altrove
-    let (co, cc) = await giroFonti([ricercaBuona, "1", "2", "0", ricercaBuona, "0", "1", "1", "2"])
+    let (co, cc) = await giroFonti([ricercaBuona, "1", "2", "0", "0", ricercaBuona, "1", "1", "2"])
     let ncc = await cc.p.count
     if case .trovate(let g)? = co { ok("conferma: rifiuta e cerca altrove", ncc == 10 && g.allSatisfy { $0.da?.lingua == "en" }, "\(ncc) \(g)") } else { ok("conferma: rifiuta e cerca altrove", false, "\(ncc) \(String(describing: co))") }
     // la conferma trova un numero, ma la controprova dice che non basta: si cerca altrove
-    let (bo, bb) = await giroFonti([ricercaBuona, "1", "2", "3", "NO", ricercaBuona, "0", "1", "1", "2", "SÌ"])
+    let (bo, bb) = await giroFonti([ricercaBuona, "1", "2", "3", "NO", "0", ricercaBuona, "1", "1", "2", "SÌ"])
     let nbb = await bb.p.count
     if case .trovate(let g)? = bo { ok("controprova: non basta, cerca altrove", nbb == 11 && g.allSatisfy { $0.da?.lingua == "en" }, "\(nbb) \(g)") } else { ok("controprova: non basta, cerca altrove", false, "\(nbb) \(String(describing: bo))") }
-    let (z, cz) = await giroFonti([ricercaBuona, "1", "0", ricercaBuona, "0", "1", "0"])
+    let (z, cz) = await giroFonti([ricercaBuona, "1", "0", "0", ricercaBuona, "1", "0"])
     if case .nessuna(let l)? = z { ok("nessun paragrafo: lo dice, e invita a mandare una pagina", l.contains("Portanza") && FontiScelte.avviso("x", lette: l).contains("incolla qui il link o il testo")) } else { ok("nessun paragrafo: lo dice", false, "\(String(describing: z))") }
-    let nz = await cz.p.count; ok("tre giri e poi basta, sotto il tetto", nz >= 8 && nz <= FontiScelte.massimoChiamate, "\(nz)")
+    let nz = await cz.p.count; ok("tre giri e poi basta, sotto il tetto", nz >= 7 && nz <= FontiScelte.massimoChiamate, "\(nz)")
     // il secondo giro cerca il meccanismo, con parole diverse; il tetto delle chiamate vale sempre
     let meccanismo = await cz.p.filter { $0.contains("IPOTESI:") }
     ok("secondo giro: il meccanismo", meccanismo.count == 1 && meccanismo[0].contains("Portanza"), "\(meccanismo.count)")

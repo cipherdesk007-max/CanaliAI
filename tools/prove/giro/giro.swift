@@ -170,7 +170,7 @@ func provaGiro() async {
     func fatto(_ t: String, _ v: String = "X") -> Grounding.Fact { .init(title: v, text: t, article: 0, index: 0, url: "u") }
     func porta(_ d: String, _ f: [Grounding.Fact], _ r: @escaping @Sendable (String) -> String) async -> Porta.Esito? { try? await Porta.controlla(d, f, chiedi: { _, _, p, _ in r(p) }) }
     let letargo = [fatto("L'ibernazione è uno stato di quiescenza."), fatto("Fra gli animali che vanno in letargo ci sono gli orsi e i ghiri.")]
-    ok("porta: la frase giusta si guarda anche se il modello non la sceglie", await porta("Perché gli orsi vanno in letargo?", letargo) { $0.contains("Rispondi solo con un numero") ? "0" : $0.contains("ghiri") ? "SÌ" : "NO" } == .passa)
+    ok("porta: la frase giusta si guarda anche se il modello non la sceglie", await porta("Perché gli orsi vanno in letargo?", letargo) { $0.contains("Rispondi solo con un numero") ? "0" : $0.contains("luogo comune") ? "VERA" : $0.contains("ghiri") ? "SÌ" : "NO" } == .passa)
     if case .nonConferma? = await porta("Perché gli orsi vanno in letargo?", letargo, { $0.contains("Rispondi solo con un numero") ? "0" : "NON LO DICE" }) { ok("porta: se nessuna conferma si ferma", true) } else { ok("porta: se nessuna conferma si ferma", false) }
     if case .nonConferma(_, let f, _)? = await porta("Perché gli struzzi nascondono la testa sotto la sabbia?", [fatto("È una leggenda che gli struzzi nascondano la testa sotto la sabbia.")], { _ in "1 SÌ" }) { ok("porta: una leggenda ferma sempre", f?.contains("leggenda") == true) } else { ok("porta: una leggenda ferma sempre", false) }
     // nessuna frase sola la dice, tutte insieme si': servono due si', sui fatti e su quello che si sa. Uno solo non basta

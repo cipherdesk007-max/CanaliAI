@@ -15,15 +15,17 @@ enum Porta {
         if esiste(p, fonti) || scontata(p, fonti) { return .passa }
         let testi = fonti.map(\.text), raw = try await chiedi("Porta", MetodoFrasi.portaSystem, MetodoFrasi.portaCerca(p, testi), MetodoFrasi.porta)
         let k = raw.range(of: #"\d+"#, options: .regularExpression).flatMap { Int(raw[$0]) } ?? 0
+        /// Il secondo parere, su quello che si sa gia': puo' solo fermare. Serve a tutte le strade in piu', non a quella di prima.
+        func saputa() async throws -> Bool { try await chiedi("Porta", MetodoFrasi.portaSystem, MetodoFrasi.portaSaputa(p), MetodoFrasi.porta).trimmingCharacters(in: .whitespacesAndNewlines).uppercased().hasPrefix("VER") }
         // il modello sceglie una frase sola fra tante, e a volte sbaglia o non la vede: quelle che nominano tutta la premessa si guardano comunque, una alla volta
         func altra(_ gia: Int?) async throws -> Bool {
-            for i in fonti.indices.filter({ $0 != gia && dice(p, fonti[$0]) }).prefix(guardate) where si(try await chiedi("Porta", MetodoFrasi.portaSystem, MetodoFrasi.portaConferma(p, testi[i]), MetodoFrasi.porta)) { return true }
+            for i in fonti.indices.filter({ $0 != gia && dice(p, fonti[$0]) }).prefix(guardate) where si(try await chiedi("Porta", MetodoFrasi.portaSystem, MetodoFrasi.portaConferma(p, testi[i]), MetodoFrasi.porta)) { return try await saputa() }
             return false
         }
         /// Nessuna frase la dice da sola: la dicono tutte insieme? Servono due si' diversi, uno sui fatti e uno su quello che si sa gia'.
         func insieme() async throws -> Bool {
             guard si(try await chiedi("Porta", MetodoFrasi.portaSystem, MetodoFrasi.portaInsieme(p, testi), MetodoFrasi.porta)) else { return false }
-            return try await chiedi("Porta", MetodoFrasi.portaSystem, MetodoFrasi.portaSaputa(p), MetodoFrasi.porta).trimmingCharacters(in: .whitespacesAndNewlines).uppercased().hasPrefix("VER")
+            return try await saputa()
         }
         guard fonti.indices.contains(k - 1) else {
             if try await altra(nil) { return .passa }
