@@ -261,13 +261,8 @@ enum Componenti {
     }
     static let tettoFotogrammi = 3_200_000
 
-    // MARK: quando serve qualcosa dalla persona
+    // MARK: la foto che la persona vuole mettere in una frase
 
-    /// "Mi serve ...": che cosa manca, perche', che cosa ho gia' provato, e le strade. Mai come una colpa di chi legge.
-    static func miServe(_ b: BucoVideo, provato: [String]) -> String {
-        let soggetto = b.genere == .animazione ? "una foto di \(b.titolo.lowercased())" : "un'immagine per far vedere: \(b.titolo.lowercased())"
-        return "**Mi serve \(soggetto).**\nPerche': la voce dice \"\(b.testo)\" e adesso li' si vede una figura semplice.\nHo gia' provato: \(provato.joined(separator: "; ")).\nPuoi mandarmi una foto tua, darmi il link di un'immagine libera, oppure scrivere \"fai senza\": il video si fa lo stesso."
-    }
     enum Risposta: Equatable { case foto, link(URL), senza }
     static func leggi(_ s: String) -> Risposta? {
         let n = norma(s).trimmingCharacters(in: CharacterSet(charactersIn: " .!\n"))

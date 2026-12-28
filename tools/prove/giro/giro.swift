@@ -127,6 +127,39 @@ func provaGiro() async {
     ok("subito dopo la domanda: quale forza?", Frasi.senzaSenso("Tale forza produce effetti giganteschi.", prima: "Perché si formano le maree?") && !Frasi.senzaSenso("Quel buco serve all'aria.", prima: D))
     ok("nomi: mare non e' marte, luna non e' lungo", !Catalogo.nomina("mare", "marte") && !Catalogo.nomina("mare", "marea") && !Catalogo.nomina("luna", "lungo") && !Catalogo.nomina("sole", "solo") && !Catalogo.nomina("apre", "aprile") && [("foglia", "foglie"), ("occhio", "occhi"), ("batterio", "batteri"), ("gira", "girano"), ("crateri", "cratere"), ("sudiamo", "sudore"), ("neve", "nevi")].allSatisfy { Catalogo.nomina($0.0, $0.1) && Catalogo.nomina($0.1, $0.0) })
     ok("un'ipotesi negata non e' un'ipotesi", !Giro.troppoSicura("La marea torna due volte al giorno.", "La marea torna due volte al giorno e non una, come potrebbe suggerire un'analisi superficiale.") && Giro.troppoSicura("Il buco serve all'aria.", "Il buco forse serve all'aria."))
+    // il "Probabilmente" solo se la fonte dubita proprio di quella cosa. Frase, fonte, in dubbio?
+    for (f, s, d) in [
+        ("Un sottomarino si muove in acqua controllando il suo peso con aria e acqua.", "Il sottomarino controlla il proprio peso riempiendo d'acqua o d'aria le casse di zavorra. Il primo sottomarino fu probabilmente costruito da Drebbel nel 1620.", false),
+        ("Un sottomarino si muove in acqua controllando il suo peso con aria e acqua.", "Secondo il principio di Archimede, il sottomarino galleggia se pesa meno dell'acqua spostata.", false),
+        ("Il sottomarino scende quando le casse si riempiono.", "Il sottomarino può immergersi riempiendo le casse d'acqua.", false),
+        ("Le balene restano sott'acqua a lungo.", "Le balene possono restare sott'acqua per più di un'ora.", false),
+        ("La luce viaggia più veloce del suono.", "La luce percorre 300.000 chilometri al secondo, il suono 340 metri al secondo.", false),
+        ("La mela cade perché la Terra la attira.", "La teoria della gravitazione dice che la Terra attira la mela.", false),
+        ("Il secondo serbatoio si riempie d'aria.", "Un secondo serbatoio si riempie d'aria compressa.", false),
+        ("Il castoro costruisce dighe con i rami.", "Il castoro costruisce dighe con rami e fango; il nome deriva forse dal greco.", false),
+        ("Il caffè tiene svegli bloccando l'adenosina.", "La caffeina blocca l'adenosina e tiene svegli, mentre l'effetto sulla memoria potrebbe essere minore.", false),
+        ("Senza atmosfera la Terra diventa gelida.", "Senza l'atmosfera la Terra sarebbe molto più gelida.", false),
+        ("Il ragno tesse la tela con la seta.", "Il ragno tesse la tela con la seta e probabilmente sente le vibrazioni con le zampe.", false),
+        ("La pioggia cade quando le gocce pesano troppo.", "Le gocce cadono quando pesano troppo. Con le nuvole basse la probabilità di pioggia aumenta.", false),
+        ("Il relitto si trova in fondo al mare.", "Il relitto si trova in fondo al mare, a forse 500 metri dalla costa.", false),
+        ("Il pane lievita grazie al gas dei lieviti.", "I lieviti producono gas e il pane lievita. Si pensa che gli Egizi abbiano scoperto la lievitazione per caso.", false),
+        ("Le zanzare trovano le persone con l'anidride carbonica.", "Le zanzare trovano le persone seguendo l'anidride carbonica, ma il colore dei vestiti potrebbe contare.", false),
+        ("Il camaleonte cambia colore per comunicare.", "Probabilmente il camaleonte cambia colore per comunicare con gli altri.", true),
+        ("Gli anelli di Saturno spariranno.", "Gli anelli di Saturno, fatti di ghiaccio, potrebbero sparire.", true),
+        ("I dinosauri si sono estinti per un asteroide.", "Si pensa che i dinosauri, animali enormi, si siano estinti per l'impatto di un asteroide.", true),
+        ("Lo sbadiglio raffredda il cervello.", "Secondo alcuni studiosi, lo sbadiglio raffredda il cervello.", true),
+        ("Il gatto fa le fusa per guarire le ossa.", "Il gatto fa le fusa quando è rilassato. Forse le fusa aiutano a guarire le ossa.", true),
+        ("Stonehenge serviva a seguire il Sole.", "Una teoria dice che Stonehenge servisse a seguire il Sole.", true),
+        ("La Luna è nata da uno scontro con la Terra.", "L'ipotesi più accreditata è che la Luna sia nata da uno scontro fra la Terra e un altro pianeta.", true),
+        ("Le strisce della zebra allontanano le mosche.", "Uno studio suggerisce che le strisce della zebra allontanino le mosche.", true),
+        ("Marte aveva un oceano.", "È probabile che Marte avesse un oceano.", true),
+        ("La zebra ha le strisce perché confondono i leoni.", "La zebra ha le strisce perché forse confondono i leoni.", true),
+        ("Il vulcano si sveglierà fra pochi anni.", "Il vulcano dorme da secoli, ma dovrebbe svegliarsi fra pochi anni.", true),
+        ("I sogni servono a fissare i ricordi.", "I sogni, probabilmente, servono a fissare i ricordi.", true),
+        ("Il relitto è a 500 metri dalla costa.", "Il relitto si trova in fondo al mare, a forse 500 metri dalla costa.", true),
+        ("Le piramidi furono alzate con rampe di sabbia.", "Gli archeologi ritengono che le piramidi siano state alzate con rampe di sabbia.", true),
+        ("L'acqua della Terra è arrivata con le comete.", "La Terra è coperta d'acqua. Sembra che l'acqua sia arrivata con le comete.", true),
+    ] { ok("dubbio \(d ? "vero" : "di un'altra cosa"): \(f)", Giro.troppoSicura(f, s) == d, s) }
     ok("riempitivi", Frasi.riempitivo("La natura è davvero incredibile!", domanda: D) && Frasi.riempitivo("Il finestrino dell'aereo ha un buco.", domanda: D) && !Frasi.riempitivo("Il buco lascia passare l'aria.", domanda: D))
     ok("risposta", Frasi.risponde("Il buco tiene la lastra di riserva.", domanda: D, risposta: "Il buco tiene a riposo la lastra di mezzo.") && !Frasi.risponde("Il pilota beve il caffè.", domanda: D, risposta: "Il buco tiene a riposo la lastra di mezzo."))
     let monca = frasiBuone.components(separatedBy: "\n").dropLast(2).joined(separator: "\n").replacingOccurrences(of: "Dal buco esce anche l'umidità, e il vetro si appanna meno. | 6", with: "Anche l'umidità esce, così il vetro si appanna molto meno. | 6")

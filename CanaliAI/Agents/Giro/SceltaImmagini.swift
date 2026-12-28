@@ -75,7 +75,7 @@ extension Giro {
         var scelte = tutte.map { Self.certa($0) }
         let dubbie = frasi.indices.filter { scelte[$0] == nil && !tutte[$0].isEmpty }
         if !dubbie.isEmpty {
-            func modello() async throws -> String { try await chiedi("Immagini", MetodoFrasi.immaginiSystem, "Domanda del video: \(l.domanda)\n\n" + dubbie.map { i in
+            func modello() async throws -> String { try await chiedi("Immagini", MetodoFrasi.immaginiSystem, "Domanda del video: \(l.domanda)\(daVedere)\n\n" + dubbie.map { i in
                 "F\(i + 1)) \(frasi[i].testo)\n" + tutte[i].enumerated().map { "   \($0 + 1) = \($1.dice)" }.joined(separator: "\n") }.joined(separator: "\n"), MetodoFrasi.immagini) }
             var raw = ""
             // il testo e' della persona: senza il modello si prende la possibilita' piu' vicina, e la scheda la fa cambiare

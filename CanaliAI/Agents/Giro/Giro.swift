@@ -29,6 +29,10 @@ struct Giro: Sendable {
     var ignote: @Sendable ([String]) async -> Set<String> = { _ in [] }
     /// Le regole e le lezioni del canale, gia' scritte in righe ("" = nessuna).
     var regole = ""
+    /// Quello che chi ha chiesto il video vuole vedere ("Fai vedere le casse che si riempiono"). Vuoto = niente di particolare.
+    var vedere: [String] = []
+    /// In coda alle domande sulle figure: aiuta a scegliere, non aggiunge possibilita'.
+    var daVedere: String { vedere.isEmpty ? "" : "\nChi ha chiesto il video ha scritto: \(vedere.joined(separator: ". "))." }
     /// Lavora il pilota automatico: un video che si spiega gia' da solo non prende passi di schema, se no aspetterebbe il "Va bene" di una persona.
     var daSolo = false
     /// Sotto questi secondi l'Autore riprova una volta con altre cose della fonte. Se non ce ne sono il video resta corto: meglio che allungato.
@@ -158,7 +162,7 @@ struct Giro: Sendable {
     // MARK: Spiegatore e Autore
 
     private func spiegatore(_ l: inout Lavoro) async throws {
-        let raw = try await chiedi("Spiegatore", MetodoFrasi.spiegatoreSystem, MetodoFrasi.spiega(l.domanda, l.fonti.map(\.testo)), MetodoFrasi.spiegatore)
+        let raw = try await chiedi("Spiegatore", MetodoFrasi.spiegatoreSystem, MetodoFrasi.spiega(l.domanda, l.fonti.map(\.testo), vedere: vedere), MetodoFrasi.spiegatore)
         let s = Spiegazione.leggi(raw, fonti: l.fonti.count)
         guard !raw.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, s.risposta.count >= 8 || s.anelli.count >= 2 else { throw ErroreGiro.nonRiuscito("Non sono riuscito a costruire una spiegazione con i fatti trovati. Riprova, o fai una domanda piu' precisa.") }
         l.catena = raw.trimmingCharacters(in: .whitespacesAndNewlines); l.spiegazione = s

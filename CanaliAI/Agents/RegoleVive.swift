@@ -160,7 +160,7 @@ struct RegoleVive {
     private func cede(_ c: Controllo, _ r: Indicazioni?) -> Bool {
         guard let r else { return false }
         switch c {
-        case .durata: return r.secondi != nil
+        case .durata: return r.secondi != nil || r.circa != nil
         case .frase(_, .inizio), .domanda(.inizio), .paroleGancio, .nonIniziare: return r.inizio != nil
         case .frase(_, .fine), .domanda(.fine): return r.fine != nil
         case .parole(let l): return l.contains { x in r.obbligatorie.contains { Self.dice($0, x) } }

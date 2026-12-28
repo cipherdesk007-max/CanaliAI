@@ -131,6 +131,26 @@ enum ChatBrain {
 
     // MARK: leggere la risposta del modello
 
+    // MARK: dire solo quello che e' vero
+
+    /// Lavori che cominciano dopo la frase e durano: qui il modello non puo' sapere se sono riusciti. Quello che si puo' dire prima lo scrive il codice.
+    private static let avvii = ["crea_short": "Va bene, preparo il video", "crea_lungo": "Va bene, preparo il video lungo", "crea_storia": "Va bene, preparo la storia", "pubblica": "Va bene, guardo il video da pubblicare", "copertina": "Va bene, preparo la copertina",
+                                "aggiorna_canale": "Va bene, preparo i testi del canale", "calendario": "Va bene, preparo il calendario", "proponi": "Va bene, cerco qualche idea", "nuovo_canale": "Va bene, preparo il canale", "nuovo_canale_ai": "Va bene, preparo il canale",
+                                "collega": "Va bene, comincio il collegamento", "addestra": "Va bene, preparo l'allenamento", "controlla_canale": "Va bene, controllo il canale", "naviga": "Va bene, comincio", "cerca": "Va bene, cerco"]
+    /// "Ho creato lo short", "e' pronto", "puo' essere pubblicato".
+    static func diceFatto(_ s: String) -> Bool {
+        c(#"\b(?:ho|abbiamo|e'|e|sono|stat[oaie]) (?:gia' |gia |appena |ora |adesso |stat[oaie] )*(?:cre|fatt|prepar|pubblic|caric|complet|realizz|gener|scritt|mont|programm|aggiorn|finit|termin|pront|online|disponibil|colleg|trovat)\w*|\becco(?:lo|la|li|ti)?\b|\bfatto\b|\b(?:puo'?|puoi|possiamo|pronto per) (?:gia )?(?:essere pubblicat|pubblicar|caricar|guardar|vederl)\w*|\b(?:creat|pubblicat|caricat|completat|realizzat)[oaie]\b"#, piega(s))
+    }
+    /// La frase da mostrare (e da imparare) insieme all'azione. Per un video la scrive sempre il codice; per gli altri lavori lunghi solo se il modello dice che sono gia' fatti.
+    static func onesta(_ r: Reply, argomento: String? = nil) -> Reply {
+        guard let a = r.action, let frase = avvii[a.name] else { return r }
+        let crea = a.name.hasPrefix("crea_")
+        guard crea || diceFatto(r.reply) else { return r }
+        let s = frase + (crea && a.name != "crea_storia" ? argomento.map { ": \($0)" } ?? "" : "")
+        var x = r; x.reply = s + (s.last.map { "?!.".contains($0) } == true ? "" : ".")
+        return x
+    }
+
     /// Com'e' andata: scritta bene, rimessa a posto dal codice, testo semplice, una domanda del codice al posto suo, o da rifare (con l'errore da dire al modello).
     enum Lettura: Equatable {
         case buona, recuperata, testo, domanda, rotta(String)
@@ -411,6 +431,15 @@ enum ChatBrain {
     static func quickIntent(_ text: String) -> Action? {
         // "fai uno short su..., cerca sul web": e' un video, e le fonti si cercano anche sugli altri siti
         if let s = senzaWeb(text) { if let a = quickIntent(s), a.name.hasPrefix("crea_") { return a } }
+        // "Fammi uno short su... Fai vedere le casse. Parti con una domanda": decide la frase che ordina, non le parole delle altre ("fai vedere" era "mostrami i video")
+        let d = RichiestaDetta.dividi(text)
+        // e senza l'argomento: "come mostra i colori un camaleonte" non chiede di mostrare niente
+        let testa = d.argomento.flatMap { d.ordine.range(of: String($0.dropFirst()), options: .caseInsensitive) }.map { String(d.ordine[..<$0.lowerBound].dropLast()) } ?? d.ordine
+        if d.video, testa != text, var a = quickIntent(testa) ?? (d.argomento != nil && !OrdineChiaro.domanda(testa) ? Action(name: "crea_short") : nil), ["crea_short", "crea_lungo"].contains(a.name) {
+            a.topic = d.argomento
+            if a.name == "crea_short", ScriptParser.find(#"\b(?:shorts?|breve|corto)\b"#, in: d.ordine) == nil, ScriptParser.find(#"\b(?:video lungo|capitoli|(?:[3-9]|\d\d) minuti)\b"#, in: text) != nil { a.name = "crea_lungo" }
+            return a
+        }
         let t = text.lowercased().folding(options: .diacriticInsensitive, locale: Locale(identifier: "it_IT"))
         func has(_ words: String...) -> Bool { words.contains { t.contains($0) } }
         let topic = extractTopic(text)
@@ -482,7 +511,10 @@ enum ChatBrain {
     }
 
     /// "fammi un video lungo su come funziona ChatGPT" -> "come funziona ChatGPT"
-    static func extractTopic(_ text: String) -> String? {
+    static func extractTopic(_ detto: String) -> String? {
+        // l'argomento sta nella frase che chiede il video, e finisce li': quello che viene dopo sono richieste
+        let d = RichiestaDetta.dividi(detto), text = d.ordine
+        if let a = d.argomento { return a }
         for key in [" sull'", " sullo ", " sulla ", " sulle ", " sugli ", " sui ", " sul ", " su ", " riguardo ", " di come ", " che spiega "] {
             if let r = text.range(of: key, options: [.caseInsensitive, .backwards]) {
                 var s = String(text[r.upperBound...]).trimmingCharacters(in: .whitespacesAndNewlines.union(.punctuationCharacters))

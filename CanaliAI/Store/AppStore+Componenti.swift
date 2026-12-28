@@ -10,6 +10,14 @@ extension AppStore {
         g.daSolo = solo
         // lavora da solo: un video che si spiega gia' non prende niente da approvare, e non si scrive niente di nuovo senza qualcuno che lo guardi
         if solo, (l.immaginiSemplici ?? [:]).isEmpty, l.creatiUsati.isEmpty { return }
+        // una frase senza figura che nomina una cosa concreta: la sua foto libera. Se non c'e' resta il soggetto del video, e non si chiede niente
+        if !solo, !(l.senzaImmagine ?? []).isEmpty, Permessi.ora.internet, Livelli.calore < .caldo {
+            let F = fotoCreata()
+            do {
+                let n = try await g.conFoto(l, libreria: libreriaCreati) { await F.crea($0, parti: []) }
+                if n.scena != l.scena { l = n; try? cartella.salva(l); g = giro(team, creati: l.creati, esclusi: l.esclusi ?? []) ?? g; g.daSolo = solo }
+            } catch { if !(error is CancellationError) { log("Immagini", "foto per una frase non cercata: \(error.localizedDescription)") } }
+        }
         let frasi = g.frasiDaRiempire(l), senza = Set(l.senzaImmagine ?? []), accese = Set(ImparaStore.shared.abilita.filter { $0.stato == .attiva }.compactMap(\.programma))
         // scrivere da zero un effetto o un'animazione costa minuti e spesso non viene: solo per una frase senza nessuna figura. Numeri e schemi si'
         let buchi = Componenti.buchi(frasi.filter { f in senza.contains(f.id) || Componenti.manca(f.testo, frase: f.id)?.genere.daDati == true })
@@ -38,14 +46,8 @@ extension AppStore {
                     } else { log("Laboratorio", "\(b.genere.dice) c'e', ma in questa scena non entra: resta la figura di prima") }
                 case .no(_, let p):
                     log("Laboratorio", "non ci sono riuscito (\(p.joined(separator: "; "))): il video si fa con quello che ho")
-                    if !solo, !esito.voci.contains(where: { $0.stato == .serve }) { var v = ComponentiVideo.Voce(b, stato: .serve); v.provato = p; esito.voci.append(v) }
                 }
             }
-        }
-        // una frase rimasta senza figura: una foto della persona la risolve. Una richiesta sola per video
-        if !solo, !esito.voci.contains(where: { $0.stato == .serve }), let id = l.senzaImmagine?.first, let t = l.scena?.frasi.first(where: { $0.id == id })?.testo, !t.hasSuffix("?"), let n = Componenti.nome(t) {
-            var v = ComponentiVideo.Voce(.init(frase: id, testo: t, genere: .animazione, titolo: n, dati: .nullo, scritte: []), stato: .serve)
-            v.provato = ["le figure pronte e i soggetti creati: nessuno e' \(n)"]; esito.voci.append(v)
         }
         try? cartella.salva(l)
         if esito.voci.isEmpty { cartella.togli(ComponentiVideo.nomeFile) } else { try? cartella.scrivi(esito, ComponentiVideo.nomeFile) }

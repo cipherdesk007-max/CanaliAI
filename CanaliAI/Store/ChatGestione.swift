@@ -287,9 +287,10 @@ extension ChatStore {
         case .tuttoLui(let c): guard let x = store.channel(c) else { return false }; chiedi(prima + "Fa tutto lui su \(x.title)? \(ChiDecide.lui.spiega)", d)
         case .dettato(_, let l): chiedi(prima + "Vuoi un video su \(l.map { "\"\($0.testo)\"" }.joined(separator: " e "))?", d)
         case .crea(let a, _) where a.name == "autopilota": chiediAutopilota(a.value != "off")
-        case .crea(let a, _) where a.value == PortaUtente.valore || a.field == PortaUtente.valore: chiedi(prima + "Nelle fonti non ho trovato conferma di \"\(a.topic ?? "")\". Faccio il video lo stesso?", d)
+        case .crea(let a, _) where a.value == PortaUtente.valore || a.field == PortaUtente.valore: chiedi(prima + "Nelle fonti non ho trovato conferma di \"\(Indicazioni.senzaOrdini(a.topic ?? ""))\". Faccio il video lo stesso?", d)
         case .crea(let a, _): chiedi(prima + "Faccio il video\(a.topic.map { " \"\($0)\"" } ?? "")?", d)
-        case .componente(let v, _), .serve(let v, _): return mostraComponenti(v, store: store)
+        case .componente(let v, _): return mostraComponenti(v, store: store)
+        case .serve(let v, _): mostraComponenti(v, store: store); post("Non mi serve piu' niente per quel video: si fa con le figure che ho.", projectId: v)
         case .qualeCanale: return false
         }
         return true
@@ -499,7 +500,7 @@ extension ChatStore {
         guard let c = canale else { post("Prima crea un canale."); return }
         switch a.name {
         case "idea":
-            guard let t = a.topic, !ScriptParser.content(t).isEmpty else { post("Su che argomento?"); return }
+            guard let t = a.topic.map({ Indicazioni.senzaOrdini($0) }), !ScriptParser.content(t).isEmpty else { post("Su che argomento?"); return }
             let (ind, _) = Indicazioni.leggi(said), q = Quando.leggi(said) ?? Quando.leggi(a.value ?? "")
             if ComandoPiano.ordina(said, t) {
                 let piano = said.lowercased().contains("al piano") || said.lowercased().contains("nel piano")

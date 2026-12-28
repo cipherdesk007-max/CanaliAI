@@ -55,6 +55,8 @@ struct AgentTeam {
         var extraResearch: String = ""
         /// Le richieste dell'utente per questo video (Indicazioni.perIlModello).
         var indicazioni: String = ""
+        /// Quello che vuole vedere, con le sue parole, e quanto puo' durare: per i passi della spiegazione e per le figure.
+        var figure: [String] = [], circa: Int? = nil
         /// Tipo di gancio per questo video (nil = nessuna regola in piu', come nei dati di addestramento).
         var hook: HookType? = nil
         /// Forme d'apertura degli ultimi video (dal piu' nuovo) e seme: servono a non fare video tutti uguali.

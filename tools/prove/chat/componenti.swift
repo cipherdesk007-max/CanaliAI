@@ -26,7 +26,9 @@ import Foundation
         prova("componenti: il disegno si mostra e si chiede se tenerlo", ultimo().contains("Mi mancava un grafico") && ultimo().contains("tutti i canali") && chat.domandaAperta?.cosa == .componente(v.id, frase: "F2") && chat.messages.last?.image?.hasSuffix("F2.jpg") == true, ultimo())
         await di("sì")
         prova("componenti: si' = tenuto per tutti i canali, e si vede in Cosa ha imparato", stato("F2") == .tenuto && ArchivioProgrammini.dellApp.uno(p.id) != nil && ImparaStore.shared.abilita.contains { $0.programma == p.id && $0.campo == .strumento })
-        prova("componenti: poi dice che cosa gli serve, perche', che cosa ha provato e le strade", ultimo().hasPrefix("**Mi serve una foto di luna") && ultimo().contains("Ho gia' provato: un'animazione") && ultimo().contains("fai senza") && chat.domandaAperta?.cosa == .serve(v.id, frase: "F4"), ultimo())
+        prova("componenti: per una figura che manca non chiede niente, il video si fa lo stesso", !ultimo().contains("Mi serve") && chat.domandaAperta == nil && stato("F4") == .senza, ultimo())
+        // una domanda aperta da una versione di prima: si puo' ancora rispondere
+        _ = prepara([(b3, .serve)]); chat.chiediFoto(v.id, "F4", store: store)
         await di("fai senza")
         prova("mi serve: fai senza", stato("F4") == .senza && chat.domandaAperta == nil && store.fattoAlVideo.isEmpty, ultimo())
         // un altro grafico tenuto prende il posto di quello di prima
@@ -45,7 +47,7 @@ import Foundation
         await di("togli il disegno"); prova("componenti: togli il disegno", store.fattoAlVideo == ["togli F2"], ultimo())
         // la foto chiesta
         let e = NSTemporaryDirectory() + "foto-" + UUID().uuidString; defer { try? FileManager.default.removeItem(atPath: e) }
-        _ = prepara([(b3, .serve)]); chat.mostraComponenti(v.id, store: store); await di("ti mando una foto")
+        _ = prepara([(b3, .serve)]); chat.chiediFoto(v.id, "F4", store: store); await di("ti mando una foto")
         prova("mi serve: come mandarla, e i diritti", ultimo().contains("permesso") && chat.domandaAperta?.cosa == .serve(v.id, frase: "F4"), ultimo())
         try? FileManager.default.createDirectory(at: URL(fileURLWithPath: e), withIntermediateDirectories: true)
         try? Data("abc".utf8).write(to: MediaFiles.url(e + "/a.jpg")); try? Data("abcdefgh".utf8).write(to: MediaFiles.url(e + "/b.jpg"))
@@ -54,7 +56,7 @@ import Foundation
         await chat.sendMedia("ecco", media: [ChatMedia(video: false, anteprima: e + "/b.jpg", fotogrammi: [e + "/b.jpg"])], channelId: nil, store: store)
         prova("mi serve: la foto va in quella frase", store.fattoAlVideo.last == "foto F4 luna mia" && stato("F4") == .foto && chat.domandaAperta == nil, store.fattoAlVideo)
         // un link senza licenza non entra
-        _ = prepara([(b3, .serve)]); chat.mostraComponenti(v.id, store: store); await di("https://www.youtube.com/watch?v=abc")
+        _ = prepara([(b3, .serve)]); chat.chiediFoto(v.id, "F4", store: store); await di("https://www.youtube.com/watch?v=abc")
         prova("mi serve: da YouTube non prende niente", store.fattoAlVideo.isEmpty && ultimo().contains("YouTube") && chat.domandaAperta != nil, ultimo())
         await di("no"); prova("mi serve: no = fai senza", stato("F4") == .senza, ultimo())
         _ = prepara([]); prova("componenti: niente da dire, niente messaggi", !chat.mostraComponenti(v.id, store: store))

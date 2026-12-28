@@ -234,6 +234,26 @@ func provaGenerata() async {
         ok("lavori di prima: si leggono e si riscrivono uguali", letto.propria == true && letto.generata == nil && letto.profondita == nil && !riscritto.contains("generata") && !riscritto.contains("profondita"), riscritto)
         // niente posto, schema, o figura non venuta: tutto com'era
         D.testi = []; let v1 = try await g2.conFigure(solo, f, riservati: 3); ok("niente posto: non si disegna", v1.scena == solo.scena && D.testi.isEmpty)
+        // senza disegnatore: la cosa concreta detta nella frase si cerca fra le foto, un'idea no, e non si chiede mai niente
+        do {
+            final class Cercate: @unchecked Sendable { var n: [String] = [] }
+            let C = Cercate(), conchiglia = n.creati?["creato_conchiglia"]
+            func prova(_ r: String, genere: String = "1", concetto: String = "COSA", pezzo: String = "NO", c: SoggettoCreato?, solo pilota: Bool = false) async throws -> Giro.Lavoro {
+                C.n = []
+                let chi: Giro.Chiedi = { a, s, p, k in s == Giro.figureSystem ? r : s == Creatore.genereSystem ? genere : p.contains("Se smonto o apro") ? pezzo : p.contains("COSA o CONCETTO") ? concetto : p.contains("parte del corpo") ? "NO" : try await penna(a, s, p, k) }
+                var g = Giro(catalogo: vero, controllo: ControlloScena(catalogo: vero), chiedi: chi); g.daSolo = pilota
+                return try await g.conFoto(solo) { x in C.n.append(x); return c }
+            }
+            let a = try await prova("1 | conchiglia", c: conchiglia)
+            ok("foto: la cosa concreta della frase si vede", C.n == ["conchiglia"] && a.scena?.frasi.first { $0.id == "F3" }?.immagini.first?.parte == "creato_conchiglia.insieme" && a.senzaImmagine?.contains("F3") != true, "\(C.n)")
+            let b = try await prova("NESSUNA", c: conchiglia); ok("foto: niente di concreto, resta il soggetto", b.scena == solo.scena && C.n.isEmpty)
+            let d = try await prova("1 | anno", genere: "5", concetto: "CONCETTO", c: conchiglia); ok("foto: un'idea non si cerca", d.scena == solo.scena && C.n.isEmpty, "\(C.n)")
+            let z = try await prova("1 | conchiglia", concetto: "CONCETTO", c: conchiglia); ok("foto: passata per cosa ma e' un'idea, non si cerca", z.scena == solo.scena && C.n.isEmpty, "\(C.n)")
+            let e = try await prova("1 | sottomarino", c: conchiglia); ok("foto: una cosa che la frase non dice non vale", e.scena == solo.scena && C.n.isEmpty, "\(C.n)")
+            let h = try await prova("1 | conchiglia", pezzo: "SI", c: nil); ok("foto: un pezzo si cerca col nome del soggetto; se non c'e' resta com'era", h.scena == solo.scena && C.n.count == 1 && C.n[0] == "conchiglia delle foglie", "\(C.n)")
+            let p = try await prova("1 | conchiglia", c: conchiglia, solo: true); ok("foto: il pilota automatico non aggiunge niente da approvare", p.scena == solo.scena && C.n.isEmpty)
+            ok("nome intero del pezzo", [("piani", "sottomarino", "Come funziona un sottomarino?", "piani del sottomarino"), ("ala", "ape", "Come vola un'ape?", "ala dell'ape"), ("coda", "volpe", "Perché la volpe ha la coda folta?", "coda della volpe"), ("lacci", "zaini", "Come reggono gli zaini?", "lacci degli zaini")].allSatisfy { Giro.delSoggetto($0.0, $0.1, domanda: $0.2) == $0.3 })
+        }
         var rotto = f; rotto.disegna = { _, _ in throw ErroreGiro.nonRiuscito("no") }; let v2 = try await g2.conFigure(solo, rotto); ok("il disegno non viene: la scena resta com'era", v2.scena == solo.scena)
         var pil = g2; pil.daSolo = true; var bene = solo; bene.immaginiSemplici = nil; bene.creati = nil; D.testi = []; let v3 = try await pil.conFigure(bene, f); ok("pilota automatico, video che si spiega gia': niente da approvare", v3.scena == bene.scena && D.testi.isEmpty)
     } catch { ok("figure nelle frasi", false, "\(error)") }

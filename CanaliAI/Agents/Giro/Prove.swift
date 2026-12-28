@@ -18,12 +18,55 @@ extension Giro {
     private static let contrari: [(String, String)] = [("piu", "meno"), ("aument\\w+", "diminui\\w+"), ("cresc\\w+", "cala(?:no|re)?"), ("sal(?:gono|ire|ita)", "scend\\w+|disces\\w"), ("cald\\w+", "fredd\\w+"), ("dentro|intern\\w+", "fuori|estern\\w+"),
         ("sopra", "sotto"), ("maggior\\w*", "minor\\w*"), ("grand[ei]", "piccol\\w"), ("alt[oaie]", "bass[oaie]"), ("pesant\\w", "legger\\w"), ("dens[oaie]", "rad[oaie]|rarefatt\\w"), ("espand\\w+|dilat\\w+", "contra(?:e|ggono|rre|zione)|restring\\w+"),
         ("veloc\\w+", "lent\\w+"), ("fort[ei]", "debol\\w"), ("vicin\\w", "lontan\\w"), ("apr\\w+|apert\\w", "chiud\\w+|chius\\w"), ("assorb\\w+", "riflett\\w+|rifless\\w"), ("lungh?[oaie]", "cort\\w|brev[ei]"), ("giorn[oi]", "nott[ei]"), ("estat[ei]|estiv\\w", "invern\\w+"), ("nord", "sud"), ("spess[oaie]", "sottil\\w")]
-    private static let forse = #"\b(?:forse|probabil\w*|ipotes\w*|ipotizz\w*|(?:si|ci si) (?:presuppone|presume|pensa|ritiene|suppone|crede)|dovrebb\w*|potrebb\w*|sarebb\w*|avrebb\w*|teori[ae]|suggerisc\w*|sembr\w*|secondo)\b"#
-    /// La fonte dice "dovrebbero", la frase dice "faranno": un'ipotesi raccontata come certa.
+    /// Parole di dubbio che reggono tutto quello che segue ("si pensa che...", "secondo alcuni studiosi..."). "Secondo il principio di Archimede", "10 metri al secondo" e "la teoria della gravita'" non sono dubbi.
+    private static let regge = #"ipotes[ie]\w*|ipotizz\w*|(?:e|sembra|pare|appare) (?:molto |poco |piu )?probabil[ei] che|(?:si|ci si) (?:presuppone|presume|pensa|ritiene|suppone|crede)|(?:alcuni|molti|gli|certi|vari|diversi) (?:\w+ ){1,2}(?:pensano|ritengono|credono|suppongono|sospettano)|(?:una|alcune|varie|diverse|altra|altre|certe) teori[ae]|teori[ae](?! (?:di|del|dell|dello|della|dei|degli|delle|cinetica)\b)|suggerisc\w*|sembra(?:no)? che|pare che|secondo (?:l |la |le |gli |i |un |una |uno )?(?:alcun\w+|molt\w+|divers\w+|vari\w*|cert\w+|recent\w+|stud\w+|ricer\w+|espert\w+|scienziat\w+|storic\w+|biolog\w+|astronom\w+|geolog\w+|archeolog\w+)"#
+    /// E quelle che riguardano solo la loro proposizione. "Puo'" e "possono" dicono che cosa una cosa sa fare: non sono un dubbio.
+    private static let locale = #"forse|probabil(?:e|i|mente)|dovrebb\w*|potrebb\w*|sarebb\w*|avrebb\w*|sembr\w*"#
+    private static let forse = #"\b(?:"# + regge + "|" + locale + #")\b"#
+    private static func pieghe(_ t: String) -> String { ScriptParser.fold(t).replacingOccurrences(of: "['\u{2019}]", with: " ", options: .regularExpression) }
+    /// I pezzi della fonte detti come ipotesi, e tutto il resto.
+    private static func ipotesi(_ fonte: String) -> (dubbi: [String], certi: [String]) {
+        var dubbi: [String] = [], certi: [String] = []
+        func c(_ t: String, _ r: String) -> Range<String.Index>? { t.range(of: r, options: .regularExpression) }
+        func parole(_ t: String) -> Int { ScriptParser.content(t.replacingOccurrences(of: forse, with: " ", options: .regularExpression)).count }
+        let stacca = #"[;:]|,? (?:ma|mentre|invece|pero|tuttavia|anche se)\b"#
+        for intera in ScriptParser.splitSentences(fonte) {
+            // "come potrebbe suggerire un'analisi superficiale" non e' un dubbio della fonte
+            let f = pieghe(intera).replacingOccurrences(of: #"\bcome (?:potrebbe|si potrebbe|puo) \w+"#, with: "", options: .regularExpression)
+            // "se non ci fosse l'aria sarebbe buio", "altrimenti sarebbe": non e' un'ipotesi, e' che cosa succede senza
+            let immaginata = c(f, #"\b(?:altrimenti|senza|se (?:\w+ ){0,4}\w+ss(?:e|ero|imo))\b"#) != nil
+            for tratto in f.replacingOccurrences(of: stacca, with: "\u{1}", options: .regularExpression).split(separator: "\u{1}").map(String.init) {
+                if let r = c(tratto, #"\b(?:"# + regge + #")\b"#) {
+                    // "la causa e' ancora un'ipotesi": quello che la parola regge sta prima
+                    let dopo = String(tratto[r.lowerBound...]), prima = String(tratto[..<r.lowerBound])
+                    if parole(dopo) >= 2 { dubbi.append(dopo); certi.append(prima) } else { dubbi.append(tratto) }
+                    continue
+                }
+                let P = tratto.replacingOccurrences(of: ",| (?=(?:perche|poiche|dato che|dove|quando)\\b)| e (?=(?:\\w+ ){0,1}(?:\(locale))\\b)", with: "\u{1}", options: .regularExpression).split(separator: "\u{1}").map(String.init)
+                var d = Set(P.indices.filter { c(P[$0], #"\b(?:"# + locale + #")\b"#) != nil })
+                if immaginata { d = d.filter { c(P[$0], #"\b(?:forse|probabil\w+)\b"#) != nil } }
+                // "Gli anelli, fatti di ghiaccio, potrebbero sparire": da sola non dice di che cosa, valgono anche le vicine
+                for k in d where parole(P[k]) < 2 { for v in [k - 1, k + 1] where P.indices.contains(v) { d.insert(v) } }
+                for k in P.indices { if d.contains(k) { dubbi.append(P[k]) } else { certi.append(P[k]) } }
+            }
+        }
+        return (dubbi, certi)
+    }
+    /// La fonte dice "dovrebbero", la frase dice "faranno": un'ipotesi raccontata come certa. Conta solo il dubbio su quella cosa: un "forse" in un'altra proposizione,
+    /// o in un'altra citazione della stessa frase, faceva dire "Probabilmente un sottomarino si muove in acqua controllando il suo peso".
     static func troppoSicura(_ frase: String, _ fonte: String) -> Bool {
-        func c(_ t: String) -> Bool { ScriptParser.fold(t).range(of: forse, options: .regularExpression) != nil }
-        // "come potrebbe suggerire un'analisi superficiale" non e' un dubbio della fonte
-        return !dice(frase).isEmpty && c(ScriptParser.fold(fonte).replacingOccurrences(of: #"\bcome (?:potrebbe|si potrebbe|puo) \w+"#, with: "", options: .regularExpression)) && !c(frase)
+        let detta = pieghe(dice(frase))
+        guard !detta.isEmpty, detta.range(of: forse, options: .regularExpression) == nil else { return false }
+        let (dubbi, certi) = ipotesi(fonte)
+        guard !dubbi.isEmpty else { return false }
+        let mie = Array(Set(ScriptParser.content(detta))), sicure = certi.flatMap { ScriptParser.content($0) }
+        return dubbi.contains { d in
+            // "a forse 500 metri": in dubbio e' il numero, e basta
+            if let r = d.range(of: #"\b(?:forse|probabilmente) (?:\w{1,5} ){0,2}\d[\d.,]*"#, options: .regularExpression), let n = d[r].split(separator: " ").last { return detta.contains(n) }
+            let sue = Set(ScriptParser.content(d.replacingOccurrences(of: forse, with: " ", options: .regularExpression)))
+            let comuni = mie.filter { w in sue.contains { ScriptParser.sameWord(w, $0) } }
+            return comuni.count >= min(2, max(1, sue.count - 1)) && comuni.contains { w in !sicure.contains { ScriptParser.sameWord(w, $0) } }
+        }
     }
     /// La frase usa il contrario di quello che dice la fonte: "piu' pressione" quando la fonte dice solo "meno". nil = niente da dire.
     static func rovesciata(_ frase: String, _ fonte: String) -> String? {
@@ -292,7 +335,7 @@ extension Giro {
             F = G
         }
         // troppo lungo: via una frase di mezzo, dal fondo, prima quelle la cui fonte e' gia' usata da un'altra
-        while F.count > 4, durata(F) > massimo {
+        while F.count > 4, durata(F) > massimo || F.count > ControlloScena.frasi {
             let mezzo = (1..<(F.count - 1)).reversed(), k = mezzo.first { k in F[k].citate.allSatisfy { x in F.indices.contains { $0 != k && F[$0].citate.contains(x) } } } ?? F.count - 2
             l.note.append("tolta perche' il video era troppo lungo: \(F[k].testo)")
             F.remove(at: k); F[k].testo = Frasi.sciolta(F[k].testo)

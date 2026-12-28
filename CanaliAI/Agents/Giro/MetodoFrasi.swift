@@ -24,7 +24,8 @@ enum MetodoFrasi {
     // MARK: Spiegatore (catena2)
     static let spiegatoreSystem = "Sei bravo a spiegare le cause delle cose a chi non sa niente dell'argomento. Usi solo le schede che ricevi. Parole semplici, frasi corte, italiano corretto con gli accenti."
     static func numerate(_ fonti: [String]) -> String { fonti.enumerated().map { "[\($0 + 1)] \($1)" }.joined(separator: "\n") }
-    static func spiega(_ domanda: String, _ fonti: [String]) -> String {
+    /// `vedere`: quello che la persona vuole vedere, solo se l'ha detto. Resta un passo da trovare nelle frasi della fonte, non un fatto.
+    static func spiega(_ domanda: String, _ fonti: [String], vedere: [String] = []) -> String {
         """
         Domanda: \(domanda)
 
@@ -36,7 +37,7 @@ enum MetodoFrasi {
         RISPOSTA: ...
         1. ... [4]
         2. ... [2]
-        """
+        """ + (vedere.isEmpty ? "" : "\n\nChi ha chiesto il video ha scritto: \(vedere.joined(separator: ". ")). Metti questi passaggi nella catena, se stanno nelle frasi della fonte.")
     }
 
     // MARK: Autore (frasi)

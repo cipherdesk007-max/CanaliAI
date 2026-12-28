@@ -50,8 +50,6 @@ func componentiFinti(_ banco: Banco) async {
         if let y = x.altri { if case .success = await lab(["no"]).0.usa(g.programma, dati: y) {} else { check(false, "di serie \(x.genere) con altri dati") } }
     }
 
-    let s = Componenti.miServe(b, provato: ["un grafico"])
-    check(s.hasPrefix("**Mi serve") && s.contains("Perche'") && s.contains("Ho gia' provato") && s.contains("fai senza"), "messaggio mi serve")
     for (t, r) in [("fai senza", Componenti.Risposta.senza), ("No", .senza), ("ti mando una foto", .foto), ("https://it.wikipedia.org/wiki/Leone.", .link(URL(string: "https://it.wikipedia.org/wiki/Leone")!))] { check(Componenti.leggi(t) == r, "risposta \(t)") }
     for t in ["fai uno short sui gatti", "http://a.it/x.jpg", "senza musica"] { check(Componenti.leggi(t) == nil, "non e' una risposta: \(t)") }
 }

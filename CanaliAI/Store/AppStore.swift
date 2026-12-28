@@ -419,7 +419,7 @@ final class AppStore: ObservableObject {
         let abilita = ImparaStore.shared.perVideo(chosen), guida = guida + AbilitaAlLavoro.guida(abilita)   // cosa ha imparato
         // quello che hai chiesto tu: gli agenti lo leggono, e alla fine l'app lo applica alla lettera
         let richieste = self.richieste(indicazioni, canale: channel.id, argomento: chosen)
-        if let richieste { team.memory.indicazioni = richieste.perIlModello; channel.tone = richieste.tono ?? channel.tone }
+        if let richieste { team.memory.indicazioni = richieste.perIlModello; team.memory.figure = richieste.figure; team.memory.circa = richieste.circa; channel.tone = richieste.tono ?? channel.tone }
         if ownsBusy { busy = "Il Ricercatore legge le fonti" }
         senzaFonti = nil
         let ricerca = chat.apri(.ricerca, "Cerco fatti su: \(chosen)", canale: channel.id)

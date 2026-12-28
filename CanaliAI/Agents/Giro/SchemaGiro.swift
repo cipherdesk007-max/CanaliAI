@@ -51,7 +51,7 @@ extension Giro {
         guard !dubbie.isEmpty else { return scelte }
         var raw = ""
         do {
-            raw = try await chiedi("Immagini", Self.schemaSystem, "Domanda del video: \(l.domanda)\n\n" + dubbie.map { i in
+            raw = try await chiedi("Immagini", Self.schemaSystem, "Domanda del video: \(l.domanda)\(daVedere)\n\n" + dubbie.map { i in
                 "F\(i + 1)) \(frasi[i].testo)\n" + tutte[i].enumerated().map { "   \($0 + 1) = \(LettoreSchema.dice($1.passo))" }.joined(separator: "\n") }.joined(separator: "\n"), MetodoFrasi.immagini)
         } catch where l.tuo == true && !(error is CancellationError) && !Task.isCancelled {}      // il testo e' della persona: vale la lettura del codice
         for r in LettoreFatti.righe(raw) {

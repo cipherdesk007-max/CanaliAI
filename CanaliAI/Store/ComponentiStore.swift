@@ -14,7 +14,7 @@ struct ComponentiVideo: Codable, Equatable {
     static let nomeFile = "componenti.json"
 }
 
-/// La chat dei componenti: li mostra, chiede se tenerli, e quando serve davvero qualcosa lo dice.
+/// La chat dei componenti: li mostra e chiede se tenerli. Per una figura che manca non chiede niente.
 @MainActor
 extension ChatStore {
     private func file(_ id: UUID, _ store: AppStore) -> URL { store.docs.appendingPathComponent("Giri/\(id.uuidString)/\(ComponentiVideo.nomeFile)") }
@@ -26,7 +26,7 @@ extension ChatStore {
     }
     private func voce(_ id: UUID, _ frase: String, _ store: AppStore) -> ComponentiVideo.Voce? { componenti(id, store)?.voci.first { $0.frase == frase } }
 
-    /// Una domanda per volta: prima quello che ho fatto, poi quello che mi serve. Il video intanto e' gia' pronto da guardare.
+    /// Una domanda per volta su quello che ho fatto. Il video intanto e' gia' pronto da guardare.
     @discardableResult func mostraComponenti(_ id: UUID, store: AppStore) -> Bool {
         guard let c = componenti(id, store), store.projects.contains(where: { $0.id == id }) else { return false }
         if let v = c.voci.first(where: { $0.stato == .daMostrare }) {
@@ -40,11 +40,8 @@ extension ChatStore {
             chiedi(che + (v.riusabile ? "Lo tengo per i prossimi video di tutti i canali? Scrivi \"si'\" per tenerlo, \"no\" per rimettere la figura di prima, \"solo qui\" per usarlo una volta." : "Va bene cosi'? Scrivi \"si'\" per lasciarlo in questo video, \"no\" per rimettere la figura di prima."), .componente(id, frase: v.frase), projectId: id, image: img)
             return true
         }
-        if let v = c.voci.first(where: { $0.stato == .serve }) {
-            let b = BucoVideo(frase: v.frase, testo: v.testo, genere: v.genere, titolo: v.titolo, dati: .nullo, scritte: [])
-            chiedi(Componenti.miServe(b, provato: v.provato), .serve(id, frase: v.frase), projectId: id)
-            return true
-        }
+        // "Mi serve una foto di direzione": una versione di prima lo chiedeva. Il video si fa lo stesso, quindi non si chiede piu'
+        for v in c.voci where v.stato == .serve { segna(id, v.frase, .senza, store) }
         return false
     }
 

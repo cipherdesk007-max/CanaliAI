@@ -232,6 +232,89 @@ do {
     prova("tutto vietato: non resta senza copione, lo segnala", { var q = una; let v = Indicazioni(evita: ["api", "miele"]); q.shots = q.shots.map { var s = $0; s.narration = "Le api e il miele."; return s }; v.applica(&q); return q.shots.count >= 3 && !v.problemi(q).isEmpty }())
 }
 
+// MARK: 6b. l'argomento e' solo quello di cui il video parla, le altre frasi sono richieste
+do {
+    // il messaggio vero, parola per parola, e altre scritte apposta: come lo direbbe chi parla di corsa, chi scrive lungo, chi mette prima come lo vuole
+    let vero = "Fammi uno short che spiega come fa un sottomarino a scendere e a risalire. Fai vedere le casse che si riempiono d'acqua e poi si svuotano con l'aria. Parti con una domanda che incuriosisce, spiega un passaggio alla volta e finisci il discorso, anche se dura 70 o 80 secondi."
+    let casi: [(String, String, [String])] = [
+        (vero, "Come fa un sottomarino a scendere e a risalire", ["casse", "domanda che incuriosisce", "un passaggio alla volta", "70 o 80 secondi"]),
+        ("Fammi uno short su come vola un aereo. Mostra l'aria che passa sopra e sotto l'ala.", "Come vola un aereo", ["aria che passa sopra"]),
+        ("Crea uno short sulla Basilica di S. Pietro. Fai vedere la cupola dall'alto.", "Basilica di S. Pietro", ["cupola"]),
+        ("Fai un video su come lavorava il Dr. Fleming con la muffa. Parti dalla muffa sul piattino.", "Come lavorava il Dr. Fleming con la muffa", ["piattino"]),
+        ("fammi uno short sugli U.S.A. nello spazio. usa parole semplici", "U.S.A. nello spazio", ["parole semplici"]),
+        ("Fai uno short su perché 3.5 volt accendono un led. Mostra la corrente che passa.", "Perché 3.5 volt accendono un led", ["corrente"]),
+        ("Vorrei uno short su squalo vs. orca. Fai vedere i denti da vicino.", "Squalo vs. orca", ["denti"]),
+        ("Fammi uno short: perché il cielo è blu? E perché al tramonto è rosso?", "Perché il cielo è blu", ["al tramonto è rosso"]),
+        ("Fammi uno short che spiega come respira un pesce, fai vedere le branchie che si aprono", "Come respira un pesce", ["branchie"]),
+        ("Fai uno short su come nasce un arcobaleno, parti con una domanda e chiudi con un riassunto", "Come nasce un arcobaleno", ["domanda", "riassunto"]),
+        ("Parti con una domanda curiosa. Fammi uno short su come fa il geco a stare sul soffitto.", "Come fa il geco a stare sul soffitto", ["domanda curiosa"]),
+        ("Usa parole facili e vai piano. Crea un video su come funziona il cuore.", "Come funziona il cuore", ["parole facili"]),
+        ("fammi uno short su come si forma la neve\nfai vedere il cristallo che cresce\nniente paroloni\nchiudi con una frase che resta in testa", "Come si forma la neve", ["cristallo", "paroloni", "resta in testa"]),
+        ("Come fanno gli aerei a stare in aria? Fammi uno short. Mostrami bene l'ala.", "Come fanno gli aerei a stare in aria", ["ala"]),
+        ("Fammi uno short. Come fa il ghiaccio a galleggiare? Spiega un passaggio per volta.", "Come fa il ghiaccio a galleggiare", ["passaggio per volta"]),
+        ("Vorrei un video che spieghi perché le foglie cadono in autunno. Si deve vedere la foglia che si stacca. Grazie!", "Perché le foglie cadono in autunno", ["si stacca"]),
+        ("Preparami uno short sul perché sbadigliamo, spiegalo come se parlassi a un bambino", "Perché sbadigliamo", ["bambino"]),
+        ("fai uno short su come funziona la serratura e fai vedere i perni che si alzano", "Come funziona la serratura", ["perni"]),
+        ("Mi serve uno short su come si accende un fiammifero! Voglio vedere la scintilla. Anche se dura un minuto e mezzo va bene.", "Come si accende un fiammifero", ["scintilla", "minuto e mezzo"]),
+        ("Fammi uno short su come fa la calamita ad attirare il ferro. Non saltare nessun passaggio e non correre.", "Come fa la calamita ad attirare il ferro", ["saltare"]),
+        ("Genera uno short su come i gatti cadono in piedi. Racconta prima la schiena, poi le zampe.", "Come i gatti cadono in piedi", ["schiena"]),
+        ("Realizza uno short sul motore a scoppio. Vorrei che si vedesse il pistone che sale e scende. Tieni la spiegazione semplice.", "Motore a scoppio", ["pistone", "semplice"]),
+        ("fammi uno short su cosa succede se corri e finisci il fiato. mostra i polmoni", "Cosa succede se corri e finisci il fiato", ["polmoni"]),
+        ("Fai uno short su come mostra i colori un camaleonte. Inizia con una scena strana.", "Come mostra i colori un camaleonte", ["scena strana"]),
+        ("Fammi uno short su chi usa e chi evita lo zucchero. Metti un esempio di tutti i giorni.", "Chi usa e chi evita lo zucchero", ["esempio"]),
+        ("Fai uno short su come vedono le api (gli occhi composti). Fai vedere gli esagoni.", "Come vedono le api (gli occhi composti)", ["esagoni"]),
+        ("Crea uno short su come si salva un file: fai vedere il disco che gira", "Come si salva un file", ["disco"]),
+        ("Allora, stavo pensando ai vulcani. Fammi uno short su come esplode un vulcano. Si devono vedere il magma e il gas.", "Come esplode un vulcano", ["magma"]),
+        ("fammi uno short su come fa l'ape a fare il miele... fai vedere la sacca... e finisci con una curiosità", "Come fa l'ape a fare il miele", ["sacca", "curiosità"]),
+        ("Prepara un video dove spieghi come funziona il frigorifero. Segui il giro del gas dall'inizio alla fine.", "Come funziona il frigorifero", ["giro del gas"]),
+        ("Voglio uno short su come funziona la bussola; mostra l'ago che si gira verso nord; niente paroloni.", "Come funziona la bussola", ["ago"]),
+        ("Uno short su come nuota la medusa. Falle vedere mentre si stringe, con calma.", "Come nuota la medusa", ["stringe"]),
+        ("Fammi uno short su “Fermati e respira”. Spiega perché calma.", "Fermati e respira", ["perché calma"]),
+        ("Fammi uno short su come fa il termos a tenere caldo il caffè. Deve essere chiaro anche a chi non sa niente, e deve durare quanto serve.", "Come fa il termos a tenere caldo il caffè", ["chiaro anche"]),
+        ("Mi fai uno short su come si gonfia l'airbag? Fai vedere tutto al rallentatore.", "Come si gonfia l'airbag", ["rallentatore"]),
+        ("fammi uno short su come fa il pesce palla a gonfiarsi, voglio che si veda l'acqua che entra, e finisci con una battuta", "Come fa il pesce palla a gonfiarsi", ["acqua che entra", "battuta"]),
+        ("fai uno short su come si legge un calendario maya. mostra la ruota grande", "Come si legge un calendario maya", ["ruota"]),
+        ("Me lo fai uno short su come il corpo si scalda in pochi minuti? Parti da una persona che trema.", "Come il corpo si scalda in pochi minuti", ["trema"]),
+        ("Fammi uno short su come si orienta il piccione. Il piccione deve sembrare vero, non un cartone.", "Come si orienta il piccione", ["cartone"]),
+        ("Fammi uno short sulle maree. È importante che si capisca il ruolo della Luna.", "Maree", ["ruolo della Luna"]),
+    ]
+    for (s, a, r) in casi {
+        let i = Indicazioni.leggi(s).0, senza = { (x: String?) in (x ?? "nil").trimmingCharacters(in: CharacterSet(charactersIn: "?")) }, resto = ((i.richieste ?? []) + (i.nonCapite ?? [])).joined(separator: " | ")
+        prova("argomento pulito: \(s.prefix(70))", senza(i.argomento) == a, "\(i.argomento ?? "nil") / \(resto)")
+        prova("richieste tenute: \(s.prefix(70))", r.allSatisfy { x in resto.lowercased().contains(x.lowercased()) } && r.allSatisfy { x in i.perIlModello.lowercased().contains(x.lowercased()) }, "\(resto) \(i)")
+        prova("niente frasi alla lettera ne' durata imposta: \(s.prefix(50))", i.secondi == nil && i.inizio == nil && i.fine == nil && i.frasi == nil && i.evita == nil, i)
+        let q = ChatBrain.quickIntent(s)
+        prova("chat senza modello: \(s.prefix(70))", q?.name == "crea_short" && senza(q?.topic) == a || q?.name == "crea_lungo" && senza(q?.topic) == a, "\(q?.name ?? "nil") \(q?.topic ?? "nil")")
+        prova("una volta pulito resta uguale: \(a)", Indicazioni.senzaNote(a) == a, Indicazioni.senzaNote(a))
+    }
+    // l'argomento che arriva sporco (dal modello, da un messaggio salvato) si pulisce prima di cercare le fonti
+    for (s, a) in [("Un sottomarino riesce davvero a scendere e a risalire. Fai vedere le casse che si riempiono d'acqua e poi si svuotano con l'aria. Parti con una domanda che incuriosisce", "Un sottomarino riesce davvero a scendere e a risalire"),
+                   ("Come fa un sottomarino a scendere e a risalire. Fai vedere le casse che si riempiono d'acqua", "Come fa un sottomarino a scendere e a risalire"), ("Come vola il drone, parti con una domanda", "Come vola il drone"),
+                   ("Come nasce S. Pietro. La storia", "Come nasce S. Pietro. La storia"), ("Mostra d'arte a Venezia", "Mostra d'arte a Venezia"), ("Usa contro Cina", "Usa contro Cina"), ("Chi inizia, chi finisce e chi molla", "Chi inizia, chi finisce e chi molla")] {
+        let x = Indicazioni.senzaNote(s); prova("argomento salvato pulito: \(s.prefix(60))", x == a && Indicazioni.senzaNote(x) == x, x)
+    }
+    let i = Indicazioni.leggi(vero).0
+    prova("durata indicativa, non imposta", i.circa == 80 && i.secondi == nil && i.perIlModello.contains("indicativa"), i)
+    prova("quello che vuole vedere arriva anche alle figure", i.figure.count == 1 && i.figure[0].contains("casse"), i.figure)
+    prova("nessuna richiesta detta non capita", i.nonCapite == nil, i.nonCapite ?? [])
+    prova("le indicazioni salvate prima si leggono", (try? JSONDecoder().decode(Indicazioni.self, from: Data(#"{"argomento":"x","secondi":30}"#.utf8)))?.secondi == 30)
+    prova("si salvano e si rileggono", (try? JSONDecoder().decode(Indicazioni.self, from: JSONEncoder().encode(i))) == i)
+    prova("chiudi con una frase detta: resta alla lettera", Indicazioni.leggi("fai uno short sui gatti. Chiudi con: miao a tutti").0.fine?.lowercased().contains("miao") == true, Indicazioni.leggi("fai uno short sui gatti. Chiudi con: miao a tutti").0)
+    for (s, n) in [("fai uno short sui lupi tra 60 e 90 secondi", 90), ("fai uno short sui lupi di 40 o 50 secondi", 50)] { let x = Indicazioni.leggi(s).0; prova("durata larga: \(s)", x.circa == n && x.secondi == nil && x.argomento == "Lupi", x) }
+    // la domanda vecchia, con l'argomento sporco, vale per quello pulito
+    prova("la porta riconosce la stessa domanda", PortaUtente.chiave("Come fa un sottomarino a scendere e a risalire. Fai vedere le casse che si riempiono d'acqua") == PortaUtente.chiave("Come fa un sottomarino a scendere e a risalire"))
+    // quello che dura non si dice fatto
+    for s in ["Ho creato lo short per 'Aperto a Metà'. Il video è pronto e può essere pubblicato.", "Fatto! Eccolo.", "Lo short è stato creato.", "Ho già preparato tutto", "È online", "Ho appena pubblicato il video", "Ecco il video", "Il video può essere pubblicato", "Abbiamo completato il video"] {
+        prova("dice fatto: \(s)", ChatBrain.diceFatto(s))
+        for n in ["crea_short", "crea_lungo", "crea_storia", "pubblica", "copertina", "calendario"] {
+            let r = ChatBrain.onesta(.init(reply: s, action: .init(name: n, topic: "x")), argomento: "Come fa un sottomarino").reply
+            prova("\(n) non promette: \(s)", !ChatBrain.diceFatto(r) && r.hasPrefix("Va bene"), r)
+        }
+    }
+    for s in ["Va bene, ci lavoro.", "Preparo il video sui gatti.", "Comincio adesso", "Pubblico il video appena mi dici sì."] { prova("non dice fatto: \(s)", !ChatBrain.diceFatto(s)); prova("resta com'era: \(s)", ChatBrain.onesta(.init(reply: s, action: .init(name: "pubblica"))).reply == s) }
+    prova("chi non lavora non cambia", ChatBrain.onesta(.init(reply: "Ho salvato la regola.", action: .init(name: "impara"))).reply == "Ho salvato la regola.")
+}
+
 // MARK: 7. testi e limiti
 do {
     var c = Channel(title: "Animali"); c.niche = "curiosita' sugli animali"

@@ -522,6 +522,38 @@ extension Giro {
         return x
     }
 
+    /// Un pezzo si cerca col nome intero: "piani" da solo e' un pianoforte o il piano di una casa, "piani del sottomarino" no. MISURATO col 4B su 16 coppie: giuste 12 (chiedendo "e' un pezzo o una cosa a parte?" diceva sempre pezzo).
+    static func pezzoPrompt(_ cosa: String, di soggetto: String) -> String { "Se smonto o apro questa cosa: \(soggetto). Dentro o attaccato ci trovo: \(cosa)?" }
+    /// "un sottomarino" nella domanda -> "del sottomarino": l'articolo lo dice gia' lei.
+    static func delSoggetto(_ cosa: String, _ soggetto: String, domanda: String) -> String {
+        let d = ScriptParser.fold(domanda.replacingOccurrences(of: "\u{2019}", with: "'")), s = NSRegularExpression.escapedPattern(for: ScriptParser.fold(soggetto))
+        let art = d.range(of: #"\b(?:[a-z]+ |[a-z]*l'|un')(?="# + s + #"\b)"#, options: .regularExpression).map { d[$0].trimmingCharacters(in: .whitespaces) } ?? ""
+        let di = ["il": "del ", "un": "del ", "lo": "dello ", "uno": "dello ", "la": "della ", "una": "della ", "i": "dei ", "gli": "degli ", "le": "delle "][art] ?? (art.hasSuffix("'") ? "dell'" : "di ")
+        return "\(cosa) \(di)\(soggetto.lowercased())"
+    }
+    /// Le frasi rimaste senza figura, quando il disegnatore non c'e' o non ci e' riuscito: la cosa concreta che la frase nomina si cerca fra le foto libere. Quale sia lo dice il modello, copiandola dalla frase,
+    /// e un'idea ("direzione", "sistema") non passa: allora resta la figura del soggetto. Non si chiede mai niente alla persona: il video si fa lo stesso.
+    func conFoto(_ l: Lavoro, libreria: LibreriaCreati? = nil, foto: @Sendable (_ cosa: String) async -> SoggettoCreato?) async throws -> Lavoro {
+        guard !daSolo, let scena = l.scena, l.schema != true, l.creatiUsati.count < SoggettoCreato.maxCreati else { return l }
+        let senza = Set(l.senzaImmagine ?? []), frasi = frasiDaRiempire(l).filter { senza.contains($0.id) }
+        guard !frasi.isEmpty else { return l }
+        let ho = Set(scena.soggetti.values.map(\.costruttore)).sorted().compactMap { catalogo.con(l.creati).costruttori[$0]?.dice }, mio = con(catalogo.con(l.creati))
+        guard let c = mio.leggiFigure(try await chiedi("Immagini", Self.figureSystem, Self.figurePrompt(l.domanda, frasi.map(\.testo), ho: ho, posti: 1), .init(tetto: 60, temperatura: 0.1)), frasi, l, posti: 1).first else { return l }
+        if let no = try await Creatore.nonSiCrea(c.cosa, chiedi) { await log("Immagini", no + ": resta la figura del soggetto"); return l }
+        // "attrazione" e "campo" alla prima domanda passavano per cose
+        if try await Creatore.idea(c.cosa, chiedi) { await log("Immagini", "\(c.cosa) non e' una cosa che si puo' vedere: resta la figura del soggetto"); return l }
+        var s = libreria?.cerca(c.cosa).flatMap { $0.ritagliata ? $0 : nil }
+        if s == nil {
+            var nome = c.cosa
+            if let n = Creatore.nominata(l.domanda), !Creatore.stessa(n, c.cosa), Scultura.piatto(try await chiedi("Immagini", "Rispondi solo SI o NO.", Self.pezzoPrompt(c.cosa, di: n), .init(tetto: 3, temperatura: 0))).hasPrefix("si") { nome = Self.delSoggetto(c.cosa, n, domanda: l.domanda) }
+            s = await foto(nome)
+        }
+        guard let s else { await log("Immagini", "\(c.cosa): nessuna foto libera adatta, resta la figura del soggetto"); return l }
+        var x = l
+        for f in c.frasi where senza.contains(f) { if let n = mio.mettiFigura(x, frase: f, s) { x = n } }
+        return x
+    }
+
     /// Lo stesso soggetto rifatto: la scena resta uguale, cambia solo la figura. nil = una parte che si vede nel nuovo non c'e', o la scena non passerebbe: allora le immagini si riscelgono.
     func sostituisci(_ l: Lavoro, _ chiave: String, _ nuovo: SoggettoCreato) -> Lavoro? {
         guard var s = l.scena, nuovo.chiave == chiave, l.creati?[chiave] != nil else { return nil }

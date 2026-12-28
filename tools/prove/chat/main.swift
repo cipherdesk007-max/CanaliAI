@@ -343,6 +343,24 @@ await MainActor.run {
     chat.invia("si'", store: store); _ = await calma(); await ms(200)
     prova("si': va avanti, una volta sola", store.projects.count == primaTopi + 1 && !PortaUtente.shared.consuma("I topi amano il formaggio"), ultimi())
 
+    // il messaggio vero di chi usa l'app: argomento pulito, richieste tenute, e niente "ho creato" prima di averlo fatto
+    do {
+        let vero = "Fammi uno short che spiega come fa un sottomarino a scendere e a risalire. Fai vedere le casse che si riempiono d'acqua e poi si svuotano con l'aria. Parti con una domanda che incuriosisce, spiega un passaggio alla volta e finisci il discorso, anche se dura 70 o 80 secondi.", pulito = "Come fa un sottomarino a scendere e a risalire", n = store.projects.count, da = chat.messages.count
+        await MLXEngine.shared.imposta(risposta: #"{"reply":"Ho creato lo short per 'AI Spiegata'. Il video e' pronto e puo' essere pubblicato.","action":{"name":"crea_short","channel":"AI Spiegata","topic":"Come fa un sottomarino a scendere e a risalire. Fai vedere le casse che si riempiono d'acqua"}}"#)
+        chat.invia(vero, store: store); _ = await calma(); await ms(200)
+        let detti = chat.messages.dropFirst(da).filter { !$0.fromUser }.map(\.text).joined(separator: "\n")
+        prova("messaggio vero: l'argomento e' solo il sottomarino", store.projects.count == n + 1 && store.projects.contains { $0.topic == pulito } && !store.projects.contains { $0.topic.contains("casse") }, store.projects.map(\.topic))
+        prova("messaggio vero: non dice creato ne' pubblicabile, e nessuna richiesta non capita", !detti.contains("Ho creato lo short") && !detti.contains("essere pubblicato") && !detti.contains("non l'ho capito") && detti.contains("Va bene, preparo il video: " + pulito), detti)
+        // con altre parole attorno decide il modello, che mente e lascia l'argomento sporco: si pulisce lo stesso
+        let primaSenza = store.senzaConferma; store.senzaConferma = [pulito]
+        let m = store.projects.count
+        chat.invia("ciao, " + vero, store: store); _ = await calma(); await ms(200)
+        prova("la porta chiede con l'argomento pulito", store.projects.count == m && ultimi().joined().contains("Vado avanti lo stesso?") && !chat.messages.suffix(3).map(\.text).joined().contains("Ho creato"), ultimi())
+        chat.invia("si'", store: store); _ = await calma(); await ms(200)
+        prova("si': il video si fa, senza la frase sporca", store.projects.count == m + 1 && !store.projects.contains { $0.topic.contains("casse") }, ultimi())
+        store.senzaConferma = primaSenza
+    }
+
     // la stessa domanda coi tasti: stanno nel messaggio, valgono anche dopo, e una volta sola
     func conTasti(_ t: TastiChat.Tipo) -> ChatMessage? { chat.messages.last { $0.tasti?.tipo == t } }
     func ora(_ m: ChatMessage) -> ChatMessage { chat.messages.first { $0.id == m.id }! }

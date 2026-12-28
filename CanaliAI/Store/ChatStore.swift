@@ -247,6 +247,11 @@ final class ChatStore: ObservableObject {
         // manca il nome, l'indirizzo o che cosa cambiare: si chiede, invece di dire "fatto" o di inventarlo
         if reply.action?.name == "apri", let u = urls.first, ChatBrain.indirizzo(reply.action?.value) == nil { reply.action?.value = u.absoluteString }
         if let a = reply.action, let q = ChatBrain.manca(a, detto: history.map(\.1) + [text]) { reply = .init(capito: reply.capito, reply: q); chiede = true }
+        // un video chiesto adesso non e' "creato" ne' "pronto da pubblicare": la frase la scrive il codice, con l'argomento che si usa davvero
+        if let a = reply.action, !reply.reply.isEmpty {
+            let detto = Indicazioni.leggi(Self.senzaCanale(ChatBrain.senzaWeb(text) ?? text, canaleDellaChat(detto: text, store: store))).0.argomento ?? a.topic.map { Indicazioni.senzaNote($0, canali: store.channels.map(\.title)) }
+            reply = ChatBrain.onesta(reply, argomento: detto.flatMap { ScriptParser.find(#"\b(?:quest\w+|link|https?)\b"#, in: $0) == nil && !ScriptParser.content($0).isEmpty ? $0 : nil })
+        }
         if record != nil { answer = ChatBrain.esempio(reply, chiede: chiede) }
         if !reply.reply.isEmpty { post(reply.reply, record: record, answer: answer) }
         if !illeggibile { fermi["chat"] = nil } else if fermo("chat") > 1 { chiediAiuto(.init(.chat, .risposta, provate: [.ripetuto])) }
@@ -348,7 +353,8 @@ final class ChatStore: ObservableObject {
             let extra = pages.isEmpty ? "" : "\n\nFONTE MANDATA DALL'UTENTE:\n" + pages.map { "[\($0.title)] \($0.text.prefix(1200))" }.joined(separator: "\n")
             let (ind, _) = Indicazioni.leggi(Self.senzaCanale(ChatBrain.senzaWeb(said) ?? said, c))      // durata, tono, frasi, cosa evitare: alla lettera
             if let no = ind.nonCapite, Permessi.ora.chiede != .poco {
-                let pulito = no.reduce(said) { $0.replacingOccurrences(of: $1, with: "") }
+                // le stesse parole, anche se nel messaggio c'era un a capo in mezzo: se restassero, il "si'" rifarebbe la stessa domanda
+                let pulito = no.reduce(said) { s, x in ScriptParser.replace(x.split(whereSeparator: \.isWhitespace).map { NSRegularExpression.escapedPattern(for: String($0)) }.joined(separator: "\\s+").replacingOccurrences(of: "'", with: "['\u{2019}]"), in: s, with: "") }
                 chiedi("Questo non so farlo o non l'ho capito: \(no.map { "\"\($0)\"" }.joined(separator: ", ")). Faccio lo stesso il video senza?", .crea(ChatBrain.Action(name: a.name, channel: c.title, topic: ind.argomento ?? a.topic), detto: pulito))
                 return
             }

@@ -186,7 +186,8 @@ enum ComandoYouTube: Equatable {
     static func discorso(_ s: String) -> (tema: String, guida: String)? {
         guard s.count <= 600, LinkReader.links(in: s).isEmpty, siParla(s), let p = passi(s) else { return nil }
         let prima = p[0].replacingOccurrences(of: #"^(?:(?:mi|ci|gli) )?\w+i (?:di |del |dei |della |delle |dell')?"#, with: "", options: [.regularExpression, .caseInsensitive])
-        let t = argomento(s) ?? CanaleGuidato.bello(prima)
+        // "Uno short su X. Fai vedere..., poi..., infine...": l'argomento e' X, non il pezzo prima di "in cui"
+        let d = RichiestaDetta.dividi(s), t = Indicazioni.senzaOrdini((d.richieste.isEmpty ? nil : d.argomento.flatMap { siParla(" " + $0) ? nil : $0 }) ?? argomento(s) ?? CanaleGuidato.bello(prima))
         guard !ScriptParser.content(t).isEmpty else { return nil }
         return (t, "\n\nORDINE CHIESTO DAL PROPRIETARIO (segui le parti in quest'ordine, con parole tue):\n" + p.enumerated().map { "\($0 + 1). \($1)" }.joined(separator: "\n"))
     }

@@ -665,3 +665,173 @@ enum ScriptParser {
         return (d, RuleBook.hookProblems(lines: d.lines, title: d.title, topic: topic, long: long))
     }
 }
+
+/// Un messaggio che chiede un video, diviso in quello di cui il video parla e in come lo si vuole: "Fammi uno short su come vola un aereo. Fai vedere le ali, e parti con una domanda."
+/// Sta qui perche' lo usano sia la chat senza modello (ChatBrain) sia chi legge le richieste (Indicazioni).
+enum RichiestaDetta {
+    struct Letta: Equatable {
+        /// La frase che chiede il video, senza le istruzioni attaccate. Se non se ne riconosce nessuna e' il messaggio com'era.
+        var ordine: String
+        var argomento: String?
+        /// Tutto il resto, con le parole di chi ha scritto.
+        var richieste: [String]
+        /// C'e' davvero una frase che ordina un video.
+        var video = false
+    }
+
+    // MARK: frasi
+
+    /// I tratti fra virgolette: li' dentro un punto o un "fermati" sono parole da dire, non istruzioni.
+    private static func citati(_ s: String) -> [Range<String.Index>] {
+        guard let re = try? NSRegularExpression(pattern: "\"[^\"\\n]{1,400}\"|\u{201C}[^\u{201D}\\n]{1,400}\u{201D}|«[^»\\n]{1,400}»") else { return [] }
+        return re.matches(in: s, range: NSRange(s.startIndex..., in: s)).compactMap { Range($0.range, in: s) }
+    }
+    private static let sigle: Set<String> = Set("dr dott prof ing avv sig geom arch vs ecc etc es art n nr num ca cfr pag st ss jr sr mr mrs gen col cap on mons d.ssa dott.ssa sig.ra a.c d.c c.d s.p.a".split(separator: " ").map(String.init))
+    /// Il messaggio frase per frase. "S. Pietro", "U.S.A.", "3.5" e "vs." non finiscono una frase, a meno che dopo cominci un'istruzione.
+    static func frasi(_ s: String) -> [String] {
+        let dentro = citati(s)
+        var out: [String] = [], da = s.startIndex, i = s.startIndex
+        func chiudi(_ fino: String.Index) { let f = s[da..<fino].trimmingCharacters(in: .whitespacesAndNewlines); if f.contains(where: { $0.isLetter || $0.isNumber }) { out.append(f) }; da = fino }
+        while i < s.endIndex {
+            let c = s[i], poi = s.index(after: i)
+            if let q = dentro.first(where: { $0.contains(i) }) {
+                i = q.upperBound
+                // "... «ciao.» Fai vedere": il punto sta prima della virgoletta che chiude
+                if i < s.endIndex, let u = s[q].dropLast().last, ".!?…".contains(u), istruzione(String(s[i...])) { chiudi(i) }
+                continue
+            }
+            if c.isNewline { chiudi(i); i = poi; continue }
+            guard ".!?…;".contains(c) else { i = poi; continue }
+            // "?!" e "..." sono un segno solo
+            if poi < s.endIndex, ".!?…;".contains(s[poi]) { i = poi; continue }
+            let resto = s[poi...], spazio = resto.first.map(\.isWhitespace) ?? true
+            var fine = spazio || "?!".contains(c)
+            if c == ".", let p = s[da..<i].split(whereSeparator: \.isWhitespace).last {
+                let w = ScriptParser.fold(String(p)).trimmingCharacters(in: CharacterSet(charactersIn: "(\"«\u{201C}'"))
+                if w.count == 1 && w.first!.isLetter || sigle.contains(w) || w.contains(".") && w.split(separator: ".").allSatisfy({ $0.count == 1 }) { fine = false }
+            }
+            if !fine, c != ";", resto.first(where: { !$0.isWhitespace })?.isLetter == true, istruzione(String(resto)) { fine = true }
+            if fine { chiudi(poi) }
+            i = poi
+        }
+        chiudi(s.endIndex)
+        return out
+    }
+
+    // MARK: istruzioni
+
+    private static let spinta = #"(?:(?:e|ma|poi|infine|inoltre|anche|ok|allora|prima|dopo|alla fine|all'inizio|all'inizio di tutto|mi raccomando|per favore|per piacere|magari|possibilmente|se (?:puoi|riesci))[ ,:]+)*"#
+    /// Come si comincia un'istruzione dove lo si puo' capire dalle parole: in testa a una frase o dopo una virgola.
+    private static let comandi = [
+        #"fai (?:vedere|capire|sentire|notare|parlare|in modo|attenzione|un esempio|degli esempi|una domanda|una pausa|delle pause)"#, #"(?:fammi|facci|fagli)"#, #"mostra(?:mi|ci|lo|la|li|le)?"#, #"si (?:deve|devono) vedere"#, #"(?:vorrei|voglio|mi piacerebbe|mi serve|mi raccomando)"#,
+        #"(?:parti|inizia|comincia|apri|chiudi|finisci|termina|concludi) (?:con|da|dal|dalla|dai|dalle|dall'|col|subito|piano|dicendo|chiedendo|facendo|spiegando|mostrando|raccontando|il (?:discorso|video|racconto)|lo (?:short|spiegone)|la spiegazione|quando|senza|in)"#,
+        #"spiega(?:mi|lo|la|li|le|melo|ci)?"#, #"racconta(?:mi|lo|la|li|le|melo|ci)?"#, #"usa (?!e\b|contro\b|vs\b)"#, #"utilizza"#, #"metti(?:ci|mi|lo|la)?"#, #"aggiungi(?:ci|mi)?"#, #"inserisci"#, #"includi"#, #"evita"#, #"tieni(?:lo|la|ti)?"#, #"mantieni"#, #"rendi(?:lo|la)?"#, #"(?:fallo|falla|falli|falle|fammelo|fammela)"#,
+        #"dev'essere"#, #"(?:deve|devono|dovrebbe|puo'?|può) (?:durare|essere|finire|iniziare|partire|cominciare|vedersi|capirsi|sembrare)"#, #"(?:che )?(?:duri|dura) (?:\d|circa|un|mezzo|al|massimo|meno|piu)"#, #"(?:anche|pure) se (?:dura|viene|vien|e'?|ci (?:vuole|metti)|diventa|supera)"#, #"non importa"#, #"(?:va|andrebbe) bene (?:se|anche)"#,
+        #"(?:vai|procedi|segui)(?: \w+)? (?:con|per|un|piano|passo|calma|avanti|l'ordine)"#, #"ricorda(?:ti)? (?:di|che)"#, #"assicurati"#, #"cerca di"#, #"dimmi"#, #"di'"#, #"scrivi"#, #"ripeti"#, #"cita"#, #"concentrati"#, #"scegli"#, #"lascia (?:che|perdere|stare|parlare|un|una|spazio|qualche)"#, #"(?:disegna|illustra|inquadra|anima|evidenzia|sottolinea)(?:mi)?"#,
+        #"non (?!\w+mente\b)(?:\w+(?:are|ere|ire|arti|erti|irti|arlo|arla|erlo|irlo)|voglio|vorrei|serve|importa)"#, #"senza (?:fretta|correre|saltare|tagliare|giri di|troppi?e?|usare|parlare|dire|fare|paroloni|annoiare|musica|voce)"#, #"niente (?:musica|voce|paroloni|introduzion\w+|preamboli|fretta|giri|saluti|sigla|politica|battute|parole|numeri|termini)"#,
+        #"con (?:calma|ironia|parole|esempi|immagini|figure|disegni|animazioni|molt[ie]|tant[ie]|un (?:tono|finale|esempio|linguaggio|ritmo|inizio)|una (?:domanda|frase|battuta))"#, #"in modo (?:semplice|chiaro|che)"#, #"(?:un|una) (?:passaggio|passo|cosa) (?:alla|per) volta"#, #"passo (?:per|dopo) passo"#, #"(?:al )?massimo \d"#, #"pubblica(?:lo|la)?"#, #"carica(?:lo|la)"#, #"programma(?:lo|la)"#
+    ].joined(separator: "|")
+    /// Quelle che restano istruzioni anche senza una virgola davanti, o dentro un "se corri e finisci il fiato".
+    private static let sicuri = #"fai (?:vedere|capire|sentire|notare)|fammi (?:vedere|capire|sentire)|facci (?:vedere|capire)|mostra(?:mi|ci)|mostra (?:bene|anche|come)|parti (?:con una|con un|con la|dalla|dal)|(?:spiega|racconta)(?:mi|lo|la|melo|ci)|spiega (?:bene|tutto|ogni|un pass\w+)|(?:fallo|falla|fammelo|rendilo|rendila)|mi raccomando|(?:anche|pure) se dura|voglio che|vorrei che|finisci (?:il discorso|con)|chiudi con|concludi con|inserisci|metti(?:ci|mi)|aggiungici|non saltare|pubblicalo|caricalo"#
+    private static func piega(_ s: String) -> String { ScriptParser.fold(s.replacingOccurrences(of: "\u{2019}", with: "'")) }
+    static func istruzione(_ frase: String) -> Bool { piega(String(frase.prefix(160))).range(of: #"^[\s"«(\[\-–—•*]*"# + spinta + "(?:" + comandi + #")(?![a-z0-9])"#, options: .regularExpression) != nil }
+
+    /// "come vola un aereo, fai vedere le ali e parti con una domanda" -> l'argomento e il resto.
+    static func stacca(_ s: String) -> (prima: String, dopo: String?) {
+        let q = citati(s), t = ScriptParser.foldSame(s.replacingOccurrences(of: "\u{2019}", with: "'"))
+        guard t.count == s.count else { return (s, nil) }
+        // "cosa succede se corri, finisci il fiato e cadi": i verbi col tu sono suoi
+        func trova(_ p: String) -> (String.Index, String.Index)? {
+            guard let re = try? NSRegularExpression(pattern: p) else { return nil }
+            for m in re.matches(in: t, range: NSRange(t.startIndex..., in: t)) {
+                guard let r = Range(m.range, in: t) else { continue }
+                let a = s.index(s.startIndex, offsetBy: t.distance(from: t.startIndex, to: r.lowerBound)), b = s.index(s.startIndex, offsetBy: t.distance(from: t.startIndex, to: r.upperBound))
+                if !q.contains(where: { $0.contains(a) }), !ScriptParser.content(String(s[..<a])).isEmpty { return (a, b) }
+            }
+            return nil
+        }
+        let segno = #"(?:\s*[,;:(–—]\s*|\s+-\s+)"#, lega = #"\s+(?:e poi|e|ma|poi)\s+"#
+        let conIlTu = t.range(of: #"\b(?:se|quando|mentre)\b"#, options: .regularExpression) != nil
+        let a = trova(segno + spinta + "(?=(?:" + (conIlTu ? sicuri : comandi) + ")(?![a-z0-9]))"), b = trova("(?:" + lega + ")(?=(?:" + sicuri + ")(?![a-z0-9]))")
+        guard let (x, y) = [a, b].compactMap({ $0 }).min(by: { $0.0 < $1.0 }) else { return (s, nil) }
+        return (String(s[..<x]), String(s[y...]))
+    }
+
+    // MARK: ordine, argomento, richieste
+
+    private static let cosa = #"(?:video|shorts?|puntata|filmato|clip|reel|corto)"#
+    private static let fare = #"\b(?:fai|fare|fammi|fammene|facciamo|farmi|faresti|fate|faccia|crea|creami|creare|creiamo|prepara|preparami|preparare|prepariamo|genera|generami|generare|realizza|realizzami|realizzare|rifammi|voglio|vorrei|dammi|mi serve|ci serve|programma|metti|aggiungi)\b"#
+    /// La frase chiede un video, non dice com'e' fatto ("chiudi lo short con una frase sul mare").
+    static func ordina(_ f: String) -> Bool {
+        let t = piega(f)
+        func c(_ p: String) -> Bool { t.range(of: p, options: .regularExpression) != nil }
+        if c(#"^[\s"«(\-]*"# + spinta + #"(?:fai|fammi|facci) (?:vedere|capire|sentire)|^[\s"«(\-]*"# + spinta + #"(?:voglio|vorrei) che\b|\b(?:nel|nello|dentro (?:il|lo)|del|dello) "# + cosa + #"\b"#) { return false }
+        return c(fare + #"[^.?!\n]{0,45}?\b"# + cosa + #"\b"#) || c(#"^[\s"«(\-]*"# + spinta + #"(?:(?:un|uno|una) )?(?:(?:altr|nuov|bel)\w* )?"# + cosa + #"\b(?! (?:deve|e'?|dura|finisce|inizia|parte))"#) || c(#"\bin un[oa]? (?:\w+ )?"# + cosa + #"\b"#)
+    }
+    private static let chiave = #"\b(?:video|shorts?|puntata|idea|lungo|corto|serie|rubrica|filmato|clip|reel)\b[^,;]{0,40}?\s(sull'|sullo |sulla |sulle |sugli |sui |sul |su |riguardo (?:a |al |alla )?|che (?:spieg|parl|raccont|mostr)(?:a|hi|i|asse|ino) (?:di |del |della |dei |delle |dell')?|(?:dove|in cui) (?:mi |ci )?spieghi |per (?:spiegare|capire|raccontare) |che risponda? (?:a |alla domanda )|di come |dedicat[oa] a )(.+)$"#
+    private static let interroga = #"(?:come|perche'?|perché|cosa|che cosa|che succede|chi|quanto|quanta|quanti|quante|quando|dove|quale|quali|a cosa serve|è vero che|e' vero che)\b"#
+    /// Dove sta l'argomento dentro la frase che chiede il video.
+    private static func dentro(_ f: String) -> (chiave: String, testo: Range<String.Index>)? {
+        for (p, k, g) in [(chiave, 1, 2), (#"\b(?:in|con)\s+un[oa]?\s+(?:\w+\s+)?(?:video|shorts?)(?:\s+\w+)?[,:]?\s+("# + interroga + #".+)$"#, 0, 1), (#"^(?!.*\b(?:testo|copione|cos[iì])\b[^:]*:)[^:]*\b(?:video|shorts?|puntata)\b[^:.,;]{0,30}:\s*(.+)$"#, 0, 1), (#"\b(?:video|shorts?)\s+("# + interroga + #"\s.{6,})$"#, 0, 1)] {
+            guard let re = try? NSRegularExpression(pattern: p, options: [.caseInsensitive, .dotMatchesLineSeparators]), let m = re.firstMatch(in: f, range: NSRange(f.startIndex..., in: f)), let r = Range(m.range(at: g), in: f) else { continue }
+            if k == 0, istruzione(String(f[r])) || String(f[r]).range(of: #"(?i)^come (?:quell|quest|il |la |lo |l'ultimo)[^?]*$"#, options: .regularExpression) != nil && !p.contains(":\\s*(.+)") { continue }
+            return (k == 0 ? "" : Range(m.range(at: k), in: f).map { f[$0].lowercased() } ?? "", r)
+        }
+        return nil
+    }
+    private static let cortesia = #"^\W*(?:ok(?:ay)?|va bene|grazie(?: mille)?|per favore|per piacere|ciao|buon\w+|perfetto|d'accordo|(?:me lo |lo )?puoi(?: farlo| fare)?|ce la fai|ci riesci|si puo'?(?: fare)?|fammi sapere|dai|forza|hai capito|tutto chiaro)(?:\W+(?:grazie|per favore))?\W*$"#
+    /// Una richiesta da tenere: senza il segno che la lega a quella di prima, corta quanto basta.
+    static func ripulita(_ s: String) -> String? {
+        var t = ScriptParser.replace(#"^(?:[\s,;:.\-–—•*(]|(?:e|ma|poi)\b\s)+|[\s,;:.\-–—(]+$"#, in: s.trimmingCharacters(in: .whitespacesAndNewlines), with: "")
+        if t.hasSuffix(")"), !t.contains("(") { t.removeLast() }
+        t = ScriptParser.replace(#"\s+"#, in: t, with: " ")
+        guard t.count >= 5, ScriptParser.words(t).count >= 2, piega(t).range(of: cortesia, options: .regularExpression) == nil else { return nil }
+        if t.count > 220 { t = t.prefix(220).split(separator: " ").dropLast().joined(separator: " ") }
+        return t.prefix(1).uppercased() + t.dropFirst()
+    }
+
+    static func dividi(_ messaggio: String) -> Letta {
+        let F = frasi(messaggio.replacingOccurrences(of: "\u{2019}", with: "'"))
+        guard let primo = F.first else { return .init(ordine: messaggio, argomento: nil, richieste: []) }
+        let ordini = F.indices.filter { ordina(F[$0]) }, k = ordini.first { dentro(F[$0]) != nil } ?? ordini.first ?? F.indices.first { dentro(F[$0]) != nil && !istruzione(F[$0]) }
+        // nessun ordine: un argomento scritto e basta, con le sue istruzioni
+        guard let k else {
+            let i = F.firstIndex { !istruzione($0) } ?? 0, (a, b) = i == 0 && F.count == 1 && istruzione(primo) ? (primo, nil) : stacca(F[i])
+            let altre = F.indices.filter { $0 != i }.map { F[$0] }
+            return .init(ordine: altre.isEmpty && b == nil ? messaggio : a, argomento: nil, richieste: (([b].compactMap { $0 }) + altre).compactMap(ripulita))
+        }
+        var ordine = F[k], argomento: String?, preso: Int?, richieste: [String] = []
+        if let d = dentro(ordine) {
+            let (a, b) = stacca(String(ordine[d.testo]))
+            if let b { richieste.append(b) }
+            let testa = String(ordine[..<d.testo.lowerBound])
+            argomento = (d.chiave.hasPrefix("di come") ? "Come " : d.chiave == "sull'" ? "L'" : "") + a
+            ordine = testa + a
+        } else {
+            let (a, b) = stacca(ordine)
+            if let b { richieste.append(b) }
+            ordine = a
+            // "Fammi uno short. Come fanno gli aerei a volare?": l'argomento sta nella frase accanto
+            let accanto = Array(F.indices.dropFirst(k + 1)) + Array(F.indices.prefix(k).reversed())
+            func domanda(_ f: String) -> Bool { f.range(of: "(?i)^(?:e |ma )?" + interroga, options: .regularExpression) != nil }
+            preso = accanto.first { F[$0].range(of: #"(?i)^(?:l')?(?:argomento|tema|domanda|titolo)\s*(?:è|e')?\s*:?\s"#, options: .regularExpression) != nil } ?? accanto.first { domanda(F[$0]) && !istruzione(F[$0]) }
+            if let p = preso {
+                let (x, y) = stacca(ScriptParser.replace(#"^(?:l')?(?:argomento|tema|domanda|titolo)\s*(?:è|e')?\s*:?\s+"#, in: F[p], with: ""))
+                argomento = x; if let y { richieste.append(y) }
+            }
+        }
+        let prima = F.indices.filter { $0 < k && $0 != preso }.map { F[$0] }, dopo = F.indices.filter { $0 > k && $0 != preso }.map { F[$0] }
+        richieste = (prima + richieste + dopo).compactMap(ripulita)
+        argomento = argomento.map { $0.trimmingCharacters(in: .whitespacesAndNewlines.union(CharacterSet(charactersIn: ".,;:!\"\u{201C}\u{201D}«»"))) }.flatMap { $0.count >= 3 ? $0.prefix(1).uppercased() + $0.dropFirst() : nil }
+        return .init(ordine: F.count == 1 && richieste.isEmpty ? messaggio : ordine, argomento: argomento, richieste: richieste, video: ordini.contains(k))
+    }
+
+    /// Un argomento gia' scelto (dal modello, dal piano, da un messaggio salvato) senza le istruzioni che gli sono rimaste attaccate.
+    static func soloArgomento(_ s: String) -> String {
+        let F = frasi(s), buone = F.filter { !istruzione($0) }
+        guard let ultima = buone.last else { return s }
+        let (a, b) = stacca(ultima)
+        guard b != nil || buone.count < F.count else { return s }
+        return (buone.dropLast() + [a]).joined(separator: " ").trimmingCharacters(in: CharacterSet(charactersIn: " .,;:(\n"))
+    }
+}

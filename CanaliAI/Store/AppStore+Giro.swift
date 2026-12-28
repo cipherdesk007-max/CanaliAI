@@ -115,8 +115,10 @@ extension AppStore {
         if inizio.scena == nil { inizio.schema = schema || manca && creati.isEmpty ? true : nil; inizio.esclusi = esclusi.isEmpty ? nil : esclusi }
         inizio.esempio = inizio.esempio ?? EsempiStore.shared.scelto(p.topic)
         guard var g = giro(team, creati: inizio.creati, regole: team.memory.lessonsBlock(.copione) + team.memory.indicazioni, esclusi: esclusi) else { return false }
+        g.vedere = team.memory.figure
         let quanto = RegoleVive.di(canale.id).durata(lungo: false)
-        if let m = quanto?.massimo { g.massimo = min(g.massimo, Double(m)); g.secondi = min(g.secondi, Double(m) * 0.7) }
+        // "anche se dura 80 secondi" vale piu' della regola del canale, per questo video
+        if let m = quanto?.massimo.map({ max($0, team.memory.circa ?? 0) }) { g.massimo = min(g.massimo, Double(m)); g.secondi = min(g.secondi, Double(m) * 0.7) }
         if let m = quanto?.minimo { g.secondi = min(max(g.secondi, Double(m)), g.massimo) }
         do {
             // un soggetto pronto sembrava andare bene e invece non c'entra: si crea quello giusto; se non ci si riesce, lo schema. Si riprende da dove si era

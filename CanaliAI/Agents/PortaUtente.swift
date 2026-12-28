@@ -13,7 +13,8 @@ import Foundation
     func ferma(_ a: Attesa, pilota: Bool) { if Task.isCancelled || pilota && ContestoChat.conversazione == nil { return }; if ContestoChat.conversazione == nil { attesa = a } else { inChat = a } }
     private var forzate: Set<String> = []
 
-    static func chiave(_ d: String) -> String { ScriptParser.words(d).joined(separator: " ") }
+    /// Senza le istruzioni che un messaggio vecchio poteva avere attaccate: `createProject` le toglie, e il "vai avanti" deve valere per la stessa domanda.
+    nonisolated static func chiave(_ d: String) -> String { ScriptParser.words(Indicazioni.senzaOrdini(d)).joined(separator: " ") }
     /// L'ha scelto la persona, con un tocco o un "si'": mai il modello, mai il pilota automatico.
     func vaiAvanti(_ domanda: String) { forzate.insert(Self.chiave(domanda)); if attesa?.domanda == domanda { attesa = nil } }
     /// Vale una volta sola.

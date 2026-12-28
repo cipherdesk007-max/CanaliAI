@@ -227,7 +227,11 @@ struct Indicazioni: Codable, Hashable {
     var evita: [String]? = nil
     /// Pezzi che sembrano richieste ma non si sono capiti: si dicono e si chiede.
     var nonCapite: [String]? = nil
-    var vuote: Bool { secondi == nil && tono == nil && (frasi ?? []).isEmpty && inizio == nil && fine == nil && (evita ?? []).isEmpty }
+    /// Come lo vuole, con le sue parole ("Fai vedere le casse che si riempiono"): lo legge chi scrive. Non sono argomento e non si controllano alla lettera.
+    var richieste: [String]? = nil
+    /// "Anche se dura 70 o 80 secondi": quanto puo' durare, in secondi. Non e' un obbligo: la spiegazione non si taglia e non si allunga per arrivarci.
+    var circa: Int? = nil
+    var vuote: Bool { (richieste ?? []).isEmpty && circa == nil && secondi == nil && tono == nil && (frasi ?? []).isEmpty && inizio == nil && fine == nil && (evita ?? []).isEmpty }
 }
 
 enum ContentMix: String, Codable, CaseIterable, Identifiable {
