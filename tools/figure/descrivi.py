@@ -18,10 +18,7 @@ def wiki(lingua, **q):
     print("WIKI", lingua, err, flush=True); return {}
 def voce(cosa):
     """Il testo inglese della voce di Wikipedia che parla della cosa."""
-    p = (wiki("it", prop="langlinks", lllang="en", titles=cosa[:1].upper() + cosa[1:]).get("pages") or [{}])[0]
-    if not p.get("langlinks"):
-        h = wiki("it", list="search", srsearch=cosa, srlimit="1").get("search") or []
-        if h: p = (wiki("it", prop="langlinks", lllang="en", titles=h[0]["title"]).get("pages") or [{}])[0]
+    p = (wiki("it", prop="langlinks|pageprops", lllang="en", titles=cosa[:1].upper() + cosa[1:]).get("pages") or [{}])[0]
     en = (p.get("langlinks") or [{}])[0].get("title")
-    if not en: return "", ""
+    if not en or "disambiguation" in (p.get("pageprops") or {}): return "", ""
     return en, ((wiki("en", prop="extracts", explaintext="1", titles=en).get("pages") or [{}])[0].get("extract") or "")
