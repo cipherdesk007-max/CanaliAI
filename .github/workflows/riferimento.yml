@@ -55,7 +55,8 @@ jobs:
       - name: Compila
         run: |
           set -o pipefail; X=$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1); sudo xcode-select -s "$X/Contents/Developer"; python3 prepara.py
-          xcodebuild -scheme rif -configuration Release -destination 'platform=macOS,arch=arm64' -derivedDataPath dd -skipMacroValidation -skipPackagePluginValidation CODE_SIGNING_ALLOWED=NO build > build.log 2>&1 || { grep -E "error:|fatal" build.log | sort -u | head -40; tail -5 build.log; exit 1; }
+          C=$(xcodebuild -list 2>/dev/null | sed -n '/Schemes:/,$p' | grep -i 'rif' | sort | tail -1 | xargs); echo "schema $C"
+          xcodebuild -scheme "$C" -configuration Release -destination 'platform=macOS,arch=arm64' -derivedDataPath dd -skipMacroValidation -skipPackagePluginValidation CODE_SIGNING_ALLOWED=NO build > build.log 2>&1 || { grep -E "error:|fatal" build.log | sort -u | head -40; tail -5 build.log; exit 1; }
           ln -s dd/Build/Products/Release r; brew install -q uv >/dev/null 2>&1; uv venv -q -p 3.12 w; uv pip install -q -p w/bin/python pillow
       - name: Ritaglio delle foto
         run: r/rif scegli; w/bin/python mostra.py rif
