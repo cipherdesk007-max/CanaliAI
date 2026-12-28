@@ -1,3 +1,7 @@
 cand/
 c/
 *.gguf
+Sources/
+dd/
+r
+modelli.json

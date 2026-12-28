@@ -1,5 +1,5 @@
 [{"id":"motore","titoli":["Motore a combustione interna","Motore a scoppio"],"nome":"internal combustion engine","dentro":true,"pezzi":["piston","cylinder","combustion chamber"]},
-{"id":"frigo","titoli":["Frigorifero"],"nome":"refrigerator","dentro":false,"pezzi":["tubes","compressor"]},
+{"id":"frigo","titoli":["Frigorifero"],"nome":"refrigerator","colore":"white painted metal","dentro":false,"pezzi":["tubes","compressor"]},
 {"id":"piramide","titoli":["Piramidi egizie","Piramide egizia","Piramide"],"nome":"egyptian pyramid","dentro":true,"pezzi":["internal corridors","king's chamber","grand gallery"]},
 {"id":"occhio","titoli":["Occhio umano","Occhio"],"nome":"human eye","dentro":true,"pezzi":["cornea","pupil","retina"]},
 {"id":"ascensore","titoli":["Ascensore"],"nome":"elevator","dentro":false,"pezzi":["two safety jaws","vertical guides","safety carriages"]},
@@ -7,6 +7,6 @@
 {"id":"vichinga","titoli":["Nave vichinga","Navi vichinghe","Drakkar"],"nome":"viking longship","dentro":false,"pezzi":["hull","deck","mast"]},
 {"id":"sottomarino","titoli":["Sottomarino"],"nome":"submarine","dentro":false,"pezzi":["tanks"]},
 {"id":"astrolabio","titoli":["Astrolabio"],"nome":"astrolabe","dentro":false,"pezzi":["rete","plate","ring"]},
-{"id":"arcolaio","titoli":["Arcolaio"],"nome":"spinning wheel","dentro":false,"pezzi":["wheel","treadle","bobbin"]},
+{"id":"arcolaio","titoli":["Filatoio","Filatoio a pedale"],"nome":"spinning wheel","dentro":false,"pezzi":["wheel","treadle","bobbin"]},
 {"id":"ornitorinco","titoli":["Ornithorhynchus anatinus","Ornitorinco"],"nome":"platypus","dentro":false,"pezzi":["bill","tail","webbed feet"]},
 {"id":"turbina","titoli":["Turbina a vapore"],"nome":"steam turbine","dentro":true,"pezzi":["rotor","blades","shaft"]}]

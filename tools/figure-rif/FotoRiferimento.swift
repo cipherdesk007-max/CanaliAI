@@ -9,9 +9,10 @@ enum FotoRiferimento {
 
     /// Le domande a Wikimedia Commons, dalla piu' precisa. Di uno spaccato serve una foto della cosa aperta; di una cosa intera, una dove si vedono i pezzi di cui si parla.
     static func domande(_ s: Soggetto, nome: String, dentro: Bool, pezzi: [String]) -> [(url: URL, ritrae: Bool)] {
-        var nomi = [nome.lowercased()]
-        if s.inglese.lowercased() != nomi[0] { nomi.append(s.inglese.lowercased()) }
-        let q: [String] = dentro ? nomi.flatMap { n in ["\"\(n)\" cutaway", "\"\(n)\" \"cross section\""] } : nomi.flatMap { n in pezzi.prefix(2).map { "\"\(n)\" \($0)" } + ["intitle:\"\(n)\""] }
+        let n = nome.lowercased(), capo = n.split(separator: " ").last.map(String.init) ?? n
+        // "cutaway engine" e' come lo scrive chi carica la foto: il nome per intero quasi nessuno
+        var q = dentro ? ["cutaway \(capo)", "\"\(n)\" \"cross section\""] : ["intitle:\"\(n)\""]
+        if !dentro, let p = pezzi.first(where: { !$0.contains(" ") }) { q.insert("\"\(n)\" \(p)", at: 0) }
         func url(_ cosa: String) -> URL {
             var u = URLComponents(url: Archivi.commons(s, .ritrae), resolvingAgainstBaseURL: false)!
             u.queryItems = u.queryItems!.map { $0.name == "gsrsearch" ? URLQueryItem(name: "gsrsearch", value: "\(cosa) filetype:bitmap filew:>1400 \(licenze)") : $0 }
@@ -37,5 +38,21 @@ enum FotoRiferimento {
         var visti = Set<String>(), serie = Set<String>()
         return tutte.compactMap { x -> (Candidata, Double)? in visti.insert(x.credito.id).inserted ? voto(x, s, nome: nome, dentro: dentro, pezzi: pezzi).map { (x, $0) } : nil }
             .sorted { $0.1 != $1.1 ? $0.1 > $1.1 : $0.0.credito.id < $1.0.credito.id }.map(\.0).filter { serie.insert(Archivi.serie($0)).inserted }
+    }
+
+    /// Il ritaglio serve intero o quasi: di una cosa a meta' chi disegna farebbe una cosa a meta'. Meno severo di FotoCreata.voto: qui la foto non si mostra.
+    static func difetto(_ s: Scontorno) -> String? {
+        if s.volti > 0 || s.persone > 0 { return "c'e' una persona" }
+        if s.testo > 0.04 { return "ci sono scritte" }
+        if s.area < 0.05 || s.lato < 300 { return "troppo piccola" }
+        if s.area > 0.9 || s.bordi > 2 { return "tagliata" }
+        return s.unico < 0.6 ? "a pezzi" : nil
+    }
+
+    /// La richiesta per chi ha una foto da guardare: la forma viene di li', lo stile resta il nostro.
+    static func testo(_ d: FiguraGenerata.Descrizione) -> String {
+        let t = FiguraGenerata.testo(d)
+        return t.replacingOccurrences(of: "illustration of a single \(d.inglese)", with: "illustration of the same \(d.inglese) as in the reference image, with the same real shape and parts")
+            .replacingOccurrences(of: "A single \(d.inglese),", with: "The same \(d.inglese) as in the reference image, redrawn with the same real shape, parts and proportions,")
     }
 }

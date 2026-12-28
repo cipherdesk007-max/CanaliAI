@@ -38,6 +38,8 @@ final class PittoreLente {
             bias = try p.prendi(n + ".bias", [u])
         }
         func callAsFunction(_ x: MLXArray) -> MLXArray { conv2d(x, peso.asType(x.dtype), padding: IntOrPair(peso.dim(1) / 2)) + bias.asType(x.dtype) }
+        /// Un punto ogni due. Il bordo di zeri sta solo a destra e in basso: e' cosi' che la rete ha imparato a rimpicciolire.
+        func meta(_ x: MLXArray) -> MLXArray { conv2d(padded(x, widths: [0, [0, 1], [0, 1], 0]), peso.asType(x.dtype), stride: 2) + bias.asType(x.dtype) }
     }
     /// Normalizza a 32 gruppi. I conti si fanno in virgola mobile piena ma a strisce: tutta insieme l'immagine grande occuperebbe il quadruplo.
     private struct Gruppi {
@@ -99,6 +101,10 @@ final class PittoreLente {
     private let fine: Gruppi
     private let media, ampiezza: MLXArray
 
+    /// Come sono distribuiti i 128 numeri di una casella: la rete li vuole tutti attorno a zero.
+    private static func misure(_ p: PittorePesi) throws -> (MLXArray, MLXArray) {
+        (try p.prendi("bn.running_mean", [128]).asType(.float32), sqrt(try p.prendi("bn.running_var", [128]).asType(.float32) + 1e-4))
+    }
     /// Quello che il file ha in piu' e qui non serve: la meta' che comprime le foto.
     static func inutile(_ n: String) -> Bool { n.hasPrefix("encoder.") || n.hasPrefix("quant_conv.") || n == "bn.num_batches_tracked" }
 
@@ -120,8 +126,7 @@ final class PittoreLente {
                     i < 3 ? try Conv(p, n + "upsamplers.0.conv", canali[i + 1], canali[i + 1]) : nil)
         }
         (fine, esce) = (try Gruppi(p, "decoder.conv_norm_out", 128), try Conv(p, "decoder.conv_out", 128, 3))
-        media = try p.prendi("bn.running_mean", [128]).asType(.float32)
-        ampiezza = sqrt(try p.prendi("bn.running_var", [128]).asType(.float32) + 1e-4)
+        (media, ampiezza) = try Self.misure(p)
     }
 
     private func apri(_ z: MLXArray, fermo: () throws -> Void) throws -> MLXArray {
@@ -189,6 +194,54 @@ final class PittoreLente {
             }
         }
         return somma / quanto
+    }
+
+    /// L'altra meta' dello stesso file: da una foto al disegno compresso, per dare alla rete una figura da guardare (PittoreRete.disegna, `riferimento`).
+    /// Le foto si comprimono tutte prima di aprire la rete, poi questa si butta.
+    final class Impronta {
+        private let entra, esce, stringe: Conv
+        private let piani: [(nodi: [Nodo], meta: Conv?)], nodi: [Nodo], sguardo: Sguardo
+        private let fine: Gruppi, media, ampiezza: MLXArray
+        static func inutile(_ n: String) -> Bool { n.hasPrefix("decoder.") || n.hasPrefix("post_quant_conv.") || n == "bn.num_batches_tracked" }
+        static func verifica(_ p: PittorePesi) throws -> [String] { _ = try Impronta(p); return p.avanzi }
+
+        convenience init(_ file: URL) throws {
+            let p = try PittorePesi(file)
+            try self.init(p)
+            if let n = p.avanzi.first(where: { !Self.inutile($0) }) { throw PittoreErrore.forma(n) }
+        }
+        private init(_ p: PittorePesi) throws {
+            entra = try Conv(p, "encoder.conv_in", 3, 128)
+            let canali = [128, 128, 256, 512, 512]
+            piani = try (0..<4).map { i in
+                let n = "encoder.down_blocks.\(i)."
+                return (try (0..<2).map { try Nodo(p, n + "resnets.\($0)", $0 == 0 ? canali[i] : canali[i + 1], canali[i + 1]) },
+                        i < 3 ? try Conv(p, n + "downsamplers.0.conv", canali[i + 1], canali[i + 1]) : nil)
+            }
+            nodi = try (0..<2).map { try Nodo(p, "encoder.mid_block.resnets.\($0)", 512, 512) }
+            sguardo = try Sguardo(p, "encoder.mid_block.attentions.0")
+            (fine, esce, stringe) = (try Gruppi(p, "encoder.conv_norm_out", 512), try Conv(p, "encoder.conv_out", 512, 64), try Conv(p, "quant_conv", 64, 64, 1))
+            (media, ampiezza) = try PittoreLente.misure(p)
+        }
+
+        /// `rgb`: `lato` x `lato`, una riga dopo l'altra; `lato` multiplo di 16. Torna [1, lato/16, lato/16, 128], quello che `colori` sa riaprire.
+        func comprimi(_ rgb: [UInt8], lato: Int, fermo: () throws -> Void) throws -> MLXArray {
+            guard lato >= 64, lato % 16 == 0, rgb.count == lato * lato * 3 else { throw PittoreErrore.foto }
+            return try withError { errore in
+                var x = entra((MLXArray(rgb, [1, lato, lato, 3]).asType(.float32) / 127.5 - 1).asType(.bfloat16))
+                for p in piani {
+                    for n in p.nodi { try fermo(); x = try n(x) }
+                    if let m = p.meta { x = m.meta(x); try checkedEval(x); Memory.clearCache() }
+                }
+                x = try nodi[1](try sguardo(try nodi[0](x)))
+                // dei 64 numeri i primi 32 sono la media, gli altri quanto e' incerta: qui serve solo la media
+                let c = lato / 16, z = stringe(esce(try fine(x, attiva: true, tipo: .float32)))[0..., 0..., 0..., 0..<32]
+                let y = (z.reshaped([1, c, 2, c, 2, 32]).transposed(0, 1, 3, 5, 2, 4).reshaped([1, c, c, 128]) - media) / ampiezza
+                try checkedEval(y)
+                try errore.check()
+                return y
+            }
+        }
     }
 }
 #endif

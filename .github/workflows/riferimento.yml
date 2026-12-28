@@ -26,9 +26,9 @@ jobs:
           case "$u" in *.zip) unzip -q l.a -d l.t;; *) tar xf l.a -C l.t;; esac; cp -r $(dirname $(find l.t -name llama-server -type f | head -1))/. llama/; wait; ls -la *.gguf
       - name: Cerca
         run: |
-          swift --version 2>&1 | head -1; A=../../CanaliAI; mkdir c
-          sed 's|"CanaliAI/3.0 (app per iPhone; cerca immagini libere)"|"ReferenceImageTest/1.0"|' $A/Agents/Immagini/ReteImmagini.swift > c/ReteImmagini.swift
-          swiftc -swift-version 5 -parse-as-library cerca.swift FotoRiferimento.swift c/ReteImmagini.swift $A/Agents/Immagini/{Archivi,Attribuzioni,Giudizio,Soggetti}.swift $A/Models/ImmagineVera.swift -o cerca && ./cerca
+          python3 prepara.py; mkdir c; for f in Archivi Attribuzioni Giudizio ReteImmagini Soggetti ImmagineVera Testo Scontorno RitaglioPulito FotoRiferimento; do cp Sources/rif/$f.swift c/; done
+          sed -i 's|"CanaliAI/3.0 (app per iPhone; cerca immagini libere)"|"ReferenceImageTest/1.0"|' c/ReteImmagini.swift
+          swiftc -swift-version 5 -parse-as-library cerca.swift c/*.swift -o cerca && ./cerca
       - name: Guarda
         run: python3 -u guarda.py
       - uses: actions/upload-artifact@v4

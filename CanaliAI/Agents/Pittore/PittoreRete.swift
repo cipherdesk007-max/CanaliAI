@@ -32,12 +32,13 @@ import MLX
 /// Niente MLXNN: i pesi si prendono per nome dal file, uno per uno, con la forma che devono avere. Se un nome manca o la forma e' un'altra
 /// ci si ferma con un errore, non con un disegno sbagliato. Qui c'e' solo il calcolo: turno, memoria e telefono stanno in Pittore.swift.
 enum PittoreErrore: LocalizedError, Equatable {
-    case manca(String), forma(String), testo
+    case manca(String), forma(String), testo, foto
     var errorDescription: String? {
         switch self {
         case .manca(let n): "Nel modello di disegno manca un pezzo (\(n)): cancellalo e riscaricalo."
         case .forma(let n): "Un pezzo del modello di disegno non e' quello previsto (\(n)): cancellalo e riscaricalo."
         case .testo: "La descrizione da disegnare e' vuota."
+        case .foto: "La foto da guardare non si legge."
         }
     }
 }
@@ -190,12 +191,13 @@ private struct Modula {
 /// La posizione di ogni casella (tempo, riga, colonna, parola), come rotazioni.
 struct PittorePosti {
     let cos, sin: MLXArray      // [S, 64]
-    init(testo: Int, alto: Int, largo: Int) {
+    /// `riferimenti`: alto e largo delle foto da guardare. Hanno un "tempo" loro (10, 20...): cosi' la rete sa che sono un'altra immagine.
+    init(testo: Int, alto: Int, largo: Int, riferimenti: [(alto: Int, largo: Int)] = []) {
         var id: [Float] = []
         for i in 0..<testo { id += [0, 0, 0, Float(i)] }
-        for r in 0..<alto { for c in 0..<largo { id += [0, Float(r), Float(c), 0] } }
+        for (n, q) in ([(alto, largo)] + riferimenti).enumerated() { for r in 0..<q.0 { for c in 0..<q.1 { id += [Float(n * 10), Float(r), Float(c), 0] } } }
         let passi = MLXArray((0..<16).map { Float(pow(2000.0, -Double($0) / 16)) })
-        let giri = (MLXArray(id, [testo + alto * largo, 4, 1]) * passi).reshaped([-1, 64])
+        let giri = (MLXArray(id, [id.count / 4, 4, 1]) * passi).reshaped([-1, 64])
         (cos, sin) = (MLX.cos(giri), MLX.sin(giri))
     }
     /// Le coppie vicine sono un numero complesso. In virgola mobile piena: a 16 bit le posizioni lontane si confondono.
@@ -332,14 +334,16 @@ final class PittoreRete {
     }
 
     /// Disegna la figura `i`: restituisce il disegno compresso [1, alto, largo, 128], da dare a PittoreLente.
-    func disegna(_ i: Int, alto: Int, largo: Int, seme: UInt64, fermo: () throws -> Void) throws -> MLXArray {
+    /// `riferimenti`: foto gia' compresse (PittoreLente.Impronta). Stanno in fila dopo il disegno, pulite e sempre uguali: la rete le guarda, e di quello che ne dice non si tiene niente.
+    func disegna(_ i: Int, alto: Int, largo: Int, seme: UInt64, riferimenti: [MLXArray] = [], fermo: () throws -> Void) throws -> MLXArray {
         try withError { errore in
-            let testo = testi[i], s = testo.dim(1), posti = PittorePosti(testo: s, alto: alto, largo: largo)
+            let testo = testi[i], s = testo.dim(1), mie = alto * largo, posti = PittorePosti(testo: s, alto: alto, largo: largo, riferimenti: riferimenti.map { ($0.dim(1), $0.dim(2)) })
+            let guardate = riferimenti.map { $0.reshaped([1, -1, 128]).asType(.float32) }
             var x = MLXRandom.normal([1, 128, alto, largo], key: MLXRandom.key(seme)).transposed(0, 2, 3, 1).reshaped([1, alto * largo, 128])
             try checkedEval(x, posti.cos, posti.sin)
             for (n, passo) in passi.enumerated() {
                 let pesi = blocchi == nil ? try PittorePesi(file) : nil
-                var t = testo, m = entra(x.asType(.bfloat16))
+                var t = testo, m = entra(concatenated([x] + guardate, axis: 1).asType(.bfloat16))
                 for b in 0..<Self.doppi {
                     try fermo()
                     let blocco = try blocchi?.doppi[b] ?? Doppio(pesi!, b)
@@ -355,7 +359,7 @@ final class PittoreRete {
                     try checkedEval(y)
                     try errore.check()
                 }
-                let v = esce(MLXFast.layerNorm(y[0..., s..., 0...], eps: 1e-6) * (1 + passo.scala) + passo.sposta)
+                let v = esce(MLXFast.layerNorm(y[0..., s..<(s + mie), 0...], eps: 1e-6) * (1 + passo.scala) + passo.sposta)
                 x = x + (sigma[n + 1] - sigma[n]) * v.asType(.float32)
                 try checkedEval(x)
             }

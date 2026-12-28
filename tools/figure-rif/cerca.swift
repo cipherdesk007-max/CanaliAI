@@ -4,7 +4,15 @@ struct Voce: Codable { var id: String, titoli: [String], nome: String, dentro: B
 struct Foto: Codable { var id: String, n: Int, file: String, titolo: String, autore: String, licenza: String, pagina: String }
 @main struct C { static func main() async throws {
     setvbuf(stdout, nil, _IOLBF, 0)
-    let voci = try JSONDecoder().decode([Voce].self, from: Data(contentsOf: URL(fileURLWithPath: "soggetti.json"))), rete = ReteImmagini(pausa: 1)
+    let voci = try JSONDecoder().decode([Voce].self, from: Data(contentsOf: URL(fileURLWithPath: "soggetti.json"))), file = ReteImmagini(pausa: 1.5)
+    // Commons da' poche ricerche al minuto a chi non si presenta: una alla volta, piano, e quando dice "aspetta" si aspetta quanto chiede
+    let rete = ReteImmagini(pausa: 6) { q in
+        for g in 0..<4 {
+            let r = try await ReteImmagini.vera(q); guard r.0 == 429, g < 3 else { return r }
+            let s = min(180, (r.1["retry-after"].flatMap(Double.init) ?? 30) + 5); print("  aspetto", s, "s"); try await Task.sleep(nanoseconds: UInt64(s * 1e9))
+        }
+        throw URLError(.badServerResponse)
+    }
     try FileManager.default.createDirectory(atPath: "cand", withIntermediateDirectories: true)
     guard let d = await rete.prendi(Archivi.soggetti(voci.flatMap(\.titoli))) else { print("ERRORE Wikipedia non risponde"); exit(1) }
     let per = Archivi.leggiSoggetti(d); var tutte: [Foto] = []
@@ -12,14 +20,14 @@ struct Foto: Codable { var id: String, n: Int, file: String, titolo: String, aut
         guard let s = v.titoli.lazy.compactMap({ per[$0] }).first else { print("SENZA VOCE", v.id); continue }
         print("VOCE", v.id, s.nome, "|", s.inglese, "|", s.elemento, "|", s.descrizione)
         var c: [Candidata] = []
-        for q in FotoRiferimento.domande(s, nome: v.nome, dentro: v.dentro, pezzi: v.pezzi) {
+        for q in FotoRiferimento.domande(s, nome: v.nome, dentro: v.dentro, pezzi: v.pezzi) where FotoRiferimento.ordina(c, s, nome: v.nome, dentro: v.dentro, pezzi: v.pezzi).count < 4 {
             guard let r = await rete.prendi(q.url) else { print("  non risponde", q.url.absoluteString.prefix(300)); continue }
             let l = Archivi.leggiCommons(r, ritrae: q.ritrae); c += l
             print("  trovate", l.count, URLComponents(url: q.url, resolvingAgainstBaseURL: false)!.queryItems!.first { $0.name == "gsrsearch" }!.value!.prefix(60))
         }
         let o = FotoRiferimento.ordina(c, s, nome: v.nome, dentro: v.dentro, pezzi: v.pezzi)
         for (n, x) in o.prefix(6).enumerated() {
-            guard let j = await rete.prendi(x.file) else { print("  foto non presa", n); continue }
+            guard let j = await file.prendi(x.file) else { print("  foto non presa", n); continue }
             let f = "cand/\(v.id)-\(n).jpg"; try j.write(to: URL(fileURLWithPath: f))
             tutte.append(.init(id: v.id, n: n, file: f, titolo: x.credito.titolo, autore: x.credito.autore, licenza: x.licenza.nome, pagina: x.credito.pagina))
             print("CAND", v.id, n, x.credito.titolo.prefix(90), "|", x.licenza.nome, "|", x.credito.pagina)
