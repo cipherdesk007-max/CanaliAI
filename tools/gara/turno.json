@@ -1,18 +1,26 @@
 [
  {
   "m": "q4",
-  "l": "browserpunto:migl:0 chatpunto:miglsenza:0 chatpunto:migl:0"
- },
- {
-  "m": "holo",
-  "l": "browserpunto:migl:0 chatpunto:miglsenza:0 chatpunto:migl:0"
+  "l": "chat:migl:0 browser:migl:0"
  },
  {
   "m": "b9",
-  "l": "browserpunto:migl:0 chatpunto:miglsenza:0 chatpunto:migl:0"
+  "l": "chat:migl:0 browser:migl:0"
  },
  {
   "m": "b4",
-  "l": "browserpunto:migl:0 chatpunto:miglsenza:0 chatpunto:migl:0"
+  "l": "chat:migl:0 browser:migl:0"
+ },
+ {
+  "m": "q4",
+  "l": "chat:miglsenza:0"
+ },
+ {
+  "m": "holo",
+  "l": "browser:migl:0"
+ },
+ {
+  "m": "q4",
+  "l": "scrittura:oggi:0:7:5/10"
  }
 ]

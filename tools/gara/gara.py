@@ -65,8 +65,8 @@ def browser(casi, cond, pensa, seme):
         if cond != "oggi" and (e := I.problema_browser(leggi(s), p)):
             r2, m["due"] = chiedi(sis, dom + I.RIPROVA_BROWSER % e, P, pensa, seme, sc); no = bool(I.problema_browser(leggi(r2), p))
         fuori(k="browser", c=cond, p=pensa, s=seme, id=p["id"], r=s, r2=r2, d=no, m=m, t=round(time.time() - T, 1))
-def scrittura(pensa, seme):
-    for t in X.SCRITTURA:
+def scrittura(pensa, seme, da=0):
+    for t in X.SCRITTURA[da:]:
         T = time.time(); a, m = chiedi(I.SPIEGATORE, I.spiega(t["domanda"], t["fonti"]), {"n_predict": 560, "temperature": .3, **TAGLIO}, pensa, seme)
         b, m["due"] = chiedi(I.AUTORE, I.racconta(t["domanda"], t["fonti"], a.strip()), {"n_predict": 900, "temperature": .5, **TAGLIO}, pensa, seme)
         fuori(k="scrittura", c="oggi", p=pensa, s=seme, id=t["id"], cat=a, r=b, m=m, t=round(time.time() - T, 1))
@@ -91,6 +91,6 @@ for l in sys.argv[3:]:
     elif q == "chatpunto": chat(C.MESSA_A_PUNTO, c, p, seme)
     elif q == "browser": browser(X.BROWSER, c, p, seme)
     elif q == "browserpunto": browser(X.BROWSER_PUNTO, c, p, seme)
-    elif q == "scrittura": scrittura(p, seme)
+    elif q == "scrittura": scrittura(p, seme, a)
     elif q == "porta": porta(p, seme)
     else: elenchi(q, p, seme)
