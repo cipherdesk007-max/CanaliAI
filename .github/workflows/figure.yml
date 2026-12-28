@@ -22,3 +22,32 @@ jobs:
           case "$u" in *.zip) unzip -q l.a -d l.t;; *) tar xf l.a -C l.t;; esac; cp -r $(dirname $(find l.t -name llama-server -type f | head -1))/. llama/; wait; ls -la *.gguf
       - name: Testi
         run: python3 -u tools/figure/testi.py ${{ matrix.k }}
+  elenco:
+    runs-on: ubuntu-24.04
+    outputs: {n: "${{ steps.a.outputs.n }}"}
+    steps:
+      - uses: actions/checkout@v4
+      - id: a
+        run: python3 -c "import json;print('n='+json.dumps(list(json.load(open('tools/figure/disegni.json')))))" >> $GITHUB_OUTPUT
+  disegni:
+    needs: elenco
+    if: needs.elenco.outputs.n != '[]'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix: {n: "${{ fromJson(needs.elenco.outputs.n) }}"}
+    name: ${{ matrix.n }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Programmi e modelli
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          set -e
+          pip install -q pillow; H=https://huggingface.co
+          curl -sSL --fail -o flux.gguf $H/leejet/FLUX.2-klein-4B-GGUF/resolve/main/flux-2-klein-4b-Q4_0.gguf & curl -sSL --fail -o qwen.gguf $H/unsloth/Qwen3-4B-GGUF/resolve/main/Qwen3-4B-Q4_0.gguf &
+          curl -sSL --fail -o vae.safetensors $H/black-forest-labs/FLUX.2-klein-4B/resolve/main/vae/diffusion_pytorch_model.safetensors &
+          u=$(gh api repos/leejet/stable-diffusion.cpp/releases --jq '.[].assets[]|select(.name|test("Linux-Ubuntu-24.04-x86_64\\.zip$"))|.browser_download_url' | head -1); echo "$u"; mkdir -p s.t sd; curl -sSL --fail -o s.zip "$u"; unzip -q s.zip -d s.t
+          cp -r $(dirname $(find s.t -name sd-cli -type f | head -1))/. sd/; chmod +x sd/*; wait; ls -la *.gguf *.safetensors
+      - name: Disegna
+        run: python3 -u tools/figure/disegna.py ${{ matrix.n }}
