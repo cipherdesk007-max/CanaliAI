@@ -5,16 +5,21 @@ import WebKit
 struct ProjectsView: View {
     @EnvironmentObject var store: AppStore
     @State private var daTogliere: VideoProject?
+    /// Anche i video rimasti di un canale tolto: se non si vedono non si possono nemmeno cancellare.
+    private var gruppi: [(id: UUID, titolo: String, video: [VideoProject])] {
+        let c = store.channels.map { ch in (id: ch.id, titolo: ch.title, video: store.projects.filter { $0.channelId == ch.id }) }, noti = Set(store.channels.map(\.id)), soli = store.projects.filter { !noti.contains($0.channelId) }
+        return soli.isEmpty ? c : c + [(id: UUID(uuidString: "00000000-0000-0000-0000-000000000000")!, titolo: "Senza canale", video: soli)]
+    }
     var body: some View {
         NavigationStack {
             List {
                 if store.projects.isEmpty {
                     Text("Nessun video. Scrivi una domanda in Chat, per esempio \"perche' il cielo e' blu\".").foregroundStyle(.secondary)
                 }
-                ForEach(store.channels) { ch in
-                    let items = store.projects.filter { $0.channelId == ch.id }
+                ForEach(gruppi, id: \.id) { g in
+                    let items = g.video
                     if !items.isEmpty {
-                        Section(ch.title) {
+                        Section(g.titolo) {
                             ForEach(items) { p in
                                 NavigationLink(value: p.id) {
                                     VStack(alignment: .leading, spacing: 4) {
@@ -28,16 +33,15 @@ struct ProjectsView: View {
                                         }.font(.caption).foregroundStyle(.secondary)
                                     }
                                 }
-                            }
-                            .onDelete { idx in
-                                daTogliere = idx.first.map { items[$0] }
+                                .swipeActions { Button { daTogliere = p } label: { Label("Cancella", systemImage: "trash") }.tint(.red) }
+                                .contextMenu { Button(role: .destructive) { daTogliere = p } label: { Label("Cancella video", systemImage: "trash") } }
                             }
                         }
                     }
                 }
             }
             .navigationTitle("Video")
-            .confirmationDialog("Cancellare questo video?", isPresented: Binding(get: { daTogliere != nil }, set: { if !$0 { daTogliere = nil } }), titleVisibility: .visible, presenting: daTogliere) { p in
+            .alert("Cancellare questo video?", isPresented: Binding(get: { daTogliere != nil }, set: { if !$0 { daTogliere = nil } }), presenting: daTogliere) { p in
                 Button("Cancella", role: .destructive) { store.cancellaVideo(p.id) }
                 Button("Annulla", role: .cancel) {}
             } message: { p in Text(store.cosaSiPerde(video: p)) }
@@ -60,6 +64,8 @@ struct EditorView: View {
     @State private var browser: BrowserLink?
     @State private var aperti: Set<Gruppo> = []
     @State private var chiedoPubblica = false
+    @State private var cancello = false
+    @Environment(\.dismiss) private var chiudi
     @State private var haScheda = true
 
     enum Gruppo: String { case copertina, altro, youtube, avvisi, rifai, aspetto, lingue, prima }
@@ -186,6 +192,11 @@ struct EditorView: View {
                 } footer: { Text("E' la versione fatta prima delle ultime modifiche.") }
             }
         }
+        Section { Button("Cancella questo video", role: .destructive) { cancello = true } }
+            .alert("Cancellare questo video?", isPresented: $cancello) {
+                Button("Cancella", role: .destructive) { store.cancellaVideo(projectId); chiudi() }
+                Button("Annulla", role: .cancel) {}
+            } message: { Text(store.cosaSiPerde(video: vivo)) }
     }
     private var haLingue: Bool { store.channel(p.channelId).map { !Traduttore.richieste($0).isEmpty } == true && !p.shots.isEmpty }
 

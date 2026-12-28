@@ -316,11 +316,11 @@ final class Insieme: ObservableObject {
     }
 
     /// Apre (o riusa) la pagina di uno Short del giro nuovo. Il turno del 3D e' gia' nostro.
-    private func apriGiro(_ v: VideoInCoda) async throws -> (PaginaWebKit, LavoroAtti) {
+    private func apriGiro(_ v: VideoInCoda, coperta: Bool = false) async throws -> (PaginaWebKit, LavoroAtti) {
         guard let l = lavori.lavoro(v) else { throw SceneRenderer.RenderError.notReady("lavoro non leggibile") }
-        if paginaDi == v.lavoro, let g = paginaGiro { return (g, l) }
+        if paginaDi == v.lavoro, let g = paginaGiro { if !coperta { g.mostra() }; return (g, l) }
         chiudiPagina()
-        let c = lavori.cartella(v), g = PaginaWebKit(scritta: "Disegno il video: non chiudere l'app", conTurno: false) { [weak self] in self?.store?.previewFrame = $0 }
+        let c = lavori.cartella(v), g = PaginaWebKit(scritta: "Disegno il video: non chiudere l'app", conTurno: false, coperta: coperta) { [weak self] in self?.store?.previewFrame = $0 }
         paginaGiro = g; paginaDi = v.lavoro
         let e = try await g.carica(Data(contentsOf: c.appendingPathComponent("scena.json")), Data(contentsOf: c.appendingPathComponent("tempi.json")))
         guard e.ok else { throw SceneRenderer.RenderError.notReady(e.errori?.first { $0.blocca }?.messaggio ?? "la pagina non accetta la scena") }
@@ -332,7 +332,7 @@ final class Insieme: ObservableObject {
         mostra()
         let q = Atti.diProva(a), uscite = PrimoPiano.uscite, fuori = PrimoPiano.fuori
         do {
-            let (g, l) = try await apriGiro(v)
+            let (g, l) = try await apriGiro(v, coperta: true)      // le schermate dell'app non si muovono
             g.dici("Controllo che il Mac disegni uguale: non chiudere l'app")
             let mio = try await g.fotogramma(a.da + q, atto: l.atti.first { $0.n == a.n }?.id ?? "")
             lavori.confrontato(SceltaAtto(id: v.id, n: a.n), await UnisciAtti.confronta(lavori.file(v, a.n), q, con: mio, solo: v.padrone == .mac))

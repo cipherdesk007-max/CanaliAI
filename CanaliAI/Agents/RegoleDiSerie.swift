@@ -15,7 +15,7 @@ struct RegolaDiSerie: Identifiable, Hashable {
         .init(id: "risposta", testo: "L'ultima frase risponde alla prima.", dove: "Testo", tema: .risposta),
         .init(id: "saluti", testo: "Niente saluti e niente inviti a iscriversi.", dove: "Testo", tema: .saluti),
         .init(id: "frasi", testo: "Frasi brevi da leggere ad alta voce: massimo 22 parole.", dove: "Testo", tema: .frasi),
-        .init(id: "durata", testo: "Short da 25 a 45 secondi.", dove: "Testo", tema: .durata),
+        .init(id: "durata", testo: "Uno Short che spiega finisce quando la spiegazione e' completa, anche a 60-80 secondi; gli altri da 25 a 45.", dove: "Testo", tema: .durata),
         .init(id: "lunghi", testo: "Video lunghi da 4 a 6 minuti, divisi in 4-6 capitoli.", dove: "Testo", tema: .lunghi),
         .init(id: "titolo", testo: "Titolo di YouTube: massimo 70 caratteri.", dove: "Titolo e descrizione", tema: .titolo),
         .init(id: "hashtag", testo: "Da 3 a 5 hashtag in fondo alla descrizione.", dove: "Titolo e descrizione", tema: .hashtag),

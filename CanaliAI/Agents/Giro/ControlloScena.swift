@@ -8,7 +8,9 @@ struct ControlloScena {
     var schemaScena: SchemaJSON.J? = nil, schemaTempi: SchemaJSON.J? = nil
 
     /// Gli stessi numeri stanno in Resources/Scene/lib/scena-controlla.js. Meglio uno Short corto che uno riempito: da 20 secondi.
-    static let paroleGancio = 14, paroleFrase = 20, durate = 20.0...50.0
+    static let paroleGancio = 14, paroleFrase = 20, durate = 20.0...100.0
+    /// Uno Short finisce quando la spiegazione e' finita: qui c'e' solo il tetto di sicurezza.
+    static let atti = 3...9
 
     // MARK: parole
 
@@ -198,7 +200,7 @@ struct ControlloScena {
             for f in te.frasi { for p in f.parole { if p.da < u - 1e-6 || p.a <= p.da { E.append(ErroreScena("tempi_disordinati", f.id, p.testo)) }; u = p.da } }
             if u > te.durata { E.append(ErroreScena("tempi_disordinati", "durata")) }
         }
-        if !Self.durate.contains(te.durata) { E.append(ErroreScena("durata", String(format: "%.1f", te.durata), "il video durerebbe \(Int(te.durata.rounded())) secondi: ne servono da 20 a 50")) }
+        if !Self.durate.contains(te.durata) { E.append(ErroreScena("durata", String(format: "%.1f", te.durata), "il video durerebbe \(Int(te.durata.rounded())) secondi: ne servono da 20 a 100")) }
         return E
     }
 

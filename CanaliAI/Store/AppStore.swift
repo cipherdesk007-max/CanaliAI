@@ -162,7 +162,10 @@ final class AppStore: ObservableObject {
         if let d = try? JSONEncoder().encode(Archivio(channels: channels, projects: projects)) { try? d.write(to: dbURL, options: .atomic) }
     }
 
+    /// Cancellati dalla persona: un lavoro ancora in corso che salva la sua copia non li rimette in lista.
+    private var cancellati: Set<UUID> = []
     func update(_ p: VideoProject) {
+        guard !cancellati.contains(p.id) else { return }
         if let i = projects.firstIndex(where: { $0.id == p.id }) { projects[i] = p } else { projects.insert(p, at: 0) }
         save()
     }
@@ -236,6 +239,8 @@ final class AppStore: ObservableObject {
             if let local, local.title != info.title {
                 log("Account", "il canale su YouTube si chiama \"\(info.title)\": il nome si cambia da YouTube Studio > Personalizzazione")
             }
+            // lo stesso canale con un nome nuovo: l'argomento letto da quello di prima non vale piu', a meno che l'abbia scritto la persona
+            let rinato = !isNew && !c.youtubeChannelId.isEmpty && c.title != info.title && c.istruzioni?.risposte[IstruzioniCanale.Passo.tema.rawValue] == nil
             c.youtubeChannelId = info.id
             c.title = info.title
             c.thumbnailURL = info.thumbnail
@@ -260,6 +265,11 @@ final class AppStore: ObservableObject {
                 // il pilota resta spento: prima le istruzioni, un video di prova e il tuo "va bene cosi'"
                 c.privacy = .public // con pubblicazione programmata dall'Editore
             }
+            if rinato {
+                if let prof = await team.analyst(title: info.title, description: info.description, recentTitles: []) { c.niche = prof.niche; c.tone = prof.tone }
+                else if !info.description.isEmpty { c.niche = String(info.description.prefix(200)) }
+                log("Analista", "il canale ha cambiato nome: adesso parla di \(c.niche)")
+            }
             if let ora = channel(c.id) { c.decide = ora.decide; c.piano = ora.piano; c.plan = ora.plan; c.rubriche = ora.rubriche; c.istruzioni = ora.istruzioni }   // approvati durante l'accesso
             update(c)
             if istruisci { await invitaIstruzioni(c.id) }
@@ -283,8 +293,14 @@ final class AppStore: ObservableObject {
         fermaLavori(id)
         if let u = videoURL(p) { try? FileManager.default.removeItem(at: u) }
         if p.giro == true { togliGiro(id) }
+        cancellati.insert(id)
         projects.removeAll { $0.id == id }
         Studio.vivo.togliVideo(id)
+        // era il video di prova di un canale: istruzioni e approvazione restano, la prova si puo' rifare
+        for i in channels.indices where channels[i].istruzioni?.prova == id {
+            channels[i].istruzioni?.prova = nil
+            if channels[i].istruzioni?.passo == .giudizio { channels[i].istruzioni?.passo = .prova }
+        }
         save()
     }
     private func fermaLavori(_ id: UUID) {

@@ -32,7 +32,7 @@ extension ChatStore {
         case .ambiguo(let x, let q) where !q.isEmpty: chiediTesto(x, q)
         case .manca(let q):
             testoInAttesa[c] = (nil, q, Date())
-            post("Va bene: incolla qui il testo e lo leggo parola per parola. Per uno Short servono dai 20 ai 50 secondi, circa 50-120 parole.")
+            post("Va bene: incolla qui il testo e lo leggo parola per parola. Per uno Short servono dai 20 ai 100 secondi, circa 50-240 parole.")
         default: return false
         }
         return true

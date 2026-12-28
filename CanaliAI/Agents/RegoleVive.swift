@@ -74,11 +74,11 @@ struct RegoleVive {
     var alGiorno: Int? { primo { if case .alGiorno(let n) = $0 { return min(n, 50) }; return nil }?.0 }
     /// Le parole dettate da te: non sono fatti da cercare nelle fonti.
     var frasiFisse: [String] { tutti { if case .frase(let f, _) = $0 { return f }; return nil } }
-    /// Il giro nuovo scrive da 20 a 50 secondi e non sa dire frasi dettate: con una regola cosi' lo Short lo scrive la strada di prima, che la rispetta alla lettera.
+    /// Il giro nuovo scrive da 20 a 100 secondi e non sa dire frasi dettate: con una regola cosi' lo Short lo scrive la strada di prima, che la rispetta alla lettera.
     var alGiroNuovo: Bool {
         let parlate = tutti { c -> Bool? in if case .frase(_, let d) = c { return d != .descrizione && d != .titolo }; return nil }
         let d = durata(lungo: false)
-        return !parlate.contains(true) && (d?.massimo ?? 50) >= 35 && (d?.minimo ?? 25) <= 35
+        return !parlate.contains(true) && (d?.massimo ?? 100) >= 35 && (d?.minimo ?? 25) <= 80
     }
     var tono: String? {
         voci.lazy.filter { $0.letta.controlli.isEmpty }.compactMap { v -> String? in

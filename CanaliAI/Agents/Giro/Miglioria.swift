@@ -181,12 +181,12 @@ extension Giro {
         return x
     }
 
-    /// Voce piu' svelta o piu' distesa, dentro ai 20-50 secondi di uno Short e ai limiti in cui si capisce ancora.
+    /// Voce piu' svelta o piu' distesa, dentro ai 20-100 secondi di uno Short e ai limiti in cui si capisce ancora.
     private func velocita(_ r: RichiestaMeglio, _ x: inout Miglioria) {
         guard let k = r.passo, let s = x.dopo.scena else { return }
         let ora = x.dopo.passo ?? 1, d = TempiScena.stima(s).durata, nuovo = min(1.15, max(0.88, ora * k))
         if abs(nuovo - ora) < 0.02 { x.no.append(k > 1 ? "la voce e' gia' svelta: di piu' non si capirebbe" : "la voce e' gia' distesa: di piu' suonerebbe strana"); return }
-        guard ControlloScena.durate.contains(d / nuovo) else { x.no.append(k > 1 ? "la voce non la accelero: il video durerebbe meno di 20 secondi" : "la voce non la rallento: il video durerebbe piu' di 50 secondi"); return }
+        guard ControlloScena.durate.contains(d / nuovo) else { x.no.append(k > 1 ? "la voce non la accelero: il video durerebbe meno di 20 secondi" : "la voce non la rallento: il video durerebbe piu' di 100 secondi"); return }
         x.dopo.passo = nuovo
         x.cambi.append(.init(frase: nil, dice: "la voce va un po' piu' \(k > 1 ? "svelta" : "calma"): da circa \(Int((d / ora).rounded())) a \(Int((d / nuovo).rounded())) secondi"))
     }

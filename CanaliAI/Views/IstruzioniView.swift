@@ -7,6 +7,7 @@ struct IstruzioniView: View {
     let id: UUID
     @State private var testi: [String: String] = [:]
     @State private var note: [String: String] = [:]
+    @State private var cancello = false
     @State private var correzione = ""
     @State private var argomento = ""
     @State private var avviso: String?
@@ -75,6 +76,11 @@ struct IstruzioniView: View {
                 NavigationLink { EditorView(projectId: v.id) } label: { Label(v.youtubeTitle, systemImage: "play.rectangle") }
                 TextField("Cosa cambiare", text: $correzione, axis: .vertical)
                 Button("Salva come regola") { avviso = store.cambiaIstruzioni(id) { IstruzioniCanale.correggi(correzione, a: &$0) }; correzione = "" }.disabled(correzione.isEmpty)
+                Button("Cancella il video di prova", role: .destructive) { cancello = true }
+                    .alert("Cancellare il video di prova?", isPresented: $cancello) {
+                        Button("Cancella", role: .destructive) { store.cancellaVideo(v.id) }
+                        Button("Annulla", role: .cancel) {}
+                    } message: { Text("Le istruzioni e le regole del canale restano.") }
             }
             TextField("Argomento della prova (vuoto = lo scelgo io)", text: $argomento)
             Button(x?.prova == nil ? "Fai il video di prova" : "Rifai la prova") {

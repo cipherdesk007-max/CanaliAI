@@ -292,7 +292,7 @@ extension Giro {
             F = G
         }
         // troppo lungo: via una frase di mezzo, dal fondo, prima quelle la cui fonte e' gia' usata da un'altra
-        while F.count > 4, durata(F) > 48 {
+        while F.count > 4, durata(F) > massimo {
             let mezzo = (1..<(F.count - 1)).reversed(), k = mezzo.first { k in F[k].citate.allSatisfy { x in F.indices.contains { $0 != k && F[$0].citate.contains(x) } } } ?? F.count - 2
             l.note.append("tolta perche' il video era troppo lungo: \(F[k].testo)")
             F.remove(at: k); F[k].testo = Frasi.sciolta(F[k].testo)

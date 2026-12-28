@@ -30,7 +30,7 @@ extension Giro {
     /// Lo stesso giro con un altro catalogo: regole, registro e correttore restano.
     func con(_ c: Catalogo) -> Giro {
         var g = Giro(catalogo: c, controllo: ControlloScena(catalogo: c, schemaScena: controllo.schemaScena, schemaTempi: controllo.schemaTempi), chiedi: chiedi, log: log)
-        g.ignote = ignote; g.regole = regole; g.daSolo = daSolo; g.ricettario = ricettario
+        g.ignote = ignote; g.regole = regole; g.daSolo = daSolo; g.secondi = secondi; g.massimo = massimo; g.ricettario = ricettario
         return g
     }
 
@@ -141,12 +141,18 @@ extension Giro {
         return !["a", "ad", "al", "allo", "alla", "all", "ai", "agli", "alle", "in", "nel", "nello", "nella", "nell", "nei", "negli", "nelle", "su", "sul", "sullo", "sulla", "sull", "sui", "sugli", "sulle", "di", "d", "del", "dello", "della", "dell", "dei", "degli", "delle", "da", "dal", "dalla", "dallo", "dall", "dai", "dagli", "dalle", "con", "per", "tra", "fra", "come", "e", "sono"].contains(u) || w.contains { $0.hasPrefix("dipend") }
     }
 
+    /// Il passo ridisegnerebbe la cosa che nel video c'e' gia' davvero ("la bocca del vulcano" accanto al vulcano aperto): due vulcani confondono, resta la figura vera.
+    func giaInScena(_ p: SchemaVideo.Passo, _ s: Scena) -> Bool {
+        let P = s.soggetti.values.filter { $0.costruttore != SoggettoCreato.chiaveSchema }.flatMap { catalogo.costruttori[$0.costruttore]?.parole ?? [] }.filter { !Catalogo.vaghe.contains($0) }.map { ScriptParser.fold($0) }
+        return p.nomi.contains { n in ScriptParser.content(n).contains { w in P.contains { Catalogo.nomina($0, ScriptParser.fold(w)) } } }
+    }
+
     /// Dopo le figure: dove la frase dice un'azione e si muoverebbe solo la camera, si vede l'azione. `ripetute`: frasi in cui si rivede l'evento di quella prima, perche' la loro non ne aveva uno.
     func conSchemi(_ l: inout Lavoro, ripetute: Set<String> = []) async throws {
         guard let s = l.scena, !(daSolo && (l.immaginiSemplici ?? [:]).isEmpty && l.creatiUsati.isEmpty) else { return }
         let senza = Set(l.senzaImmagine ?? []), F = s.frasi
         let posti = F.filter { f in !f.testo.hasSuffix("?") && (ripetute.contains(f.id) || senza.contains(f.id) || !f.immagini.contains { catalogo.spiega(evento: $0.evento) }) }
-        let tutte = posti.map { Self.passi($0.testo, vuota: $0.immagini.isEmpty || senza.contains($0.id)) }
+        let tutte = posti.map { f in Self.passi(f.testo, vuota: f.immagini.isEmpty || senza.contains(f.id)).filter { !giaInScena($0.passo, s) } }
         guard tutte.contains(where: { !$0.isEmpty }) else { return }
         let scelte = try await scegliPassi(l, posti.map { .init(testo: $0.testo, citate: []) }, fra: tutte)
         for (f, q) in zip(posti, scelte) { if let q, let n = mettiPasso(l, f.id, q) { l = n } }

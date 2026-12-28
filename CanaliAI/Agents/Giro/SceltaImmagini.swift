@@ -98,13 +98,14 @@ extension Giro {
         }
     }
 
-    /// Quante frasi per atto, da 3 a 6 atti di al massimo 3 frasi: si preferisce cominciare un atto dove c'e' un'immagine nuova.
+    /// Quante frasi per atto, da 3 a 9 atti di al massimo 3 frasi: si preferisce cominciare un atto dove c'e' un'immagine nuova.
     static func atti(_ haImmagine: [Bool]) -> [Int] {
         let n = haImmagine.count
         var meglio: (costo: Int, tagli: [Int])?
         func prova(_ fatti: [Int], _ da: Int, _ costo: Int) {
-            if da == n { if (3...6).contains(fatti.count) { let c = costo + abs(fatti.count * 2 - n); if meglio == nil || c < meglio!.costo { meglio = (c, fatti) } }; return }
-            if fatti.count == 6 { return }
+            if let m = meglio, costo > m.costo { return }      // con diciotto frasi le divisioni sono centinaia di migliaia
+            if da == n { if ControlloScena.atti.contains(fatti.count) { let c = costo + abs(fatti.count * 2 - n); if meglio == nil || c < meglio!.costo { meglio = (c, fatti) } }; return }
+            if fatti.count == ControlloScena.atti.upperBound { return }
             for k in 1...3 where da + k <= n { prova(fatti + [k], da + k, costo + (da > 0 && !haImmagine[da] ? 3 : 0) + (k == 2 ? 0 : 1)) }
         }
         prova([], 0, 0)
@@ -152,7 +153,7 @@ extension Giro {
             if j == i { comincia = true; i += lunghi.isEmpty ? F.count : lunghi.removeFirst() } else { comincia = false }
             let f = F[j]; colori.frase = j
             // l'ultima frase ridice un cambiamento di colore gia' visto: si rifa' vedere da capo, in un atto suo (uno stacco, non un ritorno indietro)
-            if j == F.count - 1, j > 0, !colori.visti.isEmpty, comincia || tagli.count < 6 {
+            if j == F.count - 1, j > 0, !colori.visti.isEmpty, comincia || tagli.count < ControlloScena.atti.upperBound {
                 var c = colori; c.daCapo()
                 func cambia(_ C: inout Compilatore.Colori) -> Bool { scelte[j].contains { comp.semplice($0, frase: f.testo, sog, dopo: nil, colori: &C).cambiaColore(catalogo, sog) } }
                 var d = c, o = colori

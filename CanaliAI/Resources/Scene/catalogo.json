@@ -1,6 +1,6 @@
 {
  "versione": 1,
- "impronta": "db4c56f164b1873f",
+ "impronta": "3303f120b07d64ac",
  "piani": {
   "intero": {
    "copre": 0.25
@@ -7713,7 +7713,8 @@
       "bolle",
       "pressione",
       "bollicine",
-      "vapore"
+      "vapore",
+      "vapori"
      ],
      "dicono": {
       "gonfia": [
@@ -7740,7 +7741,10 @@
       "cratere",
       "esplosione",
       "fumo",
-      "eruzione"
+      "eruzione",
+      "bocca",
+      "nubi",
+      "nube"
      ],
      "dicono": {
       "libera": [
@@ -7753,6 +7757,11 @@
        "spara",
        "butta",
        "esce",
+       "escon",
+       "emett",
+       "emess",
+       "espell",
+       "espuls",
        "fuori"
       ]
      }

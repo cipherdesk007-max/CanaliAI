@@ -97,7 +97,7 @@ struct Compilatore {
         s.struttura = Self.struttura(s)
         s.aspetto = aspetto(s)
         out.scena = s
-        if !(3...6).contains(atti.count) { no(nil, "forma_non_valida", "atti", "\(atti.count) atti: ne servono da 3 a 6") }
+        if !ControlloScena.atti.contains(atti.count) { no(nil, "forma_non_valida", "atti", "\(atti.count) atti: ne servono da 3 a 9") }
         for e in controllo.controlla(s) {
             if e.codice == "troppe_o_poche_immagini", let a = s.atti.first(where: { $0.id == e.dove }), a.immagini.isEmpty, let f = a.frasi.last {
                 out.errori.append((dove[f.id], ErroreScena("manca_immagine", f.id, "sotto questa frase manca l'immagine: scrivi solo la riga \(RigaCopione.formaImmagine)"))); continue
@@ -317,9 +317,9 @@ extension TempiScena {
         return .init(scena: id, origine: "stima", durata: ms(t + 0.6), frasi: out)
     }
 
-    /// Il contratto vuole da 20 a 50 secondi e la voce vera non dura mai come la stima: di quanto accelerarla o distenderla. nil = va bene cosi'.
+    /// Il contratto vuole da 20 a 100 secondi e la voce vera non dura mai come la stima: di quanto accelerarla o distenderla. nil = va bene cosi'.
     static func svelta(_ durata: Double) -> Double? {
-        durata > 50 ? min(1.15, durata / 48) : durata < 20 ? max(0.88, durata / 21) : nil
+        durata > 100 ? min(1.15, durata / 97) : durata < 20 ? max(0.88, durata / 21) : nil
     }
 
     /// Dalla voce vera. `inizi`: per ogni frase l'istante di ogni parola di `detto` divisa dagli spazi (come li da' AudioPipeline), nil = la voce non li ha dati.

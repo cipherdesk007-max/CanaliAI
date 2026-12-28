@@ -8,6 +8,7 @@ import Foundation
     /// Il file non si legge: non ci si scrive sopra.
     @Published private(set) var rovinato = false
     private let file: URL
+    private var fileTolti: URL { file.deletingLastPathComponent().appendingPathComponent("canaliai-esempi-tolti.json") }
     private var scelti: [String: String] = [:]      // domanda -> esempio chiesto dalla persona
 
     init(cartella: URL? = nil) {
@@ -15,6 +16,7 @@ import Foundation
         let a = RaccoltaEsempi.dellApp(Self.risorsa), m = RaccoltaEsempi.mieiDa(file)
         raccolta = .init(ricette: a.ricette, dentro: a.esempi, miei: m ?? [])
         rovinato = m == nil
+        raccolta.tolti = Set((try? Data(contentsOf: fileTolti)).flatMap { try? JSONDecoder().decode([String].self, from: $0) } ?? [])
     }
     nonisolated static func risorsa(_ nome: String) -> Data? {
         // le risorse semplici stanno in cima all'app; con LiveContainer l'app e' il bundle di questa classe
@@ -31,7 +33,12 @@ import Foundation
         guard tenuto(video) || raccolta.miei.count < RaccoltaEsempi.massimo else { return "Hai gia' \(RaccoltaEsempi.massimo) esempi: togline uno da Impostazioni, Esempi fatti bene." }
         return scrivi([raccolta.nuovo(s, tempi: tempi, titolo: titolo, fonti: fonti, foto: foto, video: video)] + raccolta.miei.filter { $0.video != video })
     }
-    func togli(_ id: String) -> String? { rovinato ? "L'elenco dei tuoi esempi non si legge." : scrivi(raccolta.miei.filter { $0.esempio.id != id }) }
+    /// Uno dell'app: si toglie dall'elenco e l'AI non lo usa piu'. `id` nil = si rimettono tutti.
+    func nascondi(_ id: String?) -> String? {
+        let n = id.map { raccolta.tolti.union([$0]) } ?? []
+        do { try JSONEncoder().encode(n.sorted()).write(to: fileTolti, options: .atomic); raccolta.tolti = n; return nil } catch { return "Non riesco a salvarlo: \(error.localizedDescription)" }
+    }
+    func togli(_ id: String) -> String? { raccolta.dentro.contains { $0.esempio.id == id } ? nascondi(id) : rovinato ? "L'elenco dei tuoi esempi non si legge." : scrivi(raccolta.miei.filter { $0.esempio.id != id }) }
     private func scrivi(_ m: [RaccoltaEsempi.Mio]) -> String? {
         do { try JSONEncoder().encode(m).write(to: file, options: .atomic); raccolta.miei = m; return nil } catch { return "Non riesco a salvarlo: \(error.localizedDescription)" }
     }

@@ -103,7 +103,7 @@ enum CopioneMio {
     static func avviso(_ m: Misura) -> String? {
         if m.corto { return "Letto a voce il tuo testo dura circa \(m.secondi) secondi: per uno Short ne servono almeno 20. Aggiungi circa \(max(5, Int(Double(21 - m.secondi) * 2.4))) parole e rimandamelo. Se invece era solo l'argomento, scrivi \"fai uno Short su ...\" e il testo lo scrivo io." }
         guard m.lungo else { return nil }
-        return "Letto a voce il tuo testo dura circa \(m.secondi) secondi: uno Short qui arriva a 50. Non taglio niente di nascosto."
+        return "Letto a voce il tuo testo dura circa \(m.secondi) secondi: uno Short qui arriva a 100. Non taglio niente di nascosto."
             + (m.parti.count > 1 ? " Posso dividerlo in \(m.parti.count) Short, con tutte le tue parole:\n" + m.parti.enumerated().map { "\($0 + 1). da \"\($1.split(separator: " ").prefix(6).joined(separator: " "))…\"" }.joined(separator: "\n") : " Accorcialo tu di circa \(max(5, Int(Double(m.secondi - 48) * 2.4))) parole e rimandamelo.")
     }
 }

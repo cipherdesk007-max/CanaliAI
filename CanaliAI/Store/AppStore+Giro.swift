@@ -111,7 +111,10 @@ extension AppStore {
         if inizio.creati == nil, !creati.isEmpty, !schema { inizio.creati = creati }
         if inizio.scena == nil { inizio.schema = schema || manca && creati.isEmpty ? true : nil; inizio.esclusi = esclusi.isEmpty ? nil : esclusi }
         inizio.esempio = inizio.esempio ?? EsempiStore.shared.scelto(p.topic)
-        guard let g = giro(team, creati: inizio.creati, regole: team.memory.lessonsBlock(.copione) + team.memory.indicazioni, esclusi: esclusi) else { return false }
+        guard var g = giro(team, creati: inizio.creati, regole: team.memory.lessonsBlock(.copione) + team.memory.indicazioni, esclusi: esclusi) else { return false }
+        let quanto = RegoleVive.di(canale.id).durata(lungo: false)
+        if let m = quanto?.massimo { g.massimo = min(g.massimo, Double(m)); g.secondi = min(g.secondi, Double(m) * 0.7) }
+        if let m = quanto?.minimo { g.secondi = min(max(g.secondi, Double(m)), g.massimo) }
         do {
             // un soggetto pronto sembrava andare bene e invece non c'entra: si crea quello giusto; se non ci si riesce, lo schema. Si riprende da dove si era
             var l = try await g.scriviComunque(inizio, crea: provato ? nil : { try await self.creaSoggetti(tema, creati: $0, fonti: scelti.map(\.text), team: squadra, esclusi: esclusi).creati },

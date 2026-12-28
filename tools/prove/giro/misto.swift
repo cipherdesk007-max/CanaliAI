@@ -46,6 +46,23 @@ func provaMisto() async {
     }
     ok("misto: solo azioni dette", Giro.passi("La foglia è verde e larga.", vuota: false).isEmpty && Giro.passi("La muta avviene ad intervalli regolari.", vuota: true).isEmpty && Giro.passi("Il vento spinge le nuvole?", vuota: true).isEmpty && Giro.passi("Il gatto guarda la porta.", vuota: false).isEmpty)
 
+    // 2b. il vulcano del 28 dicembre: "la bocca del vulcano" era un secondo vulcano sopra il primo, il magma dei cubetti
+    let monte = ["Cosa c'è dentro un vulcano?", "Dentro una frattura della crosta terrestre sale il magma caldo.", "La pressione dei vapori sotterranei aumenta fino a sbloccare il camino.", "Il magma erutta in superficie espellendo lava, gas e ceneri.", "Dalla bocca del vulcano escono dense nubi di vapori.", "I prodotti emessi sono aeriformi, liquidi e solidi.", "Così dentro il vulcano c'è magma che crea lava e gas."]
+    let vu = try? await g.scriviComunque(mio(monte[0], monte), crea: nil, salva: { _ in }), VF = vu?.scena?.frasi ?? []
+    ok("vulcano: nessuno schema ridisegna il vulcano", buona(vu) && VF.count == 7 && !passi(vu).contains { p in p.nomi.contains { let n = ScriptParser.fold($0); return n.contains("vulcan") || n.contains("magma") } }, "\(VF.map { "\($0.id): " + $0.immagini.map { $0.parte + " " + $0.evento + " " + $0.dopo }.joined(separator: ", ") })")
+    ok("vulcano: dalla bocca esce la cenere", VF.count == 7 && VF[4].immagini.contains { $0.parte.hasSuffix(".cenere") } && VF[3...4].contains { $0.immagini.contains { $0.parte.hasSuffix(".cenere") && $0.evento == "libera" } }, "\(VF.count == 7 ? VF[4].immagini.map { $0.parte + " " + $0.evento } : [])")
+    let corte = monte.map { Frasi.Riga(testo: $0, fonti: [1]) }
+    func breve(_ s: Double) -> Bool { Frasi.difettiInPiu(corte, domanda: monte[0], risposta: "", ignote: [], secondi: s).detti.contains { $0.contains("troppo poche") } }
+    ok("durata: sotto i secondi chiesti si riprova", breve(60) && !breve(10))
+
+    // 2c. lo Short non finisce finche' la spiegazione non e' finita
+    let lunga = Spiegazione(risposta: "Per la pressione del gas.", mostra: [], anelli: [.init(testo: "Dentro una frattura della crosta sale il magma caldo", fatti: ["S1"]), .init(testo: "Salendo i gas si separano e formano tante bolle", fatti: ["S2"]), .init(testo: "La pressione aumenta fino a sbloccare il camino", fatti: ["S1"])])
+    let letti = ["Il magma caldo sale in una frattura. La pressione sblocca il camino.", "Salendo i gas si separano e formano tante bolle."]
+    let pezzo = Array(corte[0...3]), intera = Frasi.finita(pezzo, lunga, domanda: monte[0], fonti: letti, secondi: 96)
+    ok("fine: si vede il passo saltato", Frasi.mancano(pezzo, lunga).map(\.testo) == [lunga.anelli[1].testo], "\(Frasi.mancano(pezzo, lunga))")
+    ok("fine: il passo saltato entra al suo posto", intera.aggiunte.count == 1 && intera.righe.count == 5 && intera.righe[2].testo.hasPrefix("Salendo i gas") && Frasi.mancano(intera.righe, lunga).isEmpty, "\(intera.righe.map(\.testo))")
+    ok("fine: diciotto frasi stanno nella scena", Giro.atti(Array(repeating: true, count: 18)).reduce(0, +) == 18 && Giro.atti((0..<18).map { $0 % 3 == 0 }).count <= 9)
+
     // 3. la frase riscritta si porta dietro il suo passo; "annulla" rimette quello di prima
     if let m, let i = F.firstIndex(where: { $0.immagini.contains { $0.dopo.contains("spinge") && SchemaVideo.suo($0.parte) } }) {
         let h = con(vero.con(m.creati), voto("1"))

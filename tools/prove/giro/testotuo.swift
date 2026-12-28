@@ -18,7 +18,7 @@ func provaTestoTuo() async {
     ok("testo tuo: corto lo dice", CopioneMio.avviso(TestoTuo.misura("La Luna è grigia. Ha i crateri."))?.contains("almeno 20") == true)
     let quasi = TestoTuo.misura("Perché la Luna ha tanti crateri? Ogni giorno dei sassi arrivano dallo spazio. Sulla Terra l'aria li frena e li brucia. La Luna invece non ha aria. Così ogni sasso colpisce la Luna e lascia un cratere. Senza pioggia e senza vento, il cratere resta lì. Per questo la Luna conserva i segni di miliardi di anni.")
     ok("testo tuo: per poco corto, i numeri tornano", !quasi.corto || quasi.secondi < 20, "\(quasi)")
-    let tanto = (1...16).map { "La frase numero \($0) parla della Luna e dei suoi crateri." }.joined(separator: " "), t = TestoTuo.misura(tanto)
+    let tanto = (1...40).map { "La frase numero \($0) parla della Luna e dei suoi crateri." }.joined(separator: " "), t = TestoTuo.misura(tanto)
     ok("testo tuo: lungo si divide senza perdere parole", t.lungo && t.parti.count > 1 && t.parti.flatMap(w) == w(tanto) && t.parti.allSatisfy { CopioneMio.avviso(TestoTuo.misura($0)) == nil }, "\(t)")
     ok("testo tuo: una frase infinita non si perde", { let x = Array(repeating: "parola", count: 90).joined(separator: " "); return TestoTuo.frasi(x).flatMap(w) == w(x) && TestoTuo.frasi(x).allSatisfy { w($0).count <= 20 } }())
 

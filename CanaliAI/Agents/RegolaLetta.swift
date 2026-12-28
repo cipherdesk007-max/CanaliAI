@@ -196,7 +196,7 @@ struct RegolaLetta: Hashable {
         while let g = prendi(#"\b(?:di'|di|dici|dire|metti|mettere|inserisci|includi|usa|ripeti|scrivi|con la frase)\b[^"~.;]{0,40}"([^"]{2,300})""#) { r.controlli.append(.frase(pulita(g[1]), .dentro)) }
         if let g = prendi(#"\b(?:finisci|chiudi|termina|concludi|finire|chiudere)\w* "# + sempre + #"(?:con la frase|con le parole|dicendo|con)\s*:\s*(.{3,200}?)\s*$"#) ?? prendi(#"\b(?:finisci|chiudi|termina|concludi|finire|chiudere)\w* "# + sempre + #"(?:con la frase|con le parole|dicendo(?: che)?):?\s+([^:"~]{3,200}?)\s*$"#) { r.controlli.append(.frase(maiuscola(pulita(g[1])), .fine)) }
         if let g = prendi(#"\b(?:inizia|comincia|apri|iniziare)\w* "# + sempre + #"(?:con la frase|con le parole|dicendo|con)\s*:\s*(.{3,200}?)\s*$"#) ?? prendi(#"\b(?:inizia|comincia|apri|iniziare)\w* "# + sempre + #"(?:con la frase|con le parole|dicendo):?\s+([^:"~]{3,200}?)\s*$"#) { r.controlli.append(.frase(maiuscola(pulita(g[1])), .inizio)) }
-        if prendi(#"\b(?:finisc|chiud|termin|conclud|finire|alla fine|l'ultima frase)\w*[^.;,~"]{0,35}\b(?:con )?(?:una |fai una )?domanda\b"#) != nil { r.controlli.append(.domanda(.fine)) }
+        if prendi(#"\b(?:finisc|chiud|termin|conclud|finire|alla fine|l'ultima frase)\w*(?:(?!rispo)[^.;,~"]){0,35}\b(?:con )?(?:una |fai una )?domanda\b"#) != nil { r.controlli.append(.domanda(.fine)) }
         if prendi(#"\b(?:inizi|cominc|apr|la prima frase|il gancio)\w*[^.;,~"]{0,35}\b(?:con )?una domanda\b"#) != nil { r.controlli.append(.domanda(.inizio)) }
 
         // aspetto e musica (prima dei divieti di parole: "non usare la musica" non e' una parola vietata)

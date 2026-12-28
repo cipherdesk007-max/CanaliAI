@@ -31,6 +31,10 @@ struct Giro: Sendable {
     var regole = ""
     /// Lavora il pilota automatico: un video che si spiega gia' da solo non prende passi di schema, se no aspetterebbe il "Va bene" di una persona.
     var daSolo = false
+    /// Sotto questi secondi l'Autore riprova una volta con altre cose della fonte. Se non ce ne sono il video resta corto: meglio che allungato.
+    var secondi = 30.0
+    /// Il massimo scritto in una regola del canale; se no solo il tetto di sicurezza: uno Short finisce quando ha finito di spiegare.
+    var massimo = 96.0
     /// Le ricette e gli esempi fatti bene (RicetteVideo.swift). Vuoto = i video restano come li fa il compilatore.
     var ricettario = RicettarioVideo()
 
@@ -166,8 +170,9 @@ struct Giro: Sendable {
         let fonti = l.fonti.map(\.testo), perIlCodice = l.fonti.map { $0.lingua == "en" ? Inglese.numeri($0.testo) : $0.testo }, domanda = l.domanda, risposta = l.spiegazione?.risposta ?? ""
         func leggi(_ raw: String, _ l: Lavoro) async -> (righe: [Frasi.Riga], difetti: Frasi.Difetti) {
             let F = Frasi.leggi(raw, fonti: fonti.count), a = Frasi.difetti(F, domanda: domanda, fonti: perIlCodice)
-            let b = Frasi.difettiInPiu(F, domanda: domanda, risposta: risposta, ignote: await sconosciute(F.map(\.testo), l))
-            return (F, (a.detti + b.detti, a.cattive.union(b.cattive)))
+            let b = Frasi.difettiInPiu(F, domanda: domanda, risposta: risposta, ignote: await sconosciute(F.map(\.testo), l), secondi: secondi)
+            let c = Frasi.mancano(F, l.spiegazione).map { "la spiegazione non e' finita, manca questo passo: \"\($0.testo)\"" }
+            return (F, (c + a.detti + b.detti, a.cattive.union(b.cattive)))
         }
         let raw = try await chiedi("Autore", MetodoFrasi.autoreSystem, MetodoFrasi.racconta(domanda, fonti, catena: l.catena ?? "", regole: regole), MetodoFrasi.autore)
         var tentativi = [await leggi(raw, l)]
@@ -179,7 +184,9 @@ struct Giro: Sendable {
             await log("Autore", due)
             if let d = tentativi.last?.difetti.detti, !d.isEmpty { await log("Autore", "restano: " + d.joined(separator: "; ")) }
         }
-        guard let F = Frasi.scelta(tentativi) else { throw ErroreGiro.nonRiuscito("Ho scritto il testo due volte, ma le frasi che stanno davvero nelle fonti sono meno di quattro: non riempio con cose inventate. Prova una domanda un po' diversa.") }
+        guard let scelte = Frasi.scelta(tentativi) else { throw ErroreGiro.nonRiuscito("Ho scritto il testo due volte, ma le frasi che stanno davvero nelle fonti sono meno di quattro: non riempio con cose inventate. Prova una domanda un po' diversa.") }
+        let (F, aggiunte) = Frasi.finita(scelte, l.spiegazione, domanda: domanda, fonti: perIlCodice, secondi: massimo)
+        for a in aggiunte { await log("Autore", "mancava un passo della spiegazione, lo metto: \(a)") }
         l.frasi = F.map { .init(testo: $0.testo, citate: $0.fonti.map { "S\($0)" }) }
     }
 

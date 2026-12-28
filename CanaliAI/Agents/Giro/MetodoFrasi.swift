@@ -7,9 +7,10 @@ struct ParametriAI: Hashable, Sendable { var tetto: Int, temperatura: Float, top
 /// I testi di Spiegatore, Autore e Porta sono quelli MISURATI (training/fatti/p1.py, ramo lavori/modello: catena2, frasi, porta3, porta4; P1b 22 e 23 coppie
 /// vinte su 30): non si "migliorano" a occhio. La prova `giro` li confronta lettera per lettera col riferimento (tools/prove/giro/contratto/frasi.json).
 enum MetodoFrasi {
+    /// Dal 28 dicembre la lunghezza la decide la spiegazione, non un numero di frasi: sono le uniche righe diverse dal riferimento (la prova `giro` le elenca).
     // MARK: parametri
-    static let spiegatore = ParametriAI(tetto: 320, temperatura: 0.3, topP: 0.8, topK: 20)
-    static let autore = ParametriAI(tetto: 420, temperatura: 0.5, topP: 0.8, topK: 20)
+    static let spiegatore = ParametriAI(tetto: 560, temperatura: 0.3, topP: 0.8, topK: 20)
+    static let autore = ParametriAI(tetto: 900, temperatura: 0.5, topP: 0.8, topK: 20)
     static let porta = ParametriAI(tetto: 6, temperatura: 0)
     // questi non sono nella prova P1b: sono controlli o scelte chiuse, quindi senza fantasia
     static let controllore = ParametriAI(tetto: 420, temperatura: 0)
@@ -30,7 +31,7 @@ enum MetodoFrasi {
         Frasi della fonte:
         \(numerate(fonti))
 
-        Prima rispondi in una frase, poi spiega la catena delle cause: da 3 a 5 passi, ognuno causa del successivo, dall'inizio alla risposta. Ogni passo finisce col numero della frase usata, per esempio [2]. Non usare storia, date o record se non servono a capire. Se un passo non sta in nessuna frase, non scriverlo.
+        Prima rispondi in una frase, poi spiega la catena delle cause: tutti i passi che servono, da 3 a 9, ognuno causa del successivo, dall'inizio alla risposta, senza saltarne. Ogni passo finisce col numero della frase usata, per esempio [2]. Non usare storia, date o record se non servono a capire. Se un passo non sta in nessuna frase, non scriverlo.
         Formato:
         RISPOSTA: ...
         1. ... [4]
@@ -65,7 +66,7 @@ enum MetodoFrasi {
         \(esempio)
 
         Regole:
-        - Da 6 a 8 frasi. La prima è la domanda o un gancio, massimo 12 parole. Le altre da 7 a 18 parole.
+        - Racconta TUTTI i passi della spiegazione, uno dopo l'altro, e fermati solo quando è finita: da 6 a 18 frasi. La prima è la domanda o un gancio, massimo 12 parole. Le altre da 7 a 18 parole.
         - Frasi intere e naturali, con soggetto e verbo, legate fra loro (così, allora, ma, per questo). Mai appunti o titoli.
         - Ogni frase dice una cosa NUOVA e porta alla successiva. Mai ripetere la stessa idea con altre parole.
         - Solo cose scritte nelle frasi della fonte. Numeri e nomi solo se servono a capire, copiati uguali.
@@ -73,8 +74,8 @@ enum MetodoFrasi {
         """
         t += regole
         if !difetti.isEmpty {
-            t += "\n\nIl tuo primo tentativo aveva questi difetti:\n- " + difetti.prefix(6).joined(separator: "\n- ")
-            t += "\nPrimo tentativo:\n" + String(prima.trimmingCharacters(in: .whitespacesAndNewlines).prefix(1800)) + "\nRiscrivi tutte le frasi, corrette."
+            t += "\n\nIl tuo primo tentativo aveva questi difetti:\n- " + difetti.prefix(8).joined(separator: "\n- ")
+            t += "\nPrimo tentativo:\n" + String(prima.trimmingCharacters(in: .whitespacesAndNewlines).prefix(3200)) + "\nRiscrivi tutte le frasi, corrette."
         }
         return t
     }

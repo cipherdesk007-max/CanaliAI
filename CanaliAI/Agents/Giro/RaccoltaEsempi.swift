@@ -7,6 +7,9 @@ struct RaccoltaEsempi: Sendable {
     static let file = "canaliai-esempi.json", massimo = 40
 
     var ricette: [RicettaVideo], dentro: [RicettarioVideo.Voce], miei: [Mio]
+    /// Quelli dell'app che la persona ha tolto: l'AI non li usa piu'. Si possono rimettere.
+    var tolti: Set<String> = []
+    var restano: [RicettarioVideo.Voce] { dentro.filter { !tolti.contains($0.esempio.id) } }
 
     /// Quelli dell'app. Un esempio che non si legge non c'e' e basta: gli altri restano.
     static func dellApp(_ leggi: (String) -> Data?) -> (ricette: [RicettaVideo], esempi: [RicettarioVideo.Voce]) {
@@ -24,8 +27,8 @@ struct RaccoltaEsempi: Sendable {
         return (try? Data(contentsOf: u)).flatMap { try? JSONDecoder().decode([Mio].self, from: $0) }
     }
 
-    var ricettario: RicettarioVideo { .init(ricette: ricette, esempi: miei.map { .init(esempio: $0.esempio, scena: $0.scena, tempi: $0.tempi) } + dentro) }
-    var tutti: [EsempioVideo] { miei.map(\.esempio) + dentro.map(\.esempio) }
+    var ricettario: RicettarioVideo { .init(ricette: ricette, esempi: miei.map { .init(esempio: $0.esempio, scena: $0.scena, tempi: $0.tempi) } + restano) }
+    var tutti: [EsempioVideo] { miei.map(\.esempio) + restano.map(\.esempio) }
 
     /// Un video riuscito diventa un esempio: la domanda dice da sola di che tipo e'.
     func nuovo(_ s: Scena, tempi: TempiScena?, titolo: String, fonti: [String], foto: Data?, video: UUID) -> Mio {

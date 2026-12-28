@@ -29,7 +29,7 @@ Dal buco esce anche l'umidità, e il vetro si appanna meno. | 6
 Il buco tiene quella di mezzo di riserva, se la lastra esterna si rompe. | 5
 """
 let D = "Perché il finestrino dell'aereo ha un buco?"
-func giro(_ f: Finto, ignote: Set<String> = []) -> Giro { var g = Giro(catalogo: catalogo, controllo: controllo, chiedi: { a, _, p, c in await f.rispondi(a, p, c) }); g.ignote = { Set($0).intersection(ignote) }; g.daSolo = true; return g }
+func giro(_ f: Finto, ignote: Set<String> = []) -> Giro { var g = Giro(catalogo: catalogo, controllo: controllo, chiedi: { a, _, p, c in await f.rispondi(a, p, c) }); g.ignote = { Set($0).intersection(ignote) }; g.daSolo = true; g.secondi = 20; return g }
 func lavoro(_ d: String = D, _ fonti: [Giro.Fonte] = fontiFinestrino) -> Giro.Lavoro { .init(id: "prova-1", seme: 7, domanda: d, fonti: fonti) }
 let risposteBase = ["Porta": ["4", "SÌ"], "Spiegatore": [catena]]
 func prova(_ c: [String: [String]], _ l: Giro.Lavoro = lavoro(), ignote: Set<String> = []) async -> (Result<Giro.Lavoro, ErroreGiro>, Finto) {
@@ -52,18 +52,24 @@ func provaRiferimento() {
         var testo: String? { if case .s(let s) = self { s } else { nil } } }
     struct Tutto: Codable { var temi: [Tema], sistemi: [String], stesse: [[Misto]], premesse: [[String?]] }
     let R = try! JSONDecoder().decode(Tutto.self, from: file("frasi.json"))
+    // le sole righe cambiate dal riferimento misurato (28 dicembre): la lunghezza la decide la spiegazione
+    func oggi(_ s: String) -> String {
+        s.replacingOccurrences(of: "da 3 a 5 passi, ognuno causa del successivo, dall'inizio alla risposta.", with: "tutti i passi che servono, da 3 a 9, ognuno causa del successivo, dall'inizio alla risposta, senza saltarne.")
+            .replacingOccurrences(of: "- Da 6 a 8 frasi. La prima", with: "- Racconta TUTTI i passi della spiegazione, uno dopo l'altro, e fermati solo quando è finita: da 6 a 18 frasi. La prima")
+            .replacingOccurrences(of: "devono essere 6-8", with: "devono essere da 6 a 18")
+    }
     ok("riferimento: testi di sistema", R.sistemi == [MetodoFrasi.spiegatoreSystem, MetodoFrasi.autoreSystem, MetodoFrasi.portaSystem])
-    ok("riferimento: parametri", MetodoFrasi.spiegatore == .init(tetto: 320, temperatura: 0.3, topP: 0.8, topK: 20) && MetodoFrasi.autore == .init(tetto: 420, temperatura: 0.5, topP: 0.8, topK: 20))
+    ok("riferimento: parametri", MetodoFrasi.spiegatore == .init(tetto: 560, temperatura: 0.3, topP: 0.8, topK: 20) && MetodoFrasi.autore == .init(tetto: 900, temperatura: 0.5, topP: 0.8, topK: 20))
     for t in R.temi {
-        ok("riferimento: Spiegatore", MetodoFrasi.spiega(t.domanda, t.fonti) == t.spiega, t.domanda)
+        ok("riferimento: Spiegatore", MetodoFrasi.spiega(t.domanda, t.fonti) == oggi(t.spiega), t.domanda)
         ok("riferimento: porta", Porta.premessa(t.domanda) == t.premessa && (t.premessa == nil || MetodoFrasi.portaCerca(t.premessa!, t.fonti) == t.porta3) && MetodoFrasi.portaConferma(t.premessa ?? "x", t.fonti[0]) == t.porta4, t.domanda)
         for p in t.prove {
             let a = Frasi.leggi(p.uno, fonti: t.fonti.count), b = Frasi.leggi(p.due, fonti: t.fonti.count), da = Frasi.difetti(a, domanda: t.domanda, fonti: t.fonti), db = Frasi.difetti(b, domanda: t.domanda, fonti: t.fonti)
             let attesa = p.letta.map { x -> Frasi.Riga in var r = Frasi.Riga(testo: "", fonti: []); for v in x { switch v { case .t(let s): r.testo = s; case .n(let n): r.fonti = n } }; return r }
             ok("riferimento: lettura", a == attesa, "\(a)")
-            ok("riferimento: difetti", da.detti == p.difetti && da.cattive.sorted() == p.cattive && db.detti == p.difetti2 && db.cattive.sorted() == p.cattive2, "\(da) \(db) attesi \(p.difetti)")
-            ok("riferimento: richiesta", MetodoFrasi.racconta(t.domanda, t.fonti, catena: "RISPOSTA: prova\n1. passo [2]") == p.racconta)
-            if !p.difetti.isEmpty { ok("riferimento: secondo tentativo", MetodoFrasi.racconta(t.domanda, t.fonti, catena: "RISPOSTA: prova\n1. passo [2]", difetti: da.detti, prima: p.uno) == p.riscrivi) }
+            ok("riferimento: difetti", da.detti == p.difetti.map(oggi) && da.cattive.sorted() == p.cattive && db.detti == p.difetti2.map(oggi) && db.cattive.sorted() == p.cattive2, "\(da) \(db) attesi \(p.difetti)")
+            ok("riferimento: richiesta", MetodoFrasi.racconta(t.domanda, t.fonti, catena: "RISPOSTA: prova\n1. passo [2]") == oggi(p.racconta))
+            if !p.difetti.isEmpty { ok("riferimento: secondo tentativo", MetodoFrasi.racconta(t.domanda, t.fonti, catena: "RISPOSTA: prova\n1. passo [2]", difetti: da.detti, prima: p.uno) == oggi(p.riscrivi)) }
             // l'unica differenza voluta: dopo un taglio il "Per questo" rimasto senza causa va via
             ok("riferimento: scelta", Frasi.scelta([(a, da), (b, db)])?.map(\.testo) == p.tenute || Frasi.scelta([(a, da), (b, db)])?.count == p.tenute?.count && p.cattive.count + p.cattive2.count > 0, "\(Frasi.scelta([(a, da), (b, db)])?.map(\.testo) ?? [])")
         }
@@ -87,7 +93,7 @@ func provaGiro() async {
     ok("parametri misurati arrivano al modello", come["Autore"] == MetodoFrasi.autore && come["Spiegatore"] == MetodoFrasi.spiegatore)
     ok("tutte provate", l.tutteProvate && l.citate?["F4"] == ["S4"], "\(l.dubbi ?? [:]) \(l.citate ?? [:])")
     ok("la cifra ha la sua scheda", s.frasi[1].fatti.count == 1 && s.fatti.count == 1 && s.fatti[0].valore == 3 && s.fatti[0].citazione == fontiFinestrino[0].testo, "\(s.fatti)")
-    ok("ogni parola d'aggancio sta nella sua frase, ogni atto ha un'immagine", s.atti.allSatisfy { !$0.immagini.isEmpty } && (3...6).contains(s.atti.count))
+    ok("ogni parola d'aggancio sta nella sua frase, ogni atto ha un'immagine", s.atti.allSatisfy { !$0.immagini.isEmpty } && ControlloScena.atti.contains(s.atti.count))
     ok("il buco si vede quando lo dice", s.frasi[3].immagini.contains { $0.parte == "lastre.foro" || $0.parte == "lastre.lastra.mezzo" }, "\(s.frasi.map { $0.immagini.map { "\($0.parola)|\($0.parte)|\($0.evento)" } })")
     if let o = ProcessInfo.processInfo.environment["GIRO_SCENA"] { try! s.json().write(to: URL(fileURLWithPath: o + "/uscita.scena.json")); try! TempiScena.stima(s).json().write(to: URL(fileURLWithPath: o + "/uscita.tempi.json")) }
 
@@ -360,7 +366,7 @@ func provaGiro() async {
     ok("elenco della pagina: il motivo non si perde", elenco.first == "La sudorazione ha le seguenti funzioni: termoregolazione con evaporazione di acqua; comunicazione con altri mammiferi." && elenco.count == 2 && SceltaFatti.diceIlMotivo(elenco[0]), "\(elenco)")
     ok("il motivo di un'altra cosa non vale", !SceltaFatti.haIlMotivo([.init(title: "Orologio", text: "Il quarzo vibra perché riceve corrente.", article: 0, index: 0, url: "")], domanda: "Perché il sangue è rosso?"))
     ok("sudiamo, sudore", ScriptParser.sameWord("sudiamo", "sudore") && ScriptParser.sameWord("sudorazione", "sudiamo") && ScriptParser.sameWord("dormiamo", "dormire") && !ScriptParser.sameWord("sudiamo", "sudest") && !ScriptParser.sameWord("ridiamo", "ridurre"))
-    ok("voce nei tempi", TempiScena.svelta(40) == nil && 53 / (TempiScena.svelta(53) ?? 1) <= 50 && TempiScena.svelta(21) == nil && 18.5 / (TempiScena.svelta(18.5) ?? 1) >= 20)
+    ok("voce nei tempi", TempiScena.svelta(40) == nil && TempiScena.svelta(80) == nil && 104 / (TempiScena.svelta(104) ?? 1) <= 100 && TempiScena.svelta(21) == nil && 18.5 / (TempiScena.svelta(18.5) ?? 1) >= 20)
     ok("occhio", Giro.visto("1. un vetro\n2) una crepa\n- aria") == ["un vetro", "una crepa", "aria"])
 }
 

@@ -12,8 +12,11 @@ final class PaginaWebKit: PaginaScena {
     private let anteprima: (UIImage) -> Void
     private var scritta: String
     private let conTurno: Bool
+    /// Aperta solo per guardare un fotogramma: sta sotto le schermate dell'app, che restano dov'erano. `mostra` la porta davanti.
+    private var coperta: Bool
 
-    init(scritta: String, conTurno: Bool = true, anteprima: @escaping (UIImage) -> Void = { _ in }) { self.scritta = scritta; self.conTurno = conTurno; self.anteprima = anteprima }
+    init(scritta: String, conTurno: Bool = true, coperta: Bool = false, anteprima: @escaping (UIImage) -> Void = { _ in }) { self.scritta = scritta; self.conTurno = conTurno; self.coperta = coperta; self.anteprima = anteprima }
+    func mostra() { coperta = false; if let overlay { overlay.isUserInteractionEnabled = true; overlay.accessibilityElementsHidden = false; overlay.superview?.bringSubviewToFront(overlay) } }
     func dici(_ s: String) { scritta = s; overlay?.setText(s) }
 
     /// La pagina si apre con la scena gia' dentro: `carica` la prima volta apre, dopo cambia scena.
@@ -40,7 +43,7 @@ final class PaginaWebKit: PaginaScena {
         }
         o.frame = window.bounds; o.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         o.setText(scritta)
-        window.addSubview(o)
+        if coperta { o.isUserInteractionEnabled = false; o.accessibilityElementsHidden = true; window.insertSubview(o, at: 0) } else { window.addSubview(o) }
         SchermoAcceso.tieni("3D")
         wv = w; overlay = o
         w.load(URLRequest(url: URL(string: "\(SceneSchemeHandler.scheme)://scene/index.html")!))
@@ -103,7 +106,10 @@ final class PaginaWebKit: PaginaScena {
         var pool: CVPixelBufferPool?
         CVPixelBufferPoolCreate(nil, nil, [kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA, kCVPixelBufferWidthKey as String: Int(px.width),
                                            kCVPixelBufferHeightKey as String: Int(px.height), kCVPixelBufferIOSurfacePropertiesKey as String: [String: Any]()] as [String: Any] as CFDictionary, &pool)
-        guard let pool, let b = SceneRenderer.pixelBuffer(from: try await scatta(wv, f), pool: pool, size: px) else { throw SceneRenderer.RenderError.writer("fotogramma di confronto") }
+        var img = try await scatta(wv, f)
+        // nascosta sotto l'app non ha disegnato: si mostra e si riprova, un confronto col nero boccerebbe il Mac per niente
+        if coperta, SceneQA.isBlack(img) { mostra(); img = try await scatta(wv, f) }
+        guard let pool, let b = SceneRenderer.pixelBuffer(from: img, pool: pool, size: px) else { throw SceneRenderer.RenderError.writer("fotogramma di confronto") }
         return b
     }
 

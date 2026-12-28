@@ -32,7 +32,7 @@ enum Frasi {
 
     static func difetti(_ F: [Riga], domanda: String, fonti: [String]) -> Difetti {
         var out: [String] = [], no: Set<Int> = []
-        if !(5...9).contains(F.count) { out.append("le frasi sono \(F.count), devono essere 6-8") }
+        if !(5...18).contains(F.count) { out.append("le frasi sono \(F.count), devono essere da 6 a 18") }
         for (k, r) in F.enumerated() {
             let f = r.testo, n = parole(f), p = fuoriFonte(f, r.fonti, fonti, domanda: domanda)
             if !p.isEmpty { out.append("\(p.joined(separator: ", ")) non sta nella frase della fonte citata: \"\(f)\""); no.insert(k) }
@@ -173,7 +173,7 @@ enum Frasi {
     }
 
     /// Gli stessi controlli su tutto il testo, nella forma che torna all'Autore. `ignote`: le parole che il vocabolario non conosce.
-    static func difettiInPiu(_ F: [Riga], domanda: String, risposta: String, ignote: Set<String>) -> Difetti {
+    static func difettiInPiu(_ F: [Riga], domanda: String, risposta: String, ignote: Set<String>, secondi: Double = ControlloScena.durate.lowerBound) -> Difetti {
         var out: [String] = [], no: Set<Int> = []
         for (k, r) in F.enumerated() {
             let f = r.testo
@@ -185,9 +185,35 @@ enum Frasi {
             if k > 0, riempitivo(f, domanda: domanda) { out.append("frase che non spiega niente: \"\(f)\""); no.insert(k) }
         }
         // cinque frasi corte passano il conto ma non fanno un video
-        if (5...7).contains(F.count), TempiScena.stima(F.map(\.testo)) < ControlloScena.durate.lowerBound { out.append("le frasi sono troppo poche e corte: aggiungi altre cose della fonte che servono a capire") }
+        if F.count >= 5, TempiScena.stima(F.map(\.testo)) < secondi { out.append("le frasi sono troppo poche e corte: aggiungi altre cose della fonte che servono a capire") }
         if let u = F.last?.testo, F.count > 1, !risponde(u, domanda: domanda, risposta: risposta) { out.append("l'ultima frase non risponde alla domanda: \"\(u)\"") }
         return (out, no)
+    }
+}
+
+extension Frasi {
+    /// Il passo e' raccontato: almeno meta' delle sue parole stanno in una frase, o in due vicine.
+    static func racconta(_ F: [Riga], _ passo: String) -> Int? {
+        let p = Set(ScriptParser.content(passo)); guard !p.isEmpty else { return 0 }
+        let w = F.map { ScriptParser.content($0.testo) }
+        func quante(_ i: Int) -> Int { let t = i > 0 ? w[i] + w[i - 1] : w[i]; return p.filter { k in t.contains { ScriptParser.sameWord(k, $0) } }.count }
+        return F.indices.first { quante($0) * 2 >= p.count }
+    }
+    /// I passi della spiegazione che nel testo non ci sono: finche' ce n'e' uno lo Short non e' finito.
+    static func mancano(_ F: [Riga], _ s: Spiegazione?) -> [Spiegazione.Anello] { (s?.anelli ?? []).filter { !$0.fatti.isEmpty && racconta(F, $0.testo) == nil } }
+
+    /// Un passo saltato anche al secondo tentativo entra con le parole dello Spiegatore, al suo posto: dopo quello di prima e mai dopo la risposta. Passa poi dal Controllore come le altre.
+    static func finita(_ F: [Riga], _ s: Spiegazione?, domanda: String, fonti: [String], secondi: Double) -> (righe: [Riga], aggiunte: [String]) {
+        var out = F, dette: [String] = [], dopo = 0
+        for a in s?.anelli ?? [] {
+            if let i = racconta(out, a.testo) { dopo = max(dopo, i); continue }
+            let n = a.fatti.compactMap { Int($0.dropFirst()) }, r = Riga(testo: a.testo.hasSuffix(".") ? a.testo : a.testo + ".", fonti: n)
+            guard !n.isEmpty, out.count > 1, out.count < 18, (6...ControlloScena.paroleFrase).contains(parole(r.testo)), fuoriFonte(r.testo, n, fonti, domanda: domanda).isEmpty, !senzaSenso(r.testo, prima: nil),
+                  !out.contains(where: { stessa($0.testo, r.testo) }), TempiScena.stima((out + [r]).map(\.testo)) <= secondi else { continue }
+            let i = min(dopo + 1, out.count - 1)
+            out.insert(r, at: i); dopo = i; dette.append(r.testo)
+        }
+        return (out, dette)
     }
 }
 

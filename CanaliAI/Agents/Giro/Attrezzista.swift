@@ -171,6 +171,8 @@ struct Attrezzista: Sendable {
     /// `rifai`: una parola che la persona ha rimandato indietro: si saltano la libreria, i pronti e tutto quello che ha bocciato.
     func trova(_ nomi: [String], domanda d: String, rifai: Bool = false) async throws -> Esito {
         var out = Esito(), C: [Cantiere] = []
+        /// La stessa figura per due parole diverse non fa capire niente: la seconda resta una scritta.
+        func usato(_ s: String) -> Bool { out.oggetti.contains { $0.simile == s } }
         let fine = adesso().addingTimeInterval(Self.tempo)
         for c in nomi {
             try Task.checkCancellation()
@@ -181,10 +183,10 @@ struct Attrezzista: Sendable {
             // senza una risposta chiara si prova come una cosa: chi guarda alla cieca ferma comunque quello che non torna
             guard ![2, 3, 4].contains(g) else { out.vie[c] = "blocco: non si puo' fare"; await log("\(c): e' una persona, una marca o un personaggio, resta la scritta"); continue }
             if g == 5 {
-                if let s = try await simile(c, d, idea: true), !no.contains("pronto:" + s) { out.oggetti.append(.init(nome: c, simile: s)); out.vie[c] = "pronto: \(s)"; continue }
+                if let s = try await simile(c, d, idea: true), !no.contains("pronto:" + s), !usato(s) { out.oggetti.append(.init(nome: c, simile: s)); out.vie[c] = "pronto: \(s)"; continue }
                 out.vie[c] = "blocco: e' un'idea"; await log("\(c): non ha una forma e nessuna figura la fa capire, resta la scritta"); continue
             }
-            if !rifai, let s = try await simile(c, d), !no.contains("pronto:" + s) { out.oggetti.append(.init(nome: c, simile: s)); out.vie[c] = "pronto: \(s)"; continue }
+            if !rifai, let s = try await simile(c, d), !no.contains("pronto:" + s), !usato(s) { out.oggetti.append(.init(nome: c, simile: s)); out.vie[c] = "pronto: \(s)"; continue }
             guard C.count < Self.massimo else { out.vie[c] = "blocco: troppi oggetti nuovi"; continue }
             let e = Scultura.piatto(String(try await chiedi("Attrezzista", "Rispondi solo con la traduzione.", Self.inglesePrompt(c, d), .init(tetto: 10, temperatura: 0)).prefix(50))).split(separator: " ").filter { !["the", "a", "an"].contains($0) }.joined(separator: " ")
             let v = (archivio?.cerca(e) ?? []).filter { !no.contains($0.pagina) }

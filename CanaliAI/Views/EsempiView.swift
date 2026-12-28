@@ -8,10 +8,13 @@ struct EsempiView: View {
             if !esempi.raccolta.miei.isEmpty || esempi.rovinato {
                 Section("I tuoi") {
                     if esempi.rovinato { Label("L'elenco dei tuoi esempi non si legge. Non l'ho toccato.", systemImage: "exclamationmark.triangle").font(.footnote).foregroundStyle(.orange) }
-                    ForEach(esempi.raccolta.miei.map(\.esempio)) { riga($0) }
+                    ForEach(esempi.raccolta.miei.map(\.esempio)) { riga($0) }.onDelete { x in x.map { esempi.raccolta.miei[$0].esempio.id }.forEach { _ = esempi.togli($0) } }
                 }
             }
-            Section { ForEach(esempi.raccolta.dentro.map(\.esempio)) { riga($0) } } header: { Text("Dentro l'app") } footer: {
+            Section {
+                ForEach(esempi.raccolta.restano.map(\.esempio)) { riga($0) }.onDelete { x in x.map { esempi.raccolta.restano[$0].esempio.id }.forEach { _ = esempi.togli($0) } }
+                if !esempi.raccolta.tolti.isEmpty { Button("Rimetti quelli tolti") { _ = esempi.nascondi(nil) } }
+            } header: { Text("Dentro l'app") } footer: {
                 Text("L'AI prende da qui inquadrature, ritmo e colori. Mai le parole e i fatti. Per aggiungere un tuo video: aprilo, poi Altro, Rifallo, \"Tienilo come esempio\".")
             }
         }
@@ -53,12 +56,11 @@ private struct EsempioView: View {
             } footer: { Text("Stesso modo di far vedere le cose, parole e fatti nuovi.") }
             Section("Che cosa dice") { ForEach(Array(EsempiStore.shared.copione(e).enumerated()), id: \.offset) { Text($0.element) } }
             if !e.fonti.isEmpty { Section("Fonti") { ForEach(e.fonti, id: \.self) { f in if let u = URL(string: f) { Link(u.host ?? f, destination: u) } } } }
-            if e.mio == true {
-                Section { Button("Togli dagli esempi", role: .destructive) { togli = true } } footer: { Text("Il video resta: si toglie solo da qui.") }
-            }
+            Section { Button("Togli dagli esempi", role: .destructive) { togli = true } } footer: { Text(e.mio == true ? "Il video resta: si toglie solo da qui." : "L'AI non lo usa piu'. Si puo' rimettere dall'elenco.") }
         }
         .navigationTitle(e.titolo).navigationBarTitleDisplayMode(.inline)
-        .confirmationDialog("Tolgo questo esempio?", isPresented: $togli, titleVisibility: .visible) {
+        .alert("Tolgo questo esempio?", isPresented: $togli) {
+            Button("Annulla", role: .cancel) {}
             Button("Togli", role: .destructive) { if let no = EsempiStore.shared.togli(e.id) { detto = no } else { chiudi() } }
         }
     }

@@ -30,7 +30,7 @@
   "durata": {
    "type": "number",
    "minimum": 1,
-   "maximum": 60
+   "maximum": 110
   },
   "frasi": {
    "type": "array",
@@ -53,12 +53,12 @@
      "inizio": {
       "type": "number",
       "minimum": 0,
-      "maximum": 60
+      "maximum": 110
      },
      "fine": {
       "type": "number",
       "minimum": 0,
-      "maximum": 60
+      "maximum": 110
      },
      "parole": {
       "type": "array",
@@ -73,12 +73,12 @@
         {
          "type": "number",
          "minimum": 0,
-         "maximum": 60
+         "maximum": 110
         },
         {
          "type": "number",
          "minimum": 0,
-         "maximum": 60
+         "maximum": 110
         }
        ],
        "items": false,
