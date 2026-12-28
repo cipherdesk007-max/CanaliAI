@@ -62,8 +62,8 @@ def righe(t):
 STILE = "Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background"
 def frase(x, modo="A"):
     n, P = x["nome"], ", ".join(f"{p[1]} {p[0]} {p[2]}" for p in x["parti"]); I = "the entire object centered and fully visible with white margin on every side"
-    a = {"DENTRO": {"A": f"Detailed textbook cutaway illustration of a single {n}, side view, half of it removed so the whole inside is exposed, {I}. Inside: {P}. Outside: {x['fuori']}", "B": f"3D cutaway model of a single {n}, side view, half of it removed so the whole inside is exposed, {I}. Inside: {P}. Outside: {x['fuori']}"}[modo],
-         "DIETRO": f"Rear view of a single {n}, seen from behind, its back panel facing the viewer, {I}. {x['fuori']}. On the back: {P}", "FUORI": f"A single {n}, {I}, slight three-quarter view. {x['fuori']}. Clearly visible: {P}"}[x["vista"]]
+    a = {"DENTRO": {"A": f"Detailed textbook cutaway illustration of a single {n}, side view, half of it removed so the whole inside is exposed, {I}. Inside: {P}", "B": f"3D cutaway model of a single {n}, side view, half of it removed so the whole inside is exposed, {I}. Inside: {P}. Outside: {x['fuori']}"}[modo],
+         "DIETRO": f"Rear view of a single {n}, seen from behind, its back facing the viewer, {I}. {x['fuori']}. On the back: {P}", "FUORI": f"A single {n}, {I}, slight three-quarter view. {x['fuori']}. Clearly visible: {P}"}[x["vista"]]
     return (a + ". " + STILE + ".") if P else a.split(". Inside:")[0].split(" On the back:")[0].split(" Clearly visible:")[0].rstrip(".") + ". " + STILE + "."
 def catena(a, w="", en="", seme=7):
     _, cosa, dom, vo = a; R = {}
