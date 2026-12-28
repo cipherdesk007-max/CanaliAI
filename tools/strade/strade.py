@@ -59,9 +59,8 @@ if VERO: pg.evaluate("n=>vero(n)", N); A = foto(25, 12, lato=512); A.info["vero"
 else: A = disegna("A", f"A single {EN}, the entire object centered and fully visible with margin on every side, slight three-quarter view. {ASP}. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, {FONDO}.")
 A.save("A.png"); K = {}; FG = None
 if FLUX == "si":
-    D = {0: "directly from the front, camera at eye level, perfectly frontal straight-on view", 90: "from its right side, camera orbited 90 degrees, exact side profile view at eye level", 180: "from behind, camera orbited 180 degrees, the back of the object at eye level", 270: "from its left side, camera orbited 270 degrees, exact side profile view at eye level"}
-    for g, t in D.items(): K[g] = disegna(f"K{g}", f"Show the exact same {EN} {t}. Same object, same shape, same proportions, same materials, same colors, same lighting, entire object visible and centered, {FONDO}.", "A.png")
-    if N in ("v-tazza", "v-razzo", "vulcano", "ape", "frigo"): FG = disegna("foglio", "2x2 sprite sheet <lora:foglio:1.1>", "A.png", 768, True)
+    for g, t in {45: f"Rotate the {EN} 45 degrees to the left so that its right side becomes visible.", 135: f"Turn the {EN} around, we now see its back side."}.items(): K[g] = disegna(f"K{g}", f"{t} Keep the background.", "A.png")
+    FG = disegna("foglio", "2x2 sprite sheet <lora:foglio:1.1>", "A.png", 768, True)
     K = {k: v for k, v in K.items() if v}
 # ---- il modello di testo: di che famiglia e' la forma, e la forma scritta pezzo per pezzo
 FAM, PROG = "tondo", []
