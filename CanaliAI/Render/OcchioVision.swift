@@ -150,9 +150,10 @@ struct OcchioVision: OcchioImmagini {
         return CGImageDestinationFinalize(x) ? d as Data : nil
     }
     /// Per i soggetti creati da una foto (Agents/Giro/FotoCreata.swift): il soggetto tagliato con la sua sagoma, e le misure per sapere se si riconoscera'.
-    static func scontorna(_ dati: Data) -> Scontorno? {
+    /// `disegno`: l'ha fatto l'AI su un fondo tutto uguale. Allora la sagoma si ripulisce dall'ombra per terra e dai buchi (Agents/Giro/RitaglioPulito.swift): in una foto vera quelle regole non valgono.
+    static func scontorna(_ dati: Data, disegno: Bool = false) -> Scontorno? {
         guard let src = CGImageSourceCreateWithData(dati as CFData, nil), let grande = ridotta(src, 2400), let piccola = scala(grande, 1024) else { return nil }
-        let (o, sagoma) = osserva(piccola, conSagoma: true)
+        let (o, vista) = osserva(piccola, conSagoma: true), pulita = disegno ? vista.flatMap { ripulita(piccola, $0) } : nil, sagoma = pulita?.sagoma ?? vista
         let w = 200, h = max(20, Int(200 * Double(grande.height) / Double(grande.width)))
         guard let s = sagoma, let g = disegna(s, w, h, grigio: true), let d = g.dataProvider?.data as Data? else { return nil }
         var dentro = [Bool](repeating: false, count: w * h)
@@ -167,7 +168,21 @@ struct OcchioVision: OcchioImmagini {
         var griglia: [Double] = []
         if let q = disegna(k, n, n, grigio: true), let e = q.dataProvider?.data as Data? { for y in 0..<n { for x in 0..<n { griglia.append(Double(e[y * q.bytesPerRow + x]) / 255) } } }
         let lato = max((m.box[2] - m.box[0]) * Double(grande.width), (m.box[3] - m.box[1]) * Double(grande.height))
-        return Scontorno(immagine: ij, maschera: kj, area: m.area, bordi: m.bordi, unico: m.unico, lato: Int(lato), volti: o.volti.count, persone: o.persone.count, testo: o.testo, griglia: griglia, ritaglio: sulNero(i, k).flatMap { jpeg($0, 0.85) })
+        return Scontorno(immagine: ij, maschera: kj, area: m.area, bordi: m.bordi, unico: m.unico, lato: Int(lato), volti: o.volti.count, persone: o.persone.count, testo: o.testo, griglia: griglia, ritaglio: sulNero(i, k).flatMap { jpeg($0, 0.85) }, guasto: pulita?.guasto)
+    }
+    private static func ripulita(_ i: CGImage, _ sagoma: CGImage) -> (sagoma: CGImage, guasto: RitaglioPulito.Guasto?)? {
+        let w = i.width, h = i.height
+        guard let a = disegna(i, w, h), let b = disegna(sagoma, w, h, grigio: true), let p = a.dataProvider?.data as Data?, let q = b.dataProvider?.data as Data? else { return nil }
+        var rgb = [UInt8](repeating: 0, count: w * h * 3), m = [UInt8](repeating: 0, count: w * h)
+        p.withUnsafeBytes { (p: UnsafeRawBufferPointer) in q.withUnsafeBytes { (q: UnsafeRawBufferPointer) in
+            for y in 0..<h { for x in 0..<w {
+                let da = y * a.bytesPerRow + x * 4, k = y * w + x
+                rgb[k * 3] = p[da]; rgb[k * 3 + 1] = p[da + 1]; rgb[k * 3 + 2] = p[da + 2]; m[k] = q[y * b.bytesPerRow + x]
+            } }
+        } }
+        let e = RitaglioPulito.pulisci(rgb, m, w, h)
+        guard let d = CGDataProvider(data: Data(e.maschera) as CFData), let s = CGImage(width: w, height: h, bitsPerComponent: 8, bitsPerPixel: 8, bytesPerRow: w, space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.none.rawValue), provider: d, decode: nil, shouldInterpolate: true, intent: .defaultIntent) else { return nil }
+        return (s, e.guasto)
     }
     /// Un pezzo della foto con un po' di margine: per farlo riguardare da solo.
     static func ritaglia(_ d: Data, _ b: [Double]) -> Data? {

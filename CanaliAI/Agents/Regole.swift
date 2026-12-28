@@ -20,10 +20,15 @@ struct Regola: Codable, Hashable, Identifiable {
     var cambiata = 0.0
     /// Cancellata: resta come segno, se no l'altro apparecchio la rimetterebbe.
     var tolta: Bool? = nil
+    /// Chi l'ha scritta, se non sei stato tu.
+    var origine: String? = nil
+    static let programmatore = "programmatore"
+    /// Arrivata da una risposta incollata: resta sul telefono e non diventa mai un esempio di addestramento.
+    var delProgrammatore: Bool { origine == Self.programmatore }
     var viva: Bool { tolta != true }
 
-    init(id: String = UUID().uuidString, tipo: Tipo = .riga, canale: String? = nil, nomeCanale: String? = nil, testo: String, attiva: Bool = true, ordine: Double = 0, cambiata: Double = 0, tolta: Bool? = nil) {
-        (self.id, self.tipo, self.canale, self.nomeCanale, self.testo, self.attiva, self.ordine, self.cambiata, self.tolta) = (id, tipo, canale, nomeCanale, testo, attiva, ordine, cambiata, tolta)
+    init(id: String = UUID().uuidString, tipo: Tipo = .riga, canale: String? = nil, nomeCanale: String? = nil, testo: String, attiva: Bool = true, ordine: Double = 0, cambiata: Double = 0, tolta: Bool? = nil, origine: String? = nil) {
+        (self.id, self.tipo, self.canale, self.nomeCanale, self.testo, self.attiva, self.ordine, self.cambiata, self.tolta, self.origine) = (id, tipo, canale, nomeCanale, testo, attiva, ordine, cambiata, tolta, origine)
     }
     /// Un campo che manca o non si legge non fa perdere la regola.
     init(from d: Decoder) throws {
@@ -36,6 +41,7 @@ struct Regola: Codable, Hashable, Identifiable {
         ordine = (try? c.decode(Double.self, forKey: .ordine)) ?? 0
         cambiata = (try? c.decode(Double.self, forKey: .cambiata)) ?? 0
         tolta = try? c.decodeIfPresent(Bool.self, forKey: .tolta)
+        origine = try? c.decodeIfPresent(String.self, forKey: .origine)
         id = (try? c.decode(String.self, forKey: .id)) ?? LibroRegole.idDalTesto(testo, canale)
     }
 }
@@ -114,7 +120,7 @@ struct LibroRegole: Codable, Equatable {
     private func inCima(_ canale: String?) -> Double { (righe(canale).first?.ordine ?? 1) - 1 }
     /// Aggiunge una riga, in cima. Se c'e' gia' (anche spenta) la riaccende e la porta in cima invece di fare un doppione. nil = vuota.
     @discardableResult
-    mutating func aggiungi(_ testo: String, canale: String? = nil, nome: String? = nil, adesso: Date = Date()) -> Regola? {
+    mutating func aggiungi(_ testo: String, canale: String? = nil, nome: String? = nil, origine: String? = nil, adesso: Date = Date()) -> Regola? {
         let t = String(Self.pulita(testo).prefix(Self.massimoRiga))
         guard !Self.chiave(t).isEmpty else { return nil }
         if var r = righe(canale).first(where: { Self.chiave($0.testo) == Self.chiave(t) }) {
@@ -125,7 +131,7 @@ struct LibroRegole: Codable, Equatable {
             return voce(r.id)
         }
         let r = Regola(testo: t, ordine: inCima(canale))
-        var n = r; n.canale = canale; n.nomeCanale = nome
+        var n = r; n.canale = canale; n.nomeCanale = nome; n.origine = origine
         scrivi([n], "aggiunta \"\(t)\"", adesso)
         return voce(n.id)
     }

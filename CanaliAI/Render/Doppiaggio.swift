@@ -64,7 +64,7 @@ enum Doppiaggio {
                            opensChapter: i > 0 && capitoli[i] != capitoli[i - 1])
         }
         let kit = plan?.kit ?? MusicKit.pick(look: q.look, mood: mood, seed: q.seed)
-        let master = AudioMaster(voice: voce, plan: plan, cues: q.music ? SFXRules.cues(scene, kit: kit, mood: mood) : [],
+        let master = AudioMaster(voice: voce, plan: plan, cues: q.music ? q.effetti ?? SFXRules.cues(scene, kit: kit, mood: mood) : [],
                                  bank: SFXBank(root: plan?.root ?? 0, minor: plan.map { $0.scale[2] == 3 } ?? true, seed: q.seed), fadeOut: lungo ? 1.5 : 0.6, temp: temp)
         return try master.render(sink: sink)
     }

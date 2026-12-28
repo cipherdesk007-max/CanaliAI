@@ -439,7 +439,7 @@ final class LavoriStore: ObservableObject {
         if v.status != .rendered { await store.render(v) }
         let x = store.projects.first { $0.id == v.id } ?? v
         if Task.isCancelled { return }
-        guard x.status == .rendered else { cambia(id) { $0.stato = .fermato; $0.adesso = nil }; di(id, "Il rendering non e' riuscito: \(x.lastError ?? "errore sconosciuto"). Il copione e' salvo nella scheda Video."); return }
+        guard x.status == .rendered else { cambia(id) { $0.stato = .fermato; $0.adesso = nil }; di(id, ChatStore.nonPronto(x) + " Il copione e' salvo nella scheda Video."); return }
         cambia(id) { $0.stato = .fatto; $0.adesso = nil }
         chat?.chiediUscita(x, store: store, prima: "Pronto." + (lavoro(id)?.scaletta.map { " " + $0.esito(x) } ?? "") + (avviso.map { " " + $0 } ?? "") + (x.fiction == true ? " E' segnato come finzione." : x.factsChecked == true ? "" : " Ricontrolla i fatti prima di pubblicarlo.") + (x.soloWikipedia ? " Li ho trovati solo su Wikipedia." : ""))
     }

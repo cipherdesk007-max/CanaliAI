@@ -263,6 +263,11 @@ enum ScriptParser {
         guard !x.isEmpty, !y.isEmpty else { return false }
         return Double(x.intersection(y).count) / Double(x.union(y).count) >= 0.75
     }
+    /// Lo stesso argomento detto con altre parole ("Perche' il mare e' salato", "Il segreto del mare salato"): contano solo le parole che dicono qualcosa.
+    static func stessoArgomento(_ a: String, _ b: String) -> Bool {
+        let x = content(a), y = content(b), uguali = x.filter { w in y.contains { sameWord(w, $0) } }.count
+        return uguali >= 2 && Double(uguali) / Double(max(1, x.count + y.count - uguali)) >= 0.6 || similar(a, b)
+    }
     private static let functionWords: [(code: String, words: Set<String>)] = [
         ("it", ["il", "lo", "gli", "di", "che", "sono", "della", "del", "nel", "perche", "non", "piu", "una", "un", "per", "come", "ogni", "e", "la", "si"]),
         ("en", ["the", "of", "and", "is", "are", "to", "in", "it", "that", "you", "how", "why", "what", "a"]),

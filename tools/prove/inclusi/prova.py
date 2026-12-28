@@ -1,6 +1,7 @@
 """Prove di tools/inclusi.py con un deposito finto su questo computer: scaricamenti interrotti, file rovinati, cache sporca.
 Uso: prova.py <cartella temporanea>   (lascia li' un modello finto, che poi l'app rilegge: main.swift)"""
 import hashlib, http.server, json, os, re, struct, sys, threading
+import socket; socket.getfqdn = lambda n='': n   # su Mac cercare il nome del computer puo' prendere mezzo minuto
 sys.dont_write_bytecode = True
 QUI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(QUI, "..", ".."))
@@ -99,16 +100,28 @@ ok({u.split("/resolve")[0] for u, _ in chieste if n0 in u} == {"/" + r for r in 
 q = len(chieste)
 inclusi.voce()
 ok(len(chieste) == q, "la seconda volta usa la cache")
-c = os.path.join(inclusi.CACHE, "voce-" + rev, n0)
+c = os.path.join(inclusi.CACHE, inclusi.chiave(), n0)
 os.remove(c); scrivi(c, b"z" * len(file[n0]))
 inclusi.voce()
 ok(len(chieste) == q + 1 and open(os.path.join(d, n0), "rb").read() == file[n0], "cache rovinata: riscarica solo quel file")
 app = os.path.join(T, "App.app")
 os.makedirs(app); os.symlink(d, app + "/VoceInclusa")
+# la profondita': tre file, nella stessa cache; nell'app compilata Xcode lascia i pesi interi
+r, v, nome, _ = inclusi.PROFONDITA
+finta = [("Manifest.json", b"{}"), ("Data/com.apple.CoreML/model.mlmodel", b"m" * 50), ("Data/com.apple.CoreML/weights/weight.bin", os.urandom(4000))]
+inclusi.PROFONDITA = (r, v, nome, [(n, len(b), hashlib.sha256(b).hexdigest()) for n, b in finta])
+file.update({nome + ".mlpackage/" + n: b for n, b in finta})
+ok(fallisce(lambda: inclusi.controlla(app), "profondita'"), "l'app senza il modello di profondita' si ferma")
+scrivi(os.path.join(inclusi.RISORSE, "Licenze-disegno/Licenza-Depth-Anything-V2-Small-Apache-2.0.txt"), b"licenza")
+inclusi.profondita()
+z = os.path.join(inclusi.RISORSE, "ProfonditaInclusa", nome + ".mlpackage")
+ok(all(open(os.path.join(z, n), "rb").read() == b for n, b in finta), "modello di profondita' completo")
+ok(os.path.isdir(os.path.join(inclusi.CACHE, inclusi.chiave(), nome + ".mlpackage")), "la cache di GitHub tiene anche la profondita'")
+scrivi(os.path.join(app, nome + ".mlmodelc/weights/weight.bin"), finta[2][1])
 inclusi.controlla(app)
 os.remove(os.path.join(d, n2)); scrivi(os.path.join(d, n2), b"y" * len(file[n2]))
 ok(fallisce(lambda: inclusi.controlla(app), n2), "l'app compilata con un file rovinato si ferma")
-os.remove(os.path.join(inclusi.CACHE, "voce-" + rev, n1))
+os.remove(os.path.join(inclusi.CACHE, inclusi.chiave(), n1))
 guasti[n1] = ["500"] * 99
 prima = sorted(os.listdir(d))
 ok(fallisce(inclusi.voce, "non si scarica"), "se un file non arriva si ferma")

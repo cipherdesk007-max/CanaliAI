@@ -99,7 +99,7 @@ import Foundation
 
     // il modello propone un'idea: si chiede
     id = await nuova()
-    await MLXEngine.shared.imposta(durata: 1, risposta: #"{"reply":"Bella idea!","action":{"name":"idea","channel":"Animali","topic":"I pinguini"}}"#)
+    await MLXEngine.shared.imposta(durata: 1, risposta: #"{"reply":"Bella idea!","action":{"name":"idea","channel":"Animali","topic":"I pinguini","value":"un altro giorno"}}"#)
     r = await dico("mi piacciono i pinguini"); await lavora()
     prova("idea dedotta dal modello: chiede, non parte", store.creati.count == 0 && piano(id).first { $0.testo == "I pinguini" }?.stato == .proposta && r.contains("Faccio un video"), r)
     r = await dico("no"); prova("no: scartata", piano(id).first { $0.testo == "I pinguini" }?.stato == .scartata, piano(id))

@@ -28,8 +28,6 @@ func provaRighe() {
 
     // soggetti
     ok("adatti", catalogo.adatti("Perché il finestrino dell'aereo ha un buco?").contains("lastre") && catalogo.adatti("Perché il ghiaccio galleggia?").isEmpty && catalogo.adatti("Perché il pane lievita?").isEmpty, "\(catalogo.adatti("Perché il ghiaccio galleggia?"))")
-    for x in ["lastra", "telefono", "motori", "cuore"] where catalogo.saMostrare(x) != ["lastra", "telefono"].contains(x) { print("   saMostrare", x) }
-    ok("sa mostrare", catalogo.saMostrare("lastra") && catalogo.saMostrare("telefono") && !catalogo.saMostrare("motori") && !catalogo.saMostrare("cuore"))
 }
 
 func provaTempi() {

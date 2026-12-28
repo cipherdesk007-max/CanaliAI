@@ -10,7 +10,9 @@ extension AppStore {
         g.daSolo = solo
         // lavora da solo: un video che si spiega gia' non prende niente da approvare, e non si scrive niente di nuovo senza qualcuno che lo guardi
         if solo, (l.immaginiSemplici ?? [:]).isEmpty, l.creatiUsati.isEmpty { return }
-        let frasi = g.frasiDaRiempire(l), buchi = Componenti.buchi(frasi), accese = Set(ImparaStore.shared.abilita.filter { $0.stato == .attiva }.compactMap(\.programma))
+        let frasi = g.frasiDaRiempire(l), senza = Set(l.senzaImmagine ?? []), accese = Set(ImparaStore.shared.abilita.filter { $0.stato == .attiva }.compactMap(\.programma))
+        // scrivere da zero un effetto o un'animazione costa minuti e spesso non viene: solo per una frase senza nessuna figura. Numeri e schemi si'
+        let buchi = Componenti.buchi(frasi.filter { f in senza.contains(f.id) || Componenti.manca(f.testo, frase: f.id)?.genere.daDati == true })
         var esito = ComponentiVideo()
         if !buchi.isEmpty {
             let entro = Date().addingTimeInterval(Componenti.minuti * 60), lab = Laboratorio.dellApp(motore), tenuti = ArchivioProgrammini.dellApp.tutti.filter { $0.genere != nil && accese.contains($0.id) }

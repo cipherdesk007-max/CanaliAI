@@ -137,7 +137,7 @@ let count = Count()
     check("vai: indirizzo dell'utente", b.loads.last == "https://altro.it")
 
     (r, b, u, s) = await run("trova i contatti", ["boh", "", "{\"azione\":"])
-    check("3 risposte rotte: risposta di riserva con fonti", r.outcome == .failed && r.sources.count == 1 && s.prompts.count == 3)
+    check("3 passi con risposte rotte: risposta di riserva con fonti", r.outcome == .failed && r.sources.count == 1 && s.prompts.count == 6)   // tre passi, ognuno col suo secondo tentativo
     (r, b, u, s) = await run("trova i contatti", Array(repeating: #"{"azione":"clicca","id":9}"#, count: 10), els: [link])
     check("ripetizione fermata", b.acts.count == 2)
     (r, b, u, s) = await run("trova i contatti", Array(repeating: #"{"azione":"clicca","id":77}"#, count: 5), els: [link])

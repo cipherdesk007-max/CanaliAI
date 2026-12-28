@@ -1,13 +1,14 @@
 """Esempi di addestramento e regole dell'utente.
 
-Un esempio = una riga JSON {"messages": [system, user, assistant]} nei file ~/CanaliAI-PC/dati/*.jsonl:
+Un esempio = una riga JSON {"approvato": true, "messages": [system, user, assistant]} nei file ~/CanaliAI-PC/dati/*.jsonl:
   canaliai-training.jsonl   i tuoi: arrivano dall'iPhone col cavo
   controllo-valid.jsonl     alcuni dei tuoi, messi da parte al primo addestramento: servono solo a misurare, non si imparano mai
   altri *.jsonl             aggiunti a mano
-Il programma non porta esempi suoi: si impara solo da questi.
+Il programma non porta esempi suoi: si impara solo da questi, e solo dalle righe con "approvato": il pollice in su della persona su quel testo
+preciso. Le visualizzazioni non contano. Una riga senza il segno (app di prima, file aggiunti a mano) resta nel file ma non si usa.
 ~/CanaliAI-PC/regole.json: {"v":2, "voci":[...] (quaderno.py), "regole":[{"id","testo","attiva"}], "vietate":[...], "file_spenti":["nome.jsonl"]}
 """
-import hashlib, json, random, threading, time
+import hashlib, json, random, threading
 
 import quaderno
 from comune import DATI, HOME, leggi_json, scrivi, scrivi_json
@@ -25,7 +26,7 @@ IDEE = ["Niente luci al neon: colori naturali e realistici.", "Frasi ancora più
         "Non iniziare mai con \"Lo sapevi che\".", "Dai del tu a chi guarda.", "Almeno un numero concreto in ogni video."]
 
 TIPI = [("sceneggiatore", "copioni"), ("regista", "regie"), ("stratega", "idee"), ("critico", "critiche"),
-        ("che spiegano le cose bene", "scalette"), ("divulgativi. Scrivi", "capitoli"), ("assistente dell'app", "chat"), ("sei l'AI dell'app", "chat"),
+        ("che spiegano le cose bene", "scalette"), ("divulgativi. Scrivi", "capitoli"), ("assistente dell'app", "chat"), ("sei l'AI dell'app", "chat"), ("l'assistente dentro l'app", "chat"),
         ("crescita di canali", "marchio del canale"), ("analista", "analisi")]
 
 
@@ -44,11 +45,15 @@ def tipo(msgs):
 
 
 def _valido(riga):
+    """I messaggi, None se la riga e' scritta male, False se manca l'approvazione della persona."""
     try:
-        msgs = json.loads(riga)["messages"]
+        o = json.loads(riga)
+        msgs = o["messages"]
         ok = len(msgs) >= 2 and msgs[-1]["role"] == "assistant" and all(
             isinstance(m["content"], str) and m["role"] in ("system", "user", "assistant") for m in msgs)
-        return msgs if ok and msgs[-1]["content"].strip() else None
+        if not ok or not msgs[-1]["content"].strip():
+            return None
+        return msgs if o.get("approvato") is True else False
     except (ValueError, KeyError, TypeError):
         return None
 
@@ -57,19 +62,21 @@ _letti = {}
 
 
 def leggi_file(path):
-    """([(impronta, messaggi)], righe rotte), riletto solo se il file è cambiato."""
+    """([(impronta, messaggi)] approvati, righe rotte, righe senza approvazione), riletto solo se il file è cambiato."""
     s = path.stat()
     chiave = (s.st_mtime_ns, s.st_size)
     if _letti.get(path, (None,))[0] != chiave:
-        buoni, rotte = [], 0
+        buoni, rotte, senza = [], 0, 0
         for riga in path.read_text(encoding="utf-8", errors="replace").splitlines():
             if riga.strip():
                 m = _valido(riga)
                 if m:
                     buoni.append((impronta(m), m))
+                elif m is False:
+                    senza += 1
                 else:
                     rotte += 1
-        _letti[path] = (chiave, buoni, rotte)
+        _letti[path] = (chiave, buoni, rotte, senza)
     return _letti[path][1:]
 
 
@@ -165,9 +172,15 @@ def usa_file(nome, si):
         _salva(file_spenti=sorted(spenti if si else spenti | {nome}))
 
 
+def _del_programmatore(v):
+    """Arrivata da "Chiedi aiuto": non e' una regola scritta dall'utente. L'app non le manda qui; se una arriva lo stesso, si salta."""
+    return "programmatore" in str(v.get("origine") or "").lower()
+
+
 def _accese(s):
     # quelle contro le protezioni le riconosce l'app e le segna: restano scritte ma non si imparano
-    return [x["testo"] for x in s["regole"] if x["attiva"] and quaderno.chiave(x["testo"]) not in {quaderno.chiave(v) for v in s["vietate"]}]
+    no = {quaderno.chiave(v) for v in s["vietate"]} | {quaderno.chiave(v["testo"]) for v in s["voci"] if _del_programmatore(v)}
+    return [x["testo"] for x in s["regole"] if x["attiva"] and quaderno.chiave(x["testo"]) not in no]
 
 
 def testo_regole(s=None):
@@ -218,10 +231,14 @@ def attivi():
 def nuovi(imparati, massimo=None):
     """Esempi dei file accesi che il modello non ha ancora imparato, senza doppioni e senza quelli di controllo."""
     out, visti = [], set(imparati) | {h for h, _ in _controllo()}
+    # con dentro una regola del programmatore un esempio non e' piu' solo dell'utente
+    no = [k for v in impostazioni()["voci"] if _del_programmatore(v) and len(k := quaderno.chiave(v["testo"])) > 5]
     for f in attivi():
         for h, m in leggi_file(f)[0]:
             if h not in visti:
                 visti.add(h)
+                if no and any(k in quaderno.chiave(x["content"]) for x in m for k in no):
+                    continue
                 out.append((h, m))
     return out[:massimo]
 
@@ -261,7 +278,7 @@ def metti_da_parte():
     if len(es) < 10:      # "da zero" con quasi tutti i file spenti: meglio impararli che misurarli
         return
     scelti = random.Random("controllo").sample(es, min(10, max(5, len(es) // 6)))
-    scrivi(DATI / CONTROLLO, "".join(compatto({"messages": m}) + "\n" for _, m in scelti))
+    scrivi(DATI / CONTROLLO, "".join(compatto({"approvato": True, "messages": m}) + "\n" for _, m in scelti))
 
 
 def componi(imparati, vuoto=False):
@@ -288,61 +305,15 @@ def componi(imparati, vuoto=False):
 
 # ---------------------------------------------------------------- dall'iPhone
 
-def esempi_da_app(db, chat):
-    """Per le versioni dell'app che non preparano da sole canaliai-training.jsonl: stessa logica di
-    AppStore.exportTrainingData (video di almeno 3 giorni, alla mediana delle visualizzazioni o sopra) + chat con 👍."""
-    righe = []
-    for ch in db.get("channels", []):
-        miei = [p for p in db.get("projects", []) if p.get("channelId") == ch.get("id")
-                and p.get("status") in ("uploaded", "rendered")]
-        viste = sorted(p["views"] for p in miei if p.get("views") is not None)
-        mediana = viste[len(viste) // 2] if viste else 0
-        for p in miei:
-            v = p.get("views")
-            if v is None or v < mediana or _data(p.get("createdAt")) > time.time() - 3 * 86400:
-                continue
-            pr, sc = p.get("prompts") or {}, p.get("shots") or []
-            comune = {"tags": p.get("tags", []), "youtubeTitle": p.get("youtubeTitle", "")}
-            if "Sceneggiatore" in pr:
-                righe.append(_es(pr["Sceneggiatore"], dict(comune, description=p.get("description", ""),
-                                                           lines=[s.get("narration", "") for s in sc])))
-            if "Regista" in pr:
-                righe.append(_es(pr["Regista"], _regia(sc)))
-            capitoli = p.get("chapters") or []
-            if p.get("kind") == "long" and capitoli:
-                if "Scaletta" in pr:
-                    d = p.get("description", "").split("\n\nCapitoli:\n")[0]
-                    d = d.replace("\n\nVideo creato con animazioni 3D generate e voce sintetica.", "")
-                    righe.append(_es(pr["Scaletta"], dict(comune, chapters=capitoli, description=d)))
-                for i in range(1, len(capitoli) + 1):
-                    parte = [s for s in sc if s.get("chapter") == i - 1]
-                    if parte and f"Capitolo {i}" in pr:
-                        righe.append(_es(pr[f"Capitolo {i}"], {"lines": [s.get("narration", "") for s in parte]}))
-                    if parte and f"Regia {i}" in pr:
-                        righe.append(_es(pr[f"Regia {i}"], _regia(parte)))
-    for m in chat if isinstance(chat, list) else []:
-        if m.get("record") and m.get("answer") and m.get("rating") == 1:
-            righe.append(_es(m["record"], m["answer"]))
-    return "".join(r + "\n" for r in righe)
-
-
-def _data(v):
-    if isinstance(v, (int, float)):
-        return v + 978307200   # Swift conta i secondi dal 2001
-    try:
-        from datetime import datetime
-        return datetime.fromisoformat(str(v).replace("Z", "+00:00")).timestamp()
-    except ValueError:
-        return time.time()
-
-
-def _regia(scene):
-    return {"shots": [{"style": s.get("style"), "subtitle": s.get("subtitle", ""),
-                       "title": s.get("title", "")} for s in scene]}
+def esempi_da_app(chat):
+    """Per le versioni dell'app che non preparano da sole canaliai-training.jsonl: solo le risposte della chat con 👍. I video no: quell'app
+    li sceglieva dalle visualizzazioni, e non dice quale testo era stato approvato."""
+    return "".join(_es(m["record"], m["answer"]) + "\n" for m in (chat if isinstance(chat, list) else [])
+                   if m.get("record") and m.get("answer") and m.get("rating") == 1)
 
 
 def _es(rec, risposta):
-    return compatto({"messages": [{"role": "system", "content": rec.get("system", "")},
+    return compatto({"approvato": True, "messages": [{"role": "system", "content": rec.get("system", "")},
                                   {"role": "user", "content": rec.get("prompt", "")},
                                   {"role": "assistant", "content": risposta if isinstance(risposta, str) else compatto(risposta)}]})
 
@@ -360,7 +331,7 @@ def salva_miei(testo):
 
 def descrizione(nome):
     if nome == MIEI:
-        return "I tuoi: i video andati meglio e le risposte della chat a cui hai messo 👍. Arrivano dall'iPhone col cavo."
+        return "I tuoi: solo i video e le risposte della chat a cui hai messo 👍. Arrivano dall'iPhone col cavo."
     if nome == CONTROLLO:
         return "Messi da parte dai tuoi esempi: servono solo a misurare se il modello nuovo è migliore. Non vengono mai imparati."
     if di_controllo(nome):
@@ -372,11 +343,11 @@ def elenco_file(imparati):
     spenti, fermi = set(impostazioni()["file_spenti"]), {h for h, _ in _controllo()}
     out = []
     for f in file_dati():
-        es, rotte = leggi_file(f)
+        es, rotte, senza = leggi_file(f)
         conta = {}
         for _, m in es:
             conta[tipo(m)] = conta.get(tipo(m), 0) + 1
-        out.append({"nome": f.name, "descrizione": descrizione(f.name), "esempi": len(es), "rotte": rotte,
+        out.append({"nome": f.name, "descrizione": descrizione(f.name), "esempi": len(es), "rotte": rotte, "senza_ok": senza,
                     "nuovi": 0 if di_controllo(f.name) else sum(1 for h, _ in es if h not in imparati and h not in fermi),
                     "tipi": sorted(conta.items(), key=lambda x: -x[1]), "controllo": di_controllo(f.name),
                     "usato": f.name not in spenti})
@@ -387,7 +358,7 @@ def mostra_esempi(nome, da, quanti, imparati):
     f = next((f for f in file_dati() if f.name == nome), None)   # solo nomi dell'elenco: niente percorsi
     if not f:
         return None
-    es, _ = leggi_file(f)
+    es = leggi_file(f)[0]
     regole = testo_regole()
     return {"nome": nome, "totale": len(es), "da": da, "regole": regole if nome == MIEI else "", "esempi": [
         {"n": da + i + 1, "tipo": tipo(m), "imparato": h in imparati, "messaggi": m}

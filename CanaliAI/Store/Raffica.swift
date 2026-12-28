@@ -67,7 +67,7 @@ extension AppStore {
     func diverso(_ p: VideoProject, canale: Channel, slot: Int) async -> VideoProject? {
         var q = p
         for _ in 0..<2 {
-            guard let perche = Originalita.doppione(q, tutti: projects) else { return q }
+            guard let perche = Originalita.doppione(q, tutti: projects + (channel(canale.id)?.soloTitoli ?? [])) else { return q }
             guard !(channel(canale.id)?.piano ?? []).contains(where: { $0.video == q.id }), !Task.isCancelled else { return q }
             log("Originalita'", "\"\(q.youtubeTitle)\" somiglia troppo a un altro: ne scrivo uno diverso. \(perche)")
             let via = q.id

@@ -16,12 +16,15 @@ enum YouTubeAPI {
         var errorDescription: String? {
             switch self {
             case .http(let c, let b):
-                if b.contains("quotaExceeded") { return "Quota giornaliera dell'API YouTube esaurita: riprova domani." }
+                if b.contains("quotaExceeded") { return "Quota di YouTube finita per oggi: riprova domani." }
                 if b.contains("uploadLimitExceeded") { return "Limite di caricamenti del canale raggiunto." }
                 if b.contains("insufficientPermissions") || b.contains("SCOPE_INSUFFICIENT") {
                     return "Serve il permesso di gestire il canale: in Canali tocca l'account e ricollegalo (Google chiedera' il nuovo permesso)."
                 }
-                return "YouTube ha risposto \(c): \(b.prefix(300))"
+                // quello che risponde Google e' in inglese e in codice: si tiene solo il motivo, per cercarlo
+                guard b.contains("{") || b.contains("<") else { return b.isEmpty ? "YouTube non risponde come dovrebbe (codice \(c)). Riprova tra poco." : b }
+                let motivo = b.range(of: #""reason"\s*:\s*"[A-Za-z]+"#, options: .regularExpression).map { b[$0].split(separator: "\"").last.map(String.init) ?? "" }
+                return "YouTube non ha accettato la richiesta (codice \(c)\(motivo.map { ", " + $0 } ?? "")). Riprova tra poco; se succede ancora, ricollega il canale in Canali."
             }
         }
     }

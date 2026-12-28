@@ -141,7 +141,7 @@ final class AgentBrowser: NSObject, ObservableObject {
     /// Il testo della pagina che hai davanti ("fai un video su questa pagina").
     func leggiAperta() async -> LinkReader.Page? {
         guard job == nil, haPagina, let u = pagina, let t = await js("return window.__cai.fullText(5000)"), t.count > 80 else { return nil }
-        return LinkReader.Page(url: u, title: title, text: t, isVideo: false)
+        return LinkReader.Page(url: u, title: Iniezioni.riga(title).testo, text: Iniezioni.pulisci(t).testo, isVideo: false)
     }
 
     // MARK: apertura e chiusura

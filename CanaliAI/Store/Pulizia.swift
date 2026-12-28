@@ -61,7 +61,7 @@ final class Pulizia: ObservableObject {
     var impegno: String? {
         guard let store else { return "l'app si sta aprendo" }
         if store.working || ChatStore.shared.thinking { return "sto lavorando (\(store.busy ?? "autopilota"))" }
-        if BaseModel.shared.attivo || BigModel.attivo || AggiornaAI.shared.attivo { return "sto scaricando un modello" }
+        if BaseModel.shared.attivo || BigModel.attivo || AggiornaAI.shared.attivo || ScaricoPittore.shared.attivo || ScaricoScultore.shared.attivo { return "sto scaricando un modello" }
         if case .downloading = VoiceModelStore.shared.state { return "sto scaricando la voce" }
         if VoiceModelStore.shared.state == .verifying { return "sto controllando la voce" }
         if !(UserDefaults.standard.dictionary(forKey: "macStudio.aperti") ?? [:]).isEmpty { return "il Mac sta facendo un video" }
@@ -72,6 +72,7 @@ final class Pulizia: ObservableObject {
     /// Una volta per versione, appena l'app e' libera (vedi Aggiornamento.swift).
     func avvia(_ s: AppStore, subito: Bool = false) {
         store = s
+        RipartenzaApp.continua(s)
         guardaVecchi()
         guard Aggiornamento.daFare else { pulendo = false; return }
         giro?.cancel()
@@ -252,9 +253,13 @@ final class Pulizia: ObservableObject {
         s.adattatoriInUso = Set(ModelTier.allCases.flatMap { [AdapterStore.daUsare(per: $0, nostro: false), AdapterStore.daUsare(per: $0, nostro: true)] }.compactMap { $0 }.map(\.cartella.lastPathComponent))
         for t in [ModelTier.q2b] + ModelTier.grandi { s.modelliApp[BigModel.dir(t).lastPathComponent] = "Modello AI \(t.rawValue)" }
         s.modelliApp[BaseModel.dir.lastPathComponent] = "Modello AI 2B"
+        s.modelliApp[PittoreModello.nomeCartella] = "Modello che disegna gli oggetti"
+        s.modelliApp[ScultoreModello.nomeCartella] = "Modello che scolpisce gli oggetti in 3D"
         if let n = AggiornaAI.shared.inArrivo { s.modelliApp[n] = "Versione nuova dell'AI" }
         s.basePronto = BaseModel.pronto
         s.doppioni = doppioni
+        let tre = StorageCleaner.supporto + "/ModelloBase/" + ScultoreModello.nomeCartella + "/"
+        s.superflui = Dictionary(ScultoreModello.avanzi().map { (tre + $0, "Rete 3D che non usi") }, uniquingKeysWith: { a, _ in a })
         s.modelloBuono = modelloBuono
         s.superati = Aggiornamento.superati
         s.bundle = Bundle.main.bundleIdentifier ?? s.bundle

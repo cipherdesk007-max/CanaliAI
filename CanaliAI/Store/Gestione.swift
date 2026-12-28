@@ -143,7 +143,7 @@ extension AppStore {
             dubbio: m.first { $0 == .bocciato || $0 == .immagini || $0 == .semplici || $0 == .delicato || $0 == .creato || $0 == .inProva }.map { "\($0.testo.prefix(1).uppercased() + $0.testo.dropFirst()): decidi tu." } ?? lavori.dubbio(p.id) ?? RegoleVive.problemi(p).first.map { "\($0.prefix(1).uppercased() + $0.dropFirst()). Decidi tu." })
         let r = Regia.decidi(.caricare(u))
         guard r.ok, ordine == .autopilota || u.modo == .io, !u.approvato else { return r }
-        let g = Originalita.valuta(p, tutti: projects, scelti: channel(p.channelId)?.videosPerDay ?? 1)
+        let g = Originalita.valuta(p, tutti: projects + (c?.soloTitoli ?? []), scelti: c?.videosPerDay ?? 1)
         u.originale = g.daSolo
         if !g.testo.isEmpty { u.somiglia = g.testo }
         return Regia.decidi(.caricare(u))
@@ -384,7 +384,7 @@ extension AppStore {
         let mio = busy == nil
         if mio { busy = "Cerco idee per \(c.title)" }
         defer { if mio { busy = nil } }
-        let miei = projects.filter { $0.channelId == id }, storia = miei.map(\.topic) + (c.piano ?? []).map(\.testo)
+        let miei = projects.filter { $0.channelId == id }, storia = c.argomentiFatti(miei) + (c.piano ?? []).map(\.testo)
         let tendenze = c.isConnected ? await trending(for: c) : []
         var team = self.team
         team.memory = memory(for: c, projects: miei)

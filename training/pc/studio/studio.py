@@ -3,12 +3,15 @@
 Un lavoro alla volta, nello stesso filo dell'addestramento: prima i testi, poi i video, poi la misura, e solo dopo l'addestramento.
 Ogni lavoro vive in ~/CanaliAI-PC/studio/lavori/<id>/ e sopravvive a crash e spegnimenti; `locale.json` dice a che punto e'.
 """
-import hashlib, json, os, shutil, signal, subprocess, sys, threading, time, uuid
+import hashlib, json, os, shutil, subprocess, sys, threading, time, uuid
 
+import figli
+import ripartenza
 from comune import DAL_VIVO, HERE, HOME, leggi_json, log, scrivi_json
-from . import browser, pezzi, protocollo as P
+from . import browser, pezzi, protocollo as P, revisore
 from .atti import Atti
-from .testo import MODELLI, NonDisponibile, Testi
+from .testo import MODELLI, PAZIENZA, NonDisponibile, Testi
+from .vita import FRASI, Vita
 
 CASA = HOME / "studio"
 LAVORI, SCENE, MISURA, PREFERENZE, CAVO = CASA / "lavori", CASA / "scene", CASA / "misura.json", CASA / "preferenze.json", CASA / "cavo.json"
@@ -33,13 +36,14 @@ class Studio:
         self.m, self.blocco, self.testi = motore, threading.RLock(), Testi()
         self.scarichi = pezzi.Scarichi(finito=motore.sveglia.set)
         self.lavori, self.figlio, self.ultimo, self.chiusura, self._scena_no, self._testi_no = {}, None, 0.0, False, {}, 0.0
+        self._da_solo, self._riprova_scarico = ripartenza.da_scaricare(), 0.0
         for d in (LAVORI, SCENE):
             d.mkdir(parents=True, exist_ok=True)
         self.mac = (leggi_json(CASA / "mac.json", {}) or {}).get("id")
         if not self.mac:
             self.mac = str(uuid.uuid4())
             scrivi_json(CASA / "mac.json", {"id": self.mac})
-        self.testi.pulisci_orfano()
+        self.vita, self.fermo = Vita(time.time(), leggi_json(CASA / "vita.json")), None
         self.atti = Atti(self)                  # insieme al telefono, un atto per uno
         for d in LAVORI.iterdir():
             j = leggi_json(d / "locale.json")
@@ -53,6 +57,63 @@ class Studio:
             log(f"lasciato all'iPhone dopo {TENTATIVI} interruzioni: {j['titolo']}")
             self.segna(j, fase="errore")
             self.chiudi_lavoro(j, "errore", f"interrotto {TENTATIVI} volte a metà")
+        self.scarichi.riprendi()                # quello che stavo scaricando quando mi hanno chiuso
+        threading.Thread(target=self._guarda_vita, daemon=True).start()
+
+    # ------------------------------------------------------------ l'app e' chiusa, o il cavo manca da troppo (vita.py)
+
+    def _guarda_vita(self):
+        while not self.chiusura:
+            try:
+                self.controlla_vita(time.time())
+            except Exception as e:  # noqa: BLE001 - non deve mai smettere di guardare
+                log(f"controllo dell'app non riuscito: {type(e).__name__}: {e}")
+            time.sleep(1)
+
+    def controlla_vita(self, ora):
+        """Se il telefono non c'e' piu' si ferma quello che si stava facendo per lui; se torna si riprende."""
+        self.vita.cavo(bool(self.m.telefono.get("collegato")), ora)
+        prima, self.fermo = self.fermo, self.vita.fermo(ora)
+        if self.fermo != prima:
+            log(FRASI[self.fermo] if self.fermo else "l'app sull'iPhone è di nuovo aperta: riprendo")
+            scrivi_json(CASA / "vita.json", self.vita.ricordo())
+            self.m.sveglia.set()
+        if not self.fermo:
+            return
+        with self.blocco:
+            corso = [j for j in self.lavori.values() if j["stato"] == "corso" and not j.get("_sospeso")]
+            if (a := self.atti.j) and not a.get("_sospeso"):
+                corso.append(a)
+            for j in corso:
+                j["_sospeso"] = True            # torna in fila com'era: non e' un errore e non conta come tentativo
+                if j is a or j["tipo"] == "video":
+                    self._ferma_figlio()
+
+    def _ferma_figlio(self):
+        """Quello che sta disegnando: prima con gentilezza, poi per forza, senza far aspettare chi chiama."""
+        if self.figlio:
+            threading.Thread(target=figli.ferma, args=(self.figlio,), daemon=True).start()
+
+    def _basta(self, j):
+        return bool(j.get("_annulla") or j.get("_sospeso") or self.chiusura)
+
+    async def sorveglia(self, t):
+        """Accanto al dialogo, sullo stesso cavo: l'app e' aperta, lasciata o chiusa?"""
+        import asyncio
+        visto, giro, d = "mai", 0, None
+        while not self.chiusura:
+            try:
+                if (q := await t.data("canaliai-app-vita.json")) != visto:
+                    d = json.loads(await t.leggi("canaliai-app-vita.json") or b"null")
+                    visto = q
+            except (ValueError, OSError):       # a meta', o il telefono non lo lascia leggere: si riprova al giro dopo
+                pass
+            self.vita.file(d, time.time())
+            if giro % 3 == 0:
+                c_e = await t.processo_aperto()
+                self.vita.processi(c_e, await t.bloccato() if c_e is not None else None, time.time())
+            giro += 1
+            await asyncio.sleep(2)
 
     # ------------------------------------------------------------ stato
 
@@ -133,8 +194,32 @@ class Studio:
              "cavo_secondi_per_secondo": round(MB_AL_SECONDO / mb, 3) if (mb := (leggi_json(CAVO, {}) or {}).get("mb_s")) else None, "motivo": perche}
         t = {"pronto": t_ok, "modello": MODELLI[modello]["nome"] if modello else None, "caratteri_al_secondo": (self.testi.misure().get(modello) or {}).get("caratteri_s"), "motivo": t_perche}
         pulito = lambda d: {k: x for k, x in d.items() if x is not None}  # noqa: E731
-        return pulito({"v": P.VERSIONE, "mac": self.mac, "video": pulito(v), "testo": pulito(t), "atti": self.atti.presenza(), "occupato": corso["titolo"] if corso else None,
+        return pulito({"v": P.VERSIONE, "mac": self.mac, "video": pulito(v), "testo": pulito(t), "atti": self.atti.presenza(), "revisore": pulito(self.revisore(t_ok, t_perche)), "occupato": corso["titolo"] if corso else None,
                        "in_coda": len(self.fila()) or None})
+
+    def revisore(self, t_ok=None, perche=None):
+        """La parte `revisore` di mac.json: puo' rileggere una scheda adesso? Il disegno viene sempre prima."""
+        if t_ok is None:
+            t_ok, perche = self.testi.stato()
+            if self.preferenze().get("testi_spenti") or self.preferenze().get("spento"):
+                t_ok, perche = False, "spento dalla finestra del Mac"
+        m = self.testi.scelto()
+        s = (self.testi.misure().get(m) or {}).get("secondi")
+        if t_ok:
+            if s is None:
+                t_ok, perche = False, "sto per misurare quanto e' veloce il modello"
+            elif s > PAZIENZA:
+                t_ok, perche = False, "il modello su questo Mac e' troppo lento"
+            elif perche_no := self.disegna_ora():
+                t_ok, perche = False, perche_no
+        return {"pronto": t_ok, "modello": MODELLI[m]["nome"] if m else None, "secondi": round(s * revisore.VOLTE) if s else None, "motivo": None if t_ok else perche}
+
+    def disegna_ora(self):
+        """Perche' una scheda adesso non si rilegge, o None: c'e' da disegnare, o il Mac sta facendo altro."""
+        if self.atti.da_fare() or self.aperti("video"):
+            return "sto disegnando"
+        f = self.m.figlio
+        return "mi sto addestrando" if f and f.poll() is None else None
 
     # ------------------------------------------------------------ coda (filo dei lavori del motore)
 
@@ -152,6 +237,15 @@ class Studio:
         """Il prossimo lavoro per il ciclo del motore, oppure None. False = aspetta: niente addestramento per ora."""
         if self.chiusura:
             return None
+        self._scarica_da_solo()
+        if self.fermo:
+            self.testi.ferma()                  # libera anche la memoria
+            return None
+        for j in [x for x in self.aperti("revisione") if x["stato"] == "attesa"]:      # una rilettura non sta mai in fila: o subito o la salta
+            if not (no := self.disegna_ora()) and not self.aperti("testo"):
+                return {"tipo": "studio", "id": j["id"], "da": "iPhone"}
+            self.segna(j, fase="errore")
+            self.chiudi_lavoro(j, "errore", no or "sto scrivendo un testo")
         for tipo in ("testo", "video"):
             j = next((x for x in self.aperti(tipo) if x["stato"] == "attesa"), None)
             if j:
@@ -165,12 +259,30 @@ class Studio:
         self.testi.riposa()
         return False if time.time() - self.ultimo < CODA_CALDA or self.atti.video_vivo() else None
 
+    def _scarica_da_solo(self):
+        """Dopo la ripartenza (o la prima installazione) quello che manca si scarica senza chiedere; se non riesce si riprova ogni mezz'ora."""
+        if not self._da_solo or time.time() < self._riprova_scarico or self.scarichi.attivo():
+            return
+        p = self.preferenze()
+        n = [] if p.get("spento") else [x for x in ("voce", "llama", "testo4b") if x == "voce" or not p.get("testi_spenti")]
+        # un altro modello scelto a mano va bene lo stesso
+        n = [x for x in n if not pezzi.pronto(x) and not (x == "testo4b" and self.testi.scelto())]
+        if not n:
+            self._da_solo = False
+            return ripartenza.scaricato()
+        self._riprova_scarico = time.time() + 1800
+        self.scarichi.chiedi(n)
+
+    def _basta_da_solo(self):
+        self._da_solo = False
+        ripartenza.scaricato()
+
     def fai_spazio(self):
         """Arriva un video mentre il Mac si addestra: l'addestramento si ferma (salva i punti di ripresa) e riparte dopo."""
         m = self.m
         with m.blocco:
             f = m.figlio
-            if f and f.poll() is None and (self.atti.video_vivo() or any(j["stato"] == "attesa" for j in self.aperti())):
+            if f and f.poll() is None and (self.atti.video_vivo() or any(j["stato"] == "attesa" and j["tipo"] != "revisione" for j in self.aperti())):
                 if m.interrotto is None:
                     m.interrotto = "Prima faccio un video per l'iPhone, poi riprendo l'addestramento da solo."
                     log("addestramento sospeso: c'e' un lavoro per l'iPhone")
@@ -186,7 +298,7 @@ class Studio:
             self.corrente = {"titolo": "Misuro i modelli per i testi", "fase": "misura"}
             try:
                 # se arriva un lavoro dall'iPhone la prova si interrompe e si rifa' dopo
-                self.testi.misura(lambda: self.chiusura or self.atti.da_fare() or any(x["stato"] == "attesa" for x in self.aperti()))
+                self.testi.misura(lambda: self.chiusura or self.fermo or self.atti.da_fare() or any(x["stato"] == "attesa" for x in self.aperti()))
             except Exception as e:  # noqa: BLE001
                 self._testi_no = time.time() + (60 if self.aperti() or self.atti.da_fare() else 86400)
                 log(f"misura dei testi rimandata: {e}")
@@ -199,25 +311,36 @@ class Studio:
             j = self.lavori.get(q["id"])
             if not j or j["stato"] != "attesa":
                 return
+            j.pop("_sospeso", None)
             self.segna(j, stato="corso", iniziato=time.time(), tentativi=j.get("tentativi", 0) + 1)
-            log(f"{'video' if j['tipo'] == 'video' else 'testo'} per l'iPhone: {j['titolo']}")
-            (self.fai_video if j["tipo"] == "video" else self.fai_testo)(j)
+            log(f"{j['tipo']} per l'iPhone: {j['titolo']}")
+            {"video": self.fai_video, "testo": self.fai_testo, "revisione": self.fai_revisione}[j["tipo"]](j)
             self.segna(j, stato="pronto", fase="consegna", progresso=1.0, dettaglio="finito: lo mando all'iPhone", mancano_s=None, secondi=round(time.time() - j["iniziato"], 1))
         except Annullato:
             if q["id"] is None:
                 return                                        # era la misura: si rifa' alla prossima accensione
-            if self.chiusura:                                 # spento apposta: si riprende dopo, e non conta come tentativo
-                return self.segna(j, stato="attesa", tentativi=max(0, j.get("tentativi", 1) - 1))
+            if self._in_sospeso(j):
+                return
             self.chiudi_lavoro(j, "annullato", "lo fa l'iPhone")
         except Exception as e:  # noqa: BLE001 - un lavoro storto non ferma la coda: lo fa l'iPhone
             if q["id"] is None:
                 log(f"misura non riuscita: {e}")
                 return scrivi_json(MISURA, {"v": 1, "quando": time.time(), "errore": str(e)[:300]})
+            if self._in_sospeso(j):
+                return
             log(f"lavoro non riuscito, lo fa l'iPhone: {e}")
             self.segna(j, fase="errore")
             self.chiudi_lavoro(j, "errore", str(e)[:300] or type(e).__name__)
         finally:
             self.ultimo = time.time()
+
+    def _in_sospeso(self, j):
+        """Fermato perche' il programma si chiude, o perche' l'app e' chiusa: resta in fila, si riprende dopo e non conta come tentativo."""
+        sospeso = j.pop("_sospeso", False)
+        if j.get("_annulla") or not (sospeso or self.chiusura):
+            return False
+        self.segna(j, stato="attesa", fase="in_coda", tentativi=max(0, j.get("tentativi", 1) - 1))
+        return True
 
     def fai_testo(self, j):
         d = LAVORI / j["id"]
@@ -231,16 +354,36 @@ class Studio:
                 j.update(progresso=round(min(0.95, n / 500), 3), dettaglio="scrivo")
         t0 = time.time()
         try:
-            risposta, modello = self.testi.chiedi(t, parole, lambda: j.get("_annulla") or self.chiusura)
+            risposta, modello = self.testi.chiedi(t, parole, lambda: self._basta(j))
         except NonDisponibile as e:
-            if j.get("_annulla") or self.chiusura:
+            if self._basta(j):
                 raise Annullato() from e
             raise
         if not risposta.strip():
             raise RuntimeError("il modello non ha risposto")
+        self._metti_finale(d, {"v": P.VERSIONE, "id": j["id"], "tipo": "testo", "file": [], "testo": {"risposta": risposta, "modello": modello, "secondi": round(time.time() - t0, 1)}})
+
+    def fai_revisione(self, j):
+        """La seconda AI: rilegge la scheda e segnala solo i problemi grossi. Se arriva da disegnare, o passa il tempo dato dall'app, lascia stare."""
+        d = LAVORI / j["id"]
+        r = leggi_json(d / "lavoro.json")["revisione"]
+        fine, t0 = j["arrivato"] + r["secondi"], time.time()
+        self.segna(j, fase="rilettura", dettaglio="rileggo la scheda")
+        basta = lambda: self._basta(j) or time.time() > fine or self.atti.da_fare() or bool(self.aperti("video"))  # noqa: E731
+        try:
+            risposta, modello = self.testi.chiedi(revisore.domanda(r), annulla=basta)
+        except NonDisponibile as e:
+            if self._basta(j):
+                raise Annullato() from e
+            raise RuntimeError("ci metto troppo" if time.time() > fine else self.disegna_ora() or str(e)) from e
+        problemi = revisore.problemi(risposta, r)
+        self._metti_finale(d, {"v": P.VERSIONE, "id": j["id"], "tipo": "revisione", "file": [], "revisione": {"problemi": problemi, "modello": modello, "secondi": round(time.time() - t0, 1)}})
+
+    @staticmethod
+    def _metti_finale(d, esito):
         fine = d / ".finale"
         fine.mkdir(exist_ok=True)
-        scrivi_json(fine / "esito.json", {"v": P.VERSIONE, "id": j["id"], "tipo": "testo", "file": [], "testo": {"risposta": risposta, "modello": modello, "secondi": round(time.time() - t0, 1)}})
+        scrivi_json(fine / "esito.json", esito)
         shutil.rmtree(d / "finale", ignore_errors=True)
         os.replace(fine, d / "finale")
 
@@ -258,7 +401,9 @@ class Studio:
         if not scena.is_dir():
             raise RuntimeError("manca la scena 3D dell'app")
         if not (d / "scena").exists():
-            shutil.copytree(scena, d / "scena")
+            shutil.rmtree(d / ".scena", ignore_errors=True)
+            shutil.copytree(scena, d / ".scena")
+            os.replace(d / ".scena", d / "scena")          # intera o niente: una copia a meta' sembrerebbe buona
         scrivi_json(d / "strada.json", (leggi_json(MISURA, {}) or {}).get("strada"))
         self._processo([sys.executable, "-u", str(LAVORATORE), "--lavoro", str(d)], j)
         e = leggi_json(d / "finale" / "esito.json")
@@ -288,10 +433,10 @@ class Studio:
     def _processo(self, cmd, j):
         """Lancia fai_video.py nel suo gruppo di processi (Chrome compreso) e ne segue l'avanzamento."""
         with self.blocco:
-            if j.get("_annulla") or self.chiusura:
+            if self._basta(j):
                 raise Annullato()
-            self.figlio = p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace", bufsize=1, cwd=str(HERE),
-                                               env=dict(os.environ, CANALIAI_PYTHON_OK="1"), start_new_session=True)
+            self.figlio = p = figli.avvia(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace", bufsize=1, cwd=str(HERE),
+                                          env=dict(os.environ, CANALIAI_PYTHON_OK="1"))
         ultime = []
         with open(DAL_VIVO, "w", encoding="utf-8") as reg:
             for riga in p.stdout:
@@ -313,27 +458,20 @@ class Studio:
         codice = p.wait()
         with self.blocco:
             self.figlio = None
-        self._uccidi(p, signal.SIGKILL)          # nessun Chrome lasciato indietro
-        if j.get("_annulla") or self.chiusura:
+        figli.ferma(p, 0)                        # nessun Chrome lasciato indietro
+        if self._basta(j):
             raise Annullato()
         for r in ultime:
             log("   " + r)
         if codice:
             raise RuntimeError(next((r for r in reversed(ultime) if r.strip()), "si è chiuso senza dire perché")[:300])
 
-    @staticmethod
-    def _uccidi(p, segnale=signal.SIGTERM):
-        try:
-            os.killpg(p.pid, segnale)
-        except (ProcessLookupError, PermissionError):
-            pass
-
     def annulla(self, j):
         with self.blocco:
             j["_annulla"] = True
             if j["stato"] == "corso":
-                if j["tipo"] == "video" and self.figlio:
-                    self._uccidi(self.figlio)
+                if j["tipo"] == "video":
+                    self._ferma_figlio()
                 return
         self.chiudi_lavoro(j, "annullato", "lo fa l'iPhone")
 
@@ -349,18 +487,18 @@ class Studio:
             chiusi = sorted((x for x in self.lavori.values() if x["stato"] not in APERTI), key=lambda x: -x.get("finito", 0))
             for x in [x for x in chiusi if x["stato"] == "consegnato" and x["tipo"] == "video"][TIENI_VIDEO:]:
                 shutil.rmtree(LAVORI / x["id"] / "finale", ignore_errors=True)
-            for tipo, n in (("video", 30), ("testo", 40)):
+            for tipo, n in (("video", 30), ("testo", 40), ("revisione", 10)):
                 for x in [x for x in chiusi if x["tipo"] == tipo][n:]:
                     shutil.rmtree(LAVORI / x["id"], ignore_errors=True)
                     self.lavori.pop(x["id"], None)
 
     def spegni(self):
-        """Subito, senza aspettare: il motore sta per uscire. I lavori aperti riprendono alla prossima accensione."""
+        """Si chiede a tutti di fermarsi, senza aspettare: a contare i secondi ci pensa figli.chiudi(). I lavori aperti riprendono alla prossima accensione."""
         self.chiusura = True
-        self.scarichi.ferma()
+        self.scarichi.chiudi()
         for p in (self.figlio, self.testi.p):
             if p:
-                self._uccidi(p, signal.SIGKILL)
+                figli.segnale(p.pid)
 
     # ------------------------------------------------------------ cavo (ciclo asincrono del motore)
 
@@ -371,6 +509,10 @@ class Studio:
         c, visto, presenza, ultimo, scene = Cavo(t), {}, None, 0.0, None
         await c.cartella("")
         while not self.chiusura:
+            if self.fermo:                             # app chiusa: niente da leggere e nessuno a cui scrivere
+                presenza = None
+                await asyncio.sleep(1)
+                continue
             ora = time.time()
             nuova = await asyncio.to_thread(self.presenza)
             if ora - ultimo > (4 if self.aperti() else 9) or nuova != presenza:
@@ -488,7 +630,7 @@ class Studio:
         d.mkdir(parents=True, exist_ok=True)
         scrivi_json(d / "lavoro.json", lav)
         v = lav.get("video")
-        j = {"id": lav["id"], "tipo": lav["tipo"], "stato": "attesa", "arrivato": time.time(), "fase": "in_coda", "titolo": v["titolo"] if v else "Testo per un video", "progetto": v["progetto"] if v else None,
+        j = {"id": lav["id"], "tipo": lav["tipo"], "stato": "attesa", "arrivato": time.time(), "fase": "in_coda", "titolo": v["titolo"] if v else "Rileggo una scheda" if "revisione" in lav else "Testo per un video", "progetto": v["progetto"] if v else None,
              "creato": lav["creato"], "durata": round(sum(max(v["audio"]["minimo"], b["parole"] / b["ritmo"] * 60 + v["audio"]["attacco"]) for b in v["audio"]["battute"]), 1) if v else None}
         with self.blocco:
             for x in self.aperti("video") if v else []:            # stesso video chiesto di nuovo: vale l'ultima richiesta
@@ -514,7 +656,7 @@ class Studio:
             righe = [{k: j.get(k) for k in ("id", "tipo", "titolo", "stato", "fase", "progresso", "mancano_s", "dettaglio", "secondi", "arrivato")} | {
                 "scritta": FASI[j["stato"]], "fine_s": fine.get(j["id"]), "turno": turno.get(j["id"]), "foto": (LAVORI / j["id"] / "anteprima.jpg").exists(), "guarda": (LAVORI / j["id"] / "finale" / "video.mp4").exists()} for j in tutti]
         mostra = ["voce", "llama", "testo4b", "testo9b"] + ([] if browser.trova() and not (pezzi.dove("chrome")).exists() else ["chrome"])
-        return {"insieme": self.atti.per_finestra(), "atti": dict(zip(("pronto", "motivo"), self.disegno_pronto())), "video": {"pronto": ok, "motivo": perche}, "testo": {"pronto": t_ok, "motivo": t_perche, "modello": self.testi.scelto(), "misure": self.testi.misure()},
+        return {"fermo": FRASI.get(self.fermo), "insieme": self.atti.per_finestra(), "atti": dict(zip(("pronto", "motivo"), self.disegno_pronto())), "video": {"pronto": ok, "motivo": perche}, "testo": {"pronto": t_ok, "motivo": t_perche, "modello": self.testi.scelto(), "misure": self.testi.misure()},
                 "misura": {k: mis.get(k) for k in ("grafica", "software", "ms_fotogramma", "secondi_per_secondo", "reale", "errore", "quando")} | {"strada": (mis.get("strada") or {}).get("nome")} if mis else None,
                 "lavoro": self.corrente and {k: v for k, v in self.corrente.items() if not k.startswith("_")}, "coda": righe, "fine_s": fila[-1][1] if fila else None, "da_fare": len(fila), "da_mandare": sum(1 for j in tutti if j["stato"] == "pronto"), "collegato": bool(self.m.telefono.get("collegato")), "preferenze": self.preferenze(), "scarica": self.scarichi.attivo(),
                 "pezzi": [{"nome": n, "titolo": pezzi.CATALOGO[n]["titolo"], "mb": int(sum(f["byte"] for f in pezzi.CATALOGO[n]["file"]) / 1e6) or None, "pronto": pezzi.pronto(n), **self.scarichi.stato.get(n, {})} for n in mostra]}
@@ -523,16 +665,18 @@ class Studio:
         if nome == "studio_prepara":
             n = ["voce", "llama", "testo4b"] + ([] if browser.trova() else ["chrome"])
             self.scarichi.chiedi(n)
-            return True, "Scarico quello che manca: puoi chiudere la finestra, continuo da solo."
+            return True, "Scarico quello che manca: lascia aperta questa finestra. Se la chiudi mi fermo, e riaprendo continuo da dove ero."
         if nome == "studio_scarica" and o.get("nome") in pezzi.CATALOGO:
             self.scarichi.chiedi([o["nome"]])
             return True, "Scarico."
         if nome == "studio_ferma_scarico":
+            self._basta_da_solo()
             self.scarichi.ferma()
             return True, "Fermato: quello che ho già scaricato resta."
         if nome == "studio_togli" and o.get("nome") in ("testo4b", "testo9b", "voce"):
             if self.aperti():
                 return False, "Sto lavorando per l'iPhone: riprova quando ha finito."
+            self._basta_da_solo()
             self.testi.ferma()
             shutil.rmtree(pezzi.dove(o["nome"]), ignore_errors=True)
             return True, "Tolto: si può riscaricare quando vuoi."
@@ -554,7 +698,7 @@ class Studio:
             with self.blocco:
                 j["_annulla"] = True
                 if j["stato"] == "corso" and self.figlio and j["tipo"] == "video":
-                    self._uccidi(self.figlio)
+                    self._ferma_figlio()
                 elif j["stato"] != "corso":
                     self.chiudi_lavoro(j, "annullato", "fermato da questo Mac: lo fa l'iPhone")
             return True, "Fermato: lo fa l'iPhone."

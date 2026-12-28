@@ -132,7 +132,7 @@ extension Giro {
         }
         // un soggetto da foto ha poche parti con un nome: se e' l'unico del video, le frasi che non lo nominano ("si deposita sulle penne") non lasciano lo schermo fermo sull'immagine di prima
         var riempitive = Set<Int>()
-        if sog.count == 1, let s = sog.first, catalogo.creati?[s.sog.costruttore]?.via == .foto {
+        if sog.count == 1, let s = sog.first, catalogo.creati?[s.sog.costruttore]?.ritagliata == true {
             for i in scelte.indices where i > 0 && scelte[i].isEmpty { scelte[i] = [.init(nome: s.nome, parte: "insieme", parola: "", punti: 0, sicura: false, dice: "")]; riempitive.insert(i) }
             l.senzaImmagine?.removeAll { x in riempitive.contains { "F\($0 + 1)" == x } }
         }
@@ -176,6 +176,7 @@ extension Giro {
         func suo(_ m: RigaCopione.Immagine, _ t: String) -> Bool { guard let (n, r) = Self.spezza(m.parte), let s = sog.first(where: { $0.nome == n })?.sog else { return false }; return catalogo.spiega(evento: m.evento) && catalogo.detto(m.evento, in: t, di: catalogo.parte(s, r)) }
         let ripetute = Set(tutte.indices.filter { j in tutte[j].map { $0.parte + $0.evento } != sole[j].map { $0.parte + $0.evento } && !sole[j].contains { catalogo.spiega(evento: $0.evento) } && !tutte[j].contains { suo($0, F[j].testo) } }.map { "F\($0 + 1)" })
         if tutte.joined().filter({ catalogo.spiega(evento: $0.evento) }).count * 5 < tutte.joined().count * ControlloScena.spieganoSuCinque { migliora(&tutte, F, sog, domanda: domanda) }
+        comp.partiDalVerbo(&tutte, F.map(\.testo), sog)
         comp.dueNelleLunghe(&tutte, F.map(\.testo), sog)
         comp.giraViste(&tutte, F.map(\.testo), sog)
         i = 0
@@ -298,6 +299,17 @@ extension Compilatore {
                          prima: String("\(chiama(q, p)): \(dico(da))".prefix(80)), dopo: String("\(chiama(q, p)): \(dico(a))".prefix(80)), vista: [Self.pianoPer("trasforma")])
         }
         return nil
+    }
+    /// "Il magma erutta espellendo lava, gas e ceneri": l'eruzione parte su "erutta", non su "ceneri". Solo se il verbo viene prima della parola di adesso: quando viene dopo, spostarsi sul verbo farebbe aspettare di piu'.
+    /// Il verbo lo trova `quando`: e' lo stesso che ha scelto l'evento, e quelli negati non contano. Una parola detta due volte non dice a quale delle due si parte.
+    func partiDalVerbo(_ tutte: inout [[RigaCopione.Immagine]], _ frasi: [String], _ sog: Soggetti) {
+        for j in tutte.indices where tutte[j].count == 1 && !frasi[j].hasSuffix("?") && catalogo.spiega(evento: tutte[j][0].evento) {
+            let m = tutte[j][0], n = String(m.parte.prefix { $0 != "." }), w = ControlloScena.taglia(frasi[j]), f = w.map { ScriptParser.fold(ControlloScena.norma($0)) }
+            guard let s = sog.first(where: { $0.nome == n })?.sog, let v = catalogo.quando(m.evento, in: frasi[j], di: catalogo.parte(s, String(m.parte.dropFirst(n.count + 1)))) else { continue }
+            let verbo = ScriptParser.words(frasi[j])[v]
+            guard f.filter({ $0 == verbo }).count == 1, let a = f.firstIndex(of: verbo), let qui = f.firstIndex(of: ScriptParser.fold(ControlloScena.norma(m.parola))), a < qui, ParolaForte.buona(w[a]) else { continue }
+            tutte[j][0].parola = w[a].trimmingCharacters(in: CharacterSet(charactersIn: ".,:;?!\"«»()"))
+        }
     }
     /// Quanto puo' restare ferma una sola immagine: oltre, la frase ne ha due.
     static let fermaAlMassimo = 4.0

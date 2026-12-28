@@ -9,7 +9,12 @@ final class AppStore: ObservableObject {
     @Published var channels: [Channel] = []
     @Published var projects: [VideoProject] = []
     @Published var logs: [AgentLog] = []
-    @Published var busy: String? = nil { didSet { SchermoAcceso.imposta("app", working) } }
+    @Published var busy: String? = nil {
+        didSet {
+            if oldValue == nil, busy != nil { progress = 0 }      // un lavoro nuovo non comincia col 100% di quello prima
+            SchermoAcceso.imposta("app", working)
+        }
+    }
     /// Un solo lavoro pesante alla volta (AI, 3D, caricamento): mai modello AI e WebGL in memoria insieme.
     var working: Bool { busy != nil || autopilotRunning }
     @Published var progress: Double = 0
@@ -107,7 +112,7 @@ final class AppStore: ObservableObject {
         var quanti = 0
         for i in projects.indices where projects[i].status == .rendering && alMac[projects[i].id.uuidString] == nil {
             projects[i].status = .draft
-            projects[i].lastError = "L'app si era chiusa mentre faceva questo video. Tocca Renderizza: riprende da dove era."
+            projects[i].lastError = "L'app si era chiusa mentre faceva questo video. Tocca Fallo: riprende da dove era."
             quanti += 1
         }
         if quanti > 0 { save(); log("Rendering", "\(quanti) video interrotti: li trovi nella scheda Video, pronti da rifare") }
@@ -221,6 +226,8 @@ final class AppStore: ObservableObject {
         case .templates: return nil
         }
     }
+    /// Nessun modello di testo sul telefono: il perche', gia' scritto per la persona.
+    var senzaAI: String? { engineKind == .mlx && MLXEngine.scelta() == nil ? MLXEngine.manca : nil }
     var team: AgentTeam {
         AgentTeam(engine: MacStudio.shared.scrittore(engine)) { [weak self] a, m in await MainActor.run { self?.log(a, m) } }
     }
@@ -356,6 +363,7 @@ final class AppStore: ObservableObject {
         if let t = topic { let p = Indicazioni.senzaNote(t, canali: nomi); if p != t { return await createProject(channel: channel, topic: p, slot: slot, kind: kind, extraResearch: extraResearch, pagine: pagine, guida: guida, indicazioni: indicazioni) } }
         createFailure = ""
         provaAltroArgomento = false
+        if let no = senzaAI { createFailure = no; log("Agenti", no); if !autopilotRunning { avvisa(no) }; return nil }      // prima di leggere le fonti: senza chi scrive e' tempo perso
         let chat = ChatStore.shared
         let scheda = chat.apri(.copione, topic.flatMap { $0.isEmpty ? nil : "Scrivo: \($0)" } ?? "Scrivo un video nuovo", canale: channel.id)
         var scritto: UUID?
@@ -374,7 +382,7 @@ final class AppStore: ObservableObject {
         let mine = projects.filter { $0.channelId == channel.id }
         // il video da imitare e' dello stesso tipo (uno Short insegna agli Short, un lungo ai lunghi)
         team.memory = memory(for: channel, projects: mine.filter { $0.isLong == long })
-        let history = mine.map(\.topic)
+        let history = channel.argomentiFatti(mine)
         let performance = mine.compactMap { p in p.views.map { (p.youtubeTitle, $0) } }
         let chosen: String
         // calendario editoriale: se c'e' un argomento gia' deciso per questo tipo di video, si usa quello (e si toglie)
@@ -750,7 +758,7 @@ final class AppStore: ObservableObject {
         p.lastError = nil
         update(p)
         let inizio = p       // com'era: alla fine si riscrive solo quello che produce il rendering (UnisciVideo.swift)
-        busy = "Rendering \(p.youtubeTitle)"
+        busy = "Faccio il video: \(p.youtubeTitle)"
         progress = 0
         defer { busy = nil; previewFrame = nil }
         await MLXEngine.shared.cediAl3D()   // il 3D e l'AI non lavorano mai insieme
@@ -765,7 +773,7 @@ final class AppStore: ObservableObject {
                 log("Voce", busy ?? "")
                 if await !VoiceModelStore.shared.downloadAndWait(wifiOnly: true) { log("Voce", VoiceModelStore.shared.state.message) }
                 try Task.checkCancellation()
-                busy = "Rendering \(p.youtubeTitle)"
+                busy = "Faccio il video: \(p.youtubeTitle)"
             }
             let voce = chat.apri(.voce, "Voce e musica", canale: channel.id, progetto: p.id)
             defer { chat.chiudi(voce, ok: false) }   // se era gia' chiusa non cambia niente
@@ -810,7 +818,7 @@ final class AppStore: ObservableObject {
             log("Rendering", "pronto: \(p.youtubeTitle)")
         } catch where error is CancellationError || Task.isCancelled {
             p.status = .draft
-            p.lastError = "Fermato prima della fine: tocca Renderizza per continuare."
+            p.lastError = "Fermato prima della fine: tocca Fallo per continuare."
             log("Rendering", "fermato: \(p.youtubeTitle)")
         } catch let a as Insieme.AspettaMac {
             p.status = .draft
@@ -994,8 +1002,7 @@ final class AppStore: ObservableObject {
     }
 
     /// Esporta i dati per specializzare il modello sul Mac (training/train.sh).
-    /// Usa la versione FINALE di ogni video (con le tue correzioni nell'editor), e solo i video
-    /// pubblicati che sono andati almeno come la mediana del loro canale (o tutti, se non ci sono statistiche).
+    /// Solo quello che hai approvato tu, col 👍: la versione FINALE dei video (con le tue correzioni) e le risposte della chat.
     /// `quiet`: preparazione automatica per il Mac, senza riempire il registro.
     @discardableResult
     func exportTrainingData(quiet: Bool = false) throws -> URL {
@@ -1004,20 +1011,16 @@ final class AppStore: ObservableObject {
         enc.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]
         func msg(_ rec: PromptRecord, _ answer: Encodable) throws -> String {
             let a = String(data: try enc.encode(AnyEncodable(answer)), encoding: .utf8)!
-            let obj: [String: Any] = ["messages": [
+            let obj: [String: Any] = ["approvato": true, "messages": [      // il Mac prende solo le righe con questo segno
                 ["role": "system", "content": rec.system],
                 ["role": "user", "content": rec.prompt],
                 ["role": "assistant", "content": a],
             ]]
             return String(data: try JSONSerialization.data(withJSONObject: obj, options: [.sortedKeys, .withoutEscapingSlashes]), encoding: .utf8)!
         }
+        let regole = RulesStore.shared.testiDelProgrammatore
         for channel in channels {
-            let mine = projects.filter { $0.channelId == channel.id && ($0.status == .uploaded || $0.status == .rendered) }
-            let viewsList = mine.compactMap(\.views).sorted()
-            let median = viewsList.isEmpty ? 0 : viewsList[viewsList.count / 2]
-            // solo testi controllati sulle fonti e mai bocciati, giudicati dal pubblico: pubblicati da almeno 3 giorni, con le visualizzazioni lette,
-            // e almeno alla mediana del canale (i video mai pubblicati non insegnano niente)
-            for p in mine where p.insegna && !ScriptParser.isTemplateScript(p.shots.map(\.narration)) && p.views.map({ $0 >= median }) ?? false && p.createdAt < Date().addingTimeInterval(-3 * 86_400) {
+            for p in projects where p.channelId == channel.id && (p.status == .uploaded || p.status == .rendered) && p.testoApprovato && !MemoriaEsempi.delProgrammatore(p.prompts.values.flatMap { [$0.system, $0.prompt] }, regole) {
                 if let rec = p.prompts["Sceneggiatore"] {
                     struct S: Encodable { let youtubeTitle: String; let description: String; let tags: [String]; let lines: [String] }
                     lines.append(try msg(rec, S(youtubeTitle: p.youtubeTitle, description: Fonti.senzaFonti(p.description), tags: p.tags,
@@ -1048,9 +1051,9 @@ final class AppStore: ObservableObject {
                 }
             }
         }
-        // chat: risposte con 👍 (o con un'azione riuscita e mai bocciata)
+        // chat: solo le risposte con 👍
         for (rec, answer) in ChatStore.shared.trainingExamples() {
-            let obj: [String: Any] = ["messages": [["role": "system", "content": rec.system], ["role": "user", "content": rec.prompt],
+            let obj: [String: Any] = ["approvato": true, "messages": [["role": "system", "content": rec.system], ["role": "user", "content": rec.prompt],
                                                    ["role": "assistant", "content": answer]]]
             lines.append(String(data: try JSONSerialization.data(withJSONObject: obj, options: [.sortedKeys, .withoutEscapingSlashes]), encoding: .utf8)!)
         }

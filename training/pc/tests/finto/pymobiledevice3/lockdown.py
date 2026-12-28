@@ -7,6 +7,10 @@ class Lockdown:
     all_values = {"DeviceName": "iPhone di prova", "ProductVersion": "26.1"}
     async def close(self): pass
 
+    async def get_value(self, domain=None, key=None):
+        controlla()
+        return cavo().get("bloccato", False) if key == "PasswordProtected" else None
+
 
 async def create_using_usbmux(serial=None, connection_type=None, autopair=True, pair_timeout=None):
     assert serial == "USB1" and connection_type == "USB", "solo USB"

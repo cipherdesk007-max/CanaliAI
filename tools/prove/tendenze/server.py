@@ -2,6 +2,7 @@
 import json, sys, datetime
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from urllib.parse import urlparse, parse_qs
+import socket; socket.getfqdn = lambda n='': n   # su Mac cercare il nome del computer puo' prendere mezzo minuto
 ora = datetime.datetime.now(datetime.timezone.utc)
 def v(i, t, canale, viste, giorni, tag=(), d="", dur="PT40S", lingua="it"):
     return i, {"id": i, "snippet": {"title": t, "channelTitle": canale, "description": d, "tags": list(tag), "publishedAt": (ora - datetime.timedelta(days=giorni)).strftime("%Y-%m-%dT18:00:00Z"), "liveBroadcastContent": "none",
