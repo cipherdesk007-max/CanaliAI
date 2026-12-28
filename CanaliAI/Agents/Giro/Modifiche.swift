@@ -74,7 +74,7 @@ extension Compilatore {
                 let dove = Double(vecchie.firstIndex(of: ControlloScena.norma(m.parola)) ?? 0) / Double(max(1, vecchie.count))
                 let tua = nuove[min(nuove.count - 1, Int(dove * Double(nuove.count)))].trimmingCharacters(in: CharacterSet(charactersIn: ".,:;?!\"«»")), p = ParolaForte.buona(tua) ? tua : ParolaForte.scegli(f.frase.testo) ?? tua
                 x.atti[a].frasi[i].immagini[k].parola = p
-                note.append("L'immagine \(m.id) ora parte su \"\(p)\".")
+                note.append("\(x.nome(m.id)) ora parte su \"\(p)\".")
             }
         } }
         // una cifra nuova porta con se' la sua scheda

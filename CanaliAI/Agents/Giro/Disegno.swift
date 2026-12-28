@@ -67,7 +67,7 @@ extension Giro {
         guard var s = l.scena, let f = s.frasi.first(where: { $0.id == id }), c.via == .foto else { return nil }
         let nome = s.soggetti.first { $0.value.costruttore == c.chiave }?.key ?? c.chiave, w = f.testo.split(whereSeparator: \.isWhitespace).map(String.init)
         let parola = f.immagini.first?.parola ?? w.first { !ScriptParser.content($0).isEmpty } ?? w.first ?? ""
-        let m = Scena.Immagine(id: "I0", parola: parola, parte: nome + ".insieme", evento: "avvicina", prima: "la foto da lontano", dopo: String(("si vede " + c.dice).prefix(80)), taglio: "frase", vista: .init(piano: "intero", ambiente: "vuoto", lato: "tre_quarti", mossa: "entra"))
+        let m = Scena.Immagine(id: "I0", parola: parola, parte: nome + ".insieme", evento: "avvicina", prima: c.generata ? "la figura da lontano" : "la foto da lontano", dopo: String(("si vede " + c.dice).prefix(80)), taglio: "frase", vista: .init(piano: "intero", ambiente: "vuoto", lato: "tre_quarti", mossa: "entra"))
         s.soggetti[nome] = .init(costruttore: c.chiave, parametri: [:])
         for a in s.atti.indices { for i in s.atti[a].frasi.indices where s.atti[a].frasi[i].id == id {
             s.atti[a].frasi[i].immagini = [m]

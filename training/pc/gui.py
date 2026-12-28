@@ -13,13 +13,53 @@ import report
 from comune import DAL_VIVO, ESAME, HERE, HOME, REGISTRO, RISULTATI, VERSIONE, coda_file, leggi_json
 
 
+class Pagine:
+    """Quando la finestra del programma e' una scheda del browser (manca pywebview): chiusa la scheda il programma si ferma, ma un ricarico non conta.
+    Ogni pagina aperta tiene un filo (GET /gui/vivo); andandosene saluta (POST /gui/ciao). Dopo un saluto si aspetta PRESTO che ne torni una (il
+    ricarico); senza saluto puo' essere il browser che addormenta una scheda dimenticata: si aspetta DOPO."""
+    PRESTO, DOPO, PRIMA = 10, 600, 180
+
+    def __init__(self, ora):
+        self.aperte, self.via, self.salutato, self.vista, self.blocco = 0, ora, False, False, threading.Lock()
+
+    def entra(self):
+        with self.blocco:
+            self.aperte, self.salutato, self.vista = self.aperte + 1, False, True
+
+    def esce(self, ora):
+        with self.blocco:
+            self.aperte, self.via = self.aperte - 1, ora
+            if self.aperte > 0:              # il saluto era di questa: ce n'e' un'altra aperta
+                self.salutato = False
+
+    def ciao(self): self.salutato = True
+
+    def da_chiudere(self, ora):
+        with self.blocco:
+            attesa = self.PRIMA if not self.vista else self.PRESTO if self.salutato else self.DOPO
+            return self.aperte <= 0 and ora - self.via > attesa
+
+
+pagine = Pagine(time.time())
+
+
+def segui_la_pagina(m):
+    """Solo se la finestra e' una scheda del browser (lo dice finestra.py)."""
+    def guarda():
+        while not pagine.da_chiudere(time.time()):
+            time.sleep(1)
+        m.spegni()
+    if os.environ.get("CANALIAI_PAGINA") == "1":
+        threading.Thread(target=guarda, daemon=True).start()
+
+
 def stato(m):
     a = adattatori.attuale()
     noti = adattatori.imparati(a["nome"])
     imp = dati.impostazioni()
     lavora, no = m.lavorando(), m.ostacolo()
     return {
-        "versione": VERSIONE, "iphone": dict(m.telefono, dati_letti=m.dati_letti), "app": m.app,
+        "versione": VERSIONE, "scheda": os.environ.get("CANALIAI_PAGINA") == "1", "iphone": dict(m.telefono, dati_letti=m.dati_letti), "app": m.app,
         "lavoro": dict(m.stato, attivo=lavora, in_coda=[j["tipo"] for j in m.coda], pausa=m.pausa, si_ferma=bool(m.figlio)),
         "addestramento": dict(no or {}, puo=not no, avviso=m.memo.get("avviso")),
         "modello": dict(a["info"], c_e=bool(a["nome"]), precedente=a["precedente"], sul_telefono=not m.da_inviare(), visto=m.sul_telefono is not None),
@@ -123,6 +163,24 @@ def crea_handler(m, porta):
             self.manda(403, {"errore": "host non valido"})
             return False
 
+        def vivo(self):
+            """Resta aperto finche' la pagina c'e'."""
+            self.close_connection = True
+            self.send_response(200)
+            self.send_header("Content-Type", "text/event-stream")
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            pagine.entra()
+            try:
+                while not m.chiusura:
+                    self.wfile.write(b": ci sono\n\n")
+                    self.wfile.flush()
+                    time.sleep(1)
+            except OSError:
+                pass
+            finally:
+                pagine.esce(time.time())
+
         def do_GET(self):
             if not self.fidato():
                 return
@@ -130,7 +188,9 @@ def crea_handler(m, porta):
             q = {k: v[0] for k, v in parse_qs(u.query).items()}
             try:
                 if u.path == "/info":
-                    return self.manda(200, {"programma": "CanaliAI PC", "versione": VERSIONE, "pid": os.getpid()})
+                    return self.manda(200, {"programma": "CanaliAI PC", "versione": VERSIONE, "pid": os.getpid(), "si_chiude": m.chiusura})
+                if u.path == "/gui/vivo":
+                    return self.vivo()
                 if u.path in ("/", "/gui"):
                     return self.manda(200, (HERE / "gui.html").read_bytes(), "text/html")
                 if u.path == "/gui/stato":
@@ -154,6 +214,9 @@ def crea_handler(m, porta):
                 self.close_connection = True
                 return self.manda(403, {"errore": "richiesta non valida"})
             corpo = self.rfile.read(n)
+            if self.path == "/gui/ciao":
+                pagine.ciao()
+                return self.manda(200, {"ok": True})
             if not self.path.startswith("/gui/azione/"):
                 return self.manda(404, {"errore": "non trovato"})
             try:

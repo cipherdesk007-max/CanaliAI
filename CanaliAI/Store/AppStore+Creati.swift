@@ -40,7 +40,41 @@ extension AppStore {
             defer { for u in f { try? FileManager.default.removeItem(at: u) } }
             for d in jpeg { let u = FileManager.default.temporaryDirectory.appendingPathComponent("creato-\(UUID().uuidString).jpg"); f.append(u); try d.write(to: u) }
             return try await MLXEngine.shared.look(images: f, prompt: domanda, maxTokens: tetto)
-        }, ritaglia: { d, b in OcchioVision.ritaglia(d, b) }, log: { [weak self] t in await MainActor.run { self?.log("Scultore", t) } })
+        }, ritaglia: { d, b in OcchioVision.ritaglia(d, b) }, guardaTutte: { viste, serve, ogni in
+            let c = FileManager.default.temporaryDirectory.appendingPathComponent("creati-\(UUID().uuidString)", isDirectory: true)
+            try FileManager.default.createDirectory(at: c, withIntermediateDirectories: true)
+            defer { try? FileManager.default.removeItem(at: c) }
+            @Sendable func sguardo(_ v: FotoCreata.Vista) throws -> Sguardo {
+                .init(immagini: try v.jpeg.map { d in let u = c.appendingPathComponent(UUID().uuidString + ".jpg"); try d.write(to: u); return u }, domanda: v.domanda, tetto: v.tetto)
+            }
+            return try await MLXEngine.shared.guardaInsieme(viste.map(sguardo), serve: serve) { n, seconda, r in try ogni(n, seconda, r).map(sguardo) }
+        }, log: { [weak self] t in await MainActor.run { self?.log("Scultore", t) } })
+    }
+
+    /// Le figure disegnate dall'AI. nil = il disegnatore non e' scaricato, manca chi guarda quello che esce, o il telefono e' caldo: si fa come sempre, con le foto libere.
+    /// Un modello alla volta: quello di testo si libera qui, il Pittore si libera da solo, l'occhio pure, e il profondimetro prende il turno suo.
+    func figuraGenerata(_ chiedi: @escaping Giro.Chiedi) -> FiguraGenerata? {
+        guard Pittore.pronto else { return nil }
+        guard Livelli.dirImmagini != nil else { log("Scultore", "per disegnare le figure serve anche il modello che guarda le immagini: uso le foto libere"); return nil }
+        guard Livelli.calore < .caldo else { log("Scultore", "il telefono e' caldo: niente figure disegnate, uso le foto libere"); return nil }
+        @Sendable func dillo(_ t: String) async { await MainActor.run { [weak self] in self?.log("Scultore", t) } }
+        return FiguraGenerata(chiedi: chiedi, disegna: { testi, seme in
+            await MLXEngine.shared.unload()
+            // turno, calore e uscite dall'app li guarda il Pittore
+            return try await Pittore.shared.disegna(testi, lato: FiguraGenerata.lato, seme: seme) { fatte, tutte in if fatte > 0 { await dillo("figura \(fatte) di \(tutte)") } }
+        }, foto: fotoCreata(), profondita: { await Profondimetro.misura($0) }, log: dillo)
+    }
+
+    /// Le immagini sono scelte, ma qualche frase nomina una cosa che la figura del video non sa mostrare: si disegna. Non ferma mai il video.
+    func disegnaMancanti(_ l: inout Giro.Lavoro, cartella: CartellaGiro, team: AgentTeam) async {
+        guard l.scena != nil, let g = giro(team, creati: l.creati, esclusi: l.esclusi ?? []), !g.frasiDaDisegnare(l).isEmpty, let F = figuraGenerata(g.chiedi) else { return }
+        // un grafico fatto coi numeri di una frase vale piu' di una figura: gli si tiene il posto
+        let numeri = Componenti.buchi(g.frasiDaRiempire(l)).contains { $0.genere.daDati }
+        do {
+            let n = try await g.conFigure(l, F, libreria: libreriaCreati, riservati: numeri ? 1 : 0)
+            if n.scena != l.scena { l = n; try cartella.salva(l) }
+        } catch { if !(error is CancellationError) { log("Scultore", "figure non disegnate: \(error.localizedDescription). Il video si fa con quelle che ho") } }
+        await MLXEngine.shared.unload()
     }
 
     /// Quelli che c'erano piu' quelli nuovi. Vuoto = non ci sono riuscito.
@@ -48,7 +82,8 @@ extension AppStore {
         guard let cat = Self.catalogoGiro, let g = giro(team) else { return (creati, nil) }
         log("Scultore", "vedo se manca un soggetto e lo creo")
         let F = fotoCreata(), libreria = libreriaCreati
-        let C = Creatore(catalogo: cat.senza(esclusi).con(creati), chiedi: g.chiedi, foto: { await F.crea($0, parti: $1) }, libreria: libreria, log: { [weak self] t in await MainActor.run { self?.log("Scultore", t) } })
+        var C = Creatore(catalogo: cat.senza(esclusi).con(creati), chiedi: g.chiedi, foto: { await F.crea($0, parti: $1) }, libreria: libreria, log: { [weak self] t in await MainActor.run { self?.log("Scultore", t) } })
+        if let D = figuraGenerata(g.chiedi) { C.disegna = { cose in try await D.crea(cose.map { .init(cosa: $0) }, domanda: domanda, fonti: fonti, seme: .random(in: 1...999_999)) } }
         let e = try await C.crea(domanda, fonti: fonti)
         for n in e.note { log("Scultore", n) }
         if !e.falliti.isEmpty { log("Scultore", "non sono riuscito a creare: \(e.falliti.joined(separator: ", ")). Il video si fa con quello che ho") }
@@ -58,14 +93,30 @@ extension AppStore {
     /// Un soggetto creato puo' venire irriconoscibile, scolpito o da foto: finita la figura, il modello che guarda le immagini dice che cosa ci vede, senza sapere che cosa doveva essere. Informa, non boccia: decide la persona.
     func guardaCreati(_ id: UUID, _ c: CartellaGiro) async {
         guard var l = c.lavoro, l.creatiVisti != true else { return }
+        let mie = l.creatiUsati.compactMap { s -> (s: SoggettoCreato, f: URL)? in
+            guard s.cosa, s.foto?.propria != true, l.creatiGuardati?[s.chiave] == nil, let f = l.figura(di: s.chiave), c.c_e(f + ".jpg") else { return nil }
+            return (s, c.file(f + ".jpg"))
+        }
+        guard !mie.isEmpty else { return }
+        var visti: [Int: (ok: Bool, nome: String)] = [:], prima: (ok: Bool, nome: String) = (false, "")
+        do {
+            // una apertura del modello per tutte (MLXEngine.guardaInsieme)
+            let fermata = try await MLXEngine.shared.guardaInsieme(mie.map { .init(immagini: [$0.f], domanda: FotoCreata.domandaCieca, tetto: 12) }) { n, inglese, r in
+                let s = mie[n].s
+                if inglese { visti[n] = s.foto?.inglese.map { FotoCreata.inglese(r, $0) } == true ? (true, s.nome) : prima; return nil }
+                let e = FotoCreata.riconosciuto(r, s)
+                // in italiano sbaglia piu' spesso: prima di dare un avviso si chiede anche in inglese
+                guard !e.ok, s.foto?.inglese != nil else { visti[n] = e; return nil }
+                prima = e
+                return .init(immagini: [mie[n].f], domanda: FotoCreata.domandaCiecaInglese, tetto: 12)
+            }
+            if let p = fermata { log("Scultore", "non ho finito di guardare le figure create: \(p)") }
+        } catch { if !(error is CancellationError) { log("Scultore", "non ho potuto guardare le figure create: \(error.localizedDescription)") } }
         var no: [String] = []
-        for s in l.creatiUsati where s.cosa && s.foto?.propria != true && l.creatiGuardati?[s.chiave] == nil {
-            guard let f = l.figura(di: s.chiave), c.c_e(f + ".jpg"), let r = try? await MLXEngine.shared.look(images: [c.file(f + ".jpg")], prompt: FotoCreata.domandaCieca, maxTokens: 12) else { continue }
-            var e = FotoCreata.riconosciuto(r, s)
-            // in italiano sbaglia piu' spesso: prima di dare un avviso si chiede anche in inglese
-            if !e.ok, let nome = s.foto?.inglese, let q = try? await MLXEngine.shared.look(images: [c.file(f + ".jpg")], prompt: FotoCreata.domandaCiecaInglese, maxTokens: 12), FotoCreata.inglese(q, nome) { e = (true, s.nome) }
+        for (n, e) in visti.sorted(by: { $0.key < $1.key }) {
+            let s = mie[n].s
             l.creatiGuardati = (l.creatiGuardati ?? [:]).merging([s.chiave: (e.ok ? "si: " : "no: ") + e.nome.lowercased()]) { $1 }
-            if !e.ok { no.append("\(s.nome) (l'AI ci vede: \(e.nome.lowercased()); prova Rifallo, con un'altra foto libera)") }
+            if !e.ok { no.append("\(s.nome) (l'AI ci vede: \(e.nome.lowercased()); prova Rifallo\(s.generata ? "" : ", con un'altra foto libera"))") }
         }
         try? c.salva(l)
         if !no.isEmpty { SchedeGiro.shared.avviso[id] = "Forse non si riconosce: \(no.joined(separator: ", ")). Oppure usa una foto tua." }
@@ -81,7 +132,8 @@ extension AppStore {
     }
 
     /// "Rifallo" e "Usa una foto": cambia solo il soggetto; le frasi restano, le immagini si riscelgono perche' le parti possono essere altre.
-    func rifaiCreato(_ id: UUID, _ chiave: String, via: SoggettoCreato.Via, mia: Data? = nil) async {
+    /// `disegna`: lo rifa' il disegnatore dell'AI, da capo.
+    func rifaiCreato(_ id: UUID, _ chiave: String, via: SoggettoCreato.Via, mia: Data? = nil, disegna: Bool = false) async {
         guard busy == nil, let c = cartellaGiro(id), var l = c.lavoro, let vecchio = l.creati?[chiave], vecchio.cosa, let cat = Self.catalogoGiro, let g0 = giro(team) else { return }
         busy = "Rifaccio \(vecchio.nome)"; SchedeGiro.shared.lavoro[id] = busy
         func fine(_ avviso: String?) { busy = nil; SchedeGiro.shared.lavoro[id] = nil; SchedeGiro.shared.avviso[id] = avviso }
@@ -89,7 +141,11 @@ extension AppStore {
             if let p = vecchio.foto?.credito?.pagina { l.scartate = Array(Set((l.scartate ?? []) + [p])).sorted() }
             let F = fotoCreata(scartate: Set(l.scartate ?? []))
             var nuovo: SoggettoCreato?
-            if let d = mia { nuovo = await F.propria(vecchio.nome, d, parti: vecchio.parti.map(\.dice)) } else {
+            if let d = mia { nuovo = await F.propria(vecchio.nome, d, parti: vecchio.parti.map(\.dice)) } else if disegna {
+                guard let D = figuraGenerata(g0.chiedi) else { fine("Adesso non posso disegnarlo: serve il disegnatore scaricato e il telefono non caldo. Puoi usare una foto libera o una tua."); return }
+                let sue = l.scena?.frasi.filter { f in f.immagini.contains { l.scena?.soggetti[String($0.parte.prefix { $0 != "." })]?.costruttore == chiave } }.map(\.testo) ?? []
+                nuovo = try await D.crea([.init(cosa: vecchio.nome, frasi: sue)], domanda: l.domanda, fonti: l.fonti.map(\.testo), seme: .random(in: 1...999_999)).values.first
+            } else {
                 let C = Creatore(catalogo: cat, chiedi: g0.chiedi, foto: { await F.crea($0, parti: $1) }, log: { [weak self] t in await MainActor.run { self?.log("Scultore", t) } })
                 nuovo = try await C.crea(l.domanda, cose: [vecchio.nome], fonti: l.fonti.map(\.testo), solo: via, seme: 1).creati.values.first
             }
@@ -99,6 +155,13 @@ extension AppStore {
                 return
             }
             n.parole = Array((vecchio.parole + n.parole.filter { !vecchio.parole.contains($0) }).prefix(8))
+            // una figura messa apposta in una frase sola sparirebbe riscegliendo le immagini: se le parti che si vedono ci sono ancora, cambia solo lei
+            if vecchio.generata || n.generata, let g = giro(team, creati: l.creati, esclusi: l.esclusi ?? []), let x = g.sostituisci(l, chiave, n) {
+                await MLXEngine.shared.unload()
+                fine(nil)
+                await nuovaScena(id, c, x)
+                return
+            }
             l.creati?[chiave] = n; l.creatiVisti = nil; l.creatiGuardati?[chiave] = nil
             // le frasi corrette a mano sulla scheda restano quelle
             if let s = l.scena, let f = l.frasi, s.frasi.count == f.count { for i in f.indices { l.frasi?[i].testo = s.frasi[i].testo } }

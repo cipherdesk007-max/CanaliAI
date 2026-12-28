@@ -192,5 +192,5 @@ func provaCreato() async {
     }
     let dati = try! JSONSerialization.data(withJSONObject: tutti, options: [.sortedKeys]), atteso = K.appendingPathComponent("creati.esempio.json")
     if ProcessInfo.processInfo.environment["RISCRIVI"] != nil { try! dati.write(to: atteso) }
-    ok("la pagina prova gli stessi dati (altrimenti RISCRIVI=1)", (try? Data(contentsOf: atteso)) == dati)
+    ok("la pagina prova gli stessi dati (altrimenti RISCRIVI=1)", (try? JSONSerialization.jsonObject(with: Data(contentsOf: atteso)) as? NSArray) == (try? JSONSerialization.jsonObject(with: dati) as? NSArray))   // i numeri, non le cifre scritte: Mac e Linux le scrivono diverse
 }

@@ -15,6 +15,10 @@ struct SoggettoCreato: Codable, Hashable, Sendable {
         var marchio: Bool? = nil
         /// Il nome inglese: chi guarda le figure lo sa molto meglio in inglese.
         var inglese: String? = nil
+        /// data URL PNG grigia con la stessa cornice della foto, chiaro = vicino. nil = la pagina gonfia la sagoma.
+        var profondita: String? = nil
+        /// Disegnata dall'AI (FiguraGenerata.swift): non e' una foto, quindi niente autore.
+        var generata: Bool? = nil
     }
     enum Via: String, Codable, Sendable { case scultura, foto, schema, disegno }
     var nome: String, dice: String, parole: [String], via: Via
@@ -26,6 +30,9 @@ struct SoggettoCreato: Codable, Hashable, Sendable {
     var disegni: [String: DisegnoVideo]? = nil
     /// Una cosa vera (scolpita o da una foto): si puo' rifare e resta nella libreria. Schemi e disegni no.
     var cosa: Bool { via == .scultura || via == .foto }
+    var generata: Bool { foto?.generata == true }
+    /// Come l'ho fatto, per la scheda e per la chat.
+    var comeFatto: String { via != .foto ? "scolpendolo pezzo per pezzo" : generata ? "con una figura disegnata dall'AI" : foto?.propria == true ? "dalla tua foto" : "da una foto libera" }
 
     static let maxCreati = 3
     /// Il nome nel catalogo di quel video: creato_ape.
@@ -61,7 +68,7 @@ struct SoggettoCreato: Codable, Hashable, Sendable {
         let c = foto?.credito.map { [CreditoPezzo(id: $0.id, titolo: $0.titolo, autore: $0.autore, licenza: $0.licenza, archivio: $0.archivio, pagina: $0.pagina, eventi: [])] }
         let dentro = righe?.contains { $0.dove == "dentro" } == true
         return .init(stato: "pronto", dice: dice, parole: parole, scalaVera: false, parametri: [:], modelli: [:], parti: P, stati: [:], piani: ["intero", "medio", "macro"] + (dentro ? ["sezione"] : []), ambienti: ["vuoto": ["studio_nero", "studio_freddo", "studio_caldo"]],
-                     ancore: ["insieme"] + parti.map(\.id), misure: [:], nonSa: ["persone"], schedaVisiva: .init(semplificato: [via == .foto ? "foto vera con un rilievo aggiunto: di dietro non si vede" : "forma semplificata, creata apposta per questo video"], controllata: nil), crediti: c, spiega: true, unita: "")
+                     ancore: ["insieme"] + parti.map(\.id), misure: [:], nonSa: ["persone"], schedaVisiva: .init(semplificato: [generata ? "disegnata dall'AI, con la profondita' stimata: di dietro non si vede" : via == .foto ? "foto vera con un rilievo aggiunto: di dietro non si vede" : "forma semplificata, creata apposta per questo video"], controllata: nil), crediti: c, spiega: true, unita: "")
     }
 
     /// Le parole con cui una frase lo nomina: il nome, e la voce di Wikipedia quando e' un'altra ("ape" -> "Apis").
@@ -89,6 +96,12 @@ struct SoggettoCreato: Codable, Hashable, Sendable {
 
     private static let nomeParte = "^[a-z][a-z0-9_]{0,39}$"
 
+    /// Le stesse misure di guastiMappa (cs-creato.js): una mappa di un altro formato fermerebbe tutta la scena sulla pagina.
+    static func mappaBuona(_ p: String, _ foto: String) -> Bool {
+        guard p.hasPrefix("data:image/png;base64,"), p.utf8.count <= 1_600_000, let a = LatiImmagine.dati(p), let b = LatiImmagine.dati(foto), min(a.w, a.h, b.w, b.h) >= 16, a.w * a.h <= 5_000_000 else { return false }
+        return abs(Double(a.w) / Double(a.h) * Double(b.h) / Double(b.w) - 1) <= 0.04
+    }
+
     /// Come guastiCreati della pagina: elenchi chiusi e tetti, prima che i dati arrivino al disegno.
     static func guasti(_ creati: [String: SoggettoCreato]?) -> [ErroreScena] {
         var e: [ErroreScena] = []
@@ -110,7 +123,10 @@ struct SoggettoCreato: Codable, Hashable, Sendable {
             case .disegno: for x in DisegnoVideo.guasti(c.disegni, parti: c.parti.map(\.id)) { no(x) }
             case .foto:
                 guard let f = c.foto, f.immagine.hasPrefix("data:image/jpeg;base64,"), f.maschera.hasPrefix("data:image/jpeg;base64,") || f.maschera.hasPrefix("data:image/png;base64,"), f.immagine.utf8.count <= 3_200_000, f.maschera.utf8.count <= 800_000 else { no("foto non valida"); continue }
-                if f.credito == nil, f.propria != true { no("foto senza provenienza") }
+                if f.credito == nil, f.propria != true, f.generata != true { no("foto senza provenienza") }
+                // un disegno dell'AI con un autore o detto "foto tua" direbbe il falso
+                if f.generata == true, f.credito != nil || f.propria == true { no("figura dell'AI con la provenienza di una foto") }
+                if let p = f.profondita, !Self.mappaBuona(p, f.immagine) { no("profondita' non valida") }
                 if (f.zone ?? [:]).values.contains(where: { $0.count != 4 || $0.contains { !(0...1).contains($0) } || $0[2] <= $0[0] || $0[3] <= $0[1] }) { no("zona non valida") }
             }
         }
@@ -142,6 +158,8 @@ struct Creatore: Sendable {
     let chiedi: Giro.Chiedi
     /// La foto libera, gia' scontornata e con le parti trovate; nil = nessuna abbastanza buona. Sul telefono: FotoCreata.swift.
     var foto: @Sendable (_ cosa: String, _ parti: [String]) async -> SoggettoCreato? = { _, _ in nil }
+    /// Le figure disegnate dall'AI, tutte insieme: cosa -> soggetto, senza quelle venute male. nil = qui non si disegna, resta la foto. Sul telefono: FiguraGenerata.swift.
+    var disegna: (@Sendable (_ cose: [String]) async throws -> [String: SoggettoCreato])? = nil
     var libreria: LibreriaCreati? = nil
     var log: @Sendable (String) async -> Void = { _ in }
 
@@ -220,11 +238,24 @@ struct Creatore: Sendable {
             lista.insert(s.flatMap { Self.stessa($0, n) ? $0 : nil } ?? n, at: 0)
         }
         guard !lista.isEmpty else { return out }
-        for cosa in lista where !(riserva.contains(cosa) && !out.creati.isEmpty) {
+        /// false = c'e' gia', o non si crea.
+        func daCreare(_ cosa: String) async throws -> Bool {
             // un pezzo pronto vale sempre piu' di uno creato: insieme nello stesso video vanno d'accordo
-            if cose == nil, !catalogo.adatti(cosa).isEmpty { await log("\(cosa): c'e' gia' nel catalogo"); continue }
-            if cose == nil, let s = libreria?.cerca(cosa) { out.creati[s.chiave] = s; await log("\(cosa): preso dalla tua libreria"); continue }
-            if cose == nil, let no = Self.vietato(try await chiedi("Scultore", Self.genereSystem, Self.generePrompt(cosa), .init(tetto: 4, temperatura: 0.1)), cosa) { await log(no); out.falliti.append(cosa); out.perche = out.perche ?? no; continue }
+            if cose == nil, !catalogo.adatti(cosa).isEmpty { await log("\(cosa): c'e' gia' nel catalogo"); return false }
+            if cose == nil, let s = libreria?.cerca(cosa) { out.creati[s.chiave] = s; await log("\(cosa): preso dalla tua libreria"); return false }
+            if cose == nil, let no = Self.vietato(try await chiedi("Scultore", Self.genereSystem, Self.generePrompt(cosa), .init(tetto: 4, temperatura: 0.1)), cosa) { await log(no); out.falliti.append(cosa); out.perche = out.perche ?? no; return false }
+            return true
+        }
+        // chi disegna tiene in memoria i suoi modelli: prima si sa di tutte le cose se si possono fare, poi si disegnano insieme
+        var viste: [String: Bool] = [:], disegnate: [String: SoggettoCreato] = [:]
+        if let disegna, via == nil {
+            for cosa in lista where !riserva.contains(cosa) { viste[cosa] = try await daCreare(cosa) }
+            let cose = lista.filter { viste[$0] == true }
+            if !cose.isEmpty { disegnate = try await disegna(cose) }
+        }
+        for cosa in lista where !(riserva.contains(cosa) && !out.creati.isEmpty) {
+            if let v = viste[cosa] { if !v { continue } } else { guard try await daCreare(cosa) else { continue } }
+            if let s = disegnate[cosa] { out.creati[s.chiave] = s; await log("\(cosa): creato apposta, disegnato dall'AI"); continue }
             let raw = try await chiedi("Scultore", Scultura.famigliaSystem, Scultura.famigliaPrompt(cosa), .init(tetto: 8, temperatura: 0.1)), f = Scultura.leggiFamiglia(raw)
             let vie: [SoggettoCreato.Via] = via.map { [$0] } ?? Self.daSole
             var fatto: SoggettoCreato?

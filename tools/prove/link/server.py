@@ -3,6 +3,7 @@
 import json, re
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from urllib.parse import urlparse, parse_qs
+import socket; socket.getfqdn = lambda n='': n   # su Mac cercare il nome del computer puo' prendere mezzo minuto
 def vid(t, canale="UCaltro", cn="Canale Altrui", **k):
     v = {"snippet": {"title": t, "description": "", "channelId": canale, "channelTitle": cn, "categoryId": "28", "liveBroadcastContent": "none"},
          "contentDetails": {"duration": "PT12M5S", "hasCustomThumbnail": False}, "statistics": {"viewCount": "1200345", "likeCount": "5000"}, "status": {"privacyStatus": "public"},

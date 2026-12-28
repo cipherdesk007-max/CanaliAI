@@ -85,7 +85,7 @@ struct Officina: Sendable {
             let atto = s.atti.first { $0.immagini.contains { $0.id == m.id } }!, k = CartellaGiro.impronta(try Scena.scrittore.encode(atto), try Scena.scrittore.encode(s.aspetto), try Scena.scrittore.encode(s.soggetti), Data(s.catalogo.utf8))
             if f.impronte[m.id] == k, cartella.c_e(m.id + ".jpg") { continue }
             let r = try await p.ferma(m.id, lato: 540)
-            guard r.ok, let j = r.jpeg.flatMap({ Data(base64Encoded: $0) }), !j.isEmpty else { throw ErroreGiro.nonRiuscito("Il motore 3D non e' riuscito a fare la figura \(m.id).") }
+            guard r.ok, let j = r.jpeg.flatMap({ Data(base64Encoded: $0) }), !j.isEmpty else { throw ErroreGiro.nonRiuscito("Il motore 3D non e' riuscito a fare la figura: \(s.nome(m.id)).") }
             try cartella.scrivi(j, m.id + ".jpg")
             f.impronte[m.id] = k; f.visto[m.id] = nil; f.giudizi?[m.id] = nil
             try cartella.scrivi(f, "conti.json")
@@ -115,8 +115,8 @@ struct Officina: Sendable {
             var f = cartella.figure
             f.difetti = try await p.conti(nil).daMostrare
             try cartella.scrivi(f, "conti.json")
-            if !f.difetti.isEmpty { await log("Conti", f.difetti.map { "\($0.dove): \($0.messaggio)" }.joined(separator: "; ")) }
-            if let e = f.difetti.first(where: { $0.codice == "immagine_nera" }) { throw ErroreGiro.nonRiuscito("L'immagine \(e.dove) esce nera: cambiala sulla scheda.") }
+            if !f.difetti.isEmpty { await log("Conti", f.difetti.map { "\(s.nome($0.dove)): \($0.messaggio)" }.joined(separator: "; ")) }
+            if let e = f.difetti.first(where: { $0.codice == "immagine_nera" }) { throw ErroreGiro.nonRiuscito("\(s.nome(e.dove)): l'immagine esce nera: cambiala sulla scheda.") }
             try cartella.segna(l, k)
             await p.libera()
             return .init(scena: sj, tempi: tj, linea: l)

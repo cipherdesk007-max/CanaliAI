@@ -3,6 +3,9 @@ import Foundation
 extension VideoProject {
     /// Si impara solo da testi controllati sulle fonti e mai bocciati.
     var insegna: Bool { factsChecked == true && voto != -1 }
+    /// Diventa un esempio di addestramento solo con il tuo pollice in su: le visualizzazioni e il silenzio non sono un si'.
+    /// Vale per il testo che avevi davanti: rifatto dopo, serve un altro pollice.
+    var testoApprovato: Bool { insegna && voto == 1 && MemoriaEsempi.approvati[id.uuidString] == MemoriaEsempi.impronta(self) && !shots.isEmpty && !ScriptParser.isTemplateScript(shots.map(\.narration)) }
 }
 
 /// Le parole che spiegano una lezione all'utente (schermata e memoria.md).
@@ -34,8 +37,19 @@ enum MemoriaTesti {
 
 /// Esempi con 👍 dalla chat che diventano addestramento.
 enum MemoriaEsempi {
+    /// Video -> impronta del testo a cui hai messo il pollice in su.
+    static var approvati: [String: String] {
+        get { UserDefaults.standard.dictionary(forKey: "testiApprovati") as? [String: String] ?? [:] }
+        set { UserDefaults.standard.set(newValue, forKey: "testiApprovati") }
+    }
+    static func impronta(_ p: VideoProject) -> String { LibroRegole.idDalTesto(([p.youtubeTitle] + p.shots.map(\.narration)).joined(separator: "\n")) }
     /// La domanda conteneva una pagina web: il testo non e' controllato, non diventa un esempio.
     static func daPagina(_ r: PromptRecord) -> Bool { r.prompt.contains(LinkReader.segno) }
+    /// Dentro c'e' una regola del programmatore, o la sua risposta incollata: non e' roba tua ne' di un modello aperto.
+    static func delProgrammatore(_ testi: [String], _ regole: [String]) -> Bool {
+        let k = regole.map(LibroRegole.chiave).filter { !$0.isEmpty }
+        return testi.contains { t in RispostaAiuto.sembra(t) || !k.isEmpty && { let x = LibroRegole.chiave(t); return k.contains { x.contains($0) } }() }
+    }
 
     /// Stessa frase e stessa risposta = un esempio solo, il piu' recente.
     static func unici(_ e: [(PromptRecord, String)]) -> [(PromptRecord, String)] {
@@ -101,6 +115,7 @@ extension AppStore {
     func vota(_ id: UUID, _ v: Int?) {
         guard let i = projects.firstIndex(where: { $0.id == id }) else { return }
         projects[i].voto = v
+        MemoriaEsempi.approvati[id.uuidString] = v == 1 ? MemoriaEsempi.impronta(projects[i]) : nil
         save()
         curaMemoria(projects[i].channelId)
     }

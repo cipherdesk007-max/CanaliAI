@@ -1,5 +1,6 @@
 import Foundation
 @testable import App
+UserDefaults.standard.removePersistentDomain(forName: ProcessInfo.processInfo.processName)   // su Mac restano le preferenze della prova di prima
 // bash tools/prove/chat/prova.sh   (con SWC = il comando swiftc)
 setvbuf(stdout, nil, _IONBF, 0)
 var male = 0
@@ -112,7 +113,7 @@ await MainActor.run {
     chat.apriConversazione(cucina.id)
     await MLXEngine.shared.imposta(risposta: #"{"reply":"Lo faccio","action":{"name":"crea_short","channel":"AI Spiegata","topic":"La carbonara"}}"#)
     chat.invia("dai, fai uno Short sulla carbonara", store: store)
-    _ = await finche { store.busy?.hasPrefix("Rendering") == true }
+    _ = await finche { store.busy?.hasPrefix("Faccio il video") == true }
     let domanda = await MLXEngine.shared.chiamate.last!
     prova("memoria separata: al modello non arriva l'altra chat", !domanda.contains("terzo") && domanda.contains("conversazione del canale \"Cucina Lampo\""))
     prova("il canale e' quello della chat anche se il modello ne scrive un altro", store.creati == ["Cucina Lampo"])
@@ -123,7 +124,7 @@ await MainActor.run {
     let prima = await MLXEngine.shared.chiamate.count
     chat.invia("a che punto sei?", store: store); chat.invia("pubblica", store: store); chat.invia("come si fa la pasta?", store: store)
     await ms(40)
-    prova("stato risponde subito con la percentuale", testi(cucina.id).contains { $0.contains("Rendering Carbonara (43%)") }, testi(cucina.id))
+    prova("stato risponde subito con la percentuale", testi(cucina.id).contains { $0.contains("Faccio il video: Carbonara (43%)") }, testi(cucina.id))
     let chiamate = await MLXEngine.shared.chiamate.count
     prova("senza caricare il modello; il resto aspetta", chiamate == prima && chat.coda.count == 2 && store.caricati.isEmpty)
     if let i = store.channels.firstIndex(where: { $0.id == cucina.id }) { store.channels[i].youtubeChannelId = "UC1" }
@@ -553,6 +554,7 @@ for t in ["pulisci la cucina: fai un video", "togli tutto", "non pulire niente, 
 await scene()
 await componenti()
 await tutorial()
+await aiuto()
 schedeSwift()
 quadretti()
 if let f = ProcessInfo.processInfo.environment["COPIA_CHAT"] { try? FileManager.default.copyItem(atPath: fileChat.path, toPath: f) }

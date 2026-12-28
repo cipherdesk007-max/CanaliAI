@@ -11,6 +11,7 @@ struct MontaggioView: View {
     @State private var film = Proiettore()          // non osservato: qui non si ridisegna a ogni istante
     @State private var lavoro: Giro.Lavoro?
     @State private var figure = CartellaGiro.Figure()
+    @State private var rilettura: RiletturaMac?
     @State private var cartella: URL?
     @State private var scelta: String?
     @State private var foglio: Foglio?
@@ -63,7 +64,7 @@ struct MontaggioView: View {
 
     private func leggi() {
         let c = store.cartellaGiro(projectId)
-        lavoro = c?.lavoro; figure = c?.figure ?? .init(); cartella = c?.url
+        lavoro = c?.lavoro; figure = c?.figure ?? .init(); cartella = c?.url; rilettura = c?.leggi(RiletturaMac.self, RiletturaMac.file)
         film.carica(store, projectId)
         let ids = lavoro?.scena?.immagini.map(\.id) ?? []
         if scelta.map({ !ids.contains($0) }) ?? true { scelta = ids.first }
@@ -136,6 +137,13 @@ struct MontaggioView: View {
                 }
             }
             if let d = figure.difetti.first(where: { $0.dove == m.id }) { Label(d.messaggio, systemImage: "exclamationmark.triangle").font(.footnote).foregroundStyle(.orange) }
+            ForEach(rilettura?.su(f, m) ?? [], id: \.dove) { r in
+                HStack(alignment: .firstTextBaseline) {
+                    Label("Il Mac, rileggendo: \(r.problema)" + (r.correzione.map { " Propone: \($0)" } ?? ""), systemImage: "desktopcomputer").font(.footnote).foregroundStyle(.orange)
+                    Spacer(minLength: 8)
+                    if let c = r.correzione, r.dove == f.id { Button("Guarda") { foglio = .frase(f.id, c) }.font(.footnote).buttonStyle(.bordered).disabled(store.working) }
+                }
+            }
             HStack(spacing: 8) {
                 tasto("Cambia figura", "photo") { foglio = .figura(m.id) }
                 tasto("Riscrivi frase", "pencil") { foglio = .frase(f.id, f.testo) }
@@ -273,7 +281,7 @@ struct CreatoRiga: View {
     }
 
     @ViewBuilder private var soggetto: some View {
-        Label("\(creato.nome.prefix(1).uppercased() + creato.nome.dropFirst()): creato apposta \(creato.via == .foto ? (creato.foto?.propria == true ? "dalla tua foto" : "da una foto libera") : "scolpendolo pezzo per pezzo")", systemImage: "wand.and.stars").font(.subheadline)
+        Label("\(creato.nome.prefix(1).uppercased() + creato.nome.dropFirst()): \(creato.generata ? "figura disegnata dall'AI" : "creato apposta " + creato.comeFatto)", systemImage: "wand.and.stars").font(.subheadline)
         Text(visto ? "L'hai approvato: e' nella tua libreria, la prossima volta e' pronto." : "Non era fra i soggetti pronti. Guarda le figure: si riconosce? Finche' non dici che va bene, il pilota automatico non pubblica questo video.").font(.footnote).foregroundStyle(.secondary)
         if let g = guardato, !visto { Text("L'AI, guardando la figura, ci vede: \(g.dropFirst(4))").font(.caption).foregroundStyle(g.hasPrefix("si") ? Color.secondary : Color.orange) }
         if creato.foto?.marchio == true, !visto { Text("Nella foto sembra esserci una marca o una scritta: guardala, e se non la vuoi scegli un'altra foto.").font(.caption).foregroundStyle(.orange) }
@@ -281,7 +289,8 @@ struct CreatoRiga: View {
         HStack {
             if !visto { Button("Va bene") { store.approvaCreati(projectId) }.buttonStyle(.borderedProminent) }
             Menu("Rifallo") {
-                Button(creato.via == .foto ? "Con un'altra foto libera" : "Scolpiscilo di nuovo") { Task { await store.rifaiCreato(projectId, creato.chiave, via: creato.via) } }
+                if Pittore.pronto { Button(creato.generata ? "Ridisegnalo con l'AI" : "Disegnalo con l'AI") { Task { await store.rifaiCreato(projectId, creato.chiave, via: .foto, disegna: true) } } }
+                Button(creato.generata ? "Usa una foto libera" : creato.via == .foto ? "Con un'altra foto libera" : "Scolpiscilo di nuovo") { Task { await store.rifaiCreato(projectId, creato.chiave, via: creato.via) } }
                 Button(creato.via == .foto ? "Scolpiscilo (viene semplice, spesso non si riconosce)" : "Usa una foto libera") { Task { await store.rifaiCreato(projectId, creato.chiave, via: creato.via == .foto ? .scultura : .foto) } }
             }.buttonStyle(.bordered)
             PhotosPicker("Usa una foto mia", selection: $mia, matching: .images).buttonStyle(.bordered)

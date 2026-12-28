@@ -14,10 +14,14 @@ giro browser sola CanaliAI/Agents/{BrowserPilot,BrowserCompiti}.swift tools/prov
 giro pausa sola CanaliAI/Agents/{BrowserPilot,BrowserCompiti,BrowserPausa}.swift tools/prove/pausa/main.swift
 giro memoria sola CanaliAI/Agents/Curatore.swift tools/prove/memoria/main.swift
 giro pulizia sola CanaliAI/Store/StorageCleaner.swift tools/prove/pulizia/main.swift
+giro specchio bash tools/prove/specchio/prova.sh
+giro pittore-modello sola CanaliAI/Store/{PittoreModello,StorageCleaner}.swift tools/prove/pittore-modello/main.swift CanaliAI/Store
+giro scultore-modello sola CanaliAI/Store/{PittoreModello,ScultoreModello,StorageCleaner}.swift tools/prove/scultore-modello/main.swift CanaliAI/Resources/Licenze-disegno
+giro scultore-macchie sola CanaliAI/Agents/Scultore3D/{ScultoreMacchie,ScultoreFoto}.swift tools/prove/scultore-macchie/main.swift
 giro adattatori env HOME="$T/prova-adattatori" CFFIXED_USER_HOME="$T/prova-adattatori" bash -c "mkdir -p $T/prova-adattatori; \$SWC CanaliAI/Agents/ModelTier.swift CanaliAI/Agents/AINostra.swift CanaliAI/Store/{StorageCleaner,ModelloIncluso,AdapterStore}.swift tools/prove/adattatori/main.swift -o $T/adattatori && $T/adattatori"
 giro aggiornamento bash tools/prove/aggiornamento/prova.sh
 giro inclusi bash tools/prove/inclusi/prova.sh
-giro primo-piano sola CanaliAI/Store/{PrimoPiano,PermessoGPU}.swift tools/prove/primo-piano/main.swift
+giro primo-piano sola CanaliAI/Store/{PrimoPiano,PermessoGPU,VitaApp}.swift tools/prove/primo-piano/main.swift
 giro finestrella sola CanaliAI/Store/{PrimoPiano,PermessoGPU,FinestrellaLogica}.swift tools/prove/finestrella/main.swift
 giro animatico sola CanaliAI/Render/Animatico.swift tools/prove/animatico/main.swift tools/prove/giro/contratto
 giro insieme bash tools/prove/insieme/prova.sh

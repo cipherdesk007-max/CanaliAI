@@ -42,7 +42,19 @@ struct FotoCreata: Sendable {
     /// Il modello che guarda le immagini.
     var guarda: @Sendable (_ jpeg: [Data], _ prompt: String, _ tetto: Int) async throws -> String
     /// Un pezzo della foto, un po' piu' largo del riquadro.
-    var ritaglia: @Sendable (_ jpeg: Data, _ box: [Double]) async -> Data? = { _, _ in nil }
+    var ritaglia: @Sendable (_ jpeg: Data, _ box: [Double]) -> Data? = { _, _ in nil }
+    /// Una domanda su una o piu' immagini.
+    struct Vista: Sendable { var jpeg: [Data], domanda: String, tetto: Int }
+    typealias Ogni = @Sendable (_ quale: Int, _ seconda: Bool, _ risposta: String) -> Vista?
+    /// Tante domande aprendo il modello che guarda una volta sola (MLXEngine.guardaInsieme): ogni risposta puo' farne nascere una seconda, e `serve` = false la salta. Torna il motivo se si e' fermato prima. nil = una alla volta.
+    var guardaTutte: (@Sendable (_ viste: [Vista], _ serve: @escaping @Sendable (Int) -> Bool, _ ogni: @escaping Ogni) async throws -> String?)? = nil
+    func guardaInsieme(_ viste: [Vista], serve: @escaping @Sendable (Int) -> Bool = { _ in true }, ogni: @escaping Ogni) async throws -> String? {
+        if let g = guardaTutte { return try await g(viste, serve, ogni) }
+        for (n, v) in viste.enumerated() where serve(n) {
+            if let w = ogni(n, false, try await guarda(v.jpeg, v.domanda, v.tetto)) { _ = ogni(n, true, try await guarda(w.jpeg, w.domanda, w.tetto)) }
+        }
+        return nil
+    }
     var log: @Sendable (String) async -> Void = { _ in }
     static let provate = 6, guardate = 3
     /// Organi, malattie, persone, marchi, personaggi, opere e idee: una foto libera non c'e', non si riconosce o non si puo' usare.
@@ -214,16 +226,25 @@ struct FotoCreata: Sendable {
         x.foto?.inglese = sog.inglese.isEmpty ? nil : String(sog.inglese.prefix(80))
         return x
     }
-    private func trovaParti(_ cosa: String, _ s: Scontorno, _ parti: [String]) async -> [(nome: String, box: [Double])] {
-        guard let r = try? await guarda([s.daGuardare], Self.domandaParti(cosa, Array(parti.prefix(4))), 200) else { return [] }
-        let p = Array(Self.leggiParti(r, cosa: cosa, griglia: s.griglia).prefix(4))
-        // un riquadro sbagliato direbbe "addome" indicando una zampa: ogni pezzo si riguarda da solo, e chi non passa resta senza nome
-        var pezzi: [Data] = []
-        for x in p { if let d = await ritaglia(s.daGuardare, x.box) { pezzi.append(d) } }
-        guard !p.isEmpty, pezzi.count == p.count, let c = try? await guarda(pezzi, Self.domandaPezzi(cosa, p.map(\.nome)), 40) else { return [] }
-        let buoni = Self.leggiPezzi(c, p.count)
-        await log("\(cosa): " + p.indices.map { "\(p[$0].nome) \(buoni.contains($0) ? "si" : "no")" }.joined(separator: ", "))
-        return buoni.sorted().map { p[$0] }
+    func trovaParti(_ cosa: String, _ s: Scontorno, _ parti: [String]) async -> [(nome: String, box: [Double])] {
+        let t = PartiTrovate()
+        _ = try? await guardaInsieme([chiedeParti(cosa, s, parti)]) { _, seconda, r in seconda ? t.conferma(r) : pezzi(r, cosa, s, t) }
+        if !t.candidate.isEmpty { await log("\(cosa): \(t.dice)") }
+        return t.buone
+    }
+    func chiedeParti(_ cosa: String, _ s: Scontorno, _ parti: [String]) -> Vista { .init(jpeg: [s.daGuardare], domanda: Self.domandaParti(cosa, Array(parti.prefix(4))), tetto: 200) }
+    /// Un riquadro sbagliato direbbe "addome" indicando una zampa: ogni pezzo si riguarda da solo (e' la seconda domanda), e chi non passa resta senza nome.
+    func pezzi(_ r: String, _ cosa: String, _ s: Scontorno, _ t: PartiTrovate) -> Vista? {
+        t.candidate = Array(Self.leggiParti(r, cosa: cosa, griglia: s.griglia).prefix(4))
+        let d = t.candidate.compactMap { ritaglia(s.daGuardare, $0.box) }
+        return !d.isEmpty && d.count == t.candidate.count ? .init(jpeg: d, domanda: Self.domandaPezzi(cosa, t.candidate.map(\.nome)), tetto: 40) : nil
+    }
+    /// Le parti di una figura mentre si trovano: le tocca una risposta alla volta.
+    final class PartiTrovate: @unchecked Sendable {
+        var candidate: [(nome: String, box: [Double])] = [], buoni = Set<Int>()
+        var buone: [(nome: String, box: [Double])] { buoni.sorted().map { candidate[$0] } }
+        var dice: String { candidate.indices.map { "\(candidate[$0].nome) \(buoni.contains($0) ? "si" : "no")" }.joined(separator: ", ") }
+        func conferma(_ r: String) -> Vista? { buoni = FotoCreata.leggiPezzi(r, candidate.count); return nil }
     }
     /// La foto della persona: vale la sua parola che e' quella cosa.
     func propria(_ cosa: String, _ d: Data, parti: [String] = []) async -> SoggettoCreato? {

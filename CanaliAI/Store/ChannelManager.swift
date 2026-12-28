@@ -63,7 +63,7 @@ extension AppStore {
         switch c.contentMix { case .shorts: longs = 0; case .long: longs = total; case .both: longs = max(1, total / 3) }
         let shorts = total - longs
         let mine = projects.filter { $0.channelId == c.id }
-        let history = mine.map(\.topic) + (c.plan ?? [])
+        let history = c.argomentiFatti(mine) + (c.plan ?? [])
         let perf = mine.compactMap { p in p.views.map { (p.youtubeTitle, $0) } }
         var team = self.team
         team.memory = memory(for: c, projects: mine)

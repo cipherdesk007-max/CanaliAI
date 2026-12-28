@@ -120,7 +120,7 @@ extension ChatStore {
     private func elenco(_ c: Channel?) -> String {
         let l = RulesStore.shared.libro
         func righe(_ k: String?) -> [String] {
-            l.righe(k).map { r in "• \(r.testo)" + (r.attiva ? RegolaLetta.leggi(r.testo).vietata.map { " (non vale: \($0))" } ?? "" : " (spenta)") }
+            l.righe(k).map { r in "• \(r.testo)" + (r.attiva ? RegolaLetta.leggi(r.testo).vietata.map { " (non vale: \($0))" } ?? "" : " (spenta)") + (r.delProgrammatore ? " (dal programmatore)" : "") }
         }
         var out: [String] = []
         if let c {

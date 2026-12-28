@@ -84,6 +84,8 @@ struct Scena: Codable, Hashable, Sendable {
 
     var frasi: [Frase] { atti.flatMap(\.frasi) }
     var immagini: [Immagine] { atti.flatMap(\.immagini) }
+    /// Come la chiama la scheda: "Scena 3", mai il codice "I3". Quello che non e' un'immagine resta com'e'.
+    func nome(_ id: String) -> String { immagini.firstIndex { $0.id == id }.map { "Scena \($0 + 1)" } ?? id }
 
     static let scrittore: JSONEncoder = { let e = JSONEncoder(); e.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]; return e }()
     func json() throws -> Data { try Self.scrittore.encode(self) }

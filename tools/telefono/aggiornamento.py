@@ -2,9 +2,8 @@
 """Sull'iPhone simulato: l'app nuova aperta sopra i dati di una versione vecchia (tools/prove/aggiornamento/semina.py).
 
   aggiornamento.py <telefono> <CanaliAI.app> <cartella uscita> [versione]
-Installa l'app, mette i dati vecchi PRIMA del primo avvio, la apre, aspetta il messaggio "App aggiornata" (la pulizia parte dopo 20 secondi)
-(PUBBLICATI=tieni: l'interruttore che toglie i video gia' su YouTube e' spento; la pulizia di questa versione li toglie lo stesso)
-e controlla: avanzi e chat vecchie spariti, canali e video rimasti, copia di riserva fatta, app ancora aperta. Scrive i passi in esiti.tsv e alla fine toglie l'app:
+Installa l'app, mette i dati vecchi PRIMA del primo avvio, la apre, aspetta il messaggio "App aggiornata" (la ripartenza da zero lo scrive subito, prima che l'app legga i dati)
+e controlla: video, chat, cose imparate e avanzi spariti, canali e accessi rimasti, ripartenza segnata, app ancora aperta. Scrive i passi in esiti.tsv e alla fine toglie l'app:
 le prove dopo cominciano pulite. Esce con 1 se qualcosa non va."""
 import glob, hashlib, json, os, subprocess, sys, time
 
@@ -12,7 +11,7 @@ QUI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(QUI, "..", "prove", "aggiornamento"))
 from semina import BUNDLE, semina  # noqa: E402
 
-D, S = "Documents/", "Library/Application Support/"
+D, S, C = "Documents/", "Library/Application Support/", "Library/Caches/"
 # l'app li riscrive aprendosi: si guarda che ci siano (e canali e video uno per uno), non i byte
 RISCRITTI = (D + "canaliai", D + "Canali/", "Library/Preferences/")
 
@@ -43,40 +42,37 @@ def leggi(casa, p):
 
 
 def controlla(casa, prima, db, chat, atteso):
-    """Quello che non va, in parole. Vuoto = tutto bene."""
+    """La ripartenza da zero (Store/Ripartenza.swift) vista da fuori. Quello che non va, in parole. Vuoto = tutto bene."""
     male, ora = [], foto(casa)
-    restano = [p for p in atteso["avanzi"] if p in ora]
+    # se ne vanno: ogni video e il suo materiale, chat, cose imparate, modelli importati, avanzi
+    vecchie = (D + "Videos/", D + "Giri/", D + "Esempi/", D + "Canali/", D + "Models/", D + "Studio/", D + "canaliai-training", D + "canaliai-abilita", C + "huggingface/")
+    restano = [p for p in prima if p in ora and (p.startswith(vecchie) and ora[p] == prima[p] or p in atteso["avanzi"] and not p.startswith((S + "ModelloBase/", S + "Voce/")))]
     if restano: male.append("cose vecchie rimaste: " + ", ".join(restano[:5]))
-    # la voce scaricata prima resta: nel simulatore quella dentro l'app non si puo' provare, quindi non si toglie
-    dati = [p for p in prima if p not in atteso["avanzi"] and p not in atteso["doppioni"] and p not in atteso["consumati"]
-            and p != D + "Esempi/foto-mare.jpg"]   # la cita solo la chat vecchia, che con l'aggiornamento se ne va: puo' andarsene anche lei
-    # quello che l'app deve consumare aprendosi: proprio questi file, nessun altro, e lasciando traccia
-    fermi = [p for p in atteso["consumati"] if p in ora]
-    if fermi: male.append("non consumati aprendosi: " + ", ".join(fermi[:5]))
-    try: diario = open(os.path.join(casa, D + "canaliai-log.txt"), encoding="utf-8", errors="replace").read()
-    except OSError: diario = ""
-    if S + "ai-al-lavoro.json" in atteso["consumati"] and "si era chiusa mentre il 9B" not in diario: male.append("il segno dell'AI al lavoro e' sparito senza essere letto")
+    # restano: accessi, modelli e voce che questa versione usa, addestramento in uso
+    dati = [p for p in prima if p.startswith((S + "tokens/", "Library/Preferences/")) or p.startswith(S + "ModelloBase/") and p not in atteso["avanzi"] and not p.endswith("model.safetensors") and "config.json" not in p]
     persi = [p for p in dati if p not in ora]
     if persi: male.append("dati persi: " + ", ".join(persi[:5]))
     cambiati = [p for p in dati if p in ora and ora[p] != prima[p] and not p.startswith(RISCRITTI)]
     if cambiati: male.append("dati cambiati: " + ", ".join(cambiati[:5]))
+    try: diario = open(os.path.join(casa, D + "canaliai-log.txt"), encoding="utf-8", errors="replace").read()
+    except OSError: diario = ""
+    if S + "ai-al-lavoro.json" in atteso["consumati"] and "si era chiusa mentre il 9B" not in diario: male.append("il segno dell'AI al lavoro e' sparito senza essere letto")
     nuovo = leggi(casa, D + "canaliai.json") or {}
-    for k, nome in (("channels", "canali"), ("projects", "video")):
-        mancano = {x["id"].upper() for x in db[k]} - {x["id"].upper() for x in nuovo.get(k, [])}
-        if mancano: male.append("%s mancanti: %d" % (nome, len(mancano)))
-    for p in db["projects"]:
-        n = next((x for x in nuovo.get("projects", []) if x["id"].upper() == p["id"].upper()), {})
-        via = D + "Videos/" + (p.get("videoFile") or "") in atteso["consumati"]
-        if n and (n.get("youtubeVideoId") != p.get("youtubeVideoId") or n.get("status") != p["status"]): male.append("video cambiato: " + p["id"])
-        if n and p.get("videoFile") and (n.get("videoFile") is None) != via: male.append("il file del video e l'elenco non vanno d'accordo: " + p["id"])
+    canali = {x["id"].upper(): x for x in nuovo.get("channels", [])}
+    mancano = [c for c in db["channels"] if c["id"].upper() not in canali]
+    if mancano: male.append("canali mancanti: %d" % len(mancano))
+    for c in db["channels"]:
+        n = canali.get(c["id"].upper())
+        if n and any(n.get(k) != c.get(k) for k in ("title", "youtubeChannelId", "niche", "tone")): male.append("canale cambiato: " + c["title"])
+        if n and n.get("lessons"): male.append("cose imparate rimaste: " + c["title"])
+    if nuovo.get("projects"): male.append("video rimasti nell'elenco: %d" % len(nuovo["projects"]))
     testi = [m.get("text") for m in leggi(casa, D + "canaliai-chat.json") or []]
     vecchi = [m for m in chat if m.get("text") in testi]
     if vecchi: male.append("messaggi vecchi rimasti: %d" % len(vecchi))
-    # il messaggio "App aggiornata" e, se c'e' un video finito e mai pubblicato, la domanda su quello
-    if not 1 <= len(testi) <= 2: male.append("in chat devono restare uno o due messaggi, ce ne sono %d: %s" % (len(testi), " | ".join(str(x)[:60] for x in testi)))
-    copie = [os.path.basename(x) for x in glob.glob(os.path.join(casa, S, "Riserva", "*", "canaliai-c*")) if "-chat" in x or "-conversazioni" in x]
-    if copie: male.append("chat vecchie nella copia di riserva: " + ", ".join(copie))
-    if not glob.glob(os.path.join(casa, S, "Riserva", "*", "canaliai.json")): male.append("manca la copia di riserva")
+    if len(testi) != 1: male.append("in chat deve restare un messaggio, ce ne sono %d: %s" % (len(testi), " | ".join(str(x)[:60] for x in testi)))
+    copie = [os.path.basename(x) for x in glob.glob(os.path.join(casa, S, "Riserva", "*", "canaliai.json")) if json.load(open(x)).get("projects")]
+    if copie: male.append("video vecchi nella copia di riserva")
+    if (leggi(casa, S + "ripartenza.json") or {}).get("fase") != "fatta": male.append("la ripartenza non e' segnata come fatta")
     return male
 
 
@@ -126,7 +122,7 @@ def main(tel, app, uscita, versione=None):
         m = controlla(stato["casa"], stato["prima"], stato["db"], stato["chat"], stato["atteso"])
         if any(x in (messaggio() or "") for x in ("Non ho cancellato niente", "Il resto non l'ho toccato")): m.append("l'app si e' fermata: " + messaggio())
         if m: raise RuntimeError("; ".join(m))
-        return "%d canali e %d video al loro posto, %d messaggi e %d cose vecchie tolti" % (len(stato["db"]["channels"]), len(stato["db"]["projects"]), len(stato["chat"]), len(stato["atteso"]["avanzi"]))
+        return "%d canali al loro posto, %d video, %d messaggi e %d avanzi tolti" % (len(stato["db"]["channels"]), len(stato["db"]["projects"]), len(stato["chat"]), len(stato["atteso"]["avanzi"]))
 
     riga("Aggiornamento con i dati vecchi", apri)
     riga("Dati dopo l'aggiornamento", dati)

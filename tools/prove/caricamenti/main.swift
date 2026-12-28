@@ -52,7 +52,7 @@ func ms(_ n: UInt64) async { try? await Task.sleep(nanoseconds: n * 1_000_000) }
     prova("non riuscito: torna pronto e il secondo tentativo va", caduto && Y.caricati == ["Rho"])
 
     // copertine di un video del Mac mentre un caricamento finisce
-    let m = v("Dal Mac"), k = v("Kappa"); s.projects += [m, k]; Y.secondi = 0.3; s.copertineSec = 0.8
+    let m = v("Dal Mac"), k = v("Kappa"); s.projects += [m, k]; Y.secondi = 1.5; s.copertineSec = 2
     let su = Task { await s.upload(k) }; await ms(50)
     let mac = Task { await s.copertineSeMancano(m.id) }
     await ms(100); prova("la scritta resta quella del caricamento", s.busy == "Caricamento su Canale")

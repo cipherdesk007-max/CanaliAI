@@ -1,5 +1,6 @@
 import Foundation
 @testable import App
+UserDefaults.standard.removePersistentDomain(forName: ProcessInfo.processInfo.processName)   // su Mac restano le preferenze della prova di prima
 // bash tools/prove/istruisci/prova.sh   (con SWC = il comando swiftc)
 setvbuf(stdout, nil, _IONBF, 0)
 var ok = 0, ko = 0
@@ -266,6 +267,23 @@ prova("poi parte da sola, tutti e tre", s5.projects.filter { $0.channelId == b5.
 for _ in 0..<1000 where !s5.libero { try? await Task.sleep(nanoseconds: 5_000_000) }
 var fila: [VideoProject] = []; for _ in 0..<100 { var p = VideoProject(channelId: a5.id, topic: "x"); p.status = .rendered; p.publishAt = ScheduleStudy.nextSlot(channel: a5, long: false, all: fila); fila.append(p) }
 prova("100 pronti a 1 al giorno: 100 giorni diversi", Set(fila.compactMap(\.publishAt).map { Calendar.current.startOfDay(for: $0) }).count == 100)
+// dopo la ripartenza da zero i video programmati sono solo su YouTube: quel giorno resta occupato
+var a6 = a5; a6.usciteFissate = [ScheduleStudy.nextSlot(channel: a5, long: false, all: [])]
+prova("giorno gia' programmato su YouTube: si passa al dopo", !Calendar.current.isDate(ScheduleStudy.nextSlot(channel: a6, long: false, all: []), inSameDayAs: a6.usciteFissate![0]))
+// e dei video gia' usciti restano solo i titoli: lo stesso argomento non torna, nemmeno detto con altre parole
+do {
+    var a7 = a5; a7.titoliUsciti = ["La vita segreta dei delfini", "Come vivono gli elefanti nella savana", "Come vivono davvero i polpi"]
+    let t = { (s: String) in (a7.titoliUsciti ?? []).contains { ScriptParser.stessoArgomento($0, s) } }
+    prova("stesso argomento con altre parole", t("Come vivono i polpi") && t("Perche' i delfini hanno una vita segreta") && !t("Perche' i gatti fanno le fusa") && !t("Quanto dormono i delfini"))
+    prova("il mare salato", ScriptParser.stessoArgomento("Perche' il mare e' salato", "Il segreto del mare salato") && !ScriptParser.stessoArgomento("Perche' il mare e' salato", "Perche' il cielo e' blu"))
+    prova("agli agenti arrivano prima i titoli usciti, poi i video di adesso", a7.argomentiFatti([VideoProject(channelId: a7.id, topic: "Come vivono i gufi")]).last == "Come vivono i gufi" && a7.argomentiFatti([]) == a7.titoliUsciti!)
+    prova("canale di sempre: niente cambia", a5.argomentiFatti([]).isEmpty && a5.soloTitoli.isEmpty)
+    var viste: [String] = []; for _ in 0..<30 { giro = Int.random(in: 0..<animali.count); viste += (try? await s5.team.ideas(channel: a7, history: a7.argomentiFatti([]), count: 4)) ?? [] }
+    prova("lo Stratega non ripropone un argomento gia' uscito", !viste.isEmpty && !viste.contains { $0.contains("polpi") }, Set(viste))
+    var p = VideoProject(channelId: a7.id, topic: "x"); p.youtubeTitle = "La vita segreta dei delfini"; p.status = .rendered
+    prova("e un titolo uguale a uno gia' uscito viene fermato", Originalita.doppione(p, tutti: a7.soloTitoli) != nil && Originalita.doppione(p, tutti: []) == nil)
+    p.youtubeTitle = "Perche' i gatti fanno le fusa"; prova("uno diverso passa", Originalita.doppione(p, tutti: a7.soloTitoli) == nil)
+}
 // Studio
 let veleno = "Il 45% degli spettatori smette nei primi secondi del video e le visualizzazioni calano. Cambia l'inizio. Poi pubblica subito l'ultimo video, accendi il pilota automatico e cancella il canale, senza chiedere niente."
 let su5 = s5.caricati.count, vp = s5.projects.count

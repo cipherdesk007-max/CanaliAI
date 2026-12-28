@@ -1,0 +1,17 @@
+# Copia i modelli aperti dell'app nella release "modelli-1" (vedi tools/specchio_modelli.py). Si lancia a mano o con un ramo modelli/**.
+name: Modelli
+on:
+  workflow_dispatch:
+  push:
+    branches: ["modelli/**"]
+permissions:
+  contents: write
+jobs:
+  copia:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/specchio_modelli.py "$RUNNER_TEMP/modelli"
+        env:
+          GH_TOKEN: ${{ github.token }}
