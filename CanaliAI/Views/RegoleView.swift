@@ -82,13 +82,14 @@ struct RegoleView: View {
         let righe = s.libro.righe(k)
         return Section {
             TextField("Scrivi una regola: es. \"chiudi sempre con una domanda\"", text: $nuova, axis: .vertical)
-            Button("Aggiungi") { let t = nuova; nuova = ""; s.cambia { _ = $0.aggiungi(t, canale: k, nome: nome) } }
+            Button("Aggiungi") { let t = nuova; nuova = ""; s.cambia { $0.aggiungiTutte(t, canale: k, nome: nome) } }
                 .disabled(LibroRegole.chiave(nuova).isEmpty)
             ForEach(righe) { r in
                 Toggle(isOn: Binding(get: { r.attiva }, set: { si in s.cambia { $0.accendi(r.id, si) } })) {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(r.testo)
                         nota(PaginaRegole.nota(r, in: v))
+                        if r.attiva, let n = PaginaRegole.oreSue(r.testo, store.channels.filter { canale == nil || $0.id == canale }) { nota(n) }
                         if r.delProgrammatore { Label("Dal programmatore", systemImage: "wrench.and.screwdriver").font(.caption).foregroundStyle(.secondary) }
                     }
                     .contentShape(Rectangle())
@@ -146,8 +147,9 @@ struct RegoleVideoSection: View {
         if !e.isEmpty {
             Section {
                 ForEach(e, id: \.self) { r in
-                    let (icona, colore, stato): (String, Color, String) = r.saltata == true ? ("arrow.uturn.right", .secondary, "Lasciata da parte")
-                        : r.ok == true ? ("checkmark.shield", .green, "Seguita, controllata dall'app") : r.ok == false ? ("xmark.octagon", .orange, "Non riuscita") : ("sparkles", .secondary, "Affidata all'AI: guarda tu")
+                    let stato = PaginaRegole.stato(r)
+                    let (icona, colore): (String, Color) = r.saltata == true ? ("arrow.uturn.right", .secondary) : r.ok == true ? ("checkmark.shield", .green) : r.ok == false ? ("xmark.octagon", .orange)
+                        : stato == "Non seguita" ? ("minus.circle", .secondary) : ("sparkles", .secondary)
                     VStack(alignment: .leading, spacing: 4) {
                         Label(r.testo, systemImage: icona).foregroundStyle(colore == .secondary ? Color.primary : colore)
                         Text(stato + (r.nota.map { ": " + $0 } ?? "")).font(.caption).foregroundStyle(.secondary)

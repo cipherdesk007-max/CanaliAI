@@ -18,16 +18,24 @@ enum Controllo: Hashable {
     case tu, voi
     case musica(Bool), atmosfera(VideoMood)
     case look(VideoLook), senzaLook([VideoLook]), colori(si: [Colore], no: [Colore])
-    case ore(Set<Int>), senzaGiorni(Set<Int>), aSettimana(Int), alGiorno(Int)
+    /// `ore`: una fascia ("dopo le 18"). `orari`: proprio quelli, in minuti dalla mezzanotte ("alle 12:30 e alle 17").
+    case ore(Set<Int>), orari(Set<Int>), senzaGiorni(Set<Int>), aSettimana(Int), alGiorno(Int)
     case lingua(String)
     case chiediPrima
     /// Solo video lunghi (true) o solo Short (false).
     case formato(lunghi: Bool)
+    /// "Alla fine chiedi di iscriversi": la mette l'app, dopo la risposta.
+    case invito
+    /// Quanto va svelta la voce (0,92 = piu' calma).
+    case passo(Double)
+    /// Come si vedono le figure degli Short nuovi: le applica Agents/Giro/FigureVolute.swift.
+    case figure(Figure)
+    enum Figure: String { case intere, spaccato, senzaSchemi, senzaScritte }
 
     /// Due controlli dello stesso genere sulla stessa cosa: ne vale uno solo.
     var genere: String {
         switch self {
-        case .parole, .temi, .nonIniziare, .senzaLook, .senzaGiorni, .numero, .senzaTagShorts, .senzaEmoji, .senzaMaiuscole, .senzaEsclamativi, .chiediPrima: return ""     // si sommano
+        case .parole, .temi, .nonIniziare, .senzaLook, .senzaGiorni, .numero, .senzaTagShorts, .senzaEmoji, .senzaMaiuscole, .senzaEsclamativi, .chiediPrima, .invito, .figure: return ""     // si sommano
         case .frase(_, .dentro), .frase(_, .descrizione), .frase(_, .titolo): return ""
         case .frase(_, let d), .domanda(let d): return d.rawValue
         case .durata(_, _, let l): return "durata" + (l.map { $0 ? "L" : "S" } ?? "")
@@ -41,7 +49,8 @@ enum Controllo: Hashable {
         case .atmosfera: return "atmosfera"
         case .look: return "look"
         case .colori(let si, _): return si.isEmpty ? "" : "colori"
-        case .ore: return "ore"
+        case .ore, .orari: return "ore"
+        case .passo: return "passo"
         case .aSettimana, .alGiorno: return "quanti"
         case .lingua: return "lingua"
         case .formato: return "formato"
@@ -55,6 +64,7 @@ enum Controllo: Hashable {
         case .paroleGancio, .nonIniziare, .frase(_, .inizio), .domanda(.inizio): return .gancio
         case .frase(_, .fine), .domanda(.fine): return .risposta
         case .paroleCartello: return .cartelli
+        case .invito: return .saluti
         case .caratteriTitolo: return .titolo
         case .hashtag: return .hashtag
         case .senzaTagShorts: return .shorts
@@ -128,12 +138,88 @@ struct RegolaLetta: Hashable {
     var vietata: String? = nil
     var temi: Set<RegolaDiSerie.Tema> = []
 
+    /// Le cose che nessun passo sa ancora fare, e dove si scelgono davvero. Si dicono: mai "di solito la segue".
+    struct NonSo: Hashable { var cosa: String, dove: String }
+    var nonSo: [NonSo] = []
+    /// Le fa gia' l'app per ogni video.
+    var gia: String? = nil
+    /// "Video perfetti": non dice che cosa cambiare.
+    var vaga: String? = nil
+
     enum Chi { case app, ai, insieme, nessuno }
     var chi: Chi { vietata != nil ? .nessuno : controlli.isEmpty ? .ai : anchAI ? .insieme : .app }
 
     private static let numeri: [String: Int] = ["un": 1, "uno": 1, "una": 1, "mezzo": 30, "due": 2, "tre": 3, "quattro": 4, "cinque": 5, "sei": 6, "sette": 7, "otto": 8, "nove": 9, "dieci": 10, "undici": 11, "dodici": 12, "tredici": 13,
         "quattordici": 14, "quindici": 15, "sedici": 16, "diciotto": 18, "venti": 20, "venticinque": 25, "trenta": 30, "trentacinque": 35, "quaranta": 40, "quarantacinque": 45, "cinquanta": 50, "sessanta": 60, "settanta": 70, "ottanta": 80, "novanta": 90, "cento": 100]
     private static func n(_ s: String) -> Int? { Int(s) ?? numeri[s.lowercased()] }
+
+    private static let eccezione = #"\b(?:se|quando|qualora|tranne|eccetto|salvo|a meno|possibilmente|preferibilmente|ogni tanto|a volte|qualche volta|di solito|cerca di|prova a|a parte)\b|\b(?:nei|per i|negli|sui|degli) (?:video|short|shorts)(?: lunghi| corti| brevi)? (?:su|sul|sulla|sui|sulle|sugli|di|che|dove)\b"#
+    /// Separa i pezzi senza condizioni da quelli che ne hanno una. Nel dubbio il pezzo e' condizionato: applicarlo sempre sarebbe disobbedire.
+    static func dividi(_ testo: String) -> (libero: String, condizionato: String) {
+        // le virgolette restano intere: dentro non si cerca
+        var pezzi: [(t: String, prima: String)] = [], ora = "", sep = "", dentro = false
+        let l = Array(testo)
+        var i = 0
+        func e(_ i: Int) -> Int? {     // " e se...", " e quando...": comincia una cosa nuova
+            guard l[i] == " ", let m = String(l[i..<min(l.count, i + 12)]).range(of: #"^ (?:e|ma) (?=(?:se|quando|di solito|a volte)\b)"#, options: [.regularExpression, .caseInsensitive]) else { return nil }
+            return String(l[i..<min(l.count, i + 12)]).distance(from: m.lowerBound, to: m.upperBound)
+        }
+        while i < l.count {
+            if "\"\u{201C}\u{201D}«»".contains(l[i]) { dentro.toggle() }
+            let punto = "\n;".contains(l[i]) || ".!".contains(l[i]) && (i + 1 == l.count || l[i + 1].isWhitespace)
+            if !dentro, punto || l[i] == "," && (i + 1 == l.count || !l[i + 1].isNumber) { pezzi.append((ora, sep)); sep = l[i] == "," ? "," : "."; ora = ""; i += 1; continue }
+            if !dentro, let k = e(i) { pezzi.append((ora, sep)); sep = "e"; ora = ""; i += k; continue }
+            ora.append(l[i]); i += 1
+        }
+        pezzi.append((ora, sep))
+        var si: [String] = [], no: [String] = [], frase: [String] = [], legata = false
+        func chiudi() { si += frase; frase = []; legata = false }
+        for p in pezzi {
+            if p.prima == "." { chiudi() }
+            let t = ScriptParser.fold(p.t).trimmingCharacters(in: .whitespaces)
+            guard !t.isEmpty else { continue }
+            if legata { no.append(p.t); continue }
+            guard let m = t.range(of: eccezione, options: .regularExpression) else { frase.append(p.t); continue }
+            no.append(p.t)
+            let testa = m.lowerBound == t.startIndex
+            // "usa colori caldi, quando parli di mare": vale anche per quello che viene prima. Tranne, salvo: per tutta la frase
+            if testa && p.prima == "," || t[m].range(of: #"^(?:tranne|eccetto|salvo|a meno|a parte)"#, options: .regularExpression) != nil { no += frase; frase = [] }
+            // "se parli di animali, usa musica calma": da qui alla fine della frase
+            if testa, t[m].range(of: #"^(?:se|quando|qualora|nei|per i|negli|sui)"#, options: .regularExpression) != nil { legata = true }
+        }
+        chiudi()
+        func u(_ l: [String]) -> String { l.map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }.joined(separator: ". ") }
+        return (u(si), u(no))
+    }
+    /// Quello che riguarda il disegno. Lavora sul testo piegato.
+    private static func disegno(_ t: String, _ out: inout [Controllo]) {
+        func c(_ m: String) -> Bool { t.range(of: m, options: .regularExpression) != nil }
+        func metti(_ f: Controllo.Figure) { if !out.contains(.figure(f)) { out.append(.figure(f)) } }
+        let no = #"\b(?:non|mai|niente|nessun[ao]?|senza|evita|basta|togli|no)\b"#
+        let fig = #"(?:figur[ae]|immagin[ei]|soggett[oi]|oggett[oi]|cos[ae]|animal[ei]|disegn[oi])"#
+        let dentro = c(#"\b(?:spaccat[oaie]|sezion[ei])\b"#) && !c(no + #"[^.;,]{0,25}\b(?:spaccat|sezion)"#) || c(#"\b(?:dentro|l'interno|all'interno|l'intern[oa]|gli interni)\b[^.;]{0,60}\b(?:tagliat|a meta|apert)"#) || c(#"\b(?:tagliat|a meta|apert)\w*[^.;]{0,60}\b(?:dentro|interno)\b"#)
+        if dentro { metti(.spaccato) }
+        if c(fig + #"\b[^.;,]{0,40}\b(?:inter[ei]|intera|intero|complet[ei])\b"#) || c(no + #"[^.;,]{0,30}\b(?:tagliat[eaio]|a meta|mozzat[eaio])\b"#) && c(#"\b"# + fig + #"\b"#) && !dentro { metti(.intere) }
+        if c(no + #"[^.;,]{0,20}\b(?:schem[ai]|cartoni|cartone animato|frecce)\b"#) || c(#"\bsolo (?:cose|figure|immagini) ver[ei]\b"#) { metti(.senzaSchemi) }
+        if c(no + #"(?: mai| piu'?| le| la| metter\w*| mettere| voglio| usare| delle)* (?:scritt[ae]|test[oi]|parole|etichett[ae])\b(?: (?:sullo|a|nello|sopra lo) schermo| sulle (?:figure|immagini)| nel video| nei video)?\s*(?:$|[.;,~])"#) { metti(.senzaScritte) }
+    }
+    /// Quello che nessun passo sa fare, quello che si fa gia', quello che non vuol dire niente di preciso.
+    private static func limiti(_ t: String, _ r: inout RegolaLetta) {
+        func c(_ m: String) -> Bool { t.range(of: m, options: .regularExpression) != nil }
+        if c(#"\bvoc[ei]\b[^.;,]{0,25}\b(?:uomo|donna|maschi\w*|femminil\w*|bambin\w*|ragazz\w*|robot|profond\w*|giovane|anzian\w*)\b"#) { r.nonSo.append(.init(cosa: "scegliere la voce", dove: "Si sceglie in Canali > Voce.")) }
+        if c(#"\b(?:copertin|miniatur)\w*\b[^.;]{0,40}\b(?:facci|volt|viso|espression|sorpres|person|uomo|donna)\w*"#) { r.nonSo.append(.init(cosa: "la faccia in copertina", dove: "La copertina usa le figure del video: una tua foto la metti dalla scheda del video.")) }
+        let g = #"(?:domenic|luned|marted|mercoled|gioved|venerd|sabat|weekend|fine settimana)"#
+        if c(#"\b(?:lunghi|short|shorts|corti)\b[^.;,]{0,30}\bsolo\b[^.;,]{0,15}\b"# + g) || c(#"\bsolo\b[^.;,]{0,15}\b"# + g + #"\w*[^.;,]{0,20}\b(?:lunghi|short|shorts|corti)\b"#) { r.nonSo.append(.init(cosa: "un tipo di video in giorni diversi", dove: "In Canali scegli solo Short, solo lunghi o tutti e due.")) }
+        if c(#"\b(?:realistic\w+|disegnat[eaio]|fotorealistic\w+|cartoni|stile (?:anime|cartone|pixar))\b"#) { r.nonSo.append(.init(cosa: "decidere quanto sembrano vere le figure", dove: "Sono gia' in 3D; una figura che non ti piace la rifai dalla scheda del video.")) }
+        if c(#"\b(?:ogni|tutte le) fras[ei]\b[^.;]{0,30}\b(?:figur|immagin)"#) { r.gia = "ci prova gia' in ogni Short: se per una frase non trova la figura te lo dice nella scheda" }
+        else if c(#"\bfigur\w+[^.;]{0,30}\b(?:muov\w+|moviment\w+|ferm[ae])\b"#) { r.gia = "negli Short nuovi le figure o la camera si muovono gia'" }
+        else if c(#"\b(?:controll|verific)\w*\b[^.;]{0,30}\b(?:figur|immagin|fatti|fonti)"#) { r.gia = "lo fa gia' prima di ogni video, e se ha un dubbio te lo dice nella scheda" }
+        else if c(#"\bpubblic\w*\b[^.;]{0,20}\b(?:quando|dove) c[i']\s*(?:e'|sono) (?:piu'? )?(?:gente|persone|pubblico)|\b(?:orari[oi]?|ore) miglior"#) { r.gia = "sceglie gia' le ore con piu' pubblico" }
+        else if c(#"\b(?:non lasciare|non fermarti|fin\w*)\b[^.;]{0,30}\ba meta\b"#) { r.gia = "uno Short finisce solo quando la spiegazione e' finita" }
+        else if r.nonSo.isEmpty, r.controlli.isEmpty, c(#"\b(?:figur|immagin)\w+[^.;]{0,30}\b(?:3 ?d|tridimensional\w*)\b"#) { r.gia = "le figure degli Short nuovi sono gia' in 3D" }
+        else if c(#"\bdurare\b[^.;]{0,20}\bquanto (?:serve|basta)"#) { r.gia = "senza un numero di secondi il video finisce quando la spiegazione e' finita" }
+        if let m = t.range(of: #"\b(?:perfett[oi]|bellissim[oi]|bell[oi]|miglior[ei]|fatt[oi] bene|di qualita|professional[ei]|super|top)\b"#, options: .regularExpression), t.range(of: #"^\W*(?:(?:fai|voglio|devono|essere|i|dei|solo|sempre|gli|tutti|che|siano|usa|crea|video|short|shorts)\s+)*"# + t[m] + #"\W*$"#, options: .regularExpression) != nil { r.vaga = String(t[m]) }
+    }
 
     private static let cache = Memoria<String, RegolaLetta>()
     static func leggi(_ testo: String) -> RegolaLetta {
@@ -166,11 +252,25 @@ struct RegolaLetta: Hashable {
                 .map { Indicazioni.divieto($0).replacingOccurrences(of: #"^(?:mai |il |lo |la |i |gli |le |l'|di |del |della |dei |degli |delle |dell')+"#, with: "", options: [.regularExpression, .caseInsensitive]) }.map(pulita).filter { !$0.isEmpty }
         }
 
+        func c2(_ dove: String, _ m: String) -> Bool { dove.range(of: m, options: .regularExpression) != nil }
+
+        // "non pubblicare mai se non te lo dico io": ha un "se" ma non e' un'eccezione, e' la conferma. Prima di tutto il resto
+        let esce = #"(?:pubblic|caric|metter|mett[ei]|(?:va|vada|mandar\w*) online)\w*"#, tuo = #"(?:te lo dic|lo dic|dico|dica|chied|conferm|approv|ok\b|permesso|autorizz|(?:l')?ho vist|vedo|veda|guard|controll)\w*[^.;,]*"#
+        if prendi(#"\b(?:non|mai|niente|nulla|nessun\w*)\b(?!(?: \w+)? (?:serve|occorre|bisogn|import|c'e'|chied))[^.;,]{0,40}?\b"# + esce + #"[^.;,]{0,30}\b(?:se non|se prima non|senza|finche'? non|prima (?:che|del|della))\b[^.;,]{0,25}?\b"# + tuo) != nil
+            || prendi(#"\b"# + esce + #"[^.;,]{0,20}\b(?:solo|soltanto|unicamente)\b (?:se|quando|dopo|con)\b[^.;,]{0,25}?\b"# + tuo) != nil { r.controlli.append(.chiediPrima) }
+
         // un'eccezione o una condizione la capisce solo chi legge il video: applicarla sempre sarebbe disobbedire
         let fuori = t.replacingOccurrences(of: #""[^"]*""#, with: "\"\"", options: .regularExpression)
-        if fuori.range(of: #"\b(?:se|quando|qualora|tranne|eccetto|salvo|a meno|possibilmente|preferibilmente|ogni tanto|a volte|qualche volta|di solito|cerca di|prova a|a parte)\b|\b(?:nei|per i|negli|sui|degli) (?:video|short|shorts)(?: lunghi| corti| brevi)? (?:su|sul|sulla|sui|sulle|sugli|di|che|dove)\b"#, options: .regularExpression) != nil {
-            r.anchAI = true
-            r.temi = temiAI(t)
+        if c2(fuori, Self.eccezione) {
+            let (libero, _) = Self.dividi(testo)
+            // "45 secondi, niente musica e se parli di animali...": quello che non dipende dalla condizione vale sempre
+            if !libero.isEmpty, libero.count < testo.count, !c2(ScriptParser.fold(libero), Self.eccezione) { let l = davvero(libero); r.controlli += l.controlli.filter { !r.controlli.contains($0) } }
+            // la figura aperta "quando spieghi cosa c'e' dentro" si apre solo in quelle frasi: la condizione la guarda gia' chi disegna
+            var f: [Controllo] = []; Self.disegno(t, &f)
+            if f.contains(.figure(.spaccato)), !r.controlli.contains(.figure(.spaccato)) { r.controlli.append(.figure(.spaccato)) }
+            Self.limiti(t, &r)
+            r.anchAI = r.controlli != [.figure(.spaccato)]
+            r.temi = Set(r.controlli.compactMap(\.tema)).union(temiAI(t))
             return r
         }
 
@@ -179,7 +279,7 @@ struct RegolaLetta: Hashable {
         let numero = #"(\d{1,4}|"# + numeri.keys.sorted { $0.count > $1.count }.joined(separator: "|") + ")"
 
         // cosa fare prima di pubblicare
-        if prendi(#"(?:\bnon (?:\w+ ){0,3}(?:pubblic|caric|metter)\w*[^.;]{0,40}\bsenza\b[^.;,]*)|(?:\b(?:chied\w+|fammi (?:vedere|leggere)|mostra\w*|avvis\w+|aspett\w+|domanda\w*|voglio (?:vedere|approvare|controllare|leggere)|fatti approvare)\b[^.;,]{0,60}\b(?:prima di (?:ogni )?(?:pubblic|caric|metter|fare|mandar|uscir)\w*(?: online| su youtube| un video| i video)?|il mio (?:ok|si'?|permesso)|(?:la )?mia (?:conferma|approvazione)))|(?:\bprima di (?:pubblic|caric|metter)\w*[^.;]{0,25}\b(?:chied\w+|fammi (?:vedere|leggere)|mostra\w*|aspett\w+|avvis\w+)[^.;,]*)"#) != nil {
+        if prendi(#"(?:\bnon (?:\w+ ){0,3}(?:pubblic|caric|metter)\w*[^.;]{0,40}\bsenza\b[^.;,]*)|(?:\b(?:chied\w+|fammi (?:vedere|leggere)|mostra\w*|avvis\w+|aspett\w+|domanda\w*|voglio (?:veder|approvar|controllar|legger)\w*|fatti approvare)\b[^.;,]{0,60}\b(?:prima di (?:ogni )?(?:pubblic|caric|metter|fare|mandar|uscir)\w*(?: online| su youtube| un video| i video)?|il mio (?:ok|si'?|permesso)|(?:la )?mia (?:conferma|approvazione)))|(?:\bprima di (?:pubblic|caric|metter)\w*[^.;]{0,25}\b(?:chied\w+|fammi (?:vedere|leggere)|mostra\w*|aspett\w+|avvis\w+|voglio (?:veder|approvar|controllar|legger)\w*)[^.;,]*)"#) != nil {
             r.controlli.append(.chiediPrima)
         }
         // frasi fisse
@@ -245,6 +345,7 @@ struct RegolaLetta: Hashable {
             let coda = #"(?: in tutto| ciascuno| l'uno)?"#
             let testa = #"(?:[^.;,~]{0,45}\b(?:video|shorts?|lunghi|dur\w+|lung\w+)\b[^.;,~\d]{0,25}?)?"#
             if let g = prendi(testa + #"\b(?:tra|fra|da|dai|dagli|tra i|fra i)\s+(?:i )?"# + numero + #"(?:\s*(?:secondi|minuti))?\s+(?:e|a|ai|agli|e i)\s+"# + numero + unita + coda), let a = sec(g[1], g[3]), let b = sec(g[2], g[3]), a < b, bene(a), bene(b) { r.controlli.append(.durata(minimo: a, massimo: b, lungo: ambito(b))) }
+            else if let g = prendi(testa + #"\b(?:di |circa |dai )?(\d{1,3})\s*(?:/|-|\bo\b|\ba\b)\s*(\d{1,3})"# + unita + coda), let a = sec(g[1], g[3]), let b = sec(g[2], g[3]), a < b, bene(a), bene(b) { r.controlli.append(.durata(minimo: a, massimo: b, lungo: ambito(b))) }
             else if let g = prendi(testa + massimo + numero + unita + coda), let b = sec(g[1], g[2]), bene(b) { r.controlli.append(.durata(minimo: nil, massimo: b, lungo: ambito(b))) }
             else if let g = prendi(testa + minimo + numero + unita + coda), let a = sec(g[1], g[2]), bene(a) { r.controlli.append(.durata(minimo: a, massimo: nil, lungo: ambito(a))) }
             else if c(#"\b(?:video|shorts?|dur\w+|lunghi)\b"#), let g = prendi(testa + #"\b(?:di|circa|durino|durano|durare|sui|da|dura)?\s*(?:circa |sempre |esattamente |sui )?"# + numero + unita + coda), let a = sec(g[1], g[2]), bene(a) { r.controlli.append(.durata(minimo: a * 8 / 10, massimo: a * 12 / 10, lungo: ambito(a))) }
@@ -258,7 +359,7 @@ struct RegolaLetta: Hashable {
         let quotidiano = #"(?:\b(?:fai|fanne|pubblica|voglio|carica|solo|massimo|sempre|metti|esca|fare)\b\s*(?:solo |massimo |sempre |al massimo )*)?"#
         if let g = prendi(quotidiano + numero + #" (?:video|shorts?|volt[ae]|uscit[ae]|pubblicazion[ei])(?: nuov[oi])? (?:a|alla|per|ogni|in una) settimana\b"#), let k = n(g[1]), k > 0 { r.controlli.append(.aSettimana(k)) }
         else if let g = prendi(quotidiano + numero + #" (?:video|shorts?|volt[ae]|uscit[ae])(?: nuov[oi])? (?:al|per|ogni) giorno\b"#), let k = n(g[1]), k > 0 { r.controlli.append(.alGiorno(k)) }
-        if c(#"\b(?:pubblic|usci|esc|caric|programm|online)\w*"#), !r.controlli.contains(.chiediPrima) {
+        if c(#"\b(?:pubblic|usci|esc|caric|programm|online)\w*|\borari?o?\b"#) || r.controlli.contains(where: { if case .alGiorno = $0 { return true }; if case .aSettimana = $0 { return true }; return false }), !r.controlli.contains(.chiediPrima) {
             let ora = #"(\d{1,2})(?:[:.]\d{2})?"#
             func giorni(_ s: String) -> Set<Int> {
                 let w = ScriptParser.fold(s)
@@ -277,9 +378,13 @@ struct RegolaLetta: Hashable {
             if let g = prendi(#"[^.;~\d]{0,30}\b(?:tra|fra|dalle|tra le|fra le)\s+(?:le )?"# + ora + #"\s+(?:e|alle|a|e le)\s+(?:le )?"# + ora), let a = valida(g[1]), let b = valida(g[2]), a != b { ore = a < b ? Set(a..<b) : Set(a...23).union(0..<b) }
             else if let g = prendi(#"[^.;~\d]{0,30}\b(?:dopo le|dalle|oltre le)\s+"# + ora + #"(?: in poi)?"#), let a = valida(g[1]) { ore = Set(a...23) }
             else if let g = prendi(#"[^.;~\d]{0,30}\b(?:prima delle|entro le)\s+"# + ora), let a = valida(g[1]), a > 0 { ore = Set(0..<a) }
-            else if let g = prendi(#"[^.;~\d]{0,30}\b(?:alle|all'|per le|le)\s*(?:ore )?(\d{1,2}(?:[:.]\d{2})?(?:\s*(?:,|e|o)\s*(?:alle |le )?\d{1,2}(?:[:.]\d{2})?)*)\b"#) {
-                let l = g[1].components(separatedBy: CharacterSet(charactersIn: ", eo")).compactMap { valida($0.components(separatedBy: CharacterSet(charactersIn: ":.")).first ?? "") }
-                if !l.isEmpty { ore = Set(l) }
+            else if let g = prendi(#"[^.;~\d]{0,30}\b(?:alle|all'|per le|le|orari?o?(?: d(?:i|ei) (?:uscita|pubblicazione|video))?\s*:?)\s*(?:ore )?(\d{1,2}(?:[:.]\d{2})?(?:(?:\s*(?:,|/|-|\be\b|\bo\b)\s*(?:e )?(?:alle |le |all')?|\s+(?:alle |le )?)\d{1,2}(?:[:.]\d{2})?)*)\b(?! (?:second|minut|video|short|volt))"#) {
+                let l = g[1].components(separatedBy: CharacterSet(charactersIn: "0123456789:.").inverted).compactMap { x -> Int? in
+                    let p = x.components(separatedBy: CharacterSet(charactersIn: ":.")).filter { !$0.isEmpty }
+                    guard let h = p.first.flatMap(valida), let m = p.count > 1 ? Int(p[1]) : 0, (0..<60).contains(m) else { return nil }
+                    return h * 60 + m
+                }
+                if !l.isEmpty { if nega { ore = Set(l.map { $0 / 60 }) } else { r.controlli.append(.orari(Set(l))) } }
             } else if let g = prendi(#"[^.;~\d]{0,30}\b(?:di |la |al |il |nel )(mattin\w|pomeriggio|sera|notte)\b"#) {
                 switch ScriptParser.fold(g[1]).prefix(3) { case "mat": ore = Set(7...11); case "pom": ore = Set(13...17); case "ser": ore = Set(18...22); default: ore = Set([22, 23, 0, 1]) }
             }
@@ -293,9 +398,13 @@ struct RegolaLetta: Hashable {
         // parole e argomenti vietati
         let genericI = #"(?!(?:troppo|difficil|complicat|ingles|stranier|tecnic|lungh|offensiv|volgar|brutt|ripet|inutil|che|molto|important|sempre|compless|dialett|gergal|vecchi|nuov)\w*)"#
         while let g = prendi(no + #"(?:come )?(?:(?:parol[ae]|termin[ei]|espression[ei]|nom[ei])(?: come)?\s*:?\s+)?"# + #"(?:(?:parol[ae]|termin[ei]|espression[ei]|nom[ei])(?: come)?\s*:?\s+)"# + genericI + #"([^.;:~"]{2,120}?)\s*(?:[.;~]|$)"#) ?? prendi(#"\b(?:evita|vieta|vietat[ei]|non usare|non dire|non scrivere|mai|niente)(?: mai| piu'?| le| la| il| i)*\s+(?:parol[ae]|termin[ei])(?: come)?\s*:?\s+"# + genericI + #"([^.;:~"]{2,120}?)\s*(?:[.;~]|$)"#) { r.controlli.append(.parole(voci(g[1]))) }
-        while let g = prendi(#"\b(?:non|mai|evita(?:re)? di|smetti(?:la)? di|basta|senza)\s+(?:(?:mai|piu'?|voglio|devi|si deve|deve)\s+)*(?:parlar\w*|nomin\w+|cit(?:are|ar|a)\b|menzion\w+|trattar\w*|toccar\w*)(?:\s+(?:mai|piu'?))*\s+(?:di |del |dell'|dello |della |dei |degli |delle |il |lo |la |i |gli |le |l'|temi di |argomenti di )*([^.;:~"]{2,120}?)\s*(?:[.;~]|$)"#) {
+        while let g = prendi(#"\b(?:non|mai|evita(?:re)? di|smetti(?:la)? di|basta|senza)\s+(?:(?:mai|piu'?|voglio|devi|si deve|deve)\s+)*(?:parlar\w*|nomin\w+|cit(?:are|ar|a)\b|menzion\w+|trattar\w*|toccar\w*|(?:fare |fai |voglio )?(?:mai )?(?:dei )?(?:video|short|shorts) su(?:l|llo|lla|ll'|i|gli|lle)?)(?:\s+(?:mai|piu'?))*\s+(?:di |del |dell'|dello |della |dei |degli |delle |il |lo |la |i |gli |le |l'|temi (?:di |come )|argomenti (?:di |come ))*([^.;:~"]{2,120}?)\s*(?:[.;~]|$)"#) {
             let l = voci(g[1]).filter { !ScriptParser.content($0).isEmpty && ScriptParser.content($0).count <= 4 && !["male", "troppo", "cosa", "cose"].contains(ScriptParser.fold($0.components(separatedBy: " ")[0])) }
             if l.isEmpty { r.anchAI = true } else { r.controlli.append(.temi(l)); r.anchAI = true }     // le parole le guarda l'app, i giri di parole l'AI
+        }
+        if let g = prendi(#"\b(?:niente|nessun|evita|no|basta(?: con)?)\s+(?:gli )?(?:argoment[oi]|tem[ai]) (?:di |del |della |sul |sulla |sui |sulle |su |come )*([^.;:~"]{2,120}?)\s*(?:[.;~]|$)"#) {
+            let l = voci(g[1]).filter { !ScriptParser.content($0).isEmpty }
+            if !l.isEmpty { r.controlli.append(.temi(l)) }; r.anchAI = true
         }
         while let g = prendi(#"\b(?:non|mai|evita(?:re)? di|smetti(?:la)? di|basta)\s+(?:(?:mai|piu'?|voglio|devi|si deve)\s+)*(?:dir\w*|usar\w*|scriver\w*)(?:\s+(?:mai|piu'?))*\s+(?!che\b|cos|bugi|parol|fras|musica|tono|volgar|falsi|sempre\b|la\b|le\b|il\b|i\b|gli\b|un\b|una\b|troppo|toni|metafor|esempi|numeri|termini)([\p{L}']+(?:\s*(?:,|e|o)\s*[\p{L}']+)*)\s*(?:[.;~]|$)"#) {
             r.controlli.append(.parole(voci(g[1])))
@@ -309,10 +418,20 @@ struct RegolaLetta: Hashable {
         }
         if prendi(#"\b(?:almeno|sempre|metti|inserisci|usa|cita)\b[^.;,~]{0,20}\bun (?:numero|dato|cifra)(?: vero| preciso| concreto)?\b(?: in ogni video| in tutti i video| per video)?"#) != nil { r.controlli.append(.numero) }
 
+        // la voce, l'invito, le figure
+        if prendi(#"\b(?:parl\w+|voce|leggi|narr\w+|raccont\w+)\b[^.;,~]{0,20}\b(?:lent\w+|piano|con calma|calm[ao]|adagio)\b"#) != nil { r.controlli.append(.passo(0.92)) }
+        else if prendi(#"\b(?:parl\w+|voce|leggi|narr\w+|raccont\w+)\b[^.;,~]{0,20}\b(?:veloc\w+|svelt\w+|rapid\w+)\b"#) != nil, !ScriptParser.fold(testo).contains("non ") { r.controlli.append(.passo(1.1)) }
+        if !c(#"\b(?:non|mai|niente|senza|evita)\b"#), prendi(#"\b(?:chied\w*|invit\w*|ricord\w*|di')\b[^.;,~]{0,40}\b(?:iscriv\w+|iscrizione|seguir\w*|mettere like)\b(?: al canale)?"#) != nil { r.controlli.append(.invito) }
+        let intero = ScriptParser.foldSame(testo.replacingOccurrences(of: "\u{2019}", with: "'"))
+        Self.disegno(intero, &r.controlli)
+        Self.limiti(intero, &r)
+
         r.controlli = r.controlli.filter { if case .parole(let l) = $0 { return !l.isEmpty }; return true }
         let resto = ScriptParser.content(t.replacingOccurrences(of: "~", with: " ")).filter { !Self.vuote.contains($0) }
         if r.controlli.isEmpty || resto.count >= 2 || resto.contains(where: { $0.count > 5 }) { r.anchAI = true }
-        if r.controlli.contains(where: { switch $0 { case .numero, .domanda, .tu, .voi: return true; default: return false } }) { r.anchAI = true }     // l'app se ne accorge, la frase giusta la scrive l'AI
+        if r.controlli.contains(where: { switch $0 { case .numero, .domanda(.inizio), .tu, .voi: return true; default: return false } }) { r.anchAI = true }     // l'app se ne accorge, la frase giusta la scrive l'AI
+        // quello che resta della frase ("non tagliate a meta'") dice la stessa cosa: non c'e' altro da affidare
+        if !r.controlli.isEmpty, r.controlli.allSatisfy({ switch $0 { case .figure, .invito, .passo: return true; case .domanda(.fine): return testo.range(of: #"(?i)domanda(?: finale)? (?:per i|nei|sotto i|a[il]) comment[io]\W*$"#, options: .regularExpression) != nil; default: return false } }) { r.anchAI = false }
         r.temi = Set(r.controlli.compactMap(\.tema)).union(r.anchAI ? temiAI(t) : [])
         return r
     }

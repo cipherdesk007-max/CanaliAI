@@ -58,6 +58,13 @@ extension AppStore {
         return idee.filter(bene) + idee.filter { !bene($0) }
     }
 
+    /// Che cosa si vede davvero nello Short, per dire com'e' andata ogni regola sul disegno.
+    func disegno(_ id: UUID, _ r: RegoleVive) -> RegoleVive.Disegno? {
+        guard let l = cartellaGiro(id)?.lavoro, let s = l.scena else { return nil }
+        let c = r.volute.conta(s)
+        return .init(tinta: s.aspetto.tinta, vicine: c.vicine, tagliate: c.tagliate, dentro: c.dentro, spaccati: c.spaccati, schemi: c.schemi, scritte: c.scritte, passo: l.passo)
+    }
+
     // MARK: scrittura
 
     /// Le fonti di uno Short su una domanda, scelte dall'AI. nil = non e' il caso, o l'AI non c'e': vale la ricerca di prima.
@@ -76,7 +83,7 @@ extension AppStore {
     }
 
     /// Lo Short spiegato, scritto dal giro nuovo. false = qui non si puo' (niente catalogo, altra lingua, soggetto che non sappiamo mostrare): si usa la strada di prima.
-    func scriviGiro(_ p: inout VideoProject, team t: AgentTeam, canale: Channel) async throws -> Bool {
+    func scriviGiro(_ p: inout VideoProject, team t: AgentTeam, canale: Channel, richieste: Indicazioni? = nil) async throws -> Bool {
         var team = t
         guard let fisso = Self.catalogoGiro, canale.language.hasPrefix("it"), WebResearch.enabled, team.engine != nil, giro(team) != nil else { return false }
         let gia = team.memory.fontiScelte      // paragrafi interi scelti dall'AI: si usano cosi' come sono
@@ -120,6 +127,10 @@ extension AppStore {
         // "anche se dura 80 secondi" vale piu' della regola del canale, per questo video
         if let m = quanto?.massimo.map({ max($0, team.memory.circa ?? 0) }) { g.massimo = min(g.massimo, Double(m)); g.secondi = min(g.secondi, Double(m) * 0.7) }
         if let m = quanto?.minimo { g.secondi = min(max(g.secondi, Double(m)), g.massimo) }
+        let mie = RegoleVive.di(canale.id)
+        if let m = quanto?.massimo, team.memory.circa == nil, g.massimo < 90 { g.regole += "\n- Al massimo \(m) secondi: circa \(Int(Double(m) * 2.3)) parole in tutto. Unisci i passi vicini, ma finisci la spiegazione." }
+        mie.collega(&g, seme: p.seed, richieste: richieste)
+        if inizio.passo == nil { inizio.passo = mie.passo }
         do {
             // un soggetto pronto sembrava andare bene e invece non c'entra: si crea quello giusto; se non ci si riesce, lo schema. Si riprende da dove si era
             var l = try await g.scriviComunque(inizio, crea: provato ? nil : { try await self.creaSoggetti(tema, creati: $0, fonti: scelti.map(\.text), team: squadra, esclusi: esclusi).creati },
@@ -135,6 +146,11 @@ extension AppStore {
             }
             await disegnaMancanti(&l, cartella: cartella, team: squadra)      // le cose nominate che la figura non sa mostrare (AppStore+Creati.swift)
             await riempiBuchi(&l, id: p.id, cartella: cartella, team: squadra)      // quello che manca lo scrive nel laboratorio (AppStore+Componenti.swift)
+            // come vuoi le figure: per ultimo, quando ci sono tutte
+            if let s = l.scena, !g.figure.niente {
+                let c = fisso.senza(l.esclusi).con(l.creati), n = Compilatore(c, controllo: ControlloScena(catalogo: c, schemaScena: g.controllo.schemaScena, schemaTempi: g.controllo.schemaTempi)).volute(s, g.figure)
+                if n != s { l.scena = n; try cartella.salva(l); log("Art director", "figure come dicono le tue regole") }
+            }
             applica(l, a: &p)
             return true
         } catch ErroreGiro.nonSo(let s) {
@@ -455,6 +471,12 @@ extension AppStore {
             log("Voce", String(format: "dura %.0f secondi: la rifaccio %@", n.shotDurations.reduce(0, +), x > 1 ? "un po' piu' svelta" : "un po' piu' distesa"))
             n = try await VoiceEngine().buildNarration(q, to: c.file("voce.caf"))
         }
+        // di poco sopra il massimo di una tua regola: la voce un filo piu' svelta, il testo resta intero
+        else if let m = RegoleVive.di(canale.id).durata(lungo: false)?.massimo, case let d = n.shotDurations.reduce(0, +), d > Double(m), d <= Double(m) * 1.1 {
+            q.svelta *= d / Double(m) * 1.01
+            log("Voce", String(format: "dura %.0f secondi, la tua regola dice %d: la rifaccio un filo piu' svelta", d, m))
+            n = try await VoiceEngine().buildNarration(q, to: c.file("voce.caf"))
+        }
         var t = 0.0, frasi: [CartellaGiro.Voce.Frase] = []
         for (i, d) in n.shotDurations.enumerated() {
             let a = t + RuleBook.speechLead, da = t
@@ -607,5 +629,21 @@ extension SapereStore {
         return Dictionary(grouping: v, by: \.url).values.sorted { $0.count > $1.count }.prefix(4).map { g in
             .init(voce: g[0].titolo, url: g[0].url, lingua: g[0].da.lingua ?? "it", capitolo: "", posto: 0, frasi: g.map(\.testo), da: g[0].da)
         }
+    }
+}
+
+/// Le regole dell'utente dentro il giro (Agents/RegoleVive.swift non conosce i suoi tipi).
+extension RegoleVive {
+    var volute: FigureVolute {
+        let f = figure, t = tinteVolute
+        return .init(intere: f.contains(.intere), spaccato: f.contains(.spaccato), senzaSchemi: f.contains(.senzaSchemi), senzaScritte: f.contains(.senzaScritte), tinte: t.si, tinteNo: t.no)
+    }
+    func collega(_ g: inout Giro, seme: Int, richieste: Indicazioni?) {
+        guard !voci.isEmpty else { return }
+        g.figure = volute; g.chiusure = chiusure(seme: seme, dopo: richieste)
+        nonisolated(unsafe) let r = self
+        g.guai = { r.guai($0, richieste: richieste) }
+        g.vietata = { r.nonDire($0, richieste: richieste) }
+        g.aggiusta = { r.aggiusta($0) }
     }
 }

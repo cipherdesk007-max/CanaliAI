@@ -8,3 +8,5 @@ ${SWC:-swiftc} -swift-version 5 -I $APP -L $APP -lApp -lFintoCombine -lFintoSwif
 # i pezzi delle istruzioni da togliere quando una regola dell'app e' spenta devono esserci davvero
 python3 tools/prove/regole/pezzi.py
 CANALIAI_HOME=$O/mac $O/prova "$PWD/tools/prove/regole/mac.py"
+# le stesse regole dentro il giro vero degli Short
+bash tools/prove/regole/giro.sh $O $APP

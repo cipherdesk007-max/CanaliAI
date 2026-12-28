@@ -51,7 +51,7 @@ do {
 }
 
 // MARK: cosa capisce l'app
-for (s, v) in [("Chiudi sempre con una domanda", "domanda fine +AI"), ("Niente musica", "senzaMusica"), ("Short di massimo 30 secondi", "durata -30 short"), ("Massimo 12 parole per frase", "frase 12"),
+for (s, v) in [("Chiudi sempre con una domanda", "domanda fine"), ("Niente musica", "senzaMusica"), ("Short di massimo 30 secondi", "durata -30 short"), ("Massimo 12 parole per frase", "frase 12"),
                ("Non usare mai la parola \"incredibile\"", "parole incredibile"), ("Spiega come a un bambino", "AI"), ("Se parli di animali niente musica", "AI"), ("Niente emoji", "senzaEmoji")] {
     prova("letta: \(s)", descrivi(s) == v, descrivi(s))
 }
@@ -179,5 +179,40 @@ await MainActor.run {
     let d1 = try! Data(contentsOf: file); _ = mac("unisci"); s.unisciColMac(); _ = mac("unisci"); s.unisciColMac()
     prova("a posto: nessuno riscrive piu' il file", try! Data(contentsOf: file) == d1 || { let d2 = try! Data(contentsOf: file); _ = mac("unisci"); s.unisciColMac(); return try! Data(contentsOf: file) == d2 }())
 }
+// MARK: le regole vere dell'utente, una per una: che cosa ne capisce l'app, chi le legge, che cosa ne dice su uno Short finito
+do {
+    let attesi = (try? String(contentsOfFile: "tools/prove/regole/arrivi.txt", encoding: .utf8))?.split(separator: "\n").map(String.init) ?? []
+    prova("regole vere: la tabella c'e'", attesi.count >= 71, attesi.count)
+    for r in attesi { let t = String(r.components(separatedBy: " | ")[0]), a = arrivo(t); prova("regola vera: \(t)", a == r, "\n       atteso \(r)\n       viene  \(a)") }
+}
+// MARK: uscita: ore dettate, minuti, quante al giorno, il canale che ha le sue
+do {
+    func o(_ l: [String]) -> ScheduleStudy.Orari { var b = LibroRegole(); for t in l.reversed() { b.aggiungi(t) }; return RegoleVive(b, canale: nil).orari }
+    prova("ore dettate coi minuti esatti", o(["pubblica alle 12:30 e alle 18"]).minuti == [750, 1080] && o(["3 video al giorno alle 12 alle 17 e alle 21"]) == { var x = ScheduleStudy.Orari(); x.ore = [12, 17, 21]; x.minuti = [720, 1020, 1260]; x.alGiorno = 3; return x }(), o(["3 video al giorno alle 12 alle 17 e alle 21"]))
+    prova("ore vietate: una fascia, non orari precisi", o(["non pubblicare alle 12"]).minuti == nil && o(["non pubblicare alle 12"]).ore?.contains(12) == false)
+    var cal = Calendar(identifier: .gregorian); cal.timeZone = TimeZone(identifier: "Europe/Rome")!
+    var b = LibroRegole(); b.aggiungi("pubblica alle 12:30 e alle 18")
+    let prima = RegoleVive.fonte; RegoleVive.fonte = { RegoleVive(b, canale: $0?.uuidString) }; defer { RegoleVive.fonte = prima }
+    var c = Channel(title: "Prova")
+    prova("l'uscita usa gli orari dettati, minuti compresi", Set(ScheduleStudy.minuti(c, long: false, all: [], calendar: cal)) == [750, 1080], ScheduleStudy.minuti(c, long: false, all: [], calendar: cal))
+    let u = ScheduleStudy.nextSlot(channel: c, long: false, all: [], calendar: cal), hm = cal.dateComponents([.hour, .minute], from: u)
+    prova("e la prossima uscita cade proprio li'", [750, 1080].contains(hm.hour! * 60 + hm.minute!), hm)
+    c.orariUscita = [600]; prova("il canale con le sue ore vince, e la pagina lo dice", ScheduleStudy.minuti(c, long: false, all: [], calendar: cal) == [600] && PaginaRegole.oreSue("pubblica alle 12:30", [c])?.testo.contains("10") == true && PaginaRegole.oreSue("Niente musica", [c]) == nil, PaginaRegole.oreSue("pubblica alle 12:30", [c]) as Any)
+}
+// MARK: argomenti, righe lunghe, chi legge
+do {
+    func v(_ l: [String]) -> RegoleVive { var b = LibroRegole(); for t in l.reversed() { b.aggiungi(t) }; return RegoleVive(b, canale: nil) }
+    let g = v(["non fare mai video su malattie, guerre e morti"])
+    prova("argomento vietato: fermato prima di cominciare, anche al singolare", g.fermaArgomento("Come è finita la guerra fredda") != nil && g.fermaArgomento("Perché il cielo è blu") == nil && g.fermaArgomento("Come nuotano i pesci") == nil)
+    prova("chiedi prima: detto in tutti i modi", ["chiedimi sempre prima di pubblicare", "Non pubblicare mai se non te lo dico io", "mai pubblicare senza chiedermi", "pubblica solo quando ho visto il video", "prima di pubblicare voglio vederlo"].allSatisfy { v([$0]).chiediPrima })
+    prova("chiedi prima: non per altro", !v(["pubblica alle 12"]).chiediPrima && !v(["decidi tutto tu e pubblica da solo"]).chiediPrima)
+    let lungo = (1...30).map { "Regola numero \($0): racconta sempre un esempio di cucina diverso dagli altri" }
+    prova("riquadro lungo: nessuna riga persa", RegoleVive.daAggiungere(lungo.joined(separator: "\n")).count == 30)
+    var l = LibroRegole(); l.aggiungiTutte("Niente musica\nMassimo 60 secondi\nInizia con una domanda")
+    prova("tre righe: tre regole, un solo annulla", l.righe(nil).count == 3 && { var x = l; x.annulla(); return x.righe(nil).isEmpty }(), l.righe(nil).map(\.testo))
+    let tante = v(["Inizia sempre con una domanda", "Niente musica", "pubblica alle 12", "usa colori caldi", "usa esempi di tutti i giorni", "metti 3 hashtag nella descrizione", "finisci sempre con una domanda"])
+    prova("all'autore solo quelle che lo riguardano", tante.per(.autore).dentro.map(\.testo) == ["Inizia sempre con una domanda", "usa esempi di tutti i giorni"], tante.per(.autore).dentro.map(\.testo))
+}
+
 print(male == 0 ? "TUTTO BENE (\(fatte) prove)" : "\(male) prove NON riuscite su \(fatte)")
 exit(male == 0 ? 0 : 1)

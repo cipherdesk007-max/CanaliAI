@@ -39,6 +39,13 @@ struct Giro: Sendable {
     var secondi = 30.0
     /// Il massimo scritto in una regola del canale; se no solo il tetto di sicurezza: uno Short finisce quando ha finito di spiegare.
     var massimo = 96.0
+    /// Le regole che il codice sa controllare: i difetti da dire all'Autore, le frasi da togliere, gli aggiusti da fare senza chiedere. Le collega AppStore+Giro.
+    var guai: @Sendable ([String]) -> [String] = { _ in [] }
+    var vietata: @Sendable (String) -> Bool = { _ in false }
+    var aggiusta: @Sendable (String) -> String = { $0 }
+    /// Domande corte dette dopo la risposta ("E tu, lo sapevi?"): le mette il codice, a testo controllato.
+    var chiusure: [String] = []
+    var figure = FigureVolute()
     /// Le ricette e gli esempi fatti bene (RicetteVideo.swift). Vuoto = i video restano come li fa il compilatore.
     var ricettario = RicettarioVideo()
 
@@ -127,7 +134,7 @@ struct Giro: Sendable {
         l.portaPassata = true
         if l.catena == nil { try await spiegatore(&l); try await salva(l) }
         if l.frasi == nil { try await autore(&l); try await salva(l) }
-        if l.controllate != true { try await controllore(&l); l.controllate = true; try await salva(l) }
+        if l.controllate != true { try await controllore(&l); chiudi(&l); l.controllate = true; try await salva(l) }
     }
 
     // MARK: soggetto
@@ -176,7 +183,10 @@ struct Giro: Sendable {
             let F = Frasi.leggi(raw, fonti: fonti.count), a = Frasi.difetti(F, domanda: domanda, fonti: perIlCodice)
             let b = Frasi.difettiInPiu(F, domanda: domanda, risposta: risposta, ignote: await sconosciute(F.map(\.testo), l), secondi: secondi)
             let c = Frasi.mancano(F, l.spiegazione).map { "la spiegazione non e' finita, manca questo passo: \"\($0.testo)\"" }
-            return (F, (c + a.detti + b.detti, a.cattive.union(b.cattive)))
+            let righe = F.map(\.testo), dura = TempiScena.stima(righe)
+            // solo se un massimo l'ha detto una regola: e la fine non si taglia mai, si dicono le stesse cose in meno frasi
+            let d = massimo < 90 && dura > massimo ? ["troppo lungo: circa \(Int(dura)) secondi, al massimo \(Int(massimo)). Di' le stesse cose in \(max(6, Int(Double(F.count) * massimo / dura))) frasi, unendo i passi vicini: l'ultima da' ancora la risposta"] : []
+            return (F, (c + a.detti + b.detti + d + guai(righe), a.cattive.union(b.cattive)))
         }
         let raw = try await chiedi("Autore", MetodoFrasi.autoreSystem, MetodoFrasi.racconta(domanda, fonti, catena: l.catena ?? "", regole: regole), MetodoFrasi.autore)
         var tentativi = [await leggi(raw, l)]
@@ -191,7 +201,16 @@ struct Giro: Sendable {
         guard let scelte = Frasi.scelta(tentativi) else { throw ErroreGiro.nonRiuscito("Ho scritto il testo due volte, ma le frasi che stanno davvero nelle fonti sono meno di quattro: non riempio con cose inventate. Prova una domanda un po' diversa.") }
         let (F, aggiunte) = Frasi.finita(scelte, l.spiegazione, domanda: domanda, fonti: perIlCodice, secondi: massimo)
         for a in aggiunte { await log("Autore", "mancava un passo della spiegazione, lo metto: \(a)") }
-        l.frasi = F.map { .init(testo: $0.testo, citate: $0.fonti.map { "S\($0)" }) }
+        // quello che una regola vieta non si dice nemmeno al secondo tentativo, se quello che resta spiega ancora
+        let permesse = F.enumerated().filter { !vietata($0.element.testo) }.map { k, r in k > 0 && vietata(F[k - 1].testo) ? Frasi.Riga(testo: Frasi.sciolta(r.testo), fonti: r.fonti) : r }
+        if permesse.count < F.count { await log("Regole", permesse.count >= 4 ? "tolte \(F.count - permesse.count) frasi che una tua regola non vuole" : "una tua regola non vuole alcune frasi, ma senza non si capirebbe: le lascio e lo dico") }
+        l.frasi = (permesse.count >= 4 ? permesse : F).map { .init(testo: aggiusta($0.testo), citate: $0.fonti.map { "S\($0)" }) }
+    }
+
+    /// Dopo la risposta, mai al suo posto. Un testo scritto da te non si tocca.
+    private func chiudi(_ l: inout Lavoro) {
+        guard l.tuo != true, let F = l.frasi, F.count < 25 else { return }
+        for c in chiusure where !F.contains(where: { $0.testo == c }) { l.frasi?.append(.init(testo: c, citate: [])) }
     }
 
     // MARK: elenco

@@ -19,7 +19,7 @@ enum ComandoRegole: Equatable {
         let orig = messaggio.replacingOccurrences(of: "\u{2019}", with: "'").trimmingCharacters(in: .whitespacesAndNewlines)
         guard !orig.isEmpty, orig.count <= 4000, orig.range(of: #"https?://"#, options: .regularExpression) == nil else { return nil }
         let t = ScriptParser.foldSame(orig).replacingOccurrences(of: "\n", with: " ")
-        let testa = #"^(?:(?:ok|okay|si'?|va bene|bene|perfetto|dai|allora|senti|ascolta|ciao|e|poi|ora|scusa|per favore|per piacere)[ ,.!:]+)*"#
+        let testa = #"^(?:(?:ok|okay|si'?|va bene|bene|perfetto|dai(?! del )|allora|senti|ascolta|ciao|e|poi|ora|scusa|per favore|per piacere)[ ,.!:]+)*"#
 
         // guardarle
         if t.count < 90, c(testa + #"(?:(?:che|quali|quante)(?: sono)?(?: le)?(?: tue| mie)? regole\b|(?:mostra(?:mi)?|dimmi|elenca(?:mi)?|fammi (?:vedere|leggere)|leggi(?:mi)?|apri|ricordami)(?: tutte)?(?: le| l'elenco delle)?(?: tue| mie)? regole\b|(?:le )?(?:tue |mie )?regole\s*[?.!]*$|(?:hai|ci sono|esistono) (?:delle |altre )?regole\b|(?:lista|elenco)(?: delle)? regole)"#, t), !c(#"\b(?:youtube|gioco|calcio|scacchi|grammatica|copyright)\b"#, t) { return .elenca }
@@ -78,7 +78,7 @@ enum ComandoRegole: Equatable {
 
         // il testo della regola: senza "da adesso" e senza le cortesie
         var r = orig
-        for m in [#"(?i)[,\s]*\b"# + durevole + #"\b[,:\s]*"#, #"(?i)^(?:(?:ok|okay|si'?|sì|va bene|bene|perfetto|dai|allora|senti|ascolta|ciao|e|poi|ora|scusa|ma)[ ,.!:]+)+"#, #"(?i)[,\s]*\b(?:per favore|per piacere|grazie|mi raccomando|ok)\b[,.!\s]*"#,
+        for m in [#"(?i)[,\s]*\b"# + durevole + #"\b[,:\s]*"#, #"(?i)^(?:(?:ok|okay|si'?|sì|va bene|bene|perfetto|dai(?! del )|allora|senti|ascolta|ciao|e|poi|ora|scusa|ma)[ ,.!:]+)+"#, #"(?i)[,\s]*\b(?:per favore|per piacere|grazie|mi raccomando|ok)\b[,.!\s]*"#,
                   #"(?i)^(?:ricordati|ricorda|tieni a mente|tieni presente|sappi|impara|segnati)(?: sempre)?(?: che| di)?[:,\s]+"#, #"(?i)^(?:voglio|vorrei|preferirei|preferisco|mi piacerebbe) che (?:tu |i video |nei video )?"#] {
             r = r.replacingOccurrences(of: m, with: " ", options: .regularExpression).trimmingCharacters(in: .whitespaces)
         }
@@ -95,7 +95,7 @@ enum ComandoRegole: Equatable {
         guard ScriptParser.words(r).count >= 2 else { return nil }
         let letta = RegolaLetta.leggi(r)
         // un ordine: comincia con un verbo che comanda, un divieto, o dice come devono essere i video
-        let verbo = #"^(?:tu )?(?:non |mai |niente |nessun|senza |evita|smetti|basta |solo |sempre |usa|metti|chiudi|finisci|inizia|comincia|apri|parla|scrivi|di'|di |dai del|spiega|racconta|cita|chiedi|chiedimi|fai|fa'|tieni|rispondi|salut|invita|aggiungi|pubblica|carica|lascia|cerca|scegli|taglia|accorcia|dura|ripeti|traduci|accendi|togli|chiama|mostra|ignora|copia|inventa|compra|insulta|fammi (?:vedere|leggere)|i video|gli short|i titoli|le frasi|la musica|le scritte|il titolo|i copioni|la prima frase|l'ultima frase|la voce|le descrizioni|il tono|(?:un|uno|due|tre|quattro|\d+) (?:video|short)|video|short|frasi|titoli|colori|musica|tono|massimo|almeno|ogni video|tutti i video|in ogni video|in tutti i video|nei video|negli short|quando |se )"#
+        let verbo = #"^(?:tu )?(?:non |mai |niente |nessun|senza |evita|smetti|basta |solo |sempre |usa|metti|chiudi|finisci|inizia|comincia|apri|parla|scrivi|di'|di |dai del|spiega|racconta|cita|chiedi|chiedimi|fai|fa'|tieni|rispondi|salut|invita|aggiungi|pubblica|carica|lascia|cerca|scegli|taglia|accorcia|dura|ripeti|traduci|accendi|togli|chiama|mostra|ignora|copia|inventa|compra|insulta|fammi (?:vedere|leggere)|i video|gli short|i titoli|le frasi|la musica|le scritte|le figure|le immagini|il titolo|i copioni|la prima frase|l'ultima frase|la voce|le descrizioni|il tono|(?:un|uno|due|tre|quattro|\d+) (?:video|short)|video|short|frasi|titoli|colori|musica|tono|massimo|almeno|ogni video|tutti i video|in ogni video|in tutti i video|nei video|negli short|quando |se |alla fine |orari )"#
         // "da adesso voglio piu' ironia", "da adesso titoli piu' corti"
         let desiderio = marcato && c(#"^(?:voglio|vorrei|preferisco|mi serve|mi servono) (?:piu'?|meno|solo|sempre|video|short|titoli|frasi|musica|colori|scene|copioni|un tono|una voce)\b|^(?:piu'?|meno) \w+"#, f)
         let ordine = desiderio || c(verbo, f)
@@ -115,6 +115,8 @@ enum ComandoRegole: Equatable {
         if sempre, f.count <= 200 { return .aggiungi([testo], dove) }
         // "niente musica", "usa colori caldi": si capisce cosa, non per quanto
         if !letta.controlli.isEmpty, ScriptParser.words(r).count <= 14 { return .incerta(testo, dove) }
+        // "non usare parole difficili", "le figure devono essere 3D": un modo di lavorare che capisce solo l'AI. Si chiede, non si ignora
+        if ScriptParser.words(r).count <= 14, c(#"^(?:non usare (?:parole|frasi|termini|espressioni|un (?:tono|linguaggio))|dai del (?:tu|voi)|(?:tutte )?le (?:figure|immagini) devono|(?:il tono|la descrizione) dev|usa (?:esempi|parole|un tono|un linguaggio)\b(?!.*\bpiu))"#, f) || !letta.nonSo.isEmpty && ScriptParser.words(r).count <= 14 { return .incerta(testo, dove) }
         return nil
     }
 

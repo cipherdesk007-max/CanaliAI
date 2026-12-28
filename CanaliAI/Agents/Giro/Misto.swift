@@ -30,7 +30,7 @@ extension Giro {
     /// Lo stesso giro con un altro catalogo: regole, registro e correttore restano.
     func con(_ c: Catalogo) -> Giro {
         var g = Giro(catalogo: c, controllo: ControlloScena(catalogo: c, schemaScena: controllo.schemaScena, schemaTempi: controllo.schemaTempi), chiedi: chiedi, log: log)
-        g.ignote = ignote; g.regole = regole; g.daSolo = daSolo; g.secondi = secondi; g.massimo = massimo; g.ricettario = ricettario
+        g.ignote = ignote; g.regole = regole; g.daSolo = daSolo; g.secondi = secondi; g.massimo = massimo; g.vedere = vedere; g.guai = guai; g.vietata = vietata; g.aggiusta = aggiusta; g.chiusure = chiusure; g.figure = figure; g.ricettario = ricettario
         return g
     }
 
@@ -154,7 +154,7 @@ extension Giro {
 
     /// Dopo le figure: dove la frase dice un'azione e si muoverebbe solo la camera, si vede l'azione. `ripetute`: frasi in cui si rivede l'evento di quella prima, perche' la loro non ne aveva uno.
     func conSchemi(_ l: inout Lavoro, ripetute: Set<String> = []) async throws {
-        guard let s = l.scena, !(daSolo && (l.immaginiSemplici ?? [:]).isEmpty && l.creatiUsati.isEmpty) else { return }
+        guard !figure.senzaSchemi, let s = l.scena, !(daSolo && (l.immaginiSemplici ?? [:]).isEmpty && l.creatiUsati.isEmpty) else { return }
         let pronto = temaPronto(l.domanda, s)
         let senza = Set(l.senzaImmagine ?? []), F = s.frasi
         let posti = F.filter { f in !f.testo.hasSuffix("?") && (ripetute.contains(f.id) || senza.contains(f.id) || !f.immagini.contains { catalogo.spiega(evento: $0.evento) }) }

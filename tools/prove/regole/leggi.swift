@@ -25,6 +25,9 @@ func descrivi(_ s: String) -> String {
         case .senzaLook(let l): "senzaLook " + l.map(\.rawValue).joined(separator: "/")
         case .colori(let a, let b): "colori" + (a.isEmpty ? "" : " " + a.map(\.rawValue).joined(separator: "/")) + (b.isEmpty ? "" : " no " + b.map(\.rawValue).joined(separator: "/"))
         case .ore(let h): "ore " + o(h)
+        case .orari(let m): "orari " + m.sorted().map(PaginaRegole.ora).joined(separator: ",")
+        case .figure(let f): f.rawValue
+        case .passo(let x): "passo \(x)"
         case .senzaGiorni(let g): "senzaGiorni " + o(g)
         case .aSettimana(let n): "aSettimana \(n)"
         case .alGiorno(let n): "alGiorno \(n)"
@@ -46,4 +49,16 @@ func comando(_ s: String) -> String {
     case .riaccendi(let q, let x)?: return "riaccendi " + q + d(x)
     case .cambia(let a, let b)?: return "cambia \(a) -> \(b)"
     }
+}
+
+/// Il punto d'arrivo di una regola: che cosa ne capisce l'app, quali agenti la leggono, com'e' segnata su uno Short nuovo finito, che cosa dice la pagina Regole.
+func arrivo(_ s: String) -> String {
+    var l = LibroRegole(); l.aggiungi(s); let v = RegoleVive(l, canale: nil)
+    var p = VideoProject(channelId: UUID(), topic: "Perché il cielo è blu?"); p.kind = .short; p.giro = true; p.youtubeTitle = "Perché il cielo è blu?"; p.tags = ["cielo", "luce", "aria", "sole", "colori"]
+    p.shots = ["Perché il cielo è blu?", "La luce del sole contiene tutti i colori.", "Le molecole dell'aria deviano di più il blu.", "Così il blu arriva da ogni parte.", "Ecco perché vedi il cielo blu."].map { Shot(style: .reveal, narration: $0, duration: 9) }
+    p.shots += v.chiusure(seme: 7).map { Shot(style: .reveal, narration: $0, duration: 2) }
+    p.setLook(.neon, variant: 0, brand: nil); v.segni(&p)
+    let t = v.tinteVolute, e = v.esiti(p, disegno: .init(tinta: t.si.first ?? "ciano", passo: v.passo)).first
+    let chi = RegoleVive.Ruolo.allCases.filter { !v.per($0).dentro.isEmpty }.map(\.rawValue).joined(separator: ",")
+    return [s, descrivi(s), chi.isEmpty ? "nessuno" : chi, e.map { PaginaRegole.stato($0) + ($0.nota.map { ": " + $0 } ?? "") } ?? "non riguarda uno Short", PaginaRegole.chi(s).testo].joined(separator: " | ")
 }

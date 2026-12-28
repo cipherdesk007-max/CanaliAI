@@ -398,7 +398,7 @@ final class AppStore: ObservableObject {
                 // l'idea in piu' di ieri, se va ancora bene; se no quattro in una volta, le altre restano per i prossimi video
                 let chiave = ScorteIdee.chiave(channel, lungo: long, lezioni: team.memory.lessonsBlock(.strategia)), storia = history + argomentiNo
                 if let pronta = scorteIdee.prendi(chiave, storia: storia) { chosen = pronta; log("Stratega", "uso un'idea gia' pensata: \(pronta)") } else {
-                    let idee = Self.primaMostrabili(try await team.ideas(channel: channel, history: storia, count: AgentTeam.scortaIdee, performance: performance, long: long), lungo: long)
+                    let idee = Self.primaMostrabili(try await team.ideas(channel: channel, history: storia, count: AgentTeam.scortaIdee, performance: performance, long: long).filter { RegoleVive.di(channel.id).fermaArgomento($0) == nil }, lungo: long)
                     scorteIdee.metti(Array(idee.dropFirst()), chiave)
                     chosen = idee.first ?? channel.niche
                 }
@@ -414,6 +414,12 @@ final class AppStore: ObservableObject {
         // un argomento dell'elenco dei no, o di un interruttore spento, si salta: anche se l'ha scelto lo Stratega
         if let no = NoVero.trova(chosen)?.risposta() ?? Permessi.ora.ferma(chosen).map(Permessi.spento) {
             createFailure = no; provaAltroArgomento = true; argomentiNo.append(chosen); log("Agenti", no)
+            return nil
+        }
+        // l'argomento non l'hai detto tu adesso: una tua regola lo puo' fermare
+        if (topic ?? "").isEmpty, let r = RegoleVive.di(channel.id).fermaArgomento(chosen) {
+            let no = "\"\(chosen)\" non va d'accordo con la tua regola \"\(r)\": ne cerco un altro."
+            createFailure = no; provaAltroArgomento = true; argomentiNo.append(chosen); log("Regole", no)
             return nil
         }
         let abilita = ImparaStore.shared.perVideo(chosen), guida = guida + AbilitaAlLavoro.guida(abilita)   // cosa ha imparato
@@ -516,7 +522,7 @@ final class AppStore: ObservableObject {
                 p.shots += shots
                 previous = lines.last
             }
-        } else if !(chat.corrente?.azione?.name.hasPrefix("crea_") == true && MediaScena.shared.haPronti), guida.isEmpty, richieste?.alGiroNuovo ?? true, RegoleVive.di(channel.id).alGiroNuovo, channel.contentMix != .shorts || channel.format == .vertical, try await scriviGiro(&p, team: team, canale: channel) {
+        } else if !(chat.corrente?.azione?.name.hasPrefix("crea_") == true && MediaScena.shared.haPronti), guida.isEmpty, richieste?.alGiroNuovo ?? true, RegoleVive.di(channel.id).alGiroNuovo, channel.contentMix != .shorts || channel.format == .vertical, try await scriviGiro(&p, team: team, canale: channel, richieste: richieste) {
             // Short spiegato: frasi, immagini e scena insieme (AppStore+Giro.swift). Con foto tue o scelte nel browser no: la scena spiegata non le sa mostrare
         } else {
             var script = try await team.screenwriter(topic: chosen, channel: channel)
@@ -586,7 +592,7 @@ final class AppStore: ObservableObject {
         let fatti = team.memory.library, testo = p.shots.map(\.narration), sicuro = p.factsChecked == true, altro = [channel.title, channel.niche, extraResearch].joined(separator: " ")
         await ImparaStore.shared.applica(abilita, a: &p, engine: engine) { !sicuro || Grounding.trusted([$0] + testo, facts: fatti, topic: chosen, extra: altro) }
         if p.giro != true { richieste?.applica(&p) }   // quello che hai chiesto per questo video vince su quello che ha imparato
-        segnaRegole(&p, regole, richieste: richieste, ai: giudizio)     // per ultime: le tue regole vincono anche sulle abilita'
+        segnaRegole(&p, regole, richieste: richieste, ai: giudizio, disegno: p.giro == true ? disegno(p.id, regole) : nil)     // per ultime: le tue regole vincono anche sulle abilita'
         await traduci(&p, team: team, canale: self.channel(channel.id) ?? channel)
         p.prompts = await collector.all()
         guard self.channel(channel.id) != nil else {      // tolto mentre si scriveva: niente video senza canale

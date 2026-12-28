@@ -12,6 +12,9 @@ enum ScheduleStudy {
     struct Orari: Equatable {
         /// nil = tutte.
         var ore: Set<Int>? = nil
+        /// Gli orari precisi ("12:30 e 17"), in minuti dalla mezzanotte; nil = solo una fascia, o niente.
+        var minuti: [Int]? = nil
+        var alGiorno: Int? = nil
         /// Come in Calendar: 1 = domenica.
         var giorniNo: Set<Int> = []
         var aSettimana: Int? = nil
@@ -63,7 +66,7 @@ enum ScheduleStudy {
 
     /// Gli orari di questo canale: quelli che ha scelto l'utente, se no quelli dello studio e delle regole. Tutti passano di qui.
     static func minuti(_ c: Channel, long: Bool, all: [VideoProject], calendar: Calendar = .current) -> [Int] {
-        let s = studiate(c, long: long, all: all, calendar: calendar), t = tue(c.orariUscita, s)
+        let s = studiate(c, long: long, all: all, calendar: calendar), t = tue((c.orariUscita ?? []).isEmpty ? voluti(c.id).minuti : c.orariUscita, s)
         return t.isEmpty ? s.map { $0 * 60 } : t
     }
     static func ore(_ c: Channel, long: Bool, all: [VideoProject], calendar: Calendar = .current) -> [Int] {
@@ -87,7 +90,7 @@ enum ScheduleStudy {
         let regole = voluti(channel.id), orari = uscite(channel, long: long, all: all, calendar: calendar)
         let taken = all.compactMap { $0.status == .uploaded || $0.status == .rendered || $0.status == .draft || $0.status == .uploading ? $0.publishAt : nil }
             .filter { $0 > now }
-        let perDay = max(1, channel.videosPerDay)
+        let perDay = max(1, regole.alGiorno ?? channel.videosPerDay)
         let offset = channel.id.uuidString.unicodeScalars.reduce(0) { $0 + Int($1.value) } % 4 * 10   // ogni canale ha i suoi minuti (0, 10, 20, 30), sempre uguali
         // tanti video pronti e pochi al giorno: la fila puo' durare anni, mai ammucchiarli su domani
         let date = mine.compactMap(\.publishAt) + (channel.usciteFissate ?? []).filter { $0 > now }, giorni = Dictionary(grouping: date) { calendar.startOfDay(for: $0) }
@@ -115,13 +118,19 @@ enum ScheduleStudy {
     /// Gli orari da provare, in ordine: prima quelli scelti da te, poi i migliori. Con piu' di 2 video al giorno le uscite si spargono
     /// fra le 8 e le 23 (o nelle ore delle tue regole), cosi' il numero che hai scelto ci sta davvero e non escono mai attaccati.
     static func uscite(_ c: Channel, long: Bool, all: [VideoProject], calendar: Calendar = .current) -> (minuti: [(minuto: Int, tua: Bool)], distanza: TimeInterval) {
-        let ore = studiate(c, long: long, all: all, calendar: calendar), n = max(1, c.videosPerDay)
-        let scelti = tue(c.orariUscita, ore).map { (minuto: $0, tua: true) }
+        let ore = studiate(c, long: long, all: all, calendar: calendar), v = voluti(c.id), n = max(1, v.alGiorno ?? c.videosPerDay)
+        // le ore scelte nella pagina del canale, se no quelle precise di una regola
+        let scelti = tue((c.orariUscita ?? []).isEmpty ? v.minuti : c.orariUscita, ore).map { (minuto: $0, tua: true) }
+        // "12, 17 e 21" con due video al giorno: ben distribuite, non le due piu' vicine
+        if (c.orariUscita ?? []).isEmpty, n > 1, scelti.count > n {
+            let mie = scelti.map(\.minuto).sorted(), k = Set((0..<n).map { Int((Double($0 * (mie.count - 1)) / Double(n - 1)).rounded()) })
+            return ((mie.indices.filter(k.contains) + mie.indices.filter { !k.contains($0) }).map { (minuto: mie[$0], tua: true) }, 30 * 60)
+        }
         if scelti.count >= n { return (scelti, 30 * 60) }
         guard n > 2 || !scelti.isEmpty else { return (ore.prefix(6).map { (minuto: $0 * 60, tua: false) }, 3 * 3600) }
         let passo = max(10, min(180, 14 * 60 / max(1, n)))
         let salto = scelti.isEmpty ? passo : max(10, passo / 2)
-        let solo = voluti(c.id).ore
+        let solo = v.ore
         func posto(_ m: Int) -> Int { ore.firstIndex(of: m / 60) ?? ore.count }
         let griglia = (solo == nil ? Array(stride(from: 8 * 60, to: 22 * 60 + 30, by: salto)) : Array(stride(from: 0, to: 1440, by: salto)).filter { solo!.contains($0 / 60) })
             .sorted { a, b in posto(a) == posto(b) ? a < b : posto(a) < posto(b) }

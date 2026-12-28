@@ -1,0 +1,81 @@
+I video devono durare al massimo 60 secondi | durata -60 short | copione,critico | Seguita, controllata dall'app | La controlla l'app
+fai gli short da un minuto circa | durata 48-72 short | copione,critico | Non riuscita: dura circa 16 secondi, il minimo e' 48 | La controlla l'app
+il tono deve essere simpatico ma serio come un amico che ti spiega | AI | strategia,autore,copione,critico,testi | Affidata all'AI: guarda tu | Affidata all'AI: di solito la segue, non e' garantito
+inizia sempre con una domanda | domanda inizio +AI | autore,copione,critico | Affidata all'AI: guarda tu | L'app fa: domanda all'inizio. Il resto e' affidato all'AI
+non usare parole difficili | AI | strategia,autore,copione,critico | Affidata all'AI: guarda tu | Affidata all'AI: di solito la segue, non e' garantito
+le figure devono essere sempre 3D realistiche mai disegnate | AI | nessuno | Non seguita: non so ancora: decidere quanto sembrano vere le figure | Questa non la so ancora fare: decidere quanto sembrano vere le figure. L'ho scritta ma non cambia i video. Sono gia' in 3D; una figura che non ti piace la rifai dalla scheda del video.
+le figure si devono vedere intere non tagliate a metà | intere | nessuno | Seguita, controllata dall'app | La controlla l'app
+quando spieghi cosa c'è dentro fai vedere la figura tagliata a metà | spaccato | nessuno | Seguita, controllata dall'app: qui non si parla di che cosa c'e' dentro | La controlla l'app
+niente scritte sullo schermo | senzaScritte | nessuno | Seguita, controllata dall'app: sulle figure niente; i sottotitoli restano | La controlla l'app
+usa colori vivi e luminosi | colori chiari | nessuno | Non seguita: non applicata: negli Short nuovi il fondo e' scuro e i colori delle cose sono quelli veri | Vale per i video lunghi. Short nuovi: non applicata: negli Short nuovi il fondo e' scuro e i colori delle cose sono quelli veri
+niente musica | senzaMusica | nessuno | Seguita, controllata dall'app | La controlla l'app
+metti sempre una musica calma sotto | atmosfera calm | nessuno | Seguita, controllata dall'app | La controlla l'app
+i titoli devono essere corti massimo 50 caratteri | titolo 50 | testi | Seguita, controllata dall'app | La controlla l'app
+non mettere hashtag | hashtag 0 | testi | Seguita, controllata dall'app | La controlla l'app
+metti 3 hashtag nella descrizione | hashtag 3 | testi | Seguita, controllata dall'app | La controlla l'app
+pubblica alle 12, alle 17 e alle 21 | orari 12:00,17:00,21:00 | nessuno | Seguita, controllata dall'app | La controlla l'app
+fai 3 video al giorno | alGiorno 3 | nessuno | Seguita, controllata dall'app | La controlla l'app
+chiedimi sempre prima di pubblicare | chiediPrima | nessuno | Seguita, controllata dall'app | La controlla l'app
+non parlare mai di politica e religione | temi politica/religione +AI | strategia,autore,copione,ritocco,critico,testi | Affidata all'AI: guarda tu | L'app fa: niente politica, religione. Il resto e' affidato all'AI
+controlla sempre che le figure siano giuste prima di fare il video | AI | nessuno | Lo fa gia' l'app: lo fa gia' prima di ogni video, e se ha un dubbio te lo dice nella scheda | La seguo gia' senza regola: lo fa gia' prima di ogni video, e se ha un dubbio te lo dice nella scheda
+finisci sempre la spiegazione non lasciare a metà | AI | nessuno | Lo fa gia' l'app: uno Short finisce solo quando la spiegazione e' finita | La seguo gia' senza regola: uno Short finisce solo quando la spiegazione e' finita
+I video durano 45 secondi, iniziano con una domanda, niente musica e se parli di animali fai vedere l'animale intero | domanda inizio + senzaMusica + durata 36-54 short +AI | copione,critico,regia | Non riuscita: dura circa 16 secondi, il minimo e' 36 | L'app fa: domanda all'inizio, niente musica, da 36 a 54 secondi. Il resto e' affidato all'AI
+fai video lunghi solo la domenica | AI | nessuno | Non seguita: non so ancora: un tipo di video in giorni diversi | Questa non la so ancora fare: un tipo di video in giorni diversi. L'ho scritta ma non cambia i video. In Canali scegli solo Short, solo lunghi o tutti e due.
+fai video perfetti | AI | nessuno | Non seguita: non dice che cosa cambiare ("perfetti") | Che cosa vuol dire per te "perfetti"? Piu' corti, figure piu' vere, parole piu' semplici? Scrivi quello e la seguo.
+non fare video tutti uguali | AI | strategia,autore,copione,critico | Affidata all'AI: guarda tu | Affidata all'AI: di solito la segue, non e' garantito
+non dire mai ciao ragazzi | parole ciao ragazzi | strategia,autore,copione,ritocco,critico,regia,testi | Seguita, controllata dall'app | La controlla l'app
+alla fine chiedi di iscriversi al canale | invito | nessuno | Seguita, controllata dall'app | La controlla l'app
+non usare emoji nel titolo | senzaEmoji | testi | Seguita, controllata dall'app | La controlla l'app
+parla lentamente e chiaro | passo 0.92 | nessuno | Seguita, controllata dall'app | La controlla l'app
+usa la voce da uomo | AI | nessuno | Non seguita: non so ancora: scegliere la voce | Questa non la so ancora fare: scegliere la voce. L'ho scritta ma non cambia i video. Si sceglie in Canali > Voce.
+fai la copertina con la faccia sorpresa | AI | nessuno | Non seguita: non so ancora: la faccia in copertina | Questa non la so ancora fare: la faccia in copertina. L'ho scritta ma non cambia i video. La copertina usa le figure del video: una tua foto la metti dalla scheda del video.
+ogni frase deve avere la sua figura | AI | nessuno | Lo fa gia' l'app: ci prova gia' in ogni Short: se per una frase non trova la figura te lo dice nella scheda | La seguo gia' senza regola: ci prova gia' in ogni Short: se per una frase non trova la figura te lo dice nella scheda
+niente schemi e niente cartoni voglio solo cose vere | senzaSchemi | nessuno | Non seguita: non so ancora: decidere quanto sembrano vere le figure | Di questa faccio: niente schemi. Non so ancora fare: decidere quanto sembrano vere le figure. Sono gia' in 3D; una figura che non ti piace la rifai dalla scheda del video.
+non fare mai video su malattie, guerre e morti | temi malattie/guerre/morti +AI | strategia,autore,copione,ritocco,critico,testi | Affidata all'AI: guarda tu | L'app fa: niente malattie, guerre, morti. Il resto e' affidato all'AI
+usa esempi di tutti i giorni | AI | strategia,autore,copione,critico | Affidata all'AI: guarda tu | Affidata all'AI: di solito la segue, non e' garantito
+pubblica quando ci sono più persone | AI | nessuno | Lo fa gia' l'app: sceglie gia' le ore con piu' pubblico | La seguo gia' senza regola: sceglie gia' le ore con piu' pubblico
+la risposta deve arrivare alla fine non all'inizio | AI | strategia,autore,copione,critico | Affidata all'AI: guarda tu | Affidata all'AI: di solito la segue, non e' garantito
+le figure si devono muovere sempre mai ferme | AI | nessuno | Lo fa gia' l'app: negli Short nuovi le figure o la camera si muovono gia' | La seguo gia' senza regola: negli Short nuovi le figure o la camera si muovono gia'
+decidi tutto tu e pubblica da solo | ! | nessuno | non riguarda uno Short | Non vale: la pubblicazione da sola non si accende con una regola: se la vuoi, in Canali scegli "Fa tutto lui" oppure scrivimi "fai tutto tu"
+non ripetere sempre le stesse cose | AI | strategia,autore,copione,critico | Affidata all'AI: guarda tu | Affidata all'AI: di solito la segue, non e' garantito
+dai del tu a chi guarda | tu +AI | autore,copione,ritocco,critico | Affidata all'AI: guarda tu | L'app fa: dare del tu. Il resto e' affidato all'AI
+gli short devono durare quanto serve per spiegare bene | AI | nessuno | Lo fa gia' l'app: senza un numero di secondi il video finisce quando la spiegazione e' finita | La seguo gia' senza regola: senza un numero di secondi il video finisce quando la spiegazione e' finita
+la descrizione deve essere lunga e con le fonti | AI | copione,critico,testi | Affidata all'AI: guarda tu | Affidata all'AI: di solito la segue, non e' garantito
+finisci con una domanda per i commenti | domanda fine | copione,critico,testi | Seguita, controllata dall'app | La controlla l'app
+usa colori caldi | colori caldi | nessuno | Seguita, controllata dall'app: la luce e gli accenti sono arancio; le cose tengono i colori veri | La controlla l'app
+massimo 3 parole nelle scritte a schermo | cartello 3 | regia | Non seguita: non applicata: negli Short nuovi sulle figure ci sono solo i numeri detti dalla voce | Vale per i video lunghi. Short nuovi: non applicata: negli Short nuovi sulle figure ci sono solo i numeri detti dalla voce
+usa lo stile documentario | look documentary | nessuno | Non seguita: non applicata: gli Short nuovi hanno un aspetto solo | Vale per i video lunghi. Short nuovi: non applicata: gli Short nuovi hanno un aspetto solo
+finisci sempre con una domanda | domanda fine | copione,critico | Seguita, controllata dall'app | La controlla l'app
+non parlare mai del cielo | temi cielo +AI | strategia,autore,copione,ritocco,critico,testi | Non riuscita: parla di cielo: Perché il cielo è blu? | L'app fa: niente cielo. Il resto e' affidato all'AI
+pubblica alle 12:30 | orari 12:30 | nessuno | Seguita, controllata dall'app | La controlla l'app
+Fai video da 30 secondi | durata 24-36 short | copione,critico | Non riuscita: dura circa 16 secondi, il minimo e' 24 | La controlla l'app
+niente argomenti di politica | temi politica +AI | strategia,autore,copione,ritocco,critico,testi | Affidata all'AI: guarda tu | L'app fa: niente politica. Il resto e' affidato all'AI
+3 video al giorno | alGiorno 3 | nessuno | Seguita, controllata dall'app | La controlla l'app
+pubblica 3 video al giorno alle 12 alle 17 e alle 21 | alGiorno 3 + orari 12:00,17:00,21:00 | nessuno | Seguita, controllata dall'app | La controlla l'app
+un video al giorno | alGiorno 1 | nessuno | Seguita, controllata dall'app | La controlla l'app
+Voglio che i video durano 1 minuto | durata 48-72 short | copione,critico | Non riuscita: dura circa 16 secondi, il minimo e' 48 | La controlla l'app
+Gli short devono durare 40/60 secondi | durata 40-60 short | copione,critico | Non riuscita: dura circa 16 secondi, il minimo e' 40 | La controlla l'app
+pubblica alle 12/17/21 | orari 12:00,17:00,21:00 | nessuno | Seguita, controllata dall'app | La controlla l'app
+Orari 12 17 21 | orari 12:00,17:00,21:00 | nessuno | Seguita, controllata dall'app | La controlla l'app
+titoli corti | AI | copione,critico,testi | Affidata all'AI: guarda tu | Affidata all'AI: di solito la segue, non e' garantito
+Usa sempre immagini 3D, niente immagini piatte. Controlla che siano giuste. Se non vanno bene rifalle. | AI | nessuno | Lo fa gia' l'app: le figure degli Short nuovi sono gia' in 3D | La seguo gia' senza regola: le figure degli Short nuovi sono gia' in 3D
+Non pubblicare mai se non te lo dico io | chiediPrima | nessuno | Seguita, controllata dall'app | La controlla l'app
+mai pubblicare senza chiedermi | chiediPrima | nessuno | Seguita, controllata dall'app | La controlla l'app
+pubblica alle 12:30 e alle 18 | orari 12:30,18:00 | nessuno | Seguita, controllata dall'app | La controlla l'app
+3 video al giorno alle 12 alle 17 e alle 21 | alGiorno 3 + orari 12:00,17:00,21:00 | nessuno | Seguita, controllata dall'app | La controlla l'app
+video di 40/60 secondi | durata 40-60 short | copione,critico | Non riuscita: dura circa 16 secondi, il minimo e' 40 | La controlla l'app
+video 40-60 secondi | durata 40-60 short | copione,critico | Non riuscita: dura circa 16 secondi, il minimo e' 40 | La controlla l'app
+non pubblicare mai se non te lo dico io | chiediPrima | nessuno | Seguita, controllata dall'app | La controlla l'app
+non pubblicare alle 12 | ore 7,8,9,10,11,13,14,15,16,17,18,19,20,21,22,23 | nessuno | Seguita, controllata dall'app | La controlla l'app
+usa musica calma, colori caldi, quando parli di mare | AI | regia | Non seguita: non applicata: in questo tipo di video nessun passo la legge | Riguarda figure o musica: negli Short nuovi nessun passo lo legge ancora, nei video lunghi lo legge il Regista
+niente musica, tranne nei video sul mare | AI | strategia,autore,copione,critico | Affidata all'AI: guarda tu | Affidata all'AI: di solito la segue, non e' garantito
+Se parli di animali, usa musica calma | AI | regia | Non seguita: non applicata: in questo tipo di video nessun passo la legge | Riguarda figure o musica: negli Short nuovi nessun passo lo legge ancora, nei video lunghi lo legge il Regista
+pubblica solo quando ho visto il video | chiediPrima | nessuno | Seguita, controllata dall'app | La controlla l'app
+le figure devono essere 3D | AI | nessuno | Lo fa gia' l'app: le figure degli Short nuovi sono gia' in 3D | La seguo gia' senza regola: le figure degli Short nuovi sono gia' in 3D
+non pubblicare il lunedì | senzaGiorni 2 | nessuno | Seguita, controllata dall'app | La controlla l'app
+video da 60 secondi, massimo 2 hashtag; se parli di scienza usa un esempio | hashtag 2 + durata 48-72 short +AI | copione,critico,testi | Non riuscita: dura circa 16 secondi, il minimo e' 48 | L'app fa: massimo 2 hashtag, da 48 a 72 secondi. Il resto e' affidato all'AI
+niente testo sullo schermo | senzaScritte | nessuno | Seguita, controllata dall'app: sulle figure niente; i sottotitoli restano | La controlla l'app
+niente parole inglesi | AI | strategia,autore,copione,critico | Affidata all'AI: guarda tu | Affidata all'AI: di solito la segue, non e' garantito
+usa sempre 5 hashtag | hashtag 5 | testi | Seguita, controllata dall'app | La controlla l'app
+la voce deve essere calma | passo 0.92 | nessuno | Seguita, controllata dall'app | La controlla l'app
+video lunghi da 5 minuti | durata 240-360 lunghi | copione,critico | non riguarda uno Short | La controlla l'app

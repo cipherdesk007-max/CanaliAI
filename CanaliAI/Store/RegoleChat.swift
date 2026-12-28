@@ -91,7 +91,10 @@ extension ChatStore {
 
     /// Chi la fa rispettare, detto com'e'.
     static func chi(_ t: String) -> String {
-        switch RegolaLetta.leggi(t).chi {
+        // quello che non so fare, che faccio gia' o che non dice niente di preciso: detto com'e'
+        let l = RegolaLetta.leggi(t)
+        if !l.nonSo.isEmpty || l.controlli.isEmpty && (l.vaga != nil || l.gia != nil) { return PaginaRegole.chi(t).testo }
+        return switch l.chi {
         case .app: "La controllo io su ogni video."
         case .insieme: "In parte la controllo io, il resto lo affido all'AI: nella scheda del video vedi com'e' andata."
         case .ai: "La affido all'AI: di solito la segue, ma non posso garantirlo sempre."
@@ -109,6 +112,8 @@ extension ChatStore {
             let q = dove.map { "per \($0.title)" } ?? "per tutti i canali"
             out.insert(nuove.count == 1 ? "Fatto. Da adesso, \(q), vale la regola: \"\(nuove[0])\". \(Self.chi(nuove[0]))"
                 : "Fatto. Da adesso, \(q), valgono queste regole:\n" + nuove.map { "• \($0)" }.joined(separator: "\n"), at: 0)
+            for t in nuove { if let n = PaginaRegole.oreSue(t, dove.map { [$0] } ?? canale.map { [$0] } ?? []) { out.append(n.testo) } }
+            if nuove.count > 1 { for t in nuove where RegolaLetta.leggi(t).nonSo.isEmpty == false || RegolaLetta.leggi(t).vaga != nil { out.append("\"\(t)\": \(PaginaRegole.chi(t).testo)") } }
             // solo i contrasti nati adesso
             let v = RegoleVive.di(dove?.id ?? canale?.id)
             for x in v.contrasti() where nuove.contains(where: { x.testo.contains("\"\($0)\"") }) { out.append("Attenzione: " + x.testo) }

@@ -56,6 +56,17 @@ struct RegoleVive {
         }.map { $0.trimmingCharacters(in: .whitespaces) }.filter { ScriptParser.words($0).count >= 2 }
     }
 
+    /// Quello che scrivi nella casella, una regola per riga o per frase. Una frase lunghissima si divide alle virgole: niente si perde.
+    static func daAggiungere(_ testo: String) -> [String] {
+        let f = frasi(testo)
+        return (f.isEmpty ? [testo] : f).flatMap { r -> [String] in
+            guard r.count > LibroRegole.massimoRiga else { return [r] }
+            var out = [""]
+            for p in r.components(separatedBy: ", ") { if out.last!.count + p.count + 2 > LibroRegole.massimoRiga, !out.last!.isEmpty { out.append(p) } else { out[out.count - 1] += (out.last!.isEmpty ? "" : ", ") + p } }
+            return out
+        }
+    }
+
     // MARK: cosa vale
 
     /// Il controllo piu' importante di un genere (canale prima di generali, poi chi sta piu' in alto).
@@ -72,6 +83,38 @@ struct RegoleVive {
     var musica: Bool? { primo { if case .musica(let m) = $0 { return m }; return nil }?.0 }
     var atmosfera: VideoMood? { primo { if case .atmosfera(let m) = $0 { return m }; return nil }?.0 }
     var alGiorno: Int? { primo { if case .alGiorno(let n) = $0 { return min(n, 50) }; return nil }?.0 }
+    /// "Alla fine chiudi con una domanda", "chiedi di iscriversi": negli Short nuovi le mette l'app, dopo la risposta. Sono domande: non dicono fatti da provare.
+    func chiusure(seme: Int, dopo r: Indicazioni? = nil) -> [String] {
+        guard r?.fine == nil else { return [] }
+        let c = voci.flatMap(\.letta.controlli), voi = primo { x -> Bool? in x == .voi ? true : x == .tu ? false : nil }?.0 == true
+        let commenti = voci.contains { $0.letta.controlli.contains(.domanda(.fine)) && ScriptParser.fold($0.testo).contains("comment") }
+        let d = commenti ? (voi ? ["Voi che ne pensate? Lo scrivete nei commenti?"] : ["Tu che ne pensi? Lo scrivi nei commenti?"])
+            : voi ? ["E voi, lo sapevate?", "Voi ci avevate mai pensato?", "E voi, l'avevate mai notato?"] : ["E tu, lo sapevi?", "Tu ci avevi mai pensato?", "E tu, l'avevi mai notato?"]
+        return (c.contains(.domanda(.fine)) ? [d[abs(seme % d.count)]] : []) + (c.contains(.invito) ? [voi ? "Vi iscrivete al canale?" : "Ti iscrivi al canale?"] : [])
+    }
+    /// "Parla lentamente": quanto va svelta la voce. nil = normale.
+    var passo: Double? { primo { if case .passo(let x) = $0 { return x }; return nil }?.0 }
+    /// Come vuoi le figure degli Short nuovi, senza nominare i tipi del giro (questo file si compila anche senza).
+    var figure: Set<Controllo.Figure> { Set(tutti { if case .figure(let f) = $0 { return f }; return nil }) }
+    /// La tinta delle scene che va con i colori chiesti, la migliore per prima; [] = nessuna regola che una tinta possa seguire. `vietate`: quelle da non usare.
+    static let tinte: [(nome: String, colore: Colore, caldo: Bool)] = [("arancio", .arancione, true), ("rosso", .rosso, true), ("giallo", .giallo, true), ("ciano", .azzurro, false), ("verde", .verde, false), ("viola", .viola, false)]
+    private static func tinta(_ t: (nome: String, colore: Colore, caldo: Bool), _ c: Colore) -> Bool {
+        switch c { case .caldi: t.caldo; case .freddi: !t.caldo; case .blu: t.nome == "ciano"; case .rosa: t.nome == "rosso"; case .marrone: t.nome == "arancio"; default: t.colore == c }
+    }
+    private static func siTinge(_ c: Colore) -> Bool { tinte.contains { tinta($0, c) } }
+    var tinteVolute: (si: [String], no: [String]) {
+        let si = primo { c -> [String]? in
+            guard case .colori(let l, _) = c, !l.isEmpty else { return nil }
+            let t = l.flatMap { x in Self.tinte.filter { Self.tinta($0, x) }.map(\.nome) }
+            return t.isEmpty ? nil : t
+        }?.0 ?? []
+        return (si, coloriTutti.flatMap { x in x.no.flatMap { c in Self.tinte.filter { Self.tinta($0, c) }.map(\.nome) } })
+    }
+    /// Non parlare di: l'argomento scelto dall'app e' uno di quelli che non vuoi? La regola che lo dice.
+    func fermaArgomento(_ s: String) -> String? { voci.first { v in v.letta.controlli.contains { if case .temi(let l) = $0 { return l.contains { Self.parlaDi(s, $0) } }; if case .parole(let l) = $0 { return l.contains { Self.dice(s, $0) } }; return false } }?.testo }
+    /// "Guerre" anche per "guerra", "morti" per "morte".
+    static func parlaDi(_ s: String, _ tema: String) -> Bool { Indicazioni.nomina(s, tema) || dice(s, tema) }
+
     /// Le parole dettate da te: non sono fatti da cercare nelle fonti.
     var frasiFisse: [String] { tutti { if case .frase(let f, _) = $0 { return f }; return nil } }
     /// Il giro nuovo scrive da 20 a 100 secondi e non sa dire frasi dettate: con una regola cosi' lo Short lo scrive la strada di prima, che la rispetta alla lettera.
@@ -84,8 +127,11 @@ struct RegoleVive {
         voci.lazy.filter { $0.letta.controlli.isEmpty }.compactMap { v -> String? in
             let t = v.testo.replacingOccurrences(of: "\u{2019}", with: "'")
             guard !ScriptParser.fold(t).contains("non "), !ScriptParser.fold(t).hasPrefix("se "), !ScriptParser.fold(t).contains("quando "),
-                  let r = Regex_.di(#"\btono (?:di voce )?(?:piu'? |più |sempre |un po' )*((?!di\b|della\b|del\b|che\b)[^.,;:"]{3,50})"#)?.firstMatch(in: t, range: NSRange(t.startIndex..., in: t)), let g = Range(r.range(at: 1), in: t) else { return nil }
-            return String(t[g]).trimmingCharacters(in: .whitespaces)
+                  let r = Regex_.di(#"\btono (?:di voce )?(?:(?:deve|dev'|dovrebbe) (?:sempre )?(?:essere|sia) |sia |e' |è |sempre )*(?:piu'? |più |sempre |un po' )*((?!di\b|della\b|del\b|che\b)[^.,;:"]{3,50})"#)?.firstMatch(in: t, range: NSRange(t.startIndex..., in: t)), let g = Range(r.range(at: 1), in: t) else { return nil }
+            // "simpatico ma serio come un amico che ti spiega": le parole intere, senza il paragone
+            let x = String(t[g]).replacingOccurrences(of: #"\s+(?:come|che|per|quando)\b.*$"#, with: "", options: .regularExpression)
+            let taglia = t[g].count == 50 && x.count == 50 ? x.split(separator: " ").dropLast().joined(separator: " ") : x
+            return taglia.trimmingCharacters(in: .whitespaces)
         }.first
     }
 
@@ -121,7 +167,9 @@ struct RegoleVive {
     }
     var orari: ScheduleStudy.Orari {
         var o = ScheduleStudy.Orari()
-        o.ore = primo { if case .ore(let h) = $0 { return h }; return nil }?.0
+        if let ((ore, precisi), _) = primo({ c -> (Set<Int>, [Int]?)? in
+            if case .ore(let h) = c { return (h, nil) }; if case .orari(let m) = c { return (Set(m.map { $0 / 60 }), m.sorted()) }; return nil }) { o.ore = ore; o.minuti = precisi }
+        o.alGiorno = alGiorno
         for g in tutti({ c -> Set<Int>? in if case .senzaGiorni(let g) = c { return g }; return nil }) where o.giorniNo.union(g).count < 7 { o.giorniNo.formUnion(g) }
         o.aSettimana = primo { if case .aSettimana(let n) = $0 { return n }; return nil }?.0
         return o
@@ -232,6 +280,23 @@ struct RegoleVive {
                   let i = p.shots.indices.dropFirst().dropLast().reversed().first(where: { !mie.contains(Indicazioni.piega(p.shots[$0].narration)) && !capitoloSolo($0) }) { p.shots.remove(at: i) }
         }
         segni(&p)
+    }
+    /// I difetti che una regola trova in un testo ancora da correggere, detti a chi lo riscrive.
+    func guai(_ righe: [String], richieste r: Indicazioni? = nil) -> [String] {
+        guard !righe.isEmpty else { return [] }
+        var p = VideoProject(channelId: UUID(), topic: ""); p.kind = .short; p.giro = true
+        p.shots = righe.map { Shot(style: .reveal, narration: $0) }
+        return voci.flatMap { v in v.letta.controlli.filter { c in
+            if cede(c, r) || superata(v) != nil { return false }
+            switch c { case .parole, .temi, .nonIniziare, .parolePerFrase, .paroleGancio, .numero, .domanda(.inizio), .tu, .voi: return true; default: return false }
+        }.compactMap { c in Self.guasto(c, p).map { g in "regola del proprietario: " + (c == .numero ? "\(g), se la fonte ne dice uno mettilo" : g) } } }
+    }
+    func nonDire(_ s: String, richieste r: Indicazioni? = nil) -> Bool { vietata(s, r) }
+    /// Quello che si mette a posto senza chiedere al modello.
+    func aggiusta(_ s: String) -> String {
+        let c = Set(voci.flatMap(\.letta.controlli))
+        let t = c.contains(.senzaEmoji) ? Self.senzaEmoji(s) : s
+        return c.contains(.senzaEsclamativi) ? t.replacingOccurrences(of: "!+", with: ".", options: .regularExpression) : t
     }
     /// Emoji, maiuscole, punti esclamativi, hashtag e lunghezza del titolo.
     func segni(_ p: inout VideoProject) {
@@ -348,7 +413,7 @@ struct RegoleVive {
         case .paroleGancio(let n, let lungo):
             let m = p.isLong ? lungo ?? max(n, n * 4 / 3) : n
             if ScriptParser.spoken(righe.first ?? "").count > m { return "la prima frase ha piu' di \(m) parole" }
-        case .paroleCartello(let n): if p.shots.contains(where: { ScriptParser.spoken($0.title).count > n }) { return "una scritta ha piu' di \(n) parole" }
+        case .paroleCartello(let n): if p.giro != true, p.shots.contains(where: { ScriptParser.spoken($0.title).count > n }) { return "una scritta ha piu' di \(n) parole" }
         case .caratteriTitolo(let n): if p.youtubeTitle.count > n { return "il titolo ha \(p.youtubeTitle.count) caratteri" }
         case .hashtag(let n, let esatti):
             let k = p.description.split(whereSeparator: \.isWhitespace).filter { $0.hasPrefix("#") && $0.count > 1 }.count
@@ -361,40 +426,87 @@ struct RegoleVive {
             if !righe.contains(where: { r in r.contains(where: \.isNumber) || ScriptParser.words(r).contains { ["due", "tre", "quattro", "cinque", "sei", "sette", "otto", "nove", "dieci", "cento", "mille", "mila", "milioni", "miliardi"].contains($0) } }) { return "non c'e' nessun numero" }
         case .domanda(.inizio): if righe.first?.contains("?") != true { return "la prima frase non e' una domanda" }
         case .domanda: if righe.last?.contains("?") != true { return "l'ultima frase non e' una domanda" }
+        case .invito: if !righe.suffix(2).contains(where: { ScriptParser.fold($0).range(of: #"\b(?:iscriv|segu)\w+"#, options: .regularExpression) != nil }) { return "alla fine non chiede di iscriversi" }
         case .tu:
             if let r = righe.first(where: { ScriptParser.words($0).contains { ["voi", "vostro", "vostra", "vostri", "vostre", "avete", "siete", "sapete", "potete", "guardate", "iscrivetevi"].contains($0) } }) { return "da' del voi: \(r.prefix(80))" }
         case .voi:
             if let r = righe.first(where: { ScriptParser.words($0).contains { ["tu", "tuo", "tua", "tuoi", "tue", "hai", "puoi", "sai", "guarda", "immagina", "iscriviti", "seguimi"].contains($0) } }) { return "da' del tu: \(r.prefix(80))" }
+        case .look where p.giro == true, .senzaLook where p.giro == true, .colori where p.giro == true: return nil     // qui il disegno e' un altro: vedi `disegno`
         case .look(let l): if p.look != nil, p.look != l { return "lo stile e' \(p.look!.label)" }
         case .senzaLook(let l): if let k = p.look, l.contains(k) { return "lo stile e' \(k.label)" }
         case .colori(let si, let no): if p.look != nil, !colori(si, no, p.palette) { return "nessuno stile disponibile ha proprio questi colori" }
         case .atmosfera(let m): if p.mood != nil, p.mood != m { return "l'atmosfera e' \(p.mood!.label.lowercased())" }
         case .lingua(let l): if let k = ScriptParser.language(righe.joined(separator: " ")), !l.hasPrefix(k) { return "il testo non e' nella lingua chiesta" }
         case .ore(let h): if let q = p.publishAt, !h.contains(Calendar.current.component(.hour, from: q)) { return "esce alle \(Calendar.current.component(.hour, from: q))" }
+        case .orari(let m): if let q = p.publishAt { let c = Calendar.current.dateComponents([.hour, .minute], from: q), k = (c.hour ?? 0) * 60 + (c.minute ?? 0); if !m.contains(where: { $0 / 60 == k / 60 }) { return String(format: "esce alle %d:%02d", k / 60, k % 60) } }
         case .senzaGiorni(let g): if let q = p.publishAt, g.contains(Calendar.current.component(.weekday, from: q)) { return "esce in un giorno che non vuoi" }
+        case .passo, .figure: return nil     // le racconta `disegno`
         case .musica, .aSettimana, .alGiorno, .chiediPrima, .formato: return nil     // valgono sul canale, non su questo video
         }
         return nil
     }
 
+    /// Che cosa si vede davvero in uno Short nuovo: lo legge dalla scena AppStore+Regole.
+    struct Disegno: Equatable {
+        var tinta = "", vicine = 0, tagliate = 0, dentro = 0, spaccati = 0, schemi = 0, scritte = 0
+        var passo: Double? = nil
+    }
+    /// Per uno Short nuovo: nil = il controllo non riguarda il disegno. `ok` nil = non l'ho potuto seguire (la nota dice perche'), senza bloccare il video.
+    static func disegno(_ c: Controllo, _ d: Disegno?) -> (ok: Bool?, nota: String?)? {
+        switch c {
+        case .look: return (nil, "non applicata: gli Short nuovi hanno un aspetto solo")
+        case .senzaLook: return (true, nil)      // il neon e gli altri stili negli Short nuovi non ci sono
+        case .paroleCartello: return (nil, "non applicata: negli Short nuovi sulle figure ci sono solo i numeri detti dalla voce")
+        case .colori(let si, let no):
+            let volute = si.flatMap { x in tinte.filter { tinta($0, x) }.map(\.nome) }, vietate = no.flatMap { x in tinte.filter { tinta($0, x) }.map(\.nome) }
+            if volute.isEmpty && vietate.isEmpty { return (nil, "non applicata: negli Short nuovi il fondo e' scuro e i colori delle cose sono quelli veri") }
+            guard let d, !d.tinta.isEmpty else { return (nil, "non applicata: non ho potuto guardare i colori") }
+            let bene = (volute.isEmpty || volute.contains(d.tinta)) && !vietate.contains(d.tinta)
+            return bene ? (true, "la luce e gli accenti sono \(d.tinta); le cose tengono i colori veri") : (nil, "non applicata: qui il colore lo decide l'argomento (\(d.tinta))")
+        case .passo(let x): return d?.passo == x ? (true, nil) : (nil, "non applicata a questo video: la voce va come sempre")
+        case .figure(let f):
+            guard let d else { return (nil, "non applicata: non ho potuto guardare le figure") }
+            switch f {
+            case .intere: return d.vicine == 0 && d.tagliate == 0 ? (true, nil) : (nil, "\(d.vicine + d.tagliate) \(d.vicine + d.tagliate == 1 ? "figura resta" : "figure restano") da vicino o aperte: intere non farebbero vedere quello che dice la frase")
+            case .spaccato:
+                if d.dentro == 0 { return (true, "qui non si parla di che cosa c'e' dentro") }
+                if d.spaccati == 0 { return (nil, "non applicata: questa figura non si apre") }
+                return (true, d.spaccati < d.dentro ? "aperta in \(d.spaccati) frasi su \(d.dentro)" : nil)
+            case .senzaSchemi: return d.schemi == 0 ? (true, nil) : (false, "ci sono \(d.schemi) figure fatte con uno schema: per quelle frasi non avevo una figura vera")
+            case .senzaScritte: return d.scritte == 0 ? (true, "sulle figure niente; i sottotitoli restano") : (false, "ci sono \(d.scritte) scritte sulle figure")
+            }
+        default: return nil
+        }
+    }
+
     /// Com'e' andata, regola per regola, per la scheda del video. `ai`: cosa ha detto il controllo dell'AI.
-    func esiti(_ p: VideoProject, richieste r: Indicazioni? = nil, orarioTuo: Bool = false, ai: [String: String] = [:]) -> [EsitoRegola] {
+    func esiti(_ p: VideoProject, richieste r: Indicazioni? = nil, orarioTuo: Bool = false, ai: [String: String] = [:], disegno d: Disegno? = nil) -> [EsitoRegola] {
         voci.compactMap { v in
             let l = v.letta
             let c = l.controlli.filter { if case .durata(_, _, let g) = $0 { return g == nil || g == p.isLong }; if case .formato(let g) = $0 { return g == p.isLong }; return true }
             if c.isEmpty, !l.anchAI { return nil }     // una regola sui lunghi non riguarda uno Short
             if Self.soloChat(v.testo) { return nil }
-            func tuo(_ x: Controllo) -> Bool { if cede(x, r) { return true }; if orarioTuo { switch x { case .ore, .senzaGiorni: return true; default: return false } }; return false }
-            if !c.isEmpty, c.allSatisfy(tuo) { return EsitoRegola(testo: v.testo, nota: "per questo video hai chiesto altro", saltata: true) }
+            func tuo(_ x: Controllo) -> Bool { if cede(x, r) { return true }; if orarioTuo { switch x { case .ore, .orari, .senzaGiorni: return true; default: return false } }; return false }
+            if !c.isEmpty, c.allSatisfy(tuo) { return EsitoRegola(testo: v.testo, nota: orarioTuo && !c.contains(where: { cede($0, r) }) ? "il giorno e l'ora di questo canale li hai scelti tu" : "per questo video hai chiesto altro", saltata: true) }
             if c.isEmpty, l.controlli.isEmpty, r?.tono != nil, ScriptParser.fold(v.testo).contains("tono ") { return EsitoRegola(testo: v.testo, nota: "per questo video hai chiesto altro", saltata: true) }
             if let g = c.lazy.filter({ !tuo($0) }).compactMap({ Self.guasto($0, p) }).first {
                 let vince = superata(v)
                 return EsitoRegola(testo: v.testo, ok: vince == nil ? false : nil, nota: vince.map { "vale invece: \"\($0)\"" } ?? g, saltata: vince == nil ? nil : true)
             }
             if let g = ai[v.id] { return EsitoRegola(testo: v.testo, ok: false, nota: g.isEmpty ? "secondo l'AI il testo non la segue del tutto" : g) }
-            return EsitoRegola(testo: v.testo, ok: l.anchAI ? nil : true)
+            // mai "seguita" per una cosa che nessuno guarda
+            var note: [String] = [], tutto = true, male = false
+            if p.giro == true { for x in c where !tuo(x) { if let e = Self.disegno(x, d) { if e.ok != true { tutto = false }; if e.ok == false { male = true }; if let n = e.nota { note.append(n) } } } }
+            else if c.contains(where: { if case .figure = $0 { return true }; if case .passo = $0 { return true }; return false }) { tutto = false; note.append("vale solo per gli Short nuovi: questo video ha altre scene") }
+            if !l.nonSo.isEmpty { tutto = false; note.append("non so ancora: " + l.nonSo.map(\.cosa).joined(separator: ", ")) }
+            if let g = l.gia, c.isEmpty { note.append(g) }
+            if let g = l.vaga { tutto = false; note.append("non dice che cosa cambiare (\"\(g)\")") }
+            if l.anchAI, note.isEmpty, l.gia == nil, !lettaDa(v, p) { tutto = false; note.append("non applicata: in questo tipo di video nessun passo la legge") }
+            return EsitoRegola(testo: v.testo, ok: male ? false : tutto && !l.anchAI ? true : nil, nota: note.isEmpty ? nil : note.joined(separator: "; "))
         }
     }
+    /// Qualcuno che lavora a questo video la legge?
+    private func lettaDa(_ v: Voce, _ p: VideoProject) -> Bool { (p.giro == true ? [.autore, .testi, .strategia] : [.copione, .critico, .regia, .testi, .strategia]).contains { (x: Ruolo) in Self.utile(v, x) } }
     /// La regola piu' importante che ha preso il posto di questa.
     private func superata(_ v: Voce) -> String? {
         let g = Set(v.letta.controlli.map(\.genere)).subtracting([""])
@@ -407,6 +519,8 @@ struct RegoleVive {
             guard e.saltata != true else { return e }
             let l = RegolaLetta.leggi(e.testo)
             if let g = l.controlli.lazy.compactMap({ guasto($0, p) }).first { return EsitoRegola(testo: e.testo, ok: false, nota: g) }
+            // quello che riguarda il disegno si guarda solo quando il video nasce
+            if l.controlli.contains(where: { if case .passo = $0 { return true }; if case .figure = $0 { return true }; return p.giro == true && Self.disegno($0, nil) != nil }) || !l.nonSo.isEmpty || l.vaga != nil { return e }
             return l.controlli.isEmpty || l.anchAI ? e.ok == false && !l.controlli.isEmpty && e.nota.map({ !$0.contains("AI") }) == true ? EsitoRegola(testo: e.testo) : e : EsitoRegola(testo: e.testo, ok: true)
         }
     }
@@ -415,13 +529,19 @@ struct RegoleVive {
     // MARK: dire agli agenti
 
     enum Ruolo: String, CaseIterable {
-        case strategia, copione, critico, regia, testi, chat, tecnico
-        var nome: String { ["strategia": "Chi sceglie gli argomenti", "copione": "Chi scrive", "critico": "Il critico", "regia": "Chi dirige le scene", "testi": "Titoli, copertine e risposte ai commenti", "chat": "La chat", "tecnico": "Ricerca e controlli"][rawValue]! }
+        case strategia, autore, copione, ritocco, critico, regia, testi, chat, tecnico
+        var nome: String { ["strategia": "Chi sceglie gli argomenti", "autore": "Chi scrive gli Short", "copione": "Chi scrive gli altri video", "ritocco": "Chi corregge le frasi", "critico": "Il critico", "regia": "Chi dirige le scene", "testi": "Titoli, copertine e risposte ai commenti", "chat": "La chat", "tecnico": "Ricerca e controlli"][rawValue]! }
         /// Dal testo delle istruzioni: cosi' vale per tutti gli agenti, anche quelli nuovi, senza toccarli.
         static func di(_ istruzioni: String) -> Ruolo {
-            let t = ScriptParser.fold(istruzioni.prefix(700).description)
+            // "Rispondi solo con le frasi, senza commenti": non e' chi risponde ai commenti
+            let t = ScriptParser.fold(istruzioni.prefix(700).description).replacingOccurrences(of: #"\b(?:senza|niente|nessun) (?:altri )?comment[io]\b"#, with: "", options: .regularExpression)
             func c(_ l: String...) -> Bool { l.contains { t.contains($0) } }
             if c("classifichi", "analista di canali", "traduttore", "traduci", "browser", "controlli se", "usando solo le fonti", "notaio", "estrai", "estrattore", "confronti le frasi", "correggi le immagini") { return .tecnico }
+            if c("facendola vedere") { return .autore }
+            if c("riscrivi frasi di un video") { return .ritocco }
+            // chi sceglie un numero, una figura o un nome: una regola sul testo lo confonderebbe
+            if c("sei bravo a spiegare le cause", "rispondi solo con un numero", "rispondi solo col suo numero", "rispondi con una parola sola", "rispondi solo si o no", "rispondi solo con il nome", "rispondi solo con la traduzione", "rispondi solo con le righe", "rispondi solo con righe",
+                 "scegli le immagini", "scegli il disegno", "due figure possibili", "prepari le figure", "scegli le cose da disegnare", "scegli una voce", "aiuti a trovare la pagina", "sei uno scultore", "controlli se una fonte", "answer ") { return .tecnico }
             if c("yt manager ai", "assistente") { return .chat }
             if c("stratega") { return .strategia }
             if c("critico") { return .critico }
@@ -439,7 +559,7 @@ struct RegoleVive {
         let l = v.letta, t = ScriptParser.fold(v.testo)
         if soloChat(v.testo) { return r == .chat }
         func c(_ m: String) -> Bool { t.range(of: m, options: .regularExpression) != nil }
-        let scena = c(#"\b(?:scen[ae]|camera|inquadratur\w+|sfond\w+|color\w+|anima\w+|3d|schermo|scritt[ae]|cartell\w+|luc[ei]|immagin[ei]|grafic\w+|stile visivo)\b"#)
+        let scena = c(#"\b(?:scen[ae]|camera|inquadratur\w+|sfond\w+|color\w+|anima\w+|3d|schermo|scritt[ae]|cartell\w+|luc[ei]|immagin[ei]|figur[ae]|schem[ai]|grafic\w+|stile visivo)\b"#)
         let titolo = c(#"\b(?:titol\w+|copertin\w+|miniatur\w+|descrizion\w+|hashtag|comment\w+|emoji)\b"#)
         func parla(_ x: Controllo) -> Bool {
             switch x {
@@ -449,7 +569,14 @@ struct RegoleVive {
             }
         }
         let testo = l.controlli.contains(where: parla) || l.anchAI && !scena
+        // la fa l'app, o non la sa fare nessuno: leggerla confonde e basta
+        let muta = l.controlli.isEmpty && (!l.nonSo.isEmpty || l.gia != nil || l.vaga != nil)
+        if muta { return false }
+        func app(_ x: Controllo) -> Bool { switch x { case .domanda(.fine), .invito, .passo, .figure, .durata, .musica, .ore, .orari, .alGiorno, .aSettimana, .senzaGiorni, .hashtag, .senzaTagShorts, .caratteriTitolo, .senzaEmoji, .chiediPrima, .formato, .atmosfera, .look, .senzaLook, .colori, .lingua, .paroleCartello: return true; default: return false } }
         switch r {
+        // la durata e la domanda in fondo gliele dice o le mette l'app: cosi' come sono scritte vanno contro "l'ultima frase da' la risposta"
+        case .autore: return (testo || l.anchAI) && !scena && !titolo && !(!l.controlli.isEmpty && l.controlli.allSatisfy(app))
+        case .ritocco: return l.controlli.contains { switch $0 { case .parole, .temi, .parolePerFrase, .tu, .voi, .senzaEsclamativi: return true; default: return false } }
         case .tecnico, .chat: return false
         case .copione, .critico: return testo || l.anchAI && !scena
         case .strategia: return l.controlli.contains { if case .temi = $0 { return true }; if case .parole = $0 { return true }; return false } || l.controlli.isEmpty && !scena && !titolo
@@ -457,6 +584,9 @@ struct RegoleVive {
         case .testi: return titolo || l.controlli.contains { if case .parole = $0 { return true }; if case .temi = $0 { return true }; if case .caratteriTitolo = $0 { return true }; if case .senzaEsclamativi = $0 { return true }; return false } || l.controlli.isEmpty && c(#"\btono\b"#)
         }
     }
+
+    /// Chi la legge, dal solo testo.
+    static func lettori(_ testo: String) -> [Ruolo] { let v = Voce(id: "", testo: testo, canale: false, serie: nil, cambiata: 0); return Ruolo.allCases.filter { utile(v, $0) } }
 
     /// Riguarda le frasi del copione (e non scene, titoli o descrizione).
     static func sulTesto(_ v: Voce) -> Bool { utile(v, .critico) && !(v.letta.controlli.isEmpty && ScriptParser.fold(v.testo).range(of: #"\b(?:titol\w+|copertin\w+|miniatur\w+|descrizion\w+|hashtag|comment\w+|music\w+)\b"#, options: .regularExpression) != nil) }
@@ -466,7 +596,9 @@ struct RegoleVive {
     /// Le regole per un agente, e quelle rimaste fuori perche' non ci stanno (l'app lo dice, non le taglia di nascosto).
     /// Restano fuori per prime quelle che il codice controlla comunque.
     func per(_ r: Ruolo) -> (dentro: [Voce], fuori: [Voce]) {
-        let utili = voci.filter { Self.utile($0, r) }
+        // due regole per l'AI che dicono il contrario: legge solo quella che vince
+        var utili = voci.filter { Self.utile($0, r) }
+        for (i, a) in utili.enumerated().reversed() where utili[..<i].contains(where: { b in (a.letta.controlli.isEmpty || b.letta.controlli.isEmpty || a.letta.controlli.allSatisfy { x in b.letta.controlli.contains { !x.genere.isEmpty && x.genere == $0.genere } }) && Self.siContraddicono(b.testo, a.testo) }) { utili.remove(at: i) }
         var spazio = Self.tetto, dentro = Set<String>(), fuori: [Voce] = []
         for v in utili.filter({ $0.letta.anchAI }) + utili.filter({ !$0.letta.anchAI }) {
             if v.testo.count + 3 <= spazio { spazio -= v.testo.count + 3; dentro.insert(v.id) } else { fuori.append(v) }
@@ -512,6 +644,7 @@ struct RegoleVive {
                 case (.nonIniziare(let l), .frase(let f, .inizio)): if l.contains(where: { ScriptParser.words(f).starts(with: ScriptParser.words($0)) }) { return true }
                 case (.senzaLook(let l), .look(let k)): if l.contains(k) { return true }
                 case (.musica(false), .atmosfera): return true
+                case (.figure(.intere), .figure(.spaccato)): break
                 case (.colori(let s, _), .colori(_, let n)): if !Set(s).isDisjoint(with: n) { return true }
                 case (.durata(let a1, let b1, nil), .durata(let a2, let b2, _)): if (b2 ?? .max) < (a1 ?? 0) || (b1 ?? .max) < (a2 ?? 0) { return true }
                 case (.frase(let f, .fine), .domanda(.fine)), (.frase(let f, .inizio), .domanda(.inizio)): if !f.contains("?") { return true }
@@ -523,5 +656,13 @@ struct RegoleVive {
         guard x.isEmpty || y.isEmpty else { return false }
         if case .contrarie = Curatore.confronto(a, b) { return true }
         return false
+    }
+}
+
+extension LibroRegole {
+    /// Tutte insieme: la prima resta la piu' importante, e "annulla" le toglie in una volta.
+    mutating func aggiungiTutte(_ testo: String, canale: String? = nil, nome: String? = nil) {
+        let l = RegoleVive.daAggiungere(testo)
+        unPasso(l.count == 1 ? "aggiunta una regola" : "aggiunte \(l.count) regole") { b in for t in l.reversed() { b.aggiungi(t, canale: canale, nome: nome) } }
     }
 }
