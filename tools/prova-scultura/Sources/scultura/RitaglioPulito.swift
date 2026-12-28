@@ -1,0 +1,115 @@
+import Foundation
+
+/// La sagoma di un disegno dell'AI, ripulita. Vision ritaglia bene una foto, ma un disegno sta su un fondo tutto uguale, e quel fondo dice di piu': dove l'ombra per terra sfuma nel fondo,
+/// dove la sagoma ha un buco in mezzo a una cosa piena, e quando il bordo non si vede affatto (un frigorifero bianco sul bianco). Da un ritaglio sbagliato la rete 3D fa un oggetto sbagliato.
+/// Solo conti: si prova senza telefono.
+enum RitaglioPulito {
+    /// Perche' da questo disegno non si ritaglia bene: si rifa' su un fondo di un altro colore.
+    enum Guasto: String, Sendable { case bordo, buchi }
+    /// `ombra`, `chiusi`, `aggiunto`: quanto e' cambiato, rispetto all'oggetto.
+    struct Esito: Sendable { var maschera: [UInt8], guasto: Guasto? = nil, ombra = 0.0, chiusi = 0.0, aggiunto = 0.0 }
+
+    /// Si allaga il fondo partendo dalla cornice: si passa solo fra punti quasi uguali e del colore del fondo, anche piu' scuro (l'ombra sfumata). `sagoma`: 0...255, chiaro = oggetto.
+    static func pulisci(_ rgb: [UInt8], _ sagoma: [UInt8], _ w: Int, _ h: Int) -> Esito {
+        var out = Esito(maschera: sagoma)
+        guard w >= 32, h >= 32, rgb.count == w * h * 3, sagoma.count == w * h, let fondo = colore(rgb, w, h) else { return out }
+        let n = w * h, liscia = sfuma(rgb, w, h), bianco = fondo.min()! > 225
+        /// Quanta luce del fondo c'e' in un punto, e quanto il suo colore e' un altro.
+        var luce = [Float](repeating: 0, count: n), scarto = luce
+        let quadro = fondo.reduce(0) { $0 + $1 * $1 }
+        for i in 0..<n {
+            let c = (liscia[i * 3], liscia[i * 3 + 1], liscia[i * 3 + 2]), k = (c.0 * fondo[0] + c.1 * fondo[1] + c.2 * fondo[2]) / quadro
+            let d = (c.0 - k * fondo[0], c.1 - k * fondo[1], c.2 - k * fondo[2])
+            luce[i] = k; scarto[i] = (d.0 * d.0 + d.1 * d.1 + d.2 * d.2).squareRoot()
+        }
+        func vicini(_ i: Int, _ f: (Int) -> Void) { let x = i % w; if x > 0 { f(i - 1) }; if x < w - 1 { f(i + 1) }; if i >= w { f(i - w) }; if i < n - w { f(i + w) } }
+        /// Gruppi di punti attaccati che soddisfano `vale`.
+        func gruppi(_ vale: (Int) -> Bool) -> [[Int]] {
+            var visti = [Bool](repeating: false, count: n), g: [[Int]] = []
+            for s in 0..<n where !visti[s] && vale(s) {
+                var pila = [s], q: [Int] = []; visti[s] = true
+                while let i = pila.popLast() { q.append(i); vicini(i) { j in if !visti[j], vale(j) { visti[j] = true; pila.append(j) } } }
+                g.append(q)
+            }
+            return g
+        }
+
+        // 1. il fondo
+        func simile(_ i: Int) -> Bool { luce[i] > 0.22 && luce[i] < 1.06 && scarto[i] < 16 }
+        var acqua = [Bool](repeating: false, count: n), pila: [Int] = []
+        for i in 0..<n where (i % w == 0 || i % w == w - 1 || i < w || i >= n - w) && simile(i) && luce[i] > 0.8 { acqua[i] = true; pila.append(i) }
+        while let i = pila.popLast() { vicini(i) { j in if !acqua[j], simile(j), abs(luce[j] - luce[i]) < 0.016 { acqua[j] = true; pila.append(j) } } }
+
+        var m = sagoma.map { $0 > 127 }
+        let prima = Double(max(1, m.reduce(0) { $0 + ($1 ? 1 : 0) })), righe = m.indices.lazy.filter { m[$0] }.map { $0 / w }
+        guard let y0 = righe.first, let y1 = righe.max(), y1 > y0 else { return out }
+        let alta = Double(y1 - y0 + 1)
+        func inFondo(_ g: [Int]) -> Bool { let y = g.map { $0 / w }; return (Double(y.reduce(0, +)) / Double(g.count) - Double(y0)) / alta > 0.55 && Double(y.max()! - y.min()!) < 0.55 * alta }
+
+        // 2. l'ombra per terra: fondo piu' scuro, dentro la sagoma, in basso. Se e' tanta non e' un'ombra: e' l'oggetto, che ha il colore del fondo
+        for g in gruppi({ m[$0] && acqua[$0] && luce[$0] < 0.985 }) where g.count > n / 20_000 && inFondo(g) && Double(g.count) < 0.6 * prima { for i in g { m[i] = false }; out.ombra += Double(g.count) / prima }
+        // il fondo pari pari rimasto dentro: un alone si toglie; se e' tanto, l'acqua e' entrata in una cosa che ha il colore del fondo
+        let alone = m.indices.filter { m[$0] && acqua[$0] && luce[$0] >= 0.985 && scarto[$0] < 8 }
+        if Double(alone.count) > 0.2 * prima { out.guasto = .bordo } else { for i in alone { m[i] = false } }
+
+        func vuoti(_ g: [Int]) -> Int { g.reduce(0) { $0 + (abs(luce[$1] - 1) < 0.03 && scarto[$1] < 9 ? 1 : 0) } }
+        // 3. un pezzo lasciato fuori: attaccato alla sagoma, e del fondo non ha niente
+        for g in gruppi({ !m[$0] && !acqua[$0] }) where Double(g.count) > 0.004 * prima && Double(g.count) < prima {
+            guard g.contains(where: { i in var t = false; vicini(i) { if m[$0] { t = true } }; return t }) else { continue }
+            if vuoti(g) * 10 >= g.count * 7 { continue }                         // fondo pari pari chiuso dentro: si guarda sotto
+            let ombra = g.reduce(0) { $0 + (luce[$1] < 1.2 && scarto[$1] < 24 ? 1 : 0) }
+            if inFondo(g), ombra * 10 > g.count * 6 { continue }                 // quel che resta di un'ombra col bordo netto
+            for i in g { m[i] = true }
+            out.aggiunto += Double(g.count) / prima
+        }
+
+        // 4. i buchi chiusi. Se dentro si vede il fondo pari pari e' un buco vero (un manico), ma sul bianco uno grande puo' essere una porta bianca
+        for g in gruppi({ !m[$0] }) where !g.contains(where: { $0 % w == 0 || $0 % w == w - 1 || $0 < w || $0 >= n - w }) {
+            if vuoti(g) * 10 >= g.count * 7 { if bianco, Double(g.count) > 0.05 * prima { out.guasto = .buchi }; continue }
+            for i in g { m[i] = true }
+            out.chiusi += Double(g.count) / prima
+        }
+
+        // le briciole allargherebbero la cornice del ritaglio
+        let pezzi = gruppi({ m[$0] }), grosso = pezzi.map(\.count).max() ?? 0
+        for g in pezzi where g.count * 60 < grosso { for i in g { m[i] = false } }
+
+        // 5. il bordo si vede? Si guarda quanto cambia l'immagine li' attorno
+        var giro = 0, deboli = 0
+        for i in 0..<n where m[i] && i % 2 == 0 {
+            let x = i % w, y = i / w
+            guard x > 4, y > 4, x < w - 5, y < h - 5, !m[i - 1] || !m[i + 1] || !m[i - w] || !m[i + w] else { continue }
+            giro += 1
+            var lo = [Float](repeating: 999, count: 3), hi = [Float](repeating: -1, count: 3)
+            for b in stride(from: -4, through: 4, by: 2) { for a in stride(from: -4, through: 4, by: 2) { let q = (i + b * w + a) * 3; for c in 0..<3 { lo[c] = min(lo[c], liscia[q + c]); hi[c] = max(hi[c], liscia[q + c]) } } }
+            if zip(hi, lo).map(-).max()! < 14 { deboli += 1 }
+        }
+        if giro > 0, Double(deboli) > 0.18 * Double(giro) { out.guasto = .bordo }
+
+        // dove la sagoma e' cambiata il bordo nuovo si sfuma di un punto; dove no resta quello di Vision
+        for i in 0..<n where m[i] != (sagoma[i] > 127) { out.maschera[i] = m[i] ? 255 : 0 }
+        let netta = out.maschera
+        for i in 0..<n where m[i] != (sagoma[i] > 127) || sagoma[i] < 250 && m[i] {
+            var tutti = m[i], uno = false
+            vicini(i) { if m[$0] { uno = true } else { tutti = false } }
+            if tutti { out.maschera[i] = 255 } else if m[i], !uno { out.maschera[i] = 0 } else if m[i] != (sagoma[i] > 127) { var s = Int(netta[i]) * 2, t = 2; vicini(i) { s += Int(netta[$0]); t += 1 }; out.maschera[i] = UInt8(s / t) }
+        }
+        return out
+    }
+
+    /// Il colore di mezzo della cornice; nil = attorno non c'e' un fondo tutto uguale, e allora non si tocca niente.
+    static func colore(_ rgb: [UInt8], _ w: Int, _ h: Int) -> [Float]? {
+        var q: [Int] = []
+        for y in 0..<h { for x in 0..<w where x < 3 || y < 3 || x >= w - 3 || y >= h - 3 { q.append(y * w + x) } }
+        let c = (0..<3).map { k in Float(q.map { rgb[$0 * 3 + k] }.sorted()[q.count / 2]) }
+        let fuori = q.filter { i in (0..<3).contains { abs(Float(rgb[i * 3 + $0]) - c[$0]) > 45 } }.count
+        return c.min()! > 40 && fuori * 5 < q.count ? c : nil
+    }
+    /// Media di 3x3: via i quadretti del JPEG.
+    private static func sfuma(_ rgb: [UInt8], _ w: Int, _ h: Int) -> [Float] {
+        var a = [Float](repeating: 0, count: rgb.count), o = a
+        for y in 0..<h { for x in 0..<w { let l = max(0, x - 1), r = min(w - 1, x + 1); for k in 0..<3 { a[(y * w + x) * 3 + k] = (Float(rgb[(y * w + l) * 3 + k]) + Float(rgb[(y * w + x) * 3 + k]) + Float(rgb[(y * w + r) * 3 + k])) / 3 } } }
+        for y in 0..<h { let s = max(0, y - 1) * w, g = min(h - 1, y + 1) * w; for x in 0..<w { for k in 0..<3 { o[(y * w + x) * 3 + k] = (a[(s + x) * 3 + k] + a[(y * w + x) * 3 + k] + a[(g + x) * 3 + k]) / 3 } } }
+        return o
+    }
+}

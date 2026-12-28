@@ -1,0 +1,52 @@
+# L'AI che scolpisce coi pesi veri su un chip Apple, dopo il ritaglio vero di Vision. Non pubblica niente: numeri e immagini (base64) nel registro.
+name: Prova scultura
+on:
+  push:
+    branches: ["prova-scultura/**"]
+concurrency:
+  group: prova-scultura-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  scolpisci:
+    runs-on: macos-26
+    timeout-minutes: 150
+    defaults: {run: {working-directory: tools/prova-scultura}}
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - name: Macchina
+        run: |
+          X=$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1); sudo xcode-select -s "$X/Contents/Developer"; xcodebuild -version
+          sysctl -n machdep.cpu.brand_string hw.ncpu hw.memsize; df -h / | tail -1
+      - name: Compila
+        run: |
+          set -o pipefail
+          N=$(xcodebuild -list -json 2>/dev/null | python3 -c 'import json,sys; s=json.load(sys.stdin)["workspace"]["schemes"]; print(next((x for x in s if x.lower().endswith("-package")), next((x for x in s if "scultura" in x.lower()), s[0])))'); echo "schema $N"
+          xcodebuild -scheme "$N" -configuration Release -destination 'platform=macOS,arch=arm64' -derivedDataPath dd -skipMacroValidation -skipPackagePluginValidation CODE_SIGNING_ALLOWED=NO build > build.log 2>&1 || { grep -E "error:|fatal" build.log | sort -u | head -40; tail -5 build.log; exit 1; }
+          ls dd/Build/Products/Release; ln -s dd/Build/Products/Release r
+      - name: Sonda della scheda grafica
+        run: |
+          D=""; r/scultura sonda || { echo "SONDA fallita ($?): si usa il processore"; D="--cpu"; }
+          echo "D=$D" >> $GITHUB_ENV
+      - name: Python per le immagini
+        run: |
+          brew install -q uv >/dev/null 2>&1; uv venv -q -p 3.12 w; uv pip install -q -p w/bin/python pillow numpy
+      - name: Ritagli veri di Vision
+        run: r/scultura ritaglia; w/bin/python guarda.py ritagli
+      - name: Pesi (3,2 GB, con le impronte)
+        run: python3 scarica.py; df -h / | tail -1
+      - name: TripoSplat, 10 passi
+        if: ${{ success() }}
+        timeout-minutes: 75
+        run: r/scultura scolpisci tripoSplat 0 motore,ape,cuore,frigo,piramide $D
+      - name: TripoSplat con poca memoria (pesi a strati)
+        if: ${{ success() }}
+        timeout-minutes: 30
+        run: r/scultura scolpisci tripoSplat 1200 motore $D
+      - name: Immagini da quattro lati
+        if: ${{ always() }}
+        run: |
+          for c in tripoSplat tripoSplat-poca; do [ -d $c ] && w/bin/python guarda.py viste $c || true; done
+          [ -f tripoSplat/motore.splat ] && [ -f tripoSplat-poca/motore.splat ] && { cmp tripoSplat/motore.splat tripoSplat-poca/motore.splat && echo "UGUALI con tanta e poca memoria"; } || true
