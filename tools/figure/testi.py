@@ -110,6 +110,19 @@ def catena(a, w="", en="", seme=7):
     if not P: R["grezzo"] = raw1 + " //// " + raw
     R["frase"] = frase(R)
     return R
+def base(a):
+    """La richiesta di prima, tutta insieme: serve a confrontare."""
+    _, cosa, dom, vo = a
+    t = chiedi("Descrivi un oggetto a chi lo deve disegnare. Rispondi solo con le quattro righe chieste.", f'''Un video spiega: "{dom}"
+Serve la figura di una cosa sola: {cosa}.
+Mentre si vede, la voce dice: "{vo}"
+Scrivi quattro righe:
+NOME: il nome inglese della cosa, da una a tre parole, col significato che ha in questo video
+VISTA: FUORI, oppure DENTRO se per capire bisogna vederla tagliata a meta'
+ASPETTO: in inglese, da 15 a 35 parole: forma, parti che si vedono, colori veri, materiali. Una cosa sola, niente altro attorno
+PARTI: in italiano, da due a quattro parti che si vedono, separate da virgole''', 220, 0.3, 7)
+    v = {k.upper(): x.strip(" *") for k, x in re.findall(r"(?mi)^\W*(nome|vista|aspetto)\W*:\s*(.+)$", t)}
+    return f"A single {v.get('NOME', cosa)}, the entire object centered and fully visible with margin on every side, slight three-quarter view. " + ("Cutaway view: the front half is cleanly sliced away to reveal the internal structure. " if v.get("VISTA", "").upper().startswith("DENTRO") else "") + v.get("ASPETTO", "").rstrip(".") + ". Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain pure white seamless background."
 if __name__ == "__main__":
     k, n = map(int, sys.argv[1].split("/")); s = server()
     if os.environ.get("VOTI"):
@@ -118,6 +131,7 @@ if __name__ == "__main__":
             c = a[0]; print("VOTI", c, "|", chiedi(GA[0], GA[1].format(c), 4, 0.1)[:1], "idea", idea(c), flush=True)
     voluti = [x for x in os.environ.get('SOLO', '').split(',') if x]
     for a in ([TUTTI[x] for x in voluti] or quali)[k::n]:
+        if os.environ.get("BASE"): print("BASE", a[0], json.dumps(base(a), ensure_ascii=False), flush=True); continue
         en, w = voce(a[1]); x = catena(a, w, en); print("\n#####", a[0], "|", a[1], "|", a[3], "| voce:", en, len(w))
         for c, y in x.items():
             if c == "parti": [print("     ", " | ".join(p)) for p in y]

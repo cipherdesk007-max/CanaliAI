@@ -47,4 +47,16 @@ FRESCHI = [
  ("stomaco", "stomaco", "Come digeriamo?", "L'acido scioglie il cibo mentre i muscoli lo mescolano."),
  ("acquedotto", "acquedotto romano", "Come arrivava l'acqua a Roma?", "L'acqua scorre in discesa sopra gli archi."),
  ("giustizia", "giustizia", "Che cos'e' la giustizia?", "Il giudice pesa le ragioni di tutti prima di decidere.")]
-TUTTI = {a[0]: a for a in VECCHI + PROVA + NUOVI + FRESCHI}
+# scelti il giorno dopo le figure di NUOVI e FRESCHI, prima di cambiare la ricetta: si guardano (testi e figure) solo quando non si tocca piu' niente
+FINALI = [
+ ("cervello", "cervello umano", "Perche' sogniamo?", "Mentre dormi la corteccia resta accesa e mescola i ricordi."),
+ ("fungo", "fungo", "Come nascono i funghi?", "Sotto il cappello le lamelle lasciano cadere le spore."),
+ ("tartaruga", "tartaruga marina", "Come fa la tartaruga a ritrovare la sua spiaggia?", "Nuota per migliaia di chilometri con le pinne davanti."),
+ ("mulino", "mulino a vento", "Come funziona un mulino a vento?", "Le pale girano e fanno ruotare la macina."),
+ ("ascensore", "ascensore", "Perche' l'ascensore non cade?", "Se i cavi si rompono, due ganasce si stringono sulle guide."),
+ ("vichinga", "nave vichinga", "Come facevano i Vichinghi ad arrivare cosi' lontano?", "Lo scafo basso scivolava anche nei fiumi, spinto dai remi e dalla vela."),
+ ("luna", "Luna", "Perche' la Luna ha i crateri?", "Ogni cratere e' la botta di un sasso caduto dallo spazio."),
+ ("telescopio", "telescopio spaziale", "Come vede lontano un telescopio spaziale?", "Lo specchio raccoglie la luce e la manda agli strumenti."),
+ ("debito", "debito pubblico", "Che cos'e' il debito pubblico?", "Lo Stato chiede soldi in prestito e promette di ridarli."),
+ ("fortuna", "fortuna", "Esiste la fortuna?", "Se tiri un dado, ogni faccia ha la stessa probabilita'.")]
+TUTTI = {a[0]: a for a in VECCHI + PROVA + NUOVI + FRESCHI + FINALI}
