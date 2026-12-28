@@ -17,7 +17,8 @@ S0 = "You find simple objects that explain ideas. Answer only with the requested
 def PO(cosa, dom, voce): return f"""A video explains: "{dom}"
 The narrator says: "{voce}"
 "{cosa}" is an idea, it has no shape. Which one real thing, easy to recognize, shows what this sentence says: an everyday object or a part of the body? If the narrator names something you can touch, choose that or a thing made of it.
-Write one line: one adjective that tells how the object looks in this sentence and its English name, 2 to 4 words | its Italian name"""
+Write one line: English name of the object, with an adjective for how it looks in this sentence | its Italian name
+Example for danger: cracked ice | ghiaccio crepato"""
 S1 = "Prepari le figure di un video che spiega. Rispondi solo con le righe chieste."
 def P1(ogg, dom, voce): return f"""Un video spiega: "{dom}"
 Mentre si vede la figura, la voce dice: "{voce}"
@@ -80,7 +81,7 @@ def catena(a, w="", en="", seme=7):
     g = [chiedi(GA[0], GA[1].format(cosa), 4, 0.1, seme)[:1], chiedi(SI, GF(cosa), 3, 0, seme)]; R["genere"] = g; ogg = cosa
     if g[0] == "5" and idea(cosa, seme):
         t = chiedi(S0, PO(cosa, dom, vo), 24, 0.1, seme); R["idea"] = t; c = [x.strip(' ".*').lower() for x in t.split("\n")[0].split("|")]
-        if len(c) > 1: ogg, en = c[-1], re.sub(r'^(?:an?|the) | (?:that|which|with|of) .*$', '', c[0])
+        if len(c) == 2: ogg, en = c[-1], re.sub(r'^(?:an?|the) | (?:that|which|with|of) .*$', '', c[0])
     if "idea" in R and ogg != cosa:
         R.update(ogg=ogg, nome=en, fuori="", vista="FUORI", parti=[], via=[], fatti=[]); R["frase"] = frase(R); return R
     raw1 = chiedi(S1, P1(ogg, dom, vo), 130, 0.2, seme); v = righe(raw1); parti = []; it = re.split(r"[,;]", v.get("PARTI", "")); ing = re.split(r"[,;]", v.get("PARTI IN INGLESE", ""))
@@ -103,7 +104,7 @@ def catena(a, w="", en="", seme=7):
     if not P:   # nessuno dei pezzi chiesti si puo' disegnare: li sceglie lui, sapendo che cosa si deve capire
         u = colori(chiedi(S3, P3(nome, dom, [], [], v.get("CAPIRE", "")), 130, 0.2, seme)); P, v2 = leggi([(u[k][0], "") for k in sorted(u) if len(u[k]) > 2 and u[k][0] != nome][:3], {n + 1: u[k] for n, k in enumerate([k for k in sorted(u) if len(u[k]) > 2 and u[k][0] != nome])}); via += v2
     d = sum(p[4].startswith("INSIDE") for p in P); chiaro = re.search(r"\b(?:clear|transparent)\b", R["fuori"].lower())
-    b = sum(p[5].startswith("YES") for p in P); R["vista"] = "DIETRO" if b * 2 >= max(1, len(P)) and sum(p[4].startswith("INSIDE") and not p[5].startswith("YES") for p in P) < 2 else "DENTRO" if not chiaro and (d * 2 > len(P) or d >= 2 or d and re.search(r"\b(?:all.interno|dentro)\b", vo.lower())) else "FUORI"
+    b = sum(p[5].startswith("YES") for p in P); R["vista"] = "DIETRO" if b * 2 >= max(1, len(P)) and sum(p[4].startswith("INSIDE") and not p[5].startswith("YES") for p in P) < 2 else "DENTRO" if not chiaro and (d * 2 > len(P) or d >= 2 or d and re.search(r"\b(?:all.interno)\b", vo.lower())) else "FUORI"
     P = [p for p in P if p[5].startswith("YES") or not p[4].startswith("INSIDE")] if R["vista"] == "DIETRO" else [p for p in P if not p[4].startswith("INSIDE") or chiaro] or P if R["vista"] == "FUORI" else P
     R["parti"] = P; R["via"] = via
     if not P: R["grezzo"] = raw1 + " //// " + raw
