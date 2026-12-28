@@ -147,7 +147,7 @@ for (nome, finestra, modello, pagina) in [("senza finestrella", false, false, fa
         torna(); await ms(8); await esci(finestra: finestra); await ms(30); torna()
         let fine = await aspettaChe(8) { l.adesso == "fine" }
         if !fine { t.cancel() }
-        prova(arriva && fermo && attesa && fine && l.giusto && l.rifiutati == 0 && sonde <= 2, "\(p.nome): va avanti fino a \"\(stop)\", poi finisce senza rifare i passi gia' fatti")
+        prova(arriva && fermo && attesa && fine && l.giusto && l.rifiutati == 0 && sonde <= 2, "\(p.nome): va avanti fino a \"\(stop)\", poi finisce senza rifare i passi gia' fatti" + (arriva && fermo && attesa && fine && l.giusto && l.rifiutati == 0 && sonde <= 2 ? "" : " [arriva \(arriva) fermo \(fermo) attesa \(attesa) fine \(fine) giusto \(l.giusto) rifiutati \(l.rifiutati) sonde \(sonde)]"))
     }
 }
 

@@ -29,6 +29,7 @@ targets:
           - Resources/VoceInclusa
           - Resources/AdattatoreIncluso   # resto delle versioni di prima: mai nell'app
           - Resources/ModelloIncluso
+          # Resources/ProfonditaInclusa (tools/voce_inclusa.sh) resta qui: e' un .mlpackage e lo compila Xcode
       # la cartella della scena 3D va copiata intera (stessa struttura), come "folder reference"
       - path: CanaliAI/Resources/Scene
         type: folder

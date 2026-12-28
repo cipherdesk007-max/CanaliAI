@@ -1,7 +1,8 @@
 #!/bin/bash
 # Specializza un modello piccolo (per l'iPhone) sui compiti degli agenti di CanaliAI, con LoRA su Mac Apple Silicon.
 #
-#   ./train.sh                       usa i dati in data/ (seed + distill + esportati dall'app)
+#   ./train.sh                       usa i dati in data/ (distill + esportati dall'app)
+#   Se in data/ c'e' un file seed-* si ferma: quegli esempi non sono dell'utente.
 #   BASE=mlx-community/gemma-4-e4b-it-4bit ./train.sh
 #   HF_REPO=tuonome/canaliai-qwen3-4b ./train.sh      carica anche il modello su Hugging Face
 #
@@ -11,6 +12,8 @@ cd "$(dirname "$0")"
 BASE=${BASE:-mlx-community/Qwen3-4B-4bit}
 ITERS=${ITERS:-800}
 OUT=${OUT:-out}
+SEMI="$(find data -name 'seed-*' 2>/dev/null)"
+[ -z "$SEMI" ] || { echo "Mi fermo: in training/data ci sono esempi non dell'utente:"; echo "$SEMI"; echo "Spostali fuori da training/data e rilancia."; exit 1; }
 
 [ "$(uname -m)" = "arm64" ] || { echo "MLX funziona solo sui chip Apple (M1 o successivo)."; echo "Mac Intel: usa training/pc/CanaliAI-PC.command (PyTorch) oppure training/colab/ (GPU gratuita)."; exit 1; }
 MACOS_MAJOR=$(sw_vers -productVersion | cut -d. -f1)
@@ -26,7 +29,7 @@ if [ ! -d .venv ]; then
 fi
 PY=.venv/bin
 
-# 1) unisce tutti i dati: esempi a mano, distillati dal modello insegnante, esportati dall'app (AirDrop in data/)
+# 1) unisce tutti i dati: distillati dal modello insegnante, esportati dall'app (AirDrop in data/)
 mkdir -p "$OUT/data"
 cat data/*-train.jsonl data/canaliai-training*.jsonl 2>/dev/null | grep -v '^$' > "$OUT/data/all.jsonl" || true
 cat data/*-valid.jsonl 2>/dev/null | grep -v '^$' > "$OUT/data/valid.jsonl" || true

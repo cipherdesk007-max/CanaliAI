@@ -295,6 +295,7 @@ private struct MessageRow: View {
                     if let x = message.uscita, p.status == .rendered, chat.caricamenti[p.id] == nil { sceltaUscita(x) }
                 }
                 if let t = message.tasti, !t.voci.isEmpty { TastiMessaggio(message: message, tasti: t) }
+                if let a = message.aiuto { AiutoRiga(scheda: a) }
                 if message.record != nil || message.projectId != nil {
                     HStack(spacing: 18) {
                         Button { UIPasteboard.general.string = message.text } label: { Image(systemName: "doc.on.doc") }

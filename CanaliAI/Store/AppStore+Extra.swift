@@ -133,6 +133,7 @@ extension AppStore {
             var q = narrationRequest(p, channel: c)
             q.lines = t.righe
             q.language = t.lingua
+            if p.giro == true { q.effetti = cartellaGiro(p.id)?.leggi(CartellaGiro.Voce.self, "voce.json")?.effetti }
             if !VoiceEngine.isNatural(q.voiceId) { q.voiceId = "" }   // le voci di Apple parlano una lingua sola
             let u = dir.appendingPathComponent("audio-\(t.lingua).m4a")
             SchermoAcceso.tieni("doppiaggio")

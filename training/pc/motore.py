@@ -1,16 +1,18 @@
 #!/usr/bin/env python3
-"""Il motore di CanaliAI PC: l'unico programma che lavora. Lo tiene acceso macOS (servizio com.canaliai.usb).
+"""Il motore di CanaliAI PC: l'unico programma che lavora. Lo accende la finestra (finestra.py) e vive quanto lei: chiusa la finestra si
+ferma tutto, anche i processi avviati da qui (figli.py).
 
 Tre parti nello stesso processo:
   - telefono: aspetta l'iPhone sul cavo USB, legge i dati, scrive avanzamento, regole e adattatore nuovo;
   - lavori:   un addestramento o un esame alla volta, in un processo figlio che si può interrompere e riprendere;
   - finestra: serve la pagina http://127.0.0.1:8765/gui, visibile solo da questo Mac (gui.py).
 
-Quando si addestra: solo dagli esempi dell'utente. La prima volta ne servono dati.MINIMO; poi su richiesta, oppure da solo con almeno
+L'addestramento e' SPENTO (ADDESTRA): questo Mac non addestra ne' da solo ne' a comando, finche' non c'e' un esame vero del risultato.
+Com'era, e come torna se si riaccende: solo dagli esempi dell'utente. La prima volta ne servono dati.MINIMO; poi su richiesta, oppure da solo con almeno
 5 nuovi, o anche 1 solo se l'ultima volta è stata più di 3 giorni fa. Mai se l'iPhone scrive con un modello diverso da quello che
 questo Mac sa addestrare (BASE): il risultato non si potrebbe usare. Vedi ostacolo().
 """
-import asyncio, fcntl, hashlib, json, os, re, shutil, signal, subprocess, sys, threading, time
+import asyncio, hashlib, json, os, re, shutil, signal, subprocess, sys, threading, time
 
 import _python_giusto
 
@@ -20,10 +22,14 @@ if __name__ == "__main__":
 import adattatori
 import converti_adattatore
 import dati
+import figli
 from comune import (ADATTATORI, BASE, DAL_VIVO, ESAME, HERE, HOME, LAVORO, PORTA, RISULTATI, VERSIONE, leggi_json, log,
                     scrivi_json)
 from telefono import Aspetta, Pieno, Staccato, Telefono
 
+ADDESTRA = False                         # spento apposta: vedi sopra. Le prove lo riaccendono (tests/avvia_motore.py)
+SPENTO = "L'addestramento su questo Mac è spento: per ora l'iPhone usa il modello di serie. I tuoi esempi restano salvati."
+AL_MASSIMO = 12                          # secondi per chiudere bene tutto; poi si esce comunque
 LAVORA = {"preparo", "addestro", "converto", "esame", "invio"}
 PEGGIORE = 0.10                          # loss di controllo: oltre questo aumento il modello nuovo si scarta
 RITENTA = [30, 120, 360, 1440]           # minuti di attesa dopo un errore, se nessuno chiede niente
@@ -132,7 +138,7 @@ class Motore:
             self.interrotto = "In pausa: tocca Riprendi quando vuoi, non si perde niente."
             f = self.figlio
         if f and f.poll() is None:
-            f.terminate()
+            figli.segnale(f.pid)
         else:
             self.imposta("pausa", self.interrotto)
 
@@ -149,10 +155,12 @@ class Motore:
 
     def ostacolo(self):
         """Perché adesso addestrare non serve o non si può: {"codice", "testo"} e "mancano", oppure None."""
+        if not ADDESTRA:
+            return {"codice": "spento", "testo": SPENTO, "mancano": 0}
         mio, suo = converti_adattatore.base_app(BASE), self.app.get("modello_base")
         mancano = 0 if adattatori.attuale()["nome"] else dati.mancano()
         pochi = (f"Ho {dati.tutti()} esempi tuoi: per cominciare ne servono {dati.MINIMO}, ne mancano {mancano}. Arrivano dai video "
-                 "andati meglio (dopo 3 giorni) e dalle risposte della chat con 👍.") if mancano else ""
+                 "e dalle risposte della chat a cui metti 👍.") if mancano else ""
         sa = nome_modello(BASE)
         if not self.app:
             codice, testo = "sconosciuto", "Non so ancora con quale modello scrive l'iPhone: collega il cavo e apri YT Manager AI."
@@ -259,7 +267,7 @@ class Motore:
         if sys.platform != "darwin":
             return None
         try:
-            return subprocess.Popen(["/usr/bin/caffeinate", "-i", "-s", "-w", str(os.getpid())])
+            return figli.avvia(["/usr/bin/caffeinate", "-i", "-s", "-w", os.getpid()])
         except OSError:
             return None
 
@@ -379,8 +387,8 @@ class Motore:
         with self.blocco:        # stesso blocco di ferma() e spegni(): o vedono il figlio, o il figlio non parte
             self.se_fermato()
             self.interrotto = None
-            self.figlio = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace",
-                                           bufsize=1, cwd=str(HERE), env=dict(os.environ, CANALIAI_PYTHON_OK="1"))
+            self.figlio = figli.avvia(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace",
+                                      bufsize=1, cwd=str(HERE), env=dict(os.environ, CANALIAI_PYTHON_OK="1"))
         p = self.figlio
         with open(DAL_VIVO, "w", encoding="utf-8") as reg:
             for riga in p.stdout:
@@ -706,7 +714,7 @@ class Motore:
         e = leggi_json(ERRORI)
         if self.pausa:
             self.imposta("pausa", "In pausa: tocca Riprendi quando vuoi, non si perde niente.")
-        elif self.sospeso():
+        elif self.sospeso() and not self.ostacolo():
             self.imposta("preparo", "riprendo l'addestramento interrotto")
         elif self.da_inviare():
             self.pronto(a)
@@ -729,37 +737,51 @@ class Motore:
         log(f"{testo} Liberati {adattatori.togli_vecchi() / 1e6:.0f} MB.")
 
     def spegni(self, *_):
+        """Il programma si chiude: si chiede a tutti di fermarsi. Il resto lo fa main(), e dopo AL_MASSIMO secondi si esce comunque."""
+        prima, self.chiusura = self.chiusura, True
         self.interrotto = "Il programma si è riavviato: riprendo da solo."
-        self.chiusura = True
+        if not prima:
+            threading.Thread(target=self._basta, daemon=True).start()
         f = self.figlio
         if f and f.poll() is None:
-            f.terminate()
+            figli.segnale(f.pid)
         self.sveglia.set()
 
-
-def unico():
-    """Un solo motore alla volta su questo Mac."""
-    HOME.mkdir(parents=True, exist_ok=True)
-    f = open(HOME / "motore.lock", "a+")
-    try:
-        fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
-    except OSError:
-        sys.exit("YT Manager AI per Mac è già acceso.")
-    return f
+    @staticmethod
+    def _basta():
+        fine = time.time() + AL_MASSIMO
+        figli.chiudi()
+        time.sleep(max(0, fine - time.time()))
+        log("non riesco a chiudere tutto con calma: esco lo stesso")
+        figli.chiudi(0)
+        os._exit(0)
 
 
 def main():
-    lock = unico()  # noqa: F841 - tenuto finché il processo vive
+    # si aspetta un po': quello di prima si sta ancora chiudendo, o il guardiano sta fermando i suoi figli
+    lock = figli.unico(float(os.environ.get("CANALIAI_ASPETTA", "15")))  # tenuto finché il processo vive
+    if not lock:
+        sys.exit("YT Manager AI per Mac è già acceso.")
     log(f"YT Manager AI per Mac {VERSIONE} acceso (processo {os.getpid()})")
+    if n := figli.pulisci():
+        log(f"fermati {n} processi rimasti accesi dall'ultima volta")
+    figli.guardia()
+    import ripartenza
+    ripartenza.riparti()             # una volta sola, prima che qualcuno legga i file vecchi
     m = Motore(int(os.environ.get("CANALIAI_ESAME", "3")))
-    signal.signal(signal.SIGTERM, lambda *_: m.spegni())
-    signal.signal(signal.SIGINT, lambda *_: m.spegni())
+    for s in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):       # SIGHUP: chiuso il Terminale da cui è partito
+        signal.signal(s, lambda *_: m.spegni())
     import gui
     from studio.innesto import innesta
     innesta(m)                       # il Mac fa anche i video (studio/)
     server = gui.avvia_server(m, int(os.environ.get("CANALIAI_PORTA", PORTA)))
     m.avvio()
-    threading.Thread(target=m.ciclo_lavori, daemon=True).start()
+    if ripartenza.ferma:
+        m.memo["avviso"] = ripartenza.ferma
+    figli.segui_chi_mi_ha_aperto(lambda: m.spegni())
+    gui.segui_la_pagina(m)
+    filo = threading.Thread(target=m.ciclo_lavori, daemon=True)
+    filo.start()
 
     async def tutto():
         t = asyncio.create_task(m.ciclo_telefono())
@@ -767,6 +789,8 @@ def main():
             await asyncio.sleep(0.3)
         t.cancel()
     asyncio.run(tutto())
+    figli.chiudi()                   # torna quando non ne resta acceso nessuno
+    filo.join(3)                     # scrive a che punto era: riaprendo si riprende da lì
     server.shutdown()
     log("spento")
     os._exit(0)

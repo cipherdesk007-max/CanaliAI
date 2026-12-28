@@ -22,7 +22,8 @@ enum RipresaCaricamento {
     }
     static func segna(_ id: UUID, url: URL, file: URL, testi: String) { tutte[id.uuidString] = Sessione(url: url, impronta: impronta(file), testi: testi, quando: Date()) }
     static func dimentica(_ id: UUID) { tutte[id.uuidString] = nil }
-    static func aperto(_ id: UUID) -> Bool { tutte[id.uuidString] != nil }
+    /// Google la tiene ancora aperta: dopo qualche giorno non e' piu' un caricamento in corso.
+    static func aperto(_ id: UUID, adesso: Date = Date()) -> Bool { tutte[id.uuidString].map { adesso.timeIntervalSince($0.quando) < giorni * 86_400 } ?? false }
     /// All'avvio: restano solo quelle di video ancora da caricare.
     static func pulisci(tieni: Set<UUID>, adesso: Date = Date()) {
         tutte = tutte.filter { k, s in UUID(uuidString: k).map { tieni.contains($0) } == true && adesso.timeIntervalSince(s.quando) < giorni * 86_400 }

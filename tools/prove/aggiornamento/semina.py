@@ -75,7 +75,7 @@ def semina(casa, versione=None, togliPubblicati=True):
     if da("247915d"):
         metti(D + "Esempi/foto-mare.jpg"); metti(D + "Canali/Mare Prova/stile.md")
         metti(D + "canaliai-regole.json", {"v": 1, "testo": "REGOLE DELL'UTENTE:\n- Frasi piu' corte", "regole": ["Frasi piu' corte"]})
-        metti(D + "canaliai-app-stato.json", {"v": 1}); metti(D + "canaliai-pc-stato.json", {"v": 1})
+        metti(D + "canaliai-app-stato.json", {"v": 1}); metti(D + "canaliai-app-vita.json", {"v": 1}); metti(D + "canaliai-pc-stato.json", {"v": 1})
         A = D + "Adattatori/canaliai-20261220-101010/"
         metti(A + "adapters.safetensors", os.urandom(5000))
         metti(A + "adapter_config.json", {"fine_tune_type": "lora", "num_layers": 16})

@@ -31,8 +31,8 @@ find "$CASA" -type f | LC_ALL=C sort | zip -qX "$ZIP" -@
 mkdir "$T/nuova"; unzip -q "$ZIP" -d "$T/nuova"; P="$T/nuova/$CASA"
 [ "$(ls "$T/nuova")" = "$CASA" ] || no "nello zip c'e' piu' di una cartella"
 for F in CanaliAI-PC.command Togli-CanaliAI-PC.command; do [ -x "$P/$F" ] || no "$F non si puo' aprire: ha perso il permesso"; done
-for F in LEGGIMI.txt motore.py telefono.py gui.html finestra.py train_torch.py esame.py requirements.txt vincoli-mac-intel.txt \
-         studio/innesto.py studio/studio.py studio/atti.py studio/fai_atti.py studio/fai_video.py studio/pagina.js studio/audio.js studio/finestra.js studio/requisiti.txt; do
+for F in LEGGIMI.txt motore.py figli.py ripartenza.py telefono.py gui.html finestra.py train_torch.py esame.py requirements.txt vincoli-mac-intel.txt \
+         studio/innesto.py studio/revisore.py studio/vita.py studio/studio.py studio/atti.py studio/fai_atti.py studio/fai_video.py studio/pagina.js studio/audio.js studio/finestra.js studio/requisiti.txt; do
   [ -s "$P/$F" ] || no "manca $F"
 done
 MALE="$(find "$P" \( -name '*.jsonl' -o -name '*.safetensors' -o -name '*seed*' -o -name '*.pyc' -o -name __pycache__ -o -name tests -o -name campione -o -name data \

@@ -72,6 +72,10 @@ func provaFontiScelte() async {
     ok("ricerca a gruppi: vale il primo", FontiScelte.ricerca("VOCI: Deserto\nCERCA: deserto freddo notte; calore specifico; irradianza\nCERCA2: irradianza; notte serena").cerca == "deserto freddo notte" && FontiScelte.ricerca("CERCA2: irradianza; notte serena").cerca2 == "notte serena" && FontiScelte.ricerca("CERCA: gelo; aria").cerca == "gelo aria")
     let ct0 = await giroFonti(Array(repeating: [ricercaBuona, "1", "2", "0"], count: 12).flatMap { $0 }).1.p.count
     ok("mai oltre il tetto", ct0 <= FontiScelte.massimoChiamate, "\(ct0)")
+    // ogni pagina sembra buona e poi non regge mai: a dodici domande ci si ferma e si dice di mandare una pagina
+    let (fermo, cf) = await giroFonti(Array(repeating: [ricercaBuona, "1", "2", "0", "0"], count: 12).flatMap { $0 }), nf = await cf.p.count
+    if case .nessuna(let l)? = fermo { ok("al massimo sedici domande, poi l'avviso di sempre", FontiScelte.massimoChiamate == 16 && nf <= 16 && FontiScelte.avviso("x", lette: l).contains("incolla qui il link o il testo"), "\(nf)") } else { ok("al massimo sedici domande, poi l'avviso di sempre", false, "\(nf) \(String(describing: fermo))") }
+    await provaSguardi()
     if case .nonRiuscita? = await giroFonti([ricercaBuona, "boh", ricercaBuona, "boh", "boh"]).0 { ok("risposte illeggibili: regole di prima", true) } else { ok("risposte illeggibili: regole di prima", false) }
     if case .nonRiuscita? = await giroFonti([ricercaBuona, ricercaBuona], muta: true).0 { ok("senza rete: regole di prima", true) } else { ok("senza rete: regole di prima", false) }
     ok("la pagina parla di quello che si chiede", FontiScelte.parlaDi(["dita", "raggrinziscono", "acqua"], "Le dita immerse a lungo in acqua cambiano aspetto.") && !FontiScelte.parlaDi(["dita", "raggrinziscono", "acqua"], "L'osmosi è la diffusione dell'acqua attraverso una membrana."))
@@ -102,4 +106,37 @@ func provaFontiScelte() async {
     let q = await viste.p
     ok("inglese: una frase alla volta al Controllore", q.count >= 4 && q.allSatisfy { $0.components(separatedBy: "fonte:").count == 2 }, "\(q.count)")
     ok("inglese: quella non confermata e' tolta o segnalata", !(l.frasi ?? []).contains { $0.testo.contains("motore") && $0.dubbio == nil }, "\(l.frasi ?? [])")
+}
+
+/// Guardare tante immagini aprendo il modello una volta sola: qui il giro delle domande, col modello finto.
+private func provaSguardi() async {
+    struct Rotta: Error {}
+    let sette = (1...7).map { Sguardo(immagini: [URL(fileURLWithPath: "/I\($0).jpg")], domanda: "d\($0)", tetto: 90) }
+    var viste: [String] = [], esiti: [String] = []
+    let g = SguardoDiGruppo(sette)
+    var r = try? await g.fai(ferma: { nil }, guarda: { viste.append($0.domanda); return "r" + $0.domanda }, ogni: { n, altra, t in esiti.append("\(n)\(altra)\(t)"); return nil })
+    ok("sguardi: tutte, in ordine, una volta", r == nil && g.finito && viste == sette.map(\.domanda) && esiti.first == "0falserd1" && esiti.count == 7, "\(viste) \(esiti)")
+    // iOS toglie la scheda grafica alla quarta: si riprende da quella, non dalla prima
+    viste = []; let h = SguardoDiGruppo(sette); var rompi = true
+    do { _ = try await h.fai(ferma: { nil }, guarda: { if $0.domanda == "d4", rompi { rompi = false; throw Rotta() }; viste.append($0.domanda); return "" }, ogni: { _, _, _ in nil }); ok("sguardi: l'errore esce", false) } catch { ok("sguardi: l'errore esce", error is Rotta && !h.finito) }
+    r = try? await h.fai(ferma: { nil }, guarda: { viste.append($0.domanda); return "" }, ogni: { _, _, _ in nil })
+    ok("sguardi: riprende da dove era", viste == sette.map(\.domanda), "\(viste)")
+    // una seconda domanda sulla stessa immagine, e mai una terza
+    viste = []; let k = SguardoDiGruppo(Array(sette.prefix(2)))
+    _ = try? await k.fai(ferma: { nil }, guarda: { viste.append($0.domanda); return "" }, ogni: { n, _, _ in Sguardo(immagini: [], domanda: "ancora\(n)") })
+    ok("sguardi: una seconda domanda sola", viste == ["d1", "ancora0", "d2", "ancora1"], "\(viste)")
+    viste = []; let c = SguardoDiGruppo(sette)
+    let p = try? await c.fai(ferma: { viste.count == 3 ? "il telefono e' caldo" : nil }, guarda: { viste.append($0.domanda); return "" }, ogni: { _, _, _ in nil })
+    ok("sguardi: caldo o memoria, si ferma e dice perche'", p == .some("il telefono e' caldo") && viste.count == 3 && !c.finito, "\(viste)")
+    let t = try? await SguardoDiGruppo(sette).fai(entro: -1, ferma: { nil }, guarda: { _ in "" }, ogni: { _, _, _ in nil })
+    ok("sguardi: non tiene il turno per sempre", t?.isEmpty == false)
+    let a = Task { () -> Int in
+        var n = 0
+        do { _ = try await SguardoDiGruppo(sette).fai(ferma: { nil }, guarda: { _ in n += 1; if n == 2 { withUnsafeCurrentTask { $0?.cancel() } }; return "" }, ogni: { _, _, _ in nil }) } catch { return error is CancellationError ? n : -1 }
+        return -2
+    }
+    let n = await a.value; ok("sguardi: Annulla vale subito", n == 2, "\(n)")
+    let u = URL(fileURLWithPath: "/m"), G = Occhio(nome: "4B", cartella: u, serve: 100, grande: true), P = Occhio(nome: "2B", cartella: u, serve: 50)
+    ok("occhio: il grande solo se c'entra", Occhio.quale(grande: G, piccolo: P, liberi: 100) == G && Occhio.quale(grande: G, piccolo: P, liberi: 99) == P && Occhio.quale(grande: G, piccolo: P, liberi: 0) == P)
+    ok("occhio: quello che c'e'", Occhio.quale(grande: G, piccolo: nil, liberi: 10) == G && Occhio.quale(grande: nil, piccolo: P, liberi: 10) == P && Occhio.quale(grande: nil, piccolo: nil, liberi: 1000) == nil)
 }

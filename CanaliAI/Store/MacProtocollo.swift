@@ -58,6 +58,14 @@ struct MacPresenza: Codable, Equatable {
         /// Sa disegnare gli Short del giro nuovo (scena.json). nil = programma da aggiornare.
         var giro: Bool? = nil
     }
+    /// Sa rileggere una scheda (la seconda AI). nil = programma vecchio: non gli si manda niente e l'iPhone fa da solo.
+    struct Revisore: Codable, Equatable {
+        var pronto: Bool
+        var modello: String?
+        /// Quanto ci mette, piu' o meno.
+        var secondi: Double?
+        var motivo: String?
+    }
     var v: Int
     var mac: String
     var video: Video
@@ -66,6 +74,7 @@ struct MacPresenza: Codable, Equatable {
     /// Video che il Mac ha ancora da finire, quello in corso compreso (facoltativo: i programmi vecchi non lo scrivono).
     var in_coda: Int? = nil
     var atti: Atti? = nil
+    var revisore: Revisore? = nil
 }
 
 struct MacStato: Codable, Equatable {
@@ -94,7 +103,35 @@ struct MacEsito: Codable, Equatable {
     var tipo: String
     var file: [File]
     var video: Video?
+    struct Revisione: Codable, Equatable { var problemi: [RilievoMac]; var modello: String?; var secondi: Double? }
     var testo: Testo?
+    var revisione: Revisione? = nil
+}
+
+/// Un problema grosso trovato dal Mac rileggendo la scheda. `dove`: una frase o una figura. Niente `correzione` = non ne ha una affidabile.
+struct RilievoMac: Codable, Equatable, Sendable { var dove: String; var tipo: String; var problema: String; var correzione: String? = nil }
+
+/// Quando chiedere al Mac di rileggere, e quanto aspettarlo. Il disegno viene prima: se il Mac ha altro da fare non si chiede.
+enum MacRevisore {
+    /// Secondi in tutto. Partono quando l'iPhone comincia a disegnare le figure, quindi di solito non si aspetta tanto.
+    static let tetto: Double = 150
+    /// Il Mac c'e' ma non prende il lavoro.
+    static let presa: Double = 20
+
+    static func conviene(_ m: MacPresenza?) -> Bool {
+        guard let m, m.occupato == nil, (m.in_coda ?? 0) == 0, let r = m.revisore, r.pronto else { return false }
+        return (r.secondi ?? 0) <= tetto
+    }
+    /// Solo rilievi su cose che ci sono davvero, uno per cosa.
+    static func buoni(_ p: [RilievoMac], di r: MacLavoro.Revisione) -> [RilievoMac] {
+        var liberi = Set(r.frasi.flatMap { [$0.id] + $0.figure.map(\.id) })
+        return p.compactMap { x in
+            let che = x.problema.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !che.isEmpty, liberi.remove(x.dove) != nil else { return nil }
+            let c = x.correzione?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            return RilievoMac(dove: x.dove, tipo: x.tipo, problema: String(che.prefix(200)), correzione: c.isEmpty || c.count > 600 ? nil : c)
+        }
+    }
 }
 
 /// Quello che serve per rifare l'audio sul Mac senza ripetere le regole di lettura: battute gia' divise in pezzi "da leggere".
@@ -163,13 +200,21 @@ struct MacLavoro: Codable {
         var scena: String
     }
     struct Testo: Codable { var system: String; var prompt: String; var massimo: Int; var temperatura: Double }
+    /// La scheda da rileggere: frasi e, a parole, che cosa si vede in ogni figura.
+    struct Revisione: Codable, Sendable {
+        struct Figura: Codable, Sendable { var id: String, mostra: String }
+        struct Frase: Codable, Sendable { var id: String, testo: String, figure: [Figura] }
+        var domanda: String, secondi: Double, frasi: [Frase]
+    }
     var v = MacProtocollo.versione
     var id = UUID().uuidString
     var tipo: String
     var creato = Date().timeIntervalSince1970
     var video: Video? = nil
     var testo: Testo? = nil
+    var revisione: Revisione? = nil
 
+    static func revisione(_ r: Revisione) -> MacLavoro { MacLavoro(tipo: "revisione", revisione: r) }
     static func video(_ p: VideoProject, canale: Channel, audio: NarrationRequest, scena: String) -> MacLavoro {
         var pulito = p
         pulito.prompts = [:]        // servono solo all'addestramento, che li prende dai dati dell'app
@@ -299,6 +344,7 @@ struct MacCartella {
         }
         if tipo == "video", !e.file.contains(where: { $0.nome == "video.mp4" }) || e.video == nil { throw Sbagliata(errorDescription: "manca il video") }
         if tipo == "testo", (e.testo?.risposta ?? "").isEmpty { throw Sbagliata(errorDescription: "manca il testo") }
+        if tipo == "revisione", e.revisione == nil { throw Sbagliata(errorDescription: "manca la rilettura") }
         return e
     }
 
