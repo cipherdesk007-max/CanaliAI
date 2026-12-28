@@ -1,11 +1,11 @@
 import Foundation
 
-/// Le versioni nuove della nostra AI, dal progetto su GitHub (modello/ai.json; i pesi stanno nelle release, in pezzi sotto i 2 GB).
+/// Le versioni nuove della nostra AI, dal progetto dei modelli su GitHub (ai.json; i pesi stanno nelle release, in pezzi sotto i 2 GB).
 /// Qui solo la scheda e i suoi controlli: scaricare, provare e cambiare lo fa Store/AggiornaAI.swift. Prove in tools/prove/main.swift.
 /// Una versione nuova prende il posto del 4B: stessa architettura (config.json), pesi nostri.
 enum AINostra {
-    static let progetto = "cipherdesk007-max/CanaliAI"
-    static let scheda = URL(string: "https://raw.githubusercontent.com/\(progetto)/main/modello/ai.json")!
+    static let progetto = "cipherdesk007-max/YT-Manager---Ai-Model"
+    static let scheda = URL(string: "https://raw.githubusercontent.com/\(progetto)/main/ai.json")!
     static let release = "https://github.com/\(progetto)/releases/download/"
     static let diSerie = "1.0"
 

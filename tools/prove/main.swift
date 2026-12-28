@@ -129,8 +129,9 @@ do {
     prova(scheda("1.1", base + [pezzo("m.safetensors", nil, 10, "abc")]) == nil && scheda("1.1", base + [pezzo("m.safetensors", nil, 5_000_000_000)]) == nil, "scheda AI: impronta o peso sbagliati")
     prova(scheda("1.1", base + [w, w]) == nil, "scheda AI: nome doppio")
     prova(AINostra.piuNuova("1.10", di: "1.9") && AINostra.piuNuova("2", di: "1.9.9") && !AINostra.piuNuova("1.0", di: "1") && !AINostra.piuNuova("0.9", di: "1.0"), "scheda AI: ordine delle versioni")
-    let mia = FileManager.default.contents(atPath: "modello/ai.json").flatMap(AINostra.leggi)
-    prova(mia?.versione == AINostra.diSerie, "scheda AI: quella del progetto")
+    let mia = AINostra.leggi(Data(#"{"versione":"1.0","note":"di serie","pezzi":[]}"#.utf8))
+    prova(mia?.versione == AINostra.diSerie, "scheda AI: quella di serie")
+    prova(AINostra.scheda.absoluteString == "https://raw.githubusercontent.com/cipherdesk007-max/YT-Manager---Ai-Model/main/ai.json" && AINostra.release.hasPrefix("https://github.com/cipherdesk007-max/YT-Manager---Ai-Model/"), "scheda AI: dal progetto dei modelli")
 }
 
 print(errori == 0 ? "Prove della logica: tutte passate" : "Prove della logica: \(errori) sbagliate")

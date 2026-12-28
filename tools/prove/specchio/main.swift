@@ -38,7 +38,7 @@ func tutto(_ parte: URL, _ byte: Int64, _ s: String, _ pezzi: [Specchio.Pezzo]?,
 let buona = String(repeating: "a", count: 64)
 func voce(_ byte: Int64, _ s: String, _ p: [(String, Int64)]) -> Specchio.Elenco { ["x": .init(file: [.init(nome: "f", byte: byte, sha: s, pezzi: p.map { .init(url: $0.0, byte: $0.1, sha: buona) })])] }
 let R = Specchio.release
-prova(R == "https://github.com/cipherdesk007-max/CanaliAI/releases/download/modelli-1/", "l'indirizzo e' nel nostro progetto: \(R)")
+prova(R == "https://github.com/cipherdesk007-max/YT-Manager---Ai-Model/releases/download/modelli-1/", "l'indirizzo e' nel nostro progetto: \(R)")
 prova(Specchio.pezzi(voce(10, buona, [(R + "a.00", 6), (R + "a.01", 4)]), byte: 10, sha: buona)?.count == 2, "elenco buono")
 prova(Specchio.pezzi(nil, byte: 10, sha: buona) == nil, "senza elenco")
 prova(Specchio.pezzi(voce(10, buona, [(R + "a", 10)]), byte: 11, sha: buona) == nil && Specchio.pezzi(voce(10, String(repeating: "b", count: 64), [(R + "a", 10)]), byte: 10, sha: buona) == nil, "un altro modello nell'elenco non vale")

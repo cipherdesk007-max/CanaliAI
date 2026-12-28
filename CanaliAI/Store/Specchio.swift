@@ -3,7 +3,7 @@ import Foundation
 import FoundationNetworking
 #endif
 
-/// Le copie dei modelli aperti nel NOSTRO progetto (release "modelli-1", la fa tools/specchio_modelli.py): si scarica da li' per primo.
+/// Le copie dei modelli aperti nel NOSTRO progetto dei modelli (release "modelli-1", la fa strumenti/copia_modelli.py di la'): si scarica da li' per primo.
 /// L'elenco dice solo DOVE sono i pezzi. Quali file, quanto pesano e che impronta hanno sta scritto nell'app: un elenco cambiato non cambia modello,
 /// al massimo non vale, e si va all'originale (Hugging Face, revisione fissa: stessi byte, quindi si continua da dove si era). Prove: tools/prove/specchio.
 enum Specchio {

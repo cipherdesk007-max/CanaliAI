@@ -15,10 +15,10 @@ _ST = ("Supertone/supertonic-3", "3cadd1ee6394adea1bd021217a0e650ede09a323")
 LLAMA_TAG = "b13171"
 LLAMA = {"x86_64": ("x64", 12864698, "bae9cd399cb4d676a85c736edbc7c0ef4e186a5be615efd0b8d17bdaaff04b86"),
          "arm64": ("arm64", 17281988, "2aabc6be47f7287c30c734c6af2118a765b8e1db17bde84af3a34c134561d84b")}
-# I modelli copiati nel nostro progetto (tools/specchio_modelli.py): si prova prima li'. Vale solo un file con la stessa misura e la stessa
+# I modelli copiati nel nostro progetto dei modelli (strumenti/copia_modelli.py di la'): si prova prima li'. Vale solo un file con la stessa misura e la stessa
 # impronta scritte qui sotto. Voce e modelli GGUF del Mac ci sono tutti (voci "voce", "mac-testo4b", "mac-testo9b" di modelli.json); se la release
 # non risponde, o un domani cambia un file qui sotto, si prende da Hugging Face, a revisione fissa.
-NOSTRI = "https://github.com/cipherdesk007-max/CanaliAI/releases/download/modelli-1/"
+NOSTRI = "https://github.com/cipherdesk007-max/YT-Manager---Ai-Model/releases/download/modelli-1/"
 LLAMA_MACOS = (13, 3)         # sotto non si apre
 MARGINE = 5e9                 # byte da lasciare sempre liberi sul Mac
 
