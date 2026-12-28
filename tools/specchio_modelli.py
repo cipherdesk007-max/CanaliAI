@@ -6,9 +6,10 @@ import hashlib, json, os, subprocess, sys, urllib.request
 TAG, TAGLIO = "modelli-1", 1_900_000_000
 MODELLI = {
     "testo": dict(repo="mlx-community/Qwen3.5-4B-MLX-4bit", rev="32f3e8ecf65426fc3306969496342d504bfa13f3", licenza="Apache 2.0", base="Qwen3.5 4B di Qwen, convertito in MLX da mlx-community", solo=None),
+    "piccolo": dict(repo="mlx-community/Qwen3.5-2B-4bit", rev="674aaa7240b91e8012fcad5d791b7dfe5ba90207", licenza="Apache 2.0", base="Qwen3.5 2B di Qwen, convertito in MLX da mlx-community", solo=None),
     "disegno": dict(repo="prism-ml/bonsai-image-ternary-4B-mlx-2bit", rev="2c24c81b934a658ba5590cf39088ba929985b4a8", licenza="Apache 2.0",
                     base="Bonsai Image 4B di Prism ML, da FLUX.2 klein 4B di Black Forest Labs; testo di Qwen3 4B",
-                    solo=("LICENSE", "NOTICE.md", "manifest.json", "scheduler/", "text_encoder-mlx-4bit/", "transformer-packed-mflux/", "vae/")),
+                    solo=("LICENSE", "NOTICE.md", "manifest.json", "model_index.json", "tokenizer/", "scheduler/", "text_encoder-mlx-4bit/", "transformer-packed-mflux/", "vae/")),
     # quelli del programma per il Mac (training/pc/studio/pezzi.py): stesse revisioni
     "mac-testo4b": dict(repo="unsloth/Qwen3.5-4B-GGUF", rev="e87f176479d0855a907a41277aca2f8ee7a09523", licenza="Apache 2.0", base="Qwen3.5 4B di Qwen, convertito in GGUF da Unsloth", solo=("Qwen3.5-4B-Q4_K_M.gguf",)),
     "mac-testo9b": dict(repo="unsloth/Qwen3.5-9B-GGUF", rev="3885219b6810b007914f3a7950a8d1b469d598a5", licenza="Apache 2.0", base="Qwen3.5 9B di Qwen, convertito in GGUF da Unsloth", solo=("Qwen3.5-9B-Q4_K_M.gguf",)),
