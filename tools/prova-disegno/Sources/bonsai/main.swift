@@ -29,6 +29,16 @@ if a.first == "sonda" {
     for (n, (x, y)) in zip(["2 bit", "4 bit", "attenzione", "conv"], zip(g, c)) { print("  ", n, "scarto massimo relativo", (abs(x - y).max() / abs(y).max()).item(Float.self)) }
     exit(0)
 }
+if a.first == "lente" {   // gli stessi disegni compressi del programma ufficiale, aperti dalla lente dell'app
+    let lente = try PittoreLente(PittoreModello.cartella.appendingPathComponent("vae/diffusion_pytorch_model.safetensors"))
+    for (n, z) in try loadArrays(url: URL(fileURLWithPath: a[1])) {
+        for (c, t) in [("lente", nil), ("lentetasselli", 32)] as [(String, Int?)] {
+            try FileManager.default.createDirectory(atPath: c, withIntermediateDirectories: true)
+            try Data(try lente.colori(z.transposed(0, 2, 3, 1), tassello: t, fermo: {})).write(to: URL(fileURLWithPath: "\(c)/\(n).rgb"))
+        }
+    }
+    exit(0)
+}
 struct Voce: Codable { var id: String, testo: String }
 let voci = try JSONDecoder().decode([Voce].self, from: Data(contentsOf: URL(fileURLWithPath: "descrizioni.json")))
 func riga(_ t: String, _ n: String) -> String { t.split(separator: "\n").first { $0.hasPrefix(n + ":") }.map { $0.dropFirst(n.count + 1).trimmingCharacters(in: .whitespaces) } ?? "" }

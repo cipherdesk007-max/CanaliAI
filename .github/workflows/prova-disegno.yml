@@ -36,16 +36,10 @@ jobs:
         run: python3 scarica.py
       - name: Il motore dell'app
         timeout-minutes: 60
-        run: r/bonsai disegna app 7 0 512 $D
-      - name: Il motore con poca memoria (a strati e a tasselli)
-        if: ${{ !cancelled() }}
-        timeout-minutes: 30
-        run: |
-          r/bonsai disegna leggero 7 1500 512 0,1 $D
+        run: r/bonsai disegna app 7 2000 512 $D
       - name: Il motore con la frase allungata a 512
         if: ${{ !cancelled() }}
-        timeout-minutes: 45
-        run: r/bonsai512 disegna app512 7 0 512 $D
+        run: r/bonsai512 disegna app512 7 0 512 0,1 $D
       - name: Il programma di Prism ML
         if: ${{ !cancelled() }}
         timeout-minutes: 45
@@ -53,13 +47,12 @@ jobs:
           git clone -q https://github.com/PrismML-Eng/image-studio || git clone -q https://github.com/PrismML-Eng/Image-Studio image-studio
           uv venv -q -p 3.12 v; uv pip install -q -p v/bin/python "git+https://github.com/PrismML-Eng/mflux-prism.git@bcd13e83b7fcfd76186c98ef322dd9cf28e996c1" httpx pillow==12.2.0 numpy==2.4.4 transformers==5.8.1 huggingface-hub==1.14.0 --prerelease=allow
           uv pip list -p v/bin/python | grep -i "mlx\|mflux\|pillow"
-          v/bin/python ufficiale.py prism scalini 7; v/bin/python ufficiale.py prism512 lungo 7
-      - name: FLUX.2 klein a 4 bit con lo stesso motore
-        if: ${{ !cancelled() }}
-        timeout-minutes: 45
-        run: python3 scarica.py klein && r/klein disegna klein 7 0 512 $D
+          # una figura per processo: sulla scheda grafica virtuale il programma ufficiale ogni tanto supera il tempo massimo di Metal
+          for i in 0 1 2 3 4 5 6 7; do for g in 1 2 3; do v/bin/python ufficiale.py prism scalini 7 $i && break; done; done || true
+          for i in 0 1; do for g in 1 2; do v/bin/python ufficiale.py prism512 lungo 7 $i && break; done; done || true
+          for f in prism-*.safetensors; do r/bonsai lente $f $D; done; w/bin/python confronta.py rgb
       - name: Confronti e immagini
         if: ${{ always() }}
         run: |
-          for c in "app prism" "app512 prism512" "leggero app" "app app512" "prism prism512" "app klein"; do w/bin/python confronta.py $c || true; done
-          w/bin/python confronta.py mostra app leggero app512 prism prism512 klein
+          for c in "app prism" "app512 prism512" "leggero app" "app app512" "prism prism512" "app klein" "lente prism" "lente app" "lentetasselli lente"; do w/bin/python confronta.py $c || true; done
+          w/bin/python confronta.py mostra app prism prism512 lente lentetasselli

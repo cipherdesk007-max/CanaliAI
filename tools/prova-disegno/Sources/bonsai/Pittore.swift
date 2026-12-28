@@ -83,9 +83,10 @@ actor Pittore {
     }
 
     #if canImport(MLX)
-    /// MB liberi che servono a ogni fase, per una figura da 512 (la lente misurata a 512 sul processore di un PC, il resto stimato dai pesi: mai misurati sulla scheda grafica del telefono, si aggiustano qui).
+    /// MB liberi che servono a ogni fase, per una figura da 512. Misurati su un M1 virtuale con Metal e i pesi veri (picco del processo: testo 290, rete intera 1440, a strati 440,
+    /// lente intera 1130, a tasselli 460), piu' un margine: sul telefono non ancora. La lente intera appena si puo': a tasselli i colori escono un po' piu' carichi e non si guadagna tempo.
     enum Serve {
-        static let testo: Int64 = 600, reteIntera: Int64 = 2200, reteAStrati: Int64 = 1000, lenteIntera: Int64 = 3400, lenteATasselli: Int64 = 950
+        static let testo: Int64 = 600, reteIntera: Int64 = 1800, reteAStrati: Int64 = 1000, lenteIntera: Int64 = 1500, lenteATasselli: Int64 = 950
     }
 
     /// Il turno dell'AI finche' e' nostro. Nelle attese lunghe si lascia: quel tempo non conta come fatica del chip, e chi lavora intanto ritrova la sua memoria da parte.

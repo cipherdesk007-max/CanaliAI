@@ -2,7 +2,11 @@
 import base64, io, os, sys
 import numpy as np
 from PIL import Image
-if sys.argv[1] == "mostra":
+if sys.argv[1] == "rgb":
+    for c in ("lente", "lentetasselli"):
+        for f in os.listdir(c) if os.path.isdir(c) else []:
+            if f.endswith(".rgb"): Image.fromarray(np.fromfile(f"{c}/{f}", np.uint8).reshape(512, 512, 3)).save(f"{c}/{f[:-4]}.png"); os.remove(f"{c}/{f}")
+elif sys.argv[1] == "mostra":
     for c in sys.argv[2:]:
         for f in sorted(os.listdir(c)) if os.path.isdir(c) else []:
             b = io.BytesIO(); Image.open(f"{c}/{f}").convert("RGB").save(b, "JPEG", quality=90); print("IMMAGINE", c, f[:-4], base64.b64encode(b.getvalue()).decode(), flush=True)
