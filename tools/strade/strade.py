@@ -164,6 +164,9 @@ def r3(V, nome):
 if VERO: prova(lambda: r4(VV, "4 vere"))
 if 0 in K and 90 in K: prova(lambda: r3(K, "spess.")); prova(lambda: r4(K, "4 klein"))
 fronte = VV[0] if VERO else K.get(0, A)
+def r0():
+    m = sagoma(fronte); d = profondita(fronte); lo, hi = np.percentile(d[m], [1, 99.5]); d = np.where(m, np.clip((d - lo) / (hi - lo), 0, 1), 0); pg.evaluate("o=>rilievo(o)", dict(img=url(fronte), mask=url(Image.fromarray((m * 255).astype("uint8"))), prof=url(Image.fromarray((d * 255).astype("uint8"))), box=riquadro(m))); giro("rilievo ad altezza occhi")
+prova(r0)
 def r5():
     F = normale(fronte, sagoma(fronte)); fam = FAM if FLUX == "si" else {"v-tazza": "tondo", "v-razzo": "tondo", "v-sgabello": "tondo"}.get(N, "altro"); maglia(tornita(F, fam), [(0, F["img"])]); giro("tornita " + fam); maglia(corpo(F, fam), [(0, F["img"])]); giro("corpo+sottili")
     if PROG:
