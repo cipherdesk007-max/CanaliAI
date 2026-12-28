@@ -147,11 +147,11 @@ enum Archivi {
         return nil
     }
 
-    static func leggiOpenverse(_ d: Data) -> [Candidata] {
+    static func leggiOpenverse(_ d: Data, fonti: String = fontiOpenverse) -> [Candidata] {
         (oggetto(d)?["results"] as? [[String: Any]] ?? []).enumerated().compactMap { n, x in
             guard let id = x["id"] as? String, let u = (x["url"] as? String).flatMap(URL.init), u.scheme == "https", x["mature"] as? Bool != true, let w = x["width"] as? Int, let h = x["height"] as? Int, misura(w, h),
                   let lic = LicenzaImmagine(x["license"] as? String ?? "", versione: x["license_version"] as? String, url: x["license_url"] as? String), let pagina = x["foreign_landing_url"] as? String, pagina.hasPrefix("https://"),
-                  let fonte = x["source"] as? String, fontiOpenverse.split(separator: ",").contains(Substring(fonte)) else { return nil }
+                  let fonte = x["source"] as? String, fonti.split(separator: ",").contains(Substring(fonte)) else { return nil }
             let autore = x["creator"] as? String ?? "", titolo = x["title"] as? String ?? "Senza titolo"
             guard !lic.obbligo || !autore.isEmpty else { return nil }
             let tag = (x["tags"] as? [[String: Any]] ?? []).compactMap { $0["name"] as? String }.joined(separator: ", ")

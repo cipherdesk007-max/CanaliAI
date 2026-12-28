@@ -22,6 +22,17 @@ enum FotoRiferimento {
         return q.map { (url($0), false) } + (dentro ? [] : [(url("haswbstatement:P180=\(s.elemento)"), true)])
     }
 
+    /// La stessa domanda a Openverse, che di Commons e dei musei tiene un elenco suo: risponde anche quando la ricerca di Commons e' troppo occupata (di giorno succede spesso).
+    static let fonti = "wikimedia," + Archivi.fontiOpenverse
+    static func openverse(_ s: Soggetto, nome: String, dentro: Bool) -> [URL] {
+        let n = nome.lowercased(), capo = n.split(separator: " ").last.map(String.init) ?? n
+        return (dentro ? ["\(capo) cutaway", "\(n) cross section"] : [n]).map { q in
+            var u = URLComponents(url: Archivi.openverse(s), resolvingAgainstBaseURL: false)!
+            u.queryItems = u.queryItems!.map { x in ["q": q, "license": "cc0,pdm", "source": fonti][x.name].map { URLQueryItem(name: x.name, value: $0) } ?? x }
+            return u.url!
+        }
+    }
+
     static func voto(_ x: Candidata, _ s: Soggetto, nome: String, dentro: Bool, pezzi: [String]) -> Double? {
         let t = x.parole, titolo = String(t.split(separator: "|").first ?? ""), chi = "\(s.inglese) \(s.nome) \(nome)"
         var io = s; io.altri.append(nome)

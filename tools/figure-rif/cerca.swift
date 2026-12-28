@@ -7,12 +7,12 @@ struct Foto: Codable { var id: String, n: Int, file: String, titolo: String, aut
     let voci = try JSONDecoder().decode([Voce].self, from: Data(contentsOf: URL(fileURLWithPath: "soggetti.json"))), file = ReteImmagini(pausa: 1.5)
     // Commons da' poche ricerche al minuto a chi non si presenta: una alla volta, piano, e quando dice "aspetta" si aspetta quanto chiede
     let rete = ReteImmagini(pausa: 5) { q in
-        for g in 0..<4 {
+        for g in 0..<2 {
             let r: (Int, [String: String], Data)
             do { r = try await ReteImmagini.vera(q) } catch { print("  guasto", error); throw error }
             let pieno = Archivi.occupato(r.2)
             if r.0 != 200 || pieno { print("  stato", r.0, String(decoding: r.2.prefix(300), as: UTF8.self).replacingOccurrences(of: "\n", with: " ")) }
-            guard r.0 == 429 || pieno, g < 3 else { return r }
+            guard r.0 == 429 || pieno, g < 1 else { return r }
             let s = min(180, (r.1["retry-after"].flatMap(Double.init) ?? 30) + 5); print("  aspetto", s, "s"); try await Task.sleep(nanoseconds: UInt64(s * 1e9))
         }
         throw URLError(.badServerResponse)
@@ -24,6 +24,12 @@ struct Foto: Codable { var id: String, n: Int, file: String, titolo: String, aut
         guard let s = v.titoli.lazy.compactMap({ per[$0] }).first else { print("SENZA VOCE", v.id); continue }
         print("VOCE", v.id, s.nome, "|", s.inglese, "|", s.elemento, "|", s.descrizione)
         var c: [Candidata] = []
+        for q in FotoRiferimento.openverse(s, nome: v.nome, dentro: v.dentro) {
+            guard let r = await rete.prendi(q) else { print("  Openverse non risponde"); continue }
+            let l = Archivi.leggiOpenverse(r, fonti: FotoRiferimento.fonti); c += l
+            let tot = (try? JSONSerialization.jsonObject(with: r) as? [String: Any])?["result_count"] ?? "?"
+            print("  Openverse", l.count, "su", tot, q.absoluteString.prefix(80)); for x in l.prefix(12) { print("     ", x.credito.titolo.prefix(60), "|", x.credito.archivio, FotoRiferimento.voto(x, s, nome: v.nome, dentro: v.dentro, pezzi: v.pezzi) ?? -9) }
+        }
         for q in FotoRiferimento.domande(s, nome: v.nome, dentro: v.dentro, pezzi: v.pezzi) where FotoRiferimento.ordina(c, s, nome: v.nome, dentro: v.dentro, pezzi: v.pezzi).count < 4 {
             guard let r = await rete.prendi(q.url) else { print("  non risponde", q.url.absoluteString.prefix(300)); continue }
             let l = Archivi.leggiCommons(r, ritrae: q.ritrae); c += l
