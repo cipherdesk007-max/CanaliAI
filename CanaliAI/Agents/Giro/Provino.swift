@@ -36,4 +36,38 @@ enum Provino {
         await p.libera()
         return out
     }
+
+    // MARK: gli oggetti 3D interi
+
+    static let lati = ["tre_quarti", "fianco", "dietro"]
+    /// Un oggetto a macchie da solo, fermo, visto da tre lati. Il nome non passa: la pagina non deve scriverlo e l'occhio non lo deve leggere.
+    static func giroAttorno(_ s: SoggettoCreato, catalogo: Catalogo) -> Scena {
+        var c = s
+        c.nome = "cosa"; c.dice = "una cosa"; c.parole = ["cosa"]; c.parti = []; c.macchie?.zone = nil; c.macchie?.inglese = nil
+        let testo = "Guarda bene questa cosa particolare, osservandola lentamente con grandissima attenzione."
+        let atti = (0..<perVolta).map { i in
+            Scena.Atto(id: "A\(i + 1)", causa: "provino", continua: false, frasi: [.init(id: "F\(i + 1)", testo: testo, detto: testo, immagini: [
+                .init(id: "I\(i + 1)", parola: "questa", parte: "s.insieme", evento: "avvicina", prima: "la cosa da lontano", dopo: "la cosa da vicino", taglio: "frase", vista: .init(piano: "intero", ambiente: "vuoto", lato: lati[i % lati.count], mossa: "ferma"))])])
+        }
+        return Scena(id: "provino", catalogo: catalogo.impronta, seme: 7, domanda: "Che cosa si vede qui?", risposta: "Una cosa", struttura: "smontaggio", aspetto: .init(tinta: "arancio", luce: "studio_nero", ritmo: "normale"), fatti: [], soggetti: ["s": .init(costruttore: c.chiave, parametri: [:])], atti: atti, creati: [c.chiave: c])
+    }
+    /// Tre JPEG per oggetto, nell'ordine di `lati`; [] = la pagina non l'ha disegnato tutto.
+    static func attorno(_ O: [SoggettoCreato], catalogo: Catalogo, pagina: @Sendable () async throws -> any PaginaScena, log: @Sendable (String) async -> Void = { _ in }) async -> [[Data]] {
+        var out = [[Data]](repeating: [], count: O.count)
+        guard !O.isEmpty else { return out }
+        let p: any PaginaScena
+        do { p = try await pagina() } catch { await log("non riesco ad aprire la pagina per guardare gli oggetti 3D: \(error.localizedDescription)"); return out }
+        for (i, o) in O.enumerated() where !Task.isCancelled {
+            let s = giroAttorno(o, catalogo: catalogo)
+            do {
+                let r = try await p.carica(s.json(), TempiScena.stima(s).json())
+                guard r.ok else { await log("oggetto 3D rifiutato dalla pagina: " + (r.errori ?? []).prefix(2).map(\.messaggio).joined(separator: "; ")); continue }
+                var v: [Data] = []
+                for j in lati.indices { let f = try await p.ferma("I\(j + 1)", lato: 448); if f.ok, let d = f.jpeg.flatMap({ Data(base64Encoded: $0) }) { v.append(d) } }
+                if v.count == lati.count { out[i] = v }
+            } catch { await log("oggetto 3D non guardato: \(error.localizedDescription)") }
+        }
+        await p.libera()
+        return out
+    }
 }

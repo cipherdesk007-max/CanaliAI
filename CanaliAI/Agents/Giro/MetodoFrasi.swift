@@ -1,7 +1,7 @@
 import Foundation
 
-/// Quanto e come deve rispondere il modello a un passo.
-struct ParametriAI: Hashable, Sendable { var tetto: Int, temperatura: Float, topP: Float = 1, topK = 0 }
+/// Quanto e come deve rispondere il modello a un passo. `pensa`: token al massimo per ragionare prima di rispondere, 0 = risponde subito.
+struct ParametriAI: Hashable, Sendable { var tetto: Int, temperatura: Float, topP: Float = 1, topK = 0, pensa = 0 }
 
 /// Tutto quello che il giro dice al modello, e con quali parametri, sta in questo file: quando arriva il modello addestrato si cambia solo qui.
 /// I testi di Spiegatore, Autore e Porta sono quelli MISURATI (training/fatti/p1.py, ramo lavori/modello: catena2, frasi, porta3, porta4; P1b 22 e 23 coppie

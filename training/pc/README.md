@@ -1,12 +1,23 @@
 # YT Manager AI per Mac
 
-Un programma facoltativo: aiuta l'iPhone, collegato col cavo USB. Fa tre cose.
+Un programma facoltativo: aiuta l'iPhone, collegato col cavo USB. Fa quattro cose.
 
 - Disegna i video insieme all'iPhone, o da solo se gli dai la coda.
 - Scrive i testi, se nell'app accendi "Testi più curati col Mac".
-- Insegna all'AI il tuo stile, ma solo dai tuoi esempi e solo in certi casi (leggi "L'addestramento").
+- Rilegge la scheda di ogni Short mentre l'iPhone prepara le figure: segnala solo gli errori grossi e propone una correzione, che scegli tu. Legge frasi e
+  descrizioni delle figure, non le immagini. Se deve disegnare, o non finisce in due minuti e mezzo, lascia stare e l'iPhone va avanti da solo.
+- Saprebbe insegnare all'AI il tuo stile, ma per ora questa parte è spenta (leggi "L'addestramento").
 
 Senza Mac l'app funziona lo stesso, tranne i video lunghi: quelli si disegnano solo col Mac collegato.
+
+## La versione 4 riparte da zero
+
+Al primo avvio, una volta sola, toglie dalla cartella CanaliAI-PC lavori, video, esempi, modelli imparati e modelli vecchi. Restano il collegamento con
+l'iPhone, le impostazioni, le regole scritte da te e i modelli già giusti. Se un file da tenere non si legge non cancella niente, e lo dice.
+Non tocca niente fuori dalla sua cartella: il modello per l'addestramento (circa 4,5 GB, in `.cache/huggingface`) resta, perché quella cartella la usano anche altri programmi.
+
+Poi scarica da solo la voce e il modello per i testi. Prova prima il nostro progetto GitHub; quello che lì non c'è lo prende da Hugging Face, sempre lo
+stesso file controllato byte per byte. Oggi voce e modello del Mac arrivano da Hugging Face: nel progetto ci sono i modelli dell'iPhone, in un formato che un Mac Intel non sa usare.
 
 ## Prima di cominciare
 
@@ -25,19 +36,27 @@ Senza Mac l'app funziona lo stesso, tranne i video lunghi: quelli si disegnano s
 4. Si apre una finestra nera con delle scritte. Lasciala lavorare: scarica e installa tutto da sola. Quando dice "Pronto" la puoi chiudere.
 5. Si apre YT Manager AI. La trovi anche sulla Scrivania e in Applicazioni col nome "CanaliAI PC".
 6. Collega l'iPhone col cavo, sbloccalo e tocca Autorizza.
-7. Nella scheda Video tocca "Prepara il Mac": scarica la voce, il modello per i testi e Chrome.
+7. La voce e il modello per i testi si scaricano da soli. Se manca Google Chrome, nella scheda Video tocca "Prepara il Mac".
 
 Se si ferma con "PROBLEMA", riapri lo stesso file: riparte da dove era. Sulla Scrivania trovi CanaliAI-risultato.txt con scritto cosa è successo.
 
 ## Tutti i giorni
 
-Collega il cavo e apri l'app sull'iPhone. Il resto va da solo, anche con la finestra del Mac chiusa.
-Se il Mac si spegne a metà di un lavoro, dopo riprende.
+Apri YT Manager AI sul Mac (sulla Scrivania si chiama "CanaliAI PC"), collega il cavo e apri l'app sull'iPhone. Il resto va da solo.
+
+- Sul Mac, se chiudi la finestra si ferma tutto entro pochi secondi, anche Chrome dei disegni e gli scarichi. Quando la riapri continua da dove era.
+  Non parte più da solo quando accendi il Mac.
+- Sull'iPhone, se vai alla schermata Home o blocchi lo schermo, il Mac va avanti. Se togli l'app dalle app aperte, il Mac smette entro una
+  ventina di secondi e riprende quando la riapri.
+- Se il cavo si stacca per meno di 10 minuti non cambia niente. Dopo 10 minuti il Mac smette, e riprende quando lo ricolleghi.
 
 ## L'addestramento
 
+Per ora è spento: questo Mac non addestra, né da solo né se glielo chiedi. L'iPhone usa il modello di serie e i tuoi esempi restano salvati.
+Quando tornerà funzionerà come scritto qui sotto.
+
 Il programma non contiene esempi e non parte da niente di già imparato. Impara solo da:
-- i tuoi video andati meglio, dopo 3 giorni dalla creazione e con le visualizzazioni lette;
+- i video a cui hai messo il pollice in su: vale per quel testo preciso, se poi cambia non vale più. Le visualizzazioni non contano;
 - le risposte della chat a cui hai messo il pollice in su.
 
 Comincia quando ci sono almeno 30 esempi: con meno il modello li imparerebbe a memoria. La finestra dice quanti ne mancano.
@@ -65,5 +84,6 @@ Le prove sono fatte su un computer Linux, con un iPhone finto e un Mac finto. Su
 - l'installazione, il messaggio di sicurezza di macOS e l'apertura della finestra;
 - il cavo con un iPhone vero;
 - la scheda grafica e la velocità dei video;
+- la chiusura con la finestra vera (pulsante rosso, Cmd+Q, spegnimento) e l'app tolta dalle app aperte su un iPhone vero;
 - un addestramento intero: quanto dura, quanta memoria usa, e se i testi migliorano.
 Se qualcosa non va, nella scheda "Esame e risultati" tocca "Copia il risultato" e mandalo.

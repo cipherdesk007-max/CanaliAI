@@ -75,12 +75,12 @@ extension ChatStore {
         Smistamento.canale(ContestoChat.conversazione, detto: detto, canali: store.channels.map { ($0.id, $0.title) }).flatMap { store.channel($0) }
     }
 
-    /// Lo stato dell'app per il modello: nella chat di un canale solo quel canale, con quello che ha gia' imparato.
+    /// Lo stato dell'app per il modello, in fondo alle istruzioni: prima le righe com'erano nella misura, poi quello che la gara non aveva
+    /// (quello che ha imparato, dove gira, lo Studio). Nella chat di un canale solo quel canale.
     func statoPerIlModello(_ store: AppStore) -> String {
-        guard let c = ContestoChat.conversazione.flatMap({ store.channel($0) }) else { return store.chatState() + "\n" + DoveVive.adesso() + "\n" + Studio.vivo.indice() }
-        var s = store.chatState(solo: c.id)
-        s += "\nQuesta e' la conversazione del canale \"\(c.title)\": quello che chiede l'utente vale per questo canale. Parla di: \(c.niche.prefix(160)). Tono: \(c.tone.prefix(80))."
-        if !c.lessons.isEmpty { s += "\nHai imparato: " + c.lessons.suffix(4).map { "- \($0.prefix(140))" }.joined(separator: " ") }
+        let c = ContestoChat.conversazione.flatMap { store.channel($0) }
+        var s = store.statoMisurato(c)
+        if let c, !c.lessons.isEmpty { s += "\nHAI IMPARATO: " + c.lessons.suffix(4).map { "- \($0.prefix(140))" }.joined(separator: " ") }
         return s + "\n" + DoveVive.adesso() + "\n" + Studio.vivo.indice()
     }
 
@@ -106,6 +106,14 @@ extension ChatStore {
         collega(store)
         let c = conv ?? ContestoChat.conversazione ?? aperta
         guard conversazione(c)?.archiviata == nil else { return }
+        // la risposta del programmatore incollata in chat: non e' un ordine ne' una regola tua. Si passa dalla sua pagina, dove scegli tu
+        if media.isEmpty, RispostaAiuto.sembra(testo) {
+            ContestoChat.$conversazione.withValue(c) {
+                post("Questa sembra la risposta del programmatore. Non l'ho ancora usata: tocca \"Chiedi aiuto\" qui sotto e incollala li', cosi' scegli tu se tenerla.")
+                chiediAiuto(aiutoAperto(c) ?? .init(.altro, .altro))
+            }
+            return
+        }
         // un testo tuo da leggere e' un dato: le parole che ci sono dentro non sono comandi (ChatCopione.swift)
         if media.isEmpty, !eTestoMio(testo, in: c) {
             // "si'" e "pubblica" sotto l'anteprima di un video: vale per quello, e subito (usa solo la rete)
@@ -437,8 +445,11 @@ extension ChatStore {
         let pg = await LinkReader.read(u)
         await b.fattaVedere(scheda)      // il testo arriva prima della pagina: un attimo, che si veda la freccia leggerla
         chiudi(scheda, ok: pg != nil, nota: pg?.title ?? "la pagina non si apre")
-        return pg
+        return pg.map(Self.pulita)
     }
+
+    /// La pagina senza le scritte che danno ordini all'AI (Iniezioni.swift): e' un dato, e arriva cosi' alla chat e ai video.
+    static func pulita(_ p: LinkReader.Page) -> LinkReader.Page { .init(url: p.url, title: Iniezioni.riga(p.title).testo, text: Iniezioni.pulisci(p.text).testo, isVideo: p.isVideo, data: p.data) }
 
     /// Un compito per il browser, con la sua scheda.
     func naviga(_ task: String, said: String? = nil, hint: String? = nil, store: AppStore) async -> [LinkReader.Page] {

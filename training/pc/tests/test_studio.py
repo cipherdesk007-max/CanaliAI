@@ -113,6 +113,20 @@ class Strada(Telefono):
         self.assertEqual(self.fatti(), [i], "fatto una volta sola")
         self.assertFalse((self.lm / i).exists(), "il Mac non ricrea cartelle tolte dall'app")
 
+    def test_primo_avvio_della_versione_nuova(self):
+        """Il programma vero su una cartella vecchia: riparte da zero, resta lo stesso Mac per l'iPhone, e la seconda volta non tocca niente."""
+        (self.home / "ripartenza.json").unlink()
+        for f, x in {"dati/miei.jsonl": "{}", "studio/lavori/x/finale/video.mp4": "x", "studio/mac.json": '{"id": "MAC-DI-PRIMA"}', "studio/preferenze.json": "{}"}.items():
+            (self.home / f).parent.mkdir(parents=True, exist_ok=True); (self.home / f).write_text(x)
+        self.cavo(collegato=True); self.parti()
+        self.aspetta(lambda: self.leggi(".", "mac.json").get("mac") == "MAC-DI-PRIMA", "stesso Mac")
+        self.assertFalse((self.home / "studio/lavori/x").exists()); self.assertEqual(list((self.home / "dati").glob("*")), [])
+        self.assertIn("ripartito da zero", self.gui()["addestramento"]["avviso"])
+        self.aspetta(lambda: json.loads((self.home / "ripartenza.json").read_text())["scarica"] is False, "niente da scaricare: c'e' gia' tutto", 40)
+        i = self.manda(); self.aspetta(self.consegnato(i), "un video si fa")
+        self.p.terminate(); self.p.wait(20); self.parti()
+        self.assertTrue((self.home / "studio/lavori" / i).exists(), "il lavoro nuovo resta")
+
     def test_errore_del_mac(self):
         self.finto(pausa=0.02, rompi=True); self.cavo(collegato=True); self.parti()
         i = self.manda()
@@ -128,6 +142,56 @@ class Strada(Telefono):
         self.assertTrue(self.tocca("studio_annulla", id=i)["ok"])
         self.aspetta(self.fase_di(i, "errore"), "l'app lo sa e lo fa lei", 15)
         self.assertFalse((self.lm / i / "consegna").exists())
+
+
+SCHEDA = {"domanda": "Perche' il cielo e' blu?", "secondi": 60, "frasi": [
+    {"id": "F1", "testo": "La luce blu rimbalza di piu' nell'aria.", "figure": [{"id": "I1", "mostra": "aria: la luce rimbalza"}]}, {"id": "F2", "testo": "Per questo il cielo e' blu.", "figure": []}]}
+
+
+class Revisore(Telefono):
+    """La seconda AI: rilegge la scheda, ma il disegno viene sempre prima."""
+
+    def rilettura(self, **k): return self.manda({"v": 1, "tipo": "revisione", "creato": time.time(), "revisione": dict(SCHEDA, **k)})
+    def pronto(self): return lambda: (self.leggi(".", "mac.json").get("revisore") or {}).get("pronto")
+
+    def test_rilegge(self):
+        self.cavo(collegato=True); self.parti()
+        self.aspetta(self.pronto(), "revisore pronto, dopo la misura")
+        i = self.rilettura()
+        e = self.aspetta(self.consegnato(i), "revisione consegnata", 30)
+        self.assertEqual((e["tipo"], e["file"]), ("revisione", []))
+        self.assertEqual(e["revisione"]["problemi"], [{"dove": "F1", "tipo": "contraddizione", "problema": "dice due cose opposte", "correzione": "Una frase giusta."}])
+        storta = self.rilettura(frasi=[{"id": "../x", "testo": "a", "figure": []}])
+        self.aspetta(self.fase_di(storta, "errore"), "scheda scritta male rifiutata", 20)
+
+    def test_il_disegno_passa_davanti(self):
+        self.env["LEGGE"] = "40"; self.cavo(collegato=True); self.parti()
+        self.aspetta(self.pronto(), "revisore pronto")
+        i = self.rilettura()
+        self.aspetta(self.fase_di(i, "rilettura"), "sta rileggendo")
+        t = time.time(); v = self.manda()                 # arriva un video mentre legge: la rilettura si lascia subito
+        self.aspetta(self.fase_di(i, "errore"), "rilettura lasciata", 15)
+        self.assertIn("disegnando", self.leggi(i, "stato.json")["dettaglio"])
+        self.aspetta(self.consegnato(v), "video fatto", 30); self.assertLess(time.time() - t, 30)
+        self.assertEqual(self.fatti(), [v])
+
+    def test_tempo_massimo(self):
+        self.env["LEGGE"] = "60"; self.cavo(collegato=True); self.parti()
+        self.aspetta(self.pronto(), "revisore pronto")
+        t = time.time(); i = self.rilettura(secondi=10)
+        self.aspetta(self.fase_di(i, "errore"), "tempo finito", 25)
+        self.assertIn("troppo", self.leggi(i, "stato.json")["dettaglio"]); self.assertLess(time.time() - t, 20)
+
+    def test_risposte_storte(self):
+        from studio import revisore as R
+        p = lambda *v: R.problemi(json.dumps({"problemi": list(v)}), SCHEDA)  # noqa: E731
+        x = {"dove": "F1", "tipo": "contraddizione", "problema": "male", "correzione": "La luce blu rimbalza."}
+        self.assertEqual(p(x), [x])
+        self.assertEqual(p(dict(x, dove="F9")) + p(dict(x, tipo="stile")) + p(dict(x, problema=" ")) + p("ciao") + p(dict(x, correzione=SCHEDA["frasi"][0]["testo"])), [])
+        self.assertNotIn("correzione", p(dict(x, correzione="Rimbalza 16 volte di piu'."))[0], "un numero inventato non si propone")
+        self.assertEqual(len(p(x, x)), 1)
+        for storta in ("", "non lo so", "[]", '{"problemi": 3}', '{"problemi": [{"dove"'):
+            self.assertRaises(ValueError, R.problemi, storta, SCHEDA)
 
 
 class Cavo(Telefono):
@@ -342,6 +406,12 @@ class AppVera(Telefono):
         t = self.swift("chiedi", "istruzioni", "domanda").stdout.strip()
         self.assertEqual(self.swift("segui", t, "testo", "60").stdout.strip(), "IMPORTATO Risposta a: domanda")
 
+    def test_revisore(self):
+        self.cavo(collegato=True); self.parti()
+        self.aspetta(lambda: (self.leggi(".", "mac.json").get("revisore") or {}).get("pronto"), "revisore pronto")
+        i = self.swift("rileggi").stdout.strip()
+        self.assertEqual(self.swift("segui", i, "revisione", "60").stdout.strip(), "IMPORTATO F1 contraddizione Una frase giusta.")
+
     def test_consegna_rovinata(self):
         self.cavo(collegato=True); self.parti()
         i = self.swift("manda", str(QUI / "copione-breve.json")).stdout.strip()
@@ -400,6 +470,46 @@ class Scarico(unittest.TestCase):
         self.assertIn("spazio insufficiente", s.stato["testo4b"]["errore"])
 
 
+    def nostra_release(self, corpi, elenco):
+        """Una release finta: {nome: byte}. `corpi` si puo' cambiare durante la prova."""
+        prova = self
+        self.presi = []
+
+        class G(http.server.BaseHTTPRequestHandler):
+            def log_message(self, *a): pass
+
+            def do_GET(self):
+                n = self.path.rsplit("/", 1)[-1]; prova.presi.append(n)
+                x = json.dumps(elenco(prova.base)).encode() if n == "modelli.json" else corpi.get(n)
+                if x is None:
+                    self.send_response(404); self.end_headers(); return
+                da = int((self.headers.get("Range") or "bytes=0-")[6:-1])
+                self.send_response(206 if da else 200); self.send_header("Content-Length", str(len(x) - da)); self.end_headers(); self.wfile.write(x[da:])
+        g = http.server.ThreadingHTTPServer(("127.0.0.1", 0), G)
+        threading.Thread(target=g.serve_forever, daemon=True).start(); self.addCleanup(g.shutdown)
+        self.base = f"http://127.0.0.1:{g.server_port}/modelli-1/"
+        return self.base
+
+    def test_prima_il_nostro_progetto(self):
+        """Tre pezzi da riunire; un pezzo che manca o rovinato: continua la riserva da dove era; impronta diversa: non e' il nostro file."""
+        sha = lambda x: hashlib.sha256(x).hexdigest()  # noqa: E731
+        T = [self.corpo[:1_000_000], self.corpo[1_000_000:2_000_000], self.corpo[2_000_000:]]
+        voce = {"titolo": "x", "file": [{"url": self.url, "nome": "f", "byte": 3_000_000, "sha": self.sha}]}
+        el = lambda dichiarata: lambda b: {"testo": {"file": [{"nome": "f", "byte": 3_000_000, "sha": dichiarata, "pezzi": [{"url": f"{b}t.{n:02d}", "byte": len(x), "sha": sha(x)} for n, x in enumerate(T)]}]}}  # noqa: E731
+        buoni = {f"t.{n:02d}": x for n, x in enumerate(T)}
+        for nome, corpi, dichiarata, da_noi, primo in (("buono", buoni, self.sha, True, None), ("manca", {k: v for k, v in buoni.items() if k != "t.01"}, self.sha, False, 1_000_000),
+                                                       ("rovinato", dict(buoni, **{"t.02": b"x" * 1_000_000}), self.sha, False, 2_000_000), ("altro file", buoni, "0" * 64, False, 0), ("senza elenco", None, self.sha, False, 0)):
+            with self.subTest(nome):
+                self.taglia, self.chieste = 0, []
+                base = self.nostra_release(corpi or {}, el(dichiarata)) if corpi else "http://127.0.0.1:9/"
+                with unittest.mock.patch.dict(os.environ, {"CANALIAI_NOSTRI": base}), unittest.mock.patch.object(self.z, "CARTELLA", self.tmp / nome), unittest.mock.patch.object(self.z.time, "sleep"), unittest.mock.patch.object(self.z, "MARGINE", 0):
+                    self.z.CATALOGO["testo4b"] = voce
+                    s = self.z.Scarichi(); s.chiedi(["testo4b"]); s._filo.join(30)
+                    self.assertTrue(self.z.identico("testo4b"), s.stato)
+                    (self.tmp / nome / "testo4b/f").write_bytes(b"\0" * 3_000_000); self.assertFalse(self.z.identico("testo4b"), "stessa misura, contenuto diverso")
+                self.assertEqual(s.da["testo4b"].startswith("nostro"), da_noi)
+                self.assertEqual(self.chieste[:1], [] if primo is None else [primo], "la riserva continua, non ricomincia")
+
     def test_llama_da_github(self):
         """llama.cpp da GitHub (finto): file giusto per il chip, impronta, estrazione, prova di avvio, macOS troppo vecchio."""
         import io, tarfile
@@ -416,7 +526,7 @@ class Scarico(unittest.TestCase):
                 self.send_response(200); self.send_header("Content-Length", str(len(arch))); self.end_headers(); self.wfile.write(arch)
         g = http.server.ThreadingHTTPServer(("127.0.0.1", 0), G)
         threading.Thread(target=g.serve_forever, daemon=True).start(); self.addCleanup(g.shutdown)
-        with unittest.mock.patch.dict(os.environ, {"CANALIAI_GITHUB": f"http://127.0.0.1:{g.server_port}"}), unittest.mock.patch.object(self.z, "CARTELLA", self.tmp / "pezzi"), \
+        with unittest.mock.patch.dict(os.environ, {"CANALIAI_GITHUB": f"http://127.0.0.1:{g.server_port}"}), unittest.mock.patch.object(self.z, "CARTELLA", self.tmp / "pezzi"), unittest.mock.patch.object(self.z, "MARGINE", 0), \
                 unittest.mock.patch.object(self.z.time, "sleep"):
             for sha, bene in (("0" * 64, False), (hashlib.sha256(arch).hexdigest(), True)):
                 self.viste = []

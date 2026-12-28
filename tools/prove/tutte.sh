@@ -10,14 +10,18 @@ giro() { local n=$1; shift; [[ -n $SOLO && " $SOLO " != *" $n "* ]] && return; f
 sola() { local s=() d=(); for a in "$@"; do [[ $a == *.swift ]] && s+=("$a") || d+=("$a"); done; $SWC "${s[@]}" -o "$T/sola" && "$T/sola" "${d[@]}"; }
 giro modelli sola CanaliAI/Agents/ModelTier.swift CanaliAI/Agents/AINostra.swift tools/prove/main.swift
 giro fresco env HOME="$T" CFFIXED_USER_HOME="$T" bash -c "\$SWC CanaliAI/Agents/{ModelTier,FastGeneration,LLMEngine}.swift CanaliAI/Store/{Ritmo,RitmoVivo,DiarioCalore}.swift training/distill/Sources/distill/Platform.swift tools/prove/fresco/main.swift -o $T/fresco && $T/fresco"
-giro browser sola CanaliAI/Agents/{BrowserPilot,BrowserCompiti}.swift tools/prove/browser/main.swift
-giro pausa sola CanaliAI/Agents/{BrowserPilot,BrowserCompiti,BrowserPausa}.swift tools/prove/pausa/main.swift
+giro browser sola CanaliAI/Agents/{BrowserPilot,BrowserCompiti,Iniezioni}.swift tools/prove/browser/{main,ostili,misurate}.swift tools/prove/misurate
+giro pausa sola CanaliAI/Agents/{BrowserPilot,BrowserCompiti,Iniezioni,BrowserPausa}.swift tools/prove/pausa/main.swift
 giro memoria sola CanaliAI/Agents/Curatore.swift tools/prove/memoria/main.swift
 giro pulizia sola CanaliAI/Store/StorageCleaner.swift tools/prove/pulizia/main.swift
+giro specchio bash tools/prove/specchio/prova.sh
+giro pittore-modello sola CanaliAI/Agents/Pittore/SegnoChiusura.swift CanaliAI/Store/{PittoreModello,StorageCleaner}.swift tools/prove/pittore-modello/main.swift CanaliAI/Store
+giro scultore-modello sola CanaliAI/Store/{PittoreModello,ScultoreModello,StorageCleaner}.swift tools/prove/scultore-modello/main.swift CanaliAI/Resources/Licenze-disegno
+giro scultore-macchie sola CanaliAI/Agents/Scultore3D/{ScultoreMacchie,ScultoreFoto}.swift tools/prove/scultore-macchie/main.swift
 giro adattatori env HOME="$T/prova-adattatori" CFFIXED_USER_HOME="$T/prova-adattatori" bash -c "mkdir -p $T/prova-adattatori; \$SWC CanaliAI/Agents/ModelTier.swift CanaliAI/Agents/AINostra.swift CanaliAI/Store/{StorageCleaner,ModelloIncluso,AdapterStore}.swift tools/prove/adattatori/main.swift -o $T/adattatori && $T/adattatori"
 giro aggiornamento bash tools/prove/aggiornamento/prova.sh
 giro inclusi bash tools/prove/inclusi/prova.sh
-giro primo-piano sola CanaliAI/Store/{PrimoPiano,PermessoGPU}.swift tools/prove/primo-piano/main.swift
+giro primo-piano sola CanaliAI/Store/{PrimoPiano,PermessoGPU,VitaApp}.swift tools/prove/primo-piano/main.swift
 giro finestrella sola CanaliAI/Store/{PrimoPiano,PermessoGPU,FinestrellaLogica}.swift tools/prove/finestrella/main.swift
 giro animatico sola CanaliAI/Render/Animatico.swift tools/prove/animatico/main.swift tools/prove/giro/contratto
 giro insieme bash tools/prove/insieme/prova.sh
@@ -27,8 +31,11 @@ mkdir "$T/app"; giro app bash tools/prove/chat/app.sh "$T/app"
 for p in chat/prova.sh giro/prova.sh regole/prova.sh impara/prova.sh sapere/prova.sh link/prova.sh manager/run.sh manager/chat.sh canale/prova.sh immagine-web/prova.sh caricamenti/prova.sh fonti/prova.sh sottofondo/prova.sh lingue/run.sh youtube/run.sh tendenze/prova.sh istruisci/prova.sh; do giro "${p%.sh}" bash tools/prove/$p; done
 giro numeri sola CanaliAI/Agents/{Agents,RuleBook,ScriptParser,LookPicker,LLMEngine,Research,Grounding,ScheduleStudy,ChatBrain,Storie,Racconti,Curatore,WebFinder,LinkReader}.swift CanaliAI/Agents/Fonti/*.swift CanaliAI/Models/{Models,Duello,ImmagineVera}.swift CanaliAI/Voice/VoiceDisclosure.swift training/distill/Sources/distill/Platform.swift tools/prove/numeri/main.swift tools/prove/numeri/scambi.json
 giro guarda bash tools/prove/guarda/prova.sh
+# le pagine vogliono Playwright: dove manca (il Mac di GitHub) si salta e si dice
+if [ -d "${PLAYWRIGHT:-/opt/node-tools/node_modules/playwright}" ]; then
 giro pagina node tools/prove/pagina/prova.js
 giro sapere/pagina node tools/prove/sapere/pagina.js
+else fatte+="pagina sapere/pagina "; echo "pagina, sapere/pagina: SALTATE (manca Playwright)"; fi
 giro scena-nuova bash tools/prove/scena-nuova/prova.sh
 giro consegna bash tools/prove/consegna/prova.sh
 giro laboratorio bash tools/prove/laboratorio/prova.sh

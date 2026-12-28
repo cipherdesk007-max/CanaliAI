@@ -228,17 +228,82 @@ actor MLXEngine: LLMEngine {
         try await entra()
         defer { esci() }
         try Task.checkCancellation()
-        guard let occhi = Livelli.dirImmagini else {
-            throw LLMError.unavailable("Per guardare foto e video serve il modello Qwen3.5 2B: scaricalo una volta in Impostazioni > Intelligenza artificiale.")
-        }
+        let (grande, piccolo) = Self.occhi
+        guard let occhi = piccolo ?? grande else { throw LLMError.unavailable(Self.mancaOcchio) }
         libera()
-        try Self.controllaMemoria(Self.gbPerImmagini)
+        try Self.controllaMemoria(Double(occhi.serve) / 1_073_741_824)
         defer { libera() }
         let inizio = Date()
         defer { RitmoVivo.lavorato(da: inizio) }
-        do { return try await guarda(occhi, images, prompt, maxTokens) } catch {
+        do { return try await guarda(occhi.cartella, images, prompt, maxTokens) } catch {
             if error is CancellationError || Task.isCancelled { throw CancellationError() }
             throw Self.spiega(error)
+        }
+        #else
+        throw LLMError.unavailable(Self.nonCompilato)
+        #endif
+    }
+
+    /// Spiegazione unica quando nessun modello sul telefono sa guardare.
+    static let mancaOcchio = "Per guardare foto e video serve un modello che sa vedere, il 2B o il 4B: scaricalo una volta in Impostazioni > Intelligenza artificiale."
+
+    /// I modelli sul telefono che sanno guardare: il 4B (se non e' in pausa e non hai scelto tu il 2B) e il 2B.
+    static var occhi: (grande: Occhio?, piccolo: Occhio?) {
+        let piccolo = Livelli.dirImmagini.map { Occhio(nome: "2B", cartella: $0, serve: Int64(gbPerImmagini * 1_073_741_824)) }
+        let d = Livelli.dir(.q4b)
+        guard Livelli.presente(.q4b), Livelli.aMano != .q2b, Livelli.inPausa == nil, ModelloIncluso.attivo(.q4b)?.immagini != false,
+              FileManager.default.fileExists(atPath: d.appendingPathComponent("preprocessor_config.json").path) else { return (nil, piccolo) }
+        let file = (try? FileManager.default.contentsOfDirectory(at: d, includingPropertiesForKeys: [.fileSizeKey])) ?? []
+        let byte = file.filter { $0.pathExtension == "safetensors" }.reduce(Int64(0)) { $0 + Int64((try? $1.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0) }
+        // STIMA: i pesi interi, piu' lo stesso spazio di lavoro del 2B (0,7 GB) e un margine
+        return (Occhio(nome: "4B", cartella: d, serve: byte + 1024 * MiB, grande: true), piccolo)
+    }
+
+    /// Tante immagini, il modello che guarda si apre una volta sola. `ogni` riceve la risposta appena c'e' (numero dell'immagine, se era la seconda domanda, testo)
+    /// e puo' dare indietro una seconda domanda sulla stessa. Dentro `ogni` non si chiama il motore: il turno e' occupato.
+    /// `serve` = false: quella immagine non interessa piu', si salta.
+    /// nil = guardate tutte; se no il motivo per cui si e' fermato prima (calore, memoria, tempo). Quello gia' guardato vale.
+    func guardaInsieme(_ lavori: [Sguardo], serve: @escaping @Sendable (Int) -> Bool = { _ in true }, ogni: @escaping @MainActor @Sendable (Int, Bool, String) throws -> Sguardo?) async throws -> String? {
+        guard !lavori.isEmpty else { return nil }
+        let gruppo = SguardoDiGruppo(lavori, serve: serve)
+        await SchermoAcceso.tieni("AI")
+        defer { Task { @MainActor in SchermoAcceso.lascia("AI") } }
+        return try await LavoroGPU.rifai(.modello, avvisa: { AppStore.diary("AI: iOS ha tolto la scheda grafica, riprendo a guardare dall'immagine rimasta appena la ridà") }) {
+            try await self.osservaInsieme(gruppo, ogni)
+        }
+    }
+
+    private func osservaInsieme(_ gruppo: SguardoDiGruppo, _ ogni: @escaping @MainActor @Sendable (Int, Bool, String) throws -> Sguardo?) async throws -> String? {
+        #if canImport(MLXVLM)
+        try await entra()
+        defer { esci() }          // per ultimo: prima si libera la memoria, poi tocca al prossimo
+        try Task.checkCancellation()
+        libera()
+        defer { libera() }
+        let (grande, piccolo) = Self.occhi
+        guard var occhio = Occhio.quale(grande: grande, piccolo: piccolo, liberi: Livelli.liberiOra) else { throw LLMError.unavailable(Self.mancaOcchio) }
+        let inizio = Date()
+        defer { RitmoVivo.lavorato(da: inizio) }
+        while true {
+            try Self.controllaMemoria(Double(occhio.serve) / 1_073_741_824)
+            AppStore.diary("AI: guardo le immagini col \(occhio.nome)")
+            if occhio.grande { Guardia.inizia(.q4b, "guardava le immagini") }
+            do {
+                let fermata = try await sguardi(occhio.cartella, gruppo, ogni)
+                Guardia.finisce(riuscito: true)
+                return fermata
+            } catch {
+                Guardia.finisce()
+                if error is CancellationError || Task.isCancelled { throw CancellationError() }
+                Memory.clearCache()
+                // il 4B non ce la fa: le immagini che restano le guarda il 2B
+                if occhio.grande, let p = piccolo, !PrimoPiano.colpa(error), PrimoPiano.puo(.modello) {
+                    AppStore.diary("AI: il 4B non riesce a guardare (\(error.localizedDescription)), passo al 2B")
+                    occhio = p
+                    continue
+                }
+                throw Self.spiega(error)
+            }
         }
         #else
         throw LLMError.unavailable(Self.nonCompilato)
@@ -260,9 +325,11 @@ actor MLXEngine: LLMEngine {
             let l = livello ?? .q2b
             var regime = Livelli.regime
             regime.pausa = RitmoVivo.passo.pausa
-            let r = RichiestaVeloce(sistema: system, domanda: prompt, tokenMassimi: min(PassoAI.tetto, EngineLimits.maxTokens),
+            var r = RichiestaVeloce(sistema: system, domanda: prompt, tokenMassimi: min(PassoAI.tetto, EngineLimits.maxTokens),
                                     temperatura: EngineLimits.temperature, topP: EngineLimits.taglio?.topP ?? (l == .q9b ? 0.8 : 1), topK: EngineLimits.taglio?.topK ?? (l == .q9b ? 20 : 0),
                                     regime: regime, byteGia: regime.byteGia(l), kvPerToken: l.kvPerToken)
+            r.pensa = l == .q4b ? PassoAI.pensa : 0   // misurato solo sul 4B
+            r.fissa = system.hasPrefix(ChatBrain.istruzioni) ? ChatBrain.istruzioni : nil      // nella chat dopo le istruzioni c'e' lo stato, che cambia
             do {
                 let out = try await genera(c, r, l)
                 RitmoVivo.risposta(out.misura, modello: l.nome)
@@ -309,9 +376,26 @@ actor MLXEngine: LLMEngine {
         return t.contains("insufficient memory") || t.contains("outofmemory") || t.contains("unable to allocate") || t.contains("malloc")
     }
 
-    private func guarda(_ dir: URL, _ images: [URL], _ prompt: String, _ maxTokens: Int) async throws -> String {
+    /// Una apertura, tutte le domande. Il modello esce dalla memoria quando questa funzione finisce, comunque finisca.
+    private func sguardi(_ dir: URL, _ gruppo: SguardoDiGruppo, _ ogni: @escaping @MainActor @Sendable (Int, Bool, String) throws -> Sguardo?) async throws -> String? {
         Memory.cacheLimit = 64 * 1024 * 1024
         let c = try await VLMModelFactory.shared.loadContainer(from: dir, using: #huggingFaceTokenizerLoader())
+        return try await gruppo.fai(ferma: {
+            // avvisoMemoria e unload, a lavoro in corso, lasciano questo segno
+            daLiberare ? "iOS vuole indietro la memoria" : Livelli.calore >= .caldo ? "il telefono e' caldo" : nil
+        }, guarda: { s in
+            defer { Memory.clearCache() }
+            return try await chiedi(c, s.immagini, s.domanda, s.tetto)
+        }, ogni: { n, altra, r in try await ogni(n, altra, r) })
+    }
+
+    private func guarda(_ dir: URL, _ images: [URL], _ prompt: String, _ maxTokens: Int) async throws -> String {
+        Memory.cacheLimit = 64 * 1024 * 1024
+        return try await chiedi(try await VLMModelFactory.shared.loadContainer(from: dir, using: #huggingFaceTokenizerLoader()), images, prompt, maxTokens)
+    }
+
+    /// Una sessione nuova per ogni domanda: se no il contesto, e la memoria, crescono a ogni immagine.
+    private func chiedi(_ c: ModelContainer, _ images: [URL], _ prompt: String, _ maxTokens: Int) async throws -> String {
         let session = ChatSession(c, generateParameters: GenerateParameters(maxTokens: maxTokens, temperature: 0.3),
                                   additionalContext: ["enable_thinking": false])
         return try await withError {

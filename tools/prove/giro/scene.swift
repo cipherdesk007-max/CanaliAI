@@ -16,7 +16,7 @@ func provaScene() {
     ok("i crediti dei pezzi sono tutti leggibili e stanno in Crediti e licenze", vero.tuttiICrediti.count == Set(vero.costruttori.values.flatMap { ($0.crediti ?? []).map(\.id) }).count && !vero.tuttiICrediti.isEmpty)
     let pezzi = (try? FileManager.default.contentsOfDirectory(atPath: "CanaliAI/Resources/Scene/modelli")) ?? []
     ok("ogni modello 3D preso da fuori ha il suo credito", pezzi.count == vero.tuttiICrediti.count, "\(pezzi)")
-    provaColori(); provaParole(); provaSpiega(); provaSoggettoFonte(); provaVarieta()
+    provaColori(); provaParole(); provaSpiega(); provaSoggettoFonte(); provaVarieta(); provaVerbo(); provaSuoni()
 }
 extension Compilatore {
     /// Una frase da sola, senza la storia dei colori delle altre.
@@ -34,6 +34,33 @@ let luna = ["Perché la Luna ha tanti crateri?", "I meteoroidi colpiscono la sup
 let neve = ["Perché la neve è bianca?", "La neve è fatta di tanti piccoli cristalli di ghiaccio.", "La luce entra nella neve e rimbalza da un cristallo all'altro.", "I cristalli riflettono tutti i colori della luce nello stesso modo.", "Quasi tutta la luce esce di nuovo dalla neve, in tutte le direzioni.", "La neve è bianca perché riflette tutti i colori insieme."]
 let foglie = ["Perché le foglie diventano rosse in autunno?", "D'estate la clorofilla rende le foglie verdi.", "In autunno il verde scompare, perché la clorofilla si degrada.", "Nelle foglie compare allora il rosso delle antocianine.", "Le antocianine proteggono la foglia dalla luce troppo forte.", "Così le foglie diventano rosse quando la clorofilla scompare."]
 
+/// Dalla scena ai suoni: solo dove succede qualcosa, sulla parola di `detto`.
+private func provaSuoni() {
+    func im(_ id: String, _ p: String, _ e: String, _ parte: String = "f.lastra.esterna", taglio: String = "frase") -> Scena.Immagine { .init(id: id, parola: p, parte: parte, evento: e, argomenti: [:], prima: "a", dopo: "b", taglio: taglio, vista: .init(piano: "medio", ambiente: "vuoto", lato: "tre_quarti", mossa: "entra")) }
+    var s = Scena(id: "x", catalogo: vero.impronta, seme: 1, domanda: "d", risposta: "r", struttura: "", aspetto: .init(tinta: "", luce: "", ritmo: "normale"), fatti: [], soggetti: ["f": .init(costruttore: "lastre", parametri: ["modello": .testo("finestrino_aereo")]), "l": .init(costruttore: "luna", parametri: [:])], atti: [.init(id: "A1", causa: "c", continua: false)])
+    s.atti[0].frasi = [.init(id: "F1", testo: "Guarda il vetro.", detto: "Guarda il vetro."), .init(id: "F2", testo: "Con 5 kg l'esterna cede.", detto: "Con 5 chili l'esterna cede."), .init(id: "F3", testo: "Un sasso colpisce la Luna.", detto: "Un sasso colpisce la Luna.")]
+    s.atti[0].frasi[0].immagini = [im("I1", "vetro", "avvicina")]; s.atti[0].frasi[1].immagini = [im("I2", "esterna", "cede")]; s.atti[0].frasi[2].immagini = [im("I3", "colpisce", "colpisce", "l.insieme"), im("I4", "Luna", "avvicina", "l.insieme", taglio: "parola")]
+    let q = TempiScena.suoni(s, vero)
+    ok("suoni: solo cede e colpisce, non la camera", q.map(\.nome) == ["scoppio", "scoppio"] && q.map(\.parola.frase) == [1, 2], "\(q)")
+    ok("suoni: 'l'esterna' comincia dentro la sua parola, 'colpisce' al suo posto", q.count == 2 && (3.1..<3.9).contains(q[0].parola.posto ?? 0) && abs((q[1].parola.posto ?? 0) - 2) < 0.001, "\(q)")
+    ok("suoni: il sasso tocca la Luna dopo tre decimi, e il taglio dopo lo fa correre", q.count == 2 && q[0].colpo == 0 && q[0].fino == .init(frase: 2) && q[1].colpo == 0.3 && q[1].fino == .init(frase: 2, posto: 4), "\(q)")
+    s.atti[0].frasi[0].immagini = [im("I1", "vetro", "cede")]
+    ok("suoni: la prima figura parte col video", TempiScena.suoni(s, vero).first?.primo == true)
+}
+/// La cosa succede quando la voce la dice.
+private func provaVerbo() {
+    let sog = comp.predefiniti(["vulcano"], testo: "vulcano")
+    func parola(_ f: String, _ p: String, _ parte: String, _ e: String, altra: Bool = false) -> String {
+        let m = RigaCopione.Immagine(parola: p, parte: "vulcano." + parte, evento: e, argomenti: [:], prima: "a", dopo: "b", vista: ["medio"]); var t = [altra ? [m, m] : [m]]
+        comp.partiDalVerbo(&t, [f], sog); return t[0][0].parola
+    }
+    let erutta = "Il magma erutta in superficie espellendo lava, gas e ceneri."
+    ok("verbo prima della parola: si parte dal verbo", parola(erutta, "ceneri", "cenere", "libera") == "erutta", parola(erutta, "ceneri", "cenere", "libera"))
+    ok("verbo dopo: resta com'era", parola("Dalla bocca del vulcano escono nubi di vapore.", "bocca", "cenere", "libera") == "bocca")
+    ok("verbo detto due volte: resta com'era", parola("Il vulcano erutta, erutta ancora e copre tutto di ceneri.", "ceneri", "cenere", "libera") == "ceneri")
+    ok("verbo negato, domanda, camera, due immagini: resta com'era", parola("Il magma non erutta sempre in nubi di ceneri.", "ceneri", "cenere", "libera") == "ceneri" && parola("Perché erutta tante ceneri?", "ceneri", "cenere", "libera") == "ceneri"
+        && parola(erutta, "ceneri", "cenere", "avvicina") == "ceneri" && parola(erutta, "ceneri", "cenere", "libera", altra: true) == "ceneri")
+}
 private func provaColori() {
     let fg = comp.predefiniti(["foglia"], testo: "foglia")
     var C = Compilatore.Colori(futuri: foglie)
@@ -105,6 +132,24 @@ private func provaSoggettoFonte() {
         g.schede![0].citazione = "I gekkonidi sono una famiglia di piccoli rettili."
         return prima == nil && giroVero.prova(t, ["S2"], g).problema?.contains("parla di Gekkonidae") == true
     }())
+    // "Perche' dormiamo?" e la voce "Sonno": la stessa cosa con un altro nome. (domanda, titolo, frase della fonte, frase del video)
+    func dice(_ d: String, _ titolo: String, _ cit: String, _ t: String, accettati: [String] = []) -> String? {
+        var g = Giro.Lavoro(id: "a", seme: 1, domanda: d, fonti: []); g.schede = [fonte("S1", titolo, cit)]; g.accettati = accettati.isEmpty ? nil : accettati
+        return giroVero.altroSoggetto(t, g.schede!, domanda: d, tutte: g.schede!, accettati: g.accettati ?? [])
+    }
+    let stessi = [("Perché dormiamo?", "Sonno"), ("Come fa un aereo a volare?", "Aeroplano"), ("Come funziona un'auto elettrica?", "Automobile"), ("Perché la bici sta in piedi?", "Bicicletta"), ("Perché il ferro arrugginisce?", "Ruggine"),
+        ("Perché piangiamo?", "Pianto"), ("Perché sudiamo?", "Sudorazione"), ("Come funziona il frigo?", "Frigorifero"), ("Come nasce un terremoto?", "Sisma"), ("Come funziona il computer?", "Calcolatore elettronico")]
+    let falsi = stessi.filter { dice($0.0, $0.1, "Il processo avviene in piu' fasi distinte.", "Il processo avviene in piu' fasi.") != nil }
+    ok("A3: 10 voci con un altro nome passano", falsi.isEmpty, "\(falsi)")
+    let diversi = [("Perché la Luna ha tanti crateri?", "Terra"), ("Perché dormiamo?", "Luna"), ("Come fa un aereo a volare?", "Sottomarino"), ("Come galleggia una barca?", "Sottomarino"), ("Perché il cane abbaia?", "Lupo"),
+        ("Perché dormiamo?", "Respirazione"), ("Come funziona il frigo?", "Forno"), ("Perché sudiamo?", "Digestione"), ("Come nasce un terremoto?", "Uragano"), ("Come funziona il computer?", "Telefono")]
+    let passati = diversi.filter { dice($0.0, $0.1, "Il processo avviene in piu' fasi distinte.", "Il processo avviene in piu' fasi.") == nil }
+    ok("A3: 10 voci di altre cose restano fuori", passati.isEmpty, "\(passati)")
+    let oca = "Perché ci viene la pelle d'oca?", tira = "Il muscolo erettore si contrae da solo."
+    let a3 = [dice(oca, "Piloerezione", tira, tira, accettati: ["Piloerezione"]), dice(oca, "Piloerezione", tira, tira), dice(oca, "Forno", tira, tira, accettati: ["Piloerezione"])]
+    ok("A3: vale il titolo gia' scelto per la domanda, e solo quello", a3[0] == nil && a3[1] != nil && a3[2] != nil, "\(a3)")
+    ok("A3: con la Luna fra le scelte, la Terra scelta insieme resta un'altra cosa", dice(q, "Terra", "I crateri si trovano all'interno dei continenti.", "I crateri si trovano nei continenti.", accettati: ["Luna", "Terra"]) != nil)
+    ok("A3: nemmeno da sola la Terra passa al posto della Luna", dice(q, "Terra", "I crateri si trovano all'interno dei continenti.", "I crateri si trovano nei continenti.", accettati: ["Terra"]) != nil)
     ok("se dice 'sulla Terra' passa", giroVero.prova("Sulla Terra i crateri si trovano preferibilmente nell'interno dei continenti.", ["S1"], l).problema == nil, "\(giroVero.prova("Sulla Terra i crateri si trovano preferibilmente nell'interno dei continenti.", ["S1"], l))")
     ok("la frase sulla Luna passa", giroVero.prova("I crateri della Luna sono causati da impatti di meteoroidi.", ["S2"], l).problema == nil, "\(giroVero.prova("I crateri della Luna sono causati da impatti di meteoroidi.", ["S2"], l))")
     ok("'su questa' senza il nome non passa", Frasi.senzaSenso("Poiché su questa i processi di erosione sono quasi assenti, i crateri persistono.", prima: "x") && !Frasi.senzaSenso("Su questa superficie i crateri restano a lungo.", prima: "x"))

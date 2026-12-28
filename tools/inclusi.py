@@ -2,9 +2,10 @@
 """Mette dentro l'app, prima di xcodegen, le cose grandi che altrimenti il telefono dovrebbe scaricare.
 
   python3 tools/inclusi.py voce            la voce naturale     -> CanaliAI/Resources/VoceInclusa
+  python3 tools/inclusi.py profondita      quanto e' vicino ogni punto di una figura -> CanaliAI/Resources/ProfonditaInclusa (lo compila Xcode)
   python3 tools/inclusi.py modello <nome>  un modello AI        -> CanaliAI/Resources/ModelloIncluso (facoltativo)
   python3 tools/inclusi.py controlla <CanaliAI.app>   l'app compilata ha dentro tutto, con le impronte giuste
-  python3 tools/inclusi.py chiave          la chiave della cache di GitHub per la voce
+  python3 tools/inclusi.py chiave          la chiave della cache di GitHub per la voce e la profondita'
 
 Nomi, misure e impronte SHA-256 della voce e del modello "2B" si leggono dal codice dell'app: c'e' un elenco solo.
 Un modello nostro si descrive in modello/incluso/<nome>.json (vedi leggi_modello).
@@ -111,7 +112,7 @@ def leggi_voce():
 
 def voce():
     rev, repo, file = leggi_voce()
-    dove = os.path.join(CACHE, "voce-" + rev)
+    dove = os.path.join(CACHE, chiave())
     presi = [(n, prendi(dove, n, b, h, [HF % (r, rev) for r in repo])) for n, b, h in file]
     # la licenza viaggia con la voce (Open RAIL-M, punto 4)
     licenza = os.path.join(RISORSE, "Licenze-voce", "Licenza-Supertonic3-modello-OpenRAIL-M.txt")
@@ -119,6 +120,31 @@ def voce():
         raise Guaio("manca la licenza della voce")
     componi("VoceInclusa", presi + [("LICENSE", licenza)])
     print("Voce dentro l'app: %d file, %.0f MB, impronte giuste." % (len(presi), sum(b for _, b, _ in file) / 1e6))
+
+
+# --- profondita' delle figure
+
+# Depth Anything V2 Small convertito da Apple (Apache 2.0; le taglie Base e Large no: non sono per uso commerciale). La licenza e' in Resources/Licenze-disegno.
+PROFONDITA = ("apple/coreml-depth-anything-v2-small", "cfef6f6f2a70783dedc0bfae40cecbc2052285d3", "DepthAnythingV2SmallF16", [
+    ("Manifest.json", 617, "2883ae290c48fe916dc5ececac03a7d847fa277165a49ef5652fa1d2b9cb55f7"),
+    ("Data/com.apple.CoreML/model.mlmodel", 399433, "44ac97a3efcfd52113183fb2862ff59cd0368e9ec2e30a90a54980dd11407042"),
+    ("Data/com.apple.CoreML/weights/weight.bin", 49419072, "fa60d9b6a155734f59029ebb882fd54e549bfaee3539c1a9cbd2cbbab64a0fed"),
+])
+
+
+def profondita():
+    repo, rev, nome, file = PROFONDITA
+    dove = os.path.join(CACHE, chiave())
+    presi = [(nome + ".mlpackage/" + n, prendi(dove, nome + ".mlpackage/" + n, b, h, [HF % (repo, rev)])) for n, b, h in file]
+    if not os.path.getsize(os.path.join(RISORSE, "Licenze-disegno", "Licenza-Depth-Anything-V2-Small-Apache-2.0.txt")):
+        raise Guaio("manca la licenza del modello di profondita'")
+    componi("ProfonditaInclusa", presi)
+    print("Profondita' delle figure dentro l'app: %.0f MB, impronte giuste." % (sum(b for _, b, _ in file) / 1e6))
+
+
+def chiave():
+    """Una cartella sola nella cache: cambia se cambia la voce o la profondita'."""
+    return "voce-%s-%s" % (leggi_voce()[0], PROFONDITA[1][:8])
 
 
 # --- modello
@@ -205,12 +231,16 @@ def modello(nome):
 
 
 def controlla(app):
-    """Nell'app compilata: la voce sempre, il modello se e' nel progetto."""
+    """Nell'app compilata: la voce e la profondita' sempre, il modello se e' nel progetto."""
     for n, b, h in leggi_voce()[2]:
         if not buono(os.path.join(app, "VoceInclusa", n), b, h):
             raise Guaio("nell'app compilata manca o e' rovinato VoceInclusa/" + n)
     if not os.path.isfile(os.path.join(app, "VoceInclusa", "LICENSE")):
         raise Guaio("nell'app compilata manca la licenza della voce")
+    # Xcode compila il modello di profondita' in una cartella .mlmodelc: i pesi restano un file solo
+    pesi = os.path.join(app, PROFONDITA[2] + ".mlmodelc", "weights", "weight.bin")
+    if not os.path.isfile(pesi) or os.path.getsize(pesi) < PROFONDITA[3][2][1] // 2:
+        raise Guaio("nell'app compilata manca il modello di profondita' (%s.mlmodelc)" % PROFONDITA[2])
     d = os.path.join(app, "ModelloIncluso")
     if os.path.isdir(d):
         with open(os.path.join(d, "manifesto.json"), encoding="utf-8") as f:
@@ -219,7 +249,7 @@ def controlla(app):
             if not buono(os.path.join(d, x["nome"]), x["byte"], x["sha"]):
                 raise Guaio("nell'app compilata manca o e' rovinato ModelloIncluso/" + x["nome"])
         print("Nell'app c'e' il modello %s." % m["nome"])
-    print("Nell'app c'e' la voce, tutta intera.")
+    print("Nell'app ci sono la voce e la profondita', tutte intere.")
 
 
 if __name__ == "__main__":
@@ -227,13 +257,15 @@ if __name__ == "__main__":
         a = sys.argv[1:]
         if a == ["voce"]:
             voce()
+        elif a == ["profondita"]:
+            profondita()
         elif a == ["chiave"]:
-            print("voce-" + leggi_voce()[0])
+            print(chiave())
         elif len(a) == 2 and a[0] == "modello":
             modello(a[1])
         elif len(a) == 2 and a[0] == "controlla":
             controlla(a[1])
         else:
-            raise Guaio("uso: inclusi.py voce | modello <nome> | controlla <app> | chiave")
+            raise Guaio("uso: inclusi.py voce | profondita | modello <nome> | controlla <app> | chiave")
     except Guaio as e:
         sys.exit("ERRORE: " + str(e))

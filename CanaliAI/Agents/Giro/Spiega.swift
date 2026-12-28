@@ -139,14 +139,18 @@ extension Giro {
     // MARK: di chi parla la fonte
 
     /// La pagina o la frase parla di un'altra cosa ("sulla Terra i crateri..." in un video sulla Luna) e la frase del video non lo dice. nil = va bene.
-    func altroSoggetto(_ testo: String, _ s: [SchedaFatto], domanda: String, tutte: [SchedaFatto] = []) -> String? {
+    /// `accettati`: i titoli delle voci scelte dall'AI proprio per questa domanda ("Sonno" per "Perche' dormiamo?").
+    func altroSoggetto(_ testo: String, _ s: [SchedaFatto], domanda: String, tutte: [SchedaFatto] = [], accettati: [String] = []) -> String? {
         let k = Grounding.keywords(domanda), miei = Set(catalogo.adatti(domanda)), detto = ScriptParser.content(testo)
         func tocca(_ a: [String], _ b: [String]) -> Bool { a.contains { x in b.contains { ScriptParser.sameWord(x, $0) || Catalogo.nomina(x, $0) } } }
         func parole(_ n: String) -> [String] { (catalogo.costruttori[n]?.parole ?? []).map(ScriptParser.fold).filter { !Catalogo.vaghe.contains($0) } }
         let sogg = miei.flatMap { [ScriptParser.fold($0)] + parole($0).prefix(1) }    // "luna", non "crateri": di crateri ne ha anche la Terra
+        func suo(_ t: [String]) -> Bool { tocca(k, t) || tocca(sogg, t) || t.first.map { a in k.contains { StessaCosa.di($0, a) } } == true }
+        // una voce scelta vale anche se il suo titolo non somiglia alla domanda, ma solo quando nessun'altra lo dice gia': con "Luna" e "Marte" scelte insieme, Marte resta un'altra cosa
+        let scelte = accettati.contains { suo(ScriptParser.content($0)) } ? [] : Set(accettati.map(ScriptParser.fold))
         for x in s {
             let titolo = ScriptParser.content(x.titolo), frase = ScriptParser.content(x.citazione)
-            let suoTitolo = tocca(k, titolo) || tocca(sogg, titolo), suaFrase = tocca(k, frase)
+            let suoTitolo = suo(titolo), suaFrase = tocca(k, frase) || k.contains { a in frase.contains { StessaCosa.di(a, $0) } } || scelte.contains(ScriptParser.fold(x.titolo))
             // la voce e' di un altro soggetto che conosciamo (Terra), e la frase della fonte non nomina il nostro (Luna)
             if !suoTitolo, !titolo.isEmpty, !tocca(titolo, detto) {
                 let altro = catalogo.pronti.contains { n in !miei.contains(n) && parole(n).contains { w in titolo.contains { Catalogo.nomina(w, $0) } } }
@@ -164,6 +168,19 @@ extension Giro {
     }
     /// Solo i posti (Terra, Marte, Luna...) cambiano di chi si parla: "nella foglia" no.
     private func sulLuogo(_ n: String) -> Bool { catalogo.costruttori[n]?.unita == "km" || catalogo.costruttori[n]?.scalaVera == true && catalogo.costruttori[n]?.misure["insieme"]?.unita == "km" }
+}
+
+/// Pochi nomi diversi per la stessa cosa: la domanda dice "aereo" o "dormiamo", l'enciclopedia "Aeroplano" o "Sonno". Una stella = com'e' finisce non conta.
+/// Solo sinonimi veri: "barca" e "sottomarino", "cane" e "lupo" sono cose diverse e qui non ci vanno.
+enum StessaCosa {
+    static let gruppi: [[String]] = ["aereo aerei aeroplan* aeromobil* velivol*", "sonno dorme dormono dormi dormiamo dormire dormito dormiva addorment*", "auto automobil* autovettur* autoveicol*", "bici biciclett*",
+        "cellular* smartphone telefonin*", "frigo frigorifer*", "tv televisor* televisione", "terremot* sism*", "fulmin* folgor* saett*", "ruggine arruggin*", "pianto piange piangono piangiamo piangere",
+        "risata risate ride ridono ridiamo ridere", "sudore sudorazion* suda sudano sudiamo sudare", "emicrani* cefale*", "computer calcolator* elaborator*", "volo vola volano volare", "singhiozz* singulto",
+        "gatto gatti felis", "cane cani canis"].map { $0.split(separator: " ").map(String.init) }
+    static func di(_ a: String, _ b: String) -> Bool {
+        func sta(_ w: String, _ g: [String]) -> Bool { g.contains { $0.hasSuffix("*") ? w.hasPrefix($0.dropLast()) : w == $0 } }
+        return gruppi.contains { sta(a, $0) && sta(b, $0) }
+    }
 }
 
 // MARK: - La parola su cui parte l'immagine

@@ -207,6 +207,16 @@ class Insieme(Base):
         with self.assertRaises(protocollo.NonValido):
             atti.valida(b'{"v":1', "x")
 
+    def test_oggetti_dentro_la_scena(self):
+        """Foto e oggetti 3D fatti apposta viaggiano dentro `creati`: li' e solo li' passa un testo lungo, e solo se e' base64."""
+        from studio import atti, protocollo as P
+        grosso = "AbC+/9" * 466_034 + "=="                                 # un oggetto intero: 65.536 macchie da 32 byte
+        scena = lambda **x: {"creati": {"creato_statua": {"macchie": {"dati": "AA==", **x}}}, "atti": [{"testo": "Ecco"}]}  # noqa: E731
+        atti._json(scena(dati=grosso)); atti._json(scena(immagine="data:image/jpeg;base64," + grosso))
+        for x in (scena(dati=grosso + "<"), scena(dati="A" * 3_200_001), scena(dati="parola " * 4000), {"atti": [{"testo": grosso}]}, {"altro": {"creati": grosso}}):
+            with self.assertRaises(P.NonValido):
+                atti._json(x)
+
     def test_nomi_con_a_capo(self):
         """`$` in Python accetta un a capo in fondo: un nome cosi' non deve passare."""
         from studio import atti, protocollo as P

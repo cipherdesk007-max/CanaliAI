@@ -31,7 +31,7 @@ func ms(_ n: UInt64) async { try? await Task.sleep(nanoseconds: n * 1_000_000) }
     prova("due tocchi e un terzo dopo: un caricamento, e lo dice", Y.caricati == ["Epsilon"] && s.errorMessage?.contains("gia' su YouTube") == true)
 
     // modifiche nella scheda Video durante il caricamento
-    let z = v("Zeta"); s.projects.append(z); s.preparaSec = 0.2; Y.caricati = []
+    let z = v("Zeta"); s.projects.append(z); s.preparaSec = 0.8; Y.caricati = []
     let t = Task { await s.upload(z) }
     await ms(80); s.modifica(z.id) { $0.youtubeTitle = "Zeta nuova" }
     await ms(250); s.modifica(z.id) { $0.voto = 1 }
@@ -52,7 +52,7 @@ func ms(_ n: UInt64) async { try? await Task.sleep(nanoseconds: n * 1_000_000) }
     prova("non riuscito: torna pronto e il secondo tentativo va", caduto && Y.caricati == ["Rho"])
 
     // copertine di un video del Mac mentre un caricamento finisce
-    let m = v("Dal Mac"), k = v("Kappa"); s.projects += [m, k]; Y.secondi = 0.3; s.copertineSec = 0.8
+    let m = v("Dal Mac"), k = v("Kappa"); s.projects += [m, k]; Y.secondi = 1.5; s.copertineSec = 2
     let su = Task { await s.upload(k) }; await ms(50)
     let mac = Task { await s.copertineSeMancano(m.id) }
     await ms(100); prova("la scritta resta quella del caricamento", s.busy == "Caricamento su Canale")

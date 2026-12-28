@@ -93,17 +93,18 @@ Per avere dentro anche un modello AI: *Run workflow* e in `modello` scrivi `2B` 
 1. [Google Cloud Console](https://console.cloud.google.com/) → nuovo progetto → abilita **YouTube Data API v3**.
 2. *Schermata consenso OAuth* → tipo "Esterno" → aggiungi come **utenti di test** tutti gli account Google dei tuoi canali.
 3. *Credenziali* → *Crea ID client OAuth* → tipo **iOS** → bundle ID `com.canaliai.app`.
-4. Copia il Client ID nell'app (*Impostazioni → Google / YouTube*).
-5. *Canali → Collega un canale YouTube*: scegli account e canale. Ripeti per ogni canale.
-6. Ore guardate e sottotitoli tradotti chiedono un permesso in più, solo quando li accendi. Se ricolleghi un canale restano quelli già dati.
+4. *Pubblico* → **Pubblica app** → *Conferma*. Se l'app Google resta in prova, l'accesso scade ogni 7 giorni. Google può mostrare "app non verificata":
+   è la tua app, tocca *Avanzate* e continua. Se un canale era già collegato, ricollegalo una volta.
+5. Copia il Client ID nell'app (*Impostazioni → Google / YouTube*).
+6. *Canali → Collega un canale YouTube*: scegli account e canale. Ripeti per ogni canale.
+7. Ore guardate e sottotitoli tradotti chiedono un permesso in più, solo quando li accendi. Se ricolleghi un canale restano quelli già dati.
 
 ## Limiti da sapere
 
 - **Quota API** (per progetto Google Cloud, da [Google](https://developers.google.com/youtube/data/determine_quota_cost)): 100 caricamenti al giorno contati a parte,
   più 10.000 unità al giorno per il resto: copertina 50, titoli tradotti circa 50, **sottotitoli 400 per ogni lingua**. Google cambia spesso questi
   numeri: quello giusto è nella tua console (*API → Quote*). Finita la quota l'app aspetta il giorno dopo.
-- **App non verificata:** finché Google non verifica il progetto, i video caricati tramite API possono restare **privati**.
-  Per sbloccarli serve l'*audit* della YouTube API (modulo di Google).
+- **Visibilità:** un video esce come hai scelto tu. Se un video resta **privato**, dimmelo.
 - **Regole di YouTube:** i canali fatti in serie con contenuti ripetitivi vengono demonetizzati ("contenuti non autentici/ripetitivi").
   Per questo gli agenti evitano argomenti già fatti, variano stili e palette, e il QA aggiunge la dichiarazione di contenuto sintetico.
   Mantieni un tema reale per canale e rivedi i video prima di pubblicarli.
@@ -183,7 +184,7 @@ L'app di prova si genera da `telefono.yml` (stesso codice, più `tools/telefono/
   istruzioni, scrivere "ferma", oppure toccare, scorrere o usare la barra: si ferma subito
   e riparte da sola dopo 6 secondi senza tocchi (si cambia con l'orologino, anche "mai"), con un conto alla rovescia che puoi fermare.
   Un invio partito in ritardo da un suo clic resta fermo (per 15 secondi) finche' non premi qualcosa tu. Password, controlli "sei una persona" e azioni delicate restano a te.
-  File: `Agents/AgentBrowser.swift` (pagina), `Agents/BrowserPilot.swift` (passi), `Agents/BrowserCompiti.swift` (parole e imprevisti), `Agents/BrowserPausa.swift` (chi guida e quando riparte),
+  File: `Agents/AgentBrowser.swift` (pagina), `Agents/BrowserPilot.swift` (passi), `Agents/BrowserCompiti.swift` (parole e imprevisti), `Agents/Iniezioni.swift` (toglie dalle pagine le scritte che danno ordini all'AI), `Agents/BrowserPausa.swift` (chi guida e quando riparte),
   `Resources/browser-agent.js` (freccia ed elementi). Prove: `tools/prove/browser/`, `tools/prove/pausa/`, `docs/progetti/browser-prove/`.
 
 ## Chi decide, piano e profilo

@@ -24,9 +24,11 @@ Pesi del testo sommati dalle intestazioni safetensors; la parte che guarda le im
 
 ## Velocita'
 
-- **Istruzioni gia' lette** (`PrefissiInMemoria`): la chat ha circa 1.100 token di istruzioni, gli agenti 33-250. ChatSession non puo'
+- **Istruzioni gia' lette** (`PrefissiInMemoria`): la chat ha circa 2.800 token di istruzioni sempre uguali, poi lo stato dell'app (circa 160), gli agenti 33-250. ChatSession non puo'
   riusarle quando la domanda cambia, perche' lo stato ricorrente non si riavvolge (`MambaCache`, `maxTrimCount` = 0): si fotografa la memoria al punto giusto.
-- **Stop anticipato** quando il JSON e' completo; massimo 1000 token (le risposte di esempio arrivano a 220).
+  Per la chat una foto sola, dove finisce la parte sempre uguale: sul 4B sono circa 137 MiB (2.803 token x 32 KiB + 49 MiB di stato ricorrente) e il limite e' 176,
+  quindi due non ci stanno. Dopo il lavoro degli agenti la foto della chat puo' essere uscita: il primo messaggio dopo la rilegge. Conti, non misure sul telefono.
+- **Stop anticipato** quando il JSON e' completo; massimo 1000 token (le risposte di esempio arrivano a 220); la chat 500, il browser 220, come nella gara fra modelli.
 - **Lettura a blocchi**: 512 (valore della libreria), 1024 in Massima velocita', 256 se scalda.
 - **Contesto compresso (KV quantization): no.** 4096 token sono 128 MiB; comprimerli ne risparmia al massimo 64 a 8 bit e fa uscire dal percorso
   compilato (`usesPlainAttentionCacheRoute`).

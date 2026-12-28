@@ -3,7 +3,11 @@ import SwiftUI
 @main
 struct CanaliAIApp: App {
     @StateObject private var store = AppStore()
-    init() { Aggiornamento.prepara() }   // prima di tutto: la copia di riserva, coi dati ancora com'erano
+    init() {
+        RipartenzaApp.esegui()      // una volta sola: si riparte da zero, coi canali e gli accessi
+        Aggiornamento.prepara()     // prima che l'app legga: la copia di riserva, coi dati ancora com'erano
+        VitaApp.avvia()             // davanti, lasciata o chiusa: lo legge il Mac
+    }
     var body: some Scene {
         WindowGroup {
             RootView()
@@ -62,8 +66,8 @@ struct BusyBanner: View {
                 }
                 VStack(alignment: .leading, spacing: 4) {
                     Text(busy).font(.footnote.bold()).lineLimit(1)
-                    ProgressView(value: store.progress)
-                    Text("\(Int(store.progress * 100))% · tieni l'app aperta").font(.caption2).foregroundStyle(.secondary)
+                    if store.progress > 0 { ProgressView(value: store.progress) }      // senza un numero vero resta la rotella
+                    Text((store.progress > 0 ? "\(Int(store.progress * 100))% · " : "") + "tieni l'app aperta").font(.caption2).foregroundStyle(.secondary)
                 }
                 RiduciButton(corto: true).buttonStyle(.borderless)
                 NotteButton(corto: true).buttonStyle(.borderless)

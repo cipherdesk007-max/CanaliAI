@@ -19,6 +19,8 @@ func leggibile(_ n: String, _ d: Data) -> Bool {
     switch n {
     case Migrazione.database: Archivio.leggibile(d)
     case "canaliai-chat.json": (try? JSONDecoder().decode([ChatMessage].self, from: d)) != nil
+    // come Aggiornamento: dev'essere un quaderno di regole, non un JSON qualsiasi
+    case "canaliai-regole-mie.json": ((try? JSONSerialization.jsonObject(with: d)) as? [String: Any])?["voci"] is [Any]
     default: (try? JSONSerialization.jsonObject(with: d)) != nil
     }
 }
@@ -94,6 +96,8 @@ if args.count > 4, args[1] == "figlio" {
     print(d?.problema ?? "ok")
     exit(0)
 }
+
+if args.count > 3, args[1] == "riparti" { figlioRipartenza() }
 
 // MARK: attrezzi della prova
 
@@ -596,5 +600,6 @@ do {
     let t = Migrazione.messaggio(d, .init(canali: 2, lavori: 1), leggibile: { "\($0) byte" })
     ok(t == "App aggiornata e pulita. Ho tolto 124 messaggi vecchi e 1 cosa vecchia (5 byte). Restano 2 canali, gli accessi Google, le regole e le impostazioni. C'e' 1 lavoro su YouTube non finito: scrivi \"riprendi\" nella chat del suo canale.", t)
 }
+provaRipartenza()
 print(errori == 0 ? "aggiornamento: tutte e \(fatte) le prove riuscite" : "aggiornamento: \(errori) errori su \(fatte)")
 exit(errori == 0 ? 0 : 1)

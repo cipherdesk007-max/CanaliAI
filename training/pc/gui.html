@@ -222,7 +222,8 @@ function rigaFile(f) {
   return el("div", { className: "riga" }, c, el("div", { className: "testo" }, el("div", { className: "nome", textContent: f.nome }), el("div", { textContent: f.descrizione }),
     el("div", { className: "dim piccolo", textContent: `${f.esempi} esempi: ` + f.tipi.map(([k, n]) => `${n} ${k}`).join(", ")
       + (f.controllo ? "" : f.nuovi ? ` · ${f.nuovi} da imparare` : " · già imparati") }),
-    f.rotte ? el("div", { className: "err piccolo", textContent: `${f.rotte} righe scritte male: le salto` }) : null, b));
+    f.rotte ? el("div", { className: "err piccolo", textContent: `${f.rotte} righe scritte male: le salto` }) : null,
+    f.senza_ok ? el("div", { className: "dim piccolo", textContent: `${f.senza_ok} senza il tuo 👍: non le uso` }) : null, b));
 }
 
 function disegnaRegole(lista) {
@@ -285,11 +286,19 @@ async function aggiorna() {
   try {
     const r = await fetch("/gui/stato", { cache: "no-store" });
     if (!r.ok) throw 0;
-    S = await r.json(); disegna(S);
+    S = await r.json(); disegna(S); if (S.scheda) resta();
   } catch (e) {
-    $("fase").textContent = "Il programma si sta riavviando…"; $("dettaglio").textContent = "Se resta così per più di un minuto apri di nuovo CanaliAI-PC.command.";
+    $("fase").textContent = "Il programma è chiuso"; $("dettaglio").textContent = "Se questa finestra è ancora aperta riparte da solo tra poco. Se no riapri YT Manager AI: continua da dove era.";
   }
 }
+// la pagina e' in una scheda del browser: chiusa la scheda il programma si ferma (gui.py, Pagine)
+let filo = null;
+function resta() { if (!filo) { filo = new EventSource("/gui/vivo"); } }
+addEventListener("pagehide", () => {
+  if (!filo) return;
+  filo.close(); filo = null;
+  fetch("/gui/ciao", { method: "POST", body: "{}", keepalive: true, headers: { "X-CanaliAI-GUI": "1", "Content-Type": "application/json" } }).catch(() => {});
+});
 aggiorna(); setInterval(aggiorna, 2000);
 </script>
 </body>

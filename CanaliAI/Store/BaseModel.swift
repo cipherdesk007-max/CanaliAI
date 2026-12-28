@@ -4,8 +4,8 @@ import Network
 import SwiftUI
 import UIKit
 
-/// Il modello base (Qwen3.5 2B a 4 bit, testo e immagini, licenza Apache 2.0): si scarica una volta sola da Hugging Face,
-/// 1,7 GB, poi funziona tutto senza rete. Se il download si ferma (rete, app chiusa, telefono spento) riparte da dove era.
+/// Il modello base (Qwen3.5 2B a 4 bit, testo e immagini, licenza Apache 2.0): si scarica una volta sola dal nostro progetto
+/// se c'e' la copia (Specchio.swift), se no da Hugging Face: 1,7 GB, poi funziona tutto senza rete. Se il download si ferma (rete, app chiusa, telefono spento) riparte da dove era.
 /// Ogni file viene controllato con la sua impronta SHA-256; la revisione e' fissa, quindi i file non cambiano mai.
 @MainActor
 final class BaseModel: ObservableObject {
@@ -86,6 +86,7 @@ final class BaseModel: ObservableObject {
     private func reteCambiata(_ ce: Bool, _ libera: Bool) {
         rete = (ce, libera)
         riprovaSeAspetta()
+        if libera { BigModel.riprendiTutti() }      // solo quelli gia' chiesti e fermi
     }
 
     /// Anche ogni qualche minuto (USBLink.giro): la rete c'era ma il sito non rispondeva.
@@ -169,7 +170,7 @@ final class BaseModel: ObservableObject {
             var v = URLResourceValues()
             v.isExcludedFromBackup = true
             try? cartella.setResourceValues(v)
-        } catch { passa(mio, .errore("Non riesco a creare la cartella del modello: \(error.localizedDescription)")); return }
+        } catch { passa(mio, .errore("Non riesco a scrivere sul telefono: controlla lo spazio libero.")); return }
 
         // le versioni prima dell'app lo tenevano nella cache di Hugging Face: se c'e' si riusa
         await Task.detached(priority: .utility) { Self.recupera() }.value
@@ -184,26 +185,33 @@ final class BaseModel: ObservableObject {
         }
         AppStore.diary(String(format: "Modello base: scarico (%.0f%% gia' fatto)", progresso * 100))
         campioni = []
+        let elenco = await Specchio.scarica(Self.richiesta(cellulare))
+        guard mio == giro else { return }
         SchermoAcceso.tieni("scarico")
         defer { SchermoAcceso.lascia("scarico"); velocita = 0 }
 
         for p in Self.pezzi where !Self.presente(p) {
-            var falliti = 0
+            var falliti = 0, rovinati = 0
+            let pezzi = Specchio.pezzi(elenco, byte: p.byte, sha: p.sha)
+            var strade = Strade(nostra: pezzi != nil)
             while !Self.presente(p) {
                 guard mio == giro, !Task.isCancelled else { return }
                 let prima = fatti
-                do { try await scaricaPezzo(p, mio, cellulare) } catch {
+                do { try await scaricaPezzo(p, mio, cellulare, nostra: strade.nostra, pezzi) } catch {
                     guard mio == giro, !Task.isCancelled else { return }
-                    AppStore.diary("Modello base: \(p.nome): \(Diario.errore(error))")
+                    fatti = Self.gia()
+                    AppStore.diary("Modello base: \(p.nome): \(Self.nota(error))")
                     if let motivo = (error as? URLError)?.networkUnavailableReason, motivo == .expensive || motivo == .cellular || motivo == .constrained {
                         passa(mio, .attesa("Il telefono usa la rete cellulare (o il risparmio dati): aspetto il Wi-Fi per non consumare 1,7 GB."))
                         aspettaRete = true
                         return   // riprende da solo appena c'e' il Wi-Fi, o col pulsante
                     }
+                    if strade.cambia(error, avanzato: fatti > prima + 1_000_000) { continue }
                     if let e = error as? Trasferimento.Errore, e.definitivo { passa(mio, .errore(e.localizedDescription)); return }
+                    if case .rovinato? = error as? Trasferimento.Errore { rovinati += 1; if rovinati >= 2 { passa(mio, .errore(BaseModel.rovinatoDueVolte)); return } }
                     falliti = fatti > prima + 1_000_000 ? 1 : falliti + 1
                     if falliti >= 6 {
-                        passa(mio, .errore("La rete non funziona o Hugging Face non risponde. Quello gia' scaricato resta: riprendo da solo appena la rete torna, o quando tocchi Riprova."))
+                        passa(mio, .errore("La rete non funziona. Quello gia' scaricato resta: riprendo da solo appena torna, o quando tocchi Riprova."))
                         aspettaRete = true
                         return
                     }
@@ -219,33 +227,34 @@ final class BaseModel: ObservableObject {
         USBLink.shared.scriviStato()
     }
 
-    private func scaricaPezzo(_ p: Pezzo, _ mio: Int, _ cellulare: Bool) async throws {
-        let parte = Self.provvisorio(p)
-        var gia = max(0, Self.misura(parte))
-        if gia > p.byte { try? FileManager.default.removeItem(at: parte); gia = 0 }
-        let altri = Self.pezzi.reduce(Int64(0)) { $0 + ($1.nome != p.nome && Self.presente($1) ? $1.byte : 0) }
-        if gia < p.byte {
-            guard let u = URL(string: Self.indirizzo + p.nome) else { return }
-            passa(mio, .scarico)
-            var r = URLRequest(url: u)
-            r.setValue("identity", forHTTPHeaderField: "Accept-Encoding")
-            r.allowsExpensiveNetworkAccess = cellulare
-            r.allowsConstrainedNetworkAccess = cellulare
-            try await Trasferimento(parte, da: gia, a: p.byte) { n in
-                Task { @MainActor in BaseModel.shared.segna(mio, altri + n) }
-            }.esegui(r)
-        }
-        passa(mio, .controllo)
-        let ok = await Task.detached(priority: .userInitiated) { (try? Self.impronta(parte)) == p.sha }.value
+    private func scaricaPezzo(_ p: Pezzo, _ mio: Int, _ cellulare: Bool, nostra: Bool, _ pezzi: [Specchio.Pezzo]?) async throws {
+        let parte = Self.provvisorio(p), altri = Self.pezzi.reduce(Int64(0)) { $0 + ($1.nome != p.nome && Self.presente($1) ? $1.byte : 0) }
+        if Self.misura(parte) != p.byte { passa(mio, .scarico) }
+        try await Self.scarico(parte, p.byte, p.sha, pezzi, URL(string: Self.indirizzo + p.nome), cellulare).esegui(nostra: nostra, avanza: { n in
+            Task { @MainActor in BaseModel.shared.segna(mio, altri + n) }
+        }, controllo: { await BaseModel.shared.passa(mio, .controllo) })
         guard mio == giro, !Task.isCancelled else { throw CancellationError() }
-        guard ok else {
-            try? FileManager.default.removeItem(at: parte)
-            throw Trasferimento.Errore.rovinato
-        }
         let dest = Self.dir.appendingPathComponent(p.nome)
         try? FileManager.default.removeItem(at: dest)
         try FileManager.default.moveItem(at: parte, to: dest)
     }
+
+    /// Uguale per tutti i modelli: vedi Specchio.swift.
+    nonisolated static func scarico(_ parte: URL, _ byte: Int64, _ sha: String, _ pezzi: [Specchio.Pezzo]?, _ originale: URL?, _ cellulare: Bool) -> ScaricoFile {
+        ScaricoFile(parte: parte, byte: byte, sha: sha, pezzi: pezzi, originale: originale, richiesta: richiesta(cellulare), impronta: { try? impronta($0, da: $1, a: $2) })
+    }
+    /// Le regole di ogni richiesta: niente compressione (se no la ripresa non torna) e niente rete cellulare senza permesso.
+    nonisolated static func richiesta(_ cellulare: Bool) -> @Sendable (URL) -> URLRequest {
+        { u in
+            var r = URLRequest(url: u)
+            r.setValue("identity", forHTTPHeaderField: "Accept-Encoding")
+            r.allowsExpensiveNetworkAccess = cellulare
+            r.allowsConstrainedNetworkAccess = cellulare
+            return r
+        }
+    }
+    nonisolated static let rovinatoDueVolte = "Un file e' arrivato rovinato due volte. Il resto e' salvo: tocca Riprova con un'altra rete."
+    nonisolated static func nota(_ e: Error) -> String { (e as? Trasferimento.Errore)?.tecnico ?? Diario.errore(e) }
 
     private func segna(_ mio: Int, _ n: Int64) {
         guard mio == giro, attivo else { return }
@@ -262,13 +271,16 @@ final class BaseModel: ObservableObject {
         return ((try? FileManager.default.attributesOfFileSystem(forPath: u.path))?[.systemFreeSize] as? NSNumber)?.int64Value
     }
 
-    nonisolated static func impronta(_ u: URL) throws -> String {
+    /// Impronta del file, o solo dei byte da...a.
+    nonisolated static func impronta(_ u: URL, da: Int64 = 0, a: Int64 = .max) throws -> String {
         let h = try FileHandle(forReadingFrom: u)
         defer { try? h.close() }
-        var s = SHA256()
+        if da > 0 { try h.seek(toOffset: UInt64(da)) }
+        var s = SHA256(), resta = a - da
         while try autoreleasepool(invoking: { () throws -> Bool in
-            guard let d = try h.read(upToCount: 4 << 20), !d.isEmpty else { return false }
+            guard resta > 0, let d = try h.read(upToCount: Int(min(4 << 20, resta))), !d.isEmpty else { return false }
             s.update(data: d)
+            resta -= Int64(d.count)
             return true
         }) {}
         return s.finalize().map { String(format: "%02x", $0) }.joined()
@@ -289,117 +301,5 @@ final class BaseModel: ObservableObject {
             }
         }
         if presente(pezzi[pezzi.count - 1]) { try? fm.removeItem(at: vecchia) }
-    }
-}
-
-/// Un file scaricato a pezzi su disco, ripartendo dal byte `da`. Non usa memoria: scrive man mano che arriva.
-final class Trasferimento: NSObject, URLSessionDataDelegate, @unchecked Sendable {
-    enum Errore: LocalizedError {
-        case http(Int), disco(String), rovinato
-        var definitivo: Bool {
-            switch self {
-            case .http(let c): return [401, 403, 404, 410].contains(c)
-            case .disco: return true
-            case .rovinato: return false
-            }
-        }
-        var errorDescription: String? {
-            switch self {
-            case .http(let c): return "Il sito del modello ha risposto con l'errore \(c). Riprova piu' tardi."
-            case .disco(let s): return "Non riesco a scrivere sul telefono: \(s). Controlla lo spazio libero."
-            case .rovinato: return "Un file e' arrivato rovinato: lo riscarico."
-            }
-        }
-    }
-
-    // toccati solo dalla coda (seriale) della sessione, dopo la partenza
-    private let parte: URL
-    private let fine: Int64
-    private var scritti: Int64
-    private var file: FileHandle?
-    private var errore: Error?
-    private var attesa: CheckedContinuation<Void, Error>?
-    private var ultimo = Date.distantPast
-    private let avanza: @Sendable (Int64) -> Void
-
-    init(_ parte: URL, da: Int64, a: Int64, avanza: @escaping @Sendable (Int64) -> Void) {
-        self.parte = parte
-        self.scritti = da
-        self.fine = a
-        self.avanza = avanza
-    }
-
-    func esegui(_ richiesta: URLRequest) async throws {
-        try Task.checkCancellation()
-        if !FileManager.default.fileExists(atPath: parte.path) { FileManager.default.createFile(atPath: parte.path, contents: nil) }
-        do {
-            let h = try FileHandle(forWritingTo: parte)
-            try h.seekToEnd()
-            file = h
-        } catch { throw Errore.disco(error.localizedDescription) }
-        var r = richiesta
-        if scritti > 0 { r.setValue("bytes=\(scritti)-", forHTTPHeaderField: "Range") }
-        let c = URLSessionConfiguration.ephemeral
-        c.timeoutIntervalForRequest = 60
-        c.timeoutIntervalForResource = 7 * 86_400
-        c.urlCache = nil
-        let s = URLSession(configuration: c, delegate: self, delegateQueue: nil)
-        defer { s.finishTasksAndInvalidate() }
-        let t = s.dataTask(with: r)
-        try await withTaskCancellationHandler {
-            try await withCheckedThrowingContinuation { (k: CheckedContinuation<Void, Error>) in
-                attesa = k
-                t.resume()
-            }
-        } onCancel: { t.cancel() }
-    }
-
-    /// Hugging Face manda a un altro server: il punto di ripresa va ripetuto anche li'.
-    func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
-                    newRequest request: URLRequest, completionHandler: @escaping (URLRequest?) -> Void) {
-        var r = request
-        for h in ["Range", "Accept-Encoding"] { r.setValue(task.originalRequest?.value(forHTTPHeaderField: h), forHTTPHeaderField: h) }
-        completionHandler(r)
-    }
-
-    func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive response: URLResponse,
-                    completionHandler: @escaping (URLSession.ResponseDisposition) -> Void) {
-        let http = response as? HTTPURLResponse
-        switch http?.statusCode ?? 0 {
-        case 206 where (http?.value(forHTTPHeaderField: "Content-Range") ?? "").hasPrefix("bytes \(scritti)-"):
-            completionHandler(.allow)
-        case 200, 206, 416:   // il server non riparte dal punto giusto: si ricomincia questo file da capo
-            do {
-                try file?.truncate(atOffset: 0)
-                scritti = 0
-                if http?.statusCode == 200 { completionHandler(.allow) } else { errore = URLError(.badServerResponse); completionHandler(.cancel) }
-            } catch { errore = Errore.disco(error.localizedDescription); completionHandler(.cancel) }
-        default:
-            errore = Errore.http(http?.statusCode ?? 0)
-            completionHandler(.cancel)
-        }
-    }
-
-    func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive data: Data) {
-        guard errore == nil else { return }
-        do {
-            guard scritti + Int64(data.count) <= fine else { throw Errore.rovinato }
-            try file?.write(contentsOf: data)
-            scritti += Int64(data.count)
-        } catch {
-            errore = error is Errore ? error : Errore.disco(error.localizedDescription)
-            dataTask.cancel()
-            return
-        }
-        if Date().timeIntervalSince(ultimo) > 0.3 { ultimo = Date(); avanza(scritti) }
-    }
-
-    func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
-        try? file?.close()
-        file = nil
-        avanza(scritti)
-        let e = errore ?? error ?? (scritti == fine ? nil : URLError(.networkConnectionLost))
-        if let e { attesa?.resume(throwing: e) } else { attesa?.resume() }
-        attesa = nil
     }
 }

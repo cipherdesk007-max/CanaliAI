@@ -1,5 +1,6 @@
 import Foundation
 @testable import App
+UserDefaults.standard.removePersistentDomain(forName: ProcessInfo.processInfo.processName)   // su Mac restano le preferenze della prova di prima
 // bash tools/prove/immagine-web/prova.sh   (con SWC = il comando swiftc)
 setvbuf(stdout, nil, _IONBF, 0)
 var male = 0, fatte = 0

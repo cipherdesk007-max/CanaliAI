@@ -11,10 +11,11 @@ enum Aggiornamento {
                 ModelloIncluso.presente?.chiave ?? ""].joined(separator: "|")
     }()
 
-    private static var migrazione: Migrazione {
+    static var migrazione: Migrazione {
         func u(_ d: FileManager.SearchPathDirectory) -> URL { FileManager.default.urls(for: d, in: .userDomainMask)[0] }
         var m = Migrazione(documenti: u(.documentDirectory), supporto: u(.applicationSupportDirectory), versione: versione)
         m.libero = { BaseModel.spazioLibero() }
+        m.senzaGrande = RipartenzaApp.superata
         m.salvabili = Archivio.salvabili
         m.maiPubblicati = { Archivio.leggi($0).dati.projects.filter { $0.youtubeVideoId == nil }.map(\.id.uuidString) }
         m.chatNuova = { id, n, chat in
@@ -31,6 +32,7 @@ enum Aggiornamento {
             case Migrazione.conversazioni: (try? JSONDecoder().decode(ArchivioConversazioni.self, from: d)) != nil
             case Migrazione.gestione: Gestione.leggibile(d)
             case Migrazione.lavori: ArchivioLavori.leggibile(d)
+            case RulesStore.mio: (try? JSONDecoder().decode(LibroRegole.self, from: d)) != nil
             default: (try? JSONSerialization.jsonObject(with: d)) != nil
             }
         }
@@ -221,9 +223,14 @@ enum Aggiornamento {
     private static func racconta(_ d: Migrazione.Diario, _ m: Migrazione, _ store: AppStore) {
         let chat = ChatStore.shared, chiave = d.chiave
         guard d.detto != chiave, !d.nuova else { return }
+        // dopo la ripartenza da zero in chat c'e' gia' il suo messaggio, e ne basta uno
+        let gliela = d.problema == nil && d.rimesso == nil && d.mezzo != true && d.grande?.detta != false && RipartenzaApp.raccontata(d.versione)
         // il messaggio della pulizia grande c'e' gia': si completa quello, cosi' non finisce sopra a una domanda che aspetta il tuo si'
         let gia = chat.messages.firstIndex { $0.id == d.messaggio }
-        if gia == nil || d.grande?.detta == false {
+        if gliela {
+            let senza = store.channels.filter { $0.isConnected && Keychain.load($0.id) == nil }.map(\.title)
+            if !senza.isEmpty { RipartenzaApp.aggiungi("Da ricollegare a YouTube (Canali > Collega): \(senza.joined(separator: ", ")).") }
+        } else if gia == nil || d.grande?.detta == false {
             var c = Migrazione.Conto(canali: store.channels.count, video: store.projects.count, messaggi: chat.messages.count, lezioni: store.channels.reduce(0) { $0 + $1.lessons.count })
             c.daRicollegare = store.channels.filter { $0.isConnected && Keychain.load($0.id) == nil }.map(\.title)
             c.dentro = [VoiceModelStore.usaInclusa ? "la voce naturale" : nil, ModelloIncluso.attivo.map { "il modello \($0.nome)" }].compactMap { $0 }

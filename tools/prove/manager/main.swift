@@ -1,5 +1,6 @@
 import Foundation
 @testable import App
+UserDefaults.standard.removePersistentDomain(forName: ProcessInfo.processInfo.processName)   // su Mac restano le preferenze della prova di prima
 
 var ok = 0, ko = 0
 func prova(_ nome: String, _ c: Bool, _ extra: @autoclosure () -> Any = "") { if c { ok += 1 } else { ko += 1; print("NO  \(nome)  \(extra())") } }
@@ -199,6 +200,11 @@ do {
     // le note di formato e di canale non sono argomento: la voce le leggerebbe
     for (s, a) in [("Perché la cifratura non basta (Short ShowGamers)", "Perché la cifratura non basta"), ("Perché la cifratura non basta? (short per Show Gamers)", "Perché la cifratura non basta?"), ("Come nasce un vulcano [video lungo]", "Come nasce un vulcano"), ("(Short) Come nasce un vulcano", "Come nasce un vulcano"), ("Come nasce un vulcano (Mondo Curioso)", "Come nasce un vulcano"), ("Come nasce un vulcano - Short ShowGamers", "Come nasce un vulcano"), ("Come nasce un vulcano (short da 40 secondi)", "Come nasce un vulcano"),
                    ("La fusione (nucleare) spiegata", "La fusione (nucleare) spiegata"), ("Perché le azioni salgono (short squeeze)", "Perché le azioni salgono (short squeeze)"), ("Il Panama (canale tra due oceani)", "Il Panama (canale tra due oceani)"), ("Shorts", "Shorts"), ("Napoleone - il video della sua vita", "Napoleone - il video della sua vita"), ("Il DNA (acido nucleico)", "Il DNA (acido nucleico)"), ("La Terra - il pianeta blu", "La Terra - il pianeta blu")] { let r = Indicazioni.senzaNote(s, canali: ["ShowGamers", "Mondo Curioso"]); prova("argomento senza note: \(s)", r == a, r) }
+    // la richiesta di stile si toglie solo se e' staccata: "in modo semplice" qui e' l'argomento
+    for s in ["Perché l'uomo parla in modo semplice ai neonati", "Perché le mamme parlano con parole semplici ai bambini"] { prova("argomento intero: \(s)", Indicazioni.senzaOrdini(s) == s, Indicazioni.senzaOrdini(s)) }
+    for (s, a) in [("Come si formano i fulmini. Spiega tutti i passaggi, con parole semplici.", "Come si formano i fulmini"), ("Come nasce un vulcano, in modo semplice", "Come nasce un vulcano"), ("Come nasce un vulcano spiegato in modo semplice", "Come nasce un vulcano")] {
+        prova("stile tolto: \(s)", Indicazioni.senzaOrdini(s).trimmingCharacters(in: CharacterSet(charactersIn: " .")) == a, Indicazioni.senzaOrdini(s))
+    }
     prova("durata prima di una frase detta", { let i = Indicazioni.leggi("uno short sulle api di 30 secondi, di' \"Il miele non scade mai\"").0; return i.secondi == 30 && i.frasi?.count == 1 }())
     prova("un mese senza zucchero e' l'argomento", Indicazioni.leggi("fai un video su un mese senza zucchero").0.vuote && Indicazioni.leggi("fai un video su un mese senza zucchero").0.argomento == "Un mese senza zucchero")
     prova("come evitare le truffe e' l'argomento", Indicazioni.leggi("fai uno short su come evitare le truffe").0.vuote)

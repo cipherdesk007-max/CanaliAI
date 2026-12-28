@@ -1,5 +1,6 @@
 import Foundation
 @testable import App
+UserDefaults.standard.removePersistentDomain(forName: ProcessInfo.processInfo.processName)   // su Mac restano le preferenze della prova di prima
 // bash tools/prove/chat/prova.sh   (con SWC = il comando swiftc)
 setvbuf(stdout, nil, _IONBF, 0)
 var male = 0
@@ -112,9 +113,9 @@ await MainActor.run {
     chat.apriConversazione(cucina.id)
     await MLXEngine.shared.imposta(risposta: #"{"reply":"Lo faccio","action":{"name":"crea_short","channel":"AI Spiegata","topic":"La carbonara"}}"#)
     chat.invia("dai, fai uno Short sulla carbonara", store: store)
-    _ = await finche { store.busy?.hasPrefix("Rendering") == true }
+    _ = await finche { store.busy?.hasPrefix("Faccio il video") == true }
     let domanda = await MLXEngine.shared.chiamate.last!
-    prova("memoria separata: al modello non arriva l'altra chat", !domanda.contains("terzo") && domanda.contains("conversazione del canale \"Cucina Lampo\""))
+    prova("memoria separata: al modello non arriva l'altra chat", !domanda.contains("terzo") && domanda.contains("CONVERSAZIONE: canale \"Cucina Lampo\""))
     prova("il canale e' quello della chat anche se il modello ne scrive un altro", store.creati == ["Cucina Lampo"])
     let schede = chat.messages.di(cucina.id).compactMap(\.attivita)
     prova("schede vive: copione fatto coi passi, rendering in corso", schede.map(\.tipo) == [.copione, .rendering] && schede[0].stato == .fatta && schede[0].passi.first?.testo == "copione pronto" && schede[1].stato == .inCorso, schede)
@@ -123,7 +124,7 @@ await MainActor.run {
     let prima = await MLXEngine.shared.chiamate.count
     chat.invia("a che punto sei?", store: store); chat.invia("pubblica", store: store); chat.invia("come si fa la pasta?", store: store)
     await ms(40)
-    prova("stato risponde subito con la percentuale", testi(cucina.id).contains { $0.contains("Rendering Carbonara (43%)") }, testi(cucina.id))
+    prova("stato risponde subito con la percentuale", testi(cucina.id).contains { $0.contains("Faccio il video: Carbonara (43%)") }, testi(cucina.id))
     let chiamate = await MLXEngine.shared.chiamate.count
     prova("senza caricare il modello; il resto aspetta", chiamate == prima && chat.coda.count == 2 && store.caricati.isEmpty)
     if let i = store.channels.firstIndex(where: { $0.id == cucina.id }) { store.channels[i].youtubeChannelId = "UC1" }
@@ -231,6 +232,8 @@ await MainActor.run {
     let deciso = store.channel(cucina.id)!.decide; store.channels[store.channels.firstIndex { $0.id == cucina.id }!].decide = .lui
     store.projects.removeAll(); store.caricati = []; let storia = finto("La storia", finzione: true)
     await MLXEngine.shared.imposta(risposta: #"{"reply":"Bello!","action":{"name":"pubblica"}}"#)
+    chat.invia("aspetta, il titolo e' bello?", store: store); _ = await calma()
+    prova("un \"aspetta\" non pubblica, nemmeno se il modello insiste", store.caricati.isEmpty && ultimi().last?.contains("non faccio niente") == true, ultimi())
     chat.invia("secondo te il titolo e' bello?", store: store); _ = await calma()
     prova("un'idea del modello non pubblica: mostra il pulsante", store.caricati.isEmpty && chat.messages.di(cucina.id).last?.projectId == storia.id)
     await MLXEngine.shared.imposta()
@@ -553,6 +556,8 @@ for t in ["pulisci la cucina: fai un video", "togli tutto", "non pulire niente, 
 await scene()
 await componenti()
 await tutorial()
+await aiuto()
+await misurate()
 schedeSwift()
 quadretti()
 if let f = ProcessInfo.processInfo.environment["COPIA_CHAT"] { try? FileManager.default.copyItem(atPath: fileChat.path, toPath: f) }

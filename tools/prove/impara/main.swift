@@ -1,5 +1,6 @@
 import Foundation
 @testable import App
+UserDefaults.standard.removePersistentDomain(forName: ProcessInfo.processInfo.processName)   // su Mac restano le preferenze della prova di prima
 // "Impara a fare quello che non sa" e "Cosa puo' fare la tua AI": chat vera, internet e modello finti.   bash tools/prove/impara/prova.sh
 setvbuf(stdout, nil, _IONBF, 0)
 var male = 0

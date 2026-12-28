@@ -13,6 +13,21 @@ struct SFXCue: Codable, Hashable {
     var gainDb: Double
 }
 
+/// Il suono di una cosa che si vede succedere in una figura degli Short 3D. Lo scrive `TempiScena.suoni`, l'istante lo trova `SFXRules.daScena`.
+struct SuonoScena: Codable, Hashable, Sendable {
+    /// Un punto del parlato: la frase, e quante parole vengono prima (3,5 = a meta' della quarta). `posto` nil = dove comincia la scena della frase.
+    struct Punto: Codable, Hashable, Sendable { var frase: Int, posto: Double? = nil }
+    /// Come si chiama nel catalogo ("scoppio", "soffio"...).
+    var nome: String
+    var parola: Punto
+    /// La prima figura parte col video, senza aspettare la sua parola.
+    var primo = false
+    /// Quanto dura l'evento, in secondi, e a che punto (0...1) c'e' il colpo: il sasso tocca la Luna dopo tre decimi.
+    var dura: Double, colpo = 0.0
+    /// Dove comincia l'inquadratura dopo: se arriva prima della fine, l'evento va piu' svelto. nil = la fine del video.
+    var fino: Punto? = nil
+}
+
 enum SFXRules {
     struct Scene {
         var start: Double
@@ -42,6 +57,35 @@ enum SFXRules {
     static let voiceDb = -20.0
     /// Quando il titolo entra nella scena (vedi Resources/Scene/lib/main.js); nella prima e' subito visibile.
     static let titleDelay = 0.3
+
+    /// I suoni scritti nel catalogo degli eventi -> quelli che sappiamo fare, col loro volume.
+    private static func suono(_ nome: String) -> (SFXCue.Kind, Double)? {
+        switch nome {
+        case "scoppio": (.impact, 8)
+        case "spinta", "colpo", "crepa": (.hit, 14)
+        case "soffio": (.wind, 11)
+        case "stacco": (.pop, 12)
+        case "graffio": (.whoosh, 13)
+        case "acqua": (.swell, 14)
+        default: nil
+        }
+    }
+    /// Un suono solo se nella figura succede qualcosa, e quando succede: stessi conti di `compila` in Resources/Scene/lib/scena.js (l'evento parte 0,14 s prima della parola, mai prima del taglio).
+    /// Al massimo uno ogni due secondi, mai un colpo secco nei 150 ms prima che la voce attacchi. `parola`: secondi di un punto del parlato.
+    static func daScena(_ eventi: [SuonoScena], inizi: [Double], totale: Double, mood: MusicMood, parola: (Int, Double) -> Double) -> [SFXCue] {
+        let soft = mood == .calm || mood == .warm ? -4.0 : 0
+        var out: [SFXCue] = []
+        // vicini fra loro resta il piu' forte: lo scoppio non cede il posto a una spinta detta un attimo prima
+        for e in eventi.filter({ $0.nome == "scoppio" }) + eventi.filter({ $0.nome != "scoppio" }) {
+            guard let (k, sotto) = suono(e.nome), inizi.indices.contains(e.parola.frase) else { continue }
+            let da = e.primo ? 0 : max(inizi[e.parola.frase], parola(e.parola.frase, e.parola.posto ?? 0) - 0.14)
+            let fine = e.fino.flatMap { f in inizi.indices.contains(f.frase) ? f.posto.map { parola(f.frase, $0) - 0.32 } ?? inizi[f.frase] : nil } ?? totale
+            var t = da + e.colpo * max(0.1, min(e.dura, fine - da))
+            if [.impact, .hit, .pop].contains(k), let a = inizi.map({ $0 + RuleBook.speechLead }).first(where: { t > $0 - 0.15 && t < $0 }) { t = max(0, t < a - 0.075 ? a - 0.15 : a) }
+            if t < totale - 0.2, out.allSatisfy({ abs($0.t - t) >= 2 }) { out.append(SFXCue(t: t, kind: k, gainDb: voiceDb - sotto + soft)) }
+        }
+        return out.sorted { $0.t < $1.t }
+    }
 
     private static func cut(_ kit: MusicKit) -> SFXCue.Kind? {
         switch kit {
