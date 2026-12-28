@@ -154,14 +154,15 @@ await MainActor.run {
     prova("video fallito: non pubblica quello di prima", store.caricati.count == 1 && testi(cucina.id).last!.contains("non pubblico niente"))
     store.rotto = false
     // un rendering dell'Editor non impedisce di pubblicare subito
+    store.trattieni = true
     let editor = Task { await store.render(VideoProject(channelId: ai.id, topic: "editor")) }
     _ = await finche { store.busy != nil }
     // il risotto non e' riuscito ed e' l'ultimo di cui si e' parlato: "pubblica" da solo non manda online il vecchio, "l'ultimo" si'
     chat.invia("pubblica", store: store); await ms(100); prova("dopo un video fallito \"pubblica\" chiede quale", store.caricati.count == 1, testi(cucina.id).suffix(2))
-    chat.invia("pubblica l'ultimo", store: store); await ms(100)
+    chat.invia("pubblica l'ultimo", store: store); _ = await finche { store.caricati.last == pronto.id }
     prova("durante un rendering chiesto altrove pubblica subito", store.caricati.last == pronto.id && store.busy != nil, testi(cucina.id).suffix(3))
     prova("la scheda dell'Editor va nella chat del suo canale", chat.messages.di(ai.id).last?.attivita?.tipo == .rendering)
-    chat.invia("ferma il video", store: store); await editor.value
+    chat.invia("ferma il video", store: store); await editor.value; store.trattieni = false
     prova("ferma il video dell'Editor", chat.messages.di(ai.id).last?.attivita?.stato == .fermata)
 
     // Stop
@@ -271,14 +272,14 @@ await MainActor.run {
     await MLXEngine.shared.imposta(durata: 2000); chat.invia("domanda", store: store); chat.invia("ok, pubblicalo", store: store); await ms(30); chat.fermaRisposta(); _ = await finche { chat.corrente == nil }
     await MLXEngine.shared.imposta(); chat.invia("aspetta, cambiamo il titolo", store: store); _ = await finche { chat.corrente == nil && testi(cucina.id).last == "ok" }; await ms(80)
     prova("Stop: \"aspetta\" non fa partire il pubblica in coda", store.caricati.isEmpty && chat.codaInPausa && chat.coda.count == 1)
-    chat.invia("pubblica", store: store); await ms(150)
+    chat.invia("pubblica", store: store); _ = await finche { store.caricati == [altra.id] }
     prova("un pubblica nuovo invece vale subito, il vecchio resta fermo", store.caricati == [altra.id] && chat.coda.count == 1)
     chat.togli(chat.coda[0].id); prova("tolto l'ultimo fermo la pausa finisce", !chat.codaInPausa)
     // il video nuovo e' fermo in coda: "pubblica" non manda online quello di prima e non fa ripartire niente
     let terzo = finto("Terzo video"); store.caricati = []; await MLXEngine.shared.imposta(durata: 2000); chat.invia("domanda", store: store); chat.invia("fai uno short sui gatti", store: store); await ms(30); chat.fermaRisposta(); _ = await finche { chat.corrente == nil }
-    await MLXEngine.shared.imposta(); chat.invia("pubblica", store: store); await ms(150)
+    await MLXEngine.shared.imposta(); chat.invia("pubblica", store: store); _ = await finche { testi(cucina.id).last!.contains("fermo in coda") }
     prova("video nuovo fermo: pubblica spiega e basta", store.caricati.isEmpty && chat.coda.count == 1 && testi(cucina.id).last!.contains("fermo in coda"), testi(cucina.id).last!)
-    chat.invia("pubblica l'ultimo", store: store); await ms(150); prova("\"l'ultimo\" invece e' chiaro", store.caricati == [terzo.id])
+    chat.invia("pubblica l'ultimo", store: store); _ = await finche { store.caricati == [terzo.id] }; prova("\"l'ultimo\" invece e' chiaro", store.caricati == [terzo.id])
     chat.togli(chat.coda[0].id); store.channels[store.channels.firstIndex { $0.id == cucina.id }!].decide = deciso
 
     // storie: se le fonti non rispondono, niente storie su nomi che non si conoscono

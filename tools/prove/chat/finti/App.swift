@@ -159,6 +159,7 @@ enum Keychain {
     func avvisoScheda(_ id: UUID) -> String? { nil }
     var rotto = false, rompi: Set<String> = [], fallisci: Set<String> = [], senzaConferma: Set<String> = [], creati: [String] = [], caricati: [UUID] = [], mandati: [String] = [], registro: [String] = []
     var senzaRete = false, lentoCarico: UInt64 = 50, renderingDi: UUID?, giroSolo: UUID?
+    var trattieni = false          // il video resta in corso finche' la prova non ha guardato: con un tempo fisso, su un Mac lento finiva prima
     var lento: UInt64 = 400, pilotaFinto = false, pilotaDa: UUID?? = nil, ritocca: ((inout VideoProject) -> Void)?, guide: [String] = [], testi: [String] = [], scelto: (String, String)?
     var titoliCaricati: [String] { caricati.compactMap { i in projects.first { $0.id == i }?.youtubeTitle } }
     let docs = FileManager.default.temporaryDirectory
@@ -230,6 +231,7 @@ enum Keychain {
         busy = "Faccio il video: \(p.youtubeTitle)"; progress = 0.43; defer { busy = nil }
         await MLXEngine.shared.turno.entraSempre(); defer { MLXEngine.shared.turno.esci() }
         try? await Task.sleep(nanoseconds: lento * 1_000_000)
+        while trattieni, !Task.isCancelled { try? await Task.sleep(nanoseconds: 5_000_000) }
         let male = rotto || rompi.contains(p.topic), ok = !Task.isCancelled && !male
         var q = projects.first(where: { $0.id == p.id }) ?? p; do { q.lastError = male ? "si e' fermato" : nil; if ok { q = girato(q) } else { q.status = male ? .failed : .draft }; update(q) }
         ChatStore.shared.chiudi(s, ok: ok)
