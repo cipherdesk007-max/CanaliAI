@@ -6,17 +6,31 @@ on:
 concurrency: {group: figure-riferimento, cancel-in-progress: true}
 permissions:
   contents: read
+  actions: read
 defaults: {run: {working-directory: tools/figure-rif}}
 jobs:
-  cerca:
+  # foto-da.txt: vuoto = si cercano le foto; il numero di un giro = si disegna con le foto trovate in quello, senza richiederle a Commons
+  che:
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
-    outputs: {disegna: "${{ steps.f.outputs.disegna }}"}
+    outputs: {da: "${{ steps.f.outputs.da }}"}
     steps:
       - uses: actions/checkout@v4
         with: {persist-credentials: false}
       - id: f
-        run: echo "disegna=$(cat disegna.txt)" >> $GITHUB_OUTPUT
+        run: echo "da=$(cat foto-da.txt)" >> $GITHUB_OUTPUT
+  cerca:
+    needs: che
+    if: needs.che.outputs.da == ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - name: Cerca
+        run: |
+          python3 prepara.py; mkdir c; for f in Archivi Attribuzioni Giudizio ReteImmagini Soggetti ImmagineVera Testo Scontorno RitaglioPulito FotoRiferimento; do cp Sources/rif/$f.swift c/; done
+          sed -i 's|"CanaliAI/3.0 (app per iPhone; cerca immagini libere)"|"ReferenceImageTest/1.0"|' c/ReteImmagini.swift
+          swiftc -swift-version 5 -parse-as-library cerca.swift c/*.swift -o cerca && ./cerca; test $(python3 -c "import json;print(len(json.load(open('cand/elenco.json'))))") -gt 5
       - name: Modello che guarda
         env: {GH_TOKEN: "${{ github.token }}"}
         run: |
@@ -24,12 +38,34 @@ jobs:
           curl -sSL --fail -o testo.gguf $H/Qwen3.5-4B-Q4_K_M.gguf & curl -sSL --fail -o occhio.gguf $H/mmproj-F16.gguf &
           u=$(gh api repos/ggml-org/llama.cpp/releases --jq '.[].assets[]|select(.name|test("ubuntu-x64\\.(tar\\.gz|zip)$"))|.browser_download_url' | head -1); echo "$u"; mkdir -p l.t llama; curl -sSL --fail -o l.a "$u"
           case "$u" in *.zip) unzip -q l.a -d l.t;; *) tar xf l.a -C l.t;; esac; cp -r $(dirname $(find l.t -name llama-server -type f | head -1))/. llama/; wait; ls -la *.gguf
-      - name: Cerca
-        run: |
-          python3 prepara.py; mkdir c; for f in Archivi Attribuzioni Giudizio ReteImmagini Soggetti ImmagineVera Testo Scontorno RitaglioPulito FotoRiferimento; do cp Sources/rif/$f.swift c/; done
-          sed -i 's|"CanaliAI/3.0 (app per iPhone; cerca immagini libere)"|"ReferenceImageTest/1.0"|' c/ReteImmagini.swift
-          swiftc -swift-version 5 -parse-as-library cerca.swift c/*.swift -o cerca && ./cerca
       - name: Guarda
         run: python3 -u guarda.py
       - uses: actions/upload-artifact@v4
         with: {name: foto, path: tools/figure-rif/cand}
+  disegna:
+    needs: che
+    if: needs.che.outputs.da != ''
+    runs-on: macos-26
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/download-artifact@v4
+        with: {name: foto, path: tools/figure-rif/cand, run-id: "${{ needs.che.outputs.da }}", github-token: "${{ github.token }}"}
+      - name: Compila
+        run: |
+          set -o pipefail; X=$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1); sudo xcode-select -s "$X/Contents/Developer"; python3 prepara.py
+          xcodebuild -scheme rif -configuration Release -destination 'platform=macOS,arch=arm64' -derivedDataPath dd -skipMacroValidation -skipPackagePluginValidation CODE_SIGNING_ALLOWED=NO build > build.log 2>&1 || { grep -E "error:|fatal" build.log | sort -u | head -40; tail -5 build.log; exit 1; }
+          ln -s dd/Build/Products/Release r; brew install -q uv >/dev/null 2>&1; uv venv -q -p 3.12 w; uv pip install -q -p w/bin/python pillow
+      - name: Ritaglio delle foto
+        run: r/rif scegli; w/bin/python mostra.py rif
+      - name: Modello dai nostri pezzi
+        run: python3 scarica.py
+      - name: Codifica e decodifica
+        run: r/rif eco 384 && r/rif eco 256; w/bin/python mostra.py eco
+      - name: Disegna
+        run: |
+          bash giri.sh
+      - name: Immagini
+        if: ${{ always() }}
+        run: w/bin/python mostra.py d-*

@@ -7,6 +7,6 @@
 {"id":"vichinga","titoli":["Nave vichinga","Navi vichinghe","Drakkar"],"nome":"viking longship","dentro":false,"pezzi":["hull","deck","mast"]},
 {"id":"sottomarino","titoli":["Sottomarino"],"nome":"submarine","dentro":false,"pezzi":["tanks"]},
 {"id":"astrolabio","titoli":["Astrolabio"],"nome":"astrolabe","dentro":false,"pezzi":["rete","plate","ring"]},
-{"id":"arcolaio","titoli":["Filatoio","Filatoio a pedale"],"nome":"spinning wheel","dentro":false,"pezzi":["wheel","treadle","bobbin"]},
+{"id":"arcolaio","titoli":["Filatoio a ruota","Filatura","Arcolaio"],"nome":"spinning wheel","dentro":false,"pezzi":["wheel","treadle","bobbin"]},
 {"id":"ornitorinco","titoli":["Ornithorhynchus anatinus","Ornitorinco"],"nome":"platypus","dentro":false,"pezzi":["bill","tail","webbed feet"]},
 {"id":"turbina","titoli":["Turbina a vapore"],"nome":"steam turbine","dentro":true,"pezzi":["rotor","blades","shaft"]}]

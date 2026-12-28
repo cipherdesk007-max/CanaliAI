@@ -6,9 +6,13 @@ struct Foto: Codable { var id: String, n: Int, file: String, titolo: String, aut
     setvbuf(stdout, nil, _IOLBF, 0)
     let voci = try JSONDecoder().decode([Voce].self, from: Data(contentsOf: URL(fileURLWithPath: "soggetti.json"))), file = ReteImmagini(pausa: 1.5)
     // Commons da' poche ricerche al minuto a chi non si presenta: una alla volta, piano, e quando dice "aspetta" si aspetta quanto chiede
-    let rete = ReteImmagini(pausa: 6) { q in
+    let rete = ReteImmagini(pausa: 5) { q in
         for g in 0..<4 {
-            let r = try await ReteImmagini.vera(q); guard r.0 == 429, g < 3 else { return r }
+            let r: (Int, [String: String], Data)
+            do { r = try await ReteImmagini.vera(q) } catch { print("  guasto", error); throw error }
+            let pieno = Archivi.occupato(r.2)
+            if r.0 != 200 || pieno { print("  stato", r.0, String(decoding: r.2.prefix(300), as: UTF8.self).replacingOccurrences(of: "\n", with: " ")) }
+            guard r.0 == 429 || pieno, g < 3 else { return r }
             let s = min(180, (r.1["retry-after"].flatMap(Double.init) ?? 30) + 5); print("  aspetto", s, "s"); try await Task.sleep(nanoseconds: UInt64(s * 1e9))
         }
         throw URLError(.badServerResponse)
