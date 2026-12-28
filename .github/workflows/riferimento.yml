@@ -3,7 +3,7 @@ name: Prova riferimento
 on:
   push:
     branches: ["figure/riferimento"]
-concurrency: {group: figure-riferimento, cancel-in-progress: true}
+concurrency: {group: "figure-riferimento-${{ github.sha }}", cancel-in-progress: true}
 permissions:
   contents: read
   actions: read
