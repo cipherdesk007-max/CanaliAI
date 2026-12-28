@@ -1,0 +1,35 @@
+# Il motore di disegno con una foto da guardare. Non pubblica niente: numeri e immagini (base64) nel registro.
+name: Prova riferimento
+on:
+  push:
+    branches: ["figure/riferimento"]
+concurrency: {group: figure-riferimento, cancel-in-progress: true}
+permissions:
+  contents: read
+defaults: {run: {working-directory: tools/figure-rif}}
+jobs:
+  cerca:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    outputs: {disegna: "${{ steps.f.outputs.disegna }}"}
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - id: f
+        run: echo "disegna=$(cat disegna.txt)" >> $GITHUB_OUTPUT
+      - name: Modello che guarda
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          set -e; H=https://huggingface.co/unsloth/Qwen3.5-4B-GGUF/resolve/main; pip install -q pillow
+          curl -sSL --fail -o testo.gguf $H/Qwen3.5-4B-Q4_K_M.gguf & curl -sSL --fail -o occhio.gguf $H/mmproj-F16.gguf &
+          u=$(gh api repos/ggml-org/llama.cpp/releases --jq '.[].assets[]|select(.name|test("ubuntu-x64\\.(tar\\.gz|zip)$"))|.browser_download_url' | head -1); echo "$u"; mkdir -p l.t llama; curl -sSL --fail -o l.a "$u"
+          case "$u" in *.zip) unzip -q l.a -d l.t;; *) tar xf l.a -C l.t;; esac; cp -r $(dirname $(find l.t -name llama-server -type f | head -1))/. llama/; wait; ls -la *.gguf
+      - name: Cerca
+        run: |
+          swift --version 2>&1 | head -1; A=../../CanaliAI; mkdir c
+          sed 's|"CanaliAI/3.0 (app per iPhone; cerca immagini libere)"|"ReferenceImageTest/1.0"|' $A/Agents/Immagini/ReteImmagini.swift > c/ReteImmagini.swift
+          swiftc -swift-version 5 -parse-as-library cerca.swift FotoRiferimento.swift c/ReteImmagini.swift $A/Agents/Immagini/{Archivi,Attribuzioni,Giudizio,Soggetti}.swift $A/Models/ImmagineVera.swift -o cerca && ./cerca
+      - name: Guarda
+        run: python3 -u guarda.py
+      - uses: actions/upload-artifact@v4
+        with: {name: foto, path: tools/figure-rif/cand}
