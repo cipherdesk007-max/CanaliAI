@@ -43,7 +43,7 @@ struct CartellaGiro: Sendable {
     // MARK: voce
 
     /// La voce gia' fatta: si riusa se testo, voce e volume sono gli stessi. `parole`: istante di ogni parola detta, dall'inizio del file.
-    struct Voce: Codable, Sendable { var impronta: String, durata: Double, frasi: [Frase], firma: String?, effetti: [SFXCue]? = nil; struct Frase: Codable, Sendable { var inizio: Double, fine: Double, parole: [Double]? } }
+    struct Voce: Codable, Sendable { var impronta: String, durata: Double, frasi: [Frase], firma: String?, effetti: [SFXCue]? = nil, riserva: String? = nil; struct Frase: Codable, Sendable { var inizio: Double, fine: Double, parole: [Double]? } }
     func voce(_ impronta: String) -> Voce? { c_e("voce.caf") ? leggi(Voce.self, "voce.json").flatMap { $0.impronta == impronta ? $0 : nil } : nil }
 
     // MARK: linea del tempo

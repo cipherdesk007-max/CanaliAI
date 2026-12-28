@@ -61,6 +61,7 @@ Se il video è tutto del Mac (prova dei 10 fotogrammi non passata) non deve atta
 3. **Quanto a ciascuno**: dai tempi veri degli atti fatti. Chi è libero prende il prossimo, o si riprende uno non ancora cominciato.
 4. **Prova dei 10 fotogrammi**: al primo collegamento, e quando cambia `versione`, scena o iOS. Se non passa, ogni video lo disegna una macchina sola.
 5. **Atto rovinato sul cavo**: il Mac lo rimanda una volta, poi lo rifà; dopo due errori lo fa il telefono.
+   **iPhone pieno**: il Mac riprova una volta al minuto; alla terza butta l'atto e lo mette nei `guasti`, così lo rifà il telefono.
 6. **Voce, musica e unione** le fa sempre il telefono.
 7. **Addestramento**: fermo finché `coda` ha un video `attivo` (o per 15 minuti senza novità dall'app).
 

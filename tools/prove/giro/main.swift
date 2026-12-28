@@ -18,6 +18,7 @@ provaContratto()
 provaRighe()
 provaTempi()
 provaScene()
+try proveLimiti(try JSONDecoder().decode(Scena.self, from: file("esempio-finestrino.scena.json")), catalogo, controllo)
 provaDomande(); await provaFontiMotivo(); await provaFontiScelte(); await provaCandidatiWeb()
 do {   // la stessa figura non torna mai uguale: cambiano lato e distanza, non parte ed evento
     func im(_ i: Int, _ e: String) -> Scena.Immagine { .init(id: "I\(i)", parola: "x", parte: "luna.insieme", evento: e, argomenti: [:], prima: "a", dopo: "b", taglio: "frase", vista: .init(piano: "intero", ambiente: "vuoto", lato: "tre_quarti", mossa: "scorre")) }

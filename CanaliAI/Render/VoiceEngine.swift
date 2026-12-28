@@ -234,7 +234,7 @@ final class VoiceEngine {
             AVLinearPCMBitDepthKey: 24, AVLinearPCMIsFloatKey: false, AVLinearPCMIsBigEndianKey: false, AVLinearPCMIsNonInterleaved: false,
         ]
         let file = try AVAudioFile(forWriting: url, settings: settings, commonFormat: .pcmFormatFloat32, interleaved: false)
-        let result = try await AudioPipeline.build(request, engine: engine, url: url, resample: { try Self.resample($0, from: $1) }) { l, r in
+        var result = try await AudioPipeline.build(request, engine: engine, url: url, resample: { try Self.resample($0, from: $1) }) { l, r in
             guard !l.isEmpty, let b = AVAudioPCMBuffer(pcmFormat: file.processingFormat, frameCapacity: AVAudioFrameCount(l.count)),
                   let ch = b.floatChannelData else { return }
             b.frameLength = AVAudioFrameCount(l.count)
@@ -245,6 +245,7 @@ final class VoiceEngine {
         // la voce naturale si e' fermata a meta' e ha finito quella di Apple: si dice perche'
         if let s = engine as? SupertonicEngine, s.isUsingFallback, let why = s.notice(options: SpeechOptions(voiceId: request.voiceId, language: request.language)) {
             AppStore.diary("Voce: " + why)
+            result.riserva = why
         }
         file.close() // il file deve essere chiuso prima che il Muxer lo legga
         return result

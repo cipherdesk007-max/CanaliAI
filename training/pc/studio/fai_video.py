@@ -85,7 +85,7 @@ def fai_audio(b, audio, d, rate):
     file.update({f"voci/{p.name}": p for p in (d / "voci").glob("*.f32")})
     p = b.pagina(100, 100, file=file)
     p.vai("audio.html")
-    _aspetta(p, "typeof CanaliAudio === 'object'", 20)
+    _aspetta(p, "typeof CanaliAudio === 'object'", 60)
     with open(d / ".audio.f32", "wb") as f:
         p.ricevi = lambda _, m: f.write(base64.b64decode(m["b"]))
         r = json.loads(p.esegui(AUDIO_JS % rate, attesa=900))
@@ -99,9 +99,9 @@ def fai_audio(b, audio, d, rate):
 
 
 def _aspetta(p, cosa, secondi):
-    fine = time.time() + secondi
-    while time.time() < fine:
-        if p.esegui(cosa):
+    fine = time.monotonic() + secondi
+    while (resta := fine - time.monotonic()) > 0:
+        if p.esegui(cosa, attesa=max(1, resta)):       # una pagina occupata non risponde: vale il tempo detto qui, non i 60 s di esegui
             return
         time.sleep(0.05)
     err = p.errori[:2] or [p.esegui("(window.__errors || []).slice(0, 3).join(' · ')") or "nessun messaggio"]

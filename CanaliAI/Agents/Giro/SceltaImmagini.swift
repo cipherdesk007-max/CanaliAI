@@ -101,15 +101,21 @@ extension Giro {
     /// Quante frasi per atto, da 3 a 9 atti di al massimo 3 frasi: si preferisce cominciare un atto dove c'e' un'immagine nuova.
     static func atti(_ haImmagine: [Bool]) -> [Int] {
         let n = haImmagine.count
-        var meglio: (costo: Int, tagli: [Int])?
-        func prova(_ fatti: [Int], _ da: Int, _ costo: Int) {
-            if let m = meglio, costo > m.costo { return }      // con diciotto frasi le divisioni sono centinaia di migliaia
-            if da == n { if ControlloScena.atti.contains(fatti.count) { let c = costo + abs(fatti.count * 2 - n); if meglio == nil || c < meglio!.costo { meglio = (c, fatti) } }; return }
-            if fatti.count == ControlloScena.atti.upperBound { return }
-            for k in 1...3 where da + k <= n { prova(fatti + [k], da + k, costo + (da > 0 && !haImmagine[da] ? 3 : 0) + (k == 2 ? 0 : 1)) }
+        // il modo migliore di finire da qui con ancora tanti atti: pochi passi anche con ventiquattro frasi
+        var note: [Int: (costo: Int, tagli: [Int])?] = [:]
+        func resto(_ da: Int, _ atti: Int) -> (costo: Int, tagli: [Int])? {
+            if atti == 0 { return da == n ? (0, []) : nil }
+            if let x = note[da * 100 + atti] { return x }
+            var m: (costo: Int, tagli: [Int])?
+            for k in 1...3 where da + k <= n {
+                guard let r = resto(da + k, atti - 1) else { continue }
+                let c = r.costo + (da > 0 && !haImmagine[da] ? 3 : 0) + (k == 2 ? 0 : 1)
+                if m == nil || c < m!.costo { m = (c, [k] + r.tagli) }
+            }
+            note[da * 100 + atti] = .some(m)
+            return m
         }
-        prova([], 0, 0)
-        return meglio?.tagli ?? []
+        return ControlloScena.atti.compactMap { a in resto(0, a).map { (costo: $0.costo + abs(a * 2 - n), tagli: $0.tagli) } }.min { $0.costo == $1.costo ? $0.tagli.lexicographicallyPrecedes($1.tagli) : $0.costo < $1.costo }?.tagli ?? []
     }
 
     /// Frasi controllate -> scena.json, nello stesso formato di prima.

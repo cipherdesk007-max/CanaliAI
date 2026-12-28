@@ -90,7 +90,7 @@
     }
    },
    "minItems": 3,
-   "maxItems": 18
+   "maxItems": 24
   }
  }
 }

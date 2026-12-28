@@ -213,12 +213,26 @@ class Chiusura(Telefono):
     def test_app_chiusa_lo_dice(self):
         self.vita("davanti"); self.cavo(collegato=True); self.parti(); i = self.al_lavoro(3)
         self.vita("chiusa")
-        self.aspetta(self.fermo, "se ne accorge", 10)
+        self.assertIn("da iOS", self.aspetta(self.fermo, "se ne accorge", 10))
         self.aspetta(lambda: not self.disegni(), "smette di disegnare", 10)
         time.sleep(3); self.assertEqual((self.disegni(), self.coda()[i]["stato"]), ([], "attesa"))
         self.p.terminate(); self.p.wait(20); self.parti(); time.sleep(4)            # riacceso il Mac: l'app e' ancora chiusa
         self.assertTrue(self.fermo()); self.assertFalse(self.disegni())
         self.riparte(i)
+
+    def test_il_mac_non_si_addormenta_e_poi_si(self):
+        """Con l'app davanti c'e' un solo caffeinate; sparisce con l'app dietro, senza cavo, e chiusa la finestra."""
+        self.env["PROVA_VEGLIA"] = "1"
+        sveglia = lambda: [p for p in self.accesi() if "finto-caffeinate" in comando(p)]  # noqa: E731
+        self.vita("dietro"); self.cavo(collegato=True); self.finestra(); time.sleep(4)
+        self.assertEqual(sveglia(), [], "telefono in tasca: il Mac puo' dormire")
+        self.vita("davanti"); self.aspetta(sveglia, "sveglio", 15); time.sleep(4)
+        self.assertEqual(len(sveglia()), 1, "uno solo")
+        self.vita("dietro"); self.aspetta(lambda: not sveglia(), "app dietro", 15)
+        self.vita("davanti"); self.aspetta(sveglia, "di nuovo", 15)
+        self.cavo(collegato=False); self.aspetta(lambda: not sveglia(), "senza cavo", 15)
+        self.vita("davanti"); self.cavo(collegato=True); self.aspetta(sveglia, "ricollegato", 20)
+        self.comanda("chiudi"); self.nessuno(12)
 
     def test_app_chiusa_da_sospesa(self):
         """iOS non avvisa: ultima parola "dietro", ma il processo sparisce dall'elenco."""

@@ -576,6 +576,23 @@ class Modelli(unittest.TestCase):
         with unittest.mock.patch.object(x, "misura", side_effect=S.Annullato()):
             self.assertIsNone(x.esegui({"id": None}))
 
+    def test_misura_non_riuscita(self):
+        """Una misura andata male si rifa' dopo 5 minuti, poi mezz'ora, poi un giorno; e si dice cosa fare."""
+        from studio import studio as S
+        with tempfile.TemporaryDirectory() as t, unittest.mock.patch.multiple(S, MISURA=Path(t) / "misura.json", log=lambda *_: None), unittest.mock.patch.object(S.browser, "trova", lambda: "chrome"):
+            x = S.Studio.__new__(S.Studio); x.chiusura, x.lavori, x.m = False, {}, unittest.mock.Mock()
+            x.scena, x.preferenze = lambda: Path(t), lambda: {}
+            for attesa in (300, 1800, 86400, 86400):
+                with unittest.mock.patch.object(x, "misura", side_effect=RuntimeError("Chrome è caduto")):
+                    x.esegui({"id": None})
+                m = json.loads(S.MISURA.read_text())
+                for passati, serve in ((attesa - 20, False), (attesa + 20, True)):
+                    S.MISURA.write_text(json.dumps(dict(m, quando=time.time() - passati)))
+                    self.assertEqual(x.serve_misura(), serve, (attesa, passati))
+            ok, perche = x.disegno_pronto()
+            self.assertFalse(ok); self.assertIn("Misura di nuovo", perche); self.assertNotIn("caduto", perche)
+            x.azione("studio_misura", {}); self.assertTrue(x.serve_misura()); self.assertEqual(json.loads(S.MISURA.read_text())["volte"], 0)
+
     def test_modello_di_partenza(self):
         """Il piu' bravo tra quelli svelti nella prova; la scelta a mano vince."""
         from studio import testo as T

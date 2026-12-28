@@ -157,6 +157,7 @@ final class Insieme: ObservableObject {
         }
         let n = try await fai()
         try? fm.removeItem(at: dir)
+        if n.riserva != nil { return n }      // la voce di riserva finisce questo video, ma non si tiene da parte
         try fm.createDirectory(at: dir, withIntermediateDirectories: true)
         try fm.copyItem(at: n.url, to: suono)
         let v = Voce(chiave: chiave, durate: n.shotDurations, parlato: n.speechDurations, parole: n.wordTimes, rms: n.rms, basso: n.musicLow, battiti: n.beats, effetti: n.cues,

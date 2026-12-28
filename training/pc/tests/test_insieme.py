@@ -5,7 +5,7 @@
   INSIEME_SWIFT=/percorso/prova …      in piu', contro il codice Swift vero dell'app (tools/prove/insieme, programma compilato da prova.sh)
   INSIEME_CHROME=1 …                   in piu', un atto vero disegnato con Chrome (lento)
 """
-import hashlib, json, os, shutil, subprocess, sys, time, unittest, uuid
+import asyncio, hashlib, json, os, shutil, subprocess, sys, tempfile, time, types, unittest, unittest.mock, uuid
 from pathlib import Path
 
 QUI = Path(__file__).resolve().parent
@@ -292,6 +292,106 @@ class Insieme(Base):
         mac = [x[0] for x in righe if x[1] == "mac"]
         self.assertTrue(mac and len(mac) < len(righe), "hanno lavorato tutti e due")
         self.assertEqual(len(self.disegnati()), len(mac), "il Mac non ha disegnato niente a vuoto")
+
+
+class Pezzi(unittest.TestCase):
+    """Casi che nella realta' chiedono minuti, un iPhone pieno o un Mac che si addormenta: solo la parte del Mac che decide."""
+    ID = "00000000-0000-4000-8000-000000000001"
+
+    def setUp(self):
+        from studio import atti as A
+        t = tempfile.TemporaryDirectory(); self.addCleanup(t.cleanup)
+        self.A, self.casa = A, Path(t.name)
+        p = unittest.mock.patch.object(A, "CASA", self.casa); p.start(); self.addCleanup(p.stop)
+        self.s = types.SimpleNamespace(m=types.SimpleNamespace(telefono={"collegato": True}), testi=unittest.mock.Mock(), chiusura=False, aperti=lambda: [], _basta=lambda j: False)
+        self.a = A.Atti(self.s)
+        (self.casa / "scena/x").mkdir()
+        (self.casa / self.ID).mkdir()
+        (self.casa / self.ID / "breve.json").write_text(json.dumps({"titolo": "Il mare", "scena": "x", "atti": 4}))
+        self.k = (self.ID, 1)
+        self.a.lista, self.a.letta = [self.k], 7
+
+    def finito(self):
+        d = self.casa / self.ID / "fatti/001"; d.mkdir(parents=True)
+        (d / "atto.mp4").write_bytes(b"x"); (d / "esito.json").write_text("{}")
+
+    def test_iphone_pieno(self):
+        """Tre volte senza spazio: l'atto esce da `pronti` e torna al telefono, e la finestra dice perche'."""
+        from telefono import Pieno
+        stato, pieno = {}, True
+
+        class C:
+            async def elenco(self, rel): return []
+            async def scrivi(self, rel, x): stato.update(x)
+            async def metti_cartella(self, *_):
+                if pieno:
+                    raise Pieno("L'iPhone è pieno")
+                return True
+        self.finito()
+        for volta in (1, 2):
+            asyncio.run(self.a._consegna(C(), self.k)); asyncio.run(self.a._battito(C()))
+            self.assertEqual((stato["pronti"], stato["guasti"]), ([{"id": self.ID, "n": 1}], []), f"alla {volta} si aspetta ancora")
+            self.assertGreater(self.a._no[self.k], time.time() + 50, "una prova al minuto")
+            self.assertIn("libera un po' di spazio", self.a.per_finestra()["mac"])
+        asyncio.run(self.a._consegna(C(), self.k)); asyncio.run(self.a._battito(C()))
+        self.assertEqual(stato["pronti"], [])
+        self.assertEqual([(g["id"], g["n"], g["rev"]) for g in stato["guasti"]], [(self.ID, 1, 7)])
+        self.assertEqual(self.a.da_fare(), [], "il Mac non lo ridisegna da solo")
+        self.assertIn("iPhone è pieno", self.a.per_finestra()["mac"], "si vede anche dopo")
+        self.a.guasti.clear(); self.finito(); pieno = False              # l'app lo richiede, e adesso c'e' posto
+        asyncio.run(self.a._consegna(C(), self.k))
+        self.assertIn(self.k, self.a.consegnati); self.assertEqual(self.a.per_finestra()["mac"], "libero")
+
+    def test_memoria_piena_si_dice(self):
+        import psutil
+        from studio import studio as S
+        vuota = types.SimpleNamespace(available=1e9)
+        with unittest.mock.patch.object(psutil, "virtual_memory", lambda: vuota), unittest.mock.patch.object(S, "DISCO_VIDEO", 0), unittest.mock.patch.object(self.A, "log"):
+            self.a.esegui()
+            self.assertIn(self.k, self.a.guasti)
+            self.assertEqual(self.a.per_finestra()["mac"], "non disegno: memoria del Mac piena, chiudi qualche app")
+            self.a.ultimo_no = (time.time() - self.A.AVVISO - 1, "vecchio"); self.assertEqual(self.a.per_finestra()["mac"], "libero", "dopo un po' non vale piu'")
+            self.a.ultimo_no = (time.time(), "memoria"); vuota.available = 9e9; self.a.guasti.clear()
+            self.s._processo = lambda cmd, j: self.finito()
+            self.a.esegui()
+        self.assertEqual(self.a.per_finestra()["mac"], "manda un atto al telefono"); self.assertEqual(self.a.ultimo_no[1], "", "riuscito: non se ne parla piu'")
+
+    def test_pagina_lenta(self):
+        """Il tempo dichiarato vale anche se la pagina e' occupata e non risponde."""
+        from studio import fai_atti as F, fai_video as V
+        attese, lav = [], {"scena": "x", "quadri": 90, "atti": [{"id": "A1", "da": 0, "a": 90}]}
+
+        class P:
+            errori = []
+            def vai(self): pass
+            def esegui(self, js, attesa=60, silenzio=None):
+                attese.append(attesa)
+                return json.dumps({"ok": True}) if "esito" in js else json.dumps({"fotogrammi": 90, "atti": lav["atti"]}) if "linea()" in js else True
+        V._aspetta(P(), "x", 120); self.assertAlmostEqual(attese.pop(), 120, delta=1)
+        d = self.casa / self.ID
+        for n in ("scena.json", "tempi.json"):
+            (d / n).write_text("{}")
+        F.apri_giro(types.SimpleNamespace(pagina=lambda *_: P()), lav, d)
+        for x in attese[:3]:
+            self.assertAlmostEqual(x, 300, delta=1)
+
+    def test_stop_a_meta_atto(self):
+        """Il Mac dorme tre ore a meta' atto: l'orologio salta, il tempo di lavoro no."""
+        from studio import fai_atti as F
+        d = self.casa / self.ID
+        lav = {"id": self.ID, "atti": [{"n": 1, "da": 0, "a": 300, "passo": 1}]}
+        for n, x in (("lavoro.json", lav), ("strada.json", {}), ("fare.json", {"lista": [1], "aspetta": False})):
+            (d / n).write_text(json.dumps(x))
+        salto, secondi, vero, dette = [0], [], time.time, []
+
+        def disegna(p, da, a, strada, dest, passo):
+            salto[0] += 3 * 3600; dest.write_bytes(b"x")
+
+        def chiudi(d, lav, a, seg, s):
+            secondi.append(s); self.finito()
+        with unittest.mock.patch.multiple(F, disegna=disegna, chiudi_atto=chiudi, apri=lambda *_: None, dico=lambda **k: dette.append(k)), unittest.mock.patch.object(time, "time", lambda: vero() + salto[0]):
+            F.lavora(d, lambda: unittest.mock.Mock())
+        self.assertLess(secondi[0], 60); self.assertLess(max(x.get("manca") or 0 for x in dette), 60)
 
 
 @unittest.skipUnless(os.environ.get("INSIEME_CHROME"), "disegna davvero con Chrome: lento")

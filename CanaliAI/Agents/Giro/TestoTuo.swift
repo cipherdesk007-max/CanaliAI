@@ -3,8 +3,7 @@ import Foundation
 /// Il testo scritto dalla persona, per il giro degli Short: si divide in frasi e si misura. Le parole restano quelle, nello stesso ordine.
 enum TestoTuo {
     static let fonte = "testo tuo"
-    /// Un atto ha al massimo tre frasi, e gli atti sono al massimo sei.
-    static let massimo = 18
+    static let massimo = ControlloScena.frasi
     private static let lettere = 155
 
     private static func w(_ t: String) -> [String] { t.split(whereSeparator: \.isWhitespace).map(String.init) }
@@ -65,6 +64,7 @@ enum TestoTuo {
         let (s, bene) = quanto(testo)
         if bene { return .init(secondi: Int(s.rounded())) }
         if s < ControlloScena.durate.lowerBound { return .init(secondi: Int(s.rounded(.down)), corto: true) }
+        let quante = frasi(testo).count
         // in parti quasi uguali, divise solo fra una frase e l'altra
         let tutte = intere(testo), n = Int((s / 48).rounded(.up))
         for k in Swift.max(2, n)...Swift.max(2, n) + 2 where tutte.count >= k {
@@ -72,9 +72,9 @@ enum TestoTuo {
             let pesi = tutte.map { Double($0.count) + 9 }, tot = pesi.reduce(0, +)
             for (f, x) in zip(tutte, pesi) { parti[Swift.min(k - 1, Int((fatto + x / 2) / tot * Double(k)))].append(f); fatto += x }
             let t = parti.map { $0.joined(separator: "\n") }
-            if t.allSatisfy({ quanto($0).1 }) { return .init(secondi: Int(s.rounded(.up)), lungo: true, parti: t) }
+            if t.allSatisfy({ quanto($0).1 }) { return .init(secondi: Int(s.rounded(.up)), lungo: true, parti: t, frasi: quante, posti: massimo) }
         }
-        return .init(secondi: Int(s.rounded(.up)), lungo: true)
+        return .init(secondi: Int(s.rounded(.up)), lungo: true, frasi: quante, posti: massimo)
     }
 
     // MARK: schede

@@ -26,7 +26,13 @@ struct SchedaFatto: Codable, Hashable, Sendable, Identifiable {
         let s = String(soggetto.prefix(80)), p = String(proprieta.prefix(80)), u = String(unita.prefix(24))
         if let conto { return .init(id: id, origine: "calcolo", soggetto: s, proprieta: p, valore: valore, unita: u, decimali: decimali, conto: conto, da: da) }
         return .init(id: id, origine: "fonte", soggetto: s, proprieta: p, valore: valore, unita: u, decimali: decimali, condizione: String(condizione.prefix(160)),
-                     citazione: String(citazione.prefix(400)), sito: sito, verifica: citazione.isEmpty || !sito.hasPrefix("https://") ? "da_riaprire" : "letta")
+                     citazione: String(citazione.prefix(400)), sito: Self.corto(sito), verifica: citazione.isEmpty || !sito.hasPrefix("https://") ? "da_riaprire" : "letta")
+    }
+    /// La pagina prende indirizzi fino a 300 lettere: si toglie la coda dopo "?", poi resta il nome del sito. Quello intero rimane nei crediti.
+    static func corto(_ u: String) -> String {
+        guard u.unicodeScalars.count > 300 else { return u }
+        let s = String(u.prefix { $0 != "?" })
+        return s.unicodeScalars.count <= 300 ? s : "https://" + (URL(string: u)?.host ?? "sito")
     }
     /// Come lo vede Grounding: titolo e testo, per la regola contro i numeri scambiati.
     var fatto: Grounding.Fact { .init(title: "", text: "\(soggetto) \(proprieta) \(scritto) \(condizione). " + (valore == nil ? citazione : ""), article: 0, index: 0, url: sito) }

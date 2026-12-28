@@ -91,7 +91,7 @@ struct Compilatore {
         // solo i soggetti usati davvero
         let usati = Set(atti.flatMap(\.immagini).compactMap { $0.parte.split(separator: ".").first.map(String.init) })
         for n in soggetti.keys where !usati.contains(n) && soggetti.count > 1 { soggetti[n] = nil }
-        var s = Scena(id: q.id, catalogo: catalogo.impronta, seme: q.seme, domanda: String(q.domanda.prefix(90)), risposta: String(q.risposta.prefix(120)), struttura: "", aspetto: .init(tinta: "", luce: "", ritmo: "normale"),
+        var s = Scena(id: q.id, catalogo: catalogo.impronta, seme: q.seme, domanda: Self.lunga(String(q.domanda.prefix(90)), "Video su: "), risposta: Self.lunga(String(q.risposta.prefix(120)), "Risposta: "), struttura: "", aspetto: .init(tinta: "", luce: "", ritmo: "normale"),
                       fatti: usate(schede, atti).compactMap(\.perLaScena), soggetti: soggetti, atti: atti)
         s.creati = catalogo.creati(usati: soggetti)
         s.struttura = Self.struttura(s)
@@ -344,7 +344,7 @@ extension TempiScena {
 
     /// Il contratto vuole da 20 a 100 secondi e la voce vera non dura mai come la stima: di quanto accelerarla o distenderla. nil = va bene cosi'.
     static func svelta(_ durata: Double) -> Double? {
-        durata > 100 ? min(1.15, durata / 97) : durata < 20 ? max(0.88, durata / 21) : nil
+        durata > 100 ? min(1.25, durata / 97) : durata < 20 ? max(0.88, durata / 21) : nil
     }
 
     /// Dalla voce vera. `inizi`: per ogni frase l'istante di ogni parola di `detto` divisa dagli spazi (come li da' AudioPipeline), nil = la voce non li ha dati.

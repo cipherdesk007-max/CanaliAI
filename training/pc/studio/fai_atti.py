@@ -44,12 +44,12 @@ def apri_giro(b, lav, d):
     js = lambda n: json.dumps(leggi(d / n), ensure_ascii=True)  # noqa: E731  - riletti e riscritti: nella pagina entrano solo dati, mai codice
     p = b.pagina(360, 640, 3, file_della_pagina(lav, d), f"{ERRORI} window.__scena = {js('scena.json')}; window.__tempi = {js('tempi.json')};")
     p.vai()
-    _aspetta(p, "window.__ready === true", 120)
-    e = json.loads(p.esegui("window.__video.esito()"))
+    _aspetta(p, "window.__ready === true", 300)
+    e = json.loads(p.esegui("window.__video.esito()", attesa=300))
     if not e.get("ok"):
         raise RuntimeError("la pagina non accetta la scena: " + "; ".join(str(x.get("messaggio")) for x in (e.get("errori") or [])[:2]))
     # stessi tagli del telefono, al fotogramma: se no gli atti non si attaccano
-    linea = json.loads(p.esegui("window.__video.linea()"))
+    linea = json.loads(p.esegui("window.__video.linea()", attesa=300))
     mia, sua = [(a["id"], a["da"], a["a"]) for a in linea["atti"]], [(a["id"], a["da"], a["a"]) for a in lav["atti"]]
     if linea["fotogrammi"] != lav["quadri"] or mia != sua:
         raise RuntimeError("qui gli atti vengono tagliati in un altro punto: li disegna il telefono")
@@ -153,7 +153,7 @@ def lavora(d, apri_browser=Browser):
                     pronto = json.loads(p.esegui(f"window.__video.prepara({{ atto: {json.dumps(a['id'])} }})", attesa=300) or "{}")
                     if not pronto.get("ok"):
                         raise ErroreBrowser("l'atto non si prepara: " + "; ".join(str(x.get("messaggio")) for x in (pronto.get("errori") or [])[:2]))
-                lista, t0 = pezzi_di(a, seg), time.time()
+                lista, t0 = pezzi_di(a, seg), time.monotonic()          # monotonic: le ore di stop del Mac non sono lavoro
                 gia = sum(y - x for x, y, f in lista if f.exists())
                 fatti = gia
                 for da, al, dest in lista:
@@ -162,13 +162,13 @@ def lavora(d, apri_browser=Browser):
 
                     def passo(i, base=fatti, da=da):
                         k = base + i - da
-                        v = (k - gia) / max(1e-3, time.time() - t0)
+                        v = (k - gia) / max(1e-3, time.monotonic() - t0)
                         dico(atto=n, progresso=round(k / tot, 4), manca=round((tot - k) / v, 1) if k - gia > 10 else None, dettaglio="disegno le scene")
                     disegna(p, da, al, strada, dest, passo)
                     fatti += al - da
                     passo(al)
                 # con un atto ripreso a meta' il tempo si riporta a tutti i fotogrammi: serve a dividere bene i prossimi
-                chiudi_atto(d, lav, a, seg, (time.time() - t0) * tot / max(1, tot - gia) if tot > gia else 0)
+                chiudi_atto(d, lav, a, seg, (time.monotonic() - t0) * tot / max(1, tot - gia) if tot > gia else 0)
                 dico(finito=n)
                 cadute, ozio = 0, time.time()
             except ErroreBrowser as e:

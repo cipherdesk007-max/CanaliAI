@@ -94,7 +94,7 @@ extension Giro {
         x.creati = creati
         s.creati = creati.filter { k, _ in s.soggetti.values.contains { $0.costruttore == k } }
         if s.creati?.isEmpty == true { s.creati = nil }
-        guard (s.creati?.count ?? 0) <= SoggettoCreato.maxCreati else { return nil }
+        guard (s.creati?.count ?? 0) <= SoggettoCreato.maxCreati, s.soggetti.count <= ControlloScena.soggetti else { return nil }
         let cat = catalogo.con(creati), g = con(cat)
         guard case .success(let y) = Compilatore(cat, controllo: g.controllo, comeScritto: l.tuo == true).verificata(s) else { return nil }
         x.scena = y

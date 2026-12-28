@@ -32,7 +32,7 @@ enum Frasi {
 
     static func difetti(_ F: [Riga], domanda: String, fonti: [String]) -> Difetti {
         var out: [String] = [], no: Set<Int> = []
-        if !(5...18).contains(F.count) { out.append("le frasi sono \(F.count), devono essere da 6 a 18") }
+        if !(5...ControlloScena.frasi).contains(F.count) { out.append("le frasi sono \(F.count), devono essere da 6 a 18") }
         for (k, r) in F.enumerated() {
             let f = r.testo, n = parole(f), p = fuoriFonte(f, r.fonti, fonti, domanda: domanda)
             if !p.isEmpty { out.append("\(p.joined(separator: ", ")) non sta nella frase della fonte citata: \"\(f)\""); no.insert(k) }
@@ -208,7 +208,7 @@ extension Frasi {
         for a in s?.anelli ?? [] {
             if let i = racconta(out, a.testo) { dopo = max(dopo, i); continue }
             let n = a.fatti.compactMap { Int($0.dropFirst()) }, r = Riga(testo: a.testo.hasSuffix(".") ? a.testo : a.testo + ".", fonti: n)
-            guard !n.isEmpty, out.count > 1, out.count < 18, (6...ControlloScena.paroleFrase).contains(parole(r.testo)), fuoriFonte(r.testo, n, fonti, domanda: domanda).isEmpty, !senzaSenso(r.testo, prima: nil),
+            guard !n.isEmpty, out.count > 1, out.count < ControlloScena.frasi, (6...ControlloScena.paroleFrase).contains(parole(r.testo)), fuoriFonte(r.testo, n, fonti, domanda: domanda).isEmpty, !senzaSenso(r.testo, prima: nil),
                   !out.contains(where: { stessa($0.testo, r.testo) }), TempiScena.stima((out + [r]).map(\.testo)) <= secondi else { continue }
             let i = min(dopo + 1, out.count - 1)
             out.insert(r, at: i); dopo = i; dette.append(r.testo)

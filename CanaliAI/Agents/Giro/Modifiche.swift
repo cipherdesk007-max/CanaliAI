@@ -89,14 +89,18 @@ extension Compilatore {
     func verificata(_ s: Scena) -> Result<Scena, Problema> {
         var x = s
         x.catalogo = catalogo.impronta
+        x.domanda = Self.lunga(x.domanda, "Video su: "); x.risposta = Self.lunga(x.risposta, "Risposta: ")
         for a in x.atti.indices { for f in x.atti[a].frasi.indices { for i in x.atti[a].frasi[f].immagini.indices {
             let m = x.atti[a].frasi[f].immagini[i], p = i > 0 ? x.atti[a].frasi[f].immagini[i - 1] : nil
             x.atti[a].frasi[f].immagini[i].taglio = p == nil ? "frase" : p!.parte == m.parte && p!.vista.piano == m.vista.piano ? "no" : "parola"
             x.atti[a].frasi[f].immagini[i].taglioParola = nil
         } } }
         if let e = controllo.controlla(x).first(where: \.blocca) { return .failure(.init("Non si puo': " + (e.messaggio.isEmpty ? e.codice : e.messaggio) + ".")) }
+        if let e = controllo.forma(x) { return .failure(.init("Non si puo': \(e.messaggio).")) }
         return .success(x)
     }
+    /// "La Luna" e' una domanda buona ma per la pagina e' troppo corta (almeno 8 lettere). Non si vede e non si sente: e' solo scritta nel file.
+    static func lunga(_ t: String, _ capo: String) -> String { t.unicodeScalars.count < 8 ? capo + t : t }
 }
 
 // MARK: - Riparatore

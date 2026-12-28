@@ -15,6 +15,8 @@ motore.batteria = lambda: (100, True)
 motore.Motore.comando_training = lambda self: [sys.executable, "-u", str(QUI / "finto_training.py"), "--lavoro", str(studio.HOME / "lavoro")]
 studio.CODA_CALDA = float(os.environ.get("PROVA_CALDA", "1"))
 testo.ram_libera = lambda: 99
+if os.environ.get("PROVA_VEGLIA"):                 # al posto di caffeinate, che c'e' solo sui Mac
+    studio.VEGLIA = [sys.executable, "-c", "import time; time.sleep(600)", "finto-caffeinate"]
 studio.DISCO_VIDEO = 0                            # le prove non dipendono da quanto disco c'e' qui
 pezzi.CATALOGO["voce"]["file"] = []
 pezzi.CATALOGO["testo4b"]["file"] = [{"nome": "modello.gguf", "byte": 4}]

@@ -48,8 +48,14 @@ Apri YT Manager AI sul Mac (sulla Scrivania si chiama "CanaliAI PC"), collega il
 - Sul Mac, se chiudi la finestra si ferma tutto entro pochi secondi, anche Chrome dei disegni e gli scarichi. Quando la riapri continua da dove era.
   Non parte più da solo quando accendi il Mac.
 - Sull'iPhone, se vai alla schermata Home o blocchi lo schermo, il Mac va avanti. Se togli l'app dalle app aperte, il Mac smette entro una
-  ventina di secondi e riprende quando la riapri.
+  ventina di secondi e riprende quando la riapri. Lo stesso se a schermo sbloccato la chiude iOS per fare posto ad altre app: dal Mac non si distingue.
 - Se il cavo si stacca per meno di 10 minuti non cambia niente. Dopo 10 minuti il Mac smette, e riprende quando lo ricolleghi.
+- Con l'app aperta davanti, il cavo collegato e la corrente attaccata il Mac non va in stop da solo: aspetta gli atti dell'iPhone. Lo schermo può
+  spegnersi. Se chiudi il coperchio il Mac si ferma, e riprende quando lo riapri.
+- Se il Mac non disegna, "Chi fa cosa" dice perché: per esempio la memoria piena (chiudi qualche app). Se è pieno l'iPhone, dopo tre prove l'atto
+  torna al telefono: libera un po' di spazio.
+- Se la prova di velocità non riesce, il Mac la rifà da solo dopo 5 minuti, poi dopo mezz'ora, poi una volta al giorno. Oppure chiudi le altre app e
+  tocca "Misura di nuovo".
 
 ## L'addestramento
 

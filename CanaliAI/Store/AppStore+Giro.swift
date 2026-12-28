@@ -429,7 +429,7 @@ extension AppStore {
     // MARK: voce
 
     /// La voce con musica, una volta sola: la stessa di "Senti" finisce nel video.
-    private func voceGiro(_ p: VideoProject, _ canale: Channel, _ c: CartellaGiro, _ s: Scena) async throws -> CartellaGiro.Voce {
+    private func voceGiro(_ p: VideoProject, _ canale: Channel, _ c: CartellaGiro, _ s: Scena, rifai: Bool = false) async throws -> CartellaGiro.Voce {
         var q = narrationRequest(p, channel: canale)
         q.lines = s.frasi.map(\.detto)
         let passo = c.lavoro?.passo      // "rifallo piu' veloce" (Agents/Giro/Miglioria.swift)
@@ -438,7 +438,8 @@ extension AppStore {
         // un suono che si sposta e' un altro audio; senza musica non ce ne sono e la voce gia' fatta vale ancora
         let suoni = q.eventi.flatMap { try? Scena.scrittore.encode($0) } ?? Data()
         let k = CartellaGiro.impronta(Data(q.lines.joined(separator: "\n").utf8), Data([q.voiceId, q.language, "\(q.music)", "\(q.seed)", q.look ?? "", (q.mood ?? "") + (passo.map { "|\($0)" } ?? "")].joined(separator: "|").utf8) + suoni)
-        if let v = c.voce(k) { return v }
+        // quella di riserva vale solo per finire un video gia' cominciato
+        if let v = c.voce(k), v.riserva == nil || (!rifai && c.c_e("linea.json")) { return v }
         if VoiceEngine.isNatural(canale.voiceIdentifier), !VoiceModelStore.isReady {
             let prima = busy
             busy = "Scarico la voce naturale (\(VoiceModelStore.totalMB) MB, solo questa volta)"
@@ -458,7 +459,8 @@ extension AppStore {
             frasi.append(.init(inizio: a, fine: a + n.speechDurations[i], parole: n.wordTimes[i].map { $0.map { $0 + da } }))
             t += d
         }
-        let v = CartellaGiro.Voce(impronta: k, durata: t, frasi: frasi, firma: n.signature, effetti: q.eventi == nil ? nil : n.cues)
+        let v = CartellaGiro.Voce(impronta: k, durata: t, frasi: frasi, firma: n.signature, effetti: q.eventi == nil ? nil : n.cues, riserva: n.riserva)
+        if let x = n.riserva { SchedeGiro.shared.avviso[p.id] = "Questa voce è quella di riserva del telefono: \(x) Chiudi le altre app e tocca Senti: la rifaccio con la voce giusta." }
         try c.scrivi(v, "voce.json")
         return v
     }
@@ -467,7 +469,8 @@ extension AppStore {
         busy = "Preparo la voce"; SchedeGiro.shared.lavoro[id] = busy
         defer { busy = nil; SchedeGiro.shared.lavoro[id] = nil }
         do {
-            _ = try await voceGiro(p, ch, c, s)
+            await MLXEngine.shared.unload()      // l'AI ancora in memoria faceva passare alla voce di riserva
+            _ = try await voceGiro(p, ch, c, s, rifai: true)
             try AVAudioSession.sharedInstance().setCategory(.playback)
             let a = try AVAudioPlayer(contentsOf: c.file("voce.caf"))
             SchedeGiro.shared.suono = a

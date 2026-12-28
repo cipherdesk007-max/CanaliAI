@@ -24,6 +24,8 @@ TENTATIVI = 3              # un lavoro che fa chiudere il programma non si ripro
 TIENI_VIDEO = 3            # video finiti da tenere sul Mac per riguardarli
 RAM_VIDEO, DISCO_VIDEO = 2.0, 3.0      # GB
 BLOCCO = 1024 * 1024
+RIMISURA = (300, 1800, 86400)          # secondi prima di rifare da soli una misura non riuscita: la prima volta, la seconda, poi
+VEGLIA = ["/usr/bin/caffeinate", "-s", "-w"] if sys.platform == "darwin" else None      # -s: solo a corrente, la batteria non si tocca
 FASI = {"attesa": "in coda", "corso": "in lavorazione", "pronto": "da mandare all'iPhone", "consegnato": "consegnato", "annullato": "annullato", "errore": "non riuscito"}
 
 
@@ -43,7 +45,7 @@ class Studio:
         if not self.mac:
             self.mac = str(uuid.uuid4())
             scrivi_json(CASA / "mac.json", {"id": self.mac})
-        self.vita, self.fermo = Vita(time.time(), leggi_json(CASA / "vita.json")), None
+        self.vita, self.fermo, self.veglia = Vita(time.time(), leggi_json(CASA / "vita.json")), None, None
         self.atti = Atti(self)                  # insieme al telefono, un atto per uno
         for d in LAVORI.iterdir():
             j = leggi_json(d / "locale.json")
@@ -78,6 +80,7 @@ class Studio:
             log(FRASI[self.fermo] if self.fermo else "l'app sull'iPhone è di nuovo aperta: riprendo")
             scrivi_json(CASA / "vita.json", self.vita.ricordo())
             self.m.sveglia.set()
+        self._veglia()
         if not self.fermo:
             return
         with self.blocco:
@@ -88,6 +91,19 @@ class Studio:
                 j["_sospeso"] = True            # torna in fila com'era: non e' un errore e non conta come tentativo
                 if j is a or j["tipo"] == "video":
                     self._ferma_figlio()
+
+    def _veglia(self):
+        """Con l'app davanti il telefono sta preparando gli atti: il Mac non deve addormentarsi prima che arrivino. Un processo solo, che non fa niente."""
+        serve = bool(VEGLIA and self.m.telefono.get("collegato")) and not self.fermo and not self.chiusura and self.vita.stato == "davanti" and not self.preferenze().get("spento")
+        if serve and self.veglia is None:
+            try:
+                self.veglia = figli.avvia([*VEGLIA, os.getpid()])
+            except OSError:
+                self.veglia = False             # non c'e', o ci stiamo chiudendo: non si insiste ogni secondo
+        elif not serve and self.veglia is not None:
+            v, self.veglia = self.veglia, None
+            if v:
+                figli.ferma(v)
 
     def _ferma_figlio(self):
         """Quello che sta disegnando: prima con gentilezza, poi per forza, senza far aspettare chi chiama."""
@@ -174,7 +190,7 @@ class Studio:
         if not mis:
             return False, "Sto per misurare quanto è veloce questo Mac."
         if mis.get("errore"):
-            return False, "Su questo Mac i video non riescono: " + mis["errore"]
+            return False, "La prova di velocità non è riuscita: chiudi le altre app e tocca «Misura di nuovo»."
         if shutil.disk_usage(HOME).free / 1e9 < DISCO_VIDEO:
             return False, "Spazio finito sul Mac."
         carica, corrente = sys.modules[type(self.m).__module__].batteria()
@@ -230,7 +246,7 @@ class Studio:
         if mis and mis.get("voce_errore") and not mis.get("errore") and pezzi.pronto("voce") and time.time() - mis.get("quando", 0) > 3600:
             return True                       # misurato prima di avere la voce: si completa
         if mis and mis.get("errore"):
-            return time.time() - mis.get("quando", 0) > 86400
+            return time.time() - mis.get("quando", 0) > RIMISURA[min(max(1, mis.get("volte", 1)), len(RIMISURA)) - 1]
         return not mis or mis.get("rifai") or time.time() - mis.get("quando", 0) > 60 * 86400
 
     def prossimo(self):
@@ -325,7 +341,7 @@ class Studio:
         except Exception as e:  # noqa: BLE001 - un lavoro storto non ferma la coda: lo fa l'iPhone
             if q["id"] is None:
                 log(f"misura non riuscita: {e}")
-                return scrivi_json(MISURA, {"v": 1, "quando": time.time(), "errore": str(e)[:300]})
+                return scrivi_json(MISURA, {"v": 1, "quando": time.time(), "errore": str(e)[:300], "volte": ((leggi_json(MISURA, {}) or {}).get("volte") or 0) + 1})
             if self._in_sospeso(j):
                 return
             log(f"lavoro non riuscito, lo fa l'iPhone: {e}")
@@ -686,7 +702,7 @@ class Studio:
             threading.Thread(target=self.testi.scegli, args=(o["nome"],), daemon=True).start()
             return True, f"Da adesso i testi li scrive {MODELLI[o['nome']]['nome']}."
         if nome == "studio_misura":
-            scrivi_json(MISURA, dict(leggi_json(MISURA, {}) or {}, rifai=True, veri=[], reale=None, errore=None))
+            scrivi_json(MISURA, dict(leggi_json(MISURA, {}) or {}, rifai=True, veri=[], reale=None, errore=None, volte=0))
             self.m.sveglia.set()
             return True, "Misuro di nuovo appena il Mac è libero."
         if nome == "studio_preferenza" and o.get("nome") in ("spento", "testi_spenti"):

@@ -19,7 +19,7 @@ struct Officina: Sendable {
 
     func apri(_ p: any PaginaScena, _ s: Scena, _ t: TempiScena) async throws -> LineaScena {
         let e = giro.controllo.controlla(s, tempi: t).filter(\.blocca)
-        if let e = e.first { throw ErroreGiro.nonRiuscito("La scena non e' in ordine: \(e.messaggio.isEmpty ? e.codice : e.messaggio).") }
+        if let e = e.first ?? giro.controllo.forma(s, tempi: t) { throw ErroreGiro.nonRiuscito("La scena non e' in ordine: \(e.messaggio.isEmpty ? e.codice : e.messaggio).") }
         let r = try await p.carica(s.json(), t.json())
         guard r.ok else {
             let c = r.errori?.first { $0.blocca }

@@ -42,6 +42,8 @@ struct Narration {
     var beats: [Double] = []
     var cues: [SFXCue] = []
     var signature: String? = nil
+    /// Perche' ha parlato (anche solo da un certo punto) la voce di riserva di Apple; nil = quella scelta.
+    var riserva: String? = nil
     var report: MasterReport? = nil
     /// Parole con il tempo dato dal motore vocale / parole totali (il resto e' stimato).
     var markedWords = 0, totalWords = 0

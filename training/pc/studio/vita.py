@@ -14,7 +14,7 @@ Un'app di una versione di prima non scrive il file: contano solo l'elenco dei pr
 
 CAVO = 600         # secondi senza cavo prima di smettere: quanto aspetta l'app prima di rifare da sola i video in coda
 MUTA = 60          # secondi senza battito con l'app davanti (batte ogni 5)
-FRASI = {"app": "L'app sull'iPhone è chiusa: mi sono fermato. Riaprila e riprendo da dove ero.",
+FRASI = {"app": "L'app sull'iPhone si è chiusa (da te o da iOS, per fare posto ad altre app): mi sono fermato. Riaprila e riprendo da dove ero.",
          "cavo": "Il cavo è staccato da un po': mi sono fermato. Ricollegalo e riprendo da dove ero."}
 
 

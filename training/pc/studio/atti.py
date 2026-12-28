@@ -23,6 +23,8 @@ CREATO, BASE64 = 3_200_000, re.compile(r"^(data:image/(jpeg|png);base64,)?[A-Za-
 FOTO = 6_700_000          # una foto vera nelle scene (`reale`): fino a 5 MB prima del base64, come ImmaginiVere.riempi dell'app
 SPAZIO = 500_000_000      # byte che restano liberi sul Mac dopo aver copiato la pagina
 TENTATIVI = 3             # un atto che fa cadere il programma non si riprova all'infinito
+PIENI = 3                 # volte che si prova a consegnare un atto a un iPhone pieno, una al minuto; poi l'atto torna al telefono
+AVVISO = 10 * 60          # secondi in cui la finestra ricorda perche' il Mac non fa niente: quanto lo lascia riposare il Direttore
 BATTITO = 4               # secondi tra due segni di vita
 VIDEO_VIVO = 15 * 60      # l'elenco fermo da tanto: l'app e' chiusa, l'addestramento puo' ripartire
 
@@ -80,6 +82,7 @@ class Atti:
         self.letta, self.lista, self.guasti, self.assenti = 0, [], {}, set()
         self.compiti, self.cambiato, self.j, self.chiave = {}, 0.0, None, None
         self._stato, self._quando, self._no = None, 0.0, {}
+        self.pieni, self.pieno, self.ultimo_no = {}, 0.0, (0.0, "")      # {atto: volte}, l'ultima volta che l'iPhone era pieno, (quando, perche' non ho disegnato)
         (CASA / "scena").mkdir(parents=True, exist_ok=True)
         for d in CASA.iterdir():
             if d.name.startswith("."):
@@ -145,13 +148,14 @@ class Atti:
             self.s.testi.ferma()                      # la memoria serve ai disegni
             import psutil
             if psutil.virtual_memory().available / 1e9 < RAM_VIDEO:
-                raise RuntimeError("memoria del Mac piena: chiudi qualche app")
+                raise RuntimeError("memoria del Mac piena, chiudi qualche app")
             if shutil.disk_usage(HOME).free / 1e9 < DISCO_VIDEO:
                 raise RuntimeError("spazio finito sul Mac")
             scrivi_json(d / "strada.json", (leggi_json(MISURA, {}) or {}).get("strada"))
             log(f"insieme al telefono: atto {mie[0][1] + 1} di {lav['atti']}, {lav['titolo']}")
             self.s._processo([sys.executable, "-u", str(LAVORATORE), "--lavoro", str(d)], j)
             (d / "tentativi.json").unlink(missing_ok=True)
+            self.ultimo_no = (0.0, "")
         except Annullato:                             # ripreso dal telefono, o programma spento apposta: non conta come tentativo
             if d.is_dir():
                 scrivi_json(d / "tentativi.json", prove)
@@ -160,6 +164,7 @@ class Atti:
             log(f"atto {n + 1} non riuscito, lo dico al telefono: {e}")
             with self.blocco:
                 self.guasti[(i, n)] = (self.letta, str(e)[:200] or type(e).__name__)
+                self.ultimo_no = (time.time(), self.guasti[(i, n)][1])
             (d / "tentativi.json").unlink(missing_ok=True) if d.is_dir() else None
         finally:
             with self.blocco:
@@ -372,9 +377,19 @@ class Atti:
             fatto = await c.metti_cartella(CASA / k[0] / "fatti" / n, f"{base}/fatti/.{n}-mac", f"{base}/fatti/{n}", base, lambda: self._battito(c))
         except Pieno as e:
             log(str(e))
-            self._no[k] = time.time() + 60
+            self.pieno, self._no[k] = time.time(), time.time() + 60
+            self.pieni[k] = self.pieni.get(k, 0) + 1
+            if self.pieni[k] >= PIENI:                # non resta appeso a un atto che qui non passa: esce da `pronti` e lo rifa' il telefono
+                with self.blocco:
+                    self.guasti[k] = (self.letta, str(e))
+                    self.consegnati.pop(k, None)
+                    shutil.rmtree(CASA / k[0] / "fatti" / n, ignore_errors=True)
+                    self._ricorda()
+                del self.pieni[k], self._no[k]
             return
+        self.pieni.pop(k, None)
         if fatto:
+            self.pieno = 0.0
             with self.blocco:
                 self.consegnati[k] = {"rev": self.letta, "volte": self.consegnati.get(k, {}).get("volte", 0) + 1}
                 self.assenti.discard(k)
@@ -384,14 +399,15 @@ class Atti:
 
     def per_finestra(self):
         with self.blocco:
-            j, k = self.j, self._in_corso()
-            mac = "libero"
+            j, k, ora = self.j, self._in_corso(), time.time()
+            pieno = "L'iPhone è pieno: libera un po' di spazio" if ora - self.pieno < AVVISO else None
+            mac = pieno or (f"non disegno: {self.ultimo_no[1]}" if ora - self.ultimo_no[0] < AVVISO else "libero")
             if k:
                 b = leggi_json(CASA / k[0] / "breve.json", {}) or {}
                 mac = f"disegna l'atto {k[1] + 1} di {b.get('atti', '?')} di «{j['titolo']}», {int(100 * (j.get('progresso') or 0))}%"
             elif self.da_fare():
                 mac = "sta per disegnare"
             elif self.lista and self._pronti():
-                mac = "manda un atto al telefono"
+                mac = pieno or "manda un atto al telefono"
             collegato = bool(self.s.m.telefono.get("collegato"))
             return {"mac": mac, "telefono": (self.compiti.get("telefono") or "libero") if collegato else "non collegato", "coda": self.compiti.get("coda", []), "manca": (j or {}).get("manca") if k else None}

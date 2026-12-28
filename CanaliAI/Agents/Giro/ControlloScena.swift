@@ -11,6 +11,8 @@ struct ControlloScena {
     static let paroleGancio = 14, paroleFrase = 20, durate = 20.0...100.0
     /// Uno Short finisce quando la spiegazione e' finita: qui c'e' solo il tetto di sicurezza.
     static let atti = 3...9
+    /// Gli stessi numeri stanno in contratto/*.schema.json: oltre, la pagina rifiuta tutto.
+    static let soggetti = 4, frasi = 24
 
     // MARK: parole
 
@@ -186,8 +188,18 @@ struct ControlloScena {
             }
         }
         if sc.frasi.map(\.id) != (0..<frasi).map({ "F\($0 + 1)" }) || sc.atti.map(\.id) != sc.atti.indices.map({ "A\($0 + 1)" }) { e("ordine_sbagliato", "atti") }
+        if sc.soggetti.count > Self.soggetti { e("troppi_soggetti", "soggetti", "nella scena ci sono \(sc.soggetti.count) soggetti: al massimo \(Self.soggetti)") }
+        if frasi > Self.frasi { e("troppe_frasi", "atti", "il video ha \(frasi) frasi: al massimo \(Self.frasi)") }
         if let te { E += controlla(te, sc) }
         return E
+    }
+    /// La forma che pretende la pagina: chi la rompe si scopre qui, e non alla fine sul telefono. I soggetti creati (megabyte di immagini) li ha gia' guardati SoggettoCreato.guasti.
+    func forma(_ sc: Scena, tempi te: TempiScena? = nil) -> ErroreScena? {
+        var x = sc
+        x.creati = nil
+        if let s = schemaScena, let j = try? SchemaJSON.leggi(x.json()), let e = SchemaJSON.errori(j, s).first { return ErroreScena("forma_non_valida", e.dove, "il file ha una forma sbagliata: \(e.dove), \(e.che)") }
+        if let te, let s = schemaTempi, let j = try? SchemaJSON.leggi(te.json()), let e = SchemaJSON.errori(j, s).first { return ErroreScena("forma_non_valida", "tempi/" + e.dove, "i tempi hanno una forma sbagliata: \(e.dove), \(e.che)") }
+        return nil
     }
 
     private func controlla(_ te: TempiScena, _ sc: Scena) -> [ErroreScena] {
