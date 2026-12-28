@@ -39,7 +39,7 @@ def profondita(im):
 rs = None
 def sagoma(im):
     global rs
-    if VERO and im.info.get("vero"): a = np.abs(np.asarray(im, int) - 128).max(-1) > 6; return nd.binary_opening(a)
+    if VERO and im.info.get("vero"): a = np.asarray(im, int); a = np.abs(a - a[0, 0]).max(-1) > 6; return nd.binary_opening(a)
     from rembg import remove, new_session
     rs = rs or new_session("isnet-general-use"); m = np.asarray(remove(im, session=rs, only_mask=True).convert("L")) > 127; l, k = nd.label(m)
     if k > 1: c = nd.sum(m, l, range(1, k + 1)); m = np.isin(l, 1 + np.where(c > 0.03 * c.max())[0])
@@ -128,7 +128,7 @@ def giro(nome, off=0, el0=0):
         if VERO:
             if a not in RIF.get((off, el0), {}):
                 p2 = pagina(); p2.evaluate("n=>vero(n)", N); RIF[(off, el0)] = {b: foto(b + off, el0, p=p2) for b in ANG}; p2.close()
-            t = np.asarray(RIF[(off, el0)][a], int); tm = np.abs(t - 128).max(-1) > 6
+            t = np.asarray(RIF[(off, el0)][a], int); tm = np.abs(t - t[0, 0]).max(-1) > 6
             def met(x, m): b = riquadro(m); L = 200; return np.asarray(Image.fromarray(x.astype("uint8")).crop(b).resize((L, L)))
             # stessa altezza e stesso centro: conta la forma, non dove sta
             def qu(x, m): b = riquadro(m); h = b[3] - b[1]; c = (b[0] + b[2]) / 2; q = (int(c - h), b[1], int(c + h), b[3]); return np.asarray(Image.fromarray(x.astype("uint8")).crop(q).resize((256, 128)), int)
