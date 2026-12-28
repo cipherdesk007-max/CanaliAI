@@ -29,6 +29,9 @@ jobs:
         run: |
           D=""; r/bonsai sonda || { echo "SONDA fallita ($?): si usa il processore"; D="--cpu"; }
           echo "D=$D" >> $GITHUB_ENV; r/bonsai frasi
+      - name: Python per le immagini
+        run: |
+          brew install -q uv >/dev/null 2>&1; uv venv -q -p 3.12 w; uv pip install -q -p w/bin/python pillow numpy; w/bin/python -c "import numpy, PIL.Image; print('PYTHON', PIL.__version__, numpy.__version__)"
       - name: Modello dai nostri pezzi
         run: python3 scarica.py
       - name: Il motore dell'app
@@ -47,10 +50,9 @@ jobs:
         if: ${{ !cancelled() }}
         timeout-minutes: 45
         run: |
-          python3 -m venv v || true; brew list python@3.12 >/dev/null 2>&1 || brew install -q python@3.12; $(brew --prefix)/bin/python3.12 -m venv --clear v
           git clone -q https://github.com/PrismML-Eng/image-studio || git clone -q https://github.com/PrismML-Eng/Image-Studio image-studio
-          v/bin/pip install -q "git+https://github.com/PrismML-Eng/mflux-prism.git@bcd13e83b7fcfd76186c98ef322dd9cf28e996c1" httpx "pillow==11.3.0" numpy
-          v/bin/pip list | grep -i "mlx\|mflux\|pillow"
+          uv venv -q -p 3.12 v; uv pip install -q -p v/bin/python "git+https://github.com/PrismML-Eng/mflux-prism.git@bcd13e83b7fcfd76186c98ef322dd9cf28e996c1" httpx pillow==12.2.0 numpy==2.4.4 transformers==5.8.1 huggingface-hub==1.14.0 --prerelease=allow
+          uv pip list -p v/bin/python | grep -i "mlx\|mflux\|pillow"
           v/bin/python ufficiale.py prism scalini 7; v/bin/python ufficiale.py prism512 lungo 7
       - name: FLUX.2 klein a 4 bit con lo stesso motore
         if: ${{ !cancelled() }}
@@ -59,6 +61,5 @@ jobs:
       - name: Confronti e immagini
         if: ${{ always() }}
         run: |
-          [ -x v/bin/python ] && v/bin/python -c "import PIL, numpy" || { python3 -m venv v; v/bin/pip install -q "pillow==11.3.0" numpy; }
-          for c in "app prism" "app512 prism512" "leggero app" "app app512" "prism prism512" "app klein"; do v/bin/python confronta.py $c || true; done
-          v/bin/python confronta.py mostra app leggero app512 prism prism512 klein
+          for c in "app prism" "app512 prism512" "leggero app" "app app512" "prism prism512" "app klein"; do w/bin/python confronta.py $c || true; done
+          w/bin/python confronta.py mostra app leggero app512 prism prism512 klein
