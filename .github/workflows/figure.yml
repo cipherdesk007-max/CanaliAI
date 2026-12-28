@@ -23,7 +23,7 @@ jobs:
           u=$(gh api repos/ggml-org/llama.cpp/releases --jq '.[].assets[]|select(.name|test("ubuntu-x64\\.(tar\\.gz|zip)$"))|.browser_download_url' | head -1); echo "$u"; mkdir -p l.t llama; curl -sSL --fail -o l.a "$u"
           case "$u" in *.zip) unzip -q l.a -d l.t;; *) tar xf l.a -C l.t;; esac; cp -r $(dirname $(find l.t -name llama-server -type f | head -1))/. llama/; wait; ls -la *.gguf
       - name: Testi
-        run: python3 -u tools/figure/testi.py ${{ matrix.k }}
+        run: SOLO=$(cat tools/figure/solo.txt) python3 -u tools/figure/testi.py ${{ matrix.k }}
   elenco:
     runs-on: ubuntu-24.04
     outputs: {n: "${{ steps.a.outputs.n }}"}

@@ -24,7 +24,7 @@ GA = ("Scegli una voce della lista. Rispondi solo col suo numero.", "Che cos'e':
 S0 = "You find simple objects that explain ideas. Answer only with the requested line."
 def PO(cosa, dom, voce): return f"""A video explains: "{dom}"
 The narrator says: "{voce}"
-"{cosa}" is an idea, it has no shape. Which one real thing, easy to recognize, shows what this sentence says: an everyday object or a part of the body? If the narrator names one, use that one.
+"{cosa}" is an idea, it has no shape. Which one real thing, easy to recognize, shows what this sentence says: an everyday object or a part of the body? If the narrator names something you can touch, choose that or a thing made of it.
 Write one line: English name of the object | its Italian name"""
 S1 = "Prepari le figure di un video che spiega. Rispondi solo con le righe chieste."
 def P1(ogg, dom, voce): return f"""Un video spiega: "{dom}"
@@ -96,10 +96,10 @@ def catena(a, w="", en="", seme=7):
         c = u.get(i + 1, [])
         if len(c) < 3: via.append((p, "senza riga")); continue
         if re.search(VIA, p + " " + c[1]): via.append((p, c[1])); continue
-        P.append((p, c[1], c[2], ita, chiedi("Answer with one word.", V4(nome, p, c[2]), 4, 0, seme).upper()[:7] if not re.search(DENT, c[2]) else "INSIDE", chiedi("Answer only YES or NO.", V5(nome, p), 3, 0, seme).upper()[:3]))
+        P.append((p, c[1], c[2], ita, chiedi("Answer with one word.", V4(nome, p, c[2]), 4, 0, seme).upper()[:7] if not re.search(DENT + r"|\bmouth\b", c[2]) else "OUTSIDE" if "mouth" in c[2] else "INSIDE", chiedi("Answer only YES or NO.", V5(nome, p), 3, 0, seme).upper()[:3]))
     d = sum(p[4].startswith("INSIDE") for p in P); chiaro = re.search(r"\b(?:clear|transparent)\b", R["fuori"].lower())
-    R["vista"] = "DIETRO" if P and P[0][5].startswith("YES") else "DENTRO" if not chiaro and (d * 2 > len(P) or d >= 2 or re.search(r"\b(?:all.interno|dentro)\b", vo.lower())) else "FUORI"
-    P = [p for p in P if p[5].startswith("YES")] if R["vista"] == "DIETRO" else [p for p in P if not p[4].startswith("INSIDE") or chiaro] or P if R["vista"] == "FUORI" else P
+    R["vista"] = "DIETRO" if sum(p[5].startswith("YES") for p in P) * 2 >= max(1, len(P)) and d < 2 else "DENTRO" if not chiaro and (d * 2 > len(P) or d >= 2 or re.search(r"\b(?:all.interno|dentro)\b", vo.lower())) else "FUORI"
+    P = [p for p in P if p[5].startswith("YES") or not p[4].startswith("INSIDE")] if R["vista"] == "DIETRO" else [p for p in P if not p[4].startswith("INSIDE") or chiaro] or P if R["vista"] == "FUORI" else P
     R["parti"] = P; R["via"] = via
     if not P: R["grezzo"] = raw1 + " //// " + raw
     R["frase"] = frase(R)

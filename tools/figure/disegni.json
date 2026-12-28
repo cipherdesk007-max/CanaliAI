@@ -1,1 +1,53 @@
-{}
+{
+ "uno": [
+  [
+   "motore-A",
+   "Detailed textbook cutaway illustration of a single internal combustion engine, side view, half of it removed so the whole inside is exposed, the entire object centered and fully visible with white margin on every side. Inside: silver steel piston inside the cylinder, grey cast iron cylinder surrounding the piston, silver steel intake valve at the cylinder head. Outside: black painted metal. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background.",
+   7
+  ],
+  [
+   "motore-B",
+   "3D cutaway model of a single internal combustion engine, side view, half of it removed so the whole inside is exposed, the entire object centered and fully visible with white margin on every side. Inside: silver steel piston inside the cylinder, grey cast iron cylinder surrounding the piston, silver steel intake valve at the cylinder head. Outside: black painted metal. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background.",
+   7
+  ],
+  [
+   "terra-A",
+   "Detailed textbook cutaway illustration of a single earth, side view, half of it removed so the whole inside is exposed, the entire object centered and fully visible with white margin on every side. Inside: greyish rock earth's crust on the surface, dark red rock mantle beneath the crust, molten iron outer core surrounding the inner core. Outside: blue and green rocky planet. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background.",
+   7
+  ]
+ ],
+ "due": [
+  [
+   "occhio-A",
+   "Detailed textbook cutaway illustration of a single human eye, side view, half of it removed so the whole inside is exposed, the entire object centered and fully visible with white margin on every side. Inside: black liquid pupil at the center of the iris, dark purple tissue retina lining the back of the eye, clear glass lens behind the iris. Outside: pale grey and translucent. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background.",
+   7
+  ],
+  [
+   "occhio-B",
+   "3D cutaway model of a single human eye, side view, half of it removed so the whole inside is exposed, the entire object centered and fully visible with white margin on every side. Inside: black liquid pupil at the center of the iris, dark purple tissue retina lining the back of the eye, clear glass lens behind the iris. Outside: pale grey and translucent. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background.",
+   7
+  ],
+  [
+   "dente-A",
+   "Detailed textbook cutaway illustration of a single tooth, side view, half of it removed so the whole inside is exposed, the entire object centered and fully visible with white margin on every side. Inside: bright white hard enamel enamel on the outer surface, pale yellow soft dentin dentin beneath the enamel layer, deep red living nerve nerve inside the center. Outside: white hard enamel. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background.",
+   7
+  ]
+ ],
+ "tre": [
+  [
+   "piramide-A",
+   "Detailed textbook cutaway illustration of a single egyptian pyramid, side view, half of it removed so the whole inside is exposed, the entire object centered and fully visible with white margin on every side. Inside: grey stone internal corridors inside the pyramid structure, grey stone king's chamber at the top of the pyramid, grey stone grand gallery connecting lower and upper chambers. Outside: polished white limestone. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background.",
+   7
+  ],
+  [
+   "piramide-B",
+   "3D cutaway model of a single egyptian pyramid, side view, half of it removed so the whole inside is exposed, the entire object centered and fully visible with white margin on every side. Inside: grey stone internal corridors inside the pyramid structure, grey stone king's chamber at the top of the pyramid, grey stone grand gallery connecting lower and upper chambers. Outside: polished white limestone. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background.",
+   7
+  ],
+  [
+   "frigo-A",
+   "Rear view of a single refrigerator, seen from behind, its back panel facing the viewer, the entire object centered and fully visible with white margin on every side. White metal appliance. On the back: silver metal tubes running along the walls, dark grey metal compressor at the bottom back. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background.",
+   7
+  ]
+ ]
+}
