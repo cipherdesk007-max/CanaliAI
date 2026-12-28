@@ -46,8 +46,8 @@ struct Famiglia: Equatable {
 enum Nicchia {
     private static let vuote: Set<String> = Set("""
     canale canali video videos shorts short youtube spiegata spiegato spiegati spiegate spiego spiegare semplice semplici semplicemente facile facili breve brevi corti corto lungo lunghi tono \
-    simpatico simpatica pubblico giorno giorni settimana nuovo nuovi nuova nuove parla parlare parlano principianti bambini adulti fatto fatti bene chiaro chiari davvero vorrei voglio mio miei italiano italiani \
-    contenuti argomenti cose tipo interessanti interessante belli belle channel about explained simple easy daily animazioni raccontata raccontate raccontati racconta
+    simpatico simpatica pubblico giorno giorni settimana nuovo nuovi nuova nuove parla parlare parlano principianti bambini adulti fatto fatti fatta fatte funziona funzionano funzionamento bene chiaro chiari davvero vorrei voglio mio miei italiano italiani \
+    contenuti argomenti spiegazione spiegazioni domande risposte cose tipo interessanti interessante belli belle channel about explained simple easy daily animazioni raccontata raccontate raccontati racconta
     """.split(whereSeparator: \.isWhitespace).map(String.init))
     /// Il primo pezzo della nicchia che vuol dire qualcosa, al massimo tre parole; poi le note del canale, poi il nome.
     static func parole(_ c: Channel) -> [String] {
@@ -58,6 +58,13 @@ enum Nicchia {
             }
         }
         return []
+    }
+    static func vuota(_ w: String) -> Bool { vuote.contains(w) }
+    /// La parola con cui la nicchia si cerca. Due insieme solo se nel testo stanno attaccate: "animali marini" si', "curiosita' sugli animali" no.
+    static func unita(_ c: Channel) -> String? {
+        let w = parole(c)
+        guard w.count > 1, w.prefix(2).joined().count <= 24, [c.niche, c.brief ?? "", c.title].contains(where: { let t = ScriptParser.words($0); return zip(t, t.dropFirst()).contains { $0 == w[0] && $1 == w[1] } }) else { return w.first }
+        return w[0] + w[1]
     }
     /// Dalla ricerca precisa a quella larga. La seconda si usa solo se la prima trova poco.
     static func domande(_ c: Channel) -> [String] {
@@ -240,6 +247,13 @@ enum HashtagMigliori {
         return ok[t.count] == true
     }
 
+    /// Un tag scritto con gli spazi: "cuori del polpo" -> "cuoridelpolpo". Le paroline in mezzo restano, se no due parole lontane si attaccano a caso. nil = dentro c'e' una parola che da sola non dice niente.
+    static func attaccato(_ tag: String) -> String? {
+        let w = Array(ScriptParser.words(tag).drop { ScriptParser.stopWords.contains($0) }), piene = w.filter { !ScriptParser.stopWords.contains($0) }
+        return piene.isEmpty || w.last.map(ScriptParser.stopWords.contains) == true || piene.contains(where: { verbi.contains($0) || Nicchia.vuota($0) }) ? nil : w.joined()
+    }
+    /// Verbi delle domande ("come si formano i fulmini"): nessuno li cerca come hashtag.
+    private static let verbi = ["forma", "formano", "formato", "nasce", "nascono", "funziona", "funzionano", "succede", "succedono", "accade", "accadono", "esiste", "esistono", "diventa", "diventano", "serve", "servono", "spiega", "spiegano", "passaggi", "parole", "dentro", "viene", "vengono", "creano", "crea"]
     static func scegli(_ p: VideoProject, canale c: Channel, studio: StudioTendenze? = nil, massimo: Int = massimo) -> [String] {
         let copione = p.shots.map(\.narration).joined(separator: " "), testo = ScriptParser.content(copione), tema = ScriptParser.content(p.topic + " " + ScriptParser.replace(#"#\w+"#, in: p.youtubeTitle, with: ""))
         guard massimo > 0, !testo.isEmpty else { return [] }
@@ -258,9 +272,9 @@ enum HashtagMigliori {
         let deiVisti = (studio?.hashtag ?? []).map(\.nome).filter { dentro($0, detto) && $0.lowercased() != larga }
         let pezzi = p.description.components(separatedBy: VideoProject.chaptersMarker)
         let dellAgente = StudioTendenze.hashtag(in: pezzi[0]).filter { dentro($0, detto) && $0.lowercased() != larga }
-        let daiTag = p.tags.filter { ScriptParser.words($0).count <= 3 && dentro($0, detto) }.map { ScriptParser.words($0).filter { !ScriptParser.stopWords.contains($0) }.joined() }
+        let daiTag = p.tags.filter { ScriptParser.words($0).count <= 3 && dentro($0, detto) }.compactMap(attaccato)
         var visti = Set<String>()
-        let dallArgomento = tema.enumerated().filter { visti.insert($0.element).inserted && ($0.element.count >= 4 || $0.element == "ai") && !$0.element.contains(where: \.isNumber) && quante($0.element) > 0 }
+        let dallArgomento = tema.enumerated().filter { visti.insert($0.element).inserted && ($0.element.count >= 4 || $0.element == "ai") && !$0.element.contains(where: \.isNumber) && quante($0.element) > 0 && !verbi.contains($0.element) }
             .sorted { quante($0.element) == quante($1.element) ? $0.offset < $1.offset : quante($0.element) > quante($1.element) }.map(\.element)
         let suoi = max(1, massimo - 2)
         for x in deiVisti + dellAgente + daiTag + dallArgomento where out.count < suoi { metti(x) }
@@ -272,15 +286,15 @@ enum HashtagMigliori {
         let inTema = famigliaCanale == nil || famiglia == nil || famigliaCanale == famiglia || vicine.contains(famiglia!.nome) && vicine.contains(famigliaCanale!.nome)
             || nicchia.contains { n in detto.contains { ScriptParser.sameWord($0, n) } }
         if inTema, !nicchia.isEmpty {
-            let k = (studio?.hashtag ?? []).map(\.nome).first { t in dentro(t, nicchia) } ?? (nicchia.count > 1 && nicchia.prefix(2).joined().count <= 24 ? nicchia.prefix(2).joined() : nicchia[0])
-            metti(k)
+            let k = (studio?.hashtag ?? []).map(\.nome).first { t in dentro(t, nicchia) } ?? Nicchia.unita(c)
+            if let k, !verbi.contains(k) { metti(k) }
         }
         // 3. uno largo, dalla famiglia del video
         if let larga { metti(larga, larga: true) }
         // se sono pochi, altre parole dette piu' volte
         if out.count < min(minimo, massimo) {
             var gia = Set<String>()
-            let ripetute = testo.filter { $0.count >= 5 && !$0.contains(where: \.isNumber) && gia.insert($0).inserted && quante($0) >= 2 }.sorted { quante($0) == quante($1) ? $0 < $1 : quante($0) > quante($1) }
+            let ripetute = testo.filter { $0.count >= 5 && !$0.contains(where: \.isNumber) && gia.insert($0).inserted && quante($0) >= 2 && !verbi.contains($0) }.sorted { quante($0) == quante($1) ? $0 < $1 : quante($0) > quante($1) }
             for x in dallArgomento + ripetute where out.count < min(minimo, massimo) { metti(x) }
         }
         // sopra il titolo YouTube mostra i primi tre: due del video, poi nicchia e largo

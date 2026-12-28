@@ -219,7 +219,7 @@ struct AgentTeam {
         let about = channel.niche + " " + (channel.briefPieno ?? "")
         func usable(_ text: String) -> [String]? {
             let fresh = ScriptParser.topics(text).filter { t in
-                !history.contains { ScriptParser.similar($0, t) } && !memory.trending.contains { ScriptParser.similar($0, t) }   // il titolo di un altro non e' un'idea
+                !history.contains { ScriptParser.similar($0, t) } && !(channel.titoliUsciti ?? []).contains { ScriptParser.stessoArgomento($0, t) } && !memory.trending.contains { ScriptParser.similar($0, t) }   // il titolo di un altro non e' un'idea
                     && !(Self.topicExamples.contains { ScriptParser.similar($0, t) } && !ScriptParser.overlap(t, about))
             }
             return fresh.isEmpty ? nil : Array(fresh.prefix(count))

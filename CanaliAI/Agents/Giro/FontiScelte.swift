@@ -114,8 +114,9 @@ enum FontiScelte {
     static let massimoRichieste = 34
     /// Tenute da parte per la frase che conferma la premessa: una ricerca e due pagine.
     static let perPremessa = 3
-    /// Domande al modello, tutte insieme: di solito quattro o cinque. Finite queste si dice che non si e' trovato.
-    static let massimoChiamate = 24
+    /// Domande al modello, tutte insieme: di solito da cinque a otto. Finite queste si dice che non si e' trovato.
+    /// Erano 24: una domanda senza risposta costava piu' di uno Short finito.
+    static let massimoChiamate = 16
     /// Giri su Wikipedia: con le parole della domanda, col meccanismo che c'e' dietro, e un'altra volta con parole diverse.
     static let giri = 3
 

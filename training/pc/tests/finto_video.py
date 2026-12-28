@@ -1,10 +1,13 @@
 """Al posto di fai_video.py: stessi file e stessi messaggi, ma il "video" sono byte a caso. finto.json: {"pausa", "rompi", "byte"}."""
-import hashlib, json, os, sys, time
+import hashlib, json, os, subprocess, sys, time
 from pathlib import Path
 
 d = Path(sys.argv[sys.argv.index("--lavoro") + 1])
 c = json.loads((d.parents[2] / "finto.json").read_text())
 n = len(json.loads((d / "lavoro.json").read_text())["video"]["spec"]["shots"])
+if c.get("famiglia"):            # i processi che avvia lui: uno che ignora SIGTERM e un "Chrome" col profilo del programma
+    subprocess.Popen([sys.executable, "-c", "import signal, time; signal.signal(15, signal.SIG_IGN); time.sleep(600)", str(d / "testardo")], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    subprocess.Popen([sys.executable, "-c", "import time; time.sleep(600)", f"--user-data-dir={d.parents[2]}/studio/chrome/p-prova"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 with open(d.parents[2] / "fatti.txt", "a") as f:
     f.write(d.name + "\n")
 for i in range(10):

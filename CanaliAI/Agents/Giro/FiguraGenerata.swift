@@ -1,0 +1,294 @@
+import Foundation
+
+/// Le figure che il catalogo non ha, disegnate dall'AI sul telefono: il modello di testo descrive la cosa in inglese, il Pittore la disegna su fondo bianco,
+/// Vision la ritaglia, e l'occhio dice che cosa ci vede senza sapere che cosa doveva essere. Se non si riconosce si rifa' una volta sola, poi si torna alla foto libera.
+/// Qui la regia: modelli, Vision e rete arrivano da fuori, cosi' si prova senza telefono.
+struct FiguraGenerata: Sendable {
+    let chiedi: Giro.Chiedi
+    /// PNG o JPEG, uno per descrizione e nello stesso ordine. Un errore = oggi non si puo' disegnare.
+    var disegna: @Sendable (_ descrizioni: [String], _ seme: UInt64) async throws -> [Data]
+    /// Ritaglio, occhio e riquadri delle parti: gli stessi delle foto libere.
+    var foto: FotoCreata
+    /// PNG grigia, chiaro = vicino, con la stessa cornice del ritaglio. nil = qui non si sa: la pagina gonfia la sagoma, come per le foto.
+    var profondita: @Sendable (_ ritaglio: Data) async -> Data? = { _ in nil }
+    var log: @Sendable (String) async -> Void = { _ in }
+
+    static let lato = 512
+
+    // MARK: che cosa disegnare
+
+    /// Una cosa sola, descritta. `aspetto` in inglese; `parti` in italiano: diventano le parti che le frasi possono indicare.
+    struct Descrizione: Hashable, Sendable { var cosa: String, inglese: String, dentro = false, aspetto = "", parti: [String] = [] }
+
+    static let system = "Descrivi un oggetto a chi lo deve disegnare. Rispondi solo con le quattro righe chieste."
+    static func prompt(_ cosa: String, domanda: String, frasi: [String], fonti: [String]) -> String {
+        "Un video spiega: \"\(domanda)\"\nServe la figura di una cosa sola: \(cosa)." + (frasi.isEmpty ? "" : "\nMentre si vede, la voce dice: " + frasi.prefix(3).map { "\"\($0)\"" }.joined(separator: " ")) + (fonti.isEmpty ? "" : "\nCom'e' fatta: " + fonti.joined(separator: " ")) + """
+
+        Scrivi quattro righe:
+        NOME: il nome inglese della cosa, da una a tre parole, col significato che ha in questo video
+        VISTA: FUORI, oppure DENTRO se per capire bisogna vederla tagliata a meta'
+        ASPETTO: in inglese, da 15 a 35 parole: forma, parti che si vedono, colori veri, materiali. Una cosa sola, niente altro attorno
+        PARTI: in italiano, da due a quattro parti che si vedono, separate da virgole
+        """
+    }
+
+    /// Lo stile e' uno per tutto il video, e per tutti i video: figure diverse devono sembrare dello stesso autore. Si dice quello che si vuole: scrivere "niente scritte" a questi modelli le fa comparire.
+    static let stile = "Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background"
+    static let intera = "the entire object centered and fully visible with white margin on every side, slight three-quarter view"
+    static func testo(_ d: Descrizione, piu: String? = nil) -> String {
+        ["A single \(d.inglese), \(intera)", piu, d.dentro ? "Cutaway view: the front half is cleanly sliced away to reveal the internal structure" : nil, d.aspetto.isEmpty ? nil : d.aspetto, stile]
+            .compactMap { $0.map { $0.trimmingCharacters(in: CharacterSet(charactersIn: " .")) } }.joined(separator: ". ") + "."
+    }
+
+    /// Persone, marchi, personaggi: la prima rete e' la domanda di Creatore.vietato, questa e' la seconda e non dipende da un modello.
+    static let marchi = #"\b(?:iphone|ipad|macbook|playstation|xbox|nintendo|lego|barbie|ferrari|lamborghini|porsche|coca[ -]?cola|pepsi|nike|adidas|disney|pok[eé]mon|pikachu|mickey|topolino|super ?mario|spider-?man|batman|superman|harry potter|hello kitty|star wars|mc ?donald'?s?|ikea|google|facebook|instagram|tiktok|youtube|whatsapp|netflix|rolex|gucci|logo|logos|marchio|brand|trademark|mascot|mascotte|superhero|supereroe|cartoon character|movie character)\b"#
+    static let gente = #"\b(?:man|woman|men|women|boy|boys|girl|girls|child|children|kid|kids|baby|person|people|celebrity|president|singer|actor|actress|politician|athlete|portrait|selfie|uomo|donna|uomini|donne|bambin[oaie]|ragazz[oaie]|persona|persone|gente|presidente|cantante|attore|attrice)\b"#
+    static func vietata(_ s: String) -> Bool { [marchi, gente].contains { s.range(of: $0, options: [.regularExpression, .caseInsensitive]) != nil } }
+    /// Scritte e cose attorno: nella descrizione farebbero comparire proprio quelle.
+    private static let attorno = #"\b(?:text|letters?|labels?|labell?ed|words?|captions?|writing|inscriptions?|numbers|numerals|arrows?|diagram|background|shadows?|table|pedestal|scene|landscape|surrounded|holding|held)\b"#
+    private static let nomiPropri: Set = ["Earth", "Moon", "Sun", "Mercury", "Venus", "Mars", "Jupiter", "Saturn", "Uranus", "Neptune", "Pluto", "Milky", "Way", "DNA", "RNA", "LED", "I", "V", "L", "Roman", "Egyptian", "Greek"]
+    /// Un pezzo di descrizione che nomina una persona, una marca o una scritta si toglie; il resto vale. Una maiuscola in mezzo alla frase e' quasi sempre un nome proprio.
+    static func pulito(_ s: String) -> String {
+        var fuori: [String] = [], lungo = 0
+        for frase in s.replacingOccurrences(of: #"[*"_`]"#, with: "", options: .regularExpression).split(whereSeparator: { ".;\n".contains($0) }) {
+            let pezzi = frase.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.enumerated().filter { k, p in
+                let w = p.split(separator: " ")
+                return !p.isEmpty && !vietata(p) && p.range(of: attorno, options: [.regularExpression, .caseInsensitive]) == nil
+                    && !w.enumerated().contains { i, x in i + k > 0 && x.first?.isUppercase == true && !nomiPropri.contains(x.trimmingCharacters(in: .punctuationCharacters)) }
+            }.map(\.element)
+            let t = pezzi.joined(separator: ", ")
+            if !t.isEmpty, lungo + t.count <= 300 { fuori.append(t); lungo += t.count }
+        }
+        return fuori.joined(separator: ". ")
+    }
+    /// nil = non si capisce che cosa disegnare, o e' una cosa che non si disegna.
+    static func leggi(_ raw: String, cosa: String, frasi: [String] = []) -> Descrizione? {
+        var v: [String: String] = [:]
+        for r in raw.split(separator: "\n") {
+            let t = r.replacingOccurrences(of: #"^[\s\d.)*#-]+"#, with: "", options: .regularExpression)
+            guard let k = t.firstIndex(of: ":"), case let nome = Scultura.piatto(String(t[..<k])), ["nome", "vista", "aspetto", "parti"].contains(nome), v[nome] == nil else { continue }
+            v[nome] = t[t.index(after: k)...].trimmingCharacters(in: CharacterSet(charactersIn: " *"))
+        }
+        var n = (v["nome"] ?? "").replacingOccurrences(of: #"^(?:an?|the)\s+|\s*\(.*$|[."'].*$"#, with: "", options: [.regularExpression, .caseInsensitive]).trimmingCharacters(in: .whitespaces)
+        n = n.split(separator: " ").map { nomiPropri.contains(String($0)) ? String($0) : $0.lowercased() }.joined(separator: " ")
+        guard n.range(of: #"^[A-Za-z][A-Za-z -]{1,38}[A-Za-z]$"#, options: .regularExpression) != nil, n.split(separator: " ").count <= 4, !vietata(n), !vietata(cosa) else { return nil }
+        let id = Scultura.id(cosa), parti = (v["parti"] ?? "").split(whereSeparator: { ",;".contains($0) }).map { $0.trimmingCharacters(in: CharacterSet(charactersIn: " .*")).lowercased() }.filter { (3...30).contains($0.count) && Scultura.id($0) != id && !vietata($0) }
+        let dentro = Scultura.piatto(v["vista"] ?? "").hasPrefix("dentro") || frasi.contains { " \(Scultura.piatto($0)) ".contains(" all interno ") }
+        return .init(cosa: cosa, inglese: n, dentro: dentro, aspetto: pulito(v["aspetto"] ?? ""), parti: Array(parti.reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }.prefix(4)))
+    }
+
+    // MARK: il giudizio
+
+    enum Difetto: Hashable, Sendable {
+        case sagoma, tagliata, piccola, aPezzi, persona, scritte, altro(String)
+        var dice: String {
+            switch self {
+            case .sagoma: "non si stacca dal fondo"
+            case .tagliata: "e' tagliata dal bordo"
+            case .piccola: "e' troppo piccola"
+            case .aPezzi: "e' fatta di pezzi staccati"
+            case .persona: "c'e' una persona"
+            case .scritte: "c'e' una scritta o un marchio"
+            case .altro(let x): x.isEmpty ? "non si riconosce" : "alla cieca ci vede \"\(x)\""
+            }
+        }
+    }
+    /// Quello che dice Vision, prima di accendere l'occhio. Su fondo bianco una cosa intera non tocca mai il bordo.
+    static func difetto(_ s: Scontorno) -> Difetto? {
+        if s.volti > 0 || s.persone > 0 { return .persona }
+        if s.area > 0.92 { return .sagoma }
+        if s.bordi > 0 { return .tagliata }
+        if s.area < 0.04 || s.lato < 180 { return .piccola }
+        if s.unico < 0.72 { return .aPezzi }
+        return s.testo > 0.02 ? .scritte : nil
+    }
+    /// La descrizione per il secondo e ultimo tentativo. Se non si riconosceva si toglie quello che aveva aggiunto il modello: il nome da solo da' la forma che tutti hanno in mente.
+    static func corretta(_ d: Descrizione, _ x: Difetto) -> String {
+        var n = d
+        switch x {
+        case .sagoma: return testo(d, piu: "Strong clear outline, well separated from the empty background")
+        case .tagliata: return testo(d, piu: "Seen from further away, small enough to leave wide empty white space all around it")
+        case .piccola: return testo(d, piu: "Seen close, filling most of the frame")
+        case .aPezzi: return testo(d, piu: "One solid connected object")
+        case .persona: n.aspetto = ""; return testo(n, piu: "Only the object, alone")
+        case .scritte: n.aspetto = ""; return testo(n, piu: "Every surface completely smooth and blank")
+        case .altro: n.aspetto = ""; return testo(n, piu: "The classic, most typical \(d.inglese), instantly recognizable, its characteristic shape clearly visible")
+        }
+    }
+
+    /// Prima Vision, poi l'occhio alla cieca: una figura che non si riconosce da sola non si mostra. Un errore dell'occhio passa a chi chiama: senza nessuno che la guardi una figura inventata non si usa.
+    func giudica(_ s: Scontorno, _ d: Descrizione) async throws -> Difetto? {
+        if let x = Self.difetto(s) { return x }
+        let v = FotoCreata.riconosciuto(try await foto.guarda([s.daGuardare], FotoCreata.domandaCiecaInglese, 12), parole: [])
+        if !FotoCreata.inglese(v.nome, d.inglese) {
+            // un sinonimo in inglese non e' un errore: si chiede anche in italiano
+            let i = FotoCreata.riconosciuto(try await foto.guarda([s.daGuardare], FotoCreata.domandaCieca, 12), parole: SoggettoCreato.parole(d.cosa))
+            guard i.ok, !FotoCreata.pezzo(i.nome, di: [d.cosa]) else { return .altro(String((i.nome.isEmpty ? v.nome : i.nome).lowercased().prefix(40))) }
+        }
+        // di uno spaccato manca per forza meta': quella domanda vale solo per una cosa intera
+        if !d.dentro {
+            let r = try await foto.guarda([s.daGuardare], FotoCreata.domanda(d.cosa), 32), e = FotoCreata.risposta(r, cosa: d.cosa, altri: [d.inglese])
+            if !e.ok {
+                let l = r.split(separator: "\n").map { Scultura.piatto(String($0).replacingOccurrences(of: #"^\s*[1234][.):]\s*"#, with: "", options: .regularExpression)) }.filter { !$0.isEmpty }
+                return l.count > 3 && l[3].hasPrefix("si") ? .persona : l.count > 2 && l[1].hasPrefix("si") && l[2].hasPrefix("no") ? .tagliata : .altro(String(e.nome.lowercased().prefix(40)))
+            }
+        }
+        return FotoCreata.haMarchio(try await foto.guarda([s.daGuardare], FotoCreata.domandaMarchio, 20)) ? .scritte : nil
+    }
+
+    // MARK: la catena
+
+    /// Una cosa da disegnare e le frasi che la nominano.
+    struct Richiesta: Hashable, Sendable { var cosa: String, frasi: [String] = [] }
+
+    /// cosa -> soggetto pronto. Quelle che mancano non sono venute bene: per loro si va avanti come prima. Tutti i disegni insieme: ogni caricamento del Pittore costa.
+    func crea(_ R: [Richiesta], domanda: String, fonti: [String], seme: UInt64) async throws -> [String: SoggettoCreato] {
+        var D: [Descrizione] = [], out: [String: SoggettoCreato] = [:]
+        for r in R.prefix(SoggettoCreato.maxCreati) {
+            let f = Scultura.comeFatta(fonti.filter { t in SoggettoCreato.parole(r.cosa).contains { p in ScriptParser.content(t).contains { Catalogo.nomina(p, ScriptParser.fold($0)) } } })
+            let raw = try await chiedi("Scultore", Self.system, Self.prompt(r.cosa, domanda: domanda, frasi: r.frasi, fonti: f), .init(tetto: 170, temperatura: 0.3))
+            if let d = Self.leggi(raw, cosa: r.cosa, frasi: r.frasi) { D.append(d) } else { await log("\(r.cosa): non la disegno, dalla descrizione non si capisce che cosa fare o e' una persona o un marchio") }
+        }
+        var giro: [(d: Descrizione, testo: String)] = D.map { ($0, Self.testo($0)) }
+        for prova in 0..<2 where !giro.isEmpty {
+            try Task.checkCancellation()
+            await log((prova == 0 ? "disegno " : "ridisegno ") + giro.map(\.d.cosa).joined(separator: ", "))
+            var rifare: [(d: Descrizione, testo: String)] = []
+            do {
+                let I = try await disegna(giro.map(\.testo), seme &+ UInt64(prova) &* 7919)
+                guard I.count == giro.count else { throw ErroreGiro.nonRiuscito("il disegnatore ha dato \(I.count) figure invece di \(giro.count)") }
+                for (g, i) in zip(giro, I) {
+                    try Task.checkCancellation()
+                    let s = await foto.scontorna(i), no: Difetto?
+                    if let s { no = try await giudica(s, g.d) } else { no = .sagoma }
+                    if let s, no == nil { out[g.d.cosa] = await soggetto(g.d, s); await log("\(g.d.cosa): disegnata dall'AI, si riconosce"); continue }
+                    await log("\(g.d.cosa): \(no?.dice ?? "")" + (prova == 0 ? ", la rifaccio" : ", la lascio perdere"))
+                    if let no { rifare.append((g.d, Self.corretta(g.d, no))) }
+                }
+            } catch {
+                if error is CancellationError || Task.isCancelled { throw CancellationError() }
+                await log("non riesco a disegnare: \(error.localizedDescription)")
+                return out
+            }
+            giro = rifare
+        }
+        return out
+    }
+
+    private func soggetto(_ d: Descrizione, _ s: Scontorno) async -> SoggettoCreato {
+        var x = FotoCreata.soggetto(d.cosa, s, parti: await foto.trovaParti(d.cosa, s, d.parti), credito: nil, altre: [])
+        // non e' una foto di nessuno: niente autore e niente "foto tua"
+        x.foto?.propria = nil; x.foto?.generata = true; x.foto?.inglese = d.inglese
+        x.foto?.profondita = await profondita(s.immagine).map { "data:image/png;base64," + $0.base64EncodedString() }
+        // una mappa che non passerebbe il controllo non fa perdere la figura
+        if !SoggettoCreato.guasti([x.chiave: x]).isEmpty { x.foto?.profondita = nil }
+        return x
+    }
+}
+
+// MARK: - Le frasi che la figura non sa mostrare
+
+extension Giro {
+    /// Una cosa nominata da una o piu' frasi che oggi non fanno vedere niente di loro.
+    struct FiguraChiesta: Hashable, Sendable { var cosa: String, frasi: [String] }
+
+    /// Solo dove manca davvero: se il video nell'insieme si spiega gia', restano le frasi senza nessuna figura.
+    func frasiDaDisegnare(_ l: Lavoro) -> [(id: String, testo: String)] {
+        let povere = Set(l.senzaImmagine ?? []).union((l.immaginiSemplici ?? [:]).keys)
+        guard let s = l.scena else { return [] }
+        // un passo di schema dice gia' l'azione della frase, con le sue parole
+        return frasiDaRiempire(l).filter { x in povere.contains(x.id) && s.frasi.first { $0.id == x.id }?.immagini.contains { SchemaVideo.suo($0.parte) } != true }
+    }
+    static let figureSystem = "Scegli le cose da disegnare per un video. Rispondi solo con le righe chieste, oppure NESSUNA."
+    static func figurePrompt(_ domanda: String, _ frasi: [String], ho: [String], posti: Int) -> String {
+        "Un video spiega: \"\(domanda)\"\nSullo schermo c'e' gia': \(ho.isEmpty ? "niente" : ho.joined(separator: "; ")).\nIn queste frasi si vede solo quello, o niente:\n" + frasi.enumerated().map { "\($0 + 1). \($1)" }.joined(separator: "\n") + """
+
+        Quali cose nominate in queste frasi bisogna vedere per capire? Solo cose concrete, con una forma che tutti riconoscono: oggetti, animali, piante, cibi, organi, pezzi di qualcosa. Mai persone, marche, scritte, idee, numeri, e mai quello che c'e' gia'.
+        Al massimo \(posti), la piu' utile per prima. Una riga per ognuna: numero della frase | nome della cosa, copiato dalla frase
+        """
+    }
+    /// Vale solo una cosa che la frase dice davvero, e che il video non fa gia' vedere.
+    func leggiFigure(_ raw: String, _ frasi: [(id: String, testo: String)], _ l: Lavoro, posti: Int) -> [FiguraChiesta] {
+        guard posti > 0 else { return [] }
+        var gia: [String] = []
+        for v in l.scena?.soggetti.values.map({ $0 }) ?? [] where v.costruttore != SoggettoCreato.chiaveSchema && v.costruttore != SoggettoCreato.chiaveDisegno {
+            gia += [v.costruttore.replacingOccurrences(of: "_", with: " ")]
+            guard let c = catalogo.costruttori[v.costruttore] else { continue }
+            gia += c.parole
+            for p in c.parti.values { gia += p.parole ?? [] }
+        }
+        gia = gia.map { ScriptParser.fold($0) }
+        func nomina(_ t: String, _ cosa: String) -> Bool {
+            let w = ScriptParser.words(t).map { ScriptParser.fold($0) }, c = ScriptParser.content(cosa).map { ScriptParser.fold($0) }
+            return !c.isEmpty && c.allSatisfy { x in w.contains { Catalogo.nomina(x, $0) } }
+        }
+        var out: [FiguraChiesta] = []
+        for r in raw.split(separator: "\n") where out.count < posti {
+            let p = r.split(separator: "|").map { $0.trimmingCharacters(in: CharacterSet(charactersIn: " .*\"'-")) }
+            guard p.count >= 2, let k = p[0].split(whereSeparator: { !$0.isNumber }).first.flatMap({ Int($0) }), frasi.indices.contains(k - 1), let cosa = Creatore.leggiSoggetti(p[1], domanda: l.domanda).first else { continue }
+            // "valvola mitrale": per sapere se si vede gia' conta il primo nome, l'altro e' un aggettivo
+            guard nomina(frasi[k - 1].testo, cosa), !FiguraGenerata.vietata(cosa), let capo = ScriptParser.content(cosa).first.map({ ScriptParser.fold($0) }) else { continue }
+            if gia.contains(where: { Catalogo.nomina($0, capo) }) || out.contains(where: { Scultura.id($0.cosa) == Scultura.id(cosa) }) { continue }
+            out.append(.init(cosa: cosa, frasi: frasi.filter { nomina($0.testo, cosa) }.map(\.id)))
+        }
+        return out
+    }
+
+    /// Dopo le immagini: le cose che le frasi nominano e la figura del video non sa far vedere si disegnano e si mettono al loro posto. Se una non viene, quella frase resta com'era.
+    func conFigure(_ l: Lavoro, _ F: FiguraGenerata, libreria: LibreriaCreati? = nil, riservati: Int = 0) async throws -> Lavoro {
+        guard l.scena != nil, l.schema != true, !(daSolo && (l.immaginiSemplici ?? [:]).isEmpty && l.creatiUsati.isEmpty) else { return l }
+        let frasi = frasiDaDisegnare(l), posti = SoggettoCreato.maxCreati - l.creatiUsati.count - riservati
+        guard !frasi.isEmpty, posti > 0 else { return l }
+        let ho = Set(l.scena!.soggetti.values.map(\.costruttore)).sorted().compactMap { catalogo.con(l.creati).costruttori[$0]?.dice }
+        let mio = con(catalogo.con(l.creati))
+        var chieste = mio.leggiFigure(try await chiedi("Immagini", Self.figureSystem, Self.figurePrompt(l.domanda, frasi.map(\.testo), ho: ho, posti: posti), .init(tetto: 60, temperatura: 0.1)), frasi, l, posti: posti)
+        var pronte: [String: SoggettoCreato] = [:]
+        for c in chieste {
+            // una scultura tenuta non si puo' mettere in una frase sola (mettiFoto vuole una figura ritagliata): allora si disegna
+            if let s = libreria?.cerca(c.cosa), s.via == .foto { pronte[c.cosa] = s; continue }
+            if let no = Creatore.vietato(try await chiedi("Scultore", Creatore.genereSystem, Creatore.generePrompt(c.cosa), .init(tetto: 4, temperatura: 0.1)), c.cosa) { await log("Scultore", no); chieste.removeAll { $0 == c } }
+        }
+        let R = chieste.filter { pronte[$0.cosa] == nil }.map { c in FiguraGenerata.Richiesta(cosa: c.cosa, frasi: frasi.filter { c.frasi.contains($0.id) }.map(\.testo)) }
+        if !R.isEmpty { pronte.merge(try await F.crea(R, domanda: l.domanda, fonti: l.fonti.map(\.testo), seme: UInt64(max(0, l.seme)))) { a, _ in a } }
+        var x = l
+        for c in chieste { if let s = pronte[c.cosa] { for f in c.frasi { if let n = mio.mettiFigura(x, frase: f, s) { x = n } else { await log("Immagini", "\(c.cosa): in quella frase la figura non entra, resta quella di prima") } } } }
+        let nuove = (x.scena?.immagini ?? []).filter { m in m.parte.hasPrefix("creato_") && l.creati?[String(m.parte.prefix { $0 != "." })] == nil }
+        if !nuove.isEmpty { await log("Immagini", "figure disegnate dall'AI: " + nuove.map { "\($0.id) \($0.dopo)" }.joined(separator: "; ")) }
+        return x
+    }
+
+    /// Lo stesso soggetto rifatto: la scena resta uguale, cambia solo la figura. nil = una parte che si vede nel nuovo non c'e', o la scena non passerebbe: allora le immagini si riscelgono.
+    func sostituisci(_ l: Lavoro, _ chiave: String, _ nuovo: SoggettoCreato) -> Lavoro? {
+        guard var s = l.scena, nuovo.chiave == chiave, l.creati?[chiave] != nil else { return nil }
+        let nomi = s.soggetti.filter { $0.value.costruttore == chiave }.map(\.key), usate = s.immagini.flatMap { [$0.parte] + $0.insieme.map(\.parte) + $0.etichette.map(\.ancora) }
+        guard !nomi.isEmpty, usate.allSatisfy({ p in !nomi.contains(String(p.prefix { $0 != "." })) || nuovo.parti.contains { p.hasSuffix("." + $0.id) } || p.hasSuffix(".insieme") }) else { return nil }
+        var x = l
+        x.creati?[chiave] = nuovo; s.creati?[chiave] = nuovo; x.creatiVisti = nil; x.creatiGuardati?[chiave] = nil
+        let k = catalogo.con(x.creati)
+        guard case .success(let y) = Compilatore(k, controllo: con(k).controllo, comeScritto: l.tuo == true).verificata(s) else { return nil }
+        x.scena = y
+        return x
+    }
+
+    /// La figura al posto di quella della frase, quando la voce la nomina. Se la frase dice anche che cosa le succede, si vede succedere. nil = la scena non passerebbe i controlli.
+    func mettiFigura(_ l: Lavoro, frase id: String, _ c: SoggettoCreato) -> Lavoro? {
+        guard var s = l.scena, let testo = s.frasi.first(where: { $0.id == id })?.testo else { return nil }
+        let nomi = c.parole.map { ScriptParser.fold($0) }, parola = ControlloScena.taglia(testo).first { w in ScriptParser.words(w).contains { x in nomi.contains { Catalogo.nomina($0, ScriptParser.fold(x)) } } }
+        // l'aggancio e' la parola che la nomina: mettiFoto tiene quello che trova nella frase
+        if let parola { for a in s.atti.indices { for i in s.atti[a].frasi.indices where s.atti[a].frasi[i].id == id && !s.atti[a].frasi[i].immagini.isEmpty { s.atti[a].frasi[i].immagini[0].parola = parola } } }
+        var prima = l; prima.scena = s
+        guard var x = mettiFoto(prima, frase: id, c), let y = x.scena else { return nil }
+        let k = catalogo.con(x.creati), comp = Compilatore(k, controllo: con(k).controllo, comeScritto: l.tuo == true)
+        var z = y
+        for a in z.atti.indices { for i in z.atti[a].frasi.indices where z.atti[a].frasi[i].id == id { for j in z.atti[a].frasi[i].immagini.indices {
+            let m = z.atti[a].frasi[i].immagini[j], sog = z.soggetti[String(m.parte.prefix { $0 != "." })]
+            z.atti[a].frasi[i].immagini[j].prima = String("prima: \(c.dice), da lontano".prefix(80))
+            guard let sog, let q = k.parte(sog, "insieme"), let e = comp.sicuri(q, frase: testo, di: sog).first(where: { k.spiega(evento: $0) && $0 != "trasforma" }) else { continue }
+            z.atti[a].frasi[i].immagini[j].evento = e
+            z.atti[a].frasi[i].immagini[j].argomenti = comp.argomenti(q, e, frase: testo, di: sog)?.mapValues { .testo($0) } ?? [:]
+            z.atti[a].frasi[i].immagini[j].dopo = String("\(c.dice): \(Self.nome(evento: e))".prefix(80))
+        } } }
+        if case .success(let v) = comp.verificata(z) { x.scena = v; x.immaginiSemplici = con(k).immaginiSemplici(v, senza: x.senzaImmagine ?? []) }
+        return x
+    }
+}

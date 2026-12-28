@@ -142,7 +142,7 @@ enum Keychain {
         p.status = .draft; update(p)
         return .init(video: p.id, testo: "Ho cambiato solo questo:\n• una frase.", cambiato: true)
     }
-    @Published var busy: String? = nil
+    @Published var busy: String? = nil { didSet { if oldValue == nil, busy != nil { progress = 0 } } }      // come l'app vera
     @Published var autopilotRunning = false
     @Published var autopilotRiposa = false
     var working: Bool { busy != nil || autopilotRunning }
@@ -227,7 +227,7 @@ enum Keychain {
     }
     func rendi(_ p: VideoProject) async {
         let s = ChatStore.shared.apri(.rendering, "Video", canale: p.channelId, progetto: p.id)
-        busy = "Rendering \(p.youtubeTitle)"; progress = 0.43; defer { busy = nil }
+        busy = "Faccio il video: \(p.youtubeTitle)"; progress = 0.43; defer { busy = nil }
         await MLXEngine.shared.turno.entraSempre(); defer { MLXEngine.shared.turno.esci() }
         try? await Task.sleep(nanoseconds: lento * 1_000_000)
         let male = rotto || rompi.contains(p.topic), ok = !Task.isCancelled && !male

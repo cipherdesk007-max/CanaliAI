@@ -38,5 +38,6 @@ enum Scheda { case caricamento }
     private func faiCopertine(_ p: inout VideoProject, _ c: Channel) async { try? await Task.sleep(nanoseconds: UInt64(copertineSec * 1e9)) }
     private func doppia(_ p: inout VideoProject, _ c: Channel, _ cartello: Cartello) async { cartello.scrivi("Audio in inglese") }
     func scriviLingue(_ p: VideoProject, _ c: Channel) {}
+    var cancellati: Set<UUID> = []
     // QUI LE FUNZIONI VERE
 }

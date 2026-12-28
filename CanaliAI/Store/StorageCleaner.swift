@@ -140,6 +140,7 @@ struct StorageCleaner: Sendable {
         (documenti, "Canali nuovi", "Foto e copertine dei canali nuovi", .resta),
         (documenti, "canaliai-richiesta.json", "Richiesta per il Mac", .resta),
         (documenti, "canaliai-app-stato.json", "Stato per il Mac", .resta),
+        (documenti, "canaliai-app-vita.json", "Stato per il Mac", .resta),
         (documenti, "canaliai-pc-stato.json", "Stato del Mac", .resta),
         (documenti, "canaliai-log.txt", "Registro", .resta),
         (supporto, "fatti.json", "Fatti gia' controllati, per quando manca la rete", .copiato),
@@ -149,6 +150,7 @@ struct StorageCleaner: Sendable {
         (supporto, riserva, "Copia di riserva dell'ultimo aggiornamento", .resta),
         (supporto, aggiornamento, "Diario dell'aggiornamento", .resta),
         (supporto, "ai-al-lavoro.json", "Segno dell'AI al lavoro", .resta),
+        (supporto, "ripartenza.json", "Segno della ripartenza gia' fatta", .resta),
     ]
     static func protetto(_ dove: String, _ nome: String) -> String? {
         if let p = protetti.first(where: { $0.dove == dove && $0.nome == nome }) { return p.cosa }
@@ -218,7 +220,7 @@ struct StorageCleaner: Sendable {
         return nomi(v).filter { id.contains(String($0.prefix(36))) }.reduce(0) { $0 + misura(v + "/" + $1).byte } + altri.flatMap { a in id.map { a + "/" + $0 } }.reduce(0) { $0 + misura($1).byte }
     }
 
-    private func nomi(_ percorso: String) -> [String] {
+    func nomi(_ percorso: String) -> [String] {
         guard let u = percorsoVero(percorso) else { return [] }
         return ((try? fm.contentsOfDirectory(atPath: u.path)) ?? []).sorted()
     }
@@ -421,7 +423,7 @@ struct StorageCleaner: Sendable {
     private func esiste(_ p: String) -> Bool { percorsoVero(p) != nil }
 
     /// Peso e ultima modifica di tutto quello che c'e' dentro. I collegamenti contano zero.
-    private func misura(_ p: String) -> (byte: Int64, quando: Date) {
+    func misura(_ p: String) -> (byte: Int64, quando: Date) {
         guard let u = percorsoVero(p) else { return (0, .distantPast) }
         var byte: Int64 = 0, quando = Date.distantPast
         func guarda(_ path: String) {

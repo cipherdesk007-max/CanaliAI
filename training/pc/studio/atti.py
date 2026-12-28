@@ -170,8 +170,7 @@ class Atti:
         if self.j:
             with self.s.blocco:
                 self.j["_annulla"] = True
-                if self.s.figlio:
-                    self.s._uccidi(self.s.figlio)
+                self.s._ferma_figlio()
 
     # ------------------------------------------------------------ cavo (ciclo asincrono del motore)
 
@@ -348,7 +347,7 @@ class Atti:
             s = {"v": P.VERSIONE, "letta": self.letta, "pronti": [{"id": i, "n": n} for i, n in self._pronti()],
                  "guasti": [{"id": i, "n": n, "rev": r, "perche": p} for (i, n), (r, p) in self.guasti.items()]}
             j, k = self.j, self._in_corso()
-            if k and not j.get("_annulla") and not self._finito(k):
+            if k and not self.s._basta(j) and not self._finito(k):
                 s["corso"] = {a: b for a, b in {"id": k[0], "n": k[1], "progresso": j.get("progresso") or 0.0, "manca": j.get("manca"), "fase": j.get("dettaglio")}.items() if b is not None}
         if s != self._stato or time.time() - self._quando > BATTITO:
             await c.scrivi("atti/stato.json", s)

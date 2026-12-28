@@ -13,6 +13,8 @@ protocol LLMEngine: Sendable {
 enum PassoAI {
     /// Token al massimo per questa risposta: ogni ruolo ha il suo, cosi' una risposta che divaga si ferma presto.
     @TaskLocal static var tetto = 1000
+    /// Token al massimo per ragionare prima di rispondere (in piu' del tetto). 0 = risponde subito. Lo chiede solo chi ne ha un vantaggio misurato (MetodoFrasi).
+    @TaskLocal static var pensa = 0
     /// Fa parte di un lavoro lungo (un video): ritmo regolare fin dall'inizio. La chat no: deve rispondere subito.
     @TaskLocal static var lungo = false
     /// Gruppo di passi semplici in fondo al lavoro: in automatico li fa il 2B (vedi SceltaModello).
@@ -113,6 +115,50 @@ struct LANEngine: LLMEngine {
     }
 }
 #endif
+
+// MARK: - Guardare tante immagini aprendo il modello una volta sola (chi lo apre e' MLXEngine.guardaInsieme)
+
+/// Un'immagine (o piu' fotogrammi insieme) e la domanda.
+struct Sguardo: Sendable { var immagini: [URL], domanda: String, tetto = 500 }
+
+/// Un modello che sa guardare. `serve`: byte liberi per aprirlo e lavorarci.
+struct Occhio: Equatable, Sendable {
+    var nome: String, cartella: URL, serve: Int64, grande = false
+
+    /// Il grande solo se c'entra di sicuro; se no il piccolo. Senza il piccolo si prova il grande: poi e' il controllo della memoria a dire di no.
+    static func quale(grande: Occhio?, piccolo: Occhio?, liberi: Int64) -> Occhio? {
+        if let g = grande, liberi >= g.serve { return g }
+        return piccolo ?? grande
+    }
+}
+
+/// Il giro delle domande col modello gia' aperto. Tiene il segno: se iOS interrompe, si riparte dall'immagine rimasta e non dalla prima.
+final class SguardoDiGruppo: @unchecked Sendable {      // lo tocca solo chi ha il turno
+    private let lavori: [Sguardo]
+    private var quale = 0, seconda: Sguardo?
+    /// Oltre questo tempo ci si ferma: dietro c'e' chi aspetta il turno (la chat, il disegno).
+    static let secondi = 240.0
+    init(_ l: [Sguardo]) { lavori = l }
+    var finito: Bool { quale >= lavori.count }
+
+    /// `ferma`: perche' smettere prima della prossima immagine (memoria, calore). `ogni`: la risposta all'immagine numero n, e se e' la seconda domanda
+    /// su quella; puo' dare indietro una seconda domanda sola. nil = guardate tutte, se no il motivo per cui ci si e' fermati.
+    func fai(entro: Double = secondi, isolation: isolated (any Actor)? = #isolation, ferma: () -> String?, guarda: (Sguardo) async throws -> String,
+             ogni: (Int, Bool, String) async throws -> Sguardo?) async throws -> String? {
+        let inizio = Date()
+        while !finito {
+            try Task.checkCancellation()
+            if let perche = ferma() { return perche }
+            if Date().timeIntervalSince(inizio) > entro { return "ci stavo mettendo troppo" }
+            let altra = seconda != nil
+            let r = try await guarda(seconda ?? lavori[quale])
+            try Task.checkCancellation()
+            let dopo = try await ogni(quale, altra, r)
+            if !altra, let dopo { seconda = dopo } else { seconda = nil; quale += 1 }
+        }
+        return nil
+    }
+}
 
 // MARK: - Utility JSON: i modelli piccoli a volte aggiungono testo o ```json intorno
 

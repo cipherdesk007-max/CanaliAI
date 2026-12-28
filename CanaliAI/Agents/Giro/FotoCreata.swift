@@ -214,7 +214,7 @@ struct FotoCreata: Sendable {
         x.foto?.inglese = sog.inglese.isEmpty ? nil : String(sog.inglese.prefix(80))
         return x
     }
-    private func trovaParti(_ cosa: String, _ s: Scontorno, _ parti: [String]) async -> [(nome: String, box: [Double])] {
+    func trovaParti(_ cosa: String, _ s: Scontorno, _ parti: [String]) async -> [(nome: String, box: [Double])] {
         guard let r = try? await guarda([s.daGuardare], Self.domandaParti(cosa, Array(parti.prefix(4))), 200) else { return [] }
         let p = Array(Self.leggiParti(r, cosa: cosa, griglia: s.griglia).prefix(4))
         // un riquadro sbagliato direbbe "addome" indicando una zampa: ogni pezzo si riguarda da solo, e chi non passa resta senza nome

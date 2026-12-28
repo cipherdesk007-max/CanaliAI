@@ -25,7 +25,7 @@ struct AgentsView: View {
                         .disabled(store.channels.allSatisfy { !$0.autopilot })
                     }
                 } footer: {
-                    Text("Analista → Stratega → Ricercatore → Sceneggiatore ⇄ Critico → Regista → QA → Copertinista → Traduttore → Voce → Rendering 3D → Editore. Carica da sola solo video con i fatti controllati e diversi dagli altri; storie, immagini tue e video bocciati li carichi tu. iOS mette in pausa le app in background: lascia l'iPhone in carica con l'app aperta (di notte usa la Modalità notte, qui sotto).")
+                    Text("Analista → Stratega → Ricercatore → Sceneggiatore ⇄ Critico → Regista → QA → Copertinista → Traduttore → Voce → Video 3D → Editore. Carica da sola solo video con i fatti controllati e diversi dagli altri; storie, immagini tue e video bocciati li carichi tu. iOS mette in pausa le app in background: lascia l'iPhone in carica con l'app aperta (di notte usa la Modalità notte, qui sotto).")
                 }
 
                 Section {
@@ -137,6 +137,7 @@ struct IntelligenzaView: View {
     var body: some View {
         Form {
             ModelSection()
+            DisegnoSection()
             ModelImportSection()
         }
         .navigationTitle("Intelligenza artificiale")

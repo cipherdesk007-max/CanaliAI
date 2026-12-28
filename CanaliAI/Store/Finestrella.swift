@@ -197,7 +197,7 @@ final class Finestrella: NSObject, ObservableObject, AVPictureInPictureControlle
     /// "Lavoro in pausa, riapri": con la finestrella aperta lo dice gia' lei.
     private static func promemoria(via: Bool) {
         if via { UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: ["pausa"]) }
-        else { Avvisi.shared.manda("Lavoro in pausa", "Riapri YT Manager AI: riprende da solo.", tra: 60, id: "pausa") }
+        else { Avvisi.shared.pausa("Riapri YT Manager AI: riprende da solo.") }
     }
 
     // MARK: da iOS

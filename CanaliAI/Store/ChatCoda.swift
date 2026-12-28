@@ -106,6 +106,14 @@ extension ChatStore {
         collega(store)
         let c = conv ?? ContestoChat.conversazione ?? aperta
         guard conversazione(c)?.archiviata == nil else { return }
+        // la risposta del programmatore incollata in chat: non e' un ordine ne' una regola tua. Si passa dalla sua pagina, dove scegli tu
+        if media.isEmpty, RispostaAiuto.sembra(testo) {
+            ContestoChat.$conversazione.withValue(c) {
+                post("Questa sembra la risposta del programmatore. Non l'ho ancora usata: tocca \"Chiedi aiuto\" qui sotto e incollala li', cosi' scegli tu se tenerla.")
+                chiediAiuto(aiutoAperto(c) ?? .init(.altro, .altro))
+            }
+            return
+        }
         // un testo tuo da leggere e' un dato: le parole che ci sono dentro non sono comandi (ChatCopione.swift)
         if media.isEmpty, !eTestoMio(testo, in: c) {
             // "si'" e "pubblica" sotto l'anteprima di un video: vale per quello, e subito (usa solo la rete)

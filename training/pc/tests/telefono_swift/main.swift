@@ -2,6 +2,7 @@
 //   telefono-finto progetto copione.json             stampa il lavoro che scriverebbe l'app
 //   telefono-finto manda <Documents> copione.json    scrive il lavoro per il Mac e stampa l'id
 //   telefono-finto chiedi <Documents> sistema domanda
+//   telefono-finto rileggi <Documents>               la scheda di prova per il revisore
 //   telefono-finto segui <Documents> <id> video|testo [secondi]   decide come l'app: IMPORTATO / FACCIO IO: motivo
 //   telefono-finto audio lavoro.json voci/ fuori     rifa' l'audio con il codice Swift (voci/<battuta>-<pezzo>.f32 a 48 kHz)
 //   telefono-finto prove                             controlli di decisioni e scelte
@@ -44,6 +45,8 @@ final class DaFile: SpeechEngine {
     let name = "file"; var coda: [[Float]] = []
     func synthesize(_ text: String, options: SpeechOptions) async throws -> SpeechAudio { SpeechAudio(samples: coda.removeFirst(), sampleRate: 48_000) }
 }
+
+let scheda = MacLavoro.Revisione(domanda: "Perche' il cielo e' blu?", secondi: 60, frasi: [.init(id: "F1", testo: "La luce blu rimbalza.", figure: [.init(id: "I1", mostra: "aria: la luce rimbalza")])])
 
 func prove() {
     var ko = 0
@@ -88,6 +91,15 @@ func prove() {
     typealias T = MacPresenza.Testo
     ok(!MacScelta.testo(T(pronto: true, caratteri_al_secondo: 11), telefono: 10) && MacScelta.testo(T(pronto: true, caratteri_al_secondo: 13), telefono: 10) && !MacScelta.testo(T(pronto: true, caratteri_al_secondo: 99), telefono: nil), "testi: stessa regola, misurata a parte")
     ok(MacScelta.testo(T(pronto: true, caratteri_al_secondo: 1), telefono: 10, curati: true) && !MacScelta.testo(T(pronto: false), telefono: 1, curati: true), "testi curati: scelta di qualita', non di velocita'")
+    // il revisore: solo con un Mac che lo sa fare, libero e abbastanza svelto
+    func mac(_ s: String) -> MacPresenza? { scrivi("mac.json", String(vivo.dropLast()) + s + "}"); return c.presenza() }
+    ok(mac("").map { $0.revisore == nil && !MacRevisore.conviene($0) } == true, "programma del Mac vecchio: niente rilettura")
+    ok(MacRevisore.conviene(mac(#","revisore":{"pronto":true,"secondi":90}"#)) && !MacRevisore.conviene(nil), "Mac pronto: rilegge")
+    ok(!MacRevisore.conviene(mac(#","revisore":{"pronto":false,"motivo":"sto disegnando"}"#)) && !MacRevisore.conviene(mac(#","occupato":"x","revisore":{"pronto":true}"#)) && !MacRevisore.conviene(mac(#","in_coda":1,"revisore":{"pronto":true}"#)), "il disegno viene prima")
+    ok(!MacRevisore.conviene(mac(#","revisore":{"pronto":true,"secondi":400}"#)), "Mac troppo lento: non si aspetta")
+    ok(mac(#","novita":{"x":[1]}"#) != nil, "campi che questa app non conosce: si ignorano")
+    let tanti = [RilievoMac(dove: "F1", tipo: "senza_senso", problema: "male", correzione: " "), RilievoMac(dove: "F1", tipo: "figura", problema: "doppio"), RilievoMac(dove: "F9", tipo: "figura", problema: "x"), RilievoMac(dove: "I1", tipo: "figura", problema: " ")]
+    ok(MacRevisore.buoni(tanti, di: scheda) == [RilievoMac(dove: "F1", tipo: "senza_senso", problema: "male")], "rilievi: solo su cose che ci sono, uno per cosa")
     print(ko == 0 ? "TUTTO OK" : "\(ko) controlli falliti"); exit(ko == 0 ? 0 : 1)
 }
 
@@ -98,6 +110,7 @@ case "manda":
     let s = try c.pubblicaScena(URL(fileURLWithPath: ProcessInfo.processInfo.environment["SCENA"]!), impronta: sha)
     if arg.count > 3 { let l = try lavoro(arg[3], scena: s); try c.consegnaAlMac(l); print(l.id) } else { print(s) }
 case "chiedi": let c = MacCartella(documenti: URL(fileURLWithPath: arg[2])), l = MacLavoro.testo(system: arg[3], prompt: arg[4]); try c.consegnaAlMac(l); print(l.id)
+case "rileggi": let c = MacCartella(documenti: URL(fileURLWithPath: arg[2])), l = MacLavoro.revisione(scheda); try c.consegnaAlMac(l); print(l.id)
 case "segui":
     let c = MacCartella(documenti: URL(fileURLWithPath: arg[2])), id = arg[3], t0 = Date(), limite = arg.count > 5 ? Double(arg[5])! : 600
     var ultimo: MacStato?, cambiato = Date()
@@ -106,7 +119,7 @@ case "segui":
         switch c.decidi(id, attesa: Date().timeIntervalSince(t0), ferma: Date().timeIntervalSince(cambiato)) {
         case .importa:
             do { let e = try c.esito(id, tipo: arg[4], impronta: shaFile)
-                if arg[4] == "video" { var p = c.leggi(MacLavoro.self, c.lavoro(id)!.appendingPathComponent("lavoro.json"))!.video!.progetto; guard MacCartella.applica(e, a: &p) else { print("FACCIO IO: scene diverse"); exit(3) }; print("IMPORTATO \(p.totalDuration) \(p.audioSignature ?? "-")") } else { print("IMPORTATO " + e.testo!.risposta) }
+                if arg[4] == "video" { var p = c.leggi(MacLavoro.self, c.lavoro(id)!.appendingPathComponent("lavoro.json"))!.video!.progetto; guard MacCartella.applica(e, a: &p) else { print("FACCIO IO: scene diverse"); exit(3) }; print("IMPORTATO \(p.totalDuration) \(p.audioSignature ?? "-")") } else if arg[4] == "revisione" { print("IMPORTATO " + MacRevisore.buoni(e.revisione!.problemi, di: scheda).map { "\($0.dove) \($0.tipo) \($0.correzione ?? "-")" }.joined(separator: "|")) } else { print("IMPORTATO " + e.testo!.risposta) }
                 exit(0) } catch { _ = c.ritira(id, motivo: "\(error.localizedDescription)"); print("FACCIO IO: \(error.localizedDescription)"); exit(3) }
         case .faccioIo(let w): print(c.ritira(id, motivo: w) ? "FACCIO IO: \(w)" : "di nuovo"); exit(3)
         case .aspetta: if Date().timeIntervalSince(t0) > limite { print("TROPPO TEMPO \(String(describing: ultimo))"); exit(4) }; usleep(200_000)

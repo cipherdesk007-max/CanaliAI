@@ -30,6 +30,8 @@ struct ChatMessage: Identifiable, Codable, Hashable {
     var uscita: SceltaUscita.Proposta? = nil
     /// I tasti per rispondere a questa domanda (Agents/Tasti.swift).
     var tasti: TastiChat? = nil
+    /// Un lavoro fermo: la domanda gia' pronta da copiare (Agents/ChiediAiuto.swift).
+    var aiuto: SchedaAiuto? = nil
 }
 
 /// La chat: parli con l'AI del telefono, lei lavora nell'app e ti manda qui i video.
@@ -49,6 +51,8 @@ final class ChatStore: ObservableObject {
     var rifacendo: UUID?
     /// Ho chiesto "che cosa non ti piace?" di questo video: la prossima frase e' la risposta (ChatMigliora.swift).
     var chiestoDiMigliorare: (video: UUID, messaggio: UUID)?
+    /// Lavori fermi di fila per lo stesso motivo: alla seconda volta si puo' chiedere aiuto.
+    var fermi: [String: Int] = [:]
     var lavoro: Task<Void, Never>?
     var caricamenti: [UUID: Task<String?, Never>] = [:]
     /// Il video che sta caricando il messaggio in corso (non un tasto): fermando la risposta si ferma lui.
@@ -202,7 +206,7 @@ final class ChatStore: ObservableObject {
 
         var reply: ChatBrain.Reply
         var record: PromptRecord?
-        var answer: String?
+        var answer: String?, illeggibile = false
         // il "non" vale per tutti i modi di chiedere un video, storie comprese
         let quick = LavoriStore.soloInfo(text) ? nil : (Self.vietaVideo(text) ? nil : Storie.azione(text, titolo: urls.isEmpty && !qui ? nil : pages.first?.title)) ?? Self.comandoSicuro(text)
         if let certo = linkContext.isEmpty && !LavoriStore.soloInfo(text) ? Self.comandoEsatto(text) : nil {
@@ -210,16 +214,20 @@ final class ChatStore: ObservableObject {
         } else if let engine = store.engine {
             let system = ChatBrain.system(state: statoPerIlModello(store))
             let prompt = ChatBrain.prompt(history: history, message: text) + linkContext + Tutorial.blocco(text, ImparaStore.shared.abilita) + SchedeSwift.blocco(text) + (linkContext.isEmpty ? SapereStore.blocco(text) : "")
-            record = PromptRecord(system: system, prompt: prompt)
+            // con dentro una regola del programmatore, o la sua risposta, non diventa mai un esempio
+            if !MemoriaEsempi.delProgrammatore([prompt], RulesStore.shared.testiDelProgrammatore) { record = PromptRecord(system: system, prompt: prompt) }
             do {
-                let out = try await engine.complete(system: system, prompt: prompt)
-                reply = ChatBrain.parse(out)
+                let (letta, come) = try await ChatBrain.chiedi(engine, system: system, prompt: prompt)
+                conta(come)
+                illeggibile = come.errore != nil
+                if illeggibile { record = nil }
+                reply = letta
                 reply.reply = Prediche.togli(reply.reply)
                 reply.action = reply.action.map { ChatBrain.misura($0, detto: history.filter(\.0).suffix(3).map(\.1) + [text]) }
                 if !reply.reply.isEmpty { reply.reply += SchedeSwift.coda(text, risposta: reply.reply) }      // i link di Apple, e che qui Swift non si compila
                 if LavoriStore.soloInfo(text) { reply.action = nil }   // ha chiesto di cosa parla un video: non se ne fa uno
                 // il comando chiaro dell'utente vince su un'azione dimenticata dal modello
-                if let quick, reply.action == nil || quick.name == "crea_storia" { reply.action = quick }
+                if let quick, reply.action == nil || quick.name == "crea_storia" { reply.action = quick; if illeggibile { reply.reply = "Ok!"; illeggibile = false } }
             } catch {
                 reply = ChatBrain.Reply(reply: quick == nil ? "\(error.localizedDescription)\nI comandi semplici li capisco lo stesso: \"fai uno Short\", \"pubblica\", \"stato\"." : "Ok!", action: quick)
                 record = nil
@@ -229,8 +237,12 @@ final class ChatStore: ObservableObject {
         }
         guard !Task.isCancelled else { return }   // Stop: nemmeno l'azione parte
         if reply.action?.name.hasPrefix("crea_") == true, Self.vietaVideo(text) { reply.action = nil }      // il modello puo' perdersi il "non"
+        // manca il nome, l'indirizzo o che cosa cambiare: si chiede, invece di dire "fatto" o di inventarlo
+        if reply.action?.name == "apri", let u = urls.first, ChatBrain.indirizzo(reply.action?.value) == nil { reply.action?.value = u.absoluteString }
+        if let a = reply.action, let q = ChatBrain.manca(a, detto: history.map(\.1) + [text]) { reply = .init(reply: q) }
         if let record, let enc = try? JSONEncoder.sorted.encode(reply) { answer = String(data: enc, encoding: .utf8) }
         if !reply.reply.isEmpty { post(reply.reply, record: record, answer: answer) }
+        if !illeggibile { fermi["chat"] = nil } else if fermo("chat") > 1 { chiediAiuto(.init(.chat, .risposta, provate: [.ripetuto])) }
         if var action = reply.action {
             // "fai un video su questa pagina": quella aperta nel browser
             if action.name.hasPrefix("crea"), pages.isEmpty, Self.paginaMia, text.lowercased().contains("questa pagina"), let u = AgentBrowser.shared.url.flatMap(ReteFonti.pubblico), let pg = await LinkReader.read(u) { pages = [pg] }
@@ -243,6 +255,35 @@ final class ChatStore: ObservableObject {
         } else if !urls.isEmpty, store.engine == nil, let pg = pages.first {
             post("Ho letto \"\(pg.title)\": \(pg.text.prefix(400))…\nVuoi che ci faccia uno Short o un video lungo?", tasti: chiediCheFarne())
         }
+    }
+
+    /// Quante risposte del modello si leggono, quante le recupera il codice, quante no: nel registro solo quelle perse.
+    private func conta(_ l: ChatBrain.Lettura) {
+        var n = UserDefaults.standard.dictionary(forKey: "chatLetture") as? [String: Int] ?? [:]
+        n[l.nome, default: 0] += 1
+        UserDefaults.standard.set(n, forKey: "chatLetture")
+        if let e = l.errore { AppStore.diary("Chat: risposta non leggibile anche la seconda volta (\(e)). Finora: \(n.sorted { $0.key < $1.key }.map { "\($0.key) \($0.value)" }.joined(separator: ", "))") }
+    }
+
+    // MARK: lavori fermi
+
+    /// Un altro stop per lo stesso motivo: torna quanti di fila.
+    func fermo(_ chiave: String) -> Int { fermi[chiave, default: 0] += 1; return fermi[chiave]! }
+    /// Mette la domanda gia' pronta sotto l'ultimo messaggio dell'app. Resta da parte: nessun lavoro la aspetta.
+    func chiediAiuto(_ a: SchedaAiuto) {
+        let c = conversazioneOra
+        guard !Task.isCancelled, let i = messages.lastIndex(where: { !$0.fromUser && $0.attivita == nil && ($0.conversazione ?? Conversazione.generale) == c }) else { return }
+        messages[i].aiuto = a
+        save()
+    }
+    /// La domanda ferma piu' recente di questa conversazione.
+    func aiutoAperto(_ c: UUID) -> SchedaAiuto? { messages.last { $0.aiuto != nil && ($0.conversazione ?? Conversazione.generale) == c }?.aiuto }
+    /// Lo scopo di un video che non si fa: solo i motivi per cui un aiuto serve. Argomento vietato, niente rete o lavoro fermato da te no.
+    private func aiutoPerIlVideo(_ topic: String?, store: AppStore) async -> SchedaAiuto? {
+        let t = topic ?? ""
+        guard NoVero.trova(t) == nil, Permessi.ora.ferma(t) == nil, await !Fonti.Stato.shared.ultimo.senzaRete else { return nil }
+        if store.senzaFonti != nil { return .init(.fonti, .fonte, provate: SchedaAiuto.strade(SapereStore.shared.provate), argomento: store.senzaFonti) }
+        return store.provaAltroArgomento ? .init(.copione, .testo, provate: [.riscritto], argomento: topic) : nil
     }
 
     /// Dopo "non trovo il motivo di...": il link o il testo che mandi vale per quella domanda, e il video parte da li'.
@@ -288,6 +329,7 @@ final class ChatStore: ObservableObject {
         case "crea_short", "crea_lungo":
             corrente?.azione = a
             if !store.libero { rimanda(a, detto: said, "Sto lavorando (\(store.busy ?? "autopilota")): il video e' in coda, lo faccio appena finisco."); return }
+            defer { RulesStore.shared.stavolta = nil }      // la regola "solo stavolta" valeva per questo
             var c = channel()
             if c == nil { let ai = Channel.aiPreset(); store.update(ai); c = ai; post("Non avevi canali: ho creato \"AI Spiegata\".") }
             guard let c, store.puoProdurre(c, .utente) else { return }
@@ -317,7 +359,9 @@ final class ChatStore: ObservableObject {
                     return
                 }
                 guard !Task.isCancelled else { return }
+                let aiuto = await aiutoPerIlVideo(a.topic, store: store)
                 post("Non ho fatto il video. \(store.createFailure)\(gia.provate.isEmpty ? "" : " " + gia.provate)")
+                if let aiuto { chiediAiuto(aiuto) }
                 pages = []      // non rispondevano: la prossima volta non si riguardano
                 if let q = store.senzaFonti { attesaFonte[ContestoChat.conversazione ?? Conversazione.generale] = (q, c.title, Date()); store.senzaFonti = nil }
                 return
@@ -334,6 +378,7 @@ final class ChatStore: ObservableObject {
                 chiediUscita(p, store: store, prima: String(format: "Pronto! %d:%02d min.", Int(p.totalDuration) / 60, Int(p.totalDuration) % 60) + (p.soloWikipedia ? " Attenzione: ho trovato i fatti solo su Wikipedia, ricontrollali." : ""))
             } else {
                 post("Il rendering non e' riuscito: \(p.lastError ?? "errore sconosciuto"). Riprovo se me lo chiedi; il registro e' in \(Cartella.inFile).")
+                if fermo("video \(p.id)") > 1 { chiediAiuto(.init(.video, .video, provate: [.ripetuto], argomento: p.topic)) }
             }
         case CopioneMio.azione: await creaCopione(a, canale: channel(), detto: said, store: store)
         case "crea_storia":
@@ -404,7 +449,7 @@ final class ChatStore: ObservableObject {
             if let engine = store.engine {
                 let system = "Sei l'assistente di YT Manager AI. Rispondi in italiano, breve e chiaro, usando SOLO le fonti qui sotto. Cita le fonti con [1], [2]. Se le fonti non bastano, dillo."
                 let answer = (try? await engine.complete(system: system, prompt: "Domanda: \(q)\n\n" + WebFinder.block(results, pages: read))) ?? ""
-                let clean = ChatBrain.parse(answer).reply
+                let (letta, come) = ChatBrain.leggi(answer), clean = come.errore == nil ? letta.reply : ""
                 post(clean.isEmpty ? "Ecco cosa ho trovato:" : clean)
             } else {
                 post("Ecco cosa ho trovato:")
@@ -412,7 +457,7 @@ final class ChatStore: ObservableObject {
             for (i, r) in results.prefix(3).enumerated() { post("[\(i + 1)] **\(r.title)**\n\(r.snippet)", link: r.url.absoluteString) }
             post("Vuoi che ci faccia uno Short o un video lungo? Uso queste pagine come fonti.", tasti: chiediCheFarne())
         case "apri":
-            guard let s = a.value ?? a.topic, let u = LinkReader.links(in: s).first ?? URL(string: s), u.host != nil else {
+            guard let u = ChatBrain.indirizzo(a.value) ?? ChatBrain.indirizzo(a.topic) else {
                 post("Mandami l'indirizzo da aprire."); return
             }
             if let pg = await guarda(u) {
@@ -541,10 +586,11 @@ final class ChatStore: ObservableObject {
         }
     }
 
-    /// Esempi di training dalla chat: risposte con 👍, oppure con azione e senza 👎. Mai quelle con 👎.
+    /// Esempi di training dalla chat: solo le risposte con 👍, senza quello che arriva da pagine web o dal programmatore.
     func trainingExamples() -> [(PromptRecord, String)] {
-        MemoriaEsempi.unici(messages.compactMap { m in
-            guard let r = m.record, let a = m.answer, m.rating != -1, !MemoriaEsempi.daPagina(r) else { return nil }
+        let suoi = RulesStore.shared.testiDelProgrammatore
+        return MemoriaEsempi.unici(messages.compactMap { m in
+            guard let r = m.record, let a = m.answer, m.rating != -1, !MemoriaEsempi.daPagina(r), !MemoriaEsempi.delProgrammatore([r.system, r.prompt, a], suoi) else { return nil }
             let good = m.rating == 1  // solo le risposte che hai approvato con 👍: il modello non impara dai suoi errori
             return good ? (r, a) : nil
         })

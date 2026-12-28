@@ -6,6 +6,8 @@ tutto il resto viene rifiutato.
 import base64, fcntl, itertools, json, os, queue, shutil, subprocess, sys, tempfile, threading, time
 from pathlib import Path
 
+from comune import HOME
+
 ORIGINE = "https://canaliai.invalid/"
 MAC = ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "~/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
        "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge", "/Applications/Brave Browser.app/Contents/MacOS/Brave Browser",
@@ -33,7 +35,9 @@ class Browser:
         eseguibile = eseguibile or trova()
         if not eseguibile:
             raise ErroreBrowser("Manca Google Chrome: serve per disegnare i video.")
-        self.profilo = tempfile.mkdtemp(prefix="canaliai-chrome-")
+        casa = HOME / "studio" / "chrome"                 # nella nostra cartella: da questo si riconosce un Chrome nostro (figli.py), mai quello della persona
+        casa.mkdir(parents=True, exist_ok=True)
+        self.profilo = tempfile.mkdtemp(prefix="p-", dir=casa)
         r1, w1 = os.pipe()   # noi -> Chrome (il suo 3)
         r2, w2 = os.pipe()   # Chrome -> noi (il suo 4)
         alto = [fcntl.fcntl(fd, fcntl.F_DUPFD_CLOEXEC, 20) for fd in (r1, w2)]

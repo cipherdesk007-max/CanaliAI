@@ -46,6 +46,10 @@ struct GoogleSetupView: View {
                          "https://console.cloud.google.com/auth/audience")
                     step(5, "Crea il Client ID", "Tipo applicazione: iOS → ID pacchetto: incolla quello qui sotto → Crea → copia l'ID client.",
                          "https://console.cloud.google.com/auth/clients/create")
+                    step(6, "Pubblica l'app", "Pubblico → Pubblica app → Conferma. Se resta in prova, Google scollega i canali ogni 7 giorni.",
+                         "https://console.cloud.google.com/auth/audience")
+                    Text("Google può mostrare \"app non verificata\": è la tua app, tocca Avanzate e continua. Se un canale era già collegato, ricollegalo una volta.")
+                        .font(.caption).foregroundStyle(.secondary)
                 }
                 Section("ID pacchetto da incollare al passo 5") {
                     HStack {

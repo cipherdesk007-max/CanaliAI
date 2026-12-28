@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Striscia in cima alla chat finche' il modello base non e' sul telefono.
+/// Striscia in cima alla chat finche' i modelli non sono sul telefono.
 struct ModelBanner: View {
     @EnvironmentObject private var store: AppStore        // si aggiorna se cambia il motore
     @AppStorage(MLXEngine.chiaveScelta) private var scelta = ""
@@ -18,6 +18,74 @@ struct ModelBanner: View {
             .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 12))
             .padding(.horizontal).padding(.top, 6)
         }
+        if store.engineKind == .mlx, EngineKind.available.contains(.mlx), BaseModel.importatoAMano == nil { ModelliBanner() }
+    }
+}
+
+/// Quelli che servono per fare i video e non ci sono ancora: un tocco, col peso scritto e l'avanzamento. Si puo' rimandare: restano in Impostazioni.
+private struct ModelliBanner: View {
+    @ObservedObject private var testo = BigModel.tutti[.q4b]!   // tutti contiene ogni ModelTier.grandi
+    @ObservedObject private var disegno = ScaricoPittore.shared
+    @ObservedObject private var centro = PerformanceCenter.shared
+    @AppStorage("modelliPiuTardi") private var dopo = false
+    @AppStorage(Livelli.chiaveScelta) private var scelta = ""
+
+    private var pesoTesto: Int64 { BigModel.totale(.q4b) }
+    /// Il 4B si offre solo se questo telefono lo regge e non hai scelto tu il 2B.
+    private var serveTesto: Bool {
+        guard testo.fase != .pronto, !BigModel.pronto(.q4b) else { return false }
+        if testo.attivo || testo.fatti > 0 { return true }
+        let liberi = Livelli.liberiOra + (Livelli.caricato.map(Livelli.pesiTesto) ?? 0)
+        return scelta != ModelTier.q2b.rawValue && Livelli.inPausa == nil && ModelloIncluso.attivo?.tipo != .specializzato
+            && Livelli.liberiOra > 0 && liberi >= BudgetMemoria.calcola(.q4b, regime: Livelli.regime, adattatore: 0).minimo
+    }
+    private var serveDisegno: Bool { disegno.fase != .pronto }
+    private var lavora: Bool { testo.attivo || disegno.attivo }
+
+    var body: some View {
+        let t = serveTesto && (!dopo || testo.attivo), d = serveDisegno && (!dopo || disegno.attivo)
+        if t || d {
+            VStack(alignment: .leading, spacing: 8) {
+                if t { RigaModello(nome: "L'AI che scrive i video", totale: pesoTesto, fatti: testo.fatti, fase: testo.fase, avvia: { testo.avvia(ancheCellulare: false) }, pausa: { testo.pausa() }) }
+                if d { RigaModello(nome: "L'AI che disegna gli oggetti", totale: PittoreModello.byteTotali, fatti: disegno.fatti, fase: disegno.fase, avvia: { disegno.avvia(ancheCellulare: false) }, pausa: { disegno.pausa() }) }
+                if !lavora { Button("Piu' tardi (li trovi in Impostazioni)") { dopo = true }.font(.caption).buttonStyle(.borderless).foregroundStyle(.secondary) }
+            }
+            .padding(10)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 12))
+            .padding(.horizontal).padding(.top, 6)
+        }
+    }
+}
+
+/// Un modello da scaricare in due righe: come si chiama, quanto pesa, a che punto e' e il tasto giusto.
+private struct RigaModello: View {
+    let nome: String, totale: Int64, fatti: Int64, fase: BaseModel.Fase
+    let avvia: () -> Void, pausa: () -> Void
+    private var quanto: String { "\(PittoreModello.gb(fatti)) di \(PittoreModello.gb(totale))" }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(nome).font(.subheadline.weight(.semibold))
+            switch fase {
+            case .pronto: Text("Pronta").font(.caption).foregroundStyle(.secondary)
+            case .manca, .pausa: tasto(fatti > 0 ? "Riprendi (\(quanto))" : "Scarica (\(PittoreModello.gb(totale)), col Wi-Fi)")
+            case .cerco, .controllo: HStack { ProgressView(); Text("Controllo…").font(.caption) }
+            case .scarico:
+                ProgressView(value: min(1, Double(fatti) / Double(max(1, totale))))
+                HStack {
+                    Text(quanto).font(.caption).foregroundStyle(.secondary)
+                    Spacer()
+                    Button("Pausa", action: pausa).font(.caption).buttonStyle(.borderless)
+                }
+            case .attesa(let m), .errore(let m):
+                Text(m).font(.caption).foregroundStyle(.orange)
+                tasto("Riprova (\(quanto))")
+            }
+        }
+    }
+    private func tasto(_ t: String) -> some View {
+        Button(action: avvia) { Label(t, systemImage: "arrow.down.circle") }.font(.callout).buttonStyle(.borderless)
     }
 }
 

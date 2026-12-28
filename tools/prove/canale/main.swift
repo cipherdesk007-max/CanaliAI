@@ -116,6 +116,11 @@ prova(u.contains("startDate=2026-09-") && u.contains("endDate=2026-12-25") && u.
 let R = RipresaCaricamento.self
 prova(R.punto(308, range: "bytes=0-8388607", corpo: Data()) == .da(8_388_608) && R.punto(308, range: nil, corpo: Data()) == .da(0), "308: dove era arrivato")
 prova(R.punto(201, range: nil, corpo: Data(#"{"id":"abc"}"#.utf8)) == .fatto("abc") && R.punto(404, range: nil, corpo: Data()) == .scaduta && R.punto(503, range: nil, corpo: Data()) == .riprova, "gia' finito, scaduto, da riprovare")
+do {      // aperta solo finche' Google la tiene: dopo non conta piu' come caricamento in corso (lo chiede la ripartenza da zero)
+    let id = UUID(), f = URL(fileURLWithPath: "/non/c-e.mp4"); R.segna(id, url: f, file: f, testi: "")
+    prova(R.aperto(id) && R.aperto(id, adesso: Date().addingTimeInterval(5 * 86_400)) && !R.aperto(id, adesso: Date().addingTimeInterval(7 * 86_400)) && !R.aperto(UUID()), "sessione aperta, vecchia, mai vista")
+    R.dimentica(id)
+}
 if CommandLine.arguments.count > 2 {     // contro il finto YouTube di finto_youtube.py
     let porta = CommandLine.arguments[2]; YouTubeExtra.base = "http://127.0.0.1:\(porta)"
     let file = FileManager.default.temporaryDirectory.appendingPathComponent("prova-carico-\(UUID().uuidString).mp4")
