@@ -1,1 +1,1 @@
-squalo,frigo,interessi,memoria,occhio,cometa
+interessi,memoria,occhio,piramide,cactus,castello,ape,cuore,squalo,cometa,bici,motore

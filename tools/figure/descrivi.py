@@ -17,8 +17,7 @@ def wiki(lingua, **q):
         except Exception as e: err = e; time.sleep(3 * (k + 1))
     print("WIKI", lingua, err, flush=True); return {}
 def voce(cosa):
-    """Il testo inglese della voce di Wikipedia che parla della cosa."""
-    p = (wiki("it", prop="langlinks|pageprops", lllang="en", titles=cosa[:1].upper() + cosa[1:]).get("pages") or [{}])[0]
-    en = (p.get("langlinks") or [{}])[0].get("title")
-    if not en or "disambiguation" in (p.get("pageprops") or {}): return "", ""
-    return en, ((wiki("en", prop="extracts", explaintext="1", titles=en).get("pages") or [{}])[0].get("extract") or "")
+    """Titolo inglese e testo italiano della voce di Wikipedia che parla della cosa."""
+    p = (wiki("it", prop="langlinks|pageprops|extracts", explaintext="1", lllang="en", titles=cosa[:1].upper() + cosa[1:]).get("pages") or [{}])[0]
+    if "disambiguation" in (p.get("pageprops") or {}): return "", ""
+    return (p.get("langlinks") or [{}])[0].get("title", ""), p.get("extract") or ""

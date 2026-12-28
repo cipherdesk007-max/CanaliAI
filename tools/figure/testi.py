@@ -4,20 +4,12 @@ from argomenti import *
 from descrivi import *
 import os
 quali = [a for a in VECCHI + PROVA]
-COL = r"\b(?:white|black|red|pink|yellow|orange|brown|grey|gray|blue|green|golden?|silver|cream|beige|purple|dark|pale|transparent|translucent|steel|iron|copper|alumini?um|brass|bronze|wood(?:en)?|stone|limestone|brick|glass|ceramic|rubber|plastic|granite|marble|ice|colou?r(?:ed)?)\b"
-FOR = r"\b(?:shaped?|consists?|composed|made (?:of|from|up)|contains?|layers?|located|between|behind|inside|surrounds?|tube|sphere|spherical|cylind\w+|cone|conical|round|flat|long|curved|chamber|walls?|outer|inner)\b"
-def fatti(testo, parti, tetto=700):
-    testo = re.split(r"\n==+ *(?:See also|References|History|Etymology|Notes)", testo)[0]
-    s = [x.strip() for x in re.split(r"(?<=[.!?])\s+|\n", re.sub(r"\([^()]*\)", "", testo)) if 30 < len(x) < 260 and not x.startswith("=")]
-    P = [p.lower()[:max(4, len(p) - 2)] for p in parti if len(p) > 2]
-    def v(x):
-        y = x.lower(); return 2 * sum(p in y for p in P) + min(2, len(re.findall(COL, y))) * 1.5 + min(2, len(re.findall(FOR, y))) - (1 if re.search(r"\d{4}", y) else 0)
-    k = sorted(range(len(s)), key=lambda i: (-v(s[i]), i)); out, n = [], 0
-    for i in k:
-        if not re.search(COL, s[i].lower()) or re.search(r'\d{4}', s[i]) or v(s[i]) < 2.5 or n + len(s[i]) > tetto: continue
-        out.append(i); n += len(s[i])
-        if len(out) >= 5: break
-    return [s[i] for i in sorted(out)]
+COL = r"\b(?:bianc\w+|ner[oaie]|ross[oaie]|rosat\w+|gial\w+|aranci\w+|marron\w*|brun\w+|grig\w+|blu|azzurr\w+|verd[ei]|dorat\w+|argentat\w+|traspar\w+|acciaio|ferro|rame|allumini\w+|ottone|bronzo|legno|pietra|calcare|mattoni|vetro|ceramica|gomma|plastica|granito|marmo)\b"
+def fatti(testo, cosa):
+    """Le frasi della fonte che dicono di che colore o materiale e' proprio questa cosa: al massimo due."""
+    r = cosa.lower().split()[0][:-1]
+    s = [x.strip() for x in re.split(r"(?<=[.!?])\s+|\n", re.sub(r"\([^()]*\)", "", testo)) if 30 < len(x) < 220]
+    return [x for x in s if r in x.lower()[:70] and re.search(COL, x.lower()) and not re.search(r"\d{3}", x)][:2]
 SI = "Rispondi solo SI o NO."
 def GF(cosa): return f"Si puo' fotografare: {cosa}?"
 GA = ("Scegli una voce della lista. Rispondi solo col suo numero.", "Che cos'e': {}?\n1. un oggetto, un animale, una pianta, un cibo, un edificio o un'altra cosa che si puo' fotografare\n2. una persona famosa\n3. una marca o un prodotto di una marca precisa\n4. un personaggio inventato (film, fumetti, giochi)\n5. un'idea, un sentimento o un fenomeno che non si puo' toccare")
@@ -25,7 +17,7 @@ S0 = "You find simple objects that explain ideas. Answer only with the requested
 def PO(cosa, dom, voce): return f"""A video explains: "{dom}"
 The narrator says: "{voce}"
 "{cosa}" is an idea, it has no shape. Which one real thing, easy to recognize, shows what this sentence says: an everyday object or a part of the body? If the narrator names something you can touch, choose that or a thing made of it.
-Write one line: English name of the object | its Italian name"""
+Write one line: English name of the object as it looks in this sentence, 2 to 5 words | its Italian name"""
 S1 = "Prepari le figure di un video che spiega. Rispondi solo con le righe chieste."
 def P1(ogg, dom, voce): return f"""Un video spiega: "{dom}"
 Mentre si vede la figura, la voce dice: "{voce}"
@@ -78,10 +70,10 @@ def catena(a, w="", en="", seme=7):
     g = [chiedi(GA[0], GA[1].format(cosa), 4, 0.1, seme)[:1], chiedi(SI, GF(cosa), 3, 0, seme)]; R["genere"] = g; ogg = cosa
     if g[0] == "5" and g[1].upper().startswith("NO") and chiedi("Answer only YES or NO.", f'Is "{en or cosa}" ({cosa}) a physical thing you can see and touch?', 3, 0, seme).upper().startswith("NO"):
         t = chiedi(S0, PO(cosa, dom, vo), 24, 0.1, seme); R["idea"] = t; c = [x.strip(' ".*').lower() for x in t.split("\n")[0].split("|")]
-        if len(c) > 1: ogg, en = c[-1], c[0]
+        if len(c) > 1: ogg, en = c[-1], re.sub(r'^(?:an?|the) ', '', c[0])
     raw1 = chiedi(S1, P1(ogg, dom, vo), 130, 0.2, seme); v = righe(raw1); parti = []; it = re.split(r"[,;]", v.get("PARTI", "")); ing = re.split(r"[,;]", v.get("PARTI IN INGLESE", ""))
-    f = [x for x in fatti(w, []) if re.sub(r"\W", "", en.lower().split(" ")[-1])[:-1] in x.lower()[:70]][:2] if w and ogg == cosa else []
-    n = righe(chiedi(S3, PN(ogg, dom, vo, f, en), 50, 0.1, seme)); nome = n.get("NAME", en or "?").strip(' ".').lower()
+    f = fatti(w, cosa) if w and ogg == cosa else []
+    n = righe(chiedi(S3, PN(ogg, dom, vo, f, en), 50, 0.1, seme)); nome = en if "idea" in R and ogg != cosa else n.get("NAME", en or "?").strip(' ".').lower()
     for i, p in enumerate(ing):
         p = re.sub(r"\(.*", "", p).strip(" .*").lower()
         if len(p) > 2 and p != nome and p not in [x[0] for x in parti]: parti.append((p, it[i].strip(" .*").lower() if i < len(it) else ""))
