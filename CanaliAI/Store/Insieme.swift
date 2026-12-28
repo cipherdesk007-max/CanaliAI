@@ -138,6 +138,7 @@ final class Insieme: ObservableObject {
         var chiave: String
         var durate: [Double], parlato: [Double], parole: [[Double]?], rms: [Float], basso: [Float], battiti: [Double], effetti: [SFXCue]
         var firma: String?, rapporto: MasterReport?, segnate: Int, totali: Int
+        var riserva: String?
     }
     private func cartellaVoce(_ id: UUID) -> URL { casa.appendingPathComponent("voci/\(id.uuidString)", isDirectory: true) }
 
@@ -149,19 +150,20 @@ final class Insieme: ObservableObject {
         e.outputFormatting = [.sortedKeys]
         let chiave = Self.sha((try? e.encode(a)) ?? Data()) + (ask.voiceId) + AppVersione.testo
         let dir = cartellaVoce(id), nota = dir.appendingPathComponent("voce.json"), suono = dir.appendingPathComponent("voce.caf"), fm = FileManager.default
-        if let d = try? Data(contentsOf: nota), let v = try? JSONDecoder().decode(Voce.self, from: d), v.chiave == chiave, fm.fileExists(atPath: suono.path) {
+        if let d = try? Data(contentsOf: nota), let v = try? JSONDecoder().decode(Voce.self, from: d), v.chiave == chiave, fm.fileExists(atPath: suono.path),
+           // quella di riserva si tiene solo per finire gli atti gia' cominciati: cambiarla li butterebbe
+           v.riserva == nil || lavori.d.video(id.uuidString)?.atti.contains(where: { $0.stato != .libero }) == true {
             try? fm.removeItem(at: url)
             try fm.copyItem(at: suono, to: url)
             return Narration(url: url, shotDurations: v.durate, speechDurations: v.parlato, wordTimes: v.parole, rms: v.rms, musicLow: v.basso, beats: v.battiti, cues: v.effetti,
-                             signature: v.firma, report: v.rapporto, markedWords: v.segnate, totalWords: v.totali)
+                             signature: v.firma, riserva: v.riserva, report: v.rapporto, markedWords: v.segnate, totalWords: v.totali)
         }
         let n = try await fai()
         try? fm.removeItem(at: dir)
-        if n.riserva != nil { return n }      // la voce di riserva finisce questo video, ma non si tiene da parte
         try fm.createDirectory(at: dir, withIntermediateDirectories: true)
         try fm.copyItem(at: n.url, to: suono)
         let v = Voce(chiave: chiave, durate: n.shotDurations, parlato: n.speechDurations, parole: n.wordTimes, rms: n.rms, basso: n.musicLow, battiti: n.beats, effetti: n.cues,
-                     firma: n.signature, rapporto: n.report, segnate: n.markedWords, totali: n.totalWords)
+                     firma: n.signature, rapporto: n.report, segnate: n.markedWords, totali: n.totalWords, riserva: n.riserva)
         try JSONEncoder().encode(v).write(to: nota, options: .atomic)
         return n
     }

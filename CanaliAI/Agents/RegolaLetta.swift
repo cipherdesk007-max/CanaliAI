@@ -244,6 +244,29 @@ struct RegolaLetta: Hashable {
             t = ScriptParser.foldSame(String(orig))
             return g
         }
+        /// "alle 12:30, alle 17 e alle 21", un'ora alla volta. Con una ricerca sola che finiva in "(?! minuti)" il sistema di iPhone e Mac non trovava l'ora in fondo alla frase.
+        func prendiOre() -> [String]? {
+            guard let prima = Regex_.di(#"[^.;~\d]{0,30}\b(?:alle|all'|per le|le|orari?o?(?: d(?:i|ei) (?:uscita|pubblicazione|video))?\s*:?)\s*(?:ore )?(\d{1,2}(?:[:.]\d{2})?)"#),
+                  let altra = Regex_.di(#"(?:\s*(?:,|/|-|\be\b|\bo\b)\s*(?:e )?(?:alle |le |all')?|\s+(?:alle |le )?)(\d{1,2}(?:[:.]\d{2})?)"#) else { return nil }
+            func buona(_ x: NSTextCheckingResult) -> Bool {      // "alle 120", "le 3 volte", "le 10 minuti" non sono ore
+                guard let r = Range(x.range, in: t) else { return false }
+                let poi = t[r.upperBound...]
+                if let k = poi.first, k.isLetter || k.isNumber || k == "_" { return false }
+                return ![" second", " minut", " video", " short", " volt"].contains { poi.hasPrefix($0) }
+            }
+            func ora(_ x: NSTextCheckingResult) -> String { Range(x.range(at: 1), in: t).map { String(t[$0]) } ?? "" }
+            for uno in prima.matches(in: t, range: NSRange(t.startIndex..., in: t)) where buona(uno) {
+                var ore = [ora(uno)], fine = NSMaxRange(uno.range)
+                let lunga = NSRange(t.startIndex..., in: t).length
+                while let x = altra.firstMatch(in: t, options: [.anchored, .withTransparentBounds], range: NSRange(location: fine, length: lunga - fine)), buona(x) { ore.append(ora(x)); fine = NSMaxRange(x.range) }
+                guard let tutto = Range(NSRange(location: uno.range.location, length: fine - uno.range.location), in: t) else { return nil }
+                let a = t.distance(from: t.startIndex, to: tutto.lowerBound), b = t.distance(from: t.startIndex, to: tutto.upperBound)
+                orig.replaceSubrange(a..<b, with: [" ", "~", " "])
+                t = ScriptParser.foldSame(String(orig))
+                return ore
+            }
+            return nil
+        }
         func c(_ m: String) -> Bool { Regex_.di(m)?.firstMatch(in: t, range: NSRange(t.startIndex..., in: t)) != nil }
         func pulita(_ s: String) -> String { s.trimmingCharacters(in: CharacterSet(charactersIn: " \"\t:.,;")) }
         func citate(_ s: String) -> [String] { s.components(separatedBy: "\"").enumerated().filter { $0.offset % 2 == 1 }.map { pulita($0.element) }.filter { !$0.isEmpty } }
@@ -296,7 +319,9 @@ struct RegolaLetta: Hashable {
         while let g = prendi(#"\b(?:di'|di|dici|dire|metti|mettere|inserisci|includi|usa|ripeti|scrivi|con la frase)\b[^"~.;]{0,40}"([^"]{2,300})""#) { r.controlli.append(.frase(pulita(g[1]), .dentro)) }
         if let g = prendi(#"\b(?:finisci|chiudi|termina|concludi|finire|chiudere)\w* "# + sempre + #"(?:con la frase|con le parole|dicendo|con)\s*:\s*(.{3,200}?)\s*$"#) ?? prendi(#"\b(?:finisci|chiudi|termina|concludi|finire|chiudere)\w* "# + sempre + #"(?:con la frase|con le parole|dicendo(?: che)?):?\s+([^:"~]{3,200}?)\s*$"#) { r.controlli.append(.frase(maiuscola(pulita(g[1])), .fine)) }
         if let g = prendi(#"\b(?:inizia|comincia|apri|iniziare)\w* "# + sempre + #"(?:con la frase|con le parole|dicendo|con)\s*:\s*(.{3,200}?)\s*$"#) ?? prendi(#"\b(?:inizia|comincia|apri|iniziare)\w* "# + sempre + #"(?:con la frase|con le parole|dicendo):?\s+([^:"~]{3,200}?)\s*$"#) { r.controlli.append(.frase(maiuscola(pulita(g[1])), .inizio)) }
-        if prendi(#"\b(?:finisc|chiud|termin|conclud|finire|alla fine|l'ultima frase)\w*(?:(?!rispo)[^.;,~"]){0,35}\b(?:con )?(?:una |fai una )?domanda\b"#) != nil { r.controlli.append(.domanda(.fine)) }
+        // "non chiudere mai con una domanda" e' il contrario: la segue chi scrive, e l'app non ne aggiunge
+        if c(#"\b(?:non|mai|niente|senza|evita\w*|basta)\b[^.;,~"]{0,25}\b(?:finire|finir|finisc\w*|chiud\w*|termin\w*|conclud\w*|domand\w* (?:alla fine|in fondo|finale))\b[^.;,~"]{0,25}"#), c(#"\bdomand"#) { r.anchAI = true }
+        else if prendi(#"\b(?:finisc|chiud|termin|conclud|finire|alla fine|l'ultima frase)\w*(?:(?!rispo)[^.;,~"]){0,35}\b(?:con )?(?:una |fai una )?domanda\b"#) != nil { r.controlli.append(.domanda(.fine)) }
         if prendi(#"\b(?:inizi|cominc|apr|la prima frase|il gancio)\w*[^.;,~"]{0,35}\b(?:con )?una domanda\b"#) != nil { r.controlli.append(.domanda(.inizio)) }
 
         // aspetto e musica (prima dei divieti di parole: "non usare la musica" non e' una parola vietata)
@@ -378,8 +403,8 @@ struct RegolaLetta: Hashable {
             if let g = prendi(#"[^.;~\d]{0,30}\b(?:tra|fra|dalle|tra le|fra le)\s+(?:le )?"# + ora + #"\s+(?:e|alle|a|e le)\s+(?:le )?"# + ora), let a = valida(g[1]), let b = valida(g[2]), a != b { ore = a < b ? Set(a..<b) : Set(a...23).union(0..<b) }
             else if let g = prendi(#"[^.;~\d]{0,30}\b(?:dopo le|dalle|oltre le)\s+"# + ora + #"(?: in poi)?"#), let a = valida(g[1]) { ore = Set(a...23) }
             else if let g = prendi(#"[^.;~\d]{0,30}\b(?:prima delle|entro le)\s+"# + ora), let a = valida(g[1]), a > 0 { ore = Set(0..<a) }
-            else if let g = prendi(#"[^.;~\d]{0,30}\b(?:alle|all'|per le|le|orari?o?(?: d(?:i|ei) (?:uscita|pubblicazione|video))?\s*:?)\s*(?:ore )?(\d{1,2}(?:[:.]\d{2})?(?:(?:\s*(?:,|/|-|\be\b|\bo\b)\s*(?:e )?(?:alle |le |all')?|\s+(?:alle |le )?)\d{1,2}(?:[:.]\d{2})?)*)\b(?! (?:second|minut|video|short|volt))"#) {
-                let l = g[1].components(separatedBy: CharacterSet(charactersIn: "0123456789:.").inverted).compactMap { x -> Int? in
+            else if let g = prendiOre() {
+                let l = g.compactMap { x -> Int? in
                     let p = x.components(separatedBy: CharacterSet(charactersIn: ":.")).filter { !$0.isEmpty }
                     guard let h = p.first.flatMap(valida), let m = p.count > 1 ? Int(p[1]) : 0, (0..<60).contains(m) else { return nil }
                     return h * 60 + m
