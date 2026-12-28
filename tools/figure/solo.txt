@@ -1,1 +1,1 @@
-ape,camaleonte,colosseo,saturno,lavatrice,frigo,razzo,piramide,acquedotto,mongolfiera,trabucco,pane
+saturno,frigo,lavatrice,ape,acquedotto,razzo,rene,iceberg,trabucco

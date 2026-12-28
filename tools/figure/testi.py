@@ -88,14 +88,15 @@ def catena(a, w="", en="", seme=7):
     if "idea" in R and ogg != cosa:
         P = [(p.strip(" .*").lower(), "", "", "", "", "") for p in re.split(r"[,;\n]", chiedi(S3, PR(en), 24, 0.1, seme)) if p.strip(" .*")][:3]
         R.update(ogg=ogg, nome=en, fuori="", vista="FUORI", parti=P, via=[], fatti=[], forma=chiedi(S3, PF(en), 20, 0.1, seme).split("\n")[0].strip(" .").lower()); R["frase"] = frase(R); return R
-    raw1 = chiedi(S1, P1(ogg, dom, vo), 130, 0.2, seme); v = righe(raw1); parti = []; it = re.split(r"[,;]", v.get("PARTI", "")); ing = re.split(r"[,;]", v.get("PARTI IN INGLESE", ""))
+    raw1 = chiedi(S1, P1(ogg, dom, vo), 130, 0, seme); v = righe(raw1); parti = []; it = re.split(r"[,;]", v.get("PARTI", "")); ing = re.split(r"[,;]", v.get("PARTI IN INGLESE", ""))
     f = fatti(w, cosa) if w and ogg == cosa else []
-    n = righe(chiedi(S3, PN(ogg, dom, vo, f, en), 50, 0.1, seme)); nome = en if "idea" in R and ogg != cosa else n.get("NAME", en or "?").strip(' ".').lower()
+    n = righe(chiedi(S3, PN(ogg, dom, vo, f, en), 50, 0, seme)); nome = en if "idea" in R and ogg != cosa else n.get("NAME", en or "?").strip(' ".').lower()
+    if en and nome.startswith(en.lower() + "'s "): nome = en.lower()   # "saturn's rings": la cosa e' Saturno, gli anelli sono un pezzo
     for i, p in enumerate(ing):
         p = re.sub(r"\(.*", "", p).strip(" .*").lower()
         if len(p) > 2 and p != nome and p not in [x[0] for x in parti]: parti.append((p, it[i].strip(" .*").lower() if i < len(it) else ""))
     parti = parti[:3]; R.update(ogg=ogg, capire=v.get("CAPIRE"), nome=nome, fuori=n.get("COLOUR", "").strip(" ."), fatti=f)
-    raw = chiedi(S3, P3(nome, dom, [p[0] for p in parti], [], ""), 130, 0.2, seme) if parti else ""; u = colori(raw)
+    raw = chiedi(S3, P3(nome, dom, [p[0] for p in parti], [], ""), 130, 0, seme) if parti else ""; u = colori(raw)
     def leggi(parti, u):
         P = []; via = []
         for i, (p, ita) in enumerate(parti):
@@ -106,7 +107,7 @@ def catena(a, w="", en="", seme=7):
         return P, via
     P, via = leggi(parti, u) if parti else ([], [])
     if not P:   # nessuno dei pezzi chiesti si puo' disegnare: li sceglie lui, sapendo che cosa si deve capire
-        u = colori(chiedi(S3, P3(nome, dom, [], [], v.get("CAPIRE", "")), 130, 0.2, seme)); P, v2 = leggi([(u[k][0], "") for k in sorted(u) if len(u[k]) > 2 and u[k][0] != nome][:3], {n + 1: u[k] for n, k in enumerate([k for k in sorted(u) if len(u[k]) > 2 and u[k][0] != nome])}); via += v2
+        u = colori(chiedi(S3, P3(nome, dom, [], [], v.get("CAPIRE", "")), 130, 0, seme)); P, v2 = leggi([(u[k][0], "") for k in sorted(u) if len(u[k]) > 2 and u[k][0] != nome][:3], {n + 1: u[k] for n, k in enumerate([k for k in sorted(u) if len(u[k]) > 2 and u[k][0] != nome])}); via += v2
     d = sum(p[4].startswith("INSIDE") for p in P); chiaro = re.search(r"\b(?:clear|transparent)\b", R["fuori"].lower())
     b = sum(p[5].startswith("YES") for p in P); R["vista"] = "DIETRO" if b and not any(p[4].startswith("OUTSIDE") and not p[5].startswith("YES") for p in P) and sum(p[4].startswith("INSIDE") and not p[5].startswith("YES") for p in P) < 2 else "DENTRO" if not chiaro and (d * 2 > len(P) or d >= 2 or d and re.search(r"\b(?:all.interno)\b", vo.lower())) else "FUORI"
     P = [p for p in P if p[5].startswith("YES") or not p[4].startswith("INSIDE")] if R["vista"] == "DIETRO" else [p for p in P if not p[4].startswith("INSIDE") or chiaro] or P if R["vista"] == "FUORI" else P
