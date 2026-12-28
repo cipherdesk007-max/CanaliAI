@@ -24,16 +24,21 @@ struct Foto: Codable { var id: String, n: Int, file: String, titolo: String, aut
         guard let s = v.titoli.lazy.compactMap({ per[$0] }).first else { print("SENZA VOCE", v.id); continue }
         print("VOCE", v.id, s.nome, "|", s.inglese, "|", s.elemento, "|", s.descrizione)
         var c: [Candidata] = []
-        for q in FotoRiferimento.openverse(s, nome: v.nome, dentro: v.dentro) {
-            guard let r = await rete.prendi(q) else { print("  Openverse non risponde"); continue }
-            let l = Archivi.leggiOpenverse(r, fonti: FotoRiferimento.fonti); c += l
-            let tot = (try? JSONSerialization.jsonObject(with: r) as? [String: Any])?["result_count"] ?? "?"
-            print("  Openverse", l.count, "su", tot, q.absoluteString.prefix(80)); for x in l.prefix(12) { print("     ", x.credito.titolo.prefix(60), "|", x.credito.archivio, FotoRiferimento.voto(x, s, nome: v.nome, dentro: v.dentro, pezzi: v.pezzi) ?? -9) }
-        }
-        for q in FotoRiferimento.domande(s, nome: v.nome, dentro: v.dentro, pezzi: v.pezzi) where FotoRiferimento.ordina(c, s, nome: v.nome, dentro: v.dentro, pezzi: v.pezzi).count < 4 {
-            guard let r = await rete.prendi(q.url) else { print("  non risponde", q.url.absoluteString.prefix(300)); continue }
-            let l = Archivi.leggiCommons(r, ritrae: q.ritrae); c += l
-            print("  trovate", l.count, URLComponents(url: q.url, resolvingAgainstBaseURL: false)!.queryItems!.first { $0.name == "gsrsearch" }!.value!.prefix(60))
+        func fila() -> Int { FotoRiferimento.ordina(c, s, nome: v.nome, dentro: v.dentro, pezzi: v.pezzi).count }
+        guard let k = await rete.prendi(FotoRiferimento.categoria(s)).flatMap(FotoRiferimento.leggiCategoria) else { print("  senza categoria"); continue }
+        let sotto = await rete.prendi(FotoRiferimento.sotto(k)).map { FotoRiferimento.leggiSotto($0, dentro: v.dentro, pezzi: v.pezzi) } ?? []
+        let capo = k.split(separator: " ").last.map(String.init) ?? k
+        print("  categoria", k, "| sotto", sotto)
+        for n in Array(sotto.prefix(3)) + (v.dentro ? ["Cutaway \(capo.lowercased())"] : []) + [k] where fila() < 6 {
+            var da: String?
+            for g in 0..<(n == k ? 4 : 2) where g == 0 || da != nil {
+                guard let r = await rete.prendi(FotoRiferimento.foto(di: n, da: da)) else { print("  non risponde", n); break }
+                da = FotoRiferimento.seguito(r)
+                // una foto di "motori spaccati" e' gia' uno spaccato: lo dice la categoria
+                var l = Archivi.leggiCommons(r, ritrae: true); for i in l.indices { l[i].ordine = c.count + i; if n != k { l[i].parole += " | " + n.lowercased() } }
+                c += l; print("  \(n): usabili", l.count, "libere", l.filter { !$0.licenza.obbligo }.count, "in fila", fila())
+                for x in l where !x.licenza.obbligo { print("     ", x.credito.titolo.prefix(70), FotoRiferimento.voto(x, s, nome: v.nome, dentro: v.dentro, pezzi: v.pezzi) ?? -9) }
+            }
         }
         let o = FotoRiferimento.ordina(c, s, nome: v.nome, dentro: v.dentro, pezzi: v.pezzi)
         for (n, x) in o.prefix(6).enumerated() {

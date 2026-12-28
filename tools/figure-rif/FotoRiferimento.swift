@@ -22,16 +22,32 @@ enum FotoRiferimento {
         return q.map { (url($0), false) } + (dentro ? [] : [(url("haswbstatement:P180=\(s.elemento)"), true)])
     }
 
-    /// La stessa domanda a Openverse, che di Commons e dei musei tiene un elenco suo: risponde anche quando la ricerca di Commons e' troppo occupata (di giorno succede spesso).
-    static let fonti = "wikimedia," + Archivi.fontiOpenverse
-    static func openverse(_ s: Soggetto, nome: String, dentro: Bool) -> [URL] {
-        let n = nome.lowercased(), capo = n.split(separator: " ").last.map(String.init) ?? n
-        return (dentro ? ["\(capo) cutaway", "\(n) cross section"] : [n]).map { q in
-            var u = URLComponents(url: Archivi.openverse(s), resolvingAgainstBaseURL: false)!
-            u.queryItems = u.queryItems!.map { x in ["q": q, "license": "cc0,pdm", "source": fonti][x.name].map { URLQueryItem(name: x.name, value: $0) } ?? x }
-            return u.url!
-        }
+    // MARK: le categorie di Commons: sono messe a mano da chi conosce la cosa, e si leggono anche quando la ricerca e' troppo occupata
+    private static func chiedi(_ base: String, _ q: [(String, String)]) -> URL {
+        var u = URLComponents(string: base)!
+        u.queryItems = ([("format", "json"), ("formatversion", "2")] + q).map { URLQueryItem(name: $0.0, value: $0.1) }
+        u.percentEncodedQuery = u.percentEncodedQuery?.replacingOccurrences(of: "+", with: "%2B")
+        return u.url!
     }
+    private static func dati(_ d: Data) -> [String: Any] { (try? JSONSerialization.jsonObject(with: d)) as? [String: Any] ?? [:] }
+    /// Da Wikidata: la categoria che raccoglie le foto della cosa.
+    static func categoria(_ s: Soggetto) -> URL { chiedi("https://www.wikidata.org/w/api.php", [("action", "wbgetclaims"), ("entity", s.elemento), ("property", "P373")]) }
+    static func leggiCategoria(_ d: Data) -> String? {
+        let c = (dati(d)["claims"] as? [String: Any])?["P373"] as? [[String: Any]]
+        return ((c?.first?["mainsnak"] as? [String: Any])?["datavalue"] as? [String: Any])?["value"] as? String
+    }
+    static func sotto(_ c: String) -> URL { chiedi("https://commons.wikimedia.org/w/api.php", [("action", "query"), ("list", "categorymembers"), ("cmtype", "subcat"), ("cmlimit", "500"), ("cmtitle", "Category:" + c)]) }
+    /// Le sottocategorie dove la cosa si vede come serve: aperta, oppure coi pezzi di cui si parla.
+    static func leggiSotto(_ d: Data, dentro: Bool, pezzi: [String]) -> [String] {
+        let t = ((dati(d)["query"] as? [String: Any])?["categorymembers"] as? [[String: Any]] ?? []).compactMap { ($0["title"] as? String).map { String($0.dropFirst(9)) } }
+        let p = pezzi.compactMap { Storpia.parole($0).last }.filter { $0.count > 3 }
+        return t.filter { n in dentro ? c(n, aperto) || c(n, #"\b(?:interiors?|sections?|anatomy)\b"#) : Storpia.parole(n).contains { w in p.contains { w.hasPrefix($0.prefix(6)) } } }
+    }
+    static func foto(di c: String, da: String? = nil) -> URL {
+        chiedi("https://commons.wikimedia.org/w/api.php", [("action", "query"), ("generator", "categorymembers"), ("gcmtype", "file"), ("gcmlimit", "50"), ("gcmtitle", "Category:" + c), ("prop", "imageinfo"), ("iiprop", "url|size|mime|extmetadata"), ("iiurlwidth", "1280"),
+            ("iiextmetadatafilter", "LicenseShortName|LicenseUrl|Artist|ImageDescription|Restrictions|Categories|ObjectName|Attribution")] + (da.map { [("gcmcontinue", $0)] } ?? []))
+    }
+    static func seguito(_ d: Data) -> String? { (dati(d)["continue"] as? [String: Any])?["gcmcontinue"] as? String }
 
     static func voto(_ x: Candidata, _ s: Soggetto, nome: String, dentro: Bool, pezzi: [String]) -> Double? {
         let t = x.parole, titolo = String(t.split(separator: "|").first ?? ""), chi = "\(s.inglese) \(s.nome) \(nome)"

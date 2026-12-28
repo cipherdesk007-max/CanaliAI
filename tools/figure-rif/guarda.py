@@ -14,6 +14,7 @@ def chiedi(img, t, n):
     return json.load(urllib.request.urlopen(q, timeout=300))["choices"][0]["message"]["content"].strip()
 scelte = {}
 for f in F:
+    if sum(x["vista"] and x["ok"] for x in scelte.get(f["id"], [])) >= 3: continue
     s = S[f["id"]]; i = mini(f["file"], 640); n = s["nome"]
     try:
         cieca = chiedi(i, "What is shown in this image? Answer only with the English name of the thing, one or two words.", 12)
