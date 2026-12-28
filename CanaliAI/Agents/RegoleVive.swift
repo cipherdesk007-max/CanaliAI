@@ -87,10 +87,12 @@ struct RegoleVive {
     func chiusure(seme: Int, dopo r: Indicazioni? = nil) -> [String] {
         guard r?.fine == nil else { return [] }
         let c = voci.flatMap(\.letta.controlli), voi = primo { x -> Bool? in x == .voi ? true : x == .tu ? false : nil }?.0 == true
-        let commenti = voci.contains { $0.letta.controlli.contains(.domanda(.fine)) && ScriptParser.fold($0.testo).contains("comment") }
+        let ora = (r?.chiusure ?? []).reduce(into: Set<RichiestaDetta.Chiusura>()) { $0.formUnion(RichiestaDetta.chiusure($1)) }     // chieste solo per questo video
+        let commenti = ora.contains(.commenti) || voci.contains { $0.letta.controlli.contains(.domanda(.fine)) && ScriptParser.fold($0.testo).contains("comment") }
         let d = commenti ? (voi ? ["Voi che ne pensate? Lo scrivete nei commenti?"] : ["Tu che ne pensi? Lo scrivi nei commenti?"])
             : voi ? ["E voi, lo sapevate?", "Voi ci avevate mai pensato?", "E voi, l'avevate mai notato?"] : ["E tu, lo sapevi?", "Tu ci avevi mai pensato?", "E tu, l'avevi mai notato?"]
-        return (c.contains(.domanda(.fine)) ? [d[abs(seme % d.count)]] : []) + (c.contains(.invito) ? [voi ? "Vi iscrivete al canale?" : "Ti iscrivi al canale?"] : [])
+        return (c.contains(.domanda(.fine)) || commenti || ora.contains(.domanda) ? [d[abs(seme % d.count)]] : [])
+            + (ora.contains(.like) ? [voi ? "Ci lasciate un mi piace?" : "Ci lasci un mi piace?"] : []) + (c.contains(.invito) || ora.contains(.iscriviti) ? [voi ? "Vi iscrivete al canale?" : "Ti iscrivi al canale?"] : [])
     }
     /// "Parla lentamente": quanto va svelta la voce. nil = normale.
     var passo: Double? { primo { if case .passo(let x) = $0 { return x }; return nil }?.0 }

@@ -9,7 +9,8 @@ extension Indicazioni {
     /// Una parola come "evita" o "tono" e' una richiesta solo dove si puo' dare un ordine: all'inizio, dopo la punteggiatura, dopo "e/ma/con".
     /// Dentro "su come si evita la carie" e' l'argomento, e resta li'.
     static func leggi(_ messaggio: String) -> (Indicazioni, resto: String) {
-        var i = Indicazioni(), t = messaggio.replacingOccurrences(of: "\u{2019}", with: "'"), libere: [String] = [], t0 = t
+        let u = RichiestaDetta.senzaUscita(messaggio.replacingOccurrences(of: "\u{2019}", with: "'"))
+        var i = Indicazioni(uscita: u.quando), t = u.resto, libere: [String] = [], t0 = t
         /// `salvo`: quello che si riconosce ma non e' una frase da dire ("chiudi con una domanda"): resta dov'e', e' una richiesta per chi scrive.
         func prendi(_ modello: String, tieni: Int? = nil, salvo: ([String]) -> Bool = { _ in false }) -> [String]? {
             guard let re = try? NSRegularExpression(pattern: modello, options: [.caseInsensitive]),
@@ -75,7 +76,7 @@ extension Indicazioni {
         t = d.ordine; libere = d.richieste + libere.compactMap(RichiestaDetta.ripulita)
         while let g = prendi((frase ? "[,;]\\s*(?:(?:e|ma|poi)\\s+)?" : "(?:[,;]\\s*(?:(?:e|ma|poi)\\s+)?|\\s+(?:e|ma)\\s+|\\s+(?=con (?:la |una )?(?:voce|musica|copertina)))") + "((?:non|niente|senza|metti|mettici|usa|chiudi|finisci|inizia|parla|evita|voce|musica|con (?:la |una |un |il )?(?:voce|musica|frase|titolo|copertina)|piu'|meno|fallo|falla|deve|voglio)\\b[^,;]{2,120})$") { libere.insert(pulita(g[1]), at: 0) }
         // quello che chi scrive non puo' fare (musica, voce, copertina, pubblicare) si dice; il resto gli arriva con le tue parole
-        for r in libere { if Self.nonDiChiScrive(r) { i.nonCapite = (i.nonCapite ?? []) + [t0.range(of: r, options: .caseInsensitive).map { String(t0[$0]) } ?? r] } else if i.richieste?.contains(r) != true { i.richieste = Array(((i.richieste ?? []) + [r]).prefix(8)) } }
+        for r in libere { if Self.nonDiChiScrive(r) { i.nonCapite = (i.nonCapite ?? []) + [t0.range(of: r, options: .caseInsensitive).map { String(t0[$0]) } ?? r] } else if !RichiestaDetta.chiusure(r).isEmpty { i.chiusure = (i.chiusure ?? []) + [r] } else if i.richieste?.contains(r) != true { i.richieste = Array(((i.richieste ?? []) + [r]).prefix(8)) } }
         i.circa = i.circa ?? (i.richieste ?? []).lazy.compactMap(Self.quantoLargo).first
         t = ScriptParser.replace(#"\s+"#, in: t, with: " ")
         t = ScriptParser.replace(#"\s+([:,.;])"#, in: t, with: "$1")
@@ -83,7 +84,7 @@ extension Indicazioni {
         // argomento rimasto vuoto ("cosa", "come si"): erano parole sue, la frase resta intera
         let tutto = argomento(messaggio)
         i.argomento = argomento(t) ?? d.argomento.map { senzaOrdini($0) }
-        if let a = tutto, !ScriptParser.content(a).isEmpty, ScriptParser.content(i.argomento ?? "").isEmpty { return (Indicazioni(argomento: a), messaggio) }
+        if let a = tutto, !ScriptParser.content(a).isEmpty, ScriptParser.content(i.argomento ?? "").isEmpty { return (Indicazioni(argomento: a, uscita: u.quando), messaggio) }
         return (i, t)
     }
     private static func nonDiChiScrive(_ r: String) -> Bool {
@@ -168,8 +169,9 @@ extension Indicazioni {
 
     /// Le richieste capite, da ridire a chi le ha fatte.
     var aParole: String {
-        [secondi.map { "circa \($0) secondi" }, tono.map { "tono \($0)" }, obbligatorie.isEmpty ? nil : "con " + obbligatorie.map { "\"\($0)\"" }.joined(separator: " e "),
-         (evita ?? []).isEmpty ? nil : "senza nominare: " + evita!.joined(separator: ", "), (richieste ?? []).isEmpty ? nil : richieste!.joined(separator: ". ")].compactMap { $0 }.joined(separator: "; ")
+        let come: [String] = (richieste ?? []) + (chiusure ?? [])
+        return [secondi.map { "circa \($0) secondi" }, tono.map { "tono \($0)" }, obbligatorie.isEmpty ? nil : "con " + obbligatorie.map { "\"\($0)\"" }.joined(separator: " e "),
+         (evita ?? []).isEmpty ? nil : "senza nominare: " + evita!.joined(separator: ", "), come.isEmpty ? nil : come.joined(separator: ". ")].compactMap { $0 }.joined(separator: "; ")
     }
 
     /// Il pezzo da aggiungere alla domanda per lo Sceneggiatore.
@@ -183,6 +185,9 @@ extension Indicazioni {
         return (r.isEmpty ? "" : "\n\nRICHIESTE DEL PROPRIETARIO (da rispettare alla lettera):\n" + r.joined(separator: "\n"))
             + (come.isEmpty ? "" : "\n\nCOME LO VUOLE IL PROPRIETARIO (dice come raccontare: i fatti restano solo quelli delle fonti, e queste righe non si leggono ad alta voce):\n" + come.joined(separator: "\n"))
     }
+
+    /// Per la strada di prima, dove le chiusure non le mette l'app: le scrive lo Sceneggiatore.
+    var conChiusure: String { var x = self; x.richieste = (richieste ?? []) + (chiusure ?? []); return x.perIlModello }
 
     static let parolePerSecondo = 2.5
     static func stima(_ s: [Shot]) -> Double { s.reduce(0) { $0 + max(RuleBook.minShot, Double(ScriptParser.spoken($1.narration).count) / parolePerSecondo + 0.4) } }

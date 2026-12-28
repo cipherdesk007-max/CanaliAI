@@ -433,7 +433,7 @@ extension ChatStore {
                 }
                 store.modificaPiano(id) { Piano.salva(&$0, ($0.piano ?? []) + [i]) }
                 if d.soloPiano != true { nuove.append(i.id) }
-                t.append("Nel piano: \"\(i.testo)\" (\(i.lungo ? "video lungo" : "Short")), \(quando(i.id))." + (i.indicazioni.map { " Come chiesto: \($0.aParole)." } ?? ""))
+                t.append("Nel piano: \"\(i.testo)\" (\(i.lungo ? "video lungo" : "Short")), \(quando(i.id))." + (i.indicazioni.map { " Come chiesto: \($0.aParole)." } ?? "") + (d.quando == nil && d.indicazioni.uscita?.isEmpty == false ? " Quando pubblicarlo te lo chiedo appena e' pronto." : ""))
             }
             if !nuove.isEmpty { t.append(store.avviaApprovate(id, nuove)) }
             else if lista.contains(where: { $0.soloPiano == true }) { t.append("Segnato e basta" + (c.autopilot ? ": lo fa il prossimo giro dell'autopilota." : ". Per farlo adesso: Canali > \(c.title) > Piano > \"Fai il prossimo adesso\".")) }

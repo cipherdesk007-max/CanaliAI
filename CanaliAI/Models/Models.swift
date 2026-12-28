@@ -231,7 +231,11 @@ struct Indicazioni: Codable, Hashable {
     var richieste: [String]? = nil
     /// "Anche se dura 70 o 80 secondi": quanto puo' durare, in secondi. Non e' un obbligo: la spiegazione non si taglia e non si allunga per arrivarci.
     var circa: Int? = nil
-    var vuote: Bool { (richieste ?? []).isEmpty && circa == nil && secondi == nil && tono == nil && (frasi ?? []).isEmpty && inizio == nil && fine == nil && (evita ?? []).isEmpty }
+    /// "Finisci con una domanda per i commenti", "chiedi di iscriversi": le mette l'app dopo la risposta (RegoleVive.chiusure).
+    var chiusure: [String]? = nil
+    /// "Poi pubblicalo domani alle 18": il quando, con le sue parole ("" = non l'ha detto). Si propone quando il video e' pronto, non pubblica da solo.
+    var uscita: String? = nil
+    var vuote: Bool { (chiusure ?? []).isEmpty && (richieste ?? []).isEmpty && circa == nil && secondi == nil && tono == nil && (frasi ?? []).isEmpty && inizio == nil && fine == nil && (evita ?? []).isEmpty }
 }
 
 enum ContentMix: String, Codable, CaseIterable, Identifiable {
@@ -459,6 +463,8 @@ struct VideoProject: Identifiable, Codable, Hashable {
     var videoFile: String? = nil      // nome del file in Documents/Videos
     var youtubeVideoId: String? = nil
     var publishAt: Date? = nil
+    /// L'ora che hai chiesto insieme al video: solo una proposta, da confermare quando e' pronto. Chi pubblica guarda `publishAt`.
+    var oraChiesta: Date? = nil
     var createdAt: Date = Date()
     var lastError: String? = nil
     var thumbnailFile: String? = nil

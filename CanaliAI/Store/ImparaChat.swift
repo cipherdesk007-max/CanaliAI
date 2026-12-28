@@ -35,7 +35,7 @@ extension ChatStore {
         if a.name == "autopilota", !p.autopilota, a.value?.lowercased() != "off", OrdineChiaro.autopilota(detto) != false { post(Permessi.spento(.autopilota)); return true }
         // l'argomento puo' averlo scritto il modello: anche lui passa dall'elenco
         if crea, let no = NoVero.trova(a.topic ?? "") { post(no.risposta(cosa)); return true }
-        if crea, p.chiede == .sempre, a.field != Self.confermata {
+        if crea, p.chiede == .sempre, a.field != Self.confermata, a.field != Self.senzaNonCapite {
             var b = a; b.field = Self.confermata
             chiedi("Faccio \(a.name == "crea_lungo" ? "il video lungo" : a.name == "crea_storia" ? "la storia" : "lo Short")\(a.topic.map { ": \"\($0)\"" } ?? "")? Scrivi \"si'\" per farlo.", .crea(b, detto: detto))
             return true
@@ -43,6 +43,8 @@ extension ChatStore {
         return false
     }
     static let confermata = "ok"
+    /// Hai gia' risposto "si', fallo lo stesso" su quello che non so fare: vale anche come conferma.
+    static let senzaNonCapite = "senzaNonCapite"
 
     /// I modelli non ci sono ancora tutti: si dice prima di cominciare, non dopo dieci minuti. Lo mette ScaricoTutto. nil = c'e' tutto.
     static var modelliMancanti: (@MainActor () -> (testo: String, siPuo: Bool)?)?

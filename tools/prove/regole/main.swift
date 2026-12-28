@@ -209,6 +209,13 @@ do {
     prova("argomento vietato: fermato prima di cominciare, anche al singolare", g.fermaArgomento("Come è finita la guerra fredda") != nil && g.fermaArgomento("Perché il cielo è blu") == nil && g.fermaArgomento("Come nuotano i pesci") == nil)
     prova("chiedi prima: detto in tutti i modi", ["chiedimi sempre prima di pubblicare", "Non pubblicare mai se non te lo dico io", "mai pubblicare senza chiedermi", "pubblica solo quando ho visto il video", "prima di pubblicare voglio vederlo"].allSatisfy { v([$0]).chiediPrima })
     prova("chiedi prima: non per altro", !v(["pubblica alle 12"]).chiediPrima && !v(["decidi tutto tu e pubblica da solo"]).chiediPrima)
+    for s in ["pubblica solo dopo il mio ok", "ok, pubblica solo quando dico ok", "pubblica solo se ti do l'ok", "aspetta il mio ok prima di pubblicare", "non far uscire niente senza dirmelo", "non far uscire niente senza chiedermi", "voglio approvare ogni video", "voglio approvare tutti i video prima che escano", "voglio vedere ogni video prima", "voglio vedere ogni video"] {
+        if case .aggiungi(let l, _)? = ComandoRegole.leggi(s) { prova("chat, chiedi prima: \(s)", v(l).chiediPrima, l) } else { prova("chat, chiedi prima: \(s)", false, ComandoRegole.leggi(s) as Any) }
+    }
+    for s in ["ok, niente musica", "niente musica, ok", "voglio vedere tutti i video", "voglio vedere ogni video in 3D", "pubblica alle 12", "non far uscire video senza musica"] {
+        var l: [String] = []; switch ComandoRegole.leggi(s) { case .aggiungi(let x, _)?: l = x; case .incerta(let x, _)?: l = [x]; default: break }
+        prova("chat, non e' chiedi prima: \(s)", !v(l).chiediPrima && !l.contains { $0.lowercased().contains("ok") }, l)
+    }
     let lungo = (1...30).map { "Regola numero \($0): racconta sempre un esempio di cucina diverso dagli altri" }
     prova("riquadro lungo: nessuna riga persa", RegoleVive.daAggiungere(lungo.joined(separator: "\n")).count == 30)
     var l = LibroRegole(); l.aggiungiTutte("Niente musica\nMassimo 60 secondi\nInizia con una domanda")

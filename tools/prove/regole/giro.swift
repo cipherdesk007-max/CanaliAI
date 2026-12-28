@@ -68,6 +68,13 @@ func prova(_ n: String, _ ok: Bool, _ d: Any = "") { fatte += 1; print("prova \(
     let i = try await short(["Alla fine chiedi di iscriversi al canale", "Finisci con una domanda per i commenti"])
     prova("commenti e iscrizione, tutti e due dopo la risposta", Array(i.scena.frasi.map(\.testo).suffix(2)) == ["Tu che ne pensi? Lo scrivi nei commenti?", "Ti iscrivi al canale?"] && i.l.fattiProvati && i.regole.esiti(i.video, disegno: disegno(i.l, i.regole)).allSatisfy { $0.ok == true }, "\(i.scena.frasi.map(\.testo)) \(i.l.fattiProvati) \(i.regole.esiti(i.video, disegno: disegno(i.l, i.regole)))")
 
+    // le stesse cose chieste in chat per un video solo, senza nessuna regola
+    do {
+        var g = Giro(catalogo: catalogoVero, controllo: ControlloScena(catalogo: catalogoVero), chiedi: { _, _, _, _ in "" })
+        RegoleVive(LibroRegole(), canale: nil).collega(&g, seme: 7, richieste: Indicazioni.leggi("Fammi uno short sui gatti. Finisci con una domanda per i commenti. Chiedi di iscriversi").0)
+        prova("chieste in chat: arrivano al giro anche senza regole", g.chiusure == ["Tu che ne pensi? Lo scrivi nei commenti?", "Ti iscrivi al canale?"], g.chiusure)
+    }
+
     // durata: il difetto torna all'Autore, la fine non si taglia
     let lungo = testoBuono + "\nLa differenza di pressione fra la cabina e il cielo la regge tutta la lastra esterna. | 3\nCosì se la lastra esterna si rompe, quella di mezzo resta di riserva e regge ancora. | 5"
     let corto = testoBuono.split(separator: "\n").enumerated().filter { ![2].contains($0.offset) }.map { String($0.element) }.joined(separator: "\n")

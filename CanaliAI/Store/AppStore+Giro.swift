@@ -639,8 +639,9 @@ extension RegoleVive {
         return .init(intere: f.contains(.intere), spaccato: f.contains(.spaccato), senzaSchemi: f.contains(.senzaSchemi), senzaScritte: f.contains(.senzaScritte), tinte: t.si, tinteNo: t.no)
     }
     func collega(_ g: inout Giro, seme: Int, richieste: Indicazioni?) {
+        g.chiusure = chiusure(seme: seme, dopo: richieste)      // anche senza regole: possono essere chieste in chat
         guard !voci.isEmpty else { return }
-        g.figure = volute; g.chiusure = chiusure(seme: seme, dopo: richieste)
+        g.figure = volute
         nonisolated(unsafe) let r = self
         g.guai = { r.guai($0, richieste: richieste) }
         g.vietata = { r.nonDire($0, richieste: richieste) }

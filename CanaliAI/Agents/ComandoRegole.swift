@@ -78,7 +78,7 @@ enum ComandoRegole: Equatable {
 
         // il testo della regola: senza "da adesso" e senza le cortesie
         var r = orig
-        for m in [#"(?i)[,\s]*\b"# + durevole + #"\b[,:\s]*"#, #"(?i)^(?:(?:ok|okay|si'?|sì|va bene|bene|perfetto|dai(?! del )|allora|senti|ascolta|ciao|e|poi|ora|scusa|ma)[ ,.!:]+)+"#, #"(?i)[,\s]*\b(?:per favore|per piacere|grazie|mi raccomando|ok)\b[,.!\s]*"#,
+        for m in [#"(?i)[,\s]*\b"# + durevole + #"\b[,:\s]*"#, #"(?i)^(?:(?:ok|okay|si'?|sì|va bene|bene|perfetto|dai(?! del )|allora|senti|ascolta|ciao|e|poi|ora|scusa|ma)[ ,.!:]+)+"#, #"(?i)[,\s]*\b(?:per favore|per piacere|grazie|mi raccomando)\b[,.!\s]*"#, #"(?i),\s*ok(?:ay)?[.!\s]*$"#,
                   #"(?i)^(?:ricordati|ricorda|tieni a mente|tieni presente|sappi|impara|segnati)(?: sempre)?(?: che| di)?[:,\s]+"#, #"(?i)^(?:voglio|vorrei|preferirei|preferisco|mi piacerebbe) che (?:tu |i video |nei video )?"#] {
             r = r.replacingOccurrences(of: m, with: " ", options: .regularExpression).trimmingCharacters(in: .whitespaces)
         }
@@ -91,6 +91,10 @@ enum ComandoRegole: Equatable {
             r = r.replacingOccurrences(of: #"(?i)^\#(a)\b"#, with: b, options: .regularExpression)
         } }
         r = pulisci(senzaDove(r))
+        // "voglio approvare ogni video", "pubblica solo dopo il mio ok": si legge anche il messaggio com'era. Se togliendo le cortesie si perde, resta la frase intera
+        func chiede(_ s: String) -> Bool { RegolaLetta.leggi(s).controlli.contains(.chiediPrima) }
+        let prima = chiede(r) || chiede(orig)
+        if prima, !chiede(r) { r = pulisci(senzaDove(orig)) }
         let f = ScriptParser.fold(r)
         guard ScriptParser.words(r).count >= 2 else { return nil }
         let letta = RegolaLetta.leggi(r)
@@ -98,7 +102,7 @@ enum ComandoRegole: Equatable {
         let verbo = #"^(?:tu )?(?:non |mai |niente |nessun|senza |evita|smetti|basta |solo |sempre |usa|metti|chiudi|finisci|inizia|comincia|apri|parla|scrivi|di'|di |dai del|spiega|racconta|cita|chiedi|chiedimi|fai|fa'|tieni|rispondi|salut|invita|aggiungi|pubblica|carica|lascia|cerca|scegli|taglia|accorcia|dura|ripeti|traduci|accendi|togli|chiama|mostra|ignora|copia|inventa|compra|insulta|fammi (?:vedere|leggere)|i video|gli short|i titoli|le frasi|la musica|le scritte|le figure|le immagini|il titolo|i copioni|la prima frase|l'ultima frase|la voce|le descrizioni|il tono|(?:un|uno|due|tre|quattro|\d+) (?:video|short)|video|short|frasi|titoli|colori|musica|tono|massimo|almeno|ogni video|tutti i video|in ogni video|in tutti i video|nei video|negli short|quando |se |alla fine |orari )"#
         // "da adesso voglio piu' ironia", "da adesso titoli piu' corti"
         let desiderio = marcato && c(#"^(?:voglio|vorrei|preferisco|mi serve|mi servono) (?:piu'?|meno|solo|sempre|video|short|titoli|frasi|musica|colori|scene|copioni|un tono|una voce)\b|^(?:piu'?|meno) \w+"#, f)
-        let ordine = desiderio || c(verbo, f)
+        let ordine = desiderio || prima || c(verbo, f)
         if ricorda, c(#"^\w+(?:are|ere|ire)\b"#, f) { return nil }     // "ricordati di comprare il latte"
         // la domanda o il racconto non comandano niente
         if !ordine { return nil }
@@ -111,7 +115,7 @@ enum ComandoRegole: Equatable {
         let piu = c(#"^(?:non|mai|basta|smetti)\b.{0,40}\bpiu'?(?=\s|$)"#, f) && !c(#"\bpiu'? (?:di|lung|cort|alt|bass|veloc|lent)"#, f) || c(#"^(?:basta (?:con |usare|dire|mettere)|smetti(?:la)? di)"#, f)
         let testo = frase(r)
         if riferite { return marcato || sempre ? .incerta(testo, dove) : nil }
-        if marcato || ricorda || piu || dove != nil && (sempre || !letta.controlli.isEmpty) { return .aggiungi([testo], dove) }
+        if marcato || ricorda || piu || prima || dove != nil && (sempre || !letta.controlli.isEmpty) { return .aggiungi([testo], dove) }
         if sempre, f.count <= 200 { return .aggiungi([testo], dove) }
         // "niente musica", "usa colori caldi": si capisce cosa, non per quanto
         if !letta.controlli.isEmpty, ScriptParser.words(r).count <= 14 { return .incerta(testo, dove) }

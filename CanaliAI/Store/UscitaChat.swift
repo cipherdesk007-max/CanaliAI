@@ -7,24 +7,38 @@ extension ChatStore {
     /// `prima`: quello che c'e' da dire sul video (com'e' venuto, avvisi).
     func chiediUscita(_ p: VideoProject, store: AppStore, prima: String) {
         guard !Task.isCancelled else { return }
+        var prima = prima
         // finche' non rispondi l'autopilota non lo tocca, e l'ora automatica non vale: la scegli tu
         var p = store.projects.first { $0.id == p.id } ?? p
-        let segnata = p.publishAt
+        // l'ora chiesta insieme al video vale come proposta, se si fa ancora in tempo
+        let chiesta = p.oraChiesta.flatMap { $0 > Date().addingTimeInterval(SceltaUscita.anticipo) ? $0 : nil }, segnata = chiesta ?? p.publishAt
+        if let o = p.oraChiesta, chiesta == nil, p.status == .rendered { prima += " L'ora che avevi chiesto (\(SceltaUscita.detta(o))) e' passata o troppo vicina."; p.oraChiesta = nil; store.update(p) }
         if p.status == .rendered { p.tenuto = true; p.publishAt = nil; store.update(p) }
         var testo = prima
         if let t = store.pulisciLavoro(p.id) { testo += " " + t }
         if let c = store.channel(p.channelId), c.isConnected, case .chiedi = store.decisione(p, .utente) { p.tenuto = nil; p.publishAt = segnata; store.update(p); chiediOk(p, store: store, prima: testo); return }
         guard let c = store.channel(p.channelId) else { post(testo, projectId: p.id); return }
         guard c.isConnected else {
-            post(testo + "\nLo tengo qui: \(c.title) non e' ancora collegato a YouTube. Collegalo in Canali e scrivimi \"pubblica\".", projectId: p.id); return
+            post(testo + "\nLo tengo qui: \(c.title) non e' ancora collegato a YouTube. Collegalo in Canali e scrivimi \"pubblica\"" + (chiesta.map { ", oppure \"pubblica \(SceltaUscita.detta($0))\" per l'ora che avevi chiesto" } ?? "") + ".", projectId: p.id); return
         }
-        let x = proposta(p, c, store)
+        let x = chiesta.map { SceltaUscita.Proposta(video: p.id, quando: $0, perche: "e' l'ora che mi hai chiesto") } ?? proposta(p, c, store)
         var nota = c.privacy == .public ? nil : "Il canale nell'app e' impostato su \(c.privacy == .private ? "Privato" : "Non in elenco"): \"Pubblico adesso\" lo carica cosi'. Se lo programmi, YouTube lo rende pubblico a quell'ora."
         if let q = store.quotaBlockedUntil, q > Date() { nota = [nota, "La quota di YouTube per oggi e' finita: posso caricarlo \(SceltaUscita.detta(q))."].compactMap { $0 }.joined(separator: "\n") }
         var m = ChatMessage(fromUser: false, text: testo + "\n" + SceltaUscita.messaggio(x, privato: nota), projectId: p.id)
         m.uscita = x
         messages.append(m)
         save()
+    }
+
+    /// "Poi pubblicalo domani alle 18", detto insieme all'ordine: il giorno e l'ora, e cosa dire. Senza un momento la domanda arriva comunque a video pronto.
+    func oraDetta(_ s: String, canale c: Channel, lungo: Bool, store: AppStore) -> (Date?, String?) {
+        guard !s.isEmpty else { return (nil, nil) }
+        switch SceltaUscita.leggi(s, proposta: .init(video: UUID(), quando: Date(), perche: ""), ore: ScheduleStudy.orePerParlare(c, long: lungo, all: store.projects)) {
+        case .programma(let d, let nota)?: return (d, "Per l'uscita mi segno \(SceltaUscita.detta(d))\(nota.map { " (\($0))" } ?? ""): quando il video e' pronto te lo propongo, e parte solo se dici di si'.")
+        case .no(let t)?: return (nil, t + " Il video lo faccio lo stesso, l'ora la decidiamo quando e' pronto.")
+        case .adesso?, .consigliato?: return (nil, nil)
+        default: return (nil, "Quando pubblicarlo te lo chiedo appena e' pronto.")
+        }
     }
 
     /// L'ora consigliata: dopo che la quota si azzera, e lontana da quelle proposte per altri video che aspettano risposta.

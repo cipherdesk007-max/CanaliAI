@@ -166,6 +166,13 @@ enum Frasi {
         if !sue.isEmpty, quante(sue) * 3 >= sue.count { return true }
         return quante(q) * 2 >= max(1, q.count) && ScriptParser.fold(frase).range(of: #"\b(?:perche|per questo|per (?:quest[aeio]|via|effetto|colpa)|cosi|ecco|quindi|grazie (?:a|al|allo|alla|ai|agli|alle)|serve|servono|a causa|causat\w+|provoc\w+|dovut\w+|insomma|permett\w+|dipend\w+)\b"#, options: .regularExpression) != nil
     }
+    /// Quale frase da' la risposta: quella con piu' parole della risposta dello Spiegatore; se nessuna ne ha, l'ultima che torna sulla domanda dicendo un motivo.
+    static func laRisposta(_ F: [String], domanda: String, risposta: String) -> Int? {
+        let dq = ScriptParser.content(domanda), sue = Set(ScriptParser.content(risposta)).filter { k in !dq.contains { ScriptParser.sameWord(k, $0) } }
+        let q = F.indices.dropFirst().filter { !F[$0].hasSuffix("?") }.map { i in let w = ScriptParser.content(F[i]); return (i, sue.filter { k in w.contains { ScriptParser.sameWord(k, $0) } }.count) }
+        if let m = q.max(by: { $0.1 < $1.1 }), m.1 > 0 { return m.0 }
+        return F.indices.dropFirst().last { risponde(F[$0], domanda: domanda, risposta: risposta) }
+    }
     /// Le parole da cercare nel vocabolario: minuscole, senza cifre e che nella fonte non ci sono.
     static func daCercare(_ t: String, fonte: String) -> [String] {
         let note = ScriptParser.words(fonte), pezzi = t.split(whereSeparator: { !$0.isLetter }).map(String.init)

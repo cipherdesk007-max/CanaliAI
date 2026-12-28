@@ -435,7 +435,7 @@ enum ChatBrain {
         let d = RichiestaDetta.dividi(text)
         // e senza l'argomento: "come mostra i colori un camaleonte" non chiede di mostrare niente
         let testa = d.argomento.flatMap { d.ordine.range(of: String($0.dropFirst()), options: .caseInsensitive) }.map { String(d.ordine[..<$0.lowerBound].dropLast()) } ?? d.ordine
-        if d.video, testa != text, var a = quickIntent(testa) ?? (d.argomento != nil && !OrdineChiaro.domanda(testa) ? Action(name: "crea_short") : nil), ["crea_short", "crea_lungo"].contains(a.name) {
+        if d.video, testa != text, var a = quickIntent(testa) ?? (d.argomento != nil && RichiestaDetta.nuovo(testa) && !OrdineChiaro.domanda(testa) ? Action(name: "crea_short") : nil), ["crea_short", "crea_lungo"].contains(a.name) {
             a.topic = d.argomento
             if a.name == "crea_short", ScriptParser.find(#"\b(?:shorts?|breve|corto)\b"#, in: d.ordine) == nil, ScriptParser.find(#"\b(?:video lungo|capitoli|(?:[3-9]|\d\d) minuti)\b"#, in: text) != nil { a.name = "crea_lungo" }
             return a
@@ -541,6 +541,8 @@ enum OrdineChiaro {
     private static let giorno = #"(?:(?:il |per |di )?(?:oggi|stasera|stamattina|domattina|dopodomani|domani|(?:luned|marted|mercoled|gioved|venerd)i'?|sabato|domenica|\d{1,2} (?:gennaio|febbraio|marzo|aprile|maggio|giugno|luglio|agosto|settembre|ottobre|novembre|dicembre))(?![a-z])(?: (?:prossim[oa]|mattina|pomeriggio|sera))*)"#
     private static let dubbio = #"\?|\b(?:non|se|quando|prima (?:di|che)|dopo (?:che|aver)|appena|finche|aspetta|invece di|senza|mai|niente|nessun[oa]?)\b"#
     private static let online = #"(?:pubblica(?:lo|la)?|carica(?:lo|la)|carica(?=.* (?:su youtube|online)\b)|carica(?=$| (?:il |lo |l')(?:video|shorts?|ultimo)\b)|(?:metti|manda)l[oa] (?:su youtube|online)|(?:metti|manda) online)\b"#
+    /// "Metti il video sui gatti su youtube": un video che c'e'. Porta all'anteprima, mai dritto al caricamento.
+    private static let metti = #"metti (?=(?:il |lo |l')(?:mio |nostro )?(?:video|shorts?|ultimo)\b.* (?:su youtube|online)\b)"#
     private static let daCapo = #"(?:rifai|rifa|rifacciamo|rigenera|rigira)(?: (?:da capo|di nuovo|ancora))? (?=(?:il |lo |la |l'|quest[oa] |quel |quell[oa] |quell')?(?:mio |nostro )?(?:ultim[oa]\b|video\b|shorts?\b|puntata\b|storia\b|quello\b))"#
 
     private static func piega(_ s: String) -> String {
@@ -567,7 +569,7 @@ enum OrdineChiaro {
     /// Chiede di pubblicare, magari a un'altra ora ("domani pubblica il video sui ricci"): da sola questa porta solo all'anteprima, mai al caricamento.
     static func vuoleOnline(_ s: String) -> Bool {
         let t = piega(s), testa = inizio + "(?:(?:\(giorno)|\(ora))[ ,:]+)*\(online)"
-        return c(testa + #"(?:"# + unVideo + #"|(?= (?:\#(giorno)|\#(ora)|tra |fra |la prossima |settimana |piu'? tardi|in serata|dopo )))"#, t) && !c(dubbio, t) && !c(altrove, t)
+        return (c(inizio + metti, t) || c(testa + #"(?:"# + unVideo + #"|(?= (?:\#(giorno)|\#(ora)|tra |fra |la prossima |settimana |piu'? tardi|in serata|dopo )))"#, t)) && !c(dubbio, t) && !c(altrove, t)
             && !c(testa + #" (?:un|uno|una|un altro|\d+|due|tre|quattro|cinque) "#, t)                       // "pubblica un video su Naruto": prima va fatto
             && !c(#"(?:,| e| poi) (?:poi )?(?:fai|fammi|facciamo|crea|prepara|genera)\b"#, t)
     }
@@ -601,7 +603,7 @@ enum OrdineChiaro {
     /// Di quale video parla: le parole che restano tolti l'ordine, il giorno e quelle di servizio. Vuoto = non ne nomina uno.
     static func quale(_ s: String) -> [String] {
         var t = piega(s)
-        for p in [inizio + "(?:(?:\(giorno)|\(ora))[ ,:]+)*(?:\(online)|\(daCapo))", #"\b(?:su youtube|online|di nuovo|va bene)\b"#, #"\b(?:a |per |entro )?"# + giorno, ora] { t = t.replacingOccurrences(of: p, with: " ", options: .regularExpression) }
+        for p in [inizio + "(?:(?:\(giorno)|\(ora))[ ,:]+)*(?:\(online)|\(metti)|\(daCapo))", #"\b(?:su youtube|online|di nuovo|va bene)\b"#, #"\b(?:a |per |entro )?"# + giorno, ora] { t = t.replacingOccurrences(of: p, with: " ", options: .regularExpression) }
         return ScriptParser.words(t).filter { !riempitivi.contains($0) }
     }
     /// I video che hanno tutte quelle parole nel titolo o nell'argomento.

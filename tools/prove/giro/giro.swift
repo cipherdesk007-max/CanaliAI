@@ -167,6 +167,16 @@ func provaGiro() async {
     ok("risposta finale mancante: chiesta, poi aggiunta e controllata", u6.contains("l'ultima frase non risponde") && testi(r6).last?.hasPrefix("Il buco tiene a riposo") == true, senza(r6) + "\(testi(r6))")
     ok("legame rimasto senza causa", Frasi.sciolta("Per questo il vetro si appanna meno.") == "Il vetro si appanna meno." && Frasi.sciolta("Il vetro si appanna.") == "Il vetro si appanna.")
 
+    // troppo lungo: si taglia, ma mai la frase che da' la risposta, anche se dopo ce n'e' un'altra e la sua fonte e' gia' usata
+    do {
+        var l = lavoro(); l.spiegazione = .init(risposta: "Il buco tiene a riposo la lastra di mezzo, che resta di riserva.", mostra: [], anelli: [])
+        l.frasi = [("Perché il finestrino dell'aereo ha un buco?", []), ("Il finestrino è composto da 3 lastre, una dietro l'altra.", ["S1"]), ("La lastra che tocca il passeggero protegge le altre dai graffi.", ["S2"]), ("La lastra esterna regge la differenza di pressione fra la cabina e il cielo.", ["S3"]), ("Così tutta la spinta dell'aria arriva sulla lastra esterna.", ["S5"]),
+                   ("Il buco tiene quella di mezzo di riserva, se la lastra esterna si rompe.", ["S5"]), ("Dal buco esce anche l'umidità, e il vetro si appanna meno.", ["S6"])].map { .init(testo: $0.0, citate: $0.1) }
+        var g = giro(Finto([:])); g.massimo = 25
+        try? await g.controllore(&l)
+        let F = l.frasi!.map(\.testo)
+        ok("taglio per durata: la risposta resta", F.count < 7 && F.count >= 5 && F.contains { $0.contains("di riserva") }, "\(F) \(l.note)")
+    }
     // 4. Controllore: riscritta una volta, tolta, o segnata dubbia
     func voto(_ no: [Int: String]) -> String { (2...7).map { no[$0] ?? "F\($0)) SI" }.joined(separator: "\n") }
     let (b3, fb3) = await prova(["Autore": [frasiBuone], "Controllore": [voto([6: "F6) NO | non dice che esce sempre"]), "F6) SI"], "Riparatore": ["F6) Dal buco esce l'umidità, così il vetro si appanna meno."]]), vb3 = await fb3.ultima("Controllore")

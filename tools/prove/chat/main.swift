@@ -377,6 +377,44 @@ await MainActor.run {
         store.senzaConferma = primaSenza
     }
 
+    // quello che non so fare si chiede una volta sola, anche se la frase riletta non e' piu' quella scritta (in mezzo c'erano tono o durata)
+    do {
+        let n = store.projects.count, come = Permessi.ora.chiede; defer { Permessi.ora.chiede = come }
+        chat.invia("Fammi uno short sulle foche. Metti una voce calma, tono ironico, musica dolce", store: store); _ = await calma(); await ms(80)
+        prova("non so farlo: lo chiede", store.projects.count == n && ultimi().joined().contains("non l'ho capito"), ultimi())
+        chat.invia("si'", store: store); _ = await calma(); await ms(200)
+        prova("dopo il si' il video parte", store.projects.count == n + 1 && store.projects.contains { $0.topic == "Foche" }, ultimi())
+        Permessi.ora.chiede = .sempre
+        chat.invia("Fammi uno short sulle otarie. Voce calma, massimo 30 secondi, musica dolce", store: store); _ = await calma(); await ms(80)
+        chat.invia("si'", store: store); _ = await calma(); await ms(80); chat.invia("si'", store: store); _ = await calma(); await ms(200)
+        prova("anche con \"chiedi sempre\": due si' e parte", store.projects.count == n + 2 && store.projects.contains { $0.topic == "Otarie" }, ultimi())
+        Permessi.ora.chiede = come
+        // la porta sulle fonti si ferma: il secondo si' non riapre la prima domanda
+        let primaSenza = store.senzaConferma; store.senzaConferma = ["Trichechi"]; defer { store.senzaConferma = primaSenza }
+        chat.invia("Fammi uno short sui trichechi. Metti musica allegra, senza parlare di Boeing, voce da donna", store: store); _ = await calma(); await ms(80)
+        chat.invia("si'", store: store); _ = await calma(); await ms(80)
+        prova("poi la porta", ultimi().joined().contains("Vado avanti lo stesso?"), ultimi())
+        chat.invia("si'", store: store); _ = await calma(); await ms(200)
+        prova("porta: un si' e parte", store.projects.count == n + 3, ultimi())
+    }
+    // "poi pubblicalo domani alle 18": il video subito, l'ora solo proposta
+    do {
+        let prima = store.channel(ai.id)!, n = store.projects.count, carichi = store.caricati.count
+        var c = prima; c.youtubeChannelId = "UCprova"; c.decide = .lui; store.update(c); defer { store.update(prima) }
+        func hm(_ d: Date?) -> Bool { d.map { let x = Calendar.current.dateComponents([.hour, .minute], from: $0); return x.hour == 18 && x.minute == 0 && Calendar.current.isDateInTomorrow($0) } ?? false }
+        chat.invia("Fammi uno short sulle lontre, poi pubblicalo domani alle 18", store: store); _ = await calma(); await ms(200)
+        let u = chat.messages.last { $0.uscita != nil }?.uscita, p = store.projects.first { $0.topic == "Lontre" }
+        prova("l'argomento e' pulito e il video si fa subito", store.projects.count == n + 1 && p != nil && !chat.messages.suffix(8).contains { $0.text.contains("non l'ho capito") }, ultimi())
+        prova("l'ora e' proposta, niente parte da solo", hm(u?.quando) && u?.video == p?.id && p?.publishAt == nil && store.caricati.count == carichi, (u as Any, ultimi()))
+        chat.invia("si'", store: store); _ = await calma(); await ms(200)
+        prova("col si' esce a quell'ora", store.caricati.count == carichi + 1 && hm(store.projects.first { $0.topic == "Lontre" }?.publishAt), ultimi())
+        // dove si decide insieme: nell'anteprima
+        c = store.channel(ai.id)!; c.decide = .insieme; store.update(c)
+        chat.invia("Fammi uno short sui castori e pubblicalo domani alle 18", store: store); _ = await calma(); await ms(200)
+        prova("decidiamo insieme: l'ora e' nell'anteprima, e aspetta l'ok", store.caricati.count == carichi + 1 && hm(store.projects.first { $0.topic == "Castori" }?.publishAt) && ultimi().joined().contains("Uscirebbe"), ultimi())
+        chat.invia("no", store: store); _ = await calma(); await ms(80)
+    }
+
     // la stessa domanda coi tasti: stanno nel messaggio, valgono anche dopo, e una volta sola
     func conTasti(_ t: TastiChat.Tipo) -> ChatMessage? { chat.messages.last { $0.tasti?.tipo == t } }
     func ora(_ m: ChatMessage) -> ChatMessage { chat.messages.first { $0.id == m.id }! }

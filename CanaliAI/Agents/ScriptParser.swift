@@ -726,13 +726,13 @@ enum RichiestaDetta {
         #"fai (?:vedere|capire|sentire|notare|parlare|in modo|attenzione|un esempio|degli esempi|una domanda|una pausa|delle pause)"#, #"(?:fammi|facci|fagli)"#, #"mostra(?:mi|ci|lo|la|li|le)?"#, #"si (?:deve|devono) vedere"#, #"(?:vorrei|voglio|mi piacerebbe|mi serve|mi raccomando)"#,
         #"(?:parti|inizia|comincia|apri|chiudi|finisci|termina|concludi) (?:con|da|dal|dalla|dai|dalle|dall'|col|subito|piano|dicendo|chiedendo|facendo|spiegando|mostrando|raccontando|il (?:discorso|video|racconto)|lo (?:short|spiegone)|la spiegazione|quando|senza|in)"#,
         #"spiega(?:mi|lo|la|li|le|melo|ci)?"#, #"racconta(?:mi|lo|la|li|le|melo|ci)?"#, #"usa (?!e\b|contro\b|vs\b)"#, #"utilizza"#, #"metti(?:ci|mi|lo|la)?"#, #"aggiungi(?:ci|mi)?"#, #"inserisci"#, #"includi"#, #"evita"#, #"tieni(?:lo|la|ti)?"#, #"mantieni"#, #"rendi(?:lo|la)?"#, #"(?:fallo|falla|falli|falle|fammelo|fammela)"#,
-        #"dev'essere"#, #"(?:deve|devono|dovrebbe|puo'?|può) (?:durare|essere|finire|iniziare|partire|cominciare|vedersi|capirsi|sembrare)"#, #"(?:che )?(?:duri|dura) (?:\d|circa|un|mezzo|al|massimo|meno|piu)"#, #"(?:anche|pure) se (?:dura|viene|vien|e'?|ci (?:vuole|metti)|diventa|supera)"#, #"non importa"#, #"(?:va|andrebbe) bene (?:se|anche)"#,
+        #"dev'essere"#, #"(?:deve|devono|dovrebbe|puo'?|può) (?:durare|essere|finire|iniziare|partire|cominciare|vedersi|capirsi|sembrare)"#, #"(?:che )?(?:duri|dura) (?:\d|circa|un|mezzo|al|massimo|meno|piu)"#, #"(?:anche|pure) se (?:dura|viene|vien|e'?|ci (?:vuole|metti)|diventa|supera)"#, #"non importa"#, #"(?:va|andrebbe) bene (?:se|anche)"#, #"(?:chiedi|invita|ricorda) (?:(?:loro|gli|a|al|agli|chi) (?:\w+ ){0,3}?)?(?:di |a )?(?:iscriver\w+|lasciare|mettere|commentare|seguir\w+|scriver\w+)"#,
         #"(?:vai|procedi|segui)(?: \w+)? (?:con|per|un|piano|passo|calma|avanti|l'ordine)"#, #"ricorda(?:ti)? (?:di|che)"#, #"assicurati"#, #"cerca di"#, #"dimmi"#, #"di'"#, #"scrivi"#, #"ripeti"#, #"cita"#, #"concentrati"#, #"scegli"#, #"lascia (?:che|perdere|stare|parlare|un|una|spazio|qualche)"#, #"(?:disegna|illustra|inquadra|anima|evidenzia|sottolinea)(?:mi)?"#,
         #"non (?!\w+mente\b)(?:\w+(?:are|ere|ire|arti|erti|irti|arlo|arla|erlo|irlo)|voglio|vorrei|serve|importa)"#, #"senza (?:fretta|correre|saltare|tagliare|giri di|troppi?e?|usare|parlare|dire|fare|paroloni|annoiare|musica|voce)"#, #"niente (?:musica|voce|paroloni|introduzion\w+|preamboli|fretta|giri|saluti|sigla|politica|battute|parole|numeri|termini)"#,
         #"con (?:calma|ironia|parole|esempi|immagini|figure|disegni|animazioni|molt[ie]|tant[ie]|un (?:tono|finale|esempio|linguaggio|ritmo|inizio)|una (?:domanda|frase|battuta))"#, #"in modo (?:semplice|chiaro|che)"#, #"(?:un|una) (?:passaggio|passo|cosa) (?:alla|per) volta"#, #"passo (?:per|dopo) passo"#, #"(?:al )?massimo \d"#, #"pubblica(?:lo|la)?"#, #"carica(?:lo|la)"#, #"programma(?:lo|la)"#
     ].joined(separator: "|")
     /// Quelle che restano istruzioni anche senza una virgola davanti, o dentro un "se corri e finisci il fiato".
-    private static let sicuri = #"fai (?:vedere|capire|sentire|notare)|fammi (?:vedere|capire|sentire)|facci (?:vedere|capire)|mostra(?:mi|ci)|mostra (?:bene|anche|come)|parti (?:con una|con un|con la|dalla|dal)|(?:spiega|racconta)(?:mi|lo|la|melo|ci)|spiega (?:bene|tutto|ogni|un pass\w+)|(?:fallo|falla|fammelo|rendilo|rendila)|mi raccomando|(?:anche|pure) se dura|voglio che|vorrei che|finisci (?:il discorso|con)|chiudi con|concludi con|inserisci|metti(?:ci|mi)|aggiungici|non saltare|pubblicalo|caricalo"#
+    private static let sicuri = #"fai (?:vedere|capire|sentire|notare)|fammi (?:vedere|capire|sentire)|facci (?:vedere|capire)|mostra(?:mi|ci)|mostra (?:bene|anche|come)|parti (?:con una|con un|con la|dalla|dal)|(?:spiega|racconta)(?:mi|lo|la|melo|ci)|spiega (?:bene|tutto|ogni|un pass\w+)|(?:fallo|falla|fammelo|rendilo|rendila)|mi raccomando|(?:anche|pure) se dura|voglio che|vorrei che|finisci (?:il discorso|con)|chiudi con|concludi con|inserisci|metti(?:ci|mi)|aggiungici|non saltare|pubblicalo|caricalo|(?:alla fine )?(?:chiedi|invita|ricorda) (?:(?:loro|gli|a|al|agli|chi) (?:\w+ ){0,3}?)?(?:di |a )?(?:iscriver\w+|lasciare un|mettere (?:un |mi )?(?:like|mi piace)|mettere mi piace|commentare|seguir(?:e|ci|mi))"#
     private static func piega(_ s: String) -> String { ScriptParser.fold(s.replacingOccurrences(of: "\u{2019}", with: "'")) }
     static func istruzione(_ frase: String) -> Bool { piega(String(frase.prefix(160))).range(of: #"^[\s"«(\[\-–—•*]*"# + spinta + "(?:" + comandi + #")(?![a-z0-9])"#, options: .regularExpression) != nil }
 
@@ -761,6 +761,33 @@ enum RichiestaDetta {
 
     private static let cosa = #"(?:video|shorts?|puntata|filmato|clip|reel|corto)"#
     private static let fare = #"\b(?:fai|fare|fammi|fammene|facciamo|farmi|faresti|fate|faccia|crea|creami|creare|creiamo|prepara|preparami|preparare|prepariamo|genera|generami|generare|realizza|realizzami|realizzare|rifammi|voglio|vorrei|dammi|mi serve|ci serve|programma|metti|aggiungi)\b"#
+    /// Chiede un video che non c'e' ancora: "fammi uno short", "vorrei un altro video", "un video su...". "Metti il video sui gatti su youtube" parla di uno che c'e' gia'.
+    static func nuovo(_ f: String) -> Bool {
+        let crea = #"\b(?:fai|fare|fammi|fammene|facciamo|farmi|faresti|fate|faccia|crea|creami|creare|creiamo|prepara|preparami|preparare|prepariamo|genera|generami|generare|realizza|realizzami|realizzare|rifammi|voglio|vorrei|dammi|mi serve|ci serve)\b"#, uno = #"(?:un|uno|una) (?:\w+ ){0,3}?"#
+        return piega(f).range(of: crea + #"[^.?!\n]{0,30}?\b"# + uno + cosa + #"\b|^[\s"«(\-]*"# + spinta + "(?:" + uno + ")?" + cosa + #"\b|\bin un[oa]? (?:\w+ )?"# + cosa + #"\b"#, options: .regularExpression) != nil
+    }
+    /// "..., poi pubblicalo domani alle 18": non e' argomento e non e' per chi scrive. Il messaggio senza, e il quando ("" = non l'ha detto).
+    static func senzaUscita(_ s: String) -> (resto: String, quando: String?) {
+        let p = #"(?i)(?<!\bnon)(?<!\bmai)(?<!\bsenza)(?:[\s,;:.!]+(?:(?:e|ed|poi|dopo|infine|alla fine|(?:quando|appena) (?:e'|è) (?:pronto|finito|fatto))[\s,]+)*)\b(?:(?:pubblical|carical|programmal)[oa]|(?:mettil|mandal)[oa] (?:su youtube|online))\b(?![^.;!?\n]*\b(?:facebook|instagram|tiktok|twitter|telegram|whatsapp|blog)\b)([^;!?\n"]*?)(?=\s+(?:e|ma|con|senza)\s+(?!mezz|un quarto|tre quarti|\d|dieci|venti|trenta|quaranta|cinquanta)|[.,;!?\n"](?!\d)|$)"#
+        guard let re = try? NSRegularExpression(pattern: p), let m = re.firstMatch(in: s, range: NSRange(s.startIndex..., in: s)), let r = Range(m.range, in: s), let g = Range(m.range(at: 1), in: s), !citati(s).contains(where: { $0.contains(r.lowerBound) }) else { return (s, nil) }
+        let q = ScriptParser.replace(#"(?i)^\s*(?:su youtube|online)\b|^\s*(?:per|quando (?:e'|è) (?:pronto|finito))\s"#, in: String(s[g]), with: "")
+        return (String(s[..<r.lowerBound]) + String(s[r.upperBound...]), q.trimmingCharacters(in: .whitespaces))
+    }
+    /// "Finisci con una domanda per i commenti", "chiedi di iscriversi": sono frasi fisse dopo la risposta, le mette l'app come fa con le regole. "Una domanda sul loro carattere" no: quella la pensa chi scrive.
+    enum Chiusura: CaseIterable { case domanda, commenti, like, iscriviti }
+    static func chiusure(_ r: String) -> Set<Chiusura> {
+        let t = piega(r)
+        func c(_ p: String) -> Bool { t.range(of: p, options: .regularExpression) != nil }
+        guard ScriptParser.words(t).count <= 16 else { return [] }
+        let testa = #"^[\s"«(]*"# + spinta, commenti = #"(?:per i|nei|sotto i|ai|a|per far) comment\w+"#
+        if c(testa + #"(?:finisci|chiudi|termina|concludi|fai|metti|aggiungi)\b(?: (?:il |lo )?(?:video|short|discorso))?(?: sempre)?(?: con)? una (?:bella )?domanda(?: finale| alla fine)?(?: (?:"# + commenti + #"|al pubblico|a chi guarda|agli spettatori|alla fine))*\W*$"#), c(#"\b(?:finisci|chiudi|termina|concludi|fine|finale|comment\w+)\b"#) { return c(#"\bcomment"#) ? [.commenti] : [.domanda] }
+        guard c(testa + #"(?:chiedi|chiedere|invita|invitare|ricorda|ricordagli|di') (?!.*\?)"#) else { return [] }
+        var v: Set<Chiusura> = []
+        if c(#"\b(?:iscriv\w+|iscrizion\w+|segui(?:re|rci|rmi)?|seguan\w+)\b"#) { v.insert(.iscriviti) }
+        if c(#"\blike\b|\bmi piace\b"#) { v.insert(.like) }
+        if c(#"\b(?:commentare|commento|(?:nei|sotto i) commenti)\b"#) { v.insert(.commenti) }
+        return v
+    }
     /// La frase chiede un video, non dice com'e' fatto ("chiudi lo short con una frase sul mare").
     static func ordina(_ f: String) -> Bool {
         let t = piega(f)
@@ -791,6 +818,7 @@ enum RichiestaDetta {
     }
 
     static func dividi(_ messaggio: String) -> Letta {
+        let messaggio = senzaUscita(messaggio).resto
         let F = frasi(messaggio.replacingOccurrences(of: "\u{2019}", with: "'"))
         guard let primo = F.first else { return .init(ordine: messaggio, argomento: nil, richieste: []) }
         let ordini = F.indices.filter { ordina(F[$0]) }, k = ordini.first { dentro(F[$0]) != nil } ?? ordini.first ?? F.indices.first { dentro(F[$0]) != nil && !istruzione(F[$0]) }
@@ -828,6 +856,7 @@ enum RichiestaDetta {
 
     /// Un argomento gia' scelto (dal modello, dal piano, da un messaggio salvato) senza le istruzioni che gli sono rimaste attaccate.
     static func soloArgomento(_ s: String) -> String {
+        let s = senzaUscita(s).resto
         let F = frasi(s), buone = F.filter { !istruzione($0) }
         guard let ultima = buone.last else { return s }
         let (a, b) = stacca(ultima)

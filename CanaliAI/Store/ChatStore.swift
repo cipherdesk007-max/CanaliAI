@@ -352,10 +352,10 @@ final class ChatStore: ObservableObject {
             if let d = discorso, !said.lowercased().contains("quest"), !ScriptParser.overlap(d.tema, pages.first?.title ?? "") { pages = [] }
             let extra = pages.isEmpty ? "" : "\n\nFONTE MANDATA DALL'UTENTE:\n" + pages.map { "[\($0.title)] \($0.text.prefix(1200))" }.joined(separator: "\n")
             let (ind, _) = Indicazioni.leggi(Self.senzaCanale(ChatBrain.senzaWeb(said) ?? said, c))      // durata, tono, frasi, cosa evitare: alla lettera
-            if let no = ind.nonCapite, Permessi.ora.chiede != .poco {
+            if let no = ind.nonCapite, Permessi.ora.chiede != .poco, a.field != Self.senzaNonCapite {     // col segno: hai gia' detto si', non si richiede
                 // le stesse parole, anche se nel messaggio c'era un a capo in mezzo: se restassero, il "si'" rifarebbe la stessa domanda
                 let pulito = no.reduce(said) { s, x in ScriptParser.replace(x.split(whereSeparator: \.isWhitespace).map { NSRegularExpression.escapedPattern(for: String($0)) }.joined(separator: "\\s+").replacingOccurrences(of: "'", with: "['\u{2019}]"), in: s, with: "") }
-                chiedi("Questo non so farlo o non l'ho capito: \(no.map { "\"\($0)\"" }.joined(separator: ", ")). Faccio lo stesso il video senza?", .crea(ChatBrain.Action(name: a.name, channel: c.title, topic: ind.argomento ?? a.topic), detto: pulito))
+                chiedi("Questo non so farlo o non l'ho capito: \(no.map { "\"\($0)\"" }.joined(separator: ", ")). Faccio lo stesso il video senza?", .crea(ChatBrain.Action(name: a.name, channel: c.title, topic: ind.argomento ?? a.topic, field: Self.senzaNonCapite), detto: pulito))
                 return
             }
             PortaUtente.shared.inChat = nil
@@ -363,7 +363,7 @@ final class ChatStore: ObservableObject {
             let parti = pages.isEmpty ? discorso : nil
             guard var p = await Siti.$chiesto.withValue(ChatBrain.senzaWeb(said) != nil, operation: { await store.createProject(channel: c, topic: parti?.tema ?? (pages.isEmpty ? ind.argomento ?? a.topic : a.topic), kind: long ? .long : .short, extraResearch: extra, pagine: pages, guida: parti?.guida ?? "", indicazioni: ind) }) else {
                 if let q = PortaUtente.shared.prendi(c.id) {
-                    chiedi("Mi sono fermato. \(q.testo)\nVado avanti lo stesso?", .crea(ChatBrain.Action(name: a.name, channel: c.title, topic: q.domanda, value: PortaUtente.valore), detto: said))
+                    chiedi("Mi sono fermato. \(q.testo)\nVado avanti lo stesso?", .crea(ChatBrain.Action(name: a.name, channel: c.title, topic: q.domanda, field: a.field, value: PortaUtente.valore), detto: said))
                     return
                 }
                 // prima di chiedere una fonte a te: altre parole, inglese, GitHub (SapereChat.swift)
@@ -371,7 +371,7 @@ final class ChatStore: ObservableObject {
                 if !SapereStore.riprovo { gia.provate = "" }
                 if !SapereStore.riprovo, pages.isEmpty, let q = store.senzaFonti, let altre = await altraFonte(q, store: store) {
                     store.senzaFonti = nil; pages = altre
-                    var b = a; b.topic = q; b.field = Self.confermata
+                    var b = a; b.topic = q; b.field = a.field ?? Self.confermata
                     await SapereStore.$riprovo.withValue(true) { await perform(b, store: store, said: said) }
                     return
                 }
@@ -385,6 +385,12 @@ final class ChatStore: ObservableObject {
             }
             pages = []
             guard !Task.isCancelled else { return }
+            // "poi pubblicalo domani alle 18": il video si fa adesso, l'ora si propone quando e' pronto (UscitaChat.swift). Da sola non pubblica niente
+            if let u = ind.uscita {
+                let (d, nota) = oraDetta(u, canale: c, lungo: long, store: store)
+                if let d { p.oraChiesta = d; store.update(p) }
+                if let nota { post(nota, projectId: p.id) }
+            }
             if p.giro == true { await store.presentaScheda(p, chat: self); return }     // prima la scheda: figure e frasi si guardano prima della parte lunga
             if let f = p.fuoriCatalogo { post(f + " Lo faccio con le scene di prima: guardalo prima di pubblicarlo.", projectId: p.id) }
             if MediaScena.shared.monta(&p) { store.update(p) }

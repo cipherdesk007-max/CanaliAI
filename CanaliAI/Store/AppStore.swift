@@ -525,6 +525,7 @@ final class AppStore: ObservableObject {
         } else if !(chat.corrente?.azione?.name.hasPrefix("crea_") == true && MediaScena.shared.haPronti), guida.isEmpty, richieste?.alGiroNuovo ?? true, RegoleVive.di(channel.id).alGiroNuovo, channel.contentMix != .shorts || channel.format == .vertical, try await scriviGiro(&p, team: team, canale: channel, richieste: richieste) {
             // Short spiegato: frasi, immagini e scena insieme (AppStore+Giro.swift). Con foto tue o scelte nel browser no: la scena spiegata non le sa mostrare
         } else {
+            if let r = richieste, r.chiusure != nil { team.memory.indicazioni = r.conChiusure }
             var script = try await team.screenwriter(topic: chosen, channel: channel)
             if let review = await team.critic(script: script, topic: chosen, channel: channel), review.score < 8 {
                 consiglio = review.feedback

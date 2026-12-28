@@ -278,9 +278,13 @@ struct RegolaLetta: Hashable {
         func c2(_ dove: String, _ m: String) -> Bool { dove.range(of: m, options: .regularExpression) != nil }
 
         // "non pubblicare mai se non te lo dico io": ha un "se" ma non e' un'eccezione, e' la conferma. Prima di tutto il resto
-        let esce = #"(?:pubblic|caric|metter|mett[ei]|(?:va|vada|mandar\w*) online)\w*"#, tuo = #"(?:te lo dic|lo dic|dico|dica|chied|conferm|approv|ok\b|permesso|autorizz|(?:l')?ho vist|vedo|veda|guard|controll)\w*[^.;,]*"#
+        let esce = #"(?:pubblic|caric|metter|mett[ei]|(?:va|vada|mandar\w*) online|usci(?:re|r|ra)\b|esc[aeo]\b|escano\b)\w*"#, tuo = #"(?:te lo dic|dirm|avvis|farmel|lo dic|dico|dica|chied|conferm|approv|ok\b|permesso|autorizz|(?:l')?ho vist|vedo|veda|guard|controll)\w*[^.;,]*"#
         if prendi(#"\b(?:non|mai|niente|nulla|nessun\w*)\b(?!(?: \w+)? (?:serve|occorre|bisogn|import|c'e'|chied))[^.;,]{0,40}?\b"# + esce + #"[^.;,]{0,30}\b(?:se non|se prima non|senza|finche'? non|prima (?:che|del|della))\b[^.;,]{0,25}?\b"# + tuo) != nil
-            || prendi(#"\b"# + esce + #"[^.;,]{0,20}\b(?:solo|soltanto|unicamente)\b (?:se|quando|dopo|con)\b[^.;,]{0,25}?\b"# + tuo) != nil { r.controlli.append(.chiediPrima) }
+            || prendi(#"\b"# + esce + #"[^.;,]{0,20}\b(?:solo|soltanto|unicamente)\b (?:se|quando|dopo|con)\b[^.;,]{0,25}?\b"# + tuo) != nil
+            // "voglio approvare ogni video"; "voglio vedere tutti i video" da sola chiede l'elenco, con "prima" no
+            || prendi(#"\b(?:voglio|vorrei|devo|preferisco) (?:\w+ )?(?:approv|conferm|autorizz)\w*\b[^.;,]{0,20}\b(?:ogni|tutt[ie]|i|gli) (?:\w+ )?(?:video|shorts?|copion[ei])\b[^.;,]*"#) != nil
+            || prendi(#"\b(?:voglio|vorrei|devo|preferisco) (?:\w+ )?(?:veder|guardar|controllar|rivedere|legger)\w*(?: \w+)? ogni (?:\w+ )?(?:video|short|copione)(?=\s*(?:$|[.;,!]| (?:io|sempre)\b))"#) != nil
+            || prendi(#"\b(?:prima (?:voglio|vorrei|devo|fammi)|voglio|vorrei|devo|fammi) (?:\w+ )?(?:veder|guardar|controllar|rivedere|legger)\w*\b[^.;,]{0,12}\b(?:ogni|tutt[ie]|i|gli) (?:\w+ )?(?:video|shorts?|copion[ei]) (?:io )?prima(?! di (?:sera|domani|cena)\b)[^.;,]*"#) != nil { r.controlli.append(.chiediPrima) }
 
         // un'eccezione o una condizione la capisce solo chi legge il video: applicarla sempre sarebbe disobbedire
         let fuori = t.replacingOccurrences(of: #""[^"]*""#, with: "\"\"", options: .regularExpression)

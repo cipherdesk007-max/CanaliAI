@@ -287,6 +287,29 @@ do {
         prova("chat senza modello: \(s.prefix(70))", q?.name == "crea_short" && senza(q?.topic) == a || q?.name == "crea_lungo" && senza(q?.topic) == a, "\(q?.name ?? "nil") \(q?.topic ?? "nil")")
         prova("una volta pulito resta uguale: \(a)", Indicazioni.senzaNote(a) == a, Indicazioni.senzaNote(a))
     }
+    // un video che c'e' gia' non se ne fa uno nuovo
+    for (s, n) in [("metti il video sui gatti su youtube", "pubblica"), ("aggiungi la musica al video", nil), ("metti in pausa il video", nil), ("metti la musica nel video sui gatti", nil), ("aggiungi una copertina al video sui lupi", nil), ("programma il video sui gatti per domani", nil),
+                   ("fammi un altro video sui gatti. Parti con una domanda", "crea_short"), ("Prepara un bel video breve su come vola un aereo. Fai vedere le ali", "crea_short"), ("mi serve uno short sui vulcani. Spiega un passo alla volta", "crea_short"), ("Spiegami in un video come vola un aereo. Fai vedere le ali", "crea_short"), ("Uno short su come vola un aereo. Fai vedere le ali", "crea_short")] as [(String, String?)] {
+        let q = ChatBrain.quickIntent(s); prova("ordine: \(s)", q?.name == n, q as Any)
+    }
+    prova("metti su youtube: prima l'anteprima", !OrdineChiaro.pubblica("metti il video sui gatti su youtube") && OrdineChiaro.quale("metti il video sui gatti su youtube") == ["gatti"], OrdineChiaro.quale("metti il video sui gatti su youtube"))
+    // "poi pubblicalo domani alle 18": non e' argomento, non e' per chi scrive, e il quando resta
+    for (s, a, u, r) in [("Fammi uno short sui gatti, poi pubblicalo domani alle 18", "Gatti", "domani alle 18", []), ("Fammi uno short sui gatti e pubblicalo domani alle 18", "Gatti", "domani alle 18", []), ("Fammi uno short su come vola un aereo. Poi pubblicalo venerdi' alle 18:30", "Come vola un aereo", "venerdi' alle 18:30", []),
+                         ("Fammi uno short su come vola un aereo, poi pubblicalo domani alle 18.30 e fai vedere le ali", "Come vola un aereo", "domani alle 18.30", ["Fai vedere le ali"]), ("fai un video sui gatti, poi pubblicalo", "Gatti", "", []), ("Fammi uno short su come si crea un sito. Quando e' pronto caricalo su youtube stasera alle 9", "Come si crea un sito", "stasera alle 9", [])] as [(String, String, String, [String])] {
+        let i = Indicazioni.leggi(s).0, q = ChatBrain.quickIntent(s)
+        prova("quando uscire: \(s)", i.argomento == a && i.uscita == u && i.nonCapite == nil && (i.richieste ?? []) == r && q?.topic == a, "\(i) \(q as Any)")
+    }
+    prova("argomento del modello col pubblicalo: pulito", Indicazioni.senzaNote("Gatti, poi pubblicalo domani alle 18") == "Gatti", Indicazioni.senzaNote("Gatti, poi pubblicalo domani alle 18"))
+    prova("non pubblicarlo non e' un'ora", Indicazioni.leggi("fammi uno short sui gatti, non pubblicarlo").0.uscita == nil && Indicazioni.leggi("fammi uno short sui gatti, poi pubblicalo su instagram").0.nonCapite?.isEmpty == false)
+    // le chiusure dette in chat: come le regole, dopo la risposta, e l'Autore non le legge
+    let nessuna = RegoleVive(LibroRegole(), canale: nil)
+    for (s, f) in [("Fammi uno short su come vola un aereo. Fai vedere le ali. Finisci con una domanda per i commenti", ["Tu che ne pensi? Lo scrivi nei commenti?"]), ("Fammi uno short sui gatti, alla fine chiedi di iscriversi", ["Ti iscrivi al canale?"]), ("Fammi uno short sui gatti e chiedi di iscriversi al canale", ["Ti iscrivi al canale?"]),
+                   ("Fammi uno short sui gatti. Alla fine chiedi di iscriversi e lasciare un like", ["Ci lasci un mi piace?", "Ti iscrivi al canale?"]), ("Fammi uno short sui gatti, chiudi con una domanda", ["E tu, lo sapevi?"])] {
+        let i = Indicazioni.leggi(s).0, c = nessuna.chiusure(seme: 0, dopo: i), p = i.perIlModello.lowercased()
+        prova("chiusura in chat: \(s)", c == f && !i.vuote && !p.contains("domanda") && !p.contains("iscriv") && i.nonCapite == nil && !(i.argomento ?? "").contains("chiedi"), "\(c) \(i)")
+        prova("e la strada di prima la legge: \(s)", i.conChiusure.contains(i.chiusure![0]))
+    }
+    for s in ["Fammi uno short sui gatti, chiudi con una domanda sul loro carattere", "Fammi uno short sui gatti. Parti con una domanda", "Fammi uno short su come si chiede un prestito", "Fammi uno short sui gatti. Non chiedere di iscriversi"] { let i = Indicazioni.leggi(s).0; prova("non e' una chiusura fissa: \(s)", i.chiusure == nil && nessuna.chiusure(seme: 0, dopo: i).isEmpty, i) }
     // l'argomento che arriva sporco (dal modello, da un messaggio salvato) si pulisce prima di cercare le fonti
     for (s, a) in [("Un sottomarino riesce davvero a scendere e a risalire. Fai vedere le casse che si riempiono d'acqua e poi si svuotano con l'aria. Parti con una domanda che incuriosisce", "Un sottomarino riesce davvero a scendere e a risalire"),
                    ("Come fa un sottomarino a scendere e a risalire. Fai vedere le casse che si riempiono d'acqua", "Come fa un sottomarino a scendere e a risalire"), ("Come vola il drone, parti con una domanda", "Come vola il drone"),
