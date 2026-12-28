@@ -108,7 +108,7 @@ def catena(a, w="", en="", seme=7):
     if not P:   # nessuno dei pezzi chiesti si puo' disegnare: li sceglie lui, sapendo che cosa si deve capire
         u = colori(chiedi(S3, P3(nome, dom, [], [], v.get("CAPIRE", "")), 130, 0.2, seme)); P, v2 = leggi([(u[k][0], "") for k in sorted(u) if len(u[k]) > 2 and u[k][0] != nome][:3], {n + 1: u[k] for n, k in enumerate([k for k in sorted(u) if len(u[k]) > 2 and u[k][0] != nome])}); via += v2
     d = sum(p[4].startswith("INSIDE") for p in P); chiaro = re.search(r"\b(?:clear|transparent)\b", R["fuori"].lower())
-    b = sum(p[5].startswith("YES") for p in P); R["vista"] = "DIETRO" if b * 2 >= max(1, len(P)) and sum(p[4].startswith("INSIDE") and not p[5].startswith("YES") for p in P) < 2 else "DENTRO" if not chiaro and (d * 2 > len(P) or d >= 2 or d and re.search(r"\b(?:all.interno)\b", vo.lower())) else "FUORI"
+    b = sum(p[5].startswith("YES") for p in P); R["vista"] = "DIETRO" if b and not any(p[4].startswith("OUTSIDE") and not p[5].startswith("YES") for p in P) and sum(p[4].startswith("INSIDE") and not p[5].startswith("YES") for p in P) < 2 else "DENTRO" if not chiaro and (d * 2 > len(P) or d >= 2 or d and re.search(r"\b(?:all.interno)\b", vo.lower())) else "FUORI"
     P = [p for p in P if p[5].startswith("YES") or not p[4].startswith("INSIDE")] if R["vista"] == "DIETRO" else [p for p in P if not p[4].startswith("INSIDE") or chiaro] or P if R["vista"] == "FUORI" else P
     R["parti"] = P; R["via"] = via
     if not P: R["grezzo"] = raw1 + " //// " + raw
