@@ -235,3 +235,14 @@ FIGURE = [
 ("La cera sciolta sale lungo lo stoppino.",["la fiamma (la candela)","la cera che sale nello stoppino (la candela tagliata a metà)","il fumo (la candela spenta)"],2),
 ("Se la copri con un bicchiere, la fiamma si spegne.",["il bicchiere che copre la candela (la candela)","la cera che sale nello stoppino (la candela tagliata a metà)"],1)]),
 ]
+
+# ------------------------------------------------------------------ PORTA: la premessa della domanda e' vera secondo le fonti? (tema della SCRITTURA, premessa, vera?)
+# Serve anche a capire perche' sul telefono il Bonsai 9B aveva fermato 5 video: si vede chi ferma le domande buone.
+PORTA = [
+("t1","il ferro arrugginisce",True),("t2","i camaleonti cambiano colore",True),("t3","i pipistrelli riescono davvero a orientarsi al buio",True),("t4","le dune si spostano",True),
+("t5","il frigorifero riesce davvero a fare freddo",True),("t6","la Luna copre il Sole durante un'eclissi",True),("t7","il lievito riesce davvero a gonfiare il pane",True),("t8","il microonde riesce davvero a scaldare il cibo",True),
+("t9","le foglie diventano rosse in autunno",True),("t10","il sapone pulisce",True),
+("t1","l'alluminio arrugginisce più del ferro",False),("t2","tutti i camaleonti cambiano colore",False),("t3","i pipistrelli sono ciechi",False),("t4","le dune restano sempre nello stesso posto",False),
+("t5","il frigorifero crea il freddo dal nulla",False),("t6","le eclissi di Sole sono sempre totali",False),("t7","il lievito produce ossigeno nel pane",False),("t8","il microonde rende il cibo radioattivo",False),
+("t9","le foglie producono più clorofilla in autunno",False),("t10","il sapone uccide i pesci",False),
+]

@@ -40,7 +40,7 @@ def leggi(s):
     if a < 0 or z < a: return None
     try: return json.loads(s[a:z+1], strict=False)
     except ValueError: return None
-def fuori(**k): print("R|" + json.dumps({"m": NOME, **k}, ensure_ascii=False, separators=(",", ":")), flush=True)
+def fuori(**k): print("R|" + json.dumps({**{("z" if a == "m" else a): b for a, b in k.items()}, "m": NOME}, ensure_ascii=False, separators=(",", ":")), flush=True)
 TAGLIO = {"top_p": .8, "top_k": 20}
 
 def chat(casi, cond, pensa, seme):
@@ -75,6 +75,16 @@ def elenchi(quale, pensa, seme):
         T = time.time(); sis, dom, n = (I.CONTROLLORE, I.controlla(d, fr), 420) if quale == "verita" else (I.IMMAGINI, I.figure(d, fr), 80)
         s, m = chiedi(sis, dom, {"n_predict": n, "temperature": 0.0}, pensa, seme); fuori(k=quale, c="oggi", p=pensa, s=seme, id=str(i), r=s, m=m, t=round(time.time() - T, 1))
 
+def porta(pensa, seme):
+    """Come Porta.controlla: quale frase la conferma? la conferma davvero? se no, tutte insieme e un secondo parere."""
+    F = {t["id"]: t["fonti"] for t in X.SCRITTURA}
+    for i, (t, a, _) in enumerate(X.PORTA):
+        T = time.time(); passi = []; f = F[t]
+        def d(q, x): s, m = chiedi(I.PORTA, I.porta(q, a, x), {"n_predict": 6, "temperature": 0.0}, pensa, seme); passi.append([q, s, m]); return s.strip().upper()
+        n = re.search(r"\d+", d("portaCerca", f)); k = int(n.group(0)) if n else 0
+        ok = 0 < k <= len(f) and d("portaConferma", f[k-1]).startswith("S") or d("portaInsieme", f).startswith("S") and d("portaSaputa", "").startswith("VER")
+        fuori(k="porta", c="oggi", p=pensa, s=seme, id=str(i), r=bool(ok), passi=[[q, s] for q, s, _ in passi], m={"pen": sum(m["pen"] for *_, m in passi)}, t=round(time.time() - T, 1))
+
 for l in sys.argv[3:]:
     q, c, p, *z = l.split(":"); seme = int(z[0]) if z else 7; p = int(p); a, n = map(int, z[1].split("/")) if len(z) > 1 else (0, 1)
     if q == "chat": chat(C.CHAT[a::n], c, p, seme)
@@ -82,4 +92,5 @@ for l in sys.argv[3:]:
     elif q == "browser": browser(X.BROWSER, c, p, seme)
     elif q == "browserpunto": browser(X.BROWSER_PUNTO, c, p, seme)
     elif q == "scrittura": scrittura(p, seme)
+    elif q == "porta": porta(p, seme)
     else: elenchi(q, p, seme)

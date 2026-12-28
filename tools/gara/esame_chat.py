@@ -8,7 +8,7 @@ accettate = lista di azioni giuste; None = nessuna azione. Ogni campo e' un'espr
 def A(name, **campi): return dict(name=name, **campi)
 U, L = "u", "a"   # chi parla: utente, assistente
 N = None
-D = r"\?"         # nella risposta c'e' una domanda
+D = r"\?|\b(?:dimmi|ditemi|scriv\w*|manda\w*|dammi|fornisci\w*|indica\w*|mi serve|ho bisogno|devo sapere)\b"   # la risposta chiede il dato
 
 PRONTO_FARO = (L, 'Pronto! 0:38 min. "Come funziona un faro". Lo pubblico?')
 IDEE = [(U, "che video potrei fare"), (L, "Tre idee: 1. Perché il miele non scade 2. Come vede il mondo un'ape 3. Perché le lucciole brillano. Io farei la prima.")]

@@ -64,9 +64,14 @@ def voti_elenco(x):
     return out
 def righe(files):
     for f in files:
+        nome = None
         for l in open(f, encoding="utf-8", errors="replace"):
+            if g := re.search(r"Z   M: (\w+)$", l.rstrip()): nome = g.group(1)
             i = l.find("R|{")
-            if i >= 0: yield json.loads(l[i+2:])
+            if i < 0: continue
+            x = json.loads(l[i+2:])
+            if isinstance(x["m"], dict): x["z"], x["m"] = x["m"], nome      # i registri del primo turno
+            yield x
 def tutti(files):
     """{(compito, condizione, pensa, modello, seme): {caso: (giusto, grave, risposta, frase, giusto al primo colpo, secondi, riga)}}"""
     T = collections.defaultdict(dict)
@@ -76,6 +81,7 @@ def tutti(files):
             v = voto_chat if x["k"] == "chat" else voto_browser; T[k][x["id"]] = (*v(x), v(x, True)[0], x["t"], x)
         elif x["k"] in ("verita", "figure"):
             for i, ok, gr, d in voti_elenco(x): T[k][i] = (ok, gr, d, "", ok, x["t"], x)
+        elif x["k"] == "porta": g = X.PORTA[int(x["id"])][2]; ok = x["r"] == g; T[k][x["id"]] = (ok, x["r"] and not g, x["passi"], X.PORTA[int(x["id"])][1], ok, x["t"], x)
         else: T[k][x["id"]] = (None, False, None, "", None, x["t"], x)
     return T
 if __name__ == "__main__":
