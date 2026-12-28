@@ -41,4 +41,10 @@ NUOVI = [
  ("razzo", "razzo spaziale", "Come fa un razzo ad andare nello spazio?", "I motori bruciano il carburante, e i serbatoi vuoti si staccano."),
  ("inflazione", "inflazione", "Che cos'e' l'inflazione?", "Con gli stessi soldi si riempie un carrello sempre piu' vuoto."),
  ("democrazia", "democrazia", "Come funziona la democrazia?", "Ogni cittadino mette la sua scheda nell'urna.")]
-TUTTI = {a[0]: a for a in VECCHI + PROVA + NUOVI}
+# presi dopo aver visto i testi dei NUOVI: nessuna regola e' nata guardando questi
+FRESCHI = [
+ ("mongolfiera", "mongolfiera", "Perche' la mongolfiera sale?", "Il bruciatore scalda l'aria dentro il pallone."),
+ ("stomaco", "stomaco", "Come digeriamo?", "L'acido scioglie il cibo mentre i muscoli lo mescolano."),
+ ("acquedotto", "acquedotto romano", "Come arrivava l'acqua a Roma?", "L'acqua scorre in discesa sopra gli archi."),
+ ("giustizia", "giustizia", "Che cos'e' la giustizia?", "Il giudice pesa le ragioni di tutti prima di decidere.")]
+TUTTI = {a[0]: a for a in VECCHI + PROVA + NUOVI + FRESCHI}

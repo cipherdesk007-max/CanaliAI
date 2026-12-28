@@ -98,6 +98,12 @@ def catena(a, w="", en="", seme=7):
     return R
 if __name__ == "__main__":
     k, n = map(int, sys.argv[1].split("/")); s = server()
+    if os.environ.get("VOTI"):
+        E = [("libertà",), ("amore",), ("tempo",), ("gravità",), ("intelligenza artificiale",), ("vento",), ("elettricità",), ("luce",), ("terremoto",), ("sangue",)]
+        for a in ([(x[1],) for x in TUTTI.values()] + E)[k::n]:
+            c = a[0]; print("VOTI", c, "|", chiedi(GA[0], GA[1].format(c), 4, 0.1)[:1], chiedi(SI, GF(c), 3, 0), "tocca", chiedi("Answer only YES or NO.", f'Is "{c}" a physical thing you can see and touch?', 3, 0),
+                "cosa", chiedi("Rispondi con una parola sola.", f'"{c}" e\' una cosa che esiste davvero e ha una forma, oppure un concetto astratto? Rispondi COSA o CONCETTO.', 5, 0), "forma", chiedi(SI, f"Se devo disegnare \"{c}\", ha una forma sua che tutti riconoscono?", 3, 0), flush=True)
+        sys.exit()
     voluti = [x for x in os.environ.get('SOLO', '').split(',') if x]
     for a in ([TUTTI[x] for x in voluti] or quali)[k::n]:
         en, w = voce(a[1]); x = catena(a, w, en); print("\n#####", a[0], "|", a[1], "|", a[3], "| voce:", en, len(w))
