@@ -185,6 +185,9 @@ do {
     prova("regole vere: la tabella c'e'", attesi.count >= 71, attesi.count)
     for r in attesi { let t = String(r.components(separatedBy: " | ")[0]), a = arrivo(t); prova("regola vera: \(t)", a == r, "\n       atteso \(r)\n       viene  \(a)") }
 }
+for r in ["non chiudere mai con una domanda", "non finire mai con una domanda", "non iniziare con una domanda"] { prova("domanda negata: \(r)", !RegolaLetta.leggi(r).controlli.contains { if case .domanda = $0 { return true }; return false }) }
+prova("domanda chiesta resta chiesta", RegolaLetta.leggi("finisci sempre con una domanda").controlli.contains { if case .domanda(.fine) = $0 { return true }; return false })
+
 // MARK: uscita: ore dettate, minuti, quante al giorno, il canale che ha le sue
 do {
     func o(_ l: [String]) -> ScheduleStudy.Orari { var b = LibroRegole(); for t in l.reversed() { b.aggiungi(t) }; return RegoleVive(b, canale: nil).orari }

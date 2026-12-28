@@ -320,9 +320,9 @@ struct RegolaLetta: Hashable {
         if let g = prendi(#"\b(?:finisci|chiudi|termina|concludi|finire|chiudere)\w* "# + sempre + #"(?:con la frase|con le parole|dicendo|con)\s*:\s*(.{3,200}?)\s*$"#) ?? prendi(#"\b(?:finisci|chiudi|termina|concludi|finire|chiudere)\w* "# + sempre + #"(?:con la frase|con le parole|dicendo(?: che)?):?\s+([^:"~]{3,200}?)\s*$"#) { r.controlli.append(.frase(maiuscola(pulita(g[1])), .fine)) }
         if let g = prendi(#"\b(?:inizia|comincia|apri|iniziare)\w* "# + sempre + #"(?:con la frase|con le parole|dicendo|con)\s*:\s*(.{3,200}?)\s*$"#) ?? prendi(#"\b(?:inizia|comincia|apri|iniziare)\w* "# + sempre + #"(?:con la frase|con le parole|dicendo):?\s+([^:"~]{3,200}?)\s*$"#) { r.controlli.append(.frase(maiuscola(pulita(g[1])), .inizio)) }
         // "non chiudere mai con una domanda" e' il contrario: la segue chi scrive, e l'app non ne aggiunge
-        if c(#"\b(?:non|mai|niente|senza|evita\w*|basta)\b[^.;,~"]{0,25}\b(?:finire|finir|finisc\w*|chiud\w*|termin\w*|conclud\w*|domand\w* (?:alla fine|in fondo|finale))\b[^.;,~"]{0,25}"#), c(#"\bdomand"#) { r.anchAI = true }
-        else if prendi(#"\b(?:finisc|chiud|termin|conclud|finire|alla fine|l'ultima frase)\w*(?:(?!rispo)[^.;,~"]){0,35}\b(?:con )?(?:una |fai una )?domanda\b"#) != nil { r.controlli.append(.domanda(.fine)) }
-        if prendi(#"\b(?:inizi|cominc|apr|la prima frase|il gancio)\w*[^.;,~"]{0,35}\b(?:con )?una domanda\b"#) != nil { r.controlli.append(.domanda(.inizio)) }
+        let senzaDomanda = c(#"\b(?:non|mai|niente|senza|evita\w*|nessun\w*)\b[^.;,~"]{0,25}\b(?:finisc|chiud|termin|conclud|finir|alla fine|l'ultima frase|inizi|cominc|apr|la prima frase)\w*[^.;,~"]{0,35}\bdomand"#)
+        if !senzaDomanda, prendi(#"\b(?:finisc|chiud|termin|conclud|finire|alla fine|l'ultima frase)\w*(?:(?!rispo)[^.;,~"]){0,35}\b(?:con )?(?:una |fai una )?domanda\b"#) != nil { r.controlli.append(.domanda(.fine)) }
+        if !senzaDomanda, prendi(#"\b(?:inizi|cominc|apr|la prima frase|il gancio)\w*[^.;,~"]{0,35}\b(?:con )?una domanda\b"#) != nil { r.controlli.append(.domanda(.inizio)) }
 
         // aspetto e musica (prima dei divieti di parole: "non usare la musica" non e' una parola vietata)
         if prendi(no + #"neon\b"#) != nil { r.controlli.append(.senzaLook([.neon, .synthwave])) }
