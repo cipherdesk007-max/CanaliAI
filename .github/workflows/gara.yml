@@ -6,26 +6,47 @@ on:
 permissions:
   contents: read
 jobs:
-  velocita:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-24.04, ubuntu-24.04-arm]
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 60
+  motore:   # lo stesso programma per tutti: il ramo ufficiale di Prism ML di llama.cpp, commit fisso
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 30
+    outputs:
+      lavori: ${{ steps.l.outputs.lavori }}
     steps:
       - uses: actions/checkout@v4
         with: { persist-credentials: false }
-      - name: motori
+      - id: l
+        run: echo "lavori=$(jq -c . tools/gara/turno.json)" >> "$GITHUB_OUTPUT"
+      - id: c
+        uses: actions/cache@v4
+        with: { path: motore, key: "prism-b12397-30256a2-arm-1" }
+      - if: steps.c.outputs.cache-hit != 'true'
         run: |
-          lscpu | grep -E "Model name|^CPU\(s\)|Thread" ; lscpu | grep -oE "avx512\w*|avx2|i8mm|asimddp|sve2?" | sort -u | tr '\n' ' '
-          A=$([ "$(uname -m)" = aarch64 ] && echo arm64 || echo x64)
-          mkdir -p $RUNNER_TEMP/uff $RUNNER_TEMP/m; cd $RUNNER_TEMP
-          curl -sSfL "https://github.com/ggml-org/llama.cpp/releases/download/b13171/llama-b13171-bin-ubuntu-$A.tar.gz" -o uff.tgz; sha256sum uff.tgz; tar xzf uff.tgz -C uff --strip-components=1; ls uff | head -30
-          git clone -q --depth 1 -b prism-b12397-30256a2 https://github.com/PrismML-Eng/llama.cpp fork; git -C fork rev-parse HEAD
-          cmake -S fork -B fork/build -DCMAKE_BUILD_TYPE=Release -DLLAMA_CURL=OFF -DLLAMA_BUILD_TESTS=OFF > /dev/null; cmake --build fork/build -j4 --target llama-bench > /dev/null
-      - name: misura
-        run: |
-          cd $RUNNER_TEMP
-          for m in q4 b4 b4p b9 b9p; do bash $GITHUB_WORKSPACE/tools/gara/scarica.sh $m m
-            for e in uff/llama-bench fork/build/bin/llama-bench; do echo "== $m $e"; LD_LIBRARY_PATH=$(dirname $e) timeout 300 $e -m m/$m.gguf -t 4 -p 256 -n 24 -r 1 -fa 1 2>&1 | grep -E "^\||rror" | cut -c1-200 || true; done; rm m/$m.gguf; done
+          git clone -q --depth 1 -b prism-b12397-30256a2 https://github.com/PrismML-Eng/llama.cpp $RUNNER_TEMP/f
+          [ "$(git -C $RUNNER_TEMP/f rev-parse HEAD)" = 30256a29ac568755d53fc5ee2eea3facd0a780a9 ]
+          cmake -S $RUNNER_TEMP/f -B $RUNNER_TEMP/b -DCMAKE_BUILD_TYPE=Release -DLLAMA_CURL=OFF -DLLAMA_BUILD_TESTS=OFF -DGGML_NATIVE=OFF -DGGML_CPU_ARM_ARCH=armv8.6-a+sve+i8mm+dotprod -DBUILD_SHARED_LIBS=OFF > /dev/null
+          cmake --build $RUNNER_TEMP/b -j4 --target llama-server > /dev/null; mkdir motore; cp $RUNNER_TEMP/b/bin/llama-server motore/
+      - uses: actions/upload-artifact@v4
+        with: { name: motore, path: motore, retention-days: 1 }
+  gara:
+    needs: motore
+    strategy:
+      fail-fast: false
+      max-parallel: 15
+      matrix:
+        include: ${{ fromJson(needs.motore.outputs.lavori) }}
+    name: ${{ matrix.m }} ${{ matrix.l }}
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/download-artifact@v4
+        with: { name: motore, path: motore }
+      - run: |
+          lscpu | grep "Model name"; bash tools/gara/scarica.sh "$M" "$RUNNER_TEMP/m"; mkdir -p "$RUNNER_TEMP/slot"; chmod +x motore/llama-server
+          motore/llama-server -m "$RUNNER_TEMP/m/$M.gguf" --host 127.0.0.1 --port 8099 -t 4 -np 1 -c 8192 -fa on --jinja --cache-ram 0 --slot-save-path "$RUNNER_TEMP/slot" > "$RUNNER_TEMP/s.log" 2>&1 &
+          for i in $(seq 90); do curl -s 127.0.0.1:8099/health | grep -q '"ok"' && break; sleep 2; done
+          python3 tools/gara/gara.py http://127.0.0.1:8099 "$M" $L || { tail -40 "$RUNNER_TEMP/s.log"; exit 1; }
+        env:
+          M: ${{ matrix.m }}
+          L: ${{ matrix.l }}
