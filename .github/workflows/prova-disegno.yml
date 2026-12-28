@@ -1,0 +1,64 @@
+# Il motore di disegno dell'app coi pesi veri su un chip Apple. Non pubblica niente: numeri e immagini (base64) nel registro.
+name: Prova disegno
+on:
+  push:
+    branches: ["prova-disegno/**"]
+concurrency:
+  group: prova-disegno-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  disegna:
+    runs-on: macos-26
+    timeout-minutes: 150
+    defaults: {run: {working-directory: tools/prova-disegno}}
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - name: Macchina
+        run: |
+          X=$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1); sudo xcode-select -s "$X/Contents/Developer"; xcodebuild -version
+          sysctl -n machdep.cpu.brand_string hw.ncpu hw.memsize; df -h / | tail -1
+      - name: Compila
+        run: |
+          set -o pipefail; python3 prepara.py
+          xcodebuild -scheme ProvaDisegno-Package -configuration Release -destination 'platform=macOS,arch=arm64' -derivedDataPath dd -skipMacroValidation -skipPackagePluginValidation CODE_SIGNING_ALLOWED=NO build > build.log 2>&1 || { grep -E "error:|fatal" build.log | sort -u | head -40; tail -5 build.log; exit 1; }
+          ls dd/Build/Products/Release; ln -s dd/Build/Products/Release r
+      - name: Sonda della scheda grafica
+        run: |
+          D=""; r/bonsai sonda || { echo "SONDA fallita ($?): si usa il processore"; D="--cpu"; }
+          echo "D=$D" >> $GITHUB_ENV; r/bonsai frasi
+      - name: Modello dai nostri pezzi
+        run: python3 scarica.py
+      - name: Il motore dell'app
+        timeout-minutes: 60
+        run: r/bonsai disegna app 7 0 512 $D
+      - name: Il motore con poca memoria (a strati e a tasselli)
+        if: ${{ !cancelled() }}
+        timeout-minutes: 30
+        run: |
+          r/bonsai disegna leggero 7 1500 512 0,1 $D
+      - name: Il motore con la frase allungata a 512
+        if: ${{ !cancelled() }}
+        timeout-minutes: 45
+        run: r/bonsai512 disegna app512 7 0 512 $D
+      - name: Il programma di Prism ML
+        if: ${{ !cancelled() }}
+        timeout-minutes: 45
+        run: |
+          python3 -m venv v || true; brew list python@3.12 >/dev/null 2>&1 || brew install -q python@3.12; $(brew --prefix)/bin/python3.12 -m venv --clear v
+          git clone -q https://github.com/PrismML-Eng/image-studio || git clone -q https://github.com/PrismML-Eng/Image-Studio image-studio
+          v/bin/pip install -q "git+https://github.com/PrismML-Eng/mflux-prism.git@bcd13e83b7fcfd76186c98ef322dd9cf28e996c1" httpx pillow numpy
+          v/bin/pip list | grep -i "mlx\|mflux"
+          v/bin/python ufficiale.py prism scalini 7; v/bin/python ufficiale.py prism512 lungo 7
+      - name: FLUX.2 klein a 4 bit con lo stesso motore
+        if: ${{ !cancelled() }}
+        timeout-minutes: 45
+        run: python3 scarica.py klein && r/klein disegna klein 7 0 512 $D
+      - name: Confronti e immagini
+        if: ${{ always() }}
+        run: |
+          [ -x v/bin/python ] && v/bin/python -c "import PIL, numpy" || { python3 -m venv v; v/bin/pip install -q pillow numpy; }
+          for c in "app prism" "app512 prism512" "leggero app" "app app512" "prism prism512" "app klein"; do v/bin/python confronta.py $c || true; done
+          v/bin/python confronta.py mostra app leggero app512 prism prism512 klein

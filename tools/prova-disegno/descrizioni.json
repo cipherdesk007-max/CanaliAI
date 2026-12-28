@@ -1,0 +1,34 @@
+[
+ {
+  "id": "ape",
+  "testo": "NOME: honeybee\nVISTA: FUORI\nASPETTO: A fuzzy black and yellow insect with translucent wings, long legs, and a visible coiled proboscide tip, standing alone on a surface.\nPARTI: corpo, ali, proboscide"
+ },
+ {
+  "id": "cuore",
+  "testo": "NOME: Heart, the organ pumping blood through the body.\nVISTA: FUORI\nASPETTO: A thick, muscular, reddish-pink spongy organ with a rough texture, shaped like a cone with two chambers clearly visible and no surrounding tissue.\nPARTI: ventricoli, atrio sinistro, valvole"
+ },
+ {
+  "id": "frigo",
+  "testo": "NOME: refrigerator\nVISTA: FUORI\nASPETTO: A rectangular metal box with a smooth white surface, a black handle on the front door, and a small digital display panel near the top right corner.\nPARTI: porta, maniglia, display"
+ },
+ {
+  "id": "motore",
+  "testo": "NOME: Internal combustion engine\nVISTA: DENTRO\nASPETTO: Metallic gray cylinder with visible piston moving up and down inside, surrounded by copper spark plugs and black rubber seals, all resting on a steel base.\nPARTI: Cilindro, pistone, valvola"
+ },
+ {
+  "id": "occhio",
+  "testo": "NOME: human eye\nVISTA: DENTRO\nASPETTO: A smooth, pale sphere with a dark central pupil and a colorful iris, featuring visible internal layers like the retina and lens, rendered in realistic skin tones against a neutral background.\nPARTI: pupilla, iris, retina"
+ },
+ {
+  "id": "pane",
+  "testo": "NOME: bread\nVISTA: FUORI\nASPETTO: A soft, golden-brown loaf with a porous texture, rising visibly as gas bubbles expand within the dough structure.\nPARTI: impasto, bolle di gas, crosta"
+ },
+ {
+  "id": "piramide",
+  "testo": "NOME: Egyptian pyramid\nVISTA: DENTRO\nASPETTO: A massive stone structure with a smooth triangular face, featuring internal corridors and a king's chamber, rendered in warm beige limestone tones under bright sunlight.\nPARTI: corridoi, camera del re, base"
+ },
+ {
+  "id": "sottomarino",
+  "testo": "NOME: submarine\nVISTA: FUORI\nASPETTO: A metallic grey hull with a conning tower and portholes, floating in deep blue water with visible water rushing into its sides.\nPARTI: serbatoi, scocca, torretta"
+ }
+]
