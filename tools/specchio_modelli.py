@@ -1,0 +1,57 @@
+"""Copia nella release "modelli-1" del progetto i modelli aperti che l'app usa, cosi' app e Mac li scaricano da qui.
+Revisioni fisse e impronte controllate; i file sopra 1,9 GB vanno a pezzi (GitHub ne accetta fino a 2). Scrive modelli.json, l'elenco che legge l'app.
+I modelli NON sono nostri: licenza Apache 2.0, crediti e licenze vanno insieme ai file. Uso (in GitHub Actions): python3 tools/specchio_modelli.py cartella"""
+import hashlib, json, os, subprocess, sys, urllib.request
+
+TAG, TAGLIO = "modelli-1", 1_900_000_000
+MODELLI = {
+    "testo": dict(repo="mlx-community/Qwen3.5-4B-MLX-4bit", rev="32f3e8ecf65426fc3306969496342d504bfa13f3", licenza="Apache 2.0", base="Qwen3.5 4B di Qwen, convertito in MLX da mlx-community", solo=None),
+    "disegno": dict(repo="prism-ml/bonsai-image-ternary-4B-mlx-2bit", rev="2c24c81b934a658ba5590cf39088ba929985b4a8", licenza="Apache 2.0",
+                    base="Bonsai Image 4B di Prism ML, da FLUX.2 klein 4B di Black Forest Labs; testo di Qwen3 4B",
+                    solo=("LICENSE", "NOTICE.md", "manifest.json", "scheduler/", "text_encoder-mlx-4bit/", "transformer-packed-mflux/", "vae/")),
+}
+
+def api(u):
+    with urllib.request.urlopen(u, timeout=60) as r: return json.load(r)
+
+def main(d):
+    os.makedirs(d, exist_ok=True); elenco = {}
+    repo = os.environ["GITHUB_REPOSITORY"]
+    gh = lambda *a, **k: subprocess.run(["gh", *a], check=True, text=True, **k)
+    if subprocess.run(["gh", "release", "view", TAG], capture_output=True).returncode:
+        gh("release", "create", TAG, "--prerelease", "--title", "Modelli AI dell'app", "--notes", "Copie dei modelli aperti usati dall'app (Apache 2.0). Autori e licenze in modelli.json e nei file LICENSE.")
+    gia = {a["name"]: a["size"] for a in json.loads(gh("release", "view", TAG, "--json", "assets", capture_output=True).stdout)["assets"]}
+    for nome, m in MODELLI.items():
+        file = []
+        for x in api(f"https://huggingface.co/api/models/{m['repo']}/revision/{m['rev']}?blobs=true")["siblings"]:
+            f = x["rfilename"]
+            if f.startswith((".git", "README", "assets/")) or (m["solo"] and not f.startswith(m["solo"])): continue
+            p = os.path.join(d, "intero"); h = hashlib.sha256()
+            with urllib.request.urlopen(f"https://huggingface.co/{m['repo']}/resolve/{m['rev']}/{f}", timeout=120) as r, open(p, "wb") as o:
+                while b := r.read(1 << 22): h.update(b); o.write(b)
+            byte, sha = os.path.getsize(p), h.hexdigest()
+            atteso = (x.get("lfs") or {}).get("sha256")
+            if byte != x["size"] or (atteso and atteso != sha): sys.exit(f"{f}: il file scaricato non corrisponde")
+            pezzi = []
+            with open(p, "rb") as i:
+                n = 0
+                while n == 0 or i.tell() < byte:
+                    a = f"{nome}-{f.replace('/', '__')}" + (f".{n:02d}" if byte > TAGLIO else ""); q = os.path.join(d, a); k = hashlib.sha256(); resta = TAGLIO
+                    with open(q, "wb") as o:
+                        while resta and (b := i.read(min(1 << 22, resta))): k.update(b); o.write(b); resta -= len(b)
+                    g = os.path.getsize(q)
+                    if gia.get(a) != g: gh("release", "upload", TAG, q, "--clobber")
+                    pezzi.append(dict(url=f"https://github.com/{repo}/releases/download/{TAG}/{a}", byte=g, sha=k.hexdigest())); os.remove(q); n += 1
+            os.remove(p); file.append(dict(nome=f, byte=byte, sha=sha, pezzi=pezzi)); print(nome, f, byte, len(pezzi), flush=True)
+        elenco[nome] = dict(base=m["base"], licenza=m["licenza"], origine=f"https://huggingface.co/{m['repo']}/tree/{m['rev']}", byte=sum(f["byte"] for f in file), file=file)
+    j = os.path.join(d, "modelli.json"); open(j, "w").write(json.dumps(elenco, indent=1, ensure_ascii=False) + "\n")
+    gh("release", "upload", TAG, j, "--clobber")
+    # si ricontrolla quello che e' davvero pubblicato
+    su = {a["name"]: a["size"] for a in json.loads(gh("release", "view", TAG, "--json", "assets", capture_output=True).stdout)["assets"]}
+    for m in elenco.values():
+        for f in m["file"]:
+            for p in f["pezzi"]:
+                if su.get(p["url"].rsplit("/", 1)[1]) != p["byte"]: sys.exit("manca nella release: " + p["url"])
+    print("ELENCO"); print(open(j).read())
+
+if __name__ == "__main__": main(sys.argv[1])
