@@ -1,1 +1,1 @@
-interessi,memoria,occhio,piramide,cactus,castello,ape,cuore,squalo,cometa,bici,motore
+cometa,vulcano,buconero

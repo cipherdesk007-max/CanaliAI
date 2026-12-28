@@ -37,7 +37,7 @@ def P3(nome, dom, parti, f, capire=""): return f"""A video explains: "{dom}"
 The picture shows one {nome}.
 """ + ("True facts:\n" + "\n".join("- " + x for x in f) + "\n" if f else "") + f"""For each part write one line in English: number. name of the part | its real colour and material, at most 4 words | where it is in the {nome}, at most 6 words
 Example for a wine bottle: 1. cork | light brown bark | at the top of the neck
-Parts hidden inside still have a colour. Only for a gas, a force, an electric charge or something too tiny for the naked eye write TINY as its colour.
+Parts hidden inside still have a colour. Only for an invisible gas, a force, an electric charge or something too tiny for the naked eye write TINY as its colour.
 """ + (f"Parts of the {nome}:\n" + "\n".join(f"{i+1}. {p}" for i, p in enumerate(parti)) if parti else f"Choose the two or three parts of the {nome} that explain this: {capire}")
 DENT = r"\b(?:inside|within|beneath|underneath|inner|deep|in the (?:center|centre|middle|core))\b"
 def V3(nome, p): return f"Look at a normal whole {nome} from the outside, without opening or cutting it. Can you see its {p}?"
