@@ -143,8 +143,13 @@ extension Giro {
 
     /// Il passo ridisegnerebbe la cosa che nel video c'e' gia' davvero ("la bocca del vulcano" accanto al vulcano aperto): due vulcani confondono, resta la figura vera.
     func giaInScena(_ p: SchemaVideo.Passo, _ s: Scena) -> Bool {
-        let P = s.soggetti.values.filter { $0.costruttore != SoggettoCreato.chiaveSchema }.flatMap { catalogo.costruttori[$0.costruttore]?.parole ?? [] }.filter { !Catalogo.vaghe.contains($0) }.map { ScriptParser.fold($0) }
-        return p.nomi.contains { n in ScriptParser.content(n).contains { w in P.contains { Catalogo.nomina($0, ScriptParser.fold(w)) } } }
+        let veri = s.soggetti.values.filter { $0.costruttore != SoggettoCreato.chiaveSchema }
+        func dice(_ n: String, _ P: [String]) -> Bool { ScriptParser.content(n).contains { w in P.contains { Catalogo.nomina(ScriptParser.fold($0), ScriptParser.fold(w)) } } }
+        let cosa = veri.flatMap { catalogo.costruttori[$0.costruttore]?.parole ?? [] }.filter { !Catalogo.vaghe.contains($0) }
+        if p.nomi.contains(where: { dice($0, cosa) }) { return true }
+        // parla solo di pezzi che la figura vera ha gia' ("nasce la lava"): da soli diventerebbero dei blocchetti colorati
+        let pezzi = veri.flatMap { v in catalogo.parti(v).filter { $0 != "insieme" }.flatMap { [$0.replacingOccurrences(of: "_", with: " ")] + (catalogo.parte(v, $0)?.parole ?? []) } }
+        return !p.nomi.isEmpty && p.nomi.allSatisfy { dice($0, pezzi) }
     }
 
     /// Dopo le figure: dove la frase dice un'azione e si muoverebbe solo la camera, si vede l'azione. `ripetute`: frasi in cui si rivede l'evento di quella prima, perche' la loro non ne aveva uno.
