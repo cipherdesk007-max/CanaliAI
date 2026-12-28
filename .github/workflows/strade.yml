@@ -1,0 +1,39 @@
+name: Strade senza modello 3D
+on:
+  push:
+    branches: ["figure3d/strade*"]
+permissions:
+  contents: read
+jobs:
+  prova:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 170
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {n: v-tazza, cosa: "tazza", en: "red coffee mug", flux: "no"}
+          - {n: v-razzo, cosa: "razzo", en: "toy rocket", flux: "no"}
+          - {n: v-sgabello, cosa: "sgabello", en: "wooden stool", flux: "no"}
+    name: ${{ matrix.n }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Programmi e modelli
+        env: {GH_TOKEN: "${{ github.token }}", FLUX: "${{ matrix.flux }}"}
+        run: |
+          set -e
+          python3 -m venv v; v/bin/pip install -q pillow numpy scipy scikit-image onnxruntime "rembg[cpu]" playwright tokenizers
+          npm pack three@0.170.0 --silent; tar xf three-*.tgz; cp package/build/three.module.js tools/strade/; cp package/build/three.core.js tools/strade/ 2>/dev/null || true
+          H=https://huggingface.co; g() { curl -sSL --fail --retry 3 -o $1 $H/$2; }
+          g prof.onnx onnx-community/depth-anything-v2-small/resolve/main/onnx/model.onnx & g cv.onnx Xenova/clip-vit-base-patch32/resolve/main/onnx/vision_model.onnx & g ct.onnx Xenova/clip-vit-base-patch32/resolve/main/onnx/text_model.onnx & g tok.json Xenova/clip-vit-base-patch32/resolve/main/tokenizer.json &
+          prendi() { u=$(gh api repos/$1/releases --jq ".[].assets[]|select(.name|test(\"$2\"))|.browser_download_url" | head -1); echo "$u"; mkdir -p $3.t $3; curl -sSL --fail -o $3.a "$u"; case "$u" in *.zip) unzip -q $3.a -d $3.t;; *) tar xf $3.a -C $3.t;; esac; cp -r $(dirname $(find $3.t -name "$4" -type f | head -1))/. $3/; chmod +x $3/*; }
+          if [ "$FLUX" = si ]; then
+            g flux.gguf leejet/FLUX.2-klein-4B-GGUF/resolve/main/flux-2-klein-4b-Q4_0.gguf & g qwen.gguf unsloth/Qwen3-4B-GGUF/resolve/main/Qwen3-4B-Q4_0.gguf & g vae.safetensors black-forest-labs/FLUX.2-klein-4B/resolve/main/vae/diffusion_pytorch_model.safetensors & g testo.gguf unsloth/Qwen3.5-4B-GGUF/resolve/main/Qwen3.5-4B-Q4_K_M.gguf &
+            mkdir -p lora; g lora/foglio.safetensors fal/flux-2-klein-4b-spritesheet-lora/resolve/main/flux-spritesheet-lora.safetensors &
+            prendi leejet/stable-diffusion.cpp 'Linux-Ubuntu-24.04-x86_64\\.zip$' sd 'sd-cli'
+            prendi ggml-org/llama.cpp 'ubuntu-x64\\.(tar\\.gz|zip)$' llama 'llama-server'
+          fi
+          wait; ls -la *.onnx *.gguf 2>/dev/null || true; ls -la vae.safetensors lora 2>/dev/null || true
+      - name: Prova
+        env: {N: "${{ matrix.n }}", COSA: "${{ matrix.cosa }}", EN: "${{ matrix.en }}", ASP: "${{ matrix.asp }}", FLUX: "${{ matrix.flux }}"}
+        run: v/bin/python -u tools/strade/strade.py
