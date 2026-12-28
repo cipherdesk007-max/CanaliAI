@@ -6,6 +6,7 @@ File scambiati (tutti in Documents dell'app). Il Mac scrive sempre un file provv
                canaliai-training.jsonl + .json          esempi pronti e la loro impronta sha256 (se l'app li prepara)
                canaliai-richiesta.json                  {"id","azione","completo"}
                canaliai-app-stato.json                  adattatore in uso ed eventuale errore (facoltativo)
+               canaliai-app-vita.json                   app davanti, lasciata o chiusa (studio/vita.py)
                canaliai-log.txt                         registro dell'app
   Mac -> app   canaliai-pc-stato.json                   avanzamento (vedi motore.stato_iphone)
                canaliai-regole.json                     {"v":2,"testo","regole","vietate","voci"} (due versi)
@@ -39,8 +40,8 @@ class Staccato(Exception):
 
 
 class Telefono:
-    def __init__(self, lockdown, afc, radice, live):
-        self.lockdown, self.afc, self.radice, self.live = lockdown, afc, radice, live
+    def __init__(self, lockdown, afc, radice, live, processo=""):
+        self.lockdown, self.afc, self.radice, self.live, self.processo = lockdown, afc, radice, live, processo
         self.nome = lockdown.all_values.get("DeviceName") or "iPhone"
         self.ios = lockdown.all_values.get("ProductVersion") or "?"
 
@@ -109,7 +110,7 @@ class Telefono:
                     continue
                 radice, quando = await cls._cartella(afc, live)
                 if radice:
-                    trovata = (quando, afc, radice, live)
+                    trovata = (quando, afc, radice, live, eseg)
                     break
                 await _chiudi(afc)
             if trovata and (migliore is None or trovata[0] > migliore[0]):
@@ -146,6 +147,34 @@ class Telefono:
     async def chiudi(self):
         await _chiudi(self.afc)
         await _chiudi(self.lockdown)
+
+    # ------------------------------------------------------------ l'app gira ancora?
+
+    async def processo_aperto(self):
+        """L'app e' fra i processi del telefono, anche sospesa? None se non si riesce a sapere. Non alza mai: e' solo un indizio in piu'."""
+        try:
+            from pymobiledevice3.services.os_trace import OsTraceService
+            s = OsTraceService(lockdown=self.lockdown)
+            try:
+                r = await asyncio.wait_for(s.get_pid_list(), 8)
+            finally:
+                await _chiudi(s)
+            nomi = {str(p.get("ProcessName") or "") for p in r["Payload"].values()}
+            if "SpringBoard" not in nomi:            # elenco a meta', o fatto in un altro modo
+                return None
+            # i nomi lunghi arrivano tagliati; dentro LiveContainer il processo e' il suo
+            miei = ("LiveContainer", "LiveProcess") if self.live else (self.processo[:15],)
+            return any(n.startswith(m) for n in nomi for m in miei if m)
+        except Exception:  # noqa: BLE001
+            return None
+
+    async def bloccato(self):
+        """Il telefono e' bloccato col codice? None se non si sa."""
+        try:
+            x = await asyncio.wait_for(self.lockdown.get_value(key="PasswordProtected"), 8)
+            return x if isinstance(x, bool) else None
+        except Exception:  # noqa: BLE001
+            return None
 
     # ------------------------------------------------------------ file
 
@@ -207,7 +236,7 @@ class Telefono:
         if db is None:
             return None
         try:
-            return dati.esempi_da_app(json.loads(db), json.loads(chat) if chat else [])
+            return dati.esempi_da_app(json.loads(chat) if chat else [])
         except (ValueError, AttributeError, TypeError, KeyError):
             return None
 

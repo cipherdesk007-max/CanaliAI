@@ -32,7 +32,9 @@ extension AppStore {
             guard let e = team.engine else { throw ErroreGiro.nonRiuscito("Manca il modello dell'AI: scaricalo dalle Impostazioni, poi riprova.") }
             if let r = team.record { await r(agente, PromptRecord(system: s, prompt: p)) }
             return try await EngineLimits.$temperature.withValue(come.temperatura) {
-                try await EngineLimits.$taglio.withValue(.init(topP: come.topP, topK: come.topK)) { try await team.chiedi(e, s, p, tetto: come.tetto) }
+                try await EngineLimits.$taglio.withValue(.init(topP: come.topP, topK: come.topK)) {
+                    try await PassoAI.$pensa.withValue(come.pensa) { try await team.chiedi(e, s, p, tetto: come.tetto) }
+                }
             }
         }, log: { a, t in await team.log(a, t) })
         g.regole = regole; g.daSolo = autopilotRunning; g.ricettario = EsempiStore.shared.raccolta.ricettario
@@ -90,10 +92,10 @@ extension AppStore {
         let via = try await giro(team, creati: creati.isEmpty ? nil : creati)?.avvio(p.topic, titoli: scelti.map(\.title)) ?? .init()
         let esclusi = via.esclusi, schema = via.schema, manca = via.manca
         cat = fisso.senza(esclusi).con(creati)
-        var provato = false
+        var provato = false, viste: Set<String> = []      // viste = per loro il 3D si e' gia' provato qui
         if manca || !schema && Creatore.piuCose(p.topic) {
             let e = try await creaSoggetti(p.topic, creati: creati, fonti: scelti.map(\.text), team: team, esclusi: esclusi)
-            creati = e.creati; provato = true
+            viste = Set(e.creati.keys).subtracting(creati.keys); creati = e.creati; provato = true
             cat = fisso.senza(esclusi).con(creati)
             // non c'e' e non si riesce a crearlo: non ci si ferma, si spiega con uno schema
             if manca, creati.isEmpty { log("Scultore", Creatore.nonRiuscito("Non ho una figura per questa domanda.", perche: e.perche) + " La spiego con uno schema") }
@@ -108,7 +110,8 @@ extension AppStore {
         guard let cartella = cartellaGiro(p.id) else { return false }
         var inizio = orfano?.1 ?? Giro.Lavoro(id: p.id.uuidString.lowercased(), seme: p.seed, domanda: p.topic, fonti: scelti.map { .init(titolo: $0.title, testo: $0.text, url: $0.url, lingua: $0.da?.lingua == "en" ? "en" : nil) })
         if PortaUtente.shared.consuma(p.topic) { inizio.forzata = true; log("Autore", "vado avanti anche senza conferma: l'hai scelto tu, il pilota automatico non pubblica questo video") }
-        if inizio.creati == nil, !creati.isEmpty, !schema { inizio.creati = creati }
+        if gia, orfano == nil { inizio.accettati = Set(scelti.map(\.title)).sorted() }
+        if inizio.creati == nil, !creati.isEmpty, !schema { inizio.creati = await inTondo(creati, tranne: viste, team) }
         if inizio.scena == nil { inizio.schema = schema || manca && creati.isEmpty ? true : nil; inizio.esclusi = esclusi.isEmpty ? nil : esclusi }
         inizio.esempio = inizio.esempio ?? EsempiStore.shared.scelto(p.topic)
         guard var g = giro(team, creati: inizio.creati, regole: team.memory.lessonsBlock(.copione) + team.memory.indicazioni, esclusi: esclusi) else { return false }
@@ -128,6 +131,7 @@ extension AppStore {
                 if d.scena != s { l.scena = d.scena; try cartella.salva(l); log("Art director", "somigliava a un altro video: ho rifatto le viste") }
                 if let v = d.resta { log("Art director", "attenzione, somiglia ancora a un altro video: \(v)") }
             }
+            await disegnaMancanti(&l, cartella: cartella, team: squadra)      // le cose nominate che la figura non sa mostrare (AppStore+Creati.swift)
             await riempiBuchi(&l, id: p.id, cartella: cartella, team: squadra)      // quello che manca lo scrive nel laboratorio (AppStore+Componenti.swift)
             applica(l, a: &p)
             return true
@@ -150,6 +154,7 @@ extension AppStore {
         let chat = ChatStore.shared, (suo, corpo) = CopioneMio.titolo(testo), nome = titolo ?? suo
         createFailure = ""
         guard busy == nil else { createFailure = "Sto lavorando: riprova quando ho finito."; avvisa(createFailure); return nil }
+        if let no = senzaAI { createFailure = no; avvisa(no); return nil }
         if let no = NoVero.trova(testo)?.risposta(testo) ?? Permessi.ora.ferma(testo).map(Permessi.spento) ?? CopioneMio.avviso(TestoTuo.misura(corpo)) { createFailure = no; avvisa(no); return nil }
         let scheda = chat.apri(.copione, "Preparo il tuo testo: \(nome)", canale: canale.id)
         busy = "Preparo il tuo testo"
@@ -165,12 +170,16 @@ extension AppStore {
                     var inizio = TestoTuo.lavoro(id: p.id.uuidString.lowercased(), seme: p.seed, domanda: nome, frasi: frasi), l: Giro.Lavoro
                     let via = try await g.avvio(nome, frasi: frasi), esclusi = via.esclusi
                     if !esclusi.isEmpty, let h = giro(team, creati: creati.isEmpty ? nil : creati, esclusi: esclusi) { g = h; inizio.esclusi = esclusi }
-                    if via.schema { inizio.schema = true } else if !creati.isEmpty { inizio.creati = creati }
+                    if via.schema { inizio.schema = true } else if !creati.isEmpty {
+                        inizio.creati = await inTondo(creati, team)
+                        if inizio.creati != creati, let h = giro(team, creati: inizio.creati, esclusi: esclusi) { g = h }
+                    }
                     // manca il soggetto: si crea, come per gli Short scritti dall'AI, e si riparte dalle stesse frasi; se non ci si riesce, lo schema
                     l = try await g.scriviComunque(inizio, crea: { try await self.creaSoggetti(nome, creati: $0, fonti: frasi, team: team, esclusi: esclusi).creati }, salvato: { cartella.lavoro }) { try cartella.salva($0) }
                     if let c = Self.catalogoGiro { g = g.con(c.senza(l.esclusi).con(l.creati)) }
                     let altri = projects.filter { $0.channelId == canale.id && $0.giro == true }.sorted { $0.createdAt > $1.createdAt }.prefix(10).compactMap { cartellaGiro($0.id)?.lavoro?.scena }
                     if let s = l.scena { l.scena = Compilatore(g.catalogo, controllo: g.controllo).diversa(s, da: Array(altri)).scena; try cartella.salva(l) }
+                    await disegnaMancanti(&l, cartella: cartella, team: team)
                     await riempiBuchi(&l, id: p.id, cartella: cartella, team: team)
                     p.giro = true
                     applica(l, a: &p)
@@ -256,13 +265,20 @@ extension AppStore {
         await oggettiDelloSchema(id, c)
         SchedeGiro.shared.lavoro[id] = "Preparo le figure: non chiudere l'app"
         guard let g = giro(team, creati: c.lavoro?.creati) else { return false }
+        // la seconda AI: il Mac collegato rilegge la scheda mentre qui si disegna (AppStore+RevisoreMac.swift)
+        let dalMac: Task<RiletturaMac?, Never>? = regista ? Task { await rileggeIlMac(c) } : nil
+        defer { dalMac?.cancel() }
         do {
             let o = Officina(cartella: c, giro: g, log: { [weak self] a, t in await MainActor.run { self?.log(a, t) } }), pagina = pagina
             let r = try await LavoroGPU.rifai(.pagina, aspettaPrima: false) { try await o.scheda(pagina) }      // le figure gia' fatte restano
             await MLXEngine.shared.unload()
-            SchedeGiro.shared.avviso[id] = r.difetti.isEmpty ? nil : "Da guardare: " + r.difetti.prefix(3).map { "\($0.dove): \($0.messaggio)" }.joined(separator: "; ")
+            SchedeGiro.shared.avviso[id] = r.difetti.isEmpty ? nil : "Da guardare: " + r.difetti.prefix(3).map { "\(c.lavoro?.scena?.nome($0.dove) ?? $0.dove): \($0.messaggio)" }.joined(separator: "; ")
             await guardaCreati(id, c)
-            if regista { await rivedi(id, c, pagina) }
+            if regista {
+                SchedeGiro.shared.lavoro[id] = "Riguardo la scheda"
+                let r = await withTaskCancellationHandler { await dalMac?.value } onCancel: { dalMac?.cancel() }
+                await rivedi(id, c, pagina, dalMac: r?.figure ?? [:])
+            }
             if let l = c.lavoro { modifica(id) { self.applica(l, a: &$0) } }
             return true
         } catch {
@@ -283,7 +299,7 @@ extension AppStore {
         let nuoviOggetti = cartellaGiro(p.id)?.lavoro?.oggettiFatti.filter(\.nuovo).map(\.nome) ?? []
         let veri = nuovi.filter(\.cosa), tutto = cartellaGiro(p.id)?.lavoro?.schema == true
         let schema: String = (!nuovi.contains { $0.via == .schema } ? "" : tutto ? " Non ho una figura che faccia vedere questa cosa: la spiego con uno schema, coi nomi presi dalle frasi. Guarda nella scheda se ogni figura dice quello che dice la frase." : " Dove la frase dice un'azione che la figura non sa mostrare c'e' uno schema, coi nomi presi dalla frase: guarda nella scheda se dice la stessa cosa.") + (nuoviOggetti.isEmpty ? "" : " Per \(nuoviOggetti.joined(separator: ", ")) ho preso un modello 3D o una foto libera: se ti piace tocca Va bene nella scheda e resta per i prossimi video, se no Rifallo.")
-        let creato: String = veri.isEmpty ? schema : schema + " Non avevo pronto: \(veri.map(\.nome).joined(separator: ", ")). L'ho creato apposta \(veri.contains { $0.via == .foto } ? "da una foto libera" : "scolpendolo pezzo per pezzo"): guardalo nella scheda, puoi rifarlo o usare una foto tua."
+        let creato: String = veri.isEmpty ? schema : schema + " Non avevo pronto: \(veri.map(\.nome).joined(separator: ", ")). L'ho creato apposta \(Set(veri.map(\.comeFatto)).sorted().joined(separator: " e ")): guardalo nella scheda, puoi rifarlo o usare una foto tua."
         chat.post((pronta ? "La scheda e' pronta: guarda l'Anteprima, tocca Modifica per cambiare qualcosa, Fallo per girarlo." : "Il copione c'e', le figure non ancora: apri il video e tocca \"Prepara le figure\".")
                   + (cartellaGiro(p.id)?.lavoro?.tuo == true ? " Le parole sono le tue, una per una. I fatti non li ho controllati: il pilota automatico non pubblica questo video." : "")
                   + (dubbi > 0 ? " Frasi da controllare, segnate nella scheda: \(dubbi)." : "") + figure + creato + (SchedeGiro.shared.avviso[p.id].map { " " + $0 } ?? ""),
@@ -418,7 +434,10 @@ extension AppStore {
         q.lines = s.frasi.map(\.detto)
         let passo = c.lavoro?.passo      // "rifallo piu' veloce" (Agents/Giro/Miglioria.swift)
         if let x = passo { q.svelta = x }
-        let k = CartellaGiro.impronta(Data(q.lines.joined(separator: "\n").utf8), Data([q.voiceId, q.language, "\(q.music)", "\(q.seed)", q.look ?? "", (q.mood ?? "") + (passo.map { "|\($0)" } ?? "")].joined(separator: "|").utf8))
+        if q.music, let cat = Self.catalogoGiro { q.eventi = TempiScena.suoni(s, cat) }
+        // un suono che si sposta e' un altro audio; senza musica non ce ne sono e la voce gia' fatta vale ancora
+        let suoni = q.eventi.flatMap { try? Scena.scrittore.encode($0) } ?? Data()
+        let k = CartellaGiro.impronta(Data(q.lines.joined(separator: "\n").utf8), Data([q.voiceId, q.language, "\(q.music)", "\(q.seed)", q.look ?? "", (q.mood ?? "") + (passo.map { "|\($0)" } ?? "")].joined(separator: "|").utf8) + suoni)
         if let v = c.voce(k) { return v }
         if VoiceEngine.isNatural(canale.voiceIdentifier), !VoiceModelStore.isReady {
             let prima = busy
@@ -439,7 +458,7 @@ extension AppStore {
             frasi.append(.init(inizio: a, fine: a + n.speechDurations[i], parole: n.wordTimes[i].map { $0.map { $0 + da } }))
             t += d
         }
-        let v = CartellaGiro.Voce(impronta: k, durata: t, frasi: frasi, firma: n.signature)
+        let v = CartellaGiro.Voce(impronta: k, durata: t, frasi: frasi, firma: n.signature, effetti: q.eventi == nil ? nil : n.cues)
         try c.scrivi(v, "voce.json")
         return v
     }
@@ -527,7 +546,7 @@ extension AppStore {
         update(p)
         let inizio = p
         SchedeGiro.shared.suono?.stop()
-        busy = "Rendering \(p.youtubeTitle)"; progress = 0
+        busy = "Faccio il video: \(p.youtubeTitle)"; progress = 0
         defer { busy = nil; previewFrame = nil }
         RitmoVivo.apri(p.id, lungo: p.isLong)
         defer { let ok = projects.first { $0.id == progetto.id }?.status == .rendered; RitmoVivo.chiudi(riuscito: ok, girato: ok) }

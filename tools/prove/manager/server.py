@@ -2,6 +2,7 @@
 import json, sys
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from urllib.parse import urlparse, parse_qs
+import socket; socket.getfqdn = lambda n='': n   # su Mac cercare il nome del computer puo' prendere mezzo minuto
 canale = {"id": "UCmio", "snippet": {"title": "Animali", "description": "Vecchia"}, "contentDetails": {"relatedPlaylists": {"uploads": "UUmio"}},
           "brandingSettings": {"channel": {"title": "Animali", "description": "Vecchia", "keywords": "polpo", "country": "IT"}, "image": {}}}
 video = {i: {"id": i, "snippet": {"title": "Il polpo", "description": "Tre cuori", "tags": ["polpo", "mare"], "categoryId": "15", "defaultAudioLanguage": "it"},

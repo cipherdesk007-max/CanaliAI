@@ -265,7 +265,7 @@ struct EditorView: View {
         } header: {
             HStack { Text("Scene (\(p.shots.count))"); Spacer(); EditButton() }
         } footer: {
-            Text("La durata di ogni scena si adatta alla voce durante il rendering.")
+            Text("La durata di ogni scena si adatta alla voce mentre faccio il video.")
         }
     }
 

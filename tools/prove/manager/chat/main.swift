@@ -1,5 +1,6 @@
 import Foundation
 @testable import App
+UserDefaults.standard.removePersistentDomain(forName: ProcessInfo.processInfo.processName)   // su Mac restano le preferenze della prova di prima
 // bash tools/prove/manager/chat.sh   (con SWC = il comando swiftc)
 setvbuf(stdout, nil, _IONBF, 0)
 var ok = 0, ko = 0
@@ -13,7 +14,7 @@ let nomiIdee = ["Come dormono i delfini", "La memoria degli elefanti", "Il polpo
 nonisolated(unsafe) var giro = 0
 await MLXEngine.shared.scegli { sistema, domanda in
     if sistema.contains(commenti) { return "Grazie Ada! Il polpo ha davvero tre cuori." }
-    if sistema.contains("sei l'AI dell'app") { return nil }
+    if sistema.contains(MotoreLibero.segno) { return nil }
     if (sistema + domanda).contains("topics") { giro += 4; return "{\"topics\":[" + (0..<4).map { "\"\(nomiIdee[(giro + $0) % nomiIdee.count])\"" }.joined(separator: ",") + "]}" }
     return "{}"
 }

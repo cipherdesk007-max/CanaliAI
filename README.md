@@ -32,7 +32,7 @@ pubblicare aspetta il tuo ok. Solo con *Fa tutto lui* l'autopilota crea, program
 | Parte | Come funziona | File |
 |---|---|---|
 | **Agenti AI locali** | Ruoli con istruzioni fisse: ricercatore, stratega, sceneggiatore, SEO, revisore, autore di storie, copertinista, traduttore. Rispondono in JSON; una risposta scritta male viene recuperata (`Agents/ScriptParser.swift`) o richiesta in un formato più semplice. Se il testo non arriva, il video non si fa e l'app dice perché: mai frasi già pronte. L'aspetto di ogni video lo sceglie `Agents/LookPicker.swift` (regole in `Resources/Rules/looks.json`). | `Agents/Agents.swift` |
-| **Motore AI** | Il modello gira dentro l'iPhone con MLX, senza server: da 2, 4 o 9 miliardi di parametri secondo la memoria libera davvero (*Chip e prestazioni*). Dentro l'app non c'è nessun addestramento già fatto: si parte dal modello base con le istruzioni. Il Mac può addestrare solo quello da 2 miliardi, coi soli esempi dell'utente. Dove c'è, si può usare Apple Intelligence. Vedi `docs/motore.md`. | `Agents/MLXEngine.swift`, `Agents/ModelTier.swift` |
+| **Motore AI** | Il modello gira dentro l'iPhone con MLX, senza server: da 2, 4 o 9 miliardi di parametri secondo la memoria libera davvero (*Chip e prestazioni*). I modelli per scrivere, disegnare e fare il 3D si scaricano con un tasto solo in cima alla chat (*Scarica tutto*: totale, pausa, *Piu' tardi*, e quanto spazio liberare se manca). Dentro l'app non c'è nessun addestramento già fatto: si parte dal modello base con le istruzioni. Il Mac può addestrare solo quello da 2 miliardi, coi soli esempi dell'utente. Dove c'è, si può usare Apple Intelligence. Vedi `docs/motore.md`. | `Agents/MLXEngine.swift`, `Agents/ModelTier.swift`, `Store/ScaricaTutto.swift` |
 | **Fonti** | Prima di scrivere legge Wikipedia e Wikidata, notizie (GDELT), siti ufficiali e i loro feed, wiki di settore e i link mandati in chat. I numeri e i nomi detti da due siti indipendenti sono confermati, gli altri si dicono con "secondo ..."; le voci restano voci. Il testo delle pagine e' solo un dato: gli ordini per l'AI fanno scartare la pagina. Rispetta robots.txt, pause e blocchi. Senza internet usa le copie su disco e i fatti in memoria. Prove: `tools/prove/fonti/prova.sh`. | `Agents/Fonti/`, `Agents/Grounding.swift` |
 | **Regole** | Le regole di `cinematic-3d-video` (un eroe per scena, camera sempre in movimento, max 6 parole a schermo, scene ≥ 2 s, palette di 3 colori, area sicura degli Shorts) sono istruzioni per gli agenti **e** controlli automatici del QA. | `Agents/RuleBook.swift` |
 | **3D** | Motore Three.js costruito sul template di `cinematic-3d-video` (MIT), con 4 stili: rivelazione titolo, prodotto girevole, volo nel tunnel, città. Si vede quello che la frase nomina; se il video non nomina niente si vede solo il luogo, mai una forma astratta (le sfere restano solo per aprire i video vecchi). Gli agenti scrivono solo uno *spec* JSON e la pagina lo trasforma in scene. Le scene pulsano col volume della voce. | `Resources/Scene/index.html` |
@@ -93,17 +93,18 @@ Per avere dentro anche un modello AI: *Run workflow* e in `modello` scrivi `2B` 
 1. [Google Cloud Console](https://console.cloud.google.com/) → nuovo progetto → abilita **YouTube Data API v3**.
 2. *Schermata consenso OAuth* → tipo "Esterno" → aggiungi come **utenti di test** tutti gli account Google dei tuoi canali.
 3. *Credenziali* → *Crea ID client OAuth* → tipo **iOS** → bundle ID `com.canaliai.app`.
-4. Copia il Client ID nell'app (*Impostazioni → Google / YouTube*).
-5. *Canali → Collega un canale YouTube*: scegli account e canale. Ripeti per ogni canale.
-6. Ore guardate e sottotitoli tradotti chiedono un permesso in più, solo quando li accendi. Se ricolleghi un canale restano quelli già dati.
+4. *Pubblico* → **Pubblica app** → *Conferma*. Se l'app Google resta in prova, l'accesso scade ogni 7 giorni. Google può mostrare "app non verificata":
+   è la tua app, tocca *Avanzate* e continua. Se un canale era già collegato, ricollegalo una volta.
+5. Copia il Client ID nell'app (*Impostazioni → Google / YouTube*).
+6. *Canali → Collega un canale YouTube*: scegli account e canale. Ripeti per ogni canale.
+7. Ore guardate e sottotitoli tradotti chiedono un permesso in più, solo quando li accendi. Se ricolleghi un canale restano quelli già dati.
 
 ## Limiti da sapere
 
 - **Quota API** (per progetto Google Cloud, da [Google](https://developers.google.com/youtube/data/determine_quota_cost)): 100 caricamenti al giorno contati a parte,
   più 10.000 unità al giorno per il resto: copertina 50, titoli tradotti circa 50, **sottotitoli 400 per ogni lingua**. Google cambia spesso questi
   numeri: quello giusto è nella tua console (*API → Quote*). Finita la quota l'app aspetta il giorno dopo.
-- **App non verificata:** finché Google non verifica il progetto, i video caricati tramite API possono restare **privati**.
-  Per sbloccarli serve l'*audit* della YouTube API (modulo di Google).
+- **Visibilità:** un video esce come hai scelto tu. Se un video resta **privato**, dimmelo.
 - **Regole di YouTube:** i canali fatti in serie con contenuti ripetitivi vengono demonetizzati ("contenuti non autentici/ripetitivi").
   Per questo gli agenti evitano argomenti già fatti, variano stili e palette, e il QA aggiunge la dichiarazione di contenuto sintetico.
   Mantieni un tema reale per canale e rivedi i video prima di pubblicarli.
@@ -183,7 +184,7 @@ L'app di prova si genera da `telefono.yml` (stesso codice, più `tools/telefono/
   istruzioni, scrivere "ferma", oppure toccare, scorrere o usare la barra: si ferma subito
   e riparte da sola dopo 6 secondi senza tocchi (si cambia con l'orologino, anche "mai"), con un conto alla rovescia che puoi fermare.
   Un invio partito in ritardo da un suo clic resta fermo (per 15 secondi) finche' non premi qualcosa tu. Password, controlli "sei una persona" e azioni delicate restano a te.
-  File: `Agents/AgentBrowser.swift` (pagina), `Agents/BrowserPilot.swift` (passi), `Agents/BrowserCompiti.swift` (parole e imprevisti), `Agents/BrowserPausa.swift` (chi guida e quando riparte),
+  File: `Agents/AgentBrowser.swift` (pagina), `Agents/BrowserPilot.swift` (passi), `Agents/BrowserCompiti.swift` (parole e imprevisti), `Agents/Iniezioni.swift` (toglie dalle pagine le scritte che danno ordini all'AI), `Agents/BrowserPausa.swift` (chi guida e quando riparte),
   `Resources/browser-agent.js` (freccia ed elementi). Prove: `tools/prove/browser/`, `tools/prove/pausa/`, `docs/progetti/browser-prove/`.
 
 ## Chi decide, piano e profilo

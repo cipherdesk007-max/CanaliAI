@@ -155,9 +155,10 @@ extension Giro {
     /// Dopo le figure: dove la frase dice un'azione e si muoverebbe solo la camera, si vede l'azione. `ripetute`: frasi in cui si rivede l'evento di quella prima, perche' la loro non ne aveva uno.
     func conSchemi(_ l: inout Lavoro, ripetute: Set<String> = []) async throws {
         guard let s = l.scena, !(daSolo && (l.immaginiSemplici ?? [:]).isEmpty && l.creatiUsati.isEmpty) else { return }
+        let pronto = temaPronto(l.domanda, s)
         let senza = Set(l.senzaImmagine ?? []), F = s.frasi
         let posti = F.filter { f in !f.testo.hasSuffix("?") && (ripetute.contains(f.id) || senza.contains(f.id) || !f.immagini.contains { catalogo.spiega(evento: $0.evento) }) }
-        let tutte = posti.map { f in Self.passi(f.testo, vuota: f.immagini.isEmpty || senza.contains(f.id)).filter { !giaInScena($0.passo, s) } }
+        let tutte = posti.map { f in Self.passi(f.testo, vuota: f.immagini.isEmpty || senza.contains(f.id)).filter { !giaInScena($0.passo, s) && !(pronto && Self.soloParole($0.passo)) } }
         guard tutte.contains(where: { !$0.isEmpty }) else { return }
         let scelte = try await scegliPassi(l, posti.map { .init(testo: $0.testo, citate: []) }, fra: tutte)
         for (f, q) in zip(posti, scelte) { if let q, let n = mettiPasso(l, f.id, q) { l = n } }
@@ -165,6 +166,22 @@ extension Giro {
         let g = con(catalogo.con(l.creati))
         l.immaginiSemplici = g.immaginiSemplici(s, senza: l.senzaImmagine ?? [])
         await log("Immagini", "passi di schema: " + s.immagini.filter { SchemaVideo.suo($0.parte) }.map { "\($0.id) \($0.dopo)" }.joined(separator: "; "))
+    }
+
+    /// Un nome che non ha una forma ("zone", "differenza"): disegnato diventa un cartello o un simbolo.
+    static func soloParole(_ p: SchemaVideo.Passo) -> Bool {
+        p.nomi.contains { n in
+            guard let w = ScriptParser.content(n).first.map(ScriptParser.fold) else { return true }
+            return w.range(of: #"^(?:zon[ae]|part[ei]|cos[ae]|mod[oi]|cas[oi]|tip[oi]|punt[oi]|fas[ei]|stat[oi]|caus[ae]|effett[oi]|process[oi]|fenomen[oi]|livell[oi]|quantita|differenz[ae]|cambiament[oi]|aument[oi]|moment[oi]|temp[oi]|condizion[ei]|risultat[oi]|.{3,}(?:enz[ae]|anz[ae]|ismo|ismi|bilita))$"#, options: .regularExpression) != nil
+        }
+    }
+    /// Il soggetto della domanda ha gia' la sua figura vera: fra una figura e l'altra cartelli e simboli confondono e basta.
+    func temaPronto(_ domanda: String, _ s: Scena) -> Bool {
+        let d = ScriptParser.content(domanda).map { ScriptParser.fold($0) }
+        return s.soggetti.values.contains { v in
+            guard !v.costruttore.hasPrefix("creato_"), let c = catalogo.costruttori[v.costruttore] else { return false }
+            return (c.parole + catalogo.parti(v).flatMap { catalogo.parte(v, $0)?.parole ?? [] }).filter { !Catalogo.vaghe.contains($0) }.contains { p in d.contains { Catalogo.nomina(ScriptParser.fold(p), $0) } }
+        }
     }
 
     /// Mette un passo di schema in una frase, al posto della camera o del passo di prima. Se la frase e' lunga la figura vera resta, dove la frase la nomina. nil = la scena non passerebbe i controlli.

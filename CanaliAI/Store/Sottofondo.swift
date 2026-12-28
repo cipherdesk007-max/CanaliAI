@@ -30,7 +30,6 @@ final class Avvisi: NSObject, ObservableObject, UNUserNotificationCenterDelegate
     static let shared = Avvisi()
     @Published private(set) var accesi = UserDefaults.standard.bool(forKey: "avvisi")
     @Published private(set) var problema: String?
-    private static let programmati = ["pausa", "mac"]
 
     func avvia() { if accesi { UNUserNotificationCenter.current().delegate = self } }
 
@@ -59,7 +58,14 @@ final class Avvisi: NSObject, ObservableObject, UNUserNotificationCenterDelegate
         let quando = secondi.map { UNTimeIntervalNotificationTrigger(timeInterval: max(5, $0), repeats: false) }
         UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: id, content: c, trigger: quando), withCompletionHandler: nil)
     }
-    func togliProgrammati() { UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: Self.programmati) }
+    /// "Lavoro in pausa": si resta svegli finche' e' partito, cosi' con l'app chiusa non resta niente di programmato.
+    func pausa(_ testo: String) {
+        guard accesi else { return }
+        let tempo = TempoInPiu("avviso")
+        manda("Lavoro in pausa", testo, tra: AvvisiLavoro.pausa, id: "pausa")
+        Task { try? await Task.sleep(nanoseconds: UInt64(AvvisiLavoro.tieni * 1e9)); tempo.fine() }
+    }
+    func togliProgrammati() { UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: AvvisiLavoro.id) }
 
     /// Con l'app davanti non salta fuori niente: l'avviso resta solo nell'elenco delle notifiche.
     nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
@@ -137,9 +143,10 @@ final class Sottofondo: ObservableObject {
         let mac = MacStudio.shared
         if mac.quantiInCoda > 0 {
             let n = mac.quantiInCoda
-            Avvisi.shared.manda("Il Mac dovrebbe aver finito", "\(n == 1 ? "Un video" : "\(n) video"): apri YT Manager AI per prenderli. Lascia il cavo collegato.", tra: (mac.fineCoda ?? 3_600) + 60, id: "mac")
+            // vale anche se intanto l'app viene chiusa da sospesa (iOS non ce lo dice e l'avviso parte lo stesso)
+            Avvisi.shared.manda("Video sul Mac", "\(n == 1 ? "Un video" : "\(n) video"): apri YT Manager AI per vedere a che punto è. Se l'avevi chiusa, il Mac si è fermato e riprende quando la apri.", tra: (mac.fineCoda ?? 3_600) + 60, id: "mac")
         } else if store.working {
-            Avvisi.shared.manda("Lavoro in pausa", "iOS non lascia fare i video alle app chiuse. Riapri YT Manager AI: riprende da solo.", tra: 120, id: "pausa")
+            Avvisi.shared.pausa("iOS non lascia fare i video quando l'app non è davanti. Riapri YT Manager AI: riprende da solo.")
         }
     }
 }
@@ -167,7 +174,7 @@ struct SottofondoSection: View {
             Toggle("Avvisami quando un video è pronto", isOn: Binding(get: { a.accesi }, set: { a.accendi($0) }))
             if let p = a.problema { Text(p).font(.caption).foregroundStyle(.orange) }
         } header: { Text("Lavoro lungo e di notte") } footer: {
-            Text("iOS ferma l'AI e il 3D quando l'app non è davanti: non è un limite di YT Manager AI. Modalità notte tiene l'app aperta con lo schermo nero: mettilo in carica, in un posto fresco, senza coprirlo. Per lavorare a telefono bloccato serve il Mac col cavo (Impostazioni > Aiuto dal Mac, Coda sul Mac). I caricamenti lasciati a metà ripartono da dove erano.")
+            Text("iOS ferma l'AI e il 3D quando l'app non è davanti: non è un limite di YT Manager AI. Modalità notte tiene l'app aperta con lo schermo nero: mettilo in carica, in un posto fresco, senza coprirlo. Per lavorare a telefono bloccato serve il Mac col cavo (Impostazioni > Aiuto dal Mac, Coda sul Mac). Se togli l'app dalle app aperte si ferma tutto, anche il Mac: riaprendola riprende da dove era. I caricamenti lasciati a metà ripartono da dove erano.")
         }
     }
 }

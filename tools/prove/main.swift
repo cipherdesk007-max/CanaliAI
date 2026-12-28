@@ -91,6 +91,8 @@ prova(PianoPrefissi.confini(ist + [900, 901], fineIstruzioni: 200, recenti: [ist
 prova(PianoPrefissi.confini(ist + [900, 901], fineIstruzioni: 200, recenti: [Array(0..<120) + [5]], gia: 0) == [120, 200], "stato cambiato")
 prova(PianoPrefissi.confini(ist, fineIstruzioni: nil, recenti: [ist], gia: 0) == [], "mai tutto il testo: resta almeno un token")
 prova(PianoPrefissi.confini([1, 2, 3], fineIstruzioni: 2, recenti: [], gia: 0) == [], "troppo corto")
+prova(PianoPrefissi.confini(ist + [900, 901], fineIstruzioni: 200, recenti: [Array(0..<120) + [5]], gia: 0, fissa: 150) == [150], "chat: una foto sola, dove finisce la parte sempre uguale")
+prova(PianoPrefissi.confini(ist + [900, 901], fineIstruzioni: 200, recenti: [ist + [7]], gia: 150, fissa: 150) == [], "chat: la foto c'e' gia', non se ne fa un'altra")
 
 // fine della risposta
 func leggi(_ pezzi: [String]) -> (String, Bool) {

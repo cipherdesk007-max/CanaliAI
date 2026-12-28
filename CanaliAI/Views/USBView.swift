@@ -39,7 +39,7 @@ private struct USBProgress: View {
         if let p = state.progresso, state.alLavoro { ProgressView(value: p) }
         if let m = state.mancanoMin, state.alLavoro, m > 0 {
             Text(m < 1.5 ? "Manca circa un minuto" : m < 90 ? "Mancano circa \(Int(m.rounded())) minuti"
-                 : String(format: "Mancano circa %.1f ore", m / 60)).font(.caption)
+                 : String(format: "Mancano circa %.1f ore", m / 60).replacingOccurrences(of: ".", with: ",")).font(.caption)
         }
         if let d = state.dettaglio, !d.isEmpty { Text(d).font(.caption).foregroundStyle(.secondary).lineLimit(3) }
     }

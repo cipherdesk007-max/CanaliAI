@@ -84,6 +84,8 @@ struct Scena: Codable, Hashable, Sendable {
 
     var frasi: [Frase] { atti.flatMap(\.frasi) }
     var immagini: [Immagine] { atti.flatMap(\.immagini) }
+    /// Come la chiama la scheda: "Scena 3", mai il codice "I3". Quello che non e' un'immagine resta com'e'.
+    func nome(_ id: String) -> String { immagini.firstIndex { $0.id == id }.map { "Scena \($0 + 1)" } ?? id }
 
     static let scrittore: JSONEncoder = { let e = JSONEncoder(); e.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]; return e }()
     func json() throws -> Data { try Self.scrittore.encode(self) }
@@ -226,22 +228,6 @@ struct Catalogo: Codable, Sendable {
         return t.filter { n in
             let x = sue(n)
             return x.isEmpty || !(fra ?? t).contains { m in m != n && x.isSubset(of: parti(m)) && (fra != nil || !sue(m).isSubset(of: x)) }
-        }
-    }
-    /// Questa cosa ha un posto in un costruttore pronto: il soggetto, una variante, una parte o la descrizione. E non e' fra quelle che dichiara di non sapere.
-    func saMostrare(_ cosa: String, fra nomi: [String]? = nil) -> Bool {
-        let w = ScriptParser.content(cosa)
-        func tocca(_ testi: [String]) -> Bool { ScriptParser.content(testi.joined(separator: " ").replacingOccurrences(of: "[_.*]", with: " ", options: .regularExpression)).contains { x in w.contains { ScriptParser.sameWord(x, $0) } } }
-        if w.isEmpty { return false }
-        return (nomi ?? pronti).contains { n in
-            guard let c = costruttori[n], c.pronto else { return false }
-            // "ali e motori" esclude i motori; "lastre curve" solo le lastre curve
-            let mai = (c.nonSa ?? []).flatMap { $0.components(separatedBy: " e ").flatMap { $0.components(separatedBy: " o ") } }.map(ScriptParser.content)
-            if mai.contains(where: { p in !p.isEmpty && p.allSatisfy { x in w.contains { ScriptParser.sameWord(x, $0) } } }) { return false }
-            var testi: [String] = [c.dice] + c.parole
-            for m in c.modelli { testi.append(m.key); testi += m.value.lastre ?? [] }
-            for p in c.parti { testi += [p.key, p.value.dice] }
-            return tocca(testi)
         }
     }
     /// "finestrino, vetro, schermo..."

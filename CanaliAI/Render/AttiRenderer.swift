@@ -25,7 +25,7 @@ final class PaginaAtti {
         let o = RenderOverlay(webView: w, format: formato)
         let scene = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
         guard let f = scene.compactMap(\.keyWindow).first ?? scene.flatMap(\.windows).first(where: { !($0 is FinestraNotte) }) else {
-            throw SceneRenderer.RenderError.writer("tieni l'app aperta in primo piano durante il rendering")
+            throw SceneRenderer.RenderError.writer("tieni l'app aperta sullo schermo mentre faccio il video")
         }
         o.frame = f.bounds
         o.autoresizingMask = [.flexibleWidth, .flexibleHeight]

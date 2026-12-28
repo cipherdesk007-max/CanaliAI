@@ -3,7 +3,7 @@ import AVFoundation
 /// Mette in fila gli atti in un video solo, senza ricomprimerli: i fotogrammi restano quelli usciti dalle due macchine.
 enum UnisciAtti {
     struct Rovinato: LocalizedError { var n: Int; var errorDescription: String? { "l'atto \(n + 1) e' rovinato" } }
-    struct Fallito: LocalizedError { var perche: String; var errorDescription: String? { "Errore di codifica video: \(perche)" } }
+    struct Fallito: LocalizedError { var perche: String; var errorDescription: String? { "Il file del video non si e' scritto: \(perche)" } }
 
     /// Fotogrammi scritti nel file, contati senza decodificarli.
     static func conta(_ u: URL) async -> Int {

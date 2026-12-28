@@ -27,6 +27,12 @@ class Contratto(unittest.TestCase):
         for nome, par in dict(listdir=(), makedirs=(), stat=(), get_file_contents=(), set_file_contents=(), fopen=(), fwrite=(), fclose=(),
                               rename=(), rm=("force",), get_device_info=(), close=()).items():
             ha(getattr(H, nome), *par)
+        from pymobiledevice3.lockdown import LockdownClient                 # l'app gira ancora? (Telefono.processo_aperto e bloccato)
+        from pymobiledevice3.services.os_trace import OsTraceService as O
+        ha(LockdownClient.get_value, "key")
+        self.assertIn("lockdown", inspect.signature(O).parameters)
+        for nome in ("get_pid_list", "close"):
+            ha(getattr(O, nome))
         for n in ("PasswordRequiredError", "PasscodeRequiredError", "PairingDialogResponsePendingError", "UserDeniedPairingError"):
             self.assertTrue(issubclass(getattr(ex, n), ex.PyMobileDevice3Exception))
         from pymobiledevice3.services.afc import AfcError

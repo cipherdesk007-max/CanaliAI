@@ -110,6 +110,8 @@ struct Migrazione {
     /// Domande e lavori senza quelli che parlavano delle chat vecchie; nil = resta com'e'.
     var senzaChat: (String, Data) -> Data? = { _, _ in nil }
     var libero: () -> Int64? = { nil }
+    /// C'e' (o sta per esserci) la ripartenza da zero: la pulizia grande automatica non serve piu'. Quella chiesta da te si'.
+    var senzaGrande = false
     /// Ogni punto in cui l'app potrebbe chiudersi (serve alle prove).
     var passo: @Sendable (String) -> Void = { _ in }
     private var fm: FileManager { .default }
@@ -133,6 +135,7 @@ struct Migrazione {
             if u.detto != u.chiave { d.rimesso = u.rimesso }
             d.grande = u.grande
         } else if fm.fileExists(atPath: file.path) { d.grande = .fatta }
+        if senzaGrande { d.grande = .fatta }
         return d
     }
     func scrivi(_ d: Diario) throws {
@@ -386,6 +389,22 @@ struct Migrazione {
     /// Ci sono accessi o video: l'app e' gia' stata usata.
     private var usata: Bool {
         [supporto.appendingPathComponent("tokens"), documenti.appendingPathComponent("Videos")].contains { !((try? fm.contentsOfDirectory(atPath: $0.path)) ?? []).isEmpty }
+    }
+
+    /// Nessun dato nostro: l'app e' appena stata installata.
+    var maiUsata: Bool { daCopiare().isEmpty && !usata && complete().isEmpty }
+
+    /// Perche' adesso l'elenco dei canali (o le tue regole) non e' sicuro; nil = si legge tutto. Lo chiede la ripartenza prima di cancellare.
+    /// `ripresa`: la ripartenza era gia' cominciata, quindi un elenco vuoto puo' essere il suo.
+    func canaliInDubbio(ripresa: Bool) -> String? {
+        let u = documenti.appendingPathComponent(Self.database), regole = "canaliai-regole-mie.json", d = corrente
+        if let p = d.persi, p.file.contains(Self.database) || p.file.contains(regole) { return p.cosa }
+        guard let c = try? Data(contentsOf: u) else { return fm.fileExists(atPath: u.path) ? "non riesco a leggere l'elenco dei canali" : "manca l'elenco dei canali" }
+        guard leggibile(Self.database, c), let q = Self.quanti(c) else { return "l'elenco dei canali e' rovinato" }
+        if !ripresa, q == (0, 0), d.accettato != true, buona(Self.database, piene: true) != nil { return "l'elenco dei canali e' vuoto" }
+        let r = documenti.appendingPathComponent(regole)
+        if fm.fileExists(atPath: r.path), (try? Data(contentsOf: r)).map({ leggibile(regole, $0) }) != true { return "le tue regole non si leggono" }
+        return nil
     }
 
     private func segna(_ d: inout Diario, _ file: String, _ cosa: String) {

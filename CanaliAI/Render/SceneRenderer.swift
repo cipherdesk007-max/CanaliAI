@@ -13,9 +13,9 @@ final class SceneRenderer: NSObject {
         var errorDescription: String? {
             switch self {
             case .notReady(let why): "La scena 3D non si e' caricata: \(why)"
-            case .snapshot: "Impossibile catturare il fotogramma."
+            case .snapshot: "Non sono riuscito a fotografare la scena: riprova."
             case .black: "La scena 3D esce nera. Chiudi le altre app, tieni YT Manager AI in primo piano e riprova."
-            case .writer(let s): "Errore di codifica video: \(s)"
+            case .writer(let s): "Il file del video non si e' scritto: \(s)"
             }
         }
     }
@@ -106,7 +106,7 @@ final class SceneRenderer: NSObject {
         let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
         guard let window = scenes.compactMap(\.keyWindow).first ?? scenes.flatMap(\.windows).first(where: { !($0 is FinestraNotte) }) else {
             AppStore.diary("Rendering: nessuna finestra (app non in primo piano?)")
-            throw RenderError.writer("tieni l'app aperta in primo piano durante il rendering")
+            throw RenderError.writer("tieni l'app aperta sullo schermo mentre faccio il video")
         }
         overlay.frame = window.bounds
         overlay.autoresizingMask = [.flexibleWidth, .flexibleHeight]
@@ -130,7 +130,7 @@ final class SceneRenderer: NSObject {
         }
         var corretti = Set<String>()       // "scena:difetto" che il secondo giro doveva togliere
         for attempt in 0..<2 {
-            overlay.setText(attempt == 0 ? "Rendering 3D in corso: non chiudere l'app" : "Correggo le immagini e rifaccio il video: non chiudere l'app")
+            overlay.setText(attempt == 0 ? "Faccio il video: non chiudere l'app" : "Correggo le immagini e rifaccio il video: non chiudere l'app")
             try await encode(wv, spec: spec, duration: duration, format: format, to: videoURL, thumbnail: thumbnail, overlay: overlay, onFrame: onFrame)
             guard let q = await SceneQA.verdict(wv, repair: attempt == 0 && duration <= SceneQA.maxRedoSeconds) else { break }
             guardato = true
@@ -232,7 +232,7 @@ final class SceneRenderer: NSObject {
             // tempo che manca, misurato davvero sui fotogrammi gia' fatti (nei video lunghi puo' essere tanto)
             if i >= 60, i % 150 == 0 {
                 let left = Date().timeIntervalSince(started) / Double(i + 1) * Double(total - i)
-                if left > 90 { overlay.setText("Rendering 3D, mancano circa \(Int((left / 60).rounded(.up))) min: non chiudere l'app") }
+                if left > 90 { overlay.setText("Faccio il video, mancano circa \(Int((left / 60).rounded(.up))) min: non chiudere l'app") }
             }
             let costo = Date().timeIntervalSince(partenza)     // prima dell'eventuale attesa: quella e' riposo, non lavoro
             // un respiro dopo ogni fotogramma, in proporzione a quanto e' costato; a calore critico ci si ferma finche' scende
@@ -242,7 +242,7 @@ final class SceneRenderer: NSObject {
                 if let perche = RitmoVivo.impedimento {
                     overlay.setText(perche)
                     try await RitmoVivo.pronto()
-                    overlay.setText("Rendering 3D, riprendo: non chiudere l'app")
+                    overlay.setText("Faccio il video, riprendo: non chiudere l'app")
                 }
             }
             let respiro = max(Notte.respiro(Livelli.calore, notte: ModalitaNotte.shared.attiva), RitmoVivo.fotogramma(costo))
@@ -294,7 +294,7 @@ final class RenderOverlay: UIView {
         backgroundColor = .black
         addSubview(webView)
         SondaGPU.aperta = webView
-        label.text = "Rendering 3D in corso: non chiudere l'app"
+        label.text = "Faccio il video: non chiudere l'app"
         label.textColor = .white
         label.font = .preferredFont(forTextStyle: .footnote)
         label.textAlignment = .center
