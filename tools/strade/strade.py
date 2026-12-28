@@ -107,6 +107,13 @@ def tornita(F, fam):
         for j in range(1, k + 1):
             x = ax[l == j]; w = (x[-1] - x[0]) / 2 + 0.01; c = (x[0] + x[-1]) / 2; sol[i] |= np.abs((X - c) / w) ** p + np.abs(Z / (w * kz)) ** p < 1
     return sol
+def corpo(F, fam):
+    """Il corpo grosso gira come al tornio, manici e zampe restano sottili quanto sono larghi."""
+    m = np.asarray(F["m"]) > .5; D = nd.distance_transform_edt(m); q = 0.3 * D.max(); e = D > q; c = nd.distance_transform_edt(~e) <= q if e.any() else m; c &= m
+    l, k = nd.label(c); 
+    if k > 1: z = nd.sum(c, l, range(1, k + 1)); c = l == 1 + int(np.argmax(z))
+    sol = tornita(dict(m=c.astype(float)), fam); st = m & ~nd.binary_erosion(c, iterations=2); T = nd.distance_transform_edt(m & ~nd.binary_erosion(c, iterations=6)); g = np.where(st, T, 0) * 2.6 / 512; sol |= np.abs(Zv) < 1.1 * np.sqrt(np.maximum(0, leggi(g, Xv, Yv)) * max(.02, float(np.percentile(g[g > 0], 95)) if (g > 0).any() else .02))
+    return sol
 def programma(P, F):
     sol = np.zeros((G, G, G), bool); q = []
     for f, x, y, z, w, h, d, rx, rz in P:
@@ -138,7 +145,16 @@ def prova(f):
     try: f()
     except Exception as x: import traceback; traceback.print_exc(file=sys.stdout)
 mA = sagoma(A); B = riquadro(mA); d = profondita(A); lo, hi = np.percentile(d[mA], [1, 99.5]); dA = np.where(mA, np.clip((d - lo) / (hi - lo), 0, 1), 0); ril = dict(img=url(A), mask=url(Image.fromarray((mA * 255).astype("uint8"))), prof=url(Image.fromarray((dA * 255).astype("uint8"))), box=B)
-def r1(): print("RILIEVO", pg.evaluate("o=>rilievo(o)", ril)); giro("rilievo app", 25, 12)
+def dritta(d, m, P):
+    """La camera guarda un po' dall'alto: nella profondita' l'oggetto sta sdraiato all'indietro e girando pende. Si trova l'asse riga per riga (davanti meno il raggio) e lo si rimette in piedi. P = spessore in altezze."""
+    b = riquadro(m); h = b[3] - b[1]; Y, X, W = [], [], []
+    for y in range(b[1], b[3], 4):
+        x = np.where(m[y])[0]
+        if len(x) < 6: continue
+        c = x[len(x) // 4: max(len(x) // 4 + 1, 3 * len(x) // 4)]; Y.append((b[3] - y) / h); X.append(np.median(d[y, c]) * P - 0.5 * min(P, (x[-1] - x[0]) / h) * .9); W.append(len(x))
+    k = np.polyfit(Y, X, 1, w=np.sqrt(W))[0]; k = float(np.clip(k, -.45, .45)); yy = (b[3] - np.arange(m.shape[0]))[:, None] / h; e = d - k * yy / P; e = np.where(m, e, 0); lo, hi = np.percentile(e[m], [.5, 99.7]); return np.where(m, np.clip((e - lo) / (hi - lo), 0, 1), 0), k, float(hi - lo)
+def r1():
+    x = pg.evaluate("o=>rilievo(o)", ril); print("RILIEVO", x); giro("rilievo app", 25, 12); e, k, a = dritta(dA, mA, x["spesso"]); print("RILIEVO pendenza", round(k, 2), "ampiezza", round(a, 2)); ril["prof"] = url(Image.fromarray((e * 255).astype("uint8"))); pg.evaluate("o=>rilievo(o)", {**ril, "prof_k": x["spesso"] * min(1.15, max(.6, a))}); giro("rilievo dritto", 25, 12)
 prova(r1)
 def r4(V, nome):
     for p, t in ((False, "sagome"), (True, "sagome+prof")):
@@ -149,7 +165,7 @@ if VERO: prova(lambda: r4(VV, "4 vere"))
 if 0 in K and 90 in K: prova(lambda: r3(K, "spess.")); prova(lambda: r4(K, "4 klein"))
 fronte = VV[0] if VERO else K.get(0, A)
 def r5():
-    F = normale(fronte, sagoma(fronte)); fam = FAM if FLUX == "si" else {"v-tazza": "tondo", "v-razzo": "tondo", "v-sgabello": "tondo"}.get(N, "altro"); maglia(tornita(F, fam), [(0, F["img"])]); giro("tornita " + fam)
+    F = normale(fronte, sagoma(fronte)); fam = FAM if FLUX == "si" else {"v-tazza": "tondo", "v-razzo": "tondo", "v-sgabello": "tondo"}.get(N, "altro"); maglia(tornita(F, fam), [(0, F["img"])]); giro("tornita " + fam); maglia(corpo(F, fam), [(0, F["img"])]); giro("corpo+sottili")
     if PROG:
         s = programma(PROG, F); yy, xx, _ = np.where(s); print("PROGRAMMA largo", round((xx.max() - xx.min()) * 2.6 / G, 2), "alto", round((yy.max() - yy.min()) * 2.6 / G, 2), "vero largo", round(F["w"], 2), "alto", round(F["h"], 2)); maglia(s, [(0, F["img"])]); giro("programma 4B")
 prova(r5)
