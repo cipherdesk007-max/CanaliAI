@@ -62,14 +62,13 @@ def righe(t):
         elif k and not k.isdigit() and r.strip(" *-"): v[k] += (", " if v[k] else "") + r.strip(" *-")
     return v
 STILE = "Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background"
-def PF(n): return f"The overall shape of one whole {n}, as an illustrator sees it: 3 to 7 words, shape and proportions only, no colours.\nExample for a wine bottle: tall narrow cylinder with a slim neck"
 def PR(n): return f"A picture shows one {n}. Which two or three visible parts make everybody recognize it? English names only, separated by commas."
-def frase(x, forma=False):
+def frase(x):
     """Nome, vista e nomi dei pezzi. Colori e posti dei pezzi rovinano forme che chi disegna sa gia': l'ape senza ali, il Colosseo bicolore."""
     n, P = x["nome"], ", ".join(p[0] for p in x["parti"]); I = "the entire object centered and fully visible with white margin on every side"
     a = {"DENTRO": f"Detailed textbook cutaway illustration of a single {n}, side view, half of it removed so the whole inside is exposed, {I}",
          "DIETRO": f"Rear view of a single {n}, seen from behind, its back facing the viewer, {I}", "FUORI": f"A single {n}, {I}, slight three-quarter view"}[x["vista"]]
-    return ". ".join(y for y in [a, x.get("forma", "") if forma else "", {"DENTRO": "Inside: ", "DIETRO": "On the back: ", "FUORI": "Clearly visible: "}[x["vista"]] + P if P else "", STILE] if y) + "."
+    return ". ".join(y for y in [a, {"DENTRO": "Inside: ", "DIETRO": "On the back: ", "FUORI": "Clearly visible: "}[x["vista"]] + P if P else "", STILE] if y) + "."
 def colori(raw):
     u = {}
     for r in raw.split("\n"):
@@ -87,7 +86,7 @@ def catena(a, w="", en="", seme=7):
         if len(c) == 2: ogg, en = c[-1], re.sub(r'^(?:an?|the) | (?:that|which|with|of) .*$', '', c[0])
     if "idea" in R and ogg != cosa:
         P = [(p.strip(" .*").lower(), "", "", "", "", "") for p in re.split(r"[,;\n]", chiedi(S3, PR(en), 24, 0.1, seme)) if p.strip(" .*")][:3]
-        R.update(ogg=ogg, nome=en, fuori="", vista="FUORI", parti=P, via=[], fatti=[], forma=chiedi(S3, PF(en), 20, 0.1, seme).split("\n")[0].strip(" .").lower()); R["frase"] = frase(R); return R
+        R.update(ogg=ogg, nome=en, fuori="", vista="FUORI", parti=P, via=[], fatti=[]); R["frase"] = frase(R); return R
     raw1 = chiedi(S1, P1(ogg, dom, vo), 130, 0, seme); v = righe(raw1); parti = []; it = re.split(r"[,;]", v.get("PARTI", "")); ing = re.split(r"[,;]", v.get("PARTI IN INGLESE", ""))
     f = fatti(w, cosa) if w and ogg == cosa else []
     n = righe(chiedi(S3, PN(ogg, dom, vo, f, en), 50, 0, seme)); nome = en if "idea" in R and ogg != cosa else n.get("NAME", en or "?").strip(' ".').lower()
@@ -113,7 +112,6 @@ def catena(a, w="", en="", seme=7):
     P = [p for p in P if p[5].startswith("YES") or not p[4].startswith("INSIDE")] if R["vista"] == "DIETRO" else [p for p in P if not p[4].startswith("INSIDE") or chiaro] or P if R["vista"] == "FUORI" else P
     R["parti"] = P; R["via"] = via
     if not P: R["grezzo"] = raw1 + " //// " + raw
-    R["forma"] = chiedi(S3, PF(nome), 20, 0.1, seme).split("\n")[0].strip(" .").lower(); R["corpo"] = chiedi(SI, f"{cosa}: e' una parte del corpo di una persona, di un animale o di una pianta?", 3, 0, seme)
     R["frase"] = frase(R)
     return R
 def base(a):
