@@ -1,0 +1,218 @@
+=== Fonti | 8973163af49dbfc3 | Domanda: Come fa un sottomarino a scendere e a risalire? Quale fenomeno, processo o propri
+VOCI: Spinta di Archimede; Sottomarino; Cassa di zavorra
+CERCA: sottomarino casse zavorra
+TITLES: Buoyancy; Submarine; Ballast tank
+SEARCH: submarine ballast tank
+
+=== Fonti | f439b1e64114b5c3 | Domanda: Come fa un sottomarino a scendere e a risalire? Voci di enciclopedia: [1] Spinta
+2, 3, 1
+
+=== Fonti | 76b0c413416963fd | Domanda: Come fa un sottomarino a scendere e a risalire? Paragrafi: [1] (Sottomarino) Il s
+2, 3, 4, 5
+
+=== Fonti | 119a3732f89133e1 | Domanda: Come fa un sottomarino a scendere e a risalire? Frasi: [1] Un sottomarino gallegg
+5, 1
+
+=== Fonti | dca0a43f176d9431 | Domanda: Come fa un sottomarino a scendere e a risalire? Testo: Un sottomarino galleggia o
+SI
+
+=== Immagini | 557c4268a4613288 | La domanda di un video e': "Come fa un sottomarino a scendere e a risalire?" In questa dom
+1
+
+=== Scultore | cc616d824369fec9 | Un video risponde alla domanda: "Come fa un sottomarino a scendere e a risalire?" Quale co
+sottomarino, bombola
+
+=== Scultore | a03a06dbca256f4f | Che cos'e': sottomarino? 1. un oggetto, un animale, una pianta, un cibo, un edificio o un'
+1
+
+=== Scultore | 0adc99d7561a335c | Che cos'e': bombola? 1. un oggetto, un animale, una pianta, un cibo, un edificio o un'altr
+1
+
+=== Scultore | c635774ccdfe2df9 | Un video spiega: "Come fa un sottomarino a scendere e a risalire?" La figura e' una cosa s
+CAPIRE: che riempiendo le casse d'acqua il sottomarino diventa pesante e scende
+PARTI: casse di zavorra, scafo, elica
+PARTI IN INGLESE: ballast tanks, hull, propeller
+
+=== Scultore | a468554478309a07 | A video explains: "Come fa un sottomarino a scendere e a risalire?" The picture shows one
+NAME: submarine
+COLOUR: dark blue gray steel
+
+=== Scultore | 5eef6fb115bbdd12 | A video explains: "Come fa un sottomarino a scendere e a risalire?" The picture shows one
+1. ballast tanks | gray steel | on both sides of the hull
+2. hull | dark blue steel | the whole outer body
+3. propeller | bronze metal | at the stern
+
+=== Scultore | 41f2fb8ee5454deb | The ballast tanks of a submarine (on both sides of the hull): is it on the outside, or hid
+OUTSIDE
+
+=== Scultore | 71f0e88274e70fb4 | The hull of a submarine (the whole outer body): is it on the outside, or hidden inside? An
+OUTSIDE
+
+=== Scultore | 786f5fb9de7d164f | The propeller of a submarine (at the stern): is it on the outside, or hidden inside? Answe
+OUTSIDE
+
+=== Scultore | 2b26603013fd0d35 | Un video spiega: "Come fa un sottomarino a scendere e a risalire?" La figura e' una cosa s
+CAPIRE: che dentro c'e' aria molto stretta
+PARTI: serbatoio, valvola
+PARTI IN INGLESE: steel body, valve
+
+=== Scultore | 557e9082b7dccf70 | A video explains: "Come fa un sottomarino a scendere e a risalire?" The picture shows one
+NAME: gas cylinder
+COLOUR: gray painted steel
+
+=== Scultore | 101d41142aefd159 | A video explains: "Come fa un sottomarino a scendere e a risalire?" The picture shows one
+1. steel body | gray steel | the whole outside
+2. valve | brass metal | on the top
+
+=== Scultore | e2b4e1c6c1e704f7 | The steel body of a gas cylinder (the whole outside): is it on the outside, or hidden insi
+OUTSIDE
+
+=== Scultore | 6fa6f7b0593be2da | The valve of a gas cylinder (on the top): is it on the outside, or hidden inside? Answer O
+OUTSIDE
+
+=== Occhio | c436814624d748eb | Describe in at most 15 words what is visible in this picture: only shapes, colours and ope
+A long hull cut open, showing large tanks along the bottom and a propeller at the back.
+
+=== Occhio | 6ee035d5de2429c2 | Describe in at most 15 words what is visible in this picture: only shapes, colours and ope
+A dark blue boat with a round tower on calm water.
+
+=== Occhio | 2185c604a5b1c9f0 | What is shown in this image? Answer only with the English name of the thing, one or two wo
+submarine
+
+=== Occhio | f45da0fe6919748c | Oltre a un sottomarino, sotto o attorno si vede altro: acqua, terreno, un piedistallo, un'
+NO
+
+=== Occhio | b4834f67bd668fbd | Si legge una marca, un logo o una scritta? Rispondi NO, oppure SI e che cosa c'e' scritto.
+NO
+
+=== Occhio | be088f62454ffc5f | Questa foto mostra un sottomarino. Trova queste sue parti: casse di zavorra, scafo, elica.
+```json
+[
+	{"bbox_2d": [430, 60, 560, 260], "label": "torretta"},
+	{"bbox_2d": [150, 330, 860, 700], "label": "casse di zavorra"},
+	{"bbox_2d": [0, 200, 110, 760], "label": "elica"}
+]
+```
+
+=== Occhio | e69875ccc56038e2 | Sono 3 ritagli della stessa foto di un sottomarino, in ordine. Per ognuno scrivi SI se fa
+1. SI
+2. SI
+3. SI
+
+=== Occhio | 76349dfaf52d39f9 | Describe in at most 15 words what is visible in this picture: only shapes, colours and ope
+A blue rounded hull with a propeller at one end and tanks inside.
+
+=== Occhio | c865c0f965bd3289 | Picture 1 is a correct reference. Does picture 2 expose the same parts? Answer YES or NO.
+YES
+
+=== Occhio | a8f2970577ac16de | What is shown in this image? Answer only with the English name of the thing, one or two wo
+vase
+
+=== Occhio | 76d0f6c620fd6396 | Che cosa si vede in questa immagine? Rispondi solo col nome della cosa in italiano, una o
+vaso
+
+=== Occhio | a8f2970577ac16de | What is shown in this image? Answer only with the English name of the thing, one or two wo
+gas tank
+
+=== Occhio | 76d0f6c620fd6396 | Che cosa si vede in questa immagine? Rispondi solo col nome della cosa in italiano, una o
+bombola
+
+=== Occhio | 98554628f3a5e6ca | Scrivi quattro righe. 1. il nome della cosa piu' grande che si vede, una o due parole 2. S
+1. bombola
+2. SI
+3. SI
+4. NO
+
+=== Occhio | 9f5045c8261b7ee8 | Oltre a una bombola, sotto o attorno si vede altro: acqua, terreno, un piedistallo, un'omb
+NO
+
+=== Occhio | 50bc5ab17da1dc8f | Si legge una marca, un logo o una scritta? Rispondi NO, oppure SI e che cosa c'e' scritto.
+NO
+
+=== Occhio | 0d34b81f84228159 | Questa foto mostra una bombola. Trova queste sue parti: serbatoio, valvola. Salta quelle c
+```json
+[{"bbox_2d": [300, 80, 700, 230], "label": "valvola"}, {"bbox_2d": [120, 400, 860, 960], "label": "serbatoio"
+
+=== Occhio | 5af5a6d01122af71 | Sono 2 ritagli della stessa foto di una bombola, in ordine. Per ognuno scrivi SI se fa ved
+1. SI
+2. SI
+3. SI
+
+=== Porta | e9ac8eb4872ac6bd | Frasi della fonte: [1] Un sottomarino galleggia o affonda perché cambia il proprio peso. [
+5
+
+=== Porta | 0e27b15baa563317 | Frase della fonte: Così il sottomarino diventa più pesante dell'acqua che sposta e scende.
+SI
+
+=== Spiegatore | ca87d3df987c53f5 | Domanda: Come fa un sottomarino a scendere e a risalire? Frasi della fonte: [1] Un sottoma
+RISPOSTA: Il sottomarino scende quando riempie d'acqua le casse di zavorra e risale quando la spinge fuori con l'aria.
+1. Attorno allo scafo ci sono grandi serbatoi, le casse di zavorra. [2]
+2. In superficie le casse sono piene d'aria e il sottomarino galleggia, perché pesa meno dell'acqua che sposta. [3]
+3. Per immergersi si aprono gli sfoghi: l'aria esce e l'acqua entra dal basso. [4]
+4. Il sottomarino diventa più pesante dell'acqua che sposta e scende. [5]
+5. Quando il peso è uguale alla spinta dell'acqua resta fermo alla stessa profondità. [7]
+6. In basso l'acqua preme forte, ma lo scafo rotondo non si schiaccia. [12]
+7. L'elica lo fa avanzare e i timoni lo guidano. [9]
+8. Per risalire l'aria compressa spinge fuori l'acqua dalle casse. [6]
+
+=== Autore | cb4641e9c7ec3b51 | Domanda: Come fa un sottomarino a scendere e a risalire? Frasi della fonte: [1] Un sottoma
+Come fa un sottomarino a scendere e a risalire? | 0
+Attorno allo scafo ci sono le casse di zavorra, dei grandi serbatoi vuoti che si possono riempire d'acqua oppure d'aria a seconda di quello che serve in quel momento. | 2
+In superficie le casse sono piene d'aria, così il sottomarino pesa meno dell'acqua che sposta. | 3
+Per scendere si aprono gli sfoghi in alto. | 4
+L'aria esce e l'acqua entra dal basso. | 4
+Il sottomarino diventa pesante e scende fino a 11000 metri. | 5
+Per risalire l'aria compressa spinge fuori l'acqua. | 6
+
+=== Autore | e2264b430920e8e2 | Domanda: Come fa un sottomarino a scendere e a risalire? Frasi della fonte: [1] Un sottoma
+Come fa un sottomarino a scendere e a risalire? | 0
+Attorno allo scafo ci sono le casse di zavorra, grandi serbatoi da riempire d'acqua o d'aria. | 2
+In superficie le casse sono piene d'aria, e il sottomarino galleggia. | 3
+Galleggia perché pesa meno dell'acqua che sposta con il suo scafo. | 3
+Per immergersi si aprono gli sfoghi in alto, e l'aria esce dalle casse. | 4
+Intanto l'acqua di mare entra dal basso e riempie le casse di zavorra. | 4
+Così il sottomarino diventa più pesante dell'acqua che sposta, e comincia a scendere. | 5
+Quando il peso è uguale alla spinta dell'acqua, il sottomarino resta fermo alla stessa profondità. | 7
+Piccole casse di assetto spostano l'acqua verso prua o verso poppa e tengono lo scafo orizzontale. | 8
+A 300 metri di profondità l'acqua preme con circa 30 chilogrammi su ogni centimetro quadrato. | 11
+Ma la forma rotonda distribuisce la pressione, e lo scafo d'acciaio non si schiaccia. | 12
+Sul fondo del mare i marinai dormono in cabine riscaldate dal motore. | 9
+L'elica a poppa spinge l'acqua indietro, e così il sottomarino avanza. | 9
+Mentre avanza, i timoni orizzontali lo guidano verso l'alto o verso il basso. | 10
+Per riemergere, l'aria compressa delle bombole spinge fuori l'acqua dalle casse di zavorra. | 6
+Il sottomarino torna leggero e sale: scende con l'acqua nelle casse e risale con l'aria. | 6
+
+=== Controllore | 729cb58f067cb814 | Domanda del video: Come fa un sottomarino a scendere e a risalire? F2) Attorno allo scafo
+F2) SI
+F3) SI
+F4) SI
+F5) SI
+F6) SI
+F7) SI
+F9) SI
+F10) SI
+F11) SI
+F12) NO | la fonte non parla di cabine né di marinai
+F13) SI
+F14) SI
+F15) SI
+F16) SI
+
+=== Riparatore | d6969cf625486fb4 | Domanda del video: Come fa un sottomarino a scendere e a risalire? F12) Sul fondo del mare
+F12) Nelle cabine del sottomarino i marinai dormono al caldo sul fondo del mare.
+
+=== Controllore | d181d90594715102 | Domanda del video: Come fa un sottomarino a scendere e a risalire? F12) Nelle cabine del s
+F12) NO | la fonte non parla di cabine né di marinai
+
+=== Immagini | e6570be006f982fb | Domanda del video: Come fa un sottomarino a scendere e a risalire? Chi ha chiesto il video
+F4 2
+F12 1
+
+=== Immagini | 4025fb8a20ea9178 | Un video spiega: "Come fa un sottomarino a scendere e a risalire?" Sullo schermo c'e' gia'
+NESSUNA
+
+=== Immagini | e307aeffd3e054ad | Un video spiega: "Come fa un sottomarino a scendere e a risalire?" Sullo schermo c'e' gia'
+NESSUNA
+
+=== Riparatore | 25d872c0d40005e4 | creato_sottomarino = un sottomarino - creato_sottomarino.casse_zavorra (casse di zavorra):
+I4) esce | creato_sottomarino.casse_zavorra | accende | prima: casse di zavorra piene d'aria | dopo: casse di zavorra aperte | medio

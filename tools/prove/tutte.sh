@@ -40,6 +40,8 @@ else fatte+="pagina sapere/pagina "; echo "pagina, sapere/pagina: SALTATE (manca
 giro scena-nuova bash tools/prove/scena-nuova/prova.sh
 giro rilievo bash tools/prove/scena-nuova/prova.sh rilievo "$T/rilievo"
 giro consegna bash tools/prove/consegna/prova.sh
+# dalla frase in chat al file MP4: dove manca qualcosa dice SALTATA e che cosa manca
+giro intero bash tools/prove/intero/prova.sh
 giro laboratorio bash tools/prove/laboratorio/prova.sh
 giro telefono bash tools/telefono/copione.sh
 giro storie bash tools/tests/storie/run.sh

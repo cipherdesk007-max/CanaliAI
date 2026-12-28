@@ -1,0 +1,38 @@
+{
+  "https://it.wikipedia.org/w/api.php?action=query&exchars=260&exintro=1&exlimit=20&explaintext=1&format=json&formatversion=2&generator=search&gsrlimit=6&gsrsearch=ghiaccio densita acqua&ppprop=disambiguation&prop=extracts|pageprops|description&utf8=1" : {
+    "corpo" : "{\"query\": {\"pages\": [{\"ns\": 0, \"title\": \"Ghiaccio\", \"pageid\": 1000, \"extract\": \"Il ghiaccio è l'acqua allo stato solido. Si forma quando l'acqua si raffredda fino a zero gradi.\", \"fullurl\": \"https://it.wikipedia.org/wiki/Ghiaccio\", \"description\": \"acqua allo stato solido\", \"pageprops\": {\"wikibase_item\": \"Q9000\"}, \"langlinks\": [{\"lang\": \"en\", \"title\": \"Ice\"}], \"index\": 1}, {\"ns\": 0, \"title\": \"Densità\", \"pageid\": 1001, \"extract\": \"La densità dice quanto peso sta in un certo spazio.\", \"fullurl\": \"https://it.wikipedia.org/wiki/Densità\", \"description\": \"rapporto fra massa e volume\", \"pageprops\": {\"wikibase_item\": \"Q9001\"}, \"langlinks\": [{\"lang\": \"en\", \"title\": \"Density\"}], \"index\": 2}]}}",
+    "nota" : "testo scritto per la prova, in forma di voce di enciclopedia",
+    "stato" : "200",
+    "tipo" : "application/json"
+  },
+  "https://it.wikipedia.org/w/api.php?action=query&exchars=260&exintro=1&exlimit=20&explaintext=1&format=json&formatversion=2&generator=search&gsrlimit=6&gsrsearch=ghiaccio galleggia sull acqua&ppprop=disambiguation&prop=extracts|pageprops|description&utf8=1" : {
+    "corpo" : "{\"query\": {\"pages\": [{\"ns\": 0, \"title\": \"Ghiaccio\", \"pageid\": 1000, \"extract\": \"Il ghiaccio è l'acqua allo stato solido. Si forma quando l'acqua si raffredda fino a zero gradi.\", \"fullurl\": \"https://it.wikipedia.org/wiki/Ghiaccio\", \"description\": \"acqua allo stato solido\", \"pageprops\": {\"wikibase_item\": \"Q9000\"}, \"langlinks\": [{\"lang\": \"en\", \"title\": \"Ice\"}], \"index\": 1}, {\"ns\": 0, \"title\": \"Densità\", \"pageid\": 1001, \"extract\": \"La densità dice quanto peso sta in un certo spazio.\", \"fullurl\": \"https://it.wikipedia.org/wiki/Densità\", \"description\": \"rapporto fra massa e volume\", \"pageprops\": {\"wikibase_item\": \"Q9001\"}, \"langlinks\": [{\"lang\": \"en\", \"title\": \"Density\"}], \"index\": 2}]}}",
+    "nota" : "testo scritto per la prova, in forma di voce di enciclopedia",
+    "stato" : "200",
+    "tipo" : "application/json"
+  },
+  "https://it.wikipedia.org/w/api.php?action=query&exchars=260&exintro=1&exlimit=20&explaintext=1&format=json&formatversion=2&ppprop=disambiguation&prop=extracts|pageprops|description&redirects=1&titles=Galleggiamento|Ghiaccio|Densità|Legame a idrogeno|Ghiaccio|Galleggia|Sull|Acqua&utf8=1" : {
+    "corpo" : "{\"batchcomplete\": true, \"query\": {\"pages\": [{\"title\": \"Galleggiamento\", \"missing\": true, \"ns\": 0}, {\"ns\": 0, \"title\": \"Ghiaccio\", \"pageid\": 1000, \"extract\": \"Il ghiaccio è l'acqua allo stato solido. Si forma quando l'acqua si raffredda fino a zero gradi.\", \"fullurl\": \"https://it.wikipedia.org/wiki/Ghiaccio\", \"description\": \"acqua allo stato solido\", \"pageprops\": {\"wikibase_item\": \"Q9000\"}, \"langlinks\": [{\"lang\": \"en\", \"title\": \"Ice\"}]}, {\"ns\": 0, \"title\": \"Densità\", \"pageid\": 1001, \"extract\": \"La densità dice quanto peso sta in un certo spazio.\", \"fullurl\": \"https://it.wikipedia.org/wiki/Densità\", \"description\": \"rapporto fra massa e volume\", \"pageprops\": {\"wikibase_item\": \"Q9001\"}, \"langlinks\": [{\"lang\": \"en\", \"title\": \"Density\"}]}, {\"title\": \"Legame a idrogeno\", \"missing\": true, \"ns\": 0}, {\"ns\": 0, \"title\": \"Ghiaccio\", \"pageid\": 1000, \"extract\": \"Il ghiaccio è l'acqua allo stato solido. Si forma quando l'acqua si raffredda fino a zero gradi.\", \"fullurl\": \"https://it.wikipedia.org/wiki/Ghiaccio\", \"description\": \"acqua allo stato solido\", \"pageprops\": {\"wikibase_item\": \"Q9000\"}, \"langlinks\": [{\"lang\": \"en\", \"title\": \"Ice\"}]}, {\"title\": \"Galleggia\", \"missing\": true, \"ns\": 0}, {\"title\": \"Sull\", \"missing\": true, \"ns\": 0}, {\"title\": \"Acqua\", \"missing\": true, \"ns\": 0}]}}",
+    "nota" : "testo scritto per la prova, in forma di voce di enciclopedia",
+    "stato" : "200",
+    "tipo" : "application/json"
+  },
+  "https://it.wikipedia.org/w/api.php?action=query&explaintext=1&format=json&formatversion=2&inprop=url&prop=extracts|info&titles=Densità&utf8=1" : {
+    "corpo" : "{\"batchcomplete\": true, \"query\": {\"pages\": [{\"ns\": 0, \"title\": \"Densità\", \"pageid\": 1001, \"extract\": \"La densità dice quanto peso sta in un certo spazio.\\n\\n== Esempi ==\\nUn corpo più denso dell'acqua affonda, perciò un sasso va a fondo. Il legno è meno denso e galleggia.\", \"fullurl\": \"https://it.wikipedia.org/wiki/Densità\", \"description\": \"rapporto fra massa e volume\", \"pageprops\": {\"wikibase_item\": \"Q9001\"}, \"langlinks\": [{\"lang\": \"en\", \"title\": \"Density\"}]}]}}",
+    "nota" : "testo scritto per la prova, in forma di voce di enciclopedia",
+    "stato" : "200",
+    "tipo" : "application/json"
+  },
+  "https://it.wikipedia.org/w/api.php?action=query&explaintext=1&format=json&formatversion=2&inprop=url&prop=extracts|info&titles=Ghiaccio&utf8=1" : {
+    "corpo" : "{\"batchcomplete\": true, \"query\": {\"pages\": [{\"ns\": 0, \"title\": \"Ghiaccio\", \"pageid\": 1000, \"extract\": \"Il ghiaccio è l'acqua allo stato solido. Si forma quando l'acqua si raffredda fino a zero gradi.\\n\\n== Struttura ==\\nNel ghiaccio le molecole d'acqua si dispongono in anelli a sei lati, tenuti insieme dai legami a idrogeno. Dentro gli anelli resta dello spazio vuoto, quindi le molecole stanno più lontane che nell'acqua liquida. Per questo l'acqua che gela occupa circa il 9 per cento di spazio in più.\\n\\n== Densità e galleggiamento ==\\nLo stesso peso occupa più spazio, perciò il ghiaccio è meno denso dell'acqua liquida. Un corpo meno denso dell'acqua galleggia, quindi il ghiaccio resta a galla. Di un pezzo di ghiaccio che galleggia si vede fuori dall'acqua solo una piccola parte.\\n\\n== Laghi ==\\nNei laghi il ghiaccio resta in superficie e ripara l'acqua sotto dal freddo, perciò i pesci sopravvivono all'inverno.\", \"fullurl\": \"https://it.wikipedia.org/wiki/Ghiaccio\", \"description\": \"acqua allo stato solido\", \"pageprops\": {\"wikibase_item\": \"Q9000\"}, \"langlinks\": [{\"lang\": \"en\", \"title\": \"Ice\"}]}]}}",
+    "nota" : "testo scritto per la prova, in forma di voce di enciclopedia",
+    "stato" : "200",
+    "tipo" : "application/json"
+  },
+  "https://it.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&list=search&srlimit=10&srprop=snippet&srsearch=ghiaccio galleggia sull acqua&utf8=1" : {
+    "corpo" : "{\"query\": {\"search\": [{\"ns\": 0, \"title\": \"Ghiaccio\", \"snippet\": \"Il ghiaccio è l'acqua allo stato solido. Si forma quando l'acqua si raffredda fino a zero gradi.\\n\\n== Struttura ==\\nNel ghiaccio le molecole d'acqua si \"}, {\"ns\": 0, \"title\": \"Densità\", \"snippet\": \"La densità dice quanto peso sta in un certo spazio.\\n\\n== Esempi ==\\nUn corpo più denso dell'acqua affonda, perciò un sasso va a fondo. Il legno è meno d\"}]}}",
+    "nota" : "testo scritto per la prova, in forma di voce di enciclopedia",
+    "stato" : "200",
+    "tipo" : "application/json"
+  }
+}

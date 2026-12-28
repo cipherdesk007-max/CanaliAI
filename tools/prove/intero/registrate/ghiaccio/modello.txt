@@ -1,0 +1,71 @@
+=== Fonti | 6e73486ca93b3d0b | Domanda: Perché il ghiaccio galleggia sull'acqua Quale fenomeno, processo o proprietà lo s
+VOCI: Galleggiamento; Ghiaccio; Densità; Legame a idrogeno
+CERCA: ghiaccio densità acqua
+TITLES: Ice; Density; Buoyancy
+SEARCH: ice density water float
+
+=== Fonti | 2bf7909d8e14edca | Domanda: Perché il ghiaccio galleggia sull'acqua Voci di enciclopedia: [1] Ghiaccio: Il gh
+1, 2
+
+=== Fonti | f3cdbc8370ecae36 | Domanda: Perché il ghiaccio galleggia sull'acqua Paragrafi: [1] (Ghiaccio) Il ghiaccio è l
+3, 2
+
+=== Fonti | 947cad9e2cd784f5 | Domanda: Perché il ghiaccio galleggia sull'acqua Frasi: [1] Il ghiaccio è l'acqua allo sta
+6
+
+=== Fonti | 34538ff633470010 | Domanda: Perché il ghiaccio galleggia sull'acqua Testo: Il ghiaccio è l'acqua allo stato s
+SI
+
+=== Immagini | f316c54cb78666be | La domanda di un video e': "Perché il ghiaccio galleggia sull'acqua" In questa domanda, "g
+1
+
+=== Porta | 3f5ed163f9b28ea3 | Frasi della fonte: [1] Il ghiaccio è l'acqua allo stato solido. [2] Si forma quando l'acqu
+7
+
+=== Porta | b5dea5b2b1dc5d0c | Frase della fonte: Un corpo meno denso dell'acqua galleggia, quindi il ghiaccio resta a ga
+SI
+
+=== Spiegatore | e726e26e08ba7a8a | Domanda: Perché il ghiaccio galleggia sull'acqua Frasi della fonte: [1] Il ghiaccio è l'ac
+RISPOSTA: Il ghiaccio galleggia perché è meno denso dell'acqua liquida.
+1. Quando l'acqua gela le molecole si mettono in anelli a sei lati. [3]
+2. Dentro gli anelli resta spazio vuoto, quindi le molecole stanno più lontane. [4]
+3. L'acqua che gela occupa più spazio. [5]
+4. Il ghiaccio è meno denso dell'acqua, perciò resta a galla. [6]
+
+=== Autore | 325c50a6267b266c | Domanda: Perché il ghiaccio galleggia sull'acqua Frasi della fonte: [1] Il ghiaccio è l'ac
+Perché il ghiaccio galleggia sull'acqua? | 0
+Quando l'acqua gela, le sue molecole si dispongono in anelli a sei lati. | 3
+Dentro ogni anello resta uno spazio vuoto, e le molecole stanno più lontane. | 4
+Così l'acqua che gela occupa circa il 9 per cento di spazio in più. | 5
+Lo stesso peso sta in più spazio, e il ghiaccio diventa meno denso. | 6
+Per questo il ghiaccio galleggia: è meno denso dell'acqua liquida. | 7
+
+=== Autore | 3780d7649e446925 | Domanda: Perché il ghiaccio galleggia sull'acqua Frasi della fonte: [1] Il ghiaccio è l'ac
+Perché il ghiaccio galleggia sull'acqua? | 0
+Quando l'acqua gela, le sue molecole si dispongono in anelli a sei lati. | 3
+Dentro ogni anello resta uno spazio vuoto, e le molecole stanno più lontane. | 4
+Così l'acqua che gela occupa circa il 9 per cento di spazio in più. | 5
+Lo stesso peso sta in più spazio, e il ghiaccio diventa meno denso. | 6
+Del ghiaccio che galleggia, fuori dall'acqua si vede solo una piccola parte. | 8
+Il ghiaccio resta a galla perché è meno denso dell'acqua liquida. | 7
+
+=== Controllore | d7c0660525338d60 | Domanda del video: Perché il ghiaccio galleggia sull'acqua F2) Quando l'acqua gela, le sue
+F2) SI
+F3) SI
+F5) SI
+F6) SI
+F7) SI
+
+=== Immagini | cc3bb2125ce3d3e1 | Domanda del video: Perché il ghiaccio galleggia sull'acqua F1) Perché il ghiaccio galleggi
+Ecco le scelte:
+F1 1
+F2 2
+F3 4
+F5 2
+F6 1
+F7 1
+
+=== Riparatore | 63dc3c7d4fcddfed | molecole = le molecole d'acqua da vicinissimo - molecole.insieme (tutto il soggetto): solo
+I3) dispongono | molecole.insieme | sorvola | prima: anelli da un lato | dopo: anelli dall'altro lato | intero
+I4) spazio | molecole.insieme | avvicina | prima: anelli da lontano | dopo: il vuoto da vicino | intero
+I6) spazio | molecole.insieme | allontana | prima: molecole da lontano | dopo: molecole larghe | intero
