@@ -67,6 +67,3 @@ jobs:
       - name: Disegna
         run: |
           bash giri.sh
-      - name: Immagini
-        if: ${{ always() }}
-        run: w/bin/python mostra.py d-*
