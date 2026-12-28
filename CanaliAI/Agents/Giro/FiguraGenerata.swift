@@ -24,6 +24,10 @@ struct FiguraGenerata: Sendable {
     var riusa = true
     /// Il titolo della voce inglese di Wikipedia che parla della cosa. nil = niente rete o nessuna voce: si traduce e basta.
     var inglese: @Sendable (_ cosa: String) async -> String? = { _ in nil }
+    /// Le immagini libere della cosa, gia' guardate (Riferimenti.swift): una voce per nome inglese. Servono a scegliere da che parte disegnarla. nil = qui non si puo'.
+    var riferimenti: (@Sendable (_ nomi: [String]) async -> [Riferimenti.Esito])? = nil
+    /// A telefono caldo non si rifa' un disegno che si riconosce gia'.
+    var caldo: @Sendable () -> Bool = { false }
     var log: @Sendable (String) async -> Void = { _ in }
 
     static let lato = 512
@@ -34,6 +38,11 @@ struct FiguraGenerata: Sendable {
     struct Descrizione: Hashable, Sendable { var cosa: String, inglese: String, dentro = false, aspetto = "", parti: [String] = []
         /// Di che colore e' di fuori. Serve solo a scegliere il fondo: a chi disegna non si dice.
         var colore = ""
+        /// Vista da dietro (la serpentina del frigorifero): lo dice solo un'immagine libera, mai il modello di testo.
+        var dietro = false
+        /// Tutti i pezzi, anche quelli che da fuori non si nominano, e la voce inglese dove cercare le immagini.
+        var pezzi: [Pezzo] = [], voce = ""
+        var vista: Riferimenti.Vista { dentro ? .dentro : dietro ? .dietro : .fuori }
         /// Una cosa bianca su fondo bianco non si ritaglia: il frigorifero aveva perso meta' della porta.
         var chiara: Bool { (colore + " " + aspetto).range(of: #"\b(?:white|ivory|snowy|milky|porcelain)\b"#, options: [.regularExpression, .caseInsensitive]) != nil }
     }
@@ -116,8 +125,8 @@ struct FiguraGenerata: Sendable {
     }
     /// La descrizione come la vuole `leggi`. Da dove si guarda lo decidono i pezzi, non un parere sull'insieme; fuori non si nominano quelli nascosti, chi disegna li metterebbe in vista.
     /// Si dicono solo i nomi. MISURATO, stessi pezzi e stesso seme: coi colori e i posti l'ape perdeva le ali, il Colosseo era di due colori e il camaleonte aveva cinque zampe; coi soli nomi erano giusti. Anche la forma detta a parole rovina (camaleonte: una rana).
-    static func descritta(_ nome: String, _ P: [Pezzo], frasi: [String]) -> String {
-        let dentro = P.filter(\.nascosto).count, taglia = dentro * 2 > P.count || dentro >= 2 || frasi.contains { " \(Scultura.piatto($0)) ".contains(" all interno ") }
+    static func descritta(_ nome: String, _ P: [Pezzo], frasi: [String], apri: Bool = false) -> String {
+        let dentro = P.filter(\.nascosto).count, taglia = apri || dentro * 2 > P.count || dentro >= 2 || frasi.contains { " \(Scultura.piatto($0)) ".contains(" all interno ") }
         let fuori = P.filter { !$0.nascosto }, V = taglia || fuori.isEmpty ? P : fuori, nomi = V.map { pulito($0.inglese) }.filter { !$0.isEmpty }.joined(separator: ", ")
         return "NOME: \(nome)\nVISTA: \(taglia ? "DENTRO" : "FUORI")\nASPETTO: \(nomi.isEmpty ? "" : (taglia ? "Inside: " : "Clearly visible: ") + nomi)\nPARTI: \(V.map(\.italiano).filter { !$0.isEmpty }.joined(separator: ", "))"
     }
@@ -135,16 +144,27 @@ struct FiguraGenerata: Sendable {
         }
         var d = Self.leggi(Self.descritta(nome, P, frasi: r.frasi), cosa: r.cosa, frasi: r.frasi)
         d?.colore = n["colour"] ?? n["color"] ?? ""
+        d?.pezzi = P; d?.voce = titolo ?? nome
         return d
+    }
+    /// La stessa cosa dalla parte che le immagini libere fanno vedere. Da dietro si nominano solo i pezzi visti li'.
+    static func girata(_ d: Descrizione, _ s: Riferimenti.Scelta, frasi: [String]) -> Descrizione {
+        guard s.vista != d.vista, s.vista != .fuori else { return d }
+        // chi parla dice "all'interno": da dietro non si vedrebbe
+        if s.vista == .dietro, d.dentro, frasi.contains(where: { " \(Scultura.piatto($0)) ".contains(" all interno ") }) { return d }
+        let P = s.vista == .dentro ? d.pezzi : d.pezzi.filter { s.pezzi.contains($0.inglese) }.map { var p = $0; p.nascosto = false; return p }
+        guard var n = leggi(descritta(d.inglese, P, frasi: [], apri: s.vista == .dentro), cosa: d.cosa) else { return d }
+        n.inglese = d.inglese; n.dietro = s.vista == .dietro; n.colore = d.colore; n.pezzi = P; n.voce = d.voce
+        return n
     }
 
     /// Lo stile e' uno per tutto il video, e per tutti i video: figure diverse devono sembrare dello stesso autore. Si dice quello che si vuole: scrivere "niente scritte" a questi modelli le fa comparire.
     static let stile = "Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background"
     static let intera = "the entire object centered and fully visible with empty margin on every side"
     /// `grigio`: per le cose chiare, e quando la sagoma non si e' staccata dal bianco.
-    static func testo(_ d: Descrizione, piu: String? = nil, grigio: Bool? = nil) -> String {
+    static func testo(_ d: Descrizione, piu: String? = nil, grigio: Bool? = nil, capo mio: String? = nil) -> String {
         let stile = grigio ?? d.chiara ? Self.stile.replacingOccurrences(of: "pure white", with: "plain medium gray") : Self.stile
-        let capo = d.dentro ? "Detailed textbook cutaway illustration of a single \(d.inglese), side view, half of it removed so the whole inside is exposed, \(intera)" : "A single \(d.inglese), \(intera), slight three-quarter view"
+        let capo = mio ?? Riferimenti.capo(d.vista, d.inglese) ?? (d.dentro ? "Detailed textbook cutaway illustration of a single \(d.inglese), side view, half of it removed so the whole inside is exposed, \(intera)" : "A single \(d.inglese), \(intera), slight three-quarter view")
         return [capo, piu, d.aspetto.isEmpty ? nil : d.aspetto, stile]
             .compactMap { $0.map { $0.trimmingCharacters(in: CharacterSet(charactersIn: " .")) } }.joined(separator: ". ") + "."
     }
@@ -246,13 +266,16 @@ struct FiguraGenerata: Sendable {
     /// Come e' andata con una figura. `passata`: tutte le domande fatte, e nessuna la boccia.
     final class Giudizio: @unchecked Sendable {      // lo tocca una risposta alla volta
         var no: Difetto?, passata = false
+        /// Che cosa ci vede alla cieca, e se somiglia al riferimento: solo per uno spaccato o una vista da dietro.
+        var visto = "", confronto: String?
         let parti = FotoCreata.PartiTrovate()
         init(_ x: Difetto?) { no = x }
     }
     /// Prima Vision, poi l'occhio alla cieca: una figura che non si riconosce da sola non si mostra. Tutte le domande di tutte le figure in un giro solo: aprire il modello che guarda costa piu' che rispondere.
     /// Chi non e' ne' passata ne' bocciata non e' stata guardata fino in fondo: senza nessuno che la guardi una figura inventata non si usa. `fermata` dice perche'.
-    func giudica(_ F: [(d: Descrizione, s: Scontorno?)]) async throws -> (esiti: [Giudizio], fermata: String?) {
-        enum Chiede { case cieca, intera, attorno, marchio, parti }
+    /// `riferimenti`: per ogni figura l'immagine libera che ne ha deciso la vista, se c'e'.
+    func giudica(_ F: [(d: Descrizione, s: Scontorno?)], riferimenti: [Data?] = []) async throws -> (esiti: [Giudizio], fermata: String?) {
+        enum Chiede { case cieca, intera, attorno, marchio, parti, pezzi, confronto }
         let G = F.map { x in Giudizio(x.s.map(Self.difetto) ?? .sagoma) }
         var lavori: [(f: Int, che: Chiede, s: Scontorno)] = [], viste: [FotoCreata.Vista] = []
         for (i, x) in F.enumerated() where G[i].no == nil {
@@ -260,10 +283,15 @@ struct FiguraGenerata: Sendable {
             func metti(_ c: Chiede, _ v: FotoCreata.Vista) { lavori.append((i, c, s)); viste.append(v) }
             metti(.cieca, .init(jpeg: [s.daGuardare], domanda: FotoCreata.domandaCiecaInglese, tetto: 12))
             // di uno spaccato manca per forza meta': quella domanda vale solo per una cosa intera
-            if !x.d.dentro { metti(.intera, .init(jpeg: [s.daGuardare], domanda: FotoCreata.domanda(x.d.cosa), tetto: 32)) }
+            if x.d.vista == .fuori { metti(.intera, .init(jpeg: [s.daGuardare], domanda: FotoCreata.domanda(x.d.cosa), tetto: 32)) }
             metti(.attorno, .init(jpeg: [s.daGuardare], domanda: Self.domandaAttorno(x.d.cosa), tetto: 20))
             metti(.marchio, .init(jpeg: [s.daGuardare], domanda: FotoCreata.domandaMarchio, tetto: 20))
             metti(.parti, foto.chiedeParti(x.d.cosa, s, x.d.parti))
+            // per ultime: se chi guarda si ferma prima, la figura vale lo stesso
+            if x.d.vista != .fuori, !x.d.pezzi.isEmpty {
+                metti(.pezzi, .init(jpeg: [s.daGuardare], domanda: Riferimenti.domandaCieca, tetto: 40))
+                if riferimenti.indices.contains(i), let r = riferimenti[i] { metti(.confronto, .init(jpeg: [r, s.daGuardare], domanda: Riferimenti.domandaConfronto, tetto: 4)) }
+            }
         }
         guard !viste.isEmpty else { return (G, nil) }
         let L = lavori, O = foto, D = F.map(\.d)
@@ -288,6 +316,8 @@ struct FiguraGenerata: Sendable {
                 case .attorno: g.no = Self.attorno(r, d)
                 case .marchio: if FotoCreata.haMarchio(r) { g.no = .scritte } else { g.passata = true }
                 case .parti: return seconda ? g.parti.conferma(r) : O.pezzi(r, d.cosa, s, g.parti)
+                case .pezzi: g.visto = r.trimmingCharacters(in: .whitespacesAndNewlines)
+                case .confronto: g.confronto = Riferimenti.confronto(r)
                 }
                 return nil
             }
@@ -306,6 +336,23 @@ struct FiguraGenerata: Sendable {
     /// Una figura che si riconosce, prima di darle la terza dimensione. `s` = il ritaglio appena fatto; nil = era gia' in casa. `approvata` = sta nella libreria.
     private struct Buona { var d: Descrizione, x: SoggettoCreato, immagine: Data, maschera: Data, s: Scontorno?, approvata = false }
 
+    /// Prima di disegnare guarda come la cosa e' fatta davvero, e se serve la gira: aperta o da dietro. La ragione va nel diario. Senza rete, col telefono caldo o senza immagini adatte resta la vista scelta dai pezzi.
+    private func guardaPrima(_ D: [Descrizione], frasi: [String: [String]]) async -> [(d: Descrizione, foto: Data?)] {
+        let quali = D.indices.filter { !D[$0].pezzi.isEmpty && !D[$0].voce.isEmpty }
+        guard let riferimenti, !quali.isEmpty else { return D.map { ($0, nil) } }
+        var out: [(d: Descrizione, foto: Data?)] = D.map { ($0, nil) }
+        for (i, e) in zip(quali, await riferimenti(quali.map { D[$0].voce })) {
+            let d = D[i]
+            guard !e.guardate.isEmpty else { await log("\(d.cosa): nessuna immagine libera guardata prima di disegnare (\(e.perche ?? "non ne ho trovate")). Scelgo io: \(d.vista.dice)"); continue }
+            for g in e.guardate { await log("\(d.cosa): ho guardato \"\(g.t.titolo)\" (\(g.t.licenza), solo per capire com'e' fatta) e ci ho visto: \(g.visto.prefix(140))") }
+            guard let s = Riferimenti.scegli(e.guardate, pezzi: d.pezzi.map { ($0.inglese, $0.nascosto) }) else { await log("\(d.cosa): in nessuna si vedono i pezzi che servono (\(d.pezzi.map(\.inglese).joined(separator: ", "))), aperta o da dietro. Resta \(d.vista.dice)"); continue }
+            let n = Self.girata(d, s, frasi: frasi[d.cosa] ?? []), nomi = d.pezzi.filter { s.pezzi.contains($0.inglese) }.map { $0.italiano.isEmpty ? $0.inglese : $0.italiano }.joined(separator: ", ")
+            await log("\(d.cosa): in \"\(s.quale.t.titolo)\" si vede \(nomi), quindi \(n.vista == d.vista ? "resta" : "cambio e la disegno") \(n.vista.dice)")
+            out[i] = (n, n.vista == s.vista ? s.quale.immagine : nil)
+        }
+        return out
+    }
+
     /// cosa -> soggetto pronto. Quelle che mancano non sono venute bene: per loro si va avanti come prima. Tutti i disegni insieme, e poi tutti i 3D: ogni caricamento di un modello costa.
     func crea(_ R: [Richiesta], domanda: String, seme: UInt64) async throws -> [String: SoggettoCreato] {
         var D: [Descrizione] = [], out: [String: SoggettoCreato] = [:], buone: [Buona] = []
@@ -316,7 +363,19 @@ struct FiguraGenerata: Sendable {
             await log("\(d.cosa): l'avevo gia' \(g.s.via == .macchie ? "in 3D" : "disegnata"), riuso quella")
             if !g.finita, let f = g.s.foto, let i = LatiImmagine.byte(f.immagine), let m = LatiImmagine.byte(f.maschera) { buone.append(.init(d: d, x: g.s, immagine: i, maschera: m, s: nil)) }
         }
-        var giro: [(d: Descrizione, testo: String)] = D.map { ($0, Self.testo($0)) }
+        // la vista di prima resta da parte: se girata non si riconosce, il secondo tentativo torna li'
+        let viste0 = Dictionary(D.map { ($0.cosa, $0) }) { a, _ in a }
+        var foto0: [String: Data] = [:], disegni: [Descrizione] = [], riserva: [String: Buona] = [:]
+        for x in await guardaPrima(D, frasi: Dictionary(R.map { ($0.cosa, $0.frasi) }) { a, _ in a }) {
+            if let f = x.foto { foto0[x.d.cosa] = f }
+            // con la vista nuova potrei averla gia'
+            if x.d.vista == .dentro, viste0[x.d.cosa]?.dentro == false, riusa, let g = tenute?.gia(x.d) {
+                out[x.d.cosa] = g.s
+                await log("\(x.d.cosa): l'avevo gia' disegnata aperta, riuso quella")
+                if !g.finita, let f = g.s.foto, let i = LatiImmagine.byte(f.immagine), let m = LatiImmagine.byte(f.maschera) { buone.append(.init(d: x.d, x: g.s, immagine: i, maschera: m, s: nil)) }
+            } else { disegni.append(x.d) }
+        }
+        var giro: [(d: Descrizione, testo: String)] = disegni.map { ($0, Self.testo($0)) }
         disegni: for prova in 0..<2 where !giro.isEmpty {
             try Task.checkCancellation()
             await log((prova == 0 ? "disegno " : "ridisegno ") + giro.map(\.d.cosa).joined(separator: ", "))
@@ -326,16 +385,37 @@ struct FiguraGenerata: Sendable {
                 guard I.count == giro.count else { throw ErroreGiro.nonRiuscito("il disegnatore ha dato \(I.count) figure invece di \(giro.count)") }
                 var viste: [(d: Descrizione, s: Scontorno?)] = []
                 for (g, i) in zip(giro, I) { try Task.checkCancellation(); viste.append((g.d, await foto.scontorna(i))) }
-                let (esiti, fermata) = try await giudica(viste)
+                let (esiti, fermata) = try await giudica(viste, riferimenti: viste.map { foto0[$0.d.cosa] })
                 for (v, e) in zip(viste, esiti) {
                     if let no = e.no {
+                        if riserva[v.d.cosa] != nil { await log("\(v.d.cosa): la seconda non va (\(no.dice)), tengo la prima"); continue }
                         await log("\(v.d.cosa): \(no.dice)" + (prova == 0 && fermata == nil ? ", la rifaccio" : ", la lascio perdere"))
-                        rifare.append((v.d, Self.corretta(v.d, no)))
+                        var d = v.d
+                        if case .altro = no, let p = viste0[d.cosa], p.vista != d.vista {
+                            if prova == 0, fermata == nil { await log("\(d.cosa): \(d.vista.dice) non si riconosce, torno a disegnarla \(p.vista.dice)") }
+                            d = p; foto0[d.cosa] = nil
+                        }
+                        rifare.append((d, Self.corretta(d, no)))
                     } else if e.passata, let s = v.s {
                         await log("\(v.d.cosa): disegnata dall'AI, si riconosce" + (e.parti.candidate.isEmpty ? "" : " (\(e.parti.dice))"))
-                        let x = Self.soggetto(v.d, s, e.parti.buone)
+                        let x = Self.soggetto(v.d, s, e.parti.buone), b = Buona(d: v.d, x: x, immagine: s.immagine, maschera: s.maschera, s: s)
+                        let chiesti = v.d.pezzi.map(\.inglese), visti = Riferimenti.visti(e.visto, chiesti), ciHaVisto = !e.visto.isEmpty && Riferimenti.haRisposto(e.visto)
+                        if ciHaVisto { await log("\(v.d.cosa): nel disegno, \(v.d.vista.dice), ci vedo: \(e.visto.prefix(140)). " + (visti.isEmpty ? "Nessuno dei pezzi chiesti (\(chiesti.joined(separator: ", ")))" : "Dei pezzi chiesti c'e': \(visti.joined(separator: ", "))") + (e.confronto.map { ". Confronto con l'immagine libera, solo per saperlo: \($0)" } ?? "")) }
+                        if riserva[v.d.cosa] != nil {
+                            if visti.isEmpty { await log("\(v.d.cosa): rifatta, ma i pezzi non si vedono nemmeno qui: tengo la prima"); continue }
+                            riserva[v.d.cosa] = nil
+                            await log("\(v.d.cosa): rifatta, adesso i pezzi si vedono: tengo questa")
+                        } else if ciHaVisto, visti.isEmpty, prova == 0, fermata == nil {
+                            if caldo() { await log("\(v.d.cosa): la rifarei, ma il telefono e' caldo: tengo questa") }
+                            else {
+                                await log("\(v.d.cosa): la rifaccio una volta sola, chiedendo meglio i pezzi, e tengo la migliore")
+                                riserva[v.d.cosa] = b
+                                let nomi = chiesti.map(Self.pulito).filter { !$0.isEmpty }
+                                rifare.append((v.d, Self.testo({ var n = v.d; n.aspetto = ""; return n }(), capo: Riferimenti.capoRifatto(v.d.vista, v.d.inglese, nomi))))
+                            }
+                        }
                         out[v.d.cosa] = x; tenute?.conserva(v.d, x); tenute?.segna(v.d, 0)       // da qui non si perde piu', anche se l'app si chiude; disegno nuovo, tentativi di 3D da capo
-                        buone.append(.init(d: v.d, x: x, immagine: s.immagine, maschera: s.maschera, s: s))
+                        if riserva[v.d.cosa] == nil { buone.append(b) }
                     }
                 }
                 // chi guarda si e' fermato (caldo, memoria, un guasto): ridisegnare non serve, nessuno guarderebbe quelle nuove
@@ -347,6 +427,8 @@ struct FiguraGenerata: Sendable {
             }
             giro = rifare
         }
+        // quelle tenute da parte: la seconda non era meglio, o non si e' potuta fare
+        buone += riserva.sorted { $0.key < $1.key }.map(\.value)
         try await terzaDimensione(buone, seme: seme, &out)
         return out
     }

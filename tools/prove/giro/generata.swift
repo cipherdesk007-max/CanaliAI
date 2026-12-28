@@ -125,10 +125,10 @@ func provaGenerata() async {
         let parti: @Sendable (String, String) -> String = { t, q in q.hasPrefix("Questa foto mostra") ? "[{\"bbox_2d\": [100, 100, 600, 500], \"label\": \"cratere\"}, {\"bbox_2d\": [300, 500, 800, 900], \"label\": \"camino\"}]" : q.hasPrefix("Sono 2 ritagli") ? "1. SI\n2. NO" : vede(t, q) }
         p.foto = insieme(parti)
         let una = try await p.crea(due, domanda: "", seme: 5)
-        ok("occhio: una apertura sola per due figure, parti comprese", K.aperture == 1 && una.count == 2 && una["vulcano"]?.parti.map(\.id) == ["cratere"] && K.domande.count == 12, "\(K.aperture) \(K.domande.count) \(una["vulcano"]?.parti.map(\.id) ?? [])")
+        ok("occhio: una apertura sola per due figure, parti comprese", K.aperture == 1 && una.count == 2 && una["vulcano"]?.parti.map(\.id) == ["cratere"] && K.domande.count == 13, "\(K.aperture) \(K.domande.count) \(una["vulcano"]?.parti.map(\.id) ?? [])")
         K.aperture = 0; K.domande = []; D.testi = []; p.foto = insieme { t, q in t.contains("visible: spiral") && [FotoCreata.domandaCieca, FotoCreata.domandaCiecaInglese].contains(q) ? "Snail" : parti(t, q) }
         let rif = try await p.crea(due, domanda: "", seme: 5)
-        ok("occhio: chi e' gia' scartato non si guarda piu'; un'apertura per tentativo", K.aperture == 2 && D.testi.map(\.count) == [2, 1] && rif.count == 2 && K.domande.count == 14, "\(K.aperture) \(K.domande.count) \(D.testi.map(\.count))")
+        ok("occhio: chi e' gia' scartato non si guarda piu'; un'apertura per tentativo", K.aperture == 2 && D.testi.map(\.count) == [2, 1] && rif.count == 2 && K.domande.count == 15, "\(K.aperture) \(K.domande.count) \(D.testi.map(\.count))")
         D.testi = []; D.note = []; p.foto = insieme(caldo: 4, parti)
         let tiepido = try await p.crea(due, domanda: "", seme: 5)
         ok("occhio fermato a meta': vale chi e' stato guardato tutto, e non si ridisegna", tiepido.keys.sorted() == ["vulcano"] && D.testi.count == 1 && D.note.contains { $0.contains("caldo") }, "\(tiepido.keys) \(D.testi.count) \(D.note)")

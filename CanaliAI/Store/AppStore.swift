@@ -424,7 +424,18 @@ final class AppStore: ObservableObject {
         senzaFonti = nil
         let ricerca = chat.apri(.ricerca, "Cerco fatti su: \(chosen)", canale: channel.id)
         // Short su una domanda: le voci e i paragrafi li sceglie l'AI, il testo lo copia il codice (Agents/Giro/FontiScelte.swift). Se non ci riesce resta la ricerca di prima
-        let trovate = long ? nil : await fontiScelte(chosen, team: team, canale: channel, pagine: pagine)
+        var pagine = pagine, riprovate = false
+        var trovate = long ? nil : await fontiScelte(chosen, team: team, canale: channel, pagine: pagine)
+        // in automatico, prima di lasciare l'argomento: altre parole e inglese, una volta (in chat lo fa ChatStore)
+        func altrePagine() async -> [LinkReader.Page]? {
+            guard autopilotRunning, !riprovate, pagine.isEmpty, !Task.isCancelled else { return nil }
+            riprovate = true; SapereStore.shared.provate = ""
+            log("Ricercatore", "le pagine lette non bastano: prima di cambiare argomento cerco con altre parole e in inglese")
+            let p = await chat.altraFonte(chosen, store: self)
+            log("Ricercatore", p.map { "trovate \($0.count) pagine che rispondono: resto su questo argomento" } ?? "niente nemmeno cosi'. \(SapereStore.shared.provate)")
+            return p
+        }
+        if case .nessuna? = trovate, let altre = await altrePagine() { pagine = altre; trovate = await fontiScelte(chosen, team: team, canale: channel, pagine: altre) }
         if case .nessuna(let lette)? = trovate {
             let no = FontiScelte.avviso(chosen, lette: lette)
             provaAltroArgomento = true; argomentiNo.append(chosen)
@@ -441,6 +452,11 @@ final class AppStore: ObservableObject {
         } else {
             team.memory.library = await team.researcher(topic: chosen, channel: channel, pagine: pagine)
             team.memory.facts = Grounding.pick(team.memory.library, topic: chosen)
+        }
+        if WebResearch.enabled, team.memory.facts.count < Grounding.minFacts, extraResearch.isEmpty, let altre = await altrePagine() {
+            pagine = altre
+            let library = await team.researcher(topic: chosen, channel: channel, pagine: altre), facts = Grounding.pick(library, topic: chosen)
+            if facts.count > team.memory.facts.count { team.memory.library = library; team.memory.facts = facts }
         }
         chat.chiudi(ricerca, ok: !team.memory.facts.isEmpty || !WebResearch.enabled, nota: "\(team.memory.facts.count) fatti utili")
         let extraResearch = Fonti.testoUtente(extraResearch, bastano: !pagine.isEmpty && team.memory.facts.count >= Grounding.minFacts)

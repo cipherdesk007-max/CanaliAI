@@ -61,12 +61,13 @@ extension AppStore {
         guard Livelli.dirImmagini != nil else { log("Scultore", "per disegnare le figure serve anche il modello che guarda le immagini: uso le foto libere"); return nil }
         guard Livelli.calore < .caldo else { log("Scultore", "il telefono e' caldo: niente figure disegnate, uso le foto libere"); return nil }
         @Sendable func dillo(_ t: String) async { await MainActor.run { [weak self] in self?.log("Scultore", t) } }
-        var ritaglio = fotoCreata()
+        var taglio = fotoCreata()
         // un disegno sta su un fondo tutto uguale: la sagoma si puo' ripulire
-        ritaglio.scontorna = { d in
+        taglio.scontorna = { d in
             await MLXEngine.shared.unload()
             return await LavoroGPU.intero(.modello) { await Task.detached(priority: .userInitiated) { autoreleasepool { OcchioVision.scontorna(d, disegno: true) } }.value }
         }
+        let ritaglio = taglio
         var F = FiguraGenerata(chiedi: chiedi, disegna: { testi, seme in
             await MLXEngine.shared.unload()
             // turno, calore e uscite dall'app li guarda il Pittore
@@ -75,6 +76,27 @@ extension AppStore {
         F.inglese = { cosa in
             let nome = cosa.prefix(1).uppercased() + cosa.dropFirst()
             return await ReteImmagini().prendi(Archivi.soggetti([nome])).flatMap { Archivi.leggiSoggetti($0)[nome]?.inglese }
+        }
+        // come e' fatta davvero: due o tre immagini libere, solo da guardare. Il modello di testo si libera prima, l'occhio si apre una volta e si libera da solo; con le ricerche spente non si cerca
+        F.caldo = { Livelli.calore >= .caldo }
+        if WebResearch.enabled, Permessi.ora.internet {
+            let rete = ReteImmagini(), cassetto = CassettoImmagini.standard
+            F.riferimenti = { nomi in
+                await Riferimenti.guarda(nomi, prendi: { u in
+                    let nome = "g-\(CassettoImmagini.impronta(u.absoluteString)).dat"
+                    if let d = cassetto.leggi(nome, entro: CassettoImmagini.durataRisposte) { return d }
+                    guard let d = await rete.prendi(u) else { return nil }
+                    cassetto.scrivi(nome, d)
+                    return d
+                }, caldo: { Livelli.calore >= .caldo }, occhio: { foto in
+                    final class Dette: @unchecked Sendable { var r: [Int: String] = [:] }      // una risposta alla volta
+                    let dette = Dette()
+                    do {
+                        if let f = try await ritaglio.guardaInsieme(foto.map { .init(jpeg: [$0], domanda: Riferimenti.domandaCieca, tetto: 40) }, ogni: { n, _, r in dette.r[n] = r; return nil }) { await dillo("non ho finito di guardare le immagini libere: \(f)") }
+                    } catch { await dillo("non ho potuto guardare le immagini libere: \(error.localizedDescription)") }
+                    return foto.indices.map { dette.r[$0] }
+                })
+            }
         }
         F.tenute = creatiInProva; F.libreria = libreriaCreati; F.riusa = !rifai
         guard Scultore3D.pronto, let cat = Self.catalogoGiro else { return F }

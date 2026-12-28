@@ -103,20 +103,24 @@ struct Officina: Sendable {
 
     /// Prima degli atti: scena e tempi veri nel motore 3D, linea del tempo, conti. Con la stessa scena e gli stessi tempi non si rifa' (app chiusa, video in coda).
     func prepara(_ tempi: TempiScena, _ pagina: @Sendable () async throws -> any PaginaScena) async throws -> DaDisegnare {
-        guard let s = try cartella.lavoro?.scena.map(aggiornata) else { throw ErroreGiro.nonRiuscito("Manca il copione.") }
+        guard var s = try cartella.lavoro?.scena.map(aggiornata) else { throw ErroreGiro.nonRiuscito("Manca il copione.") }
         try cartella.scrivi(tempi, "tempi.json")
-        let sj = try s.json(), tj = try tempi.json(), k = CartellaGiro.impronta(sj, tj)
+        let tj = try tempi.json()
+        var sj = try s.json(), k = CartellaGiro.impronta(sj, tj)
         if let l = cartella.linea(k), l.intera { return .init(scena: sj, tempi: tj, linea: l) }
         let p = try await pagina()
         do {
-            let l = try await apri(p, s, tempi)
+            var l = try await apri(p, s, tempi)
             guard l.atti.map(\.id) == s.atti.map(\.id) else { throw ErroreGiro.nonRiuscito("Il motore 3D ha perso un atto.") }
-            // i conti si rifanno coi tempi veri: qui non si cambia piu' niente, ma si dice
+            // i conti si rifanno coi tempi veri: qui si cambia solo una figura nera, una volta (OfficinaNera.swift); il resto si dice
             var f = cartella.figure
             f.difetti = try await p.conti(nil).daMostrare
             try cartella.scrivi(f, "conti.json")
             if !f.difetti.isEmpty { await log("Conti", f.difetti.map { "\(s.nome($0.dove)): \($0.messaggio)" }.joined(separator: "; ")) }
-            if let e = f.difetti.first(where: { $0.codice == "immagine_nera" }) { throw ErroreGiro.nonRiuscito("\(s.nome(e.dove)): l'immagine esce nera: cambiala sulla scheda.") }
+            if let e = f.difetti.first(where: { $0.codice == "immagine_nera" }) {
+                guard let n = try await senzaNere(p, s, tempi, f) else { throw ErroreGiro.nonRiuscito("\(s.nome(e.dove)): l'immagine esce nera: cambiala sulla scheda.") }
+                s = n.scena; l = n.linea; sj = try s.json(); k = CartellaGiro.impronta(sj, tj)
+            }
             try cartella.segna(l, k)
             await p.libera()
             return .init(scena: sj, tempi: tj, linea: l)
