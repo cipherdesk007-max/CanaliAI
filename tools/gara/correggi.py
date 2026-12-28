@@ -11,7 +11,7 @@ def chat_risposta(s):
         except ValueError: r = None
     else: r = None
     if isinstance(r, dict):
-        x = r.get("action"); x = {"name": x} if isinstance(x, str) else x if isinstance(x, dict) and x.get("name") else None
+        x = r.get("action"); x = {**{k: v for k, v in r.items() if k in ("topic", "channel", "value", "field")}, "name": x} if isinstance(x, str) else x if isinstance(x, dict) and x.get("name") else None
         if x and str(x["name"]).lower() in ("null", "none", ""): x = None
         return x, str(r.get("reply") or ""), True
     if "{" in s and '"' in s:   # JSON rotto: si riprende l'azione se si legge

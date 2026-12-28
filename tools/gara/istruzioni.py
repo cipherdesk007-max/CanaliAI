@@ -118,7 +118,8 @@ QUELLE CHE SI CONFONDONO
 - Un video adesso = crea_short. Un video per un altro giorno = idea. Tanti giorni insieme = calendario. Un elenco di idee fra cui scegliere = proponi.
 - I video degli altri = tendenze. I numeri dei miei video = statistiche. Vedere i miei video = mostra. Cosa stai facendo = stato.
 - "Li voglio cosi'", "non mi piace che" = impara. Cambiare tono, argomento, tipo, quanti al giorno, chi li vede = imposta. Chi sceglie i video = chi_decide.
-- Leggere una pagina con l'indirizzo = apri. Fare qualcosa dentro un sito = naviga. Una domanda al web = cerca.
+- Leggere una pagina con l'indirizzo = apri. Fare qualcosa dentro un sito = naviga. Una domanda al web = cerca. Una cosa che sai gia' = rispondi, senza cercare.
+- "Quella pagina", "quel sito" senza l'indirizzo = chiedi, non cerca.
 
 QUANDO SI PARLA SOLTANTO (azione rispondi)
 - Saluta, ringrazia, commenta, o fa una domanda a cui sai rispondere: rispondi a quella.
@@ -139,9 +140,14 @@ def _piega(s):
 _OBBL = {"crea_storia": ["topic"], "cerca": ["topic"], "apri": ["value"], "naviga": ["topic"], "idea": ["topic", "value"], "chi_decide": ["value"], "nuovo_canale": ["channel"], "imposta": ["field", "value"], "impara": ["value"], "autopilota": ["value"]}
 _DATO = {"apri": "l'indirizzo della pagina", "nuovo_canale": "il nome del canale", "imposta": "che cosa cambiare, o il valore nuovo", "impara": "che cosa imparare", "idea": "l'argomento o il giorno"}
 _PROMESSA = r"^\W*(?:(?:ok|okay|va bene|certo|perfetto|ricevuto|d'accordo|capito|si|subito)\W+)*(?:ora |adesso |subito |te l[oi] |ti |l[oai] )*(?:creo|preparo|pubblico|carico|metto|imposto|segno|cerco|controllo|apro|leggo|guardo|mostro|cambio|sistemo|collego|scrivo|sto (?:creando|preparando|cercando|controllando|aprendo|leggendo|guardando)|ho (?:segnat|impostat|creat|pubblicat|salvat|imparat|cambiat|sistemat|programmat)\w*|imparato|impostato|segnato|salvato)\b"
+def raddrizza(r):
+    """Senza grammatica i modelli scrivono spesso "action": "rispondi" invece di {"name": "rispondi"}: si capisce lo stesso."""
+    if isinstance(r, dict) and isinstance(r.get("action"), str): r["action"] = {**{k: v for k, v in r.items() if k in ("topic", "channel", "value", "field")}, "name": r["action"]}
+    return r
 def problema_chat(r, detto):
     """Il controllo fatto dal codice, che vale per ogni frase: None = va bene; se no (errore da dire al modello, domanda da fare se sbaglia ancora)."""
-    if not isinstance(r, dict) or not isinstance(r.get("reply"), str): return "non era un oggetto JSON completo", None
+    r = raddrizza(r)
+    if not isinstance(r, dict) or not isinstance(r.get("reply"), str) or not isinstance(r.get("action") or {}, dict): return "non era un oggetto JSON completo", None
     if re.search("[\u0370-\u1fff\u2e80-\ud7ff\uf900-\ufdff]", r["reply"]): return "c'erano parole in un'altra lingua: scrivi solo in italiano", None
     a = r.get("action")
     if not a: return "manca action", None
@@ -149,6 +155,7 @@ def problema_chat(r, detto):
         # parole e azione devono andare d'accordo: "ok, lo preparo" senza azione e' una promessa a vuoto
         if a["name"] == "rispondi" and "?" not in r["reply"] and re.search(_PROMESSA, _piega(r["reply"])): return "in reply dici che lo fai, ma l'azione e' \"rispondi\" e non parte niente: metti l'azione giusta, oppure non prometterlo", None
         return None
+    if a.get("name") not in {x[0] for x in MIGLIORATE}: return f"l'azione \"{a.get('name')}\" non esiste: usane una dell'elenco", None
     n, t = a.get("name"), _piega(" ".join(detto)); u = _piega(detto[-1])
     vuoti = [k for k in _OBBL.get(n, []) if not str(a.get(k) or "").strip()]
     if vuoti:
