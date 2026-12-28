@@ -85,14 +85,16 @@ struct RegoleVive {
     var alGiorno: Int? { primo { if case .alGiorno(let n) = $0 { return min(n, 50) }; return nil }?.0 }
     /// "Alla fine chiudi con una domanda", "chiedi di iscriversi": negli Short nuovi le mette l'app, dopo la risposta. Sono domande: non dicono fatti da provare.
     func chiusure(seme: Int, dopo r: Indicazioni? = nil) -> [String] {
-        guard r?.fine == nil else { return [] }
+        // una frase finale dettata da te chiude il video da sola, parola per parola
+        if let f = r?.fine { return [f] }
+        let dettate = tutti { x -> String? in if case .frase(let f, .fine) = x { return f }; return nil }
         let c = voci.flatMap(\.letta.controlli), voi = primo { x -> Bool? in x == .voi ? true : x == .tu ? false : nil }?.0 == true
         let ora = (r?.chiusure ?? []).reduce(into: Set<RichiestaDetta.Chiusura>()) { $0.formUnion(RichiestaDetta.chiusure($1)) }     // chieste solo per questo video
         let commenti = ora.contains(.commenti) || voci.contains { $0.letta.controlli.contains(.domanda(.fine)) && ScriptParser.fold($0.testo).contains("comment") }
         let d = commenti ? (voi ? ["Voi che ne pensate? Lo scrivete nei commenti?"] : ["Tu che ne pensi? Lo scrivi nei commenti?"])
             : voi ? ["E voi, lo sapevate?", "Voi ci avevate mai pensato?", "E voi, l'avevate mai notato?"] : ["E tu, lo sapevi?", "Tu ci avevi mai pensato?", "E tu, l'avevi mai notato?"]
         return (c.contains(.domanda(.fine)) || commenti || ora.contains(.domanda) ? [d[abs(seme % d.count)]] : [])
-            + (ora.contains(.like) ? [voi ? "Ci lasciate un mi piace?" : "Ci lasci un mi piace?"] : []) + (c.contains(.invito) || ora.contains(.iscriviti) ? [voi ? "Vi iscrivete al canale?" : "Ti iscrivi al canale?"] : [])
+            + (ora.contains(.like) ? [voi ? "Ci lasciate un mi piace?" : "Ci lasci un mi piace?"] : []) + (c.contains(.invito) || ora.contains(.iscriviti) ? [voi ? "Vi iscrivete al canale?" : "Ti iscrivi al canale?"] : []) + dettate
     }
     /// "Parla lentamente": quanto va svelta la voce. nil = normale.
     var passo: Double? { primo { if case .passo(let x) = $0 { return x }; return nil }?.0 }
@@ -119,9 +121,9 @@ struct RegoleVive {
 
     /// Le parole dettate da te: non sono fatti da cercare nelle fonti.
     var frasiFisse: [String] { tutti { if case .frase(let f, _) = $0 { return f }; return nil } }
-    /// Il giro nuovo scrive da 20 a 100 secondi e non sa dire frasi dettate: con una regola cosi' lo Short lo scrive la strada di prima, che la rispetta alla lettera.
+    /// Il giro nuovo scrive da 20 a 100 secondi e una frase dettata la sa mettere solo in fondo: dettata altrove, lo Short lo scrive la strada di prima, che la rispetta alla lettera.
     var alGiroNuovo: Bool {
-        let parlate = tutti { c -> Bool? in if case .frase(_, let d) = c { return d != .descrizione && d != .titolo }; return nil }
+        let parlate = tutti { c -> Bool? in if case .frase(let f, let d) = c { return d != .descrizione && d != .titolo && !(d == .fine && f.count <= 140) }; return nil }
         let d = durata(lungo: false)
         return !parlate.contains(true) && (d?.massimo ?? 100) >= 35 && (d?.minimo ?? 25) <= 80
     }

@@ -73,6 +73,11 @@ func prova(_ n: String, _ ok: Bool, _ d: Any = "") { fatte += 1; print("prova \(
         var g = Giro(catalogo: catalogoVero, controllo: ControlloScena(catalogo: catalogoVero), chiedi: { _, _, _, _ in "" })
         RegoleVive(LibroRegole(), canale: nil).collega(&g, seme: 7, richieste: Indicazioni.leggi("Fammi uno short sui gatti. Finisci con una domanda per i commenti. Chiedi di iscriversi").0)
         prova("chieste in chat: arrivano al giro anche senza regole", g.chiusure == ["Tu che ne pensi? Lo scrivi nei commenti?", "Ti iscrivi al canale?"], g.chiusure)
+        RegoleVive(LibroRegole(), canale: nil).collega(&g, seme: 7, richieste: Indicazioni.leggi("Fammi uno short sui gatti. Non parlare di cani. Finisci dicendo \"Alla prossima curiosita'!\"").0)
+        prova("frase finale dettata e cose da evitare: nel giro nuovo, senza regole", g.chiusure == ["Alla prossima curiosita'!"] && g.vietata("I cani inseguono i gatti.") && !g.vietata("I gatti dormono molto."), g.chiusure)
+        let fissa = regole(["Finisci sempre dicendo \"Alla prossima!\""])
+        prova("frase finale di una regola: nel giro nuovo", fissa.alGiroNuovo && fissa.chiusure(seme: 1) == ["Alla prossima!"], fissa.chiusure(seme: 1))
+        prova("un inizio dettato resta alla strada di prima", !regole(["Inizia sempre dicendo \"Ciao a tutti!\""]).alGiroNuovo)
     }
 
     // durata: il difetto torna all'Autore, la fine non si taglia

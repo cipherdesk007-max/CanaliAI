@@ -127,8 +127,10 @@ extension AppStore {
         // "anche se dura 80 secondi" vale piu' della regola del canale, per questo video
         if let m = quanto?.massimo.map({ max($0, team.memory.circa ?? 0) }) { g.massimo = min(g.massimo, Double(m)); g.secondi = min(g.secondi, Double(m) * 0.7) }
         if let m = quanto?.minimo { g.secondi = min(max(g.secondi, Double(m)), g.massimo) }
+        // i secondi chiesti per questo video valgono piu' della regola: circa quelli, ma la spiegazione finisce
+        if let s = richieste?.secondi { g.massimo = min(96, Double(s) * 1.2); g.secondi = max(24, Double(s) * 0.75) }
         let mie = RegoleVive.di(canale.id)
-        if let m = quanto?.massimo, team.memory.circa == nil, g.massimo < 90 { g.regole += "\n- Al massimo \(m) secondi: circa \(Int(Double(m) * 2.3)) parole in tutto. Unisci i passi vicini, ma finisci la spiegazione." }
+        if let m = quanto?.massimo, team.memory.circa == nil, richieste?.secondi == nil, g.massimo < 90 { g.regole += "\n- Al massimo \(m) secondi: circa \(Int(Double(m) * 2.3)) parole in tutto. Unisci i passi vicini, ma finisci la spiegazione." }
         mie.collega(&g, seme: p.seed, richieste: richieste)
         if inizio.passo == nil { inizio.passo = mie.passo }
         do {
@@ -618,8 +620,8 @@ extension AppStore {
 }
 
 extension Indicazioni {
-    /// Il giro nuovo segue tono e cose da evitare; durata, frasi dettate, inizio e fine li sa rispettare alla lettera la strada di prima.
-    var alGiroNuovo: Bool { secondi == nil && (frasi ?? []).isEmpty && inizio == nil && fine == nil && (evita ?? []).isEmpty }
+    /// Il giro nuovo segue tono, durata, cose da evitare e una frase finale dettata; un inizio o frasi dettate in mezzo li sa rispettare alla lettera solo la strada di prima.
+    var alGiroNuovo: Bool { (30...95).contains(secondi ?? 60) && (frasi ?? []).isEmpty && inizio == nil && (fine?.count ?? 0) <= 140 }
 }
 
 extension SapereStore {
@@ -640,11 +642,13 @@ extension RegoleVive {
     }
     func collega(_ g: inout Giro, seme: Int, richieste: Indicazioni?) {
         g.chiusure = chiusure(seme: seme, dopo: richieste)      // anche senza regole: possono essere chieste in chat
+        let evita = richieste?.evita ?? []
+        if !evita.isEmpty { g.vietata = { s in evita.contains { Indicazioni.nomina(s, $0) } } }
         guard !voci.isEmpty else { return }
         g.figure = volute
         nonisolated(unsafe) let r = self
         g.guai = { r.guai($0, richieste: richieste) }
-        g.vietata = { r.nonDire($0, richieste: richieste) }
+        g.vietata = { s in r.nonDire(s, richieste: richieste) || evita.contains { Indicazioni.nomina(s, $0) } }
         g.aggiusta = { r.aggiusta($0) }
     }
 }

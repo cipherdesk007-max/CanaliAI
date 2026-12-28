@@ -121,7 +121,8 @@ enum FontiScelte {
     static let giri = 3
 
     /// Domande che hanno una spiegazione. Le notizie restano al giro di prima: l'enciclopedia arriva tardi.
-    static func adatta(_ domanda: String) -> Bool { (SceltaFatti.chiedeIlMotivo(domanda) || domanda.hasSuffix("?")) && !Fiducia.eAttuale(domanda, adesso: Date()) }
+    static func adatta(_ domanda: String) -> Bool { (SceltaFatti.chiedeIlMotivo(domanda) || domanda.hasSuffix("?")
+        || ScriptParser.fold(domanda).range(of: #"^(?:come|cos'e|che cos'e|cosa|che cosa|chi|quando|dove|quant[oaie]|qual[ei]?)\b"#, options: .regularExpression) != nil) && !Fiducia.eAttuale(domanda, adesso: Date()) }
 
     // MARK: quello che risponde il modello
 

@@ -5,7 +5,7 @@ set -e
 cd "$(dirname "$0")/../../.."; A=CanaliAI; I=tools/prove/intero; O=$1; S="${SWC:-swiftc} -swift-version 5"
 mkdir -p "$O/c" "$O/p"; cp $I/chat.swift "$O/c/main.swift"; cp $I/percorso.swift "$O/p/main.swift"
 # la domanda "va alla strada nuova?" sta in un file che su Linux non si compila: si prende la sua riga
-{ echo '@testable import App'; echo 'extension Indicazioni {'; grep 'var alGiroNuovo: Bool { secondi' "$A/Store/AppStore+Giro.swift"; echo '}'; } > "$O/c/strada.swift"
+{ echo '@testable import App'; echo 'extension Indicazioni {'; grep 'var alGiroNuovo: Bool { (30' "$A/Store/AppStore+Giro.swift"; echo '}'; } > "$O/c/strada.swift"
 $S -I "$2" -L "$2" -lApp -lFintoCombine -lFintoSwiftUI -o "$O/chat" "$O/c/main.swift" "$O/c/strada.swift" $I/registrato.swift
 [ -f "$O/libPezzi.a" ] || $S -emit-module -emit-library -static -parse-as-library -enable-testing -module-name Pezzi -emit-module-path "$O/Pezzi.swiftmodule" -o "$O/libPezzi.a" \
   $A/Agents/Giro/*.swift $A/Agents/{FonteMandata,CopioneMio,Agents,RuleBook,ScriptParser,LookPicker,LLMEngine,Research,Grounding,ScheduleStudy,ChatBrain,Storie,Racconti,Curatore,WebFinder,LinkReader,ModelTier}.swift \
