@@ -146,6 +146,8 @@ extension ChatStore {
             }
             return true
         }
+        // davanti alla prova si puo' anche chiedere un altro video, o rimettere mano alle regole: non sono correzioni
+        if x.passo == .giudizio, Self.altroVideo(testo) || Self.suLeRegole(testo) { return false }
         guard x.passo == .giudizio, !Self.ordinePerLApp(testo, x.passo), !e(#"(?:cosa|chi|perche'?|quale|quali|quanto|quanti|quante)\b.*"#) else { return false }
         if e(#"(?:mostra(?:mi)?|fammi (?:ri)?vedere|rivediamo|apri) (?:la prova|il video(?: di prova)?)"#) { store.chiediIstruzioni(c.id, prima: "Ecco la prova.", video: x.prova); return true }
         if e(#"(?:no[ ,]+)?(?:non (?:va|va bene|mi piace|mi convince)|brutt[oa]|male|no)(?: (?:cosi'?|per niente|molto|proprio|affatto|tanto))*"#) { store.chiediIstruzioni(c.id, prima: "Dimmi che cosa non va: le frasi, la voce, le immagini, il ritmo?"); return true }
@@ -158,6 +160,15 @@ extension ChatStore {
         let detto = store.cambiaIstruzioni(c.id) { IstruzioniCanale.correggi(testo, a: &$0) } ?? ""
         store.chiediIstruzioni(c.id, prima: detto)
         return true
+    }
+    /// "fai uno Short su come si formano i fulmini": un video nuovo col suo argomento. "fai un video piu' corto" invece e' una correzione.
+    nonisolated static func altroVideo(_ s: String) -> Bool {
+        ScriptParser.fold(s).range(of: #"^\s*(?:(?:ok|okay|bene|perfetto|si|adesso|ora|poi|allora|dai)[ ,.!]+)*(?:fai|fammi|facciamo|crea|creami|genera|generami|prepara|preparami|gira|girami|scrivi|scrivimi|voglio|vorrei)(?: (?:adesso|ora|anche|pure))? (?:un|uno|un'altro|una) (?:(?:altro|nuovo|bel) )?(?:short|shorts|video|filmato|reel)(?: (?:nuovo|lungo|breve|corto|verticale))?\s*(?:su|sul|sullo|sulla|sulle|sui|sugli|sull'|che spieg\w+|dove spieg\w+|per spiegare|di come|:)"#, options: .regularExpression) != nil
+    }
+    /// "togli l'ultima regola", "che regole hai?": ci pensa RegoleChat. Le regole nuove no: qui sono correzioni alla prova.
+    nonisolated static func suLeRegole(_ s: String) -> Bool {
+        guard s.lowercased().contains("regol") else { return false }
+        switch ComandoRegole.leggi(s) { case .elenca?, .togli?, .togliTutte?, .riaccendi?, .cambia?: return true; default: return false }
     }
     /// Un ordine chiaro per l'app, scritto mentre c'e' una domanda aperta.
     static func ordinePerLApp(_ s: String, _ p: IstruzioniCanale.Passo) -> Bool {

@@ -244,9 +244,21 @@ for s in ["si', va bene cosi'", "va benissimo grazie", "va bene così"] {
     s5.cambiaIstruzioni(a5.id) { $0.istruzioni?.prova = pr.id; $0.istruzioni?.approvate = nil }; domanda(.giudizio); r = await scrivo(s, s5)
     prova("\"\(s)\" approva, pilota spento", c5().pilotaPermesso && !c5().autopilot, r)
 }
+// 28 dicembre: "Fai uno Short su..." scritto davanti alla prova era diventato una regola del canale
+let fulmini5 = "Fai uno Short su come si formano i fulmini. Spiega tutti i passaggi fino alla risposta completa, con parole semplici."
+s5.cambiaIstruzioni(a5.id) { $0.istruzioni?.prova = pr.id; $0.istruzioni?.approvate = nil }; domanda(.giudizio)
+var regole5 = regoleDi(c5()), quanti5 = s5.projects.count; r = await scrivo(fulmini5, s5)
+prova("giudizio: un altro video si fa, non e' una regola", regoleDi(c5()) == regole5 && s5.projects.count == quanti5 + 1 && s5.projects.contains { $0.topic.lowercased().contains("fulmini") }, (regoleDi(c5()), s5.projects.map(\.topic), r))
+domanda(.giudizio); r = await scrivo("fai un video piu' corto", s5); prova("giudizio: \"fai un video piu' corto\" resta una correzione", regoleDi(c5()).count == regole5.count + 1, (regoleDi(c5()), r))
+domanda(.giudizio); r = await scrivo("togli l'ultima regola", s5); prova("giudizio: \"togli l'ultima regola\" la toglie", regoleDi(c5()) == regole5, (regoleDi(c5()), r))
+// chi ce l'ha gia' cosi': va bene, togli l'ultima, poi il video
+_ = s5.cambiaIstruzioni(a5.id) { IstruzioniCanale.correggi(fulmini5, a: &$0) }; domanda(.giudizio); r = await scrivo("va bene cosi'", s5)
+r = await scrivo("togli l'ultima regola", s5); prova("dopo il via: la regola sbagliata se ne va", regoleDi(c5()) == regole5, (regoleDi(c5()), r))
+quanti5 = s5.projects.count; r = await scrivo(fulmini5, s5); prova("e il video parte", s5.projects.count == quanti5 + 1 && regoleDi(c5()) == regole5, r)
+
 var da5 = b5; da5.istruzioni = nil; var in5 = dopo(.pubblico, "ragazzi"); IstruzioniCanale.copia([.pubblico, .decide], da: da5, a: &in5); prova("copiare da un canale mai istruito non cancella", in5.istruzioni?.risposte["pubblico"] == "ragazzi")
 // raffica
-chat.apriConversazione(Conversazione.generale); r = await scrivo("fai 3 video", s5); prova("due canali: chiede quale, non ne fa uno solo", r.contains("quale canale") && s5.projects.count <= 2, r)
+chat.apriConversazione(Conversazione.generale); let ne5 = s5.projects.count; r = await scrivo("fai 3 video", s5); prova("due canali: chiede quale, non ne fa uno solo", r.contains("quale canale") && s5.projects.count == ne5, r)
 let n5 = s5.projects.count; chat.apriConversazione(b5.id); s5.busy = "un altro lavoro"
 chat.invia("fai 3 video", store: s5); try? await Task.sleep(nanoseconds: 300_000_000); prova("occupata: la raffica va in coda", s5.projects.count == n5 && !chat.coda.isEmpty)
 s5.busy = nil; for _ in 0..<2000 where s5.projects.filter({ $0.channelId == b5.id && $0.status == .rendered }).count < 3 { try? await Task.sleep(nanoseconds: 5_000_000) }
