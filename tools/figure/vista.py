@@ -7,9 +7,9 @@ P = np.stack([g["x"], g["y"], g["z"]], 1); C = np.clip(0.5 + 0.28209479 * np.sta
 q = np.stack([g[f"rot_{i}"] for i in range(4)], 1); q /= np.linalg.norm(q, axis=1, keepdims=True); w, x, y, z = q.T
 R = np.stack([1-2*(y*y+z*z), 2*(x*y-w*z), 2*(x*z+w*y), 2*(x*y+w*z), 1-2*(x*x+z*z), 2*(y*z-w*x), 2*(x*z-w*y), 2*(y*z+w*x), 1-2*(x*x+y*y)], 1).reshape(-1, 3, 3)
 S = np.einsum("nij,nj,nkj->nik", R, s * s, R); c = (P.max(0) + P.min(0)) / 2; P = P - c; print("macchie", N, "misura", (P.max(0) - P.min(0)).round(2), "ordine", nomi[:3]); L = 384; k = L * 0.8 / np.abs(P).max() / 2
-su = int(sys.argv[2]) if len(sys.argv) > 2 else 2
+su = int(sys.argv[2]) if len(sys.argv) > 2 else -1
 for v in range(6):
-    t = v * np.pi / 3; fw = np.zeros(3); a1, a2 = [i for i in range(3) if i != su]; fw[a1], fw[a2] = np.cos(t), np.sin(t); up = np.zeros(3); up[su] = 1; de = np.cross(fw, up); E = np.stack([de, up])
+    t = v * np.pi / 3; fw = np.zeros(3); a1, a2 = [i for i in range(3) if i != abs(su)]; fw[a1], fw[a2] = np.cos(t), np.sin(t); up = np.zeros(3); up[abs(su)] = 1 if su > 0 else -1; de = np.cross(fw, up); E = np.stack([de, up])
     p2 = P @ E.T * k; z = P @ fw; M = np.einsum("ai,nij,bj->nab", E, S, E) * k * k + np.eye(2) * 0.15; I = np.linalg.inv(M); im = np.full((L, L, 3), (0.06, 0.18, 0.38)); ra = np.minimum(np.ceil(3 * np.sqrt(np.maximum(M[:, 0, 0], M[:, 1, 1]))), 24).astype(int)
     for i in np.argsort(-z):
         cx, cy = L / 2 + p2[i, 0], L / 2 - p2[i, 1]; r = ra[i]; x0, x1, y0, y1 = max(0, int(cx) - r), min(L, int(cx) + r + 1), max(0, int(cy) - r), min(L, int(cy) + r + 1)

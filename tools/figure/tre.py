@@ -5,9 +5,8 @@ import triposplat as T
 from PIL import Image, ImageDraw
 from safetensors.torch import load_file
 C='ck/'; src,out,steps,ng=sys.argv[1],sys.argv[2],int(sys.argv[3]),int(sys.argv[4])
-im=Image.open(src).convert('RGB'); a=im.copy(); w,h=a.size
-for p in [(0,0),(w-1,0),(0,h-1),(w-1,h-1),(w//2,0),(w//2,h-1),(0,h//2),(w-1,h//2)]: ImageDraw.floodfill(a,p,(255,0,255),thresh=30)
-m=~(np.array(a)==[255,0,255]).all(-1); im.putalpha(Image.fromarray((m*255).astype('uint8'))); print('oggetto',round(float(m.mean()),2),flush=True)
+from rembg import remove, new_session
+im=remove(Image.open(src).convert('RGB'),session=new_session('isnet-general-use')); print('oggetto',round(float((np.array(im)[...,3]>127).mean()),2),flush=True)
 pre=T.preprocess_image(im,None,erode_radius=1); pre.save(out+'.pre.png'); g=torch.Generator().manual_seed(42); t=time.time()
 d=T.load_dinov3(C+'dino_v3_vit_h.safetensors','cpu',torch.bfloat16); v=T.load_vae_encoder(C+'flux2-vae.safetensors','cpu',torch.float32)
 c=T.encode_image(pre,d,v,generator=g); del d,v; gc.collect(); print('visto',round(time.time()-t),flush=True)

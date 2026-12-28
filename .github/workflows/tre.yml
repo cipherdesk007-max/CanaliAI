@@ -1,0 +1,33 @@
+name: Prova 3D vero
+on:
+  push:
+    branches: ["figure/**"]
+permissions:
+  contents: read
+jobs:
+  tre:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        n: [cuore, ape, motore, pane, sottomarino, frigo]
+        passi: [4, 10]
+    name: ${{ matrix.n }}-${{ matrix.passi }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -e
+          pip install -q torch torchvision --index-url https://download.pytorch.org/whl/cpu; pip install -q safetensors tqdm numpy pillow "rembg[cpu]"
+          git clone -q --depth 1 https://github.com/VAST-AI-Research/TripoSplat ts; mkdir -p ck
+          for f in clip_vision/dino_v3_vit_h diffusion_models/triposplat_fp16 vae/flux2-vae vae/triposplat_vae_decoder_fp16; do curl -sSL --fail -o ck/$(basename $f).safetensors https://huggingface.co/VAST-AI/TripoSplat/resolve/main/$f.safetensors & done; wait
+      - run: |
+          python3 -u tools/figure/tre.py tools/figure/immagini/${{ matrix.n }}.jpg ogg ${{ matrix.passi }} 65536
+          python3 -u tools/figure/vista.py ogg.ply
+          python3 - <<'P'
+          import base64, io, os
+          from PIL import Image
+          print("BYTE", os.path.getsize("ogg.ply"), os.path.getsize("ogg.splat"))
+          for n in ["ogg.pre"] + [f"vista{i}" for i in range(6)]:
+              b = io.BytesIO(); Image.open(n + ".png").convert("RGB").resize((384, 384)).save(b, "JPEG", quality=88); print("IMMAGINE", n.replace("ogg.", "").replace("vista", "giro"), base64.b64encode(b.getvalue()).decode())
+          P
