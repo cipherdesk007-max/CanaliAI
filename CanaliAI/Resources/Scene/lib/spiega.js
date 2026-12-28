@@ -70,16 +70,6 @@ export function creaVideo(E, video) {
     cx.shadowColor = 'rgba(0,0,0,.45)'; cx.shadowBlur = px * 0.22; cx.shadowOffsetY = px * 0.07; cx.strokeStyle = '#0b0d14'; cx.lineWidth = px * 0.2; g.parti.forEach(([s], i) => { cx.strokeText(s, X, y); X += L[i]; }); cx.shadowColor = 'transparent'; X = x0; g.parti.forEach(([s, f], i) => { cx.fillStyle = f ? acc : '#fff'; cx.fillText(s, X, y); X += L[i]; }); cx.restore();
     return { tipo: 'sottotitolo', testo: g.parti.map((q) => q[0]).join(''), x0, y0: y - px * 0.76, x1: x0 + w, y1: y + px * 0.24 };
   }
-  /** Sui momenti forti una raggiera di trattini parte da dietro la figura: dice "adesso", poi sparisce. */
-  function scintille(t, p, mo) {
-    for (const [j, i] of (p.imm || []).entries()) { const da = i.istante ?? i.da, k = (t - da) / 0.42; if (k <= 0 || k >= 1) continue; const e = ease.outCubic(k), n = 14, r0 = (0.30 + 0.24 * e) * W, l = 0.085 * W * (1 - k), X = W / 2, Y = H * 0.52; cx.save(); cx.lineCap = 'round'; cx.globalAlpha = 1 - k * k;
-      for (let q = 0; q < n; q++) { const g = (q + 0.5 * (j % 2)) / n * 6.2832 + 0.2, c = Math.cos(g), s = Math.sin(g) * 1.35, f = q % 2 ? 1 : 0.6; cx.strokeStyle = q % 3 ? mo.s : '#fff'; cx.lineWidth = (1.5 * (1 - k) + 0.3) * v; cx.beginPath(); cx.moveTo(X + c * r0, Y + s * r0); cx.lineTo(X + c * (r0 + l * f), Y + s * (r0 + l * f)); cx.stroke(); } cx.restore(); }
-  }
-  /** Fra un atto e l'altro due strisce di colore attraversano lo schermo: il taglio sta sotto. */
-  function stacco(t, ip) {
-    for (const j of [ip, ip + 1]) { const p = video.piani[j], prima = video.piani[j - 1], mo = p && prima && p.ia !== prima.ia && video.colori?.(p); if (!mo || p.da < 1.2) continue; const k = (t - p.da + 0.17) / 0.38; if (k <= 0 || k >= 1) continue;
-      const S = 0.55 * W, largo = W * 1.25, da = (q) => lerp(-largo - S, W + S, q); [[mo.s, 0], [mo.b, 0.06]].forEach(([c, r], i) => { const x = da(clamp01(k * 1.12 - r)) + i * W * 0.09, l = largo - i * W * 0.18; cx.fillStyle = c; cx.beginPath(); cx.moveTo(x + S, 0); cx.lineTo(x + S + l, 0); cx.lineTo(x + l, H); cx.lineTo(x, H); cx.closePath(); cx.fill(); }); }
-  }
   function testi(t) { const ip = pianoA(t), R = []; for (const m of video.misure) if (t >= m.da && t < m.a - 1e-4) R.push(righello(m, t)); for (const e of video.etichette) if (t >= e.da && t < e.a - 1e-4) R.push(etichetta(e, t)); R.push(sottotitolo(t)); return R.filter(Boolean); }
   // ---------------------------------------------------------------- mappa a colori piatti: chi c'e' in ogni pixel. Stesso codice del materiale vero (tagli, pieghe, fori), solo il colore finale cambia.
   const MW = 270, MH = 480, piatti = new WeakMap(), rtM = new THREE.WebGLRenderTarget(MW, MH, { type: THREE.UnsignedByteType }), coda = (a) => `if(gl_FragColor.a<${a})discard;gl_FragColor=vec4(uIdM,0.,0.,1.);}`;
@@ -96,7 +86,7 @@ export function creaVideo(E, video) {
     const ip = pianoA(t), p = video.piani[ip], n = campioni || E.campioni || p.campioni || 8; let altro = null, o = 0;
     for (const s of p.salti || []) { const m = (s.da + s.a) / 2, x = (t - m) / (s.a - s.da) / 0.13; if (Math.abs(x) < 1) { altro = ip + s.verso; o = 0.5 * (1 - smoothstep(0, 1, Math.abs(x))); } }
     cx.globalAlpha = 1; if (altro !== null && video.piani[altro]) { const q = video.piani[altro]; rendiFuori(t, altro, n, q); cx.drawImage(renderer.domElement, 0, 0, W, H); cx.globalAlpha = 1 - o; }
-    rendi(t, ip, n); cx.drawImage(renderer.domElement, 0, 0, W, H); cx.globalAlpha = 1; const mo = video.colori?.(p); if (!mo) fascia(p.fascia ?? 0.6); else if (mondo) scintille(t, p, mo); stacco(t, ip); return testo ? testi(t) : [];
+    rendi(t, ip, n); cx.drawImage(renderer.domElement, 0, 0, W, H); cx.globalAlpha = 1; const mo = video.colori?.(p); if (!mo) fascia(p.fascia ?? 0.6); return testo ? testi(t) : [];
   }
   // il piano accanto si disegna anche un poco oltre il suo taglio: serve solo alla dissolvenza del salto di scala
   const rendiFuori = (t, ip, n) => { accum.setSamples(n); stage.renderFrame(t, (q) => aggiorna(q, ip), [-1, 1e6]); };
