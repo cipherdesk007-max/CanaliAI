@@ -17,42 +17,64 @@ def fatti(testo, parti, tetto=700):
         out.append(i); n += len(s[i])
         if len(out) >= 5: break
     return [s[i] for i in sorted(out)]
+SI = "Rispondi solo SI o NO."
+def GF(cosa): return f"Si puo' fotografare: {cosa}?"
+GA = ("Scegli una voce della lista. Rispondi solo col suo numero.", "Che cos'e': {}?\n1. un oggetto, un animale, una pianta, un cibo, un edificio o un'altra cosa che si puo' fotografare\n2. una persona famosa\n3. una marca o un prodotto di una marca precisa\n4. un personaggio inventato (film, fumetti, giochi)\n5. un'idea, un sentimento o un fenomeno che non si puo' toccare")
 S0 = "Rispondi solo con il nome della cosa, da una a tre parole."
-def PO(cosa, dom, voce): return f'Un video spiega: "{dom}"\nLa voce dice: "{voce}"\n{cosa} e\' un\'idea e non si puo\' fotografare. Quale oggetto vero, che si tocca e che tutti riconoscono, la fa capire in questa frase? Se la voce ne nomina uno, scrivi quello.'
-S1 = "You are a precise English translator. Answer only with the name, one to three words, no article."
-def PN(ogg, dom): return f'In a video about "{dom}", the Italian word "{ogg}" means a real thing. Its common English name:'
-S2 = "You prepare realistic pictures that explain. You know how real things are made and their true colours. Answer only with the requested lines."
-def PP(nome, dom, voce, f): return f'''A video explains: "{dom}"
-While the picture is on screen, the narrator says: "{voce}"
-The picture shows one single {nome}.
-''' + ("True facts:\n" + "\n".join("- " + x for x in f) + "\n" if f else "") + f'''First line: WHOLE | real colours and materials of the outside of a {nome}, at most 8 words
-Then two to four lines, one for each part of the {nome} that must be seen to understand the narrator, starting with the parts he names:
-part name | OUTSIDE, BACK or INSIDE: where it is on a whole, closed {nome} | its real colour and material, at most 4 words | its position, at most 6 words | its Italian name
-Example for a pen: ink tube | INSIDE | dark blue plastic | along the middle | cannuccia
-Only real parts big enough to be seen with the naked eye. Never air, water around it, energy, movement or people.'''
-VIA = r"\b(?:invisible|colou?rless gas|microscopic|electrons?|protons?|particles?|energy|molecules?|air|not visible|none|n/a|varies|various|varied)\b"
-def catena(a, w="", seme=7):
-    _, cosa, dom, vo = a; ogg = cosa
-    g = chiedi("Scegli una voce della lista. Rispondi solo col suo numero.", f"Che cos'e': {cosa}?\n1. un oggetto, un animale, una pianta, un cibo, un edificio o un'altra cosa che si puo' fotografare\n2. una persona famosa\n3. una marca o un prodotto di una marca precisa\n4. un personaggio inventato (film, fumetti, giochi)\n5. un'idea, un sentimento o un fenomeno che non si puo' toccare", 4, 0.1, seme)
-    if g[:1] == "5": ogg = chiedi(S0, PO(cosa, dom, vo), 14, 0.1, seme).split("\n")[0].strip(' ".*').lower()
-    nome = chiedi(S1, PN(ogg, dom), 12, 0.1, seme).split("\n")[0].strip(' ".*').lower()
-    f = [x for x in fatti(w, []) if any(p in x.lower() for p in [nome.split()[-1][:-1]])][:2] if w else []
-    t = chiedi(S2, PP(nome, dom, vo, f), 230, 0.2, seme); fuori, P = "", []
+def PO(cosa, dom, voce): return f'Un video spiega: "{dom}"\nLa voce dice: "{voce}"\nQuale oggetto vero, che si tocca e che tutti riconoscono, fa capire questa frase? Se la voce ne nomina uno, scrivi quello.'
+S1 = "Prepari le figure di un video che spiega. Rispondi solo con le righe chieste."
+def P1(ogg, dom, voce): return f"""Un video spiega: "{dom}"
+Mentre si vede la figura, la voce dice: "{voce}"
+La figura e' una cosa sola: {ogg}.
+Scrivi due righe:
+CAPIRE: che cosa deve capire chi guarda, in una frase corta
+PARTI: da due a quattro pezzi veri di {ogg} che bisogna vedere per capirlo, prima quelli di cui parla la voce, separati da virgole"""
+S3 = "You describe real objects to an illustrator. You know their true colours. Answer only with the requested lines."
+def PN(ogg, dom, f): return f"""A video explains: "{dom}"
+The picture shows: {ogg}.
+""" + ("True facts:\n" + "\n".join("- " + x for x in f) + "\n" if f else "") + f"""Write two lines in English:
+NAME: the English name of {ogg}, one to three words
+COLOUR: the real colours and materials of its outside, at most 8 words"""
+def P3(nome, dom, parti, f): return f"""A video explains: "{dom}"
+The picture shows one {nome}.
+""" + ("True facts:\n" + "\n".join("- " + x for x in f) + "\n" if f else "") + f"""For each part write one line in English:
+number. English name | its real colour and material, at most 4 words | where it is in the {nome}, at most 6 words
+If a part cannot be seen by the naked eye, write INVISIBLE as its colour.
+Parts:
+""" + "\n".join(f"{i+1}. {p}" for i, p in enumerate(parti))
+def V1(nome, P): return f"A whole, closed {nome} stands in front of you. You want to see these parts of it: " + "; ".join(f"{p[0]} ({p[2]})" for p in P) + f".\nWhat do you have to do?\n1. just look at it from the front or the side\n2. walk behind it and look at its back\n3. cut or open it, because the parts are inside\nAnswer only with the number."
+def V2(ogg, parti): return f"Hai davanti {ogg}, intero e chiuso. Vuoi vedere: {', '.join(parti)}.\nChe cosa devi fare?\n1. basta guardare da davanti o di lato\n2. girare dietro\n3. tagliare o aprire, perche' stanno dentro\nRispondi solo col numero."
+VIA = r"\b(?:invisible|colou?rless gas|microscopic|electrons?|protons?|particles?|energy|molecules?|not visible|none|n/a|varies|various|varied)\b"
+def righe(t):
+    v = {}
     for r in t.split("\n"):
-        c = [x.strip(" .*-") for x in r.split("|")]
-        c[0] = re.sub(r"^\d+[.)]\s*", "", c[0])
-        if c[0].upper() == "WHOLE" and len(c) > 1: fuori = fuori or c[-1]; continue
-        if len(c) < 4 or re.search(VIA, " ".join(c[:4]).lower()) or c[0].lower() == nome or c[0].lower() in [p[0] for p in P]: continue
-        dove = next((x for x in ("INSIDE", "BACK") if x in c[1].upper()), "OUTSIDE")
-        if dove == "OUTSIDE" and re.search(r"\b(?:inside|inner|interior|within|deep|underground|cavity|hidden|beneath)\b", c[3].lower()): dove = "INSIDE"
-        P.append((c[0].lower(), dove, c[2].lower(), c[3].lower(), (c[4] if len(c) > 4 else "").lower()))
-    peso = {x: sum(2 if i == 0 else 1 for i, p in enumerate(P) if p[1] == x) for x in ("INSIDE", "BACK", "OUTSIDE")}; vista = max(peso, key=peso.get)
-    return dict(genere=g, ogg=ogg, nome=nome, fuori=fuori, parti=P[:4], vista=vista, fatti=f, raw=t)
+        m = re.match(r"^[\s*#-]*([A-Za-z]+|\d+)[*]*\s*[:.)]\s*(.+)$", r)
+        if m: v.setdefault(m[1].strip().upper(), m[2].strip(" *"))
+    return v
+def catena(a, w="", seme=7):
+    _, cosa, dom, vo = a; R = {}
+    R["genere"] = [chiedi(GA[0], GA[1].format(cosa), 4, 0.1, seme), chiedi(SI, GF(cosa), 3, 0, seme)]
+    ogg = cosa
+    if R["genere"][1].upper().startswith("NO"): ogg = chiedi(S0, PO(cosa, dom, vo), 14, 0.1, seme).split("\n")[0].strip(' ".*').lower()
+    v = righe(chiedi(S1, P1(ogg, dom, vo), 110, 0.2, seme)); parti = []
+    for p in re.split(r"[,;]", v.get("PARTI", "")):
+        p = p.strip(" .").lower()
+        if len(p) > 2 and p not in parti and p != ogg.lower(): parti.append(p)
+    parti = parti[:4]; n = righe(chiedi(S3, PN(ogg, dom, []), 50, 0.1, seme)); nome = n.get("NAME", "?").strip(' ".').lower()
+    f = [x for x in fatti(w, []) if nome.split()[-1][:-1] in x.lower()][:3] if w else []
+    R.update(ogg=ogg, capire=v.get("CAPIRE"), nome=nome, fuori=n.get("COLOUR", "?")); R["fuori con fatti"] = righe(chiedi(S3, PN(ogg, dom, f), 50, 0.1, seme)).get("COLOUR") if f else None; R["fatti"] = f
+    u = righe(chiedi(S3, P3(nome, dom, parti, f), 150, 0.2, seme)); P = []
+    for i, p in enumerate(parti):
+        c = [x.strip(" .*") for x in u.get(str(i+1), "").lower().split("|")]
+        if len(c) >= 3 and c[0] not in [x[0] for x in P] and c[0] != nome: P.append((c[0], c[1], c[2], p, "VIA" if re.search(VIA, " ".join(c)) else ""))
+    R["parti"] = P; B = [p for p in P if not p[4]]
+    R["vista"] = [chiedi("Answer only with a number.", V1(nome, B), 3, 0, seme), chiedi("Rispondi solo con un numero.", V2(ogg, [p[3] for p in B]), 3, 0, seme), "".join("3" if re.search(r"\b(?:inside|inner|interior|within|deep|underground|cavity|hidden|beneath|between|lining|behind the)\b", p[2]) else "2" if re.search(r"\b(?:back|rear|behind)\b", p[2]) else "1" for p in B)]
+    return R
 if __name__ == "__main__":
     k, n = map(int, sys.argv[1].split("/")); s = server()
     for a in quali[k::n]:
-        en, w = voce(a[1]); print("\n#####", a[0], "|", a[1], "|", a[3], "| voce:", en, len(w))
-        for con in (0, 1):
-            x = catena(a, w if con else ""); print("--- con fatti" if con else "---", x["genere"], x["ogg"], "|", x["nome"], "|", x["vista"], "|", x["fuori"])
-            [print("   *", y) for y in x["fatti"]]; [print("   ", " | ".join(p)) for p in x["parti"]]; print("   grezzo:", json.dumps(x["raw"], ensure_ascii=False) if len(x["parti"]) < 2 else "ok", flush=True)
+        en, w = voce(a[1]); x = catena(a, w); print("\n#####", a[0], "|", a[1], "|", a[3], "| voce:", en, len(w))
+        for c, y in x.items():
+            if c == "parti": [print("     ", " | ".join(p)) for p in y]
+            else: print("  ", c, y, flush=True)
     s.terminate()
