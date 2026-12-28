@@ -52,7 +52,7 @@ def chat(casi, cond, pensa, seme):
             P = {"n_predict": 1000, "temperature": .7, **(TAGLIO if NOME.startswith("b9") or cond == "oggit" else {"top_p": 1.0, "top_k": 0})}
             s, m = chiedi(I.chat_oggi(C.OGGI[stato]), dom, P, pensa, seme)
         else:
-            sis, sc = I.chat_migliorata(C.MIGLIORATA[stato]), None if cond == "miglsenza" else I.CHAT_SCHEMA; P = {"n_predict": 500, "temperature": .3, **TAGLIO}
+            sis, sc = I.chat_migliorata(C.MIGLIORATA[stato]), None if cond.startswith("miglsenza") else I.CHAT_SCHEMA; P = {"n_predict": 500, "temperature": .3, **TAGLIO}
             s, m = chiedi(sis, dom, P, pensa, seme, sc); e = I.problema_chat(leggi(s), detto)
             if e:
                 r2, m2 = chiedi(sis, dom + I.RIPROVA_CHAT % e[0], P, pensa, seme, sc); m["due"] = m2; e2 = I.problema_chat(leggi(r2), detto); dico = e2[1] or "Non ho capito bene. Me lo ridici?" if e2 else None
