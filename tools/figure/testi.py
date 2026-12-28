@@ -40,14 +40,14 @@ The narrator says: "{voce}"
 The picture shows one thing, in Italian: "{ogg}"{f" (its encyclopedia page: {en})" if en else ""}.
 """ + ("True facts:\n" + "\n".join("- " + x for x in f) + "\n" if f else "") + f"""Write two lines in English:
 NAME: the common English name of this thing, one to three words
-COLOUR: the real colours and materials of the outside of this thing alone, at most 8 words"""
-def P3(nome, dom, parti, f): return f"""A video explains: "{dom}"
+COLOUR: the main real colour and material of its outside, 2 to 5 words"""
+def P3(nome, dom, parti, f, capire=""): return f"""A video explains: "{dom}"
 The picture shows one {nome}.
 """ + ("True facts:\n" + "\n".join("- " + x for x in f) + "\n" if f else "") + f"""For each part write one line in English: number. name of the part | its real colour and material, at most 4 words | where it is in the {nome}, at most 6 words
 Example for a wine bottle: 1. cork | light brown bark | at the top of the neck
 Parts hidden inside still have a colour. Only for a gas, a force, an electric charge or something too tiny for the naked eye write TINY as its colour.
-Parts of the {nome}:
-""" + "\n".join(f"{i+1}. {p}" for i, p in enumerate(parti))
+""" + (f"Parts of the {nome}:\n" + "\n".join(f"{i+1}. {p}" for i, p in enumerate(parti)) if parti else f"Choose the two or three parts of the {nome} that explain this: {capire}")
+DENT = r"\b(?:inside|within|beneath|underneath|inner|deep|in the (?:center|centre|middle|core))\b"
 def V3(nome, p): return f"Look at a normal whole {nome} from the outside, without opening or cutting it. Can you see its {p}?"
 def V4(nome, p, dove): return f"The {p} of a {nome} ({dove}): is it on the outside, or hidden inside? Answer OUTSIDE or INSIDE."
 def V5(nome, p): return f"On a normal {nome}, is the {p} at the back, so that you must look at it from behind?"
@@ -76,28 +76,30 @@ def frase(x, modo="A"):
 def catena(a, w="", en="", seme=7):
     _, cosa, dom, vo = a; R = {}
     g = [chiedi(GA[0], GA[1].format(cosa), 4, 0.1, seme)[:1], chiedi(SI, GF(cosa), 3, 0, seme)]; R["genere"] = g; ogg = cosa
-    if g[0] == "5" and g[1].upper().startswith("NO"):
+    if g[0] == "5" and g[1].upper().startswith("NO") and chiedi("Answer only YES or NO.", f'Is "{en or cosa}" ({cosa}) a physical thing you can see and touch?', 3, 0, seme).upper().startswith("NO"):
         t = chiedi(S0, PO(cosa, dom, vo), 24, 0.1, seme); R["idea"] = t; c = [x.strip(' ".*').lower() for x in t.split("\n")[0].split("|")]
         if len(c) > 1: ogg, en = c[-1], c[0]
     raw1 = chiedi(S1, P1(ogg, dom, vo), 130, 0.2, seme); v = righe(raw1); parti = []; it = re.split(r"[,;]", v.get("PARTI", "")); ing = re.split(r"[,;]", v.get("PARTI IN INGLESE", ""))
-    f = [x for x in fatti(w, []) if re.sub(r"\W", "", en.lower().split(" ")[-1])[:-1] in x.lower()][:2] if w and ogg == cosa else []
+    f = [x for x in fatti(w, []) if re.sub(r"\W", "", en.lower().split(" ")[-1])[:-1] in x.lower()[:70]][:2] if w and ogg == cosa else []
     n = righe(chiedi(S3, PN(ogg, dom, vo, f, en), 50, 0.1, seme)); nome = n.get("NAME", en or "?").strip(' ".').lower()
     for i, p in enumerate(ing):
         p = re.sub(r"\(.*", "", p).strip(" .*").lower()
         if len(p) > 2 and p != nome and p not in [x[0] for x in parti]: parti.append((p, it[i].strip(" .*").lower() if i < len(it) else ""))
     parti = parti[:3]; R.update(ogg=ogg, capire=v.get("CAPIRE"), nome=nome, fuori=n.get("COLOUR", "").strip(" ."), fatti=f)
-    raw = chiedi(S3, P3(nome, dom, [p[0] for p in parti], f), 130, 0.2, seme); u = {}
+    raw = chiedi(S3, P3(nome, dom, [p[0] for p in parti], f, v.get("CAPIRE", "")), 130, 0.2, seme); u = {}
     for r in raw.split("\n"):
         m = re.match(r"^\W*(\d)\W+(.+)$", r)
         if m: u.setdefault(int(m[1]), [x.strip(" .*").lower() for x in m[2].split("|")])
+    if not parti: parti = [(u[k][0], "") for k in sorted(u) if len(u[k]) > 2 and u[k][0] != nome][:3]
     P = []; via = []
     for i, (p, ita) in enumerate(parti):
         c = u.get(i + 1, [])
         if len(c) < 3: via.append((p, "senza riga")); continue
         if re.search(VIA, p + " " + c[1]): via.append((p, c[1])); continue
-        P.append((p, c[1], c[2], ita, chiedi("Answer with one word.", V4(nome, p, c[2]), 4, 0, seme).upper()[:7], chiedi("Answer only YES or NO.", V5(nome, p), 3, 0, seme).upper()[:3]))
+        P.append((p, c[1], c[2], ita, chiedi("Answer with one word.", V4(nome, p, c[2]), 4, 0, seme).upper()[:7] if not re.search(DENT, c[2]) else "INSIDE", chiedi("Answer only YES or NO.", V5(nome, p), 3, 0, seme).upper()[:3]))
     d = sum(p[4].startswith("INSIDE") for p in P); chiaro = re.search(r"\b(?:clear|transparent)\b", R["fuori"].lower())
     R["vista"] = "DIETRO" if P and P[0][5].startswith("YES") else "DENTRO" if not chiaro and (d * 2 > len(P) or d >= 2 or re.search(r"\b(?:all.interno|dentro)\b", vo.lower())) else "FUORI"
+    P = [p for p in P if p[5].startswith("YES")] if R["vista"] == "DIETRO" else [p for p in P if not p[4].startswith("INSIDE") or chiaro] or P if R["vista"] == "FUORI" else P
     R["parti"] = P; R["via"] = via
     if not P: R["grezzo"] = raw1 + " //// " + raw
     R["frase"] = frase(R)
