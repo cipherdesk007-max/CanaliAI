@@ -49,8 +49,8 @@ jobs:
         run: |
           python3 -m venv v || true; brew list python@3.12 >/dev/null 2>&1 || brew install -q python@3.12; $(brew --prefix)/bin/python3.12 -m venv --clear v
           git clone -q https://github.com/PrismML-Eng/image-studio || git clone -q https://github.com/PrismML-Eng/Image-Studio image-studio
-          v/bin/pip install -q "git+https://github.com/PrismML-Eng/mflux-prism.git@bcd13e83b7fcfd76186c98ef322dd9cf28e996c1" httpx pillow numpy
-          v/bin/pip list | grep -i "mlx\|mflux"
+          v/bin/pip install -q "git+https://github.com/PrismML-Eng/mflux-prism.git@bcd13e83b7fcfd76186c98ef322dd9cf28e996c1" httpx "pillow==11.3.0" numpy
+          v/bin/pip list | grep -i "mlx\|mflux\|pillow"
           v/bin/python ufficiale.py prism scalini 7; v/bin/python ufficiale.py prism512 lungo 7
       - name: FLUX.2 klein a 4 bit con lo stesso motore
         if: ${{ !cancelled() }}
@@ -59,6 +59,6 @@ jobs:
       - name: Confronti e immagini
         if: ${{ always() }}
         run: |
-          [ -x v/bin/python ] && v/bin/python -c "import PIL, numpy" || { python3 -m venv v; v/bin/pip install -q pillow numpy; }
+          [ -x v/bin/python ] && v/bin/python -c "import PIL, numpy" || { python3 -m venv v; v/bin/pip install -q "pillow==11.3.0" numpy; }
           for c in "app prism" "app512 prism512" "leggero app" "app app512" "prism prism512" "app klein"; do v/bin/python confronta.py $c || true; done
           v/bin/python confronta.py mostra app leggero app512 prism prism512 klein

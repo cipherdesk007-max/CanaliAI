@@ -41,4 +41,13 @@ def uno(f):
 d = json.load(open("modelli.json"))["disegno"]
 with ThreadPoolExecutor(4) as e:
     for r in e.map(uno, d["file"]): print("PRESO", r, flush=True)
+# quello che nella release non c'e' (model_index.json e la cartella tokenizer) come fa l'app: una copia gia' presa con la stessa impronta, se no l'originale
+import re, shutil
+righe = re.findall(r'Pezzo\(nome: "([^"]+)", byte: ([\d_]+), sha: "(\w+)"', open("Sources/bonsai/PittoreModello.swift").read()); per_sha = {f["sha"]: f["nome"] for f in d["file"]}
+for nome, byte, s in righe:
+    if os.path.exists(C + nome): continue
+    os.makedirs(os.path.dirname(C + nome) or C, exist_ok=True)
+    if s in per_sha: shutil.copy(C + per_sha[s], C + nome); print("MANCAVA", nome, "copiato da", per_sha[s])
+    else: prendi("https://huggingface.co/prism-ml/bonsai-image-ternary-4B-mlx-2bit/resolve/2c24c81b934a658ba5590cf39088ba929985b4a8/" + nome, C + nome); print("MANCAVA", nome, "preso da Hugging Face")
+    assert os.path.getsize(C + nome) == int(byte.replace("_", "")) and sha(C + nome) == s, nome
 print("MODELLO", d["byte"], "byte, impronte giuste,", round(time.time() - t0), "s")
