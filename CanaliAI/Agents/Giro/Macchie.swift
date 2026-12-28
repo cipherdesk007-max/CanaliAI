@@ -101,21 +101,24 @@ struct CreatiInProva: Sendable {
     /// Vedi LibreriaCreati.rete.
     var rete = ""
     static let nome = "In prova"
-    private func lib(_ dentro: Bool) -> LibreriaCreati { .init(cartella: cartella.appendingPathComponent(dentro ? "tagliati" : "interi", isDirectory: true), tetto: 12, rete: rete) }
+    private static let cassetti = ["tagliati", "interi", "dietro"]
+    /// Una cosa vista da dietro non e' la stessa figura di quella vista davanti.
+    private func lib(_ d: FiguraGenerata.Descrizione) -> LibreriaCreati { lib(d.dentro ? "tagliati" : d.dietro ? "dietro" : "interi") }
+    private func lib(_ nome: String) -> LibreriaCreati { .init(cartella: cartella.appendingPathComponent(nome, isDirectory: true), tetto: 12, rete: rete) }
 
     /// Vale solo la stessa cosa, con lo stesso significato e la stessa vista: "albero" di un motore e "albero" di un bosco sono due oggetti.
     /// `finita` = il 3D c'e', o l'occhio l'ha scartato, o si e' gia' provato abbastanza: rifarlo non serve.
     func gia(_ d: FiguraGenerata.Descrizione) -> (s: SoggettoCreato, finita: Bool)? {
-        guard let s = lib(d.dentro).prendi(chiave: SoggettoCreato.chiave(d.cosa)), s.generata, let en = s.inglese, FotoCreata.inglese(en, d.inglese) else { return nil }
+        guard let s = lib(d).prendi(chiave: SoggettoCreato.chiave(d.cosa)), s.generata, let en = s.inglese, FotoCreata.inglese(en, d.inglese) else { return nil }
         return (s, s.via == .macchie || tentativi(d) >= LibreriaCreati.tentativi3D)
     }
-    func conserva(_ d: FiguraGenerata.Descrizione, _ s: SoggettoCreato) { try? lib(d.dentro).salva(s) }
-    func tentativi(_ d: FiguraGenerata.Descrizione) -> Int { lib(d.dentro).tentativi(SoggettoCreato.chiave(d.cosa)) }
-    func segna(_ d: FiguraGenerata.Descrizione, _ n: Int) { lib(d.dentro).segna(SoggettoCreato.chiave(d.cosa), n) }
-    func togli(_ chiave: String) { for x in [true, false] { lib(x).togli(chiave) } }
+    func conserva(_ d: FiguraGenerata.Descrizione, _ s: SoggettoCreato) { try? lib(d).salva(s) }
+    func tentativi(_ d: FiguraGenerata.Descrizione) -> Int { lib(d).tentativi(SoggettoCreato.chiave(d.cosa)) }
+    func segna(_ d: FiguraGenerata.Descrizione, _ n: Int) { lib(d).segna(SoggettoCreato.chiave(d.cosa), n) }
+    func togli(_ chiave: String) { for x in Self.cassetti { lib(x).togli(chiave) } }
     /// Piace alla persona: passa nella libreria, coi tentativi di 3D gia' fatti da quel disegno.
     func approva(_ s: SoggettoCreato, in l: LibreriaCreati) throws {
-        let n = [true, false].map(lib).filter { $0.ha(s) }.map { $0.tentativi(s.chiave) }.max() ?? 0
+        let n = Self.cassetti.map { lib($0) }.filter { $0.ha(s) }.map { $0.tentativi(s.chiave) }.max() ?? 0
         try l.salva(s)
         if n > l.tentativi(s.chiave) { l.segna(s.chiave, n) }
         togli(s.chiave)

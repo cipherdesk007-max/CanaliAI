@@ -201,16 +201,23 @@ struct Giro: Sendable {
         guard let scelte = Frasi.scelta(tentativi) else { throw ErroreGiro.nonRiuscito("Ho scritto il testo due volte, ma le frasi che stanno davvero nelle fonti sono meno di quattro: non riempio con cose inventate. Prova una domanda un po' diversa.") }
         let (F, aggiunte) = Frasi.finita(scelte, l.spiegazione, domanda: domanda, fonti: perIlCodice, secondi: massimo)
         for a in aggiunte { await log("Autore", "mancava un passo della spiegazione, lo metto: \(a)") }
-        // quello che una regola vieta non si dice nemmeno al secondo tentativo, se quello che resta spiega ancora
-        let permesse = F.enumerated().filter { !vietata($0.element.testo) }.map { k, r in k > 0 && vietata(F[k - 1].testo) ? Frasi.Riga(testo: Frasi.sciolta(r.testo), fonti: r.fonti) : r }
-        if permesse.count < F.count { await log("Regole", permesse.count >= 4 ? "tolte \(F.count - permesse.count) frasi che una tua regola non vuole" : "una tua regola non vuole alcune frasi, ma senza non si capirebbe: le lascio e lo dico") }
-        l.frasi = (permesse.count >= 4 ? permesse : F).map { .init(testo: aggiusta($0.testo), citate: $0.fonti.map { "S\($0)" }) }
+        // quello che una regola vieta non si dice nemmeno al secondo tentativo: una frase alla volta, dal fondo, finche' il resto spiega ancora e dura abbastanza
+        var permesse = F
+        for k in F.indices.reversed() where vietata(F[k].testo) {
+            var x = permesse
+            x.remove(at: k)
+            if k < x.count { x[k].testo = Frasi.sciolta(x[k].testo) }
+            if x.count >= 4, TempiScena.stima(x.map(\.testo)) >= ControlloScena.durate.lowerBound + 2 { permesse = x }
+        }
+        if permesse.count < F.count { await log("Regole", "tolte \(F.count - permesse.count) frasi che una tua regola non vuole") }
+        if permesse.contains(where: { vietata($0.testo) }) { await log("Regole", "una tua regola non vuole alcune frasi, ma senza il video sarebbe troppo corto o non si capirebbe: le lascio e lo dico") }
+        l.frasi = permesse.map { .init(testo: aggiusta($0.testo), citate: $0.fonti.map { "S\($0)" }) }
     }
 
     /// Dopo la risposta, mai al suo posto. Un testo scritto da te non si tocca.
     private func chiudi(_ l: inout Lavoro) {
-        guard l.tuo != true, let F = l.frasi, F.count < 25 else { return }
-        for c in chiusure where !F.contains(where: { $0.testo == c }) { l.frasi?.append(.init(testo: c, citate: [])) }
+        guard l.tuo != true, let F = l.frasi else { return }
+        for c in chiusure where (l.frasi?.count ?? 0) < ControlloScena.frasi && !F.contains(where: { $0.testo == c }) { l.frasi?.append(.init(testo: c, citate: [])) }
     }
 
     // MARK: elenco

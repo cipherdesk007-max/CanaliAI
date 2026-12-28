@@ -369,9 +369,9 @@ struct FiguraGenerata: Sendable {
         for x in await guardaPrima(D, frasi: Dictionary(R.map { ($0.cosa, $0.frasi) }) { a, _ in a }) {
             if let f = x.foto { foto0[x.d.cosa] = f }
             // con la vista nuova potrei averla gia'
-            if x.d.vista == .dentro, viste0[x.d.cosa]?.dentro == false, riusa, let g = tenute?.gia(x.d) {
+            if x.d.vista != .fuori, let v = viste0[x.d.cosa]?.vista, v != x.d.vista, riusa, let g = tenute?.gia(x.d) {
                 out[x.d.cosa] = g.s
-                await log("\(x.d.cosa): l'avevo gia' disegnata aperta, riuso quella")
+                await log("\(x.d.cosa): l'avevo gia' disegnata \(x.d.dentro ? "aperta" : "da dietro"), riuso quella")
                 if !g.finita, let f = g.s.foto, let i = LatiImmagine.byte(f.immagine), let m = LatiImmagine.byte(f.maschera) { buone.append(.init(d: x.d, x: g.s, immagine: i, maschera: m, s: nil)) }
             } else { disegni.append(x.d) }
         }

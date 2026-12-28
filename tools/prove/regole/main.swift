@@ -185,6 +185,11 @@ do {
     prova("regole vere: la tabella c'e'", attesi.count >= 71, attesi.count)
     for r in attesi { let t = String(r.components(separatedBy: " | ")[0]), a = arrivo(t); prova("regola vera: \(t)", a == r, "\n       atteso \(r)\n       viene  \(a)") }
 }
+// DIAGNOSI
+for (n, m) in [("intera", #"\b(?:alle|le)\s*(\d{1,2}(?:[:.]\d{2})?(?:(?:\s*(?:,|/)\s*(?:alle )?|\s+(?:alle )?)\d{1,2}(?:[:.]\d{2})?)*)\b(?! (?:second|minut|video|short|volt))"#), ("senza fine", #"\b(?:alle|le)\s*(\d{1,2}(?:[:.]\d{2})?(?:(?:\s*(?:,|/)\s*(?:alle )?|\s+(?:alle )?)\d{1,2}(?:[:.]\d{2})?)*)\b"#), ("senza giro", #"\b(?:alle|le)\s*(\d{1,2})\b(?! (?:second|minut))"#)] {
+    let r = try? NSRegularExpression(pattern: m, options: [.caseInsensitive])
+    for f in ["pubblica alle 12", "pubblica alle 12 davvero sempre"] { print("DIAGNOSI", n, "|", f, "|", r == nil ? "non compila" : r!.firstMatch(in: f, range: NSRange(f.startIndex..., in: f)) == nil ? "non trova" : "trova") }
+}
 // MARK: uscita: ore dettate, minuti, quante al giorno, il canale che ha le sue
 do {
     func o(_ l: [String]) -> ScheduleStudy.Orari { var b = LibroRegole(); for t in l.reversed() { b.aggiungi(t) }; return RegoleVive(b, canale: nil).orari }
