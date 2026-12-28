@@ -61,7 +61,7 @@ def browser(casi, cond, pensa, seme):
     for p in casi:
         T = time.time(); r2 = None; dom = I.browser_domanda(p); no = False
         P = {"n_predict": 160 if cond == "oggi" else 220, "temperature": .2, **(TAGLIO if cond != "oggi" or NOME.startswith("b9") else {"top_p": 1.0, "top_k": 0})}
-        sis, sc = (I.BROWSER_OGGI, None) if cond == "oggi" else (I.BROWSER_MIGL, I.browser_schema(p)); s, m = chiedi(sis, dom, P, pensa, seme, sc)
+        sis, sc = (I.BROWSER_OGGI, None) if cond == "oggi" else (I.BROWSER_MIGL, None if cond.startswith("miglsenza") else I.browser_schema(p)); s, m = chiedi(sis, dom, P, pensa, seme, sc)
         if cond != "oggi" and (e := I.problema_browser(leggi(s), p)):
             r2, m["due"] = chiedi(sis, dom + I.RIPROVA_BROWSER % e, P, pensa, seme, sc); no = bool(I.problema_browser(leggi(r2), p))
         fuori(k="browser", c=cond, p=pensa, s=seme, id=p["id"], r=s, r2=r2, d=no, m=m, t=round(time.time() - T, 1))
