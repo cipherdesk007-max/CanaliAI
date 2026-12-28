@@ -9,7 +9,7 @@ def fatti(testo, cosa):
     """Le frasi della fonte che dicono di che colore o materiale e' proprio questa cosa: al massimo due."""
     r = cosa.lower().split()[0][:-1]
     s = [x.strip() for x in re.split(r"(?<=[.!?])\s+|\n", re.sub(r"\([^()]*\)", "", testo)) if 30 < len(x) < 220]
-    return [x for x in s if r in x.lower()[:70] and re.search(COL, x.lower()) and not re.search(r"\d{3}", x)][:2]
+    return [x for x in s if any(w.startswith(r) for w in re.findall(r"\w+", x.lower())[:3]) and re.search(COL, x.lower()) and re.search(r"\b(?:è|sono|ha|hanno)\b", x) and not re.search(r"\d{3}", x)][:1]
 SI = "Rispondi solo SI o NO."
 def GF(cosa): return f"Si puo' fotografare: {cosa}?"
 GA = ("Scegli una voce della lista. Rispondi solo col suo numero.", "Che cos'e': {}?\n1. un oggetto, un animale, una pianta, un cibo, un edificio o un'altra cosa che si puo' fotografare\n2. una persona famosa\n3. una marca o un prodotto di una marca precisa\n4. un personaggio inventato (film, fumetti, giochi)\n5. un'idea, un sentimento o un fenomeno che non si puo' toccare")
@@ -17,7 +17,7 @@ S0 = "You find simple objects that explain ideas. Answer only with the requested
 def PO(cosa, dom, voce): return f"""A video explains: "{dom}"
 The narrator says: "{voce}"
 "{cosa}" is an idea, it has no shape. Which one real thing, easy to recognize, shows what this sentence says: an everyday object or a part of the body? If the narrator names something you can touch, choose that or a thing made of it.
-Write one line: English name of the object as it looks in this sentence, 2 to 5 words | its Italian name"""
+Write one line: one adjective that tells how the object looks in this sentence and its English name, 2 to 4 words | its Italian name"""
 S1 = "Prepari le figure di un video che spiega. Rispondi solo con le righe chieste."
 def P1(ogg, dom, voce): return f"""Un video spiega: "{dom}"
 Mentre si vede la figura, la voce dice: "{voce}"
@@ -45,6 +45,7 @@ def V4(nome, p, dove): return f"The {p} of a {nome} ({dove}): is it on the outsi
 def V5(nome, p): return f"On a normal {nome}, is the {p} at the back, so that you must look at it from behind?"
 def V1(nome, P): return f"A whole, closed {nome} stands in front of you. You want to see these parts of it: " + "; ".join(f"{p[0]} ({p[2]})" for p in P) + f".\nWhat do you have to do?\n1. just look at it from the front or the side\n2. walk behind it and look at its back\n3. cut or open it, because the parts are inside\nAnswer only with the number."
 def V2(ogg, parti): return f"Hai davanti {ogg}, intero e chiuso. Vuoi vedere: {', '.join(parti)}.\nChe cosa devi fare?\n1. basta guardare da davanti o di lato\n2. girare dietro\n3. tagliare o aprire, perche' stanno dentro\nRispondi solo col numero."
+ATT = r"\b(?:water|sea|ocean|sky|ground|soil|seabed|grass|sand)\b"
 VIA = r"\b(?:tiny$|invisible|colou?rless gas|microscopic|electrons?|protons?|particles?|energy|molecules?|not visible|none|n/a|varies|various|varied)\b"
 def righe(t):
     """CHIAVE: valore, oppure numero. valore; un elenco sotto la chiave vale come le virgole."""
@@ -65,12 +66,23 @@ def frase(x, modo="A"):
     a = {"DENTRO": {"A": f"Detailed textbook cutaway illustration of a single {n}, side view, half of it removed so the whole inside is exposed, {I}. Inside: {P}", "B": f"3D cutaway model of a single {n}, side view, half of it removed so the whole inside is exposed, {I}. Inside: {P}. Outside: {x['fuori']}"}[modo],
          "DIETRO": f"Rear view of a single {n}, seen from behind, its back facing the viewer, {I}. {x['fuori']}. On the back: {P}", "FUORI": f"A single {n}, {I}, slight three-quarter view. {x['fuori']}. Clearly visible: {P}"}[x["vista"]]
     return (a + ". " + STILE + ".") if P else a.split(". Inside:")[0].split(" On the back:")[0].split(" Clearly visible:")[0].rstrip(".") + ". " + STILE + "."
+def colori(raw):
+    u = {}
+    for r in raw.split("\n"):
+        m = re.match(r"^\W*(\d)\W+(.+)$", r)
+        if m: u.setdefault(int(m[1]), [x.strip(" .*").lower() for x in m[2].split("|")])
+    return u
+def idea(c, seme=7):
+    if chiedi("Rispondi con una parola sola.", f'"{c}" e\' una cosa che esiste davvero e ha una forma, oppure un concetto astratto? Rispondi COSA o CONCETTO.', 5, 0, seme).upper().startswith("COSA"): return False
+    return not chiedi(SI, f"{c}: e' una parte del corpo di una persona, di un animale o di una pianta?", 3, 0, seme).upper().startswith("SI")
 def catena(a, w="", en="", seme=7):
     _, cosa, dom, vo = a; R = {}
     g = [chiedi(GA[0], GA[1].format(cosa), 4, 0.1, seme)[:1], chiedi(SI, GF(cosa), 3, 0, seme)]; R["genere"] = g; ogg = cosa
-    if g[0] == "5" and g[1].upper().startswith("NO") and chiedi("Answer only YES or NO.", f'Is "{en or cosa}" ({cosa}) a physical thing you can see and touch?', 3, 0, seme).upper().startswith("NO"):
+    if g[0] == "5" and idea(cosa, seme):
         t = chiedi(S0, PO(cosa, dom, vo), 24, 0.1, seme); R["idea"] = t; c = [x.strip(' ".*').lower() for x in t.split("\n")[0].split("|")]
-        if len(c) > 1: ogg, en = c[-1], re.sub(r'^(?:an?|the) ', '', c[0])
+        if len(c) > 1: ogg, en = c[-1], re.sub(r'^(?:an?|the) | (?:that|which|with|of) .*$', '', c[0])
+    if "idea" in R and ogg != cosa:
+        R.update(ogg=ogg, nome=en, fuori="", vista="FUORI", parti=[], via=[], fatti=[]); R["frase"] = frase(R); return R
     raw1 = chiedi(S1, P1(ogg, dom, vo), 130, 0.2, seme); v = righe(raw1); parti = []; it = re.split(r"[,;]", v.get("PARTI", "")); ing = re.split(r"[,;]", v.get("PARTI IN INGLESE", ""))
     f = fatti(w, cosa) if w and ogg == cosa else []
     n = righe(chiedi(S3, PN(ogg, dom, vo, f, en), 50, 0.1, seme)); nome = en if "idea" in R and ogg != cosa else n.get("NAME", en or "?").strip(' ".').lower()
@@ -78,19 +90,20 @@ def catena(a, w="", en="", seme=7):
         p = re.sub(r"\(.*", "", p).strip(" .*").lower()
         if len(p) > 2 and p != nome and p not in [x[0] for x in parti]: parti.append((p, it[i].strip(" .*").lower() if i < len(it) else ""))
     parti = parti[:3]; R.update(ogg=ogg, capire=v.get("CAPIRE"), nome=nome, fuori=n.get("COLOUR", "").strip(" ."), fatti=f)
-    raw = chiedi(S3, P3(nome, dom, [p[0] for p in parti], f, v.get("CAPIRE", "")), 130, 0.2, seme); u = {}
-    for r in raw.split("\n"):
-        m = re.match(r"^\W*(\d)\W+(.+)$", r)
-        if m: u.setdefault(int(m[1]), [x.strip(" .*").lower() for x in m[2].split("|")])
-    if not parti: parti = [(u[k][0], "") for k in sorted(u) if len(u[k]) > 2 and u[k][0] != nome][:3]
-    P = []; via = []
-    for i, (p, ita) in enumerate(parti):
-        c = u.get(i + 1, [])
-        if len(c) < 3: via.append((p, "senza riga")); continue
-        if re.search(VIA, p + " " + c[1]): via.append((p, c[1])); continue
-        P.append((p, c[1], c[2], ita, chiedi("Answer with one word.", V4(nome, p, c[2]), 4, 0, seme).upper()[:7] if not re.search(DENT + r"|\bmouth\b", c[2]) else "OUTSIDE" if "mouth" in c[2] else "INSIDE", chiedi("Answer only YES or NO.", V5(nome, p), 3, 0, seme).upper()[:3]))
+    raw = chiedi(S3, P3(nome, dom, [p[0] for p in parti], [], ""), 130, 0.2, seme) if parti else ""; u = colori(raw)
+    def leggi(parti, u):
+        P = []; via = []
+        for i, (p, ita) in enumerate(parti):
+            c = u.get(i + 1, [])
+            if len(c) < 3: via.append((p, "senza riga")); continue
+            if re.search(VIA, p + " " + c[1]) or re.search(ATT, p) and re.search(r"\b(?:around|surrounding|under|below|outside)\b", c[2]) or re.search(r"\b(?:hand|hands|finger|fingers)\b", p) and "skin" in c[1]: via.append((p, c[1])); continue
+            P.append((p, c[1], c[2], ita, chiedi("Answer with one word.", V4(nome, p, c[2]), 4, 0, seme).upper()[:7] if not re.search(DENT + r"|\bmouth\b", c[2]) else "OUTSIDE" if "mouth" in c[2] else "INSIDE", chiedi("Answer only YES or NO.", V5(nome, p), 3, 0, seme).upper()[:3]))
+        return P, via
+    P, via = leggi(parti, u) if parti else ([], [])
+    if not P:   # nessuno dei pezzi chiesti si puo' disegnare: li sceglie lui, sapendo che cosa si deve capire
+        u = colori(chiedi(S3, P3(nome, dom, [], [], v.get("CAPIRE", "")), 130, 0.2, seme)); P, v2 = leggi([(u[k][0], "") for k in sorted(u) if len(u[k]) > 2 and u[k][0] != nome][:3], {n + 1: u[k] for n, k in enumerate([k for k in sorted(u) if len(u[k]) > 2 and u[k][0] != nome])}); via += v2
     d = sum(p[4].startswith("INSIDE") for p in P); chiaro = re.search(r"\b(?:clear|transparent)\b", R["fuori"].lower())
-    R["vista"] = "DIETRO" if sum(p[5].startswith("YES") for p in P) * 2 >= max(1, len(P)) and d < 2 else "DENTRO" if not chiaro and (d * 2 > len(P) or d >= 2 or re.search(r"\b(?:all.interno|dentro)\b", vo.lower())) else "FUORI"
+    b = sum(p[5].startswith("YES") for p in P); R["vista"] = "DIETRO" if b * 2 >= max(1, len(P)) and sum(p[4].startswith("INSIDE") and not p[5].startswith("YES") for p in P) < 2 else "DENTRO" if not chiaro and (d * 2 > len(P) or d >= 2 or d and re.search(r"\b(?:all.interno|dentro)\b", vo.lower())) else "FUORI"
     P = [p for p in P if p[5].startswith("YES") or not p[4].startswith("INSIDE")] if R["vista"] == "DIETRO" else [p for p in P if not p[4].startswith("INSIDE") or chiaro] or P if R["vista"] == "FUORI" else P
     R["parti"] = P; R["via"] = via
     if not P: R["grezzo"] = raw1 + " //// " + raw
@@ -99,11 +112,9 @@ def catena(a, w="", en="", seme=7):
 if __name__ == "__main__":
     k, n = map(int, sys.argv[1].split("/")); s = server()
     if os.environ.get("VOTI"):
-        E = [("libertà",), ("amore",), ("tempo",), ("gravità",), ("intelligenza artificiale",), ("vento",), ("elettricità",), ("luce",), ("terremoto",), ("sangue",)]
+        E = [("libertà",), ("amore",), ("tempo",), ("gravità",), ("intelligenza artificiale",), ("vento",), ("elettricità",), ("luce",), ("terremoto",), ("sangue",), ("fegato",), ("foglia",), ("ala",), ("coraggio",), ("evoluzione",), ("denaro",), ("sonno",)]
         for a in ([(x[1],) for x in TUTTI.values()] + E)[k::n]:
-            c = a[0]; print("VOTI", c, "|", chiedi(GA[0], GA[1].format(c), 4, 0.1)[:1], chiedi(SI, GF(c), 3, 0), "tocca", chiedi("Answer only YES or NO.", f'Is "{c}" a physical thing you can see and touch?', 3, 0),
-                "cosa", chiedi("Rispondi con una parola sola.", f'"{c}" e\' una cosa che esiste davvero e ha una forma, oppure un concetto astratto? Rispondi COSA o CONCETTO.', 5, 0), "forma", chiedi(SI, f"Se devo disegnare \"{c}\", ha una forma sua che tutti riconoscono?", 3, 0), flush=True)
-        sys.exit()
+            c = a[0]; print("VOTI", c, "|", chiedi(GA[0], GA[1].format(c), 4, 0.1)[:1], "idea", idea(c), flush=True)
     voluti = [x for x in os.environ.get('SOLO', '').split(',') if x]
     for a in ([TUTTI[x] for x in voluti] or quali)[k::n]:
         en, w = voce(a[1]); x = catena(a, w, en); print("\n#####", a[0], "|", a[1], "|", a[3], "| voce:", en, len(w))

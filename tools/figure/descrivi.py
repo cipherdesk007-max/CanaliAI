@@ -18,6 +18,7 @@ def wiki(lingua, **q):
     print("WIKI", lingua, err, flush=True); return {}
 def voce(cosa):
     """Titolo inglese e testo italiano della voce di Wikipedia che parla della cosa."""
-    p = (wiki("it", prop="langlinks|pageprops|extracts", explaintext="1", lllang="en", titles=cosa[:1].upper() + cosa[1:]).get("pages") or [{}])[0]
-    if "disambiguation" in (p.get("pageprops") or {}): return "", ""
-    return (p.get("langlinks") or [{}])[0].get("title", ""), p.get("extract") or ""
+    for t in dict.fromkeys([cosa, cosa.split()[0]]):
+        p = (wiki("it", prop="langlinks|pageprops|extracts", explaintext="1", lllang="en", titles=t[:1].upper() + t[1:]).get("pages") or [{}])[0]
+        if p.get("langlinks") and "disambiguation" not in (p.get("pageprops") or {}): return p["langlinks"][0].get("title", ""), p.get("extract") or ""
+    return "", ""
