@@ -12,13 +12,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {n: v-tazza, cosa: "tazza", en: "red coffee mug", flux: "si"}
-          - {n: v-razzo, cosa: "razzo", en: "toy rocket", flux: "si"}
-          - {n: v-sgabello, cosa: "sgabello", en: "wooden stool", flux: "si"}
-          - {n: vulcano, cosa: "vulcano", en: "volcano", flux: "si", asp: "A tall conical mountain with steep rocky dark brown slopes, a wide crater on top with glowing orange lava, green grass around the base"}
-          - {n: ape, cosa: "ape", en: "honey bee", flux: "si", asp: "A fuzzy golden and black striped body, two pairs of translucent wings, six thin legs, large dark eyes and short antennae"}
-          - {n: frigo, cosa: "frigorifero", en: "refrigerator", flux: "si", asp: "A tall light blue retro refrigerator with rounded corners, two doors, long chrome handles and small black feet"}
-          - {n: cuore, cosa: "cuore umano", en: "human heart", flux: "si", asp: "A realistic anatomical human heart, deep red muscle, blue and red large vessels on top, thin coronary arteries on the surface"}
+          - {n: v-tazza, cosa: "tazza", en: "red coffee mug", flux: "no"}
+          - {n: v-razzo, cosa: "razzo", en: "toy rocket", flux: "no"}
+          - {n: v-sgabello, cosa: "sgabello", en: "wooden stool", flux: "no"}
     name: ${{ matrix.n }}
     steps:
       - uses: actions/checkout@v4

@@ -31,6 +31,7 @@ TE = np.stack([testo_clip(f"a 3d render of a {n}") for n in NOMI]) if any(o.name
 def clip(im):
     x = (np.asarray(im.resize((224, 224), 3), np.float32) / 255 - [.48145466, .4578275, .40821073]) / [.26862954, .26130258, .27577711]; o = [q.name for q in CV.get_outputs()]; e = CV.run(["image_embeds"] if "image_embeds" in o else None, {CV.get_inputs()[0].name: x.transpose(2, 0, 1)[None].astype(np.float32)})[0]; e = e.reshape(e.shape[0], -1)[0]; return e / np.linalg.norm(e)
 if TE is None: print("CLIP senza testo:", [o.name for o in CV.get_outputs()], [o.name for o in CT.get_outputs()])
+E0 = {}
 def riconosce(im):
     if TE is None: return 0
     s = TE @ clip(im) * 100; p = np.exp(s - s.max()); return round(float(p[NOMI.index(EN)] / p.sum()), 2)
@@ -114,6 +115,11 @@ def corpo(F, fam):
     if k > 1: z = nd.sum(c, l, range(1, k + 1)); c = l == 1 + int(np.argmax(z))
     sol = tornita(dict(m=c.astype(float)), fam); st = m & ~nd.binary_erosion(c, iterations=2); T = nd.distance_transform_edt(m & ~nd.binary_erosion(c, iterations=6)); g = np.where(st, T, 0) * 2.6 / 512; sol |= np.abs(Zv) < 1.1 * np.sqrt(np.maximum(0, leggi(g, Xv, Yv)) * max(.02, float(np.percentile(g[g > 0], 95)) if (g > 0).any() else .02))
     return sol
+def chiusa(F, fam):
+    """Davanti la profondita' vera, dietro la stessa sagoma gonfiata e specchiata: un solido chiuso, niente buchi."""
+    m = F["m"] > .5; c = corpo(F, fam); zz = np.where(c, np.abs(Zv), 0).max(2); u, v = np.meshgrid(ax, ax); sm = leggi(F["m"], u, v) > .5; T = np.where(sm, np.maximum(zz, .03), 0); d = F["d"]; lo, su = np.percentile(d[m], [1, 99.5]); d = np.clip((d - lo) / (su - lo), 0, 1); d = leggi(nd.gaussian_filter(allarga(d, m), 1.5), u, v) * (0.55 * min(F["w"], F["h"]) + 0.08 * max(F["w"], F["h"]))
+    w = nd.gaussian_filter(sm.astype(float), 7) + 1e-6; ce = nd.gaussian_filter(np.where(sm, d - T, 0), 7) / w; ce -= ce[sm].mean(); d = d - (d - T)[sm].mean(); D = nd.distance_transform_edt(sm); k = np.clip(D / 7, 0, 1); fr = np.where(sm, np.maximum(ce + T * .35, d * k + (ce + T) * (1 - k)), -9)
+    return sm[:, :, None] & (Zv < fr[:, :, None]) & (Zv > (ce - T)[:, :, None])
 def programma(P, F):
     sol = np.zeros((G, G, G), bool); q = []
     for f, x, y, z, w, h, d, rx, rz in P:
@@ -167,6 +173,9 @@ fronte = VV[0] if VERO else K.get(0, A)
 def r0():
     m = sagoma(fronte); d = profondita(fronte); lo, hi = np.percentile(d[m], [1, 99.5]); d = np.where(m, np.clip((d - lo) / (hi - lo), 0, 1), 0); pg.evaluate("o=>rilievo(o)", dict(img=url(fronte), mask=url(Image.fromarray((m * 255).astype("uint8"))), prof=url(Image.fromarray((d * 255).astype("uint8"))), box=riquadro(m))); giro("rilievo ad altezza occhi")
 prova(r0)
+def r6():
+    F = normale(A, mA); fam = FAM if FLUX == "si" else "tondo"; print("TRIANGOLI", maglia(chiusa(F, fam), [(0, F["img"])])); giro("chiusa " + fam, 25, 12); maglia(corpo(F, fam), [(0, F["img"])]); giro("corpo su A", 25, 12)
+prova(r6)
 def r5():
     F = normale(fronte, sagoma(fronte)); fam = FAM if FLUX == "si" else {"v-tazza": "tondo", "v-razzo": "tondo", "v-sgabello": "tondo"}.get(N, "altro"); maglia(tornita(F, fam), [(0, F["img"])]); giro("tornita " + fam); maglia(corpo(F, fam), [(0, F["img"])]); giro("corpo+sottili")
     if PROG:
