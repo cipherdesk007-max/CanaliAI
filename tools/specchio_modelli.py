@@ -1,6 +1,6 @@
-"""Copia nella release "modelli-1" del progetto i modelli aperti che l'app usa, cosi' app e Mac li scaricano da qui.
+"""Copia nella release "modelli-1" del progetto i modelli aperti che app e programma Mac usano, cosi' app e Mac li scaricano da qui.
 Revisioni fisse e impronte controllate; i file sopra 1,9 GB vanno a pezzi (GitHub ne accetta fino a 2). Scrive modelli.json, l'elenco che legge l'app.
-I modelli NON sono nostri: licenza Apache 2.0, crediti e licenze vanno insieme ai file. Uso (in GitHub Actions): python3 tools/specchio_modelli.py cartella"""
+I modelli NON sono nostri: licenze aperte (scritte per ognuno), crediti e licenze vanno insieme ai file. Uso (in GitHub Actions): python3 tools/specchio_modelli.py cartella"""
 import hashlib, json, os, subprocess, sys, urllib.request
 
 TAG, TAGLIO = "modelli-1", 1_900_000_000
@@ -9,6 +9,10 @@ MODELLI = {
     "disegno": dict(repo="prism-ml/bonsai-image-ternary-4B-mlx-2bit", rev="2c24c81b934a658ba5590cf39088ba929985b4a8", licenza="Apache 2.0",
                     base="Bonsai Image 4B di Prism ML, da FLUX.2 klein 4B di Black Forest Labs; testo di Qwen3 4B",
                     solo=("LICENSE", "NOTICE.md", "manifest.json", "scheduler/", "text_encoder-mlx-4bit/", "transformer-packed-mflux/", "vae/")),
+    # quelli del programma per il Mac (training/pc/studio/pezzi.py): stesse revisioni
+    "mac-testo4b": dict(repo="unsloth/Qwen3.5-4B-GGUF", rev="e87f176479d0855a907a41277aca2f8ee7a09523", licenza="Apache 2.0", base="Qwen3.5 4B di Qwen, convertito in GGUF da Unsloth", solo=("Qwen3.5-4B-Q4_K_M.gguf",)),
+    "mac-testo9b": dict(repo="unsloth/Qwen3.5-9B-GGUF", rev="3885219b6810b007914f3a7950a8d1b469d598a5", licenza="Apache 2.0", base="Qwen3.5 9B di Qwen, convertito in GGUF da Unsloth", solo=("Qwen3.5-9B-Q4_K_M.gguf",)),
+    "voce": dict(repo="Supertone/supertonic-3", rev="3cadd1ee6394adea1bd021217a0e650ede09a323", licenza="OpenRAIL-M (limiti d'uso nel file LICENSE, valgono per chiunque la usi)", base="Supertonic 3 di Supertone", solo=("LICENSE", "onnx/", "voice_styles/")),
 }
 
 def api(u):
@@ -19,7 +23,7 @@ def main(d):
     repo = os.environ["GITHUB_REPOSITORY"]
     gh = lambda *a, **k: subprocess.run(["gh", *a], check=True, text=True, **k)
     if subprocess.run(["gh", "release", "view", TAG], capture_output=True).returncode:
-        gh("release", "create", TAG, "--prerelease", "--title", "Modelli AI dell'app", "--notes", "Copie dei modelli aperti usati dall'app (Apache 2.0). Autori e licenze in modelli.json e nei file LICENSE.")
+        gh("release", "create", TAG, "--prerelease", "--title", "Modelli AI dell'app", "--notes", "Copie dei modelli aperti usati dall'app e dal programma Mac. Autori e licenze in modelli.json e nei file LICENSE.")
     gia = {a["name"]: a["size"] for a in json.loads(gh("release", "view", TAG, "--json", "assets", capture_output=True).stdout)["assets"]}
     for nome, m in MODELLI.items():
         file = []
@@ -44,8 +48,11 @@ def main(d):
                     pezzi.append(dict(url=f"https://github.com/{repo}/releases/download/{TAG}/{a}", byte=g, sha=k.hexdigest())); os.remove(q); n += 1
             os.remove(p); file.append(dict(nome=f, byte=byte, sha=sha, pezzi=pezzi)); print(nome, f, byte, len(pezzi), flush=True)
         elenco[nome] = dict(base=m["base"], licenza=m["licenza"], origine=f"https://huggingface.co/{m['repo']}/tree/{m['rev']}", byte=sum(f["byte"] for f in file), file=file)
+    # Apache 2.0 chiede di dare anche il testo della licenza
+    lic = os.path.join(d, "LICENZA-Apache-2.0.txt"); urllib.request.urlretrieve("https://www.apache.org/licenses/LICENSE-2.0.txt", lic); gh("release", "upload", TAG, lic, "--clobber")
     j = os.path.join(d, "modelli.json"); open(j, "w").write(json.dumps(elenco, indent=1, ensure_ascii=False) + "\n")
     gh("release", "upload", TAG, j, "--clobber")
+    gh("release", "edit", TAG, "--notes", "Copie dei modelli aperti usati dall'app e dal programma Mac. Non sono nostri: autori, origine e licenza di ognuno in modelli.json e nei file LICENSE.")
     # si ricontrolla quello che e' davvero pubblicato
     su = {a["name"]: a["size"] for a in json.loads(gh("release", "view", TAG, "--json", "assets", capture_output=True).stdout)["assets"]}
     for m in elenco.values():
