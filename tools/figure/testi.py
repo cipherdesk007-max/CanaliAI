@@ -77,6 +77,7 @@ def colori(raw):
     return u
 def idea(c, seme=7):
     if chiedi("Rispondi con una parola sola.", f'"{c}" e\' una cosa che esiste davvero e ha una forma, oppure un concetto astratto? Rispondi COSA o CONCETTO.', 5, 0, seme).upper().startswith("COSA"): return False
+    if chiedi("Rispondi con una parola sola.", f'"{c}": e\' un concetto astratto, oppure una cosa vera che ha una forma? Rispondi CONCETTO o COSA.', 5, 0, seme).upper().startswith("COSA"): return False
     return not chiedi(SI, f"{c}: e' una parte del corpo di una persona, di un animale o di una pianta?", 3, 0, seme).upper().startswith("SI")
 def catena(a, w="", en="", seme=7):
     _, cosa, dom, vo = a; R = {}
@@ -130,7 +131,7 @@ PARTI: in italiano, da due a quattro parti che si vedono, separate da virgole'''
 if __name__ == "__main__":
     k, n = map(int, sys.argv[1].split("/")); s = server()
     if os.environ.get("VOTI"):
-        E = [("libertà",), ("amore",), ("tempo",), ("gravità",), ("intelligenza artificiale",), ("vento",), ("elettricità",), ("luce",), ("terremoto",), ("sangue",), ("fegato",), ("foglia",), ("ala",), ("coraggio",), ("evoluzione",), ("denaro",), ("sonno",)]
+        E = [("libertà",), ("amore",), ("tempo",), ("gravità",), ("intelligenza artificiale",), ("vento",), ("elettricità",), ("luce",), ("terremoto",), ("sangue",), ("fegato",), ("foglia",), ("ala",), ("coraggio",), ("evoluzione",), ("denaro",), ("sonno",), ("nave spaziale",), ("elmo romano",), ("ghigliottina",), ("aurora boreale",), ("dinosauro",), ("sinapsi",), ("DNA",), ("tornado",), ("globulo rosso",), ("felicità",), ("paura",), ("pubblicità",), ("infinito",), ("algoritmo",), ("diritto",), ("crisi economica",), ("onda",), ("arco a tutto sesto",)]
         for a in ([(x[1],) for x in TUTTI.values()] + E)[k::n]:
             c = a[0]; print("VOTI", c, "|", chiedi(GA[0], GA[1].format(c), 4, 0.1)[:1], "idea", idea(c), flush=True)
     voluti = [x for x in os.environ.get('SOLO', '').split(',') if x]
