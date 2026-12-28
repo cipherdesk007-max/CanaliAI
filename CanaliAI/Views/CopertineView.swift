@@ -41,7 +41,7 @@ struct CopertineSection: View {
     private func avviso(_ p: VideoProject) -> String? {
         let t = TestoCopertina.pulisci(testo)
         guard !t.isEmpty, let perche = TestoCopertina.problema(t, righe: p.shots.map(\.narration), titolo: p.youtubeTitle) else { return nil }
-        return "Attenzione: \(perche). Si puo' usare lo stesso, ma YouTube toglie le copertine che ingannano."
+        return "Attenzione: \(perche). Si può usare lo stesso, ma YouTube toglie le copertine che ingannano."
     }
 
     private func proposte(_ p: VideoProject, _ k: Copertina) -> some View {

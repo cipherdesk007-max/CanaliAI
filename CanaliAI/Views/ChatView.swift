@@ -90,7 +90,7 @@ struct ChatView: View {
             }
             if preparo || !allegati.isEmpty { vassoio }
             if qui?.archiviata == nil { inputBar }
-            else { Text("Questo canale non c'e' piu': puoi rileggere la conversazione, non scriverci.").font(.footnote).foregroundStyle(.secondary).padding() }
+            else { Text("Questo canale non c'è più: puoi rileggere la conversazione, non scriverci.").font(.footnote).foregroundStyle(.secondary).padding() }
         }
     }
 
@@ -277,7 +277,7 @@ private struct MessageRow: View {
             .padding(.leading, 40)
         } else {
             VStack(alignment: .leading, spacing: 10) {
-                Text(Self.markdown(message.text)).textSelection(.enabled)
+                Text(Self.markdown(Accenti.mostra(message.text))).textSelection(.enabled)
                 if let l = message.link, let u = URL(string: l) {
                     LinkPreview(url: u) { if !chat.apriPagina(u, store: store) { browser = BrowserLink(url: u) } }
                 }

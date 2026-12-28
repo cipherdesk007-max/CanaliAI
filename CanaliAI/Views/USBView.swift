@@ -16,7 +16,7 @@ struct USBBanner: View {
                     }
                     USBProgress(state: s)
                     if !usb.collegato {
-                        Text("Col cavo staccato qui non arrivano novita', ma il Mac continua.").font(.caption2).foregroundStyle(.orange)
+                        Text("Col cavo staccato qui non arrivano novità, ma il Mac continua.").font(.caption2).foregroundStyle(.orange)
                     }
                 }
                 .padding(10)
@@ -82,6 +82,6 @@ struct USBSection: View {
         .confirmationDialog("Riaddestrare da zero?", isPresented: $chiediDaZero, titleVisibility: .visible) {
             Button("Riaddestra da zero") { usb.request(full: true) }
             Button("Annulla", role: .cancel) {}
-        } message: { Text("Il Mac ripassa tutti gli esempi, non solo quelli nuovi: ci mette molto di piu'. Di solito non serve.") }
+        } message: { Text("Il Mac ripassa tutti gli esempi, non solo quelli nuovi: ci mette molto di più. Di solito non serve.") }
     }
 }

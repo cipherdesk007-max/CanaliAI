@@ -10,7 +10,7 @@ struct AgentsView: View {
                     LabeledContent("Canali in autopilota", value: "\(store.channels.filter(\.autopilot).count)")
                     Toggle("Comincia le istruzioni quando colleghi un canale", isOn: $store.fullAuto)
                     Toggle("Carica automaticamente su YouTube", isOn: $store.autoUpload)
-                    Toggle("Modalita' continua", isOn: $store.continuous)
+                    Toggle("Modalità continua", isOn: $store.continuous)
                     if store.continuous {
                         Stepper("Un giro ogni \(store.everyHours) ore", value: $store.everyHours, in: 1...24)
                     }
@@ -55,7 +55,7 @@ struct SquadraView: View {
     var body: some View {
         List {
             agent("Analista", "magnifyingglass", "Studia il canale appena collegato e ne ricava nicchia, tono, lingua e stile; legge le statistiche.")
-            agent("Stratega", "lightbulb", "Sceglie argomenti nuovi, simili ai video andati meglio, senza ripetere quelli gia' fatti.")
+            agent("Stratega", "lightbulb", "Sceglie argomenti nuovi, simili ai video andati meglio, senza ripetere quelli già fatti.")
             agent("Ricercatore", "globe", "Legge più fonti sul web e passa agli autori solo fatti ritrovati, con chi li dice.")
             agent("Sceneggiatore", "text.quote", "Scrive la narrazione, il titolo, la descrizione e i tag.")
             agent("Critico", "star.leadinghalf.filled", "Dà un voto al copione; sotto 7/10 fa riscrivere le frasi deboli.")
@@ -113,7 +113,7 @@ struct SettingsView: View {
                 PerformanceLink()
                 ProvaFinestrellaLink()
                 Section {
-                    NavigationLink { CosaPuoFareView() } label: { Label("Cosa puo' fare la tua AI", systemImage: "hand.raised") }
+                    NavigationLink { CosaPuoFareView() } label: { Label("Cosa può fare la tua AI", systemImage: "hand.raised") }
                     NavigationLink { EsempiView() } label: { Label("Esempi fatti bene", systemImage: "star") }
                     NavigationLink { CosaHaImparatoView() } label: { Label("Cosa ha imparato", systemImage: "graduationcap") }
                 } footer: { Text("Parole, temi, internet, quanto chiede prima: decidi tu.") }
@@ -199,7 +199,7 @@ struct AvanzateView: View {
         .confirmationDialog("Eliminare il modello base?", isPresented: $eliminaBase, titleVisibility: .visible) {
             Button("Elimina", role: .destructive) { BaseModel.shared.elimina() }
             Button("Annulla", role: .cancel) {}
-        } message: { Text("Senza modello gli agenti non possono scrivere. Quello che ha imparato resta, e il modello si puo' riscaricare.") }
+        } message: { Text("Senza modello gli agenti non possono scrivere. Quello che ha imparato resta, e il modello si può riscaricare.") }
     }
 }
 
@@ -225,7 +225,7 @@ struct LicenzeView: View {
                 if let t = VoiceDisclosure.license(f) { testo(f.replacingOccurrences(of: "-", with: " "), t) }
             }
             Section("Figure disegnate dall'AI") {
-                Text("Disegnate con Bonsai Image di Prism ML, costruito su FLUX.2 [klein] 4B di Black Forest Labs e Qwen3-4B di Alibaba Cloud. Il motore deriva da flux-2-swift-mlx di Vincent Gourbin. La profondita' la misura Depth Anything V2 Small, convertito da Apple.").font(.footnote)
+                Text("Disegnate con Bonsai Image di Prism ML, costruito su FLUX.2 [klein] 4B di Black Forest Labs e Qwen3-4B di Alibaba Cloud. Il motore deriva da flux-2-swift-mlx di Vincent Gourbin. La profondità la misura Depth Anything V2 Small, convertito da Apple.").font(.footnote)
                 ForEach(Self.disegno, id: \.file) { f in
                     if let t = VoiceDisclosure.license(f.file) { testo(f.nome, t) }
                 }

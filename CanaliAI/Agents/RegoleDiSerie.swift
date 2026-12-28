@@ -55,7 +55,7 @@ struct RegolaDiSerie: Identifiable, Hashable {
         ("frasi", ", tra 8 e 18 parole l'una", ""),
         ("durata", "Struttura (5-7 frasi, una per scena, 25-45 secondi in tutto):", "Struttura (una frase per scena):"),
         ("durata", "RITMO: 5-7 frasi, 60-110 parole in tutto. ", "RITMO: "),
-        ("durata", "- spiegabile in 30-45 secondi\n", ""),
+        ("durata", "- spiegabile in 60-95 secondi\n", ""),
         ("durata", "Scrivi il testo di un video di 35 secondi su questo argomento: 6 frasi numerate", "Scrivi il testo di un video breve su questo argomento: frasi numerate"),
         ("lunghi", "un video lungo (4-6 minuti) che spiega", "un video lungo che spiega"),
         ("lunghi", "un VIDEO LUNGO (4-6 minuti) che spiega", "un VIDEO LUNGO che spiega"),

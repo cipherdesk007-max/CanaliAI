@@ -98,6 +98,8 @@ do {
 }
 
 // MARK: chat
+for s in ["pubblica alle 23", "ok, pubblica alle 23:30", "pubblica stasera alle 21", "carica il video alle 18", "pubblica verso le 20", "pubblica alle undici di sera"] { prova("un ordine con l'ora non e' una regola: \(s)", ComandoRegole.leggi(s) == nil, ComandoRegole.leggi(s) as Any) }
+for s in ["pubblica i video alle 18", "pubblica sempre alle 18", "pubblica gli short alle 21", "da adesso pubblica alle 18", "pubblica ogni giorno alle 18"] { prova("un modo di lavorare resta una regola: \(s)", ComandoRegole.leggi(s) != nil) }
 for (s, v) in [("che regole hai?", "elenca"), ("da adesso niente musica", "+ Niente musica"), ("togli la regola sulla musica", "togli musica"), ("regola: dai del tu", "+ Dai del tu"), ("fammi uno short sui lupi", "-"),
                ("niente musica in questo video", "-"), ("guarda https://sito.it: da adesso niente musica", "-"), ("quali sono le regole di youtube?", "-"), ("da oggi piove", "-"), ("cambia la regola sulla musica in: musica calma", "cambia musica -> Musica calma"), ("voglio che tutti i video finiscano con una domanda", "+ Tutti i video finiscano con una domanda"), ("ricordati di dare del tu", "+ Dai del tu"), ("ricordati di comprare il latte", "-"), ("da adesso voglio più ironia", "+ Voglio più ironia"), ("da adesso i titoli più corti", "+ I titoli più corti"), ("hai delle regole?", "elenca"), ("metti le copertine a tutti i video", "-"), ("traduci i titoli di tutti i video", "-"), ("pubblica tutti i video", "-"), ("pubblica il video sui ricci alle 18", "-"), ("da adesso pubblica i video alle 18", "+ Pubblica i video alle 18")] { prova("chat: \(s)", comando(s) == v, comando(s)) }
 await MainActor.run {

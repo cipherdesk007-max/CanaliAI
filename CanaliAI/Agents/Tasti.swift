@@ -61,5 +61,26 @@ struct TastiChat: Codable, Hashable {
     }
 }
 
+/// I testi dell'app sono scritti con l'apostrofo ("perche'"): a schermo si vedono con l'accento. Solo queste parole intere; il testo salvato,
+/// quello che confronta il codice e quello che scrivi tu restano com'erano.
+enum Accenti {
+    private static let parole: [String: String] = Dictionary(uniqueKeysWithValues: """
+        perche perché, poiche poiché, finche finché, affinche affinché, benche benché, anziche anziché, dopodiche dopodiché, purche purché, ne né, piu più, puo può, gia già, giu giù, cio ciò, cosi così, e è, cioe cioè, pero però, percio perciò, si sì, la là, li lì, lunedi lunedì, martedi martedì, mercoledi mercoledì, giovedi giovedì, venerdi venerdì, meta metà, eta età, citta città, unita unità, novita novità, verita verità, realta realtà, qualita qualità, quantita quantità\
+        , velocita velocità, modalita modalità, visibilita visibilità, possibilita possibilità, probabilita probabilità, pubblicita pubblicità, curiosita curiosità, originalita originalità, funzionalita funzionalità, profondita profondità, abilita abilità, capacita capacità, universita università, societa società, tonalita tonalità, difficolta difficoltà\
+        , attivita attività, priorita priorità, identita identità, caffe caffè, menu menù, tribu tribù, virtu virtù, sara sarà, avra avrà, andra andrà, fara farà, potra potrà, dovra dovrà, verra verrà, dara darà, usera userà, prendera prenderà, chiedera chiederà, imparera imparerà, capira capirà, uscira uscirà, potro potrò, faro farò, saro sarò
+        """.replacingOccurrences(of: "\n", with: "").split(separator: ",").map { x in let p = x.split(separator: " "); return (String(p[0]), String(p[1])) })
+    private static let segno = try! NSRegularExpression(pattern: "(?<![\\p{L}\\p{N}])([A-Za-z]+)['\u{2019}](?![\\p{L}\\p{N}'\u{2019}])")
+    static func mostra(_ s: String) -> String {
+        guard s.contains(where: { $0 == "'" || $0 == "\u{2019}" }) else { return s }
+        let n = s as NSString, out = NSMutableString(string: s)
+        for m in segno.matches(in: s, range: NSRange(location: 0, length: n.length)).reversed() {
+            let w = n.substring(with: m.range(at: 1))
+            guard let a = parole[w.lowercased()] else { continue }
+            out.replaceCharacters(in: m.range, with: w.count > 1 && w == w.uppercased() ? a.uppercased() : w.first!.isUppercase ? a.prefix(1).uppercased() + a.dropFirst() : a)
+        }
+        return out as String
+    }
+}
+
 /// Il tocco su un tasto, mentre si esegue: per chi legge la risposta quella domanda e' l'ultima cosa detta, finche' l'app non dice altro.
 struct Tocco: Sendable { var messaggio: UUID, conversazione: UUID, ultimo: UUID? }

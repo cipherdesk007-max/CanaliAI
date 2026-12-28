@@ -119,7 +119,7 @@ extension ChatStore {
             // "si'" e "pubblica" sotto l'anteprima di un video: vale per quello, e subito (usa solo la rete)
             let v = ComandoVeloce.leggi(testo), a = domanda(in: c)
             if case .pubblica(let video)? = a?.cosa, corrente?.conversazione != c, !coda.contains(where: { $0.conversazione == c }), caricamenti[video] == nil,
-               v == .pubblica && !testo.lowercased().contains("ultim") || ComandoPiano.leggi(testo) == .si {
+               v == .pubblica && !testo.lowercased().contains("ultim") || ComandoPiano.leggi(testo) == .si || OrdineChiaro.conferma(testo) {
                 if SceltaUscita.subito(testo) { store.modifica(video) { $0.publishAt = nil } }     // "adesso" vuol dire adesso: l'ora segnata non vale
                 rispondi("si'", testo, a!, in: c, video: video, store: store); return
             }
@@ -136,6 +136,8 @@ extension ChatStore {
                 return
             }
             let davanti = ultimoDetto(c)
+            // "ok", "vai", "fallo" appena sotto la scheda pronta: come toccare Fallo
+            if let m = messages.last(where: { $0.id == davanti }), m.tasti?.tipo == .scheda, Self.fallo(testo), let n = m.tasti?.voci.firstIndex(where: { $0.frase == TastiChat.fallo }), attivo(m.tasti!.voci[n], m) { tocca(m.id, n, store: store); return }
             if regole(testo, in: c, store: store) { segnaScritta(testo, davanti); return }
             if let v, lascia(v, testo, in: c, store: store) { return }
             if let v { ContestoChat.$conversazione.withValue(c) { veloce(v, testo, store: store) }; return }
@@ -161,6 +163,11 @@ extension ChatStore {
         if let video { caricamenti[video] = t }
     }
 
+    /// Un si' alla scheda: tutta la frase, niente di piu' ("fallo piu' corto" e "fallo domani" no).
+    nonisolated static func fallo(_ t: String) -> Bool {
+        ComandoPiano.leggi(t) == .si || ScriptParser.fold(t).replacingOccurrences(of: "\u{2019}", with: "'").range(of: #"^(?:(?:si'?|ok|okay|dai|va bene|bene|benissimo|perfetto|bello|certo|allora)[ ,.!]+)*(?:vai|dai|fallo|giralo|gira(?: il video)?|procedi|parti|riprova|riprendi)(?: (?:pure|adesso|ora|subito|cosi'?|grazie))*[ .!]*$"#, options: .regularExpression) != nil
+    }
+
     /// "annulla" o "basta" quando l'ultima cosa detta qui e' una proposta: si chiude quella. Se invece c'e' un lavoro in corso
     /// si ferma il lavoro, come sempre.
     private func lascia(_ v: ComandoVeloce, _ testo: String, in c: UUID, store: AppStore) -> Bool {
@@ -169,6 +176,12 @@ extension ChatStore {
         let libera = store.busy == nil && !store.autopilotRunning && caricamenti.isEmpty && coda.isEmpty
         guard libera || v == .ferma(.risposta) && testo.lowercased().hasPrefix("annulla") else { return false }
         if let a = domanda(in: c) { rispondi("annulla", testo, a, in: c, store: store); return true }
+        // sotto "Quando lo pubblico?": resta qui, come "lascia stare"
+        if let m = uscitaAperta(c, store: store) {
+            scrivi(testo, in: c)
+            Task { await ContestoChat.$conversazione.withValue(c) { await scegliUscita(.tieni, m.id, store: store) } }
+            return true
+        }
         guard LavoriStore.shared.inAttesa(c) != nil else { return false }
         let davanti = ultimoDetto(c)
         scrivi(testo, in: c)

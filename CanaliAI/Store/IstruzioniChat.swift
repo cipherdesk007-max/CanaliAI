@@ -184,7 +184,7 @@ extension ChatStore {
             post(store.channels.isEmpty ? "Prima serve un canale: collegalo in Canali, o dimmi \"apri un canale di...\"." : "Per quale canale? Scrivilo nella sua conversazione (menu in alto a sinistra): " + store.channels.map(\.title).joined(separator: ", ") + "."); return
         }
         if !store.libero { rimanda(a, detto: said, "Sto lavorando (\(store.busy ?? "autopilota")): i \(r.quanti) video sono in coda, comincio appena finisco."); return }
-        post("Scelgo \(r.quanti) argomenti diversi per \(c.title), poi li faccio uno dopo l'altro.")
+        post("Scelgo \(r.quanti) argomenti diversi per \(c.title), poi li faccio uno dopo l'altro." + (said.lowercased().contains("domani") ? " Li preparo adesso, cosi' per domani li hai." : ""))
         post(await store.raffica(c.id, r.quanti, lunghi: r.lunghi))
     }
     func eseguiProva(_ a: ChatBrain.Action, store: AppStore, said: String) async {

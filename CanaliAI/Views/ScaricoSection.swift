@@ -34,7 +34,7 @@ struct ScaricoSection: View {
                         .confirmationDialog(domanda, isPresented: $chiediElimina, titleVisibility: .visible) {
                             Button("Elimina", role: .destructive) { scarico.elimina() }
                             Button("Annulla", role: .cancel) {}
-                        } message: { Text("I video gia' fatti restano. Quelli nuovi si fanno \(senza), e puoi riscaricarlo quando vuoi.") }
+                        } message: { Text("I video già fatti restano. Quelli nuovi si fanno \(senza), e puoi riscaricarlo quando vuoi.") }
                 }
             } header: { Text(titolo) } footer: { Text(piede) }
             .onAppear { libero = BaseModel.spazioLibero(); altra = M.byteAvanzi(in: M.cartella) }

@@ -63,7 +63,7 @@ struct SceneObject: Identifiable, Hashable {
         SceneObject(id: "atom", label: "Atomo"),
         SceneObject(id: "car", label: "Auto"),
         SceneObject(id: "battery", label: "Batteria"),
-        SceneObject(id: "cup", label: "Caffe'"),
+        SceneObject(id: "cup", label: "Caffè"),
         SceneObject(id: "pill", label: "Capsula"),
         SceneObject(id: "house", label: "Casa"),
         SceneObject(id: "brain", label: "Cervello"),

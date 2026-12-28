@@ -78,7 +78,7 @@ private struct ScaricaTuttoRighe: View {
         Button { tutto.avvia(ancheCellulare: false) } label: { Label(t, systemImage: "arrow.down.circle") }.font(.callout).buttonStyle(.borderless)
     }
     @ViewBuilder private var piuTardi: some View {
-        if let rimanda { Button("Piu' tardi", action: rimanda).font(.caption).buttonStyle(.borderless).foregroundStyle(.secondary).accessibilityHint("Li ritrovi in Impostazioni, Intelligenza artificiale") }
+        if let rimanda { Button("Più tardi", action: rimanda).font(.caption).buttonStyle(.borderless).foregroundStyle(.secondary).accessibilityHint("Li ritrovi in Impostazioni, Intelligenza artificiale") }
     }
 }
 
@@ -95,7 +95,7 @@ struct BaseModelRows: View {
             case .pronto:
                 LabeledContent("Modello base", value: ModelloIncluso.base(.q2b) ? "dentro l'app, funziona senza rete" : "pronto, funziona senza rete")
             case .manca, .pausa:
-                Text(base.fatti > 0 ? "Download in pausa: \(quanto)." : "Il modello base (Qwen3.5 2B, 1,7 GB) non e' ancora sul telefono.")
+                Text(base.fatti > 0 ? "Download in pausa: \(quanto)." : "Il modello base (1,7 GB) non è ancora sul telefono.")
                     .font(.caption).foregroundStyle(.secondary)
                 scarica(base.fatti > 0 ? "Riprendi il download" : "Scarica il modello base (1,7 GB)")
             case .cerco:
@@ -157,7 +157,7 @@ struct ModelSection: View {
             }
             if let e = AdapterStore.errore { Label(e, systemImage: "exclamationmark.triangle").font(.caption).foregroundStyle(.orange) }
         } header: { Text("Intelligenza artificiale") } footer: {
-            Text("Gira tutta sull'iPhone. Il modello base si scarica una volta; quello che impara dai tuoi video e' un file piccolo (30 MB) che il Mac aggiorna col cavo.")
+            Text("Gira tutta sull'iPhone. Il modello base si scarica una volta; quello che impara dai tuoi video è un file piccolo (30 MB) che il Mac aggiorna col cavo.")
         }
         if case .importato(_)? = MLXEngine.scelta() { EmptyView() } else {
             Section {
@@ -165,8 +165,8 @@ struct ModelSection: View {
                 if usb.adattatori.isEmpty { Text("Ancora niente: uso il modello base con le istruzioni.").foregroundStyle(.secondary) }
             } header: { Text("Cosa ha imparato") } footer: {
                 Text(!usb.adattatori.isEmpty && !Livelli.attuale.impara
-                     ? "Adesso scrive \(Livelli.attuale.nome), che non puo' usare questi addestramenti: valgono solo per il modello indicato."
-                     : "Uso sempre il piu' recente. Se dopo un addestramento i video ti piacciono meno, tocca \"Torna a quello di prima\".")
+                     ? "Adesso scrive \(Livelli.attuale.nome), che non può usare questi addestramenti: valgono solo per il modello indicato."
+                     : "Uso sempre il più recente. Se dopo un addestramento i video ti piacciono meno, tocca \"Torna a quello di prima\".")
             }
         }
         if !importati.isEmpty {
@@ -177,7 +177,7 @@ struct ModelSection: View {
                 }
                 .onChange(of: scelta) { base.riprendi() }     // tornando su Automatico il modello base serve
             } header: { Text("Modelli importati") } footer: {
-                Text("Un modello importato intero sa solo scrivere: non guarda foto e video e non riceve gli aggiornamenti del Mac. In automatico si usa solo finche' manca il modello base.")
+                Text("Un modello importato intero sa solo scrivere: non guarda foto e video e non riceve gli aggiornamenti del Mac. In automatico si usa solo finché manca il modello base.")
             }
         }
     }

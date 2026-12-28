@@ -12,7 +12,7 @@ struct MemoriaCanaleView: View {
         List {
             if let c = store.channel(channelId) {
                 Section {
-                    TextField("Insegna qualcosa: es. \"frasi piu' brevi\"", text: $nuova, axis: .vertical)
+                    TextField("Insegna qualcosa: es. \"frasi più brevi\"", text: $nuova, axis: .vertical)
                     Button("Aggiungi") {
                         let t = nuova
                         nuova = ""

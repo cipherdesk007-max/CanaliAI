@@ -53,7 +53,7 @@ struct ModelImportSection: View {
     private func scan(manual: Bool) {
         let found = ModelImporter.partsInDocuments()
         if found.isEmpty {
-            if manual { ok = false; message = "Nessun file da importare in \(ModelImporter.docsHint). Spostalo li' con l'app File e riprova." }
+            if manual { ok = false; message = "Nessun file da importare in \(ModelImporter.docsHint). Spostalo lì con l'app File e riprova." }
             return
         }
         run { ModelImporter.importParts(found, deleteAfter: true) }
@@ -109,7 +109,7 @@ enum ModelImporter {
         let nomi = Dictionary(urls.map { ($0.lastPathComponent, $0) }, uniquingKeysWith: { a, _ in a })
         if nomi[AdapterStore.pesiFile] != nil || nomi[AdapterStore.configFile] != nil { return importaAdattatore(nomi) }
         if nomi["adapter_model.safetensors"] != nil {
-            return (false, "Questo e' un adattatore nel formato del Mac, non ancora convertito: servono adapter_config.json e adapters.safetensors.")
+            return (false, "Questo è un adattatore nel formato del Mac, non ancora convertito: servono adapter_config.json e adapters.safetensors.")
         }
         return importParts(urls)
     }
@@ -135,7 +135,7 @@ enum ModelImporter {
         let usato = AdapterStore.daUsare()?.chiave == a.chiave
         if usato { UserDefaults.standard.set(a.chiave, forKey: USBLink.chiaveAnnuncio) }   // gia' detto qui
         return (true, usato ? "Adattatore importato: lo uso dalla prossima risposta."
-                : "Adattatore importato, ma ne hai gia' uno piu' recente e resta quello in uso.")
+                : "Adattatore importato, ma ne hai già uno più recente e resta quello in uso.")
     }
 
     static func importParts(_ urls: [URL], deleteAfter: Bool = false) -> (Bool, String) {
@@ -184,7 +184,7 @@ enum ModelImporter {
         case notPart, bad(String)
         var errorDescription: String? {
             switch self {
-            case .notPart: return "non e' un file di YT Manager AI"
+            case .notPart: return "non è un file di YT Manager AI"
             case .bad(let s): return s
             }
         }

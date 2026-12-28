@@ -66,6 +66,8 @@ enum ComandoRegole: Equatable {
         // "pubblica il video sui ricci alle 18" anche; "pubblica i video alle 18" invece e' un modo di lavorare
         if !marcato, !c(#"\b(?:sempre|mai|ogni)\b"#, t), ComandoYouTube.leggi(orig) != nil
             || c(testa + #"(?:pubblica|carica|programma|manda)(?:mi)?\b.{0,20}\b(?:il|lo|un|uno|l'ultimo|gli ultimi|tutti (?:i|gli)|quest\w+|quell\w+)\s(?:\w+ )?(?:video|short)"#, t) { return nil }
+        // "pubblica alle 23": quel video a quell'ora, come "pubblicalo alle 23". Se finisse fra le regole l'ora andrebbe persa
+        if !marcato, !c(#"\b(?:sempre|mai|ogni|tutt[iea]|al giorno|di solito)\b|\b(?:i|gli|dei|degli|miei|nuovi|prossimi) (?:\w+ )?(?:video|shorts?)\b|\be alle \d"#, t), OrdineChiaro.vuoleOnline(orig), OrdineChiaro.momento(orig) != nil || Quando.uscita(orig) != nil { return nil }
         let solo = #"\b(?:(?:in|per|a|di|su|con) (?:questo|quello|quest'ultimo|quel) (?:video|short|copione)?|questo video|questo short|quel video|stavolta|(?:per )?(?:questa|sta) volta|solo (?:per )?(?:adesso|ora|oggi|questo|questa|stavolta|domani)|per (?:adesso|ora|oggi|domani)|(?:nel|per il|il|al) prossimo(?: video| short)?|(?:l'|nell'|all')ultim[oa]|(?:rifallo|rifai|cambialo|toglilo|mettilo|accorcialo|allungalo)|domani|stasera|dopodomani)\b"#
         if c(solo, t) { return nil }
         let video = #"\b(?:fammi|fai|fa'|crea|creami|prepara|preparami|facciamo|genera|realizza|voglio|vorrei|mi serve|scrivi)(?: \w+){0,2}? (?:un|uno|una|il|lo|la|due|tre|quattro|cinque|\d+|altri|qualche)(?: \w+){0,2}? ?(?:video|shorts?|storia|puntata|copione|serie)\b"#

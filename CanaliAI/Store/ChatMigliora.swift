@@ -17,8 +17,10 @@ extension ChatStore {
         if let q = chiestoDiMigliorare, q.messaggio == vista, OrdineMigliora.leggi(testo) == nil {
             chiestoDiMigliorare = nil
             let t = ScriptParser.fold(testo)
-            if t.range(of: #"^(?:no|niente|nulla|lascia (?:stare|perdere|cosi'?)|va bene(?: cosi'?)?|annulla|ok)(?:[ ,]+(?:grazie|va bene|cosi'?))*[ .!]*$"#, options: .regularExpression) != nil { post("Va bene, resta com'e'.", projectId: q.video); return true }
-            if !t.contains("?"), testo.count <= 300, !Self.unComando(testo), let p = store.projects.first(where: { $0.id == q.video }) { await migliora(p, testo, store); return true }
+            if t.range(of: #"^(?:no|niente|nulla|lascia (?:stare|perdere|cosi'?)|va bene(?: cosi'?)?|annulla|ok|grazie(?: mille)?|perfetto|bene|benissimo|ottimo|bell[oa]|bellissimo|ciao|ci penso(?: io| dopo)?|vediamo|poi vediamo)(?:[ ,]+(?:grazie(?: mille)?|va bene|cosi'?|ciao|a dopo))*[ .!]*$"#, options: .regularExpression) != nil { post("Va bene, resta com'e'.", projectId: q.video); return true }
+            // "domani", "alle 18", "piu' tardi": dice quando, non che cosa cambiare
+            let quando = SceltaUscita.leggi(testo, proposta: .init(video: q.video, quando: Date(), perche: ""), ore: []) != nil
+            if !quando, !t.contains("?"), testo.count <= 300, !Self.unComando(testo), let p = store.projects.first(where: { $0.id == q.video }) { await migliora(p, testo, store); return true }
             return false
         }
         guard let o = OrdineMigliora.leggi(testo) else { return false }

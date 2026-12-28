@@ -18,7 +18,7 @@ struct TastiMessaggio: View {
             if inCoda {
                 Label(chat.codaInPausa ? "In coda, ferma: tocca Riprendi" : "In coda: lo faccio appena finisco", systemImage: "clock").font(.caption).foregroundStyle(.secondary)
             } else if tasti.tipo != .scheda, tasti.scelta == "" || tasti.scelta == nil && !tasti.voci.contains(where: { chat.attivo($0, message) }) {
-                Text("Questa domanda e' chiusa.").font(.caption).foregroundStyle(.secondary)
+                Text("Questa domanda è chiusa.").font(.caption).foregroundStyle(.secondary)
             }
         }
         .sheet(isPresented: $apre) {

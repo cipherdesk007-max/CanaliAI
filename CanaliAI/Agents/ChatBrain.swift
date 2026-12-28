@@ -446,6 +446,10 @@ enum ChatBrain {
         // prima di tutto, cosi' le parole del titolo non lo fanno sembrare un altro comando
         if OrdineChiaro.vuoleOnline(text) { return Action(name: "pubblica") }      // chi la esegue distingue "adesso" da "domani alle 18"
         if let a = Storie.azione(text) { return a }
+        // "fai un video sulla copertina termica", "uno short sulle tendenze della moda": quelle parole sono l'argomento
+        if topic != nil, !has("canale"), OrdineChiaro.comincia(text, #"(?:fai|fammi|facciamo|crea|creami|prepara|preparami|genera|generami|voglio|vorrei) (?:un|uno|un altro) (?:bel |nuovo )?(?:video|shorts?)(?: (?:lungo|breve|corto))? (?:su|sul|sullo|sulla|sulle|sui|sugli|sull'|riguardo|di come|che spiega)(?: |\w)"#) {
+            return Action(name: has("lungo", "lunghi", "capitoli", "spiegato bene", "minuti") ? "crea_lungo" : "crea_short", topic: topic)
+        }
         if has("cerca su internet", "cerca online", "cerca sul web", "cercami", "googla", "cerca in rete", "cerca su google") || t.hasPrefix("cerca ") {
             var q = text
             for k in ["cerca su internet", "cerca online", "cerca sul web", "cercami", "googla", "cerca in rete", "cerca su google", "cerca"] {
@@ -458,11 +462,13 @@ enum ChatBrain {
             return Action(name: "calendario", channel: channelName(text))
         }
         if has("orari", "a che ora", "quando pubblic", "che ora") { return Action(name: "orari", channel: channelName(text)) }
-        if has("copertina", "banner") { return Action(name: "copertina", channel: channelName(text)) }
+        // una parola in mezzo a una frase non e' un ordine: "un mio collega dice", "bella la copertina", "sei stato bravo"
+        func dice(_ p: String) -> Bool { t.replacingOccurrences(of: "\u{2019}", with: "'").range(of: p, options: .regularExpression) != nil }
+        if !has("video", "short"), !dice(#"\bnon\b"#), dice(#"\b(?:rifa(?:i|re)?|cambia(?:re|mi)?|crea(?:re|mi)?|fai|fare|fa(?:mmi|rmi)|disegna(?:re|mi)?|mett(?:i|ere|imi)|aggiorna(?:re)?|genera(?:re|mi)?|prepara(?:re|mi)?|sistema(?:re)?|voglio|vorrei) (?:(?:il|la|un|una|una nuova|un nuovo|la nuova|il nuovo|un'altra|un altro) )?(?:copertina|banner)\b|^(?:(?:la |il )?(?:copertina|banner)(?: nuov[ao])?(?: del canale)?)[ .!]*$"#) { return Action(name: "copertina", channel: channelName(text)) }
         if has("descrizione del canale", "aggiorna il canale", "parole chiave", " seo", "sistema il canale", "migliora il canale") {
             return Action(name: "aggiorna_canale", channel: channelName(text))
         }
-        if has("collega", "connetti", "accedi a youtube", "login") && !has("telefono", "pc", "mac", "cavo") {
+        if OrdineChiaro.comincia(text, #"(?:(?:mi|ci|voglio|vorrei|puoi|devo|dobbiamo|possiamo) )*(?:collega(?:re|mi|rmi|lo|rlo|ti)?|connett(?:i|ere|imi|ermi|ilo|iti)|accedi a youtube|login)\b(?!,? (?:di |mi |ha |e |e' |dice|non |che |del |della ))"#) && !has("telefono", "pc", "mac", "cavo") {
             return Action(name: "collega", channel: channelName(text))
         }
         if has("nuovo canale", "crea un canale", "apri un canale", "fai un canale") && !has("canale ai", "canale sull'ai", "canale di intelligenza", "canale intelligenza") {
@@ -480,7 +486,7 @@ enum ChatBrain {
             return Action(name: "nuovo_canale_ai")
         }
         if has("addestra", "allena", "training") { return Action(name: "addestra") }
-        if has("stato", "cosa stai facendo", "a che punto") { return Action(name: "stato") }
+        if dice(#"\b(?:lo )?stato (?:del|dell'|dei|della|delle|degli) ?(?:app\b|video|lavor|canal|short|coda|rendering|autopilota)|^(?:ok,? )?(?:(?:dimmi|mostrami|fammi vedere|com'e'|qual e') )?(?:lo )?stato[ .!?]*$"#) || has("cosa stai facendo", "a che punto") { return Action(name: "stato") }
         return nil
     }
 
@@ -531,7 +537,7 @@ enum ChatBrain {
 /// all'imperativo, in testa alla frase, senza "?", "non", "se", "prima di". "Hai pubblicato qualcosa?" non pubblica niente.
 enum OrdineChiaro {
     private static let inizio = #"^(?:(?:ok|okay|si'?|va bene|perfetto|benissimo|bene|bello|bellissimo|dai|allora|e|poi|ora|adesso|subito|ciao|grazie|per favore|per piacere)[ ,.!:]+)*"#
-    private static let ora = #"(?:alle|per le|verso le|ore)(?: ore)? ?\d{1,2}(?:[.:]\d{2})?\b"#
+    private static let ora = #"(?:(?:alle|per le|verso le|entro le|ore)(?: ore)? ?(?:\d{1,2}|due|tre|quattro|cinque|sei|sette|otto|nove|dieci|undici|dodici|tredici|quattordici|quindici|sedici|diciassette|diciotto|diciannove|venti|ventuno|ventidue|ventitre)(?![a-z])(?:[.:,]\d{2}| e (?:\d{2}|mezz[ao]|un quarto|tre quarti|dieci|venti|trenta|quaranta|cinquanta))?|all'una(?: e mezz[ao])?|(?:a|verso|per|entro) (?:mezzanotte|mezzogiorno)(?: e mezz[ao])?)(?: (?:di|del|della) (?:sera|mattina|mattino|pomeriggio|notte))?\b"#
     private static let giorno = #"(?:(?:il |per |di )?(?:oggi|stasera|stamattina|domattina|dopodomani|domani|(?:luned|marted|mercoled|gioved|venerd)i'?|sabato|domenica|\d{1,2} (?:gennaio|febbraio|marzo|aprile|maggio|giugno|luglio|agosto|settembre|ottobre|novembre|dicembre))(?![a-z])(?: (?:prossim[oa]|mattina|pomeriggio|sera))*)"#
     private static let dubbio = #"\?|\b(?:non|se|quando|prima (?:di|che)|dopo (?:che|aver)|appena|finche|aspetta|invece di|senza|mai|niente|nessun[oa]?)\b"#
     private static let online = #"(?:pubblica(?:lo|la)?|carica(?:lo|la)|carica(?=.* (?:su youtube|online)\b)|carica(?=$| (?:il |lo |l')(?:video|shorts?|ultimo)\b)|(?:metti|manda)l[oa] (?:su youtube|online)|(?:metti|manda) online)\b"#
@@ -547,7 +553,7 @@ enum OrdineChiaro {
     static func domanda(_ s: String) -> Bool { comincia(s, #"(?:hai|avete|abbiamo|ho|come|quant[ieoa]|perche|quando|cosa|che|chi|dove|qual|quale|quali|si puo|e' possibile|secondo te)\b"#) }
 
     /// Parole che rimandano, negano o mettono una condizione, ovunque siano nella frase: con una di queste non si carica subito.
-    private static let freni = #"\b(?:non|no|aspett\w*|attend\w*|prima|quando|dopo|finche|appena|se|mai|evita|dopodomani|domani|domattina|stasera|stanotte|lunedi|martedi|mercoledi|giovedi|venerdi|sabato|domenica|piu'? tardi|poi|ancora|forse|alle \d+|(?:tra|fra) (?:un|una|poco|qualche|\d+)|ferm[oa]|annulla)\b"#
+    private static let freni = #"\b(?:non|no|aspett\w*|attend\w*|prima|quando|dopo|finche|appena|se|mai|evita|dopodomani|domani|domattina|stasera|stanotte|lunedi|martedi|mercoledi|giovedi|venerdi|sabato|domenica|piu'? tardi|poi|ancora|forse|alle \w+|all'una|mezzanotte|mezzogiorno|quest[ao] (?:sera|notte|mattina|pomeriggio)|(?:tra|fra) (?:un|una|poco|qualche|\d+)|ferm[oa]|annulla)\b"#
     private static let altrove = #"\b(?:facebook|instagram|tiktok|twitter|linkedin|telegram|whatsapp|blog|sito|articolo|post|commento|foto)\b"#
     /// Dopo il verbo: niente, oppure qualcosa che indica un video ("la pubblica amministrazione" non lo e').
     private static let unVideo = #"(?=$|[ ]?[.,;:!…\n()]|\s+(?:l'|il |lo |la |i |gli |le |quest|quell|tutt|su |sul |online|on line|youtube|video|short|ultim|ora|adesso|subito|pure|anche|per favore|per piacere|grazie|\d))"#
@@ -564,6 +570,16 @@ enum OrdineChiaro {
         return c(testa + #"(?:"# + unVideo + #"|(?= (?:\#(giorno)|\#(ora)|tra |fra |la prossima |settimana |piu'? tardi|in serata|dopo )))"#, t) && !c(dubbio, t) && !c(altrove, t)
             && !c(testa + #" (?:un|uno|una|un altro|\d+|due|tre|quattro|cinque) "#, t)                       // "pubblica un video su Naruto": prima va fatto
             && !c(#"(?:,| e| poi) (?:poi )?(?:fai|fammi|facciamo|crea|prepara|genera)\b"#, t)
+    }
+    /// Il giorno e l'ora scritti in un ordine ("alle 8 di sera", "domani alle undici e mezza"), da leggere con SceltaUscita. nil = non dice un'ora.
+    static func momento(_ s: String) -> String? {
+        let t = piega(s)
+        guard let o = t.range(of: "\\b" + ora, options: .regularExpression) else { return nil }
+        return [t.range(of: "\\b" + giorno, options: .regularExpression).map { String(t[$0]) }, String(t[o])].compactMap { $0 }.joined(separator: " ")
+    }
+    /// Un si' detto con altre parole sotto l'anteprima di un video: "ok pubblica", "bello, pubblicalo", "vai". Tutta la frase, niente di piu'.
+    static func conferma(_ s: String) -> Bool {
+        c(#"^(?:(?:si'?|ok|okay|dai|va bene|bene|benissimo|perfetto|ottimo|bello|bellissimo|mi piace|allora|certo)[ ,.!]+)*(?:(?:(?:pubblica|carica)(?:lo)?|(?:metti|manda)lo(?= (?:su youtube|online)))(?: (?:pure|adesso|ora|subito|cosi'?|questo|il video|questo video|su youtube|online))*|(?:vai|dai|fallo|procedi)(?: (?:pure|adesso|ora|subito|cosi'?))*)(?:,? (?:grazie|per favore|per piacere))?[ .!]*$"#, piega(s))
     }
     /// true = accendi, false = spegni, nil = non l'ha ordinato.
     static func autopilota(_ s: String) -> Bool? {

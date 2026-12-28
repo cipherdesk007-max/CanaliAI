@@ -239,7 +239,7 @@ enum ContentMix: String, Codable, CaseIterable, Identifiable {
     var id: String { rawValue }
     var label: String {
         switch self {
-        case .shorts: "Solo Shorts (30-45 s, verticali)"
+        case .shorts: "Solo Shorts (60-95 s, verticali)"
         case .long: "Solo video lunghi (4-6 min, a capitoli)"
         case .both: "Shorts + video lunghi (1 lungo ogni 3)"
         }

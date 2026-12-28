@@ -301,7 +301,7 @@ extension ChatStore {
         guard let m = g.modifiche.first(where: { $0.canale == canale }) else { return false }
         var img = immagine
         if case .copertina(let f) = m.cosa { img = f }
-        chiedi(m.testo + "\nCosta \(m.costo) unita' di quota.\n" + Gestione.domanda, .modifica(m.id), image: img)
+        chiedi(m.testo + "\nCosta \(m.costo) punti dei \(Quota.massimo) al giorno che YouTube concede.\n" + Gestione.domanda, .modifica(m.id), image: img)
         return true
     }
 
@@ -334,7 +334,13 @@ extension ChatStore {
                 let vuoto = g.domande.video.isEmpty && c.map { $0.decide == .insieme && Piano.proposte($0).isEmpty && Piano.prossima($0) == nil } ?? false
                 post(t + (vuoto ? "\nQuando vuoi altre idee scrivi \"dammi 3 idee\"." : ""), projectId: id)
                 if vuoto { tasti(.comando(.init("Dammi 3 idee", "dammi 3 idee")), su: messages.last?.id) }
-            } else { store.tieni(id); post("Resta pronto, non lo pubblico. Dimmi cosa cambiare, oppure aprilo nella scheda Video.") }
+            } else {
+                store.tieni(id)
+                // solo gli Short spiegati si cambiano a parole: li' la prossima frase e' la correzione (ChatMigliora.swift)
+                let giro = store.projects.first { $0.id == id }?.giro == true
+                post(giro ? "Resta pronto, non lo pubblico. Dimmi cosa cambiare, oppure aprilo nella scheda Video." : "Resta pronto, non lo pubblico. Per cambiarlo aprilo nella scheda Video.", projectId: giro ? id : nil)
+                if giro, let m = ultimoDetto(conversazioneOra) { chiestoDiMigliorare = (id, m) }
+            }
         case .tuttoLui(let id):
             guard let c = store.channel(id) else { return false }
             if si { store.scegliChiDecide(id, .lui); post("Da ora su \(c.title) faccio tutto io, con tutti i controlli. Quando vuoi dimmi \"decidiamo insieme\".") } else { post("Va bene, resta com'era.") }
@@ -479,7 +485,7 @@ extension ChatStore {
                 var n = v.testi; n.titolo = t
                 guard let m = store.preparaVideo(c, v, n) else { post("Il titolo e' gia' questo."); return }
                 g.metti(m)
-                chiedi(m.testo + "\nCosta \(m.costo) unita' di quota.\n" + Gestione.domanda, .modifica(m.id))
+                chiedi(m.testo + "\nCosta \(m.costo) punti dei \(Quota.massimo) al giorno che YouTube concede.\n" + Gestione.domanda, .modifica(m.id))
             } catch { post("Non riesco a leggere il video: \(error.localizedDescription)") }
         case .si, .no, .questa, .quanti: break
         }

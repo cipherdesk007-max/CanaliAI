@@ -13,7 +13,7 @@ struct SpazioView: View {
     private var toglibili: [VoceSpazio] { pulizia.voci.filter { $0.classe != .necessario } }
     private var scelti: [VoceSpazio] { toglibili.filter { scelte.contains($0.percorso) } }
     private var notaPersi: String {
-        guard let p = persi.problema else { return "Dopo l'ultima pulizia qualcosa e' cambiato. Rimettendo la copia, quello che c'e' adesso resta anche in \(Cartella.inFile)." }
+        guard let p = persi.problema else { return "Dopo l'ultima pulizia qualcosa è cambiato. Rimettendo la copia, quello che c'è adesso resta anche in \(Cartella.inFile)." }
         let copia = persi.rimedio == nil ? "Non ho una copia da rimettere." : "Rimettendo la copia, quello che c'e' adesso resta anche in \(Cartella.inFile)."
         return "Problema trovato: \(p). \(copia)"
     }
@@ -32,7 +32,7 @@ struct SpazioView: View {
             Section {
                 if pulizia.voci.isEmpty && pulizia.conto { ProgressView("Conto lo spazio…") } else {
                     LabeledContent("YT Manager AI occupa", value: peso(pulizia.voci))
-                    LabeledContent("Si puo' togliere", value: peso(toglibili))
+                    LabeledContent("Si può togliere", value: peso(toglibili))
                 }
                 if let e = pulizia.esito { Text(e).font(.caption).foregroundStyle(.secondary) }
             }
@@ -42,7 +42,7 @@ struct SpazioView: View {
                     if pulizia.pulendo { ProgressView("Pulisco…") } else { Text("Pulisci tutto, tieni solo Google e canali") }
                 }
                 .disabled(pulizia.pulendo || persi.problema != nil)
-            } footer: { Text("Toglie chat vecchie, video gia' pubblicati, copie, cache e modelli che non si usano piu'.") }
+            } footer: { Text("Toglie chat vecchie, video già pubblicati, copie, cache e modelli che non si usano più.") }
             ForEach(VoceSpazio.Gruppo.allCases, id: \.self) { g in
                 let v = toglibili.filter { $0.gruppo == g }
                 if !v.isEmpty { Section { ForEach(v) { riga($0) } } header: { Text("Da scegliere: \(Self.nome(g))") } }
@@ -86,7 +86,7 @@ struct SpazioView: View {
         .confirmationDialog("Pulire tutto?", isPresented: Binding(get: { tutto != nil }, set: { if !$0 { tutto = nil } }), titleVisibility: .visible, presenting: tutto) { _ in
             Button("Pulisci tutto", role: .destructive) { pulizia.pulisciTutto(store) }
             Button("Annulla", role: .cancel) {}
-        } message: { Text($0 + " Non si puo' tornare indietro.") }
+        } message: { Text($0 + " Non si può tornare indietro.") }
         .confirmationDialog("Rimettere la copia di riserva?", isPresented: $chiedo, titleVisibility: .visible) {
             Button("Rimetti") { pulizia.scegli(rimetti: true); persi = Aggiornamento.persi }
             Button("Annulla", role: .cancel) {}
@@ -99,7 +99,7 @@ struct SpazioView: View {
             }
             Button("Annulla", role: .cancel) {}
         } message: {
-            Text(scelti.prefix(6).map(\.nome).joined(separator: ", ") + (scelti.count > 6 ? " e altre \(scelti.count - 6) cose" : "") + ". Non si puo' tornare indietro.")
+            Text(scelti.prefix(6).map(\.nome).joined(separator: ", ") + (scelti.count > 6 ? " e altre \(scelti.count - 6) cose" : "") + ". Non si può tornare indietro.")
         }
     }
 

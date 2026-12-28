@@ -13,10 +13,10 @@ struct MiglioraSection: View {
         Section {
             Button { rifai() } label: { Label("Rifallo meglio", systemImage: "wand.and.stars") }
             if let e = esito {
-                Text(e.testo + (e.cambiato ? (e.video == projectId ? "\nGuarda le figure, poi tocca Fallo." : "\nLa copia e' nell'elenco dei video.") : "")).font(.footnote)
+                Text(e.testo + (e.cambiato ? (e.video == projectId ? "\nGuarda le figure, poi tocca Fallo." : "\nLa copia è nell'elenco dei video.") : "")).font(.footnote)
                 if e.chiede {
                     TextField("Che cosa non ti piace?", text: $cosa, axis: .vertical).lineLimit(1...4)
-                    Button("Rifallo cosi'") { rifai() }.disabled(cosa.trimmingCharacters(in: .whitespacesAndNewlines).count < 4)
+                    Button("Rifallo così") { rifai() }.disabled(cosa.trimmingCharacters(in: .whitespacesAndNewlines).count < 4)
                 }
             }
             if store.haPrima(projectId) {

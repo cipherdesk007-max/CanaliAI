@@ -67,7 +67,7 @@ struct RegoleView: View {
                 case .serie(let r): s.cambia { $0.cambiaSerie(r, canale: k, nome: nome, testo: t, attiva: true) }
                 }
             }
-            Button("Lascia com'e'", role: .cancel) {}
+            Button("Lascia com'è", role: .cancel) {}
         }
         .alert("Annullato", isPresented: Binding(get: { annullata != nil }, set: { if !$0 { annullata = nil } }), presenting: annullata) { _ in Button("Va bene") {} } message: { Text($0) }
     }

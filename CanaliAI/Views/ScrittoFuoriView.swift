@@ -50,7 +50,7 @@ struct ScrittoFuoriView: View {
                     }
                 } label: { Label("Fai lo Short con questo testo", systemImage: "wand.and.stars") }
                 .disabled(store.working || testo.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-            } header: { Text("3. Il video") } footer: { Text("Leggilo prima: queste parole vanno nel video cosi' come sono e l'app non ne controlla i fatti.") }
+            } header: { Text("3. Il video") } footer: { Text("Leggilo prima: queste parole vanno nel video così come sono e l'app non ne controlla i fatti.") }
         }
         .navigationTitle("Fallo scrivere a Claude")
         .navigationBarTitleDisplayMode(.inline)

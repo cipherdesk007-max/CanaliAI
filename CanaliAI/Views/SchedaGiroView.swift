@@ -40,7 +40,7 @@ struct MontaggioView: View {
                 striscia(s)
                 if let (n, f, m) = scena(s) { dettaglio(s, n, f, m) }
             } else {
-                Text("Il copione di questo video non c'e' piu': crealo di nuovo.").foregroundStyle(.secondary)
+                Text("Il copione di questo video non c'è più: crealo di nuovo.").foregroundStyle(.secondary)
             }
         }
         .padding(.vertical, 6)
@@ -133,7 +133,7 @@ struct MontaggioView: View {
                 HStack(alignment: .firstTextBaseline) {
                     Label("Da controllare: \(d)", systemImage: "questionmark.circle").font(.footnote).foregroundStyle(.orange)
                     Spacer(minLength: 8)
-                    Button("E' giusta") { store.confermaFrase(projectId, f.id); dopo() }.font(.footnote).buttonStyle(.bordered).disabled(store.working)
+                    Button("È giusta") { store.confermaFrase(projectId, f.id); dopo() }.font(.footnote).buttonStyle(.bordered).disabled(store.working)
                 }
             }
             if let d = figure.difetti.first(where: { $0.dove == m.id }) { Label(d.messaggio, systemImage: "exclamationmark.triangle").font(.footnote).foregroundStyle(.orange) }
@@ -205,7 +205,7 @@ struct ControlliGiro: View {
                 if l.forzata == true { avviso("Nelle fonti non ho trovato conferma di questa domanda: hai scelto tu di andare avanti. Il pilota automatico non pubblica questo video.", "hand.raised") }
                 if let d = Fiducia.delicata(l.domanda) { avviso("Parla di \(d): leggilo tu prima di pubblicarlo. Il pilota automatico non pubblica questo video.", "hand.raised") }
                 if let n = l.dubbi?.count, n > 0 { avviso("Frasi da controllare: \(n). Sono quelle col segno arancione nella striscia.", "questionmark.circle") }
-                if let k = l.immaginiSemplici, !k.isEmpty { avviso("\(k.count) frasi hanno un'immagine semplice: non so ancora far vedere bene questa cosa mentre succede. Il perche' e' nei dettagli della scena. Puoi cambiarle o andare avanti cosi'. Il pilota automatico non pubblica questo video.", "photo.badge.exclamationmark") }
+                if let k = l.immaginiSemplici, !k.isEmpty { avviso("\(k.count) frasi hanno un'immagine semplice: non so ancora far vedere bene questa cosa mentre succede. Il perché è nei dettagli della scena. Puoi cambiarle o andare avanti così. Il pilota automatico non pubblica questo video.", "photo.badge.exclamationmark") }
                 ForEach(l.creatiUsati, id: \.chiave) { c in CreatoRiga(projectId: projectId, creato: c, visto: l.creatiVisti == true, guardato: l.creatiGuardati?[c.chiave]) }
                 ForEach(l.oggettiFatti, id: \.nome) { o in OggettoRiga(projectId: projectId, oggetto: o) }
                 if store.schedaPronta(projectId) {
@@ -262,11 +262,11 @@ struct CreatoRiga: View {
         VStack(alignment: .leading, spacing: 8) {
             if creato.via == .disegno {
                 Label("Disegno fatto apposta nel laboratorio", systemImage: "hammer").font(.subheadline)
-                Text(visto ? "Hai detto che va bene." : "Lo mostro anche in chat: li' puoi tenerlo per i prossimi video o rimettere la figura di prima. Finche' non dici che va bene, il pilota automatico non pubblica questo video.").font(.footnote).foregroundStyle(.secondary)
+                Text(visto ? "Hai detto che va bene." : "Lo mostro anche in chat: lì puoi tenerlo per i prossimi video o rimettere la figura di prima. Finché non dici che va bene, il pilota automatico non pubblica questo video.").font(.footnote).foregroundStyle(.secondary)
                 if !visto { Button("Va bene") { store.approvaCreati(projectId) }.buttonStyle(.borderedProminent).font(.footnote) }
             } else if creato.via == .schema {
                 Label("Schema: blocchi coi nomi delle tue frasi", systemImage: "square.stack.3d.up").font(.subheadline)
-                Text(visto ? "Hai detto che va bene." : "Dove non ho una figura vera che faccia vedere quello che dice la frase, lo dice uno schema. Guarda le figure: ognuna dice quello che dice la sua frase? Finche' non dici che va bene, il pilota automatico non pubblica questo video.").font(.footnote).foregroundStyle(.secondary)
+                Text(visto ? "Hai detto che va bene." : "Dove non ho una figura vera che faccia vedere quello che dice la frase, lo dice uno schema. Guarda le figure: ognuna dice quello che dice la sua frase? Finché non dici che va bene, il pilota automatico non pubblica questo video.").font(.footnote).foregroundStyle(.secondary)
                 if !visto { Button("Va bene") { store.approvaCreati(projectId) }.buttonStyle(.borderedProminent).font(.footnote) }
             } else {
                 soggetto
@@ -282,7 +282,7 @@ struct CreatoRiga: View {
 
     @ViewBuilder private var soggetto: some View {
         Label("\(creato.nome.prefix(1).uppercased() + creato.nome.dropFirst()): \(creato.via == .macchie && creato.generata ? "oggetto 3D inventato dall'AI, visto da ogni lato" : creato.generata ? "figura disegnata dall'AI" : "creato apposta " + creato.comeFatto)", systemImage: "wand.and.stars").font(.subheadline)
-        Text(visto ? "L'hai approvato: e' nella tua libreria, la prossima volta e' pronto." : "Non era fra i soggetti pronti. Guarda le figure: si riconosce? Finche' non dici che va bene, il pilota automatico non pubblica questo video.").font(.footnote).foregroundStyle(.secondary)
+        Text(visto ? "L'hai approvato: è nella tua libreria, la prossima volta è pronto." : "Non era fra i soggetti pronti. Guarda le figure: si riconosce? Finché non dici che va bene, il pilota automatico non pubblica questo video.").font(.footnote).foregroundStyle(.secondary)
         if let g = guardato, !visto { Text("L'AI, guardando la figura, ci vede: \(g.dropFirst(4))").font(.caption).foregroundStyle(g.hasPrefix("si") ? Color.secondary : Color.orange) }
         if creato.foto?.marchio == true, !visto { Text("Nella foto sembra esserci una marca o una scritta: guardala, e se non la vuoi scegli un'altra foto.").font(.caption).foregroundStyle(.orange) }
         if let c = creato.foto?.credito ?? creato.macchie?.credito, let u = URL(string: c.pagina) { Link("Foto di \(c.autore), \(c.licenza)", destination: u).font(.caption) }
@@ -306,7 +306,7 @@ struct OggettoRiga: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Label("\(oggetto.nome.prefix(1).uppercased() + oggetto.nome.dropFirst()): \(oggetto.simile != nil ? "ho usato un oggetto che avevo gia'" : oggetto.foto != nil ? "da una foto libera" : "da un modello 3D libero")", systemImage: "cube").font(.footnote)
+            Label("\(oggetto.nome.prefix(1).uppercased() + oggetto.nome.dropFirst()): \(oggetto.simile != nil ? "ho usato un oggetto che avevo già" : oggetto.foto != nil ? "da una foto libera" : "da un modello 3D libero")", systemImage: "cube").font(.footnote)
             if let c = oggetto.modello?.credito ?? oggetto.foto?.credito, let u = URL(string: c.pagina) { Link("\(oggetto.modello != nil ? "Modello" : "Foto") di \(c.autore), \(c.licenza)", destination: u).font(.caption) }
             HStack {
                 Button("Rifallo") { Task { await store.rifaiOggetto(projectId, oggetto.nome) } }
@@ -364,7 +364,7 @@ struct CambiaFraseView: View {
         NavigationStack {
             Form {
                 TextField("Frase", text: $testo, axis: .vertical).lineLimit(2...5)
-                Text(store.cartellaGiro(projectId)?.lavoro?.tuo == true ? "Il testo e' tuo: anche i numeri valgono come li scrivi. Al massimo 20 parole, 14 nella prima frase." : "I numeri devono essere quelli delle fonti. Una frase scritta da te resta \"da controllare\" finche' non la confermi.").font(.footnote).foregroundStyle(.secondary)
+                Text(store.cartellaGiro(projectId)?.lavoro?.tuo == true ? "Il testo è tuo: anche i numeri valgono come li scrivi. Al massimo 20 parole, 14 nella prima frase." : "I numeri devono essere quelli delle fonti. Una frase scritta da te resta \"da controllare\" finché non la confermi.").font(.footnote).foregroundStyle(.secondary)
                 Button("Salva") { let t = testo; chiudi(); Task { await store.cambiaFrase(projectId, frase, t) } }.disabled(store.working)
             }
             .navigationTitle("Cambia la frase").navigationBarTitleDisplayMode(.inline)

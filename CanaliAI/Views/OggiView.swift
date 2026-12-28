@@ -13,7 +13,7 @@ struct OggiView: View {
                 if !store.libero {
                     HStack { ProgressView(); Text(store.busy ?? "Autopilota in corso") }
                     if store.autopilotRunning { Button("Ferma", role: .destructive) { store.stopAutopilot() } }
-                } else { Text(store.autopilotRiposa ? "Niente: il prossimo giro dell'autopilota parte da solo." : "Niente, e' libera.").foregroundStyle(.secondary) }
+                } else { Text(store.autopilotRiposa ? "Niente: il prossimo giro dell'autopilota parte da solo." : "Niente, è libera.").foregroundStyle(.secondary) }
             }
             InsiemeRiquadro()
             Section(aspetta.isEmpty ? "Aspetta te" : "Aspetta te (\(aspetta.count))") {
@@ -31,7 +31,7 @@ struct OggiView: View {
                         }
                     }
                 }
-            } header: { Text("Esce") } footer: { Text("Programmato = e' gia' su YouTube con l'orario. Previsto = idea approvata, il video e' ancora da fare.") }
+            } header: { Text("Esce") } footer: { Text("Programmato = è già su YouTube con l'orario. Previsto = idea approvata, il video è ancora da fare.") }
             if !store.channels.isEmpty {
                 Section("I tuoi canali") { ForEach(store.channels) { c in DisclosureGroup(c.title) { GestioneRighe(id: c.id) } } }
             }
@@ -79,7 +79,7 @@ private struct VoceOggiRow: View {
         guard let p = store.projects.first(where: { $0.id == id }) else { return }
         let ok = store.daRiprovare(p)
         if let q = store.quotaBlockedUntil, q > Date() {
-            store.errorMessage = "La quota di YouTube di oggi e' finita: " + (ok ? "lo carico appena si azzera, con l'app aperta." : "si azzera alle \(AppStore.hourFormatter.string(from: q)), riprova dopo."); return
+            store.errorMessage = "La quota di YouTube di oggi è finita: " + (ok ? "lo carico appena si azzera, con l'app aperta." : "si azzera alle \(AppStore.hourFormatter.string(from: q)), riprova dopo."); return
         }
         // senza un tuo ok gia' dato si passa da `carica`, che richiede a Regia: qui non si approva niente
         Task {
@@ -132,7 +132,7 @@ struct ChiDecideRows: View {
             }
             .foregroundStyle(.primary)
             .confirmationDialog("Fa tutto lui?", isPresented: Binding(get: { conferma && d == .lui }, set: { conferma = $0 }), titleVisibility: .visible) {
-            Button("Si', pubblica anche senza chiedermi") { store.scegliChiDecide(id, .lui) }
+            Button("Sì, pubblica anche senza chiedermi") { store.scegliChiDecide(id, .lui) }
             Button("Annulla", role: .cancel) {}
         } message: { Text(ChiDecide.lui.spiega) }
         }
@@ -159,7 +159,7 @@ private struct PrimaScelta: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section { Text("Novita': per ogni canale scegli chi decide i video. Se non scegli, resta tutto come prima.") }
+                Section { Text("Novità: per ogni canale scegli chi decide i video. Se non scegli, resta tutto come prima.") }
                 ForEach(store.channels) { c in Section(c.title) { ChiDecideRows(id: c.id) } }
             }
             .navigationTitle("Chi decide?")
@@ -207,7 +207,7 @@ struct AnteprimaPubblica: View {
                     Section("Copertina") {
                         if let f = v.thumbnailFile, let i = UIImage(contentsOfFile: store.videosDir.appendingPathComponent(f).path) {
                             Image(uiImage: i).resizable().scaledToFit().frame(maxHeight: 260).clipShape(RoundedRectangle(cornerRadius: 10)).frame(maxWidth: .infinity)
-                        } else { Text("Nessuna copertina: YouTube ne prendera' una dal video.").foregroundStyle(.secondary) }
+                        } else { Text("Nessuna copertina: YouTube ne prenderà una dal video.").foregroundStyle(.secondary) }
                     }
                     Section {
                         TextField("Titolo", text: campo(\.youtubeTitle), axis: .vertical)
@@ -285,6 +285,6 @@ struct ModificaRows: View {
                 Label(g.lavoro == m.titolo ? "Un attimo…" : "Conferma", systemImage: "checkmark.circle.fill")
             }.disabled(g.lavoro != nil)
             Button("Lascia perdere", role: .destructive) { g.togli(m.id); fatto() }
-        } header: { Text(m.titolo) } footer: { Text(esito ?? "Si vede in pubblico solo dopo la conferma. Costa \(m.costo) unita' di quota.") }
+        } header: { Text(m.titolo) } footer: { Text(esito ?? "Si vede in pubblico solo dopo la conferma. Costa \(m.costo) punti dei \(Quota.massimo) al giorno che YouTube concede.") }
     }
 }

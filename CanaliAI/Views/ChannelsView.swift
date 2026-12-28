@@ -146,7 +146,7 @@ struct ChannelSettingsView: View {
                 }
                 ChannelLookRows(c: $c)
                 Toggle("Musica di sottofondo generata", isOn: $c.music)
-                Picker("Visibilita'", selection: $c.privacy) { ForEach(Privacy.allCases) { Text($0.label).tag($0) } }
+                Picker("Visibilità", selection: $c.privacy) { ForEach(Privacy.allCases) { Text($0.label).tag($0) } }
             } header: { Text("Stile video") } footer: {
                 Text("Aspetto automatico: lo decide l'argomento e non si ripete negli ultimi video. Lo puoi cambiare anche nel singolo video, nell'editor. Video lunghi: 4-6 minuti in 16:9, spiegati a capitoli (con i capitoli di YouTube nella descrizione). Gli Shorts sono sempre 9:16 quando il canale fa entrambi.")
             }
@@ -173,7 +173,7 @@ struct ChannelSettingsView: View {
                 NavigationLink {
                     ScrittoFuoriView(canale: c, fatto: { openProject = $0 }, argomento: topic)
                 } label: { Label("Fallo scrivere a Claude (col tuo account)", systemImage: "text.bubble") }
-                DisclosureGroup("Ho gia' il mio testo") {
+                DisclosureGroup("Ho già il mio testo") {
                     TextField("Incolla qui il testo: lo leggo parola per parola", text: $testoMio, axis: .vertical).lineLimit(3...10)
                     Button {
                         saveSettings()
@@ -289,7 +289,7 @@ struct OrariSection: View {
                 if let s = ScheduleStudy.scelte(c) { Text(s).font(.caption).foregroundStyle(.secondary) }
             }
         } header: { Text("Orari di uscita") } footer: {
-            Text((c.orariUscita?.isEmpty == true ? "Nessuna ora scelta: uso le migliori.\n" : "") + ScheduleStudy.report(miei) + "\nVale per i video nuovi, non per quelli gia' programmati.")
+            Text((c.orariUscita?.isEmpty == true ? "Nessuna ora scelta: uso le migliori.\n" : "") + ScheduleStudy.report(miei) + "\nVale per i video nuovi, non per quelli già programmati.")
         }
     }
     private func tocca(_ h: Int) {

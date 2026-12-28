@@ -27,7 +27,7 @@ struct PianoView: View {
                     ForEach(p) { i in
                         riga(i, date[i.id])
                         HStack {
-                            Button { scegli(i, true) } label: { Label("Si'", systemImage: "checkmark") }.tint(.green)
+                            Button { scegli(i, true) } label: { Label("Sì", systemImage: "checkmark") }.tint(.green)
                             Button { scegli(i, false) } label: { Label("No", systemImage: "xmark") }.tint(.red)
                             Button { aperta = i } label: { Label("Cambia", systemImage: "pencil") }
                         }.buttonStyle(.bordered).font(.footnote)
@@ -61,7 +61,7 @@ struct PianoView: View {
         VStack(alignment: .leading, spacing: 2) {
             Text(i.testo)
             Text([i.lungo ? "video lungo" : "Short", (d ?? (i.stato == .fatta ? i.quando : nil)).map { ChannelFolder.dateFormat.string(from: $0) }, i.serie, i.tua ? "tua" : nil].compactMap { $0 }.joined(separator: " · ")).font(.caption).foregroundStyle(.secondary)
-            if i.stato == .proposta { Text("Perche': \(i.motivo)").font(.caption) }
+            if i.stato == .proposta { Text("Perché: \(i.motivo)").font(.caption) }
             if let r = i.indicazioni, !r.vuote { Text(r.aParole).font(.caption).foregroundStyle(.tint) }
             if let n = i.nota { Text(n).font(.caption).foregroundStyle(.orange) }
         }
@@ -78,11 +78,11 @@ struct PianoView: View {
         i.tua = true; i.indicazioni = ind.vuote ? nil : ind
         store.modificaPiano(id) { Piano.salva(&$0, ($0.piano ?? []) + [i]) }
         nuova = ""
-        esito = (ind.nonCapite.map { "Non ho capito \($0.joined(separator: ", ")): il resto e' nel piano. " } ?? "Aggiunto. ") + "Parte col prossimo giro, o con \"Fai il prossimo adesso\"."
+        esito = (ind.nonCapite.map { "Non ho capito \($0.joined(separator: ", ")): il resto è nel piano. " } ?? "Aggiunto. ") + "Parte col prossimo giro, o con \"Fai il prossimo adesso\"."
     }
     private func cerca() {
         cerco = true
-        Task { let t = await store.proponi(id); cerco = false; esito = (store.channel(id).map(Piano.proposte) ?? []).isEmpty ? t : "Ecco le idee, con il perche'." }
+        Task { let t = await store.proponi(id); cerco = false; esito = (store.channel(id).map(Piano.proposte) ?? []).isEmpty ? t : "Ecco le idee, con il perché." }
     }
     private func sposta(_ a: [IdeaPiano], _ da: IndexSet, _ a2: Int) {
         guard let k = da.first else { return }

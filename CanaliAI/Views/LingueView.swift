@@ -39,10 +39,10 @@ struct LingueSection: View {
 
     private func scelte(_ c: Channel) -> String {
         let l = Traduttore.richieste(c)
-        return l.isEmpty ? "Nessuna lingua in piu'" : l.map(\.nome).joined(separator: ", ")
+        return l.isEmpty ? "Nessuna lingua in più" : l.map(\.nome).joined(separator: ", ")
     }
     private func nota(_ c: Channel) -> String {
-        var s = "Traduce l'AI sul telefono e l'app controlla numeri, nomi e lingua: se qualcosa non torna, quella lingua non va online. Titolo e descrizione non chiedono altri permessi; per i sottotitoli Google chiede un permesso in piu'."
+        var s = "Traduce l'AI sul telefono e l'app controlla numeri, nomi e lingua: se qualcosa non torna, quella lingua non va online. Titolo e descrizione non chiedono altri permessi; per i sottotitoli Google chiede un permesso in più."
         let n = Traduttore.richieste(c).count + 1
         if c.sottotitoliSuYouTube == true { s += " Quota di YouTube: circa \(n * 400) unita' a video per \(n) sottotitoli, su 10.000 al giorno." }
         if c.audioDoppiato == true { s += " L'audio doppiato lo trovi in \(Cartella.inFile) > Canali > \(ChannelFolder.name(c)) > lingue, con le istruzioni: YouTube lo accetta solo a mano, da YouTube Studio sul computer." }

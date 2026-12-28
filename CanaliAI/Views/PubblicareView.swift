@@ -118,7 +118,7 @@ struct TendenzeSection: View {
     var body: some View {
         Section {
             DisclosureGroup("Cosa va forte adesso") {
-                if righe.isEmpty { Text("Ancora niente: lo studio parte da solo quando il canale e' collegato e prepari un video.").font(.footnote).foregroundStyle(.secondary) }
+                if righe.isEmpty { Text("Ancora niente: lo studio parte da solo quando il canale è collegato e prepari un video.").font(.footnote).foregroundStyle(.secondary) }
                 ForEach(righe, id: \.self) { Text($0).font(.footnote) }
             }
         }

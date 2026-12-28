@@ -69,14 +69,14 @@ enum SceltaUscita {
         func c(_ p: String) -> Bool { t.range(of: p, options: .regularExpression) != nil }
         // un'altra richiesta, non una risposta
         if c(#" (?:fai|fammi|crea|creami|cancella|elimina|rifai|cambia|modifica|perche|come|cosa|quanto|quale|ieri) "#) && !c(#" (?:cambia|altro) (?:ora|orario|giorno|data) "#) { return nil }
-        if c(#" non (?:lo )?(?:pubblic\w+|caric\w+|programm\w+|metter\w+) "#) || c(#"^ (?:(?:ok|no|va bene|per ora|per adesso) )*(?:lo tengo|tienilo|tienimelo|lascialo|lascia stare|lascia perdere|non ora|non adesso|dopo|piu tardi|ci penso|decido (?:io|dopo)|aspetta|no|no grazie|niente)(?: (?:li|qui|cosi|per ora|per adesso|io|dopo|grazie|pubblico io))* $"#) { return .tieni }
+        if c(#" non (?:lo )?(?:pubblic\w+|caric\w+|programm\w+|metter\w+) "#) || c(#"^ (?:(?:ok|no|va bene|per ora|per adesso) )*(?:lo tengo|tienilo|tienimelo|lascialo|lascia stare|lascia perdere|non ora|non adesso|dopo|piu'? tardi|ci penso|decido (?:io|dopo)|aspetta|no|no grazie|niente)(?: (?:li|qui|cosi|per ora|per adesso|io|dopo|grazie|pubblico io))* $"#) { return .tieni }
         if c(#"^ (?:(?:ok|no|si) )*(?:adesso|ora|subito) no(?: grazie)? $"#) { return .tieni }
         if c(#"^ (?:(?:un )?(?:altro|un'altra|altra|diverso|cambia) (?:orario|ora|giorno|data|momento)|scelgo io(?: l'ora| quando)?|altro orario) $"#) { return .altro }
         let (ora, minuto, ambigua) = orario(t), g = giorno(t, adesso, cal), parte = fascia(t)
         let fra = gruppi(#" (?:tra|fra) (un|una|mezz'?|\d{1,3}) ?(or[ae]|minuti|giorn[oi]|settiman[ae])(?: e (mezz[ao]|un quarto|tre quarti|\d{1,2})(?: minuti)?)? "#, t)
         if g == nil, ora == nil, parte == nil, fra == nil {
             if c(#"^ (?:(?:si|ok|dai|va bene|perfetto) )*(?:pubblica(?:lo)?|carica(?:lo)?|metti(?:lo)? online|mandalo|fallo uscire|esce)(?: (?:adesso|ora|subito|pure|online|cosi))* $"#) || c(#"^ (?:(?:si|ok) )*(?:adesso|ora|subito)(?: (?:grazie|dai))? $"#) { return .adesso }
-            if c(#"^ (?:(?:si|ok|okay|dai|va bene|perfetto|certo) )+(?:cosi |grazie |confermo |procedi |all'ora che dici )?$"#) || c(#"^ (?:(?:si|ok|va bene) )*(?:programma(?:lo)?|confermo|come (?:dici|consigli) tu|quando (?:dici|consigli) tu|a quell'ora|all'ora consigliata)(?: (?:pure|cosi|tu))* $"#) { return .consigliato }
+            if c(#"^ (?:(?:si|ok|okay|dai|vai|va bene|perfetto|certo) )+(?:cosi |grazie |confermo |procedi |all'ora che dici )?$"#) || c(#"^ (?:(?:si|ok|va bene) )*(?:programma(?:lo)?|confermo|come (?:dici|consigli) tu|quando (?:dici|consigli) tu|a quell'ora|all'ora consigliata)(?: (?:pure|cosi|tu))* $"#) { return .consigliato }
             return nil
         }
         // resta fuori quello che non parla solo di quando: "domani fai un video sui gatti"

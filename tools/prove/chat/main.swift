@@ -37,6 +37,19 @@ for (s, v) in [("stato", ComandoVeloce.stato), ("A che punto sei?", .stato), ("a
 for s in ["dimmi lo stato dell'arte dell'AI", "fai un video su come si ferma un treno", "pubblica un video su Naruto", "ferma il tempo: video su Einstein", "come stai?", "non pubblicare", "mostra come funziona un motore", "basta con i titoli lunghi"] {
     prova("non e' un comando: \(s)", ComandoVeloce.leggi(s) == nil)
 }
+for (s, v) in [("perche' ci metti tanto?", ComandoVeloce.stato), ("perché ci metti così tanto", .stato), ("quanto ci vuole ancora?", .stato), ("quanto manca ancora", .stato), ("dove sei arrivata?", .stato), ("Hai finito?", .stato), ("ci sei?", .stato),
+               ("no, annulla", .ferma(.risposta)), ("annullalo", .ferma(.risposta)), ("Fermalo!", .ferma(.risposta))] { prova("comando nuovo: \(s)", ComandoVeloce.leggi(s) == v, ComandoVeloce.leggi(s) as Any) }
+for s in ["aspetta", "lascia stare", "ci sei andato al mare?", "hai finito il video sui gatti e poi?", "quanto ci vuole per andare su Marte?", "no annulla la regola sulla musica"] { prova("nemmeno questo e' un comando: \(s)", ComandoVeloce.leggi(s) == nil, ComandoVeloce.leggi(s) as Any) }
+// una parola in mezzo alla frase non e' un ordine
+for s in ["un mio collega dice che e' bello", "collega e' una parola strana", "bella la copertina", "la copertina e' venuta bene", "sei stato bravo", "e' stato bello", "non cambiare la copertina", "dopo il college mi collega lui"] { prova("non e' un ordine: \(s)", ChatBrain.quickIntent(s) == nil, ChatBrain.quickIntent(s) as Any) }
+for (s, v) in [("fai un video sulla copertina termica", "crea_short"), ("fammi uno short sulle tendenze della moda", "crea_short"), ("crea un video lungo sullo stato del Vaticano", "crea_lungo"), ("rifai la copertina", "copertina"), ("mi cambi il banner? cambia il banner del canale", "copertina"), ("copertina nuova", "copertina"), ("fammi un'altra copertina", "copertina"),
+               ("collega il canale", "collega"), ("voglio collegare YouTube", "collega"), ("ok, collegami il canale Animali", "collega"), ("connetti youtube", "collega"), ("stato", "stato"), ("dimmi lo stato", "stato"), ("com'e' lo stato dei video?", "stato"), ("stato dell'app", "stato")] { prova("ordine: \(s)", ChatBrain.quickIntent(s)?.name == v, ChatBrain.quickIntent(s) as Any) }
+for (s, n) in [("fanne tre per domani", 3), ("preparane 4", 4), ("ok, fanne due per oggi", 2), ("facciamone cinque", 5), ("fammi tre video", 3), ("prepara 3 short per domani", 3), ("fanne tre lunghi", 3)] { prova("raffica: \(s)", Raffica.leggi(s)?.quanti == n, Raffica.leggi(s) as Any) }
+for s in ["fanne tre al giorno", "fanne quattro al giorno", "fanne uno", "fanne tre sui lupi", "fai tre", "prepara tre domande", "fanne tre video al giorno per domani"] { prova("non e' una raffica: \(s)", Raffica.leggi(s) == nil, Raffica.leggi(s) as Any) }
+for s in ["ok pubblica", "bello, pubblicalo", "vai", "si', pubblicalo pure", "mettilo online", "dai, fallo"] { prova("conferma: \(s)", OrdineChiaro.conferma(s)) }
+for s in ["vai su youtube", "vai a letto", "pubblica domani", "ok ma non pubblicare", "metti", "manda", "pubblica l'altro", "pubblica alle 18", "fallo piu' corto", "dai retta a me", "pubblica?"] { prova("non e' una conferma: \(s)", !OrdineChiaro.conferma(s)) }
+for (a, b) in [("Il video e' pronto: c'e' gia', piu' o meno", "Il video è pronto: c'è già, più o meno"), ("E' cosi'. PIU' TARDI", "È così. PIÙ TARDI"), ("Scrivi \"si'\" perche' puo' servire", "Scrivi \"sì\" perché può servire"), ("Visibilita': l'unita' e la citta'", "Visibilità: l'unità e la città"), ("un po' d'acqua, l'ultimo, dell'app, fa' pure, di' la tua", "un po' d'acqua, l'ultimo, dell'app, fa' pure, di' la tua"), ("il video 'sui gatti' e la frase 'come' restano", "il video 'sui gatti' e la frase 'come' restano"), ("già scritto bene, perché è così", "già scritto bene, perché è così")] { prova("accenti a schermo: \(a)", Accenti.mostra(a) == b, Accenti.mostra(a)) }
+prova("tipo di video: niente durata sbagliata", !ContentMix.shorts.label.contains("30-45"))
 for (s, v) in [("statistiche", "statistiche"), ("Come vanno i miei video?", "statistiche"), ("tendenze", "tendenze"), ("fammi uno short sui vulcani", "crea_short"), ("Fai un video lungo su come funziona un motore", "crea_lungo")] {
     prova("chiarissimo, senza modello: \(s)", ChatStore.comandoEsatto(s)?.name == v, ChatStore.comandoEsatto(s) as Any)
 }
@@ -143,7 +156,9 @@ await MainActor.run {
     // un rendering dell'Editor non impedisce di pubblicare subito
     let editor = Task { await store.render(VideoProject(channelId: ai.id, topic: "editor")) }
     _ = await finche { store.busy != nil }
-    chat.invia("pubblica", store: store); await ms(100)
+    // il risotto non e' riuscito ed e' l'ultimo di cui si e' parlato: "pubblica" da solo non manda online il vecchio, "l'ultimo" si'
+    chat.invia("pubblica", store: store); await ms(100); prova("dopo un video fallito \"pubblica\" chiede quale", store.caricati.count == 1, testi(cucina.id).suffix(2))
+    chat.invia("pubblica l'ultimo", store: store); await ms(100)
     prova("durante un rendering chiesto altrove pubblica subito", store.caricati.last == pronto.id && store.busy != nil, testi(cucina.id).suffix(3))
     prova("la scheda dell'Editor va nella chat del suo canale", chat.messages.di(ai.id).last?.attivita?.tipo == .rendering)
     chat.invia("ferma il video", store: store); await editor.value

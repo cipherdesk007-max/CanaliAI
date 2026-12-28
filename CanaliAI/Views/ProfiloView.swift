@@ -47,7 +47,7 @@ struct ProfiloView: View {
                     if voci.contains(where: { !$0.ok }) {
                         Button { fai { let t = await store.preparaRimedi(id, voci); esito = t.isEmpty ? nil : t } } label: { Label(lavoro ? "Preparo…" : "Prepara le correzioni", systemImage: "wand.and.stars") }.disabled(lavoro || !store.libero)
                     }
-                } header: { Text("Controllo") } footer: { Text(esito ?? "Prepara soltanto: niente cambia su YouTube finche' non confermi. Letto \(ChannelFolder.dateFormat.string(from: d.letto)).") }
+                } header: { Text("Controllo") } footer: { Text(esito ?? "Prepara soltanto: niente cambia su YouTube finché non confermi. Letto \(ChannelFolder.dateFormat.string(from: d.letto)).") }
             }
             ForEach(g.modifiche.filter { $0.canale == id && !$0.risposta }) { ModificaRows(m: $0) }
             if let d, !d.video.isEmpty {

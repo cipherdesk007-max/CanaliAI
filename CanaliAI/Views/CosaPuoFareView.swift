@@ -36,7 +36,7 @@ struct CosaPuoFareView: View {
                     .onChange(of: p.chiede) { Permessi.ora = p }
                 voce(.autopilota)
             } header: { Text("Prima di agire") } footer: {
-                Text("Pagare e cancellare chiedono sempre il tuo si'. Pubblicare anche, a meno che tu abbia acceso l'automatico.")
+                Text("Pagare e cancellare chiedono sempre il tuo sì. Pubblicare anche, a meno che tu abbia acceso l'automatico.")
             }
             Section("Internet") {
                 voce(.internet)
@@ -45,7 +45,7 @@ struct CosaPuoFareView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     TextField("Siti di cui ti fidi, per esempio museo.it", text: $sitiFidati).textInputAutocapitalization(.never).autocorrectionDisabled().keyboardType(.URL)
                         .onSubmit { sitiFidati = Siti.leggi(sitiFidati).joined(separator: " ") }
-                    Text("Separati da uno spazio, al massimo \(Siti.massimo). Per gli Short guarda li' insieme a Wikipedia, se il sito lo permette. Gli altri siti solo se Wikipedia non basta.").font(.caption).foregroundStyle(.secondary)
+                    Text("Separati da uno spazio, al massimo \(Siti.massimo). Per gli Short guarda lì insieme a Wikipedia, se il sito lo permette. Gli altri siti solo se Wikipedia non basta.").font(.caption).foregroundStyle(.secondary)
                 }.disabled(!p.internet)
                 Toggle(isOn: $immaginiVere) {
                     VStack(alignment: .leading, spacing: 2) {
@@ -59,7 +59,7 @@ struct CosaPuoFareView: View {
                 Button("Esci da tutti i siti", role: .destructive) { uscita = "Esco…"; Task { await AccessiSiti.esciDaTutti(); uscita = "Fatto: sei uscito da tutti i siti." } }
                 if let uscita { Text(uscita).font(.caption).foregroundStyle(.secondary) }
             } header: { Text("Browser") } footer: {
-                Text("L'accesso lo fai tu una volta, poi l'AI continua da li'. Prima di inviare o cancellare qualcosa chiede sempre. Se lo spegni vale dalla prossima apertura. I canali YouTube collegati non cambiano.")
+                Text("L'accesso lo fai tu una volta, poi l'AI continua da lì. Prima di inviare o cancellare qualcosa chiede sempre. Se lo spegni vale dalla prossima apertura. I canali YouTube collegati non cambiano.")
             }
             Section {
                 Picker("Chi lavora", selection: $mac.modo) { ForEach(MacStudio.Modo.allCases) { Text($0.label).tag($0) } }
@@ -74,10 +74,10 @@ struct CosaPuoFareView: View {
                     DisclosureGroup(n.nome) { Text(n.vicino).font(.caption).foregroundStyle(.secondary) }
                 }
             } header: { Text("Quello che non fa mai") } footer: {
-                Text("L'elenco e' tutto qui. Se scrive \"non ci riesco\" non e' un divieto: le manca uno strumento, o il modello non ce la fa.")
+                Text("L'elenco è tutto qui. Se scrive \"non ci riesco\" non è un divieto: le manca uno strumento, o il modello non ce la fa.")
             }
         }
-        .navigationTitle("Cosa puo' fare la tua AI")
+        .navigationTitle("Cosa può fare la tua AI")
         .navigationBarTitleDisplayMode(.inline)
         .onAppear { p = Permessi.ora }   // si cambia anche dalla chat
     }

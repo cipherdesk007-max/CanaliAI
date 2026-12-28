@@ -17,7 +17,7 @@ struct IstruzioniView: View {
         List {
             if let c = store.channel(id) {
                 Section {
-                    Text("Rispondi una volta. Poi l'app fa un video di prova, tu dici cosa cambiare, e dopo il tuo \"va bene cosi'\" puoi accendere il pilota automatico.").font(.callout)
+                    Text("Rispondi una volta. Poi l'app fa un video di prova, tu dici cosa cambiare, e dopo il tuo \"va bene così\" puoi accendere il pilota automatico.").font(.callout)
                     if store.channels.count > 1 { Button("Copia da un altro canale…") { copio = true } }
                 }
                 ForEach(IstruzioniCanale.domande, id: \.self) { p in domanda(p, c) }
@@ -29,8 +29,8 @@ struct IstruzioniView: View {
                     }
                 }
                 Section {
-                    Button("Domanda per l'AI di YouTube Studio") { ChatStore.shared.chiediAStudio(c, store: store); avviso = "La domanda pronta e' nella conversazione di \(c.title)." }
-                } footer: { Text("La incolli tu in Studio: l'app non clicca e non scrive li'. La risposta incollata in chat viene confrontata con i numeri veri.") }
+                    Button("Domanda per l'AI di YouTube Studio") { ChatStore.shared.chiediAStudio(c, store: store); avviso = "La domanda pronta è nella conversazione di \(c.title)." }
+                } footer: { Text("La incolli tu in Studio: l'app non clicca e non scrive lì. La risposta incollata in chat viene confrontata con i numeri veri.") }
             }
         }
         .navigationTitle("Istruzioni")
@@ -88,7 +88,7 @@ struct IstruzioniView: View {
                 Task { await store.faiProvaCanale(id, argomento: a.isEmpty ? nil : a) }
             }.disabled(!store.libero || risposte < IstruzioniCanale.domande.count)
             if x?.prova != nil {
-                Button("Va bene cosi'") { avviso = store.approvaIstruzioni(id) ?? "Adesso puoi accendere il pilota automatico: l'interruttore e' nella pagina del canale." }.font(.body.bold())
+                Button("Va bene così") { avviso = store.approvaIstruzioni(id) ?? "Adesso puoi accendere il pilota automatico: l'interruttore è nella pagina del canale." }.font(.body.bold())
             }
             if let d = x?.approvate { Label("Approvate il \(d.formatted(date: .abbreviated, time: .omitted))", systemImage: "checkmark.seal") }
         } header: { Text("Video di prova") } footer: {
@@ -136,7 +136,7 @@ struct IstruzioniRiga: View {
     let id: UUID
     var body: some View {
         let x = store.channel(id)?.istruzioni
-        LabeledContent { Text(x?.approvate != nil ? "Fatte" : x == nil ? "Da fare" : "A meta'") } label: { Label("Istruisci il canale", systemImage: "graduationcap") }
+        LabeledContent { Text(x?.approvate != nil ? "Fatte" : x == nil ? "Da fare" : "A metà") } label: { Label("Istruisci il canale", systemImage: "graduationcap") }
     }
 }
 
@@ -147,7 +147,7 @@ struct PilotaToggle: View {
     @Binding var acceso: Bool
     var body: some View {
         if let c = store.channel(id), c.pilotaPermesso || c.autopilot { Toggle("Pilota automatico", isOn: $acceso) }
-        else { Text("Il pilota automatico compare qui dopo le istruzioni, il video di prova e il tuo \"va bene cosi'\".").font(.footnote).foregroundStyle(.secondary) }
+        else { Text("Il pilota automatico compare qui dopo le istruzioni, il video di prova e il tuo \"va bene così\".").font(.footnote).foregroundStyle(.secondary) }
     }
 }
 
@@ -157,6 +157,6 @@ struct QuantiVideoRows: View {
         Stepper("Da pubblicare: \(c.videosPerDay) al giorno", value: $c.videosPerDay, in: 1...QuantiVideo.massimo)
         if let a = QuantiVideo.avviso(c.videosPerDay) { Text(a).font(.caption).foregroundStyle(.orange) }
         Stepper("Da preparare a ogni giro: \(c.daPreparare)", value: Binding(get: { c.daPreparare }, set: { c.produzione = $0 == c.videosPerDay ? nil : $0 }), in: 1...500)
-        Text("Prepararne tanti non ha un limite: aspetto solo se il telefono e' caldo o scarico, e mi fermo se manca spazio.").font(.caption).foregroundStyle(.secondary)
+        Text("Prepararne tanti non ha un limite: aspetto solo se il telefono è caldo o scarico, e mi fermo se manca spazio.").font(.caption).foregroundStyle(.secondary)
     }
 }

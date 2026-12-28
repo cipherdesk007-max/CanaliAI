@@ -40,33 +40,33 @@ struct PerformanceView: View {
                 LabeledContent("Temperatura", value: centro.calore.nome)
                 if centro.risparmio { LabeledContent("Risparmio energetico", value: "attivo") }
             } header: { Text("Il tuo telefono") } footer: {
-                Text("iOS non lascia a un'app tutta la memoria. Quanta ne concede dipende anche da come e' firmata: qui vedi quella misurata adesso.")
+                Text("iOS non lascia a un'app tutta la memoria. Quanta ne concede dipende anche da come è firmata: qui vedi quella misurata adesso.")
             }
 
             Section {
                 LabeledContent("In uso", value: centro.decisione.map { Livelli.nome($0.livello) } ?? "nessuno")
-                Text(centro.decisione?.motivo ?? "Nessun modello entra nella memoria concessa, o non e' ancora scaricato.")
+                Text(centro.decisione?.motivo ?? "Nessun modello entra nella memoria concessa, o non è ancora scaricato.")
                     .font(.caption).foregroundStyle(.secondary)
                 Picker("Scelta", selection: $scelta) {
                     Text("Automatica (consigliata)").tag("")
-                    Text("9B: piu' grande, meno provato").tag(ModelTier.q9b.rawValue)
+                    Text("9B: più grande, meno provato").tag(ModelTier.q9b.rawValue)
                     Text("4B: consigliato per i video").tag(ModelTier.q4b.rawValue)
-                    Text("2B: piu' veloce").tag(ModelTier.q2b.rawValue)
+                    Text("2B: più veloce").tag(ModelTier.q2b.rawValue)
                 }
                 if scelta == ModelTier.q9b.rawValue || !BigModel.scaricato(.q4b) {
-                    Label(BigModel.scaricato(.q4b) ? "Per i video e' consigliato il 4B: scegli Automatica." : "Per i video e' consigliato il 4B: scaricalo qui sotto, poi scegli Automatica.", systemImage: "lightbulb").font(.caption).foregroundStyle(.orange)
+                    Label(BigModel.scaricato(.q4b) ? "Per i video è consigliato il 4B: scegli Automatica." : "Per i video è consigliato il 4B: scaricalo qui sotto, poi scegli Automatica.", systemImage: "lightbulb").font(.caption).foregroundStyle(.orange)
                 }
                 if Livelli.sulTelefono.contains(where: { $0 != .q2b }), let b = Livelli.inPausa {
                     Label("I modelli grandi sono in pausa: \(b).", systemImage: "exclamationmark.triangle").font(.caption).foregroundStyle(.orange)
                     Button("Riprova i modelli grandi") { Livelli.riprovaGrandi() }
                 }
             } header: { Text("Modello") } footer: {
-                Text("In automatico uso il 4B: i video sono provati con lui. Se non c'e' uso il 9B, se la memoria non basta il 2B. Se c'e' molto da tradurre, quella parte la fa il 2B. I modelli grandi capiscono e scrivono meglio, ma sono piu' lenti e scaldano di piu'. Se l'app si chiude mentre ne usa uno, alla riapertura torna da sola al 2B.\n\nIl Mac sa addestrare solo il 2B: con un altro modello non addestra, e lo dice. Se vuoi che l'AI impari dai tuoi video, scegli 2B qui sopra.")
+                Text("In automatico uso il 4B: i video sono provati con lui. Se non c'è uso il 9B, se la memoria non basta il 2B. Se c'è molto da tradurre, quella parte la fa il 2B. I modelli grandi capiscono e scrivono meglio, ma sono più lenti e scaldano di più. Se l'app si chiude mentre ne usa uno, alla riapertura torna da sola al 2B.\n\nIl Mac sa addestrare solo il 2B: con un altro modello non addestra, e lo dice. Se vuoi che l'AI impari dai tuoi video, scegli 2B qui sopra.")
             }
 
             AggiornaAISection()
             ScaricaGrande(.q4b, nota: "La nostra AI, basata su Qwen3.5 4B: quella con cui sono provati i video. Il 2B resta comunque sul telefono, per le foto e come riserva.")
-            ScaricaGrande(.q9b, nota: "Ternary Bonsai 2 di Prism ML: Qwen3.5 9B compresso. Facoltativo: i controlli dei video non sono provati con lui. Quando il 4B e' pronto puoi eliminarlo.")
+            ScaricaGrande(.q9b, nota: "Ternary Bonsai 2 di Prism ML: Qwen3.5 9B compresso. Facoltativo: i controlli dei video non sono provati con lui. Quando il 4B è pronto puoi eliminarlo.")
 
             Section {
                 Picker("Modo", selection: $modo) { ForEach(ModoPrestazioni.allCases, id: \.self) { Text($0.nome).tag($0) } }
@@ -89,7 +89,7 @@ struct PerformanceView: View {
                 } label: { Label(copiatoDiario ? "Copiato: incollalo dove vuoi" : "Copia il riassunto", systemImage: copiatoDiario ? "checkmark" : "doc.on.doc") }
             } header: { Text("Quanto scalda davvero") } footer: {
                 Text(centro.diario.video.isEmpty ? "Fai un video: qui trovi tempo, parole, calore e batteria misurati su questo telefono."
-                     : "Misurato su questo telefono, video per video. La batteria si conta solo senza caricatore. Nel riassunto non ci sono titoli ne' argomenti.")
+                     : "Misurato su questo telefono, video per video. La batteria si conta solo senza caricatore. Nel riassunto non ci sono titoli né argomenti.")
             }
 
             Section {
@@ -104,7 +104,7 @@ struct PerformanceView: View {
                     copiato = true
                 } label: { Label(copiato ? "Copiato: incollalo dove vuoi" : "Copia il rapporto", systemImage: copiato ? "checkmark" : "doc.on.doc") }
             } header: { Text("Prova di velocità") } footer: {
-                Text("Dura circa un minuto. Un token e' un pezzo di parola: in italiano una parola ne vale in media quasi due. Il rapporto contiene solo questi numeri, niente di personale.")
+                Text("Dura circa un minuto. Un token è un pezzo di parola: in italiano una parola ne vale in media quasi due. Il rapporto contiene solo questi numeri, niente di personale.")
             }
         }
         .navigationTitle("Chip e prestazioni")
@@ -217,7 +217,7 @@ struct Anteprima3D: View {
     @ObservedObject private var centro = PerformanceCenter.shared
     var body: some View {
         if centro.aiAlLavoro {
-            ContentUnavailableView("Il chip e' occupato", systemImage: "cpu", description: Text("L'anteprima 3D torna appena finisce il lavoro in corso."))
+            ContentUnavailableView("Il chip è occupato", systemImage: "cpu", description: Text("L'anteprima 3D torna appena finisce il lavoro in corso."))
         } else {
             ScenePreview(spec: spec, format: format)
         }

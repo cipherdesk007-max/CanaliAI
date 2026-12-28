@@ -20,7 +20,7 @@ struct CosaHaImparatoView: View {
                 }
                 .onDelete { quali in quali.map { archivio.abilita[$0].id }.forEach { archivio.cancella($0, engine: store.engine) } }
             } footer: {
-                Text("Scrivi in chat \"impara a fare le miniature con meno testo\": cerca su piu' siti, prova, controlla, e lo tiene solo se funziona.")
+                Text("Scrivi in chat \"impara a fare le miniature con meno testo\": cerca su più siti, prova, controlla, e lo tiene solo se funziona.")
             }
             if !archivio.mancanze.isEmpty {
                 Section {
@@ -32,7 +32,7 @@ struct CosaHaImparatoView: View {
                         }
                     }
                     .onDelete { quali in quali.map { archivio.mancanze[$0].id }.forEach { archivio.togliMancanza($0) } }
-                } header: { Text("Non ci e' riuscita") }
+                } header: { Text("Non ci è riuscita") }
             }
         }
         .navigationTitle("Cosa ha imparato")
@@ -99,16 +99,16 @@ struct AbilitaView: View {
                     Button(inviata ? "La risposta arriva in Chat" : "Prova adesso") { salva(); inviata = true; ChatStore.shared.invia("prova l'abilita' \(a.nome)", store: store) }.disabled(inviata)
                     Button("Dimentica", role: .destructive) { elimina = true }
                 }
-            } else { Text("Non c'e' piu'.").foregroundStyle(.secondary) }
+            } else { Text("Non c'è più.").foregroundStyle(.secondary) }
         }
         .navigationTitle(a?.nome ?? "")
         .navigationBarTitleDisplayMode(.inline)
         .onAppear { nome = a?.nome ?? ""; quando = a?.quando.joined(separator: ", ") ?? "" }
         .onDisappear(perform: salva)
-        .confirmationDialog("Dimenticare questa abilita'?", isPresented: $elimina, titleVisibility: .visible) {
+        .confirmationDialog("Dimenticare questa abilità?", isPresented: $elimina, titleVisibility: .visible) {
             Button("Dimentica", role: .destructive) { archivio.cancella(id, engine: store.engine); chiudi() }
             Button("Annulla", role: .cancel) {}
-        } message: { Text("Non la usera' piu'. I video gia' fatti restano come sono.") }
+        } message: { Text("Non la userà più. I video già fatti restano come sono.") }
     }
     private func salva() {
         guard let a else { return }

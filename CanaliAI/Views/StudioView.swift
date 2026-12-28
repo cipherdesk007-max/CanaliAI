@@ -46,9 +46,9 @@ struct StudioView: View {
                     Button(role: .destructive) {
                         for n in orfane { try? FileManager.default.removeItem(at: studio.video.appendingPathComponent(n)) }
                         ricarica()
-                    } label: { Label("Togli \(orfane.count) cartelle di video che non ci sono piu'", systemImage: "trash") }
+                    } label: { Label("Togli \(orfane.count) cartelle di video che non ci sono più", systemImage: "trash") }
                 }
-            } header: { Text("Una cartella per video") } footer: { Text("Si vede anche in \(Cartella.inFile) > Studio. I fotogrammi si tolgono da soli quando il video e' su YouTube.") }
+            } header: { Text("Una cartella per video") } footer: { Text("Si vede anche in \(Cartella.inFile) > Studio. I fotogrammi si tolgono da soli quando il video è su YouTube.") }
         }
         .navigationTitle("Studio").navigationBarTitleDisplayMode(.inline)
         .onAppear(perform: ricarica)
@@ -56,7 +56,7 @@ struct StudioView: View {
             if case .success(let u) = r { file = u; tuo = true }
         }
         .confirmationDialog("L'hai fatto tu, o hai il permesso di chi l'ha fatto?", isPresented: $tuo, titleVisibility: .visible) {
-            Button("Si', ho i diritti") { if let file { aggiungi(file) } }
+            Button("Sì, ho i diritti") { if let file { aggiungi(file) } }
             Button("No", role: .cancel) { esito = "Non aggiunto." }
         }
     }
@@ -67,7 +67,7 @@ struct StudioView: View {
         guard let t = [Studio.Tipo.foto, .suono, .modello3D].first(where: { $0.estensioni.contains(est) }) else { esito = "Questo tipo di file non lo so usare."; return }
         let aperto = u.startAccessingSecurityScopedResource()
         defer { if aperto { u.stopAccessingSecurityScopedResource() } }
-        guard let n = (try? u.resourceValues(forKeys: [.fileSizeKey]))?.fileSize, n < 60_000_000, var d = try? Data(contentsOf: u) else { esito = "Il file e' troppo grande (massimo 60 MB) o non si legge."; return }
+        guard let n = (try? u.resourceValues(forKeys: [.fileSizeKey]))?.fileSize, n < 60_000_000, var d = try? Data(contentsOf: u) else { esito = "Il file è troppo grande (massimo 60 MB) o non si legge."; return }
         if t == .foto {
             guard let j = MediaFiles.perStudio(d) else { esito = "Non riesco ad aprire questa immagine."; return }
             d = j; est = "jpg"

@@ -198,7 +198,7 @@ struct AgentTeam {
 
         Proponi \(count) argomenti nuovi. Ogni argomento deve essere:
         - specifico (un fatto, un caso, una domanda precisa), non generico
-        - spiegabile in 30-45 secondi
+        - spiegabile in 60-95 secondi
         - vero e verificabile
         Esempio di risposta per un canale di astronomia:
         {"topics": ["Perche' su Venere un giorno dura piu' di un anno", "La stella che si e' spenta prima che la vedessimo"]}

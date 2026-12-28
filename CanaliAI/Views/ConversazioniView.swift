@@ -13,7 +13,7 @@ struct ElencoConversazioni: View {
                 VStack(alignment: .leading, spacing: 4) {
                     ForEach(chat.conversazioni.filter { $0.archiviata == nil }) { riga($0) }
                     if store.channels.isEmpty {
-                        Text("Ogni canale avra' qui la sua conversazione.").font(.caption).foregroundStyle(.secondary).padding(12)
+                        Text("Ogni canale avrà qui la sua conversazione.").font(.caption).foregroundStyle(.secondary).padding(12)
                     }
                     let vecchie = chat.conversazioni.filter { $0.archiviata != nil }
                     if !vecchie.isEmpty {
@@ -39,7 +39,7 @@ struct ElencoConversazioni: View {
                     .frame(width: 24).foregroundStyle(.secondary)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(c.titolo).font(.subheadline.weight(nuovi > 0 ? .bold : .medium)).lineLimit(1)
-                    Text(ultimo.map { $0.attivita?.titolo ?? ($0.text.isEmpty ? "Foto o video" : $0.text) } ?? "Ancora niente")
+                    Text(ultimo.map { $0.attivita?.titolo ?? ($0.text.isEmpty ? "Foto o video" : $0.fromUser ? $0.text : Accenti.mostra($0.text)) } ?? "Ancora niente")
                         .font(.caption).foregroundStyle(.secondary).lineLimit(1)
                 }
                 Spacer(minLength: 4)

@@ -191,12 +191,13 @@ enum ComandoVeloce: Equatable {
         func e(_ p: String) -> Bool { t.range(of: "^(\(p))$", options: .regularExpression) != nil }
 
         if e(#"(svuota|cancella|pulisci) la coda|annulla (la coda|i messaggi in attesa)"#) { return .svuotaCoda }
+        if e("no annulla|annullalo|fermalo") { return .ferma(.risposta) }
         let via = "(ferma|fermati|fermate|stop|blocca|interrompi|annulla|basta)"
         if e("\(via) (tutto|tutti)") { return .ferma(.tutto) }
         if e("(\(via)|spegni) (l'|con l'|all'|il )?(autopilota|pilota automatico)") { return .ferma(.autopilota) }
         if e("\(via) (il |con il |questo |lo |al )?(video|rendering|short|3d)") { return .ferma(.video) }
         if e("\(via)( (la risposta|il lavoro|cosi|qui|il browser))?") { return .ferma(.risposta) }
-        if e(#"stato|a che punto (sei|siamo|e'|e)( (il|lo|la|con il) \w+)?|(che )?(cosa )?stai facendo|quanto manca|come va (il video|il rendering|lo short)|a quanto (sei|siamo)"#) { return .stato }
+        if e(#"stato|a che punto (sei|siamo|e'|e)( (il|lo|la|con il) \w+)?|(che )?(cosa )?stai facendo|quanto manca( ancora| alla fine)?|(ma )?(perche'? )?ci (metti|stai mettendo) (tanto|cosi'? tanto)|(ma )?quanto ci (vuole|metti)( ancora)?|dove sei arrivat[oa]|(hai|non hai ancora) finito|ci sei|come va (il video|il rendering|lo short)|a quanto (sei|siamo)"#) { return .stato }
         if e(#"mostra(mi)?( gli)?( ultimi)?( video)?|(fammi|fammeli) vedere( gli)?( ultimi)?( video)?|ultimi video"#) { return .mostra }
         if OrdineChiaro.pubblica(testo), e(#"(pubblica|carica)(lo)?( (l'ultimo|il video|lo short|l'ultimo video|l'ultimo short))?( su youtube)?|mettilo su youtube"#) { return .pubblica }
         return nil

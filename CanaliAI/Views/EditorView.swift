@@ -14,7 +14,7 @@ struct ProjectsView: View {
         NavigationStack {
             List {
                 if store.projects.isEmpty {
-                    Text("Nessun video. Scrivi una domanda in Chat, per esempio \"perche' il cielo e' blu\".").foregroundStyle(.secondary)
+                    Text("Nessun video. Scrivi una domanda in Chat, per esempio \"perché il cielo è blu\".").foregroundStyle(.secondary)
                 }
                 ForEach(gruppi, id: \.id) { g in
                     let items = g.video
@@ -122,10 +122,10 @@ struct EditorView: View {
         .background(.bar)
         // prima di mandarlo fuori si chiede sempre, con gli avvisi sotto gli occhi
         .confirmationDialog("Lo carico su YouTube?", isPresented: $chiedoPubblica, titleVisibility: .visible) {
-            Button("Si', caricalo", action: pubblica)
+            Button("Sì, caricalo", action: pubblica)
             Button("Annulla", role: .cancel) {}
         } message: {
-            Text([Pubblicazione.consiglio(vivo), vivo.tenuto == true ? "L'avevi tenuto da parte: se l'hai gia' pubblicato tu, uscirebbe due volte." : nil, vivo.publishAt.map { "Esce il \($0.formatted(date: .abbreviated, time: .shortened))." }, "Canale: \(store.channel(p.channelId)?.title ?? "")."].compactMap { $0 }.joined(separator: "\n"))
+            Text([Pubblicazione.consiglio(vivo), vivo.tenuto == true ? "L'avevi tenuto da parte: se l'hai già pubblicato tu, uscirebbe due volte." : nil, vivo.publishAt.map { "Esce il \($0.formatted(date: .abbreviated, time: .shortened))." }, "Canale: \(store.channel(p.channelId)?.title ?? "")."].compactMap { $0 }.joined(separator: "\n"))
         }
     }
     private func grande(_ t: String, _ fai: @escaping () -> Void) -> some View {
@@ -138,7 +138,7 @@ struct EditorView: View {
     }
     private func pubblica() {
         save()
-        if let d = p.publishAt, d < Date() { store.errorMessage = "L'ora di uscita e' gia' passata: scegline un'altra, oppure togli la programmazione."; return }
+        if let d = p.publishAt, d < Date() { store.errorMessage = "L'ora di uscita è già passata: scegline un'altra, oppure togli la programmazione."; return }
         let q = p
         Task { await store.upload(q, dallUtente: true); reload() }
     }
@@ -189,7 +189,7 @@ struct EditorView: View {
                     VideoFinito(url: file, altezza: p.format == .vertical ? 380 : 200)
                     ShareLink(item: file) { Label("Condividi / Salva nel rullino", systemImage: "square.and.arrow.up") }
                     if vivo.youtubeVideoId == nil { Button { save(); chiedoPubblica = true } label: { Label("Carica questo su YouTube", systemImage: "icloud.and.arrow.up") }.disabled(store.working || carica || !collegato) }
-                } footer: { Text("E' la versione fatta prima delle ultime modifiche.") }
+                } footer: { Text("È la versione fatta prima delle ultime modifiche.") }
             }
         }
         Section { Button("Cancella questo video", role: .destructive) { cancello = true } }
