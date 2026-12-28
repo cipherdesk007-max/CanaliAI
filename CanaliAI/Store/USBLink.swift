@@ -66,7 +66,7 @@ struct USBState: Equatable {
 
 /// Il collegamento col Mac: SOLO cavo USB, solo file in Documents. Ogni file si scrive a parte e poi si rinomina.
 ///   app -> Mac   canaliai-richiesta.json       {"id", "azione": "addestra", "completo", "data"}
-///                canaliai-training.jsonl       esempi, e canaliai-training.json {"v", "righe", "byte", "sha256", "creato"}
+///                canaliai-training.jsonl       esempi {"approvato": true, "messages"}, solo col tuo 👍, e canaliai-training.json {"v", "righe", "byte", "sha256", "creato"}
 ///                canaliai-app-stato.json       modello e adattatore in uso, errori (vedi scriviStato)
 ///   Mac -> app   canaliai-pc-stato.json        avanzamento, riscritto almeno ogni 20 secondi finche' il cavo c'e'
 ///                canaliai-regole.json          vedi RulesStore

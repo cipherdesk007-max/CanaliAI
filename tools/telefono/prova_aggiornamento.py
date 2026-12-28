@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""aggiornamento.py con un simulatore finto: deve dire bene quando l'app fa il suo, male quando perde dati, lascia avanzi, tace o si chiude."""
+"""aggiornamento.py con un simulatore finto: deve dire bene quando l'app fa il suo, male quando perde canali o accessi, lascia cose vecchie, tace o si chiude."""
 import json, os, stat, subprocess, sys, tempfile
 
 QUI = os.path.dirname(os.path.abspath(__file__))
@@ -12,39 +12,39 @@ if a[0] == "install": os.makedirs(D)
 if a[0] == "get_app_container": print(casa)
 if a[0] == "spawn" and "launchctl" in a and come != "chiusa": print("1 0 UIKitApplication:com.canaliai.app.ci[1]")
 if a[0] == "launch":
-    sys.path.insert(0, os.environ["SEMINA"]); import semina, tempfile
-    with tempfile.TemporaryDirectory() as t: x = semina.semina(t, togliPubblicati=os.environ.get("PUBBLICATI") != "tieni")
-    if come != "avanzi":
-        for p in x["avanzi"]: os.remove(casa + "/" + p)
-    j = json.load(open(D + "canaliai.json"))
-    if come != "pigra":
-        for p in x["consumati"]:
-            os.remove(casa + "/" + p)
-            for v in j["projects"]:
-                if come != "elenco" and v.get("videoFile") and p.endswith(v["videoFile"]): del v["videoFile"]
-        if come != "segno": open(D + "canaliai-log.txt", "a").write("AI: l'app si era chiusa mentre il 9B scriveva\n")
-    if come == "mp4":
-        for v in j["projects"]:
-            if v.get("videoFile") and v["status"] == "rendered": os.remove(D + "Videos/" + v.pop("videoFile"))
-    json.dump(j, open(D + "canaliai.json", "w"))
-    r = casa + "/Library/Application Support/Riserva/x/"; os.makedirs(r); shutil.copy(D + "canaliai.json", r)
-    if come == "accesso": shutil.rmtree(casa + "/Library/Application Support/tokens")
-    if come == "video":
-        j = json.load(open(D + "canaliai.json")); j["projects"].pop(); json.dump(j, open(D + "canaliai.json", "w"))
+    S = casa + "/Library/Application Support/"
+    j = json.load(open(D + "canaliai.json")); nuovo = {"channels": j["channels"], "projects": j["projects"] if come == "video" else []}
+    for c in nuovo["channels"]:
+        if come != "lezioni": c["lessons"] = []
+    if come == "canale": nuovo["channels"].pop()
     c = json.load(open(D + "canaliai-chat.json")) if come == "chat" else []
-    if come == "riserva": shutil.copy(D + "canaliai-chat.json", r)
-    c.append({"fromUser": False, "text": "Ciao!" if come == "muta" else "App aggiornata e pulita. " + ("Il resto non l'ho toccato: prova." if come == "ferma" else "Restano 3 canali.")})
+    for n in os.listdir(D):
+        if n in ("lavori-mac", "Adattatori") or n == "Videos" and come == "mp4": continue
+        if come == "avanzi" and n == "Models": continue
+        p = D + n; shutil.rmtree(p) if os.path.isdir(p) else os.remove(p)
+    for n in ("canaliai-20261222-090000", ".importo", ".vecchio-usb"): shutil.rmtree(D + "Adattatori/" + n, ignore_errors=True)
+    for n in os.listdir(D + "lavori-mac"):
+        if n.startswith(".tolto"): shutil.rmtree(D + "lavori-mac/" + n)
+    shutil.rmtree(casa + "/Library/Caches/huggingface")
+    json.dump(nuovo, open(D + "canaliai.json", "w"))
+    r = S + "Riserva/x/"; os.makedirs(r); json.dump(j if come == "riserva" else nuovo, open(r + "canaliai.json", "w"))
+    if come != "segno": open(D + "canaliai-log.txt", "a").write("AI: l'app si era chiusa mentre il 9B scriveva\n")
+    if come == "accesso": shutil.rmtree(S + "tokens")
+    json.dump({"fase": "cancello" if come == "meta" else "fatta"}, open(S + "ripartenza.json", "w"))
+    c.append({"fromUser": False, "text": "Ciao!" if come == "muta" else "App aggiornata e ripartita da zero. " + ("Il resto non l'ho toccato: prova." if come == "ferma" else "Ho tenuto 3 canali.")})
+    if come == "due": c.append({"fromUser": False, "text": "App aggiornata."})
     json.dump(c, open(D + "canaliai-chat.json", "w"))
 '''
 male = 0
 with tempfile.TemporaryDirectory() as t:
     x = os.path.join(t, "xcrun")
     open(x, "w").write(FINTO); os.chmod(x, os.stat(x).st_mode | stat.S_IXUSR)
-    for come, codice, parola in (("bene", 0, "al loro posto"), ("avanzi", 1, "cose vecchie rimaste"), ("accesso", 1, "dati persi"), ("video", 1, "video mancanti: 1"),
-                                 ("mp4", 1, "dati persi"), ("tieni", 0, "al loro posto"), ("chat", 1, "messaggi vecchi rimasti: 4"), ("riserva", 1, "nella copia di riserva"), ("pigra", 1, "non consumati"), ("segno", 1, "senza essere letto"), ("elenco", 1, "non vanno d'accordo"),
+    for come, codice, parola in (("bene", 0, "al loro posto"), ("avanzi", 1, "cose vecchie rimaste"), ("accesso", 1, "dati persi"), ("video", 1, "video rimasti nell'elenco: 4"),
+                                 ("canale", 1, "canali mancanti: 1"), ("lezioni", 1, "cose imparate rimaste"), ("mp4", 1, "cose vecchie rimaste"), ("chat", 1, "messaggi vecchi rimasti: 4"), ("due", 1, "ce ne sono 2"),
+                                 ("riserva", 1, "nella copia di riserva"), ("segno", 1, "senza essere letto"), ("meta", 1, "non e' segnata"),
                                  ("ferma", 1, "si e' fermata"), ("muta", 1, "non dice"), ("chiusa", 1, "si e' chiusa")):
         u = os.path.join(t, come); os.makedirs(u)
-        e = dict(os.environ, PATH=t + ":" + os.environ["PATH"], CASA=os.path.join(t, "casa"), COME=come, ATTESA="1", PUBBLICATI="tieni" if come == "tieni" else "", SEMINA=os.path.join(QUI, "../prove/aggiornamento"))
+        e = dict(os.environ, PATH=t + ":" + os.environ["PATH"], CASA=os.path.join(t, "casa"), COME=come, ATTESA="1")
         r = subprocess.run([sys.executable, os.path.join(QUI, "aggiornamento.py"), "tel", "app", u], env=e, capture_output=True, text=True)
         righe = open(os.path.join(u, "esiti.tsv")).read()
         ok = r.returncode == codice and parola in righe and righe.count("\n") == 2

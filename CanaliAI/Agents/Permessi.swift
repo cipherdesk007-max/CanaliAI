@@ -512,7 +512,7 @@ enum Prediche {
 struct MotoreLibero: LLMEngine {
     let base: any LLMEngine
     var name: String { base.name }
-    static let segno = "sei l'AI dell'app YT Manager AI"      // le parole con cui comincia ChatBrain.system: una prova controlla che ci siano
+    static let segno = "Sei YT Manager AI, l'assistente dentro l'app YT Manager AI"      // le parole con cui comincia ChatBrain.istruzioni: una prova controlla che ci siano
 
     func complete(system: String, prompt: String) async throws -> String {
         let p = Permessi.ora, chat = system.contains(Self.segno), istruzioni = system + p.istruzioni(chat: chat)

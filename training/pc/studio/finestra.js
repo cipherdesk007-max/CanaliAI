@@ -22,7 +22,7 @@
   const quanti = (n) => (n === 1 ? "un video" : `${n} video`);
   // la riga in alto, sempre visibile da tutte le schede: cosa fa il Mac per l'iPhone, a che punto e', quanti ne restano
   const adesso = E("button", { className: "link", hidden: true, title: "Apri la scheda Video", onclick: () => tab.click() }); adesso.style.cssText = "flex-basis:100%;font-size:14px"; document.querySelector("header").append(adesso);
-  const NOMI = { in_coda: "Aspetta il suo turno", copione: "Scrivo il testo", voce: "Registro la voce", audio: "Compongo musica ed effetti", immagini: "Disegno le scene", unione: "Unisco video e audio", consegna: "Lo mando all'iPhone" };
+  const NOMI = { in_coda: "Aspetta il suo turno", copione: "Scrivo il testo", rilettura: "Rileggo una scheda", voce: "Registro la voce", audio: "Compongo musica ed effetti", immagini: "Disegno le scene", unione: "Unisco video e audio", consegna: "Lo mando all'iPhone" };
   function riga(j) {
     const attivo = j.stato === "corso", aperto = attivo || j.stato === "attesa" || j.stato === "pronto", t = E("div", { className: "testo" }, E("div", { className: "nome", textContent: j.titolo }));
     if (aperto) {
@@ -33,7 +33,7 @@
     const r = E("div", { className: "riga" }, t); if (j.foto) { const i = E("img", { src: `/studio/foto?id=${j.id}&t=${Math.floor(Date.now() / 5000)}`, alt: "Anteprima di " + j.titolo }); i.style.cssText = "width:72px;max-height:128px;object-fit:contain;border-radius:6px;flex:none"; r.prepend(i); } return r;
   }
   function pezzo(p, d) {
-    const t = E("div", { className: "testo" }, E("div", { className: "nome", textContent: p.titolo + (d.testo.modello === p.nome ? " (in uso)" : "") })), s = p.pronto ? "Pronto" : p.fase === "scarico" ? `${p.fatti_mb} di ${p.totale_mb} MB${p.mancano_s ? ", circa " + tempo(p.mancano_s) : ""}` : p.fase === "errore" ? p.errore : p.fase === "in coda" ? "In coda" : p.mb ? `${p.mb > 999 ? cifre(p.mb / 1000) + " GB" : p.mb + " MB"}` : "Piccolo";
+    const t = E("div", { className: "testo" }, E("div", { className: "nome", textContent: p.titolo + (d.testo.modello === p.nome ? " (in uso)" : "") })), s = p.pronto ? "Pronto" : p.fase === "scarico" ? `${p.fatti_mb} di ${p.totale_mb} MB${p.mancano_s ? ", circa " + tempo(p.mancano_s) : ""}` : p.fase === "errore" ? p.errore : p.fase === "in coda" ? "In coda" : p.mb ? `${p.mb > 999 ? cifre(p.mb / 1000) + " GB" : p.mb + " MB"}` : p.nome === "chrome" ? "Circa 200 MB" : "Piccolo";
     t.append(E("div", { className: p.fase === "errore" ? "err piccolo" : "dim piccolo", textContent: s })); if (p.fase === "scarico") t.append(E("progress", { max: 1, value: p.progresso || 0 }));
     const b = E("div", { className: "bottoni" }); if (!p.pronto && !["scarico", "in coda"].includes(p.fase)) b.append(bottone(p.fase ? "Riprova" : "Scarica", "scarica", { nome: p.nome }));
     if (p.pronto && p.nome.startsWith("testo")) { if (d.testo.modello !== p.nome) b.append(bottone("Usa questo", "modello", { nome: p.nome })); b.append(bottone("Togli", "togli", { nome: p.nome })); } if (b.childNodes.length) t.append(b); return E("div", { className: "riga" }, t);
@@ -43,9 +43,9 @@
     const m = d.misura, corso = d.coda.find((j) => j.stato === "corso");
     const passo = corso ? [NOMI[corso.fase] || "Lavoro", corso.progresso != null ? Math.round(corso.progresso * 100) + "%" : null, corso.mancano_s ? "manca circa " + tempo(corso.mancano_s) : null].filter(Boolean).join(" · ") : "";
     const poi = d.da_fare > 1 ? `Da fare: ${quanti(d.da_fare)}${d.fine_s ? `, tutto pronto verso le ${ora(d.fine_s)}` : ""}. ` : "", mando = d.da_mandare ? (d.collegato ? `Sto mandando ${quanti(d.da_mandare)} all'iPhone. ` : `${maiuscola(quanti(d.da_mandare))} da mandare: collega l'iPhone col cavo. `) : "";
-    adesso.hidden = !corso && !d.da_fare && !d.da_mandare; adesso.textContent = corso ? `${corso.tipo === "video" ? `Faccio «${corso.titolo}»` : "Scrivo un testo"} · ${passo}${d.da_fare > 1 ? (d.da_fare > 2 ? ` · poi altri ${d.da_fare - 1}` : " · poi un altro") : ""}` : mando || poi;
-    q.stato.textContent = corso ? (corso.tipo === "video" ? `Faccio «${corso.titolo}»` : "Scrivo un testo per l'iPhone") : d.da_mandare ? "Video finiti" : d.lavoro ? d.lavoro.titolo : d.atti.pronto ? "Pronto a disegnare insieme al telefono" : "Fa tutto l'iPhone";
-    q.sotto.textContent = corso ? `${passo}. ${poi}${mando}Lascia l'iPhone collegato: puoi bloccarlo.` : d.da_mandare ? mando : d.lavoro ? "Ci vuole qualche minuto." : d.atti.pronto ? "Gli Short li disegnano insieme telefono e Mac; i video lunghi si disegnano solo col Mac collegato. Mentre c'è un video da finire l'addestramento aspetta." : d.atti.motivo || "";
+    adesso.hidden = !corso && !d.da_fare && !d.da_mandare; adesso.textContent = corso ? `${corso.tipo === "video" ? `Faccio «${corso.titolo}»` : corso.tipo === "revisione" ? "Rileggo una scheda per l'iPhone" : "Scrivo un testo"} · ${passo}${d.da_fare > 1 ? (d.da_fare > 2 ? ` · poi altri ${d.da_fare - 1}` : " · poi un altro") : ""}` : mando || poi;
+    q.stato.textContent = corso ? (corso.tipo === "video" ? `Faccio «${corso.titolo}»` : corso.tipo === "revisione" ? "Rileggo una scheda per l'iPhone" : "Scrivo un testo per l'iPhone") : d.da_mandare ? "Video finiti" : d.lavoro ? d.lavoro.titolo : d.atti.pronto ? "Pronto a disegnare insieme al telefono" : "Fa tutto l'iPhone";
+    q.sotto.textContent = d.fermo ? d.fermo : corso ? `${passo}. ${poi}${mando}Lascia l'iPhone collegato: puoi bloccarlo, ma non chiudere l'app. Se chiudi questa finestra mi fermo.` : d.da_mandare ? mando : d.lavoro ? "Ci vuole qualche minuto." : d.atti.pronto ? "Gli Short li disegnano insieme telefono e Mac; i video lunghi si disegnano solo col Mac collegato." : d.atti.motivo || "";
     q.prepara.hidden = d.scarica || !d.pezzi.some((p) => !p.pronto && p.nome !== "testo9b"); q.ferma.hidden = !d.scarica;
     q.velo.textContent = !m ? "Ancora da misurare: succede da solo quando l'iPhone è collegato." : m.errore ? m.errore : m.software ? "Attenzione: la scheda grafica non si usa, quindi il Mac è lento." : `Scheda grafica: ${m.grafica}. Strada scelta: ${m.strada}.`;
     q.numeri.replaceChildren(...(m && m.ms_fotogramma ? [numero(cifre(m.reale || m.secondi_per_secondo), "secondi di lavoro per ogni secondo di video"), numero(Math.round(m.ms_fotogramma), "millesimi a fotogramma")] : []));
@@ -62,6 +62,6 @@
       ...x.coda.map((v) => { const t = voce(v.titolo, v.frase); t.firstChild.append(E("progress", { max: v.atti || 1, value: v.fatti })); return t; }));
     if (adesso.hidden) { adesso.hidden = false; adesso.textContent = `Insieme al telefono: ${x.mac}`; }
   }
-  async function giro() { try { const r = await fetch("/studio/stato", { cache: "no-store" }); if (r.ok) { const d = await r.json(); mostra(d); insieme(d.insieme); } } catch (e) { q.stato.textContent = "Il programma si sta riavviando…"; } }
+  async function giro() { try { const r = await fetch("/studio/stato", { cache: "no-store" }); if (r.ok) { const d = await r.json(); mostra(d); insieme(d.insieme); } } catch (e) { q.stato.textContent = "Il programma è chiuso."; } }
   giro(); setInterval(giro, 2000);
 })();

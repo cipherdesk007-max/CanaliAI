@@ -90,7 +90,7 @@ enum ScheduleStudy {
         let perDay = max(1, channel.videosPerDay)
         let offset = channel.id.uuidString.unicodeScalars.reduce(0) { $0 + Int($1.value) } % 4 * 10   // ogni canale ha i suoi minuti (0, 10, 20, 30), sempre uguali
         // tanti video pronti e pochi al giorno: la fila puo' durare anni, mai ammucchiarli su domani
-        let date = mine.compactMap(\.publishAt), giorni = Dictionary(grouping: date) { calendar.startOfDay(for: $0) }
+        let date = mine.compactMap(\.publishAt) + (channel.usciteFissate ?? []).filter { $0 > now }, giorni = Dictionary(grouping: date) { calendar.startOfDay(for: $0) }
         let settimane = regole.aSettimana == nil ? [:] : Dictionary(grouping: date) { calendar.dateInterval(of: .weekOfYear, for: $0)?.start ?? $0 }
         for day in 1...3_650 {
             guard let d = calendar.date(byAdding: .day, value: day, to: calendar.startOfDay(for: now)) else { continue }

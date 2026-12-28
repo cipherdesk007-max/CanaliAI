@@ -15,26 +15,40 @@ struct SoggettoCreato: Codable, Hashable, Sendable {
         var marchio: Bool? = nil
         /// Il nome inglese: chi guarda le figure lo sa molto meglio in inglese.
         var inglese: String? = nil
+        /// data URL PNG grigia con la stessa cornice della foto, chiaro = vicino. nil = la pagina gonfia la sagoma.
+        var profondita: String? = nil
+        /// Disegnata dall'AI (FiguraGenerata.swift): non e' una foto, quindi niente autore.
+        var generata: Bool? = nil
     }
-    enum Via: String, Codable, Sendable { case scultura, foto, schema, disegno }
+    enum Via: String, Codable, Sendable { case scultura, foto, schema, disegno, macchie }
     var nome: String, dice: String, parole: [String], via: Via
     var famiglia: String? = nil
     var parti: [Parte], righe: [RigaScultura]? = nil, foto: Foto? = nil
+    /// Solo per via = macchie: un oggetto 3D vero (Macchie.swift).
+    var macchie: Macchie? = nil
     /// Solo per via = schema: un passo per parte (Schema.swift).
     var schema: SchemaVideo? = nil
     /// Solo per via = disegno: i componenti fatti nel laboratorio, uno per parte (Disegno.swift).
     var disegni: [String: DisegnoVideo]? = nil
     /// Una cosa vera (scolpita o da una foto): si puo' rifare e resta nella libreria. Schemi e disegni no.
-    var cosa: Bool { via == .scultura || via == .foto }
+    var cosa: Bool { via == .scultura || ritagliata }
+    /// Una figura sola, tutta intera, che si puo' mettere in una frase: ritagliata da una foto o da un disegno, o l'oggetto 3D nato da li'.
+    var ritagliata: Bool { via == .foto || via == .macchie }
+    var generata: Bool { foto?.generata == true || macchie?.generata == true }
+    var inglese: String? { foto?.inglese ?? macchie?.inglese }
+    /// Come l'ho fatto, per la scheda e per la chat.
+    var comeFatto: String { via == .macchie ? (generata ? "con un oggetto 3D inventato dall'AI" : "con un oggetto 3D ricavato da una foto") : via != .foto ? "scolpendolo pezzo per pezzo" : generata ? "con una figura disegnata dall'AI" : foto?.propria == true ? "dalla tua foto" : "da una foto libera" }
 
     static let maxCreati = 3
     /// Il nome nel catalogo di quel video: creato_ape.
-    var chiave: String { "creato_" + String(Scultura.id(nome).prefix(30)) }
+    var chiave: String { Self.chiave(nome) }
+    static func chiave(_ nome: String) -> String { "creato_" + String(Scultura.id(nome).prefix(30)) }
 
     /// Quello che ogni parte sa fare dipende dalla forma, non dal nome. Stesso elenco di eventiDi in cs-creato.js: una prova li confronta.
     func eventi(_ parte: String) -> [String] {
         if via == .schema { return schema?.passi.first { $0.id == parte }.map { [$0.azione.evento] } ?? [] }
         if via == .disegno { return disegni?[parte] == nil ? [] : [DisegnoVideo.evento] }
+        if via == .macchie { return parte == "insieme" ? Self.eventiMacchie.insieme : Self.eventiMacchie.parte }
         if via == .foto { return parte == "insieme" ? ["propaga", "libera", "assorbe", "ricopre", "scalda"] : ["accende", "scalda", "libera", "assorbe", "propaga", "ricopre"] }
         let R = righe ?? []
         let molli = Scultura.fuse(R)
@@ -58,10 +72,10 @@ struct SoggettoCreato: Codable, Hashable, Sendable {
             return .init(stato: "pronto", dice: dice, parole: parole, scalaVera: false, parametri: [:], modelli: [:], parti: P, stati: [:], piani: ["medio"], ambienti: ["vuoto": ["studio_nero", "studio_freddo", "studio_caldo"]],
                          ancore: [], misure: [:], nonSa: ["persone"], schedaVisiva: .init(semplificato: [via == .schema ? "e' uno schema: blocchi al posto di cose che non hanno una forma" : "disegno fatto apposta: forme semplici, non una cosa vera"], controllata: nil), crediti: schema?.crediti, spiega: true, unita: "")
         }
-        let c = foto?.credito.map { [CreditoPezzo(id: $0.id, titolo: $0.titolo, autore: $0.autore, licenza: $0.licenza, archivio: $0.archivio, pagina: $0.pagina, eventi: [])] }
+        let c = (foto?.credito ?? macchie?.credito).map { [CreditoPezzo(id: $0.id, titolo: $0.titolo, autore: $0.autore, licenza: $0.licenza, archivio: $0.archivio, pagina: $0.pagina, eventi: [])] }
         let dentro = righe?.contains { $0.dove == "dentro" } == true
         return .init(stato: "pronto", dice: dice, parole: parole, scalaVera: false, parametri: [:], modelli: [:], parti: P, stati: [:], piani: ["intero", "medio", "macro"] + (dentro ? ["sezione"] : []), ambienti: ["vuoto": ["studio_nero", "studio_freddo", "studio_caldo"]],
-                     ancore: ["insieme"] + parti.map(\.id), misure: [:], nonSa: ["persone"], schedaVisiva: .init(semplificato: [via == .foto ? "foto vera con un rilievo aggiunto: di dietro non si vede" : "forma semplificata, creata apposta per questo video"], controllata: nil), crediti: c, spiega: true, unita: "")
+                     ancore: ["insieme"] + parti.map(\.id), misure: [:], nonSa: ["persone"], schedaVisiva: .init(semplificato: [via == .macchie ? (generata ? "oggetto 3D inventato dall'AI: anche i lati che nessuna immagine mostrava" : "oggetto 3D ricavato da una foto: i lati che la foto non mostra li ha immaginati l'AI") : generata ? "disegnata dall'AI, con la profondita' stimata: di dietro non si vede" : via == .foto ? "foto vera con un rilievo aggiunto: di dietro non si vede" : "forma semplificata, creata apposta per questo video"], controllata: nil), crediti: c, spiega: true, unita: "")
     }
 
     /// Le parole con cui una frase lo nomina: il nome, e la voce di Wikipedia quando e' un'altra ("ape" -> "Apis").
@@ -89,6 +103,12 @@ struct SoggettoCreato: Codable, Hashable, Sendable {
 
     private static let nomeParte = "^[a-z][a-z0-9_]{0,39}$"
 
+    /// Le stesse misure di guastiMappa (cs-creato.js): una mappa di un altro formato fermerebbe tutta la scena sulla pagina.
+    static func mappaBuona(_ p: String, _ foto: String) -> Bool {
+        guard p.hasPrefix("data:image/png;base64,"), p.utf8.count <= 1_600_000, let a = LatiImmagine.dati(p), let b = LatiImmagine.dati(foto), min(a.w, a.h, b.w, b.h) >= 16, a.w * a.h <= 5_000_000 else { return false }
+        return abs(Double(a.w) / Double(a.h) * Double(b.h) / Double(b.w) - 1) <= 0.04
+    }
+
     /// Come guastiCreati della pagina: elenchi chiusi e tetti, prima che i dati arrivino al disegno.
     static func guasti(_ creati: [String: SoggettoCreato]?) -> [ErroreScena] {
         var e: [ErroreScena] = []
@@ -108,9 +128,15 @@ struct SoggettoCreato: Codable, Hashable, Sendable {
                 for x in r { if x.m.count != 3 || x.m.contains(where: { !($0 > 0 && $0 <= 110) }) || !(1...Scultura.maxCopie).contains(x.quante) || !viste.insert(x.id).inserted || x.su.map({ !viste.contains($0) || $0 == x.id }) == true { no("riga \(x.id) non valida") } }
             case .schema: for x in SchemaVideo.guasti(c.schema, parti: c.parti.map(\.id)) { no(x) }
             case .disegno: for x in DisegnoVideo.guasti(c.disegni, parti: c.parti.map(\.id)) { no(x) }
+            case .macchie:
+                guard let m = c.macchie else { no("mancano le macchie"); continue }
+                for x in m.guasti(parti: c.parti.map(\.id)) { no(x) }
             case .foto:
                 guard let f = c.foto, f.immagine.hasPrefix("data:image/jpeg;base64,"), f.maschera.hasPrefix("data:image/jpeg;base64,") || f.maschera.hasPrefix("data:image/png;base64,"), f.immagine.utf8.count <= 3_200_000, f.maschera.utf8.count <= 800_000 else { no("foto non valida"); continue }
-                if f.credito == nil, f.propria != true { no("foto senza provenienza") }
+                if f.credito == nil, f.propria != true, f.generata != true { no("foto senza provenienza") }
+                // un disegno dell'AI con un autore o detto "foto tua" direbbe il falso
+                if f.generata == true, f.credito != nil || f.propria == true { no("figura dell'AI con la provenienza di una foto") }
+                if let p = f.profondita, !Self.mappaBuona(p, f.immagine) { no("profondita' non valida") }
                 if (f.zone ?? [:]).values.contains(where: { $0.count != 4 || $0.contains { !(0...1).contains($0) } || $0[2] <= $0[0] || $0[3] <= $0[1] }) { no("zona non valida") }
             }
         }
@@ -142,6 +168,8 @@ struct Creatore: Sendable {
     let chiedi: Giro.Chiedi
     /// La foto libera, gia' scontornata e con le parti trovate; nil = nessuna abbastanza buona. Sul telefono: FotoCreata.swift.
     var foto: @Sendable (_ cosa: String, _ parti: [String]) async -> SoggettoCreato? = { _, _ in nil }
+    /// Le figure disegnate dall'AI, tutte insieme: cosa -> soggetto, senza quelle venute male. nil = qui non si disegna, resta la foto. Sul telefono: FiguraGenerata.swift.
+    var disegna: (@Sendable (_ cose: [String]) async throws -> [String: SoggettoCreato])? = nil
     var libreria: LibreriaCreati? = nil
     var log: @Sendable (String) async -> Void = { _ in }
 
@@ -172,6 +200,20 @@ struct Creatore: Sendable {
         case "5": "\(cosa) non e' una cosa che si puo' vedere"
         default: nil
         }
+    }
+
+    /// "5" da solo non basta a dire che e' un'idea: lo diceva di occhio, cuore, vulcano, sottomarino, Luna, e non si creavano. MISURATO col 4B su 87 nomi: con queste due domande in piu' resta fuori per sbaglio solo "nave vichinga".
+    static func idea(_ cosa: String, _ chiedi: Giro.Chiedi) async throws -> Bool {
+        let c = Scultura.piatto(try await chiedi("Scultore", "Rispondi con una parola sola.", "\"\(cosa)\" e' una cosa che esiste davvero e ha una forma, oppure un concetto astratto? Rispondi COSA o CONCETTO.", .init(tetto: 5, temperatura: 0)))
+        if c.hasPrefix("cosa") { return false }
+        return !Scultura.piatto(try await chiedi("Scultore", "Rispondi solo SI o NO.", "\(cosa): e' una parte del corpo di una persona, di un animale o di una pianta?", .init(tetto: 3, temperatura: 0))).hasPrefix("si")
+    }
+    /// nil = si puo' creare. Persone, marche e personaggi restano fuori come prima.
+    static func nonSiCrea(_ cosa: String, _ chiedi: Giro.Chiedi) async throws -> String? {
+        let raw = try await chiedi("Scultore", genereSystem, generePrompt(cosa), .init(tetto: 4, temperatura: 0.1))
+        guard let no = vietato(raw, cosa) else { return nil }
+        guard raw.first(where: \.isNumber) == "5" else { return no }
+        return try await idea(cosa, chiedi) ? no : nil
     }
 
     static let soggettoSystem = "Rispondi solo con il nome della cosa, al singolare, da una a tre parole."
@@ -220,21 +262,34 @@ struct Creatore: Sendable {
             lista.insert(s.flatMap { Self.stessa($0, n) ? $0 : nil } ?? n, at: 0)
         }
         guard !lista.isEmpty else { return out }
-        for cosa in lista where !(riserva.contains(cosa) && !out.creati.isEmpty) {
+        /// false = c'e' gia', o non si crea.
+        func daCreare(_ cosa: String) async throws -> Bool {
             // un pezzo pronto vale sempre piu' di uno creato: insieme nello stesso video vanno d'accordo
-            if cose == nil, !catalogo.adatti(cosa).isEmpty { await log("\(cosa): c'e' gia' nel catalogo"); continue }
-            if cose == nil, let s = libreria?.cerca(cosa) { out.creati[s.chiave] = s; await log("\(cosa): preso dalla tua libreria"); continue }
-            if cose == nil, let no = Self.vietato(try await chiedi("Scultore", Self.genereSystem, Self.generePrompt(cosa), .init(tetto: 4, temperatura: 0.1)), cosa) { await log(no); out.falliti.append(cosa); out.perche = out.perche ?? no; continue }
+            if cose == nil, !catalogo.adatti(cosa).isEmpty { await log("\(cosa): c'e' gia' nel catalogo"); return false }
+            if cose == nil, let s = libreria?.cerca(cosa) { out.creati[s.chiave] = s; await log("\(cosa): preso dalla tua libreria"); return false }
+            if cose == nil, let no = try await Self.nonSiCrea(cosa, chiedi) { await log(no); out.falliti.append(cosa); out.perche = out.perche ?? no; return false }
+            return true
+        }
+        // chi disegna tiene in memoria i suoi modelli: prima si sa di tutte le cose se si possono fare, poi si disegnano insieme
+        var viste: [String: Bool] = [:], disegnate: [String: SoggettoCreato] = [:]
+        if let disegna, via == nil {
+            for cosa in lista where !riserva.contains(cosa) { viste[cosa] = try await daCreare(cosa) }
+            let cose = lista.filter { viste[$0] == true }
+            if !cose.isEmpty { disegnate = try await disegna(cose) }
+        }
+        for cosa in lista where !(riserva.contains(cosa) && !out.creati.isEmpty) {
+            if let v = viste[cosa] { if !v { continue } } else { guard try await daCreare(cosa) else { continue } }
+            if let s = disegnate[cosa] { out.creati[s.chiave] = s; await log("\(cosa): creato apposta, disegnato dall'AI"); continue }
             let raw = try await chiedi("Scultore", Scultura.famigliaSystem, Scultura.famigliaPrompt(cosa), .init(tetto: 8, temperatura: 0.1)), f = Scultura.leggiFamiglia(raw)
             let vie: [SoggettoCreato.Via] = via.map { [$0] } ?? Self.daSole
             var fatto: SoggettoCreato?
             for v in vie where fatto == nil {
                 switch v {
                 case .schema, .disegno: break     // non e' una cosa: lo costruisce Giro.immaginiSchema dalle frasi
-                case .foto: fatto = await foto(cosa, f.map { Self.nomiParti($0) } ?? [])
+                case .foto, .macchie: fatto = await foto(cosa, f.map { Self.nomiParti($0) } ?? [])
                 case .scultura: if let f { fatto = try await scolpisci(cosa, f, fonti: fonti, seme: seme, note: &out.note) }
                 }
-                await log(fatto == nil ? "\(cosa): con \(v == .foto ? "la foto" : "la scultura") non ci sono riuscito" : "\(cosa): creato apposta, \(v == .foto ? "da una foto libera" : "scolpito pezzo per pezzo")")
+                await log(fatto == nil ? "\(cosa): con \(v != .scultura ? "la foto" : "la scultura") non ci sono riuscito" : "\(cosa): creato apposta, \(v != .scultura ? "da una foto libera" : "scolpito pezzo per pezzo")")
             }
             if let s = fatto { out.creati[s.chiave] = s } else { out.falliti.append(cosa) }
         }
@@ -258,22 +313,62 @@ struct Creatore: Sendable {
 struct LibreriaCreati: Sendable {
     let cartella: URL
     var tetto = 60
-    private func file(_ c: String) -> URL { cartella.appendingPathComponent(c + ".json") }
-    var tutti: [SoggettoCreato] { ((try? FileManager.default.contentsOfDirectory(atPath: cartella.path)) ?? []).filter { $0.hasSuffix(".json") }.sorted().compactMap { try? JSONDecoder().decode(SoggettoCreato.self, from: Data(contentsOf: cartella.appendingPathComponent($0))) }.filter { SoggettoCreato.guasti([$0.chiave: $0]).isEmpty } }
+    /// I numeri di un oggetto 3D pesano due megabyte: stanno in un file loro (.splat), e si leggono solo quando servono.
+    var tettoMacchie = 24
+    /// La rete 3D di adesso: i tentativi si contano per ognuna, cambiarla da' un'altra possibilita' (ScultoreModello.scelta).
+    var rete = ""
+    private var fm: FileManager { .default }
+    private func file(_ c: String, _ tipo: String = ".json") -> URL { cartella.appendingPathComponent(c + tipo) }
+    private var schede: [SoggettoCreato] { ((try? fm.contentsOfDirectory(atPath: cartella.path)) ?? []).filter { $0.hasSuffix(".json") }.sorted().compactMap { try? JSONDecoder().decode(SoggettoCreato.self, from: Data(contentsOf: cartella.appendingPathComponent($0))) } }
+    /// nil = rovinato, o il suo file non c'e' piu'.
+    private func intero(_ s: SoggettoCreato) -> SoggettoCreato? {
+        var x = s
+        if x.macchie?.dati == "" { guard let d = try? Data(contentsOf: file(s.chiave, ".splat")) else { return nil }; x.macchie?.dati = d.base64EncodedString() }
+        return SoggettoCreato.guasti([x.chiave: x]).isEmpty ? x : nil
+    }
+    var tutti: [SoggettoCreato] { schede.compactMap(intero) }
+    func prendi(chiave c: String) -> SoggettoCreato? { (try? JSONDecoder().decode(SoggettoCreato.self, from: Data(contentsOf: file(c)))).flatMap(intero) }
     func cerca(_ cosa: String) -> SoggettoCreato? {
         let w = Scultura.piatto(cosa); guard !w.isEmpty else { return nil }
-        return tutti.first { s in s.parole.contains(w) || Catalogo.nomina(s.parole.first ?? "", w) }
+        return schede.lazy.filter { s in s.parole.contains(w) || Catalogo.nomina(s.parole.first ?? "", w) }.compactMap(intero).first
     }
     /// Quelli nominati da una domanda: si uniscono al catalogo prima ancora di accendere il modello.
     func nominati(_ domanda: String) -> [String: SoggettoCreato] {
-        let w = ScriptParser.content(domanda), intero = " " + Scultura.piatto(domanda) + " "
-        return Dictionary(tutti.filter { s in guard let n = s.parole.first else { return false }; return n.contains(" ") ? intero.contains(" \(n) ") : w.contains { Catalogo.nomina(n, $0) } }.prefix(SoggettoCreato.maxCreati).map { ($0.chiave, $0) }) { a, _ in a }
+        let w = ScriptParser.content(domanda), intera = " " + Scultura.piatto(domanda) + " "
+        return Dictionary(schede.lazy.filter { s in guard let n = s.parole.first else { return false }; return n.contains(" ") ? intera.contains(" \(n) ") : w.contains { Catalogo.nomina(n, $0) } }.compactMap(intero).prefix(SoggettoCreato.maxCreati).map { ($0.chiave, $0) }) { a, _ in a }
     }
+    /// Quante volte da questo disegno si e' provato a fare il 3D senza riuscirci: ogni volta sono minuti e calore. Dopo due basta, finche' non si rifa' il disegno o non cambia la rete.
+    static let tentativi3D = 2
+    private func prove(_ c: String) -> [String: Int] { (try? JSONDecoder().decode([String: Int].self, from: Data(contentsOf: file(c, ".tentativi")))) ?? [:] }
+    func tentativi(_ chiave: String) -> Int { prove(chiave)[rete] ?? 0 }
+    func segna(_ chiave: String, _ n: Int) {
+        guard fm.fileExists(atPath: file(chiave).path) else { return }
+        try? JSONEncoder().encode(prove(chiave).merging([rete: n]) { $1 }).write(to: file(chiave, ".tentativi"), options: .atomic)
+    }
+    /// C'e' gia', ed e' lo stesso disegno.
+    func ha(_ s: SoggettoCreato) -> Bool { s.foto != nil && prendi(chiave: s.chiave)?.foto?.immagine == s.foto?.immagine }
     func salva(_ s: SoggettoCreato) throws {
-        try FileManager.default.createDirectory(at: cartella, withIntermediateDirectories: true)
-        try Scena.scrittore.encode(s).write(to: file(s.chiave), options: .atomic)
-        let f = ((try? FileManager.default.contentsOfDirectory(at: cartella, includingPropertiesForKeys: [.contentModificationDateKey])) ?? []).sorted { ((try? $0.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate ?? .distantPast) > ((try? $1.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate ?? .distantPast) }
-        for x in f.dropFirst(tetto) { try? FileManager.default.removeItem(at: x) }
+        if !ha(s) { try? fm.removeItem(at: file(s.chiave, ".tentativi")) }      // un disegno nuovo riparte da zero
+        try fm.createDirectory(at: cartella, withIntermediateDirectories: true)
+        var x = s
+        if let m = s.macchie {
+            guard let d = Data(base64Encoded: m.dati), !d.isEmpty else { throw ErroreGiro.nonRiuscito("\(s.nome): l'oggetto 3D e' rovinato") }
+            try d.write(to: file(s.chiave, ".splat"), options: .atomic)      // prima i numeri, poi la scheda che li nomina
+            x.macchie?.dati = ""
+        }
+        try Scena.scrittore.encode(x).write(to: file(s.chiave), options: .atomic)
+        if s.macchie == nil { try? fm.removeItem(at: file(s.chiave, ".splat")) }
+        // le piu' vecchie lasciano il posto; un .splat senza scheda e' un avanzo
+        func quando(_ u: URL) -> Date { (try? u.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate ?? .distantPast }
+        let f = ((try? fm.contentsOfDirectory(at: cartella, includingPropertiesForKeys: [.contentModificationDateKey])) ?? []), json = f.filter { $0.pathExtension == "json" }.map { ($0, quando($0)) }.sorted { $0.1 > $1.1 }.map(\.0)
+        let nomi = Set(f.filter { $0.pathExtension == "splat" }.map { $0.deletingPathExtension().lastPathComponent })
+        var pesanti = 0
+        for (i, u) in json.enumerated() {
+            let c = u.deletingPathExtension().lastPathComponent
+            if nomi.contains(c) { pesanti += 1 }
+            if c != s.chiave, i >= tetto || nomi.contains(c) && pesanti > tettoMacchie { togli(c) }
+        }
+        for c in nomi where !fm.fileExists(atPath: file(c).path) { togli(c) }
     }
-    func togli(_ chiave: String) { try? FileManager.default.removeItem(at: file(chiave)) }
+    func togli(_ chiave: String) { for t in [".json", ".splat", ".tentativi"] { try? fm.removeItem(at: file(chiave, t)) } }
 }

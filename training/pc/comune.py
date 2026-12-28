@@ -2,7 +2,7 @@
 import json, os, threading, time
 from pathlib import Path
 
-VERSIONE = "3.1"
+VERSIONE = "4.0"
 PORTA = 8765
 BASE = os.environ.get("BASE", "Qwen/Qwen3.5-2B")
 HERE = Path(__file__).resolve().parent
@@ -50,7 +50,10 @@ def scrivi(path, testo):
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_name(f".{path.name}.{os.getpid()}-{threading.get_ident()}.tmp")
-    tmp.write_text(testo, encoding="utf-8")
+    with open(tmp, "w", encoding="utf-8") as f:
+        f.write(testo)
+        f.flush()
+        os.fsync(f.fileno())             # il Mac puo' spegnersi di colpo: prima i dati sul disco, poi il nome nuovo
     os.replace(tmp, path)
 
 

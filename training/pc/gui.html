@@ -90,7 +90,7 @@
   <div id="t-regole" hidden>
     <section>
       <h2>Le tue regole</h2>
-      <p class="dim">Scrivi come vuoi i video, una regola per riga. Valgono sull'iPhone appena lo colleghi, e il modello le impara con gli esempi nuovi. Quelle scritte sull'iPhone arrivano qui, e in alto comanda di più. Restano anche quando aggiorni il programma.</p>
+      <p class="dim">Scrivi come vuoi i video, una regola per riga. Valgono sull'iPhone appena lo colleghi<span id="rImpara">, e il modello le impara con gli esempi nuovi</span>. Quelle scritte sull'iPhone arrivano qui, e in alto comanda di più. Restano anche quando aggiorni il programma.</p>
       <p class="dim piccolo" id="altreRegole" hidden></p>
       <div id="regole"></div>
       <button class="link" id="bAggiungi">+ Aggiungi una regola</button>
@@ -105,7 +105,8 @@
     </section>
     <section>
       <h2>Da cosa impara</h2>
-      <p class="dim">Togli la spunta a un file per non usarlo. Quello che il modello ha già imparato non si cancella: per quello c'è «Riaddestra da zero».</p>
+      <p class="dim" id="rSpento" hidden>Adesso l'addestramento è spento: questi esempi restano salvati, ma per ora non si usano.</p>
+      <p class="dim" id="rSpunta">Togli la spunta a un file per non usarlo. Quello che il modello ha già imparato non si cancella: per quello c'è «Riaddestra da zero».</p>
       <div id="file"></div>
       <div class="bottoni"><button data-a="apri_dati">Apri la cartella degli esempi</button></div>
     </section>
@@ -118,7 +119,7 @@
   </div>
 
   <div id="t-esame" hidden>
-    <section>
+    <section id="sEsame">
       <h2>Esame</h2>
       <p class="dim">Dopo ogni addestramento il modello scrive 3 video di prova, sempre sugli stessi argomenti, e il Mac controlla solo la forma (lunghezze, stili, formato). Se quello che c'è scritto è vero non lo controlla: leggi i copioni nel risultato.</p>
       <p class="fase" id="voto"></p>
@@ -171,7 +172,8 @@ function disegna(d) {
   const t = d.iphone, l = d.lavoro, m = d.modello;
   $("cPunto").className = "punto " + (t.collegato ? "ok" : t.codice === "assente" ? "" : "warn");
   $("cTesto").textContent = t.collegato ? `${t.nome} collegato col cavo` : t.messaggio;
-  $("fase").textContent = FASI[l.fase] || l.fase;
+  const spento = d.addestramento.codice === "spento";          // l'addestramento è spento: niente pulsanti e numeri che non servono
+  $("fase").textContent = spento && l.fase === "niente" ? "Pronto ad aiutare l'iPhone" : FASI[l.fase] || l.fase;
   $("dettaglio").textContent = l.fase === "addestro" && l.passi ? "Puoi usare il Mac normalmente. Lascialo acceso e attaccato alla corrente." : l.dettaglio[0].toUpperCase() + l.dettaglio.slice(1);
   $("dettaglio").className = l.fase === "errore" ? "err" : "dim";
   $("barra").hidden = l.progresso == null || !l.attivo; $("barra").value = l.progresso || 0;
@@ -181,12 +183,15 @@ function disegna(d) {
     if (l.mancano_min != null) n.push(numero(durata(l.mancano_min), "alla fine, circa"));
     if (l.loss != null) n.push(numero(cifre(l.loss), "errore (più basso è meglio)"));
   }
-  if (!l.attivo) n.push(numero(d.nuovi, d.nuovi === 1 ? "esempio nuovo da imparare" : "esempi nuovi da imparare"));
+  if (!l.attivo && !spento) n.push(numero(d.nuovi, d.nuovi === 1 ? "esempio nuovo da imparare" : "esempi nuovi da imparare"));
   $("numeri").replaceChildren(...n);
-  $("bAddestra").hidden = l.attivo || l.pausa || l.in_coda.length > 0; $("bAddestra").disabled = !d.nuovi || !d.addestramento.puo;
+  $("bAddestra").hidden = spento || l.attivo || l.pausa || l.in_coda.length > 0; $("bAddestra").disabled = !d.nuovi || !d.addestramento.puo;
   $("bRiprendi").hidden = !l.pausa && l.fase !== "pausa"; $("bFerma").hidden = !l.si_ferma;
   for (const b of ["bIndietro", "bZero", "bEsame"]) $(b).disabled = l.attivo;
   if (!m.precedente) $("bIndietro").disabled = true;
+  $("bZero").hidden = $("sEsame").hidden = spento; $("bIndietro").hidden = spento && !m.precedente;
+  document.querySelector('nav [data-t="oggi"]').textContent = spento ? "Stato" : "Addestramento"; document.querySelector('nav [data-t="esame"]').textContent = spento ? "Risultati" : "Esame e risultati";
+  $("rImpara").hidden = $("rSpunta").hidden = spento; $("rSpento").hidden = !spento;
   if (!d.addestramento.puo) $("bZero").disabled = true;
   if (!m.c_e) $("bEsame").disabled = $("bZero").disabled = true;
   $("modello").textContent = !m.c_e ? "Quello base, con le istruzioni dell'app. Qui non c'è ancora niente di imparato."
@@ -222,7 +227,8 @@ function rigaFile(f) {
   return el("div", { className: "riga" }, c, el("div", { className: "testo" }, el("div", { className: "nome", textContent: f.nome }), el("div", { textContent: f.descrizione }),
     el("div", { className: "dim piccolo", textContent: `${f.esempi} esempi: ` + f.tipi.map(([k, n]) => `${n} ${k}`).join(", ")
       + (f.controllo ? "" : f.nuovi ? ` · ${f.nuovi} da imparare` : " · già imparati") }),
-    f.rotte ? el("div", { className: "err piccolo", textContent: `${f.rotte} righe scritte male: le salto` }) : null, b));
+    f.rotte ? el("div", { className: "err piccolo", textContent: `${f.rotte} righe scritte male: le salto` }) : null,
+    f.senza_ok ? el("div", { className: "dim piccolo", textContent: `${f.senza_ok} senza il tuo 👍: non le uso` }) : null, b));
 }
 
 function disegnaRegole(lista) {
@@ -285,11 +291,19 @@ async function aggiorna() {
   try {
     const r = await fetch("/gui/stato", { cache: "no-store" });
     if (!r.ok) throw 0;
-    S = await r.json(); disegna(S);
+    S = await r.json(); disegna(S); if (S.scheda) resta();
   } catch (e) {
-    $("fase").textContent = "Il programma si sta riavviando…"; $("dettaglio").textContent = "Se resta così per più di un minuto apri di nuovo CanaliAI-PC.command.";
+    $("fase").textContent = "Il programma è chiuso"; $("dettaglio").textContent = "Se questa finestra è ancora aperta riparte da solo tra poco. Se no riapri YT Manager AI: continua da dove era.";
   }
 }
+// la pagina e' in una scheda del browser: chiusa la scheda il programma si ferma (gui.py, Pagine)
+let filo = null;
+function resta() { if (!filo) { filo = new EventSource("/gui/vivo"); } }
+addEventListener("pagehide", () => {
+  if (!filo) return;
+  filo.close(); filo = null;
+  fetch("/gui/ciao", { method: "POST", body: "{}", keepalive: true, headers: { "X-CanaliAI-GUI": "1", "Content-Type": "application/json" } }).catch(() => {});
+});
 aggiorna(); setInterval(aggiorna, 2000);
 </script>
 </body>

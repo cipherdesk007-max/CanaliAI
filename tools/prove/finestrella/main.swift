@@ -141,13 +141,17 @@ for (nome, finestra, modello, pagina) in [("senza finestrella", false, false, fa
         let puo: (PermessoGPU.Uso?) -> Bool = { u in u == nil || u == .modello && modello || u == .pagina && pagina }
         let stop = passi[k...].first { !puo($0.uso) }?.nome ?? "fine"
         let arriva = await aspettaChe(8) { l.adesso == stop }
-        if stop != "fine" { await ms(700) }
-        let fermo = l.adesso == stop, sonde = tel.sonde, attesa = stop == "fine" || PrimoPiano.aspettano || p.uso != nil && stop == p.nome
+        // su un computer lento l'attesa puo' cominciare tardi: prima che cominci, poi che resti ferma
+        if stop != "fine" { _ = await aspettaChe(8) { PrimoPiano.aspettano || p.uso != nil && stop == p.nome }; await ms(700) }
+        let fermo = l.adesso == stop, sonde = tel.sonde
+        // chi aspetta lo segna per un sonno alla volta: fra uno e l'altro c'e' un attimo in cui non risulta (sul Mac di GitHub la prova ci cadeva dentro)
+        var attesa = stop == "fine" || p.uso != nil && stop == p.nome
+        if !attesa { attesa = await aspettaChe(2) { PrimoPiano.aspettano } }
         // due uscite di fila, poi il ritorno vero
         torna(); await ms(8); await esci(finestra: finestra); await ms(30); torna()
         let fine = await aspettaChe(8) { l.adesso == "fine" }
         if !fine { t.cancel() }
-        prova(arriva && fermo && attesa && fine && l.giusto && l.rifiutati == 0 && sonde <= 2, "\(p.nome): va avanti fino a \"\(stop)\", poi finisce senza rifare i passi gia' fatti")
+        prova(arriva && fermo && attesa && fine && l.giusto && l.rifiutati == 0 && sonde <= 2, "\(p.nome): va avanti fino a \"\(stop)\", poi finisce senza rifare i passi gia' fatti" + (arriva && fermo && attesa && fine && l.giusto && l.rifiutati == 0 && sonde <= 2 ? "" : " [arriva \(arriva) fermo \(fermo) attesa \(attesa) fine \(fine) giusto \(l.giusto) rifiutati \(l.rifiutati) sonde \(sonde)]"))
     }
 }
 

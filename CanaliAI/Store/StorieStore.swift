@@ -156,7 +156,7 @@ extension ChatStore {
             await store.render(p)
             p = store.projects.first { $0.id == p.id } ?? p
             if p.status == .rendered { chiediUscita(p, store: store, prima: "Pronto! E' segnato come finzione: non lo carico mai da sola.") }
-            else { post("Il rendering non e' riuscito: \(p.lastError ?? "errore sconosciuto").", projectId: p.id) }
+            else { post(Self.nonPronto(p), projectId: p.id) }
         }
     }
 }

@@ -1,30 +1,90 @@
 import SwiftUI
 
-/// Striscia in cima alla chat finche' il modello base non e' sul telefono.
+/// Striscia in cima alla chat finche' i modelli non sono sul telefono: una sola per tutti, con un tasto solo.
 struct ModelBanner: View {
     @EnvironmentObject private var store: AppStore        // si aggiorna se cambia il motore
     @AppStorage(MLXEngine.chiaveScelta) private var scelta = ""
-    @ObservedObject private var base = BaseModel.shared
+    @AppStorage(ScaricoTutto.chiaveDopo) private var dopo = false
+    @ObservedObject private var tutto = ScaricoTutto.shared
 
     var body: some View {
-        // solo se il modello base serve; in pausa con un modello importato che gia' funziona non serve insistere
-        if base.fase != .pronto && store.engineKind == .mlx && base.serve && !(base.fase == .pausa && MLXEngine.scelta() != nil) {
-            VStack(alignment: .leading, spacing: 6) {
-                Label("Preparo l'AI del telefono (una volta sola)", systemImage: "arrow.down.circle").font(.subheadline.weight(.semibold))
-                BaseModelRows(compatto: true)
-            }
-            .padding(10)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 12))
-            .padding(.horizontal).padding(.top, 6)
+        if store.engineKind == .mlx, !ScaricaTutto.finito(tutto.voci), !dopo || tutto.voluto || tutto.attivo {
+            VStack(alignment: .leading, spacing: 8) { ScaricaTuttoRighe(rimanda: { dopo = true }) }
+                .padding(10)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 12))
+                .padding(.horizontal).padding(.top, 6)
         }
+    }
+}
+
+/// La stessa cosa in Impostazioni, per chi ha detto "Piu' tardi".
+struct ScaricaTuttoSection: View {
+    @ObservedObject private var tutto = ScaricoTutto.shared
+    var body: some View {
+        if !ScaricaTutto.finito(tutto.voci) { Section { ScaricaTuttoRighe() } footer: { Text("Un tasto per tutto quello che serve ai video. Qui sotto trovi le parti una per una.") } }
+    }
+}
+
+/// Un totale, un avanzamento, un tasto. Che cosa si dice e quando: Store/ScaricaTutto.swift.
+private struct ScaricaTuttoRighe: View {
+    @ObservedObject private var tutto = ScaricoTutto.shared
+    var rimanda: (() -> Void)?
+    @State private var chiediCellulare = false
+
+    var body: some View {
+        let v = tutto.voci, fermo = v.first { !$0.pronto && $0.fermo != nil }?.fermo
+        Label("Preparo l'AI del telefono", systemImage: "arrow.down.circle").font(.subheadline.weight(.semibold))
+        if tutto.attivo || tutto.voluto && fermo == nil {
+            Text(ScaricaTutto.adesso(v) ?? "Controllo spazio e rete…").font(.caption)
+            avanzamento
+            HStack {
+                Text(ScaricaTutto.avanzamento(v, alSecondo: tutto.alSecondo)).font(.caption).foregroundStyle(.secondary)
+                Spacer()
+                Button("Pausa") { tutto.pausa() }.font(.caption).buttonStyle(.borderless)
+            }
+            Text("Tieni l'app aperta. Se esci si ferma, e quando torni riprende da qui.").font(.caption2).foregroundStyle(.secondary)
+            // il primo pezzo parte da solo: gli altri aspettano il tasto
+            if !tutto.voluto, v.filter({ !$0.pronto }).count > 1 {
+                if let d = ScaricaTutto.daLiberare(v, libero: tutto.libero) { Text("Per scaricare anche il resto libera almeno \(ScaricaTutto.gbInSu(d)).").font(.caption).foregroundStyle(.orange) }
+                scarica(ScaricaTutto.tasto(v))
+            }
+        } else if let fermo {
+            avanzamento
+            Text(fermo).font(.caption).foregroundStyle(.orange)
+            if let d = ScaricaTutto.daLiberare(v, libero: tutto.libero) { Text("Per finire tutto libera almeno \(ScaricaTutto.gbInSu(d)).").font(.caption).foregroundStyle(.orange) }
+            scarica("Riprova adesso")
+            HStack {
+                Button("Usa anche la rete cellulare") { chiediCellulare = true }.font(.caption).buttonStyle(.borderless)
+                    .confirmationDialog("Usare la rete cellulare?", isPresented: $chiediCellulare, titleVisibility: .visible) {
+                        Button("Scarica con la rete cellulare") { tutto.avvia(ancheCellulare: true) }
+                        Button("Aspetto il Wi-Fi", role: .cancel) {}
+                    } message: { Text("Consuma fino a \(ScaricaTutto.gb(ScaricaTutto.restano(v))) del tuo traffico dati.") }
+                Spacer()
+                if tutto.voluto { Button("Pausa") { tutto.pausa() }.font(.caption).buttonStyle(.borderless) } else { piuTardi }
+            }
+        } else {
+            let poco = ScaricaTutto.daLiberare(v, libero: tutto.libero) != nil
+            Text(ScaricaTutto.avviso(v, libero: tutto.libero)).font(.caption).foregroundStyle(poco ? Color.orange : .secondary)
+            HStack {
+                scarica(poco ? "Ho liberato spazio, riprova" : ScaricaTutto.tasto(v))
+                Spacer()
+                piuTardi
+            }
+        }
+    }
+    private var avanzamento: some View { ProgressView(value: min(1, Double(ScaricaTutto.fatti(tutto.voci)) / Double(max(1, ScaricaTutto.totale(tutto.voci))))) }
+    private func scarica(_ t: String) -> some View {
+        Button { tutto.avvia(ancheCellulare: false) } label: { Label(t, systemImage: "arrow.down.circle") }.font(.callout).buttonStyle(.borderless)
+    }
+    @ViewBuilder private var piuTardi: some View {
+        if let rimanda { Button("Piu' tardi", action: rimanda).font(.caption).buttonStyle(.borderless).foregroundStyle(.secondary).accessibilityHint("Li ritrovi in Impostazioni, Intelligenza artificiale") }
     }
 }
 
 /// Stato del download del modello base, con i pulsanti giusti per ogni caso.
 struct BaseModelRows: View {
     @ObservedObject private var base = BaseModel.shared
-    var compatto = false
     @State private var chiediCellulare = false
 
     var body: some View {
@@ -68,7 +128,7 @@ struct BaseModelRows: View {
 
     private func scarica(_ t: String) -> some View {
         Button { base.avvia(ancheCellulare: false) } label: { Label(t, systemImage: "arrow.down.circle") }
-            .font(compatto ? .caption : .body).buttonStyle(.borderless)
+            .buttonStyle(.borderless)
     }
 
     private var quanto: String { String(format: "%.2f di %.2f GB", Double(base.fatti) / 1e9, Double(BaseModel.totale) / 1e9) }

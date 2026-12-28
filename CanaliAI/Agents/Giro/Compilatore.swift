@@ -280,7 +280,7 @@ struct Compilatore {
         let d = TempiScena.stima(s).durata
         // il colore che ricopre una foto e' quello di cui si parla: "si deposita un pigmento rosso" tingeva di verde un fenicottero
         var tinta = meglio(catalogo.tinte)
-        if s.immagini.contains(where: { ["ricopre", "scalda"].contains($0.evento) }), s.soggetti.values.contains(where: { catalogo.creati?[$0.costruttore]?.via == .foto }) {
+        if s.immagini.contains(where: { ["ricopre", "scalda"].contains($0.evento) }), s.soggetti.values.contains(where: { catalogo.creati?[$0.costruttore]?.ritagliata == true }) {
             let nomi = [("ross", "rosso"), ("rosa", "rosso"), ("aranc", "arancio"), ("giall", "giallo"), ("dorat", "giallo"), ("verd", "verde"), ("blu", "ciano"), ("azzurr", "ciano"), ("viol", "viola")]
             var conta: [String: Int] = [:]
             for w in t { if let c = nomi.first(where: { w.hasPrefix($0.0) })?.1, catalogo.tinte[c]?.stato == "pronto" { conta[c, default: 0] += 1 } }
@@ -316,6 +316,31 @@ extension TempiScena {
         }
         return .init(scena: id, origine: "stima", durata: ms(t + 0.6), frasi: out)
     }
+
+    /// I suoni delle figure in cui succede qualcosa: quale, e su che parola di `detto` (la voce legge quello, la figura si aggancia a `testo`). Gli istanti li mette SFXRules.daScena.
+    static func suoni(_ s: Scena, _ cat: Catalogo) -> [SuonoScena] {
+        let F = s.frasi, ritmo = s.aspetto.ritmo == "calmo" ? 1.2 : s.aspetto.ritmo == "serrato" ? 0.85 : 1.0
+        func posto(_ i: Int, _ parola: String, _ volta: Int) -> Double {
+            let w = ControlloScena.taglia(F[i].testo).map(ControlloScena.norma), dove = w.indices.filter { w[$0] == ControlloScena.norma(parola) }
+            let dette = F[i].detto.split(whereSeparator: \.isWhitespace), pezzi = dette.enumerated().flatMap { k, d -> [(String, Double, Double)] in
+                let q = ControlloScena.taglia(String(d)), tot = q.reduce(0) { $0 + peso($1) }; var x = Double(k)
+                return q.map { let a = x; x += peso($0) / tot; return (ControlloScena.norma($0), a, x) }
+            }
+            guard let k = dove.indices.contains(volta - 1) ? dove[volta - 1] : dove.first else { return 0 }
+            return allinea(w, pezzi, da: 0, a: Double(dette.count))[k].0
+        }
+        let tutte = F.indices.flatMap { i in F[i].immagini.map { (i, $0) } }
+        return tutte.enumerated().compactMap { n, x -> SuonoScena? in
+            let (i, m) = x
+            guard let e = cat.eventi[m.evento], let nome = e.suono, let d = e.durata, d.count == 3 else { return nil }
+            let dopo = tutte.dropFirst(n + 1).first { $0.1.taglio != "no" }.map { SuonoScena.Punto(frase: $0.0, posto: $0.1.taglio == "frase" ? nil : posto($0.0, $0.1.parola, $0.1.volta)) }
+            let chi = s.soggetti[String(m.parte.prefix { $0 != "." })]?.costruttore ?? ""
+            let dura = m.durata ?? min(d[2], max(d[0], d[1] * ritmo)), qui = colpo[m.evento + " " + chi] ?? colpo[m.evento] ?? 0
+            return SuonoScena(nome: nome, parola: .init(frase: i, posto: posto(i, m.parola, m.volta)), primo: n == 0, dura: dura, colpo: qui, fino: dopo)
+        }
+    }
+    /// A che punto dell'evento si vede il colpo (0 = subito). I numeri vengono dai disegni: scienza-eventi.js, scienza-dinosauro.js, cs-schema.js, cs-terreno.js, scienza-processi.js.
+    private static let colpo: [String: Double] = ["colpisce": 0.3, "colpisce dinosauro": 0.55, "colpisce creato_schema": 0.36, "spinge creato_schema": 0.42, "scocca": 0.3, "batte terreno_a_strati_con_pali": 0.28]
 
     /// Il contratto vuole da 20 a 100 secondi e la voce vera non dura mai come la stima: di quanto accelerarla o distenderla. nil = va bene cosi'.
     static func svelta(_ durata: Double) -> Double? {

@@ -186,11 +186,27 @@ func provaCreato() async {
     // conti con la pagina: gli stessi eventi, parte per parte (la prova della pagina rilegge questo file)
     var tutti: [[String: Any]] = []
     let sch = SoggettoCreato.schema(["Ogni pacchetto parte dal telefono e arriva al router.", "I prezzi salgono e il valore dei soldi scende.", "Se sono diversi, il sito blocca l'accesso."].enumerated().map { var q = LettoreSchema($1).proposte()[0].passo; q.id = "p\($0 + 1)"; return q })
-    for x in [s, fo, sch, DisegnoFinto.soggetto] + Scultura.famiglie.map({ f in var n: [String] = []; return SoggettoCreato.scultura(f.nome, righe: Scultura.ripara(Scultura.leggi(f.pulite, note: &n), f, note: &n), famiglia: f) }) {
+    // un oggetto 3D piccolo, coi riquadri di una parte: la pagina ne legge la stessa scheda
+    var statua = fo; statua.nome = "statua"; statua.dice = "una statua"; statua.parole = ["statua"]; statua.foto?.credito = nil; statua.foto?.propria = nil; statua.foto?.generata = true
+    let tonda = SoggettoCreato.tondo(statua, .init(splat: pallaMacchie(), camera: [0.5, 0.25]))
+    ok("un oggetto 3D per la pagina", tonda != nil)
+    for x in [s, fo, sch, DisegnoFinto.soggetto] + (tonda.map { [$0] } ?? []) + Scultura.famiglie.map({ f in var n: [String] = []; return SoggettoCreato.scultura(f.nome, righe: Scultura.ripara(Scultura.leggi(f.pulite, note: &n), f, note: &n), famiglia: f) }) {
         let c = x.costruttore
         tutti.append(["creato": try! JSONSerialization.jsonObject(with: Scena.scrittore.encode(x)), "parti": c.parti.mapValues { $0.eventi.keys.sorted() }, "piani": c.piani.sorted(), "ancore": c.ancore.sorted()])
     }
     let dati = try! JSONSerialization.data(withJSONObject: tutti, options: [.sortedKeys]), atteso = K.appendingPathComponent("creati.esempio.json")
     if ProcessInfo.processInfo.environment["RISCRIVI"] != nil { try! dati.write(to: atteso) }
-    ok("la pagina prova gli stessi dati (altrimenti RISCRIVI=1)", (try? Data(contentsOf: atteso)) == dati)
+    // Mac e Linux non arrotondano uguale l'ultima cifra: i numeri valgono se sono vicini, il resto deve essere uguale
+    func diverso(_ a: Any?, _ b: Any?, _ dove: String = "") -> String? {
+        if let x = a as? [String: Any], let y = b as? [String: Any] {
+            if Set(x.keys) != Set(y.keys) { return "\(dove): nomi diversi" }
+            return x.keys.sorted().lazy.compactMap { diverso(x[$0], y[$0], "\(dove).\($0)") }.first
+        }
+        if let x = a as? [Any], let y = b as? [Any] { return x.count != y.count ? "\(dove): \(x.count) e \(y.count)" : zip(x, y).enumerated().lazy.compactMap { diverso($1.0, $1.1, "\(dove)[\($0)]") }.first }
+        if let x = a as? String, let y = b as? String { return x == y ? nil : "\(dove): \(x.prefix(40)) e \(y.prefix(40))" }
+        if let x = a as? NSNumber, let y = b as? NSNumber { return abs(x.doubleValue - y.doubleValue) <= 1e-6 * max(1, abs(x.doubleValue)) ? nil : "\(dove): \(x) e \(y)" }
+        return a is NSNull && b is NSNull ? nil : "\(dove): tipi diversi"
+    }
+    let scarto = diverso(try? JSONSerialization.jsonObject(with: Data(contentsOf: atteso)), try? JSONSerialization.jsonObject(with: dati))
+    ok("la pagina prova gli stessi dati (altrimenti RISCRIVI=1)", scarto == nil, scarto ?? "")
 }

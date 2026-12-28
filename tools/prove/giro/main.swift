@@ -5,6 +5,10 @@ setvbuf(stdout, nil, _IONBF, 0)
 var no = 0, si = 0
 func ok(_ n: String, _ b: Bool, _ che: @autoclosure () -> String = "") { if b { si += 1 } else { no += 1; print(" NO  \(n) \(che())") } }
 let K = URL(fileURLWithPath: CommandLine.arguments[1])
+extension Giro.Lavoro {
+    /// Fatti provati, niente immagini semplici ne' soggetti ancora da guardare: gli stessi motivi di Pubblicazione.motivi.
+    var tutteProvate: Bool { fattiProvati && (immaginiSemplici ?? [:]).isEmpty && (creatiVisti == true || creatiUsati.isEmpty) }
+}
 func file(_ n: String) -> Data { try! Data(contentsOf: K.appendingPathComponent(n)) }
 let catalogo = try! JSONDecoder().decode(Catalogo.self, from: file("catalogo.esempio.json"))
 let schemi = URL(fileURLWithPath: CommandLine.arguments[2])
@@ -31,7 +35,7 @@ do {   // la stessa figura non torna mai uguale: cambiano lato e distanza, non p
     Compilatore.varia(&due, piani: { _ in ["intero", "medio", "macro"] }, camera: { $0 == "sorvola" })
     ok("un cambiamento gia' avvenuto non si ripete", due[0].immagini.map(\.evento) == ["trasforma", "trasforma", "trasforma", "accende", "sorvola", "sorvola"], "\(due[0].immagini.map(\.evento))")
 }
-await provaCreato()
+await provaCreato(); await provaGenerata(); await provaUnione()
 await provaGiro()
 await provaMiglioria()
 await provaTreShort()

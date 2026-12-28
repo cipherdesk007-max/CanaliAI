@@ -12,6 +12,7 @@ done < $Q/versioni/elenco.txt
 # i tipi di oggi, presi dal codice vero: messaggi e accessi
 { echo "import Foundation"
   sed -n '/^struct ChatMessage/,/^}/p' $A/Store/ChatStore.swift
+  sed -n '/^struct SchedaAiuto/,/Il testo da copiare/p' $A/Agents/ChiediAiuto.swift | sed '$d'; echo '}'      # solo i dati, non il testo della domanda
   sed -n '/^struct ChatMedia:/,/^}/p' $A/Store/MediaFiles.swift
   sed -n '/^struct FotogrammaVisto/,/^}/p' $A/Agents/Visti.swift
   sed -n '/^struct Tollerante/,/^}/p; /^struct Attivita/,/^}/p; /^enum ContestoChat/,/^}/p' $A/Store/Conversazioni.swift
@@ -20,7 +21,7 @@ done < $Q/versioni/elenco.txt
   echo "struct TastiChat: Codable, Hashable {}; struct Tocco: Sendable { var messaggio = UUID() }"
   echo "enum PartnerDati { static let permesso = \"\" }; enum RuleBook { static let speechLead = 0.2 }"
 } > "$O/tipi.swift"
-${SWC:-swiftc} -swift-version 5 "$O/tipi.swift" $A/Models/{Models,Duello,ImmagineVera}.swift $A/Agents/Curatore.swift $A/Store/{StorageCleaner,Migrazione,Archivio}.swift $Q/main.swift -o "$O/prova"
+${SWC:-swiftc} -swift-version 5 "$O/tipi.swift" $A/Models/{Models,Duello,ImmagineVera}.swift $A/Agents/Curatore.swift $A/Store/{StorageCleaner,Migrazione,Archivio,Ripartenza}.swift $Q/{main,ripartenza}.swift -o "$O/prova"
 P=""
 if [ "$(uname)" = Linux ] && [ "$(id -u)" = 0 ] && mkdir "$O/piccola" && mount -t tmpfs -o size=1m tmpfs "$O/piccola" 2>/dev/null; then P="$O/piccola"; fi
 "$O/prova" "$O/semi" "$O/lavoro" $P

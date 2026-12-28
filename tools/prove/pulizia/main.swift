@@ -27,7 +27,7 @@ let tenere = [D + "canaliai.json", D + "canaliai-chat.json", D + "canaliai-train
               D + "Canali/Mio/copertine/2026-12-24 Il mare (ab12)/1-fianco.jpg", D + "Canali/Mio/lingue/2026-12-24 Il mare (ab12)/audio-en.m4a", S + "fatti.json", C + "fonti/a1b2c3",
               S + "tokens/\(id[0]).json", S + "ModelloBase/Qwen3.5-2B-4bit/model.safetensors", S + "ModelloBase/Ternary-Bonsai-2-9B-mlx-2bit/model.safetensors",
               S + "ModelloBase/Qwen3.5-4B-MLX-4bit/.model.safetensors.parte", S + "Voce/supertonic-3/onnx/a.onnx", S + "Voce/supertonic-3/onnx/b.onnx.parte",
-              S + "ai-al-lavoro.json", C + "com.canaliai.app/Cache.db"]
+              S + "ai-al-lavoro.json", C + "com.canaliai.app/Cache.db", D + "Soggetti creati/creato_ape.json", D + "Soggetti creati/creato_ape.splat", D + "Oggetti creati/tazza.json"]
 // avanzi sicuri
 let avanzi = [D + "canaliai-setup.applied.json", D + "Videos/\(id[1]).video.mp4", D + "Videos/\(id[1]).caf", D + "Videos/\(id[1]).m4a", D + "Videos/\(id[1]).music.tmp",
               D + "Models/.canaliai-qwen-download/tokenizer.json", D + "Adattatori/.vecchio-usb/adapters.safetensors", D + "Adattatori/.importo/adapter_config.json",
@@ -39,7 +39,7 @@ let nuoviAdattatori = [("buono", #"{"id":"5555666677778888","origine":"utente","
 // da chiedere
 let chiedere = [D + "Giri/\(id[2])/scena.json", D + "Videos/\(id[2]).mp4", D + "Videos/vacanze.mp4", D + "Videos/registrazione.m4a", D + "Videos/\(id[5]).mp4", D + "Models/bonsai-mio/model.safetensors",
                 D + "Models/.importo-import/x.safetensors", D + "Adattatori/prima/adapters.safetensors", D + "Esempi/b.jpg", D + "Canali/Tolto/memoria.md",
-                D + "Inbox/file.pdf", D + "parte1.canaliai", D + "bonsai.gguf", D + "Appunti.txt", D + "huggingface/models/x/model.safetensors",
+                D + "Soggetti creati/In prova/interi/creato_vulcano.splat", D + "Inbox/file.pdf", D + "parte1.canaliai", D + "bonsai.gguf", D + "Appunti.txt", D + "huggingface/models/x/model.safetensors",
                 S + "ModelloBase/Sconosciuto/model.safetensors", S + "Altro/x", S + "Voce/altra/x", C + "strana/x"]
 for p in tenere + avanzi + chiedere { scrivi(p) }
 func scheda(_ n: String, _ j: String) { try! Data(j.utf8).write(to: casa.appendingPathComponent(D + "Adattatori/" + n + "/canaliai.json")) }

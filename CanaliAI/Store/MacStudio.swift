@@ -437,6 +437,36 @@ final class MacStudio: ObservableObject {
     }
 }
 
+extension MacStudio {
+    /// Il Mac rilegge la scheda. nil = non c'e', ha altro da fare o non ha risposto in tempo: l'iPhone va avanti da solo.
+    func rileggi(_ r: MacLavoro.Revisione) async -> [RilievoMac]? {
+        guarda()
+        guard modo != .telefono, insieme.isEmpty, !r.frasi.isEmpty, MacRevisore.conviene(mac) else { return nil }
+        let l = MacLavoro.revisione(r)
+        guard (try? cartella.consegnaAlMac(l)) != nil else { return nil }
+        let inizio = Date()
+        while true {
+            let t = Date().timeIntervalSince(inizio)
+            var mossa = cartella.decidi(l.id, attesa: t, ferma: 0)
+            if mossa == .aspetta, Task.isCancelled { mossa = .faccioIo("non serve più") }
+            if mossa == .aspetta, t > r.secondi + 5 || t > MacRevisore.presa && cartella.stato(l.id) == nil { mossa = .faccioIo("il Mac non ha risposto in tempo") }
+            switch mossa {
+            case .aspetta:
+                try? await Task.sleep(nanoseconds: 500_000_000)
+            case .importa:
+                let e = try? cartella.esito(l.id, tipo: "revisione", impronta: Self.impronta)
+                cartella.elimina(l.id)
+                return e?.revisione.map { MacRevisore.buoni($0.problemi, di: r) }
+            case .faccioIo(let perche):
+                guard cartella.ritira(l.id, motivo: perche) else { continue }
+                cartella.elimina(l.id)
+                AppStore.diary("Mac: \(perche), la scheda non è stata riletta")
+                return nil
+            }
+        }
+    }
+}
+
 /// Un motore di testo come gli altri: chi lo usa non sa se ha risposto il Mac o l'iPhone.
 struct MacScrittore: LLMEngine {
     let telefono: any LLMEngine

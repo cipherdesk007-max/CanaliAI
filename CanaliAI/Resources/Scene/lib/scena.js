@@ -1,9 +1,9 @@
 // Da scena.json + tempi.json al video: tempi -> piani, stato ricalcolato da zero, camera dalle misure del soggetto, testi. Qui non c'e' niente scritto per un video in particolare.
 import { creaMotore, creaVideo, gruppi, THREE, ease, smoothstep, clamp01, lerp, camera } from './spiega.js';
-import { controlla, norm, taglia, strumenti } from './scena-controlla.js';
+import { controlla, norm, strumenti } from './scena-controlla.js';
 import { guastiCreati, schedaDi } from './cs-creato.js';
 import { catalogo, conCreati } from './costruttori.js';
-import { creaM, V, maglia } from './scienza-mat.js';
+import { creaM, V } from './scienza-mat.js';
 import { numero } from './scienza-misure.js';
 import { rng } from './math.js';
 import { inquadra, assi } from './scena-camera.js';
@@ -62,7 +62,7 @@ let MOTORE = null, X = null; const ERR = (codice, messaggio, dove = '') => ({ li
 async function monta(sc, te, base) {
   // i soggetti creati apposta viaggiano dentro la scena: valgono solo per lei
   const guasti = guastiCreati(sc?.creati); if (guasti.length) return { errori: guasti }; const { cat, VOCI } = conCreati(sc?.creati), errori = controlla(cat, sc, te); if (errori.some((e) => e.livello === 'blocca')) return { errori };
-  await Promise.all([500, 800].map((p) => document.fonts.load(`${p} 60px Figtree`, 'perché 1,79'))); const E = MOTORE || (MOTORE = preparaAmbienti(creaMotore({}))), L = Object.assign(compila(sc, te, cat), { provino: sc.creati?.creato_schema?.schema?.provino === true }), tinta = cat.tinte[sc.aspetto.tinta].hex, vivi = new Map(), P0 = {};
+  const nudo = sc.id === 'provino' && Object.values(sc.creati || {}).some((c) => c.via === 'macchie'); /* un oggetto 3D da far guardare all'AI (Provino.giroAttorno): ne' scritte ne' fondo colorato */ await Promise.all([500, 800].map((p) => document.fonts.load(`${p} 60px Figtree`, 'perché 1,79'))); const E = MOTORE || (MOTORE = preparaAmbienti(creaMotore({}))), L = Object.assign(compila(sc, te, cat), { provino: sc.creati?.creato_schema?.schema?.provino === true || nudo }), tinta = cat.tinte[sc.aspetto.tinta].hex, vivi = new Map(), P0 = {};
   const F = Object.fromEntries(sc.fatti.map((f) => [f.id, f]));
   for (const n in sc.soggetti) { const c = cat.costruttori[sc.soggetti[n].costruttore], A = {}; for (const k in c.parametri) { let v = sc.soggetti[n].parametri[k] ?? c.parametri[k].predefinito; if (v && typeof v === 'object') v = F[v.fatto].valore; if (v !== undefined) A[k] = v; } P0[n] = A; const voce = VOCI[sc.soggetti[n].costruttore]; if (voce.risorse) await voce.risorse(E, base, A); }
   function soggetto(n) {
@@ -103,7 +103,7 @@ async function monta(sc, te, base) {
   const meta = (a, b, k) => ({ m: a.m.map((x, i) => lerp(x, b.m[i], k)), az: lerp(a.az, b.az, k), el: lerp(a.el, b.el, k), d: Math.exp(lerp(Math.log(a.d), Math.log(b.d), k)), fov: lerp(a.fov ?? 30, b.fov ?? 30, k), rol: lerp(a.rol || 0, b.rol || 0, k) });
   function applica(S, p, t) { for (const [n, q] of vivi) q.g.visible = n === p.sogg; const q = vivi.get(p.sogg); q.liv.uT.value = t; q.o.posa(S[p.sogg], t, vistaDi(p, t)); q.g.updateMatrixWorld(true); }
   /** I colori del fondo: uno per atto, scelti dal seme. Fuori dallo studio c'e' il posto vero. */
-  const mondi = new Map(), colori = (p) => { if (p.ambiente === 'luogo') return null; if (!mondi.has(p.ia)) mondi.set(p.ia, mondoDi(sc.aspetto.tinta, sc.seme, p.ia)); return mondi.get(p.ia); };
+  const mondi = new Map(), colori = (p) => { if (p.ambiente === 'luogo' || nudo) return null; if (!mondi.has(p.ia)) mondi.set(p.ia, mondoDi(sc.aspetto.tinta, sc.seme, p.ia)); return mondi.get(p.ia); };
   function ambiente(E, p, t, c) { const q = vivi.get(p.sogg), m = colori(p); E.ambiente(p.ambiente, sc.aspetto.luce, c, q.o.luci || {}, m && { ...m, t, ta: t - L.atti[p.ia].da, seme: sc.seme }); q.o.ambiente?.(E, vistaDi(p, t), c); }
   const { renderer } = E, W = renderer.domElement.width, H = renderer.domElement.height, taglia2 = (p) => { const i = p.indexOf('.'); return [p.slice(0, i), p.slice(i + 1)]; };
   const etichette = L.etichette.map((e) => { if (e.fisso) return e; const [n, a] = taglia2(e.ancora); return { ...e, punto: (t) => { const q = vivi.get(n); if (!q) return V(0, 0, 1e9); const x = q.o.ancora(a, t); return (x.p || x).clone(); }, prep: () => { const q = vivi.get(n), x = q && q.o.ancora(a, e.da); return x && x.senzaFilo; }, n, a2: a }; });

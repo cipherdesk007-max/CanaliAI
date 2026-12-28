@@ -45,7 +45,9 @@ extension ChatStore {
         let conv = conversazioneOra, aperta = domandaAperta
         if case .qualeCanale(let prima)? = aperta?.cosa {
             g.domande.chiudi(in: conv)
-            guard let c = Self.nominato(testo, store), let k = ComandoPiano.leggi(prima) else { return false }
+            guard let c = Self.nominato(testo, store) else { return false }
+            if let k = ComandoCanale.leggi(prima) { cambia(k, c, detto: prima, store: store); return true }
+            guard let k = ComandoPiano.leggi(prima) else { return false }
             await esegui(k, canale: c, frase: prima, store: store)
             return true
         }
@@ -177,9 +179,58 @@ extension ChatStore {
     }
 
     static func nominato(_ s: String, _ store: AppStore) -> Channel? {
-        let t = " " + ScriptParser.words(s).joined(separator: " ") + " "
-        return store.channels.filter { let n = ScriptParser.words($0.title).joined(separator: " "); return !n.isEmpty && t.contains(" \(n) ") }.max { $0.title.count < $1.title.count }
+        ComandoCanale.nominato(s, store.channels.map(\.title)).flatMap { n in store.channels.first { $0.title == n } }
     }
+
+    // MARK: tono, argomento e visibilita'
+
+    /// Il canale di cui parla "il tono fallo serio": quello nominato, quello della chat, o l'unico che c'e'. nil = non si sa.
+    private func bersaglio(_ k: ComandoCanale.Letto, _ conv: UUID?, _ store: AppStore) -> Channel? {
+        k.canale.flatMap { n in store.channels.first { $0.title == n } } ?? conv.flatMap { store.channel($0) } ?? (store.channels.count == 1 ? store.channels[0] : nil)
+    }
+    /// Vince sulle regole dette in chat ("da adesso un tono serio") quando si sa di quale canale si parla.
+    func eDelCanale(_ testo: String, in conv: UUID, store: AppStore) -> Bool {
+        ComandoCanale.leggi(testo, titoli: store.channels.map(\.title)).map { $0.nominaCanale || bersaglio($0, conv, store) != nil } ?? false
+    }
+    /// true = era per le impostazioni di un canale e ho gia' risposto.
+    func cambiaCanale(_ testo: String, store: AppStore) -> Bool {
+        guard !store.channels.isEmpty, let k = ComandoCanale.leggi(testo, titoli: store.channels.map(\.title)) else { return false }
+        if let c = bersaglio(k, ContestoChat.conversazione, store) { cambia(k, c, detto: testo, store: store) }
+        else { chiedi("Su quale canale? " + store.channels.map(\.title).joined(separator: ", "), .qualeCanale(testo)) }
+        return true
+    }
+    private func cambia(_ k: ComandoCanale.Letto, _ c: Channel, detto: String, store: AppStore) {
+        if let q = ChatBrain.manca(k.azione, detto: [detto]) { post(q) } else if let v = k.valore { imposta(c, k.campo, v, aggiunge: k.aggiunge, said: detto, store: store) }
+    }
+    /// Cambia un'impostazione del canale: la chiamano la chat senza modello e l'azione "imposta" del modello.
+    func imposta(_ canale: Channel, _ campo: String, _ v: String, aggiunge: Bool, said: String, store: AppStore) {
+        var c = canale, detto: String
+        switch campo.lowercased() {
+        case "niche", "nicchia", "argomento":
+            c.niche = aggiunge ? ComandoCanale.unisci(c.niche, v) : v; detto = "ora parla di: \(c.niche)"
+        case "tone", "tono": c.tone = v; detto = "tono: \(v)"
+        case "mix", "tipo":
+            guard let m = ComandoCanale.tipo(v) else { post("Vuoi Shorts, video lunghi o tutti e due?"); return }
+            c.mix = m; detto = m.label
+        case "videosperday", "video", "video_al_giorno":
+            guard let n = Int(v.filter(\.isNumber)) else { post("Quanti video al giorno vuoi? Scrivimi un numero."); return }
+            c.videosPerDay = max(1, min(QuantiVideo.massimo, n)); detto = "video al giorno: \(c.videosPerDay)"
+            if let a = QuantiVideo.avviso(c.videosPerDay) { post(a) }
+        case "autopilot", "autopilota":
+            let on = ["on", "si", "sì", "true", "attivo"].contains(v.lowercased())
+            if on, OrdineChiaro.autopilota(said) != true { chiediAutopilota(true); return }
+            if on, !c.autopilot, !c.pilotaPermesso { post(Channel.mancaPilota(c)); return }
+            c.autopilot = on; detto = "autopilota \(on ? "acceso" : "spento")"
+        case "brief", "obiettivo", "descrizione": c.brief = v; detto = "obiettivo: \(v)"
+        case "privacy", "visibilita":
+            guard let p = ComandoCanale.visibilita(v) else { post("Chi deve vedere i video? Tutti, solo chi ha il link, o solo tu?"); return }
+            c.privacy = p; detto = "i prossimi video si caricano cosi': \(p.label.lowercased()) (\(p == .public ? "li vedono tutti" : p == .unlisted ? "li vede chi ha il link" : "li vedi solo tu")). Quelli gia' online restano com'erano"
+        default: post("Questo non lo so cambiare da qui: guarda in Canali > \(c.title)."); return
+        }
+        store.update(c)
+        post("Fatto. \(c.title), \(detto).")
+    }
+
     /// "domani fai un video sui gatti su Cucina Lampo" -> senza "su Cucina Lampo": non e' l'argomento.
     static func senzaCanale(_ s: String, _ c: Channel?) -> String {
         guard let c else { return s }
@@ -294,6 +345,7 @@ extension ChatStore {
             if si { await esegui(.detta(l), canale: c, frase: "", store: store) } else { post("Va bene, niente video.") }
         case .crea(let a, let detto):
             if si, a.value == PortaUtente.valore || a.field == PortaUtente.valore, let q = a.topic { PortaUtente.shared.vaiAvanti(q) }
+            if !si { Self.senzaModelli = nil }
             if si { await perform(a, store: store, said: detto) } else if a.name == "autopilota" { post("Va bene, resta com'e'.") } else if a.value == PortaUtente.valore || a.field == PortaUtente.valore { post("Va bene, niente video su questo.") } else { post("Va bene. Riscrivimi la richiesta con altre parole.") }
         case .componente(let v, let f): await rispondiComponente(v, f, si, store: store)
         case .serve(let v, let f): if si { chiediFoto(v, f, store: store) } else { await rispondiServe(v, f, store: store) }

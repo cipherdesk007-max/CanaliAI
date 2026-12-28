@@ -79,8 +79,22 @@ final class RulesStore: ObservableObject {
         if l != libro { libro = l; salva() }
         return r
     }
+    /// "Solo stavolta": vale per il prossimo video chiesto in chat, in memoria e basta. La toglie ChatStore quando quel video e' finito.
+    var stavolta: String? { didSet { if stavolta != oldValue { Self.copia.metti(vivo) } } }
+    private var vivo: LibroRegole {
+        guard let stavolta, SicurezzaRegole.vieta(stavolta) == nil else { return libro }
+        var l = libro; l.aggiungi(stavolta, origine: Regola.programmatore); return l
+    }
+    /// La regola di una risposta incollata, scelta dalla persona con "Tienila". Le protezioni si guardano anche qui.
+    @discardableResult func tieni(delProgrammatore t: String) -> Bool {
+        guard SicurezzaRegole.vieta(t) == nil else { return false }
+        return cambia { $0.aggiungi(t, origine: Regola.programmatore) } != nil
+    }
+    /// Anche quelle tolte: il testo puo' essere rimasto in una vecchia domanda.
+    var testiDelProgrammatore: [String] { libro.voci.filter(\.delProgrammatore).map(\.testo) + [stavolta].compactMap { $0 } }
+
     private func salva() {
-        Self.copia.metti(libro)
+        Self.copia.metti(vivo)
         if let d = try? JSONEncoder().encode(libro) { try? d.write(to: Self.cartella.appendingPathComponent(Self.mio), options: .atomic) }
         scriviPerIlMac()
     }
@@ -100,9 +114,10 @@ final class RulesStore: ObservableObject {
         if l != libro { libro = l; salva() } else if visto == nil, !l.voci.isEmpty { scriviPerIlMac() }
     }
     private func scriviPerIlMac() {
-        let accese = libro.righe(nil).filter(\.attiva).map(\.testo), generali = accese.filter { RegolaLetta.leggi($0).vietata == nil }
+        // le regole del programmatore restano qui: il Mac aggiunge le regole che riceve agli esempi di addestramento
+        let accese = libro.righe(nil).filter { $0.attiva && !$0.delProgrammatore }.map(\.testo), generali = accese.filter { RegolaLetta.leggi($0).vietata == nil }
         let e = JSONEncoder(); e.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]
-        guard let d = try? e.encode(FileMac(testo: RegoleVive.blocco(generali), regole: generali, vietate: accese.filter { !generali.contains($0) }, voci: libro.voci.map(VoceFile.init))), d != visto else { return }
+        guard let d = try? e.encode(FileMac(testo: RegoleVive.blocco(generali), regole: generali, vietate: accese.filter { !generali.contains($0) }, voci: libro.voci.filter { !$0.delProgrammatore }.map(VoceFile.init))), d != visto else { return }
         try? d.write(to: Self.cartella.appendingPathComponent(Self.colMac), options: .atomic)
         visto = d
     }

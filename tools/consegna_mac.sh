@@ -10,7 +10,7 @@ DOVE="${1:-$PWD}"; mkdir -p "$DOVE"; DOVE="$(cd "$DOVE" && pwd)"
 C="$(git rev-parse --short "${2:-HEAD}")"
 CASA="YT Manager AI per Mac"; ZIP="$DOVE/YT-Manager-AI-Mac-$C.zip"
 T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
-no() { echo "consegna_mac: $1" >&2; exit 1; }
+no() { rm -f "$ZIP"; echo "consegna_mac: $1 (zip tolto: non va consegnato)" >&2; exit 1; }
 [ -z "$(git status --porcelain -- training/pc)" ] || echo "Attenzione: in training/pc ci sono modifiche non salvate in un commit: nello zip non ci sono."
 
 mkdir -p "$T/da" "$T/zip/$CASA"
@@ -31,8 +31,8 @@ find "$CASA" -type f | LC_ALL=C sort | zip -qX "$ZIP" -@
 mkdir "$T/nuova"; unzip -q "$ZIP" -d "$T/nuova"; P="$T/nuova/$CASA"
 [ "$(ls "$T/nuova")" = "$CASA" ] || no "nello zip c'e' piu' di una cartella"
 for F in CanaliAI-PC.command Togli-CanaliAI-PC.command; do [ -x "$P/$F" ] || no "$F non si puo' aprire: ha perso il permesso"; done
-for F in LEGGIMI.txt motore.py telefono.py gui.html finestra.py train_torch.py esame.py requirements.txt vincoli-mac-intel.txt \
-         studio/innesto.py studio/studio.py studio/atti.py studio/fai_atti.py studio/fai_video.py studio/pagina.js studio/audio.js studio/finestra.js studio/requisiti.txt; do
+for F in LEGGIMI.txt motore.py figli.py ripartenza.py telefono.py gui.html finestra.py train_torch.py esame.py requirements.txt vincoli-mac-intel.txt \
+         studio/innesto.py studio/revisore.py studio/vita.py studio/studio.py studio/atti.py studio/fai_atti.py studio/fai_video.py studio/pagina.js studio/audio.js studio/finestra.js studio/requisiti.txt; do
   [ -s "$P/$F" ] || no "manca $F"
 done
 MALE="$(find "$P" \( -name '*.jsonl' -o -name '*.safetensors' -o -name '*seed*' -o -name '*.pyc' -o -name __pycache__ -o -name tests -o -name campione -o -name data \
@@ -44,7 +44,9 @@ from pathlib import Path
 p = Path(sys.argv[1])
 # si leggono tutti, e ogni modulo del programma che importano c'e' davvero
 nostri = {f.stem for f in p.glob("*.py")} | {f.stem for f in (p / "studio").glob("*.py")}
-nel_ramo = {Path(f).stem for f in subprocess.run(["git", "-C", sys.argv[2], "ls-files", "training/pc"], capture_output=True, text=True, check=True).stdout.split("\n") if f.endswith(".py")}
+# (le librerie finte delle prove, in sottocartelle di tests/, hanno il nome di quelle vere: non contano)
+nel_ramo = {Path(f).stem for f in subprocess.run(["git", "-C", sys.argv[2], "ls-files", "training/pc"], capture_output=True, text=True, check=True).stdout.split("\n")
+            if f.endswith(".py") and not f.startswith("training/pc/tests/") or f.count("/") == 3 and f.endswith(".py")}
 for f in [*p.glob("*.py"), *(p / "studio").glob("*.py")]:
     for n in ast.walk(ast.parse(f.read_text(encoding="utf-8"), str(f))):
         for m in ([a.name for a in n.names] if isinstance(n, ast.Import) else [n.module or ""] if isinstance(n, ast.ImportFrom) else []):

@@ -49,6 +49,8 @@ struct Giro: Sendable {
         var metodo: Int? = 2
         /// Hai letto "non trovo conferma" e hai scelto di andare avanti lo stesso: per questo video niente pilota automatico.
         var forzata: Bool? = nil
+        /// I titoli delle voci che l'AI ha scelto per questa domanda (FontiScelte): non sono "un'altra cosa" solo perche' si chiamano in un altro modo.
+        var accettati: [String]? = nil
         /// Il testo l'hai scritto tu: le parole non si toccano e i fatti non li ha controllati nessuno. Niente pilota automatico.
         var tuo: Bool? = nil
         var portaPassata: Bool? = nil, catena: String? = nil, frasi: [FraseDetta]? = nil, controllate: Bool? = nil
@@ -85,8 +87,6 @@ struct Giro: Sendable {
             guard forzata != true, tuo != true, let s = scena, let c = citate, let d = dubbi, d.isEmpty, !s.frasi.isEmpty else { return false }
             return s.frasi.allSatisfy { Giro.dice($0.testo).isEmpty || !(c[$0.id] ?? []).isEmpty }
         }
-        /// Fatti provati e immagini che fanno vedere la cosa mentre succede: solo cosi' il pilota automatico puo' pubblicare.
-        var tutteProvate: Bool { fattiProvati && (immaginiSemplici ?? [:]).isEmpty && (creatiVisti == true || creatiUsati.isEmpty) }
         init(id: String, seme: Int, domanda: String, fonti: [Fonte]) { self.id = id; self.seme = seme; self.domanda = domanda; self.fonti = fonti }
     }
     struct Fonte: Codable, Hashable, Sendable {

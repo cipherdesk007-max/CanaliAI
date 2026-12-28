@@ -172,13 +172,9 @@ private struct ScaricaGrande: View {
             if BigModel.scaricato(livello) { Button("Elimina (libera \(peso))", role: .destructive) { chiediElimina = true }.disabled(store.working || centro.inProva) }
         case .manca, .pausa:
             if grande.fatti > 0 { Text("Download in pausa: \(quanto).").font(.caption).foregroundStyle(.secondary) }
-            if !Livelli.presente(.q2b) {
-                Text("Prima finisce il download del 2B, che serve sempre.").font(.caption).foregroundStyle(.secondary)
-            } else {
-                Text(consiglio).font(.caption).foregroundStyle(.secondary)
-                Button { grande.avvia(ancheCellulare: false) } label: {
-                    Label(grande.fatti > 0 ? "Riprendi il download" : "Scarica il \(livello.rawValue)", systemImage: "arrow.down.circle")
-                }
+            Text(consiglio).font(.caption).foregroundStyle(.secondary)
+            Button { grande.avvia(ancheCellulare: false) } label: {
+                Label(grande.fatti > 0 ? "Riprendi il download" : "Scarica il \(livello.rawValue)", systemImage: "arrow.down.circle")
             }
         case .cerco:
             HStack { ProgressView(); Text("Controllo spazio e rete…").font(.caption) }
