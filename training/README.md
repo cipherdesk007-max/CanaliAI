@@ -1,13 +1,13 @@
 # YT Manager AI: allenamento
 
 **Per il tuo Mac (anche Intel): usa `pc/CanaliAI-PC.command`, con un doppio clic. Le istruzioni sono in [`pc/README.md`](pc/README.md); lo zip da consegnare si fa con `bash tools/consegna_mac.sh`.**
-Impara solo dagli esempi dell'utente e parte dal modello base.
+Per ora l'addestramento lì è spento (`motore.ADDESTRA`).
 
 **`data/seed-*.jsonl` e `seed_examples.json` non sono dell'utente e non vanno nel prodotto**: non entrano nell'app e nemmeno nel programma del Mac.
 Restano qui solo come materiale di prova (`tools/prove/canale`) e per gli esperimenti a mano di questa pagina.
 
-Il resto di questa pagina (distillazione con un modello grande su Mac con chip Apple, Colab) e' una strada alternativa, fuori dal prodotto: se
-usi i file `seed-*`, il modello che ne esce ha imparato da esempi non tuoi.
+Il resto di questa pagina (distillazione con un modello grande su Mac con chip Apple, Colab) e' una strada alternativa, fuori dal prodotto.
+`train.sh` e il quaderno Colab si fermano con un errore se trovano un file `seed-*`: spostali prima fuori da `data/`.
 
 ---
 

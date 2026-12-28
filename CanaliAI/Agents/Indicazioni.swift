@@ -75,6 +75,7 @@ extension Indicazioni {
     /// "Perche' la cifratura non basta (Short ShowGamers)" -> senza la nota: formato e canale non sono argomento, e la voce li leggerebbe. `canali` = i nomi dei canali che ci sono.
     /// Una parentesi che spiega ("la fusione (nucleare)", "(short squeeze)") resta.
     static func senzaNote(_ s: String, canali: [String] = []) -> String {
+        let s = senzaOrdini(s)
         func unito(_ x: String) -> String { x.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: Locale(identifier: "it_IT")).lowercased().filter { $0.isLetter || $0.isNumber } }
         let noti = canali.map(unito).filter { $0.count >= 3 }
         let formati: Set<String> = ["short", "shorts", "video", "lungo", "corto", "breve", "verticale", "orizzontale", "formato", "youtube", "916", "169", "canale", "per", "il", "lo", "uno", "un", "di", "del", "su", "sul", "da", "secondi", "minuti", "sec", "min"], forti: Set<String> = ["short", "shorts", "video", "formato", "canale", "youtube", "verticale", "orizzontale", "916", "169"]
@@ -100,12 +101,28 @@ extension Indicazioni {
         return ScriptParser.content(t).isEmpty ? s : t
     }
 
+    /// "Come si formano i fulmini. Spiega tutti i passaggi, con parole semplici." -> "Come si formano i fulmini". Sono cose che gli agenti fanno gia' per ogni Short: nell'argomento finirebbero nel titolo e nelle ricerche.
+    static func senzaOrdini(_ s: String) -> String {
+        var t = s
+        for _ in 0..<4 {
+            // "in" e "con" sono un ordine solo dopo un segno ("..., con parole semplici") o dietro un verbo che spiega: "l'uomo parla in modo semplice ai neonati" e' l'argomento
+            let modo = #"\b(?:passagg\w+|passo (?:per|dopo) passo|(?:tutti )?i passi|parole (?:semplici|facili|chiare)|modo (?:semplice|facile|chiaro)|risposta completa|(?:alla|la) fine(?=\s*[.!]?\s*$))\b[^.!?;,]{0,60}[.!]?\s*$"#
+            var n = ScriptParser.replace(#"(?i)(?<=[\p{L}\p{N}")»?])\s*(?:(?:[.!;,:]|(?<=\?))\s*(?:e\s+|ma\s+|poi\s+)?(?:con|in|fino|usa|usando|dimmi|fallo|falla|(?:spieg|raccont)(?:a|alo|ala|ami|amelo|ando))|\s(?:(?:e|ma|poi)\s+)?(?:(?:spieg|raccont)(?:alo|ala|ami|amelo|ando)|fallo|falla|usando))\b[^.!?;,]{0,60}"# + modo, in: t, with: "")
+            // "... e spiega i passaggi", "spiegati in modo semplice": qui il verbo c'e'
+            n = ScriptParser.replace(#"(?i)(?<=[\p{L}\p{N}")»])\s+(?:(?:e|ma|poi)\s+(?:spiega|racconta|dimmi|usa)|(?:spiegat|raccontat)[oaie])\b[^.!?;,]{0,60}"# + modo, in: n, with: "")
+            if n == t { break }
+            t = n
+        }
+        t = t.trimmingCharacters(in: .whitespaces)
+        return ScriptParser.content(t).isEmpty ? s : t
+    }
+
     /// "uno short su come i gatti cadono su quattro zampe" -> "Come i gatti cadono su quattro zampe" (il primo "su", non l'ultimo).
     static func argomento(_ x: String) -> String? {
         let t = x.replacingOccurrences(of: "\u{2019}", with: "'")
         let re = try! NSRegularExpression(pattern: #"\b(?:video|shorts?|puntata|idea|lungo|corto|serie|rubrica)\b[^,;]{0,40}?\s(sull'|sullo |sulla |sulle |sugli |sui |sul |su |riguardo (?:a |al |alla )?|che spiega |che parla di |di come |dedicat[oa] a )(.+)$"#, options: [.caseInsensitive])
         guard let m = re.firstMatch(in: t, range: NSRange(t.startIndex..., in: t)), let k = Range(m.range(at: 1), in: t), let r = Range(m.range(at: 2), in: t) else { return nil }
-        var s = String(t[r]).trimmingCharacters(in: .whitespacesAndNewlines.union(CharacterSet(charactersIn: ".,;:!\"\u{201C}\u{201D}«»")))
+        var s = senzaOrdini(String(t[r])).trimmingCharacters(in: .whitespacesAndNewlines.union(CharacterSet(charactersIn: ".,;:!\"\u{201C}\u{201D}«»")))
         let chiave = t[k].lowercased()
         if chiave.hasPrefix("di come") { s = "Come " + s }
         if chiave == "sull'" { s = "L'" + s }

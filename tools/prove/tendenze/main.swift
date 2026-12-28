@@ -4,6 +4,7 @@ import Foundation
 import FoundationNetworking
 #endif
 @testable import App
+UserDefaults.standard.removePersistentDomain(forName: ProcessInfo.processInfo.processName)   // su Mac restano le preferenze della prova di prima
 var n = 0, male = 0
 @MainActor func prova(_ che: String, _ ok: Bool, _ visto: Any = "") { n += 1; if !ok { male += 1; print("NO  \(che)  \(visto)") } }
 let base = "http://127.0.0.1:" + CommandLine.arguments[1]
@@ -74,6 +75,12 @@ prova("niente marchi", !gpt.contains("chatgpt") && gpt.contains("intelligenzaart
 let fuori = HashtagMigliori.scegli(video("La battaglia di Canne", ["Annibale vince la battaglia di Canne contro i romani.", "La battaglia cambia la storia di Roma.", "Annibale circonda le legioni."], c), canale: c)
 prova("video fuori dalla nicchia: la nicchia non si mette", !fuori.contains("animali") && fuori.contains("storia") && fuori.contains("battaglia"), fuori)
 prova("senza copione niente", HashtagMigliori.scegli(VideoProject(channelId: c.id, topic: "x"), canale: c).isEmpty)
+var parla = Channel(title: "Fatte"); parla.niche = "cose fatte bene, come funzionano le cose"; store.update(parla)
+let sensate = HashtagMigliori.scegli(video("Come funziona il frigorifero", ["Il frigorifero sposta il calore fuori.", "Il gas del frigorifero si comprime.", "Il calore del gas esce dietro."], parla), canale: parla)
+prova("niente parole unite senza senso", !sensate.contains { $0.contains("fatte") || $0.contains("funziona") || $0.contains("cose") } && sensate.contains("frigorifero"), sensate)
+prova("fatte, funziona, funzionano, cose non dicono niente", ["fatte", "funziona", "funzionano", "cose"].allSatisfy(Nicchia.vuota))
+prova("nicchia: unite solo le parole vicine", { var x = Channel(title: "x"); x.niche = "animali marini"; let a = Nicchia.unita(x); x.niche = "animali e vulcani"; return a == "animalimarini" && Nicchia.unita(x) == "animali" }())
+prova("tag con gli spazi", HashtagMigliori.attaccato("cuori del polpo") == "cuoridelpolpo" && HashtagMigliori.attaccato("cose fatte") == nil && HashtagMigliori.attaccato("come funziona") == nil, HashtagMigliori.attaccato("cuori del polpo") as Any)
 prova("massimo rispettato", HashtagMigliori.scegli(p, canale: c, studio: s, massimo: 1) == ["polpo"] || HashtagMigliori.scegli(p, canale: c, studio: s, massimo: 1).count == 1)
 
 // MARK: testi

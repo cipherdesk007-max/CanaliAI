@@ -186,11 +186,15 @@ func provaCreato() async {
     // conti con la pagina: gli stessi eventi, parte per parte (la prova della pagina rilegge questo file)
     var tutti: [[String: Any]] = []
     let sch = SoggettoCreato.schema(["Ogni pacchetto parte dal telefono e arriva al router.", "I prezzi salgono e il valore dei soldi scende.", "Se sono diversi, il sito blocca l'accesso."].enumerated().map { var q = LettoreSchema($1).proposte()[0].passo; q.id = "p\($0 + 1)"; return q })
-    for x in [s, fo, sch, DisegnoFinto.soggetto] + Scultura.famiglie.map({ f in var n: [String] = []; return SoggettoCreato.scultura(f.nome, righe: Scultura.ripara(Scultura.leggi(f.pulite, note: &n), f, note: &n), famiglia: f) }) {
+    // un oggetto 3D piccolo, coi riquadri di una parte: la pagina ne legge la stessa scheda
+    var statua = fo; statua.nome = "statua"; statua.dice = "una statua"; statua.parole = ["statua"]; statua.foto?.credito = nil; statua.foto?.propria = nil; statua.foto?.generata = true
+    let tonda = SoggettoCreato.tondo(statua, .init(splat: pallaMacchie(), camera: [0.5, 0.25]))
+    ok("un oggetto 3D per la pagina", tonda != nil)
+    for x in [s, fo, sch, DisegnoFinto.soggetto] + (tonda.map { [$0] } ?? []) + Scultura.famiglie.map({ f in var n: [String] = []; return SoggettoCreato.scultura(f.nome, righe: Scultura.ripara(Scultura.leggi(f.pulite, note: &n), f, note: &n), famiglia: f) }) {
         let c = x.costruttore
         tutti.append(["creato": try! JSONSerialization.jsonObject(with: Scena.scrittore.encode(x)), "parti": c.parti.mapValues { $0.eventi.keys.sorted() }, "piani": c.piani.sorted(), "ancore": c.ancore.sorted()])
     }
     let dati = try! JSONSerialization.data(withJSONObject: tutti, options: [.sortedKeys]), atteso = K.appendingPathComponent("creati.esempio.json")
     if ProcessInfo.processInfo.environment["RISCRIVI"] != nil { try! dati.write(to: atteso) }
-    ok("la pagina prova gli stessi dati (altrimenti RISCRIVI=1)", (try? Data(contentsOf: atteso)) == dati)
+    ok("la pagina prova gli stessi dati (altrimenti RISCRIVI=1)", (try? JSONSerialization.jsonObject(with: Data(contentsOf: atteso)) as? NSArray) == (try? JSONSerialization.jsonObject(with: dati) as? NSArray))   // i numeri, non le cifre scritte: Mac e Linux le scrivono diverse
 }

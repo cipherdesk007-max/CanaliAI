@@ -10,9 +10,9 @@ concurrency:
 permissions:
   contents: read
 jobs:
-  compila:
+  prove:
     runs-on: macos-26
-    timeout-minutes: 40
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - name: Scegli Xcode 26
@@ -21,10 +21,17 @@ jobs:
           [ -n "$X" ] && sudo xcode-select -s "$X/Contents/Developer"
           xcodebuild -version
       - name: Prove della logica
-        id: prove
-        continue-on-error: true   # si vedono in un colpo solo le prove e gli errori di compilazione
+        run: bash tools/prove/tutte.sh
+  compila:
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Scegli Xcode 26
         run: |
-          bash tools/prove/tutte.sh
+          X=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          [ -n "$X" ] && sudo xcode-select -s "$X/Contents/Developer"
+          xcodebuild -version
       - name: Voce gia' scaricata
         id: chiave
         run: echo "voce=$(python3 tools/inclusi.py chiave)" >> "$GITHUB_OUTPUT"
@@ -47,8 +54,5 @@ jobs:
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build 2>&1 | tee build.log | tail -5
           python3 tools/inclusi.py controlla build/Build/Products/Release-iphoneos/CanaliAI.app
       - name: Errori
-        if: failure()
+        if: failure() || cancelled()
         run: grep -E "error:|fatal error" build.log | sort -u | head -60
-      - name: Esito delle prove della logica
-        if: steps.prove.outcome == 'failure'
-        run: exit 1

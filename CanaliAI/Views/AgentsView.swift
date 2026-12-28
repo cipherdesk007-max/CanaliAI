@@ -25,7 +25,7 @@ struct AgentsView: View {
                         .disabled(store.channels.allSatisfy { !$0.autopilot })
                     }
                 } footer: {
-                    Text("Analista → Stratega → Ricercatore → Sceneggiatore ⇄ Critico → Regista → QA → Copertinista → Traduttore → Voce → Rendering 3D → Editore. Carica da sola solo video con i fatti controllati e diversi dagli altri; storie, immagini tue e video bocciati li carichi tu. iOS mette in pausa le app in background: lascia l'iPhone in carica con l'app aperta (di notte usa la Modalità notte, qui sotto).")
+                    Text("Analista → Stratega → Ricercatore → Sceneggiatore ⇄ Critico → Regista → QA → Copertinista → Traduttore → Voce → Video 3D → Editore. Carica da sola solo video con i fatti controllati e diversi dagli altri; storie, immagini tue e video bocciati li carichi tu. iOS mette in pausa le app in background: lascia l'iPhone in carica con l'app aperta (di notte usa la Modalità notte, qui sotto).")
                 }
 
                 Section {
@@ -137,6 +137,8 @@ struct IntelligenzaView: View {
     var body: some View {
         Form {
             ModelSection()
+            DisegnoSection()
+            SculturaSection()
             ModelImportSection()
         }
         .navigationTitle("Intelligenza artificiale")
@@ -188,7 +190,7 @@ struct AvanzateView: View {
                     .textSelection(.enabled)
                 LabeledContent("Motore 3D", value: "cinematic-3d-video (MIT) + Three.js r170")
                 LabeledContent("Video salvati in", value: Cartella.inFile)
-                NavigationLink("Crediti e licenze della voce") { LicenzeView() }
+                NavigationLink("Crediti e licenze") { LicenzeView() }
             }
         }
         .navigationTitle("Avanzate")
@@ -201,6 +203,14 @@ struct AvanzateView: View {
 }
 
 struct LicenzeView: View {
+    /// Il motore che disegna le figure, il suo modello, e quello che ne misura la profondita'. I testi interi sono in Resources/Licenze-disegno.
+    private struct Testo { let nome: String, file: String }
+    private static let disegno = [Testo(nome: "Bonsai Image di Prism ML (Apache 2.0) e NOTICE", file: "Licenza-Bonsai-Image-Apache-2.0-e-NOTICE"),
+                                  Testo(nome: "Depth Anything V2 Small (Apache 2.0)", file: "Licenza-Depth-Anything-V2-Small-Apache-2.0"),
+                                  Testo(nome: "flux-2-swift-mlx (MIT)", file: "Licenza-flux-2-swift-mlx-MIT"),
+                                  Testo(nome: "Idol e Idol Turbo di Speri Labs (Apache 2.0)", file: "Licenza-Idol-Apache-2.0"),
+                                  Testo(nome: "TripoSplat di VAST (MIT)", file: "Licenza-TripoSplat-MIT"),
+                                  Testo(nome: "DINOv3 di Meta (DINOv3 License)", file: "Licenza-DINOv3-Meta")]
     private func testo(_ nome: String, _ t: String) -> some View {
         NavigationLink(nome) { ScrollView { Text(t).font(.caption.monospaced()).frame(maxWidth: .infinity, alignment: .leading).padding() } }
     }
@@ -212,6 +222,12 @@ struct LicenzeView: View {
             }
             ForEach(VoiceDisclosure.licenseFiles, id: \.self) { f in
                 if let t = VoiceDisclosure.license(f) { testo(f.replacingOccurrences(of: "-", with: " "), t) }
+            }
+            Section("Figure disegnate dall'AI") {
+                Text("Disegnate con Bonsai Image di Prism ML, costruito su FLUX.2 [klein] 4B di Black Forest Labs e Qwen3-4B di Alibaba Cloud. Il motore deriva da flux-2-swift-mlx di Vincent Gourbin. La profondita' la misura Depth Anything V2 Small, convertito da Apple.").font(.footnote)
+                ForEach(Self.disegno, id: \.file) { f in
+                    if let t = VoiceDisclosure.license(f.file) { testo(f.nome, t) }
+                }
             }
             if let m = ModelloIncluso.presente, let t = try? String(contentsOf: ModelloIncluso.cartella.appendingPathComponent("LICENSE"), encoding: .utf8) {
                 testo("Modello AI \(m.nome)" + (m.licenza.map { " (\($0))" } ?? ""), t)

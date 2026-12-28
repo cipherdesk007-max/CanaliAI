@@ -19,24 +19,26 @@ LAVORATORE = HERE / "studio" / "fai_atti.py"
 MASSIMO, SCENA_TOTALE, SCENA_FILE = 40_000_000, 600_000_000, 3000      # byte di lavoro.json, byte e numero dei file della pagina
 NOME_FILE = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9_ .@+-]*(/[A-Za-z0-9_][A-Za-z0-9_ .@+-]*)*\Z")
 ATTO = re.compile(r"^A[0-9]{1,3}\Z")
+CREATO, BASE64 = 3_200_000, re.compile(r"^(data:image/(jpeg|png);base64,)?[A-Za-z0-9+/]+={0,2}\Z")      # come TETTI.foto di cs-creato.js; un oggetto 3D arriva a 2.796.204
 SPAZIO = 500_000_000      # byte che restano liberi sul Mac dopo aver copiato la pagina
 TENTATIVI = 3             # un atto che fa cadere il programma non si riprova all'infinito
 BATTITO = 4               # secondi tra due segni di vita
 VIDEO_VIVO = 15 * 60      # l'elenco fermo da tanto: l'app e' chiusa, l'addestramento puo' ripartire
 
 
-def _json(x, fondo=0):
-    """Solo dati, non troppo annidati ne' con testi enormi: finiscono nella pagina come JSON, mai come codice."""
+def _json(x, fondo=0, creati=False):
+    """Solo dati, non troppo annidati ne' con testi enormi: finiscono nella pagina come JSON, mai come codice.
+    Gli oggetti fatti apposta per il video (`creati`) portano con se' foto e oggetti 3D: li' un testo puo' essere lungo, se e' tutto base64."""
     P.serve(fondo < 24, "scena troppo annidata")
     if isinstance(x, dict):
         for k, v in x.items():
             P.serve(len(k) <= 200, "nome troppo lungo")
-            _json(v, fondo + 1)
+            _json(v, fondo + 1, creati or fondo == 0 and k == "creati")
     elif isinstance(x, list):
         for v in x:
-            _json(v, fondo + 1)
+            _json(v, fondo + 1, creati)
     elif isinstance(x, str):
-        P.serve(len(x) <= 20_000, "testo troppo lungo")
+        P.serve(len(x) <= 20_000 or creati and len(x) <= CREATO and BASE64.match(x), "testo troppo lungo")
     elif isinstance(x, float):
         P.numero(x, -1e18, 1e18, "numero")
 
@@ -170,8 +172,7 @@ class Atti:
         if self.j:
             with self.s.blocco:
                 self.j["_annulla"] = True
-                if self.s.figlio:
-                    self.s._uccidi(self.s.figlio)
+                self.s._ferma_figlio()
 
     # ------------------------------------------------------------ cavo (ciclo asincrono del motore)
 
@@ -348,7 +349,7 @@ class Atti:
             s = {"v": P.VERSIONE, "letta": self.letta, "pronti": [{"id": i, "n": n} for i, n in self._pronti()],
                  "guasti": [{"id": i, "n": n, "rev": r, "perche": p} for (i, n), (r, p) in self.guasti.items()]}
             j, k = self.j, self._in_corso()
-            if k and not j.get("_annulla") and not self._finito(k):
+            if k and not self.s._basta(j) and not self._finito(k):
                 s["corso"] = {a: b for a, b in {"id": k[0], "n": k[1], "progresso": j.get("progresso") or 0.0, "manca": j.get("manca"), "fase": j.get("dettaglio")}.items() if b is not None}
         if s != self._stato or time.time() - self._quando > BATTITO:
             await c.scrivi("atti/stato.json", s)

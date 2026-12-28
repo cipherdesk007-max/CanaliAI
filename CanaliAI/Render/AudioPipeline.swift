@@ -20,6 +20,10 @@ struct NarrationRequest {
     var avoidSignature: String? = nil
     /// Voce un filo piu' svelta (>1) o piu' distesa (<1), per stare nei tempi di uno Short.
     var svelta = 1.0
+    /// Short 3D: i suoni delle cose che si vedono succedere. nil = effetti scelti dallo stile delle scene, come sempre; vuoto = nessun effetto.
+    var eventi: [SuonoScena]? = nil
+    /// Altra lingua dello stesso video: gli istanti gia' trovati con la voce italiana (le parole tradotte cadono altrove, le figure no).
+    var effetti: [SFXCue]? = nil
 }
 
 /// Audio finito e tutto cio' che serve alla scena per andare a tempo.
@@ -155,7 +159,13 @@ enum AudioPipeline {
             SFXRules.Scene(start: starts[i], duration: out.shotDurations[i], style: i < q.styles.count ? q.styles[i] : "",
                            hasTitle: i < q.hasTitle.count && q.hasTitle[i], opensChapter: i > 0 && chapters[i] != chapters[i - 1], duel: i < q.duels.count ? q.duels[i] : nil)
         }
-        out.cues = q.music ? SFXRules.cues(scenes, kit: kit, mood: mood) : []
+        out.cues = !q.music ? [] : q.eventi.map { e in
+            SFXRules.daScena(e, inizi: starts, totale: total, mood: mood) { i, p in
+                let w = out.wordTimes[i] ?? [], a = Int(p), fine = RuleBook.speechLead + out.speechDurations[i]
+                guard w.indices.contains(a) else { return starts[i] + fine }
+                return starts[i] + w[a] + (p - Double(a)) * ((a + 1 < w.count ? w[a + 1] : fine) - w[a])
+            }
+        } ?? SFXRules.cues(scenes, kit: kit, mood: mood)
         if let plan {
             out.musicLow = MusicEngine(plan: plan).lowEnvelope()
             out.beats = plan.beats

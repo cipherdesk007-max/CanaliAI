@@ -122,14 +122,15 @@ extension AppStore {
         for s in l.creatiUsati where s.foto?.propria != true && l.creatiGuardati?[s.chiave]?.hasPrefix("no") == true {
             try Task.checkCancellation()
             if let k = s.foto?.credito?.pagina { l.scartate = Array(Set((l.scartate ?? []) + [k])).sorted() }
-            let F = fotoCreata(scartate: Set(l.scartate ?? [])), altra: SoggettoCreato.Via = s.via == .foto ? .scultura : .foto
+            let F = fotoCreata(scartate: Set(l.scartate ?? [])), altra: SoggettoCreato.Via = s.via == .foto && !s.generata ? .scultura : .foto      // una figura dell'AI che non si riconosce: una foto vera
             let C = Creatore(catalogo: cat, chiedi: g0.chiedi, foto: { await F.crea($0, parti: $1) }, log: { [weak self] t in await MainActor.run { self?.log("Scultore", t) } })
             do {
                 guard var n = try await C.crea(l.domanda, cose: [s.nome], fonti: l.fonti.map(\.testo), solo: altra, seme: 1).creati.values.first else { no.append("\(s.nome): non mi e' venuto meglio, resta quello di prima. Puoi usare una foto tua"); continue }
                 n.parole = Array((s.parole + n.parole.filter { !s.parole.contains($0) }).prefix(8))
                 var creati = l.creati ?? [:]; creati[s.chiave] = n
                 guard let g = giro(team, creati: creati) else { continue }
-                var x = try await g.scambia(l, s.chiave, n)
+                var x: Giro.Lavoro
+                if s.generata, let y = g.sostituisci(l, s.chiave, n) { x = y } else { x = try await g.scambia(l, s.chiave, n) }
                 await MLXEngine.shared.unload()
                 // la figura vera, guardata senza sapere che cosa doveva essere
                 guard let scena = x.scena, let dove = x.figura(di: s.chiave) else { continue }

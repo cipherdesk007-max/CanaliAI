@@ -2,8 +2,8 @@ import Foundation
 import SwiftUI
 import UIKit
 
-/// Un modello grande (Qwen3.5 4B di mlx-community o Ternary Bonsai 2 9B di Prism ML, tutti e due Apache 2.0): 3-3,5 GB da
-/// Hugging Face, una volta sola e solo se lo chiede l'utente.
+/// Un modello grande (Qwen3.5 4B di mlx-community o Ternary Bonsai 2 9B di Prism ML, tutti e due Apache 2.0): 3-3,5 GB, una
+/// volta sola e solo se lo chiede l'utente. Il 4B dal nostro progetto (Specchio.swift), il 9B da Hugging Face.
 /// Stesse garanzie di BaseModel: revisione fissa, SHA-256 di ogni file, ripresa da dove si era fermato, controllo dello
 /// spazio, niente rete cellulare senza permesso. Il 2B resta sul telefono come paracadute.
 @MainActor
@@ -11,7 +11,7 @@ final class BigModel: ObservableObject {
     typealias Pezzo = BaseModel.Pezzo
     static let tutti: [ModelTier: BigModel] = Dictionary(uniqueKeysWithValues: ModelTier.grandi.map { ($0, BigModel($0)) })
     static var attivo: Bool { tutti.values.contains { $0.attivo } }
-    static func riprendiTutti() { for t in ModelTier.grandi { tutti[t]?.riprendi() } }
+    static func riprendiTutti() { for t in ModelTier.grandi { tutti[t]?.riprendi() }; ScaricoPittore.shared.riprendi(); ScaricoScultore.shared.riprendi() }
 
     nonisolated static func pezzi(_ t: ModelTier) -> [Pezzo] {
         switch t {
@@ -81,7 +81,7 @@ final class BigModel: ObservableObject {
     /// Quando l'app torna davanti: riprende un download gia' chiesto. Non comincia mai da solo.
     func riprendi() {
         if Self.pronto(livello) { fase = .pronto; return }
-        guard UserDefaults.standard.bool(forKey: chiaveVoluto), !attivo, Livelli.presente(.q2b) else { return }
+        guard UserDefaults.standard.bool(forKey: chiaveVoluto), !attivo else { return }
         avvia(ancheCellulare: UserDefaults.standard.bool(forKey: chiaveCellulare))
     }
 
@@ -132,37 +132,45 @@ final class BigModel: ObservableObject {
             var v = URLResourceValues()
             v.isExcludedFromBackup = true
             try? cartella.setResourceValues(v)
-        } catch { passa(mio, .errore("Non riesco a creare la cartella del modello: \(error.localizedDescription)")); return }
+        } catch { passa(mio, .errore("Non riesco a scrivere sul telefono: controlla lo spazio libero.")); return }
         await Task.detached(priority: .utility) { Self.copiaUguali(t) }.value
         guard mio == giro else { return }
         fatti = Self.gia(t)
 
-        let serve = totale - fatti + 500 * MiB
+        // il 2B, se sta arrivando insieme, si prende il suo posto
+        let serve = totale - fatti + 500 * MiB + (BaseModel.shared.attivo ? max(0, BaseModel.totale - BaseModel.shared.fatti) : 0)
         if let libero = BaseModel.spazioLibero(), libero < serve {
             passa(mio, .errore(String(format: "Spazio insufficiente: servono %.1f GB liberi e ce ne sono %.1f. Libera spazio e riprova.",
                                       Double(serve) / 1e9, Double(libero) / 1e9)))
             return
         }
         AppStore.diary(String(format: "Modello \(livello.rawValue): scarico (%.0f%% gia' fatto)", progresso * 100))
+        let elenco = t == .q4b && AINostra.inUso == nil ? await Specchio.scarica(BaseModel.richiesta(cellulare)) : nil
+        guard mio == giro else { return }
         SchermoAcceso.tieni("scarico")
         defer { SchermoAcceso.lascia("scarico") }
 
         for p in Self.pezzi(t) where !Self.presente(t, p) {
-            var falliti = 0
+            var falliti = 0, rovinati = 0
+            let pezzi = Specchio.pezzi(elenco, byte: p.byte, sha: p.sha)
+            var strade = Strade(nostra: pezzi != nil)
             while !Self.presente(t, p) {
                 guard mio == giro, !Task.isCancelled else { return }
                 let prima = fatti
-                do { try await scaricaPezzo(p, mio, cellulare) } catch {
+                do { try await scaricaPezzo(p, mio, cellulare, nostra: strade.nostra, pezzi) } catch {
                     guard mio == giro, !Task.isCancelled else { return }
-                    AppStore.diary("Modello \(livello.rawValue): \(p.nome): \(Diario.errore(error))")
+                    fatti = Self.gia(t)
+                    AppStore.diary("Modello \(livello.rawValue): \(p.nome): \(BaseModel.nota(error))")
                     if let m = (error as? URLError)?.networkUnavailableReason, m == .expensive || m == .cellular || m == .constrained {
                         passa(mio, .attesa("Il telefono usa la rete cellulare (o il risparmio dati): aspetto il Wi-Fi per non consumare \(totale / 1_000_000_000) GB."))
                         return
                     }
+                    if strade.cambia(error, avanzato: fatti > prima + 1_000_000) { continue }
                     if let e = error as? Trasferimento.Errore, e.definitivo { passa(mio, .errore(e.localizedDescription)); return }
+                    if case .rovinato? = error as? Trasferimento.Errore { rovinati += 1; if rovinati >= 2 { passa(mio, .errore(BaseModel.rovinatoDueVolte)); return } }
                     falliti = fatti > prima + 1_000_000 ? 1 : falliti + 1
                     if falliti >= 6 {
-                        passa(mio, .errore("La rete non funziona o Hugging Face non risponde. Quello gia' scaricato resta: tocca Riprova quando vuoi."))
+                        passa(mio, .errore("La rete non funziona. Quello gia' scaricato resta: tocca Riprova quando vuoi."))
                         return
                     }
                     passa(mio, .attesa("Rete interrotta: riprovo tra poco…"))
@@ -177,31 +185,16 @@ final class BigModel: ObservableObject {
         PerformanceCenter.shared.aggiorna()
     }
 
-    private func scaricaPezzo(_ p: Pezzo, _ mio: Int, _ cellulare: Bool) async throws {
-        let parte = Self.provvisorio(livello, p)
-        var gia = max(0, Self.misura(parte))
-        if gia > p.byte { try? FileManager.default.removeItem(at: parte); gia = 0 }
-        let altri = Self.pezzi(livello).reduce(Int64(0)) { $0 + ($1.nome != p.nome && Self.presente(livello, $1) ? $1.byte : 0) }
-        if gia < p.byte {
-            let nostro = livello == .q4b ? AINostra.inUso?.pezzi.first { $0.nome == p.nome }?.url : nil
-            guard let u = URL(string: nostro ?? "https://huggingface.co/\(livello.repo)/resolve/\(livello.revisione)/\(p.nome)") else { return }
-            passa(mio, .scarico)
-            var r = URLRequest(url: u)
-            r.setValue("identity", forHTTPHeaderField: "Accept-Encoding")
-            r.allowsExpensiveNetworkAccess = cellulare
-            r.allowsConstrainedNetworkAccess = cellulare
-            try await Trasferimento(parte, da: gia, a: p.byte) { [weak self] n in
-                Task { @MainActor in self?.segna(mio, altri + n) }
-            }.esegui(r)
-        }
-        passa(mio, .controllo)
-        let ok = await Task.detached(priority: .userInitiated) { (try? BaseModel.impronta(parte)) == p.sha }.value
+    private func scaricaPezzo(_ p: Pezzo, _ mio: Int, _ cellulare: Bool, nostra: Bool, _ pezzi: [Specchio.Pezzo]?) async throws {
+        let t = livello, parte = Self.provvisorio(t, p), altri = Self.pezzi(t).reduce(Int64(0)) { $0 + ($1.nome != p.nome && Self.presente(t, $1) ? $1.byte : 0) }
+        // una versione nostra (AggiornaAI) sta solo nella sua release
+        let versione = t == .q4b ? AINostra.inUso?.pezzi.first { $0.nome == p.nome }?.url : nil
+        if Self.misura(parte) != p.byte { passa(mio, .scarico) }
+        try await BaseModel.scarico(parte, p.byte, p.sha, pezzi, URL(string: versione ?? "https://huggingface.co/\(t.repo)/resolve/\(t.revisione)/\(p.nome)"), cellulare).esegui(nostra: nostra, avanza: { [weak self] n in
+            Task { @MainActor in self?.segna(mio, altri + n) }
+        }, controllo: { [weak self] in await self?.passa(mio, .controllo) })
         guard mio == giro, !Task.isCancelled else { throw CancellationError() }
-        guard ok else {
-            try? FileManager.default.removeItem(at: parte)
-            throw Trasferimento.Errore.rovinato
-        }
-        let dest = Self.dir(livello).appendingPathComponent(p.nome)
+        let dest = Self.dir(t).appendingPathComponent(p.nome)
         try? FileManager.default.removeItem(at: dest)
         try FileManager.default.moveItem(at: parte, to: dest)
     }

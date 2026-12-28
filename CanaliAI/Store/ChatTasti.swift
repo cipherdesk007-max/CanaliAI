@@ -228,8 +228,9 @@ extension ChatStore {
         }
         await store.render(p)
         guard !Task.isCancelled, let q = store.projects.first(where: { $0.id == p.id }) else { return }
-        if q.status == .rendered { chiediUscita(q, store: store, prima: "Pronto!"); return }
+        if q.status == .rendered { fermi["video \(p.id)"] = nil; chiediUscita(q, store: store, prima: "Pronto!"); return }
         post("Il rendering non e' riuscito: \(q.lastError ?? "errore sconosciuto").", tasti: .init(.scheda, [.init("Riprova", TastiChat.fallo), .init("Apri il video", TastiChat.apri, resta: true)]), projectId: p.id)
+        if fermo("video \(p.id)") > 1 { chiediAiuto(.init(.video, .video, provate: [.ripetuto], argomento: p.topic)) }
     }
 
     // MARK: risposte scritte a mano

@@ -11,7 +11,7 @@ sys.path[:0] = [str(QUI), str(QUI.parent)]
 
 
 def es(testo, risposta="Va bene."):
-    return json.dumps({"messages": [{"role": "system", "content": "Sei l'assistente dell'app."}, {"role": "user", "content": testo},
+    return json.dumps({"approvato": True, "messages": [{"role": "system", "content": "Sei l'assistente dell'app."}, {"role": "user", "content": testo},
                                     {"role": "assistant", "content": risposta}]}, ensure_ascii=False)
 
 
@@ -31,6 +31,8 @@ class Prova(unittest.TestCase):
             if d != self.home:
                 (d / "canaliai.json").write_text("{}")
         os.utime(vecchia / "canaliai.json", (1e9, 1e9))
+        # ripartenza gia' fatta: qui si prova il programma di tutti i giorni (la ripartenza ha le sue prove, test_ripartenza.py)
+        (self.home / "ripartenza.json").write_text(json.dumps({"numero": 1, "fatta": True}))
         self.finto(pausa=0.05)
         self.usa(DUEB)
         self.cavo(collegato=False)
@@ -283,7 +285,34 @@ class Prova(unittest.TestCase):
             for v, g in ((10, 0), (90, 0), (95, time.time() - 978307200))]}))
         (self.docs / "canaliai-chat.json").write_text(json.dumps([{"record": rec, "answer": "ok", "rating": 1}, {"record": rec, "answer": "no", "rating": -1}]))
         self.cavo(collegato=True); self.accendi()
-        self.aspetta(lambda: self.gui()["nuovi"] == 3, "copione + regia del video buono e la chat con pollice in su")
+        self.aspetta(lambda: self.gui()["nuovi"] == 1, "solo la chat col pollice in su: i video scelti dalle visualizzazioni no")
+
+    def test_12b_solo_esempi_approvati(self):
+        """Un file di un'app di prima, senza il segno "approvato": non entra niente, e quello approvato di prima resta. Le regole del programmatore mai."""
+        self.assertEqual((QUI.parents[2] / "CanaliAI/Store/AppStore.swift").read_text().count('"approvato": true, "messages"'), 2, "l'app mette il segno su video e chat")
+        senza = lambda t: json.dumps({k: v for k, v in json.loads(es(t)).items() if k != "approvato"}, ensure_ascii=False)
+        def file(righe):
+            c = "".join(r + "\n" for r in righe).encode()
+            (self.docs / "canaliai-training.jsonl").write_bytes(c)
+            (self.docs / "canaliai-training.json").write_text(json.dumps({"v": 1, "righe": len(righe), "sha256": hashlib.sha256(c).hexdigest()}))
+        file([senza(f"scelto dalle viste {i}") for i in range(40)])
+        self.cavo(collegato=True); self.accendi()
+        self.aspetta(lambda: self.righe("dati letti dall'iPhone: 0 esempi, 0 da imparare"), "letti e scartati")
+        mio = dict(json.loads(es("con la regola")), messages=[{"role": "system", "content": "s\n- Usa sempre la griglia nuova."}, {"role": "user", "content": "x"}, {"role": "assistant", "content": "y"}])
+        falso = [json.dumps(dict(json.loads(es("falso")), approvato=v)) for v in ("true", 1, None, False)]
+        ora = time.time()
+        (self.docs / "canaliai-regole.json").write_text(json.dumps({"v": 2, "voci": [
+            {"id": "P", "testo": "Usa sempre la griglia nuova.", "attiva": True, "ordine": 0, "cambiata": ora, "origine": "programmatore"},
+            {"id": "U", "testo": "Frasi corte.", "attiva": True, "ordine": 1, "cambiata": ora}]}))
+        self.aspetta(lambda: self.righe("regole nuove prese"), "regole")
+        file([es("mia 1"), es("mia 2"), senza("no"), *falso, json.dumps(mio)])
+        self.aspetta(lambda: self.gui()["nuovi"] == 2, "solo le due approvate")
+        f = self.gui()["file"][0]
+        self.assertEqual((f["esempi"], f["senza_ok"], f["rotte"]), (3, 5, 0))
+        r = subprocess.run([sys.executable, "-c", "import dati; print(dati.componi(set(), True)[1])"], cwd=QUI.parent, capture_output=True, text=True, env=dict(os.environ, CANALIAI_HOME=str(self.home)))
+        self.assertIn("Frasi corte", r.stdout, r.stderr); self.assertNotIn("griglia", r.stdout); self.assertNotIn("dalle viste", r.stdout)
+        file([senza("solo vecchi")]); time.sleep(4)
+        self.assertEqual(self.gui()["nuovi"], 2, "un'app di prima non cancella quelli approvati")
 
     def test_13_un_motore_solo(self):
         self.accendi()
@@ -323,7 +352,7 @@ class Prova(unittest.TestCase):
         self.aspetta(lambda: self.stato()["fase"] == "fatto" and self.stato().get("esame") == "3/3", "esame finito")
         time.sleep(3)
         self.assertEqual((self.partenze(), self.consegnati(), self.esami()), (1, uno, 3))
-        self.assertEqual(self.gui()["lavoro"]["in_coda"], [])
+        self.aspetta(lambda: self.gui()["lavoro"]["in_coda"] == [], "coda vuota (prima comprime il modello nel pacchetto)")
 
     def test_15_ferma_mentre_converte(self):
         self.esempi(5); self.accendi(CANALIAI_ESAME="3", PROVA_CONVERTO="3")     # senza cavo: resta "pronto"

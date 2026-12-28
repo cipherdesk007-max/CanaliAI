@@ -16,7 +16,8 @@ else:
 def prompt(c):
     s = "<|im_start|>system\n" + c["sistema"] + "<|im_end|>\n" if c["sistema"] else ""
     a = tok(s)
-    return a + tok("<|im_start|>user\n" + c["domanda"] + "<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n"), len(a)
+    if FISSA in s: return a + tok("<|im_start|>user\n" + c["domanda"] + "<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n"), comune(a, tok(s[:s.index(FISSA)] + "-")), True
+    return a + tok("<|im_start|>user\n" + c["domanda"] + "<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n"), len(a), False
 
 def comune(a, b):
     n = 0
@@ -26,16 +27,17 @@ def comune(a, b):
     return n
 
 MINIMO = 48
+FISSA = "\n\nSTATO DELL'APP ADESSO\n"      # chat: prima di qui e' sempre uguale, e la foto e' una sola (RichiestaVeloce.fissa)
 def conta(chiamate):
     """Come GenerazioneVeloce: foto alla fine delle istruzioni e dove finisce la parte uguale a una domanda recente (2 foto circa)."""
     voci, recenti, out, modello = [], [], [], None
     for c in chiamate:
         carica = c["modello"] != modello or c.get("inizio", False)     # modello cambiato, o video nuovo (il modello era uscito dalla memoria)
         if carica: voci, recenti, modello = [], [], c["modello"]
-        p, fine = prompt(c)
+        p, fine, chat_ = prompt(c)
         gia = max((len(v) for v in voci if len(v) < len(p) and p[:len(v)] == v), default=0)
         punti, ultimo = [], gia
-        for x in sorted({fine} | ({max(comune(r, p) for r in recenti)} if recenti else set())):
+        for x in sorted({fine} | ({max(comune(r, p) for r in recenti)} if recenti and not chat_ else set())):
             if x < len(p) and x - ultimo >= MINIMO: punti.append(x); ultimo = x
         voci = (voci + [p[:x] for x in punti])[-2:]
         recenti = ([p] + recenti)[:4]

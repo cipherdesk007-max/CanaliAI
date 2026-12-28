@@ -3,9 +3,10 @@
 Ogni file ha dimensione e sha256 fissati qui; si riprende da dove era rimasto, si controlla
 lo spazio prima di cominciare e il file compare al suo posto solo quando e' intero e giusto.
 """
-import hashlib, json, os, platform, shutil, stat, subprocess, sys, tarfile, threading, time, urllib.error, urllib.request, zipfile
+import hashlib, json, os, platform, shutil, stat, sys, tarfile, threading, time, urllib.error, urllib.request, zipfile
 
-from comune import HOME, log
+import figli
+from comune import HOME, leggi_json, log, scrivi_json
 
 CARTELLA = HOME / "studio" / "pezzi"
 HF = "https://huggingface.co/{}/resolve/{}/{}"
@@ -14,6 +15,10 @@ _ST = ("Supertone/supertonic-3", "3cadd1ee6394adea1bd021217a0e650ede09a323")
 LLAMA_TAG = "b13171"
 LLAMA = {"x86_64": ("x64", 12864698, "bae9cd399cb4d676a85c736edbc7c0ef4e186a5be615efd0b8d17bdaaff04b86"),
          "arm64": ("arm64", 17281988, "2aabc6be47f7287c30c734c6af2118a765b8e1db17bde84af3a34c134561d84b")}
+# I modelli copiati nel nostro progetto (tools/specchio_modelli.py): si prova prima li'. Vale solo un file con la stessa misura e la stessa
+# impronta scritte qui sotto: quello che nell'elenco non c'e' si prende da Hugging Face, a revisione fissa. A dicembre 2026 l'elenco ha i
+# modelli dell'iPhone (formato MLX, che un Mac Intel non sa usare): voce e modelli GGUF del Mac non ci sono ancora e fanno la strada di riserva.
+NOSTRI = "https://github.com/cipherdesk007-max/CanaliAI/releases/download/modelli-1/"
 LLAMA_MACOS = (13, 3)         # sotto non si apre
 MARGINE = 5e9                 # byte da lasciare sempre liberi sul Mac
 
@@ -69,6 +74,17 @@ def pronto(nome):
         from . import browser
         return browser.trova() is not None
     return all((d / f["nome"]).is_file() and (d / f["nome"]).stat().st_size == f["byte"] for f in CATALOGO[nome]["file"])
+
+
+def identico(nome):
+    """Tutti i file ci sono e sono, byte per byte, quelli del catalogo (non solo della stessa misura)."""
+    d = dove(nome)
+    return nome in CATALOGO and pronto(nome) and all(f.get("sha") in (None, _sha(d / f["nome"])) for f in CATALOGO[nome]["file"])
+
+
+def llama_giusto():
+    """Il programma dei testi scaricato e' la versione di oggi? L'archivio porta il numero nel nome della sua cartella."""
+    return any(p.is_dir() and LLAMA_TAG in p.name for p in dove("llama").iterdir()) and any(os.access(p, os.X_OK) for p in dove("llama").rglob("llama-server"))
 
 
 def llama():
@@ -132,6 +148,75 @@ def scarica_file(url, dest, byte, sha, su_byte, annulla):
     raise OSError(f"non riesco a scaricare: {errore}")
 
 
+def nostri():
+    """{(byte, sha): pezzi} dell'elenco del nostro progetto; {} se non c'e', non si legge o non torna."""
+    base = os.environ.get("CANALIAI_NOSTRI", NOSTRI)
+    try:
+        with _apri(base + "modelli.json") as r:
+            o = json.loads(r.read(4_000_000))
+        out = {}
+        for m in o.values():
+            for f in m["file"]:
+                p = f["pezzi"]
+                # solo dalla nostra release, e solo se i pezzi fanno il file intero
+                if p and all(x["url"].startswith(base) and ".." not in x["url"] and int(x["byte"]) > 0 for x in p) and sum(int(x["byte"]) for x in p) == f["byte"]:
+                    out[(f["byte"], f["sha"])] = p
+        return out
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as e:
+        log(f"elenco dei modelli del nostro progetto non disponibile ({e}): uso la riserva")
+        return {}
+
+
+def scarica_a_pezzi(pezzi, dest, byte, sha, su_byte, annulla):
+    """Un file grande diviso in piu' pezzi: si riuniscono in fila nello stesso file provvisorio di scarica_file, quindi si riprende da dove
+    era e, se la nostra release smette di rispondere, la riserva continua da li' senza riscaricare."""
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    parte = dest.with_name("." + dest.name + ".parte")
+    if parte.exists() and parte.stat().st_size > byte:
+        parte.unlink()
+    inizio = 0
+    for p in pezzi:
+        fine, errore = inizio + p["byte"], None
+        for giro in range(3):
+            da = parte.stat().st_size if parte.exists() else 0
+            if da >= fine:
+                break
+            try:
+                with _apri(p["url"], da - inizio) as r, open(parte, "r+b" if parte.exists() else "wb") as f:
+                    f.seek(da if r.status == 206 else inizio)
+                    f.truncate()
+                    while x := r.read(1 << 20):
+                        if f.tell() + len(x) > fine:
+                            raise OSError("pezzo piu' lungo del previsto")
+                        f.write(x)
+                        su_byte(f.tell())
+                        if annulla():
+                            raise Annullato()
+                if parte.stat().st_size < fine:
+                    raise OSError("scaricamento interrotto")
+                h = hashlib.sha256()
+                with open(parte, "rb") as f:
+                    f.seek(inizio)
+                    while x := f.read(1 << 22):
+                        h.update(x)
+                if h.hexdigest() != p["sha"]:
+                    os.truncate(parte, inizio)
+                    raise OSError("pezzo arrivato rovinato")
+                break
+            except OSError as e:
+                errore = e
+                if getattr(e, "code", None) in (401, 403, 404):
+                    raise
+                time.sleep(1 + 2 * giro)
+        else:
+            raise OSError(f"{errore}")
+        inizio = fine
+    if _sha(parte) != sha:
+        parte.unlink()
+        raise OSError("file arrivato rovinato")
+    os.replace(parte, dest)
+
+
 def _asset_llama():
     """Il file per questo Mac: versione, misura e impronta sono fissate qui, cosi' non serve chiedere l'elenco a GitHub."""
     v = tuple(int(x) for x in (platform.mac_ver()[0] or "99").split(".")[:2])
@@ -149,7 +234,7 @@ def _estrai(archivio, dest):
     tmp.mkdir(parents=True)
     if archivio.name.endswith(".zip"):
         if sys.platform == "darwin":       # conserva permessi, collegamenti e firma delle app
-            subprocess.run(["/usr/bin/ditto", "-x", "-k", str(archivio), str(tmp)], check=True)
+            figli.corri(["/usr/bin/ditto", "-x", "-k", archivio, tmp]).check_returncode()
         else:
             with zipfile.ZipFile(archivio) as z:
                 z.extractall(tmp)
@@ -174,7 +259,7 @@ def _chrome(su_byte, annulla):
     _estrai(z, dove("chrome"))
     z.unlink()
     app = next(dove("chrome").rglob("*.app"))
-    if subprocess.run(["/usr/bin/codesign", "--verify", "--deep", str(app)], capture_output=True).returncode:
+    if figli.corri(["/usr/bin/codesign", "--verify", "--deep", app]).returncode:
         shutil.rmtree(dove("chrome"))
         raise OSError("Chrome scaricato male: installa Google Chrome dal suo sito")
 
@@ -183,7 +268,7 @@ class Scarichi:
     """Un file alla volta, in un filo suo. `stato` e' quello che mostra la finestra."""
 
     def __init__(self, finito=lambda: None):
-        self.coda, self.stato, self.finito, self._stop, self._b, self._filo = [], {}, finito, False, threading.Lock(), None
+        self.coda, self.stato, self.finito, self._stop, self._b, self._filo, self.da = [], {}, finito, False, threading.Lock(), None, {}
 
     def chiedi(self, nomi):
         with self._b:
@@ -192,6 +277,7 @@ class Scarichi:
                 if n in CATALOGO and n not in self.coda and not pronto(n):
                     self.coda.append(n)
                     self.stato[n] = {"fase": "in coda"}
+            self._scrivi()
             if self.coda and not (self._filo and self._filo.is_alive()):
                 self._filo = threading.Thread(target=self._lavora, daemon=True)
                 self._filo.start()
@@ -201,6 +287,21 @@ class Scarichi:
             self._stop = True
             for n in self.coda:
                 self.stato[n] = {"fase": "fermato"}
+            (CARTELLA / "coda.json").unlink(missing_ok=True)
+
+    def chiudi(self):
+        """Il programma si chiude: ci si ferma, ma la coda resta scritta e riaprendo si continua dal punto giusto."""
+        self._stop = True
+
+    def riprendi(self):
+        if n := leggi_json(CARTELLA / "coda.json"):
+            self.chiedi([x for x in n if isinstance(x, str)] if isinstance(n, list) else [])
+
+    def _scrivi(self):
+        if self.coda:
+            scrivi_json(CARTELLA / "coda.json", self.coda)
+        else:
+            (CARTELLA / "coda.json").unlink(missing_ok=True)
 
     def attivo(self):
         return bool(self.coda)
@@ -215,7 +316,7 @@ class Scarichi:
             try:
                 self._uno(n)
                 self.stato.pop(n, None)
-                log(f"scaricato: {CATALOGO[n]['titolo']}")
+                log(f"scaricato: {CATALOGO[n]['titolo']}" + (f" da {self.da[n]}" if n in self.da else ""))
             except Annullato:
                 self.stato[n] = {"fase": "fermato"}
             except Exception as e:  # noqa: BLE001 - lo mostra la finestra, si riprova col pulsante
@@ -224,6 +325,8 @@ class Scarichi:
             with self._b:
                 if self.coda and self.coda[0] == n:
                     self.coda.pop(0)
+                    if not self._stop:
+                        self._scrivi()
         self.finito()
 
     def _uno(self, n):
@@ -252,9 +355,21 @@ class Scarichi:
                              "mancano_s": int((totale - ora) / v) if v > 1e4 else None}
         if n == "chrome":
             return _chrome(su_byte, ferma)
+        copie = nostri() if n != "llama" and manca else {}
+        riserva = 0
         for f in manca:
+            p = copie.get((f["byte"], f["sha"]))
+            if p:
+                try:
+                    scarica_a_pezzi(p, dove(n) / f["nome"], f["byte"], f["sha"], su_byte, ferma)
+                    prima += f["byte"]
+                    continue
+                except OSError as e:
+                    log(f"{f['nome']}: dal nostro progetto non arriva ({e}), uso la riserva")
+            riserva += 1
             scarica_file(f["url"], dove(n) / f["nome"], f["byte"], f["sha"], su_byte, ferma)
             prima += f["byte"]
+        self.da[n] = "GitHub (llama.cpp)" if n == "llama" else "nostro progetto GitHub" if not riserva else "Hugging Face, stessa impronta"
         if n == "llama":
             a = dove(n) / file[0]["nome"]
             fuori = a.with_name(a.name)
@@ -263,7 +378,7 @@ class Scarichi:
             _estrai(tmp, dove(n))
             tmp.unlink()
             exe = llama()
-            if not exe or subprocess.run([exe, "--version"], capture_output=True, timeout=60).returncode:
+            if not exe or figli.corri([exe, "--version"], 60).returncode:
                 shutil.rmtree(dove(n), ignore_errors=True)
                 raise OSError("il programma per i testi non parte su questo Mac")
 

@@ -1,5 +1,5 @@
 // Prove del browser dell'AI con pagine e modello finti: istruzioni nuove, pausa, pagina attuale, riprese, limiti.
-//   swiftc -swift-version 5 CanaliAI/Agents/BrowserPilot.swift CanaliAI/Agents/BrowserCompiti.swift tools/prove/browser/main.swift -o /tmp/pb && /tmp/pb
+//   swiftc -swift-version 5 CanaliAI/Agents/{BrowserPilot,BrowserCompiti,Iniezioni}.swift tools/prove/browser/{main,ostili,misurate}.swift -o /tmp/pb && /tmp/pb tools/prove/misurate
 import Foundation
 
 /// Un sito finto: ogni indirizzo ha testo ed elementi; un clic su un link ci porta davvero.
@@ -261,5 +261,7 @@ let testo = "Il museo apre alle nove e chiude alle diciotto, il biglietto costa 
 }
 parole()
 await ciclo()
+await pagineOstili()
+fedeltaBrowser(CommandLine.arguments.dropFirst().first ?? "tools/prove/misurate")
 print("\(conto.ok) bene, \(conto.no) male")
 exit(conto.no == 0 ? 0 : 1)

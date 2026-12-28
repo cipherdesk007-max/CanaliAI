@@ -162,6 +162,21 @@ func runChecks() async throws {
     let w2 = WavOut("/dev/null")
     let n2 = try await AudioPipeline.build(q, engine: FakeEngine(), url: URL(fileURLWithPath: NSTemporaryDirectory() + "nm.caf"), resample: { s, _ in s }) { w2.add($0, $1) }
     check(n2.cues.isEmpty && n2.musicLow.isEmpty && abs(n2.report!.lufs + 14) < 0.5, String(format: "senza musica: %.2f LUFS", n2.report!.lufs))
+
+    // i suoni delle figure 3D: quando la cosa si vede succedere, non a turno
+    var f = NarrationRequest(lines: ["La Luna ha tanti crateri.", "Un sasso colpisce la superficie e scava.", "Poi il bordo cede piano.", "Il vento non soffia mai lassù."])
+    f.look = "neon"; f.mood = "energetic"; f.seed = 42
+    f.eventi = [.init(nome: "scoppio", parola: .init(frase: 1, posto: 2), dura: 1.9, colpo: 0.3), .init(nome: "spinta", parola: .init(frase: 2, posto: 3), dura: 0.6), .init(nome: "scoppio", parola: .init(frase: 2, posto: 4), dura: 0.95),
+                .init(nome: "soffio", parola: .init(frase: 3, posto: 3.5), dura: 1), .init(nome: "nuovo", parola: .init(frase: 0, posto: 1), dura: 1)]
+    func fai(_ q: NarrationRequest) async throws -> Narration { let w = WavOut("/dev/null"); return try await AudioPipeline.build(q, engine: FakeEngine(), url: URL(fileURLWithPath: NSTemporaryDirectory() + "ev.caf"), resample: { s, _ in s }) { w.add($0, $1) } }
+    let e = try await fai(f), st = e.shotDurations.indices.map { e.shotDurations[..<$0].reduce(0, +) }, W = e.wordTimes.map { $0! }
+    let attesi = [st[1] + W[1][2] - 0.14 + 0.57, st[2] + W[2][4] - 0.14, st[3] + (W[3][3] + W[3][4]) / 2 - 0.14]
+    check(e.cues.map(\.kind) == [.impact, .impact, .wind] && zip(e.cues, attesi).allSatisfy { abs($0.t - $1) < 0.1 }, "figure: suoni \(e.cues.map { ($0.t * 100).rounded() / 100 }) dove si vede il colpo \(attesi.map { ($0 * 100).rounded() / 100 }), mai due in due secondi")
+    check(abs(e.report!.lufs + 14) < 0.5 && e.cues.allSatisfy { $0.gainDb <= -28 && $0.gainDb >= -34 }, String(format: "figure: %.2f LUFS, effetti sotto la voce", e.report!.lufs))
+    let primaParola = SFXRules.daScena([.init(nome: "scoppio", parola: .init(frase: 1, posto: 0), dura: 1)], inizi: [0, 4], totale: 9, mood: .epic) { i, _ in [0, 4][i] + RuleBook.speechLead }
+    check(primaParola.count == 1 && !(primaParola[0].t > 4 + RuleBook.speechLead - 0.15 && primaParola[0].t < 4 + RuleBook.speechLead) && abs(primaParola[0].t - 4) < 0.1, "figure: nessun colpo nei 150 ms prima della voce \(primaParola.map(\.t))")
+    f.eventi = []; let vuoto = try await fai(f); f.music = false; f.eventi = [.init(nome: "scoppio", parola: .init(frase: 1, posto: 2), dura: 1)]; let muto = try await fai(f)
+    check(vuoto.cues.isEmpty && muto.cues.isEmpty && vuoto.shotDurations == e.shotDurations, "figure: niente che succede o musica spenta = zero effetti, e la voce dura uguale")
 }
 
 let arg = CommandLine.arguments

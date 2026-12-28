@@ -19,7 +19,13 @@ class H(http.server.BaseHTTPRequestHandler):
         o = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
         assert o["chat_template_kwargs"] == {"enable_thinking": False}
         self.send_response(200); self.end_headers()
-        for p in ["Risposta ", "a: ", o["messages"][1]["content"]]:
+        f = o.get("response_format")                        # la rilettura di una scheda: JSON con lo schema chiesto
+        pezzi = ["Risposta ", "a: ", o["messages"][1]["content"]]
+        if f:
+            dove = f["json_schema"]["schema"]["properties"]["problemi"]["items"]["properties"]["dove"]["enum"]
+            time.sleep(float(os.environ.get("LEGGE", "0")))    # legge la domanda: intanto non arriva niente
+            pezzi = [json.dumps({"problemi": [{"dove": dove[0], "tipo": "contraddizione", "problema": "dice due cose opposte", "correzione": "Una frase giusta."}]})]
+        for p in pezzi:
             self.wfile.write(b"data: " + json.dumps({"choices": [{"delta": {"content": p}}]}).encode() + b"\n\n"); self.wfile.flush()
             time.sleep(float(os.environ.get("LENTO", "0.05")))
         self.wfile.write(b"data: " + json.dumps({"choices": [], "timings": {"predicted_per_second": 7.0}}).encode() + b"\n\ndata: [DONE]\n\n")

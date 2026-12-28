@@ -41,7 +41,7 @@ func filmato(_ n: Int, _ s: Double, nero: Bool = false) -> Visione {
     }
     for s in ["fammi un video dove si vede un bosco, poi un lupo che corre, infine il tramonto", "fai un video cosi': una duna, poi un robot, infine la luna", "fammi un video sul mare dove si vede un porto, poi una rete, infine la sera"] { if case .descritto(let p)? = ComandoYouTube.leggi(s) { prova("scene: \(s)", p.count == 3 && ComandoYouTube.discorso(s) == nil) } else { prova("scene: \(s)", false, "\(String(describing: ComandoYouTube.leggi(s)))") } }
     store.guide = []; await di("Fammi un video sul Vesuvio in cui parli dell'eruzione, poi di Pompei, infine del rischio di oggi")
-    prova("Vesuvio: parte subito, con l'ordine chiesto", store.projects.first?.topic == "Vesuvio" && store.guide.last?.contains("2. di Pompei") == true && ultimo.uscita != nil, "\(store.projects.map(\.topic)) \(ultimo.text)")
+    prova("Vesuvio: parte subito, con l'ordine chiesto", store.projects.first?.topic == "Vesuvio" && store.guide.last?.contains("2. di Pompei") == true && ultimo.uscita != nil, "\(store.projects.map(\.topic)) guida \(store.guide.last ?? "nil") pagine \(chat.pages.map(\.title)) \(ultimo.text)")
     await di("lo tengo"); await di("fammi un video sul mare dove si vede un porto, poi una rete, infine la sera")
     prova("scene con l'argomento gia' detto: non lo richiede", l.piano?.tema == "Mare" && ultimo.text.contains("Lo faccio?"), "\(l.piano?.tema ?? "") \(ultimo.text)"); await di("no")
     await di("fai un video con questa foto come copertina", [ChatMedia()]); prova("foto come copertina: non e' un esempio", !(l.stato == .proposto), ultimo.text)

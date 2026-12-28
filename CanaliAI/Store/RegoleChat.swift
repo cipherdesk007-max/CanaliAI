@@ -59,7 +59,7 @@ extension ChatStore {
             }
         }
         // il canale nuovo fa domande a cui si risponde a parole libere; il browser prende ordini suoi: li' valgono solo le frasi chiarissime
-        guard var k = ComandoRegole.leggi(testo) else { return false }
+        guard !eDelCanale(testo, in: c, store: store), var k = ComandoRegole.leggi(testo) else { return false }      // tono, argomento e visibilita' sono impostazioni del canale
         let b = AgentBrowser.shared, occupata = LavoriStore.shared.inAttesa(c) != nil || LavoriStore.shared.guidaAperta(c) != nil || uscitaAperta(c, store: store) != nil || b.acting || b.inCompito
             || canale.map { rispondeAlCanale($0, testo) } == true
         if occupata, !testo.lowercased().contains("regol") { return false }
@@ -120,7 +120,7 @@ extension ChatStore {
     private func elenco(_ c: Channel?) -> String {
         let l = RulesStore.shared.libro
         func righe(_ k: String?) -> [String] {
-            l.righe(k).map { r in "• \(r.testo)" + (r.attiva ? RegolaLetta.leggi(r.testo).vietata.map { " (non vale: \($0))" } ?? "" : " (spenta)") }
+            l.righe(k).map { r in "• \(r.testo)" + (r.attiva ? RegolaLetta.leggi(r.testo).vietata.map { " (non vale: \($0))" } ?? "" : " (spenta)") + (r.delProgrammatore ? " (dal programmatore)" : "") }
         }
         var out: [String] = []
         if let c {

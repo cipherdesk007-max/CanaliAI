@@ -49,6 +49,8 @@ struct Giro: Sendable {
         var metodo: Int? = 2
         /// Hai letto "non trovo conferma" e hai scelto di andare avanti lo stesso: per questo video niente pilota automatico.
         var forzata: Bool? = nil
+        /// I titoli delle voci che l'AI ha scelto per questa domanda (FontiScelte): non sono "un'altra cosa" solo perche' si chiamano in un altro modo.
+        var accettati: [String]? = nil
         /// Il testo l'hai scritto tu: le parole non si toccano e i fatti non li ha controllati nessuno. Niente pilota automatico.
         var tuo: Bool? = nil
         var portaPassata: Bool? = nil, catena: String? = nil, frasi: [FraseDetta]? = nil, controllate: Bool? = nil

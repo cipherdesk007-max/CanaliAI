@@ -14,20 +14,29 @@ Tutto passa da file nella cartella Documents dell'app (AFC, solo USB): nessuna p
 
 | File | Chi scrive | Cosa contiene |
 |---|---|---|
-| `mac.json` | Mac, ogni 4-9 s | `{v, mac, video:{pronto, secondi_per_secondo, secondi_fissi, cavo_secondi_per_secondo, motivo}, testo:{pronto, modello, caratteri_al_secondo, motivo}, occupato, in_coda}`; `in_coda` (facoltativo) = video ancora da finire |
+| `mac.json` | Mac, ogni 4-9 s | `{v, mac, video:{pronto, secondi_per_secondo, secondi_fissi, cavo_secondi_per_secondo, motivo}, testo:{pronto, modello, caratteri_al_secondo, motivo}, occupato, in_coda, revisore:{pronto, modello, secondi, motivo}}`; `in_coda` (facoltativo) = video ancora da finire; `revisore` (facoltativo) = sa rileggere una scheda |
 | `scena/<sha256>/` | app | `index.html` e `scene.bundle.js` dell'app installata; il nome è lo sha256 dei due file uno dopo l'altro |
-| `<ID>/lavoro.json` | app | `{v, id, tipo, creato, video \| testo}` |
+| `<ID>/lavoro.json` | app | `{v, id, tipo, creato, video \| testo \| revisione}` |
 | `<ID>/presa.json` | Mac | "lo faccio io" |
 | `<ID>/stato.json` | Mac | `{v, id, fase, progresso, mancano_s, dettaglio}`; fasi: `in_coda copione voce audio immagini unione consegna errore` |
 | `<ID>/anteprima.jpg` | Mac | ultimo fotogramma, piccolo |
 | `<ID>/consegna/` | Mac | `esito.json` più `video.mp4` e `miniatura.jpg`, con byte e sha256 di ogni file |
 | `<ID>/ritirato.json` | app | "ci penso io" |
 
+Fuori da questa cartella, in `Documents/`: `canaliai-app-vita.json` (app, facoltativo) `{v, avvio, stato: davanti|dietro|chiusa, battito}`, ogni 5 s
+finché l'app gira. `avvio` cambia a ogni apertura.
+
 `<ID>` è un UUID maiuscolo. Ogni altro nome viene ignorato, e i percorsi si costruiscono solo con ID, impronte e nomi fissi.
 
 - **`video`**: progetto, regole del canale (mai account o email), `spec` della scena, `audio` (battute già divise in pezzi da leggere,
   ritmo, musica, seme), `scena` (impronta).
 - **`testo`**: istruzioni e domanda già scritte dall'app. La risposta torna com'è, e la controlla l'app con ScriptParser come sempre.
+
+- **`revisione`** (la seconda AI): `{domanda, secondi, frasi:[{id, testo, figure:[{id, mostra}]}]}`; le figure sono descritte a parole. L'esito è
+  `{problemi:[{dove, tipo, problema, correzione?}], modello, secondi}`, al massimo 2 problemi, tipi `contraddizione figura senza_senso fuori_tema`.
+  L'app la manda solo se `mac.json` ha `revisore.pronto`: un programma vecchio non la riceve mai, e un'app vecchia ignora il campo. Non sta mai in
+  fila: se c'è un atto, un video o un testo da fare, se ne arriva uno mentre legge, o se passano `secondi` dall'arrivo, il Mac risponde `errore` e
+  l'app va avanti da sola. Le frasi non le cambia nessuno da solo; una figura inventata segnalata si rifà come quelle bocciate dal regista.
 
 ## Telefono e Mac insieme: `Documents/lavori-mac/atti/`
 È la strada normale quando `mac.json` ha `atti: {pronto, ms_fotogramma, versione, motivo}`. Senza (programma vecchio) vale la strada dei video interi qui sotto.
@@ -40,7 +49,7 @@ Se il video è tutto del Mac (prova dei 10 fotogrammi non passata) non deve atta
 |---|---|---|
 | `scena/<impronta>/` | app | tutta la pagina 3D, con `elenco.json` `[{nome, byte, sha256}]`; l'impronta è lo sha256 di `nome\nbyte\nsha256\n` di ogni voce |
 | `<ID>/lavoro.json` | app | `{v, id, titolo, formato, scena, campioni, quadri, spec, rms, basso, atti:[{n, da, a, passo}]}`; lo `spec` passa intero |
-| `<ID>/scena.json`, `tempi.json` | app | solo Short del giro nuovo: gli stessi byte che disegna il telefono. In `lavoro.json` c'è `giro: {scena, tempi}` (sha256) al posto di `spec`, e ogni atto ha il suo `id` (`A1`…) |
+| `<ID>/scena.json`, `tempi.json` | app | solo Short del giro nuovo: gli stessi byte che disegna il telefono. Dentro `creati` un testo può arrivare a 3.200.000 caratteri, solo base64 (foto e oggetti 3D); altrove 20.000. In `lavoro.json` c'è `giro: {scena, tempi}` (sha256) al posto di `spec`, e ogni atto ha il suo `id` (`A1`…) |
 | `<ID>/correzioni.json` | chi comincia il video | il controllo immagini, uguale per tutti e due; se sono due diversi vale quello del telefono |
 | `compiti.json` | app | `{v, rev, lista:[{id, n}], telefono, coda:[{titolo, frase, fatti, atti, attivo}]}`; `rev` cresce sempre |
 | `stato.json` | Mac, a ogni novità e ogni 4 s | `{v, letta, corso:{id, n, progresso, manca, fase}, pronti, guasti:[{id, n, rev, perche}]}` |
@@ -62,10 +71,22 @@ Se il video è tutto del Mac (prova dei 10 fotogrammi non passata) non deve atta
 3. **Quando l'app fa da sola**: niente segni di vita dal Mac per 60 s, lavoro non preso entro 90 s, avanzamento fermo per 12 minuti
    (4 per i testi), fase `errore`, oppure consegna rovinata (byte, sha256, numero di scene).
 4. **Un orologio solo.** L'età dei file si legge dalla loro data sull'iPhone, quindi l'ora del Mac non conta.
-5. **Il Mac non rifà niente.** Se il cavo si stacca continua e consegna al ritorno, a meno che l'app abbia ritirato il lavoro.
+5. **Il Mac non rifà niente.** Se il cavo si stacca (fino a 10 minuti) continua e consegna al ritorno, a meno che l'app abbia ritirato il lavoro.
    Dopo un crash riparte dall'ultimo pezzo da 5 secondi. Lo stesso progetto chiesto due volte vale una volta sola.
 6. **L'app che si chiude** ricorda il lavoro affidato: al riavvio lo importa, lo aspetta o lo rifà.
 7. **Versioni diverse**: il Mac risponde `errore`, l'app ignora un `mac.json` di un'altra versione. In tutti e due i casi lavora l'iPhone.
+
+## App lasciata, app chiusa, cavo staccato (`studio/vita.py`)
+| Cosa succede | Il Mac |
+|---|---|
+| `stato: dietro` (Home, schermo bloccato) | continua e consegna |
+| `stato: chiusa`, oppure il processo dell'app manca dall'elenco del telefono per due controlli (uno ogni 6 s), oppure `davanti` senza battito da 60 s | smette subito; il lavoro torna in fila e non conta come tentativo andato male |
+| il processo sparisce a telefono bloccato | continua: l'ha tolto iOS per la memoria, non la persona |
+| cavo staccato meno di 10 minuti | continua |
+| cavo staccato di più | smette, riprende quando torna |
+| app riaperta | riprende i lavori ancora in `lavori-mac/`; quelli ritirati dall'app no |
+
+iOS non avvisa un'app già sospesa quando la togli dalle app aperte: per questo il Mac guarda anche i processi. Senza il file (app vecchia) contano elenco e cavo.
 
 ## Più video in coda
 Con «Coda sul Mac» l'app scrive più lavori insieme (al massimo 8). Il Mac li prende tutti subito e li fa in ordine di `creato`. Per quelli in fila

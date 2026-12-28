@@ -30,6 +30,7 @@ struct RegoleView: View {
                 }
             } footer: { Text(PaginaRegole.ordine) }
             mie(v)
+            Section { NavigationLink { AiutoView(scheda: nil) } label: { Label("Incolla la risposta del programmatore", systemImage: "doc.on.clipboard") } }
             istruzioni
             contrasti(v)
             serie(v)
@@ -88,6 +89,7 @@ struct RegoleView: View {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(r.testo)
                         nota(PaginaRegole.nota(r, in: v))
+                        if r.delProgrammatore { Label("Dal programmatore", systemImage: "wrench.and.screwdriver").font(.caption).foregroundStyle(.secondary) }
                     }
                     .contentShape(Rectangle())
                     .onTapGesture { testo = r.testo; cambio = .riga(r.id) }
