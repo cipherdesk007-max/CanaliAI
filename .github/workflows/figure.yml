@@ -45,5 +45,5 @@ jobs:
           git clone -q --depth 1 https://github.com/VAST-AI-Research/TripoSplat ts; mkdir -p ck
           for f in clip_vision/dino_v3_vit_h diffusion_models/triposplat_fp16 vae/flux2-vae vae/triposplat_vae_decoder_fp16; do curl -sSL --fail -o ck/$(basename $f).safetensors https://huggingface.co/VAST-AI/TripoSplat/resolve/main/$f.safetensors & done; wait; df -h . | tail -1
       - name: Disegna
-        env: {COSA: "${{ matrix.cosa }}", DOM: "${{ matrix.dom }}", VOCE: "${{ matrix.voce }}", LD_LIBRARY_PATH: "sd:llama"}
+        env: {COSA: "${{ matrix.cosa }}", DOM: "${{ matrix.dom }}", VOCE: "${{ matrix.voce }}"}
         run: python3 -u tools/figure/prova.py "$COSA" "$DOM" "$VOCE" "${{ matrix.tre }}"
