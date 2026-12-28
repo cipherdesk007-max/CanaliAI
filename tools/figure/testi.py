@@ -2,6 +2,7 @@
 import json, re, sys
 from argomenti import *
 from descrivi import *
+import os
 quali = [a for a in VECCHI + PROVA]
 COL = r"\b(?:white|black|red|pink|yellow|orange|brown|grey|gray|blue|green|golden?|silver|cream|beige|purple|dark|pale|transparent|translucent|steel|iron|copper|alumini?um|brass|bronze|wood(?:en)?|stone|limestone|brick|glass|ceramic|rubber|plastic|granite|marble|ice|colou?r(?:ed)?)\b"
 FOR = r"\b(?:shaped?|consists?|composed|made (?:of|from|up)|contains?|layers?|located|between|behind|inside|surrounds?|tube|sphere|spherical|cylind\w+|cone|conical|round|flat|long|curved|chamber|walls?|outer|inner)\b"
@@ -23,27 +24,28 @@ GA = ("Scegli una voce della lista. Rispondi solo col suo numero.", "Che cos'e':
 S0 = "You find simple objects that explain ideas. Answer only with the requested line."
 def PO(cosa, dom, voce): return f"""A video explains: "{dom}"
 The narrator says: "{voce}"
-"{cosa}" is an idea, it has no shape. Which one real everyday object, easy to recognize, shows what this sentence says? If the narrator names an object, use that one.
+"{cosa}" is an idea, it has no shape. Which one real thing, easy to recognize, shows what this sentence says: an everyday object or a part of the body? If the narrator names one, use that one.
 Write one line: English name of the object | its Italian name"""
 S1 = "Prepari le figure di un video che spiega. Rispondi solo con le righe chieste."
 def P1(ogg, dom, voce): return f"""Un video spiega: "{dom}"
 Mentre si vede la figura, la voce dice: "{voce}"
 La figura e' una cosa sola: {ogg}.
-Scrivi due righe:
+Scrivi tre righe:
 CAPIRE: che cosa deve capire chi guarda, in una frase corta
-PARTI: due o tre pezzi veri di {ogg} che bisogna vedere per capirlo, prima quelli di cui parla la voce, separati da virgole"""
+PARTI: due o tre pezzi veri di {ogg} che bisogna vedere per capirlo, prima quelli di cui parla la voce, separati da virgole
+PARTI IN INGLESE: gli stessi pezzi in inglese, separati da virgole"""
 S3 = "You describe real objects to an illustrator. You know their true colours. Answer only with the requested lines."
 def PN(ogg, dom, voce, f, en=""): return f"""A video explains: "{dom}"
 The narrator says: "{voce}"
 The picture shows one thing, in Italian: "{ogg}"{f" (its encyclopedia page: {en})" if en else ""}.
 """ + ("True facts:\n" + "\n".join("- " + x for x in f) + "\n" if f else "") + f"""Write two lines in English:
 NAME: the common English name of this thing, one to three words
-COLOUR: its real outside colours and materials, at most 8 words"""
+COLOUR: the real colours and materials of the outside of this thing alone, at most 8 words"""
 def P3(nome, dom, parti, f): return f"""A video explains: "{dom}"
 The picture shows one {nome}.
 """ + ("True facts:\n" + "\n".join("- " + x for x in f) + "\n" if f else "") + f"""For each part write one line in English: number. name of the part | its real colour and material, at most 4 words | where it is in the {nome}, at most 6 words
-Example for "tappo" of a wine bottle: 1. cork | light brown bark | at the top of the neck
-If a part cannot be seen by the naked eye, write INVISIBLE as its colour.
+Example for a wine bottle: 1. cork | light brown bark | at the top of the neck
+Parts hidden inside still have a colour. Only for a gas, a force, an electric charge or something too tiny for the naked eye write TINY as its colour.
 Parts of the {nome}:
 """ + "\n".join(f"{i+1}. {p}" for i, p in enumerate(parti))
 def V3(nome, p): return f"Look at a normal whole {nome} from the outside, without opening or cutting it. Can you see its {p}?"
@@ -51,37 +53,62 @@ def V4(nome, p, dove): return f"The {p} of a {nome} ({dove}): is it on the outsi
 def V5(nome, p): return f"On a normal {nome}, is the {p} at the back, so that you must look at it from behind?"
 def V1(nome, P): return f"A whole, closed {nome} stands in front of you. You want to see these parts of it: " + "; ".join(f"{p[0]} ({p[2]})" for p in P) + f".\nWhat do you have to do?\n1. just look at it from the front or the side\n2. walk behind it and look at its back\n3. cut or open it, because the parts are inside\nAnswer only with the number."
 def V2(ogg, parti): return f"Hai davanti {ogg}, intero e chiuso. Vuoi vedere: {', '.join(parti)}.\nChe cosa devi fare?\n1. basta guardare da davanti o di lato\n2. girare dietro\n3. tagliare o aprire, perche' stanno dentro\nRispondi solo col numero."
-VIA = r"\b(?:invisible|colou?rless gas|microscopic|electrons?|protons?|particles?|energy|molecules?|not visible|none|n/a|varies|various|varied)\b"
+VIA = r"\b(?:tiny$|invisible|colou?rless gas|microscopic|electrons?|protons?|particles?|energy|molecules?|not visible|none|n/a|varies|various|varied)\b"
 def righe(t):
-    v = {}
+    """CHIAVE: valore, oppure numero. valore; un elenco sotto la chiave vale come le virgole."""
+    v = {}; k = None
     for r in t.split("\n"):
-        m = re.match(r"^[\s*#-]*([A-Za-z]+|\d+)[*]*\s*[:.)]\s*(.+)$", r)
-        if m: v.setdefault(m[1].strip().upper(), m[2].strip(" *"))
+        m = re.match(r"^[\s*#-]*([A-Z][A-Za-z ]*[A-Za-z]|\d+)[*]*\s*[:.)]\s*(.*)$", r)
+        if m and (m[2].strip(" *") or not m[1].isdigit()):
+            if m[1].isdigit() and k and not v[k]: v[k] = m[2].strip(" *"); continue
+            if m[1].isdigit() and k and not k.isdigit(): v[k] += ", " + m[2].strip(" *"); continue
+            k = m[1].upper()
+            if k in v: k = None
+            else: v[k] = m[2].strip(" *")
+        elif k and not k.isdigit() and r.strip(" *-"): v[k] += (", " if v[k] else "") + r.strip(" *-")
     return v
+STILE = "Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background"
+def frase(x, modo="A"):
+    n, P = x["nome"], ", ".join(f"{p[1]} {p[0]} {p[2]}" for p in x["parti"]); I = "the entire object centered and fully visible with white margin on every side"
+    a = {"DENTRO": {"A": f"Detailed textbook cutaway illustration of a single {n}, side view, half of it removed so the whole inside is exposed, {I}. Inside: {P}. Outside: {x['fuori']}", "B": f"3D cutaway model of a single {n}, side view, half of it removed so the whole inside is exposed, {I}. Inside: {P}. Outside: {x['fuori']}"}[modo],
+         "DIETRO": f"Rear view of a single {n}, seen from behind, its back panel facing the viewer, {I}. {x['fuori']}. On the back: {P}", "FUORI": f"A single {n}, {I}, slight three-quarter view. {x['fuori']}. Clearly visible: {P}"}[x["vista"]]
+    return (a + ". " + STILE + ".") if P else a.split(". Inside:")[0].split(" On the back:")[0].split(" Clearly visible:")[0].rstrip(".") + ". " + STILE + "."
 def catena(a, w="", en="", seme=7):
     _, cosa, dom, vo = a; R = {}
-    R["genere"] = [chiedi(GA[0], GA[1].format(cosa), 4, 0.1, seme)[:1], chiedi(SI, GF(cosa), 3, 0, seme)]; ogg = cosa
-    if R["genere"][0] == "5" and R["genere"][1].upper().startswith("NO"):
-        t = chiedi(S0, PO(cosa, dom, vo), 24, 0.1, seme); R["idea"] = t; c = [x.strip(' ".*').lower() for x in t.split("\n")[0].split("|")]; ogg = c[-1] if len(c) > 1 else cosa; en = c[0] if len(c) > 1 else en
-    v = righe(chiedi(S1, P1(ogg, dom, vo), 110, 0.2, seme)); parti = []
-    for p in re.split(r"[,;]", v.get("PARTI", "")):
-        p = p.strip(" .").lower()
-        if len(p) > 2 and p not in parti and p != ogg.lower(): parti.append(p)
-    parti = parti[:3]; f = fatti(w, [])[:2] if w and ogg == cosa else []
+    g = [chiedi(GA[0], GA[1].format(cosa), 4, 0.1, seme)[:1], chiedi(SI, GF(cosa), 3, 0, seme)]; R["genere"] = g; ogg = cosa
+    if g[0] == "5" and g[1].upper().startswith("NO"):
+        t = chiedi(S0, PO(cosa, dom, vo), 24, 0.1, seme); R["idea"] = t; c = [x.strip(' ".*').lower() for x in t.split("\n")[0].split("|")]
+        if len(c) > 1: ogg, en = c[-1], c[0]
+    raw1 = chiedi(S1, P1(ogg, dom, vo), 130, 0.2, seme); v = righe(raw1); parti = []; it = re.split(r"[,;]", v.get("PARTI", "")); ing = re.split(r"[,;]", v.get("PARTI IN INGLESE", ""))
+    f = [x for x in fatti(w, []) if re.sub(r"\W", "", en.lower().split(" ")[-1])[:-1] in x.lower()][:2] if w and ogg == cosa else []
     n = righe(chiedi(S3, PN(ogg, dom, vo, f, en), 50, 0.1, seme)); nome = n.get("NAME", en or "?").strip(' ".').lower()
-    R.update(ogg=ogg, capire=v.get("CAPIRE"), PARTI=v.get("PARTI"), nome=nome, fuori=n.get("COLOUR", "?")); R["fatti"] = f
-    raw = chiedi(S3, P3(nome, dom, parti, f), 150, 0.2, seme); u = righe(raw); P = []
-    for i, p in enumerate(parti):
-        c = [x.strip(" .*") for x in u.get(str(i+1), "").lower().split("|")]
-        if len(c) >= 3 and c[0] not in [x[0] for x in P] and c[0] != nome: P.append((c[0], c[1], c[2], p, "VIA" if re.search(VIA, " ".join(c)) else ""))
-    if not P: R["grezzo"] = raw
-    R["parti"] = [x + (chiedi("Answer only YES or NO.", V3(nome, x[0]), 3, 0, seme), chiedi("Answer with one word.", V4(nome, x[0], x[2]), 4, 0, seme), chiedi("Answer only YES or NO.", V5(nome, x[0]), 3, 0, seme)) for x in P]
+    for i, p in enumerate(ing):
+        p = re.sub(r"\(.*", "", p).strip(" .*").lower()
+        if len(p) > 2 and p != nome and p not in [x[0] for x in parti]: parti.append((p, it[i].strip(" .*").lower() if i < len(it) else ""))
+    parti = parti[:3]; R.update(ogg=ogg, capire=v.get("CAPIRE"), nome=nome, fuori=n.get("COLOUR", "").strip(" ."), fatti=f)
+    raw = chiedi(S3, P3(nome, dom, [p[0] for p in parti], f), 130, 0.2, seme); u = {}
+    for r in raw.split("\n"):
+        m = re.match(r"^\W*(\d)\W+(.+)$", r)
+        if m: u.setdefault(int(m[1]), [x.strip(" .*").lower() for x in m[2].split("|")])
+    P = []; via = []
+    for i, (p, ita) in enumerate(parti):
+        c = u.get(i + 1, [])
+        if len(c) < 3: via.append((p, "senza riga")); continue
+        if re.search(VIA, p + " " + c[1]): via.append((p, c[1])); continue
+        P.append((p, c[1], c[2], ita, chiedi("Answer with one word.", V4(nome, p, c[2]), 4, 0, seme).upper()[:7], chiedi("Answer only YES or NO.", V5(nome, p), 3, 0, seme).upper()[:3]))
+    d = sum(p[4].startswith("INSIDE") for p in P); chiaro = re.search(r"\b(?:clear|transparent)\b", R["fuori"].lower())
+    R["vista"] = "DIETRO" if P and P[0][5].startswith("YES") else "DENTRO" if not chiaro and (d * 2 > len(P) or d >= 2 or re.search(r"\b(?:all.interno|dentro)\b", vo.lower())) else "FUORI"
+    R["parti"] = P; R["via"] = via
+    if not P: R["grezzo"] = raw1 + " //// " + raw
+    R["frase"] = frase(R)
     return R
 if __name__ == "__main__":
     k, n = map(int, sys.argv[1].split("/")); s = server()
-    for a in quali[k::n]:
+    voluti = [x for x in os.environ.get('SOLO', '').split(',') if x]
+    for a in ([TUTTI[x] for x in voluti] or quali)[k::n]:
         en, w = voce(a[1]); x = catena(a, w, en); print("\n#####", a[0], "|", a[1], "|", a[3], "| voce:", en, len(w))
         for c, y in x.items():
             if c == "parti": [print("     ", " | ".join(p)) for p in y]
             else: print("  ", c, y, flush=True)
+        print("DATI", a[0], json.dumps(x, ensure_ascii=False), flush=True)
     s.terminate()
