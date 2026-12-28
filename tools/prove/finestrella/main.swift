@@ -294,9 +294,10 @@ do {
 do {
     // dopo l'uscita iOS risponde con un errore che non nomina il secondo piano
     torna()
-    var volte = 0
-    let t = Task { @MainActor in try await LavoroGPU.rifai(.modello, dopo: 0.01) { () async throws -> Int in volte += 1; if volte == 1 { await ms(40); throw Altro() }; return 3 } }
-    await ms(10); await esci(finestra: false); await ms(60); torna()
+    var volte = 0, uscito = false        // si aspettano i fatti, non i millesimi: un Mac lento non deve cambiare l'esito
+    let t = Task { @MainActor in try await LavoroGPU.rifai(.modello, dopo: 0.01) { () async throws -> Int in volte += 1; if volte == 1 { while !uscito { await ms(2) }; throw Altro() }; return 3 } }
+    while volte == 0 { await ms(2) }
+    await esci(finestra: false); uscito = true; await ms(60); torna()
     let v = try? await t.value
     prova(v == 3 && volte == 2, "errore strano dopo un'uscita: si rifa' la risposta, il video non e' perso")
 }
