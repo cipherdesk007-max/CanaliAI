@@ -25,7 +25,19 @@ struct Foto: Codable { var id: String, n: Int, file: String, titolo: String, aut
         print("VOCE", v.id, s.nome, "|", s.inglese, "|", s.elemento, "|", s.descrizione)
         var c: [Candidata] = []
         func fila() -> Int { FotoRiferimento.ordina(c, s, nome: v.nome, dentro: v.dentro, pezzi: v.pezzi).count }
-        guard let k = await rete.prendi(FotoRiferimento.categoria(s)).flatMap(FotoRiferimento.leggiCategoria) else { print("  senza categoria"); continue }
+        // prima le immagini della voce inglese (Riferimenti.swift), sole CC0 e pubblico dominio; la voce la sceglie il nome che da' l'app
+        struct Presa { var titolo: String, autore: String, licenza: String, pagina: String, file: URL }
+        var P: [Presa] = [], viste = Set<String>()
+        for n in [v.nome, s.inglese] where P.count < 2 {
+            guard let u = Riferimenti.indirizzo(n), let r = await rete.prendi(u) else { print("  la voce inglese non risponde", n); continue }
+            let l = Riferimenti.daDisegnare(Riferimenti.leggi(r, massimo: 50)), libere = l.filter { !$0.credito!.licenza.obbligo }
+            print("  voce inglese", n, "| usabili", l.count, "| CC0 o pubblico dominio", libere.count, "| spaccati", libere.filter { $0.voto >= 6 }.count)
+            for x in libere where viste.insert(x.titolo).inserted { P.append(.init(titolo: x.titolo, autore: x.credito!.autore, licenza: x.licenza, pagina: x.credito!.pagina, file: x.file)); print("     ", x.voto, x.titolo.prefix(80)) }
+        }
+        let bastano = P.count >= 4
+        if !bastano { await categorie() }
+        func categorie() async {
+        guard let k = await rete.prendi(FotoRiferimento.categoria(s)).flatMap(FotoRiferimento.leggiCategoria) else { print("  senza categoria"); return }
         let sotto = await rete.prendi(FotoRiferimento.sotto(k)).map { FotoRiferimento.leggiSotto($0, dentro: v.dentro, pezzi: v.pezzi) } ?? []
         let capo = k.split(separator: " ").last.map(String.init) ?? k
         print("  categoria", k, "| sotto", sotto)
@@ -40,12 +52,13 @@ struct Foto: Codable { var id: String, n: Int, file: String, titolo: String, aut
                 for x in l where !x.licenza.obbligo { print("     ", x.credito.titolo.prefix(70), FotoRiferimento.voto(x, s, nome: v.nome, dentro: v.dentro, pezzi: v.pezzi) ?? -9) }
             }
         }
-        let o = FotoRiferimento.ordina(c, s, nome: v.nome, dentro: v.dentro, pezzi: v.pezzi)
-        for (n, x) in o.prefix(6).enumerated() {
+        }
+        for x in FotoRiferimento.ordina(c, s, nome: v.nome, dentro: v.dentro, pezzi: v.pezzi).prefix(6) { P.append(.init(titolo: x.credito.titolo, autore: x.credito.autore, licenza: x.licenza.nome, pagina: x.credito.pagina, file: x.file)) }
+        for (n, x) in P.prefix(9).enumerated() {
             guard let j = await file.prendi(x.file) else { print("  foto non presa", n); continue }
             let f = "cand/\(v.id)-\(n).jpg"; try j.write(to: URL(fileURLWithPath: f))
-            tutte.append(.init(id: v.id, n: n, file: f, titolo: x.credito.titolo, autore: x.credito.autore, licenza: x.licenza.nome, pagina: x.credito.pagina))
-            print("CAND", v.id, n, x.credito.titolo.prefix(90), "|", x.licenza.nome, "|", x.credito.pagina)
+            tutte.append(.init(id: v.id, n: n, file: f, titolo: x.titolo, autore: x.autore, licenza: x.licenza, pagina: x.pagina))
+            print("CAND", v.id, n, x.titolo.prefix(90), "|", x.licenza, "|", x.pagina)
         }
     }
     try JSONEncoder().encode(tutte).write(to: URL(fileURLWithPath: "cand/elenco.json"))

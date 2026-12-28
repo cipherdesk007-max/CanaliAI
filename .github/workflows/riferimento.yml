@@ -28,7 +28,7 @@ jobs:
         with: {persist-credentials: false}
       - name: Cerca
         run: |
-          python3 prepara.py; mkdir c; for f in Archivi Attribuzioni Giudizio ReteImmagini Soggetti ImmagineVera Testo Scontorno RitaglioPulito FotoRiferimento; do cp Sources/rif/$f.swift c/; done
+          python3 prepara.py; mkdir c; for f in Archivi Attribuzioni Giudizio ReteImmagini Soggetti ImmagineVera Testo Scontorno RitaglioPulito FotoRiferimento; do cp Sources/rif/$f.swift c/; done; cp Riferimenti.swift c/
           sed -i 's|"CanaliAI/3.0 (app per iPhone; cerca immagini libere)"|"ReferenceImageTest/1.0"|' c/ReteImmagini.swift
           swiftc -swift-version 5 -parse-as-library cerca.swift c/*.swift -o cerca && ./cerca; test $(python3 -c "import json;print(len(json.load(open('cand/elenco.json'))))") -gt 5
       - name: Modello che guarda

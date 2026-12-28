@@ -26,6 +26,6 @@ for f in F:
 p.kill()
 for k, v in scelte.items():
     # prima chi si riconosce ed e' aperta (o intera) come serve; poi chi fa vedere quello che serve; le altre no
-    v.sort(key=lambda x: (not (x["ok"] and x["vista"]), not x["vista"], x["n"])); scelte[k] = [x for x in v if x["vista"]]
+    v.sort(key=lambda x: (not (x["ok"] and x["vista"]), not x["vista"], x["n"])); scelte[k] = [x for x in v if x["vista"] or x["ok"]]
     print("SCELTE", k, [(x["n"], x["cieca"]) for x in scelte[k]], flush=True)
 json.dump(scelte, open("cand/scelte.json", "w"))
