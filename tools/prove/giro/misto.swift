@@ -55,6 +55,21 @@ func provaMisto() async {
     func breve(_ s: Double) -> Bool { Frasi.difettiInPiu(corte, domanda: monte[0], risposta: "", ignote: [], secondi: s).detti.contains { $0.contains("troppo poche") } }
     ok("durata: sotto i secondi chiesti si riprova", breve(60) && !breve(10))
 
+    // 2d. il regista: parole vere dell'AI davanti alle figure di quel video
+    ok("regista: vede il doppio vulcano", Giro.difettoVisto("VEDO: due vulcani sovrapposti con fiamme arancioni; 2 vulcani visibili.\nDIFETTO: figura duplicata (due vulcani invece di uno), testo non coerente con l'immagine") != nil)
+    ok("regista: una figura buona passa", Giro.difettoVisto("VEDO: una sezione di un vulcano con magma che sale\nDIFETTO: nessuno") == nil && Giro.difettoVisto("VEDO: un vulcano\nDIFETTO: il testo e' poco leggibile") == nil && Giro.difettoVisto("boh") == nil)
+    if let vl = vu, let vs = vl.scena, let vm = vs.immagini.last {
+        let n = g.altraFigura(vl, vm.id, giro: 0), m = n?.scena?.immagini.first { $0.id == vm.id }
+        ok("regista: cambia solo quella figura", m != nil && m?.parola == vm.parola && m != vm && n?.scena?.immagini.count == vs.immagini.count && n?.scena?.frasi.map(\.testo) == vs.frasi.map(\.testo) && zip(n!.scena!.immagini, vs.immagini).filter { $0.0.parte != $0.1.parte || $0.0.vista.piano != $0.1.vista.piano }.allSatisfy { $0.0.id == vm.id }, "\(String(describing: m))")
+        ok("regista: finite le prove si ferma", g.altraFigura(vl, vm.id, giro: 40) == nil)
+    } else { ok("regista: c'e' il vulcano", false) }
+    if let l = vu, var s = l.scena, let vera = s.immagini.first(where: { !SchemaVideo.suo($0.parte) }), let p = Giro.passi("La lava scende verso il mare.", vuota: true).first, let conSchema = g.mettiPasso(l, s.frasi.last!.id, p), let y = conSchema.scena, let brutta = y.immagini.last(where: { SchemaVideo.suo($0.parte) }) {
+        s = y
+        ok("regista: guarda le inventate, non le pronte", Giro.daRiguardare(y).contains(brutta.id) && !Giro.daRiguardare(y).contains(vera.id))
+        let x = g.con(g.catalogo.con(conSchema.creati)).altraFigura(conSchema, brutta.id, giro: 0)?.scena?.immagini.first { $0.id == brutta.id }
+        ok("regista: uno schema brutto diventa la figura vera", x.map { !SchemaVideo.suo($0.parte) && $0.parte.hasPrefix(vera.parte.prefix { $0 != "." }) } == true, "\(String(describing: x?.parte))")
+    } else { ok("regista: si puo' provare lo schema", false) }
+
     // 2c. lo Short non finisce finche' la spiegazione non e' finita
     let lunga = Spiegazione(risposta: "Per la pressione del gas.", mostra: [], anelli: [.init(testo: "Dentro una frattura della crosta sale il magma caldo", fatti: ["S1"]), .init(testo: "Salendo i gas si separano e formano tante bolle", fatti: ["S2"]), .init(testo: "La pressione aumenta fino a sbloccare il camino", fatti: ["S1"])])
     let letti = ["Il magma caldo sale in una frattura. La pressione sblocca il camino.", "Salendo i gas si separano e formano tante bolle."]

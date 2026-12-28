@@ -25,7 +25,7 @@ struct CartellaGiro: Sendable {
 
     // MARK: figure
 
-    struct Figure: Codable, Sendable { var impronte: [String: String] = [:], difetti: [ErroreScena] = [], visto: [String: [String]] = [:], scena = "" }
+    struct Figure: Codable, Sendable { var impronte: [String: String] = [:], difetti: [ErroreScena] = [], visto: [String: [String]] = [:], scena = "", giudizi: [String: String]? = nil }      // giudizi: che cosa ha detto il regista di ogni figura, "" = va bene
     var figure: Figure { leggi(Figure.self, "conti.json") ?? Figure() }
 
     // MARK: voce

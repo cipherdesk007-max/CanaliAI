@@ -58,7 +58,7 @@ extension AppStore {
             } catch { return no("Non c'e' spazio per tenere da parte la versione di prima, quindi non ho cambiato niente. Libera un po' di spazio e riprova.") }
         }
         modifica(qui.id) { $0.approvato = nil }       // l'ok valeva per l'altra versione
-        await nuovaScena(qui.id, c, m.dopo)
+        await nuovaScena(qui.id, c, m.dopo, regista: true)
         guard schedaPronta(qui.id) else {
             let perche = SchedeGiro.shared.avviso[qui.id] ?? "le figure nuove non sono riuscite"
             if online { projects.removeAll { $0.id == qui.id }; togliGiro(qui.id); save() }

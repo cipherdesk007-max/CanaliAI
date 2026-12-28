@@ -246,7 +246,8 @@ extension AppStore {
     // MARK: scheda
 
     /// Le figure ferme e i conti. Quelle gia' buone non si rifanno.
-    @discardableResult func preparaScheda(_ id: UUID) async -> Bool {
+    /// `regista`: l'AI riguarda le figure e rifa' quelle venute male. Dopo una scelta fatta a mano dalla persona no: ha deciso lei.
+    @discardableResult func preparaScheda(_ id: UUID, regista: Bool = true) async -> Bool {
         guard let c = cartellaGiro(id), SchedeGiro.shared.lavoro[id] == nil else { return false }
         let mio = busy == nil
         if mio { busy = "Preparo le figure della scheda" }
@@ -261,6 +262,7 @@ extension AppStore {
             await MLXEngine.shared.unload()
             SchedeGiro.shared.avviso[id] = r.difetti.isEmpty ? nil : "Da guardare: " + r.difetti.prefix(3).map { "\($0.dove): \($0.messaggio)" }.joined(separator: "; ")
             await guardaCreati(id, c)
+            if regista { await rivedi(id, c, pagina) }
             if let l = c.lavoro { modifica(id) { self.applica(l, a: &$0) } }
             return true
         } catch {
@@ -296,7 +298,7 @@ extension AppStore {
     }
 
     /// La scena corretta: si salva, il video gia' fatto e' da rifare, si rifanno solo le figure cambiate.
-    func nuovaScena(_ id: UUID, _ c: CartellaGiro, _ nuova: Giro.Lavoro) async {
+    func nuovaScena(_ id: UUID, _ c: CartellaGiro, _ nuova: Giro.Lavoro, regista: Bool = false) async {
         var l = nuova
         if let s = l.scena, let g = giro(team, creati: l.creati) { l.immaginiSemplici = g.immaginiSemplici(s, senza: l.senzaImmagine ?? []) }
         do { try c.salva(l) } catch { SchedeGiro.shared.avviso[id] = error.localizedDescription; return }
@@ -304,7 +306,7 @@ extension AppStore {
             self.applica(l, a: &p)
             if p.status == .rendered || p.status == .failed { p.status = .draft; p.lastError = "La scheda e' cambiata: tocca Fallo per rifare il video." }
         }
-        await preparaScheda(id)
+        await preparaScheda(id, regista: regista)
     }
     func cambiaImmagine(_ id: UUID, _ immagine: String, _ fai: (Compilatore, Scena) -> Result<Scena, Problema>) async {
         guard busy == nil, let c = cartellaGiro(id), var l = c.lavoro, let s = l.scena, let cat = Self.catalogoGiro?.con(l.creati) else { return }

@@ -87,7 +87,7 @@ struct Officina: Sendable {
             let r = try await p.ferma(m.id, lato: 540)
             guard r.ok, let j = r.jpeg.flatMap({ Data(base64Encoded: $0) }), !j.isEmpty else { throw ErroreGiro.nonRiuscito("Il motore 3D non e' riuscito a fare la figura \(m.id).") }
             try cartella.scrivi(j, m.id + ".jpg")
-            f.impronte[m.id] = k; f.visto[m.id] = nil
+            f.impronte[m.id] = k; f.visto[m.id] = nil; f.giudizi?[m.id] = nil
             try cartella.scrivi(f, "conti.json")
         }
         f.difetti = try await p.conti(nil).daMostrare
