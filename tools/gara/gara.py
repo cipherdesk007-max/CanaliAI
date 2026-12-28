@@ -85,9 +85,17 @@ def porta(pensa, seme):
         ok = 0 < k <= len(f) and d("portaConferma", f[k-1]).startswith("S") or d("portaInsieme", f).startswith("S") and d("portaSaputa", "").startswith("VER")
         fuori(k="porta", c="oggi", p=pensa, s=seme, id=str(i), r=bool(ok), passi=[[q, s] for q, s, _ in passi], m={"pen": sum(m["pen"] for *_, m in passi)}, t=round(time.time() - T, 1))
 
+def richieste(nome, seme, a, n):
+    """Domande gia' scritte dall'app (richieste/NOME.json): si mandano come sono."""
+    import os
+    d = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "richieste", nome + ".json"), encoding="utf-8"))
+    for x in d["r"][len(d["r"]) * a // n: len(d["r"]) * (a + 1) // n]:
+        T = time.time(); s, m = chiedi(d["sistemi"][x["s"]], x["d"], x["P"], 0, seme); fuori(k="rich", c=nome, p=0, s=seme, id=x["i"], r=s, m=m, t=round(time.time() - T, 1))
+
 for l in sys.argv[3:]:
     q, c, p, *z = l.split(":"); seme = int(z[0]) if z else 7; p = int(p); a, n = map(int, z[1].split("/")) if len(z) > 1 else (0, 1)
-    if q == "chat": chat(C.CHAT[a::n], c, p, seme)
+    if q == "rich": richieste(c, seme, a, n)
+    elif q == "chat": chat(C.CHAT[a::n], c, p, seme)
     elif q == "chatpunto": chat(C.MESSA_A_PUNTO, c, p, seme)
     elif q == "browser": browser(X.BROWSER, c, p, seme)
     elif q == "browserpunto": browser(X.BROWSER_PUNTO, c, p, seme)

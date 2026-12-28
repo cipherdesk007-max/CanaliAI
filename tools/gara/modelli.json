@@ -28,5 +28,11 @@
   "rev": "c34254d35dd0f02af73f3e804abfcbc24cb0bb8a",
   "file": "Holo-3.1-4B.Q8_0.gguf",
   "sha256": "dd96b303848f4d3ad5e2994979f7492e8fed49d5e55125403bf40583f0e2608f"
+ },
+ "q2": {
+  "repo": "unsloth/Qwen3.5-2B-GGUF",
+  "rev": "f6d5376be1edb4d416d56da11e5397a961aca8ae",
+  "file": "Qwen3.5-2B-Q4_K_M.gguf",
+  "sha256": "aaf42c8b7c3cab2bf3d69c355048d4a0ee9973d48f16c731c0520ee914699223"
  }
 }
