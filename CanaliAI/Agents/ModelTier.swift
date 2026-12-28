@@ -282,12 +282,13 @@ enum PianoPrefissi {
     }
 
     /// Dove fermarsi a fotografare la memoria mentre si legge `prompt`: alla fine delle istruzioni e dove finisce la parte
-    /// uguale a una domanda recente (nella chat le istruzioni finiscono con lo stato dell'app, che cambia).
+    /// uguale a una domanda recente. Con `fissa` (nella chat le istruzioni finiscono con lo stato dell'app, che cambia) solo li':
+    /// una foto della chat sono circa 137 MiB, due non ci stanno e la seconda butterebbe via quella buona. Lo stato e la domanda si rileggono, sono corti.
     /// Lo stato ricorrente di Qwen3.5 non si puo' riavvolgere: la foto va fatta esattamente nel punto giusto.
-    static func confini(_ prompt: [Int], fineIstruzioni: Int?, recenti: [[Int]], gia: Int) -> [Int] {
+    static func confini(_ prompt: [Int], fineIstruzioni: Int?, recenti: [[Int]], gia: Int, fissa: Int? = nil) -> [Int] {
         var c: Set<Int> = []
-        if let f = fineIstruzioni { c.insert(f) }
-        if let m = recenti.map({ comune($0, prompt) }).max() { c.insert(m) }
+        if let f = fissa ?? fineIstruzioni { c.insert(f) }
+        if fissa == nil, let m = recenti.map({ comune($0, prompt) }).max() { c.insert(m) }
         var out: [Int] = []
         for x in c.sorted() where x < prompt.count && x - (out.last ?? gia) >= minimo { out.append(x) }
         return out

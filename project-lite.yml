@@ -44,5 +44,7 @@ targets:
       properties:
         CFBundleShortVersionString: "$(MARKETING_VERSION)"   # XcodeGen di suo scriverebbe 1.0 fisso
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        CFBundleDevelopmentRegion: it       # senza, iOS crede l'app in inglese: errori di rete, calendario e scelta delle foto uscivano in inglese
+        CFBundleLocalizations: [it]
         UIFileSharingEnabled: true          # video visibili in File > YT Manager AI
         LSSupportsOpeningDocumentsInPlace: true

@@ -50,7 +50,7 @@ def innesta(m):
             finally:
                 turno.release()
         t._fai = uno_alla_volta
-        parti = [asyncio.create_task(sessione(t)), asyncio.create_task(s.dialogo(t))]
+        parti = [asyncio.create_task(sessione(t)), asyncio.create_task(s.dialogo(t)), asyncio.create_task(s.sorveglia(t))]
         try:
             fatte, _ = await asyncio.wait(parti, return_when=asyncio.FIRST_COMPLETED)
             for f in fatte:

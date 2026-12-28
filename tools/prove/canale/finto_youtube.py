@@ -1,6 +1,7 @@
 """Un finto YouTube per provare i caricamenti a pezzi (solo 127.0.0.1). /modo/<nome> sceglie come si comporta, /stato dice cosa e' arrivato."""
 import json, sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import socket; socket.getfqdn = lambda n='': n   # su Mac cercare il nome del computer puo' prendere mezzo minuto
 
 M, S = {"modo": "bene", "fatto": False}, {}
 ATTESO = bytes((i * 31) & 255 for i in range(256))

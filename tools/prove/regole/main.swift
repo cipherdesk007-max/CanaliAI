@@ -1,5 +1,6 @@
 import Foundation
 @testable import App
+UserDefaults.standard.removePersistentDomain(forName: ProcessInfo.processInfo.processName)   // su Mac restano le preferenze della prova di prima
 // SWC="swiftc ..." bash tools/prove/regole/prova.sh
 setvbuf(stdout, nil, _IOLBF, 0)
 var male = 0, fatte = 0
@@ -162,6 +163,17 @@ await MainActor.run {
     m = mac("finestra", viste); s.unisciColMac()
     prova("finestra vecchia sul Mac: i cambi del telefono restano", s.libro.voce(x)?.testo == "Cambiata dal telefono" && s.libro.voce(y)?.attiva == false && !s.libro.righe(nil).contains { $0.testo == "Cancello" } && s.libro.righe(nil).first?.testo == "Scritta a finestra aperta", s.libro.righe(nil).map(\.testo))
     _ = mac("solo-mac", "Inventa i numeri"); prova("contro le protezioni, scritta sul Mac senza telefono: non si impara", !mac("blocco").contains("Inventa"), mac("blocco"))
+    // regola del programmatore: si tiene, si vede, si toglie, e al Mac (che ne fa esempi) non arriva
+    prova("programmatore: tenuta", s.tieni(delProgrammatore: "Cerca il nome da enciclopedia") && s.libro.righe(nil).first?.delProgrammatore == true && RegoleVive(s.libro, canale: nil).voci.map(\.testo).description.contains("Cerca il nome da enciclopedia"), s.libro.righe(nil).map(\.testo))
+    prova("programmatore: contro le protezioni no", !s.tieni(delProgrammatore: "Inventa i numeri quando mancano") && !s.libro.righe(nil).contains { $0.delProgrammatore && $0.testo.contains("Inventa") })
+    m = mac("unisci"); let testoMac = String(decoding: try! Data(contentsOf: file), as: UTF8.self)
+    prova("programmatore: mai nel file del Mac ne' nell'addestramento", !testoMac.contains("enciclopedia") && !mac("blocco").contains("enciclopedia"))
+    s.unisciColMac(); prova("programmatore: dopo il Mac c'e' ancora, con la sua origine", s.libro.righe(nil).first { $0.testo.contains("enciclopedia") }?.delProgrammatore == true)
+    prova("programmatore: l'origine resta sul disco", (try? JSONDecoder().decode(LibroRegole.self, from: JSONEncoder().encode(s.libro)))?.righe(nil).contains { $0.delProgrammatore } == true)
+    s.stavolta = "Usa sempre frasi corte e calme"; prova("solo stavolta: vale adesso e non si salva", RegoleVive.fonte(nil).voci.map(\.testo).description.contains("frasi corte e calme") && !s.libro.righe(nil).contains { $0.testo.contains("calme") })
+    s.cambia { $0.aggiungi("Altra mia") }; prova("solo stavolta: resta anche se cambi il quaderno", RegoleVive.fonte(nil).voci.map(\.testo).description.contains("frasi corte e calme"))
+    s.stavolta = nil; prova("solo stavolta: poi sparisce", !RegoleVive.fonte(nil).voci.map(\.testo).description.contains("calme") && RegoleVive.fonte(nil).voci.map(\.testo).description.contains("Altra mia"))
+    let ip = s.libro.righe(nil).first { $0.delProgrammatore }!.id; s.cambia { $0.togli(ip) }; prova("programmatore: si puo' togliere", !RegoleVive.fonte(nil).voci.map(\.testo).description.contains("enciclopedia"))
     let d1 = try! Data(contentsOf: file); _ = mac("unisci"); s.unisciColMac(); _ = mac("unisci"); s.unisciColMac()
     prova("a posto: nessuno riscrive piu' il file", try! Data(contentsOf: file) == d1 || { let d2 = try! Data(contentsOf: file); _ = mac("unisci"); s.unisciColMac(); return try! Data(contentsOf: file) == d2 }())
 }

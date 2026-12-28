@@ -13,8 +13,20 @@ struct CartellaGiro: Sendable {
     func leggi<T: Decodable>(_ t: T.Type, _ n: String) -> T? { (try? Data(contentsOf: file(n))).flatMap { try? JSONDecoder().decode(t, from: $0) } }
     func togli(_ n: String) { try? FileManager.default.removeItem(at: file(n)) }
 
-    var lavoro: Giro.Lavoro? { leggi(Giro.Lavoro.self, "lavoro.json") }
-    func salva(_ l: Giro.Lavoro) throws { try scrivi(l, "lavoro.json"); if let s = l.scena { try scrivi(s, "scena.json") } }
+    /// Un oggetto 3D pesa tre megabyte e sta sia fra i creati del lavoro sia nella sua scena: nel file del lavoro si scrive una volta sola, e qui torna al suo posto. scena.json resta intera: e' quella che si disegna.
+    var lavoro: Giro.Lavoro? {
+        guard var l = leggi(Giro.Lavoro.self, "lavoro.json") else { return nil }
+        if let s = l.scena, s.creati == nil, let C = l.creati {
+            let u = Set(s.soggetti.values.map(\.costruttore)), c = C.filter { u.contains($0.key) }
+            if !c.isEmpty { l.scena?.creati = c }
+        }
+        return l
+    }
+    func salva(_ l: Giro.Lavoro) throws {
+        var x = l
+        if let s = l.scena, let c = s.creati, let C = l.creati, case let u = Set(s.soggetti.values.map(\.costruttore)), c == C.filter({ u.contains($0.key) }) { x.scena?.creati = nil }
+        try scrivi(x, "lavoro.json"); if let s = l.scena { try scrivi(s, "scena.json") }
+    }
 
     /// Impronta di un contenuto (FNV-1a a 64 bit): dice se un pezzo gia' fatto vale ancora. Non serve alla sicurezza.
     static func impronta(_ d: Data...) -> String {
@@ -31,7 +43,7 @@ struct CartellaGiro: Sendable {
     // MARK: voce
 
     /// La voce gia' fatta: si riusa se testo, voce e volume sono gli stessi. `parole`: istante di ogni parola detta, dall'inizio del file.
-    struct Voce: Codable, Sendable { var impronta: String, durata: Double, frasi: [Frase], firma: String?; struct Frase: Codable, Sendable { var inizio: Double, fine: Double, parole: [Double]? } }
+    struct Voce: Codable, Sendable { var impronta: String, durata: Double, frasi: [Frase], firma: String?, effetti: [SFXCue]? = nil; struct Frase: Codable, Sendable { var inizio: Double, fine: Double, parole: [Double]? } }
     func voce(_ impronta: String) -> Voce? { c_e("voce.caf") ? leggi(Voce.self, "voce.json").flatMap { $0.impronta == impronta ? $0 : nil } : nil }
 
     // MARK: linea del tempo

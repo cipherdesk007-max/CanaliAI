@@ -3,6 +3,7 @@
 import json, re, sys
 from email.parser import BytesParser
 from http.server import BaseHTTPRequestHandler, HTTPServer
+import socket; socket.getfqdn = lambda n='': n   # su Mac cercare il nome del computer puo' prendere mezzo minuto
 V = {"completo": {"snippet": {"title": "T", "description": "D", "tags": ["a"], "categoryId": "28", "defaultLanguage": "it", "thumbnails": {}}, "localizations": {"it": {"title": "T", "description": "D"}, "ja": {"title": "a mano", "description": "x"}}},
      "vecchio": {"snippet": {"title": "T", "description": "D", "tags": ["a"], "categoryId": "28", "channelId": "c"}}}
 giri, tracce = 0, set()

@@ -65,6 +65,10 @@ struct Channel: Identifiable, Codable, Hashable {
     var pilotaConcesso: Bool? = nil
     /// Orari di uscita scelti da te, in minuti dalla mezzanotte; nil = li studia l'app.
     var orariUscita: [Int]? = nil
+    /// Uscite gia' programmate su YouTube di video che l'app non ha piu' (vedi Store/Ripartenza.swift): quei posti sono occupati.
+    var usciteFissate: [Date]? = nil
+    /// Solo i titoli dei video gia' online o programmati che l'app non ha piu' (la ripartenza li ha tolti dal telefono): servono a non rifare lo stesso argomento, e basta.
+    var titoliUsciti: [String]? = nil
     /// Quanti video preparare a ogni giro; nil = quanti se ne pubblicano al giorno.
     var produzione: Int? = nil
     /// Una modifica per volta, provata sui video nuovi e giudicata coi numeri di YouTube (Agents/NumeriVideo.swift).
@@ -107,6 +111,16 @@ struct IstruzioniCanale: Codable, Hashable {
 }
 
 extension Channel {
+    /// Argomenti gia' fatti, da non riproporre: prima i titoli dei video usciti e non piu' sul telefono, poi quelli dei video che ci sono.
+    func argomentiFatti(_ miei: [VideoProject]) -> [String] { (titoliUsciti ?? []) + miei.map(\.topic) }
+    /// Gli stessi titoli come video vuoti e lontani nel tempo: servono solo al confronto dei titoli (YouTube/Originalita.swift), non si salvano.
+    var soloTitoli: [VideoProject] {
+        (titoliUsciti ?? []).map { t in
+            var p = VideoProject(channelId: id, topic: t)
+            p.youtubeTitle = t; p.status = .uploaded; p.createdAt = .distantPast
+            return p
+        }
+    }
     /// Quello che vuole il proprietario: le sue note, le risposte date nelle istruzioni e la modifica in prova. Lo leggono gli agenti.
     var briefPieno: String? {
         let r = istruzioni?.risposte ?? [:]
@@ -421,7 +435,7 @@ struct Shot: Identifiable, Codable, Hashable {
 enum ProjectStatus: String, Codable {
     case draft, rendering, rendered, uploading, uploaded, failed
     var label: String {
-        ["draft": "Bozza", "rendering": "Rendering", "rendered": "Pronto", "uploading": "Caricamento",
+        ["draft": "Bozza", "rendering": "Faccio il video", "rendered": "Pronto", "uploading": "Caricamento",
          "uploaded": "Pubblicato", "failed": "Errore"][rawValue]!
     }
 }

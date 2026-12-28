@@ -2,7 +2,7 @@ import Foundation
 
 // RISOLVE PRIMA DI CHIEDERE. Un passo e' fallito: il codice elenca le strade vere che restano, il modello ne sceglie una, il codice la prova e guarda il risultato.
 // Al massimo tre prove, mai due volte la stessa. Quella che riesce si ricorda e la volta dopo passa per prima.
-// Prove in tools/prove/sapere; la misura sul modello vero e' in tools/prove/sapere/misura.swift.
+// Prove in tools/prove/sapere.
 
 struct Intoppo: Equatable, Sendable {
     enum Tipo: String, Codable, Sendable { case fonte, sito, immagine, programmino, strumento }

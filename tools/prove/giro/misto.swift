@@ -46,6 +46,10 @@ func provaMisto() async {
     }
     ok("misto: solo azioni dette", Giro.passi("La foglia è verde e larga.", vuota: false).isEmpty && Giro.passi("La muta avviene ad intervalli regolari.", vuota: true).isEmpty && Giro.passi("Il vento spinge le nuvole?", vuota: true).isEmpty && Giro.passi("Il gatto guarda la porta.", vuota: false).isEmpty)
 
+    // il video sui fulmini: "zone" e "differenza" erano un cartello e una bilancia in mezzo alle nuvole
+    func parla(_ f: String) -> [Bool] { Giro.passi(f, vuota: false).map { Giro.soloParole($0.passo) } }
+    ok("misto: niente cartelli per le parole senza forma", !parla("Il ghiaccio spinge le zone.").contains(false) && !parla("Il vento rompe la differenza.").contains(false) && !parla("Il vento spinge i semi verso il prato.").contains(true) && !parla("Il gelo rompe i rami.").contains(true))
+
     // 2b. il vulcano del 28 dicembre: "la bocca del vulcano" era un secondo vulcano sopra il primo, il magma dei cubetti
     let monte = ["Cosa c'è dentro un vulcano?", "Dentro una frattura della crosta terrestre sale il magma caldo.", "La pressione dei vapori sotterranei aumenta fino a sbloccare il camino.", "Il magma erutta in superficie espellendo lava, gas e ceneri.", "Dalla bocca del vulcano escono dense nubi di vapori.", "I prodotti emessi sono aeriformi, liquidi e solidi.", "Così dentro il vulcano c'è magma che crea lava e gas."]
     let vu = try? await g.scriviComunque(mio(monte[0], monte), crea: nil, salva: { _ in }), VF = vu?.scena?.frasi ?? []

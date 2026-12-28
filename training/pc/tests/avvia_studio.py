@@ -5,14 +5,17 @@ from pathlib import Path
 QUI = Path(__file__).resolve().parent
 sys.path[:0] = [str(QUI / "finto"), str(QUI.parent)]
 import motore
-from studio import atti, pezzi, studio, testo
+from studio import atti, pezzi, studio, testo, vita
 
 motore.RIPROVA, motore.RILEGGI, motore.PAUSA = 0.5, 1, 2
+motore.ADDESTRA = os.environ.get("PROVA_ADDESTRA", "1") == "1"      # nel programma vero e' spento
+vita.CAVO, vita.MUTA = float(os.environ.get("PROVA_CAVO", "600")), float(os.environ.get("PROVA_MUTA", "60"))
 motore.RAM_MINIMA = motore.DISCO_MINIMO = motore.DISCO_BASE = 0
 motore.batteria = lambda: (100, True)
 motore.Motore.comando_training = lambda self: [sys.executable, "-u", str(QUI / "finto_training.py"), "--lavoro", str(studio.HOME / "lavoro")]
 studio.CODA_CALDA = float(os.environ.get("PROVA_CALDA", "1"))
 testo.ram_libera = lambda: 99
+studio.DISCO_VIDEO = 0                            # le prove non dipendono da quanto disco c'e' qui
 pezzi.CATALOGO["voce"]["file"] = []
 pezzi.CATALOGO["testo4b"]["file"] = [{"nome": "modello.gguf", "byte": 4}]
 if os.environ.get("PROVA_LAVORATORE"):

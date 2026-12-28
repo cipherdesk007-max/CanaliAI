@@ -37,15 +37,23 @@ class Immagini(unittest.TestCase):
                 p.chiudi()
 
     def test_sempre_uguali(self):
-        """Stesso istante = stessi pixel, anche ripartendo da un Chrome nuovo e da un altro punto del video."""
-        v, r = F.campione("vertical", "neon"); giri = []
+        """Stesso istante = stessa immagine, anche ripartendo da un Chrome nuovo e da un altro punto del video.
+        Senza scheda grafica qualche decina di pixel puo' cambiare di 1 su 255 (arrotondamento di Chrome): se le impronte non tornano si contano i pixel."""
+        from PIL import Image
+        v, r = F.campione("vertical", "neon"); giri, foto = [], []
         for da in (58, 61):
             with F.Browser() as b:
                 p, imp = F.apri_scena(b, SCENA, F.specifica(v, r), r, "vertical"), {}
                 F.disegna(p, da, 64, LIBERA, self.d / "a.h264", impronte=imp); giri.append(imp)
+                foto.append({k: np.asarray(Image.open(io.BytesIO(base64.b64decode(p.esegui(f"__mac.foto({k}, 1080, 1)", attesa=120)))).convert("RGB"), int) for k in range(61, 64)})
         self.assertEqual(sorted(giri[0]), list(range(58, 64)))
+        self.assertEqual(sorted(giri[1]), list(range(61, 64)))
         for k in giri[1]:
-            self.assertEqual(giri[0][k], giri[1][k], f"fotogramma {k}")
+            x = np.abs(foto[0][k] - foto[1][k]).max(2)
+            if giri[0][k] != giri[1][k]:
+                print(f"fotogramma {k}: {(x > 0).sum()} pixel diversi, al massimo di {x.max()} su 255", flush=True)
+            self.assertLessEqual(x.max(), 2, f"fotogramma {k}")
+            self.assertLess((x > 0).mean(), 0.001, f"fotogramma {k}")
 
     def test_chrome_cade(self):
         """Chrome ucciso a meta': si riapre e continua dai pezzi gia' fatti."""

@@ -5,6 +5,8 @@ La guida per chi lo usa è `README.md` (nello zip diventa `LEGGIMI.txt`). Lo zip
 
 ## Come impara
 - Di serie non c'è nessun adattatore e nessun esempio. Il primo nasce vuoto (`train_torch.py`, `FORMA`) sul modello base e impara solo da `~/CanaliAI-PC/dati`.
+- **Spento** (`motore.ADDESTRA = False`): né da solo né a comando, finché non c'è un esame vero del risultato (studio-cervello/PIANO.md, sezione 3). Quello che segue vale quando si riaccende.
+- Le regole con origine "programmatore" non entrano mai negli esempi (`dati._del_programmatore`).
 - Per cominciare servono 30 esempi (`dati.MINIMO`: scelta prudente, non misurata). Uno su sei, da 5 a 10, va in `controllo-valid.jsonl` e non si impara mai.
 - Dopo il primo continua sempre lo stesso adattatore: esempi nuovi (massimo 60 per giro) più un ripasso di quelli già imparati.
 - Partendo da vuoto, se l'errore sugli esempi di controllo non è più basso di quello del modello base, si scarta. Dopo, si scarta se supera di oltre 0,10 il migliore avuto finora.
@@ -29,14 +31,18 @@ La scena 3D la manda l'iPhone col cavo: qui non ce n'è una copia.
 ## File
 | File | Cosa fa |
 |---|---|
-| `motore.py` | il servizio: telefono, coda dei lavori, stato |
+| `motore.py` | il motore: telefono, coda dei lavori, stato. Vive quanto la finestra che lo ha acceso |
+| `figli.py` | i processi avviati (Chrome, llama-server, disegni...): elenco, chiusura, guardiano per quando il motore muore di colpo |
+| `studio/vita.py` | l'app sull'iPhone è aperta, lasciata o chiusa? |
 | `telefono.py` | tutto quello che passa dal cavo (elenco dei file scambiati in cima) |
 | `train_torch.py` / `esame.py` | addestramento e prova del modello, in processi separati |
 | `dati.py` | esempi, regole, cosa imparare |
 | `quaderno.py` | le regole, le stesse dell'iPhone: si uniscono nei due versi, vale la modifica più recente |
 | `adattatori.py` / `converti_adattatore.py` | adattatore attuale e precedente, formato dell'iPhone (MLX) |
-| `gui.py` + `gui.html` / `finestra.py` | la pagina, solo su questo Mac, e la finestra che la mostra |
+| `gui.py` + `gui.html` / `finestra.py` | la pagina, solo su questo Mac, e la finestra che accende il motore e lo spegne quando si chiude |
 | `studio/` | i video e i testi fatti dal Mac per l'iPhone; `atti.py` e `fai_atti.py`: gli atti divisi col telefono |
+| `ripartenza.py` | la ripartenza da zero, una volta sola: cosa va via, cosa resta |
+| `studio/revisore.py` | la seconda AI: domanda, schema della risposta, filtro dei rilievi |
 | `report.py` | risultato e zip per Claude |
 | `tests/` | prove con un iPhone finto e con un Mac finto |
 

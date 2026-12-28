@@ -1,6 +1,6 @@
 // Apre la pagina vera dell'app (index.html + scene.bundle.js) in un solo Chromium, con scena e tempi iniettati come fa l'app.
 const fs = require('fs'), path = require('path'), http = require('http');
-const S = path.resolve(__dirname, '../../../CanaliAI/Resources/Scene'), { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_modules/playwright');
+const S = path.resolve(process.env.SCENA || path.join(__dirname, '../../../CanaliAI/Resources/Scene')), { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_modules/playwright');
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.woff2': 'font/woff2' };
 exports.radice = S; exports.impronta = () => JSON.parse(fs.readFileSync(S + '/catalogo.json')).impronta;
 /** Legge una scena di prova; `rimetti` aggiorna l'impronta del catalogo (nell'app lo fa Swift dopo aver ricontrollato). */

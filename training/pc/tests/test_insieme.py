@@ -207,6 +207,22 @@ class Insieme(Base):
         with self.assertRaises(protocollo.NonValido):
             atti.valida(b'{"v":1', "x")
 
+    def test_oggetti_dentro_la_scena(self):
+        """Foto e oggetti 3D fatti apposta viaggiano dentro `creati`: li' e solo li' passa un testo lungo, e solo se e' base64."""
+        from studio import atti, protocollo as P
+        grosso = "AbC+/9" * 466_034 + "=="                                 # un oggetto intero: 65.536 macchie da 32 byte
+        scena = lambda **x: {"creati": {"creato_statua": {"macchie": {"dati": "AA==", **x}}}, "atti": [{"testo": "Ecco"}]}  # noqa: E731
+        atti._json(scena(dati=grosso)); atti._json(scena(immagine="data:image/jpeg;base64," + grosso))
+        for x in (scena(dati=grosso + "<"), scena(dati="A" * 3_200_001), scena(dati="parola " * 4000), {"atti": [{"testo": grosso}]}, {"altro": {"creati": grosso}}):
+            with self.assertRaises(P.NonValido):
+                atti._json(x)
+        foto = lambda k, x: {"spec": {"shots": [{"reale": [{k: x}]}]}}  # noqa: E731     foto vere dei video lunghi: src, maschera e fotogrammi
+        for k, x in (("src", "data:image/jpeg;base64," + grosso), ("maschera", "data:image/jpeg;base64," + grosso), ("foto", ["data:image/jpeg;base64," + grosso] * 3)):
+            atti._json(foto(k, x))
+        for x in (foto("src", grosso + "<"), foto("src", "A" * 6_700_001), {"spec": {"shots": [{"title": grosso}]}}, {"spec": {"reale": grosso}}):
+            with self.assertRaises(P.NonValido):
+                atti._json(x)
+
     def test_nomi_con_a_capo(self):
         """`$` in Python accetta un a capo in fondo: un nome cosi' non deve passare."""
         from studio import atti, protocollo as P
@@ -308,6 +324,60 @@ class Disegno(unittest.TestCase):
             print(f"stesso fotogramma da due aperture: {uguali:.2f} su 255; scene diverse: {diversi:.2f}")
             self.assertLess(uguali, 2, "lo stesso fotogramma viene uguale")
             self.assertGreater(diversi, 2)
+
+    def test_oggetti_3d_grandi(self):
+        """Lo Short piu' pesante che l'app puo' mandare: tre oggetti 3D interi (via "macchie", 65.536 macchie l'uno, piu' di 8 MB di scena). Passa i controlli del Mac ed esce disegnato."""
+        import base64, tempfile
+        import numpy as np
+        from studio import atti as A, fai_atti as F, fai_video as V
+        from studio.browser import Browser
+
+        def palla(rgb, n=65_536):                                 # un .splat: posizione e misure in float, colore, rotazione (128 = 0)
+            r = np.random.default_rng(3).normal(size=(n, 3))
+            f = np.empty((n, 6), "<f4")
+            f[:, :3], f[:, 3:] = 0.5 * r / np.linalg.norm(r, axis=1, keepdims=True), 0.008
+            b = np.empty((n, 8), "u1")
+            b[:] = (*rgb, 255, 255, 128, 128, 128)
+            return base64.b64encode(np.hstack([f.view("u1").reshape(n, 24), b]).tobytes()).decode()
+        prova = QUI.parents[2] / "tools/prove/giro/contratto"
+        scena, tempi = (json.loads((prova / f"provino3d.{x}.json").read_text()) for x in ("scena", "tempi"))
+        scena["catalogo"] = json.loads((SCENA / "catalogo.json").read_text())["impronta"]
+        c, colori = next(iter(scena["creati"].values())), {"uno": (220, 60, 40), "due": (60, 190, 70), "tre": (60, 90, 230)}
+        scena["creati"] = {f"creato_{k}": c | {"nome": k, "parole": [k], "macchie": c["macchie"] | {"dati": palla(v)}} for k, v in colori.items()}
+        scena["soggetti"] = {f"s{i}": {"costruttore": f"creato_{k}", "parametri": {}} for i, k in enumerate(colori)}
+        for i, a in enumerate(scena["atti"]):
+            a["frasi"][0]["immagini"][0]["parte"] = f"s{i % 3}.insieme"
+        byte = {"scena": json.dumps(scena).encode(), "tempi": json.dumps(tempi).encode()}
+        self.assertGreater(len(byte["scena"]), 8_000_000)
+        self.assertLess(len(byte["scena"]), A.MASSIMO)
+        with tempfile.TemporaryDirectory() as t:
+            i, d = str(uuid.uuid4()).upper(), Path(t) / "lavoro"
+            d.mkdir()
+            shutil.copytree(SCENA, Path(t) / "scena" / ("0" * 64), ignore=shutil.ignore_patterns("lib", "vendor"))      # come sul cavo: senza i sorgenti
+            for n, x in byte.items():
+                (d / f"{n}.json").write_bytes(x)
+                A._json(json.loads(x))
+            with Browser() as b:                                  # i tagli li dice la pagina, come fa sul telefono
+                p = b.pagina(360, 640, 1, F.file_della_pagina({"scena": "0" * 64}, d), f"{F.ERRORI} window.__scena = {json.dumps(scena)}; window.__tempi = {json.dumps(tempi)};")
+                p.vai()
+                F._aspetta(p, "window.__ready === true", 120)
+                e = json.loads(p.esegui("window.__video.esito()"))
+                self.assertTrue(e["ok"], [x for x in e.get("errori") or [] if x["livello"] != "avvisa"])
+                linea = json.loads(p.esegui("window.__video.linea()"))
+            lav = A.valida(json.dumps({"v": 1, "id": i, "titolo": "Oggetti", "formato": "vertical", "scena": "0" * 64, "campioni": 8, "quadri": linea["fotogrammi"], "rms": [], "basso": [],
+                                       "giro": {n: SHA(x) for n, x in byte.items()}, "atti": [a | {"n": n, "passo": 1} for n, a in enumerate(linea["atti"])]}).encode(), i)
+            for a in lav["atti"]:
+                a["passo"] = 100_000                              # un fotogramma per atto: qui non c'e' la scheda grafica
+            V.scrivi(d / "lavoro.json", lav)
+            V.scrivi(d / "strada.json", V.STRADE[3])
+            V.scrivi(d / "fare.json", {"lista": [0, 1, 2], "aspetta": False})
+            F.lavora(d)
+            for n, (nome, rgb) in enumerate(colori.items()):
+                q = np.frombuffer(V.ff("-v", "error", "-i", d / f"fatti/{n:03d}/atto.mp4", "-frames:v", 1, "-f", "rawvideo", "-pix_fmt", "rgb24", "-").stdout, np.uint8).reshape(1920, 1080, 3).astype(int)
+                k, altri = int(np.argmax(rgb)), [x for x in range(3) if x != int(np.argmax(rgb))]
+                suoi = float((q[..., k] > q[..., altri].max(-1) + 40).mean())
+                print(f"oggetto {nome}: {100 * suoi:.0f}% del fotogramma")
+                self.assertGreater(suoi, 0.03, f"l'oggetto {nome} si vede, col suo colore")
 
 
 for _n in [n for n in dir(Base) if n.startswith("test_") and n not in vars(Insieme)]:

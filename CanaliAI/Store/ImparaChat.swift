@@ -44,6 +44,24 @@ extension ChatStore {
     }
     static let confermata = "ok"
 
+    /// I modelli non ci sono ancora tutti: si dice prima di cominciare, non dopo dieci minuti. Lo mette ScaricoTutto. nil = c'e' tutto.
+    static var modelliMancanti: (@MainActor () -> (testo: String, siPuo: Bool)?)?
+    /// Si stanno scaricando in questo momento (non in pausa, non fermi per la rete).
+    static var modelliInArrivo: (@MainActor () -> Bool)?
+    /// La richiesta a cui l'abbiamo gia' detto: se dice di si', o la rifa' uguale, si fa coi modelli che ci sono, e per un'ora non lo si richiede.
+    static var senzaModelli: String?
+    static var senzaModelliFino = Date.distantPast
+    func mancaAI(_ a: ChatBrain.Action, detto: String) -> Bool {
+        guard let m = Self.modelliMancanti?() else { Self.senzaModelli = nil; return false }
+        guard m.siPuo else { post(m.testo); return true }
+        let questa = [detto, a.topic ?? ""].joined(separator: "\n")
+        if Self.senzaModelli == questa { Self.senzaModelli = nil; Self.senzaModelliFino = Date().addingTimeInterval(3600) }
+        if Date() < Self.senzaModelliFino { return false }
+        Self.senzaModelli = questa
+        chiedi(m.testo, .crea(a, detto: detto))
+        return true
+    }
+
     // MARK: imparare
 
     func impara(_ r: RichiestaImpara, store: AppStore) async {

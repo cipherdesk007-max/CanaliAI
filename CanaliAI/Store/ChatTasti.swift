@@ -218,6 +218,12 @@ extension ChatStore {
         if !fatto { scaduta() }
     }
 
+    /// Il video non c'e': fermato, o in attesa del Mac, non vuol dire che non e' riuscito.
+    static func nonPronto(_ p: VideoProject) -> String {
+        guard var t = p.lastError?.trimmingCharacters(in: .whitespacesAndNewlines), !t.isEmpty else { return p.status == .failed ? "Il video non e' riuscito e non so dirti perche'." : "Il video non e' finito: tocca Fallo per riprendere." }
+        if !t.hasSuffix(".") { t += "." }
+        return p.status == .failed ? "Il video non e' riuscito: " + t : "Il video non e' ancora pronto. " + t.prefix(1).uppercased() + t.dropFirst()
+    }
     /// "Senti la voce" e "Fallo" sotto la scheda appena pronta.
     private func dallaScheda(_ m: ChatMessage, _ frase: String, store: AppStore) async {
         guard let p = store.projects.first(where: { $0.id == m.projectId }) else { return }
@@ -228,8 +234,9 @@ extension ChatStore {
         }
         await store.render(p)
         guard !Task.isCancelled, let q = store.projects.first(where: { $0.id == p.id }) else { return }
-        if q.status == .rendered { chiediUscita(q, store: store, prima: "Pronto!"); return }
-        post("Il rendering non e' riuscito: \(q.lastError ?? "errore sconosciuto").", tasti: .init(.scheda, [.init("Riprova", TastiChat.fallo), .init("Apri il video", TastiChat.apri, resta: true)]), projectId: p.id)
+        if q.status == .rendered { fermi["video \(p.id)"] = nil; chiediUscita(q, store: store, prima: "Pronto!"); return }
+        post(Self.nonPronto(q), tasti: .init(.scheda, [.init(q.status == .failed ? "Riprova" : "Riprendi", TastiChat.fallo), .init("Apri il video", TastiChat.apri, resta: true)]), projectId: p.id)
+        if fermo("video \(p.id)") > 1 { chiediAiuto(.init(.video, .video, provate: [.ripetuto], argomento: p.topic)) }
     }
 
     // MARK: risposte scritte a mano

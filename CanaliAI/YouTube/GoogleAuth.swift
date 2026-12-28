@@ -98,14 +98,14 @@ final class GoogleAuth: NSObject, ASWebAuthenticationPresentationContextProvidin
         let items = URLComponents(url: callback, resolvingAgainstBaseURL: false)?.queryItems ?? []
         guard items.first(where: { $0.name == "state" })?.value == state,
               let code = items.first(where: { $0.name == "code" })?.value
-        else { throw AuthError.failed(items.first(where: { $0.name == "error" })?.value ?? "codice mancante") }
+        else { throw AuthError.failed(items.first(where: { $0.name == "error" })?.value == "access_denied" ? "non hai dato il permesso. Riprova e tocca Consenti" : "Google non ha completato l'accesso: riprova") }
 
         let json = try await tokenRequest([
             "code": code, "client_id": clientId, "redirect_uri": redirectURI,
             "grant_type": "authorization_code", "code_verifier": verifier,
         ])
         guard let access = json["access_token"] as? String, let refresh = json["refresh_token"] as? String else {
-            throw AuthError.failed("token mancante")
+            throw AuthError.failed("Google non ha completato l'accesso: riprova")
         }
         let email = Self.emailFromIdToken(json["id_token"] as? String) ?? ""
         return Tokens(accessToken: access, refreshToken: refresh,
@@ -119,7 +119,7 @@ final class GoogleAuth: NSObject, ASWebAuthenticationPresentationContextProvidin
         let json = try await tokenRequest([
             "client_id": clientId, "refresh_token": t.refreshToken, "grant_type": "refresh_token",
         ])
-        guard let access = json["access_token"] as? String else { throw AuthError.failed("rinnovo token") }
+        guard let access = json["access_token"] as? String else { throw AuthError.failed("Google non ha rinnovato l'accesso: riprova, o ricollega il canale in Canali") }
         t.accessToken = access
         t.expiry = Date().addingTimeInterval((json["expires_in"] as? Double ?? 3600) - 60)
         Keychain.save(t, for: channel.id)
@@ -134,12 +134,12 @@ final class GoogleAuth: NSObject, ASWebAuthenticationPresentationContextProvidin
         req.httpBody = form.map { "\($0.key)=\($0.value.addingPercentEncoding(withAllowedCharacters: allowed)!)" }
             .joined(separator: "&").data(using: .utf8)
         let (data, _) = try await URLSession.shared.data(for: req)
-        guard let json = try JSONSerialization.jsonObject(with: data) as? [String: Any] else { throw AuthError.failed("risposta token") }
+        guard let json = try JSONSerialization.jsonObject(with: data) as? [String: Any] else { throw AuthError.failed("Google non risponde come dovrebbe: riprova tra poco") }
         if let err = json["error"] as? String {
             if err == "invalid_grant" {
                 throw AuthError.failed("accesso Google scaduto o revocato: ricollega il canale (Canali > Collega un canale YouTube). Per non farlo scadere ogni 7 giorni metti l'app Google in produzione (vedi Configura YouTube).")
             }
-            throw AuthError.failed(err)
+            throw AuthError.failed(err.contains("client") ? "il Client ID non va bene: ricontrollalo in Impostazioni > Configura YouTube" : "Google ha detto no (\(err)): riprova, o ricollega il canale in Canali")
         }
         return json
     }

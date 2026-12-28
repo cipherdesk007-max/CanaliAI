@@ -10,6 +10,7 @@ import telefono
 
 comune.leggi_json(comune.HOME / "x")
 motore.RIPROVA, motore.RILEGGI, motore.PAUSA = 0.5, 1, 2
+motore.ADDESTRA = os.environ.get("PROVA_ADDESTRA", "1") == "1"      # nel programma vero e' spento
 motore.RAM_MINIMA = float(os.environ.get("PROVA_RAM", "0"))
 motore.DISCO_MINIMO = motore.DISCO_BASE = 0
 motore.batteria = lambda: (100, True)

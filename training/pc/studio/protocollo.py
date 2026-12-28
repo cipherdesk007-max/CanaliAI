@@ -151,6 +151,26 @@ def _audio(a, n):
     return out
 
 
+PUNTO = re.compile(r"^[A-Za-z0-9_.-]{1,20}\Z")         # identificativo di una frase o di una figura
+
+
+def _revisione(r):
+    """La scheda da rileggere: domanda, frasi e che cosa si vede in ogni figura (parole, non immagini)."""
+    serve(isinstance(r, dict) and isinstance(r.get("frasi"), list) and 1 <= len(r["frasi"]) <= 40, "frasi mancanti o troppe")
+    out, visti = {"domanda": testo(r.get("domanda"), 500, "domanda", False), "secondi": numero(r.get("secondi"), 10, 600, "tempo massimo"), "frasi": []}, set()
+
+    def nome(x):
+        serve(isinstance(x, str) and PUNTO.match(x) and x not in visti, "identificativo di frase o figura")
+        visti.add(x)
+        return x
+    for f in r["frasi"]:
+        figure = f.get("figure") or []
+        serve(isinstance(figure, list) and len(figure) <= 8, "figure di una frase")
+        out["frasi"].append({"id": nome(f.get("id")), "testo": testo(f.get("testo"), 600, "frase", False),
+                             "figure": [{"id": nome(m.get("id")), "mostra": testo(m.get("mostra"), 200, "figura", False)} for m in figure]})
+    return out
+
+
 def valida(corpo, atteso):
     """bytes di lavoro.json -> lavoro con i soli campi previsti. Alza NonValido con un motivo leggibile."""
     try:
@@ -173,6 +193,8 @@ def _valida(corpo, atteso):
         t = o.get("testo") or {}
         out["testo"] = {"system": testo(t.get("system"), 60_000, "istruzioni"), "prompt": testo(t.get("prompt"), 60_000, "domanda", False),
                         "massimo": int(numero(t.get("massimo"), 1, 4096, "lunghezza")), "temperatura": numero(t.get("temperatura"), 0, 2, "temperatura")}
+    elif out["tipo"] == "revisione":
+        out["revisione"] = _revisione(o.get("revisione"))
     elif out["tipo"] == "video":
         v = o.get("video") or {}
         serve(v.get("formato") in ("vertical", "horizontal"), "formato sconosciuto")

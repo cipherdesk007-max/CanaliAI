@@ -45,6 +45,8 @@ struct StatoPulizia: Sendable {
     var basePronto = false
     /// File scaricati che adesso sono, identici e gia' provati, dentro l'app: percorso -> nome. Vale solo in ModelloBase e Voce.
     var doppioni: [String: String] = [:]
+    /// File di un modello che l'app conosce ma non usa (la rete 3D non scelta): percorso -> nome. Vale solo in ModelloBase.
+    var superflui: [String: String] = [:]
     var bundle = "com.canaliai.app"
     /// La pulizia grande ("tieni solo Google e canali", vedi Migrazione): anche le cose vecchie che di solito si chiedono si tolgono da sole.
     enum Grande: Sendable {
@@ -140,6 +142,7 @@ struct StorageCleaner: Sendable {
         (documenti, "Canali nuovi", "Foto e copertine dei canali nuovi", .resta),
         (documenti, "canaliai-richiesta.json", "Richiesta per il Mac", .resta),
         (documenti, "canaliai-app-stato.json", "Stato per il Mac", .resta),
+        (documenti, "canaliai-app-vita.json", "Stato per il Mac", .resta),
         (documenti, "canaliai-pc-stato.json", "Stato del Mac", .resta),
         (documenti, "canaliai-log.txt", "Registro", .resta),
         (supporto, "fatti.json", "Fatti gia' controllati, per quando manca la rete", .copiato),
@@ -149,6 +152,7 @@ struct StorageCleaner: Sendable {
         (supporto, riserva, "Copia di riserva dell'ultimo aggiornamento", .resta),
         (supporto, aggiornamento, "Diario dell'aggiornamento", .resta),
         (supporto, "ai-al-lavoro.json", "Segno dell'AI al lavoro", .resta),
+        (supporto, "ripartenza.json", "Segno della ripartenza gia' fatta", .resta),
     ]
     static func protetto(_ dove: String, _ nome: String) -> String? {
         if let p = protetti.first(where: { $0.dove == dove && $0.nome == nome }) { return p.cosa }
@@ -218,7 +222,7 @@ struct StorageCleaner: Sendable {
         return nomi(v).filter { id.contains(String($0.prefix(36))) }.reduce(0) { $0 + misura(v + "/" + $1).byte } + altri.flatMap { a in id.map { a + "/" + $0 } }.reduce(0) { $0 + misura($1).byte }
     }
 
-    private func nomi(_ percorso: String) -> [String] {
+    func nomi(_ percorso: String) -> [String] {
         guard let u = percorsoVero(percorso) else { return [] }
         return ((try? fm.contentsOfDirectory(atPath: u.path)) ?? []).sorted()
     }
@@ -261,6 +265,11 @@ struct StorageCleaner: Sendable {
                 let fatti = stato.grande == .tutto ? studio(p + "/Video") : []
                 out += fatti
                 out.append(voce(p, .necessario, .video, "Studio dell'AI", "testi, fonti, fotogrammi e libreria: si guarda e si pulisce in Impostazioni > Agenti > Studio", meno: fatti))
+            case "Soggetti creati", "Oggetti creati":
+                // "In prova": figure e oggetti 3D dell'AI non ancora approvati. Se servono li rifa', ma costano minuti: si chiede
+                let prova = nomi(p).contains("In prova") ? [voce(p + "/In prova", .chiedi, .altro, "Figure e oggetti 3D dell'AI non ancora approvati", "se servono ancora li rifaccio")] : []
+                out += prova
+                out.append(voce(p, .necessario, .dati, n == "Soggetti creati" ? "Soggetti 3D che hai approvato" : "Oggetti 3D per gli schemi", "li riuso nei prossimi video", meno: prova))
             case "Inbox": for f in nomi(p) { out.append(voce(p + "/" + f, .chiedi, .altro, f, "arrivato da un'altra app")) }
             case _ where n.lowercased().hasSuffix(".canaliai"): out.append(voce(p, .chiedi, .modelli, n, "pezzo di modello da importare"))
             default: out.append(sconosciuta(p, n))
@@ -339,7 +348,7 @@ struct StorageCleaner: Sendable {
                     let q = p + "/" + f
                     if stato.superati.contains(f), stato.modelloBuono, stato.grande != .no { out.append(voce(q, .chiedi, .modelli, "Modello scaricato prima", "adesso e' dentro l'app")); continue }
                     guard let nome = stato.modelliApp[f] else { out.append(voce(q, .chiedi, .modelli, f, "modello che l'app di adesso non usa")); continue }
-                    let doppi = giaFiniti(q) + copie(q)
+                    var doppi = giaFiniti(q); doppi += copie(q, meno: doppi); doppi += copie(q, stato.superflui, "non e' quello scelto adesso", meno: doppi)
                     out.append(voce(q, .necessario, .modelli, nome, "si toglie in Intelligenza artificiale o in Chip e prestazioni", meno: doppi))
                     out += doppi
                 }
@@ -347,7 +356,7 @@ struct StorageCleaner: Sendable {
                 for f in nomi(p) {
                     let q = p + "/" + f
                     guard f == "supertonic-3" else { out.append(voce(q, .chiedi, .voce, f, "voce che l'app di adesso non usa")); continue }
-                    let doppi = ["onnx", "voice_styles"].flatMap { giaFiniti(q + "/" + $0) } + copie(q)
+                    var doppi = ["onnx", "voice_styles"].flatMap { giaFiniti(q + "/" + $0) }; doppi += copie(q, meno: doppi)
                     out.append(voce(q, .necessario, .voce, "Voce naturale", meno: doppi))
                     out += doppi
                 }
@@ -358,11 +367,11 @@ struct StorageCleaner: Sendable {
         return out
     }
 
-    /// I doppioni di questa cartella che ci sono davvero (quelli a meta' con l'intero accanto li conta gia' `giaFiniti`).
-    private func copie(_ p: String) -> [VoceSpazio] {
-        stato.doppioni.filter { d in
-            d.key.hasPrefix(p + "/") && esiste(d.key) && !(d.key.hasSuffix(".parte") && giaFiniti((d.key as NSString).deletingLastPathComponent).contains { $0.percorso == d.key })
-        }.map { voce($0.key, .avanzo, .avanzi, $0.value, "adesso e' dentro l'app") }
+    /// I doppioni di questa cartella che ci sono davvero (`meno`: gia' contati).
+    private func copie(_ p: String, _ quali: [String: String]? = nil, _ nota: String = "adesso e' dentro l'app", meno: [VoceSpazio]) -> [VoceSpazio] {
+        (quali ?? stato.doppioni).filter { d in
+            d.key.hasPrefix(p + "/") && esiste(d.key) && !meno.contains { $0.percorso == d.key }
+        }.map { voce($0.key, .avanzo, .avanzi, $0.value, nota) }
     }
 
     /// File a meta' ("….parte") quando quello intero c'e' gia'. Senza quello intero e' un download da riprendere: resta.
@@ -421,7 +430,7 @@ struct StorageCleaner: Sendable {
     private func esiste(_ p: String) -> Bool { percorsoVero(p) != nil }
 
     /// Peso e ultima modifica di tutto quello che c'e' dentro. I collegamenti contano zero.
-    private func misura(_ p: String) -> (byte: Int64, quando: Date) {
+    func misura(_ p: String) -> (byte: Int64, quando: Date) {
         guard let u = percorsoVero(p) else { return (0, .distantPast) }
         var byte: Int64 = 0, quando = Date.distantPast
         func guarda(_ path: String) {

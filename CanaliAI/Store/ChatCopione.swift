@@ -84,7 +84,7 @@ extension ChatStore {
             post((p.fuoriCatalogo.map { $0 + " " } ?? "") + "Lo faccio con le scene di prima, con le tue parole. I fatti non li ho controllati: guardalo prima di pubblicarlo.", projectId: p.id)
             await store.render(p)
             guard let q = store.projects.first(where: { $0.id == p.id }) else { return }
-            if q.status == .rendered { chiediUscita(q, store: store, prima: "Pronto!") } else { post("Il rendering non e' riuscito: \(q.lastError ?? "errore sconosciuto").") }
+            if q.status == .rendered { chiediUscita(q, store: store, prima: "Pronto!") } else { post(Self.nonPronto(q), projectId: q.id) }
         }
     }
 }

@@ -4,7 +4,8 @@
 # L'argomento e' la cartella del programma: training/pc, oppure quella uscita dallo zip (tools/consegna_mac.sh).
 set -u
 SRC="$1"; W="$(mktemp -d)"; export HOME="$W/casa di prova"; B="$W/bin"; export DIARIO="$W/diario" PROCESSI="$W/processi"
-mkdir -p "$HOME/Desktop" "$B" "$HOME/CanaliAI-PC/env/bin" "$HOME/CanaliAI-PC/dati" "$W/scaricati"
+mkdir -p "$HOME/Desktop" "$HOME/Library/LaunchAgents" "$B" "$HOME/CanaliAI-PC/env/bin" "$HOME/CanaliAI-PC/dati" "$W/scaricati"
+touch "$HOME/Library/LaunchAgents/com.canaliai.usb.plist"      # il servizio della versione di prima
 BASHVERO="$(command -v bash)"; cp -R "$SRC" "$W/scaricati/YT Manager AI"; : > "$DIARIO"; : > "$PROCESSI"
 echo "mio" > "$HOME/CanaliAI-PC/dati/canaliai-training.jsonl"
 mkdir -p "$HOME/CanaliAI-PC/programma/data" "$HOME/CanaliAI-PC/programma/modello-iniziale" "$HOME/CanaliAI-PC/programma/pc/campione"      # la 3.0
@@ -35,20 +36,31 @@ prova "vecchi processi fermati" '! kill -0 $V1 2>/dev/null && ! kill -0 $V2 2>/d
 prova "gli altri programmi non si toccano" 'kill -0 $ALTRO 2>/dev/null'
 prova "programma copiato" '[ -f "$HOME/CanaliAI-PC/programma/pc/motore.py" ] && [ -f "$HOME/CanaliAI-PC/programma/pc/studio/innesto.py" ]'
 prova "niente esempi ne modello di partenza" '[ "$(ls "$HOME/CanaliAI-PC/programma")" = pc ] && [ -z "$(find "$HOME/CanaliAI-PC/programma" -name "*.jsonl" -o -name "*.safetensors" -o -name campione)" ]'
-prova "servizio giusto" 'grep -q "motore.py" "$HOME/Library/LaunchAgents/com.canaliai.usb.plist" && grep -q "bootstrap" "$DIARIO"'
+prova "niente servizio sempre acceso" '[ ! -e "$HOME/Library/LaunchAgents/com.canaliai.usb.plist" ] && grep -q "bootout" "$DIARIO" && ! grep -q "bootstrap" "$DIARIO"'
 prova "librerie installate coi vincoli" 'grep -q "pip install.*vincoli-mac-intel" "$DIARIO"'
 prova "app creata e aperta" '[ -x "$HOME/Applications/CanaliAI PC.app/Contents/MacOS/CanaliAI-PC" ] && grep -q "^open" "$DIARIO"'
 prova "script dell app valido" '"$BASHVERO" -n "$HOME/Applications/CanaliAI PC.app/Contents/MacOS/CanaliAI-PC"'
 echo "== seconda volta"; : > "$DIARIO"; "$BASHVERO" "$W/scaricati/YT Manager AI/CanaliAI-PC.command" < /dev/null > "$W/out2" 2>&1; R=$?
 prova "finisce bene" '[ '$R' = 0 ]'
 prova "non reinstalla niente" '! grep -q "pip install" "$DIARIO"'
-prova "servizio riavviato" 'grep -q bootout "$DIARIO" && grep -q bootstrap "$DIARIO"'
+prova "app riaperta, nessun servizio" 'grep -q "^open" "$DIARIO" && ! grep -q bootstrap "$DIARIO"'
 prova "dati intatti" '[ "$(cat "$HOME/CanaliAI-PC/dati/canaliai-training.jsonl")" = mio ]'
 echo "== dalla copia installata"; "$BASHVERO" "$HOME/CanaliAI-PC/programma/pc/CanaliAI-PC.command" < /dev/null > "$W/out3" 2>&1; R=$?
 prova "finisce bene" '[ '$R' = 0 ] && [ -f "$HOME/CanaliAI-PC/programma/pc/motore.py" ]'
+echo "== ripartenza lunga: risponde dopo due minuti"; mkdir "$W/svelto"; finto "$W/svelto/sleep" 'exit 0'
+finto "$W/svelto/curl" 'echo x >> "$HOME/volte"; [ "$(wc -l < "$HOME/volte")" -gt 70 ] && echo "CanaliAI PC"'
+echo '{"numero": 1, "fatta": false}' > "$HOME/CanaliAI-PC/ripartenza.json"
+PATH="$W/svelto:$PATH" "$BASHVERO" "$W/scaricati/YT Manager AI/CanaliAI-PC.command" < /dev/null > "$W/out5" 2>&1; R=$?
+prova "aspetta e finisce bene" '[ '$R' = 0 ] && [ "$(grep -c "Sto togliendo" "$W/out5")" = 1 ]'
+rm -f "$HOME/volte"; echo '{"numero": 1, "fatta": true}' > "$HOME/CanaliAI-PC/ripartenza.json"
+echo "" | PATH="$W/svelto:$PATH" "$BASHVERO" "$W/scaricati/YT Manager AI/CanaliAI-PC.command" > "$W/out6" 2>&1; R=$?
+prova "gia' ripartito: si ferma dopo un minuto e lo dice" '[ '$R' = 1 ] && [ "$(wc -l < "$HOME/volte")" = 30 ] && grep -q "non si è acceso" "$W/out6"'
 echo "== zip a meta"; cp -R "$W/scaricati/YT Manager AI" "$W/scaricati/rotto"; rm -rf "$W/scaricati/rotto/studio/innesto.py"
 echo "" | "$BASHVERO" "$W/scaricati/rotto/CanaliAI-PC.command" > "$W/out4" 2>&1; R=$?
 prova "lo dice e non rompe quello installato" '[ '$R' = 1 ] && grep -q "scompatta di nuovo" "$W/out4" && [ -f "$HOME/CanaliAI-PC/programma/pc/studio/innesto.py" ]'
+echo "== macOS troppo vecchio"; mkdir "$W/vecchio"; finto "$W/vecchio/sw_vers" 'echo 12.7.6'; : > "$DIARIO"
+echo "" | PATH="$W/vecchio:$PATH" "$BASHVERO" "$W/scaricati/YT Manager AI/CanaliAI-PC.command" > "$W/out7" 2>&1; R=$?
+prova "lo dice subito e non scarica niente" '[ '$R' = 1 ] && grep -q "serve macOS 13.3" "$W/out7" && ! grep -q "pip install" "$DIARIO" && [ -f "$HOME/CanaliAI-PC/programma/pc/motore.py" ]'
 echo "== disinstalla"; echo "" | "$BASHVERO" "$W/scaricati/YT Manager AI/Togli-CanaliAI-PC.command" > /dev/null 2>&1
 prova "tolto ma dati salvi" '[ ! -e "$HOME/CanaliAI-PC/programma" ] && [ ! -e "$HOME/Library/LaunchAgents/com.canaliai.usb.plist" ] && [ -f "$HOME/CanaliAI-PC/dati/canaliai-training.jsonl" ]'
 kill "$ALTRO"; rm -rf "$W"; exit $errori
