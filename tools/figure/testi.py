@@ -18,7 +18,7 @@ def PO(cosa, dom, voce): return f"""A video explains: "{dom}"
 The narrator says: "{voce}"
 "{cosa}" is an idea, it has no shape. Which one real thing, easy to recognize, shows what this sentence says: an everyday object or a part of the body? If the narrator names something you can touch, choose that or a thing made of it.
 Write one line: English name of the object, with an adjective for how it looks in this sentence | its Italian name
-Example for danger: cracked ice | ghiaccio crepato"""
+Example, if the narrator says "the thin ice breaks under your feet": cracked ice | ghiaccio crepato"""
 S1 = "Prepari le figure di un video che spiega. Rispondi solo con le righe chieste."
 def P1(ogg, dom, voce): return f"""Un video spiega: "{dom}"
 Mentre si vede la figura, la voce dice: "{voce}"
