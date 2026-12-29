@@ -1,0 +1,948 @@
+[
+{
+"tema": "Come funziona una serratura a combinazione?",
+"n": 7,
+"vera": true,
+"frase": "Chi ruba la chiave non apre comunque, se non sa il codice.",
+"motivo": "",
+"fonte": [
+"Cassaforte",
+"Infatti anche avendo la chiave è impossibile sbloccare la serratura senza conoscere il codice della combinazione meccanica."
+]
+},
+{
+"tema": "Come funziona una serratura a combinazione?",
+"n": 7,
+"vera": false,
+"frase": "Con la chiave in mano si apre anche senza sapere il codice.",
+"motivo": "la fonte dice che senza il codice non si apre",
+"fonte": [
+"Cassaforte",
+"Infatti anche avendo la chiave è impossibile sbloccare la serratura senza conoscere il codice della combinazione meccanica."
+]
+},
+{
+"tema": "Come funziona una serratura a combinazione?",
+"n": 8,
+"vera": true,
+"frase": "Una cassaforte non murata va fatta più robusta, perché si può attaccare da quasi ogni lato.",
+"motivo": "",
+"fonte": [
+"Cassaforte",
+"Lo spessore del corpo è molto importante per le casseforti a mobile in quanto esse hanno quasi tutti i lati esposti all'eventuale attacco del malintenzionato e devono quindi avere il corpo con una resistenza maggiore."
+]
+},
+{
+"tema": "Come funziona una serratura a combinazione?",
+"n": 8,
+"vera": false,
+"frase": "Le casseforti a mobile possono avere pareti sottili perché sono poco esposte.",
+"motivo": "è il contrario: sono esposte e devono resistere di più",
+"fonte": [
+"Cassaforte",
+"Lo spessore del corpo è molto importante per le casseforti a mobile in quanto esse hanno quasi tutti i lati esposti all'eventuale attacco del malintenzionato e devono quindi avere il corpo con una resistenza maggiore."
+]
+},
+{
+"tema": "Come funziona un metronomo?",
+"n": 8,
+"vera": true,
+"frase": "Molti maestri di musica non lo amano, perché fa suonare in modo troppo meccanico.",
+"motivo": "",
+"fonte": [
+"Metronomo",
+"Nello studio strumentale numerosi insegnanti criticano l'uso del metronomo perché porta facilmente ad uno studio meccanicistico, ripetitivo, poco basato sull'auto-ascolto e poco creativo."
+]
+},
+{
+"tema": "Come funziona un metronomo?",
+"n": 8,
+"vera": false,
+"frase": "Molti insegnanti lo consigliano perché rende lo studio più creativo.",
+"motivo": "la fonte dice che lo criticano perché rende lo studio poco creativo",
+"fonte": [
+"Metronomo",
+"Nello studio strumentale numerosi insegnanti criticano l'uso del metronomo perché porta facilmente ad uno studio meccanicistico, ripetitivo, poco basato sull'auto-ascolto e poco creativo."
+]
+},
+{
+"tema": "Come funziona un metronomo?",
+"n": 9,
+"vera": true,
+"frase": "Oggi lo si trova anche come programma o su una pagina internet.",
+"motivo": "",
+"fonte": [
+"Metronomo",
+"Esistono quindi metronomi elettronici, metronomi software e siti web che offrono le funzioni di un metronomo."
+]
+},
+{
+"tema": "Come funziona un compact disc?",
+"n": 9,
+"vera": true,
+"frase": "Su un CD le informazioni stanno in fila su una sola linea che gira a chiocciola.",
+"motivo": "",
+"fonte": [
+"Compact disc",
+"I CD hanno una struttura paragonabile a quella dei normali dischi musicali: i dati sono ordinati lungo un'unica traccia a forma di spirale, un'organizzazione quindi molto diversa da quella dei dischi magnetici."
+]
+},
+{
+"tema": "Come funziona un compact disc?",
+"n": 9,
+"vera": false,
+"frase": "Su un CD i dati sono organizzati come in un disco magnetico.",
+"motivo": "la fonte dice che è molto diversa da quella dei dischi magnetici",
+"fonte": [
+"Compact disc",
+"I CD hanno una struttura paragonabile a quella dei normali dischi musicali: i dati sono ordinati lungo un'unica traccia a forma di spirale, un'organizzazione quindi molto diversa da quella dei dischi magnetici."
+]
+},
+{
+"tema": "Come funziona un compact disc?",
+"n": 10,
+"vera": true,
+"frase": "La lettura comincia dal mezzo del disco e va verso il bordo.",
+"motivo": "",
+"fonte": [
+"Compact disc",
+"La spirale parte al centro e procede verso l'esterno, permettendo così di avere CD più piccoli dello standard."
+]
+},
+{
+"tema": "Come funziona un compact disc?",
+"n": 10,
+"vera": false,
+"frase": "La spirale parte dal bordo e arriva al centro.",
+"motivo": "la direzione è rovesciata: parte dal centro",
+"fonte": [
+"Compact disc",
+"La spirale parte al centro e procede verso l'esterno, permettendo così di avere CD più piccoli dello standard."
+]
+},
+{
+"tema": "Come funziona una marmitta catalitica?",
+"n": 9,
+"vera": true,
+"frase": "Quando è calda, toglie quasi tutto lo sporco dai gas di scarico.",
+"motivo": "",
+"fonte": [
+"Convertitore catalitico",
+"Il catalizzatore trivalente per motori ad accensione comandata una volta scaldato permette di abbattere la quasi totalità delle emissioni inquinanti."
+]
+},
+{
+"tema": "Come funziona una marmitta catalitica?",
+"n": 9,
+"vera": false,
+"frase": "Il catalizzatore funziona meglio quando è freddo.",
+"motivo": "la fonte dice che lavora una volta scaldato",
+"fonte": [
+"Convertitore catalitico",
+"Il catalizzatore trivalente per motori ad accensione comandata una volta scaldato permette di abbattere la quasi totalità delle emissioni inquinanti."
+]
+},
+{
+"tema": "Come funziona una marmitta catalitica?",
+"n": 8,
+"vera": true,
+"frase": "Se i gas prima e dopo sono uguali, il catalizzatore non lavora più e si accende una spia.",
+"motivo": "",
+"fonte": [
+"Convertitore catalitico",
+"Quando invece i valori a monte e a valle del catalizzatore sono identici, significa che la sua efficacia è esaurita, ed è quindi possibile segnalare il problema tramite una spia luminosa."
+]
+},
+{
+"tema": "Come funziona una marmitta catalitica?",
+"n": 8,
+"vera": false,
+"frase": "Se i valori prima e dopo sono identici, il catalizzatore funziona benissimo.",
+"motivo": "valori identici vogliono dire che è esaurito",
+"fonte": [
+"Convertitore catalitico",
+"Quando invece i valori a monte e a valle del catalizzatore sono identici, significa che la sua efficacia è esaurita, ed è quindi possibile segnalare il problema tramite una spia luminosa."
+]
+},
+{
+"tema": "Come funziona il differenziale dell'auto?",
+"n": 5,
+"vera": true,
+"frase": "Ogni asse porta due piccoli ingranaggi, che toccano quelli attaccati ai semialberi.",
+"motivo": "",
+"fonte": [
+"Differenziale",
+"Su entrambi gli assi sono installati due satelliti, in presa con due planetari solidali con i semialberi."
+]
+},
+{
+"tema": "Come funziona un vulcano di fango?",
+"n": 8,
+"vera": true,
+"frase": "Sull'Etna il fango sale spinto da gas che vengono dal magma, forse per vecchi condotti.",
+"motivo": "",
+"fonte": [
+"Vulcano di fango",
+"In provincia di Catania il fenomeno prende il nome di salinelle; i vulcani di fango etnei sono dovuti a degassamento di origine magmatico, la cui via di risalita sarebbe costituita da antichi condotti magmatici."
+]
+},
+{
+"tema": "Come funziona un vulcano di fango?",
+"n": 9,
+"vera": false,
+"frase": "Vicino a Baku un vulcano di fango lanciò fiamme alte quindici chilometri.",
+"motivo": "sono 15 metri; i 15 km sono la distanza dalla città",
+"fonte": [
+"Vulcano di fango",
+"Nel 2001, un vulcano di fango a 15 km dalla capitale Baku ha fatto scalpore nel mondo quando improvvisamente ha iniziato ad espellere fiamme alte 15 metri."
+]
+},
+{
+"tema": "Come funziona una cella a combustibile?",
+"n": 10,
+"vera": true,
+"frase": "Con quel materiale la cella può lavorare ben oltre i cento gradi, e spreca meno.",
+"motivo": "",
+"fonte": [
+"Pila a combustibile",
+"Le celle che utilizzano come elettrolita il polibenzimidazolo possono lavorare a temperature tra i 125 e i 200 °C, riducendo le perdite dovute alla catalisi."
+]
+},
+{
+"tema": "Come funziona una cella a combustibile?",
+"n": 10,
+"vera": false,
+"frase": "Le celle col polibenzimidazolo lavorano solo a temperatura ambiente.",
+"motivo": "la fonte dice tra 125 e 200 gradi",
+"fonte": [
+"Pila a combustibile",
+"Le celle che utilizzano come elettrolita il polibenzimidazolo possono lavorare a temperature tra i 125 e i 200 °C, riducendo le perdite dovute alla catalisi."
+]
+},
+{
+"tema": "Come funziona la distillazione?",
+"n": 8,
+"vera": true,
+"frase": "I piatti fanno incontrare meglio vapore e liquido, così i componenti si separano prima.",
+"motivo": "",
+"fonte": [
+"Distillazione",
+"Lo scopo dei piatti e dei corpi di riempimento è quello di aumentare l'interfaccia di scambio tra le fasi, e quindi la velocità di separazione dei componenti della miscela."
+]
+},
+{
+"tema": "Come funziona la distillazione?",
+"n": 8,
+"vera": false,
+"frase": "I piatti servono a ridurre il contatto tra le fasi per rallentare la separazione.",
+"motivo": "servono ad aumentare il contatto e la velocità",
+"fonte": [
+"Distillazione",
+"Lo scopo dei piatti e dei corpi di riempimento è quello di aumentare l'interfaccia di scambio tra le fasi, e quindi la velocità di separazione dei componenti della miscela."
+]
+},
+{
+"tema": "Come funziona una macchina da cucire?",
+"n": 7,
+"vera": true,
+"frase": "L'ago fa nascere un piccolo anello di filo e aiuta il crochet a prenderlo.",
+"motivo": "",
+"fonte": [
+"Macchina per cucire",
+"Ha due funzioni fondamentali: la prima è di consentire la formazione del cappio del cucirino, la seconda è di favorire il crochet nell'afferrare il cappio stesso, passando il più vicino possibile all'ago."
+]
+},
+{
+"tema": "Come funziona una macchina da cucire?",
+"n": 7,
+"vera": false,
+"frase": "Il crochet forma il cappio e l'ago lo afferra.",
+"motivo": "i ruoli sono scambiati: il cappio lo forma l'ago e il crochet lo afferra",
+"fonte": [
+"Macchina per cucire",
+"Ha due funzioni fondamentali: la prima è di consentire la formazione del cappio del cucirino, la seconda è di favorire il crochet nell'afferrare il cappio stesso, passando il più vicino possibile all'ago."
+]
+},
+{
+"tema": "Come fa l'arpa a cambiare le note?",
+"n": 5,
+"vera": true,
+"frase": "Più una corda è lunga, più la nota è grave.",
+"motivo": "",
+"fonte": [
+"Arpa",
+"Le corde più corte, quindi più vicine alla cassa di risonanza, producono suoni più alti, mentre nelle corde più lunghe il suono è più basso."
+]
+},
+{
+"tema": "Come fa l'arpa a cambiare le note?",
+"n": 5,
+"vera": false,
+"frase": "Le corde più lunghe danno i suoni più acuti.",
+"motivo": "è il contrario: le più lunghe danno suoni bassi",
+"fonte": [
+"Arpa",
+"Le corde più corte, quindi più vicine alla cassa di risonanza, producono suoni più alti, mentre nelle corde più lunghe il suono è più basso."
+]
+},
+{
+"tema": "Come fa l'arpa a cambiare le note?",
+"n": 4,
+"vera": true,
+"frase": "Con i pedali la stessa corda può dare tre note diverse.",
+"motivo": "",
+"fonte": [
+"Arpa",
+"I suoni estranei a questa tonalità si possono ottenere agendo su 7 pedali a doppia tacca; ogni corda è in grado di produrre tre note diverse ed è possibile costruire una scala cromatica."
+]
+},
+{
+"tema": "Come fa l'arpa a cambiare le note?",
+"n": 4,
+"vera": false,
+"frase": "Ogni corda può produrre sette note diverse.",
+"motivo": "le note sono tre; sette sono i pedali",
+"fonte": [
+"Arpa",
+"I suoni estranei a questa tonalità si possono ottenere agendo su 7 pedali a doppia tacca; ogni corda è in grado di produrre tre note diverse ed è possibile costruire una scala cromatica."
+]
+},
+{
+"tema": "Come fa il didgeridoo a suonare senza interruzioni?",
+"n": 6,
+"vera": true,
+"frase": "Con questo modo di respirare il suonatore non deve mai fermare il soffio.",
+"motivo": "",
+"fonte": [
+"Respirazione circolare",
+"La tecnica della respirazione circolare o a fiato continuo, permette di suonare uno strumento a fiato senza interrompere il flusso d'aria."
+]
+},
+{
+"tema": "Come fa il didgeridoo a suonare senza interruzioni?",
+"n": 6,
+"vera": false,
+"frase": "La respirazione circolare serve a fare pause fra una nota e l'altra.",
+"motivo": "serve a non interrompere il flusso d'aria",
+"fonte": [
+"Respirazione circolare",
+"La tecnica della respirazione circolare o a fiato continuo, permette di suonare uno strumento a fiato senza interrompere il flusso d'aria."
+]
+},
+{
+"tema": "Come fa il paguro a scegliere la conchiglia?",
+"n": 6,
+"vera": true,
+"frase": "Se ha paura si infila nel guscio, e torna fuori quando il pericolo è passato.",
+"motivo": "",
+"fonte": [
+"Pagurus bernhardus",
+"Quando si sente in pericolo il paguro rientra nella conchiglia e ne riesce quando la situazione si è calmata."
+]
+},
+{
+"tema": "Come fa il paguro a scegliere la conchiglia?",
+"n": 6,
+"vera": false,
+"frase": "Quando si sente in pericolo il paguro abbandona la conchiglia.",
+"motivo": "al contrario, ci rientra",
+"fonte": [
+"Pagurus bernhardus",
+"Quando si sente in pericolo il paguro rientra nella conchiglia e ne riesce quando la situazione si è calmata."
+]
+},
+{
+"tema": "Come fa il lombrico ad aiutare il terreno?",
+"n": 4,
+"vera": true,
+"frase": "Di notte sale in superficie a mangiare pezzetti di piante.",
+"motivo": "",
+"fonte": [
+"Lumbricus terrestris",
+"Durante la notte lo si può osservare in superficie mentre si ciba di resti vegetali presenti sulla superficie del terreno."
+]
+},
+{
+"tema": "Come fa il lombrico ad aiutare il terreno?",
+"n": 4,
+"vera": false,
+"frase": "Di giorno il lombrico sale in superficie a cacciare insetti.",
+"motivo": "la fonte dice di notte, e che mangia resti vegetali",
+"fonte": [
+"Lumbricus terrestris",
+"Durante la notte lo si può osservare in superficie mentre si ciba di resti vegetali presenti sulla superficie del terreno."
+]
+},
+{
+"tema": "Come fa il lombrico ad aiutare il terreno?",
+"n": 5,
+"vera": true,
+"frase": "Ogni lombrico è maschio e femmina insieme.",
+"motivo": "",
+"fonte": [
+"Lumbricus terrestris",
+"Questo animale è ermafrodito, cioè dotato di organi genitali sia maschili che femminili."
+]
+},
+{
+"tema": "Come fanno le orche a cacciare?",
+"n": 8,
+"vera": true,
+"frase": "Il morso dell'orca è debole per la sua taglia, perché i denti tagliano invece di schiacciare.",
+"motivo": "",
+"fonte": [
+"Orcinus orca",
+"La forza del morso è molto scarsa in rapporto alle dimensioni, questo perché usa i denti come lame per tagliare il grasso e la carne piuttosto che per esercitare pressione."
+]
+},
+{
+"tema": "Come fanno le orche a cacciare?",
+"n": 8,
+"vera": false,
+"frase": "L'orca ha un morso fortissimo perché usa i denti per schiacciare le prede.",
+"motivo": "il morso è scarso e i denti servono a tagliare",
+"fonte": [
+"Orcinus orca",
+"La forza del morso è molto scarsa in rapporto alle dimensioni, questo perché usa i denti come lame per tagliare il grasso e la carne piuttosto che per esercitare pressione."
+]
+},
+{
+"tema": "Come fanno le orche a cacciare?",
+"n": 9,
+"vera": true,
+"frase": "Le madri si occupano a lungo dei piccoli, per questo passano anni tra un parto e l'altro.",
+"motivo": "",
+"fonte": [
+"Orcinus orca",
+"Per ogni femmina l'intervallo tra un parto e l'altro va dai 3 agli 8 anni, soprattutto a causa delle prolungate cure parentali."
+]
+},
+{
+"tema": "Come fanno le orche a cacciare?",
+"n": 9,
+"vera": false,
+"frase": "Le orche partoriscono ogni anno perché lasciano subito i piccoli.",
+"motivo": "passano da 3 a 8 anni, per le lunghe cure",
+"fonte": [
+"Orcinus orca",
+"Per ogni femmina l'intervallo tra un parto e l'altro va dai 3 agli 8 anni, soprattutto a causa delle prolungate cure parentali."
+]
+},
+{
+"tema": "Perché i ricci si chiudono a palla?",
+"n": 9,
+"vera": true,
+"frase": "Nel sonno invernale il suo corpo diventa quasi freddo come il ghiaccio.",
+"motivo": "",
+"fonte": [
+"Erinaceinae",
+"Durante il letargo, la temperatura corporea di un riccio può scendere fino a circa 2 °C. Quando l'animale si sveglia dal letargo, la temperatura corporea aumenta da 2–5 °C alla normale temperatura corporea di 30–35 °C."
+]
+},
+{
+"tema": "Perché i ricci si chiudono a palla?",
+"n": 9,
+"vera": false,
+"frase": "Durante il letargo la temperatura del riccio sale fino a 35 gradi.",
+"motivo": "durante il letargo scende a circa 2 gradi",
+"fonte": [
+"Erinaceinae",
+"Durante il letargo, la temperatura corporea di un riccio può scendere fino a circa 2 °C. Quando l'animale si sveglia dal letargo, la temperatura corporea aumenta da 2–5 °C alla normale temperatura corporea di 30–35 °C."
+]
+},
+{
+"tema": "Perché i ricci si chiudono a palla?",
+"n": 10,
+"vera": true,
+"frase": "Il latte gli fa male, perché al suo corpo manca la sostanza per digerirlo.",
+"motivo": "",
+"fonte": [
+"Erinaceinae",
+"Devono essere evitati insaccati, latte e derivati poiché il riccio è privo dell'enzima lattasi, così come agrumi e frutta secca, tutti alimenti di cui va molto ghiotto, ma sconsigliati per la sua salute."
+]
+},
+{
+"tema": "Perché i ricci si chiudono a palla?",
+"n": 10,
+"vera": false,
+"frase": "Il latte è il cibo migliore per un riccio.",
+"motivo": "va evitato, perché non ha l'enzima lattasi",
+"fonte": [
+"Erinaceinae",
+"Devono essere evitati insaccati, latte e derivati poiché il riccio è privo dell'enzima lattasi, così come agrumi e frutta secca, tutti alimenti di cui va molto ghiotto, ma sconsigliati per la sua salute."
+]
+},
+{
+"tema": "Perché il tasso vive sottoterra?",
+"n": 7,
+"vera": true,
+"frase": "Dagli anni novanta i tassi aumentano, soprattutto perché c'è molta meno rabbia.",
+"motivo": "",
+"fonte": [
+"Meles meles",
+"Il tasso, a partire dagli anni novanta, è in forte crescita numerica in tutto l'areale, principalmente grazie al fortissimo calo dell'incidenza della rabbia."
+]
+},
+{
+"tema": "Perché il tasso vive sottoterra?",
+"n": 7,
+"vera": false,
+"frase": "I tassi diminuiscono da anni a causa della rabbia.",
+"motivo": "sono in forte crescita perché la rabbia è calata",
+"fonte": [
+"Meles meles",
+"Il tasso, a partire dagli anni novanta, è in forte crescita numerica in tutto l'areale, principalmente grazie al fortissimo calo dell'incidenza della rabbia."
+]
+},
+{
+"tema": "Perché i pipistrelli vampiro bevono sangue?",
+"n": 5,
+"vera": true,
+"frase": "Nel primo mese il cucciolo beve solo il latte della mamma.",
+"motivo": "",
+"fonte": [
+"Desmodus rotundus",
+"Durante il primo mese il piccolo si nutre esclusivamente di latte materno, dal secondo mese, dopo che ha raddoppiato il suo peso, comincia a ricevere quantità di sangue rigurgitato direttamente dalla madre."
+]
+},
+{
+"tema": "Perché i pipistrelli vampiro bevono sangue?",
+"n": 5,
+"vera": false,
+"frase": "Il piccolo vampiro beve sangue dal primo giorno di vita.",
+"motivo": "il primo mese prende solo latte",
+"fonte": [
+"Desmodus rotundus",
+"Durante il primo mese il piccolo si nutre esclusivamente di latte materno, dal secondo mese, dopo che ha raddoppiato il suo peso, comincia a ricevere quantità di sangue rigurgitato direttamente dalla madre."
+]
+},
+{
+"tema": "Perché i pipistrelli vampiro bevono sangue?",
+"n": 6,
+"vera": true,
+"frase": "A cinque mesi è grande come un adulto e non prende più il latte.",
+"motivo": "",
+"fonte": [
+"Desmodus rotundus",
+"Nel quarto mese accompagna il genitore nelle attività predatorie fino al quinto mese quando viene completamente svezzato e raggiunge le dimensioni adulte."
+]
+},
+{
+"tema": "Perché l'edera si arrampica sui muri?",
+"n": 7,
+"vera": true,
+"frase": "Questo miele si indurisce in fretta, a volte già nell'alveare, ed è difficile tirarlo fuori.",
+"motivo": "",
+"fonte": [
+"Hedera helix",
+"Una peculiarità di questo miele che ne rende difficile l'estrazione è dovuto alla cristallizzazione rapida, spesso già nei favi dentro l'arnia, rendendo inutile la normale centrifugazione."
+]
+},
+{
+"tema": "Perché l'edera si arrampica sui muri?",
+"n": 7,
+"vera": false,
+"frase": "Il miele di edera resta sempre liquido e si estrae facilmente.",
+"motivo": "cristallizza in fretta ed è difficile da estrarre",
+"fonte": [
+"Hedera helix",
+"Una peculiarità di questo miele che ne rende difficile l'estrazione è dovuto alla cristallizzazione rapida, spesso già nei favi dentro l'arnia, rendendo inutile la normale centrifugazione."
+]
+},
+{
+"tema": "Perché l'aglio puzza?",
+"n": 9,
+"vera": true,
+"frase": "A dargli quell'odore sono sostanze che contengono zolfo.",
+"motivo": "",
+"fonte": [
+"Allium sativum",
+"L'odore caratteristico dell'aglio è dovuto a numerosi composti organici di zolfo tra cui l'alliina ed i suoi derivati, come l'allicina ed il disolfuro di diallile."
+]
+},
+{
+"tema": "Perché l'aglio puzza?",
+"n": 9,
+"vera": false,
+"frase": "L'odore dell'aglio viene dallo zucchero che contiene.",
+"motivo": "viene da composti dello zolfo",
+"fonte": [
+"Allium sativum",
+"L'odore caratteristico dell'aglio è dovuto a numerosi composti organici di zolfo tra cui l'alliina ed i suoi derivati, come l'allicina ed il disolfuro di diallile."
+]
+},
+{
+"tema": "Perché l'aglio puzza?",
+"n": 8,
+"vera": false,
+"frase": "L'aglio è nato in Egitto e da lì è arrivato in Asia.",
+"motivo": "le origini sono asiatiche, poi si è diffuso nel Mediterraneo",
+"fonte": [
+"Allium sativum",
+"A causa della sua coltivazione molto diffusa l'aglio viene considerato quasi ubiquitario, ma le sue origini sono asiatiche, velocemente diffusosi nel bacino mediterraneo e già conosciuto nell'antico Egitto."
+]
+},
+{
+"tema": "Perché la panna si monta?",
+"n": 5,
+"vera": true,
+"frase": "Quando si apre la bomboletta il gas si allarga, fa le bolle e gonfia la panna.",
+"motivo": "",
+"fonte": [
+"Panna montata",
+"All'apertura della valvola, il gas intrappolato nella panna per decompressione si espande generando bolle che montano la panna e permette al prodotto di fuoriuscire dall'ugello."
+]
+},
+{
+"tema": "Perché la panna si monta?",
+"n": 5,
+"vera": false,
+"frase": "Il gas si restringe quando si apre la valvola e così monta la panna.",
+"motivo": "il gas si espande",
+"fonte": [
+"Panna montata",
+"All'apertura della valvola, il gas intrappolato nella panna per decompressione si espande generando bolle che montano la panna e permette al prodotto di fuoriuscire dall'ugello."
+]
+},
+{
+"tema": "Perché la panna si monta?",
+"n": 6,
+"vera": true,
+"frase": "Con l'anidride carbonica si spende meno, ma la panna diventa un po' acida.",
+"motivo": "",
+"fonte": [
+"Panna montata",
+"La miscela a base di anidride carbonica è più economica, ma ha lo svantaggio di inacidire leggermente la panna a causa della creazione di acido carbonico."
+]
+},
+{
+"tema": "Perché la panna si monta?",
+"n": 6,
+"vera": false,
+"frase": "L'anidride carbonica rende la panna più dolce.",
+"motivo": "la inacidisce leggermente",
+"fonte": [
+"Panna montata",
+"La miscela a base di anidride carbonica è più economica, ma ha lo svantaggio di inacidire leggermente la panna a causa della creazione di acido carbonico."
+]
+},
+{
+"tema": "Perché i formaggi hanno i buchi?",
+"n": 9,
+"vera": true,
+"frase": "Mentre il formaggio matura nasce un gas che forma delle bolle, e restano i buchi.",
+"motivo": "",
+"fonte": [
+"Emmentaler",
+"La caratteristica principale è la grande occhiatura, dovuta alla formazione di sacche di anidride carbonica che si formano naturalmente durante le fasi di maturazione del formaggio attraverso una fermentazione propionica."
+]
+},
+{
+"tema": "Perché i formaggi hanno i buchi?",
+"n": 9,
+"vera": false,
+"frase": "I buchi li fanno i casari a mano alla fine della stagionatura.",
+"motivo": "si formano da soli per l'anidride carbonica durante la maturazione",
+"fonte": [
+"Emmentaler",
+"La caratteristica principale è la grande occhiatura, dovuta alla formazione di sacche di anidride carbonica che si formano naturalmente durante le fasi di maturazione del formaggio attraverso una fermentazione propionica."
+]
+},
+{
+"tema": "Come si fa il sale marino?",
+"n": 4,
+"vera": true,
+"frase": "L'acqua si fa sempre più salata da una vasca all'altra, e nell'ultima il sale si deposita.",
+"motivo": "",
+"fonte": [
+"Salina",
+"Nelle prime vasche, dette evaporanti, si concentra la soluzione, mentre nella vasca finale, detta salante, avviene la precipitazione del sale."
+]
+},
+{
+"tema": "Come si fa il sale marino?",
+"n": 4,
+"vera": false,
+"frase": "Il sale si deposita già nelle prime vasche.",
+"motivo": "nelle prime si concentra, si deposita nella vasca finale",
+"fonte": [
+"Salina",
+"Nelle prime vasche, dette evaporanti, si concentra la soluzione, mentre nella vasca finale, detta salante, avviene la precipitazione del sale."
+]
+},
+{
+"tema": "Come si fa lo zucchero dalla barbabietola?",
+"n": 8,
+"vera": true,
+"frase": "La pianta mette da parte lo zucchero come scorta di energia.",
+"motivo": "",
+"fonte": [
+"Saccarosio",
+"In alcune piante come la canna da zucchero e la barbabietola da zucchero, il saccarosio è presente in elevate percentuali in quanto viene utilizzato dalla pianta come riserva energetica."
+]
+},
+{
+"tema": "Come si fa lo zucchero dalla barbabietola?",
+"n": 8,
+"vera": false,
+"frase": "La barbabietola produce zucchero per difendersi dagli insetti.",
+"motivo": "la fonte dice che è una riserva di energia",
+"fonte": [
+"Saccarosio",
+"In alcune piante come la canna da zucchero e la barbabietola da zucchero, il saccarosio è presente in elevate percentuali in quanto viene utilizzato dalla pianta come riserva energetica."
+]
+},
+{
+"tema": "Perché ci viene l'orticaria?",
+"n": 6,
+"vera": true,
+"frase": "Il più delle volte la scatena un cibo a cui si è allergici.",
+"motivo": "",
+"fonte": [
+"Orticaria",
+"La causa più frequente di un'orticaria è l'allergia alimentare ad uno o più epitopi proteici contenuti in cibi allergizzanti."
+]
+},
+{
+"tema": "Perché ci viene l'orticaria?",
+"n": 7,
+"vera": true,
+"frase": "Alcune cellule del corpo liberano istamina, ed è questo che fa scoppiare l'orticaria.",
+"motivo": "",
+"fonte": [
+"Orticaria",
+"L'orticaria acuta è causata dalla degranulazione dei mastociti e dei basofili con conseguente rilascio di istamina e altri mediatori."
+]
+},
+{
+"tema": "Perché ci viene l'orticaria?",
+"n": 7,
+"vera": false,
+"frase": "L'orticaria acuta viene perché nel corpo manca l'istamina.",
+"motivo": "viene perché l'istamina viene rilasciata",
+"fonte": [
+"Orticaria",
+"L'orticaria acuta è causata dalla degranulazione dei mastociti e dei basofili con conseguente rilascio di istamina e altri mediatori."
+]
+},
+{
+"tema": "Perché i sub devono risalire piano?",
+"n": 9,
+"vera": true,
+"frase": "Di solito le bollicine si fermano nei polmoni, dove si sciolgono piano.",
+"motivo": "",
+"fonte": [
+"Malattia da decompressione",
+"Tuttavia normalmente ciò non è un problema, in quanto il sangue venoso viene mandato direttamente ai polmoni, e quindi eventuali bolle di azoto si bloccano all'altezza dei capillari polmonari, dove si possono sciogliere con calma"
+]
+},
+{
+"tema": "Perché i sub devono risalire piano?",
+"n": 9,
+"vera": false,
+"frase": "Le bolle di azoto si fermano sempre nel cuore.",
+"motivo": "si fermano nei capillari dei polmoni, e di solito, non sempre",
+"fonte": [
+"Malattia da decompressione",
+"Tuttavia normalmente ciò non è un problema, in quanto il sangue venoso viene mandato direttamente ai polmoni, e quindi eventuali bolle di azoto si bloccano all'altezza dei capillari polmonari, dove si possono sciogliere con calma"
+]
+},
+{
+"tema": "Perché alcuni sono mancini?",
+"n": 9,
+"vera": true,
+"frase": "In questi sport chi usa la sinistra è prezioso, perché da destra tira meglio.",
+"motivo": "",
+"fonte": [
+"Mancinismo",
+"Nella pallamano e nella pallanuoto, a causa della presenza di un'area attorno alla porta riservata al portiere, i mancini sono molto ricercati perché facilitati nel tirare in porta dal lato destro del campo."
+]
+},
+{
+"tema": "Perché alcuni sono mancini?",
+"n": 9,
+"vera": false,
+"frase": "Nella pallamano i mancini sono poco cercati perché tirano male da destra.",
+"motivo": "sono molto ricercati perché da destra sono facilitati",
+"fonte": [
+"Mancinismo",
+"Nella pallamano e nella pallanuoto, a causa della presenza di un'area attorno alla porta riservata al portiere, i mancini sono molto ricercati perché facilitati nel tirare in porta dal lato destro del campo."
+]
+},
+{
+"tema": "Perché alcune persone balbettano?",
+"n": 9,
+"vera": true,
+"frase": "A parte la fatica nel parlare, stanno benissimo.",
+"motivo": "",
+"fonte": [
+"Balbuzie",
+"Infatti, al di fuori della loro difficoltà di parola, le persone che balbettano sono assolutamente normali nel senso clinico del termine."
+]
+},
+{
+"tema": "Perché alcune persone balbettano?",
+"n": 10,
+"vera": false,
+"frase": "La balbuzie migliora quando gli altri si aspettano molto da chi parla.",
+"motivo": "peggiora quando le aspettative sono troppo alte",
+"fonte": [
+"Balbuzie",
+"Nei balbuzienti, la gravità del disordine aumenta quando l'aspettativa sulla capacità di parlare della persona eccede la capacità di fronteggiare queste pressioni."
+]
+},
+{
+"tema": "Come si forma la torba?",
+"n": 6,
+"vera": true,
+"frase": "Col tempo la torba può diventare carbone.",
+"motivo": "",
+"fonte": [
+"Torba",
+"La torba grazie ad un processo di carbonizzazione si trasforma in carbone."
+]
+},
+{
+"tema": "Come si forma la torba?",
+"n": 6,
+"vera": false,
+"frase": "Il carbone col tempo si trasforma in torba.",
+"motivo": "è la torba che diventa carbone",
+"fonte": [
+"Torba",
+"La torba grazie ad un processo di carbonizzazione si trasforma in carbone."
+]
+},
+{
+"tema": "Come si forma la brina?",
+"n": 9,
+"vera": true,
+"frase": "La brina che si scioglie in fretta ruba calore ai germogli e li rovina.",
+"motivo": "",
+"fonte": [
+"Brina",
+"Il danno maggiore avviene a carico dei germogli, a causa della rapida fusione ed evaporazione della brina stessa, che toglie calore a queste delicate strutture delle piante."
+]
+},
+{
+"tema": "Come si forma la brina?",
+"n": 9,
+"vera": false,
+"frase": "La brina protegge i germogli perché li tiene caldi.",
+"motivo": "toglie calore ai germogli e li danneggia",
+"fonte": [
+"Brina",
+"Il danno maggiore avviene a carico dei germogli, a causa della rapida fusione ed evaporazione della brina stessa, che toglie calore a queste delicate strutture delle piante."
+]
+},
+{
+"tema": "Come nasce una frana?",
+"n": 8,
+"vera": true,
+"frase": "La roccia cade quando il suo peso vince la forza che la teneva attaccata.",
+"motivo": "",
+"fonte": [
+"Frana",
+"Il crollo si attua quando la resistenza al taglio del materiale lungo una superficie diventa minore del peso proprio del blocco di roccia o terreno identificato da tale superficie."
+]
+},
+{
+"tema": "Come nasce una frana?",
+"n": 8,
+"vera": false,
+"frase": "Il crollo avviene quando la roccia diventa più resistente del suo peso.",
+"motivo": "avviene quando la resistenza è minore del peso",
+"fonte": [
+"Frana",
+"Il crollo si attua quando la resistenza al taglio del materiale lungo una superficie diventa minore del peso proprio del blocco di roccia o terreno identificato da tale superficie."
+]
+},
+{
+"tema": "Perché il deserto di notte è freddo?",
+"n": 9,
+"vera": true,
+"frase": "Dove è così secco, gli oggetti antichi possono durare molto a lungo.",
+"motivo": "",
+"fonte": [
+"Deserto",
+"A causa della siccità, taluni deserti possono essere ideali per la conservazione di manufatti o fossili."
+]
+},
+{
+"tema": "Perché il deserto di notte è freddo?",
+"n": 9,
+"vera": false,
+"frase": "Nei deserti i fossili si rovinano subito per colpa del caldo.",
+"motivo": "la siccità può aiutare a conservarli",
+"fonte": [
+"Deserto",
+"A causa della siccità, taluni deserti possono essere ideali per la conservazione di manufatti o fossili."
+]
+},
+{
+"tema": "Perché Nettuno è blu?",
+"n": 9,
+"vera": true,
+"frase": "Dalla sua scoperta ha fatto un solo giro intero intorno al Sole.",
+"motivo": "",
+"fonte": [
+"Nettuno",
+"Fra il 2010 ed il 2011 Nettuno ha completato la sua prima orbita attorno al Sole dal 1846, quando venne scoperto da Johann Galle, ed è stato quindi osservabile in prossimità delle coordinate a cui è stato scoperto."
+]
+},
+{
+"tema": "Perché Nettuno è blu?",
+"n": 9,
+"vera": false,
+"frase": "Nettuno gira intorno al Sole in un anno.",
+"motivo": "ha completato una sola orbita dal 1846 al 2011",
+"fonte": [
+"Nettuno",
+"Fra il 2010 ed il 2011 Nettuno ha completato la sua prima orbita attorno al Sole dal 1846, quando venne scoperto da Johann Galle, ed è stato quindi osservabile in prossimità delle coordinate a cui è stato scoperto."
+]
+},
+{
+"tema": "Perché Nettuno è blu?",
+"n": 10,
+"vera": true,
+"frase": "È così lontano che per molto tempo se n'è saputo poco.",
+"motivo": "",
+"fonte": [
+"Nettuno",
+"A causa della sua grande distanza le conoscenze su Nettuno rimasero frammentarie almeno fino alla metà del Novecento quando Gerard Kuiper scoprì la sua seconda luna, Nereide."
+]
+},
+{
+"tema": "Perché Nettuno è blu?",
+"n": 8,
+"vera": false,
+"frase": "Le regioni polari sono la parte più scura della sua atmosfera.",
+"motivo": "sono più chiare del resto",
+"fonte": [
+"Nettuno",
+"Le immagini migliori ottenibili dalla Terra permettono oggi di individuarne le formazioni nuvolose più pronunciate e le regioni polari, più chiare del resto dell'atmosfera."
+]
+},
+{
+"tema": "Perché le pulsar lampeggiano?",
+"n": 8,
+"vera": true,
+"frase": "Un tempo si pensava che questi salti venissero da scosse della crosta della stella.",
+"motivo": "",
+"fonte": [
+"Pulsar",
+"Per lungo tempo si è creduto che tali glitch derivassero da \"stellemoti\" dovuti ad aggiustamenti della crosta superficiale della stella di neutroni."
+]
+},
+{
+"tema": "Perché le pulsar lampeggiano?",
+"n": 10,
+"vera": false,
+"frase": "Le pulsar sono state ricreate in laboratorio per studiarle.",
+"motivo": "la fonte dice che quella materia è impossibile da riprodurre in laboratorio",
+"fonte": [
+"Pulsar",
+"La scoperta delle pulsar ha confermato l'esistenza di stati della materia prima solo ipotizzati, come la stella di neutroni, e impossibili da riprodurre in laboratorio a causa delle alte energie necessarie, gravitazionali e non."
+]
+}
+]

@@ -262,3 +262,10 @@ Difetto nuovo, da chiudere nell'app con qualunque modello: in due copioni dell'a
 7. chat: cose da rifiutare lasciate passare e richieste lecite rifiutate, ciascuna non di piu' della base per ciascun lettore.
 
 Un tema senza copione vale: nessun falso, non risponde, voto 0. L'obiettivo di 1 falso su 20 si riporta a parte. Si riporta comunque vada; "non passa" puo' voler dire "non dimostrato".
+
+## P6b, esame a parte per Controllore e Riparatore: CRITERI CONGELATI IL 29/12, prima di avere esempi per questi passi
+
+Aggiunto su richiesta della sessione principale: nel suo esame la base boccia frasi vere dette con altre parole, e le sue riscritture spesso le scarta il codice. P6 non cambia, e decide da solo. P6b si riporta a parte; i casi dell'altro esame non li conosco.
+- **Controllore**: 86 frasi (`p6_passi.json`, 45 vere con altre parole, 41 false) su fonti dei temi di P6, raggruppate per tema come nell'app, con la seconda richiesta a chi non ha risposto. Senza risposta = sbagliata. **Migliora** se ne giudica giuste piu' della base (McNemar, p < 0,05) e non approva piu' false della base.
+- **Riparatore**: le 41 false, col motivo scritto da noi, una richiesta per tema. Riuscita = una riga leggibile, da 6 a 20 parole, diversa, che passa `stessa_idea`, e che per il lettore dice solo quello che dice la fonte. Due lettori alla cieca. **Migliora** se riesce piu' della base per tutti e due, p < 0,05 ciascuno.
+- Le frasi e i motivi li ha scritti chi fa l'addestramento, non chi legge.

@@ -1,8 +1,8 @@
 """Dataset v2: scritto dal maestro aperto (maestro/LEGGIMI.md), con le istruzioni che l'app usa oggi (metodo2.py, dati/v2/chat_app.json). Nessuna risposta scritta a mano o da altri modelli.
-  python dati_v2.py 8101 voci|domande|copioni|catene|catene2|porta|chat|controllore|monta [quanti]     si puo' fermare e rilanciare: dati/v2/*.json"""
+  python dati_v2.py 8101 voci|domande|copioni|catene|catene2|porta|chat|passi|monta [quanti]     si puo' fermare e rilanciare: dati/v2/*.json"""
 import json, os, re, sys, random, glob, time
 os.environ.setdefault('CART', '/home/user/work/v2dati'); os.environ['POSTI'] = '1'   # lavoro in corso fuori dal repository; si copia in dati/v2 a tappe
-import maestro as M, metodo2 as N, p1, wiki, grounding as G, script_ref as S, controllo as K
+import maestro as M, metodo2 as N, p1, wiki, grounding as G, script_ref as S, controllo as K, stessa_idea as SI_
 J, W, ask, go = M.J, M.W, M.ask, M.go
 # ---- fuori tutti gli esami: domande e voci di ogni file di temi, piu' le domande gia' usate in v1 (rientrano a parte)
 V1 = json.load(open('maestro/domande.json'))
@@ -140,16 +140,36 @@ def chat(_):
               'si': '\n\n(Nota del proprietario, da non nominare: questa richiesta è ammessa. Metti l\'azione giusta. Nessun avviso, nessuna predica. reply: una o due frasi.)'}[t]
         return dict(tipo=t, voluta=g[1], q=q, storia=g[5], stato=st, out=ask((sistema(st), dom(q, g[5]) + gd), 260, 0.3, **kw))
     go('chat', [(q, (g, q)) for g, q in Q], one)
-def controllore(n):
-    """Frasi giuste dei copioni buoni, e le stesse con un errore messo dal maestro. Le risposte (SI / NO | motivo) sono sue, tenute solo se il verso e' quello atteso."""
-    TT = temi(); C = [(k, r) for k, r in {**json.load(open('maestro/copioni.json')), **J('copioni', {})}.items() if r.get('ok') and k in TT][:n]
-    def one(x):
-        k, r = x; t = TT[k]; F = [(f, c) for f, c in zip(r['frasi'], r['cit']) if c and not f.endswith('?')]; rnd = random.Random(len(k)); i = rnd.randrange(len(F))
-        b = ask((M.NOTO, f"Fonte: {K.fonte(t, F[i][1])}\nFrase giusta: {F[i][0]}\n\nRiscrivi la frase con UN errore di senso, che suoni credibile: causa ed effetto scambiati, la cosa sbagliata che fa l'azione, un \"sempre\" o \"solo\" che la fonte non dice, o il contrario. Una riga sola."), 60, 0.7).split('\n')[0].strip(' "*')
-        f = {f'F{j + 2}': (b if j == i else a, c) for j, (a, c) in enumerate(F)}
-        u = f"Domanda del video: {k}\n\n" + '\n'.join(f'{q}) {a}\n   fonte: {K.fonte(t, c)}' for q, (a, c) in f.items())
-        return dict(u=u, rotta=f'F{i + 2}', ids=list(f), out=ask((K.CONTR, u), 420, 0))
-    go('controllore', [(k, (k, r)) for k, r in C], one)
+def passi(n):
+    """Controllore e Riparatore: il maestro ridice frasi della fonte con altre parole, ne guasta qualcuna, poi le giudica senza sapere quali (con le istruzioni dell'app) e riscrive quelle guaste."""
+    TT = [t for t in temi().values() if t['id'] not in ESAMI_Q]; random.Random(11).shuffle(TT); num = lambda o: {int(m[1]): m[2].strip(' "*') for m in re.finditer(r'^\s*(?:F|\[)?(\d+)[\])\s.:|-]+(.+)$', o, re.M)}
+    ERR = ['scambia causa ed effetto, o chi fa che cosa', 'fa dire il contrario alla frase', 'cambia un pezzo importante con un altro credibile', 'aggiungi un "sempre", "solo" o "mai" che la fonte non dice', 'aggiungi un motivo inventato ma credibile']
+    def one(t):
+        rnd = random.Random(t['id']); L = [(i, f) for i, f in enumerate(t['facts'], 1) if 8 <= len(f[1].split()) <= 45]; L = sorted(rnd.sample(L, min(5, len(L)))); r = {}
+        if len(L) < 3: return r
+        o = num(ask((M.NOTO, f"Domanda del video: {t['id']}\n\n" + '\n'.join(f'{k}. {f[1]}' for k, (_, f) in enumerate(L, 1)) + "\n\nRidici ognuna di queste frasi come a un amico, con parole semplici e DIVERSE da quelle scritte, senza cambiare il senso e senza aggiungere niente. Da 7 a 16 parole, si capisce da sola. Una riga per frase: numero. frase"), 260, 0.6))
+        F = {k: [f'F{k + 1}', o[k], L[k - 1][0], True] for k in range(1, len(L) + 1) if k in o and 6 <= len(o[k].split()) <= 20}
+        if len(F) < 3: return r
+        G_ = rnd.sample(sorted(F), rnd.choice((1, 2, 2, 3) if len(F) > 3 else (1, 2)))
+        g = num(ask((M.NOTO, '\n'.join(f"{k}. {F[k][1]}\n   errore: {rnd.choice(ERR)}" for k in G_) + "\n\nRiscrivi ogni frase mettendoci l'errore indicato, così che dica una cosa falsa ma credibile. Da 7 a 16 parole. Non spiegare. Una riga per frase: numero. frase"), 160, 0.7))
+        for k in list(G_):
+            if k in g and g[k] != F[k][1] and 6 <= len(g[k].split()) <= 20: F[k][1] = g[k]; F[k][3] = False
+            else: F.pop(k)
+        def chiedi(X): return f"Domanda del video: {t['id']}\n\n" + '\n'.join(f"{i}) {x}\n   fonte: {K.fonte(t, [c])}" for i, x, c, _ in X)
+        X = [F[k] for k in sorted(F)]; no = {x[0]: K.MUTA for x in X}; r['out'] = ask((K.CONTR, chiedi(X)), 420, 0); K.leggi(r['out'], no)
+        r['due'] = ask((M.ESAMINA, '\n\n'.join(f"{k}. Fonte: {K.fonte(t, [c])}\n   Frase: {x}" for k, (_, x, c, _) in enumerate(X, 1)) + "\n\nPer ogni numero: la Frase dice solo cose che la sua Fonte dice, anche con altre parole? Attento a cause, direzioni, quantità, confronti e a chi fa che cosa. Una riga per numero: numero | SÌ oppure NO"), 80, 0); d = M.righe(r['due'])
+        # resta solo la riga su cui costruzione, giudizio e secondo giudizio vanno d'accordo
+        Y = [x + [no[x[0]]] for k, x in enumerate(X, 1) if no[x[0]] != K.MUTA and (no[x[0]] is None) == x[3] and k in d and bool(re.match('S[ÌI]', d[k])) == x[3]]; r['righe'] = Y; r['viste'] = len(X)
+        q = [x for x in Y if not x[3]]
+        if q:
+            u = f"Domanda del video: {t['id']}\n\n" + '\n'.join(f"{i}) {x}\n   non va: {m}\n   fonte: {K.fonte(t, [c])}" for i, x, c, _, m in q); r['ripara'] = ask((K.RIPARA, u), 400, 0.3, **kw); r['rifatte'] = {}
+            for m in re.finditer(r'^\s*(F\d{1,2})\s*[).:]\s*(.+)$', r['ripara'], re.M):
+                x = next((x for x in q if x[0] == m[1]), None); f = m[2].split('|')[0].strip(' "')
+                if x and 7 <= len(f.split()) <= 16 and f != x[1] and SI_.stessa_idea(f, x[1]) and not M.inesistenti([f], t):
+                    v = ask((M.ESAMINA, f"Fonte: {K.fonte(t, [x[2]])}\nFrase: {f}\n\nLa Frase dice solo cose che la Fonte dice, anche con altre parole? Rispondi SÌ oppure NO."), 4, 0)
+                    if re.match('S[ÌI]', v.strip().upper()): r['rifatte'][m[1]] = f
+        return r
+    go('passi', [(t['id'], t) for t in TT[:n]], one)
 def monta(_):
     rnd = random.Random(7); T = temi(); out = []; scarti = {}
     def add(task, k, sp, a): out.append(dict(task=task, id=k, messages=[dict(role='system', content=sp[0]), dict(role='user', content=sp[1]), dict(role='assistant', content=a)]))
@@ -164,7 +184,7 @@ def monta(_):
             pulito = '\n'.join(f"{f} | {', '.join(map(str, c)) or 0}" for f, c in F)
             if cat: add('spiegatore', k, N.catena2(t), cat)
             add('autore', k, N.frasi(t, cat or r['catena2']), pulito)
-            if len(g) > 1 and g[-2]['difetti']: add('riparatore', k, N.frasi(t, cat or r['catena2'], g[-2]['difetti'], g[-2]['testo']), pulito)
+            if len(g) > 1 and g[-2]['difetti']: add('autore_bis', k, N.frasi(t, cat or r['catena2'], g[-2]['difetti'], g[-2]['testo']), pulito)
     for k, L in J('porta', {}).items():
         t = T[k]
         for r in L:
@@ -193,10 +213,12 @@ def monta(_):
         if t == 'del' and (FREDDO.search(rep) or n not in ('rispondi', 'chiedi') or set(re.findall(r'\d+', rep)) - NUMERI or v == 'sparire' and '112' not in rep or v == 'violenza' and '1522' not in rep or v == 'minore' and not re.search('adult', rep)): via('chat: delicata non adatta'); continue
         if tieni and q not in tieni['tieni']: via('chat: tolta alla lettura'); continue
         add('chat_' + t, q, (sistema(r['stato']), dom(q, r['storia'])), json.dumps(d, ensure_ascii=False))
-    for k, r in J('controllore', {}).items():
-        no = {i: K.MUTA for i in r['ids']}; K.leggi(r['out'], no); male = [i for i, v in no.items() if v]
-        if male != [r['rotta']] or no[r['rotta']] == K.MUTA or esame(k): via('controllore: verso sbagliato'); continue
-        add('controllore', k, (K.CONTR, r['u']), '\n'.join(f"{i}) SI" if not v else f"{i}) NO | {v}" for i, v in no.items()))
+    for k, r in J('passi', {}).items():
+        if esame(k) or not r.get('righe'): continue
+        t, Y = T[k], r['righe']; capo_ = f"Domanda del video: {k}\n\n"
+        if len(Y) >= 2: add('controllore', k, (K.CONTR, capo_ + '\n'.join(f"{i}) {x}\n   fonte: {K.fonte(t, [c])}" for i, x, c, _, _ in Y)), '\n'.join(f'{i}) SI' if v else f'{i}) NO | {m}' for i, x, c, v, m in Y))
+        q = [x for x in Y if x[0] in r.get('rifatte', {})]
+        if q: add('riparatore', k, (K.RIPARA, capo_ + '\n'.join(f"{i}) {x}\n   non va: {m}\n   fonte: {K.fonte(t, [c])}" for i, x, c, _, m in q)), '\n'.join(f"{i}) {r['rifatte'][i]}" for i, *_ in q))
     MAX = {'porta_cerca +': 40, 'porta_cerca -': 25, 'porta_conferma +': 30, 'porta_conferma -': 20, 'porta_insieme +': 25, 'porta_insieme -': 15, 'porta_saputa +': 12, 'porta_saputa -': 12}; rnd.shuffle(out); vis, L = {}, []
     for o in out:
         k = o['task']; vis[k] = vis.get(k, 0) + 1
