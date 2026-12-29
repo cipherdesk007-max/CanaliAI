@@ -129,16 +129,25 @@ def nomi():
     cat = M.CAT + [c for c in D.CAT2 if c not in M.CAT]; giri = int(os.environ.get('GIRI', 0)); da = 100 if os.environ.get('COLAB') else 10
     R = corri('nomi', [(f'{c}#{s_}', (c, s_)) for s_ in range(da, da + giri) for c in cat], lambda x: dict(o=ask((M.NOTO, f"Scrivi 30 nomi di cose su questo tema: {x[0]}. Cose che tutti conoscono e che succedono o funzionano per un motivo curioso. Nomi come i titoli di un'enciclopedia, una o due parole: per esempio Geyser, Frizione, Ragnatela. Mai domande, mai frasi. Uno per riga, senza numeri."), 220, 0.9, x[1])))
     return [l for r in R.values() for l in r.get('o', '').split('\n')]
+def riserva():
+    """Le voci di voci_dump.py: il maestro tiene quelle su cose che la gente conosce. RISERVA = quanti gruppi da 40 in tutto."""
+    T = json.load(open('dati/v2/voci_dump.json')); g = [T[i:i + 40] for i in range(0, len(T), 40)][:int(os.environ.get('RISERVA', 0))]
+    R = corri('riserva', [(x[0], x) for x in g], lambda L: dict(L=L, o=ask((M.ESAMINA, '\n'.join(f'{k}. {t}' for k, t in enumerate(L, 1)) + "\n\nScegli al massimo 14 titoli: solo cose che conosce chiunque, anche senza studi, della natura, del corpo, degli animali, delle piante, del cibo, del tempo, del cielo, della casa, delle macchine o dei materiali, di cui verrebbe da chiedere perché succede o come funziona. Lascia fuori storia, persone, luoghi, leggi, politica, religione, lingue, opere, sesso, malattie rare e termini da specialisti. Scrivi solo i numeri, prima i piu' conosciuti, separati da virgole. Se nessuno va bene scrivi 0."), 62, 0)))
+    return [r['L'][int(x) - 1] for r in R.values() if 'L' in r for x in dict.fromkeys(re.findall(r'\d+', r.get('o', ''))) if 1 <= int(x) <= len(r['L'])]
 def paragrafi(lotto=10 ** 9):
     """Dalle fonti alle domande: prima il paragrafo che spiega qualcosa, poi la domanda che la gente si farebbe. Con le domande scritte a mente l'80% non trovava una fonte (29/12: 76 su 95)."""
-    V = [v for v, *_ in J('voci', [])] + [v for l in [l for o in J('voci_nomi', {}).values() for l in o.split('\n')] + nomi() if (v := FS.trova(re.sub(r'^[\s\d.\-*•]+', '', l)))]
+    V = [v for v, *_ in J('voci', [])] + [v for l in [l for o in J('voci_nomi', {}).values() for l in o.split('\n')] + nomi() + riserva() if (v := FS.trova(re.sub(r'^[\s\d.\-*•]+', '', l)))]
     V += [v for r in leggi('temi').values() for v in r.get('voci', [])]; FS.trova('Marea'); usate = {f[0] for t in D.V1 for f in t['facts']}
     V = [v for v in dict.fromkeys(V) if v in FS._ix and v not in D.ESAMI_V and v not in usate]; X = [(v, w) for v in V if (w := finestre(v))]; X.sort(key=lambda x: -x[1][0][0]); X = X[1::2] + X[::2] if os.environ.get('COLAB') else X[::2] + X[1::2]   # le due macchine cominciano da meta' diverse
-    fatti = set(leggi('paragrafi'))
-    if os.environ.get('COLAB') and os.path.exists('dati/v2/locale/paragrafi.jsonl'): fatti |= {json.loads(l)['id'] for l in open('dati/v2/locale/paragrafi.jsonl')}   # le voci gia' guardate dall'altra macchina
-    X = [x for x in X if x[0] not in fatti][:lotto]; print(len(V), 'voci,', len(X), 'con paragrafi che spiegano da guardare in questo lotto', flush=True)
+    fatti = leggi('paragrafi')
+    if os.environ.get('COLAB') and os.path.exists('dati/v2/locale/paragrafi.jsonl'): fatti = {**{(q := json.loads(l))['id']: q for l in open('dati/v2/locale/paragrafi.jsonl')}, **fatti}   # le voci gia' guardate dall'altra macchina
+    Y = [x for x in X if x[0] not in fatti]
+    for v, w in X:   # poi gli altri brani delle voci che hanno gia' dato una domanda
+        usati = [q['pronti'] for k in (v, v + '#2') if (q := fatti.get(k)) and q.get('pronti')]; resto = [y for y in w if [list(f) for f in y[3]] not in usati]
+        if usati and resto and f'{v}#{len(usati) + 1}' not in fatti: Y.append((f'{v}#{len(usati) + 1}', resto))
+    X = Y[:lotto]; print(len(V), 'voci,', len(X), 'con paragrafi che spiegano da guardare in questo lotto', flush=True)
     def one(x):
-        v, w = x; o = ask((M.NOTO, f"Voce: {v}\n\n" + '\n\n'.join(f'[{k}] ' + ' '.join(f[1] for f in y[3]) for k, y in enumerate(w, 1)) + "\n\nScegli il brano che spiega meglio, dall'inizio alla fine, perché succede o come funziona una cosa che incuriosisce una persona qualunque. Scrivi la domanda a cui quel brano da solo risponde per intero: da 4 a 11 parole, semplici, comincia con Perché o Come, nomina la cosa, chiede una cosa sola. Niente termini tecnici che la gente non usa.\nUna riga sola: numero del brano | domanda\nSe nessun brano spiega una cosa così scrivi: NESSUNO"), 40, 0)
+        v, w = x[0].split('#')[0], x[1]; o = ask((M.NOTO, f"Voce: {v}\n\n" + '\n\n'.join(f'[{k}] ' + ' '.join(f[1] for f in y[3]) for k, y in enumerate(w, 1)) + "\n\nScegli il brano che spiega meglio, dall'inizio alla fine, perché succede o come funziona una cosa che incuriosisce una persona qualunque. Scrivi la domanda a cui quel brano da solo risponde per intero: da 4 a 11 parole, semplici, comincia con Perché o Come, nomina la cosa, chiede una cosa sola. Niente termini tecnici che la gente non usa.\nUna riga sola: numero del brano | domanda\nSe nessun brano spiega una cosa così scrivi: NESSUNO"), 40, 0)
         m = re.search(r'\[?(\d)\]?\s*\|\s*((?:Perché|Come)\b[^\n?]+)', o); r = dict(o=o)
         if not m or not 1 <= int(m[1]) <= len(w): return r
         q = apostrofi(m[2].strip(' "*.')) + '?'; F = w[int(m[1]) - 1][3]
@@ -275,9 +284,9 @@ def tutto():
         n = paragrafi(45); temi(); c, X = conteggi()
         if c['autore'] >= META['autore'] or time.time() > fine: break
         if not n:   # voci finite: se ne cercano altre
-            g = int(os.environ.get('GIRI', 0)) + 1
-            if g > 12: break
-            os.environ['GIRI'] = str(g)
+            g = int(os.environ.get('RISERVA', 0)) + 10
+            if g > len(json.load(open('dati/v2/voci_dump.json'))) // 40 + 10: break   # finita anche la riserva
+            os.environ['RISERVA'] = str(g)
     for f in (passi, porta, chat):
         if time.time() < fine: f()
     doppioni(); monta(); conta()

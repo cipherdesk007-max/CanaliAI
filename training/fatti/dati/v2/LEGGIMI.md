@@ -23,3 +23,4 @@ Copioni nuovi: 26 prove su 17 domande diverse, in tre giri con controlli via via
 ## Aggiornamento 29/12, pomeriggio
 `locale/` e' la copia del lavoro in corso di `filone.py` (temi finiti, paragrafi, domande scelte, copioni tolti a mano in `letti_no.json`): non sono ancora dati da addestrare. `train.jsonl` e `dev.jsonl` qui accanto sono vecchi e vanno rifatti con `monta`.
 Si parte dal paragrafo che spiega e poi si scrive la domanda: con le domande scritte a mente 76 su 95 non trovavano una fonte. Un tema con la catena buona ha fino a quattro tentativi di copione. Misura: 11 copioni accettati su 112 temi, 4 poi tolti alla lettura.
+`voci_dump.json`: riserva di voci fatta da `voci_dump.py` (titoli di Wikipedia in italiano con parole comuni, nominati in almeno 12 articoli su un decimo del dump, i piu' nominati per primi). Il maestro ne sceglie una parte in `filone.riserva`. Finita una voce, si usano gli altri suoi brani.
