@@ -1,9 +1,9 @@
-# Stile di oggi e stili 3D a cartone, col disegnatore vero dell'app. Non pubblica niente: numeri e immagini (base64) nel registro.
-name: Prova cartone
+# La scena intera di ogni frase, col disegnatore vero dell'app. Non pubblica niente: numeri e immagini (base64) nel registro.
+name: Prova scena per frase
 on:
   push:
-    branches: ["figure/cartone"]
-concurrency: {group: "figure-cartone-${{ github.sha }}", cancel-in-progress: true}
+    branches: ["figure/scena-frase"]
+concurrency: {group: "figure-scena-${{ github.sha }}", cancel-in-progress: true}
 permissions:
   contents: read
 defaults: {run: {working-directory: tools/figure-posti}}
@@ -13,7 +13,7 @@ jobs:
     timeout-minutes: 100
     strategy:
       fail-fast: false
-      matrix: {che: ["e", "f"]}
+      matrix: {che: ["a", "b", "c", "d"]}
     name: ${{ matrix.che }}
     steps:
       - uses: actions/checkout@v4
@@ -30,4 +30,4 @@ jobs:
         run: r/posti ${{ matrix.che }}
       - name: Immagini
         if: always()
-        run: for d in cartone-*; do if [ -d $d ]; then w/bin/python mostra.py $d; fi; done
+        run: for d in scena-*; do if [ -d $d ]; then w/bin/python mostra.py $d; fi; done
