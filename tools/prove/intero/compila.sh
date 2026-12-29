@@ -9,6 +9,6 @@ mkdir -p "$O/c" "$O/p"; cp $I/chat.swift "$O/c/main.swift"; cp $I/percorso.swift
 $S -I "$2" -L "$2" -lApp -lFintoCombine -lFintoSwiftUI -o "$O/chat" "$O/c/main.swift" "$O/c/strada.swift" $I/registrato.swift
 [ -f "$O/libPezzi.a" ] || $S -emit-module -emit-library -static -parse-as-library -enable-testing -module-name Pezzi -emit-module-path "$O/Pezzi.swiftmodule" -o "$O/libPezzi.a" \
   $A/Agents/Giro/*.swift $A/Agents/{FonteMandata,CopioneMio,Agents,RuleBook,ScriptParser,LookPicker,LLMEngine,Research,Grounding,ScheduleStudy,ChatBrain,Storie,Racconti,Curatore,WebFinder,LinkReader,ModelTier}.swift \
-  $A/Agents/Fonti/*.swift $A/Agents/Immagini/*.swift $A/Models/{Models,Duello,ImmagineVera}.swift $A/Voice/VoiceDisclosure.swift $A/Render/{SpeechEngine,AudioMaster,MusicEngine,SFXEngine,AudioPipeline,ProvaUguali}.swift \
+  $A/Agents/Fonti/*.swift $A/Agents/Immagini/*.swift $A/Models/{Models,Duello,ImmagineVera}.swift $A/Voice/{VoiceDisclosure,ItalianTextNormalizer}.swift $A/Render/{SpeechEngine,AudioMaster,MusicEngine,SFXEngine,AudioPipeline,ProvaUguali}.swift \
   $A/Store/{Direttore,LavoriInsieme,CodaMac,MacProtocollo}.swift training/distill/Sources/distill/Platform.swift
 $S -I "$O" -L "$O" -lPezzi -o "$O/percorso" "$O/p/main.swift" $I/{limiti,registrato}.swift

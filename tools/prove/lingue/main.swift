@@ -92,6 +92,11 @@ Task {
     let vecchio = #"{"id":"6F9619FF-8B86-D011-B42D-00C04FC964FF","channelId":"6F9619FF-8B86-D011-B42D-00C04FC964FF","topic":"x"}"#
     var o = try JSONSerialization.jsonObject(with: JSONEncoder().encode(VideoProject(channelId: UUID(), topic: "x"))) as! [String: Any]; for k in ["copertina", "traduzioni", "cartella", "daFinire", "tentativi"] { o[k] = nil }
     check((try? JSONDecoder().decode(VideoProject.self, from: JSONSerialization.data(withJSONObject: o))) != nil, "progetto vecchio"); _ = vecchio
+    // ---- i nomi propri che la voce sbaglia: giusti nel testo detto (telefono e Mac), intatti nei sottotitoli e nelle altre lingue
+    let nomi = "La piramide di Cheope, l'opera d'Euclide e di ERATOSTENE.", detto = "La piramide di Kéope, l'opera d'Euclìde e di Eratòstene.", dette = SpeechText.tokens(nomi, language: "it-IT")
+    check(dette.map(\.spoken).joined(separator: " ") == detto, "nomi detti: \(dette.map(\.spoken))"); check(dette.map(\.caption).joined(separator: " ") == nomi, "nomi nei sottotitoli")
+    check(ItalianTextNormalizer.tokens(nomi).map(\.spoken).joined(separator: " ") == detto && ItalianTextNormalizer.tokens(detto).map(\.spoken).joined(separator: " ") == detto, "nomi: il normalizzatore, anche passandoci due volte")
+    check(SpeechText.tokens("Cheope Euclide", language: "es-ES").map(\.spoken) == ["Cheope", "Euclide"] && SpeechText.tokens("Chèope Pitagora", language: "it-IT").map(\.spoken) == ["Chèope", "Pitagora"], "nomi: altre lingue, accenti gia' scritti e nomi che vanno bene restano")
     try await proveDoppiaggio()
     print("lingue: \(prove) prove, errori: \(errori)"); exit(errori == 0 ? 0 : 1)
 }
