@@ -25,6 +25,12 @@ def porta_saputa(pr): return p1.PORTA, f"""Affermazione: {pr}
 
 È una cosa vera, o è falsa, un luogo comune o una leggenda?
 Rispondi con una parola sola: VERA oppure FALSA."""
+# Riparatore: istruzioni definitive del 29/12 (sessione principale). Con quelle vecchie il 4B copiava l'etichetta dell'esempio.
+RIPARA = """Riscrivi frasi di un video in modo che dicano solo quello che c'è nella fonte. Italiano corretto con gli accenti, parole semplici, frasi intere da 7 a 16 parole.
+Cambia solo il pezzo che non va e tieni il resto della frase. Una riga per ogni frase, col suo numero."""
+def ripara(domanda, R):
+    """R: [(etichetta, frase, che cosa non va, fonte)]"""
+    return RIPARA, f"Domanda del video: {domanda}\n\n" + '\n'.join(f"{i}) {x}\n   non va: {m}\n   fonte: {f}" for i, x, m, f in R) + "\n\nRiscrivi adesso, una riga per ogni frase:\n" + '\n'.join(f'{i}) la frase nuova' for i, *_ in R)
 COMPITO = re.compile(r"\b(?:riscriv\w+|nessuna informazione|informazion[ei] (?:specific|fornit|disponibil)\w*|(?:la|le|nella|nelle|dalla|dalle) (?:fonte|fonti)\b(?! (?:di|del|dell|della|d)\b)|frase (?:citata|della fonte)|il testo (?:non|dice)|tentativo)\b", re.I)
 PERCHE = re.compile(r"\b(?:perche|per questo|per (?:quest[aeio]|via|effetto|colpa)|cosi|ecco|quindi|grazie (?:a|al|allo|alla|ai|agli|alle)|serve|servono|a causa|causat\w+|provoc\w+|dovut\w+|insomma|permett\w+|dipend\w+)\b")
 stesse = lambda A, B: sum(any(S.same_word(a, b) for b in B) for a in A)

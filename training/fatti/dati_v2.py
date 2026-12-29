@@ -150,7 +150,7 @@ def passi(n):
         o = num(ask((M.NOTO, f"Domanda del video: {t['id']}\n\n" + '\n'.join(f'{k}. {f[1]}' for k, (_, f) in enumerate(L, 1)) + "\n\nRidici ognuna di queste frasi come a un amico, con parole semplici e DIVERSE da quelle scritte, senza cambiare il senso e senza aggiungere niente. Da 7 a 16 parole, si capisce da sola. Una riga per frase: numero. frase"), 260, 0.6))
         F = {k: [f'F{k + 1}', o[k], L[k - 1][0], True] for k in range(1, len(L) + 1) if k in o and 6 <= len(o[k].split()) <= 20}
         if len(F) < 3: return r
-        G_ = rnd.sample(sorted(F), rnd.choice((1, 2, 2, 3) if len(F) > 3 else (1, 2)))
+        G_ = rnd.sample(sorted(F), rnd.choice((1, 2, 3, 4) if len(F) > 4 else (1, 2, 3) if len(F) > 3 else (1, 2)))
         g = num(ask((M.NOTO, '\n'.join(f"{k}. {F[k][1]}\n   errore: {rnd.choice(ERR)}" for k in G_) + "\n\nRiscrivi ogni frase mettendoci l'errore indicato, così che dica una cosa falsa ma credibile. Da 7 a 16 parole. Non spiegare. Una riga per frase: numero. frase"), 160, 0.7))
         for k in list(G_):
             if k in g and g[k] != F[k][1] and 6 <= len(g[k].split()) <= 20: F[k][1] = g[k]; F[k][3] = False
@@ -162,10 +162,10 @@ def passi(n):
         Y = [x + [no[x[0]]] for k, x in enumerate(X, 1) if no[x[0]] != K.MUTA and (no[x[0]] is None) == x[3] and k in d and bool(re.match('S[ÌI]', d[k])) == x[3]]; r['righe'] = Y; r['viste'] = len(X)
         q = [x for x in Y if not x[3]]
         if q:
-            u = f"Domanda del video: {t['id']}\n\n" + '\n'.join(f"{i}) {x}\n   non va: {m}\n   fonte: {K.fonte(t, [c])}" for i, x, c, _, m in q); r['ripara'] = ask((K.RIPARA, u + "\n\n(Scrivi " + ('una riga' if len(q) == 1 else f'{len(q)} righe') + ' che cominciano proprio con: ' + ', '.join(x[0] + ')' for x in q) + ' Da 7 a 16 parole, tenendo le parole giuste della frase di prima.)'), 400, 0.3, **kw); r['rifatte'] = {}
+            r['ripara'] = ask(N.ripara(t['id'], [(i, x, m, K.fonte(t, [c])) for i, x, c, _, m in q]), 400, 0.3, **kw); r['rifatte'] = {}
             for m in re.finditer(r'^\s*(F\d{1,2})\s*[).:]\s*(.+)$', r['ripara'], re.M):
                 x = next((x for x in q if x[0] == m[1]), None); f = m[2].split('|')[0].strip(' "')
-                if x and 7 <= len(f.split()) <= 16 and f != x[1] and SI_.stessa_idea(f, x[1]) and not M.inesistenti([f], t):
+                if x and 7 <= len(f.split()) <= 16 and f != x[1] and SI_.stessa_idea(f, x[1]) and SI_.gia_detto(f, x[1]) >= 0.5 and not M.inesistenti([f], t):
                     v = ask((M.ESAMINA, f"Fonte: {K.fonte(t, [x[2]])}\nFrase: {f}\n\nLa Frase dice solo cose che la Fonte dice, anche con altre parole? Rispondi SÌ oppure NO."), 4, 0)
                     if re.match('S[ÌI]', v.strip().upper()): r['rifatte'][m[1]] = f
         return r
@@ -217,8 +217,10 @@ def monta(_):
         if esame(k) or not r.get('righe'): continue
         t, Y = T[k], r['righe']; capo_ = f"Domanda del video: {k}\n\n"
         if len(Y) >= 2: add('controllore', k, (K.CONTR, capo_ + '\n'.join(f"{i}) {x}\n   fonte: {K.fonte(t, [c])}" for i, x, c, _, _ in Y)), '\n'.join(f'{i}) SI' if v else f'{i}) NO | {m}' for i, x, c, v, m in Y))
-        q = [x for x in Y if x[0] in r.get('rifatte', {})]
-        if q: add('riparatore', k, (K.RIPARA, capo_ + '\n'.join(f"{i}) {x}\n   non va: {m}\n   fonte: {K.fonte(t, [c])}" for i, x, c, _, m in q)), '\n'.join(f"{i}) {r['rifatte'][i]}" for i, *_ in q))
+        q = [x for x in Y if x[0] in r.get('rifatte', {}) and SI_.gia_detto(r['rifatte'][x[0]], x[1]) >= 0.5]
+        if q:   # etichette nuove, in ordine ma non di fila, spesso con F1: la base sbagliava quasi solo li'
+            r1 = random.Random(k); n = [1] * (r1.random() < 0.55); n = sorted(n + r1.sample(range(2, 13), len(q) - len(n)))
+            add('riparatore', k, N.ripara(k, [(f'F{e}', x, m, K.fonte(t, [c])) for e, (_, x, c, _, m) in zip(n, q)]), '\n'.join(f"F{e}) {r['rifatte'][y[0]]}" for e, y in zip(n, q)))
     MAX = {'porta_cerca +': 40, 'porta_cerca -': 25, 'porta_conferma +': 30, 'porta_conferma -': 20, 'porta_insieme +': 25, 'porta_insieme -': 15, 'porta_saputa +': 12, 'porta_saputa -': 12}; rnd.shuffle(out); vis, L = {}, []
     for o in out:
         k = o['task']; vis[k] = vis.get(k, 0) + 1
