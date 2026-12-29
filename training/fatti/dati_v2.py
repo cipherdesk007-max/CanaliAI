@@ -179,7 +179,7 @@ def passi_tema(t):
     F = {k: [f'F{k + 1}', o[k], L[k - 1][0], True] for k in range(1, len(L) + 1) if k in o and 6 <= len(o[k].split()) <= 20}
     if len(F) < 3: return r
     G_ = rnd.sample(sorted(F), rnd.choice((1, 2, 3, 4) if len(F) > 4 else (1, 2, 3) if len(F) > 3 else (1, 2)))
-    g = num(ask((M.NOTO, '\n'.join(f"{k}. {F[k][1]}\n   errore: {rnd.choice(ERR)}" for k in G_) + "\n\nRiscrivi ogni frase mettendoci l'errore indicato, così che dica una cosa falsa ma credibile. Da 7 a 16 parole. Non spiegare. Una riga per frase: numero. frase"), 160, 0.7))
+    g = num(ask((M.NOTO, '\n'.join(f"{k}. {F[k][1]}\n   errore: {rnd.choice(ERR)}" for k in G_) + "\n\nRiscrivi ogni frase mettendoci l'errore indicato, così che dica una cosa falsa ma credibile: uno sbaglio che farebbe una persona distratta, niente cose assurde o di fantasia. Da 7 a 16 parole. Non spiegare. Una riga per frase: numero. frase"), 160, 0.7))
     for k in list(G_):
         if k in g and g[k] != F[k][1] and 6 <= len(g[k].split()) <= 20: F[k][1] = g[k]; F[k][3] = False
         else: F.pop(k)

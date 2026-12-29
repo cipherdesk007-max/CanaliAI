@@ -293,3 +293,5 @@ Presi i 5 copioni buoni segnalati dai controlli nuovi e 12 a caso dei 31 bocciat
 
 ## Esempi per Riparatore e Controllore dal maestro (`passi`), prime misure
 12 temi in 17 minuti su questa macchina, una richiesta per volta. Letti tutti da me: Riparatore 4 su 4 fedeli alla fonte; false 17, di cui circa 6 troppo assurde per insegnare ("ossa magiche"); vere 21, circa 18 buone. Campione piccolo.
+
+**Lettura per il primo passo, 29/12 notte** (da me, non alla cieca; `passo1.py`, elenco in `dati/v2/passo1/letti.json`: nei dati entra solo cio' che e' approvato li'). Tutto il Controllore fatto finora: false 36 buone su 56, vere 75 su 85; Riparatore 5 su 5. Fra le 35 false nate dai copioni 12 erano sbagliate: la fonte in realta' reggeva la frase, o il motivo era storto. Avrebbero insegnato a bocciare frasi vere. Dalle 23:30 al maestro si chiedono sbagli credibili, niente assurdita'.
