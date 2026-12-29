@@ -299,11 +299,14 @@ extension Giro {
             let rotte = F.indices.filter { no["F\($0 + 1)"].map { $0.perche != Self.muta } ?? false }
             let raw = rotte.isEmpty ? "" : try await chiedi("Riparatore", MetodoFrasi.riparatoreSystem, "Domanda del video: \(l.domanda)\n\n" + rotte.map { i in
                 // chi manca di solito sta nella frase prima: chi riscrive la deve vedere
-                "F\(i + 1)) \(F[i].testo)\n   non va: \(no["F\(i + 1)"]!.perche)" + (i > 0 && [Self.chi, "da sola non si capisce di che cosa parla"].contains(no["F\(i + 1)"]!.perche) ? "\n   la frase prima dice: \(F[i - 1].testo)" : "") + "\n   fonte: \(fonteDi(F[i].citate, l))" }.joined(separator: "\n"), MetodoFrasi.riparatore)
+                "F\(i + 1)) \(F[i].testo)\n   non va: \(no["F\(i + 1)"]!.perche)" + (i > 0 && [Self.chi, "da sola non si capisce di che cosa parla"].contains(no["F\(i + 1)"]!.perche) ? "\n   la frase prima dice: \(F[i - 1].testo)" : "") + "\n   fonte: \(fonteDi(F[i].citate, l))" }.joined(separator: "\n") + MetodoFrasi.riparatoreAncora(rotte.map { "F\($0 + 1)" }), MetodoFrasi.riparatore)
             var rifatte: [Int: FraseDetta] = [:]
-            for r in LettoreFatti.righe(raw) {
-                guard let m = r.range(of: #"^F\d{1,2}\s*[).:]\s*"#, options: .regularExpression), let n = Int(r[m].filter(\.isNumber)), rotte.contains(n - 1) else { continue }
-                let t = String(r[m.upperBound...]).components(separatedBy: "|")[0].trimmingCharacters(in: CharacterSet(charactersIn: " \""))
+            let righe = LettoreFatti.righe(raw)
+            for r in righe {
+                // una frase da rifare e una sola riga senza numero: e' quella
+                let m = r.range(of: #"^F\d{1,2}\s*[).:]\s*"#, options: .regularExpression), sola = m == nil && rotte.count == 1 && righe.count == 1
+                guard let n = m.flatMap({ Int(r[$0].filter(\.isNumber)) }) ?? (sola ? rotte[0] + 1 : nil), rotte.contains(n - 1) else { continue }
+                let t = String(r[(m?.upperBound ?? r.startIndex)...]).components(separatedBy: "|")[0].trimmingCharacters(in: CharacterSet(charactersIn: " \""))
                 if Frasi.parole(t) >= 6, t != F[n - 1].testo, n == F.count ? !Self.causaNuova(t, F[n - 1].testo) : Self.stessaIdea(t, F[n - 1].testo) { rifatte[n - 1] = .init(testo: Grounding.accents(t), citate: F[n - 1].citate) }
             }
             // l'ultima deve ancora dare la risposta: se riscritta parla d'altro vale quella dello Spiegatore, che passa gli stessi controlli

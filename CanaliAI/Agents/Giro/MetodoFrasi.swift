@@ -134,8 +134,10 @@ enum MetodoFrasi {
     static func controlloreAncora(_ ids: [String]) -> String { "\n\nRispondi adesso, una riga per ogni frase, con SI oppure NO:\n" + ids.map { "\($0)) SI oppure \($0)) NO | motivo" }.joined(separator: "\n") }
     static let riparatoreSystem = """
     Riscrivi frasi di un video in modo che dicano solo quello che c'è nella fonte. Italiano corretto con gli accenti, parole semplici, frasi intere da 7 a 16 parole.
-    Per ogni frase scrivi una riga sola: F2) la frase nuova
+    Cambia solo il pezzo che non va e tieni il resto della frase. Una riga per ogni frase, col suo numero.
     """
+    /// Le etichette vere in fondo alla domanda. Con un esempio fisso ("F2) la frase nuova") il modello scriveva solo quella riga: due frasi da rifare, una sola rifatta.
+    static func riparatoreAncora(_ ids: [String]) -> String { "\n\nRiscrivi adesso, una riga per ogni frase:\n" + ids.map { "\($0)) la frase nuova" }.joined(separator: "\n") }
 
     // MARK: Immagini: solo una scelta chiusa, e solo dove il codice ha piu' possibilita'
     static let immaginiSystem = """

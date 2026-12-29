@@ -215,7 +215,7 @@ extension Giro {
         guard !restano.isEmpty else { return }
         let raw = try await chiedi("Riparatore", MetodoFrasi.riparatoreSystem, "Domanda del video: \(l.domanda)\n\n" + restano.map { p in
             let perche = p.che == .chiesto ? "chi guarda ha chiesto: \"\(p.perche)\". Di' la stessa cosa in modo piu' chiaro e semplice, senza aggiungere niente" : p.perche
-            return "\(p.frase)) \(F[id.firstIndex(of: p.frase)!].testo)\n   non va: \(perche)\n   fonte: \(fonteDi(fonti[p.frase]!, l))" }.joined(separator: "\n"), MetodoFrasi.riparatore)
+            return "\(p.frase)) \(F[id.firstIndex(of: p.frase)!].testo)\n   non va: \(perche)\n   fonte: \(fonteDi(fonti[p.frase]!, l))" }.joined(separator: "\n") + MetodoFrasi.riparatoreAncora(restano.map(\.frase)), MetodoFrasi.riparatore)
         await log("Riparatore", raw)
         var nuove: [String: FraseDetta] = [:], no: [String: String] = [:]
         let righe = LettoreFatti.righe(raw)
