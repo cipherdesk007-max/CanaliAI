@@ -82,3 +82,11 @@ COSA: ghiaccio che galleggia = floating ice
 
 === Immagini | 28666439489a3edb | Domanda del video: Perché il ghiaccio galleggia sull'acqua La voce dice: Il ghiaccio resta
 3
+
+=== Riparatore | 3ca5e6498e28dda3 | liquido = acqua in una vasca trasparente - liquido.acqua (l'acqua): accende, riempie - liq
+I3) | molecole.reticolo | avvicina | prima: le molecole d'acqua da vicinissimo, da lontano | dopo: le molecole d'acqua da vicinissimo, da vicino | medio
+I5) | molecole.reticolo | avvicina | prima: le molecole d'acqua da vicinissimo, da lontano | dopo: le molecole d'acqua da vicinissimo, da vicino | macro
+
+=== Riparatore | 7c45f889b107c259 | liquido = acqua in una vasca trasparente - liquido.acqua (l'acqua): accende, riempie - liq
+I3) | molecole.reticolo | avvicina | prima: le molecole d'acqua da vicinissimo, da lontano | dopo: le molecole d'acqua da vicinissimo, da vicino | medio
+I5) | molecole.reticolo | avvicina | prima: le molecole d'acqua da vicinissimo, da lontano | dopo: le molecole d'acqua da vicinissimo, da vicino | macro

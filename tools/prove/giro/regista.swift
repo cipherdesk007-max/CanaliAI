@@ -130,6 +130,14 @@ func provaRegista() async {
         var alterna: [String] = cava
         for i in stride(from: 2, to: cava.count, by: 3) { alterna[i] = cava[i].replacingOccurrences(of: "medio", with: "macro") }
         ok("regista: due di fila non sono ancora un difetto", scenaRegista("due", [("piramide", ["base"])], alterna).map { $0.g.daMontatore($0.l) == nil } == true)
+        // un cartello che non si muove, unica immagine della frase: resta la cosa che la sua parola dice, solo se e' gia' nel video
+        for (n, attesa) in [(0, "piramide.insieme"), (5, nil)] as [(Int, String?)] {
+            guard var s = l.scena, s.immagini.count == 6 else { ok("regista: cartello fermo", false); continue }
+            let id: String = s.immagini[n].id
+            for a in s.atti.indices { for f in s.atti[a].frasi.indices { for i in s.atti[a].frasi[f].immagini.indices where s.atti[a].frasi[f].immagini[i].id == id { s.atti[a].frasi[f].immagini[i].parte = "schema.p1"; s.atti[a].frasi[f].immagini[i].evento = "propaga" } } }
+            let x: Scena? = Giro.semplice(s, id, Compilatore(g.catalogo, controllo: g.controllo), giro: 0), m = x?.immagini.first { $0.id == id }
+            ok("regista: un cartello fermo diventa la cosa detta, mai una a caso", m?.parte == attesa.map { "creato_" + $0 }, "\(n) \(m?.parte ?? "niente")")
+        }
     }
     // 3. nominare non vuol dire mostrare
     for (che, frase) in [("un paragone", "Pesa più di una slitta piena."), ("un altro paragone", "È lunga come una slitta."), ("una cosa che non c'e'", "La costruirono senza slitte."), ("il materiale", "È fatta di slitte vecchie."), ("nominate tutte e due", "La piramide cresce grazie alle slitte.")] {

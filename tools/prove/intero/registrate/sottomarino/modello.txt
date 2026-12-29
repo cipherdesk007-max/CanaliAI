@@ -461,3 +461,7 @@ COSA: sottomarino = submarine
 
 === Immagini | 63ad5614659b6249 | Domanda del video: Come fa un sottomarino a scendere e a risalire? Chi ha chiesto il video
 1
+
+=== Riparatore | 10dafbf0a537cd27 | creato_elica = un'elica - creato_elica.insieme (un'elica): allinea, assorbe, cade, forma,
+I3) riempire | creato_sottomarino.casse_zavorra | avvicina | prima: un sottomarino, prima | dopo: si vede dentro | macro
+I14) assetto | creato_sottomarino.insieme | allinea | prima: un sottomarino, prima | dopo: un sottomarino: allinea | medio

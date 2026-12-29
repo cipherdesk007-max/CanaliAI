@@ -128,13 +128,21 @@ extension Giro {
     /// L'ultima strada: la stessa figura, guardata e basta. Un evento che i conti non vedono succedere non deve fermare il video.
     static func semplice(_ s: Scena, _ id: String, _ comp: Compilatore, giro: Int) -> Scena? {
         guard let f = s.frasi.first(where: { $0.immagini.contains { $0.id == id } }), let m = f.immagini.first(where: { $0.id == id }) else { return nil }
-        let nome = String(m.parte.prefix { $0 != "." }), q = s.soggetti[nome].flatMap { comp.catalogo.parte($0, "insieme") }
+        // di un cartello che non si muove resta la cosa che la sua parola dice, se e' gia' nel video
+        let cartello: Bool = SchemaVideo.suo(m.parte), detta: String = ScriptParser.words(m.parola).first.map { ScriptParser.fold($0) } ?? ""
+        let cosa: String? = !cartello || detta.isEmpty ? nil : s.soggetti.keys.sorted().first { n -> Bool in
+            guard n != SchemaVideo.nome, let c = s.soggetti[n].flatMap({ comp.catalogo.costruttori[$0.costruttore] }) else { return false }
+            return c.parole.contains { Catalogo.nomina(ScriptParser.fold($0), detta) }
+        }
+        let nome = cosa ?? String(m.parte.prefix { $0 != "." }), q = s.soggetti[nome].flatMap { comp.catalogo.parte($0, "insieme") }
         let prove: [(String, String, String)] = [("avvicina", "medio", "entra"), ("sorvola", "intero", "scorre"), ("avvicina", "intero", "entra"), ("allontana", "medio", "esce")]
         if q != nil {
+            let piani: [String] = s.soggetti[nome].flatMap { comp.catalogo.costruttori[$0.costruttore]?.piani } ?? []
             for k in prove.indices {
                 let (e, piano, mossa) = prove[(k + giro) % prove.count]
-                guard q?.eventi[e] != nil, comp.piani(s, id).contains(piano) else { continue }
-                if case .success(let x) = comp.cambia(s, id, { $0.parte = nome + ".insieme"; $0.evento = e; $0.argomenti = [:]; $0.insieme = []; $0.etichette = []; $0.misura = nil; $0.vista.piano = piano; $0.vista.mossa = mossa }), x != s { return x }
+                guard q?.eventi[e] != nil, piani.contains(piano) else { continue }
+                if case .success(let x) = comp.cambia(s, id, { $0.parte = nome + ".insieme"; $0.evento = e; $0.argomenti = [:]; $0.insieme = []; $0.etichette = []; $0.misura = nil; $0.vista.piano = piano; $0.vista.mossa = mossa
+                    if cosa != nil, let q { $0.prima = String("\(q.dice), prima".prefix(80)); $0.dopo = String("\(q.dice), guardato".prefix(80)) } }), x != s { return x }
             }
         }
         // la frase ha un'altra immagine: basta quella
