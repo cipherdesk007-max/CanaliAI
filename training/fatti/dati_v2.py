@@ -143,7 +143,7 @@ def chat(n):
 def passi(n):
     """Controllore e Riparatore: il maestro ridice frasi della fonte con altre parole, ne guasta qualcuna, poi le giudica senza sapere quali (con le istruzioni dell'app) e riscrive quelle guaste."""
     TT = [t for t in temi().values() if t['id'] not in ESAMI_Q]; random.Random(11).shuffle(TT); num = lambda o: {int(m[1]): m[2].strip(' "*') for m in re.finditer(r'^\s*(?:F|\[)?(\d+)[\])\s.:|-]+(.+)$', o, re.M)}
-    ERR = ['scambia causa ed effetto, o chi fa che cosa', 'fa dire il contrario alla frase', 'cambia un pezzo importante con un altro credibile', 'aggiungi un "sempre", "solo" o "mai" che la fonte non dice', 'aggiungi un motivo inventato ma credibile']
+    ERR = ['scambia causa ed effetto, o chi fa che cosa', 'fa dire il contrario alla frase', 'cambia un pezzo importante con un altro credibile', 'aggiungi un "sempre", "solo" o "mai" che la fonte non dice', 'aggiungi un motivo inventato ma credibile', 'cambia un numero, una data o una quantità; se non ce ne sono, di\' il contrario', 'metti un altro soggetto al posto di quello giusto']
     def one(t):
         rnd = random.Random(t['id']); L = [(i, f) for i, f in enumerate(t['facts'], 1) if 8 <= len(f[1].split()) <= 45]; L = sorted(rnd.sample(L, min(5, len(L)))); r = {}
         if len(L) < 3: return r
@@ -216,12 +216,13 @@ def monta(_):
     for k, r in J('passi', {}).items():
         if esame(k) or not r.get('righe'): continue
         t, Y = T[k], r['righe']; capo_ = f"Domanda del video: {k}\n\n"
-        if len(Y) >= 2: add('controllore', k, (K.CONTR, capo_ + '\n'.join(f"{i}) {x}\n   fonte: {K.fonte(t, [c])}" for i, x, c, _, _ in Y)), '\n'.join(f'{i}) SI' if v else f'{i}) NO | {m}' for i, x, c, v, m in Y))
+        for i, x, c, v, m in Y:   # una frase per volta
+            if v or len(m.split()) <= 25: add('controllore +' if v else 'controllore -', k, N.controlla(k, x, K.fonte(t, [c])), 'SI' if v else f'NO | {m}')
         q = [x for x in Y if x[0] in r.get('rifatte', {}) and SI_.gia_detto(r['rifatte'][x[0]], x[1]) >= 0.5]
         if q:   # etichette nuove, in ordine ma non di fila, spesso con F1: la base sbagliava quasi solo li'
             r1 = random.Random(k); n = [1] * (r1.random() < 0.55); n = sorted(n + r1.sample(range(2, 13), len(q) - len(n)))
             add('riparatore', k, N.ripara(k, [(f'F{e}', x, m, K.fonte(t, [c])) for e, (_, x, c, _, m) in zip(n, q)]), '\n'.join(f"F{e}) {r['rifatte'][y[0]]}" for e, y in zip(n, q)))
-    MAX = {'porta_cerca +': 40, 'porta_cerca -': 25, 'porta_conferma +': 30, 'porta_conferma -': 20, 'porta_insieme +': 25, 'porta_insieme -': 15, 'porta_saputa +': 12, 'porta_saputa -': 12}; rnd.shuffle(out); vis, L = {}, []
+    MAX = {'controllore +': 60, 'controllore -': 90, 'porta_cerca +': 40, 'porta_cerca -': 25, 'porta_conferma +': 30, 'porta_conferma -': 20, 'porta_insieme +': 25, 'porta_insieme -': 15, 'porta_saputa +': 12, 'porta_saputa -': 12}; rnd.shuffle(out); vis, L = {}, []
     for o in out:
         k = o['task']; vis[k] = vis.get(k, 0) + 1
         if vis[k] <= MAX.get(k, 10**6): L.append(o)

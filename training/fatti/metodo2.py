@@ -31,6 +31,17 @@ Cambia solo il pezzo che non va e tieni il resto della frase. Una riga per ogni 
 def ripara(domanda, R):
     """R: [(etichetta, frase, che cosa non va, fonte)]"""
     return RIPARA, f"Domanda del video: {domanda}\n\n" + '\n'.join(f"{i}) {x}\n   non va: {m}\n   fonte: {f}" for i, x, m, f in R) + "\n\nRiscrivi adesso, una riga per ogni frase:\n" + '\n'.join(f'{i}) la frase nuova' for i, *_ in R)
+# Controllore: istruzioni definitive del 29/12, una chiamata per frase, massimo 45 token, temperatura 0
+CONTROLLA = """Confronti una frase di un video con la sua fonte. Rispondi con una riga sola:
+SI   se tutto quello che dice la frase c'e' nella fonte, anche con altre parole
+NO | che cosa non torna   se la frase aggiunge, cambia o rovescia qualcosa
+Attento a: causa ed effetto scambiati, cose diverse confuse, "sempre" o "solo" che la fonte non dice. Niente altro testo."""
+def controlla(domanda, frase, fonte): return CONTROLLA, f"Domanda del video: {domanda}\n\nFrase: {frase}\nFonte: {fonte}"
+def esito(o):
+    """None = va bene; testo = che cosa non va; False = risposta illeggibile"""
+    r = o.strip().split('\n')[0].strip(' *"')
+    if re.match(r's[iì](?!\w)', r, re.I): return None
+    return (r[2:].strip(' |:,.-')[:160] or 'la fonte non dice questo') if re.match(r'no\b', r, re.I) else False
 COMPITO = re.compile(r"\b(?:riscriv\w+|nessuna informazione|informazion[ei] (?:specific|fornit|disponibil)\w*|(?:la|le|nella|nelle|dalla|dalle) (?:fonte|fonti)\b(?! (?:di|del|dell|della|d)\b)|frase (?:citata|della fonte)|il testo (?:non|dice)|tentativo)\b", re.I)
 PERCHE = re.compile(r"\b(?:perche|per questo|per (?:quest[aeio]|via|effetto|colpa)|cosi|ecco|quindi|grazie (?:a|al|allo|alla|ai|agli|alle)|serve|servono|a causa|causat\w+|provoc\w+|dovut\w+|insomma|permett\w+|dipend\w+)\b")
 stesse = lambda A, B: sum(any(S.same_word(a, b) for b in B) for a in A)
