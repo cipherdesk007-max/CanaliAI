@@ -36,23 +36,41 @@ def completa(t, L):
     """Senza vedere la fonte: chi legge solo il testo ha la risposta intera?"""
     o = ask((M.ESAMINA, f"Una persona che non sa niente chiede: {t['id']}\nLe viene letto SOLO questo testo:\n" + '\n'.join(L) + "\n\nAdesso la persona ha la risposta alla domanda, con il motivo spiegato passo per passo, senza buchi? Se sì scrivi: COMPLETO\nSe manca un passaggio, o il testo parla d'altro, o resta senza il perché, scrivi: MANCA: e che cosa manca, in massimo 12 parole."), 40, 0)
     return o, o.strip().upper().startswith('COMPLETO')
+def guarda(t, F):
+    """Ogni frase con le istruzioni del Controllore, davanti alle frasi che la reggono (le sceglie il maestro senza vedere quelle citate; se non ne trova valgono quelle dell'autore). -> (citazioni, {n: motivo})"""
+    L = [f for f, _ in F]; o = ask((M.ESAMINA, f"Fonte:\n{p1.fonti(t['facts'])}\n\nTesto:\n" + '\n'.join(f'{k}. {f}' for k, f in enumerate(L, 1)) + "\n\nPer ogni frase del testo scrivi una riga: numero | i numeri delle frasi della fonte che la sostengono (al massimo 3); 0 se nessuna."), 130, 0); s = M.righe(o); cit, no = [], {}
+    for k, (f, c) in enumerate(F, 1):
+        if f.rstrip().endswith('?'): cit.append([]); continue
+        x = [i for i in dict.fromkeys(int(v) for v in re.findall(r'\d+', s.get(k, ''))) if 1 <= i <= len(t['facts'])][:3] or c[:3]; cit.append(sorted(x))
+        v = N.esito(ask(N.controlla(t['id'], f, K.fonte(t, sorted(x))), 45, 0)) if x else 'la fonte non lo dice'
+        if v is not None: no[k] = v or 'la fonte non dice questo'
+    return cit, no
+def tutto(t, F, cat):
+    """-> (r, tolte dal controllo, inutili, completo, difetti di forma)"""
+    L = [f for f, _ in F]; d = [x for x in N.difetti_frasi(F, t, cat)[0] if not x.startswith("l'ultima frase non risponde")] + [f'parola inesistente: {w}' for w in M.inesistenti(L, t)]   # se risponde lo giudica `completa`, non le parole in comune
+    if d: return dict(frasi=L), {}, [], False, d
+    cit, no = guarda(t, F); r = dict(frasi=L, cit=cit); r['utile'], b, inu = M.utile(t, L); r['completa'], c = completa(t, L); return r, no, [] if b else [k for k in inu if k > 1], c, []
+def rattoppa(t, F, cit, no, inu):
+    """Come l'app: si riscrivono solo le frasi che non vanno (Riparatore) e si tolgono le inutili."""
+    q = [(f'F{k}', F[k - 1][0], m, K.fonte(t, cit[k - 1] or F[k - 1][1])) for k, m in no.items() if k not in inu]; new = {}
+    if q:
+        for m in re.finditer(r'^\s*F(\d{1,2})\s*[).:]\s*(.+)$', ask(N.ripara(t['id'], q), 400, 0.3, **kw), re.M): new[int(m[1])] = m[2].split('|')[0].strip(' "')
+    return [(new.get(k, f) if k in no else f, cit[k - 1] or c) for k, (f, c) in enumerate(F, 1) if k not in inu or k == len(F)]
 def copioni(n):
     MIN = int(os.environ.get('BUONI', 80)); fine = time.time() + 3600 * float(os.environ.get('ORE', 10))
     def one(t):
         if time.time() > fine or sum(bool(r.get('ok')) for r in J('copioni', {}).values()) >= MIN: return dict(saltato=True)
-        r = dict(catena2=ask(N.catena2(t), 560, 0.3, **kw)); r['giri'] = []; prev = D = None
-        for g in range(3):
-            o = ask(N.frasi(t, r['catena2'], D, prev), 900, 0.5, g, **kw); F = p1.leggi_frasi(o, t); D, _ = N.difetti_frasi(F, t, r['catena2']); L = [f for f, _ in F]
-            D += [f'parola inesistente: {w}' for w in M.inesistenti(L, t)]; prev = o; r['giri'].append(dict(testo=o, difetti=D))
-            if D: continue
-            r['frasi'] = L; r['giudizio'], r['cit'], a, male = M.controlla(t, None, L); r['utile'], b, inutili = M.utile(t, L); r['completa'], c = completa(t, L); r['ok'] = a and b and c
-            if r['ok']: break
-            if c and M.taglia(t, r, L, sorted(set(male) | set(inutili))):
-                # il taglio non deve togliere un passo ne' la risposta
-                F2 = list(zip(r['frasi'], r['cit'])); r['completa'], c2 = completa(t, r['frasi'])
-                if c2 and not N.difetti_frasi(F2, t, r['catena2'])[0]: break
-                r['ok'] = False; r['frasi'] = L; r['giri'].pop()
-            D = [f'la fonte non dice questo: "{L[k - 1]}"' for k in male] + [f'frase inutile, ripetuta o scritta male: "{L[k - 1]}"' for k in inutili if k not in male] + ([] if c else ['chi legge non ha la risposta intera. ' + r['completa'].strip()[:120]]) or ['chi legge non capisce la risposta alla domanda']; r['giri'][-1]['difetti'] = D
+        cat = ask(N.catena2(t), 560, 0.3, **kw); r = dict(catena2=cat, giri=[]); prev = D = None
+        for g in range(2):
+            o = ask(N.frasi(t, cat, D, prev), 900, 0.5, g, **kw); F = p1.leggi_frasi(o, t); prev = o; r['giri'].append(dict(testo=o, difetti=[])); x, no, inu, c, d = tutto(t, F, cat); D = d or [f'la fonte non dice questo ({m}): "{x["frasi"][k - 1]}"' for k, m in no.items()] + [f'frase inutile, ripetuta o scritta male: "{x["frasi"][k - 1]}"' for k in inu if k not in no] + ([] if c else ['chi legge non ha la risposta intera. ' + x['completa'].strip()[:120]])
+            r['giri'][-1]['difetti'] = D
+            for z in range(2):
+                if not d and not no and not inu and c: r.update(x, ok=True); break
+                if d or not (no or inu) or z and not c: break
+                F = rattoppa(t, F, x['cit'], no, inu); r['giri'].append(dict(testo='', difetti=[], rattoppo=[f for f, _ in F])); x, no, inu, c, d = tutto(t, F, cat)
+            if not r.get('ok') and not d and not no and not inu and c: r.update(x, ok=True)
+            if r.get('ok'): break
+            r.setdefault('persi', []).append(dict(d=d, no=no, inu=inu, c=x.get('completa')))
         return r
     R = go('copioni', [(t['id'], t) for t in J('domande')[:n]], one); R = {k: r for k, r in R.items() if not r.get('saltato')}; W('copioni', R); print('tenuti', sum(bool(r.get('ok')) for r in R.values()), 'su', len(R))
 catene, catene2 = M.catene, M.catene2
@@ -184,7 +202,8 @@ def monta(_):
             pulito = '\n'.join(f"{f} | {', '.join(map(str, c)) or 0}" for f, c in F)
             if cat: add('spiegatore', k, N.catena2(t), cat)
             add('autore', k, N.frasi(t, cat or r['catena2']), pulito)
-            if len(g) > 1 and g[-2]['difetti']: add('autore_bis', k, N.frasi(t, cat or r['catena2'], g[-2]['difetti'], g[-2]['testo']), pulito)
+            gd = [x for x in g if x['testo'].strip() and x['difetti']]
+            if gd: add('autore_bis', k, N.frasi(t, cat or r['catena2'], gd[-1]['difetti'], gd[-1]['testo']), pulito)
     for k, L in J('porta', {}).items():
         t = T[k]
         for r in L:
