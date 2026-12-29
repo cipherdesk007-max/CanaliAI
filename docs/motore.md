@@ -16,9 +16,10 @@ Pesi del testo sommati dalle intestazioni safetensors; la parte che guarda le im
 
 - "Comodo" e' la soglia della scelta automatica, "minimo" quella della scelta a mano (senza contare gli adattatori). Il conto e' in
   `BudgetMemoria`: pesi, contesto (4096 token + stato ricorrente di 49 MiB), lavoro di lettura, cache MLX, istruzioni gia' lette, vocabolario, margine.
-- Ordine automatico: 9B, 4B, 2B, fra quelli scaricati che entrano. Il 9B normale a 4 bit no: 4,69 GiB di soli pesi.
+- Ordine automatico: 4B, 9B, 2B, fra quelli scaricati che entrano (`ModelTier.grandi`). Il 4B viene prima perche' controlli e prove sono fatti col 4B, che pesa e scalda
+  meno. Se un modello grande e' gia' in memoria e basta, resta quello. Il 9B normale a 4 bit no: 4,69 GiB di soli pesi.
 - **Il 9B ternario non puo' usare gli adattatori**: `LoRABase` in `LoRA+Layers.swift` esclude apposta `HadamardQuantizedLinear`
-  (issue #800 della libreria). Chi tiene al proprio stile deve restare sul 2B. Confronto di qualita' 9B ternario / 4B a 4 bit / 2B
+  (issue #800 della libreria). Il Mac sa addestrare solo il 2B, e per ora l'addestramento e' spento (`ADDESTRA` in `training/pc/motore.py`). Confronto di qualita' 9B ternario / 4B a 4 bit / 2B
   addestrato: **non trovato**, va fatto sui video veri.
 - Dopo una chiusura improvvisa con un modello grande si torna al 2B finche' l'utente non tocca "Riprova".
 
@@ -80,7 +81,7 @@ Riferimenti trovati, tutti su telefoni piu' nuovi (nessuno per A17 Pro): Qwen3.5
 ([sviluppatore](https://dev.to/john-rocky/on-device-llm-on-iphone-which-runtime-is-fastest-mlx-vs-llamacpp-vs-litert-lm-vs-coreml-1b42)); Bonsai 2 9B "fino a" 34 token/s su
 iPhone 18 Pro Max (dichiarato da Prism ML). Su iPhone 15 Pro Max ci si aspetta meno; quanto, lo dice solo la prova.
 
-- **Concessa all'app** sotto 3,5 GB circa: il 9B non parte da solo. Sotto 3,2 GB neanche il 4B: conta la firma, non il telefono.
+- **Concessa all'app** sotto 3,2 GB circa: il 4B non parte da solo, e nemmeno il 9B, che ne vuole circa 3,5: scrive il 2B. Conta la firma, non il telefono.
 - **Minimo libero** sotto 0,3 GB: il modello ci sta a stento, meglio quello piu' piccolo.
 - **Prima parola**, primo e secondo numero: la differenza e' il tempo risparmiato dalle istruzioni gia' lette.
 - **Temperatura** che sale a "caldo" gia' durante la prova: usare "Fresco e batteria" per i lavori lunghi.

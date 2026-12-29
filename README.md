@@ -122,6 +122,7 @@ Si fa una volta sola, è gratis, e l'app ti guida passo per passo.
 | `tools/telefono/` | La prova su un iPhone simulato |
 | `docs/tecnico.md` | Come funziona ogni parte, con i file |
 | `docs/motore.md` | L'AI sul telefono: memoria, velocità, scelte |
+| `docs/novita.md` | Che cosa cambia nell'ultima versione |
 | `project.yml` | Il progetto Xcode, generato con XcodeGen |
 
 ```bash

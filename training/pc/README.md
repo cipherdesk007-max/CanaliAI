@@ -59,8 +59,8 @@ Apri YT Manager AI sul Mac (sulla Scrivania si chiama "CanaliAI PC"), collega il
 
 ## L'addestramento
 
-Per ora è spento: questo Mac non addestra, né da solo né se glielo chiedi. L'iPhone usa il modello di serie e i tuoi esempi restano salvati.
-Quando tornerà funzionerà come scritto qui sotto.
+Per ora è spento: questo Mac non addestra, né da solo né se glielo chiedi. L'iPhone usa il modello di serie. Gli esempi arrivati dopo la ripartenza
+da zero restano salvati, ma per ora non si usano. Quello che segue vale solo se un giorno si riaccende.
 
 Il programma non contiene esempi e non parte da niente di già imparato. Impara solo da:
 - i video a cui hai messo il pollice in su: vale per quel testo preciso, se poi cambia non vale più. Le visualizzazioni non contano;
@@ -77,8 +77,8 @@ Quanto ci mette dipende dal Mac: la finestra lo dice mentre lavora.
 
 ## Se avevi già la versione di prima
 
-Apri il nuovo CanaliAI-PC.command: aggiorna quella vecchia. Toglie il modello di partenza e gli esempi che non erano tuoi, e lo scrive nella finestra.
-Non tocca i tuoi esempi, i file che hai aggiunto, le regole e i registri. I tuoi esempi tornano "da imparare".
+Apri il nuovo CanaliAI-PC.command: aggiorna quella vecchia e riparte da zero, una volta sola (leggi "La versione 4 riparte da zero").
+Quindi toglie anche gli esempi e i modelli imparati di prima, compresi i tuoi. Le regole scritte da te restano.
 
 ## Per toglierlo
 

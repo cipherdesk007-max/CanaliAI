@@ -122,14 +122,19 @@ func provaRegista() async {
     // 2. la piramide sempre uguale mentre si nomina la slitta che c'e' gia'
     let cava = ["Come è stata costruita la piramide?|piramide.insieme avvicina medio piramide", "Gli operai tagliano la pietra nella cava.|piramide.insieme avvicina medio pietra", "Poi caricano i blocchi sulle slitte.|piramide.insieme avvicina medio blocchi", "Li tirano sulla sabbia bagnata.|piramide.insieme avvicina medio sabbia", "La piramide sale un gradino alla volta.|piramide.insieme avvicina medio gradino", "Alla fine brilla al sole.|piramide.insieme avvicina medio sole"]
     if let (g, l) = scenaRegista("piramide ripetuta", [("piramide", ["base"]), ("slitte", [])], cava) {
-        let r = g.daMontatore(l), v = r?.lavoro.scena?.immagini.map { $0.parte + $0.vista.piano + $0.evento } ?? []
+        let r = g.daMontatore(l)
+        let v: [String] = (r?.lavoro.scena?.immagini ?? []).map { m -> String in "\(m.parte)\(m.vista.piano)\(m.evento)" }
+        let treUguali: Bool = v.count > 2 && (2..<v.count).contains { (i: Int) -> Bool in v[i] == v[i - 1] && v[i] == v[i - 2] }
         ok("regista: la slitta nominata si vede, anche se non era in scena", parti(r?.lavoro).firstIndex(of: "slitte.insieme") == 2 && parti(r?.lavoro).filter { $0 == "slitte.insieme" }.count == 1 && r?.lavoro.scena?.creati?["creato_slitte"] != nil, "\(parti(r?.lavoro))")
-        ok("regista: mai tre volte di fila la stessa inquadratura", v.count == 6 && !(2..<6).contains { v[$0] == v[$0 - 1] && v[$0] == v[$0 - 2] } && sana(g, r?.lavoro, come: l), "\(v)")
-        ok("regista: due di fila non sono ancora un difetto", scenaRegista("due", [("piramide", ["base"])], cava.enumerated().map { $0 % 3 == 2 ? $1.replacingOccurrences(of: "medio", with: "macro") : $1 }).map { $0.g.daMontatore($0.l) == nil } == true)
+        ok("regista: mai tre volte di fila la stessa inquadratura", v.count == 6 && !treUguali && sana(g, r?.lavoro, come: l), "\(v)")
+        var alterna: [String] = cava
+        for i in stride(from: 2, to: cava.count, by: 3) { alterna[i] = cava[i].replacingOccurrences(of: "medio", with: "macro") }
+        ok("regista: due di fila non sono ancora un difetto", scenaRegista("due", [("piramide", ["base"])], alterna).map { $0.g.daMontatore($0.l) == nil } == true)
     }
     // 3. nominare non vuol dire mostrare
     for (che, frase) in [("un paragone", "Pesa più di una slitta piena."), ("un altro paragone", "È lunga come una slitta."), ("una cosa che non c'e'", "La costruirono senza slitte."), ("il materiale", "È fatta di slitte vecchie."), ("nominate tutte e due", "La piramide cresce grazie alle slitte.")] {
-        let r = [cava[0], frase + "|piramide.insieme sorvola macro " + (frase.split(separator: " ").map(String.init).first { $0.count > 4 }!), cava[1], cava[5].replacingOccurrences(of: "medio", with: "intero")]
+        let lunga: Substring = frase.split(separator: " ").first { $0.count > 4 }!
+        let r: [String] = [cava[0], "\(frase)|piramide.insieme sorvola macro \(lunga)", cava[1], cava[5].replacingOccurrences(of: "medio", with: "intero")]
         ok("regista: \(che) non cambia la figura", scenaRegista(che, [("piramide", ["base"]), ("slitte", [])], r).map { $0.g.daMontatore($0.l) == nil } == true)
     }
     // 3b. che cosa ha visto l'AI: parole vere del 4B davanti a queste figure (28 dicembre)
