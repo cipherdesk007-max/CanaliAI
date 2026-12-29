@@ -2,6 +2,7 @@ import Foundation
 
 // Nessuno Short si ferma per l'oggetto: soggetto pronto, poi creato, poi lo schema. E i video misti: figura vera e passi di schema nella stessa scena.
 func provaMisto() async {
+    await provaRegista()
     typealias A = SchemaVideo.Azione
     func con(_ c: Catalogo, _ r: @escaping @Sendable (String, String) throws -> String) -> Giro { Giro(catalogo: c, controllo: ControlloScena(catalogo: c), chiedi: { _, s, p, _ in try r(s, p) }) }
     /// Chi non c'entra: 1 o 2. Alle altre domande "1".
@@ -59,9 +60,7 @@ func provaMisto() async {
     func breve(_ s: Double) -> Bool { Frasi.difettiInPiu(corte, domanda: monte[0], risposta: "", ignote: [], secondi: s).detti.contains { $0.contains("troppo poche") } }
     ok("durata: sotto i secondi chiesti si riprova", breve(60) && !breve(10))
 
-    // 2d. il regista: parole vere dell'AI davanti alle figure di quel video
-    ok("regista: vede il doppio vulcano", Giro.difettoVisto("VEDO: due vulcani sovrapposti con fiamme arancioni; 2 vulcani visibili.\nDIFETTO: figura duplicata (due vulcani invece di uno), testo non coerente con l'immagine") != nil)
-    ok("regista: una figura buona passa", Giro.difettoVisto("VEDO: una sezione di un vulcano con magma che sale\nDIFETTO: nessuno") == nil && Giro.difettoVisto("VEDO: un vulcano\nDIFETTO: il testo e' poco leggibile") == nil && Giro.difettoVisto("boh") == nil)
+    // 2d. il regista: come si cambia una figura (che cosa guarda e che cosa boccia sta in regista.swift)
     if let vl = vu, let vs = vl.scena, let vm = vs.immagini.last {
         let n = g.altraFigura(vl, vm.id, giro: 0), m = n?.scena?.immagini.first { $0.id == vm.id }
         ok("regista: cambia solo quella figura", m != nil && m?.parola == vm.parola && m != vm && n?.scena?.immagini.count == vs.immagini.count && n?.scena?.frasi.map(\.testo) == vs.frasi.map(\.testo) && zip(n!.scena!.immagini, vs.immagini).filter { $0.0.parte != $0.1.parte || $0.0.vista.piano != $0.1.vista.piano }.allSatisfy { $0.0.id == vm.id }, "\(String(describing: m))")
