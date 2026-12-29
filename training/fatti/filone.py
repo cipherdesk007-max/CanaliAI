@@ -1,8 +1,8 @@
 """Fase 2 veloce: ogni tema si lavora UNA volta e lascia esempi per cinque compiti: spiegatore, autore, autore_bis, controllore, riparatore. Stessi controlli di dati_v2.py, in ordine di costo.
-  python filone.py PORTA voci|domande|temi|porta|passi|chat|conta|monta      POSTI = richieste insieme; ORE = tempo massimo del passo
+  python filone.py PORTA quesiti|temi|porta|passi|chat|conta|monta      POSTI = richieste insieme; ORE = tempo massimo del passo
 Riparte da dove era: ogni tema finito e' una riga in CART/temi.jsonl."""
 import concurrent.futures as cf, json, os, random, re, sys, threading, time
-import dati_v2 as D
+import dati_v2 as D, fonti_scelte as FS
 if not os.path.isdir(D.M.CART): os.makedirs(D.M.CART)
 M, N, K, p1, G, S, SI = D.M, D.N, D.K, D.p1, D.G, D.S, D.SI_; ask, J, W, kw = M.ask, M.J, M.W, D.kw; CART = M.CART
 META = dict(autore=300, spiegatore=150, autore_bis=100, controllore_no=120, controllore_si=80, riparatore=100, porta_si=40, porta_no=40, chat=120)
@@ -38,16 +38,17 @@ def apostrofi(x):
     return re.sub(r"\b([Uu]n|[Ll]|[Dd]ell|[Aa]ll|[Nn]ell|[Ss]ull|[Dd]all)([aeiouàèéìòùh][a-zàèéìòù]{3,})\b", lambda m: m[0] if m[0].lower() in V or m[2] not in V else m[1] + "'" + m[2], x)
 def pulito(t): return dict(t, facts=[[a, apostrofi(b)] for a, b in t['facts']])
 # ---- temi
-def ricca(t):
-    o = ask((M.ESAMINA, f"Fonte:\n{p1.fonti(t['facts'])}\n\nDomanda: {t['id']}\n\nPer spiegare la risposta a chi non sa niente servono almeno tre passi diversi, ognuno scritto nella fonte, dalla causa al risultato. Scrivi solo i numeri delle frasi che danno i passi, nell'ordine giusto. Se i passi non bastano, o la fonte parla d'altro, scrivi: POVERA"), 24, 0)
-    return o, 'POVERA' not in o.upper() and len(set(re.findall(r'\d+', o))) >= 3
+FUORI = D.ESAMI_Q + [t['id'] for n in ('p6_temi.json', 'p6_porta_temi.json') for t in json.load(open(n))]
 def due(frase, fonte):
     """Secondo parere, con altre parole: la frase dice solo cose della fonte?"""
     return bool(re.match(r'S[ÌI]', ask((M.ESAMINA, f"Fonte: {fonte}\nFrase: {frase}\n\nLa Frase dice solo cose che la Fonte dice, anche con altre parole o piu' in breve? Lasciare fuori qualcosa non e' un errore. Attento a cause, direzioni, quantità e a chi fa che cosa. Rispondi SÌ oppure NO."), 4, 0).strip().upper()))
 OMETTE = re.compile(r'\b(?:omett\w+|tralasc\w+|non (?:specific|menzion|cita|nomina|include)\w*|manca\w*|generic\w+)\b', re.I)
 def tema(t):
-    r = dict(voce=t['voci'][0]); r['passi'], a = ricca(t); r['visti'] = []; r['riparate'] = []
-    if not a: r['fermo'] = 'fonte povera'; return r
+    r = dict(visti=[], riparate=[])
+    if any(S.similar(t['id'], s) for s in FUORI): r['fermo'] = 'domanda d\'esame'; return r
+    r['voci'], F, no = FS.scegli(t['id'], ask, D.ESAMI_V, [v for v in t.get('voci', []) if v not in D.ESAMI_V][:1])
+    if no: r['fermo'] = 'fonte: ' + no; return r
+    t = r['tema'] = pulito(dict(id=t['id'], facts=F))
     def catena(seme):
         c = ask(N.catena2(t), 560, 0.3, seme, **kw); ris, P = N.leggi_catena(c, t); no = 0
         if len(P) < 3 or not ris or any(not n for _, n in P): return c, False
@@ -97,22 +98,24 @@ def domande_():
     # su Colab si lasciano stare le domande che sta gia' facendo l'altra macchina
     via = {t['id'] for t in json.load(open('dati/v2/grezzi/domande.json'))} if os.environ.get('COLAB') else set(); V = {t['id']: pulito(t) for t in J('domande', []) if t['id'] not in via}; v = J('interesse', {}); num = lambda k: int(m[0]) if (m := re.search(r'\d+', v.get(k, ''))) else 0; return sorted(V.values(), key=lambda t: -num(t['id'])) if v else list(V.values())
 def temi():
+    """Il cuore: vedi `tema`."""
     V = domande_(); R = corri('temi', [(t['id'], t) for t in V], tema, lambda: conteggi()[0]['autore'] >= META['autore']); conta(); return R
-def voci():
-    """Nomi di voci dal maestro, tanti giri con semi diversi; restano solo quelle vere e mai viste negli esami."""
-    ix = D.wiki.index(); low = {}
-    for k in ix: low.setdefault(k.lower(), k)
-    cat = M.CAT + [c for c in D.CAT2 if c not in M.CAT]; giri = int(os.environ.get('GIRI', 8))
-    R = corri('nomi', [(f'{c}#{s}', (c, s)) for s in range(2, 2 + giri) for c in cat], lambda x: dict(o=ask((M.NOTO, f"Scrivi 40 nomi di cose su questo tema: {x[0]}. Solo cose che tutti hanno visto o sentito nominare, e che hanno un funzionamento o una causa da spiegare. Nomi come i titoli di un'enciclopedia, una o due parole: per esempio Geyser, Frizione, Ragnatela. Mai domande, mai persone o luoghi. Uno per riga, senza numeri."), 300, 1.0, x[1])))
-    V = dict(map(tuple, J('voci', [])))
+def quesiti():
+    """Le domande che la gente si fa davvero: le scrive il maestro per argomento, tanti giri; le fonti si cercano dopo, come fa l'app."""
+    cat = M.CAT + [c for c in D.CAT2 if c not in M.CAT]; giri = int(os.environ.get('GIRI', 6)); da = 100 if os.environ.get('COLAB') else 0   # semi diversi sulle due macchine
+    R = corri('quesiti_grezzi', [(f'{c}#{s}', (c, s)) for s in range(da, da + giri) for c in cat], lambda x: dict(o=ask((M.NOTO, f"Scrivi 30 domande che le persone si fanno davvero, e che cercano su internet, su: {x[0]}. Cominciano con Perché o Come, da 4 a 11 parole, nominano una cosa che tutti conoscono, e hanno una risposta con una causa o un meccanismo. Niente consigli, niente storia, niente persone. Una per riga, senza numeri."), 520, 1.0, x[1])))
+    Q = J('quesiti', []); par = {q: set(S.content(q)) for q in Q}
     for k, r in R.items():
         for l in r.get('o', '').split('\n'):
-            t = low.get(re.sub(r'^[\s\d.\-*•]+', '', l).split('(')[0].strip(' .*').lower())
-            if t and t not in M.seen_v: V.setdefault(t, k.split('#')[0])
-    W('voci', list(V.items())); print(len(V), 'voci')
-def domande(n=10**6):
-    M.domande(n); M.go('interesse', [(t['id'], t) for t in J('domande')], lambda t: ask((M.ESAMINA, f"Domanda per un video breve: {t['id']}\n\nDa 1 a 10, quanta gente comune se la farebbe davvero, e capirebbe subito di che cosa parla? Solo il numero."), 4, 0))
-def tutti_temi(): return {t['id']: pulito(t) for t in D.V1 + J('domande', [])}
+            q = re.sub(r'^[\s\d.\-*•)]+', '', l).strip(' "*'); c = set(S.content(q))
+            if q in par or not re.match(r'(Perché|Come)\b.*\?$', q) or not 4 <= len(q.split()) <= 12 or not c or any(G.jaccard(c, x) >= 0.6 for x in par.values()) or any(S.similar(q, s) for s in FUORI): continue
+            par[q] = c; Q.append(q)
+    W('quesiti', Q); print(len(Q), 'domande diverse')
+def domande_():
+    V = [dict(id=q) for q in J('quesiti', [])]; return V if os.environ.get('COLAB') else V + [t for t in J('domande', []) if t['id'] not in {v['id'] for v in V}]
+def tutti_temi():
+    """Con le fonti: quelli di v1, quelli lavorati qui, e in fondo le domande vecchie."""
+    return {**{t['id']: pulito(t) for t in D.V1 + J('domande', [])}, **{k: r['tema'] for k, r in leggi('temi').items() if 'tema' in r}}
 def porta():
     """Le stesse domande e gli stessi giudizi di dati_v2."""
     def one(t):
@@ -135,8 +138,8 @@ def monta():
             q = random.Random(k); n = [1] * (q.random() < 0.55); n = sorted(n + q.sample(range(2, 13), len(B) - len(n))); add('riparatore', k, N.ripara(k, [(f'F{e}', x, m, f) for e, (x, m, f, _) in zip(n, B)]), '\n'.join(f'F{e}) {b[3]}' for e, b in zip(n, B)))
     esclusi = set(J('letti_no', []))   # tolti alla lettura uno per uno
     for k, r in leggi('temi').items():
-        if k not in T or k in esclusi or r.get('errore'): continue
-        t = T[k]; coppie(k, r)
+        if k in esclusi or r.get('errore') or 'tema' not in r: continue
+        t = r['tema']; coppie(k, r)
         if r.get('catena_ok'): add('spiegatore', k, N.catena2(t), r['catena'])
         if r.get('ok'):
             pul = '\n'.join(f"{f} | {', '.join(map(str, c)) or 0}" for f, c in zip(r['frasi'], r['cit'])); add('autore', k, N.frasi(t, r['catena']), pul)
@@ -164,14 +167,14 @@ def conta():
     for r in X.values(): k = 'copione buono' if r.get('ok') else r.get('fermo') or r.get('errore', 'copione bocciato')[:40]; a = f.setdefault(k, [0, 0]); a[0] += 1; a[1] += r.get('sec', 0)
     print('TEMI', n, {k: f'{v[0]} ({v[1] / v[0]:.0f} s)' for k, v in f.items()}); print('CONTO', {k: f'{v}/{META[k]}' for k, v in c.items()}, flush=True)
 def tutto():
-    """Prima i copioni: a blocchi di voci, finche' bastano o finisce il tempo. Il resto dopo, e solo quello che manca."""
-    voci(); tot = len(J('voci')); n = 420
-    while True:
-        n = min(n, tot); domande(n); temi(); c, X = conteggi()
-        if c['autore'] >= META['autore'] or n >= tot or time.time() > fine: break
-        n += 300
-    if time.time() < fine: passi()
-    if time.time() < fine: porta()
-    if time.time() < fine: chat()
+    """Prima i copioni, finche' bastano o finisce il tempo. Il resto dopo, e solo quello che manca."""
+    if len(J('quesiti', [])) < 400: quesiti()
+    while time.time() < fine:
+        temi(); c, X = conteggi()
+        if c['autore'] >= META['autore'] or time.time() > fine: break
+        os.environ['GIRI'] = str(int(os.environ.get('GIRI', 6)) + 4); n = len(J('quesiti')); quesiti()
+        if len(J('quesiti')) < n + 20: break
+    for f in (passi, porta, chat):
+        if time.time() < fine: f()
     monta(); conta()
 if __name__ == '__main__': globals()[sys.argv[2]]()
