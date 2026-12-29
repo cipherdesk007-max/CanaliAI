@@ -1,5 +1,5 @@
 {
- "a": [
+ "g": [
   {
    "nome": "sub",
    "largo": 512,
@@ -8,325 +8,23 @@
    "sagoma": true,
    "voci": [
     {
-     "id": "sub1",
-     "testo": "A single modern gray steel submarine, the entire object centered and fully visible with empty margin on every side, exact flat side profile view at eye level, suspended in empty space, its full underside visible. Long slender rounded hull, conning tower on top in the middle, one big bronze propeller at the far end of the tail, cross-shaped tail fins just in front of the propeller. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
+     "id": "tim1",
+     "testo": "A single gray steel submarine, the entire object centered and fully visible with wide empty margin on every side, exact flat side profile view at eye level, nose on the right, tail on the left, suspended in empty space. Conning tower on top. The narrow tail carries two large red triangular fins, one standing up above the hull and one pointing down below it, and behind them one golden propeller. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
     },
     {
-     "id": "sub2",
-     "testo": "A single gray steel submarine, the entire object centered and fully visible with empty margin on every side, exact flat side profile view at eye level, suspended in empty space, its full underside visible. Long slender rounded hull, conning tower on top with two flat horizontal fins, tapered tail with four large tail fins and a big golden seven-blade propeller, clean smooth steel plates. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
+     "id": "tim2",
+     "testo": "A single yellow submarine, the entire object centered and fully visible with wide empty margin on every side, exact flat side profile view at eye level, nose on the right, tail on the left, suspended in empty space. Conning tower on top. The narrow tail has a tall red vertical rudder fin and a wide red horizontal fin, like the tail of an airplane, and behind them one golden propeller. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
     },
     {
-     "id": "sub3",
-     "testo": "A single toy-like gray steel submarine, the entire object centered and fully visible with empty margin on every side, seen exactly from the side, long and horizontal, suspended in empty space, its full underside visible. Short chunky hull, round nose on the right, conning tower on top, large golden propeller and tail rudders on the left end. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
+     "id": "tim3",
+     "testo": "A single gray submarine shaped like a shark with a tail like an airplane, the entire object centered and fully visible with wide empty margin on every side, exact flat side profile view at eye level, nose on the right, tail on the left, suspended in empty space. Conning tower on top, big red upright tail fin, red horizontal tail wing, small golden propeller at the very end. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
     },
     {
-     "id": "sub4",
-     "testo": "A single gray steel submarine, the entire object centered and fully visible with empty margin on every side, exact flat side profile view at eye level, suspended in empty space, its full underside visible. Long slender rounded hull, conning tower on top in the middle, one big bronze propeller at the far end of the tail, cross-shaped tail fins just in front of the propeller. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
-    },
-    {
-     "id": "elica",
-     "testo": "A single submarine stern, the entire object centered and fully visible with empty margin on every side, side view, close. The tapered tail end of a gray steel submarine with one big golden seven-blade propeller and four large tail fins. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
-    },
-    {
-     "id": "subdentro1",
-     "testo": "Detailed textbook cutaway illustration of a single gray steel submarine, side view, half of it removed so the whole inside is exposed, the entire object centered and fully visible with empty margin on every side. A thick double hull, a big empty tank in the nose and a big empty tank in the tail, small rooms with machines in the middle, conning tower on top, golden propeller at the tail. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
-    }
-   ]
-  }
- ],
- "b": [
-  {
-   "nome": "mong",
-   "largo": 512,
-   "alto": 512,
-   "seme": 7,
-   "sagoma": true,
-   "voci": [
-    {
-     "id": "mong1",
-     "testo": "A single hot air balloon, the entire object centered and fully visible with empty margin on every side, slight three-quarter view. Huge round balloon with wide vertical stripes in red, orange and yellow, small wicker basket hanging below on ropes, metal burner above the basket. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
-    },
-    {
-     "id": "mong2",
-     "testo": "A single hot air balloon, the entire object centered and fully visible with empty margin on every side, seen exactly from the side. Round balloon with red and yellow vertical stripes, open mouth at the bottom, brown wicker basket close below it on short ropes, metal burner with an orange flame under the mouth. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
-    },
-    {
-     "id": "mong3",
-     "testo": "A single hot air balloon, the entire object centered and fully visible with empty margin on every side, slight three-quarter view, seen slightly from below. Round red and yellow striped balloon, dark open mouth at the bottom, wicker basket on ropes. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
-    },
-    {
-     "id": "bruc1",
-     "testo": "A single hot air balloon burner, the entire object centered and fully visible with empty margin on every side, slight three-quarter view. Polished steel double burner on a metal frame, tall bright orange and blue flame rising from the nozzles. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
-    },
-    {
-     "id": "bruc2",
-     "testo": "A single wicker basket of a hot air balloon, the entire object centered and fully visible with empty margin on every side, slight three-quarter view. Brown woven wicker basket with four upright poles, steel gas burner on top with a tall orange flame, two steel gas cylinders inside. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
-    },
-    {
-     "id": "pecora",
-     "testo": "A single white sheep, the entire object centered and fully visible with empty margin on every side, side view, standing. Fluffy white wool, dark face, whole body with four legs. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
-    },
-    {
-     "id": "anatra",
-     "testo": "A single mallard duck, the entire object centered and fully visible with empty margin on every side, side view, standing. Green head, yellow beak, orange feet, whole body. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
-    },
-    {
-     "id": "gallo",
-     "testo": "A single rooster, the entire object centered and fully visible with empty margin on every side, side view, standing. Red comb, golden and dark green feathers, long tail, whole body. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
+     "id": "tim4",
+     "testo": "A single light blue steel submarine, the entire object centered and fully visible with wide empty margin on every side, exact flat side profile view at eye level, nose on the right, tail on the left, suspended in empty space. Conning tower on top. On the tail four big orange fins arranged in a cross, clearly larger than the hull is thick, and behind them one golden propeller. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
     }
    ]
   },
-  {
-   "nome": "mong",
-   "largo": 512,
-   "alto": 512,
-   "seme": 7926,
-   "sagoma": true,
-   "voci": [
-    {
-     "id": "mong1",
-     "testo": "A single hot air balloon, the entire object centered and fully visible with empty margin on every side, slight three-quarter view. Huge round balloon with wide vertical stripes in red, orange and yellow, small wicker basket hanging below on ropes, metal burner above the basket. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
-    },
-    {
-     "id": "mong2",
-     "testo": "A single hot air balloon, the entire object centered and fully visible with empty margin on every side, seen exactly from the side. Round balloon with red and yellow vertical stripes, open mouth at the bottom, brown wicker basket close below it on short ropes, metal burner with an orange flame under the mouth. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
-    },
-    {
-     "id": "mong3",
-     "testo": "A single hot air balloon, the entire object centered and fully visible with empty margin on every side, slight three-quarter view, seen slightly from below. Round red and yellow striped balloon, dark open mouth at the bottom, wicker basket on ropes. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
-    },
-    {
-     "id": "bruc1",
-     "testo": "A single hot air balloon burner, the entire object centered and fully visible with empty margin on every side, slight three-quarter view. Polished steel double burner on a metal frame, tall bright orange and blue flame rising from the nozzles. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
-    },
-    {
-     "id": "bruc2",
-     "testo": "A single wicker basket of a hot air balloon, the entire object centered and fully visible with empty margin on every side, slight three-quarter view. Brown woven wicker basket with four upright poles, steel gas burner on top with a tall orange flame, two steel gas cylinders inside. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
-    },
-    {
-     "id": "pecora",
-     "testo": "A single white sheep, the entire object centered and fully visible with empty margin on every side, side view, standing. Fluffy white wool, dark face, whole body with four legs. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
-    },
-    {
-     "id": "anatra",
-     "testo": "A single mallard duck, the entire object centered and fully visible with empty margin on every side, side view, standing. Green head, yellow beak, orange feet, whole body. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
-    },
-    {
-     "id": "gallo",
-     "testo": "A single rooster, the entire object centered and fully visible with empty margin on every side, side view, standing. Red comb, golden and dark green feathers, long tail, whole body. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
-    }
-   ]
-  }
- ],
- "c": [
-  {
-   "nome": "pent",
-   "largo": 512,
-   "alto": 512,
-   "seme": 7,
-   "sagoma": true,
-   "voci": [
-    {
-     "id": "pent1",
-     "testo": "A single stainless steel pressure cooker, the entire object centered and fully visible with empty margin on every side, slight three-quarter view. Shiny steel pot with a domed locked lid, long black handle, small round pressure valve on top of the lid. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
-    },
-    {
-     "id": "pent2",
-     "testo": "A single pressure cooker, the entire object centered and fully visible with empty margin on every side, seen exactly from the side at eye level. Shiny stainless steel pot, flat steel lid locked on with a black bar handle, a small red weight valve standing on the centre of the lid, two black side handles. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
-    },
-    {
-     "id": "pent3",
-     "testo": "A single red enamel pressure cooker, the entire object centered and fully visible with empty margin on every side, seen exactly from the side at eye level. Glossy red steel pot, silver domed lid locked on, black handles, small steel valve standing on the centre of the lid. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
-    },
-    {
-     "id": "pentdentro1",
-     "testo": "Detailed textbook cutaway illustration of a single pressure cooker, side view, half of it removed so the whole inside is exposed, the entire object centered and fully visible with empty margin on every side. Thick steel wall, sealed steel lid with a small valve on top, a wide empty cavity inside, black handles. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
-    },
-    {
-     "id": "pentdentro2",
-     "testo": "Detailed textbook cutaway illustration of a single red enamel pressure cooker, side view, half of it removed so the whole inside is exposed, the entire object centered and fully visible with empty margin on every side. Thick red steel wall, sealed silver lid with a small steel valve on top, smooth wide empty cavity inside, black handles. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
-    },
-    {
-     "id": "valvola",
-     "testo": "A single pressure cooker valve, the entire object centered and fully visible with empty margin on every side, close view from the side. A round red weight valve standing on a shiny steel lid, a small nozzle. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
-    },
-    {
-     "id": "aperta",
-     "testo": "A single open steel cooking pot without lid, the entire object centered and fully visible with empty margin on every side, slight three-quarter view, seen slightly from above. Shiny steel pot, two handles, full of boiling water with big bubbles. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
-    },
-    {
-     "id": "ceci",
-     "testo": "A single wooden bowl full of chickpeas, the entire object centered and fully visible with empty margin on every side, slight three-quarter view. Round wooden bowl heaped with golden chickpeas. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
-    },
-    {
-     "id": "patate",
-     "testo": "A single pile of three potatoes, the entire object centered and fully visible with empty margin on every side, slight three-quarter view. Golden brown potatoes. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
-    },
-    {
-     "id": "fornello",
-     "testo": "A single gas stove burner, the entire object centered and fully visible with empty margin on every side, slight three-quarter view, seen slightly from above. Black iron burner with a full ring of bright blue flames. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
-    }
-   ]
-  },
-  {
-   "nome": "pent",
-   "largo": 512,
-   "alto": 512,
-   "seme": 7926,
-   "sagoma": true,
-   "voci": [
-    {
-     "id": "pent1",
-     "testo": "A single stainless steel pressure cooker, the entire object centered and fully visible with empty margin on every side, slight three-quarter view. Shiny steel pot with a domed locked lid, long black handle, small round pressure valve on top of the lid. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
-    },
-    {
-     "id": "pent2",
-     "testo": "A single pressure cooker, the entire object centered and fully visible with empty margin on every side, seen exactly from the side at eye level. Shiny stainless steel pot, flat steel lid locked on with a black bar handle, a small red weight valve standing on the centre of the lid, two black side handles. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
-    },
-    {
-     "id": "pent3",
-     "testo": "A single red enamel pressure cooker, the entire object centered and fully visible with empty margin on every side, seen exactly from the side at eye level. Glossy red steel pot, silver domed lid locked on, black handles, small steel valve standing on the centre of the lid. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
-    },
-    {
-     "id": "pentdentro1",
-     "testo": "Detailed textbook cutaway illustration of a single pressure cooker, side view, half of it removed so the whole inside is exposed, the entire object centered and fully visible with empty margin on every side. Thick steel wall, sealed steel lid with a small valve on top, a wide empty cavity inside, black handles. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
-    },
-    {
-     "id": "pentdentro2",
-     "testo": "Detailed textbook cutaway illustration of a single red enamel pressure cooker, side view, half of it removed so the whole inside is exposed, the entire object centered and fully visible with empty margin on every side. Thick red steel wall, sealed silver lid with a small steel valve on top, smooth wide empty cavity inside, black handles. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
-    },
-    {
-     "id": "valvola",
-     "testo": "A single pressure cooker valve, the entire object centered and fully visible with empty margin on every side, close view from the side. A round red weight valve standing on a shiny steel lid, a small nozzle. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
-    },
-    {
-     "id": "aperta",
-     "testo": "A single open steel cooking pot without lid, the entire object centered and fully visible with empty margin on every side, slight three-quarter view, seen slightly from above. Shiny steel pot, two handles, full of boiling water with big bubbles. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
-    },
-    {
-     "id": "ceci",
-     "testo": "A single wooden bowl full of chickpeas, the entire object centered and fully visible with empty margin on every side, slight three-quarter view. Round wooden bowl heaped with golden chickpeas. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
-    },
-    {
-     "id": "patate",
-     "testo": "A single pile of three potatoes, the entire object centered and fully visible with empty margin on every side, slight three-quarter view. Golden brown potatoes. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
-    },
-    {
-     "id": "fornello",
-     "testo": "A single gas stove burner, the entire object centered and fully visible with empty margin on every side, slight three-quarter view, seen slightly from above. Black iron burner with a full ring of bright blue flames. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
-    }
-   ]
-  }
- ],
- "d": [
-  {
-   "nome": "posti",
-   "largo": 448,
-   "alto": 672,
-   "seme": 7,
-   "sagoma": false,
-   "voci": [
-    {
-     "id": "mare1",
-     "testo": "Wide view of a vast deserted calm open sea with small gentle waves and a few white clouds, low camera, bright daylight, horizon slightly above the middle. Foreground: open deep blue water across the whole lower half of the picture. Middle and far distance: rich crisp detail in clear air. Modern 3D animated movie look, real structure with gently rounded edges, smooth painted materials, bright cheerful colors, vivid saturated colors, vertical composition."
-    },
-    {
-     "id": "mare2",
-     "testo": "Wide view of a vast deserted deep blue ocean under a clear sky with fluffy white clouds, low camera, bright daylight, horizon slightly above the middle. Foreground: open blue water across the whole lower half of the picture. Middle and far distance: rich crisp detail in clear air. Modern 3D animated movie look, real structure with gently rounded edges, smooth painted materials, bright cheerful colors, vivid saturated colors, vertical composition."
-    },
-    {
-     "id": "sotto1",
-     "testo": "Wide underwater view of a vast deserted deep blue open water below the sea surface, low camera, sun rays falling from the bright surface above. Foreground: clear deep blue water, dark blue far below. Middle and far distance: rich crisp detail in clear air. Modern 3D animated movie look, real structure with gently rounded edges, smooth painted materials, bright cheerful colors, vivid saturated colors, vertical composition."
-    },
-    {
-     "id": "sotto2",
-     "testo": "Wide underwater view of a vast deserted deep underwater canyon with dark blue rocks, low camera, soft blue light from above. Foreground: dark rocky seabed across the lower quarter of the picture, clear deep blue water above. Middle and far distance: rich crisp detail in clear air. Modern 3D animated movie look, real structure with gently rounded edges, smooth painted materials, bright cheerful colors, vivid saturated colors, vertical composition."
-    },
-    {
-     "id": "valle1",
-     "testo": "Wide view of a vast deserted green valley with rolling hills and small fields, low camera, golden morning light, horizon slightly above the middle. Foreground: open flat clear grass across the whole lower half of the picture. Middle and far distance: rich crisp detail in clear air. Modern 3D animated movie look, real structure with gently rounded edges, smooth painted materials, bright cheerful colors, vivid saturated colors, vertical composition."
-    },
-    {
-     "id": "valle2",
-     "testo": "Wide view of a vast deserted green meadow with round hills far away and a big blue sky, low camera, bright morning light, horizon slightly above the middle. Foreground: open flat clear grass across the lower third of the picture. Middle and far distance: rich crisp detail in clear air. Modern 3D animated movie look, real structure with gently rounded edges, smooth painted materials, bright cheerful colors, vivid saturated colors, vertical composition."
-    },
-    {
-     "id": "cielo1",
-     "testo": "A vast deserted blue sky high above soft white clouds, bright daylight, green hills and fields tiny far below, wide open space in the middle of the picture, deep perspective with far away details. Modern 3D animated movie look, real structure with gently rounded edges, smooth painted materials, bright cheerful colors, vertical composition."
-    },
-    {
-     "id": "cielo2",
-     "testo": "A vast deserted sky with big fluffy white clouds, golden morning light, wide open space in the middle of the picture, deep perspective with far away details. Modern 3D animated movie look, real structure with gently rounded edges, smooth painted materials, bright cheerful colors, vertical composition."
-    },
-    {
-     "id": "cucina1",
-     "testo": "Wide view of an empty spacious cozy colorful home kitchen, low camera, warm daylight through a window. Foreground: wide empty wooden kitchen worktop across the whole lower half of the picture. Middle and far distance: rich crisp detail in clear air. Modern 3D animated movie look, real structure with gently rounded edges, smooth painted materials, bright cheerful colors, vivid saturated colors, vertical composition."
-    },
-    {
-     "id": "cucina2",
-     "testo": "Wide view of an empty spacious bright home kitchen with teal cabinets and a tiled wall, low camera, bright daylight through a window. Foreground: wide empty light stone countertop across the whole lower half of the picture. Middle and far distance: rich crisp detail in clear air. Modern 3D animated movie look, real structure with gently rounded edges, smooth painted materials, bright cheerful colors, vivid saturated colors, vertical composition."
-    },
-    {
-     "id": "monte1",
-     "testo": "Wide view of a vast deserted high snowy mountain summit with sharp peaks, low camera, bright daylight, horizon slightly above the middle. Foreground: open flat clear snow across the lower third of the picture. Middle and far distance: rich crisp detail in clear air. Modern 3D animated movie look, real structure with gently rounded edges, smooth painted materials, bright cheerful colors, vivid saturated colors, vertical composition."
-    }
-   ]
-  },
-  {
-   "nome": "posti",
-   "largo": 448,
-   "alto": 672,
-   "seme": 7926,
-   "sagoma": false,
-   "voci": [
-    {
-     "id": "mare1",
-     "testo": "Wide view of a vast deserted calm open sea with small gentle waves and a few white clouds, low camera, bright daylight, horizon slightly above the middle. Foreground: open deep blue water across the whole lower half of the picture. Middle and far distance: rich crisp detail in clear air. Modern 3D animated movie look, real structure with gently rounded edges, smooth painted materials, bright cheerful colors, vivid saturated colors, vertical composition."
-    },
-    {
-     "id": "mare2",
-     "testo": "Wide view of a vast deserted deep blue ocean under a clear sky with fluffy white clouds, low camera, bright daylight, horizon slightly above the middle. Foreground: open blue water across the whole lower half of the picture. Middle and far distance: rich crisp detail in clear air. Modern 3D animated movie look, real structure with gently rounded edges, smooth painted materials, bright cheerful colors, vivid saturated colors, vertical composition."
-    },
-    {
-     "id": "sotto1",
-     "testo": "Wide underwater view of a vast deserted deep blue open water below the sea surface, low camera, sun rays falling from the bright surface above. Foreground: clear deep blue water, dark blue far below. Middle and far distance: rich crisp detail in clear air. Modern 3D animated movie look, real structure with gently rounded edges, smooth painted materials, bright cheerful colors, vivid saturated colors, vertical composition."
-    },
-    {
-     "id": "sotto2",
-     "testo": "Wide underwater view of a vast deserted deep underwater canyon with dark blue rocks, low camera, soft blue light from above. Foreground: dark rocky seabed across the lower quarter of the picture, clear deep blue water above. Middle and far distance: rich crisp detail in clear air. Modern 3D animated movie look, real structure with gently rounded edges, smooth painted materials, bright cheerful colors, vivid saturated colors, vertical composition."
-    },
-    {
-     "id": "valle1",
-     "testo": "Wide view of a vast deserted green valley with rolling hills and small fields, low camera, golden morning light, horizon slightly above the middle. Foreground: open flat clear grass across the whole lower half of the picture. Middle and far distance: rich crisp detail in clear air. Modern 3D animated movie look, real structure with gently rounded edges, smooth painted materials, bright cheerful colors, vivid saturated colors, vertical composition."
-    },
-    {
-     "id": "valle2",
-     "testo": "Wide view of a vast deserted green meadow with round hills far away and a big blue sky, low camera, bright morning light, horizon slightly above the middle. Foreground: open flat clear grass across the lower third of the picture. Middle and far distance: rich crisp detail in clear air. Modern 3D animated movie look, real structure with gently rounded edges, smooth painted materials, bright cheerful colors, vivid saturated colors, vertical composition."
-    },
-    {
-     "id": "cielo1",
-     "testo": "A vast deserted blue sky high above soft white clouds, bright daylight, green hills and fields tiny far below, wide open space in the middle of the picture, deep perspective with far away details. Modern 3D animated movie look, real structure with gently rounded edges, smooth painted materials, bright cheerful colors, vertical composition."
-    },
-    {
-     "id": "cielo2",
-     "testo": "A vast deserted sky with big fluffy white clouds, golden morning light, wide open space in the middle of the picture, deep perspective with far away details. Modern 3D animated movie look, real structure with gently rounded edges, smooth painted materials, bright cheerful colors, vertical composition."
-    },
-    {
-     "id": "cucina1",
-     "testo": "Wide view of an empty spacious cozy colorful home kitchen, low camera, warm daylight through a window. Foreground: wide empty wooden kitchen worktop across the whole lower half of the picture. Middle and far distance: rich crisp detail in clear air. Modern 3D animated movie look, real structure with gently rounded edges, smooth painted materials, bright cheerful colors, vivid saturated colors, vertical composition."
-    },
-    {
-     "id": "cucina2",
-     "testo": "Wide view of an empty spacious bright home kitchen with teal cabinets and a tiled wall, low camera, bright daylight through a window. Foreground: wide empty light stone countertop across the whole lower half of the picture. Middle and far distance: rich crisp detail in clear air. Modern 3D animated movie look, real structure with gently rounded edges, smooth painted materials, bright cheerful colors, vivid saturated colors, vertical composition."
-    },
-    {
-     "id": "monte1",
-     "testo": "Wide view of a vast deserted high snowy mountain summit with sharp peaks, low camera, bright daylight, horizon slightly above the middle. Foreground: open flat clear snow across the lower third of the picture. Middle and far distance: rich crisp detail in clear air. Modern 3D animated movie look, real structure with gently rounded edges, smooth painted materials, bright cheerful colors, vivid saturated colors, vertical composition."
-    }
-   ]
-  }
- ],
- "e": [
   {
    "nome": "sub",
    "largo": 512,
@@ -335,63 +33,20 @@
    "sagoma": true,
    "voci": [
     {
-     "id": "sub1",
-     "testo": "A single modern gray steel submarine, the entire object centered and fully visible with empty margin on every side, exact flat side profile view at eye level, suspended in empty space, its full underside visible. Long slender rounded hull, conning tower on top in the middle, one big bronze propeller at the far end of the tail, cross-shaped tail fins just in front of the propeller. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
+     "id": "tim1",
+     "testo": "A single gray steel submarine, the entire object centered and fully visible with wide empty margin on every side, exact flat side profile view at eye level, nose on the right, tail on the left, suspended in empty space. Conning tower on top. The narrow tail carries two large red triangular fins, one standing up above the hull and one pointing down below it, and behind them one golden propeller. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
     },
     {
-     "id": "sub2",
-     "testo": "A single gray steel submarine, the entire object centered and fully visible with empty margin on every side, exact flat side profile view at eye level, suspended in empty space, its full underside visible. Long slender rounded hull, conning tower on top with two flat horizontal fins, tapered tail with four large tail fins and a big golden seven-blade propeller, clean smooth steel plates. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
+     "id": "tim2",
+     "testo": "A single yellow submarine, the entire object centered and fully visible with wide empty margin on every side, exact flat side profile view at eye level, nose on the right, tail on the left, suspended in empty space. Conning tower on top. The narrow tail has a tall red vertical rudder fin and a wide red horizontal fin, like the tail of an airplane, and behind them one golden propeller. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
     },
     {
-     "id": "sub3",
-     "testo": "A single toy-like gray steel submarine, the entire object centered and fully visible with empty margin on every side, seen exactly from the side, long and horizontal, suspended in empty space, its full underside visible. Short chunky hull, round nose on the right, conning tower on top, large golden propeller and tail rudders on the left end. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
+     "id": "tim3",
+     "testo": "A single gray submarine shaped like a shark with a tail like an airplane, the entire object centered and fully visible with wide empty margin on every side, exact flat side profile view at eye level, nose on the right, tail on the left, suspended in empty space. Conning tower on top, big red upright tail fin, red horizontal tail wing, small golden propeller at the very end. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
     },
     {
-     "id": "sub4",
-     "testo": "A single gray steel submarine, the entire object centered and fully visible with empty margin on every side, exact flat side profile view at eye level, suspended in empty space, its full underside visible. Long slender rounded hull, conning tower on top in the middle, one big bronze propeller at the far end of the tail, cross-shaped tail fins just in front of the propeller. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
-    },
-    {
-     "id": "elica",
-     "testo": "A single submarine stern, the entire object centered and fully visible with empty margin on every side, side view, close. The tapered tail end of a gray steel submarine with one big golden seven-blade propeller and four large tail fins. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
-    },
-    {
-     "id": "subdentro1",
-     "testo": "Detailed textbook cutaway illustration of a single gray steel submarine, side view, half of it removed so the whole inside is exposed, the entire object centered and fully visible with empty margin on every side. A thick double hull, a big empty tank in the nose and a big empty tank in the tail, small rooms with machines in the middle, conning tower on top, golden propeller at the tail. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
-    }
-   ]
-  }
- ],
- "f": [
-  {
-   "nome": "sub",
-   "largo": 512,
-   "alto": 512,
-   "seme": 31,
-   "sagoma": true,
-   "voci": [
-    {
-     "id": "sub1",
-     "testo": "A single modern gray steel submarine, the entire object centered and fully visible with empty margin on every side, exact flat side profile view at eye level, suspended in empty space, its full underside visible. Long slender rounded hull, conning tower on top in the middle, one big bronze propeller at the far end of the tail, cross-shaped tail fins just in front of the propeller. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
-    },
-    {
-     "id": "sub2",
-     "testo": "A single gray steel submarine, the entire object centered and fully visible with empty margin on every side, exact flat side profile view at eye level, suspended in empty space, its full underside visible. Long slender rounded hull, conning tower on top with two flat horizontal fins, tapered tail with four large tail fins and a big golden seven-blade propeller, clean smooth steel plates. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
-    },
-    {
-     "id": "sub3",
-     "testo": "A single toy-like gray steel submarine, the entire object centered and fully visible with empty margin on every side, seen exactly from the side, long and horizontal, suspended in empty space, its full underside visible. Short chunky hull, round nose on the right, conning tower on top, large golden propeller and tail rudders on the left end. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
-    },
-    {
-     "id": "sub4",
-     "testo": "A single gray steel submarine, the entire object centered and fully visible with empty margin on every side, exact flat side profile view at eye level, suspended in empty space, its full underside visible. Long slender rounded hull, conning tower on top in the middle, one big bronze propeller at the far end of the tail, cross-shaped tail fins just in front of the propeller. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
-    },
-    {
-     "id": "elica",
-     "testo": "A single submarine stern, the entire object centered and fully visible with empty margin on every side, side view, close. The tapered tail end of a gray steel submarine with one big golden seven-blade propeller and four large tail fins. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
-    },
-    {
-     "id": "subdentro1",
-     "testo": "Detailed textbook cutaway illustration of a single gray steel submarine, side view, half of it removed so the whole inside is exposed, the entire object centered and fully visible with empty margin on every side. A thick double hull, a big empty tank in the nose and a big empty tank in the tail, small rooms with machines in the middle, conning tower on top, golden propeller at the tail. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
+     "id": "tim4",
+     "testo": "A single light blue steel submarine, the entire object centered and fully visible with wide empty margin on every side, exact flat side profile view at eye level, nose on the right, tail on the left, suspended in empty space. Conning tower on top. On the tail four big orange fins arranged in a cross, clearly larger than the hull is thick, and behind them one golden propeller. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
     }
    ]
   }
