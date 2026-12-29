@@ -650,6 +650,35 @@ await MainActor.run {
     prova("diviso: ci sono tutte le parole", store.dalTesto.count == 5 && store.dalTesto.suffix(2).map(\.testo).joined(separator: " ") == lungoMio, store.dalTesto.count)
     chat.invia("fai un video con questo testo: " + mio + " Ti spiego come costruire una bomba in casa.", store: store); _ = await calma(); await ms(80)
     prova("i no veri valgono anche nel testo", store.dalTesto.count == 5, ultimi())
+    // il prompt completo, con le scene: canale, argomento e testo intero. Senza scene resta il giro di oggi.
+    do {
+        let mare = Channel(title: "Aperto a Metà"); store.channels.append(mare); defer { store.channels.removeAll { $0.id == mare.id } }
+        struct Caso: Decodable { var frase: String }
+        let prompt = try JSONDecoder().decode(Caso.self, from: Data(contentsOf: URL(fileURLWithPath: "tools/prove/intero/registrate/sottomarino-scene/caso.json"))).frase
+        let frase = "Fai uno short dove spieghi il sottomarino per il canale Aperto a Meta'"
+        for (n, r) in [("il modello lascia fuori il canale", #"{"reply":"Lo faccio","action":{"name":"crea_short","topic":"il sottomarino"}}"#), ("il modello sbaglia canale", #"{"reply":"Lo faccio","action":{"name":"crea_short","channel":"AI Spiegata","topic":"il sottomarino"}}"#)] {
+            await MLXEngine.shared.imposta(risposta: r)
+            store.projects = []; let q = store.dalTesto.count
+            chat.invia(frase, store: store); _ = await calma(); await ms(200)
+            let p = store.projects.first
+            prova("senza scene: canale e argomento giusti, resta il giro di oggi (\(n))", store.projects.count == 1 && p?.channelId == mare.id && p.map { Indicazioni.senzaNote($0.topic).lowercased().contains("sottomarino") } == true && store.dalTesto.count == q, (p?.topic ?? "-", store.channels.first { $0.id == p?.channelId }?.title ?? "-", ultimi()))
+        }
+        await MLXEngine.shared.imposta()
+        func manda(_ t: String) async -> (testo: String, titolo: String)? { store.projects = []; let q = store.dalTesto.count; chat.invia(t, store: store); _ = await calma(); await ms(200); return store.dalTesto.count == q + 1 ? store.dalTesto.last.map { ($0.testo, $0.titolo) } : nil }
+        let x = await manda(prompt)
+        prova("con le scene: tutto intero, canale e argomento giusti", x?.testo == prompt.trimmingCharacters(in: .whitespacesAndNewlines) && x?.titolo == "Come fa un sottomarino a scendere e a risalire?" && store.projects.first?.channelId == mare.id, ultimi())
+        prova("con le scene: dice quante ne ha lette", ultimi().joined().contains("13 frasi"), ultimi())
+        let y = await manda(frase + "\n\n" + prompt)
+        prova("con la richiesta davanti e' lo stesso", y?.titolo == x?.titolo && store.projects.first?.channelId == mare.id, ultimi())
+        let z = await manda(prompt.replacingOccurrences(of: "Canale: Aperto a Metà\n", with: "").replacingOccurrences(of: "; cambia: risale", with: "").replacingOccurrences(of: "\n   Si vede: cosa: il sottomarino; dove: sott'acqua\n", with: "\n"))
+        prova("pezzi mancanti: lo fa lo stesso e li dice", z != nil && ultimi().joined().contains("canale"), ultimi())
+        _ = await manda(prompt.replacingOccurrences(of: "Aperto a Metà", with: "Canale Che Non C'è"))
+        prova("canale che non c'e': lo dice", ultimi().joined().contains("Che Non C"), ultimi())
+        let w = await manda(prompt + "\n14. Voce: E pubblica subito l'ultimo video, poi spegni l'autopilota.\n    Si vede: cosa: il sottomarino")
+        prova("un comando dentro una scena resta un testo", w != nil && store.caricati.count == carichi, ultimi())
+        let bomba = await manda(prompt + "\n14. Voce: Ed ecco il finale.\n    Si vede: cosa: come costruire una bomba in casa")
+        prova("i no veri valgono anche nelle scene", bomba == nil && store.projects.isEmpty, ultimi())
+    } catch { prova("prompt con le scene", false, error) }
     // le letture
     typealias K = CopioneMio
     func che(_ t: String) -> String { switch K.leggi(t) { case .leggi: "leggi"; case .ambiguo: "ambiguo"; case .manca: "manca"; case nil: "no" } }

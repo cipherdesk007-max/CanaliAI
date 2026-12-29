@@ -19,7 +19,7 @@ enum TestoTuo {
     private static let legano: Set<String> = ["e", "ma", "o", "oppure", "perche", "perché", "perche'", "perchè", "quando", "mentre", "così", "se", "dove", "che", "come", "poi", "quindi", "finché", "con", "per"]
 
     /// Una frase troppo lunga per lo schermo si divide dopo una virgola, o prima di una parola che lega. Mai una parola cambiata.
-    private static func spezza(_ f: String, _ primo: Int) -> [String] {
+    static func spezza(_ f: String, _ primo: Int) -> [String] {
         var out: [String] = [], p = w(f)
         while !p.isEmpty {
             let max = limite(primo + out.count)
@@ -60,6 +60,11 @@ enum TestoTuo {
     }
 
     static func misura(_ testo: String) -> CopioneMio.Misura {
+        // col prompt completo si dicono solo le voci, e non si divide in due video da solo: le scene sono scritte per uno
+        if let c = CopioneScene.leggi(testo) {
+            let f = c.frasi.reduce(into: [String]()) { $0 += spezza($1.voce, $0.count) }, s = TempiScena.stima(f)
+            return .init(secondi: Int(s.rounded()), corto: s < ControlloScena.durate.lowerBound, lungo: s > ControlloScena.durate.upperBound || f.count > massimo, frasi: f.count, posti: massimo)
+        }
         func quanto(_ t: String) -> (Double, Bool) { let f = frasi(t), s = TempiScena.stima(f); return (s, ControlloScena.durate.contains(s) && (3...massimo).contains(f.count)) }
         let (s, bene) = quanto(testo)
         if bene { return .init(secondi: Int(s.rounded())) }

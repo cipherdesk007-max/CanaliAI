@@ -1,0 +1,29 @@
+=== Occhio | 535c625c4e1512e0 | What is shown in this image? Answer only with the English name of the thing, one or two wo
+gray submarine
+
+=== Occhio | e828c995a3d3f170 | Scrivi quattro righe. 1. il nome della cosa piu' grande che si vede, una o due parole 2. S
+1. gray submarine
+2. SI
+3. SI
+4. NO
+
+=== Occhio | 2d4a97f9c4b0c9bc | Oltre a un sottomarino, sotto o attorno si vede altro: acqua, terreno, un piedistallo, un'
+NO
+
+=== Occhio | 0bac4950fec0828d | Si legge una marca, un logo o una scritta? Rispondi NO, oppure SI e che cosa c'e' scritto.
+NO
+
+=== Occhio | 443bedbe8b234413 | Questa foto mostra un sottomarino. Trova queste sue parti: casse di zavorra, elica, timoni
+[]
+
+=== Scultore | 56627a29e5bbcfdb | A video explains: "Come fa un sottomarino a scendere e a risalire?" The picture shows one
+NAME: submarine
+LOOK: long and slender, with a turret on top and a propeller at the bottom
+1. ballast tanks | OUTSIDE
+2. propeller | OUTSIDE
+3. rudders | OUTSIDE
+
+=== Scenografo | 5679c298b4154167 | Translate each place from Italian to English as a noun phrase of 2 to 8 words: only the sc
+1. calm open sea
+2. underwater
+3. seabed

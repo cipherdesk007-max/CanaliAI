@@ -1,0 +1,136 @@
+=== Scultore | 47f808e7ba45dc54 | A video explains: "Come è stata costruita la piramide di Cheope?" The picture shows one th
+NAME: Great Pyramid
+LOOK: A sand-colored stone pyramid with four smooth faces.
+
+=== Scultore | fa78187e3008a951 | A video explains: "Come è stata costruita la piramide di Cheope?" The picture shows one th
+NAME: stone block
+LOOK: square, gray
+
+=== Scultore | d767aed4ccfc5e31 | A video explains: "Come è stata costruita la piramide di Cheope?" The picture shows one th
+NAME: sled
+LOOK: two long skates
+
+=== Scultore | 808c8a3ee8b22e2b | A video explains: "Come è stata costruita la piramide di Cheope?" The picture shows one th
+NAME: brick ramp
+LOOK: going up
+
+=== Scultore | 48c020a4a5d08678 | A video explains: "Come è stata costruita la piramide di Cheope?" The picture shows one th
+NAME: sailboat
+LOOK: wooden with a white sail
+
+=== Scultore | f00f896b713b531e | A video explains: "Come è stata costruita la piramide di Cheope?" The picture shows one th
+NAME: hammer
+LOOK: with a copper head
+
+=== Occhio | efa8035c60b86ea5 | What is shown in this image? Answer only with the English name of the thing, one or two wo
+sandy great pyramid
+
+=== Occhio | 8b2d53da169db1fd | Scrivi quattro righe. 1. il nome della cosa piu' grande che si vede, una o due parole 2. S
+1. sandy great pyramid
+2. SI
+3. SI
+4. NO
+
+=== Occhio | 8af1c5af26375add | Oltre a un piramide, sotto o attorno si vede altro: acqua, terreno, un piedistallo, un'omb
+NO
+
+=== Occhio | fd9fdbd0579bf7a4 | Si legge una marca, un logo o una scritta? Rispondi NO, oppure SI e che cosa c'e' scritto.
+NO
+
+=== Occhio | 1f957e821ba71799 | Questa foto mostra un piramide. Trova 4 sue parti che si vedono bene, mai la cosa intera.
+[]
+
+=== Occhio | ea757a6860f93c64 | What is shown in this image? Answer only with the English name of the thing, one or two wo
+gray stone block
+
+=== Occhio | 18bba24c35650fe1 | Scrivi quattro righe. 1. il nome della cosa piu' grande che si vede, una o due parole 2. S
+1. gray stone block
+2. SI
+3. SI
+4. NO
+
+=== Occhio | 8c0216cbdeb0c915 | Oltre a un blocco di pietra, sotto o attorno si vede altro: acqua, terreno, un piedistallo
+NO
+
+=== Occhio | 64d14c4326599429 | Si legge una marca, un logo o una scritta? Rispondi NO, oppure SI e che cosa c'e' scritto.
+NO
+
+=== Occhio | 5d916e348363834f | Questa foto mostra un blocco di pietra. Trova 4 sue parti che si vedono bene, mai la cosa
+[]
+
+=== Occhio | 621312f2503aa9ed | What is shown in this image? Answer only with the English name of the thing, one or two wo
+sled
+
+=== Occhio | 74ea589694ad2836 | Scrivi quattro righe. 1. il nome della cosa piu' grande che si vede, una o due parole 2. S
+1. slitta di legno
+2. SI
+3. SI
+4. NO
+
+=== Occhio | 2ea32b3d609a4010 | Oltre a una slitta di legno, sotto o attorno si vede altro: acqua, terreno, un piedistallo
+NO
+
+=== Occhio | 5e197ce8b31bb3bc | Si legge una marca, un logo o una scritta? Rispondi NO, oppure SI e che cosa c'e' scritto.
+NO
+
+=== Occhio | a8e85f0a576edd32 | Questa foto mostra una slitta di legno. Trova 4 sue parti che si vedono bene, mai la cosa
+[]
+
+=== Occhio | 02b81db4fc42bd00 | What is shown in this image? Answer only with the English name of the thing, one or two wo
+brick ramp
+
+=== Occhio | 17b4d4fec90bf4da | Scrivi quattro righe. 1. il nome della cosa piu' grande che si vede, una o due parole 2. S
+1. rampa di mattoni
+2. SI
+3. SI
+4. NO
+
+=== Occhio | 472e3fafe1ad8a9e | Oltre a una rampa di mattoni, sotto o attorno si vede altro: acqua, terreno, un piedistall
+NO
+
+=== Occhio | 0899ca7b4d7e87ed | Si legge una marca, un logo o una scritta? Rispondi NO, oppure SI e che cosa c'e' scritto.
+NO
+
+=== Occhio | 69a63d1a5fc15e3e | Questa foto mostra una rampa di mattoni. Trova 4 sue parti che si vedono bene, mai la cosa
+[]
+
+=== Occhio | d823626af5feba3b | What is shown in this image? Answer only with the English name of the thing, one or two wo
+white sailboat
+
+=== Occhio | d4e1bb9300934a59 | Scrivi quattro righe. 1. il nome della cosa piu' grande che si vede, una o due parole 2. S
+1. white sailboat
+2. SI
+3. SI
+4. NO
+
+=== Occhio | 6745cd92ac2f7dab | Oltre a una barca a vela, sotto o attorno si vede altro: acqua, terreno, un piedistallo, u
+NO
+
+=== Occhio | aae466afee4149ce | Si legge una marca, un logo o una scritta? Rispondi NO, oppure SI e che cosa c'e' scritto.
+NO
+
+=== Occhio | 0134c3f649c7321f | Questa foto mostra una barca a vela. Trova 4 sue parti che si vedono bene, mai la cosa int
+[]
+
+=== Occhio | 0a2c47c7d792d478 | What is shown in this image? Answer only with the English name of the thing, one or two wo
+copper hammer
+
+=== Occhio | 37e92be64242d7a9 | Scrivi quattro righe. 1. il nome della cosa piu' grande che si vede, una o due parole 2. S
+1. copper hammer
+2. SI
+3. SI
+4. NO
+
+=== Occhio | 02a1f3af99a3cb21 | Oltre a un martello, sotto o attorno si vede altro: acqua, terreno, un piedistallo, un'omb
+NO
+
+=== Occhio | 7893fcacfa5c3b55 | Si legge una marca, un logo o una scritta? Rispondi NO, oppure SI e che cosa c'e' scritto.
+NO
+
+=== Occhio | 14293e68b1e993e3 | Questa foto mostra un martello. Trova 4 sue parti che si vedono bene, mai la cosa intera.
+[]
+
+=== Scenografo | 08e3ff80c4bc6316 | Translate each place from Italian to English as a noun phrase of 2 to 8 words: only the sc
+1. arid desert
+2. open quarry
+3. flowing river

@@ -208,12 +208,14 @@ enum Keychain {
     // il testo scritto dalla persona: la misura vera sta in Agents/Giro/TestoTuo.swift (prove in tools/prove/giro)
     var dalTesto: [(titolo: String, testo: String)] = []
     func misuraTesto(_ t: String) -> CopioneMio.Misura {
+        // il prompt completo: si dicono solo le voci, e non si divide
+        if let c = CopioneScene.leggi(t) { let s = c.testo.split(whereSeparator: \.isWhitespace).count * 2 / 5; return .init(secondi: s, corto: s < 20, lungo: s > 100) }
         let w = t.split(whereSeparator: \.isWhitespace), s = w.count * 2 / 5
         return .init(secondi: s, corto: s < 20, lungo: s > 50, parti: s > 50 ? [w.prefix(w.count / 2).joined(separator: " "), w.dropFirst(w.count / 2).joined(separator: " ")] : [])
     }
     func creaDalTesto(channel c: Channel, testo: String, titolo: String? = nil, conFoto: Bool = false) async -> VideoProject? {
         var p = VideoProject(channelId: c.id, topic: titolo ?? "x"); p.youtubeTitle = titolo ?? "x"; p.giro = true; p.factsChecked = false
-        p.shots = ScriptParser.splitSentences(testo).map { Shot(narration: $0) }
+        p.shots = ScriptParser.splitSentences(CopioneScene.leggi(testo)?.testo ?? testo).map { Shot(narration: $0) }
         dalTesto.append((titolo ?? "", testo)); update(p); return p
     }
     var inRendering: Task<Void, Never>?

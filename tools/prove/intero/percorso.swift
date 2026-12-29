@@ -11,7 +11,7 @@ let A = CommandLine.arguments, inizioProva = Date(), strumenti = URL(fileURLWith
 func dico(_ s: String) { print(String(format: "  %5.1f s  ", Date().timeIntervalSince(inizioProva)) + s) }
 func sha(_ u: URL) -> String? { (try? corri("/usr/bin/sha256sum", [u.path])).flatMap { String(decoding: $0, as: UTF8.self).split(separator: " ").first.map(String.init) } }
 struct Caso: Decodable { var frase: String, argomento: String, durata: [Double], figure: [String], passo: Int, seme: Int? }
-struct Detta: Decodable { var argomento: String, indicazioni: String, figure: [String] }
+struct Detta: Decodable { var argomento: String, indicazioni: String, figure: [String], testo: String? }
 struct DaFare: Codable { var titolo: String, quadri: Int, passo: Int, atti: [LavoroAtti.Atto], prove: [Int] }
 
 if A[1] == "--mac" { try mac(); exit(0) }
@@ -142,6 +142,16 @@ struct PaginaNodo: PaginaScena {
 
 func rotto(_ t: String) -> Never { dico("diario: \(dove.path)/diario.txt"); muori(t) }
 do {
+    func giro(_ c: Catalogo) -> Giro { var g = Giro(catalogo: c, controllo: ControlloScena(catalogo: c), chiedi: chiedi, log: dillo); g.regole = detta.indicazioni; g.vedere = detta.figure; return g }
+    var l: Giro.Lavoro, cat = fisso, g = giro(fisso)
+    if let c = detta.testo.flatMap(CopioneScene.leggi) {
+    // il prompt con le scene (AppStore.creaDalTesto): niente fonti e niente scelta delle immagini, comandano le scene scritte
+    l = try await giro(fisso).daScene(c, id: "intero-" + qui.lastPathComponent, seme: caso.seme ?? 7, figura: figura) { try cartella.salva($0) }; try cartella.salva(l)
+    cat = fisso.con(l.creati); g = giro(cat)
+    l = try await g.conPosti(l, fondali) { try cartella.salva($0) }
+    dico("scene scritte: \(c.frasi.count). Diverso da come e' scritto: " + ((l.regia?.note ?? []).isEmpty ? "niente" : l.regia!.note.joined(separator: "; ")))
+    dico("posti: " + (l.scena?.posti ?? [:]).sorted { $0.key < $1.key }.map { "\($0.key) \($0.value.dice)\($0.value.immagine == nil ? "" : AMB["FONDALI"] == "veri" ? " (disegno vero)" : " (immagine FINTA)")" }.joined(separator: "; "))
+    } else {
     // 1. le fonti
     let scelti: [Giro.Fonte]
     switch try await FontiScelte.cerca(q, rete: rete, web: CandidatiWeb(rete: rete, secondi: 60), dillo: { R.scrivi("[Fonti] " + $0) }, chiedi: chiedi) {
@@ -152,8 +162,7 @@ do {
     dico("fonti: \(scelti.count) paragrafi (\(Set(scelti.map(\.titolo)).sorted().joined(separator: ", ")))")
     guard FontiScelte.adatta(q) else { rotto("l'app manderebbe \"\(q)\" alla strada vecchia") }
     // 2. il soggetto; 3. testo, controlli e immagini: scriviGiro
-    var l = Giro.Lavoro(id: "intero-" + qui.lastPathComponent, seme: caso.seme ?? 7, domanda: q, fonti: scelti), creati: [String: SoggettoCreato] = [:], provato = false
-    func giro(_ c: Catalogo) -> Giro { var g = Giro(catalogo: c, controllo: ControlloScena(catalogo: c), chiedi: chiedi, log: dillo); g.regole = detta.indicazioni; g.vedere = detta.figure; return g }
+    l = Giro.Lavoro(id: "intero-" + qui.lastPathComponent, seme: caso.seme ?? 7, domanda: q, fonti: scelti); var creati: [String: SoggettoCreato] = [:], provato = false
     let via = try await giro(fisso).avvio(q, titoli: scelti.map(\.titolo)), esclusi = via.esclusi
     if via.manca || !via.schema && Creatore.piuCose(q) { creati = try await creaSoggetti([:], fonti: scelti.map(\.testo), esclusi: esclusi); provato = true }
     l.accettati = Set(scelti.map(\.titolo)).sorted()
@@ -161,7 +170,7 @@ do {
     l.schema = via.schema || via.manca && creati.isEmpty ? true : nil; l.esclusi = esclusi.isEmpty ? nil : esclusi
     dico("soggetto: " + (l.schema == true ? "nessuno, si fa lo schema" : creati.isEmpty ? "dal catalogo" : "creato (\(creati.keys.sorted().joined(separator: ", ")))"))
     l = try await giro(fisso.senza(esclusi).con(creati)).scriviComunque(l, crea: provato ? nil : { try await creaSoggetti($0, fonti: scelti.map(\.testo), esclusi: esclusi) }, salvato: { cartella.lavoro }) { try cartella.salva($0) }
-    var cat = fisso.senza(l.esclusi).con(l.creati), g = giro(cat)
+    cat = fisso.senza(l.esclusi).con(l.creati); g = giro(cat)
     if let s = l.scena { l.scena = Compilatore(cat, controllo: g.controllo).diversa(s, da: []).scena; try cartella.salva(l) }
     if !g.frasiDaDisegnare(l).isEmpty { l = try await g.conFigure(l, figura, libreria: nil, riservati: 0); try cartella.salva(l); cat = fisso.senza(l.esclusi).con(l.creati); g = giro(cat) }
     if !(l.senzaImmagine ?? []).isEmpty { l = try await g.conFoto(l) { await foto.crea($0, parti: []) }; try cartella.salva(l); cat = fisso.senza(l.esclusi).con(l.creati); g = giro(cat) }
@@ -170,16 +179,18 @@ do {
     dico("posti: " + (l.scena?.posti ?? [:]).sorted { $0.key < $1.key }.map { "\($0.key) \($0.value.dice)\($0.value.immagine == nil ? "" : AMB["FONDALI"] == "veri" ? " (disegno vero)" : " (immagine FINTA)")" }.joined(separator: "; "))
     guard l.scena?.atti.allSatisfy({ $0.posto != nil }) == true, l.scena?.guastiPosti.isEmpty == true else { rotto("un atto e' rimasto senza posto") }
     if let s = l.scena { await g.ultimaMano(&l); if l.scena != s { try cartella.salva(l) } }
+    }
     guard let s0 = l.scena else { rotto("il giro non ha scritto nessuna scena") }
     dico("scritte \(s0.frasi.count) frasi, \(s0.immagini.count) immagini in \(s0.atti.count) atti; figure disegnate: \(disegnate.n.joined(separator: ", ")); dubbi: \(l.dubbi?.count ?? 0)")
     for f in s0.frasi { R.scrivi("[frase] \(f.id) \(f.testo)" + (l.dubbi?[f.id].map { "  DUBBIO: \($0)" } ?? "")) }
     // 4. la scheda: figure ferme e conti, dalla pagina vera
     let ponte = try Ponte(), apri: @Sendable () async throws -> any PaginaScena = { PaginaNodo(p: ponte, scrivi: R.scrivi) }
-    let O = Officina(cartella: cartella, giro: g, log: dillo), scheda = try await O.scheda(apri)
+    let O = Officina(cartella: cartella, giro: g, log: dillo), scheda = try await O.scheda(apri, ridisegna: !l.scritta)
     let s = scheda.scena
     for m in s.immagini where (legge(cartella.file(m.id + ".jpg").path)?.count ?? 0) < 1500 { rotto("la figura \(m.id) manca o e' vuota") }
     dico("scheda: \(s.immagini.count) figure ferme, difetti: \(scheda.difetti.isEmpty ? "nessuno" : scheda.difetti.map { "\($0.dove) \($0.codice)" }.joined(separator: ", "))")
-    guard scheda.difetti.isEmpty || AMB["FOGLIO"] == "1" else { rotto("nella scheda restano difetti dopo la riparazione") }
+    // una scena scritta non si cambia: se una figura resta piccola l'app lo dice e va avanti (AppStore.preparaScheda, "Da guardare")
+    guard scheda.difetti.isEmpty || AMB["FOGLIO"] == "1" || l.scritta && scheda.difetti.allSatisfy({ $0.codice == "copertura_bassa" }) else { rotto("nella scheda restano difetti dopo la riparazione") }
     // 5. la voce finta: ogni frase dura quanto ci vuole a dirla, con le parole a tempo. Conti come voceGiro. L'audio vero lo suona prova.py su questi istanti
     func voce(_ svelta: Double) -> CartellaGiro.Voce {
         var t = 0.0, F: [CartellaGiro.Voce.Frase] = []
@@ -201,7 +212,7 @@ do {
     guard (caso.durata[0]...caso.durata[1]).contains(D.linea.durata) else { rotto(String(format: "il video dura %.1f secondi, il caso ne vuole fra %.0f e %.0f", D.linea.durata, caso.durata[0], caso.durata[1])) }
     let mancanti = caso.figure.filter { f in !disegnate.n.contains { $0.contains(f) } }
     guard mancanti.isEmpty else { rotto("figure attese e mai disegnate: \(mancanti.joined(separator: ", "))") }
-    guard caso.figure.isEmpty || s.immagini.contains(where: { $0.parte.hasPrefix("creato_") }) else { rotto("le figure disegnate non sono entrate nella scena") }
+    guard caso.figure.isEmpty || s.immagini.contains(where: { i in i.parte.hasPrefix("creato_") || s.soggetti[String(i.parte.prefix { $0 != "." })].map { (l.creati ?? [:])[$0.costruttore] != nil } == true }) else { rotto("le figure disegnate non sono entrate nella scena") }
     dico(String(format: "voce e tempi: %.1f s, %d fotogrammi, %d atti", D.linea.durata, D.linea.fotogrammi, D.linea.atti.count))
     let passo = AMB["LUNGA"] == "1" ? 1 : caso.passo, atti = D.linea.atti.enumerated().map { LavoroAtti.Atto(n: $0, da: $1.da, a: $1.a, passo: passo, id: $1.id) }
     // il telefono: un fotogramma per atto, quello che l'app ridisegna per il confronto
@@ -219,7 +230,7 @@ do {
         _ = try ponte.fai("foto", [meta, dove.appendingPathComponent("frase-\(f.id).png").path])
         _ = try ponte.fai("foto", [meta, dove.appendingPathComponent("frase-\(f.id)-senza.png").path, false])
         let passo = m.parte.hasPrefix(SchemaVideo.nome + ".") ? s.creati?[SoggettoCreato.chiaveSchema]?.schema?.passi.first { SchemaVideo.nome + "." + $0.id == m.parte } : nil
-        let parole = (passo?.nomi ?? []).filter { n in !n.contains(where: \.isNumber) && cat.oggetti?.quale(n, fra: passo!.nomi) == nil }
+        let parole = (passo?.nomi ?? []).filter { n in !n.contains(where: \.isNumber) && cat.oggetti?.quale(n, fra: passo!.nomi) == nil && !l.oggettiFatti.contains { $0.nome == n } }
         foglio.append(["id": f.id, "testo": s.frasi.first { $0.id == f.id }?.testo ?? "", "meta": meta, "immagine": i.id, "parte": m.parte, "evento": m.evento, "copertura": mie[i.id]?["copertura"] ?? 0.0, "grande": mie[i.id]?["copertura_ok"] ?? false, "parole": parole, "difetti": scheda.difetti.filter { d in D.linea.immagini.contains { $0.id == d.dove && $0.frase == f.id } }.map(\.messaggio)])
     }
     try JSONSerialization.data(withJSONObject: foglio, options: [.prettyPrinted, .sortedKeys]).write(to: dove.appendingPathComponent("foglio.json"))

@@ -38,6 +38,8 @@ enum CopioneMio {
 
     static func leggi(_ messaggio: String) -> Richiesta? {
         let m = messaggio.trimmingCharacters(in: .whitespacesAndNewlines)
+        // il prompt completo, con le scene: si tiene intero, le scene le legge chi monta il video
+        if let s = CopioneScene.leggi(m) { return .leggi(testo: m, comando: s.canale.map { "per il canale \"\($0)\"" } ?? "") }
         func dai(_ testo: String, _ testa: String) -> Richiesta? {
             guard let k = comando(testa) else { return nil }
             let x = pulito(testo)
@@ -83,6 +85,7 @@ enum CopioneMio {
     }
     /// Una prima riga "Titolo: ..." e' il titolo e non si legge; se no il titolo e' la prima frase.
     static func titolo(_ testo: String) -> (titolo: String, corpo: String) {
+        if let s = CopioneScene.leggi(testo) { return (corto(s.argomento.isEmpty ? s.frasi.first?.voce ?? "" : s.argomento), testo) }
         let t = pulito(testo), righe = t.components(separatedBy: "\n")
         if righe.count > 1, let m = righe[0].range(of: #"^\s*titolo\s*:\s*"#, options: [.regularExpression, .caseInsensitive]) {
             let x = righe[0][m.upperBound...].trimmingCharacters(in: .whitespaces)

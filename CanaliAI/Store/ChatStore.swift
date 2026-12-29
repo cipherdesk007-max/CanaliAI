@@ -327,6 +327,8 @@ final class ChatStore: ObservableObject {
     func perform(_ a: ChatBrain.Action, store: AppStore, said: String = "") async {
         func channel() -> Channel? {
             if let c = canaleDellaChat(detto: said, store: store) { return c }
+            // "per il canale Aperto a Meta'": l'hai detto tu, qualunque cosa scriva il modello
+            if let c = Self.canaleDetto(said, store.channels) { return c }
             if let name = a.channel?.lowercased(), !name.isEmpty,
                let c = store.channels.first(where: { $0.title.lowercased().contains(name) || name.contains($0.title.lowercased()) }) { return c }
             // il nome del canale scritto nel messaggio ("collega Cucina Lampo")

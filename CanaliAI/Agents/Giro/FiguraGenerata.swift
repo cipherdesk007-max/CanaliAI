@@ -151,6 +151,7 @@ struct FiguraGenerata: Sendable {
     /// Dalla cosa alla descrizione: che cosa si deve capire, quali pezzi, se stanno fuori o dentro. nil = non si capisce che cosa disegnare, o non si disegna.
     func descrivi(_ r: Richiesta, domanda: String) async throws -> Descrizione? {
         guard !Self.vietata(r.cosa) else { return nil }
+        if let s = r.scritta, let d = try await scritta(r, s, domanda: domanda) { return d }
         func chi(_ s: String, _ p: String, _ tetto: Int) async throws -> String { try await chiedi("Scultore", s, p, .init(tetto: tetto, temperatura: 0)) }
         let titolo = await inglese(r.cosa), v = Self.righe(try await chi(Self.system, Self.promptPezzi(r.cosa, domanda: domanda, frasi: r.frasi), 130))
         let n = Self.righe(try await chi(Self.systemInglese, Self.promptNome(r.cosa, domanda: domanda, frasi: r.frasi, titolo: titolo), 50))
@@ -372,7 +373,9 @@ struct FiguraGenerata: Sendable {
     /// Una cosa da disegnare e le frasi che la nominano.
     struct Richiesta: Hashable, Sendable { var cosa: String, frasi: [String] = []
         /// Vedi Materie.trova.
-        var materia: String? = nil }
+        var materia: String? = nil
+        /// Com'e' fatta, se l'ha scritto la persona nel suo prompt (RegiaScritta.swift): comanda lei.
+        var scritta: CopioneScene.Cosa? = nil }
 
     /// Una figura che si riconosce, prima di darle la terza dimensione. `s` = il ritaglio appena fatto; nil = era gia' in casa. `approvata` = sta nella libreria.
     private struct Buona { var d: Descrizione, x: SoggettoCreato, immagine: Data, maschera: Data, s: Scontorno?, approvata = false }
@@ -429,10 +432,13 @@ struct FiguraGenerata: Sendable {
 
     /// cosa -> soggetto pronto. Quelle che mancano non sono venute bene: per loro si va avanti come prima. Tutti i disegni insieme, e poi tutti i 3D: ogni caricamento di un modello costa.
     func crea(_ R: [Richiesta], domanda: String, seme: UInt64) async throws -> [String: SoggettoCreato] {
+        // quella descritta dalla persona si fa com'e' scritta: una simile di un altro video non vale
+        let scritte = Set(R.filter { $0.scritta != nil }.map(\.cosa))
+        func gia(_ d: Descrizione) -> (s: SoggettoCreato, finita: Bool)? { riusa && !scritte.contains(d.cosa) ? tenute?.gia(d) : nil }
         var D: [Descrizione] = [], pronte: [Descrizione] = [], out: [String: SoggettoCreato] = [:], buone: [Buona] = []
         for r in R.prefix(SoggettoCreato.maxFigure) {
             guard let d = try await daSola(r, domanda: domanda) else { await log("\(r.cosa): non la disegno, dalla descrizione non si capisce che cosa fare o e' una persona o un marchio"); continue }
-            guard riusa, let g = tenute?.gia(d) else { D.append(d); continue }
+            guard let g = gia(d) else { D.append(d); continue }
             out[d.id] = Self.nominato(g.s, d); pronte.append(d)
             await log("\(d.cosa): l'avevo gia' \(g.s.via == .macchie ? "in 3D" : "disegnata"), riuso quella")
             if !g.finita, let f = g.s.foto, let i = LatiImmagine.byte(f.immagine), let m = LatiImmagine.byte(f.maschera) { buone.append(.init(d: d, x: g.s, immagine: i, maschera: m, s: nil)) }
@@ -443,7 +449,7 @@ struct FiguraGenerata: Sendable {
         for x in await guardaPrima(D, frasi: Dictionary(R.map { ($0.cosa, $0.frasi) }) { a, _ in a }) {
             if let f = x.foto { foto0[x.d.id] = f }
             // con la vista nuova potrei averla gia'
-            if x.d.vista != .fuori, let v = viste0[x.d.id]?.vista, v != x.d.vista, riusa, let g = tenute?.gia(x.d) {
+            if x.d.vista != .fuori, let v = viste0[x.d.id]?.vista, v != x.d.vista, let g = gia(x.d) {
                 out[x.d.id] = Self.nominato(g.s, x.d); pronte.append(x.d)
                 await log("\(x.d.cosa): l'avevo gia' disegnata \(x.d.dentro ? "aperta" : "da dietro"), riuso quella")
                 if !g.finita, let f = g.s.foto, let i = LatiImmagine.byte(f.immagine), let m = LatiImmagine.byte(f.maschera) { buone.append(.init(d: x.d, x: g.s, immagine: i, maschera: m, s: nil)) }
@@ -456,7 +462,7 @@ struct FiguraGenerata: Sendable {
             disegni.removeAll { $0.cosa == d.cosa }; buone.removeAll { $0.d.cosa == d.cosa }; out[d.id] = nil
             var due: [Descrizione] = []
             for x in [fuori, dentro] {
-                guard riusa, let g = tenute?.gia(x) else { due.append(x); continue }
+                guard let g = gia(x) else { due.append(x); continue }
                 out[x.id] = Self.nominato(g.s, x)
                 await log("\(x.cosa): \(x.vista.dice) l'avevo gia', riuso quella")
                 if !g.finita, let f = g.s.foto, let i = LatiImmagine.byte(f.immagine), let m = LatiImmagine.byte(f.maschera) { buone.append(.init(d: x, x: Self.nominato(g.s, x), immagine: i, maschera: m, s: nil)) }

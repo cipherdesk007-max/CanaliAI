@@ -57,11 +57,30 @@ extension ChatStore {
 
     private func leggiTesto(_ x: String, _ comando: String, store: AppStore) async {
         if vietato(x) { return }
-        let m = store.misuraTesto(x), a = ChatBrain.Action(name: CopioneMio.azione, topic: CopioneMio.titolo(x).titolo, value: x)
-        guard let no = CopioneMio.avviso(m) else { await perform(a, store: store, said: comando); return }
+        let m = store.misuraTesto(x), scene = CopioneScene.leggi(x), suo = scene?.canale.flatMap { Self.canaleScritto($0, store.channels) }
+        let a = ChatBrain.Action(name: CopioneMio.azione, channel: suo?.title, topic: CopioneMio.titolo(x).titolo, value: x)
+        guard let no = CopioneMio.avviso(m) else {
+            if let s = scene {
+                post("Ho letto il tuo prompt: \(s.frasi.count) frasi con le loro scene." + (CopioneScene.dice(s.manca).map { " Che cosa manca:\n\($0)" } ?? ""))
+                if let n = s.canale, suo == nil { post("Non hai un canale che si chiama \"\(n)\": lo faccio per \(canaleDellaChat(detto: "", store: store)?.title ?? store.channels.first { $0.contentMix != .shorts }?.title ?? store.channels.first?.title ?? "un canale nuovo").") }
+            }
+            await perform(a, store: store, said: suo.map { "per il canale \"\($0.title)\"" } ?? (scene == nil ? comando : "")); return
+        }
         guard m.parti.count > 1 else { post(no); return }
         var b = a; b.field = Self.confermata
         chiedi(no + "\nLi faccio, uno dopo l'altro? Scrivi \"si'\".", .crea(b, detto: comando))
+    }
+
+    /// "... per il canale Aperto a Meta'": quello nominato dopo la parola canale. Vince il nome piu' lungo.
+    static func canaleDetto(_ s: String, _ C: [Channel]) -> Channel? {
+        let t = " " + ScriptParser.words(s).joined(separator: " ") + " "
+        return C.filter { c in let n = ScriptParser.words(c.title).joined(separator: " "); return !n.isEmpty && t.contains(" canale \(n) ") }.max { $0.title.count < $1.title.count }
+    }
+    /// "Aperto a Metà", "aperto a meta'": lo stesso canale.
+    static func canaleScritto(_ n: String, _ C: [Channel]) -> Channel? {
+        func p(_ s: String) -> String { ScriptParser.words(ScriptParser.fold(s.replacingOccurrences(of: "\u{2019}", with: "'"))).joined(separator: " ") }
+        let k = p(n)
+        return k.isEmpty ? nil : C.first { p($0.title) == k } ?? C.first { !p($0.title).isEmpty && (" " + k + " ").contains(" " + p($0.title) + " ") }
     }
 
     /// `value` e' il testo. Se e' troppo lungo hai gia' detto si' a dividerlo.
