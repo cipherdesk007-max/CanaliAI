@@ -9,4 +9,4 @@ t = open(A + "Agents/Giro/FiguraGenerata.swift").read()
 def pezzo(da, a): i = t.index(da); return t[i:t.index(a, i)]
 open(D + "Testo.swift", "w").write("import Foundation\nenum FiguraGenerata {\n" + pezzo("    static let lato =", "    // MARK: che cosa") + pezzo("    static let stile =", "    /// `grigio`")
     + pezzo("    enum Difetto:", "    /// La descrizione per il secondo") + "}\n")
-for f in ["Finti.swift", "Fondale.swift", "principale.swift"]: shutil.copy(f, D + ("main.swift" if f == "principale.swift" else f))
+for f in ["Finti.swift", "principale.swift"]: shutil.copy(f, D + ("main.swift" if f == "principale.swift" else f))
