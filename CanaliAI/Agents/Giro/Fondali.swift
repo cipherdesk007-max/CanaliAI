@@ -317,12 +317,37 @@ extension Giro {
             // "terra | acqua | frozen lake": un suolo che all'aperto non c'e' farebbe disegnare un prato. Lo dice il nome del posto
             if tipo == .terra, materia == nil || materia == .acqua || materia == .nessuna, straniero { materia = suolo(primo) ?? materia }
             let grezzo = straniero ? parole(primo, 7) : "", en = tipo == .dentro ? grezzo : senza(grezzo, cosa), base = Posto.nomeInglese(tipo, Posto.materia(tipo, materia))
-            let vale = en.split(separator: " ").count >= 2 && !FiguraGenerata.vietata(en) && !inventato(en) && en != esempio
-            scelti.append(Posto(tipo, ora ?? .giorno, materia, dice: testi.count > 1 ? senzaCon(italiano(testi[1]), en, grezzo) : !straniero ? italiano(primo) : "", inglese: vale ? en : base))
+            // il tipo dice mare e il nome dice spiaggia: chi disegna leggerebbe la spiaggia. Il tipo e' una parola sola fra sette ed e' la scelta; il nome che lo contraddice va via, in tutte e due le lingue
+            let contrario = contraddice(grezzo, tipo)
+            let vale = !contrario && en.split(separator: " ").count >= 2 && !FiguraGenerata.vietata(en) && !inventato(en) && en != esempio
+            scelti.append(Posto(tipo, ora ?? .giorno, materia, dice: contrario ? "" : testi.count > 1 ? senzaCon(italiano(testi[1]), en, grezzo) : !straniero ? italiano(primo) : "", inglese: vale ? en : base))
         }
         // chi non dice dove sta va dal vicino, se quello l'ha scelto il modello; se no nel posto del video
         let voluti = scelti.indices.map { i in scelti[i] ?? (scritti > 0 ? scelti[..<i].last { $0 != nil } ?? scelti[i...].first { $0 != nil } : nil).flatMap { $0 } ?? tutto ?? Posto(.stanza) }
-        return (raccogli(voluti, s.atti.map(\.id)), cosa, scritti)
+        return (raccogli(immersi(voluti, s.atti.map { $0.frasi.map(\.testo).joined(separator: ". ") }), s.atti.map(\.id)), cosa, scritti)
+    }
+    /// Di che posto parla un nome inglese: la parola principale, l'ultima prima di "with", "near"... "Sandy beach with clear water" e' una spiaggia.
+    static func contraddice(_ en: String, _ t: Posto.Tipo) -> Bool {
+        let capo = en.replacingOccurrences(of: #" (?:with|near|by|at|under|in|on|of|and|from|seen|during|beside|behind|along)\b.*$"#, with: "", options: .regularExpression)
+        func c(_ s: String, _ re: String) -> Bool { s.range(of: "\\b(?:" + re + ")", options: .regularExpression) != nil }
+        let riva = c(capo, #"(?:beach|shore|shoreline|seashore|coast|coastline|desert|dunes?|forest|meadow|field|quarry|road|street|city|village|hills?|mountains?|valley|canyon|garden|island)$"#), mare = c(capo, #"(?:sea|ocean|seabed|seafloor|reef)$"#)
+        switch t {
+        case .acqua: return riva || c(capo, "(?:seabed|seafloor)$") || c(en, "underwater")
+        case .sottacqua: return c(capo, "(?:beach|shore|shoreline|coast|coastline|desert|meadow|road|street|city|village|quarry)$") && !c(en, "underwater|submerged|undersea|sunken")
+        case .terra: return mare && !c(en, "frozen|dry|ice|icy")
+        case .stanza: return riva || mare
+        case .cielo, .spazio, .dentro: return false
+        }
+    }
+    /// Chi e' sott'acqua ci resta finche' la voce non dice che si torna su, o non parla di quello che sta in superficie: se no la cosa salta fuori dal mare e poi ci ritorna senza che nessuno l'abbia detto.
+    static func immersi(_ P: [Posto], _ testi: [String]) -> [Posto] {
+        var P = P
+        for i in P.indices.dropFirst() where P[i].tipo == .acqua && P[i - 1].tipo == .sottacqua {
+            let t = ScriptParser.fold(testi[i]).replacingOccurrences(of: #"(?:sotto|dentro) (?:la |le |il )?\w+"#, with: " ", options: .regularExpression)
+            let su = t.range(of: #"\b(?:ri?emer\w+|emer[gs]\w+|superfici\w*|a galla|galleggi\w+|risal\w+|torna(?:no)? su|sale|salgono|cielo|sole|vento|venti|onda|onde|riva|rive|spiagg\w+|cost[ae]|port[oi]|isol[ae]|nav[ei]|barc(?:a|he)|vel[ae]|mare[ae]|pioggi\w+|nuvol[ae]|gabbian[oi]|evapor\w+)\b"#, options: .regularExpression) != nil
+            if !su { P[i] = P[i - 1] }
+        }
+        return P
     }
     /// Il suolo che un nome inglese dice da solo.
     static func suolo(_ en: String) -> Posto.Materia? {

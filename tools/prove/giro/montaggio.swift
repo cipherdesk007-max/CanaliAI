@@ -5,7 +5,7 @@ func provaMontaggio() async {
     // 1. gli attrezzi
     let ferri: [(String, [String])] = [
         ("Poi tagliano la pietra nella cava con scalpelli di rame e martelli.", ["scalpelli", "martelli"]), ("Il falegname taglia il legno con una sega.", ["sega"]), ("Gli astronomi osservano la Luna con un telescopio.", ["telescopio"]),
-        ("Usano martelli e chiodi per montare il tetto.", ["martelli", "chiodi"]), ("Il cuoco taglia il pane con un coltello, un tagliere e un guanto.", ["coltello", "tagliere", "guanto"]),
+        ("Usano martelli e chiodi per montare il tetto.", ["martelli", "chiodi"]), ("Il cuoco taglia il pane con un coltello, un tagliere e un guanto.", ["coltello"]),
         ("Gli operai scavano la terra con le pale e i bambini guardano.", ["pale"]), ("Lavorano la pasta con le mani.", []), ("Tagliano la pietra con precisione.", []), ("Non tagliano la pietra con la sega.", []), ("Il granito arriva da lontano, con le barche lungo il Nilo.", []),
         ("Alla fine i gradoni vengono coperti con lastre di calcare bianco e liscio.", []), ("La casa con il tetto rosso è vecchia.", []), ("Per salire si usano delle rampe di terra e mattoni.", []), ("Con che cosa tagliano la pietra?", []),
     ]
@@ -13,6 +13,17 @@ func provaMontaggio() async {
     func insieme(_ f: String, _ cose: [String]) -> String { Giro.insieme(f) { n, _ in cose.first { Catalogo.nomina(ScriptParser.fold($0), ScriptParser.fold(n.testa)) } }.map { "\($0.passo.esito?.rawValue ?? "-") \($0.passo.a ?? "-") \(($0.passo.voci ?? []).joined(separator: "+"))" } ?? "niente" }
     ok("attrezzi: si vedono con quello che si lavora", insieme(ferri[0].0, ["pietra", "scalpelli", "martelli"]) == "attrezzi pietra scalpelli di rame+martelli", insieme(ferri[0].0, ["pietra", "scalpelli", "martelli"]))
     ok("attrezzi: se un disegno non viene restano gli altri", insieme(ferri[0].0, ["pietra", "martelli"]) == "attrezzi pietra martelli" && insieme(ferri[0].0, ["scalpelli", "martelli"]) == "attrezzi - scalpelli di rame+martelli" && insieme(ferri[0].0, ["martelli"]) == "niente", insieme(ferri[0].0, ["pietra", "martelli"]))
+
+    // un attrezzo e' un attrezzo: parti del corpo, emozioni, luoghi, mezzi e ingredienti di un altro fatto no
+    for f in ["Il castoro taglia gli alberi con i denti.", "Le formiche tagliano le foglie con le mandibole.", "Il ragno monta la tela con otto zampe.", "Il picchio batte il tronco con il becco.", "Lo squalo strappa la carne con i denti.", "Gli astronauti osservano la Terra con stupore.", "Il leone guarda la preda con fame.", "Il cervello usa il sonno per pulire i ricordi.", "I pescatori raccolgono le ostriche con la barca.", "Il robot misura il terreno con le ruote e i sensori.", "La fabbrica monta le auto con i robot."] { let r = Giro.attrezzi(f).map(\.testo); ok("attrezzi, nessuno: \(f)", r.isEmpty, "\(r)") }
+    // sotto sta quello che si lavora, mai chi lavora
+    let sotto: [(String, [String], String)] = [
+        ("Il cuoco batte le uova con la frusta, poi aggiunge lo zucchero e la farina.", ["cuoco", "uova", "frusta", "zucchero", "farina"], "attrezzi uova frusta"), ("Il fabbro batte con il martello il ferro.", ["fabbro", "ferro", "martello"], "attrezzi ferro martello"),
+        ("Le assi vengono tagliate con la sega.", ["assi", "sega"], "attrezzi assi sega"), ("Il legno si taglia con la sega.", ["legno", "sega"], "attrezzi legno sega"), ("Il falegname usa una lima per lisciare il legno.", ["falegname", "legno", "lima"], "attrezzi legno lima"),
+        ("Il falegname usa la pialla per levigare il tavolo.", ["falegname", "tavolo", "pialla"], "attrezzi tavolo pialla"), ("Il geologo spacca il sasso con il martello.", ["geologo", "martello"], "niente"), ("In fabbrica gli operai tagliano dei tubi con il seghetto.", ["fabbrica", "operai", "tubi", "seghetto"], "attrezzi tubi seghetto"),
+        ("Gli astronomi osservano la Luna con un telescopio.", ["luna", "telescopio"], "- - Luna+telescopio"), ("Il castoro taglia gli alberi con i denti.", ["castoro", "alberi", "denti"], "- - castoro+alberi+denti"),
+    ]
+    for (f, c, g) in sotto { let r = insieme(f, c); ok("attrezzi, sopra che cosa: \(f)", r == g, r) }
 
     if let (g, l) = scenaRegista("attrezzi", [("blocchi di pietra", []), ("martelli", [])], ["Come si taglia la pietra?|blocchi_di_pietra.insieme avvicina medio pietra", "Poi tagliano la pietra nella cava con scalpelli di rame e martelli.|blocchi_di_pietra.insieme sorvola medio pietra", "Alla fine il blocco è pronto.|blocchi_di_pietra.insieme avvicina intero blocco"]) {
         let x = await g.insiemi(l, []), v = x.creati?[SoggettoCreato.chiaveSchema]?.schema, p = v?.passi.first, corpi = Set((v?.oggetti ?? []).filter { $0.foto != nil }.map(\.nome))
@@ -24,6 +35,16 @@ func provaMontaggio() async {
     for (c, m) in [("blocchi", "natural limestone"), ("slitte", "wood"), ("scalpelli", "copper"), ("martelli", "natural stone"), ("rampe", "packed earth and brick"), ("barche", "-")] { let r = Materie.trova(c, frasi: cava, fonti: fonti) ?? "-"; ok("materiale: \(c)", r == m, r) }
     let altri: [(String, String, String?)] = [("aereo", "L'aereo è fatto di alluminio.", "aluminium"), ("tubo", "Il gas gira in un tubo di rame.", "copper"), ("statua", "Una statua di marmo pesa molto.", "polished marble"), ("blocchi", "I blocchi di pietra sono pesanti.", "natural stone"), ("ape", "L'ape vola sul fiore.", nil), ("telefono", "Il telefono di Marco suona.", nil)]
     for (c, f, m) in altri { let r = Materie.trova(c, frasi: [f]); ok("materiale: \(f)", r == m, r ?? "-") }
+    // "di" non vuol sempre dire "fatto di": chi lo produce, chi lo contiene, chi e' di quel tipo
+    let didentro: [(String, String, String?)] = [
+        ("atomo", "L'atomo di ferro ha 26 protoni.", nil), ("fabbrica", "La fabbrica di carta usa molta acqua.", nil), ("miniera", "In questa miniera d'oro lavorano in cento.", nil), ("campo", "Il campo di cotone è bianco.", nil), ("albero", "L'albero di gomma produce il lattice.", nil),
+        ("sacco", "Un sacco di cemento pesa 25 chili.", nil), ("cotonificio", "Il cotonificio di cotone egiziano è chiuso.", nil), ("fabbrica", "La fabbrica è fatta di mattoni.", "brick"), ("sacco", "Il sacco di carta si rompe.", "paper"), ("tazza", "Una tazza di ceramica resta calda.", "ceramic"), ("cucchiaio", "Un cucchiaio di legno non graffia.", "wood"), ("ponte", "Il ponte d'acciaio si allunga.", "steel"), ("sedia", "La sedia non è di legno.", nil),
+    ]
+    for (c, f, m) in didentro { let r = Materie.trova(c, frasi: [f]); ok("materiale, che cosa vuol dire di: \(f)", r == m, r ?? "-") }
+    ok("materiale: il nome della cosa segue la stessa regola", Materie.trova("fabbrica di carta", frasi: []) == nil && Materie.trova("aereo di carta", frasi: []) == "paper")
+    let navi = ["Come galleggia una nave?", "La nave sposta molta acqua."]
+    for (che, F) in [("alcune", ["Le prime navi di legno erano piccole. Le navi di oggi sono di acciaio."]), ("altri tempi", ["Le navi di legno solcavano gli oceani."]), ("non d'accordo", ["Le navi di legno costano poco.", "Le navi di acciaio pesano molto."])] { let r = Materie.trova("nave", frasi: navi, fonti: F); ok("materiale: le fonti parlano di \(che), non si decide", r == nil, r ?? "-") }
+    ok("materiale: una fonte che parla della cosa e basta vale", Materie.trova("nave", frasi: navi, fonti: ["Le navi di acciaio pesano molto."]) == "steel" && Materie.trova("nave", frasi: ["Le prime navi di legno erano piccole."]) == "wood")
     typealias F = FiguraGenerata
     let b = F.Descrizione(cosa: "blocchi", inglese: "stone block", materia: "natural limestone"), t = F.testo(b)
     ok("materiale: arriva a chi disegna, una volta sola, e resta quando si rifa'", t.contains("Made of natural limestone.") && t.components(separatedBy: "limestone").count == 2 && F.corretta(b, .altro("cement")).contains("limestone") && !F.testo(.init(cosa: "x", inglese: "x thing")).contains("Made of"), t)
@@ -36,6 +57,12 @@ func provaMontaggio() async {
 
     let singolari = [("hammers", "hammer"), ("stone blocks", "stone block"), ("knives", "knife"), ("leaves", "leaf"), ("batteries", "battery"), ("brushes", "brush"), ("scissors", "scissors"), ("glass", "glass"), ("compass", "compass"), ("bus", "bus"), ("sled", "sled"), ("eyes", "eye"), ("shoes", "shoe")]
     ok("una cosa sola: chi disegna legge il singolare", singolari.allSatisfy { F.una($0.0) == $0.1 }, "\(singolari.map { F.una($0.0) })")
+
+    let restano = ["mars", "venus", "canvas", "sunglasses", "lens", "gas", "atlas", "iris", "headphones", "stairs", "cactus"]
+    ok("una cosa sola: chi finisce in s ed e' gia' una resta", restano.allSatisfy { F.una($0) == $0 }, "\(restano.map { F.una($0) })")
+    let strani = [("hives", "hive"), ("beehives", "beehive"), ("olives", "olive"), ("gloves", "glove"), ("valves", "valve"), ("caves", "cave"), ("wolves", "wolf"), ("shelves", "shelf"), ("bookshelves", "bookshelf"), ("loaves", "loaf"), ("penknives", "penknife"), ("tomatoes", "tomato"), ("potatoes", "potato"), ("volcanoes", "volcano"), ("horseshoes", "horseshoe"), ("canoes", "canoe"), ("movies", "movie"), ("cookies", "cookie"), ("butterflies", "butterfly"), ("berries", "berry"), ("pies", "pie"), ("buses", "bus"), ("lenses", "lens"), ("viruses", "virus"), ("houses", "house"), ("horses", "horse"), ("boxes", "box"), ("axes", "axe"), ("beaches", "beach"), ("teeth", "tooth"), ("mice", "mouse"), ("red blood cells", "red blood cell"), ("pine trees", "pine tree"), ("bees", "bee"), ("bananas", "banana"), ("waves", "wave"), ("leaves", "leaf")]
+    ok("una cosa sola: nessuna parola storpiata", strani.allSatisfy { F.una($0.0) == $0.1 }, "\(strani.filter { F.una($0.0) != $0.1 }.map { "\($0.0) -> \(F.una($0.0))" })")
+    ok("una cosa sola: se in italiano e' una, l'inglese non si tocca", F.una("xylos cars", cosa: "la tela") == "xylos cars" && F.una("eggs", cosa: "uova") == "egg" && F.una("hammers", cosa: "martelli") == "hammer" && F.una("cars", cosa: "auto") == "car")
 
     let suoli: [(String, Posto.Materia?)] = [("frozen lake surface at sunrise", .neve), ("limestone quarry with large blocks", .roccia), ("sandy riverbank", .sabbia), ("busy city street", .asfalto), ("wide green meadow", .erba), ("open place", nil)]
     ok("posti: il suolo lo dice il nome, un lago ghiacciato non diventa un prato", suoli.allSatisfy { Giro.suolo($0.0) == $0.1 }, "\(suoli.map { Giro.suolo($0.0)?.rawValue ?? "-" })")

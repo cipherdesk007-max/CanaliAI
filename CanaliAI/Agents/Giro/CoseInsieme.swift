@@ -27,8 +27,11 @@ extension Giro {
         return nil
     }
 
-    private static let lavora = #"^(?:tagli|ritagli|intagli|scav|spian|lavor|scolp|modell|incid|incis|spacc|spezz|batt|colpi|martell|cuc[ei]|cuci|avvit|svit|smont|mont(?:a|ano|ando|are)$|misur|pul[ie]|raschi|levig|lim(?:a|ano|ando|are)$|seg(?:a|ano|ando|are)$|foran|fora$|buc[aoh]|estra[eg]|racco[lg]|disegn|dipin|osserv|guard|strapp|macin|pest|rifini)\w*$"#
-    private static let astratti = #"^(?:man[oi]|forz[ae]|cur[ae]|attenzion[ei]|precision[ei]|pazienza|fatica|tecnic(?:a|he)|metod[oi]|aiut[oi]|facilita|successo|calma|occhi[oi]?|person[ae]|operai\w*|uomini|donne|bambini|amic[ihe]+)$"#
+    private static let lavora = #"^(?:tagli|ritagli|intagli|scav|spian|lavor|scolp|modell|incid|incis|spacc|spezz|batt|colpi|martell|cuc[ei]|cuci|avvit|svit|smont|mont(?:a|ano|ando|are)$|misur|pul[ie]|raschi|levig|lim(?:a|ano|ando|are)$|seg(?:a|ano|ando|are)$|foran|fora$|buc[aoh]|estra[eg]|racco[lg]|disegn|dipin|osserv|guard|strapp|macin|pest|rifini)\w*$|^lisci(?:are|ano|at[oaie]|ando)$"#
+    /// Gli attrezzi si riconoscono perche' lo sono, di qualunque mestiere. Il resto di una frase con "con" (denti, stupore, barca, zucchero) no: quella frase tiene la sua figura.
+    private static let arnesi = #"^(?:martell\w+|mazz[ae]|mazzuol\w+|scalpell[oi]|bulin[oi]|punteruol[oi]|scur[ei]|asc[ei]a?|accett[ae]|picconi?|picconcin[oi]|pal[ae]|palett[ae]|badil[ei]|vang[ae]|zapp[ae]|rastrell[oi]|falc[ei]|falcett[oi]|forcon[ei]|cesoi[ae]|machete|seg(?:a|he)|segh?ett[oi]|motosegh?[ae]?|lim[ae]|rasp[ae]|piall[ae]|trapan[oi]|trivell[ae]|cacciavit[ei]|avvitator[ei]|chiav[ei]|tenagli[ae]|pinz[ae]|pinzett[ae]|morsett[oi]|mors[ae]|chiod[oi]|vit[ei]|lev[ae]|piccozz[ae]|cazzuol[ae]|spatol[ae]|livell[ae]|righell[oi]|metro|calibr[oi]|compass[oi]|goniometr[oi]|pennell\w+|rull[oi]|matit[ae]|penn[ae]|gessett[oi]|spazzol\w+|scop[ae]|raschiett[oi]|ag(?:o|hi)|forbic[ei]|taglierin[oi]|rasoi[oi]?|coltell\w+|mannai[ae]|frust[ae]|mestol[oi]|cucchiai[oi]?|cucchiain[oi]|forchett[ae]|mattarell[oi]|grattugi[ae]|pestell[oi]|setacc[io]+|colin[oi]|bistur[io]|siring(?:a|he)|fiocin[ae]|arpion[ei]|uncin[oi]|ruspa|ruspe|escavator[ei])$"#
+    /// Attrezzi che non toccano la cosa: la si guarda da lontano. Si disegnano, ma non si posano sopra la Luna.
+    private static let lenti = #"^(?:telescopi[o]?|microscopi[o]?|binocol[oi]|cannocchial[ei]|lent[ei]|radar|sonar|telecamer[ae])$"#
     /// Gli attrezzi con cui la frase dice che si lavora: "tagliano la pietra con scalpelli di rame e martelli" -> scalpelli, martelli; "usano una lima per lisciare il legno" -> lima. Vuoto = non ne nomina.
     static func attrezzi(_ frase: String) -> [LettoreSchema.Nome] {
         let L = LettoreSchema(frase), f = L.f
@@ -40,9 +43,9 @@ extension Giro {
         let N = (cose(L) + nudi).sorted { $0.h < $1.h }
         guard !frase.hasSuffix("?"), !f.contains("non"), !f.contains("senza") else { return [] }
         func e(_ i: Int, _ re: String) -> Bool { f.indices.contains(i) && f[i].range(of: re, options: .regularExpression) != nil }
-        func buono(_ n: LettoreSchema.Nome) -> Bool { !senzaForma(n.testa) && !e(n.h, astratti) }
+        func buono(_ n: LettoreSchema.Nome) -> Bool { e(n.h, arnesi) || e(n.h, lenti) }
         var primo: Int?
-        if let v = f.indices.first(where: { i in e(i, lavora) && !N.contains { $0.h == i } }) { primo = N.firstIndex { $0.h > v && ["con", "col", "coi"].contains($0.prep) } }
+        if let v = f.indices.first(where: { i in e(i, lavora) && !N.contains { $0.h == i } }) { primo = N.firstIndex { $0.h > v && ["con", "col", "coi"].contains($0.prep) && buono($0) } }
         if primo == nil, let u = f.indices.first(where: { e($0, "^us(?:a|ano|ando|ava|avano|arono|are)$") }), f.indices.contains(where: { $0 > u + 1 && f[$0 - 1] == "per" && e($0, lavora) }) { primo = N.firstIndex { $0.h > u && $0.prep.isEmpty } }
         guard let k = primo, buono(N[k]) else { return [] }
         var out = [N[k]]
@@ -58,15 +61,30 @@ extension Giro {
         return out
     }
 
+    /// Quello che si lavora, letto dalla grammatica: "il fabbro batte il ferro con il martello" -> il ferro, non il fabbro. Conta il complemento oggetto; in "la pietra viene tagliata" e "si taglia la pietra", il soggetto. nil = la frase non lo dice.
+    static func lavorata(_ L: LettoreSchema, _ ferro: LettoreSchema.Nome) -> LettoreSchema.Nome? {
+        let f = L.f, N = cose(L).filter { n in n.h != ferro.h && (n.prep.isEmpty || ["del", "dei", "degli", "della", "delle"].contains(f[n.da]) && n.da > 0 && f[n.da - 1].range(of: lavora, options: .regularExpression) != nil) }
+        func e(_ i: Int, _ re: String) -> Bool { f.indices.contains(i) && f[i].range(of: re, options: .regularExpression) != nil }
+        let usa = f.indices.last { $0 < ferro.h && e($0, "^us(?:a|ano|ando|ava|avano|arono|are)$") }, V = f.indices.filter { i in e(i, lavora) && !L.nomi.contains { $0.h == i } }
+        guard let v = usa.flatMap({ u in V.first { $0 > ferro.h && $0 > u } }) ?? V.last(where: { $0 < ferro.h }) else { return nil }
+        let ausiliare = (max(0, v - 2)..<v).contains { e($0, "^(?:e|sono|era|erano|fu|furono|viene|vengono|veniva|venivano|venne|vennero|stat[oaie])$") }
+        // fra il verbo e la cosa non ci deve essere una virgola: li' comincia un altro fatto
+        func vicino(_ i: Int, _ j: Int) -> Bool { i >= j || !L.grezze[i..<j].contains { ",;:".contains($0.last ?? " ") } }
+        if e(v, "[ts][oaie]$") && ausiliare { return N.last { $0.h < v } }
+        // l'oggetto sta dopo il verbo; con l'attrezzo in mezzo ("batte con il martello il ferro") gli sta attaccato
+        if let n = N.first(where: { $0.h > v && ($0.h < ferro.h || usa != nil || $0.da == ferro.a + 1) && vicino(v, $0.da) }) { return n }
+        return v > 0 && f[v - 1] == "si" ? N.last { $0.h < v } : nil
+    }
+
     /// Il passo che mette insieme le cose di una frase. `corpo`: la parola -> chi le da' un corpo (due parole con lo stesso corpo sono la stessa cosa). nil = meno di due cose.
     static func insieme(_ frase: String, manda: LettoreSchema.Nome? = nil, riceve: LettoreSchema.Nome? = nil, corpo: (LettoreSchema.Nome, [String]) -> String?) -> LettoreSchema.Proposta? {
         let L = LettoreSchema(frase), f = L.f, tutti = cose(L)
         var visti = Set<String>(), N: [LettoreSchema.Nome] = []
         for n in tutti where N.count < 3 && n.testo.count <= SchemaVideo.lettere { if let c = corpo(n, tutti.map(\.testo)), visti.insert(c).inserted { N.append(n) } }
         // gli attrezzi si vedono insieme a quello che si lavora, non al posto suo. Uno solo e niente da lavorare: basta la sua figura
-        let ferri = attrezzi(frase).filter { n in corpo(n, tutti.map(\.testo)) != nil && n.testo.count <= SchemaVideo.lettere }
+        let ferri = attrezzi(frase).filter { n in n.testa.range(of: lenti, options: .regularExpression) == nil && corpo(n, tutti.map(\.testo)) != nil && n.testo.count <= SchemaVideo.lettere }
         if let primo = ferri.first {
-            let suoi = Set(ferri.compactMap { corpo($0, []) }), sotto = tutti.first { n in n.h < primo.h && n.testo.count <= SchemaVideo.lettere && corpo(n, tutti.map(\.testo)).map { !suoi.contains($0) } == true }
+            let suoi = Set(ferri.compactMap { corpo($0, []) }), sotto = Self.lavorata(L, primo).flatMap { n in n.testo.count <= SchemaVideo.lettere && corpo(n, tutti.map(\.testo)).map { !suoi.contains($0) } == true ? n : nil }
             let p = SchemaVideo.Passo(id: "p1", azione: .fa, a: sotto?.testo, voci: ferri.map(\.testo), esito: .attrezzi)
             return SchemaVideo.completo(p) ? .init(passo: p, parola: L.grezze[primo.h].trimmingCharacters(in: CharacterSet(charactersIn: ".,:;?!\"«»()")), punti: 9, dove: primo.h) : nil
         }

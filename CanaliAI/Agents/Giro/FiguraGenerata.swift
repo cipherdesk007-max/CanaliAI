@@ -150,7 +150,7 @@ struct FiguraGenerata: Sendable {
         func chi(_ s: String, _ p: String, _ tetto: Int) async throws -> String { try await chiedi("Scultore", s, p, .init(tetto: tetto, temperatura: 0)) }
         let titolo = await inglese(r.cosa), v = Self.righe(try await chi(Self.system, Self.promptPezzi(r.cosa, domanda: domanda, frasi: r.frasi), 130))
         let n = Self.righe(try await chi(Self.systemInglese, Self.promptNome(r.cosa, domanda: domanda, frasi: r.frasi, titolo: titolo), 50))
-        let nome = Self.una((n["name"] ?? titolo ?? "").trimmingCharacters(in: CharacterSet(charactersIn: " .\"'")).lowercased())
+        let nome = Self.una((n["name"] ?? titolo ?? "").trimmingCharacters(in: CharacterSet(charactersIn: " .\"'")).lowercased(), cosa: r.cosa)
         // "martelli di rame", "martelli da cava" non sono pezzi di un martello: sono altri martelli
         var P = Self.pezzi(v, nome: nome).filter { p in let q = Self.una(p.inglese.lowercased()); return q == nome || !q.hasSuffix(" " + nome) }
         if !P.isEmpty { P = Self.colPosto(P, try await chi(Self.systemInglese, Self.promptPosti(nome, domanda: domanda, pezzi: P.map(\.inglese)), 130)) }
@@ -164,10 +164,21 @@ struct FiguraGenerata: Sendable {
         if let m = r.materia, !m.split(separator: " ").contains(where: { nome.contains($0) }) { d?.materia = m }
         return d
     }
-    /// Se ne disegna una: "hammers" -> "hammer". Le cose che in inglese si dicono solo al plurale restano.
-    static func una(_ nome: String) -> String {
-        guard nome.range(of: #"(?:ss|us|is|os|ics)$|\b(?:scissors|pliers|glasses|goggles|binoculars|trousers|pants|jeans|shorts|tongs|tweezers|headphones|clothes|stairs|lens|gas|bellows|gallows|series|species)$"#, options: .regularExpression) == nil else { return nome }
-        for (re, con) in [("ives$", "ife"), ("(?<=l)eaves$", "eaf"), ("(?<=[^aeiou])ies$", "y"), ("(?<=ch|sh|x|ss|zz)es$", ""), ("(?<=[a-z])s$", "")] { if let r = nome.range(of: re, options: .regularExpression) { return nome.replacingCharacters(in: r, with: con) } }
+    /// Se ne disegna una: "hammers" -> "hammer". Una s in fondo non basta a fare un plurale (Mars, canvas), e dal plurale non sempre si torna indietro togliendola: nel dubbio il nome resta com'e'.
+    /// `cosa`: il nome italiano. "La tela" e' gia' una sola.
+    static func una(_ nome: String, cosa: String? = nil) -> String {
+        if let c = cosa.flatMap({ ScriptParser.content($0).first }).map({ ScriptParser.fold($0) }), c.range(of: "[aou]$", options: .regularExpression) != nil, c.range(of: "^(?:uova|dita|braccia|ossa|labbra|ciglia|ginocchia|lenzuola|mura|corna|auto|moto|foto|video|radio)$", options: .regularExpression) == nil { return nome }
+        func c(_ re: String) -> Range<String.Index>? { nome.range(of: "(?:" + re + ")$", options: .regularExpression) }
+        let T: [(String, String)] = [
+            // restano: una cosa sola che finisce in s, o che si dice solo al plurale
+            (#"ss|us|is|ics|\b(?:mars|canvas|atlas|pancreas|christmas|alps|andes|himalayas|gas|lens|cosmos|chaos|thermos|asbestos|rhinoceros|biceps|triceps|forceps|news|series|species|scissors|shears|pliers|tongs|tweezers|binoculars|goggles|\w*glasses|spectacles|trousers|pants|jeans|shorts|tights|pajamas|clothes|\w*phones|earbuds|stairs|bellows|gallows|barracks|crossroads|headquarters)"#, "="),
+            (#"\bteeth"#, "tooth"), (#"\bfeet"#, "foot"), (#"\bgeese"#, "goose"), (#"\bmice"#, "mouse"), (#"\blarvae"#, "larva"), (#"\bfungi"#, "fungus"), (#"\bbacteria"#, "bacterium"),
+            // il plurale in -ves che viene da una f e' di poche parole: le altre (hives, olives, gloves, valves) hanno gia' la loro e
+            (#"(?<=kni|\bli|\bwi|housewi|midwi)ves"#, "fe"), (#"(?<=\bwol|werewol|shel|\bcal|\bhal|\bel|\bsel|\blea|loa|shea|thie|scar|\bhoo|whar)ves"#, "f"),
+            (#"(?<=\b(?:mov|cook|calor|zomb|brown|smooth|hood|self|gen|prair|bird|rook|magp|neckt|p|t|d|l))ies"#, "ie"), (#"(?<=[^aeiou])ies"#, "y"),
+            (#"(?<=\b(?:sh|snowsh|horsesh|t|can|h|ob|al|fl|d|r))oes"#, "oe"), (#"(?<=[^aeiou])oes"#, "o"),
+            (#"(?<=\b(?:a|heada|tootha|mousta|musta|ca|avalan|bro))ches"#, "che"), (#"(?<=\bax)es"#, "e"), (#"(?<=bus|virus|cactus|octopus|walrus|platypus|lens|gas|canvas|atlas|ch|sh|x|ss|zz)es"#, ""), (#"(?<=[a-z])s"#, "")]
+        for (re, con) in T { if let r = c(re) { return con == "=" ? nome : nome.replacingCharacters(in: r, with: con) } }
         return nome
     }
     /// La stessa cosa dalla parte che le immagini libere fanno vedere. Da dietro si nominano solo i pezzi visti li'.
