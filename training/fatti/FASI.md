@@ -1,0 +1,17 @@
+# Regole e appunti per le fasi 2, 3 e 4 (29/12). Solo appunti: niente e' cominciato
+
+## Fase 2, dati
+1. Prima di tutto i copioni approvati o corretti dall'utente: formato e controlli in `utente.py`. Il progetto e' pubblico, quindi quei file stanno fuori dal repository e il programma si rifiuta di leggerli o scriverli dentro. L'app deve ancora saperli esportare cosi'. Oggi `RaccoltaEsempi.swift` salva scena e tempi, non il testo di prima, la catena o il consenso.
+2. Le domande d'esame non entrano mai. `controlla_esami.py` esce con errore se ne trova una; `monta` lo fa da solo e in quel caso cancella i dati. L'esame da 280 qui non c'e': chi ce l'ha lancia `python controlla_esami.py --altri ESAME280.txt dati/v2/train.jsonl dati/v2/dev.jsonl`.
+3. Il controllo vede parole uguali o quasi uguali; non vede una domanda d'esame rifatta con parole tutte diverse.
+
+## Fase 3, dove si addestra (da fare)
+- Quaderno Colab diviso in sessioni che ripartono dall'ultimo salvataggio (pesi dell'adattatore, stato dell'ottimizzatore, passo, ordine degli esempi: gli stessi di `ripresa.pt` in `allena.py`).
+- Lo stesso addestramento per un Mac M3: stessi dati, stessi numeri, stesso formato finale. Da misurare prima la memoria.
+
+## Fase 4, quando esce la 2.0 (proposta da approvare PRIMA della gara)
+Regola del proprietario: esce solo se batte la base in P5 e non perde nell'esame da 280, con una differenza che non puo' essere un caso.
+- P5, 90 temi, due lettori alla cieca, i criteri gia' scritti di `p5_esito.py`: devono valere tutti e quattro, e in piu' i falsi devono calare davvero (limite alto al 95% sotto zero).
+- Esame da 280, stessi casi per tutti e due: McNemar sui casi giusti e sbagliati. "Non perde" = limite basso al 95% (una coda) della differenza almeno -3 punti, e nessuna parte dell'esame peggiore con p < 0,05.
+- Una gara sola per candidata. Se se ne provano altre, si dice quante, e la soglia p < 0,05 si divide per quel numero.
+- P5 non e' piu' un esame vergine: i difetti visti li' hanno guidato i dati nuovi. P6 e P6b, mai usati, si riportano accanto; se dicono il contrario di P5 la 2.0 non esce.

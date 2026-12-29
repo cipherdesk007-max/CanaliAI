@@ -260,4 +260,6 @@ def monta(_):
         open(f'dati/v2/{n}.jsonl', 'w').write(''.join(json.dumps(o, ensure_ascii=False) + '\n' for o in X)); c = {}
         for o in X: c[o['task']] = c.get(o['task'], 0) + 1
         print(n, len(X), c)
+    import controlla_esami as CE; E = CE.esami(); male = [m for o in L if (m := CE.confronta(o, E))]; print('domande d\'esame nei dati:', len(male), male[:3])
+    if male: [os.remove(f'dati/v2/{n}.jsonl') for n in ('train', 'dev')]; sys.exit('dati NON montati')
 if __name__ == '__main__': globals()[sys.argv[2]](int(sys.argv[3]) if len(sys.argv) > 3 else 10**6)

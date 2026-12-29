@@ -1,0 +1,418 @@
+{
+"Come fa un oggetto a non cadere?": {
+"catena2": "RISPOSTA: Un oggetto non cade perché la sua velocità laterale lo fa mancare continuamente il corpo centrale, continuando a cadere senza mai toccarlo.\n\n1. La gravità attira l'oggetto verso il basso mentre cerca di andare dritto [5].\n2. L'oggetto si sposta di lato e cade verso il corpo centrale [4].\n3. L'oggetto ha abbastanza velocità laterale per non colpire il corpo [6].\n4. Il terreno si curva via mentre l'oggetto cade [7].\n5. L'oggetto continua a cadere senza mai toccare il suolo [6].",
+"giri": [
+{
+"testo": "Come fa un oggetto a non cadere? | 0\nLa gravità attira l'oggetto verso il basso mentre cerca di andare dritto. | 5\nL'oggetto si sposta di lato e cade verso il corpo centrale. | 4\nHa però abbastanza velocità laterale per non colpire il corpo. | 6\nIl terreno si curva via mentre l'oggetto cade. | 7\nL'oggetto continua a cadere senza mai toccare il suolo. | 6\nNon cade perché la sua velocità laterale lo fa mancare continuamente il corpo centrale, continuando a cadere senza mai toccarlo. | 6",
+"difetti": [
+"la fonte non dice questo: \"Ha però abbastanza velocità laterale per non colpire il corpo.\"",
+"la fonte non dice questo: \"Il terreno si curva via mentre l'oggetto cade.\"",
+"frase inutile, ripetuta o scritta male: \"La gravità attira l'oggetto verso il basso mentre cerca di andare dritto.\"",
+"frase inutile, ripetuta o scritta male: \"L'oggetto si sposta di lato e cade verso il corpo centrale.\"",
+"frase inutile, ripetuta o scritta male: \"L'oggetto continua a cadere senza mai toccare il suolo.\"",
+"frase inutile, ripetuta o scritta male: \"Non cade perché la sua velocità laterale lo fa mancare continuamente il corpo centrale, continuando a cadere senza mai toccarlo.\""
+]
+},
+{
+"testo": "Come fa un oggetto a non cadere? | 0\nLa gravità attira l'oggetto lungo un percorso incurvato mentre tenta di muoversi in linea retta. | 5\nQuando l'oggetto si sposta lateralmente, cade verso il corpo centrale. | 4\nTuttavia, ha sufficiente velocità tangenziale per mancare l'oggetto attorno a cui orbita. | 6\nAumentando la velocità iniziale, il terreno si incurva rispetto all'oggetto che cade. | 7\nCosì continua a cadere senza soluzione di continuità. | 6\nUn oggetto non cade perché la sua velocità laterale lo fa mancare continuamente il corpo centrale, continuando a cadere senza mai toccarlo. | 6",
+"difetti": [
+"frase troppo lunga (22 parole): \"Un oggetto non cade perché la sua velocità laterale lo fa mancare continuamente il corpo centrale, continuando a cadere senza mai toccarlo.\""
+]
+},
+{
+"testo": "Come fa un oggetto a non cadere? | 0\nLa gravità attira l'oggetto lungo un percorso incurvato mentre cerca di andare dritto. | 5\nQuando si sposta lateralmente, l'oggetto cade verso il corpo centrale. | 4\nTuttavia, ha sufficiente velocità tangenziale per mancare l'oggetto attorno a cui orbita. | 6\nMentre l'oggetto cade, il terreno si incurva sempre di più rispetto ad esso. | 7\nCosì continua a cadere senza mai toccare il suolo. | 6\nUn oggetto non cade perché la sua velocità laterale lo fa continuare a cadere senza mai toccare il corpo centrale. | 6",
+"difetti": [
+"la fonte non dice questo: \"Mentre l'oggetto cade, il terreno si incurva sempre di più rispetto ad esso.\"",
+"la fonte non dice questo: \"Un oggetto non cade perché la sua velocità laterale lo fa continuare a cadere senza mai toccare il corpo centrale.\"",
+"chi legge non ha la risposta intera. MANCA: non spiega perché la gravità attira lungo percorso incurvato"
+]
+}
+],
+"frasi": [
+"Come fa un oggetto a non cadere?",
+"La gravità attira l'oggetto lungo un percorso incurvato mentre cerca di andare dritto.",
+"Quando si sposta lateralmente, l'oggetto cade verso il corpo centrale.",
+"Tuttavia, ha sufficiente velocità tangenziale per mancare l'oggetto attorno a cui orbita.",
+"Mentre l'oggetto cade, il terreno si incurva sempre di più rispetto ad esso.",
+"Così continua a cadere senza mai toccare il suolo.",
+"Un oggetto non cade perché la sua velocità laterale lo fa continuare a cadere senza mai toccare il corpo centrale."
+],
+"giudizio": "1 | 4, 5, 6\n2 | 5\n3 | 4\n4 | 6\n5 | 7\n6 | 6\n7 | 4, 5, 6\nRISPOSTA | SÌ\n---\n2 | SÌ\n3 | SÌ\n4 | SÌ\n5 | NO\n6 | SÌ\n7 | NO",
+"cit": [
+[],
+[
+5
+],
+[
+4
+],
+[
+6
+],
+[
+7
+],
+[
+6
+],
+[
+4,
+5,
+6
+]
+],
+"utile": "NESSUNA",
+"completa": "MANCA: non spiega perché la gravità attira lungo percorso incurvato",
+"ok": false
+},
+"Come la frollatura rende tenera la carne?": {
+"catena2": "RISPOSTA: La frollatura rende tenera la carne grazie all'azione di enzimi che scompongono le proteine muscolari.\n\n1. Durante la frollatura avviene un processo di maturazione della carne [7].\n2. Questo processo attiva degli enzimi proteolitici che dipendono dal calcio [7].\n3. Questi enzimi svolgono un'adeguata proteolisi muscolare, cioè scompongono le proteine [7].\n4. La scomposizione delle proteine provoca l'intenerimento della carne [7].",
+"giri": [
+{
+"testo": "Come fa la frollatura a rendere tenera la carne? | 0\nDurante la frollatura avviene un processo di maturazione della carne. | 7\nQuesto processo attiva degli enzimi proteolitici che dipendono dal calcio. | 7\nQuesti enzimi svolgono un'adeguata proteolisi muscolare, cioè scompongono le proteine. | 7\nLa scomposizione delle proteine provoca l'intenerimento della carne. | 7",
+"difetti": [
+"l'ultima frase non risponde alla domanda: \"La scomposizione delle proteine provoca l'intenerimento della carne.\""
+]
+},
+{
+"testo": "Come rende tenera la carne la frollatura? | 0\nLa frollatura avvia una maturazione della carne. | 7\nSi attivano enzimi proteolitici dipendenti dal calcio. | 7\nQuesti enzimi scompongono le proteine muscolari. | 7\nLa proteolisi rende la carne tenera. | 7",
+"difetti": [
+"il testo sembra una lista di appunti: scrivi frasi parlate, legate fra loro",
+"l'ultima frase non risponde alla domanda: \"La proteolisi rende la carne tenera.\""
+]
+},
+{
+"testo": "Come fa la frollatura a rendere tenera la carne? | 0\nDurante questo periodo avviene un processo di maturazione naturale. | 7\nSi attivano degli enzimi proteolitici dipendenti dal calcio. | 7\nQuesti enzimi svolgono una proteolisi muscolare efficace. | 7\nScompongono le proteine presenti nei tessuti della carne. | 7\nQuesta azione provoca un evidente intenerimento del prodotto. | 7\nInoltre si forma l'odore tipico della carne frollata. | 7\nLa carne viene conservata in celle a zero gradi. | 8\nIl tempo ideale varia da dieci a ventuno giorni. | 8\nDipende dalla specie animale e dal taglio scelto. | 8\nAlla fine, la carne risulta tenera grazie agli enzimi. | 7",
+"difetti": [
+"parola inesistente: frollata"
+]
+}
+]
+},
+"Come l'illuminazione pubblica è cambiata con il gas?": {
+"catena2": "RISPOSTA: Il gas ha permesso di creare un sistema di illuminazione pubblica più facile da usare, con una luce costante e uniforme, sostituendo i metodi precedenti.\n\n1. Le città crescevano e c'era più criminalità, quindi serviva luce per le strade [3].\n2. Si usavano già torce o bracieri per illuminare alcune parti, ma era limitato [2].\n3. La disponibilità del gas illuminante ha cambiato le cose [5].\n4. Questo gas ha permesso di accendere la luce in modo centralizzato a Parigi [5].\n5. Il sistema a gas si è diffuso perché era facile da usare e dava una luce costante [6].",
+"giri": [
+{
+"testo": "Come è cambiata l'illuminazione pubblica con l'arrivo del gas? | 0\nLe città crescevano e la criminalità notturna spingeva a illuminare le strade. | 3\nPrima si usavano torce o bracieri, ma era un sistema limitato. | 2\nLa svolta è arrivata con la disponibilità del gas illuminante. | 5\nNel 1825 Parigi ha realizzato la prima illuminazione a gas centralizzata. | 5\nQuesto metodo si è diffuso perché era facile da usare. | 6\nIl gas garantiva una luce costante e uniforme, diversa dalle fiamme precedenti. | 6",
+"difetti": [
+"la spiegazione non e' finita, manca questo passo: \"Questo gas ha permesso di accendere la luce in modo centralizzato a Parigi.\""
+]
+},
+{
+"testo": "Come è cambiata l'illuminazione pubblica con l'arrivo del gas? | 0\nLe città crescevano e la criminalità notturna spingeva a illuminare le strade. | 3\nPrima si usavano torce o bracieri, ma era un sistema limitato. | 2\nLa svolta è arrivata con la disponibilità del gas illuminante. | 5\nQuesto gas ha permesso di accendere la luce in modo centralizzato a Parigi. | 5\nIl sistema si è diffuso perché era facile da usare. | 6\nIl gas garantiva una luce costante e uniforme, diversa dalle fiamme precedenti. | 6",
+"difetti": [
+"la fonte non dice questo: \"Il sistema si è diffuso perché era facile da usare.\"",
+"la fonte non dice questo: \"Il gas garantiva una luce costante e uniforme, diversa dalle fiamme precedenti.\"",
+"chi legge non ha la risposta intera. MANCA: come il gas ha sostituito le torce o bracieri."
+]
+},
+{
+"testo": "Come l'illuminazione pubblica è cambiata con il gas? | 0\nLe città crescevano e la criminalità notturna spingeva a illuminare le strade. | 3\nSi usavano già torce o bracieri, ma era un sistema limitato. | 2\nLa svolta è arrivata con la disponibilità del gas illuminante. | 5\nQuesto gas ha permesso di accendere la luce in modo centralizzato a Parigi. | 5\nIl sistema si è affermato per la facilità di impiego e la costanza della luce. | 6\nIl gas ha sostituito i metodi precedenti con una luce più uniforme. | 6",
+"difetti": [
+"la fonte non dice questo: \"Il gas ha sostituito i metodi precedenti con una luce più uniforme.\"",
+"chi legge non ha la risposta intera. MANCA: come il gas ha sostituito i metodi precedenti"
+]
+}
+],
+"frasi": [
+"Come l'illuminazione pubblica è cambiata con il gas?",
+"Le città crescevano e la criminalità notturna spingeva a illuminare le strade.",
+"Si usavano già torce o bracieri, ma era un sistema limitato.",
+"La svolta è arrivata con la disponibilità del gas illuminante.",
+"Questo gas ha permesso di accendere la luce in modo centralizzato a Parigi.",
+"Il sistema si è affermato per la facilità di impiego e la costanza della luce.",
+"Il gas ha sostituito i metodi precedenti con una luce più uniforme."
+],
+"giudizio": "1 | 3, 5\n2 | 3\n3 | 2\n4 | 5\n5 | 5\n6 | 6\n7 | 5, 6\nRISPOSTA | SÌ\n---\n2 | SÌ\n3 | SÌ\n4 | SÌ\n5 | SÌ\n6 | SÌ\n7 | NO",
+"cit": [
+[],
+[
+3
+],
+[
+2
+],
+[
+5
+],
+[
+5
+],
+[
+6
+],
+[
+5,
+6
+]
+],
+"utile": "NESSUNA",
+"completa": "MANCA: come il gas ha sostituito i metodi precedenti",
+"ok": false
+},
+"Come cambia l'alba sugli altri pianeti?": {
+"catena2": "RISPOSTA: L'alba cambia perché la distanza dalla stella e l'atmosfera del pianeta sono diverse.\n\n1. L'alba esiste anche sugli altri pianeti [6].\n2. Ma differisce da quella terrestre [6].\n3. Questo dipende dalla distanza dal Sole o dalla stella madre [6].\n4. E dipende anche dalla composizione atmosferica del pianeta [6].",
+"giri": [
+{
+"testo": "Come cambia l'alba sugli altri pianeti? | 0\nL'alba esiste anche sugli altri pianeti. | 6\nMa differisce da quella terrestre. | 6\nQuesto dipende dalla distanza dal Sole o dalla stella madre. | 6\nE dipende anche dalla composizione atmosferica del pianeta. | 6\nL'alba cambia perché la distanza dalla stella e l'atmosfera del pianeta sono diverse. | 6",
+"difetti": [
+"frase telegrafica, falla intera e naturale: \"Ma differisce da quella terrestre.\""
+]
+},
+{
+"testo": "L'alba è quel momento magico prima del pieno giorno. | 1\nSul nostro pianeta dura circa un'ora e mezza. | 3\nMa anche sugli altri mondi c'è l'alba. | 6\nPerò non è uguale a quella terrestre. | 6\nDipende molto dalla distanza dalla stella che li illumina. | 6\nE cambia anche in base all'atmosfera di quel pianeta. | 6\nQueste due cose alterano luce e colori dell'alba. | 6\nPer questo l'alba è diversa su ogni mondo. | 6",
+"difetti": [
+"l'ultima frase non risponde alla domanda: \"Per questo l'alba è diversa su ogni mondo.\""
+]
+},
+{
+"testo": "Come cambia l'alba sugli altri pianeti? | 0\nL'alba esiste anche sulla superficie degli altri pianeti. | 6\nMa la sua luce differisce da quella terrestre. | 6\nQuesto cambiamento dipende principalmente dalla distanza dalla stella madre. | 6\nLa composizione dell'atmosfera del pianeta influisce fortemente. | 6\nPerché la distanza e l'atmosfera sono diverse, l'alba cambia. | 6",
+"difetti": [
+"la fonte non dice questo: \"Ma la sua luce differisce da quella terrestre.\"",
+"la fonte non dice questo: \"Questo cambiamento dipende principalmente dalla distanza dalla stella madre.\"",
+"la fonte non dice questo: \"La composizione dell'atmosfera del pianeta influisce fortemente.\"",
+"frase inutile, ripetuta o scritta male: \"Come cambia l'alba sugli altri pianeti?\"",
+"frase inutile, ripetuta o scritta male: \"Perché la distanza e l'atmosfera sono diverse, l'alba cambia.\"",
+"chi legge non ha la risposta intera. MANCA: non spiega come distanza e atmosfera cambiano l'alba"
+]
+}
+],
+"frasi": [
+"Come cambia l'alba sugli altri pianeti?",
+"L'alba esiste anche sulla superficie degli altri pianeti.",
+"Ma la sua luce differisce da quella terrestre.",
+"Questo cambiamento dipende principalmente dalla distanza dalla stella madre.",
+"La composizione dell'atmosfera del pianeta influisce fortemente.",
+"Perché la distanza e l'atmosfera sono diverse, l'alba cambia."
+],
+"giudizio": "1 | 6\n2 | 6\n3 | 6\n4 | 6\n5 | 6\n6 | 6\nRISPOSTA | SÌ\n---\n2 | SÌ\n3 | NO\n4 | NO\n5 | NO\n6 | SÌ",
+"cit": [
+[],
+[
+6
+],
+[
+6
+],
+[
+6
+],
+[
+6
+],
+[
+6
+]
+],
+"utile": "1, 6",
+"completa": "MANCA: non spiega come distanza e atmosfera cambiano l'alba",
+"ok": false
+},
+"Perché non si vede il movimento verso il Sole?": {
+"catena2": "RISPOSTA: Non si vede il movimento verso il Sole perché questo tipo di spostamento non cambia la posizione apparente della stella nel cielo.\n\n1. La stella si muove realmente nello spazio, avvicinandosi o allontanandosi dal Sole. [4]\n2. Questo movimento radiale non provoca alcuno spostamento visivo della stella sulla volta celeste. [4]\n3. Il moto proprio che osserviamo è solo la parte del movimento reale proiettata sul piano del cielo. [3]\n4. Quindi, la componente diretta verso o lontano dal Sole rimane invisibile ai nostri occhi. [4]",
+"giri": [
+{
+"testo": "Perché non si vede il movimento verso il Sole? | 0\nLa stella si muove davvero nello spazio, avvicinandosi o allontanandosi da noi. | 4\nQuesto spostamento radiale non cambia la posizione apparente della stella nel cielo. | 4\nIl moto proprio che osserviamo è solo la parte proiettata sul piano del cielo. | 3\nQuindi la componente diretta verso o lontano dal Sole rimane invisibile ai nostri occhi. | 4",
+"difetti": [
+"la spiegazione non e' finita, manca questo passo: \"Questo movimento radiale non provoca alcuno spostamento visivo della stella sulla volta celeste.\""
+]
+},
+{
+"testo": "Perché non si nota il movimento verso il Sole? | 0\nLa stella si muove nello spazio avvicinandosi o allontanandosi. | 4\nQuesto spostamento radiale non cambia la posizione apparente nel cielo. | 4\nIl moto proprio è solo la parte proiettata sul piano celeste. | 3\nLa componente diretta verso il Sole rimane invisibile ai nostri occhi. | 4",
+"difetti": [
+"la spiegazione non e' finita, manca questo passo: \"Questo movimento radiale non provoca alcuno spostamento visivo della stella sulla volta celeste.\"",
+"l'ultima frase non risponde alla domanda: \"La componente diretta verso il Sole rimane invisibile ai nostri occhi.\""
+]
+},
+{
+"testo": "Perché non si vede il movimento verso il Sole? | 0\nLa stella si muove realmente nello spazio avvicinandosi o allontanandosi. | 4\nQuesto spostamento radiale non provoca alcuno spostamento visivo sulla volta celeste. | 4\nIl moto proprio osservato è solo la parte proiettata sul piano celeste. | 3\nQuindi la componente diretta verso il Sole rimane invisibile ai nostri occhi. | 4",
+"difetti": [
+"la fonte non dice questo: \"La stella si muove realmente nello spazio avvicinandosi o allontanandosi.\""
+]
+}
+],
+"frasi": [
+"Perché non si vede il movimento verso il Sole?",
+"La stella si muove realmente nello spazio avvicinandosi o allontanandosi.",
+"Questo spostamento radiale non provoca alcuno spostamento visivo sulla volta celeste.",
+"Il moto proprio osservato è solo la parte proiettata sul piano celeste.",
+"Quindi la componente diretta verso il Sole rimane invisibile ai nostri occhi."
+],
+"giudizio": "1 | 3, 4\n2 | 1, 3\n3 | 4\n4 | 3\n5 | 4\nRISPOSTA | SÌ\n---\n2 | NO\n3 | SÌ\n4 | SÌ\n5 | SÌ",
+"cit": [
+[],
+[
+1,
+3
+],
+[
+4
+],
+[
+3
+],
+[
+4
+]
+],
+"utile": "NESSUNA",
+"completa": "COMPLETO",
+"ok": false
+},
+"Perché l'Istituto tedesco investe nel disco di Nebra?": {
+"catena2": "RISPOSTA: L'Istituto tedesco investe nel disco di Nebra perché il suo ritrovamento ha generato un grande progetto per indagare sugli enigmi dell'età del bronzo.\n\n1. Il disco di Nebra è un importante reperto archeologico che raffigura fenomeni astronomici e simboli religiosi [1].\n2. Questo oggetto è considerato la più antica rappresentazione del cielo e un ritrovamento molto importante [2].\n3. Il disco è stato trovato da saccheggiatori di tombe in Germania [3].\n4. Dopo il ritrovamento, il disco è stato parzialmente rovinato a causa di imperizia nello scavo [6].\n5. Inoltre, il disco si era corroso molto per la permanenza nel terreno [7].\n6. A causa di queste condizioni e della controversia sui media, ci sono molte domande aperte sul reperto [5].\n7. Per rispondere a queste domande e continuare a studiare l'età del bronzo, l'Istituto tedesco avvia un grande progetto [8].",
+"giri": [
+{
+"testo": "Perché l'Istituto tedesco investe nel disco di Nebra? | 0\nSi tratta di un antico disco metallico con simboli religiosi e astronomici. | 1\nÈ considerato la più antica rappresentazione del cielo mai scoperta. | 2\nFu rinvenuto da saccheggiatori di tombe in una cavità in Germania. | 3\nDurante lo scavo, l'imperizia ne danneggiò parzialmente la struttura. | 4\nLa lunga permanenza nel terreno lo aveva inoltre fortemente corroso. | 5\nLe interpretazioni sui media restano quindi molto controverse. | 6\nPer indagare sugli enigmi dell'età del bronzo, l'Istituto avvia un grande progetto. | 7",
+"difetti": [
+"la spiegazione non e' finita, manca questo passo: \"Dopo il ritrovamento, il disco è stato parzialmente rovinato a causa di imperizia nello scavo.\"",
+"la spiegazione non e' finita, manca questo passo: \"A causa di queste condizioni e della controversia sui media, ci sono molte domande aperte sul reperto.\""
+]
+},
+{
+"testo": "Perché l'Istituto tedesco investe nel disco di Nebra? | 0\nSi tratta di un antico disco metallico con simboli religiosi e astronomici. | 1\nÈ considerato la più antica rappresentazione del cielo mai scoperta. | 2\nFu rinvenuto da saccheggiatori di tombe in una cavità in Germania. | 3\nDopo il ritrovamento, il disco è stato parzialmente rovinato a causa di imperizia nello scavo. | 6\nLa lunga permanenza nel terreno lo aveva inoltre fortemente corroso. | 7\nA causa di queste condizioni e della controversia sui media, ci sono molte domande aperte sul reperto. | 5\nPer indagare sugli enigmi dell'età del bronzo, l'Istituto avvia un grande progetto. | 8",
+"difetti": [
+"la fonte non dice questo: \"A causa di queste condizioni e della controversia sui media, ci sono molte domande aperte sul reperto.\"",
+"la fonte non dice questo: \"Per indagare sugli enigmi dell'età del bronzo, l'Istituto avvia un grande progetto.\"",
+"chi legge non ha la risposta intera. MANCA: il testo non spiega il motivo dell'investimento, solo l'avvio del progetto."
+]
+},
+{
+"testo": "Perché l'Istituto tedesco investe nel disco di Nebra? | 0\nIl disco è un antico reperto con simboli astronomici e religiosi. | 1\nÈ la più antica rappresentazione del cielo mai trovata. | 2\nFu scoperto da saccheggiatori in una cavità in Germania. | 3\nLo scavo fu imperito, rovinando parzialmente l'oggetto. | 6\nLa corrosione e la patina lo resero difficile da pulire. | 7\nI media ne fecero grande attenzione, generando interpretazioni controverse. | 5\nPer indagare sugli enigmi dell'età del bronzo, l'Istituto investe. | 8",
+"difetti": [
+"la spiegazione non e' finita, manca questo passo: \"Questo oggetto è considerato la più antica rappresentazione del cielo e un ritrovamento molto importante.\"",
+"la spiegazione non e' finita, manca questo passo: \"Dopo il ritrovamento, il disco è stato parzialmente rovinato a causa di imperizia nello scavo.\"",
+"la spiegazione non e' finita, manca questo passo: \"Inoltre, il disco si era corroso molto per la permanenza nel terreno.\"",
+"la spiegazione non e' finita, manca questo passo: \"A causa di queste condizioni e della controversia sui media, ci sono molte domande aperte sul reperto.\"",
+"la spiegazione non e' finita, manca questo passo: \"Per rispondere a queste domande e continuare a studiare l'età del bronzo, l'Istituto tedesco avvia un grande progetto.\"",
+"parola inesistente: imperito"
+]
+}
+],
+"frasi": [
+"Perché l'Istituto tedesco investe nel disco di Nebra?",
+"Si tratta di un antico disco metallico con simboli religiosi e astronomici.",
+"È considerato la più antica rappresentazione del cielo mai scoperta.",
+"Fu rinvenuto da saccheggiatori di tombe in una cavità in Germania.",
+"Dopo il ritrovamento, il disco è stato parzialmente rovinato a causa di imperizia nello scavo.",
+"La lunga permanenza nel terreno lo aveva inoltre fortemente corroso.",
+"A causa di queste condizioni e della controversia sui media, ci sono molte domande aperte sul reperto.",
+"Per indagare sugli enigmi dell'età del bronzo, l'Istituto avvia un grande progetto."
+],
+"giudizio": "1 | 8\n2 | 1\n3 | 2\n4 | 3\n5 | 6\n6 | 7\n7 | 5\n8 | 8\nRISPOSTA | SÌ\n---\n2 | SÌ\n3 | SÌ\n4 | SÌ\n5 | SÌ\n6 | SÌ\n7 | NO\n8 | NO",
+"cit": [
+[],
+[
+1
+],
+[
+2
+],
+[
+3
+],
+[
+6
+],
+[
+7
+],
+[
+5
+],
+[
+8
+]
+],
+"utile": "NESSUNA",
+"completa": "MANCA: il testo non spiega il motivo dell'investimento, solo l'avvio del progetto.",
+"ok": false
+},
+"Perché ci sono le fasce climatiche?": {
+"catena2": "RISPOSTA: Le fasce climatiche esistono perché l'inclinazione del Sole cambia con la latitudine, creando zone con temperature diverse.\n\n1. La superficie della Terra è curva e i raggi del Sole colpiscono con angolazioni diverse a seconda della latitudine [2].\n2. Questa diversa angolazione fa sì che alcune zone ricevano più calore di altre [2].\n3. Di conseguenza, si creano aree con temperature omogenee che si estendono in orizzontale [1].\n4. Queste aree omogenee sono le fasce climatiche [1].",
+"giri": [
+{
+"testo": "Perché la Terra ha fasce climatiche diverse? | 0\nLa superficie del pianeta è curva e i raggi solari colpiscono con angolazioni diverse. | 2\nQuesta inclinazione cambia a seconda della latitudine, rendendo l'omogeneità della superficie fondamentale. | 2\nDi conseguenza, alcune zone ricevono più calore di altre a causa della diversa angolazione. | 2\nSi creano così aree con temperature omogenee che si estendono in orizzontale. | 1\nQueste porzioni di territorio con caratteristiche climatiche simili sono le fasce climatiche. | 1\nEsse si sviluppano quindi in senso latitudinale per questa dipendenza dai raggi solari. | 2",
+"difetti": [
+"l'ultima frase non risponde alla domanda: \"Esse si sviluppano quindi in senso latitudinale per questa dipendenza dai raggi solari.\""
+]
+},
+{
+"testo": "Perché esistono le fasce climatiche sul nostro pianeta? | 0\nLa Terra è una sfera e i raggi del Sole la colpiscono con angolazioni diverse. | 2\nQuesta inclinazione varia in base alla latitudine, rendendo omogenea la superficie lungo ogni parallelo. | 2\nDi conseguenza, alcune zone ricevono più calore solare rispetto ad altre. | 2\nSi formano così aree con temperature simili che si estendono in orizzontale. | 1\nQueste porzioni di territorio dalle caratteristiche climatiche omogenee sono le fasce climatiche. | 1\nEsse si sviluppano quindi in senso latitudinale per questa dipendenza dai raggi solari. | 2",
+"difetti": [
+"l'ultima frase non risponde alla domanda: \"Esse si sviluppano quindi in senso latitudinale per questa dipendenza dai raggi solari.\""
+]
+},
+{
+"testo": "Perché la Terra ha fasce climatiche diverse? | 0\nLa superficie terrestre è curva e i raggi solari colpiscono con angolazioni diverse. | 2\nPiù ci si avvicina ai poli, meno il Sole scalda direttamente. | 2\nQuesta diversa inclinazione fa sì che alcune zone ricevano più calore di altre. | 2\nDi conseguenza, si creano aree con temperature omogenee che si estendono in orizzontale. | 1\nQueste porzioni di territorio dalle caratteristiche climatiche uguali sono le fasce climatiche. | 1\nEsistono quindi perché l'inclinazione del Sole cambia con la latitudine, creando zone con temperature diverse. | 2",
+"difetti": [
+"la fonte non dice questo: \"La superficie terrestre è curva e i raggi solari colpiscono con angolazioni diverse.\"",
+"la fonte non dice questo: \"Più ci si avvicina ai poli, meno il Sole scalda direttamente.\"",
+"la fonte non dice questo: \"Questa diversa inclinazione fa sì che alcune zone ricevano più calore di altre.\"",
+"la fonte non dice questo: \"Di conseguenza, si creano aree con temperature omogenee che si estendono in orizzontale.\"",
+"la fonte non dice questo: \"Queste porzioni di territorio dalle caratteristiche climatiche uguali sono le fasce climatiche.\"",
+"la fonte non dice questo: \"Esistono quindi perché l'inclinazione del Sole cambia con la latitudine, creando zone con temperature diverse.\""
+]
+}
+],
+"frasi": [
+"Perché la Terra ha fasce climatiche diverse?",
+"La superficie terrestre è curva e i raggi solari colpiscono con angolazioni diverse.",
+"Più ci si avvicina ai poli, meno il Sole scalda direttamente.",
+"Questa diversa inclinazione fa sì che alcune zone ricevano più calore di altre.",
+"Di conseguenza, si creano aree con temperature omogenee che si estendono in orizzontale.",
+"Queste porzioni di territorio dalle caratteristiche climatiche uguali sono le fasce climatiche.",
+"Esistono quindi perché l'inclinazione del Sole cambia con la latitudine, creando zone con temperature diverse."
+],
+"giudizio": "1 | 1, 2\n2 | 2\n3 | 2\n4 | 2\n5 | 1, 2\n6 | 1\n7 | 2\nRISPOSTA | SÌ\n---\n2 | NO\n3 | NO\n4 | NO\n5 | NO\n6 | NO\n7 | NO",
+"cit": [
+[],
+[
+2
+],
+[
+2
+],
+[
+2
+],
+[
+1,
+2
+],
+[
+1
+],
+[
+2
+]
+],
+"utile": "NESSUNA",
+"completa": "COMPLETO",
+"ok": false
+},
+"Come funziona l'illuminazione senza ombre?": {
+"catena2": "RISPOSTA: L'illuminazione senza ombre funziona usando molti fasci di luce che colpiscono l'oggetto da diverse direzioni.\n\n1. Si usano vari fasci di luce puntati sul piano di lavoro da direzioni multiple. [6]\n2. Questo metodo risulta praticamente privo di ombre. [6]",
+"giri": [
+{
+"testo": "Come funziona l'illuminazione senza ombre? | 0\nSi usano vari fasci di luce puntati sul piano di lavoro da direzioni multiple. | 6\nQuesto metodo risulta praticamente privo di ombre. | 6",
+"difetti": [
+"le frasi sono 3, devono essere da 6 a 18",
+"l'ultima frase non risponde alla domanda: \"Questo metodo risulta praticamente privo di ombre.\""
+]
+},
+{
+"testo": "Come funziona l'illuminazione senza ombre? | 0\nLa luce diretta crea troppo contrasto e affatica gli occhi. | 4\nPer evitare questo, si usano molti fasci di luce diversi. | 6\nQuesti raggi colpiscono il piano da varie direzioni contemporaneamente. | 6\nL'ombra di un fascio viene cancellata dagli altri raggi. | 6\nQuesto metodo risulta praticamente privo di ombre. | 6",
+"difetti": [
+"l'ultima frase non risponde alla domanda: \"Questo metodo risulta praticamente privo di ombre.\""
+]
+},
+{
+"testo": "Come funziona l'illuminazione senza ombre? | 0\nSi utilizzano vari fasci di luce sul piano di lavoro. | 6\nQuesti raggi provengono da direzioni multiple e contemporanee. | 6\nOgni lato dell'oggetto riceve luce diretta da più fonti. | 6\nLe zone scure create da un fascio sono illuminate dagli altri. | 6\nQuesto sistema elimina le zone buie create dai contrasti. | 6\nIl risultato è una superficie praticamente priva di ombre. | 6",
+"difetti": [
+"l'ultima frase non risponde alla domanda: \"Il risultato è una superficie praticamente priva di ombre.\""
+]
+}
+]
+}
+}
