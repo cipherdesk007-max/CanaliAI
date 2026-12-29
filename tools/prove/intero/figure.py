@@ -10,7 +10,7 @@ from PIL.PngImagePlugin import PngInfo
 # I disegni veri del nostro disegnatore, fatti sul Mac: figure/NOME.jpg con la sua sagoma NOME.m.png. Lo spaccato e' NOME-dentro: se non c'e' si torna al disegno finto, che si vede che e' finto.
 VERE = Path(__file__).resolve().parent / "figure"
 NOMI = {"submarine": "sottomarino", "pyramid": "piramide", "heart": "cuore", "bee": "ape", "refrigerator": "frigo", "fridge": "frigo", "eye": "occhio", "eyeball": "occhio", "engine": "motore", "bread": "pane", "compressor": "motore",
-        "sled": "slitta", "block": "blocco", "ramp": "rampa", "boat": "barca", "flower": "fiore", "pipe": "tubo", "tube": "tubo", "door": "porta", "ice": "cristallo", "crystal": "cristallo", "hail": "grandine", "hailstone": "grandine", "chisel": "scalpello"}      # chisel: ha disegnato un martello. L'occhio lo dice nelle risposte registrate
+        "sled": "slitta", "block": "blocco", "ramp": "rampa", "boat": "barca", "flower": "fiore", "pipe": "tubo", "tube": "tubo", "door": "porta", "ice": "cristallo", "crystal": "cristallo", "hail": "grandine", "hailstone": "grandine", "chisel": "scalpello", "hammer": "scalpello"}      # chisel: ha disegnato un martello, e un martello e' (hammer). L'occhio lo dice nelle risposte registrate
 
 
 def vera(nome, t):

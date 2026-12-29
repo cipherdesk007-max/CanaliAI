@@ -8,7 +8,7 @@ extension AppStore {
         // senza disegnatore, o a telefono caldo, i posti si scelgono lo stesso: li fa il motore
         var F = Fondali(disegna: nil, guarda: { d in
             await LavoroGPU.intero(.modello) { await Task.detached(priority: .userInitiated) { autoreleasepool { OcchioVision.fondale(d) } }.value }
-        }, distanze: { await Profondimetro.intere($0) }, quanti: { Livelli.calore >= .caldo ? 0 : Livelli.calore == .tiepido ? 2 : Posto.massimo }, log: dillo)
+        }, distanze: { await Profondimetro.intere($0) }, quanti: { let c = Livelli.calore; return Fondali.quanti(tiepido: c >= .tiepido, caldo: c >= .caldo) }, log: dillo)
         guard Pittore.pronto else { return F }
         F.disegna = { testi, seme in
             await MLXEngine.shared.unload()
@@ -30,6 +30,8 @@ extension AppStore {
     /// Le frasi e le figure ci sono: si sceglie dove succede ogni atto e si disegna il fondale. Non ferma mai il video.
     func mettiPosti(_ l: inout Giro.Lavoro, cartella: CartellaGiro, team: AgentTeam) async {
         guard l.scena != nil, l.posti?.disegnati != true, let g = giro(team, creati: l.creati, esclusi: l.esclusi ?? []) else { return }
+        let inizio = Date()
+        defer { RitmoVivo.posti(da: inizio, disegnati: l.posti?.voci.values.filter { $0.immagine != nil }.count ?? 0) }
         do {
             l = try await g.conPosti(l, fondali()) { try cartella.salva($0) }
         } catch {

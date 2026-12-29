@@ -159,6 +159,13 @@ func provaPosti() async {
         r = try await banco { _, _ in bg }.riempi(r, cosa: [], seme: 5); ok("disegno: gia' fatto, non si rifa'", B.testi.isEmpty)
         r = try await banco(quanti: 2) { _, _ in bg }.riempi(tre, cosa: [], seme: 5); ok("tiepido: due soli, i piu' usati", quante(r) == ["P1", "P2"], "\(quante(r))")
         r = try await banco(quanti: 0) { _, _ in bg }.riempi(tre, cosa: [], seme: 5); ok("caldo: nessuno, i posti restano", quante(r).isEmpty && B.testi.isEmpty && r.voci.count == 3 && r.disegnati == nil)
+        let freddo = F.quanti(tiepido: false, caldo: false), tiepido = F.quanti(tiepido: true, caldo: false), caldo = F.quanti(tiepido: true, caldo: true)
+        ok("calore: tutti, due, nessuno", freddo == Posto.massimo && tiepido == 2 && caldo == 0, "\(freddo) \(tiepido) \(caldo)")
+        do {   // si scalda mentre disegna: non si rifa' niente, quello venuto male lo fa il motore
+            final class Fuoco: @unchecked Sendable { var caldo = false }; let C = Fuoco()
+            var h = banco { _, i in C.caldo = true; return i == 1 ? brutto : bg }; h.quanti = { F.quanti(tiepido: C.caldo, caldo: C.caldo) }
+            r = try await h.riempi(tre, cosa: [], seme: 5); ok("si scalda a meta': un giro solo, i buoni restano, gli altri al motore", B.testi.count == 1 && quante(r) == ["P1", "P3"] && r.voci.count == 3, "\(B.testi.count) \(quante(r))")
+        }
         r = try await banco { k, i in k == 0 && i == 1 ? brutto : bg }.riempi(tre, cosa: [], seme: 5); ok("uno brutto: si rifa' solo lui, con un altro testo e un altro seme", quante(r).count == 3 && B.testi.count == 2 && B.testi[1].count == 1 && B.testi[1][0] != B.testi[0][1] && B.semi[0] != B.semi[1])
         r = try await banco { k, i in k == 1 || i == 1 ? brutto : bg }.riempi(tre, cosa: [], seme: 5); ok("brutto due volte: quello lo fa il motore, gli altri restano, e non si prova ancora", B.testi.count == 2 && quante(r) == ["P1", "P3"] && r.disegnati == true, "\(quante(r)) \(B.testi.map(\.count))")
         r = try await banco { _, _ in brutto }.riempi(tre, cosa: [], seme: 5); ok("tutti brutti: due giri e basta, nessuna immagine", B.testi.count == 2 && quante(r).isEmpty && r.voci.count == 3 && B.occhiate == 0)

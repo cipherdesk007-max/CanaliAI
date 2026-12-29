@@ -27,11 +27,49 @@ extension Giro {
         return nil
     }
 
+    private static let lavora = #"^(?:tagli|ritagli|intagli|scav|spian|lavor|scolp|modell|incid|incis|spacc|spezz|batt|colpi|martell|cuc[ei]|cuci|avvit|svit|smont|mont(?:a|ano|ando|are)$|misur|pul[ie]|raschi|levig|lim(?:a|ano|ando|are)$|seg(?:a|ano|ando|are)$|foran|fora$|buc[aoh]|estra[eg]|racco[lg]|disegn|dipin|osserv|guard|strapp|macin|pest|rifini)\w*$"#
+    private static let astratti = #"^(?:man[oi]|forz[ae]|cur[ae]|attenzion[ei]|precision[ei]|pazienza|fatica|tecnic(?:a|he)|metod[oi]|aiut[oi]|facilita|successo|calma|occhi[oi]?|person[ae]|operai\w*|uomini|donne|bambini|amic[ihe]+)$"#
+    /// Gli attrezzi con cui la frase dice che si lavora: "tagliano la pietra con scalpelli di rame e martelli" -> scalpelli, martelli; "usano una lima per lisciare il legno" -> lima. Vuoto = non ne nomina.
+    static func attrezzi(_ frase: String) -> [LettoreSchema.Nome] {
+        let L = LettoreSchema(frase), f = L.f
+        // "... e martelli", "usano martelli e chiodi": il lettore vede i nomi con un articolo o una preposizione davanti, questi non li hanno
+        let nudi = f.indices.dropFirst().filter { i in
+            f[i].count > 3 && !L.fatti.contains(i) && !L.nomi.contains { ($0.da...$0.a).contains(i) } && !ScriptParser.stopWords.contains(f[i]) && f[i].range(of: "(?:[aeio]no|[aei]re|mente|[ae]ndo)$", options: .regularExpression) == nil
+                && (["e", "ed", "o"].contains(f[i - 1]) || L.grezze[i - 1].hasSuffix(",") || f[i - 1].range(of: "^us(?:a|ano|ando|ava|avano|arono|are)$", options: .regularExpression) != nil)
+        }.map { LettoreSchema.Nome(da: $0, a: $0, prep: "", testo: L.grezze[$0].trimmingCharacters(in: CharacterSet(charactersIn: ".,:;?!\"«»()")), testa: f[$0], h: $0) }
+        let N = (cose(L) + nudi).sorted { $0.h < $1.h }
+        guard !frase.hasSuffix("?"), !f.contains("non"), !f.contains("senza") else { return [] }
+        func e(_ i: Int, _ re: String) -> Bool { f.indices.contains(i) && f[i].range(of: re, options: .regularExpression) != nil }
+        func buono(_ n: LettoreSchema.Nome) -> Bool { !senzaForma(n.testa) && !e(n.h, astratti) }
+        var primo: Int?
+        if let v = f.indices.first(where: { i in e(i, lavora) && !N.contains { $0.h == i } }) { primo = N.firstIndex { $0.h > v && ["con", "col", "coi"].contains($0.prep) } }
+        if primo == nil, let u = f.indices.first(where: { e($0, "^us(?:a|ano|ando|ava|avano|arono|are)$") }), f.indices.contains(where: { $0 > u + 1 && f[$0 - 1] == "per" && e($0, lavora) }) { primo = N.firstIndex { $0.h > u && $0.prep.isEmpty } }
+        guard let k = primo, buono(N[k]) else { return [] }
+        var out = [N[k]]
+        // "... e martelli": anche quello, se non comincia un altro fatto ("e gli operai riposano")
+        for n in N[(k + 1)...] where out.count < 3 {
+            let ultimo = out.last!, mezzo = (ultimo.a + 1 ..< max(ultimo.a + 1, n.da)).map { f[$0] }
+            if n.prep == "di" || n.prep.hasPrefix("de") && n.h > ultimo.h && !mezzo.contains("e") { continue }
+            let unito = L.grezze[ultimo.a].hasSuffix(",") || (ultimo.a + 1 ... n.h).contains { ["e", "ed", "o", "oppure"].contains(f[$0]) }
+            let dopo = n.a + 1, finita = !f.indices.contains(dopo) || L.grezze[n.a].last.map { ",.;:!".contains($0) } == true || ["e", "ed", "o", "per", "di", "da", "in", "su", "nel", "nella", "sulla", "sul"].contains(f[dopo])
+            guard unito, finita, n.prep.isEmpty || ["con", "col", "coi"].contains(n.prep), buono(n) else { break }
+            out.append(n)
+        }
+        return out
+    }
+
     /// Il passo che mette insieme le cose di una frase. `corpo`: la parola -> chi le da' un corpo (due parole con lo stesso corpo sono la stessa cosa). nil = meno di due cose.
     static func insieme(_ frase: String, manda: LettoreSchema.Nome? = nil, riceve: LettoreSchema.Nome? = nil, corpo: (LettoreSchema.Nome, [String]) -> String?) -> LettoreSchema.Proposta? {
         let L = LettoreSchema(frase), f = L.f, tutti = cose(L)
         var visti = Set<String>(), N: [LettoreSchema.Nome] = []
         for n in tutti where N.count < 3 && n.testo.count <= SchemaVideo.lettere { if let c = corpo(n, tutti.map(\.testo)), visti.insert(c).inserted { N.append(n) } }
+        // gli attrezzi si vedono insieme a quello che si lavora, non al posto suo. Uno solo e niente da lavorare: basta la sua figura
+        let ferri = attrezzi(frase).filter { n in corpo(n, tutti.map(\.testo)) != nil && n.testo.count <= SchemaVideo.lettere }
+        if let primo = ferri.first {
+            let suoi = Set(ferri.compactMap { corpo($0, []) }), sotto = tutti.first { n in n.h < primo.h && n.testo.count <= SchemaVideo.lettere && corpo(n, tutti.map(\.testo)).map { !suoi.contains($0) } == true }
+            let p = SchemaVideo.Passo(id: "p1", azione: .fa, a: sotto?.testo, voci: ferri.map(\.testo), esito: .attrezzi)
+            return SchemaVideo.completo(p) ? .init(passo: p, parola: L.grezze[primo.h].trimmingCharacters(in: CharacterSet(charactersIn: ".,:;?!\"«»()")), punti: 9, dove: primo.h) : nil
+        }
         let scorreva = f.first { $0.range(of: scorre, options: .regularExpression) != nil }
         // un ostacolo solo: chi manda e chi riceve li hanno detti le altre frasi
         if N.count == 1, scorreva != nil, !f.contains("non"), f.contains(where: { $0.range(of: #"^(?:attravers|penetr|pass[aoi]|passano|riflett|rimbalz|respin|assorb|indebol|ricev|cattur)"#, options: .regularExpression) != nil }) {
@@ -113,6 +151,11 @@ extension Giro {
         func disegno(_ n: LettoreSchema.Nome) -> SoggettoCreato? {
             foto.first { q in ScriptParser.content(q.cosa).first.map { Catalogo.nomina(ScriptParser.fold($0), ScriptParser.fold(n.testa)) } == true && q.s.foto != nil }?.s
         }
+        /// "Tagliano la pietra": la pietra e' il blocco gia' disegnato. Solo quando la si lavora con un attrezzo.
+        func lavorata(_ n: LettoreSchema.Nome, _ frase: String) -> SoggettoCreato? {
+            guard let k = Self.attrezzi(frase).first?.h, n.h < k, let c = Self.alPosto(n.testa, [], foto.map(\.cosa)) else { return nil }
+            return foto.first { $0.cosa == c && $0.s.foto != nil }?.s
+        }
         // il soggetto del video fatto in 3D non ha una figura da mettere accanto alle altre: se la frase lo nomina resta la sua scena
         let vero = capo.flatMap { k in cat.creati?[k]?.foto == nil ? cat.costruttori[k]?.parole : nil } ?? []
         var x = l
@@ -124,19 +167,20 @@ extension Giro {
         for f in scena.frasi {
             let q = Self.insieme(f.testo, manda: manda, riceve: riceve) { n, tutti in
                 guard !Self.senzaForma(n.testa) else { return nil }
-                return disegno(n)?.chiave ?? cat.oggetti?.quale(n.testo, fra: tutti)
+                return (disegno(n) ?? lavorata(n, f.testo))?.chiave ?? cat.oggetti?.quale(n.testo, fra: tutti)
             }
             // le cose una accanto all'altra dicono meno di una cosa che si muove davvero
             // ferme una accanto all'altra non spiegano niente: meglio una cosa sola, grande
             if q?.passo.azione == .mostra { continue }
             guard var q, !L(f.testo).contains(where: { n in disegno(n) == nil && vero.contains { Catalogo.nomina(ScriptParser.fold($0), ScriptParser.fold(n.testa)) } }) else { continue }
+            func suo(_ n: LettoreSchema.Nome) -> SoggettoCreato? { disegno(n) ?? lavorata(n, f.testo) }
             // "blocchi" e "blocchi di pietra" sono la stessa figura: un nome solo, una foto sola (piu' foto = piu' peso, e le ultime resterebbero una scritta)
-            let N = L(f.testo) + [manda, riceve].compactMap { $0 }, nome = { (n: LettoreSchema.Nome) -> String in disegno(n)?.nome ?? n.testo }
+            let N = L(f.testo) + Self.attrezzi(f.testo).filter { a in !L(f.testo).contains { $0.h == a.h } } + [manda, riceve].compactMap { $0 }, nome = { (n: LettoreSchema.Nome) -> String in suo(n)?.nome ?? n.testo }
             let presi = N.filter { q.passo.nomi.contains($0.testo) }
             q.passo.chiama(Dictionary(presi.map { ($0.testo, nome($0)) }, uniquingKeysWith: { (a: String, _: String) in a }))
             var O: [OggettoCreato] = []
             for n in presi where !O.contains(where: { $0.nome == nome(n) }) {
-                if var p = disegno(n)?.foto { p.zone = nil; p.profondita = nil; O.append(.init(nome: nome(n), foto: p)) }
+                if var p = suo(n)?.foto { p.zone = nil; p.profondita = nil; O.append(.init(nome: nome(n), foto: p)) }
                 else if let o = cat.oggetti?.quale(n.testo, fra: L(f.testo).map(\.testo)) { O.append(.init(nome: n.testo, simile: o)) }
             }
             guard let messa = con(catalogo.con(x.creati)).mettiPasso(x, f.id, q) else { await log("Immagini", "\(f.id): \(LettoreSchema.dice(q.passo)): il passo non passa i controlli, resta la figura di prima"); continue }
@@ -144,7 +188,7 @@ extension Giro {
             guard y.monta(O, vie: Dictionary(O.map { ($0.nome, "figura della frase") }, uniquingKeysWith: { a, _ in a })) else { await log("Immagini", "\(f.id): \(LettoreSchema.dice(q.passo)): le figure insieme non entrano (\(OggettoCreato.guasti(O).joined(separator: "; "))), resta la figura di prima"); continue }
             // niente scritte al posto delle cose: se una non ha preso corpo resta la figura di prima
             let corpi = Set((y.creati?[SoggettoCreato.chiaveSchema]?.schema?.oggetti ?? []).map(\.nome)), usati = Set((y.creati?[SoggettoCreato.chiaveSchema]?.schema?.passi ?? []).flatMap(\.nomi))
-            guard O.allSatisfy({ corpi.contains($0.nome) }), O.count >= 2 || q.passo.azione != .mostra, !O.isEmpty, (x.creati?[SoggettoCreato.chiaveSchema]?.schema?.oggetti ?? []).allSatisfy({ corpi.contains($0.nome) || !usati.contains($0.nome) }) else { await log("Immagini", "\(f.id): \(LettoreSchema.dice(q.passo)): una delle cose resterebbe una scritta, resta la figura di prima"); continue }
+            guard O.allSatisfy({ corpi.contains($0.nome) }), q.passo.esito != .attrezzi || q.passo.nomi.allSatisfy(corpi.contains), O.count >= 2 || q.passo.azione != .mostra, !O.isEmpty, (x.creati?[SoggettoCreato.chiaveSchema]?.schema?.oggetti ?? []).allSatisfy({ corpi.contains($0.nome) || !usati.contains($0.nome) }) else { await log("Immagini", "\(f.id): \(LettoreSchema.dice(q.passo)): una delle cose resterebbe una scritta, resta la figura di prima"); continue }
             y.immaginiSemplici = con(catalogo.con(y.creati)).immaginiSemplici(y.scena!, senza: y.senzaImmagine ?? [])
             x = y
             await log("Immagini", "\(f.id) tutte insieme: \(LettoreSchema.dice(q.passo))")

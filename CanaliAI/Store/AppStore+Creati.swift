@@ -133,7 +133,7 @@ extension AppStore {
         log("Scultore", "vedo se manca un soggetto e lo creo")
         let F = fotoCreata(), libreria = libreriaCreati
         var C = Creatore(catalogo: cat.senza(esclusi).con(creati), chiedi: g.chiedi, foto: { await F.crea($0, parti: $1) }, libreria: libreria, log: { [weak self] t in await MainActor.run { self?.log("Scultore", t) } })
-        if var D = figuraGenerata(g.chiedi) { D.coppie = true; D.vedere = team.memory.figure; let D = D; C.disegna = { cose in try await D.crea(cose.map { .init(cosa: $0) }, domanda: domanda, seme: .random(in: 1...999_999)) } }
+        if var D = figuraGenerata(g.chiedi) { D.coppie = true; D.vedere = team.memory.figure; let D = D; C.disegna = { cose in try await D.crea(cose.map { .init(cosa: $0, materia: Materie.trova($0, frasi: [], fonti: fonti)) }, domanda: domanda, seme: .random(in: 1...999_999)) } }
         let e = try await C.crea(domanda, fonti: fonti)
         for n in e.note { log("Scultore", n) }
         if !e.falliti.isEmpty { log("Scultore", "non sono riuscito a creare: \(e.falliti.joined(separator: ", ")). Il video si fa con quello che ho") }
@@ -207,7 +207,7 @@ extension AppStore {
             if let d = mia { nuovo = await F.propria(vecchio.nome, d, parti: vecchio.parti.map(\.dice)) } else if disegna {
                 guard let D = figuraGenerata(g0.chiedi, rifai: true) else { fine("Adesso non posso disegnarlo: serve il disegnatore scaricato e il telefono non caldo. Puoi usare una foto libera o una tua."); return }
                 let sue = l.scena?.frasi.filter { f in f.immagini.contains { l.scena?.soggetti[String($0.parte.prefix { $0 != "." })]?.costruttore == chiave } }.map(\.testo) ?? []
-                nuovo = try await D.crea([.init(cosa: vecchio.nome, frasi: sue)], domanda: l.domanda, seme: .random(in: 1...999_999)).values.first
+                nuovo = try await D.crea([.init(cosa: vecchio.nome, frasi: sue, materia: Materie.trova(vecchio.nome, frasi: l.scena?.frasi.map(\.testo) ?? [], fonti: l.fonti.filter { $0.lingua != "en" }.map(\.testo)))], domanda: l.domanda, seme: .random(in: 1...999_999)).values.first
             } else {
                 let C = Creatore(catalogo: cat, chiedi: g0.chiedi, foto: { await F.crea($0, parti: $1) }, log: { [weak self] t in await MainActor.run { self?.log("Scultore", t) } })
                 nuovo = try await C.crea(l.domanda, cose: [vecchio.nome], fonti: l.fonti.map(\.testo), solo: via, seme: 1).creati.values.first

@@ -4,6 +4,7 @@ cd "$(dirname "$0")"; command -v node >/dev/null && [ -x "${CHROME:-/opt/pw-brow
 # "rilievo cartella": le figure con la profondita' vera, da sole (lunga)
 if [ "$1" = rilievo ]; then node creati.js rilievo "$2" || exit 1; echo "RILIEVO: RIUSCITO"; exit; fi
 node pagina-prova.js dita || exit 1
+node appoggio.js || exit 1
 node posti.js || exit 1
 node macchie.js prova || exit 1
 node provino3d.js || exit 1

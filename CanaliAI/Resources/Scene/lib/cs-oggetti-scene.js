@@ -3,6 +3,7 @@
 import { THREE, V, maglia, istanze, palla } from './scienza-mat.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { bottega, contesto, quale } from './cs-oggetti.js';
+import { cala as scende, salita } from './cs-appoggio.js';
 const c01 = (x) => Math.min(1, Math.max(0, x)), lerp = (a, b, k) => a + (b - a) * k, s01 = (x) => { x = c01(x); return x * x * (3 - 2 * x); }, fase = (k, a, b) => s01((k - a) / (b - a)), molla = (x) => { x = c01(x); return x === 0 || x === 1 ? x : 1 - Math.exp(-5.5 * x) * Math.cos(9 * x); }, sali = (x) => 1 - (1 - c01(x)) ** 3, giu = (x) => c01(x) ** 2;
 const piega = (s) => (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 export const nomiDi = (p) => [p.cosa, p.da, p.a, p.azione === 'confronta' ? null : p.porta, /* in un confronto e' la misura: un titolo */ ...(p.voci || [])].filter(Boolean);
@@ -25,8 +26,9 @@ function flusso(K, c, nome, forza = () => 1) {
   return (u, t) => L.forEach((m, i) => { const x = (t * 0.34 + i / n) % 1, e = Math.min(1, x * 9, (1 - x) * 9) * c01((u - x) * 14 + 0.5) * forza(x); m.visible = e > 0.03; if (!m.visible) return; c.getPoint(x, m.position); if (onde) m.quaternion.setFromUnitVectors(giu3, c.getTangent(x)); else m.position.add(V(0.16 * Math.sin(i * 2.4), 0.16 * Math.cos(i * 3.7), 0)); m.scale.setScalar(e); });
 }
 /** Due o tre cose della stessa frase nella stessa scena, messe come dice la frase. Riusa le figure gia' fatte; i nomi non si scrivono. */
-/** Quanto puo' ancora scendere la cosa di sopra prima di toccare davvero quella di sotto: le scatole si toccano molto prima delle sagome. Solo fra disegni. */
-function cala(C, B) { const c = C.q.dati.profilo, b = B.q.dati.profilo; if (!c || !b) return 0; let m = 1e9; for (let i = 0; i < 60; i++) { const g = b.giu[i], x = (((i + 0.5) / 60 - 0.5) * B.w) / C.w + 0.5, u = c.su[Math.floor(x * 60)]; if (g !== null && u !== null && u !== undefined) m = Math.min(m, g * B.h + (1 - u) * C.h); } return m > 1e8 ? 0 : Math.max(0, m); }
+const sagoma = (q) => ({ w: q.w, h: q.h, profilo: q.q.dati.profilo });
+/** Dove sta il centro di B quando poggia davvero su C: le scatole si toccano molto prima delle sagome. */
+const poggia = (C, B, dx = 0) => C.position.y + C.y1 + C.h / 2 + B.h / 2 - B.y1 - 0.06 - scende(sagoma(C), sagoma(B), dx);
 const INSIEME = {
   onde(K, p) { const s = 1, A = K.metti(p.da, -0.72 * s, 1.12, -0.3, 2.4, 2.1), Z = K.metti(p.a, 0.72 * s, -1.12, -0.1, 2.4, 2.1), c = new THREE.CatmullRomCurve3([V(-0.45 * s, 0.75, 0.9), V(0.02, 0.05, 1.05), V(0.5 * s, -0.75, 0.9)]), F = flusso(K, c, p.cosa);
     return { box: RIQ, fai(k, t) { A.vivo(t); Z.vivo(t); A.acceso(0); F(fase(k, 0.02, 0.6) * 1.1, t); Z.acceso(0); Z.position.y = Z.y0 + 0.05 * Math.sin(t * 5) * fase(k, 0.55, 0.75); } }; },
@@ -36,10 +38,13 @@ const INSIEME = {
   rimbalza(K, p) { const s = 1, A = p.da && K.metti(p.da, -0.85 * s, 1.35, -0.3, 2.1, 1.75), M = K.metti(p.porta, 0.5 * s, A ? -1.1 : -0.7, -0.2, 2.8, 2.2), x1 = 0.35 * s, y1 = M.y0 + 0.35, va = new THREE.CatmullRomCurve3([V(-1.0 * s, 1.35, 1.0), V(-0.35 * s, (1.35 + y1) / 2, 1.0), V(x1, y1, 1.0)]), torna = new THREE.CatmullRomCurve3([V(x1, y1, 1.0), V(0.95 * s, (1.6 + y1) / 2, 1.0), V(1.35 * s, 1.75, 1.0)]), F = flusso(K, va, p.cosa, () => 1.1), G = flusso(K, torna, p.cosa, () => 0.9);
     return { box: RIQ, fai(k, t) { A?.vivo(t); M.vivo(t, 0.2); A?.acceso(0); M.acceso(0); F(fase(k, 0.02, 0.4) * 1.1, t); G(fase(k, 0.4, 0.8) * 1.1, t); } }; },
   sopra(K, p) { // una cosa poggiata su un'altra: si muovono insieme
-    const s = K.s, C = K.metti(p.a, 0, -0.95, -0.2, 3.5, 2.3), B = K.metti(p.da, 0, 0.95, 0.1, 2.0, 1.7), y1 = C.position.y + C.y1 + C.h / 2 + B.h / 2 - B.y1 - 0.12 - cala(C, B);
+    const s = K.s, C = K.metti(p.a, 0, -0.95, -0.2, 3.5, 2.3), B = K.metti(p.da, 0, 0.95, 0.1, 2.0, 1.7), y1 = poggia(C, B);
     const su = /^(?:ramp|salit|pendi|scivol)/i.test(p.a) ? C.q.dati.sale : 0;
-    if (su) { /* sale davvero lungo la rampa */ const an = su * Math.atan2(C.h, C.w), ny = Math.cos(an) * B.h * 0.5, nx = -Math.sin(an) * B.h * 0.5; return { box: RIQ, fai(k) { const e = lerp(0.12, 0.86, fase(k, 0.05, 0.95)) - 0.5; C.vivo(0, 0); B.vivo(0, 0); C.acceso(0); B.acceso(0); B.rotation.z = an; B.position.set(su * e * C.w + nx, C.position.y + C.y1 + e * C.h + ny, 0.5); } }; }
-    return { box: RIQ, el: 6, fai(k, t) { const e = sali(c01(k / 0.3)), x = lerp(-0.22, 0.22, fase(k, 0.3, 1)) * s; C.vivo(0, 0); B.vivo(0, 0); C.acceso(0); B.acceso(0); C.position.x = x; B.position.set(x, lerp(y1 + 0.9, y1, e) + 0.02 * Math.sin(t * 7) * e, 0.1); } }; },
+    if (su) { /* sale davvero lungo la rampa */ const an = su * Math.atan2(C.h, C.w), ny = Math.cos(an) * B.h * 0.5, nx = -Math.sin(an) * B.h * 0.5; return { box: RIQ, fai(k) { const e = lerp(0.12, 0.86, fase(k, 0.05, 0.95)) - 0.5; C.vivo(0, 0); B.vivo(0, 0); C.acceso(0); B.acceso(0); B.rotation.z = an; B.position.set(su * e * C.w + nx, C.position.y + C.y1 + (salita(sagoma(C), su * e + 0.5, su) - 0.5) * C.h + ny, 0.5); } }; }
+    return { box: RIQ, el: 6, fai(k, t) { const x = lerp(-0.22, 0.22, fase(k, 0.1, 1)) * s; C.vivo(0, 0); B.vivo(0, 0); C.acceso(0); B.acceso(0); C.position.x = x; /* poggiata dal primo istante, non in attesa a mezz'aria */ B.position.set(x, y1, 0.1); } }; },
+  attrezzi(K, p) { // la cosa lavorata sotto, gli attrezzi poggiati sopra. Se la cosa non ha un disegno, gli attrezzi in fila sullo stesso piano
+    const n = Math.min(3, p.voci.length), C = p.a ? K.metti(p.a, 0, -0.95, -0.2, 3.3, 2.3) : null, w = n > 1 ? 3.2 / n : 2.1, B = p.voci.slice(0, n).map((x, i) => K.metti(x, (i - (n - 1) / 2) * w, 0, 0.1 + 0.05 * i, w * 0.96, C ? 1.65 : 3)), Y = B.map((b) => (C ? poggia(C, b, b.x0) : -1.6 + b.h / 2 - b.y1));
+    return { box: RIQ, el: 6, fai(k) { C?.vivo(0, 0); C?.acceso(0); B.forEach((b, i) => { b.vivo(0, 0); b.acceso(0); /* gia' poggiati prima che la voce li nomini: nessuno resta in aria. Quando li nomina, due colpetti */ const c = c01((k - 0.12 * i) / 0.4); b.position.y = Y[i] + 0.2 * Math.abs(Math.sin(c * 2 * Math.PI)); }); } }; },
   stati(K, p) { // la stessa cosa in due momenti: prima e ora, al caldo e al freddo. I nomi dei due stati sono parole della frase
     const Y = [1.12, -1.2], T = [p.cosa, p.porta], N = T.map((x) => Number((/[\d.,]+/.exec(x)?.[0] || '').replace(/\.(?=\d{3})/g, '').replace(',', '.'))), mx = Math.max(...N), q = N.every((n) => n > 0) ? N.map((n) => Math.max(0.55, n / mx)) : [1, 1], B = [0, 1].map((i) => K.metti(p.da, 0, Y[i], 0, 2.5 * q[i], 1.75 * q[i])), L = T.map((x, i) => { const m = K.scritta(x, 2.6, 0.5, 0.9, undefined, 1); m.position.set(0, Y[i] - 1.02, 0.9); m.material.depthTest = false; m.renderOrder = 6; return m; });
     return { box: [0, -0.1, 3.9, 4.7], fai(k, t) { B.forEach((b, i) => { const e = i ? fase(k, 0.35, 0.65) : 1; b.vivo(t, i ? 0.3 : 1); b.nasce(i ? molla(e) : 1); L[i].material.opacity = e; b.acceso(0); }); } }; },

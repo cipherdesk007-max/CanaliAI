@@ -133,6 +133,12 @@ prova(misto.confronto.contains { $0.hasPrefix("Bonsai 2 9B + Qwen3.5 2B per le t
 // solo girato (scritto altrove): lo dice, senza promettere numeri
 var girato = DiarioCalore(); girato.apri(UUID(), calore: .normale, batteria: nil, inCarica: false, ora: t(0)); girato.rendering(3); girato.chiudi(ora: t(9), riuscito: true, girato: true)
 prova(girato.confronto.count == 1 && girato.confronto[0].contains("solo girati"), "solo girato: \(girato.confronto)")
+// i posti dietro alle figure: tempo e numero nel rapporto, e un diario di prima si legge ancora
+var coiPosti = DiarioCalore(); coiPosti.apri(UUID(), calore: .normale, batteria: nil, inCarica: false, ora: t(0)); coiPosti.posti(40, disegnati: 3); coiPosti.posti(7, disegnati: 3); coiPosti.chiudi(ora: t(60), riuscito: true)
+var senzaPosti = DiarioCalore(); senzaPosti.apri(UUID(), calore: .caldo, batteria: nil, inCarica: false, ora: t(0)); senzaPosti.posti(4, disegnati: 0); senzaPosti.chiudi(ora: t(9), riuscito: true)
+prova(coiPosti.riassunto.contains("posti 47 s (3 disegnati)") && senzaPosti.riassunto.contains("posti 4 s (fatti dal motore)") && !girato.riassunto.contains("posti"), "posti nel rapporto: \(coiPosti.riassunto)")
+let diPrima = String(decoding: try! JSONEncoder().encode(girato), as: UTF8.self)
+prova(!diPrima.contains("secondiPosti") && (try? JSONDecoder().decode(DiarioCalore.self, from: Data(diPrima.utf8)))?.video.first?.secondiPosti == nil && (try? JSONDecoder().decode(DiarioCalore.self, from: JSONEncoder().encode(coiPosti)))?.video.first?.posti == 3, "posti: i diari vecchi si leggono")
 // app ferma per ore, tetto dei video, un altro video aperto sopra
 d2.apri(UUID(), calore: .normale, batteria: 0.9, inCarica: false, ora: t(20_000)); d2.segna(calore: .normale, batteria: 0.9, inCarica: false, ora: t(40_000))
 prova(d2.video.last?.minuti == 0, "le ore con l'app ferma non si contano")

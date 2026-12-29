@@ -27,6 +27,8 @@ struct MisuraVideo: Codable, Equatable, Sendable {
     /// punti di batteria persi senza caricatore; nil = non si sa
     var batteria: Double?
     var inCarica = false
+    /// i posti disegnati dietro alle figure: tempo in tutto (anche quello gia' contato nell'AI) e quanti ne sono usciti. nil = misura di prima, o video senza posti
+    var secondiPosti: Double?, posti: Int?
     var scritto = false, girato = false
     /// l'app si e' chiusa a meta', o il lavoro e' stato fermato: non conta nei confronti
     var interrotto = false
@@ -109,6 +111,8 @@ struct DiarioCalore: Codable, Sendable {
     mutating func caricato() { cambia { $0.caricamenti += 1 } }
     mutating func riposato(_ s: Double) { cambia { $0.secondiRiposo += s } }
     mutating func rendering(_ s: Double) { cambia { $0.secondiRendering += s } }
+    /// `disegnati`: 0 a telefono caldo, quando li fa il motore.
+    mutating func posti(_ s: Double, disegnati: Int) { cambia { $0.secondiPosti = ($0.secondiPosti ?? 0) + max(0, s); $0.posti = max($0.posti ?? 0, disegnati) } }
 
     /// `nuovo`: l'id vero del video, che si conosce solo quando e' scritto.
     mutating func chiudi(ora: Date, riuscito: Bool, nuovo: UUID? = nil, scritto: Bool = false, girato: Bool = false) {
@@ -140,6 +144,7 @@ struct DiarioCalore: Codable, Sendable {
     static func riga(_ v: MisuraVideo) -> String {
         var r = [v.lungo ? "video lungo" : "Short", v.modello ?? ""].filter { !$0.isEmpty }
         r.append("AI \(tempo(v.secondiAI))" + (v.secondiRendering > 0 ? ", rendering \(tempo(v.secondiRendering))" : "") + (v.secondiRiposo >= 1 ? ", riposo \(tempo(v.secondiRiposo))" : ""))
+        if let s = v.secondiPosti { r.append("posti \(tempo(s)) (\((v.posti ?? 0) == 0 ? "fatti dal motore" : "\(v.posti ?? 0) disegnati"))") }
         if v.minuti >= 1 { r.append("in tutto \(tempo(v.minuti * 60))") }
         let parole = v.scritti > 0 ? "letti \(v.letti - v.riusati) token (+\(v.riusati) riusati), scritti \(v.scritti)" : "parole non misurate con questo modello"
         if v.chiamate > 0 { r.append("\(parole), \(v.chiamate) domande, \(v.caricamenti) caricamenti") }

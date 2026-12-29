@@ -5,7 +5,9 @@ import Foundation
 struct SchemaVideo: Codable, Hashable, Sendable {
     enum Esito: String, Codable, Sendable { case pari, primo, secondo, contrario, insieme, strada, su
         /// Due o tre cose vere nella stessa scena (azione .fa): che cosa passa fra loro, o come stanno.
-        case onde, passa, rimbalza, sopra, esce, stati }
+        case onde, passa, rimbalza, sopra, esce, stati
+        /// Quello che si lavora (`a`, se ha un corpo) e gli attrezzi con cui lo si fa (`voci`).
+        case attrezzi }
     struct Passo: Codable, Hashable, Sendable {
         var id: String, azione: Azione
         var cosa: String? = nil, da: String? = nil, a: String? = nil, porta: String? = nil, voci: [String]? = nil, esito: Esito? = nil
@@ -51,6 +53,7 @@ struct SchemaVideo: Codable, Hashable, Sendable {
         case .trasforma: return p.da != nil && p.a != nil
         case .confronta, .attacca: return n == 2
         case .passaggi, .elenca, .collega, .rompe, .cresce, .cala, .ripete, .mostra: return n >= 1
+        case .fa where p.esito == .attrezzi: return n >= (p.a == nil ? 2 : 1)
         case .fa: return p.porta != nil && (p.da != nil || p.a != nil) || p.da != nil && p.a != nil
         case .riempie: return p.cosa != nil || p.a != nil
         case .svuota: return p.cosa != nil || p.da != nil
@@ -84,6 +87,8 @@ struct LettoreSchema {
     private(set) var nomi: [Nome] = []
     private var verbi: [(i: Int, azione: A, r: String)] = []
     private var pronome: Set<Int> = []
+    /// Dove la frase dice che succede qualcosa.
+    var fatti: [Int] { verbi.map(\.i) }
 
     // MARK: parole
 
@@ -818,6 +823,7 @@ struct LettoreSchema {
         case .fa where p.esito == .passa: return c + (p.da.map { " da: \($0)" } ?? "") + " attraversa \(p.porta ?? "")" + (p.a.map { " fino a: \($0)" } ?? "") + ", dopo e' piu' debole"
         case .fa where p.esito == .rimbalza: return "\(c) torna indietro da: \(p.porta ?? "")"
         case .fa where p.esito == .onde: return "\(c) va da \(p.da ?? "") a \(p.a ?? "")"
+        case .fa where p.esito == .attrezzi: return (p.a.map { "\($0), con: " } ?? "gli attrezzi: ") + v.joined(separator: ", ")
         case .fa where p.esito == .stati: return "\(p.da ?? ""): \(p.cosa ?? "") a confronto con \(p.porta ?? "")"
         case .fa where p.esito == .sopra: return "\(p.da ?? "") sopra \(p.a ?? ""), insieme"
         case .fa where p.esito == .esce: return "\(p.a ?? "") dentro \(p.da ?? "")" + (p.cosa.map { ", \($0) esce" } ?? "")

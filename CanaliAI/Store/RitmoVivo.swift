@@ -79,6 +79,8 @@ enum RitmoVivo {
         }
         if modello != nil { segna(); salva() }
     }
+    /// Quanto e' costato mettere i posti dietro alle figure.
+    static func posti(da inizio: Date, disegnati: Int) { let s = Date().timeIntervalSince(inizio); con { $0.diario.posti(s, disegnati: disegnati) }; segna(); salva() }
     static func caricato() { con { $0.diario.caricato() } }
 
     /// Perche' un lavoro lungo e' fermo adesso, da mostrare; nil = nessuna attesa.

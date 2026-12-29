@@ -369,6 +369,11 @@ extension Giro {
 
     /// Mai due immagini di fila con la stessa parte, lo stesso evento e la stessa distanza: sembrano un fermo. Si cambia distanza e movimento, il fatto mostrato resta. Va fatto per ultimo, quando ci sono tutte.
     func ultimaMano(_ l: inout Lavoro) async {
+        if let x = secondiFatti(l) { l = x.lavoro; await log("Art director", x.frasi.joined(separator: ", ") + ": la frase dice due fatti, ora si vedono tutti e due") }
+        await vicine(&l)
+        if let x = inquadrature(l) { l = x.lavoro; await log("Art director", "\(x.cambi) inquadrature cambiate: la stessa figura restava uguale per troppe frasi") }
+    }
+    private func vicine(_ l: inout Lavoro) async {
         guard var s = l.scena else { return }
         let comp = Compilatore(catalogo.con(l.creati), controllo: ControlloScena(catalogo: catalogo.con(l.creati), schemaScena: controllo.schemaScena, schemaTempi: controllo.schemaTempi), comeScritto: l.tuo == true), C = comp.catalogo
         func camera(_ e: String) -> Bool { C.eventi[e]?.tipo == "camera" }

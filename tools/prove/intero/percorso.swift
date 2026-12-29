@@ -77,7 +77,7 @@ let figura = F
 @Sendable func creaSoggetti(_ creati: [String: SoggettoCreato], fonti: [String], esclusi: [String]) async throws -> [String: SoggettoCreato] {
     var C = Creatore(catalogo: fisso.senza(esclusi).con(creati), chiedi: chiedi, foto: { await foto.crea($0, parti: $1) }, log: { R.scrivi("[Scultore] \($0)") })
     var F = figura; F.coppie = true; F.vedere = detta.figure; let D = F
-    C.disegna = { cose in try await D.crea(cose.map { .init(cosa: $0) }, domanda: q, seme: 7) }
+    C.disegna = { cose in try await D.crea(cose.map { .init(cosa: $0, materia: Materie.trova($0, frasi: [], fonti: fonti)) }, domanda: q, seme: 7) }
     let e = try await C.crea(q, fonti: fonti)
     for n in e.note { R.scrivi("[Scultore] \(n)") }
     return creati.merging(e.creati) { a, _ in a }

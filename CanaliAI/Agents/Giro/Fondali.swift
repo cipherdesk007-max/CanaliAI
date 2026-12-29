@@ -37,6 +37,8 @@ struct Fondali: Sendable {
     var occhio: @Sendable (_ jpeg: [Data], _ domanda: String) async -> [String?] = { j, _ in j.map { _ in nil } }
     /// Quanti se ne possono disegnare adesso: dipende da quanto e' caldo il telefono. Si richiede prima di rifare.
     var quanti: @Sendable () -> Int = { Posto.massimo }
+    /// Quanti posti si disegnano a questo calore: tutti, due da tiepido, nessuno da caldo in su (li fa il motore).
+    static func quanti(tiepido: Bool, caldo: Bool) -> Int { caldo ? 0 : tiepido ? 2 : Posto.massimo }
     var log: @Sendable (String) async -> Void = { _ in }
 
     // MARK: il testo per chi disegna

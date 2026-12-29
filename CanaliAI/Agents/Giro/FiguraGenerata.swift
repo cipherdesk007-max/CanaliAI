@@ -42,6 +42,8 @@ struct FiguraGenerata: Sendable {
     struct Descrizione: Hashable, Sendable { var cosa: String, inglese: String, dentro = false, aspetto = "", parti: [String] = []
         /// Di che colore e' di fuori. Serve solo a scegliere il fondo: a chi disegna non si dice.
         var colore = ""
+        /// Di che materiale e', se il video lo dice (Materie.swift). In inglese; vuoto = non lo dice.
+        var materia = ""
         /// Vista da dietro (la serpentina del frigorifero): lo dice solo un'immagine libera, mai il modello di testo.
         var dietro = false
         /// Tutti i pezzi, anche quelli che da fuori non si nominano, e la voce inglese dove cercare le immagini.
@@ -56,7 +58,7 @@ struct FiguraGenerata: Sendable {
         var chiesta = false
         var id: String { coppia ? cosa + SoggettoCreato.nomeDentro : cosa }
         /// Una cosa bianca su fondo bianco non si ritaglia: il frigorifero aveva perso meta' della porta.
-        var chiara: Bool { (colore + " " + aspetto).range(of: #"\b(?:white|ivory|snowy|milky|porcelain|cream|pearl|off-white|silver|chrome|pale gr[ae]y|light gr[ae]y)\b"#, options: [.regularExpression, .caseInsensitive]) != nil }
+        var chiara: Bool { (colore + " " + aspetto + " " + materia).range(of: #"\b(?:white|ivory|snowy|milky|porcelain|cream|pearl|off-white|silver|chrome|pale gr[ae]y|light gr[ae]y)\b"#, options: [.regularExpression, .caseInsensitive]) != nil }
     }
 
     /// Un pezzo che la figura deve far vedere: in inglese per chi disegna, in italiano per le frasi.
@@ -148,8 +150,9 @@ struct FiguraGenerata: Sendable {
         func chi(_ s: String, _ p: String, _ tetto: Int) async throws -> String { try await chiedi("Scultore", s, p, .init(tetto: tetto, temperatura: 0)) }
         let titolo = await inglese(r.cosa), v = Self.righe(try await chi(Self.system, Self.promptPezzi(r.cosa, domanda: domanda, frasi: r.frasi), 130))
         let n = Self.righe(try await chi(Self.systemInglese, Self.promptNome(r.cosa, domanda: domanda, frasi: r.frasi, titolo: titolo), 50))
-        let nome = (n["name"] ?? titolo ?? "").trimmingCharacters(in: CharacterSet(charactersIn: " .\"'")).lowercased()
-        var P = Self.pezzi(v, nome: nome)
+        let nome = Self.una((n["name"] ?? titolo ?? "").trimmingCharacters(in: CharacterSet(charactersIn: " .\"'")).lowercased())
+        // "martelli di rame", "martelli da cava" non sono pezzi di un martello: sono altri martelli
+        var P = Self.pezzi(v, nome: nome).filter { p in let q = Self.una(p.inglese.lowercased()); return q == nome || !q.hasSuffix(" " + nome) }
         if !P.isEmpty { P = Self.colPosto(P, try await chi(Self.systemInglese, Self.promptPosti(nome, domanda: domanda, pezzi: P.map(\.inglese)), 130)) }
         for i in P.indices {
             if Self.c(P[i].posto, Self.interno) { P[i].nascosto = true } else { P[i].nascosto = try await chi(Self.systemParola, Self.promptDentro(nome, P[i]), 4).uppercased().contains("INSIDE") }
@@ -157,7 +160,15 @@ struct FiguraGenerata: Sendable {
         var d = Self.leggi(Self.descritta(nome, P, frasi: r.frasi), cosa: r.cosa, frasi: r.frasi)
         d?.colore = n["colour"] ?? n["color"] ?? ""
         d?.pezzi = P; d?.voce = titolo ?? nome
+        // il nome lo dice gia': "wooden sled", "ice crystal"
+        if let m = r.materia, !m.split(separator: " ").contains(where: { nome.contains($0) }) { d?.materia = m }
         return d
+    }
+    /// Se ne disegna una: "hammers" -> "hammer". Le cose che in inglese si dicono solo al plurale restano.
+    static func una(_ nome: String) -> String {
+        guard nome.range(of: #"(?:ss|us|is|os|ics)$|\b(?:scissors|pliers|glasses|goggles|binoculars|trousers|pants|jeans|shorts|tongs|tweezers|headphones|clothes|stairs|lens|gas|bellows|gallows|series|species)$"#, options: .regularExpression) == nil else { return nome }
+        for (re, con) in [("ives$", "ife"), ("(?<=l)eaves$", "eaf"), ("(?<=[^aeiou])ies$", "y"), ("(?<=ch|sh|x|ss|zz)es$", ""), ("(?<=[a-z])s$", "")] { if let r = nome.range(of: re, options: .regularExpression) { return nome.replacingCharacters(in: r, with: con) } }
+        return nome
     }
     /// La stessa cosa dalla parte che le immagini libere fanno vedere. Da dietro si nominano solo i pezzi visti li'.
     static func girata(_ d: Descrizione, _ s: Riferimenti.Scelta, frasi: [String]) -> Descrizione {
@@ -166,7 +177,7 @@ struct FiguraGenerata: Sendable {
         if s.vista == .dietro, d.dentro, frasi.contains(where: { " \(Scultura.piatto($0)) ".contains(" all interno ") }) { return d }
         let P = s.vista == .dentro ? d.pezzi : d.pezzi.filter { s.pezzi.contains($0.inglese) }.map { var p = $0; p.nascosto = false; return p }
         guard var n = leggi(descritta(d.inglese, P, frasi: [], apri: s.vista == .dentro), cosa: d.cosa) else { return d }
-        n.inglese = d.inglese; n.dietro = s.vista == .dietro; n.colore = d.colore; n.pezzi = P; n.voce = d.voce
+        n.inglese = d.inglese; n.dietro = s.vista == .dietro; n.colore = d.colore; n.pezzi = P; n.voce = d.voce; n.materia = d.materia
         return n
     }
 
@@ -177,7 +188,8 @@ struct FiguraGenerata: Sendable {
     static func testo(_ d: Descrizione, piu: String? = nil, grigio: Bool? = nil, capo mio: String? = nil) -> String {
         let stile = grigio ?? d.chiara ? Self.stile.replacingOccurrences(of: "pure white", with: "plain medium gray") : Self.stile
         let capo = mio ?? Riferimenti.capo(d.vista, d.inglese) ?? (d.dentro ? "Detailed textbook cutaway illustration of a single \(d.inglese), side view, half of it removed so the whole inside is exposed, \(intera)" : "A single \(d.inglese), \(intera), slight three-quarter view")
-        return [capo, piu, d.aspetto.isEmpty ? nil : d.aspetto, stile]
+        // di uno spaccato si vede il dentro, che e' d'altro
+        return [capo, piu, d.aspetto.isEmpty ? nil : d.aspetto, d.materia.isEmpty || d.dentro ? nil : "Made of \(d.materia)", stile]
             .compactMap { $0.map { $0.trimmingCharacters(in: CharacterSet(charactersIn: " .")) } }.joined(separator: ". ") + "."
     }
 
@@ -343,7 +355,9 @@ struct FiguraGenerata: Sendable {
     // MARK: la catena
 
     /// Una cosa da disegnare e le frasi che la nominano.
-    struct Richiesta: Hashable, Sendable { var cosa: String, frasi: [String] = [] }
+    struct Richiesta: Hashable, Sendable { var cosa: String, frasi: [String] = []
+        /// Vedi Materie.trova.
+        var materia: String? = nil }
 
     /// Una figura che si riconosce, prima di darle la terza dimensione. `s` = il ritaglio appena fatto; nil = era gia' in casa. `approvata` = sta nella libreria.
     private struct Buona { var d: Descrizione, x: SoggettoCreato, immagine: Data, maschera: Data, s: Scontorno?, approvata = false }
@@ -368,7 +382,7 @@ struct FiguraGenerata: Sendable {
     /// "Rifallo" chiesto per lo spaccato di una coppia: e' lei, tagliata.
     private func daSola(_ r: Richiesta, domanda: String) async throws -> Descrizione? {
         guard r.cosa.hasSuffix(SoggettoCreato.nomeDentro) else { return try await descrivi(r, domanda: domanda) }
-        guard let d = try await descrivi(.init(cosa: String(r.cosa.dropLast(SoggettoCreato.nomeDentro.count)), frasi: r.frasi), domanda: domanda) else { return nil }
+        guard let d = try await descrivi(.init(cosa: String(r.cosa.dropLast(SoggettoCreato.nomeDentro.count)), frasi: r.frasi, materia: r.materia), domanda: domanda) else { return nil }
         var n = Self.vista(d, dentro: true); n.coppia = true
         return n
     }
@@ -376,7 +390,7 @@ struct FiguraGenerata: Sendable {
     static func vista(_ d: Descrizione, dentro: Bool) -> Descrizione {
         let P = dentro ? d.pezzi : d.pezzi.filter { !$0.nascosto }
         var n = leggi(descritta(d.inglese, P, frasi: [], apri: dentro), cosa: d.cosa) ?? d
-        n.inglese = d.inglese; n.colore = d.colore; n.pezzi = P; n.voce = d.voce; n.dentro = dentro; n.dietro = false; n.interniSuoi = d.interni
+        n.inglese = d.inglese; n.colore = d.colore; n.pezzi = P; n.voce = d.voce; n.materia = d.materia; n.dentro = dentro; n.dietro = false; n.interniSuoi = d.interni
         return n
     }
     private static let taglio = #"\b(?:tagliat[oaie]|spaccat[oaie]|a meta|sezione|sezionat[oaie]|apert[oaie]|intern[oaie]|dentro)\b"#
@@ -816,6 +830,20 @@ extension Giro {
                 }
             }
         }
+        // "con scalpelli e martelli": gli attrezzi che la frase nomina si vedono sempre. Il primo di ogni frase passa davanti a una cosa detta una volta sola; un altro puo' aggiungersi, perche' non prende un posto suo nella scena
+        if posti > 0 {
+            var ferri: [String] = [], inPiu = 1
+            for f in frasi {
+                for (k, n) in Self.attrezzi(f.testo).prefix(2).enumerated() {
+                    guard let c = mio.leggiFigure("1 | \(n.testa)", [f], l, posti: 1).first else { continue }
+                    if let j = chieste.firstIndex(where: { Creatore.stessa($0.cosa, c.cosa) }) { ferri.append(chieste[j].cosa); continue }
+                    if chieste.count >= posti, k > 0, inPiu == 0 { continue }
+                    if try await Creatore.idea(c.cosa, chiedi) { continue }
+                    if chieste.count >= posti { if k == 0, let j = chieste.lastIndex(where: { peso($0) <= 1 && !ferri.contains($0.cosa) }) { chieste.remove(at: j) } else if inPiu > 0 { inPiu -= 1 } else { continue } }
+                    chieste.append(.init(cosa: c.cosa, frasi: [f.id])); ferri.append(c.cosa)
+                }
+            }
+        }
         var pronte: [String: SoggettoCreato] = [:]
         for c in chieste {
             // una scultura tenuta non si puo' mettere in una frase sola (mettiFoto vuole una figura ritagliata): allora si disegna
@@ -825,7 +853,7 @@ extension Giro {
         // il Sole, la Terra, una foglia: nel catalogo ci sono gia', fatti bene. Ridisegnarli darebbe due versioni della stessa cosa
         let nostre = Dictionary(chieste.compactMap { c in pronte[c.cosa] == nil ? delCatalogo(c.cosa, l).map { (c.cosa, $0) } : nil }) { a, _ in a }
         chieste.removeAll { nostre[$0.cosa] != nil }
-        let R = chieste.filter { pronte[$0.cosa] == nil }.map { c in FiguraGenerata.Richiesta(cosa: c.cosa, frasi: frasi.filter { c.frasi.contains($0.id) }.map(\.testo)) }
+        let R = chieste.filter { pronte[$0.cosa] == nil }.map { c in FiguraGenerata.Richiesta(cosa: c.cosa, frasi: frasi.filter { c.frasi.contains($0.id) }.map(\.testo), materia: Materie.trova(c.cosa, frasi: scena.frasi.map(\.testo), fonti: l.fonti.filter { $0.lingua != "en" }.map(\.testo))) }
         if !R.isEmpty { pronte.merge(try await F.crea(R, domanda: l.domanda, seme: UInt64(max(0, l.seme)))) { a, _ in a } }
         let piatte = pronte
         // il rilievo costa memoria: con il soggetto, al massimo due figure tonde
