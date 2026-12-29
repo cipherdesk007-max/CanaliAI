@@ -58,11 +58,12 @@ def tema(t):
         r['catena'], r['catena_ok'] = catena(g)
         if r['catena_ok']: break
     if not r['catena_ok']: r['fermo'] = 'catena'; return r   # da una catena sbagliata non nasce un copione buono
-    cat = r['catena']; prev = dif = None; r['giri'] = []
+    cat = r['catena']; passi_ = len(N.leggi_catena(cat, t)[1]); prev = dif = None; r['giri'] = []
     for g in (0, 1):
         o = ask(N.frasi(t, cat, dif, prev), 900, 0.5, g, **kw); prev = o; F = p1.leggi_frasi(o, t); giro = dict(testo=o); r['giri'].append(giro)
         for z in range(3):   # com'e' uscito, poi al massimo due riparazioni
             L = [f for f, _ in F]; tutti_ = N.difetti_frasi(F, t, cat)[0]; d = [x for x in tutti_ if not x.startswith(("l'ultima frase non risponde", 'la spiegazione non e'))] + [f'parola inesistente: {w}' for w in D.ignote(L, t)]; no, inu, com = {}, [], ''
+            if not d and len(L) - 2 > passi_ + 2: d = [f'il testo ripete: la spiegazione ha {passi_} passi e le frasi in mezzo sono {len(L) - 2}. Una frase per passo, senza ridire']   # api regine: otto frasi per dire "pappa reale"
             if not d:
                 com, c = D.completa(t, L)
                 if not c: d = ['chi legge non ha la risposta intera. ' + com.strip()[:120]] + [y for y in tutti_ if y.startswith('la spiegazione non e')][:2]
@@ -93,7 +94,8 @@ def conteggi():
         for x in L.get('righe', []): c['porta_si' if x['vera'] else 'porta_no'] += 1
     return c, X
 def domande_():
-    V = {t['id']: pulito(t) for t in J('domande', [])}; v = J('interesse', {}); num = lambda k: int(m[0]) if (m := re.search(r'\d+', v.get(k, ''))) else 0; return sorted(V.values(), key=lambda t: -num(t['id'])) if v else list(V.values())
+    # su Colab si lasciano stare le domande che sta gia' facendo l'altra macchina
+    via = {t['id'] for t in json.load(open('dati/v2/grezzi/domande.json'))} if os.environ.get('COLAB') else set(); V = {t['id']: pulito(t) for t in J('domande', []) if t['id'] not in via}; v = J('interesse', {}); num = lambda k: int(m[0]) if (m := re.search(r'\d+', v.get(k, ''))) else 0; return sorted(V.values(), key=lambda t: -num(t['id'])) if v else list(V.values())
 def temi():
     V = domande_(); R = corri('temi', [(t['id'], t) for t in V], tema, lambda: conteggi()[0]['autore'] >= META['autore']); conta(); return R
 def voci():

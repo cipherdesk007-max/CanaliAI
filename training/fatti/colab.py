@@ -5,7 +5,7 @@ from pathlib import Path
 QUI = Path(__file__).resolve().parent; os.chdir(QUI); L = Path(os.environ.get('LAVORO', '/content/lavoro')); S = Path(os.environ.get('SALVA', '/content/salvataggi')); CART = L / 'dati'
 GGUF = 'https://huggingface.co/unsloth/Qwen3.6-35B-A3B-GGUF/resolve/a483e9e6/Qwen3.6-35B-A3B-UD-IQ3_S.gguf'; GSHA = '66a3ca888ce13482b40c333db2432c0ebde3a7b13754fc29f0c6f5e89703ec66'
 LLAMA = '5090ef2882aa8c665218b633b840ef48afd186c0'; WIKI = 'https://huggingface.co/datasets/wikimedia/wikipedia/resolve/main/20231101.it/train-0000{}-of-00010.parquet'; BASE = 'Qwen/Qwen3.5-4B'
-amb = dict(os.environ, CART=str(CART), WIKI_IT=str(L / 'wiki_it'), PYTHONUNBUFFERED='1')
+amb = dict(os.environ, CART=str(CART), WIKI_IT=str(L / 'wiki_it'), PYTHONUNBUFFERED='1', COLAB='1')
 def dice(*x): print(time.strftime('[%H:%M]'), *x, flush=True)
 def fai(c, **k): dice(c if isinstance(c, str) else ' '.join(map(str, c))); sp.run(c, shell=isinstance(c, str), check=True, **k)
 def scarica(u, f, minimo=1):

@@ -47,7 +47,7 @@ def guarda(t, F):
     return cit, no
 def ripete(L):
     """Le frasi di mezzo che ridicono una cosa gia' detta: parole in comune, o giudizio del maestro. L'ultima puo' riassumere, le altre no."""
-    x = {k for k in range(3, len(L)) if any(SI_.gia_detto(L[k - 1], L[j - 1]) >= 0.6 for j in range(2, k))}
+    x = {k for k in range(3, len(L)) if any(SI_.gia_detto(L[k - 1], L[j - 1]) >= 0.5 for j in range(2, k)) or SI_.gia_detto(L[-1], L[k - 1]) >= 0.6 and SI_.gia_detto(L[k - 1], L[-1]) >= 0.5}   # anche chi anticipa la chiusura
     o = ask((M.ESAMINA, "Testo:\n" + '\n'.join(f'{k}. {f}' for k, f in enumerate(L, 1)) + f"\n\nQuali frasi, fra la 3 e la {len(L) - 1}, ridicono con altre parole la stessa idea di una frase PRIMA, senza aggiungere un passo nuovo? Solo i numeri separati da virgole, oppure NESSUNA."), 24, 0)
     return sorted(x | {int(v) for v in re.findall(r'\d+', o) if 3 <= int(v) < len(L)})
 def ignote(L, t):
