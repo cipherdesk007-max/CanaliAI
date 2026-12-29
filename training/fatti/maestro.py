@@ -8,8 +8,9 @@ def ask(sp, k=600, temp=0.7, seed=0, top_p=0.95, top_k=40):
     b = dict(messages=[dict(role='system', content=sp[0]), dict(role='user', content=sp[1])], temperature=temp, top_p=top_p, top_k=top_k, seed=seed, max_tokens=k, chat_template_kwargs=dict(enable_thinking=False))
     r = json.load(op.open(urllib.request.Request(f'http://127.0.0.1:{PORT}/v1/chat/completions', json.dumps(b).encode(), {'Content-Type': 'application/json'}), timeout=3000))
     return r['choices'][0]['message']['content'].strip()
-def J(n, d=None): f = f'maestro/{n}.json'; return json.load(open(f)) if os.path.exists(f) else d
-def W(n, d): json.dump(d, open(f'maestro/{n}.json.t', 'w'), ensure_ascii=False, indent=0); os.replace(f'maestro/{n}.json.t', f'maestro/{n}.json')
+CART = os.environ.get('CART', 'maestro')   # cartella dei dati: maestro (v1) o dati/v2
+def J(n, d=None): f = f'{CART}/{n}.json'; return json.load(open(f)) if os.path.exists(f) else d
+def W(n, d): json.dump(d, open(f'{CART}/{n}.json.t', 'w'), ensure_ascii=False, indent=0); os.replace(f'{CART}/{n}.json.t', f'{CART}/{n}.json')
 def go(name, items, f):
     """items: [(chiave, x)]; salva dopo ognuno."""
     R = J(name, {}); todo = [(k, x) for k, x in items if k not in R]; t = time.time()
