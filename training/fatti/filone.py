@@ -141,6 +141,23 @@ def passi():
         r = D.passi_tema(t); f = lambda c: K.fonte(t, [c]); Y = r.get('righe', [])
         return dict(vere=[[x, f(c)] for _, x, c, v, _ in Y if v], falsi=[[x, f(c), m] for _, x, c, v, m in Y if not v and len(m.split()) <= 25], buone=[[x, m, f(c), r['rifatte'][i]] for i, x, c, v, m in Y if i in r.get('rifatte', {}) and SI.gia_detto(r['rifatte'][i], x) >= 0.5])
     T = list(tutti_temi().values()); random.Random(11).shuffle(T); corri('passi2', [(t['id'], t) for t in T], one, lambda: all((c := conteggi()[0])[k] >= META[k] * 1.15 for k in ('controllore_no', 'controllore_si', 'riparatore'))); conta()
+def elenco_esami():
+    Q = sorted({q for q in FUORI if q.endswith('?') and len(q) < 90}); m = (len(Q) + 2) // 3; return [Q[i:i + m] for i in range(0, len(Q), m)]
+def stessa_domanda(q, L):
+    """La stessa domanda con altre parole ("si scurisce con il sole" = "si abbronza"): le parole in comune non bastano, lo dice il maestro. L'elenco sta davanti, cosi' si legge una volta sola."""
+    o = ask((M.ESAMINA, 'Elenco:\n' + '\n'.join(f'{k}. {x}' for k, x in enumerate(L, 1)) + f"\n\nDomanda nuova: {q}\n\nNell'elenco c'è una domanda che chiede la stessa cosa, anche con altre parole, cioè che avrebbe la stessa risposta? Scrivi solo il suo numero. Se non c'è scrivi 0."), 5, 0); m = re.search(r'\d+', o); n = int(m[0]) if m else 0
+    return L[n - 1] if 1 <= n <= len(L) else None
+def doppioni(solo=None):
+    """Su tutti i temi che lasciano esempi. Si lancia prima di montare; monta si rifiuta se ne manca uno."""
+    X = solo or [k for k, r in leggi('temi').items() if r.get('catena_ok') or r.get('falsi') or r.get('buone')]
+    for n, L in enumerate(elenco_esami()): corri(f'doppioni{n}', [(q, q) for q in X], lambda q: dict(come=stessa_domanda(q, L)))
+def uguali_esami():
+    out = {}; N_ = [leggi(f'doppioni{n}') for n in range(len(elenco_esami()))]
+    for k, r in leggi('temi').items():
+        if not (r.get('catena_ok') or r.get('falsi') or r.get('buone')): continue
+        if any(k not in d for d in N_): out[k] = 'da controllare'
+        else: out.update({k: d[k]['come'] for d in N_ if d[k].get('come') or d[k].get('errore')})
+    return out
 def monta():
     """Tutti gli esempi, compresi quelli di prima (dati_v2.monta), con divisione per tema, controllo degli esami e massimi per compito."""
     T = tutti_temi(); out = []
@@ -150,7 +167,7 @@ def monta():
         B = r.get('buone', [])
         if B:
             q = random.Random(k); n = [1] * (q.random() < 0.55); n = sorted(n + q.sample(range(2, 13), len(B) - len(n))); add('riparatore', k, N.ripara(k, [(f'F{e}', x, m, f) for e, (x, m, f, _) in zip(n, B)]), '\n'.join(f'F{e}) {b[3]}' for e, b in zip(n, B)))
-    esclusi = set(J('letti_no', []))   # tolti alla lettura uno per uno
+    U = uguali_esami(); print('temi uguali a domande d\'esame, o non controllati, tolti:', len(U), list(U.items())[:5]); esclusi = set(U) | set(J('letti_no', []))   # tolti alla lettura uno per uno
     for k, r in leggi('temi').items():
         if k in esclusi or r.get('errore') or 'tema' not in r: continue
         t = r['tema']; coppie(k, r)
@@ -190,5 +207,5 @@ def tutto():
         if len(J('quesiti')) < n + 20: break
     for f in (passi, porta, chat):
         if time.time() < fine: f()
-    monta(); conta()
+    doppioni(); monta(); conta()
 if __name__ == '__main__': globals()[sys.argv[2]]()
