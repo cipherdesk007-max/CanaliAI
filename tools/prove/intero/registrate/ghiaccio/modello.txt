@@ -74,19 +74,21 @@ F7 1
 === Immagini | b3bf20ce433a7695 | Un video spiega: "Perché il ghiaccio galleggia sull'acqua" Sullo schermo c'e' gia': le mol
 NESSUNA
 
-=== Riparatore | 7eee435dc4756f5c | molecole = le molecole d'acqua da vicinissimo - molecole.insieme (tutto il soggetto): solo
-I3) dispongono | molecole.insieme | sorvola | prima: anelli da un lato | dopo: anelli dall'altro lato | intero
-I4) spazio | molecole.insieme | avvicina | prima: anelli da lontano | dopo: il vuoto da vicino | intero
-I6) spazio | molecole.insieme | allontana | prima: molecole da lontano | dopo: molecole larghe | intero
-
-=== Riparatore | 313e2b5bb8b663d4 | molecole = le molecole d'acqua da vicinissimo - molecole.insieme (tutto il soggetto): solo
-I3) dispongono | molecole.insieme | sorvola | prima: anelli da un lato | dopo: anelli dall'altro lato | intero
-I4) spazio | molecole.insieme | avvicina | prima: anelli da lontano | dopo: il vuoto da vicino | intero
-I6) spazio | molecole.insieme | allontana | prima: molecole da lontano | dopo: molecole larghe | intero
-
 === Scenografo | 29bf1f06a092ef1a | Un video spiega: "Perché il ghiaccio galleggia sull'acqua" E' diviso in 4 pezzi: A1: Perch
 A1 | terra | giorno | acqua | frozen lake surface at sunrise | una superficie di lago ghiacciata al mattino
 A2 | terra | giorno | acqua | frozen lake surface at sunrise | una superficie di lago ghiacciata al mattino
 A3 | terra | giorno | acqua | frozen lake surface at sunrise | una superficie di lago ghiacciata al mattino
 A4 | terra | giorno | acqua | frozen lake surface at sunrise | una superficie di lago ghiacciata al mattino
 COSA: ghiaccio che galleggia = floating ice
+
+=== Riparatore | a974ea3c0888a595 | molecole = le molecole d'acqua da vicinissimo - molecole.insieme (tutto il soggetto): solo
+I3) dispongono | molecole.reticolo | avvicina | prima: le molecole d'acqua da vicinissimo, da lontano | dopo: le molecole d'acqua da vicinissimo, da vicino | medio
+I5) molecole | molecole.reticolo | avvicina | prima: le molecole d'acqua da vicinissimo, da lontano | dopo: le molecole d'acqua da vicinissimo, da vicino | intero
+I6) acqua | molecole.reticolo | raffredda | prima: la griglia del ghiaccio, piena di vuoti, prima | dopo: la griglia del ghiaccio, piena di vuoti: raffredda | medio
+I7) spazio | molecole.reticolo | avvicina | prima: le molecole d'acqua da vicinissimo, da lontano | dopo: le molecole d'acqua da vicinissimo, da vicino | medio
+I10) ghiaccio | molecole.insieme | allontana | prima: le molecole d'acqua da vicinissimo, da vicino | dopo: le molecole d'acqua da vicinissimo, da lontano | medio
+
+=== Riparatore | 27755cc7bd35ddb6 | molecole = le molecole d'acqua da vicinissimo - molecole.insieme (tutto il soggetto): solo
+I3) dispongono | molecole.reticolo | avvicina | prima: le molecole d'acqua da vicinissimo, da lontano | dopo: le molecole d'acqua da vicinissimo, da vicino | medio
+I6) acqua | molecole.reticolo | raffredda | prima: la griglia del ghiaccio, piena di vuoti, prima | dopo: la griglia del ghiaccio, piena di vuoti: raffredda | medio
+I7) spazio | molecole.reticolo | avvicina | prima: le molecole d'acqua da vicinissimo, da lontano | dopo: le molecole d'acqua da vicinissimo, da vicino | medio

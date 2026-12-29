@@ -314,6 +314,8 @@ extension Giro {
             }
             scritti += 1
             let primo = testi.first ?? "", straniero = !inItaliano(primo)
+            // "terra | acqua | frozen lake": un suolo che all'aperto non c'e' farebbe disegnare un prato. Lo dice il nome del posto
+            if tipo == .terra, materia == nil || materia == .acqua || materia == .nessuna, straniero { materia = suolo(primo) ?? materia }
             let grezzo = straniero ? parole(primo, 7) : "", en = tipo == .dentro ? grezzo : senza(grezzo, cosa), base = Posto.nomeInglese(tipo, Posto.materia(tipo, materia))
             let vale = en.split(separator: " ").count >= 2 && !FiguraGenerata.vietata(en) && !inventato(en) && en != esempio
             scelti.append(Posto(tipo, ora ?? .giorno, materia, dice: testi.count > 1 ? senzaCon(italiano(testi[1]), en, grezzo) : !straniero ? italiano(primo) : "", inglese: vale ? en : base))
@@ -321,6 +323,11 @@ extension Giro {
         // chi non dice dove sta va dal vicino, se quello l'ha scelto il modello; se no nel posto del video
         let voluti = scelti.indices.map { i in scelti[i] ?? (scritti > 0 ? scelti[..<i].last { $0 != nil } ?? scelti[i...].first { $0 != nil } : nil).flatMap { $0 } ?? tutto ?? Posto(.stanza) }
         return (raccogli(voluti, s.atti.map(\.id)), cosa, scritti)
+    }
+    /// Il suolo che un nome inglese dice da solo.
+    static func suolo(_ en: String) -> Posto.Materia? {
+        let T: [(Posto.Materia, String)] = [(.neve, "frozen|ice|icy|snowy?|glaciers?|arctic|polar"), (.sabbia, "sand|sandy|deserts?|dunes?|beach|riverbank"), (.roccia, "rocky?|rocks|quarry|canyon|cliffs?|volcan\\w+|cave|mountains?"), (.asfalto, "roads?|streets?|city|asphalt|highway|airport"), (.terriccio, "soil|mud|muddy|forest|woods?"), (.erba, "grass|grassy|meadow|fields?|garden")]
+        return T.first { en.range(of: "\\b(?:\($0.1))\\b", options: [.regularExpression, .caseInsensitive]) != nil }?.0
     }
     private static func inItaliano(_ t: String) -> Bool { t.range(of: #"\b(?:un[oa]?|il|lo|la|gli|di|d[ae]l(?:l[aoe])?|dei|degli|con|[sn][ue]l(?:l[aoe])?|sui|nei|all[aoe]|che|perch[eé])\b"#, options: [.regularExpression, .caseInsensitive]) != nil }
     /// "una cucina con frigorifero": se in inglese il pezzo col "with" e' andato via, va via anche qui.

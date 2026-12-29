@@ -37,6 +37,9 @@ func provaMontaggio() async {
     let singolari = [("hammers", "hammer"), ("stone blocks", "stone block"), ("knives", "knife"), ("leaves", "leaf"), ("batteries", "battery"), ("brushes", "brush"), ("scissors", "scissors"), ("glass", "glass"), ("compass", "compass"), ("bus", "bus"), ("sled", "sled"), ("eyes", "eye"), ("shoes", "shoe")]
     ok("una cosa sola: chi disegna legge il singolare", singolari.allSatisfy { F.una($0.0) == $0.1 }, "\(singolari.map { F.una($0.0) })")
 
+    let suoli: [(String, Posto.Materia?)] = [("frozen lake surface at sunrise", .neve), ("limestone quarry with large blocks", .roccia), ("sandy riverbank", .sabbia), ("busy city street", .asfalto), ("wide green meadow", .erba), ("open place", nil)]
+    ok("posti: il suolo lo dice il nome, un lago ghiacciato non diventa un prato", suoli.allSatisfy { Giro.suolo($0.0) == $0.1 }, "\(suoli.map { Giro.suolo($0.0)?.rawValue ?? "-" })")
+
     // 2. il secondo fatto
     let fatti: [(String, String?)] = [
         ("Le rampe vengono tolte e la piramide brilla al sole.", "piramide"), ("Quando la piramide cresce, le rampe diventano più lunghe.", "rampe"), ("Il sole scalda il mare, e la nuvola sale.", "nuvola"), ("La valvola si apre, ma il pistone resta fermo.", "pistone"),
@@ -61,6 +64,11 @@ func provaMontaggio() async {
         ok("inquadrature: mai uguale a una delle due prima, e la distanza cambia sempre", diverse && sana(g, r?.lavoro), "\(v)")
         ok("inquadrature: quello che succede non cambia", M.map(\.evento) == l.scena!.immagini.map(\.evento) && M.map(\.parte) == l.scena!.immagini.map(\.parte) && M.first == l.scena!.immagini.first)
         ok("inquadrature: gia' diverse, non si tocca niente", r.map { g.inquadrature($0.lavoro) == nil } == true)
+        let pezzi = ["Come è fatta l'acqua?|molecole.insieme avvicina medio acqua", "Le molecole si legano fra loro.|molecole.insieme avvicina medio molecole", "Poi la griglia si allarga.|molecole.reticolo gonfia medio griglia", "Così le molecole occupano più spazio.|molecole.insieme avvicina medio molecole"]
+        if let (h, m) = scenaRegista("parti della stessa figura", [("blocco", [])], pezzi) {
+            let W = (h.inquadrature(m)?.lavoro ?? m).scena!.immagini, viste = W.map { "\($0.parte)|\($0.vista.piano)|\($0.vista.lato ?? "")" }
+            ok("inquadrature: una parte in mezzo non fa ripetere la stessa vista", m.scena!.immagini.contains { $0.parte == "molecole.reticolo" } && Set(viste).count == 4, "\(viste)")
+        }
         let miste: [String] = ferme.enumerated().map { k, r in k % 3 == 2 ? "Poi arriva la slitta piena.|slitta.insieme avvicina intero slitta" : r }
         if let (h, m) = scenaRegista("due", [("blocco", []), ("slitta", [])], miste) { ok("inquadrature: due di fila non bastano", h.inquadrature(m) == nil) }
     }

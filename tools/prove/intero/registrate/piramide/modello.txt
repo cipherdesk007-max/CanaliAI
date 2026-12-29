@@ -335,14 +335,63 @@ COSA: piramide di Cheope = Cheops pyramid
 === Occhio | fbd1da57eb0da87f | Che cosa si vede in questa immagine? Rispondi solo col nome della cosa in italiano, una o
 martello
 
-=== Occhio | da28ca5260641d05 | What is shown in this image? Answer only with the English name of the thing, one or two wo
-metal cap
+=== Scultore | 0d377074f4737cb9 | "martelli" e' una cosa che esiste davvero e ha una forma, oppure un concetto astratto? Ris
+COSA
 
-=== Occhio | fbd1da57eb0da87f | Che cosa si vede in questa immagine? Rispondi solo col nome della cosa in italiano, una o
-tappo di metallo
+=== Scultore | 96641f4da5249382 | Che cos'e': martelli? 1. un oggetto, un animale, una pianta, un cibo, un edificio o un'alt
+5
 
-=== Riparatore | b4093a4b040350e4 | creato_barche = un barche - creato_barche.insieme (un barche): allinea, assorbe, cade, for
-I16) slitte | schema.p2 | propaga | prima: slitte sopra rampe, insieme | dopo: slitte sopra rampe, insieme | medio
+=== Scultore | 0d377074f4737cb9 | "martelli" e' una cosa che esiste davvero e ha una forma, oppure un concetto astratto? Ris
+COSA
 
-=== Riparatore | c34f954c612c8f2b | creato_barche = un barche - creato_barche.insieme (un barche): allinea, assorbe, cade, for
-I16) slitte | schema.p2 | propaga | prima: prima: slitte sopra rampe, insieme | dopo: slitte sopra rampe, insieme | medio
+=== Scultore | fa79ecce8d20ebaa | Un video spiega: "Come e' stata costruita la piramide di Cheope?" Mentre si vede la figura
+CAPIRE: Come gli antichi tagliavano la pietra per costruire la piramide.
+PARTI: martelli di rame, scalpelli di rame, martelli da cava
+PARTI IN INGLESE: copper hammers, copper chisels, quarry hammers
+
+=== Scultore | 4d02b2688551a52c | A video explains: "Come e' stata costruita la piramide di Cheope?" The narrator says: "Poi
+NAME: hammers
+COLOUR: dark grey metal
+
+=== Scultore | 628952090acb1ae1 | A video explains: "Come e' stata costruita la piramide di Cheope?" The picture shows one h
+1. copper chisels | bright orange metal | on the hammer head
+
+=== Scultore | 27a8151b96c1f3bc | The copper chisels of a hammer (on the hammer head): is it on the outside, or hidden insid
+OUTSIDE
+
+=== Occhio | eacab2ac8db5fed1 | What is shown in this image? Answer only with the English name of the thing, one or two wo
+Hammer
+
+=== Occhio | 403e43bd6ba31f43 | Che cosa si vede in questa immagine? Rispondi solo col nome della cosa in italiano, una o
+Martello
+
+=== Occhio | eacab2ac8db5fed1 | What is shown in this image? Answer only with the English name of the thing, one or two wo
+Hammer
+
+=== Occhio | 367b34c09af4c43b | Scrivi quattro righe. 1. il nome della cosa piu' grande che si vede, una o due parole 2. S
+Martello  
+SI  
+SI  
+NO
+
+=== Occhio | 511e30140c8e6155 | Oltre a martelli, sotto o attorno si vede altro: acqua, terreno, un piedistallo, un'ombra?
+NO
+
+=== Occhio | 3bbbb89b05114188 | Si legge una marca, un logo o una scritta? Rispondi NO, oppure SI e che cosa c'e' scritto.
+NO
+
+=== Occhio | 5aea2c8d687f0424 | Questa foto mostra martelli. Trova queste sue parti: scalpelli di rame. Salta quelle che n
+```json
+[
+	{"bbox_2d": [38, 27, 954, 221], "label": "scalpelli di rame"}
+]
+```
+
+=== Occhio | 1ac3e8a8a262ad29 | Sono 1 ritagli della stessa foto di martelli, in ordine. Per ognuno scrivi SI se fa vedere
+1. NO
+
+=== Riparatore | 69dd4cf1c4975854 | creato_barche = un barche - creato_barche.insieme (un barche): allinea, assorbe, cade, for
+I17) slitte | schema.p3 | propaga | prima: prima: slitte sopra rampe, insieme | dopo: slitte sopra rampe, insieme | medio
+
+=== Riparatore | ddbb0914ce2f6187 | creato_barche = un barche - creato_barche.insieme (un barche): allinea, assorbe, cade, for
+I17) slitte | schema.p3 | propaga | prima: slitte sopra rampe, insieme | dopo: slitte sopra rampe, insieme | medio

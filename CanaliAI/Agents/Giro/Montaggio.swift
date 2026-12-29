@@ -64,12 +64,13 @@ extension Giro {
         return (l, fatte)
     }
 
-    /// Da tre immagini in fila della stessa figura in su: nessuna ha la distanza e il lato di una delle due prima, e la distanza cambia ogni volta che si puo'. Quello che succede non si tocca: cambia solo da dove si guarda.
+    /// Da tre immagini in fila della stessa figura in su: nessuna ha la distanza e il lato di una delle due volte prima, e la distanza cambia ogni volta che si puo'. Quello che succede non si tocca: cambia solo da dove si guarda.
     func inquadrature(_ l0: Lavoro) -> (lavoro: Lavoro, cambi: Int)? {
         guard var s = l0.scena else { return nil }
         let C = catalogo.con(l0.creati), comp = Compilatore(C, controllo: ControlloScena(catalogo: C, schemaScena: controllo.schemaScena, schemaTempi: controllo.schemaTempi), comeScritto: l0.tuo == true)
-        func parte(_ m: Scena.Immagine) -> String { SchemaVideo.suo(m.parte) || DisegnoVideo.suo(m.parte) ? "" : m.parte }
-        func vista(_ m: Scena.Immagine) -> String { m.vista.piano + "|" + (m.vista.lato ?? "") }
+        /// La figura di cui si vede qualcosa: "tutte le molecole", "la griglia", "tutte le molecole" sono sempre lei.
+        func parte(_ m: Scena.Immagine) -> String { SchemaVideo.suo(m.parte) || DisegnoVideo.suo(m.parte) ? "" : String(m.parte.prefix { $0 != "." }) }
+        func vista(_ m: Scena.Immagine) -> String { m.parte + "|" + m.vista.piano + "|" + (m.vista.lato ?? "") }
         let mie = Set(s.frasi.filter { l0.mie?.contains($0.id) == true }.flatMap(\.immagini).map(\.id))
         var da = 0, cambi = 0
         while da < s.immagini.count {
@@ -77,14 +78,15 @@ extension Giro {
             defer { da = max(fine, da + 1) }
             guard fine - da >= 3 else { continue }
             for q in da + 1..<fine where !mie.contains(M[q].id) {
-                let T = s.immagini, m = T[q], prima = T[q - 1], altre = T[max(da, q - 2)..<q].map(vista)
+                let T = s.immagini, m = T[q], due = Array(T[da..<q].filter { $0.parte == m.parte }.suffix(2)), altre = due.map(vista)
+                guard let prima = due.last else { continue }
                 guard altre.contains(vista(m)) || m.vista.piano == prima.vista.piano, m.taglio != "no" else { continue }
-                let piani = ["medio", "macro", "intero"].filter { comp.piani(s, m.id).contains($0) }, usati = T[max(da, q - 2)..<q].map(\.vista.piano)
-                let lati = ["fianco", "tre_quarti", "davanti", "alto"], latiUsati = T[max(da, q - 2)..<q].map { $0.vista.lato ?? "" }
+                let piani = ["medio", "macro", "intero"].filter { comp.piani(s, m.id).contains($0) }, usati = due.map(\.vista.piano)
+                let lati = ["fianco", "tre_quarti", "davanti", "alto"], latiUsati = due.map { $0.vista.lato ?? "" }
                 // prima le distanze che non si sono appena viste, poi i lati
                 let P = piani.filter { $0 != prima.vista.piano }.sorted { (usati.contains($0) ? 1 : 0, $0 == m.vista.piano ? 0 : 1) < (usati.contains($1) ? 1 : 0, $1 == m.vista.piano ? 0 : 1) } + [m.vista.piano]
                 let S = ([m.vista.lato ?? ""] + lati).filter { !$0.isEmpty }.enumerated().sorted { (latiUsati.contains($0.element) ? 1 : 0, $0.offset) < (latiUsati.contains($1.element) ? 1 : 0, $1.offset) }.map(\.element)
-                prova: for d in P { for lato in S where !altre.contains(d + "|" + lato) {
+                prova: for d in P { for lato in S where !altre.contains(m.parte + "|" + d + "|" + lato) {
                     var x = s
                     for a in x.atti.indices { for j in x.atti[a].frasi.indices { for i in x.atti[a].frasi[j].immagini.indices where x.atti[a].frasi[j].immagini[i].id == m.id { x.atti[a].frasi[j].immagini[i].vista.piano = d; x.atti[a].frasi[j].immagini[i].vista.lato = lato } } }
                     if case .success(let y) = comp.verificata(x), y.immagini.count == s.immagini.count { s = y; cambi += 1; break prova }

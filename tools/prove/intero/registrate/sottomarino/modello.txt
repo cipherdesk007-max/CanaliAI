@@ -309,12 +309,6 @@ submarine
 === Occhio | efdb6435b3b7d738 | Si legge una marca, un logo o una scritta? Rispondi NO, oppure SI e che cosa c'e' scritto.
 NO
 
-=== Scultore | 4d876cc1a59076a4 | "forma" e' una cosa che esiste davvero e ha una forma, oppure un concetto astratto? Rispon
-CONCETTO
-
-=== Scultore | a9fb2e5cbf33284e | forma: e' una parte del corpo di una persona, di un animale o di una pianta?
-NO
-
 === Scultore | 42dad18a161ad99b | "elica" e' una cosa che esiste davvero e ha una forma, oppure un concetto astratto? Rispon
 COSA
 
