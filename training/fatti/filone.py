@@ -14,9 +14,9 @@ def leggi(n):
             try: r = json.loads(l); out[r['id']] = r
             except Exception: pass   # l'ultima riga puo' essere a meta', se la macchina si e' spenta
     return out
-def corri(n, items, f, basta=lambda: False):
+def corri(n, items, f, basta=lambda: False, rifai=False):
     """items: [(id, x)]. Una riga per volta, si ferma al tempo o quando `basta`."""
-    fatti = leggi(n); todo = iter([(k, x) for k, x in items if k not in fatti]); t0 = time.time(); c = [0]
+    fatti = {} if rifai else leggi(n); todo = iter([(k, x) for k, x in items if k not in fatti]); t0 = time.time(); c = [0]
     p = f'{CART}/{n}.jsonl'
     if os.path.exists(p) and os.path.getsize(p) and open(p, 'rb').read()[-1:] != b'\n': open(p, 'a').write('\n')
     def operaio():
@@ -65,8 +65,11 @@ def tema(t):
         r['catena'], r['catena_ok'] = catena(g)
         if r['catena_ok']: break
     if not r['catena_ok']: r['fermo'] = 'catena'; return r   # da una catena sbagliata non nasce un copione buono
-    cat = r['catena']; passi_ = len(N.leggi_catena(cat, t)[1]); prev = dif = None; r['giri'] = []
-    for g in (0, 1):
+    return copione(t, r, range(int(os.environ.get('TENTATIVI', 2))))
+def copione(t, r, giri):
+    """Dalla catena buona al copione; lascia anche gli esempi per Controllore e Riparatore."""
+    cat = r['catena']; passi_ = len(N.leggi_catena(cat, t)[1]); prev = dif = None; r.setdefault('giri', [])
+    for g in giri:
         o = ask(N.frasi(t, cat, dif, prev), 900, 0.5, g, **kw); prev = o; F = p1.leggi_frasi(o, t); giro = dict(testo=o); r['giri'].append(giro)
         for z in range(3):   # com'e' uscito, poi al massimo due riparazioni
             L = [f for f, _ in F]; tutti_ = N.difetti_frasi(F, t, cat)[0]; d = [x for x in tutti_ if not x.startswith(("l'ultima frase non risponde", 'la spiegazione non e'))] + [f'parola inesistente: {w}' for w in D.ignote(L, t)]; no, inu, com = {}, [], ''
@@ -91,6 +94,10 @@ def tema(t):
     r['falsi'] = [[x, f, v] for x, f, v, _ in r['visti'] if v and not OMETTE.search(v) and len(v.split()) <= 25 and not due(x, f)][:3]
     r['buone'] = [[x, m, f, n] for x, m, f, n in r['riparate'] if n and n != x and not OMETTE.search(m) and 7 <= len(n.split()) <= 16 and SI.stessa_idea(n, x) and SI.gia_detto(n, x) >= 0.5 and not D.ignote([n], t) and not due(x, f) and N.esito(ask(N.controlla(t['id'], n, f), 45, 0)) is None and due(n, f)][:3]
     return r
+def ritenta():
+    """Fonte e catena buone costano quanto quattro copioni: prima di cambiare tema si prova ancora, con gli stessi controlli."""
+    X = leggi('temi'); n = int(os.environ.get('TENTATIVI', 4)); L = [r for r in X.values() if r.get('catena_ok') and not r.get('ok') and len(r.get('giri', [])) < n]
+    corri('temi', [(r['id'], r) for r in L], lambda r: copione(r['tema'], r, range(len(r['giri']), n)), rifai=True); conta()
 def tieni_catena(r): return r.get('catena_ok')
 def conteggi():
     X, B = leggi('temi'), leggi('passi2'); c = dict.fromkeys(META, 0)
